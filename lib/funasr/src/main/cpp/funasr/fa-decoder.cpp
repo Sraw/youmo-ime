@@ -92,7 +92,7 @@ int Llm::prompt(const float *embd, int n_aud, int dim) {
         if (int r = decode_at(ctx, (int)pre.size(), pre.data(), nullptr, n_past, (int)pre.size())) return r;
         pre_cached = true;
     }
-    (void)dim;
+    if (dim != llama_model_n_embd(model)) return -1;  // an encoder pack of another LLM's width
     return decode_at(ctx, n_aud, nullptr, const_cast<float *>(embd), n_past, n_aud);
 }
 
@@ -102,6 +102,7 @@ int Llm::decode(const llama_token *t, int n, int first_logits) {
 
 llama_token Llm::pick(int i) {
     const float *lg = llama_get_logits_ith(ctx, i);
+    if (!lg) return llama_vocab_eos(vocab);
     const int nv = llama_vocab_n_tokens(vocab);
     for (auto b : banned) {
         if (b >= 0 && b < nv) const_cast<float *>(lg)[b] = -INFINITY;

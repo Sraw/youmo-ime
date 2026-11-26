@@ -20,7 +20,8 @@ endif()
 include(cmake/llama-cpp.cmake)
 
 if(ANDROID)
-  # Android loads lib<name>.so by that name: no versioned sonames, and every library where Gradle packs them from
+  # Android loads lib<name>.so by that name: no versioned sonames; and llama.cpp points its libraries at its own bin/,
+  # where Gradle does not pack from. ggml builds its other CPU variants too (it depends on them all); only these ship.
   foreach(t llama ggml ggml-base ggml-cpu-android_armv8.2_2 ggml-cpu-android_armv8.6_1)
     if(TARGET ${t})
       set_property(TARGET ${t} PROPERTY VERSION)

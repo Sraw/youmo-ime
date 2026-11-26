@@ -91,10 +91,11 @@ for s in $steps; do case $s in
     timing "$O/blk12-fa.err" blk12 ;;
   abort)
     # fa_abort at 10%, 50% and 80% of each of the first 8 blocks (encoder, prefill, decoding): FA_ABORTED (-1) within
-    # 50 ms, the next call unharmed, the part's tick state kept; a call done before the abort fired is only counted
+    # 50 ms, the next call unharmed, the part's tick state kept; a call done before the abort fired is only counted;
+    # and audio over FA_MAX_SAMPLES is FA_ERROR (M lines)
     head -8 "$V/phone/a7-20261126/rp.txt" > "$O/abort.txt"
     for p in 10 50 80; do fa --abort-test $p -l "$O/abort.txt"; done > "$O/abort.out" 2> "$O/abort.err"
-    awk -F'\t' '{ for (k = 3; k <= 5; k += 2) { if ($k == -1) { n++; if ($(k + 1) > 50 || $(k + 1) < 0) bad++; if ($(k + 1) > mx) mx = $(k + 1) }
+    awk -F'\t' '$1 == "M" { if ($2 != -2) bad++; next } { for (k = 3; k <= 5; k += 2) { if ($k == -1) { n++; if ($(k + 1) > 50 || $(k + 1) < 0) bad++; if ($(k + 1) > mx) mx = $(k + 1) }
         else if ($k >= 0) done++; else bad++ }
         if ($7 != "same" || $8 != "kept") bad++ }
       END { printf "abort: %d calls aborted, %d done first, %d bad, slowest return %.2f ms\n", n, done, bad, mx; exit bad > 0 || n == 0 }' \

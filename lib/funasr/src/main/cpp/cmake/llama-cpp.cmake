@@ -29,9 +29,4 @@ set(GGML_BLAS OFF CACHE BOOL "" FORCE)
 set(GGML_VULKAN OFF CACHE BOOL "" FORCE)
 set(GGML_CPU_KLEIDIAI OFF CACHE BOOL "" FORCE)
 
-# llama.cpp's top level points the output directories at its own bin/; the libraries belong where the caller's go
-set(_fa_lib_dir "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}")
-set(_fa_run_dir "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
 add_subdirectory(${llama_cpp_SOURCE_DIR} ${llama_cpp_BINARY_DIR} EXCLUDE_FROM_ALL)
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${_fa_lib_dir}")
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${_fa_run_dir}")

@@ -22,6 +22,9 @@ typedef struct fa_ctx fa_ctx;
 
 enum { FA_ABORTED = -1, FA_ERROR = -2 };
 
+/* The longest audio a call takes (60 s), longer is FA_ERROR: the encoder's attention grows with its square. */
+enum { FA_MAX_SAMPLES = 960000 };
+
 /* fa_open's flags: weights laid out again for this CPU, in anonymous memory, as it decodes faster */
 enum { FA_REPACK_ENC = 1, FA_REPACK_LLM = 2 };
 
