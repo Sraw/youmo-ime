@@ -276,7 +276,7 @@ class VoiceSession(
     // by the user's choice (语音输入 → 句末句号)
     private fun ended(text: String): String {
         val kind = field?.let { VoiceEnd.field(it.toEditorTraits(service.packageName), it.packageName) } ?: VoiceEnd.Field.OTHER
-        return VoiceEnd.apply(text, kind, AppPrefs.getInstance().keyboard.voiceEndMark.getValue().mode)
+        return VoiceEnd.apply(text, kind, AppPrefs.getInstance().keyboard.voiceEndMark.getValue().mode, whole = !talk.typedAny)
     }
 
     // said once per cause while the process lives; the failure itself is logged where it happened

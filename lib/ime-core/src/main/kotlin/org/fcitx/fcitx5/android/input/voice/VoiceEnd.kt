@@ -50,12 +50,14 @@ object VoiceEnd {
     private const val CLOSING = VoiceMarks.CLOSING
     private const val ALL = VoiceMarks.ENDING
 
-    fun apply(text: String, field: Field, mode: Mode): String = when {
+    /** [whole]: [text] is all the talk typed; false when its start went in as it was said, so it is the end of something longer. */
+    fun apply(text: String, field: Field, mode: Mode, whole: Boolean = true): String = when {
         field == Field.LINE -> text.trimEnd { it in ALL || it.isWhitespace() }
         mode == Mode.KEEP -> text
         mode == Mode.DROP -> dropClosing(text)
-        field == Field.CHAT -> unended(dropClosing(text))
-        else -> unended(text)
+        field == Field.CHAT -> dropClosing(text).let { if (whole) unended(it) else it }
+        whole -> unended(text)
+        else -> text
     }
 
     // a short reply or a number alone is not a sentence: 好的 and 2026, not 好的。 and 2026。
