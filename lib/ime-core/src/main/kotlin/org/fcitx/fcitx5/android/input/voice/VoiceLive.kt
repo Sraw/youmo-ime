@@ -90,7 +90,7 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
     /** Before [VoiceText.clean]. */
     fun finished(): String {
         val text = raw
-        return polish?.finish(text) ?: text
+        return unended(polish?.finish(text) ?: text)
     }
 
     /** Null if nothing worth typing. */
@@ -102,12 +102,13 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
         val stable = said.trimEnd { it in MARKS || it.isWhitespace() }
         val shown = polish?.update(text)
         val whole = shown?.let { it.polished + it.rest } ?: text
-        val fixed = polish?.frozenPrefix(VoicePolishTags.norm(stable).size) ?: stable
+        val fixed = polish?.frozenPrefix(stable) ?: stable
         return Heard(whole, settled(whole, fixed), utterance = utterance, upTo = mark())
     }
 
     companion object {
         private const val MARKS = VoiceMarks.JOINING
+        private const val ASCII_ENDS = ",.?!;:"
 
         internal const val ENDS = VoiceMarks.LIVE_ENDS
 
@@ -130,12 +131,26 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
             return if (whole.regionMatches(0, fixed, 0, end)) end else 0
         }
 
+        // a short reply or a number alone is not a sentence: 好的 and 2026, not 好的。 and 2026。
+        private const val UNENDED = "。；"
+        private const val SHORT = 5
+
+        /** [text] without the 。 or ； ending it when what it says is [SHORT] characters or fewer, or digits only. */
+        fun unended(text: String): String {
+            val end = text.trimEnd { it in UNENDED || it.isWhitespace() }
+            if (end.length == text.trimEnd().length) return text
+            val said = end.codePoints().filter(Character::isLetterOrDigit).toArray()
+            return if (said.size <= SHORT || said.all { it in '0'.code..'9'.code || it in '０'.code..'９'.code }) end else text
+        }
+
         /** A mark at a pause is the tagger's; two English words or numbers keep a space (「2026」「11」). */
         fun join(before: String, after: String): String = when {
             before.isEmpty() -> after
             after.isEmpty() -> before
             // the next segment may start with the mark that ends this one (，， and ，。 otherwise)
             after.first() in MARKS -> before.trimEnd { it in MARKS } + after
+            // an English sentence's mark (Fun-ASR writes them): 「OK.」 and 「Thanks」 not 「OK.Thanks」, which reads as one word
+            before.last() in ASCII_ENDS && before.dropLast(1).lastOrNull()?.isAsciiWord() == true && after.first().isAsciiWord() -> "$before $after"
             before.last() in MARKS -> before + after
             before.last().isAsciiWord() && after.first().isAsciiWord() -> "$before $after"
             else -> before + after
