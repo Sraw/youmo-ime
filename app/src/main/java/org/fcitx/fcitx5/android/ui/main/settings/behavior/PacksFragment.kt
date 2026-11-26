@@ -20,6 +20,8 @@ import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
+import org.fcitx.fcitx5.android.pack.PackManifest
+import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
@@ -83,7 +85,7 @@ class PacksFragment : PaddingPreferenceFragment() {
                 launch { PackStore.state.collect { show() } }
                 launch { PackImports.running.collect { show() } }
                 launch { PackImports.results.collect { it?.let(::results) } }
-                launch { PackImports.replaceQuestion.collect { it?.let(::askOlder) } }
+                launch { PackImports.replaceQuestion.collect { it?.let(::askReplace) } }
             }
         }
     }
@@ -92,7 +94,10 @@ class PacksFragment : PaddingPreferenceFragment() {
     private fun show() {
         val ctx = context ?: return
         for ((kind, row) in rows) {
-            row.summary = "${PackImports.describe(ctx, PackStore.status(kind))}\n" + ctx.getString(
+            val status = PackStore.status(kind)
+            // which voice pack: the basic and the enhanced fill one slot
+            row.title = installedOf(status)?.let { PackImports.name(ctx, it) } ?: PackImports.name(ctx, kind)
+            row.summary = "${PackImports.describeInstalled(ctx, status)}\n" + ctx.getString(
                 when (kind) {
                     PackKind.TEXT -> R.string.pack_text_use
                     PackKind.VOICE -> R.string.pack_voice_use
@@ -109,16 +114,24 @@ class PacksFragment : PaddingPreferenceFragment() {
 
     private var resultsDialog: AlertDialog? = null
 
-    private var olderDialog: AlertDialog? = null
+    private var replaceDialog: AlertDialog? = null
+
+    private fun installedOf(status: PackStatus): PackManifest? = when (status) {
+        PackStatus.Missing -> null
+        is PackStatus.Ready -> status.manifest
+        is PackStatus.NeedsUpdate -> status.manifest
+        is PackStatus.NeedsNewerApp -> status.manifest
+        is PackStatus.Damaged -> status.manifest
+    }
 
     // unanswered and gone with the activity, it is asked again by the recreated page; recollected while shown, still one dialog
-    private fun askOlder(question: PackImports.ReplaceNewerQuestion) {
+    private fun askReplace(question: PackImports.ReplaceQuestion) {
         val ctx = context ?: return
-        if (olderDialog?.isShowing == true) return
-        olderDialog = AlertDialog.Builder(ctx)
-            .setTitle(PackImports.name(ctx, question.kind))
+        if (replaceDialog?.isShowing == true) return
+        replaceDialog = AlertDialog.Builder(ctx)
+            .setTitle(PackImports.name(ctx, question.manifest))
             // of several picked, which file is asked
-            .setMessage(question.file + "\n\n" + ctx.getString(R.string.pack_replace_newer, question.installed, question.version))
+            .setMessage(question.file + "\n\n" + PackImports.ask(ctx, question))
             .setPositiveButton(R.string.pack_replace) { _, _ -> PackImports.answer(question, true) }
             .setNegativeButton(R.string.pack_keep_newer) { _, _ -> PackImports.answer(question, false) }
             .setOnCancelListener { PackImports.answer(question, false) }
@@ -151,12 +164,12 @@ class PacksFragment : PaddingPreferenceFragment() {
 
     // the dialogs go unanswered with the view and the recreated page shows them again
     override fun onDestroyView() {
-        for (dialog in listOfNotNull(olderDialog, resultsDialog)) {
+        for (dialog in listOfNotNull(replaceDialog, resultsDialog)) {
             dialog.setOnCancelListener(null)
             dialog.setOnDismissListener(null)
             dialog.dismiss()
         }
-        olderDialog = null
+        replaceDialog = null
         resultsDialog = null
         super.onDestroyView()
     }
