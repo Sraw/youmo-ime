@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.content.Intent
+import android.text.format.Formatter
 import androidx.preference.PreferenceFragmentCompat
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.BuildConfig
@@ -229,7 +230,7 @@ class PacksUatTest {
                 val again = shelf.import(TestShelves.pack(PackKind.VOICE, version = 1, format = BuildConfig.PACK_VOICE_FORMAT).inputStream())
                 assertEquals(
                     "v1 again: refused",
-                    h.service.getString(R.string.pack_incompatible_old, "youmo-voice-v1.youmopack", h.service.getString(R.string.pack_voice), 1, 2),
+                    h.service.getString(R.string.pack_incompatible_old, "youmo-voice-v1.youmopack", h.service.getString(R.string.pack_voice_basic_long), 1, 2),
                     PackImports.describe(h.service, PackImports.Outcome("youmo-voice-v1.youmopack", again)),
                 )
                 assertTrue("v1 refused: the one there stays", shelf.status(PackKind.VOICE) is PackStatus.NeedsUpdate)
@@ -276,13 +277,20 @@ class PacksUatTest {
             st.open(SettingsRoute.Packs)
             val text = st.pref(R.string.pack_text)
             val voice = st.pref(R.string.pack_voice)
-            assertEquals("${st.s(R.string.pack_status_ready, 1)}\n${st.s(R.string.pack_text_use)}", text.summary.toString())
+            // a pack there says its size: the two voice packs differ by hundreds of MB
+            fun ready(kind: PackKind) = st.s(
+                R.string.pack_status_ready_sized, 1,
+                Formatter.formatShortFileSize(st.activity, (PackStore.status(kind) as PackStatus.Ready).manifest.size),
+            )
+            assertEquals("${ready(PackKind.TEXT)}\n${st.s(R.string.pack_text_use)}", text.summary.toString())
             assertEquals("${st.s(R.string.pack_status_missing)}\n${st.s(R.string.pack_voice_use)}", voice.summary.toString())
             assertNotNull(st.preferences().firstOrNull { it.key == PacksFragment.IMPORT_KEY })
             assertTrue(st.page is PreferenceFragmentCompat)
             TestShelves.use()
             st.idle()
-            assertEquals("${st.s(R.string.pack_status_ready, 1)}\n${st.s(R.string.pack_voice_use)}", voice.summary.toString())
+            assertEquals("${ready(PackKind.VOICE)}\n${st.s(R.string.pack_voice_use)}", voice.summary.toString())
+            // which voice pack is there: the basic one, as the test packs name no engine
+            assertEquals(st.s(R.string.pack_voice_basic), voice.title.toString())
             st.capture("PacksUatTest/page")
         }
     }

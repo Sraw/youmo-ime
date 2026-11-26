@@ -1447,6 +1447,16 @@
     <string name="pack_voice_needed_update">Voice input needs the voice pack updated to v%1$d: Settings → Resource packs</string>
     <string name="pack_voice_needed_app">Voice pack v%1$d is for a newer app: update Youmo IME</string>
     <string name="pack_voice_damaged">The voice pack is damaged: import it again (Settings → Resource packs)</string>
+    <string name="pack_voice_basic">Voice pack (basic)</string>
+    <string name="pack_voice_fun">Voice pack (enhanced)</string>
+    <string name="pack_voice_basic_long">basic voice pack</string>
+    <string name="pack_voice_fun_long">enhanced voice pack</string>
+    <string name="pack_status_ready_sized">Imported: v%1$d, %2$s</string>
+    <string name="pack_replace_engine">Importing the %1$s (%5$s) replaces the %2$s you have (v%3$d, %4$s). Replace it?</string>
+    <string name="pack_imported_replacing">%1$s: imported v%2$d in place of the %3$s</string>
+    <string name="pack_kept_installed">%1$s: kept, the %2$s v%3$d not imported</string>
+    <string name="pack_unsupported_cpu">%1$s is the %2$s: this phone\'s processor lacks the instructions it needs (ARMv8.2 dot product and half precision). Nothing was changed.</string>
+    <string name="pack_unsupported_memory">%1$s is the %2$s: it needs a phone with 6 GB of memory or more. Nothing was changed.</string>
     <string name="letter_case">Letter case on Chinese keys</string>
     <string name="letter_case_lower">Always lowercase</string>
     <string name="letter_case_shift">Follow Shift</string>

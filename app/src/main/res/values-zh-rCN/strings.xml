@@ -1412,6 +1412,16 @@
     <string name="pack_voice_needed_update">语音输入需要把语音包更新到 v%1$d：设置 → 资源包</string>
     <string name="pack_voice_needed_app">语音包 v%1$d 是给更新版应用的：请更新幽默输入法</string>
     <string name="pack_voice_damaged">语音包已损坏，请重新导入：设置 → 资源包</string>
+    <string name="pack_voice_basic">语音包（基础）</string>
+    <string name="pack_voice_fun">语音包（增强）</string>
+    <string name="pack_voice_basic_long">基础语音包</string>
+    <string name="pack_voice_fun_long">增强语音包</string>
+    <string name="pack_status_ready_sized">已导入 v%1$d，%2$s</string>
+    <string name="pack_replace_engine">导入%1$s（%5$s）会替换现在的%2$s（v%3$d，%4$s），要替换吗？</string>
+    <string name="pack_imported_replacing">%1$s：已导入 v%2$d，替换了%3$s</string>
+    <string name="pack_kept_installed">%1$s：保留了现在的包，没有导入%2$s v%3$d</string>
+    <string name="pack_unsupported_cpu">%1$s 是%2$s：这台手机的处理器缺少它要的指令（ARMv8.2 点积和半精度），用不了。没有改动任何包。</string>
+    <string name="pack_unsupported_memory">%1$s 是%2$s：要 6 GB 或更大内存的手机才能用。没有改动任何包。</string>
     <string name="letter_case">拼音键字母大小写</string>
     <string name="letter_case_lower">总是小写</string>
     <string name="letter_case_shift">跟随 Shift</string>
