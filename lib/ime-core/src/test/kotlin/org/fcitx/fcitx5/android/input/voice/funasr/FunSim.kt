@@ -8,7 +8,8 @@ import org.fcitx.fcitx5.android.input.voice.VoiceQuiet
 
 /**
  * A talk under a fake clock on one thread: the recognizer's calls take their cost in fake time, and while they run the
- * script's 32 ms windows are heard as they fall due, so a tick due or the release aborts them as on the phone.
+ * script's 32 ms windows are heard as they fall due, so a tick due or the release aborts them as on the phone. As the
+ * runtime does, an abort holds till [resetAbort], and a tick keeps its result as the part's prefix till the part ends.
  */
 internal class FunSim(
     val config: FunConfig = FunConfig(),
@@ -20,11 +21,14 @@ internal class FunSim(
     var wholeCost: (Double) -> Long = { (MAC_WHOLE_MS_PER_S * it).toLong() },
 ) : FunRecognizer, FunTalk.Out {
 
-    class Call(val kind: Char, val at: Long, val from: Int, val n: Int, val ms: Long, var done: Boolean = false, val banned: List<String> = emptyList(), val draft: String? = null)
+    /** [prefixTo]: where the prefix the call started from ends, -1 for none. */
+    class Call(
+        val kind: Char, val at: Long, val from: Int, val n: Int, val ms: Long, var done: Boolean = false,
+        val banned: List<String> = emptyList(), val draft: String? = null, val prefixTo: Int = -1,
+    )
 
     private val windowMs = 32L
     private val window = (config.sampleRate * windowMs / 1000).toInt()
-    private val zeros = FloatArray(window)
     private val probs = ArrayList<Float>()
 
     var now = 0L
@@ -32,8 +36,12 @@ internal class FunSim(
     var released = false
     private var fed = 0
     private var aborted = false
+    private var prefixTo = -1
     var aborts = 0
     var partEnds = 0
+
+    /** Called as the scheduler drops a part's prefix, before the call that follows. */
+    var onPartEnd: () -> Unit = {}
 
     /** On each call over time after the release, as the app's 15 s timer. */
     var watchGiveUp = false
@@ -73,7 +81,8 @@ internal class FunSim(
 
     private fun feed() {
         while (fed < probs.size && (fed + 1) * windowMs <= now && !(released)) {
-            talk.heard(zeros, probs[fed])
+            // each sample its own index in the talk: a call reads back where its audio is, rebased or not
+            talk.heard(FloatArray(window) { (fed * window + it).toFloat() }, probs[fed])
             fed++
         }
         if (!released && now >= releaseAt) {
@@ -85,43 +94,57 @@ internal class FunSim(
 
     private fun spend(ms: Long): Boolean {
         val end = now + ms
-        while (now < end) {
+        // an abort before the call started holds: the call returns at once
+        var cut = aborted
+        while (!cut && now < end) {
             val nextWindow = (now / windowMs + 1) * windowMs
             now = minOf(end, nextWindow)
             feed()
-            if (aborted) {
-                aborted = false
-                aborts++
-                return false
-            }
+            cut = aborted
         }
-        return true
+        if (cut) aborts++
+        return !cut
+    }
+
+    // the talk's sample index of audio[from], checked to run on unbroken for n samples
+    private fun inTalk(audio: FloatArray, from: Int, n: Int): Int {
+        if (n == 0) return from
+        val at = audio[from].toInt()
+        check(audio[from + n - 1].toInt() == at + n - 1) { "audio broken at $from+$n" }
+        return at
     }
 
     override fun tick(audio: FloatArray, from: Int, n: Int, final: Boolean): FunResult? {
-        aborted = false
+        val at = inTalk(audio, from, n)
         val ms = tickCost(n.toDouble() / config.sampleRate, final)
-        val call = Call(if (final) 'P' else 't', now, from, n, ms).also { calls += it }
+        val call = Call(if (final) 'P' else 't', now, at, n, ms, prefixTo = prefixTo).also { calls += it }
         if (!spend(ms)) return null
         call.done = true
-        return FunResult(say(call.kind, from, n, emptyList()), ms, false)
+        prefixTo = if (final) -1 else at + n
+        return FunResult(say(call.kind, at, n, emptyList()), ms, false)
     }
 
     override fun partEnd() {
         partEnds++
+        prefixTo = -1
+        onPartEnd()
     }
 
     override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>): FunResult? {
-        aborted = false
+        val at = inTalk(audio, from, n)
         val ms = wholeCost(n.toDouble() / config.sampleRate)
-        val call = Call('W', now, from, n, ms, banned = banned, draft = draft).also { calls += it }
+        val call = Call('W', now, at, n, ms, banned = banned, draft = draft).also { calls += it }
         if (!spend(ms)) return null
         call.done = true
-        return FunResult(say('W', from, n, banned), ms, false)
+        return FunResult(say('W', at, n, banned), ms, false)
     }
 
     override fun abort() {
         aborted = true
+    }
+
+    override fun resetAbort() {
+        aborted = false
     }
 
     override fun live(text: String) {

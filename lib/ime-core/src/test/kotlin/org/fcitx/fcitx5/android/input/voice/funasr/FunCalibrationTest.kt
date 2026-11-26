@@ -68,12 +68,20 @@ class FunCalibrationTest {
     fun `slower than kept by half again is not learnt, and twice in a row is heat`() {
         val stored = FunCalibration.State(0.0, 10.0, 10.0, 2)
         val c = FunCalibration(stored)
-        assertFalse(c.tick(2.0, 31, false))
+        assertFalse(c.tick(2.0, 131, false))
         assertFalse(c.tick(2.0, 20, false))
-        assertFalse(c.whole(2.0, 31, false))
-        assertTrue(c.tick(2.0, 31, false))
+        assertFalse(c.whole(2.0, 131, false))
+        assertTrue(c.tick(2.0, 131, false))
         assertEquals(FunCalibration.State(0.0, 10.0, 10.0, 3), c.after)
         // with nothing kept, nothing is slow
         assertFalse(FunCalibration(FunCalibration.State.NONE).run { tick(2.0, 10_000, false); tick(2.0, 10_000, false) })
+    }
+
+    @Test
+    fun `a short part's tens of ms are not heat against a line through the origin`() {
+        val c = FunCalibration(FunCalibration.State(0.0, 20.0, 50.0, 3))
+        assertFalse(c.tick(0.4, 60, hot = false))
+        assertFalse(c.tick(0.3, 55, hot = false))
+        assertFalse(c.tick(4.0, 300, hot = false))
     }
 }

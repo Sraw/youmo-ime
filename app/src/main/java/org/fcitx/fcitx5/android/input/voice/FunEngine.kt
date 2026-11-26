@@ -69,6 +69,8 @@ object FunEngine {
 
         override fun abort() = asr.abort()
 
+        override fun resetAbort() = asr.resetAbort()
+
         private inline fun timed(call: () -> FunAsr.Result): FunResult? {
             val at = clock()
             val result = call()

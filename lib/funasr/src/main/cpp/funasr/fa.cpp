@@ -200,7 +200,6 @@ void fa_close(fa_ctx *ctx) {
 
 int32_t fa_tick(fa_ctx *c, const float *pcm, int32_t n, int32_t keep, int32_t max_tokens, int32_t final_, char *out,
                 int32_t out_cap, fa_stats *st) {
-    c->aborted = false;
     fa_stats s{};
     keep = std::max(0, keep);
     std::vector<llama_token> prefix, draft;
@@ -232,7 +231,6 @@ void fa_part_end(fa_ctx *c) { c->shown.clear(); }
 
 int32_t fa_decode_whole(fa_ctx *c, const float *pcm, int32_t n, const char *draft, const char *const *banned,
                         int32_t n_banned, int32_t max_tokens, char *out, int32_t out_cap, fa_stats *st) {
-    c->aborted = false;
     fa_stats s{};
     std::vector<llama_token> dr;
     std::vector<std::string> phrases;
@@ -256,6 +254,10 @@ int32_t fa_decode_whole(fa_ctx *c, const float *pcm, int32_t n, const char *draf
 
 void fa_abort(fa_ctx *c) {
     if (c) c->aborted = true;
+}
+
+void fa_reset_abort(fa_ctx *c) {
+    if (c) c->aborted = false;
 }
 
 float fa_probe(int32_t ms_total) {

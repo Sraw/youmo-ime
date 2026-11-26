@@ -150,7 +150,7 @@ class FunTalkTest {
     @Test
     fun `slower than calibrated by half again twice in a row is heat, and nothing slow or hot is learnt`() {
         val stored = FunCalibration.State(0.0, 20.0, 50.0, 3)
-        val sim = FunSim(calibration = stored, tickCost = { s, _ -> (40 * s).toLong() }, wholeCost = { (50 * it).toLong() })
+        val sim = FunSim(calibration = stored, tickCost = { s, _ -> (100 * s).toLong() }, wholeCost = { (50 * it).toLong() })
             .speech(7.0).silence(2.0).run()
         assertEquals(2, sim.kinds('t').size)
         assertEquals(listOf(FunNotice.HOT), sim.notices)
@@ -170,7 +170,7 @@ class FunTalkTest {
     @Test
     fun `a blocked phrase is written another way, else recognized again without it, else taken out`() {
         val bad = "坏词"
-        val blocked = FunBlocked { if (bad in it) Fix.Redecode(listOf(bad)) else Fix.Clean(it.replace("怀", "槐")) }
+        val blocked = FunBlocked { if (bad in it) Fix.Redecode(listOf(bad), it) else Fix.Clean(it.replace("怀", "槐")) }
         fun sim(first: String, second: String) = FunSim(blocked = blocked, tickCost = { _, _ -> 100 }, wholeCost = { 50 }).apply {
             say = { kind, _, _, banned -> if (kind != 'W') "嗯" else if (banned.isEmpty()) first else second }
         }.speech(1.0).silence(2.0).run()
@@ -207,11 +207,121 @@ class FunTalkTest {
         assertFalse(sim.talk.work())
     }
 
+    @Test
+    fun `a part's end never starts from a tick past its cut`() {
+        // the soft cut at 8 s goes back to the quiet window at 5.5 s, behind the tick at 6 s
+        val sim = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }).speech(5.5).odds(0.1f).speech(4.5).silence(2.0).run()
+        val ends = sim.kinds('P')
+        assertEquals(2, ends.size)
+        assertTrue(sim.kinds('t').any { it.done && it.from == 0 && it.from + it.n > ends[0].from + ends[0].n })
+        assertTrue(ends.all { it.prefixTo <= it.from + it.n })
+        assertEquals(-1, ends[0].prefixTo)
+    }
+
+    @Test
+    fun `the release keeps the last block's whole pass that ends within the budget`() {
+        val sim = FunSim(calibration = FunCalibration.State(0.0, 20.0, 333.0, 3), tickCost = { _, _ -> 50 }, wholeCost = { 1000 })
+            .speech(3.0).silence(1.5).run()
+        val w = sim.kinds('W').single()
+        assertTrue(w.done)
+        assertTrue(w.at < sim.releaseAt)
+        assertEquals(listOf("整0-30|"), sim.closed)
+        assertTrue(sim.timing!!.releaseMs < 1000)
+    }
+
+    @Test
+    fun `an abort made as a call is picked is not lost, nor one made as it ends left for the next`() {
+        lateinit var lost: FunSim
+        lost = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }).speech(3.0)
+        lost.onPartEnd = {
+            if (!lost.released) {
+                lost.released = true
+                lost.talk.release()
+            }
+        }
+        lost.run()
+        assertFalse(lost.kinds('t').single().done)
+        assertEquals(0, lost.timing!!.ticks)
+        assertTrue(lost.kinds('W').single().done)
+
+        lateinit var stale: FunSim
+        stale = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }).speech(3.0)
+        stale.say = { kind, from, n, _ ->
+            if (kind == 't' && !stale.released) {
+                stale.released = true
+                stale.talk.release()
+            }
+            "$kind${stale.tenths(from)}-${stale.tenths(from + n)}"
+        }
+        stale.run()
+        assertTrue(stale.kinds('t').single().done)
+        assertTrue(stale.kinds('W').single().done)
+        assertEquals(0, stale.aborts)
+    }
+
+    @Test
+    fun `a second try cut short by a tick is tried again, not settled as the phrase taken out`() {
+        lateinit var sim: FunSim
+        sim = FunSim(
+            calibration = FunCalibration.State(0.0, 20.0, 50.0, 3),
+            blocked = { if ("坏" in it) Fix.Redecode(listOf("坏词"), it) else Fix.Clean(it) },
+            tickCost = { s, _ -> (20 * s).toLong() },
+            wholeCost = { if (sim.released || sim.kinds('W').isEmpty()) 50 else 3000 },
+        ).speech(2.0).silence(1.5).speech(6.0)
+        sim.say = { kind, from, _, banned -> if (kind != 'W' || from != 0) "嗯" else if (banned.isEmpty()) "有个坏词" else "有个怀此" }
+        sim.run()
+        val first = sim.kinds('W').filter { it.from == 0 }
+        assertEquals(listOf(false, true, true, true), first.map { it.banned.isNotEmpty() })
+        assertEquals(listOf(true, false, false, true), first.map { it.done })
+        assertEquals("有个怀此", sim.closed.first())
+        assertEquals(2, sim.timing!!.wholesAborted)
+    }
+
+    @Test
+    fun `on a hot phone a part's end does not wait behind a whole block`() {
+        val sim = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 5000 }).speech(3.0).silence(1.5).speech(3.0).silence(2.0)
+        sim.talk.heat(Tier.PART_BY_PART)
+        sim.run()
+        val w = sim.kinds('W').first()
+        val end = sim.kinds('P')[1]
+        assertFalse(w.done)
+        assertTrue(end.at < w.at + w.ms)
+        assertTrue(end.done)
+    }
+
+    @Test
+    fun `the release's budget is counted again before each block it chose`() {
+        lateinit var sim: FunSim
+        sim = FunSim(
+            calibration = FunCalibration.State(0.0, 20.0, 150.0, 3),
+            tickCost = { s, _ -> (20 * s).toLong() },
+            wholeCost = { if (sim.released) 1500 else 10_000 },
+        ).speech(3.0).silence(1.5).speech(6.0)
+        sim.run()
+        assertEquals(2, sim.closed.size)
+        assertTrue(sim.closed[0].startsWith("整0-"))
+        // the first took longer than said: the last no longer fits and takes its part's text, its end recognized again
+        assertTrue(sim.closed[1], sim.closed[1].startsWith("片"))
+        assertTrue(sim.timing!!.releaseMs < 1500 + 900)
+        assertEquals(1, sim.timing!!.wholesDropped)
+    }
+
+    @Test
+    fun `a long talk keeps only the audio not typed yet`() {
+        val sim = FunSim(tickCost = { _, _ -> 50 }, wholeCost = { 50 })
+        repeat(8) { sim.speech(6.0).silence(1.5) }
+        sim.run()
+        assertEquals(8, sim.closed.size)
+        assertTrue(sim.closed[7], sim.closed[7].startsWith("整52"))
+        assertTrue(sim.talk.bufferedSamples <= sim.config.sampleRate * 20)
+    }
+
     private class Instant : FunRecognizer {
         override fun tick(audio: FloatArray, from: Int, n: Int, final: Boolean) = FunResult(if (final) "片" else "听", 0, false)
         override fun partEnd() = Unit
         override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>) = FunResult("整句", 0, false)
         override fun abort() = Unit
+        override fun resetAbort() = Unit
     }
 
     private class Heard : FunTalk.Out {

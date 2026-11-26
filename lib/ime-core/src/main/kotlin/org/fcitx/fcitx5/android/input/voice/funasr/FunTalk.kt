@@ -5,8 +5,10 @@
 package org.fcitx.fcitx5.android.input.voice.funasr
 
 import org.fcitx.fcitx5.android.input.voice.VoiceBlocking
+import org.fcitx.fcitx5.android.input.voice.VoiceLive
 import org.fcitx.fcitx5.android.input.voice.VoiceQuiet
 import java.util.EnumSet
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -62,7 +64,8 @@ class FunTiming(
  *
  * [FunCutter] cuts segments, parts and blocks. One job at a time, first found: a part's end (never dropped, in
  * order), then at the release the blocks [FunRelease] chose, else a tick due, else a whole block that fits before
- * the next tick is due, newest first. A tick due aborts a whole block; one aborted twice waits for the release.
+ * the next tick is due, newest first. A tick due (on a hot phone, a part's end) aborts a whole block; one aborted twice
+ * waits for the release. Aborts are made and cleared under one lock, so none is lost or lands on the next call.
  */
 @Suppress("LongParameterList") // each is a value the app passes in, the ime-core way
 class FunTalk(
@@ -83,12 +86,14 @@ class FunTalk(
 
     private enum class Cut { TICK_DUE, PART_ENDED, RELEASE, GIVE_UP }
 
-    private sealed class Job(val pcm: FloatArray) {
+    // [pcm] holds the talk's samples from [base] on
+    private sealed class Job(val pcm: FloatArray, val base: Long) {
         var cut: Cut? = null
+        var startedAt = 0L
 
-        class Tick(pcm: FloatArray, val part: FunPart, val to: Long) : Job(pcm)
-        class Final(pcm: FloatArray, val part: FunPart) : Job(pcm)
-        class Whole(pcm: FloatArray, val block: FunBlock, val draft: String?, val banned: List<String>) : Job(pcm)
+        class Tick(pcm: FloatArray, base: Long, val part: FunPart, val to: Long) : Job(pcm, base)
+        class Final(pcm: FloatArray, base: Long, val part: FunPart) : Job(pcm, base)
+        class Whole(pcm: FloatArray, base: Long, val block: FunBlock, val draft: String?, val banned: List<String>) : Job(pcm, base)
     }
 
     // what a whole block's run brought: its text clean of blocked phrases, or those to recognize again without
@@ -97,8 +102,11 @@ class FunTalk(
     private val lock = ReentrantLock()
     private val wake = lock.newCondition()
     private var changed = false
+    // the samples from [base] on: what is typed already is dropped as the array grows. A running job keeps the array it
+    // was given, so this one is never written over where a job may read
     private var audio = FloatArray(config.sampleRate * INITIAL_S)
-    private var count = 0
+    private var base = 0L
+    private var count = 0L
     private val calibrating = FunCalibration(calibration, config.slowed)
     private val interval = FunInterval(config)
     private val finals = ArrayDeque<FunPart>()
@@ -110,22 +118,24 @@ class FunTalk(
     private var planned = false
     private var givenUp = false
     private var running: Job? = null
-    private var abortNow = false
     private var lastFinalAt = 0L
 
-    // the part whose ticks the recognizer keeps a prefix of; another's tick must not start from it
+    // the part whose ticks the recognizer keeps a prefix of, and the end of the tick it is of; recognizer thread only
     private var prefixOf: FunPart? = null
+    private var prefixTo = 0L
 
     // blocks chosen at the release, those to take their parts' text, and the second try at a blocked phrase
     private val atRelease = HashSet<FunBlock>()
     private val fallback = HashSet<FunBlock>()
-    private val redo = HashMap<FunBlock, Pair<List<String>, String>>()
+    private val redo = LinkedHashMap<FunBlock, Pair<List<String>, String>>()
 
     private val notices = ArrayList<FunNotice>()
     private val told = EnumSet.noneOf(FunNotice::class.java)
 
     // recognizer thread only
     private var shown = ""
+    private var liveRaw = ""
+    private var liveClean = ""
 
     private var ticks = 0
     private var tickMs = 0L
@@ -141,21 +151,19 @@ class FunTalk(
 
     internal val blocks: List<FunBlock> get() = cutter.blocks
 
+    internal val bufferedSamples: Int get() = lock.withLock { audio.size }
+
     /** On the capture thread, so cheap: [prob] is silero's for these samples. */
-    fun heard(samples: FloatArray, prob: Float) {
-        val abort = lock.withLock {
-            if (releasedAt >= 0 || cancelled) return
-            if (count + samples.size > audio.size) audio = audio.copyOf(maxOf(audio.size * 2, count + samples.size))
-            samples.copyInto(audio, count)
-            count += samples.size
-            cutter.window(samples.size, prob)
-            val job = running
-            if (job is Job.Whole && job.cut == null && tickDue()) cut(job, Cut.TICK_DUE)
-            backlog()
-            poke()
-            takeAbort()
-        }
-        if (abort) recognizer.abort()
+    fun heard(samples: FloatArray, prob: Float): Unit = lock.withLock {
+        if (releasedAt >= 0 || cancelled) return
+        fit(samples.size)
+        samples.copyInto(audio, (count - base).toInt())
+        count += samples.size
+        cutter.window(samples.size, prob)
+        val job = running
+        if (job is Job.Whole && job.cut == null && tickDue()) cut(job, Cut.TICK_DUE)
+        backlog()
+        poke()
     }
 
     /** From any thread; only lowers the tier. */
@@ -164,39 +172,32 @@ class FunTalk(
         poke()
     }
 
-    fun release() {
-        val abort = lock.withLock {
-            if (releasedAt < 0 && !cancelled) stop()
-            poke()
-            takeAbort()
-        }
-        if (abort) recognizer.abort()
+    fun release() = lock.withLock {
+        if (releasedAt < 0 && !cancelled) stop()
+        poke()
     }
 
+    /** Released: the capture's audio all in. */
+    val released: Boolean get() = lock.withLock { releasedAt >= 0 }
+
     /** Nothing more is typed; a recognition under way is aborted. */
-    fun cancel() {
-        lock.withLock {
-            cancelled = true
-            poke()
-        }
+    fun cancel() = lock.withLock {
+        cancelled = true
         recognizer.abort()
+        poke()
     }
 
     /**
      * From any thread, the app's timer: past [FunConfig.giveUpMs] since the release or the last final text, gives up,
      * the call under way aborted; [work] then types what is final and ends. True if it gave up.
      */
-    fun overdue(): Boolean {
-        val abort = lock.withLock {
-            val ending = releasedAt >= 0 && !done && !cancelled
-            if (!ending || givenUp || clock() - lastFinalAt < config.giveUpMs) return false
-            giveUp()
-            running?.let { cut(it, Cut.GIVE_UP) }
-            poke()
-            takeAbort()
-        }
-        if (abort) recognizer.abort()
-        return true
+    fun overdue(): Boolean = lock.withLock {
+        val ending = releasedAt >= 0 && !done && !cancelled
+        if (!ending || givenUp || clock() - lastFinalAt < config.giveUpMs) return false
+        giveUp()
+        running?.let { cut(it, Cut.GIVE_UP) }
+        poke()
+        true
     }
 
     /** On the recognizer thread, again till false: the talk is done. Waits while there is nothing to do. */
@@ -204,7 +205,8 @@ class FunTalk(
         while (true) {
             step()?.let { return it }
             lock.withLock {
-                while (!changed) wake.await()
+                // bounded: a wake-up missed for any reason costs a second, not the thread every later talk queues on
+                if (!changed) wake.await(WAIT_MS, TimeUnit.MILLISECONDS)
             }
         }
     }
@@ -225,7 +227,10 @@ class FunTalk(
                 done = true
             }
             running = next
-            next
+            next?.also {
+                it.startedAt = clock()
+                recognizer.resetAbort()
+            }
         } ?: return finish()
         val outcome = run(job)
         lock.withLock {
@@ -246,20 +251,37 @@ class FunTalk(
         wake.signalAll()
     }
 
-    // whether the caller should abort the recognizer, once out of the lock
+    // under the lock, as step's resetAbort is: an abort meant for this job never reaches the next
     private fun cut(job: Job, why: Cut) {
         job.cut = why
-        abortNow = true
+        recognizer.abort()
     }
 
-    private fun takeAbort() = abortNow.also { abortNow = false }
+    // room for n more samples; when the array must grow, what is typed already is left behind
+    private fun fit(n: Int) {
+        val used = (count - base).toInt()
+        if (used + n <= audio.size) return
+        // speech starting now begins its part padMs early
+        val pad = samples(config.padMs)
+        val keep = minOf(blocks.firstOrNull { !it.closed }?.from ?: count, (cutter.speechFrom ?: count) - pad, count - pad)
+            .coerceIn(base, count)
+        val left = (count - keep).toInt()
+        val next = FloatArray(if (left + n > audio.size / 2) maxOf(audio.size * 2, left + n) else audio.size)
+        audio.copyInto(next, 0, (keep - base).toInt(), used)
+        audio = next
+        base = keep
+    }
 
     private fun stop() {
         releasedAt = clock()
         lastFinalAt = releasedAt
         cutter.end()
-        val job = running
-        if (job is Job.Tick || job is Job.Whole) cut(job!!, Cut.RELEASE)
+        when (val job = running) {
+            is Job.Tick -> cut(job, Cut.RELEASE)
+            // one expected to end within the budget would only start again from nothing
+            is Job.Whole -> if (job.startedAt + wholeMs(job.block) - releasedAt > config.releaseBudgetMs) cut(job, Cut.RELEASE)
+            else -> Unit
+        }
     }
 
     private fun partEnded(part: FunPart) {
@@ -270,11 +292,18 @@ class FunTalk(
         finals.addLast(part)
         val job = running
         if (job is Job.Tick && job.part === part && job.cut == null) cut(job, Cut.PART_ENDED)
+        // on a hot phone no tick bounds a whole block's time: a part's end does not wait behind it
+        val partByPart = tier != Tier.STREAM && releasedAt < 0
+        if (job is Job.Whole && job.cut == null && partByPart) cut(job, Cut.PART_ENDED)
     }
 
     private fun samples(ms: Long) = ms * config.sampleRate / 1000
     private fun ms(samples: Long) = samples * 1000 / config.sampleRate
     private fun seconds(samples: Long) = samples.toDouble() / config.sampleRate
+    private fun wholeMs(b: FunBlock) = calibrating.now.wholeMs(seconds(b.to - b.from))
+
+    // after the release: started now, it would end within the budget
+    private fun fits(cost: Double) = clock() - releasedAt + cost <= config.releaseBudgetMs
 
     private fun intervalMs(part: FunPart) = interval.ms(clock(), calibrating.now.tickMs(seconds(count - part.from)))
 
@@ -284,68 +313,114 @@ class FunTalk(
     }
 
     private fun next(): Job? {
-        finals.firstOrNull()?.let { return Job.Final(audio, it) }
-        redo.keys.firstOrNull()?.let { return Job.Whole(audio, it, null, redo.getValue(it).first) }
+        finals.firstOrNull()?.let { return Job.Final(audio, base, it) }
+        redone()?.let { return it }
         if (releasedAt >= 0) {
-            val block = blocks.firstOrNull { it in atRelease && it.whole == null } ?: return null
-            return Job.Whole(audio, block, draft(block), emptyList())
+            while (true) {
+                val block = blocks.firstOrNull { it in atRelease && it.whole == null } ?: return null
+                if (fits(wholeMs(block))) return Job.Whole(audio, base, block, draft(block), emptyList())
+                toParts(block)
+                // its parts' ends come first
+                finals.firstOrNull()?.let { return Job.Final(audio, base, it) }
+            }
         }
         val part = cutter.open
         if (part != null && tickDue()) {
             val every = intervalMs(part)
             intervalMin = if (intervalMin < 0) every else minOf(intervalMin, every)
             intervalMax = maxOf(intervalMax, every)
-            part.lastTickAt = count.toLong()
-            return Job.Tick(audio, part, count.toLong())
+            part.lastTickAt = count
+            return Job.Tick(audio, base, part, count)
         }
         val room = room()
         val block = blocks.asReversed().firstOrNull {
-            it.ended && it.whole == null && it.aborts < MAX_ABORTS && calibrating.now.wholeMs(seconds(it.to - it.from)) <= room
+            it.ended && it.whole == null && it !in redo && it.aborts < MAX_ABORTS && wholeMs(it) <= room
         } ?: return null
-        return Job.Whole(audio, block, draft(block), emptyList())
+        return Job.Whole(audio, base, block, draft(block), emptyList())
+    }
+
+    // a second try at a blocked phrase, as a whole block's first: before the release only if it fits before the next
+    // tick, after it only within the budget, else its first try's text with the phrase taken out
+    private fun redone(): Job? {
+        for ((b, entry) in redo.entries.toList()) {
+            val cost = wholeMs(b)
+            if (releasedAt < 0) {
+                if (b.aborts < MAX_ABORTS && cost <= room()) return Job.Whole(audio, base, b, null, entry.first)
+            } else if (fits(cost)) {
+                return Job.Whole(audio, base, b, null, entry.first)
+            } else {
+                b.whole = entry.second
+                redo.remove(b)
+            }
+        }
+        return null
+    }
+
+    // past the budget after all: the block takes its parts' text, their ends recognized again as before the release
+    private fun toParts(b: FunBlock) {
+        atRelease -= b
+        fallback += b
+        val all = (finals + b.parts.filter { it.ended && !it.final && it.to > it.from }).sortedBy { it.from }
+        finals.clear()
+        finals.addAll(all)
     }
 
     // ms till the next tick may be due: in a pause, speech starting now would have its first after an interval
     private fun room(): Double {
         if (tier != Tier.STREAM) return Double.POSITIVE_INFINITY
         cutter.open?.let { return ms(it.lastTickAt + samples(intervalMs(it)) - count).toDouble() }
-        val from = cutter.speechFrom ?: count.toLong()
+        val from = cutter.speechFrom ?: count
         val first = interval.ms(clock(), calibrating.now.tickMs(config.tickMs / MS_PER_S))
         return ms(from - samples(config.padMs) + samples(first) - count).toDouble()
     }
 
-    private fun draft(block: FunBlock) = block.parts.joinToString("") { it.text }.ifBlank { null }
+    private fun draft(block: FunBlock) = joined(block.parts.map { it.text }).ifBlank { null }
+
+    private fun joined(texts: List<String>) = texts.fold("") { all, t -> VoiceLive.join(all, t) }
+
+    // where in the job's array, and how many: the recognizer refuses past a minute, which a block never reaches
+    private fun Job.at(from: Long) = (from - base).toInt()
+    private fun span(from: Long, to: Long) = (to - from).also { check(it <= MAX_SAMPLES) { "$it samples" } }.toInt()
 
     private fun run(job: Job): Outcome = when (job) {
         is Job.Tick -> {
-            if (prefixOf !== job.part) recognizer.partEnd()
-            prefixOf = job.part
-            Outcome(recognizer.tick(job.pcm, job.part.from.toInt(), (job.to - job.part.from).toInt(), false))
+            startPart(job.part)
+            val result = recognizer.tick(job.pcm, job.at(job.part.from), span(job.part.from, job.to), false)
+            if (result != null) prefixTo = job.to
+            Outcome(result)
         }
         is Job.Final -> {
-            if (prefixOf !== job.part) recognizer.partEnd()
             val part = job.part
-            val result = recognizer.tick(job.pcm, part.from.toInt(), (part.to - part.from).toInt(), true)
+            // a soft cut looks back up to 3 s: a tick past it holds the next part's words, not this one's to keep
+            if (prefixTo > part.to) prefixOf = null
+            startPart(part)
+            val result = recognizer.tick(job.pcm, job.at(part.from), span(part.from, part.to), true)
             if (result != null) {
                 recognizer.partEnd()
                 prefixOf = null
-            } else {
-                prefixOf = part
             }
             Outcome(result)
         }
         is Job.Whole -> {
             val b = job.block
-            val result = recognizer.whole(job.pcm, b.from.toInt(), (b.to - b.from).toInt(), job.draft, job.banned)
+            val result = recognizer.whole(job.pcm, job.at(b.from), span(b.from, b.to), job.draft, job.banned)
             when {
                 result == null -> Outcome(null)
                 job.banned.isNotEmpty() -> Outcome(result, clean(result.text))
                 else -> when (val fix = blocked.fix(result.text)) {
                     is Fix.Clean -> Outcome(result, fix.text)
-                    is Fix.Redecode -> Outcome(result, clean(result.text), fix.phrases)
+                    is Fix.Redecode -> Outcome(result, clean(VoiceBlocking.deleted(fix.text, fix.phrases)), fix.phrases)
                 }
             }
         }
+    }
+
+    // another part's tick must not start from the prefix the recognizer keeps
+    private fun startPart(part: FunPart) {
+        if (prefixOf === part) return
+        recognizer.partEnd()
+        prefixOf = part
+        prefixTo = part.from
     }
 
     private fun apply(job: Job, outcome: Outcome) {
@@ -356,7 +431,8 @@ class FunTalk(
                 ticks++
                 tickMs += result.ms
                 job.part.ticks++
-                if (!job.part.final) job.part.text = result.text
+                // done as its part was cut before where it got to: the part's end says what is in it
+                if (!job.part.final && !(job.part.ended && job.to > job.part.to)) job.part.text = result.text
                 learnt(calibrating.tick(seconds(job.to - job.part.from), result.ms, hot))
             }
             is Job.Final -> if (result != null) {
@@ -378,10 +454,8 @@ class FunTalk(
         val b = job.block
         val result = outcome.result
         if (result == null) {
-            if (job.banned.isNotEmpty()) {
-                // the second try cut short: the first's text, the phrase taken out
-                b.whole = redo.remove(b)?.second
-            } else if (job.cut == Cut.TICK_DUE) {
+            // a second try cut short stays one: tried again, else its first's text as redone() decides
+            if (job.cut == Cut.TICK_DUE || job.cut == Cut.PART_ENDED) {
                 b.aborts++
                 wholesAborted++
             }
@@ -392,9 +466,7 @@ class FunTalk(
         learnt(calibrating.whole(seconds(b.to - b.from), result.ms, hot))
         lastFinalAt = clock()
         redo.remove(b)
-        val again = outcome.redo.isNotEmpty() &&
-            (releasedAt < 0 || clock() - releasedAt + calibrating.now.wholeMs(seconds(b.to - b.from)) <= config.releaseBudgetMs)
-        if (again) redo[b] = outcome.redo to outcome.text else b.whole = outcome.text
+        if (outcome.redo.isNotEmpty() && (releasedAt < 0 || fits(wholeMs(b)))) redo[b] = outcome.redo to outcome.text else b.whole = outcome.text
     }
 
     private fun learnt(slow: Boolean) {
@@ -426,10 +498,11 @@ class FunTalk(
     private fun plan() {
         planned = true
         val pending = blocks.filter { it.whole == null && it !in redo }
+        // less what a whole block kept running past the release took
         val chosen = FunRelease.plan(
-            pending.map { calibrating.now.wholeMs(seconds(it.to - it.from)) },
+            pending.map { wholeMs(it) },
             pending.lastOrNull() === blocks.lastOrNull(),
-            config.releaseBudgetMs,
+            config.releaseBudgetMs - (clock() - releasedAt),
         )
         pending.forEachIndexed { i, b ->
             if (chosen[i]) {
@@ -441,9 +514,10 @@ class FunTalk(
         }
     }
 
-    // what is final is typed; the rest is lost
+    // what is final is typed, a second try's first text too; the rest is lost
     private fun giveUp() {
         givenUp = true
+        for ((b, entry) in redo) b.whole = entry.second
         for (b in blocks) if (b.whole == null) fallback += b
         redo.clear()
         finals.clear()
@@ -456,7 +530,7 @@ class FunTalk(
         val timing = lock.withLock {
             FunTiming(
                 tier, ticks, partEnds, wholes, fallback.size, wholesAborted, clock() - releasedAt,
-                blocks.size, ms(count.toLong()), tickMs, partEndMs, wholeMs, intervalMin, intervalMax, backlogMax, slowed, givenUp,
+                blocks.size, ms(count), tickMs, partEndMs, wholeMs, intervalMin, intervalMax, backlogMax, slowed, givenUp,
             )
         }
         tell()
@@ -480,12 +554,12 @@ class FunTalk(
                 if (!resolved(b)) break
                 b.closed = true
                 val whole = b.whole
-                closing += Triple(b, whole ?: b.parts.filter { it.final }.joinToString("") { it.text }, whole != null)
+                closing += Triple(b, whole ?: joined(b.parts.filter { it.final }.map { it.text }), whole != null)
             }
             val open = blocks.filter { !it.closed }
-            live = open.joinToString("") { b -> b.whole ?: b.parts.joinToString("") { it.text } }
-            liveFrom = open.firstOrNull()?.from ?: count.toLong()
-            to = count.toLong()
+            live = joined(open.map { b -> b.whole ?: joined(b.parts.map { it.text }) })
+            liveFrom = open.firstOrNull()?.from ?: count
+            to = count
         }
         tell()
         for ((b, raw, clean) in closing) {
@@ -493,7 +567,11 @@ class FunTalk(
             if (text.isNotEmpty() || shown.isNotEmpty()) out.closed(text)
             shown = ""
         }
-        val text = clean(live).let { if (quiet.keeps(it, liveFrom, to)) it else "" }
+        if (live != liveRaw) {
+            liveRaw = live
+            liveClean = clean(live)
+        }
+        val text = liveClean.let { if (quiet.keeps(it, liveFrom, to)) it else "" }
         if (text != shown) {
             shown = text
             out.live(text)
@@ -506,10 +584,11 @@ class FunTalk(
         repeat(CLEAN_TRIES) {
             when (val fix = blocked.fix(t)) {
                 is Fix.Clean -> return fix.text
-                is Fix.Redecode -> t = VoiceBlocking.deleted(t, fix.phrases)
+                is Fix.Redecode -> t = VoiceBlocking.deleted(fix.text, fix.phrases)
             }
         }
-        return ""
+        // what is left with the phrases found taken out, rather than the block lost
+        return t
     }
 
     private companion object {
@@ -517,5 +596,9 @@ class FunTalk(
         const val MAX_ABORTS = 2
         const val CLEAN_TRIES = 3
         const val MS_PER_S = 1000.0
+        const val WAIT_MS = 1000L
+
+        // fa.h's FA_MAX_SAMPLES
+        const val MAX_SAMPLES = 960_000L
     }
 }

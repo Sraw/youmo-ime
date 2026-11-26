@@ -33,8 +33,12 @@ class SlowedRecognizer(private val inner: FunRecognizer, private val k: Double) 
         inner.abort()
     }
 
-    private fun slowed(call: () -> FunResult?): FunResult? {
+    override fun resetAbort() {
         lock.withLock { aborted = false }
+        inner.resetAbort()
+    }
+
+    private fun slowed(call: () -> FunResult?): FunResult? {
         val result = call() ?: return null
         var left = TimeUnit.MILLISECONDS.toNanos(((k - 1) * result.ms).toLong())
         lock.withLock {

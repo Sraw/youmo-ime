@@ -106,7 +106,7 @@ class VoiceEndTest {
         "digits and marks only, however long" to { assertEquals("13800138000", VoiceEnd.unended("13800138000。")) },
         "a decimal point stays, the end goes" to { assertEquals("3.14159", VoiceEnd.unended("3.14159；")) },
         "a character beyond the BMP counts as one" to { assertEquals("𠮷𠮷𠮷𠮷𠮷𠮷2。", VoiceEnd.unended("𠮷𠮷𠮷𠮷𠮷𠮷2。")) },
-        "two short sentences: only the end goes" to { assertEquals("好。走吧", VoiceEnd.unended("好。走吧。")) },
+        "two sentences are not a short reply: the end kept" to { assertEquals("好。走吧。", VoiceEnd.unended("好。走吧。")) },
         "longer text keeps its end" to { assertEquals("今天天气很好。", VoiceEnd.unended("今天天气很好。")) },
         "a question or an exclamation was meant" to { assertEquals("好的？", VoiceEnd.unended("好的？")) },
         "按输入框 only, in a chat too; not 照说的保留 (都不加 drops every end)" to {

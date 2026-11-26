@@ -44,8 +44,14 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
         return nativeDecodeWhole(open(), pcm, offset, n, draft, banned, maxTokens)
     }
 
+    /** From any thread: the call under way returns [ABORTED] soon, and so does every later one till [resetAbort]. */
     fun abort() = synchronized(lock) {
         if (ptr != 0L) nativeAbort(ptr)
+    }
+
+    /** Calls run again: made before each, under the same lock as [abort], so no abort is lost or lands on the next call. */
+    fun resetAbort() = synchronized(lock) {
+        if (ptr != 0L) nativeResetAbort(ptr)
     }
 
     /** On the recognizer thread, with no call under way. */
@@ -106,6 +112,9 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
 
         @JvmStatic
         private external fun nativeAbort(ptr: Long)
+
+        @JvmStatic
+        private external fun nativeResetAbort(ptr: Long)
 
         @JvmStatic
         private external fun nativeProbe(ms: Int): Float

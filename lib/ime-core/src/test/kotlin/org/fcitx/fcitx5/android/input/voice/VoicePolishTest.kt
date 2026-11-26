@@ -457,6 +457,10 @@ class VoicePolishTest {
                 assertEquals("OK. Thanks.", stream().finish("OK. Thanks."))
                 assertEquals("Windows 11. Next", stream().finish("Windows 11. Next"))
                 assertEquals("3.5个e.g", stream().finish("3.5个e.g"))
+                // a spaced ... is one 「…」 as the tagger reads it, the number's point after it still the number's
+                val r = VoicePolishTags.read("等等. .. 3.5个", unmarked = true)
+                assertEquals("等等3.5个", String(r.text, 0, r.text.size))
+                assertEquals("…", r.marks!![1])
             },
             "what is not frozen shows with its marks, the frozen part counted without them" to {
                 val s = stream()
