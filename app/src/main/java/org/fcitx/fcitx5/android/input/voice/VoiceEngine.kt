@@ -229,7 +229,8 @@ object VoiceEngine {
                     userWords().let { all ->
                         // 生僻字屏蔽: a user word with a held-back character is neither listened for nor put in; held characters are
                         // never completed
-                        val held = rareHeld(all.map { it.text } + chars)
+                        // apart: the characters, the same list each read, are walked once a 生僻字屏蔽 choice
+                        val held = rareHeld(all.map { it.text }) + rareHeld(chars)
                         val w = VoiceHotwords.unheld(all, held)
                         val homophones = try {
                             voiceHomophones(w)
