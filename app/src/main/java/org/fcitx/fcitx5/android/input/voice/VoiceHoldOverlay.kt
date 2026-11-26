@@ -56,6 +56,8 @@ class VoiceHoldOverlay(
     private var ready = false
     // 2 s of zeroes before the first sound
     private var silent = false
+    // the enhanced voice's notice: what the status line goes back to from the cancel zone
+    private var notice: Int? = null
     // 松开手指，取消输入 stays as the microphone comes on
     private var cancelling = false
     // the card is made anew for each hold
@@ -142,7 +144,7 @@ class VoiceHoldOverlay(
         cued = true
         // not under 松开手指，取消输入, which it would contradict
         VoiceStyle.vibrate(card, cue = true)
-        status.setText(R.string.voice_hold_listening)
+        status.setText(listeningText())
     }
 
     override fun silent() {
@@ -150,7 +152,7 @@ class VoiceHoldOverlay(
         if (!cancelling) status.setText(R.string.voice_hold_silent)
     }
 
-    private fun listeningText() = when {
+    private fun listeningText() = notice ?: when {
         ready -> R.string.voice_hold_listening
         silent -> R.string.voice_hold_silent
         else -> R.string.voice_hold_preparing
@@ -187,6 +189,11 @@ class VoiceHoldOverlay(
     }
 
     override fun recognizing() = VoiceCard.recognizing(status, hint, wave)
+
+    override fun notice(message: Int) {
+        notice = message
+        if (!cancelling) status.setText(message)
+    }
 
     override fun interrupted() = session.interrupted(SystemClock.uptimeMillis())
 

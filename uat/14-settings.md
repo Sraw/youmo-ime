@@ -1372,3 +1372,45 @@
 - **操作**：从 0.6.2 的备份恢复，看各输入法的 ⋯ → 键盘；再从这一版的备份恢复，看英文的 ⋯ → 键盘。
 - **预期**：0.6.2 的备份恢复后，拼音列表里只有备份里正在用的那个导入布局，别的输入法没有；这一版的备份恢复后英文的列表里也有它（打开的跟着备份走）。备份里打开着、但文件没能恢复的布局，之后再导入同一个 id 时不算打开。
 - **JVM**：`AppPrefsTest.theLayoutsOfferedAreEachInputMethodsCurrentOneTillAnyIsStored`（没存过时恢复后第一次启动按正在用的写）、`LayoutListFragmentTest.aFreshFileUnderAnIdLeftOnIsOnNowhere`；整个设置文件随备份走（`keyboard_layouts_offered` 和别的设置一样）；设备上手动，发版时跑。
+
+### ST-230 [P1] 新应用装着基础语音包，导入增强语音包
+- **前提**：B0-设置，导入了文字包和基础语音包（v2）；手机或模拟器 arm64、有 dotprod，内存够。
+- **操作**：**资源包 → 导入资源包**，选 `youmo-voice-fun-v1.youmopack`；看确认框，点替换。导入完看资源包页、**按键** 页的 **语音识别**；回测试页点麦克风和长按空格说话。
+- **预期**：确认框写明会替换现在的基础语音包；装好后语音包那一行写「语音包（增强）」带版本和大小，**语音识别** 写「当前：增强语音（Fun-ASR-Nano）」；麦克风和长按空格都能说话上屏。**关于 → 第三方库许可证** 列 Fun-ASR-Nano-2512 和 Qwen3-0.6B（Apache-2.0，写明本项目改过），不再列 X-ASR。
+- **JVM**：`VoiceEngineSwitchTest.theKeysPageSaysWhichVoiceAndForTheEnhancedOneHowThisPhoneKeepsUp`、`.theLicencesNameTheInstalledPacksModelsAndEitherWithoutOne`；确认框和卡片另有资源包页的测试。
+
+### ST-231 [P1] 增强语音包换回基础语音包
+- **前提**：ST-230 之后（装着增强语音包）。
+- **操作**：导入基础语音包 `youmo-voice-v2.youmopack`，看确认框，点替换；看资源包页和 **语音识别**，说一句话。
+- **预期**：确认框写明会替换现在的增强语音包；装好后是「语音包（基础）」，**语音识别** 写「当前：基础语音（X-ASR）」；说话照常（X-ASR 的出字）。增强包占的空间释放。
+- **JVM**：`VoiceEngineSwitchTest.theReadyPacksEngineRunsAndAFormatOnePackIsXasrs`；导入和确认另有资源包页的测试。
+
+### ST-232 [P1] 旧应用（0.6.x）导入增强语音包
+- **前提**：装 0.6.3 的正式包，导入了文字包和基础语音包。
+- **操作**：导入 `youmo-voice-fun-v1.youmopack`。
+- **预期**：拒收，提示要更新应用；基础语音包不动，语音照常能用。
+- 发版时手工跑（要旧版正式包）。
+
+### ST-233 [P1] 新应用导入 format 1 的基础语音包
+- **前提**：B0-设置，没有语音包。
+- **操作**：导入 `youmo-voice-v2.youmopack`（format 1，manifest 里没有 engine）。
+- **预期**：当作基础语音包装上，「语音包（基础）」，**语音识别** 写「当前：基础语音（X-ASR）」，说话照常。
+- **JVM**：`VoiceEngineSwitchTest.theReadyPacksEngineRunsAndAFormatOnePackIsXasrs`；ime-core `PackShelfTest`。
+
+### ST-234 [P2] 同一种语音包导入更旧的版本
+- **前提**：装着增强语音包 v2（或任一种语音包的较新版本）。
+- **操作**：导入同一种的 v1。
+- **预期**：照现有的「已装更新版」先问要不要替换（ST-82），返回算保留。
+- **JVM**：ime-core `PackShelfTest`；资源包页的测试。
+
+### ST-235 [P1] 导入增强语音包中途杀掉应用
+- **前提**：装着基础语音包。
+- **操作**：导入增强语音包，进度走到一半时 `adb shell am force-stop <包名>`；再打开应用，看资源包页，说一句话。
+- **预期**：还是原来的基础语音包，语音能用；临时文件不留着占空间，再导入一次照常。
+- **JVM**：ime-core `PackShelfTest`（导入中途被杀）。
+
+### ST-236 [P1] 空间不够时导入增强语音包
+- **前提**：装着基础语音包；手机剩余空间不到约 1.4 GB（模拟器可以用一个大文件占满）。
+- **操作**：导入增强语音包。
+- **预期**：在删任何东西之前拒收，说要多少空间、现在有多少；原来的语音包不动，语音能用。
+- **JVM**：ime-core `PackShelfTest`（空间不够）。

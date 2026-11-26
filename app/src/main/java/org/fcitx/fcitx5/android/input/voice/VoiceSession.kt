@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.input.editing.EditingSession
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
+import org.fcitx.fcitx5.android.input.voice.funasr.FunNotice
 import org.fcitx.fcitx5.android.utils.audioManager
 import java.util.EnumSet
 
@@ -52,6 +53,9 @@ class VoiceSession(
 
         /** Another app took the sound (a call ringing, an alarm): [stopNow], or [drop] where a lift would drop it. */
         fun interrupted()
+
+        /** The status line says [message] while the talk goes on (the enhanced voice hot or behind). */
+        fun notice(@StringRes message: Int)
     }
 
     // the same one after input restarts in it (another EditorInfo, the same app and view id)
@@ -119,6 +123,14 @@ class VoiceSession(
             if (!over) ui.interrupted()
         }
 
+        // once lifted 识别中… says enough, and the microphone is off already
+        override fun notice(n: FunNotice) {
+            if (over || stopped) return
+            // as another app taking the sound: the microphone stops, what was said is still recognized and typed
+            if (n == FunNotice.STOPPED) ui.interrupted()
+            if (!over) ui.notice(noticeText(n))
+        }
+
         override fun failed(why: VoiceListener.Failure) = endTypingWhatWasHeard(
             when (why) {
                 VoiceListener.Failure.NoModel -> R.string.voice_no_model
@@ -166,7 +178,7 @@ class VoiceSession(
         stopped = true
         ui.recognizing()
         // the models not coming in, or a stretch not coming back: not waiting for good
-        main.postDelayed({ endTypingWhatWasHeard(R.string.voice_hold_nothing) }, FINISH_MS)
+        main.postDelayed(giveUp, FINISH_MS)
         listener?.finish(at) { heard, raw ->
             // all of it was said before the app took it: nothing of it left to type
             val current = listener?.let { it.utterance >= utterance } ?: true
@@ -179,6 +191,23 @@ class VoiceSession(
             } else {
                 // typed as it was said: not "nothing heard", though nothing is left
                 end(if (talk.typedAny) polishHint() else R.string.voice_hold_nothing)
+            }
+        }
+    }
+
+    private var gaveUp = false
+
+    // the enhanced voice gives up itself, 15 s from its last final text, typing what is final: asked till then, and
+    // once it has, waited for no longer than the others
+    private val giveUp = object : Runnable {
+        override fun run() {
+            when (if (gaveUp) null else listener?.overdue()) {
+                null -> endTypingWhatWasHeard(R.string.voice_hold_nothing)
+                true -> {
+                    gaveUp = true
+                    main.postDelayed(this, FINISH_MS)
+                }
+                false -> main.postDelayed(this, OVERDUE_ASK_MS)
             }
         }
     }
@@ -273,6 +302,13 @@ class VoiceSession(
         ui.ended(message)
     }
 
+    @StringRes
+    private fun noticeText(n: FunNotice) = when (n) {
+        FunNotice.HOT -> R.string.voice_fun_hot
+        FunNotice.BEHIND -> R.string.voice_fun_behind
+        FunNotice.STOPPED -> R.string.voice_fun_stopped
+    }
+
     /** LOAD: its model not read in; RUN: failing on this talk. */
     enum class PolishFailure { LOAD, RUN }
 
@@ -291,6 +327,9 @@ class VoiceSession(
 
         val utterance: Int
 
+        /** The enhanced voice's give-up: null without one (the others give up here), true once it gave up or ended. */
+        fun overdue(): Boolean? = null
+
         /** what was heard is still recognized */
         fun cut()
         fun close()
@@ -306,6 +345,7 @@ class VoiceSession(
         internal val polishHinted: MutableSet<PolishFailure> = EnumSet.noneOf(PolishFailure::class.java)
 
         private const val FINISH_MS = 15_000L
+        private const val OVERDUE_ASK_MS = 1_000L
 
         const val MESSAGE_MS = 1200L
     }

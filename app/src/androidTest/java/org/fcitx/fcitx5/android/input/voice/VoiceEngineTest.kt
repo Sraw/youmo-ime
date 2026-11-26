@@ -16,7 +16,7 @@ import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** The packaged models through the streaming recognizer on a recording (an emulator has no microphone). Needs the voice pack. */
+/** The packaged models through the streaming recognizer on a recording (an emulator has no microphone). Needs the basic voice pack. */
 class VoiceEngineTest {
 
     private val test = InstrumentationRegistry.getInstrumentation().context
@@ -66,7 +66,7 @@ class VoiceEngineTest {
     @Test
     fun theBlockInTheSearchTakesTheWordWhereverItIs() {
         val blocked = VoiceHotwords.Words(hotwords = "", blocked = "开 放")
-        val recognizer = VoiceEngine.acquire().recognizer
+        val recognizer = (VoiceEngine.acquire() as VoiceEngine.Models.Xasr).recognizer
         try {
             val text = result(recognizer, VoiceEngine.stream(recognizer, blocked), wav("zh.wav")).text
             assertTrue(text, "开放" !in text)
@@ -80,7 +80,7 @@ class VoiceEngineTest {
     fun theBlockInTheSearchTakesAWordWithinTheSentenceToo() {
         // not at the sentence start: its tokens there are blocked as at the start
         val blocked = VoiceHotwords.Words(hotwords = "", blocked = "早 上")
-        val recognizer = VoiceEngine.acquire().recognizer
+        val recognizer = (VoiceEngine.acquire() as VoiceEngine.Models.Xasr).recognizer
         try {
             val text = result(recognizer, VoiceEngine.stream(recognizer, blocked), wav("zh.wav")).text
             assertTrue(text, "早上" !in text)
@@ -92,7 +92,7 @@ class VoiceEngineTest {
 
     @Test
     fun theBeamsOtherHypothesesComeBackBestFirst() {
-        val recognizer = VoiceEngine.acquire().recognizer
+        val recognizer = (VoiceEngine.acquire() as VoiceEngine.Models.Xasr).recognizer
         try {
             val result = result(recognizer, VoiceEngine.stream(recognizer, VoiceHotwords.Words.NONE), wav("zh.wav"))
             assertTrue(result.nbest.toList().toString(), result.nbest.size > 1)
@@ -107,7 +107,7 @@ class VoiceEngineTest {
     @Test
     fun theLanguageModelPicksAmongWhatWasHeardAlike() {
         val samples = wav("zh.wav")
-        val recognizer = VoiceEngine.acquire().recognizer
+        val recognizer = (VoiceEngine.acquire() as VoiceEngine.Models.Xasr).recognizer
         try {
             val heard = result(recognizer, VoiceEngine.stream(recognizer, VoiceHotwords.Words.NONE), samples)
             val candidates = VoiceRerank.candidates(
@@ -134,7 +134,7 @@ class VoiceEngineTest {
     }
 
     private fun topScore(words: VoiceHotwords.Words): Float {
-        val recognizer = VoiceEngine.acquire().recognizer
+        val recognizer = (VoiceEngine.acquire() as VoiceEngine.Models.Xasr).recognizer
         try {
             return result(recognizer, VoiceEngine.stream(recognizer, words), wav("zh.wav")).nbestScores[0]
         } finally {
@@ -143,7 +143,7 @@ class VoiceEngineTest {
     }
 
     private fun hear(hotwords: VoiceHotwords.Words, split: (String) -> IntArray = { IntArray(0) }): List<String> {
-        val recognizer = VoiceEngine.acquire().recognizer
+        val recognizer = (VoiceEngine.acquire() as VoiceEngine.Models.Xasr).recognizer
         try {
             val segments = segments(recognizer, VoiceEngine.stream(recognizer, hotwords), wav("zh.wav"))
             return runBlocking { segments.map { VoiceEngine.choose(it, hotwords, language(split)) } }
