@@ -58,6 +58,9 @@ internal class LexiconFacade(
 
     fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>) = assets.voicePick(homophones, text, before, blocked)
 
+    /** [EngineAssets.voiceAlike], less those the user blocked or 生僻字屏蔽 holds back. */
+    fun voiceAlike(text: String): List<String> = assets.voiceAlike(text).filterNot(lexicon::withheld)
+
     /** Which of [texts] have a character 生僻字屏蔽 holds back now ([UserLexicon.gate]). */
     fun rareHeld(texts: Collection<String>): Set<String> {
         val gate = lexicon.gate()

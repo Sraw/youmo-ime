@@ -47,6 +47,10 @@ class VoiceFailureUatTest {
                 VoiceListener.Failure.NoMicrophone, R.string.voice_no_microphone, "今天天气",
             ),
             Row(
+                "the enhanced pack's runtime not loading (an x86_64 build): said so, not a crash nor the models' message",
+                VoiceListener.Failure.FunUnavailable, R.string.voice_fun_unavailable, null,
+            ),
+            Row(
                 "recognizing failing with the models in (voice-5): neither the models' message nor the microphone's, and what was heard is typed",
                 VoiceListener.Failure.Recognition, R.string.voice_recognition_failed, "今天天气",
             ),

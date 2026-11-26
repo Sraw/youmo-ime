@@ -20,6 +20,7 @@ object VoiceEnd {
 
     /** 语音输入 → 句末句号; a one-line field ends as [AUTO] has it whichever. */
     enum class Mode {
+        /** By the field, and a short reply or a number alone ends with no 「。」 ([unended]). */
         AUTO,
 
         /** As said, in a chat too. */
@@ -52,8 +53,21 @@ object VoiceEnd {
     fun apply(text: String, field: Field, mode: Mode): String = when {
         field == Field.LINE -> text.trimEnd { it in ALL || it.isWhitespace() }
         mode == Mode.KEEP -> text
-        field == Field.CHAT || mode == Mode.DROP -> dropClosing(text)
-        else -> text
+        mode == Mode.DROP -> dropClosing(text)
+        field == Field.CHAT -> unended(dropClosing(text))
+        else -> unended(text)
+    }
+
+    // a short reply or a number alone is not a sentence: 好的 and 2026, not 好的。 and 2026。
+    private const val UNENDED = "。；"
+    private const val SHORT = 5
+
+    /** [text] without the 。 or ； ending it when what it says is [SHORT] characters or fewer, or digits only. */
+    fun unended(text: String): String {
+        val end = text.trimEnd { it in UNENDED || it.isWhitespace() }
+        if (end.length == text.trimEnd().length) return text
+        val said = end.codePoints().filter(Character::isLetterOrDigit).toArray()
+        return if (said.size <= SHORT || said.all { it in '0'.code..'9'.code || it in '０'.code..'９'.code }) end else text
     }
 
     // as said where nothing is dropped, its spaces too

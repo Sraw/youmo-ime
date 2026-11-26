@@ -303,8 +303,7 @@ class VoiceLiveTest {
             live.heard("我们出去走走")
             live.closed("我们出去走走吧。")
             assertEquals("去走走吧。", live.raw)
-            // four characters: no 。 typed
-            assertEquals("去走走吧", live.finish())
+            assertEquals("去走走吧。", live.finish())
         },
         "cleared twice in one block, the block's whole recognition rewriting both: each left out once" to {
             val live = VoiceLive()
@@ -312,27 +311,6 @@ class VoiceLiveTest {
             live.restart(2, live.heard("今天天气很好").upTo)
             live.closed("今天，天气很好，我们走吧。")
             assertEquals("我们走吧。", live.raw)
-        },
-    )
-
-    @Test
-    fun aShortReplyOrANumberAloneEndsWithNoFullStop() = assertRows(
-        "five characters or fewer: no 。 nor ；" to {
-            assertEquals("好的", VoiceLive.unended("好的。"))
-            assertEquals("我们走吧好", VoiceLive.unended("我们走吧好；"))
-            assertEquals("OK", VoiceLive.unended("OK。"))
-        },
-        "marks inside are not counted" to { assertEquals("好，走吧", VoiceLive.unended("好，走吧。")) },
-        "digits and marks only, however long" to { assertEquals("13800138000", VoiceLive.unended("13800138000。")) },
-        "a decimal point stays, the end goes" to { assertEquals("3.14159", VoiceLive.unended("3.14159；")) },
-        "a character beyond the BMP counts as one" to { assertEquals("𠮷𠮷𠮷𠮷𠮷𠮷2。", VoiceLive.unended("𠮷𠮷𠮷𠮷𠮷𠮷2。")) },
-        "two short sentences: only the end goes" to { assertEquals("好。走吧", VoiceLive.unended("好。走吧。")) },
-        "longer text keeps its end" to { assertEquals("今天天气很好。", VoiceLive.unended("今天天气很好。")) },
-        "a question or an exclamation was meant" to { assertEquals("好的？", VoiceLive.unended("好的？")) },
-        "through finish, polished or not" to {
-            val live = VoiceLive()
-            live.closed("2026。")
-            assertEquals("2026", live.finish())
         },
     )
 

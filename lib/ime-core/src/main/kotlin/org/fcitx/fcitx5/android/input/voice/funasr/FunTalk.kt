@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.voice.funasr
 
+import org.fcitx.fcitx5.android.input.voice.VoiceBlocking
 import org.fcitx.fcitx5.android.input.voice.VoiceQuiet
 import java.util.EnumSet
 import java.util.concurrent.locks.ReentrantLock
@@ -505,7 +506,7 @@ class FunTalk(
         repeat(CLEAN_TRIES) {
             when (val fix = blocked.fix(t)) {
                 is Fix.Clean -> return fix.text
-                is Fix.Redecode -> t = fix.phrases.fold(t) { s, p -> s.replace(p, "") }
+                is Fix.Redecode -> t = VoiceBlocking.deleted(t, fix.phrases)
             }
         }
         return ""

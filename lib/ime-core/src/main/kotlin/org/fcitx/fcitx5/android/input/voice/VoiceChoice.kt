@@ -24,6 +24,9 @@ object VoiceChoice {
 
         /** Engines.voiceStretches: a talk's stretches as kept, for 记住 to judge a word where voice did. */
         suspend fun stretches(texts: List<String>) {}
+
+        /** Engines.voiceAlike: other writings that sound as [text] does; none if it cannot say. */
+        suspend fun alike(text: String): List<String> = emptyList()
     }
 
     /** [scores] none for some; [text] the best as it writes it, the one hypothesis if it gives none. */
