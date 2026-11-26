@@ -186,6 +186,15 @@ with the system's picker (several at once); the app keeps no network permission.
 | `text` (文字包) | `engine/pinyin.data`, `english.data`, `sentence-model*`, `stroke.data`, `table/`, `handwriting/` | the keyboard is `PackGateView`: 需要导入文字包, a tap opens the page, its 切换输入法 button the system's keyboard picker |
 | `voice` (语音包) | `voice/` (recognizer, VAD, hotwords, polish tagger) | the microphone says 语音输入需要导入语音包 and a tap opens the page; the space's hold does nothing (it is not voice without the pack) |
 
+The `voice` slot takes either of two packs, told apart by the manifest's `engine`: the basic one (format 1, no
+`engine`, read as `xasr`) and the enhanced one (listing id `voice-fun`, `"pack": "voice"`, format 2, `"engine": "fun"`:
+Fun-ASR-Nano's encoder `funasr-encoder-q8_0.gguf` and LLM `qwen3-0.6b-q4_k_m-trim20k.gguf`, with the same polish tagger
+and silero VAD; no hotwords; about 590 MB). `app/packs.properties` has `voice-fun.version`, `.format`, `.minVersion`;
+its files come from `youmo.voiceFunModelDir` (as `youmo.voiceModelDir`, in ~/.gradle/gradle.properties), made by
+`:app:packVoiceFunPack` into `app/build/packs/youmo-voice-fun-v<N>.youmopack`. An APK before format 2 refuses it before
+anything is replaced; across engines the import asks to replace, within one the versions are compared as before.
+`VoiceEngine.load` reads the installed pack's engine and loads `Models.Xasr` (sherpa-onnx) or `Models.Fun` (`FunAsr`).
+
 What stays in the APK (assets 6.7 MB of a 21 MB release APK; 0.6.0's text pack is 311 MB, the voice pack 185 MB: the release assets, 311,318,870 and 184,647,313 bytes, in decimal MB as `docs/faq.md` says them): what the
 app reads with no pack or is small and belongs to no input method's data: `engine/emoji.data` (the emoji panel), `chaizi.data`,
 `charinfo.data` (a character's card), `opencc-s2tw.data` (traditional output), `learn/` (OpenCC's tables), the host's
@@ -297,7 +306,11 @@ or more in a batch (m ≥ 2) on arm64, else a portable loop (x86_64 always); MLA
 an activation is −128, which its int16 sums would overflow. The whole target is built with
 `-ffp-contract=off`: with no fused multiply-adds every kernel gives `MatrixKernel.JVM`'s bits. `lib/sherpa-onnx` builds the recognizer (its models are the voice pack's).
 The APK's `.so` files are those, onnxruntime's and `libc++_shared`. Host tests for native helpers:
-`lib/sherpa-onnx/host-test.sh` (CI runs it).
+`lib/sherpa-onnx/host-test.sh` (CI runs it). `lib/funasr` builds the enhanced voice pack's runtime, arm64 only:
+`libfunasr-jni`, `libllama`, `libggml`, `libggml-base` at plain armv8-a (so a phone without dotprod loads them and
+`FunAsr.cpuMissing()` says so, no SIGILL) and two ggml CPU backends chosen at open from the app's native library directory
+(`armv8.2_2`: dotprod and fp16; `armv8.6_1`: i8mm too); llama.cpp is downloaded at a pinned commit, SHA-256 checked
+(lib/funasr README). Its host tests: `lib/funasr/host-test.sh` (CI), `host-golden.sh` (with the model, local).
 
 When adding a method to `HostApi`, read the Kotlin incremental compilation
 trap in [pitfalls.md](pitfalls.md#kotlin-ic-and-interface-delegation) before building an APK.

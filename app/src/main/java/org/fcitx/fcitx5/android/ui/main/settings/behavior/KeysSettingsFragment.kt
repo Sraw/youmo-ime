@@ -9,6 +9,7 @@ import androidx.preference.PreferenceScreen
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceFragment
+import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.utils.navigateWithAnim
 
@@ -18,6 +19,7 @@ class KeysSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().ke
     override fun createUi(screen: PreferenceScreen) = build(screen)
 
     override fun onPreferenceUiCreated(screen: PreferenceScreen) {
+        voiceLine(screen)
         screen.addPreference(Preference(requireContext()).apply {
             // managed preferences don't reserve an icon slot; match them or the title sits indented
             isIconSpaceReserved = false
@@ -36,6 +38,25 @@ class KeysSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().ke
             setSummary(R.string.toolbar_buttons_summary)
             setOnPreferenceClickListener {
                 navigateWithAnim(SettingsRoute.ToolbarButtons)
+                true
+            }
+        })
+    }
+
+    // under the voice rows: which voice pack runs them; the 资源包 page to change it
+    private fun voiceLine(screen: PreferenceScreen) {
+        val after = screen.findPreference<Preference>(AppPrefs.getInstance().keyboard.voicePausePlayback.key) ?: return
+        val at = after.order
+        for (i in 0 until screen.preferenceCount) screen.getPreference(i).let { if (it.order > at) it.order++ }
+        screen.addPreference(Preference(requireContext()).apply {
+            isIconSpaceReserved = false
+            isSingleLineTitle = false
+            isPersistent = false
+            order = at + 1
+            setTitle(R.string.voice_engine)
+            summary = VoiceFeature.engineLine(requireContext())
+            setOnPreferenceClickListener {
+                navigateWithAnim(SettingsRoute.Packs)
                 true
             }
         })
