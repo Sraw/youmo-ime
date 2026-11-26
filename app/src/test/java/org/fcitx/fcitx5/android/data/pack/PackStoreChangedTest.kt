@@ -152,7 +152,7 @@ class PackStoreChangedTest {
         val restart = PackStore.restartHost
         PackStore.restartHost = { true }
         try {
-            val needed = PackRequirement(format = 1, minVersion = 2)
+            val needed = PackRequirement.of(PackKind.TEXT, format = 1, minVersion = 2)
             val shelf = PackShelf(root, listOf(TestShelves.packs.publicKey), TestShelves.requirements + (PackKind.TEXT to needed)).apply { load() }
             assertTrue(shelf.import(TestShelves.pack(PackKind.TEXT, version = 3).inputStream()) is ImportResult.Imported)
             PackStore.useShelf(shelf)
@@ -185,8 +185,8 @@ class PackStoreChangedTest {
     fun aTestBuildsVoicePackV3StaysInUseTillTheReleasedV2ReplacesIt() {
         val dir = Files.createTempDirectory("packs").toFile()
         val format = BuildConfig.PACK_VOICE_FORMAT
-        val app = TestShelves.requirements + (PackKind.VOICE to PackRequirement(format, BuildConfig.PACK_VOICE_MIN_VERSION))
-        val beta = PackShelf(dir, listOf(TestShelves.packs.publicKey), TestShelves.requirements + (PackKind.VOICE to PackRequirement(format, 3))).apply { load() }
+        val app = TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, format, BuildConfig.PACK_VOICE_MIN_VERSION))
+        val beta = PackShelf(dir, listOf(TestShelves.packs.publicKey), TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, format, 3))).apply { load() }
         assertTrue(beta.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
         assertTrue(beta.import(TestShelves.pack(PackKind.VOICE, version = 3, format = format).inputStream()) is ImportResult.Imported)
         val shelf = PackShelf(dir, listOf(TestShelves.packs.publicKey), app).apply { load() }

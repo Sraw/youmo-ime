@@ -257,6 +257,7 @@ ksp {
 
 dependencies {
     implementation(project(":lib:ime-core"))
+    implementation(project(":lib:funasr"))
     ksp(project(":codegen"))
     implementation(libs.kotlinx.coroutines)
     implementation(libs.kotlinx.serialization.json)

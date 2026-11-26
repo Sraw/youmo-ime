@@ -133,7 +133,7 @@ class PacksUatTest {
             val strict = PackShelf(
                 root,
                 listOf(TestShelves.packs.publicKey),
-                TestShelves.requirements + (PackKind.TEXT to PackRequirement(format = 1, minVersion = 2)),
+                TestShelves.requirements + (PackKind.TEXT to PackRequirement.of(PackKind.TEXT, format = 1, minVersion = 2)),
             )
             strict.load()
             KeyboardHarness().use { h ->
@@ -182,7 +182,7 @@ class PacksUatTest {
     @Uat("VO-34")
     fun aVoicePackOlderThanTheAppTakesAsksForTheNewOneAndVoiceStaysOff() {
         val dir = Files.createTempDirectory("packs").toFile()
-        val app = TestShelves.requirements + (PackKind.VOICE to PackRequirement(BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_MIN_VERSION))
+        val app = TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_MIN_VERSION))
         val old = PackShelf(dir, listOf(TestShelves.packs.publicKey), TestShelves.requirements).apply { load() }
         assertTrue(old.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
         assertTrue(old.import(TestShelves.pack(PackKind.VOICE, version = 1, format = BuildConfig.PACK_VOICE_FORMAT).inputStream()) is ImportResult.Imported)
@@ -246,7 +246,7 @@ class PacksUatTest {
     @Test
     fun aVoicePackForANewerAppAsksForTheAppsUpdate() {
         val dir = Files.createTempDirectory("packs").toFile()
-        val newer = PackShelf(dir, listOf(TestShelves.packs.publicKey), TestShelves.requirements + (PackKind.VOICE to PackRequirement(format = 2, minVersion = 1)))
+        val newer = PackShelf(dir, listOf(TestShelves.packs.publicKey), TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, format = 2, minVersion = 1)))
         newer.load()
         assertTrue(newer.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
         assertTrue(newer.import(TestShelves.pack(PackKind.VOICE, version = 5, format = 2).inputStream()) is ImportResult.Imported)
@@ -634,11 +634,11 @@ class PacksUatTest {
         assertEquals(app.getString(R.string.pack_status_ready, 3), PackImports.describe(app, PackStatus.Ready(manifest)))
         assertEquals(
             app.getString(R.string.pack_status_needs_update, 4, 3),
-            PackImports.describe(app, PackStatus.NeedsUpdate(manifest, PackRequirement(format = 2, minVersion = 4))),
+            PackImports.describe(app, PackStatus.NeedsUpdate(manifest, PackRequirement.of(PackKind.VOICE, format = 2, minVersion = 4))),
         )
         assertEquals(
             app.getString(R.string.pack_status_needs_app, 3),
-            PackImports.describe(app, PackStatus.NeedsNewerApp(manifest, PackRequirement(format = 1, minVersion = 1))),
+            PackImports.describe(app, PackStatus.NeedsNewerApp(manifest, PackRequirement.of(PackKind.VOICE, format = 1, minVersion = 1))),
         )
         assertEquals(app.getString(R.string.pack_status_damaged, 3), PackImports.describe(app, PackStatus.Damaged(manifest)))
     }

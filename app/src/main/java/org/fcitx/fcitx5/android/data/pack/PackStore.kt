@@ -256,16 +256,16 @@ object PackStore {
         BuildConfig.PACK_KEYS.split(',').filter { it.isNotBlank() }.map { Base64.decode(it, Base64.DEFAULT) }
 
     private fun requirements() = mapOf(
-        PackKind.TEXT to PackRequirement(BuildConfig.PACK_TEXT_FORMAT, BuildConfig.PACK_TEXT_MIN_VERSION),
-        PackKind.VOICE to PackRequirement(BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_MIN_VERSION),
+        PackKind.TEXT to PackRequirement.of(PackKind.TEXT, BuildConfig.PACK_TEXT_FORMAT, BuildConfig.PACK_TEXT_MIN_VERSION),
+        PackKind.VOICE to PackRequirement.of(PackKind.VOICE, BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_MIN_VERSION),
     )
 
     // for the log: no paths, no user names
     private fun describe(status: PackStatus) = when (status) {
         PackStatus.Missing -> "missing"
         is PackStatus.Ready -> "v${status.manifest.version} (format ${status.manifest.format})"
-        is PackStatus.NeedsUpdate -> "v${status.manifest.version} needs v${status.needed.minVersion} format ${status.needed.format}"
-        is PackStatus.NeedsNewerApp -> "v${status.manifest.version} format ${status.manifest.format}, newer than this app's ${status.needed.format}"
+        is PackStatus.NeedsUpdate -> "v${status.manifest.version} needs v${status.needed.oldest(status.manifest)} format ${status.needed.formats}"
+        is PackStatus.NeedsNewerApp -> "v${status.manifest.version} ${status.manifest.engine} format ${status.manifest.format}, newer than this app's ${status.needed.formats}"
         is PackStatus.Damaged -> "v${status.manifest.version} damaged"
     }
 

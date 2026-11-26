@@ -1,0 +1,78 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+
+/*
+ * Fun-ASR-Nano's C interface: a SAN-M encoder and a Qwen3 LLM decoding the text, on ggml's CPU backend.
+ * Audio is 16 kHz mono float. Every call but fa_abort runs on one thread, the recognizer's.
+ * A call writing text returns the bytes written to out (UTF-8, no NUL, never a character cut), or FA_ABORTED / FA_ERROR.
+ */
+#ifndef FUNASR_FA_H
+#define FUNASR_FA_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct fa_ctx fa_ctx;
+
+enum { FA_ABORTED = -1, FA_ERROR = -2 };
+
+/* fa_open's flags: weights laid out again for this CPU, in anonymous memory, as it decodes faster */
+enum { FA_REPACK_ENC = 1, FA_REPACK_LLM = 2 };
+
+/* fa_cpu_missing's bits: what the CPU lacks of armv8.2-a+dotprod+fp16, which the CPU backends are built for */
+enum { FA_CPU_ASIMDDP = 1, FA_CPU_ASIMDHP = 2, FA_CPU_FPHP = 4 };
+
+typedef struct {
+    float enc_ms, prefill_ms, dec_ms;
+    /* n_audio: encoder frames; n_draft / n_accepted: draft tokens checked and taken; hit_cap: stopped at max_tokens;
+       loop_cut: a runaway repeat at the end was cut */
+    int32_t n_tokens, n_audio, n_draft, n_accepted, hit_cap, loop_cut;
+} fa_stats;
+
+/* 0: the CPU runs it. Only reads the CPU's features, so safe to call before deciding to import a pack. */
+uint32_t fa_cpu_missing(void);
+
+/*
+ * backend_dir: where the CPU backend variants are (the app's native library directory), the best for this CPU loaded.
+ * cpumask: the cores the threads may run on, 0 for any. NULL on failure, err saying why.
+ */
+fa_ctx *fa_open(const char *backend_dir, const char *enc_gguf, const char *llm_gguf, int32_t n_threads,
+                uint64_t cpumask, uint32_t flags, char *err, size_t err_cap);
+
+void fa_close(fa_ctx *ctx);
+
+/*
+ * The current part's audio from its start to now. The last result's tokens but the last keep are kept as its
+ * prefix, and those keep tokens are the draft checked first. max_tokens counts from the part's start (the prefix
+ * taken off inside). final != 0: the part ended, this is its final text. st may be NULL.
+ */
+int32_t fa_tick(fa_ctx *ctx, const float *pcm, int32_t n, int32_t keep, int32_t max_tokens, int32_t final_,
+                char *out, int32_t out_cap, fa_stats *st);
+
+/* The part is done: its prefix and draft are dropped. */
+void fa_part_end(fa_ctx *ctx);
+
+/*
+ * A whole block, no prefix. draft: what was shown of it, checked as a draft; NULL for none. banned: phrases whose
+ * first token is never generated; with any, draft is ignored, as it would write them again.
+ */
+int32_t fa_decode_whole(fa_ctx *ctx, const float *pcm, int32_t n, const char *draft, const char *const *banned,
+                        int32_t n_banned, int32_t max_tokens, char *out, int32_t out_cap, fa_stats *st);
+
+/* From any thread: the call under way returns FA_ABORTED soon; the next call clears it. */
+void fa_abort(fa_ctx *ctx);
+
+/* Milliseconds per q8_0 matmul of an encoder layer's shape, run for about ms: a phone's speed before a pack is there. */
+float fa_probe(int32_t ms);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

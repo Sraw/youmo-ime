@@ -22,10 +22,10 @@ sealed class PackStatus {
 
     class Ready(val manifest: PackManifest) : PackStatus()
 
-    /** This APK cannot use it: a pack of [needed]'s format, at least its version, wanted. */
+    /** This APK cannot use it: a pack of [needed]'s formats, at least its engine's version, wanted. */
     class NeedsUpdate(val manifest: PackManifest, val needed: PackRequirement) : PackStatus()
 
-    /** Of a newer format than this APK reads: the app needs updating, not the pack. */
+    /** Of a newer format or another engine than this APK reads: the app needs updating, not the pack. */
     class NeedsNewerApp(val manifest: PackManifest, val needed: PackRequirement) : PackStatus()
 
     /** Its files no longer match [manifest]: marked in its generation, not used until imported again. */
@@ -280,8 +280,8 @@ class PackShelf(
     private fun judge(manifest: PackManifest): PackStatus {
         val needed = requirements.getValue(manifest.kind)
         return when {
-            manifest.format > needed.format -> PackStatus.NeedsNewerApp(manifest, needed)
-            manifest.format < needed.format || manifest.version < needed.minVersion -> PackStatus.NeedsUpdate(manifest, needed)
+            needed.needsNewerApp(manifest) -> PackStatus.NeedsNewerApp(manifest, needed)
+            manifest.format < needed.formats.first || manifest.version < needed.oldest(manifest) -> PackStatus.NeedsUpdate(manifest, needed)
             else -> PackStatus.Ready(manifest)
         }
     }
