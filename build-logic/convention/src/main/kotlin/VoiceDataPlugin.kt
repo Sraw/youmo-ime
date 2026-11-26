@@ -34,6 +34,7 @@ class VoiceDataPlugin : Plugin<Project> {
 
     companion object {
         const val COPY_TASK = "copyVoiceModels"
+        internal const val VAD_TASK = "downloadVoiceVad"
         internal const val MODEL_NAME = "sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03"
         private const val MODEL_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$MODEL_NAME.tar.bz2"
         private const val MODEL_SHA256 = "5d02c36d7b44e886b7c8f0d8e051f8713acab96c264bb6ef9e718be39a6a2224"
@@ -95,7 +96,7 @@ class VoiceDataPlugin : Plugin<Project> {
             cmake.set(target.sdkCmake)
             outputDir.set(target.layout.buildDirectory.dir("voice-ort"))
         }
-        val vad = target.tasks.register<DownloadTask>("downloadVoiceVad") {
+        val vad = target.tasks.register<DownloadTask>(VAD_TASK) {
             url.set(VAD_URL)
             sha256.set(VAD_SHA256)
             outputFile.set(downloadsDir.file("silero_vad.onnx"))
@@ -121,6 +122,8 @@ class VoiceDataPlugin : Plugin<Project> {
         }
 
         target.dependencies.add("implementation", target.dependencies.project(mapOf("path" to ":lib:sherpa-onnx")))
+        // the enhanced pack takes this one's tagger and VAD
+        target.pluginManager.apply(VoiceFunDataPlugin::class.java)
     }
 
     /** The pack's words as the recognizer's hotwords, a line each, spelled by the dict tool as the app spells them. */
@@ -187,42 +190,13 @@ class VoiceDataPlugin : Plugin<Project> {
             val local = checkNotNull(local.orNull?.asFile) {
                 "voice: the streaming model and the polish tagger come from $LOCAL_PROPERTY alone for now (in ~/.gradle/gradle.properties); the pinned release is the offline model"
             }
-            check(local, expected.get().asFile)
-            for (name in MODEL_FILES) link(local.resolve(name), out.resolve(name))
-            for (name in ORT_FILES) link(local.resolve(name), out.resolve(name))
-            for (name in TAGGER_FILES) link(local.resolve(name), out.resolve(name))
+            checkListed("voice", LOCAL_PROPERTY, local, MODEL_FILES + ORT_FILES + TAGGER_FILES + BPE_MODEL, expected.get().asFile)
+            for (name in MODEL_FILES) linkModel(local.resolve(name), out.resolve(name))
+            for (name in ORT_FILES) linkModel(local.resolve(name), out.resolve(name))
+            for (name in TAGGER_FILES) linkModel(local.resolve(name), out.resolve(name))
             out.resolve("bpe.vocab").writeText(vocabulary(local.resolve(BPE_MODEL).readBytes()))
             hotwords.get().asFile.copyTo(out.resolve("hotwords.txt"))
             vad.get().asFile.copyTo(out.resolve("silero_vad.onnx"))
-        }
-
-        // the directory is not in the repo: another version's model would ship silently
-        private fun check(local: File, listing: File) {
-            val sums = listing.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.associate { line ->
-                val fields = line.trim().split(Regex("\\s+"), limit = 2)
-                if (fields.size < 2) throw GradleException("voice: ${listing.name}'s line '$line' is not `<sha256>  <file>`")
-                fields[1].removePrefix("*") to fields[0]
-            }
-            for (name in MODEL_FILES + ORT_FILES + TAGGER_FILES + BPE_MODEL) {
-                val sum = sums[name] ?: throw GradleException("voice: ${listing.name} does not list $name")
-                val file = local.resolve(name)
-                val actual = if (file.isFile) sha256Of(file) else "missing"
-                // shasum writes lower case; a listing written by hand may not
-                if (!actual.equals(sum, ignoreCase = true)) {
-                    throw GradleException("voice: $LOCAL_PROPERTY's $name ($actual) is not the one ${listing.name} lists ($sum): point $LOCAL_PROPERTY at that pack's models")
-                }
-            }
-        }
-
-        // a large file in the local directory: a second name for it, not a second copy
-        private fun link(from: File, to: File) {
-            try {
-                Files.createLink(to.toPath(), from.toPath())
-            } catch (e: IOException) {
-                from.copyTo(to)
-            } catch (e: UnsupportedOperationException) {
-                from.copyTo(to)
-            }
         }
 
         /** A SentencePiece model's pieces as `piece<TAB>score` lines, as sherpa-onnx's export_bpe_vocab.py writes, without protobuf. */
@@ -277,5 +251,34 @@ class VoiceDataPlugin : Plugin<Project> {
                 each(field, value)
             }
         }
+    }
+}
+
+// the directory is not in the repo: another version's model would ship silently
+internal fun checkListed(pack: String, property: String, local: File, names: List<String>, listing: File) {
+    val sums = listing.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.associate { line ->
+        val fields = line.trim().split(Regex("\\s+"), limit = 2)
+        if (fields.size < 2) throw GradleException("$pack: ${listing.name}'s line '$line' is not `<sha256>  <file>`")
+        fields[1].removePrefix("*") to fields[0]
+    }
+    for (name in names) {
+        val sum = sums[name] ?: throw GradleException("$pack: ${listing.name} does not list $name")
+        val file = local.resolve(name)
+        val actual = if (file.isFile) sha256Of(file) else "missing"
+        // shasum writes lower case; a listing written by hand may not
+        if (!actual.equals(sum, ignoreCase = true)) {
+            throw GradleException("$pack: $property's $name ($actual) is not the one ${listing.name} lists ($sum): point $property at that pack's models")
+        }
+    }
+}
+
+// a large file in the local directory: a second name for it, not a second copy
+internal fun linkModel(from: File, to: File) {
+    try {
+        Files.createLink(to.toPath(), from.toPath())
+    } catch (e: IOException) {
+        from.copyTo(to)
+    } catch (e: UnsupportedOperationException) {
+        from.copyTo(to)
     }
 }

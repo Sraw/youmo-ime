@@ -570,6 +570,23 @@ class JvmTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(uat, "PACKS", tmp), self.assertRaises(SystemExit):
             uat.pack_files()
 
+    # the two voice packs share app/build/packs: the newer enhanced one is not taken for the basic one
+    def test_the_enhanced_voice_pack_fills_the_voice_slot_only_when_asked(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(uat, "PACKS", tmp):
+            for pid, v, t in (("text", 1, 1), ("voice", 2, 1), ("voice-fun", 1, 2)):
+                with open(os.path.join(tmp, f"youmo-{pid}-v{v}.json"), "w") as f:
+                    json.dump({"pack": pid, "version": v, "file": f"youmo-{pid}-v{v}.youmopack"}, f)
+                os.utime(os.path.join(tmp, f"youmo-{pid}-v{v}.json"), (t, t))
+            self.assertTrue(uat.pack_files()["voice"][0].endswith("youmo-voice-v2.youmopack"))
+            files = uat.pack_files(voice_fun=True)
+            self.assertEqual(["text", "voice"], list(files))
+            self.assertEqual(1, files["voice"][1])
+            self.assertTrue(files["voice"][0].endswith("youmo-voice-fun-v1.youmopack"))
+            os.remove(os.path.join(tmp, "youmo-voice-fun-v1.json"))
+            with self.assertRaises(SystemExit) as e:
+                uat.pack_files(voice_fun=True)
+            self.assertIn("packVoiceFunPack", str(e.exception.code))
+
     def test_an_empty_failure_message_is_no_message(self):
         self.write("e/TEST-org.x.A.xml", '<testsuite><testcase name="a" classname="org.x.A"><failure message=""/></testcase></testsuite>')
         self.assertEqual(("失败", 0.0, ""), uat.junit_results([os.path.join(self.tmp.name, "e")])[("org.x.A", "a")])

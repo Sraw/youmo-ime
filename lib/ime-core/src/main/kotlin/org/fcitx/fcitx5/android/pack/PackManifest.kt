@@ -35,12 +35,15 @@ enum class PackKind(val id: String, val engine: String, private val owned: List<
 
 /**
  * [formats]: a pack of another is not read; [minVersion]: the oldest accepted of each engine this build runs, versions
- * compared within an engine only. Packs are versioned apart from the app.
+ * compared within an engine only; [engineFormats]: an engine's own formats within [formats], so one engine's next
+ * format is not taken as the other's. Packs are versioned apart from the app.
  */
-data class PackRequirement(val formats: IntRange, val minVersion: Map<String, Int>) {
+data class PackRequirement(val formats: IntRange, val minVersion: Map<String, Int>, val engineFormats: Map<String, IntRange> = emptyMap()) {
+
+    fun formatsOf(engine: String): IntRange = engineFormats[engine] ?: formats
 
     /** Of a newer format, or an engine this build does not know: the app needs updating, not the pack. */
-    fun needsNewerApp(manifest: PackManifest): Boolean = manifest.format > formats.last || manifest.engine !in minVersion
+    fun needsNewerApp(manifest: PackManifest): Boolean = manifest.engine !in minVersion || manifest.format > formatsOf(manifest.engine).last
 
     /** The oldest version of [manifest]'s engine taken; only asked of an engine this build knows. */
     fun oldest(manifest: PackManifest): Int = minVersion.getValue(manifest.engine)

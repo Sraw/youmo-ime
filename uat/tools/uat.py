@@ -9,7 +9,8 @@
                                    auto: start as many as memory allows, split the run, bring them down;
                                    the resource packs (app/build/packs: ./gradlew :app:packs) imported
                                    first, the voice pack too unless --no-voice
-  uat.py packs [--port P] [--no-voice]  the packs imported into the app on emulator-P (installed)
+  uat.py packs [--port P] [--no-voice | --voice-fun]  the packs imported into the app on emulator-P (installed);
+                                   --voice-fun: the enhanced voice pack (:app:packVoiceFunPack) in the voice slot
   uat.py mark <run> <id> 通过|失败 [note]
   uat.py list [--areas …]          the registered cases, their group and kind
 
@@ -2780,7 +2781,7 @@ def up(port="5556"):
 
 
 
-def install(d, voice=True, packs=True):
+def install(d, voice=True, packs=True, voice_fun=False):
     # UAT_APK_REPO: another checkout's build under this one's cases (the voice cases need a debug build)
     apk_repo = os.environ.get("UAT_APK_REPO", REPO)
     apks = sorted((os.path.join(dp, f) for dp in [os.path.join(apk_repo, f"app/build/outputs/apk/{BUILD}")]
@@ -2809,25 +2810,29 @@ def install(d, voice=True, packs=True):
         d.adb("install", "-r", apks[-1], check=True, timeout=600)
     d.sh(f"ime enable {IME}; ime set {IME}")
     if packs:
-        import_packs(d, voice)
+        import_packs(d, voice, voice_fun)
 
 
 PACKS = os.path.join(REPO, "app/build/packs")   # :app:packs (AssetPacksPlugin)
 PACK_URI = f"content://{PKG}.uat.packs"
 
 
-def pack_files(voice=True):
-    """{id: (the newest .youmopack the build made, its version)} of the packs a run imports"""
+def pack_files(voice=True, voice_fun=False):
+    """{slot: (the newest .youmopack the build made, its version)} of the packs a run imports; voice_fun:
+    the enhanced voice pack (listing id voice-fun) fills the voice slot"""
     out = {}
-    for pid in ("text", "voice") if voice else ("text",):
+    ids = ["text"] + (["voice-fun"] if voice_fun else ["voice"] if voice else [])
+    for pid in ids:
+        # `youmo-voice-v`, not `youmo-voice-`: that would take the voice-fun pack's listing for the voice pack's
         listings = sorted((f for f in (os.listdir(PACKS) if os.path.isdir(PACKS) else [])
                            if f.startswith(f"youmo-{pid}-v") and f.endswith(".json")),
                           key=lambda f: os.path.getmtime(os.path.join(PACKS, f)))
         if not listings:
-            sys.exit(f"no {pid} pack in app/build/packs: ./gradlew :app:packs")
+            task = "packVoiceFunPack -Pyoumo.voiceFunModelDir=<dir>" if pid == "voice-fun" else "packs"
+            sys.exit(f"no {pid} pack in app/build/packs: ./gradlew :app:{task}")
         with open(os.path.join(PACKS, listings[-1])) as f:
             meta = json.load(f)
-        out[pid] = (os.path.join(PACKS, meta["file"]), meta["version"])
+        out["voice" if pid == "voice-fun" else pid] = (os.path.join(PACKS, meta["file"]), meta["version"])
     return out
 
 
@@ -2865,12 +2870,12 @@ def file_sha256(path):
     return h.hexdigest()
 
 
-def import_packs(d, voice=True):
+def import_packs(d, voice=True, voice_fun=False):
     """the packs a run needs imported, once a device: those there at the build's version, of the same
     file as last imported and still the generation that import made, are kept (an import of the same
     pack again is a no-op the app tells apart, but costs a copy over adb)"""
     try:
-        files = pack_files(voice)
+        files = pack_files(voice, voice_fun)
     except SystemExit as e:
         stop(d, e.code)
     if BUILD == "release":
@@ -3391,7 +3396,9 @@ def main():
     r.add_argument("--no-voice", action="store_true", help="the voice pack not imported: the voice cases elsewhere")
     pk = sub.add_parser("packs")
     pk.add_argument("--port", default=PORTS[1])
-    pk.add_argument("--no-voice", action="store_true")
+    pk_voice = pk.add_mutually_exclusive_group()
+    pk_voice.add_argument("--no-voice", action="store_true")
+    pk_voice.add_argument("--voice-fun", action="store_true", help="the enhanced voice pack in place of the basic one")
     l = sub.add_parser("list")
     l.add_argument("--areas")
     for n in ("up", "down"):
@@ -3421,7 +3428,7 @@ def main():
                   "visual" if c.visual else "", c.needs or "")
     elif a.cmd == "packs":
         d = Device(emu_port(a.port))
-        install(d, not a.no_voice)
+        install(d, not a.no_voice, voice_fun=a.voice_fun)
         print(packs_state(d))
     elif a.cmd == "up" and a.count:
         print("up: " + ",".join(up_many(auto_ports(a.count))))

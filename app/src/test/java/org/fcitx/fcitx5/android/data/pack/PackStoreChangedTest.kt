@@ -11,12 +11,14 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackRequirement
 import org.fcitx.fcitx5.android.pack.PackShelf
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.Refusal
+import org.fcitx.fcitx5.android.pack.Replacing
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -117,7 +119,7 @@ class PackStoreChangedTest {
             val asked = mutableListOf<Pair<Int, Int>>()
             var copied = 0
             fun import(yes: Boolean) = runBlocking {
-                PackStore.import(resolver, Uri.fromFile(file), { _, _ -> copied++ }) { new, there -> asked += new.version to there.version; yes }
+                PackStore.import(resolver, Uri.fromFile(file), { _, _ -> copied++ }) { new, there -> asked += new.version to there.installed.version; yes }
             }
             val kept = import(false) as ImportResult.KeptNewer
             assertEquals("nothing copied before the answer, nor after a no", 0, copied)
@@ -145,6 +147,55 @@ class PackStoreChangedTest {
         }
     }
 
+    // the voice slot takes the basic pack (format 1, no engine named) and the enhanced one (format 2, "fun"), each from its own oldest
+    @Test
+    fun thisBuildsVoiceSlotTakesBothEngines() {
+        val voice = PackStore.requirements().getValue(PackKind.VOICE)
+        assertEquals(1..2, voice.formats)
+        assertEquals(BuildConfig.PACK_VOICE_FORMAT..BuildConfig.PACK_VOICE_FORMAT, voice.formatsOf(PackKind.VOICE.engine))
+        assertEquals(BuildConfig.PACK_VOICE_FUN_FORMAT..BuildConfig.PACK_VOICE_FUN_FORMAT, voice.formatsOf(EngineSupport.FUN))
+        assertEquals(mapOf(PackKind.VOICE.engine to BuildConfig.PACK_VOICE_MIN_VERSION, EngineSupport.FUN to BuildConfig.PACK_VOICE_FUN_MIN_VERSION), voice.minVersion)
+        assertEquals(PackRequirement.of(PackKind.TEXT, BuildConfig.PACK_TEXT_FORMAT, BuildConfig.PACK_TEXT_MIN_VERSION), PackStore.requirements().getValue(PackKind.TEXT))
+    }
+
+    // the enhanced voice pack over the basic one is asked about whatever the versions; one the phone cannot run is refused unasked
+    @Test
+    fun anotherEnginesPackIsAskedAboutAndOneThePhoneCannotRunIsNot() {
+        val root = Files.createTempDirectory("packs").toFile()
+        try {
+            var runs = true
+            val two = PackRequirement(1..2, mapOf(PackKind.VOICE.engine to 1, EngineSupport.FUN to 1))
+            val shelf = PackShelf(
+                root, listOf(TestShelves.packs.publicKey), TestShelves.requirements + (PackKind.VOICE to two),
+                support = { engine -> Refusal.Unsupported.Reason.CPU.takeIf { engine == EngineSupport.FUN && !runs } },
+            ).apply { load() }
+            assertTrue(shelf.import(TestShelves.pack(PackKind.VOICE, version = 2).inputStream()) is ImportResult.Imported)
+            PackStore.useShelf(shelf)
+            val files = mapOf("voice/llm.gguf" to "llm".toByteArray())
+            val bytes = TestShelves.packs.pack(
+                PackKind.VOICE, files, 1, 2, manifest = TestShelves.packs.manifest(PackKind.VOICE, files, 1, 2, engine = EngineSupport.FUN),
+            )
+            val file = File(root, "youmo-voice-fun-v1.youmopack").apply { writeBytes(bytes) }
+            val asked = mutableListOf<Replacing>()
+            fun import(yes: Boolean) = runBlocking {
+                PackStore.import(RuntimeEnvironment.getApplication().contentResolver, Uri.fromFile(file)) { _, replacing -> asked += replacing; yes }
+            }
+            runs = false
+            assertTrue((import(true) as ImportResult.Refused).why is Refusal.Unsupported)
+            assertEquals("not asked", emptyList<Replacing>(), asked)
+            runs = true
+            val kept = import(false) as ImportResult.KeptNewer
+            assertEquals(PackKind.VOICE.engine, kept.installed.engine)
+            assertTrue(asked.single().crossEngine)
+            assertEquals(PackKind.VOICE.engine, PackStore.status(PackKind.VOICE).let { (it as PackStatus.Ready).manifest.engine })
+            assertEquals(EngineSupport.FUN, (import(true) as ImportResult.Imported).manifest.engine)
+            assertEquals(EngineSupport.FUN, (PackStore.status(PackKind.VOICE) as PackStatus.Ready).manifest.engine)
+        } finally {
+            TestShelves.use()
+            root.deleteRecursively()
+        }
+    }
+
     // an older pack this build cannot use is refused at once, not asked; one it can use is still asked about
     @Test
     fun anOlderPackThisBuildCannotUseIsRefusedWithoutAsking() {
@@ -161,7 +212,7 @@ class PackStoreChangedTest {
             var copied = 0
             fun import(version: Int) = runBlocking {
                 val file = File(root, "v$version.youmopack").apply { writeBytes(TestShelves.pack(PackKind.TEXT, version = version)) }
-                PackStore.import(resolver, Uri.fromFile(file), { _, _ -> copied++ }) { new, there -> asked += new.version to there.version; false }
+                PackStore.import(resolver, Uri.fromFile(file), { _, _ -> copied++ }) { new, there -> asked += new.version to there.installed.version; false }
             }
             val refused = import(1)
             assertTrue("$refused", refused is ImportResult.Refused)
@@ -200,7 +251,7 @@ class PackStoreChangedTest {
             val file = File(dir, "youmo-voice-v2.youmopack").apply { writeBytes(TestShelves.pack(PackKind.VOICE, version = 2, format = format)) }
             val asked = mutableListOf<Pair<Int, Int>>()
             val result = runBlocking {
-                PackStore.import(context.contentResolver, Uri.fromFile(file)) { new, there -> asked += new.version to there.version; true }
+                PackStore.import(context.contentResolver, Uri.fromFile(file)) { new, there -> asked += new.version to there.installed.version; true }
             }
             assertRows(
                 "this build takes the voice pack from v2" to { assertEquals(2, BuildConfig.PACK_VOICE_MIN_VERSION) },
@@ -214,7 +265,7 @@ class PackStoreChangedTest {
                 "the released v2 over it is asked about, as an older pack over a newer one" to { assertEquals(listOf(2 to 3), asked) },
                 "替换: imported, told as replacing the newer v3" to {
                     assertEquals(
-                        context.getString(R.string.pack_imported_older, context.getString(R.string.pack_voice), 2, 3),
+                        context.getString(R.string.pack_imported_older, context.getString(R.string.pack_voice_basic), 2, 3),
                         PackImports.describe(context, PackImports.Outcome(file.name, result)),
                     )
                 },
