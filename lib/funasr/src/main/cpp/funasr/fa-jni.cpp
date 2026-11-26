@@ -18,6 +18,7 @@ constexpr int kOut = 16384;
 std::string to_utf8(JNIEnv *env, jstring s) {
     const jsize n = env->GetStringLength(s);
     const jchar *c = env->GetStringChars(s, nullptr);
+    if (!c) return {};  // OutOfMemoryError pending, thrown on return to Kotlin
     std::string r = fa::utf16_to_8(reinterpret_cast<const char16_t *>(c), (size_t)n);
     env->ReleaseStringChars(s, c);
     return r;
@@ -28,6 +29,7 @@ jobject result(JNIEnv *env, const char *text, int32_t code, const fa_stats &st) 
     jmethodID init = env->GetMethodID(cls, "<init>", "(Ljava/lang/String;IFFFIIIZZ)V");
     std::u16string u = code > 0 ? fa::utf8_to_16(std::string(text, code)) : std::u16string();
     jstring js = env->NewString(reinterpret_cast<const jchar *>(u.data()), (jsize)u.size());
+    if (!js) return nullptr;  // OutOfMemoryError pending
     jobject r = env->NewObject(cls, init, js, code, st.enc_ms, st.prefill_ms, st.dec_ms, st.n_tokens, st.n_draft,
                                st.n_accepted, (jboolean)(st.hit_cap != 0), (jboolean)(st.loop_cut != 0));
     env->DeleteLocalRef(js);
@@ -54,6 +56,7 @@ JNIEXPORT jint JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeCpuMiss
 JNIEXPORT jlong JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeOpen(
     JNIEnv *env, jclass, jstring backend_dir, jstring encoder, jstring llm, jint threads, jlong cpu_mask, jint flags) {
     std::string dir = to_utf8(env, backend_dir), enc = to_utf8(env, encoder), lm = to_utf8(env, llm);
+    if (env->ExceptionCheck()) return 0;
     char err[512] = {0};
     fa_ctx *c = fa_open(dir.c_str(), enc.c_str(), lm.c_str(), threads, (uint64_t)cpu_mask, (uint32_t)flags, err, sizeof err);
     if (!c) env->ThrowNew(env->FindClass("java/lang/IllegalStateException"), err[0] ? err : "fa_open failed");
@@ -86,6 +89,7 @@ JNIEXPORT jobject JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeDeco
         bs.push_back(s ? to_utf8(env, s) : std::string());
         if (s) env->DeleteLocalRef(s);
     }
+    if (env->ExceptionCheck()) return nullptr;
     std::vector<const char *> bp;
     for (auto &s : bs) bp.push_back(s.c_str());
     std::vector<char> out(kOut);

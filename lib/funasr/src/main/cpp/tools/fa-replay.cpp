@@ -239,6 +239,12 @@ int main(int argc, char **argv) {
     }
     fprintf(stderr, "L\tload_ms %.1f\tthreads %d\tenc_repacked %d\n", secs(t0, clk::now()) * 1000, threads, c->enc.n_repacked);
     if (!draft) c->tick_k = c->whole_k = 0;
+    if (abort_ms >= 0) {
+        // over FA_MAX_SAMPLES: FA_ERROR, not llama.cpp's assert, and the next call unharmed
+        std::vector<float> longer(FA_MAX_SAMPLES + 1, 0.0f);
+        char o[64];
+        printf("M\t%d\n", fa_decode_whole(c, longer.data(), (int)longer.size(), nullptr, nullptr, 0, 512, o, sizeof o, nullptr));
+    }
     auto dm = drafts.empty() ? std::map<int, std::string>() : read_drafts(drafts.c_str());
     std::ifstream lf(list);
     std::string line;

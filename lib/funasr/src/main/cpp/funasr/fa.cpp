@@ -51,14 +51,17 @@ ggml_backend_dev_t cpu_device(const char *dir) {
     static bool done = false;
     std::lock_guard<std::mutex> lock(mu);
     if (!done) {
-        done = true;
         llama_log_set(log_cb, nullptr);
         ggml_log_set(log_cb, nullptr);
+        // a directory without a backend for this CPU is tried again on the next call, maybe with another
         if (!ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU)) {
             std::string d = dir && *dir ? std::string(dir) : self_dir();
             ggml_backend_load_all_from_path(d.empty() ? nullptr : d.c_str());
         }
-        llama_backend_init();
+        if (ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU)) {
+            llama_backend_init();
+            done = true;
+        }
     }
     return ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU);
 }
@@ -84,9 +87,14 @@ int32_t put(const std::string &s, char *out, int32_t out_cap) {
 // The encoder, then the LLM after the fixed prompt, suffix and prefix; FA_ABORTED / FA_ERROR, else 0
 int32_t run(fa_ctx *c, const float *pcm, int32_t n, const std::vector<llama_token> &prefix,
             const std::vector<llama_token> &draft, int k, int lim, fa::Gen &gen, fa_stats &s) {
+    if (n > FA_MAX_SAMPLES) return FA_ERROR;
+    // llama.cpp asserts, killing the process, on a batch over n_batch: the audio and the suffix with the draft are each one
+    const int nb = (int)llama_n_batch(c->llm.ctx);
+    if ((int)(c->llm.suf.size() + prefix.size()) + std::min(k, (int)draft.size()) > nb) return FA_ERROR;
     auto t0 = clk::now();
     int T = 0;
     auto fb = fa::fbank(pcm, (size_t)n, T);
+    if (fa::audio_tokens(T) > nb) return FA_ERROR;
     if (c->aborted) return FA_ABORTED;
     std::vector<float> adp;
     int D = 0;
@@ -200,6 +208,10 @@ int32_t fa_tick(fa_ctx *c, const float *pcm, int32_t n, int32_t keep, int32_t ma
     draft.assign(c->shown.begin() + prefix.size(), c->shown.end());
     const std::string pfx = c->llm.text(prefix);
     fa::Gen gen;
+    if (n < fa::kWinLen && !final_) {
+        fill(st, s);
+        return put(c->llm.text(c->shown), out, out_cap);
+    }
     if (n >= fa::kWinLen) {
         int32_t r = run(c, pcm, n, prefix, draft, c->tick_k, fa::tick_cap(max_tokens, (int)prefix.size()), gen, s);
         if (r < 0) {
@@ -269,6 +281,14 @@ float fa_probe(int32_t ms_total) {
     ggml_backend_t be = ggml_backend_dev_init(dev, nullptr);
     auto set_n = cpu_proc<void (*)(ggml_backend_t, int)>(dev, "ggml_backend_set_n_threads");
     if (set_n) set_n(be, threads);
+    // a pool as fa_open's: without one each compute makes and joins its threads, which a 1 ms matmul would measure
+    auto tp_new = cpu_proc<ggml_threadpool_t (*)(ggml_threadpool_params *)>(dev, "ggml_threadpool_new");
+    auto tp_free = cpu_proc<void (*)(ggml_threadpool_t)>(dev, "ggml_threadpool_free");
+    auto set_tp = cpu_proc<void (*)(ggml_backend_t, ggml_threadpool_t)>(dev, "ggml_backend_cpu_set_threadpool");
+    ggml_threadpool_params tpp = ggml_threadpool_params_default(threads);
+    tpp.poll = 0;
+    ggml_threadpool_t tp = tp_new && tp_free && set_tp ? tp_new(&tpp) : nullptr;
+    if (tp) set_tp(be, tp);
     ggml_gallocr_t ga = ggml_gallocr_new(ggml_backend_cpu_buffer_type());
     float per = -1;
     if (ga && ggml_gallocr_alloc_graph(ga, gf)) {
@@ -285,6 +305,7 @@ float fa_probe(int32_t ms_total) {
     }
     if (ga) ggml_gallocr_free(ga);
     ggml_backend_free(be);
+    if (tp) tp_free(tp);
     ggml_backend_buffer_free(wb);
     ggml_free(gc);
     ggml_free(wc);
