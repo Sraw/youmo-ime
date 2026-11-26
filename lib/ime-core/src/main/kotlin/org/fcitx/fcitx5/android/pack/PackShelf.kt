@@ -59,7 +59,8 @@ sealed class Refusal {
 
     /** A pack this build reads but this phone cannot run ([EngineSupport]); refused before anything is copied or replaced. */
     class Unsupported(val manifest: PackManifest, val reason: Reason) : Refusal() {
-        enum class Reason { CPU, MEMORY }
+        /** [RUNTIME]: this APK cannot load the engine's native code (none in an x86_64 build), whatever the phone. */
+        enum class Reason { CPU, MEMORY, RUNTIME }
     }
 }
 

@@ -235,10 +235,9 @@ int32_t fa_decode_whole(fa_ctx *c, const float *pcm, int32_t n, const char *draf
     c->aborted = false;
     fa_stats s{};
     std::vector<llama_token> dr;
-    for (int i = 0; banned && i < n_banned; i++) {
-        auto t = c->llm.tokenize(banned[i] ? banned[i] : "", false);
-        if (!t.empty()) c->llm.banned.push_back(t[0]);
-    }
+    std::vector<std::string> phrases;
+    for (int i = 0; banned && i < n_banned; i++) phrases.emplace_back(banned[i] ? banned[i] : "");
+    c->llm.banned = fa::banned_starts(phrases, [c](const std::string &s) { return c->llm.tokenize(s, false); });
     if (draft && c->llm.banned.empty()) dr = c->llm.tokenize(draft, false);
     fa::Gen gen;
     if (n >= fa::kWinLen) {

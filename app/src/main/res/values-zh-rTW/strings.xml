@@ -1370,6 +1370,7 @@
     <string name="voice_fun_hot">手機有點熱，說完一段出一段</string>
     <string name="voice_fun_behind">辨識跟不上，說完會慢一些</string>
     <string name="voice_fun_stopped">辨識跟不上太多，已停止收音</string>
+    <string name="voice_fun_unavailable">增強語音不可用：這個安裝包載入不了它的執行庫</string>
     <string name="voice_engine">語音辨識</string>
     <string name="voice_engine_fun">目前：增強語音（Fun-ASR-Nano）</string>
     <string name="voice_engine_xasr">目前：基礎語音（X-ASR）</string>
@@ -1434,6 +1435,7 @@
     <string name="pack_kept_installed">%1$s：保留了現在的包，沒有匯入%2$s v%3$d</string>
     <string name="pack_unsupported_cpu">%1$s 是%2$s：這支手機的處理器缺少它要的指令（ARMv8.2 點積和半精度），用不了。沒有改動任何包。</string>
     <string name="pack_unsupported_memory">%1$s 是%2$s：要 6 GB 或更大記憶體的手機才能用。沒有改動任何包。</string>
+    <string name="pack_unsupported_runtime">%1$s 是%2$s：這個安裝包載入不了它的執行庫（只有 arm64 版帶），用不了。沒有改動任何包。</string>
     <string name="letter_case">拼音鍵字母大小寫</string>
     <string name="letter_case_lower">總是小寫</string>
     <string name="letter_case_shift">跟隨 Shift</string>

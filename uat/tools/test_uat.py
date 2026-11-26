@@ -556,6 +556,8 @@ class JvmTest(unittest.TestCase):
         self.assertEqual({"text": "v1", "voice": "missing"}, uat.packs_state(d))
         d.sh.return_value = "Result: Bundle[{text=needs-update:v1, voice=v2}]\n"
         self.assertEqual({"text": "needs-update:v1", "voice": "v2"}, uat.packs_state(d))
+        d.sh.return_value = "Result: Bundle[{text=v1, voice=v1:fun}]\n"
+        self.assertEqual({"text": "v1", "voice": "v1:fun"}, uat.packs_state(d))
 
     def test_the_packs_a_run_imports_are_the_newest_the_build_listed(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(uat, "PACKS", tmp):
@@ -1101,6 +1103,21 @@ class ClearAndPacksTest(unittest.TestCase):
                 mock.patch.object(uat.subprocess, "run") as run:
             uat.import_packs(d, voice=False)
         run.assert_not_called()
+
+    def test_the_basic_voice_pack_of_the_same_version_is_not_taken_for_the_enhanced_one(self):
+        sha = uat.file_sha256(__file__)
+        ok = SimpleNamespace(returncode=0, stdout="", stderr="")
+        for state, copies in (("v1", 1), ("v1:fun", 0)):
+            with self.subTest(state):
+                d = self.device(lambda cmd: f"{sha} g1-1\n" if cmd.startswith("cat ")
+                                else "g1-1\n" if cmd.startswith("run-as ")
+                                else "Result: Bundle[{result=imported:voice:v1}]" if "--method import" in cmd
+                                else "Result: Bundle[{voice=%s}]" % state)
+                with mock.patch.object(uat, "BUILD", "debug"), \
+                        mock.patch.object(uat, "pack_files", return_value={"voice": (__file__, 1)}), \
+                        mock.patch.object(uat.subprocess, "run", return_value=ok) as run:
+                    uat.import_packs(d, voice_fun=True)
+                self.assertEqual(copies, run.call_count)
 
     def test_a_pack_imported_by_hand_since_the_mark_is_imported_again(self):
         # another file of the same version was imported since (a new generation); kept, the run would test that pack
