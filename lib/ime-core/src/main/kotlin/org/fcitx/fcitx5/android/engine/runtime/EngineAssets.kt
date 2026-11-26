@@ -360,10 +360,9 @@ internal class EngineAssets(
             for (i in 0 until data.dictionary.wordCount(node)) {
                 val id = data.dictionary.word(node, i)
                 val way = data.vocabulary.word(id)
-                if (way == text || way.codePointCount(0, way.length) != chars) continue
-                if (chars == 1 && !commonChar(way, id)) continue
-                if (tones != null && !tones.contentEquals(data.tones.tones(way, syllables, id))) continue
-                out += way
+                val alike = way != text && way.codePointCount(0, way.length) == chars && (chars > 1 || commonChar(way, id)) &&
+                    (tones == null || tones.contentEquals(data.tones.tones(way, syllables, id)))
+                if (alike) out += way
                 if (out.size == VOICE_ALIKE) return out.toList()
             }
         }

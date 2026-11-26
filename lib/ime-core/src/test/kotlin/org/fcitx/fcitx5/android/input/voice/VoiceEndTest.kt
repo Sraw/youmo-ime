@@ -116,5 +116,9 @@ class VoiceEndTest {
             assertEquals("好的", VoiceEnd.apply("好的；", Field.OTHER, Mode.DROP))
             assertEquals("今天天气很好。", VoiceEnd.apply("今天天气很好。", Field.OTHER, Mode.AUTO))
         },
+        "the end of a longer talk, its start typed as it was said, is no short reply" to {
+            assertEquals("我们走吧。", VoiceEnd.apply("我们走吧。", Field.OTHER, Mode.AUTO, whole = false))
+            assertEquals("好的", VoiceEnd.apply("好的。", Field.CHAT, Mode.AUTO, whole = false))
+        },
     )
 }
