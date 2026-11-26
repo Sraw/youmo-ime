@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.engine.runtime
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
+import org.fcitx.fcitx5.android.engine.user.CharGate
 import org.fcitx.fcitx5.android.engine.user.DictionaryFile
 import org.fcitx.fcitx5.android.engine.user.RareGrid
 import org.fcitx.fcitx5.android.engine.user.UserModel
@@ -64,8 +65,13 @@ internal class LexiconFacade(
     /** Which of [texts] have a character 生僻字屏蔽 holds back now ([UserLexicon.gate]). */
     fun rareHeld(texts: Collection<String>): Set<String> {
         val gate = lexicon.gate()
-        return if (gate.none) emptySet() else texts.filterTo(HashSet()) { gate.holds(it) }
+        if (gate.none) return emptySet()
+        heldOf?.let { (t, g, held) -> if (t === texts && g === gate) return held }
+        return texts.filterTo(HashSet()) { gate.holds(it) }.also { if (texts.size >= HELD_KEPT) heldOf = Triple(texts, gate, it) }
     }
+
+    // voice's 27 thousand recognizer characters, the same list at every talk's read of the user's words, which has 2 s
+    private var heldOf: Triple<Collection<String>, CharGate, Set<String>>? = null
 
     // the grid's share of the pack's data, walked once (the words page asks at each showing); a new pack comes with new engines
     private var pack: Pair<IntArray, Set<Int>>? = null
@@ -166,6 +172,9 @@ internal class LexiconFacade(
     /** The user's words as [importWords] reads them back: added `幽默 you'mo`, learned with `~` and a count (`~ 幽默 you'mo 3.0`, only under the export's header), blocked with `!`. */
     fun exportWords(): List<String> = lexicon.exportWords()
 }
+
+// a list this long is kept by [LexiconFacade.rareHeld], asked again by identity
+private const val HELD_KEPT = 1000
 
 /** Adds to [into] the beyond-BMP code points of a text read a UTF-16 unit at a time by [char]. */
 internal inline fun beyondBasic(length: Int, char: (Int) -> Char, into: MutableSet<Int>) {
