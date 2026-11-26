@@ -238,9 +238,9 @@
 
 ### VO-35 [P1] 句末句号按输入框，语音整理去掉口头禅
 - **前提**：B0-语音（**按键 → 语音句末句号** 是默认的"按输入框"）。
-- **操作**：在测试页的「聊天」框、「搜索」框（单行）、多行的「句子」框里各长按空格说"嗯 我到了"，松开；再说"你到了吗"。把 **语音句末句号** 改成"照说的保留（单行框仍不加）"、再改成"都不加"，在三个框里各说一遍"我到了"。
-- **预期**：口头禅「嗯」不上屏。默认时：聊天框里是「我到了」（句号去掉）、「你到了吗？」（问号保留）；搜索框里句末不带任何标点（「我到了」「你到了吗」）；句子框里照说的「我到了。」。"照说的保留（单行框仍不加）"时聊天框、句子框都是「我到了。」，搜索框仍不带标点；"都不加"时三个框都是「我到了」。
-- **JVM**：`VoiceEndTest.aChatLosesItsClosingMarkAQuestionKeepsItsOwn`、`VoiceEndTest.aLineLosesEveryEndMark`（单行框不管选哪项都去掉句末标点）、`VoiceEndTest.elsewhereTheTextEndsAsSaidUnlessDropped`、`VoiceEndTest.aSearchAnAddressOrOneLineIsALine`、`VoicePolishTest.appliesAsPython`（语音整理去掉口头禅、加标点，和评测脚本逐字一致；`lib/ime-core`）；真机上照"操作"跑一遍（真的模型）。
+- **操作**：在测试页的「聊天」框、「搜索」框（单行）、多行的「句子」框里各长按空格说"嗯 我到了"，松开；再说"你到了吗"；在句子框里再说"我已经到公司楼下了"和"二零二六"。把 **语音句末句号** 改成"照说的保留（单行框仍不加）"、再改成"都不加"，在三个框里各说一遍"我到了"。
+- **预期**：口头禅「嗯」不上屏。默认时：聊天框里是「我到了」（句号去掉）、「你到了吗？」（问号保留）；搜索框里句末不带任何标点（「我到了」「你到了吗」）；句子框里长句照说的「我已经到公司楼下了。」，五个字以内的「我到了」和只有数字的「2026」句末不加句号。"照说的保留（单行框仍不加）"时聊天框、句子框都是「我到了。」（短句也照说的保留），搜索框仍不带标点；"都不加"时三个框都是「我到了」。
+- **JVM**：`VoiceEndTest.aChatLosesItsClosingMarkAQuestionKeepsItsOwn`、`VoiceEndTest.aShortReplyOrANumberAloneEndsWithNoFullStop`（短句和数字只在"按输入框"时不加）、`VoiceEndTest.aLineLosesEveryEndMark`（单行框不管选哪项都去掉句末标点）、`VoiceEndTest.elsewhereTheTextEndsAsSaidUnlessDropped`、`VoiceEndTest.aSearchAnAddressOrOneLineIsALine`、`VoicePolishTest.appliesAsPython`（语音整理去掉口头禅、加标点，和评测脚本逐字一致；`lib/ime-core`）；真机上照"操作"跑一遍（真的模型）。
 
 ### VO-36 [P1] 英文听写的标点是英文的
 - **前提**：B0-语音。
@@ -393,10 +393,10 @@
 - **JVM**：ime-core `VoiceEditsTest.where the word model would not put it in, asked whether always to`（模型不换的地方问「总是换」；已加过的问「总是换」，已总是换的不问）、`EnginesVoiceEditsTest`（真的 Engines：「敌人的攻势很猛，推导这个公式」里改后半句的「公式」问总是换，点了以后 `voicePick` 就换；已加的词问总是换，撤销后还在手动添加的词里、不再总是换）、`EnginesVoiceEditsTest.总是换 goes with a deleted word and comes back with its undo…`（词库页和候选删词后撤销）、`VoiceEditsGlueTest`（按语音判断的那一段判断，段里有逗号也是整段）、`WordListsTest.voiceAlwaysIsKeptBesideTheAddedList`（存在 `words.voice-always`，只标手动加的，删词、清空一起拿掉，旧版删掉的词下次启动时去掉标记；编辑只改读音还标着，改了字就拿掉）、`LearnBackupTest.voicesAlwaysReadsBackAndAnOlderBackupHasNone`／`BackupControlTest.voicesAlwaysIsMergedOnRestore…`（`.fxlb` 的 77 号记录，恢复合并、退回恢复前还原）、`EnginesBackupTest.aStashedZipsVoiceAlwaysIsMergedWithThePhones`、app `UserDataManagerTest.aBackupsLearningIsLeftToMergeThePhonesKept`（zip 恢复合并）、ime-eval uatTest `VoiceRememberUatTest.aWordTheModelDoesNotTakeThereIsAskedAboutAlwaysAndPutInAfter`（app 的真数据）；模拟器上（导入了语音包）跑问、点、再说，再到词库里看「语音总是换」、取消、再说这一段。
 
 ### VO-60 [P1] 增强语音包：按住说一句短的
-- **前提**：B0-语音，但语音包是**增强语音包**（`youmo-voice-fun-v1.youmopack`，资源包页导入，见 ST-230）；arm64、有 dotprod 的手机或模拟器。
+- **前提**：B0-语音，但语音包是**增强语音包**（`youmo-voice-fun-v1.youmopack`，资源包页导入，见 ST-230；模拟器上 `uat.py packs --port <端口> --voice-fun`）；arm64、有 dotprod 的手机或模拟器。
 - **操作**：在「普通文本」框长按空格，出现"正在听…"后说"今天天气很好"，松开。再到 **按键** 页看语音那几行下面的 **语音识别**。
-- **预期**：同 VO-02：说的时候框里先出带下划线的待定文字，松开后框里是「今天天气很好」，没有重复、没有 Fun 自己的标点（句末句号按 **语音句末句号**）。**语音识别** 写「当前：增强语音（Fun-ASR-Nano）」；说过几次以后后面加「估计：这台手机说话时就出字」或「说完一段出一段」。打开详细日志（或 debug 包）时 logcat 有一行 `voice timing: engine=fun tier=stream …`，只有数字。
-- **JVM**：`VoiceEngineSwitchTest`（按装的包选 X-ASR 或 Fun、format 1 的包当基础包、按键页那一行和估计）；ime-core `FunTalkTest`（tick、片定稿、整块定稿的出字）。设备上要增强语音包，`uat.py` 还不能自动导入它，手工跑。
+- **预期**：同 VO-02：说的时候框里先出带下划线的待定文字，松开后框里是「今天天气很好」，没有重复；标点是增强包自己写的（语音整理不另加），句末句号按 **语音句末句号**。**语音识别** 写「当前：增强语音（Fun-ASR-Nano）」；说过几次以后后面加「估计：这台手机说话时就出字」或「说完一段出一段」。打开详细日志（或 debug 包）时 logcat 有一行 `voice timing: engine=fun tier=stream …`，只有数字。
+- **JVM**：`VoiceEngineSwitchTest`（按装的包选 X-ASR 或 Fun、format 1 的包当基础包、按键页那一行和估计）；ime-core `FunTalkTest`（tick、片定稿、整块定稿的出字）。设备上手工跑（`uat.py packs --voice-fun` 导入增强包）；debug 包可以 `content call --uri content://<包名>.voiceclip --method marks --arg strip` 改成去掉增强包的标点、由语音整理加（对比用，正式版总是保留）。
 
 ### VO-61 [P1] 增强语音包：点麦克风说一分钟，中间多次停顿
 - **前提**：同 VO-60。
@@ -419,5 +419,5 @@
 ### VO-64 [P1] 增强语音包：屏蔽词不上屏，生僻字按文档
 - **前提**：同 VO-60；屏蔽一个词（候选长按 → 屏蔽，或用户词库），生僻字屏蔽打开。
 - **操作**：说一句含这个屏蔽词的话；再说一句会认成生僻字的话（比如人名里少见的字）。
-- **预期**：屏蔽词不上屏：换成同音的另一种写法，换不了就重认这一段时不许出它，还有就删掉（docs/other-input-methods.md「增强语音包」）。生僻字换成同音的常用字，换不了就保留。
-- **JVM**：`FunBlockingTest`；屏蔽词的三步和生僻字替换另有后处理的测试。设备上手工跑（同 VO-60）。
+- **预期**：屏蔽词不上屏：换成词典里同音同长的另一种写法（声调也要一样），换不了就重认这一段时不许出它，还有就删掉，删掉处不留多余的标点（docs/other-input-methods.md「增强语音包」）。生僻字换成同音的常用字（一、二级字），换不了就保留。
+- **JVM**：`FunBlockingTest`（先换生僻字再换屏蔽词，每个词一次说话只查一次）、ime-core `EngineAssetsHomophonesTest`（同音同长的词、同音的常用字）、`VoiceBlockingTest`、`FunTalkTest`（重认仍有就删掉）。设备上手工跑（同 VO-60）。

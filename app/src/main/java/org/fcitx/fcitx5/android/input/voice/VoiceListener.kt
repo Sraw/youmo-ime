@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.input.voice.funasr.FunConfig
+import org.fcitx.fcitx5.android.input.voice.funasr.FunMarks
 import org.fcitx.fcitx5.android.input.voice.funasr.FunNotice
 import org.fcitx.fcitx5.android.input.voice.funasr.FunTalk
 import org.fcitx.fcitx5.android.input.voice.funasr.FunTiming
@@ -59,7 +60,8 @@ class VoiceListener(
     audio: AudioManager? = null,
 ) : VoiceSession.Listening {
 
-    enum class Failure { NoModel, NoMicrophone, Recognition }
+    /** [FunUnavailable]: the enhanced pack's runtime not loading in this APK (none in an x86_64 build). */
+    enum class Failure { NoModel, NoMicrophone, Recognition, FunUnavailable }
 
     interface Events {
         fun loaded()
@@ -196,7 +198,8 @@ class VoiceListener(
                 user.cancel()
                 ready.cancel()
                 VoiceEngine.letGoVadIfIdle()
-                tell { failed(Failure.NoModel) }
+                val why = loadFailure(e, VoiceEngine.engine())
+                tell { failed(why) }
                 return@launch
             }
             val words = try {
@@ -239,6 +242,8 @@ class VoiceListener(
             orFallback("voice user words", null) { language.pick(homophones, text, before, blocked) }
 
         override suspend fun stretches(texts: List<String>) = orFallback("voice stretches", Unit) { language.stretches(texts) }
+
+        override suspend fun alike(text: String): List<String> = orFallback("voice alike", emptyList()) { language.alike(text) }
     }
 
     private suspend fun <T> caught(block: suspend () -> T): Result<T> = try {
@@ -332,7 +337,8 @@ class VoiceListener(
             // read by the polish as the talk puts them in, both on the decoder
             val putIn = LinkedHashSet<String>()
             // Fun-ASR writes its own marks, kept: written CER measured 13.98 kept against 14.34 with the polish's
-            val live = VoiceLive(models.polisher?.stream(putIn, addMarks = models !is VoiceEngine.Models.Fun))
+            val marks = if (BuildConfig.DEBUG) VoiceDebug.marks else FunMarks.KEEP
+            val live = VoiceLive(models.polisher?.stream(putIn, addMarks = models !is VoiceEngine.Models.Fun || marks == FunMarks.STRIP))
             if (models.polisher == null) polishFailure = VoiceSession.PolishFailure.LOAD
             // the user's words go in before the polish, each stretch read after the one before it; what shows meanwhile
             // asked beside the decoding, never waited for
@@ -355,7 +361,7 @@ class VoiceListener(
             )
             val recognized = when (models) {
                 is VoiceEngine.Models.Xasr -> xasr(models, words, talk, live)
-                is VoiceEngine.Models.Fun -> funAsr(models, words, talk, live)
+                is VoiceEngine.Models.Fun -> funAsr(models, words, talk, live, marks)
             } ?: return
             restartIn(live)
             utterance = live.utterance
@@ -439,15 +445,14 @@ class VoiceListener(
      * FunTalk recognizes on [FunEngine.thread] and tells there; what it tells is taken here, on the decoder, in order:
      * [VoiceLive] and the user's words are the decoder's alone. Null: closed meanwhile.
      */
-    private suspend fun funAsr(models: VoiceEngine.Models.Fun, words: VoiceHotwords.Words, talk: VoiceChoice.Talk, live: VoiceLive): Recognized? {
+    private suspend fun funAsr(models: VoiceEngine.Models.Fun, words: VoiceHotwords.Words, talk: VoiceChoice.Talk, live: VoiceLive, marks: FunMarks): Recognized? {
         val texts = Channel<FunText>(Channel.UNLIMITED)
         val calibration = VoiceFunCalibration.of(appContext)
         val asr = FunEngine.Recognizer(models.asr)
         val slow = if (BuildConfig.DEBUG) VoiceDebug.slow else 1.0
         val recognizer = FunTalk(
             if (slow > 1.0) SlowedRecognizer(asr, slow) else asr, SystemClock::uptimeMillis, FunConfig(), calibration.load(models.version),
-            // no lookup of same-sounding words yet: a blocked word is recognized again, a held character stays
-            FunBlocking(words.blockedWords, words.held, safeLanguage) { emptyList() }, quiet,
+            FunBlocking(words.blockedWords, words.held, safeLanguage), quiet,
             object : FunTalk.Out {
                 override fun live(text: String) {
                     texts.trySend(FunText(text, final = false))
@@ -498,12 +503,13 @@ class VoiceListener(
         try {
             for (text in texts) {
                 if (closed) return null
+                val said = if (marks == FunMarks.STRIP) VoicePolishTags.unmarked(text.text) else text.text
                 if (text.final) {
-                    val kept = if (text.text.isEmpty()) "" else orFallback("voice user words", text.text) { talk.chosen(text.text) }
+                    val kept = if (said.isEmpty()) "" else orFallback("voice user words", said) { talk.chosen(said) }
                     talk.kept(kept)
                     polished(live) { live.closed(kept) }
                 } else {
-                    polished(live) { live.heard(talk.shows(text.text)) }
+                    polished(live) { live.heard(talk.shows(said)) }
                 }
             }
             done = !closed
@@ -825,3 +831,7 @@ internal suspend fun <T> cancelledElsewhereAs(fallback: T, block: suspend () -> 
     Timber.w(e, "cancelled elsewhere")
     fallback
 }
+
+/** A model load's failure as told: a library not loading for the enhanced pack is its runtime missing, not a model. */
+internal fun loadFailure(e: Throwable, engine: String?): VoiceListener.Failure =
+    if (e is LinkageError && engine == VoiceEngine.FUN) VoiceListener.Failure.FunUnavailable else VoiceListener.Failure.NoModel

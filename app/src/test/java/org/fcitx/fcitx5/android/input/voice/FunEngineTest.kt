@@ -39,4 +39,14 @@ class FunEngineTest {
             row("a 20 s block", 320_000, 164),
         )
     }
+
+    @Test
+    fun theEnhancedPacksLibraryNotLoadingIsSaidAsSuchNotAsTheModels() = assertRows(
+        "the first load: the class's init failing" to {
+            assertEquals(VoiceListener.Failure.FunUnavailable, loadFailure(ExceptionInInitializerError(UnsatisfiedLinkError("funasr-jni")), VoiceEngine.FUN))
+        },
+        "later loads: the class gone" to { assertEquals(VoiceListener.Failure.FunUnavailable, loadFailure(NoClassDefFoundError("FunAsr"), VoiceEngine.FUN)) },
+        "a model file the runtime refused" to { assertEquals(VoiceListener.Failure.NoModel, loadFailure(IllegalStateException("encoder"), VoiceEngine.FUN)) },
+        "the basic pack's library" to { assertEquals(VoiceListener.Failure.NoModel, loadFailure(UnsatisfiedLinkError("sherpa"), VoiceEngine.XASR)) },
+    )
 }

@@ -8,6 +8,7 @@ import android.content.ComponentCallbacks2
 import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.annotation.VisibleForTesting
 import com.k2fsa.sherpa.onnx.EndpointConfig
 import com.k2fsa.sherpa.onnx.EndpointRule
@@ -222,6 +223,7 @@ object VoiceEngine {
         val read = remembered.shared<Deferred<VoiceHotwords.Words>>({ it.isActive }) { ticket ->
             reading.async {
                 // the homophones' failure costs the homophones only, never the hotwords
+                val startedAt = SystemClock.uptimeMillis()
                 val chars = recognizerChars()
                 val words = fcitx.runOnReady {
                     userWords().let { all ->
@@ -240,6 +242,7 @@ object VoiceEngine {
                         VoiceHotwords.ofUser(w, held, chars).copy(homophones = homophones)
                     }
                 }
+                Timber.d("voice hotwords read: %d characters, %d held, %d ms", chars.size, words.held.size, SystemClock.uptimeMillis() - startedAt)
                 remembered.read(ticket, words)
             }
         }
@@ -284,6 +287,8 @@ object VoiceEngine {
 
         override suspend fun pick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>) =
             withTimeoutOrNull(LANGUAGE_MS) { fcitx.runOnReady { voicePick(homophones, text, before, blocked) } }
+
+        override suspend fun alike(text: String) = withTimeoutOrNull(LANGUAGE_MS) { fcitx.runOnReady { voiceAlike(text) } }.orEmpty()
 
         // handed over, not waited for: the talk's own scope is cancelled as soon as its text is typed. Where nothing is
         // asked the engine has no use for them and holds no spoken text

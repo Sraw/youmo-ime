@@ -2274,9 +2274,14 @@ it. `VoiceListener.funAsr` runs a talk as ime-core's `FunTalk`: the capture thre
 every talk, so `close()` cancels the talk rather than leaving the thread waiting. What it tells (`Out.live`, `Out.closed`)
 goes through a channel to the decoder, where the user's words (`VoiceChoice.Talk`) and `VoiceLive` take it as X-ASR's
 segments; no n-best, no rerank, no hotwords. Fun's marks are kept (`FunMarks.KEEP`: `VoicePolisher.stream(addMarks = false)`;
-written CER 13.98 against 14.34 stripped). `FunBlocking` runs `VoiceBlocking.unheld` then `.fix` on each block, on
-`FunEngine.thread`: held characters come from `rareHeld` over the CJK blocks (`recognizerChars`, no tokens to read), and
-with no same-sound lookup yet (`alike` empty) a held character stays and a blocked word is recognized again.
+written CER 13.98 against 14.34 stripped; a debug build can strip them, below). `FunBlocking` runs `VoiceBlocking.unheld` then `.fix` on each block, on
+`FunEngine.thread`: held characters come from `rareHeld` over the CJK blocks (`recognizerChars`, no tokens to read). `alike` is
+`HostApi.voiceAlike` (ime-core `EngineAssets.voiceAlike`: the dictionary's words of the same reading, tones and length, a
+held character's only among 通用规范 levels 1–2), asked once a word a talk; a word still there after `FunTalk` decodes its
+block again without it is deleted (`VoiceBlocking.deleted`).
+- The runtime not loading (an x86_64 build has no `libfunasr-jni`): the import refuses the pack (`DeviceEngineSupport`,
+  `Reason.RUNTIME`, not CPU), and a pack already there says 增强语音不可用 at the microphone (`Failure.FunUnavailable`,
+  `loadFailure`), not the models' message.
 
 - Tier: `VoiceHeat` reads the thermal status (listener), the headroom (API 30, polled every 10 s) and battery saver into
   `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk.
@@ -2289,7 +2294,8 @@ with no same-sound lookup yet (`alike` empty) a held character stays and a block
   second until it gives up, then waits 15 s more at most; X-ASR's talks have none and end at the first 15 s.
 - Timing: `voice timing:` is `FunTiming.line()` plus the app's numbers (first shown, stop to said, thermal status,
   headroom, battery saver), logged in debug builds and with 详细记录日志 on (`CoreLog.verbose`), numbers only.
-- Debug switches (VoiceClipProvider, debug builds): `hot on|off` (each talk part by part), `slow <k>` (`SlowedRecognizer`).
+- Debug switches (VoiceClipProvider, debug builds): `hot on|off` (each talk part by part), `slow <k>` (`SlowedRecognizer`),
+  `marks keep|strip` (Fun's marks stripped and the polisher's added, to compare).
 - Licences: `VoiceFeature.credits` names the installed engine's models (both without a pack) and every voice library in the APK.
 
 ### Voice: other apps' playback paused

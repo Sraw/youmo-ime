@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.input.voice
 
+import org.fcitx.fcitx5.android.input.voice.funasr.FunMarks
+
 /** The debug build's switches for the enhanced voice, set from the shell (VoiceClipProvider); read only under BuildConfig.DEBUG. */
 object VoiceDebug {
     /** As if the phone were hot: each talk part by part from its start. */
@@ -13,4 +15,8 @@ object VoiceDebug {
     /** Every recognizer call this many times slower (SlowedRecognizer), for a slower phone; 1 is off. */
     @Volatile
     var slow = 1.0
+
+    /** Fun-ASR's own marks kept (the release's), or dropped for the polish's, to compare them on a phone. */
+    @Volatile
+    var marks = FunMarks.KEEP
 }

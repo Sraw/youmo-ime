@@ -179,6 +179,8 @@ class FunTalkTest {
         assertNull(again.kinds('W')[1].draft)
         assertEquals(listOf("有个槐此"), again.closed)
         assertEquals(listOf("还是"), sim("有个坏词", "还是坏词").closed)
+        // taken out as VoiceBlocking takes it out: no mark left leading
+        assertEquals(listOf("你好"), sim("坏词，你好", "坏词，你好").closed)
     }
 
     @Test

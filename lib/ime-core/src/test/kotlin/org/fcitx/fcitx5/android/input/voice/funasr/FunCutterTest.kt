@@ -126,4 +126,16 @@ class FunCutterTest {
         quiet.end()
         assertTrue(quiet.blocks.isEmpty())
     }
+
+    @Test
+    fun `three minutes of talk with short breaths only end in blocks of 20 s at most, as the runtime takes 60 s at most`() {
+        repeat(30) { i ->
+            speech(150 + 37 * (i % 4))
+            silence(10 + 5 * (i % 3)) // under 0.6 s: one segment throughout
+        }
+        cutter.end()
+        assertTrue(ended.size >= 9)
+        assertEquals(cutter.blocks, ended)
+        for (b in ended) assertTrue("${b.from}..${b.to}", b.to - b.from <= FunConfig().blockMs * 16)
+    }
 }

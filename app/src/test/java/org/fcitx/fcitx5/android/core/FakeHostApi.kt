@@ -124,6 +124,8 @@ class FakeHostApi : HostApi {
 
     override suspend fun rareHeld(texts: Collection<String>) = emptySet<String>()
 
+    override suspend fun voiceAlike(text: String) = emptyList<String>()
+
     var rareGridAnswer: RareGrid? = null
     override suspend fun rareGrid() = rareGridAnswer
 

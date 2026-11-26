@@ -90,7 +90,7 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
     /** Before [VoiceText.clean]. */
     fun finished(): String {
         val text = raw
-        return unended(polish?.finish(text) ?: text)
+        return polish?.finish(text) ?: text
     }
 
     /** Null if nothing worth typing. */
@@ -129,18 +129,6 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
         fun settled(whole: String, fixed: String): Int {
             val end = settledEnd(fixed)
             return if (whole.regionMatches(0, fixed, 0, end)) end else 0
-        }
-
-        // a short reply or a number alone is not a sentence: 好的 and 2026, not 好的。 and 2026。
-        private const val UNENDED = "。；"
-        private const val SHORT = 5
-
-        /** [text] without the 。 or ； ending it when what it says is [SHORT] characters or fewer, or digits only. */
-        fun unended(text: String): String {
-            val end = text.trimEnd { it in UNENDED || it.isWhitespace() }
-            if (end.length == text.trimEnd().length) return text
-            val said = end.codePoints().filter(Character::isLetterOrDigit).toArray()
-            return if (said.size <= SHORT || said.all { it in '0'.code..'9'.code || it in '０'.code..'９'.code }) end else text
         }
 
         /** A mark at a pause is the tagger's; two English words or numbers keep a space (「2026」「11」). */

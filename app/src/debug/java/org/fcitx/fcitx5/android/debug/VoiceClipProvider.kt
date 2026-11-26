@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import org.fcitx.fcitx5.android.input.voice.VoiceClipMic
 import org.fcitx.fcitx5.android.input.voice.VoiceDebug
+import org.fcitx.fcitx5.android.input.voice.funasr.FunMarks
 import timber.log.Timber
 import java.io.File
 
@@ -81,7 +82,11 @@ class VoiceClipProvider : ContentProvider() {
                 VoiceDebug.slow = k
                 Timber.w("voice debug: slow %s", k)
             }
-            else -> throw IllegalArgumentException("method: queue, on, clear, state, hot or slow, not $method")
+            "marks" -> {
+                VoiceDebug.marks = requireNotNull(FunMarks.entries.firstOrNull { it.name.equals(arg, ignoreCase = true) }) { "marks: keep or strip, not $arg" }
+                Timber.w("voice debug: marks %s", VoiceDebug.marks)
+            }
+            else -> throw IllegalArgumentException("method: queue, on, clear, state, hot, slow or marks, not $method")
         }
         return Bundle().apply { putString("state", VoiceClipMic.state()) }
     }

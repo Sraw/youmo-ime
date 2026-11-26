@@ -203,6 +203,8 @@ interface LexiconApi {
 
     suspend fun rareHeld(texts: Collection<String>): Set<String>
 
+    suspend fun voiceAlike(text: String): List<String>
+
     suspend fun rareGrid(): RareGrid?
 
     suspend fun pinyinOf(text: String): String?

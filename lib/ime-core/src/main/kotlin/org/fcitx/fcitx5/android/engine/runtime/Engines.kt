@@ -260,6 +260,9 @@ class Engines(
     fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>): String =
         checked { words.voicePick(homophones, text, before, blocked) }
 
+    /** Same-sounding writings of [text] for voice to type in its place ([EngineAssets.voiceAlike]). */
+    fun voiceAlike(text: String): List<String> = checked { words.voiceAlike(text) }
+
     fun charReading(c: String): String = checked { words.charReading(c) }
 
     /** Adds [text] read as [pinyin] ([WordLists.entry]); false if it does not read so. */

@@ -58,7 +58,7 @@ object VoiceBlocking {
      * ways [alike] gives that sound the same, if none of them leaves a blocked word standing; else, to be recognized
      * again with those standing banned.
      */
-    suspend fun fix(text: String, blocked: List<String>, language: VoiceChoice.Language, alike: (String) -> List<String>): Fix {
+    suspend fun fix(text: String, blocked: List<String>, language: VoiceChoice.Language, alike: suspend (String) -> List<String>): Fix {
         val words = blocked.filter { it.isNotEmpty() }
         var typed = typed(text)
         val boundaries = language.boundaries(listOf(typed))[typed]
@@ -113,8 +113,8 @@ object VoiceBlocking {
      * Fun-ASR's one result with each 生僻字屏蔽 character it has written as the likeliest by [language] of the common
      * characters [alike] gives that sound the same; one with none stays (as a stretch whose every hypothesis has one).
      */
-    suspend fun unheld(text: String, held: Set<String>, language: VoiceChoice.Language, alike: (String) -> List<String>): String {
-        if (held.none { it in text }) return text
+    suspend fun unheld(text: String, held: Set<String>, language: VoiceChoice.Language, alike: suspend (String) -> List<String>): String {
+        if (held.isEmpty()) return text
         var out = text
         var i = 0
         while (i < out.length) {
