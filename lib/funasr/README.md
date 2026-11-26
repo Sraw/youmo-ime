@@ -1,0 +1,43 @@
+# Fun-ASR runtime, vendored
+
+The enhanced voice pack's recognizer: Fun-ASR-Nano (a SAN-M encoder and adaptor, then Qwen3-0.6B) on
+llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime and its JNI (`FunAsr`).
+
+- **Upstream:** Fun-ASR's `runtime/llama.cpp` at 5df2b86 (Apache-2.0, `src/main/cpp/funasr/LICENSE`):
+  the commit "Fun voice: vendor Fun-ASR runtime/llama.cpp 5df2b86, unmodified" added its
+  `funasr-cli.cpp`, `funasr-encoder/` and `funasr_audio.h` as they were.
+- **Ours:** every later commit touching `src/main/cpp`. The command-line program became the library
+  (`funasr/fa*.cpp`, C interface `fa.h`) and `tools/fa-replay.cpp`, the host tool replaying wav lists
+  as funasr-cli did; `funasr-encoder/` and `funasr_audio.h` went (the encoder is in `fa-encoder.cpp`,
+  audio comes from the app as 16 kHz float samples).
+- **llama.cpp:** not vendored. `src/main/cpp/cmake/llama-cpp.cmake` downloads its archive at
+  8086439a, SHA-256 checked (MIT, `src/main/cpp/LICENSE-llama.cpp`). Credited on the app's licences
+  page with Fun-ASR's runtime: a version changed here is changed there too.
+- **Built:** arm64 only. `libfunasr-jni`, `libllama`, `libggml`, `libggml-base` at plain armv8-a, and
+  two CPU backends ggml chooses between at `fa_open` by the phone's features
+  (`libggml-cpu-android_armv8.2_2`: dotprod and fp16; `_armv8.6_1`: i8mm too). A phone without them
+  loads the libraries but `fa_cpu_missing()` is not 0. An x86_64 build has no Fun voice.
+
+## What we changed
+
+- **One process, many calls:** a context (`fa_open`) holds the encoder, the LLM and one ggml thread
+  pool both use, on the cores asked for; the fixed prompt's KV entries stay between calls.
+- **Pseudo-streaming:** `fa_tick` decodes the part heard so far after the last result less its last
+  `keep` tokens, those tokens checked as a draft (K=6) instead of decoded one by one; the cap is
+  4 + 8 a second less the prefix. `fa_decode_whole` decodes a block alone, the streamed text its
+  draft (K=8). Greedy either way: a draft changes how many decodes, not which tokens (ggml's sums can
+  differ in order, so a few texts differ by a character).
+- **Loop cut:** only when the cap was hit and a repeat runs to the end, cut to two copies, never into
+  the prefix; upstream's also cut real repeats (「对对对…」) with speech after them.
+- **Encoder weights** in the CPU backend's repack buffer (Q8_0 to the i8mm/dotprod layouts), as
+  llama.cpp's own weights are: the encoder about twice as fast.
+- **Abort:** `fa_abort` from any thread; the running call returns `FA_ABORTED` at ggml's next graph
+  node and the next call is unaffected.
+- **Banned phrases** (`fa_decode_whole`): their first tokens are never picked.
+
+## Tests
+
+- `host-test.sh`: the unit tests (`fa-test.cpp`, googletest): loop cut, UTF-8, the caps, draft
+  verification against a fake model. No model; CI runs it.
+- `host-golden.sh`: with the model, on a Mac, against funasr-cli built from its own sources on the same
+  ggml: drafts off, every text the same to the character; drafts on, the differences and CER; abort.
