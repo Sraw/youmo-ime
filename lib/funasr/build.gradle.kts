@@ -9,6 +9,45 @@ plugins {
     id("youmo.lib-convention")
 }
 
+// arm64 only: ggml's CPU variants named below are aarch64's, and an x86_64 build (CI, emulators) has no Fun voice
+val funAbis = Versions.buildABIs(project.buildAbiOverride).filter { it == "arm64-v8a" }
+
 android {
     namespace = "org.fcitx.fcitx5.android.funasr"
+    ndkVersion = project.ndkVersion
+
+    if (funAbis.isNotEmpty()) {
+        defaultConfig {
+            ndk {
+                abiFilters += funAbis
+            }
+            @Suppress("UnstableApiUsage")
+            externalNativeBuild {
+                cmake {
+                    arguments("-DANDROID_STL=c++_shared")
+                    // libllama, libggml and libggml-base come with the JNI; of the CPU backends only these two, ggml
+                    // picking at fa_open: dotprod + fp16 (armv8.2) and i8mm on top (armv8.6)
+                    targets("funasr-jni", "ggml-cpu-android_armv8.2_2", "ggml-cpu-android_armv8.6_1")
+                }
+            }
+        }
+
+        externalNativeBuild {
+            cmake {
+                version = project.cmakeVersion
+                path("src/main/cpp/CMakeLists.txt")
+            }
+        }
+
+        buildTypes {
+            // unoptimized ggml takes seconds a tick
+            debug {
+                externalNativeBuild {
+                    cmake {
+                        arguments("-DCMAKE_BUILD_TYPE=Release")
+                    }
+                }
+            }
+        }
+    }
 }
