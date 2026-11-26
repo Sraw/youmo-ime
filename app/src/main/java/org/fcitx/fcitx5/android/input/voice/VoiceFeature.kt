@@ -45,7 +45,7 @@ object VoiceFeature {
         val status = PackStore.status(PackKind.VOICE)
         val tip = when (status) {
             is PackStatus.Ready -> return true
-            is PackStatus.NeedsUpdate -> context.getString(R.string.pack_voice_needed_update, status.needed.minVersion)
+            is PackStatus.NeedsUpdate -> context.getString(R.string.pack_voice_needed_update, status.needed.oldest(status.manifest))
             // the app is what needs updating, not the pack
             is PackStatus.NeedsNewerApp -> context.getString(R.string.pack_voice_needed_app, status.manifest.version)
             is PackStatus.Damaged -> context.getString(R.string.pack_voice_damaged)

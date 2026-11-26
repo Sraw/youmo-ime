@@ -139,7 +139,7 @@ object PackImports {
     fun describe(context: Context, status: PackStatus): String = when (status) {
         PackStatus.Missing -> context.getString(R.string.pack_status_missing)
         is PackStatus.Ready -> context.getString(R.string.pack_status_ready, status.manifest.version)
-        is PackStatus.NeedsUpdate -> context.getString(R.string.pack_status_needs_update, status.needed.minVersion, status.manifest.version)
+        is PackStatus.NeedsUpdate -> context.getString(R.string.pack_status_needs_update, status.needed.oldest(status.manifest), status.manifest.version)
         is PackStatus.NeedsNewerApp -> context.getString(R.string.pack_status_needs_app, status.manifest.version)
         is PackStatus.Damaged -> context.getString(R.string.pack_status_damaged, status.manifest.version)
     }
@@ -159,10 +159,10 @@ object PackImports {
                 is Refusal.NotAPack -> context.getString(R.string.pack_not_a_pack, file)
                 is Refusal.BadSignature -> context.getString(R.string.pack_bad_signature, file)
                 is Refusal.BadFile -> context.getString(R.string.pack_bad_file, file, why.path)
-                is Refusal.Incompatible -> if (why.manifest.format > why.needed.format) {
+                is Refusal.Incompatible -> if (why.needed.needsNewerApp(why.manifest)) {
                     context.getString(R.string.pack_incompatible_new, file, name(context, why.manifest.kind), why.manifest.version)
                 } else {
-                    context.getString(R.string.pack_incompatible_old, file, name(context, why.manifest.kind), why.manifest.version, why.needed.minVersion)
+                    context.getString(R.string.pack_incompatible_old, file, name(context, why.manifest.kind), why.manifest.version, why.needed.oldest(why.manifest))
                 }
                 is Refusal.NoSpace -> context.getString(
                     R.string.pack_no_space, file, Formatter.formatShortFileSize(context, why.need), Formatter.formatShortFileSize(context, why.free),
