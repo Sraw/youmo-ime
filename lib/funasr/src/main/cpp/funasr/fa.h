@@ -70,9 +70,13 @@ void fa_part_end(fa_ctx *ctx);
 int32_t fa_decode_whole(fa_ctx *ctx, const float *pcm, int32_t n, const char *draft, const char *const *banned,
                         int32_t n_banned, int32_t max_tokens, char *out, int32_t out_cap, fa_stats *st);
 
-/* From any thread: the call under way returns FA_ABORTED soon; the next call clears it, so an abort landing just
-   before a call starts is lost and that call runs to the end. */
+/* From any thread: the call under way returns FA_ABORTED soon, and so does every later one till fa_reset_abort, so an
+   abort landing just before a call starts is not lost. */
 void fa_abort(fa_ctx *ctx);
+
+/* Calls run again. The caller clears it before a call under the same lock it aborts under, so an abort meant for the
+   call before never lands on the next. */
+void fa_reset_abort(fa_ctx *ctx);
 
 /* Milliseconds per q8_0 matmul of an encoder layer's shape, run for about ms: a phone's speed before a pack is there. */
 float fa_probe(int32_t ms);

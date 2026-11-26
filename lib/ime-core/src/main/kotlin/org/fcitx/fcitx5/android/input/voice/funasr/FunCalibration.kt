@@ -57,9 +57,10 @@ class FunCalibration(private val stored: State, private val slowed: Double = Fun
         return slowInARow >= SLOW_IN_A_ROW
     }
 
-    // one slow sample (a GC, a notification drawn) is not heat yet, but is not learnt from either
+    // one slow sample (a GC, a notification drawn) is not heat yet, but is not learnt from either. A short part's tens of
+    // ms against a line fitted through the origin would read as slow without the slack
     private fun judge(ms: Long, expected: Double, hot: Boolean): Boolean {
-        val slow = stored.samples > 0 && ms > slowed * expected
+        val slow = stored.samples > 0 && ms > slowed * expected + SLACK_MS
         slowInARow = if (slow) slowInARow + 1 else 0
         return !slow && !hot
     }
@@ -113,5 +114,6 @@ class FunCalibration(private val stored: State, private val slowed: Double = Fun
         const val FIT_SPREAD_S = 2.0
         const val MID_S = 5.0
         const val EMA = 0.3
+        const val SLACK_MS = 100
     }
 }

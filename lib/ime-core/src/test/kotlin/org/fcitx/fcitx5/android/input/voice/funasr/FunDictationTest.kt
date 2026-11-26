@@ -37,29 +37,14 @@ class FunDictationTest {
         val audio = blocks.sumOf { it.to - it.from }.toDouble()
         val wholeAudio = blocks.filter { it.whole != null }.sumOf { it.to - it.from }.toDouble()
         val share = wholeAudio / audio
-        // a block done whole is at the blocks' CER, one left with its parts' text at the stream's
-        val cer = WHOLE_CER * share + STREAM_CER * (1 - share)
-        val busy = (t.tickMs + t.partEndMs + t.wholeMs).toDouble() / sim.now
         val parts = blocks.flatMap { it.parts }
         val ticks = sim.kinds('t').filter { it.done }
-        println(
-            (
-                "dictation ×%.1f: audio %.1f s, blocks %d, parts %d, ticks %d (per part %s), interval %d–%d ms, " +
-                    "wholes done %d/%d (audio share %.3f), aborted %d, dropped %d, release %d ms, busy %.3f " +
-                    "(ticks %.3f, part ends %.3f, wholes %.3f), CER ≈ %.2f"
-                ).format(
-                    k, t.audioMs / 1000.0, blocks.size, parts.size, t.ticks, parts.map { it.ticks }, t.intervalMinMs,
-                    t.intervalMaxMs, blocks.count { it.whole != null }, blocks.size, share, t.wholesAborted, t.wholesDropped,
-                    t.releaseMs, busy, t.tickMs.toDouble() / sim.now, t.partEndMs.toDouble() / sim.now, t.wholeMs.toDouble() / sim.now, cer,
-                ),
-        )
         assertSame(Tier.STREAM, t.tier)
         assertFalse(t.slowed)
         // ticks all through the talk, and in every part long enough for one
         val third = t.audioMs / 3
         for (i in 0 until 3) assertTrue(ticks.any { it.at in i * third until (i + 1) * third })
         assertTrue(parts.filter { it.to - it.from >= 3 * sim.config.sampleRate }.all { it.ticks > 0 })
-        assertTrue(cer in WHOLE_CER..STREAM_CER)
         assertTrue(share > 0.5)
         assertTrue(t.releaseMs <= sim.config.releaseBudgetMs + 1000)
     }
@@ -69,9 +54,4 @@ class FunDictationTest {
 
     @Test
     fun `a minute at 4_3 times a Mac`() = check(4.3)
-
-    private companion object {
-        const val WHOLE_CER = 5.44
-        const val STREAM_CER = 5.76
-    }
 }

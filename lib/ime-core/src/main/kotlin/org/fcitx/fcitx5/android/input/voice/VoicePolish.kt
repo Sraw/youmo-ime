@@ -255,7 +255,7 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
             val ascii = asciiMarks(raw, all)
             if (!unmarked) return Read(all, spaced, ascii, null)
             // norm drops the spaces that tell 「OK. Thanks」's mark from 「e.g」's point, so points are judged in raw
-            val inWord = raw.replace("...", "…").let { r -> r.indices.filter { r[it] == '.' }.map { !isFunMark(it, r.length) { j -> r[j].code } } }
+            val inWord = pointsInWords(raw)
             var point = 0
             val keep = all.indices.filter { i -> if (all[i] == '.'.code) inWord.getOrElse(point++) { false } else !isFunMark(i, all.size) { all[it] } }
             val marks = Array(keep.size) { "" }
@@ -271,6 +271,23 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
                 }
             }
             return Read(IntArray(keep.size) { all[keep[it]] }, BooleanArray(keep.size) { spaced[keep[it]] }, BooleanArray(keep.size), marks)
+        }
+
+        // each point [norm] keeps, in order: its ... are counted with the spaces gone, as norm counts them
+        private fun pointsInWords(raw: String): List<Boolean> {
+            val at = raw.indices.filter { !raw[it].isWhitespace() && raw[it] !in DROPPED }
+            val out = ArrayList<Boolean>()
+            var j = 0
+            fun point(k: Int) = k < at.size && raw[at[k]] == '.'
+            while (j < at.size) {
+                if (point(j) && point(j + 1) && point(j + 2)) {
+                    j += 3
+                    continue
+                }
+                if (point(j)) out += !isFunMark(at[j], raw.length) { raw[it].code }
+                j++
+            }
+            return out
         }
 
         private fun isSpace(c: Int) = c == 0x85 || (Character.isBmpCodePoint(c) && c.toChar().isWhitespace())

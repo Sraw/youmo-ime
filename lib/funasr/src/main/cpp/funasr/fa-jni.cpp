@@ -101,6 +101,10 @@ JNIEXPORT jobject JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeDeco
 
 JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeAbort(JNIEnv *, jclass, jlong p) { fa_abort(ctx(p)); }
 
+JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeResetAbort(JNIEnv *, jclass, jlong p) {
+    fa_reset_abort(ctx(p));
+}
+
 JNIEXPORT jfloat JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeProbe(JNIEnv *, jclass, jint ms) {
     return fa_probe(ms);
 }

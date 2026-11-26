@@ -61,20 +61,22 @@ object VoiceBlocking {
     suspend fun fix(text: String, blocked: List<String>, language: VoiceChoice.Language, alike: suspend (String) -> List<String>): Fix {
         val words = blocked.filter { it.isNotEmpty() }
         var typed = typed(text)
+        // each live update comes here: the language's answer, a round trip to fcitx, only where a blocked word occurs
+        if (words.none { it in typed }) return Fix.Clean(text)
         val boundaries = language.boundaries(listOf(typed))[typed]
         val standing = standing(typed, words, boundaries)
         if (standing.isEmpty()) return Fix.Clean(text)
         for (word in standing) {
             // as long as the word, so the words around keep their places
             val ways = alike(word).filter { way -> way != word && way.length == word.length && words.none { it in way } }
-            if (ways.isEmpty()) return Fix.Redecode(standing)
+            if (ways.isEmpty()) return Fix.Redecode(standing, text)
             val at = standsAt(typed, word, boundaries)
             val texts = ways.map { way -> at.fold(typed) { t, from -> t.replaceRange(from, from + word.length, way) } }
             val scores = language.logProbs(texts.map(VoiceRerank::bare))
             typed = texts[scores?.let { s -> texts.indices.maxBy { s[it] } } ?: 0]
         }
         // a new writing may make a blocked word with what is next to it (开 放饭 for 开饭 and 放饭)
-        if (standing(typed, words, language.boundaries(listOf(typed))[typed]).isNotEmpty()) return Fix.Redecode(standing)
+        if (standing(typed, words, language.boundaries(listOf(typed))[typed]).isNotEmpty()) return Fix.Redecode(standing, text)
         // written back over the text's own characters, so its spaces stay (「I love you」)
         val out = text.toCharArray()
         var k = 0

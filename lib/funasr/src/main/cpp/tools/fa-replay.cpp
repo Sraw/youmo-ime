@@ -181,6 +181,7 @@ void abort_test(fa_ctx *c, int idx, const std::vector<float> &w, int pct) {
         int r = call();
         auto back = clk::now();
         t.join();
+        fa_reset_abort(c);
         printf("%d\t%.2f\t", r, fired && r == FA_ABORTED ? secs(at, back) * 1000 : -1);
         return r;
     };
