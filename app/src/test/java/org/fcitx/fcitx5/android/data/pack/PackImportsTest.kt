@@ -149,6 +149,10 @@ class PackImportsTest {
             app.getString(R.string.pack_unsupported_memory, "f", app.getString(R.string.pack_voice_fun_long)),
             said(ImportResult.Refused(Refusal.Unsupported(enhanced, Refusal.Unsupported.Reason.MEMORY))),
         )
+        assertEquals(
+            app.getString(R.string.pack_unsupported_runtime, "f", app.getString(R.string.pack_voice_fun_long)),
+            said(ImportResult.Refused(Refusal.Unsupported(enhanced, Refusal.Unsupported.Reason.RUNTIME))),
+        )
         // an app without the engine: update the app, the pack named as what it is
         assertEquals(
             app.getString(R.string.pack_incompatible_new, "f", app.getString(R.string.pack_voice_fun_long), 1),

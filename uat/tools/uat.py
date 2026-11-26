@@ -2837,7 +2837,8 @@ def pack_files(voice=True, voice_fun=False):
 
 
 def packs_state(d):
-    """{id: "v1" | "missing" | "needs-update:v1" | …} as the app has them (a debug build's PackImportProvider)"""
+    """{id: "v1" | "v1:fun" | "missing" | "needs-update:v1" | …} as the app has them (a debug build's PackImportProvider;
+    a slot's other engine after the version: the enhanced voice pack is voice=v1:fun)"""
     out = d.sh(f"content call --uri {PACK_URI} --method state")
     return dict(re.findall(r"\b(text|voice)=([\w:-]+)", out))
 
@@ -2884,7 +2885,8 @@ def import_packs(d, voice=True, voice_fun=False):
     state = packs_state(d)
     for pid, (path, ver) in files.items():
         sha, mark = file_sha256(path), f"{PACK_MARKS}/{pid}.sha256"
-        if state.get(pid) == f"v{ver}" and d.sh(f"cat {mark} 2>/dev/null").strip() == f"{sha} {pack_generation(d, pid)}":
+        want = f"v{ver}:fun" if voice_fun and pid == "voice" else f"v{ver}"
+        if state.get(pid) == want and d.sh(f"cat {mark} 2>/dev/null").strip() == f"{sha} {pack_generation(d, pid)}":
             continue
         name = os.path.basename(path)
         with open(path, "rb") as src:

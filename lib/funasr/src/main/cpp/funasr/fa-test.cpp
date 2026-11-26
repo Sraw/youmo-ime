@@ -101,6 +101,18 @@ TEST(Text, MalformedBecomesReplacement) {
     EXPECT_EQ(utf16_to_8(lone, 3), "a\xEF\xBF\xBD" "b");
 }
 
+TEST(Banned, FirstTokensAloneAndAfterASpaceOnce) {
+    // a fake BPE: a leading space is a token of its own kind (100 + the first byte), else the first byte
+    auto tokenize = [](const std::string &s) {
+        std::vector<llama_token> t;
+        if (s.empty()) return t;
+        t.push_back(s[0] == ' ' ? 100 + (unsigned char)s[1] : (unsigned char)s[0]);
+        return t;
+    };
+    EXPECT_EQ((std::vector<llama_token>{'d', 100 + 'd'}), banned_starts({"damn", "", "dang"}, tokenize));
+    EXPECT_TRUE(banned_starts({}, tokenize).empty());
+}
+
 TEST(Cap, FourAndEightASecond) {
     EXPECT_EQ(part_tokens(0), 4);
     EXPECT_EQ(part_tokens(16000), 12);

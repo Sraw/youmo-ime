@@ -138,6 +138,9 @@ android {
 
     // No network permission at all. The big data is in the resource packs the user imports (AssetPacksPlugin).
 
+    // lib/handwriting and lib/funasr each ship the NDK's libc++_shared, the same file from the same NDK
+    packaging.jniLibs.pickFirsts += "**/libc++_shared.so"
+
     androidResources {
         // Android 13's per-app languages are xml/locales_config.xml: generated, they would offer the partial translations too
         @Suppress("UnstableApiUsage")

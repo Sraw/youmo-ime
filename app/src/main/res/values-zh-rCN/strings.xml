@@ -1370,6 +1370,7 @@
     <string name="voice_fun_hot">手机有点热，说完一段出一段</string>
     <string name="voice_fun_behind">识别跟不上，说完会慢一些</string>
     <string name="voice_fun_stopped">识别跟不上太多，已停止收音</string>
+    <string name="voice_fun_unavailable">增强语音不可用：这个安装包载入不了它的运行库</string>
     <string name="voice_engine">语音识别</string>
     <string name="voice_engine_fun">当前：增强语音（Fun-ASR-Nano）</string>
     <string name="voice_engine_xasr">当前：基础语音（X-ASR）</string>
@@ -1434,6 +1435,7 @@
     <string name="pack_kept_installed">%1$s：保留了现在的包，没有导入%2$s v%3$d</string>
     <string name="pack_unsupported_cpu">%1$s 是%2$s：这台手机的处理器缺少它要的指令（ARMv8.2 点积和半精度），用不了。没有改动任何包。</string>
     <string name="pack_unsupported_memory">%1$s 是%2$s：要 6 GB 或更大内存的手机才能用。没有改动任何包。</string>
+    <string name="pack_unsupported_runtime">%1$s 是%2$s：这个安装包载入不了它的运行库（只有 arm64 版带），用不了。没有改动任何包。</string>
     <string name="letter_case">拼音键字母大小写</string>
     <string name="letter_case_lower">总是小写</string>
     <string name="letter_case_shift">跟随 Shift</string>

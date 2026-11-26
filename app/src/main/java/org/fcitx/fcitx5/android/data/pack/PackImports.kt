@@ -222,6 +222,7 @@ object PackImports {
             when (why.reason) {
                 Refusal.Unsupported.Reason.CPU -> R.string.pack_unsupported_cpu
                 Refusal.Unsupported.Reason.MEMORY -> R.string.pack_unsupported_memory
+                Refusal.Unsupported.Reason.RUNTIME -> R.string.pack_unsupported_runtime
             },
             file, sentenceName(context, why.manifest),
         )

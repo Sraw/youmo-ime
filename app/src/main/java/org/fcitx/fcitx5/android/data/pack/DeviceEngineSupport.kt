@@ -11,14 +11,20 @@ import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.Refusal
 import timber.log.Timber
 
-/** The enhanced voice pack needs the CPU its native code is built for (dot product, half precision) and the memory its models take. */
-internal class DeviceEngineSupport(private val cpuMissing: () -> Int, private val totalMemory: () -> Long) : EngineSupport {
+/**
+ * The enhanced voice pack needs its native code in this APK, the CPU it is built for (dot product, half precision) and the
+ * memory its models take. [cpuMissing]: fa.h's missing FA_CPU_* bits, null if the library does not load.
+ */
+internal class DeviceEngineSupport(private val cpuMissing: () -> Int?, private val totalMemory: () -> Long) : EngineSupport {
 
-    override fun refusal(engine: String): Refusal.Unsupported.Reason? = when {
-        engine != EngineSupport.FUN -> null
-        cpuMissing() != 0 -> Refusal.Unsupported.Reason.CPU
-        totalMemory() < MIN_MEMORY -> Refusal.Unsupported.Reason.MEMORY
-        else -> null
+    override fun refusal(engine: String): Refusal.Unsupported.Reason? {
+        if (engine != EngineSupport.FUN) return null
+        val missing = cpuMissing() ?: return Refusal.Unsupported.Reason.RUNTIME
+        return when {
+            missing != 0 -> Refusal.Unsupported.Reason.CPU
+            totalMemory() < MIN_MEMORY -> Refusal.Unsupported.Reason.MEMORY
+            else -> null
+        }
     }
 
     companion object {
@@ -31,12 +37,12 @@ internal class DeviceEngineSupport(private val cpuMissing: () -> Int, private va
             info.totalMem
         }
 
-        // the library not loading (not in this APK, or its ABI not the phone's) runs nothing either
-        private fun funCpuMissing(): Int = try {
+        // the library not in this APK (an x86_64 build) or not loading: not the CPU's fault, whatever it lacks
+        private fun funCpuMissing(): Int? = try {
             FunAsr.cpuMissing()
         } catch (e: LinkageError) {
             Timber.w("funasr not loaded: %s", e.javaClass.simpleName)
-            -1
+            null
         }
     }
 }

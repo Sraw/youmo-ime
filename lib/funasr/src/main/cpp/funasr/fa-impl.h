@@ -7,6 +7,7 @@
 #ifndef FUNASR_FA_IMPL_H
 #define FUNASR_FA_IMPL_H
 
+#include <algorithm>
 #include <atomic>
 #include <cstdint>
 #include <map>
@@ -41,6 +42,20 @@ size_t utf8_fit(const char *s, size_t n, size_t cap);
 /* UTF-8 to UTF-16 (malformed bytes as U+FFFD) and back (lone surrogates as U+FFFD). */
 std::u16string utf8_to_16(const std::string &s);
 std::string utf16_to_8(const char16_t *s, size_t n);
+/* The tokens a banned phrase may start with: its first alone and after a space (BPE spells 「 damn」 apart from
+   「damn」, and the model writes either), each once. */
+template <class Tokenize>
+std::vector<llama_token> banned_starts(const std::vector<std::string> &phrases, Tokenize tokenize) {
+    std::vector<llama_token> out;
+    for (const auto &p : phrases) {
+        if (p.empty()) continue;
+        for (const auto &spelled : {p, " " + p}) {
+            auto t = tokenize(spelled);
+            if (!t.empty() && std::find(out.begin(), out.end(), t[0]) == out.end()) out.push_back(t[0]);
+        }
+    }
+    return out;
+}
 
 /* fa-loop.cpp: where a runaway repeat running to the end of s is cut (after its second copy, never before keep),
    or npos. A repeat: up to 10 code points, 4 times or more in a row, 8 code points or more. */

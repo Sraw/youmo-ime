@@ -1405,6 +1405,7 @@
     <string name="voice_fun_hot">The phone is warm: text comes as each stretch ends</string>
     <string name="voice_fun_behind">Recognition is falling behind: the end will be slower</string>
     <string name="voice_fun_stopped">Recognition fell too far behind: the microphone stopped</string>
+    <string name="voice_fun_unavailable">Enhanced voice is unavailable: this build of the app cannot load its runtime</string>
     <string name="voice_engine">Voice recognition</string>
     <string name="voice_engine_fun">Current: enhanced voice (Fun-ASR-Nano)</string>
     <string name="voice_engine_xasr">Current: basic voice (X-ASR)</string>
@@ -1469,6 +1470,7 @@
     <string name="pack_kept_installed">%1$s: kept, the %2$s v%3$d not imported</string>
     <string name="pack_unsupported_cpu">%1$s is the %2$s: this phone\'s processor lacks the instructions it needs (ARMv8.2 dot product and half precision). Nothing was changed.</string>
     <string name="pack_unsupported_memory">%1$s is the %2$s: it needs a phone with 6 GB of memory or more. Nothing was changed.</string>
+    <string name="pack_unsupported_runtime">%1$s is the %2$s: this build of the app cannot load its runtime (only the arm64 build has it). Nothing was changed.</string>
     <string name="letter_case">Letter case on Chinese keys</string>
     <string name="letter_case_lower">Always lowercase</string>
     <string name="letter_case_shift">Follow Shift</string>

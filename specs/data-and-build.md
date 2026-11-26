@@ -8,7 +8,7 @@
 | What CI checks, one list for CI and local runs (`verifyCore`: ime-core, keyboard-scene and the engine's JS for the theme maker, ime-dict-tool, ime-eval and its uat tests compiled, the build plugins' tests, every module's detekt; `verifyApp`: the app's JVM tests, lint, the device tests compiled; `verifyApp29`: the app's JVM tests at SDK 29; not the APK nor `:lib:ime-eval:uatTest`) | `./gradlew verify` |
 | The two resource packs (below) | `./gradlew :app:packs` → `app/build/packs/` |
 | Another ABI | add `-PbuildABI=x86_64` (an x86_64 emulator, redroid; CI's emulator and app jobs), or `armeabi-v7a` / `x86` (still in `supportedABIs`, not released) |
-| Release as shipped: the APK, the packs signed with the release key, the two bundles and the pack listing | `./gradlew :app:releaseBundles` (arm64-v8a by default; with `youmo.packKey` set; the first release with packs, 0.6.0, adds `-PfirstPackRelease`, below) |
+| Release as shipped: the APK, the packs signed with the release key, the two bundles and the pack listing | `./gradlew :app:releaseBundles` (arm64-v8a by default; with `youmo.packKey` and `youmo.voiceFunModelDir` set; the first release with packs, 0.6.0, adds `-PfirstPackRelease`, below) |
 | A test build for profiling (simpleperf from the shell on an unrooted phone; never a release) | add `-PbuildProfileable=true` |
 | Engine data alone | `./gradlew :app:compileEngineData` (and `:app:compileEnglishData`, `:app:copySentenceModels`) |
 | Build-logic's own tests | `./gradlew -p build-logic test` |

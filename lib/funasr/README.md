@@ -33,7 +33,9 @@ llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime an
   llama.cpp's own weights are: the encoder about twice as fast.
 - **Abort:** `fa_abort` from any thread; the running call returns `FA_ABORTED` at ggml's next graph
   node and the next call is unaffected.
-- **Banned phrases** (`fa_decode_whole`): their first tokens are never picked.
+- **Banned phrases** (`fa_decode_whole`): the first token of each, alone and after a space, is never picked.
+  In a sentence BPE may still spell a phrase with other tokens (its first character merged with the one before);
+  the app then takes it out (`VoiceBlocking.deleted`).
 
 ## Tests
 

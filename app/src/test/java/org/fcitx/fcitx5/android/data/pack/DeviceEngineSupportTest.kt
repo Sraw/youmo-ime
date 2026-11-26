@@ -17,7 +17,7 @@ class DeviceEngineSupportTest {
     @Test
     fun onlyTheEnhancedEngineAsksForTheCpuAndMemory() {
         val asked = ArrayList<String>()
-        fun support(missing: Int, memory: Long) = DeviceEngineSupport({ asked += "cpu"; missing }, { asked += "mem"; memory })
+        fun support(missing: Int?, memory: Long) = DeviceEngineSupport({ asked += "cpu"; missing }, { asked += "mem"; memory })
         val rows = listOf(
             Triple(0, 8 * gib, null),
             // a 6 GB phone as it reports itself
@@ -25,8 +25,9 @@ class DeviceEngineSupportTest {
             Triple(0, 5 * gib, null),
             Triple(0, 5 * gib - 1, Reason.MEMORY),
             Triple(1, 8 * gib, Reason.CPU),
-            // the library not loading
-            Triple(-1, 8 * gib, Reason.CPU),
+            // the library not loading: this APK's doing, not the CPU's
+            Triple(null, 8 * gib, Reason.RUNTIME),
+            Triple(null, 3 * gib, Reason.RUNTIME),
             Triple(4, 3 * gib, Reason.CPU),
         )
         for ((missing, memory, reason) in rows) assertEquals("$missing $memory", reason, support(missing, memory).refusal(EngineSupport.FUN))
