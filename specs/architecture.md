@@ -10,6 +10,7 @@
 | `lib/ime-eval` | JVM CLI | Typing simulated over test sets; top-1 accuracy, predictions, English, learning. Never shipped. |
 | `lib/ime-dict-tool` | JVM CLI | Compiles text sources into the engine's data files (pinyin, tables, strokes, English), mixes models, packs word packs, finds new words. Runs on the build host only. |
 | `lib/sherpa-onnx` | native | The speech recognizer, vendored and built from source; its models are the voice pack's. |
+| `lib/funasr` | Android library, native | The enhanced voice pack's recognizer: Fun-ASR's `runtime/llama.cpp` (vendored, then made a library) on llama.cpp/ggml, CPU only, arm64 only; `FunAsr` is its JNI (`libfunasr-jni`), ggml's CPU backend picked at open by the phone's features. Its README says what changed upstream. The scheduling over it is ime-core's `input/voice/funasr` (`FunTalk`). |
 | `lib/handwriting` | Android library, native | The handwriting recognizers' runtime: onnxruntime (the very file sherpa-onnx links, so the APK packs one) and a small JNI to it, `OrtModel`, which runs an ORT-format model mapped from its file (the text pack's models, and the voice pack's polish tagger); and `libyoumo-matrix`, the sentence models' kernel, without onnxruntime. |
 | `codegen` | annotation processing | Generates the app's key and scancode mapping tables. |
 | `build-logic` | included build | Gradle convention plugins: Android conventions, data download and compile, voice data, permission check, version from tags, detekt. |

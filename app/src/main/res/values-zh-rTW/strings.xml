@@ -1367,6 +1367,18 @@
     <string name="voice_tap_hint">點這裡或麥克風 結束</string>
     <string name="voice_tap_cut_short">最後幾個字可能沒辨識完</string>
     <string name="voice_polish_failed">語音整理沒有生效</string>
+    <string name="voice_fun_hot">手機有點熱，說完一段出一段</string>
+    <string name="voice_fun_behind">辨識跟不上，說完會慢一些</string>
+    <string name="voice_fun_stopped">辨識跟不上太多，已停止收音</string>
+    <string name="voice_engine">語音辨識</string>
+    <string name="voice_engine_fun">目前：增強語音（Fun-ASR-Nano）</string>
+    <string name="voice_engine_xasr">目前：基礎語音（X-ASR）</string>
+    <string name="voice_engine_none">沒有語音包：在「資源包」裡匯入</string>
+    <string name="voice_engine_estimate">%1$s · %2$s</string>
+    <string name="voice_estimate_stream">估計：這支手機說話時就出字</string>
+    <string name="voice_estimate_parts">估計：這支手機說完一段出一段</string>
+    <string name="voice_fun_model_credit">語音辨識（增強語音包）：Fun-ASR-Nano-2512（通義實驗室 FunAudioLLM），編碼器由本專案量化；由 Fun-ASR 的執行環境在 llama.cpp/ggml 上執行，silero VAD 切段</string>
+    <string name="voice_fun_llm_credit">增強語音包的語言模型：Qwen3-0.6B（通義千問團隊），本專案修改過：詞表裁到 2 萬個 token 並重新量化</string>
     <!-- resource packs (dev/design/060-asset-packs.md) -->
     <string name="packs">資源包</string>
     <string name="home_packs_summary">詞庫和模型：匯入文字包（和語音包）</string>

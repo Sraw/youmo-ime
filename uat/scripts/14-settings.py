@@ -3242,3 +3242,13 @@ def st221(d):
     d.shot("kb", "电话框里点返回到 26 键：列是电话那一类")
     check(tel == ["+", "*", "#", "-", "(", ")", ","], f"电话框 26 键上的列是 {tel}")
     return f"确认框照常；列 {every}，点打出「{t}」；网址 {url[:4]}…；电话 {tel}"
+
+# the enhanced voice pack's imports: uat.py imports only the basic one
+FUN_PACK = "manual:要增强语音包（youmo-voice-fun），uat.py 还不能自动导入它；"
+case("ST-230", needs=FUN_PACK + "基础换增强，看确认框、卡片、按键页的语音识别、许可证")(lambda d: None)
+case("ST-231", needs=FUN_PACK + "增强换回基础")(lambda d: None)
+case("ST-232", needs="release:要 0.6.x 的正式包导入增强语音包")(lambda d: None)
+case("ST-233", needs="manual:导入 format 1 的基础语音包，看当作基础语音装上")(lambda d: None)
+case("ST-234", needs=FUN_PACK + "同一种导入更旧的版本")(lambda d: None)
+case("ST-235", needs=FUN_PACK + "导入中途 force-stop")(lambda d: None)
+case("ST-236", needs=FUN_PACK + "占满空间后导入")(lambda d: None)
