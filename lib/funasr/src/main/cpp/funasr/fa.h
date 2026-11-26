@@ -50,7 +50,8 @@ void fa_close(fa_ctx *ctx);
 /*
  * The current part's audio from its start to now. The last result's tokens but the last keep are kept as its
  * prefix, and those keep tokens are the draft checked first. max_tokens counts from the part's start (the prefix
- * taken off inside). final != 0: the part ended, this is its final text. st may be NULL.
+ * taken off inside). final != 0: the part ended, this is its final text (and the part is done, as fa_part_end).
+ * FA_ABORTED or FA_ERROR leave the prefix and draft as they were. st may be NULL.
  */
 int32_t fa_tick(fa_ctx *ctx, const float *pcm, int32_t n, int32_t keep, int32_t max_tokens, int32_t final_,
                 char *out, int32_t out_cap, fa_stats *st);
@@ -60,12 +61,14 @@ void fa_part_end(fa_ctx *ctx);
 
 /*
  * A whole block, no prefix. draft: what was shown of it, checked as a draft; NULL for none. banned: phrases whose
- * first token is never generated; with any, draft is ignored, as it would write them again.
+ * first token is never generated; with any, draft is ignored, as it would write them again. The current part's
+ * prefix and draft (fa_tick's) are left as they were: a block's final may come between two ticks of a part.
  */
 int32_t fa_decode_whole(fa_ctx *ctx, const float *pcm, int32_t n, const char *draft, const char *const *banned,
                         int32_t n_banned, int32_t max_tokens, char *out, int32_t out_cap, fa_stats *st);
 
-/* From any thread: the call under way returns FA_ABORTED soon; the next call clears it. */
+/* From any thread: the call under way returns FA_ABORTED soon; the next call clears it, so an abort landing just
+   before a call starts is lost and that call runs to the end. */
 void fa_abort(fa_ctx *ctx);
 
 /* Milliseconds per q8_0 matmul of an encoder layer's shape, run for about ms: a phone's speed before a pack is there. */

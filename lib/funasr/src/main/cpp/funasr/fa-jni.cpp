@@ -1,0 +1,104 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+#include <jni.h>
+
+#include <string>
+#include <vector>
+
+#include "fa-impl.h"
+
+// FunAsr's natives (lib/funasr's Kotlin): its companion's @JvmStatic externals, static methods of FunAsr itself.
+namespace {
+
+constexpr int kOut = 16384;
+
+// GetStringUTFChars is modified UTF-8, which writes a character past U+FFFF as two surrogates
+std::string to_utf8(JNIEnv *env, jstring s) {
+    const jsize n = env->GetStringLength(s);
+    const jchar *c = env->GetStringChars(s, nullptr);
+    std::string r = fa::utf16_to_8(reinterpret_cast<const char16_t *>(c), (size_t)n);
+    env->ReleaseStringChars(s, c);
+    return r;
+}
+
+jobject result(JNIEnv *env, const char *text, int32_t code, const fa_stats &st) {
+    jclass cls = env->FindClass("org/fcitx/fcitx5/android/funasr/FunAsr$Result");
+    jmethodID init = env->GetMethodID(cls, "<init>", "(Ljava/lang/String;IFFFIIIZZ)V");
+    std::u16string u = code > 0 ? fa::utf8_to_16(std::string(text, code)) : std::u16string();
+    jstring js = env->NewString(reinterpret_cast<const jchar *>(u.data()), (jsize)u.size());
+    jobject r = env->NewObject(cls, init, js, code, st.enc_ms, st.prefill_ms, st.dec_ms, st.n_tokens, st.n_draft,
+                               st.n_accepted, (jboolean)(st.hit_cap != 0), (jboolean)(st.loop_cut != 0));
+    env->DeleteLocalRef(js);
+    env->DeleteLocalRef(cls);
+    return r;
+}
+
+std::vector<float> samples(JNIEnv *env, jfloatArray pcm, jint offset, jint n) {
+    std::vector<float> v((size_t)n);
+    env->GetFloatArrayRegion(pcm, offset, n, v.data());
+    return v;
+}
+
+fa_ctx *ctx(jlong p) { return reinterpret_cast<fa_ctx *>(p); }
+
+}  // namespace
+
+extern "C" {
+
+JNIEXPORT jint JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeCpuMissing(JNIEnv *, jclass) {
+    return (jint)fa_cpu_missing();
+}
+
+JNIEXPORT jlong JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeOpen(
+    JNIEnv *env, jclass, jstring backend_dir, jstring encoder, jstring llm, jint threads, jlong cpu_mask, jint flags) {
+    std::string dir = to_utf8(env, backend_dir), enc = to_utf8(env, encoder), lm = to_utf8(env, llm);
+    char err[512] = {0};
+    fa_ctx *c = fa_open(dir.c_str(), enc.c_str(), lm.c_str(), threads, (uint64_t)cpu_mask, (uint32_t)flags, err, sizeof err);
+    if (!c) env->ThrowNew(env->FindClass("java/lang/IllegalStateException"), err[0] ? err : "fa_open failed");
+    return reinterpret_cast<jlong>(c);
+}
+
+JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeClose(JNIEnv *, jclass, jlong p) { fa_close(ctx(p)); }
+
+JNIEXPORT jobject JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeTick(
+    JNIEnv *env, jclass, jlong p, jfloatArray pcm, jint offset, jint n, jint keep, jint max_tokens, jboolean final_) {
+    std::vector<float> a = samples(env, pcm, offset, n);
+    std::vector<char> out(kOut);
+    fa_stats st{};
+    int32_t r = fa_tick(ctx(p), a.data(), n, keep, max_tokens, final_ ? 1 : 0, out.data(), kOut, &st);
+    return result(env, out.data(), r, st);
+}
+
+JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativePartEnd(JNIEnv *, jclass, jlong p) {
+    fa_part_end(ctx(p));
+}
+
+JNIEXPORT jobject JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeDecodeWhole(
+    JNIEnv *env, jclass, jlong p, jfloatArray pcm, jint offset, jint n, jstring draft, jobjectArray banned, jint max_tokens) {
+    std::vector<float> a = samples(env, pcm, offset, n);
+    std::string d = draft ? to_utf8(env, draft) : std::string();
+    const jsize nb = banned ? env->GetArrayLength(banned) : 0;
+    std::vector<std::string> bs;
+    for (jsize i = 0; i < nb; i++) {
+        auto s = (jstring)env->GetObjectArrayElement(banned, i);
+        bs.push_back(s ? to_utf8(env, s) : std::string());
+        if (s) env->DeleteLocalRef(s);
+    }
+    std::vector<const char *> bp;
+    for (auto &s : bs) bp.push_back(s.c_str());
+    std::vector<char> out(kOut);
+    fa_stats st{};
+    int32_t r = fa_decode_whole(ctx(p), a.data(), n, draft ? d.c_str() : nullptr, bp.data(), (int32_t)bp.size(),
+                                max_tokens, out.data(), kOut, &st);
+    return result(env, out.data(), r, st);
+}
+
+JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeAbort(JNIEnv *, jclass, jlong p) { fa_abort(ctx(p)); }
+
+JNIEXPORT jfloat JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeProbe(JNIEnv *, jclass, jint ms) {
+    return fa_probe(ms);
+}
+
+}  // extern "C"
