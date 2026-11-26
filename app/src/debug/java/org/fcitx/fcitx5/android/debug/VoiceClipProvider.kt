@@ -12,6 +12,7 @@ import android.os.Binder
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import org.fcitx.fcitx5.android.input.voice.VoiceClipMic
+import org.fcitx.fcitx5.android.input.voice.VoiceDebug
 import timber.log.Timber
 import java.io.File
 
@@ -23,6 +24,8 @@ import java.io.File
  *     adb shell content call --uri content://<package>.voiceclip --method on      # the clips, none queued yet
  *     adb shell content call --uri content://<package>.voiceclip --method state
  *     adb shell content call --uri content://<package>.voiceclip --method clear
+ *     adb shell content call --uri content://<package>.voiceclip --method hot --arg on   # the enhanced voice as if hot; off
+ *     adb shell content call --uri content://<package>.voiceclip --method slow --arg 1.5  # its recognizer 1.5x slower; 1 off
  *
  * Numbers are pauses in ms (to 60 s); clips at most 16 MB. Till cleared, every talk hears the clips.
  */
@@ -65,7 +68,20 @@ class VoiceClipProvider : ContentProvider() {
             }
             "clear" -> VoiceClipMic.clear()
             "state" -> Unit
-            else -> throw IllegalArgumentException("method: queue, on, clear or state, not $method")
+            "hot" -> {
+                VoiceDebug.hot = when (arg) {
+                    "on" -> true
+                    "off" -> false
+                    else -> throw IllegalArgumentException("hot: on or off, not $arg")
+                }
+                Timber.w("voice debug: hot %s", arg)
+            }
+            "slow" -> {
+                val k = requireNotNull(arg?.toDoubleOrNull()?.takeIf { it >= 1.0 }) { "slow: a factor of 1 or more, not $arg" }
+                VoiceDebug.slow = k
+                Timber.w("voice debug: slow %s", k)
+            }
+            else -> throw IllegalArgumentException("method: queue, on, clear, state, hot or slow, not $method")
         }
         return Bundle().apply { putString("state", VoiceClipMic.state()) }
     }

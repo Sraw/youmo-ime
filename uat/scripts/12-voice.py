@@ -851,3 +851,8 @@ def vo57(d):
 
 case("VO-58", needs="manual:真机放着音乐说话，听音乐停和接着放、来电打断；音乐应用怎么响应焦点只能在真机上看")(lambda d: None)
 case("VO-53", needs="manual:语音待定文字在框里时打拼音：说话和点键要同时，手工看")(lambda d: None)
+# the enhanced voice pack: uat.py imports only the basic one; VO-62 and VO-63 are the JVM's (@Uat)
+FUN = "manual:要增强语音包（youmo-voice-fun），uat.py 还不能自动导入它；"
+case("VO-60", needs=FUN + "按住说一句短的，看按键页的语音识别和 voice timing")(lambda d: None)
+case("VO-61", needs=FUN + "点麦克风说一分钟带停顿，看不重复")(lambda d: None)
+case("VO-64", needs=FUN + "屏蔽词和生僻字")(lambda d: None)

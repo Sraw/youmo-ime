@@ -62,6 +62,8 @@ class VoiceTapOverlay(
         override fun ended(message: Int?) = this@VoiceTapOverlay.ended(message)
 
         override fun interrupted() = press(Press.INTERRUPTED)
+
+        override fun notice(message: Int) = status.setText(message)
     }
 
     private val session: VoiceSession = VoiceSession(service, inputView.fcitx, ui, asItGoes = true, commit)

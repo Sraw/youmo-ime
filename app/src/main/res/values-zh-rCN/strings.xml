@@ -1367,6 +1367,18 @@
     <string name="voice_tap_hint">点这里或麦克风 结束</string>
     <string name="voice_tap_cut_short">最后几个字可能没识别完</string>
     <string name="voice_polish_failed">语音整理没有生效</string>
+    <string name="voice_fun_hot">手机有点热，说完一段出一段</string>
+    <string name="voice_fun_behind">识别跟不上，说完会慢一些</string>
+    <string name="voice_fun_stopped">识别跟不上太多，已停止收音</string>
+    <string name="voice_engine">语音识别</string>
+    <string name="voice_engine_fun">当前：增强语音（Fun-ASR-Nano）</string>
+    <string name="voice_engine_xasr">当前：基础语音（X-ASR）</string>
+    <string name="voice_engine_none">没有语音包：在「资源包」里导入</string>
+    <string name="voice_engine_estimate">%1$s · %2$s</string>
+    <string name="voice_estimate_stream">估计：这台手机说话时就出字</string>
+    <string name="voice_estimate_parts">估计：这台手机说完一段出一段</string>
+    <string name="voice_fun_model_credit">语音识别（增强语音包）：Fun-ASR-Nano-2512（通义实验室 FunAudioLLM），编码器由本项目量化；由 Fun-ASR 的运行时在 llama.cpp/ggml 上运行，silero VAD 切段</string>
+    <string name="voice_fun_llm_credit">增强语音包的语言模型：Qwen3-0.6B（通义千问团队），本项目修改过：词表裁到 2 万个 token 并重新量化</string>
     <!-- resource packs (dev/design/060-asset-packs.md) -->
     <string name="packs">资源包</string>
     <string name="home_packs_summary">词库和模型：导入文字包（和语音包）</string>

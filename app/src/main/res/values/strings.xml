@@ -1402,6 +1402,18 @@
     <string name="voice_tap_hint">Tap here or the microphone to stop</string>
     <string name="voice_tap_cut_short">The last words may be missing</string>
     <string name="voice_polish_failed">Voice clean-up didn\'t apply</string>
+    <string name="voice_fun_hot">The phone is warm: text comes as each stretch ends</string>
+    <string name="voice_fun_behind">Recognition is falling behind: the end will be slower</string>
+    <string name="voice_fun_stopped">Recognition fell too far behind: the microphone stopped</string>
+    <string name="voice_engine">Voice recognition</string>
+    <string name="voice_engine_fun">Current: enhanced voice (Fun-ASR-Nano)</string>
+    <string name="voice_engine_xasr">Current: basic voice (X-ASR)</string>
+    <string name="voice_engine_none">No voice pack: import one in Resource packs</string>
+    <string name="voice_engine_estimate">%1$s · %2$s</string>
+    <string name="voice_estimate_stream">estimate for this phone: text as you speak</string>
+    <string name="voice_estimate_parts">estimate for this phone: each stretch once it ends</string>
+    <string name="voice_fun_model_credit">Speech recognition (enhanced voice pack): Fun-ASR-Nano-2512 (Tongyi Lab, FunAudioLLM), its encoder quantized by this project; run with Fun-ASR\'s runtime on llama.cpp/ggml, cut with silero VAD</string>
+    <string name="voice_fun_llm_credit">The enhanced voice pack\'s language model: Qwen3-0.6B (Qwen team), modified by this project: its vocabulary trimmed to 20,000 tokens and quantized again</string>
     <!-- resource packs (dev/design/060-asset-packs.md) -->
     <string name="packs">Resource packs</string>
     <string name="home_packs_summary">The dictionaries and models: import the text pack (and the voice pack)</string>
