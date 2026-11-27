@@ -86,6 +86,10 @@ class FakeRecognizer : VoiceSession.Listening {
 
     fun on() = events.ready()
 
+    fun loading() = events.loading()
+
+    fun loaded() = events.loaded()
+
     fun silent() = events.silent()
 
     fun fail(why: VoiceListener.Failure) = events.failed(why)

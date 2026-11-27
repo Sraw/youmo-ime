@@ -38,7 +38,7 @@ internal class DeviceEngineSupport(private val cpuMissing: () -> Int?, private v
         }
 
         // the library not in this APK (an x86_64 build) or not loading: not the CPU's fault, whatever it lacks
-        private fun funCpuMissing(): Int? = try {
+        internal fun funCpuMissing(): Int? = try {
             FunAsr.cpuMissing()
         } catch (e: LinkageError) {
             Timber.w("funasr not loaded: %s", e.javaClass.simpleName)

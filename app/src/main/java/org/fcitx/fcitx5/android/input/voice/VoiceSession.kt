@@ -36,8 +36,13 @@ class VoiceSession(
     private val commit: (String) -> Unit,
 ) {
     interface Ui {
-        /** its first sample not zero: 正在听 and a short vibration, 准备中 before */
+        /** its first sample not zero: 正在听 and a short vibration once the models are in too ([VoiceCardStatus]), 准备中 before */
         fun ready()
+
+        /** The models have to be read in first: 加载中 till [loaded], never 正在听 before, though the sound is kept from the press. */
+        fun loading()
+
+        fun loaded()
 
         /** 2 s of zeroes: 麦克风没有声音 until [ready] */
         fun silent()
@@ -91,9 +96,15 @@ class VoiceSession(
     val sameField get() = service.sameField(field)
 
     private val events = object : VoiceListener.Events {
-        override fun loaded() = Unit
-
         // stopped already (识别中… showing), or over: nothing to tell
+        override fun loading() {
+            if (!over && !stopped) ui.loading()
+        }
+
+        override fun loaded() {
+            if (!over && !stopped) ui.loaded()
+        }
+
         override fun ready() {
             if (!over && !stopped) ui.ready()
         }
@@ -328,7 +339,7 @@ class VoiceSession(
 
         val utterance: Int
 
-        /** The enhanced voice's give-up: null without one (the others give up here), true once it gave up or ended. */
+        /** The enhanced voice's give-up: null without one or its audio never ended (the session gives up here), true once it gave up or ended. */
         fun overdue(): Boolean? = null
 
         /** what was heard is still recognized */

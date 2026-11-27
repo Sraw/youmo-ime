@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineNotices
+import org.fcitx.fcitx5.android.data.pack.DeviceEngineSupport
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.input.InputView
 import org.fcitx.fcitx5.android.input.voice.funasr.FunCalibration
@@ -111,9 +112,14 @@ object VoiceFeature {
     )
 
     /** The voice section's line (按键): which voice pack, and for the enhanced one how this phone is estimated to keep up. */
-    fun engineLine(context: Context, status: PackStatus = PackStore.status(PackKind.VOICE)): String {
+    fun engineLine(
+        context: Context,
+        status: PackStatus = PackStore.status(PackKind.VOICE),
+        funLoads: () -> Boolean = { DeviceEngineSupport.funCpuMissing() != null },
+    ): String {
         val manifest = manifest(status) ?: return context.getString(R.string.voice_engine_none)
         if (manifest.engine != VoiceEngine.FUN) return context.getString(R.string.voice_engine_xasr)
+        if (!funLoads()) return context.getString(R.string.voice_fun_unavailable)
         val current = context.getString(R.string.voice_engine_fun)
         val streams = streams(VoiceFunCalibration.of(context).load(manifest.version)) ?: return current
         return context.getString(R.string.voice_engine_estimate, current, context.getString(if (streams) R.string.voice_estimate_stream else R.string.voice_estimate_parts))

@@ -4,12 +4,18 @@
  */
 package org.fcitx.fcitx5.android.input.voice
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.funasr.FunAsr
 import org.fcitx.fcitx5.android.input.voice.funasr.FunCores
 import org.fcitx.fcitx5.android.input.voice.funasr.FunRecognizer
 import org.fcitx.fcitx5.android.input.voice.funasr.FunResult
+import org.fcitx.fcitx5.android.input.voice.funasr.FunTalk
 import org.fcitx.fcitx5.android.utils.appContext
 import java.io.File
 import java.util.concurrent.Executors
@@ -88,4 +94,37 @@ object FunEngine {
     private const val MIN_TOKENS = 4
     private const val TOKENS_PER_S = 8
     private const val NS_PER_MS = 1_000_000L
+}
+
+/**
+ * [talk]'s work on [thread] while [use] takes what it tells; [use]'s null or throw cancels the talk. Returns only once
+ * the work has stopped: the models are let go after, and freeing the native context under a running call crashes.
+ */
+internal suspend fun <T : Any> workingOn(
+    scope: CoroutineScope,
+    thread: CoroutineDispatcher,
+    talk: FunTalk,
+    failed: (Throwable) -> Unit,
+    ended: () -> Unit,
+    use: suspend () -> T?,
+): T? {
+    val working = scope.launch(thread) {
+        try {
+            while (talk.work()) Unit
+        } catch (e: CancellationException) {
+            throw e
+        } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+            failed(e)
+        }
+    }
+    // also when cancelled before it ran: the texts' end never left waiting
+    working.invokeOnCompletion { ended() }
+    var result: T? = null
+    try {
+        result = use()
+        return result
+    } finally {
+        if (result == null) talk.cancel()
+        withContext(NonCancellable) { working.join() }
+    }
 }

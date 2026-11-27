@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.voice
 
 import org.fcitx.fcitx5.android.input.voice.funasr.Fix
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FunBlockingTest {
@@ -49,5 +50,25 @@ class FunBlockingTest {
         talk.fix("坏词龘")
         talk.fix("坏词龘坏词")
         assertEquals(listOf("坏词", "龘"), asked)
+    }
+
+    @Test
+    fun aWordWithNoAnswerIsAskedAgainOnceAsATimedOutAnswerIsEmptyToo() {
+        val talk = blocking(listOf("坏词"), alike = emptyMap())
+        repeat(3) { assertTrue(talk.fix("坏词") is Fix.Redecode) }
+        assertEquals(listOf("坏词", "坏词"), asked)
+    }
+
+    @Test
+    fun theSameTextsHeldCharactersAreNotScoredAgain() {
+        var scored = 0
+        val language = object : VoiceChoice.Language {
+            override suspend fun boundaries(texts: List<String>) = emptyMap<String, IntArray>()
+            override suspend fun logProbs(texts: List<String>) = FloatArray(texts.size).also { scored++ }
+            override suspend fun alike(text: String) = alike[text].orEmpty()
+        }
+        val talk = FunBlocking(emptyList(), setOf("龘"), language)
+        repeat(3) { assertEquals("你好达", (talk.fix("你好龘") as Fix.Clean).text) }
+        assertEquals(1, scored)
     }
 }

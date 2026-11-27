@@ -339,6 +339,27 @@ class FunTalkTest {
     }
 
     @Test
+    fun `the microphone's stop is told from the capture, not after the call running`() {
+        val notices = ArrayList<FunNotice>()
+        val out = object : FunTalk.Out {
+            override fun live(text: String) = Unit
+            override fun closed(text: String) = Unit
+            override fun notice(n: FunNotice) {
+                notices += n
+            }
+
+            override fun timing(t: FunTiming) = Unit
+        }
+        val t = FunTalk(Instant(), System::currentTimeMillis, FunConfig(), FunCalibration.State.NONE, { Fix.Clean(it) }, VoiceQuiet(), out)
+        // no work done: the recognizer thread busy all along
+        repeat(70 * 16_000 / 512) { t.heard(FloatArray(512) { 0.1f }, 0.9f) }
+        t.tell()
+        assertEquals(listOf(FunNotice.BEHIND, FunNotice.STOPPED), notices)
+        t.tell()
+        assertEquals(2, notices.size)
+    }
+
+    @Test
     fun `work waits on the recognizer thread till there is work, and ends after the release`() {
         val out = Heard()
         val t = FunTalk(Instant(), System::currentTimeMillis, FunConfig(), FunCalibration.State.NONE, { Fix.Clean(it) }, VoiceQuiet(), out)

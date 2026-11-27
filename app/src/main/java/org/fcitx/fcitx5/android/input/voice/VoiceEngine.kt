@@ -133,7 +133,7 @@ object VoiceEngine {
     // the enhanced pack's 700 MB, much of it copied out of the files to be fast, let go at once when the system asks
     private val trimmed = object : ComponentCallbacks2 {
         override fun onTrimMemory(level: Int) {
-            if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && models is Models.Fun) main.post(letGo)
+            if (trimLetsGo(level) && models is Models.Fun) main.post(letGo)
         }
 
         override fun onConfigurationChanged(newConfig: Configuration) = Unit
@@ -142,8 +142,11 @@ object VoiceEngine {
         override fun onLowMemory() = onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
     }
 
-    /** On a worker thread; PackUnavailableException without the voice pack. [release] when done. */
-    fun acquire(): Models = synchronized(lock) {
+    /** The models in and of the pack in now: [acquire] reads nothing. Without the lock, which a load holds. */
+    fun warm(): Boolean = models.let { it != null && !modelsOutdated(users, it.dir, true, PackStore.dir(PackKind.VOICE)) }
+
+    /** On a worker thread; PackUnavailableException without the voice pack; [loading] before the models are read in. [release] when done. */
+    fun acquire(loading: () -> Unit = {}): Models = synchronized(lock) {
         main.removeCallbacks(letGo)
         // a voice pack imported since: the new one's, once no talk holds the old
         val dir = PackStore.dir(PackKind.VOICE)
@@ -151,7 +154,7 @@ object VoiceEngine {
         // counted before the load: offerVad, reading it without the lock, keeps the VAD for this talk
         users++
         try {
-            models ?: load(dir, PackStore.status(PackKind.VOICE)).also {
+            models ?: load(dir, PackStore.status(PackKind.VOICE).also { loading() }).also {
                 if (it is Models.Fun && !trimWatched) {
                     trimWatched = true
                     main.post { appContext.registerComponentCallbacks(trimmed) }
@@ -399,6 +402,12 @@ object VoiceEngine {
         hotwordsScore = VoiceHotwords.SCORE,
     )
 }
+
+/** Memory short while in use, or the app in the background; not the keyboard merely hidden, which the 2 min keep is for. */
+internal fun trimLetsGo(level: Int): Boolean =
+    // Android 14 on sends no RUNNING_* to apps: in use, the keep holds till the 2 min run out
+    level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+        level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
 
 internal fun modelsOutdated(users: Int, loadedDir: File?, loaded: Boolean, dir: File?): Boolean =
     users == 0 && loaded && loadedDir != dir
