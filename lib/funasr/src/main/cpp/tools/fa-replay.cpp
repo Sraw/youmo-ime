@@ -14,6 +14,9 @@
 // --no-draft: no draft verification (funasr-cli without FUNASR_SPEC). --abort-test pct: fa_abort from another thread
 // pct% into each item's whole block (by an unaborted run's time) and into a tick; A idx whole_code whole_ms tick_code
 // tick_ms same|DIFFERENT kept|LOST abort_at_ms.
+// --seam: each list line wav<TAB>from<TAB>to<TAB>prefix[<TAB>hotwords], samples [from, to) by fa_decode_seam (the cap
+// 4 + 8 a second of them); B idx code text enc prefill dec ntok hit_cap, and kept|LOST: a part's prefix (fa_tick's)
+// set before it is there after.
 
 #include <atomic>
 #include <chrono>
@@ -216,13 +219,43 @@ void abort_test(fa_ctx *c, int idx, const std::vector<float> &w, int pct) {
     fflush(stdout);
 }
 
+void seam(fa_ctx *c, int idx, const std::vector<float> &w, const std::string &line, Totals &tot) {
+    std::vector<std::string> f;
+    for (size_t a = 0;;) {
+        size_t t = line.find('\t', a);
+        f.push_back(line.substr(a, t == std::string::npos ? std::string::npos : t - a));
+        if (t == std::string::npos) break;
+        a = t + 1;
+    }
+    f.resize(std::max<size_t>(f.size(), 5));
+    long from = std::max(0L, atol(f[1].c_str())), to = std::min((long)w.size(), atol(f[2].c_str()));
+    int n = (int)std::max(0L, to - from);
+    auto words = hot_list(f[4]);
+    std::vector<const char *> hp;
+    for (auto &s : words) hp.push_back(s.c_str());
+    const std::vector<llama_token> part = {11, 12, 13};
+    c->shown = part;
+    std::vector<char> out(1 << 16);
+    fa_stats st{};
+    int32_t r = fa_decode_seam(c, w.data() + from, n, f[3].c_str(), nullptr, nullptr, 0, hp.data(), (int32_t)hp.size(),
+                               fa::part_tokens(n), out.data(), (int32_t)out.size() - 1, &st);
+    std::string text = r > 0 ? std::string(out.data(), r) : std::string();
+    for (auto &ch : text)
+        if (ch == '\t' || ch == '\n') ch = ' ';
+    printf("B\t%d\t%d\t%s\t%.1f\t%.1f\t%.1f\t%d\t%d\t%s\n", idx, r < 0 ? r : 0, text.c_str(), st.enc_ms, st.prefill_ms,
+           st.dec_ms, st.n_tokens, st.hit_cap, c->shown == part ? "kept" : "LOST");
+    fflush(stdout);
+    c->shown.clear();
+    if (r >= 0) tot.add(st);
+}
+
 }  // namespace
 
 int main(int argc, char **argv) {
     std::string enc, llm, list, drafts;
     int threads = 4, keep = 6, abort_ms = -1;
     double tick = 0, segmax = 999;
-    bool draft = true, rp_enc = true, rp_llm = true, hot = false;
+    bool draft = true, rp_enc = true, rp_llm = true, hot = false, seams = false;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto next = [&] { return i + 1 < argc ? argv[++i] : (fprintf(stderr, "%s needs a value\n", a.c_str()), exit(2), ""); };
@@ -236,12 +269,13 @@ int main(int argc, char **argv) {
         else if (a == "--draft") drafts = next();
         else if (a == "--no-draft") draft = false;
         else if (a == "--hot") hot = true;
+        else if (a == "--seam") seams = true;
         else if (a == "--no-repack-enc") rp_enc = false;
         else if (a == "--no-repack-llm") rp_llm = false;
         else if (a == "--abort-test") abort_ms = atoi(next());
         else {
             fprintf(stderr, "usage: %s --enc enc.gguf -m llm.gguf -l list [-t 4] [--tick s [--keep 6] [--segmax s]] "
-                            "[--draft tsv] [--no-draft] [--hot] [--no-repack-enc] [--no-repack-llm] [--abort-test pct]\n", argv[0]);
+                            "[--draft tsv] [--no-draft] [--hot] [--seam] [--no-repack-enc] [--no-repack-llm] [--abort-test pct]\n", argv[0]);
             return 2;
         }
     }
@@ -278,6 +312,7 @@ int main(int argc, char **argv) {
             continue;
         }
         if (abort_ms >= 0) abort_test(c, idx, w, abort_ms);
+        else if (seams) seam(c, idx, w, line, tot);
         else if (tick > 0) ticks(c, idx, w, tick, keep, segmax, tot);
         else {
             auto it = dm.find(idx);

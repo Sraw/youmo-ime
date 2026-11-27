@@ -73,6 +73,16 @@ int32_t fa_decode_whole(fa_ctx *ctx, const float *pcm, int32_t n, const char *dr
                         int32_t n_banned, const char *const *hotwords, int32_t n_hotwords, int32_t max_tokens,
                         char *out, int32_t out_cap, fa_stats *st);
 
+/*
+ * A block with the untyped end of the block before it: pcm runs from the previous block's start to this block's end,
+ * the pause between included. prefix: what is typed of that audio, forced as the assistant's start (empty or NULL:
+ * none). Returns only what follows the prefix; max_tokens counts that alone. draft, banned and hotwords as
+ * fa_decode_whole's, and the part's prefix and draft (fa_tick's) are left as they were too.
+ */
+int32_t fa_decode_seam(fa_ctx *ctx, const float *pcm, int32_t n, const char *prefix, const char *draft,
+                       const char *const *banned, int32_t n_banned, const char *const *hotwords, int32_t n_hotwords,
+                       int32_t max_tokens, char *out, int32_t out_cap, fa_stats *st);
+
 /* From any thread: the call under way returns FA_ABORTED soon, and so does every later one till fa_reset_abort, so an
    abort landing just before a call starts is not lost. */
 void fa_abort(fa_ctx *ctx);
