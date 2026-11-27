@@ -122,7 +122,7 @@ class FakeHostApi : HostApi {
         calls += "voiceStretches($texts)"
     }
 
-    override suspend fun rareHeld(texts: Collection<String>) = emptySet<String>()
+    override suspend fun rareHeld(texts: Collection<String>, keep: Boolean) = emptySet<String>()
 
     override suspend fun voiceAlike(text: String) = emptyList<String>()
 

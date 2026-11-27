@@ -62,12 +62,12 @@ internal class LexiconFacade(
     /** [EngineAssets.voiceAlike], less those the user blocked or 生僻字屏蔽 holds back. */
     fun voiceAlike(text: String): List<String> = assets.voiceAlike(text).filterNot(lexicon::withheld)
 
-    /** Which of [texts] have a character 生僻字屏蔽 holds back now ([UserLexicon.gate]). */
-    fun rareHeld(texts: Collection<String>): Set<String> {
+    /** Which of [texts] have a character 生僻字屏蔽 holds back now ([UserLexicon.gate]); [keep]: the same list will be asked again. */
+    fun rareHeld(texts: Collection<String>, keep: Boolean = false): Set<String> {
         val gate = lexicon.gate()
         if (gate.none) return emptySet()
         heldOf?.let { (t, g, held) -> if (t === texts && g === gate) return held }
-        return texts.filterTo(HashSet()) { gate.holds(it) }.also { if (texts.size >= HELD_KEPT) heldOf = Triple(texts, gate, it) }
+        return texts.filterTo(HashSet()) { gate.holds(it) }.also { if (keep) heldOf = Triple(texts, gate, it) }
     }
 
     // voice's 27 thousand recognizer characters, the same list at every talk's read of the user's words, which has 2 s
@@ -174,8 +174,6 @@ internal class LexiconFacade(
 }
 
 // a list this long is kept by [LexiconFacade.rareHeld], asked again by identity
-private const val HELD_KEPT = 1000
-
 /** Adds to [into] the beyond-BMP code points of a text read a UTF-16 unit at a time by [char]. */
 internal inline fun beyondBasic(length: Int, char: (Int) -> Char, into: MutableSet<Int>) {
     var i = 0
