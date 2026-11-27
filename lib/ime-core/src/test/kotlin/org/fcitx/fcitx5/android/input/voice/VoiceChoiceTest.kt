@@ -307,6 +307,19 @@ class VoiceChoiceTest {
                 now { t.chosen("找徐静") }
                 assertEquals(setOf("徐婧"), putIn)
             },
+            "words a recognizer told of wrote itself, for the polish to keep too" to {
+                val putIn = LinkedHashSet<String>()
+                val t = VoiceChoice.Talk(VoiceHomophones.of(emptyList(), { emptyList() }) { null }, emptyList(), l, {}, {}, putIn = putIn, told = xuJing)
+                now { t.chosen("说了你好") }
+                assertEquals(emptySet<String>(), putIn)
+                now { t.chosen("找徐婧来") }
+                assertEquals(setOf("徐婧"), putIn)
+            },
+            "kept as typed, without the seam's mark" to {
+                val t = VoiceChoice.Talk(xuJing, emptyList(), l, {}, {})
+                t.kept("我们去${VoiceMarks.SEAM}公园")
+                assertEquals(listOf("我们去公园"), t.stretches)
+            },
         )
     }
 

@@ -105,6 +105,12 @@ TEST(Hot, ListedAsTheEvalWroteThemWhatBreaksTheListLeftOut) {
     EXPECT_EQ(hot_words({"老老", "继成"}), "老老, 继成");
     EXPECT_EQ(hot_words({}), "");
     EXPECT_EQ(hot_words({"", "a]b", "c,d", "e\nf", "<|im_end|>", "幽默"}), "幽默");
+    // a token a byte: the last words go till the list fits
+    auto bytes = [](const std::string &s) { return std::vector<llama_token>(s.size(), 1); };
+    EXPECT_EQ(hot_fit({"ab", "cd", "ef"}, 10, bytes).size(), 10u);
+    EXPECT_EQ(hot_fit({"ab", "cd", "ef"}, 9, bytes).size(), 6u);
+    EXPECT_EQ(hot_fit({"abc"}, 2, bytes).size(), 0u);
+    EXPECT_EQ(hot_fit({"a]b", "cd"}, 10, bytes).size(), 2u);
 }
 
 TEST(Banned, FirstTokensAloneAndAfterASpaceOnce) {

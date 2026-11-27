@@ -372,6 +372,7 @@ class VoiceListener(
                 show = { said -> polished(live) { live.heard(said) } },
                 liveLanguage = timedLanguage,
                 putIn = putIn,
+                told = words.homophones.takeIf { models is VoiceEngine.Models.Fun },
             )
             val recognized = when (models) {
                 is VoiceEngine.Models.Xasr -> xasr(models, words, talk, live)
@@ -472,8 +473,8 @@ class VoiceListener(
                     texts.trySend(FunText(text, final = false))
                 }
 
-                override fun closed(text: String) {
-                    texts.trySend(FunText(text, final = true))
+                override fun closed(text: String, held: Boolean) {
+                    texts.trySend(FunText(text, final = true, held = held))
                 }
 
                 override fun notice(n: FunNotice) = tell { notice(n) }
@@ -512,7 +513,7 @@ class VoiceListener(
                     if (text.final) {
                         val kept = if (said.isEmpty()) "" else orFallback("voice user words", said) { talk.chosen(said) }
                         talk.kept(kept)
-                        polished(live) { live.closed(kept) }
+                        polished(live) { live.closed(kept, held = text.held) }
                     } else {
                         polished(live) { live.heard(talk.shows(said)) }
                     }
@@ -529,7 +530,7 @@ class VoiceListener(
         return Recognized(funDrained, SystemClock.uptimeMillis(), 0L)
     }
 
-    private class FunText(val text: String, val final: Boolean)
+    private class FunText(val text: String, val final: Boolean, val held: Boolean = false)
 
     // the test APK's too, with 详细记录日志 on: numbers only, never what was said
     private val timed get() = BuildConfig.DEBUG || CoreLog.verbose

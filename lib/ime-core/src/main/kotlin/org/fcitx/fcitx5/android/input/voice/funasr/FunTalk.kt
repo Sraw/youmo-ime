@@ -80,8 +80,9 @@ class FunTiming(
  *
  * A seam: a block closes typing up to its last clause and holds the rest while the next may begin within
  * [FunConfig.seamPauseMs]; that one is then recognized from the held block's start with what was typed of it as the
- * prefix, its text the held end rewritten and its own, if that fits where a whole block alone would, else alone and
- * joined to the held end, whose 。 the polish then writes as it reads ([VoiceMarks.SEAM]). Typed text is never redone.
+ * prefix, its text the held end rewritten and its own, if that fits where a whole block alone would (before the release,
+ * on the block's first try only), else alone and joined to the held end, whose 。 the polish then writes as it reads
+ * ([VoiceMarks.SEAM]). Typed text is never redone.
  */
 @Suppress("LongParameterList") // each is a value the app passes in, the ime-core way
 class FunTalk(
@@ -97,8 +98,11 @@ class FunTalk(
 ) {
     interface Out {
         fun live(text: String)
-        /** What a block types: up to its last clause while the next may take its end ([FunTalk]'s seam). */
-        fun closed(text: String)
+        /**
+         * What a block types: up to its last clause while the next may take its end ([FunTalk]'s seam), [held] then:
+         * what follows is said anew, so the mark ending [text] stays (VoiceLive.closed).
+         */
+        fun closed(text: String, held: Boolean)
         fun notice(n: FunNotice)
         fun timing(t: FunTiming)
     }
@@ -112,10 +116,10 @@ class FunTalk(
 
         class Tick(pcm: FloatArray, base: Long, val part: FunPart, val to: Long) : Job(pcm, base)
         class Final(pcm: FloatArray, base: Long, val part: FunPart) : Job(pcm, base)
-        /** [prefix] non-null: a seam, the audio from [from], the block before's start. */
+        /** [prefix] non-null: a seam, the audio from [from], the block before's start. [heard]: a second try's first text. */
         class Whole(
             pcm: FloatArray, base: Long, val block: FunBlock, val draft: String?, val banned: List<String>,
-            val from: Long = block.from, val prefix: String? = null,
+            val from: Long = block.from, val prefix: String? = null, val heard: String = "",
         ) : Job(pcm, base)
     }
 
@@ -371,11 +375,11 @@ class FunTalk(
         return from.takeIf { b.to - it <= samples(config.seamMaxMs) }
     }
 
-    private fun seamJob(b: FunBlock, h: Held, banned: List<String>): Job.Whole {
+    private fun seamJob(b: FunBlock, h: Held, banned: List<String>, heard: String = ""): Job.Whole {
         // as a whole block's: what showed of it, the held end without its mark first
         val tail = h.tail.trimEnd { it in VoiceMarks.JOINING }.unseamed()
         val draft = if (banned.isEmpty()) VoiceLive.join(tail, joined(b.parts.map { it.text })).ifBlank { null } else null
-        return Job.Whole(audio, base, b, draft, banned, h.from, h.prefix.unseamed())
+        return Job.Whole(audio, base, b, draft, banned, h.from, h.prefix.unseamed(), heard)
     }
 
     // the block before [b] may yet hold its end for it: [b] began, or speech may begin, within the seam's pause
@@ -410,8 +414,9 @@ class FunTalk(
         val room = room()
         for (b in blocks.asReversed()) {
             if (!waiting(b)) continue
-            // with the end before it if that fits too, else alone: never put off for the seam
-            seamOf(b)?.let { if (wholeMs(b, it.from) <= room) return seamJob(b, it, emptyList()) }
+            // with the end before it if that fits too, else alone: never put off for the seam, nor tried twice, as its
+            // longer run is the likelier to be cut short by a tick
+            seamOf(b)?.takeIf { b.aborts == 0 }?.let { if (wholeMs(b, it.from) <= room) return seamJob(b, it, emptyList()) }
             if (wholeMs(b) <= room) return Job.Whole(audio, base, b, draft(b), emptyList())
         }
         return null
@@ -435,7 +440,8 @@ class FunTalk(
     private fun redone(): Job? {
         for ((b, entry) in redo.entries.toList()) {
             // a seam's again as a seam: its first text holds the end before
-            val job = (if (entry.seam) seamOf(b) else null)?.let { seamJob(b, it, entry.phrases) } ?: Job.Whole(audio, base, b, null, entry.phrases)
+            val job = (if (entry.seam) seamOf(b) else null)?.let { seamJob(b, it, entry.phrases, entry.text) }
+                ?: Job.Whole(audio, base, b, null, entry.phrases, heard = entry.text)
             val cost = jobMs(job)
             if (releasedAt < 0) {
                 if (b.aborts < MAX_ABORTS && cost <= room()) return job
@@ -497,8 +503,8 @@ class FunTalk(
         }
         is Job.Whole -> {
             val b = job.block
-            // a second try has no draft: its first try's text is what was heard
-            val heard = job.draft ?: redo[b]?.text.orEmpty()
+            // a second try has no draft: its first try's text is what was heard (in the job: giveUp clears redo meanwhile)
+            val heard = job.draft ?: job.heard
             val words = hotwords(heard)
             val n = span(job.from, b.to)
             val result = if (job.prefix != null) {
@@ -566,7 +572,8 @@ class FunTalk(
         val seam = job.prefix != null
         if (seam) seamMs += result.ms else wholes++
         if (!seam) wholeMs += result.ms
-        learnt(calibrating.whole(seconds(b.to - job.from), result.ms, hot))
+        // a seam's prefix is read, not written, so it runs cheaper a second: judged for heat, not learnt from (D4)
+        learnt(calibrating.whole(seconds(b.to - job.from), result.ms, hot || seam))
         lastFinalAt = clock()
         redo.remove(b)
         if (outcome.redo.isNotEmpty() && (releasedAt < 0 || fits(jobMs(job)))) {
@@ -705,7 +712,7 @@ class FunTalk(
     private fun live(all: String, from: Long, to: Long) {
         if (all != liveRaw) {
             liveRaw = all
-            liveClean = clean(all)
+            liveClean = cleanAcrossSeam(all)
         }
         val text = liveClean.let { if (quiet.keeps(it, from, to)) it else "" }
         if (text != shown) {
@@ -714,8 +721,8 @@ class FunTalk(
         }
     }
 
-    private fun closed(text: String) {
-        if (text.isNotEmpty() || shown.isNotEmpty()) out.closed(text)
+    private fun closed(text: String, held: Boolean = false) {
+        if (text.isNotEmpty() || shown.isNotEmpty()) out.closed(text, held)
         shown = ""
     }
 
@@ -729,25 +736,52 @@ class FunTalk(
             before == null -> own
             own.isEmpty() -> before.tail
             b.seamed -> own
-            // the polish marks the pause as it reads it; Fun-ASR took the block's end for a sentence's
-            else -> VoiceLive.join(before.tail.removeSuffix("。").let { if (it != before.tail) it + VoiceMarks.SEAM else it }, own)
+            else -> joinedAtSeam(before.tail, own)
         }
         if (!c.hold || text.isEmpty()) {
             closed(text)
             return null
         }
-        val end = VoiceLive.settledEnd(text.trimEnd { it in VoiceMarks.JOINING || it.isWhitespace() })
+        // where its own text starts: not known once a blocked phrase across the seam was cleaned
+        val ownFrom = if (own.isNotEmpty() && text.endsWith(own)) text.length - own.length else -1
+        val end = typedEnd(b, before, text, ownFrom)
         val head = text.substring(0, end)
-        if (head.isNotEmpty()) closed(head)
+        if (head.isNotEmpty()) closed(head, held = true)
         val tail = text.substring(end)
         // what is typed of the audio a seam of the next would start from: after a join typed past the held end, only
         // this one's own, from its start; else (a seam, or the held end not all typed) back to the held one's start
-        val ownFrom = text.length - own.length
         return when {
             before == null -> Held(b, tail, head, b.from)
-            !b.seamed && own.isNotEmpty() && end >= ownFrom -> Held(b, tail, text.substring(ownFrom, end), b.from)
+            !b.seamed && ownFrom in 0..end -> Held(b, tail, text.substring(ownFrom, end), b.from)
             else -> Held(b, tail, VoiceLive.join(before.prefix, head), before.from)
         }
+    }
+
+    // up to its last clause; after a join no seam of the next can reach back past, the held end is final and typed too
+    private fun typedEnd(b: FunBlock, before: Held?, text: String, ownFrom: Int): Int {
+        val settled = VoiceLive.settledEnd(text.trimEnd { it in VoiceMarks.JOINING || it.isWhitespace() })
+        val alone = before != null && !b.seamed && ownFrom >= 0 && b.to - before.from > samples(config.seamMaxMs)
+        return if (alone) maxOf(settled, ownFrom) else settled
+    }
+
+    // a downgrade: the polish marks the pause as it reads it, Fun-ASR took the block's end for a sentence's. Not between
+    // two English words or numbers, which the 。 alone keeps apart (100。200); a blocked phrase the two make is cleaned
+    private fun joinedAtSeam(tail: String, own: String): String {
+        val cut = tail.removeSuffix("。")
+        val apart = cut.lastOrNull()?.let(::asciiWord) == true && own.firstOrNull()?.let(::asciiWord) == true
+        val text = VoiceLive.join(if (cut == tail || apart) tail else cut + VoiceMarks.SEAM, own)
+        return cleanAcrossSeam(text)
+    }
+
+    private fun asciiWord(c: Char) = c < ASCII && c.isLetterOrDigit()
+
+    // [clean], with what a blocked phrase may span a seam's mark in read without it
+    private fun cleanAcrossSeam(text: String): String {
+        if (VoiceMarks.SEAM !in text) return clean(text)
+        val plain = text.unseamed()
+        val cleaned = clean(plain)
+        // the parts were cleaned already: what the join changed is across the mark
+        return if (cleaned != plain) cleaned else text
     }
 
     // what is never typed: a blocked phrase written another way, else taken out
@@ -767,6 +801,7 @@ class FunTalk(
         const val INITIAL_S = 10
         const val MAX_ABORTS = 2
         const val CLEAN_TRIES = 3
+        const val ASCII = '\u0080'
         const val MS_PER_S = 1000.0
         const val WAIT_MS = 1000L
 

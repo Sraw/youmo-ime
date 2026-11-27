@@ -374,7 +374,7 @@ class FunTalkTest {
         val closed = ArrayList<String>()
         var timing: FunTiming? = null
         override fun live(text: String) = Unit
-        override fun closed(text: String) {
+        override fun closed(text: String, held: Boolean) {
             synchronized(this) { closed += text }
         }
 
@@ -389,7 +389,7 @@ class FunTalkTest {
         val notices = ArrayList<FunNotice>()
         val out = object : FunTalk.Out {
             override fun live(text: String) = Unit
-            override fun closed(text: String) = Unit
+            override fun closed(text: String, held: Boolean) = Unit
             override fun notice(n: FunNotice) {
                 notices += n
             }

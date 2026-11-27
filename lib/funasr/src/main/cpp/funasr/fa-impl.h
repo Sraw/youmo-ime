@@ -45,6 +45,18 @@ std::string utf16_to_8(const char16_t *s, size_t n);
 /* The words of the hotword prompt's list, 「a, b」: empty ones and those that would break the list (a bracket, a
    comma, a newline, a special token's 「<|」) left out. */
 std::string hot_words(const std::vector<std::string> &words);
+/* hot_words' list tokenized, its last words left out till it is at most max tokens: the prompt is one batch, and
+   llama.cpp asserts on one over n_batch. */
+template <class Tokenize>
+std::vector<llama_token> hot_fit(std::vector<std::string> words, int max, Tokenize tokenize) {
+    for (; !words.empty(); words.pop_back()) {
+        std::string listed = hot_words(words);
+        if (listed.empty()) break;
+        auto t = tokenize(listed);
+        if ((int)t.size() <= max) return t;
+    }
+    return {};
+}
 /* The tokens a banned phrase may start with: its first alone and after a space (BPE spells 「 damn」 apart from
    「damn」, and the model writes either), each once. */
 template <class Tokenize>

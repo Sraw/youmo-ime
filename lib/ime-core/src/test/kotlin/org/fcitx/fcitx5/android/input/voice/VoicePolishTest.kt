@@ -299,7 +299,27 @@ class VoicePolishTest {
                 assertEquals("可能" + "好".repeat(21) + "吧", guarded("可能" + "好".repeat(21) + "可能吧", "  " + " ".repeat(21) + "^^ "))
             },
             "not Chinese: as the tagger says" to { assertEquals("OK好OK", guarded("OK好OK", "     ")) },
+            // an earlier copy apart, so only the checks below decide
+            "said apart before, then beside the copy before it: goes" to { assertEquals("我们去我们走", guarded("我们去我们我们走", "     ^^ ")) },
+            "said apart before, then beside the copy after it: goes" to { assertEquals("我们去我们走", guarded("我们去我们我们走", "   ^^   ")) },
+            "said apart before, then inside two copies side by side: goes" to {
+                assertEquals("能不能去不能走", guarded("能不能去不能不能走", "     ^^  "))
+            },
+            "a word of two same characters said again: kept" to {
+                assertEquals("我妈妈说明天我们去看妈妈吧", guarded("我妈妈说明天我们去看妈妈吧", "          ^^ "))
+            },
+            "a filler deleted both times: both go" to {
+                assertEquals("我想问一下明天几点开会", guarded("那个我想问一下那个明天几点开会", "^^     ^^      "))
+            },
+            "A not A: kept" to { assertEquals("你喜欢不喜欢", guarded("你喜欢不喜欢", "    ^^")) },
+            "only a sound between: goes" to { assertEquals("我们嗯去", guarded("我们嗯我们去", "   ^^ ")) },
         )
+        // the copy before is the lead's, deleted there: goes
+        val lead = codePoints("那个我想问一下")
+        val text = codePoints("那个明天")
+        val op = intArrayOf(VoicePolishTags.DEL, VoicePolishTags.DEL, 0, 0)
+        tags.guarded(text, op, IntArray(text.size), lead = lead, leadOp = IntArray(lead.size) { if (it < 2) VoicePolishTags.DEL else 0 })
+        assertEquals("明天", tags.apply(text, op, IntArray(text.size)))
         // the first copy before the window the second is tagged in: still found
         val raw = "好".repeat(26) + "可能有两三种可能吧" + "好".repeat(40)
         val ba = "吧".codePointAt(0)
@@ -344,33 +364,38 @@ class VoicePolishTest {
         assertEquals("好的。", VoiceEnd.apply(keep("好的"), VoiceEnd.Field.OTHER, VoiceEnd.Mode.KEEP))
         // the recognizer's marks not written back: the tagger's own, as before
         assertEquals("第一块，", VoicePolishStream(tags, tagger).finish("第一块"))
+        // English alone ends as English does, after Chinese as Chinese
+        val atEnd = VoicePolishStream.Tagger { w -> VoicePolishStream.Labels(IntArray(w.size), IntArray(w.size) { if (it == w.size - 1) stop else 0 }) }
+        assertEquals("see you tomorrow.", VoicePolishStream(tags, atEnd, addMarks = false).finish("see you tomorrow"))
+        assertEquals("我用的是iPhone。", VoicePolishStream(tags, atEnd, addMarks = false).finish("我用的是iPhone"))
     }
 
     @Test
     @Uat("VO-70")
     fun aSeamsTakenOutStopIsTheTaggersMarkThereAndNeverTyped() {
-        // the tagger's comma after 去, a stop after 步; FunTalk took the block's 。 out after 去 and after 好
+        // the tagger's comma after 去 and 行, a stop after 步; FunTalk took the block's 。 out after 去, 好 and ”
         val stop = tags.afters.indexOf("。")
         val comma = tags.afters.indexOf("，")
         val tagger = VoicePolishStream.Tagger { w ->
-            VoicePolishStream.Labels(IntArray(w.size), IntArray(w.size) { if (w[it] == '去'.code) comma else if (w[it] == '步'.code) stop else 0 })
+            VoicePolishStream.Labels(IntArray(w.size), IntArray(w.size) { if (w[it] == '去'.code || w[it] == '行'.code) comma else if (w[it] == '步'.code) stop else 0 })
         }
         val seam = VoiceMarks.SEAM
         fun keep(raw: String) = VoicePolishStream(tags, tagger, addMarks = false).finish(raw)
         assertRows(
             "the tagger's mark where the 。 was" to { assertEquals("我们去，公园散步。", keep("我们去${seam}公园散步。")) },
             "none where the tagger has none" to { assertEquals("你好我们", keep("你好${seam}我们")) },
-            "Fun's mark beside it stays" to { assertEquals("我们去？公园", keep("我们去？${seam}公园")) },
+            "after Fun's closing quote" to { assertEquals("他说“行”，公园", keep("他说“行”${seam}公园")) },
         )
         val live = VoiceLive(VoicePolishStream(tags, tagger, addMarks = false))
         live.closed("我们去$seam")
         assertFalse(seam in live.heard("公园").whole)
-        // no polish: taken out as typed
+        // no polish: Fun-ASR's 。 again, as it wrote it
         val plain = VoiceLive(null)
         plain.closed("我们去${seam}公园。")
-        assertEquals("我们去公园。", plain.finished())
-        assertEquals("我们去公园。", plain.raw)
-        assertEquals("我们去公园。", VoiceText.clean("我们去${seam}公园。"))
+        assertEquals("我们去。公园。", plain.finished())
+        assertEquals("我们去。公园。", plain.raw)
+        assertEquals("我们去。公园。", plain.heard("").whole)
+        assertEquals("我们去。公园。", VoiceText.clean("我们去${seam}公园。"))
     }
 
     @Test

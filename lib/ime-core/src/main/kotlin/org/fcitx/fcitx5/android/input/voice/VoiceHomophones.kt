@@ -74,23 +74,37 @@ class VoiceHomophones internal constructor(
         if (han.length < 2) return emptyList()
         val toneless = han.map { c -> chars(c)?.mapTo(HashSet()) { it / 8 } ?: emptySet() }
         val blurred = toneless.map { set -> set.flatMapTo(HashSet()) { blurs(it) } }
-        val hits = ArrayList<Pair<Int, Word>>()
-        for (w in words) {
-            if (w.text in han) continue
-            val sounds = w.readings.map { r -> r.mapTo(HashSet()) { it / 8 } }
-            var hit = -1
-            for (start in 0..han.length - w.text.length) {
-                if (sounds.indices.all { k -> sounds[k].any { it in toneless[start + k] } }) {
-                    hit = 0
-                    break
+        // by word, 0 read alike, 1 with the sounds blurred; only words whose first sound is there are read
+        val hits = HashMap<Int, Int>()
+        for (start in 0 until han.length - 1) {
+            for (first in blurred[start]) {
+                for (i in byFirstSound[first].orEmpty()) {
+                    val w = words[i]
+                    if (hits[i] == 0 || start + w.text.length > han.length || w.text in han) continue
+                    val sounds = wordSounds[i]
+                    if (sounds.indices.all { k -> sounds[k].any { it in toneless[start + k] } }) {
+                        hits[i] = 0
+                    } else if (sounds.indices.all { k -> sounds[k].any { it in blurred[start + k] } }) {
+                        hits[i] = 1
+                    }
                 }
-                if (sounds.indices.all { k -> sounds[k].any { it in blurred[start + k] } }) hit = 1
             }
-            if (hit >= 0) hits += hit to w
         }
-        return hits.sortedWith(compareBy<Pair<Int, Word>> { it.first }.thenByDescending { it.second.text.length }.thenBy { rank.getValue(it.second) })
-            .take(max).map { it.second.text }
+        return hits.entries.sortedWith(compareBy<Map.Entry<Int, Int>> { it.value }.thenByDescending { words[it.key].text.length }.thenBy { it.key })
+            .take(max).map { words[it.key].text }
     }
+
+    // each word's readings with tones ignored, and the words by their first's: made once, not on each whole block
+    private val wordSounds: List<List<Set<Int>>> by lazy { words.map { w -> w.readings.map { r -> r.mapTo(HashSet()) { it / 8 } } } }
+
+    private val byFirstSound: Map<Int, List<Int>> by lazy {
+        HashMap<Int, MutableList<Int>>().also { map ->
+            for ((i, sounds) in wordSounds.withIndex()) for (s in sounds[0]) map.getOrPut(s) { ArrayList() } += i
+        }
+    }
+
+    /** The words [text] has as they are, as a recognizer told of them writes them. */
+    fun writtenIn(text: String): List<String> = if (text.length < 2) emptyList() else words.mapNotNull { w -> w.text.takeIf { it in text } }
 
     /** By where it starts, the longest word first, then as [words] has them. */
     fun candidates(text: String): List<Span> {

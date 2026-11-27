@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.voice.funasr
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.input.voice.VoiceLive
 import org.fcitx.fcitx5.android.input.voice.VoiceMarks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -67,7 +68,8 @@ class FunSeamTest {
         assertEquals(1, sim(1.5, 19.0, 19.0).silence(2.0).run().kinds('S').size)
         val far = sim(2.5, 19.0, 19.0).silence(2.0).run()
         assertTrue(far.kinds('S').isEmpty())
-        assertEquals(listOf("今天天气不错，", "我们去${seam}公园散步。"), far.closed)
+        // and typed with the held end: no seam can reach back past it
+        assertEquals(listOf("今天天气不错，", "我们去$seam", "公园散步。"), far.closed)
         assertEquals(1, far.timing!!.seamDownsLast)
     }
 
@@ -101,18 +103,22 @@ class FunSeamTest {
     }
 
     @Test
-    fun `a tick due aborts a seam and it counts, aborted twice it waits for the release`() {
+    fun `a tick due aborts a seam and it counts, then the block is recognized alone`() {
         val sim = sim(1.5, calibration = FunCalibration.State(0.0, 20.0, 50.0, 3))
         // a seam's 7.5 s takes 5 s, not the 375 ms foretold; a block alone its 50 ms
         sim.wholeCost = { if (it > 7) 5000 else 50 }
         sim.silence(1.5).speech(6.0).run()
-        val seams = sim.kinds('S').filter { it.from == 0 && it.n == sim.kinds('S').first().n }
-        assertEquals(listOf(false, false, true), seams.map { it.done })
-        // cut short by the third block's ticks, then tried at the release
-        assertTrue(seams.take(2).all { s -> sim.kinds('t').any { it.at > s.at && it.at < s.at + s.ms } })
-        assertTrue(seams[2].at >= sim.releaseAt)
-        assertEquals(2, sim.timing!!.wholesAborted)
-        assertEquals("今天天气不错，", sim.closed.first())
+        val first = sim.kinds('S').first()
+        assertEquals(0, first.from)
+        assertTrue(!first.done)
+        // cut short by the third block's ticks, then the second alone before the release, not a seam again
+        assertTrue(sim.kinds('t').any { it.at > first.at && it.at < first.at + first.ms })
+        assertEquals(1, sim.kinds('S').count { it.n == first.n })
+        val alone = sim.kinds('W').first { it.from > 0 && it.at > first.at }
+        assertTrue(alone.done && alone.at < sim.releaseAt)
+        assertEquals(1, sim.timing!!.wholesAborted)
+        // the third block's seam at the release goes back to the first's start, nothing of the second typed yet
+        assertEquals(listOf("今天天气不错，", "我们去公园散步。"), sim.closed)
     }
 
     @Test
@@ -179,5 +185,118 @@ class FunSeamTest {
         assertEquals(listOf("今天天气不错，", "我们去公园，", "散步好吗？"), sim.closed)
         val t = sim.timing!!
         assertEquals(listOf(1, 1, 0, 0), listOf(t.seamsMid, t.seamsLast, t.seamDownsMid, t.seamDownsLast))
+    }
+
+    @Test
+    fun `typed with an end held, the text and what is typed of it are as before seams`() {
+        // §6.5 4: tapping the microphone types only VoiceLive's settled part, which ended at the same clause
+        val old = VoiceLive().closed("今天天气不错，我们去。")
+        val now = VoiceLive().run {
+            closed("今天天气不错，", held = true)
+            heard("我们去。")
+        }
+        assertEquals(old.whole, now.whole)
+        assertEquals(old.whole.substring(0, old.settled), now.whole.substring(0, now.settled))
+        // and the held end shows among what is said, with the next block's ticks after it
+        assertTrue(sim(2.9).silence(2.0).run().lives.any { it.startsWith("我们去。听") })
+    }
+
+    @Test
+    fun `a seam with no text of its own leaves the end held as it was`() {
+        val sim = sim(2.0, texts = Triple("今天天气不错，我们去。", "公园散步。", "")).silence(2.0).run()
+        assertEquals(1, sim.kinds('S').size)
+        assertEquals(listOf("今天天气不错，", "我们去。"), sim.closed)
+    }
+
+    @Test
+    fun `seams are told the user's words as whole blocks are, a second try by its first text`() {
+        val sim = FunSim(
+            FunConfig(),
+            blocked = { if ("坏" in it) Fix.Redecode(listOf("坏词"), it) else Fix.Clean(it) },
+            tickCost = { _, _ -> 50 },
+            wholeCost = { 50 },
+            hotwords = { listOf(it) },
+        )
+        sim.say = { kind, from, _, banned ->
+            when {
+                kind == 'S' -> if (banned.isEmpty()) "我们去坏词公园。" else "我们去怀此公园。"
+                kind == 'W' && from == 0 -> "今天天气不错，我们去。"
+                else -> "听"
+            }
+        }
+        sim.speech(3.0).silence(2.0).speech(3.0).silence(2.0).run()
+        assertEquals(listOf(listOf("我们去听"), listOf("我们去公园。")), sim.kinds('S').map { it.hotwords })
+    }
+
+    @Test
+    fun `seams are not learnt from as whole blocks, being cheaper a second`() {
+        val sim = sim(2.9).apply { wholeCost = { (if (it > 5) 10.0 * it else 25.0 * it).toLong() } }.silence(2.0).run()
+        assertEquals(1, sim.kinds('S').size)
+        assertEquals(25.0, sim.talk.calibrationAfter.wholeMsPerS, 0.5)
+    }
+
+    @Test
+    fun `a downgrade keeps the 。 between two numbers or English words`() {
+        val digits = sim(2.5, 19.0, 19.0, texts = Triple("价格是100。", "200块的那个也行", "")).silence(2.0).run()
+        assertTrue(digits.kinds('S').isEmpty())
+        assertEquals("价格是100。200块的那个也行", digits.closed.joinToString(""))
+        val words = sim(2.5, 19.0, 19.0, texts = Triple("我买了iPhone。", "15很好", "")).silence(2.0).run()
+        assertEquals("我买了iPhone。15很好", words.closed.joinToString(""))
+    }
+
+    @Test
+    fun `a blocked phrase the two ends make at a downgrade is cleaned`() {
+        val sim = FunSim(
+            FunConfig(),
+            blocked = { Fix.Clean(it.replace("坏词", "怀此")) },
+            tickCost = { _, _ -> 50 },
+            wholeCost = { 50 },
+        )
+        sim.say = { kind, from, _, _ -> if (kind == 'W' && from == 0) "今天天气不错，我们去坏。" else if (kind == 'W') "词公园。" else "听" }
+        sim.speech(19.0).silence(2.5).speech(19.0).silence(2.0).run()
+        assertEquals("今天天气不错，我们去怀此公园。", sim.closed.joinToString(""))
+    }
+
+    // a seam may go 6.5 s back
+    private fun near(vararg says: Pair<Char, String>) = FunSim(FunConfig(seamMaxMs = 6500), tickCost = { _, _ -> 50 }, wholeCost = { 50 }).apply {
+        say = { kind, from, _, _ ->
+            when {
+                kind == 'S' -> says.first { it.first == 'S' }.second
+                kind == 'W' && from == 0 -> says.first { it.first == '1' }.second
+                kind == 'W' -> says.first { it.first == '2' }.second
+                else -> "听"
+            }
+        }
+        speech(3.0).silence(1.5).speech(3.0).silence(1.5).speech(0.8).silence(2.0)
+    }
+
+    @Test
+    fun `after a downgrade typed into its own text, the next seam starts at its start with that as the prefix`() {
+        val sim = near('1' to "今天天气不错，我们去。", '2' to "公园，散步。", 'S' to "散步好吗？").run()
+        val s = sim.kinds('S').single()
+        assertTrue(s.from > 0)
+        assertEquals("公园，", s.prefix)
+        assertEquals(listOf("今天天气不错，", "我们去${seam}公园，", "散步好吗？"), sim.closed)
+    }
+
+    @Test
+    fun `a downgrade no seam can reach back past types the end held and holds from its own start`() {
+        val sim = near('1' to "我们去", '2' to "公园", 'S' to "公园散步。").run()
+        val s = sim.kinds('S').single()
+        assertTrue(s.from > 0)
+        assertEquals("", s.prefix)
+        assertEquals(listOf("我们去", "公园散步。"), sim.closed)
+    }
+
+    @Test
+    fun `at the release a seam never takes a chosen block's budget`() {
+        // both pending at the plan, the first still running: 1.8 s and 2 s alone of the 5 s, the seam 4.7 s
+        val sim = FunSim(FunConfig(releaseBudgetMs = 5000), FunCalibration.State(0.0, 20.0, 600.0, 3), tickCost = { _, _ -> 50 }, wholeCost = { (600 * it).toLong() })
+        sim.say = { kind, from, _, _ -> if (kind == 'W' && from == 0) "今天天气不错，我们去。" else if (kind == 'W') "公园散步。" else "听" }
+        sim.speech(3.0).silence(1.5).speech(3.0).run()
+        assertTrue(sim.kinds('S').isEmpty())
+        assertEquals(2, sim.kinds('W').count { it.done && it.at + it.ms > sim.releaseAt })
+        assertEquals(0, sim.timing!!.wholesDropped)
+        assertEquals(listOf("今天天气不错，", "我们去${seam}公园散步。"), sim.closed)
     }
 }

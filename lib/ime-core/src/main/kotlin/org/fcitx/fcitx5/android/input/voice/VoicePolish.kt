@@ -86,16 +86,27 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
         if (last in RECOGNIZED_MARKS) return null
         for (i in op.indices.reversed()) {
             val mark = afters[after[i]]
-            if (mark.isNotEmpty()) return mark.takeIf { it.first() in VoiceMarks.STOPS }
+            if (mark.isNotEmpty()) return mark.takeIf { it.first() in VoiceMarks.STOPS }?.let { englishEnd(it, out) }
             if (op[i] != DEL) return null
         }
         return null
     }
 
+    // where a 。 was taken out: the labels' mark, after a closing quote Fun-ASR wrote before it (「“行”，」)
+    private fun seamMark(own: String, labels: String) = if (own.all { it in CLOSING_QUOTES }) own + labels else own
+
+    // English alone ends as English does (「see you tomorrow.」)
+    private fun englishEnd(mark: String, out: CharSequence): String {
+        val last = out.last { !it.isWhitespace() }
+        if (last.code >= ASCII || !last.isLetter() || out.any { isHan(it.code) }) return mark
+        val c = mark.first()
+        return if (c == '。') "." else VoiceMarks.WIDE.indexOf(c).let { if (it < 0) mark else VoiceMarks.ASCII[it].toString() }
+    }
+
     // a deleted sound's own mark would lead the text (「嗯，我」) or double another (「好。嗯，我」)
     private fun markAfter(i: Int, after: IntArray, marks: Array<String>?, op: Int, out: CharSequence, run: CharSequence): String {
         if (marks == null) return afters[after[i]]
-        val mark = marks.getOrElse(i) { "" }.let { if (VoiceMarks.SEAM in it) it.unseamed().ifEmpty { afters[after[i]] } else it }
+        val mark = marks.getOrElse(i) { "" }.let { if (VoiceMarks.SEAM in it) seamMark(it.unseamed(), afters[after[i]]) else it }
         if (mark.isEmpty() || op != DEL || run.isNotEmpty()) return mark
         if (out.isEmpty()) return ""
         val last = out.last()
@@ -111,23 +122,32 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
      * nothing inside an [IDIOMS] entry or one of [words] is a number, nor characters next to ASCII digits. Applied by
      * [VoicePolishStream], not in [apply] (which is tags.py to the letter). A deleted run of Chinese said once before
      * within [REPEAT_BACK] characters, not beside itself, is kept ([saidApart]). [lead]: the text before [text], so an
-     * idiom or a repeat cut by a window's start is found.
+     * idiom or a repeat cut by a window's start is found; [leadOp], its labels.
      */
-    fun guarded(text: IntArray, op: IntArray, after: IntArray, num: IntArray? = null, lead: IntArray = IntArray(0), words: List<IntArray> = emptyList()) {
+    fun guarded(
+        text: IntArray,
+        op: IntArray,
+        after: IntArray,
+        num: IntArray? = null,
+        lead: IntArray = IntArray(0),
+        words: List<IntArray> = emptyList(),
+        leadOp: IntArray = IntArray(lead.size),
+    ) {
         for (i in text.indices) {
             if (text[i] < 0x80 && Character.isLetter(text[i])) op[i] = KEEP
             if (text[i] in STOPS) after[i] = 0
             if (op[i] == DEL && (text[i] in NUMBER_CHARS || isDigit(text[i]))) op[i] = KEEP
         }
-        keepRepeatsApart(text, op, lead)
+        keepRepeatsApart(text, op, lead, leadOp)
         if (num == null) return
         for (span in idioms(lead + text, IDIOM_CODES + words)) for (i in span) if (i >= lead.size) num[i - lead.size] = 0
         besideDigits(text, num, lead)
     }
 
     // the tagger deletes a word said again further on as a stutter (「可能有两三种可能吧」 lost its second 可能)
-    private fun keepRepeatsApart(text: IntArray, op: IntArray, lead: IntArray) {
+    private fun keepRepeatsApart(text: IntArray, op: IntArray, lead: IntArray, leadOp: IntArray) {
         val all = lead + text
+        val kept = { k: Int -> (if (k < lead.size) leadOp[k] else op[k - lead.size]) != DEL }
         var i = 0
         while (i < text.size) {
             if (op[i] != DEL) {
@@ -136,23 +156,35 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
             }
             var j = i
             while (j < text.size && op[j] == DEL) j++
-            if (saidApart(all, lead.size + i, lead.size + j)) op.fill(KEEP, i, j)
+            if (saidApart(all, kept, lead.size + i, lead.size + j)) op.fill(KEEP, i, j)
             i = j
         }
     }
 
-    // [from, to) of [all] is Chinese, no sound alone, said within REPEAT_BACK before it, and not beside a copy of itself:
-    // a run inside two copies side by side (「我们我们」, 「平平台」, 「不能不能」 less one 不) is a stutter still
-    private fun saidApart(all: IntArray, from: Int, to: Int): Boolean {
+    // [from, to) of [all] is Chinese, no sound alone, written within REPEAT_BACK before it (a filler deleted both times
+    // was not) with more than sounds between (「喜欢不喜欢」), and not beside a copy of itself: a run inside two copies side
+    // by side (「我们我们」, 「平平台」, 「不能不能」 less one 不) is a stutter still, a word made of two (「妈妈」) is not
+    private fun saidApart(all: IntArray, kept: (Int) -> Boolean, from: Int, to: Int): Boolean {
         val n = to - from
         if ((from until to).any { !isHan(all[it]) } || (from until to).all { all[it] in SOUNDS }) return false
-        if ((maxOf(0, from - REPEAT_BACK - n)..from - 2 * n).none { same(all, it, from, n) }) return false
+        val earlier = (maxOf(0, from - REPEAT_BACK - n)..from - n - 1).any { s ->
+            same(all, s, from, n) && (s until s + n).all(kept) && (s + n until from).any { all[it] !in SOUNDS }
+        }
+        if (!earlier) return false
         if (from >= n && same(all, from - n, from, n)) return false
         if (to + n <= all.size && same(all, to, from, n)) return false
         for (p in 1..STUTTER_LONGEST) {
-            for (s in maxOf(0, to - 2 * p)..from) if (s + 2 * p <= all.size && to <= s + 2 * p && same(all, s, s + p, p)) return false
+            for (s in maxOf(0, to - 2 * p)..from) {
+                if (pairOver(all, s, p, from, to) && same(all, s, s + p, p)) return false
+            }
         }
         return true
+    }
+
+    // two copies of p from s that cover from..to and reach past it: a doubled word (妈妈) is not one said side by side
+    private fun pairOver(all: IntArray, s: Int, p: Int, from: Int, to: Int): Boolean {
+        val end = s + 2 * p
+        return end <= all.size && to <= end && (s < from || end > to)
     }
 
     private fun same(all: IntArray, a: Int, b: Int, n: Int) = (0 until n).all { all[a + it] == all[b + it] }
@@ -180,6 +212,8 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
 
         /** How far back a deleted run is looked for as said before ([guarded]). */
         const val REPEAT_BACK = 20
+
+        private const val CLOSING_QUOTES = "”’\""
 
         // the longest part a stutter repeats side by side
         private const val STUTTER_LONGEST = 6
@@ -507,7 +541,8 @@ class VoicePolishStream(
             val numbered = words.filter { w -> w.any { it.code in VoicePolishTags.NUMBER_CHARS } }.map { it.codePoints().toArray() }
             val longest = maxOf(VoicePolishTags.IDIOM_LONGEST, numbered.maxOfOrNull { it.size } ?: 0)
             val back = maxOf(longest - 1, REPEAT_LEAD)
-            tags.guarded(part, op, after, num, text.copyOfRange(maxOf(0, start - back), start), numbered)
+            val leadFrom = maxOf(0, start - back)
+            tags.guarded(part, op, after, num, text.copyOfRange(leadFrom, start), numbered, seenOp.copyOfRange(leadFrom, start))
         }
         op.copyInto(seenOp, frozen, frozen - start, op.size)
         after.copyInto(seenAfter, frozen, frozen - start, after.size)
