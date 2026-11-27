@@ -366,6 +366,33 @@ class VoicePolishTest {
     }
 
     @Test
+    fun aHeldEndsMarkSettlesWithThePolishOnceWhatFollowsIsFrozenAndKept() {
+        val sound = VoicePolishStream.Tagger { w ->
+            VoicePolishStream.Labels(IntArray(w.size) { if (w[it] == '嗯'.code) VoicePolishTags.DEL else 0 }, IntArray(w.size))
+        }
+        val head = "今天天气不错，"
+        fun typed(next: String, held: Boolean = true): String = VoiceLive(VoicePolishStream(tags, sound, freezeAfter = 1, addMarks = false)).run {
+            closed(head, held = held)
+            heard(next).let { it.whole.substring(0, it.settled) }
+        }
+        assertRows(
+            "a kept character after it, frozen: the mark settles" to { assertEquals(head, typed("我们去公园")) },
+            // the polish may yet write another mark there, or none
+            "a sound after it, deleted: not until the segment closes" to {
+                assertFalse(typed("嗯").endsWith("，"))
+                assertFalse(typed("嗯我们去公园").endsWith("，"))
+            },
+            "not held: a closed segment's end mark never settles" to { assertFalse(typed("我们去公园", held = false).endsWith("，")) },
+        )
+        // the held tail closed as a noise: the end before it is the said end again
+        val live = VoiceLive(VoicePolishStream(tags, sound, freezeAfter = 1, addMarks = false))
+        live.closed(head, held = true)
+        live.closed("嗯。")
+        val after = live.heard("我们去公园")
+        assertFalse(after.whole.substring(0, after.settled).endsWith("，"))
+    }
+
+    @Test
     @Uat("VO-70")
     fun aSeamsTakenOutStopIsTheTaggersMarkThereAndNeverTyped() {
         // the tagger's comma after 去 and 行, a stop after 步; FunTalk took the block's 。 out after 去, 好 and ”

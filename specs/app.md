@@ -2233,7 +2233,11 @@ resets it and ends the engine's window.
   carries `settled`, the end of the part that cannot change: of the closed segments only (`VoiceChoice` may still
   choose the open one otherwise), of the tagger's frozen labels only (`VoicePolishStream.frozenPrefix`), and cut
   just after a pause or end mark followed by something said (`VoiceLive.settledEnd`), so neither the tagger's
-  marks nor `VoiceText.clean`'s joins straddle the cut. `VoiceTalk` (ime-core) types what newly settled (cleaned on
+  marks nor `VoiceText.clean`'s joins straddle the cut. A Fun block's head closed with its end held for a seam
+  (`FunTalk.Out.closed(text, held = true)`, `VoiceLive.closed(raw, held)`) is followed by what is said next, not by
+  the next segment's own mark: its last mark settles once the first character said after it shows and, with the
+  polish, is frozen and kept (a deleted 「嗯」 there leaves it open till the segment closes); a held tail closed as a
+  noise ends that. `VoiceTalk` (ime-core) types what newly settled (cleaned on
   its own) and composes the rest; were what was typed rewritten after all, only the part after the common prefix is
   typed at the end. The raw text instead (the polish failed: mid-talk, `Heard.fallback`, or at the end,
   `Listening.finish`'s `raw`), what was typed is found in it as a subsequence, its marks skipped and a character of
@@ -2278,7 +2282,8 @@ told to Fun instead, on whole blocks only (idle and at the release, not ticks no
 `VoiceHomophones.promptWords` on the block's draft (a second try's: its first try's text), up to 5 read like a stretch
 of it tones aside, `PROMPT_FUZZY`'s pairs too (speech's blurs, not the typing fuzzy setting), not written there already;
 `fa_decode_whole`'s `hotwords`, the context prompt (`lib/funasr/README.md`). Fun's marks are kept (`FunMarks.KEEP`: `VoicePolisher.stream(addMarks = false)`,
-but for a talk's end it left unmarked, which takes the tagger's stop at `finish`, and a seam's 。 FunTalk took out
+but for a talk's end it left unmarked, which takes the tagger's stop at `finish` (ASCII `.?!` when the talk has no Han
+and ends in an ASCII letter: `englishEnd`), and a seam's 。 FunTalk took out
 (`VoiceMarks.SEAM`, below), which takes the tagger's mark there;
 written CER 13.98 against 14.34 stripped; a debug build can strip them, below). `FunBlocking` runs `VoiceBlocking.unheld` then `.fix` on each block, on
 `FunEngine.thread`: held characters come from `rareHeld` over the CJK blocks (`recognizerChars`, no tokens to read). `alike` is
@@ -2303,8 +2308,9 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   `VoiceText.clean`). A held block's typed text is never redone; the next prefix after a seam goes back to the held
   block's start (chains), after a join only the block's own typed text; a join past `seamMaxMs` from the chain's start
   types the held end and starts the chain at its own start. `FunTiming` counts seams and downgrades, the talk's last
-  block apart (`seamsMid`, `seamsLast`, `seamDownsMid`, `seamDownsLast`, `seamMs`); a seam is judged for heat as a whole
-  block is but not learnt from (its prefix is read, not written: cheaper a second than a block alone).
+  block apart (`seamsMid`, `seamsLast`, `seamDownsMid`, `seamDownsLast`, `seamMs`); a seam is neither learnt from nor
+  judged for heat (its prefix is read, not written: cheaper a second than the whole-block line, where reading as fast
+  would break a streak of slow samples).
 - With Fun, the words of `VoiceHomophones` a stretch has as they are (`writtenIn`: Fun wrote them from the prompt) go to
   the polish's kept words as those put in do (`VoiceChoice.Talk`'s `told`), so no number rule writes 萧十一郎 萧11郎.
   `promptWords` reads each word's toneless syllables once and only the words whose first is at a place.
@@ -2468,10 +2474,13 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   A number's character, Chinese (`NUMBER_CHARS`) or an ASCII digit, is never deleted (replaced it may
   be: 2个 as 两个); the tagger's vocabulary has the digits 1–8 alone, so a hotword's 0 and 9
   (「iPhone10」) read as <unk> (`VoicePolishTest.aHotwordsDigitsAreNeverDeleted`).
-  A deleted run of Chinese said within the 20 characters before it (`REPEAT_BACK`; the window's lead reaches that far)
-  is kept unless beside a copy of itself or inside two copies side by side of up to 6 characters, or a sound alone
-  (「可能有两三种可能吧」 kept, 「可能可能」, 「平平台」 cut; `ime-eval voice-post --source tagged`: Fun CER 9.26 → 8.89%,
-  X-ASR 10.20 → 9.54%).
+  A deleted run of Chinese said within the 20 characters before it (`REPEAT_BACK`; the window's lead reaches that far),
+  with a character that is not a sound between (`SOUNDS`), is kept, whether or not that copy was deleted too (keeping
+  only after a kept one dropped 就是, 然后 said again the references keep: blk12 written CER 13.92 → 13.98). Not when
+  beside a copy of itself, nor inside two copies side by side of up to 6 characters that reach past the run (a doubled
+  word, 妈妈, is no stutter), nor a sound alone: 「可能有两三种可能吧」「喜欢不喜欢」「我妈妈……看妈妈」 kept,
+  「可能可能」「平平台」「我们嗯我们去」 cut. The guard as a whole (`ime-eval voice-post --source tagged --guard off|on`,
+  F2-1000): Fun's blk12 (KEEP) CER 9.19 → 8.77%, written 14.30 → 13.92%; X-ASR CER 9.46 → 8.91%, written 14.15 → 13.67%.
   `apply` stays voice-eval's tags.py to the letter (`guard = false` for its goldens).
 
 ## Strings and languages

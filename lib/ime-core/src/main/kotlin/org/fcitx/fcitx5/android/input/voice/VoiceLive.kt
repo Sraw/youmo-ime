@@ -82,8 +82,10 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
         return shown()
     }
 
-    /** A segment of a sound only (「嗯。」) is left out: the recognizer writes one for a noise as often as for a word. */
-    /** [held]: FunTalk holds what follows (its seam), said again from there, so the mark [raw] ends with stays. */
+    /**
+     * A segment of a sound only (「嗯。」) is left out: the recognizer writes one for a noise as often as for a word.
+     * [held]: FunTalk holds what follows (its seam), said again from there, so the mark [raw] ends with stays.
+     */
     fun closed(raw: String, held: Boolean = false): Heard {
         hearing = ""
         hearingRaw = ""
@@ -92,10 +94,9 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
         closedCount++
         val kept = VoiceText.clean(text) != null
         closedKept += kept
-        if (kept) {
-            said = join(said, text)
-            heldAfter = held
-        }
+        if (kept) said = join(said, text)
+        // a held tail closed as a noise: the end before it is the said end again, not followed by more
+        heldAfter = kept && held
         return shown()
     }
 
