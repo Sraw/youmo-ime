@@ -1634,6 +1634,7 @@
     <string name="layout_board_expanded_side">展開候選</string>
     <string name="layout_board_number_row">數字列</string>
     <string name="layout_finding_gap_look">空位（gap）的 look=、class= 不起作用</string>
+    <string name="layout_finding_backspace_top">backspace-top 只在展開候選右邊那一列成立，這塊鍵盤上一直不成立</string>
     <string name="layout_finding_pad_lacks">數字鍵盤「%1$s」缺 %2$s：這種輸入框裡打不出來</string>
     <string name="layout_finding_full_lacks">數字鍵盤缺 %1$s：數字框裡打不出來（比如金額的負號、小數點）</string>
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 內建的一樣）</string>

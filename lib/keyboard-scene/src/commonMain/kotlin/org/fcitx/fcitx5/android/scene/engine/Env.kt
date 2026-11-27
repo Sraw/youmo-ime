@@ -101,7 +101,7 @@ data class Env(
         "table-lookup" -> input.tableLookUp
         "shifted" -> shift != Shift.None
         "caps-lock" -> shift == Shift.Lock
-        "backspace-top" -> input.backspaceTop
+        "backspace-top" -> input.underBackspaceOnTop
         else -> false
     }
 
@@ -133,7 +133,7 @@ data class Input(
     /** The field's own pad (`phone`, `datetime`) on whichever keyboard is shown; [field] stays `number` there for `when=` and themes. */
     val fieldPad: String? = null,
     /** The keyboard 展开候选 opens over has ⌫ in its top row ([org.fcitx.fcitx5.android.scene.Scene.backspaceOnTop]). */
-    val backspaceTop: Boolean = false,
+    val underBackspaceOnTop: Boolean = false,
 )
 
 /** What the layout's bindings read; [alts] by key name (`full/q`, `g14/qw`, `t9/2`), [other] by `name:arg`. */

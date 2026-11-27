@@ -9,13 +9,14 @@ import kotlin.test.assertEquals
 
 // 展开候选's ⌫ goes where the keyboard it opens over has its own
 class BackspaceTopTest {
-    private val typing = listOf("qwerty", "nine", "k14", "k18", "zhuyin", "zhuyin-nine", "number", "symbols")
+    // the boards 展开候选 opens over (the symbols' panel has no ⌄)
+    private val typing = listOf("qwerty", "nine", "k14", "k18", "zhuyin", "zhuyin-nine", "number")
 
     @Test
-    fun theBoardsOfBackspaceOnTopAreTheNineKeysTheNumbersAndTheSymbolsInEveryForm() {
+    fun theBoardsOfBackspaceOnTopAreTheNineKeysAndTheNumbersInEveryForm() {
         for ((name, form) in Forms.all) {
             val top = typing.filter { b -> Forms.scene(b, Forms.env(b, form)).backspaceOnTop }
-            assertEquals(listOf("nine", "zhuyin-nine", "number", "symbols"), top, name)
+            assertEquals(listOf("nine", "zhuyin-nine", "number"), top, name)
         }
     }
 
@@ -28,7 +29,7 @@ class BackspaceTopTest {
     fun theColumnHasBackspaceFirstOverSuchABoardTheOthersInTheirOrderBelow() {
         for ((name, form) in Forms.all) {
             val order = { top: Boolean ->
-                val env = Forms.env("expanded-side", form).let { it.copy(input = it.input.copy(backspaceTop = top)) }
+                val env = Forms.env("expanded-side", form).let { it.copy(input = it.input.copy(underBackspaceOnTop = top)) }
                 Forms.scene("expanded-side", env).keys.sortedBy { it.bounds.top }.map { it.id }
             }
             assertEquals(listOf("page-up", "page-down", "backspace", "enter"), order(false), name)

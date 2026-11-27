@@ -1113,12 +1113,8 @@ def nine_expanded(d):
 @case("KB-136", base="B0-九键", visual=True)
 def kb136(d):
     out = []
-    for turned in (False, True):
-        d.step("横屏" if turned else "竖屏")
-        if turned:
-            d.rotate(1)
-            d.open_page("text")
-            d.clear()
+
+    def look(turned):
         board = nine_expanded(d)
         d.shot("kb", ("横屏" if turned else "竖屏") + "九键展开候选：右边一列 ⌫ 在最上")
         order = side_order(d)
@@ -1127,4 +1123,15 @@ def kb136(d):
         # the same corner: the column's right edge is the board's ⌫'s, give or take the panel's gaps
         check(abs(col[2] - board[2]) <= board[2] * 0.05, f"⌫ 不在右边：{col}，键盘上的在 {board}")
         out.append(f"{'横' if turned else '竖'}屏 ⌫ {col}（键盘上 {board}）")
+
+    d.step("竖屏")
+    look(False)
+    d.step("横屏")
+    d.rotate(1)
+    try:
+        d.open_page("text")
+        d.clear()
+        look(True)
+    finally:
+        d.rotate(0)
     return "；".join(out)
