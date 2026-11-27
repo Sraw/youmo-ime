@@ -107,6 +107,24 @@ JNIEXPORT jobject JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeDeco
     return result(env, out.data(), r, st);
 }
 
+JNIEXPORT jobject JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeDecodeSeam(
+    JNIEnv *env, jclass, jlong p, jfloatArray pcm, jint offset, jint n, jstring prefix, jstring draft,
+    jobjectArray banned, jobjectArray hotwords, jint max_tokens) {
+    std::vector<float> a = samples(env, pcm, offset, n);
+    std::string f = prefix ? to_utf8(env, prefix) : std::string();
+    std::string d = draft ? to_utf8(env, draft) : std::string();
+    std::vector<std::string> bs = strings(env, banned), hs = strings(env, hotwords);
+    if (env->ExceptionCheck()) return nullptr;
+    std::vector<const char *> bp, hp;
+    for (auto &s : bs) bp.push_back(s.c_str());
+    for (auto &s : hs) hp.push_back(s.c_str());
+    std::vector<char> out(kOut);
+    fa_stats st{};
+    int32_t r = fa_decode_seam(ctx(p), a.data(), n, f.c_str(), draft ? d.c_str() : nullptr, bp.data(),
+                               (int32_t)bp.size(), hp.data(), (int32_t)hp.size(), max_tokens, out.data(), kOut, &st);
+    return result(env, out.data(), r, st);
+}
+
 JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeAbort(JNIEnv *, jclass, jlong p) { fa_abort(ctx(p)); }
 
 JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeResetAbort(JNIEnv *, jclass, jlong p) {
