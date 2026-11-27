@@ -73,7 +73,7 @@ def raw_up(d):
 
 def hold_space(d, timeout=60, wait_quiet=True, raw=False):
     """finger down on the space key until the hold shows (准备中… or 正在听…; the first use after a
-    reset loads the models); returns the space key's centre. raw: through sendevent, to be lifted with raw_up"""
+    reset shows 加载中… first while the models load); returns the space key's centre. raw: through sendevent, to be lifted with raw_up"""
     if wait_quiet:
         quiet(d)
     d.clip_mic()
@@ -90,7 +90,7 @@ def hold_space(d, timeout=60, wait_quiet=True, raw=False):
             d.touch(("up", x, y))
 
     def listening(s):
-        # 准备中… is held too: the models may still be loading
+        # 准备中… is held too: the microphone may still be opening
         return anywhere(s, LISTEN) or anywhere(s, PREPARING) or anywhere(s, SILENT)
 
     try:
@@ -875,7 +875,7 @@ def vo60(d):
 @case("VO-61", base="B0-语音", mutates="learn", needs=FUN)
 def vo61(d):
     # five sentences with 1.5 s pauses: each pause closes a block, the next goes on in the same talk
-    clips = ["jintian", 1500, "zouba", 1500, "shifen", 1500, "jiujian", 1500, "nihao"]
+    clips = ["jintian", 1500, "zouba", 1500, "shifen", 1500, "xujing", 1500, "nihao"]
     tap_mic(d)
     d.say(clips)
     time.sleep(1.5)
@@ -883,7 +883,7 @@ def vo61(d):
     check(voice, "说完时工具栏上没有麦克风")
     d.tap(voice.c, 0.1)
     t = mask_gone(d, timeout=20)
-    said = ["今天天气很好", "我们走吧", "这个电影十分有趣", "九键输入法", "你好"]
+    said = ["今天天气很好", "我们走吧", "这个电影十分有趣", "麻烦你去找一下", "你好"]
     flat = re.sub(r"[，,。.！!？? ]", "", t)
     missing = [x for x in said if x not in flat]
     twice = [x for x in said if flat.count(x) > 1]
