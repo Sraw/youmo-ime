@@ -178,7 +178,7 @@ class VoiceHoldOverlay(
         }
     }
 
-    override fun recognizing() = VoiceCard.recognizing(status, hint, wave)
+    override fun recognizing() = VoiceCard.recognizing(status, hint, wave, shown)
 
     override fun notice(message: Int) {
         shown.notice(message)

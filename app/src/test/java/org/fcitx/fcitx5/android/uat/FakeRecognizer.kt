@@ -74,7 +74,12 @@ class FakeRecognizer : VoiceSession.Listening {
 
     private fun live() = live.also { l -> if (!lagging) restarting?.let { l.restart(it.first, it.second) } }
 
-    override fun load() = Unit
+    /** false: the models' read told only by [loading] and [loaded] */
+    var modelsIn = true
+
+    override fun load() {
+        if (modelsIn) Handler(Looper.getMainLooper()).post { loaded() }
+    }
     override fun start() {
         opened++
         live = VoiceLive(polish?.invoke())

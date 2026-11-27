@@ -44,7 +44,8 @@ internal object VoiceCard {
         setText(text)
     }
 
-    fun recognizing(status: TextView, hint: TextView, wave: VoiceWaveView) {
+    fun recognizing(status: TextView, hint: TextView, wave: VoiceWaveView, shown: VoiceCardStatus<Int>) {
+        shown.recognizing()
         status.setText(R.string.voice_hold_recognizing)
         hint.visibility = View.INVISIBLE
         wave.active = false
