@@ -1031,7 +1031,9 @@ space commits the correction; backspace right after takes it back and that word 
 again; so is a word picked over its correction, and one whose correction a tap back takes back
 (`Corrections`: the cursor put right after a correction of the field's last few, the word typed is
 the one candidate). Space after a word adds a space and predicts; punctuation moves that space
-behind it; double space is a full stop. `EnglishUser` reads the words from `learn.log`, each word
+behind it; double space is a full stop. Inside an address in a plain text field (the run back to the
+last space has `@` or `://`, or is `www`/`www.`…: `inAddress`), `.` is the address's as `@` is: no space after,
+its words as typed (by space too), the session's own space before it taken back, none before a glide after it. `EnglishUser` reads the words from `learn.log`, each word
 committed an `EN_COMMIT` (prev, word, typed, how, the field's flags): counts over the last 30
 typing days; never corrected (`EN_WORD` flag) and added words kept till deleted on the English
 page, which gives a word back to correction. Typed twice is not enough (D11). `Misspellings` corrects common misspellings the web taught the model as

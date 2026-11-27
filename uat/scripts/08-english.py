@@ -113,3 +113,69 @@ def en31(d):
     check(edge == "when" and "when" in c[:3], f"5 贴左边点的 9536：框里「{edge}」，候选 {c[:4]}")
     check(mid == "wjdm", f"四个键都点在正中的 9536：框里「{mid}」")
     return f"贴边「{edge}」{c[:3]}；正中「{mid}」"
+
+
+def at_sign(d):
+    """the @ of a's upward flick (full keyboard)"""
+    x, y = d.keys(refresh=True)["a"]
+    d.swipe((x, y), (x, y - 120), 150, after=0.6)
+
+
+@case("EN-32", base="B0-英文", mutates="learn")
+def en32(d):
+    # a plain text field (no email type): English suggests and spaces there, but not inside the address
+    d.type("me")
+    at_sign(d)
+    d.type("qq")
+    d.press(".")
+    d.type("com")
+    d.space()
+    t = d.field_text()
+    d.shot("kb", "普通文本框里英文打 me@qq.com 再按空格：框里「me@qq.com 」，点号后没有空格")
+    check(t == "me@qq.com ", f"框里「{t}」")
+    return f"框里「{t}」"
+
+
+@case("EN-33", base="B0-英文", mutates="learn")
+def en33(d):
+    d.type("www")
+    d.press(".")
+    d.type("qq")
+    d.press(".")
+    d.type("com")
+    d.space()
+    t = d.field_text()
+    check(t == "www.qq.com ", f"框里「{t}」")
+    return f"框里「{t}」"
+
+
+@case("EN-34", base="B0-英文", mutates="learn")
+def en34(d):
+    d.type("me")
+    at_sign(d)
+    d.type("hel")
+    d.cands(want="help")
+    d.pick("help")
+    picked = d.field_text()
+    d.press(".")
+    d.type("com")
+    d.space()
+    t = d.field_text()
+    check(picked == "me@help ", f"点 help 后框里「{picked}」")
+    check(t == "me@help.com ", f"接着打 .com 空格后框里「{t}」")
+    return f"「{picked}」→「{t}」"
+
+
+@case("EN-35", base="B0-英文", mutates="learn")
+def en35(d):
+    d.type("me")
+    at_sign(d)
+    d.type("qq")
+    d.press(".")
+    d.type("com")
+    d.space()
+    d.type("hi")
+    d.press(".")
+    t = d.field_text()
+    check(t == "me@qq.com hi. ", f"框里「{t}」")
+    return f"框里「{t}」"
