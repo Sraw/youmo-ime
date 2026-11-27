@@ -43,6 +43,18 @@ std::vector<float> samples(JNIEnv *env, jfloatArray pcm, jint offset, jint n) {
     return v;
 }
 
+// a null array as none, a null element as empty
+std::vector<std::string> strings(JNIEnv *env, jobjectArray a) {
+    std::vector<std::string> out;
+    const jsize n = a ? env->GetArrayLength(a) : 0;
+    for (jsize i = 0; i < n; i++) {
+        auto s = (jstring)env->GetObjectArrayElement(a, i);
+        out.push_back(s ? to_utf8(env, s) : std::string());
+        if (s) env->DeleteLocalRef(s);
+    }
+    return out;
+}
+
 fa_ctx *ctx(jlong p) { return reinterpret_cast<fa_ctx *>(p); }
 
 }  // namespace
@@ -79,23 +91,19 @@ JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativePartEnd
 }
 
 JNIEXPORT jobject JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeDecodeWhole(
-    JNIEnv *env, jclass, jlong p, jfloatArray pcm, jint offset, jint n, jstring draft, jobjectArray banned, jint max_tokens) {
+    JNIEnv *env, jclass, jlong p, jfloatArray pcm, jint offset, jint n, jstring draft, jobjectArray banned,
+    jobjectArray hotwords, jint max_tokens) {
     std::vector<float> a = samples(env, pcm, offset, n);
     std::string d = draft ? to_utf8(env, draft) : std::string();
-    const jsize nb = banned ? env->GetArrayLength(banned) : 0;
-    std::vector<std::string> bs;
-    for (jsize i = 0; i < nb; i++) {
-        auto s = (jstring)env->GetObjectArrayElement(banned, i);
-        bs.push_back(s ? to_utf8(env, s) : std::string());
-        if (s) env->DeleteLocalRef(s);
-    }
+    std::vector<std::string> bs = strings(env, banned), hs = strings(env, hotwords);
     if (env->ExceptionCheck()) return nullptr;
-    std::vector<const char *> bp;
+    std::vector<const char *> bp, hp;
     for (auto &s : bs) bp.push_back(s.c_str());
+    for (auto &s : hs) hp.push_back(s.c_str());
     std::vector<char> out(kOut);
     fa_stats st{};
     int32_t r = fa_decode_whole(ctx(p), a.data(), n, draft ? d.c_str() : nullptr, bp.data(), (int32_t)bp.size(),
-                                max_tokens, out.data(), kOut, &st);
+                                hp.data(), (int32_t)hp.size(), max_tokens, out.data(), kOut, &st);
     return result(env, out.data(), r, st);
 }
 

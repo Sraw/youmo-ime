@@ -64,11 +64,14 @@ void fa_part_end(fa_ctx *ctx);
 
 /*
  * A whole block, no prefix. draft: what was shown of it, checked as a draft; NULL for none. banned: phrases whose
- * first token is never generated; with any, draft is ignored, as it would write them again. The current part's
- * prefix and draft (fa_tick's) are left as they were: a block's final may come between two ticks of a part.
+ * first token is never generated; with any, draft is ignored, as it would write them again. hotwords: the user's words
+ * the speech may hold, in the prompt's 热词列表 (the fixed prompt for none; its KV is kept, the list's part decoded
+ * again when it changes). The current part's prefix and draft (fa_tick's) are left as they were: a block's final may
+ * come between two ticks of a part.
  */
 int32_t fa_decode_whole(fa_ctx *ctx, const float *pcm, int32_t n, const char *draft, const char *const *banned,
-                        int32_t n_banned, int32_t max_tokens, char *out, int32_t out_cap, fa_stats *st);
+                        int32_t n_banned, const char *const *hotwords, int32_t n_hotwords, int32_t max_tokens,
+                        char *out, int32_t out_cap, fa_stats *st);
 
 /* From any thread: the call under way returns FA_ABORTED soon, and so does every later one till fa_reset_abort, so an
    abort landing just before a call starts is not lost. */
