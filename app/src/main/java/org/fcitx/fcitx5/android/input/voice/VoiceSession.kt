@@ -12,6 +12,7 @@ import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.voice.VoiceWritingManager
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.input.editing.EditingSession
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
@@ -73,7 +74,8 @@ class VoiceSession(
 
     // typing as it is said needs the field's composing text: not over fcitx's
     private val asItGoes = asItGoes && composes
-    private val talk = VoiceTalk(this.asItGoes)
+    // a setting, not a habit: written so with 不用我的输入习惯 too
+    private val talk = VoiceTalk(this.asItGoes, VoiceWritingManager.writing(AppPrefs.getInstance().keyboard.voiceUnitSymbols.getValue()))
 
     // what was heard before the last of them is not this one's
     private var utterance = 0
@@ -120,7 +122,7 @@ class VoiceSession(
             // the engine composes now (another finger typing): nothing typed meanwhile, nor its text made voice's
             val inField = composes && !direct && sameField && service.voiceOwnsComposing
             val step = talk.heard(heard, typing = inField)
-            ui.heard(heard.text)
+            ui.heard(talk.shown(heard))
             if (inField) {
                 // in place of what composed: then the tail composes after it
                 service.voiceHeard(step.type, step.composing)

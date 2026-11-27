@@ -52,6 +52,10 @@ PHRASES = {   # name: (what Kokoro is given, what X-ASR alone should hear, None:
     # VO-19..21: a name the recognizer alone hears as 王小明 or the like
     "wangxiaoming": ("汪小明", None),
     "wangmingtian": ("汪小明明天来", None),
+    # VO-71, VO-72: 语音写法's units after a number, 克拉 kept, and a rule of the user's
+    "yao": ("这个药每次吃五十毫克", "这个药每次吃五十毫克"),
+    "kela": ("买了五克拉的钻石", "买了五克拉的钻石"),
+    "weixin": ("发微信给我", "发微信给我"),
 }
 # said by an English voice of the same Kokoro (VO-33: a lone English word at a normal level)
 ENGLISH = {"ok": ("OK", "ok")}

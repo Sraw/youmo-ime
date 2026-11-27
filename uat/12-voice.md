@@ -457,3 +457,15 @@
 - **操作**：点工具栏麦克风，说"我们明天早上八点在公司门口集合"，在「集合」前停 2 秒左右再说完，然后点麦克风结束；删光，说"今天天气不错"，停 4 秒，再说"我们去公园吧"，结束。debug 包或开了详细日志时看 logcat 的 `voice timing:`。
 - **预期**：第一句中间不出现句号（「我们明天早上八点在公司门口集合」或在停顿处是逗号）；停顿前已经上屏的部分只有到最后一个逗号为止，停顿后那一小截和后面一起重新识别，之后整句不重复、不丢字。上屏过的字不会再变。第二句停了 4 秒，前一句照识别写的保留句号（「今天天气不错。我们去公园吧」）。`voice timing:` 里有 `seamsMid`/`seamsLast`（带前一块末尾一起识别的接缝）和 `seamDownsMid`/`seamDownsLast`（来不及、只认这一块的接缝），停顿超过 3 秒的不算。手机慢、来不及带上前一块时，停顿处识别写的句号去掉，由语音整理按前后文决定写不写、写什么（两边都是数字或英文时句号保留，「100。200」不会连成「100200」；语音整理没生效时照识别写的句号上屏）。
 - **JVM**：ime-core `FunSeamTest`（停 2.9 秒带上、3.1 秒不带；从前一块开头到这一块结尾不超过 40 秒；前一块只上屏到最后一个逗号；来不及时只认这一块、去掉句号；前一块还没定下时不等；整块只够认这一块时降级、都不够时等松手；嘀嗒到了打断、打断一次就只认这一块；数字或英文之间的句号降级时保留；超过 40 秒的链从这一块重新开始；不学进整块的速度、也不算热不热；扣住的尾巴里一边有屏蔽词时接缝标记照样留着；松手时最后一块在剩余预算里升级；屏蔽词重认仍带接缝；没有逗号时整块留着、前缀为空；连着三块时前缀一直接到第一块开头）、`VoicePolishTest.aHeldEndsMarkSettlesWithThePolishOnceWhatFollowsIsFrozenAndKept`（点麦克风时前一块的头在下一个字定下、没被整理删掉后就上屏；下一个是被删的「嗯」时不上；尾巴当噪声关掉后不再按扣住算）、`FunReleaseTest`（升级只用计划剩下的预算，从最新的往前，不挤掉已经选上的块）、`VoicePolishTest.aSeamsTakenOutStopIsTheTaggersMarkThereAndNeverTyped`（去掉句号处用语音整理的标点，标记不上屏）；`lib/funasr/host-test.sh` 的 `Seam.ForcedPrefixStaysInTheSequenceNotInTheText`、`Seam.ARepeatInThePrefixIsNeverCut`；模型上的效果用 `fa-replay --seam`（lib/funasr/README.md）。设备上手工跑（同 VO-60）。
+
+### VO-71 [P1] 语音写法：单位写成符号
+- **前提**：B0-语音（两种语音包都一样）。
+- **操作**：在「普通文本」框按住空格说"这个药每次吃五十毫克"，松开；到 **按键 → 语音写法** 打开 **单位写成符号**，回来删光再说一遍；删光，说"买了五克拉的钻石"。
+- **预期**：开关关着（默认）时是「这个药每次吃50毫克」；打开后是「这个药每次吃50mg」，说着时待定文字和语音卡片上也是「50mg」，不出现「50毫克」；「克拉」不换（「买了5克拉的钻石」，不是「5g拉」）。数字是汉字的（「几厘米」）、单位后面紧跟数字的（「1米8」）、度、秒都不换（只在 JVM 上断言）。
+- **JVM**：ime-core `VoiceWritingTest.unitsAfterANumberInDigitsAreWrittenAsSymbols`、`.unitsNotAfterADigitOrInAWordOfTheirOwnStay`（克拉、克隆、升级、米饭，1米8，近视400度，几厘米，一百米）、`.offWritesNothing`、`VoiceTalkTest.whatItGivesOutIsWrittenAsSetWhatItKeepsIsAsHeard`（边说边上屏的、待定的、卡片上的、松手后剩下的都换；语音整理没生效、按原文找已上屏部分时照原文找）；`ime-eval voice-post --writing units` 量误换（F2-2500 基础包：见 specs/app.md）。模拟器上跑开关前后各一次。
+
+### VO-72 [P1] 语音写法：你定的写法，导入和读不懂的行
+- **前提**：B0-语音；`uat/fixtures/voice-writing.txt` 放进手机的「下载」（三行：`微信<Tab>WeChat`、`微 信<Tab>x`、`公斤<Tab>kg<Tab>数字后`）。
+- **操作**：**按键 → 语音写法 → ⋮ → 导入**，选这个文件，看确认框，点确定；看列表；回到「普通文本」框按住空格说"发微信给我"。再点 **+** 加一条说法带空格的（「微 信」），看提示；**⋮ → 导出** 存一份看内容。
+- **预期**：确认框写「新增 2 条，更新 0 条，跳过 1 行」，下面「第 3 行「微 信	x」：说法里不能有空格和标点」；列表里「微信 → WeChat」和「公斤 → kg」（下面一行「只在数字后面换」）。说出来是「发WeChat给我」。加的那条在说法框下提示「说法里不能有空格和标点」、不加进去。导出的文件第一行 `# youmo-voice-writing 1`，后面一行一条。手机上的文件有读不懂的行时（新版本存的、手改坏的），那几行不用、其余照常，键盘上方提示一次，这一页顶上写着有几行读不懂；新版本存的这一页不打开、不写（只在 JVM 上断言）。**备份全部** 带着它，从旧备份（0.7.0 以前）恢复时没有语音写法（WD-55）。
+- **JVM**：ime-core `VoiceWritingTest.theUsersRulesGoLongestFirstOnceAndOverThePresets`（最长的先、只换一遍、和单位同一个说法时用你的、只在数字后面换）、`.aRuleIsCheckedAsTheFileAndThePageKeepIt`、`.theFileReadsBackAsWritten`、`.linesThatDoNotReadAreSkippedAndKeptTheRestRead`、`.aLaterVersionReadsAsNone`、`.atMostSoManyRules`、`.anImportReplacesTheSameSaidAndAddsTheRestTillFull`；app `VoiceWritingManagerTest`（写了读回来、读不懂的行留着、新版本的不写）、`UserDataManagerTest.theConfigDataAndThemesAreBackedUpWhereBackupsHaveThemAndRestoredIntoTheirOwnDirectories`／`.theUsersTextFilesFollowTheBackupItsCollectionsAndDotEntriesStay`（`data/voice/writing.txt` 跟着备份走）；模拟器上跑导入和说。

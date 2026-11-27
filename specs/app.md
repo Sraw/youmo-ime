@@ -2084,7 +2084,7 @@ or with old logs but neither the record nor a backup, is refused before anything
 (`exception_user_data_too_old`); one from before the renaming is not, having none of the engine's
 learning.
 The users' text files in `UserDataManager.FOLLOWED` (custom phrases, `commonwords.txt`,
-`rarechars.txt`, the quick phrases) follow the backup: one the backup lacks is deleted from the
+`rarechars.txt`, `voice/writing.txt`, the quick phrases) follow the backup: one the backup lacks is deleted from the
 phone, so a backup from before 0.6.1 (or made before 生僻字屏蔽 was ever turned on) leaves it off. A punctuation
 table is still backed up but none is restored: after the copy `PunctuationMaps.dropEdited` deletes it (this app's
 backups and upstream's alike), since 0.6.1 has no page to edit it and uses the built-in table.
@@ -2254,6 +2254,20 @@ resets it and ends the engine's window.
 - The end mark: `VoiceEnd` (ime-core) by the field (`EditorTraits.sends`, `isMultiLine`, `isShortMessage`, a chat
   app's multi-line field) and 语音句末句号 (`keyboard.voiceEndMark`): a one-line field takes no end mark, a chat no
   「。」, anything else as said. Applied at the commit only; the composing text shows it as said.
+- 语音写法 (`VoiceWriting`, ime-core; `dev/design/070-doubao-voice/voice-custom-writing.md`): after `VoiceText.clean`, before
+  the end mark, over all `VoiceTalk` gives out (each part typed, the composing tail, `rest`, the card's `shown`), never
+  over the heard text it keeps, which the raw text is matched against when the polish fails. 单位写成符号
+  (`keyboard.voiceUnitSymbols`, off) writes the preset's units (毫克 mg … 摄氏度 ℃; no 度, 秒 or 百分之) right after a
+  number in digits (a 万 or 亿 between allowed), not before a digit (「1米8」) nor in 克拉, 克隆, 克服, 升级, 升高, 升至, 升到,
+  米饭, 米粒; the user's 「说法 → 写法」 (at most 500, said 1–16 letters or digits, written 1–32, each optionally after a number
+  only) over a preset of the same said. The longest said applying at a place goes, left to right once. A setting, not
+  a habit: on with 不用我的输入习惯 too. The page (`VoiceWritingFragment`, 按键's row after 语音输入时暂停播放, before
+  语音识别) alone writes `voice/writing.txt` (`VoiceWritingManager`: `# youmo-voice-writing 1`, `said<Tab>written[<Tab>数字后]`
+  a line; lines that do not read are skipped and written back after the rules, said once a process on the keyboard
+  (`voice_writing_unread`) and on the page; a later version's read as none and never written; a file that cannot be read
+  is none this talk, said once). The keyboard rereads it when its time or length changed, at a talk's start.
+  `ime-eval voice-post --writing units[,<file>]` counts the places written anew: over the basic pack's F2-2500 output
+  (1,542 stretches, 2026-11-27) 单位写成符号 wrote 16 places in 14 of them, none wrong; off, the texts are the same as before.
 - The recognizer runs on 3 threads (one fewer than the cores on a phone of 3 or fewer): a 1.92 s chunk took 350 ms on 1, 226 on 2, 181 on 3, 189 on 4 on a Snapdragon 845
   (voice-eval `bench/stream_bench`, 2026-11-14), 3 leaving a big core to the UI. On the OnePlus 6T (2026-11-11, clip microphone, lifted at
   the speech's end) the lift to the text took 1.1–1.7 s warm on 3 threads (1.2–1.8 s on 2), and over 40 aishell sentences on 3 threads

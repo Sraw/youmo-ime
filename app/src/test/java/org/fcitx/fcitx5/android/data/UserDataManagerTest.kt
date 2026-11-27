@@ -396,6 +396,7 @@ class UserDataManagerTest {
         phone.data.put("pinyin/customphrase", "dz,1=北京\n")
         phone.data.put("pinyin/commonwords.txt", "米字旁[mi'zi'pang]\t米\n")
         phone.data.put("pinyin/rarechars.txt", "# youmo-rare-chars 1\non\t1\n")
+        phone.data.put("voice/writing.txt", "# youmo-voice-writing 1\n微信\tWeChat\n")
         phone.data.put("pinyin/dictionaries/mine.txt.gz", "gz")
         phone.data.put("pinyin/dictionaries/merged.ymd", "compiled")
         phone.data.put("punctuation/punc.mb.zh_CN", ", 、\n")
@@ -410,6 +411,7 @@ class UserDataManagerTest {
                 "external/data/pinyin/customphrase" to "dz,1=北京\n",
                 "external/data/pinyin/commonwords.txt" to "米字旁[mi'zi'pang]\t米\n",
                 "external/data/pinyin/rarechars.txt" to "# youmo-rare-chars 1\non\t1\n",
+                "external/data/voice/writing.txt" to "# youmo-voice-writing 1\n微信\tWeChat\n",
                 "external/data/pinyin/dictionaries/mine.txt.gz" to "gz",
                 "external/data/punctuation/punc.mb.zh_CN" to ", 、\n",
                 "external/theme/mine.json" to "{}",
@@ -425,6 +427,7 @@ class UserDataManagerTest {
         assertEquals("dz,1=北京\n", File(fresh.data, "pinyin/customphrase").readText())
         assertEquals("米字旁[mi'zi'pang]\t米\n", File(fresh.data, "pinyin/commonwords.txt").readText())
         assertEquals("# youmo-rare-chars 1\non\t1\n", File(fresh.data, "pinyin/rarechars.txt").readText())
+        assertEquals("# youmo-voice-writing 1\n微信\tWeChat\n", File(fresh.data, "voice/writing.txt").readText())
         // backed up but not restored: the built-in table is everyone's since 0.6.1
         assertFalse(File(fresh.data, "punctuation/punc.mb.zh_CN").exists())
         assertEquals("phone's", File(fresh.data, "pinyin/dictionaries/theirs.txt.gz").readText())
@@ -500,7 +503,7 @@ class UserDataManagerTest {
     @Uat("WD-55")
     fun theUsersTextFilesFollowTheBackupItsCollectionsAndDotEntriesStay() {
         val phoneOwn = listOf(
-            "data/pinyin/customphrase", "data/pinyin/commonwords.txt", "data/pinyin/rarechars.txt", "data/data/quickphrase.d/mine.mb",
+            "data/pinyin/customphrase", "data/pinyin/commonwords.txt", "data/pinyin/rarechars.txt", "data/voice/writing.txt", "data/data/quickphrase.d/mine.mb",
             "data/punctuation/punc.mb.zh_CN", "config/conf/pinyin.conf",
         )
         fun phone(name: String) = install(name).also { dirs ->
