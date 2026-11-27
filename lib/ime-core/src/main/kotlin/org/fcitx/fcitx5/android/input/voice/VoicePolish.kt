@@ -22,7 +22,8 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
     /**
      * What the labels of normed [text] write. A deleted character is in no number, so a pause's 「，」 inside one
      * leaves it whole. [spaced] and [ascii] restore the space and ASCII mark English had (「Yes, I」). [marks]: written
-     * after each character in place of [after]'s, the recognizer's own ([VoicePolishStream] without addMarks).
+     * after each character in place of [after]'s, the recognizer's own ([VoicePolishStream] without addMarks); with
+     * [end], a talk's end it left unmarked takes the stop the labels put there.
      */
     fun apply(
         text: IntArray,
@@ -32,6 +33,7 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
         num: IntArray? = null,
         ascii: BooleanArray? = null,
         marks: Array<String>? = null,
+        end: Boolean = false,
     ): String {
         require(op.size == text.size && after.size == text.size) { "a label each: ${text.size}, ${op.size}, ${after.size}" }
         require(num == null || num.size == text.size) { "a number class each: ${text.size}, ${num?.size}" }
@@ -71,8 +73,23 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
             }
         }
         flush()
+        endMark(end, marks, op, after, out)?.let(out::append)
         // a pause's mark before another mark goes; 「……」 is one mark inside
         return PAUSE_BEFORE_MARK.replace(out, "").replace("…", "……")
+    }
+
+    // Fun-ASR leaves some fluent talk unmarked, its end too: the labels' stop at the last characters, after a deleted
+    // sound's too (「好的啊」)
+    private fun endMark(end: Boolean, marks: Array<String>?, op: IntArray, after: IntArray, out: CharSequence): String? {
+        if (!end || marks == null) return null
+        val last = out.lastOrNull { !it.isWhitespace() } ?: return null
+        if (last in RECOGNIZED_MARKS) return null
+        for (i in op.indices.reversed()) {
+            val mark = afters[after[i]]
+            if (mark.isNotEmpty()) return mark.takeIf { it.first() in VoiceMarks.STOPS }
+            if (op[i] != DEL) return null
+        }
+        return null
     }
 
     // a deleted sound's own mark would lead the text (「嗯，我」) or double another (「好。嗯，我」)
@@ -270,6 +287,10 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
         // the marks Fun-ASR writes: those the tagger writes, their ASCII forms, quotes; not ' (don't)
         private const val FUN_MARKS = VoiceMarks.TAGGED + ",.?!:;\"‘’"
 
+        // a talk's end the recognizer marked itself: its mark stays, whatever it is
+        private const val RECOGNIZED_MARKS = FUN_MARKS + "…"
+
+
         // a point inside a number or a word (3.5, e.g) is part of it
         private fun isFunMark(at: Int, length: Int, code: (Int) -> Int): Boolean {
             val c = code(at)
@@ -391,7 +412,11 @@ class VoicePolishStream(
     private val guard: Boolean = true,
     /** The user's words voice put in so far, kept as they are: before the polish now, no number rule may write 十一郎 11郎. */
     private val words: Collection<String> = emptyList(),
-    /** False: the recognizer wrote marks (Fun-ASR); the tagger reads the text without them, and they are written back instead of its. */
+    /**
+     * False: the recognizer wrote marks (Fun-ASR); the tagger reads the text without them, and they are written back
+     * instead of its, but for the talk's end left unmarked, which takes the tagger's stop at [finish] (a block's end inside
+     * the talk does not).
+     */
     private val addMarks: Boolean = true,
 ) {
     fun interface Tagger {
@@ -431,7 +456,7 @@ class VoicePolishStream(
         if (text.isEmpty()) return ""
         while (text.size - done > window - freezeAfter) step(done + window - freezeAfter, last = false)
         step(text.size, last = true)
-        return tags.apply(text, seenOp.copyOf(text.size), seenAfter.copyOf(text.size), spaced, seenNum.copyOf(text.size), ascii, marks)
+        return tags.apply(text, seenOp.copyOf(text.size), seenAfter.copyOf(text.size), spaced, seenNum.copyOf(text.size), ascii, marks, end = true)
     }
 
     /** No more than are frozen; a pause's mark at its very end may still go ([VoicePolishTags.apply]). */
