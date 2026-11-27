@@ -311,6 +311,39 @@ class VoicePolishTest {
     }
 
     @Test
+    fun aTalkFunLeftUnmarkedEndsWithTheTaggersStop() {
+        // the tagger's stop after every 的 and 啊, a comma after 块; Fun's marks are written back
+        val stop = tags.afters.indexOf("。")
+        val comma = tags.afters.indexOf("，")
+        val tagger = VoicePolishStream.Tagger { w ->
+            VoicePolishStream.Labels(
+                IntArray(w.size) { if (w[it] == '啊'.code) VoicePolishTags.DEL else 0 },
+                IntArray(w.size) { if (w[it] == '的'.code || w[it] == '啊'.code) stop else if (w[it] == '块'.code) comma else 0 },
+            )
+        }
+        fun keep(raw: String) = VoicePolishStream(tags, tagger, addMarks = false).finish(raw)
+        assertRows(
+            "no mark at the end: the tagger's stop, none inside" to {
+                assertEquals("需要改正的也就是通顺和标点符号的正确位置大概就应该是最后的整句处理的。", keep("需要改正的也就是通顺和标点符号的正确位置大概就应该是最后的整句处理的"))
+            },
+            "after a deleted sound at the end" to { assertEquals("好的。", keep("好的啊")) },
+            "Fun's own end mark stays" to { assertEquals("好的？", keep("好的？")) },
+            "a comma at the end is no end: none" to { assertEquals("第一块", keep("第一块")) },
+            "inside, only Fun's marks" to { assertEquals("我说的对，你说的。", keep("我说的对，你说的")) },
+        )
+        // a block's end inside the talk is not the talk's end
+        val live = VoiceLive(VoicePolishStream(tags, tagger, addMarks = false))
+        live.closed("我们去的")
+        live.closed("地方")
+        assertEquals("我们去的地方", live.finished())
+        // the field's end rules come after: a short whole talk in 按输入框 drops it, 照说的 keeps it
+        assertEquals("好的", VoiceEnd.apply(keep("好的"), VoiceEnd.Field.OTHER, VoiceEnd.Mode.AUTO))
+        assertEquals("好的。", VoiceEnd.apply(keep("好的"), VoiceEnd.Field.OTHER, VoiceEnd.Mode.KEEP))
+        // the recognizer's marks not written back: the tagger's own, as before
+        assertEquals("第一块，", VoicePolishStream(tags, tagger).finish("第一块"))
+    }
+
+    @Test
     fun aHotwordsDigitsAreNeverDeleted() {
         // the vocabulary has ASCII digits 1–8 alone (0 and 9 are <unk>): digits the recognizer wrote are kept
         fun deletesDigits() = VoicePolishStream(tags, { t ->
