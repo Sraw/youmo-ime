@@ -1,7 +1,7 @@
 # The enhanced voice pack v1's (0.7.0's) model files, by SHA-256. The two GGUF files are youmo.voiceFunModelDir's
 # (~/models/asr/fun-asr-nano-2512-q4, 2026-11-24: Fun-ASR-Nano-2512's encoder at q8_0, its Qwen3-0.6B LLM with the
-# vocabulary trimmed to 58033 tokens at Q4_K_M); the polish tagger is youmo.voiceModelDir's, the voice pack v2's.
+# vocabulary trimmed to 58033 tokens at Q4_K_M); the polish tagger is youmo.voiceModelDir's, the voice pack v4's (F2-1000, 2026-11-27).
 b0f98d84dbe0fdbbe6c452aa2a98c6a78bce613e81ab9754aa37f903c251d4f7  funasr-encoder-q8_0.gguf
 57f845e14d2dfcd624794db5a493994a5f0b535cc57b9503cbe223cd846bdfd3  qwen3-0.6b-q4_k_m-trim20k.gguf
-219b3ba9185a75981e6f79a11c945216688ef4b0f8e0d2fea20a65ec488c96b1  polish-tagger.json
-403324ed08b6c3cdcc0c964287d7b034bcebcc1aab87538e2d02144e36fb795a  polish-tagger.ort
+ac3bf72493eda3c8c92adb9f1e27746c237e83ff52fa58ddd808ec0320939c6c  polish-tagger.json
+15eef167e96eb68531e9a35205101baae4805e24f6b132be2a1d07e2b574b759  polish-tagger.ort
