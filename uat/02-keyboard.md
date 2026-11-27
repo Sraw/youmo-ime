@@ -725,25 +725,25 @@
 - **前提**：B0-九键。
 - **操作**：点 6 4（ni），点候选栏右边的 ⌄ 展开候选；看右边一列；点这一列最上面的键。再把 **输入法 → 拼音 → 键盘** 换成注音九键，打一个音展开候选看右边一列。
 - **预期**：九键时右边一列从上到下是 ⌫、↑（上页）、↓（下页）、⏎，⌫ 和九键上的 ⌫ 一样在右上角；点最上面的键删一个字母（发的是退格）。注音九键（它的 ⌫ 也在最上一行）一样是 ⌫ 在最上。
-- **JVM**：`ExpandedBackspaceUatTest.overTheNineKeysTheColumnHasBackspaceOnTopAndItDeletes`；哪些键盘的 ⌫ 在最上一行是 `BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysTheNumbersAndTheSymbolsInEveryForm`（九键、注音九键、数字、符号），一列的顺序是 `BackspaceTopTest.theColumnHasBackspaceFirstOverSuchABoardTheOthersInTheirOrderBelow`；设备上看 KB-136。
+- **JVM**：`ExpandedBackspaceUatTest.overTheNineKeysTheColumnHasBackspaceOnTopAndItDeletes`；哪些键盘的 ⌫ 在最上一行是 `BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysAndTheNumbersInEveryForm`（九键、注音九键、数字），一列的顺序是 `BackspaceTopTest.theColumnHasBackspaceFirstOverSuchABoardTheOthersInTheirOrderBelow`；设备上看 KB-136。
 
 ### KB-133 [P1] 26 键、14 键、18 键、注音全键盘：展开候选右边一列照旧
 - **前提**：B0。
 - **操作**：**键盘** 依次选 26 键、14 键、18 键、注音全键盘，各打一个音展开候选看右边一列；最后换回九键再展开一次。
 - **预期**：这四种键盘的 ⌫ 不在最上一行，右边一列照旧是 ↑、↓、⌫、⏎；换回九键后 ⌫ 又在最上面（每次展开都按当时的键盘排）。
-- **JVM**：`ExpandedBackspaceUatTest.overTheOtherKeyboardsTheColumnIsAsBefore`；设备上 26 键看 TB-51。
+- **JVM**：`ExpandedBackspaceUatTest.overTheOtherKeyboardsTheColumnIsAsBefore`，同一次打开里换键盘再展开是 `ExpandedBackspaceUatTest.eachOpeningFollowsTheKeyboardShownThen`（九键 → 英文 26 键 → 九键 → 拼音设成 26 键）；设备上 26 键看 TB-51。
 
-### KB-134 [P1] 横屏、悬浮、单手：展开候选的 ⌫ 一样跟着键盘
+### KB-134 [P1] 横屏、悬浮、单手、分体：展开候选的 ⌫ 一样跟着键盘
 - **前提**：B0-九键。
-- **操作**：分别在横屏、悬浮键盘、单手模式下，九键打 ni 展开候选看右边一列；再换成 26 键各看一次。
+- **操作**：分别在横屏、悬浮键盘、单手模式、分体键盘下，九键打 ni 展开候选看右边一列；再换成 26 键各看一次。
 - **预期**：九键时都是 ⌫ 在最上，26 键时都是 ↑、↓、⌫、⏎。
-- **JVM**：`ExpandedBackspaceUatTest.floatingAndOneHandedAlike`、`ExpandedBackspaceUatTest.turnedAlike`（851 dp 横屏）；设备上横屏看 KB-136。
+- **JVM**：`ExpandedBackspaceUatTest.floatingAndOneHandedAlike`、`ExpandedBackspaceUatTest.turnedAlike`（851 dp 横屏）、`ExpandedBackspaceUatTest.splitAlike`（横屏分体）；设备上横屏看 KB-136。
 
 ### KB-135 [P2] 自己做的布局：看它的 ⌫ 在哪一行
 - **前提**：B0；导入一个从九键改的布局，把 ⌫ 和 0 换了位置（⌫ 到第三行），设成拼音的键盘。
 - **操作**：打一个音，展开候选，看右边一列。
 - **预期**：这块键盘的 ⌫ 不在最上一行，右边一列照旧是 ↑、↓、⌫、⏎（反过来，自己做的 26 键把 ⌫ 放到第一行，展开候选的 ⌫ 也到最上）。
-- **JVM**：`ExpandedBackspaceUatTest.anOwnLayoutIsFollowedWhereItsBackspaceIs`；布局文件里的条件 `backspace-top`（0.7.0 起认）见 `LayoutCheckTest.theFeaturesTableIsTheReaders`；设备上不跑。
+- **JVM**：`ExpandedBackspaceUatTest.anOwnLayoutIsFollowedWhereItsBackspaceIs`，反过来的是 `ExpandedBackspaceUatTest.anOwnTwentySixKeysWithBackspaceOnTopHasTheColumnsOnTop`（⌫ 和 q 换位）；布局文件里的条件 `backspace-top`（0.7.0 起认）见 `LayoutCheckTest.theFeaturesTableIsTheReaders`，自己的键盘布局写了它只给警告、照样能存见 `LayoutCheckTest.backspaceTopOnABoardOfItsOwnIsToldNotCheckedAsOn`；设备上不跑。
 
 ### KB-136 [P1] 九键展开候选的右边一列（设备，竖屏和横屏）
 - **前提**：B0-九键。

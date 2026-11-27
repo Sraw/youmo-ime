@@ -76,6 +76,7 @@ class FacadeShotsTest {
             input = Input(
                 ime = "table", scheme = "Ziranma", schemeTypes = setOf("semicolon"), table = "wbx", tableExtra = "x", roots = true,
                 field = null, action = "send", voice = true, holdVoice = true, langKey = false, composing = true, lookingUp = true, tableLookUp = true, pad = "phone",
+                underBackspaceOnTop = true,
             ),
             shift = Shift.Lock,
             texts = Texts(
@@ -184,7 +185,7 @@ object FacadeShots {
             s("field", i.field, d.field), s("action", i.action, d.action), b("voice", i.voice, d.voice), b("holdVoice", i.holdVoice, d.holdVoice),
             b("langKey", i.langKey, d.langKey), b("composing", i.composing, d.composing), b("lookingUp", i.lookingUp, d.lookingUp),
             b("tableLookUp", i.tableLookUp, d.tableLookUp),
-            s("pad", i.pad, d.pad), s("fieldPad", i.fieldPad, d.fieldPad),
+            s("pad", i.pad, d.pad), s("fieldPad", i.fieldPad, d.fieldPad), b("underBackspaceOnTop", i.underBackspaceOnTop, d.underBackspaceOnTop),
         )
     }
 

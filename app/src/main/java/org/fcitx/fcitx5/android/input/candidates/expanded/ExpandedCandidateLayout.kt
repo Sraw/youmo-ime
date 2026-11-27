@@ -66,7 +66,7 @@ class ExpandedCandidateLayout(context: Context, theme: Theme, bar: BarLook = Sce
         }
 
         /** Set before it is shown: the page is made anew at each opening. */
-        var backspaceTop = false
+        var underBackspaceOnTop = false
 
         override val sceneTable: SceneKeyDef.Table get() = Pages
 
@@ -79,7 +79,7 @@ class ExpandedCandidateLayout(context: Context, theme: Theme, bar: BarLook = Sce
 
         override fun sceneEnv(look: ThemeLook, layout: SceneLayout, width: Int, height: Int): Env {
             val texts = Texts().withReturn()
-            val env = SceneEnvs.of(this, look, theme.isDark, width, height, Input(backspaceTop = backspaceTop), texts = texts, marks = keyMarks(layout))
+            val env = SceneEnvs.of(this, look, theme.isDark, width, height, Input(underBackspaceOnTop = underBackspaceOnTop), texts = texts, marks = keyMarks(layout))
             val disabled = listOfNotNull(UP_KEY.takeIf { !upEnabled }, DOWN_KEY.takeIf { !downEnabled })
             return if (disabled.isEmpty()) env else env.copy(states = disabled.associateWith { setOf(KeyState.Disabled) })
         }

@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
@@ -85,8 +86,38 @@ class ExpandedBackspaceUatTest {
         for (board in listOf(PinyinKeyboard.Full, PinyinKeyboard.Keys14, PinyinKeyboard.Keys18, PinyinKeyboard.ZhuyinFull)) {
             assertEquals(board.name, below, column(board))
         }
-        // made anew at each opening: back on 九键 the ⌫ is on top again
-        assertEquals(top, column(PinyinKeyboard.NineKeys))
+    }
+
+    // one service throughout: each opening reads the keyboard shown then
+    @Test
+    @Uat("KB-133")
+    fun eachOpeningFollowsTheKeyboardShownThen() {
+        prefs.set(AppPrefs.getInstance().keyboard.pinyinKeyboard, PinyinKeyboard.NineKeys)
+        KeyboardHarness(TestThemes.PixelLight, KeyboardHarness.PINYIN).start().use { h ->
+            fun collapse() {
+                h.tap(h.described(h.service.getString(R.string.hide_candidates_list)))
+                h.idle()
+                assertTrue("back on the keyboard", KeyboardHarness.find<ExpandedCandidateLayout.Keyboard>(h.inputView)?.let(h::shown) != true)
+            }
+            fun switchTo(im: InputMethodEntry) {
+                h.api.inputMethodEntryCached = im
+                h.emit(HostEvent.InputMethodChanged(im))
+                h.idle()
+                h.relayout()
+            }
+            assertEquals("九键", top, h.column())
+            collapse()
+            switchTo(KeyboardHarness.ENGLISH)
+            assertEquals("English's 26 keys", below, h.column())
+            collapse()
+            switchTo(KeyboardHarness.PINYIN)
+            assertEquals("九键 again", top, h.column())
+            collapse()
+            prefs.set(AppPrefs.getInstance().keyboard.pinyinKeyboard, PinyinKeyboard.Full)
+            h.idle()
+            h.relayout()
+            assertEquals("拼音 set to 26 keys", below, h.column())
+        }
     }
 
     @Test
@@ -103,39 +134,67 @@ class ExpandedBackspaceUatTest {
     @Test
     @Uat("KB-134")
     @Config(qualifiers = "w851dp-h393dp-land-440dpi")
+    fun splitAlike() {
+        prefs.setStyle(KeyboardStyle.SPLIT)
+        assertEquals("split 九键", top, column(PinyinKeyboard.NineKeys))
+        assertEquals("split 26 键", below, column(PinyinKeyboard.Full))
+        prefs.setStyleDefault()
+    }
+
+    @Test
+    @Uat("KB-134")
+    @Config(qualifiers = "w851dp-h393dp-land-440dpi")
     fun turnedAlike() {
         assertEquals(top, column(PinyinKeyboard.NineKeys))
         assertEquals(below, column(PinyinKeyboard.Full))
+    }
+
+    /** [board] made the user's own as my-[board], [a] and [b] (whole elements) swapped. */
+    private fun ownSwapped(board: String, a: Regex, b: Regex, widths: (String) -> String = { it }): Pair<List<String>, List<String>> {
+        val dir = java.io.File(folder.root, "layouts").apply { mkdirs() }
+        val dirWas = CustomKeyboards.dir
+        CustomKeyboards.dir = { dir }
+        try {
+            val text = BuiltInLayouts(RuntimeEnvironment.getApplication()).text(board)!!
+            val first = a.find(text)!!.value
+            val second = b.find(text)!!.value
+            val moved = widths(text.replace(first, "@A@").replace(second, first).replace("@A@", second))
+                .replaceFirst(Regex("id=\"$board\" name=\"[^\"]*\""), "id=\"my-$board\" name=\"我的\" based-on=\"$board\"")
+            assertTrue(moved != text)
+            java.io.File(dir, "my-$board.xml").writeText(moved)
+            CustomKeyboards.forget("my-$board")
+            val k = AppPrefs.getInstance().keyboard
+            prefs.set(k.pinyinKeyboard, k.pinyinKeyboard.getValue())
+            prefs.set(k.pinyinKeyboardLayout, "")
+            k.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, "my-$board")
+            return KeyboardHarness(TestThemes.PixelLight, KeyboardHarness.PINYIN).start().use { h ->
+                val ids = setOf("backspace", "0", "q")
+                h.keys(h.keyboard).filter { it.id in ids }.sortedBy { it.bounds.top }.map { it.id.orEmpty() } to h.column()
+            }
+        } finally {
+            forgetTheTestsLayouts(dirWas)
+        }
     }
 
     // a layout of the user's own: its ⌫ moved down to 0's place, the column's goes back below
     @Test
     @Uat("KB-135")
     fun anOwnLayoutIsFollowedWhereItsBackspaceIs() {
-        val dir = java.io.File(folder.root, "layouts").apply { mkdirs() }
-        val dirWas = CustomKeyboards.dir
-        CustomKeyboards.dir = { dir }
-        try {
-            val nine = BuiltInLayouts(RuntimeEnvironment.getApplication()).text("nine")!!
-            val bksp = Regex("""<key id="backspace"[^>]*/>""").find(nine)!!.value
-            val zero = Regex("""<key id="0"[^>]*/>""").find(nine)!!.value
-            val moved = nine.replace(bksp, "@B@").replace(zero, bksp).replace("@B@", zero)
-                .replaceFirst("id=\"nine\" name=\"九键\"", "id=\"my-nine\" name=\"我的九键\" based-on=\"nine\"")
-            assertTrue(moved != nine)
-            java.io.File(dir, "my-nine.xml").writeText(moved)
-            CustomKeyboards.forget("my-nine")
-            val k = AppPrefs.getInstance().keyboard
-            prefs.set(k.pinyinKeyboard, k.pinyinKeyboard.getValue())
-            prefs.set(k.pinyinKeyboardLayout, "")
-            k.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, "my-nine")
-            val shown = KeyboardHarness(TestThemes.PixelLight, KeyboardHarness.PINYIN).start().use { h ->
-                val board = h.keys(h.keyboard).filter { it.id == "backspace" || it.id == "0" }.sortedBy { it.bounds.top }.map { it.id }
-                board to h.column()
-            }
-            assertEquals("the own board's ⌫ below its 0", listOf("0", "backspace"), shown.first)
-            assertEquals(below, shown.second)
-        } finally {
-            forgetTheTestsLayouts(dirWas)
-        }
+        val (board, column) = ownSwapped("nine", Regex("""<key id="backspace"[^>]*/>"""), Regex("""<key id="0"[^>]*/>"""))
+        assertEquals("the own board's ⌫ below its 0", listOf("0", "backspace"), board)
+        assertEquals(below, column)
+    }
+
+    // the other way: a 26 keys of one's own with ⌫ in q's place has the column's on top
+    @Test
+    @Uat("KB-135")
+    fun anOwnTwentySixKeysWithBackspaceOnTopHasTheColumnsOnTop() {
+        // the widths swapped too: each row as wide as before
+        val (board, column) = ownSwapped(
+            "qwerty", Regex("""<key id="backspace"[^>]*/>"""), Regex("""<key id="q".*?</key>""", RegexOption.DOT_MATCHES_ALL),
+        ) { it.replace("<key id=\"backspace\" role=\"backspace\" kind=\"function\" width=\"1.5\"", "<key id=\"backspace\" role=\"backspace\" kind=\"function\"")
+            .replace("<key id=\"q\" label", "<key id=\"q\" width=\"1.5\" label") }
+        assertEquals("the own board's ⌫ above its q", listOf("backspace", "q"), board)
+        assertEquals(top, column)
     }
 }

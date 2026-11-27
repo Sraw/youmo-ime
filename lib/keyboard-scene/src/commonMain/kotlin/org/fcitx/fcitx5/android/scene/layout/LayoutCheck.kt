@@ -104,7 +104,7 @@ object LayoutCheck {
         "name-no-slash", "name-prefix", "groups", "hidden-chars", "command",
         // warnings
         "lacks", "blank", "pad-letters", "no-way", "narrow", "commits", "theme-blank", "unnamed", "held", "held-letters", "held-popups", "gap-look", "pad-lacks", "bottom-left",
-        "split-scaled", "scroll-tight",
+        "split-scaled", "scroll-tight", "backspace-top",
     )
 
     const val MAX_ID = 32
@@ -149,6 +149,7 @@ object LayoutCheck {
         shown.padLacks.forEach { warnings += it }
         warnings += shown.tight
         warnings += ScaledRows.find(layout, fragments, scenes(layout, ims, pads))
+        if (layout.family != EXPANDED_SIDE && usesFlag(layout, BACKSPACE_TOP)) warnings += Finding(0, "backspace-top")
         if (strict) {
             gapLooks(source).forEach { warnings += it }
             shown.bottomLeft?.let { warnings += it }
@@ -228,9 +229,9 @@ object LayoutCheck {
         val ids = layout.parts.filterIsInstance<Row>().flatMap { r -> r.cells.filter { c -> c.id != null } }.groupBy { it.id }
         if (ids.values.any { cells -> cells.size > 1 && cells.any { it.condition == null } }) add("row-when")
         // an older app fails the whole board on a flag it does not know
-        for (flag in listOf("table-lookup", "backspace-top")) {
-            if (conditions(layout).any { c -> c.anyOf.any { g -> g.any { it.name == flag } } }) add(flag)
-        }
+        if (usesFlag(layout, "table-lookup")) add("table-lookup")
+        // only the side column is ever drawn with it on: elsewhere it is told, and an older app falls back to its own board
+        if (layout.family == EXPANDED_SIDE && usesFlag(layout, BACKSPACE_TOP)) add(BACKSPACE_TOP)
         // an older app reads the name as nothing: a dead key, no refusal
         if (actions(layout).any { it.second in COMMANDS_063 }) add("commands-063")
         if (ownCells(layout).any { it is Slot && it.kind == LayoutReader.SCROLL }) add("scroll")
@@ -240,6 +241,11 @@ object LayoutCheck {
     private val COMMANDS_063 = setOf(
         "shortcut:switch_input_method", "shortcut:choose_input_method", "shortcut:select_to_start", "shortcut:select_to_end",
     )
+
+    private fun usesFlag(layout: Layout, flag: String): Boolean = conditions(layout).any { c -> c.anyOf.any { g -> g.any { it.name == flag } } }
+
+    private const val EXPANDED_SIDE = "expanded-side"
+    private const val BACKSPACE_TOP = "backspace-top"
 
     private fun conditions(layout: Layout): List<Condition> = layout.parts.flatMap { p ->
         when (p) {
@@ -623,7 +629,7 @@ object LayoutCheck {
             }
         }
         for ((name, input) in inputs) out += Scene("${s.widthDp}dp $name", env(s, false, false, input))
-        if ("backspace-top" in features(layout)) out += Scene("${s.widthDp}dp backspace-top", env(s, false, false, first.copy(backspaceTop = true)))
+        if (BACKSPACE_TOP in features(layout)) out += Scene("${s.widthDp}dp backspace-top", env(s, false, false, first.copy(underBackspaceOnTop = true)))
         return out
     }
 

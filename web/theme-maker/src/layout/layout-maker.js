@@ -94,6 +94,7 @@
     'held-letters': ([key, board]) => key + ' 是' + boardName(board) + '的键，长按跟它走，不按这里写的字母；要用这些字母，给它起个自己的键名',
     'held-popups': ([board]) => '这里写的 popups= 不起作用，跟' + boardName(board) + '一样',
     'gap-look': () => '空位（gap）的 look=、class= 不起作用',
+    'backspace-top': () => 'backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立',
     // the full pad is every number field's, not one kind of field
     'pad-lacks': ([pad, keys]) => (pad === 'full'
       ? '数字键盘缺 ' + keys + '：数字框里打不出来（比如金额的负号、小数点）'
