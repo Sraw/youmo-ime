@@ -231,9 +231,9 @@ class EnglishSession(
         glide ?: return snapshot()
         if (glider == null) return snapshot()
         // must stay in step with key(' ') below
-        val ending = if (input.isNotEmpty()) "${correction ?: typed()} " else ""
+        val ending = if (input.isNotEmpty()) "${ended(typed())} " else ""
         val lastChar = if (recent.length == clearedAt) null else recent.lastOrNull() ?: edge.lastOrNull()
-        val space = if (ending.isEmpty() && lastChar?.let { it.isLetterOrDigit() || it in SPACED_AFTER } == true) " " else ""
+        val space = if (ending.isEmpty() && lastChar?.let(::spacedAfter) == true) " " else ""
         val ahead = if (learning) recent + ending + space else recent
         val context = EnglishText.context(ahead, start = known && !cut)
         val words = glideWords(glide, context)
@@ -397,9 +397,10 @@ class EnglishSession(
         }
         if (input.isNotEmpty()) {
             val typed = typed()
-            val word = if (c == ' ' || c in SWAPPED) correction ?: typed else typed
+            val dotted = c == '.' && inAddress(edge + typed)
+            val word = if (c == ' ' || c in SWAPPED && !dotted) ended(typed) else typed
             if (c == ' ') return commit(word, space = true, typed = typed)
-            if (c in SWAPPED) {
+            if (c in SWAPPED && !dotted) {
                 val lead = Corrections.lead(recent, clearedAt, known && !cut)
                 corrections.made(typed, word, lead, learnTyped(word, typed), learning)
                 clear()
@@ -413,6 +414,11 @@ class EnglishSession(
         return afterOwnSpace(c)
     }
 
+    private fun spacedAfter(c: Char): Boolean = c.isLetterOrDigit() || c in SPACED_AFTER && !(c == '.' && inAddress(edge))
+
+    // an address's words are not the dictionary's: me@qq.cn stays
+    private fun ended(typed: String): String = if (inAddress(edge + typed)) typed else correction ?: typed
+
     // the session's space after a colon, taken back by / (https://); not a full stop's by a lower-case letter (e.g.)
     private fun joins(c: Char): Boolean = c == '/' && last.endsWith(": ")
 
@@ -424,7 +430,7 @@ class EnglishSession(
             last = ""
             return snapshot()
         }
-        val made = madeAfterOwnSpace(c, before, word, mark) { quoteOpen(c) }
+        val made = if (c == '.' && word && inAddress(edge.dropLast(1))) "." else madeAfterOwnSpace(c, before, word, mark) { quoteOpen(c) }
         if (made == null) {
             clear()
             last = ""
@@ -793,6 +799,13 @@ private fun madeAfterOwnSpace(c: Char, before: Char?, word: Boolean, mark: Boole
 }
 
 private const val OPENING = "([{"
+
+// a plain text field holding an email or web address: its dots are the address's, with no space or correction
+// (an email field types keys as they are and never gets here)
+private fun inAddress(before: String): Boolean {
+    val run = before.substring(before.indexOfLast { it.isWhitespace() } + 1).lowercase()
+    return '@' in run || "://" in run || run == "www" || run.startsWith("www.")
+}
 
 // the last quote not inside a word (don't) opens after a space, bracket or the field start, closes after a word
 // or punctuation; with the start unknown the first one may be a close

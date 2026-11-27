@@ -139,3 +139,27 @@
 - **操作**：按 9，再点 5 键贴着左边缘（靠 4 的那一侧，离边不到键宽的 1/10，越贴边越好），再按 3 6，看框里正在打的词和候选；删光，9 5 3 6 都点在正中，再看框里。
 - **预期**：第一次框里正在打的是「when」（9436，4 按成了 5），首选是 when；第二次是每个键的第一个字母「wjdm」（9536 对不上任何词）。点得离边超过 1/10 键宽就不再当成按偏。按原样就对得上词的（比如 4356 是 helm），按偏读出的词通常不给。
 - **JVM**：`EnglishUatTest.aNineKeyTappedAtTheEdgeOfTheNextIsReadAsIt`（:lib:ime-eval:uatTest，真数据：贴边 when，正中和离边 1/10 键宽之外 wjdm），`EnglishNineKeysTest.aDigitTappedAtTheEdgeOfTheNextIsReadAsThatOneToo`、`EnglishDecoderTest.onTheNineKeysADigitTappedByTheNextIsItsLettersToo`、`EnglishDecoderTest.aSlipOnTheNineKeysCostsMoreWhereTheKeysAsTypedSpellAWord`，app `NeighbourTouchTest.englishsNineKeysDigitsGoWithTheirPlace`（九键英文的数字键带着落点交给引擎）；设备上照跑（落点要真的点出来）。
+
+### EN-32 [P1] 普通文本框里打邮箱：点号后面不加空格
+- **前提**：B0-英文。
+- **操作**：在「普通文本」框（不是邮箱框）打 me，在 `a` 上往上滑打出 `@`，再打 qq，按 **.**，打 com，按空格。
+- **预期**：框里是「me@qq.com 」：`.` 前后都没有空格，qq 和 com 原样上屏、不被改正（空格结束地址时也不改）。光标前这一串（从上一个空格起）含 `@` 时，`.` 和 `@` 一样只是地址里的一个字。以前是「me@qq. com 」，要自己删空格。邮箱框里本来就按键直接上屏，不经过这里。
+- **JVM**：`EnglishAddressTest.aDotInsideAnAddressIsTypedAsItIs`；设备上照跑。
+
+### EN-33 [P2] 普通文本框里打网址：www. 后面不加空格
+- **前提**：B0-英文。
+- **操作**：在「普通文本」框打 www，按 **.**，打 qq，按 **.**，打 com，按空格。
+- **预期**：框里是「www.qq.com 」。光标前这一串是 `www`、以 `www.` 开头或含 `://`（`https://` 后面）时也一样；只是 `example.com` 这样前面没有 `www`、`@`、`://` 的，`.` 仍当句号（后面加空格），分不出来。
+- **JVM**：`EnglishAddressTest.aDotInsideAnAddressIsTypedAsItIs`（`www`、`www.`、`https://` 三种）；设备上照跑。
+
+### EN-34 [P2] 地址里点了候选（自动加了空格）再按点号：空格收回，点号后不加
+- **前提**：B0-英文。
+- **操作**：在「普通文本」框打 me，`a` 上滑打 `@`，打 hel，点候选「help」；再按 **.**，打 com，按空格。
+- **预期**：点候选后框里「me@help 」（候选照常带空格）；按 `.` 后这个空格去掉，成「me@help.」，最后是「me@help.com 」。
+- **JVM**：`EnglishAddressTest.aDotInsideAnAddressIsTypedAsItIs`（空格上屏后再按 `.`）；滑行接在地址的点号后面也不加空格：`EnglishAddressTest.aGlideAfterAnAddresssDotHasNoSpaceBefore`；设备上照跑。
+
+### EN-35 [P1] 地址后面接着打句子：句号照旧带空格
+- **前提**：B0-英文。
+- **操作**：在「普通文本」框打 me@qq.com（同 EN-32），按空格，打 hi，按 **.**。
+- **预期**：框里是「me@qq.com hi. 」：空格之后是新的一串，不再算地址，句号后面照常自动加空格。
+- **JVM**：`EnglishAddressTest.aDotInsideAnAddressIsTypedAsItIs`（地址后面的句子）；设备上照跑。
