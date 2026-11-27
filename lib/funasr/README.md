@@ -35,15 +35,15 @@ llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime an
   node, and so does any call started before `fa_reset_abort`, which the caller makes before each call under the
   lock it aborts under: no abort is lost before a call starts, nor lands on the next.
 - **Hotwords** (`fa_decode_whole`): the user's words, in FunASRNano's context prompt (`热词列表：[a, b]`, its
-  upstream wording). The prompt in the KV is kept as tokens: the next call decodes only from where its prompt
+  upstream wording), its last words left out past 128 tokens. The prompt in the KV is kept as tokens: the next call decodes only from where its prompt
   differs (the system turn stays; with no words, the fixed prompt as before, its text unchanged). On the Mac (4
   threads) the list costs ~23 ms of prefill a block (29 → 52 ms, 12 blk12 blocks; ~47 tokens and the words), and the
   texts are funasr-cli-ctx's with the same list (11 of 12 to the character). All 594 blocks of the ctx eval's S5 lists:
   CER 5.43 → 5.30 (funasr-cli-ctx 5.42 → 5.24), 354 → 367 ms a block.
 - **Seams** (`fa_decode_seam`): a block decoded with the untyped end of the block before, the audio from that
   block's start and what is typed of it as a forced prefix in the assistant turn (fun-test1-issues.md §6.5, Bs): the
-  text goes on from the prefix and leaves it out, the loop cut never reaches into it; hotwords, banned phrases, the draft
-  and the abort as `fa_decode_whole`.
+  text goes on from the prefix and leaves it out, the loop cut never reaches into it; the cap is a tick's, 4 + 8 a second
+  less the prefix; hotwords, banned phrases, the draft and the abort as `fa_decode_whole`.
   On the Mac (4 threads, training running beside it), 80 seams of fun-test1's eval (22.4 s of audio): 918 ms against
   528 ms for the block alone (+391 ms, p90 +644), most of it encoding the earlier block's audio again; the texts are
   the tracer's Bs (60 of 60 to the character).

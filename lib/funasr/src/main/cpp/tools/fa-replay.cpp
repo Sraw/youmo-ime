@@ -317,7 +317,10 @@ int main(int argc, char **argv) {
         else {
             auto it = dm.find(idx);
             size_t tab = line.find('\t');
-            auto words = hot && tab != std::string::npos ? hot_list(line.substr(tab + 1)) : std::vector<std::string>();
+            // the second field alone: a list line may go on with others
+            size_t next = tab == std::string::npos ? tab : line.find('\t', tab + 1);
+            auto words = hot && tab != std::string::npos ? hot_list(line.substr(tab + 1, next == std::string::npos ? next : next - tab - 1))
+                                                         : std::vector<std::string>();
             whole(c, idx, w, draft && it != dm.end() ? it->second.c_str() : nullptr, words, tot);
         }
         fa_part_end(c);

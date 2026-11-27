@@ -50,7 +50,7 @@ object VoiceText {
 
     /** No spaces in Chinese, an abbreviation in one piece; null for punctuation or a filler sound alone ("嗯。", "Huh,"). */
     fun clean(raw: String): String? {
-        val text = raw.unseamed().trim()
+        val text = raw.restored().trim()
         if (text.isEmpty() || NOISE.any { it.matches(text) } || isLatinSound(text)) return null
         return SPELLED.replace(SPACE_BY_CJK.replace(text, "")) { it.value.replace(" ", "") }
     }

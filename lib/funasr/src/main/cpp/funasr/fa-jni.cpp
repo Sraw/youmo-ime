@@ -15,7 +15,9 @@ namespace {
 constexpr int kOut = 16384;
 
 // GetStringUTFChars is modified UTF-8, which writes a character past U+FFFF as two surrogates
+// nothing after an exception: a JNI call with one pending aborts under CheckJNI, so one check after all reads does
 std::string to_utf8(JNIEnv *env, jstring s) {
+    if (env->ExceptionCheck()) return {};
     const jsize n = env->GetStringLength(s);
     const jchar *c = env->GetStringChars(s, nullptr);
     if (!c) return {};  // OutOfMemoryError pending, thrown on return to Kotlin
@@ -47,7 +49,7 @@ std::vector<float> samples(JNIEnv *env, jfloatArray pcm, jint offset, jint n) {
 std::vector<std::string> strings(JNIEnv *env, jobjectArray a) {
     std::vector<std::string> out;
     const jsize n = a ? env->GetArrayLength(a) : 0;
-    for (jsize i = 0; i < n; i++) {
+    for (jsize i = 0; i < n && !env->ExceptionCheck(); i++) {
         auto s = (jstring)env->GetObjectArrayElement(a, i);
         out.push_back(s ? to_utf8(env, s) : std::string());
         if (s) env->DeleteLocalRef(s);
@@ -80,6 +82,7 @@ JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeClose(J
 JNIEXPORT jobject JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeTick(
     JNIEnv *env, jclass, jlong p, jfloatArray pcm, jint offset, jint n, jint keep, jint max_tokens, jboolean final_) {
     std::vector<float> a = samples(env, pcm, offset, n);
+    if (env->ExceptionCheck()) return nullptr;
     std::vector<char> out(kOut);
     fa_stats st{};
     int32_t r = fa_tick(ctx(p), a.data(), n, keep, max_tokens, final_ ? 1 : 0, out.data(), kOut, &st);

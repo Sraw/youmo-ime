@@ -47,3 +47,6 @@ object VoiceMarks {
 
 /** Without [VoiceMarks.SEAM]: what is typed, or given the recognizer. */
 fun String.unseamed(): String = if (VoiceMarks.SEAM in this) replace(VoiceMarks.SEAM.toString(), "") else this
+
+/** [VoiceMarks.SEAM] as the 。 it took the place of: typed with no polish to read the pause, Fun-ASR's is kept. */
+fun String.restored(): String = if (VoiceMarks.SEAM in this) replace(VoiceMarks.SEAM.toString(), "。") else this

@@ -27,6 +27,9 @@ namespace {
 using ms = std::chrono::duration<float, std::milli>;
 using clk = std::chrono::steady_clock;
 
+// the hotword list's most: five words of twelve characters are about 70
+constexpr int kHotTokens = 128;
+
 void log_cb(ggml_log_level level, const char *text, void *) {
     if (level != GGML_LOG_LEVEL_WARN && level != GGML_LOG_LEVEL_ERROR) return;
 #ifdef __ANDROID__
@@ -144,14 +147,14 @@ int32_t block(fa_ctx *c, const float *pcm, int32_t n, const std::string &prefix,
     for (int i = 0; banned && i < n_banned; i++) phrases.emplace_back(banned[i] ? banned[i] : "");
     for (int i = 0; hotwords && i < n_hotwords; i++) words.emplace_back(hotwords[i] ? hotwords[i] : "");
     c->llm.banned = fa::banned_starts(phrases, [c](const std::string &s) { return c->llm.tokenize(s, false); });
-    std::string listed = fa::hot_words(words);
-    if (!listed.empty()) c->llm.hot = c->llm.tokenize(listed, false);
+    c->llm.hot = fa::hot_fit(words, kHotTokens, [c](const std::string &s) { return c->llm.tokenize(s, false); });
     if (draft && c->llm.banned.empty()) dr = c->llm.tokenize(draft, false);
     const std::vector<llama_token> forced = prefix.empty() ? std::vector<llama_token>() : c->llm.tokenize(prefix, false);
     fa::Gen gen;
     int32_t r = 0;
     if (n >= fa::kWinLen) {
-        r = run(c, pcm, n, forced, dr, c->whole_k, std::max(4, max_tokens), gen, s);
+        // counted from the audio's start as a tick's: a seam from far back writes only the end after its prefix
+        r = run(c, pcm, n, forced, dr, c->whole_k, fa::tick_cap(max_tokens, (int)forced.size()), gen, s);
         // the prefix's text as the tokens spell it, so the cut is measured where they end
         if (r == 0) s.loop_cut = cut_loop(c, c->llm.text(forced), gen);
     }

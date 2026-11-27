@@ -54,7 +54,7 @@ class FunWorkingTest {
 
     private object Quiet : FunTalk.Out {
         override fun live(text: String) = Unit
-        override fun closed(text: String) = Unit
+        override fun closed(text: String, held: Boolean) = Unit
         override fun notice(n: FunNotice) = Unit
         override fun timing(t: FunTiming) = Unit
     }

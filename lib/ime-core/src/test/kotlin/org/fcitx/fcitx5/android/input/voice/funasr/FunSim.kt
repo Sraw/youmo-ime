@@ -163,7 +163,7 @@ internal class FunSim(
         lives += text
     }
 
-    override fun closed(text: String) {
+    override fun closed(text: String, held: Boolean) {
         closed += text
     }
 
