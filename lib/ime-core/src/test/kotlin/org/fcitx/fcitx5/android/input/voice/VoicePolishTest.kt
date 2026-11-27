@@ -276,6 +276,41 @@ class VoicePolishTest {
     }
 
     @Test
+    fun aWordSaidAgainApartIsKeptAStutterStillGoes() {
+        // the tagger's dels at the characters marked ^ under the text
+        fun guarded(raw: String, deleted: String): String {
+            val text = codePoints(raw)
+            val op = IntArray(text.size) { if (deleted.getOrElse(it) { ' ' } == '^') VoicePolishTags.DEL else 0 }
+            val after = IntArray(text.size)
+            tags.guarded(text, op, after)
+            return tags.apply(text, op, after)
+        }
+        assertRows(
+            "said again further on: kept" to { assertEquals("这个东西可能有两三种可能吧", guarded("这个东西可能有两三种可能吧", "          ^^ ")) },
+            "a word said again further on: kept" to { assertEquals("还是一个比较大的一个问题", guarded("还是一个比较大的一个问题", "        ^^  ")) },
+            "said three times in a row: the stutter goes" to { assertEquals("可能吧", guarded("可能可能可能吧", "^^^^   ")) },
+            "beside itself: goes" to { assertEquals("我们去", guarded("我们我们去", "^^   ")) },
+            "a word's start said twice: goes" to { assertEquals("平台", guarded("平平台", "^  ")) },
+            "inside two copies side by side, less one character: goes" to { assertEquals("不能去", guarded("不不能不能去", "^^^  ")) },
+            "a sound said again: goes" to { assertEquals("嗯好的走", guarded("嗯好的嗯走", "   ^ ")) },
+            "said first more than 20 characters before: goes" to {
+                assertEquals("可能" + "好".repeat(21) + "吧", guarded("可能" + "好".repeat(21) + "可能吧", "  " + " ".repeat(21) + "^^ "))
+            },
+            "not Chinese: as the tagger says" to { assertEquals("OK好OK", guarded("OK好OK", "     ")) },
+        )
+        // the first copy before the window the second is tagged in: still found
+        val raw = "好".repeat(26) + "可能有两三种可能吧" + "好".repeat(40)
+        val ba = "吧".codePointAt(0)
+        val stream = VoicePolishStream(tags, { w ->
+            // 可能 before 吧 deleted
+            val op = IntArray(w.size)
+            for (i in 0 until w.size - 2) if (w[i] == '可'.code && w[i + 2] == ba) op.fill(VoicePolishTags.DEL, i, i + 2)
+            VoicePolishStream.Labels(op, IntArray(w.size))
+        })
+        assertEquals(raw, stream.finish(raw))
+    }
+
+    @Test
     fun aHotwordsDigitsAreNeverDeleted() {
         // the vocabulary has ASCII digits 1–8 alone (0 and 9 are <unk>): digits the recognizer wrote are kept
         fun deletesDigits() = VoicePolishStream(tags, { t ->
