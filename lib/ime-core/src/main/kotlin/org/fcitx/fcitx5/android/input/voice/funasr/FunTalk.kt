@@ -572,8 +572,9 @@ class FunTalk(
         val seam = job.prefix != null
         if (seam) seamMs += result.ms else wholes++
         if (!seam) wholeMs += result.ms
-        // a seam's prefix is read, not written, so it runs cheaper a second: judged for heat, not learnt from (D4)
-        learnt(calibrating.whole(seconds(b.to - job.from), result.ms, hot || seam))
+        // a seam's prefix is read, not written, so it runs cheaper a second than a whole block's line: neither learnt
+        // from nor judged against it, where reading as fast would break a streak of slow ones
+        if (!seam) learnt(calibrating.whole(seconds(b.to - job.from), result.ms, hot))
         lastFinalAt = clock()
         redo.remove(b)
         if (outcome.redo.isNotEmpty() && (releasedAt < 0 || fits(jobMs(job)))) {
@@ -777,11 +778,12 @@ class FunTalk(
 
     // [clean], with what a blocked phrase may span a seam's mark in read without it
     private fun cleanAcrossSeam(text: String): String {
-        if (VoiceMarks.SEAM !in text) return clean(text)
-        val plain = text.unseamed()
+        // each side first: a phrase on one side alone (a tick's, not cleaned yet) keeps the mark
+        val each = clean(text)
+        if (VoiceMarks.SEAM !in each) return each
+        val plain = each.unseamed()
         val cleaned = clean(plain)
-        // the parts were cleaned already: what the join changed is across the mark
-        return if (cleaned != plain) cleaned else text
+        return if (cleaned != plain) cleaned else each
     }
 
     // what is never typed: a blocked phrase written another way, else taken out

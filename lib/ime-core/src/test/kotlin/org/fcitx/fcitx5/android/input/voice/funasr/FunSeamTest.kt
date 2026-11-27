@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.input.voice.VoiceLive
 import org.fcitx.fcitx5.android.input.voice.VoiceMarks
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -258,17 +259,18 @@ class FunSeamTest {
     }
 
     // a seam may go 6.5 s back
-    private fun near(vararg says: Pair<Char, String>) = FunSim(FunConfig(seamMaxMs = 6500), tickCost = { _, _ -> 50 }, wholeCost = { 50 }).apply {
-        say = { kind, from, _, _ ->
-            when {
-                kind == 'S' -> says.first { it.first == 'S' }.second
-                kind == 'W' && from == 0 -> says.first { it.first == '1' }.second
-                kind == 'W' -> says.first { it.first == '2' }.second
-                else -> "听"
+    private fun near(vararg says: Pair<Char, String>, blocked: FunBlocked = FunBlocked { Fix.Clean(it) }) =
+        FunSim(FunConfig(seamMaxMs = 6500), blocked = blocked, tickCost = { _, _ -> 50 }, wholeCost = { 50 }).apply {
+            say = { kind, from, _, _ ->
+                when {
+                    kind == 'S' -> says.first { it.first == 'S' }.second
+                    kind == 'W' && from == 0 -> says.first { it.first == '1' }.second
+                    kind == 'W' -> says.first { it.first == '2' }.second
+                    else -> "听"
+                }
             }
+            speech(3.0).silence(1.5).speech(3.0).silence(1.5).speech(0.8).silence(2.0)
         }
-        speech(3.0).silence(1.5).speech(3.0).silence(1.5).speech(0.8).silence(2.0)
-    }
 
     @Test
     fun `after a downgrade typed into its own text, the next seam starts at its start with that as the prefix`() {
@@ -277,6 +279,44 @@ class FunSeamTest {
         assertTrue(s.from > 0)
         assertEquals("公园，", s.prefix)
         assertEquals(listOf("今天天气不错，", "我们去${seam}公园，", "散步好吗？"), sim.closed)
+    }
+
+    @Test
+    fun `a blocked phrase on one side of a held seam's mark keeps the mark while said`() {
+        // the third block's ticks write it after the second's text, all of it held behind the downgrade's mark
+        // the second alone, as only it fits before a tick (as above); no clause in it, so all of it held
+        val sim = FunSim(
+            FunConfig(), FunCalibration.State(0.0, 20.0, 200.0, 3),
+            blocked = { Fix.Clean(it.replace("坏词", "怀此")) }, tickCost = { _, _ -> 50 }, wholeCost = { (200 * it).toLong() },
+        )
+        sim.say = { kind, from, _, _ ->
+            when {
+                kind == 'S' -> "散步好吗？"
+                kind == 'W' && from == 0 -> "今天天气不错，我们去。"
+                kind == 'W' -> "公园散步"
+                else -> "坏词"
+            }
+        }
+        sim.speech(3.0).silence(2.0).speech(6.0).silence(1.5).speech(3.0).silence(2.0).run()
+        assertTrue(sim.lives.toString(), sim.lives.any { seam in it && it.endsWith("怀此") })
+    }
+
+    @Test
+    fun `a seam slower or faster than the whole block's line is no sample of heat`() {
+        // the seam slow against the whole-block line, then the first tick after it: were the seam judged, two in a row
+        lateinit var sim: FunSim
+        var slowOnce = true
+        val stored = FunCalibration.State(0.0, 20.0, 25.0, 3)
+        sim = FunSim(
+            FunConfig(), stored,
+            tickCost = { _, _ -> if (slowOnce && sim.calls.any { it.kind == 'S' && it.done }) 1000L.also { slowOnce = false } else 10L },
+            wholeCost = { if (it > 5) (100 * it).toLong() else (10 * it).toLong() },
+        )
+        sim.say = { kind, from, _, _ -> if (kind == 'S') "我们去公园散步。" else if (kind == 'W' && from == 0) "今天天气不错，我们去。" else if (kind == 'W') "公园散步。" else "听" }
+        sim.speech(3.0).silence(1.5).speech(3.0).silence(3.5).speech(5.0).silence(2.0).run()
+        assertEquals(1, sim.kinds('S').size)
+        assertFalse(slowOnce)
+        assertTrue(sim.notices.toString(), sim.notices.isEmpty())
     }
 
     @Test
