@@ -92,8 +92,9 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
      * second r as a stutter) and nothing is written after 。？！. Also, whatever the model: a Chinese number's
      * character ([NUMBER_CHARS]) or an ASCII digit is never deleted (the vocabulary reads 0 and 9 as <unk>), and
      * nothing inside an [IDIOMS] entry or one of [words] is a number, nor characters next to ASCII digits. Applied by
-     * [VoicePolishStream], not in [apply] (which is tags.py to the letter). [lead]: the text before [text], so an idiom cut
-     * by a window's start is found.
+     * [VoicePolishStream], not in [apply] (which is tags.py to the letter). A deleted run of Chinese said once before
+     * within [REPEAT_BACK] characters, not beside itself, is kept ([saidApart]). [lead]: the text before [text], so an
+     * idiom or a repeat cut by a window's start is found.
      */
     fun guarded(text: IntArray, op: IntArray, after: IntArray, num: IntArray? = null, lead: IntArray = IntArray(0), words: List<IntArray> = emptyList()) {
         for (i in text.indices) {
@@ -101,10 +102,43 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
             if (text[i] in STOPS) after[i] = 0
             if (op[i] == DEL && (text[i] in NUMBER_CHARS || isDigit(text[i]))) op[i] = KEEP
         }
+        keepRepeatsApart(text, op, lead)
         if (num == null) return
         for (span in idioms(lead + text, IDIOM_CODES + words)) for (i in span) if (i >= lead.size) num[i - lead.size] = 0
         besideDigits(text, num, lead)
     }
+
+    // the tagger deletes a word said again further on as a stutter (「可能有两三种可能吧」 lost its second 可能)
+    private fun keepRepeatsApart(text: IntArray, op: IntArray, lead: IntArray) {
+        val all = lead + text
+        var i = 0
+        while (i < text.size) {
+            if (op[i] != DEL) {
+                i++
+                continue
+            }
+            var j = i
+            while (j < text.size && op[j] == DEL) j++
+            if (saidApart(all, lead.size + i, lead.size + j)) op.fill(KEEP, i, j)
+            i = j
+        }
+    }
+
+    // [from, to) of [all] is Chinese, no sound alone, said within REPEAT_BACK before it, and not beside a copy of itself:
+    // a run inside two copies side by side (「我们我们」, 「平平台」, 「不能不能」 less one 不) is a stutter still
+    private fun saidApart(all: IntArray, from: Int, to: Int): Boolean {
+        val n = to - from
+        if ((from until to).any { !isHan(all[it]) } || (from until to).all { all[it] in SOUNDS }) return false
+        if ((maxOf(0, from - REPEAT_BACK - n)..from - 2 * n).none { same(all, it, from, n) }) return false
+        if (from >= n && same(all, from - n, from, n)) return false
+        if (to + n <= all.size && same(all, to, from, n)) return false
+        for (p in 1..STUTTER_LONGEST) {
+            for (s in maxOf(0, to - 2 * p)..from) if (s + 2 * p <= all.size && to <= s + 2 * p && same(all, s, s + p, p)) return false
+        }
+        return true
+    }
+
+    private fun same(all: IntArray, a: Int, b: Int, n: Int) = (0 until n).all { all[a + it] == all[b + it] }
 
     // digits the recognizer wrote stay as written and the characters next to them as said: 3十 is no 310
     private fun besideDigits(text: IntArray, num: IntArray, lead: IntArray) {
@@ -126,6 +160,15 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
         private const val DROPPED = "《》·\u0085"
 
         private const val ASCII = 0x80
+
+        /** How far back a deleted run is looked for as said before ([guarded]). */
+        const val REPEAT_BACK = 20
+
+        // the longest part a stutter repeats side by side
+        private const val STUTTER_LONGEST = 6
+
+        // a sound alone is a filler wherever it comes again
+        private val SOUNDS = "嗯呃额啊唔哦噢欸诶呀哈".codePoints().toArray().toSet()
 
         private val WIDE_MARKS = VoiceMarks.WIDE.codePoints().toArray()
         private const val ASCII_MARKS = VoiceMarks.ASCII
@@ -181,6 +224,8 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
         private fun isAsciiWord(c: Int) = c < 0x80 && Character.isLetterOrDigit(c)
 
         private fun isDigit(c: Int) = c in '0'.code..'9'.code
+
+        private fun isHan(c: Int) = c in '一'.code..'鿿'.code
 
         // an English word, or its mark (「Yes, I」: the space after the comma kept)
         private fun endsAWord(out: StringBuilder) = out.isNotEmpty() && (isAsciiWord(out.last().code) || out.last() in WORD_ENDS)
@@ -435,7 +480,8 @@ class VoicePolishStream(
         if (guard) {
             val numbered = words.filter { w -> w.any { it.code in VoicePolishTags.NUMBER_CHARS } }.map { it.codePoints().toArray() }
             val longest = maxOf(VoicePolishTags.IDIOM_LONGEST, numbered.maxOfOrNull { it.size } ?: 0)
-            tags.guarded(part, op, after, num, text.copyOfRange(maxOf(0, start - (longest - 1)), start), numbered)
+            val back = maxOf(longest - 1, REPEAT_LEAD)
+            tags.guarded(part, op, after, num, text.copyOfRange(maxOf(0, start - back), start), numbered)
         }
         op.copyInto(seenOp, frozen, frozen - start, op.size)
         after.copyInto(seenAfter, frozen, frozen - start, after.size)
@@ -470,5 +516,8 @@ class VoicePolishStream(
         const val FREEZE_AFTER = 16
 
         const val WINDOW = 64
+
+        // a repeat's first copy before the window's start: REPEAT_BACK and a run's few characters
+        private const val REPEAT_LEAD = VoicePolishTags.REPEAT_BACK + 12
     }
 }
