@@ -294,8 +294,7 @@ class VoiceListener(
         }
     }
 
-    // a microphone read that never returns leaves the talk unreleased, its own clock never started: the session's then
-    override fun overdue(): Boolean? = funTalk?.let { if (funWorked) true else if (!it.released) null else it.overdue() }
+    override fun overdue(): Boolean? = funTalk?.let { funOverdue(funWorked, it.released, it::overdue) }
 
     override fun cut() {
         capture?.cancel()
@@ -835,5 +834,9 @@ internal suspend fun <T> cancelledElsewhereAs(fallback: T, block: suspend () -> 
 }
 
 /** A model load's failure as told: a library not loading for the enhanced pack is its runtime missing, not a model. */
+// a microphone read that never returns leaves the talk unreleased, its own clock never started: the session's then
+internal fun funOverdue(worked: Boolean, released: Boolean, overdue: () -> Boolean): Boolean? =
+    if (worked) true else if (!released) null else overdue()
+
 internal fun loadFailure(e: Throwable, engine: String?): VoiceListener.Failure =
     if (e is LinkageError && engine == VoiceEngine.FUN) VoiceListener.Failure.FunUnavailable else VoiceListener.Failure.NoModel

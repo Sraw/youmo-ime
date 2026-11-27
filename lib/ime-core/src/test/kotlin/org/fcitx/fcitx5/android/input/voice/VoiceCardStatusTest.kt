@@ -16,9 +16,22 @@ class VoiceCardStatusTest {
     fun `models already in - preparing, then listening with the cue as the microphone comes on`() {
         val s = VoiceCardStatus<String>()
         assertEquals(Line.PREPARING, s.line)
+        assertFalse(s.loaded())
         assertTrue(s.micOn())
         assertEquals(Line.LISTENING, s.line)
         assertFalse(s.loads)
+    }
+
+    @Test
+    fun `the microphone on before the listener has the models - preparing, never the cue till they are in`() {
+        val s = VoiceCardStatus<String>()
+        assertFalse(s.micOn())
+        assertEquals(Line.PREPARING, s.line)
+        // found in memory, then let go before the talk took them
+        s.loading()
+        assertEquals(Line.LOADING, s.line)
+        assertTrue(s.loaded())
+        assertEquals(Line.LISTENING, s.line)
     }
 
     @Test
@@ -54,6 +67,7 @@ class VoiceCardStatusTest {
     @Test
     fun `a notice stays over the rest, the cancel zone over it, and the cue waits out the zone`() {
         val s = VoiceCardStatus<String>()
+        s.loaded()
         s.notice("hot")
         assertEquals(Line.NOTICE, s.line)
         assertFalse(s.zone(cancel = true))
@@ -64,5 +78,17 @@ class VoiceCardStatusTest {
         assertEquals("hot", s.notice)
         s.silent()
         assertEquals(Line.NOTICE, s.line)
+    }
+
+    @Test
+    fun `lifted while loading - a later notice comes over a wave that no longer loads, and no cue`() {
+        val s = VoiceCardStatus<String>()
+        s.loading()
+        s.recognizing()
+        s.notice("hot")
+        assertEquals(VoiceCardStatus.Line.NOTICE, s.line)
+        assertFalse(s.loads)
+        assertFalse(s.micOn())
+        assertFalse(s.loaded())
     }
 }

@@ -71,7 +71,7 @@ class VoiceTapOverlay(
 
         override fun recognizing() {
             main.removeCallbacks(quiet)
-            VoiceCard.recognizing(status, hint, wave)
+            VoiceCard.recognizing(status, hint, wave, shown)
         }
 
         override fun ended(message: Int?) = this@VoiceTapOverlay.ended(message)
