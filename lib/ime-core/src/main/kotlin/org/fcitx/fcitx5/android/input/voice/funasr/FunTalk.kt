@@ -76,6 +76,8 @@ class FunTalk(
     private val blocked: FunBlocked,
     private val quiet: VoiceQuiet,
     private val out: Out,
+    /** The user's words to tell the recognizer of on a whole block, by the text heard of it (VoiceHomophones.promptWords). */
+    private val hotwords: (String) -> List<String> = { emptyList() },
 ) {
     interface Out {
         fun live(text: String)
@@ -404,7 +406,9 @@ class FunTalk(
         }
         is Job.Whole -> {
             val b = job.block
-            val result = recognizer.whole(job.pcm, job.at(b.from), span(b.from, b.to), job.draft, job.banned)
+            // a second try has no draft: its first try's text is what was heard
+            val heard = job.draft ?: redo[b]?.second.orEmpty()
+            val result = recognizer.whole(job.pcm, job.at(b.from), span(b.from, b.to), job.draft, job.banned, hotwords(heard))
             when {
                 result == null -> Outcome(null)
                 job.banned.isNotEmpty() -> Outcome(result, clean(result.text))

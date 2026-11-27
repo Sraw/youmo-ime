@@ -276,6 +276,7 @@ class VoicePolishTest {
     }
 
     @Test
+    @Uat("VO-68")
     fun aWordSaidAgainApartIsKeptAStutterStillGoes() {
         // the tagger's dels at the characters marked ^ under the text
         fun guarded(raw: String, deleted: String): String {
@@ -311,6 +312,7 @@ class VoicePolishTest {
     }
 
     @Test
+    @Uat("VO-69")
     fun aTalkFunLeftUnmarkedEndsWithTheTaggersStop() {
         // the tagger's stop after every 的 and 啊, a comma after 块; Fun's marks are written back
         val stop = tags.afters.indexOf("。")

@@ -363,8 +363,10 @@ class VoiceListener(
                     }
                 }
             }
+            // Fun-ASR is told the user's words and writes them itself; only those put in unasked are replaced after it
+            val replacing = if (models is VoiceEngine.Models.Fun) words.homophones.alwaysOnly() else words.homophones
             val talk = VoiceChoice.Talk(
-                words.homophones, words.blockedWords, safeLanguage,
+                replacing, words.blockedWords, safeLanguage,
                 // a failed ask only leaves what shows as heard, not the talk failed
                 launch = { block -> scope.launch(decoder) { orFallback("voice live pick", Unit) { block() } } },
                 show = { said -> polished(live) { live.heard(said) } },
@@ -480,6 +482,7 @@ class VoiceListener(
                     funTiming = t
                 }
             },
+            hotwords = words.homophones::promptWords,
         )
         funTalk = recognizer
         // closed before the talk was there for close() to cancel

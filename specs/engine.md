@@ -98,8 +98,9 @@ its learning still its own), and handwriting and the tables keep the text before
   the app (`voicePutIn`), and the context (`Engines.context`) ends it where what happened is not sure (the
   field cleared, the cursor elsewhere, text before not as expected). A selection of the window is a gap
   that what is typed next replaces, as Backspaces make one. A stretch of 2+ characters deleted whole and
-  typed again, the same length, each character sharing a toned reading with the one heard
-  (`EngineAssets.voiceReadings`; Q2), is asked about once a window (Q6) only if voice's own homophones, the
+  typed again, the same length, each character sharing a syllable with the one heard
+  (`EngineAssets.voiceReadings`; Q2), is asked about once a window (Q6); one of another tone (homophones never put it
+  in, the recognizers listen for its syllables) always, without 「总是换」, unless added already; else only if voice's own homophones, the
   word added as the settings add it (one this window added at the place left out, review M4), would put
   it in at that place, judged by `voicePick` on the stretch voice judged after the one kept before it (the talk's stretches as
   kept, told by `Engines.voiceStretches` at its end, only where voice's text is followed (询问 on, the field not sensitive, 输入习惯 on; `VoiceAsking.asks`; the talks kept in memory only, 4000 characters at most, the oldest dropped, none kept with 输入习惯 off or in a field that does not learn, all forgotten when the window ends or learning is cleared); the clause after what is before it where none is found,

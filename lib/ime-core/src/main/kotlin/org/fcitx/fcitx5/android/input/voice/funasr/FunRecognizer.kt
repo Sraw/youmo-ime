@@ -16,8 +16,12 @@ interface FunRecognizer {
     /** The part is done: what the next tick may keep of the last is dropped. */
     fun partEnd()
 
-    /** A whole block at once, nothing kept from ticks; [draft] what was shown of it, [banned] phrases it may not write. Null: aborted. */
-    fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>): FunResult?
+    /**
+     * A whole block at once, nothing kept from ticks; [draft] what was shown of it, [banned] phrases it may not write,
+     * [hotwords] the user's words it may hold. Null: aborted.
+     */
+    @Suppress("LongParameterList") // fa_decode_whole's own
+    fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>, hotwords: List<String>): FunResult?
 
     /** From any thread: the call under way returns null soon, and so does any started before [resetAbort]. */
     fun abort()

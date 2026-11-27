@@ -403,8 +403,14 @@ class EnginesVoiceEditsTest : EnginesFixture() {
                 assertFalse(e.voicePutIn("徐婧").open)
             }
         },
-        "a tone not the same, by the data's readings (Q2)" to {
-            Engines(::load, MemoryFiles(), warmUps = inPlace).use { e -> assertNull(e.retyped("我找许静")) }
+        "a tone not the same, by the data's readings: asked, never with 总是换" to {
+            Engines(::load, MemoryFiles(), warmUps = inPlace).use { e ->
+                val ask = e.retyped("我找许静")
+                assertEquals("徐婧" to false, ask?.word to ask?.always)
+            }
+        },
+        "another syllable, by the data's readings" to {
+            Engines(::load, MemoryFiles(), warmUps = inPlace).use { e -> assertNull(e.retyped("我找许金")) }
         },
     )
 

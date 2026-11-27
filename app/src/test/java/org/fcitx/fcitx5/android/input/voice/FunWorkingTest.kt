@@ -45,7 +45,7 @@ class FunWorkingTest {
         }
 
         override fun partEnd() = Unit
-        override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>) = tick(audio, from, n, true)
+        override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>, hotwords: List<String>) = tick(audio, from, n, true)
         override fun abort() = aborted.countDown()
         override fun resetAbort() = Unit
     }
