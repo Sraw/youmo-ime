@@ -31,6 +31,10 @@ class FunBlock internal constructor(val from: Long) {
     internal var whole: String? = null
     internal var aborts = 0
 
+    /** [whole] came with the untyped end of the block before ([FunTalk]'s seam); [seamable]: that end was held for it. */
+    internal var seamed = false
+    internal var seamable = false
+
     /** Shown as typed: [Out][FunTalk.Out]'s closed got it. */
     internal var closed = false
 }

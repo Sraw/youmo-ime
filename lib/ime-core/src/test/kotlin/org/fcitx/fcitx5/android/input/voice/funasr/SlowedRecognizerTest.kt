@@ -21,6 +21,8 @@ class SlowedRecognizerTest {
         }
 
         override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>, hotwords: List<String>) = FunResult("w", 200, true)
+        override fun seam(audio: FloatArray, from: Int, n: Int, prefix: String, draft: String?, banned: List<String>, hotwords: List<String>) =
+            FunResult("s", 300, false)
         var resets = 0
         override fun abort() {
             aborts++

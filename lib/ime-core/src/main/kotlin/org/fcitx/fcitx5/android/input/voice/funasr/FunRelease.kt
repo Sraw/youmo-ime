@@ -30,4 +30,21 @@ object FunRelease {
         }
         return chosen
     }
+
+    /**
+     * Then of those [chosen], which are recognized with the end before them ([seamCosts], null where there is none to
+     * take): newest first, while what [plan] left of [budgetMs] pays the difference, so none chosen is put out.
+     */
+    fun seams(costs: List<Double>, seamCosts: List<Double?>, chosen: BooleanArray, budgetMs: Long): BooleanArray {
+        val seams = BooleanArray(costs.size)
+        var left = budgetMs - costs.indices.filter { chosen[it] }.sumOf { costs[it] }
+        for (i in costs.indices.reversed()) {
+            val extra = seamCosts[i]?.takeIf { chosen[i] }?.let { it - costs[i] } ?: continue
+            if (extra <= left) {
+                seams[i] = true
+                left -= extra
+            }
+        }
+        return seams
+    }
 }

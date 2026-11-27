@@ -2278,7 +2278,8 @@ told to Fun instead, on whole blocks only (idle and at the release, not ticks no
 `VoiceHomophones.promptWords` on the block's draft (a second try's: its first try's text), up to 5 read like a stretch
 of it tones aside, `PROMPT_FUZZY`'s pairs too (speech's blurs, not the typing fuzzy setting), not written there already;
 `fa_decode_whole`'s `hotwords`, the context prompt (`lib/funasr/README.md`). Fun's marks are kept (`FunMarks.KEEP`: `VoicePolisher.stream(addMarks = false)`,
-but for a talk's end it left unmarked, which takes the tagger's stop at `finish`, never at a block's seam;
+but for a talk's end it left unmarked, which takes the tagger's stop at `finish`, and a seam's 。 FunTalk took out
+(`VoiceMarks.SEAM`, below), which takes the tagger's mark there;
 written CER 13.98 against 14.34 stripped; a debug build can strip them, below). `FunBlocking` runs `VoiceBlocking.unheld` then `.fix` on each block, on
 `FunEngine.thread`: held characters come from `rareHeld` over the CJK blocks (`recognizerChars`, no tokens to read). `alike` is
 `HostApi.voiceAlike` (ime-core `EngineAssets.voiceAlike`: the dictionary's words of the same reading, tones and length, a
@@ -2288,6 +2289,17 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   `Reason.RUNTIME`, not CPU), and a pack already there says 增强语音不可用 at the microphone (`Failure.FunUnavailable`,
   `loadFailure`), not the models' message.
 
+- Seams (fun-test1-issues.md §6.5): a block whose next may begin within `FunConfig.seamPauseMs` (3 s) closes typing up to
+  its last clause (`VoiceLive.settledEnd`) and holds the rest; the next block is decoded with it (`fa_decode_seam`: the
+  audio from the held block's start, what is typed of it the forced prefix, hotwords and banned phrases as a whole
+  block's) when that fits where the block alone would (before the next tick; at the release, a chosen block upgraded
+  newest first with what `FunRelease.plan` left, `FunRelease.seams`), not past `seamMaxMs` (40 s) from that start.
+  Otherwise the block is decoded alone and joined to the held end with its 。 replaced by `VoiceMarks.SEAM` (U+2063):
+  `VoicePolishTags.read` takes it as a Fun mark, `markAfter` writes the tagger's label there, and it is never typed
+  (`VoiceLive.raw`, `VoiceText.clean`, the polish's `rest`). A held block's typed text is never redone; the next prefix
+  after a seam goes back to the held block's start (chains), after a join only the block's own typed text. `FunTiming`
+  counts seams and downgrades, the talk's last block apart (`seamsMid`, `seamsLast`, `seamDownsMid`, `seamDownsLast`,
+  `seamMs`); a seam's speed teaches the whole-block calibration by its span.
 - Tier: `VoiceHeat` reads the thermal status (listener), the headroom (API 30, polled every 10 s) and battery saver into
   `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk.
 - Speed: `FunTalk.calibrationAfter` is kept per device fingerprint and pack version (`VoiceFunCalibration`,

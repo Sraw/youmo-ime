@@ -37,4 +37,13 @@ object VoiceMarks {
 
     /** As a regex character class's body. */
     const val PAUSE_BEFORE = "，、；："
+
+    /**
+     * Where a block's 。 was taken out at a pause inside a sentence (FunTalk): the polish writes its own mark there, as
+     * it reads the text around it. Invisible, and never typed: the polish, VoiceLive and VoiceText take it out.
+     */
+    const val SEAM = '\u2063'
 }
+
+/** Without [VoiceMarks.SEAM]: what is typed, or given the recognizer. */
+fun String.unseamed(): String = if (VoiceMarks.SEAM in this) replace(VoiceMarks.SEAM.toString(), "") else this
