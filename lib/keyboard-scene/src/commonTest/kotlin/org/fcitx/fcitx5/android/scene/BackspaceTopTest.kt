@@ -1,0 +1,38 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.scene
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// 展开候选's ⌫ goes where the keyboard it opens over has its own
+class BackspaceTopTest {
+    private val typing = listOf("qwerty", "nine", "k14", "k18", "zhuyin", "zhuyin-nine", "number", "symbols")
+
+    @Test
+    fun theBoardsOfBackspaceOnTopAreTheNineKeysTheNumbersAndTheSymbolsInEveryForm() {
+        for ((name, form) in Forms.all) {
+            val top = typing.filter { b -> Forms.scene(b, Forms.env(b, form)).backspaceOnTop }
+            assertEquals(listOf("nine", "zhuyin-nine", "number", "symbols"), top, name)
+        }
+    }
+
+    @Test
+    fun aBoardOfNoBackspaceHasItNowhereOnTop() {
+        assertEquals(false, Forms.scene("number-row", Forms.env("number-row", Forms.block)).backspaceOnTop)
+    }
+
+    @Test
+    fun theColumnHasBackspaceFirstOverSuchABoardTheOthersInTheirOrderBelow() {
+        for ((name, form) in Forms.all) {
+            val order = { top: Boolean ->
+                val env = Forms.env("expanded-side", form).let { it.copy(input = it.input.copy(backspaceTop = top)) }
+                Forms.scene("expanded-side", env).keys.sortedBy { it.bounds.top }.map { it.id }
+            }
+            assertEquals(listOf("page-up", "page-down", "backspace", "enter"), order(false), name)
+            assertEquals(listOf("backspace", "page-up", "page-down", "enter"), order(true), name)
+        }
+    }
+}

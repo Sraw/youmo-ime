@@ -138,6 +138,8 @@ class GridExpandedCandidateWindow :
                 longPressMillis = { prefs.keyboard.longPressDelay.getValue().toLong() }
                 stroked = { commonKeyActionListener.listener.onKeyAction(KeyAction.SymAction.stroke(it), KeyActionListener.Source.Keyboard) }
             }
+            // ⌫ where the keyboard it opens over has it: on top for 九键
+            embeddedKeyboard.backspaceTop = (windowManager.getEssentialWindow(KeyboardWindow) as KeyboardWindow).backspaceOnTop()
         }
         return candidateLayout
     }

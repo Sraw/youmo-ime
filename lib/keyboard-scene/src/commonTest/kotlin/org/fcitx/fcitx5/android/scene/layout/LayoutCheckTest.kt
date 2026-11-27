@@ -307,6 +307,7 @@ class LayoutCheckTest {
             "commands-063 select" to qwerty062.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:select_to_start\" label"),
             "scroll" to qwerty062.replace("</keyboard>", "<row><slot kind=\"scroll\" list=\"nine\" direction=\"horizontal\"/></row>\n</keyboard>"),
             "number-lock" to withRow("<key id=\"lk\" kind=\"function\" label=\"锁\" send=\"panel-lock\"/>", ScrollCheckTest.number062),
+            "backspace-top" to qwerty062.replace("<key id=\"g\" label", "<key id=\"g\" when=\"!backspace-top\" label"),
         )
         // lacks is the check's (whatABoardLacksIsToldOnceAndTaken), not the reader's
         assertEquals(LayoutCheck.FEATURES.keys - "lacks", samples.keys.map { it.substringBefore(' ') }.toSet())
@@ -316,7 +317,8 @@ class LayoutCheckTest {
             assertTrue(feature in LayoutCheck.features(layout), feature)
             assertEquals(LayoutCheck.FEATURES.getValue(feature), LayoutCheck.minApp(layout), feature)
         }
-        for (id in boards - "qwerty" - "number") assertEquals(LayoutCheck.BASE_VERSION, LayoutCheck.minApp(LayoutReader.layout(testData("$id.xml")).ok()), id)
+        assertEquals(LayoutCheck.FEATURES["backspace-top"], LayoutCheck.minApp(LayoutReader.layout(testData("expanded-side.xml")).ok()))
+        for (id in boards - "qwerty" - "number" - "expanded-side") assertEquals(LayoutCheck.BASE_VERSION, LayoutCheck.minApp(LayoutReader.layout(testData("$id.xml")).ok()), id)
         val nine = LayoutReader.layout(testData("nine.xml")).ok()
         assertTrue("rows-middle" !in LayoutCheck.features(nine))
     }

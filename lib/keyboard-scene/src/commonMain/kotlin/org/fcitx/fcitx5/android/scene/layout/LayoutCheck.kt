@@ -93,6 +93,7 @@ object LayoutCheck {
         "scroll" to "0.6.3",
         // an older app draws a 锁 that does nothing
         "number-lock" to "0.6.3",
+        "backspace-top" to "0.7.0",
     )
 
     /** Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it). */
@@ -227,7 +228,9 @@ object LayoutCheck {
         val ids = layout.parts.filterIsInstance<Row>().flatMap { r -> r.cells.filter { c -> c.id != null } }.groupBy { it.id }
         if (ids.values.any { cells -> cells.size > 1 && cells.any { it.condition == null } }) add("row-when")
         // an older app fails the whole board on a flag it does not know
-        if (conditions(layout).any { c -> c.anyOf.any { g -> g.any { it.name == "table-lookup" } } }) add("table-lookup")
+        for (flag in listOf("table-lookup", "backspace-top")) {
+            if (conditions(layout).any { c -> c.anyOf.any { g -> g.any { it.name == flag } } }) add(flag)
+        }
         // an older app reads the name as nothing: a dead key, no refusal
         if (actions(layout).any { it.second in COMMANDS_063 }) add("commands-063")
         if (ownCells(layout).any { it is Slot && it.kind == LayoutReader.SCROLL }) add("scroll")
@@ -620,6 +623,7 @@ object LayoutCheck {
             }
         }
         for ((name, input) in inputs) out += Scene("${s.widthDp}dp $name", env(s, false, false, input))
+        if ("backspace-top" in features(layout)) out += Scene("${s.widthDp}dp backspace-top", env(s, false, false, first.copy(backspaceTop = true)))
         return out
     }
 

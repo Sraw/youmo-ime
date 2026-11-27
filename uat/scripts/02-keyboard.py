@@ -1085,3 +1085,46 @@ def kb118(d):
     f = term()
     check(f["text"] == "ls" and f["focused"], f"终端框里 {f['text']!r}，焦点 {f['focused']}")
     return f"多行框选区 {s1}；终端框只提示，框里 {f['text']!r}"
+
+
+SIDE = ("backspace", "page-up", "page-down", "enter")
+
+
+def side_order(d):
+    """展开候选's right column, top to bottom, by scene id"""
+    keys = board_keys(d)
+    if any(i not in keys for i in SIDE):
+        raise Blocked(f"展开候选右边一列缺 {[i for i in SIDE if i not in keys]}")
+    return sorted(SIDE, key=lambda i: keys[i][0][1])
+
+
+def nine_expanded(d):
+    """ni on the nine keys, the candidates expanded; the board's ⌫ before it, as bounds"""
+    bk = board_keys(d).get("backspace")
+    if not bk:
+        raise Blocked("九键上没有 ⌫")
+    tap_key(d, "6", 0.3)
+    tap_key(d, "4", 0.6)
+    script("05-toolbar").ime(d, desc="展开候选词列表")
+    time.sleep(0.6)
+    return bk[0]
+
+
+@case("KB-136", base="B0-九键", visual=True)
+def kb136(d):
+    out = []
+    for turned in (False, True):
+        d.step("横屏" if turned else "竖屏")
+        if turned:
+            d.rotate(1)
+            d.open_page("text")
+            d.clear()
+        board = nine_expanded(d)
+        d.shot("kb", ("横屏" if turned else "竖屏") + "九键展开候选：右边一列 ⌫ 在最上")
+        order = side_order(d)
+        check(order == ["backspace", "page-up", "page-down", "enter"], f"右边一列是 {order}")
+        col = board_keys(d)["backspace"][0]
+        # the same corner: the column's right edge is the board's ⌫'s, give or take the panel's gaps
+        check(abs(col[2] - board[2]) <= board[2] * 0.05, f"⌫ 不在右边：{col}，键盘上的在 {board}")
+        out.append(f"{'横' if turned else '竖'}屏 ⌫ {col}（键盘上 {board}）")
+    return "；".join(out)
