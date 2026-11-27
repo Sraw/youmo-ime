@@ -10,6 +10,7 @@
 //   ticks:         fa-replay --enc E -m M -l list --tick 2.0 [--keep 6] [--segmax 8]
 //   P idx part upto_s now_s enc prefill dec ntok n_suffix final text, then E idx length_s now_s
 //
+// --hot: whole blocks with the list's second field as their hotwords, 「a, b」 or voice-eval's 「热词列表：[a, b]\n」.
 // --no-draft: no draft verification (funasr-cli without FUNASR_SPEC). --abort-test pct: fa_abort from another thread
 // pct% into each item's whole block (by an unaborted run's time) and into a tick; A idx whole_code whole_ms tick_code
 // tick_ms same|DIFFERENT kept|LOST abort_at_ms.
@@ -137,12 +138,29 @@ void ticks(fa_ctx *c, int idx, const std::vector<float> &w, double tick, int kee
     fflush(stdout);
 }
 
-void whole(fa_ctx *c, int idx, const std::vector<float> &w, const char *draft, Totals &tot) {
+// 「a, b」 or 「热词列表：[a, b]\n」 to its words
+std::vector<std::string> hot_list(std::string f) {
+    size_t l = f.find('['), r = f.rfind(']');
+    if (l != std::string::npos && r != std::string::npos && r > l) f = f.substr(l + 1, r - l - 1);
+    std::vector<std::string> out;
+    for (size_t i = 0; i <= f.size();) {
+        size_t j = f.find(", ", i);
+        if (j == std::string::npos) j = f.size();
+        if (j > i) out.push_back(f.substr(i, j - i));
+        i = j + 2;
+    }
+    return out;
+}
+
+void whole(fa_ctx *c, int idx, const std::vector<float> &w, const char *draft, const std::vector<std::string> &hot,
+           Totals &tot) {
     std::vector<char> out(16384);
     fa_stats st{};
+    std::vector<const char *> hp;
+    for (auto &h : hot) hp.push_back(h.c_str());
     auto a = clk::now();
-    int r = fa_decode_whole(c, w.data(), (int)w.size(), draft, nullptr, 0, fa::part_tokens((int64_t)w.size()), out.data(),
-                            (int)out.size(), &st);
+    int r = fa_decode_whole(c, w.data(), (int)w.size(), draft, nullptr, 0, hp.data(), (int)hp.size(),
+                            fa::part_tokens((int64_t)w.size()), out.data(), (int)out.size(), &st);
     double now = w.size() / (double)fa::kRate + secs(a, clk::now());
     if (r < 0) {
         fprintf(stderr, "whole failed %d\n", r);
@@ -166,7 +184,7 @@ void abort_test(fa_ctx *c, int idx, const std::vector<float> &w, int pct) {
     const std::vector<llama_token> part = c->shown;
     bool kept = true;
     auto r0 = clk::now();
-    int rr = fa_decode_whole(c, w.data(), n, nullptr, nullptr, 0, mt, ref.data(), (int)ref.size(), nullptr);
+    int rr = fa_decode_whole(c, w.data(), n, nullptr, nullptr, 0, nullptr, 0, mt, ref.data(), (int)ref.size(), nullptr);
     const auto after = std::chrono::duration_cast<std::chrono::microseconds>((clk::now() - r0) * pct / 100);
     kept &= c->shown == part;
     auto aborted = [&](const std::function<int()> &call) {
@@ -186,9 +204,9 @@ void abort_test(fa_ctx *c, int idx, const std::vector<float> &w, int pct) {
         return r;
     };
     printf("A\t%d\t", idx);
-    aborted([&] { return fa_decode_whole(c, w.data(), n, nullptr, nullptr, 0, mt, out.data(), (int)out.size(), nullptr); });
+    aborted([&] { return fa_decode_whole(c, w.data(), n, nullptr, nullptr, 0, nullptr, 0, mt, out.data(), (int)out.size(), nullptr); });
     kept &= c->shown == part;
-    int r2 = fa_decode_whole(c, w.data(), n, nullptr, nullptr, 0, mt, out.data(), (int)out.size(), nullptr);
+    int r2 = fa_decode_whole(c, w.data(), n, nullptr, nullptr, 0, nullptr, 0, mt, out.data(), (int)out.size(), nullptr);
     bool same = r2 == rr && !memcmp(out.data(), ref.data(), rr > 0 ? rr : 0);
     kept &= c->shown == part;
     // a tick done before the abort fired moves the part on, as it should
@@ -204,7 +222,7 @@ int main(int argc, char **argv) {
     std::string enc, llm, list, drafts;
     int threads = 4, keep = 6, abort_ms = -1;
     double tick = 0, segmax = 999;
-    bool draft = true, rp_enc = true, rp_llm = true;
+    bool draft = true, rp_enc = true, rp_llm = true, hot = false;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto next = [&] { return i + 1 < argc ? argv[++i] : (fprintf(stderr, "%s needs a value\n", a.c_str()), exit(2), ""); };
@@ -217,12 +235,13 @@ int main(int argc, char **argv) {
         else if (a == "--segmax") segmax = atof(next());
         else if (a == "--draft") drafts = next();
         else if (a == "--no-draft") draft = false;
+        else if (a == "--hot") hot = true;
         else if (a == "--no-repack-enc") rp_enc = false;
         else if (a == "--no-repack-llm") rp_llm = false;
         else if (a == "--abort-test") abort_ms = atoi(next());
         else {
             fprintf(stderr, "usage: %s --enc enc.gguf -m llm.gguf -l list [-t 4] [--tick s [--keep 6] [--segmax s]] "
-                            "[--draft tsv] [--no-draft] [--no-repack-enc] [--no-repack-llm] [--abort-test pct]\n", argv[0]);
+                            "[--draft tsv] [--no-draft] [--hot] [--no-repack-enc] [--no-repack-llm] [--abort-test pct]\n", argv[0]);
             return 2;
         }
     }
@@ -244,7 +263,7 @@ int main(int argc, char **argv) {
         // over FA_MAX_SAMPLES: FA_ERROR, not llama.cpp's assert, and the next call unharmed
         std::vector<float> longer(FA_MAX_SAMPLES + 1, 0.0f);
         char o[64];
-        printf("M\t%d\n", fa_decode_whole(c, longer.data(), (int)longer.size(), nullptr, nullptr, 0, 512, o, sizeof o, nullptr));
+        printf("M\t%d\n", fa_decode_whole(c, longer.data(), (int)longer.size(), nullptr, nullptr, 0, nullptr, 0, 512, o, sizeof o, nullptr));
     }
     auto dm = drafts.empty() ? std::map<int, std::string>() : read_drafts(drafts.c_str());
     std::ifstream lf(list);
@@ -262,7 +281,9 @@ int main(int argc, char **argv) {
         else if (tick > 0) ticks(c, idx, w, tick, keep, segmax, tot);
         else {
             auto it = dm.find(idx);
-            whole(c, idx, w, draft && it != dm.end() ? it->second.c_str() : nullptr, tot);
+            size_t tab = line.find('\t');
+            auto words = hot && tab != std::string::npos ? hot_list(line.substr(tab + 1)) : std::vector<std::string>();
+            whole(c, idx, w, draft && it != dm.end() ? it->second.c_str() : nullptr, words, tot);
         }
         fa_part_end(c);
         idx++;

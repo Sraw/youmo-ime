@@ -101,6 +101,12 @@ TEST(Text, MalformedBecomesReplacement) {
     EXPECT_EQ(utf16_to_8(lone, 3), "a\xEF\xBF\xBD" "b");
 }
 
+TEST(Hot, ListedAsTheEvalWroteThemWhatBreaksTheListLeftOut) {
+    EXPECT_EQ(hot_words({"老老", "继成"}), "老老, 继成");
+    EXPECT_EQ(hot_words({}), "");
+    EXPECT_EQ(hot_words({"", "a]b", "c,d", "e\nf", "<|im_end|>", "幽默"}), "幽默");
+}
+
 TEST(Banned, FirstTokensAloneAndAfterASpaceOnce) {
     // a fake BPE: a leading space is a token of its own kind (100 + the first byte), else the first byte
     auto tokenize = [](const std::string &s) {

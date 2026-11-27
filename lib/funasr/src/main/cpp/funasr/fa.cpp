@@ -230,17 +230,22 @@ int32_t fa_tick(fa_ctx *c, const float *pcm, int32_t n, int32_t keep, int32_t ma
 void fa_part_end(fa_ctx *c) { c->shown.clear(); }
 
 int32_t fa_decode_whole(fa_ctx *c, const float *pcm, int32_t n, const char *draft, const char *const *banned,
-                        int32_t n_banned, int32_t max_tokens, char *out, int32_t out_cap, fa_stats *st) {
+                        int32_t n_banned, const char *const *hotwords, int32_t n_hotwords, int32_t max_tokens, char *out,
+                        int32_t out_cap, fa_stats *st) {
     fa_stats s{};
     std::vector<llama_token> dr;
-    std::vector<std::string> phrases;
+    std::vector<std::string> phrases, words;
     for (int i = 0; banned && i < n_banned; i++) phrases.emplace_back(banned[i] ? banned[i] : "");
+    for (int i = 0; hotwords && i < n_hotwords; i++) words.emplace_back(hotwords[i] ? hotwords[i] : "");
     c->llm.banned = fa::banned_starts(phrases, [c](const std::string &s) { return c->llm.tokenize(s, false); });
+    std::string listed = fa::hot_words(words);
+    if (!listed.empty()) c->llm.hot = c->llm.tokenize(listed, false);
     if (draft && c->llm.banned.empty()) dr = c->llm.tokenize(draft, false);
     fa::Gen gen;
     if (n >= fa::kWinLen) {
         int32_t r = run(c, pcm, n, {}, dr, c->whole_k, std::max(4, max_tokens), gen, s);
         c->llm.banned.clear();
+        c->llm.hot.clear();
         if (r < 0) {
             fill(st, s);
             return r;
@@ -248,6 +253,7 @@ int32_t fa_decode_whole(fa_ctx *c, const float *pcm, int32_t n, const char *draf
         s.loop_cut = cut_loop(c, std::string(), gen);
     }
     c->llm.banned.clear();
+    c->llm.hot.clear();
     fill(st, s);
     return put(c->llm.text(gen.tokens), out, out_cap);
 }

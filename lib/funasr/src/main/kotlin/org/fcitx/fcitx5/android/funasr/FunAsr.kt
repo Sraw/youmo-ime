@@ -37,11 +37,16 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
 
     fun partEnd() = nativePartEnd(open())
 
-    /** A whole block; [draft]: what was shown of it, ignored when anything is [banned]. */
+    /**
+     * A whole block; [draft]: what was shown of it, ignored when anything is [banned]; [hotwords]: the user's words it
+     * may hold, put in the prompt.
+     */
     @Suppress("LongParameterList") // fa_decode_whole's own
-    fun decodeWhole(pcm: FloatArray, offset: Int, n: Int, draft: String?, banned: Array<String>, maxTokens: Int): Result {
+    fun decodeWhole(
+        pcm: FloatArray, offset: Int, n: Int, draft: String?, banned: Array<String>, hotwords: Array<String>, maxTokens: Int,
+    ): Result {
         checkRange(pcm, offset, n)
-        return nativeDecodeWhole(open(), pcm, offset, n, draft, banned, maxTokens)
+        return nativeDecodeWhole(open(), pcm, offset, n, draft, banned, hotwords, maxTokens)
     }
 
     /** From any thread: the call under way returns [ABORTED] soon, and so does every later one till [resetAbort]. */
@@ -110,7 +115,8 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
         @JvmStatic
         @Suppress("LongParameterList")
         private external fun nativeDecodeWhole(
-            ptr: Long, pcm: FloatArray, offset: Int, n: Int, draft: String?, banned: Array<String>, maxTokens: Int,
+            ptr: Long, pcm: FloatArray, offset: Int, n: Int, draft: String?, banned: Array<String>, hotwords: Array<String>,
+            maxTokens: Int,
         ): Result
 
         @JvmStatic

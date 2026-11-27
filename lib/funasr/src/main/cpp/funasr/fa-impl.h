@@ -42,6 +42,9 @@ size_t utf8_fit(const char *s, size_t n, size_t cap);
 /* UTF-8 to UTF-16 (malformed bytes as U+FFFD) and back (lone surrogates as U+FFFD). */
 std::u16string utf8_to_16(const std::string &s);
 std::string utf16_to_8(const char16_t *s, size_t n);
+/* The words of the hotword prompt's list, 「a, b」: empty ones and those that would break the list (a bracket, a
+   comma, a newline, a special token's 「<|」) left out. */
+std::string hot_words(const std::vector<std::string> &words);
 /* The tokens a banned phrase may start with: its first alone and after a space (BPE spells 「 damn」 apart from
    「damn」, and the model writes either), each once. */
 template <class Tokenize>
@@ -120,16 +123,20 @@ struct Llm final : Lm {
     llama_context *ctx = nullptr;
     const llama_vocab *vocab = nullptr;
     std::vector<llama_token> pre, suf;
-    bool pre_cached = false;
+    // the hotword prompt around the words' tokens (FunASRNano's context prompt)
+    std::vector<llama_token> hot_head, hot_tail;
+    // the prompt tokens now in the KV from position 0: what of them the next prompt shares is not decoded again
+    std::vector<llama_token> cached;
     int n_past = 0;
-    std::vector<llama_token> banned;
+    std::vector<llama_token> banned, hot;
 
     bool load(const char *path, bool repack, int n_threads, ggml_threadpool_t tp, std::string &err);
     ~Llm() override;
     std::vector<llama_token> tokenize(const std::string &s, bool special) const;
     std::string piece(llama_token t) const;
     std::string text(const std::vector<llama_token> &t) const;
-    /* the fixed prompt (its KV kept between calls) and the audio decoded; llama_decode's code */
+    /* the prompt (the fixed one, or with hot's words) and the audio decoded, the KV of the prompt's part the last
+       one shared kept; llama_decode's code */
     int prompt(const float *embd, int n_aud, int dim);
 
     int decode(const llama_token *t, int n, int first_logits) override;

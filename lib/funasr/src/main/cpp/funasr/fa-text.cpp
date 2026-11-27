@@ -39,6 +39,16 @@ size_t utf8_fit(const char *s, size_t n, size_t cap) {
     return e;
 }
 
+std::string hot_words(const std::vector<std::string> &words) {
+    std::string out;
+    for (const auto &w : words) {
+        if (w.empty() || w.find_first_of("[],\r\n") != std::string::npos || w.find("<|") != std::string::npos) continue;
+        if (!out.empty()) out += ", ";
+        out += w;
+    }
+    return out;
+}
+
 std::u16string utf8_to_16(const std::string &s) {
     std::u16string out;
     out.reserve(s.size());
