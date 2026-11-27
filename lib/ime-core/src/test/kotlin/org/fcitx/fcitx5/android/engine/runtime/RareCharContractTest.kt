@@ -340,9 +340,11 @@ class RareCharContractTest : EnginesFixture() {
         assertEquals(setOf(ext, "大$ext"), e.rareHeld(listOf(ext, "大", "大$ext")))
         // the recognizer's characters, the same list each talk: walked once a choice
         val chars = List(2000) { if (it == 0) ext else "大" }
-        val held = e.rareHeld(chars)
+        val held = e.rareHeld(chars, keep = true)
         assertEquals(setOf(ext), held)
-        assertSame(held, e.rareHeld(chars))
+        // a long list of the user's words read between keeps the characters' walk
+        assertEquals(setOf(ext), e.rareHeld(List(1500) { if (it == 0) ext else "大$it" }))
+        assertSame(held, e.rareHeld(chars, keep = true))
         file = "# youmo-rare-chars 1\non\t0\n"
         e.reload()
         assertEquals(emptySet<String>(), e.rareHeld(chars))

@@ -29,7 +29,7 @@ class EngineBackedHostApi(
     override suspend fun userWordCounts() = engines.userWordCounts()
     override suspend fun sameCodes(texts: List<String>, ims: List<String>) = engines.sameCodes(texts, ims)
     override suspend fun pinyinOf(text: String) = engines.pinyinOf(text)
-    override suspend fun rareHeld(texts: Collection<String>) = engines.rareHeld(texts)
+    override suspend fun rareHeld(texts: Collection<String>, keep: Boolean) = engines.rareHeld(texts, keep)
     override suspend fun rareGrid() = engines.rareGrid()
     override suspend fun voiceAlike(text: String) = engines.voiceAlike(text)
     override suspend fun pinyinsOf(texts: List<String>) = engines.pinyinsOf(texts)

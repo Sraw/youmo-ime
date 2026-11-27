@@ -252,7 +252,7 @@ class Engines(
     /** For the tests. */
     internal val rareMergedWalks: Int get() = words.mergedWalks
 
-    fun rareHeld(texts: Collection<String>): Set<String> = checked { words.rareHeld(texts) }
+    fun rareHeld(texts: Collection<String>, keep: Boolean = false): Set<String> = checked { words.rareHeld(texts, keep) }
 
     fun rareGrid(): RareGrid? = checked { words.rareGrid() }
 
