@@ -127,6 +127,7 @@ class VoiceBlockingTest {
         "at the start no mark leads" to { assertEquals("好吗", VoiceBlocking.deleted("开饭，好吗", blocked)) },
         "every one, the longest first" to { assertEquals("和", VoiceBlocking.deleted("开饭店和开饭", listOf("开饭", "开饭店"))) },
         "the gap leaves one space" to { assertEquals("oh it", VoiceBlocking.deleted("oh damn it", listOf("damn"))) },
+        "the recognizer's spaces inside, as fix finds it" to { assertEquals("这是吗", VoiceBlocking.deleted("这是开 饭吗", blocked)) },
         "nothing to take: as it is" to { assertEquals("你好", VoiceBlocking.deleted("你好", blocked)) },
     )
 
