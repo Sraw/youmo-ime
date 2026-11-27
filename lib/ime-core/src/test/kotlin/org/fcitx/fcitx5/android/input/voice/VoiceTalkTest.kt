@@ -160,4 +160,20 @@ class VoiceTalkTest {
         assertEquals(typed to "", talk.step(typed, typed.length))
         assertEquals(left, talk.rest(raw, raw = true))
     }
+
+    @Test
+    fun whatItGivesOutIsWrittenAsSetWhatItKeepsIsAsHeard() {
+        val writing = VoiceWriting(units = true, own = listOf(VoiceWriting.Rule("微信", "WeChat")))
+        val talk = VoiceTalk(asItGoes = true, writing)
+        assertEquals("" to "吃了50mg", talk.step("吃了50毫克", 0))
+        assertEquals("吃了50mg，" to "发微", talk.step("吃了50毫克，发微", 7))
+        assertEquals("吃了50mg，发WeChat", talk.shown(VoiceLive.Heard("吃了50毫克，发微信", 7)))
+        assertEquals("" to "发WeChat", talk.step("吃了50毫克，发微信", 7))
+        assertEquals("发WeChat给我。", talk.rest("吃了50毫克，发微信给我。"))
+        // the polish failed: what was typed found in the raw text as heard, not as written
+        assertEquals("发WeChat给我", talk.rest("吃了五十毫克发微信给我", raw = true))
+        val holding = VoiceTalk(asItGoes = false, writing)
+        assertEquals("" to "发WeChat", holding.step("发微信", 3))
+        assertEquals("发WeChat。", holding.rest("发微信。"))
+    }
 }

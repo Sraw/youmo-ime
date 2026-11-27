@@ -6,7 +6,7 @@ import os
 import re
 import time
 
-from uat import CLIPS, OUT, PKG, Blocked, Fail, case, check, script
+from uat import CLIPS, OUT, PKG, Blocked, Fail, case, check, home, script
 
 LISTEN, HEARD_NOTHING, PREPARING, SILENT = "正在听…", "没有听清", "准备中…", "麦克风没有声音"
 EV = "voice:语音要导入语音包和 debug 包的片段麦克风（uat.py run 默认导入；--no-voice 时不跑）"
@@ -901,3 +901,68 @@ def vo64(d):
     check(plain(t).startswith("今天") and plain(t).endswith("很好"), f"没听全：「{t}」")
     check("天气" not in t, f"屏蔽「天气」后说「今天天气很好」，框里「{t}」")
     return f"框里「{t}」"
+
+
+WRITING_SWITCH = "单位写成符号"
+
+
+def writing_page(d):
+    """按键 → 语音写法, once it has read its file (its +): the 单位写成符号 switch"""
+    d.hide_keyboard()
+    home(d, "按键", "语音写法")
+    d.wait(lambda s: any(n.cls.endswith("ActionButton") for n in s.app()) or None, timeout=15, step=0.3, what="语音写法页读完（+）")
+    return d.wait(lambda s: next((n for n in s.app() if n.text == WRITING_SWITCH), None), timeout=5, step=0.3, what=WRITING_SWITCH)
+
+
+def writing_units(d, on):
+    sw = writing_page(d)
+    if sw.checked != on:
+        d.tap(sw.c, 0.8)
+        d.wait(lambda s: next((n for n in s.app() if n.text == WRITING_SWITCH and n.checked == on), None), timeout=8,
+               step=0.3, what=f"{WRITING_SWITCH}{'打开' if on else '关上'}")
+    d.back(1.0)
+
+
+def said(d, clip):
+    d.open_page("text")
+    d.clear()
+    shown, t = dictate(d, clip)
+    return shown, t
+
+
+@case("VO-71", base="B0-设置", mutates=True, needs=EV)
+def vo71(d):
+    _, off = said(d, "yao")
+    check("毫克" in off and "mg" not in off, f"单位写成符号关着说「这个药每次吃五十毫克」，框里「{off}」")
+    writing_units(d, True)
+    shown, on = said(d, "yao")
+    check(re.search(r"50mg", on) and "毫克" not in on, f"打开单位写成符号后框里「{on}」，要有「50mg」")
+    # the card and the composing text are written as the field will be
+    check(not any("50毫克" in s for s in shown), f"说的时候显示过「50毫克」：{[s for s in shown if '毫克' in s]}")
+    _, kela = said(d, "kela")
+    check("克拉" in kela and "g拉" not in kela, f"说「买了五克拉的钻石」，框里「{kela}」，「克拉」不换")
+    return f"关「{off}」，开「{on}」，克拉「{kela}」"
+
+
+@case("VO-72", base="B0-设置", mutates=True, needs=EV)
+def vo72(d):
+    words = script("13-words")
+    words.push(d, "voice-writing.txt")
+    writing_page(d)
+    more = d.screen().find(desc="更多选项", where="all")
+    if not more:
+        raise Blocked("语音写法页没有 ⋮")
+    d.tap(more.c, 0.8)
+    d.tap_text("导入", where="all", scroll=False, after=0.3)
+    words.in_picker(d)
+    words.pick_in_download(d, "voice-writing.txt")
+    s = d.wait(lambda s: words.messages(s) and s, timeout=15, step=0.3, what="导入的确认框")
+    asked = "\n".join(words.messages(s))
+    check(asked.startswith("新增 2 条，更新 0 条，跳过 1 行") and "第 3 行" in asked, f"确认框：{asked!r}")
+    words.ok(d)
+    rows = d.wait(lambda s: [t for t in s.texts() if " → " in t] or None, timeout=5, step=0.3, what="导入的两条")
+    check(any(t.startswith("微信 → WeChat") for t in rows) and any(t.startswith("公斤 → kg") and "数字" in t for t in rows), f"列表：{rows}")
+    d.back(1.0)
+    _, t = said(d, "weixin")
+    check("WeChat" in t and "微信" not in t, f"加了「微信 → WeChat」后说「发微信给我」，框里「{t}」")
+    return f"确认框「{asked.splitlines()[0]}」，框里「{t}」"

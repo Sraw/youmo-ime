@@ -7,9 +7,10 @@ package org.fcitx.fcitx5.android.input.voice
 /**
  * What one talk types and when: tap to talk ([asItGoes]) types the settled part as it is said, so the composing
  * text is only the changing tail (an app would take a whole talk as plain text on a switch); holding types all at
- * the end. Each part is cleaned alone, cut after a mark; that can differ from cleaning the whole (accepted).
+ * the end. Each part is cleaned alone, cut after a mark; that can differ from cleaning the whole (accepted). [writing]
+ * goes over all it gives out, never over the heard text it keeps, which the raw text is matched against.
  */
-class VoiceTalk(private val asItGoes: Boolean) {
+class VoiceTalk(private val asItGoes: Boolean, private val writing: VoiceWriting = VoiceWriting.NONE) {
 
     class Step(val type: String, val composing: String)
 
@@ -34,15 +35,18 @@ class VoiceTalk(private val asItGoes: Boolean) {
         if (heard.fallback) halted = true
         val types = asItGoes && !halted && typing
         if (!types || !newlySettled(heard)) {
-            return Step("", if (typed.isEmpty()) heard.text else rest(heard.whole, heard.fallback).orEmpty())
+            return Step("", if (typed.isEmpty()) shown(heard) else rest(heard.whole, heard.fallback).orEmpty())
         }
         val part = heard.whole.substring(typed.length, heard.settled)
         typed = heard.whole.substring(0, heard.settled)
         // a sound alone between two marks (「嗯，」) types nothing, as it would alone
-        val type = VoiceText.clean(part).orEmpty()
+        val type = VoiceText.clean(part)?.let(writing::write).orEmpty()
         if (type.isNotEmpty()) typedAny = true
         return Step(type, rest(heard.whole).orEmpty())
     }
+
+    /** The whole heard text as the card shows it. */
+    fun shown(heard: VoiceLive.Heard): String = writing.write(heard.text)
 
     private fun newlySettled(heard: VoiceLive.Heard) = heard.settled > typed.length && heard.whole.startsWith(typed)
 
@@ -65,7 +69,7 @@ class VoiceTalk(private val asItGoes: Boolean) {
     fun rest(whole: String?, raw: Boolean = false): String? {
         if (whole == null) return null
         val from = (if (raw) afterTypedIn(whole) else null) ?: samePrefix(whole)
-        return VoiceText.clean(whole.substring(from))
+        return VoiceText.clean(whole.substring(from))?.let(writing::write)
     }
 
     // the settled part changed after all (it should not): what differs is typed, not dropped

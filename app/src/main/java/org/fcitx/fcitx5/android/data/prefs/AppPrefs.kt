@@ -280,6 +280,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         // what voice types
         val voiceEndMark = enumList(R.string.voice_end_mark, "voice_end_mark", VoiceEndMark.Auto)
         val voicePausePlayback = switch(R.string.voice_pause_playback, "voice_pause_playback", true, R.string.voice_pause_playback_summary)
+        /** 单位写成符号, on the 语音写法 page (VoiceWritingFragment) with the user's own. */
+        val voiceUnitSymbols = bool("voice_unit_symbols", false)
         val spaceSwipeMoveCursor =
             switch(R.string.space_swipe_move_cursor, "space_swipe_move_cursor", true)
         // set on an input method's page or the shared one, with no UI here

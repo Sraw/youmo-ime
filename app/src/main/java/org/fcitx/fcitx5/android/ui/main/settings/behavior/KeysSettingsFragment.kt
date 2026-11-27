@@ -57,16 +57,28 @@ class KeysSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().ke
         })
     }
 
-    // under the voice rows: which voice pack runs them; the 资源包 page to change it
+    // under the voice rows: 语音写法, then which voice pack runs them, the 资源包 page to change it
     private fun voiceLine(screen: PreferenceScreen) {
         val after = screen.findPreference<Preference>(AppPrefs.getInstance().keyboard.voicePausePlayback.key) ?: return
         val at = after.order
-        for (i in 0 until screen.preferenceCount) screen.getPreference(i).let { if (it.order > at) it.order++ }
+        for (i in 0 until screen.preferenceCount) screen.getPreference(i).let { if (it.order > at) it.order += 2 }
         screen.addPreference(Preference(requireContext()).apply {
             isIconSpaceReserved = false
             isSingleLineTitle = false
             isPersistent = false
             order = at + 1
+            setTitle(R.string.voice_writing)
+            setSummary(R.string.voice_writing_summary)
+            setOnPreferenceClickListener {
+                navigateWithAnim(SettingsRoute.VoiceWriting)
+                true
+            }
+        })
+        screen.addPreference(Preference(requireContext()).apply {
+            isIconSpaceReserved = false
+            isSingleLineTitle = false
+            isPersistent = false
+            order = at + 2
             setTitle(R.string.voice_engine)
             setOnPreferenceClickListener {
                 navigateWithAnim(SettingsRoute.Packs)

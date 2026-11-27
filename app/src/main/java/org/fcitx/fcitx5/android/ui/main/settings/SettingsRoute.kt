@@ -141,6 +141,9 @@ sealed class SettingsRoute : Parcelable {
 
     @Serializable
     data object ToolbarButtons : SettingsRoute()
+
+    @Serializable
+    data object VoiceWriting : SettingsRoute()
     @Serializable
     data object Search : SettingsRoute()
 
@@ -209,6 +212,9 @@ sealed class SettingsRoute : Parcelable {
             }
             fragment<ToolbarButtonsFragment, ToolbarButtons> {
                 label = ctx.getString(R.string.toolbar_buttons)
+            }
+            fragment<VoiceWritingFragment, VoiceWriting> {
+                label = ctx.getString(R.string.voice_writing)
             }
             fragment<AddressSettingsFragment, Addresses> {
                 label = ctx.getString(R.string.address_suggestions)
