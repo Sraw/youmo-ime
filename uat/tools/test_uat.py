@@ -706,6 +706,29 @@ class JvmTest(unittest.TestCase):
         self.assertTrue(why.startswith(uat.ELSEWHERE["voice"]), why)
         self.assertIsNone(c.unmet(SimpleNamespace(voice=True)))
 
+    def test_the_enhanced_packs_cases_run_only_with_it_and_the_basic_packs_not_with_it(self):
+        fun, basic = case("VO-60", "voicefun:x"), case("VO-02", "voice:x")
+        with_fun, with_basic = SimpleNamespace(voice=False, voice_fun=True), SimpleNamespace(voice=True, voice_fun=False)
+        self.assertEqual("voicefun", uat.place(fun.needs))
+        self.assertIsNone(fun.unmet(with_fun))
+        state, why = fun.unmet(with_basic)
+        self.assertEqual(uat.Elsewhere, state)
+        self.assertIn("--voice-fun", why)
+        state, why = basic.unmet(with_fun)
+        self.assertEqual(uat.Elsewhere, state)
+        self.assertIn("增强语音包", why)
+        self.assertIsNone(basic.unmet(with_basic))
+
+    def test_a_device_with_the_enhanced_pack_is_not_one_with_the_basic(self):
+        was = uat.BUILD
+        uat.BUILD = "debug"
+        try:
+            d = uat.Device("5556", voice=True, voice_fun=True)
+            self.assertEqual((False, True), (d.voice, d.voice_fun))
+            self.assertEqual((True, False), (uat.Device("5556").voice, uat.Device("5556").voice_fun))
+        finally:
+            uat.BUILD = was
+
     def test_sdk_versions_sort_as_numbers_a_pre_release_before_its_release(self):
         self.assertEqual("36.1.0", max(["9.0.0", "36.1.0", "36.0.0"], key=uat.version_key))
         self.assertEqual("android-36", max(["android-9", "android-36"], key=uat.version_key))
