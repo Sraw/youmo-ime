@@ -221,6 +221,7 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 | `needs=` | 在哪跑 | 例子 |
 |---|---|---|
 | `voice:…` | 导入了语音包的 debug 包（默认就是；`--no-voice` 时、发布包上在别处跑：发布包没有片段麦克风） | 12 语音 |
+| `voicefun:…` | 导入了增强语音包的 debug 包（`uat.py run --voice-fun`；这时 `voice:` 的基础包用例在别处跑） | 12 语音 |
 | `release:…` | 发版时手动（要上一版正式包或两个版本的包） | PR-13、PR-14、PR-35、PR-36、PR-37、PR-38、TBL-43、WD-14v、QU-20、ST-82、ST-85、TB-76、PR-71、ST-226、ST-229、ST-232 |
 | `release,scripted:…` | 发版时用发布包脚本跑（`UAT_BUILD=release` 时脚本照跑，平时不跑；要雾凇拼音，一条三四分钟） | WD-14d、WD-14h、TBL-12c |
 | `manual:…` | 真机或手工 | HK-03a、HK-03b、HK-30、HK-33、MN-13、SET-11、ST-56、ST-57、ST-58、QU-24、ST-68、ST-69、ST-70、ST-73、ST-74、TB-53、VO-37、ST-75、ST-76、ST-77、ST-78、ST-79、ST-80、ST-81、TB-46a、PR-51、ST-83、ST-84、ST-86、ST-87、ST-88、ST-89、ST-91、ST-92、ST-93、ST-94、ST-102、ST-103、KB-84、ST-111、WD-49、PR-52a、ST-116、KB-88、VO-40、PY-121a、LC-33、ST-131、ST-141、ST-189、ST-190、PY-156、ST-224、VO-60、VO-61、VO-64、ST-230、ST-231、ST-233、ST-234、ST-235、ST-236 |
@@ -228,7 +229,7 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 
 `skip:…`／`block:…` 只留给别的原因，记"跳过"／"阻塞"。
 
-现在共 1219 条（P0 153、P1 917、P2 149）：模拟器上跑 230 条（其中 176 条在 JVM 上也断言，设备上留作冒烟或照跑），在别处跑 989 条（JVM 865、发版时 23、真机或手工 79、语音 22）。
+现在共 1220 条（P0 153、P1 918、P2 149）：模拟器上跑 230 条（其中 176 条在 JVM 上也断言，设备上留作冒烟或照跑），在别处跑 990 条（JVM 866、发版时 23、真机或手工 76、语音 22、增强语音 3）。
 
 （2026-11 从 redroid 搬到模拟器时 `needs=` 改了两处：原来的 `emu:` 去掉，实体键盘用例不再单独跑；`release,redroid:` 改名 `release,scripted:`，意思不变：发版时脚本跑。）
 
@@ -299,7 +300,7 @@ uat/tools/uat.py jvm                             # 读 JUnit 结果，按编号�
 ## 实体键盘和语音
 
 实体键盘（17）的用例和别的用例一起跑：基线 `B0-实体` 用 `uat/tools/emu-keyboard.sh` 插上一个 uinput USB 键盘（Android 10 没有 `uinput` 命令，脚本改用 `hid` 命令，插的是同一个键盘），
-别的基线拔掉。语音（12）要导入语音包（运行器默认导入；`--no-voice` 只导文字包，语音用例单列为"在别处跑"）。
+别的基线拔掉。语音（12）要导入语音包（运行器默认导入；`--no-voice` 只导文字包，语音用例单列为"在别处跑"；`--voice-fun` 导增强语音包，跑 VO-60、61、64，基础包的语音用例在别处跑）。
 语音片段（`uat/tools/voice-clips.py` 合成，在 `dev/uat-out/voice-clips/`，不进 git）由 debug 包的「片段麦克风」
 （`VoiceClipMic`）当作麦克风读到的声音（`Device.say`）：先 `content write` 写进 App 的 files，再
 `content call --uri content://<包名>.voiceclip --method queue --arg a.wav,800,b.wav` 排队（数字是停顿毫秒；`on` 打开但不排、

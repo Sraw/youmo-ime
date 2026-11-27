@@ -5,10 +5,11 @@
                                    from its snapshot "clean", read-only: every up a clean device
   uat.py emu-up | emu-down         the same on 5554 (the first)
   uat.py up --count N|auto          N emulators (auto: as many as memory allows) on free even ports
-  uat.py run [--areas 14,06] [--ids ST-01,PY-02] [--devices 5554,5556|auto] [--no-voice]
+  uat.py run [--areas 14,06] [--ids ST-01,PY-02] [--devices 5554,5556|auto] [--no-voice | --voice-fun]
                                    auto: start as many as memory allows, split the run, bring them down;
                                    the resource packs (app/build/packs: ./gradlew :app:packs) imported
-                                   first, the voice pack too unless --no-voice
+                                   first, the voice pack too unless --no-voice; --voice-fun: the enhanced one
+                                   instead, its cases run (needs=voicefun:), the basic pack's elsewhere
   uat.py packs [--port P] [--no-voice | --voice-fun]  the packs imported into the app on emulator-P (installed);
                                    --voice-fun: the enhanced voice pack (:app:packVoiceFunPack) in the voice slot
   uat.py mark <run> <id> 通过|失败 [note]
@@ -244,9 +245,9 @@ class Elsewhere(Exception):
 
 
 # kinds that name where a case runs instead, in place()'s order; unmet, tally and counts_line read it
-ELSEWHERE = {"jvm": "JVM", "release": "发版时", "manual": "真机或手工", "voice": "语音"}
+ELSEWHERE = {"jvm": "JVM", "release": "发版时", "manual": "真机或手工", "voice": "语音", "voicefun": "增强语音"}
 # an ELSEWHERE kind that runs on this device after all; release,scripted only when UAT_BUILD=release
-RUNS_HERE = {"voice": lambda d, kinds: d.voice,
+RUNS_HERE = {"voice": lambda d, kinds: d.voice, "voicefun": lambda d, kinds: getattr(d, "voice_fun", False),
              "release": lambda d, kinds: "scripted" in kinds and BUILD == "release"}
 # what a case in the .md with no script is registered as: tally reports each
 NO_SCRIPT = "block:没有脚本"
@@ -286,7 +287,11 @@ class Case:
             if k not in kinds or RUNS_HERE.get(k, lambda d, kinds: False)(d, kinds):
                 continue
             if k == "voice":
-                why = "正式包没有录音片段麦克风" if BUILD == "release" else "这次没导入语音包（--no-voice）"
+                why = ("正式包没有录音片段麦克风" if BUILD == "release" else
+                       "这次导入的是增强语音包（--voice-fun）" if getattr(d, "voice_fun", False) else "这次没导入语音包（--no-voice）")
+                return Elsewhere, f"{ELSEWHERE[k]}：{why}"
+            if k == "voicefun":
+                why = "正式包没有录音片段麦克风" if BUILD == "release" else "这次没导入增强语音包（uat.py run --voice-fun）"
                 return Elsewhere, f"{ELSEWHERE[k]}：{why}"
             if k == "release":
                 where = "发版时脚本跑（UAT_BUILD=release）" if "scripted" in kinds else "发版时手动"
@@ -545,10 +550,12 @@ def build_dumper():
 
 
 class Device:
-    def __init__(self, port, run=None, voice=True):
+    def __init__(self, port, run=None, voice=True, voice_fun=False):
         self.port = str(port)
-        # the voice pack imported, the clip microphone there (a debug build): the voice cases run here
-        self.voice = voice and BUILD == "debug"
+        # the voice pack imported, the clip microphone there (a debug build): the voice cases run here; the basic
+        # pack's or, voice_fun, the enhanced one's (each pack's cases only with it)
+        self.voice_fun = voice_fun and BUILD == "debug"
+        self.voice = voice and not voice_fun and BUILD == "debug"
         self.serial = f"emulator-{self.port}"
         self._clips_in = set()   # the clips Device.say has written into the app's files
         self.run = run
@@ -1780,7 +1787,7 @@ def reset(d, base, page):
     plug(d, base)
     # the microphone allowed again on every baseline (VO-01 revokes it itself)
     d.sh(f"pm grant {PKG} android.permission.RECORD_AUDIO 2>/dev/null")
-    if d.voice:
+    if d.voice or d.voice_fun:
         d.clip_mic()   # what the talks hear: Device.say's clips (the emulator runs with no audio)
     d.open_page("text")   # the engine's first load is waited for on the letters
     ime_ready(d)
@@ -2298,7 +2305,7 @@ class Scheduler:
     remaining state-changing cases from the tail of a group in progress (each needs a reset anyway).
     The heavy cases come after all of it, one at a time, each once no other device runs anything"""
 
-    def __init__(self, cases, run, ports, voice=True):
+    def __init__(self, cases, run, ports, voice=True, voice_fun=False):
         groups = {}
         for c in cases:
             if not c.heavy or not c.heavy_here():
@@ -2311,7 +2318,7 @@ class Scheduler:
         self.active = []
         self.busy = set()   # the ports running a group now
         self.lock = threading.Condition()
-        self.run, self.ports, self.voice = run, ports, voice
+        self.run, self.ports, self.voice, self.voice_fun = run, ports, voice, voice_fun
 
     def next_group(self, port=None):
         with self.lock:
@@ -2350,7 +2357,7 @@ class Scheduler:
             return g.pop(0) if g else None
 
     def device_loop(self, port):
-        d = Device(port, self.run, self.voice)
+        d = Device(port, self.run, self.voice, self.voice_fun)
         try:
             if not d.start_dumper():
                 d.stop_dumper()   # falls back to `uiautomator dump`
@@ -3072,6 +3079,7 @@ def down_all(ports):
 
 def run_on(a, cases, ports):
     global HTTP_PORT
+    fun = getattr(a, "voice_fun", False) and BUILD == "debug"
     HTTP_PORT = HTTP_PORT or http_port(ports[0])
     if BUILD != "debug":
         # checked before any device starts: a missing pack's exit on a device's thread would end it unrecorded
@@ -3085,7 +3093,7 @@ def run_on(a, cases, ports):
         d.sh(f"rm -f {GATE_MARK}")
         need_root(d)   # one started by hand
         # the voice pack only where it is used; a release run's packs come with each reset (clear_keeping_packs)
-        install(d, not a.no_voice and BUILD == "debug", packs=BUILD == "debug")
+        install(d, not a.no_voice and BUILD == "debug", packs=BUILD == "debug", voice_fun=fun)
         d.adb("reverse", "tcp:8000", f"tcp:{HTTP_PORT}", check=True)
     ver = version(Device(ports[0]))
     name = run_name(datetime.date.today(), ver, AVD)
@@ -3096,7 +3104,7 @@ def run_on(a, cases, ports):
     server = start_server()
     t0 = time.time()
     try:
-        sch = Scheduler(cases, run, ports, not a.no_voice)
+        sch = Scheduler(cases, run, ports, not a.no_voice, fun)
         threads = [threading.Thread(target=sch.device_loop, args=(p,)) for p in ports]
         for t in threads:
             t.start()
@@ -3395,7 +3403,10 @@ def main():
     r.add_argument("--areas")
     r.add_argument("--ids")
     r.add_argument("--devices", default=",".join(PORTS))
-    r.add_argument("--no-voice", action="store_true", help="the voice pack not imported: the voice cases elsewhere")
+    r_voice = r.add_mutually_exclusive_group()
+    r_voice.add_argument("--no-voice", action="store_true", help="the voice pack not imported: the voice cases elsewhere")
+    r_voice.add_argument("--voice-fun", action="store_true",
+                         help="the enhanced voice pack imported instead: its cases (VO-60, 61, 64) run, the basic pack's elsewhere")
     pk = sub.add_parser("packs")
     pk.add_argument("--port", default=PORTS[1])
     pk_voice = pk.add_mutually_exclusive_group()
