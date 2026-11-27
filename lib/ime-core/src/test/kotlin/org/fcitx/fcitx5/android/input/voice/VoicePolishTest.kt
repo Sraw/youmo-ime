@@ -308,18 +308,13 @@ class VoicePolishTest {
             "a word of two same characters said again: kept" to {
                 assertEquals("我妈妈说明天我们去看妈妈吧", guarded("我妈妈说明天我们去看妈妈吧", "          ^^ "))
             },
-            "a filler deleted both times: both go" to {
-                assertEquals("我想问一下明天几点开会", guarded("那个我想问一下那个明天几点开会", "^^     ^^      "))
+            // the copy before deleted too still keeps it: 就是, 然后 said again are more often meant than not (measured on blk12)
+            "a word deleted both times: the second kept" to {
+                assertEquals("我想问一下那个明天几点开会", guarded("那个我想问一下那个明天几点开会", "^^     ^^      "))
             },
             "A not A: kept" to { assertEquals("你喜欢不喜欢", guarded("你喜欢不喜欢", "    ^^")) },
             "only a sound between: goes" to { assertEquals("我们嗯去", guarded("我们嗯我们去", "   ^^ ")) },
         )
-        // the copy before is the lead's, deleted there: goes
-        val lead = codePoints("那个我想问一下")
-        val text = codePoints("那个明天")
-        val op = intArrayOf(VoicePolishTags.DEL, VoicePolishTags.DEL, 0, 0)
-        tags.guarded(text, op, IntArray(text.size), lead = lead, leadOp = IntArray(lead.size) { if (it < 2) VoicePolishTags.DEL else 0 })
-        assertEquals("明天", tags.apply(text, op, IntArray(text.size)))
         // the first copy before the window the second is tagged in: still found
         val raw = "好".repeat(26) + "可能有两三种可能吧" + "好".repeat(40)
         val ba = "吧".codePointAt(0)

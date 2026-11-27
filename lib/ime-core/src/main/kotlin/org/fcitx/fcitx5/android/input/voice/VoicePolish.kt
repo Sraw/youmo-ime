@@ -122,7 +122,7 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
      * nothing inside an [IDIOMS] entry or one of [words] is a number, nor characters next to ASCII digits. Applied by
      * [VoicePolishStream], not in [apply] (which is tags.py to the letter). A deleted run of Chinese said once before
      * within [REPEAT_BACK] characters, not beside itself, is kept ([saidApart]). [lead]: the text before [text], so an
-     * idiom or a repeat cut by a window's start is found; [leadOp], its labels.
+     * idiom or a repeat cut by a window's start is found.
      */
     fun guarded(
         text: IntArray,
@@ -131,23 +131,21 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
         num: IntArray? = null,
         lead: IntArray = IntArray(0),
         words: List<IntArray> = emptyList(),
-        leadOp: IntArray = IntArray(lead.size),
     ) {
         for (i in text.indices) {
             if (text[i] < 0x80 && Character.isLetter(text[i])) op[i] = KEEP
             if (text[i] in STOPS) after[i] = 0
             if (op[i] == DEL && (text[i] in NUMBER_CHARS || isDigit(text[i]))) op[i] = KEEP
         }
-        keepRepeatsApart(text, op, lead, leadOp)
+        keepRepeatsApart(text, op, lead)
         if (num == null) return
         for (span in idioms(lead + text, IDIOM_CODES + words)) for (i in span) if (i >= lead.size) num[i - lead.size] = 0
         besideDigits(text, num, lead)
     }
 
     // the tagger deletes a word said again further on as a stutter (「可能有两三种可能吧」 lost its second 可能)
-    private fun keepRepeatsApart(text: IntArray, op: IntArray, lead: IntArray, leadOp: IntArray) {
+    private fun keepRepeatsApart(text: IntArray, op: IntArray, lead: IntArray) {
         val all = lead + text
-        val kept = { k: Int -> (if (k < lead.size) leadOp[k] else op[k - lead.size]) != DEL }
         var i = 0
         while (i < text.size) {
             if (op[i] != DEL) {
@@ -156,7 +154,7 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
             }
             var j = i
             while (j < text.size && op[j] == DEL) j++
-            if (saidApart(all, kept, lead.size + i, lead.size + j)) op.fill(KEEP, i, j)
+            if (saidApart(all, lead.size + i, lead.size + j)) op.fill(KEEP, i, j)
             i = j
         }
     }
@@ -164,11 +162,11 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
     // [from, to) of [all] is Chinese, no sound alone, written within REPEAT_BACK before it (a filler deleted both times
     // was not) with more than sounds between (「喜欢不喜欢」), and not beside a copy of itself: a run inside two copies side
     // by side (「我们我们」, 「平平台」, 「不能不能」 less one 不) is a stutter still, a word made of two (「妈妈」) is not
-    private fun saidApart(all: IntArray, kept: (Int) -> Boolean, from: Int, to: Int): Boolean {
+    private fun saidApart(all: IntArray, from: Int, to: Int): Boolean {
         val n = to - from
         if ((from until to).any { !isHan(all[it]) } || (from until to).all { all[it] in SOUNDS }) return false
         val earlier = (maxOf(0, from - REPEAT_BACK - n)..from - n - 1).any { s ->
-            same(all, s, from, n) && (s until s + n).all(kept) && (s + n until from).any { all[it] !in SOUNDS }
+            same(all, s, from, n) && (s + n until from).any { all[it] !in SOUNDS }
         }
         if (!earlier) return false
         if (from >= n && same(all, from - n, from, n)) return false
@@ -542,7 +540,7 @@ class VoicePolishStream(
             val longest = maxOf(VoicePolishTags.IDIOM_LONGEST, numbered.maxOfOrNull { it.size } ?: 0)
             val back = maxOf(longest - 1, REPEAT_LEAD)
             val leadFrom = maxOf(0, start - back)
-            tags.guarded(part, op, after, num, text.copyOfRange(leadFrom, start), numbered, seenOp.copyOfRange(leadFrom, start))
+            tags.guarded(part, op, after, num, text.copyOfRange(leadFrom, start), numbered)
         }
         op.copyInto(seenOp, frozen, frozen - start, op.size)
         after.copyInto(seenAfter, frozen, frozen - start, after.size)
