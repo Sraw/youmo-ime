@@ -168,6 +168,21 @@ class FunTalkTest {
     }
 
     @Test
+    fun `a whole block is told the user's words by what was heard of it, a second try by its first's text`() {
+        val heard = ArrayList<String>()
+        val sim = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }, hotwords = { heard += it; listOf("徐婧") }).speech(3.0).silence(2.0).run()
+        assertEquals(listOf("徐婧"), sim.kinds('W').single().hotwords)
+        assertEquals(listOf("片0-30|"), heard)
+        val bad = "坏词"
+        val blocked = FunBlocked { if (bad in it) Fix.Redecode(listOf(bad), it) else Fix.Clean(it) }
+        val asked = ArrayList<String>()
+        FunSim(blocked = blocked, tickCost = { _, _ -> 100 }, wholeCost = { 50 }, hotwords = { asked += it; emptyList() }).apply {
+            say = { kind, _, _, banned -> if (kind != 'W') "嗯" else if (banned.isEmpty()) "有个坏词" else "有个怀此" }
+        }.speech(1.0).silence(2.0).run()
+        assertEquals(listOf("嗯", "有个"), asked)
+    }
+
+    @Test
     fun `a blocked phrase is written another way, else recognized again without it, else taken out`() {
         val bad = "坏词"
         val blocked = FunBlocked { if (bad in it) Fix.Redecode(listOf(bad), it) else Fix.Clean(it.replace("怀", "槐")) }
@@ -348,7 +363,7 @@ class FunTalkTest {
     private class Instant : FunRecognizer {
         override fun tick(audio: FloatArray, from: Int, n: Int, final: Boolean) = FunResult(if (final) "片" else "听", 0, false)
         override fun partEnd() = Unit
-        override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>) = FunResult("整句", 0, false)
+        override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>, hotwords: List<String>) = FunResult("整句", 0, false)
         override fun abort() = Unit
         override fun resetAbort() = Unit
     }

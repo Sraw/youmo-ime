@@ -20,7 +20,7 @@ class SlowedRecognizerTest {
             partEnds++
         }
 
-        override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>) = FunResult("w", 200, true)
+        override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>, hotwords: List<String>) = FunResult("w", 200, true)
         var resets = 0
         override fun abort() {
             aborts++
@@ -53,7 +53,7 @@ class SlowedRecognizerTest {
             slowed.abort()
         }.start()
         val start = System.nanoTime()
-        assertNull(slowed.whole(FloatArray(0), 0, 0, null, emptyList()))
+        assertNull(slowed.whole(FloatArray(0), 0, 0, null, emptyList(), emptyList()))
         assertTrue(System.nanoTime() - start < 10_000_000_000)
         assertEquals(1, inner.aborts)
         // the abort holds till reset, as the runtime's does
@@ -62,7 +62,7 @@ class SlowedRecognizerTest {
         assertEquals(1, inner.resets)
         // the same one runs again: 20 ms slowed to 2 s
         assertNotNull(slowed.tick(FloatArray(0), 0, 0, false))
-        val quick = SlowedRecognizer(inner, 1.0).whole(FloatArray(0), 0, 0, null, emptyList())!!
+        val quick = SlowedRecognizer(inner, 1.0).whole(FloatArray(0), 0, 0, null, emptyList(), emptyList())!!
         assertEquals(200L, quick.ms)
         assertTrue(quick.hitCap)
     }

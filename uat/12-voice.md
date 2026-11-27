@@ -250,7 +250,7 @@
 
 ### VO-38 [P1] 同音的字换成你的词
 <!-- learning: 060-voice-userdict.md；用户 2026-11-10 定「同意你语音的方案」 -->
-- **前提**：B0-设置（导入了语音包），在 **词库与短语 → 用户词库** 里手动加「徐婧」（拼音 xu jing）、「攻势」（拼音 gong shi）和「方方」（拼音 fang fang）。
+- **前提**：B0-设置（导入了基础语音包；增强语音包不做同音替换，见 VO-66），在 **词库与短语 → 用户词库** 里手动加「徐婧」（拼音 xu jing）、「攻势」（拼音 gong shi）和「方方」（拼音 fang fang）。
 - **操作**：回测试页，按住空格说"麻烦你去找一下徐婧"，松开；删光，再说"许静来了"；删光，再说"推导这个公式"；删光，再说"敌人的攻势很猛"；删光，再说"我想芳芳"。
 - **预期**：第一次框里是「麻烦你去找一下徐婧」（没加时是「徐静」；说的时候显示的也已是「徐婧」）；第二次仍是「许静来了」（声调不同不换）；第三次仍是「推导这个公式」（换了整句说不通，不换）；第四次是「敌人的攻势很猛」（加了热词，识别器通常直接听成「攻势」；听成「公式」时换成「攻势」由 uatTest `VoiceRememberUatTest` 和 `EnginesVoiceEditsTest` 管，设备上这一步测不到换）；第五次是「我想方方」，不多写成「方方方方」。换不换由拼音引擎的语言模型看整句定，你的词加分：手动加的多加，打字学到的少加。在五笔等码表里点「记住」记下的词语音不用：不当热词，不会把听到的换成它，改了它也不问要不要记住；但它算你自己打过的词，语音不把它换成别的（五笔记住了「徐静」时，说「徐静来了」仍是「徐静来了」，不换成手动加的「徐婧」）（只在 JVM 上断言）。
 - **JVM**：`VoiceHomophonesTest`（读音带声调逐字相同、学到的词打过 3 次以上、自己的词不换、更长的词里不换（`lib/ime-core` 的确定链）；按来源加分、几处一起换的组合最多 16 种（再多的位置照听到的写、不换）、换出屏蔽的词不换、「总是换」的词直接换；码表记住的词不当替换的目标、但自己不被换：`VoiceHomophonesTest.what reads as a word of the user's becomes it, but where the dictionary or their own words say otherwise` 的「a word a table remembered is never put in」「yet it is the user's own word, never replaced」两行）、`VoiceHotwordsTest.aWordATableRememberedIsNoHotword`（码表记住的词不当热词，拼音里同样的字照旧）、`EnginesVoiceEditsTest.a word a table remembered is not asked about, yet voice keeps it as the user's own`（码表记住的词不进「记住」的判断，被它保护的地方改了也不问）、`EngineAssetsHomophonesTest`（真数据：学到的「攻势」比「公式」低 1.3 不换，手动加的换）、`VoiceChoiceTest`（只看重排挑出的那段，前文是上一段；引擎没答或超时照原样；说的时候显示的不等引擎：同一处前后几个字不变只问一次，只问最新的，答回来时还是那段才显示，出错后这一次说话不再问）、ime-eval uatTest `VoiceRememberUatTest`（app 的真数据：「莉莉」换成加了的「丽丽」；「她长得亭亭玉立」不换成「婷婷」；「推导这个公式」不换、「敌人的公式很猛」换成「攻势」）；叠字热词不多写：`lib/sherpa-onnx/host-test.sh` 的 `ContextGraph.APhraseAgainRightAfterItselfGainsNothing`（紧接着又一遍的热词不再加分）；模拟器上（导入了语音包）也跑一遍。
@@ -284,9 +284,9 @@
 
 ### VO-43 [P1] 这些改法不问
 - **前提**：B0-语音。
-- **操作**：语音打出「徐静」后分别：重打成「许静」（声调不同）、「徐婧婧」（字数不同）；语音打出「徐静蕾」「和瑞典」后把「徐静」改「徐婧」、「和瑞」改「何芮」；用码表（五笔）、联想、粘贴打进去；打进标点或数字；只删不打。
-- **预期**：都不问「记住」。只问点了以后语音真会换的词：读音（连声调）逐字一样、两个字以上、加了以后语音在改的那一处真会把听到的那段换成它（词库里的常见词也可能换：「敌人的公式很猛」改「攻势」要问；在更长的词里、跟前面或后面的字连成常见词的不换，所以不问）。加了语音在那一处也不会换的（「推导这个公式」改「攻势」），问的是「以后总是换」（VO-59）。打进来的不是汉字（标点、数字）就不再跟着看。
-- **JVM**：ime-core `VoiceEditsTest.what is not asked about`（声调不同、字数不同、听到的就是你的词、只删不打、打的不是汉字……一张表）、`VoiceEditsTest.the word to ask about`（问的词和拼音按每个字共有的带调读音）、`VoiceEditsTest.typed by what is no word typed, the window ends (Q5)`（码表、联想、粘贴打的不算，窗口结束）、`EnginesVoiceEditsTest.nothing is followed where nothing would be learned`（真数据的声调不同不问）、ime-eval uatTest `VoiceRememberUatTest.aNameTypedAgainIsAskedAboutCommonOrNot`（app 的真数据，全拼、连句号删、九键、手写四种改法：「丹丹」改「单单」问；「莉莉」是词库里的常见词，改「丽丽」也问，加了「丽丽」（手动加的、学到的都一样）语音把「莉莉」换成它；「徐静蕾」里的「徐静」、「和瑞典」里的「和瑞」不换）；设备上不跑。
+- **操作**：语音打出「徐静」后分别：重打成「许金」（拼音不同）、「徐婧婧」（字数不同）；语音打出「徐静蕾」「和瑞典」后把「徐静」改「徐婧」、「和瑞」改「何芮」；用码表（五笔）、联想、粘贴打进去；打进标点或数字；只删不打。
+- **预期**：都不问「记住」。只问点了以后语音真会换的词：拼音逐字一样（声调不同的见 VO-67）、两个字以上、加了以后语音在改的那一处真会把听到的那段换成它（词库里的常见词也可能换：「敌人的公式很猛」改「攻势」要问；在更长的词里、跟前面或后面的字连成常见词的不换，所以不问）。加了语音在那一处也不会换的（「推导这个公式」改「攻势」），问的是「以后总是换」（VO-59）。打进来的不是汉字（标点、数字）就不再跟着看。
+- **JVM**：ime-core `VoiceEditsTest.what is not asked about`（拼音不同、字数不同、听到的就是你的词、只删不打、打的不是汉字……一张表）、`VoiceEditsTest.the word to ask about`（问的词和拼音按每个字共有的带调读音）、`VoiceEditsTest.typed by what is no word typed, the window ends (Q5)`（码表、联想、粘贴打的不算，窗口结束）、`EnginesVoiceEditsTest.nothing is followed where nothing would be learned`（真数据的拼音不同不问、声调不同问）、ime-eval uatTest `VoiceRememberUatTest.aNameTypedAgainIsAskedAboutCommonOrNot`（app 的真数据，全拼、连句号删、九键、手写四种改法：「丹丹」改「单单」问；「莉莉」是词库里的常见词，改「丽丽」也问，加了「丽丽」（手动加的、学到的都一样）语音把「莉莉」换成它；「徐静蕾」里的「徐静」、「和瑞典」里的「和瑞」不换）；设备上不跑。
 
 ### VO-44 [P2] 同一处改两次：点了记住换掉上一次加的
 - **前提**：B0-语音。
@@ -427,3 +427,27 @@
 - **操作**：长按空格不松手，看语音卡片的状态行和麦克风那块的波形，直到状态行变成"正在听…"，说"今天天气很好"，松开。再点工具栏麦克风做一遍（冷启动重来）。设置里打开 **关闭动画** 再做一遍。
 - **预期**：模型读进来之前状态行是"加载中…"，波形处有一个亮条从左往右走（颜色跟卡片主题的麦克风颜色），**不显示"正在听…"**，也不振动；模型读完、麦克风也开了，才变成"正在听…"并短振一下，这时开始说。上屏「今天天气很好」。关闭动画时波形不动，只有"加载中…"文字。增强包的「手机有点热…」「识别跟不上…」提示出了以后，点麦克风说话时也一直留在状态行上，不被"正在听…"或"麦克风没有声音"盖掉。模型已经在内存里时不出现"加载中…"。
 - **JVM**：ime-core `VoiceCardStatusTest`（状态行的先后：取消 > 提示 > 麦克风没有声音 > 加载中 > 正在听 > 准备中；只在模型和麦克风都好了才振一次）、app `VoiceFunUatTest.whileTheModelsLoadTheCardSaysLoadingThenListening`（按住的卡片）、`VoiceTapUatTest.theTappedCardSaysLoadingTillTheModelsAreInAndKeepsANotice`（点麦克风的卡片，提示留着）；模拟器上 `uat.py packs --voice-fun` 后冷启动第一次用语音截图。
+
+### VO-66 [P1] 增强语音包：你的词告诉模型，同音替换只剩「总是换」
+- **前提**：同 VO-60；用户词库里手动加「徐婧」（xu jing）、「攻势」（gong shi），另加「何芮」（he rui）并设成「语音总是换」。
+- **操作**：按住空格说"麻烦你去找一下徐婧"，松开；删光，说"许静来了"；删光，说"推导这个公式"；删光，说"和瑞一起去"。
+- **预期**：第一次是「麻烦你去找一下徐婧」：松手后整段重新识别时，读音（不看声调，z/zh、c/ch、s/sh、n/l、in/ing、en/eng 也算）跟听到的对得上的你的词最多 5 个告诉模型，模型自己写成「徐婧」；说的时候显示的可能还是「徐静」。第二次多半也是「徐婧来了」或「许静来了」，由模型听，不再按声调替换。第三次仍是「推导这个公式」（模型不会因为告诉了它就硬换）。第四次是「何芮一起去」（总是换的照样直接换）。**⋯ → 不用我的输入习惯** 时都照听到的写，不告诉模型。
+- **JVM**：ime-core `VoiceHomophonesTest.theWordsFunIsToldOfAreReadLikeTheDraftTonesAndBlurredSoundsAside`（不看声调、模糊音、已写对的不算、跨标点、先读音一样的再长的、最多 5 个）、`VoiceHomophonesTest.onlyTheAlwaysWordsStayHardReplacedBesideTheHotwordPrompt`、`FunTalkTest.a whole block is told the user's words by what was heard of it, a second try by its first's text`；`lib/funasr/host-test.sh` 的 `Hot.ListedAsTheEvalWroteThemWhatBreaksTheListLeftOut`；模型上的效果用 `fa-replay --hot`（lib/funasr/README.md）。设备上手工跑（同 VO-60）。
+
+### VO-67 [P1] 改错时声调不同也问要不要记住
+- **前提**：B0-语音（两种语音包都一样）。
+- **操作**：说"我找许静"，整个删掉「许静」，用拼音 xujing 重打「徐静」。再手动加「徐静」后照样改一次。
+- **预期**：第一次问「让语音记住『徐静』？」，点 **记住** 加进手动添加的词；不问「以后总是换」（同音替换要声调一样，换不了，记住以后是识别时往它上面听）。已经加过的第二次不问。拼音不同的（「许金」改「徐婧」）照旧不问（VO-43）。
+- **JVM**：ime-core `VoiceEditsTest.another tone of the same syllables is asked about, voice's judgement not asked`、`EnginesVoiceEditsTest.nothing is followed where nothing would be learned`（真数据：声调不同问，不带总是换；拼音不同不问）。设备上照 VO-41 的方法跑。
+
+### VO-68 [P1] 隔开又说一遍的同一个词不被语音整理删掉
+- **前提**：B0-语音（两种语音包都一样）。
+- **操作**：按住空格说"这个东西可能有两三种可能吧"，松开；删光，说"可能可能可能是这样"。
+- **预期**：第一次两个「可能」都在；第二次紧挨着的重复删掉，只剩一个「可能」。「嗯」「啊」这类声音再说一遍照样删。
+- **JVM**：ime-core `VoicePolishTest.aWordSaidAgainApartIsKeptAStutterStillGoes`（20 个字以内说过、不紧挨着的保留；紧挨着的、两份并排里的、声音、超过 20 个字的照删；第一次出现在上一个窗口里也认得）；`ime-eval voice-post --source tagged` 量（两种包的 CER 都降）。设备上手工跑。
+
+### VO-69 [P1] 增强语音包：识别没写句末标点时补上
+- **前提**：同 VO-60；**按键 → 语音句末句号** 先用默认「按输入框」，再改成「照说的保留」。
+- **操作**：在普通多行框里按住空格说一句较长、一口气说完的话（"需要改正的也就是通顺和标点符号的正确位置"），松开；删光，说"好的"；改成「照说的保留」后再说一次"好的"；点麦克风连说两段中间停一下。
+- **预期**：第一次句末有句号（识别本身没写时由语音整理补上）；"好的"按输入框处理时不加句号（很短的一句），照说的保留时是「好的。」；两段之间的接缝处不补标点（只看识别本身写的），只补整段话的最后。识别本身写了句末标点的照它的。
+- **JVM**：ime-core `VoicePolishTest.aTalkFunLeftUnmarkedEndsWithTheTaggersStop`（补句号、问号和叹号，逗号不补，接缝不补，中间的标点只用识别的；之后句末句号设置照常）。设备上手工跑（同 VO-60）。

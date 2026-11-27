@@ -19,12 +19,14 @@ internal class FunSim(
     var tickCost: (Double, Boolean) -> Long = { s, _ -> mac(s).toLong() },
     /** ms for a whole block this many seconds long; [banned] non-empty on a second try. */
     var wholeCost: (Double) -> Long = { (MAC_WHOLE_MS_PER_S * it).toLong() },
+    hotwords: (String) -> List<String> = { emptyList() },
 ) : FunRecognizer, FunTalk.Out {
 
     /** [prefixTo]: where the prefix the call started from ends, -1 for none. */
     class Call(
         val kind: Char, val at: Long, val from: Int, val n: Int, val ms: Long, var done: Boolean = false,
         val banned: List<String> = emptyList(), val draft: String? = null, val prefixTo: Int = -1,
+        val hotwords: List<String> = emptyList(),
     )
 
     private val windowMs = 32L
@@ -55,7 +57,7 @@ internal class FunSim(
     /** What a call writes: its kind (听 a tick, 片 a part's end, 整 a whole block) and the audio's span in tenths of a second. */
     var say: (Char, Int, Int, List<String>) -> String = { kind, from, n, _ -> "${HAN.getValue(kind)}${tenths(from)}-${tenths(from + n)}|" }
 
-    val talk = FunTalk(this, { now }, config, calibration, blocked, VoiceQuiet(), this)
+    val talk = FunTalk(this, { now }, config, calibration, blocked, VoiceQuiet(), this, hotwords)
 
     fun tenths(samples: Int) = samples * 10 / config.sampleRate
 
@@ -130,10 +132,10 @@ internal class FunSim(
         onPartEnd()
     }
 
-    override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>): FunResult? {
+    override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>, hotwords: List<String>): FunResult? {
         val at = inTalk(audio, from, n)
         val ms = wholeCost(n.toDouble() / config.sampleRate)
-        val call = Call('W', now, at, n, ms, banned = banned, draft = draft).also { calls += it }
+        val call = Call('W', now, at, n, ms, banned = banned, draft = draft, hotwords = hotwords).also { calls += it }
         if (!spend(ms)) return null
         call.done = true
         return FunResult(say('W', at, n, banned), ms, false)

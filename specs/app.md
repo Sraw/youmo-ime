@@ -2272,8 +2272,13 @@ it. `VoiceListener.funAsr` runs a talk as ime-core's `FunTalk`: the capture thre
 (a second VAD, `VoiceEngine.takeOddsVad`; without one, or once it fails, all is speech); a feeder hands them to
 `FunTalk.heard` and releases it when the audio ends; `FunTalk.work` runs on `FunEngine.thread`, one native context for
 every talk, so `close()` cancels the talk rather than leaving the thread waiting. What it tells (`Out.live`, `Out.closed`)
-goes through a channel to the decoder, where the user's words (`VoiceChoice.Talk`) and `VoiceLive` take it as X-ASR's
-segments; no n-best, no rerank, no hotwords. Fun's marks are kept (`FunMarks.KEEP`: `VoicePolisher.stream(addMarks = false)`;
+goes through a channel to the decoder, where the user's words (`VoiceChoice.Talk`, the 「总是换」 ones only:
+`VoiceHomophones.alwaysOnly`) and `VoiceLive` take it as X-ASR's segments; no n-best, no rerank. The user's words are
+told to Fun instead, on whole blocks only (idle and at the release, not ticks nor part ends): `FunTalk`'s `hotwords`,
+`VoiceHomophones.promptWords` on the block's draft (a second try's: its first try's text), up to 5 read like a stretch
+of it tones aside, `PROMPT_FUZZY`'s pairs too (speech's blurs, not the typing fuzzy setting), not written there already;
+`fa_decode_whole`'s `hotwords`, the context prompt (`lib/funasr/README.md`). Fun's marks are kept (`FunMarks.KEEP`: `VoicePolisher.stream(addMarks = false)`,
+but for a talk's end it left unmarked, which takes the tagger's stop at `finish`, never at a block's seam;
 written CER 13.98 against 14.34 stripped; a debug build can strip them, below). `FunBlocking` runs `VoiceBlocking.unheld` then `.fix` on each block, on
 `FunEngine.thread`: held characters come from `rareHeld` over the CJK blocks (`recognizerChars`, no tokens to read). `alike` is
 `HostApi.voiceAlike` (ime-core `EngineAssets.voiceAlike`: the dictionary's words of the same reading, tones and length, a
@@ -2443,6 +2448,10 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   A number's character, Chinese (`NUMBER_CHARS`) or an ASCII digit, is never deleted (replaced it may
   be: 2个 as 两个); the tagger's vocabulary has the digits 1–8 alone, so a hotword's 0 and 9
   (「iPhone10」) read as <unk> (`VoicePolishTest.aHotwordsDigitsAreNeverDeleted`).
+  A deleted run of Chinese said within the 20 characters before it (`REPEAT_BACK`; the window's lead reaches that far)
+  is kept unless beside a copy of itself or inside two copies side by side of up to 6 characters, or a sound alone
+  (「可能有两三种可能吧」 kept, 「可能可能」, 「平平台」 cut; `ime-eval voice-post --source tagged`: Fun CER 9.26 → 8.89%,
+  X-ASR 10.20 → 9.54%).
   `apply` stays voice-eval's tags.py to the letter (`guard = false` for its goldens).
 
 ## Strings and languages
