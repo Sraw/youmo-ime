@@ -173,7 +173,6 @@ internal class LexiconFacade(
     fun exportWords(): List<String> = lexicon.exportWords()
 }
 
-// a list this long is kept by [LexiconFacade.rareHeld], asked again by identity
 /** Adds to [into] the beyond-BMP code points of a text read a UTF-16 unit at a time by [char]. */
 internal inline fun beyondBasic(length: Int, char: (Int) -> Char, into: MutableSet<Int>) {
     var i = 0
