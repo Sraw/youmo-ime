@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -343,6 +344,33 @@ class VoicePolishTest {
         assertEquals("好的。", VoiceEnd.apply(keep("好的"), VoiceEnd.Field.OTHER, VoiceEnd.Mode.KEEP))
         // the recognizer's marks not written back: the tagger's own, as before
         assertEquals("第一块，", VoicePolishStream(tags, tagger).finish("第一块"))
+    }
+
+    @Test
+    @Uat("VO-70")
+    fun aSeamsTakenOutStopIsTheTaggersMarkThereAndNeverTyped() {
+        // the tagger's comma after 去, a stop after 步; FunTalk took the block's 。 out after 去 and after 好
+        val stop = tags.afters.indexOf("。")
+        val comma = tags.afters.indexOf("，")
+        val tagger = VoicePolishStream.Tagger { w ->
+            VoicePolishStream.Labels(IntArray(w.size), IntArray(w.size) { if (w[it] == '去'.code) comma else if (w[it] == '步'.code) stop else 0 })
+        }
+        val seam = VoiceMarks.SEAM
+        fun keep(raw: String) = VoicePolishStream(tags, tagger, addMarks = false).finish(raw)
+        assertRows(
+            "the tagger's mark where the 。 was" to { assertEquals("我们去，公园散步。", keep("我们去${seam}公园散步。")) },
+            "none where the tagger has none" to { assertEquals("你好我们", keep("你好${seam}我们")) },
+            "Fun's mark beside it stays" to { assertEquals("我们去？公园", keep("我们去？${seam}公园")) },
+        )
+        val live = VoiceLive(VoicePolishStream(tags, tagger, addMarks = false))
+        live.closed("我们去$seam")
+        assertFalse(seam in live.heard("公园").whole)
+        // no polish: taken out as typed
+        val plain = VoiceLive(null)
+        plain.closed("我们去${seam}公园。")
+        assertEquals("我们去公园。", plain.finished())
+        assertEquals("我们去公园。", plain.raw)
+        assertEquals("我们去公园。", VoiceText.clean("我们去${seam}公园。"))
     }
 
     @Test

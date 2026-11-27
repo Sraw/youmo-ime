@@ -95,7 +95,7 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
     // a deleted sound's own mark would lead the text (「嗯，我」) or double another (「好。嗯，我」)
     private fun markAfter(i: Int, after: IntArray, marks: Array<String>?, op: Int, out: CharSequence, run: CharSequence): String {
         if (marks == null) return afters[after[i]]
-        val mark = marks.getOrElse(i) { "" }
+        val mark = marks.getOrElse(i) { "" }.let { if (VoiceMarks.SEAM in it) it.unseamed().ifEmpty { afters[after[i]] } else it }
         if (mark.isEmpty() || op != DEL || run.isNotEmpty()) return mark
         if (out.isEmpty()) return ""
         val last = out.last()
@@ -285,7 +285,8 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
         }
 
         // the marks Fun-ASR writes: those the tagger writes, their ASCII forms, quotes; not ' (don't)
-        private const val FUN_MARKS = VoiceMarks.TAGGED + ",.?!:;\"‘’"
+        // and where a block's 。 was taken out, for the labels' mark ([markAfter])
+        private const val FUN_MARKS = VoiceMarks.TAGGED + ",.?!:;\"‘’" + VoiceMarks.SEAM
 
         // a talk's end the recognizer marked itself: its mark stays, whatever it is
         private const val RECOGNIZED_MARKS = FUN_MARKS + "…"
@@ -532,7 +533,7 @@ class VoicePolishStream(
         for (i in cut until text.size) {
             if (spaced[i]) rest.append(' ')
             rest.appendCodePoint(text[i])
-            marks?.let { rest.append(it[i]) }
+            marks?.let { rest.append(it[i].unseamed()) }
         }
         return Shown(polished, rest.toString())
     }

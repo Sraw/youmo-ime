@@ -23,6 +23,13 @@ interface FunRecognizer {
     @Suppress("LongParameterList") // fa_decode_whole's own
     fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>, hotwords: List<String>): FunResult?
 
+    /**
+     * A block with the end of the one before that is not typed yet: [from] at the earlier audio's start, [prefix] what
+     * is typed of it, which the text goes on from and leaves out. The rest as [whole]. Null: aborted.
+     */
+    @Suppress("LongParameterList") // fa_decode_seam's own
+    fun seam(audio: FloatArray, from: Int, n: Int, prefix: String, draft: String?, banned: List<String>, hotwords: List<String>): FunResult?
+
     /** From any thread: the call under way returns null soon, and so does any started before [resetAbort]. */
     fun abort()
 

@@ -28,4 +28,16 @@ class FunReleaseTest {
         assertArrayEquals(booleanArrayOf(false, true), plan(1500.0, 1500.0, last = false))
         assertArrayEquals(booleanArrayOf(), plan())
     }
+
+    private fun seams(costs: List<Double>, seamCosts: List<Double?>, chosen: List<Boolean>) =
+        FunRelease.seams(costs, seamCosts, chosen.toBooleanArray(), 2000)
+
+    @Test
+    fun `seams from the newest back with what the plan left, never putting out a block chosen`() {
+        // 900 ms left: the last's 900 more fits, then nothing for the first's 100
+        assertArrayEquals(booleanArrayOf(false, true), seams(listOf(500.0, 600.0), listOf(600.0, 1500.0), listOf(true, true)))
+        assertArrayEquals(booleanArrayOf(true, false), seams(listOf(500.0, 600.0), listOf(600.0, 1600.0), listOf(true, true)))
+        // one not chosen is not recognized at all; one with no end to take stays alone
+        assertArrayEquals(booleanArrayOf(false, false), seams(listOf(1500.0, 600.0), listOf(1600.0, null), listOf(false, true)))
+    }
 }

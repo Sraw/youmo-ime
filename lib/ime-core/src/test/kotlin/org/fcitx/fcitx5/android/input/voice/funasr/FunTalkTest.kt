@@ -364,6 +364,8 @@ class FunTalkTest {
         override fun tick(audio: FloatArray, from: Int, n: Int, final: Boolean) = FunResult(if (final) "片" else "听", 0, false)
         override fun partEnd() = Unit
         override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>, hotwords: List<String>) = FunResult("整句", 0, false)
+        override fun seam(audio: FloatArray, from: Int, n: Int, prefix: String, draft: String?, banned: List<String>, hotwords: List<String>) =
+            FunResult("整句", 0, false)
         override fun abort() = Unit
         override fun resetAbort() = Unit
     }

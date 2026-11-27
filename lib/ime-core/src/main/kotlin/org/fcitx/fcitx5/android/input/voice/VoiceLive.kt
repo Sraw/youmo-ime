@@ -57,7 +57,11 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
 
     private fun fresh(text: String): String = if (gone.isEmpty()) text else cut(gone, text)
 
+    /** As typed with no polish: without [VoiceMarks.SEAM], which only the polish reads. */
     val raw: String
+        get() = marked.unseamed()
+
+    private val marked: String
         get() = join(said, hearing)
 
     /**
@@ -88,21 +92,18 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
     }
 
     /** Before [VoiceText.clean]. */
-    fun finished(): String {
-        val text = raw
-        return polish?.finish(text) ?: text
-    }
+    fun finished(): String = polish?.finish(marked) ?: raw
 
     /** Null if nothing worth typing. */
     fun finish(): String? = VoiceText.clean(finished())
 
     private fun shown(): Heard {
-        val text = raw
+        val text = marked
         // the closed segments but their end marks (the next may bring its own); the one being said may change anywhere
         val stable = said.trimEnd { it in MARKS || it.isWhitespace() }
         val shown = polish?.update(text)
-        val whole = shown?.let { it.polished + it.rest } ?: text
-        val fixed = polish?.frozenPrefix(stable) ?: stable
+        val whole = shown?.let { it.polished + it.rest } ?: text.unseamed()
+        val fixed = polish?.frozenPrefix(stable) ?: stable.unseamed()
         return Heard(whole, settled(whole, fixed), utterance = utterance, upTo = mark())
     }
 
