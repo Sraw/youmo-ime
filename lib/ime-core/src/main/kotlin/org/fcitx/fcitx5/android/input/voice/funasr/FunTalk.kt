@@ -538,7 +538,8 @@ class FunTalk(
         return false
     }
 
-    private fun tell() {
+    /** From any thread, each notice once: the capture's too after [heard], so 已停止收音 is not held behind a running call. */
+    fun tell() {
         val now = lock.withLock { notices.toList().also { notices.clear() } }
         now.forEach { out.notice(it) }
     }

@@ -64,6 +64,9 @@ class VoiceListener(
     enum class Failure { NoModel, NoMicrophone, Recognition, FunUnavailable }
 
     interface Events {
+        /** The models are read in first, which [loaded] ends. */
+        fun loading() {}
+
         fun loaded()
         fun failed(why: Failure)
         fun ready()
@@ -188,8 +191,17 @@ class VoiceListener(
             // asked while the models load: the engine may be busy a while. An Error is caught in here: thrown out
             // of the async it would cancel this launch and be told as recognizing's failure
             val user = async { caught { userHotwords() } }
+            var toldLoading = false
+            val tellLoading = {
+                if (!toldLoading) {
+                    toldLoading = true
+                    tell { loading() }
+                }
+            }
+            // told before the wait too: another talk's acquire may be reading them in, holding the lock
+            if (!VoiceEngine.warm()) tellLoading()
             val loaded = try {
-                VoiceEngine.acquire()
+                VoiceEngine.acquire(tellLoading)
             } catch (e: CancellationException) {
                 throw e
             } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
@@ -282,7 +294,8 @@ class VoiceListener(
         }
     }
 
-    override fun overdue(): Boolean? = funTalk?.let { funWorked || it.overdue() }
+    // a microphone read that never returns leaves the talk unreleased, its own clock never started: the session's then
+    override fun overdue(): Boolean? = funTalk?.let { if (funWorked) true else if (!it.released) null else it.overdue() }
 
     override fun cut() {
         capture?.cancel()
@@ -478,47 +491,36 @@ class VoiceListener(
             recognizer.heat(if (BuildConfig.DEBUG && VoiceDebug.hot) Tier.PART_BY_PART else it.tier)
         }
         scope.launch {
-            for (window in audio) recognizer.heard(window.samples, window.odds)
+            for (window in audio) {
+                recognizer.heard(window.samples, window.odds)
+                recognizer.tell()
+            }
             funDrained = SystemClock.uptimeMillis()
             recognizer.release()
         }
-        val working = scope.launch(FunEngine.thread) {
-            try {
-                do {
-                    val more = recognizer.work()
-                } while (more)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-                // told once, by the decode's catch
-                texts.close(e)
-            }
-        }
-        // also when cancelled before it ran: the texts' end never left waiting
-        working.invokeOnCompletion {
-            funWorked = true
-            texts.close()
-        }
-        var done = false
-        try {
-            for (text in texts) {
-                if (closed) return null
-                val said = if (marks == FunMarks.STRIP) VoicePolishTags.unmarked(text.text) else text.text
-                if (text.final) {
-                    val kept = if (said.isEmpty()) "" else orFallback("voice user words", said) { talk.chosen(said) }
-                    talk.kept(kept)
-                    polished(live) { live.closed(kept) }
-                } else {
-                    polished(live) { live.heard(talk.shows(said)) }
+        val ok = try {
+            // told once, by the decode's catch
+            workingOn(scope, FunEngine.thread, recognizer, failed = { texts.close(it) }, ended = {
+                funWorked = true
+                texts.close()
+            }) {
+                for (text in texts) {
+                    if (closed) return@workingOn null
+                    val said = if (marks == FunMarks.STRIP) VoicePolishTags.unmarked(text.text) else text.text
+                    if (text.final) {
+                        val kept = if (said.isEmpty()) "" else orFallback("voice user words", said) { talk.chosen(said) }
+                        talk.kept(kept)
+                        polished(live) { live.closed(kept) }
+                    } else {
+                        polished(live) { live.heard(talk.shows(said)) }
+                    }
                 }
+                if (closed) null else Unit
             }
-            done = !closed
         } finally {
             heat.close()
-            // left early (closed, a failure): its recognizing stops, the thread freed for the next talk
-            if (!done) recognizer.cancel()
         }
-        if (!done) return null
+        if (ok == null) return null
         talk.stop()
         // the debug slow-down is not this phone's speed
         if (slow <= 1.0) calibration.save(models.version, recognizer.calibrationAfter)

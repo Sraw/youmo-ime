@@ -4,8 +4,12 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceFragment
@@ -17,6 +21,16 @@ import org.fcitx.fcitx5.android.utils.navigateWithAnim
 class KeysSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().keyboard) {
 
     override fun createUi(screen: PreferenceScreen) = build(screen)
+
+    private var engine: Preference? = null
+
+    // back from 资源包 with another pack in: said anew. The pack's files and the runtime's library are read, not on main
+    override fun onResume() {
+        super.onResume()
+        val pref = engine ?: return
+        val context = pref.context
+        lifecycleScope.launch { pref.summary = withContext(Dispatchers.IO) { VoiceFeature.engineLine(context) } }
+    }
 
     override fun onPreferenceUiCreated(screen: PreferenceScreen) {
         voiceLine(screen)
@@ -54,12 +68,11 @@ class KeysSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().ke
             isPersistent = false
             order = at + 1
             setTitle(R.string.voice_engine)
-            summary = VoiceFeature.engineLine(requireContext())
             setOnPreferenceClickListener {
                 navigateWithAnim(SettingsRoute.Packs)
                 true
             }
-        })
+        }.also { engine = it })
     }
 
     companion object {

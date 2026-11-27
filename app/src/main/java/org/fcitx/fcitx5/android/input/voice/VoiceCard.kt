@@ -16,6 +16,7 @@ import android.widget.TextView
 import androidx.annotation.StringRes
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.utils.motionSettings
 import splitties.dimensions.dp
 
 /** In one place so the held and tapped cards stay alike: the held card's going once kept its hint under a failure. */
@@ -28,7 +29,7 @@ internal object VoiceCard {
         setTextColor(theme.keyTextColor)
     }
 
-    /** 正在听 once the microphone is really on (ready), not as the talk starts */
+    /** 正在听 once the microphone is really on and the models in ([VoiceCardStatus]), not as the talk starts */
     fun status(ctx: Context, theme: Theme) = TextView(ctx).apply {
         textSize = 15f
         gravity = Gravity.CENTER
@@ -47,6 +48,7 @@ internal object VoiceCard {
         status.setText(R.string.voice_hold_recognizing)
         hint.visibility = View.INVISIBLE
         wave.active = false
+        wave.loading = false
     }
 
     /** No longer taking touches, so the keys under it get the next press; the hint, no longer true, taken away. */
@@ -62,6 +64,22 @@ internal object VoiceCard {
     fun wave(ctx: Context, color: Int) = VoiceWaveView(ctx).apply {
         this.color = color
         active = true
+        still = !motionSettings().animates
+    }
+
+    /** The status line as [shown] says, the wave pulsing while the models load. */
+    fun show(status: TextView, wave: VoiceWaveView, shown: VoiceCardStatus<Int>) {
+        status.setText(
+            when (shown.line) {
+                VoiceCardStatus.Line.CANCEL -> R.string.voice_hold_cancel
+                VoiceCardStatus.Line.NOTICE -> shown.notice ?: R.string.voice_hold_listening
+                VoiceCardStatus.Line.SILENT -> R.string.voice_hold_silent
+                VoiceCardStatus.Line.LOADING -> R.string.voice_hold_loading
+                VoiceCardStatus.Line.LISTENING -> R.string.voice_hold_listening
+                VoiceCardStatus.Line.PREPARING -> R.string.voice_hold_preparing
+            },
+        )
+        wave.loading = shown.loads
     }
 
     fun pill(ctx: Context, wave: View, color: Int) = FrameLayout(ctx).apply {

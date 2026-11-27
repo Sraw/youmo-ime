@@ -20,19 +20,21 @@ class VoiceHeat(private val power: PowerManager, private val headroom: () -> Flo
         val tier: Tier get() = FunHeat.tier(status, headroom, powerSave)
     }
 
-    fun read() = Reading(
+    fun read(headroom: Float? = headroom()) = Reading(
         power.currentThermalStatus,
-        headroom(),
+        headroom,
         power.isPowerSaveMode,
     )
 
     /** [changed] on the main thread at once, on each status change and every [POLL_MS] (the headroom has no listener), till closed. */
     fun watch(changed: (Reading) -> Unit): AutoCloseable {
         val main = Handler(Looper.getMainLooper())
-        val listener = PowerManager.OnThermalStatusChangedListener { changed(read()) }
+        // the headroom read only by the poll: asked again within a second (the listener is told at once on adding) it is NaN
+        var last: Reading? = null
+        val listener = PowerManager.OnThermalStatusChangedListener { changed(read(last?.headroom).also { last = it }) }
         val poll = object : Runnable {
             override fun run() {
-                changed(read())
+                changed(read().also { last = it })
                 main.postDelayed(this, POLL_MS)
             }
         }

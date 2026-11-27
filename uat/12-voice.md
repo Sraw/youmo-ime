@@ -408,16 +408,22 @@
 - **前提**：同 VO-60，**debug** 包。
 - **操作**：① `adb shell content call --uri content://<包名>.voiceclip --method slow --arg 3`，点麦克风说 30 秒，结束；② `--method slow --arg 1`、`--method hot --arg on`，再说 30 秒；③ `--method slow --arg 8`、`hot off`，连着说不停，直到状态行有提示，继续说到麦克风停。每段看状态行和 `voice timing:`。
 - **预期**：① 出字间隔变长（`intervalMaxMs` 大于 2000），说完仍是整段、不重复，结束后超出松手预算的段落按片的文字上屏（`wholesDropped` 可能不为 0）。② 状态行一次「手机有点热，说完一段出一段」，之后每说完一段出一段（`tier=part_by_part`）。③ 积压过 30 秒时一次「识别跟不上，说完会慢一些」，满 60 秒时「识别跟不上太多，已停止收音」，麦克风停（像来电打断：已经说的照常识别上屏，手指还按着也不再收音）；每句只出一次。
-- **JVM**：`VoiceHoldUatTest.theEnhancedVoicesNoticesShowAndFallingTooFarBehindStopsTheMicrophone`（提示显示、停止收音当作打断，说过的照常上屏）、`VoiceHeatTest`（温度状态、API 30 起的余量、省电模式经 FunHeat 定档；API 29 没有余量）；ime-core `FunTalkTest`（积压 30 s／60 s、发热降档、各提示一次）、`SlowedRecognizerTest`。设备上手工跑（同 VO-60）。
+- **JVM**：`VoiceFunUatTest.itsNoticesShowAndFallingTooFarBehindStopsTheMicrophone`（提示显示、停止收音当作打断，说过的照常上屏）、`VoiceHeatTest`（温度状态、API 30 起的余量、省电模式经 FunHeat 定档；API 29 没有余量）；ime-core `FunTalkTest`（积压 30 s／60 s、发热降档、各提示一次）、`SlowedRecognizerTest`。设备上手工跑（同 VO-60）。
 
 ### VO-63 [P1] 增强语音包：识别正在跑时松手、取消、换输入框、收起键盘
 - **前提**：同 VO-60（debug 包可以先 `slow --arg 3`，让每次识别跑得久一点）。
 - **操作**：分别在说话中途（框里刚更新）：① 松开手指；② 上滑取消；③ 点麦克风说话时点另一个输入框；④ 收起键盘；⑤ 说一段很长的话后松手，等它一段段出完。
 - **预期**：① 已经定下的段和最后一段都上屏一次，不重复。② 什么都不上屏。③④ 已经听到的上屏到原来的输入框，一次。⑤ 松手 15 秒后还在一段段出字时不放弃（从最后一次定下一段算 15 秒）；真的卡住时已经定下的照常上屏，提示"最后几个字可能没识别完"。之后马上再说一句照常能用（上一次的识别不挡着这一次）。
-- **JVM**：`VoiceHoldUatTest.theEnhancedVoiceIsGivenUpByItsOwnClock`（15 秒放弃交给增强包自己算，放弃后至多再等 15 秒）；ime-core `FunTalkTest`（release、cancel、overdue）。设备上手工跑（同 VO-60）。
+- **JVM**：`VoiceFunUatTest.itIsGivenUpByItsOwnClock`（麦克风读不回来、增强包一直没收到结尾时，由会话自己的 15 秒放弃）（15 秒放弃交给增强包自己算，放弃后至多再等 15 秒）；ime-core `FunTalkTest`（release、cancel、overdue）。设备上手工跑（同 VO-60）。
 
 ### VO-64 [P1] 增强语音包：屏蔽词不上屏，生僻字按文档
 - **前提**：同 VO-60；屏蔽一个词（候选长按 → 屏蔽，或用户词库），生僻字屏蔽打开。
 - **操作**：说一句含这个屏蔽词的话；再说一句会认成生僻字的话（比如人名里少见的字）。
 - **预期**：屏蔽词不上屏：换成词典里同音同长的另一种写法（声调也要一样），换不了就重认这一段时不许出它，还有就删掉，删掉处不留多余的标点（docs/other-input-methods.md「增强语音包」）。生僻字换成同音的常用字（一、二级字），换不了就保留。
-- **JVM**：`FunBlockingTest`（先换生僻字再换屏蔽词，每个词一次说话只查一次）、ime-core `EngineAssetsHomophonesTest`（同音同长的词、同音的常用字）、`VoiceBlockingTest`、`FunTalkTest`（重认仍有就删掉）。设备上手工跑（同 VO-60）。
+- **JVM**：`FunBlockingTest`（先换生僻字再换屏蔽词，每个词一次说话只查一次；查不到的再问一次，超时不算数；同一段文字的生僻字不重复打分）、ime-core `EngineAssetsHomophonesTest`（同音同长的词、同音的常用字）、`VoiceBlockingTest`、`FunTalkTest`（重认仍有就删掉）。设备上手工跑（同 VO-60）。
+
+### VO-65 [P1] 第一次用语音时先显示「加载中…」，模型读进来才显示「正在听…」
+- **前提**：同 VO-60（基础语音包也一样）；冷启动：刚导入语音包、刚装好，或者 `adb shell am force-stop <包名>` 后第一次用语音（模型不在内存里；用完 2 分钟内再用不加载）。
+- **操作**：长按空格不松手，看语音卡片的状态行和麦克风那块的波形，直到状态行变成"正在听…"，说"今天天气很好"，松开。再点工具栏麦克风做一遍（冷启动重来）。设置里打开 **关闭动画** 再做一遍。
+- **预期**：模型读进来之前状态行是"加载中…"，波形处有一个亮条从左往右走（颜色跟卡片主题的麦克风颜色），**不显示"正在听…"**，也不振动；模型读完、麦克风也开了，才变成"正在听…"并短振一下，这时开始说。上屏「今天天气很好」。关闭动画时波形不动，只有"加载中…"文字。增强包的「手机有点热…」「识别跟不上…」提示出了以后，点麦克风说话时也一直留在状态行上，不被"正在听…"或"麦克风没有声音"盖掉。模型已经在内存里时不出现"加载中…"。
+- **JVM**：ime-core `VoiceCardStatusTest`（状态行的先后：取消 > 提示 > 麦克风没有声音 > 加载中 > 正在听 > 准备中；只在模型和麦克风都好了才振一次）、app `VoiceFunUatTest.whileTheModelsLoadTheCardSaysLoadingThenListening`（按住的卡片）、`VoiceTapUatTest.theTappedCardSaysLoadingTillTheModelsAreInAndKeepsANotice`（点麦克风的卡片，提示留着）；模拟器上 `uat.py packs --voice-fun` 后冷启动第一次用语音截图。

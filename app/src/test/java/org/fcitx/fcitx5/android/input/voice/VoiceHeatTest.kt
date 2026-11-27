@@ -69,4 +69,17 @@ class VoiceHeatTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30))
         assertEquals(3, seen.size)
     }
+
+    @Test
+    fun theHeadroomIsAskedOnlyByThePollAStatusChangeKeepsItsLast() {
+        var asked = 0
+        val headrooms = mutableListOf<Float?>()
+        val watch = VoiceHeat(power) { 0.5f + asked++ }.watch { headrooms += it.headroom }
+        shadowOf(Looper.getMainLooper()).idle()
+        shadowOf(power).setCurrentThermalStatus(PowerManager.THERMAL_STATUS_MODERATE)
+        shadowOf(Looper.getMainLooper()).idle()
+        watch.close()
+        assertEquals(1, asked)
+        assertEquals(listOf<Float?>(0.5f, 0.5f), headrooms)
+    }
 }

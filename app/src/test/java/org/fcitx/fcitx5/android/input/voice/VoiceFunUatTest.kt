@@ -89,4 +89,28 @@ class VoiceFunUatTest {
         assertEquals("今天天气", field.text.toString())
         assertTrue(shown().toString(), service.getString(R.string.voice_tap_cut_short) in shown())
     }
+
+    // never told to talk before the models are in, the microphone on or not; the sound kept from the press all the same
+    @Test
+    @Uat("VO-65")
+    fun whileTheModelsLoadTheCardSaysLoadingThenListening() {
+        voice.warm = false
+        hold { shown, lift ->
+            voice.loading()
+            advance(16)
+            assertTrue(shown().toString(), service.getString(R.string.voice_hold_loading) in shown())
+            voice.on()
+            advance(16)
+            assertTrue(shown().toString(), service.getString(R.string.voice_hold_loading) in shown())
+            assertFalse(shown().toString(), service.getString(R.string.voice_hold_listening) in shown())
+            voice.loaded()
+            advance(16)
+            assertTrue(shown().toString(), service.getString(R.string.voice_hold_listening) in shown())
+            assertFalse(shown().toString(), service.getString(R.string.voice_hold_loading) in shown())
+            voice.said += "你好"
+            lift()
+            advance(300)
+            assertEquals("你好", field.text.toString())
+        }
+    }
 }

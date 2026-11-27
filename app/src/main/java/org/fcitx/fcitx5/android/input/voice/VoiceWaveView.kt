@@ -31,6 +31,18 @@ class VoiceWaveView(context: Context) : View(context) {
             if (value) postInvalidateOnAnimation()
         }
 
+    /** The models read in: a pulse runs along the bars, not the microphone's level, which is not to be talked to yet. */
+    var loading = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+            if (value) postInvalidateOnAnimation()
+        }
+
+    /** 关闭动画 or the system's 移除动画: the loading pulse stands still, the status line saying it alone. */
+    var still = false
+
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
 
@@ -53,6 +65,10 @@ class VoiceWaveView(context: Context) : View(context) {
         shown += ((if (active) target else 0f) - shown) * (1f - (1f - EASE).pow(frames))
         val bar = width / (BARS * 2f - 1f)
         val mid = height / 2f
+        if (loading) {
+            drawLoading(canvas, t, bar, mid)
+            return
+        }
         for (i in 0 until BARS) {
             val wave = (sin(2 * PI * (t * (SWELL_HZ + shown * TALK_HZ) - i * PHASE)).toFloat() + 1f) / 2f
             val rest = REST * (0.6f + 0.4f * wave)
@@ -63,6 +79,19 @@ class VoiceWaveView(context: Context) : View(context) {
         }
         // at rest, no frame drawn for nothing
         if (isShown && (active || shown > SETTLED)) postInvalidateOnAnimation()
+    }
+
+    private fun drawLoading(canvas: Canvas, t: Float, bar: Float, mid: Float) {
+        // from before the first bar to past the last, then again
+        val at = if (still) -LOAD_REACH else (t * LOAD_HZ % 1f) * (BARS - 1 + 2 * LOAD_REACH) - LOAD_REACH
+        for (i in 0 until BARS) {
+            val lift = (1f - abs(i - at) / LOAD_REACH).coerceAtLeast(0f)
+            val h = (REST + LOAD_LIFT * lift) * height
+            val x = i * bar * 2f
+            rect.set(x, mid - maxOf(h, bar) / 2f, x + bar, mid + maxOf(h, bar) / 2f)
+            canvas.drawRoundRect(rect, bar / 2f, bar / 2f, paint)
+        }
+        if (isShown && !still) postInvalidateOnAnimation()
     }
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
@@ -81,5 +110,8 @@ class VoiceWaveView(context: Context) : View(context) {
         private const val TALK_HZ = 2.4f
         private const val PHASE = 0.13f
         private const val SETTLED = 0.005f
+        private const val LOAD_HZ = 0.8f
+        private const val LOAD_REACH = 1.5f
+        private const val LOAD_LIFT = 0.45f
     }
 }

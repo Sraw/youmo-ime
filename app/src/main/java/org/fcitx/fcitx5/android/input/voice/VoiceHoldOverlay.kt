@@ -52,16 +52,8 @@ class VoiceHoldOverlay(
 
     private val pillColor = look.micFill.value
     private val pill = VoiceCard.pill(ctx, wave, pillColor)
-    // the microphone's first sample not zero come: what 正在听 waits for
-    private var ready = false
-    // 2 s of zeroes before the first sound
-    private var silent = false
-    // the enhanced voice's notice: what the status line goes back to from the cancel zone
-    private var notice: Int? = null
-    // 松开手指，取消输入 stays as the microphone comes on
-    private var cancelling = false
     // the card is made anew for each hold
-    private var cued = false
+    private val shown = VoiceCardStatus<Int>()
 
     private val status = VoiceCard.status(ctx, theme)
 
@@ -138,25 +130,26 @@ class VoiceHoldOverlay(
         }
     }
 
-    override fun ready() {
-        ready = true
-        if (cancelling) return
-        cued = true
-        // not under 松开手指，取消输入, which it would contradict
-        VoiceStyle.vibrate(card, cue = true)
-        status.setText(listeningText())
+    override fun ready() = cue(shown.micOn())
+
+    override fun loading() {
+        shown.loading()
+        show()
     }
+
+    override fun loaded() = cue(shown.loaded())
 
     override fun silent() {
-        silent = true
-        if (!cancelling) status.setText(R.string.voice_hold_silent)
+        shown.silent()
+        show()
     }
 
-    private fun listeningText() = notice ?: when {
-        ready -> R.string.voice_hold_listening
-        silent -> R.string.voice_hold_silent
-        else -> R.string.voice_hold_preparing
+    private fun cue(now: Boolean) {
+        if (now) VoiceStyle.vibrate(card, cue = true)
+        show()
     }
+
+    private fun show() = VoiceCard.show(status, wave, shown)
 
     override fun heard(text: String) {
         heard.text = text
@@ -165,12 +158,9 @@ class VoiceHoldOverlay(
     override fun level(level: Float) = wave.level(level)
 
     override fun zone(cancel: Boolean) {
-        cancelling = cancel
         // back from the cancel zone with the microphone come on there: its cue now, once
-        val cue = !cancel && ready && !cued
-        if (cue) cued = true
-        VoiceStyle.vibrate(card, cue = cue)
-        status.setText(if (cancel) R.string.voice_hold_cancel else listeningText())
+        VoiceStyle.vibrate(card, cue = shown.zone(cancel))
+        show()
         val text = if (cancel) CANCEL_TEXT else theme.keyTextColor
         status.setTextColor(text)
         heard.setTextColor(text)
@@ -191,8 +181,8 @@ class VoiceHoldOverlay(
     override fun recognizing() = VoiceCard.recognizing(status, hint, wave)
 
     override fun notice(message: Int) {
-        notice = message
-        if (!cancelling) status.setText(message)
+        shown.notice(message)
+        show()
     }
 
     override fun interrupted() = session.interrupted(SystemClock.uptimeMillis())

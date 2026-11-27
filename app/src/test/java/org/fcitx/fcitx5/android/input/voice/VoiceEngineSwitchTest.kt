@@ -42,17 +42,19 @@ class VoiceEngineSwitchTest {
 
     @Test
     fun theKeysPageSaysWhichVoiceAndForTheEnhancedOneHowThisPhoneKeepsUp() {
-        fun row(why: String, status: PackStatus, want: String) = why to { assertEquals(why, want, VoiceFeature.engineLine(context, status)) }
+        fun row(why: String, status: PackStatus, want: String, loads: Boolean = true) =
+            why to { assertEquals(why, want, VoiceFeature.engineLine(context, status) { loads }) }
         val fun3 = voice(VoiceEngine.FUN, version = 3, format = 2)
         assertRows(
             row("none", PackStatus.Missing, context.getString(R.string.voice_engine_none)),
             row("basic", voice(), context.getString(R.string.voice_engine_xasr)),
             row("enhanced, nothing learnt yet: no estimate", fun3, context.getString(R.string.voice_engine_fun)),
+            row("enhanced, its runtime not in this APK (x86_64): unavailable", fun3, context.getString(R.string.voice_fun_unavailable), loads = false),
         )
         VoiceFunCalibration.of(context).save(3, FunCalibration.State(200.0, 50.0, 100.0, 4))
         assertEquals(
             context.getString(R.string.voice_engine_estimate, context.getString(R.string.voice_engine_fun), context.getString(R.string.voice_estimate_stream)),
-            VoiceFeature.engineLine(context, fun3),
+            VoiceFeature.engineLine(context, fun3) { true },
         )
     }
 
