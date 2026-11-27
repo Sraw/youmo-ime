@@ -51,7 +51,7 @@ class ConditionTest {
     fun flags() {
         val all = env.copy(
             compact = true, landscape = true, split = true, floating = 0.85, oneHanded = SplitKeyboard.Dock.LEFT, shift = Shift.Lock,
-            input = Input(roots = true, voice = true, holdVoice = true, langKey = true, composing = true, lookingUp = true, tableLookUp = true),
+            input = Input(roots = true, voice = true, holdVoice = true, langKey = true, composing = true, lookingUp = true, tableLookUp = true, backspaceTop = true),
         )
         for (flag in Condition.FLAGS) {
             // one thumb's keyboard is only while the letters do not split (SplitKeyboard.placement), nor float; roots not while shifted

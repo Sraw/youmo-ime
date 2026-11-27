@@ -30,8 +30,17 @@ class Scene(
         return keys.firstOrNull { it.hit.contains(cx, cy) }
     }
 
+    /** ⌫ in the top row (九键, 数字): 展开候选's column then has its ⌫ at the top too, where the keyboard had it. */
+    val backspaceOnTop: Boolean
+        get() {
+            val top = keys.minOfOrNull { it.bounds.top } ?: return false
+            val b = keys.firstOrNull { it.role == BACKSPACE }?.bounds ?: return false
+            return b.top - top < b.height / 2
+        }
+
     private companion object {
         const val EDGE = 1e-6
+        const val BACKSPACE = "backspace"
     }
 }
 

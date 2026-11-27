@@ -312,8 +312,8 @@
 ### TB-51 [P1] 展开候选右侧一列（设备）
 - **前提**：B0（右侧一列由引擎画，060-render-p2 S6）。
 - **操作**：打 nihao；点候选栏右边的展开；看右侧一列；点下页。
-- **预期**：右侧从上到下是上页、下页、⌫、回车；在最上面时上页淡出；点下页后列表翻到后面的候选。
-- **JVM**：`SmallBoardsSceneGesturesTest.expandedColumn`、`BarUatTest.expandedCandidatesGridSelects`。
+- **预期**：右侧从上到下是上页、下页、⌫、回车（26 键的 ⌫ 不在最上一行；九键时 ⌫ 在最上，见 KB-132）；在最上面时上页淡出；点下页后列表翻到后面的候选。
+- **JVM**：`SmallBoardsSceneGesturesTest.expandedColumn`、`BarUatTest.expandedCandidatesGridSelects`、`ExpandedBackspaceUatTest.overTheOtherKeyboardsTheColumnIsAsBefore`。
 
 ### TB-52 [P1] 展开工具栏后复制的建议仍在，再次评估候选栏时工具栏保持展开
 - **前提**：B0；复制一段文字，候选栏出现复制的建议。

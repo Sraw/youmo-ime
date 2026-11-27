@@ -720,3 +720,33 @@
 - **操作**：在测试台「多行」框（`multiline`）里写两行 `hello`、`world`，光标放在 `wo` 后面；点 **123**，在左列里点选中至文首的图标。再到测试台「终端」框（`terminal`）打 `ls`，点 **123**，点同一项。
 - **预期**：多行框里选中从开头到 `wo` 后面（选区 0–8，跨过换行），框里的字不变，没打出别的；终端框里键盘上方的提示条说「这个输入框不能选中文字」，框里还是 `ls`，什么键也没发。
 - **JVM**：`NumberColumnTest.aCommandInTheColumnRunsOnATap`（数字键盘的列）、`ScrollColumnMenuTest.aCommandInTheNineKeysColumnRunsOnATap`（拼音九键的左列），都是选区 0–5、没打出字；命令本身是 KB-116 的 `KeyShortcutsHostTest`；设备上跑（真的多行框、终端框的提示条）。
+
+### KB-132 [P1] 九键时展开候选的 ⌫ 在右上，点它照常删
+- **前提**：B0-九键。
+- **操作**：点 6 4（ni），点候选栏右边的 ⌄ 展开候选；看右边一列；点这一列最上面的键。再把 **输入法 → 拼音 → 键盘** 换成注音九键，打一个音展开候选看右边一列。
+- **预期**：九键时右边一列从上到下是 ⌫、↑（上页）、↓（下页）、⏎，⌫ 和九键上的 ⌫ 一样在右上角；点最上面的键删一个字母（发的是退格）。注音九键（它的 ⌫ 也在最上一行）一样是 ⌫ 在最上。
+- **JVM**：`ExpandedBackspaceUatTest.overTheNineKeysTheColumnHasBackspaceOnTopAndItDeletes`；哪些键盘的 ⌫ 在最上一行是 `BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysTheNumbersAndTheSymbolsInEveryForm`（九键、注音九键、数字、符号），一列的顺序是 `BackspaceTopTest.theColumnHasBackspaceFirstOverSuchABoardTheOthersInTheirOrderBelow`；设备上看 KB-136。
+
+### KB-133 [P1] 26 键、14 键、18 键、注音全键盘：展开候选右边一列照旧
+- **前提**：B0。
+- **操作**：**键盘** 依次选 26 键、14 键、18 键、注音全键盘，各打一个音展开候选看右边一列；最后换回九键再展开一次。
+- **预期**：这四种键盘的 ⌫ 不在最上一行，右边一列照旧是 ↑、↓、⌫、⏎；换回九键后 ⌫ 又在最上面（每次展开都按当时的键盘排）。
+- **JVM**：`ExpandedBackspaceUatTest.overTheOtherKeyboardsTheColumnIsAsBefore`；设备上 26 键看 TB-51。
+
+### KB-134 [P1] 横屏、悬浮、单手：展开候选的 ⌫ 一样跟着键盘
+- **前提**：B0-九键。
+- **操作**：分别在横屏、悬浮键盘、单手模式下，九键打 ni 展开候选看右边一列；再换成 26 键各看一次。
+- **预期**：九键时都是 ⌫ 在最上，26 键时都是 ↑、↓、⌫、⏎。
+- **JVM**：`ExpandedBackspaceUatTest.floatingAndOneHandedAlike`、`ExpandedBackspaceUatTest.turnedAlike`（851 dp 横屏）；设备上横屏看 KB-136。
+
+### KB-135 [P2] 自己做的布局：看它的 ⌫ 在哪一行
+- **前提**：B0；导入一个从九键改的布局，把 ⌫ 和 0 换了位置（⌫ 到第三行），设成拼音的键盘。
+- **操作**：打一个音，展开候选，看右边一列。
+- **预期**：这块键盘的 ⌫ 不在最上一行，右边一列照旧是 ↑、↓、⌫、⏎（反过来，自己做的 26 键把 ⌫ 放到第一行，展开候选的 ⌫ 也到最上）。
+- **JVM**：`ExpandedBackspaceUatTest.anOwnLayoutIsFollowedWhereItsBackspaceIs`；布局文件里的条件 `backspace-top`（0.7.0 起认）见 `LayoutCheckTest.theFeaturesTableIsTheReaders`；设备上不跑。
+
+### KB-136 [P1] 九键展开候选的右边一列（设备，竖屏和横屏）
+- **前提**：B0-九键。
+- **操作**：点 6 4，展开候选，截图；收起，清空，转成横屏，再点 6 4 展开候选，截图。
+- **预期**：两张图上右边一列都是 ⌫ 在最上，下面依次 ↑、↓、⏎，⌫ 和收起前九键上的 ⌫ 在同一边、同一高度一带。
+- **JVM**：KB-132、KB-134 的测试；设备上看真窗口里的样子。
