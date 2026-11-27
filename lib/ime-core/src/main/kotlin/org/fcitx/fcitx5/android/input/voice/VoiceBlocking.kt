@@ -91,11 +91,11 @@ object VoiceBlocking {
         var gap = false
         var i = 0
         while (i < text.length) {
-            val word = words.firstOrNull { text.startsWith(it, i) }
+            val end = words.firstNotNullOfOrNull { matchedTo(text, i, it) }
             val c = text[i]
-            i += word?.length ?: 1
+            i = end ?: (i + 1)
             when {
-                word != null -> gap = true
+                end != null -> gap = true
                 // 「oh damn it」 is 「oh it」, one space
                 gap && c.isWhitespace() && out.lastOrNull()?.isWhitespace() != false -> Unit
                 // the mark after the gap ends what the one before it ended
@@ -107,6 +107,17 @@ object VoiceBlocking {
             }
         }
         return out.toString()
+    }
+
+    // found as fix finds it, the recognizer's spaces inside passed over (坏 词 for 坏词): else it would never go
+    private fun matchedTo(text: String, from: Int, word: String): Int? {
+        var i = from
+        for ((k, c) in word.withIndex()) {
+            if (k > 0) while (i < text.length && text[i].isWhitespace() && !c.isWhitespace()) i++
+            if (i >= text.length || text[i] != c) return null
+            i++
+        }
+        return i
     }
 
     private const val MARKS = VoiceMarks.JOINING

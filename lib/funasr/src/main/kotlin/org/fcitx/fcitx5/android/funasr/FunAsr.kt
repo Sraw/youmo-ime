@@ -49,7 +49,10 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
         if (ptr != 0L) nativeAbort(ptr)
     }
 
-    /** Calls run again: made before each, under the same lock as [abort], so no abort is lost or lands on the next call. */
+    /**
+     * Calls run again. FunTalk calls it before each call under its own lock, the one it aborts under, so no abort is
+     * lost or lands on the next; this object's lock only orders it against [close].
+     */
     fun resetAbort() = synchronized(lock) {
         if (ptr != 0L) nativeResetAbort(ptr)
     }

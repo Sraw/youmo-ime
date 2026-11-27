@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.voice.funasr
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -59,6 +60,8 @@ class SlowedRecognizerTest {
         assertNull(slowed.tick(FloatArray(0), 0, 0, false))
         slowed.resetAbort()
         assertEquals(1, inner.resets)
+        // the same one runs again: 20 ms slowed to 2 s
+        assertNotNull(slowed.tick(FloatArray(0), 0, 0, false))
         val quick = SlowedRecognizer(inner, 1.0).whole(FloatArray(0), 0, 0, null, emptyList())!!
         assertEquals(200L, quick.ms)
         assertTrue(quick.hitCap)

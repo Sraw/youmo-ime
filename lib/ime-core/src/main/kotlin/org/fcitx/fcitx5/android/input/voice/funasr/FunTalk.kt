@@ -300,7 +300,8 @@ class FunTalk(
     private fun samples(ms: Long) = ms * config.sampleRate / 1000
     private fun ms(samples: Long) = samples * 1000 / config.sampleRate
     private fun seconds(samples: Long) = samples.toDouble() / config.sampleRate
-    private fun wholeMs(b: FunBlock) = calibrating.now.wholeMs(seconds(b.to - b.from))
+    // a hot phone runs slower than it measured cool: a whole pass kept or started on the release's budget must still fit
+    private fun wholeMs(b: FunBlock) = calibrating.now.wholeMs(seconds(b.to - b.from)) * if (tier == Tier.STREAM) 1.0 else config.slowed
 
     // after the release: started now, it would end within the budget
     private fun fits(cost: Double) = clock() - releasedAt + cost <= config.releaseBudgetMs
@@ -391,8 +392,8 @@ class FunTalk(
         }
         is Job.Final -> {
             val part = job.part
-            // a soft cut looks back up to 3 s: a tick past it holds the next part's words, not this one's to keep
-            if (prefixTo > part.to) prefixOf = null
+            // a soft cut looks back up to 3 s: a tick past it holds the next part's words; past a pause's start only quiet
+            if (part.cutInSpeech && prefixTo > part.to) prefixOf = null
             startPart(part)
             val result = recognizer.tick(job.pcm, job.at(part.from), span(part.from, part.to), true)
             if (result != null) {

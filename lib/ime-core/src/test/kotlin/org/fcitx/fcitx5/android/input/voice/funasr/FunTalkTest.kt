@@ -214,8 +214,17 @@ class FunTalkTest {
         val ends = sim.kinds('P')
         assertEquals(2, ends.size)
         assertTrue(sim.kinds('t').any { it.done && it.from == 0 && it.from + it.n > ends[0].from + ends[0].n })
-        assertTrue(ends.all { it.prefixTo <= it.from + it.n })
         assertEquals(-1, ends[0].prefixTo)
+    }
+
+    @Test
+    fun `a part ended by a pause keeps the tick taken while the pause ran`() {
+        // the part ends at 3.5 s once 600 ms of quiet have passed; the tick at 4 s holds no other part's words
+        val sim = FunSim(tickCost = { _, _ -> 50 }, wholeCost = { 50 }).speech(3.5).silence(2.0).run()
+        val tick = sim.kinds('t').last { it.done }
+        val end = sim.kinds('P').single()
+        assertTrue(tick.from + tick.n > end.from + end.n)
+        assertEquals(tick.from + tick.n, end.prefixTo)
     }
 
     @Test
@@ -227,6 +236,26 @@ class FunTalkTest {
         assertTrue(w.at < sim.releaseAt)
         assertEquals(listOf("整0-30|"), sim.closed)
         assertTrue(sim.timing!!.releaseMs < 1000)
+    }
+
+    @Test
+    fun `on a hot phone the release keeps a whole pass only if it ends within the budget run slower`() {
+        fun released(hot: Boolean): FunSim {
+            lateinit var sim: FunSim
+            sim = FunSim(calibration = FunCalibration.State(0.0, 20.0, 550.0, 3), tickCost = { _, _ -> 50 }, wholeCost = {
+                if (!sim.released) {
+                    sim.released = true
+                    sim.talk.release()
+                }
+                (550 * it).toLong()
+            }).speech(3.0).silence(1.5)
+            if (hot) sim.talk.heat(Tier.PART_BY_PART)
+            return sim.run()
+        }
+        assertTrue(released(hot = false).kinds('W').single().done)
+        val hot = released(hot = true)
+        assertFalse(hot.kinds('W').single().done)
+        assertTrue(hot.closed.single().startsWith("片"))
     }
 
     @Test

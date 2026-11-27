@@ -17,6 +17,8 @@ class FunPart internal constructor(val from: Long, block: FunBlock) {
     internal var final = false
     internal var lastTickAt = from
     internal var ticks = 0
+    /** Ended by the soft cut, so a tick past [to] holds the next part's words. */
+    internal var cutInSpeech = false
 }
 
 /** Segments under [FunConfig.blockPauseMs] apart, recognized whole once it [ended]; its text replaces its parts'. */
@@ -165,6 +167,7 @@ class FunCutter(
         }
         val cut = if (best >= 0) ends[best] else at
         part.to = cut
+        part.cutInSpeech = true
         partEnded(part)
         open = FunPart(cut, part.block).also { part.block.parts += it }
     }
