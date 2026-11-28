@@ -105,9 +105,6 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
         fun open(backendDir: String, encoder: String, llm: String, threads: Int, cpuMask: Long, flags: Int): FunAsr =
             FunAsr(nativeOpen(backendDir, encoder, llm, threads, cpuMask, flags))
 
-        /** Milliseconds per encoder-layer matmul, run for about [ms]. */
-        fun probe(ms: Int): Float = nativeProbe(ms)
-
         @JvmStatic
         private external fun nativeCpuMissing(): Int
 
@@ -144,8 +141,5 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
 
         @JvmStatic
         private external fun nativeResetAbort(ptr: Long)
-
-        @JvmStatic
-        private external fun nativeProbe(ms: Int): Float
     }
 }

@@ -200,7 +200,7 @@ fa_ctx *fa_open(const char *backend_dir, const char *enc_gguf, const char *llm_g
         c->tp = tp_new ? tp_new(&tpp) : nullptr;
         if (!c->tp) e = "no thread pool";
     }
-    if (e.empty() && c->enc.load(enc_gguf, flags & FA_REPACK_ENC, e)) {
+    if (e.empty() && c->enc.load(enc_gguf, flags & FA_REPACK_ENC, n_threads, cpumask, e)) {
         auto set_tp = cpu_proc<void (*)(ggml_backend_t, ggml_threadpool_t)>(dev, "ggml_backend_cpu_set_threadpool");
         auto set_abort = cpu_proc<void (*)(ggml_backend_t, ggml_abort_callback, void *)>(dev, "ggml_backend_set_abort_callback");
         auto set_n = cpu_proc<void (*)(ggml_backend_t, int)>(dev, "ggml_backend_set_n_threads");
@@ -277,57 +277,6 @@ void fa_abort(fa_ctx *c) {
 
 void fa_reset_abort(fa_ctx *c) {
     if (c) c->aborted = false;
-}
-
-float fa_probe(int32_t ms_total) {
-    ggml_backend_dev_t dev = cpu_device(nullptr);
-    if (!dev) return -1;
-    // linear_q_k_v of an encoder layer over 6 s of audio (100 LFR frames), its weights repacked as the encoder's are
-    const int K = 512, N = 1536, T = 100, threads = 3;
-    ggml_init_params ip = {ggml_tensor_overhead() * 8 + ggml_graph_overhead(), nullptr, true};
-    ggml_context *wc = ggml_init(ip), *gc = ggml_init(ip);
-    ggml_tensor *w = ggml_new_tensor_2d(wc, GGML_TYPE_Q8_0, K, N);
-    ggml_backend_buffer_type_t rb = fa::repack_buft(dev);
-    if (!rb) rb = ggml_backend_cpu_buffer_type();
-    ggml_backend_buffer_t wb = ggml_backend_alloc_ctx_tensors_from_buft(wc, rb);
-    std::vector<uint8_t> zeros(ggml_nbytes(w), 0);
-    ggml_backend_tensor_set(w, zeros.data(), 0, zeros.size());
-    ggml_tensor *x = ggml_new_tensor_2d(gc, GGML_TYPE_F32, K, T);
-    ggml_tensor *y = ggml_mul_mat(gc, w, x);
-    ggml_cgraph *gf = ggml_new_graph(gc);
-    ggml_build_forward_expand(gf, y);
-    ggml_backend_t be = ggml_backend_dev_init(dev, nullptr);
-    auto set_n = cpu_proc<void (*)(ggml_backend_t, int)>(dev, "ggml_backend_set_n_threads");
-    if (set_n) set_n(be, threads);
-    // a pool as fa_open's: without one each compute makes and joins its threads, which a 1 ms matmul would measure
-    auto tp_new = cpu_proc<ggml_threadpool_t (*)(ggml_threadpool_params *)>(dev, "ggml_threadpool_new");
-    auto tp_free = cpu_proc<void (*)(ggml_threadpool_t)>(dev, "ggml_threadpool_free");
-    auto set_tp = cpu_proc<void (*)(ggml_backend_t, ggml_threadpool_t)>(dev, "ggml_backend_cpu_set_threadpool");
-    ggml_threadpool_params tpp = ggml_threadpool_params_default(threads);
-    tpp.poll = 0;
-    ggml_threadpool_t tp = tp_new && tp_free && set_tp ? tp_new(&tpp) : nullptr;
-    if (tp) set_tp(be, tp);
-    ggml_gallocr_t ga = ggml_gallocr_new(ggml_backend_cpu_buffer_type());
-    float per = -1;
-    if (ga && ggml_gallocr_alloc_graph(ga, gf)) {
-        std::vector<float> xs((size_t)K * T, 0.5f);
-        ggml_backend_tensor_set(x, xs.data(), 0, ggml_nbytes(x));
-        ggml_backend_graph_compute(be, gf);  // warm-up: threads made, caches filled
-        int runs = 0;
-        auto t0 = clk::now();
-        do {
-            ggml_backend_graph_compute(be, gf);
-            runs++;
-        } while (ms(clk::now() - t0).count() < ms_total);
-        per = ms(clk::now() - t0).count() / runs;
-    }
-    if (ga) ggml_gallocr_free(ga);
-    ggml_backend_free(be);
-    if (tp) tp_free(tp);
-    ggml_backend_buffer_free(wb);
-    ggml_free(gc);
-    ggml_free(wc);
-    return per;
 }
 
 }  // extern "C"

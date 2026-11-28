@@ -6,12 +6,10 @@
 #include <unistd.h>
 
 #include <algorithm>
-#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <stdexcept>
-#include <thread>
 #include <vector>
 
 #include "fa-impl.h"
@@ -69,7 +67,7 @@ ggml_tensor *Encoder::g(const std::string &name) {
     return it->second;
 }
 
-bool Encoder::load(const char *path, bool repack, std::string &err) {
+bool Encoder::load(const char *path, bool repack, int n_threads, uint64_t cpumask, std::string &err) {
     ggml_context *meta = nullptr;
     gguf_init_params gp = {true, &meta};
     gguf_context *gg = gguf_init_from_file(path, gp);
@@ -118,31 +116,20 @@ bool Encoder::load(const char *path, bool repack, std::string &err) {
     }
     buf[0] = ggml_backend_alloc_ctx_tensors_from_buft(cx[0], ggml_backend_cpu_buffer_type());
     if (n_repacked) buf[1] = ggml_backend_alloc_ctx_tensors_from_buft(cx[1], rb);
-    int fd = open(path, O_RDONLY);
-    std::atomic<bool> good{fd >= 0 && buf[0] && (buf[1] || !n_repacked)};
-    std::atomic<int64_t> next{0};
-    const size_t off0 = gguf_get_data_offset(gg);
-    auto upload = [&] {
-        std::vector<char> data;
-        for (int64_t i; good && (i = next++) < n;) {
-            size_t sz = ggml_nbytes(dst[i]), got = 0;
-            data.resize(sz);
-            while (got < sz) {
-                ssize_t r = pread(fd, data.data() + got, sz - got, (off_t)(off0 + gguf_get_tensor_offset(gg, i) + got));
-                if (r <= 0) break;
-                got += (size_t)r;
-            }
-            if (got == sz) ggml_backend_tensor_set(dst[i], data.data(), 0, sz);
-            else good = false;
-        }
-    };
+    int fd = open(path, O_RDONLY | O_CLOEXEC);
+    bool ok = fd >= 0 && buf[0] && (buf[1] || !n_repacked);
+    const uint64_t off0 = gguf_get_data_offset(gg);
     // a repack buffer converts each weight on the thread that sets it: KleidiAI's requantizing is ~0.3 s on one
-    std::vector<std::thread> pool(std::clamp((int)std::thread::hardware_concurrency(), 1, 4) - 1);
-    for (auto &th : pool) th = std::thread(upload);
-    upload();
-    for (auto &th : pool) th.join();
+    const int nth = std::clamp(n_threads, 1, 4);
+    std::vector<std::vector<char>> data(nth);
+    ok = ok && parallel_for(n, nth, cpumask, [&](int64_t i, int w) {
+        size_t sz = ggml_nbytes(dst[i]);
+        data[w].resize(sz);
+        if (!pread_full(fd, data[w].data(), sz, off0 + gguf_get_tensor_offset(gg, i))) return false;
+        ggml_backend_tensor_set(dst[i], data[w].data(), 0, sz);
+        return true;
+    });
     if (fd >= 0) close(fd);
-    bool ok = good;
     gguf_free(gg);
     ggml_free(meta);
     if (!ok) {
