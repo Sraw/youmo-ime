@@ -237,6 +237,26 @@ def mask_gone(d, timeout=15):
     return d.field_text() or ""
 
 
+def settled_text(d, timeout=20, quiet=1.0):
+    """the field once nothing more comes to it: the same for [quiet] s with nothing composing (fields.html's
+    组字中, as a WebView's span is not read) and the input method idle. On a loaded host the mask goes before the
+    tail is typed: a key pressed then lands mid-edit. Never settled is blocked, not failed: a slow host"""
+    end = time.time() + timeout
+    last, since = None, time.time()
+    while time.time() < end:
+        s = d.screen()
+        text = d.field_text(s) or ""
+        if text != last or anywhere(s, "组字中"):
+            last, since = text, time.time()
+        elif time.time() - since >= quiet:
+            d.idle()
+            if (d.field_text() or "") == text:
+                return text
+            last, since = None, time.time()
+        time.sleep(0.2)
+    raise Blocked(f"结束后 {timeout} s 框里的字还没定下来（「{last}」）")
+
+
 # also on the JVM; here the real recognizer and InputConnection, stopped by the microphone and then by the mask
 @case("VO-04", base="B0-语音", mutates="learn", needs=EV)
 def vo04(d):
@@ -802,6 +822,7 @@ def vo28(d):
     # stopped on the mask (its hint), then the tail and the rest recognized, the mask gone
     d.tap(hint.c, 0.1)
     mask_gone(d)   # Enter tapped while the mask is up lands on the mask
+    settled_text(d)
     ex, ey = enter.c
     d.touch(("down", ex, ey), ("sleep", 0.05), ("up", ex, ey))
     time.sleep(2)

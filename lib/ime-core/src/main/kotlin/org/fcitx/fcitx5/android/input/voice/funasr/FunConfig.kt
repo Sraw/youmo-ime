@@ -33,4 +33,11 @@ data class FunConfig(
     val giveUpMs: Long = 15_000,
     /** Slower than calibrated by this much is heat, whatever the thermal status says. */
     val slowed: Double = 1.5,
+    /**
+     * A block after a pause shorter than this is recognized with the end of the one before that is not typed yet (its
+     * last clause), so a pause inside a sentence gets no 。 of its own (fun-test1-issues.md §2.3: 99% of the seams).
+     */
+    val seamPauseMs: Long = 3_000,
+    /** Not past this from the audio's start to the block's end: 40 s was the longest measured. */
+    val seamMaxMs: Long = 40_000,
 )

@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.funasr
 
 /**
  * Fun-ASR-Nano through its C interface (`src/main/cpp/funasr/fa.h`): one recognizer, its calls on one thread but
- * [abort], from any. Audio is 16 kHz mono, [tick]'s and [decodeWhole]'s `n` samples of `pcm` from `offset`.
+ * [abort], from any. Audio is 16 kHz mono, [tick]'s, [decodeWhole]'s and [decodeSeam]'s `n` samples of `pcm` from `offset`.
  */
 class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseable {
 
@@ -37,11 +37,29 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
 
     fun partEnd() = nativePartEnd(open())
 
-    /** A whole block; [draft]: what was shown of it, ignored when anything is [banned]. */
+    /**
+     * A whole block; [draft]: what was shown of it, ignored when anything is [banned]; [hotwords]: the user's words it
+     * may hold, put in the prompt.
+     */
     @Suppress("LongParameterList") // fa_decode_whole's own
-    fun decodeWhole(pcm: FloatArray, offset: Int, n: Int, draft: String?, banned: Array<String>, maxTokens: Int): Result {
+    fun decodeWhole(
+        pcm: FloatArray, offset: Int, n: Int, draft: String?, banned: Array<String>, hotwords: Array<String>, maxTokens: Int,
+    ): Result {
         checkRange(pcm, offset, n)
-        return nativeDecodeWhole(open(), pcm, offset, n, draft, banned, maxTokens)
+        return nativeDecodeWhole(open(), pcm, offset, n, draft, banned, hotwords, maxTokens)
+    }
+
+    /**
+     * A block with the untyped end of the one before: `pcm` from that one's start; [prefix] what is typed of it, forced
+     * as the text's start. The text after [prefix] only; the rest as [decodeWhole].
+     */
+    @Suppress("LongParameterList") // fa_decode_seam's own
+    fun decodeSeam(
+        pcm: FloatArray, offset: Int, n: Int, prefix: String, draft: String?, banned: Array<String>, hotwords: Array<String>,
+        maxTokens: Int,
+    ): Result {
+        checkRange(pcm, offset, n)
+        return nativeDecodeSeam(open(), pcm, offset, n, prefix, draft, banned, hotwords, maxTokens)
     }
 
     /** From any thread: the call under way returns [ABORTED] soon, and so does every later one till [resetAbort]. */
@@ -110,7 +128,15 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
         @JvmStatic
         @Suppress("LongParameterList")
         private external fun nativeDecodeWhole(
-            ptr: Long, pcm: FloatArray, offset: Int, n: Int, draft: String?, banned: Array<String>, maxTokens: Int,
+            ptr: Long, pcm: FloatArray, offset: Int, n: Int, draft: String?, banned: Array<String>, hotwords: Array<String>,
+            maxTokens: Int,
+        ): Result
+
+        @JvmStatic
+        @Suppress("LongParameterList")
+        private external fun nativeDecodeSeam(
+            ptr: Long, pcm: FloatArray, offset: Int, n: Int, prefix: String, draft: String?, banned: Array<String>,
+            hotwords: Array<String>, maxTokens: Int,
         ): Result
 
         @JvmStatic

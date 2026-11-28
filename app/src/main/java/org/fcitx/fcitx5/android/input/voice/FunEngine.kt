@@ -70,8 +70,11 @@ object FunEngine {
 
         override fun partEnd() = asr.partEnd()
 
-        override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>): FunResult? =
-            timed { asr.decodeWhole(audio, from, n, draft, banned.toTypedArray(), maxTokens(n)) }
+        override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>, hotwords: List<String>): FunResult? =
+            timed { asr.decodeWhole(audio, from, n, draft, banned.toTypedArray(), hotwords.toTypedArray(), maxTokens(n)) }
+
+        override fun seam(audio: FloatArray, from: Int, n: Int, prefix: String, draft: String?, banned: List<String>, hotwords: List<String>): FunResult? =
+            timed { asr.decodeSeam(audio, from, n, prefix, draft, banned.toTypedArray(), hotwords.toTypedArray(), maxTokens(n)) }
 
         override fun abort() = asr.abort()
 

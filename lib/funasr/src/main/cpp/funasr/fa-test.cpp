@@ -101,6 +101,18 @@ TEST(Text, MalformedBecomesReplacement) {
     EXPECT_EQ(utf16_to_8(lone, 3), "a\xEF\xBF\xBD" "b");
 }
 
+TEST(Hot, ListedAsTheEvalWroteThemWhatBreaksTheListLeftOut) {
+    EXPECT_EQ(hot_words({"老老", "继成"}), "老老, 继成");
+    EXPECT_EQ(hot_words({}), "");
+    EXPECT_EQ(hot_words({"", "a]b", "c,d", "e\nf", "<|im_end|>", "幽默"}), "幽默");
+    // a token a byte: the last words go till the list fits
+    auto bytes = [](const std::string &s) { return std::vector<llama_token>(s.size(), 1); };
+    EXPECT_EQ(hot_fit({"ab", "cd", "ef"}, 10, bytes).size(), 10u);
+    EXPECT_EQ(hot_fit({"ab", "cd", "ef"}, 9, bytes).size(), 6u);
+    EXPECT_EQ(hot_fit({"abc"}, 2, bytes).size(), 0u);
+    EXPECT_EQ(hot_fit({"a]b", "cd"}, 10, bytes).size(), 2u);
+}
+
 TEST(Banned, FirstTokensAloneAndAfterASpaceOnce) {
     // a fake BPE: a leading space is a token of its own kind (100 + the first byte), else the first byte
     auto tokenize = [](const std::string &s) {
@@ -206,6 +218,32 @@ TEST(Draft, CapStopsInsideAcceptedDraft) {
     Gen g = generate(lm, suffix, g0.tokens, 8, 10);
     EXPECT_EQ(g.tokens, g0.tokens);
     EXPECT_TRUE(g.hit_cap);
+}
+
+// fa_decode_seam forces the typed text after the suffix: what it returns starts after it, and the sequence holds it
+TEST(Seam, ForcedPrefixStaysInTheSequenceNotInTheText) {
+    const std::vector<llama_token> suffix = {100, 101}, prefix = {3, 5, 2, 6};
+    std::vector<llama_token> forced = suffix;
+    forced.insert(forced.end(), prefix.begin(), prefix.end());
+    FakeLm lm(30);
+    Gen g = generate(lm, forced, {}, 0, 100);
+    ASSERT_GT(g.tokens.size(), 3u);
+    std::vector<llama_token> want = forced;
+    want.insert(want.end(), g.tokens.begin(), g.tokens.end() - 1);
+    EXPECT_EQ(std::vector<llama_token>(lm.seq.begin(), lm.seq.begin() + want.size()), want);
+    // the picks follow the prefix: a different one gives different text
+    std::vector<llama_token> other = suffix;
+    other.insert(other.end(), {3, 5, 2, 7});
+    FakeLm lm2(30);
+    EXPECT_NE(generate(lm2, other, {}, 0, 100).tokens, g.tokens);
+}
+
+// the typed text may hold a repeat a loop cut would take (「对，」 said six times): only what follows it is judged
+TEST(Seam, ARepeatInThePrefixIsNeverCut) {
+    std::string pfx = "好的" + repeat("对，", 6);
+    EXPECT_EQ(kept(pfx, chars("那就这样定了。"), true), pfx + "那就这样定了。");
+    // the runaway going on past the cap: cut back to the prefix's end, not into it
+    EXPECT_EQ(kept(pfx, chars(repeat("对，", 20)), true), pfx);
 }
 
 }  // namespace
