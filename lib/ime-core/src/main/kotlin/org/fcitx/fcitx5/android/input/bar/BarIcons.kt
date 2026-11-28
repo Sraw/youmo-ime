@@ -18,6 +18,7 @@ object BarIcons {
         ChttransTrad, ChttransSimp, OpenWith, PanTool, ViewPrivate, DeleteSweep, Palette, Language, Dialpad,
         Keyboard, QuickPhrase, Handwriting, Close, OpenInFull, PuncActive, PuncInactive, FullwidthActive,
         FullwidthInactive, PredictionActive, PredictionInactive, Settings, Backspace, ArrowPrev, ArrowNext, VerticalAlignBottom,
+        Search, Lock, LockOpen,
     }
 
     data class Icon(val name: String, val fallback: Fallback)
@@ -48,6 +49,11 @@ object BarIcons {
     val ONE_HANDED = Icon("one-handed", Fallback.PanTool)
     val HABITS_OFF = Icon("habits-off", Fallback.ViewPrivate)
     val CLEAR_RECENT = Icon("clear-recent", Fallback.DeleteSweep)
+
+    /** The clipboard panel's: its search, and its lock as the symbol panel's key, one name each. */
+    val CLIPBOARD_SEARCH = Icon("clipboard-search", Fallback.Search)
+    val LOCK = Icon("lock", Fallback.Lock)
+    val LOCK_OPEN = Icon("lock-open", Fallback.LockOpen)
     val THEME = Icon("theme", Fallback.Palette)
     val INPUT_METHOD_SETTINGS = Icon("input-method-settings", Fallback.Language)
     val CHOOSE_KEYBOARD = Icon("choose-keyboard", Fallback.Dialpad)
@@ -135,6 +141,6 @@ object BarIcons {
     /** The status panel's and the panels' command buttons. */
     val PANELS: List<Icon> = (
         listOf(THEME, INPUT_METHOD_SETTINGS, KEYBOARD_SETTINGS, CHOOSE_KEYBOARD, ONE_HANDED, FLOATING, HABITS_OFF, CLEAR_RECENT) +
-            ENGINE.values + listOf(APP_SETTINGS, CLIPBOARD, BACKSPACE)
+            ENGINE.values + listOf(APP_SETTINGS, CLIPBOARD, BACKSPACE, CLIPBOARD_SEARCH, LOCK, LOCK_OPEN)
         ).distinct()
 }

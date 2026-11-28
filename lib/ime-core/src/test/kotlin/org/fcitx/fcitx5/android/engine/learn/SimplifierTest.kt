@@ -22,6 +22,16 @@ class SimplifierTest {
     }
 
     @Test
+    fun aTraditionalCharacterGetsItsSimplifiedOnesValueUnlessItHasItsOwn() {
+        val byChar = s.withTraditional(mapOf('园'.code to "yuan", '干'.code to "gan", '乾'.code to "qian"))
+        assertEquals("yuan", byChar['園'.code])
+        assertEquals("gan", byChar['幹'.code])
+        assertEquals("its own kept", "qian", byChar['乾'.code])
+        assertEquals("yuan", byChar['园'.code])
+        assertEquals(mapOf(1 to "a"), Simplifier.NONE.withTraditional(mapOf(1 to "a")))
+    }
+
+    @Test
     fun simplifiedTextIsNeverChanged() {
         for (text in listOf("覆盖", "已覆盖", "乾坤", "慰藉", "瞭望", "麽", "于是", "什么都行", "机几干复借了", "哪吒", "由於"))
             assertEquals(text, text, s.simplify(text))

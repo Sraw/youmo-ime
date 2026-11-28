@@ -235,6 +235,11 @@ class Engines(
 
     fun wordBoundaries(texts: Collection<String>): Map<String, IntArray> = checked { words.wordBoundaries(texts) }
 
+    // the dictionary has simplified characters only: copied traditional text (公園) is read through them
+    private val charReadings by lazy(LazyThreadSafetyMode.NONE) { simplified.withTraditional(words.charSyllables()) }
+
+    fun charSyllables(): Map<Int, IntArray> = checked { charReadings }
+
     fun logProbs(texts: List<String>): FloatArray = checked { words.logProbs(texts) }
 
     fun voiceHomophones(words: List<UserWord>): VoiceHomophones = checked { this.words.voiceHomophones(words) }

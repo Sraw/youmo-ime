@@ -95,6 +95,10 @@ class FakeHostApi : HostApi {
 
     override suspend fun pinyinsOf(texts: List<String>): Map<String, String?> = texts.associateWith { readings[it] }
 
+    var charSyllables: Map<Int, IntArray> = emptyMap()
+
+    override suspend fun charSyllables(): Map<Int, IntArray> = charSyllables
+
     /** By the candidate's text; none unless set. */
     val candidateCards = mutableMapOf<String, CandidateCard>()
 

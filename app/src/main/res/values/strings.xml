@@ -1231,6 +1231,14 @@
     <string name="clipboard_unlimited_summary">A very large number may affect performance.</string>
     <string name="clipboard_recent">Recent</string>
     <string name="clipboard_favorites">Favorites</string>
+    <string name="clipboard_search">Search the clipboard</string>
+    <string name="clipboard_search_hint">Type pinyin or letters</string>
+    <string name="clipboard_search_found">%1$s: %2$d found</string>
+    <string name="clipboard_search_found_more">%1$s: %2$d or more found</string>
+    <string name="clipboard_search_none">Nothing found</string>
+    <string name="clipboard_search_favorite">%s, favorite</string>
+    <string name="clipboard_lock">Stay after pasting</string>
+    <string name="clipboard_unlock">Back to the keyboard after pasting</string>
     <string name="clipboard_favorite">Favorite</string>
     <string name="clipboard_unfavorite">Remove from favorites</string>
     <string name="clipboard_move_first">Move to top</string>

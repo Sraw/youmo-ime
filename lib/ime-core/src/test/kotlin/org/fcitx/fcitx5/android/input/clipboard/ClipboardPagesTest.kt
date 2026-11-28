@@ -72,4 +72,20 @@ class ClipboardPagesTest {
             assertEquals(listOf(Unfavorite, MoveFirst, Edit, Share), ClipboardPages.actions(Favorites, sensitive = true, masked = true, first = false))
         },
     )
+
+    @Test
+    fun aLockedPanelStaysAfterAPasteUnlockedTheSettingSays() = assertRows(
+        "unlocked, 粘贴后回到键盘 on: back to the keys" to { assertEquals(true, ClipboardPages.returnsAfterPaste(locked = false, returnAfterPaste = true)) },
+        "locked: stays" to { assertEquals(false, ClipboardPages.returnsAfterPaste(locked = true, returnAfterPaste = true)) },
+        "the setting off: stays, locked or not" to { assertEquals(false, ClipboardPages.returnsAfterPaste(locked = false, returnAfterPaste = false)) },
+        "no lock offered with the setting off" to { assertEquals(false, ClipboardPages.showsLock(returnAfterPaste = false)) },
+        "a lock offered with it on" to { assertEquals(true, ClipboardPages.showsLock(returnAfterPaste = true)) },
+    )
+
+    @Test
+    fun aSearchLooksThroughThePageItWasOpenedOnFirst() = assertRows(
+        "from 最近: recent first" to { assertEquals(listOf("r", "f"), ClipboardPages.searched(Recent, listening = true, listOf("r"), listOf("f"))) },
+        "from 收藏: favourites first" to { assertEquals(listOf("f", "r"), ClipboardPages.searched(Favorites, listening = true, listOf("r"), listOf("f"))) },
+        "history off: the favourites alone, as 最近 shows none" to { assertEquals(listOf("f"), ClipboardPages.searched(Recent, listening = false, listOf("r"), listOf("f"))) },
+    )
 }
