@@ -572,15 +572,18 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         // resized where it is, not taken back to its letters
         ToolbarButton.OneHanded -> { _ -> panelActions.toggleOneHanded(fromBar = true) }
         ToolbarButton.Habits -> { _ -> panelActions.toggleHabits() }
-        ToolbarButton.ClearRecent -> { v -> panelActions.clearRecent(v) }
+        ToolbarButton.ClearRecent -> { v -> panelActions.clearRecent(anchor(button, v)) }
         ToolbarButton.Theme -> { _ -> panelActions.themes() }
         ToolbarButton.InputMethodSettings -> { _ -> panelActions.inputMethodSettings() }
-        ToolbarButton.Keyboard -> { v -> panelActions.chooseKeyboard(v) }
+        ToolbarButton.Keyboard -> { v -> panelActions.chooseKeyboard(anchor(button, v)) }
         // as a long press on 符: what is typed goes in first
         ToolbarButton.QuickPhrase -> { _ ->
             commonKeyActionListener.listener.onKeyAction(KeyAction.QuickPhraseAction, KeyActionListener.Source.Keyboard)
         }
     }
+
+    // the one on screen: tapped on the candidate bar, by then the toolbar may show instead (afterTyped)
+    private fun anchor(button: ToolbarButton, tapped: View) = shownButton(button) ?: tapped
 
     /** ⋯'s panel offers them (StatusAreaWindow). */
     val overflow: List<ToolbarButton> get() = idleUi.overflow
