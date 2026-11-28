@@ -196,13 +196,36 @@ class IdleUi(
         sizeCells()
     }
 
+    // a pet in the bar's ends: how far in from the bar's edge it reaches, the menu key or the right's last button's slot among it
+    private var petStartPx = 0
+    private var petEndPx = 0
+
+    /** A slot's width, the menu key's and each of the right's; 0 till the bar is arranged. */
+    val cellPx: Int get() = slots?.cellPx ?: 0
+
+    /**
+     * A pet in the bar reaching [startPx] in from its start edge or [endPx] from its end: the menu key and the right's last
+     * button stay, the slots as wide, the middle gives it whole slots.
+     */
+    fun petRoom(startPx: Int, endPx: Int) {
+        if (startPx == petStartPx && endPx == petEndPx) return
+        petStartPx = startPx
+        petEndPx = endPx
+        sizeCells()
+    }
+
     // slots of one width: nothing moves nor changes width as the toolbar opens or shuts, nor as 中/英 switch;
     // narrower where the bar is narrow, every one at the right kept. An icon too big for its slot shrinks
     private fun sizeCells() {
         val layout = arranged ?: return
-        val s = layout.slots(root.width, ctx.dp(KawaiiBarComponent.buttonWidthDp(ctx)))
+        val preferred = ctx.dp(KawaiiBarComponent.buttonWidthDp(ctx))
+        val cell = layout.slots(root.width, preferred).cellPx
+        val startCells = cells(petStartPx - cell, cell)
+        val endCells = cells(petEndPx - cell, cell)
+        val start = startCells * cell
+        val end = endCells * cell
+        val s = layout.slots(root.width, preferred, startCells + endCells)
         slots = s
-        val cell = s.cellPx
         buttonsUi.cellPx = cell
         (listOf<View>(menuButton) + (0 until pinnedBar.childCount).map(pinnedBar::getChildAt)).forEach {
             if (it.layoutParams.width != cell) {
@@ -210,9 +233,29 @@ class IdleUi(
                 it.requestLayout()
             }
         }
+        val last = pinnedBar.childCount - 1
+        for (i in 0..last) margin(pinnedBar.getChildAt(i), if (i == last) end else 0)
+        listOf(animator, workUi, pinnedBar).forEach { margin(it, start) }
+        (numberRow.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
+            if (it.marginStart != (if (start > 0) cell + start else 0) || it.marginEnd != (if (end > 0) cell + end else 0)) {
+                it.marginStart = if (start > 0) cell + start else 0
+                it.marginEnd = if (end > 0) cell + end else 0
+                numberRow.layoutParams = it
+            }
+        }
         if (currentState == Display.Toolbar) showToolbar()
         val icon = minOf(ctx.dp(KawaiiBarComponent.ICON_DP), cell - ctx.dp(ICON_MARGIN_DP)).coerceAtLeast(1)
         (listOf(menuButton) + made.values).forEach { it.fixIconSize(icon) }
+    }
+
+    private fun cells(px: Int, cell: Int) = if (px <= 0 || cell <= 0) 0 else (px + cell - 1) / cell
+
+    private fun margin(v: View, start: Int) {
+        val lp = v.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        if (lp.marginStart == start) return
+        lp.marginStart = start
+        // set anew, not requestLayout: a start margin changed in place is never turned into a left one again
+        v.layoutParams = lp
     }
 
     // the address suggestions, when there are

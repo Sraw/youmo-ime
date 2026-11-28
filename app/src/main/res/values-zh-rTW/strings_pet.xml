@@ -1,4 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="exception_theme_pet">主題裡寵物的影格圖不合格（要靜態 PNG 或 WebP，不超過 %2$d KB、邊長 %3$d 像素，每格不超過 %4$d 像素且能整齊切開）：%1$s</string>
+    <string name="pet_name">寵物</string>
+    <string name="pet_a11y_tap">輕點：%s</string>
+    <string name="pet_a11y_double">雙擊：%s</string>
+    <string name="pet_a11y_swipe">劃一下：%s</string>
+    <string name="pet_move_left">寵物往左挪</string>
+    <string name="pet_move_right">寵物往右挪</string>
+    <string name="pet_move_up">寵物往上挪</string>
+    <string name="pet_move_down">寵物往下挪</string>
+    <string name="pet_move_reset">寵物回到主題定的位置</string>
+    <string name="pet_above">寵物可以站到鍵盤上面</string>
+    <string name="pet_above_summary">主題的寵物站在鍵盤上緣、探到 App 上；關掉就待在候選列右邊</string>
+    <string name="pet_actions">寵物</string>
+    <string name="pet_actions_summary">輕點、雙擊、劃一下寵物做什麼；長按可以拖著換位置</string>
+    <string name="pet_gesture_tap">輕點</string>
+    <string name="pet_gesture_double">雙擊</string>
+    <string name="pet_gesture_swipe">劃一下</string>
+    <string name="pet_gesture_none">不做什麼</string>
+    <string name="pet_actions_off">只有站在鍵盤上面的寵物有這些功能：目前主題的寵物不在那裡（或在 外觀 → 大小 裡關掉了）</string>
+    <string name="pet_spots_reset">寵物位置恢復預設</string>
+    <string name="pet_spots_reset_summary">忘掉拖過的位置（直向、橫向、貼底、懸浮各記一個）</string>
+    <string name="pet_spots_reset_done">寵物回到主題定的位置了</string>
+    <string name="pet_actions_card_edited">%1$s，設了 %2$d 個</string>
+    <string name="pet_a11y_place">%1$s，%2$s</string>
+    <string name="pet_a11y_left">在左頭</string>
+    <string name="pet_a11y_right">在右頭</string>
+    <string name="pet_a11y_across">離左邊 %1$d%%</string>
+    <string name="pet_a11y_standing">站在鍵盤上</string>
+    <string name="pet_a11y_sunk">沉進候選列</string>
+    <string name="pet_a11y_up">往上 %1$d%%</string>
+    <string name="pet_a11y_edge">已到邊上：%1$s</string>
+    <string name="pet_actions_newer">這些手勢是新版本設的，這一版改不了</string>
 </resources>

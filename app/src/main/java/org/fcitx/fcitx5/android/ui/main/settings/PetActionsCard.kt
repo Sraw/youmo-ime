@@ -93,7 +93,7 @@ internal class PetActionsCard(
             if (command != null) ViewCompat.setStateDescription(this, ctx.getString(R.string.edited_x, name))
             isEnabled = on
             alpha = if (on) 1f else DISABLED_ALPHA
-            setOnClickListener { pick(ctx, g) }
+            setOnClickListener { v -> pick(v, g) }
         }
     }
 
@@ -117,9 +117,10 @@ internal class PetActionsCard(
         }
     }
 
-    private fun pick(ctx: Context, g: Gesture) {
+    private fun pick(v: View, g: Gesture) {
+        val ctx = v.context
         val now = load()
-        if (now.newer) return
+        if (now.newer) return Snackbar.make(v, R.string.pet_actions_newer, Snackbar.LENGTH_LONG).show()
         val commands = listOf<KeyCommand?>(null) + PetActionStore.OFFERED
         val names = commands.map { c -> c?.let { ctx.getString(KeyShortcutLooks.of(it).label) } ?: ctx.getString(R.string.pet_gesture_none) }
         show(
