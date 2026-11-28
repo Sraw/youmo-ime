@@ -10,6 +10,11 @@ import org.fcitx.fcitx5.android.engine.phrase.Chaizi
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.EnginesFixture
 import org.fcitx.fcitx5.android.engine.runtime.EnginesHost
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.engine.session.Action
+import org.fcitx.fcitx5.android.engine.session.Choice
+import org.fcitx.fcitx5.android.engine.session.Offer
+import org.fcitx.fcitx5.android.engine.session.Snapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -56,6 +61,37 @@ class HostCoreShuangpinCapitalTest : EnginesFixture() {
             "nqnqnq".forEach { core.sendKey(Key(it.code, KeyStates.VIRTUAL), virtual = true) }
             assertEquals("你", shown(log).first())
         }
+    }
+
+    // only 双拼's U is told locked: a table's capitals (a code, the context) go on as before
+    @Test
+    fun onlyShuangpinsUIsToldCapsLock() {
+        val sent = ArrayList<Triple<String, Char, Boolean>>()
+        val host = object : EngineHost {
+            override fun event(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?): Snapshot {
+                sent += Triple(im, arg.toChar(), (payload as? Action.Key)?.capsLock == true)
+                return Snapshot("", "", emptyList(), 0, false, false, handled = true, predicting = false)
+            }
+            override fun candidates(im: String, from: Int, count: Int) = emptyList<Choice>()
+            override fun offers(im: String, index: Int) = emptySet<Offer>()
+            override fun settings(settings: EngineSettings) = Unit
+        }
+        val core = HostCore(host, clock, testProfile(), firstRun = true)
+        core.setInputMethods(listOf(InputMethodCatalog.WUBI, InputMethodCatalog.SHUANGPIN))
+        core.activate(1)
+        core.setCapabilities(Capability.PREEDIT)
+        core.focus(true)
+        for (im in listOf(InputMethodCatalog.WUBI, InputMethodCatalog.SHUANGPIN)) {
+            core.setCurrentInputMethod(im)
+            "UA".forEach { core.sendKey(Key(it.code, KeyStates.CAPS_LOCK)) }
+        }
+        assertEquals(
+            listOf(
+                Triple(InputMethodCatalog.WUBI, 'U', false), Triple(InputMethodCatalog.WUBI, 'A', false),
+                Triple(InputMethodCatalog.SHUANGPIN, 'U', true), Triple(InputMethodCatalog.SHUANGPIN, 'A', false),
+            ),
+            sent.filter { it.second in "UA" },
+        )
     }
 
     @Uat("SP-85")
