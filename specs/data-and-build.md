@@ -159,10 +159,13 @@ language model's mix weight (`engine-data.sh`'s score counts its chat and dialog
 `Predictor.USER_WEIGHT`. No model or dictionary is trained on it. New third-party data gets an
 entry in `app/licenses/libraries/` and in README's data section.
 
-The one exception is the voice pack's polish tagger (voice pack v2, 0.6.0's, shipped again in 0.6.1
-after v3's retrained tagger was found worse; `dev/design/060-tagger-data-licenses.md`): fine-tuned from
-HFL's chinese-electra-180g-small-ex (Apache-2.0) on MagicData-RAMC's transcripts (CC BY-NC-ND 4.0),
-RealTalk-CN (CC BY-NC-SA 4.0), CS2W (CC BY-SA 4.0, its sentences RAMC's) and text made from FineWeb-2.
+The one exception is the voice packs' polish tagger (`dev/design/060-tagger-data-licenses.md`): fine-tuned
+from HFL's chinese-electra-180g-small-ex (Apache-2.0) on MagicData-RAMC's transcripts (CC BY-NC-ND 4.0),
+RealTalk-CN (CC BY-NC-SA 4.0), CS2W (CC BY-SA 4.0, its sentences RAMC's) and text made from FineWeb-2
+(voice pack v2, 0.6.0's; v3, retrained on licence-clean data, was withdrawn in 0.6.1's betas as worse).
+Voice pack v4 and the enhanced pack (0.7.0) take F2-1000, trained from v2's tagger and distilled from
+it, on AliMeeting's Train transcripts polished by Claude (CC BY-SA 4.0) and FineWeb-2 text, to read
+Fun-ASR's punctuation (`dev/design/070-doubao-voice/fun-tagger-retrain.md`).
 So the voice pack is licensed apart from the app, for non-commercial use only (CC BY-NC-SA 4.0); the
 APK and the text pack follow the rule above. It is disclosed on the licences page
 (`VoiceFeature.credits`, `voice_tagger_credit`) and in README's data section. KeSpeech

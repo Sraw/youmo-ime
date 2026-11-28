@@ -34,6 +34,12 @@ bool Llm::load(const char *path, bool repack, int n_threads, ggml_threadpool_t t
     // FunASRNano.get_prompt()'s, 语音转写成中文
     pre = tokenize("<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n语音转写成中文：", true);
     suf = tokenize("<|im_end|>\n<|im_start|>assistant\n", true);
+    // FunASRNano.get_prompt()'s with hotwords; the words are tokenized apart, as plain text, and split no differently
+    hot_head = tokenize("<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n"
+                        "请结合上下文信息，更加准确地完成语音转写任务。如果没有相关信息，我们会留空。\n\n\n"
+                        "**上下文信息：**\n\n\n热词列表：[",
+                        true);
+    hot_tail = tokenize("]\n语音转写成中文：", false);
     return true;
 }
 
@@ -82,16 +88,27 @@ int decode_at(llama_context *ctx, int n, llama_token *tok, float *embd, int &n_p
 }  // namespace
 
 int Llm::prompt(const float *embd, int n_aud, int dim) {
-    auto mem = llama_get_memory(ctx);
-    if (pre_cached) {
-        llama_memory_seq_rm(mem, 0, (llama_pos)pre.size(), -1);
-        n_past = (int)pre.size();
-    } else {
-        llama_memory_clear(mem, true);
-        n_past = 0;
-        if (int r = decode_at(ctx, (int)pre.size(), pre.data(), nullptr, n_past, (int)pre.size())) return r;
-        pre_cached = true;
+    std::vector<llama_token> want = pre;
+    if (!hot.empty()) {
+        want = hot_head;
+        want.insert(want.end(), hot.begin(), hot.end());
+        want.insert(want.end(), hot_tail.begin(), hot_tail.end());
     }
+    auto mem = llama_get_memory(ctx);
+    size_t k = 0;
+    while (k < cached.size() && k < want.size() && cached[k] == want[k]) k++;
+    if (k == 0) llama_memory_clear(mem, true);
+    else llama_memory_seq_rm(mem, 0, (llama_pos)k, -1);
+    n_past = (int)k;
+    cached.resize(k);
+    if (k < want.size()) {
+        int n = (int)(want.size() - k);
+        if (int r = decode_at(ctx, n, want.data() + k, nullptr, n_past, n)) {
+            cached.clear();
+            return r;
+        }
+    }
+    cached = want;
     if (dim != llama_model_n_embd(model)) return -1;  // an encoder pack of another LLM's width
     return decode_at(ctx, n_aud, nullptr, const_cast<float *>(embd), n_past, n_aud);
 }

@@ -363,13 +363,16 @@ class VoiceListener(
                     }
                 }
             }
+            // Fun-ASR is told the user's words and writes them itself; only those put in unasked are replaced after it
+            val replacing = if (models is VoiceEngine.Models.Fun) words.homophones.alwaysOnly() else words.homophones
             val talk = VoiceChoice.Talk(
-                words.homophones, words.blockedWords, safeLanguage,
+                replacing, words.blockedWords, safeLanguage,
                 // a failed ask only leaves what shows as heard, not the talk failed
                 launch = { block -> scope.launch(decoder) { orFallback("voice live pick", Unit) { block() } } },
                 show = { said -> polished(live) { live.heard(said) } },
                 liveLanguage = timedLanguage,
                 putIn = putIn,
+                told = words.homophones.takeIf { models is VoiceEngine.Models.Fun },
             )
             val recognized = when (models) {
                 is VoiceEngine.Models.Xasr -> xasr(models, words, talk, live)
@@ -470,8 +473,8 @@ class VoiceListener(
                     texts.trySend(FunText(text, final = false))
                 }
 
-                override fun closed(text: String) {
-                    texts.trySend(FunText(text, final = true))
+                override fun closed(text: String, held: Boolean) {
+                    texts.trySend(FunText(text, final = true, held = held))
                 }
 
                 override fun notice(n: FunNotice) = tell { notice(n) }
@@ -480,6 +483,7 @@ class VoiceListener(
                     funTiming = t
                 }
             },
+            hotwords = words.homophones::promptWords,
         )
         funTalk = recognizer
         // closed before the talk was there for close() to cancel
@@ -509,7 +513,7 @@ class VoiceListener(
                     if (text.final) {
                         val kept = if (said.isEmpty()) "" else orFallback("voice user words", said) { talk.chosen(said) }
                         talk.kept(kept)
-                        polished(live) { live.closed(kept) }
+                        polished(live) { live.closed(kept, held = text.held) }
                     } else {
                         polished(live) { live.heard(talk.shows(said)) }
                     }
@@ -526,7 +530,7 @@ class VoiceListener(
         return Recognized(funDrained, SystemClock.uptimeMillis(), 0L)
     }
 
-    private class FunText(val text: String, val final: Boolean)
+    private class FunText(val text: String, val final: Boolean, val held: Boolean = false)
 
     // the test APK's too, with 详细记录日志 on: numbers only, never what was said
     private val timed get() = BuildConfig.DEBUG || CoreLog.verbose

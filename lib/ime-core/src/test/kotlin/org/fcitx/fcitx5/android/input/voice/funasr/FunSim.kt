@@ -12,19 +12,22 @@ import org.fcitx.fcitx5.android.input.voice.VoiceQuiet
  * runtime does, an abort holds till [resetAbort], and a tick keeps its result as the part's prefix till the part ends.
  */
 internal class FunSim(
-    val config: FunConfig = FunConfig(),
+    // no seams but in the tests of them: each block's text closes it whole
+    val config: FunConfig = FunConfig(seamPauseMs = 0),
     calibration: FunCalibration.State = FunCalibration.State.NONE,
     blocked: FunBlocked = FunBlocked { Fix.Clean(it) },
     /** ms for a tick (or a part's end) of a part this many seconds long. */
     var tickCost: (Double, Boolean) -> Long = { s, _ -> mac(s).toLong() },
-    /** ms for a whole block this many seconds long; [banned] non-empty on a second try. */
+    /** ms for a whole block this many seconds long (a seam's too, from the block before's start); [banned] non-empty on a second try. */
     var wholeCost: (Double) -> Long = { (MAC_WHOLE_MS_PER_S * it).toLong() },
+    hotwords: (String) -> List<String> = { emptyList() },
 ) : FunRecognizer, FunTalk.Out {
 
     /** [prefixTo]: where the prefix the call started from ends, -1 for none. */
     class Call(
         val kind: Char, val at: Long, val from: Int, val n: Int, val ms: Long, var done: Boolean = false,
         val banned: List<String> = emptyList(), val draft: String? = null, val prefixTo: Int = -1,
+        val hotwords: List<String> = emptyList(), val prefix: String? = null,
     )
 
     private val windowMs = 32L
@@ -52,10 +55,10 @@ internal class FunSim(
     val notices = ArrayList<FunNotice>()
     var timing: FunTiming? = null
 
-    /** What a call writes: its kind (听 a tick, 片 a part's end, 整 a whole block) and the audio's span in tenths of a second. */
+    /** What a call writes: its kind (听 a tick, 片 a part's end, 整 a whole block, 缝 a seam) and the audio's span in tenths of a second. */
     var say: (Char, Int, Int, List<String>) -> String = { kind, from, n, _ -> "${HAN.getValue(kind)}${tenths(from)}-${tenths(from + n)}|" }
 
-    val talk = FunTalk(this, { now }, config, calibration, blocked, VoiceQuiet(), this)
+    val talk = FunTalk(this, { now }, config, calibration, blocked, VoiceQuiet(), this, hotwords)
 
     fun tenths(samples: Int) = samples * 10 / config.sampleRate
 
@@ -130,13 +133,22 @@ internal class FunSim(
         onPartEnd()
     }
 
-    override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>): FunResult? {
+    override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>, hotwords: List<String>): FunResult? {
         val at = inTalk(audio, from, n)
         val ms = wholeCost(n.toDouble() / config.sampleRate)
-        val call = Call('W', now, at, n, ms, banned = banned, draft = draft).also { calls += it }
+        val call = Call('W', now, at, n, ms, banned = banned, draft = draft, hotwords = hotwords).also { calls += it }
         if (!spend(ms)) return null
         call.done = true
         return FunResult(say('W', at, n, banned), ms, false)
+    }
+
+    override fun seam(audio: FloatArray, from: Int, n: Int, prefix: String, draft: String?, banned: List<String>, hotwords: List<String>): FunResult? {
+        val at = inTalk(audio, from, n)
+        val ms = wholeCost(n.toDouble() / config.sampleRate)
+        val call = Call('S', now, at, n, ms, banned = banned, draft = draft, hotwords = hotwords, prefix = prefix).also { calls += it }
+        if (!spend(ms)) return null
+        call.done = true
+        return FunResult(say('S', at, n, banned), ms, false)
     }
 
     override fun abort() {
@@ -151,7 +163,7 @@ internal class FunSim(
         lives += text
     }
 
-    override fun closed(text: String) {
+    override fun closed(text: String, held: Boolean) {
         closed += text
     }
 
@@ -177,6 +189,6 @@ internal class FunSim(
         const val MAC_WHOLE_MS_PER_S = 25.0
 
         // Han, or the room's filter takes the text for a short English phrase
-        private val HAN = mapOf('t' to "听", 'P' to "片", 'W' to "整")
+        private val HAN = mapOf('t' to "听", 'P' to "片", 'W' to "整", 'S' to "缝")
     }
 }

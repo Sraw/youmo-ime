@@ -15,6 +15,9 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
     private var said = ""
     private var hearing = ""
 
+    // the last closed ended where FunTalk holds the rest for a seam: what follows is said anew
+    private var heldAfter = false
+
     private var hearingRaw = ""
 
     private var closedCount = 0
@@ -53,11 +56,16 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
             hearing = fresh(hearingRaw)
         }
         said = rest.trimStart { it in MARKS || it.isWhitespace() }
+        heldAfter = false
     }
 
     private fun fresh(text: String): String = if (gone.isEmpty()) text else cut(gone, text)
 
+    /** As typed with no polish: [VoiceMarks.SEAM], which only the polish reads, as Fun-ASR's 。 again. */
     val raw: String
+        get() = marked.restored()
+
+    private val marked: String
         get() = join(said, hearing)
 
     /**
@@ -74,8 +82,11 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
         return shown()
     }
 
-    /** A segment of a sound only (「嗯。」) is left out: the recognizer writes one for a noise as often as for a word. */
-    fun closed(raw: String): Heard {
+    /**
+     * A segment of a sound only (「嗯。」) is left out: the recognizer writes one for a noise as often as for a word.
+     * [held]: FunTalk holds what follows (its seam), said again from there, so the mark [raw] ends with stays.
+     */
+    fun closed(raw: String, held: Boolean = false): Heard {
         hearing = ""
         hearingRaw = ""
         val text = fresh(raw.trim())
@@ -84,25 +95,27 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
         val kept = VoiceText.clean(text) != null
         closedKept += kept
         if (kept) said = join(said, text)
+        // a held tail closed as a noise: the end before it is the said end again, not followed by more
+        heldAfter = kept && held
         return shown()
     }
 
     /** Before [VoiceText.clean]. */
-    fun finished(): String {
-        val text = raw
-        return polish?.finish(text) ?: text
-    }
+    fun finished(): String = polish?.finish(marked) ?: raw
 
     /** Null if nothing worth typing. */
     fun finish(): String? = VoiceText.clean(finished())
 
     private fun shown(): Heard {
-        val text = raw
+        val text = marked
         // the closed segments but their end marks (the next may bring its own); the one being said may change anywhere
         val stable = said.trimEnd { it in MARKS || it.isWhitespace() }
         val shown = polish?.update(text)
-        val whole = shown?.let { it.polished + it.rest } ?: text
-        val fixed = polish?.frozenPrefix(stable) ?: stable
+        val whole = shown?.let { it.polished + it.rest } ?: text.restored()
+        // after a held end the mark is followed by what is said next, settled once a character of it is
+        val next = hearing.trimStart().take(1).takeIf { heldAfter && it.isNotEmpty() && it[0] !in MARKS }
+        val upTo = if (next == null) stable else said.trimEnd() + next
+        val fixed = polish?.frozenPrefix(upTo) ?: upTo.restored()
         return Heard(whole, settled(whole, fixed), utterance = utterance, upTo = mark())
     }
 

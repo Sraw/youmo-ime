@@ -45,14 +45,16 @@ class FunWorkingTest {
         }
 
         override fun partEnd() = Unit
-        override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>) = tick(audio, from, n, true)
+        override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>, hotwords: List<String>) = tick(audio, from, n, true)
+        override fun seam(audio: FloatArray, from: Int, n: Int, prefix: String, draft: String?, banned: List<String>, hotwords: List<String>) =
+            tick(audio, from, n, true)
         override fun abort() = aborted.countDown()
         override fun resetAbort() = Unit
     }
 
     private object Quiet : FunTalk.Out {
         override fun live(text: String) = Unit
-        override fun closed(text: String) = Unit
+        override fun closed(text: String, held: Boolean) = Unit
         override fun notice(n: FunNotice) = Unit
         override fun timing(t: FunTiming) = Unit
     }
