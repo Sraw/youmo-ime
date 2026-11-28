@@ -689,9 +689,13 @@ are offered where nothing is learned (a password field, `Session.learning` false
   a key, ties none: `letterTies`) has the key's first or second letter. The decoder adds
   `Penalties.tap × against` (−1, no dead zone) in `collect` and `collectStart`; at the centre, or
   with no place, the graph and the scores are byte for byte as before (both sets: 0 won, 0 lost).
-  The bar (`NineKeys.offer`) puts after the rest a syllable one of whose keys was tapped at its
+  The bar (`NineKeys.offer`) puts after the rest of its length a syllable one of whose keys was tapped at its
   other letter's centre or further (against ≥ 0.5), a yes or no so a tap near the middle moves
-  nothing. Habits stay above it (user, 2026-10-25). Simulated hands (`ime-eval pinyin --taps
+  nothing. Habits stay above it (user, 2026-10-25). The bar's order (every keyed keyboard's: the nine
+  keys', the 14 and 18 keys', 双拼's and 注音九键's; owner 2026-11-26, 070-pending-decisions-ui D45–D47):
+  more keys read first, so a syllable of the whole keys is never under a shorter one; of a length the
+  most taken for its keys (`Habits.bar`, counted as before), then the best reading's, then no tap
+  against it, then the commonest character's score; the first key's initials last. Simulated hands (`ime-eval pinyin --taps
   <hand>:<α>`; hands perfect, sigma0.2, sigma0.3, right0.15, left0.15, right0.1, middle, uniform),
   `g14-strict`, both sentence models, the `--same` sets, held-out, top-1: chat (983) untapped 61.3,
   perfect 69.0, σ0.2 67.3, σ0.3 65.9, right 0.15 67.3, left 0.15 66.1, right 0.1 67.3, near the

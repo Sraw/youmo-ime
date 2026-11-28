@@ -632,6 +632,18 @@
 - **预期**：同 PY-141；`sd` 那一次候选里有 `f`/`g` 开头的音节的字。两个字母的键点在哪一半见 PY-152。
 - **JVM**：`NeighbourSlipTest.theEighteenKeysReadAKeyAsTheOneNextToIt`（18 键三种键宽）、`aTapIsPutOntoTheKeyMeantAtItsEdgeNearestTheKeyHit`、`GroupedKeyboardTapTest.everyGroupedKeyboardsTapCarriesTheKeysAroundItAsTheEngineReadsThem`、`NeighbourTouchTest.aGroupKeysTapGoesWithTheGroupsAroundItAsTheEngineReadsThem`（18 键的码按引擎读的发）；设备上不跑。
 
+### PY-167 [P1] 14 键音节条长的在前
+- **前提**：B0-14键。
+- **操作**：点 ZX UI AS BN（xian），看编码行和编码行右边的音节条（左右滑看完）。
+- **预期**：编码行是 `xian`；音节条从左到右是 xian、xuan、zuan（四个键的），xia（三个键的），zi、xu、xi、zu（两个键的），最后是声母 z、x。
+- **JVM**：`SyllableOrderUatTest.theBarListsTheLongerFirstOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上照跑。
+
+### PY-168 [P1] 拼音 18 键音节条长的在前
+- **前提**：B0-拼音18键。
+- **操作**：点 XC IO A BN（xian），看编码行和音节条。
+- **预期**：编码行是 `xian`；音节条从左到右是 xian、xia、ci、xi、x、c。
+- **JVM**：`SyllableOrderUatTest.theBarListsTheLongerFirstOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上照跑。
+
 ## 笔画筛选
 
 前提里的 **笔画筛选**：在 **通用输入** 的 **在键上划** 里选 **笔画筛选**。一笔是在键盘上从按下到抬起划的一道：横向右（或向左），竖向下，撇向左下，点（捺）向右下，折是中途拐弯的一道；向上划不算。
