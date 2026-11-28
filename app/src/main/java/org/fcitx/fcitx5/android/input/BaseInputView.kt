@@ -52,6 +52,7 @@ import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.quickphrase.QuickPhraseManager
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
@@ -237,9 +238,12 @@ abstract class BaseInputView(
     /** Whether the letters are up: a word offer is for them, not over symbols or emoji. */
     protected open val lettersShown: Boolean get() = false
 
+    /** The letters, or 笔画's strokes, whose characters typed one by one are offered as a word too. */
+    protected open val wordKeysShown: Boolean get() = lettersShown
+
     /** The keyboard showed another window or layout: an offer up stays only over the letters. */
     protected fun keysChanged() {
-        if (lettersShown) return
+        if (wordKeysShown) return
         if (offerShown) undoChip?.dismiss(animated = true)
         dropOffer()
     }
@@ -263,7 +267,11 @@ abstract class BaseInputView(
             }
             is HostEvent.WordRemembered -> {
                 val (text, code) = event.word
-                val message = context.getString(R.string.word_remembered, text, imName(), code)
+                val message = if (ownWords()) {
+                    context.getString(R.string.word_remembered_mine, text)
+                } else {
+                    context.getString(R.string.word_remembered, text, imName(), code)
+                }
                 say(message, UndoChip.Undo({ fcitx.runIfReady { unrememberWord(text, code) } }))
             }
             else -> {}
@@ -272,13 +280,18 @@ abstract class BaseInputView(
 
     private fun imName() = InputMethodNames.of(context, fcitx.runImmediately { inputMethodEntryCached })
 
+    // 笔画's offers are saved as the user's words, their code a reading no one typed: not shown
+    private fun ownWords() = fcitx.runImmediately { inputMethodEntryCached }.uniqueName == InputMethodCatalog.STROKE
+
     private fun showOffer() {
         val exploring = context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
-        val offer = offerGate.due(noticeShown = undoChip?.showing == true, touchExploring = exploring, letters = lettersShown) {
+        val offer = offerGate.due(noticeShown = undoChip?.showing == true, touchExploring = exploring, letters = wordKeysShown) {
             service.currentInputConnection?.getTextBeforeCursor(Action.Context.HOST_CHARS, 0)
         } ?: return
         val im = imName()
+        val mine = ownWords()
         val choices = offer.words.map { (i, w) ->
+            if (mine) return@map UndoChip.Choice(w.text, context.getString(R.string.word_offer_said_mine, w.text)) { remember(offer.id, i) }
             val said = context.getString(R.string.word_offer_said, w.text, im, w.code.toList().joinToString(" "))
             UndoChip.Choice("${w.text} ${w.code}", said) { remember(offer.id, i) }
         }

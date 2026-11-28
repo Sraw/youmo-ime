@@ -71,6 +71,8 @@ class LearnedItemsFragmentTest {
         assertEquals("bn io", LearnedItemsFragment.keys(Code(Kinds.keys(g18.tag()), "${g18.key('n')}${g18.key('o')}")))
         assertEquals("bn ui", LearnedItemsFragment.keys(Code(Kinds.shuangpinKeys("Ziranma", NineKeyLetters.G14.tag()), g14("bn ui"))))
         assertEquals("一丨丿丶乛", LearnedItemsFragment.keys(Code(Kinds.table(StrokeLookup.BLOCK_TABLE), "hspnz")))
+        // 笔画's word picks, a character's strokes each
+        assertEquals("丨'丨乛", LearnedItemsFragment.keys(Code(Kinds.table(StrokeLookup.BLOCK_TABLE), "s'sz")))
         // anything else in a strokes block as stored, not the whole list failing
         assertEquals("hx", LearnedItemsFragment.keys(Code(Kinds.table(StrokeLookup.BLOCK_TABLE), "hx")))
         // zhuyin's codes as symbols: 大千's a symbol a key, 注音九键's groups spaced; a tone of an older code as its mark

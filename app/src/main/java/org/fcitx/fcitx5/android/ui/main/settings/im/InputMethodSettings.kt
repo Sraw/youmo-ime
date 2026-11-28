@@ -371,6 +371,20 @@ object InputMethodSettings {
 
     private val table = table()
 
+    // its own keyboard, no 自动上屏 or 提示: a stroke code is no table's
+    private val stroke = listOf(
+        sharedLink,
+        Section(
+            R.string.im_section_typing, listOf(
+                Toggle(
+                    TableSettings.ORDER_POLICY, text(R.string.im_order_by_use), R.string.im_stroke_order_by_use_summary,
+                    read = { it != "No" }, write = { if (it) TableSettings.ORDER_BY_USE else "No" },
+                ),
+                Toggle(TableSettings.OFFER_WORDS, text(R.string.im_offer_words), R.string.im_stroke_offer_words_summary),
+            )
+        ),
+    )
+
     private val cangjie = table(
         listOf(
             Toggle(
@@ -441,7 +455,8 @@ object InputMethodSettings {
 
     const val RESET_TABLE_ORDER = "reset_table_order"
 
-    val BUILT_IN: List<String> = listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN) + InputMethodCatalog.TABLES.keys + InputMethodNames.KEYBOARD
+    val BUILT_IN: List<String> =
+        listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN) + InputMethodCatalog.TABLES.keys + InputMethodCatalog.STROKE + InputMethodNames.KEYBOARD
 
     fun of(uniqueName: String): List<Item>? = when (uniqueName) {
         // 0.4's 九键拼音 (a saved route): pinyin's, not a table's
@@ -450,6 +465,7 @@ object InputMethodSettings {
         InputMethodNames.KEYBOARD -> english
         InputMethodCatalog.CANGJIE -> cangjie
         InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN -> wubi
+        InputMethodCatalog.STROKE -> stroke
         // a retired route: no input method now, so no page
         InputMethodCatalog.HANDWRITING_RETIRED -> null
         else -> if (uniqueName.startsWith("engine-")) table else null

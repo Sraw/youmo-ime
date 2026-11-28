@@ -20,7 +20,7 @@ object KeyData {
     val LISTED = setOf("qwerty", "k14", "k18", "nine", "number", "symbols")
 
     val ORDER = listOf(
-        "qwerty", "k18", "k14", "nine", "number", "symbols", "zhuyin", "zhuyin-nine",
+        "qwerty", "k18", "k14", "nine", "number", "symbols", "zhuyin", "zhuyin-nine", "stroke",
         "emoji", "emoticon", "emoji-search", "expanded-side", "number-row",
     )
 

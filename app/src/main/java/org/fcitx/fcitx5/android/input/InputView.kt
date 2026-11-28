@@ -250,6 +250,8 @@ class InputView(
 
     override val lettersShown: Boolean get() = windowManager.isAttached(keyboardWindow) && keyboardWindow.lettersShown
 
+    override val wordKeysShown: Boolean get() = windowManager.isAttached(keyboardWindow) && keyboardWindow.wordKeysShown
+
     override val undoAbove: View get() = keyboardView
 
     override fun undoStrip(out: Rect): Boolean = codeStripRegion(out)
