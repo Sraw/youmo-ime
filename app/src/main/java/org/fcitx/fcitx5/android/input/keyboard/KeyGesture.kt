@@ -161,6 +161,9 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
             recognizer.cancelDistanceKeys = value
         }
 
+    /** [KeyGestureRecognizer.swipesOff], asked at each down: the setting is live. */
+    var swipesOff: () -> Boolean = { false }
+
     var doubleTapEnabled
         get() = recognizer.doubleTapEnabled
         set(value) {
@@ -215,7 +218,7 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
         when (action) {
             MotionEvent.ACTION_DOWN -> down(x, y, pointerId)
             MotionEvent.ACTION_UP -> up(x, y, pointerId, eventTime)
-            MotionEvent.ACTION_MOVE -> return move(x, y)
+            MotionEvent.ACTION_MOVE -> return move(x, y, pointerId)
             MotionEvent.ACTION_CANCEL -> {
                 clickAt = Float.NaN
                 clickDown = Float.NaN
@@ -274,7 +277,8 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
                 }
             }
         }
-        recognizer.onDown(x, y)
+        recognizer.swipesOff = swipesOff()
+        recognizer.onDown(x, y, pointerId)
     }
 
     /** After its touch was cancelled for a stroke that, lifted short, was none (GlideTouch.Route.TAP_KEY). */
@@ -307,11 +311,12 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
         fellAt = at
         fellDown = atDown
         dispatchGestureEvent(GestureType.Up, x, y)
-        recognizer.liftAt(x, y)
+        recognizer.liftAt(x, y, pointerId)
         val outcome = recognizer.onUp(
             nowMs = eventTime,
             longPressTriggered = longPressTriggered,
             repeatStarted = repeatStarted,
+            pointerId = pointerId,
         )
         // not on every Move, which a grouped key dispatches however little the finger moved. The total is
         // signed, so a swipe a step and back counts as a tap, as it clicks anyway
@@ -327,10 +332,10 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
         fellDown = Float.NaN
     }
 
-    private fun move(x: Float, y: Float): Boolean {
+    private fun move(x: Float, y: Float, pointerId: Int): Boolean {
         if (!key.keyEnabled) return false
         key.hotspot(x, y)
-        val outcome = recognizer.onMove(x, y, longPressTriggered, repeatStarted)
+        val outcome = recognizer.onMove(x, y, longPressTriggered, repeatStarted, pointerId)
         if (outcome.cancelLongPress) {
             longPressJob?.cancel()
             longPressJob = null
@@ -358,7 +363,8 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
     ) {
         val event = Event(
             type, recognizer.gestureConsumed, x, y,
-            countX, countY, recognizer.swipeTotalX, recognizer.swipeTotalY, cancelled, recognizer.swipedY, countCrossY
+            countX, countY, recognizer.swipeTotalX, recognizer.swipeTotalY, cancelled, recognizer.swipedY, countCrossY,
+            recognizer.tapGone,
         )
         val consumed = key.onGesture(event) ?: return
         if (consumed) {

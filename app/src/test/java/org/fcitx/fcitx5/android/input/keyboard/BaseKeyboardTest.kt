@@ -53,13 +53,16 @@ class BaseKeyboardTest {
             h.swipe(k, 0f, k.height * rows)
         }
 
-        /** From the key's middle, [keys] of its width across (left when negative), the way a fast finger rolls off it. */
-        fun roll(id: String, keys: Float): List<KeyAction> {
+        /**
+         * From the key's middle, [keys] of its width across (left when negative), the way a fast finger rolls off it.
+         * [liftOnly]: no move where it lifts, as KB-140's `input motionevent` on the device.
+         */
+        fun roll(id: String, keys: Float, liftOnly: Boolean = false): List<KeyAction> {
             actions.clear()
             val k = h.keyNamed(id)
             val x = k.width / 2f
             val y = k.height / 2f
-            h.touch(k, KeyboardHarness.Touch(x, y), KeyboardHarness.Touch(x + k.width * keys / 2, y, 16), KeyboardHarness.Touch(x + k.width * keys, y, 16))
+            h.touch(k, KeyboardHarness.Touch(x, y), KeyboardHarness.Touch(x + k.width * keys / 2, y, 16), KeyboardHarness.Touch(x + k.width * keys, y, 16), liftOnly = liftOnly)
             return actions.toList()
         }
     }
@@ -199,9 +202,43 @@ class BaseKeyboardTest {
     @Uat("KB-140")
     fun aLetterRolledOffItsKeyTypesItTillAKeyAway() = told { t ->
         fun typed(actions: List<KeyAction>) = actions.filterIsInstance<KeyAction.HostKeyAction>().map { it.act }
-        assertEquals("0.4 of a key past its edge, over h", listOf("g"), typed(t.roll("g", 0.9f)))
-        assertEquals("a key and a bit away", emptyList<KeyAction>(), t.roll("g", 1.2f))
-        assertEquals("↵ half a key off", emptyList<KeyAction>(), t.roll("enter", -1f))
+        for (liftOnly in listOf(false, true)) {
+            val how = if (liftOnly) ", no move where it lifts" else ""
+            assertEquals("0.4 of a key past its edge, over h$how", listOf("g"), typed(t.roll("g", 0.9f, liftOnly)))
+            assertEquals("a key and a bit away$how", emptyList<KeyAction>(), t.roll("g", 1.2f, liftOnly))
+            assertEquals("↵ half a key off$how", emptyList<KeyAction>(), t.roll("enter", -1f, liftOnly))
+        }
+    }
+
+    // its lift alone just past the edge, within the slop, as before
+    @Test
+    fun aFunctionKeyLiftedJustPastItsEdgeStillTaps() = told { t ->
+        t.actions.clear()
+        val k = t.h.keyNamed("enter")
+        t.h.touch(k, KeyboardHarness.Touch(k.width / 2f, k.height / 2f), KeyboardHarness.Touch(-4f * t.h.inputView.resources.displayMetrics.density, k.height / 2f, 16), liftOnly = true)
+        assertTrue(t.actions.toString(), t.actions.isNotEmpty())
+    }
+
+    // pressed, with its bubble, as long as the lift would type it; a key away neither, swipes on or off
+    @Test
+    fun aLetterLooksPressedTillAKeyAway() {
+        for (on in listOf(true, false)) {
+            prefs.setWays(up = on, down = on)
+            told { t ->
+                val k = t.h.keyNamed("g")
+                val y = k.height / 2f
+                val f = t.h.finger(k, KeyboardHarness.Touch(k.width / 2f, y))
+                f.move(KeyboardHarness.Touch(k.width * 1.4f, y))
+                assertTrue("swipes $on: 0.9 of a key", t.h.keyNamed("g").pressed)
+                t.popups.clear()
+                f.move(KeyboardHarness.Touch(k.width * 1.7f, y))
+                assertFalse("swipes $on: 1.2 keys", t.h.keyNamed("g").pressed)
+                assertTrue("swipes $on: ${t.popups}", t.popups.any { it is PopupAction.DismissAction })
+                t.actions.clear()
+                f.up(KeyboardHarness.Touch(k.width * 1.7f, y))
+                assertEquals(emptyList<KeyAction>(), t.actions)
+            }
+        }
     }
 
     @Test
