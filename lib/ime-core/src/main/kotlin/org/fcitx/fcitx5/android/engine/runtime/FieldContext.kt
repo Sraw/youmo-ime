@@ -120,17 +120,19 @@ internal class FieldContext(
         !s.latinWords -> emptyList()
         im == T9 -> listOf(s.nineKeys)
         im == PINYIN -> listOfNotNull(NineKeyLetters.G14, NineKeyLetters.G18, s.ownKeyboard)
-        im == SHUANGPIN -> listOf(NineKeyLetters.G18, NineKeyLetters.G14, NineKeyLetters.NINE_SP)
+        // a scheme typing ; (微软) has no 14 keys (ImKeyboards.has14)
+        im == SHUANGPIN -> listOfNotNull(NineKeyLetters.G18, NineKeyLetters.G14.takeUnless { s.scheme.types(';') }, NineKeyLetters.NINE_SP)
         else -> emptyList()
     }
 
-    private companion object {
+    internal companion object {
         // an [asideWarmedUp] key beside the data file names, not the step's name (WarmUp.CHAR_READINGS)
-        const val READINGS_ASIDE = "char readings"
+        private const val READINGS_ASIDE = "char readings"
 
         // with the keyboard's tag: each keyboard's Latin keys once
-        const val LATIN_ASIDE = "latin keys "
+        private const val LATIN_ASIDE = "latin keys "
 
+        /** The input methods typing 中英混输's Latin words, on every keyboard of theirs. */
         val LATIN_IMS = setOf(PINYIN, SHUANGPIN)
     }
 }
