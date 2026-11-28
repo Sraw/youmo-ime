@@ -12,7 +12,9 @@ import android.graphics.Rect
 import android.inputmethodservice.InputMethodService
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.widget.ViewAnimator
+import androidx.constraintlayout.widget.ConstraintLayout
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -246,6 +248,15 @@ class PetAboveUatTest {
         val middle = KeyboardHarness.all(h.inputView.kawaiiBar.view).filterIsInstance<ViewAnimator>().filter { it !== h.inputView.kawaiiBar.view && it.isShown }.toList()
         assertTrue("the idle bar's middle", middle.isNotEmpty())
         for (v in middle) assertTrue("the middle ${h.box(v)} ends before the pet $box", h.box(v).right <= box.left)
+        // the suggestions too, though gone without one: what they would span ends before it as well
+        val row = middle[0].parent as ViewGroup
+        val before = (0 until row.childCount).map(row::getChildAt)
+            .filter { (it.layoutParams as ConstraintLayout.LayoutParams).endToStart != ConstraintLayout.LayoutParams.UNSET }
+        assertEquals("the toolbar's middle and the suggestions", 2, before.size)
+        for (v in before) {
+            val end = (v.layoutParams as ViewGroup.MarginLayoutParams).marginEnd
+            assertTrue("$v ends $end short of the bar's end, before the pet $box", h.box(row).right - end <= box.left)
+        }
     }
 
     private fun hide(): View = h.inputView.kawaiiBar.shownButton(ToolbarButton.Hide)!!
