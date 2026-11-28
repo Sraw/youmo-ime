@@ -426,6 +426,7 @@
     <string name="learning_why_lifted">Often picked typed in full on this keyboard</string>
     <string name="learning_why_mine">One of your words</string>
     <string name="learning_why_imported">From an import</string>
+    <string name="learning_why_long">A sentence in your dictionary, offered as you type its start</string>
     <string name="learning_why_dictionary">The dictionary\'s order</string>
     <string name="learning_why_prediction">A suggestion: it often follows the word before</string>
     <string name="learning_why_unknown">No reason known yet</string>

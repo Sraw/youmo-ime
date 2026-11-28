@@ -43,6 +43,30 @@ def learn_sentence(d, times=2):
 
 
 
+SONG, LONG = "苍茫的天涯是我的爱", "今天晚上我们一起去海边看星星然后吃烧烤喝啤酒聊到天亮再回家睡觉"
+
+
+@case("PY-175", base="B0-设置", mutates=True, visual=True)
+def py175(d):
+    words13 = script("13-words")
+    words13.add_word(d, SONG)
+    words13.add_word(d, LONG)
+    d.open_page("text")
+    out = []
+    for keys, want in (("cangmangdeti", SONG), ("jintianwanshang", LONG)):
+        d.type(keys)
+        # past ten characters the bar shows the start and …
+        shown = want if len(want) <= 10 else want[:9] + "…"
+        c = [x.split(" ")[0] for x in d.cands(want=shown)]
+        d.shot("kb", f"手动加了「{want[:9]}…」后打 {keys}：第二个是整句（长的只显示开头）")
+        check(c[1:2] == [shown], f"打 {keys} 候选 {c[:4]}")
+        d.pick(2)
+        d.expect_field(want)
+        out.append(f"{keys}：{c[0]}、{want[:6]}…")
+        d.clear()
+    return "；".join(out) + "，点了整句上屏"
+
+
 def import_grouped(d, name, title):
     """uat/fixtures/layouts/<name>.layout imported through 外观 → 布局 (14-settings' helpers); its 导入 tapped,
     the 现在就用在 question that follows left open; the confirm dialog's texts returned"""

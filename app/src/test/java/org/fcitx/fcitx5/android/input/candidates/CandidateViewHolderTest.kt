@@ -31,4 +31,25 @@ class CandidateViewHolderTest {
         runBlocking { pick(this, fake) }
         assertEquals(listOf("select(1, 你)"), fake.calls)
     }
+
+    // a sentence of the user's dictionary offered second would push every later candidate off the bar
+    @Test
+    fun onTheBarALongCandidateButTheFirstShowsItsStartAndPicksWhole() {
+        val ui = CandidateItemUi(RuntimeEnvironment.getApplication(), TestThemes.PixelDark).apply { shortens = true }
+        val holder = CandidateViewHolder(ui)
+        val long = "今天晚上我们一起去海边看星星然后吃烧烤"
+        holder.update(1, CandidateWord("", long, ""))
+        assertEquals("今天晚上我们一起去…", ui.drawnText.toString())
+        val fake = FakeHostApi()
+        runBlocking { holder.pick()(this, fake) }
+        assertEquals(listOf("select(1, $long)"), fake.calls)
+        holder.update(0, CandidateWord("", long, ""))
+        assertEquals(long, ui.drawnText.toString())
+        holder.update(2, CandidateWord("", "苍茫的天涯是我的爱", ""))
+        assertEquals("苍茫的天涯是我的爱", ui.drawnText.toString())
+        // the expanded list shows it whole
+        val grid = CandidateItemUi(RuntimeEnvironment.getApplication(), TestThemes.PixelDark)
+        grid.updateCandidate(CandidateWord("", long, ""), 1)
+        assertEquals(long, grid.drawnText.toString())
+    }
 }

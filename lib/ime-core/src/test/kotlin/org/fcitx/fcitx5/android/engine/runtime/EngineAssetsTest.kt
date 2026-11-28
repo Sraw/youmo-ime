@@ -215,6 +215,24 @@ class EngineAssetsTest : EnginesFixture() {
         assertEquals("liao jie", Engines(pinyin, null).pinyinOf("了解"))
     }
 
+    @Test
+    fun aSentenceIsReadAsWellUpToThirtyTwoCharacters() {
+        val data = PinyinDataBuilder()
+            .unigram("<unk>", -7f, 0f)
+            .unigram("了", -2f, 0f)
+            .unigram("解", -2.5f, 0f)
+            .unigram("了解", -3f, 0f)
+            .entry("了", syl("le"))
+            .entry("解", syl("jie"))
+            .entry("了解", syl("liao", "jie"))
+            .build()
+            .toByteArray()
+        val pinyin: (String) -> ByteBuffer = { if (it == InputMethodCatalog.PINYIN_DATA) ByteBuffer.wrap(data) else load(it) }
+        val assets = EngineAssets(pinyin, { throw it }, null)
+        assertEquals(List(16) { "liao jie" }.joinToString(" "), assets.pinyinOf("了解".repeat(16), strayFirst = true))
+        assertEquals(null, assets.pinyinOf("了解".repeat(16) + "了"))
+    }
+
     // the dictionary is simplified: copied traditional text is searched (the clipboard's) through its simplified characters
     @Test
     fun aTraditionalCharactersReadingsAreItsSimplifiedOnes() {

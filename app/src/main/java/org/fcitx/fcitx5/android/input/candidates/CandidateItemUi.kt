@@ -36,6 +36,9 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
 
     private val textSp = ThemeManager.prefs.candidateTextSize.getValue()
 
+    /** On the bar: a candidate but the first longer than [BAR_CHARS] shows its start, or it would push the rest off the bar unseen. */
+    var shortens = false
+
     private val text = view(::AutoScaleTextView) {
         scaleMode = AutoScaleTextView.Mode.Proportional
         // the view is made anew when 候选字号 changes
@@ -79,6 +82,10 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
         val fg = look.color.value
         val altFg = look.commentColor.value
         val label = label(index)
+        val whole = candidate.text
+        val cut = if (shortens && !first && whole.codePointCount(0, whole.length) > BAR_CHARS) whole.offsetByCodePoints(0, BAR_CHARS - 1) else -1
+        val shownText = if (cut < 0) whole else whole.substring(0, cut) + "…"
+        val readings = if (cut < 0) candidate.readings else candidate.readings.take(BAR_CHARS - 1)
         // a candidate of no reading (an emoji, English) is centred below the room too, so it stands on its neighbours'
         // baseline; zhuyin, or a hint's reading, take no room above
         val style = EngineState.candidateReading.value
@@ -87,19 +94,26 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
         text.text = buildSpannedString {
             if (label.isNotEmpty()) color(look.labelColor.value) { append(label) }
             color(fg) {
-                if (hint && candidate.readings.isNotEmpty()) {
+                if (hint && readings.isNotEmpty()) {
                     val fm = text.paint.fontMetrics
                     val baseline = (ctx.dp(CandidateBarHeight.dp(textSp, ReadingStyle.OFF, bar.heightPercent)) - (fm.bottom - fm.top)) / 2 - fm.top
                     val size = ReadingSpan.hintSize(text.paint, baseline, floor)
-                    ReadingSpan.annotate(this, candidate.text, candidate.readings, altFg, size, baseline)
+                    ReadingSpan.annotate(this, shownText, readings, altFg, size, baseline)
                 } else {
-                    ReadingSpan.annotate(this, candidate.text, candidate.readings, altFg, floor = floor)
+                    ReadingSpan.annotate(this, shownText, readings, altFg, floor = floor)
                 }
             }
             appendComment(candidate, altFg)
         }
         // the theme's number or dot is not read out, only the candidate
-        text.contentDescription = if (label.isEmpty()) null else text.text.subSequence(label.length, text.text.length)
+        text.contentDescription = if (cut >= 0) whole else if (label.isEmpty()) null else text.text.subSequence(label.length, text.text.length)
+    }
+
+    /** The shown text, for tests. */
+    internal val drawnText: CharSequence get() = text.text
+
+    companion object {
+        const val BAR_CHARS = 10
     }
 }
 
