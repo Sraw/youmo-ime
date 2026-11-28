@@ -43,6 +43,13 @@ object PetReader {
             x = 0.0
             y = 0.0
         }
+        // above, the keyboard's top edge is the one to stand on and offset-y sinks into the bar, never up into the app
+        if (place == Pet.Place.ABOVE) {
+            align?.takeIf { !it.top }?.let { a.warn("align=\"${it.id}\" is taken as top-${if (it.start) "start" else "end"}: above, the pet stands on the top edge") }
+            align = align?.let { if (it.start) Pet.Align.TOP_START else Pet.Align.TOP_END }
+            if (y < 0) a.warn("offset-y=\"${a.string("offset-y")}\" is taken as 0: above, offset-y sinks the pet into the bar, 0–${SceneText.n(PetLimits.MAX_SINK_DP)}dp")
+            y = y.coerceAtLeast(0.0).coerceAtMost(PetLimits.MAX_SINK_DP)
+        }
         a.done()
         val states = LinkedHashMap<PetState.Name, PetState>()
         for (c in el.children) {

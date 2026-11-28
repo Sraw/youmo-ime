@@ -47,7 +47,8 @@ class PetFrames private constructor(
 
         // the most a phone short of memory loses first, idle never
         private val DROPPED = listOf(
-            PetState.Name.WAKE, PetState.Name.SLEEP, PetState.Name.SPACE, PetState.Name.ENTER, PetState.Name.DELETE, PetState.Name.TYPING,
+            PetState.Name.DRAG, PetState.Name.TAP, PetState.Name.WAKE, PetState.Name.SLEEP, PetState.Name.SPACE, PetState.Name.ENTER,
+            PetState.Name.DELETE, PetState.Name.TYPING,
         )
 
         @VisibleForTesting

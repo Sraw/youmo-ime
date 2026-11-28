@@ -26,7 +26,7 @@ class PetReaderTest {
     private fun read(pet: String): Theme = ThemeReader.theme(source(pet)).ok()
 
     private fun warnings(pet: String) = ThemeReader.theme(source(pet)).warnings().map { it.message }
-        .filter { !it.startsWith("the theme uses what 0.6.3 added") }
+        .filter { !it.startsWith("the theme uses what ") }
 
     private fun leftOut(pet: String, why: String) {
         val t = read(pet)
@@ -150,13 +150,42 @@ class PetReaderTest {
     @Test
     fun writtenAndReadBackItIsTheSame() {
         val all = PetState.Name.entries.map { """<state name="${it.id}" sheet="${it.id}&amp;1.png" frames="3" columns="2" fps="5"/>""" }.toTypedArray()
-        for (attrs in listOf(""" size="48.5dp" offset-x="-4dp" offset-y="2dp" align="bottom-start"""", """ place="bar-end" size="20dp"""", """ place="bar-end" align="top-start"""", "")) {
+        for (attrs in listOf(""" size="48.5dp" offset-x="-4dp" offset-y="2dp" align="bottom-start"""", """ place="bar-end" size="20dp"""", """ place="bar-end" align="top-start"""",
+            """ place="above" align="top-start" size="56dp" offset-x="8dp" offset-y="32dp"""", "")) {
             val t = read(pet(attrs, *all))
             val again = ThemeReader.theme(ThemeWriter.write(t)).ok()
             assertEquals(t.pet, again.pet)
             assertEquals(ThemeWriter.write(t), ThemeWriter.write(again))
         }
         assertTrue("pet" !in ThemeWriter.write(Fixtures.materialLight))
+    }
+
+    @Test
+    fun abovePetStandsOnTheTopEdgeAndSinksIntoTheBar() {
+        val p = read(pet(""" place="above" align="top-start" size="56dp" offset-x="8dp" offset-y="20dp"""")).pet!!
+        assertEquals(Pet.Place.ABOVE, p.place)
+        assertEquals(Pet.Align.TOP_START, p.align)
+        assertEquals(Triple(56.0, 8.0, 20.0), Triple(p.sizeDp, p.offsetXDp, p.offsetYDp))
+        assertEquals(Pet.Align.TOP_END, read(pet(""" place="above"""")).pet!!.align)
+        assertEquals(emptyList(), warnings(pet(""" place="above" align="top-end" offset-y="32dp"""")))
+    }
+
+    @Test
+    fun aboveABottomAlignOrAnUpwardOffsetIsAWarning() {
+        val bottom = pet(""" place="above" align="bottom-start"""")
+        assertEquals(Pet.Align.TOP_START, read(bottom).pet!!.align)
+        assertEquals(listOf("<pet>: align=\"bottom-start\" is taken as top-start: above, the pet stands on the top edge"), warnings(bottom))
+        assertEquals(Pet.Align.TOP_END, read(pet(""" place="above" align="bottom-end"""")).pet!!.align)
+        val up = pet(""" place="above" offset-y="-8dp"""")
+        assertEquals(0.0, read(up).pet!!.offsetYDp)
+        assertEquals(listOf("<pet>: offset-y=\"-8dp\" is taken as 0: above, offset-y sinks the pet into the bar, 0–32dp"), warnings(up))
+    }
+
+    @Test
+    fun theTapAndDragStatesAreRead() {
+        val p = read(pet("", idle, """<state name="tap" sheet="t.png" frames="3"/>""", """<state name="drag" sheet="d.png" frames="2" loop="true"/>""")).pet!!
+        assertEquals(PetState("t.png", 3, 3, 8, false), p.states[PetState.Name.TAP])
+        assertEquals(PetState("d.png", 2, 2, 8, true), p.states[PetState.Name.DRAG])
     }
 
     @Test
