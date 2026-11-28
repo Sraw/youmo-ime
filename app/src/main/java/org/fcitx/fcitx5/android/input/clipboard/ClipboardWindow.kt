@@ -11,6 +11,7 @@ import androidx.annotation.Keep
 import androidx.core.text.bold
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
@@ -19,26 +20,43 @@ import androidx.paging.PagingConfig
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.KeyState
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
+import org.fcitx.fcitx5.android.input.dependency.fcitx
 import org.fcitx.fcitx5.android.input.dependency.imeScope
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.theme
+import org.fcitx.fcitx5.android.input.keyboard.CommonKeyActionListener
+import org.fcitx.fcitx5.android.input.keyboard.KeyAction
+import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.canvas.ScenePanels
+import org.fcitx.fcitx5.android.input.picker.EmojiSearchQuery
+import org.fcitx.fcitx5.android.input.picker.EmojiSearchUi
+import org.fcitx.fcitx5.android.input.popup.PopupComponent
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.item
 import org.fcitx.fcitx5.android.utils.styledColorOrDefault
 import org.mechdancer.dependency.manager.must
+import timber.log.Timber
 
 /** [backFrom]: the page 切词 was opened from, shown again on the way back. */
 class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
@@ -48,6 +66,9 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
     private val windowManager: InputWindowManager by manager.must()
     private val theme by manager.theme()
     private val imeScope by manager.imeScope()
+    private val fcitx by manager.fcitx()
+    private val commonKeyActionListener: CommonKeyActionListener by manager.must()
+    private val popup: PopupComponent by manager.must()
 
     private val prefs = AppPrefs.getInstance().clipboard
     private val internal = AppPrefs.getInstance().internal
@@ -155,12 +176,113 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
                 }
             }
 
-            override fun onPaste(entry: ClipboardEntry) {
-                service.commitOverEngine(entry.text)
-                // moved first when the panel closes: moved now, another entry would be under the finger
-                pasted += entry.id
-                if (clipboardReturnAfterPaste) windowManager.attachWindow(KeyboardWindow)
+            override fun onPaste(entry: ClipboardEntry) = paste(entry)
+        }
+    }
+
+    private fun paste(entry: ClipboardEntry) {
+        service.commitOverEngine(entry.text)
+        // moved first when the panel closes: moved now, another entry would be under the finger
+        pasted += entry.id
+        if (ClipboardPages.returnsAfterPaste(locked, clipboardReturnAfterPaste)) windowManager.attachWindow(KeyboardWindow)
+    }
+
+    private fun showLock() {
+        ui.showLock(ClipboardPages.showsLock(clipboardReturnAfterPaste), locked)
+    }
+
+    private val query = EmojiSearchQuery()
+
+    private var searching = false
+
+    // what a search looks through, read when it opens: the matcher and the entries
+    private var searched: Deferred<Searched>? = null
+
+    private class Searched(val matcher: ClipboardSearch, val entries: List<ClipboardEntry>, val favorites: Set<String>)
+
+    private var searchJob: Job? = null
+
+    private val searchKeyActionListener = KeyActionListener { it, source ->
+        val outcome = when {
+            it is KeyAction.HostKeyAction -> query.type(it.act)
+            it is KeyAction.SymAction && it.sym == EmojiSearchUi.BACKSPACE -> query.backspace(it.states.has(KeyState.Repeat))
+            it is KeyAction.ShortcutAction -> queryCommand(it.shortcut)
+            // the search keys' 返回
+            it is KeyAction.EmojiSearchAction -> search(it.on).let { EmojiSearchQuery.Outcome.SWALLOWED }
+            else -> EmojiSearchQuery.Outcome.PASSED
+        }
+        when (outcome) {
+            EmojiSearchQuery.Outcome.CHANGED -> searchFor(query.text)
+            // ⌫ with no letters left deletes in the field, as in the emoji's search
+            EmojiSearchQuery.Outcome.PASSED -> commonKeyActionListener.listener.onKeyAction(it, source)
+            EmojiSearchQuery.Outcome.SWALLOWED -> Unit
+        }
+    }
+
+    // ⌫'s slots' 清空 and 恢复 on the query, not the field
+    private fun queryCommand(shortcut: KeyShortcut): EmojiSearchQuery.Outcome = when ((shortcut as? KeyShortcut.Command)?.command) {
+        KeyCommand.Clear -> query.clearAll()
+        KeyCommand.Restore -> query.restore()
+        else -> EmojiSearchQuery.Outcome.PASSED
+    }
+
+    private fun search(on: Boolean) {
+        if (!on && !searching) return
+        searching = on
+        query.clear()
+        searchJob?.cancel()
+        searched?.cancel()
+        searched = null
+        // made the first time it opens, not with the panel
+        val search = if (on) ui.openSearch(::setUpSearch) else ui.search ?: return
+        if (on) {
+            val from = page
+            val listening = clipboardEnabledPref.getValue()
+            searched = service.lifecycleScope.async {
+                // no readings (the engine failed): Latin letters still match
+                val syllables = try {
+                    fcitx.runOnReady { charSyllables() }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                    Timber.w(e, "No character readings for the clipboard's search")
+                    emptyMap()
+                }
+                val favorites = ClipboardManager.entries(favorite = true)
+                val recent = if (listening) ClipboardManager.entries(favorite = false) else emptyList()
+                val entries = ClipboardPages.searched(from, listening, recent, favorites)
+                    // dots found by letters would give away what they hide
+                    .filterNot { it.sensitive && clipboardMaskSensitive }
+                    .distinctBy { it.text }
+                // a favourite is a copy: found first on 最近, it is starred all the same
+                Searched(matcherOf(syllables), entries, favorites.mapTo(HashSet()) { it.text })
             }
+            search.show("", emptyList())
+        }
+        search.isVisible = on
+        showPage()
+    }
+
+    private fun setUpSearch(search: ClipboardSearchUi) {
+        search.keyboard.popupActionListener = popup.listener
+        search.keyboard.keyActionListener = searchKeyActionListener
+        search.onPick = ::paste
+    }
+
+    private fun searchFor(typed: String) {
+        searchJob?.cancel()
+        val search = ui.search ?: return
+        val source = searched ?: return
+        if (ClipboardSearch.letters(typed).isEmpty()) return search.show(typed, emptyList())
+        searchJob = service.lifecycleScope.launch {
+            val found = source.await()
+            val hits = withContext(Dispatchers.Default) {
+                // stopped at the next entry once a newer key cancels it: a long history is not searched for nothing
+                found.matcher.search(found.entries, typed, beforeEach = { ensureActive() }) { it.text }.map { (entry, match) ->
+                    ClipboardSearchUi.Hit(entry, match, entry.text in found.favorites)
+                }
+            }
+            search.show(typed, hits)
         }
     }
 
@@ -203,6 +325,11 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
             deleteAllButton.setOnClickListener { promptDeleteAll() }
             recentTab.setOnClickListener { selectPage(ClipboardPage.Recent) }
             favoritesTab.setOnClickListener { selectPage(ClipboardPage.Favorites) }
+            searchButton.setOnClickListener { search(!searching) }
+            lockButton.setOnClickListener {
+                locked = !locked
+                showLock()
+            }
         }
     }
 
@@ -251,6 +378,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
     }
 
     private fun selectPage(to: ClipboardPage) {
+        search(false)
         page = to
         internal.clipboardPage.setValue(to.name)
         ui.select(to)
@@ -262,7 +390,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
         if (page == ClipboardPage.Favorites) {
             ui.favoritesEmptyUi.setHint(ClipboardPages.favoritesEmpty(listening, prefs.clipboardHistoryLimit.getValue()))
         }
-        ui.show(page, ClipboardPages.shows(page, listening, empty.getValue(page)))
+        ui.show(page, ClipboardPages.shows(page, listening, empty.getValue(page)), searching)
     }
 
     override fun onAttached() {
@@ -278,6 +406,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
         }
         clipboardEnabledPref.registerOnChangeListener(clipboardEnabledListener)
         prefs.clipboardHistoryLimit.registerOnChangeListener(clipboardLimitListener)
+        showLock()
         // said once: an upgrade's pins are the favourites now; a new install has none and is told nothing. Not before the
         // file's favourites are counted, or an upgrade's would be taken for none
         if (!internal.clipboardPinsMovedTold.getValue() && ClipboardManager.countedTheFile) {
@@ -299,6 +428,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
     override fun onFinishInput() = movePasted()
 
     override fun onDetached() {
+        search(false)
         movePasted()
         copiesAtLeave = ClipboardManager.copies
         clipboardEnabledPref.unregisterOnChangeListener(clipboardEnabledListener)
@@ -319,8 +449,23 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
 
     override fun onCreateBarExtension(): View = ui.extension
 
-    private companion object {
+    companion object {
         // in memory: a restarted process has copied nothing since, as its count starts at 0 too
-        var copiesAtLeave = 0L
+        private var copiesAtLeave = 0L
+
+        // kept across the panel's openings while the keys stay up; a lock found on a field later would surprise
+        private var locked = false
+
+        // the engine hands the same readings each time: spelled once, not at each search opened
+        private var matcher: Pair<Map<Int, IntArray>, ClipboardSearch>? = null
+
+        private suspend fun matcherOf(readings: Map<Int, IntArray>): ClipboardSearch =
+            matcher?.takeIf { it.first === readings }?.second
+                ?: withContext(Dispatchers.Default) { ClipboardSearch.of(readings) }.also { matcher = readings to it }
+
+        /** The keys hidden or another field: unlocked. */
+        fun inputFinished() {
+            locked = false
+        }
     }
 }

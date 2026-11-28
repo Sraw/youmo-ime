@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
 import org.fcitx.fcitx5.android.engine.data.syl
+import org.fcitx.fcitx5.android.engine.learn.simplifierOf
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.rerank.Reranker
 import org.fcitx.fcitx5.android.engine.rerank.SentenceModel
@@ -212,6 +213,15 @@ class EngineAssetsTest : EnginesFixture() {
         // pins the walk's cost, not a wanted reading: a walk as cheap reading liao jie may change it
         assertEquals("le jie", liao.pinyinOf("了解"))
         assertEquals("liao jie", Engines(pinyin, null).pinyinOf("了解"))
+    }
+
+    // the dictionary is simplified: copied traditional text is searched (the clipboard's) through its simplified characters
+    @Test
+    fun aTraditionalCharactersReadingsAreItsSimplifiedOnes() {
+        val bare = Engines(::load, null).charSyllables()
+        val withTables = Engines(::load, null, simplifier = { simplifierOf('妳' to '你') }).charSyllables()
+        assertNull("the dictionary has no 妳", bare['妳'.code])
+        assertEquals("妳 read as 你", bare['你'.code]!!.toList(), withTables['妳'.code]?.toList())
     }
 
     /** Walked for again with a stray first, some hundred times the walk: only the pieces of two characters or more the texts not read whole missed. */

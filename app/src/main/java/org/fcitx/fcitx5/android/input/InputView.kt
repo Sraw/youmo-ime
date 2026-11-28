@@ -727,12 +727,17 @@ class InputView(
         hold?.inputEnded(if (finishingInput) Hold.InputEnd.LEFT else Hold.InputEnd.HIDDEN)
         if (!finishingInput) keyboardWindow.keyboardHidden()
         keyboardWindow.inputFinished()
+        ClipboardWindow.inputFinished()
         floatingController.inputEnded()
         broadcaster.onFinishInput()
     }
 
     /** The keys gone from the user's view: hidden, or a hardware keyboard took over. */
-    fun keyboardHidden() = keyboardWindow.keyboardHidden()
+    fun keyboardHidden() {
+        keyboardWindow.keyboardHidden()
+        // hidden to the user, so the clipboard's lock opens as with the keys put away
+        ClipboardWindow.inputFinished()
+    }
 
     /** Back with a scroll column's menu up: true where it closed one. */
     fun dismissMenu(): Boolean = keyboardWindow.inputFinished()

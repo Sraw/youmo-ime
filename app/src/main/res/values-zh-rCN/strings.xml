@@ -1197,6 +1197,14 @@
     <string name="clipboard_unlimited_summary">条数设得太大可能会影响性能。</string>
     <string name="clipboard_recent">最近</string>
     <string name="clipboard_favorites">收藏</string>
+    <string name="clipboard_search">搜索剪贴板</string>
+    <string name="clipboard_search_hint">打拼音或字母</string>
+    <string name="clipboard_search_found">搜索 %1$s：找到 %2$d 条</string>
+    <string name="clipboard_search_found_more">搜索 %1$s：找到 %2$d 条以上</string>
+    <string name="clipboard_search_none">没有找到</string>
+    <string name="clipboard_search_favorite">%s，收藏</string>
+    <string name="clipboard_lock">粘贴后停留</string>
+    <string name="clipboard_unlock">粘贴后回到键盘</string>
     <string name="clipboard_favorite">收藏</string>
     <string name="clipboard_unfavorite">取消收藏</string>
     <string name="clipboard_move_first">移到最前</string>

@@ -171,12 +171,13 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
   | 用在 | 名字 |
   |---|---|
   | 回车（随输入框要的动作） | `enter`（换行）、`go`、`search`、`send`、`next`、`done`、`previous` |
-  | 键 | `backspace`、`language`、`space`、`shift`、`shift-once`、`shift-locked`、`number-pad`、`lock`、`lock-open`、`emoji`、`voice`、`arrow-upward`、`arrow-downward`；自己设的下滑文字放不下时画的 `short-text`（两条横线；自带的只按两条线让开字母，主题换成自己的图时按整个方块让开，放不下就不画） |
+  | 键 | `backspace`、`language`、`space`、`shift`、`shift-once`、`shift-locked`、`number-pad`、`lock`、`lock-open`（符号面板的锁；剪贴板条右边的锁也是这两个：锁着是 `lock`，没锁是 `lock-open`）、`emoji`、`voice`、`arrow-upward`、`arrow-downward`；自己设的下滑文字放不下时画的 `short-text`（两条横线；自带的只按两条线让开字母，主题换成自己的图时按整个方块让开，放不下就不画） |
   | 快捷键的命令（工具栏、面板里做同一件事的按钮也是这个名字） | `select-all`、`content-copy`、`content-cut`、`content-paste`、`undo`、`redo`、`delete-sweep`、`restore`、`field-start`、`field-end`、`select-to-start`、`select-to-end`、`cursor-move`、`clipboard`、`quick-input`、`emoji`、`voice`、`trad-simp`（繁体开着）、`choose-keyboard`、`language`（切输入法，和地球键同一个）、`choose-input-method`、`hide-keyboard`、`swipe-select`；笔画横竖撇点折是 `stroke-h`、`stroke-s`、`stroke-p`、`stroke-n`、`stroke-z` |
-  | 栏（候选栏、工具栏、剪贴板条、悬浮键盘的条，和键盘旁边的按钮） | 菜单键 `toolbar-expand`（收着）、`toolbar-collapse`（展开）；工具栏的 `trad-simp-off`（简体）、`more`、`floating`、`one-handed`、`habits-off`、`clear-recent`、`theme`、`input-method-settings`、`handwriting`；候选栏的 `candidates-expand`、`candidates-collapse`、`predictions-close`；悬浮键盘回到底部的 `floating-dock`、调大小的 `floating-resize`（按往左下变大画，比如 ⤢；键盘往左上长时左右翻过来画）；单手模式旁边退出单手的 `one-handed-exit`；接实体键盘时浮动候选窗的 `touch-keyboard`（显示触屏键盘）和翻页的 `candidates-prev`、`candidates-next`（只露出中间 10dp 宽，和自带的箭头一样） |
+  | 栏（候选栏、工具栏、剪贴板条、悬浮键盘的条，和键盘旁边的按钮） | 菜单键 `toolbar-expand`（收着）、`toolbar-collapse`（展开）；工具栏的 `trad-simp-off`（简体）、`more`、`floating`、`one-handed`、`habits-off`、`clear-recent`、`theme`、`input-method-settings`、`handwriting`；剪贴板条的搜索（放大镜）`clipboard-search`；候选栏的 `candidates-expand`、`candidates-collapse`、`predictions-close`；悬浮键盘回到底部的 `floating-dock`、调大小的 `floating-resize`（按往左下变大画，比如 ⤢；键盘往左上长时左右翻过来画）；单手模式旁边退出单手的 `one-handed-exit`；接实体键盘时浮动候选窗的 `touch-keyboard`（显示触屏键盘）和翻页的 `candidates-prev`、`candidates-next`（只露出中间 10dp 宽，和自带的箭头一样） |
   | 状态面板 | `keyboard-settings`（虚拟键盘）、`app-settings`（右上角的齿轮）；输入法的开关各两个状态：`punctuation`、`punctuation-off`（中文标点）、`full-width`、`full-width-off`（全角）、`prediction`、`prediction-off`（联想） |
 
   菜单键：主题两个都没写时，自带的 ⌄ 像以前一样转着变；写了其中一个，就不转，两个状态之间淡入淡出（150 ms，「禁用动画」开着时直接换），没写的那个状态画自带的 ⌄（收着时朝右，展开时朝左；从右往左排的语言反过来）。图标画在各处自带图标的位置和大小上，着色用那里的颜色：工具栏按钮开着时用 `toolbar:selected` 的 `icon-color`。没有意义名字的不换：状态面板里别的输入法自带的开关（比如 unikey 的）、编辑面板的方向键和单手、分体时旁边空白里左右挪键盘的箭头（指方向，不是一件事的图标）、标题栏的返回、剪贴板的全部删除。栏和状态面板的名字在键上也能用（主题自带布局的 `icon=`、`icon(名字)`），没换时画的是它在栏上自带的图。
+- `clipboard-search` 是 0.7.0 加的名字，更早的版本导入时警告「不会画」，剪贴板条照旧画自带的放大镜；0.7.0 以前换了 `lock`、`lock-open` 的主题，升级后剪贴板条的锁也换成主题的图。
 - 用了栏和状态面板这些新名字的主题，0.6.0 也能导入，但不认识这些名字：导入时警告「不会画」，栏上照旧画自带的图。
 - 0.6.0 的主题如果换了 `undo`、`redo`、`clipboard`、`emoji`、`voice`、`cursor-move`、`quick-input`、`hide-keyboard`、`choose-keyboard`、`trad-simp`，升级后工具栏上做同一件事的按钮也换成主题的图。
 - **新名字**：不是自带的名字，可以在 `icon(名字)`（`space-content`、`return-icon-*`、`content`）和主题自带布局的 `icon=` 里用。一个 `<icon>` 既不是自带的名字、又没被任何 `icon()` 用到时给警告「不会画」（只被主题布局用到的也会收到这条警告）。

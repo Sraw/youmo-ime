@@ -47,6 +47,18 @@ object ClipboardPages {
         else -> FavoritesEmpty.LongPressARecent
     }
 
+    /** Locked, a paste leaves the panel open for the next; else [returnAfterPaste] says. */
+    fun returnsAfterPaste(locked: Boolean, returnAfterPaste: Boolean): Boolean = returnAfterPaste && !locked
+
+    /** With 粘贴后回到键盘 off a paste stays anyway: no lock to offer. */
+    fun showsLock(returnAfterPaste: Boolean): Boolean = returnAfterPaste
+
+    /** What a search looks through: the page it was opened on first; 最近 only while the history is on, as its page shows. */
+    fun <T> searched(page: ClipboardPage, listening: Boolean, recent: List<T>, favorites: List<T>): List<T> {
+        val shownRecent = if (listening) recent else emptyList()
+        return if (page == ClipboardPage.Favorites) favorites + shownRecent else shownRecent + favorites
+    }
+
     /**
      * An entry's long-press menu. [masked]: shown as dots, its pieces would show it; [sensitive]: never quick input,
      * offered on every keyboard. A favourite goes by 取消收藏, not 删除.
