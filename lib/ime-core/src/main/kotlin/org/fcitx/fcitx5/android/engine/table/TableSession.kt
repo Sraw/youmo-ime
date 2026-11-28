@@ -465,7 +465,7 @@ class TableSession(
     private fun startsLookUp(c: Char) = (c == options.pinyinKey || modeLooksUp(c)) && lookUp != null
 
     private fun startLookUp(c: Char, commit: String): Snapshot {
-        val context = Action.Context(predictions.before, predictions.cleared, host = true)
+        val context = Action.Context(predictions.before, cleared = predictions.cleared, host = true)
         return if (modeLooksUp(c)) lookUp!!.start(context, commit, first = c) else lookUp!!.start(context, commit, key = c)
     }
 

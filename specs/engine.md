@@ -681,7 +681,7 @@ are offered where nothing is learned (a password field, `Session.learning` false
   full pinyin; while nothing is typed everything else goes to full pinyin (Esc to the app, digits
   pick). Switching sessions mid-input ends the one typing with ENTER, committed as its composing row
   shows it (unread keys by `asTyped`). Both
-  get `context`, `fieldFlags` and RESET. So a hardware keyboard always types full pinyin, whatever
+  get `context` and RESET. So a hardware keyboard always types full pinyin, whatever
   the setting says.
 - **Accuracy** (top-1, default reading, both sentence models; full pinyin, the 14 keys (`g14` and
   `g14-strict` alike), the nine keys (`t9-strict`), each on the same subset: the samples
@@ -1351,7 +1351,10 @@ place. Rules that keep old files and old users working:
   `COMMIT` and `EN_COMMIT` keep their flags byte, written 0: builds before 0.7.0 set 1 in an address or
   number field and 2 in a search field and counted no pair, phrase nor 联想 pick of those; now they are
   read and ignored, so such a commit in the tail counts like any at the next open (no format change, an
-  older build reading a new record finds 0). A clear that
+  older build reading a new record finds 0). Accepted edge: an older build's snapshot folded such a commit
+  uncounted while its `UNDO` is still in the tail; replaying the undo takes its pairs and phrase off once
+  more, at most 1 per key, floored at 0 and the entry removed
+  (`LearnLogTest.anUndoInTheTailOfAFoldedFlaggedCommitTakesItsCountsOffOnce`). A clear that
   fails on disk says so (`LearningResult.Failed`) and still saves a backup if they are on. An undo
   (`LearningOps.undo`) whose rewrite of the record failed answers `Failed` too, saving no backup: the act on disk, the
   rewrite that drops it threw (the record took no rewrite, or the disk filled in it). An act whose records were never
