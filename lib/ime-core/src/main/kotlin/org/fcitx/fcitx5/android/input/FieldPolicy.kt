@@ -84,7 +84,7 @@ class FieldPolicy(private val memory: ContextMemory) {
         /** This app's own dialogs are [sensitive]: typing a word to add it would otherwise learn its pieces. */
         fun ownApp(fieldPackage: String?, ownPackage: String): Boolean = fieldPackage == ownPackage
 
-        /** No pairs where an address or number is typed, no 联想 from a search. */
+        /** No pairs where an address or number is typed, nor from a search (联想 still shows there). */
         fun learnFlags(traits: EditorTraits): Int =
             (if (traits.isUri || traits.isEmail || traits.isNumber) Commit.NO_PAIRS else 0) or (if (traits.isSearch) Commit.NO_PREDICT else 0)
     }
