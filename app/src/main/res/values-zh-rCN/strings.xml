@@ -415,6 +415,7 @@
     <string name="learning_why_lifted">这种键盘上打全时常选它</string>
     <string name="learning_why_mine">你的词</string>
     <string name="learning_why_imported">来自导入的词</string>
+    <string name="learning_why_long">你词库里的句子，打了开头就给出</string>
     <string name="learning_why_dictionary">词库自带的顺序</string>
     <string name="learning_why_prediction">联想：常跟在前一个词后面</string>
     <string name="learning_why_unknown">说不出原因</string>

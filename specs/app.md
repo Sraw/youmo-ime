@@ -526,7 +526,11 @@ up to more than it, then scales all down together; so a corner over half the hei
 than in the preview (060-render-p3 T6a review L3, kept: the same where every corner fits, as every built-in theme's do). `gap` widens
 the horizontal bar's room between two (the line in its middle, `FlexboxVerticalDecoration`); the bar's one row is laid out
 by `CandidateRowLayoutManager` (as many as fit, then the leftover shared: FlexboxLayoutManager's first line to the pixel,
-without its lines or caches, the most of a key's layout while typing; 060-perf-cands), the expanded window is a grid (8 columns in landscape, 6 in portrait); a
+without its lines or caches, the most of a key's layout while typing; 060-perf-cands; a candidate but the first wider than
+`CandidateItemUi.BAR_SHARE` (half) of the bar (`barWidth`, measured with its readings) shows its start and …, at a
+character's edge (`BreakIterator`, an emoji of several code points whole), never fewer than `BAR_LEAST` (5) nor for one character alone; its whole text
+(and comment) read out and picked, measured anew as the bar's width changes (one-handed, floating: `resized`), so a sentence of the
+user's dictionary offered second keeps the rest on the bar), the expanded window is a grid (8 columns in landscape, 6 in portrait); a
 transparent divider draws nothing but keeps its room. `label-style` (number: 1 2 3 of the whole list,
 the expanded grid's numbers going on from the bar's; dot: •; none, the default) stands before the
 words, a space after it; the hardware keyboard's window, whose default is fcitx's own label, shows
