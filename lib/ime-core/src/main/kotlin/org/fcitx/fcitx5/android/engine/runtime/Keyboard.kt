@@ -121,7 +121,9 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
     ): Boolean {
         if (shown.preedit.isNotEmpty() || shown.candidates.isNotEmpty()) return false
         session.learning = learning
-        shown = session.apply(Action.Context(before, cleared, host = true, started, after, selected, offers, said))
+        shown = session.apply(Action.Context(
+            before, cleared = cleared, host = true, started = started, after = after, selected = selected, offers = offers, said = said,
+        ))
         return shown.candidates.isNotEmpty()
     }
 

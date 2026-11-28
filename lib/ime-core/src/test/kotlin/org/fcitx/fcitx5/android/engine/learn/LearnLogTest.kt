@@ -546,6 +546,40 @@ class LearnLogTest {
         assertTrue("the" to "cat" in state.enPairs)
     }
 
+    // a search field's commit an older build wrote, and its undo: counted, then taken back, so nothing is left
+    @Test
+    fun aFlaggedCommitAndItsUndoLeaveNothing() {
+        val bytes = ByteArrayOutputStream()
+        bytes.write(LearnRecords.FORMAT.header())
+        val commit = Commit(1, 10, 0, 0, 2, listOf(row("nihaoma", "你好吗", "ni hao ma", prev = "我")), emptyList())
+        bytes.write(LearnRecords.encode(commit))
+        bytes.write(LearnRecords.encode(LearnRecord.Undo(1, 11, 0, 0, commit, emptyList())))
+        val state = LearnLog.replay(bytes.toByteArray())
+        assertTrue(state.pairs.isEmpty())
+        assertTrue(state.phrases.isEmpty())
+        assertTrue(state.stats.isEmpty())
+    }
+
+    // an older build's snapshot folded an address field's commit uncounted, its undo still in the tail: the undo takes
+    // the pair and phrase off once more, the count floored at 0 and the entry gone, alike before and after a fold
+    @Test
+    fun anUndoInTheTailOfAFoldedFlaggedCommitTakesItsCountsOffOnce() {
+        val bytes = ByteArrayOutputStream()
+        bytes.write(LearnRecords.FORMAT.header())
+        val writer = LearnRecords.SnapshotWriter(bytes::write)
+        writer.write(LearnRecord.Head(-1, 0, 0, 0, 2, 0, -1, ""))
+        writer.write(LearnRecord.PairRow("我", "你好吗", "ni hao ma", 1, 0))
+        writer.write(LearnRecord.PhraseRow("你好吗", 1, 0))
+        val commit = Commit(1, 10, 0, 0, 1, listOf(row("nihaoma", "你好吗", "ni hao ma", prev = "我")), emptyList())
+        bytes.write(LearnRecords.encode(LearnRecord.Undo(1, 11, 0, 0, commit, emptyList())))
+        val state = LearnLog.replay(bytes.toByteArray())
+        assertTrue(state.pairs.isEmpty())
+        assertTrue(state.phrases.isEmpty())
+        val out = ByteArrayOutputStream()
+        assertTrue(LearnLog.fold(bytes.toByteArray(), 100, out))
+        assertEquals(state.dump(), LearnLog.replay(out.toByteArray()).dump())
+    }
+
     @Test
     fun aWordsLastUseHasItsDate() {
         val log = open()

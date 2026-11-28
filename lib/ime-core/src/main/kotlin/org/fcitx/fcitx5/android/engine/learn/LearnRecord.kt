@@ -207,7 +207,10 @@ sealed class LearnRecord {
         override val minute: Int,
         val day: Int,
         val localDay: Int,
-        /** Ignored, 0 when written: older builds marked a search, URL or number field's commits here, which now count like any. */
+        /**
+         * Ignored, 0 when written: older builds marked a search, URL or number field's commits here, which now count
+         * like any. The byte stays so older builds still read the log.
+         */
         val flags: Int,
         val rows: List<Row>,
         val takes: List<Take> = emptyList(),
@@ -245,7 +248,7 @@ sealed class LearnRecord {
         override val minute: Int,
         val day: Int,
         val localDay: Int,
-        /** Ignored, as [Commit.flags]. */
+        /** Ignored, and kept for older builds, as [Commit.flags]. */
         val flags: Int,
         val prev: String,
         val word: String,
