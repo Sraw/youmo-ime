@@ -40,6 +40,10 @@ import org.fcitx.fcitx5.android.engine.rerank.SentencePicker
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.PinyinSession
 import org.fcitx.fcitx5.android.engine.stroke.StrokeFilter
+import org.fcitx.fcitx5.android.engine.stroke.StrokeIndex
+import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
+import org.fcitx.fcitx5.android.engine.stroke.StrokeSession
+import org.fcitx.fcitx5.android.engine.stroke.StrokeWords
 import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import org.fcitx.fcitx5.android.engine.table.TableDictionary
 import org.fcitx.fcitx5.android.engine.table.TableLanguage
@@ -361,6 +365,14 @@ internal val COMMANDS = listOf(
         val lookAhead = args.options["look-ahead"]?.let { it.toIntOrNull()?.takeIf { n -> n > 0 } ?: return@Command null } ?: StrokeFilter.LOOK_AHEAD
         strokes(dataPath, strokePath, setPath, lookAhead, args.options, out)
     },
+    Command(
+        "stroke-input", "<pinyin.data> <stroke.data> <set.tsv> [--charinfo <charinfo.data>] [--split] [--limit <n>]",
+        3..3, "charinfo", "split", "limit",
+    ) { args, out, _ ->
+        val (dataPath, strokePath, setPath) = args.operands
+        val limit = args.options["limit"]?.let { it.toIntOrNull()?.takeIf { n -> n > 0 } ?: return@Command null } ?: Int.MAX_VALUE
+        strokeInput(dataPath, strokePath, setPath, limit, args.options, out)
+    },
     Command("readings", "<pinyin.data> <readings.tsv> [--typed] [--misses <out.tsv>] [--gate]", 2..2, "typed", "misses", "gate") { args, out, _ ->
         val (dataPath, setPath) = args.operands
         val r = ReadingsRun(loadData(dataPath), typed = "typed" in args.options).measure(File(setPath).useLines { ReadingsRun.parse(it) })
@@ -433,7 +445,7 @@ internal class Command(
     val options = options.toSet()
 }
 
-private val FLAGS = setOf("gate", "stale", "jvm", "first-char", "typed")
+private val FLAGS = setOf("gate", "stale", "jvm", "first-char", "typed", "split")
 
 /** Positional arguments and `--name value` options; a [FLAGS] one has an empty value. */
 internal class Arguments(args: Array<String>) {
@@ -804,6 +816,41 @@ private fun strokes(dataPath: String, strokePath: String, setPath: String, lookA
     val charInfo = o["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) } ?: CharInfo.EMPTY
     StrokeRun(session, strokes, lookAhead, charInfo).run(samples).rows().forEach(out::appendLine)
     return 0
+}
+
+// 笔画 as the app makes it (EngineAssets, SessionFactory.stroke): no learning, the text before each character as context
+private fun strokeInput(dataPath: String, strokePath: String, setPath: String, limit: Int, o: Map<String, String>, out: Appendable): Int {
+    val data = loadData(dataPath)
+    val strokes = Strokes(CodeTable.load(mapFile(strokePath))) { c -> data.wordIndex.find(c).let { if (it < 0) Float.NEGATIVE_INFINITY else data.model.score(it) } }
+    val charInfo = o["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) } ?: CharInfo.EMPTY
+    val index = StrokeIndex(strokes) { c, pattern, whole -> charInfo.orderMatches(c, pattern, StrokeKeys.WILDCARD, whole) }
+    val words = StrokeWords(strokes, data.vocabulary.size, data.vocabulary::word, data.model::score)
+    val session = StrokeSession(index, words, TableLanguage(TextWords(data.model, data.wordIndex)), StrokeSession.Options(offerWords = false))
+    val order = { c: Char -> charInfo.orderKeys(c.code) ?: strokes.ordersOf(c).firstOrNull() }
+    val split = { text: String -> if ("split" in o) dictionaryWords(text) { data.wordIndex.find(it) >= 0 } else emptyList() }
+    val run = StrokeInputRun(session, order, split)
+    // made at the first 分词 in the app: timed alone, then out of every key's
+    val from = System.nanoTime()
+    val made = words.build()
+    out.appendLine("word buckets: %d words in %.0f ms".format(Locale.ROOT, made, (System.nanoTime() - from) / 1e6))
+    for (keys in StrokeInputRun.PROBES) {
+        val each = run.probe(keys).sorted()
+        out.appendLine("probe %-6s p50 %.2f ms  p95 %.2f ms".format(Locale.ROOT, keys, (Metrics.percentile(each, 50) ?: 0) / 1000.0, (Metrics.percentile(each, 95) ?: 0) / 1000.0))
+    }
+    run.run(readSet(setPath).take(limit)).rows().forEach(out::appendLine)
+    return 0
+}
+
+/** [text]'s words of 2 to 4 characters by longest match from the left, as [known] has them. */
+internal fun dictionaryWords(text: String, known: (String) -> Boolean): List<String> {
+    val words = ArrayList<String>()
+    var i = 0
+    while (i < text.length) {
+        val n = (minOf(4, text.length - i) downTo 2).firstOrNull { known(text.substring(i, i + it)) }
+        if (n != null) words += text.substring(i, i + n)
+        i += n ?: 1
+    }
+    return words
 }
 
 /** `strokes --first-char`: each sample's first character alone, typed by its exact reading in [scheme]'s keys. */
