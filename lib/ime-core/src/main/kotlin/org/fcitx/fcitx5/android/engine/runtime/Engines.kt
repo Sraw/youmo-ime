@@ -226,7 +226,7 @@ class Engines(
 
     fun userWordCounts(): Map<UserWord.Kind, Int> = checked { words.userWordCounts() }
 
-    /** 「五笔：与 X 同码」. */
+    /** 「二笔：打不出，前面几码就上屏了 X」. */
     fun sameCodes(texts: Collection<String>, ims: Collection<String>): Map<String, List<Pair<String, String>>> = checked { words.sameCodes(texts, ims) }
 
     fun pinyinOf(text: String): String? = checked { words.pinyinOf(text) }

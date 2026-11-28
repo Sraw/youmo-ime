@@ -79,9 +79,9 @@
 ### TBL-11b [P1] 不给出的
 <!-- learning: U-28 -->
 - **前提**：B0-五笔。
-- **操作**：分别逐字打：「汪小明」打到「明」后直接打 `，`（顶字）；「我找张伟」；「吃了吗」；「李明」（s b 空格、j e 空格）；码表里已有的词；给出后等 2 秒再点提示条空白处收起，再逐字打一遍同样的字停一下。另一个空框里逐字打 i g 空格、i h 空格，停到提示条「记住：汪小 igih」刚出来就接着点 j e 空格，点 `，`，再逐字打 i g 空格、i h 空格停一下。
-- **预期**：都不给出（打 `，`、虚词、码表已有（包括更短编码下已有的）、前缀接不下去、提示条上露出 1 秒以上没点的同一个输入框里不再给）。只闪了一下（露出不到 1 秒就被接着的按键、框里的字或光标变了、别的提示条、点空白处、切到符号收掉）的不算看过：最后一次停下来照样给「汪小」；还没露出来就收掉的也一样。
-- **JVM**：ime-core `TableWordLearningTest`（每种不给的一行，`anOfferNeverShownIsOfferedAgain`、`aWordTheTableHasUnderAShorterCodeIsNotOffered`、`anOfferGoneWithinASecondIsOfferedAgainInTheField`：300 ms 被按键、光标移动、别的提示条收掉的再给，满 1 秒的不再给，换框的都再给）、`WordOfferGateTest`（`anOfferIsSeenOnlyOnceUpASecond`、`seenFromASecondUpAndToldOnce`）+ `TableWordOfferUatTest.noOfferWhileAFingerIsDownOverAnotherNoticeOrOnceWithdrawn`、`anOfferGoneWithinASecondIsNotToldSeen`（露出满 1 秒才告诉引擎看到了，300 ms 时被收掉的不告诉）；设备上不跑。
+- **操作**：分别逐字打：「汪小明」打到「明」后直接打 `，`（顶字）；「我找张伟」；「吃了吗」；码表里已有的词；给出后等 2 秒再点提示条空白处收起，再逐字打一遍同样的字停一下。另一个空框里逐字打 i g 空格、i h 空格，停到提示条「记住：汪小 igih」刚出来就接着点 j e 空格，点 `，`，再逐字打 i g 空格、i h 空格停一下。
+- **预期**：都不给出（打 `，`、虚词、码表已有（包括更短编码下已有的）、更短的编码自己先上屏的、提示条上露出 1 秒以上没点的同一个输入框里不再给）。只闪了一下（露出不到 1 秒就被接着的按键、框里的字或光标变了、别的提示条、点空白处、切到符号收掉）的不算看过：最后一次停下来照样给「汪小」；还没露出来就收掉的也一样。
+- **JVM**：ime-core `TableWordLearningTest`（每种不给的一行，`anOfferNeverShownIsOfferedAgain`、`aWordTheTableHasUnderAShorterCodeIsNotOffered`、`aWordALoneShorterCodeCommitsFirstIsNotOffered`、`anOfferGoneWithinASecondIsOfferedAgainInTheField`：300 ms 被按键、光标移动、别的提示条收掉的再给，满 1 秒的不再给，换框的都再给）、`WordOfferGateTest`（`anOfferIsSeenOnlyOnceUpASecond`、`seenFromASecondUpAndToldOnce`）+ `TableWordOfferUatTest.noOfferWhileAFingerIsDownOverAnotherNoticeOrOnceWithdrawn`、`anOfferGoneWithinASecondIsNotToldSeen`（露出满 1 秒才告诉引擎看到了，300 ms 时被收掉的不告诉）；设备上不跑。
 
 ### TBL-11c [P1] 点错了：退格删光、提示条撤销、长按删除
 <!-- learning: U-28 U-03 -->
@@ -132,20 +132,20 @@
 - **预期**：点了「记住」以后、点了「撤销」以后，候选栏都是联想，第一个联想词画成首选的样子；空格上屏的就是画成首选的那个：框里是「汪小明」加它、「鲸园」加它，后面没有空格。
 - **JVM**：ime-core `TableWordLearningTest.theTapAndItsUndoKeepTheSpaceMarks`（点记住、点撤销后候选栏照样标出空格取第一个联想词）、`TableWordLearningTest.aTapAfterASelfCommitLeavesTheSpaceToTakeThePrediction`（最后一个字是自动上屏的（鲸园的「园」lfqv）也一样：点记住是一次点按，不是自动上屏）、`TableWordLearningTest.aSpaceTakesThePredictionShownOnlyWithTheSwitchOn`、`TableWordLearningTest.aStaleTapLeavesTheSpaceAfterATakenPredictionASpace`（空格取了联想词以后再点已过时的提示条、什么也没记住，下一个空格照样是空格；只在 JVM 上断言）；设备上跑。
 
-### TBL-12 [P1] 拼音里的词不进码表的唯一码，自动上屏照旧
+### TBL-12 [P1] 你的词进码表的唯一码，这个码不再自动上屏
 <!-- learning: D8 -->
 <!-- learning: U-28 -->
 - **前提**：B0-设置，**词库与短语 → 用户词库** 里手动加「鲸园」，拼音 `jing yuan`；回测试页切到五笔。
-- **操作**：点 q g l f；然后打开用户词库，看「鲸园」那一行。
-- **预期**：打满四码直接上屏「昏天黑地」，「鲸园」不进这个码；用户词库里「鲸园」那一行写着"五笔：与 昏天黑地 同码"。拼音里打 jingyuan 照样有它。码表里点提示条记住的词不受这一条限制，见 TBL-11。
-- **JVM**：`TablesUatTest.aPinyinWordTakesNoTablesOnlyCode`（qglf 上屏昏天黑地、鲸园不进、拼音里有）+ `TablesSettingsUatTest.aPinyinWordOnATablesOnlyCodeSaysWhichWord`（真引擎下用户词库那一行写着同码）；设备上不跑。
+- **操作**：点 q g l f，看候选；点空格。然后打开用户词库，看「鲸园」那一行。
+- **预期**：打满四码不上屏，候选「昏天黑地」「鲸园」；空格上屏「昏天黑地」。用户词库里「鲸园」那一行不写"打不出"（五笔打得出）。拼音里打 jingyuan 照样有它。少数词更短的几码就自己上屏了，码表打不出，那一行写着「二笔：打不出，前面几码就上屏了 工」（二笔的「八国联军」，JVM）。
+- **JVM**：`TablesUatTest.aPinyinWordJoinsATablesOnlyCode`（qglf 不上屏、候选昏天黑地 鲸园、空格上屏昏天黑地、拼音里有）+ `TablesSettingsUatTest.aWordATableCannotTypeSaysWhichWordCommitsFirst`（真引擎下二笔的八国联军写着打不出，鲸园不写）+ ime-core `TableHabitsTest.aWordOfTheUsersOwnTakesAUniqueFullCodeWhichNoLongerCommitsItself`、`TableRegistryTest.aWordAShorterLoneCodeCommitsFirstIsToldWithThatWord`、`theUsersOwnWordsAreTheMadeAndTheAddedOnes`、`aWordAddedByHandIsTheUsersOwnAtAStartBeforeTheListedAreCoded`（刚启动、词库还在后台编码时，手动加的词已经让这个码停下）。
 
-### TBL-12b [P1] 导入用户词库的词，码表里排在码表自己的词后面，不进唯一码
+### TBL-12b [P1] 导入用户词库的词，码表里排在码表自己的词后面，成你的词以前不进唯一码
 <!-- learning: U-101 D8 -->
 - **前提**：B0-设置，按 WD-09 的做法把 `dict-words.txt` 并入"用户词库"（五个词都成了导入的词）；添加五笔，回测试页切到五笔。
 - **操作**：点 j b y s，看候选，不选（导入的词在后台编成码表的码，还没出现就删光再打，最多等约 10 秒）；删光；点 r k o q。
-- **预期**：j b y s 是码表自己的「临阵磨枪」「电子文档」「电子计算机」在前、导入的「量子计算机」「量子文化村」在后；r k o q 在码表里只有「打嘴炮」，打满四码它直接上屏，候选里没有导入的「氪喵糖铺」。
-- **JVM**：`TablesUatTest.importedWordsAfterTheTablesOwnNotOnItsOnlyCode`（:lib:ime-eval:uatTest，真数据）（dict-words.txt 导入用户词库后 jbys 码表的词在前、导入的在后；rkoq 直接上屏「打嘴炮」）；设备上不跑。
+- **预期**：j b y s 是码表自己的「临阵磨枪」「电子文档」「电子计算机」在前、导入的「量子计算机」「量子文化村」在后；r k o q 在码表里只有「打嘴炮」，打满四码它直接上屏，候选里没有导入的「氪喵糖铺」。在拼音里打 kemiaotangpu 选「氪喵糖铺」两次（成了你的词）以后，r k o q 不再上屏，候选「打嘴炮」「氪喵糖铺」；在五笔里打 j b y s 选「量子计算机」两次，它也成了你的词（JVM）。
+- **JVM**：`TablesUatTest.importedWordsAfterTheTablesOwnNotOnItsOnlyCode`（:lib:ime-eval:uatTest，真数据）（dict-words.txt 导入用户词库后 jbys 码表的词在前、导入的在后；rkoq 直接上屏「打嘴炮」；拼音里选两次后 rkoq 有它，五笔里选两次的也成你的词）+ ime-core `SharedLexiconTest.anImportedWordPutInTwiceInATableIsTheUsersOwn`、`TableHabitsTest.anImportedWordNeverTakesAUniqueFullCodesPlace`；设备上不跑。
 
 ### TBL-12c [P1] 基础词库里有上百万词时用码表打字
 <!-- learning: U-28 -->
@@ -307,3 +307,31 @@
 - **操作**：打 h d，再按 `e`，落点同 TBL-54；按空格。
 - **预期**：`hde` 照原样是空码，没有候选，空格丢掉，什么也不上屏。
 - **JVM**：`TableSlipUatTest.slipsOffLeaveTheEmptyCodeToBeDropped`（真数据）+ ime-core `EnginesTableSlipTest.aSlipIntoAnEmptyCodeIsReadAsTheKeyMeantUnlessSlipsAreOff`（设置接到码表）；设备上不跑。
+
+### TBL-57 [P1] 调频开：唯一码上你的词按选用排
+<!-- learning: U-28 D8 -->
+- **前提**：B0-设置，五笔的设置里打开 **调频**；用户词库里手动加「鲸园」，拼音 `jing yuan`；回测试页切到五笔。
+- **操作**：点 q g l f 选「鲸园」，再点 q g l f 看候选；再选一次「鲸园」，再看；然后连着两次点 q g l f 选「昏天黑地」，每次后看。
+- **预期**：选一次后「鲸园」排第二（「昏天黑地」第一）；连着选两次后「鲸园」排第一。之后选一次「昏天黑地」它还在第二，连着选两次回到第一（和拼音一样：选一次排到没用过的前面，连着两次排第一）。全程 q g l f 都不自动上屏。
+- **JVM**：`TablesUatTest.withOrderByUseTheUsersWordOnAnOnlyCodeRises`（真数据）+ ime-core `TableHabitsTest.withOrderByUseTheUsersWordOnAUniqueCodeRisesAsAnyOther`。
+
+### TBL-58 [P1] 调频关：唯一码上你的词排第二，接着打顶出码表的字
+<!-- learning: U-28 D8 -->
+- **前提**：B0-设置，五笔的 **调频** 关（新装默认）；用户词库里手动加「鲸园」；回测试页切到五笔。
+- **操作**：点 q g l f 选「鲸园」，重复三次；再点 q g l f 看候选，接着点 q。
+- **预期**：三次以后「鲸园」仍在「昏天黑地」后面；打 q 时「昏天黑地」被顶上屏，编码栏是 q。
+- **JVM**：`TablesUatTest.withOrderByUseOffTheUsersWordOnAnOnlyCodeStaysSecond`（真数据）+ ime-core `TableHabitsTest.withOrderByUseOffTheUsersWordOnAUniqueCodeStaysSecondAndTheTablesCommitsByAnyKey`。
+
+### TBL-59 [P1] 前缀接不下去的词也给出，记住后打满码直接上屏
+<!-- learning: U-28 -->
+- **前提**：B0-五笔。空框。
+- **操作**：逐字打「李明」（s b 空格、j e 空格），停一下；点提示条上的「李明 sbje」；接着点 `，`，再点 s b j e。
+- **预期**：停一下后提示条「记住：李明 sbje」；点了以后框里还是「李明」；s b j e 打满四码直接上屏「李明」（码表里这个码只有它），框里「李明，李明」。
+- **JVM**：`TablesUatTest.aWordWhosePrefixLeadsNowhereIsOfferedAndThenCommitsItself`（真数据）+ ime-core `TableWordLearningTest`（李明那一行）。
+
+### TBL-60 [P2] 调频开：前几码时选过的更长编码的词一起排
+<!-- learning: U-28 -->
+- **前提**：B0-设置，五笔的设置里打开 **调频**；用户词库里手动加「鲸园」；回测试页切到五笔。
+- **操作**：点 q g l，在候选里找到「鲸园」（往后翻）选它；再点 q g l 选它一次；再点 q g l 看候选。然后关掉调频，再点 q g l。
+- **预期**：选两次以后打 q g l，「鲸园」排第一；关掉调频后回到按编码长短的位置（在 qgl 自己的字词后面）。
+- **JVM**：`TablesUatTest.withOrderByUseALongerWordPickedUnderAPrefixComesFirstThere`（真数据）+ ime-core `TableHabitsTest.withOrderByUseALongerCodesWordPickedUnderAPrefixRanksWithItsWholeCodes`、`withOrderByUseAPrefixWithNoWholeCodeKeepsItsFirstTillAWordIsPickedTwice`（前缀下没有整码字时，选一次排第二，连选两次第一）、`withOrderByUseOffALongerCodesWordStaysWhereItsLengthPutsIt`；设备上不跑。

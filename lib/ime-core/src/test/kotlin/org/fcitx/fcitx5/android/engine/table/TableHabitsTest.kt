@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.table
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.handwriting.handwritingData
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.HabitRanker.Tier
@@ -229,7 +230,8 @@ class TableHabitsTest {
     }
 
     @Test
-    fun aWordFromOutsideTheTableNeverTakesAUniqueFullCodesPlace() {
+    @Uat("TBL-12b")
+    fun anImportedWordNeverTakesAUniqueFullCodesPlace() {
         val shared = object : SharedWords by SharedWords.NONE {
             override fun words(prefix: String) = if ("wqiy".startsWith(prefix)) listOf("wqiy" to "你们") else emptyList()
             override fun leadsAnywhere(prefix: String) = "wqiy".startsWith(prefix)
@@ -239,6 +241,114 @@ class TableHabitsTest {
         // where nothing commits itself, the word is offered after the table's own
         assertEquals(listOf("你", "你们"), session(shared = shared).type("wqiy").second.candidates)
         assertEquals(listOf("你", "你们"), session(TableOptions.WUBI, shared).type("wqi").second.candidates)
+    }
+
+    // 你们, the user's own, coded wqiy: 调频 on or off it joins 你's code, which then waits
+    private val yours = object : SharedWords by SharedWords.NONE {
+        override fun words(prefix: String) = if ("wqiy".startsWith(prefix)) listOf("wqiy" to "你们") else emptyList()
+        override fun mine(code: String) = if (code == "wqiy") listOf("wqiy" to "你们") else emptyList()
+        override fun leadsAnywhere(prefix: String) = "wqiy".startsWith(prefix)
+    }
+
+    @Test
+    @Uat("TBL-12")
+    fun aWordOfTheUsersOwnTakesAUniqueFullCodeWhichNoLongerCommitsItself() {
+        for (orderByUse in listOf(false, true)) {
+            val t = session(TableOptions.WUBI.copy(orderByUse = orderByUse), yours)
+            val (commit, shown) = t.type("wqiy")
+            assertEquals("", commit)
+            assertEquals(listOf("你", "你们"), shown.candidates)
+            t.apply(Reset)
+        }
+    }
+
+    @Test
+    @Uat("TBL-58")
+    fun withOrderByUseOffTheUsersWordOnAUniqueCodeStaysSecondAndTheTablesCommitsByAnyKey() {
+        val t = session(TableOptions.WUBI.copy(orderByUse = false), yours)
+        repeat(3) {
+            t.type("wqiy")
+            assertEquals("你们", t.apply(Select(1)).commit)
+        }
+        assertEquals(listOf("你", "你们"), t.type("wqiy").second.candidates)
+        assertEquals("你", t.apply(Select(0)).commit)
+        // 顶字: a key past the full code commits the first
+        t.type("wqiy")
+        assertEquals("你", t.apply(Action.Key('k')).commit)
+    }
+
+    @Test
+    @Uat("TBL-57")
+    fun withOrderByUseTheUsersWordOnAUniqueCodeRisesAsAnyOther() {
+        val t = session(TableOptions.WUBI.copy(orderByUse = true), yours)
+        fun pick(text: String): List<String> {
+            val shown = t.type("wqiy").second.candidates
+            t.apply(Select(shown.indexOf(text)))
+            return t.type("wqiy").second.candidates.also { t.apply(Reset) }
+        }
+        assertEquals(listOf("你", "你们"), pick("你们"))
+        assertEquals(listOf("你们", "你"), pick("你们"))
+        // the table's own takes it back as any word would: twice running
+        assertEquals(listOf("你们", "你"), pick("你"))
+        assertEquals(listOf("你", "你们"), pick("你"))
+    }
+
+    // kkk: 号 its whole code's, 叫 员 呈 longer ones of the table, 叫员 a longer word from outside
+    private val prefixes = dictionary("kkk 号", "kkkk 叫", "kkkk 员", "kkkl 呈")
+    private val longerOutside = object : SharedWords by SharedWords.NONE {
+        override fun words(prefix: String) = if ("kkkk".startsWith(prefix)) listOf("kkkk" to "叫员") else emptyList()
+        override fun leadsAnywhere(prefix: String) = "kkkk".startsWith(prefix)
+    }
+
+    private fun picking(orderByUse: Boolean, code: String = "kkk", table: TableDictionary = prefixes): (String) -> List<String> {
+        val t = TableSession(table, TableOptions.WUBI.copy(autoSelect = false, orderByUse = orderByUse), shared = longerOutside, language = learning(learner, habits))
+        return { text ->
+            val shown = t.type(code).second.candidates
+            t.apply(Select(shown.indexOf(text)))
+            t.type(code).second.candidates.also { t.apply(Reset) }
+        }
+    }
+
+    @Test
+    @Uat("TBL-60")
+    fun withOrderByUseALongerCodesWordPickedUnderAPrefixRanksWithItsWholeCodes() {
+        val pick = picking(orderByUse = true)
+        assertEquals(listOf("号", "呈", "叫", "员", "叫员"), pick("呈"))
+        assertEquals(listOf("呈", "号", "叫", "员", "叫员"), pick("呈"))
+        // a word from outside the table too; those never picked here stay by length
+        pick("叫员")
+        assertEquals(listOf("叫员", "呈", "号", "叫", "员"), pick("叫员"))
+        // under its own code it is ranked as there
+        assertEquals("叫", picking(orderByUse = true, code = "kkkk")("员").first())
+    }
+
+    @Test
+    @Uat("TBL-60")
+    fun withOrderByUseAPrefixWithNoWholeCodeKeepsItsFirstTillAWordIsPickedTwice() {
+        val pick = picking(orderByUse = true, table = dictionary("kkkk 叫", "kkkk 员", "kkkl 呈"))
+        assertEquals(listOf("叫", "呈", "员", "叫员"), pick("呈"))
+        assertEquals(listOf("呈", "叫", "员", "叫员"), pick("呈"))
+    }
+
+    @Test
+    fun withOrderByUseAPinyinEntryIsNoGuardTheTablesFirstIs() {
+        val table = dictionary("kkkla 呈", "kkkma 叫", "@kkka 卡", header = mapOf("拼音" to "@"))
+        val t = TableSession(table, TableOptions.WUBI_PINYIN.copy(autoSelect = false, autoSelectLength = 3), shared = SharedWords.NONE, language = learning(learner, habits))
+        val pick = { text: String ->
+            t.apply(Select(t.type("kkk").second.candidates.indexOf(text)))
+            t.type("kkk").second.candidates.also { t.apply(Reset) }
+        }
+        // the pinyin entry, shorter, is never first: the table's is, and a word picked once stays after it
+        assertEquals(listOf("呈", "卡", "叫"), t.type("kkk").second.candidates.also { t.apply(Reset) })
+        assertEquals(listOf("呈", "叫", "卡"), pick("叫"))
+        assertEquals(listOf("叫", "呈", "卡"), pick("叫"))
+    }
+
+    @Test
+    fun withOrderByUseOffALongerCodesWordStaysWhereItsLengthPutsIt() {
+        val pick = picking(orderByUse = false)
+        pick("呈")
+        assertEquals(listOf("号", "叫", "员", "呈", "叫员"), pick("呈"))
     }
 
     // two words from outside the table under kkkk, after its own 叫 and 员

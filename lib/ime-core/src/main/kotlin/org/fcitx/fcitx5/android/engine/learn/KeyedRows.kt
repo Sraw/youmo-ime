@@ -7,8 +7,8 @@ package org.fcitx.fcitx5.android.engine.learn
 /**
  * The rows a table or handwriting commit learns: each [Pick] under its keys alone, no word before it
  * (they learn by what was typed or written, not by 前文), corrected where another was shown first; and the
- * [whole] text after [prev], under no keys, for 联想 and pair counts. Their words have no reading: their
- * choices neither count for pinyin's order nor make a word.
+ * [whole] text after [prev], under no keys, for 联想 and pair counts. Their words count by text alone, never for
+ * pinyin's order; only an import's, carrying its reading with [Row.IMPORTED], makes a word (the user's own once twice).
  */
 object KeyedRows {
 

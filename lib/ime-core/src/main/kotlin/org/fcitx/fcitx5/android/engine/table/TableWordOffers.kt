@@ -141,8 +141,8 @@ class TableWordOffers(
     // under its code or a shorter one of it (a 简码): the reverse lookup knows single characters only
     private fun inTable(code: String, text: String) = (1..code.length).any { table.contains(code.substring(0, it), text) }
 
-    // each shorter code types as before once the word is under [code]: one that 顶字 commits at a key leading
-    // nowhere must lead on already; none may be a lone code that commits itself
+    // the word can be typed under [code]: no shorter code of it is a lone one that commits itself first. One where
+    // 顶字 commits at a key leading nowhere may lead on to it, as a word from pinyin does
     private fun keepsPrefixes(code: String): Boolean {
         for (n in 1 until code.length) {
             val prefix = code.substring(0, n)
@@ -150,7 +150,6 @@ class TableWordOffers(
             val under = table.prefixRange(prefix)
             // the table's code entries only: 五笔拼音's pinyin spellings lead elsewhere
             val longer = under.any { table.codeLength(it) > n && !table.isPinyin(it) }
-            if (options.noMatchAutoSelectLength != 0 && !longer) return false
             if (!longer && commitsAlone(n) && under.map(table::text).distinct().size == 1) return false
         }
         return true
