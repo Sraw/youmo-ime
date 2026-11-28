@@ -503,6 +503,8 @@ class PopupComponent :
         dismissPopupContainer(key)
         showingEntryUi[key]?.also {
             val timeLeft = it.lastShowTime + hideThreshold - SystemClock.uptimeMillis()
+            // dismissed again before it went (on the key's lift too): one go, else it is pooled twice
+            dismissJobs.remove(key)?.cancel()
             if (timeLeft <= 0L) {
                 dismissPopupEntry(key, it)
             } else {

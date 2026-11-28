@@ -78,6 +78,37 @@ internal class KeySwipes(
 
     fun began(ref: KeyRef) {
         reaches.remove(ref)
+        bubbleGone.remove(ref)
+    }
+
+    // the keys whose bubble went with their tap ([CustomGestureView.Event.tapGone]): a finger on each
+    private val bubbleGone = mutableSetOf<KeyRef>()
+
+    /**
+     * A move's, for the bubble over [key]: gone while its lift would type nothing, back with a swipe step reached
+     * after. Not under a long press's popup, which the finger roams and the dismiss would take too.
+     */
+    fun bubble(key: KeyHandle, def: KeyDef, event: CustomGestureView.Event, popup: KeyDef.Popup.AltPreview, content: String, longPopup: LongPopup) {
+        val gone = key.ref in bubbleGone
+        when {
+            longPopup.shown -> if (!gone) keyboard.onPopupAction(preview(key, def, event.totalY, popup, content))
+            event.tapGone -> if (!gone) {
+                bubbleGone += key.ref
+                keyboard.onPopupAction(PopupAction.DismissAction(key.ref))
+            }
+            else -> {
+                if (gone) {
+                    bubbleGone -= key.ref
+                    key.previewBounds?.let { keyboard.onPopupAction(PopupAction.PreviewAction(key.ref, content, it)) }
+                }
+                keyboard.onPopupAction(preview(key, def, event.totalY, popup, content))
+            }
+        }
+    }
+
+    /** Its bubble goes with the last finger on the key: another still down types from it. */
+    fun bubbleLifted(key: KeyHandle, event: CustomGestureView.Event) {
+        if (event.lastFinger) keyboard.onPopupAction(PopupAction.DismissAction(key.ref))
     }
 
     private fun reach(ref: KeyRef, def: KeyDef): Reach = reaches[ref]?.takeIf { it.def === def }
@@ -119,6 +150,9 @@ internal class KeySwipes(
 
     /** None after its long press showed a popup ([longPopup]). */
     fun attach(key: KeyHandle, def: KeyDef, longPopup: LongPopup) {
+        // with or without its swipes: a tap rolled off toward the next key still types
+        key.keyGesture.cancelDistanceKeys = if (def.shortcut?.let { tapsOnNothing(KeyId.of(it).name) } == true) TAP_REACH_KEYS else 0f
+        key.keyGesture.swipesOff = { ways.allOff }
         val builtIn = def.behaviors.firstNotNullOfOrNull { (it as? KeyDef.Behavior.Swipe)?.action }
         if (builtIn == null && def.shortcut == null) return
         val both = def.swipesBothWays
@@ -255,6 +289,8 @@ internal class KeySwipes(
         }
 
     private companion object {
+        // a key away: taps rolled toward the next key were logged at 0.72 at most
+        const val TAP_REACH_KEYS = 1f
         val SWIPE_SELECT = KeySwipe.Preview.Shortcut(KeyShortcut.Command(KeyCommand.SwipeSelect))
         val EDIT_MENU = KeySwipe.Preview.Shortcut(KeyShortcut.Command(KeyCommand.EditMenu))
         val INPUT_METHOD_MENU = KeySwipe.Preview.Shortcut(KeyShortcut.Command(KeyCommand.ChooseInputMethod))
