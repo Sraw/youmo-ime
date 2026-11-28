@@ -38,7 +38,7 @@ class SceneTypingTest {
         // what a theme's reader warns of as no input method (Selector.IMS): none of these, and each of them one
         val all = listOf(
             InputMethodCatalog.PINYIN, InputMethodCatalog.T9, InputMethodCatalog.ZHUYIN, InputMethodCatalog.SHUANGPIN,
-            InputMethodCatalog.ENGLISH,
+            InputMethodCatalog.ENGLISH, InputMethodCatalog.STROKE,
         ) + InputMethodCatalog.TABLES.keys
         assertEquals(Selector.IMS, all.flatMap { SceneTyping.im(it) }.toSet())
     }

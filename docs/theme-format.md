@@ -257,7 +257,7 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
 **部位**：键的 `label`（主字）、`mark`、`shortcut`（快捷图标，功能键的滑动提示也按它着色；`hidden` 只藏字符键上的）、`root`（字根）、`icon`、`hint`（只用 `hidden`：藏起功能键的滑动提示，如空格的光标、⌫ 的清除）、`badge`；候选的 `label`（序号）、`comment`；`picker categories`（符号面板的分类栏）、`voice mic`（语音面板的话筒）。
 
 **场景**（写在最前，`@` 开头）：`@compact`、`@landscape`（横拿，以及宽 600 dp 以上的竖屏）、`@floating`、`@split`、`@one-handed`、`@dark`、`@flat`（平铺按键样式）；
-`@im=<输入方式>`（`pinyin`、`shuangpin`、`english`、`table`，或码表名 `wubi`、`cangjie`、`ziranma`、`erbi`、`wubipinyin`）；
+`@im=<输入方式>`（`pinyin`、`shuangpin`、`english`、`stroke`（笔画）、`table`，或码表名 `wubi`、`cangjie`、`ziranma`、`erbi`、`wubipinyin`）；
 `@field=password|url|number|email`；`@keyboard=<布局 id>`（如 `@keyboard=nine`）。
 
 0.6.1 起手写不是输入法、也没有书写板了，是写在字母键上的（工具栏的手写开关）。0.6.0 的主题照样能导入：`@im=handwriting`、`[board=handwriting]` 的规则和 `layouts/handwriting.xml` 不起作用，导入时提醒；书写板 `handwriting/pad` 上的 `ink-color`、`ink-width` 照旧读，是写在字母上的笔迹。

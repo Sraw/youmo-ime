@@ -485,7 +485,7 @@
     return { landscape, width, height: Math.round(dp * e.density) };
   }
   const FORMS = ['normal', 'compact', 'floating', 'left', 'right', 'split', 'flat'];
-  const BOARDS = ['qwerty', 'nine', 'k14', 'k18', 'zhuyin', 'zhuyin-nine', 'number', 'symbols'];
+  const BOARDS = ['qwerty', 'nine', 'k14', 'k18', 'zhuyin', 'zhuyin-nine', 'stroke', 'number', 'symbols'];
 
   const ENV = {
     device: 'oneplus-6t', w: 1080, h: 2340, density: 2.625, landscape: false, board: 'qwerty', form: 'normal', dark: false, shift: 'none',
@@ -509,7 +509,7 @@
   }
   const FIELDS = ['text', 'password', 'url', 'number', 'email', 'phone', 'datetime'];
   const FIELD_PADS = ['phone', 'datetime'];
-  const IMES = ['pinyin', 'shuangpin', 'english', 'wubi', 'cangjie'];
+  const IMES = ['pinyin', 'shuangpin', 'english', 'wubi', 'cangjie', 'stroke'];
 
   /** As the app ships it (`punc.mb.zh_CN`): the test holds it to the app's file. */
   const ZH_PUNCTUATION = {
