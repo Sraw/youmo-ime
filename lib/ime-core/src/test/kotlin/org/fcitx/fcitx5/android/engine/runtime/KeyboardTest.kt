@@ -629,9 +629,9 @@ class KeyboardTest {
         assertEquals(" hello ", glidedAfter("ab c", 2))
         assertEquals(" hello ", glidedAfter("ab c", 3))
         assertEquals("hello ", glidedAfter("ab c", 4))
-        val long = "a".repeat(33) + "  "
-        assertEquals(" hello ", glidedAfter(long, 2 + 31))
-        assertEquals("hello ", glidedAfter(long, 2 + 32))
+        val long = "a".repeat(129) + "  "
+        assertEquals(" hello ", glidedAfter(long, 2 + 127))
+        assertEquals("hello ", glidedAfter(long, 2 + 128))
     }
 
     /** The app's Backspace: a code point taken that may belong to a cluster (outside the BMP, a mark), or one left last, has the session forget; a plain char or a lone "\n", it is taken off; a "\r\n", forgotten. */

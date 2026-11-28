@@ -231,7 +231,7 @@ class EnglishSession(
         glide ?: return snapshot()
         if (glider == null) return snapshot()
         // must stay in step with key(' ') below
-        val ending = if (input.isNotEmpty()) "${ended(typed())} " else ""
+        val ending = if (input.isNotEmpty()) "${correction ?: typed()} " else ""
         val lastChar = if (recent.length == clearedAt) null else recent.lastOrNull() ?: edge.lastOrNull()
         val space = if (ending.isEmpty() && lastChar?.let(::spacedAfter) == true) " " else ""
         val ahead = if (learning) recent + ending + space else recent
@@ -391,6 +391,7 @@ class EnglishSession(
         if (input.isEmpty() && joins(c)) {
             last = ""
             recent = recent.dropLast(1)
+            edge = endOf(edge.dropLast(1))
             wrote(c.toString())
             candidates = emptyList()
             return snapshot(commit = c.toString(), deleteBefore = 1)
@@ -398,7 +399,7 @@ class EnglishSession(
         if (input.isNotEmpty()) {
             val typed = typed()
             val dotted = c == '.' && inAddress(edge + typed)
-            val word = if (c == ' ' || c in SWAPPED && !dotted) ended(typed) else typed
+            val word = if (c == ' ' || c in SWAPPED && !dotted) correction ?: typed else typed
             if (c == ' ') return commit(word, space = true, typed = typed)
             if (c in SWAPPED && !dotted) {
                 val lead = Corrections.lead(recent, clearedAt, known && !cut)
@@ -415,9 +416,6 @@ class EnglishSession(
     }
 
     private fun spacedAfter(c: Char): Boolean = c.isLetterOrDigit() || c in SPACED_AFTER && !(c == '.' && inAddress(edge))
-
-    // an address's words are not the dictionary's: me@qq.cn stays
-    private fun ended(typed: String): String = if (inAddress(edge + typed)) typed else correction ?: typed
 
     // the session's space after a colon, taken back by / (https://); not a full stop's by a lower-case letter (e.g.)
     private fun joins(c: Char): Boolean = c == '/' && last.endsWith(": ")
@@ -438,6 +436,7 @@ class EnglishSession(
             return snapshot(handled = false)
         }
         recent = recent.dropLast(1)
+        edge = endOf(edge.dropLast(1))
         return spaced(made, deleteBefore = 1)
     }
 
@@ -544,7 +543,7 @@ class EnglishSession(
 
     /** Learns each word of [text] (alot as a lot) after the one before; a non-word breaks the run, as in the pages. Returns the commits for undo. */
     private fun learn(text: String, typed: String, how: Int): List<Long> {
-        if (!learning || guessed()) return emptyList()
+        if (!learning || guessed() || inAddress(edge + text)) return emptyList()
         val before = before()
         var prev = previous(before)
         var first = before.lastOrNull() == EnglishText.START
@@ -653,7 +652,9 @@ class EnglishSession(
         val name = upper > 1 || upper == 1 && !(typed[0].isUpperCase() && before.lastOrNull().let { it == null || it == EnglishText.START })
         // each part of a hyphenated word is a word, which the data has none of: as typed
         val theirs = user.neverCorrected(typed) || user.neverCorrected(typed.replaceFirstChar(Char::lowercaseChar))
-        correction = if (keepTyped || theirs || '-' in typed) null else data?.let { autocorrect.of(it, typed, keys, found, context, name) }?.let(::inCase)?.takeUnless(::blocked)
+        // an address's words are not the dictionary's: me@qq.cn stays
+        val asTyped = keepTyped || theirs || '-' in typed || inAddress(edge + typed)
+        correction = if (asTyped) null else data?.let { autocorrect.of(it, typed, keys, found, context, name) }?.let(::inCase)?.takeUnless(::blocked)
         val data = data ?: return run { candidates = listOf(typed) }
         val words = (found.map { data.word(it.word) to it.score } + ownWords(data, keys, before))
             .sortedByDescending { it.second }
@@ -803,7 +804,7 @@ private const val OPENING = "([{"
 // a plain text field holding an email or web address: its dots are the address's, with no space or correction
 // (an email field types keys as they are and never gets here)
 private fun inAddress(before: String): Boolean {
-    val run = before.substring(before.indexOfLast { it.isWhitespace() } + 1).lowercase()
+    val run = before.substring(before.indexOfLast { it.isWhitespace() || it > '~' } + 1).lowercase()
     return '@' in run || "://" in run || run == "www" || run.startsWith("www.")
 }
 
@@ -846,7 +847,8 @@ private fun endOf(text: String): String {
 }
 
 // with nothing known before the cursor (after a Reset, Enter, arrow), the app's Backspaces can still take back a word
-private const val EDGE_CHARS = 32
+// 128: an address read off it (a long URL); the trailing spaces keep CONTEXT_CHARS - 128 of room
+private const val EDGE_CHARS = 128
 
 private fun withoutLast(text: String): String =
     if (text.isEmpty()) text else text.substring(0, text.offsetByCodePoints(text.length, -1))

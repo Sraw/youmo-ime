@@ -9,55 +9,116 @@ import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Snapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** An email or web address typed in a plain text field (an email or URL field types its keys as they are). */
 class EnglishAddressTest {
 
     private val data = EnglishDecoderTest.data()
 
-    private fun session() = EnglishSession(data)
+    private fun session(user: EnglishUser = EnglishUser()) = EnglishSession(data, user = user).apply { apply(Action.Context("")) }
 
-    private fun EnglishSession.type(text: String): Snapshot = text.map { apply(Action.Key(it)) }.last()
+    // every key as the keyboard sends it; what the session leaves to the app is the app's to type
+    private fun EnglishSession.keys(text: String): Snapshot = text.map { apply(Action.Key(it)) }.last()
 
-    // a plain text field (no email type): the dot of me@teh.com is the address's, as its @ is
     @Test
-    fun aDotInsideAnAddressIsTypedAsItIs() {
-        val email = session()
-        email.type("me")
-        assertFalse(email.apply(Action.Key('@')).handled)
-        email.type("teh")
-        val dot = email.apply(Action.Key('.'))
+    fun aDotInAnEmailEndsTheWordAsTypedWithNoSpace() {
+        val s = session()
+        s.keys("me")
+        assertFalse(s.apply(Action.Key('@')).handled)
+        s.keys("teh")
+        val dot = s.apply(Action.Key('.'))
         assertEquals("teh", dot.commit)
         assertFalse(dot.handled)
-        // the address's last word as typed too, space ending it: me@qq.cn is not me@qq.can
-        email.type("com")
-        assertEquals("com ", email.apply(Action.Key(' ')).commit)
-        val ended = session()
-        ended.apply(Action.Context("me@x."))
-        ended.type("teh")
-        assertEquals("teh ", ended.apply(Action.Key(' ')).commit)
-        // the session's own space after a word picked or spaced inside one is taken back, none put after
-        val spaced = session()
-        spaced.apply(Action.Context("mail me@"))
-        spaced.type("hello")
-        spaced.apply(Action.Key(' '))
-        val stop = spaced.apply(Action.Key('.'))
-        assertEquals(".", stop.commit)
-        assertEquals(1, stop.deleteBefore)
-        for (before in listOf("see https://", "see www.")) {
-            val url = session()
-            url.apply(Action.Context(before))
-            url.type("teh")
-            assertEquals(before, "teh", url.apply(Action.Key('.')).commit)
-        }
+    }
+
+    @Test
+    fun anAddresssWordIsNeitherCorrectedNorLearned() {
+        val user = EnglishUser()
+        val s = session(user)
+        s.keys("me@qq.")
+        // the word as typed is leftmost, as space commits it: me@qq.cn is not me@qq.can
+        assertEquals("teh", s.keys("teh").candidates.first())
+        assertEquals("teh ", s.apply(Action.Key(' ')).commit)
+        assertEquals(0f, user.count("teh"), 0f)
+        assertEquals(0f, user.count("qq"), 0f)
+        // outside one, as ever
+        val t = session(user)
+        assertEquals("the", t.keys("teh").candidates.first())
+        t.apply(Action.Key(' '))
+        assertTrue(user.count("the") > 0f)
+    }
+
+    @Test
+    fun theOwnSpaceTakenBackInsideAnAddressLeavesItOne() {
+        val s = session()
+        val offered = s.keys("me@hel").candidates
+        assertEquals("help ", s.apply(Action.Pick(offered.indexOf("help"))).commit)
+        val dot = s.apply(Action.Key('.'))
+        assertEquals(".", dot.commit)
+        assertEquals(1, dot.deleteBefore)
+        // still the address after it: me@help.co.uk
+        s.keys("teh")
+        val second = s.apply(Action.Key('.'))
+        assertEquals("teh", second.commit)
+        assertFalse(second.handled)
+        s.keys("teh")
+        assertEquals("teh ", s.apply(Action.Key(' ')).commit)
+    }
+
+    @Test
+    fun aWebAddressTypedByKeysIsOne() {
+        val https = session()
+        assertEquals("https: ", https.keys("https:").commit)
+        assertEquals(1, https.apply(Action.Key('/')).deleteBefore)
+        https.keys("/teh")
+        assertEquals("teh", https.apply(Action.Key('.')).commit)
         val www = session()
-        www.type("www")
+        www.keys("www")
         assertFalse(www.apply(Action.Key('.')).handled)
-        // outside one: a sentence's full stop and space as before
-        val sentence = session()
-        sentence.apply(Action.Context("me@x.com said "))
-        sentence.type("teh")
-        assertEquals("the. ", sentence.apply(Action.Key('.')).commit)
+        www.keys("teh")
+        assertEquals("teh", www.apply(Action.Key('.')).commit)
+    }
+
+    @Test
+    fun aLongWebAddressIsOneToItsEnd() {
+        val s = session()
+        s.keys("https:")
+        s.keys("//example.com/docs/getting-started/reference/install")
+        val dot = s.apply(Action.Key('.'))
+        assertEquals("install", dot.commit)
+        assertFalse(dot.handled)
+    }
+
+    @Test
+    fun theAddressEndsAtASpaceAnAtDeletedOrTheCursorMoved() {
+        val spaced = session()
+        spaced.keys("me@qq.com ")
+        assertEquals("the. ", spaced.keys("teh.").commit)
+        val deleted = session()
+        deleted.keys("me@")
+        assertFalse(deleted.apply(Action.Backspace).handled)
+        assertEquals("the. ", deleted.keys("teh.").commit)
+        val moved = session()
+        moved.keys("me@")
+        moved.apply(Action.Context("I see "))
+        assertEquals("the. ", moved.keys("teh.").commit)
+        // Chinese typed up to the address's end is no part of it
+        val chinese = session()
+        chinese.apply(Action.Context("邮箱me@qq.com好的"))
+        assertEquals("the. ", chinese.keys("teh.").commit)
+    }
+
+    // the dot there is the address's: no space after a sentence ending in one, the user types it
+    @Test
+    fun aSentenceEndingInAnAddressGetsNoSpaceAfterItsDot() {
+        val s = session()
+        s.apply(Action.Context("write to me@qq."))
+        s.keys("com")
+        val dot = s.apply(Action.Key('.'))
+        assertEquals("com", dot.commit)
+        assertFalse(dot.handled)
     }
 
     @Test

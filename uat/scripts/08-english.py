@@ -158,11 +158,13 @@ def en34(d):
     d.pick("help")
     picked = d.field_text()
     d.press(".")
-    d.type("com")
+    d.type("co")
+    d.press(".")
+    d.type("uk")
     d.space()
     t = d.field_text()
     check(picked == "me@help ", f"点 help 后框里「{picked}」")
-    check(t == "me@help.com ", f"接着打 .com 空格后框里「{t}」")
+    check(t == "me@help.co.uk ", f"接着打 .co.uk 空格后框里「{t}」")
     return f"「{picked}」→「{t}」"
 
 
