@@ -452,3 +452,47 @@
 - **操作**：读乱序17 和别的方案每个声母在哪些键上。
 - **预期**：乱序17 的 c 只在 F、z 只在 W、s 只在 M（C、Z、S 键只读 ch、zh、sh）；没分给别人的字母仍兼读自己（k 在 J 和 K）；自然码、微软、小鹤、首道每个单字母声母仍在自己的键上，zh、ch、sh 照旧。
 - **JVM**：ime-core `ShuangpinSegmenterTest.aLetterAnotherInitialTookIsNoLongerItsOwn`；设备上不跑。
+
+## 拆字和笔画查字
+
+### SP-80 [P1] 全键盘双拼先打大写 U 再打部件：双拼、全拼都行
+- **前提**：B0-双拼（自然码，全键盘）。
+- **操作**：回测试页换到双拼，点 ⇧ 再点 u，看编码行；接着点 n q n q n q（niu niu niu），看编码行和候选，点「犇」；清空，点 ⇧ u，再点 n i u n i u n i u（全拼），看候选。
+- **预期**：⇧ u 后编码行是 `U`；`Unqnqnq` 编码行是 `U niu niu niu`，第一个候选是「犇」，字上方标读音，点了框里是「犇」；全拼的 `Uniuniuniu` 候选里也有「犇」。JVM 上还有：开了 **编码行显示双拼按键** 显示 `U nq nq nq`；长按 u 弹出的 U、⇧ 单次大写的 U 一样进拆字；双拼会话只在 U 后拆字，小写 u（自然码的 sh）不拆。
+- **JVM**：ime-core `EnginesShuangpinChaiziTest.aCapitalUReadsThePartsInTheSchemesKeysOrFullPinyin`、`HostCoreShuangpinCapitalTest.theScreensShiftOrLongPressUStartsThem`、`PinyinSessionChaiziTest.aShuangpinSessionLooksUpAfterItsLookupsKey`；设备上跑。
+
+### SP-81 [P1] U 后面拆不出字：「U」加后面的双拼，不吞键
+- **前提**：同 SP-80。
+- **操作**：点 ⇧ u，再点 p j（自然码 pan），看候选，点「U盘」。
+- **预期**：候选里有「U盘」，点了框里是「U盘」；没有字被吞掉。JVM 上还有：U 后先进笔画查字的键（n 是笔画）遇到不是笔画的字母，整串交回双拼（`Unihk` 编码行 `U ni hao`、候选有「U你好」）。
+- **JVM**：ime-core `EnginesShuangpinChaiziTest.noPartsLeaveTheCapitalAndTheShuangpinAfterIt`；设备上跑。
+
+### SP-82 [P1] U 后打 h s p n z 是笔画查字
+- **前提**：同 SP-80。
+- **操作**：点 ⇧ u，再点 h s p，看编码行和候选，点第一个候选。
+- **预期**：编码行是 U 加笔画（`U一丨丿`），候选里有「才」「本」这类字，字上方标读音；点了框里是那个字。
+- **JVM**：ime-core `EnginesShuangpinChaiziTest.aCapitalUThenStrokesLooksUpByStrokes`；设备上跑。
+
+### SP-83 [P2] 两种读法拆出不同的字：双拼读法在前
+- **前提**：无（JVM）。
+- **操作**：自然码、小鹤下打 `Uyiee`、`Uyuee`、`Uyieeyi`；首道打 `Uejue`。
+- **预期**：`Uyiee` 先「十」（双拼 yi e）后「艹」（全拼 yi ee）；`Uyuee` 先「鳄」后「用」；`Uyieeyi` 只有全拼读出的「卝」；首道 `Uejue` 先双拼读的 shan e，再全拼读的 e jue。微软没有这样的码。
+- **JVM**：ime-core `ShuangpinPartsTest.aCodeReadBothWaysPutsTheSchemesReadingFirst`；设备上不跑。
+
+### SP-84 [P1] 自然码、微软、小鹤、首道都有，乱序17 没有
+- **前提**：无（JVM）。
+- **操作**：每个方案打 U 加 hao hao 的双拼键；微软打 `Ud;d;`（ding ding）。
+- **预期**：自然码、微软、小鹤、首道都拆出字，微软的 `;` 读成 ing；乱序17 的 U 交给应用（它的键盘没有 ⇧ 和 u，实体键盘上也不开）。双拼读部件只认打准的音节：小鹤 `jv`（ü 按成自己的键）、简拼不算。
+- **JVM**：ime-core `ShuangpinPartsTest.everyFullKeyboardSchemeReadsItsOwnKeysAndFullPinyin`、`EnginesShuangpinChaiziTest.everyFullKeyboardSchemeButLuan17`；设备上不跑。
+
+### SP-85 [P1] 大写锁定开着、关掉「拆字」：U 直接上屏
+- **前提**：B0-双拼。
+- **操作**：打开 **输入法 → 双拼**，关掉 **拆字**；回测试页换到双拼，点 ⇧ 再点 u，看框里；再点 n i，看编码行。
+- **预期**：框里是「U」，没有编码行；接着 n i 照常是双拼（编码行 `ni`）。JVM 上还有：开关开着时大写锁定（屏幕的双击 ⇧、实体键盘的 Caps Lock）下 U 也直接交给应用；已经在打字时按 U 先上屏首选，再打出 U；拼音的 **拆字** 开关不管双拼。
+- **JVM**：ime-core `EnginesShuangpinChaiziTest.capsLockOrTheSwitchOffLeaveTheCapitalToTheApp`、`HostCoreShuangpinCapitalTest.underCapsLockUIsTheApps`、`EngineOptionsTest.shuangpinChaiziIsOnTillTurnedOffAndOnTheShuangpinPage`；app `InputMethodSettingsScreenTest.aSchemeAndATablesOptionsAreSavedWhereTheEngineReadsThem`；设备上跑关掉开关那半。
+
+### SP-86 [P1] 实体键盘 Shift+U 进拆字
+- **前提**：无（JVM）。
+- **操作**：实体键盘（不是屏幕键）按 Shift+U，再按 n q n q n q。
+- **预期**：编码行 `U niu niu niu`，候选是 niu niu niu 拆出的字，和屏幕上 ⇧U 一样。
+- **JVM**：ime-core `HostCoreShuangpinCapitalTest.hardwareShiftUStartsTheParts`；设备上不跑。

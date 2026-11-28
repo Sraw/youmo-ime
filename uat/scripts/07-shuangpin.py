@@ -385,3 +385,86 @@ def sp78(d):
     check(back is not None and back.startswith("全键盘"), f"改回小鹤后「键盘」是「{back}」")
     check(all(ch in k for ch in "aeiou"), f"改回小鹤后键盘 {sorted(k)[:30]}")
     return f"乱序17 无键盘一行、⋯ 无键盘；改回小鹤「{back}」"
+
+
+def capital_u(d):
+    """⇧ then u on the 26 keys: 双拼's 拆字 and 笔画查字 start"""
+    d.press("shift")
+    d.type("u")
+
+
+@case("SP-80", base="B0-双拼", mutates=True)
+def sp80(d):
+    d.open_page("text")
+    d.switch_im("双拼")
+    capital_u(d)
+    row_u = d.preedit()
+    d.type("nqnqnq")
+    row, c = d.preedit(), d.cands()
+    d.shot("kb", "自然码 ⇧u nqnqnq：编码行 U niu niu niu，首选「犇」")
+    d.pick("犇")
+    t = d.field_text()
+    d.clear()
+    capital_u(d)
+    d.type("niuniuniu")
+    full = d.cands()
+    d.shot("kb", "自然码 ⇧u niuniuniu（全拼部件）：候选有「犇」")
+    d.clear()
+    check(row_u == "U", f"⇧u 后编码行是「{row_u}」")
+    check(row == "U niu niu niu", f"编码行是「{row}」")
+    check(first(c) == "犇", f"Unqnqnq 的候选 {c[:6]}")
+    check(t == "犇", f"点「犇」后框里是「{t}」")
+    check("犇" in full, f"Uniuniuniu 的候选 {full[:6]}")
+    return f"编码行「{row}」，候选 {c[:3]}→「{t}」；全拼部件 {full[:3]}"
+
+
+@case("SP-81", base="B0-双拼", mutates=True)
+def sp81(d):
+    d.open_page("text")
+    d.switch_im("双拼")
+    capital_u(d)
+    d.type("pj")
+    c = d.cands(want="U盘")
+    d.shot("kb", "自然码 ⇧u pj：拆不出字，候选有「U盘」")
+    d.pick("U盘")
+    t = d.field_text()
+    d.clear()
+    check("U盘" in c, f"Upj 的候选 {c[:8]}")
+    check(t == "U盘", f"点「U盘」后框里是「{t}」")
+    return f"候选 {c[:4]}→「{t}」"
+
+
+@case("SP-82", base="B0-双拼", mutates=True)
+def sp82(d):
+    d.open_page("text")
+    d.switch_im("双拼")
+    capital_u(d)
+    d.type("hsp")
+    row, c = d.preedit(), d.cands()
+    d.shot("kb", "自然码 ⇧u hsp：笔画查字，编码行 U 加笔画，候选有「才」「本」")
+    d.pick(c[0])
+    t = d.field_text()
+    d.clear()
+    check(row.startswith("U") and len(row) == 4, f"编码行是「{row}」")
+    check("才" in c or "本" in c, f"Uhsp 的候选 {c[:8]}")
+    check(t == c[0], f"点「{c[0]}」后框里是「{t}」")
+    return f"编码行「{row}」，候选 {c[:4]}→「{t}」"
+
+
+@case("SP-85", base="B0-双拼", mutates=True)
+def sp85(d):
+    gear(d, "双拼")
+    d.switch("拆字", False)
+    d.open_page("text")
+    d.switch_im("双拼")
+    capital_u(d)
+    t, row_u = d.field_text(), d.preedit()
+    d.shot("u", "关掉双拼的「拆字」：⇧u 直接上屏 U")
+    d.type("ni")
+    row = d.preedit()
+    d.shot("kb", "关掉双拼的「拆字」：⇧u 直接上屏 U，接着 ni 照常是双拼")
+    d.clear()
+    # 「双」 is the row's input-method mark after a switch, nothing typed
+    check(t == "U" and row_u in ("", "双"), f"⇧u 后框里是「{t}」，编码行「{row_u}」")
+    check(row == "ni", f"接着 ni 的编码行是「{row}」")
+    return f"框里「{t}」；ni 编码行「{row}」"
