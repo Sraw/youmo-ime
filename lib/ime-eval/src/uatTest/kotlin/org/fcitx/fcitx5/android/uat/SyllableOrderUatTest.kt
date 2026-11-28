@@ -12,7 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** uat/03-t9.md and uat/06-pinyin.md: the syllable bar longer first, on the nine, 14 and 18 keys. */
+/** uat/03-t9.md and uat/06-pinyin.md: the syllable bar the code line's first, then longer first, on the nine, 14 and 18 keys. */
 class SyllableOrderUatTest {
 
     private class Bar(val why: String, val keys: String, val preedit: String, val bar: List<String>)
@@ -23,10 +23,10 @@ class SyllableOrderUatTest {
 
     @Test
     @Uat("T9-78", "PY-167", "PY-168")
-    fun theBarListsTheLongerFirstOnEveryKeyboard() {
+    fun theBarListsTheCodeLinesThenTheLongerOnEveryKeyboard() {
         val rows = listOf(
-            Bar("nine keys 94664: the five-key ones, then three, then two, the initials of 9 last", EngineReplay.nineKeys("94664"), "zhong", listOf("zhong", "xiong", "xin", "yin", "yi", "zi", "xi", "w", "x", "y", "z")),
-            Bar("nine keys 82424: tai over the best reading's ta", EngineReplay.nineKeys("82424"), "ta hai", listOf("tai", "ta", "t")),
+            Bar("nine keys 94664: the code line's zhong, the five-key ones, then three, then two, the initials of 9 last", EngineReplay.nineKeys("94664"), "zhong", listOf("zhong", "xiong", "xin", "yin", "yi", "zi", "xi", "w", "x", "y", "z")),
+            Bar("nine keys 82424: the code line's ta over the longer tai", EngineReplay.nineKeys("82424"), "ta hai", listOf("ta", "tai", "t")),
             Bar("14 keys ZX UI AS BN", k14("xian"), "xian", listOf("xian", "xuan", "zuan", "xia", "zi", "xu", "xi", "zu", "z", "x")),
             Bar("18 keys XC IO A BN", k18("xian"), "xian", listOf("xian", "xia", "ci", "xi", "x", "c")),
         )

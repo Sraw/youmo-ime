@@ -632,17 +632,17 @@
 - **预期**：同 PY-141；`sd` 那一次候选里有 `f`/`g` 开头的音节的字。两个字母的键点在哪一半见 PY-152。
 - **JVM**：`NeighbourSlipTest.theEighteenKeysReadAKeyAsTheOneNextToIt`（18 键三种键宽）、`aTapIsPutOntoTheKeyMeantAtItsEdgeNearestTheKeyHit`、`GroupedKeyboardTapTest.everyGroupedKeyboardsTapCarriesTheKeysAroundItAsTheEngineReadsThem`、`NeighbourTouchTest.aGroupKeysTapGoesWithTheGroupsAroundItAsTheEngineReadsThem`（18 键的码按引擎读的发）；设备上不跑。
 
-### PY-167 [P1] 14 键音节条长的在前
+### PY-167 [P1] 14 键音节条编码行读出的在第一，其余长的在前
 - **前提**：B0-14键。
 - **操作**：点 ZX UI AS BN（xian），看编码行和编码行右边的音节条（左右滑看完）。
-- **预期**：编码行是 `xian`；音节条从左到右是 xian、xuan、zuan（四个键的），xia（三个键的），zi、xu、xi、zu（两个键的），最后是声母 z、x。
-- **JVM**：`SyllableOrderUatTest.theBarListsTheLongerFirstOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上照跑。
+- **预期**：编码行是 `xian`；音节条从左到右是 xian（编码行读出的）、xuan、zuan（四个键的），xia（三个键的），zi、xu、xi、zu（两个键的），最后是声母 z、x。
+- **JVM**：`SyllableOrderUatTest.theBarListsTheCodeLinesThenTheLongerOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上照跑。
 
-### PY-168 [P1] 拼音 18 键音节条长的在前
+### PY-168 [P1] 拼音 18 键音节条编码行读出的在第一，其余长的在前
 - **前提**：B0-拼音18键。
 - **操作**：点 XC IO A BN（xian），看编码行和音节条。
-- **预期**：编码行是 `xian`；音节条从左到右是 xian、xia、ci、xi、x、c。
-- **JVM**：`SyllableOrderUatTest.theBarListsTheLongerFirstOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上照跑。
+- **预期**：编码行是 `xian`；音节条从左到右是 xian（编码行读出的）、xia、ci、xi、x、c。
+- **JVM**：`SyllableOrderUatTest.theBarListsTheCodeLinesThenTheLongerOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上照跑。
 
 ## 笔画筛选
 

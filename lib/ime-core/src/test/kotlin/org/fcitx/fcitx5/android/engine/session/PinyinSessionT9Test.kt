@@ -95,9 +95,9 @@ class PinyinSessionT9Test {
         assertEquals(fresh.candidates.toSet(), ranked.candidates.toSet())
     }
 
-    /** A syllable taken is counted as before, ordering those of its length only: xian, all four keys, stays over it. */
+    /** A syllable taken is counted as before; the code line's reading heads the bar (西安 learned: xi), then the longer xian. */
     @Test
-    fun aShorterSyllableTakenIsCountedYetStaysUnderTheLonger() {
+    fun aSyllableTakenIsCountedAndTheCodeLinesReadingHeadsTheBar() {
         val data = dataOf(Triple("先", -2f, "xian"), Triple("一", -1f, "yi"), Triple("西", -3f, "xi"), Triple("安", -3f, "an"), Triple("西安", -4f, "xi an"))
         val learner = Learner(data)
         val s = PinyinSession(data, T9Segmenter(abbreviations = false), spell = true, user = learner.model, prediction = false, learnTo = learner.learnTo())
@@ -112,9 +112,11 @@ class PinyinSessionT9Test {
             s.apply(Action.Reset)
         }
         assertEquals(listOf(2), learner.log.state.bars.filterKeys { it.digits == "94" && it.syllable == "xi" }.values.map { it.count })
-        val learned = s.type("9426").syllables
-        assertEquals("xian", learned.first())
-        assertTrue(learned.toString(), learned.indexOf("xi") < learned.indexOf("yi"))
+        val typed = s.type("9426")
+        assertEquals("xi an", typed.preedit)
+        val learned = typed.syllables
+        assertEquals(listOf("xi", "xian"), learned.take(2))
+        assertTrue(learned.toString(), learned.indexOf("xian") < learned.indexOf("yi"))
     }
 
     @Test
@@ -446,9 +448,7 @@ class PinyinSessionT9Test {
         val s = session.type("24")
         assertEquals("啊", s.candidates[0])
         assertEquals("a 4", s.preedit)
-        // bi the longer, first on the bar though every word of it is held; a after those of two keys
-        assertEquals("bi", s.syllables.first())
-        assertTrue(s.syllables.toString(), s.syllables.indexOf("a") > s.syllables.indexOf("ai"))
+        assertEquals("a", s.syllables[0])
         assertEquals("a4", session.apply(Action.CommitRaw).commit)
     }
 
@@ -459,11 +459,10 @@ class PinyinSessionT9Test {
         session.press('3', 2)
         val s = session.type("426")
         assertEquals("鹅好", s.candidates[0])
-        // ei (E 4) the longer first
-        assertEquals(listOf("ei", "e"), s.syllables.take(2))
-        val taken = session.apply(Action.Syllable(1))
+        assertEquals("e", s.syllables[0])
+        val taken = session.apply(Action.Syllable(0))
         assertEquals("e'hao", taken.preedit)
-        assertEquals(listOf("ei", "e"), session.apply(Backspace).syllables.take(2))
+        assertEquals("e", session.apply(Backspace).syllables[0])
     }
 
     /** What the preview showed wins: the 2 typed after the pick, then C. */
