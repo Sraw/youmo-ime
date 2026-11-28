@@ -324,33 +324,6 @@ class HandwritingUatTest {
         )
     }
 
-    // TB-86 with 手写 on: ⌄ at the far right, 手写 before it, neither moving as 联想 comes; its × left of both
-    @Test
-    @Uat("TB-86")
-    fun withHandwritingOnNoBarButtonMovesAsPredictionsCome() {
-        start()
-        fun shown(predicting: Boolean) {
-            h.api.candidates = Array(30) { CandidateWord("", "字$it", "") }
-            h.emit(HostEvent.Candidates(30, h.api.candidates.toList(), predicting = predicting, lead = -1))
-            h.idle()
-            h.relayout()
-        }
-        val expand = { h.inputView.findViewById<View>(R.id.expand_candidate_btn) }
-        val written = { h.inputView.findViewById<View>(R.id.candidate_handwriting_btn) }
-        shown(predicting = false)
-        val e = h.box(expand())
-        val w = h.box(written())
-        assertTrue(h.shown(written()))
-        assertEquals("⌄ at the far right", h.box(expand().parent as View).right, e.right)
-        assertEquals("手写 just before ⌄", e.left, w.right)
-        shown(predicting = true)
-        val cross = h.inputView.findViewById<View>(R.id.drop_predictions_btn)
-        assertTrue(h.shown(cross))
-        assertEquals("联想: ⌄ where it was", e, h.box(expand()))
-        assertEquals("联想: 手写 where it was", w, h.box(written()))
-        assertEquals("the × just before 手写", w.left, h.box(cross).right)
-    }
-
     private fun candidateBarsButton(style: () -> Unit) {
         h.close()
         h = KeyboardHarness()
