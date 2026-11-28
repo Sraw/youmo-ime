@@ -136,7 +136,7 @@ internal class SessionFactory(
 
     // [glides] get a GlideSession or EnglishSession (Engines.glide reads them); [filtersByStrokes] a StrokeFilter;
     // [writesOnKeys], outermost, an InkOver, whose handwriting candidates are not filtered
-    fun make(im: String): Session = made(im)
+    fun make(im: String): Session = (if (im == STROKE) stroke(settings()) else made(im))
         .let { if (filtersByStrokes(im)) StrokeFilter(it, assets::strokes, settings().pageSize, singles = settings().strokeSingles) { cp, drawn -> assets.charInfo.orderStartsWith(cp, drawn) } else it }
         .let { if (writesOnKeys(im)) InkOver(it, ::handwritingSession) else it }
 
@@ -224,7 +224,6 @@ internal class SessionFactory(
                     blockOther = ::blockOtherReading,
                 ) { g, n -> pinyinGlide.decode(g.path, g.layout, n, spelling) }
             }
-            STROKE -> stroke(s)
             else -> table(im, s)
         }
     }
