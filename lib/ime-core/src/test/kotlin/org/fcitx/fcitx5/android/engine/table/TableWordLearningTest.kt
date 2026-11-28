@@ -104,7 +104,7 @@ class TableWordLearningTest {
                 Row("a word the table has", "ig ih ", null),
                 Row("a run starting with a function word offers its last two", "ua ih je ", listOf("小明")),
                 Row("the same character over and over", "aa aa ", null),
-                Row("its prefix leads nowhere longer: 李明 sbje would change what sb 顶字 does", "sb je ", null),
+                Row("its prefix leads nowhere longer: 李明 sbje leads sb on, as a word from pinyin does", "sb je ", listOf("李明")),
                 Row("the setting off", wangXiaoming, null, TableOptions.WUBI.copy(offerWords = false)),
             ),
             { it.why },
@@ -230,6 +230,15 @@ class TableWordLearningTest {
         assertEquals(listOf("小明"), t.keys(wangXiaoming).wordOffer?.words?.map { it.text })
     }
 
+    // igi alone commits 江 before 汪小's igih is typed whole: offered, it could never be typed
+    @Test
+    @Uat("TBL-11b")
+    fun aWordALoneShorterCodeCommitsFirstIsNotOffered() {
+        val lone = dictionary("ig 汪", "ih 小", "igi 江")
+        val t = TableSession(lone, TableOptions.WUBI, saved = lone.savedIn(learner.log), language = language(), now = { clock })
+        assertNull(t.keys("ig ih ").wordOffer)
+    }
+
     // 二笔's ; is a code key there: typed as one, it ends no run
     @Test
     @Uat("TBL-11f")
@@ -259,8 +268,8 @@ class TableWordLearningTest {
         val nine = wangXiaoming.repeat(3)
         assertRows(
             listOf(
-                Row("four: whole (小明汪 ijig and 明汪 jeig lead nowhere)", "ig ih je ig ", listOf("汪小明汪")),
-                Row("five: past MAX_WHOLE, not whole (汪小 the table's, 明汪小 jiih leads nowhere)", "ig ih je ig ih ", null),
+                Row("four: whole and its last three, two at most", "ig ih je ig ", listOf("汪小明汪", "小明汪")),
+                Row("five: past MAX_WHOLE, not whole (汪小 the table's)", "ig ih je ig ih ", listOf("明汪小")),
                 Row("nine: its last three and two", nine, listOf("汪小明", "小明")),
                 Row("nine deleted back to two, then 明: three typed, its last two known", nine, listOf("小明"), deletes = 7, then = "je "),
             ),
@@ -300,9 +309,8 @@ class TableWordLearningTest {
                 },
                 Row("a glided code committed by a space ends it", listOf("小明")) { glided("ig"); keys(" ih je ") },
                 Row("a code glided in part, committed by a space, ends it too", listOf("小明")) { glided("i"); keys("g ih je ") },
-                // 汪明's igje leads nowhere at igj: nothing but 小 before them would make a word offered
-                Row("a glided code topped by a tapped key ends it", null) { glided("ih"); keys("ig je ") },
-                Row("the same tapped: 小 goes on the run", listOf("小汪明")) { keys("ih ig je ") },
+                Row("a glided code topped by a tapped key ends it", listOf("汪明")) { glided("ih"); keys("ig je ") },
+                Row("the same tapped: 小 goes on the run", listOf("小汪明", "汪明")) { keys("ih ig je ") },
             ),
             { it.why },
         ) { row -> assertEquals(row.offered, row.typed(session()).wordOffer?.words?.map { it.text }) }

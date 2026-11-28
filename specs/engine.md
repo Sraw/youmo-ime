@@ -929,7 +929,7 @@ phrase by themselves (U-28 C46: 自动造词 and its two settings are gone; an o
 `SaveAutoPhraseAfter` are read by nothing): `TableWordOffers` keeps the run of one-character commits and
 offers (`Snapshot.wordOffer`, `HostEvent.WordOffer`, after the commit's events) its whole 2 to 4, its last
 3 and 2, at most two, each under its rule code (`PhraseRules`) where the table has it not, it is no
-function-word or numeral run, not blocked, and every shorter code types as before (`keepsPrefixes`). The
+function-word or numeral run, not blocked, and no shorter code of it is a lone entry that commits itself first (`keepsPrefixes`; one 顶字 commits at a key leading nowhere may lead on to it, as a pinyin word). The
 app's `WordOfferGate` shows it on the notice strip 0.8 s after the last finger left (never over another
 notice, nor with touch exploration, nor over symbols; only the words the field then reads back before the
 cursor, as the tap checks them); a tap is `Keyboard.REMEMBER` with `Action.Remember(id, index, before)`,
@@ -940,7 +940,7 @@ an `Absorbed(added = [TableWordRow], remembered = true)` (the flag appended, onl
 away. Once up the app sends `Keyboard.REMEMBER` with `Action.OfferShown(id)`, and only an offer so seen is
 not offered again in the field when withdrawn; a field read as unreadable (`Context.said` false, nothing
 before) gets none. A word so
-saved is the table's alone, may take a lone full code (D8 not applying), and ranks by the PICK rows as
+saved is the table's alone, may take a lone full code (as the user's own words do, D8), and ranks by the PICK rows as
 pinyin's (`TableHabitOrder`); the phrases an older build saved (its FXUT log, which 0.4
 converted into the learning record's `TABLE_WORD` rows) are the same (`SavedPhrases`). A table's delete
 forgets the row under its code alone (`Absorbed(removed)`, undoable); pinyin's deletes and `Forget`
@@ -954,9 +954,13 @@ committed itself or after a space that took one; `Snapshot.spacePicks`/`spaceMar
 one it draws as the first (`HostEvent.Candidates.lead`).
 `SharedWords` gives every table the user's words from the other input methods, coded by its rules:
 those made, added, typed, and every word of an imported dictionary (owner, 2026-10-19), ranked after
-the table's own. A full code the table has one entry for, which commits itself, takes none of them
-(D8): one who types it blind keeps it, however big an import (F2328 had 搜狗标准 393k take 五笔's
-auto-commit on eval text from 22% to 9% before this).
+the table's own. A full code the table has one entry for, which commits itself, takes the user's own
+alone (D8, `SharedWords.mine`: made, typed, added by hand; an import's word once committed twice is
+typed): then it no longer commits itself, space or the next code's key committing the first. An import's
+or a merged dictionary's never: however big an import, a code typed blind keeps it (F2328 had 搜狗标准
+393k take 五笔's auto-commit on eval text from 22% to 9% before this). `TableRegistry.sameCode` tells the
+user lexicon of a word a table cannot type, a shorter code of it lone and self-committing
+(「二笔：打不出，前面几码就上屏了 工」 for 八国联军).
 The dictionaries' words are coded in the background (`InBackground`, on `warmUps`) at the first key
 after a user model is made or reloaded; till then a table offers the rest.
 Options per table are in the host's `EngineOptions` (`engineTable(...)`) and `TableOptions`; prediction and 性能档位
@@ -980,7 +984,9 @@ weighs them again at each key (medium and high; tables never run the large one).
 stands for those who type by position. The user's habits then reorder it under the keys typed
 (`TableHabitOrder`, U-28, PLAN §2.7): 调频 on, the 重码 as `HabitRanker` ranks pinyin's with no
 前文 (U-02: picked once, before those not used; twice running over the first, first), a word from
-outside the table (the user's own from pinyin, one imported) after the table's own till used here;
+outside the table (the user's own from pinyin, one imported) after the table's own till used here, and
+with them a longer code's candidate picked under the keys typed (`TableSession.pulled`, never a pinyin
+spelt one, nor under a lone code or one of `noSortInputLength`);
 off, the table's own where they are, those from outside after them among themselves
 (`HabitRanker.rest`, 「首选以外」). Never under a wildcard nor where the code is kept in order. Then the
 one pinned under the code (`Habits.pin` on `Code(tb:<im>, typed)`, 调频 on or off) first;

@@ -451,7 +451,7 @@
     <string name="learning_use_habits">用我的輸入習慣</string>
     <string name="learning_use_habits_summary">關掉時鍵盤像剛裝好：不學，也不用你的任何記錄，只有封鎖照常。借手機時用；和 ⋯ 裡的是同一個開關</string>
     <string name="my_words_pinned">固定的詞</string>
-    <string name="same_code_as">%1$s：與 %2$s 同碼</string>
+    <string name="cut_short_by">%1$s：打不出，前面幾碼就上屏了 %2$s</string>
     <string name="my_words_no_predict">不再聯想的搭配</string>
     <string name="learning_pinned_detail">在 %1$s 下第一 · %2$s</string>
     <string name="learning_pinned_old_detail">舊記錄，已不起作用 · %1$s · %2$s</string>
@@ -817,7 +817,7 @@
     <string name="im_wubi_key_labels_roots">全部字根（鍵盤高度緊湊時顯示鍵名）</string>
     <string name="key_confirm">確定</string>
     <string name="im_order_by_use">調頻</string>
-    <string name="im_order_by_use_summary">碼表原有的字詞按你的選擇排。關著時位置不變，適合靠位置盲打</string>
+    <string name="im_order_by_use_summary">候選按你的選擇排，你的詞也一起排。關著時碼表原有的字詞位置不變，適合靠位置盲打</string>
     <string name="im_reset_table_order">恢復碼表順序</string>
     <string name="im_reset_table_order_summary">忘掉調頻學到的順序，碼表原有的字詞回到碼表的位置。固定、封鎖不變</string>
     <string name="im_reset_table_order_confirm">讓這個碼表的字詞回到碼表原有的順序？調頻學到的順序會忘掉。</string>

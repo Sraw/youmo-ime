@@ -166,19 +166,20 @@ class SharedLexiconTest {
     }
 
     @Test
-    fun aDictionaryWordAddedByHandIsTypedInTheTablesButWhereTheTablesWordIsAlone() {
+    fun aDictionaryWordAddedByHandIsTypedInTheTablesWhereTheTablesWordIsAloneToo() {
         for (another in listOf(true, false)) {
             Engines(knownToPinyin(another), MemoryFiles()).use { engines ->
                 engines.type("engine-wubi", "vbg")
                 engines.onEvent("engine-wubi", EngineEvent.RESET, 0)
                 assertTrue(engines.addWord("你好", "ni hao"))
                 val typed = engines.type("engine-wubi", "wqvb")
+                assertEquals("", typed.commit)
                 if (another) {
-                    assertEquals("", typed.commit)
                     assertEquals(setOf("仰泳", "伛"), typed.candidates.take(2).toSet())
                     assertEquals("你好", typed.candidates[2])
                 } else {
-                    assertEquals("仰泳", typed.commit)
+                    // added by hand it is the user's own: the lone code takes it
+                    assertEquals(listOf("仰泳", "你好"), typed.candidates)
                 }
             }
         }

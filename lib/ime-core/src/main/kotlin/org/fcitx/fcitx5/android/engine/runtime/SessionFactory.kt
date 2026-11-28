@@ -484,5 +484,5 @@ internal class ChineseLanguage(
     val predictor = readings.takeIf { prediction }
 }
 
-// as [s] sets them: 与 X 同码 checks what the session offers
+// as [s] sets them: what the user lexicon says a table cannot type checks what the session offers
 internal fun tableOptions(method: TableMethod, s: EngineSettings): TableOptions = s.tables[method.group]?.applyTo(method.options) ?: method.options
