@@ -4,7 +4,9 @@
  */
 package org.fcitx.fcitx5.android.engine.pinyin
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme.Companion.MICROSOFT
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme.Companion.SHOUDAO
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme.Companion.XIAOHE
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme.Companion.ZIRANMA
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph.Kind
@@ -58,7 +60,7 @@ class ShuangpinSegmenterTest {
 
     @Test
     fun everySyllableTypedInEverySchemeReadsBack() {
-        val schemes = listOf(ZIRANMA, MICROSOFT, XIAOHE, ZIGUANG, ABC, GB)
+        val schemes = listOf(ZIRANMA, MICROSOFT, XIAOHE, SHOUDAO, ZIGUANG, ABC, GB)
         for (scheme in schemes) {
             val segmenter = ShuangpinSegmenter(scheme)
             var typed = 0
@@ -88,6 +90,41 @@ class ShuangpinSegmenterTest {
         assertEquals(setOf("lve"), microsoft.read("lv"))
         assertEquals(setOf("lve"), microsoft.read("lt"))
         assertEquals(setOf("xue"), microsoft.read("xt"))
+    }
+
+    @Test
+    @Uat("SP-74")
+    fun shoudaosKeys() {
+        val shoudao = ShuangpinSegmenter(SHOUDAO)
+        // en and ia share k: both read, the sentence picks
+        assertEquals(setOf("den", "dia"), shoudao.read("dk"))
+        assertEquals(setOf("jia"), shoudao.read("jk"))
+        assertEquals(setOf("lve"), shoudao.read("lb"))
+        assertEquals(setOf("lv"), shoudao.read("lv"))
+        assertEquals(setOf("xue"), shoudao.read("xl"))
+        assertEquals(setOf("shui"), shoudao.read("ev"))
+        assertEquals(setOf("chuang"), shoudao.read("ix"))
+        assertEquals(setOf("zhong"), shoudao.read("vh"))
+        assertEquals(setOf("kuai"), shoudao.read("kg"))
+        assertEquals(setOf("ming"), shoudao.read("mg"))
+        assertEquals(setOf("xiao"), shoudao.read("xp"))
+        // with no initial: as written, an and ao also as 手心 and 万象 take them
+        for ((code, syllable) in listOf("aa" to "a", "ai" to "ai", "an" to "an", "aj" to "an", "ay" to "ang", "ao" to "ao", "ad" to "ao",
+            "ue" to "e", "ui" to "ei", "en" to "en", "uf" to "eng", "er" to "er", "oo" to "o", "ou" to "ou")) {
+            assertEquals(code, setOf(syllable), shoudao.read(code))
+        }
+        fun code(spelling: String) = SHOUDAO.encode(Syllables.id(spelling))
+        assertEquals("an", code("an"))
+        assertEquals("ao", code("ao"))
+        assertEquals("ay", code("ang"))
+        assertEquals("ue", code("e"))
+        assertEquals("dk", code("den"))
+        assertEquals("dk", code("dia"))
+        // e is sh: alone it starts a syllable, never is e
+        assertTrue("e" !in shoudao.read("e"))
+        assertTrue("shi…" in shoudao.read("e"))
+        assertTrue(SHOUDAO.typesInitial('e'))
+        assertEquals(listOf("sh"), SHOUDAO.initialsOn('e'))
     }
 
     @Test
@@ -252,7 +289,7 @@ class ShuangpinSegmenterTest {
     fun wholeSyllablesKeepTheirEdgesUnflagged() {
         // abbreviations only added beside the whole syllables (the decoder's part: ShuangpinUatTest)
         val sentence = listOf("wo", "men", "zhong", "guo", "ren", "chi", "shen", "me", "an", "ai", "er", "xue")
-        for (scheme in listOf(ZIRANMA, MICROSOFT, XIAOHE, ZIGUANG, ABC, GB)) {
+        for (scheme in listOf(ZIRANMA, MICROSOFT, XIAOHE, SHOUDAO, ZIGUANG, ABC, GB)) {
             val typed = sentence.joinToString("") { scheme.encode(Syllables.id(it))!! }
             val on = ShuangpinSegmenter(scheme).segment(typed)
             val off = ShuangpinSegmenter(scheme, abbreviations = false).segment(typed)
@@ -350,7 +387,7 @@ class ShuangpinSegmenterTest {
 
     @Test
     fun zhChShAloneAreTheirInitialsInEachScheme() {
-        for (scheme in listOf(ZIRANMA, MICROSOFT, XIAOHE, ZIGUANG, ABC, GB)) {
+        for (scheme in listOf(ZIRANMA, MICROSOFT, XIAOHE, SHOUDAO, ZIGUANG, ABC, GB)) {
             val segmenter = ShuangpinSegmenter(scheme)
             for ((initial, whole) in listOf("zh" to "zhong", "ch" to "chi", "sh" to "shuo")) {
                 val code = scheme.encode(Syllables.id(whole))!!
@@ -372,6 +409,10 @@ class ShuangpinSegmenterTest {
             assertThrows(keys, IllegalArgumentException::class.java) { ShuangpinScheme(keys, "o") }
         }
         assertThrows(IllegalArgumentException::class.java) { ShuangpinScheme("", "O") }
+        // syllables written out: two keys each, and only those with no initial
+        for (syllables in listOf("an=a", "an=AN", "an", "zhi=vi", "x=xx")) {
+            assertThrows(syllables, IllegalArgumentException::class.java) { ShuangpinScheme("", "", syllables) }
+        }
     }
 
     private companion object {

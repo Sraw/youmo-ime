@@ -388,12 +388,12 @@ class SettingsUatTest {
 
     @Test
     @Uat("SP-27")
-    fun theShuangpinSchemesAreTheThreeKept() {
+    fun theShuangpinSchemesAreTheKeptAndTheNew() {
         pages()
         activity
         im(InputMethodCatalog.SHUANGPIN)
         assertEquals(
-            listOf(R.string.shuangpin_ziranma, R.string.shuangpin_ms, R.string.shuangpin_xiaohe).map(::s),
+            listOf(R.string.shuangpin_ziranma, R.string.shuangpin_ms, R.string.shuangpin_xiaohe, R.string.shuangpin_shoudao).map(::s),
             listed(R.string.im_shuangpin_scheme).entries.map { it.toString() },
         )
     }

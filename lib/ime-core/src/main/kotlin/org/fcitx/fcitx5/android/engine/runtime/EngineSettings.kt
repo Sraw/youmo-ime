@@ -82,11 +82,15 @@ data class EngineSettings(
 
         const val MS = "MS"
 
+        /** Not libime's: the app's own name. */
+        const val SHOUDAO = "Shoudao"
+
         /** By libime's config names. */
         val SCHEMES: Map<String, ShuangpinScheme> = linkedMapOf(
             ZIRANMA to ShuangpinScheme.ZIRANMA,
             MS to ShuangpinScheme.MICROSOFT,
             XIAOHE to ShuangpinScheme.XIAOHE,
+            SHOUDAO to ShuangpinScheme.SHOUDAO,
         )
     }
 }

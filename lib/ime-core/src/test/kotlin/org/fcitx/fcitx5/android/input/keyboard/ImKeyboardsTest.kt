@@ -40,11 +40,13 @@ class ImKeyboardsTest {
     }
 
     @Test
+    @Uat("SP-75")
     fun schemesTypingTheSemicolonOfferNoFourteenKeys() {
         // 微软's ; is ing: no key of the 14 has it
         assertEquals(listOf(FULL, KEYS18, NINE_KEYS), ImKeyboards.choices(SHUANGPIN, microsoft))
         assertFalse(ImKeyboards.has14(microsoft))
         assertTrue(ImKeyboards.has14(ShuangpinScheme.XIAOHE))
+        assertTrue(ImKeyboards.has14(ShuangpinScheme.SHOUDAO))
         // the nearest it offers, the 18 keys, while the scheme has none of the 14; stored so (fallback)
         assertEquals(KEYS18, ImKeyboards.effective(SHUANGPIN, KEYS14, microsoft))
         assertEquals(KEYS14, ImKeyboards.effective(SHUANGPIN, KEYS14, ziranma))

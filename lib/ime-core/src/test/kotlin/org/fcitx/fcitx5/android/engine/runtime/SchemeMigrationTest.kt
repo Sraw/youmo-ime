@@ -55,14 +55,14 @@ class SchemeMigrationTest {
 
     @Test
     fun theKeptSchemesAreLeftAsTheyAre() {
-        for (name in listOf(EngineSettings.ZIRANMA, EngineSettings.XIAOHE, "MS")) {
+        for (name in listOf(EngineSettings.ZIRANMA, EngineSettings.XIAOHE, "MS", EngineSettings.SHOUDAO)) {
             for (upgrade in listOf(false, true)) {
                 val options = read("ShuangpinProfile=$name\n", upgrade)
                 assertNull(name, options.schemeMigrated)
                 assertEquals(name, name, options.toSettings(ModelLevel.HIGH).shuangpin)
             }
         }
-        assertEquals(listOf(EngineSettings.ZIRANMA, "MS", EngineSettings.XIAOHE), EngineSettings.SCHEMES.keys.toList())
+        assertEquals(listOf(EngineSettings.ZIRANMA, "MS", EngineSettings.XIAOHE, "Shoudao"), EngineSettings.SCHEMES.keys.toList())
     }
 
     @Test
