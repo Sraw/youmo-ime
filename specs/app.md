@@ -2326,13 +2326,14 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   `promptWords` reads each word's toneless syllables once and only the words whose first is at a place.
 - ADPF (fun-adpf.md): where the phone has PerformanceHintManager (API 31) and gives sessions, `FunHints` (one per
   `Models.Fun`, closed with it) tells it each call's pace as `FunTalk` says it (`FunRecognizer.pace`): a live tick in a
-  draft session, its target `tickTargetShare` (0.4) of its interval, under `duty` so slower clocks never stretch the
-  interval; part ends, wholes, seams and all after the release in a fast session (target 100 ms, each call late);
-  a hot tier's calls not told. Both sessions over `fa_threads` (the recognizer thread and the pool's two), moved by
+  draft session, its target `tickTargetShare` (0.4) less part ends' share of its interval (`FunInterval.tickTargetMs`,
+  never under the tick at full speed), so a tick slowed to it keeps ticks and part ends within `duty`; part ends, wholes,
+  seams and all after the release in a fast session (target 100 ms, each call late); a call not told (a hot tier's)
+  closes both, made again for the next told. Both sessions over `fa_threads` (the recognizer thread and the pool's two), moved by
   `setThreads` (34) or made again when the recognizer thread changes; API 35's `setPreferPowerEfficiency` on the draft
   session before a tick, off before any other call, never again after a tick late with it. No session, or any call
-  throwing: nothing told till the model is let go. A tick told and within its target is neither learnt from nor slow
-  (`FunCalibration.tick`'s `pacedMs`): its speed is the one asked for. No setting; below API 31 nothing changes.
+  throwing: nothing told till the model is let go. A tick told and within its target is neither learnt from nor slow, nor
+  breaks a run of slow calls (`FunCalibration.tick`'s `pacedMs`): its speed is the one asked for. No setting; below API 31 nothing changes.
 - Tier: `VoiceHeat` reads the thermal status (listener), the headroom (API 30, polled every 10 s) and battery saver into
   `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk.
 - Speed: `FunTalk.calibrationAfter` is kept per device fingerprint and pack version (`VoiceFunCalibration`,

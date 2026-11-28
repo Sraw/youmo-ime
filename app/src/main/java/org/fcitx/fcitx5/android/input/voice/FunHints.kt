@@ -31,7 +31,8 @@ internal interface FunHintSession {
  * The enhanced voice's calls told to Android's ADPF (PerformanceHintManager, API 31) where the phone has it: live
  * ticks in one session, their target the time FunTalk gives them; everything else in another, its target below any
  * call, so the clocks stay up. Both over the threads a call runs on ([tids]: the caller's first), made at the first
- * call told. No session given, or any call to one failing: nothing told till [close], as on a phone without ADPF.
+ * call told; a call not told (a hot phone's) closes them, made again for the next told. No session given, or any call
+ * to one failing: nothing told till [close], as on a phone without ADPF.
  * One per loaded model, on its recognizer thread but [close].
  */
 internal class FunHints(
@@ -54,7 +55,12 @@ internal class FunHints(
     @Synchronized
     fun before(pace: FunPace, draftMs: Long): Boolean {
         current = null
-        if (off || pace == FunPace.NONE) return false
+        if (off) return false
+        if (pace == FunPace.NONE) {
+            // a hot phone's: what the fast session raised must not stay on its threads till the model is let go
+            closeSessions()
+            return false
+        }
         return guarded {
             val ns = if (pace == FunPace.DRAFT) maxOf(draftMs, 1) * NS_PER_MS else FAST_TARGET_NS
             if (!ready(ns)) return@guarded false
@@ -100,7 +106,7 @@ internal class FunHints(
     private fun ready(draftNs: Long): Boolean {
         val me = myTid()
         if (draft != null && threads.firstOrNull() == me) return true
-        val ids = tids()
+        val ids = if (threads.firstOrNull() == me) threads else tids()
         if (ids.isEmpty() || ids[0] != me) return stop()
         val d = draft
         if (d != null && d.threads(ids) && fast?.threads(ids) == true) {
@@ -135,12 +141,14 @@ internal class FunHints(
         current = null
         efficient = false
         draftNs = 0L
-        try {
-            d?.close()
-            f?.close()
-        } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
-            Timber.w(e, "voice hints close")
-        }
+        d?.let(::closeQuietly)
+        f?.let(::closeQuietly)
+    }
+
+    private fun closeQuietly(s: FunHintSession) = try {
+        s.close()
+    } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
+        Timber.w(e, "voice hints close")
     }
 
     // the system's binder calls may throw (a thread gone, a session the system dropped): as without ADPF then

@@ -42,11 +42,9 @@ class FunCalibration(private val stored: State, private val slowed: Double = Fun
      * time the phone was told it may take (ADPF), 0 if not told.
      */
     fun tick(seconds: Double, ms: Long, hot: Boolean, pacedMs: Long = 0): Boolean {
-        // within it, the clocks were lowered on purpose: learnt, the line would slow with every talk
-        if (pacedMs > 0 && ms <= pacedMs) {
-            slowInARow = 0
-            return false
-        }
+        // within it, the clocks were lowered on purpose: learnt, the line would slow with every talk. Nor does it say the
+        // phone is not hot, so the calls around it still make a streak
+        if (pacedMs > 0 && ms <= pacedMs) return false
         if (judge(ms, stored.tickMs(seconds), hot)) {
             tickSeconds += seconds
             tickMillis += ms.toDouble()

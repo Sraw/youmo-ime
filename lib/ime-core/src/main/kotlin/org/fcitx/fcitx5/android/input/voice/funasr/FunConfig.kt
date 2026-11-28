@@ -25,8 +25,8 @@ data class FunConfig(
     val tickMs: Long = 2_000,
     val duty: Double = 0.45,
     /**
-     * Of the tick's interval, what a tick may take where the phone can be told (ADPF): under [duty], so slower clocks
-     * never stretch the interval, and the rest left to part ends and whole blocks.
+     * Of the tick's interval, what a tick may take where the phone can be told (ADPF), less part ends' share
+     * ([FunInterval.tickTargetMs]): under [duty], so slower clocks never take more than it, the rest left to whole blocks.
      */
     val tickTargetShare: Double = 0.4,
     /** After the release, what may be spent on whole blocks before the parts' text is taken instead. */

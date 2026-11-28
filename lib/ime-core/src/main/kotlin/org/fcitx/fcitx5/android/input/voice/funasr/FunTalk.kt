@@ -308,6 +308,7 @@ class FunTalk(
             }
             running = next
             next?.also {
+                // before the pace: the first one's sessions made (a few ms) count against the release's budget
                 it.startedAt = clock()
                 recognizer.resetAbort()
                 pace = paceOf(it)
@@ -467,7 +468,7 @@ class FunTalk(
             intervalMin = if (intervalMin < 0) every else minOf(intervalMin, every)
             intervalMax = maxOf(intervalMax, every)
             part.lastTickAt = count
-            return Job.Tick(audio, base, part, count).also { it.targetMs = (config.tickTargetShare * every).toLong() }
+            return Job.Tick(audio, base, part, count).also { it.targetMs = interval.tickTargetMs(clock(), every, calibrating.now.tickMs(seconds(count - part.from))) }
         }
         val room = room()
         for (b in blocks.asReversed()) {
