@@ -2,10 +2,17 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
  */
+#include <fcntl.h>
+#include <unistd.h>
+
+#include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <stdexcept>
+#include <thread>
+#include <vector>
 
 #include "fa-impl.h"
 #include "gguf.h"
@@ -44,6 +51,18 @@ ggml_context *graph_ctx() {
 
 }  // namespace
 
+ggml_backend_buffer_type_t repack_buft(ggml_backend_dev_t dev) {
+    auto get_extra = (ggml_backend_dev_get_extra_bufts_t)ggml_backend_reg_get_proc_address(
+        ggml_backend_dev_backend_reg(dev), "ggml_backend_dev_get_extra_bufts");
+    ggml_backend_buffer_type_t rb = nullptr;
+    for (auto *b = get_extra ? get_extra(dev) : nullptr; b && *b; b++) {
+        const char *name = ggml_backend_buft_name(*b);
+        if (!strcmp(name, "CPU_KLEIDIAI")) return *b;
+        if (!strcmp(name, "CPU_REPACK")) rb = *b;
+    }
+    return rb;
+}
+
 ggml_tensor *Encoder::g(const std::string &name) {
     auto it = t.find(name);
     if (it == t.end()) throw std::runtime_error("encoder: no tensor " + name);
@@ -74,12 +93,9 @@ bool Encoder::load(const char *path, bool repack, std::string &err) {
     ggml_backend_dev_t dev = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU);
     ggml_backend_buffer_type_t rb = nullptr;
     if (repack) {
-        auto get_extra = (ggml_backend_dev_get_extra_bufts_t)ggml_backend_reg_get_proc_address(
-            ggml_backend_dev_backend_reg(dev), "ggml_backend_dev_get_extra_bufts");
-        for (auto *b = get_extra ? get_extra(dev) : nullptr; b && *b; b++)
-            if (!strcmp(ggml_backend_buft_name(*b), "CPU_REPACK")) rb = *b;
+        rb = repack_buft(dev);
         if (!rb) {
-            err = "no CPU_REPACK buffer type";
+            err = "no repack buffer type";
             gguf_free(gg);
             ggml_free(meta);
             return false;
@@ -89,6 +105,7 @@ bool Encoder::load(const char *path, bool repack, std::string &err) {
     ggml_init_params ip = {(size_t)(n + 8) * ggml_tensor_overhead(), nullptr, true};
     cx[0] = ggml_init(ip);
     cx[1] = ggml_init(ip);
+    std::vector<ggml_tensor *> dst(n);
     for (int64_t i = 0; i < n; i++) {
         const char *nm = gguf_get_tensor_name(gg, i);
         ggml_tensor *mt = ggml_get_tensor(meta, nm);
@@ -97,21 +114,35 @@ bool Encoder::load(const char *path, bool repack, std::string &err) {
         ggml_tensor *d = ggml_dup_tensor(cx[k], mt);
         ggml_set_name(d, nm);
         t[nm] = d;
+        dst[i] = d;
     }
     buf[0] = ggml_backend_alloc_ctx_tensors_from_buft(cx[0], ggml_backend_cpu_buffer_type());
     if (n_repacked) buf[1] = ggml_backend_alloc_ctx_tensors_from_buft(cx[1], rb);
-    FILE *f = fopen(path, "rb");
-    bool ok = f && buf[0] && (buf[1] || !n_repacked);
-    std::vector<char> data;
+    int fd = open(path, O_RDONLY);
+    std::atomic<bool> good{fd >= 0 && buf[0] && (buf[1] || !n_repacked)};
+    std::atomic<int64_t> next{0};
     const size_t off0 = gguf_get_data_offset(gg);
-    for (int64_t i = 0; ok && i < n; i++) {
-        ggml_tensor *d = t[gguf_get_tensor_name(gg, i)];
-        size_t sz = ggml_nbytes(d);
-        data.resize(sz);
-        ok = fseeko(f, (off_t)(off0 + gguf_get_tensor_offset(gg, i)), SEEK_SET) == 0 && fread(data.data(), 1, sz, f) == sz;
-        if (ok) ggml_backend_tensor_set(d, data.data(), 0, sz);
-    }
-    if (f) fclose(f);
+    auto upload = [&] {
+        std::vector<char> data;
+        for (int64_t i; good && (i = next++) < n;) {
+            size_t sz = ggml_nbytes(dst[i]), got = 0;
+            data.resize(sz);
+            while (got < sz) {
+                ssize_t r = pread(fd, data.data() + got, sz - got, (off_t)(off0 + gguf_get_tensor_offset(gg, i) + got));
+                if (r <= 0) break;
+                got += (size_t)r;
+            }
+            if (got == sz) ggml_backend_tensor_set(dst[i], data.data(), 0, sz);
+            else good = false;
+        }
+    };
+    // a repack buffer converts each weight on the thread that sets it: KleidiAI's requantizing is ~0.3 s on one
+    std::vector<std::thread> pool(std::clamp((int)std::thread::hardware_concurrency(), 1, 4) - 1);
+    for (auto &th : pool) th = std::thread(upload);
+    upload();
+    for (auto &th : pool) th.join();
+    if (fd >= 0) close(fd);
+    bool ok = good;
     gguf_free(gg);
     ggml_free(meta);
     if (!ok) {

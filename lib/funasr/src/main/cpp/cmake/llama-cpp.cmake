@@ -27,6 +27,16 @@ set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
 set(GGML_METAL OFF CACHE BOOL "" FORCE)
 set(GGML_BLAS OFF CACHE BOOL "" FORCE)
 set(GGML_VULKAN OFF CACHE BOOL "" FORCE)
-set(GGML_CPU_KLEIDIAI OFF CACHE BOOL "" FORCE)
+# Arm's KleidiAI kernels for Q8_0 and Q4_0 matmuls (Apache-2.0), at the version this ggml asks for, SHA-256 checked:
+# declared first, so ggml's own declaration (MD5 only) is not the one used. Off: ggml's repack alone (host-golden.sh).
+option(FA_KLEIDIAI "Arm KleidiAI kernels in the CPU backends" ON)
+set(GGML_CPU_KLEIDIAI ${FA_KLEIDIAI} CACHE BOOL "" FORCE)
+if(FA_KLEIDIAI)
+  FetchContent_Declare(KleidiAI_Download
+    URL "https://github.com/ARM-software/kleidiai/releases/download/v1.24.0/kleidiai-v1.24.0-src.tar.gz"
+    URL_HASH "SHA256=9348b969e042d8890a54b01a463dbe71f5a4c074b5329e9c26a85ef3b68aa19b"
+    DOWNLOAD_EXTRACT_TIMESTAMP NEW
+    EXCLUDE_FROM_ALL)
+endif()
 
 add_subdirectory(${llama_cpp_SOURCE_DIR} ${llama_cpp_BINARY_DIR} EXCLUDE_FROM_ALL)
