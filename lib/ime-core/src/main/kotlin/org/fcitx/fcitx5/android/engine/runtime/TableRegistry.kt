@@ -61,6 +61,9 @@ internal class TableRegistry(
         var coding: InBackground<Listed>? = null
         var later: CodedWords? = null
         var own: CodedWords? = null
+        // added by hand, coded at once and apart from the listed: whether a lone code commits itself must not wait on [coding]
+        var added: CodedWords? = null
+        var addedAt = -1
         var codedFor: UserModel? = null
         var listedAt = -1
         var listedFrom = 0
@@ -80,6 +83,11 @@ internal class TableRegistry(
             val merged = mergedNow()?.let { (index, file) -> index.exact(prefix, file) }.orEmpty()
             return if (merged.isEmpty()) listed else (listed + merged).distinct()
         }
+        // never a dictionary's or an import's
+        override fun mine(code: String): List<Pair<String, String>> {
+            fun under(words: CodedWords) = words.words(code).filter { it.first == code }
+            return (under(own()) + under(added())).distinct()
+        }
         override fun longer(prefix: String, byLength: Boolean) =
             mergedNow()?.let { (index, file) -> index.longer(prefix, byLength, file) }.orEmpty()
         override fun leadsAnywhere(prefix: String) = coded().any { it.leadsAnywhere(prefix) } || mergedNow()?.first?.leadsAnywhere(prefix) == true
@@ -87,20 +95,17 @@ internal class TableRegistry(
         override fun blocked(text: String) = lexicon.isBlockedWord(text) || lexicon.gate().holds(text)
         override fun blockable(text: String) = text.codePointCount(0, text.length) >= 2 && assets.pinyinOf(text) != null
         override fun forget(text: String) = lexicon.forgetEverywhere(text)
+        // at a field's start, not on the key reaching a lone code: own() and added() code synchronously
         override fun prepare() {
             coded()
+            added()
             mergedNow()
         }
 
         private fun mergedNow(): Pair<CodedIndex, DictionaryFile>? = merged(table, im, lexicon.user())
 
         private fun coded(): List<CodedWords> {
-            val model = lexicon.user()
-            if (table.codedFor !== model) {
-                table.listed = null
-                table.own = null
-                table.codedFor = model
-            }
+            val model = model()
             // recoded only once words were listed other than by add() (a reload's dictionaries), in the background
             val listed = table.listed?.takeIf { model.listings - table.listedAt == listedSince.size - table.listedFrom }
                 ?: coded(table, model)?.also { table.listed = it }
@@ -110,13 +115,31 @@ internal class TableRegistry(
                     table.later = it
                     table.laterTo = listedSince.size
                 }
-            val own = table.own?.takeIf { table.ownAt == model.changes }
+            return listOf(own(), listed, later)
+        }
+
+        private fun model(): UserModel = lexicon.user().also { model ->
+            if (table.codedFor !== model) {
+                table.listed = null
+                table.own = null
+                table.codedFor = model
+            }
+        }
+
+        private fun own(): CodedWords {
+            val model = model()
+            return table.own?.takeIf { table.ownAt == model.changes }
                 ?: CodedWords(table.dictionary, model.ownTexts()).also {
                     table.own = it
                     table.ownAt = model.changes
                 }
-            return listOf(own, listed, later)
         }
+
+        private fun added(): CodedWords = table.added?.takeIf { table.addedAt == lexicon.addedChanges }
+            ?: CodedWords(table.dictionary, lexicon.addedTexts()).also {
+                table.added = it
+                table.addedAt = lexicon.addedChanges
+            }
     }.also { table.shared = it }
 
     /** Starts coding [im]'s shared words for the current user model, if its session made them. */
@@ -161,6 +184,7 @@ internal class TableRegistry(
     fun dictionariesOnly(table: Table, im: String): SharedWords = object : SharedWords by shared(table, im) {
         private fun mergedNow() = merged(table, im, lexicon.freshUser())
         override fun words(prefix: String) = mergedNow()?.let { (index, file) -> index.exact(prefix, file) }.orEmpty()
+        override fun mine(code: String) = emptyList<Pair<String, String>>()
         override fun longer(prefix: String, byLength: Boolean) =
             mergedNow()?.let { (index, file) -> index.longer(prefix, byLength, file) }.orEmpty()
         override fun leadsAnywhere(prefix: String) = mergedNow()?.first?.leadsAnywhere(prefix) == true
@@ -191,23 +215,27 @@ internal class TableRegistry(
     // the whole buffer, position kept: CRC32.update(ByteBuffer) is API 26, minSdk 29
     private fun crc32(buffer: ByteBuffer): Long = CRC32().apply { update(buffer.duplicate().also { (it as Buffer).clear() }) }.value
 
-    /** Of [texts], those [im] cannot take, with the table word they give way to: their code is a lone, whole, self-committing entry under [options], so the word is never offered. */
-    fun sameCode(im: String, options: TableOptions, texts: Collection<String>): Map<String, String> {
+    /** Of [texts], those [im] cannot type, with the table word that commits first: a shorter code of theirs is a lone, whole, self-committing entry under [options], not [hidden] there, so typing stops there. */
+    fun sameCode(im: String, options: TableOptions, texts: Collection<String>, hidden: (code: String, text: String) -> Boolean = { _, _ -> false }): Map<String, String> {
         if (!options.autoSelect || options.autoSelectLength == 0) return emptyMap()
         val dictionary = table(im).dictionary
         if (dictionary.rules.isEmpty) return emptyMap()
-        return texts.mapNotNull { text -> lone(dictionary, options, text)?.let { text to it } }.toMap()
+        return texts.mapNotNull { text -> cutShort(dictionary, options, text, hidden)?.let { text to it } }.toMap()
     }
 
-    // the lone word under [text]'s whole self-committing code; null if none
-    private fun lone(dictionary: TableDictionary, options: TableOptions, text: String): String? {
+    // the lone word under a self-committing code shorter than [text]'s; null if none. A whole code's lone word is no
+    // bar: the user's word joins it
+    private fun cutShort(dictionary: TableDictionary, options: TableOptions, text: String, hidden: (String, String) -> Boolean): String? {
         if (text.codePointCount(0, text.length) < 2) return null
         val code = dictionary.encode(text) ?: return null
-        if (dictionary.contains(code, text)) return null
-        if (code.length > dictionary.maxLength || code.length < options.autoSelectLength) return null
-        if (dictionary.matchPinyin(code, prefix = true).isNotEmpty()) return null
-        val coded = dictionary.match(code, null)
-        return if (coded.any { dictionary.code(it) != code }) null else coded.map(dictionary::text).distinct().singleOrNull()
+        if ((1..code.length).any { dictionary.contains(code.substring(0, it), text) }) return null
+        val from = if (options.autoSelectLength < 0) 1 else options.autoSelectLength
+        return (from until minOf(code.length, dictionary.maxLength + 1)).asSequence().map { code.substring(0, it) }
+            .filter { dictionary.matchPinyin(it, prefix = true).isEmpty() }
+            .firstNotNullOfOrNull { prefix ->
+                val coded = dictionary.match(prefix, null)
+                if (coded.any { dictionary.code(it) != prefix }) null else coded.map(dictionary::text).distinct().filterNot { hidden(prefix, it) }.singleOrNull()
+            }
     }
 
     private val tables = HashMap<String, Table>()

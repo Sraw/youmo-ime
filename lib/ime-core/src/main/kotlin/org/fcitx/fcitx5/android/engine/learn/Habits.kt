@@ -56,6 +56,9 @@ interface Habits {
     /** [ImportedWords.order], -1 if none. */
     fun importOrder(text: String): Long = -1L
 
+    /** The reading [text] waits at to become the user's word (committed once), null if none. */
+    fun pendingReading(text: String): String? = null
+
     /** A word for [LastWord]: the user's. */
     fun isWord(text: String): Boolean
 
@@ -308,6 +311,8 @@ class LogHabits(private val log: () -> LearnLog, private val onError: (IOExcepti
     }
 
     override fun importOrder(text: String) = state.imports.order(text)
+
+    override fun pendingReading(text: String) = state.pending[text]?.reading
 
     override fun blockedUnder(code: Code): Set<String> = state.tableBlocks[Kinds.tableOf(code.kind) to code.keys].orEmpty()
 

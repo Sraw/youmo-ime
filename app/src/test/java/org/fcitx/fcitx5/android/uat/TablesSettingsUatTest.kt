@@ -59,20 +59,25 @@ class TablesSettingsUatTest {
     private fun shown() = KeyboardHarness.all(st.activity.window.decorView)
         .filter { it.isShown && it is TextView }.map { (it as TextView).text.toString() }.toList()
 
+    // 鲸园 joins 五笔's qglf, 昏天黑地's alone; 二笔's og alone commits 工 before 八国联军's oglj is typed whole
     @Test
     @Uat("TBL-12")
-    fun aPinyinWordOnATablesOnlyCodeSaysWhichWord() {
+    fun aWordATableCannotTypeSaysWhichWordCommitsFirst() {
         val wubi = InputMethodEntry(InputMethodCatalog.WUBI, "五笔", "", "五", "zh_CN")
-        fake.availableIme = arrayOf(KeyboardHarness.PINYIN, wubi)
+        val erbi = InputMethodEntry(InputMethodCatalog.ERBI, "二笔", "", "二", "zh_CN")
+        fake.availableIme = arrayOf(KeyboardHarness.PINYIN, wubi, erbi)
         fake.enabledIme = fake.availableIme
         assertTrue(runBlocking { engines.addWord("鲸园", "jing yuan") })
+        assertTrue(runBlocking { engines.addWord("八国联军", "ba guo lian jun") })
         st.activity
         st.open(SettingsRoute.UserWordList(UserWord.Kind.ADDED.name))
-        val row = st.s(R.string.same_code_as, InputMethodNames.of(st.activity, wubi), "昏天黑地")
+        val row = st.s(R.string.cut_short_by, InputMethodNames.of(st.activity, erbi), "工")
         // tens of seconds on a slow runner
         until("「$row」", { "in ${shown()}" }, timeoutMs = 60_000, step = { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)) }) {
             shown().any { row in it }
         }
         assertTrue(shown().any { it == "鲸园" })
+        val joined = st.s(R.string.cut_short_by, InputMethodNames.of(st.activity, wubi), "昏天黑地")
+        assertTrue("${shown()}", shown().none { joined in it })
     }
 }

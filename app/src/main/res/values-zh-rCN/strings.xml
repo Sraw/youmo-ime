@@ -453,7 +453,7 @@
     <string name="learning_use_habits">用我的输入习惯</string>
     <string name="learning_use_habits_summary">关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用；和 ⋯ 里的是同一个开关</string>
     <string name="my_words_pinned">固定的词</string>
-    <string name="same_code_as">%1$s：与 %2$s 同码</string>
+    <string name="cut_short_by">%1$s：打不出，前面几码就上屏了 %2$s</string>
     <string name="my_words_no_predict">不再联想的搭配</string>
     <string name="learning_pinned_detail">在 %1$s 下第一 · %2$s</string>
     <string name="learning_pinned_old_detail">旧记录，已不起作用 · %1$s · %2$s</string>
@@ -819,7 +819,7 @@
     <string name="im_wubi_key_labels_roots">全部字根（键盘高度紧凑时显示键名）</string>
     <string name="key_confirm">确定</string>
     <string name="im_order_by_use">调频</string>
-    <string name="im_order_by_use_summary">码表原有的字词按你的选择排。关着时位置不变，适合靠位置盲打</string>
+    <string name="im_order_by_use_summary">候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打</string>
     <string name="im_reset_table_order">恢复码表顺序</string>
     <string name="im_reset_table_order_summary">忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变</string>
     <string name="im_reset_table_order_confirm">让这个码表的字词回到码表原有的顺序？调频学到的顺序会忘掉。</string>

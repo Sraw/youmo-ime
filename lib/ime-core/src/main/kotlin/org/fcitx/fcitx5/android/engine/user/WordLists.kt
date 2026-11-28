@@ -42,6 +42,10 @@ class WordLists(private val dir: UserFiles?, private val onError: (IOException) 
 
     val addedWords: List<Entry> get() = added.toList()
 
+    /** Bumped at each change of [addedWords]: a table codes them again only then. */
+    var addedChanges = 0
+        private set
+
     /** Of the added words' texts. */
     val voiceAlways: Set<String> get() = addedTexts().let { texts -> always.filterTo(LinkedHashSet()) { it in texts } }
 
@@ -91,6 +95,7 @@ class WordLists(private val dir: UserFiles?, private val onError: (IOException) 
         for ((i, e) in back) all.add(i.coerceAtMost(all.size), e)
         added.clear()
         added.addAll(all)
+        addedChanges++
         write(ADDED, added)
         return back.map { it.value }
     }
@@ -101,6 +106,7 @@ class WordLists(private val dir: UserFiles?, private val onError: (IOException) 
 
     /** 「全部清空」: both lists emptied, unknown lines too, or a later build's block would come back; a list whose file did not read is deleted unread, or its words return at the next start. */
     fun clear() {
+        addedChanges++
         for ((name, list) in listOf(ADDED to added, BLOCKED to blocked)) {
             if (name in unread) {
                 list.clear()
@@ -119,7 +125,12 @@ class WordLists(private val dir: UserFiles?, private val onError: (IOException) 
     }
 
     private inline fun change(name: String, list: Set<Entry>, entries: Collection<Entry>, op: (Entry) -> Boolean) =
-        entries.filter(op).also { if (it.isNotEmpty()) write(name, list) }
+        entries.filter(op).also {
+            if (it.isNotEmpty()) {
+                if (list === added) addedChanges++
+                write(name, list)
+            }
+        }
 
     fun applyTo(model: UserModel) {
         added.forEach { model.listByHand(it) }

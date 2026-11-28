@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
+import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.OfferedWord
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.host.KeyRouter
@@ -183,6 +184,17 @@ class TablesUatTest {
     }
 
     @Test
+    @Uat("TBL-59")
+    fun aWordWhosePrefixLeadsNowhereIsOfferedAndThenCommitsItself() = with(HostReplay(im = InputMethodCatalog.WUBI)) {
+        type("sb je ")
+        expectText("李明")
+        assertEquals(listOf("李明 sbje"), offered())
+        remember(0)
+        type(",sbje")
+        expectText("李明，李明")
+    }
+
+    @Test
     @Uat("TBL-11a")
     fun untappedNothingIsKept() = with(HostReplay(im = InputMethodCatalog.WUBI)) {
         typeWangXiaoMing()
@@ -250,13 +262,15 @@ class TablesUatTest {
 
     @Test
     @Uat("TBL-12")
-    fun aPinyinWordTakesNoTablesOnlyCode() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
+    fun aPinyinWordJoinsATablesOnlyCode() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
         assertTrue(engines.addWord("鲸园", "jing yuan"))
         type("qglf")
+        expectText("")
+        expectStart("昏天黑地", "鲸园")
+        space()
         expectText("昏天黑地")
-        expectNotAmong("鲸园")
-        // the user lexicon's row: 五笔：与 昏天黑地 同码 (the row's words are the page's)
-        assertEquals(listOf(InputMethodCatalog.WUBI to "昏天黑地"), engines.sameCodes(listOf("鲸园"), listOf(InputMethodCatalog.WUBI))["鲸园"])
+        // nothing on the user lexicon's row: 五笔 types it
+        assertEquals(null, engines.sameCodes(listOf("鲸园"), listOf(InputMethodCatalog.WUBI))["鲸园"])
         ime(InputMethodCatalog.PINYIN)
         focus("")
         type("jingyuan")
@@ -276,6 +290,84 @@ class TablesUatTest {
         type("rkoq")
         expectText("打嘴炮")
         expectNotAmong("氪喵糖铺")
+        // committed twice in pinyin it is the user's own: then it joins
+        ime(InputMethodCatalog.PINYIN)
+        repeat(2) {
+            focus("")
+            type("kemiaotangpu")
+            pick("氪喵糖铺")
+        }
+        focus("")
+        ime(InputMethodCatalog.WUBI)
+        type("rkoq")
+        expectText("")
+        expectStart("打嘴炮", "氪喵糖铺")
+        // put in twice in the table it is the user's own as well
+        repeat(2) {
+            focus("")
+            type("jbys")
+            pick("量子计算机")
+        }
+        assertTrue(engines.userWords(UserWord.Kind.LEARNED).any { it.text == "量子计算机" })
+    }
+
+    @Test
+    @Uat("TBL-57")
+    fun withOrderByUseTheUsersWordOnAnOnlyCodeRises() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
+        wubi(TableSettings(orderByUse = true))
+        assertTrue(engines.addWord("鲸园", "jing yuan"))
+        fun picked(text: String): List<String> {
+            focus("")
+            type("qglf")
+            pick(text)
+            focus("")
+            type("qglf")
+            return candidates.take(2)
+        }
+        assertEquals(listOf("昏天黑地", "鲸园"), picked("鲸园"))
+        assertEquals(listOf("鲸园", "昏天黑地"), picked("鲸园"))
+        assertEquals(listOf("鲸园", "昏天黑地"), picked("昏天黑地"))
+        assertEquals(listOf("昏天黑地", "鲸园"), picked("昏天黑地"))
+    }
+
+    @Test
+    @Uat("TBL-58")
+    fun withOrderByUseOffTheUsersWordOnAnOnlyCodeStaysSecond() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
+        assertTrue(engines.addWord("鲸园", "jing yuan"))
+        repeat(3) {
+            focus("")
+            type("qglf")
+            pick("鲸园")
+            expectText("鲸园")
+        }
+        focus("")
+        type("qglf")
+        expectStart("昏天黑地", "鲸园")
+        // the next code's first key tops the table's own
+        type("q")
+        expectText("昏天黑地")
+        expectPreedit("q")
+    }
+
+    @Test
+    @Uat("TBL-60")
+    fun withOrderByUseALongerWordPickedUnderAPrefixComesFirstThere() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
+        wubi(TableSettings(orderByUse = true))
+        assertTrue(engines.addWord("鲸园", "jing yuan"))
+        type("qgl")
+        val before = candidates.indexOf("鲸园")
+        repeat(2) {
+            pick("鲸园")
+            focus("")
+            type("qgl")
+        }
+        assertTrue("鲸园 at $before", before > 0)
+        expectFirst("鲸园")
+        // off, the table's order: 鲸园 by its code's length again
+        focus("")
+        wubi(TableSettings(orderByUse = false))
+        type("qgl")
+        assertEquals(before, candidates.indexOf("鲸园"))
     }
 
     @Test

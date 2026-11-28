@@ -157,6 +157,8 @@ internal class UserLexicon(
     /** Hand-added words' texts in list order: never held back as coarse (listed, they have no count), ranked after the user's formed words. */
     fun addedTexts(): Set<String> = lists.addedWords.mapTo(LinkedHashSet()) { it.text }
 
+    val addedChanges: Int get() = lists.addedChanges
+
     fun addWord(text: String, pinyin: String): Boolean {
         val entry = WordLists.entry(text, pinyin) ?: return false
         add(listOf(entry))

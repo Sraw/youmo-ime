@@ -464,7 +464,7 @@
     <string name="learning_use_habits">Use my typing habits</string>
     <string name="learning_use_habits_summary">Off, the keyboard is as just installed: it learns nothing and uses nothing of yours but the blocks. For lending the phone; the same switch as in ⋯</string>
     <string name="my_words_pinned">Pinned words</string>
-    <string name="same_code_as">%1$s: same code as %2$s</string>
+    <string name="cut_short_by">%1$s: cannot be typed, %2$s commits on a shorter code</string>
     <string name="my_words_no_predict">Suggestions turned off</string>
     <string name="learning_pinned_detail">first under %1$s · %2$s</string>
     <string name="learning_pinned_old_detail">old record, no longer in effect · %1$s · %2$s</string>
@@ -847,7 +847,7 @@
     <string name="im_wubi_key_labels_roots">All roots (key names at the Compact keyboard height)</string>
     <string name="key_confirm">OK</string>
     <string name="im_order_by_use">Order by use</string>
-    <string name="im_order_by_use_summary">The table\'s own words go by what you pick. Off, each stays where the table puts it, for typing by position</string>
+    <string name="im_order_by_use_summary">Candidates go by what you pick, your own words with them. Off, the table\'s own words stay where it puts them, for typing by position</string>
     <string name="im_reset_table_order">Restore the table\'s order</string>
     <string name="im_reset_table_order_summary">Forget the order learned by use: the table\'s own words go back where the table puts them. Pins and blocks stay</string>
     <string name="im_reset_table_order_confirm">Put this table\'s words back in the table\'s own order? What ordering by use learned for it is forgotten.</string>
