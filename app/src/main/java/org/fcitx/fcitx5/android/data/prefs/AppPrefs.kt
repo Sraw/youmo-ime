@@ -31,6 +31,8 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.StrokeLift
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.OfferedLayouts
+import org.fcitx.fcitx5.android.input.pet.PetActionStore
+import org.fcitx.fcitx5.android.input.pet.PetSpotStore
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.fcitx.fcitx5.android.input.keyboard.LetterCaseChoice
 import org.fcitx.fcitx5.android.input.keyboard.SpaceLongPressBehavior
@@ -96,6 +98,12 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         /** The scroll lists the user set ([ScrollListStore]); not `hidden`, for the reason [keyLists] is not. */
         val scrollLists = string(SCROLL_LISTS, ScrollListStore.HEADER)
+
+        /** What tapping, double-tapping and swiping a pet standing above run ([PetActionStore]); not `hidden`, as [keyLists]. */
+        val petActions = string(PET_ACTIONS, PetActionStore.HEADER)
+
+        /** Where the user dragged the pet ([PetSpotStore]), whatever the theme; not `hidden`, as [keyLists]. */
+        val petSpots = string(PET_SPOTS, PetSpotStore.HEADER)
 
         /**
          * The bar's buttons, their order and which show (ToolbarConfig.serialize; empty, as
@@ -753,8 +761,20 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         PreferenceManager.getDefaultSharedPreferences(appContext.createDeviceProtectedStorageContext()).edit { putString(SCROLL_LISTS, value) }
     }
 
-    /** Unlocked: the device-protected copy of [Internal.scrollLists] kept as it is changed, for a restart before the next unlock. */
-    fun followScrollListsInDeviceEncryptedStorage() = internal.scrollLists.registerOnChangeListener(scrollListsFollowed)
+    // a pet dragged on the keyboard, likewise
+    @Keep
+    private val petSpotsFollowed = ManagedPreference.OnChangeListener<String> { _, value ->
+        PreferenceManager.getDefaultSharedPreferences(appContext.createDeviceProtectedStorageContext()).edit { putString(PET_SPOTS, value) }
+    }
+
+    /**
+     * Unlocked: the device-protected copies of [Internal.scrollLists] and [Internal.petSpots] kept as they are changed on
+     * the keyboard, for a restart before the next unlock.
+     */
+    fun followKeyboardEditsInDeviceEncryptedStorage() {
+        internal.scrollLists.registerOnChangeListener(scrollListsFollowed)
+        internal.petSpots.registerOnChangeListener(petSpotsFollowed)
+    }
 
     fun syncToDeviceEncryptedStorage() {
         val ctx = appContext.createDeviceProtectedStorageContext()
@@ -769,6 +789,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
                 internal.toolbarButtons,
                 // the nine keys' and the number pad's column, there before the first unlock too
                 internal.scrollLists,
+                // the pet stands there before the first unlock too
+                internal.petActions,
+                internal.petSpots,
                 advanced.disableAnimation,
                 advanced.keyboardMotion,
             ).forEach {
@@ -1031,6 +1054,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         // 0.6's long presses of every key (060-keys-unify), and 0.5's and the betas' they are made of
         const val KEY_LISTS = "key_lists"
         const val SCROLL_LISTS = "scroll_lists"
+        const val PET_ACTIONS = "pet_actions"
+        const val PET_SPOTS = "pet_spots"
         const val POPUP_OVERRIDES = "popup_overrides"
         const val KEY_POPUPS = "key_popups"
         const val T9_SYMBOLS = "t9_symbols"

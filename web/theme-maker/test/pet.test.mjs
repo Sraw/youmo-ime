@@ -1,5 +1,5 @@
 // The pet panel: what it writes is the app's <pet>, its sheets held to the app's PetLimits as the pack is saved, and
-// a theme with a pet says min-app 0.6.3.
+// a theme with a pet says min-app 0.6.3, one standing on the keyboard 0.7.0.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -43,8 +43,8 @@ const read = (d) => {
 
 test('the app’s limits are the page’s', () => {
   assert.deepEqual(
-    [lim.sheetBytes, lim.sheetSide, lim.frameSide, lim.frames, lim.totalFrames, lim.fps, lim.restingFps, lim.minSizeDp, lim.maxSizeDp, lim.offsetDp],
-    [512 * 1024, 2048, 256, 24, 96, 30, 8, 16, 64, 32]);
+    [lim.sheetBytes, lim.sheetSide, lim.frameSide, lim.frames, lim.totalFrames, lim.fps, lim.restingFps, lim.minSizeDp, lim.maxSizeDp, lim.offsetDp, lim.sinkDp, lim.roomTimes],
+    [512 * 1024, 2048, 256, 24, 96, 30, 8, 16, 64, 32, 32, 4]);
 });
 
 test('the panel writes a <pet> the engine reads, sheets named by their state', () => {
@@ -124,6 +124,28 @@ test('a theme with a pet is saved with min-app 0.6.3', () => {
   const m = M.withMinApp(E, d);
   assert.equal(m.version, '0.6.3');
   assert.match(m.doc.xml, /min-app="0\.6\.3"/);
+});
+
+test('standing on the keyboard: saved with min-app 0.7.0, a bottom corner and an upward offset taken out', () => {
+  let d = pet.setSheet(base(), L, lim, 'idle', 'i.png', png(64, 64));
+  d = pet.set(pet.set(pet.set(d, 'align', 'bottom-start'), 'offset-x', '4dp'), 'offset-y', '-2dp');
+  d = pet.set(d, 'place', 'above');
+  assert.match(d.xml, /<pet align="top-start" offset-x="4dp" place="above">/);
+  assert.deepEqual(read(d).warnings.filter((w) => /pet/.test(w.message)), []);
+  assert.equal(read(d).theme.info(false).minApp, '0.7.0');
+  assert.equal(M.withMinApp(E, d).version, '0.7.0');
+  // sunk into the bar's end, and its tap and drag states read
+  d = pet.set(d, 'offset-y', '32dp');
+  d = pet.setSheet(d, L, lim, 'tap', 't.png', png(128, 64));
+  d = pet.setSheet(d, L, lim, 'drag', 'g.png', png(64, 64));
+  assert.match(d.xml, /offset-y="32dp"/);
+  assert.match(d.xml, /<state name="tap" sheet="pet-tap.png" frames="2" columns="2"\/>/);
+  assert.deepEqual(read(d).warnings.filter((w) => /pet/.test(w.message)), []);
+  assert.deepEqual(errors(d), []);
+  // bottom-end, the default side, is just taken out
+  let e = pet.setSheet(base(), L, lim, 'idle', 'i.png', png(64, 64));
+  e = pet.set(pet.set(e, 'align', 'bottom-end'), 'place', 'above');
+  assert.match(e.xml, /<pet place="above">/);
 });
 
 test('a new state’s sheet of frames not in one row of squares is taken, its frames and columns guessed', () => {

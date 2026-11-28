@@ -1,4 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="exception_theme_pet">主题里宠物的帧图不合格（要静态 PNG 或 WebP，不超过 %2$d KB、边长 %3$d 像素，每帧不超过 %4$d 像素且能整齐切开）：%1$s</string>
+    <string name="pet_name">宠物</string>
+    <string name="pet_a11y_tap">轻点：%s</string>
+    <string name="pet_a11y_double">双击：%s</string>
+    <string name="pet_a11y_swipe">划一下：%s</string>
+    <string name="pet_move_left">宠物往左挪</string>
+    <string name="pet_move_right">宠物往右挪</string>
+    <string name="pet_move_up">宠物往上挪</string>
+    <string name="pet_move_down">宠物往下挪</string>
+    <string name="pet_move_reset">宠物回到主题定的位置</string>
+    <string name="pet_above">宠物可以站到键盘上面</string>
+    <string name="pet_above_summary">主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边</string>
+    <string name="pet_actions">宠物</string>
+    <string name="pet_actions_summary">轻点、双击、划一下宠物做什么；长按可以拖着换位置</string>
+    <string name="pet_gesture_tap">轻点</string>
+    <string name="pet_gesture_double">双击</string>
+    <string name="pet_gesture_swipe">划一下</string>
+    <string name="pet_gesture_none">不做什么</string>
+    <string name="pet_actions_off">只有站在键盘上面的宠物有这些功能：当前主题的宠物不在那里（或在 外观 → 大小 里关掉了）</string>
+    <string name="pet_spots_reset">宠物位置恢复默认</string>
+    <string name="pet_spots_reset_summary">忘掉拖过的位置（竖屏、横屏、贴底、悬浮各记一个）</string>
+    <string name="pet_spots_reset_done">宠物回到主题定的位置了</string>
+    <string name="pet_actions_card_edited">%1$s，设了 %2$d 个</string>
+    <string name="pet_a11y_place">%1$s，%2$s</string>
+    <string name="pet_a11y_left">在左头</string>
+    <string name="pet_a11y_right">在右头</string>
+    <string name="pet_a11y_across">离左边 %1$d%%</string>
+    <string name="pet_a11y_standing">站在键盘上</string>
+    <string name="pet_a11y_sunk">沉进候选栏</string>
+    <string name="pet_a11y_up">往上 %1$d%%</string>
+    <string name="pet_a11y_edge">已到边上：%1$s</string>
+    <string name="pet_actions_newer">这些手势是新版本设的，这一版改不了</string>
 </resources>

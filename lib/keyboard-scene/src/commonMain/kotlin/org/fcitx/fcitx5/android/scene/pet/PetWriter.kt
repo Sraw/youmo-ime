@@ -11,7 +11,7 @@ object PetWriter {
 
     fun write(pet: Pet): String = buildString {
         append("  <pet place=\"${pet.place.id}\" size=\"${dp(pet.sizeDp)}\"")
-        if (pet.place == Pet.Place.KEYBOARD) append(" align=\"${pet.align.id}\" offset-x=\"${dp(pet.offsetXDp)}\" offset-y=\"${dp(pet.offsetYDp)}\"")
+        if (pet.place != Pet.Place.BAR_END) append(" align=\"${pet.align.id}\" offset-x=\"${dp(pet.offsetXDp)}\" offset-y=\"${dp(pet.offsetYDp)}\"")
         appendLine(">")
         pet.states.entries.sortedBy { it.key.ordinal }.forEach { (name, s) ->
             appendLine(

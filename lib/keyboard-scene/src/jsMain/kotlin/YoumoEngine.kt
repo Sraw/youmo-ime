@@ -98,7 +98,7 @@ class YoumoTheme internal constructor(internal val theme: Theme) {
             },
             "meta" to t.meta?.let { m -> obj("author" to m.author, "version" to m.version, "license" to m.license, "minApp" to m.minApp, "preview" to m.preview) },
             // the oldest app that reads and draws all of it, both versions alike (a pack's layouts are the page's to add)
-            "minApp" to if (ThemeFeatures.since063(theme)) ThemeFeatures.MIN_APP_063 else LayoutCheck.BASE_VERSION,
+            "minApp" to (ThemeFeatures.minAppOf(theme) ?: LayoutCheck.BASE_VERSION),
         )
     }
 }

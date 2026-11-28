@@ -180,4 +180,47 @@ class PetMachineTest {
     fun aPetWithoutIdleIsAMistake() {
         assertFailsWith<IllegalArgumentException> { PetMachine(pet(typing)) }
     }
+
+    @Test
+    fun aTapPlaysItsStateAndWakesAsAKeyDoes() {
+        val tap = Name.TAP to PetState("p.png", 2, 2, 4, false)
+        val m = shown(idle, tap, sleep, wake)
+        m.on(PetTrigger.TAP, 1000)
+        assertEquals(Name.TAP to 1, m.at(1250))
+        assertEquals(Name.IDLE to 0, m.at(1500))
+        m.on(PetTrigger.TAP, 40_000)
+        assertEquals(Name.WAKE to 0, m.at(40_000))
+        assertEquals(Name.TAP to 0, m.at(40_500))
+    }
+
+    @Test
+    fun liftedWithoutDragItHoldsItsFrameIgnoringKeysAndSleep() {
+        val m = shown(idle, typing, sleep)
+        assertEquals(Name.IDLE to 1, m.at(250))
+        m.lift(250)
+        m.on(PetTrigger.TYPING, 300)
+        assertEquals(Name.IDLE to 1, m.at(60_000))
+        assertEquals(PetMachine.NONE, m.nextFrameAtMs(60_000))
+        m.drop(60_000)
+        assertEquals(Name.IDLE to 0, m.at(60_000))
+        assertEquals(Name.SLEEP to 0, m.at(90_000))
+    }
+
+    @Test
+    fun liftedWithDragItPlaysDragTillPutDown() {
+        val drag = Name.DRAG to PetState("d.png", 3, 3, 10, false)
+        val m = shown(idle, drag, sleep)
+        m.lift(1000)
+        assertEquals(Name.DRAG to 0, m.at(1000))
+        assertEquals(1100, m.nextFrameAtMs(1000))
+        // not looping: its last frame held, nothing scheduled
+        assertEquals(Name.DRAG to 2, m.at(5000))
+        assertEquals(PetMachine.NONE, m.nextFrameAtMs(5000))
+        assertEquals(Name.DRAG to 2, m.at(40_000))
+        m.drop(40_000)
+        assertEquals(Name.IDLE to 0, m.at(40_000))
+        val looping = shown(idle, Name.DRAG to PetState("d.png", 3, 3, 10, true))
+        looping.lift(0)
+        assertEquals(Name.DRAG to 2, looping.at(1100))
+    }
 }

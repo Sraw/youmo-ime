@@ -75,6 +75,9 @@ class PageBuilder(val activity: Activity, private val column: LinearLayout, val 
 
     fun hideKeyboard(v: View) = imm.hideSoftInputFromWindow(v.windowToken, 0)
 
+    /** Kept right above the keyboard, under the scrolling column, like a chat app's input row; the log panel goes to the top */
+    var bottom: View? = null
+
     /** Run when the page goes (another page, the activity destroyed): its timers stopped */
     val onLeave = mutableListOf<() -> Unit>()
 
@@ -104,6 +107,7 @@ object Pages {
         Page("webview", "WebView 本地网页") { webview() },
         Page("switch", "切换场景") { switching() },
         Page("form", "表单：跨框保持数字键盘") { form() },
+        Page("chat", "聊天：贴着键盘的输入框和「发送」") { chat() },
     )
 
     private fun PageBuilder.types() {
@@ -345,6 +349,43 @@ object Pages {
             h.postDelayed({ activity.startActivity(Intent(activity, BounceActivity::class.java)) }, DELAY_MS)
         }
     }
+
+    private fun PageBuilder.chat() {
+        label("一屏聊天记录，底部贴着键盘是输入框和「发送」（右头，正好在键盘上沿右头的宠物底下）。点「发送」记一条 send 事件")
+        val send = Button(activity).apply {
+            id = idOf("chat_send")
+            text = "发送"
+            isAllCaps = false
+            setOnClickListener { log.event("chat_send", "send", JSONObject().put("detail", "filterTouchesWhenObscured=$filterTouchesWhenObscured")) }
+        }
+        button("「发送」被遮挡时不接触摸（filterTouchesWhenObscured）：关") {
+            send.filterTouchesWhenObscured = !send.filterTouchesWhenObscured
+            it.text = "「发送」被遮挡时不接触摸（filterTouchesWhenObscured）：${if (send.filterTouchesWhenObscured) "开" else "关"}"
+        }
+        repeat(CHAT_LINES) { add(TextView(activity).apply { text = if (it % 2 == 0) "对方：第 ${it + 1} 条消息" else "我：第 ${it + 1} 条消息"; gravity = if (it % 2 == 0) Gravity.START else Gravity.END }) }
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(edit("chat_input", "聊天输入框", ime = EditorInfo.IME_ACTION_SEND), LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
+            addView(send, LinearLayout.LayoutParams(activity.dp(SEND_DP), MATCH_PARENT))
+        }
+        // short and flush, its cursor at the right end: under a pet standing on the keyboard's right end
+        val note = edit("chat_note", "右对齐的多行框（光标在右头，宠物身下）", TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE) {
+            gravity = Gravity.END
+            minHeight = 0
+            minimumHeight = 0
+            setPadding(activity.dp(NOTE_PAD_DP), activity.dp(NOTE_PAD_DP), activity.dp(NOTE_PAD_DP), activity.dp(NOTE_PAD_DP))
+        }
+        bottom = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(note, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            addView(row, LinearLayout.LayoutParams(MATCH_PARENT, activity.dp(ROW_DP)))
+        }
+    }
+
+    private const val CHAT_LINES = 30
+    private const val SEND_DP = 96
+    private const val ROW_DP = 36
+    private const val NOTE_PAD_DP = 4
 
     private fun afterChange(f: (Editable) -> Unit) = object : TextWatcher {
         private var busy = false
