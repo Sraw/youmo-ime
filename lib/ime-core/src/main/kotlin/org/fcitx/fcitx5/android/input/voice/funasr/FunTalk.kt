@@ -740,9 +740,7 @@ class FunTalk(
         val closing = ArrayList<Closing>()
         var outOfTime: Held? = null
         var chain: Held?
-        val live: String
-        val liveFrom: Long
-        val to: Long
+        val open: List<Triple<String, Long, Long>>
         lock.withLock {
             held?.let { if (!holds(it.block)) outOfTime = it }
             if (outOfTime != null) held = null
@@ -755,11 +753,12 @@ class FunTalk(
             chain = held
             // the audio a seam would need, kept from now: the closings' texts are not known till below
             if (closing.any { it.hold }) heldFrom = minOf(chain?.from ?: Long.MAX_VALUE, closing.first().block.from)
-            val open = blocks.filter { !it.closed }
-            live = joined(open.map { b -> b.whole ?: joined(b.parts.map { it.text }) })
-            liveFrom = open.firstOrNull()?.from ?: count
-            to = count
+            open = blocks.filter { !it.closed }.map { b ->
+                Triple(b.whole ?: joined(b.parts.map { it.text }), b.from, if (b.ended) b.to else count)
+            }
         }
+        // each block judged alone, as close() judges it: a voiced one beside shows no noise's text, to take it back after
+        val live = joined(open.filter { (text, from, to) -> quiet.keeps(clean(text), from, to) }.map { it.first })
         tell()
         outOfTime?.let { closed(it.tail) }
         if (closing.isNotEmpty()) {
@@ -771,16 +770,16 @@ class FunTalk(
         } else if (outOfTime != null) {
             lock.withLock { heldFrom = null }
         }
-        chain.let { if (it == null) live(live, liveFrom, to) else live(VoiceLive.join(it.tail, live), it.block.from, to) }
+        live(chain?.let { VoiceLive.join(it.tail, live) } ?: live)
     }
 
-    // what is not typed: from [from], the held end's block if any
-    private fun live(all: String, from: Long, to: Long) {
+    // what is not typed, the held end first (judged at its close)
+    private fun live(all: String) {
         if (all != liveRaw) {
             liveRaw = all
             liveClean = cleaning.acrossSeam(all)
         }
-        val text = liveClean.let { if (quiet.keeps(it, from, to)) it else "" }
+        val text = liveClean
         if (text != shown) {
             shown = text
             out.live(text)

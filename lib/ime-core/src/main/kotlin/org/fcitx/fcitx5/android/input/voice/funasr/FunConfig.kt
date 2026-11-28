@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.input.voice.funasr
 
+import org.fcitx.fcitx5.android.input.voice.VoiceQuiet
+
 /**
  * [FunTalk]'s numbers, each measured on the evaluation set or decided by the owner.
  *
@@ -13,7 +15,8 @@ package org.fcitx.fcitx5.android.input.voice.funasr
  */
 data class FunConfig(
     val sampleRate: Int = 16_000,
-    val threshold: Float = 0.5f,
+    /** On silero v5, as the base voice's VAD: v4 at 0.5 cut speech in loud noise. */
+    val threshold: Float = VoiceQuiet.THRESHOLD,
     val pauseMs: Long = 600,
     val minSpeechMs: Long = 250,
     val padMs: Long = 300,

@@ -23,7 +23,7 @@ class FunDictationTest {
         val pauses = doubleArrayOf(0.3, 0.8, 1.0, 1.5, 2.5)
         while (sim.scriptMs < 60_000) {
             repeat(sim.windows(1.5 + random.nextDouble() * 8.0)) {
-                sim.odds(if (random.nextInt(40) == 0) 0.3f else 0.6f + 0.4f * random.nextFloat())
+                sim.odds(if (random.nextInt(40) == 0) 0.1f else 0.6f + 0.4f * random.nextFloat())
             }
             sim.silence(pauses[random.nextInt(pauses.size)])
         }

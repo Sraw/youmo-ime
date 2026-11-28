@@ -199,15 +199,32 @@ class FunTalkTest {
     }
 
     @Test
-    fun `the room read as a short English phrase is not shown nor typed, nor nothing heard`() {
-        val room = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }).apply { say = { _, _, _, _ -> "I'm sorry." } }
-            .speech(3.0).silence(2.0).run()
-        assertEquals(emptyList<String>(), room.closed)
-        assertEquals(emptyList<String>(), room.lives)
+    fun `the room the base VAD heard no speech in is not shown nor typed, nor nothing heard`() {
+        // the cuts' odds took it for speech: Fun's 「I'm sorry.」 and 「哈哈」 of a noise
+        for (said in listOf("I'm sorry.", "哈哈")) {
+            val room = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }, voiced = false).apply { say = { _, _, _, _ -> said } }
+                .speech(3.0).silence(2.0).run()
+            assertEquals(said, emptyList<String>(), room.closed)
+            assertEquals(said, emptyList<String>(), room.lives)
+            assertEquals(said, 1, room.timing!!.wholes)
+        }
+        // heard: typed
+        val speech = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }).apply { say = { _, _, _, _ -> "哈哈" } }.speech(3.0).silence(2.0).run()
+        assertEquals(listOf("哈哈"), speech.closed)
         val nothing = FunSim().silence(1.0).run()
         assertEquals(emptyList<String>(), nothing.closed)
         assertEquals(0, nothing.timing!!.wholes)
         assertEquals(0, nothing.timing!!.blocks)
+    }
+
+    @Test
+    fun `a noise's block open beside a heard one shows nothing while it is open, as it types nothing at its close`() {
+        // the heard block's whole pass is slow: cut by the noise's ticks, so both are open at once
+        val sim = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 3000 }).apply { say = { _, at, _, _ -> if (tenths(at) >= 40) "噪" else "话" } }
+            .speech(3.0).silence(1.5).noise(3.0).silence(2.0).run()
+        assertTrue(sim.lives.any { it.startsWith("话") })
+        assertEquals(emptyList<String>(), sim.lives.filter { "噪" in it })
+        assertEquals(listOf("话"), sim.closed)
     }
 
     @Test
@@ -519,13 +536,21 @@ class FunTalkTest {
     @Test
     fun `work waits on the recognizer thread till there is work, and ends after the release`() {
         val out = Heard()
-        val t = FunTalk(Instant(), System::currentTimeMillis, FunConfig(), FunCalibration.State.NONE, { Fix.Clean(it) }, VoiceQuiet(), out)
+        val quiet = VoiceQuiet()
+        val t = FunTalk(Instant(), System::currentTimeMillis, FunConfig(), FunCalibration.State.NONE, { Fix.Clean(it) }, quiet, out)
         var calls = 0
         val worker = Thread {
             while (t.work()) calls++
         }.apply { start() }
-        repeat(47) { t.heard(FloatArray(512), 0.9f) }
-        repeat(63) { t.heard(FloatArray(512), 0.05f) }
+        // the capture thread's order: the quiet first
+        repeat(47) {
+            quiet.window(FloatArray(512), speech = true)
+            t.heard(FloatArray(512), 0.9f)
+        }
+        repeat(63) {
+            quiet.window(FloatArray(512))
+            t.heard(FloatArray(512), 0.05f)
+        }
         t.release()
         worker.join(TimeUnit.SECONDS.toMillis(5))
         assertFalse(worker.isAlive)
