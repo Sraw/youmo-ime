@@ -529,7 +529,7 @@ by `CandidateRowLayoutManager` (as many as fit, then the leftover shared: Flexbo
 without its lines or caches, the most of a key's layout while typing; 060-perf-cands; a candidate but the first wider than
 `CandidateItemUi.BAR_SHARE` (half) of the bar (`barWidth`, measured with its readings) shows its start and …, at a
 character's edge (`BreakIterator`, an emoji of several code points whole), never fewer than `BAR_LEAST` (5) nor for one character alone; its whole text
-(and comment) read out and picked, so a sentence of the
+(and comment) read out and picked, measured anew as the bar's width changes (one-handed, floating: `resized`), so a sentence of the
 user's dictionary offered second keeps the rest on the bar), the expanded window is a grid (8 columns in landscape, 6 in portrait); a
 transparent divider draws nothing but keeps its room. `label-style` (number: 1 2 3 of the whole list,
 the expanded grid's numbers going on from the bar's; dot: •; none, the default) stands before the

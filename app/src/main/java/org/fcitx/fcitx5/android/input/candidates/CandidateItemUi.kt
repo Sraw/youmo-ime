@@ -44,6 +44,12 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
      */
     var barWidth: (() -> Int)? = null
 
+    // the bar's width the shown candidate was measured against, -1 where it was not
+    private var measuredOn = -1
+
+    /** Whether the bar's width changed since the shown candidate was measured against it. */
+    fun resized() = measuredOn >= 0 && barWidth?.invoke() != measuredOn
+
     private val text = view(::AutoScaleTextView) {
         scaleMode = AutoScaleTextView.Mode.Proportional
         // the view is made anew when 候选字号 changes
@@ -107,6 +113,7 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
             }
         }
         val width = barWidth?.takeIf { !first && whole.length > BAR_LEAST }?.invoke() ?: 0
+        measuredOn = if (width > 0) width else -1
         if (width > 0) {
             cut = cutAt(SpannableStringBuilder().also(::annotated), width * BAR_SHARE)
             if (cut >= 0) {

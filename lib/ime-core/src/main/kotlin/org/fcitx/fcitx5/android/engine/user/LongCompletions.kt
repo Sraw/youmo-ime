@@ -16,7 +16,7 @@ internal class LongCompletions(private val model: UserModel) {
     /** A sentence of the user's dictionary whose start the input reads: [mine] if added or owned, else only imported. */
     class Completion(val id: Int, val entry: Entry, val mine: Boolean, val count: Float)
 
-    // rebuilt as long entries become the user's, or as imports come: one that stops being either is left out when found
+    // the user's rebuilt as long entries become theirs or stop being; the imports' as they come or go, its places only
     private var changes = 0
     private var mine: LongWords? = null
     private var mineOf = -1
@@ -24,7 +24,7 @@ internal class LongCompletions(private val model: UserModel) {
     private var mineEntries: List<Entry> = emptyList()
     private var imported: LongWords? = null
     private var importedOf = -1
-    private var importPlaces = IntArray(0)
+    private var importedTo = 0
 
     /** For tests: what the last [completions] walked, both trees. */
     var walked = 0
@@ -46,24 +46,34 @@ internal class LongCompletions(private val model: UserModel) {
         }
         mineIds = ids.toIntArray()
         mineEntries = entries
-        return LongWords(ids.size) { entries[it].syllables }.also {
+        val keys = object : LongWords.Keys {
+            override fun length(index: Int) = entries[index].syllables.size
+
+            override fun syllable(index: Int, at: Int) = entries[index].syllables[at]
+        }
+        return LongWords.of(IntArray(entries.size) { it }, keys).also {
             mine = it
             mineOf = changes
         }
     }
 
+    /** The imported long ones by place: those come since merged in, those gone let go. */
     fun importLong(): LongWords? {
         val imports = model.importedWords() ?: return null
-        imported?.takeIf { importedOf == imports.grown }?.let { return it }
-        val places = ArrayList<Int>()
-        for (place in 0 until imports.places) {
-            if (imports.length(place) < LongWords.MIN || !imports.has(place)) continue
-            if (!model.importIsAnother(Entry(imports.text(place), imports.syllables(place)), model.importId(place))) places += place
-        }
-        importPlaces = places.toIntArray()
-        return LongWords(places.size) { imports.syllables(places[it]) }.also {
+        val was = imported
+        if (was != null && importedOf == imports.version) return was
+        val tree = was?.keeping(imports::has) ?: LongWords.of(IntArray(0), object : LongWords.Keys {
+            override fun length(index: Int) = imports.length(index)
+
+            override fun syllable(index: Int, at: Int) = imports.syllable(index, at)
+        })
+        val added = IntArray(imports.places - importedTo)
+        var n = 0
+        for (place in importedTo until imports.places) if (imports.length(place) >= LongWords.MIN && imports.has(place)) added[n++] = place
+        return tree.with(added.copyOf(n)).also {
             imported = it
-            importedOf = imports.grown
+            importedOf = imports.version
+            importedTo = imports.places
         }
     }
 
@@ -79,9 +89,12 @@ internal class LongCompletions(private val model: UserModel) {
         val imported = importLong()
         val imports = model.importedWords()
         if (imported != null && imports != null) {
-            imported.find(graph, importsTyped, typedOnly = true) { i ->
-                val place = importPlaces[i]
-                imports.has(place) && offer(found, model.importId(place), Entry(imports.text(place), imports.syllables(place)), mine = false)
+            imported.find(graph, importsTyped, typedOnly = true) { place ->
+                imports.has(place) && Entry(imports.text(place), imports.syllables(place)).let { entry ->
+                    // one the dictionary or the user has as another word is that word
+                    val id = model.importId(place)
+                    !model.importIsAnother(entry, id) && offer(found, id, entry, mine = false)
+                }
             }
             walked += imported.walked
         }
