@@ -64,6 +64,16 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
         setOnCheckedChangeListener { _, _ -> pick(commandButton) }
     }
 
+    private val labelCaption = TextView(ctx).apply { setText(R.string.shortcut_label) }
+
+    private val labelField = EditText(ctx).apply {
+        id = R.id.swipe_slot_label
+        inputType = InputType.TYPE_CLASS_TEXT
+        filters = arrayOf(InputFilter.LengthFilter(KeyShortcut.MAX_TEXT))
+        setText((initial as? SwipeSlot.Command)?.label)
+        doAfterTextChanged { onChange?.invoke() }
+    }
+
     private val variables = CheckBox(ctx).apply {
         setText(R.string.text_variables_use)
         isChecked = (initial as? SwipeSlot.Text)?.variables == true
@@ -105,6 +115,12 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
             }, lParams())
         }, lParams(matchParent))
         add(asText, lParams(matchParent) { marginStart = ctx.dp(32) })
+        // always there, greyed where it does nothing: the choices under it never move
+        add(ctx.horizontalLayout {
+            gravity = Gravity.CENTER_VERTICAL
+            add(labelCaption, lParams())
+            add(labelField, lParams(0, wrapContent) { weight = 1f; marginStart = ctx.dp(8) })
+        }, lParams(matchParent) { marginStart = ctx.dp(64) })
         add(empty, lParams(matchParent))
         add(textButton, lParams(matchParent))
         add(field, lParams(matchParent) { marginStart = ctx.dp(32) })
@@ -141,6 +157,9 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
         field.isVisible = textButton.isChecked
         // greyed, not hidden, so the choices under it never move; a command with no name here (English's strokes) has its icon whatever
         asText.isEnabled = commandButton.isChecked && ctx.getString(KeyShortcutLooks.of(command).mark).isNotEmpty()
+        labelField.isEnabled = asText.isEnabled && asText.isChecked
+        if (!labelField.isEnabled) labelField.letGoOfFocusedField()
+        labelCaption.isEnabled = labelField.isEnabled
         variables.isVisible = textButton.isChecked
         help.view.isVisible = textButton.isChecked && help.on
         strokeView.visibility = if (strokesDrawn && commandButton.isChecked && command.stroke != null) View.VISIBLE else View.GONE
@@ -156,16 +175,21 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
 
     fun peek(): SwipeSlot? = when {
         first.isChecked -> SwipeSlot.First
-        commandButton.isChecked -> SwipeSlot.Command(command, asText.isChecked)
+        commandButton.isChecked -> commandSlot()
         textButton.isChecked -> text()
         else -> SwipeSlot.Empty
     }
+
+    private fun commandSlot() = SwipeSlot.Command(command, asText.isChecked, label())
+
+    private fun label(): String? = if (labelField.isEnabled) SwipeSlot.Command.labelOf(labelField.text.toString()) else null
 
     // stored without variables where they would type the same
     private fun text(): SwipeSlot.Text? = field.text.toString().takeIf { it.isNotEmpty() }?.let { SwipeSlot.Text.of(it, variables.isChecked) }
 
     private fun showCommand() {
         commandButton.text = ctx.getString(R.string.shortcut_command_is, ctx.getString(R.string.shortcut_command), ctx.getString(KeyShortcutLooks.of(command).label))
+        labelField.hint = ctx.getString(KeyShortcutLooks.of(command).mark)
     }
 
     private fun chooseCommand() {
@@ -184,7 +208,7 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
 
     fun chosen(): SwipeSlot? = when {
         first.isChecked -> SwipeSlot.First
-        commandButton.isChecked -> SwipeSlot.Command(command, asText.isChecked)
+        commandButton.isChecked -> commandSlot()
         textButton.isChecked -> text()
             ?: null.also { field.error = ctx.getString(R.string.invalid_value) }
         else -> SwipeSlot.Empty
@@ -192,7 +216,14 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
 
     fun summary(): String = when {
         first.isChecked -> first.text.toString()
-        commandButton.isChecked -> commandButton.text.toString().let { if (asText.isChecked) ctx.getString(R.string.shortcut_summary_as_text, it) else it }
+        commandButton.isChecked -> commandButton.text.toString().let { name ->
+            val label = label()
+            when {
+                !asText.isChecked -> name
+                label != null -> ctx.getString(R.string.shortcut_summary_label, name, label)
+                else -> ctx.getString(R.string.shortcut_summary_as_text, name)
+            }
+        }
         textButton.isChecked -> ctx.getString(
             R.string.shortcut_command_is,
             ctx.getString(R.string.shortcut_text),

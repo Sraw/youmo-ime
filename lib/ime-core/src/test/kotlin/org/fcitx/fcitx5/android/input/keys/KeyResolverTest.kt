@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keys
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.keyboard.KeySwipe
 import org.fcitx.fcitx5.android.input.scene.SceneData
@@ -359,5 +360,22 @@ class KeyResolverTest {
         assertEquals("the preset's way still an icon", MarkContent.Icon("restore"), r.marks(named).shortcuts["fn/backspace:down"])
         assertEquals(MarkContent.Icon("select-all"), r.resolve(KeyId.of("full/a"), named).downMark)
         assertEquals(MarkContent.Icon("content-copy"), r.resolve(KeyId.of("full/c"), KeyState()).downMark)
+    }
+
+    @Test
+    @Uat("KB-141")
+    fun aCommandsOwnLabelIsDrawnAsATextSlotsIs() {
+        fun cmd(c: KeyCommand, label: String?) = SwipeSlot.Command(c, asText = true, label = label)
+        val slots = SwipeSlots.Default.with("full/c", up = false, cmd(KeyCommand.Copy, "拷"))
+            .with("full/v", up = false, cmd(KeyCommand.Paste, "粘过来吧"))
+            .with("full/x", up = false, cmd(KeyCommand.Cut, null))
+            .with(SwipeSlots.functionKey("backspace"), up = true, cmd(KeyCommand.Clear, "清空"))
+        val r = resolver("qwerty", Form.Full, slots = slots)
+        val named = KeyState(commandTexts = mapOf(KeyCommand.Copy to "复制", KeyCommand.Paste to "粘贴", KeyCommand.Cut to "剪切"))
+        assertEquals(MarkContent.Text("拷", sign = MarkContent.Icon("content-copy")), r.resolve(KeyId.of("full/c"), named).downMark)
+        assertEquals("two as seen and 「…」, one and 「…」 where that has no room, then the command's icon",
+            MarkContent.Text("粘过…", "粘…", MarkContent.Icon("content-paste")), r.resolve(KeyId.of("full/v"), named).downMark)
+        assertEquals("no label: the short name", MarkContent.Text("剪切", sign = MarkContent.Icon("content-cut")), r.resolve(KeyId.of("full/x"), named).downMark)
+        assertEquals("known with no name too", MarkContent.Text("清空", "清…", MarkContent.Icon("delete-sweep")), r.marks(KeyState()).shortcuts["fn/backspace:up"])
     }
 }

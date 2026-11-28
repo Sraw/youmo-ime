@@ -1353,3 +1353,46 @@ def kb119(d):
     d.switch_im("拼音")
     d.shot("kb", "紧凑 26 键：短名小一号或画回图标，不叠")
     return "26 键、九键、紧凑各截一张，看图"
+
+
+def labelled(d, st, key, pinyin=None, word=None):
+    """[key]'s 下滑 set 显示成文字, 键上显示 typed as [pinyin] and its candidate [word] picked (none: left empty)"""
+    st.key_dialog(d, key)
+    st.dialog_card(d, "下滑")
+    box = d.screen().find(text="显示成文字")
+    if not box:
+        st.dialog_scroll(d)
+        box = d.screen().find(text="显示成文字")
+    if not box:
+        raise Blocked(f"{key} 的下滑卡片里没有「显示成文字」")
+    if not box.checked:
+        d.tap(box.c, 0.4)
+    field = d.wait(lambda s: s.find(rid="swipe_slot_label"), 5, what="键上显示")
+    check(field.enabled, f"{key}：勾了显示成文字，键上显示还是灰的")
+    if word:
+        d.tap(field.c, 0.8)
+        d.type(pinyin)
+        d.cands(want=word)
+        d.pick(word)
+        d.hide_keyboard()
+    st.dialog_ok(d)
+
+
+@case("KB-141", mutates=True, visual=True)
+def kb141(d):
+    st = script("14-settings")
+    st.slots_tab(d, "全键盘")
+    labelled(d, st, "c", "kao", "拷")
+    labelled(d, st, "v", "nihaoma", "你好吗")
+    labelled(d, st, "x")
+    d.open_page("text")
+    d.switch_im("拼音")
+    d.shot("kb", "c 左上画「拷」（像键角小字），v 画「你好…」，x 画「剪切」，都没有图标、不叠")
+    c = d.keys(refresh=True)["c"]
+    d.touch(("down", c[0], c[1]), ("move", c[0], c[1] + 40), ("move", c[0], c[1] + 130), ("sleep", 0.6))
+    try:
+        d.shot("kb", "按住 c 下滑：气泡写「复制」，不是「拷」", png=d.adb("exec-out", "screencap", "-p", binary=True))
+    finally:
+        d.touch(("up", c[0], c[1] + 130))
+    d.clear()
+    return "键盘、气泡各截一张，看图"

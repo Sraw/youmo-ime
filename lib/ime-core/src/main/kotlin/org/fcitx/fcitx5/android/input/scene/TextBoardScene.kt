@@ -143,10 +143,14 @@ object SceneMarks {
         KeyShortcut.None -> null
     }
 
-    /** A command [SwipeSlot.Command.asText] by its name in [commandTexts] (the app's language), its icon where that has no room; none known, the icon. */
+    /**
+     * A command [SwipeSlot.Command.asText] by the user's label, cut as a text slot's, else its name in [commandTexts]
+     * (the app's language); its icon where that has no room, or none is known.
+     */
     fun of(slot: SwipeSlot, commandTexts: Map<KeyCommand, String>, now: () -> Calendar): MarkContent? {
         if (slot !is SwipeSlot.Command || !slot.asText) return content(slot.shortcut, now)
         val icon = MarkContent.Icon(icon(slot.command))
+        slot.label?.let { return MarkContent.Text(KeyMarkText.of(it), KeyMarkText.shorter(it), sign = icon) }
         return commandTexts[slot.command]?.takeIf { it.isNotEmpty() }?.let { MarkContent.Text(it, sign = icon) } ?: icon
     }
 

@@ -117,4 +117,28 @@ class CommandTextMarksUatTest {
             assertFalse("2: $d", "content-copy" in d)
         }
     }
+
+    @Test
+    @Uat("KB-141")
+    fun aUsersOwnLabelIsDrawnOnEveryBoard() {
+        val set = SwipeSlots.Default.with("full/c", false, SwipeSlot.Command(KeyCommand.Copy, asText = true, label = "拷"))
+            .with("full/v", false, SwipeSlot.Command(KeyCommand.Paste, asText = true, label = "粘过来吧"))
+            .with(SwipeSlots.functionKey("backspace"), true, SwipeSlot.Command(KeyCommand.Clear, asText = true, label = "清空"))
+            .with("t9/2", false, SwipeSlot.Command(KeyCommand.Copy, asText = true, label = "CP"))
+        prefs.set(AppPrefs.getInstance().internal.keySwipes, set.serialize())
+        KeyboardHarness().use { h ->
+            h.start()
+            val c = drawn(h.shown("c"))
+            assertTrue("c: $c", "拷" in c && s(R.string.shortcut_mark_copy) !in c && "content-copy" !in c)
+            val v = drawn(h.shown("v"))
+            assertTrue("v, two as seen and 「…」: $v", "粘过…" in v)
+            val b = drawn(h.keyNamed("backspace") as SceneShownKey)
+            assertTrue("⌫: $b", "清空" in b && "delete-sweep" !in b)
+        }
+        KeyboardHarness(keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS)).use { h ->
+            h.start()
+            val two = drawn(h.keys().filterIsInstance<SceneShownKey>().first { it.label.startsWith("ABC") || it.label == "2" })
+            assertTrue("2: $two", "CP" in two && "content-copy" !in two)
+        }
+    }
 }

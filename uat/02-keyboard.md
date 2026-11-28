@@ -823,3 +823,10 @@
 - **操作**：回测试页看 2。
 - **预期**：2 上画「复制」，没有复制的图标。
 - **JVM**：`CommandTextMarksUatTest.theNineKeysDrawTheNameToo`；设备上的样子见 KB-119。
+
+### KB-141 [P1] 显示成文字的命令画自己写的字
+<!-- dev/design/070-cmd-label -->
+- **前提**：B0；**按键字符和快捷键** 里 c 的 **下滑**（复制）勾 **显示成文字**，**键上显示** 写「拷」；v 的下滑（粘贴）勾上、写「你好吗」；x 的下滑（剪切）勾上、不写。
+- **操作**：回测试页看 c、v、x；按住 c 往下滑过阈值别松手看气泡，松手；开着读屏时摸 c。
+- **预期**：c 左上画「拷」（一个字，和键角小字一样大、一样粗），v 画「你好…」，x 画自带的「剪切」，三个都没有图标；颜色、字体和快捷键一样，不和字母、右上的小字叠。滑 c 时气泡写「复制」，下滑照样复制；读屏念的是「复制」，不念「拷」。功能键、九键上写的字也照这样画。
+- **JVM**：`CommandTextMarksUatTest.aUsersOwnLabelIsDrawnOnEveryBoard`（全键盘 c、v，退格的清除，九键 2）；ime-core `KeyResolverTest.aCommandsOwnLabelIsDrawnAsATextSlotsIs`（截两个字加「…」、放不下时一个字加「…」再画命令图标、没写字时画短名）；keyboard-scene `CommandTextMarksTest.aUsersLabelStepsDownAsATextThenToTheCommandsIcon`（放不下时画命令自己的图标，不是两条横线）；设备上 `uat.py run KB-141` 截键盘和气泡看。
