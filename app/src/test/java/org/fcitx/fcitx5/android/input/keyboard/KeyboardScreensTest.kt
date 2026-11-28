@@ -129,4 +129,25 @@ class KeyboardScreensTest {
         // never less than the resources say: a first frame errs to the app's side
         "aBarNotYetMeasured" to { assertEquals(132, KeyboardArea.navBelow(phone, nowLandscape = false, bottom = 0)(false)) },
     )
+
+    @Test
+    fun theGuessBeforeTheMeasure() = assertRows(
+        // the Pixel Fold emulator folded, gestures, config_showNavigationBar false: apps' strip 63, the IME's frame 126.
+        // By the strip the first board turned was 504 for the room's 460
+        "gesturesTheResourcesDeny" to {
+            val nav = KeyboardArea.navBelow(KeyboardArea.guessOf(false, true, 63, { 126 }, phone), nowLandscape = true, bottom = 63)
+            assertEquals(126, nav(true))
+            assertEquals(126, nav(false))
+        },
+        "gestures" to { assertEquals(126, KeyboardArea.guessOf(true, true, 0, { 126 }, phone)(true)) },
+        // below API 30 nothing measured: no bar the resources deny
+        "gesturesNoBar" to { assertEquals(0, KeyboardArea.guessOf(false, true, 0, { 126 }, phone)(true)) },
+        // three buttons the resources deny stay the measure's alone (navBelow), the other way none
+        "buttonsTheResourcesDeny" to { assertEquals(0, KeyboardArea.guessOf(false, false, 132, { 126 }, phone)(false)) },
+        "buttons" to {
+            val guess = KeyboardArea.guessOf(true, false, 132, { 126 }, phone)
+            assertEquals(132, guess(false))
+            assertEquals(0, guess(true))
+        },
+    )
 }
