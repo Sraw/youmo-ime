@@ -198,7 +198,7 @@ class EngineDataPlugin : Plugin<Project> {
     }
 
     override fun apply(target: Project) {
-        // every download registerDownload makes, none of the voice's: what engine_downloads.yml runs to fill its cache
+        // every download registerDownload makes and the APK's VAD, none of the packs': engine_downloads.yml fills its cache with it
         target.tasks.register(DOWNLOADS_TASK)
         val sourcesDir = target.layout.buildDirectory.dir("engine-sources")
         val downloadsDir = target.rootProject.layout.projectDirectory.dir(".gradle/engine-downloads")

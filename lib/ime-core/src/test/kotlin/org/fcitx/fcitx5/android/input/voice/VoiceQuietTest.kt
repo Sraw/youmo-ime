@@ -34,10 +34,11 @@ class VoiceQuietTest {
             assertEquals(f[0], f[4] == "1", keeps)
             f[0].substringBefore('#') to keeps
         }
-        // the room's 「I'm sorry.」 goes, a fan's 30 dB down too (silero v4 called it speech), a loud noise's 「我觉得」
-        for (room in listOf("white-66", "pink-60", "fan", "noise-26")) assertFalse(room, got.getValue(room))
+        // the room's 「I'm sorry.」 goes, a fan's 30 dB down too (silero v4 called it speech), a loud noise's 「我觉得」,
+        // a throat cleared and a sneeze (FSD50K's, typed were min speech 0.1 s)
+        for (room in listOf("white-66", "pink-60", "fan", "noise-26", "cough-fsd", "sneeze-fsd")) assertFalse(room, got.getValue(room))
         // speech of every kind stays: soft Chinese, soft English over the room, a lone word at a normal level, and
-        // soft Chinese in a room silero hears nothing in (zouba-q44-room), a crisp 「好」「是」 (voiced at 0.1 s, not at 0.25)
+        // soft Chinese in a room silero hears nothing in (zouba-q44-room), a crisp 「好」「是」 (voiced at 0.16 s, not at 0.25)
         val speeches = listOf(
             "loud-english", "ok", "no", "yes", "hi", "soft-english-over-room", "q44-in-room", "zouba-q44-room", "soft-chinese",
             "hao-crisp", "shi-crisp",

@@ -65,7 +65,7 @@
 - **操作**：按住空格，只咳嗽一声，松开；再按住空格，什么都不说，听 3 秒房间里的底噪，松开。
 - **预期**：两次都显示"没有听清"，框里为空（小声也听得出的增益不把底噪抬成字）。
 - **JVM**：`VoiceHoldUatTest.aCoughTypesNothing`（识别器把噪声写成「嗯。」这类：显示「没有听清」，不上屏（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`））；咳嗽这一步设备上不跑。VAD 和模型对咳嗽的反应是声学的，由 `~/voice-eval` 的 noise 集（`noise_app.py`）量：识别成「咳咳咳」「哼哼哼」「Huh,」「Ah」的也不打字（`VoiceTextTest.mouthNoisesTypeNothing`）。
-- **模拟器**：只跑第二步：按住 6 s，一直播 `room-long`（10 s 粉红噪声，约 −60 dBFS，两端 50 ms 淡入淡出；数字静音测不到增益），边播边抬手，不上屏，抬手后显示过「没有听清」；调试日志里 env 峰值要在 −70 到 −50 dBFS 之间。再按住 6 s 播 `noise-bus`（公交车里的噪声 6 s，−40 dBFS，DEMAND TBUS；识别器在电脑上单独听，13 个起点里 10 个写出「牛奶」之类，silero v5 听不出人声），不上屏；`voice segments:` 一行的 `dropped` 记进结果（大于 0 是识别器写出了字、被 VoiceQuiet 当成噪声拦下；模拟器上 2026-11-27 三次都是 0，识别器没写出字，所以不算失败，规则本身由 VO-73 的 JVM 行和 `VoiceSegmentsTest` 测）。两次的 `voice capture:` 一行 `vadWindows` 都要大于 0（APK 里的 silero v5 没加载上时一律上屏，别的用例看不出来）。
+- **模拟器**：只跑第二步：按住 6 s，一直播 `room-long`（10 s 粉红噪声，约 −60 dBFS，两端 50 ms 淡入淡出；数字静音测不到增益），边播边抬手，不上屏，抬手后显示过「没有听清」；调试日志里 env 峰值要在 −70 到 −50 dBFS 之间。再按住 6 s 播 `noise-throat`（一声清嗓子，FSD50K 的 cough-240276，第 3 响的窗口 −30 dBFS，前后各 0.5 s 静音；识别器写出「咳咳咳咳咳咳」，silero v5 在最短人声 0.16 s 下听不出人声），不上屏，`voice segments:` 一行的 `dropped` 至少 1（识别器写出了字、被 VoiceQuiet 当成噪声拦下：VoiceQuiet 被去掉时本例失败；2026-11-27 模拟器上试的四段噪声里，三段 FSD50K 的咳嗽和清嗓子两次都拦下 1 到 3 段，DEMAND 公交车噪声的两段（golden 的 noise-26 和原来的 noise-bus）识别器在模拟器上 6 次只出字 1 次）。两次的 `voice capture:` 一行 `vadWindows` 都要大于 0（APK 里的 silero v5 没加载上时一律上屏，别的用例看不出来）。
 
 ### VO-10 [P1] 屏蔽的词不出现在语音结果里
 - **前提**：B0-语音，在 **词库与短语 → 用户词库 → 屏蔽的词** 里加「天气」。
@@ -463,4 +463,4 @@
 - **操作**：点工具栏麦克风，什么都不说，听 10 秒房间里的底噪（或开着水龙头、风扇、坐在车上），点麦克风结束。
 - **预期**：框里为空：声音不小、没有听出人声的那一段，增强语音识别成什么（「I'm sorry.」「哈哈」）都不显示、不上屏，和基础语音一样（VO-09）。
 - **JVM**：ime-core `FunTalkTest`（分段的概率说是人声、VAD 没听出人声的一块不显示、不上屏，听出的照常；这样一块和听出人声的一块同时开着时，说的时候也不显示它）、`VoiceQuietTest.nothingIsTypedWhereALoudStretchHasNoVoicedWindow`。
-- **模拟器**：点麦克风后播 `noise-bus`（同 VO-09，−40 dBFS），播完点麦克风结束，框里为空，`voice capture:` 的 `vadWindows` 大于 0。分段和判人声读的是同一个 silero 的概率，这段噪声连块都开不了（`voice timing:` 的 `blocks=0`），开了块却没听出人声的那条路只有 JVM 测得到。
+- **模拟器**：点麦克风后播 `noise-throat`（同 VO-09），播完点麦克风结束，框里为空，`voice capture:` 的 `vadWindows` 大于 0。分段和判人声读的是同一个 silero 的概率，这段噪声连块都开不了（`voice timing:` 的 `blocks=0`），开了块却没听出人声的那条路只有 JVM 测得到。

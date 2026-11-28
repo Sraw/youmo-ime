@@ -317,13 +317,12 @@ def vo09(d):
     check(plain(t) == "", f"按住 6 s 一直播底噪（约 -60 dBFS），框里「{t}」")
     check(HEARD_NOTHING in shown, f"只播底噪，松开后没显示「{HEARD_NOTHING}」：{shown[:8]}")
     gain = f"，env 峰值 {log['envPeak']} dBFS 处增益 {log['peakGainDb']:+.1f} dB" if log["peakGainDb"] is not None else ""
-    # a loud noise the recognizer makes words of (「牛奶」): VoiceQuiet's to drop, silero hearing no speech in it
-    t2, _, log2 = hold_noise(d, "noise-bus")
+    # a loud noise the recognizer makes words of (「咳咳咳」): VoiceQuiet's to drop, silero hearing no speech in it
+    t2, _, log2 = hold_noise(d, "noise-throat")
     vad_ran(log2)
-    check(plain(t2) == "", f"按住 6 s 一直播车上的噪声（-40 dBFS），框里「{t2}」")
-    # not a failure when 0: on the emulator the recognizer wrote nothing of it 3 times in 3 (offline, 10 starts in 13)
-    rule = f"拦下 {int(log2['dropped'])} 段" if log2["dropped"] else "识别器没写出字，本次没测到 VoiceQuiet（见 VO-73 的 JVM 行）"
-    return f"底噪贯穿按住 6 s：不上屏，显示「{HEARD_NOTHING}」{gain}；车上噪声：不上屏，{rule}"
+    check(plain(t2) == "", f"按住 6 s 播清嗓子的声音（-30 dBFS），框里「{t2}」")
+    check(log2["dropped"], f"清嗓子的声音识别器没写出字、或写出的没被当成噪声拦下（dropped={log2['dropped']}），本例没测到 VoiceQuiet")
+    return f"底噪贯穿按住 6 s：不上屏，显示「{HEARD_NOTHING}」{gain}；清嗓子：不上屏，拦下 {int(log2['dropped'])} 段"
 
 
 # also on the JVM, which checks the string handed over; here, that searchBlocked changes what is heard
@@ -947,14 +946,14 @@ def vo64(d):
 def vo73(d):
     d.sh("logcat -c")
     tap_mic(d)
-    d.say("noise-bus")
+    d.say("noise-throat")
     voice = d.screen().find(desc="语音输入", where="ime")
     check(voice, "播完时工具栏上没有麦克风")
     d.tap(voice.c, 0.1)
     t = mask_gone(d, timeout=20)
     vad_ran(capture_log(d))
-    check(plain(t) == "", f"点麦克风后一直播车上的噪声（-40 dBFS），框里「{t}」")
+    check(plain(t) == "", f"点麦克风后播清嗓子的声音（-30 dBFS），框里「{t}」")
     line = fun_timing(d)
     check(line, "logcat 里没有 voice timing: engine=fun（不是增强包在识别？）")
     blocks = re.search(r"blocks=(\d+) wholes=(\d+)", line)
-    return f"车上噪声 6 s：不上屏；{blocks.group(0) if blocks else line[:80]}"
+    return f"清嗓子：不上屏；{blocks.group(0) if blocks else line[:80]}"
