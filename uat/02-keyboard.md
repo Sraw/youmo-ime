@@ -732,14 +732,14 @@
 <!-- dev/design/070-swipe-text -->
 - **前提**：B0；q 的下滑设成 **选输入法**、勾 **显示成文字**；**键盘高度** 紧凑，**下滑图标位置** 底部，键盘样式单手。
 - **操作**：回测试页看 q；再到 **按键字符和快捷键** 点 q 看下滑卡片最下面。
-- **预期**：画不下「输入法」时画选输入法的图标（不是「短文字」的两条线），不挪到别的角；卡片下面写「画不下，键上显示为图标」。
-- **JVM**：keyboard-scene `CommandTextMarksTest.aNameWithNoRoomIsTheCommandsIcon`（放不下的名字画成命令自己的图标，fate 是 Sign）；设备上不跑。
+- **预期**：画不下「输入法」时画选输入法的图标（不是「短文字」的两条线），不挪到别的角；卡片下面写「画不下，键上显示为图标」。短名要压到不足原宽 65% 时也画图标：悬浮键盘上的「输入法」、界面英文时单手键盘上的「Paste」（标准键盘上这两个照样画字）。
+- **JVM**：keyboard-scene `CommandTextMarksTest.aNameWithNoRoomIsTheCommandsIcon`（放不下的名字画成命令自己的图标，fate 是 Sign）、`CommandTextMarksTest.aNameSqueezedPastReadingIsTheCommandsIcon`；app `CommandTextMarksUatTest.aNameSqueezedPastReadingIsTheCommandsIcon`、`CommandTextMarksUatTest.aChineseNameSqueezedPastReadingIsTheIconToo`（Roboto 量）；设备上不跑。
 
 ### KB-121 [P1] 所有命令都显示成文字：哪个键盘、哪种位置都不叠
 <!-- dev/design/070-swipe-text -->
 - **前提**：B0；所有键（字母键的快捷键、退格的清除和恢复、空格的编辑菜单）的命令槽都勾 **显示成文字**，q、w 的下滑再设成 **选输入法**、**选中至文首** 并勾上。
 - **操作**：两个图标位置走遍所有能选的组合，每种键盘（全键盘、九键、14/18 键、双拼九键、英文九键、大千、注音九键、五笔、数字键盘、符号页）在标准、紧凑、悬浮、单手、紧凑单手、横屏、横屏紧凑下看。
-- **预期**：没有一个键上两样东西叠在一起（字母、小字、短名、图标）；放不下时键角小字让给短名（你设的先画，和设成文字的槽一样），能放下时不让。
+- **预期**：没有一个键上两样东西叠在一起（字母、小字、短名、图标）；放不下时键角小字让给短名（你设的先画，和设成文字的槽一样），能放下时不让；竖屏让出的不超过当时量的处数，横屏一处不让。
 - **JVM**：`KeyMarksEverywhereUatTest.commandsDrawnAsTextOverNothingUpright`、`KeyMarksEverywhereUatTest.commandsDrawnAsTextOverNothingTurned`（和 KB-67 同一套量法）；设备上不跑。
 
 ### KB-122 [P2] 功能键也能显示成文字

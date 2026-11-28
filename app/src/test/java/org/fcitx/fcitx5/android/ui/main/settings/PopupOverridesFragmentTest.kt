@@ -930,7 +930,7 @@ class PopupOverridesFragmentTest {
         private fun View.y() = IntArray(2).also(::getLocationInWindow)[1]
 
         @Test
-        @Uat("ST-230")
+        @Uat("ST-237")
         fun aCommandsWayCanBeDrawnAsTextOnlyACommands() {
             fun slots() = SwipeSlots.parse(AppPrefs.getInstance().internal.keySwipes.getValue())
             open()
@@ -951,6 +951,11 @@ class PopupOverridesFragmentTest {
                 st.idle()
                 box().performClick()
                 st.idle()
+                val folded = st.s(R.string.shortcut_summary_as_text, "")
+                assertTrue(
+                    "the card's summary says it",
+                    KeyboardHarness.all(window!!.decorView).filterIsInstance<android.widget.TextView>().any { it.text.toString().run { endsWith(folded) && length > folded.length } },
+                )
                 ok()
             }
             assertEquals(SwipeSlot.Command(KeyCommand.Copy, asText = true), slots().resolve("full/c", up = false))

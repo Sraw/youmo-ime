@@ -1097,7 +1097,9 @@ def as_text(d, st, key):
         box = d.screen().find(text="显示成文字")
     if not box:
         raise Blocked(f"{key} 的下滑卡片里没有「显示成文字」")
-    d.tap(box.c, 0.4)
+    # a run again finds it ticked: a tap would untick it
+    if not box.checked:
+        d.tap(box.c, 0.4)
     st.dialog_ok(d)
 
 

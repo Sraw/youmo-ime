@@ -183,7 +183,9 @@ object KeyMarkYield {
         val kept = key.marks.indices.filter { settled.marks[it] != null }
         val apart = keptApart(kept.map { i -> key.marks[i].let { m -> m.scaled(board.markScale(m)).within(key.edge) } }, key.edge)
         val marks = key.marks.indices.map { i -> kept.indexOf(i).let { at -> if (at < 0) null else apart[at] } }
-        return settle(key.copy(moves = false), glyph, marks, gap)
+        val still = key.copy(moves = false)
+        val all = key.marks.map { m -> m.scaled(board.markScale(m)).within(key.edge) }
+        return letBack(settle(still, glyph, marks, gap), marks, all) { tried -> settle(still, glyph, tried, gap) }
     }
 
     /** Whether [key]'s marks fit its glyph as it is: if so no text need be drawn shorter. */
@@ -251,17 +253,26 @@ object KeyMarkYield {
     }
 
     /**
-     * A mark let go for one that was then left out itself (by the glyph) comes back where it meets nothing kept: else
-     * neither is drawn. [marks]: as kept apart, [all]: every mark at its class's size.
+     * A built-in mark let go for one of the user's that was then left out itself (by the glyph) comes back where it
+     * meets nothing kept: else neither is drawn. [marks]: as kept apart, [all]: every mark at its class's size.
      */
     private fun letBack(first: Settled, marks: List<Mark?>, all: List<Mark>, settle: (List<Mark?>) -> Settled): Settled {
-        if (marks.indices.none { marks[it] != null && first.marks[it] == null }) return first
-        return all.indices.filter { marks[it] == null }.sortedBy { all[it].expendable }.fold(first) { now, i ->
-            if (now.marks.any { it != null && it.meets(all[i].ink, 0.0) }) return@fold now
-            val tried = all.indices.map { j -> if (j == i) all[i] else marks[j]?.takeIf { now.marks[j] != null } }
-            val again = settle(tried)
-            if (tried.indices.all { j -> (tried[j] == null) == (again.marks[j] == null) }) again else now
+        val lost = all.indices.filter { all[it].user && marks[it] != null && first.marks[it] == null }
+        if (lost.isEmpty()) return first
+        // let go as two met, or as the glyph met both and the user's went last
+        val back = all.indices.filter { i ->
+            !all[i].user && first.marks[i] == null && (marks[i] != null || lost.any { all[it].ink.meets(all[i].ink, 0.0) })
         }
+        var now = first to marks
+        for (i in back.sortedBy { all[it].expendable }) {
+            val (was, tried) = now
+            val mark = marks[i] ?: all[i]
+            if (was.marks.any { it != null && it.meets(mark.ink, 0.0) }) continue
+            val asked = all.indices.map { j -> if (j == i) mark else tried[j]?.takeIf { was.marks[j] != null } }
+            val again = settle(asked)
+            if (asked.indices.all { j -> (asked[j] == null) == (again.marks[j] == null) }) now = again to asked
+        }
+        return now.first
     }
 
     private fun settle(key: Member, glyph: Ink, marks: List<Mark?>, gap: Double, aside: Pair<Member, Ink>? = null): Settled {

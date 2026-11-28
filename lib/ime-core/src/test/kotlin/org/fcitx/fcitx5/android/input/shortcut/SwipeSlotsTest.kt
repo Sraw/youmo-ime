@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.shortcut
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot.Command
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot.Empty
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot.First
@@ -11,7 +12,6 @@ import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot.Text
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.fcitx.fcitx5.android.Uat
 import org.junit.Test
 
 class SwipeSlotsTest {
@@ -224,7 +224,7 @@ class SwipeSlotsTest {
     }
 
     @Test
-    @Uat("ST-232")
+    @Uat("ST-239")
     fun aCommandDrawnAsTextIsStoredOnALineOfItsOwn() {
         val paste = Command(KeyCommand.Paste, asText = true)
         val s = SwipeSlots.Default.with("full/c", up = true, paste).with("fn/backspace", up = true, Command(KeyCommand.Clear, asText = true))
@@ -252,7 +252,7 @@ class SwipeSlotsTest {
     }
 
     @Test
-    @Uat("ST-231")
+    @Uat("ST-238")
     fun theMarkGoesWithItsCommandWhenFlipped() {
         val s = SwipeSlots.Default.with("full/c", up = false, Command(KeyCommand.Copy, asText = true))
         assertEquals(Command(KeyCommand.Copy, asText = true), s.flipped(listOf("full/c")).resolve("full/c", up = true))

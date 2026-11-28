@@ -55,6 +55,19 @@ class CommandTextMarksTest {
         assertEquals(mapOf(false to MarkFate.Sign), j.fates)
     }
 
+    // FakeMeasurer's 0.6 em advance: 「Paste」 is squeezed to 0.68 of itself on a phone's key, past 0.65 one-handed
+    @Uat("KB-120")
+    @Test
+    fun aNameSqueezedPastReadingIsTheCommandsIcon() {
+        val block = key("block", "full/c", named("Paste", "content-paste"))
+        assertTrue("Paste" in drawn(block), "c draws ${drawn(block)}")
+        val narrow = key("one-handed-left", "full/c", named("Paste", "content-paste"))
+        assertTrue("content-paste" in drawn(narrow) && "Paste" !in drawn(narrow), "c draws ${drawn(narrow)}")
+        assertEquals(mapOf(false to MarkFate.Sign), narrow.fates)
+        val own = key("one-handed-left", "full/c", MarkContent.Text("Paste"))
+        assertTrue("Paste" in drawn(own), "a text of the user's own is squeezed as before: ${drawn(own)}")
+    }
+
     // its place settled on the loose cell, its squeeze on the snapped one: never past the place's right
     @Test
     fun aNameWiderThanItsPlaceIsSqueezedIntoIt() {

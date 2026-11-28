@@ -472,4 +472,29 @@ class KeyMarkYieldTest {
         assertNull(b.keys[0].marks[1], "the name meets the glyph whatever shrinks")
         assertNotNull(b.keys[0].marks[0], "the symbol it let go fits the glyph alone")
     }
+
+    // the same with no mark of the user's: what gave way stays out, as built-in marks always did
+    @Test
+    fun aBuiltInMarkLetGoForAnotherStaysOut() {
+        val glyph = Ink(10.0, 10.0, 30.0, 30.0)
+        val symbol = Mark(Ink(5.0, 25.0, 35.0, 39.0), Slot.Bottom, KeyMarkYield.DROP_SYMBOL)
+        val shortcut = Mark(Ink(25.0, 32.0, 35.0, 39.0), Slot.BottomRight, KeyMarkYield.DROP_SHORTCUT)
+        val room = Ink(0.0, 0.0, 40.0, 40.0)
+        val b = KeyMarkYield.board(listOf(Member(glyph, 20.0, 20.0, listOf(symbol, shortcut), room, moves = false)), 1.0)
+        assertEquals(listOf<Ink?>(null, null), b.keys[0].marks)
+    }
+
+    // a glyph a theme moves after the board is settled (SceneBuilder: within) lets back what gave way, as the board does
+    @Test
+    fun aSymbolLetGoComesBackWhenAMovedGlyphLeavesTheMarkOut() {
+        val symbol = Mark(Ink(25.0, 32.0, 35.0, 39.0), Slot.BottomRight, KeyMarkYield.DROP_SYMBOL)
+        val name = Mark(Ink(5.0, 25.0, 35.0, 39.0), Slot.Bottom, KeyMarkYield.DROP_SHORTCUT, user = true)
+        val key = Member(Ink(10.0, 0.0, 30.0, 20.0), 20.0, 10.0, listOf(symbol, name), Ink(0.0, 0.0, 40.0, 40.0), moves = false)
+        val b = KeyMarkYield.board(listOf(key), 1.0)
+        assertNull(b.keys[0].marks[0], "the symbol gives way to the name")
+        assertNotNull(b.keys[0].marks[1])
+        val moved = KeyMarkYield.again(key, Ink(10.0, 10.0, 30.0, 30.0), b, b.keys[0], 1.0)
+        assertNotNull(moved.marks[0], "the symbol it let go comes back")
+        assertNull(moved.marks[1], "the name meets the moved glyph")
+    }
 }

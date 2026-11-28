@@ -276,11 +276,18 @@ class Content(
     }
 
     private fun stepped(s: MarkContent.Text, from: Int, room: Double, cell: Box, looks: Looks): MarkContent {
-        if (room == Double.POSITIVE_INFINITY) return rung(s, from, looks)
+        val named = s.sign != MarkContent.Text.SIGN
+        if (room == Double.POSITIVE_INFINITY && !named) return rung(s, from, looks)
+        fun short(r: MarkContent) = textWidth(r, cell, looks) > room || named && squeezedPast(r, cell, looks)
         var steps = from
-        while (steps < s.ladder.size && textWidth(rung(s, steps, looks), cell, looks) > room) steps++
+        while (steps < s.ladder.size && short(rung(s, steps, looks))) steps++
         return rung(s, steps, looks)
     }
+
+    // a command's name squeezed narrower than this no longer reads: its icon says it better
+    private fun squeezedPast(mark: MarkContent, cell: Box, looks: Looks): Boolean = mark is MarkContent.Text &&
+        measure(mark.text, looks.shortcut, looks.shortcut.weight, SHORTCUT_TEXT_DP * textScale * d).box.width * LEAST_NAME_SQUEEZE >
+        SHORTCUT_TEXT_SHARE * cell.width
 
     private fun fateOf(s: MarkContent, shown: MarkContent): MarkFate = when {
         shown == MarkContent.Text.SIGN || s is MarkContent.Text && shown == s.sign -> MarkFate.Sign
@@ -461,6 +468,7 @@ class Content(
         const val SHORTCUT_ICON_COMPACT_DP = 8.0
         const val SHORTCUT_TEXT_DP = 9.0
         const val SHORTCUT_TEXT_SHARE = 0.45
+        const val LEAST_NAME_SQUEEZE = 0.65
 
         const val MIDDLE_GAP_DP = 1.0
         const val SHORTCUT_SIDE_DP = 3.0
