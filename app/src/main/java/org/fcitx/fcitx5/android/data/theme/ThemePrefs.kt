@@ -159,6 +159,9 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
         CandidateBarHeight.DEFAULT_TEXT_SP, 14, 28, "sp"
     )
 
+    // a theme's own fill on the first candidate is drawn either way: this is the app's block where it sets none
+    val candidateFirstBlock = switch(R.string.candidate_first_block, "candidate_first_block", true, summary = R.string.candidate_first_block_summary)
+
     /** Unstored means the shape's default by its width, so only the user, the toggles and the migration write one. */
     val keyboardStylePortrait = StyleKey(sharedPreferences, "keyboard_style_portrait").apply { register() }
     val keyboardStyleLandscape = StyleKey(sharedPreferences, "keyboard_style_landscape").apply { register() }

@@ -46,6 +46,9 @@ class HorizontalCandidateComponent :
     // its words in three slots, as Gboard has them (the word typed, then the likeliest two)
     private var english = false
 
+    // a space is still a space a moment after 联想 come: the first is drawn when it would take it
+    private var leadLater: Runnable? = null
+
     override fun onImeUpdate(ime: InputMethodEntry) {
         english = ime.uniqueName == InputMethodNames.KEYBOARD
     }
@@ -128,7 +131,15 @@ class HorizontalCandidateComponent :
             // stretched over the small leftover beside ⌄ only when more wait behind it: a short list that fits whole stays packed
             layoutManager.grows = { shown -> CandidateSpacing.stretches(shown, total) }
         }
-        adapter.updateCandidates(candidates, total, data.lead)
+        view.removeCallbacks(leadLater)
+        if (data.leadIn > 0) {
+            adapter.updateCandidates(candidates, total, -1)
+            val later = Runnable { adapter.lead(data.lead) }
+            leadLater = later
+            view.postDelayed(later, data.leadIn)
+        } else {
+            adapter.updateCandidates(candidates, total, data.lead)
+        }
         // an empty list told at once: the layout after it may wait for the next frame
         if (candidates.isEmpty()) {
             refreshExpanded(0)

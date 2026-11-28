@@ -255,6 +255,7 @@ class GridExpandedCandidateWindow :
                     windowManager.attachWindow(KeyboardWindow)
                 } else {
                     candidateLayout.resetPosition()
+                    adapter.lead = horizontalCandidate.adapter.lead
                     adapter.refreshWithOffset(max(it, 0))
                 }
             }

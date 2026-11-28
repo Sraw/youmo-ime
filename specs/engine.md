@@ -955,7 +955,10 @@ that text under that code alone, pinyin's untouched; an older build skips it. `F
 without rules, 仓颉). 空格上屏联想词 (`EngineSettings.spacePicksPrediction`, off) has `reads(' ')` true
 while a prediction would be taken: past 0.3 s of its showing, never the space right after a table
 committed itself or after a space that took one; `Snapshot.spacePicks`/`spaceMarks` tell the bar which
-one it draws as the first (`HostEvent.Candidates.lead`).
+one space takes, drawn as the first (`HostEvent.Candidates.lead`, `KeyRouter`'s `cursorIndex` in the list of all: the page's first while typing, -1
+when space is a space, so plain predictions have no first; `Snapshot.spacePicksIn` the ms of the 0.3 s left, `leadIn`, for the bar
+to draw it only once a space takes it). The temp modes' lists lead with the lit one's global index, -1 with none lit
+(`TempModeCandidates.lead`: space then types a space).
 `SharedWords` gives every table the user's words from the other input methods, coded by its rules:
 those made, added, typed, and every word of an imported dictionary (owner, 2026-10-19), ranked after
 the table's own. A full code the table has one entry for, which commits itself, takes none of them

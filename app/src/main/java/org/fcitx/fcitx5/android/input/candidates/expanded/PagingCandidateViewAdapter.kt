@@ -39,6 +39,9 @@ open class PagingCandidateViewAdapter(val theme: Theme) :
 
     var bar: BarLook? = null
 
+    /** The bar's: what space commits. */
+    var lead = 0
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CandidateViewHolder {
         val look = bar ?: SceneBar.of(parent.context, theme).also { bar = it }
         return CandidateViewHolder(CandidateItemUi(parent.context, theme, look))
@@ -46,6 +49,6 @@ open class PagingCandidateViewAdapter(val theme: Theme) :
 
     override fun onBindViewHolder(holder: CandidateViewHolder, position: Int) {
         val candidate = getItem(position) ?: CandidateWord.Empty
-        holder.update(position + offset, candidate)
+        holder.update(position + offset, candidate, first = position + offset == lead)
     }
 }

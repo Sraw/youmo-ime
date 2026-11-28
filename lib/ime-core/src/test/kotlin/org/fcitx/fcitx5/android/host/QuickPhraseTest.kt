@@ -82,6 +82,21 @@ class QuickPhraseTest {
     }
 
     @Test
+    @Uat("KB-128")
+    fun theBarLeadsWithTheLitOneElseNone() {
+        // nothing lit (nothing typed): space types a space, so no candidate is drawn as the first
+        val none = TempCandidateList(List(7) { TempCandidate("w$it", "", null) }, 5, emptyList())
+        assertEquals(-1, TempModeCandidates(none).lead)
+        trigger()
+        rig.type("ab")
+        val lit = TempModeCandidates(rig.panel.candidates!!)
+        assertEquals(0, lit.lead)
+        // the bar lists them all from 0: past the page, the lit one's global index
+        repeat(6) { rig.press(KeySyms.TAB) }
+        assertEquals(6, lit.lead)
+    }
+
+    @Test
     fun digitsSelectOnThePageElseType() {
         // digit selection with no modifier, page-relative; past the page, typed
         trigger()

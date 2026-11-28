@@ -101,8 +101,9 @@ object BarSample {
             val textWidth = ceil(metrics.advance)
             val width = max(textWidth + padLeft + padRight, px(m.minWidthDp))
             val cell = Box(x, 0.0, x + width, m.height)
-            val inner = cell.inset(px(look.inset.left), px(look.inset.top), px(look.inset.right), px(look.inset.bottom))
-            val face = Shape.Rect(inner, Faces.radii(look.radius, inner, m.density))
+            val inset = item.inset ?: look.inset
+            val inner = cell.inset(px(inset.left), px(inset.top), px(inset.right), px(inset.bottom))
+            val face = Shape.Rect(inner, Faces.radii(item.radius ?: look.radius, inner, m.density))
             val ops = ArrayList<Op>()
             item.fill?.let { ops += Op.Fill(face, it) }
             // the text in the middle of the room its padding leaves (FrameLayout's centre)

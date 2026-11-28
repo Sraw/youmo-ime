@@ -230,7 +230,7 @@ class BarUatTest {
         val h = harness().start()
         fun predictions(vararg words: String) {
             h.api.candidates = Array(words.size) { CandidateWord("", words[it], "") }
-            h.emit(HostEvent.Candidates(words.size, h.api.candidates.toList(), predicting = true))
+            h.emit(HostEvent.Candidates(words.size, h.api.candidates.toList(), predicting = true, lead = -1))
         }
         val cross = h.service.getString(R.string.drop_predictions)
         assertRows(

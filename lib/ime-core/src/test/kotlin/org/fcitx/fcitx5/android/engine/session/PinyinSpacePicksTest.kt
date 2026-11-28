@@ -21,7 +21,7 @@ class PinyinSpacePicksTest {
     private fun Session.type(keys: String): Snapshot = keys.map { apply(Key(it)) }.last()
 
     @Test
-    @Uat("PY-160")
+    @Uat("PY-160", "KB-128")
     fun aSpaceTakesTheFirstPredictionShownOnlyWithTheSwitchOn() {
         class Row(val why: String, val on: Boolean, val wait: Long, val takes: Boolean)
         assertRows(
@@ -40,6 +40,8 @@ class PinyinSpacePicksTest {
             assertEquals(if (row.on) 0 else -1, shown.spacePicks)
             // off, the bar draws the first as ever
             assertEquals(row.on, shown.spaceMarks)
+            // a space is a space for the first 0.3 s: the bar marks it after
+            assertEquals(if (row.on) 300L else 0L, shown.spacePicksIn)
             assertEquals(row.on, session.reads(' '))
             clock += row.wait
             val space = session.apply(Key(' '))

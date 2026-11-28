@@ -1135,3 +1135,128 @@ def kb136(d):
     finally:
         d.rotate(0)
     return "；".join(out)
+
+
+def blocks(d):
+    """for each candidate on the bar, left to right: whether a block is drawn behind it (首选加底色), read off the
+    screen: its left edge's middle against the room above the block (the block is inset 5 dp top and bottom)"""
+    s = d.screen()
+    bar = s.find(rid="candidate_view", where="ime")
+    check(bar, "没有候选栏")
+    im, px = d.png(), d.dpx()
+    out = []
+    for item in sorted(bar.kids, key=lambda n: n.b[0]):
+        x = int(item.b[0] + 3 * px)
+        mid, above = im.getpixel((x, (item.b[1] + item.b[3]) // 2)), im.getpixel((x, item.b[1] + 2))
+        out.append(sum(abs(a - b) for a, b in zip(mid, above)) >= 12)
+    return out
+
+
+def first_only(d, note):
+    d.open_page("text")
+    d.clear()
+    d.type("nihao")
+    c = d.cands(want="你好")
+    b = blocks(d)
+    d.shot("kb", note)
+    check(b[:1] == [True] and not any(b[1:]), f"{note}：底色 {b[:6]}（候选 {c[:6]}）")
+    return b
+
+
+@case("KB-127", mutates=True, visual=True)
+def kb127(d):
+    first_only(d, "Material 浅色：第一个候选「你好」垫着青绿调淡的圆角底色，别的没有")
+    more = d.screen().find(desc="展开候选词列表", where="ime")
+    check(more, "候选栏上没有展开按钮")
+    d.tap(more.c, 0.8)
+    d.shot("kb", "展开候选：第一个还在上面的候选栏里带底色，表格里的都没有底色")
+    less = d.screen().find(desc="隐藏候选词列表", where="ime")
+    check(less, "展开后没有收起按钮")
+    d.tap(less.c, 0.8)
+    st, seen = script("14-settings"), ["Material 浅色"]
+    try:
+        d.sh("cmd uimode night yes")
+        time.sleep(1.5)
+        first_only(d, "Material 深色：第一个候选垫着调淡的主题色")
+        seen.append("Material 深色")
+        d.sh("cmd uimode night no")
+        time.sleep(1.5)
+        for name, note in (("Pixel", "蓝色调淡"), ("动态取色", "系统取色调淡"), ("墨灰", "主题色和黑底太近，白色调淡"),
+                           ("液态玻璃", "主题色调淡，垫在图片背景上也看得出"), ("霓虹赛博", "主题色调淡，垫在图片背景上也看得出"),
+                           ("国风·天青", "主题色调淡，垫在图片背景上也看得出")):
+            st.pick_theme(d, name)
+            first_only(d, f"{name}：第一个候选垫着{note}的底色")
+            seen.append(name)
+    finally:
+        d.sh("cmd uimode night no")
+        st.pick_theme(d, "Material")
+    return f"{'、'.join(seen)}：只有第一个候选有底色；展开时表格里没有"
+
+
+@case("KB-128", base="B0-设置", mutates=True, visual=True)
+def kb128(d):
+    def after_space(note):
+        d.open_page("text")
+        d.clear()
+        d.type("nihao")
+        d.cands(want="你好")
+        d.space()
+        d.expect_field("你好")
+        time.sleep(1.0)
+        c = d.cands()
+        check(c, "「你好」后没有联想")
+        b = blocks(d)
+        d.shot("kb", note)
+        return c, b
+    c, off = after_space("关着空格上屏联想词：联想词都没有底色")
+    check(not any(off), f"关着时联想词有底色：{off[:6]}（{c[:6]}）")
+    d.open_settings()
+    d.goto("通用输入")
+    d.switch("空格上屏联想词", True)
+    try:
+        c, on = after_space("开着空格上屏联想词：空格会上屏的那个联想词有底色")
+        check(sum(on) == 1 and on.index(True) <= 1, f"开着时底色 {on[:6]}（{c[:6]}）")
+    finally:
+        d.open_settings()
+        d.goto("通用输入")
+        d.switch("空格上屏联想词", False)
+    return f"关着：联想 {c[:3]} 都没有底色；开着：第 {on.index(True) + 1} 个有"
+
+
+@case("KB-129", base="B0-设置", mutates=True, visual=True)
+def kb129(d):
+    home(d, "外观")
+    d.tap_text("大小与样式", scroll=False, after=1.0)
+    d.switch("首选加底色", False)
+    row = d.row("首选加底色")
+    told = [n.text for n in row.walk() if n.text] if row else []
+    check(any("按空格会上屏的那个候选" in t for t in told), f"说明是 {told}")
+    try:
+        d.open_page("text")
+        d.clear()
+        d.type("nihao")
+        d.cands(want="你好")
+        b = blocks(d)
+        d.shot("kb", "关掉首选加底色：第一个候选和别的一样没有底色")
+        check(not any(b), f"关掉后底色 {b[:6]}")
+    finally:
+        home(d, "外观")
+        d.tap_text("大小与样式", scroll=False, after=1.0)
+        d.switch("首选加底色", True)
+    first_only(d, "又打开：第一个候选有底色")
+    return f"说明「{told[-1]}」；关掉后没有底色，打开又有"
+
+
+case("KB-130", needs="jvm:BarLookTest.theBlockTakesTheCandidatesOwnShape、BarLookTest.theSampleBarDrawsTheBlock")(lambda d: None)
+
+
+@case("KB-131", base="B0-实体", visual=True)
+def kb131(d):
+    hk = script("17-hardware-keyboard")
+    hk.typ(d, "nihao")
+    s = d.screen()
+    c = hk.fcands(s)
+    check(c[:1] == ["你好"], f"小窗的候选 {c[:4]}")
+    d.shot("full", "实体键盘 nihao：小窗里第一个候选高亮，别的候选都没有底色")
+    hk.key(d, "ESC")
+    return f"小窗 {c[:3]}，第一个高亮（看图）"
