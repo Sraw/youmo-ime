@@ -72,11 +72,11 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     companion object : EssentialWindow.Key {
         /**
-         * Quick input types letters, which the zhuyin keyboards send none of (a symbol's own code); null
+         * Quick input types letters, which the zhuyin and stroke keyboards send none of (a symbol's own code); null
          * where [keyboard] types them itself.
          */
         fun quickInputStandIn(keyboard: String): String? = when (keyboard) {
-            ZhuyinKeyboard.NameNine, ZhuyinKeyboard.NameFull -> TextKeyboard.Name
+            ZhuyinKeyboard.NameNine, ZhuyinKeyboard.NameFull, StrokeKeyboard.Name -> TextKeyboard.Name
             else -> null
         }
 
@@ -281,6 +281,9 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     private fun stripHidden() = syllablesOwned(stripOwned, KawaiiBarComponent.showsStrip(spaceKeys.current?.uniqueName))
 
     val lettersShown get() = KeyboardNames.base(currentKeyboardName) == TextKeyboard.Name
+
+    // not letters (split and one-handed place it as the nine keys), yet its characters typed one by one are offered as a word
+    val wordKeysShown get() = lettersShown || KeyboardNames.base(currentKeyboardName) == StrokeKeyboard.Name
 
     var onLayoutShown: (() -> Unit)? = null
 
@@ -517,6 +520,7 @@ internal fun keyboardMakers(contextOf: () -> Context, themeOf: () -> Theme): Map
         T9Keyboard.ShuangpinPlainName to { c: String? -> T9Keyboard(contextOf(), themeOf(), shuangpin = true, semicolon = false, custom = c) },
         ZhuyinKeyboard.NameNine to { _: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = true) },
         ZhuyinKeyboard.NameFull to { _: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = false) },
+        StrokeKeyboard.Name to { _: String? -> StrokeKeyboard(contextOf(), themeOf()) },
         *NumberPad.entries.map { pad -> pad.layout to { c: String? -> NumberKeyboard(contextOf(), themeOf(), pad, c) } }.toTypedArray(),
     )
 }
@@ -539,6 +543,7 @@ internal fun nameOf(layout: ImKeyboards.Layout, scheme: ShuangpinScheme = Shuang
     ImKeyboards.Layout.ZHUYIN_NINE -> ZhuyinKeyboard.NameNine
     ImKeyboards.Layout.ZHUYIN_FULL -> ZhuyinKeyboard.NameFull
     ImKeyboards.Layout.ENGLISH_NINE -> T9Keyboard.EnglishName
+    ImKeyboards.Layout.STROKE -> StrokeKeyboard.Name
 }
 
 /**

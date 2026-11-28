@@ -61,6 +61,7 @@ class BuiltInLayouts(private val context: Context) : LayoutSource {
             "k18" to R.raw.scene_layout_k18,
             "zhuyin" to R.raw.scene_layout_zhuyin,
             "zhuyin-nine" to R.raw.scene_layout_zhuyin_nine,
+            "stroke" to R.raw.scene_layout_stroke,
             "grouped-bottom" to R.raw.scene_layout_grouped_bottom,
             "number" to R.raw.scene_layout_number,
             "nine" to R.raw.scene_layout_nine,

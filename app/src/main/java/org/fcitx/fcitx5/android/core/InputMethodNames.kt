@@ -28,6 +28,7 @@ object InputMethodNames {
         InputMethodCatalog.SHUANGPIN_KEYS14 to R.string.im_shuangpin_keys14,
         InputMethodCatalog.SHUANGPIN_NINE to R.string.im_shuangpin_nine,
         InputMethodCatalog.WUBI to R.string.im_wubi,
+        InputMethodCatalog.STROKE to R.string.im_stroke,
         "engine-cangjie" to R.string.im_cangjie,
         "engine-ziranma" to R.string.im_ziranma,
         "engine-erbi" to R.string.im_erbi,

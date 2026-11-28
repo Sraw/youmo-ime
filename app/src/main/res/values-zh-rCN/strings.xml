@@ -362,6 +362,16 @@
     <string name="a11y_key_space_with_ime">空格，%1$s</string>
     <string name="a11y_key_switch_language">切换语言</string>
     <string name="a11y_key_separator">分词</string>
+    <string name="a11y_key_stroke_h">横</string>
+    <string name="a11y_key_stroke_s">竖</string>
+    <string name="a11y_key_stroke_p">撇</string>
+    <string name="a11y_key_stroke_n">点</string>
+    <string name="a11y_key_stroke_z">折</string>
+    <string name="a11y_key_stroke_any">通配</string>
+    <string name="a11y_key_stroke_star">星号</string>
+    <string name="a11y_key_stroke_split">分词</string>
+    <string name="a11y_key_stroke_comma">顿号</string>
+    <string name="a11y_key_stroke_clear">重输</string>
     <string name="a11y_key_grouped">%1$s，%2$s</string>
     <string name="a11y_syllable">拼音 %1$s</string>
     <string name="a11y_key_number_pad">数字键盘</string>
@@ -634,6 +644,7 @@
     <string name="im_t9">拼音 · 九键</string>
     <string name="im_pinyin_keys">拼音 · 14 键</string>
     <string name="im_wubi">五笔</string>
+    <string name="im_stroke">笔画</string>
     <string name="im_cangjie">仓颉</string>
     <string name="im_ziranma">自然码</string>
     <string name="im_erbi">二笔</string>
@@ -1683,9 +1694,13 @@
     <string name="word_offer">记住：</string>
     <string name="word_offer_said">可以记住：%1$s，%2$s编码 %3$s</string>
     <string name="word_remembered">记住了『%1$s』：%2$s %3$s</string>
+    <string name="word_offer_said_mine">可以记住：%1$s，记成你的词</string>
+    <string name="word_remembered_mine">记住了『%1$s』，成了你的词</string>
     <string name="im_space_picks_prediction">空格上屏联想词</string>
     <string name="im_space_picks_prediction_summary">联想词显示时，按空格上屏第一个联想词。码表自动上屏后紧接的空格、刚上屏后马上按的空格，仍是空格</string>
     <string name="im_offer_words">逐字打出后给出组词</string>
     <string name="im_offer_words_summary">一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住</string>
+    <string name="im_stroke_order_by_use_summary">候选按你的选择排。关着时每个字的位置不变，适合靠位置盲打</string>
+    <string name="im_stroke_offer_words_summary">一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词，点了记成你的词，拼音里也能打</string>
     <string name="word_table_code_hint">码表里也能打这个词，编码按组词规则自动算，不用填</string>
 </resources>

@@ -361,6 +361,16 @@
     <string name="a11y_key_space_with_ime">空格鍵，%1$s</string>
     <string name="a11y_key_switch_language">切換語言</string>
     <string name="a11y_key_separator">分詞</string>
+    <string name="a11y_key_stroke_h">橫</string>
+    <string name="a11y_key_stroke_s">豎</string>
+    <string name="a11y_key_stroke_p">撇</string>
+    <string name="a11y_key_stroke_n">點</string>
+    <string name="a11y_key_stroke_z">折</string>
+    <string name="a11y_key_stroke_any">通配</string>
+    <string name="a11y_key_stroke_star">星號</string>
+    <string name="a11y_key_stroke_split">分詞</string>
+    <string name="a11y_key_stroke_comma">頓號</string>
+    <string name="a11y_key_stroke_clear">重輸</string>
     <string name="a11y_key_grouped">%1$s，%2$s</string>
     <string name="a11y_syllable">拼音 %1$s</string>
     <string name="a11y_key_number_pad">數字鍵盤</string>
@@ -634,6 +644,7 @@
     <string name="im_t9">拼音 · 九鍵</string>
     <string name="im_pinyin_keys">拼音 · 14 鍵</string>
     <string name="im_wubi">五筆</string>
+    <string name="im_stroke">筆畫</string>
     <string name="im_cangjie">倉頡</string>
     <string name="im_ziranma">自然碼</string>
     <string name="im_erbi">二筆</string>
@@ -1683,9 +1694,13 @@
     <string name="word_offer">記住：</string>
     <string name="word_offer_said">可以記住：%1$s，%2$s編碼 %3$s</string>
     <string name="word_remembered">記住了『%1$s』：%2$s %3$s</string>
+    <string name="word_offer_said_mine">可以記住：%1$s，記成你的詞</string>
+    <string name="word_remembered_mine">記住了『%1$s』，成了你的詞</string>
     <string name="im_space_picks_prediction">空格上屏聯想詞</string>
     <string name="im_space_picks_prediction_summary">聯想詞顯示時，按空格上屏第一個聯想詞。碼表自動上屏後緊接的空格、剛上屏後馬上按的空格，仍是空格</string>
     <string name="im_offer_words">逐字打出後給出組詞</string>
     <string name="im_offer_words_summary">一個字一個字打出 2～4 個字後停一下，鍵盤上方給出連起來的詞和它的編碼，點了才記住</string>
+    <string name="im_stroke_order_by_use_summary">候選按你的選擇排。關著時每個字的位置不變，適合靠位置盲打</string>
+    <string name="im_stroke_offer_words_summary">一個字一個字打出 2～4 個字後停一下，鍵盤上方給出連起來的詞，點了記成你的詞，拼音裡也能打</string>
     <string name="word_table_code_hint">碼表裡也能打這個詞，編碼按組詞規則自動算，不用填</string>
 </resources>
