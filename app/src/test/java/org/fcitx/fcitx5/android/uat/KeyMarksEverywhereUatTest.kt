@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
+import org.fcitx.fcitx5.android.input.keyboard.commandMarkTexts
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
@@ -28,6 +29,7 @@ import org.fcitx.fcitx5.android.scene.Icons
 import org.fcitx.fcitx5.android.scene.engine.TextMetrics
 import org.fcitx.fcitx5.android.scene.Box
 import org.fcitx.fcitx5.android.scene.Op
+import org.fcitx.fcitx5.android.scene.engine.Content
 import org.fcitx.fcitx5.android.scene.Shape
 import org.fcitx.fcitx5.android.scene.engine.toInk
 import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield
@@ -37,7 +39,12 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -144,6 +151,12 @@ class KeyMarksEverywhereUatTest {
         const val GAP_DP = 1.0
         const val HALF_PX = 0.5
 
+        // Drawn.markAt's hair more
+        const val SQUEEZE_SLACK = 0.01
+
+        // upright with every command's way its name, as measured; more means names crowd symbols out where they did not
+        const val LET_GO_FOR_NAMES = 206
+
         fun compact(p: Local) {
             p.set(AppPrefs.getInstance().keyboard.keyboardHeightPercent, 20)
             p.set(AppPrefs.getInstance().keyboard.keyboardHeightPercentLandscape, 34)
@@ -204,7 +217,7 @@ class KeyMarksEverywhereUatTest {
         val edge = KeyMarkYield.Edge(face.toInk(), radii, MARK_EDGE_DP * dp + line, line)
         val room = KeyMarkYield.Ink(face.left + 2 * dp, face.top + dp, face.right - 2 * dp, face.bottom - dp)
         val others = d.filter { it.first != "label" && it.first != "symbol" }.map { (_, r) ->
-            KeyMarkYield.Mark(KeyMarkYield.Ink(r.left.toDouble(), r.top.toDouble(), r.right.toDouble(), r.bottom.toDouble()), KeyMarks.shortcutSlot(shortcutAt) ?: KeyMarks.Slot.Bottom)
+            KeyMarkYield.Mark(KeyMarkYield.Ink(r.left.toDouble(), r.top.toDouble(), r.right.toDouble(), r.bottom.toDouble()), KeyMarks.shortcutSlot(shortcutAt) ?: KeyMarks.Slot.Bottom, user = userShortcuts)
         }
         val size = if (least) nominal * KeyMarkYield.MIN_MARK_SCALE else drawn.size
         fun stays(f: Double): Boolean {
@@ -241,6 +254,11 @@ class KeyMarksEverywhereUatTest {
         val name = k.label.ifEmpty { k.description }
         for (i in d.indices) for (j in i + 1 until d.size) {
             assertTrue("$case key $name: ${d[i]} meets ${d[j]}", !RectF.intersects(d[i].second, d[j].second))
+        }
+        if (userShortcuts) {
+            k.node.ops(false).filterIsInstance<Op.Text>().filter { it.text in names && it.text != k.label }.forEach {
+                assertTrue("$case key $name: ${it.text} squeezed to ${it.scaleX}", it.scaleX >= Content.LEAST_NAME_SQUEEZE - SQUEEZE_SLACK)
+            }
         }
         val symbol = k.alt
         if (symbols && symbol != null && d.none { it.first == "symbol" }) {
@@ -326,6 +344,7 @@ class KeyMarksEverywhereUatTest {
     @Config(qualifiers = "w393dp-h851dp-port-440dpi")
     fun noKeyDrawsTwoThingsOverEachOtherUpright() {
         each(upright)
+        assertEquals("corner symbols left out", 0, dropped.size)
     }
 
     @Test
@@ -333,6 +352,42 @@ class KeyMarksEverywhereUatTest {
     @Config(qualifiers = "w851dp-h393dp-land-440dpi")
     fun noKeyDrawsTwoThingsOverEachOtherTurned() {
         each(turned)
+        assertEquals("corner symbols left out", 0, dropped.size)
+    }
+
+    // a set way's mark is kept before a built-in symbol, so the symbol may give way to it where it would fit beside an icon
+    private var userShortcuts = false
+
+    private val names by lazy { commandMarkTexts(FcitxApplication.getInstance()).values.toSet() }
+
+    // every command's way drawn as its name: the built-in ones, and two long names where a key had none
+    private fun commandsAsText() {
+        userShortcuts = true
+        var s = SwipeSlots.Default
+        for (name in KeyShortcutPages.all.flatMap { it.names }) for (up in listOf(true, false)) {
+            (s.resolve(name, up) as? SwipeSlot.Command)?.let { s = s.with(name, up, it.copy(asText = true)) }
+        }
+        s = s.with("full/q", false, SwipeSlot.Command(KeyCommand.ChooseInputMethod, asText = true))
+            .with("full/w", false, SwipeSlot.Command(KeyCommand.SelectToStart, asText = true))
+        prefs.set(AppPrefs.getInstance().internal.keySwipes, s.serialize())
+    }
+
+    @Test
+    @Uat("KB-121")
+    @Config(qualifiers = "w393dp-h851dp-port-440dpi")
+    fun commandsDrawnAsTextOverNothingUpright() {
+        commandsAsText()
+        each(upright)
+        assertTrue("corner symbols let go for names: ${dropped.size}, measured $LET_GO_FOR_NAMES", dropped.size <= LET_GO_FOR_NAMES)
+    }
+
+    @Test
+    @Uat("KB-121")
+    @Config(qualifiers = "w851dp-h393dp-land-440dpi")
+    fun commandsDrawnAsTextOverNothingTurned() {
+        commandsAsText()
+        each(turned)
+        assertEquals("corner symbols left out", 0, dropped.size)
     }
 
     // Not walked at a larger font size: the keys are sized in dp; as a third test here it took the full run's JVM past its 3 GB

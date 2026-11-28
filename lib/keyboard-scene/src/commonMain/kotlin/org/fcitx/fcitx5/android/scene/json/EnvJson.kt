@@ -152,12 +152,14 @@ object EnvJson {
         val icon = m.nullableString("icon", null)
         val text = m.nullableString("text", null)
         val symbol = m.nullableString("symbol", null)
+        val sign = m.nullableString("sign", null)
         m.done()
         val given = listOfNotNull(icon, text, symbol)
         return when {
-            given.size > 1 -> throw EnvException(m.line, "a mark is {\"icon\": name}, {\"text\": text}, {\"symbol\": text} or {}")
+            given.size > 1 || sign != null && text == null ->
+                throw EnvException(m.line, "a mark is {\"icon\": name}, {\"text\": text, \"sign\": icon name}, {\"symbol\": text} or {}")
             icon != null -> MarkContent.Icon(icon)
-            text != null -> MarkContent.Text(text)
+            text != null -> MarkContent.Text(text, sign = sign?.let(MarkContent::Icon) ?: MarkContent.Text.SIGN)
             symbol != null -> MarkContent.Symbol(symbol)
             else -> MarkContent.Empty
         }

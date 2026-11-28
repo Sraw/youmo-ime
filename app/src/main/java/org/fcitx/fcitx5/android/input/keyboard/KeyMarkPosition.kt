@@ -4,9 +4,11 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
+import android.content.Context
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceEnum
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
@@ -46,4 +48,16 @@ internal fun firstShown(): Boolean {
         slots.keys.any { slots.resolve(it, up) == SwipeSlot.First }
     return (ways.up && spots.symbol != KeyMarks.At.None && firstThere(true)) ||
         (ways.down && spots.shortcut != KeyMarks.At.None && firstThere(false))
+}
+
+// SwipeFates reads it off the main thread: a pair swapped whole, at worst made twice
+@Volatile
+private var commandTextsMade: Pair<String, Map<KeyCommand, String>>? = null
+
+/** One map while the language stays: KeyState compares it on every key's resolve. A command with no name keeps its icon. */
+internal fun commandMarkTexts(ctx: Context): Map<KeyCommand, String> {
+    val locales = ctx.resources.configuration.locales.toLanguageTags()
+    commandTextsMade?.takeIf { it.first == locales }?.let { return it.second }
+    return KeyCommand.entries.associateWith { ctx.getString(KeyShortcutLooks.of(it).mark) }.filterValues { it.isNotEmpty() }
+        .also { commandTextsMade = locales to it }
 }

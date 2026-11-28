@@ -54,7 +54,8 @@ object DefaultMarks {
         val value = when (mark) {
             is MarkContent.Icon -> "{\"icon\": ${quote(mark.name)}}"
             is MarkContent.Symbol -> "{\"symbol\": ${quote(mark.text)}}"
-            is MarkContent.Text -> "{\"text\": ${quote(mark.text)}}"
+            is MarkContent.Text -> "{\"text\": ${quote(mark.text)}" +
+                (if (mark.sign == MarkContent.Text.SIGN) "" else ", \"sign\": ${quote(mark.sign.name)}") + "}"
             MarkContent.Empty -> "{}"
         }
         "  ${quote(name)}: $value"

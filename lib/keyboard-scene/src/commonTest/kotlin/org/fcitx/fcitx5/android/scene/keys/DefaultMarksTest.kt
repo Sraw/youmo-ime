@@ -72,6 +72,9 @@ class DefaultMarksTest {
         val marks = marks("k18")
         val env = EnvJson.read("""{"width": 1080, "height": 700, "density": 2.625, "marks": ${DefaultMarks.json(marks)}}""").ok()
         assertEquals(marks, env.marks.shortcuts)
+        val named = mapOf("full/c:down" to MarkContent.Text("复制", sign = MarkContent.Icon("content-copy")), "full/q:down" to MarkContent.Text("现在…"))
+        val read = EnvJson.read("""{"width": 1080, "height": 700, "density": 2.625, "marks": ${DefaultMarks.json(named)}}""").ok()
+        assertEquals(named, read.marks.shortcuts, "a command's name keeps its icon")
     }
 
     @Test

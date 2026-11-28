@@ -788,3 +788,38 @@
 - **操作**：打 a；在 g 键正中按下，快快地往右滑到 h 上松手（离按下处 0.9 个键，抬手处出了 g 的右边）。清空，打 a；在 g 上往右滑过 1.2 个键（到 j 上）松手。清空，打 a；在回车键正中按下，往左滑一个键宽松手（出了回车的左边半个键）。
 - **预期**：第一次拼音行和「打 ag」一样，不是 ah；第二次什么也不打，拼音行还是 `a`；回车那次不上屏、不换行，拼音行还是 `a`、框里是空的。上滑、下滑都关掉时，字母键这样滑出不到一个键远也照样打出按下的字母（ST-15 里滑出超过一个键远才是取消）。
 - **JVM**：`BaseKeyboardTest.aLetterRolledOffItsKeyTypesItTillAKeyAway`（g 往右 0.9 个键打出 g，1.2 个键什么也不打，回车滑出半个键什么也不发；抬手处之前有没有移动事件都一样，和设备上的 `input motionevent` 一样只发抬手的也测）、`BaseKeyboardTest.aFunctionKeyLiftedJustPastItsEdgeStillTaps`（回车抬手在键边外 4 dp 以内照样算点）、`BaseKeyboardTest.aLetterLooksPressedTillAKeyAway`（上下滑开着关着，0.9 个键还显示按下，1.2 个键不再按下、气泡收起）、`FastTypingTest.fourteenKeysAFingerRolledOffWhileTheOtherIsDownIsMeasuredFromItsOwnDown`（14 键 UI 两指叠按，先按的滑出时按它自己的落点量）、`BaseKeyboardTest.withSwipingOffALetterRolledOffItsKeyStillTypesIt`（上下滑都关掉时也一样）、`NeighbourTouchTest.aTapRolledOffItsKeyGoesWithWhereItCameDown`（全键盘 g、14 键按在右边 0.3 处滑出键，落点还是按下的 0.3，14 键照样按半边纠错）；设备上跑（真的触屏事件，`input motionevent`）。
+
+### KB-119 [P1] 快捷键勾「显示成文字」：键上画命令的短名，不画图标
+<!-- dev/design/070-swipe-text -->
+- **前提**：B0；**按键 → 按键字符和快捷键** 里点 c，**下滑** 卡片（快捷键：复制）勾上 **显示成文字**，确定；同样给 v（粘贴）、z（撤销）、x（剪切）、a（全选）的下滑勾上；**九键** 卡片里 2（复制）、8（粘贴）的下滑也勾上。
+- **操作**：回测试页看全键盘；换成九键看 2、8、9；**外观 → 大小与样式** 的 **键盘高度** 选「紧凑」再看全键盘。
+- **预期**：c、v、z、x、a 的左上角（下滑图标位置的默认）画「复制」「粘贴」「撤销」「剪切」「全选」，颜色、字体和别的快捷键一样，不再画图标；九键 2、8 画「复制」「粘贴」；没勾的键（全键盘的 y、九键的 9）照旧画图标。字清楚，不和字母、右上的小字叠在一起；紧凑时字小一号，放不下的画回图标。下滑照样复制、粘贴。
+- **JVM**：`CommandTextMarksUatTest.aCommandSetAsTextDrawsItsNameTheOthersTheirIcons`（c 画「复制」没有图标、q 设了粘贴画「粘贴」、没设的 v 照旧画图标）；keyboard-scene `CommandTextMarksTest.aCommandsNameIsDrawnWhereItsIconWas`；设备上 `uat.py run KB-119` 截全键盘、九键、紧凑三张图看字清不清楚、叠没叠。
+
+### KB-120 [P2] 短名放不下：画回这个命令的图标
+<!-- dev/design/070-swipe-text -->
+- **前提**：B0；q 的下滑设成 **选输入法**、勾 **显示成文字**；**键盘高度** 紧凑，**下滑图标位置** 底部，键盘样式单手。
+- **操作**：回测试页看 q；再到 **按键字符和快捷键** 点 q 看下滑卡片最下面。
+- **预期**：画不下「输入法」时画选输入法的图标（不是「短文字」的两条线），不挪到别的角；卡片下面写「画不下，键上显示为图标」。短名要压到不足原宽 65% 时也画图标：悬浮键盘上的「输入法」、界面英文时单手键盘上的「Paste」（标准键盘上这两个照样画字）。
+- **JVM**：keyboard-scene `CommandTextMarksTest.aNameWithNoRoomIsTheCommandsIcon`（放不下的名字画成命令自己的图标，fate 是 Sign）、`CommandTextMarksTest.aNameSqueezedPastReadingIsTheCommandsIcon`；app `CommandTextMarksUatTest.aNameSqueezedPastReadingIsTheCommandsIcon`、`CommandTextMarksUatTest.aChineseNameSqueezedPastReadingIsTheIconToo`（Roboto 量）；设备上不跑。
+
+### KB-121 [P1] 所有命令都显示成文字：哪个键盘、哪种位置都不叠
+<!-- dev/design/070-swipe-text -->
+- **前提**：B0；所有键（字母键的快捷键、退格的清除和恢复、空格的编辑菜单）的命令槽都勾 **显示成文字**，q、w 的下滑再设成 **选输入法**、**选中至文首** 并勾上。
+- **操作**：两个图标位置走遍所有能选的组合，每种键盘（全键盘、九键、14/18 键、双拼九键、英文九键、大千、注音九键、五笔、数字键盘、符号页）在标准、紧凑、悬浮、单手、紧凑单手、横屏、横屏紧凑下看。
+- **预期**：没有一个键上两样东西叠在一起（字母、小字、短名、图标）；放不下时键角小字让给短名（你设的先画，和设成文字的槽一样），能放下时不让；竖屏让出的不超过当时量的处数，横屏一处不让。
+- **JVM**：`KeyMarksEverywhereUatTest.commandsDrawnAsTextOverNothingUpright`、`KeyMarksEverywhereUatTest.commandsDrawnAsTextOverNothingTurned`（和 KB-67 同一套量法）；设备上不跑。
+
+### KB-122 [P2] 功能键也能显示成文字
+<!-- dev/design/070-swipe-text -->
+- **前提**：B0；**按键字符和快捷键 → 功能键** 点退格，**上滑**（清除）勾 **显示成文字**。
+- **操作**：回测试页看退格键。
+- **预期**：退格右上画「清除」，左上照旧是恢复的图标（没勾）；上滑照样清除。
+- **JVM**：`CommandTextMarksUatTest.aFunctionKeysCommandAsTextToo`；ime-core `KeyResolverTest.aCommandDrawnAsTextIsItsShortNameItsIconWhereNoneIsKnown`；设备上不跑。
+
+### KB-123 [P2] 九键的命令也能显示成文字
+<!-- dev/design/070-swipe-text -->
+- **前提**：B0-九键；**按键字符和快捷键 → 九键** 点 2，**下滑**（复制）勾 **显示成文字**。
+- **操作**：回测试页看 2。
+- **预期**：2 上画「复制」，没有复制的图标。
+- **JVM**：`CommandTextMarksUatTest.theNineKeysDrawTheNameToo`；设备上的样子见 KB-119。
