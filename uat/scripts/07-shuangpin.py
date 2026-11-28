@@ -1,6 +1,8 @@
 """uat/07-shuangpin.md (B0-双拼). The .md is the source of truth; each function follows its case's
 前提/操作/预期."""
 
+import time
+
 from uat import case, check, choose, first, gear, grouped_keys, keys_at, script
 
 
@@ -407,15 +409,24 @@ def sp80(d):
     d.clear()
     capital_u(d)
     d.type("niuniuniu")
-    full = d.cands()
-    d.shot("kb", "自然码 ⇧u niuniuniu（全拼部件）：候选有「犇」")
+    full, full_row = d.cands(), d.preedit()
+    d.shot("kb", "自然码 ⇧u niuniuniu（全拼部件）：首选「犇」，编码行按全拼 U niu niu niu")
+    d.clear()
+    script("02-keyboard").hold_pick(d, d.keys(refresh=True)["u"], "U", shot="长按 u：弹出里有 U")
+    held = d.preedit()
+    d.type("nqnqnq")
+    held_row, held_c = d.preedit(), d.cands()
+    d.shot("kb", "长按 u 选 U 再 nqnqnq：和 ⇧u 一样出「犇」")
     d.clear()
     check(row_u == "U", f"⇧u 后编码行是「{row_u}」")
     check(row == "U niu niu niu", f"编码行是「{row}」")
     check(first(c) == "犇", f"Unqnqnq 的候选 {c[:6]}")
     check(t == "犇", f"点「犇」后框里是「{t}」")
     check("犇" in full, f"Uniuniuniu 的候选 {full[:6]}")
-    return f"编码行「{row}」，候选 {c[:3]}→「{t}」；全拼部件 {full[:3]}"
+    check(full_row == "U niu niu niu", f"Uniuniuniu 的编码行是「{full_row}」")
+    check(held == "U", f"长按 u 选 U 后编码行是「{held}」")
+    check(held_row == "U niu niu niu" and "犇" in held_c, f"长按 U 再 nqnqnq：编码行「{held_row}」，候选 {held_c[:6]}")
+    return f"编码行「{row}」，候选 {c[:3]}→「{t}」；全拼部件 {full[:3]}；长按 U {held_c[:3]}"
 
 
 @case("SP-81", base="B0-双拼", mutates=True)
@@ -431,7 +442,21 @@ def sp81(d):
     d.clear()
     check("U盘" in c, f"Upj 的候选 {c[:8]}")
     check(t == "U盘", f"点「U盘」后框里是「{t}」")
-    return f"候选 {c[:4]}→「{t}」"
+    capital_u(d)
+    # the letters' long press has the digit (w 2, e 3)
+    hold = script("02-keyboard").hold_pick
+    hold(d, d.keys(refresh=True)["w"], "2")
+    hold(d, d.keys(refresh=True)["e"], "3")
+    digits, digits_row = d.field_text(), d.preedit()
+    d.shot("kb", "⇧u 再长按 w、e 打 2 3：U 和数字一起上屏，不卡在编码行")
+    d.clear()
+    capital_u(d)
+    d.space()
+    spaced, spaced_row = d.field_text(), d.preedit()
+    d.clear()
+    check(digits == "U23" and not digits_row, f"⇧u 23 后框里是「{digits}」，编码行「{digits_row}」")
+    check(spaced == "U " and not spaced_row, f"⇧u 空格后框里是「{spaced}」，编码行「{spaced_row}」")
+    return f"候选 {c[:4]}→「{t}」；U23→「{digits}」；U 空格→「{spaced}」"
 
 
 @case("SP-82", base="B0-双拼", mutates=True)
@@ -453,6 +478,18 @@ def sp82(d):
 
 @case("SP-85", base="B0-双拼", mutates=True)
 def sp85(d):
+    d.open_page("text")
+    d.switch_im("双拼")
+    # ⇧ tapped twice: Caps Lock, its U the app's
+    sh = d.keys(refresh=True)["shift"]
+    d.touch(("down", *sh), ("up", *sh), ("sleep", 0.1), ("down", *sh), ("up", *sh))
+    time.sleep(0.8)
+    d.type("u")
+    locked, locked_row = d.field_text(), d.preedit()
+    d.shot("kb", "⇧ 点两下锁定大写，再按 u：框里直接是 U，不拆字")
+    d.tap(d.keys(refresh=True)["shift"], 0.8)
+    d.clear()
+    check(locked == "U" and locked_row in ("", "双"), f"大写锁定按 u 后框里是「{locked}」，编码行「{locked_row}」")
     gear(d, "双拼")
     d.switch("拆字", False)
     d.open_page("text")
@@ -467,4 +504,4 @@ def sp85(d):
     # 「双」 is the row's input-method mark after a switch, nothing typed
     check(t == "U" and row_u in ("", "双"), f"⇧u 后框里是「{t}」，编码行「{row_u}」")
     check(row == "ni", f"接着 ni 的编码行是「{row}」")
-    return f"框里「{t}」；ni 编码行「{row}」"
+    return f"大写锁定「{locked}」；关掉后框里「{t}」；ni 编码行「{row}」"
