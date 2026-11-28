@@ -73,6 +73,16 @@ class StrokeSessionPerfTest {
     }
 
     @Test
+    fun theWordBucketsAreMadeWithoutAnObjectAWord() {
+        val made = StrokeWords(strokes, words.size, words::get, { -2f - log10(1f + it) })
+        val bytes = allocated()
+        made.build()
+        val most = allocated() - bytes
+        println("word buckets: ${most / 1024} KB allocated")
+        assertTrue("$most bytes for the buckets", most < BUILD_BYTES)
+    }
+
+    @Test
     fun aKeyAllocatesLittleEvenForAFirstStrokeOrWildcards() {
         for (keys in listOf("h", "n", "h*", "h*z", "h**zz", "h****z", "hs*pn", "h'h", "hs'hs", "h'*z", "h'**zz", "h'*'p", "h'", "hs'") + whole) {
             var most = 0L
@@ -106,5 +116,6 @@ class StrokeSessionPerfTest {
         const val NANOS_PER_MICRO = 1000L
         const val OWN = 10_000
         const val KEY_BYTES = 2L * 1024 * 1024
+        const val BUILD_BYTES = 20L * 1024 * 1024
     }
 }

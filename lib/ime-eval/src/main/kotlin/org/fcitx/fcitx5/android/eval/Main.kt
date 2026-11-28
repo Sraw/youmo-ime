@@ -830,9 +830,13 @@ private fun strokeInput(dataPath: String, strokePath: String, setPath: String, l
     val split = { text: String -> if ("split" in o) dictionaryWords(text) { data.wordIndex.find(it) >= 0 } else emptyList() }
     val run = StrokeInputRun(session, order, split)
     // made at the first 分词 in the app: timed alone, then out of every key's
+    val threads = java.lang.management.ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
+    val bytes = threads.getThreadAllocatedBytes(Thread.currentThread().id)
     val from = System.nanoTime()
     val made = words.build()
-    out.appendLine("word buckets: %d words in %.0f ms".format(Locale.ROOT, made, (System.nanoTime() - from) / 1e6))
+    val took = (System.nanoTime() - from) / 1e6
+    val mb = (threads.getThreadAllocatedBytes(Thread.currentThread().id) - bytes) / 1e6
+    out.appendLine("word buckets: %d words in %.0f ms, %.0f MB allocated".format(Locale.ROOT, made, took, mb))
     for (keys in StrokeInputRun.PROBES) {
         val each = run.probe(keys).sorted()
         out.appendLine("probe %-6s p50 %.2f ms  p95 %.2f ms".format(Locale.ROOT, keys, (Metrics.percentile(each, 50) ?: 0) / 1000.0, (Metrics.percentile(each, 95) ?: 0) / 1000.0))

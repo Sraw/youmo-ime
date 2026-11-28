@@ -119,10 +119,17 @@ class StrokeWords(
     private val strokes: Strokes,
     private val count: Int,
     private val text: (Int) -> String,
-    private val score: (Int) -> Float,
-    private val length: (Int) -> Int = { text(it).length },
-    private val charAt: (id: Int, at: Int) -> Char = { id, at -> text(id)[at] },
+    private val score: Score,
+    private val length: Length = Length { text(it).length },
+    private val charAt: CharAt = CharAt { id, at -> text(id)[at] },
 ) {
+    // not function types: a word walk calls these for each word and character it looks at, and those box
+    fun interface Score { operator fun invoke(id: Int): Float }
+
+    fun interface Length { operator fun invoke(id: Int): Int }
+
+    fun interface CharAt { operator fun invoke(id: Int, at: Int): Char }
+
     private class Buckets(val start: IntArray, val ids: IntArray, val byFirst: IntArray)
 
     private val bucketsMade = lazy { made() }
