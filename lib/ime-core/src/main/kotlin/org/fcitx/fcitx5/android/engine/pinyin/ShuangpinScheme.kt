@@ -82,8 +82,10 @@ class ShuangpinScheme(keys: String, val zero: String, syllables: String = "") {
 
     internal fun initialKeys(init: String): String {
         val mapped = initials[init].orEmpty()
-        // libime reads a letter as its own initial even when it also types another
-        return if (init.length == 1 && init !in mapped) mapped + init else mapped
+        // libime reads a letter as its own initial even when it also types another; not where another initial
+        // took it and this one moved (乱序17's c is ch, c itself on f)
+        val own = init.length == 1 && init !in mapped && (mapped.isEmpty() || initials.values.none { init[0] in it })
+        return if (own) mapped + init else mapped
     }
 
     internal fun finalKeys(fin: String): String = finals[fin] ?: if (fin.length == 1) fin else ""
@@ -119,6 +121,14 @@ class ShuangpinScheme(keys: String, val zero: String, syllables: String = "") {
                 "un=z iang=x uang=x in=c v=v ui=v ve=b ian=n ei=m ou=s iao=p uo=o",
             "",
             "a=aa ai=ai an=an an=aj ang=ay ao=ao ao=ad e=ue ei=ui en=en eng=uf er=er o=oo ou=ou",
+        )
+
+        // 新17键乱序双拼 as Baidu's custom 双拼 table has it, typed on its own 17 keys; q leads initial-less syllables
+        val LUAN17 = ShuangpinScheme(
+            "ch=c c=f k=j p=h r=n sh=s s=m zh=z z=w uang=q ian=q iang=c ui=c ang=z iao=z iong=b ao=b eng=y ing=y " +
+                "ong=t er=t ie=m uo=m uai=x uan=x o=x v=x ai=l ue=l ve=l an=n ei=g un=g en=s in=s ua=h ia=h a=h " +
+                "iu=f ou=f e=w i=j u=d",
+            "q",
         )
     }
 }

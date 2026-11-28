@@ -17,15 +17,16 @@ object ShuangpinSet {
         "ms" to ShuangpinScheme.MICROSOFT,
         "xiaohe" to ShuangpinScheme.XIAOHE,
         "shoudao" to ShuangpinScheme.SHOUDAO,
+        "luan17" to ShuangpinScheme.LUAN17,
     )
 
     /** The grouped keyboards a set is typed on, `shuangpin --keys`: the 18 keys', the 14 keys' or the nine keys'. */
     val KEYS = mapOf("18" to NineKeyLetters.G18, "14" to NineKeyLetters.G14, "nine" to NineKeyLetters.NINE_SP)
 
-    /** The schemes on a grouped keyboard: each of [SCHEMES] with `-18`, `-14` or `-nine`, no `-14` where the app has none. */
+    /** The schemes on a grouped keyboard: each of [SCHEMES] with `-18`, `-14` or `-nine`, none the app has not (微软's 14, any of 乱序17's). */
     val GROUPED: Map<String, Pair<ShuangpinScheme, NineKeyLetters>> =
         SCHEMES.flatMap { (name, scheme) -> KEYS.map { (k, letters) -> "$name-$k" to (scheme to letters) } }.toMap()
-            .filterValues { (scheme, letters) -> letters != NineKeyLetters.G14 || ImKeyboards.has14(scheme) }
+            .filterValues { (scheme, letters) -> !ImKeyboards.ownKeyboard(scheme) && (letters != NineKeyLetters.G14 || ImKeyboards.has14(scheme)) }
 
     /** [samples] typed in [scheme], on [keys] if given; there a sample with a Latin letter is left out. */
     fun convert(samples: List<Sample>, scheme: ShuangpinScheme, keys: NineKeyLetters? = null): List<Sample> = samples.mapNotNull { sample ->

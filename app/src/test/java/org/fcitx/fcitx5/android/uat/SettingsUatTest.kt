@@ -393,7 +393,7 @@ class SettingsUatTest {
         activity
         im(InputMethodCatalog.SHUANGPIN)
         assertEquals(
-            listOf(R.string.shuangpin_ziranma, R.string.shuangpin_ms, R.string.shuangpin_xiaohe, R.string.shuangpin_shoudao).map(::s),
+            listOf(R.string.shuangpin_ziranma, R.string.shuangpin_ms, R.string.shuangpin_xiaohe, R.string.shuangpin_shoudao, R.string.shuangpin_luan17).map(::s),
             listed(R.string.im_shuangpin_scheme).entries.map { it.toString() },
         )
     }

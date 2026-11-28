@@ -804,7 +804,11 @@ setting either: it reads the codes.
   (dev/design/070-shuangpin-schemes.md), from its public key table, not libime's. Its initial-less
   syllables are written out (`ShuangpinScheme`'s third argument: `ay` ang, `ue` e, `uf` eng; `aj`, `ad` taken
   too), as no rule of libime's makes them; its K is en and ia, so `dk` reads den and dia, the code table holding
-  both as any code does. The option's default is 小鹤 (`EngineOptions`;
+  both as any code does. 乱序17 `Luan17` too (百度's 新17键乱序双拼, every published copy of its table alike): two
+  initials a key (p on H, k on J, r on N, s on M, z on W, c on F, ch/zh/sh on C/Z/S), `q` leading the initial-less;
+  `initialKeys` no longer reads a letter as its own initial where another initial took that letter (its C reads ch
+  alone; 自然码's, 微软's, 小鹤's, 首道's initials read as before, a test comparing each). It is typed on its own
+  keyboard only (`ImKeyboards.ownKeyboard`, specs/app.md). The option's default is 小鹤 (`EngineOptions`;
   `EngineSettings`' own stays 自然码, the engine's tests'), so a new install, direct boot and a value
   reset get 小鹤 with nothing written. `SchemeMigration.settle`, run by `EngineOptions.load` at every
   read (startup, the module files read again, so a restore too): on an upgrade (`KotlinHost.loadOptions`:

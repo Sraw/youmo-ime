@@ -289,3 +289,87 @@ def sp75(d):
     check(row == "ni hd", f"编码行是「{row}」")
     check("你好" in c[:5], f"BN IO H SD 的候选 {c[:8]}")
     return f"编码行「{row}」，候选 {c[:3]}"
+
+
+def luan17(d):
+    gear(d, "双拼")
+    choose(d, "双拼方案", "乱序17")
+    d.open_page("text")
+    d.switch_im("双拼")
+
+
+LUAN17_ROWS = ["h s z b x m", "l d y w j n", "c q g f t"]
+
+
+@case("SP-76", base="B0-双拼", mutates=True)
+def sp76(d):
+    luan17(d)
+    kb = d.need_keyboard()
+    d.shot("kb", "乱序17 的 17 键键盘：HP Sh Zh B X MS / L D Y WZ JK NR / Ch Q G CF T ⌫，键上两行字")
+    faces = {n.key: [m.text for m in n.walk() if m.text] for n in kb.walk() if n.clickable and n.key}
+    want = {"h": "HP\na ia ua", "q": "Q\n零 ian uang", "x": "X\no uai uan ü", "d": "D\nu"}
+    got = {k: (faces.get(k) or [""])[0] for k in want}
+    rows = [[faces.get(k) is not None for k in r.split()] for r in LUAN17_ROWS]
+    ys = {n.key: n.c for n in kb.walk() if n.clickable and n.key}
+    check(all(all(r) for r in rows), f"键盘上缺键：{sorted(faces)}")
+    check(got == want, f"键面 {got}")
+    check([ys[r.split()[0]][1] for r in LUAN17_ROWS] == sorted(ys[r.split()[0]][1] for r in LUAN17_ROWS)
+          and len({ys[k][1] for k in LUAN17_ROWS[0].split()}) == 1, "三行、每行在一条线上")
+    check(ys["backspace"][1] == ys["c"][1] and ys["backspace"][0] > ys["t"][0], "⌫ 在第三行最右")
+    for gone in ("shift", "apostrophe", "a", "e", "r", "u", "i", "o", "p", "k", "v"):
+        check(gone not in faces, f"不该有的键 {gone}")
+    return f"17 键齐全，键面 {got['h']!r} {got['q']!r}"
+
+
+@case("SP-77", base="B0-双拼", mutates=True)
+def sp77(d):
+    luan17(d)
+    d.type("njhb")
+    c = d.cands()
+    d.shot("kb", "乱序17 NJHB：首选「你好」")
+    d.pick("你好")
+    t = d.field_text()
+    d.clear()
+    d.type("ztgm")
+    zg = d.cands()
+    d.clear()
+    d.type("hh")
+    hh = d.all_cands(pages=2)
+    d.shot("kb", "乱序17 HH：hua pa ha 都读，有「花」「怕」")
+    d.clear()
+    d.type("ql")
+    ai = d.cands()
+    d.clear()
+    check(first(c) == "你好", f"njhb 的候选 {c[:6]}")
+    check(t == "你好", f"点「你好」后框里是「{t}」")
+    check(first(zg) == "中国", f"ztgm 的候选 {zg[:6]}")
+    check("花" in hh and "怕" in hh, f"hh 的候选 {hh[:24]}")
+    check("爱" in ai, f"ql 的候选 {ai[:8]}")
+    return f"njhb {c[:3]}→「{t}」；ztgm {zg[:3]}；hh 有花、怕；ql {ai[:3]}"
+
+
+@case("SP-78", base="B0-双拼", mutates=True)
+def sp78(d):
+    gear(d, "双拼")
+    choose(d, "双拼方案", "乱序17")
+    row = d.row("键盘")
+    d.shot("app", "乱序17 下双拼设置没有「键盘」一行")
+    d.open_page("text")
+    d.switch_im("双拼")
+    tb = script("05-toolbar")
+    tb.status_panel(d)
+    panel = d.screen().texts("ime")
+    d.shot("kb", "乱序17 下 ⋯ 里没有「键盘」")
+    d.back(0.8)
+    gear(d, "双拼")
+    choose(d, "双拼方案", "小鹤")
+    back = d.summary("键盘")
+    d.open_page("text")
+    d.switch_im("双拼")
+    k = d.keys(refresh=True)
+    d.shot("kb", "改回小鹤：键盘一行回来是全键盘，键盘是 26 键")
+    check(row is None, "乱序17 下设置里还有「键盘」一行")
+    check("键盘" not in panel, f"⋯ 里 {panel}")
+    check(back is not None and back.startswith("全键盘"), f"改回小鹤后「键盘」是「{back}」")
+    check(all(ch in k for ch in "aeiou"), f"改回小鹤后键盘 {sorted(k)[:30]}")
+    return f"乱序17 无键盘一行、⋯ 无键盘；改回小鹤「{back}」"

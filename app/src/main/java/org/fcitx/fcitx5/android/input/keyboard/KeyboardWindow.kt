@@ -72,11 +72,11 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     companion object : EssentialWindow.Key {
         /**
-         * Quick input types letters, which the zhuyin keyboards send none of (a symbol's own code); null
-         * where [keyboard] types them itself.
+         * Quick input types letters, which the zhuyin keyboards send none of (a symbol's own code) and 乱序17's
+         * but 17 of; null where [keyboard] types them itself.
          */
         fun quickInputStandIn(keyboard: String): String? = when (keyboard) {
-            ZhuyinKeyboard.NameNine, ZhuyinKeyboard.NameFull -> TextKeyboard.Name
+            ZhuyinKeyboard.NameNine, ZhuyinKeyboard.NameFull, TextKeyboard.NameLuan17 -> TextKeyboard.Name
             else -> null
         }
 
@@ -504,6 +504,7 @@ internal fun keyboardMakers(contextOf: () -> Context, themeOf: () -> Theme): Map
     }
     return mapOf(
         TextKeyboard.Name to { c: String? -> TextKeyboard(contextOf(), themeOf(), c) },
+        TextKeyboard.NameLuan17 to { _: String? -> TextKeyboard(contextOf(), themeOf(), board = TextKeyboard.LUAN17) },
         T9Keyboard.Name to { c: String? -> nineKeys(english = false, c) },
         T9Keyboard.EnglishName to { c: String? -> nineKeys(english = true, c) },
         GroupedKeyboard.Name14 to { c: String? -> GroupedKeyboard(contextOf(), themeOf(), ownGroups = true, custom = c) },
@@ -536,6 +537,7 @@ internal fun nameOf(layout: ImKeyboards.Layout, scheme: ShuangpinScheme = Shuang
     ImKeyboards.Layout.SHUANGPIN18 -> if (scheme.types(';')) GroupedKeyboard.Name18 else GroupedKeyboard.Name18Plain
     ImKeyboards.Layout.SHUANGPIN14 -> GroupedKeyboard.NameShuangpin14
     ImKeyboards.Layout.SHUANGPIN_NINE -> if (scheme.types(';')) T9Keyboard.ShuangpinName else T9Keyboard.ShuangpinPlainName
+    ImKeyboards.Layout.SHUANGPIN17 -> TextKeyboard.NameLuan17
     ImKeyboards.Layout.ZHUYIN_NINE -> ZhuyinKeyboard.NameNine
     ImKeyboards.Layout.ZHUYIN_FULL -> ZhuyinKeyboard.NameFull
     ImKeyboards.Layout.ENGLISH_NINE -> T9Keyboard.EnglishName
