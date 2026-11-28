@@ -16,7 +16,7 @@ object TestShelves {
 
     val packs = TestPacks()
 
-    val requirements = PackKind.entries.associateWith { PackRequirement(format = 1, minVersion = 1) }
+    val requirements = PackKind.entries.associateWith { PackRequirement.of(it, format = 1, minVersion = 1) }
 
     fun pack(kind: PackKind, version: Int = 1, format: Int = 1): ByteArray =
         packs.pack(kind, mapOf(FILES.getValue(kind) to "$kind v$version".toByteArray()), version, format)

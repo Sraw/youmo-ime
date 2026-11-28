@@ -50,14 +50,37 @@ class AssetPacksPlugin : Plugin<Project> {
         const val PROPERTY_KEY = "youmo.packKey"
         const val ENV_KEY = "YOUMO_PACK_KEY"
 
-        /** PackKind's lists, repeated. */
+        /** PackKind's lists, repeated, by listing id: a pack filling another's slot ([SLOTS]) owns that slot's paths. */
         val OWNED = mapOf(
             "text" to listOf(
                 "engine/pinyin.data", "engine/english.data", "engine/sentence-model", "engine/stroke.data",
                 "engine/table/", "handwriting/",
             ),
             "voice" to listOf("voice/"),
+            "voice-fun" to listOf("voice/"),
         )
+
+        /** The slot (the manifest's `pack`) of a listing id that is not one: one slot, two engines, two files. */
+        val SLOTS = mapOf("voice-fun" to "voice")
+
+        /** The engine a pack's manifest names; the rest name none, read by the app as their slot's first. */
+        val ENGINES = mapOf("voice-fun" to "fun")
+
+        /** Made and released alone, never in a bundle nor by `packs`: its models are on few machines, and it is large. */
+        val ALONE = listOf("voice-fun")
+
+        fun slot(id: String) = SLOTS[id] ?: id
+
+        /** `packVoiceFunPack`: a task name of words, not of the id's hyphens. */
+        fun taskName(id: String) = "pack" + id.split('-').joinToString("") { it.capitalized() } + "Pack"
+
+        /** `PACK_VOICE_FUN_…`: a Java identifier. */
+        fun fieldPrefix(id: String) = "PACK_" + id.uppercase().replace('-', '_')
+
+        /** [id]'s listing in [dir]: `youmo-voice-v` is not a prefix of `youmo-voice-fun-v`, `youmo-voice-` is. */
+        fun listingIn(dir: File, id: String): File =
+            dir.listFiles().orEmpty().singleOrNull { it.name.startsWith("youmo-$id-v") && it.name.endsWith(".json") }
+                ?: throw GradleException("no single listing of the $id pack in $dir")
 
         /** The tasks whose outputs make each pack. A data task added to the text pack goes into EngineDataPlugin's DATA_CONFIGURATION too. */
         private val SOURCES = mapOf(
@@ -66,6 +89,7 @@ class AssetPacksPlugin : Plugin<Project> {
                 EngineDataPlugin.TABLES_TASK, HandwritingDataPlugin.EXTRACT_TASK,
             ),
             "voice" to listOf(VoiceDataPlugin.COPY_TASK),
+            "voice-fun" to listOf(VoiceFunDataPlugin.COPY_TASK),
         )
 
         // a raw Ed25519 key as X.509's SubjectPublicKeyInfo: this prefix, then the 32 bytes
@@ -205,11 +229,14 @@ class AssetPacksPlugin : Plugin<Project> {
         }
 
         /** The release's files in [out]: every check runs before anything is written, so a failed run leaves nothing releasable. */
-        fun writeBundles(apk: File, text: Listing, voice: Listing, version: String, before: Map<String, Listing>, out: File, profileable: Boolean = false) {
+        fun writeBundles(
+            apk: File, text: Listing, voice: Listing, version: String, before: Map<String, Listing>, out: File, profileable: Boolean = false,
+            alone: List<Listing> = emptyList(),
+        ) {
             if (apk.name.endsWith("-unsigned.apk")) throw GradleException("${apk.name} is not signed: set the release key (SIGN_KEY_FILE or SIGN_KEY_BASE64, BUILDING.md)")
             if (profileable) throw GradleException("buildProfileable is set: a release APK is never profileable (unset BUILD_PROFILEABLE / -PbuildProfileable)")
             if (!Versions.isTaggedName(version)) throw GradleException("version $version is not a release's tag: build at the release's tag (git tag v<version>)")
-            val packs = listOf(text, voice)
+            val packs = listOf(text, voice) + alone
             packs.forEach { check(it.releaseKey) { "the ${it.id} pack is signed with the test key: a release ships the release key's" } }
             val changed = packs.map { changed(before[it.id], it) }
             out.deleteRecursively()
@@ -251,10 +278,12 @@ class AssetPacksPlugin : Plugin<Project> {
         val testKey = keysDir.file("test-ed25519.pem")
 
         val packs = OWNED.keys.associateWith { id ->
-            target.tasks.register<PackTask>("pack${id.replaceFirstChar(Char::uppercase)}Pack") {
+            target.tasks.register<PackTask>(taskName(id)) {
                 group = "build"
                 description = "The $id resource pack, signed"
                 packId.set(id)
+                slot.set(slot(id))
+                ENGINES[id]?.let(engine::set)
                 version.set(prop("$id.version"))
                 format.set(prop("$id.format"))
                 owned.set(OWNED.getValue(id))
@@ -268,8 +297,8 @@ class AssetPacksPlugin : Plugin<Project> {
         }
         target.tasks.register("packs") {
             group = "build"
-            description = "Both resource packs, signed"
-            dependsOn(packs.values)
+            description = "The text and voice packs, signed (not ${ALONE.joinToString()}: its own task)"
+            dependsOn(packs.filterKeys { it !in ALONE }.values)
         }
 
         val components = target.extensions.getByType<ApplicationAndroidComponentsExtension>()
@@ -282,10 +311,10 @@ class AssetPacksPlugin : Plugin<Project> {
                 BuildConfigField("String", jsonString(packKeys(variant.buildType, release, test)), "the Ed25519 keys whose packs this build takes"),
             )
             for (id in OWNED.keys) {
-                val up = id.uppercase()
+                val field = fieldPrefix(id)
                 val minVersion = checkMinVersion(id, prop("$id.minVersion"), prop("$id.version"))
-                fields.put("PACK_${up}_FORMAT", BuildConfigField("int", prop("$id.format").toString(), "the $id pack's data format this build reads"))
-                fields.put("PACK_${up}_MIN_VERSION", BuildConfigField("int", minVersion.toString(), "the oldest $id pack this build takes"))
+                fields.put("${field}_FORMAT", BuildConfigField("int", prop("$id.format").toString(), "the $id pack's data format this build reads"))
+                fields.put("${field}_MIN_VERSION", BuildConfigField("int", minVersion.toString(), "the oldest $id pack this build takes"))
             }
             if (variant.buildType !in TEST_KEY_BUILDS && release.isEmpty()) {
                 // a release that trusted no key would take no pack, and one that trusted the test key anyone's
@@ -297,11 +326,12 @@ class AssetPacksPlugin : Plugin<Project> {
             if (variant.name == "release") {
                 target.tasks.register<ReleaseBundlesTask>("releaseBundles") {
                     group = "build"
-                    description = "The release APK with the text pack, and with both packs; which packs changed"
+                    description = "The release APK with the text pack, and with the text and voice packs; the enhanced voice pack alone; which packs changed"
                     apkDir.set(variant.artifacts.get(SingleArtifact.APK))
                     loader.set(variant.artifacts.getBuiltArtifactsLoader())
                     textPack.set(packs.getValue("text").flatMap { it.outputDir })
                     voicePack.set(packs.getValue("voice").flatMap { it.outputDir })
+                    voiceFunPack.set(packs.getValue("voice-fun").flatMap { it.outputDir })
                     dependsOn(packs.values)
                     versionName.set(variant.outputs.first().versionName)
                     profileable.set(target.buildProfileable)
@@ -322,6 +352,19 @@ class AssetPacksPlugin : Plugin<Project> {
     abstract class PackTask : DefaultTask() {
         @get:Input
         abstract val packId: Property<String>
+
+        /** The manifest's `pack`, the app's slot: [packId] unless another fills it. */
+        @get:Input
+        abstract val slot: Property<String>
+
+        /** The manifest's `engine`, if it names one. */
+        @get:Optional
+        @get:Input
+        abstract val engine: Property<String>
+
+        init {
+            slot.convention(packId)
+        }
 
         @get:Input
         abstract val version: Property<Int>
@@ -382,11 +425,12 @@ class AssetPacksPlugin : Plugin<Project> {
             val entries = digests.joinToString(",\n    ") { (path, file, s) ->
                 "{\"path\": ${jsonString(path)}, \"size\": ${file.length()}, \"sha256\": \"${s.second}\"}"
             }
+            val named = engine.orNull?.let { "\n  \"engine\": ${jsonString(it)}," }.orEmpty()
             val manifest = """
                 |{
-                |  "pack": ${jsonString(id)},
+                |  "pack": ${jsonString(slot.get())},
                 |  "version": ${version.get()},
-                |  "format": ${format.get()},
+                |  "format": ${format.get()},$named
                 |  "key": "${keyName(publicRaw)}",
                 |  "files": [
                 |    $entries
@@ -399,7 +443,8 @@ class AssetPacksPlugin : Plugin<Project> {
             val out = outputDir.get().asFile
             out.mkdirs()
             val name = "youmo-$id-v${version.get()}"
-            out.listFiles()?.filter { it.name.startsWith("youmo-$id-") }?.forEach { it.delete() }
+            // `youmo-voice-` would take the voice-fun pack's files with it
+            out.listFiles()?.filter { it.name.startsWith("youmo-$id-v") }?.forEach { it.delete() }
             val pack = out.resolve("$name.youmopack")
             ZipOutputStream(pack.outputStream().buffered(1 shl 16)).use { zip ->
                 storedBytes(zip, "manifest.json", manifest)
@@ -434,6 +479,10 @@ class AssetPacksPlugin : Plugin<Project> {
         @get:PathSensitive(PathSensitivity.RELATIVE)
         abstract val voicePack: DirectoryProperty
 
+        @get:InputDirectory
+        @get:PathSensitive(PathSensitivity.RELATIVE)
+        abstract val voiceFunPack: DirectoryProperty
+
         @get:Input
         abstract val versionName: Property<String>
 
@@ -461,10 +510,10 @@ class AssetPacksPlugin : Plugin<Project> {
             val before = previousListing(previous.orNull?.asFile, firstRelease.get())
             val apks = checkNotNull(loader.get().load(apkDir.get())) { "no release APK" }.elements.map { File(it.outputFile) }
             val apk = apks.singleOrNull() ?: throw GradleException("one APK expected (-PbuildABI=arm64-v8a), found ${apks.map { it.name }}")
-            val packs = listOf("text" to textPack, "voice" to voicePack).map { (id, dir) ->
-                Listing.read(dir.get().asFile.listFiles().orEmpty().single { it.name.startsWith("youmo-$id-") && it.name.endsWith(".json") })
+            val packs = listOf("text" to textPack, "voice" to voicePack, "voice-fun" to voiceFunPack).map { (id, dir) ->
+                Listing.read(listingIn(dir.get().asFile, id))
             }
-            writeBundles(apk, packs[0], packs[1], versionName.get(), before, outputDir.get().asFile, profileable.get())
+            writeBundles(apk, packs[0], packs[1], versionName.get(), before, outputDir.get().asFile, profileable.get(), packs.drop(2))
             logger.lifecycle(
                 packs.joinToString("\n") { p ->
                     val old = before[p.id]

@@ -56,7 +56,8 @@ runs:
         cmake=$(sed -n 's/.*defaultCMake = "\([^"]*\)".*/\1/p' build-logic/convention/src/main/kotlin/Versions.kt)
         sdkmanager --install "cmake;${cmake:?no defaultCMake in Versions.kt}"
 
-    # the engine data's downloads, keyed on EngineDataPlugin, which names them and their SHA-256; saved on
+    # the engine data's downloads, keyed on EngineDataPlugin, which names them and their SHA-256, and
+    # VoiceDataPlugin, which names the APK's VAD among them (the voice packs' own, under voice/, are not); saved on
     # main by engine_downloads.yml, where a new pull request's first run finds it. The handwriting
     # models and onnxruntime have a cache of their own, keyed on the two files that name them.
     # Each pair (save, restore) has the same path and key, side by side: the one place they are written
@@ -70,7 +71,7 @@ runs:
           !.gradle/engine-downloads/voice
           !.gradle/engine-downloads/handwriting
           !.gradle/engine-downloads/onnxruntime-android-*.zip
-        key: engine-downloads-${{ hashFiles('build-logic/convention/src/main/kotlin/EngineDataPlugin.kt') }}
+        key: engine-downloads-${{ hashFiles('build-logic/convention/src/main/kotlin/EngineDataPlugin.kt', 'build-logic/convention/src/main/kotlin/VoiceDataPlugin.kt') }}
         lookup-only: ${{ inputs.lookup-only }}
 
     - name: Restore engine data downloads
@@ -83,7 +84,7 @@ runs:
           !.gradle/engine-downloads/voice
           !.gradle/engine-downloads/handwriting
           !.gradle/engine-downloads/onnxruntime-android-*.zip
-        key: engine-downloads-${{ hashFiles('build-logic/convention/src/main/kotlin/EngineDataPlugin.kt') }}
+        key: engine-downloads-${{ hashFiles('build-logic/convention/src/main/kotlin/EngineDataPlugin.kt', 'build-logic/convention/src/main/kotlin/VoiceDataPlugin.kt') }}
         lookup-only: ${{ inputs.lookup-only }}
 
     - name: Cache handwriting downloads

@@ -41,6 +41,10 @@ class VoiceSegments<R>(
     var kept = 0
         private set
 
+    /** Segments with text the quiet took for the room's; the UAT's, that the rule was asked. */
+    var dropped = 0
+        private set
+
     /** For the UAT: late by what was undecoded at the reset before it (no more than a chunk). */
     var speechStart: Int? = null
         private set
@@ -93,7 +97,9 @@ class VoiceSegments<R>(
             return
         }
         // the room's: what showed of it goes, nothing is kept
-        val text = heard(choose(result))
+        val chosen = choose(result)
+        val text = heard(chosen)
+        if (text.isEmpty() && chosen.isNotEmpty()) dropped++
         // a segment's timestamps count from the reset before it
         if (text.isNotEmpty()) {
             if (kept == 0) speechStart = recognizer.firstTime(result)?.let { (resetAt + it * sampleRate).toInt() }

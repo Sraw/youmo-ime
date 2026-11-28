@@ -19,9 +19,12 @@ import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 import org.fcitx.fcitx5.android.input.voice.VoicePolishStream
 import org.fcitx.fcitx5.android.input.voice.VoicePolishTags
 import org.fcitx.fcitx5.android.input.voice.VoicePost
+import org.fcitx.fcitx5.android.input.voice.VoiceWriting
+import org.fcitx.fcitx5.android.input.voice.funasr.FunMarks
 import java.io.File
 import java.io.IOException
 import java.util.Locale
+import kotlin.math.sign
 
 /** The voice post-processing measured on recorded stretches, no recognizer: CER on words and on written text, the marks' P/R/F1. */
 internal object VoicePostRun {
@@ -351,17 +354,33 @@ internal object VoicePostRun {
         texts: String? = null,
         polish: Polish? = null,
         words: Words? = null,
+        funMarks: FunMarks? = null,
+        writing: VoiceWriting? = null,
     ): Int {
-        misses?.let { File(it).bufferedWriter() }.use { m ->
-            texts?.let { File(it).bufferedWriter() }.use { t -> run(paths, source, m, t, out, polish, words) }
+        val written = misses?.let { File(it).bufferedWriter() }.use { m ->
+            texts?.let { File(it).bufferedWriter() }.use { t -> run(paths, source, m, t, out, polish, words, funMarks, writing ?: VoiceWriting.NONE) }
         }
+        if (writing != null) out.appendLine("writing: rewrites=${written.first} clips=${written.second}")
         return 0
     }
 
-    class Polish(val tags: VoicePolishTags, val guard: Boolean = true)
+    /** [addMarks] false: the stretches' own marks (Fun-ASR's, `--fun-marks keep`) written in place of the tagger's. */
+    class Polish(val tags: VoicePolishTags, val guard: Boolean = true, val addMarks: Boolean = true)
 
-    private fun run(paths: List<String>, source: String, missed: Appendable?, texts: Appendable?, out: Appendable, polish: Polish?, words: Words?) {
+    private fun run(
+        paths: List<String>,
+        source: String,
+        missed: Appendable?,
+        texts: Appendable?,
+        out: Appendable,
+        polish: Polish?,
+        words: Words?,
+        funMarks: FunMarks?,
+        writing: VoiceWriting,
+    ): Pair<Int, Int> {
         val all = Score()
+        var rewrites = 0
+        var rewritten = 0
         missed?.appendLine("set\twav\tref\thyp")
         texts?.appendLine("set\twav\tref\thyp")
         out.appendLine(HEADER)
@@ -373,14 +392,19 @@ internal object VoicePostRun {
             val scored = if (clips.any { it.written }) clips.filter { it.written } else clips
             score.unwritten = clips.size - scored.size
             for (clip in scored) {
-                val stretches = words?.picked(clip.stretches) ?: clip.stretches
-                val swaps = swaps(clip.stretches, stretches)
+                // as the app's Fun path hands them to VoiceLive
+                val heard = if (funMarks == FunMarks.STRIP) clip.stretches.map { VoicePost.Stretch(VoicePolishTags.unmarked(it.raw)) } else clip.stretches
+                val stretches = words?.picked(heard) ?: heard
+                val swaps = swaps(heard, stretches)
                 val putIn = words?.putIn?.toList().orEmpty()
-                val replay = polish?.let { p -> clip.tagged?.let { Replay(it, swaps) }?.let { it to VoicePolishStream(p.tags, it, guard = p.guard, words = putIn) } }
+                val replay = polish?.let { p -> clip.tagged?.let { Replay(it, swaps) }?.let { it to VoicePolishStream(p.tags, it, guard = p.guard, words = putIn, addMarks = p.addMarks) } }
                 // a clip voice-eval did not tag: as the app's with the tagger failing, and counted
                 if (polish != null && replay == null) score.untagged++
                 if (polish != null && (clip.tagged?.text?.size ?: 0) > VoicePolishStream.WINDOW) score.long++
-                val hyp = VoicePost.text(stretches, replay?.second)
+                // as VoiceTalk writes it, before VoiceEnd's mark (not run here)
+                val (hyp, n) = writing.written(VoicePost.text(stretches, replay?.second))
+                rewrites += n
+                rewritten += n.sign
                 replay?.first?.let { score.unfound += it.misses }
                 score.stretches += stretches.size
                 val before = score.writtenErrors
@@ -395,7 +419,22 @@ internal object VoicePostRun {
         if (paths.size > 1) out.appendLine(row("all", all))
         // after the table: its columns are what voice-eval reads
         if (polish != null) out.appendLine("tagged: guard=${polish.guard} untagged=${all.untagged} unfound=${all.unfound} long=${all.long}")
+        funMarks?.let { out.appendLine("fun marks: ${it.name.lowercase(Locale.ROOT)}") }
         words?.let { out.appendLine(it.summary()) }
+        return rewrites to rewritten
+    }
+
+    /** `units`, a rules file (the app's format), or `units,<file>`. */
+    fun writing(spec: String): VoiceWriting {
+        val parts = spec.split(',', limit = 2)
+        val units = parts[0] == "units"
+        val file = if (units) parts.getOrNull(1) else spec
+        val rules = file?.let { f ->
+            val read = parsing(File(f).name) { VoiceWriting.parse(File(f).readText()) }
+            if (read.newer || read.skipped.isNotEmpty()) throw BadInput("${File(f).name}: line ${read.skipped.first().line} does not read (${read.skipped.first().problem})")
+            read.rules
+        }.orEmpty()
+        return VoiceWriting(units, rules)
     }
 
     // each character a word put in for the one heard there, whose labels it takes

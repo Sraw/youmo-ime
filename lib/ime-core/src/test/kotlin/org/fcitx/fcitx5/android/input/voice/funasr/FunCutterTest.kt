@@ -1,0 +1,141 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input.voice.funasr
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FunCutterTest {
+
+    // windows of 32 ms at 16 kHz
+    private val w = 512L
+    private val parts = ArrayList<FunPart>()
+    private val ended = ArrayList<FunBlock>()
+    private val cutter = FunCutter(FunConfig(), { parts += it }, { ended += it })
+
+    private fun feed(windows: Int, prob: Float) = repeat(windows) { cutter.window(w.toInt(), prob) }
+    private fun speech(windows: Int) = feed(windows, 0.9f)
+    private fun silence(windows: Int) = feed(windows, 0.05f)
+
+    @Test
+    fun `a segment starts after a quarter second of speech, 0_3 s early, and ends where a 0_6 s pause began`() {
+        silence(31)
+        speech(7)
+        assertNull(cutter.open)
+        silence(3)
+        speech(63)
+        val part = cutter.open!!
+        assertEquals(41 * w - 4800, part.from)
+        silence(18)
+        assertTrue(parts.isEmpty())
+        silence(1)
+        assertEquals((41 + 63) * w, parts.single().to)
+        assertNull(cutter.open)
+        assertFalse(cutter.blocks.single().ended)
+    }
+
+    @Test
+    fun `a part longer than 8 s is cut at its quietest window of the 3 s before`() {
+        speech(100)
+        feed(1, 0.51f) // window 100: quieter, but too early
+        speech(99)
+        feed(1, 0.55f) // window 200
+        speech(48)
+        assertTrue(parts.isEmpty())
+        speech(1) // the part reaches 8 s
+        assertEquals(201 * w, parts.single().to)
+        assertEquals(201 * w, cutter.open!!.from)
+        assertSame(cutter.blocks.single(), cutter.open!!.block)
+    }
+
+    @Test
+    fun `a pause under 1_2 s keeps the block, one of 1_2 s ends it where its last segment ended`() {
+        speech(50)
+        silence(30) // 0.96 s
+        speech(50)
+        assertEquals(1, cutter.blocks.size)
+        // the pad does not reach back into the segment before
+        assertEquals(maxOf(80 * w - 4800, 50 * w), cutter.open!!.from)
+        silence(37)
+        assertTrue(ended.isEmpty())
+        silence(1)
+        assertEquals(130 * w, ended.single().to)
+        speech(50)
+        assertEquals(2, cutter.blocks.size)
+        assertEquals(2, ended.single().parts.size)
+    }
+
+    @Test
+    fun `speech begun before the 1_2 s mark holds the block open till it is a segment or not`() {
+        speech(50)
+        silence(36) // 1.152 s
+        speech(5) // starts before 1.2 s, reaches past it
+        assertTrue(ended.isEmpty())
+        speech(3)
+        assertEquals(1, cutter.blocks.size)
+        assertEquals(2, cutter.blocks.single().parts.size)
+    }
+
+    @Test
+    fun `the segment that takes a block past 20 s starts the next block, the block ending before it`() {
+        speech(220)
+        silence(25)
+        speech(220)
+        silence(25)
+        speech(135)
+        assertEquals(1, cutter.blocks.size)
+        speech(1) // 626 windows: past 20 s
+        val first = ended.single()
+        assertEquals(465 * w, first.to)
+        assertEquals(2, first.parts.size)
+        val next = cutter.blocks[1]
+        assertEquals(490 * w - 4800, next.from)
+        assertSame(next, cutter.open!!.block)
+        assertEquals(listOf(cutter.open), next.parts)
+    }
+
+    @Test
+    fun `a lone segment past 20 s is split where its parts were cut`() {
+        speech(626)
+        val first = ended.single()
+        assertEquals(500 * w, first.to)
+        assertEquals(listOf(0L, 250 * w), first.parts.map { it.from })
+        assertEquals(500 * w, cutter.blocks[1].from)
+        speech(74)
+        cutter.end()
+        assertEquals(700 * w, ended[1].to)
+        assertEquals(listOf(250 * w, 500 * w, 700 * w), parts.map { it.to })
+    }
+
+    @Test
+    fun `at the release what is under way ends, speech too short for a segment included`() {
+        silence(10)
+        speech(5)
+        cutter.end()
+        assertEquals(15 * w, parts.single().to)
+        assertEquals(10 * w - 4800, parts.single().from)
+        assertEquals(15 * w, ended.single().to)
+        val quiet = FunCutter(FunConfig(), { error("no part") }, { error("no block") })
+        quiet.window(512, 0.1f)
+        quiet.end()
+        assertTrue(quiet.blocks.isEmpty())
+    }
+
+    @Test
+    fun `three minutes of talk with short breaths only end in blocks of 20 s at most, as the runtime takes 60 s at most`() {
+        repeat(30) { i ->
+            speech(150 + 37 * (i % 4))
+            silence(10 + 5 * (i % 3)) // under 0.6 s: one segment throughout
+        }
+        cutter.end()
+        assertTrue(ended.size >= 9)
+        assertEquals(cutter.blocks, ended)
+        for (b in ended) assertTrue("${b.from}..${b.to}", b.to - b.from <= FunConfig().blockMs * 16)
+    }
+}

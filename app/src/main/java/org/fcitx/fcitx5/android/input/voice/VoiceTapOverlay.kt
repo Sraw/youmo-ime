@@ -39,13 +39,28 @@ class VoiceTapOverlay(
     private val main = Handler(Looper.getMainLooper())
     private var gone = false
 
+    // the enhanced voice's notice kept over 正在听 and 麦克风没有声音 alike
+    private val shown = VoiceCardStatus<Int>()
+
+    private fun cue(now: Boolean) {
+        if (now) VoiceStyle.vibrate(card, cue = true)
+        VoiceCard.show(status, wave, shown)
+    }
+
     private val ui: VoiceSession.Ui = object : VoiceSession.Ui {
-        override fun ready() {
-            VoiceStyle.vibrate(card, cue = true)
-            status.setText(R.string.voice_hold_listening)
+        override fun ready() = cue(shown.micOn())
+
+        override fun loading() {
+            shown.loading()
+            cue(false)
         }
 
-        override fun silent() = status.setText(R.string.voice_hold_silent)
+        override fun loaded() = cue(shown.loaded())
+
+        override fun silent() {
+            shown.silent()
+            cue(false)
+        }
 
         override fun heard(text: String) {
             heard.text = text
@@ -56,12 +71,17 @@ class VoiceTapOverlay(
 
         override fun recognizing() {
             main.removeCallbacks(quiet)
-            VoiceCard.recognizing(status, hint, wave)
+            VoiceCard.recognizing(status, hint, wave, shown)
         }
 
         override fun ended(message: Int?) = this@VoiceTapOverlay.ended(message)
 
         override fun interrupted() = press(Press.INTERRUPTED)
+
+        override fun notice(message: Int) {
+            shown.notice(message)
+            cue(false)
+        }
     }
 
     private val session: VoiceSession = VoiceSession(service, inputView.fcitx, ui, asItGoes = true, commit)
