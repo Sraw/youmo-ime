@@ -120,13 +120,14 @@ data class ToolbarConfig(val items: List<Item>) {
         /**
          * Equal slots of about [preferredPx]: menu key first, [pinned] last, at least [MIDDLE_SLOTS] between, open or
          * shut alike so nothing moves. Toolbar buttons with no slot go to ⋯'s panel. [rowPx] 0 (not laid out): all on the toolbar.
+         * [reserved] slots of the middle are a pet's in the bar: as many and as wide, fewer for the toolbar.
          */
-        fun slots(rowPx: Int, preferredPx: Int): Slots {
+        fun slots(rowPx: Int, preferredPx: Int, reserved: Int = 0): Slots {
             if (rowPx <= 0 || preferredPx <= 0) return Slots(0, preferredPx, toolbar, emptyList())
             val count = maxOf((rowPx + preferredPx / 2) / preferredPx, 1 + MIDDLE_SLOTS + pinned.size)
             val more = toolbar.filter { it == ToolbarButton.More }
             val others = toolbar - more.toSet()
-            val room = count - 1 - pinned.size - more.size
+            val room = (count - 1 - pinned.size - more.size - reserved).coerceAtLeast(0)
             return if (others.size <= room) Slots(count, rowPx / count, toolbar, emptyList())
             else Slots(count, rowPx / count, others.take(room) + more, others.drop(room))
         }

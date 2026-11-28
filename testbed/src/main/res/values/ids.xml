@@ -11,8 +11,11 @@
     <item name="chain_3" type="id" />
     <item name="chat_clear" type="id" />
     <item name="chat_hide" type="id" />
+    <item name="chat_input" type="id" />
     <item name="chat_naive" type="id" />
+    <item name="chat_note" type="id" />
     <item name="chat_restart" type="id" />
+    <item name="chat_send" type="id" />
     <item name="chat_settext" type="id" />
     <item name="date" type="id" />
     <item name="datetime" type="id" />

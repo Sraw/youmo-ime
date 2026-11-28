@@ -20,4 +20,14 @@ object CodeStripPlacement {
         val x = board.left.coerceAtMost(room.right - width).coerceAtLeast(room.left)
         return Place(x, y, below)
     }
+
+    /**
+     * The strip's left and right over [left]..[right] with a pet standing at [petLeft]..[petRight] where the strip goes:
+     * after a pet on the left half, before one on the right.
+     */
+    fun beside(left: Int, right: Int, petLeft: Int, petRight: Int): Pair<Int, Int> = when {
+        petRight <= left || petLeft >= right -> left to right
+        petLeft + petRight < left + right -> petRight.coerceAtMost(right) to right
+        else -> left to petLeft.coerceAtLeast(left)
+    }
 }

@@ -540,7 +540,8 @@ What holds the library to the app:
   a 仓 `.cskin`), each converted and opened as the app converts it, the sealed and the plain alike, the notes and
   errors in the app's words, the layouts' box not ticked, a broken `.theme` not taken for a skin, ZIPs as skin tools
   write them, and the pixel and byte budgets. `pet.test.mjs` (the same): the 宠物 panel's `<pet>` read by the engine,
-  its sheets held to `PetLimits` as the app's import holds them, a theme with a pet saved with `min-app` 0.6.3.
+  its sheets held to `PetLimits` as the app's import holds them, a theme with a pet saved with `min-app` 0.6.3 (one
+  standing on the keyboard, 0.7.0).
   `panels-smoke.mjs` also drops `sea.bds` on the page (新建 open, or another dialog: each closed while it converts),
   then the sealed Sogou skin, the `.cskin` and a broken `.theme`.
 - The app's side of a skin: keyboard-scene's `commonTest/…/scene/skin/` (each reader's fixtures and tests, `SkinFormatsTest`,

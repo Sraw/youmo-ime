@@ -162,7 +162,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         // the same field keeps its floating cursor and drag
         if (!isVirtualKeyboard && cursorField !== startedWith) forgetCursor()
-        val monitoring = currentInputConnection?.monitorCursorAnchor(!isVirtualKeyboard) == true
+        val pet = isVirtualKeyboard && inputView?.abovePet?.followsCursor == true
+        val monitoring = currentInputConnection?.monitorCursorAnchor(!isVirtualKeyboard || pet, insertionOnly = pet) == true
         // a field that reports no cursor gets the corner, not the last field's anchor
         if (!isVirtualKeyboard && !monitoring) anchorToCorner()
         if (isVirtualKeyboard) {
@@ -396,6 +397,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private val recreateInputViewPrefs: Array<ManagedPreference<*>> = arrayOf(
         prefs.advanced.disableAnimation,
+        ThemeManager.prefs.petAbove,
     )
 
     private val keyboardHeightPrefs = with(prefs.keyboard) {
@@ -1197,6 +1199,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 touchableInsets = Insets.TOUCHABLE_INSETS_REGION
                 touchableRegion.set(floatingRegion)
                 if (inputView?.codeStripRegion(codeStripRegion) == true) touchableRegion.union(codeStripRegion)
+                inputView?.abovePet?.region(touchableRegion)
             }
         } else if (inputDeviceMgr.isVirtualKeyboard) {
             val keyboard = inputView?.keyboardView
@@ -1204,10 +1207,12 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             outInsets.apply {
                 contentTopInsets = inputViewLocation[1]
                 visibleTopInsets = inputViewLocation[1]
-                if (keyboard != null && inputView?.codeStripRegion(codeStripRegion) == true) {
+                val strip = keyboard != null && inputView?.codeStripRegion(codeStripRegion) == true
+                if (keyboard != null && (strip || inputView?.abovePet != null)) {
                     touchableInsets = Insets.TOUCHABLE_INSETS_REGION
                     touchableRegion.set(0, inputViewLocation[1], decorView.width, decorView.height)
-                    touchableRegion.union(codeStripRegion)
+                    if (strip) touchableRegion.union(codeStripRegion)
+                    inputView?.abovePet?.region(touchableRegion)
                 } else {
                     touchableInsets = Insets.TOUCHABLE_INSETS_VISIBLE
                 }
@@ -1545,7 +1550,26 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (!decorLocationUpdated) {
             updateDecorLocation()
         }
+        if (inputDeviceMgr.isVirtualKeyboard) return petCursor(info)
         candidatesView?.updateCursorAnchor(info, decorLocation, contentSize)
+    }
+
+    /** A pet standing above, shown, fades over the text's cursor: with the keys on screen nothing else reads it. */
+    fun petFollowsCursor(on: Boolean) {
+        if (inputDeviceMgr.isVirtualKeyboard) currentInputConnection?.monitorCursorAnchor(on, insertionOnly = true)
+    }
+
+    private val petCursorPoints = FloatArray(4)
+
+    private fun petCursor(info: CursorAnchorInfo) {
+        val pet = inputView?.abovePet ?: return
+        petCursorPoints[0] = info.insertionMarkerHorizontal
+        petCursorPoints[1] = info.insertionMarkerTop
+        petCursorPoints[2] = info.insertionMarkerHorizontal
+        petCursorPoints[3] = info.insertionMarkerBottom
+        if (petCursorPoints.any(Float::isNaN)) return pet.cursorAt(Float.NaN, Float.NaN, Float.NaN)
+        info.matrix.mapPoints(petCursorPoints)
+        pet.cursorAt(petCursorPoints[0] - decorLocation[0], petCursorPoints[1] - decorLocation[1], petCursorPoints[3] - decorLocation[1])
     }
 
     private fun handleCursorUpdate(update: EditingSession.CursorUpdate) {

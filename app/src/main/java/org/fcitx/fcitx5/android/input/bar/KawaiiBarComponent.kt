@@ -485,6 +485,22 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         }
     }
 
+    /** The bar's end buttons' slot, ⌄'s and the menu key's: the wider of the toolbar's and the words'. */
+    val endSlotPx: Int get() = maxOf(idleUi.cellPx, context.dp(buttonWidthDp(context)))
+
+    /**
+     * A pet in the bar at its [start] end or its end (null: none), [px] wide with its gap, just inside the end buttons'
+     * [endSlotPx]: they stay where they are, the words and the toolbar give it the width.
+     */
+    fun petRoom(start: Boolean?, px: Int) {
+        val reach = endSlotPx + px
+        val s = if (start == true) reach else 0
+        val e = if (start == false) reach else 0
+        idleUi.petRoom(s, e)
+        // the words have no button at their start; at their end, ⌄ is a button wide
+        candidateUi.petRoom(s, if (e > 0) e - context.dp(buttonWidthDp(context)) else 0)
+    }
+
     override val view by lazy {
         // its colour is InputView's barBackground's
         ViewAnimator(context).apply {

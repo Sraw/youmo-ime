@@ -18,11 +18,18 @@ object PetLimits {
     const val DEFAULT_SIZE_DP = 40.0
     const val MAX_OFFSET_DP = 32.0
 
+    /** How far a pet standing on the keyboard may sink into the bar (offset-y, or dragged there). */
+    const val MAX_SINK_DP = 32.0
+
+    /** Above the keyboard there is room for a standing pet where the space is this many times what it sticks out. */
+    const val ROOM_TIMES = 4
+
     /** For the theme maker's checks (youmo-format.json). */
     val FORMAT: Map<String, Int> = mapOf(
         "sheetBytes" to MAX_SHEET_BYTES, "sheetSide" to MAX_SHEET_SIDE, "frameSide" to MAX_FRAME_SIDE, "frames" to MAX_FRAMES,
         "totalFrames" to MAX_TOTAL_FRAMES, "fps" to MAX_FPS, "restingFps" to MAX_RESTING_FPS, "minSizeDp" to MIN_SIZE_DP.toInt(),
         "maxSizeDp" to MAX_SIZE_DP.toInt(), "offsetDp" to MAX_OFFSET_DP.toInt(),
+        "sinkDp" to MAX_SINK_DP.toInt(), "roomTimes" to ROOM_TIMES,
     )
 
     /** What is wrong with [state]'s sheet of [widthPx] × [heightPx] and [bytes], or null. */
