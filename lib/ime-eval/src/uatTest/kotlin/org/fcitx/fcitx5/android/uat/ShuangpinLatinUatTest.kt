@@ -20,12 +20,19 @@ class ShuangpinLatinUatTest {
 
     private val schemes = EngineSettings.SCHEMES.keys.toList()
 
-    // null: the full keyboard; 微软 has no 14 keys
+    // null: the full keyboard, which 乱序17's own 17 keys type the letters of; 微软 has no 14 keys, 乱序17 none of the grouped ones
     private val boards = schemes.flatMap { scheme ->
         listOf(null, NineKeyLetters.G18, NineKeyLetters.G14, NineKeyLetters.NINE_SP)
             .filter { it != NineKeyLetters.G14 || scheme != EngineSettings.MS }
+            .filter { it == null || scheme != EngineSettings.LUAN17 }
             .map { scheme to it }
     }
+
+    // 首道's sh on E, ao on D, ei on M: 我的's keys on the 18 keys also read 是的, 说的, which take the sentences a Latin
+    // word follows, and on the nine keys 先生, 做到, 卫生, which take them with none; 我们的's keys read it first on both
+    private fun phrase(scheme: String, keys: NineKeyLetters?) =
+        if (scheme == EngineSettings.SHOUDAO && (keys == NineKeyLetters.G18 || keys == NineKeyLetters.NINE_SP)) "我们的" to listOf("wo", "men", "de")
+        else "我的" to listOf("wo", "de")
 
     private fun name(scheme: String, keys: NineKeyLetters?) = "$scheme ${keys?.tag() ?: "26 keys"}"
 
@@ -42,20 +49,21 @@ class ShuangpinLatinUatTest {
     @Test
     @Uat("SP-70", "SP-71")
     fun chineseAndEnglishMixedInEverySchemeOnEveryKeyboard() = assertRows(boards, { (s, k) -> name(s, k) }) { (scheme, keys) ->
+        val (chinese, pinyin) = phrase(scheme, keys)
         with(replay(scheme)) {
-            typeOnBoard(keys, code(scheme, "wo", "de") + "iphone")
+            typeOnBoard(keys, code(scheme, *pinyin.toTypedArray()) + "iphone")
             // the grouped keys read other Chinese too (小鹤 nine keys: 现代iPhone first); the word is the one asked for
-            if (keys == null) assertEquals("我的iPhone", candidates.first()) else assertTrue(candidates.first(), candidates.first().endsWith("iPhone"))
+            if (keys == null) assertEquals("${chinese}iPhone", candidates.first()) else assertTrue(candidates.first(), candidates.first().endsWith("iPhone"))
             assertTrue(preedit, preedit.endsWith(" iphone"))
-            pick("我的iPhone")
-            expectText("我的iPhone")
+            pick("${chinese}iPhone")
+            expectText("${chinese}iPhone")
         }
         // Enter: the word's letters, the rest as 编码行显示双拼按键 says (the full keyboard: the keys typed)
         for (shown in listOf(false, true)) {
             with(replay(scheme, keysShown = shown)) {
                 val nihao = code(scheme, "ni", "hao")
                 typeOnBoard(keys, nihao + "iphone")
-                if (keys == null) assertEquals(if (shown) "ni ${nihao.drop(2)} iphone" else "ni hao iphone", preedit)
+                if (keys == null) assertEquals(if (shown) "${nihao.take(2)} ${nihao.drop(2)} iphone" else "ni hao iphone", preedit)
                 assertTrue(preedit, preedit.endsWith(" iphone"))
                 val shownCode = preedit.replace(" ", "")
                 enter()
@@ -82,15 +90,16 @@ class ShuangpinLatinUatTest {
 
     @Test
     @Uat("SP-73")
-    fun theNineKeysOfferLatinWordsWhileTheSwitchIsOn() = assertRows(schemes, { it }) { scheme ->
-        val typed = code(scheme, "wo", "de") + "iphone"
+    fun theNineKeysOfferLatinWordsWhileTheSwitchIsOn() = assertRows(schemes - EngineSettings.LUAN17, { it }) { scheme ->
+        val (chinese, pinyin) = phrase(scheme, NineKeyLetters.NINE_SP)
+        val typed = code(scheme, *pinyin.toTypedArray()) + "iphone"
         with(replay(scheme)) {
             typeOnBoard(NineKeyLetters.NINE_SP, typed)
-            expectAmong("我的iPhone")
+            expectAmong("${chinese}iPhone")
         }
         with(replay(scheme, latin = false)) {
             typeOnBoard(NineKeyLetters.NINE_SP, typed)
-            expectNotAmong("我的iPhone", "iPhone")
+            expectNotAmong("${chinese}iPhone", "iPhone")
         }
     }
 
