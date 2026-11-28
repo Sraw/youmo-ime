@@ -2,10 +2,15 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
  */
+#include <fcntl.h>
+#include <unistd.h>
+
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <stdexcept>
+#include <vector>
 
 #include "fa-impl.h"
 #include "gguf.h"
@@ -44,13 +49,25 @@ ggml_context *graph_ctx() {
 
 }  // namespace
 
+ggml_backend_buffer_type_t repack_buft(ggml_backend_dev_t dev) {
+    auto get_extra = (ggml_backend_dev_get_extra_bufts_t)ggml_backend_reg_get_proc_address(
+        ggml_backend_dev_backend_reg(dev), "ggml_backend_dev_get_extra_bufts");
+    ggml_backend_buffer_type_t rb = nullptr;
+    for (auto *b = get_extra ? get_extra(dev) : nullptr; b && *b; b++) {
+        const char *name = ggml_backend_buft_name(*b);
+        if (!strcmp(name, "CPU_KLEIDIAI")) return *b;
+        if (!strcmp(name, "CPU_REPACK")) rb = *b;
+    }
+    return rb;
+}
+
 ggml_tensor *Encoder::g(const std::string &name) {
     auto it = t.find(name);
     if (it == t.end()) throw std::runtime_error("encoder: no tensor " + name);
     return it->second;
 }
 
-bool Encoder::load(const char *path, bool repack, std::string &err) {
+bool Encoder::load(const char *path, bool repack, int n_threads, uint64_t cpumask, std::string &err) {
     ggml_context *meta = nullptr;
     gguf_init_params gp = {true, &meta};
     gguf_context *gg = gguf_init_from_file(path, gp);
@@ -74,12 +91,9 @@ bool Encoder::load(const char *path, bool repack, std::string &err) {
     ggml_backend_dev_t dev = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU);
     ggml_backend_buffer_type_t rb = nullptr;
     if (repack) {
-        auto get_extra = (ggml_backend_dev_get_extra_bufts_t)ggml_backend_reg_get_proc_address(
-            ggml_backend_dev_backend_reg(dev), "ggml_backend_dev_get_extra_bufts");
-        for (auto *b = get_extra ? get_extra(dev) : nullptr; b && *b; b++)
-            if (!strcmp(ggml_backend_buft_name(*b), "CPU_REPACK")) rb = *b;
+        rb = repack_buft(dev);
         if (!rb) {
-            err = "no CPU_REPACK buffer type";
+            err = "no repack buffer type";
             gguf_free(gg);
             ggml_free(meta);
             return false;
@@ -89,6 +103,7 @@ bool Encoder::load(const char *path, bool repack, std::string &err) {
     ggml_init_params ip = {(size_t)(n + 8) * ggml_tensor_overhead(), nullptr, true};
     cx[0] = ggml_init(ip);
     cx[1] = ggml_init(ip);
+    std::vector<ggml_tensor *> dst(n);
     for (int64_t i = 0; i < n; i++) {
         const char *nm = gguf_get_tensor_name(gg, i);
         ggml_tensor *mt = ggml_get_tensor(meta, nm);
@@ -97,21 +112,24 @@ bool Encoder::load(const char *path, bool repack, std::string &err) {
         ggml_tensor *d = ggml_dup_tensor(cx[k], mt);
         ggml_set_name(d, nm);
         t[nm] = d;
+        dst[i] = d;
     }
     buf[0] = ggml_backend_alloc_ctx_tensors_from_buft(cx[0], ggml_backend_cpu_buffer_type());
     if (n_repacked) buf[1] = ggml_backend_alloc_ctx_tensors_from_buft(cx[1], rb);
-    FILE *f = fopen(path, "rb");
-    bool ok = f && buf[0] && (buf[1] || !n_repacked);
-    std::vector<char> data;
-    const size_t off0 = gguf_get_data_offset(gg);
-    for (int64_t i = 0; ok && i < n; i++) {
-        ggml_tensor *d = t[gguf_get_tensor_name(gg, i)];
-        size_t sz = ggml_nbytes(d);
-        data.resize(sz);
-        ok = fseeko(f, (off_t)(off0 + gguf_get_tensor_offset(gg, i)), SEEK_SET) == 0 && fread(data.data(), 1, sz, f) == sz;
-        if (ok) ggml_backend_tensor_set(d, data.data(), 0, sz);
-    }
-    if (f) fclose(f);
+    int fd = open(path, O_RDONLY | O_CLOEXEC);
+    bool ok = fd >= 0 && buf[0] && (buf[1] || !n_repacked);
+    const uint64_t off0 = gguf_get_data_offset(gg);
+    // a repack buffer converts each weight on the thread that sets it: KleidiAI's requantizing is ~0.3 s on one
+    const int nth = std::clamp(n_threads, 1, 4);
+    std::vector<std::vector<char>> data(nth);
+    ok = ok && parallel_for(n, nth, cpumask, [&](int64_t i, int w) {
+        size_t sz = ggml_nbytes(dst[i]);
+        data[w].resize(sz);
+        if (!pread_full(fd, data[w].data(), sz, off0 + gguf_get_tensor_offset(gg, i))) return false;
+        ggml_backend_tensor_set(dst[i], data[w].data(), 0, sz);
+        return true;
+    });
+    if (fd >= 0) close(fd);
     gguf_free(gg);
     ggml_free(meta);
     if (!ok) {

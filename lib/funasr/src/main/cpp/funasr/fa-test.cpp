@@ -2,7 +2,17 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
  */
+#include <fcntl.h>
 #include <gtest/gtest.h>
+#include <unistd.h>
+#if defined(__linux__)
+#include <sched.h>
+#endif
+
+#include <chrono>
+#include <cstdlib>
+#include <new>
+#include <thread>
 
 #include "fa-impl.h"
 
@@ -257,6 +267,83 @@ TEST(Seam, ARepeatInThePrefixIsNeverCut) {
     // the runaway going on past the cap: cut back to the prefix's end, not into it
     EXPECT_EQ(kept(pfx, chars(repeat("对，", 20)), true), pfx);
 }
+
+TEST(Load, EveryIndexOnceOnAnyNumberOfThreads) {
+    for (int nth : {1, 4}) {
+        std::vector<std::atomic<int>> done(1000);
+        std::atomic<int> bad_w{0};
+        EXPECT_TRUE(parallel_for(1000, nth, 0, [&](int64_t i, int w) {
+            done[i]++;
+            if (w < 0 || w >= nth) bad_w++;
+            return true;
+        }));
+        for (auto &d : done) EXPECT_EQ(d, 1);
+        EXPECT_EQ(bad_w, 0);
+    }
+}
+
+TEST(Load, AFailedJobStopsTheRest) {
+    std::vector<int64_t> ran;
+    EXPECT_FALSE(parallel_for(10, 1, 0, [&](int64_t i, int) {
+        ran.push_back(i);
+        return i != 3;
+    }));
+    EXPECT_EQ(ran, (std::vector<int64_t>{0, 1, 2, 3}));
+}
+
+// the file one tensor short: that read fails whichever thread makes it, and so does the load
+TEST(Load, AShortReadFailsTheLoad) {
+    char path[] = "/tmp/fa-test-XXXXXX";
+    int fd = mkstemp(path);
+    ASSERT_GE(fd, 0);
+    unlink(path);
+    std::vector<char> bytes(95);
+    for (size_t i = 0; i < bytes.size(); i++) bytes[i] = (char)i;
+    ASSERT_EQ(write(fd, bytes.data(), bytes.size()), (ssize_t)bytes.size());
+    std::vector<std::vector<char>> got(10, std::vector<char>(10));
+    auto job = [&](int64_t i, int) { return pread_full(fd, got[i].data(), 10, (uint64_t)i * 10); };
+    EXPECT_TRUE(parallel_for(9, 4, 0, job));
+    EXPECT_EQ(got[8][9], (char)89);
+    EXPECT_FALSE(parallel_for(10, 4, 0, job));
+    close(fd);
+}
+
+// a throw on a thread of its own would end the process
+TEST(Load, AThrowOnAWorkerFailsTheLoad) {
+    std::atomic<bool> threw{false};
+    EXPECT_FALSE(parallel_for(100, 4, 0, [&](int64_t, int w) {
+        if (w != 0) {
+            threw = true;
+            throw std::bad_alloc();
+        }
+        auto end = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+        while (!threw && std::chrono::steady_clock::now() < end) std::this_thread::yield();
+        return true;
+    }));
+    EXPECT_TRUE(threw);
+}
+
+#if defined(__linux__)
+TEST(Load, WorkersOnTheCoresAsked) {
+    cpu_set_t all;
+    ASSERT_EQ(sched_getaffinity(0, sizeof all, &all), 0);
+    int core = 0;
+    while (core < 64 && !CPU_ISSET(core, &all)) core++;
+    ASSERT_LT(core, 64);
+    std::atomic<int> wrong{0}, workers{0};
+    parallel_for(100, 3, 1ull << core, [&](int64_t, int w) {
+        if (w != 0) {
+            workers++;
+            cpu_set_t s;
+            if (sched_getaffinity(0, sizeof s, &s) != 0 || CPU_COUNT(&s) != 1 || !CPU_ISSET(core, &s)) wrong++;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        return true;
+    });
+    EXPECT_GT(workers, 0);
+    EXPECT_EQ(wrong, 0);
+}
+#endif
 
 }  // namespace
 }  // namespace fa

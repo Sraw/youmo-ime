@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The runtime against funasr-cli as measured, on this Mac, with the model (not in CI). Both are built in one host
-# tree on the same ggml (CPU only, static), so with drafts off their text must be the same to the character; with
+# tree on the same ggml (CPU only, static, without KleidiAI: funasr-cli repacks the encoder with ggml's own kernels,
+# KleidiAI's round differently), so with drafts off their text must be the same to the character; with
 # drafts on the runtime is compared with the draft build (funasr-cli-r) and the differences and CER are printed.
 #
 #   lib/funasr/host-golden.sh [steps...]     steps: whole ticks ticks-draft blk12 abort (default: all)
@@ -21,7 +22,7 @@ mkdir -p "$B" "$O"
 steps=${*:-whole ticks ticks-draft blk12 abort}
 
 "$CM/cmake" -S "$here/src/main/cpp" -B "$B" -G Ninja -DCMAKE_MAKE_PROGRAM="$CM/ninja" -DCMAKE_BUILD_TYPE=Release \
-  -DFETCHCONTENT_BASE_DIR="$here/build/deps" -DFA_REF_INCLUDE="$R/funasr-common" \
+  -DFETCHCONTENT_BASE_DIR="$here/build/deps" -DFA_KLEIDIAI=OFF -DFA_REF_INCLUDE="$R/funasr-common" \
   -DFA_REF_CLIS="$R/funasr-cli/funasr-cli.cpp;$V/llmspd/rt/funasr-cli-r.cpp" > "$O/cmake.log"
 "$CM/ninja" -C "$B" fa-replay ref-funasr-cli ref-funasr-cli-r > "$O/build.log"
 

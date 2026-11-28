@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The C++ unit tests of the runtime's own logic (loop cut, UTF-8, token caps, draft verification against a fake
-# model), on this machine, no model needed: googletest 1.13.0 and llama.cpp's headers (the archive the build pins),
-# SHA-256 checked, compiled with the host's g++. Usage: lib/funasr/host-test.sh
+# model, the weights read on several threads), on this machine, no model needed: googletest 1.13.0 and llama.cpp's
+# headers (the archive the build pins), SHA-256 checked, compiled with the host's g++. Usage: lib/funasr/host-test.sh
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 src=$here/src/main/cpp/funasr
@@ -30,6 +30,6 @@ if [ ! -d $llama ]; then
 fi
 
 g++ -std=c++17 -O1 -I "$src" -I $llama/include -I $llama/ggml/include -I $gtest/googletest/include \
-  "$src/fa-test.cpp" "$src/fa-loop.cpp" "$src/fa-text.cpp" "$src/fa-draft.cpp" \
+  "$src/fa-test.cpp" "$src/fa-loop.cpp" "$src/fa-text.cpp" "$src/fa-draft.cpp" "$src/fa-load.cpp" \
   libgtest.a -lpthread -o fa-test
 ./fa-test
