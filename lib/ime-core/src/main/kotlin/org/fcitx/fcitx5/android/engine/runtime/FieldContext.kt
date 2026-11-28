@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.EMOJI_DATA
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.READS_PINYIN_DATA
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.STROKE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.T9
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
 import org.fcitx.fcitx5.android.engine.english.EnglishData
@@ -52,6 +53,7 @@ internal class FieldContext(
     ): Boolean {
         // a new typing day's counts are made here, not on a key (HabitCounts.settle)
         learner.settle()
+        if (im == STROKE) assets.wantStrokes() else dropStrokes()
         if (im in READS_PINYIN_DATA || im in TABLES) warmUpPinyin(im)
         // 中英混输 looks up English words at the first key (LatinSync): index them before it
         if (im in LATIN_IMS && !englishWarmedUp && latinAsksEnglish()) warmUpEnglish()
@@ -67,6 +69,12 @@ internal class FieldContext(
         }
         for ((name, pair) in pairs) pair.context(before, learning, cleared, started, after, selected, offers = im == name, said = said)
         return offers
+    }
+
+    // 笔画's ranks and word buckets are megabytes a low-memory phone wants back: made again as it returns
+    private fun dropStrokes() {
+        asideWarmedUp -= STROKES_ASIDE
+        assets.dropStrokes()
     }
 
     // English's keys and word index take hundreds of ms on a phone: built off-thread before the first key needs them
@@ -91,6 +99,7 @@ internal class FieldContext(
         val chaizi = if (im == PINYIN) settings.chaizi else im == SHUANGPIN && settings.shuangpinCapitalU
         if (chaizi) aside += CHAIZI_DATA
         if (im == PINYIN) aside += READINGS_ASIDE
+        if (im == STROKE) aside += STROKES_ASIDE
         val latin = latinKeys(im, settings).filter { LATIN_ASIDE + it.tag() !in asideWarmedUp }
         aside += latin.map { LATIN_ASIDE + it.tag() }
         aside -= asideWarmedUp
@@ -103,6 +112,7 @@ internal class FieldContext(
         steps += WarmUp.Step(WarmUp.CHAR_SYLLABLES) { assets.charSyllables }
         if (EMOJI_DATA in aside) steps += WarmUp.Step(WarmUp.EMOJI) { assets.warmUpAside(emoji = true, chaizi = false, charReadings = false) }
         if (CHAIZI_DATA in aside) steps += WarmUp.Step(WarmUp.CHAIZI) { assets.warmUpAside(emoji = false, chaizi = true, charReadings = false) }
+        if (STROKES_ASIDE in aside) steps += WarmUp.Step(WarmUp.STROKES) { assets.warmUpStrokes() }
         if (READINGS_ASIDE in aside) steps += WarmUp.Step(WarmUp.CHAR_READINGS) { assets.warmUpAside(emoji = false, chaizi = false, charReadings = true) }
         warmUps.execute(WarmUp(steps, quiet = true))
     }
@@ -120,6 +130,7 @@ internal class FieldContext(
     internal companion object {
         // an [asideWarmedUp] key beside the data file names, not the step's name (WarmUp.CHAR_READINGS)
         private const val READINGS_ASIDE = "char readings"
+        private const val STROKES_ASIDE = "strokes"
 
         // with the keyboard's tag: each keyboard's Latin keys once
         private const val LATIN_ASIDE = "latin keys "

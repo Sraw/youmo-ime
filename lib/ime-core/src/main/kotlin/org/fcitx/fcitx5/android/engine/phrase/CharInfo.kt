@@ -70,6 +70,23 @@ class CharInfo private constructor(
         return true
     }
 
+    /**
+     * Whether the character's mainland stroke order starts with [pattern] ([whole]: is just [pattern]), [wildcard]
+     * standing for any one stroke; null where this has no order for it.
+     */
+    fun orderMatches(codePoint: Int, pattern: CharSequence, wildcard: Char, whole: Boolean = false): Boolean? {
+        val o = find(orderChars, codePoint)
+        if (o < 0) return null
+        val from = orderStart[o]
+        val length = orderStart[o + 1] - from
+        if (if (whole) length != pattern.length else length < pattern.length) return false
+        for (i in pattern.indices) {
+            val p = pattern[i]
+            if (p != wildcard && Strokes.KEYS[StrokeShape.entries[orders[from + i]].kind - 1] != p) return false
+        }
+        return true
+    }
+
     val size: Int get() = chars.size
 
     val taken: Int get() = partChars.size

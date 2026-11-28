@@ -83,11 +83,11 @@ class EngineOptions {
     // the app's own (仓颉, 五笔): what keys show of roots; the preset's by default even in a fresh group
     private fun keyLabels(default: KeyLabels) = Option(TableSettings.KEY_LABELS, Names(KeyLabels.entries.map { it.key }), default.key)
 
-    // each table's group, named as androidengine.cpp lists them
+    // each table's group, named as androidengine.cpp lists them; 笔画's too, 调频 on at first
     private val tables: Map<String, Group> = InputMethodCatalog.TABLES.mapValues { (_, method) ->
         val options = if (method.options.roots != null) tableOptions + keyLabels(method.options.keyLabels) else tableOptions
         Group(method.group, options, mapOf(TableSettings.HINT to flag(method.options.hint)))
-    }
+    } + (InputMethodCatalog.STROKE to Group(EngineSettings.STROKE_GROUP, listOf(orderPolicy, offerWords), mapOf(TableSettings.ORDER_POLICY to TableSettings.ORDER_BY_USE)))
 
     /** In order; the two `ExternalOption`s are never saved. */
     private val entries: List<Any> = listOf(
@@ -202,8 +202,8 @@ class EngineOptions {
             latinWords = flag(latinWords.key),
             tables = tables.values.associate { group ->
                 group.key to TableSettings(
-                    autoSelect = flag(path(group, autoSelect)),
-                    hint = flag(path(group, hint)),
+                    autoSelect = values["${group.key}/${autoSelect.key}"]?.let { it == TRUE },
+                    hint = values["${group.key}/${hint.key}"]?.let { it == TRUE },
                     orderByUse = values.getValue(path(group, orderPolicy)) != NO_ORDER,
                     offerWords = flag(path(group, offerWords)),
                     keyLabels = values["${group.key}/${TableSettings.KEY_LABELS}"]?.let(KeyLabels::of),

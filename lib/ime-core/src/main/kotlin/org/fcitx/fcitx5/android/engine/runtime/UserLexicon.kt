@@ -165,6 +165,9 @@ internal class UserLexicon(
         return true
     }
 
+    /** As [addWord], true only where [text] as [pinyin] was not added already: what an undo may take off. */
+    fun addNewWord(text: String, pinyin: String): Boolean = WordLists.entry(text, pinyin)?.let { add(listOf(it)) > 0 } == true
+
     /** How many were new. */
     private fun add(entries: List<Entry>): Int {
         // unblocked, as the user asks for them

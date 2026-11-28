@@ -249,7 +249,7 @@ class InputView(
 
     override val undoAnchor: View get() = kawaiiBar.view
 
-    override val lettersShown: Boolean get() = windowManager.isAttached(keyboardWindow) && keyboardWindow.lettersShown
+    override val wordKeysShown: Boolean get() = windowManager.isAttached(keyboardWindow) && keyboardWindow.wordKeysShown
 
     override val undoAbove: View get() = keyboardView
 

@@ -14,14 +14,20 @@ import org.fcitx.fcitx5.android.engine.session.WordOffer
  * adding it would change what a shorter code types, which the typist's habits rely on.
  */
 class TableWordOffers(
-    private val table: TableDictionary,
-    private val options: TableOptions,
-    private val saved: SavedPhrases,
-    // blocked under the code or everywhere
-    private val blocked: (code: String, text: String) -> Boolean,
     // word starts of a text, 0 and its length included; null: no sentence model, nothing split
     private val boundaries: ((String) -> IntArray)?,
+    // the code a run's text is offered under; null: not offered (known already, blocked)
+    private val codeOf: (String) -> String?,
 ) {
+    constructor(
+        table: TableDictionary,
+        options: TableOptions,
+        saved: SavedPhrases,
+        // blocked under the code or everywhere
+        blocked: (code: String, text: String) -> Boolean,
+        boundaries: ((String) -> IntArray)?,
+    ) : this(boundaries, { text -> tableCode(table, options, saved, blocked, text) })
+
     // the run's last characters, each one code point
     private val chars = ArrayList<String>()
 
@@ -116,7 +122,7 @@ class TableWordOffers(
     }
 
     private fun picks(): List<OfferedWord> {
-        if (count < 2 || table.rules.isEmpty) return emptyList()
+        if (count < 2) return emptyList()
         // none longer than [chars]: deleted back past what is kept, the run's start is unknown
         val lengths = buildList {
             if (count <= MAX_WHOLE) add(count)
@@ -131,31 +137,9 @@ class TableWordOffers(
             // a start inside the model's word (结束也's 束也) is half a word
             if (starts != null && kept.length - text.length !in starts) return@mapNotNull null
             if (text in given || !wordLike(part)) return@mapNotNull null
-            val code = table.encode(text)?.takeIf { it.length == table.maxLength } ?: return@mapNotNull null
-            if (inTable(code, text) || saved.hasText(text) || blocked(code, text)) return@mapNotNull null
-            if (!keepsPrefixes(code)) return@mapNotNull null
-            OfferedWord(text, code)
+            OfferedWord(text, codeOf(text) ?: return@mapNotNull null)
         }
     }
-
-    // under its code or a shorter one of it (a 简码): the reverse lookup knows single characters only
-    private fun inTable(code: String, text: String) = (1..code.length).any { table.contains(code.substring(0, it), text) }
-
-    // the word can be typed under [code]: no shorter code of it is a lone one that commits itself first. One where
-    // 顶字 commits at a key leading nowhere may lead on to it, as a word from pinyin does
-    private fun keepsPrefixes(code: String): Boolean {
-        for (n in 1 until code.length) {
-            val prefix = code.substring(0, n)
-            // walked in place: 二笔's i alone leads to 19k entries, at every commit
-            val under = table.prefixRange(prefix)
-            // the table's code entries only: 五笔拼音's pinyin spellings lead elsewhere
-            val longer = under.any { table.codeLength(it) > n && !table.isPinyin(it) }
-            if (!longer && commitsAlone(n) && under.map(table::text).distinct().size == 1) return false
-        }
-        return true
-    }
-
-    private fun commitsAlone(length: Int) = options.autoSelect && options.autoSelectLength.let { it < 0 || it in 1..length }
 
     private fun wordLike(part: List<String>): Boolean {
         if (part.all { it in FUNCTION_WORDS }) return false
@@ -165,6 +149,33 @@ class TableWordOffers(
     }
 
     companion object {
+        /** A whole code of [table] that [text] is offered under: none if a shorter code or the table has it, or it is blocked. */
+        private fun tableCode(table: TableDictionary, options: TableOptions, saved: SavedPhrases, blocked: (String, String) -> Boolean, text: String): String? {
+            if (table.rules.isEmpty) return null
+            val code = table.encode(text)?.takeIf { it.length == table.maxLength } ?: return null
+            if (inTable(table, code, text) || saved.hasText(text) || blocked(code, text)) return null
+            return code.takeIf { keepsPrefixes(table, options, it) }
+        }
+
+        // under its code or a shorter one of it (a 简码): the reverse lookup knows single characters only
+        private fun inTable(table: TableDictionary, code: String, text: String) = (1..code.length).any { table.contains(code.substring(0, it), text) }
+
+        // the word can be typed under [code]: no shorter code of it is a lone one that commits itself first. One where
+        // 顶字 commits at a key leading nowhere may lead on to it, as a word from pinyin does
+        private fun keepsPrefixes(table: TableDictionary, options: TableOptions, code: String): Boolean {
+            for (n in 1 until code.length) {
+                val prefix = code.substring(0, n)
+                // walked in place: 二笔's i alone leads to 19k entries, at every commit
+                val under = table.prefixRange(prefix)
+                // the table's code entries only: 五笔拼音's pinyin spellings lead elsewhere
+                val longer = under.any { table.codeLength(it) > n && !table.isPinyin(it) }
+                if (!longer && commitsAlone(options, n) && under.map(table::text).distinct().size == 1) return false
+            }
+            return true
+        }
+
+        private fun commitsAlone(options: TableOptions, length: Int) = options.autoSelect && options.autoSelectLength.let { it < 0 || it in 1..length }
+
         const val MAX_WORDS = 2
 
         /** A whole run is offered up to this long; longer ones are mostly half sentences. */

@@ -152,6 +152,8 @@ internal class LexiconFacade(
     /** Adds [text] read as [pinyin] ([WordLists.entry]); false if it does not read so. */
     fun addWord(text: String, pinyin: String): Boolean = lexicon.addWord(text, pinyin)
 
+    fun addNewWord(text: String, pinyin: String): Boolean = lexicon.addNewWord(text, pinyin)
+
     /** False if [text] does not read as [pinyin]. */
     fun blockWord(text: String, pinyin: String): Boolean = lexicon.blockWord(text, pinyin)
 

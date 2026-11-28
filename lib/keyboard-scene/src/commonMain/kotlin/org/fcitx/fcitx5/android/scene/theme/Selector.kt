@@ -80,7 +80,7 @@ data class Selector(
         val FIELDS = setOf("password", "url", "number", "email")
 
         /** Held to the app's SceneTyping by its test; another is read, warned of, selects nothing. */
-        val IMS = setOf("pinyin", "shuangpin", "english", "table", "wubi", "cangjie", "ziranma", "erbi", "wubipinyin")
+        val IMS = setOf("pinyin", "shuangpin", "english", "table", "wubi", "cangjie", "ziranma", "erbi", "wubipinyin", "stroke")
         private val IM = Regex("[a-z0-9]+(-[a-z0-9]+)*")
         private val BOARD = Regex("[a-z0-9]+(-[a-z0-9]+)*")
         private val CLASS = Regex("[a-z][a-z0-9-]*")

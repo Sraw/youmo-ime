@@ -459,7 +459,7 @@ object LayoutReader {
     private val POPUP_FROM = listOf("preset", "list", "none", "nine", "group")
     private val NUMBER_ARG = Regex("[0-9]{1,2}")
     private val GROUP_ARG = Regex("[a-z;]{1,2}")
-    private val FAMILIES = listOf("letters", "zhuyin", "nine", "zhuyin-nine", "grouped", "number", "symbols", "handwriting", "emoji-search", "expanded-side", "number-row")
+    private val FAMILIES = listOf("letters", "zhuyin", "nine", "zhuyin-nine", "stroke", "grouped", "number", "symbols", "handwriting", "emoji-search", "expanded-side", "number-row")
     private val KINDS = listOf("letter", "function", "space", "enter")
     const val SCROLL = "scroll"
     internal val SLOT_KINDS = listOf("handwriting-pad", "nine-side", "handwriting-candidates", "symbol-categories", "symbol-grid", SCROLL)
@@ -487,7 +487,7 @@ object LayoutReader {
         Regex("layout:[A-Za-z0-9_.-]+"),
         Regex("emoji-search:(on|off)"),
         // the longer name first: Kotlin/JS matches the first alternative that starts a match, then wants it whole
-        Regex("action:(zhuyin-slot|zhuyin|tone-[1-5]|page-up|page-down)"),
+        Regex("action:(zhuyin-slot|zhuyin|tone-[1-5]|page-up|page-down|stroke-any|stroke-split|stroke-clear|stroke-[hspnz])"),
         Regex("commit:.+"),
         Regex("code:U\\+[0-9A-F]{4,6}"),
         Regex("keypad:[0-9]"),
