@@ -365,12 +365,12 @@ def t978(d):
     t9(d, "82424")
     code2, c2 = d.preedit(), d.cands()
     bar2 = p.column_all(d)
-    d.shot("kb", "82424：编码行 ta hai，拼音栏 tai 在 ta 上面")
+    d.shot("kb", "82424：编码行 ta hai，拼音栏 ta 在最上面，tai 跟着")
     d.clear()
     check(code.replace(" ", "") == "zhong", f"94664 编码行「{code}」")
     check(bar == ["zhong", "xiong", "xin", "yin", "yi", "zi", "xi", "w", "x", "y", "z"], f"94664 拼音栏 {bar}")
     check(code2 == "ta hai" and first(c2) == "他还", f"82424 编码行「{code2}」，候选 {c2[:3]}")
-    check(bar2 == ["tai", "ta", "t"], f"82424 拼音栏 {bar2}")
+    check(bar2 == ["ta", "tai", "t"], f"82424 拼音栏 {bar2}")
     return f"94664 {bar}；82424「{code2}」{bar2}"
 
 

@@ -17,7 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** [NineKeys]' bar in its order: longer first; of a length those taken most for their keys, then the best reading's, then the commoner. */
+/** [NineKeys]' bar in its order: the best reading's first; then longer first; of a length those taken most for their keys, then the commoner. */
 class NineKeysTest {
 
     // 646 reads min and nin, 您 the commoner
@@ -42,12 +42,12 @@ class NineKeysTest {
     private fun offered(taken: Map<String, Map<String, Int>>, best: String? = null) = bar("646", taken, best).filter { it.length == 3 }
 
     @Test
-    fun ofALengthTheSyllablesTakenMostGoFirstThenTheBestReadings() {
+    fun theBestReadingsGoesFirstThenOfALengthTheSyllablesTakenMost() {
         assertEquals(listOf("nin", "min"), offered(emptyMap()))
         val minTwice = mapOf("646" to mapOf("min" to 2))
         assertEquals(listOf("min", "nin"), offered(minTwice))
-        // a habit over the best reading's now; with none, the best reading's over the commoner
-        assertEquals(listOf("min", "nin"), offered(minTwice, best = "nin"))
+        // the best reading's over a habit and over the commoner
+        assertEquals(listOf("nin", "min"), offered(minTwice, best = "nin"))
         assertEquals(listOf("min", "nin"), offered(emptyMap(), best = "min"))
         // a take of other digits counts nothing here
         assertEquals(listOf("nin", "min"), offered(mapOf("64" to mapOf("min" to 2))))
@@ -67,7 +67,7 @@ class NineKeysTest {
     private fun syllablesOf(bar: List<String>) = bar.filter { it.length > 1 || it in setOf("a", "o", "e") }
 
     @Test
-    fun theLongerGoFirstWhateverWasTakenOrIsCommoner() {
+    fun theCodeLinesReadingLeadsThenTheLongerWhateverWasTakenOrIsCommoner() {
         val rows = listOf(
             Triple("nothing taken: by length, then the commoner", emptyMap(), listOf("zhong", "xiong", "xin", "yin", "yi", "xi", "zi")),
             Triple("zi taken 5 times for 94: first of its length, still under the whole ones", mapOf("94" to mapOf("zi" to 5)), listOf("zhong", "xiong", "xin", "yin", "zi", "yi", "xi")),
@@ -76,8 +76,8 @@ class NineKeysTest {
         assertRows(rows, { it.first }) { (_, taken, want) ->
             assertEquals(want, syllablesOf(bar("94664", taken, data = zhong)))
         }
-        // the best reading's shorter syllable is not lifted over a longer one
-        assertEquals(listOf("zhong", "xiong", "xin", "yin", "xi", "yi", "zi"), syllablesOf(bar("94664", emptyMap(), best = "xi", data = zhong)))
+        // the best reading's shorter syllable over the longer, the rest as they were
+        assertEquals(listOf("xi", "zhong", "xiong", "xin", "yin", "yi", "zi"), syllablesOf(bar("94664", emptyMap(), best = "xi", data = zhong)))
     }
 
     @Test
