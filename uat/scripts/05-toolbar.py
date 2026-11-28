@@ -613,3 +613,35 @@ case("TB-61", needs="jvm:FloatingUatTest.itsSizeIsKeptShownAgainAndDockedAndFloa
 
 case("TB-64", needs="jvm:BarIconsThemeTest.aToggleOnDrawsItsIconInTheSelectedColour、BarIconsThemeTest.tradSimpsTwoStatesAreTwoNames、"
                "BarIconsThemeTest.aThemesIconNotReadYetIsNothingTillItIsNeverTheAppsFirst")(lambda d: None)
+
+
+@case("TB-86", visual=True)
+def tb86(d):
+    """⌄ at the far right while typing and with 联想's × alike: a button moving under the thumb is tapped wrongly"""
+    d.open_page("text")
+
+    def bar():
+        s = d.screen()
+        e = s.find(rid="expand_candidate_btn", where="ime")
+        x = s.find(rid="drop_predictions_btn", where="ime")
+        kb = s.find(rid="keyboard_view", where="ime")
+        return e, x, kb
+
+    d.type("nihao")
+    d.cands()
+    typing, x0, kb = bar()
+    d.shot("ime", "打 nihao：最右边是 ⌄，没有 ×")
+    d.pick("你好")
+    for _ in range(20):
+        predicting, x, _ = bar()
+        if x is not None:
+            break
+        time.sleep(0.3)
+    d.shot("ime", "上屏「你好」后的联想：⌄ 还在最右边同一处，× 在它左边")
+    d.clear()
+    check(typing is not None and x0 is None, f"打字时 ⌄ {typing and typing.b}，× {x0 and x0.b}")
+    check(kb is None or typing.b[2] == kb.b[2], f"打字时 ⌄ 的右边 {typing.b[2]}，键盘右边 {kb and kb.b[2]}")
+    check(predicting is not None and x is not None, f"联想时 ⌄ {predicting and predicting.b}，× {x and x.b}")
+    check(predicting.b == typing.b, f"⌄ 挪了：打字时 {typing.b}，联想时 {predicting.b}")
+    check(x.b[2] <= predicting.b[0], f"× {x.b} 不在 ⌄ {predicting.b} 左边")
+    return f"⌄ {typing.b} 两种情况一样；× {x.b}"
