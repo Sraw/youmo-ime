@@ -311,6 +311,22 @@ def tinted(d, box, color=PET_COLORS["idle"]):
     return sum(1 for c in px if c[0] - c[1] >= 35 and c[2] - c[1] >= 35) / max(len(px), 1)
 
 
+def last_icon(im, top, p, x0):
+    """(left, right) of the bar's last icon (⌄) right of [x0], by its pixels: Android 10's dump leaves the keyboard out"""
+    W = im.size[0]
+    y0, y1 = int(top + 8 * p), int(top + 32 * p)
+    bg = im.getpixel((W - 2, y0))[:3]
+    cols = {x for x in range(int(x0), W) for y in range(y0, y1, 2)
+            if sum(abs(a - b) for a, b in zip(im.getpixel((x, y))[:3], bg)) > 80}
+    if not cols:
+        return None
+    right = max(cols)
+    left = right
+    while left - 1 in cols:
+        left -= 1
+    return left, right
+
+
 def sends(d):
     """how many times the testbed's chat page logged 发送"""
     return d.sh("logcat -d -s Testbed:I").count('"event":"send"')
@@ -347,7 +363,7 @@ def mn40(d):
     s = chat("uat-pet-corner")
     send = next((n for n in s.app() if n.rid == "chat_send"), None)
     hide = s.find(desc="隐藏键盘", where="ime")
-    check(hide, "栏尾没有 ⌄")
+    bar = d.png()
     drawn = drawn_box(d)
     d.shot("full", "宠物站在「发送」上")
     check(drawn, "键盘上方找不到宠物")
@@ -392,14 +408,21 @@ def mn40(d):
     sunk = drawn_box(d)
     d.shot("full", "沉进栏尾，站在 ⌄ 里侧")
     check(sunk, "键盘上方找不到沉下去的宠物")
+    # the bar's top is the keyboard's, where the first pet stood
+    check(sunk[3] >= y1 + 16 * p, f"宠物 {sunk} 没沉进栏（键盘上沿 {y1}）")
     now = s.find(desc="隐藏键盘", where="ime")
-    check(now and now.b == hide.b, f"宠物沉进来后 ⌄ 挪了：{hide.b} → {now and now.b}")
-    check(sunk[3] >= hide.b[1] + 16 * p, f"宠物 {sunk} 没沉进栏（⌄ {hide.b}）")
-    check(-4 <= hide.b[0] - sunk[2] <= 16 * p, f"宠物右边 {sunk[2]} 没紧挨在 ⌄ 左边 {hide.b[0]} 里侧")
-    # the bar's buttons (the pet's own node is taller than the bar)
-    under = [n.b for n in s.ime() if n.desc and n.b[1] >= hide.b[1] - 2 and n.b[3] <= hide.b[3] + 2
-             and n.b[2] > sunk[0] + 4 and n.b[0] < sunk[2] - 4]
-    check(not under, f"栏里的按钮 {under} 压在宠物 {sunk} 底下")
+    if hide:
+        check(now and now.b == hide.b, f"宠物沉进来后 ⌄ 挪了：{hide.b} → {now and now.b}")
+        check(-4 <= hide.b[0] - sunk[2] <= 16 * p, f"宠物右边 {sunk[2]} 没紧挨在 ⌄ 左边 {hide.b[0]} 里侧")
+        # the bar's buttons (the pet's own node is taller than the bar)
+        under = [n.b for n in s.ime() if n.desc and n.b[1] >= hide.b[1] - 2 and n.b[3] <= hide.b[3] + 2
+                 and n.b[2] > sunk[0] + 4 and n.b[0] < sunk[2] - 4]
+        check(not under, f"栏里的按钮 {under} 压在宠物 {sunk} 底下")
+    else:
+        was, icon = last_icon(bar, y1, p, bar.size[0] / 2), last_icon(d.png(), y1, p, sunk[2] + 2)
+        check(was and icon and abs(was[0] - icon[0]) <= 2, f"宠物沉进来后 ⌄ 的图标挪了：{was} → {icon}")
+        # ⌄'s icon sits mid-slot: the slot's left is about 18 dp short of it
+        check(0 <= icon[0] - sunk[2] <= 40 * p, f"宠物右边 {sunk[2]} 没紧挨在 ⌄（图标 {icon}）里侧")
     d.sh(f"am force-stop {TESTBED}")
     delete_themes(d)
 
