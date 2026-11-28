@@ -223,27 +223,25 @@ class BarUatTest {
         assertFalse(h.texts().toString(), "你" in h.texts())
     }
 
-    // 联想's ×: at the far right with 联想's words alone; tapped, the host asked to drop them, the setting as it was
+    private fun KeyboardHarness.predictions(vararg words: String) {
+        api.candidates = Array(words.size) { CandidateWord("", words[it], "") }
+        emit(HostEvent.Candidates(words.size, api.candidates.toList(), predicting = true, lead = -1))
+    }
+
+    // 联想's ×: left of the ⌄ with 联想's words alone; tapped, the host asked to drop them, the setting as it was
     @Test
     @Uat("PY-134")
     fun theCrossWithThePredictionsDropsThem() {
         val h = harness().start()
-        fun predictions(vararg words: String) {
-            h.api.candidates = Array(words.size) { CandidateWord("", words[it], "") }
-            h.emit(HostEvent.Candidates(words.size, h.api.candidates.toList(), predicting = true, lead = -1))
-        }
         val cross = h.service.getString(R.string.drop_predictions)
         assertRows(
-            "联想's words: the × at the far right, the ⌄ before it" to {
-                predictions(*Array(30) { "词$it" })
+            "联想's words: the ⌄ at the far right, the × before it" to {
+                h.predictions(*Array(30) { "词$it" })
                 assertTrue(h.has(R.string.drop_predictions))
-                val x = h.described(cross)
-                val bar = x.rootView.width
-                val at = IntArray(2).also { x.getLocationInWindow(it) }
-                assertEquals("at the far right", bar, at[0] + x.width)
-                val expand = h.described(h.service.getString(R.string.expand_candidates_list))
-                val e = IntArray(2).also { expand.getLocationInWindow(it) }
-                assertTrue("the ⌄ before it", e[0] + expand.width <= at[0])
+                val x = h.box(h.described(cross))
+                val expand = h.box(h.described(h.service.getString(R.string.expand_candidates_list)))
+                assertEquals("⌄ at the far right", h.described(cross).rootView.width, expand.right)
+                assertTrue("the × before it: $x $expand", x.right <= expand.left)
                 h.capture("BarUatTest/predictions")
             },
             "tapped: the host asked to drop them and nothing else (联想下一个词, an engine option, not set)" to {
@@ -268,6 +266,30 @@ class BarUatTest {
                 assertFalse(h.has(R.string.drop_predictions))
             },
         )
+    }
+
+    // a button moving under the thumb is tapped wrongly: ⌄ stays put as 联想 follows the typed words, its × left of it
+    @Test
+    @Uat("TB-86")
+    fun theExpandButtonStaysAtTheFarRight() {
+        val h = harness().start()
+        val expand = { h.box(h.described(h.service.getString(R.string.expand_candidates_list))) }
+        h.candidates(*Array(30) { "字$it" })
+        h.relayout()
+        val typing = expand()
+        val bar = h.described(h.service.getString(R.string.expand_candidates_list)).rootView.width
+        assertFalse(h.has(R.string.drop_predictions))
+        assertEquals("typing: ⌄ at the far right", bar, typing.right)
+        h.predictions(*Array(30) { "词$it" })
+        h.relayout()
+        assertTrue(h.has(R.string.drop_predictions))
+        assertEquals("联想: ⌄ where it was", typing, expand())
+        val cross = h.box(h.described(h.service.getString(R.string.drop_predictions)))
+        assertTrue("联想: the × left of ⌄, $cross $typing", cross.right <= typing.left)
+        h.candidates(*Array(30) { "字$it" })
+        h.relayout()
+        assertFalse(h.has(R.string.drop_predictions))
+        assertEquals("typing again: ⌄ where it was", typing, expand())
     }
 
     @Test
