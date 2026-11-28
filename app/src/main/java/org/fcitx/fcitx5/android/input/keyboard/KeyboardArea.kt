@@ -128,15 +128,24 @@ object KeyboardArea {
     private fun imeNav(ctx: Context, shortSidePx: Int, density: Float): (Boolean) -> Int {
         val res = Resources.getSystem()
         val shown = res.getIdentifier("config_showNavigationBar", "bool", "android").takeIf { it != 0 }?.let(res::getBoolean) != false
-        val guess: (Boolean) -> Int = when {
-            !shown -> { _ -> 0 }
-            Settings.Secure.getInt(ctx.contentResolver, NAVIGATION_MODE, 0) == GESTURES -> ctx.navbarFrameHeight().let { frame -> { _ -> frame } }
-            else -> { landscape -> NavBar.of(landscape, shortSidePx, density).bottom }
-        }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return guess
+        val gestures = Settings.Secure.getInt(ctx.contentResolver, NAVIGATION_MODE, 0) == GESTURES
+        val buttons = { landscape: Boolean -> NavBar.of(landscape, shortSidePx, density).bottom }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return guessOf(shown, gestures, 0, ctx::navbarFrameHeight, buttons)
         val m = ctx.windowManager.maximumWindowMetrics
         val bottom = m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom
+        val guess = guessOf(shown, gestures, bottom, ctx::navbarFrameHeight, buttons)
         return navBelow(guess, m.bounds.width() > m.bounds.height(), bottom)
+    }
+
+    /**
+     * By the resources, but with gestures a bar the window manager [measured] is there whatever config_showNavigationBar
+     * says (the emulator's): the IME's is then the frame, not apps' thinner strip, which made a first frame too tall.
+     */
+    @VisibleForTesting
+    internal fun guessOf(shown: Boolean, gestures: Boolean, measured: Int, frame: () -> Int, buttons: (Boolean) -> Int): (Boolean) -> Int = when {
+        gestures && (shown || measured > 0) -> frame().let { f -> { _ -> f } }
+        !shown -> { _ -> 0 }
+        else -> buttons
     }
 
     /**
