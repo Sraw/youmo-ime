@@ -239,3 +239,53 @@ def sp71(d):
     check(off == "ni hao iphone" and t_off == "nihaoiphone", f"关着：编码行「{off}」，回车「{t_off}」")
     check(on == "ni hk iphone" and t_on == "nihkiphone", f"开着：编码行「{on}」，回车「{t_on}」")
     return f"关着「{off}」→「{t_off}」；开着「{on}」→「{t_on}」"
+
+
+def shoudao(d):
+    gear(d, "双拼")
+    choose(d, "双拼方案", "首道")
+    d.open_page("text")
+    d.switch_im("双拼")
+
+
+@case("SP-74", base="B0-双拼", mutates=True)
+def sp74(d):
+    shoudao(d)
+    d.type("nihd")
+    c = d.cands()
+    d.shot("kb", "首道 nihd：首选「你好」")
+    d.pick("你好")
+    t = d.field_text()
+    d.clear()
+    d.type("ev")
+    shui = d.cands()
+    d.clear()
+    d.type("ay")
+    ang = d.cands()
+    d.clear()
+    d.type("dk")
+    dk = d.all_cands(pages=2)
+    d.shot("kb", "首道 dk：den 和 dia 都读，有「嗲」")
+    d.clear()
+    check(first(c) == "你好", f"nihd 的候选 {c[:6]}")
+    check(t == "你好", f"点「你好」后框里是「{t}」")
+    check("水" in shui, f"ev 的候选 {shui[:8]}")
+    check("昂" in ang, f"ay 的候选 {ang[:8]}")
+    check("嗲" in dk, f"dk 的候选 {dk[:24]}")
+    return f"nihd {c[:3]}→「{t}」；ev {shui[:3]}；ay {ang[:3]}；dk 有「嗲」"
+
+
+@case("SP-75", base="B0-18键", mutates=True)
+def sp75(d):
+    gear(d, "双拼")
+    choose(d, "双拼方案", "首道")
+    d.switch("编码行显示双拼按键", True)
+    d.open_page("text")
+    d.switch_im("双拼")
+    grouped_keys(d, "bn io h sd")
+    row, c = d.preedit(), d.cands()
+    d.shot("kb", "18 键首道 BN IO H SD，开了编码行显示双拼按键：编码行 ni hd")
+    d.clear()
+    check(row == "ni hd", f"编码行是「{row}」")
+    check("你好" in c[:5], f"BN IO H SD 的候选 {c[:8]}")
+    return f"编码行「{row}」，候选 {c[:3]}"

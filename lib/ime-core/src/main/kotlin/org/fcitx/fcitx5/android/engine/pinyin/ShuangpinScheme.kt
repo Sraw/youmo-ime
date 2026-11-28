@@ -10,12 +10,14 @@ import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph.Companion.SEPARATOR
  * A 双拼 scheme: a key for each initial and final, so every syllable is two keys; [keys] as `zh=v ai=d ...`,
  * unlisted one-letter parts typed as themselves. [zero] (libime's notation) says how initial-less
  * syllables are typed: its letters stand for "no initial" (`o` in 微软: `oj` an), `*` puts the final's
- * first letter there (小鹤: `aa`, `ah`). The built-ins are three of libime's tables, so choices carry over.
+ * first letter there (小鹤: `aa`, `ah`). [syllables] writes initial-less ones out instead (`an=an an=aj`, the
+ * first the taught one); a final there reads no [zero] way. Three built-ins are libime's tables, so choices carry over.
  */
-class ShuangpinScheme(keys: String, val zero: String) {
+class ShuangpinScheme(keys: String, val zero: String, syllables: String = "") {
 
     private val initials = HashMap<String, String>()
     private val finals = HashMap<String, String>()
+    private val alone = LinkedHashMap<String, MutableList<String>>()
 
     internal val zeroKeys: String = zero.replace("*", "")
 
@@ -32,10 +34,18 @@ class ShuangpinScheme(keys: String, val zero: String) {
             into[part] = into[part].orEmpty() + key
         }
         require(zeroKeys.all(::isKey)) { "bad zero keys $zero" }
+        for (entry in syllables.split(' ').filter { it.isNotEmpty() }) {
+            val fin = entry.substringBefore('=')
+            val code = entry.substringAfter('=', "")
+            require(code.length == 2 && code.all(::isKey)) { "bad code in $entry" }
+            require(Syllables.id(fin) >= 0 && SpellingIndex.split(fin)?.first == "") { "no initial-less syllable in $entry" }
+            alone.getOrPut(fin) { ArrayList() } += code
+        }
     }
 
     /** A letter, or another key the scheme uses (`;` in 微软). */
-    fun types(c: Char): Boolean = c in 'a'..'z' || c in zeroKeys || initials.values.any { c in it } || finals.values.any { c in it }
+    fun types(c: Char): Boolean = c in 'a'..'z' || c in zeroKeys || initials.values.any { c in it } || finals.values.any { c in it } ||
+        alone.values.any { codes -> codes.any { c in it } }
 
     /** In the order a user would reach for them. */
     internal fun codes(init: String, fin: String): List<String> {
@@ -45,6 +55,7 @@ class ShuangpinScheme(keys: String, val zero: String) {
             for (i in initialKeys(init)) for (f in finalKeys) codes += "$i$f"
             return codes
         }
+        alone[fin]?.let { return it }
         if (leadVowel) {
             val leads = if (fin.length == 1) finalKeys else finalKeys(fin.take(1))
             for (l in leads) for (f in finalKeys) codes += "$l$f"
@@ -100,6 +111,14 @@ class ShuangpinScheme(keys: String, val zero: String) {
             "zh=v ch=i sh=u ai=d an=j ang=h ao=c ei=w en=f eng=g ia=x ian=m iang=l iao=n ie=p in=b ing=k " +
                 "iong=s iu=q ong=s ou=z ua=x uai=k uan=r uang=l ue=t ui=v un=y uo=o ve=t v=v",
             "*",
+        )
+
+        // 首道双拼's public key table (shoudaoshuangpin.github.io, its layout picture); an=aj and ao=ad as 手心 and 万象 take them too
+        val SHOUDAO = ShuangpinScheme(
+            "zh=v ch=i sh=e iu=q ua=w ie=r uan=t ang=y ao=d eng=f ing=g uai=g ong=h iong=h an=j en=k ia=k ai=l ue=l " +
+                "un=z iang=x uang=x in=c v=v ui=v ve=b ian=n ei=m ou=s iao=p uo=o",
+            "",
+            "a=aa ai=ai an=an an=aj ang=ay ao=ao ao=ad e=ue ei=ui en=en eng=uf er=er o=oo ou=ou",
         )
     }
 }

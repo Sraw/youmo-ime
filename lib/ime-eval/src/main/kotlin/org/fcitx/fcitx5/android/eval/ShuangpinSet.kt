@@ -16,6 +16,7 @@ object ShuangpinSet {
         "ziranma" to ShuangpinScheme.ZIRANMA,
         "ms" to ShuangpinScheme.MICROSOFT,
         "xiaohe" to ShuangpinScheme.XIAOHE,
+        "shoudao" to ShuangpinScheme.SHOUDAO,
     )
 
     /** The grouped keyboards a set is typed on, `shuangpin --keys`: the 18 keys', the 14 keys' or the nine keys'. */

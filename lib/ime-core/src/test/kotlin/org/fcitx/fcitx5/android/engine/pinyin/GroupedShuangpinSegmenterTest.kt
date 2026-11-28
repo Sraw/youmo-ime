@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.pinyin
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters.Companion.G14
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters.Companion.G18
@@ -62,6 +63,7 @@ class GroupedShuangpinSegmenterTest {
     )
 
     @Test
+    @Uat("SP-75")
     fun everySyllableTypedInEverySchemeReadsBackOnBothKeyboards() {
         for ((name, scheme) in EngineSettings.SCHEMES) {
             for (letters in listOf(G18, NINE_SP)) {
