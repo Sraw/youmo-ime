@@ -216,7 +216,7 @@ sealed class LearnRecord {
         companion object {
             /** A field of URLs, e-mail, numbers, phone numbers or dates: no pairs learned. */
             const val NO_PAIRS = 1
-            /** A search field: learned, not predicted. */
+            /** A search field: its words learned, no pairs (联想 is still shown there). */
             const val NO_PREDICT = 2
 
             /** Either: no pairs learned, as 联想 goes by them. */

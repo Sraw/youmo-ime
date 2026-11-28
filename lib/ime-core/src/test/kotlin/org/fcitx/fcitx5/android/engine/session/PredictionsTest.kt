@@ -229,15 +229,14 @@ class PredictionsTest {
         assertEquals("高山人天", p.before)
     }
 
+    // a search field shows it too
     @Test
-    fun noPhraseWhereNothingIsLearnedOrPredicted() {
+    fun noPhraseWhereNothingIsLearned() {
         repeat(Predictor.PAIRS) {
             learner.habits.record(listOf(Row(Row.PICK or Row.WHOLE, Code(Kinds.HANDWRITING, ""), "", Words.of("高山人天"), 'A', Row.DICTIONARY, "")))
         }
         p.wrote("高", null)
         p.learnFrom(Action.Context("高", learnFlags = Commit.NO_PREDICT))
-        assertEquals(emptyList<Any>(), p.continued("高", "高"))
-        p.learnFrom(Action.Context("高", learnFlags = 0))
         assertEquals(listOf("山人天"), p.continued("高", "高").map { it.rest })
         assertEquals(emptyList<Any>(), p.continued("高", ""))
         learning = false

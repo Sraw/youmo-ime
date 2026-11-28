@@ -109,7 +109,7 @@ class EnginesSessionFactoryTest : EnginesFixture() {
         assertEquals(0, flags.value)
     }
 
-    // and read by them: an engines made anew in a search field, told no context of its own, offers no next word
+    // and read by them: an engines made anew in a search field, told no context of its own, learns no pair there
     @Test
     fun anEnginesMadeAnewInTheFieldKeepsItsFlags() {
         val dir = MemoryFiles()
@@ -119,17 +119,18 @@ class EnginesSessionFactoryTest : EnginesFixture() {
             type(InputMethodCatalog.ENGLISH, "the")
             return onEvent(InputMethodCatalog.ENGLISH, EngineEvent.CHAR, ' '.code).candidates
         }
-        Engines(::load, dir, warmUps = inPlace, fieldFlags = flags).use { engines ->
-            engines.context(InputMethodCatalog.ENGLISH, "", learnFlags = 0)
-            repeat(3) {
-                engines.afterThe()
-                engines.type(InputMethodCatalog.ENGLISH, "youmo")
-                engines.onEvent(InputMethodCatalog.ENGLISH, EngineEvent.CHAR, ' '.code)
-            }
-            engines.context(InputMethodCatalog.ENGLISH, "", learnFlags = Commit.NO_PREDICT)
+        fun Engines.youmoAfterThe() = repeat(3) {
+            afterThe()
+            type(InputMethodCatalog.ENGLISH, "youmo")
+            onEvent(InputMethodCatalog.ENGLISH, EngineEvent.CHAR, ' '.code)
         }
-        Engines(::load, dir, warmUps = inPlace, fieldFlags = flags).use { assertFalse("youmo" in it.afterThe()) }
-        // the same record in a field of its own flags: the word follows
-        Engines(::load, dir, warmUps = inPlace, fieldFlags = FieldFlags()).use { assertTrue("youmo" in it.afterThe()) }
+        Engines(::load, dir, warmUps = inPlace, fieldFlags = flags).use { it.context(InputMethodCatalog.ENGLISH, "", learnFlags = Commit.NO_PREDICT) }
+        Engines(::load, dir, warmUps = inPlace, fieldFlags = flags).use { it.youmoAfterThe() }
+        // in a field of its own flags: nothing followed, then the same typed there follows
+        Engines(::load, dir, warmUps = inPlace, fieldFlags = FieldFlags()).use { engines ->
+            assertFalse("youmo" in engines.afterThe())
+            engines.youmoAfterThe()
+            assertTrue("youmo" in engines.afterThe())
+        }
     }
 }

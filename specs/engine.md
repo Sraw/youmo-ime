@@ -1347,8 +1347,8 @@ place. Rules that keep old files and old users working:
   or the last restore), U-86 writes a new snapshot of what stays, HEAD kept so typing days and
   seqs go on; both delete the record's copies kept aside and U-86 and U-88 今天 the older builds' files (renamed `.cleared` first, so a clear killed midway finishes at the next open: `resumeDrop`). `RecordStore.rewrite` finishes a fold being written first and never writes a header
   alone. A word's last-used calendar day is `LearnState.dates` (`DATE` row 80: typing day to
-  local day). A search field (`NO_PREDICT`, U-91) shows no 联想 either (`PinyinSession.predict`,
-  `Predictions.predict`); `FieldContext` keeps the field's flags for a session made after its context (`FieldFlags`: the host's one copy, given to each `Engines` it makes). A
+  local day). A search field (`NO_PREDICT`, U-91) shows 联想 as any field does, only
+  learns no pair; `FieldContext` keeps the field's flags for a session made after its context (`FieldFlags`: the host's one copy, given to each `Engines` it makes). A
   commit flagged `NO_PREDICT` or `NO_PAIRS`
   (`Commit.UNPAIRED`) counts no pair and no 联想 pick (a `pred` row) on replay: a tail written by a build that still paired them
   loses those pairs at the next open, as meant; an older build reading the record pairs them. A clear that

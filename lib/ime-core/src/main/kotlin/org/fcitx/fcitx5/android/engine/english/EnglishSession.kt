@@ -692,8 +692,6 @@ class EnglishSession(
 
     private fun predictions(): List<String> {
         val decoder = decoder ?: return emptyList()
-        // a search field: no next words, as pinyin has no 联想 there
-        if (learnFlags and Commit.NO_PREDICT != 0) return emptyList()
         val data = checkNotNull(data)
         val before = before()
         if (before.isEmpty()) return emptyList()
