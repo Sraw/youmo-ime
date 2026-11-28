@@ -1143,10 +1143,11 @@
     <string name="voice_writing_too_many">語音寫法最多 500 條</string>
     <string name="voice_writing_listed">這個說法已經在列表裡，點它編輯</string>
     <string name="voice_writing_delete_all">刪除全部 %1$d 條語音寫法？</string>
-    <string name="voice_writing_import_counts">新增 %1$d 條，更新 %2$d 條，跳過 %3$d 行</string>
+    <string name="voice_writing_delete_all_unread">刪除全部 %1$d 條語音寫法，連同讀不懂的 %2$d 行？</string>
+    <string name="voice_writing_import_counts">新增 %1$d 條，更新 %2$d 條，略過 %3$d 行</string>
     <string name="voice_writing_import_full">「%1$s」：語音寫法已滿 500 條</string>
     <string name="voice_writing_newer">語音寫法是新版本的輸入法存的，這個版本讀不了，也不會改動它</string>
-    <string name="voice_writing_unread">語音寫法裡有幾行讀不懂，沒有用上，其餘照常：到 設定 → 按鍵 → 語音寫法 看看</string>
+    <string name="voice_writing_unread">語音寫法裡有 %1$d 行讀不懂，沒有用上，其餘照常：到 設定 → 按鍵 → 語音寫法 看看</string>
     <string name="voice_writing_unreadable">語音寫法讀取失敗：這次說話沒用上你定的寫法，檔案原樣留著</string>
     <string name="voice_writing_page_unread">檔案裡有 %1$d 行讀不懂，沒有用上。匯出的檔案裡還留著，可以改好再匯入；「全部刪除」會一起刪掉。</string>
     <string name="host_offer_delete_common_word">從常用詞中刪除</string>

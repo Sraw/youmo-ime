@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Looper
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
@@ -16,6 +17,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.HostConfigDir
 import org.fcitx.fcitx5.android.core.phoneStorage
@@ -40,6 +42,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowToast
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -83,6 +86,21 @@ class VoiceWritingPageUatTest {
     private fun said(d: AlertDialog) = KeyboardHarness.all(d.window!!.decorView).filterIsInstance<TextView>().joinToString("\n") { it.text }
 
     private val page get() = st.page as VoiceWritingFragment
+
+    // the row's edit button, as a tap on it
+    private fun editRow(text: String) {
+        val row = views().filterIsInstance<RecyclerView>().single().let { list -> (0 until list.childCount).map(list::getChildAt) }
+            .single { r -> KeyboardHarness.all(r).any { it is TextView && it.text.toString() == text } }
+        KeyboardHarness.all(row).filterIsInstance<ImageButton>().single { it.isShown }.performClick()
+        idle()
+    }
+
+    private fun sayer(): MutableList<String> {
+        EngineNotices.forgetToldOnce()
+        val said = ArrayList<String>()
+        EngineNotices.sayer = EngineNotices.Sayer { message, _ -> said += message; true }
+        return said
+    }
 
     private fun file() = File(HostConfigDir.inUse(ConfigHome.DATA).dir, VoiceWritingManager.FILE)
 
@@ -143,7 +161,7 @@ class VoiceWritingPageUatTest {
             until("read again") { rows().size == 3 }
             page.deleteAll()
             val sure = dialog()
-            assertTrue(said(sure), s(R.string.voice_writing_delete_all, 3) in said(sure))
+            assertTrue(said(sure), s(R.string.voice_writing_delete_all_unread, 3, 1) in said(sure))
             sure.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             idle()
             until("none") { rows().isEmpty() }
@@ -191,5 +209,96 @@ class VoiceWritingPageUatTest {
             VoiceWritingManager.write(emptyList())
         }
         assertEquals(VoiceWriting.NONE.write("微信"), VoiceWritingManager.writing(false).write("微信"))
+    }
+
+    @Test
+    @Uat("VO-72")
+    fun aRuleIsEditedAndDeletedInItsDialog() {
+        VoiceWritingManager.write(listOf(Rule("微信", "WeChat"), Rule("公斤", "kg")))
+        try {
+            st.open(SettingsRoute.VoiceWriting)
+            until("read") { rows() == listOf("微信 → WeChat", "公斤 → kg") }
+            editRow("微信 → WeChat")
+            val d = dialog()
+            val (saidField, writtenField) = KeyboardHarness.all(d.window!!.decorView).filterIsInstance<EditText>().toList()
+            assertEquals("微信" to "WeChat", saidField.text.toString() to writtenField.text.toString())
+            // its own said is no other's
+            writtenField.setText("Weixin")
+            KeyboardHarness.all(d.window!!.decorView).filterIsInstance<CheckBox>().single().isChecked = true
+            d.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            idle()
+            until("edited") { rows() == listOf("微信 → Weixin\n${s(R.string.voice_writing_after_number_shown)}", "公斤 → kg") }
+            editRow("公斤 → kg")
+            dialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick()
+            idle()
+            until("deleted") { rows() == listOf("微信 → Weixin\n${s(R.string.voice_writing_after_number_shown)}") }
+            savedAs("# youmo-voice-writing 1\n微信\tWeixin\t数字后\n")
+        } finally {
+            VoiceWritingManager.write(emptyList())
+        }
+    }
+
+    // this build would show none of it and save it all away
+    @Test
+    @Uat("VO-72")
+    fun aLaterVersionsFileIsNotOpened() {
+        val later = "# youmo-voice-writing 2\n微信\tWeChat\t{\"new\": 1}\n"
+        file().parentFile!!.mkdirs()
+        file().writeText(later)
+        try {
+            st.open(SettingsRoute.VoiceWriting)
+            until("left") { st.page !is VoiceWritingFragment }
+            assertEquals(s(R.string.voice_writing_newer), ShadowToast.getTextOfLatestToast())
+            st.open(SettingsRoute.About)
+            assertEquals(later, file().readText())
+        } finally {
+            file().delete()
+        }
+    }
+
+    // said on the keyboard once a process, whatever the talks: it stays so till the page is opened
+    @Test
+    @Uat("VO-72")
+    fun theKeyboardSaysOnceWhatDoesNotRead() {
+        val said = sayer()
+        try {
+            VoiceWritingManager.write(listOf(Rule("微信", "WeChat")), listOf("微 信\tx", "空"))
+            assertEquals("发WeChat", VoiceWritingManager.writing(false).write("发微信"))
+            VoiceWritingManager.write(listOf(Rule("微信", "WeChat")), listOf("空"))
+            VoiceWritingManager.writing(false)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(listOf(s(R.string.voice_writing_unread, 2)), said)
+
+            said.clear()
+            file().writeText("# youmo-voice-writing 2\n微信\tWeChat\n")
+            assertTrue(VoiceWritingManager.writing(false).isEmpty)
+            // another length: the file's time alone may not tell it changed
+            file().writeText(VoiceWriting.HEADER + "\n微信\tWeChat\n公斤\tkg\n")
+            file().setReadable(false)
+            assertTrue(VoiceWritingManager.writing(false).isEmpty)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(listOf(s(R.string.voice_writing_newer), s(R.string.voice_writing_unreadable)), said)
+        } finally {
+            file().setReadable(true)
+            EngineNotices.sayer = null
+            EngineNotices.forgetToldOnce()
+            VoiceWritingManager.write(emptyList())
+        }
+    }
+
+    // two saves within the file time's grain, of one length: the second read all the same
+    @Test
+    @Uat("VO-72")
+    fun aSaveTheFileTimeMissesIsReadAll() {
+        try {
+            VoiceWritingManager.write(listOf(Rule("微信", "WeChat")))
+            assertEquals("WeChat", VoiceWritingManager.writing(false).write("微信"))
+            val time = file().lastModified()
+            VoiceWritingManager.write(listOf(Rule("微信", "WeXhat")))
+            file().setLastModified(time)
+            assertEquals("WeXhat", VoiceWritingManager.writing(false).write("微信"))
+        } finally {
+            VoiceWritingManager.write(emptyList())
+        }
     }
 }

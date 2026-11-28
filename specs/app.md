@@ -2260,13 +2260,20 @@ resets it and ends the engine's window.
   (`keyboard.voiceUnitSymbols`, off) writes the preset's units (毫克 mg … 摄氏度 ℃; no 度, 秒 or 百分之) right after a
   number in digits (a 万 or 亿 between allowed), not before a digit (「1米8」) nor in 克拉, 克隆, 克服, 升级, 升高, 升至, 升到,
   米饭, 米粒; the user's 「说法 → 写法」 (at most 500, said 1–16 letters or digits, written 1–32, each optionally after a number
-  only) over a preset of the same said. The longest said applying at a place goes, left to right once. A setting, not
+  only; one on a preset unit's said and after a number keeps the preset's exceptions) over a preset of the same said. The
+  longest said applying at a place goes, left to right once; a said written as itself is not counted a rewrite. Text
+  already in the field before a part (typed, or left there by the app: `VoiceTalk.kept`, mid-word maybe) is looked at,
+  never written nor matched across (`write(text, before)`): 「吃了50」 left, 「毫克」 is written after it; 「发微」 left,
+  「信」 is not 微信; the card cuts where it was left as well. A setting, not
   a habit: on with 不用我的输入习惯 too. The page (`VoiceWritingFragment`, 按键's row after 语音输入时暂停播放, before
   语音识别) alone writes `voice/writing.txt` (`VoiceWritingManager`: `# youmo-voice-writing 1`, `said<Tab>written[<Tab>数字后]`
-  a line; lines that do not read are skipped and written back after the rules, said once a process on the keyboard
-  (`voice_writing_unread`) and on the page; a later version's read as none and never written; a file that cannot be read
-  is none this talk, said once). The keyboard rereads it when its time or length changed, at a talk's start.
-  `ime-eval voice-post --writing units[,<file>]` counts the places written anew: over the basic pack's F2-2500 output
+  a line, `數字後` read too, the header found under comments; lines that do not read are skipped and written back after the
+  rules as they were, said once a process on the keyboard with their count (`voice_writing_unread`) and on the page; a
+  later version's read as none, the page not opened (a toast), never written; a file that cannot be read is none this
+  talk, said once). The keyboard rereads it at a talk's start when its time or length changed or the page saved since
+  (a count of saves: two in the file time's grain, of one length, look the same). A backup from before 0.7.0 has none,
+  so its restore deletes the phone's (said in the restore's confirmation and docs/settings.md).
+  `ime-eval voice-post --writing units[,<file>]|<file>` counts the places written anew: over the basic pack's F2-2500 output
   (1,542 stretches, 2026-11-27) 单位写成符号 wrote 16 places in 14 of them, none wrong; off, the texts are the same as before.
 - The recognizer runs on 3 threads (one fewer than the cores on a phone of 3 or fewer): a 1.92 s chunk took 350 ms on 1, 226 on 2, 181 on 3, 189 on 4 on a Snapdragon 845
   (voice-eval `bench/stream_bench`, 2026-11-14), 3 leaving a big core to the UI. On the OnePlus 6T (2026-11-11, clip microphone, lifted at

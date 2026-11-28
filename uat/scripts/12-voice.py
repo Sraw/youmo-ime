@@ -10,6 +10,8 @@ from uat import CLIPS, OUT, PKG, Blocked, Fail, case, check, home, script
 
 LISTEN, HEARD_NOTHING, PREPARING, SILENT = "正在听…", "没有听清", "准备中…", "麦克风没有声音"
 EV = "voice:语音要导入语音包和 debug 包的片段麦克风（uat.py run 默认导入；--no-voice 时不跑）"
+# either pack's: the enhanced one's run (--voice-fun) too
+EV_EITHER = "voice,either:语音要导入语音包（基础或增强，--voice-fun）和 debug 包的片段麦克风"
 
 
 def anywhere(s, text):
@@ -930,7 +932,29 @@ def said(d, clip):
     return shown, t
 
 
-@case("VO-71", base="B0-设置", mutates=True, needs=EV)
+def tapped(d, clips):
+    """tap to talk (each part typed once it settles): (what the screen showed while it was said, the field once the
+    mask is gone)"""
+    d.open_page("text")
+    d.clear()
+    hint = tap_mic(d)
+    p = d.say(clips, wait=False)
+    shown = []
+    end = time.time() + 40
+    try:
+        while time.time() < end and p.poll() is None:
+            shown += [n.text for n in d.screen().nodes if n.text and n.text not in shown]
+            time.sleep(0.2)
+    finally:
+        p.kill()
+    # the last part's text, as VO-61 waits for it
+    time.sleep(1.5)
+    shown += [n.text for n in d.screen().nodes if n.text and n.text not in shown]
+    d.tap(hint.c, 0.1)
+    return shown, mask_gone(d, timeout=20)
+
+
+@case("VO-71", base="B0-设置", mutates=True, needs=EV_EITHER)
 def vo71(d):
     _, off = said(d, "yao")
     check("毫克" in off and "mg" not in off, f"单位写成符号关着说「这个药每次吃五十毫克」，框里「{off}」")
@@ -941,10 +965,16 @@ def vo71(d):
     check(not any("50毫克" in s for s in shown), f"说的时候显示过「50毫克」：{[s for s in shown if '毫克' in s]}")
     _, kela = said(d, "kela")
     check("克拉" in kela and "g拉" not in kela, f"说「买了五克拉的钻石」，框里「{kela}」，「克拉」不换")
-    return f"关「{off}」，开「{on}」，克拉「{kela}」"
+    shown, tap = tapped(d, ["yao", 1500, "kela"])
+    if not re.search(r"[0-9]", tap):
+        # the polish did not take (a loaded host): the raw text says its numbers in characters, no unit follows a digit
+        raise Blocked(f"点麦克风说的这次语音整理没有生效（数字是汉字），框里「{tap}」")
+    check("50mg" in tap and "毫克" not in tap and "克拉" in tap, f"点麦克风连着说两句，框里「{tap}」")
+    check(not any("50毫克" in s for s in shown), f"点麦克风说的时候显示过「50毫克」：{[s for s in shown if '毫克' in s]}")
+    return f"关「{off}」，开「{on}」，克拉「{kela}」，点麦克风「{tap}」"
 
 
-@case("VO-72", base="B0-设置", mutates=True, needs=EV)
+@case("VO-72", base="B0-设置", mutates=True, needs=EV_EITHER)
 def vo72(d):
     words = script("13-words")
     words.push(d, "voice-writing.txt")
@@ -965,4 +995,7 @@ def vo72(d):
     d.back(1.0)
     _, t = said(d, "weixin")
     check("WeChat" in t and "微信" not in t, f"加了「微信 → WeChat」后说「发微信给我」，框里「{t}」")
-    return f"确认框「{asked.splitlines()[0]}」，框里「{t}」"
+    shown, tap = tapped(d, ["weixin", 1500, "weixin"])
+    check(tap.count("WeChat") == 2 and "微信" not in tap, f"点麦克风说两遍「发微信给我」，框里「{tap}」")
+    check(not any("微信" in s for s in shown), f"点麦克风说的时候显示过「微信」：{[s for s in shown if '微信' in s]}")
+    return f"确认框「{asked.splitlines()[0]}」，框里「{t}」，点麦克风「{tap}」"

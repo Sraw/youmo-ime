@@ -1149,7 +1149,7 @@
     <string name="common_word_too_many">There are at most 2000 common words</string>
     <string name="common_word_listed">This word is listed already: tap it to edit</string>
     <string name="common_words_delete_all">Delete all %1$d common words?</string>
-    <string name="common_words_import_counts">To add: %1$d, to update: %2$d, skipped: %3$d</string>
+    <string name="common_words_import_counts">%1$d to add, %2$d to update, %3$d skipped</string>
     <string name="common_words_import_line">Line %1$d “%2$s”: %3$s</string>
     <string name="common_words_import_full">“%1$s”: the list is full (2000)</string>
     <string name="common_word_keys_full_pinyin_only">%1$s (full pinyin\'s 26 keys only)</string>
@@ -1175,10 +1175,11 @@
     <string name="voice_writing_too_many">At most 500 voice writings</string>
     <string name="voice_writing_listed">This is in the list already: tap it to edit</string>
     <string name="voice_writing_delete_all">Delete all voice writings (%1$d)?</string>
+    <string name="voice_writing_delete_all_unread">Delete all voice writings (%1$d) and the lines that do not read (%2$d)?</string>
     <string name="voice_writing_import_counts">To add: %1$d, to update: %2$d, skipped: %3$d</string>
     <string name="voice_writing_import_full">“%1$s”: the list is full (500)</string>
     <string name="voice_writing_newer">The voice writings were saved by a newer version of the keyboard: this one cannot read them, and leaves them as they are</string>
-    <string name="voice_writing_unread">Some lines of the voice writings do not read and were left out, the rest work: see Settings → Keys → Voice writing</string>
+    <string name="voice_writing_unread">Lines of the voice writings that do not read: %1$d. They were left out, the rest work: see Settings → Keys → Voice writing</string>
     <string name="voice_writing_unreadable">The voice writings could not be read: this talk went without them, the file is left as it is</string>
     <string name="voice_writing_page_unread">Lines of the file that do not read: %1$d. They are not used; an export keeps them, to fix and import again, and Delete all deletes them too.</string>
     <string name="host_offer_delete_common_word">Delete from common words</string>
