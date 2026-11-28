@@ -17,12 +17,12 @@ import org.fcitx.fcitx5.android.engine.session.Session
 import org.fcitx.fcitx5.android.engine.session.Snapshot
 
 /**
- * Pinyin with a character looked up by strokes, as 搜狗 has it: [KEY] with nothing typed starts it (no pinyin
- * starts with u), then `h s p n z` are strokes; each candidate shows its pinyin. A pick commits and pinyin goes
+ * Pinyin with a character looked up by strokes, as 搜狗 has it: [key] with nothing typed starts it (no pinyin
+ * starts with u; 双拼's is a capital U), then `h s p n z` are strokes; each candidate shows its pinyin. A pick commits and pinyin goes
  * on after it. Any other letter ends the lookup and is typed into pinyin with its keys (`usb`, `uan`); any other
  * key commits the first candidate and is the app's. The strokes keep a cursor as pinyin does.
  *
- * [strokes] null: [KEY] is [pinyin]'s. A pick goes to [follow] and a letter-ended lookup's keys to [retype].
+ * [strokes] null: [key] is [pinyin]'s. A pick goes to [follow] and a letter-ended lookup's keys to [retype].
  * A character found may be blocked under the strokes alone ([blockUnder], under [BLOCK_TABLE]).
  */
 class StrokeLookup(
@@ -38,6 +38,7 @@ class StrokeLookup(
     },
     private val blockedUnder: (strokes: String) -> Set<String> = { emptySet() },
     private val blockUnder: ((strokes: String, text: String) -> Unit)? = null,
+    private val key: Char = KEY,
 ) : Session {
 
     private var looking = false
@@ -55,14 +56,22 @@ class StrokeLookup(
             pinyin.learning = value
         }
 
-    override fun reads(c: Char): Boolean = if (looking) c in 'a'..'z' else (c == KEY && idle) || pinyin.reads(c)
+    override fun reads(c: Char): Boolean = if (looking) pinyinKey(c) else (c == key && idle) || pinyin.reads(c)
+
+    // 双拼's other keys (微软's ; is ing) hand the lookup back to it, as a letter does; never a space, which pinyin
+    // reads while the 联想 from before the lookup still stand (空格上屏联想)
+    private fun pinyinKey(c: Char) = when {
+        c in 'a'..'z' -> true
+        key == KEY || c == key || c == ' ' -> false
+        else -> pinyin.reads(c)
+    }
 
     // pinyin's own answer while it has the keys (双拼's ; is read only where it stands)
-    override fun endsInput(c: Char): Boolean = if (looking) !reads(c) else !(c == KEY && idle) && pinyin.endsInput(c)
+    override fun endsInput(c: Char): Boolean = if (looking) !reads(c) else !(c == key && idle) && pinyin.endsInput(c)
 
     override fun apply(action: Action): Snapshot {
         if (!looking) {
-            val starts = action is Action.Key && action.char == KEY
+            val starts = action is Action.Key && action.char == key
             if (starts && idle && strokes() != null) {
                 looking = true
                 return lookUp()
@@ -80,11 +89,11 @@ class StrokeLookup(
                 cursor == 0 -> snapshot()
                 else -> lookUp { input.deleteCharAt(--cursor) }
             }
-            is Action.Select -> pager.at(action.index).let { if (it >= 0) pick(it) else snapshot() }
+            is Action.Select -> select(action.index)
             is Action.Pick -> pick(action.index)
             Action.NextPage -> turn(pager.page + 1)
             Action.PreviousPage -> turn(pager.page - 1)
-            Action.CommitRaw -> leave("$KEY$input")
+            Action.CommitRaw -> leave("$key$input")
             Action.Reset, is Action.Context -> {
                 end()
                 pinyin.apply(action).also { idle = it.preedit.isEmpty() }
@@ -138,13 +147,13 @@ class StrokeLookup(
 
     private fun type(c: Char): Snapshot = when {
         c in Strokes.KEYS -> lookUp { input.insert(cursor++, c) }
-        c in 'a'..'z' -> toPinyin(c)
-        else -> leave(found[0] ?: "$KEY$input", handled = false)
+        pinyinKey(c) -> toPinyin(c)
+        else -> leave(found[0] ?: "$key$input", handled = false)
     }
 
     private fun toPinyin(c: Char): Snapshot {
         val after = input.length - cursor
-        val keys = "$KEY${input.substring(0, cursor)}$c${input.substring(cursor)}"
+        val keys = "$key${input.substring(0, cursor)}$c${input.substring(cursor)}"
         end()
         val typed = retype(keys)
         // the pinyin's cursor right after the letter, before the strokes that were after the lookup's
@@ -158,6 +167,12 @@ class StrokeLookup(
         found = Found(strokes()?.find(input.toString()).orEmpty().filterNot { blocked(it) || it in under }.iterator())
         pager.reset()
         return snapshot()
+    }
+
+    // 双拼's U alone is a word's start (U17, U 盘): the space or digit goes in after it
+    private fun select(index: Int): Snapshot = when {
+        input.isEmpty() && key != KEY -> leave("$key", handled = false)
+        else -> pager.at(index).let { if (it >= 0) pick(it) else snapshot() }
     }
 
     private fun pick(index: Int): Snapshot {
@@ -197,7 +212,7 @@ class StrokeLookup(
         val shown = found.page(pager.from, pager.size)
         return Snapshot(
             commit = "",
-            preedit = "$KEY" + Strokes.shown(input),
+            preedit = "$key" + Strokes.shown(input),
             cursor = if (cursor < input.length) cursor + 1 else -1,
             candidates = shown,
             page = pager.page,
