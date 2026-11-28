@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.engine.runtime
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN_KEYS_OWN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.STROKE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN_NINE
@@ -405,6 +406,8 @@ class Engines(
         contextReads = this.contextReads,
     )
 
+    private var strokeRemembered: String? = null
+
     /** Nothing picked is learned unless [learning]; [payload] as [Keyboard.onEvent]. */
     fun onEvent(im: String, event: Int, arg: Int, learning: Boolean = true, payload: Action? = null): Snapshot {
         hostThread.check()
@@ -426,6 +429,13 @@ class Engines(
         val inkingBefore = shownBefore != null && (sessions[shownBefore] as? InkOver)?.inking == true
         val s = pairs[im]?.onEvent(event, arg, learning, payload)
             ?: keyboard(im).onEvent(if (event == EngineEvent.HARD_CHAR) EngineEvent.CHAR else event, arg, learning, payload)
+        // 笔画's remembered words are the user's, saved here after the event: adding one makes the sessions anew. Its
+        // 撤销 may come once another input method is up
+        if (im == STROKE) s.remembered?.let { if (words.addWord(it.text, it.code)) strokeRemembered = it.text }
+        (payload as? Action.Unremember)?.takeIf { it.text == strokeRemembered }?.let {
+            lexicon.unAdd(it.text)
+            strokeRemembered = null
+        }
         // the session that typed it, shown before or after the event; one shown only after may have a stale record,
         // which readingOf takes only where it spells what went in
         val reading = if (s.commit.isEmpty() || !following) null else

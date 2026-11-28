@@ -36,6 +36,9 @@ import org.fcitx.fcitx5.android.engine.rerank.PinnedPicker
 import org.fcitx.fcitx5.android.engine.rerank.Reranker
 import org.fcitx.fcitx5.android.engine.rerank.SentenceModel
 import org.fcitx.fcitx5.android.engine.rerank.SentencePicker
+import org.fcitx.fcitx5.android.engine.stroke.StrokeIndex
+import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
+import org.fcitx.fcitx5.android.engine.stroke.StrokeWords
 import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import org.fcitx.fcitx5.android.engine.user.UserModel
 import org.fcitx.fcitx5.android.engine.user.imports.WordText
@@ -429,6 +432,8 @@ internal class EngineAssets(
     private var strokeTable: Strokes? = null
     private var strokesTried = false
 
+    // synchronized with the 笔画 getters below: the warm-up thread makes them too
+    @Synchronized
     fun strokes(): Strokes? {
         if (!strokesTried) {
             strokesTried = true
@@ -442,6 +447,29 @@ internal class EngineAssets(
             }
         }
         return strokeTable
+    }
+
+    private var strokeIndex: StrokeIndex? = null
+    private var strokeWords: StrokeWords? = null
+
+    /** 笔画's characters, the mainland's stroke order ahead; null without the strokes. */
+    @Synchronized
+    fun strokeIndex(): StrokeIndex? = strokeIndex ?: strokes()?.let { s ->
+        StrokeIndex(s) { c, pattern, whole -> charInfo.orderMatches(c, pattern, StrokeKeys.WILDCARD, whole) }.also { strokeIndex = it }
+    }
+
+    /** 笔画's words, the sentence model's of 2 to 4 characters; their buckets made at the first 分词. */
+    @Synchronized
+    fun strokeWords(): StrokeWords? = strokeWords ?: strokes()?.let { s ->
+        val vocabulary = pinyinData.vocabulary
+        val model = pinyinData.model
+        StrokeWords(s, vocabulary.size, vocabulary::word, model::score).also { strokeWords = it }
+    }
+
+    /** 笔画's order, ranks and word buckets, made off the fcitx thread before its first key and first 分词. */
+    fun warmUpStrokes() {
+        strokeIndex()?.warm()
+        strokeWords()?.build()
     }
 
     // a character's readings, likeliest first, for the stroke lookup and part hints: a polyphone drawn as one

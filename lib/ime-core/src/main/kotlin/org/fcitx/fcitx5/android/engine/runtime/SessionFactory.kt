@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN_KEYS14
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN_KEYS18
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN_NINE
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.STROKE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.T9
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.filtersByStrokes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.writesOnKeys
@@ -61,6 +62,7 @@ import org.fcitx.fcitx5.android.engine.session.Session
 import org.fcitx.fcitx5.android.engine.session.Snapshot
 import org.fcitx.fcitx5.android.engine.stroke.StrokeFilter
 import org.fcitx.fcitx5.android.engine.stroke.StrokeLookup
+import org.fcitx.fcitx5.android.engine.stroke.StrokeSession
 import org.fcitx.fcitx5.android.engine.table.SavedPhrases
 import org.fcitx.fcitx5.android.engine.table.SharedWords
 import org.fcitx.fcitx5.android.engine.table.TableLanguage
@@ -223,8 +225,24 @@ internal class SessionFactory(
                     blockOther = ::blockOtherReading,
                 ) { g, n -> pinyinGlide.decode(g.path, g.layout, n, spelling) }
             }
+            STROKE -> stroke(s)
             else -> table(im, s)
         }
+    }
+
+    // 笔画: a table's language and learning under the strokes, as 笔画查字's blocks are filed
+    private fun stroke(s: EngineSettings): Session {
+        val own = s.tables[EngineSettings.STROKE_GROUP]
+        val options = StrokeSession.Options(
+            pageSize = s.pageSize,
+            orderByUse = own?.orderByUse ?: true,
+            offerWords = (own?.offerWords ?: true) && learner.useHabits,
+            spacePicksPrediction = s.spacePicksPrediction,
+        )
+        return StrokeSession(
+            assets.strokeIndex(), assets.strokeWords(), tableLanguage(StrokeLookup.BLOCK_TABLE), options,
+            readingOf = { w -> assets.pinyinOf(w)?.let(Syllables::apostrophed) }, now = uptimeMillis,
+        )
     }
 
     private fun table(im: String, s: EngineSettings): Session {

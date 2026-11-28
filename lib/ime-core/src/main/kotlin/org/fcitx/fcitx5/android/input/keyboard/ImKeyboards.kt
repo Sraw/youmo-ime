@@ -45,6 +45,9 @@ object ImKeyboards {
         ZHUYIN_NINE,
         ZHUYIN_FULL,
         ENGLISH_NINE,
+
+        /** 笔画's own: no choice of keyboard. */
+        STROKE,
     }
 
     /** [ImKeyboard.FULL] where never chosen; the tables share one choice [table]; a custom id missing from [customs] does not read. */
@@ -239,6 +242,7 @@ object ImKeyboards {
                 ImKeyboard.ZHUYIN_NINE, ImKeyboard.ZHUYIN_FULL, ImKeyboard.CUSTOM -> Layout.TEXT
             }
             InputMethodCatalog.ENGLISH -> if (keyboard == ImKeyboard.NINE_KEYS && !password) Layout.ENGLISH_NINE else Layout.TEXT
+            InputMethodCatalog.STROKE -> Layout.STROKE
             else -> Layout.TEXT
         }
     }
