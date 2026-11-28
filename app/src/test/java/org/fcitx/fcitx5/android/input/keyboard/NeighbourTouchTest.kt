@@ -131,6 +131,31 @@ class NeighbourTouchTest {
         assertTrue('l' in near(touch))
     }
 
+    // rolled off toward the next key, its place is where it came down: the 14 键's half the finger meant
+    @Test
+    @Uat("KB-140")
+    fun aTapRolledOffItsKeyGoesWithWhereItCameDown() {
+        val shuangpin = InputMethodEntry(InputMethodCatalog.SHUANGPIN, "双拼", "", "双", "zh_CN")
+        for ((what, made) in listOf(
+            "全键盘 g" to { KeyboardHarness() to "g" },
+            "14 键" to { KeyboardHarness(im = shuangpin, keyboards = ImKeyboards.Chosen(shuangpin = ImKeyboard.KEYS14)) to "r3c3" },
+        )) {
+            val (harness, id) = made()
+            val h = harness.also { h = it }.start()
+            h.idle()
+            h.relayout()
+            val k = h.keyNamed(id)
+            val dp = h.service.resources.displayMetrics.density
+            val across = k.width / dp
+            h.touch(k, h.at(k, dx = 0.3f * across), h.at(k, dx = 0.6f * across, ms = 16), h.at(k, dx = 0.9f * across, ms = 16))
+            val (key, touch) = h.api.touches.single()
+            assertEquals(what, 0.3f, touch.dx, 0.03f)
+            assertTrue("$what $key", touch.near.isNotEmpty())
+            h.close()
+            this.h = null
+        }
+    }
+
     @Test
     @Uat("T9-66")
     fun theNineKeysDigitsGoWithTheirPlaceButNotOneNorZero() {
