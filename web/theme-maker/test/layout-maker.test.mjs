@@ -418,10 +418,10 @@ test("a theme pack's boards are offered made layouts of the user's, as the app's
   assert.deepEqual(LM.themeBoards(E, M.doc(d.xml), theme, [...FORMAT.bases], FORMAT.version), []);
 });
 
-// just above its size, so it grows only on purpose
+// just above its size, so it grows only on purpose (last raise: the engine's, for 乱序17's built-in keys and labels drawn as lines)
 test('the layout maker built is no bigger than its budget', () => {
   const page = assemble(LAYOUT_SRC, ENGINE);
-  assert.ok(Buffer.byteLength(page) <= 2_690_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
+  assert.ok(Buffer.byteLength(page) <= 2_694_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
   assert.ok(statSync(ENGINE).size < Buffer.byteLength(page));
 });
 

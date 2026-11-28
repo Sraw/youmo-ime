@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.Segmenter
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme.Companion.MICROSOFT
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme.Companion.SHOUDAO
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme.Companion.XIAOHE
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme.Companion.ZIRANMA
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinSegmenter
@@ -66,12 +67,17 @@ class PinyinSessionKeysShownTest {
         if (letters == null) full(scheme, keysShown) else grouped(letters, scheme, keysShown)
 
     @Test
-    @Uat("SP-60")
+    @Uat("SP-60", "SP-75")
     fun eachKeyboardShowsTheSchemesKeysAndPinyinWithTheSwitchOff() = assertRows(
         *boards.flatMap { (name, letters) ->
             listOf(
                 "$name 自然码 nihk: the keys" to { assertEquals("ni hk", board(letters).type("nihk", letters).preedit) },
                 "$name 小鹤 nihc: the keys, its own" to { assertEquals("ni hc", board(letters, XIAOHE).type("nihc", letters).preedit) },
+                "$name 首道 nihd: the keys, its own" to {
+                    val s = board(letters, SHOUDAO).type("nihd", letters)
+                    assertEquals("ni hd", s.preedit)
+                    assertEquals("你好", s.candidates[0])
+                },
                 "$name 自然码 vsgo: zh's key v, not zhong" to { assertEquals("vs go", board(letters).type("vsgo", letters).preedit) },
                 "$name off: the pinyin, as before" to { assertEquals("ni hao", board(letters, keysShown = false).type("nihk", letters).preedit) },
             )

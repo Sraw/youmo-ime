@@ -46,6 +46,7 @@ class ShuangpinSegmenter(
     init {
         val table = HashMap<String, TreeMap<Int, Int>>()
         val spelt = ArrayList<Triple<String, Int, Int>>()
+        val aliased = ArrayList<Triple<String, Int, Int>>()
         val initialRules = fuzzy.filter { it.onInitial }
         for (id in 0 until Syllables.count) {
             val spelling = Syllables.spelling(id)
@@ -60,7 +61,10 @@ class ShuangpinSegmenter(
                 // with no initial the final is the syllable: ou's partner u is none (uu is shu in 小鹤)
                 for ((f, fFlags) in SpellingIndex.finalsAfter(i, fin, finalRules)) {
                     val flags = iFlags or fFlags
-                    for (code in scheme.codes(i, f)) keepBest(table.getOrPut(code) { TreeMap() }, id, flags)
+                    for (code in scheme.codes(i, f)) {
+                        // lue for lve only where no other syllable is typed so (首道's ll is lai, its lüe on b)
+                        if (f != fin && fFlags == 0) aliased += Triple(code, id, flags) else keepBest(table.getOrPut(code) { TreeMap() }, id, flags)
+                    }
                     if (i.isEmpty() && f.length == 2) spelt += Triple(f, id, flags)
                     if (typos && i in SpellingIndex.U_IS_V && f.startsWith("u")) {
                         for (code in scheme.codes(i, "v" + f.substring(1))) {
@@ -72,6 +76,7 @@ class ShuangpinSegmenter(
         }
         // spelt only where the keys type nothing else exactly
         val taken = table.filterValues { it.containsValue(0) }.keys
+        for ((code, id, flags) in aliased) if (code !in taken) keepBest(table.getOrPut(code) { TreeMap() }, id, flags)
         for ((code, id, flags) in spelt) {
             if (scheme.leadVowel || code !in taken) keepBest(table.getOrPut(code) { TreeMap() }, id, flags)
         }

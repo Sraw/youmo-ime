@@ -71,8 +71,11 @@ class ShuangpinSetTest {
         assertEquals("1 of 2 samples typed in xiaohe on the 14 keys", on14.trim())
         assertEquals(2, runCli(arrayOf("shuangpin", "xiaohe", set.path, converted.path, "--keys", "16"), StringBuilder(), StringBuilder()))
         // 微软 types ing as ;: no 14 keys there, as the app offers none
-        assertEquals(ShuangpinSet.SCHEMES.size * ShuangpinSet.KEYS.size - 1, ShuangpinSet.GROUPED.size)
+        // 乱序17 has none of the three
+        assertEquals((ShuangpinSet.SCHEMES.size - 1) * ShuangpinSet.KEYS.size - 1, ShuangpinSet.GROUPED.size)
         assertNull(ShuangpinSet.GROUPED["ms-14"])
+        assertNull(ShuangpinSet.GROUPED["luan17-18"])
+        assertEquals(2, runCli(arrayOf("shuangpin", "luan17", set.path, converted.path, "--keys", "18"), StringBuilder(), StringBuilder()))
         assertEquals(2, runCli(arrayOf("shuangpin", "ms", set.path, converted.path, "--keys", "14"), StringBuilder(), StringBuilder()))
         assertEquals(ShuangpinScheme.XIAOHE to NineKeyLetters.G14, ShuangpinSet.GROUPED["xiaohe-14"])
         assertEquals(ShuangpinScheme.XIAOHE to g18, ShuangpinSet.GROUPED["xiaohe-18"])

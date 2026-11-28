@@ -675,6 +675,8 @@
     <string name="shuangpin_zhongwenzhixing">Zhongwenzhixing</string>
     <string name="shuangpin_pinyinjiajia">Pinyin Jiajia</string>
     <string name="shuangpin_xiaohe">Xiaohe</string>
+    <string name="shuangpin_shoudao">Shoudao</string>
+    <string name="shuangpin_luan17">Luan 17</string>
     <string name="shuangpin_gb">GB standard</string>
     <string name="im_section_typing">Typing</string>
     <string name="im_page_size">Candidates per page</string>

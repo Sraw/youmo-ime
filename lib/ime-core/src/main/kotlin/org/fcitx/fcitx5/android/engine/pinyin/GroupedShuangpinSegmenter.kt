@@ -66,6 +66,7 @@ class GroupedShuangpinSegmenter(
     init {
         val table = HashMap<String, TreeMap<Int, Int>>()
         val spelt = ArrayList<Triple<String, Int, Int>>()
+        val aliased = ArrayList<Pair<Triple<String, Int, Int>, String>>()
         val initialIds = HashMap<String, TreeMap<Int, Int>>()
         val initialRules = fuzzy.filter { it.onInitial }
         // a scheme's keys as group codes; null if a key is on no group
@@ -87,13 +88,17 @@ class GroupedShuangpinSegmenter(
                 for ((f, fFlags) in SpellingIndex.finalsAfter(i, fin, finalRules)) {
                     val flags = iFlags or fFlags
                     if (picked != null && flags != 0 && Syllables.id(i + f) >= 0) keepBest(pickedIds.getOrPut(i + f) { TreeMap() }, id, flags)
-                    for (code in scheme.codes(i, f)) keep(code, id, flags, i)
+                    for (code in scheme.codes(i, f)) {
+                        // as ShuangpinSegmenter: lue for lve only where no other syllable is typed so
+                        if (f != fin && fFlags == 0) aliased += Triple(code, id, flags) to i else keep(code, id, flags, i)
+                    }
                     if (i.isEmpty() && f.length == 2) spelt += Triple(f, id, flags)
                 }
             }
         }
         // spelt only where the keys type nothing else exactly, as ShuangpinSegmenter
         val taken = table.filterValues { it.containsValue(0) }.keys
+        for ((a, i) in aliased) if (grouped(a.first)?.let { it !in taken } == true) keep(a.first, a.second, a.third, i)
         for ((code, id, flags) in spelt) {
             val keys = grouped(code) ?: continue
             if (scheme.leadVowel || keys !in taken) {
