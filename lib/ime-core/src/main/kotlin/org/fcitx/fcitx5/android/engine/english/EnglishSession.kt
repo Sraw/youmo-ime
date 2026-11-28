@@ -97,8 +97,6 @@ class EnglishSession(
     private val corrections = Corrections()
     private var recalled: Corrections.Found? = null
 
-    private var learnFlags = 0
-
     // what this session committed last while the cursor stayed after it: a trailing space is its own to take back
     private var last = ""
 
@@ -211,10 +209,6 @@ class EnglishSession(
 
     override val rereads get() = true
 
-    override fun fieldFlags(flags: Int) {
-        learnFlags = flags
-    }
-
     override fun candidates(from: Int, count: Int): List<Choice> =
         candidates.subList(minOf(from, candidates.size), minOf(from + count, candidates.size)).map { Choice(it) }
 
@@ -303,7 +297,6 @@ class EnglishSession(
 
     private fun context(action: Action.Context): Snapshot {
         forgetText()
-        action.learnFlags?.let { learnFlags = it }
         if (!action.cleared) edge = endOf(action.before)
         if (learning) {
             recent = action.before.takeLast(EnglishText.CONTEXT_CHARS)
@@ -550,7 +543,7 @@ class EnglishSession(
         val seqs = ArrayList<Long>(1)
         for (part in text.split(' ')) {
             val word = if (EnglishText.isWord(part)) inSentence(part, first) else null
-            if (word != null) user.commit(prev, word, typed, how, learnFlags)?.let(seqs::add)
+            if (word != null) user.commit(prev, word, typed, how)?.let(seqs::add)
             prev = word
             first = false
         }

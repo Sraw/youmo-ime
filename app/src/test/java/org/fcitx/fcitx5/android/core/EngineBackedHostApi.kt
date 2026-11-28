@@ -63,13 +63,12 @@ class EngineBackedHostApi(
         before: String,
         learning: Boolean,
         cleared: Boolean,
-        learnFlags: Int,
         started: Boolean,
         after: String?,
         selected: Boolean,
         said: Boolean,
     ) {
-        fake.engineContext(before, learning, cleared, learnFlags, started, after, selected, said)
-        engines.context(im, before, learning, cleared, learnFlags, started, after, selected, said)
+        fake.engineContext(before, learning, cleared, started, after, selected, said)
+        engines.context(im, before, learning, cleared, started, after, selected, said)
     }
 }

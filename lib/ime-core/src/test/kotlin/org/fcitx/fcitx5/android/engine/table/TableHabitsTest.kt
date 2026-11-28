@@ -10,7 +10,6 @@ import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.HabitRanker.Tier
 import org.fcitx.fcitx5.android.engine.learn.Habits
 import org.fcitx.fcitx5.android.engine.learn.Kinds
-import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.Learner
 import org.fcitx.fcitx5.android.engine.learn.Row
 import org.fcitx.fcitx5.android.engine.learn.Take
@@ -38,7 +37,7 @@ class TableHabitsTest {
     // what the session writes, written on into the learner's record
     private val recorded = ArrayList<Row>()
     private val habits = object : Habits by learner.habits {
-        override fun record(rows: List<Row>, takes: List<Take>, flags: Int) = learner.habits.record(rows, takes, flags).also { recorded += rows }
+        override fun record(rows: List<Row>, takes: List<Take>) = learner.habits.record(rows, takes).also { recorded += rows }
     }
 
     private val kind = Kinds.table("wubi")
@@ -406,19 +405,6 @@ class TableHabitsTest {
         t.type("aazz")
         t.apply(Select(0))
         assertTrue(recorded.single().whole)
-    }
-
-    // a field that keeps no pairs gets none from a table either
-    @Test
-    fun aFieldsLearningFlagsHoldInATable() {
-        val t = session()
-        t.apply(Context("", learnFlags = Commit.NO_PAIRS))
-        t.type("g")
-        t.apply(Select(0))
-        t.type("aaaa")
-        t.apply(Select(1))
-        assertTrue(learner.log.state.pairs.isEmpty())
-        assertTrue("恭恭敬敬" in learner.used())
     }
 
     @Test

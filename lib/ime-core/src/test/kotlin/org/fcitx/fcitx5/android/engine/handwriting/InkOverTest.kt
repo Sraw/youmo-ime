@@ -30,7 +30,6 @@ class InkOverTest {
         var input = ""
         private var predicting = false
         override var learning = true
-        var flags = 0
         var passed = 0
 
         override fun passedOn() {
@@ -77,10 +76,6 @@ class InkOverTest {
         override fun candidates(from: Int, count: Int) = words[input].orEmpty().drop(from).take(count).map { Choice(it) }
 
         override fun offers(index: Int) = setOf(Offer.FORGET)
-
-        override fun fieldFlags(flags: Int) {
-            this.flags = flags
-        }
 
         companion object {
             val FOLLOW = listOf("们")
@@ -298,15 +293,13 @@ class InkOverTest {
     }
 
     @Test
-    fun learningAndFieldFlagsReachBoth() {
+    fun learningReachesBoth() {
         over.learning = false
-        over.fieldFlags(3)
         write(0, "天")
         assertEquals(false, over.handwritingMade?.learning)
         over.learning = true
         assertEquals(true, over.handwritingMade?.learning)
         assertTrue(pinyin.learning)
-        assertEquals(3, pinyin.flags)
     }
 
     @Test

@@ -92,8 +92,8 @@ class EnglishUser(private val log: (() -> LearnLog)? = inMemory()) {
     fun followers(prev: String): Set<String> = known().pairs[prev]?.keys.orEmpty()
 
     /** Returns the commit's number for [undo], or null if nothing learned. */
-    fun commit(prev: String?, word: String, typed: String = word, how: Int = EnCommit.TYPED, flags: Int = 0): Long? =
-        log?.invoke()?.recordEnglish(prev.orEmpty(), word, typed, how, flags)?.seq
+    fun commit(prev: String?, word: String, typed: String = word, how: Int = EnCommit.TYPED): Long? =
+        log?.invoke()?.recordEnglish(prev.orEmpty(), word, typed, how)?.seq
 
     fun undo(seq: Long): Boolean = log?.invoke()?.undo(seq) ?: false
 

@@ -122,8 +122,6 @@ class StrokeLookup(
 
     override val rereads get() = !looking && pinyin.rereads
 
-    override fun fieldFlags(flags: Int) = pinyin.fieldFlags(flags)
-
     // the members below must be forwarded: Session's empty defaults dropped pinyin's passedOn, so text before Enter stayed context
     override fun passedOn() {
         if (looking) end()

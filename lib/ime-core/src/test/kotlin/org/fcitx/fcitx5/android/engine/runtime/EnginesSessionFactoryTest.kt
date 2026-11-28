@@ -5,12 +5,10 @@
 package org.fcitx.fcitx5.android.engine.runtime
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.platform.MemoryFiles
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -96,41 +94,6 @@ class EnginesSessionFactoryTest : EnginesFixture() {
             engines.resetEach(InputMethodCatalog.WUBI)
             assertNotSame(off, engines.factory.language())
             assertEquals(3, engines.factory.languagesMade)
-        }
-    }
-
-    // the host's flags, kept for the engines it makes anew in the same field
-    @Test
-    fun theFieldsFlagsAreTheHostsOneCopy() {
-        val flags = FieldFlags()
-        Engines(::load, null, warmUps = inPlace, fieldFlags = flags).use { it.context(InputMethodCatalog.PINYIN, "", learnFlags = 3) }
-        assertEquals(3, flags.value)
-        Engines(::load, null, warmUps = inPlace, fieldFlags = flags).use { it.context(InputMethodCatalog.PINYIN, "", learnFlags = 0) }
-        assertEquals(0, flags.value)
-    }
-
-    // and read by them: an engines made anew in a search field, told no context of its own, learns no pair there
-    @Test
-    fun anEnginesMadeAnewInTheFieldKeepsItsFlags() {
-        val dir = MemoryFiles()
-        val flags = FieldFlags()
-        fun Engines.afterThe(): List<String> {
-            onEvent(InputMethodCatalog.ENGLISH, EngineEvent.RESET, 0)
-            type(InputMethodCatalog.ENGLISH, "the")
-            return onEvent(InputMethodCatalog.ENGLISH, EngineEvent.CHAR, ' '.code).candidates
-        }
-        fun Engines.youmoAfterThe() = repeat(3) {
-            afterThe()
-            type(InputMethodCatalog.ENGLISH, "youmo")
-            onEvent(InputMethodCatalog.ENGLISH, EngineEvent.CHAR, ' '.code)
-        }
-        Engines(::load, dir, warmUps = inPlace, fieldFlags = flags).use { it.context(InputMethodCatalog.ENGLISH, "", learnFlags = Commit.NO_PREDICT) }
-        Engines(::load, dir, warmUps = inPlace, fieldFlags = flags).use { it.youmoAfterThe() }
-        // in a field of its own flags: nothing followed, then the same typed there follows
-        Engines(::load, dir, warmUps = inPlace, fieldFlags = FieldFlags()).use { engines ->
-            assertFalse("youmo" in engines.afterThe())
-            engines.youmoAfterThe()
-            assertTrue("youmo" in engines.afterThe())
         }
     }
 }

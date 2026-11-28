@@ -92,8 +92,6 @@ class Engines(
     private val clock: Clock = JvmClock,
     /** Runs log compactions and backup writes so keys do not wait on disk; tests run them in place. */
     background: Executor = JvmThreads.each("record-compaction"),
-    /** What the field's last context said learning leaves out: the host's, so engines remade in the same field keep it. */
-    private val fieldFlags: FieldFlags = FieldFlags(),
     /** The address bar's learning, carried by backups as is ([AddressData]). */
     addresses: () -> AddressData? = { null },
     /** A backup's address book merged into the app's (true) or replacing it (false, 退回恢复前). */
@@ -573,30 +571,24 @@ class Engines(
         return candidateReadings.ofHint(text, hint, style, before)
     }
 
-    private fun keyboard(im: String): Keyboard = keyboards[im] ?: Keyboard(session(im), nineKeys = im in KeyboardPair.KEYED).also {
-        keyboards[im] = it
-        // made after the field's context: its flags apply, though its text is unknown
-        if (fieldFlags.value != 0) it.fieldFlags(fieldFlags.value)
-    }
+    private fun keyboard(im: String): Keyboard = keyboards[im] ?: Keyboard(session(im), nineKeys = im in KeyboardPair.KEYED).also { keyboards[im] = it }
 
     // pinyin's and 双拼's grouped keys' codes go to a session of their own, made at first use; sessionOf is the
     // session whose candidates show now
     private val pairs: Map<String, KeyboardPair> = mapOf(PINYIN to KeyboardPair.pinyin(::keyboard), SHUANGPIN to KeyboardPair.shuangpin(::keyboard) { settings.scheme })
 
-    private val field: FieldContext = FieldContext(assets, this.warmUps, { settings }, learner, english, tables, keyboards, sessions, { pairs }, fieldFlags)
+    private val field: FieldContext = FieldContext(assets, this.warmUps, { settings }, learner, english, tables, keyboards, sessions, { pairs })
 
     /**
      * [before] is the text before the cursor ([Keyboard.context]); [learning] off in a sensitive field; [im] is the
      * field's starting input method. True where English now offers a word in place of the one before the cursor
-     * (a correction taken back), for the host to show via [Keyboard.RECALL]. [learnFlags] are kept for engines
-     * remade in the field ([FieldFlags]).
+     * (a correction taken back), for the host to show via [Keyboard.RECALL].
      */
     fun context(
         im: String,
         before: String,
         learning: Boolean = true,
         cleared: Boolean = false,
-        learnFlags: Int = 0,
         started: Boolean = false,
         after: String? = null,
         selected: Boolean = false,
@@ -604,7 +596,7 @@ class Engines(
     ): Boolean {
         hostThread.check()
         voiceEdits.context(before, learning, cleared, after, selected, said)
-        return field.context(im, before, learning, cleared, learnFlags, started, after, selected, said)
+        return field.context(im, before, learning, cleared, started, after, selected, said)
     }
 
     /**

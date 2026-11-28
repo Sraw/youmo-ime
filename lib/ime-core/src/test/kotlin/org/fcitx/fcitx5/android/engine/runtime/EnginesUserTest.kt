@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.engine.runtime
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
-import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
@@ -168,51 +167,14 @@ class EnginesUserTest : EnginesFixture() {
         }
     }
 
-    // as everywhere, though what follows a word there pairs with nothing
+    // an English made after another keyboard's context: the text there is unknown, so its first word starts no sentence
     @Test
-    fun englishOffersNextWordsInASearchFieldButLearnsNoPair() {
+    fun englishMadeAfterAnotherKeyboardsContextStartsNoSentence() {
         Engines(::load, MemoryFiles(), warmUps = inPlace).use { engines ->
-            fun afterThe(flags: Int): List<String> {
-                engines.onEvent(InputMethodCatalog.ENGLISH, EngineEvent.RESET, 0)
-                engines.context(InputMethodCatalog.ENGLISH, "", learnFlags = flags)
-                engines.type(InputMethodCatalog.ENGLISH, "the")
-                return engines.onEvent(InputMethodCatalog.ENGLISH, EngineEvent.CHAR, ' '.code).candidates
-            }
-            fun youmoAfterThe(flags: Int) = repeat(3) {
-                afterThe(flags)
-                engines.type(InputMethodCatalog.ENGLISH, "youmo")
-                engines.onEvent(InputMethodCatalog.ENGLISH, EngineEvent.CHAR, ' '.code)
-            }
-            youmoAfterThe(Commit.NO_PREDICT)
-            assertFalse("youmo" in afterThe(0))
-            youmoAfterThe(0)
-            assertTrue("youmo" in afterThe(Commit.NO_PREDICT))
-        }
-    }
-
-    // a word after the text there is no sentence's start, and what follows it pairs with nothing
-    @Test
-    fun englishMadeAfterASearchFieldsContextTakesItsFlagsAlone() {
-        Engines(::load, MemoryFiles(), warmUps = inPlace).use { engines ->
-            fun word(w: String): String? {
-                engines.type(InputMethodCatalog.ENGLISH, w)
-                return engines.onEvent(InputMethodCatalog.ENGLISH, EngineEvent.CHAR, ' '.code).commit
-            }
-            fun afterThe(): List<String> {
-                engines.type(InputMethodCatalog.ENGLISH, "the")
-                return engines.onEvent(InputMethodCatalog.ENGLISH, EngineEvent.CHAR, ' '.code).candidates
-            }
-            fun theYoumoTwice() = repeat(2) { word("the"); word("youmo") }
             engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.RESET, 0)
-            engines.context(InputMethodCatalog.PINYIN, "abc ", learnFlags = Commit.NO_PREDICT)
-            assertEquals("the ", word("the"))
-            word("youmo")
-            theYoumoTwice()
-            engines.context(InputMethodCatalog.ENGLISH, "", learnFlags = 0)
-            assertFalse("youmo" in afterThe())
-            word("youmo")
-            theYoumoTwice()
-            assertTrue("youmo" in afterThe())
+            engines.context(InputMethodCatalog.PINYIN, "abc ")
+            engines.type(InputMethodCatalog.ENGLISH, "the")
+            assertEquals("the ", engines.onEvent(InputMethodCatalog.ENGLISH, EngineEvent.CHAR, ' '.code).commit)
         }
     }
 }

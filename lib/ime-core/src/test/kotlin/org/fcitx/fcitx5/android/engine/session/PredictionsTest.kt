@@ -11,7 +11,6 @@ import org.fcitx.fcitx5.android.engine.lattice.Predictor
 import org.fcitx.fcitx5.android.engine.lattice.TextWords
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.Kinds
-import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.Learner
 import org.fcitx.fcitx5.android.engine.learn.Row
 import org.fcitx.fcitx5.android.engine.learn.Words
@@ -71,16 +70,6 @@ class PredictionsTest {
         p.learnFrom(Action.Context("高"))
         p.goOnFrom("高")
         assertEquals("高", p.wordBefore())
-    }
-
-    // a context that says no flags (the engine's own) keeps the field's
-    @Test
-    fun aContextOfNoFlagsKeepsTheFieldsFlags() {
-        p.learnFrom(Action.Context("", learnFlags = Commit.NO_PREDICT))
-        p.learnFrom(Action.Context("高"))
-        assertEquals(Commit.NO_PREDICT, p.learnFlags)
-        p.learnFrom(Action.Context("高", learnFlags = 0))
-        assertEquals(0, p.learnFlags)
     }
 
     // filed under the word followed though nothing says how it reads (handwriting's 高)
@@ -229,14 +218,13 @@ class PredictionsTest {
         assertEquals("高山人天", p.before)
     }
 
-    // a search field shows it too
     @Test
     fun noPhraseWhereNothingIsLearned() {
         repeat(Predictor.PAIRS) {
             learner.habits.record(listOf(Row(Row.PICK or Row.WHOLE, Code(Kinds.HANDWRITING, ""), "", Words.of("高山人天"), 'A', Row.DICTIONARY, "")))
         }
         p.wrote("高", null)
-        p.learnFrom(Action.Context("高", learnFlags = Commit.NO_PREDICT))
+        p.learnFrom(Action.Context("高", host = true))
         assertEquals(listOf("山人天"), p.continued("高", "高").map { it.rest })
         assertEquals(emptyList<Any>(), p.continued("高", ""))
         learning = false

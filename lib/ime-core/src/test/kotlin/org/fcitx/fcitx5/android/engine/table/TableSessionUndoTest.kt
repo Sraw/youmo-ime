@@ -44,7 +44,7 @@ class TableSessionUndoTest {
     private val learner = Learner(handwritingData)
     private val recorded = ArrayList<Row>()
     private val habits = object : Habits by learner.habits {
-        override fun record(rows: List<Row>, takes: List<Take>, flags: Int) = learner.habits.record(rows, takes, flags).also { recorded += rows }
+        override fun record(rows: List<Row>, takes: List<Take>) = learner.habits.record(rows, takes).also { recorded += rows }
     }
     private val kind = Kinds.table("wubi")
 
@@ -84,7 +84,7 @@ class TableSessionUndoTest {
     fun aDeletedPickIsTakenBackAndTheRunGoesOn() {
         val t = session()
         t.pick("kkkk", "山")
-        t.apply(Context("山", learnFlags = 0))
+        t.apply(Context("山", host = true))
         assertEquals("人", t.pick("kkkk", "人"))
         assertEquals(1, uses("kkkk", "人"))
         t.delete(1)
@@ -97,7 +97,7 @@ class TableSessionUndoTest {
     fun withOrderByUseOffADeletedPickIsNoUse() {
         val t = session(orderByUse = false)
         val before = t.type("kkkk").second.candidates
-        t.apply(Context("前", learnFlags = 0))
+        t.apply(Context("前", host = true))
         t.pick("kkkk", "山")
         t.delete(1)
         assertEquals(0, uses("kkkk", "山"))
@@ -168,7 +168,7 @@ class TableSessionUndoTest {
     fun aTraditionalTablesCommitFitsTheField() {
         val t = session(language = language(simplify = { it.replace('說', '说') }))
         assertEquals("說", t.pick("llll", "說"))
-        t.apply(Context("說", learnFlags = 0))
+        t.apply(Context("說", host = true))
         t.delete(1)
         assertEquals(0, uses("llll", "說"))
     }
@@ -221,7 +221,7 @@ class TableSessionUndoTest {
     fun aLookUpAfterAClearedFieldSaysSo() {
         val pinyin = Lookup(learner.habits)
         val t = session(pinyin = pinyin)
-        t.apply(Context("好", cleared = true, learnFlags = 0))
+        t.apply(Context("好", cleared = true, host = true))
         t.type("z")
         assertTrue(pinyin.context!!.cleared)
     }

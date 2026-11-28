@@ -374,14 +374,10 @@ internal class SessionFactory(
         )
     }
 
-    /** A session made when first told a key or context (a table's lookup, which most never use); till then it shows nothing and keeps its learning and field flags. */
+    /** A session made when first told a key or context (a table's lookup, which most never use); till then it shows nothing and keeps its learning. */
     private class MadeOnUse(make: () -> Session) : Session {
-        private var flags: Int? = null
         private val lazySession = lazy {
-            make().also { s ->
-                s.learning = learning
-                flags?.let(s::fieldFlags)
-            }
+            make().also { s -> s.learning = learning }
         }
         private val session: Session by lazySession
 
@@ -397,11 +393,6 @@ internal class SessionFactory(
         override fun reads(c: Char) = session.reads(c)
         override fun endsInput(c: Char) = session.endsInput(c)
         override fun handBack() = session.handBack()
-
-        override fun fieldFlags(flags: Int) {
-            this.flags = flags
-            made?.fieldFlags(flags)
-        }
 
         override fun candidates(from: Int, count: Int) = made?.candidates(from, count).orEmpty()
         override fun offers(index: Int) = made?.offers(index).orEmpty()

@@ -87,7 +87,7 @@ class FieldJournalTest {
     @Test
     fun aPasswordsContextKeepsNothing() {
         journal.committed("好", commit(), learning = true)
-        journal.told(Action.Context("好", learnFlags = 0), learning = false)
+        journal.told(Action.Context("好", host = true), learning = false)
         deleteAndSettle(1)
         assertTrue(undone.isEmpty())
     }
@@ -135,7 +135,7 @@ class FieldJournalTest {
     fun traditionalTextIsComparedSimplified() {
         val c = commit()
         journal.committed("說話", c, learning = true)
-        journal.told(Action.Context("說話", learnFlags = 0), learning = true)
+        journal.told(Action.Context("說話", host = true), learning = true)
         assertTrue(journal.journal.verified)
         deleteAndSettle(2)
         assertEquals(listOf(c), undone)

@@ -207,22 +207,13 @@ sealed class LearnRecord {
         override val minute: Int,
         val day: Int,
         val localDay: Int,
+        /** Ignored, 0 when written: older builds marked a search, URL or number field's commits here, which now count like any. */
         val flags: Int,
         val rows: List<Row>,
         val takes: List<Take> = emptyList(),
         /** A 联想 pick continued with a whole learned phrase: that phrase, used whole once more; "" for none. */
         val continued: String = "",
-    ) : LearnRecord() {
-        companion object {
-            /** A field of URLs, e-mail, numbers, phone numbers or dates: no pairs learned. */
-            const val NO_PAIRS = 1
-            /** A search field: its words learned, no pairs (联想 is still shown there). */
-            const val NO_PREDICT = 2
-
-            /** Either: no pairs learned, as 联想 goes by them. */
-            const val UNPAIRED = NO_PAIRS or NO_PREDICT
-        }
-    }
+    ) : LearnRecord()
 
     /** [undone], the commit taken back whole, and the rows it changed as they were. */
     data class Undo(
@@ -254,6 +245,7 @@ sealed class LearnRecord {
         override val minute: Int,
         val day: Int,
         val localDay: Int,
+        /** Ignored, as [Commit.flags]. */
         val flags: Int,
         val prev: String,
         val word: String,

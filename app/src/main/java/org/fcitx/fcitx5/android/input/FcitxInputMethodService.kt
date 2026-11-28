@@ -1408,7 +1408,6 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             ),
             password = CapabilityFlags.isPassword(attribute),
             sensitive = sensitive,
-            learnFlags = FieldPolicy.learnFlags(attribute.toEditorTraits()),
         )
         // EditorInfo may change between onStartInput and onStartInputView
         inputDeviceMgr.notifyOnStartInput(attribute)
@@ -1806,7 +1805,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 // every flag passed: each defaults to false at engineContext, so one left out is silently off
 internal suspend fun HostApi.tell(c: Action.Context, learning: Boolean) =
     engineContext(
-        c.before, learning, cleared = c.cleared, learnFlags = c.learnFlags ?: 0, started = c.started,
+        c.before, learning, cleared = c.cleared, started = c.started,
         after = c.after, selected = c.selected, said = c.said,
     )
 

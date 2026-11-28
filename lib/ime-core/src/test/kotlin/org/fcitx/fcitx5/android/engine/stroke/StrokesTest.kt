@@ -208,22 +208,12 @@ class StrokesTest {
     }
 
     @Test
-    fun theFieldsFlagsReachThePinyinWhileLookingUpOrNot() {
-        val passed = ArrayList<Int>()
-        val real = PinyinSession(sessionTestData(), PinyinSegmenter())
-        val pinyin = object : Session by real {
-            override fun fieldFlags(flags: Int) {
-                passed += flags
-            }
-        }
-        val l = StrokeLookup(pinyin, { strokes("...\n再\th\n") })
-        l.fieldFlags(1)
+    fun lookingUpRereadsNothingOfThePinyins() {
+        val l = StrokeLookup(PinyinSession(sessionTestData(), PinyinSegmenter()), { strokes("...\n再\th\n") })
         l.apply(Action.Key('u'))
         // looking up: the strokes' own, not the pinyin's to reread or tell why
-        l.fieldFlags(2)
         assertEquals(null, l.reread())
         assertFalse(l.rereads)
-        assertEquals(listOf(1, 2), passed)
     }
 
     @Test

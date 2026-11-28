@@ -58,10 +58,10 @@ internal class FieldJournal(
         unverify()
     }
 
-    /** The host's context checks what was written; the engine's own (null flags) is what it wrote. Without [learning] (a password) no field text is kept. */
+    /** The host's context checks what was written; the engine's own is what it wrote. Without [learning] (a password) no field text is kept. */
     fun told(c: Action.Context, learning: Boolean) = when {
         !learning -> clear()
-        c.learnFlags == null -> ownContext(c.before)
+        !c.host -> ownContext(c.before)
         // a cleared field is empty, not the remembered text
         else -> now().context(if (c.cleared) "" else simplify(c.before), c.after?.let(simplify), c.started, c.cleared, c.selected, c.said)
     }
