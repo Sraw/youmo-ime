@@ -18,6 +18,7 @@ import java.util.TreeMap
  * [neighbours], a pair also reads with one key slipped ([SlipCost]); a key without a tap place reads no
  * slip, since nearly any two keys make a syllable. With [latin] / [userLatin], letters of a Latin word typed
  * (`iphone`) also get [Kind.LETTER] edges, as in [PinyinSegmenter]: the model tells them from 双拼 pairs.
+ * With [capitalU], a [CAPITAL_U] starting the input is read (拆字, 笔画查字): the Latin U, the rest as 双拼.
  */
 class ShuangpinSegmenter(
     private val scheme: ShuangpinScheme,
@@ -28,6 +29,7 @@ class ShuangpinSegmenter(
     private val slipCost: SlipCost = SLIP,
     private val latin: LatinWords? = null,
     private val userLatin: UserLatinWords? = null,
+    private val capitalU: Boolean = false,
 ) : Segmenter {
 
     override val spellsFullPinyin: Boolean get() = false
@@ -97,11 +99,13 @@ class ShuangpinSegmenter(
         }
     }
 
-    override fun reads(c: Char) = scheme.types(c)
+    override fun reads(c: Char) = scheme.types(c) || capitalU && c == CAPITAL_U
 
     // 微软 types ing on `;`: a final, read only as a syllable's second key; at a syllable start it is
     // punctuation, as in Microsoft Pinyin (`ni;` is 你；)
     override fun readsAfter(before: String, c: Char): Boolean {
+        // mid-input it ends the input, as any capital does
+        if (c == CAPITAL_U && capitalU) return before.isEmpty()
         if (!scheme.types(c) || c in 'a'..'z' || scheme.typesInitial(c)) return true
         // the graph walks only reached positions: an edge ending on c is a syllable it ends. Whole syllables
         // only: `lj;` is lan and `;`, not l alone and `j;`
@@ -174,12 +178,15 @@ class ShuangpinSegmenter(
 
     private class Slip(val cost: Float, val at: Int, val meant: Char, val flags: Int)
 
-    private companion object {
-        const val KEYS = 128
+    companion object {
+        /** No scheme types it, and a 26-key board has it under ⇧ or a long press of u. */
+        const val CAPITAL_U = 'U'
+
+        private const val KEYS = 128
 
         // the loosest floor that turns no on-target sentence wrong (σ 0.15); over -4 one did in each scheme
-        val SLIP = SlipCost(floor = -3.75f)
+        private val SLIP = SlipCost(floor = -3.75f)
 
-        fun single(syllable: Int) = SyllableMatches(intArrayOf(syllable), intArrayOf(0))
+        private fun single(syllable: Int) = SyllableMatches(intArrayOf(syllable), intArrayOf(0))
     }
 }

@@ -342,6 +342,11 @@ object InputMethodSettings {
         Section(
             R.string.im_section_typing, listOf(
                 Toggle(EngineSettings.SHUANGPIN_KEYS_SHOWN, text(R.string.im_shuangpin_keys_shown), R.string.im_shuangpin_keys_shown_summary),
+                // its capital U is the 26 keys' ⇧ or long press; the grouped keys have neither
+                Toggle(
+                    EngineSettings.SHUANGPIN_CHAIZI, text(R.string.im_chaizi), R.string.im_shuangpin_chaizi_summary,
+                    notFor = listOf(InputMethodCatalog.SHUANGPIN_KEYS18, InputMethodCatalog.SHUANGPIN_KEYS14, InputMethodCatalog.SHUANGPIN_NINE),
+                ),
             )
         ),
     )
