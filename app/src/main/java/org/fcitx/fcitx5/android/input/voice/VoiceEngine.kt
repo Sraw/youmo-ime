@@ -66,7 +66,8 @@ object VoiceEngine {
     const val TAIL_PADDING = SAMPLE_RATE * 242 / 100
 
     private const val DIR = "voice"
-    private const val KEEP_MS = 2 * 60 * 1000L
+    // a reload is ~0.5 s and a few per cent of a talk's CPU; the models are ~700 MB with Fun
+    private const val KEEP_MS = 60 * 1000L
     // on a Snapdragon 845, 4 threads are no faster than 3, and 3 leave a big core to the UI
     private val THREADS = minOf(3, Runtime.getRuntime().availableProcessors() - 1).coerceAtLeast(1)
     // the n-best VoiceRerank ranks again
@@ -403,9 +404,9 @@ object VoiceEngine {
     )
 }
 
-/** Memory short while in use, or the app in the background; not the keyboard merely hidden, which the 2 min keep is for. */
+/** Memory short while in use, or the app in the background; not the keyboard merely hidden, which the 1 min keep is for. */
 internal fun trimLetsGo(level: Int): Boolean =
-    // Android 14 on sends no RUNNING_* to apps: in use, the keep holds till the 2 min run out
+    // Android 14 on sends no RUNNING_* to apps: in use, the keep holds till the minute runs out
     level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
         level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
 

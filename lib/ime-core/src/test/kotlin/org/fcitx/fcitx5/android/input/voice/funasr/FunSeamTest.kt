@@ -22,7 +22,8 @@ class FunSeamTest {
         pause: Double, first: Double = 3.0, second: Double = 3.0,
         calibration: FunCalibration.State = FunCalibration.State.NONE, wholePerS: Double = 25.0,
         texts: Triple<String, String, String> = Triple("今天天气不错，我们去。", "公园散步。", "我们去公园散步。"),
-    ) = FunSim(FunConfig(), calibration, tickCost = { _, _ -> 50 }, wholeCost = { (wholePerS * it).toLong() }).apply {
+        config: FunConfig = FunConfig(),
+    ) = FunSim(config, calibration, tickCost = { _, _ -> 50 }, wholeCost = { (wholePerS * it).toLong() }).apply {
         say = { kind, from, _, _ ->
             when {
                 kind == 'S' -> texts.third
@@ -48,7 +49,8 @@ class FunSeamTest {
         assertEquals(listOf("今天天气不错，", "我们去公园散步。"), sim.closed)
         val t = sim.timing!!
         assertEquals(listOf(0, 1, 0, 0), listOf(t.seamsMid, t.seamsLast, t.seamDownsMid, t.seamDownsLast))
-        assertEquals(1, t.wholes)
+        // the first block of one part took its end's text, recognized whole
+        assertEquals(listOf(0, 1), listOf(t.wholes, t.wholesAtPartEnd))
         assertTrue(t.seamMs > 0)
     }
 
@@ -77,7 +79,7 @@ class FunSeamTest {
     @Test
     fun `the block before not final yet, the next is recognized alone at once and joined, the 。 left to the polish`() {
         // the first's whole cut short twice by the second's ticks (3 s, not the 150 ms foretold): it waits for the release
-        val sim = sim(1.5, second = 6.0, calibration = FunCalibration.State(0.0, 20.0, 50.0, 3))
+        val sim = sim(1.5, second = 6.0, calibration = FunCalibration.State(0.0, 20.0, 50.0, 3), config = FunConfig(wholeAtPartEnd = false))
         sim.wholeCost = { if (it < 3.5) 3000 else 50 }
         sim.silence(2.0).run()
         val wholes = sim.kinds('W')
@@ -331,7 +333,7 @@ class FunSeamTest {
     @Test
     fun `at the release a seam never takes a chosen block's budget`() {
         // both pending at the plan, the first still running: 1.8 s and 2 s alone of the 5 s, the seam 4.7 s
-        val sim = FunSim(FunConfig(releaseBudgetMs = 5000), FunCalibration.State(0.0, 20.0, 600.0, 3), tickCost = { _, _ -> 50 }, wholeCost = { (600 * it).toLong() })
+        val sim = FunSim(FunConfig(releaseBudgetMs = 5000, wholeAtPartEnd = false), FunCalibration.State(0.0, 20.0, 600.0, 3), tickCost = { _, _ -> 50 }, wholeCost = { (600 * it).toLong() })
         sim.say = { kind, from, _, _ -> if (kind == 'W' && from == 0) "今天天气不错，我们去。" else if (kind == 'W') "公园散步。" else "听" }
         sim.speech(3.0).silence(1.5).speech(3.0).run()
         assertTrue(sim.kinds('S').isEmpty())

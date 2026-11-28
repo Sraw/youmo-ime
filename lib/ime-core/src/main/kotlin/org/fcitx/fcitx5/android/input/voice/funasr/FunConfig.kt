@@ -40,4 +40,9 @@ data class FunConfig(
     val seamPauseMs: Long = 3_000,
     /** Not past this from the audio's start to the block's end: 40 s was the longest measured. */
     val seamMaxMs: Long = 40_000,
+    /**
+     * Before the release, the end of a part alone in its block (no seam ahead) is recognized as the whole block would be
+     * and is its whole if the block ends so: one call where there were two, 1.2 s apart.
+     */
+    val wholeAtPartEnd: Boolean = true,
 )
