@@ -107,4 +107,26 @@ class KeyboardScreensTest {
             assertEquals(NavBar(126, 0), KeyboardArea.otherBar(NavBar(0, 126), true, D, 0) { NavBar(126, 0) })
         },
     )
+
+    // the resources' rule for a phone: three buttons at the bottom upright, at a side turned
+    private val phone = { landscape: Boolean -> if (landscape) 0 else 132 }
+
+    @Test
+    fun theButtonsBarUnderTheKeyboard() = assertRows(
+        // the API 36 emulator resized to 2340x1080 (LC-01): landscape at rest, the bar stays at the bottom. Predicted
+        // as the input view then measures it (1014 less the 132 kept), not 132 more: that frame left the WebView none
+        "aDisplayLandscapeAtRest" to {
+            val nav = KeyboardArea.navBelow(phone, nowLandscape = true, bottom = 132)
+            assertEquals(132, nav(true))
+            assertEquals(882, ImeRoom.available(1080, 66, nav(true), flush = false))
+        },
+        // the emulator: config_showNavigationBar false, three buttons shown all the same
+        "aBarTheResourcesDeny" to { assertEquals(132, KeyboardArea.navBelow({ 0 }, nowLandscape = false, bottom = 132)(false)) },
+        "aPhoneTurnedHasItAtTheSide" to { assertEquals(0, KeyboardArea.navBelow(phone, nowLandscape = true, bottom = 0)(true)) },
+        "upright" to { assertEquals(132, KeyboardArea.navBelow(phone, nowLandscape = false, bottom = 132)(false)) },
+        // the measure is the way held now's only
+        "theOtherWayByTheResources" to { assertEquals(0, KeyboardArea.navBelow(phone, nowLandscape = false, bottom = 132)(true)) },
+        // never less than the resources say: a first frame errs to the app's side
+        "aBarNotYetMeasured" to { assertEquals(132, KeyboardArea.navBelow(phone, nowLandscape = false, bottom = 0)(false)) },
+    )
 }
