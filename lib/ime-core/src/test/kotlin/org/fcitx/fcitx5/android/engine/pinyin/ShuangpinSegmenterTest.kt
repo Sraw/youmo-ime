@@ -316,6 +316,17 @@ class ShuangpinSegmenterTest {
         assertTrue(whole("xm"))
     }
 
+    // 微软's ; (ing) after a Latin word's letters reads as it did without them: they only add their own edges
+    @Test
+    fun microsoftsSemicolonAfterALatinWordReadsAsWithoutIt() {
+        val words = ShuangpinSegmenter(MICROSOFT, userLatin = UserLatinWords().apply { set(setOf("app")) })
+        for (typed in listOf("a", "ap", "app")) assertEquals(typed, microsoft.readsAfter(typed, ';'), words.readsAfter(typed, ';'))
+        val without = microsoft.segment("app;").edgeSet()
+        val with = words.segment("app;").edgeSet()
+        assertTrue(with.toString(), with.containsAll(without))
+        assertEquals(setOf("0-1:LETTER", "1-2:LETTER", "2-3:LETTER"), with - without)
+    }
+
     @Test
     fun aKeyReadAloneTakesItsFuzzyPartnersAsAtTheEnd() {
         // 自然码 with z=zh: zl (zai) a pair, z alone in the middle reads zh's syllables too, fuzzy

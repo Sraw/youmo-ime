@@ -393,7 +393,7 @@
 - **前提**：B0-双拼（自然码），**通用输入** 里 **中英混输** 开着（默认）。
 - **操作**：点 w o d e i p h o n e，看候选和编码行，点首选；清空后点 i p h o n e。
 - **预期**：首选「我的iPhone」，编码行是 `wo de iphone`（英文那段是它的小写字母），点了框里是「我的iPhone」；单打 iphone 时候选里有「iPhone」。小鹤、微软全键盘也一样；18 键、14 键（微软没有）、九键上首选是某个中文接「iPhone」（一个键两个字母，中文那段可能读成别的，如小鹤 14 键），「我的iPhone」在候选里，由 JVM 断言。
-- **JVM**：`ShuangpinLatinUatTest.chineseAndEnglishMixedInEverySchemeOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据，三个方案 × 全键盘、18 键、14 键、九键）、`ShuangpinSessionLatinTest`（ime-core：英文词的字母也读成双拼时常用的在前、另一个仍在候选里，英文里学到的词也打得出）；设备上照跑。
+- **JVM**：`ShuangpinLatinUatTest.chineseAndEnglishMixedInEverySchemeOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据，三个方案 × 全键盘、18 键、14 键、九键）、`ShuangpinSessionLatinTest`（ime-core：英文词的字母也读成双拼时常用的在前、另一个仍在候选里，英文里学到的词也打得出）、`LatinSyncTest.aWordEnglishLearnedIsTypedInShuangpinWithNoKeyOfFullPinyins`（ime-core：只打双拼、没按过全拼时，英文里添加的词在全键盘、18 键、九键上也打得出）；设备上照跑。
 
 ### SP-71 [P1] 双拼里英文词按回车上屏小写字母，其余照编码行
 - **前提**：B0-18键（自然码 18 键）。

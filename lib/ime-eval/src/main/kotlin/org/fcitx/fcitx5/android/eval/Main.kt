@@ -527,9 +527,10 @@ private fun optionsValid(options: Map<String, String>): Boolean {
     ).all { it }
 }
 
-/** Whether `--sp-abbrev` [spec] is off or a finite penalty ≤ 0, under a 双拼 scheme (full or grouped keyboard). */
+/** Whether [scheme] reads 中英混输's Latin words to turn them off: every pinyin and 双拼 keyboard but full pinyin's full one (its off is [NO_LATIN]). */
 private fun readsLatin(scheme: String?) = scheme != null && scheme != NO_LATIN && scheme !in ZhuyinSet.SCHEMES
 
+/** Whether `--sp-abbrev` [spec] is off or a finite penalty ≤ 0, under a 双拼 scheme (full or grouped keyboard). */
 private fun readsAbbrev(spec: String, scheme: String?) = (spec == "off" || spec.toFloatOrNull()?.let { it.isFinite() && it <= 0f } == true) && (scheme in ShuangpinSet.SCHEMES || scheme in ShuangpinSet.GROUPED)
 
 /** Whether [scheme]'s segmenter reads a key as its neighbour: every one, 双拼's groups and zhuyin's too. */

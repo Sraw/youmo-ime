@@ -9,7 +9,7 @@ import org.fcitx.fcitx5.android.engine.learn.LearnState
 import org.fcitx.fcitx5.android.engine.pinyin.UserLatinWords
 import org.fcitx.fcitx5.android.engine.user.UserModel
 
-/** English's learned words (outside its dictionary, [englishHas]) typed in 全拼's 中英混输 like the dictionary's Latin words. Resynced when English's words change ([LearnState.englishVersion]), not per pinyin commit. */
+/** English's learned words (outside its dictionary, [englishHas]) typed in 全拼's and 双拼's 中英混输 like the dictionary's Latin words. Resynced when English's words change ([LearnState.englishVersion]), not per pinyin commit. */
 internal class LatinSync(private val englishHas: (String) -> Boolean) {
     /** Lower case, for the segmenter. */
     val words = UserLatinWords()

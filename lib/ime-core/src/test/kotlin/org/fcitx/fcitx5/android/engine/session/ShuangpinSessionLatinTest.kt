@@ -140,7 +140,10 @@ class ShuangpinSessionLatinTest {
         val keys = code(b, "ni", "hao")
         val rest = if (b.keys == null || shown) keys else "nihao"
         val typed = session(b, keysShown = shown)
-        assertEquals("你好iPhone", typed.typeOn(b, keys + "iphone").candidates.first())
+        val snapshot = typed.typeOn(b, keys + "iphone")
+        assertEquals("你好iPhone", snapshot.candidates.first())
+        // the word in letters before the keys shown (PinyinSession.shown), on the grouped keys too: 自然码 ni hk iphone
+        assertEquals(if (shown) "${keys.take(2)} ${keys.drop(2)} iphone" else "ni hao iphone", snapshot.preedit)
         assertEquals(rest + "iphone", typed.apply(Action.CommitRaw).commit)
     }
 }
