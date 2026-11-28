@@ -6,10 +6,12 @@ import os
 import re
 import time
 
-from uat import CLIPS, OUT, PKG, Blocked, Fail, case, check, script
+from uat import CLIPS, OUT, PKG, Blocked, Fail, case, check, home, script
 
 LISTEN, HEARD_NOTHING, PREPARING, SILENT = "正在听…", "没有听清", "准备中…", "麦克风没有声音"
 EV = "voice:语音要导入语音包和 debug 包的片段麦克风（uat.py run 默认导入；--no-voice 时不跑）"
+# either pack's: the enhanced one's run (--voice-fun) too
+EV_EITHER = "voice,either:语音要导入语音包（基础或增强，--voice-fun）和 debug 包的片段麦克风"
 
 
 def anywhere(s, text):
@@ -73,7 +75,7 @@ def raw_up(d):
 
 def hold_space(d, timeout=60, wait_quiet=True, raw=False):
     """finger down on the space key until the hold shows (准备中… or 正在听…; the first use after a
-    reset loads the models); returns the space key's centre. raw: through sendevent, to be lifted with raw_up"""
+    reset shows 加载中… first while the models load); returns the space key's centre. raw: through sendevent, to be lifted with raw_up"""
     if wait_quiet:
         quiet(d)
     d.clip_mic()
@@ -90,7 +92,7 @@ def hold_space(d, timeout=60, wait_quiet=True, raw=False):
             d.touch(("up", x, y))
 
     def listening(s):
-        # 准备中… is held too: the models may still be loading
+        # 准备中… is held too: the microphone may still be opening
         return anywhere(s, LISTEN) or anywhere(s, PREPARING) or anywhere(s, SILENT)
 
     try:
@@ -180,7 +182,13 @@ def capture_log(d):
     line += " " + d.sh("logcat -d | grep 'voice segments:' | tail -1").strip()
     v = dict(re.findall(r"(\w+(?:\.\w+)?)=(\S+)", line))
     num = lambda k: None if v.get(k) in (None, "null") else float(v[k])
-    return {k: num(k) for k in ("liftFrame", "stopAt", "read", "speechStart", "segments", "envPeak", "peakGainDb")}
+    return {k: num(k) for k in ("liftFrame", "stopAt", "read", "speechStart", "segments", "dropped", "envPeak", "peakGainDb",
+                                "vadWindows")}
+
+
+def vad_ran(log):
+    """the APK's silero ran on the capture: without it VoiceQuiet keeps everything, and a room's text would pass unseen"""
+    check(log and log["vadWindows"], f"调试日志里 VAD 没跑（vadWindows=0：APK 里的 silero v5 没加载上？）：{log}")
 
 
 # also on the JVM; the system dialog and the way back to the field are the framework's, which Robolectric does not run
@@ -237,6 +245,26 @@ def mask_gone(d, timeout=15):
     return d.field_text() or ""
 
 
+def settled_text(d, timeout=20, quiet=1.0):
+    """the field once nothing more comes to it: the same for [quiet] s with nothing composing (fields.html's
+    组字中, as a WebView's span is not read) and the input method idle. On a loaded host the mask goes before the
+    tail is typed: a key pressed then lands mid-edit. Never settled is blocked, not failed: a slow host"""
+    end = time.time() + timeout
+    last, since = None, time.time()
+    while time.time() < end:
+        s = d.screen()
+        text = d.field_text(s) or ""
+        if text != last or anywhere(s, "组字中"):
+            last, since = text, time.time()
+        elif time.time() - since >= quiet:
+            d.idle()
+            if (d.field_text() or "") == text:
+                return text
+            last, since = None, time.time()
+        time.sleep(0.2)
+    raise Blocked(f"结束后 {timeout} s 框里的字还没定下来（「{last}」）")
+
+
 # also on the JVM; here the real recognizer and InputConnection, stopped by the microphone and then by the mask
 @case("VO-04", base="B0-语音", mutates="learn", needs=EV)
 def vo04(d):
@@ -260,16 +288,14 @@ def vo04(d):
     return f"点麦克风结束「{t1}」；点盖层结束「{t2}」"
 
 
-# also on the JVM; here the room's own noise through the gain, as digital silence shows no gain
-@case("VO-09", base="B0-语音", mutates="learn", needs=EV)
-def vo09(d):
-    d.sh("logcat -c")   # this try's line only, not one an earlier case left
-    # the room all through the hold, lifted at 6 s while it plays: no floor after it for the recognizer to end on
+def hold_noise(d, clip):
+    """held 6 s with [clip] playing all through, lifted while it plays: no floor after it for the recognizer to end on"""
+    d.sh("logcat -c")   # this try's lines only, not ones an earlier case left
     x, y = hold_space(d)
     p = None
     shown = []
     try:
-        p = d.say("room-long", wait=False)
+        p = d.say(clip, wait=False)
         end = time.time() + 6
         while time.time() < end:
             shown += [n.text for n in d.screen().nodes if n.text and n.pkg == PKG and n.text not in shown]
@@ -279,14 +305,26 @@ def vo09(d):
     finally:
         if p:
             p.kill()
-    log = capture_log(d)
-    # with the debug log, the noise must have reached the app at its level (-60 dBFS played)
-    if log and log["envPeak"] is not None:
+    return t, shown, capture_log(d)
+
+
+# also on the JVM; here the room's own noise through the gain, as digital silence shows no gain
+@case("VO-09", base="B0-语音", mutates="learn", needs=EV)
+def vo09(d):
+    t, shown, log = hold_noise(d, "room-long")
+    vad_ran(log)
+    # the noise must have reached the app at its level (-60 dBFS played)
+    if log["envPeak"] is not None:
         check(-70 <= log["envPeak"] <= -50, f"底噪没按电平送到 App：env {log['envPeak']} dBFS")
     check(plain(t) == "", f"按住 6 s 一直播底噪（约 -60 dBFS），框里「{t}」")
     check(HEARD_NOTHING in shown, f"只播底噪，松开后没显示「{HEARD_NOTHING}」：{shown[:8]}")
-    gain = f"，env 峰值 {log['envPeak']} dBFS 处增益 {log['peakGainDb']:+.1f} dB" if log and log["peakGainDb"] is not None else ""
-    return f"底噪贯穿按住 6 s：不上屏，显示「{HEARD_NOTHING}」{gain}"
+    gain = f"，env 峰值 {log['envPeak']} dBFS 处增益 {log['peakGainDb']:+.1f} dB" if log["peakGainDb"] is not None else ""
+    # a loud noise the recognizer makes words of (「咳咳咳」): VoiceQuiet's to drop, silero hearing no speech in it
+    t2, _, log2 = hold_noise(d, "noise-throat")
+    vad_ran(log2)
+    check(plain(t2) == "", f"按住 6 s 播清嗓子的声音（-30 dBFS），框里「{t2}」")
+    check(log2["dropped"], f"清嗓子的声音识别器没写出字、或写出的没被当成噪声拦下（dropped={log2['dropped']}），本例没测到 VoiceQuiet")
+    return f"底噪贯穿按住 6 s：不上屏，显示「{HEARD_NOTHING}」{gain}；清嗓子：不上屏，拦下 {int(log2['dropped'])} 段"
 
 
 # also on the JVM, which checks the string handed over; here, that searchBlocked changes what is heard
@@ -802,6 +840,7 @@ def vo28(d):
     # stopped on the mask (its hint), then the tail and the rest recognized, the mask gone
     d.tap(hint.c, 0.1)
     mask_gone(d)   # Enter tapped while the mask is up lands on the mask
+    settled_text(d)
     ex, ey = enter.c
     d.touch(("down", ex, ey), ("sleep", 0.05), ("up", ex, ey))
     time.sleep(2)
@@ -851,3 +890,168 @@ def vo57(d):
 
 case("VO-58", needs="manual:真机放着音乐说话，听音乐停和接着放、来电打断；音乐应用怎么响应焦点只能在真机上看")(lambda d: None)
 case("VO-53", needs="manual:语音待定文字在框里时打拼音：说话和点键要同时，手工看")(lambda d: None)
+# the enhanced voice pack (uat.py run --voice-fun); VO-62, VO-63 and VO-65 are the JVM's (@Uat)
+FUN = "voicefun:要增强语音包和 debug 包的片段麦克风（uat.py run --voice-fun）"
+
+
+def fun_timing(d):
+    """the last talk's `voice timing:` line of the enhanced pack, empty if none"""
+    return d.sh("logcat -d | grep 'voice timing: engine=fun' | tail -1").strip()
+
+
+@case("VO-60", base="B0-语音", mutates="learn", needs=FUN)
+def vo60(d):
+    d.sh("logcat -c")
+    shown, t = dictate(d, "jintian")
+    check(plain(t) == "今天天气很好", f"松开后框里「{t}」")
+    check([x for x in shown if "今天" in x], f"说的时候屏幕上没显示听到的内容：{shown[:8]}")
+    line = fun_timing(d)
+    check(line, "logcat 里没有 voice timing: engine=fun（不是增强包在识别？）")
+    tier = re.search(r"tier=(\S+)", line)
+    return f"框里「{t}」；{tier.group(0) if tier else line[:60]}"
+
+
+@case("VO-61", base="B0-语音", mutates="learn", needs=FUN)
+def vo61(d):
+    # five sentences with 1.5 s pauses: each pause closes a block, the next goes on in the same talk
+    clips = ["jintian", 1500, "zouba", 1500, "shifen", 1500, "xujing", 1500, "nihao"]
+    tap_mic(d)
+    d.say(clips)
+    time.sleep(1.5)
+    voice = d.screen().find(desc="语音输入", where="ime")
+    check(voice, "说完时工具栏上没有麦克风")
+    d.tap(voice.c, 0.1)
+    t = mask_gone(d, timeout=20)
+    said = ["今天天气很好", "我们走吧", "这个电影十分有趣", "麻烦你去找一下", "你好"]
+    flat = re.sub(r"[，,。.！!？? ]", "", t)
+    missing = [x for x in said if x not in flat]
+    twice = [x for x in said if flat.count(x) > 1]
+    check(not missing, f"少了 {missing}：框里「{t}」")
+    check(not twice, f"重复了 {twice}：框里「{t}」")
+    return f"框里「{t}」"
+
+
+# the blocked word's half; the held characters' are the JVM's (FunBlockingTest, VoiceBlockingTest)
+@case("VO-64", base="B0-设置", mutates=True, needs=FUN)
+def vo64(d):
+    script("13-words").block_word(d, "天气")
+    d.open_page("text")
+    _, t = dictate(d, "jintian")
+    check(plain(t).startswith("今天") and plain(t).endswith("很好"), f"没听全：「{t}」")
+    check("天气" not in t, f"屏蔽「天气」后说「今天天气很好」，框里「{t}」")
+    return f"框里「{t}」"
+
+
+WRITING_SWITCH = "单位写成符号"
+
+
+def writing_page(d):
+    """按键 → 语音写法, once it has read its file (its +): the 单位写成符号 switch"""
+    d.hide_keyboard()
+    home(d, "按键", "语音写法")
+    d.wait(lambda s: any(n.cls.endswith("ActionButton") for n in s.app()) or None, timeout=15, step=0.3, what="语音写法页读完（+）")
+    return d.wait(lambda s: next((n for n in s.app() if n.text == WRITING_SWITCH), None), timeout=5, step=0.3, what=WRITING_SWITCH)
+
+
+def writing_units(d, on):
+    sw = writing_page(d)
+    if sw.checked != on:
+        d.tap(sw.c, 0.8)
+        d.wait(lambda s: next((n for n in s.app() if n.text == WRITING_SWITCH and n.checked == on), None), timeout=8,
+               step=0.3, what=f"{WRITING_SWITCH}{'打开' if on else '关上'}")
+    d.back(1.0)
+
+
+def said(d, clip):
+    d.open_page("text")
+    d.clear()
+    shown, t = dictate(d, clip)
+    return shown, t
+
+
+def tapped(d, clips):
+    """tap to talk (each part typed once it settles): (what the screen showed while it was said, the field once the
+    mask is gone)"""
+    d.open_page("text")
+    d.clear()
+    hint = tap_mic(d)
+    p = d.say(clips, wait=False)
+    shown = []
+    end = time.time() + 40
+    try:
+        while time.time() < end and p.poll() is None:
+            shown += [n.text for n in d.screen().nodes if n.text and n.text not in shown]
+            time.sleep(0.2)
+    finally:
+        p.kill()
+    # the last part's text, as VO-61 waits for it
+    time.sleep(1.5)
+    shown += [n.text for n in d.screen().nodes if n.text and n.text not in shown]
+    d.tap(hint.c, 0.1)
+    return shown, mask_gone(d, timeout=20)
+
+
+@case("VO-71", base="B0-设置", mutates=True, needs=EV_EITHER)
+def vo71(d):
+    _, off = said(d, "yao")
+    check("毫克" in off and "mg" not in off, f"单位写成符号关着说「这个药每次吃五十毫克」，框里「{off}」")
+    writing_units(d, True)
+    shown, on = said(d, "yao")
+    check(re.search(r"50mg", on) and "毫克" not in on, f"打开单位写成符号后框里「{on}」，要有「50mg」")
+    # the card and the composing text are written as the field will be
+    check(not any("50毫克" in s for s in shown), f"说的时候显示过「50毫克」：{[s for s in shown if '毫克' in s]}")
+    _, kela = said(d, "kela")
+    check("克拉" in kela and "g拉" not in kela, f"说「买了五克拉的钻石」，框里「{kela}」，「克拉」不换")
+    shown, tap = tapped(d, ["yao", 1500, "kela"])
+    if not re.search(r"[0-9]", tap):
+        # the polish did not take (a loaded host): the raw text says its numbers in characters, no unit follows a digit
+        raise Blocked(f"点麦克风说的这次语音整理没有生效（数字是汉字），框里「{tap}」")
+    check("50mg" in tap and "毫克" not in tap and "克拉" in tap, f"点麦克风连着说两句，框里「{tap}」")
+    check(not any("50毫克" in s for s in shown), f"点麦克风说的时候显示过「50毫克」：{[s for s in shown if '毫克' in s]}")
+    return f"关「{off}」，开「{on}」，克拉「{kela}」，点麦克风「{tap}」"
+
+
+@case("VO-72", base="B0-设置", mutates=True, needs=EV_EITHER)
+def vo72(d):
+    words = script("13-words")
+    words.push(d, "voice-writing.txt")
+    writing_page(d)
+    more = d.screen().find(desc="更多选项", where="all")
+    if not more:
+        raise Blocked("语音写法页没有 ⋮")
+    d.tap(more.c, 0.8)
+    d.tap_text("导入", where="all", scroll=False, after=0.3)
+    words.in_picker(d)
+    words.pick_in_download(d, "voice-writing.txt")
+    s = d.wait(lambda s: words.messages(s) and s, timeout=15, step=0.3, what="导入的确认框")
+    asked = "\n".join(words.messages(s))
+    check(asked.startswith("新增 2 条，更新 0 条，跳过 1 行") and "第 3 行" in asked, f"确认框：{asked!r}")
+    words.ok(d)
+    rows = d.wait(lambda s: [t for t in s.texts() if " → " in t] or None, timeout=5, step=0.3, what="导入的两条")
+    check(any(t.startswith("微信 → WeChat") for t in rows) and any(t.startswith("公斤 → kg") and "数字" in t for t in rows), f"列表：{rows}")
+    d.back(1.0)
+    _, t = said(d, "weixin")
+    check("WeChat" in t and "微信" not in t, f"加了「微信 → WeChat」后说「发微信给我」，框里「{t}」")
+    shown, tap = tapped(d, ["weixin", 1500, "weixin"])
+    check(tap.count("WeChat") == 2 and "微信" not in tap, f"点麦克风说两遍「发微信给我」，框里「{tap}」")
+    check(not any("微信" in s for s in shown), f"点麦克风说的时候显示过「微信」：{[s for s in shown if '微信' in s]}")
+    return f"确认框「{asked.splitlines()[0]}」，框里「{t}」，点麦克风「{tap}」"
+
+
+# a loud noise through the enhanced pack's tap: the cuts and the base VAD read the same odds, so it opens no block
+# (blocks=0); a block with no voiced window in it is the JVM's (FunTalkTest)
+@case("VO-73", base="B0-语音", mutates="learn", needs=FUN)
+def vo73(d):
+    d.sh("logcat -c")
+    tap_mic(d)
+    d.say("noise-throat")
+    voice = d.screen().find(desc="语音输入", where="ime")
+    check(voice, "播完时工具栏上没有麦克风")
+    d.tap(voice.c, 0.1)
+    t = mask_gone(d, timeout=20)
+    vad_ran(capture_log(d))
+    check(plain(t) == "", f"点麦克风后播清嗓子的声音（-30 dBFS），框里「{t}」")
+    line = fun_timing(d)
+    check(line, "logcat 里没有 voice timing: engine=fun（不是增强包在识别？）")
+    blocks = re.search(r"blocks=(\d+) wholes=(\d+)", line)
+    return f"清嗓子：不上屏；{blocks.group(0) if blocks else line[:80]}"

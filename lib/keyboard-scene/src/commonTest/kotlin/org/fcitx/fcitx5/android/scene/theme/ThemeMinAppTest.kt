@@ -42,4 +42,16 @@ class ThemeMinAppTest {
         assertTrue(ThemeReader.theme(source, appVersion = "0.6.2").problems().single().message.contains("needs the app 0.6.3"))
         assertTrue(problems(source).isEmpty())
     }
+
+    @Test
+    fun aPetStandingOnTheKeyboardNeedsTheNewest() {
+        val pet = """<pet place="above"><state name="idle" sheet="i.png"/></pet>"""
+        val source = Fixtures.materialLightSource.replace("</theme>", "$pet\n</theme>")
+        val told070 = "the theme uses what 0.7.0 added, which an older app refuses or draws wrong: write min-app=\"0.7.0\""
+        assertEquals(listOf(told070), warnings(source))
+        assertEquals(listOf(told070), warnings(source.replaceFirst("<colors", "<meta min-app=\"0.6.3\"/>\n<colors")))
+        assertEquals(emptyList<String>(), warnings(source.replaceFirst("<colors", "<meta min-app=\"0.7.0\"/>\n<colors")))
+        val corner = Fixtures.materialLightSource.replace("</theme>", "${pet.replace("above", "keyboard")}\n</theme>")
+        assertEquals(listOf(told), warnings(corner))
+    }
 }

@@ -32,17 +32,11 @@ object PetReader {
     private fun pet(el: XmlElement, p: Problems): Pet {
         val a = Attributes(el, p)
         val place = a.oneOf("place", Pet.Place.entries.map { it.id })?.let { id -> Pet.Place.entries.first { it.id == id } } ?: Pet.Place.KEYBOARD
-        var align = a.oneOf("align", Pet.Align.entries.map { it.id })?.let { id -> Pet.Align.entries.first { it.id == id } }
+        val read = a.oneOf("align", Pet.Align.entries.map { it.id })?.let { id -> Pet.Align.entries.first { it.id == id } }
         val size = clamped(a, "size", PetLimits.MIN_SIZE_DP, PetLimits.MAX_SIZE_DP) ?: PetLimits.DEFAULT_SIZE_DP
-        var x = clamped(a, "offset-x", -PetLimits.MAX_OFFSET_DP, PetLimits.MAX_OFFSET_DP) ?: 0.0
-        var y = clamped(a, "offset-y", -PetLimits.MAX_OFFSET_DP, PetLimits.MAX_OFFSET_DP) ?: 0.0
-        // the bar's end has no corner to count from, and its slot is the pet's width
-        if (place == Pet.Place.BAR_END) {
-            listOf("align", "offset-x", "offset-y").filter { a.string(it) != null }.forEach { a.warn("$it= does nothing at the bar's end") }
-            align = null
-            x = 0.0
-            y = 0.0
-        }
+        val x = clamped(a, "offset-x", -PetLimits.MAX_OFFSET_DP, PetLimits.MAX_OFFSET_DP) ?: 0.0
+        val y = clamped(a, "offset-y", -PetLimits.MAX_OFFSET_DP, PetLimits.MAX_OFFSET_DP) ?: 0.0
+        val (align, offsetX, offsetY) = at(place, read, x, y, a)
         a.done()
         val states = LinkedHashMap<PetState.Name, PetState>()
         for (c in el.children) {
@@ -51,9 +45,28 @@ object PetReader {
             if (name in states) p.add(c.line, "the state ${name.id} is given twice") else states[name] = state
         }
         if (PetState.Name.IDLE !in states) p.add(el.line, "<pet> needs a <state name=\"idle\">")
-        val pet = Pet(place, align ?: Pet.Align.TOP_END, size, x, y, states)
+        if (place != Pet.Place.ABOVE) {
+            listOf(PetState.Name.TAP, PetState.Name.DRAG).filter { it in states }.forEach { a.warn("the state ${it.id} plays only on a pet standing above (place=\"above\"), ignored here") }
+        }
+        val pet = Pet(place, align ?: Pet.Align.TOP_END, size, offsetX, offsetY, states)
         if (PetLimits.total(pet) > PetLimits.MAX_TOTAL_FRAMES) p.add(el.line, "over ${PetLimits.MAX_TOTAL_FRAMES} frames in all")
         return pet
+    }
+
+    /** [align] and the offsets as [place] takes them, a warning for each it changes. */
+    private fun at(place: Pet.Place, align: Pet.Align?, x: Double, y: Double, a: Attributes): Triple<Pet.Align?, Double, Double> = when (place) {
+        Pet.Place.KEYBOARD -> Triple(align, x, y)
+        // the bar's end has no corner to count from, and its slot is the pet's width
+        Pet.Place.BAR_END -> {
+            listOf("align", "offset-x", "offset-y").filter { a.string(it) != null }.forEach { a.warn("$it= does nothing at the bar's end") }
+            Triple(null, 0.0, 0.0)
+        }
+        // above, the keyboard's top edge is the one to stand on and offset-y sinks into the bar, never up into the app
+        Pet.Place.ABOVE -> {
+            align?.takeIf { !it.top }?.let { a.warn("align=\"${it.id}\" is taken as top-${if (it.start) "start" else "end"}: above, the pet stands on the top edge") }
+            if (y < 0) a.warn("offset-y=\"${a.string("offset-y")}\" is taken as 0: above, offset-y sinks the pet into the bar, 0–${SceneText.n(PetLimits.MAX_SINK_DP)}dp")
+            Triple(align?.let { if (it.start) Pet.Align.TOP_START else Pet.Align.TOP_END }, x, y.coerceIn(0.0, PetLimits.MAX_SINK_DP))
+        }
     }
 
     private fun clamped(a: Attributes, name: String, min: Double, max: Double): Double? {

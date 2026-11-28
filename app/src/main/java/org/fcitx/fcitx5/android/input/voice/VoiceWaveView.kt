@@ -35,6 +35,17 @@ class VoiceWaveView(context: Context) : View(context) {
             if (value) step()
         }
 
+    /** The models read in: a pulse runs along the bars, not the microphone's level, which is not to be talked to yet. */
+    var loading = false
+        set(value) {
+            if (field == value) return
+            field = value
+            step()
+        }
+
+    /** 关闭动画 or the system's 移除动画: the loading pulse stands still, the status line saying it alone. */
+    var still = false
+
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
 
@@ -77,9 +88,7 @@ class VoiceWaveView(context: Context) : View(context) {
         val bar = width / (BARS * 2f - 1f)
         var moved = false
         for (i in 0 until BARS) {
-            val wave = (sin(2 * PI * (t * (SWELL_HZ + shown * TALK_HZ) - i * PHASE)).toFloat() + 1f) / 2f
-            val rest = REST * (0.6f + 0.4f * wave)
-            val h = maxOf((rest + shape[i] * shown * (0.55f + 0.45f * wave)).coerceAtMost(1f) * height, bar)
+            val h = if (loading) loadingBar(i, t, bar) else talkingBar(i, t, bar)
             if (abs(h - drawn[i]) >= STILL_PX) moved = true
             next[i] = h
         }
@@ -88,7 +97,20 @@ class VoiceWaveView(context: Context) : View(context) {
             redraws++
             invalidate()
         }
-        if (isShown && (active || shown > SETTLED)) step()
+        if (isShown && (if (loading) !still else active || shown > SETTLED)) step()
+    }
+
+    private fun talkingBar(i: Int, t: Float, bar: Float): Float {
+        val wave = (sin(2 * PI * (t * (SWELL_HZ + shown * TALK_HZ) - i * PHASE)).toFloat() + 1f) / 2f
+        val rest = REST * (0.6f + 0.4f * wave)
+        return maxOf((rest + shape[i] * shown * (0.55f + 0.45f * wave)).coerceAtMost(1f) * height, bar)
+    }
+
+    private fun loadingBar(i: Int, t: Float, bar: Float): Float {
+        // from before the first bar to past the last, then again
+        val at = if (still) -LOAD_REACH else (t * LOAD_HZ % 1f) * (BARS - 1 + 2 * LOAD_REACH) - LOAD_REACH
+        val lift = (1f - abs(i - at) / LOAD_REACH).coerceAtLeast(0f)
+        return maxOf((REST + LOAD_LIFT * lift) * height, bar)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -131,5 +153,8 @@ class VoiceWaveView(context: Context) : View(context) {
         private const val TALK_HZ = 2.4f
         private const val PHASE = 0.13f
         private const val SETTLED = 0.005f
+        private const val LOAD_HZ = 0.8f
+        private const val LOAD_REACH = 1.5f
+        private const val LOAD_LIFT = 0.45f
     }
 }

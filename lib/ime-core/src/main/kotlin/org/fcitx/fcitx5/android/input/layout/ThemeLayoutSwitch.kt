@@ -26,10 +26,10 @@ object ThemeLayoutSwitch {
         val aside: List<Made>,
     )
 
-    /** Null for a board no pack's file ever stood for (注音's, the user's own). */
+    /** Null for a board no pack's file ever stood for (注音's, 乱序17's, the user's own). */
     fun boardOf(im: String, chosen: ImKeyboards.Chosen, scheme: ShuangpinScheme): String? {
         val choice = chosen.of(im)
-        if (choice == ImKeyboard.CUSTOM) return null
+        if (choice == ImKeyboard.CUSTOM || ImKeyboards.layoutOf(im, chosen, scheme) == ImKeyboards.Layout.SHUANGPIN17) return null
         return when (ImKeyboards.effective(im, choice, scheme)) {
             ImKeyboard.FULL -> "qwerty"
             ImKeyboard.KEYS18 -> "k18"

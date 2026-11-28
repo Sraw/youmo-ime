@@ -19,16 +19,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackManifest
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.Refusal
+import org.fcitx.fcitx5.android.pack.Replacing
 import org.fcitx.fcitx5.android.utils.queryFileName
 import timber.log.Timber
 
 internal typealias PackImporter =
-    suspend (ContentResolver, Uri, (Long, Long) -> Unit, suspend (PackManifest, PackManifest) -> Boolean) -> ImportResult
+    suspend (ContentResolver, Uri, (Long, Long) -> Unit, suspend (PackManifest, Replacing) -> Boolean) -> ImportResult
 
 /** Imports run one after another on the app's scope, so a rotation or leaving the page does not stop them. */
 object PackImports {
@@ -43,22 +45,23 @@ object PackImports {
     private val done = MutableStateFlow<List<Outcome>?>(null)
     val results: StateFlow<List<Outcome>?> = done.asStateFlow()
 
-    class ReplaceNewerQuestion(val file: String, val kind: PackKind, val version: Int, val installed: Int) {
+    /** Whether [file] ([manifest]) is to replace an older one's newer pack, or another engine's. */
+    class ReplaceQuestion(val file: String, val manifest: PackManifest, val replacing: Replacing) {
         internal val answer = CompletableDeferred<Boolean>()
     }
 
-    private val replaceQuestionNow = MutableStateFlow<ReplaceNewerQuestion?>(null)
-    val replaceQuestion: StateFlow<ReplaceNewerQuestion?> = replaceQuestionNow.asStateFlow()
+    private val replaceQuestionNow = MutableStateFlow<ReplaceQuestion?>(null)
+    val replaceQuestion: StateFlow<ReplaceQuestion?> = replaceQuestionNow.asStateFlow()
 
     /** A question no longer asked is let be. */
-    fun answer(question: ReplaceNewerQuestion, replace: Boolean) {
+    fun answer(question: ReplaceQuestion, replace: Boolean) {
         question.answer.complete(replace)
         replaceQuestionNow.compareAndSet(question, null)
     }
 
     @VisibleForTesting
     internal var importer: PackImporter =
-        { resolver, uri, progress, replaceNewer -> PackStore.import(resolver, uri, progress, replaceNewer) }
+        { resolver, uri, progress, replace -> PackStore.import(resolver, uri, progress, replace) }
 
     /** False (nothing started) if an import is under way. */
     fun start(context: Context, uris: List<Uri>): Boolean {
@@ -93,9 +96,9 @@ object PackImports {
                 val percent = if (total > 0) (copied * PERCENT / total).toInt() else 0
                 if (runningNow.value?.percent != percent) runningNow.value = Running(name, percent)
             }
-            // an older pack over a newer one: asked on the page (again when reopened)
-            importer(resolver, uri, progress) { manifest, installed ->
-                val question = ReplaceNewerQuestion(name, manifest.kind, manifest.version, installed.version)
+            // an older pack over a newer one, or another engine's: asked on the page (again when reopened)
+            importer(resolver, uri, progress) { manifest, replacing ->
+                val question = ReplaceQuestion(name, manifest, replacing)
                 replaceQuestionNow.value = question
                 try {
                     question.answer.await()
@@ -136,10 +139,46 @@ object PackImports {
         },
     )
 
+    /** A pack's own name: a voice pack's says which engine (the card, the results). */
+    fun name(context: Context, manifest: PackManifest): String = when {
+        manifest.kind != PackKind.VOICE -> name(context, manifest.kind)
+        manifest.engine == EngineSupport.FUN -> context.getString(R.string.pack_voice_fun)
+        manifest.engine == PackKind.VOICE.engine -> context.getString(R.string.pack_voice_basic)
+        else -> name(context, manifest.kind)
+    }
+
+    // the name inside a sentence: 「导入增强语音包会替换现在的基础语音包」
+    private fun sentenceName(context: Context, manifest: PackManifest): String = when {
+        manifest.kind != PackKind.VOICE -> name(context, manifest.kind)
+        manifest.engine == EngineSupport.FUN -> context.getString(R.string.pack_voice_fun_long)
+        manifest.engine == PackKind.VOICE.engine -> context.getString(R.string.pack_voice_basic_long)
+        else -> name(context, manifest.kind)
+    }
+
+    /** A card's line: a pack in use says its size, as the two voice packs differ by hundreds of MB. */
+    fun describeInstalled(context: Context, status: PackStatus): String =
+        if (status is PackStatus.Ready) {
+            context.getString(R.string.pack_status_ready_sized, status.manifest.version, Formatter.formatShortFileSize(context, status.manifest.size))
+        } else {
+            describe(context, status)
+        }
+
+    fun ask(context: Context, question: ReplaceQuestion): String {
+        val installed = question.replacing.installed
+        return if (question.replacing.crossEngine) {
+            context.getString(
+                R.string.pack_replace_engine, sentenceName(context, question.manifest), sentenceName(context, installed), installed.version,
+                Formatter.formatShortFileSize(context, installed.size), Formatter.formatShortFileSize(context, question.manifest.size),
+            )
+        } else {
+            context.getString(R.string.pack_replace_newer, installed.version, question.manifest.version)
+        }
+    }
+
     fun describe(context: Context, status: PackStatus): String = when (status) {
         PackStatus.Missing -> context.getString(R.string.pack_status_missing)
         is PackStatus.Ready -> context.getString(R.string.pack_status_ready, status.manifest.version)
-        is PackStatus.NeedsUpdate -> context.getString(R.string.pack_status_needs_update, status.needed.minVersion, status.manifest.version)
+        is PackStatus.NeedsUpdate -> context.getString(R.string.pack_status_needs_update, status.needed.oldest(status.manifest), status.manifest.version)
         is PackStatus.NeedsNewerApp -> context.getString(R.string.pack_status_needs_app, status.manifest.version)
         is PackStatus.Damaged -> context.getString(R.string.pack_status_damaged, status.manifest.version)
     }
@@ -147,29 +186,50 @@ object PackImports {
     fun describe(context: Context, outcome: Outcome): String {
         val file = outcome.file
         return when (val result = outcome.result) {
-            // an older one over a newer is allowed (taking back a bad pack), and said
-            is ImportResult.Imported -> result.replaced?.takeIf { it.version > result.manifest.version }?.let {
-                context.getString(R.string.pack_imported_older, name(context, result.manifest.kind), result.manifest.version, it.version)
-            } ?: context.getString(R.string.pack_imported, name(context, result.manifest.kind), result.manifest.version)
-            is ImportResult.AlreadyThere -> context.getString(R.string.pack_already_there, name(context, result.manifest.kind), result.manifest.version)
-            is ImportResult.KeptNewer -> context.getString(
-                R.string.pack_kept_newer, name(context, result.manifest.kind), result.installed.version, result.manifest.version,
-            )
-            is ImportResult.Refused -> when (val why = result.why) {
-                is Refusal.NotAPack -> context.getString(R.string.pack_not_a_pack, file)
-                is Refusal.BadSignature -> context.getString(R.string.pack_bad_signature, file)
-                is Refusal.BadFile -> context.getString(R.string.pack_bad_file, file, why.path)
-                is Refusal.Incompatible -> if (why.manifest.format > why.needed.format) {
-                    context.getString(R.string.pack_incompatible_new, file, name(context, why.manifest.kind), why.manifest.version)
-                } else {
-                    context.getString(R.string.pack_incompatible_old, file, name(context, why.manifest.kind), why.manifest.version, why.needed.minVersion)
+            is ImportResult.Imported -> {
+                val replaced = result.replaced
+                when {
+                    // versions of two engines are not compared
+                    replaced != null && replaced.engine != result.manifest.engine -> context.getString(
+                        R.string.pack_imported_replacing, name(context, result.manifest), result.manifest.version, sentenceName(context, replaced),
+                    )
+                    // an older one over a newer is allowed (taking back a bad pack), and said
+                    replaced != null && replaced.version > result.manifest.version ->
+                        context.getString(R.string.pack_imported_older, name(context, result.manifest), result.manifest.version, replaced.version)
+                    else -> context.getString(R.string.pack_imported, name(context, result.manifest), result.manifest.version)
                 }
-                is Refusal.NoSpace -> context.getString(
-                    R.string.pack_no_space, file, Formatter.formatShortFileSize(context, why.need), Formatter.formatShortFileSize(context, why.free),
-                )
-                is Refusal.Unreadable -> context.getString(R.string.pack_unreadable, file, why.detail)
             }
+            is ImportResult.AlreadyThere -> context.getString(R.string.pack_already_there, name(context, result.manifest), result.manifest.version)
+            is ImportResult.KeptNewer -> if (result.installed.engine != result.manifest.engine) {
+                context.getString(R.string.pack_kept_installed, name(context, result.installed), sentenceName(context, result.manifest), result.manifest.version)
+            } else {
+                context.getString(R.string.pack_kept_newer, name(context, result.manifest), result.installed.version, result.manifest.version)
+            }
+            is ImportResult.Refused -> refused(context, file, result.why)
         }
+    }
+
+    private fun refused(context: Context, file: String, why: Refusal): String = when (why) {
+        is Refusal.NotAPack -> context.getString(R.string.pack_not_a_pack, file)
+        is Refusal.BadSignature -> context.getString(R.string.pack_bad_signature, file)
+        is Refusal.BadFile -> context.getString(R.string.pack_bad_file, file, why.path)
+        is Refusal.Incompatible -> if (why.needed.needsNewerApp(why.manifest)) {
+            context.getString(R.string.pack_incompatible_new, file, sentenceName(context, why.manifest), why.manifest.version)
+        } else {
+            context.getString(R.string.pack_incompatible_old, file, sentenceName(context, why.manifest), why.manifest.version, why.needed.oldest(why.manifest))
+        }
+        is Refusal.Unsupported -> context.getString(
+            when (why.reason) {
+                Refusal.Unsupported.Reason.CPU -> R.string.pack_unsupported_cpu
+                Refusal.Unsupported.Reason.MEMORY -> R.string.pack_unsupported_memory
+                Refusal.Unsupported.Reason.RUNTIME -> R.string.pack_unsupported_runtime
+            },
+            file, sentenceName(context, why.manifest),
+        )
+        is Refusal.NoSpace -> context.getString(
+            R.string.pack_no_space, file, Formatter.formatShortFileSize(context, why.need), Formatter.formatShortFileSize(context, why.free),
+        )
+        is Refusal.Unreadable -> context.getString(R.string.pack_unreadable, file, why.detail)
     }
 
     private const val PERCENT = 100

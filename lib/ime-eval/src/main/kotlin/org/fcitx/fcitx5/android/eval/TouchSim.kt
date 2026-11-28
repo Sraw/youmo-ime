@@ -37,7 +37,7 @@ object TouchSim {
 
     private fun g14(groups: String) = grouped(NineKeyLetters.G14, groups)
 
-    /** The keyboard [name] in dp: `qwerty`, `qwerty-ms`, `nine`, `k14`, `k18`, `nine-sp`, `zy9`, `zy` (zhuyin's five rows each 0.8 as high). */
+    /** The keyboard [name] in dp: `qwerty`, `qwerty-ms`, `nine`, `k14`, `k18`, `luan17` (3 rows of 6, ⌫ last), `nine-sp`, `zy9`, `zy` (zhuyin's five rows each 0.8 as high). */
     fun board(name: String): Board = when (name) {
         "qwerty" -> rows(Triple("qwertyuiop", 0f, 1f), Triple("asdfghjkl", 0.5f, 1f), Triple("zxcvbnm", 1.5f, 1f))
         "qwerty-ms" -> rows(Triple("qwertyuiop", 0f, 1f), Triple("asdfghjkl;", 0f, 1f), Triple("zxcvbnm", 1.5f, 1f))
@@ -59,7 +59,8 @@ object TouchSim {
             Triple(grouped(NineKeyLetters.G18, "a s f h j l"), 0f, ROW / 6),
             Triple(grouped(NineKeyLetters.G18, "z x v b m"), (ROW - 5 * K18_LAST) / 2, K18_LAST),
         )
-        else -> throw IllegalArgumentException("no keyboard $name: qwerty, qwerty-ms, nine, k14, k18, nine-sp, zy9, zy")
+        "luan17" -> rows(Triple("hszbxm", 0f, ROW / 6), Triple("ldywjn", 0f, ROW / 6), Triple("cqgft", 0f, ROW / 6))
+        else -> throw IllegalArgumentException("no keyboard $name: qwerty, qwerty-ms, nine, k14, k18, luan17, nine-sp, zy9, zy")
     }
 
     /** σ and a shift across ([dx]) and down ([dy]), in key widths; [halves]: keys left of the middle tapped that far right, the others that far left (two thumbs reaching in). */

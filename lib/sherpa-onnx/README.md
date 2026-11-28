@@ -74,7 +74,7 @@ need only be made to the streaming recognizer; the changes below that predate 0.
 - **Errors throw:** `SHERPA_ONNX_EXIT` (`csrc/macros.h`) throws `std::runtime_error` rather than
   calling `_Exit`, so every other check on the load path (a metadata key missing, a `tokens.txt` line
   that is not `token id`, silero's checks) is a `RuntimeException` too: the JNI entry points that
-  make a model (`OnlineRecognizer_newFromFile`, `Vad_newFromFile`) and those that run one are under
+  make a model (`OnlineRecognizer_newFromFile`, `Vad_newFromFile`, `Vad_newFromAsset`) and those that run one are under
   `SafeJNI`. A host tool's `main` ends on it uncaught, as it ended before. In a `noexcept` function
   it would still end the process (`std::terminate`), as `_Exit` did.
 
@@ -101,8 +101,9 @@ the transducer's fields (the C++ `OnlineModelConfig` keeps upstream's others, un
 `VadModelConfig` only silero's; the JNI reads no more than those, except the transducer's QNN fields (`QnnConfig`,
 `csrc/qnn-config.cc`, the JNI's three QNN strings and `prependAdspLibraryPath`): they are part of
 upstream's transducer config, so they stay to keep its diff small, and are inert since `Validate`
-refuses the `qnn` provider. The JNI's `newFromAsset` (recognizer and VAD) and `prependAdspLibraryPath` have no
-Kotlin declaration (the app reads its models from files and runs no QNN); they stay, exported, for the same small diff. An empty `model_type` is taken as a transducer without reading the
+refuses the `qnn` provider. The recognizer's JNI `newFromAsset` and `prependAdspLibraryPath` have no
+Kotlin declaration (the app reads the recognizer's models from files and runs no QNN); they stay, exported, for the same small diff.
+The VAD's `newFromAsset` keeps upstream's Kotlin (`Vad(assetManager, config)`): the app's silero VAD is the APK's asset. An empty `model_type` is taken as a transducer without reading the
 encoder's metadata, as upstream did to choose among families: a non-transducer model with no
 `model_type` fails late rather than at `Create`.
 Layer C is the build options that would now configure a broken build: speech synthesis, speaker

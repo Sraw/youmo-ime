@@ -4,7 +4,9 @@
  */
 package org.fcitx.fcitx5.android.input.voice
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.runtime.UserWord.Kind.ADDED
 import org.fcitx.fcitx5.android.engine.runtime.UserWord.Kind.BLOCKED
@@ -237,5 +239,49 @@ class VoiceHomophonesTest {
             "always: in" to { assertEquals("徐婧来了", replaced(h.withAdded("徐婧", readings(added("徐婧")), VoiceHomophones.ALWAYS), "徐静来了", logProbs = doubts)) },
             "made always over one added: in" to { assertEquals("徐婧来了", replaced(ws.withAdded("徐婧", readings(added("徐婧")), VoiceHomophones.ALWAYS), "徐静来了", logProbs = doubts)) },
         )
+    }
+
+    @Test
+    @Uat("VO-66")
+    fun theWordsFunIsToldOfAreReadLikeTheDraftTonesAndBlurredSoundsAside() {
+        // real syllables here: the blurred sounds are found by their spellings
+        fun r(spelling: String, tone: Int) = reading(Syllables.id(spelling), tone)
+        val real = mapOf(
+            '徐' to intArrayOf(r("xu", 2)), '许' to intArrayOf(r("xu", 3)), '婧' to intArrayOf(r("jing", 4)),
+            '静' to intArrayOf(r("jing", 4)), '张' to intArrayOf(r("zhang", 1)), '臧' to intArrayOf(r("zang", 1)),
+            '康' to intArrayOf(r("kang", 1)), '林' to intArrayOf(r("lin", 2)), '玲' to intArrayOf(r("ling", 2)),
+            '宁' to intArrayOf(r("ning", 2)), '说' to intArrayOf(r("shuo", 1)), '长' to intArrayOf(r("chang", 2), r("zhang", 3)),
+        )
+        fun h(vararg words: UserWord) = VoiceHomophones.of(words.toList(), { w -> w.text.map { real.getValue(it).take(1).toIntArray() } }) { real[it] }
+        val xuJing = added("徐婧")
+        val zhangLin = added("张林")
+        assertRows(
+            "another tone: told" to { assertEquals(listOf("徐婧"), h(xuJing).promptWords("许静说")) },
+            "across a mark: told" to { assertEquals(listOf("徐婧"), h(xuJing).promptWords("许，静")) },
+            "written already: not" to { assertEquals(emptyList<String>(), h(xuJing).promptWords("徐婧说")) },
+            "zh/z and in/ing blurred: told" to { assertEquals(listOf("张林"), h(zhangLin).promptWords("臧玲")) },
+            "n/l blurred: told" to { assertEquals(listOf("张林"), h(zhangLin).promptWords("张宁")) },
+            "a sound not blurred: not" to { assertEquals(emptyList<String>(), h(zhangLin).promptWords("康林")) },
+            "a character's other reading: told" to { assertEquals(listOf("张林"), h(zhangLin).promptWords("长林")) },
+            "read alike before blurred, then the longest, then as they come" to {
+                assertEquals(listOf("徐婧张", "徐婧", "张林"), h(zhangLin, xuJing, added("徐婧张")).promptWords("臧玲许静张"))
+            },
+            "five at most" to {
+                val many = h(*Array(7) { added(listOf("徐婧", "张林", "林张", "婧徐", "徐张", "张徐", "林婧")[it]) })
+                assertEquals(5, many.promptWords("许静臧玲许臧许静臧许玲臧静许玲静").size)
+            },
+            "one character: none" to { assertEquals(emptyList<String>(), h(xuJing).promptWords("许")) },
+        )
+    }
+
+    @Test
+    @Uat("VO-66")
+    fun onlyTheAlwaysWordsStayHardReplacedBesideTheHotwordPrompt() {
+        val h = homophones(added("徐婧").copy(voiceAlways = true), added("何芮"))
+        val always = h.alwaysOnly()
+        assertEquals("徐婧来了，和瑞说", replaced(always, "徐静来了，和瑞说"))
+        assertEquals("徐婧来了，何芮说", replaced(h, "徐静来了，和瑞说"))
+        assertSame(always, always.alwaysOnly())
+        assertTrue(homophones(added("何芮")).alwaysOnly().isEmpty)
     }
 }

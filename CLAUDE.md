@@ -19,7 +19,7 @@ any change to behaviour or settings.
 - One APK, no dictionaries or models in it: they are the two **resource packs** the user imports
   (`dev/design/060-asset-packs.md`; specs/data-and-build.md). The 文字包 (pinyin, English, 形码,
   strokes, sentence models, handwriting) and the optional 语音包 (sherpa-onnx streaming, X-ASR
-  fine-tuned, the polish tagger; `VoiceDataPlugin`) are made by `AssetPacksPlugin` (`:app:packs`),
+  fine-tuned, the polish tagger; `VoiceDataPlugin`; or the enhanced one, Fun-ASR-Nano on `lib/funasr`, `engine: fun`) are made by `AssetPacksPlugin` (`:app:packs`),
   Ed25519-signed; `PackShelf` (ime-core `pack/`) checks and installs them, `PackStore`/`AppData` (app
   `data/pack/`) read them. Without the text pack the keyboard is `PackGateView`; without the voice pack
   the microphone says so. `RECORD_AUDIO` is asked for on first voice use. JVM tests get packs from
@@ -40,8 +40,10 @@ any change to behaviour or settings.
 | The same at SDK 29 (Android 10, minSdk: must keep working; specs/testing.md) | `./gradlew :app:testDebugUnitTestAt29` |
 | Engine UAT replay (uat/ cases through Engines with the app's data; not in check, minutes the first time) | `./gradlew :lib:ime-eval:uatTest` |
 | The two resource packs (signed with `youmo.packKey` of local.properties if set, else the committed test key, which only debug and benchmark builds trust; the voice pack needs `youmo.voiceModelDir`, absolute or `~/`, in ~/.gradle/gradle.properties: without it `:app:packTextPack`, the text pack alone) | `./gradlew :app:packs` → `app/build/packs/` |
-| A release's downloads: the APK with the text pack (文字版), with both (语音版), and which packs changed (the release key) | `./gradlew :app:releaseBundles` |
-| Import the built packs into a debug build on an emulator (`--no-voice`: the text pack only; installs the debug APK first; a phone imports in Settings → 资源包) | `uat/tools/uat.py packs --port <port>` |
+| A release's downloads: the APK with the text pack (文字版), with both (语音版), the enhanced voice pack apart, and which packs changed (the release key; needs `youmo.voiceFunModelDir` too) | `./gradlew :app:releaseBundles` |
+| The enhanced voice pack (Fun-ASR-Nano; `youmo.voiceFunModelDir` in ~/.gradle/gradle.properties, like the voice pack's) | `./gradlew :app:packVoiceFunPack` → `app/build/packs/youmo-voice-fun-v<N>.youmopack` |
+| The Fun-ASR runtime's C++ unit tests on this machine (no model; CI runs it; `host-golden.sh` against funasr-cli needs the model) | `lib/funasr/host-test.sh` |
+| Import the built packs into a debug build on an emulator (`--no-voice`: the text pack only; `--voice-fun`: the enhanced voice pack for the voice one; installs the debug APK first; a phone imports in Settings → 资源包) | `uat/tools/uat.py packs --port <port>` |
 | Static analysis (syntax rules only; type resolution doesn't work here) | `./gradlew detekt` |
 | Accept current findings after a deliberate batch (run alone, not with `detekt`; `:<module>:detektBaseline` for one module, bare `detektBaseline` rewrites every module) | `./gradlew :<module>:detektBaseline` |
 | The testbed app (every kind of field and app behaviour, for emulator and phone tests; uat/TESTBED.md) | `./gradlew :testbed:installDebug` |
@@ -54,7 +56,7 @@ any change to behaviour or settings.
 | English typing measured: committed as meant, wrongly corrected, slips fixed, words offered before a key (`--keys nine`: the nine keys; `--hand s0.2`: taps with a place, read and not) | `ime-eval english <english.data> lib/ime-eval/data/english.txt [--keys nine] [--hand s0.2] [--misses <out.tsv>]` |
 | English glide typing measured on simulated paths: first, first three, time a word | `ime-eval english-glide <english.data> lib/ime-eval/data/english.txt [--wobble 0.3] [--misses <out.tsv>]` |
 | Pinyin glide typing measured the same way, a dictionary word at a time (`--word nihao`: one clean path's readings; 双拼, the nine keys, a table's codes instead) | `ime-eval pinyin-glide <pinyin.data> lib/ime-eval/data/pinyin-chat.tsv [--shuangpin Ziranma \| --keys nine [--fuzzy off\|all] \| --table <wbx.data>] [--misses <out.tsv>]` |
-| Voice post-processing measured on recorded stretches (voice-eval's `seg_app.py <set>`, `ENDPOINTS=1` for the app's endpoint segments: the recognizer and rerank, each segment's n-best and time; no recognizer runs here): CER, written CER, marks P/R/F1, ends | `ime-eval voice-post <seg-<set>.jsonl>... [--source app\|top\|tagged] [--tagger <polish-tagger.json>] [--guard on\|off] [--misses <out.tsv>] [--texts <out.tsv>] [--words <lib/ime-eval/data/voice-words/words-*.tsv> --data app/build/generated/engine-assets [--bonus <added>,<learned>] [--picked <out dir>]]` (the user's words: lib/ime-eval/data/voice-words/README.md) |
+| Voice post-processing measured on recorded stretches (voice-eval's `seg_app.py <set>`, `ENDPOINTS=1` for the app's endpoint segments: the recognizer and rerank, each segment's n-best and time; no recognizer runs here): CER, written CER, marks P/R/F1, ends | `ime-eval voice-post <seg-<set>.jsonl>... [--source app\|top\|tagged] [--tagger <polish-tagger.json>] [--guard on\|off] [--misses <out.tsv>] [--texts <out.tsv>] [--writing units[,<rules.txt>]|<rules.txt>] [--words <lib/ime-eval/data/voice-words/words-*.tsv> --data app/build/generated/engine-assets [--bonus <added>,<learned>] [--picked <out dir>]]` (the user's words: lib/ime-eval/data/voice-words/README.md) |
 
 Unit tests need no NDK or CMake (the repo has no submodules). Instrumented tests (`HostTest`, `SoftKeyboardTest`)
 need an APK build and an emulator; CI runs them weekly / on PRs labelled `emulator`.

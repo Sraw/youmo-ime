@@ -54,6 +54,7 @@ import org.fcitx.fcitx5.android.engine.user.DictionaryFile
 import org.fcitx.fcitx5.android.engine.user.LearningUse
 import org.fcitx.fcitx5.android.engine.user.WordPack
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
+import org.fcitx.fcitx5.android.input.voice.funasr.FunMarks
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.channels.FileChannel
@@ -232,9 +233,9 @@ internal val COMMANDS = listOf(
     // voice post-processing on voice-eval's recorded stretches, no recognizer
     Command(
         "voice-post",
-        "<seg-set.jsonl>... [--source app|top|tagged] [--tagger <polish-tagger.json>] [--guard on|off] [--misses <out.tsv>] [--texts <out.tsv>]" +
+        "<seg-set.jsonl>... [--source app|top|tagged] [--tagger <polish-tagger.json>] [--guard on|off] [--fun-marks strip|keep] [--misses <out.tsv>] [--texts <out.tsv>] [--writing units[,<rules.txt>]|<rules.txt>]" +
             " [--words <words.tsv> --data <engine-assets dir> [--bonus <added>,<learned>] [--picked <out dir>]]",
-        1..Int.MAX_VALUE, "source", "tagger", "guard", "misses", "texts", "words", "data", "bonus", "picked",
+        1..Int.MAX_VALUE, "source", "tagger", "guard", "fun-marks", "misses", "texts", "words", "data", "bonus", "picked", "writing",
     ) { args, out, err ->
         val source = args.options["source"] ?: "app"
         if (source !in setOf("app", "top", "tagged")) {
@@ -256,6 +257,11 @@ internal val COMMANDS = listOf(
             err.appendLine("voice-post: --guard goes with --source tagged, and only with it")
             return@Command null
         }
+        // Fun-ASR writes marks the tagger never saw in training: the A/B of dropping them or keeping them
+        val funMarks = args.options["fun-marks"]?.let { m -> FunMarks.entries.firstOrNull { it.name.equals(m, ignoreCase = true) } ?: run {
+            err.appendLine("voice-post: --fun-marks strip or keep, not $m")
+            return@Command null
+        } }
         val wordsFile = args.options["words"]
         val data = args.options["data"]
         val withWords = args.options["bonus"] != null || args.options["picked"] != null
@@ -269,7 +275,7 @@ internal val COMMANDS = listOf(
             return@Command null
         }
         try {
-            val polish = tagger?.let { VoicePostRun.Polish(VoicePostRun.tags(File(it)), guard == "on") }
+            val polish = tagger?.let { VoicePostRun.Polish(VoicePostRun.tags(File(it)), guard == "on", addMarks = funMarks != FunMarks.KEEP) }
             val words = wordsFile?.let { w ->
                 val engines = Engines({ path -> mapFile(File(data!!, path).path) }, null)
                 VoicePostRun.Words.read(engines, File(w), bonus)
@@ -279,7 +285,8 @@ internal val COMMANDS = listOf(
                 args.operands.forEach { VoicePostRun.writePicked(it, words, File(picked)) }
                 0
             } else {
-                VoicePostRun.run(args.operands, source, args.options["misses"], out, args.options["texts"], polish, words)
+                val writing = args.options["writing"]?.let(VoicePostRun::writing)
+                VoicePostRun.run(args.operands, source, args.options["misses"], out, args.options["texts"], polish, words, funMarks, writing)
             }
         } catch (e: VoicePostRun.BadInput) {
             // a bad tagger file or record: said as a failed run; anything else is the tool's bug and fails loudly
@@ -297,6 +304,10 @@ internal val COMMANDS = listOf(
         // no 14 keys under a scheme that types ; (微软): the app offers none
         if (keys == NineKeyLetters.G14 && ShuangpinSet.SCHEMES[scheme]?.let(ImKeyboards::has14) == false) {
             err.appendLine("shuangpin: $scheme types ; and has no 14 keys, as the app offers none")
+            return@Command null
+        }
+        if (keys != null && ShuangpinSet.SCHEMES[scheme]?.let(ImKeyboards::ownKeyboard) == true) {
+            err.appendLine("shuangpin: $scheme is typed on its own keyboard alone, as the app offers no other")
             return@Command null
         }
         if (scheme in ShuangpinSet.SCHEMES) writeShuangpinSet(scheme, setPath, outPath, out, keys, args.options["same"]) else null

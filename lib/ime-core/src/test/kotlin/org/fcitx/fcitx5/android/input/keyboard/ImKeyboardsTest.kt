@@ -40,11 +40,13 @@ class ImKeyboardsTest {
     }
 
     @Test
+    @Uat("SP-75")
     fun schemesTypingTheSemicolonOfferNoFourteenKeys() {
         // 微软's ; is ing: no key of the 14 has it
         assertEquals(listOf(FULL, KEYS18, NINE_KEYS), ImKeyboards.choices(SHUANGPIN, microsoft))
         assertFalse(ImKeyboards.has14(microsoft))
         assertTrue(ImKeyboards.has14(ShuangpinScheme.XIAOHE))
+        assertTrue(ImKeyboards.has14(ShuangpinScheme.SHOUDAO))
         // the nearest it offers, the 18 keys, while the scheme has none of the 14; stored so (fallback)
         assertEquals(KEYS18, ImKeyboards.effective(SHUANGPIN, KEYS14, microsoft))
         assertEquals(KEYS14, ImKeyboards.effective(SHUANGPIN, KEYS14, ziranma))
@@ -56,6 +58,30 @@ class ImKeyboardsTest {
         assertNull(ImKeyboards.fallback(WUBI, KEYS14, microsoft))
         assertEquals(FULL, ImKeyboards.fallback(ENGLISH, KEYS14, ziranma))
         assertEquals(Layout.SHUANGPIN14, ImKeyboards.layoutOf(SHUANGPIN, Chosen(shuangpin = KEYS14), ziranma))
+    }
+
+    @Test
+    @Uat("SP-76", "SP-78")
+    fun luan17IsTypedOnItsOwnKeyboardAloneAndLeavesTheChoiceAsItWas() {
+        val luan17 = ShuangpinScheme.LUAN17
+        assertTrue(ImKeyboards.ownKeyboard(luan17))
+        assertFalse(listOf(ziranma, microsoft, ShuangpinScheme.XIAOHE, ShuangpinScheme.SHOUDAO).any(ImKeyboards::ownKeyboard))
+        assertEquals(emptyList<ImKeyboard>(), ImKeyboards.choices(SHUANGPIN, luan17))
+        val all = listOf(letters, nine, k18, k14)
+        assertEquals(emptyList<CustomChoice>(), ImKeyboards.customs(SHUANGPIN, luan17, all))
+        assertFalse(ImKeyboards.offers(SHUANGPIN, luan17, all))
+        for (k in listOf(FULL, KEYS18, KEYS14, NINE_KEYS)) {
+            assertEquals("$k", Layout.SHUANGPIN17, ImKeyboards.layoutOf(SHUANGPIN, Chosen(shuangpin = k), luan17))
+            // nothing stored: back on another scheme it is the keyboard chosen before
+            assertNull("$k", ImKeyboards.fallback(SHUANGPIN, k, luan17))
+        }
+        val mine = Chosen(shuangpin = CUSTOM, layouts = mapOf(SHUANGPIN to letters.id), customs = mapOf(letters.id to letters))
+        assertEquals(ImKeyboards.Shown(Layout.SHUANGPIN17), ImKeyboards.shown(SHUANGPIN, mine, luan17))
+        assertNull(ImKeyboards.fallback(SHUANGPIN, CUSTOM, luan17, letters))
+        assertEquals(Layout.SHUANGPIN17, ImKeyboards.typedWith(SHUANGPIN, mine, luan17).layout)
+        // pinyin and the rest as ever
+        assertEquals(Layout.PINYIN18, ImKeyboards.layoutOf(PINYIN, Chosen(pinyin = KEYS18), luan17))
+        assertFalse(CodeRowHeight.showsStrip(Layout.SHUANGPIN17))
     }
 
     @Test
@@ -223,6 +249,10 @@ class ImKeyboardsTest {
         assertEquals(emptyMap<String, ImKeyboard>(), ImKeyboards.afterReplace(chosen, "my-k18", k18, ziranma))
         // one not drawn at all: every input method using it back
         assertEquals(mapOf(PINYIN to KEYS18, SHUANGPIN to KEYS18), ImKeyboards.afterReplace(chosen, "my-k18", k18.copy(drawn = false), ziranma))
+        // under 乱序17 双拼's is kept, judged when another scheme is back; deleted, its base as it is
+        assertEquals(emptyMap<String, ImKeyboard>(), ImKeyboards.afterReplace(chosen, "my-k18", fewer, ShuangpinScheme.LUAN17))
+        assertEquals(mapOf(PINYIN to KEYS18, SHUANGPIN to KEYS18), ImKeyboards.afterDelete(chosen, "my-k18", k18, ShuangpinScheme.LUAN17))
+        assertEquals(mapOf(PINYIN to KEYS14, SHUANGPIN to KEYS14), ImKeyboards.afterDelete(chosen, "my-k18", k14, ShuangpinScheme.LUAN17))
     }
 
     // 按键字符和快捷键's tabs of the user's layouts: each drawn once, in the slots' order

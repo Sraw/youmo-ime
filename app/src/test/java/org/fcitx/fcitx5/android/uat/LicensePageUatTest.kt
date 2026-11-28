@@ -75,7 +75,7 @@ class LicensePageUatTest {
             "the polish tagger is trained on non-commercial data, and on FineWeb-2's sentences: the voice pack is CC BY-NC-SA, apart from the app's code" to
                 credited(
                     "Voice polish (fillers, punctuation, numbers): this project's model, fine-tuned from Chinese ELECTRA small (HFL) on " +
-                        "transcripts of MagicData-RAMC, RealTalk-CN and CS2W and on speech-like text made from FineWeb-2 sentences. The voice " +
+                        "transcripts of MagicData-RAMC, RealTalk-CN, CS2W and AliMeeting and on speech-like text made from FineWeb-2 sentences. The voice " +
                         "pack is licensed apart from the app, for non-commercial use only (CC BY-NC-SA 4.0); the app's code keeps its own " +
                         "licence (LGPL-2.1-or-later)",
                     "CC-BY-NC-SA-4.0", "https://creativecommons.org/licenses/by-nc-sa/4.0/",
@@ -86,6 +86,8 @@ class LicensePageUatTest {
                 credited("RealTalk-CN (BAAI)", "CC-BY-NC-SA-4.0", "https://huggingface.co/datasets/BAAI/RealTalk-CN"),
             "CS2W, trained on: its sentences RAMC's" to
                 credited("CS2W (Guo et al., EMNLP 2023; sentences from MagicData-RAMC)", "CC-BY-SA-4.0", "https://github.com/guozishan/CS2W"),
+            "AliMeeting, its Train transcripts polished and trained on: share-alike" to
+                credited("AliMeeting (Alibaba DAMO Academy; Train set's transcripts, polished)", "CC-BY-SA-4.0", "https://www.openslr.org/119/"),
             "FineWeb-2, its sentences made speech-like and trained on: attribution, on the engine data's row, which names the voice polish (R27 F8548)" to
                 credited(
                     "Web text the language model, the English words and handwriting's character frequencies are counted from, and the " +

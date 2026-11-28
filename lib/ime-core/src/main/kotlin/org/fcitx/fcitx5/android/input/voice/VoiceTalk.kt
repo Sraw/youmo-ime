@@ -7,9 +7,10 @@ package org.fcitx.fcitx5.android.input.voice
 /**
  * What one talk types and when: tap to talk ([asItGoes]) types the settled part as it is said, so the composing
  * text is only the changing tail (an app would take a whole talk as plain text on a switch); holding types all at
- * the end. Each part is cleaned alone, cut after a mark; that can differ from cleaning the whole (accepted).
+ * the end. Each part is cleaned alone, cut after a mark; that can differ from cleaning the whole (accepted). [writing]
+ * goes over all it gives out, never over the heard text it keeps, which the raw text is matched against.
  */
-class VoiceTalk(private val asItGoes: Boolean) {
+class VoiceTalk(private val asItGoes: Boolean, private val writing: VoiceWriting = VoiceWriting.NONE) {
 
     class Step(val type: String, val composing: String)
 
@@ -23,6 +24,9 @@ class VoiceTalk(private val asItGoes: Boolean) {
     // the polish failed once: its raw text is out of step with the polished part typed, so nothing more goes as said
     private var halted = false
 
+    // where each [kept] left the field's text, mid-word maybe: no said is matched across one, there or on the card
+    private val keptAt = ArrayList<Int>()
+
     /** The talk is not "nothing heard", whatever comes after. */
     var typedAny = false
         private set
@@ -34,14 +38,32 @@ class VoiceTalk(private val asItGoes: Boolean) {
         if (heard.fallback) halted = true
         val types = asItGoes && !halted && typing
         if (!types || !newlySettled(heard)) {
-            return Step("", if (typed.isEmpty()) heard.text else rest(heard.whole, heard.fallback).orEmpty())
+            return Step("", if (typed.isEmpty()) shown(heard) else rest(heard.whole, heard.fallback).orEmpty())
         }
         val part = heard.whole.substring(typed.length, heard.settled)
+        val before = typed
         typed = heard.whole.substring(0, heard.settled)
         // a sound alone between two marks (「嗯，」) types nothing, as it would alone
-        val type = VoiceText.clean(part).orEmpty()
+        val type = VoiceText.clean(part)?.let { writing.write(it, before) }.orEmpty()
         if (type.isNotEmpty()) typedAny = true
         return Step(type, rest(heard.whole).orEmpty())
+    }
+
+    /** The whole heard text as the card shows it: as the field will have it. */
+    fun shown(heard: VoiceLive.Heard): String {
+        val whole = heard.whole
+        val last = keptAt.lastOrNull()
+        if (last == null || last > whole.length || !whole.startsWith(typed.take(last))) return writing.write(heard.text)
+        val out = StringBuilder()
+        var before = ""
+        var from = 0
+        for (cut in keptAt + whole.length) {
+            val piece = VoiceText.clean(whole.substring(from, cut)).orEmpty()
+            out.append(writing.write(piece, before))
+            before += piece
+            from = cut
+        }
+        return out.toString()
     }
 
     private fun newlySettled(heard: VoiceLive.Heard) = heard.settled > typed.length && heard.whole.startsWith(typed)
@@ -49,6 +71,7 @@ class VoiceTalk(private val asItGoes: Boolean) {
     /** Left in the field as text (input restarted, the cursor unknown): all heard counts as typed. */
     fun kept() {
         typed = last
+        if (last.length > (keptAt.lastOrNull() ?: 0)) keptAt += last.length
         if (last.isNotEmpty()) typedAny = true
     }
 
@@ -56,6 +79,7 @@ class VoiceTalk(private val asItGoes: Boolean) {
     fun consumed() {
         if (last.isNotEmpty()) typedAny = true
         typed = ""
+        keptAt.clear()
         last = ""
         lastRaw = false
         halted = false
@@ -64,8 +88,11 @@ class VoiceTalk(private val asItGoes: Boolean) {
     /** [raw]: the recognizer's text (the polish failed): what was typed found in it as a subsequence, marks aside. */
     fun rest(whole: String?, raw: Boolean = false): String? {
         if (whole == null) return null
-        val from = (if (raw) afterTypedIn(whole) else null) ?: samePrefix(whole)
-        return VoiceText.clean(whole.substring(from))
+        val found = if (raw) afterTypedIn(whole) else null
+        val from = found ?: samePrefix(whole)
+        // what is in the field before it: a number there counts for 「数字后」, a said is not matched across it
+        val before = if (found != null) typed else typed.take(from)
+        return VoiceText.clean(whole.substring(from))?.let { writing.write(it, before) }
     }
 
     // the settled part changed after all (it should not): what differs is typed, not dropped

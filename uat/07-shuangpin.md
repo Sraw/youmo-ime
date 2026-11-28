@@ -253,11 +253,11 @@
 - **预期**：三行键：`QW ER TY UI OP` / `AS DF GH JK L` / `分词 ZX CV BN M ⌫`（和拼音 14 键同一套分组），编码行 32dp，右边有音节条，候选第一页有「你好」。方案一改成微软，键盘马上换成 18 键（微软的 ; 是韵母，14 键上没有；离 14 键最近的是 18 键），**键盘** 的选项里没有「14 键」，选中的是「18 键」，设置也存成 18 键；换回自然码仍是 18 键。
 - **JVM**：`ImKeyboardsUatTest.shuangpinsFourteenKeysSendTheirOwnCodesAndAreNoneUnderMicrosoft`（键面是 G14 的分组，BN 发双拼 14 键自己的码，编码行 32dp；真的换方案（EngineBridge.configure）后是 18 键、设置存成 18 键；图）、`InputMethodSettingsScreenTest.theFourteenKeysUnderMicrosoftShowAsTheEighteen`（设置页的 **键盘** 选中的是「18 键」）、`ChineseModulesHostTest`（换方案时双拼的键盘重新告诉）、`ImKeyboardsTest`（ime-core：只有微软没有 14 键，退到 18 键）；准确率见 dev/m2/i1-report.md（ime-eval `shuangpin --keys 14`）；设备上不跑。
 
-### SP-27 [P0] 新装的双拼方案是小鹤，只有三个方案
+### SP-27 [P0] 新装的双拼方案是小鹤，没有退掉的方案
 - **前提**：B0（刚重置，没改过双拼的设置），在 **输入法** 里添加"双拼"。
 - **操作**：打开 **输入法 → 双拼**，看 **方案** 和它的选项；回测试页点「普通文本」框，换到双拼，点 n i h c（小鹤：hao = h c），点空格；重启手机后再看 **方案**。
-- **预期**：**方案** 是"小鹤"，选项只有自然码、微软、小鹤三个（没有紫光、智能ABC、中文之星、拼音加加、国标）；框里是「你好」；键盘上方没有提示；重启后仍是小鹤。
-- **JVM**：`KotlinHostSchemeTest.aNewInstallsShuangpinIsXiaohe`（新装第一次启动是小鹤，即选项的默认值，不写配置、不提示，重启后仍是小鹤）、`SchemeMigrationTest`（ime-core：默认值是小鹤、升级、三个方案各自怎么读）、`SettingsUatTest.theShuangpinSchemesAreTheThreeKept`（方案的选项只有三个）；设备上不跑。
+- **预期**：**方案** 是"小鹤"，选项是自然码、微软、小鹤、首道、乱序17（没有紫光、智能ABC、中文之星、拼音加加、国标）；框里是「你好」；键盘上方没有提示；重启后仍是小鹤。
+- **JVM**：`KotlinHostSchemeTest.aNewInstallsShuangpinIsXiaohe`（新装第一次启动是小鹤，即选项的默认值，不写配置、不提示，重启后仍是小鹤）、`SchemeMigrationTest`（ime-core：默认值是小鹤、升级、留着的方案各自怎么读）、`SettingsUatTest.theShuangpinSchemesAreTheKeptAndTheNew`（方案的选项是这几个）；设备上不跑。
 
 ### SP-28 [P1] 小鹤、自然码的 18 键和九键没有分号
 - **前提**：B0-18键，**方案** 是"小鹤"（再试一次"自然码"）；然后 **键盘** 改成「九键」再看一次。
@@ -392,8 +392,8 @@
 ### SP-70 [P1] 双拼里直接打英文词
 - **前提**：B0-双拼（自然码），**通用输入** 里 **中英混输** 开着（默认）。
 - **操作**：点 w o d e i p h o n e，看候选和编码行，点首选；清空后点 i p h o n e。
-- **预期**：首选「我的iPhone」，编码行是 `wo de iphone`（英文那段是它的小写字母），点了框里是「我的iPhone」；单打 iphone 时候选里有「iPhone」。小鹤、微软全键盘也一样；18 键、14 键（微软没有）、九键上首选是某个中文接「iPhone」（一个键两个字母，中文那段可能读成别的，如小鹤 14 键），「我的iPhone」在候选里，由 JVM 断言。
-- **JVM**：`ShuangpinLatinUatTest.chineseAndEnglishMixedInEverySchemeOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据，三个方案 × 全键盘、18 键、14 键、九键）、`ShuangpinSessionLatinTest`（ime-core：英文词的字母也读成双拼时常用的在前、另一个仍在候选里，英文里学到的词也打得出）、`LatinSyncTest.aWordEnglishLearnedIsTypedInShuangpinWithNoKeyOfFullPinyins`（ime-core：只打双拼、没按过全拼时，英文里添加的词在全键盘、18 键、九键上也打得出）；设备上照跑。
+- **预期**：首选「我的iPhone」，编码行是 `wo de iphone`（英文那段是它的小写字母），点了框里是「我的iPhone」；单打 iphone 时候选里有「iPhone」。小鹤、微软全键盘也一样；18 键、14 键（微软没有）、九键上首选是某个中文接「iPhone」（一个键两个字母，中文那段可能读成别的，如小鹤 14 键），「我的iPhone」在候选里，由 JVM 断言。首道在 18 键、九键上换成「我们的iPhone」（sh 在 E、ao 在 D、ei 在 M，「我的」的键在 18 键上也读「是的」「说的」，九键上也读「先生」「做到」，句子候选都让它们占了）；乱序17 只有它自己的 17 键，打的是全键盘的字母，同全键盘。
+- **JVM**：`ShuangpinLatinUatTest.chineseAndEnglishMixedInEverySchemeOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据，每个方案 × 全键盘、18 键、14 键、九键，乱序17 只有全键盘）、`ShuangpinSessionLatinTest`（ime-core：英文词的字母也读成双拼时常用的在前、另一个仍在候选里，英文里学到的词也打得出）、`LatinSyncTest.aWordEnglishLearnedIsTypedInShuangpinWithNoKeyOfFullPinyins`（ime-core：只打双拼、没按过全拼时，英文里添加的词在全键盘、18 键、九键上也打得出）；设备上照跑。
 
 ### SP-71 [P1] 双拼里英文词按回车上屏小写字母，其余照编码行
 - **前提**：B0-18键（自然码 18 键）。
@@ -405,10 +405,50 @@
 - **前提**：B0-双拼。
 - **操作**：**通用输入** 里关掉 **中英混输**，点 i p h o n e；再打开，打「我们今天去吃饭」的双拼。
 - **预期**：关着时候选里没有「iPhone」；开着时整句首选和关着时一样（不被英文词挤掉）。
-- **JVM**：`ShuangpinLatinUatTest.offReadsNoneAndOnLeavesChineseAlone`（:lib:ime-eval:uatTest，真数据，三个方案 × 全键盘、18 键、14 键、九键）；设备上不跑。
+- **JVM**：`ShuangpinLatinUatTest.offReadsNoneAndOnLeavesChineseAlone`（:lib:ime-eval:uatTest，真数据，每个方案 × 全键盘、18 键、14 键、九键，乱序17 只有全键盘）；设备上不跑。
 
 ### SP-73 [P1] 九键双拼也有中英混输，跟着通用输入的开关
 - **前提**：B0-九键双拼，**通用输入** 里 **中英混输** 开着（默认）。
 - **操作**：按「我的」的九键双拼，接着按 i p h o n e 所在的键（4 7 4 6 6 3），往下翻候选；再到 **通用输入** 关掉 **中英混输**，回来按同样的键。
 - **预期**：开着时候选里有「我的iPhone」（和全拼的九键一样，T9-70）；关掉后候选里没有「iPhone」「我的iPhone」。
-- **JVM**：`ShuangpinLatinUatTest.theNineKeysOfferLatinWordsWhileTheSwitchIsOn`（:lib:ime-eval:uatTest，真数据，三个方案）、`EnginesWarmUpTest.shuangpinWarmsUpItsGroupedKeysLatinWords`（ime-core，九键的英文键树也提前建）；设备上不跑。
+- **JVM**：`ShuangpinLatinUatTest.theNineKeysOfferLatinWordsWhileTheSwitchIsOn`（:lib:ime-eval:uatTest，真数据，乱序17 以外每个方案，首道打「我们的」）、`EnginesWarmUpTest.shuangpinWarmsUpItsGroupedKeysLatinWords`（ime-core，九键的英文键树也提前建）；设备上不跑。
+
+## 首道双拼
+
+### SP-74 [P1] 首道双拼：sh 在 E，K 是 en 和 ia，零声母按它的写法
+- **前提**：B0-双拼，**输入法 → 双拼** 的 **方案** 改成"首道"。
+- **操作**：回测试页换到双拼，点 n i h d（你好），点首选；清空，点 e v（shui），看候选；清空，点 a y（ang），看候选；清空，点 d k，展开候选。
+- **预期**：n i h d 首选「你好」，点了框里是「你好」；e v 第一页有「水」；a y 第一页有「昂」；d k 的候选里有「嗲」（dia，同一个码也读 den）。JVM 上还有：lb 略（lüe）、xl 学（xue）、ue 鹅、uf 鞥、ix 床（chuang）、aj 和 an 都是安、ad 和 ao 都是奥，每个音节的码读回本音节；别的方案读法不变。
+- **JVM**：ime-core `ShuangpinSegmenterTest.shoudaosKeys`（键位、零声母、dk 两读、教的打法）、`ShuangpinSegmenterTest.everySyllableTypedInEverySchemeReadsBack`（首道每个音节的码读回本音节）、`SchemeMigrationTest.theKeptSchemesAreLeftAsTheyAre`；设备上跑。
+
+### SP-75 [P1] 首道在 18 键、14 键、九键上，编码行显示双拼按键也行
+- **前提**：B0-18键，**方案** 改成"首道"，打开 **编码行显示双拼按键**。
+- **操作**：回测试页换到双拼，点 BN IO H SD（首道 ni hd），看编码行和候选。
+- **预期**：编码行是 `ni hd`，候选第一页有「你好」。14 键、九键（首道没有 `;`，14 键能选）、全键盘也一样，由 JVM 断言。
+- **JVM**：ime-core `PinyinSessionKeysShownTest.eachKeyboardShowsTheSchemesKeysAndPinyinWithTheSwitchOff`（26 键、18 键、14 键、九键上首道 `nihd` 显示 `ni hd`、首选「你好」）、`GroupedShuangpinSegmenterTest.everySyllableTypedInEverySchemeReadsBackOnBothKeyboards`（首道每个音节在 18 键、九键上读回）、`ImKeyboardsTest`（首道有 14 键）；设备上跑 18 键。
+
+## 乱序17
+
+### SP-76 [P1] 乱序17 有自己的 17 键键盘
+- **前提**：B0-双拼；先在 **按键 → 按键字符和快捷键** 里把全键盘 Q、X 的 **下滑** 设成文字 okay；再把 **输入法 → 双拼** 的 **方案** 改成"乱序17"。
+- **操作**：回测试页换到双拼，看键盘。
+- **预期**：键盘是 3 行、每行 6 个键：HP Sh Zh B X MS / L D Y WZ JK NR / Ch Q G CF T ⌫，每个键上面是声母、下面小字是韵母（HP 下面 a ia ua，Q 下面 零 ian uang），字都在键里、不出键；Q、X 的下滑角标（和别的键的字符角标）不压在两行字上，放不下时缩成图标或让字让开；没有 ⇧ 和分词键；底行和 18 键一样（符 123 ， 空格 。 🌐 ↵）。
+- **JVM**：ime-core `ImKeyboardsTest.luan17IsTypedOnItsOwnKeyboardAloneAndLeavesTheChoiceAsItWas`（键盘就是这块）、keyboard-scene `LabelLinesTest.aLabelsLinesAfterTheFirstSmallerInOneLinesHeight`（标签里的换行画成两行）、`LabelLinesTest.aLabelsLinesGiveWayToTheKeysMarksAsOneLabel`（矮键上的长角标不压字）；设备上跑。
+
+### SP-77 [P1] 乱序17 打字：一个键两个声母，零声母用 Q
+- **前提**：同 SP-76。
+- **操作**：点 N J H B（你好），点首选；清空，点 Z T G M（中国）；清空，点 H H，展开候选；清空，点 Q L（爱）。
+- **预期**：N J H B 首选「你好」，点了框里是「你好」；Z T G M 首选「中国」；H H 的候选里有「花」和「怕」（hua、pa、ha 都读）；Q L 第一页有「爱」。JVM 上还有：天 TQ、lü LX、lüe LL、C 键只读 ch、不读 c（c 在 F 上），别的方案的声母读法不变（SP-79）。
+- **JVM**：ime-core `ShuangpinSegmenterTest.luan17sKeys`、`ShuangpinSegmenterTest.everySyllableTypedInEverySchemeReadsBack`（乱序17 每个音节的码读回本音节）；设备上跑。
+
+### SP-78 [P1] 乱序17 没有「键盘」选项，换回别的方案还是原来的键盘
+- **前提**：B0-双拼（键盘是全键盘）。
+- **操作**：打开 **输入法 → 双拼**，**方案** 改成"乱序17"，看有没有 **键盘** 一行；回测试页换到双拼，点工具栏 **⋯**，看有没有「键盘」；回设置把 **方案** 改回"小鹤"，看 **键盘**，回测试页看键盘。
+- **预期**：乱序17 下设置里没有 **键盘** 一行，⋯ 里没有「键盘」，键盘是 17 键；改回小鹤后 **键盘** 一行回来，是"全键盘"，键盘是 26 键。
+- **JVM**：app `InputMethodSettingsScreenTest.noKeyboardRowUnderLuan17AndTheChosenOneBackAfter`、ime-core `ImKeyboardsTest.luan17IsTypedOnItsOwnKeyboardAloneAndLeavesTheChoiceAsItWas`（没有选项、不写回偏好）；设备上跑。
+
+### SP-79 [P2] 一个字母分给了别的声母，就不再当它自己
+- **前提**：无（JVM）。
+- **操作**：读乱序17 和别的方案每个声母在哪些键上。
+- **预期**：乱序17 的 c 只在 F、z 只在 W、s 只在 M（C、Z、S 键只读 ch、zh、sh）；没分给别人的字母仍兼读自己（k 在 J 和 K）；自然码、微软、小鹤、首道每个单字母声母仍在自己的键上，zh、ch、sh 照旧。
+- **JVM**：ime-core `ShuangpinSegmenterTest.aLetterAnotherInitialTookIsNoLongerItsOwn`；设备上不跑。

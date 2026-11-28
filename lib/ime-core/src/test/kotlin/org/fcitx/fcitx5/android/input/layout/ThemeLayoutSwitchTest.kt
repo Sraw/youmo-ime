@@ -41,6 +41,9 @@ class ThemeLayoutSwitchTest {
         assertEquals("qwerty", ThemeLayoutSwitch.boardOf(WUBI, chosen, xiaohe))
         // 注音's were never a listed board; a layout of the user's is the user's
         assertNull(ThemeLayoutSwitch.boardOf(PINYIN, Chosen(pinyin = ImKeyboard.ZHUYIN_FULL), xiaohe))
+        // 乱序17's keyboard is its own whatever 双拼 chose
+        assertNull(ThemeLayoutSwitch.boardOf(SHUANGPIN, chosen, ShuangpinScheme.LUAN17))
+        assertEquals("k18", ThemeLayoutSwitch.boardOf(PINYIN, chosen, ShuangpinScheme.LUAN17))
         assertNull(ThemeLayoutSwitch.boardOf(PINYIN, Chosen(pinyin = ImKeyboard.CUSTOM, layouts = mapOf(PINYIN to "mine")), xiaohe))
     }
 

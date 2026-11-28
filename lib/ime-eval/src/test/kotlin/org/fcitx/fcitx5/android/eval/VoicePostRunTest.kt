@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.eval.VoicePostRun.Mark
 import org.fcitx.fcitx5.android.input.voice.VoiceChoice
 import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 import org.fcitx.fcitx5.android.input.voice.VoicePost
+import org.fcitx.fcitx5.android.input.voice.funasr.FunMarks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -149,11 +150,11 @@ class VoicePostRunTest {
     fun aFileIsReadAndScoredStretchesJoinedAsTheAppJoinsThem() {
         val file = tmp.newFile("seg-x.jsonl")
         file.writeText(
-            """{"wav": "1.wav", "ref": "你好，世界。", "stretches": [{"start": 0.5, "end": 1.2, "nbest": ["你好。"], "scores": [0], "app": "你好，"}, """ +
-                """{"start": 2.0, "end": 2.6, "nbest": ["世界"], "scores": [0], "app": "世界。"}]}""" + "\n",
+            """{"wav": "1.wav", "ref": "你好，美丽的世界。", "stretches": [{"start": 0.5, "end": 1.2, "nbest": ["你好。"], "scores": [0], "app": "你好，"}, """ +
+                """{"start": 2.0, "end": 2.6, "nbest": ["美丽的世界"], "scores": [0], "app": "美丽的世界。"}]}""" + "\n",
         )
         val clips = VoicePostRun.read(file, "app")
-        assertEquals(listOf("你好，", "世界。"), clips.single().stretches.map { it.raw })
+        assertEquals(listOf("你好，", "美丽的世界。"), clips.single().stretches.map { it.raw })
         val out = StringBuilder()
         VoicePostRun.run(listOf(file.path), "app", null, out)
         val row = out.lines()[1].split('\t')
@@ -161,20 +162,40 @@ class VoicePostRunTest {
         val top = StringBuilder()
         val misses = tmp.newFile("misses.tsv")
         VoicePostRun.run(listOf(file.path), "top", misses.path, top)
-        // the first hypotheses: 你好。世界 — the words right, a period where the comma was and no end mark: 2 of 6
-        assertEquals(listOf("0.00%", "33.33%"), top.lines()[1].split('\t').subList(3, 5))
-        assertEquals(listOf("set\twav\tref\thyp", "x\t1.wav\t你好，世界。\t你好。世界"), misses.readLines())
+        // the first hypotheses: 你好。美丽的世界 — the words right, a period where the comma was and no end mark: 2 of 9
+        assertEquals(listOf("0.00%", "22.22%"), top.lines()[1].split('\t').subList(3, 5))
+        assertEquals(listOf("set\twav\tref\thyp", "x\t1.wav\t你好，美丽的世界。\t你好。美丽的世界"), misses.readLines())
         // every clip typed, a miss or not
         val texts = tmp.newFile("texts.tsv")
         VoicePostRun.run(listOf(file.path), "app", null, StringBuilder(), texts = texts.path)
-        assertEquals(listOf("set\twav\tref\thyp", "x\t1.wav\t你好，世界。\t你好，世界。"), texts.readLines())
+        assertEquals(listOf("set\twav\tref\thyp", "x\t1.wav\t你好，美丽的世界。\t你好，美丽的世界。"), texts.readLines())
+    }
+
+    // as VoiceTalk gives it out; the count is of places written anew, and of clips with any
+    @Test
+    fun voiceWritingGoesOverTheTextAndItsPlacesAreCounted() {
+        val file = tmp.newFile("seg-u.jsonl")
+        file.writeText(
+            """{"wav": "1.wav", "ref": "跑了10公里", "stretches": [{"start": 0, "end": 1, "nbest": ["跑了10公里，发微信"], "scores": [0], "app": "跑了10公里，发微信"}]}""" + "\n" +
+                """{"wav": "2.wav", "ref": "好的", "stretches": [{"start": 0, "end": 1, "nbest": ["好的"], "scores": [0], "app": "好的"}]}""" + "\n",
+        )
+        val rules = tmp.newFile("rules.txt").apply { writeText("# youmo-voice-writing 1\n微信\tWeChat\n") }
+        val texts = tmp.newFile("texts.tsv")
+        val out = StringBuilder()
+        VoicePostRun.run(listOf(file.path), "app", null, out, texts = texts.path, writing = VoicePostRun.writing("units,${rules.path}"))
+        assertEquals("u\t1.wav\t跑了10公里\t跑了10km，发WeChat", texts.readLines()[1])
+        assertEquals("writing: rewrites=2 clips=1", out.lines().last { it.isNotEmpty() })
+        assertEquals("跑了10km", VoicePostRun.writing("units").write("跑了10公里"))
+        assertEquals("跑了10公里，发WeChat", VoicePostRun.writing(rules.path).write("跑了10公里，发微信"))
+        val bad = tmp.newFile("bad.txt").apply { writeText("微 信\tx\n") }
+        assertThrows(VoicePostRun.BadInput::class.java) { VoicePostRun.writing(bad.path) }
     }
 
     @Test
     fun theWrittenReferenceIsScoredAgainstWhereThereIsOne() {
         val file = tmp.newFile("seg-w.jsonl")
         file.writeText(
-            """{"wav": "1.wav", "ref": "嗯我我去", "written": "我去。", "stretches": [{"start": 0, "end": 1, "nbest": ["我去。"], "scores": [0], "app": "我去。"}]}""" + "\n",
+            """{"wav": "1.wav", "ref": "嗯我我明天早上去", "written": "我明天早上去。", "stretches": [{"start": 0, "end": 1, "nbest": ["我明天早上去。"], "scores": [0], "app": "我明天早上去。"}]}""" + "\n",
         )
         val out = StringBuilder()
         VoicePostRun.run(listOf(file.path), "app", null, out)
@@ -240,6 +261,34 @@ class VoicePostRunTest {
         }
         assertEquals("今天三个人很好。" to "tagged: guard=true untagged=0 unfound=0 long=0", texts(true))
         assertEquals("今天个人很好。" to "tagged: guard=false untagged=0 unfound=0 long=0", texts(false))
+    }
+
+    // Fun-ASR's stretches: its marks dropped before the tagger adds its own, or kept with the tagger reading around them
+    @Test
+    fun funMarksAreStrippedForTheTaggerOrKeptInPlaceOfIts() {
+        val tagger = tmp.newFile("polish-tagger.json")
+        tagger.writeText("""{"ops": ["keep", "del"], "after": ["", "，", "。"], "num": ["none"]}""")
+        val file = tmp.newFile("seg-f.jsonl")
+        // voice-eval tags the text without Fun's marks: 嗯 deleted, 。 after 好 and after 了
+        file.writeText(
+            """{"wav": "1.wav", "ref": "x", "stretches": [{"app": "嗯，今天很好，"}, {"app": "我们走了。"}], """ +
+                """"tagged": {"text": "嗯今天很好我们走了", "op": [1, 0, 0, 0, 0, 0, 0, 0, 0], "after": [0, 0, 0, 0, 2, 0, 0, 0, 2], "num": [0, 0, 0, 0, 0, 0, 0, 0, 0]}}""" + "\n",
+        )
+        val tags = VoicePostRun.tags(tagger)
+        fun typed(marks: FunMarks): Pair<String, String> {
+            val texts = tmp.newFile()
+            val out = StringBuilder()
+            VoicePostRun.run(listOf(file.path), "tagged", null, out, texts.path, VoicePostRun.Polish(tags, addMarks = marks == FunMarks.STRIP), funMarks = marks)
+            return texts.readLines()[1].split('\t')[3] to out.lines().first { it.startsWith("tagged:") }
+        }
+        assertEquals("今天很好。我们走了。" to "tagged: guard=true untagged=0 unfound=0 long=0", typed(FunMarks.STRIP))
+        assertEquals("今天很好，我们走了。" to "tagged: guard=true untagged=0 unfound=0 long=0", typed(FunMarks.KEEP))
+        // without a tagger, the stretches as the app hands them on
+        val out = StringBuilder()
+        val texts = tmp.newFile()
+        VoicePostRun.run(listOf(file.path), "app", null, out, texts.path, funMarks = FunMarks.STRIP)
+        assertEquals("嗯今天很好我们走了", texts.readLines()[1].split('\t')[3])
+        assertTrue(out.toString(), out.lines().contains("fun marks: strip"))
     }
 
     // a tagged run's trust: windows found where the stream is, and clips not replayable counted, not scored wrong

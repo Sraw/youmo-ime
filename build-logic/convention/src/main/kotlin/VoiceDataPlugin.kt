@@ -3,6 +3,7 @@
  * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
  */
 
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
@@ -20,6 +21,7 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.register
 import org.gradle.work.DisableCachingByDefault
@@ -34,6 +36,7 @@ class VoiceDataPlugin : Plugin<Project> {
 
     companion object {
         const val COPY_TASK = "copyVoiceModels"
+        internal const val VAD_TASK = "downloadVoiceVad"
         internal const val MODEL_NAME = "sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03"
         private const val MODEL_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$MODEL_NAME.tar.bz2"
         private const val MODEL_SHA256 = "5d02c36d7b44e886b7c8f0d8e051f8713acab96c264bb6ef9e718be39a6a2224"
@@ -59,9 +62,16 @@ class VoiceDataPlugin : Plugin<Project> {
         /** the model files voice pack [version] has of [LOCAL_PROPERTY]'s directory, by SHA-256 (the root project's) */
         internal fun listing(version: Int) = "gradle/voice-pack-v$version.sha256"
 
-        // whether a stretch heard is speech at all (VoiceQuiet)
+        // silero v4, the packs' own: no longer read (the APK's is), kept so a pack built again is the released one
         private const val VAD_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx"
         private const val VAD_SHA256 = "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
+
+        // silero v5, in the APK for either pack's engine: v4 cut speech in loud noise and let the room through
+        private const val APK_VAD_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad_v5.onnx"
+        private const val APK_VAD_SHA256 = "6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396"
+
+        /** Where the APK holds it (VoiceEngine's VAD_ASSET), outside every pack's paths. */
+        internal const val APK_VAD_ASSET = "vad/silero_vad_v5.onnx"
     }
 
     override fun apply(target: Project) {
@@ -95,10 +105,24 @@ class VoiceDataPlugin : Plugin<Project> {
             cmake.set(target.sdkCmake)
             outputDir.set(target.layout.buildDirectory.dir("voice-ort"))
         }
-        val vad = target.tasks.register<DownloadTask>("downloadVoiceVad") {
+        val vad = target.tasks.register<DownloadTask>(VAD_TASK) {
             url.set(VAD_URL)
             sha256.set(VAD_SHA256)
             outputFile.set(downloadsDir.file("silero_vad.onnx"))
+        }
+        // every APK build's, so with the engine data's downloads, which CI caches (not voice/, the packs' alone)
+        val apkVad = target.tasks.register<DownloadTask>("downloadVoiceApkVad") {
+            url.set(APK_VAD_URL)
+            sha256.set(APK_VAD_SHA256)
+            outputFile.set(target.rootProject.layout.projectDirectory.file(".gradle/engine-downloads/silero_vad_v5.onnx"))
+        }
+        target.tasks.named(EngineDataPlugin.DOWNLOADS_TASK).configure { dependsOn(apkVad) }
+        val apkVadAsset = target.tasks.register<CopyApkVad>("copyVoiceApkVad") {
+            this.vad.set(apkVad.flatMap { it.outputFile })
+            outputDir.set(target.layout.buildDirectory.dir("generated/voice-vad"))
+        }
+        target.extensions.getByType<ApplicationAndroidComponentsExtension>().onVariants { variant ->
+            variant.sources.assets?.addGeneratedSourceDirectory(apkVadAsset, CopyApkVad::outputDir)
         }
         val words = target.tasks.named<DownloadTask>(EngineDataPlugin.WORDS_TASK)
         val hotwords = target.tasks.register<CompileHotwords>("compileVoiceHotwords") {
@@ -121,6 +145,8 @@ class VoiceDataPlugin : Plugin<Project> {
         }
 
         target.dependencies.add("implementation", target.dependencies.project(mapOf("path" to ":lib:sherpa-onnx")))
+        // the enhanced pack takes this one's tagger and VAD
+        target.pluginManager.apply(VoiceFunDataPlugin::class.java)
     }
 
     /** The pack's words as the recognizer's hotwords, a line each, spelled by the dict tool as the app spells them. */
@@ -187,42 +213,13 @@ class VoiceDataPlugin : Plugin<Project> {
             val local = checkNotNull(local.orNull?.asFile) {
                 "voice: the streaming model and the polish tagger come from $LOCAL_PROPERTY alone for now (in ~/.gradle/gradle.properties); the pinned release is the offline model"
             }
-            check(local, expected.get().asFile)
-            for (name in MODEL_FILES) link(local.resolve(name), out.resolve(name))
-            for (name in ORT_FILES) link(local.resolve(name), out.resolve(name))
-            for (name in TAGGER_FILES) link(local.resolve(name), out.resolve(name))
+            checkListed("voice", LOCAL_PROPERTY, local, MODEL_FILES + ORT_FILES + TAGGER_FILES + BPE_MODEL, expected.get().asFile)
+            for (name in MODEL_FILES) linkModel(local.resolve(name), out.resolve(name))
+            for (name in ORT_FILES) linkModel(local.resolve(name), out.resolve(name))
+            for (name in TAGGER_FILES) linkModel(local.resolve(name), out.resolve(name))
             out.resolve("bpe.vocab").writeText(vocabulary(local.resolve(BPE_MODEL).readBytes()))
             hotwords.get().asFile.copyTo(out.resolve("hotwords.txt"))
             vad.get().asFile.copyTo(out.resolve("silero_vad.onnx"))
-        }
-
-        // the directory is not in the repo: another version's model would ship silently
-        private fun check(local: File, listing: File) {
-            val sums = listing.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.associate { line ->
-                val fields = line.trim().split(Regex("\\s+"), limit = 2)
-                if (fields.size < 2) throw GradleException("voice: ${listing.name}'s line '$line' is not `<sha256>  <file>`")
-                fields[1].removePrefix("*") to fields[0]
-            }
-            for (name in MODEL_FILES + ORT_FILES + TAGGER_FILES + BPE_MODEL) {
-                val sum = sums[name] ?: throw GradleException("voice: ${listing.name} does not list $name")
-                val file = local.resolve(name)
-                val actual = if (file.isFile) sha256Of(file) else "missing"
-                // shasum writes lower case; a listing written by hand may not
-                if (!actual.equals(sum, ignoreCase = true)) {
-                    throw GradleException("voice: $LOCAL_PROPERTY's $name ($actual) is not the one ${listing.name} lists ($sum): point $LOCAL_PROPERTY at that pack's models")
-                }
-            }
-        }
-
-        // a large file in the local directory: a second name for it, not a second copy
-        private fun link(from: File, to: File) {
-            try {
-                Files.createLink(to.toPath(), from.toPath())
-            } catch (e: IOException) {
-                from.copyTo(to)
-            } catch (e: UnsupportedOperationException) {
-                from.copyTo(to)
-            }
         }
 
         /** A SentencePiece model's pieces as `piece<TAB>score` lines, as sherpa-onnx's export_bpe_vocab.py writes, without protobuf. */
@@ -239,6 +236,26 @@ class VoiceDataPlugin : Plugin<Project> {
                 out.append(text).append('\t').append(score).append('\n')
             }
             return out.toString()
+        }
+    }
+
+    /** The VAD as the APK's asset [APK_VAD_ASSET]. */
+    @DisableCachingByDefault(because = "copying is quicker than the cache would be")
+    abstract class CopyApkVad : DefaultTask() {
+        @get:InputFile
+        @get:PathSensitive(PathSensitivity.NONE)
+        abstract val vad: RegularFileProperty
+
+        @get:OutputDirectory
+        abstract val outputDir: DirectoryProperty
+
+        @TaskAction
+        fun copy() {
+            val dir = outputDir.get().asFile
+            dir.deleteRecursively()
+            val out = dir.resolve(APK_VAD_ASSET)
+            out.parentFile.mkdirs()
+            vad.get().asFile.copyTo(out)
         }
     }
 
@@ -277,5 +294,34 @@ class VoiceDataPlugin : Plugin<Project> {
                 each(field, value)
             }
         }
+    }
+}
+
+// the directory is not in the repo: another version's model would ship silently
+internal fun checkListed(pack: String, property: String, local: File, names: List<String>, listing: File) {
+    val sums = listing.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.associate { line ->
+        val fields = line.trim().split(Regex("\\s+"), limit = 2)
+        if (fields.size < 2) throw GradleException("$pack: ${listing.name}'s line '$line' is not `<sha256>  <file>`")
+        fields[1].removePrefix("*") to fields[0]
+    }
+    for (name in names) {
+        val sum = sums[name] ?: throw GradleException("$pack: ${listing.name} does not list $name")
+        val file = local.resolve(name)
+        val actual = if (file.isFile) sha256Of(file) else "missing"
+        // shasum writes lower case; a listing written by hand may not
+        if (!actual.equals(sum, ignoreCase = true)) {
+            throw GradleException("$pack: $property's $name ($actual) is not the one ${listing.name} lists ($sum): point $property at that pack's models")
+        }
+    }
+}
+
+// a large file in the local directory: a second name for it, not a second copy
+internal fun linkModel(from: File, to: File) {
+    try {
+        Files.createLink(to.toPath(), from.toPath())
+    } catch (e: IOException) {
+        from.copyTo(to)
+    } catch (e: UnsupportedOperationException) {
+        from.copyTo(to)
     }
 }

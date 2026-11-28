@@ -5,11 +5,14 @@
 package org.fcitx.fcitx5.android.scene.layout
 
 import org.fcitx.fcitx5.android.scene.Fixtures
+import org.fcitx.fcitx5.android.scene.Fixtures.ok
+import org.fcitx.fcitx5.android.scene.Forms
 import org.fcitx.fcitx5.android.scene.testData
 import org.fcitx.fcitx5.android.scene.theme.BlankKeys
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotSame
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 // the boards a pack is drawn on, the one rule the app's import and the theme maker's page ask the blank-key check on:
@@ -42,6 +45,15 @@ class PackLayoutsTest {
             val drawn = PackLayouts.drawn(listOf(app), own, ::appText).single()
             if (packs) assertNotSame(app, drawn, why) else assertSame(app, drawn, why)
         }
+    }
+
+    @Test
+    fun aPacksLuan17IsJudgedByTheAppsSeventeenLetters() {
+        val app = Forms.layout("luan17")
+        assertNull(PackLayouts.judge("luan17", app, Forms.fragments, app, Forms.fragments))
+        val qwerty = Forms.layout("qwerty")
+        val noQ = LayoutReader.layout(Fixtures.qwertySource.replace("<key id=\"q\"", "<key id=\"myq\"")).ok()
+        assertEquals("it has no key [q]", PackLayouts.judge("qwerty", noQ, Forms.fragments, qwerty, Forms.fragments))
     }
 
     @Test
