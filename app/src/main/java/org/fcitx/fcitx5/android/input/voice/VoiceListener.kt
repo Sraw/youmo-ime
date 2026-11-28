@@ -463,7 +463,7 @@ class VoiceListener(
     private suspend fun funAsr(models: VoiceEngine.Models.Fun, words: VoiceHotwords.Words, talk: VoiceChoice.Talk, live: VoiceLive, marks: FunMarks): Recognized? {
         val texts = Channel<FunText>(Channel.UNLIMITED)
         val calibration = VoiceFunCalibration.of(appContext)
-        val asr = FunEngine.Recognizer(models.asr)
+        val asr = FunEngine.Recognizer(models.asr, models.hints)
         val slow = if (BuildConfig.DEBUG) VoiceDebug.slow else 1.0
         val recognizer = FunTalk(
             if (slow > 1.0) SlowedRecognizer(asr, slow) else asr, SystemClock::uptimeMillis, FunConfig(), calibration.load(models.version),

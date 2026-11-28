@@ -35,6 +35,23 @@ interface FunRecognizer {
 
     /** Calls run again; [FunTalk] makes it as it picks a job, under the lock it aborts under, so no abort is lost or stale. */
     fun resetAbort()
+
+    /**
+     * How fast the next call should run, said on the recognizer thread just before it; [draftMs] the time a
+     * [FunPace.DRAFT] call may take. True: the phone was told (the app's asks Android's ADPF, where there is one).
+     */
+    fun pace(pace: FunPace, draftMs: Long): Boolean = false
+}
+
+enum class FunPace {
+    /** As the system would run it anyway: a hot phone's calls. */
+    NONE,
+
+    /** A live tick: slower clocks are welcome while it ends within its time. */
+    DRAFT,
+
+    /** Text the user waits for or that types: as fast as the phone can. */
+    FAST,
 }
 
 /** [ms]: how long it took; [hitCap]: it stopped at its token limit, so its end may be a runaway repeat. */

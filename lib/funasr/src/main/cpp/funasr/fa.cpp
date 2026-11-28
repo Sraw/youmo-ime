@@ -18,6 +18,10 @@
 #if defined(__aarch64__) && defined(__linux__)
 #include <sys/auxv.h>
 #endif
+#if defined(__linux__)
+#include <sys/syscall.h>
+#include <unistd.h>
+#endif
 #ifdef __ANDROID__
 #include <android/log.h>
 #endif
@@ -75,6 +79,15 @@ F cpu_proc(ggml_backend_dev_t dev, const char *name) {
 }
 
 bool abort_cb(void *data) { return static_cast<fa_ctx *>(data)->aborted.load(std::memory_order_relaxed); }
+
+constexpr int kMaxThreads = 64;
+
+#if defined(__linux__)
+// each of the pool's threads, the caller as 0, writes its own id: the pool's struct is ggml's own
+void put_tid(ggml_tensor *, const ggml_tensor *, int ith, int, void *ud) {
+    if (ith < kMaxThreads) static_cast<int32_t *>(ud)[ith] = (int32_t)syscall(SYS_gettid);
+}
+#endif
 
 void fill(fa_stats *st, const fa_stats &s) {
     if (st) *st = s;
@@ -203,7 +216,7 @@ fa_ctx *fa_open(const char *backend_dir, const char *enc_gguf, const char *llm_g
     if (!dev) {
         e = "no CPU backend for this CPU";
     } else {
-        n_threads = std::max(1, std::min(n_threads, 64));
+        n_threads = std::max(1, std::min(n_threads, kMaxThreads));
         auto tp_new = cpu_proc<ggml_threadpool_t (*)(ggml_threadpool_params *)>(dev, "ggml_threadpool_new");
         ggml_threadpool_params tpp = ggml_threadpool_params_default(n_threads);
         for (int i = 0; i < 64; i++) tpp.cpumask[i] = (cpumask >> i) & 1;
@@ -270,6 +283,28 @@ int32_t fa_tick(fa_ctx *c, const float *pcm, int32_t n, int32_t keep, int32_t ma
 }
 
 void fa_part_end(fa_ctx *c) { c->shown.clear(); }
+
+int32_t fa_threads(fa_ctx *c, int32_t *tids, int32_t cap) {
+#if defined(__linux__)
+    int32_t got[kMaxThreads] = {0};
+    ggml_init_params ip = {ggml_tensor_overhead() * 4 + ggml_graph_overhead() + 1024, nullptr, false};
+    ggml_context *gc = ggml_init(ip);
+    if (!gc) return 0;
+    ggml_tensor *a = ggml_new_tensor_1d(gc, GGML_TYPE_F32, 1);
+    ggml_cgraph *gf = ggml_new_graph(gc);
+    ggml_build_forward_expand(gf, ggml_map_custom1(gc, a, put_tid, GGML_N_TASKS_MAX, got));
+    // one node: it runs on every thread before an abort pending could stop the graph
+    ggml_backend_graph_compute(c->enc.be, gf);
+    ggml_free(gc);
+    int32_t n = 0;
+    for (int i = 0; i < kMaxThreads && n < cap; i++)
+        if (got[i] > 0) tids[n++] = got[i];
+    return n;
+#else
+    (void)c, (void)tids, (void)cap;
+    return 0;
+#endif
+}
 
 int32_t fa_decode_whole(fa_ctx *c, const float *pcm, int32_t n, const char *draft, const char *const *banned,
                         int32_t n_banned, const char *const *hotwords, int32_t n_hotwords, int32_t max_tokens, char *out,

@@ -28,6 +28,9 @@ class SlowedRecognizer(private val inner: FunRecognizer, private val k: Double) 
     override fun seam(audio: FloatArray, from: Int, n: Int, prefix: String, draft: String?, banned: List<String>, hotwords: List<String>) =
         slowed { inner.seam(audio, from, n, prefix, draft, banned, hotwords) }
 
+    // the phone is told the inner call's time, FunTalk sees k times it: ticksLate counts against the latter
+    override fun pace(pace: FunPace, draftMs: Long) = inner.pace(pace, draftMs)
+
     override fun abort() {
         lock.withLock {
             aborted = true

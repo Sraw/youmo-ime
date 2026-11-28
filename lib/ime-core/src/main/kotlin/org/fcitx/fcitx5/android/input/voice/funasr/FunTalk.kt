@@ -35,6 +35,9 @@ enum class FunNotice {
  * Seams ([FunConfig.seamPauseMs]), the talk's last block apart: [seamsMid] / [seamsLast] recognized with the end before
  * them, [seamDownsMid] / [seamDownsLast] that could have been and were not, in [seamMs] all told; [wholes] and [wholeMs]
  * are the blocks recognized alone; [wholesAtPartEnd] the blocks of one part that took its end's text as it was, counted in [partEnds].
+ * Where the phone was told how fast to run ([FunRecognizer.pace]): [adpfTicks] ticks and [adpfFast] other calls, done so;
+ * [tickTargetMs] the longest a tick was told it may take, [ticksLate] those told that took longer; [tickMaxMs] the
+ * longest tick, told or not.
  */
 class FunTiming(
     val tier: Tier,
@@ -60,6 +63,11 @@ class FunTiming(
     val seamDownsLast: Int = 0,
     val seamMs: Long = 0,
     val wholesAtPartEnd: Int = 0,
+    val adpfTicks: Int = 0,
+    val adpfFast: Int = 0,
+    val tickTargetMs: Long = 0,
+    val ticksLate: Int = 0,
+    val tickMaxMs: Long = 0,
 ) {
     /** The debug line, numbers only: nothing said is in it. */
     fun line() = "voice timing: engine=fun tier=${tier.name.lowercase()} audioMs=$audioMs releaseMs=$releaseMs " +
@@ -67,7 +75,8 @@ class FunTiming(
         "partEndMs=$partEndMs blocks=$blocks wholes=$wholes wholeMs=$wholeMs wholesDropped=$wholesDropped " +
         "wholesAborted=$wholesAborted backlogMaxMs=$backlogMaxMs slowed=${if (slowed) 1 else 0} givenUp=${if (givenUp) 1 else 0} " +
         "seamsMid=$seamsMid seamsLast=$seamsLast seamDownsMid=$seamDownsMid seamDownsLast=$seamDownsLast seamMs=$seamMs " +
-        "wholesAtPartEnd=$wholesAtPartEnd"
+        "wholesAtPartEnd=$wholesAtPartEnd adpfTicks=$adpfTicks adpfFast=$adpfFast tickTargetMs=$tickTargetMs " +
+        "ticksLate=$ticksLate tickMaxMs=$tickMaxMs"
 }
 
 /**
@@ -117,6 +126,9 @@ class FunTalk(
     private sealed class Job(val pcm: FloatArray, val base: Long) {
         var cut: Cut? = null
         var startedAt = 0L
+        // a tick's: what the phone may be told it may take; [paced] the phone was told how fast to run it
+        var targetMs = 0L
+        var paced = false
 
         class Tick(pcm: FloatArray, base: Long, val part: FunPart, val to: Long) : Job(pcm, base)
         /** [asWhole]: recognized as its block's whole would be, which it then is if the block holds this part alone. */
@@ -204,6 +216,11 @@ class FunTalk(
     private var intervalMax = -1L
     private var backlogMax = 0L
     private var slowed = false
+    private var adpfTicks = 0
+    private var adpfFast = 0
+    private var tickTargetMax = 0L
+    private var ticksLate = 0
+    private var tickMax = 0L
 
     internal val blocks: List<FunBlock> get() = cutter.blocks
 
@@ -272,6 +289,7 @@ class FunTalk(
         tell()
         var idle = false
         var heldOut = false
+        var pace = FunPace.NONE
         val job = lock.withLock {
             changed = false
             if (cancelled || done) return false
@@ -290,8 +308,10 @@ class FunTalk(
             }
             running = next
             next?.also {
+                // before the pace: the first one's sessions made (a few ms) count against the release's budget
                 it.startedAt = clock()
                 recognizer.resetAbort()
+                pace = paceOf(it)
             }
         }
         if (job == null) {
@@ -299,6 +319,8 @@ class FunTalk(
             if (heldOut) show()
             return null
         }
+        // outside the lock: the app's asks the system, which the capture thread must not wait for
+        job.paced = recognizer.pace(pace, job.targetMs)
         val outcome = run(job)
         lock.withLock {
             running = null
@@ -446,7 +468,8 @@ class FunTalk(
             intervalMin = if (intervalMin < 0) every else minOf(intervalMin, every)
             intervalMax = maxOf(intervalMax, every)
             part.lastTickAt = count
-            return Job.Tick(audio, base, part, count)
+            val tickMs = calibrating.now.tickMs(seconds(count - part.from))
+            return Job.Tick(audio, base, part, count).also { it.targetMs = interval.tickTargetMs(clock(), every, tickMs) }
         }
         val room = room()
         for (b in blocks.asReversed()) {
@@ -458,6 +481,10 @@ class FunTalk(
         }
         return null
     }
+
+    // a hot phone's as they are: its tier already holds the work back
+    private fun paceOf(job: Job) =
+        if (tier != Tier.STREAM) FunPace.NONE else if (job is Job.Tick) FunPace.DRAFT else FunPace.FAST
 
     private fun waiting(b: FunBlock) = b.ended && b.whole == null && b !in redo && b.aborts < MAX_ABORTS
 
@@ -591,14 +618,21 @@ class FunTalk(
     private fun apply(job: Job, outcome: Outcome) {
         val result = outcome.result
         val hot = tier != Tier.STREAM
+        if (result != null && job.paced && job !is Job.Tick) adpfFast++
         when (job) {
             is Job.Tick -> if (result != null) {
                 ticks++
                 tickMs += result.ms
+                tickMax = maxOf(tickMax, result.ms)
                 job.part.ticks++
                 // done as its part was cut before where it got to: the part's end says what is in it
                 if (!job.part.final && !(job.part.ended && job.to > job.part.to)) job.part.text = result.text
-                learnt(calibrating.tick(seconds(job.to - job.part.from), result.ms, hot))
+                if (job.paced) {
+                    adpfTicks++
+                    tickTargetMax = maxOf(tickTargetMax, job.targetMs)
+                    if (result.ms > job.targetMs) ticksLate++
+                }
+                learnt(calibrating.tick(seconds(job.to - job.part.from), result.ms, hot, if (job.paced) job.targetMs else 0))
             }
             is Job.Final -> if (result != null) {
                 val part = job.part
@@ -719,6 +753,7 @@ class FunTalk(
                 blocks.size, ms(count), tickMs, partEndMs, wholeMs, intervalMin, intervalMax, backlogMax, slowed, givenUp,
                 mid.count { it.seamed }, if (last?.seamed == true) 1 else 0, mid.count { it.seamable && !it.seamed },
                 if (last != null && last.seamable && !last.seamed) 1 else 0, seamMs, wholesAtPartEnd,
+                adpfTicks, adpfFast, tickTargetMax, ticksLate, tickMax,
             )
         }
         tell()

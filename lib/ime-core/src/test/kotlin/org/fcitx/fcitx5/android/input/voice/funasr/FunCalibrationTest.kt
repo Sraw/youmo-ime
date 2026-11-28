@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.voice.funasr
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -75,6 +76,26 @@ class FunCalibrationTest {
         assertEquals(FunCalibration.State(0.0, 10.0, 10.0, 3), c.after)
         // with nothing kept, nothing is slow
         assertFalse(FunCalibration(FunCalibration.State.NONE).run { tick(2.0, 10_000, false); tick(2.0, 10_000, false) })
+    }
+
+    @Test
+    fun `a tick told it may take longer is not learnt within that, nor breaks a slow streak, past it as any`() {
+        val stored = FunCalibration.State(0.0, 10.0, 10.0, 2)
+        val c = FunCalibration(stored)
+        assertFalse(c.tick(2.0, 131, false))
+        assertFalse(c.tick(2.0, 700, false, pacedMs = 800))
+        assertTrue(c.whole(2.0, 131, false))
+        assertSame(stored, c.after)
+        assertTrue(c.tick(2.0, 900, false, pacedMs = 800))
+        assertFalse(c.tick(2.0, 25, false, pacedMs = 800))
+        assertSame(stored, c.after)
+    }
+
+    @Test
+    fun `a target no wider than the line gave the clocks no room, the tick is learnt as any`() {
+        val stored = FunCalibration.State(0.0, 100.0, 100.0, 2)
+        assertNotEquals(stored, FunCalibration(stored).apply { tick(2.0, 190, false, pacedMs = 200) }.after)
+        assertSame(stored, FunCalibration(stored).apply { tick(2.0, 190, false, pacedMs = 400) }.after)
     }
 
     @Test
