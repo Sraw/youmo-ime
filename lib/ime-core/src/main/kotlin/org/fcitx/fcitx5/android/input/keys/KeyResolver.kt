@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.engine.platform.jvm.JvmClock
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.fcitx.fcitx5.android.input.keyboard.KeySwipe
 import org.fcitx.fcitx5.android.input.scene.SceneMarks
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
@@ -36,6 +37,8 @@ data class KeyState(
     val spots: KeyMarks.Spots = KeyMarks.Spots(KeyMarks.At.SymbolDefault, KeyMarks.At.ShortcutDefault),
     /** The minute where the user's lists or slots fill in variables ([KeyResolver.fillsIn]), else 0: a new minute is a new state. */
     val minute: Long = 0,
+    /** A command's short name by the app's language, for a slot drawn as text ([SwipeSlot.Command.asText]); one map kept, compared at once. */
+    val commandTexts: Map<KeyCommand, String> = emptyMap(),
 )
 
 /** [focus] the first item, under the finger; [own] the row's middle (-1 with no row), where the row centres when the first is not in it. */
@@ -154,7 +157,7 @@ class KeyResolver(
         val corner = if (letterCorner) id.key else shown?.takeUnless { firstHidden(id) }
         val firstMark = corner?.let(SceneMarks::symbol) ?: MarkContent.Empty
         val firstTemplate = first?.let { m.templates.getOrNull(items.indexOf(it)) }
-        return ResolvedKey(id, popup, first, shown, swipe, mark(swipe.up, firstMark), mark(swipe.down, firstMark), corner, firstTemplate)
+        return ResolvedKey(id, popup, first, shown, swipe, mark(swipe.up, firstMark, state), mark(swipe.down, firstMark, state), corner, firstTemplate)
     }
 
     /** Every drawn corner by key name, as Texts.alts reads them for a screen reader; made again only for another [state]. */
@@ -200,9 +203,9 @@ class KeyResolver(
         }
     }
 
-    private fun mark(slot: SwipeSlot, first: MarkContent): MarkContent = when (slot) {
+    private fun mark(slot: SwipeSlot, first: MarkContent, state: KeyState): MarkContent = when (slot) {
         SwipeSlot.First -> first
-        else -> SceneMarks.content(slot.shortcut, clock::calendar) ?: MarkContent.Empty
+        else -> SceneMarks.of(slot, state.commandTexts, clock::calendar) ?: MarkContent.Empty
     }
 
     // a character key of `mark="false"` (注音's) draws and says no default first; a user list's still shows

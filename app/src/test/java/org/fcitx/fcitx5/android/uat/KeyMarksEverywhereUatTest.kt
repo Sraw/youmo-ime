@@ -37,6 +37,10 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -204,7 +208,7 @@ class KeyMarksEverywhereUatTest {
         val edge = KeyMarkYield.Edge(face.toInk(), radii, MARK_EDGE_DP * dp + line, line)
         val room = KeyMarkYield.Ink(face.left + 2 * dp, face.top + dp, face.right - 2 * dp, face.bottom - dp)
         val others = d.filter { it.first != "label" && it.first != "symbol" }.map { (_, r) ->
-            KeyMarkYield.Mark(KeyMarkYield.Ink(r.left.toDouble(), r.top.toDouble(), r.right.toDouble(), r.bottom.toDouble()), KeyMarks.shortcutSlot(shortcutAt) ?: KeyMarks.Slot.Bottom)
+            KeyMarkYield.Mark(KeyMarkYield.Ink(r.left.toDouble(), r.top.toDouble(), r.right.toDouble(), r.bottom.toDouble()), KeyMarks.shortcutSlot(shortcutAt) ?: KeyMarks.Slot.Bottom, user = userShortcuts)
         }
         val size = if (least) nominal * KeyMarkYield.MIN_MARK_SCALE else drawn.size
         fun stays(f: Double): Boolean {
@@ -334,6 +338,39 @@ class KeyMarksEverywhereUatTest {
     fun noKeyDrawsTwoThingsOverEachOtherTurned() {
         each(turned)
     }
+
+    // a set way's mark is kept before a built-in symbol, so the symbol may give way to it where it would fit beside an icon
+    private var userShortcuts = false
+
+    // every command's way drawn as its name: the built-in ones, and two long names where a key had none
+    private fun commandsAsText() {
+        userShortcuts = true
+        var s = SwipeSlots.Default
+        for (name in KeyShortcutPages.all.flatMap { it.names }) for (up in listOf(true, false)) {
+            (s.resolve(name, up) as? SwipeSlot.Command)?.let { s = s.with(name, up, it.copy(asText = true)) }
+        }
+        s = s.with("full/q", false, SwipeSlot.Command(KeyCommand.ChooseInputMethod, asText = true))
+            .with("full/w", false, SwipeSlot.Command(KeyCommand.SelectToStart, asText = true))
+        prefs.set(AppPrefs.getInstance().internal.keySwipes, s.serialize())
+    }
+
+    @Test
+    @Uat("KB-121")
+    @Config(qualifiers = "w393dp-h851dp-port-440dpi")
+    fun commandsDrawnAsTextOverNothingUpright() {
+        commandsAsText()
+        each(upright)
+    }
+
+    @Test
+    @Uat("KB-121")
+    @Config(qualifiers = "w851dp-h393dp-land-440dpi")
+    fun commandsDrawnAsTextOverNothingTurned() {
+        commandsAsText()
+        each(turned)
+    }
+
+
 
     // Not walked at a larger font size: the keys are sized in dp; as a third test here it took the full run's JVM past its 3 GB
 }

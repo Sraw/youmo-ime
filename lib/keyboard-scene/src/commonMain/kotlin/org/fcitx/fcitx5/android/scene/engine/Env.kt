@@ -167,9 +167,9 @@ data class Texts(
 /** A key's `alt` is no mark: what it reaches is named in [MarkSettings.shortcuts] alone. */
 sealed interface MarkContent {
     data class Icon(val name: String) : MarkContent
-    /** [shorter]: drawn where [text] has no room; where that does not fit either, [SIGN]. */
-    data class Text(val text: String, val shorter: String? = null) : MarkContent {
-        val ladder: List<MarkContent> get() = listOfNotNull(shorter?.let(::Text), SIGN)
+    /** [shorter]: drawn where [text] has no room; where that does not fit either, [sign] (a command's own icon for its name). */
+    data class Text(val text: String, val shorter: String? = null, val sign: Icon = SIGN) : MarkContent {
+        val ladder: List<MarkContent> get() = listOfNotNull(shorter?.let { Text(it, sign = sign) }, sign)
 
         companion object {
             val SIGN = Icon(org.fcitx.fcitx5.android.scene.Icons.SHORT_TEXT)

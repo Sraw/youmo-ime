@@ -84,6 +84,22 @@ fun Drawn.drawnAt(target: Box, scale: Double, grows: KeyMarkYield.Grows?): Drawn
     return mapTo(Box(target.left + d.left, target.top + d.top, target.right - d.right, target.bottom - d.bottom), scale).copy(ink = target)
 }
 
+/**
+ * As [drawnAt], a text squeezed further where it comes out wider than [target]: one squeezed to its snapped cell's
+ * share can be a hair wider than the one its place was settled for, and would meet the mark beside it.
+ */
+fun Drawn.markAt(target: Box, scale: Double, grows: KeyMarkYield.Grows?): Drawn {
+    val at = drawnAt(target, scale, grows)
+    if (texts.isEmpty() || icons.isNotEmpty()) return at
+    val d = grows?.at(scale)
+    val wide = ink.width * scale + (d?.let { it.left + it.right } ?: 0.0)
+    if (wide <= target.width + SQUEEZE_SLACK || wide <= 0) return at
+    val f = target.width / wide
+    return at.copy(texts = at.texts.map { it.copy(x = target.left + (it.x - target.left) * f, scaleX = it.scaleX * f) })
+}
+
+private const val SQUEEZE_SLACK = 1e-6
+
 fun Box.toInk() = KeyMarkYield.Ink(left, top, right, bottom)
 
 fun KeyMarkYield.Ink.toBox() = Box(left, top, right, bottom)

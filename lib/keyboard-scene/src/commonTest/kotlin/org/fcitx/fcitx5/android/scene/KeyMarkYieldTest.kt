@@ -460,4 +460,16 @@ class KeyMarkYieldTest {
         assertEquals(1.0, b.shortcut, "shortened: their size")
         assertNull(b.keys[1].marks[1], "what still meets left out")
     }
+
+    // a set way's name lets the built-in symbol go, then is itself left out by the glyph: the symbol comes back
+    @Test
+    fun aSymbolLetGoForAMarkLeftOutComesBack() {
+        val glyph = Ink(10.0, 10.0, 30.0, 30.0)
+        val symbol = Mark(Ink(25.0, 32.0, 35.0, 39.0), Slot.BottomRight, KeyMarkYield.DROP_SYMBOL)
+        val name = Mark(Ink(5.0, 25.0, 35.0, 39.0), Slot.Bottom, KeyMarkYield.DROP_SHORTCUT, user = true)
+        val room = Ink(0.0, 0.0, 40.0, 40.0)
+        val b = KeyMarkYield.board(listOf(Member(glyph, 20.0, 20.0, listOf(symbol, name), room, moves = false)), 1.0)
+        assertNull(b.keys[0].marks[1], "the name meets the glyph whatever shrinks")
+        assertNotNull(b.keys[0].marks[0], "the symbol it let go fits the glyph alone")
+    }
 }
