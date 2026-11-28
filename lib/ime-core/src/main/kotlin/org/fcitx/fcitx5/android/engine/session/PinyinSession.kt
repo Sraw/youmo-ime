@@ -43,7 +43,6 @@ import org.fcitx.fcitx5.android.engine.rerank.Reranker
 import org.fcitx.fcitx5.android.engine.rerank.SentencePicker
 import org.fcitx.fcitx5.android.engine.user.LearningUse
 import org.fcitx.fcitx5.android.engine.user.LongCompletions
-import org.fcitx.fcitx5.android.engine.user.LongWords
 import org.fcitx.fcitx5.android.engine.user.UserModel
 import org.fcitx.fcitx5.android.engine.user.UserModel.Entry
 import java.util.Calendar
@@ -736,7 +735,7 @@ class PinyinSession(
         // level 2 by the decoder's own first, before anything was put in
         val levels = habitOrder.levels(graph, readFrom(), after, decoderFirst, sentences + decoding.words)
         // the user's own sentences are no one else's business: none where nothing is learned
-        val long = if (!learning || !longPhrases || recorder.pressed.glided(readFrom(), input.length)) null else user?.completions(graph, LongPlacing.SHOWN, if (keyed != null) LongPlacing.KEYED_IMPORTS else LongWords.TYPED)
+        val long = if (!learning || !longPhrases || recorder.pressed.glided(readFrom(), input.length)) null else user?.completions(graph, LongPlacing.SHOWN, LongPlacing.importsTyped(keyed?.letters))
         return Decoded(graph, rerank(sentences), decoding.words, more = more, first = decoderFirst, levels = levels, long = long.orEmpty())
     }
 

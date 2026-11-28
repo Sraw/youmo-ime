@@ -60,7 +60,7 @@ open class HorizontalCandidateViewAdapter(val theme: Theme, val bar: BarLook) :
     @CallSuper
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CandidateViewHolder {
         val ui = CandidateItemUi(parent.context, theme, bar)
-        ui.shortens = true
+        ui.barWidth = { parent.width.takeIf { it > 0 } ?: parent.resources.displayMetrics.widthPixels }
         ui.root.apply {
             minimumWidth = dp(CandidateSpacing.TOUCH_FLOOR_DP)
             SceneBar.padding(context, ui.bar).let { (left, right) -> setPadding(left, 0, right, 0) }

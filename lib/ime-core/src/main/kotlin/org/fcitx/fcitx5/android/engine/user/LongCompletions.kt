@@ -16,12 +16,15 @@ internal class LongCompletions(private val model: UserModel) {
     /** A sentence of the user's dictionary whose start the input reads: [mine] if added or owned, else only imported. */
     class Completion(val id: Int, val entry: Entry, val mine: Boolean, val count: Float)
 
-    // rebuilt as long entries become the user's or imports change; one that stops being so is left out when found
+    // rebuilt as long entries become the user's, or as imports come: one that stops being either is left out when found
     private var changes = 0
     private var mine: LongWords? = null
     private var mineOf = -1
+    private var mineIds = IntArray(0)
+    private var mineEntries: List<Entry> = emptyList()
     private var imported: LongWords? = null
     private var importedOf = -1
+    private var importPlaces = IntArray(0)
 
     /** For tests: what the last [completions] walked, both trees. */
     var walked = 0
@@ -41,7 +44,9 @@ internal class LongCompletions(private val model: UserModel) {
                 entries += entry
             }
         }
-        return LongWords(ids.toIntArray(), entries, IntArray(ids.size) { -1 }).also {
+        mineIds = ids.toIntArray()
+        mineEntries = entries
+        return LongWords(ids.size) { entries[it].syllables }.also {
             mine = it
             mineOf = changes
         }
@@ -49,46 +54,44 @@ internal class LongCompletions(private val model: UserModel) {
 
     fun importLong(): LongWords? {
         val imports = model.importedWords() ?: return null
-        imported?.takeIf { importedOf == imports.version }?.let { return it }
-        val ids = ArrayList<Int>()
-        val entries = ArrayList<Entry>()
+        imported?.takeIf { importedOf == imports.grown }?.let { return it }
         val places = ArrayList<Int>()
         for (place in 0 until imports.places) {
             if (imports.length(place) < LongWords.MIN || !imports.has(place)) continue
-            val entry = Entry(imports.text(place), imports.syllables(place))
-            if (!model.importIsAnother(entry, model.importId(place))) {
-                ids += model.importId(place)
-                entries += entry
-                places += place
-            }
+            if (!model.importIsAnother(Entry(imports.text(place), imports.syllables(place)), model.importId(place))) places += place
         }
-        return LongWords(ids.toIntArray(), entries, places.toIntArray()).also {
+        importPlaces = places.toIntArray()
+        return LongWords(places.size) { imports.syllables(places[it]) }.also {
             imported = it
-            importedOf = imports.version
+            importedOf = imports.grown
         }
     }
 
     /**
-     * Those whose start all of [graph] reads: theirs first, then by use, then the shorter; none blocked. Imported
-     * ones only over no initial alone and [importsTyped] syllables typed, as tens of thousands would take any keys' place.
+     * Those whose start all of [graph] reads: theirs first, then by use, then the shorter; none blocked, a text once.
+     * Imported ones only over no initial alone and [importsTyped] syllables typed, as tens of thousands would take any keys' place.
      */
     fun completions(graph: SyllableGraph, max: Int, importsTyped: Int): List<Completion> {
         val found = LinkedHashMap<Entry, Completion>()
         val mine = mineLong()
-        mine.find(graph, LongWords.TYPED, typedOnly = false) { i -> offer(found, mine, i, mine = true) }
+        mine.find(graph, LongWords.TYPED, typedOnly = false) { i -> offer(found, mineIds[i], mineEntries[i], mine = true) }
         walked = mine.walked
         val imported = importLong()
-        imported?.find(graph, importsTyped, typedOnly = true) { i -> offer(found, imported, i, mine = false) }
-        walked += imported?.walked ?: 0
-        return found.values.sortedWith(compareBy<Completion>({ !it.mine }, { -it.count }, { it.entry.syllables.size }, { it.entry.text })).take(max)
+        val imports = model.importedWords()
+        if (imported != null && imports != null) {
+            imported.find(graph, importsTyped, typedOnly = true) { i ->
+                val place = importPlaces[i]
+                imports.has(place) && offer(found, model.importId(place), Entry(imports.text(place), imports.syllables(place)), mine = false)
+            }
+            walked += imported.walked
+        }
+        return found.values.sortedWith(compareBy<Completion>({ !it.mine }, { -it.count }, { it.entry.syllables.size }, { it.entry.text }))
+            .distinctBy { it.entry.text }.take(max)
     }
 
-    private fun offer(found: HashMap<Entry, Completion>, words: LongWords, i: Int, mine: Boolean) {
-        val entry = words.entry(i)
-        if (entry in found) return
-        val id = words.id(i)
-        val isMine = model.mine(id, entry)
-        val still = if (mine) isMine else !isMine && model.importedWords()?.has(words.place(i)) == true
-        if (still && !model.blockedEntry(id, entry)) found[entry] = Completion(id, entry, mine, model.count(id))
+    private fun offer(found: HashMap<Entry, Completion>, id: Int, entry: Entry, mine: Boolean): Boolean {
+        if (entry in found || model.mine(id, entry) != mine || model.blockedEntry(id, entry)) return false
+        found[entry] = Completion(id, entry, mine, model.count(id))
+        return true
     }
 }

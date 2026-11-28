@@ -8,9 +8,12 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.data.pinyinDataOf
 import org.fcitx.fcitx5.android.engine.learn.ImportedWords
 import org.fcitx.fcitx5.android.engine.learn.Kinds
+import org.fcitx.fcitx5.android.engine.learn.LearnRecord.ImportUndo
 import org.fcitx.fcitx5.android.engine.learn.Learner
 import org.fcitx.fcitx5.android.engine.learn.control.LearningMenu
 import org.fcitx.fcitx5.android.engine.learn.import
+import org.fcitx.fcitx5.android.engine.phrase.CommonWordBook
+import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.phrase.PhraseBook
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
@@ -22,6 +25,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinSegmenter
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.pinyin.T9Segmenter
+import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.session.Action.Key
 import org.fcitx.fcitx5.android.engine.session.Action.Pick
 import org.fcitx.fcitx5.android.engine.session.Action.Pin
@@ -138,6 +142,73 @@ class PinyinSessionLongTest {
         assertEquals("苍茫的天空飘着云", session(imported).page("cangmangde")[1])
     }
 
+    // picked twice an imported one is the user's: before the imports, and over initials alone
+    @Test
+    fun anImportedOnePickedTwiceIsTheUsersTillForgotten() {
+        val imported = entry("苍茫的天空飘着云", "cang mang de tian kong piao zhe yun")
+        val learner = added(song)
+        learner.model.attachImports(ImportedWords().import(imported.text to "cang mang de tian kong piao zhe yun"))
+        val s = session(learner)
+        assertFalse(imported.text in s.page("cmdt"))
+        repeat(2) {
+            s.shown("cangmangdeti")
+            s.apply(Pick(2)).also { check(it.commit == imported.text) { "${it.commit}" } }
+            s.apply(Reset)
+        }
+        assertTrue(imported.text in s.page("cmdt"))
+        assertEquals(2, learner.model.longs.mineLong().size)
+        learner.model.disown(imported)
+        assertFalse(imported.text in s.page("cmdt"))
+        assertTrue(imported.text in s.page("cangmangdeti"))
+    }
+
+    @Test
+    fun notOnceItsImportIsUndone() {
+        val imports = ImportedWords().import("苍茫的天空飘着云" to "cang mang de tian kong piao zhe yun")
+        val learner = Learner(data).also { it.model.attachImports(imports) }
+        val s = session(learner)
+        assertEquals("苍茫的天空飘着云", s.page("cangmangde")[1])
+        assertTrue(imports.apply(ImportUndo(imports.batch(0))))
+        learner.model.importsChanged()
+        assertFalse("苍茫的天空飘着云" in s.page("cangmangde"))
+    }
+
+    // one text in two readings is offered once, the user's
+    @Test
+    fun aTextIsOfferedOnce() {
+        val other = entry(song.text, "cang mang de tian ya shi wo di ai")
+        val learner = added(song, other)
+        learner.model.attachImports(ImportedWords().import(song.text to "cang mang de tian ya shi wo de ai"))
+        assertEquals(listOf(song.text), learner.model.completions(PinyinSegmenter().segment("cangmangdeti"), 8).map { it.entry.text })
+        assertEquals(1, session(learner).page("cangmangde").count { it == song.text })
+    }
+
+    // a replacement first, then the decoder's first, then the sentence
+    @Test
+    fun aCommonWordsReplacementStaysFirst() {
+        val s = PinyinSession(
+            data, PinyinSegmenter(), pageSize = 20, prediction = false, user = added(song).model, learnTo = Learner(data).learnTo(),
+            commonWords = CommonWordBook(CommonWords.parse("苍茫的[cang'mang'de]\t沧海\n").words),
+        )
+        assertEquals(listOf("沧海", "苍茫的", song.text), s.page("cangmangde").take(3))
+    }
+
+    // first under its keys, it leaves the decoder's order under longer ones as it was
+    @Test
+    fun firstUnderItsKeysItLeavesLongerOnesAlone() {
+        val inputs = listOf("cangmangdetianyashi", "cangmangdetiandi", "cangmangdekong", "cangmangdeti")
+        val fresh = session(added(song)).let { s -> inputs.map { s.page(it).first() } }
+        val learner = added(song)
+        val s = session(learner)
+        repeat(2) {
+            s.shown("cangmangde")
+            s.apply(Pick(1))
+            s.apply(Reset)
+        }
+        assertEquals(song.text, s.page("cangmangde")[0])
+        assertEquals(fresh, inputs.map { s.page(it).first() })
+    }
+
     @Test
     fun aDictionaryWordAddedByHandIsTheUsers() {
         val base = entry("苍茫的天地之间", "cang mang de tian di zhi jian")
@@ -149,10 +220,33 @@ class PinyinSessionLongTest {
         // 自然码: cang ch, mang mh, de de, tian tm
         assertEquals(song.text, session(added(song), ShuangpinSegmenter(ShuangpinScheme.ZIRANMA), spell = true, kind = Kinds.shuangpin("Ziranma")).page("chmhde")[1])
         val nine = session(added(song), T9Segmenter(abbreviations = false), spell = true).page("226462643384")
-        assertTrue("$nine", song.text in nine.take(3))
+        assertEquals("$nine", song.text, nine[1])
         val g14 = NineKeyLetters.G14
         val fourteen = session(added(song), T9Segmenter(abbreviations = false, letters = g14), spell = true).page(g14.typings("cangmangde").first())
-        assertTrue("$fourteen", song.text in fourteen.take(3))
+        assertEquals("$fourteen", song.text, fourteen[1])
+        // 小鹤: cang ch, mang mh, de de
+        assertEquals(song.text, session(added(song), ShuangpinSegmenter(ShuangpinScheme.XIAOHE), spell = true, kind = Kinds.shuangpin("Xiaohe")).page("chmhde")[1])
+    }
+
+    // 注音: ㄘㄤ ㄇㄤ ㄉㄜ, a tone typed or not; its tone keys part the syllables
+    @Test
+    fun onZhuyin() {
+        val codes = { z: String -> z.map { if (it in "12345") ZhuyinKeys.toneCode(it - '0') else ZhuyinKeys.symbolCode(it) }.joinToString("") }
+        val s = session(added(song), T9Segmenter(abbreviations = false, letters = ZhuyinKeys.DACHEN), spell = true, kind = Kinds.ZHUYIN_DACHEN)
+        assertEquals(song.text, s.page(codes("ㄘㄤㄇㄤㄉㄜ"))[1])
+        assertEquals(song.text, s.page(codes("ㄘㄤ1ㄇㄤ2ㄉㄜ"))[1])
+        assertEquals(song.text, s.page(codes("ㄘㄤ1ㄇㄤ2ㄉㄜ5ㄊㄧㄢ"))[1])
+        // 大千's keys one symbol each: an import's start takes three, as on letters
+        val learner = added(song).also { it.model.attachImports(ImportedWords().import("苍茫的天空飘着云" to "cang mang de tian kong piao zhe yun")) }
+        val imports = session(learner, T9Segmenter(abbreviations = false, letters = ZhuyinKeys.DACHEN), spell = true, kind = Kinds.ZHUYIN_DACHEN)
+        assertEquals(listOf(song.text, "苍茫的天空飘着云"), imports.page(codes("ㄘㄤㄇㄤㄉㄜ")).subList(1, 3))
+    }
+
+    @Test
+    fun notWhereGlided() {
+        val s = session(added(song))
+        "cangmangde".forEach { s.apply(Key(it, glided = true)) }
+        assertFalse(song.text in s.candidates(0, 20).map { it.text })
     }
 
     @Test
@@ -241,10 +335,17 @@ class PinyinSessionLongTest {
         val incoming = List(20_000) { reading().let { r -> text(r.size) to Syllables.spelled(r) } }
         imports.import(*incoming.toTypedArray())
         learner.model.attachImports(imports)
+        val heap = Runtime.getRuntime()
+        fun used(): Long {
+            repeat(3) { System.gc() }
+            return heap.totalMemory() - heap.freeMemory()
+        }
+        val before = used()
         val built = System.nanoTime()
-        learner.model.longs.mineLong()
-        learner.model.longs.importLong()
+        val trees = learner.model.longs.mineLong() to learner.model.longs.importLong()
         val buildMs = (System.nanoTime() - built) / 1e6
+        val treesKb = (used() - before) / 1024
+        check(trees.second != null)
         val segmenter = PinyinSegmenter()
         val nine = T9Segmenter(abbreviations = false)
         val inputs = listOf("deshiwo", "dswn", "zhongguoda", "nitazaiyou", "shangxiadi").map { segmenter.segment(it) } + listOf("743", "9466448").map { nine.segment(it) }
@@ -260,7 +361,7 @@ class PinyinSessionLongTest {
             }
         }
         val meanUs = (System.nanoTime() - started) / 1e3 / (rounds * inputs.size)
-        println("long words: built in %.1f ms; a key %.1f µs on average, at most %d walked".format(buildMs, meanUs, most))
+        println("long words: built in %.1f ms, about %d KB; a key %.1f µs on average, at most %d walked".format(buildMs, treesKb, meanUs, most))
         assertTrue("found some", found > 0)
         // the user's own found among the imports, on the nine keys too
         fun digits(spelled: String) = spelled.filter { it != ' ' }.map { "22233344455566677778889999"[it - 'a'] }.joinToString("")

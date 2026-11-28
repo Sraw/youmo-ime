@@ -347,13 +347,16 @@ The decoder reads no word past the input's end, so a sentence the user added (or
 `LongWords.MIN` (5) syllables or more is found apart (dev/design/070-long-phrase.md): `LongCompletions` (`UserModel.longs`) keeps two
 `LongWords` tries, the user's own (`chosen`, or a dictionary word added by hand, `TypedNodes.addedByHand`;
 rebuilt only as such an entry comes or goes) and the imported-only (skipping one the dictionary, a merged file or the
-user has as another word, as `ImportTrie`; rebuilt as `ImportedWords.version` moves). `UserModel.completions` walks
+user has as another word, as `ImportTrie`; its places alone, the text and reading read back as found; rebuilt as
+`ImportedWords.grown` moves, as words come, not as they go). `UserModel.completions` walks
 both from the graph's start along every edge and match but `RAW`, a slip (`NEIGHBOUR`) and, in the imported one, an
 initial alone (`INITIAL`, `ABBREV`); at the graph's end it takes the entries below the node, not at it (those are the
 decoder's). At least `LongWords.TYPED` (3) syllables, one more where an initial alone came before the last; an import
-on a keyed keyboard 4. Each tree's walk is bounded (`MAX_WALKED`, 512 steps; 16 found); 2 000 added and 20 000
-imported cost 2.7 µs a key and 23 ms a rebuild on a desktop (`PinyinSessionLongTest.aKeysWalkIsBounded`). Each is
-checked again as found: still the user's or imported, not blocked (`blockedEntries`, a dictionary word at its node).
+on a keyed keyboard 4 (`LongPlacing.importsTyped`; 大千's one symbol a key counts as letters). Each tree's walk is bounded
+(`MAX_WALKED`, 512 steps; 64 taken, those turned down not counted); 2 000 added and 20 000 imported cost 3 µs a key,
+20 ms a rebuild and some 11 MB on a desktop (`PinyinSessionLongTest.aKeysWalkIsBounded`). Each is checked again
+as found: still the user's or imported, not blocked (`blockedEntries`, a dictionary word at its node); one text in two
+readings is offered once, the user's or the most used.
 
 `PinyinSession.decode` asks for two where `learning` (none in a field that learns nothing; with the habits off the
 user model is fresh), the keys not glided and `longPhrases` (off for a table's pinyin lookup). `LongPlacing` puts them
@@ -362,7 +365,11 @@ placed, so those keep their places; first where `Habits.pinned` or `Habits.first
 names the text (`HabitOrder` cannot walk a reading longer than the graph, so it never ranks one). They are never the
 preedit's reading. `entries`/`entriesAndSlips` give the entry itself, so a pick learns it as any word at its full
 reading under the keys typed, and pin, forget and block work as on any word; `why` says `Why.long`
-(`LearningMenu.Reason.LONG`).
+(`LearningMenu.Reason.LONG`), and the copied report (`LearningOps.report`) says it as its length alone.
+
+Since a sentence added by hand is read with no pinyin given, `EngineAssets.MAX_WORD_CHARS` is 32; the pieces looked up
+stop at `MAX_PIECE_CHARS` (8, no dictionary word is longer), so an import of thousands of long lines makes some hundred
+short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAreBoundedByTheLongestWord`).
 
 ### Kept in sentences, taken back when deleted (U-08, U-03)
 

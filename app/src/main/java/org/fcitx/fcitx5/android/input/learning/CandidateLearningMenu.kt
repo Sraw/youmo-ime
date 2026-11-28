@@ -139,7 +139,7 @@ class CandidateLearningMenu(
         else -> context.getString(plainReason(reason))
     }
 
-    // the reasons said alike for every word
+    // the reasons said alike for every word; every reason named, so a new one is not said "unknown" unnoticed
     private fun plainReason(reason: Reason) = when (reason) {
         Reason.PINNED -> R.string.learning_why_pinned
         Reason.FIRST_HERE -> R.string.learning_why_first_here
@@ -152,6 +152,7 @@ class CandidateLearningMenu(
         Reason.DICTIONARY -> R.string.learning_why_dictionary
         Reason.PREDICTION -> R.string.learning_why_prediction
         Reason.LONG -> R.string.learning_why_long
-        else -> R.string.learning_why_unknown
+        // the counted ones are said above
+        Reason.USED, Reason.PHRASE, Reason.REMEMBERED, Reason.UNKNOWN -> R.string.learning_why_unknown
     }
 }
