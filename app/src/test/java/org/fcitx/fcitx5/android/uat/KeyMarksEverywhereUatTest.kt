@@ -29,6 +29,7 @@ import org.fcitx.fcitx5.android.scene.Icons
 import org.fcitx.fcitx5.android.scene.engine.TextMetrics
 import org.fcitx.fcitx5.android.scene.Box
 import org.fcitx.fcitx5.android.scene.Op
+import org.fcitx.fcitx5.android.scene.engine.Content
 import org.fcitx.fcitx5.android.scene.Shape
 import org.fcitx.fcitx5.android.scene.engine.toInk
 import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield
@@ -150,8 +151,6 @@ class KeyMarksEverywhereUatTest {
         const val GAP_DP = 1.0
         const val HALF_PX = 0.5
 
-        const val LEAST_NAME_SQUEEZE = 0.65
-
         // Drawn.markAt's hair more
         const val SQUEEZE_SLACK = 0.01
 
@@ -258,7 +257,7 @@ class KeyMarksEverywhereUatTest {
         }
         if (userShortcuts) {
             k.node.ops(false).filterIsInstance<Op.Text>().filter { it.text in names && it.text != k.label }.forEach {
-                assertTrue("$case key $name: ${it.text} squeezed to ${it.scaleX}", it.scaleX >= LEAST_NAME_SQUEEZE - SQUEEZE_SLACK)
+                assertTrue("$case key $name: ${it.text} squeezed to ${it.scaleX}", it.scaleX >= Content.LEAST_NAME_SQUEEZE - SQUEEZE_SLACK)
             }
         }
         val symbol = k.alt

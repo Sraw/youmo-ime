@@ -965,6 +965,27 @@ class PopupOverridesFragmentTest {
             assertFalse(slots().isSet("full/c"))
         }
 
+        // English names no stroke: it draws its icon ticked or not
+        @Test
+        @Uat("ST-237")
+        @Config(qualifiers = "en-w393dp-h851dp-port-440dpi")
+        fun aCommandWithNoNameCannotBeDrawnAsText() {
+            open(SwipeSlots.Default.with("full/c", false, SwipeSlot.Command(KeyCommand.StrokePie)))
+            dialogOf("c").apply {
+                header(R.string.swipe_down).performClick()
+                st.idle()
+                val box = KeyboardHarness.all(window!!.decorView).filterIsInstance<android.widget.CheckBox>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_as_text) }
+                assertFalse("a stroke: greyed", box.isEnabled)
+                KeyboardHarness.all(window!!.decorView).filterIsInstance<TextView>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_change) }.performClick()
+                st.idle()
+                (ShadowDialog.getLatestDialog() as AlertDialog).listView.performItemClick(null, KeyCommand.entries.indexOf(KeyCommand.Copy), 0)
+                st.idle()
+                assertTrue("Copy, named: it can be ticked", box.isEnabled)
+                dismiss()
+                st.idle()
+            }
+        }
+
         @Test
         @Uat("ST-154")
         fun nothingMovesAsAnItemIsSelectedOrATextChosen() {

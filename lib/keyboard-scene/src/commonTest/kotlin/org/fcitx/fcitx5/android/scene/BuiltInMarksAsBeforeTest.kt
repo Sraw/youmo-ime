@@ -10,7 +10,9 @@ import kotlin.test.assertTrue
 
 /**
  * With no mark of the user's, every board in every form draws its built-in marks as committed, for every place
- * the two ways' marks may be put: what gives way to a user's mark only ever moves for one.
+ * the two ways' marks may be put: what gives way to a user's mark only ever moves for one. The hashes were recorded
+ * at e2f6137d4, before marks gave way to the user's; record anew (-Psnapshots.record=true, with the snapshots) only
+ * for a change reviewed as meant, its reason in the commit, else this stops proving the built-in marks unchanged.
  */
 class BuiltInMarksAsBeforeTest {
 
@@ -29,16 +31,22 @@ class BuiltInMarksAsBeforeTest {
     @Test
     fun builtInMarksAreDrawnAsBefore() {
         val path = "$TEST_DATA/built-in-marks.txt"
-        val header = "# board form, then a hash of the scene for each up/down place: " + places.joinToString(" ") { (u, d) -> "${u.name}/${d.name}" }
+        val header = "# recorded at e2f6137d4; record anew only for a reviewed change, its reason in the commit. " +
+            "board form, then a hash of the scene for each up/down place: " + places.joinToString(" ") { (u, d) -> "${u.name}/${d.name}" }
         val lines = listOf(header) + boards.flatMap { b -> Forms.all.keys.map { f -> line(b, f) } }
         if (recording()) return writeText(path, lines.joinToString("\n", postfix = "\n"))
         val committed = readText(path)?.lines()?.filter { it.isNotEmpty() } ?: error("no $path: run the JVM tests with -Psnapshots.record=true")
         val changed = lines.zip(committed).filter { (now, was) -> now != was }.map { (now, was) ->
             val n = now.split(" ")
             val w = was.split(" ")
-            "${n[0]} ${n[1]}: " + places.indices.filter { n.getOrNull(it + 2) != w.getOrNull(it + 2) }.joinToString { "${places[it].first}/${places[it].second}" }
+            "${n[0]} in form ${n[1]}, up at / down at: " +
+                places.indices.filter { n.getOrNull(it + 2) != w.getOrNull(it + 2) }.joinToString { "${places[it].first}/${places[it].second}" }
         }
-        assertTrue(changed.isEmpty() && lines.size == committed.size, "built-in marks drawn otherwise, review, then record anew:\n" + changed.joinToString("\n"))
+        assertTrue(
+            changed.isEmpty() && lines.size == committed.size,
+            "built-in marks drawn otherwise (Forms.scene of the board, form and places below; SnapshotTest shows the default places):\n" +
+                changed.joinToString("\n"),
+        )
     }
 
     // FNV-1a over UTF-16 units, so the JVM and JS agree
