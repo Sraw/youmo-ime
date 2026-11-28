@@ -58,7 +58,7 @@ same `ToolbarConfig.Layout` and slots, every candidate-bar button a slot wide, �
 not at the right or is last there; the toolbar's buttons after it at the right, but for its last, made by
 `IdleUi.newButton` (the same look, tap and lit state, `showToggles` over both), so the right side is the toolbar's
 but for ⌄ in the last slot; tapped while pinyin is typed, all but 语音 (which does it itself) commit it first
-(`commitAndReset`, `KawaiiBarComponent.afterTyped`); `shownButton` is the copy on screen, so a talk started there stops
+(`commitAndReset`, `KawaiiBarComponent.afterTyped`; undo then may take back that word); `shownButton` is the copy on screen, so a talk started there stops
 there (VoiceTapOverlay) rather than cutting its tail; greyed where not offered as on the toolbar, and turned off from there its slot kept
 till the candidates go, so the × left of it never moves. Turned on it warms the recognizer;
 turned off it finishes the character being written and leaves what it read typed.
