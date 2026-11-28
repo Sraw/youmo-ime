@@ -1083,7 +1083,8 @@ strokes, `*` and `'` while typing.
   characters (`byFirst`: by length, first character, likeliest first). 40 000 words looked at most (`MAX_LOOKED`),
   5 000 where a part is empty or starts with `*` and the first part is not few (`MAX_LOOKED_ANY`); a word is held
   to the parts by `Vocabulary.length`/`char`, its text made only for a match. Made on the warm-up thread or at the
-  first 分词 (`build`), the buckets packed as score and id in one `LongArray` each. The user's words come from a
+  first 分词 (`build`), the buckets packed as score and id in one `LongArray` each (the accessors `fun interface`s, as
+  function types box each call: about 10 MB allocated for the 390 000 words). The user's words come from a
   cache by length made again when `UserModel.changes` moves, two at most ahead of the dictionary's (`OWN_FIRST`), the
   rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. None: the first part's characters, a pick
   committing that one and leaving the rest typed.
