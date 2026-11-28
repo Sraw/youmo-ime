@@ -1736,7 +1736,7 @@
     <string name="im_space_picks_prediction_summary">While next words are suggested, Space types the first. A Space right after a table committed by itself, or right after a word went in, is still a space</string>
     <string name="im_offer_words">Offer words typed a character at a time</string>
     <string name="im_offer_words_summary">Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make and its code. Saved only when tapped</string>
-    <string name="im_stroke_order_by_use_summary">Candidates go by what you pick. Off, each character stays where its strokes put it, for typing by position</string>
+    <string name="im_stroke_order_by_use_summary">Candidates go by what you pick. Off, they go only by how common they are and the text before</string>
     <string name="im_stroke_offer_words_summary">Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make. Tapped, it is saved as your word, which pinyin types too</string>
     <string name="word_table_code_hint">Tables type it too, under the code their rules give it: no code to fill in</string>
     <string name="word_table_detail" translatable="false">%1$s · %2$s</string>
