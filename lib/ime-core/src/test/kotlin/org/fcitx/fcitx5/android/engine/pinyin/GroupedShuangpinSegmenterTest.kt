@@ -32,6 +32,21 @@ class GroupedShuangpinSegmenterTest {
         }
     }
 
+    // 首道's ue on l is lai's there: no lüe on the L key, as on the full keyboard
+    @Test
+    fun shoudaosLueIsOnItsBKeyAloneOnTheEighteen() {
+        val shoudao = GroupedShuangpinSegmenter(ShuangpinScheme.SHOUDAO, G18)
+        // the two keys' syllables read exactly
+        fun pair(keys: String): Set<String> {
+            val g = shoudao.segment(codes(keys, G18))
+            val m = g.matches(g.edges(0).single { g.kind(it) == Kind.SYLLABLE && g.to(it) == 2 })
+            return (0 until m.size).filter { m.flags(it) == 0 }.map { Syllables.spelling(m.syllable(it)) }.toSet()
+        }
+        val ll = pair("ll")
+        assertTrue(ll.toString(), "lai" in ll && "lve" !in ll)
+        assertTrue("lve" in pair("lb"))
+    }
+
     // the bar with 编码行显示双拼按键: what the code row shows once taken, so a syllable its scheme code, an initial its key
     @Test
     fun aBarOfferedSyllableOrInitialShowsAsTheKeysTheCodeShowsTaken() = assertRows(

@@ -92,6 +92,11 @@ class TouchSimTest {
         assertEquals(TouchSim.KEY_W * 10 / 7, q.w, 1e-3f)
         assertEquals(TouchSim.KEY_W * 10 / 6, a.w, 1e-3f)
         assertEquals(TouchSim.KEY_W * 10, m.right + (m.right - 5 * m.w), 1e-3f)
+        // 乱序17: its letters as its layout, 6 a row
+        val luan17 = TouchSim.board("luan17").keys
+        assertEquals(17, luan17.size)
+        assertEquals(TouchSim.KEY_W * 10 / 6, luan17.getValue('q').w, 1e-3f)
+        assertEquals(luan17.getValue('h').left, luan17.getValue('c').left, 1e-3f)
         assertEquals(";", TouchSim.board("qwerty-ms").keys.keys.filter { it == ';' }.joinToString(""))
     }
 
