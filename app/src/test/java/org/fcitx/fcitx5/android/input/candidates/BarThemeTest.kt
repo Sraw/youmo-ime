@@ -40,6 +40,8 @@ import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.fcitx.fcitx5.android.scene.theme.Argb
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -186,11 +188,12 @@ class BarThemeTest {
         assertNull(ui.root.contentDescription)
     }
 
-    // 首选加底色: the first's block on the bar, rounded and inset; none in the expanded table, whose first is on the bar
+    // 首选加底色 on: the first's block on the bar, rounded and inset; none in the expanded table, whose first is on the bar
     @Test
     @Uat("KB-127")
     fun theFirstCandidateHasTheBlock() {
         themes.real()
+        ThemeManager.prefs.candidateFirstBlock.setValue(true)
         KeyboardHarness().use { h ->
             h.start()
             h.candidates(WORDS)
@@ -228,16 +231,18 @@ class BarThemeTest {
 
     @Test
     @Uat("KB-129")
-    fun theSwitchOffDrawsNoBlock() {
+    fun theSwitchIsOffTillTurnedOn() {
         themes.real()
-        assertTrue(ThemeManager.prefs.candidateFirstBlock.getValue())
-        val on = SceneBar.of(ctx, ThemeManager.activeTheme)
-        ThemeManager.prefs.candidateFirstBlock.setValue(false)
+        assertFalse("off on a fresh install", ThemeManager.prefs.candidateFirstBlock.getValue())
         val off = SceneBar.of(ctx, ThemeManager.activeTheme)
         assertNull(off.first.fill)
         assertEquals(off.plain, off.first)
-        assertEquals(on.copy(first = off.first), off)
         assertEquals("off: plain too", null, SceneBar.plain(ThemeManager.activeTheme).first.fill)
+        ThemeManager.prefs.candidateFirstBlock.setValue(true)
+        val on = SceneBar.of(ctx, ThemeManager.activeTheme)
+        assertNotNull(on.first.fill)
+        assertEquals(on.copy(first = off.first), off)
+        ThemeManager.prefs.candidateFirstBlock.setValue(false)
         KeyboardHarness().use { h ->
             h.start()
             h.candidates(WORDS)
@@ -250,6 +255,7 @@ class BarThemeTest {
     @Test
     @Uat("KB-127")
     fun theBuiltInPacksBlocksAreSeenAndTheirWordsRead() {
+        ThemeManager.prefs.candidateFirstBlock.setValue(true)
         val packs = ThemeManager.BuiltinPackThemes
         assertEquals(19, packs.size)
         val (simple, others) = packs.partition { it.file == "简蓝" }
