@@ -242,6 +242,44 @@ class StrokeSessionTest {
     }
 
     @Test
+    fun `where nothing is learned nothing is recorded, offered nor remembered`() {
+        val learner = Learner(strokeData)
+        val s = strokeSession(learner)
+        s.apply(Action.Context("", host = true, started = true))
+        s.learning = false
+        s.type("sz")
+        assertEquals("口", s.apply(Action.Select(2)).commit)
+        assertEquals(0, learner.habits.uses(Code(Kinds.table(StrokeLookup.BLOCK_TABLE), "sz"), Words.of("口")))
+        s.type("szhh")
+        s.apply(Action.Select(1))
+        s.type("hhsh")
+        assertNull(s.apply(Action.Select(0)).wordOffer)
+        // an offer made while learning, tapped once it is off (a password field now): not remembered
+        s.learning = true
+        s.type("szhh")
+        s.apply(Action.Select(1))
+        s.type("hhsh")
+        val offer = s.apply(Action.Select(0)).wordOffer!!
+        s.apply(Action.OfferShown(offer.id))
+        s.learning = false
+        assertNull(s.apply(Action.Remember(offer.id, 0, "日王")).remembered)
+    }
+
+    @Test
+    fun `a blocked word is neither offered to remember nor found by 分词`() {
+        val learner = Learner(strokeData)
+        learner.model.block(UserModel.Entry("日王", syl("ri", "wang")))
+        learner.model.block(UserModel.Entry("中国", syl("zhong", "guo")))
+        val s = strokeSession(learner)
+        s.apply(Action.Context("", host = true, started = true))
+        s.type("szhh")
+        s.apply(Action.Select(1))
+        s.type("hhsh")
+        assertNull(s.apply(Action.Select(0)).wordOffer)
+        assertFalse("中国" in s.type("sz'sz").candidates)
+    }
+
+    @Test
     fun `with 记住逐字打出的词 off nothing is offered`() {
         val s = strokeSession(Learner(strokeData), StrokeSession.Options(offerWords = false))
         s.type("szhh")

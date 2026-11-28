@@ -71,8 +71,8 @@ class CharInfo private constructor(
     }
 
     /**
-     * Whether the stroke order starts with [pattern], [wildcard] standing for any one stroke; [whole]: has just as
-     * many strokes. Null if unknown.
+     * Whether the character's mainland stroke order starts with [pattern] ([whole]: is just [pattern]), [wildcard]
+     * standing for any one stroke; null where this has no order for it.
      */
     fun orderMatches(codePoint: Int, pattern: CharSequence, wildcard: Char, whole: Boolean = false): Boolean? {
         val o = find(orderChars, codePoint)

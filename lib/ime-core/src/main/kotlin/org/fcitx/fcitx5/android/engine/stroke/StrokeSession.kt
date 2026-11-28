@@ -264,11 +264,11 @@ class StrokeSession(
     private fun wordsFound(): List<Found> {
         val parts = parts()
         val index = words
-        val ok = allowed(code())
+        // a word blocked in pinyin is no word here either, as a table has the dictionary's
+        val ok = allowed(code()).let { a -> { t: String -> a(t) && language.user?.blocksText(t) != true } }
         if (index != null && parts.size >= StrokeWords.MIN_LENGTH) {
             // the user's typed most first, a few ahead of the dictionary's: pinyin's made words are many
-            val mine = language.user?.ownWords().orEmpty().filter { (e, _) -> index.matches(e.text, parts) && ok(e.text) }
-                .sortedByDescending { it.second }.map { it.first.text }.distinct()
+            val mine = ownWords(parts.size).filter { index.matches(it, parts) && ok(it) }
             val dictionary = index.find(parts).filter(ok).take(MAX_FOUND).toList()
             val (prev2, prev) = previous()
             val top = dictionary.take(RERANKED).let { d -> if (prev == NO_WORD && prev2 == NO_WORD) d else d.sortedByDescending { language.words.logProb(it, prev2, prev) } }
@@ -282,6 +282,20 @@ class StrokeSession(
         val first = parts.first()
         return if (first.isEmpty()) emptyList() else charsFound(first).map { Found(it.text, partial = true) }
     }
+
+    // the user's words of [n] characters, most typed first: sorted as the model changes, not at each key
+    private fun ownWords(n: Int): List<String> {
+        val user = language.user ?: return emptyList()
+        if (ownAt != user.changes || ownBy.isEmpty()) {
+            ownAt = user.changes
+            val sorted = user.ownWords().sortedByDescending { it.second }.map { it.first.text }.distinct()
+            ownBy = List(StrokeWords.MAX_LENGTH + 1) { length -> sorted.filter { it.length == length } }
+        }
+        return ownBy[n]
+    }
+
+    private var ownAt = 0
+    private var ownBy: List<List<String>> = emptyList()
 
     private fun shownPattern(): String = buildString {
         for (c in pattern) append(

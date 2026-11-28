@@ -463,7 +463,7 @@ internal class EngineAssets(
     fun strokeWords(): StrokeWords? = strokeWords ?: strokes()?.let { s ->
         val vocabulary = pinyinData.vocabulary
         val model = pinyinData.model
-        StrokeWords(s, vocabulary.size, vocabulary::word, model::score).also { strokeWords = it }
+        StrokeWords(s, vocabulary.size, vocabulary::word, model::score, vocabulary::length, vocabulary::char).also { strokeWords = it }
     }
 
     /** 笔画's order, ranks and word buckets, made off the fcitx thread before its first key and first 分词. */
@@ -471,6 +471,15 @@ internal class EngineAssets(
         strokeIndex()?.warm()
         strokeWords()?.build()
     }
+
+    /** Lets 笔画's order, ranks and word buckets go (megabytes) while another input method types. */
+    @Synchronized
+    fun dropStrokes() {
+        strokeIndex = null
+        strokeWords = null
+    }
+
+    internal val strokesHeld: Boolean @Synchronized get() = strokeIndex != null || strokeWords != null
 
     // a character's readings, likeliest first, for the stroke lookup and part hints: a polyphone drawn as one
     // (CandidateReadings.ofHint), and a part blocked by them

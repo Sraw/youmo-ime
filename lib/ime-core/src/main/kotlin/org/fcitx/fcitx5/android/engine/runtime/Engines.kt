@@ -431,7 +431,7 @@ class Engines(
             ?: keyboard(im).onEvent(if (event == EngineEvent.HARD_CHAR) EngineEvent.CHAR else event, arg, learning, payload)
         // 笔画's remembered words are the user's, saved here after the event: adding one makes the sessions anew. Its
         // 撤销 may come once another input method is up
-        if (im == STROKE) s.remembered?.let { if (words.addWord(it.text, it.code)) strokeRemembered = it.text }
+        if (im == STROKE) s.remembered?.let { if (words.addNewWord(it.text, it.code)) strokeRemembered = it.text }
         (payload as? Action.Unremember)?.takeIf { it.text == strokeRemembered }?.let {
             lexicon.unAdd(it.text)
             strokeRemembered = null
@@ -606,6 +606,8 @@ class Engines(
     ): Boolean {
         hostThread.check()
         voiceEdits.context(before, learning, cleared, after, selected, said)
+        // its session holds what [FieldContext] lets go for another input method
+        if (im != STROKE && sessions.remove(STROKE) != null) keyboards.remove(STROKE)
         return field.context(im, before, learning, cleared, started, after, selected, said)
     }
 

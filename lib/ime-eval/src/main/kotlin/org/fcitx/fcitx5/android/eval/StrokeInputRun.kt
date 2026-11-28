@@ -149,7 +149,11 @@ class StrokeInputRun(
         const val MAX_WORD_STROKES = 3
 
         /** What a key costs where the index is least help: a first stroke, `*` (leading only a word's later character: idle it types itself), a word. */
-        val PROBES = listOf("h", "n", "h*", "h*z", "h**zz", "h****z", "hs*pn", "h'h", "hs'hs", "h'*z", "h'**zz", "h'*'p")
+        val PROBES = listOf(
+            "h", "n", "h*", "h*z", "h**zz", "h****z", "hs*pn", "h'h", "hs'hs", "h'*z", "h'**zz", "h'*'p",
+            // 分词 right after a whole character (我 phshzpn, 天 hhpn): the word walk with the most to look through
+            "phshzpn'", "hhpn'", "nzpszhhhphsn'", "hsspzszhphpnnhhhszh'",
+        )
         private const val PROBE_TIMES = 20
         private const val SHOWN_STROKES = 6
         private const val NANOS_PER_MICRO = 1000L
