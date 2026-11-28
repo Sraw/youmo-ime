@@ -117,12 +117,12 @@ TEST(Hot, TheListTakesWhatTheContextLeavesItAtMostItsMost) {
     EXPECT_EQ(hot_room(512, 300, 128), 128);
     EXPECT_EQ(hot_room(512, 450, 128), 62);
     EXPECT_EQ(hot_room(512, 600, 128), 0);
-    // a 40 s seam with a prefix of 100 tokens, the list's framing 52: words of three tokens each, the last ones out
+    // a 40 s seam with a prefix of 100 tokens, the list's framing 52: 38 tokens left of the six words' 46, the last one out
     auto bytes = [](const std::string &s) { return std::vector<llama_token>(s.size(), 1); };
     const int rest = 83 + 5 + 100 + 8 + 2 + (4 + 8 * 40 - 100), framing = 52;
-    auto t = hot_fit({"abc", "def", "ghi", "jkl", "mno"}, hot_room(512, rest + framing, 128), bytes);
-    EXPECT_LE(framing + (int)t.size() + rest, 512);
-    EXPECT_FALSE(t.empty());
+    auto t = hot_fit({"abcdef", "bcdefg", "cdefgh", "defghi", "efghij", "fghijk"}, hot_room(512, rest + framing, 128), bytes);
+    EXPECT_EQ(t.size(), 5u * 6 + 4 * 2);
+    EXPECT_EQ(framing + (int)t.size() + rest, 512);
 }
 
 TEST(Banned, FirstTokensAloneAndAfterASpaceOnce) {

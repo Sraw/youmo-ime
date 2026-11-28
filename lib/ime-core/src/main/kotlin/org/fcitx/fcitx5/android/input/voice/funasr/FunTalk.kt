@@ -136,8 +136,14 @@ class FunTalk(
 
     private class Closing(val block: FunBlock, val raw: String, val clean: Boolean, val hold: Boolean)
 
-    // what a whole block's run brought: its text clean of blocked phrases, or those to recognize again without
-    private class Outcome(val result: FunResult?, val text: String = "", val redo: List<String> = emptyList())
+    // what a whole block's run brought: its text clean of blocked phrases, or those to recognize again without;
+    // [unprompted]: it reads as a word of the user's the run was not given
+    private class Outcome(
+        val result: FunResult?,
+        val text: String = "",
+        val redo: List<String> = emptyList(),
+        val unprompted: Boolean = false,
+    )
 
     private val lock = ReentrantLock()
     private val wake = lock.newCondition()
@@ -392,11 +398,13 @@ class FunTalk(
 
     // a block ended (or its one part's end recognized as its whole): that text is its whole if the part is all of it
     private fun adopt(b: FunBlock) {
-        if (!b.ended || b.whole != null) return
+        if (!b.ended || b.whole != null || b in redo) return
         val part = b.parts.singleOrNull()?.takeIf { it.from == b.from && it.to == b.to } ?: return
-        b.whole = part.whole ?: return
+        val text = part.whole ?: return
         wholesAtPartEnd++
         adopted = true
+        // the block's own whole would read the blocked phrase again: tried again without it straight away
+        if (part.blocked.isEmpty()) b.whole = text else redo[b] = Redo(part.blocked, text, false)
     }
 
     private fun seamJob(b: FunBlock, h: Held, banned: List<String>, heard: String = ""): Job.Whole {
@@ -516,13 +524,20 @@ class FunTalk(
         is Job.Final -> if (job.asWhole) {
             val part = job.part
             val draft = part.text.ifBlank { null }
-            val result = recognizer.whole(job.pcm, job.at(part.from), span(part.from, part.to), draft, emptyList(), hotwords(draft ?: ""))
+            val words = hotwords(draft ?: "")
+            val result = recognizer.whole(job.pcm, job.at(part.from), span(part.from, part.to), draft, emptyList(), words)
             // the prefix the part's ticks kept is of no use to the next part
             if (result != null) {
                 recognizer.partEnd()
                 prefixOf = null
             }
-            judged(result, emptyList())
+            // the last tick misses what came after it, a short part has none: the block's whole is given the words then
+            val outcome = judged(result, emptyList())
+            if (result != null && hotwords(outcome.text).any { it !in words }) {
+                Outcome(result, outcome.text, outcome.redo, unprompted = true)
+            } else {
+                outcome
+            }
         } else {
             val part = job.part
             // a soft cut looks back up to 3 s: a tick past it holds the next part's words; past a pause's start only quiet
@@ -589,11 +604,12 @@ class FunTalk(
                 partEndMs += result.ms
                 interval.partEnd(clock(), result.ms)
                 val s = seconds(part.to - part.from)
-                learnt(if (job.asWhole) calibrating.whole(s, result.ms, hot) else calibrating.tick(s, result.ms, hot))
+                // a whole's run on a tick's draft or none decodes longer than the whole line's, drafted by part ends
+                if (!job.asWhole) learnt(calibrating.tick(s, result.ms, hot))
                 lastFinalAt = clock()
-                // one with a blocked phrase is left to the block's own whole, which tries again without it
-                if (job.asWhole && outcome.redo.isEmpty()) {
+                if (job.asWhole && !outcome.unprompted) {
                     part.whole = outcome.text
+                    part.blocked = outcome.redo
                     adopt(part.block)
                 }
             }

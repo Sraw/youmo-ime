@@ -21,6 +21,8 @@ class FunPart internal constructor(val from: Long, block: FunBlock) {
     internal var cutInSpeech = false
     /** Its end recognized as its block's whole would be (blocked phrases cleaned), for a block of this part alone. */
     internal var whole: String? = null
+    /** The blocked phrases that [whole] had taken out, to recognize it again without. */
+    internal var blocked = emptyList<String>()
 }
 
 /** Segments under [FunConfig.blockPauseMs] apart, recognized whole once it [ended]; its text replaces its parts'. */
