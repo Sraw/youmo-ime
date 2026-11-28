@@ -403,6 +403,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 }
             }
             dropPredictionsButton.setOnClickListener { service.dropPredictions() }
+            makeButton = { idleUi.newButton(it) }
             // there only while handwriting is on: a tap turns it off, or says why it does not write here
             handwritingButton.setOnClickListener(tap(ToolbarButton.Handwriting))
         }
@@ -532,6 +533,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         isInlineSuggestionPresent = false
         calculation = null
         numberRowMode = IdleUiPolicy.NumberRowMode.Auto
+        // a 手写 slot kept as it was turned off goes with the field
+        candidatesShown = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             inlineSuggestionsJob?.cancel()
             idleUi.inlineSuggestionsBar.clear()
@@ -649,7 +652,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     }
 
     // a button not made yet is lit as it is made
-    private fun showToggles() = idleUi.madeButtons.forEach { (button, view) -> showToggle(button, view) }
+    private fun showToggles() = (idleUi.madeButtons.entries + candidateUi.madeButtons.entries).forEach { (button, view) -> showToggle(button, view) }
 
     private fun showToggle(button: ToolbarButton, view: ToolButton) {
         when (button) {

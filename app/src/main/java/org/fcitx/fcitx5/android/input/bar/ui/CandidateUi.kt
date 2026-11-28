@@ -21,6 +21,7 @@ import splitties.views.dsl.constraintlayout.lParams
 import splitties.views.dsl.constraintlayout.startOfParent
 import splitties.views.dsl.core.Ui
 import splitties.views.dsl.core.add
+import java.util.EnumMap
 
 class CandidateUi(override val ctx: Context, theme: Theme, private val horizontalView: View) : Ui {
 
@@ -47,6 +48,14 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
     }
 
     private var layout: ToolbarConfig.Layout? = null
+
+    /** The toolbar's own (IdleUi.newButton), for the slots between 手写 and ⌄. */
+    var makeButton: ((ToolbarButton) -> ToolButton)? = null
+
+    private val made = EnumMap<ToolbarButton, ToolButton>(ToolbarButton::class.java)
+
+    /** Those made, shown or not: lit as the toolbar's are. */
+    val madeButtons: Map<ToolbarButton, ToolButton> get() = made
 
     /** The idle bar's: 手写 put in the slot it has there, so it never moves as the words come and go. */
     fun arrange(layout: ToolbarConfig.Layout) {
@@ -80,12 +89,29 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
             ?.coerceAtLeast(1) ?: 1
         val cross = if (handwritingButton.visibility == View.GONE) 1 else written + 1
         val words = if (dropPredictionsButton.visibility == View.GONE) cross else cross + 1
+        // the toolbar's right side past 手写 as it is there, so nothing in it changes but ⌄ for 收起 in the last slot
+        val after = pinned.indexOf(ToolbarButton.Handwriting).let { at ->
+            if (at < 0 || handwritingButton.visibility == View.GONE) emptyList() else pinned.subList(at + 1, maxOf(at + 1, pinned.size - 1))
+        }
+        made.forEach { (button, view) -> if (button !in after) view.visibility = View.GONE }
+        after.forEachIndexed { i, button ->
+            val view = made[button] ?: makeButton?.invoke(button)?.also {
+                made[button] = it
+                root.addView(it, ConstraintLayout.LayoutParams(cell, ctx.dp(KawaiiBarComponent.heightDp(ctx))).apply {
+                    centerVertically()
+                    endOfParent()
+                })
+            } ?: return@forEachIndexed
+            view.visibility = View.VISIBLE
+            view.available = button !in layout?.unavailable.orEmpty()
+            set(view, cell, (written - 1 - i) * cell)
+        }
         set(expandButton, cell, 0)
         set(handwritingButton, cell, written * cell)
         set(dropPredictionsButton, cell, cross * cell)
         set(horizontalView, null, words * cell)
         val icon = minOf(ctx.dp(KawaiiBarComponent.ICON_DP), cell - ctx.dp(IdleUi.ICON_MARGIN_DP)).coerceAtLeast(1)
-        listOf(expandButton, handwritingButton, dropPredictionsButton).forEach { it.fixIconSize(icon) }
+        (listOf(expandButton, handwritingButton, dropPredictionsButton) + made.values).forEach { it.fixIconSize(icon) }
     }
 
     private fun set(view: View, width: Int?, end: Int) {
@@ -96,7 +122,7 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
         view.layoutParams = p
     }
 
-    // never narrower than a 40 dp touch target; slots of the idle bar's width once arranged
+    // a 40 dp touch target till arranged, then the idle bar's slots: as there, narrower where the bar is narrow
     override val root = ctx.constraintLayout {
         val size = dp(KawaiiBarComponent.heightDp(ctx))
         val width = dp(KawaiiBarComponent.buttonWidthDp(ctx))

@@ -139,13 +139,15 @@ class IdleUi(
 
     val madeButtons: Map<ToolbarButton, ToolButton> get() = made
 
-    private fun makeButton(button: ToolbarButton): ToolButton {
+    private fun makeButton(button: ToolbarButton): ToolButton = newButton(button).also { made[button] = it }
+
+    /** Another of [button], not this bar's: the candidate bar's in the same slot, the same look and tap. */
+    fun newButton(button: ToolbarButton): ToolButton {
         val looks = ToolbarButtonLooks.of(button)
         val view = ToolButton(ctx, looks.icon, theme, toolbar).apply {
             contentDescription = ctx.getString(looks.label)
             fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
         }
-        made[button] = view
         view.available = button !in arranged?.unavailable.orEmpty()
         // a long press on the comma was all there was, and nobody finds that. Opens the emoji or kaomoji, whichever was last
         if (button == ToolbarButton.Emoji) view.setOnClickListener {
