@@ -307,6 +307,8 @@ class LayoutCheckTest {
             "commands-063 select" to qwerty062.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:select_to_start\" label"),
             "scroll" to qwerty062.replace("</keyboard>", "<row><slot kind=\"scroll\" list=\"nine\" direction=\"horizontal\"/></row>\n</keyboard>"),
             "number-lock" to withRow("<key id=\"lk\" kind=\"function\" label=\"锁\" send=\"panel-lock\"/>", ScrollCheckTest.number062),
+            // the side column's own: only it is drawn with the switch on
+            "backspace-top" to testData("expanded-side.xml"),
         )
         // lacks is the check's (whatABoardLacksIsToldOnceAndTaken), not the reader's
         assertEquals(LayoutCheck.FEATURES.keys - "lacks", samples.keys.map { it.substringBefore(' ') }.toSet())
@@ -316,9 +318,23 @@ class LayoutCheckTest {
             assertTrue(feature in LayoutCheck.features(layout), feature)
             assertEquals(LayoutCheck.FEATURES.getValue(feature), LayoutCheck.minApp(layout), feature)
         }
-        for (id in boards - "qwerty" - "number") assertEquals(LayoutCheck.BASE_VERSION, LayoutCheck.minApp(LayoutReader.layout(testData("$id.xml")).ok()), id)
+        for (id in boards - "qwerty" - "number" - "expanded-side") assertEquals(LayoutCheck.BASE_VERSION, LayoutCheck.minApp(LayoutReader.layout(testData("$id.xml")).ok()), id)
         val nine = LayoutReader.layout(testData("nine.xml")).ok()
         assertTrue("rows-middle" !in LayoutCheck.features(nine))
+    }
+
+    @Test
+    fun backspaceTopOnABoardOfItsOwnIsToldNotCheckedAsOn() {
+        // a board of 九键's rows swapping ⌫ and 0 by the switch: on, its row would be too wide, but on a keyboard it never is
+        val nine = own("nine").replace("<key id=\"backspace\" role=\"backspace\"", "<key id=\"backspace\" when=\"!backspace-top\" role=\"backspace\"")
+            .replace("</keyboard>", "<row when=\"backspace-top\"><key id=\"bk2\" label=\"x\" send=\"commit:x\" width=\"90\"/></row>\n</keyboard>")
+        val r = LayoutCheck.check(nine, sources, "0.6.3")
+        assertEquals(emptyList(), r.errors)
+        assertEquals(listOf(LayoutCheck.Finding(0, "backspace-top")), r.warnings.filter { it.key == "backspace-top" })
+        // an older app cannot read the board at all: it is asked for as the side column's is
+        assertEquals(LayoutCheck.FEATURES["backspace-top"], r.minApp)
+        assertTrue("backspace-top" in LayoutCheck.features(LayoutReader.layout(nine).ok()))
+        assertTrue(LayoutCheck.check(own("nine"), sources, "0.6.3").warnings.none { it.key == "backspace-top" })
     }
 
     @Test
