@@ -15,6 +15,8 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeAssets
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -33,6 +35,7 @@ import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.Scene
 import org.fcitx.fcitx5.android.scene.engine.BarLook
 import org.fcitx.fcitx5.android.scene.engine.BarSample
+import org.fcitx.fcitx5.android.scene.look.BarBase
 import org.fcitx.fcitx5.android.scene.look.LookTheme
 import org.fcitx.fcitx5.android.scene.theme.Argb
 import org.fcitx.fcitx5.android.uat.PrefsRule
@@ -212,6 +215,17 @@ class BarThemeTest {
         }
     }
 
+    // a translucent bar is seen over the keyboard's colour: #40000000 over Pixel's #eeeeee is #b2b2b2, whose accent tint is too
+    // near, so the words' at 14% (taken as black, the accent's would be seen and the words' none)
+    @Test
+    @Uat("KB-127")
+    fun aTranslucentBarIsTakenOverTheKeyboard() {
+        val light = TestThemes.PixelLight.look
+        val palette = light.palette.copy(barColor = 0x40000000, backgroundColor = 0xFFEEEEEE.toInt(), accentKeyBackgroundColor = 0xFF4285F4.toInt(), candidateTextColor = 0xFF212121.toInt())
+        val theme = Theme.Custom("translucent", false, light.copy(palette = palette, bar = BarBase.Color))
+        assertEquals(Argb(0x24212121), SceneBar.plain(theme, block = true).first.fill)
+    }
+
     @Test
     @Uat("KB-129")
     fun theSwitchOffDrawsNoBlock() {
@@ -235,25 +249,36 @@ class BarThemeTest {
     // the packs highlight the first by its colour alone (but 简蓝, its own block): the block seen on each one's bar
     @Test
     @Uat("KB-127")
-    fun theBuiltInPacksBlocksAreSeen() {
+    fun theBuiltInPacksBlocksAreSeenAndTheirWordsRead() {
         val packs = ThemeManager.BuiltinPackThemes
         assertEquals(19, packs.size)
-        for (pack in packs) {
+        val (simple, others) = packs.partition { it.file == "简蓝" }
+        assertEquals(2, simple.size)
+        simple.forEach { assertNull("${it.name}: its own block", SceneBar.of(ctx, it).first.radius) }
+        val none = mutableListOf<String>()
+        for (pack in others) {
             val look = SceneBar.of(ctx, pack)
-            val fill = look.first.fill!!
-            if (pack.file == "简蓝") {
-                assertNull(pack.name, look.first.radius)
-                continue
-            }
             val ground = Argb(pack.backgroundColor)
             val behind = when (val b = look.base) {
                 is BarLook.Base.Solid -> over(b.color, ground)
                 is BarLook.Base.Picture -> over(b.fallback, ground)
                 null -> ground
             }
-            val ratio = contrast(over(fill, behind), behind)
+            val words = look.first.color
+            val fill = look.first.fill
+            if (fill == null) {
+                none += pack.name
+                continue
+            }
+            val on = over(fill, behind)
+            val ratio = contrast(on, behind)
             assertTrue("${pack.name}: $fill on $behind, $ratio to 1", ratio >= 1.2)
+            // 3:1, or no worse than on the bar where that was lower; a channel's rounding off
+            val read = contrast(words, on)
+            assertTrue("${pack.name}: words $read on the block, ${contrast(words, behind)} on the bar", read >= minOf(3.0, contrast(words, behind)) - 0.01)
         }
+        // their light bars too near their words for any tint seen to keep them reading (1.96, 1.59, 2.69, 2.83 before)
+        assertEquals(listOf("橙风#light", "清心#light", "机械键帽#light", "奶油"), none)
     }
 
     private fun over(top: Argb, under: Argb): Argb {
@@ -307,15 +332,24 @@ class BarThemeTest {
         KeyboardHarness().use { h ->
             h.start()
             h.api.candidates = WORDS.map { CandidateWord("", it, "") }.toTypedArray()
+            fun firsts() = items(bar(h)).filter { runs(text(it)).last().second == WHITE }.map { text(it).text.toString().substringAfter(' ') }
             fun leads(lead: Int): List<String> {
                 h.emit(HostEvent.Candidates(WORDS.size, h.api.candidates.toList(), predicting = true, lead = lead))
                 h.after(300)
                 h.relayout()
-                return items(bar(h)).filter { runs(text(it)).last().second == WHITE }.map { text(it).text.toString().substringAfter(' ') }
+                return firsts()
             }
             assertEquals(listOf(WORDS[1]), leads(1))
             assertEquals(emptyList<String>(), leads(-1))
             assertEquals(listOf(WORDS[0]), leads(0))
+            // 联想 just come: a space is a space for 0.3 s, the first drawn only then
+            h.emit(HostEvent.Candidates(WORDS.size, h.api.candidates.toList(), predicting = true, lead = 1, leadIn = 300))
+            h.after(100)
+            h.relayout()
+            assertEquals(emptyList<String>(), firsts())
+            h.after(300)
+            h.relayout()
+            assertEquals(listOf(WORDS[1]), firsts())
         }
     }
 

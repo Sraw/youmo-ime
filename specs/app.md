@@ -509,7 +509,7 @@ as the keys' are, `SceneFonts`: `candidate`, `key`, else the system's till a the
 keys; a look that made no theme the same of its colours (`SceneBar.plain`). But for the first's block (首选加底色,
 `ThemePrefs.candidateFirstBlock`, on): where neither `candidate:first` nor `candidate` sets `fill`, `BarLook.blocked`
 gives it `accentKey` at 28%, or, under 1.2:1 against what is behind the bar (a translucent or transparent bar over
-the keyboard's fill), the candidates' text colour at 14%; on square, uninset candidates its own 8 dp corners and
+the keyboard's fill), the candidates' text colour at 14%, each lighter (×0.8, ×0.6) till `:first`'s words on it keep 3:1 or, where they were under that on the bar, no worse than there, and the block still 1.2:1; none where no tint does both (S1, 070 review); on square, uninset candidates its own 8 dp corners and
 5 dp × 1 dp inset (`CandidateLook.radius`/`inset`), else the candidates' shape. The switch is the block's alone: a
 theme's own first fill is drawn either way. A candidate's shape is a
 `LayerDrawable` inset, not an `InsetDrawable`, whose inset a view takes as its padding. Corners not all the same
@@ -525,8 +525,8 @@ the expanded grid's numbers going on from the bar's; dot: •; none, the default
 words, a space after it; the hardware keyboard's window, whose default is fcitx's own label, shows
 fcitx's label for number; a screen reader reads the candidate without the theme's number or dot (the
 text's content description). `:first` is the one space commits (`HostEvent.Candidates.lead`): in the bar
-the list's first while typing (scrolled, still it, out of sight), the space pick with 空格上屏联想词, none on
-plain predictions; in the hardware keyboard's window the cursor's (`HostEvent.Paged.cursorIndex`, already
+the list's first while typing (scrolled, still it, out of sight), the space pick with 空格上屏联想词 (drawn only after `HostEvent.Candidates.leadIn`, the 0.3 s a space is still a space:
+`HorizontalCandidateComponent` posts it), none on plain predictions; in the hardware keyboard's window the cursor's (`HostEvent.Paged.cursorIndex`, already
 drawn `:selected`); in the expanded grid only past the bar's cells (`PagingCandidateViewAdapter.lead`), so never
 while the bar shows it. `gap` is the horizontal bar's alone; `padding` the bar's
 alone (the expanded grid and the hardware keyboard's window keep their own); the

@@ -49,6 +49,9 @@ interface CandidateList {
     /** The one the bar draws as the first; -1 none. */
     val lead: Int get() = 0
 
+    /** How long the bar waits to draw [lead] (ms): space types a space till then. */
+    val leadIn: Long get() = 0
+
     val pageable: Boolean get() = false
 
     /** What the paged window's orientation follows when automatic (Unicode's: vertical). */
@@ -79,6 +82,9 @@ internal open class TempModeCandidates(private val list: TempCandidateList) : Ca
     override fun label(index: Int) = if (index in 0 until list.size) list.label(index) else ""
     override fun candidate(index: Int): PanelCandidate? = if (index in 0 until list.size) Word(list.candidate(index)) else null
     override val cursorIndex get() = list.cursorIndex
+
+    // the bar lists them all from 0; space on nothing lit types a space
+    override val lead get() = if (list.cursorIndex >= 0) list.globalCursorIndex else -1
     override val bulk get() = true
     override val totalSize get() = list.totalSize
     override fun candidateFromAll(index: Int): PanelCandidate? = list.candidates.getOrNull(index)?.let(::Word)
