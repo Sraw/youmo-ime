@@ -2321,7 +2321,8 @@ it. `VoiceListener.funAsr` runs a talk as ime-core's `FunTalk`: the capture thre
 (a second instance of the APK's v5, `VoiceEngine.takeOddsVad`; without one, or once it fails, all is speech; `FunCutter`
 cuts at `FunConfig.threshold` 0.3, the base VAD's threshold too); a feeder hands them to
 `FunTalk.heard` and releases it when the audio ends; `FunTalk.work` runs on `FunEngine.thread`, one native context for
-every talk, so `close()` cancels the talk rather than leaving the thread waiting. What it tells (`Out.live`, `Out.closed`)
+every talk, so `close()` cancels the talk rather than leaving the thread waiting. What it tells (`Out.live`, `Out.closed`,
+written by `FunTyped`: a closing block's text with the end held for it, and what is not typed yet; `FunTalk` decides what runs when)
 goes through a channel to the decoder, where the user's words (`VoiceChoice.Talk`, the 「总是换」 ones only:
 `VoiceHomophones.alwaysOnly`) and `VoiceLive` take it as X-ASR's segments; no n-best, no rerank. The user's words are
 told to Fun instead, on whole blocks only (idle and at the release, and the end of a part alone in its block, below; not
