@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.engine.pinyin
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme.Companion.LUAN17
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme.Companion.MICROSOFT
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme.Companion.SHOUDAO
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme.Companion.XIAOHE
@@ -60,7 +61,7 @@ class ShuangpinSegmenterTest {
 
     @Test
     fun everySyllableTypedInEverySchemeReadsBack() {
-        val schemes = listOf(ZIRANMA, MICROSOFT, XIAOHE, SHOUDAO, ZIGUANG, ABC, GB)
+        val schemes = listOf(ZIRANMA, MICROSOFT, XIAOHE, SHOUDAO, LUAN17, ZIGUANG, ABC, GB)
         for (scheme in schemes) {
             val segmenter = ShuangpinSegmenter(scheme)
             var typed = 0
@@ -125,6 +126,54 @@ class ShuangpinSegmenterTest {
         assertTrue("shi…" in shoudao.read("e"))
         assertTrue(SHOUDAO.typesInitial('e'))
         assertEquals(listOf("sh"), SHOUDAO.initialsOn('e'))
+    }
+
+    @Test
+    @Uat("SP-77")
+    fun luan17sKeys() {
+        val luan17 = ShuangpinSegmenter(LUAN17)
+        // 你好中国天爱 as its tutorials type them
+        for ((code, syllable) in listOf("nj" to "ni", "hb" to "hao", "zt" to "zhong", "gm" to "guo", "tq" to "tian", "ql" to "ai", "js" to "jin")) {
+            assertTrue("$code ${luan17.read(code)}", syllable in luan17.read(code))
+        }
+        // a key two initials, two or three finals: hh each that is a syllable (pia is none here), the sentence picks
+        assertEquals(setOf("hua", "pa", "ha"), luan17.read("hh"))
+        assertEquals(setOf("zhong"), luan17.read("zt"))
+        assertTrue("lv" in luan17.read("lx"))
+        assertTrue("lve" in luan17.read("ll"))
+        // q is q and no initial at once
+        assertTrue(luan17.read("qh").containsAll(listOf("a", "qia")))
+        fun code(spelling: String) = LUAN17.encode(Syllables.id(spelling))
+        assertEquals("qh", code("a"))
+        assertEquals("qn", code("an"))
+        assertEquals("cc", code("chui"))
+        assertEquals("fd", code("cu"))
+        assertEquals("ww", code("ze"))
+        assertEquals("jd", code("ju"))
+    }
+
+    @Test
+    @Uat("SP-79")
+    fun aLetterAnotherInitialTookIsNoLongerItsOwn() {
+        // 乱序17's c, z and s are ch, zh and sh alone; c is on f, z on w, s on m
+        assertEquals("f", LUAN17.initialKeys("c"))
+        assertEquals("w", LUAN17.initialKeys("z"))
+        assertEquals("m", LUAN17.initialKeys("s"))
+        assertEquals(listOf("ch"), LUAN17.initialsOn('c'))
+        assertEquals(listOf("c"), LUAN17.initialsOn('f').filter { it != "f" })
+        // a letter nothing took is still its own too (k on j, k itself on k)
+        assertEquals("jk", LUAN17.initialKeys("k"))
+        val luan17 = ShuangpinSegmenter(LUAN17)
+        for (typed in listOf("c", "ch", "cs")) assertTrue("$typed ${luan17.read(typed)}", luan17.read(typed).none { it.startsWith("c") && !it.startsWith("ch") })
+        assertTrue("ca" in luan17.read("fh"))
+        // the others: every one-letter initial is its letter, as libime reads them
+        for (scheme in listOf(ZIRANMA, MICROSOFT, XIAOHE, SHOUDAO, ZIGUANG, ABC, GB)) {
+            for (initial in SpellingIndex.INITIALS.filter { it.length == 1 }) {
+                assertTrue("$initial ${scheme.initialKeys(initial)}", initial in scheme.initialKeys(initial))
+            }
+        }
+        assertEquals("v", XIAOHE.initialKeys("zh"))
+        assertEquals("u", ZIRANMA.initialKeys("sh"))
     }
 
     @Test
@@ -289,7 +338,7 @@ class ShuangpinSegmenterTest {
     fun wholeSyllablesKeepTheirEdgesUnflagged() {
         // abbreviations only added beside the whole syllables (the decoder's part: ShuangpinUatTest)
         val sentence = listOf("wo", "men", "zhong", "guo", "ren", "chi", "shen", "me", "an", "ai", "er", "xue")
-        for (scheme in listOf(ZIRANMA, MICROSOFT, XIAOHE, SHOUDAO, ZIGUANG, ABC, GB)) {
+        for (scheme in listOf(ZIRANMA, MICROSOFT, XIAOHE, SHOUDAO, LUAN17, ZIGUANG, ABC, GB)) {
             val typed = sentence.joinToString("") { scheme.encode(Syllables.id(it))!! }
             val on = ShuangpinSegmenter(scheme).segment(typed)
             val off = ShuangpinSegmenter(scheme, abbreviations = false).segment(typed)
@@ -387,7 +436,7 @@ class ShuangpinSegmenterTest {
 
     @Test
     fun zhChShAloneAreTheirInitialsInEachScheme() {
-        for (scheme in listOf(ZIRANMA, MICROSOFT, XIAOHE, SHOUDAO, ZIGUANG, ABC, GB)) {
+        for (scheme in listOf(ZIRANMA, MICROSOFT, XIAOHE, SHOUDAO, LUAN17, ZIGUANG, ABC, GB)) {
             val segmenter = ShuangpinSegmenter(scheme)
             for ((initial, whole) in listOf("zh" to "zhong", "ch" to "chi", "sh" to "shuo")) {
                 val code = scheme.encode(Syllables.id(whole))!!

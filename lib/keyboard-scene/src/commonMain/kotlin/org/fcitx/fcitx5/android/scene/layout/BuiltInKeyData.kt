@@ -24,6 +24,7 @@ internal object BuiltInKeyData {
             "expanded-side" to expandedSide(),
             "k14" to k14(),
             "k18" to k18(),
+            "luan17" to luan17(),
             "nine" to nine(),
             "number" to number(),
             "number-row" to numberRow(),
@@ -186,6 +187,43 @@ internal object BuiltInKeyData {
             "slash" to Held(popup = Popup("none", null, emptyList(), emptyMap())),
         ),
         places = mapOf("g18/q" to 0, "g18/we" to 1, "g18/rt" to 2, "g18/y" to 3, "g18/u" to 4, "g18/io" to 5, "g18/p" to 6, "g18/a" to 7, "g18/sd" to 8, "g18/fg" to 9, "g18/h" to 10, "g18/jk" to 11, "g18/l" to 12, "g18/z" to 13, "g18/xc" to 14, "g18/v" to 15, "g18/bn" to 16, "g18/m" to 17),
+    )
+
+    private fun luan17() = Board(
+        popups = true,
+        named = mapOf(
+            "fn/backspace" to NONE,
+            "fn/comma" to NONE,
+            "fn/lang" to NONE,
+            "fn/numbers" to NONE,
+            "fn/period" to NONE,
+            "fn/return" to Held(menu = listOf(MenuItem("Emoji", "emoji", "picker:"))),
+            "fn/space" to NONE,
+            "fn/symbols" to NONE,
+            "full/b" to NONE,
+            "full/c" to NONE,
+            "full/d" to NONE,
+            "full/f" to NONE,
+            "full/g" to NONE,
+            "full/h" to NONE,
+            "full/j" to NONE,
+            "full/l" to NONE,
+            "full/m" to NONE,
+            "full/n" to NONE,
+            "full/q" to NONE,
+            "full/s" to NONE,
+            "full/t" to NONE,
+            "full/w" to NONE,
+            "full/x" to NONE,
+            "full/y" to NONE,
+            "full/z" to NONE,
+        ),
+        unnamed = mapOf(
+            "at" to Held(popup = Popup("none", null, emptyList(), emptyMap())),
+            "domain" to Held(popup = Popup("list", null, listOf(".com" to null, ".cn" to null, ".net" to null, ".org" to null), mapOf("as-is" to "true"))),
+            "dot" to Held(popup = Popup("none", null, emptyList(), emptyMap())),
+            "slash" to Held(popup = Popup("none", null, emptyList(), emptyMap())),
+        ),
     )
 
     private fun nine() = Board(

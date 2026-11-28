@@ -295,6 +295,10 @@ internal val COMMANDS = listOf(
             err.appendLine("shuangpin: $scheme types ; and has no 14 keys, as the app offers none")
             return@Command null
         }
+        if (keys != null && ShuangpinSet.SCHEMES[scheme]?.let(ImKeyboards::ownKeyboard) == true) {
+            err.appendLine("shuangpin: $scheme is typed on its own keyboard alone, as the app offers no other")
+            return@Command null
+        }
         if (scheme in ShuangpinSet.SCHEMES) writeShuangpinSet(scheme, setPath, outPath, out, keys, args.options["same"]) else null
     },
     Command("t9", "<set.tsv> <t9-set.tsv> [--presses once|letters] [--keys nine|14|18] [--same <set-kept.tsv>]", 2..2, "presses", "keys", "same") { args, out, err ->

@@ -81,11 +81,11 @@ class Content(
         }
         val label = measured?.takeIf { !hidden }
         val roots = (key.attrs.label as? Text.Binding)?.name == ROOT
-        val lines = roots && label != null && '\n' in label.text
+        val lines = label != null && '\n' in label.text
         val icon = shows.icon?.takeIf { !hidden }
         val badge = key.badge
         val cy = if (below != null) (content.top + below.top) / 2 else content.centerY
-        val align = looks.label.align.takeIf { !roots && (label == null || icon == null) } ?: Values.CENTER
+        val align = looks.label.align.takeIf { !roots && !lines && (label == null || icon == null) } ?: Values.CENTER
         val (glyph, anchor) = glyph(badge, measured, label, icon, roots, Placing(content, cy, align, looks.label, corner(content, face)))
         val room = content.inset(ROOM_H_DP * d, ROOM_V_DP * d, ROOM_H_DP * d, ROOM_V_DP * d)
         val glyphClass = when {
@@ -175,7 +175,7 @@ class Content(
                 val i = PlacedIcon(icon, Box(content.centerX - iconSize / 2, top, content.centerX + iconSize / 2, top + iconSize), Part.Icon)
                 Drawn(t.texts, listOf(i), t.ink.union(i.box)) to null
             }
-            label != null && roots -> roots(label, p.look, content, p.cy) to null
+            label != null && (roots || '\n' in label.text) -> lines(label, p.look, content, p.cy, roots) to null
             label != null -> {
                 val (c, anchor) = placed(p, label.box.width, label.box.height)
                 label.at(c.first, c.second, Part.Label) to anchor
@@ -189,19 +189,27 @@ class Content(
         }
     }
 
-    private fun roots(m: Measured, look: TextLook, content: Box, cy: Double): Drawn {
+    // a table's roots each line alike, smaller where several; a layout's lines after the first smaller (乱序17's finals)
+    private fun lines(m: Measured, look: TextLook, content: Box, cy: Double, roots: Boolean): Drawn {
         val lines = m.text.split('\n')
-        val first = if (lines.size > 1) m.size * ROOTS_LINES_SCALE else m.size
-        val at = lines.map { measure(it, look, m.weight, first) }
+        val sizes = lines.indices.map { i ->
+            when {
+                roots -> if (lines.size > 1) m.size * ROOTS_LINES_SCALE else m.size
+                i > 0 -> m.size * LINES_SCALE
+                else -> m.size
+            }
+        }
+        val at = lines.mapIndexed { i, line -> measure(line, look, m.weight, sizes[i]) }
         val wide = at.maxOf { it.m.advance }
-        val tall = at.first().m.let { it.bottom - it.top } * lines.size
+        val tall = at.sumOf { it.m.bottom - it.m.top }
         val roomX = maxOf(0.0, content.width - 2 * ROOTS_INSET_DP * d)
         val fit = minOf(1.0, if (wide > 0) roomX / wide else 1.0, if (tall > 0) content.height / tall else 1.0)
-        val size = if (fit < 1.0) first * (if (fit > 0.0) fit else ROOTS_MIN_FIT) else first
-        val ms = if (size == first) at else lines.map { measure(it, look, m.weight, size) }
-        val lineHeight = ms.first().m.let { it.bottom - it.top }
-        val top = cy - lineHeight * lines.size / 2
-        val drawn = ms.mapIndexed { i, line -> line.from(content.centerX - line.m.advance / 2, top + i * lineHeight - line.m.top, Part.Label) }
+        val scale = if (fit < 1.0) (if (fit > 0.0) fit else ROOTS_MIN_FIT) else 1.0
+        val ms = if (scale == 1.0) at else lines.mapIndexed { i, line -> measure(line, look, m.weight, sizes[i] * scale) }
+        var top = cy - ms.sumOf { it.m.bottom - it.m.top } / 2
+        val drawn = ms.map { line ->
+            line.from(content.centerX - line.m.advance / 2, top - line.m.top, Part.Label).also { top += line.m.bottom - line.m.top }
+        }
         return Drawn(drawn.flatMap { it.texts }, emptyList(), drawn.map { it.ink }.reduce(Box::union))
     }
 
@@ -482,6 +490,9 @@ class Content(
         const val MARK_EDGE_DP = 0.25
 
         const val ROOTS_LINES_SCALE = 0.55
+
+        /** A layout's label's lines after its first, of its size. */
+        const val LINES_SCALE = 0.5
 
         const val ROOTS_INSET_DP = 6.0
 

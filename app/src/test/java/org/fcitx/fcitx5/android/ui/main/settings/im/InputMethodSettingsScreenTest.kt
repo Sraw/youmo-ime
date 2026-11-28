@@ -417,6 +417,27 @@ class InputMethodSettingsScreenTest {
         }
     }
 
+    // 乱序17's keyboard is its own: no 键盘 row while it is chosen, and the one chosen before back after
+    @Test
+    @Uat("SP-78")
+    fun noKeyboardRowUnderLuan17AndTheChosenOneBackAfter() {
+        val keyboard = AppPrefs.getInstance().keyboard
+        keyboard.shuangpinKeyboard.setValue(ShuangpinKeyboard.Keys14)
+        try {
+            val page = screen(InputMethodCatalog.SHUANGPIN, mutableMapOf())
+            val scheme = page.findPreference<ListPreference>(EngineSettings.SHUANGPIN_PROFILE)!!
+            val row = page.findPreference<ListPreference>(AppPrefs.SHUANGPIN_KEYBOARD)!!
+            assertTrue(scheme.callChangeListener(EngineSettings.LUAN17))
+            assertFalse(row.isVisible)
+            assertEquals(ShuangpinKeyboard.Keys14, keyboard.shuangpinKeyboard.getValue())
+            assertTrue(scheme.callChangeListener(EngineSettings.XIAOHE))
+            assertTrue(row.isVisible)
+            assertEquals(ShuangpinKeyboard.Keys14.name, row.value)
+        } finally {
+            keyboard.shuangpinKeyboard.setValue(ShuangpinKeyboard.Full)
+        }
+    }
+
     // a readable user layout chosen for an input method it does not fit now: said unusable here, not unreadable
     @Test
     @Uat("ST-191")

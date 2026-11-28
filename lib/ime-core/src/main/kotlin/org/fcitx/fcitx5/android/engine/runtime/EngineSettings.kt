@@ -85,12 +85,16 @@ data class EngineSettings(
         /** Not libime's: the app's own name. */
         const val SHOUDAO = "Shoudao"
 
+        /** Not libime's either; typed on a keyboard of its own (ImKeyboards.ownKeyboard). */
+        const val LUAN17 = "Luan17"
+
         /** By libime's config names. */
         val SCHEMES: Map<String, ShuangpinScheme> = linkedMapOf(
             ZIRANMA to ShuangpinScheme.ZIRANMA,
             MS to ShuangpinScheme.MICROSOFT,
             XIAOHE to ShuangpinScheme.XIAOHE,
             SHOUDAO to ShuangpinScheme.SHOUDAO,
+            LUAN17 to ShuangpinScheme.LUAN17,
         )
     }
 }
