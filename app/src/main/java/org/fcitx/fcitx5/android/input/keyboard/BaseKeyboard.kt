@@ -511,7 +511,7 @@ abstract class BaseKeyboard(
                         when (event.type) {
                             GestureType.Down -> k.previewBounds?.let { onPopupAction(PopupAction.PreviewAction(k.ref, bubbleOf(k, popup), it)) }
                             GestureType.Move -> {
-                                swipes.bubble(k, def, event, popup, bubbleOf(k, popup), longPopup)?.let(::onPopupAction)
+                                swipes.bubble(k, def, event, popup, bubbleOf(k, popup), longPopup)
                             }
                             GestureType.Up -> {
                                 onPopupAction(PopupAction.DismissAction(k.ref))

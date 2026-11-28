@@ -21,6 +21,7 @@ import org.fcitx.fcitx5.android.input.sent
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -185,6 +186,26 @@ class FastTypingTest {
         }
         assertEquals("half a key from its own down, 1.1 from the other's", listOf(tapSym('u', 0.2f), tapSym('i', 0.8f)), typed(-0.3f))
         assertEquals("1.1 keys from its own down, half from the other's", listOf(tapSym('i', 0.8f)), typed(1.3f))
+    }
+
+    // the first gone a key away while the second is down on the key: the key still pressed for the second
+    @Test
+    fun fourteenKeysAFingerGoneLeavesTheKeyPressedForTheOther() {
+        val h = harness(ImKeyboard.KEYS14)
+        val ui = h.keyNamed("r1c4")
+        val f = Fingers(h)
+        f.down(0, h.spot(ui, 0.2f))
+        h.after(30)
+        f.down(1, h.spot(ui, 0.8f))
+        h.after(10)
+        f.move(0, h.spot(ui, 1.3f))
+        h.idle()
+        assertTrue(h.keyNamed("r1c4").pressed)
+        f.up(0)
+        h.after(30)
+        f.up(1)
+        h.idle()
+        assertEquals(listOf(tapSym('i', 0.8f)), h.sent().map(::symOf))
     }
 
     @Test

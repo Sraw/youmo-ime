@@ -344,13 +344,20 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
             repeatJob?.cancel()
             repeatJob = null
         }
-        if (outcome.releasePressedState) {
-            key.showPressed(false)
-        }
+        // another finger still down on the key keeps it pressed, its bubble too (14 键's UI typed fast)
+        val alone = alone(pointerId)
+        if (outcome.releasePressedState && alone) key.showPressed(false)
+        if (outcome.pressAgain) key.showPressed(true)
         if (!outcome.dispatchMove) return true
-        dispatchGestureEvent(GestureType.Move, x, y, outcome.countX, outcome.countY, countCrossY = outcome.countCrossY)
+        dispatchGestureEvent(
+            GestureType.Move, x, y, outcome.countX, outcome.countY,
+            countCrossY = outcome.countCrossY, tapGone = recognizer.tapGone && alone,
+        )
         return true
     }
+
+    private fun alone(pointerId: Int) =
+        (0 until POINTER_IDS).none { it != pointerId && !downs[it * 2].isNaN() }
 
     private fun dispatchGestureEvent(
         type: GestureType,
@@ -360,11 +367,12 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
         countY: Int = 0,
         cancelled: Boolean = false,
         countCrossY: Int = 0,
+        tapGone: Boolean = false,
     ) {
         val event = Event(
             type, recognizer.gestureConsumed, x, y,
             countX, countY, recognizer.swipeTotalX, recognizer.swipeTotalY, cancelled, recognizer.swipedY, countCrossY,
-            recognizer.tapGone,
+            tapGone,
         )
         val consumed = key.onGesture(event) ?: return
         if (consumed) {

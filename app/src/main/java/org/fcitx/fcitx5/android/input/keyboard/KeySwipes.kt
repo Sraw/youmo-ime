@@ -81,19 +81,30 @@ internal class KeySwipes(
         if (bubbleGone == ref) bubbleGone = null
     }
 
-    // the key whose bubble went with its tap ([CustomGestureView.Event.tapGone]), shown again by no move
+    // the key whose bubble went with its tap ([CustomGestureView.Event.tapGone])
     private var bubbleGone: KeyRef? = null
 
     /**
-     * A move's, for the bubble over [key]: past where its lift would type, gone, as there is no character to come.
-     * Not under a long press's popup, which the finger roams and the dismiss would take too.
+     * A move's, for the bubble over [key]: gone while its lift would type nothing, back with a swipe step reached
+     * after. Not under a long press's popup, which the finger roams and the dismiss would take too.
      */
-    fun bubble(key: KeyHandle, def: KeyDef, event: CustomGestureView.Event, popup: KeyDef.Popup.AltPreview, content: String, longPopup: LongPopup): PopupAction? =
+    fun bubble(key: KeyHandle, def: KeyDef, event: CustomGestureView.Event, popup: KeyDef.Popup.AltPreview, content: String, longPopup: LongPopup) {
+        val gone = bubbleGone == key.ref
         when {
-            bubbleGone == key.ref -> null
-            event.tapGone && !longPopup.shown -> PopupAction.DismissAction(key.ref).also { bubbleGone = key.ref }
-            else -> preview(key, def, event.totalY, popup, content)
+            longPopup.shown -> if (!gone) keyboard.onPopupAction(preview(key, def, event.totalY, popup, content))
+            event.tapGone -> if (!gone) {
+                bubbleGone = key.ref
+                keyboard.onPopupAction(PopupAction.DismissAction(key.ref))
+            }
+            else -> {
+                if (gone) {
+                    bubbleGone = null
+                    key.previewBounds?.let { keyboard.onPopupAction(PopupAction.PreviewAction(key.ref, content, it)) }
+                }
+                keyboard.onPopupAction(preview(key, def, event.totalY, popup, content))
+            }
         }
+    }
 
     private fun reach(ref: KeyRef, def: KeyDef): Reach = reaches[ref]?.takeIf { it.def === def }
         ?: keyboard.swipeText(def).let { Reach(def, swipeKey(def, it), it) }.also { reaches[ref] = it }
