@@ -566,6 +566,40 @@ def latin_mix(d, tap, wodeiphone, iphone, sentence):
     return f"首选「{first(c)}」，回车上屏「{t2}」，整句首选「{first(c3)}」"
 
 
+def strip_of(d, groups, note):
+    """the code and every syllable of the strip, dragged along where it is wider than its 60%"""
+    grouped_keys(d, groups)
+    d.cands()
+    d.shot("kb", note)
+    seen = []
+    for _ in range(6):
+        new = [t for t in d.syllables() if t not in seen]
+        if not new and seen:
+            break
+        seen += new
+        strip = d.screen().find(rid="code_row_syllables", where="ime")
+        x0, y0, x1, y1 = strip.b
+        d.swipe((x0 + (x1 - x0) * 4 // 5, (y0 + y1) // 2), (x0 + (x1 - x0) // 5, (y0 + y1) // 2), 500, after=0.6)
+    return d.preedit(), seen
+
+
+@case("PY-167", base="B0-14键", visual=True)
+def py167(d):
+    code, bar = strip_of(d, "zx ui as bn", "14 键 xian：音节条 xian 在最左")
+    d.clear()
+    check(code == "xian", f"编码行「{code}」")
+    check(bar == ["xian", "xuan", "zuan", "xia", "zi", "xu", "xi", "zu", "z", "x"], f"音节条 {bar}")
+    return f"「{code}」{bar}"
+
+
+@case("PY-168", base="B0-拼音18键", visual=True)
+def py168(d):
+    code, bar = strip_of(d, "xc io a bn", "18 键 xian：音节条 xian 在最左")
+    d.clear()
+    check(code == "xian", f"编码行「{code}」")
+    check(bar == ["xian", "xia", "ci", "xi", "x", "c"], f"音节条 {bar}")
+    return f"「{code}」{bar}"
+
 @case("PY-158", base="B0-14键", mutates="learn", visual=True)
 def py158(d):
     return latin_mix(d, grouped_keys, "qw op df er ui op gh op bn er", "ui op gh op bn er",

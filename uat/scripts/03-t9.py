@@ -352,3 +352,47 @@ def t972(d):
     back = p.column_all(d)
     check(back == pinyin and "@" in back, f"拼音九键左列 {back}（之前 {pinyin}）")
     return f"英文 {english} → 删 @ {after}；拼音 {back}"
+
+
+@case("T9-78", base="B0-九键", visual=True)
+def t978(d):
+    p = script("04-panels")
+    t9(d, "94664")
+    code = d.preedit()
+    bar = p.column_all(d)
+    d.shot("kb", "94664：拼音栏 zhong、xiong 在最上面")
+    d.clear()
+    t9(d, "82424")
+    code2, c2 = d.preedit(), d.cands()
+    bar2 = p.column_all(d)
+    d.shot("kb", "82424：编码行 ta hai，拼音栏 tai 在 ta 上面")
+    d.clear()
+    check(code.replace(" ", "") == "zhong", f"94664 编码行「{code}」")
+    check(bar == ["zhong", "xiong", "xin", "yin", "yi", "zi", "xi", "w", "x", "y", "z"], f"94664 拼音栏 {bar}")
+    check(code2 == "ta hai" and first(c2) == "他还", f"82424 编码行「{code2}」，候选 {c2[:3]}")
+    check(bar2 == ["tai", "ta", "t"], f"82424 拼音栏 {bar2}")
+    return f"94664 {bar}；82424「{code2}」{bar2}"
+
+
+@case("T9-79", base="B0-九键", mutates="learn")
+def t979(d):
+    p = script("04-panels")
+    t9(d, "94")
+    fresh = p.column_texts(d)[:3]
+    d.clear()
+    for _ in range(3):
+        t9(d, "94")
+        p.column_tap(d, "xi")
+        d.pick(1)
+        d.clear()
+    t9(d, "94")
+    learned = p.column_texts(d)[:3]
+    d.clear()
+    t9(d, "9426")
+    bar = p.column_all(d)
+    d.clear()
+    check(fresh == ["yi", "zi", "xi"], f"一开始 94 的拼音栏 {fresh}")
+    check(learned[:1] == ["xi"], f"点过三次 xi 后 94 的拼音栏 {learned}")
+    two = [s for s in bar if len(s) == 2]
+    check(bar[:6] == ["xiao", "zhao", "xian", "zhan", "xia", "zha"] and two[:1] == ["xi"], f"9426 的拼音栏 {bar}")
+    return f"94：{fresh} → {learned}；9426：{bar}"
