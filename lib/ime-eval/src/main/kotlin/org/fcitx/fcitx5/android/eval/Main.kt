@@ -229,9 +229,9 @@ internal val COMMANDS = listOf(
     // voice post-processing on voice-eval's recorded stretches, no recognizer
     Command(
         "voice-post",
-        "<seg-set.jsonl>... [--source app|top|tagged] [--tagger <polish-tagger.json>] [--guard on|off] [--fun-marks strip|keep] [--misses <out.tsv>] [--texts <out.tsv>]" +
+        "<seg-set.jsonl>... [--source app|top|tagged] [--tagger <polish-tagger.json>] [--guard on|off] [--fun-marks strip|keep] [--misses <out.tsv>] [--texts <out.tsv>] [--writing units[,<rules.txt>]|<rules.txt>]" +
             " [--words <words.tsv> --data <engine-assets dir> [--bonus <added>,<learned>] [--picked <out dir>]]",
-        1..Int.MAX_VALUE, "source", "tagger", "guard", "fun-marks", "misses", "texts", "words", "data", "bonus", "picked",
+        1..Int.MAX_VALUE, "source", "tagger", "guard", "fun-marks", "misses", "texts", "words", "data", "bonus", "picked", "writing",
     ) { args, out, err ->
         val source = args.options["source"] ?: "app"
         if (source !in setOf("app", "top", "tagged")) {
@@ -281,7 +281,8 @@ internal val COMMANDS = listOf(
                 args.operands.forEach { VoicePostRun.writePicked(it, words, File(picked)) }
                 0
             } else {
-                VoicePostRun.run(args.operands, source, args.options["misses"], out, args.options["texts"], polish, words, funMarks)
+                val writing = args.options["writing"]?.let(VoicePostRun::writing)
+                VoicePostRun.run(args.operands, source, args.options["misses"], out, args.options["texts"], polish, words, funMarks, writing)
             }
         } catch (e: VoicePostRun.BadInput) {
             // a bad tagger file or record: said as a failed run; anything else is the tool's bug and fails loudly
