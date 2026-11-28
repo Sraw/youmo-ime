@@ -403,12 +403,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 }
             }
             dropPredictionsButton.setOnClickListener { service.dropPredictions() }
-            // voice puts what is typed in first itself
-            makeButton = { button ->
-                idleUi.newButton(button).apply { if (button != ToolbarButton.Voice) setOnClickListener(afterTyped(tap(button))) }
-            }
-            // there only while handwriting is on: a tap turns it off, or says why it does not write here
-            handwritingButton.setOnClickListener(tap(ToolbarButton.Handwriting))
+            // there only while handwriting is on: a tap turns it off
+            handwritingButton.setOnClickListener { flipHandwriting() }
+            handwritingButton.setOn(true)
         }
     }
 
@@ -471,12 +468,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         view.displayedChild = index
     }
 
-    /** The one on screen: the candidate bar's own from 手写 on while it shows, so a talk stops at its microphone too. */
-    fun shownButton(button: ToolbarButton): View? = when (view.currentView) {
-        idleUi.root -> idleUi.madeButton(button)?.takeIf { idleUi.onScreen(button) }
-        candidateUi.root -> if (button == ToolbarButton.Handwriting) candidateUi.handwritingButton else candidateUi.madeButtons[button]
-        else -> null
-    }?.takeIf { it.isShown }
+    fun shownButton(button: ToolbarButton): View? = idleUi.madeButton(button)?.takeIf {
+        view.currentView === idleUi.root && idleUi.onScreen(button) && it.isShown
+    }
 
     /** The move itself only works with TalkBack on. */
     @VisibleForTesting
@@ -539,9 +533,6 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         isInlineSuggestionPresent = false
         calculation = null
         numberRowMode = IdleUiPolicy.NumberRowMode.Auto
-        // a 手写 slot kept as it was turned off goes with the field
-        candidatesShown = false
-        typing = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             inlineSuggestionsJob?.cancel()
             idleUi.inlineSuggestionsBar.clear()
@@ -572,18 +563,15 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         // resized where it is, not taken back to its letters
         ToolbarButton.OneHanded -> { _ -> panelActions.toggleOneHanded(fromBar = true) }
         ToolbarButton.Habits -> { _ -> panelActions.toggleHabits() }
-        ToolbarButton.ClearRecent -> { v -> panelActions.clearRecent(anchor(button, v)) }
+        ToolbarButton.ClearRecent -> { v -> panelActions.clearRecent(v) }
         ToolbarButton.Theme -> { _ -> panelActions.themes() }
         ToolbarButton.InputMethodSettings -> { _ -> panelActions.inputMethodSettings() }
-        ToolbarButton.Keyboard -> { v -> panelActions.chooseKeyboard(anchor(button, v)) }
+        ToolbarButton.Keyboard -> { v -> panelActions.chooseKeyboard(v) }
         // as a long press on 符: what is typed goes in first
         ToolbarButton.QuickPhrase -> { _ ->
             commonKeyActionListener.listener.onKeyAction(KeyAction.QuickPhraseAction, KeyActionListener.Source.Keyboard)
         }
     }
-
-    // the one on screen: tapped on the candidate bar, by then the toolbar may show instead (afterTyped)
-    private fun anchor(button: ToolbarButton, tapped: View) = shownButton(button) ?: tapped
 
     /** ⋯'s panel offers them (StatusAreaWindow). */
     val overflow: List<ToolbarButton> get() = idleUi.overflow
@@ -623,9 +611,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         val config = parsed?.takeIf { it.first == stored }?.second
             ?: ToolbarConfig.parse(stored).also { parsed = stored to it }
         val moreOnly = idleUi.moreOnly
-        val layout = config.layout(situation)
-        idleUi.arrange(layout)
-        candidateUi.arrange(layout)
+        idleUi.arrange(config.layout(situation))
         if (idleUi.moreOnly != moreOnly) evalIdleUiState()
         showToggles()
         showCandidateHandwriting()
@@ -640,43 +626,14 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     // turned off, the character being written ends and what it read stays typed
     private fun flipHandwriting() = handwritingOpen.setValue(!handwritingOpen.getValue())
 
-    private var candidatesShown = false
-
-    // pinyin being typed, not 联想
-    private var typing = false
-
-    // what is typed goes in first, as voice's does: else undo, the cursor's panel or a remade keyboard act around text
-    // that is not in the field yet
-    private fun afterTyped(act: (View) -> Unit) = View.OnClickListener { v ->
-        if (!typing) return@OnClickListener act(v)
-        val address = service.inAddressField
-        service.postFcitxJob {
-            with(service) { commitAndReset(address) }
-            imeScope.launch { act(v) }
-        }
-    }
-
-    // while handwriting is on, greyed where it does not write as on the toolbar
+    // left of ⌄ (联想's × left of it), while handwriting is on where the toolbar offers it
     private fun showCandidateHandwriting() {
-        val offered = handwritingOffered()
-        candidateUi.handwritingButton.apply {
-            available = offered
-            setOn(offered && handwritingOpen.getValue())
-            contentDescription =
-                context.getString(R.string.handwriting).let { if (offered) it else context.getString(R.string.handwriting_unavailable, it) }
-        }
-        candidateUi.showHandwriting(
-            when {
-                handwritingOpen.getValue() -> View.VISIBLE
-                // turned off from here: its slot kept till the words go, so the × does not move under the finger
-                candidatesShown && candidateUi.handwritingButton.visibility != View.GONE -> View.INVISIBLE
-                else -> View.GONE
-            }
-        )
+        candidateUi.handwritingButton.visibility =
+            if (handwritingOpen.getValue() && handwritingOffered()) View.VISIBLE else View.GONE
     }
 
     // a button not made yet is lit as it is made
-    private fun showToggles() = (idleUi.madeButtons.entries + candidateUi.madeButtons.entries).forEach { (button, view) -> showToggle(button, view) }
+    private fun showToggles() = idleUi.madeButtons.forEach { (button, view) -> showToggle(button, view) }
 
     private fun showToggle(button: ToolbarButton, view: ToolButton) {
         when (button) {
@@ -735,10 +692,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     }
 
     override fun onCandidateUpdate(data: HostEvent.Candidates) {
-        candidateUi.showCross(data.predicting && data.candidates.isNotEmpty())
-        candidatesShown = data.candidates.isNotEmpty()
-        typing = candidatesShown && !data.predicting
-        if (!candidatesShown) showCandidateHandwriting()
+        candidateUi.dropPredictionsButton.visibility = if (data.predicting && data.candidates.isNotEmpty()) View.VISIBLE else View.GONE
         barStateMachine.push(CandidatesUpdated, CandidateEmpty to data.candidates.isEmpty())
     }
 
