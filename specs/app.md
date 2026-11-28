@@ -2384,7 +2384,9 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   It is tailquiet's `Gain2` sample for sample (`VoiceGainTest`'s golden sample, ≤ 1e-5; its generator, with Gain2 copied in, is
   `lib/ime-core/src/test/resources/voice/gain_golden.py`, and each parameter changed alone changes it). Debug
   builds log one line of numbers at the close (`voice capture:` liftFrame, stopAt, read, envPeak,
-  peakGainDb: the gain where env peaked) for the UAT (uat/12 VO-23/24/25), with `voice segments:` above.
+  peakGainDb: the gain where env peaked, vadWindows: the windows silero ran on, 0 if it failed to load) for
+  the UAT (uat/12 VO-09/23/24/25/73), with `voice segments:` above (segments typed, and `dropped`: those
+  with text the quiet took for the room's).
 - **Quiet**: `VoiceQuiet` (ime-core) decides per recognizer segment whether it is typed (and shown).
   `VoiceSegments` (ime-core) cuts the talk into those segments and asks it; `VoiceRecognition` is
   its seam to the recognizer (sherpa-onnx in VoiceListener, a script in VoiceSegmentsTest); the one
@@ -2394,7 +2396,8 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   −66 dBFS typed 「I'm sory」, 2026-11-06; an emulator's silent microphone 「H」「I'm」), and a louder
   noise as anything (「哈哈」「现在」). A segment is typed if silero VAD heard speech in one of its
   windows at least (v5 in the APK, `vad/silero_vad_v5.onnx`, threshold 0.3, on the gained samples, its
-  flag `isSpeechDetected` read each window: 0.25 s of speech before it says so; its segments unused);
+  flag `isSpeechDetected` read each window: 0.1 s of speech before it says so (`VoiceQuiet.MIN_SPEECH_S`;
+  sherpa's 0.25 left a crisp 「好」「对」 of 0.15 to 0.3 s unvoiced, below); its segments unused);
   a short Latin one (12 letters or fewer, no Chinese) only if its windows are loud as well (3rd
   loudest −50 dBFS or louder, or 8 dB over the talk's 10th-percentile floor; raw windows before the
   gain; all-zero ones, ones under −100 dBFS (digital silence: the UAT clip microphone's sparse ±1
@@ -2405,8 +2408,10 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   0.2 heard 61 of 79), and the noises it read as Chinese were −38 dBFS and louder (noise-eval's
   noiseonly, VoiceQuietTest's `noise-26`). No VAD (its model failing to load, or a window it failed on
   in the segment): everything is typed (`VoiceOpening`). The enhanced pack's blocks and live text are asked the same
-  (`FunTalk`), on this first instance's flags, not the cuts' odds: a block of speech under the flag's
-  0.25 s (the cutter begins at 0.256 s, and at the release with less) is not typed.
+  (`FunTalk`), each block on its own span (the live text too, so a noise's block open beside a voiced one
+  never shows), on this first instance's flags, not the cuts' odds. Both read the same odds of the same
+  windows, and the flag needs 5 windows at 0.3 where the cutter needs 8 to begin (0.256 s): a block with
+  no voiced window is one begun at the release with less (FunTalkTest makes one of noise).
 
   The VAD for any text (0.7.0; before, silero v4 at 0.2 and the rule for short Latin only) was measured
   by `dev/design/070-doubao-voice/noise-eval/scripts/xasr_quiet.py` (the app's X-ASR, its endpoints and
@@ -2415,7 +2420,16 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   sentence was lost and CER stayed or fell (clean 6.31 → 6.12%), with the soft exemption or without; VO-32's
   four clips after 0, 1 and 3 s of silence lost 5 of 12 without it, 0 with it. The same rule on v4 lost whole
   sentences (14 at tap water 0 dB with threshold 0.5), so it goes only with v5. v5 at 0.2, 0.3 and 0.5
-  measured the same there. The rows below are 0.6's, on v4 at 0.2.
+  measured the same there. Min speech (the same script, its detector with sherpa's 5 s rule: past 5 s of
+  speech the threshold is 0.9 and the silence 0.1 s): 0.25, 0.16 and 0.1 s measured the same on all of
+  the above (0.064 s typed noise in the clean set's pauses: 6.12 → 6.31%); the noises' longest run at 0.3
+  was 2 windows. A one-character answer (「好」「对」「行」「是」「嗯好」, macOS `say`, 9 voices at 200 and 320
+  words a minute; Common Voice's 九 六 零), at −30/−40/−45 dBFS over white −66 or pink −62: of the 558
+  the recognizer wrote, 0.25 s typed 309 (at 320 words a minute 81 of 270), 0.16 and 0.1 s 552 (the 6
+  others a 六 written 「Yeah.」, a short Latin phrase dropped at any). VoiceQuietTest's `hao-crisp` and
+  `shi-crisp` are two of them. The enhanced voice's cutter (0.256 s at 0.3) began a block on 396 of the
+  558 (v4 at 0.5, before 0.7.0: 378); the rest only at a release while they still sound.
+  The rows below are 0.6's, on v4 at 0.2.
   The VAD is
   taken after `startRecording()` (the record's 2 s buffer holds the first words meanwhile), a spare
   made beside the models' load and kept from opening to opening (`VoiceSpare`), let go with them;

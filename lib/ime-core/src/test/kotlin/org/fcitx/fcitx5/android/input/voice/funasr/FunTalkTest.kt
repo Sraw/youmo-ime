@@ -218,6 +218,16 @@ class FunTalkTest {
     }
 
     @Test
+    fun `a noise's block open beside a heard one shows nothing while it is open, as it types nothing at its close`() {
+        // the heard block's whole pass is slow: cut by the noise's ticks, so both are open at once
+        val sim = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 3000 }).apply { say = { _, at, _, _ -> if (tenths(at) >= 40) "噪" else "话" } }
+            .speech(3.0).silence(1.5).noise(3.0).silence(2.0).run()
+        assertTrue(sim.lives.any { it.startsWith("话") })
+        assertEquals(emptyList<String>(), sim.lives.filter { "噪" in it })
+        assertEquals(listOf("话"), sim.closed)
+    }
+
+    @Test
     fun `a cancel aborts the recognition and types nothing`() {
         lateinit var sim: FunSim
         sim = FunSim(tickCost = { _, _ -> sim.talk.cancel().let { 100L } }).speech(3.0).silence(2.0)

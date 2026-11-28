@@ -366,13 +366,18 @@ object VoiceEngine {
     }
 
     /**
-     * The APK's silero v5, not a pack's v4 (in loud noise it cut speech and let the room through); 0.2 to 0.5 measured
-     * the same. Segments as sherpa-onnx's defaults.
+     * The APK's silero v5, not a pack's v4 (in loud noise it cut speech and let the room through). Its segments are not
+     * used: the flag is VoiceQuiet's, the odds FunCutter's.
      */
     private fun vad() = Vad(
         assetManager = appContext.assets,
         config = VadModelConfig(
-            sileroVadModelConfig = SileroVadModelConfig(model = VAD_ASSET, threshold = VAD_THRESHOLD, windowSize = WINDOW),
+            sileroVadModelConfig = SileroVadModelConfig(
+                model = VAD_ASSET,
+                threshold = VoiceQuiet.THRESHOLD,
+                minSpeechDuration = VoiceQuiet.MIN_SPEECH_S,
+                windowSize = WINDOW,
+            ),
             sampleRate = SAMPLE_RATE,
             numThreads = 1,
         ),
@@ -380,7 +385,6 @@ object VoiceEngine {
 
     // VoiceDataPlugin.APK_VAD_ASSET
     private const val VAD_ASSET = "vad/silero_vad_v5.onnx"
-    private const val VAD_THRESHOLD = 0.3f
     private const val RULE2_SILENCE_S = 1.2f
 
     private fun path(name: String) = AppData.file("$DIR/$name").path

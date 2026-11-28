@@ -3,7 +3,7 @@ the debug build's clip microphone, VoiceClipProvider, that uat.py's Device.say w
 v1.1-zh through sherpa-onnx (the models of ~/voice-eval, VOICE_EVAL to move it), each checked by the
 X-ASR model of the same place so a clip that the recognizer cannot follow is not taken for the app's
 fault. A cough is filtered noise; `room` 3 s of pink noise at some -60 dBFS, `room-long` 10 s of it (VO-09:
-digital silence shows no gain). `<name>-q44` is the clip 44 dB down, speech said softly (VO-24),
+digital silence shows no gain), `noise-bus` 6 s of a bus at -40 (VO-09, VO-73). `<name>-q44` is the clip 44 dB down, speech said softly (VO-24),
 `<name>-q44-room` the same in a room noise of its own length (VO-32). The room clips fade in and out
 over 50 ms. Out:
 dev/uat-out/voice-clips/<name>.wav, 16 kHz mono, and beside each spoken one <name>.json, where its
@@ -114,6 +114,20 @@ def fade(s, ms=50):
     return s
 
 
+def bus():
+    """6 s of a bus's noise at -40 dBFS RMS (DEMAND TBUS ch01, CC BY-SA 3.0, from 102 s: X-ASR hears 「牛奶」 or 「牛栏」
+    in it at 39 of 39 starts tried with digital silence before it, 10 of 13 with the clip mic's hiss; from 12 s, 1 of 13;
+    on the emulator 0 of 3), silero v5 no speech; None without voice-eval's download"""
+    path = f"{EVAL}/dl/demand/TBUS/ch01.wav"
+    if not os.path.exists(path):
+        return None
+    a, rate = sf.read(path, dtype="float32")
+    if rate != RATE:
+        a = resample_poly(a, RATE, rate).astype(np.float32)
+    s = a[102 * RATE:108 * RATE].astype(np.float64)
+    return fade((s / np.sqrt(np.mean(s ** 2)) * 10 ** (-40 / 20)).astype(np.float32))
+
+
 def cough():
     rng = np.random.default_rng(7)
     n = int(0.35 * RATE)
@@ -156,6 +170,14 @@ def main():
     # VO-09: playing all through a hold, lifted while it plays (VoiceQuiet judges the room itself)
     sf.write(f"{OUT}/room-long.wav", fade(room(10 * RATE)), RATE)
     print("room.wav: pink noise, -60 dBFS")
+    loud = bus()
+    if loud is None:
+        print(f"no {EVAL}/dl/demand: noise-bus.wav not made (VO-09, VO-73)")
+        bad += 1
+    else:
+        # VO-09's second hold and VO-73: a loud noise the recognizer makes words of, typed only were silero to hear speech
+        sf.write(f"{OUT}/noise-bus.wav", loud, RATE)
+        print("noise-bus.wav: a bus, -40 dBFS")
     sys.exit(1 if bad else 0)
 
 
