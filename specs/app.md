@@ -2324,6 +2324,15 @@ block again without it is deleted (`VoiceBlocking.deleted`).
 - With Fun, the words of `VoiceHomophones` a stretch has as they are (`writtenIn`: Fun wrote them from the prompt) go to
   the polish's kept words as those put in do (`VoiceChoice.Talk`'s `told`), so no number rule writes 萧十一郎 萧11郎.
   `promptWords` reads each word's toneless syllables once and only the words whose first is at a place.
+- ADPF (fun-adpf.md): where the phone has PerformanceHintManager (API 31) and gives sessions, `FunHints` (one per
+  `Models.Fun`, closed with it) tells it each call's pace as `FunTalk` says it (`FunRecognizer.pace`): a live tick in a
+  draft session, its target `tickTargetShare` (0.4) of its interval, under `duty` so slower clocks never stretch the
+  interval; part ends, wholes, seams and all after the release in a fast session (target 100 ms, each call late);
+  a hot tier's calls not told. Both sessions over `fa_threads` (the recognizer thread and the pool's two), moved by
+  `setThreads` (34) or made again when the recognizer thread changes; API 35's `setPreferPowerEfficiency` on the draft
+  session before a tick, off before any other call, never again after a tick late with it. No session, or any call
+  throwing: nothing told till the model is let go. A tick told and within its target is neither learnt from nor slow
+  (`FunCalibration.tick`'s `pacedMs`): its speed is the one asked for. No setting; below API 31 nothing changes.
 - Tier: `VoiceHeat` reads the thermal status (listener), the headroom (API 30, polled every 10 s) and battery saver into
   `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk.
 - Speed: `FunTalk.calibrationAfter` is kept per device fingerprint and pack version (`VoiceFunCalibration`,
@@ -2333,10 +2342,11 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   microphone as an audio-focus loss does (`Ui.interrupted`), what was said still recognized and typed.
 - Give-up: the session's 15 s timer asks `Listening.overdue()` (FunTalk.overdue: 15 s from the last final text) every
   second until it gives up, then waits 15 s more at most; X-ASR's talks have none and end at the first 15 s.
-- Timing: `voice timing:` is `FunTiming.line()` plus the app's numbers (first shown, stop to said, thermal status,
+- Timing: `voice timing:` is `FunTiming.line()` (its last fields ADPF's: `adpfTicks`, `adpfFast` the calls told and
+  done, `tickTargetMs` the longest target, `ticksLate` those past it, `tickMaxMs` the longest tick) plus the app's numbers (first shown, stop to said, thermal status,
   headroom, battery saver), logged in debug builds and with 详细记录日志 on (`CoreLog.verbose`), numbers only.
 - Debug switches (VoiceClipProvider, debug builds): `hot on|off` (each talk part by part), `slow <k>` (`SlowedRecognizer`),
-  `marks keep|strip` (Fun's marks stripped and the polisher's added, to compare).
+  `marks keep|strip` (Fun's marks stripped and the polisher's added, to compare), `adpf on|off` (FunHints told nothing).
 - Licences: `VoiceFeature.credits` names the installed engine's models (both without a pack) and every voice library in the APK.
 
 ### Voice: other apps' playback paused

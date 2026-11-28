@@ -12,7 +12,9 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.funasr.FunAsr
+import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.input.voice.funasr.FunCores
+import org.fcitx.fcitx5.android.input.voice.funasr.FunPace
 import org.fcitx.fcitx5.android.input.voice.funasr.FunRecognizer
 import org.fcitx.fcitx5.android.input.voice.funasr.FunResult
 import org.fcitx.fcitx5.android.input.voice.funasr.FunTalk
@@ -63,8 +65,15 @@ object FunEngine {
     /** A runaway repeat stops here: 4 tokens and 8 a second of audio, the runtime taking a tick's kept prefix off it. */
     fun maxTokens(samples: Int, rate: Int = VoiceEngine.SAMPLE_RATE): Int = MIN_TOKENS + (TOKENS_PER_S * samples.toLong() / rate).toInt()
 
-    /** [asr] as FunTalk calls it; how long each call took is measured here, around the whole native call. */
-    class Recognizer(private val asr: FunAsr, private val clock: () -> Long = System::nanoTime) : FunRecognizer {
+    /**
+     * [asr] as FunTalk calls it, each call's pace told through [hints]; how long each call took is measured here,
+     * around the whole native call.
+     */
+    internal class Recognizer(
+        private val asr: FunAsr,
+        private val hints: FunHints,
+        private val clock: () -> Long = System::nanoTime,
+    ) : FunRecognizer {
         override fun tick(audio: FloatArray, from: Int, n: Int, final: Boolean): FunResult? =
             timed { asr.tick(audio, from, n, KEEP, maxTokens(n), final) }
 
@@ -80,10 +89,15 @@ object FunEngine {
 
         override fun resetAbort() = asr.resetAbort()
 
+        override fun pace(pace: FunPace, draftMs: Long) =
+            hints.before(if (BuildConfig.DEBUG && !VoiceDebug.adpf) FunPace.NONE else pace, draftMs)
+
         private inline fun timed(call: () -> FunAsr.Result): FunResult? {
             val at = clock()
             val result = call()
-            return funResult(result, (clock() - at) / NS_PER_MS)
+            val ms = (clock() - at) / NS_PER_MS
+            hints.after(if (result.code >= 0) ms else -1)
+            return funResult(result, ms)
         }
     }
 

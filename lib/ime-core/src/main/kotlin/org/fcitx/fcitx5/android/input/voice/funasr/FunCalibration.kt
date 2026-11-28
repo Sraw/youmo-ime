@@ -37,8 +37,16 @@ class FunCalibration(private val stored: State, private val slowed: Double = Fun
     var now = base
         private set
 
-    /** Learns from a tick of [seconds] that took [ms] unless [hot]; true once two in a row came slowed. */
-    fun tick(seconds: Double, ms: Long, hot: Boolean): Boolean {
+    /**
+     * Learns from a tick of [seconds] that took [ms] unless [hot]; true once two in a row came slowed. [pacedMs]: the
+     * time the phone was told it may take (ADPF), 0 if not told.
+     */
+    fun tick(seconds: Double, ms: Long, hot: Boolean, pacedMs: Long = 0): Boolean {
+        // within it, the clocks were lowered on purpose: learnt, the line would slow with every talk
+        if (pacedMs > 0 && ms <= pacedMs) {
+            slowInARow = 0
+            return false
+        }
         if (judge(ms, stored.tickMs(seconds), hot)) {
             tickSeconds += seconds
             tickMillis += ms.toDouble()

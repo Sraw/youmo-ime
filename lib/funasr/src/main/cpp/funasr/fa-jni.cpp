@@ -128,6 +128,14 @@ JNIEXPORT jobject JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeDeco
     return result(env, out.data(), r, st);
 }
 
+JNIEXPORT jintArray JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeThreads(JNIEnv *env, jclass, jlong p) {
+    int32_t tids[64];
+    const int32_t n = fa_threads(ctx(p), tids, 64);
+    jintArray a = env->NewIntArray(n);
+    if (a) env->SetIntArrayRegion(a, 0, n, reinterpret_cast<const jint *>(tids));
+    return a;
+}
+
 JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeAbort(JNIEnv *, jclass, jlong p) { fa_abort(ctx(p)); }
 
 JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeResetAbort(JNIEnv *, jclass, jlong p) {
