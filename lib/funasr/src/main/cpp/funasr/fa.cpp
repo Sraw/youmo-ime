@@ -287,10 +287,8 @@ float fa_probe(int32_t ms_total) {
     ggml_init_params ip = {ggml_tensor_overhead() * 8 + ggml_graph_overhead(), nullptr, true};
     ggml_context *wc = ggml_init(ip), *gc = ggml_init(ip);
     ggml_tensor *w = ggml_new_tensor_2d(wc, GGML_TYPE_Q8_0, K, N);
-    ggml_backend_buffer_type_t rb = ggml_backend_cpu_buffer_type();
-    auto get_extra = cpu_proc<ggml_backend_dev_get_extra_bufts_t>(dev, "ggml_backend_dev_get_extra_bufts");
-    for (auto *b = get_extra ? get_extra(dev) : nullptr; b && *b; b++)
-        if (!strcmp(ggml_backend_buft_name(*b), "CPU_REPACK")) rb = *b;
+    ggml_backend_buffer_type_t rb = fa::repack_buft(dev);
+    if (!rb) rb = ggml_backend_cpu_buffer_type();
     ggml_backend_buffer_t wb = ggml_backend_alloc_ctx_tensors_from_buft(wc, rb);
     std::vector<uint8_t> zeros(ggml_nbytes(w), 0);
     ggml_backend_tensor_set(w, zeros.data(), 0, zeros.size());

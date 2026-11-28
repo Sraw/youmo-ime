@@ -80,6 +80,10 @@ size_t loop_cut_tail(const std::string &s, size_t keep);
 size_t loop_keep(const std::string &pfx, const std::vector<std::string> &pieces, bool hit_cap);
 
 /* fa-encoder.cpp: SAN-M encoder and adaptor on a CPU backend of its own */
+/* The extra buffer the encoder's 2-D Q8_0 weights are repacked into: KleidiAI's where the backend has it, else ggml's
+   own repack; null if neither. */
+ggml_backend_buffer_type_t repack_buft(ggml_backend_dev_t dev);
+
 struct Encoder {
     int d_model = 512, n_head = 4, num_blocks = 50, tp_blocks = 20, kernel = 11, adp_llm = 1024, adp_layers = 2,
         adp_head = 8;
@@ -90,7 +94,7 @@ struct Encoder {
     ggml_gallocr_t ga = nullptr;
     int n_repacked = 0;
 
-    /* repack: the 2-D Q8_0 weights into the CPU repack buffer, laid out for this CPU's dot products */
+    /* repack: the 2-D Q8_0 weights into repack_buft's buffer, laid out for this CPU's matmul kernels */
     bool load(const char *path, bool repack, std::string &err);
     /* fbank [T x 560] to the adaptor's output [T x Dout]; GGML_STATUS_ABORTED when the backend's abort callback said so */
     ggml_status run(std::vector<float> fbank, int T, std::vector<float> &out, int &Dout);
