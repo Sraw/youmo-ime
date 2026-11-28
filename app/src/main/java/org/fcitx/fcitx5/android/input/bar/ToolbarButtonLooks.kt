@@ -71,6 +71,9 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
             BarIcons.Fallback.ArrowPrev -> R.drawable.ic_baseline_arrow_prev_24
             BarIcons.Fallback.ArrowNext -> R.drawable.ic_baseline_arrow_next_24
             BarIcons.Fallback.VerticalAlignBottom -> R.drawable.ic_baseline_vertical_align_bottom_24
+            BarIcons.Fallback.Search -> R.drawable.ic_baseline_search_24
+            BarIcons.Fallback.Lock -> R.drawable.ic_baseline_lock_24
+            BarIcons.Fallback.LockOpen -> R.drawable.ic_baseline_lock_open_24
         }
     }
 }

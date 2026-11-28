@@ -95,7 +95,7 @@ class ClipboardSearchUatTest {
     }
 
     @Test
-    @Uat("TB-77")
+    @Uat("TB-77", "TB-85")
     fun lockedSeveralPasteInARowUnlockedATapGoesBack() {
         h.start()
         h.copied("甲")
@@ -133,10 +133,17 @@ class ClipboardSearchUatTest {
         h.tap(h.described(s(R.string.back_to_keyboard)))
         h.another()
         h.clipboard("甲")
+        val anotherField = h.shown(lock)
+        h.tap(lock)
+        h.tap(h.described(s(R.string.back_to_keyboard)))
+        // as the service does once a hardware keyboard takes over: the keys out of view without finishing
+        h.inputView.keyboardHidden()
+        h.clipboard("甲")
         assertRows(
             "kept as the panel is opened again" to { assertTrue(keptOnReopen) },
             "the keys hidden: unlocked" to { assertTrue(afterHidden) },
-            "another field: unlocked" to { assertTrue(h.shown(lock)) },
+            "another field: unlocked" to { assertTrue(anotherField) },
+            "a hardware keyboard took over: unlocked" to { assertTrue(h.shown(lock)) },
         )
     }
 
@@ -153,7 +160,7 @@ class ClipboardSearchUatTest {
     }
 
     @Test
-    @Uat("TB-80")
+    @Uat("TB-80", "TB-85")
     fun aSearchByPinyinFindsInBothPagesAndATapPastesAndGoesBack() {
         h.start()
         readings()
@@ -187,7 +194,7 @@ class ClipboardSearchUatTest {
     }
 
     @Test
-    @Uat("TB-81")
+    @Uat("TB-81", "TB-85")
     fun nothingFoundSaidBackspaceOnAnEmptyQueryDeletesInTheField返回Closes() {
         h.start()
         readings()
@@ -259,18 +266,23 @@ class ClipboardSearchUatTest {
         )
     }
 
+    // English: the longest tabs (Recent, Favorites); the bar as drawn is ClipboardFavoritesUatTest's one_handed
     @Test
     @Uat("TB-84")
-    fun landscapeAndOneHandedTheBarHoldsTheTabsSearchTrashAndLock() {
+    @Config(qualifiers = "en-w393dp-h851dp-port-440dpi")
+    fun oneHandedInEnglishTheBarHoldsTheTabsSearchTrashAndLock() {
         prefs.setStyle(KeyboardStyle.ONE_HANDED, side = OneHanded.Right)
         h.start()
         readings()
         h.copied("公园")
         h.clipboard("公园")
-        h.capture("ClipboardSearchUatTest/one_handed")
         val tabs = listOf(R.string.clipboard_recent, R.string.clipboard_favorites).map { h.entry(s(it)) as TextView }
-        assertTrue(tabs.all { it.layout.getEllipsisCount(0) == 0 })
-        assertTrue(h.shown(lock) && h.shown(h.described(s(R.string.clipboard_search))))
+        assertRows(
+            "English" to { assertEquals("Favorites", tabs[1].text.toString()) },
+            "no tab cut short" to { assertTrue(tabs.all { it.layout.getEllipsisCount(0) == 0 }) },
+            "search and lock shown" to { assertTrue(h.shown(lock) && h.shown(h.described(s(R.string.clipboard_search)))) },
+            "the lock inside the bar, not clipped at its right" to { assertTrue(within(lock)) },
+        )
         openSearch()
         type("gy")
         found("one-handed", listOf("公园"))
@@ -294,6 +306,17 @@ class ClipboardSearchUatTest {
             val chip = result("公园 散步")
             assertTrue("not cut off at the row's foot", chip.height <= (chip.parent as View).height)
         }
+    }
+
+    // each of [view]'s parents up to the input view holds it whole: nothing of it drawn past an edge
+    private fun within(view: View): Boolean {
+        var v = view
+        while (v !== h.inputView) {
+            val parent = v.parent as? View ?: return false
+            if (v.left < 0 || v.right > parent.width) return false
+            v = parent
+        }
+        return true
     }
 
     // as KeyboardHarness.copied, the clip marked as a password manager marks it

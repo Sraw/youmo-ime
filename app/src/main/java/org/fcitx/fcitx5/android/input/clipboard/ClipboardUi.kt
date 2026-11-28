@@ -10,6 +10,7 @@ import android.graphics.drawable.ColorDrawable
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.Space
 import android.widget.TextView
 import android.widget.ViewAnimator
@@ -21,6 +22,7 @@ import androidx.transition.TransitionManager
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.input.bar.BarIcons
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.keyboard.canvas.ScenePanels
@@ -34,7 +36,6 @@ import splitties.views.dsl.coordinatorlayout.coordinatorLayout
 import splitties.views.dsl.coordinatorlayout.defaultLParams
 import splitties.views.dsl.core.Ui
 import splitties.views.dsl.core.add
-import splitties.views.dsl.core.horizontalLayout
 import splitties.views.dsl.core.lParams
 import splitties.views.dsl.core.matchParent
 import splitties.views.dsl.core.textView
@@ -84,7 +85,7 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
         maxWidth = dp(120)
-        setPaddingDp(10, 0, 10, 0)
+        setPaddingDp(TAB_PADDING_DP, 0, TAB_PADDING_DP, 0)
         ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
@@ -104,16 +105,29 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
         fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
     }
 
-    val searchButton = ToolButton(ctx, R.drawable.ic_baseline_search_24, theme).apply {
+    val searchButton = ToolButton(ctx, BarIcons.CLIPBOARD_SEARCH, theme).apply {
         contentDescription = ctx.getString(R.string.clipboard_search)
         fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
     }
 
-    val lockButton = ToolButton(ctx, R.drawable.ic_baseline_lock_open_24, theme).apply {
+    val lockButton = ToolButton(ctx, BarIcons.LOCK_OPEN, theme).apply {
         fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
     }
 
-    val extension = horizontalLayout {
+    private fun padTabs(dp: Int) = listOf(recentTab, favoritesTab).forEach { it.setPaddingDp(dp, 0, dp, 0) }
+
+    // a narrow bar (one-handed, English labels) tightens the tabs rather than push the lock off its end
+    val extension = object : LinearLayout(ctx) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            padTabs(TAB_PADDING_DP)
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            val used = (0 until childCount).map(::getChildAt).filter { it.visibility != GONE }.sumOf { it.measuredWidth }
+            if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED && used > MeasureSpec.getSize(widthMeasureSpec)) {
+                padTabs(TIGHT_TAB_PADDING_DP)
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            }
+        }
+    }.apply {
         val height = dp(KawaiiBarComponent.heightDp(ctx))
         val width = dp(KawaiiBarComponent.buttonWidthDp(ctx))
         add(recentTab, lParams(wrapContent, height))
@@ -127,7 +141,7 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
     /** As the symbol panel's lock: an open lock while a paste goes back to the keys, read as what a tap does. */
     fun showLock(shown: Boolean, locked: Boolean) {
         lockButton.visibility = if (shown) View.VISIBLE else View.GONE
-        lockButton.setIcon(if (locked) R.drawable.ic_baseline_lock_24 else R.drawable.ic_baseline_lock_open_24)
+        lockButton.setIcon(if (locked) BarIcons.LOCK else BarIcons.LOCK_OPEN)
         lockButton.contentDescription = ctx.getString(if (locked) R.string.clipboard_unlock else R.string.clipboard_lock)
     }
 
@@ -166,5 +180,10 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
         }
         // none to clear on the favourites': they go one by one
         deleteAllButton.visibility = if (!searching && page == ClipboardPage.Recent && shows == ClipboardShows.List) View.VISIBLE else View.INVISIBLE
+    }
+
+    private companion object {
+        const val TAB_PADDING_DP = 10
+        const val TIGHT_TAB_PADDING_DP = 4
     }
 }

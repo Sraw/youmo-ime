@@ -458,16 +458,16 @@
 
 ### TB-77 [P0] 剪贴板加锁：锁上后连着贴几条，解锁照旧回到键盘
 <!-- dev/design/070-pending-decisions-ui.md D60–D61 -->
-- **前提**：B0，复制「甲」「乙」。
-- **操作**：打开剪贴板面板，看栏最右边（截图）；点锁（截图）；点「乙」、再点「甲」；点锁解开，点「甲」。浅色、深色主题各看一次。
-- **预期**：栏最右边是开着的锁，锁上后图标变成锁上的；锁着时点两条都粘贴（框里「乙甲」），面板一直开着；解锁后点「甲」粘贴（框里「乙甲甲」）并回到键盘。
-- **JVM**：`ClipboardSearchUatTest.lockedSeveralPasteInARowUnlockedATapGoesBack`（图 `unlocked`、`locked`）、`ClipboardPagesTest.aLockedPanelStaysAfterAPasteUnlockedTheSettingSays`（ime-core）；设备上冒烟。
+- **前提**：B0，从「长文本」框复制「公园」，再复制「散步」。
+- **操作**：在「普通文本」框打开剪贴板面板，看栏最右边（截图）；点锁（截图）；点「散步」、再点「公园」；点锁解开，点「公园」。
+- **预期**：栏最右边是开着的锁，锁上后图标变成锁上的；锁着时点两条都粘贴（框里「散步公园」），面板一直开着；解锁后点「公园」粘贴（框里「散步公园公园」）并回到键盘。锁和栏上别的按钮一样随主题（主题换了 `lock`、`lock-open` 时画主题的图）。
+- **JVM**：`ClipboardSearchUatTest.lockedSeveralPasteInARowUnlockedATapGoesBack`（图 `unlocked`、`locked`）、`ClipboardPagesTest.aLockedPanelStaysAfterAPasteUnlockedTheSettingSays`（ime-core）、`BarIconsTest`（ime-core：锁和放大镜是主题图标的名字）；设备上冒烟。
 
 ### TB-78 [P1] 锁到收起键盘为止
-- **前提**：B0，复制「甲」。
-- **操作**：打开剪贴板面板点锁，点 **←** 回到键盘，再打开面板；按 ⌄ 收起键盘，点输入框让键盘弹出，打开面板；再锁上，回到键盘，点测试页的另一个输入框，打开面板。
-- **预期**：回到键盘再打开仍是锁着的；收起键盘后再打开、换了输入框后打开，都是开着的锁。
-- **JVM**：`ClipboardSearchUatTest.theLockLastsWhileTheKeysAreUpAndOpensAgainUnlockedOnceHidden`；设备上跑收起键盘那段。
+- **前提**：B0，从「长文本」框复制「公园」。
+- **操作**：在「普通文本」框打开剪贴板面板点锁，点 **←** 回到键盘，再打开面板；转到横屏，打开面板（转屏时面板关掉、回到键盘），再转回竖屏；按 ⌄ 收起键盘，点输入框让键盘弹出，打开面板；再锁上，回到键盘，点测试页的另一个输入框，打开面板。
+- **预期**：回到键盘再打开、转屏后再打开仍是锁着的；收起键盘后再打开、换了输入框后打开，都是开着的锁。接上实体键盘（触屏键盘让开）也算收起，之后是开着的锁。
+- **JVM**：`ClipboardSearchUatTest.theLockLastsWhileTheKeysAreUpAndOpensAgainUnlockedOnceHidden`（含接实体键盘）；设备上跑到收起键盘为止（含转屏）。
 
 ### TB-79 [P2] "粘贴后回到键盘"关掉时没有锁
 - **前提**：B0-设置，**剪贴板与表情** 里关掉"粘贴后回到键盘"；复制「甲」。
@@ -480,7 +480,7 @@
 - **前提**：B0，依次复制「去公园散步」「北京」「my Gmail」，收藏「北京」，再复制「散会」。
 - **操作**：打开剪贴板面板，点栏上的放大镜；点 g y（截图）；退格两次，点 b j；退格两次，点 g m a i l；点找到的「my Gmail」。
 - **预期**：面板换成搜索：上面一行左边是打的字母，右边是找到的条目，下面是三排字母键，栏上没有垃圾桶。`gy` 找到「去公园散步」（「公园」加粗、带下划线）；`bj` 找到「北京」，前面有星（收藏的）；`gmail` 找到「my Gmail」；点它粘贴「my Gmail」并回到键盘。
-- **JVM**：`ClipboardSearchUatTest.aSearchByPinyinFindsInBothPagesAndATapPastesAndGoesBack`（图 `search_gy`）、`ClipboardSearchTest`（ime-core：全拼、首字母、混打、多音字、ü 打 v、英文、空格数字断开、长文本）；设备上冒烟。
+- **JVM**：`ClipboardSearchUatTest.aSearchByPinyinFindsInBothPagesAndATapPastesAndGoesBack`（图 `search_gy`）、`ClipboardSearchTest`（ime-core：全拼、首字母、混打、多音字、ü 打 v 或 u、英文、空格数字断开、长文本、1 万条不中的历史）、`SimplifierTest`（ime-core：繁体字按简体读）；设备上冒烟：从「长文本」框复制「公园」「散步」，在「普通文本」框打开面板点放大镜，g y 找到「公园」、读「搜索 gy：找到 1 条」（截图），退格两次，s b 找到「散步」，点它粘贴并回到键盘。
 
 ### TB-81 [P1] 搜索没找到、退格删到框里、返回列表
 - **前提**：B0，「普通文本」框里是「你好」；复制「公园」。
@@ -489,10 +489,10 @@
 - **JVM**：`ClipboardSearchUatTest.nothingFoundSaidBackspaceOnAnEmptyQueryDeletesInTheField返回Closes`（图 `search_none`；输入框那步查的是退格送了出去）；设备上不跑。
 
 ### TB-82 [P1] 锁着时搜索结果连着点
-- **前提**：B0，复制「公园」「公司」。
-- **操作**：打开剪贴板面板，点锁，点放大镜，点 g；点「公园」，再点「公司」。
-- **预期**：两条都粘贴（框里「公园公司」）；搜索一直开着，字母 `g` 和两个结果都还在。
-- **JVM**：`ClipboardSearchUatTest.lockedTheSearchStaysOpenForTheNextResult`；设备上跑。
+- **前提**：B0，从「长文本」框复制「今天」，再复制「天气」。
+- **操作**：在「普通文本」框打开剪贴板面板，点锁，点放大镜，点 t；点「今天」，再点「天气」。
+- **预期**：两条都粘贴（框里「今天天气」）；搜索一直开着，字母 `t` 和两个结果都还在。
+- **JVM**：`ClipboardSearchUatTest.lockedTheSearchStaysOpenForTheNextResult`（「公园」「公司」，打 g）；设备上跑。
 
 ### TB-83 [P1] 圆点的敏感条目不参与搜索；关掉记录时只搜收藏
 - **前提**：B0，复制「公园」并收藏；复制「公司」；按 PR-08 的前提把标为敏感的「gongsimima」放上剪贴板。
@@ -504,7 +504,7 @@
 - **前提**：B0，复制「公园」「散步」（「公园散步」复制成两行也行）。
 - **操作**：分别在单手（靠右）、悬浮、横屏下打开剪贴板面板看栏（截图）；点放大镜，点 g y（截图），点结果。英文界面单手再看一次栏。
 - **预期**：栏上 **←**、最近、收藏、放大镜、垃圾桶、锁都在，标签不截断；搜索的字母键和面板一样宽；结果条目最多两行，栏矮到放不下两行时（矮的横屏键盘）一行，不被栏截掉，两行的条目换行显示成空格；点结果粘贴。
-- **JVM**：`ClipboardSearchUatTest.landscapeAndOneHandedTheBarHoldsTheTabsSearchTrashAndLock`（单手；图 `one_handed`、`one_handed_search`）、`ClipboardSearchUatTest.inLandscapeAResultFitsTheRow`（图 `landscape_search`）；悬浮、英文在设备上看。
+- **JVM**：`ClipboardSearchUatTest.oneHandedInEnglishTheBarHoldsTheTabsSearchTrashAndLock`（英文单手：标签不截断、锁在栏里没被截；图 `one_handed_search`，栏的图是 `ClipboardFavoritesUatTest` 的 `one_handed`）、`ClipboardSearchUatTest.inLandscapeAResultFitsTheRow`（图 `landscape_search`）；悬浮在设备上看。
 
 ### TB-85 [P1] 读屏：锁、放大镜和搜索结果
 - **前提**：B0，开 TalkBack；复制「公园」并收藏，再复制「公司」。

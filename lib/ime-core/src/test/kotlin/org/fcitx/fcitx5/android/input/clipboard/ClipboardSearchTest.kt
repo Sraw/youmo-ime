@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ClipboardSearchTest {
@@ -22,7 +23,9 @@ class ClipboardSearchTest {
         '绿' to listOf("lv", "lu"),
     )
 
-    private val search = ClipboardSearch { c -> readings[c.toChar()].orEmpty() }
+    private var asked = 0
+
+    private val search = ClipboardSearch { c -> asked++; readings[c.toChar()].orEmpty().toTypedArray() }
 
     private fun found(text: String, query: String) = search.find(text, query)?.let { text.substring(it.first, it.last + 1) }
 
@@ -67,6 +70,27 @@ class ClipboardSearchTest {
     }
 
     @Test
+    fun aLongHistoryThatNeverMatchesIsWalkedOncePerCharacter() {
+        // 10 000 entries of 200 characters, each start almost a match: readings asked once a character and letters
+        // typed so far at most, not again per start (that would be per character times the starts before it)
+        val entry = "公园".repeat(100)
+        val entries = List(10_000) { entry }
+        asked = 0
+        assertEquals(emptyList<Pair<String, IntRange>>(), search.search(entries, "gongz") { it })
+        assertTrue("$asked asked", asked <= 10_000 * 200 * "gongz".length)
+    }
+
+    @Test
+    fun aSearchStopsWhenItsCallerSaysSo() {
+        var left = 3
+        val stopped = runCatching {
+            search.search(List(10) { "公园" }, "zz", beforeEach = { check(left-- > 0) }) { it }
+        }
+        assertEquals(true, stopped.isFailure)
+        assertEquals(-1, left)
+    }
+
+    @Test
     fun searchKeepsTheEntriesOrderUpToTheLimit() {
         val entries = listOf("公园", "散步", "公司", "工作")
         assertEquals(listOf("公园", "公司"), search.search(entries, "g", limit = 2) { it }.map { it.first })
@@ -80,6 +104,12 @@ class ClipboardSearchTest {
         assertEquals(1..2, of.find("去公园", "gy"))
         val capitalOnly = ClipboardSearch.of(mapOf('园'.code to intArrayOf(Syllables.id("Y"))))
         assertNull("a capital syllable is a Latin letter, not a reading", capitalOnly.find("园", "y"))
+        val u = ClipboardSearch.of(mapOf('略'.code to intArrayOf(Syllables.id("lve")), '虐'.code to intArrayOf(Syllables.id("nve"))))
+        assertRows(
+            "lve as spelled" to { assertEquals(0..0, u.find("略", "lve")) },
+            "lue as often typed" to { assertEquals(0..0, u.find("略", "lue")) },
+            "nue" to { assertEquals(0..0, u.find("虐", "nue")) },
+        )
     }
 
     @Test
@@ -92,6 +122,12 @@ class ClipboardSearchTest {
             assertEquals("公园", shown.substring(at.first, at.last + 1))
         },
         "long: up to the length asked" to { assertEquals(10, ClipboardSearch.excerpt("a".repeat(100), 0..0, chars = 10).first.length) },
+        "line breaks of any kind are spaces, one for one" to {
+            val (shown, at) = ClipboardSearch.excerpt("a\r\nb\u2028公园", 5..6)
+            assertEquals("a  b 公园", shown)
+            assertEquals("公园", shown.substring(at.first, at.last + 1))
+        },
+        "the end not into a surrogate pair" to { assertEquals("ab", ClipboardSearch.excerpt("ab😀", 0..0, chars = 3).first) },
         "not into a surrogate pair" to {
             val text = "x😀abc"
             val (shown, at) = ClipboardSearch.excerpt(text, 3..3, before = 1)

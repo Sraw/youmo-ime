@@ -1198,6 +1198,7 @@
     <string name="clipboard_search">搜尋剪貼簿</string>
     <string name="clipboard_search_hint">打拼音或字母</string>
     <string name="clipboard_search_found">搜尋 %1$s：找到 %2$d 條</string>
+    <string name="clipboard_search_found_more">搜尋 %1$s：找到 %2$d 條以上</string>
     <string name="clipboard_search_none">沒有找到</string>
     <string name="clipboard_search_favorite">%s，收藏</string>
     <string name="clipboard_lock">貼上後停留</string>
