@@ -141,7 +141,15 @@ internal class LongWords private constructor(val order: IntArray, private val ke
         // the first syllables packed beside an index into a long, sorted as primitives; ties then by all
         private const val PACKED = 4
         private const val INDEX_BITS = 21
+        private const val SMALL_GROUP = 16
         private val SYLLABLE_BITS = Int.SIZE_BITS - Integer.numberOfLeadingZeros(Syllables.count)
+
+        // the sign bit left clear, else the longs sort wrong without a word
+        internal fun packs(syllableBits: Int) = PACKED * syllableBits + INDEX_BITS < Long.SIZE_BITS
+
+        init {
+            check(packs(SYLLABLE_BITS)) { "${Syllables.count} syllables do not pack beside an index" }
+        }
 
         fun of(indices: IntArray, keys: Keys) = LongWords(sort(indices, keys), keys)
 
@@ -168,12 +176,16 @@ internal class LongWords private constructor(val order: IntArray, private val ke
             while (k < out.size) {
                 var end = k + 1
                 while (end < out.size && packed[end] ushr INDEX_BITS == packed[k] ushr INDEX_BITS) end++
-                // a few sharing their first syllables, put in order one by one
-                for (m in k + 1 until end) {
-                    val index = out[m]
-                    var at = m
-                    while (at > k && compare(out[at - 1], index, keys) > 0) out[at] = out[--at]
-                    out[at] = index
+                if (end - k > SMALL_GROUP) {
+                    out.copyOfRange(k, end).sortedWith { a, b -> compare(a, b, keys) }.toIntArray().copyInto(out, k)
+                } else {
+                    // most share their first syllables with a few at most: one by one, nothing boxed
+                    for (m in k + 1 until end) {
+                        val index = out[m]
+                        var at = m
+                        while (at > k && compare(out[at - 1], index, keys) > 0) out[at] = out[--at]
+                        out[at] = index
+                    }
                 }
                 k = end
             }
