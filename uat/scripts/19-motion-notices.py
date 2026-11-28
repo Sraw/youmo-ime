@@ -68,7 +68,7 @@ def mn27(d):
     return f"退格键面 {up} px，按住 {down} px（动效开）、{off} px（动效关）"
 
 
-# ---- 宠物（MN-28、MN-31；MN-29、30、32 只在 JVM 上） ----
+# ---- 宠物（MN-28、MN-31、MN-34、MN-36；MN-29、30、32、35、37–39 只在 JVM 上） ----
 THEME_XML = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "web", "theme-maker", "test", "testdata",
                          "from-maker.theme")
 # each state a colour of its own: the pet's corner of a screenshot says which one is drawn
@@ -221,6 +221,63 @@ def mn33(d):
     finally:
         d.sh("cmd uimode night no")
     d.clear()
+    delete_themes(d)
+
+
+def above_state(d, left=False, among=PET_COLORS):
+    """which state's colour fills most of the pet's spot standing on the keyboard's top edge, at the right or [left] end:
+    a band from the keys' top up past the candidate bar, as wide as the pet"""
+    x0, y0, x1, _ = sys.modules["uat_14_settings"].kb_box(d)
+    side = int(40 * d.dpx())
+    band = int(120 * d.dpx())
+    box = (x0, y0 - band, x0 + side, y0) if left else (x1 - side, y0 - band, x1, y0)
+    px = list(d.png().crop(box).resize((20, 60)).getdata())
+    near = {s: sum(1 for p in px if sum(abs(a - b) for a, b in zip(p, c)) < 60) for s, c in PET_COLORS.items() if s in among}
+    best = max(near, key=near.get)
+    return best if near[best] >= 200 else None
+
+
+@case("MN-34", base="B0-设置", mutates=True, visual=True)
+def mn34(d):
+    """smoke on a device: the pet stands on the keyboard's top edge at its right end (PetAboveUatTest has the rest)"""
+    delete_themes(d)
+    pet_theme(d, "uat-pet-above", pet='<pet place="above">')
+    use_theme(d, "uat-pet-above")
+    got = above_state(d)
+    d.shot("full", "站在键盘上沿")
+    check(got == "idle", f"键盘上沿右头不是 idle 的宠物：{got}")
+    check(above_state(d, left=True) is None, "左头也有宠物的颜色")
+    delete_themes(d)
+
+
+@case("MN-36", base="B0-设置", mutates=True, visual=True)
+def mn36(d):
+    """held, the pet is dragged to the left and up, and is still there after the keyboard hides and comes back"""
+    delete_themes(d)
+    pet_theme(d, "uat-pet-above", pet='<pet place="above">')
+    use_theme(d, "uat-pet-above")
+    check(above_state(d) == "idle", f"键盘上沿右头不是 idle 的宠物：{above_state(d)}")
+    x0, y0, x1, _ = sys.modules["uat_14_settings"].kb_box(d)
+    p = d.dpx()
+    # the pet's middle, found by its colour above the keys
+    im = d.png()
+    hits = [(x, y) for y in range(int(y0 - 120 * p), int(y0), 4) for x in range(int(x1 - 40 * p), int(x1), 4)
+            if sum(abs(a - b) for a, b in zip(im.getpixel((x, y)), PET_COLORS["idle"])) < 60]
+    check(hits, "键盘上方找不到宠物")
+    x = sum(h[0] for h in hits) / len(hits)
+    y = sum(h[1] for h in hits) / len(hits)
+    d.step("长按拖到左边")
+    # held past the long press, then to the left edge at the same height (snapped there)
+    path = [("move", x - (x - x0) * i / 10, y) for i in range(1, 11)]
+    d.touch(("down", x, y), ("sleep", 0.8), *path, ("sleep", 0.3), ("up", x0, y), ("sleep", 0.5))
+    d.shot("full", "拖到左头")
+    check(above_state(d, left=True) == "idle", f"拖完左头没有宠物：{above_state(d, left=True)}")
+    check(above_state(d) is None, "拖完右头还有宠物")
+    d.step("收起再弹出")
+    d.hide_keyboard()
+    time.sleep(0.8)
+    d.open_page("text")
+    check(above_state(d, left=True) == "idle", f"收起再弹出后宠物不在左头：{above_state(d, left=True)}")
     delete_themes(d)
 
 
