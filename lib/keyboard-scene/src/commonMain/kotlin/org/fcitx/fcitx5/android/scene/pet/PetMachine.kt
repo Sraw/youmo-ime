@@ -84,7 +84,8 @@ class PetMachine(pet: Pet) {
         val s = sheets[state]!!
         val k = elapsed(nowMs) * fps[state] / SECOND
         // a drag not looping stays on its last frame till the pet is put down
-        val f = if (held || state == DRAG && !s.loop && k >= s.frames) s.frames - 1 else (k % s.frames).toInt()
+        val dragOver = state == DRAG && !s.loop && k >= s.frames
+        val f = if (held || dragOver) s.frames - 1 else (k % s.frames).toInt()
         frozen = (state shl STATE_SHIFT) or f
         return frozen
     }
