@@ -404,3 +404,65 @@ def tbl52(d):
     d.clear()
     check("你" not in again, f"屏蔽后 z n i 还有「你」：{again[:6]}")
     return f"屏蔽前 {c[:4]}，屏蔽后 {again[:4]}（设置里恢复由 JVM 管）"
+
+
+def stroke_keys(d, faces):
+    """the 笔画 keyboard's keys by their faces (一 丨 丿 丶 乛, and 通配/分词 while typing)"""
+    for f in faces:
+        d.press(f)
+
+
+@case("TBL-63", base="B0-笔画", mutates="learn", visual=True)
+def tbl63(d):
+    idle = d.need_keyboard().texts()
+    check("*" in idle and "、" in idle and "通配" not in idle, f"空闲时的键 {idle}")
+    d.shot("kb", "笔画键盘空闲：、 和 * 在键上，笔画键只有笔形")
+    stroke_keys(d, "丨")
+    typing = d.need_keyboard().texts()
+    check("通配" in typing and "分词" in typing, f"打字时的键 {typing}")
+    stroke_keys(d, "乛一丨")
+    cs = d.cands()
+    d.shot("kb", "丨乛一丨：第一个候选「中」，两个键变成「分词」「通配」")
+    check(word(cs[0]) == "中", f"候选 {cs[:6]}")
+    d.space()
+    d.expect_field("中")
+    stroke_keys(d, ["、", "*"])
+    d.expect_field("中、*")
+    stroke_keys(d, "一丨")
+    d.cands()
+    d.press("重输", after=0.6)
+    d.expect_field("中、*")
+    check("通配" not in d.need_keyboard().texts(), "重输后键面没变回 *")
+    return f"候选 {cs[:4]}，框里「中、*」"
+
+
+@case("TBL-64", base="B0-笔画", mutates="learn")
+def tbl64(d):
+    stroke_keys(d, ["丨", "乛", "一", "分词", "丨", "乛", "一"])
+    cs = d.cands()
+    d.shot("kb", "丨乛一 分词 丨乛一：第一个候选「中国」")
+    check(word(cs[0]) == "中国", f"候选 {cs[:6]}")
+    d.space()
+    d.expect_field("中国")
+    return f"候选 {cs[:4]}"
+
+
+@case("TBL-66", base="B0-笔画", mutates="learn", clean=True)
+def tbl66(d):
+    stroke_keys(d, "丨乛一一")
+    d.pick("日")
+    stroke_keys(d, "一一丨一")
+    d.pick("王")
+    d.expect_field("日王")
+    s = d.wait(lambda x: x if x.find(text="记住：", where="all") else None, timeout=5, step=0.2,
+               what="提示条「记住：」")
+    d.shot("full", "逐字打「日王」停一下：提示条「记住：日王」，不写编码")
+    check(s.find(text="日王", where="all"), f"提示条 {s.texts(where='all')[:10]}")
+    remember(d, "日王")
+    d.shot("full", "点了以后：「记住了『日王』，成了你的词」，带撤销")
+    d.expect_field("日王")
+    d.switch_im("拼音")
+    d.type("riwang")
+    cs = d.cands(want="日王")
+    check("日王" in words(cs), f"拼音 riwang 的候选 {cs[:8]}")
+    return f"拼音 riwang 候选 {cs[:4]}"
