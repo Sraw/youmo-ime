@@ -19,9 +19,13 @@ import org.fcitx.fcitx5.android.core.HostInstance
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.KotlinHost
+import org.fcitx.fcitx5.android.core.NativeMatrixKernel
+import org.fcitx.fcitx5.android.core.ThisDevice
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.pack.AppData
 import org.fcitx.fcitx5.android.device.BigCorePin
+import org.fcitx.fcitx5.android.device.Kernel
+import org.fcitx.fcitx5.android.device.SdotTrial
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.learn.LearnLog
@@ -78,8 +82,6 @@ class EngineEvalRunner {
         val level = args.getString("evalLevel")?.let { key ->
             requireNotNull(ModelLevel.entries.firstOrNull { it.key.equals(key, ignoreCase = true) }) { "evalLevel $key: one of low, medium, high" }
         }
-        // -e pin off: unpinned, to measure what the big cores bring
-        val pin = args.getString("pin") != "off"
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val testContext = InstrumentationRegistry.getInstrumentation().context
         val dir = checkNotNull(context.getExternalFilesDir("eval")) { "external storage unavailable" }
@@ -90,11 +92,10 @@ class EngineEvalRunner {
             val counted = writeHistory(File(context.filesDir, ENGINE_USER_DIR), lines)
             android.util.Log.i("EngineEvalRunner", "history $name: $counted words of ${lines.count { it.isNotBlank() }} lines")
         }
-        val pinBefore = BigCorePin.enabled
+        val putBack = useCores(args.getString("pin"), args.getString("kernel"))
         val fcitx = KotlinHost(context)
         val scope = MainScope()
         try {
-            BigCorePin.enabled = pin
             runBlocking {
                 withTimeout(STARTUP_TIMEOUT_MS) {
                     // subscribe before start(): eventFlow has no replay (see HostTest.setup)
@@ -148,8 +149,27 @@ class EngineEvalRunner {
         } finally {
             fcitx.stop()
             scope.cancel()
-            // the process's flag: the instrumentation's later tests would run unpinned
+            putBack()
+        }
+    }
+
+    /**
+     * `-e pin off`: unpinned, to measure what the big cores bring; `-e kernel portable`: the int8 loop as the compiler
+     * vectorises it, to measure what MLAL / SDOT bring. Both are the process's: what it returns puts them back for the
+     * instrumentation's later tests.
+     */
+    private fun useCores(pin: String?, kernel: String?): () -> Unit {
+        val pinBefore = BigCorePin.enabled
+        BigCorePin.enabled = pin != "off"
+        if (kernel == null) return { BigCorePin.enabled = pinBefore }
+        require(kernel == "portable") { "kernel $kernel: only portable" }
+        // made first: making it would set the profile's kernel again
+        ThisDevice.kernel
+        assertEquals("kernel", NativeMatrixKernel.PORTABLE, NativeMatrixKernel.useKernel(NativeMatrixKernel.PORTABLE, false))
+        return {
             BigCorePin.enabled = pinBefore
+            Kernel.entries.firstOrNull { it.name == ThisDevice.kernelName }
+                ?.let { NativeMatrixKernel.useKernel(ThisDevice.kind(it), ThisDevice.profile.trial == SdotTrial.PASSED) }
         }
     }
 
