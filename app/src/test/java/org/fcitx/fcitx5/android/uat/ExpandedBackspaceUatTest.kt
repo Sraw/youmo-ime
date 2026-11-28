@@ -137,7 +137,11 @@ class ExpandedBackspaceUatTest {
     fun splitAlike() {
         prefs.setStyle(KeyboardStyle.SPLIT)
         assertEquals("split 九键", top, column(PinyinKeyboard.NineKeys))
-        assertEquals("split 26 键", below, column(PinyinKeyboard.Full))
+        prefs.set(AppPrefs.getInstance().keyboard.pinyinKeyboard, PinyinKeyboard.Full)
+        KeyboardHarness(TestThemes.PixelLight, KeyboardHarness.PINYIN).start().use { h ->
+            assertEquals("split: g on each half", 2, h.keysLabelled("g").size)
+            assertEquals("split 26 键", below, h.column())
+        }
         prefs.setStyleDefault()
     }
 
@@ -145,8 +149,15 @@ class ExpandedBackspaceUatTest {
     @Uat("KB-134")
     @Config(qualifiers = "w851dp-h393dp-land-440dpi")
     fun turnedAlike() {
+        // turned but whole (851 dp splits by default)
+        prefs.setStyle(KeyboardStyle.NORMAL, landscape = true)
         assertEquals(top, column(PinyinKeyboard.NineKeys))
-        assertEquals(below, column(PinyinKeyboard.Full))
+        prefs.set(AppPrefs.getInstance().keyboard.pinyinKeyboard, PinyinKeyboard.Full)
+        KeyboardHarness(TestThemes.PixelLight, KeyboardHarness.PINYIN).start().use { h ->
+            assertEquals("whole: one g", 1, h.keysLabelled("g").size)
+            assertEquals(below, h.column())
+        }
+        prefs.setStyleDefault()
     }
 
     /** [board] made the user's own as my-[board], [a] and [b] (whole elements) swapped. */
