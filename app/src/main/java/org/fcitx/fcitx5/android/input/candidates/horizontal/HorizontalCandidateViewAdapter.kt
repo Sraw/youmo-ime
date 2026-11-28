@@ -33,8 +33,9 @@ open class HorizontalCandidateViewAdapter(val theme: Theme, val bar: BarLook) :
     var total = -1
         private set
 
-    // drawn as the first: 空格上屏联想词 marks the prediction space takes
-    private var lead = 0
+    // drawn as the first: what space commits, -1 none
+    var lead = 0
+        private set
 
     @SuppressLint("NotifyDataSetChanged")
     fun updateCandidates(data: List<CandidateWord>, total: Int, lead: Int = 0) {

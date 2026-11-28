@@ -311,6 +311,8 @@
     <string name="vertical">豎向</string>
     <string name="candidates_font_size">浮動候選窗字號</string>
     <string name="candidate_text_size">候選字號</string>
+    <string name="candidate_first_block">首選加底色</string>
+    <string name="candidate_first_block_summary">打字時，按空格會上屏的那個候選墊一塊淺底色</string>
     <string name="restart_fcitx_instance">重新啟動 Fcitx 實例</string>
     <string name="restart_fcitx_instance_confirm">Fcitx 實例將被銷燬並重新初始化。繼續嗎？</string>
     <string name="restart_fcitx_still_starting">鍵盤還在啟動，可能沒有重新啟動成。請稍後再試</string>

@@ -34,6 +34,7 @@ import org.fcitx.fcitx5.android.scene.Scene
 import org.fcitx.fcitx5.android.scene.engine.BarLook
 import org.fcitx.fcitx5.android.scene.engine.BarSample
 import org.fcitx.fcitx5.android.scene.look.LookTheme
+import org.fcitx.fcitx5.android.scene.theme.Argb
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -47,6 +48,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
+import kotlin.math.pow
+import kotlin.math.roundToInt
 
 /**
  * The candidate bar, the expanded candidates and the hardware keyboard's window as the theme has them; a theme
@@ -90,6 +93,7 @@ class BarThemeTest {
     private fun keep(v: View, name: String) = keepPicture(java.lang.Boolean.getBoolean("youmo.keepBar"), v, "build/t6a-bar", name)
 
     @Test
+    @Uat("KB-127")
     fun aThemeOfNoneOfItIsTheBarOfBefore() {
         for (theme in ThemeManager.BuiltinThemes) {
             assertEquals(theme.name, SceneBar.plain(theme), SceneBar.of(ctx, theme))
@@ -179,6 +183,97 @@ class BarThemeTest {
         assertNull(ui.root.contentDescription)
     }
 
+    // 首选加底色: the first's block on the bar, rounded and inset; none in the expanded table, whose first is on the bar
+    @Test
+    @Uat("KB-127")
+    fun theFirstCandidateHasTheBlock() {
+        themes.real()
+        KeyboardHarness().use { h ->
+            h.start()
+            h.candidates(WORDS)
+            val items = items(bar(h))
+            val block = SceneBar.of(h.service, ThemeManager.activeTheme).first.fill!!
+            val d = h.service.resources.displayMetrics.density
+            val inside = (5 * d).toInt() + 2
+            near(block.value, drawn(items[0]).getPixel(items[0].width / 2, inside))
+            assertEquals("its inset's room", 0, drawn(items[0]).getPixel(items[0].width / 2, 1))
+            assertEquals("the others none", 0, drawn(items[1]).getPixel(items[1].width / 2, inside))
+            h.candidates(List(60) { "字$it" })
+            h.tap(h.described(h.service.getString(R.string.expand_candidates_list)))
+            h.after(300)
+            h.relayout()
+            val layout = h.inputView.findViewById<ViewGroup>(R.id.expanded_candidate_view)
+            val cells = KeyboardHarness.all(layout).filter { it is TextView && h.shown(it) && (it.text as? Spanned)?.toString()?.contains("字") == true }.toList()
+            assertTrue(cells.size > 10)
+            for (c in cells) {
+                val cell = c.parent as View
+                assertEquals("${(c as TextView).text}: no block in the table", 0, drawn(cell).getPixel(cell.width / 2, inside))
+            }
+        }
+    }
+
+    @Test
+    @Uat("KB-129")
+    fun theSwitchOffDrawsNoBlock() {
+        themes.real()
+        assertTrue(ThemeManager.prefs.candidateFirstBlock.getValue())
+        val on = SceneBar.of(ctx, ThemeManager.activeTheme)
+        ThemeManager.prefs.candidateFirstBlock.setValue(false)
+        val off = SceneBar.of(ctx, ThemeManager.activeTheme)
+        assertNull(off.first.fill)
+        assertEquals(off.plain, off.first)
+        assertEquals(on.copy(first = off.first), off)
+        assertEquals("off: plain too", null, SceneBar.plain(ThemeManager.activeTheme).first.fill)
+        KeyboardHarness().use { h ->
+            h.start()
+            h.candidates(WORDS)
+            val first = items(bar(h))[0]
+            assertEquals(0, drawn(first).getPixel(first.width / 2, first.height / 2 - 4))
+        }
+    }
+
+    // the packs highlight the first by its colour alone (but 简蓝, its own block): the block seen on each one's bar
+    @Test
+    @Uat("KB-127")
+    fun theBuiltInPacksBlocksAreSeen() {
+        val packs = ThemeManager.BuiltinPackThemes
+        assertEquals(19, packs.size)
+        for (pack in packs) {
+            val look = SceneBar.of(ctx, pack)
+            val fill = look.first.fill!!
+            if (pack.file == "简蓝") {
+                assertNull(pack.name, look.first.radius)
+                continue
+            }
+            val ground = Argb(pack.backgroundColor)
+            val behind = when (val b = look.base) {
+                is BarLook.Base.Solid -> over(b.color, ground)
+                is BarLook.Base.Picture -> over(b.fallback, ground)
+                null -> ground
+            }
+            val ratio = contrast(over(fill, behind), behind)
+            assertTrue("${pack.name}: $fill on $behind, $ratio to 1", ratio >= 1.2)
+        }
+    }
+
+    private fun over(top: Argb, under: Argb): Argb {
+        val a = top.alpha / 255.0
+        fun mix(t: Int, u: Int) = (t * a + u * (1 - a)).roundToInt()
+        return Argb.of(255, mix(top.red, under.red), mix(top.green, under.green), mix(top.blue, under.blue))
+    }
+
+    private fun contrast(x: Argb, y: Argb): Double {
+        fun lin(v: Int) = (v / 255.0).let { if (it <= 0.04045) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) }
+        fun lum(c: Argb) = 0.2126 * lin(c.red) + 0.7152 * lin(c.green) + 0.0722 * lin(c.blue)
+        return (maxOf(lum(x), lum(y)) + 0.05) / (minOf(lum(x), lum(y)) + 0.05)
+    }
+
+    // a translucent colour read back off a bitmap (premultiplied): each channel within one
+    private fun near(want: Int, got: Int, what: String = "") {
+        val ok = (0..3).all { abs((want ushr (it * 8) and 0xFF) - (got ushr (it * 8) and 0xFF)) <= 1 }
+        assertTrue("$what ${Integer.toHexString(want)} vs ${Integer.toHexString(got)}", ok)
+    }
+
     @Test
     fun aCandidatesFontIsNamedAsTheKeys() {
         val shown = ThemeManager.shownLook(ThemeManager.activeTheme)
@@ -206,7 +301,7 @@ class BarThemeTest {
 
     // 空格上屏联想词: the prediction space takes drawn as the first, past an emoji; none when space is a space
     @Test
-    @Uat("PY-160")
+    @Uat("PY-160", "KB-128")
     fun theBarDrawsAsFirstTheOneItIsToldLeads() {
         themes.styled(CAPSULES)
         KeyboardHarness().use { h ->
@@ -285,7 +380,7 @@ class BarThemeTest {
             }
             val ops = key.faces.getValue(emptySet())
             ops.filterIsInstance<Op.Fill>().singleOrNull()?.let { fill ->
-                assertEquals("$what $i's fill", fill.color.value, drawn(v).getPixel(v.width / 2, (fill.shape.bounds.top + 2).toInt()))
+                near(fill.color.value, drawn(v).getPixel(v.width / 2, (fill.shape.bounds.top + 2).toInt()), "$what $i's fill")
             }
             // the comment's space is the sample's run's, no span of the view's: the runs compared trimmed
             val texts = ops.filterIsInstance<Op.Text>().map { it.text.trim() to it.color.value }

@@ -48,21 +48,22 @@ object SceneBar {
         val look = ThemeManager.shownLook(theme)
         val file = SceneThemes.of(theme, look)
         val scenes = SceneWindow.scenes(context, theme)
+        val block = ThemeManager.prefs.candidateFirstBlock.getValue()
         // asked for by each tool button as it is made: worked out once while the same
-        shownBar?.takeIf { it.isFor(theme, look, file, scenes) }?.let { return it.bar }
-        val bar = file?.let { BarLook.of(SceneThemes.cascades(it), scenes) } ?: plain(theme)
-        shownBar = ShownBar(theme, look, file, scenes, bar)
+        shownBar?.takeIf { it.isFor(theme, look, file, scenes, block) }?.let { return it.bar }
+        val bar = file?.let { BarLook.of(SceneThemes.cascades(it), scenes, block) } ?: plain(theme, block)
+        shownBar = ShownBar(theme, look, file, scenes, block, bar)
         return bar
     }
 
-    private class ShownBar(val theme: Theme, val shown: ThemeLook, val file: SceneTheme?, val scenes: Set<String>, val bar: BarLook) {
-        fun isFor(theme: Theme, shown: ThemeLook, file: SceneTheme?, scenes: Set<String>) =
-            this.theme === theme && this.shown === shown && this.file === file && this.scenes == scenes
+    private class ShownBar(val theme: Theme, val shown: ThemeLook, val file: SceneTheme?, val scenes: Set<String>, val block: Boolean, val bar: BarLook) {
+        fun isFor(theme: Theme, shown: ThemeLook, file: SceneTheme?, scenes: Set<String>, block: Boolean) =
+            this.theme === theme && this.shown === shown && this.file === file && this.scenes == scenes && this.block == block
     }
 
     private var shownBar: ShownBar? = null
 
-    fun plain(theme: Theme): BarLook {
+    fun plain(theme: Theme, block: Boolean = ThemeManager.prefs.candidateFirstBlock.getValue()): BarLook {
         val look = ThemeManager.shownLook(theme)
         val press = Argb(theme.keyPressHighlightColor)
         val font = LookTheme.candidateFont(look.text)
@@ -76,13 +77,15 @@ object SceneBar {
             commentColor = active, font = font?.first, weight = font?.second,
         )
         val bar = Argb(look.palette.barColor)
+        val behind = if (look.bar == BarBase.Transparent) Argb(theme.backgroundColor) else bar
         return BarLook(
             base = when (val b = look.bar) {
                 BarBase.Transparent -> null
                 BarBase.Color -> BarLook.Base.Solid(bar)
                 is BarBase.Picture -> BarLook.Base.Picture(b.blurDp.toDouble(), b.brightness.toDouble(), null, bar)
             },
-            plain = plain, first = plain, selected = selected, firstSelected = selected,
+            plain = plain, first = if (block) BarLook.blocked(plain, Argb(theme.accentKeyBackgroundColor), behind, plain.color) else plain,
+            selected = selected, firstSelected = selected,
             radius = Radius(List(CORNERS) { 0.0 }), inset = Inset(0.0, 0.0, 0.0, 0.0), padding = null, gapDp = 0.0, labelStyle = null,
             divider = Argb(theme.dividerColor),
             panel = ThemeColors.panel(look.palette, look.keys)?.let(::Argb),
@@ -122,9 +125,11 @@ object SceneBar {
 
     /** None set: the pressed colour over the whole cell alone. */
     fun candidateBackground(context: Context, bar: BarLook, c: CandidateLook, pressable: Boolean = true): Drawable? {
-        val plain = bar.radius == SQUARE && bar.inset == NO_INSET && c.fill == null
+        val radius = c.radius ?: bar.radius
+        val inset = c.inset ?: bar.inset
+        val plain = radius == SQUARE && inset == NO_INSET && c.fill == null
         if (plain) return if (pressable) pressHighlightDrawable(c.pressed.value) else null
-        fun shape(color: Argb) = inset(context, bar.inset, shape(context, bar.radius, color))
+        fun shape(color: Argb) = inset(context, inset, shape(context, radius, color))
         if (!pressable) return c.fill?.let(::shape)
         return StateListDrawable().apply {
             addState(PRESSED, LayerDrawable(listOfNotNull(c.fill?.let(::shape), shape(c.pressed)).toTypedArray()))

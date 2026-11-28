@@ -80,7 +80,8 @@ class PagedCandidatesUi(
             when (holder) {
                 is UiHolder.Candidate -> {
                     val candidate = data.candidates[position]
-                    holder.ui.update(candidate, active = position == data.cursorIndex, first = position == 0)
+                    // the first is what space commits: the cursor's, already drawn selected
+                    holder.ui.update(candidate, active = position == data.cursorIndex, first = position == data.cursorIndex)
                     holder.ui.root.setOnClickListener {
                         onCandidateClick.invoke(position, candidate.text)
                     }
