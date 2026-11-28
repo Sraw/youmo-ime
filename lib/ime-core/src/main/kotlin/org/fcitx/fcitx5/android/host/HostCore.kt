@@ -591,7 +591,7 @@ class HostCore(
             return
         }
         if (!list.bulk) {
-            emit(HostEvent.Candidates(list.size, (0 until list.size).mapNotNull { i -> list.candidate(i)?.let { entry(ic, "", it) } }, list.predicting, list.lead))
+            emit(HostEvent.Candidates(list.size, (0 until list.size).mapNotNull { i -> list.candidate(i)?.let { entry(ic, "", it) } }, list.predicting, list.lead, list.leadIn))
             return
         }
         var total = list.totalSize
@@ -605,7 +605,7 @@ class HostCore(
             }
             out += entry(ic, "", word)
         }
-        emit(HostEvent.Candidates(total, out, list.predicting, list.lead))
+        emit(HostEvent.Candidates(total, out, list.predicting, list.lead, list.leadIn))
     }
 
     // 候选词注音's readings kept while each code point still has one (a rewritten phrase gets none)

@@ -14,10 +14,13 @@ import org.fcitx.fcitx5.android.scene.theme.Radius
 import org.fcitx.fcitx5.android.scene.theme.Selector
 import org.fcitx.fcitx5.android.scene.theme.Theme
 import org.fcitx.fcitx5.android.scene.theme.Value
+import kotlin.math.pow
+import kotlin.math.roundToInt
 
 /**
  * The candidate bar and the expanded candidates as the theme has them: the app's views draw them, so the engine works out
- * only what they look like. What a theme does not set is what the app drew before (theme 3.0's colours).
+ * only what they look like. What a theme does not set is what the app drew before (theme 3.0's colours), but for the
+ * first candidate's block ([firstFill]), the one space commits.
  */
 data class BarLook(
     val base: Base?,
@@ -60,19 +63,33 @@ data class BarLook(
     }
 
     companion object {
-        fun of(cascades: Cascades, scenes: Set<String>): BarLook {
+        /** [block]: the first candidate a block where the theme sets it no fill (首选加底色). */
+        fun of(cascades: Cascades, scenes: Set<String>, block: Boolean = true): BarLook {
             val c = cascades.of(scenes)
             val theme = cascades.theme
             val v = c.of(CANDIDATE)
+            val radius = (v["radius"] as? Value.OfRadius)?.radius ?: SQUARE
+            val inset = (v["inset"] as? Value.OfInset)?.inset ?: NO_INSET
+            val base = base(c.of(BAR)["fill"], theme)
+            // a transparent or translucent bar: the keyboard's fill shows through (a picture's taken as its colour)
+            val ground = solid(c.of(KEYBOARD)["fill"], theme, null) ?: variable(theme, BACKGROUND)
+            val behind = when (base) {
+                is Base.Solid -> over(base.color, ground)
+                is Base.Picture -> over(base.fallback, ground)
+                null -> ground
+            }
             fun item(first: Boolean, selected: Boolean) = item(c, theme, first, selected)
+            val plain = item(first = false, selected = false)
+            val first = item(first = true, selected = false)
+            val firstFilled = "fill" in c.of(Selector.Target(CANDIDATE.widget, states = setOf(FIRST)))
             return BarLook(
-                base = base(c.of(BAR)["fill"], theme),
-                plain = item(first = false, selected = false),
-                first = item(first = true, selected = false),
+                base = base,
+                plain = plain,
+                first = if (block && !firstFilled) blocked(first, variable(theme, ACCENT), behind, plain.color, radius, inset) else first,
                 selected = item(first = false, selected = true),
                 firstSelected = item(first = true, selected = true),
-                radius = (v["radius"] as? Value.OfRadius)?.radius ?: Radius(List(CORNERS) { 0.0 }),
-                inset = (v["inset"] as? Value.OfInset)?.inset ?: Inset(0.0, 0.0, 0.0, 0.0),
+                radius = radius,
+                inset = inset,
                 padding = (v["padding"] as? Value.OfInset)?.inset,
                 gapDp = (v["gap"] as? Value.Number)?.number ?: 0.0,
                 labelStyle = (v["label-style"] as? Value.Word)?.word?.let(LabelStyle::of),
@@ -82,6 +99,44 @@ data class BarLook(
                 preedit = preedit(c, theme),
                 toolbar = toolbar(c, theme),
             )
+        }
+
+        /**
+         * [look] with the block 首选加底色 draws: the accent's tint, else the candidates' text colour's ([ink]), each made
+         * lighter till [look]'s words on it read no worse than 3:1 (or than on the bar, where that was already lower) and
+         * the block is still seen against what is [behind] the bar; none where no tint does both. The plain words'
+         * colour, not the first's: a theme's highlight colour is often near its bar's. A bar of square, uninset
+         * candidates has it rounded and inset, else in the candidates' shape.
+         */
+        fun blocked(look: CandidateLook, accent: Argb, behind: Argb, ink: Argb, radius: Radius = SQUARE, inset: Inset = NO_INSET): CandidateLook {
+            val floor = minOf(READ, contrast(look.color, behind))
+            val fill = listOf(accent to ACCENT_TINT, ink to TEXT_TINT).asSequence()
+                .flatMap { (c, alpha) -> LIGHTER.asSequence().map { tint(c, alpha * it) } }
+                .firstOrNull { t -> over(t, behind).let { on -> contrast(on, behind) >= SEEN && contrast(look.color, on) >= floor } }
+                ?: return look
+            val plain = radius == SQUARE && inset == NO_INSET
+            return look.copy(fill = fill, radius = if (plain) BLOCK_RADIUS else null, inset = if (plain) BLOCK_INSET else null)
+        }
+
+        private fun tint(c: Argb, alpha: Double) = Argb.of((c.alpha * alpha).roundToInt(), c.red, c.green, c.blue)
+
+        /** [top] over an opaque [under], as drawn: a translucent bar over the keyboard. */
+        fun over(top: Argb, under: Argb): Argb {
+            val a = top.alpha / BYTE
+            fun mix(t: Int, u: Int) = (t * a + u * (1 - a)).roundToInt()
+            return Argb.of(OPAQUE, mix(top.red, under.red), mix(top.green, under.green), mix(top.blue, under.blue))
+        }
+
+        // WCAG's ratio of relative luminances
+        private fun contrast(a: Argb, b: Argb): Double {
+            val la = luminance(a)
+            val lb = luminance(b)
+            return (maxOf(la, lb) + FLARE) / (minOf(la, lb) + FLARE)
+        }
+
+        private fun luminance(c: Argb): Double {
+            fun lin(v: Int) = (v / BYTE).let { if (it <= SRGB_KNEE) it / SRGB_SLOPE else ((it + SRGB_OFFSET) / (1 + SRGB_OFFSET)).pow(SRGB_GAMMA) }
+            return LUMA_R * lin(c.red) + LUMA_G * lin(c.green) + LUMA_B * lin(c.blue)
         }
 
         private fun preedit(c: Cascade, theme: Theme): PreeditLook {
@@ -150,6 +205,33 @@ data class BarLook(
         private fun variable(theme: Theme, name: String): Argb = theme.colors[name] ?: Argb.TRANSPARENT
 
         private const val CORNERS = 4
+        private val SQUARE = Radius(List(CORNERS) { 0.0 })
+        private val NO_INSET = Inset(0.0, 0.0, 0.0, 0.0)
+
+        /** The block's shape on a bar whose candidates have none of their own. */
+        val BLOCK_RADIUS = Radius(List(CORNERS) { 8.0 })
+        val BLOCK_INSET = Inset(5.0, 1.0, 5.0, 1.0)
+        private const val ACCENT_TINT = 0.28
+        private const val TEXT_TINT = 0.14
+
+        // the accent's tint seen against the bar (deep-blue's accent on its blue is not: 1.197)
+        private const val SEEN = 1.2
+
+        // the words on the block: WCAG's floor for large text, the candidates' size
+        private const val READ = 3.0
+
+        // each tint's alpha tried in turn, then lighter
+        private val LIGHTER = listOf(1.0, 0.8, 0.6)
+        private const val BYTE = 255.0
+        private const val OPAQUE = 255
+        private const val FLARE = 0.05
+        private const val SRGB_KNEE = 0.04045
+        private const val SRGB_SLOPE = 12.92
+        private const val SRGB_OFFSET = 0.055
+        private const val SRGB_GAMMA = 2.4
+        private const val LUMA_R = 0.2126
+        private const val LUMA_G = 0.7152
+        private const val LUMA_B = 0.0722
         private const val FULL = 100.0
         private const val FIRST = "first"
         private const val SELECTED = "selected"
@@ -167,17 +249,20 @@ data class BarLook(
         private const val KEY_TEXT = "keyText"
         private const val TOOLBAR_ICON = "toolbarIcon"
         private const val ACCENT = "accentKey"
+        private const val BACKGROUND = "background"
         private val PREEDIT = Selector.Target("preedit")
         private val TOOLBAR = Selector.Target("toolbar")
         private val CANDIDATE = Selector.Target("candidate")
         private val BAR = Selector.Target("bar")
         private val DIVIDER = Selector.Target("candidates-divider")
         private val PANEL = Selector.Target("candidates-panel")
+        private val KEYBOARD = Selector.Target("keyboard")
 
         private val KEYBOARD_PANEL = Selector.Target("panel")
     }
 }
 
+/** [radius], [inset]: its block's own shape (首选加底色's), null: the bar's [BarLook.radius] and [BarLook.inset]. */
 data class CandidateLook(
     val fill: Argb?,
     val pressed: Argb,
@@ -186,6 +271,8 @@ data class CandidateLook(
     val commentColor: Argb,
     val font: String?,
     val weight: Int?,
+    val radius: Radius? = null,
+    val inset: Inset? = null,
 )
 
 /** [underline] null: the text's own (UnderlineSpan). */

@@ -132,6 +132,11 @@
         <item>字太小</item>
         <item>字體大小</item>
     </string-array>
+    <string-array name="kw_candidate_first_block">
+        <item>高亮</item>
+        <item>第一個候選</item>
+        <item>首選顏色</item>
+    </string-array>
     <string-array name="kw_typos">
         <item>按錯</item>
         <item>拼錯</item>

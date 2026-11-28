@@ -34,7 +34,7 @@ sealed class HostEvent {
     }
 
     /** `updateCandidatesBulk`'s first 16; [predicting]: 联想's with nothing typed, the bar shows its ×; [lead]: drawn as the first, -1 none. */
-    data class Candidates(val total: Int, val candidates: List<CandidateEntry>, val predicting: Boolean = false, val lead: Int = 0) : HostEvent() {
+    data class Candidates(val total: Int, val candidates: List<CandidateEntry>, val predicting: Boolean = false, val lead: Int = 0, val leadIn: Long = 0) : HostEvent() {
         companion object {
             val EMPTY = Candidates(0, emptyList())
         }
