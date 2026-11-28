@@ -10,12 +10,16 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.os.SystemClock
 import android.view.View
+import androidx.annotation.VisibleForTesting
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.sin
 
-/** Drawn a frame at a time while shown, nothing otherwise. */
+/**
+ * Stepped about 30 times a second while shown, drawn only when a bar has moved: where the GPU has no partial
+ * updates each frame redraws the whole keyboard window, at 60 Hz more CPU than the recognizer.
+ */
 class VoiceWaveView(context: Context) : View(context) {
 
     var color: Int
@@ -28,7 +32,7 @@ class VoiceWaveView(context: Context) : View(context) {
     var active = false
         set(value) {
             field = value
-            if (value) postInvalidateOnAnimation()
+            if (value) step()
         }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -36,38 +40,80 @@ class VoiceWaveView(context: Context) : View(context) {
 
     private var target = 0f
     private var shown = 0f
-    // the easing by the time gone, not the frame (a 120 Hz screen's twice as many)
+    // the easing by the time gone, not the frame
     private var lastFrame = 0L
 
     private val shape = FloatArray(BARS) { i -> 1f - 0.55f * abs(i - (BARS - 1) / 2f) / ((BARS - 1) / 2f) }
+
+    // each bar's height in px as drawn: quiet, they are dots of the bar's width that do not move
+    private val drawn = FloatArray(BARS)
+    private val next = FloatArray(BARS)
+    private var stepping = false
+    private val tick = Runnable {
+        stepping = false
+        frame()
+    }
+
+    @VisibleForTesting
+    internal var redraws = 0
+        private set
 
     fun level(level: Float) {
         target = level.coerceIn(0f, 1f)
     }
 
-    override fun onDraw(canvas: Canvas) {
+    private fun step() {
+        if (stepping) return
+        stepping = true
+        postOnAnimationDelayed(tick, GAP_MS)
+    }
+
+    private fun frame() {
         val now = SystemClock.uptimeMillis()
         val t = now / 1000f
         val frames = if (lastFrame == 0L) 1f else ((now - lastFrame) / FRAME_MS).coerceIn(0f, MAX_FRAMES)
         lastFrame = now
         shown += ((if (active) target else 0f) - shown) * (1f - (1f - EASE).pow(frames))
         val bar = width / (BARS * 2f - 1f)
-        val mid = height / 2f
+        var moved = false
         for (i in 0 until BARS) {
             val wave = (sin(2 * PI * (t * (SWELL_HZ + shown * TALK_HZ) - i * PHASE)).toFloat() + 1f) / 2f
             val rest = REST * (0.6f + 0.4f * wave)
-            val h = (rest + shape[i] * shown * (0.55f + 0.45f * wave)).coerceAtMost(1f) * height
+            val h = maxOf((rest + shape[i] * shown * (0.55f + 0.45f * wave)).coerceAtMost(1f) * height, bar)
+            if (abs(h - drawn[i]) >= STILL_PX) moved = true
+            next[i] = h
+        }
+        if (moved) {
+            next.copyInto(drawn)
+            redraws++
+            invalidate()
+        }
+        if (isShown && (active || shown > SETTLED)) step()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        drawn.fill(w / (BARS * 2f - 1f))
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val bar = width / (BARS * 2f - 1f)
+        val mid = height / 2f
+        for (i in 0 until BARS) {
             val x = i * bar * 2f
-            rect.set(x, mid - maxOf(h, bar) / 2f, x + bar, mid + maxOf(h, bar) / 2f)
+            rect.set(x, mid - drawn[i] / 2f, x + bar, mid + drawn[i] / 2f)
             canvas.drawRoundRect(rect, bar / 2f, bar / 2f, paint)
         }
-        // at rest, no frame drawn for nothing
-        if (isShown && (active || shown > SETTLED)) postInvalidateOnAnimation()
     }
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
-        if (visibility == VISIBLE) postInvalidateOnAnimation()
+        if (visibility == VISIBLE) step()
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        removeCallbacks(tick)
+        stepping = false
     }
 
     companion object {
@@ -76,6 +122,10 @@ class VoiceWaveView(context: Context) : View(context) {
         private const val EASE = 0.25f
         private const val FRAME_MS = 1000f / 60
         private const val MAX_FRAMES = 10f
+        // the vsync after it is 1/30 s on from the last at 60, 90 and 120 Hz: the bars' swell needs no more
+        private const val GAP_MS = 25L
+        // less is not seen
+        private const val STILL_PX = 0.5f
         private const val REST = 0.12f
         private const val SWELL_HZ = 0.6f
         private const val TALK_HZ = 2.4f

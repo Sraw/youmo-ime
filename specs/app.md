@@ -1815,7 +1815,7 @@ colour (not set, the keyboard's at `PanelLooks.MASK_ALPHA`), its frosted glass (
 box blurs of the radius, as the picture's, on the keys taken 2 to 8 times smaller, under 4 px a little more; 0, none, the keys plain
 under the colour; not set, the glass of before), the microphone's bubble and bars (the accent colour at
 `MIC_ALPHA`, and whole). The glass is one picture of the keys taken once on every API: RenderEffect is API 31's
-and blurs a view's own drawing, not what is under it. The ink written over the letters is the
+and blurs a view's own drawing, not what is under it. The bars (`VoiceWaveView`) step on the vsync about 30 times a second and are drawn only when one moves half a pixel (quiet, they are dots that do not change): where the GPU has no partial updates each frame redraws the keyboard's whole window, at 60 a second more RenderThread CPU than the recognizer's. The ink written over the letters is the
 style of 0.6.0's handwriting pad (`handwriting/pad`'s `ink-color`, `ink-width` 1–8 dp; `ScenePanels`, the board itself
 gone, its other rules and layout warned of as doing nothing): its colour where it stands out from the letter keys
 3:1 (`HandwritingMode.inkColor`), else the keys' text; 3.5 dp unset. `grid` / `grid-color` are warned of as doing nothing.
