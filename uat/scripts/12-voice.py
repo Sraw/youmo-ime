@@ -922,3 +922,18 @@ def vo64(d):
     check(plain(t).startswith("今天") and plain(t).endswith("很好"), f"没听全：「{t}」")
     check("天气" not in t, f"屏蔽「天气」后说「今天天气很好」，框里「{t}」")
     return f"框里「{t}」"
+
+
+# the room through the enhanced pack's tap; its blocks are asked the base VAD's flags, as VO-09's segments
+@case("VO-71", base="B0-语音", mutates="learn", needs=FUN)
+def vo71(d):
+    d.sh("logcat -c")
+    tap_mic(d)
+    d.say("room-long")
+    voice = d.screen().find(desc="语音输入", where="ime")
+    check(voice, "播完时工具栏上没有麦克风")
+    d.tap(voice.c, 0.1)
+    t = mask_gone(d, timeout=20)
+    check(plain(t) == "", f"点麦克风后一直播底噪（约 -60 dBFS），框里「{t}」")
+    line = fun_timing(d)
+    return f"底噪 10 s：不上屏；{line.split('voice timing: ')[-1][:80] if line else '没有 voice timing 行'}"

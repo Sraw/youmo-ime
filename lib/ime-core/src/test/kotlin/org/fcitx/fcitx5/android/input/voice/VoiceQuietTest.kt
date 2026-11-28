@@ -34,14 +34,13 @@ class VoiceQuietTest {
             assertEquals(f[0], f[4] == "1", keeps)
             f[0].substringBefore('#') to keeps
         }
-        // the room's 「I'm sorry.」 goes
-        for (room in listOf("white-66", "pink-60")) assertFalse(room, got.getValue(room))
-        // speech of every kind stays: soft Chinese, soft English over the room, a lone word at a normal level
-        for (speech in listOf("loud-english", "ok", "no", "yes", "hi", "soft-english-over-room", "q44-in-room", "soft-chinese")) {
+        // the room's 「I'm sorry.」 goes, a fan's 30 dB down too (silero v4 called it speech), a loud noise's 「我觉得」
+        for (room in listOf("white-66", "pink-60", "fan", "noise-26")) assertFalse(room, got.getValue(room))
+        // speech of every kind stays: soft Chinese, soft English over the room, a lone word at a normal level, and
+        // soft Chinese in a room silero hears nothing in (zouba-q44-room)
+        for (speech in listOf("loud-english", "ok", "no", "yes", "hi", "soft-english-over-room", "q44-in-room", "zouba-q44-room", "soft-chinese")) {
             assertTrue(speech, got.getValue(speech))
         }
-        // a known leak: a fan 30 dB down is loud and voiced, its 「I'm sorry.」 typed
-        assertTrue(got.getValue("fan"))
     }
 
     @Test
@@ -50,15 +49,71 @@ class VoiceQuietTest {
         val quiet = VoiceQuiet()
         repeat(90) { quiet.window(window(db(-66.0)), speech = null) }
         assertTrue(quiet.keeps("I'm sorry.", 0, 90L * 512))
+        assertTrue(quiet.keeps("哈哈", 0, 90L * 512))
+        // failed mid-talk: a segment with a window read blind is kept, one before it judged as ever
+        val failed = VoiceQuiet()
+        failed.feed(db(-45.0), 40)
+        repeat(40) { failed.window(window(db(-45.0)), speech = null) }
+        assertFalse(failed.keeps("哈哈", 0, 40L * 512))
+        assertTrue(failed.keeps("哈哈", 30L * 512, 50L * 512))
     }
 
     @Test
-    fun aChineseCharacterOrALongerTextIsAlwaysTyped() {
+    fun nothingIsTypedWhereALoudStretchHasNoVoicedWindow() {
+        // the recognizer's 「哈哈」「现在」 in a noise: Chinese or long, the room's all the same
         val quiet = VoiceQuiet()
-        quiet.feed(db(-66.0), 90)
+        quiet.feed(db(-45.0), 90)
+        assertFalse(quiet.keeps("你好", 0, 90L * 512))
+        assertFalse(quiet.keeps("I think this is a whole sentence", 0, 90L * 512))
+        assertFalse(quiet.keeps("I'm sorry.", 0, 90L * 512))
+        // nothing read in the span: nothing heard
+        assertFalse(quiet.keeps("你好", 90L * 512, 100L * 512))
+        assertFalse(VoiceQuiet().keeps("你好", 0, 512))
+    }
+
+    @Test
+    fun aChineseCharacterOrALongerTextNeedsAVoicedWindowOnly() {
+        // speech in a loud room: one voiced window types it, the level unread
+        val quiet = VoiceQuiet()
+        quiet.feed(db(-45.0), 40)
+        quiet.feed(db(-45.0), 1, voiced = true)
+        quiet.feed(db(-45.0), 49)
         assertTrue(quiet.keeps("你好", 0, 90L * 512))
         assertTrue(quiet.keeps("I think this is a whole sentence", 0, 90L * 512))
-        assertFalse(quiet.keeps("I'm sorry.", 0, 90L * 512))
+        // the voiced window in the span, not beside it
+        assertTrue(quiet.keeps("你好", 40L * 512, 41L * 512))
+        assertFalse(quiet.keeps("你好", 0, 40L * 512))
+        assertFalse(quiet.keeps("你好", 41L * 512, 90L * 512))
+        // as soft as the room, voiced: a short Latin phrase is still the room's
+        val soft = VoiceQuiet()
+        soft.feed(db(-66.0), 40)
+        soft.feed(db(-66.0), 1, voiced = true)
+        soft.feed(db(-66.0), 49)
+        assertTrue(soft.keeps("你好", 0, 90L * 512))
+        assertFalse(soft.keeps("I'm sorry.", 0, 90L * 512))
+    }
+
+    @Test
+    fun softTextSileroHearsNothingInIsTypedButAShortLatinPhrase() {
+        // speech 5 dB over a quiet room (VO-32's): silero calls none of it speech
+        val quiet = VoiceQuiet()
+        quiet.feed(db(-62.0), 40)
+        quiet.feed(db(-57.0), 20)
+        quiet.feed(db(-62.0), 20)
+        assertTrue(quiet.keeps("我们走吧。", 0, 80L * 512))
+        assertTrue(quiet.keeps("I think this is a whole sentence", 0, 80L * 512))
+        assertFalse(quiet.keeps("I'm sorry.", 0, 80L * 512))
+        // just under LOUD's -50 typed, at it not
+        val edge = VoiceQuiet()
+        edge.feed(db(-50.5), 10)
+        assertTrue(edge.keeps("你好", 0, 10L * 512))
+        val loud = VoiceQuiet()
+        loud.feed(db(-49.5), 10)
+        assertFalse(loud.keeps("你好", 0, 10L * 512))
+        // fewer than 3 windows with sound: nothing to tell it by
+        val short = VoiceQuiet()
+        short.feed(db(-60.0), 5)
+        assertFalse(short.keeps("你好", 3L * 512, 5L * 512))
     }
 
     @Test

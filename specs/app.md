@@ -2164,7 +2164,7 @@ resets it and ends the engine's window.
 ### Voice: streaming, the segments and the polish
 
 - One `OnlineRecognizer` (sherpa-onnx's streaming zipformer transducer, chunk 1920 ms, modified beam search 16,
-  n-best) decodes as the audio comes; no VAD cuts the segments (silero only says whether a short Latin segment was speech, **Quiet** below). Its endpoint rules (2.4 s of silence before
+  n-best) decodes as the audio comes; no VAD cuts the segments (silero only says whether a segment was speech, **Quiet** below). Its endpoint rules (2.4 s of silence before
   anything, 1.2 s after something (set in `VoiceEngine.config()`; the Kotlin API's default is 1.4 s), 20 s at most) close a segment: `VoiceEngine.choose` picks its text among the
   n-best (`VoiceChoice`, the pinyin engine's model), and the stream is reset. The user's blocked words are in the
   search graph (`createStream(hotwords, blocked)`), not searched again. A hotword begun but not finished where a
@@ -2273,7 +2273,8 @@ resets it and ends the engine's window.
 With the `fun` voice pack, `VoiceEngine.Models.Fun` holds one `FunAsr` (3 threads, on the fastest cores by
 `cpuinfo_max_freq` through `FunCores.pick`; both weights repacked), let go on `TRIM_MEMORY_RUNNING_LOW` when no talk holds
 it. `VoiceListener.funAsr` runs a talk as ime-core's `FunTalk`: the capture thread sends each window with silero's odds
-(a second VAD, `VoiceEngine.takeOddsVad`; without one, or once it fails, all is speech); a feeder hands them to
+(a second instance of the APK's v5, `VoiceEngine.takeOddsVad`; without one, or once it fails, all is speech; `FunCutter`
+cuts at `FunConfig.threshold` 0.3, the base VAD's threshold too); a feeder hands them to
 `FunTalk.heard` and releases it when the audio ends; `FunTalk.work` runs on `FunEngine.thread`, one native context for
 every talk, so `close()` cancels the talk rather than leaving the thread waiting. What it tells (`Out.live`, `Out.closed`)
 goes through a channel to the decoder, where the user's words (`VoiceChoice.Talk`, the 「总是换」 ones only:
@@ -2390,14 +2391,32 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   `VoiceQuiet`, fed by the capture thread, is handed in.
   The gain lifts a quiet room 20 dB and the recognizer reads the lifted floor (a fan, traffic, plain
   zeroes) as a short English phrase, 「I'm sorry.」 in 118 of 126 such results measured (a OnePlus 6T at
-  −66 dBFS typed 「I'm sory」, 2026-11-06; an emulator's silent microphone 「H」「I'm」). A segment with a
-  Chinese character, or of more than 12 letters, is typed as before; a short Latin one only if its
-  windows are loud (3rd loudest −50 dBFS or louder, or 8 dB over the talk's 10th-percentile floor;
-  raw windows before the gain; all-zero ones, ones under −100 dBFS (digital silence: the UAT clip
-  microphone's sparse ±1 between clips is −111, and would put the floor 50 dB under the room) and the
-  first 3 with sound left out) **and** silero VAD
-  (threshold 0.2, on the gained samples, its flag read each window; its segments unused) heard speech
-  in them. No VAD (its model failing to load): everything is typed (`VoiceOpening`). The VAD is
+  −66 dBFS typed 「I'm sory」, 2026-11-06; an emulator's silent microphone 「H」「I'm」), and a louder
+  noise as anything (「哈哈」「现在」). A segment is typed if silero VAD heard speech in one of its
+  windows at least (v5 in the APK, `vad/silero_vad_v5.onnx`, threshold 0.3, on the gained samples, its
+  flag `isSpeechDetected` read each window: 0.25 s of speech before it says so; its segments unused);
+  a short Latin one (12 letters or fewer, no Chinese) only if its windows are loud as well (3rd
+  loudest −50 dBFS or louder, or 8 dB over the talk's 10th-percentile floor; raw windows before the
+  gain; all-zero ones, ones under −100 dBFS (digital silence: the UAT clip microphone's sparse ±1
+  between clips is −111, and would put the floor 50 dB under the room) and the first 3 with sound
+  left out). A segment silero heard no speech in is typed only if soft: not a short Latin phrase, and
+  its 3rd loudest window under −50 dBFS (`LOUD`). v5 does not hear speech that soft over a room
+  (VO-32's clips, 5 dB over a −62 room, after the talk's first silence: no window at 0.1 to 0.3; v4 at
+  0.2 heard 61 of 79), and the noises it read as Chinese were −38 dBFS and louder (noise-eval's
+  noiseonly, VoiceQuietTest's `noise-26`). No VAD (its model failing to load, or a window it failed on
+  in the segment): everything is typed (`VoiceOpening`). The enhanced pack's blocks and live text are asked the same
+  (`FunTalk`), on this first instance's flags, not the cuts' odds: a block of speech under the flag's
+  0.25 s (the cutter begins at 0.256 s, and at the release with less) is not typed.
+
+  The VAD for any text (0.7.0; before, silero v4 at 0.2 and the rule for short Latin only) was measured
+  by `dev/design/070-doubao-voice/noise-eval/scripts/xasr_quiet.py` (the app's X-ASR, its endpoints and
+  segment spans, the rule in Python): 28 talks of pure noise typed 7 (5 「I'm sorry.」, 「哈哈」, 「现在」)
+  and now 0; on 150 sentences clean, 30/40 dB softer, in tap water, pink and car noise down to 0 dB no
+  sentence was lost and CER stayed or fell (clean 6.31 → 6.12%), with the soft exemption or without; VO-32's
+  four clips after 0, 1 and 3 s of silence lost 5 of 12 without it, 0 with it. The same rule on v4 lost whole
+  sentences (14 at tap water 0 dB with threshold 0.5), so it goes only with v5. v5 at 0.2, 0.3 and 0.5
+  measured the same there. The rows below are 0.6's, on v4 at 0.2.
+  The VAD is
   taken after `startRecording()` (the record's 2 s buffer holds the first words meanwhile), a spare
   made beside the models' load and kept from opening to opening (`VoiceSpare`), let go with them;
   debug builds log its time per window (`voice capture:` vadMeanUs, vadMostUs).
