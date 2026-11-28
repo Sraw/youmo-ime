@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.pet
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.pet.PetPlacement.Above
 import org.fcitx.fcitx5.android.input.pet.PetPlacement.BarEnd
+import org.fcitx.fcitx5.android.input.pet.PetPlacement.Dock
 import org.fcitx.fcitx5.android.input.pet.PetPlacement.Spot
 import org.fcitx.fcitx5.android.input.pet.PetPlacement.Theme
 import org.junit.Assert.assertEquals
@@ -15,15 +16,19 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** At 3 px a dp: a 56 dp pet is 168 px, sinking at most 96 px; the keyboard's top at 1500 of a 2340 px high portrait screen. */
+/**
+ * At 3 px a dp: a 56 dp pet is 168 px, sinking at most 96 px; the keyboard's top at 1500 of a 2340 px high portrait screen,
+ * the bar's end buttons 120 px wide.
+ */
 class PetPlacementTest {
 
     private val keys = Box(0, 1500, 1080, 2340)
     private val roomTop = 80
     private val size = 168
     private val sink = 96
-    private fun place(theme: Theme = Theme(false, 0, 0), spot: Spot? = null, keys: Box = this.keys, roomTop: Int = this.roomTop, ltr: Boolean = true, allowed: Boolean = true) =
-        PetPlacement.place(keys, roomTop, size, theme, spot, sink, ltr, allowed)
+    private val dock = Dock(0, 1080, 120, 12)
+    private fun place(theme: Theme = Theme(false, 0, 0), spot: Spot? = null, keys: Box = this.keys, roomTop: Int = this.roomTop, ltr: Boolean = true, dock: Dock = this.dock) =
+        PetPlacement.place(keys, roomTop, size, theme, spot, sink, ltr, dock)
 
     @Test
     fun theThemesEndsAndSink() {
@@ -31,11 +36,25 @@ class PetPlacementTest {
         assertEquals(Above(24, 1332, 0, null), place(Theme(true, 24, 0)))
         // right to left: start is the right
         assertEquals(Above(888, 1332, 0, null), place(Theme(true, 24, 0), ltr = false))
-        // sunk: the feet in the bar, which leaves it room on its side
-        assertEquals(Above(912, 1428, 96, false), place(Theme(false, 0, 96)))
-        assertEquals(Above(0, 1428, 96, true), place(Theme(true, 0, 200)))
+        // sunk: the feet in the bar, just inside its end button, the words leaving it room on its side
+        assertEquals(Above(786, 1428, 96, false), place(Theme(false, 0, 96)))
+        assertEquals(Above(126, 1428, 96, true), place(Theme(true, 0, 200)))
         // pushed past the keys' edge: kept on them
         assertEquals(Above(0, 1332, 0, null), place(Theme(true, -96, 0)))
+    }
+
+    @Test
+    fun sunkWhereverItWasItStandsInsideTheEndButton() {
+        // 16 dp in from the end, or dragged short of it: the same place, so the words' room is its own width
+        assertEquals(Above(786, 1404, 72, false), place(Theme(false, 48, 72)))
+        assertEquals(Above(786, 1380, 48, false), place(spot = Spot(0.9, -0.5)))
+        assertEquals(Above(126, 1380, 48, true), place(spot = Spot(0.1, -0.5)))
+        // right to left, the theme's end is the left
+        assertEquals(Above(126, 1428, 96, true), place(Theme(false, 0, 96), ltr = false))
+        // one-handed: the bar wider than the keys, the pet by the bar's own end
+        assertEquals(Above(786, 1428, 96, false), place(Theme(false, 0, 96), keys = Box(240, 1500, 900, 2340)))
+        // a bar too narrow for both ends' buttons and the pet: it stands on the keys
+        assertEquals(Above(912, 1332, 0, null), place(Theme(false, 0, 96), dock = Dock(0, 590, 120, 12)))
     }
 
     @Test
@@ -54,7 +73,6 @@ class PetPlacementTest {
         assertEquals(BarEnd(true), place(Theme(true, 0, 0), keys = land, roomTop = 0))
         // sunk, it sticks out less: 72 dp × 4 fits in 161
         assertTrue(place(Theme(false, 0, 96), keys = land, roomTop = 0) is Above)
-        assertEquals(BarEnd(false), place(allowed = false))
         // a dragged one by its half
         assertEquals(BarEnd(true), place(spot = Spot(0.3, 0.5), keys = land, roomTop = 0))
         assertEquals(BarEnd(false), place(spot = Spot(0.5, 0.5), keys = land, roomTop = 0))
@@ -68,7 +86,7 @@ class PetPlacementTest {
         // the top of the room: 1500 − 80 − 168 = 1252 px up at most
         assertEquals(Above(0, 80, 0, null), place(spot = Spot(0.0, 1.0)))
         assertEquals(Above(912, 706, 0, null), place(spot = Spot(1.0, 0.5)))
-        assertEquals(Above(912, 1428, 96, false), place(spot = Spot(1.0, -1.0)))
+        assertEquals(Above(786, 1428, 96, false), place(spot = Spot(1.0, -1.0)))
         // sinking only at the ends
         assertEquals(Above(456, 1332, 0, null), place(spot = Spot(0.5, -1.0)))
         // a taller keyboard since: clamped under the status bar, the share kept

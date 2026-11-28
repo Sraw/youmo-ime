@@ -23,4 +23,13 @@
     <string name="pet_spots_reset_summary">Where you dragged it, in each position (portrait or landscape, docked or floating), forgotten</string>
     <string name="pet_spots_reset_done">The pet is back where the theme has it</string>
     <string name="pet_actions_card_edited">%1$s, gestures set: %2$d</string>
+    <string name="pet_a11y_place">%1$s, %2$s</string>
+    <string name="pet_a11y_left">at the left end</string>
+    <string name="pet_a11y_right">at the right end</string>
+    <string name="pet_a11y_across">%1$d%% from the left</string>
+    <string name="pet_a11y_standing">standing on the keyboard</string>
+    <string name="pet_a11y_sunk">sunk into the bar</string>
+    <string name="pet_a11y_up">%1$d%% up</string>
+    <string name="pet_a11y_edge">At the edge: %1$s</string>
+    <string name="pet_actions_newer">A newer version set these gestures: this one cannot change them</string>
 </resources>

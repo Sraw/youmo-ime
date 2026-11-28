@@ -759,8 +759,20 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         PreferenceManager.getDefaultSharedPreferences(appContext.createDeviceProtectedStorageContext()).edit { putString(SCROLL_LISTS, value) }
     }
 
-    /** Unlocked: the device-protected copy of [Internal.scrollLists] kept as it is changed, for a restart before the next unlock. */
-    fun followScrollListsInDeviceEncryptedStorage() = internal.scrollLists.registerOnChangeListener(scrollListsFollowed)
+    // a pet dragged on the keyboard, likewise
+    @Keep
+    private val petSpotsFollowed = ManagedPreference.OnChangeListener<String> { _, value ->
+        PreferenceManager.getDefaultSharedPreferences(appContext.createDeviceProtectedStorageContext()).edit { putString(PET_SPOTS, value) }
+    }
+
+    /**
+     * Unlocked: the device-protected copies of [Internal.scrollLists] and [Internal.petSpots] kept as they are changed on
+     * the keyboard, for a restart before the next unlock.
+     */
+    fun followKeyboardEditsInDeviceEncryptedStorage() {
+        internal.scrollLists.registerOnChangeListener(scrollListsFollowed)
+        internal.petSpots.registerOnChangeListener(petSpotsFollowed)
+    }
 
     fun syncToDeviceEncryptedStorage() {
         val ctx = appContext.createDeviceProtectedStorageContext()

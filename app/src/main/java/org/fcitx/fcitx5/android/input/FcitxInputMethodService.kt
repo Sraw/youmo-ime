@@ -162,7 +162,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         // the same field keeps its floating cursor and drag
         if (!isVirtualKeyboard && cursorField !== startedWith) forgetCursor()
-        val monitoring = currentInputConnection?.monitorCursorAnchor(!isVirtualKeyboard || inputView?.abovePet != null) == true
+        val pet = isVirtualKeyboard && inputView?.abovePet?.followsCursor == true
+        val monitoring = currentInputConnection?.monitorCursorAnchor(!isVirtualKeyboard || pet, insertionOnly = pet) == true
         // a field that reports no cursor gets the corner, not the last field's anchor
         if (!isVirtualKeyboard && !monitoring) anchorToCorner()
         if (isVirtualKeyboard) {
@@ -1480,8 +1481,6 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (virtual) {
             // onStartInputView always follows onStartInput: editorInfo and capFlags are up to date
             inputView?.startInput(info, capabilityFlags)
-            // a pet standing above fades over the cursor
-            if (inputView?.abovePet != null) currentInputConnection?.monitorCursorAnchor()
         } else {
             // a WebView restarted after an edit keeps its cursor and drag
             if (!restarting) forgetCursor()
@@ -1553,6 +1552,11 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         if (inputDeviceMgr.isVirtualKeyboard) return petCursor(info)
         candidatesView?.updateCursorAnchor(info, decorLocation, contentSize)
+    }
+
+    /** A pet standing above, shown, fades over the text's cursor: with the keys on screen nothing else reads it. */
+    fun petFollowsCursor(on: Boolean) {
+        if (inputDeviceMgr.isVirtualKeyboard) currentInputConnection?.monitorCursorAnchor(on, insertionOnly = true)
     }
 
     private val petCursorPoints = FloatArray(4)

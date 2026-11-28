@@ -11,8 +11,8 @@ import kotlin.math.roundToInt
 
 /**
  * A pet standing on the keyboard's top edge (`place="above"`), in window px: where the theme or the user's drag puts it,
- * clamped into the room above; the bar's end where that room is short. Sinking into the bar only at the two ends,
- * where the bar can leave it the width.
+ * clamped into the room above; the bar's end where that room is short. Sinking into the bar only at the two ends, where
+ * it stands just inside the bar's end buttons and the words between give it the width.
  */
 object PetPlacement {
 
@@ -28,6 +28,20 @@ object PetPlacement {
 
     sealed interface Place
 
+    /**
+     * The bar in the window, [left] to [right], and the width of its end buttons' [slot] (⌄, the menu key): they stay where
+     * they are, a pet in the bar stands inside them, [gap] apart from them and from the words.
+     */
+    data class Dock(val left: Int, val right: Int, val slot: Int, val gap: Int) {
+        /** The left of a box [width] wide in the bar at its left end or right one. */
+        fun leftOf(width: Int, atLeft: Boolean): Int = if (atLeft) left + slot + gap / 2 else right - slot - gap / 2 - width
+
+        /** What the words between give a box [width] wide there. */
+        fun room(width: Int): Int = width + gap
+
+        fun fits(width: Int): Boolean = right - left >= 2 * (slot + room(width))
+    }
+
     /** Its box's top-left; sunk [sink] px into the bar, which then leaves it the room on the left ([roomLeft]) or right. */
     data class Above(val left: Int, val top: Int, val sink: Int, val roomLeft: Boolean?) : Place
 
@@ -36,11 +50,11 @@ object PetPlacement {
 
     /**
      * Over [keys] (its left and right the keys' column, its top the keyboard's top edge as drawn), the room's top at
-     * [roomTop]; a box of [size], sinking at most [sinkMax]. [allowed]: the user lets a pet stand there.
+     * [roomTop]; a box of [size], sinking at most [sinkMax], into the bar where [dock] says.
      */
-    fun place(keys: Box, roomTop: Int, size: Int, theme: Theme, spot: Spot?, sinkMax: Int, ltr: Boolean, allowed: Boolean = true): Place {
+    fun place(keys: Box, roomTop: Int, size: Int, theme: Theme, spot: Spot?, sinkMax: Int, ltr: Boolean, dock: Dock): Place {
         val themeLeft = theme.start == ltr
-        val left: Int
+        var left: Int
         var sink: Int
         var up = 0
         if (spot == null) {
@@ -51,11 +65,13 @@ object PetPlacement {
             sink = if (spot.y < 0) (-spot.y.coerceAtLeast(-1.0) * sinkMax).roundToInt() else 0
             up = if (spot.y > 0) (spot.y.coerceAtMost(1.0) * maxUp(keys, roomTop, size)).roundToInt() else 0
         }
-        if (!atEnd(keys, size, left)) sink = 0
+        if (!atEnd(keys, size, left) || !dock.fits(size)) sink = 0
         val side = if (spot != null) spot.x < HALF else themeLeft
-        if (!allowed || keys.top - roomTop < (size - sink) * PetLimits.ROOM_TIMES) return BarEnd(side)
+        if (keys.top - roomTop < (size - sink) * PetLimits.ROOM_TIMES) return BarEnd(side)
         val top = (keys.top + sink - size - up).coerceAtLeast(roomTop)
+        // where it went, a theme's offset or a drag, would leave it over the end's last word or ⌄
         val roomLeft = if (sink > 0) left + size / 2 < (keys.left + keys.right) / 2 else null
+        if (roomLeft != null) left = dock.leftOf(size, roomLeft)
         return Above(left, top, sink, roomLeft)
     }
 

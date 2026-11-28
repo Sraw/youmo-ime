@@ -11,6 +11,8 @@
     ['tap', '被点了（点、双击、划它时）'], ['drag', '被拖着（长按拖它时；没有就停在当时那一帧）'],
   ];
   const NAMES = STATES.map((s) => s[0]);
+  // touched only standing above: elsewhere offered no row, one there already shown to be taken out
+  const ABOVE_ONLY = ['tap', 'drag'];
   const RESTING = ['idle', 'sleep'];
   // PetMachine's: asleep this long after the last key, a looping sleep this many rounds before it stops
   const SLEEP_MS = 30000;
@@ -344,10 +346,13 @@
     const problems = petProblems(api.lib, lim, { warnings: [] }, d);
     for (const [name, label] of STATES) {
       const s = stateOf(pet, name);
+      const aboveOnly = place !== 'above' && ABOVE_ONLY.includes(name);
+      if (aboveOnly && !s) continue;
       const file = s && get(s, 'sheet');
       const bad = file && problems.find((p) => p.message.includes(' ' + file) && p.message.includes(' ' + name + ' '));
       const status = !s ? '没有' : !d.files[file] ? file + '：缺少文件' : bad ? bad.message : file + '：' + numbers(s, lim).frames + ' 帧';
-      el.append(row(label, h('span', { className: bad || (s && !d.files[file]) ? 'bad' : 'muted', textContent: status }),
+      const said = aboveOnly ? status + '（只有站在键盘上面的宠物会播）' : status;
+      el.append(row(label, h('span', { className: bad || (s && !d.files[file]) ? 'bad' : 'muted', textContent: said }),
         h('button', { type: 'button', textContent: '选帧图…', on: { click: () => pick(name) } }),
         s ? h('button', { type: 'button', textContent: '播放', on: { click: () => play(canvas, api, lim, name) } }) : null,
         s ? h('button', { type: 'button', textContent: '去掉', on: { click: () => api.apply((x) => ops.remove(x, name)) } }) : null));

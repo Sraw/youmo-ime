@@ -186,6 +186,16 @@ class PetReaderTest {
         val p = read(pet("", idle, """<state name="tap" sheet="t.png" frames="3"/>""", """<state name="drag" sheet="d.png" frames="2" loop="true"/>""")).pet!!
         assertEquals(PetState("t.png", 3, 3, 8, false), p.states[PetState.Name.TAP])
         assertEquals(PetState("d.png", 2, 2, 8, true), p.states[PetState.Name.DRAG])
+        // touched only above: elsewhere kept, for the switch that puts an above one at the bar's end, but said
+        val states = arrayOf("""<state name="tap" sheet="t.png" frames="3"/>""", """<state name="drag" sheet="d.png" frames="2" loop="true"/>""")
+        assertEquals(
+            listOf(
+                "<pet>: the state tap plays only on a pet standing above (place=\"above\"), ignored here",
+                "<pet>: the state drag plays only on a pet standing above (place=\"above\"), ignored here",
+            ),
+            warnings(pet("", idle, *states)),
+        )
+        assertEquals(emptyList<String>(), warnings(pet(""" place="above"""", idle, *states)))
     }
 
     @Test

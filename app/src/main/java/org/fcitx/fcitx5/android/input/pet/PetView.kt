@@ -41,6 +41,8 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     // out of the way while a floating keyboard is dragged or scaled, where following it would shake
     private var away = false
     private var lifted = false
+    // being set down: it gets back to its size by itself
+    private var settling = false
     // as dispatched: windowVisibility reads the window, which a view hidden with its parent does not change
     private var windowShown = false
     /** The frame drawn, as [PetMachine.frame] says it. */
@@ -60,6 +62,12 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
 
     /** Told when the frames are in, and with them [hit]. */
     var loaded: (() -> Unit)? = null
+
+    /** Told as it is taken off the window, still on it: what it posted can be taken back then only. */
+    var detached: (() -> Unit)? = null
+
+    /** Over the keys' window, as [show] last said. */
+    val shown: Boolean get() = showing
 
     /** The cells of [hitCellPx] in its box where some frame draws; none till the frames are in. */
     val hit: List<PetHitShape.Cells> get() = frames?.hit.orEmpty()
@@ -91,7 +99,9 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
 
     /** Drawn at [scale] of its box from the top-left, its frames kept as decoded: smaller at the bar's end than above. */
     fun scaled(scale: Float) {
-        if (lifted || scaleX == scale && pivotX == 0f) return
+        // at 1 the pivot does not matter
+        if (lifted || scale == 1f && settling) return
+        if (scaleX == scale && pivotX == 0f) return
         pivotX = 0f
         pivotY = 0f
         scaleX = scale
@@ -105,9 +115,20 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
         pivotX = sizePx / 2f
         pivotY = sizePx.toFloat()
         val s = if (on) LIFT_SCALE else 1f
-        scaleX = s
-        scaleY = s
+        // moved at once: where it is set down is placed right after
         translationY = box.top - if (on) liftPx else 0f
+        // set down over a moment, as a key lets go; picked up at once, under the finger
+        if (!on && KeyMotionSwitch.on(context)) {
+            settling = true
+            animate().scaleX(s).scaleY(s).setDuration(DROP_MS).withEndAction { settling = false }.start()
+        } else {
+            settling = false
+            animate().cancel()
+            // only one not faded is picked up
+            alpha = 1f
+            scaleX = s
+            scaleY = s
+        }
         val m = machine
         if (m != null) {
             if (on) m.lift(SystemClock.uptimeMillis()) else m.drop(SystemClock.uptimeMillis())
@@ -119,7 +140,7 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     /** Faded with the text's cursor under it, so what is typed shows through. */
     fun fade(on: Boolean) {
         val a = if (on) FADED else 1f
-        animate().cancel()
+        // alpha alone: one being set down keeps settling
         if (KeyMotionSwitch.on(context)) animate().alpha(a).setDuration(FADE_MS).start() else alpha = a
     }
 
@@ -167,6 +188,7 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     }
 
     override fun onDetachedFromWindow() {
+        detached?.invoke()
         val prefs = AppPrefs.getInstance().advanced
         KeyMotionSwitch.unlisten(changed)
         prefs.keyboardMotion.unregisterOnChangeListener(prefChanged)
@@ -272,6 +294,7 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     private companion object {
         const val FADED = 0.35f
         const val FADE_MS = 150L
+        const val DROP_MS = 100L
         const val LIFT_SCALE = 1.12f
         const val LIFT_DP = 4f
         const val SHADOW = 0x33000000
