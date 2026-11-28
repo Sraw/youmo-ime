@@ -8,7 +8,8 @@ package org.fcitx.fcitx5.android.utils
 import android.os.Build
 import android.view.inputmethod.InputConnection
 
-fun InputConnection.monitorCursorAnchor(enable: Boolean = true): Boolean {
+/** [insertionOnly]: the insertion point is all that is read, not each character's box. */
+fun InputConnection.monitorCursorAnchor(enable: Boolean = true, insertionOnly: Boolean = false): Boolean {
     if (!enable) {
         requestCursorUpdates(0)
         return false
@@ -19,7 +20,7 @@ fun InputConnection.monitorCursorAnchor(enable: Boolean = true): Boolean {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         scheduled = requestCursorUpdates(
             mode,
-            InputConnection.CURSOR_UPDATE_FILTER_CHARACTER_BOUNDS or InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER
+            InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER or if (insertionOnly) 0 else InputConnection.CURSOR_UPDATE_FILTER_CHARACTER_BOUNDS
         )
     }
     if (!scheduled) {

@@ -25,6 +25,7 @@ import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import org.fcitx.fcitx5.android.engine.user.CharGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -337,6 +338,16 @@ class RareCharContractTest : EnginesFixture() {
         file = "# youmo-rare-chars 1\non\t1\n"
         e.reload()
         assertEquals(setOf(ext, "大$ext"), e.rareHeld(listOf(ext, "大", "大$ext")))
+        // the recognizer's characters, the same list each talk: walked once a choice
+        val chars = List(2000) { if (it == 0) ext else "大" }
+        val held = e.rareHeld(chars, keep = true)
+        assertEquals(setOf(ext), held)
+        // a long list of the user's words read between keeps the characters' walk
+        assertEquals(setOf(ext), e.rareHeld(List(1500) { if (it == 0) ext else "大$it" }))
+        assertSame(held, e.rareHeld(chars, keep = true))
+        file = "# youmo-rare-chars 1\non\t0\n"
+        e.reload()
+        assertEquals(emptySet<String>(), e.rareHeld(chars))
         // the user's word with it is still the user's: only voice leaves it out (VoiceHotwords.ofUser)
         e.addWord("大$ext", "da da")
         assertTrue(e.userWords().any { it.text == "大$ext" && it.kind == UserWord.Kind.ADDED })

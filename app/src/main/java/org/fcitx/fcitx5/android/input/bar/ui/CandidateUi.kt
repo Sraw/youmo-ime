@@ -6,6 +6,9 @@ package org.fcitx.fcitx5.android.input.bar.ui
 
 import android.content.Context
 import android.view.View
+import android.view.ViewGroup
+import android.widget.Space
+import androidx.core.view.updateLayoutParams
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.input.bar.BarIcons
@@ -44,6 +47,9 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
         fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
     }
 
+    // a pet sunk into the bar's end stands here, inside ⌄
+    private val petRoom = Space(ctx).apply { visibility = View.GONE }
+
     // a button that moves under the thumb is tapped wrongly: what is always there sits outermost, the words narrow instead
     override val root = ctx.constraintLayout {
         // never narrower than a 40 dp touch target
@@ -51,9 +57,14 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
             centerVertically()
             endOfParent()
         })
-        add(handwritingButton, lParams(dp(KawaiiBarComponent.buttonWidthDp(ctx)), dp(KawaiiBarComponent.heightDp(ctx))) {
+        // 0 is ConstraintLayout's "fill the constraints": none, it is gone
+        add(petRoom, lParams(1, dp(KawaiiBarComponent.heightDp(ctx))) {
             centerVertically()
             before(expandButton)
+        })
+        add(handwritingButton, lParams(dp(KawaiiBarComponent.buttonWidthDp(ctx)), dp(KawaiiBarComponent.heightDp(ctx))) {
+            centerVertically()
+            before(petRoom)
         })
         add(dropPredictionsButton, lParams(dp(KawaiiBarComponent.buttonWidthDp(ctx)), dp(KawaiiBarComponent.heightDp(ctx))) {
             centerVertically()
@@ -64,5 +75,13 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
             startOfParent()
             before(dropPredictionsButton)
         })
+    }
+
+    /** The words give a pet in the bar [startPx] at their start, [endPx] between them and ⌄. */
+    fun petRoom(startPx: Int, endPx: Int) {
+        petRoom.visibility = if (endPx > 0) View.VISIBLE else View.GONE
+        if (endPx > 0 && petRoom.layoutParams.width != endPx) petRoom.updateLayoutParams { width = endPx }
+        val words = horizontalView.layoutParams as ViewGroup.MarginLayoutParams
+        if (words.marginStart != startPx) horizontalView.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginStart = startPx }
     }
 }

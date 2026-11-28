@@ -1152,6 +1152,13 @@ def blocks(d):
     return out
 
 
+def first_block(d, on):
+    """首选加底色 under 外观 → 大小与样式 (off on a fresh install); whether it was changed"""
+    home(d, "外观")
+    d.tap_text("大小与样式", scroll=False, after=1.0)
+    return d.switch("首选加底色", on)
+
+
 def first_only(d, note):
     d.open_page("text")
     d.clear()
@@ -1165,16 +1172,18 @@ def first_only(d, note):
 
 @case("KB-127", mutates=True, visual=True)
 def kb127(d):
-    first_only(d, "Material 浅色：第一个候选「你好」垫着青绿调淡的圆角底色，别的没有")
-    more = d.screen().find(desc="展开候选词列表", where="ime")
-    check(more, "候选栏上没有展开按钮")
-    d.tap(more.c, 0.8)
-    d.shot("kb", "展开候选：第一个还在上面的候选栏里带底色，表格里的都没有底色")
-    less = d.screen().find(desc="隐藏候选词列表", where="ime")
-    check(less, "展开后没有收起按钮")
-    d.tap(less.c, 0.8)
-    st, seen = script("14-settings"), ["Material 浅色"]
+    st, seen = script("14-settings"), []
+    first_block(d, True)
     try:
+        first_only(d, "Material 浅色：第一个候选「你好」垫着青绿调淡的圆角底色，别的没有")
+        seen.append("Material 浅色")
+        more = d.screen().find(desc="展开候选词列表", where="ime")
+        check(more, "候选栏上没有展开按钮")
+        d.tap(more.c, 0.8)
+        d.shot("kb", "展开候选：第一个还在上面的候选栏里带底色，表格里的都没有底色")
+        less = d.screen().find(desc="隐藏候选词列表", where="ime")
+        check(less, "展开后没有收起按钮")
+        d.tap(less.c, 0.8)
         d.sh("cmd uimode night yes")
         time.sleep(1.5)
         first_only(d, "Material 深色：第一个候选垫着调淡的主题色")
@@ -1190,6 +1199,7 @@ def kb127(d):
     finally:
         d.sh("cmd uimode night no")
         st.pick_theme(d, "Material")
+        first_block(d, False)
     return f"{'、'.join(seen)}：只有第一个候选有底色；展开时表格里没有"
 
 
@@ -1208,43 +1218,46 @@ def kb128(d):
         b = blocks(d)
         d.shot("kb", note)
         return c, b
-    c, off = after_space("关着空格上屏联想词：联想词都没有底色")
-    check(not any(off), f"关着时联想词有底色：{off[:6]}（{c[:6]}）")
-    d.open_settings()
-    d.goto("通用输入")
-    d.switch("空格上屏联想词", True)
+    first_block(d, True)
     try:
+        c, off = after_space("关着空格上屏联想词：联想词都没有底色")
+        check(not any(off), f"关着时联想词有底色：{off[:6]}（{c[:6]}）")
+        d.open_settings()
+        d.goto("通用输入")
+        d.switch("空格上屏联想词", True)
         c, on = after_space("开着空格上屏联想词：空格会上屏的那个联想词有底色")
         check(sum(on) == 1 and on.index(True) <= 1, f"开着时底色 {on[:6]}（{c[:6]}）")
     finally:
         d.open_settings()
         d.goto("通用输入")
         d.switch("空格上屏联想词", False)
+        first_block(d, False)
     return f"关着：联想 {c[:3]} 都没有底色；开着：第 {on.index(True) + 1} 个有"
 
 
 @case("KB-129", base="B0-设置", mutates=True, visual=True)
 def kb129(d):
-    home(d, "外观")
-    d.tap_text("大小与样式", scroll=False, after=1.0)
-    d.switch("首选加底色", False)
-    row = d.row("首选加底色")
-    told = [n.text for n in row.walk() if n.text] if row else []
-    check(any("按空格会上屏的那个候选" in t for t in told), f"说明是 {told}")
-    try:
+    def none(note):
         d.open_page("text")
         d.clear()
         d.type("nihao")
         d.cands(want="你好")
         b = blocks(d)
-        d.shot("kb", "关掉首选加底色：第一个候选和别的一样没有底色")
-        check(not any(b), f"关掉后底色 {b[:6]}")
+        d.shot("kb", note)
+        check(not any(b), f"{note}：底色 {b[:6]}")
+    none("新装：第一个候选和别的一样没有底色")
+    check(not first_block(d, False), "新装时首选加底色是开着的")
+    row = d.row("首选加底色")
+    told = [n.text for n in row.walk() if n.text] if row else []
+    check(any("按空格会上屏的那个候选" in t for t in told), f"说明是 {told}")
+    d.shot("full", "大小与样式：首选加底色默认关着")
+    try:
+        first_block(d, True)
+        first_only(d, "打开首选加底色：第一个候选有底色")
     finally:
-        home(d, "外观")
-        d.tap_text("大小与样式", scroll=False, after=1.0)
-        d.switch("首选加底色", True)
-    first_only(d, "又打开：第一个候选有底色")
-    return f"说明「{told[-1]}」；关掉后没有底色，打开又有"
+        first_block(d, False)
+    none("又关掉：第一个候选没有底色")
+    return f"新装没有底色、开关关着，说明「{told[-1]}」；打开有底色，关掉又没有"
 
 
 case("KB-130", needs="jvm:BarLookTest.theBlockTakesTheCandidatesOwnShape、BarLookTest.theSampleBarDrawsTheBlock")(lambda d: None)

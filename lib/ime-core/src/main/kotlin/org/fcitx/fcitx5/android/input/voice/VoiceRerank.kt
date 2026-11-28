@@ -16,8 +16,8 @@ object VoiceRerank {
 
     data class Hypothesis(val text: String, val score: Float)
 
-    /** No punctuation, no spaces; hypotheses alike in it are one. */
-    fun bare(text: String): String = text.filterNot { it.isWhitespace() || it in UnicodePunctuation }
+    /** No punctuation, no spaces, no [VoiceMarks.SEAM]; hypotheses alike in it are one. */
+    fun bare(text: String): String = text.filterNot { it.isWhitespace() || it in UnicodePunctuation || it == VoiceMarks.SEAM }
 
     /** One per [bare] text, the best scored: the beam spends half its room on the same words punctuated otherwise. */
     fun distinct(nbest: List<Hypothesis>): List<Hypothesis> = nbest.distinctBy { bare(it.text) }

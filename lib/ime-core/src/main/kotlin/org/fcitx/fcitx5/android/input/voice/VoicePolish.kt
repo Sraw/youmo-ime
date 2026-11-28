@@ -21,7 +21,9 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
 
     /**
      * What the labels of normed [text] write. A deleted character is in no number, so a pause's 「，」 inside one
-     * leaves it whole. [spaced] and [ascii] restore the space and ASCII mark English had (「Yes, I」).
+     * leaves it whole. [spaced] and [ascii] restore the space and ASCII mark English had (「Yes, I」). [marks]: written
+     * after each character in place of [after]'s, the recognizer's own ([VoicePolishStream] without addMarks); with
+     * [end], a talk's end it left unmarked takes the stop the labels put there.
      */
     fun apply(
         text: IntArray,
@@ -30,6 +32,8 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
         spaced: BooleanArray? = null,
         num: IntArray? = null,
         ascii: BooleanArray? = null,
+        marks: Array<String>? = null,
+        end: Boolean = false,
     ): String {
         require(op.size == text.size && after.size == text.size) { "a label each: ${text.size}, ${op.size}, ${after.size}" }
         require(num == null || num.size == text.size) { "a number class each: ${text.size}, ${num?.size}" }
@@ -62,31 +66,137 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
                     out.append(written)
                 }
             }
-            if (after[i] != 0) {
+            val mark = markAfter(i, after, marks, op[i], out, run)
+            if (mark.isNotEmpty()) {
                 flush()
-                out.append(afters[after[i]])
+                out.append(mark)
             }
         }
         flush()
+        endMark(end, marks, op, after, out)?.let(out::append)
         // a pause's mark before another mark goes; 「……」 is one mark inside
         return PAUSE_BEFORE_MARK.replace(out, "").replace("…", "……")
+    }
+
+    // Fun-ASR leaves some fluent talk unmarked, its end too: the labels' stop at the last characters, after a deleted
+    // sound's too (「好的啊」)
+    private fun endMark(end: Boolean, marks: Array<String>?, op: IntArray, after: IntArray, out: CharSequence): String? {
+        if (!end || marks == null) return null
+        val last = out.lastOrNull { !it.isWhitespace() } ?: return null
+        if (last in RECOGNIZED_MARKS) return null
+        for (i in op.indices.reversed()) {
+            val mark = afters[after[i]]
+            if (mark.isNotEmpty()) return mark.takeIf { it.first() in VoiceMarks.STOPS }?.let { englishEnd(it, out) }
+            if (op[i] != DEL) return null
+        }
+        return null
+    }
+
+    // where a 。 was taken out: the labels' mark, after a closing quote Fun-ASR wrote before it (「“行”，」)
+    private fun seamMark(own: String, labels: String) = if (own.all { it in CLOSING_QUOTES }) own + labels else own
+
+    // English alone ends as English does (「see you tomorrow.」)
+    private fun englishEnd(mark: String, out: CharSequence): String {
+        val last = out.last { !it.isWhitespace() }
+        if (last.code >= ASCII || !last.isLetter() || out.any { isHan(it.code) }) return mark
+        val c = mark.first()
+        return if (c == '。') "." else VoiceMarks.WIDE.indexOf(c).let { if (it < 0) mark else VoiceMarks.ASCII[it].toString() }
+    }
+
+    // a deleted sound's own mark would lead the text (「嗯，我」) or double another (「好。嗯，我」)
+    private fun markAfter(i: Int, after: IntArray, marks: Array<String>?, op: Int, out: CharSequence, run: CharSequence): String {
+        if (marks == null) return afters[after[i]]
+        val mark = marks.getOrElse(i) { "" }.let { if (VoiceMarks.SEAM in it) seamMark(it.unseamed(), afters[after[i]]) else it }
+        if (mark.isEmpty() || op != DEL || run.isNotEmpty()) return mark
+        if (out.isEmpty()) return ""
+        val last = out.last()
+        if (last.toString() !in NUMBER_BREAKS) return mark
+        // a stop after a pause ends the sentence in its place (「好，嗯。」 is 「好。」, PAUSE_BEFORE_MARK takes the ，)
+        return if (last in VoiceMarks.PAUSE_BEFORE && mark.first() in VoiceMarks.STOPS) mark else ""
     }
 
     /**
      * Undoes, in place, what the model gets wrong: an English letter is always kept (its del took sorry's
      * second r as a stutter) and nothing is written after 。？！. Also, whatever the model: a Chinese number's
      * character ([NUMBER_CHARS]) or an ASCII digit is never deleted (the vocabulary reads 0 and 9 as <unk>), and
-     * nothing inside an [IDIOMS] entry or one of [words] is a number. Applied by [VoicePolishStream], not in [apply]
-     * (which is tags.py to the letter). [lead]: the text before [text], so an idiom cut by a window's start is found.
+     * nothing inside an [IDIOMS] entry or one of [words] is a number, nor characters next to ASCII digits. Applied by
+     * [VoicePolishStream], not in [apply] (which is tags.py to the letter). A deleted run of Chinese said once before
+     * within [REPEAT_BACK] characters, not beside itself, is kept ([saidApart]). [lead]: the text before [text], so an
+     * idiom or a repeat cut by a window's start is found.
      */
-    fun guarded(text: IntArray, op: IntArray, after: IntArray, num: IntArray? = null, lead: IntArray = IntArray(0), words: List<IntArray> = emptyList()) {
+    fun guarded(
+        text: IntArray,
+        op: IntArray,
+        after: IntArray,
+        num: IntArray? = null,
+        lead: IntArray = IntArray(0),
+        words: List<IntArray> = emptyList(),
+    ) {
         for (i in text.indices) {
             if (text[i] < 0x80 && Character.isLetter(text[i])) op[i] = KEEP
             if (text[i] in STOPS) after[i] = 0
-            if (op[i] == DEL && (text[i] in NUMBER_CHARS || text[i] in '0'.code..'9'.code)) op[i] = KEEP
+            if (op[i] == DEL && (text[i] in NUMBER_CHARS || isDigit(text[i]))) op[i] = KEEP
         }
+        keepRepeatsApart(text, op, lead)
         if (num == null) return
         for (span in idioms(lead + text, IDIOM_CODES + words)) for (i in span) if (i >= lead.size) num[i - lead.size] = 0
+        besideDigits(text, num, lead)
+    }
+
+    // the tagger deletes a word said again further on as a stutter (「可能有两三种可能吧」 lost its second 可能)
+    private fun keepRepeatsApart(text: IntArray, op: IntArray, lead: IntArray) {
+        val all = lead + text
+        var i = 0
+        while (i < text.size) {
+            if (op[i] != DEL) {
+                i++
+                continue
+            }
+            var j = i
+            while (j < text.size && op[j] == DEL) j++
+            if (saidApart(all, lead.size + i, lead.size + j)) op.fill(KEEP, i, j)
+            i = j
+        }
+    }
+
+    // [from, to) of [all] is Chinese, no sound alone, written within REPEAT_BACK before it (a filler deleted both times
+    // was not) with more than sounds between (「喜欢不喜欢」), and not beside a copy of itself: a run inside two copies side
+    // by side (「我们我们」, 「平平台」, 「不能不能」 less one 不) is a stutter still, a word made of two (「妈妈」) is not
+    private fun saidApart(all: IntArray, from: Int, to: Int): Boolean {
+        val n = to - from
+        if ((from until to).any { !isHan(all[it]) } || (from until to).all { all[it] in SOUNDS }) return false
+        val earlier = (maxOf(0, from - REPEAT_BACK - n)..from - n - 1).any { s ->
+            same(all, s, from, n) && (s + n until from).any { all[it] !in SOUNDS }
+        }
+        if (!earlier) return false
+        if (from >= n && same(all, from - n, from, n)) return false
+        if (to + n <= all.size && same(all, to, from, n)) return false
+        for (p in 1..STUTTER_LONGEST) {
+            for (s in maxOf(0, to - 2 * p)..from) {
+                if (pairOver(all, s, p, from, to) && same(all, s, s + p, p)) return false
+            }
+        }
+        return true
+    }
+
+    // two copies of p from s that cover from..to and reach past it: a doubled word (妈妈) is not one said side by side
+    private fun pairOver(all: IntArray, s: Int, p: Int, from: Int, to: Int): Boolean {
+        val end = s + 2 * p
+        return end <= all.size && to <= end && (s < from || end > to)
+    }
+
+    private fun same(all: IntArray, a: Int, b: Int, n: Int) = (0 until n).all { all[a + it] == all[b + it] }
+
+    // digits the recognizer wrote stay as written and the characters next to them as said: 3十 is no 310
+    private fun besideDigits(text: IntArray, num: IntArray, lead: IntArray) {
+        for (i in -1 until text.size) {
+            val digit = if (i < 0) lead.isNotEmpty() && isDigit(lead.last()) else isDigit(text[i])
+            if (!digit) continue
+            var j = i - 1
+            while (j >= 0 && num[j] != 0 && !isDigit(text[j])) num[j--] = 0
+            j = i + 1
+            while (j < text.size && num[j] != 0 && !isDigit(text[j])) num[j++] = 0
+        }
     }
 
     companion object {
@@ -98,8 +208,22 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
 
         private const val ASCII = 0x80
 
+        /** How far back a deleted run is looked for as said before ([guarded]). */
+        const val REPEAT_BACK = 20
+
+        private const val CLOSING_QUOTES = "”’\""
+
+        // the longest part a stutter repeats side by side
+        private const val STUTTER_LONGEST = 6
+
+        // a sound alone is a filler wherever it comes again
+        private val SOUNDS = "嗯呃额啊唔哦噢欸诶呀哈".codePoints().toArray().toSet()
+
         private val WIDE_MARKS = VoiceMarks.WIDE.codePoints().toArray()
         private const val ASCII_MARKS = VoiceMarks.ASCII
+
+        // an English word's mark, a space after it before the next word (「OK. Thanks」, 「e.g. this」)
+        private const val WORD_ENDS = "$ASCII_MARKS."
         private val STOPS = VoiceMarks.STOPS.codePoints().toArray()
 
         // marks that end a number; each of VoiceLive.ENDS among them (VoicePolishTest), so typing never cuts inside one
@@ -148,8 +272,12 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
 
         private fun isAsciiWord(c: Int) = c < 0x80 && Character.isLetterOrDigit(c)
 
+        private fun isDigit(c: Int) = c in '0'.code..'9'.code
+
+        private fun isHan(c: Int) = c in '一'.code..'鿿'.code
+
         // an English word, or its mark (「Yes, I」: the space after the comma kept)
-        private fun endsAWord(out: StringBuilder) = out.isNotEmpty() && (isAsciiWord(out.last().code) || out.last() in ASCII_MARKS)
+        private fun endsAWord(out: StringBuilder) = out.isNotEmpty() && (isAsciiWord(out.last().code) || out.last() in WORD_ENDS)
 
         /**
          * For each normed character, whether the raw text had a space before it between English words or after an
@@ -167,7 +295,7 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
                         gap = false
                     }
                     isSpace(c) -> gap = true
-                    lastWord && !gap && c < ASCII && c.toChar() in ASCII_MARKS -> Unit
+                    lastWord && !gap && c < ASCII && c.toChar() in WORD_ENDS -> Unit
                     else -> {
                         lastWord = false
                         gap = false
@@ -186,6 +314,79 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
             }
             var k = 0
             return BooleanArray(normed.size) { i -> normed[i] in WIDE_MARKS && wasAscii.getOrElse(k++) { false } }
+        }
+
+        // the marks Fun-ASR writes: those the tagger writes, their ASCII forms, quotes; not ' (don't)
+        // and where a block's 。 was taken out, for the labels' mark ([markAfter])
+        private const val FUN_MARKS = VoiceMarks.TAGGED + ",.?!:;\"‘’" + VoiceMarks.SEAM
+
+        // a talk's end the recognizer marked itself: its mark stays, whatever it is
+        private const val RECOGNIZED_MARKS = FUN_MARKS + "…"
+
+
+        // a point inside a number or a word (3.5, e.g) is part of it
+        private fun isFunMark(at: Int, length: Int, code: (Int) -> Int): Boolean {
+            val c = code(at)
+            if (c >= Character.MIN_SUPPLEMENTARY_CODE_POINT || c.toChar() !in FUN_MARKS) return false
+            if (c != '.'.code || at == 0 || at + 1 >= length) return true
+            return !(isAsciiWord(code(at - 1)) && isAsciiWord(code(at + 1)))
+        }
+
+        /** [raw] without the recognizer's marks, for the tagger to put its own; a space where two English words or numbers would join. */
+        fun unmarked(raw: String): String {
+            val out = StringBuilder()
+            for (i in raw.indices) {
+                if (!isFunMark(i, raw.length) { raw[it].code }) {
+                    out.append(raw[i])
+                } else if (out.lastOrNull()?.let { isAsciiWord(it.code) } == true && raw.getOrNull(i + 1)?.let { isAsciiWord(it.code) } == true) {
+                    out.append(' ')
+                }
+            }
+            return out.toString()
+        }
+
+        /** [norm]ed [raw] and, per character, its space before ([spaces]), ASCII mark ([asciiMarks]) and, [unmarked], the marks after it. */
+        internal class Read(val text: IntArray, val spaced: BooleanArray, val ascii: BooleanArray, val marks: Array<String>?)
+
+        internal fun read(raw: String, unmarked: Boolean): Read {
+            val all = norm(raw)
+            val spaced = spaces(raw, all)
+            val ascii = asciiMarks(raw, all)
+            if (!unmarked) return Read(all, spaced, ascii, null)
+            // norm drops the spaces that tell 「OK. Thanks」's mark from 「e.g」's point, so points are judged in raw
+            val inWord = pointsInWords(raw)
+            var point = 0
+            val keep = all.indices.filter { i -> if (all[i] == '.'.code) inWord.getOrElse(point++) { false } else !isFunMark(i, all.size) { all[it] } }
+            val marks = Array(keep.size) { "" }
+            var k = -1
+            for (i in all.indices) {
+                if (k + 1 < keep.size && keep[k + 1] == i) {
+                    k++
+                } else if (k >= 0) {
+                    // English reads ASCII marks after its words, Chinese wide ones
+                    val wide = WIDE_MARKS.indexOf(all[i])
+                    val asIs = ascii[i] && wide >= 0 && isAsciiWord(all[keep[k]])
+                    marks[k] += if (asIs) ASCII_MARKS[wide].toString() else String(Character.toChars(all[i]))
+                }
+            }
+            return Read(IntArray(keep.size) { all[keep[it]] }, BooleanArray(keep.size) { spaced[keep[it]] }, BooleanArray(keep.size), marks)
+        }
+
+        // each point [norm] keeps, in order: its ... are counted with the spaces gone, as norm counts them
+        private fun pointsInWords(raw: String): List<Boolean> {
+            val at = raw.indices.filter { !raw[it].isWhitespace() && raw[it] !in DROPPED }
+            val out = ArrayList<Boolean>()
+            var j = 0
+            fun point(k: Int) = k < at.size && raw[at[k]] == '.'
+            while (j < at.size) {
+                if (point(j) && point(j + 1) && point(j + 2)) {
+                    j += 3
+                    continue
+                }
+                if (point(j)) out += !isFunMark(at[j], raw.length) { raw[it].code }
+                j++
+            }
+            return out
         }
 
         private fun isSpace(c: Int) = c == 0x85 || (Character.isBmpCodePoint(c) && c.toChar().isWhitespace())
@@ -244,6 +445,12 @@ class VoicePolishStream(
     private val guard: Boolean = true,
     /** The user's words voice put in so far, kept as they are: before the polish now, no number rule may write 十一郎 11郎. */
     private val words: Collection<String> = emptyList(),
+    /**
+     * False: the recognizer wrote marks (Fun-ASR); the tagger reads the text without them, and they are written back
+     * instead of its, but for the talk's end left unmarked, which takes the tagger's stop at [finish] (a block's end inside
+     * the talk does not).
+     */
+    private val addMarks: Boolean = true,
 ) {
     fun interface Tagger {
         fun labels(text: IntArray): Labels
@@ -261,6 +468,7 @@ class VoicePolishStream(
     private var text = IntArray(0)
     private var spaced = BooleanArray(0)
     private var ascii = BooleanArray(0)
+    private var marks: Array<String>? = null
 
     private var done = 0
     private var seenOp = IntArray(0)
@@ -281,17 +489,21 @@ class VoicePolishStream(
         if (text.isEmpty()) return ""
         while (text.size - done > window - freezeAfter) step(done + window - freezeAfter, last = false)
         step(text.size, last = true)
-        return tags.apply(text, seenOp.copyOf(text.size), seenAfter.copyOf(text.size), spaced, seenNum.copyOf(text.size), ascii)
+        return tags.apply(text, seenOp.copyOf(text.size), seenAfter.copyOf(text.size), spaced, seenNum.copyOf(text.size), ascii, marks, end = true)
     }
 
     /** No more than are frozen; a pause's mark at its very end may still go ([VoicePolishTags.apply]). */
     fun frozenPrefix(count: Int): String {
         val n = minOf(count, frozen)
-        return tags.apply(text.copyOf(n), seenOp.copyOf(n), seenAfter.copyOf(n), spaced.copyOf(n), seenNum.copyOf(n), ascii.copyOf(n))
+        return tags.apply(text.copyOf(n), seenOp.copyOf(n), seenAfter.copyOf(n), spaced.copyOf(n), seenNum.copyOf(n), ascii.copyOf(n), marks)
     }
 
+    /** [frozenPrefix] of as many characters as the tagger reads of [raw]. */
+    fun frozenPrefix(raw: String): String = frozenPrefix(VoicePolishTags.read(raw, !addMarks).text.size)
+
     private fun take(raw: String) {
-        val next = VoicePolishTags.norm(raw)
+        val read = VoicePolishTags.read(raw, !addMarks)
+        val next = read.text
         var same = 0
         val most = minOf(text.size, next.size)
         while (same < most && text[same] == next[same]) same++
@@ -300,9 +512,13 @@ class VoicePolishStream(
         text = next
         val wasSpaced = spaced
         val wasAscii = ascii
-        spaced = VoicePolishTags.spaces(raw, next)
-        ascii = VoicePolishTags.asciiMarks(raw, next)
-        if (shownCut > frozen || (0 until shownCut).any { spaced[it] != wasSpaced[it] || ascii[it] != wasAscii[it] }) shownCut = -1
+        val wasMarks = marks
+        spaced = read.spaced
+        ascii = read.ascii
+        marks = read.marks
+        // a mark inside the frozen part may still change (Fun rewrites 「好，」 as 「好。」); only settled text is committed
+        val changed = { i: Int -> spaced[i] != wasSpaced[i] || ascii[i] != wasAscii[i] || marks?.get(i) != wasMarks?.get(i) }
+        if (shownCut > frozen || (0 until shownCut).any(changed)) shownCut = -1
         if (seenOp.size < text.size) {
             seenOp = seenOp.copyOf(text.size)
             seenAfter = seenAfter.copyOf(text.size)
@@ -322,7 +538,9 @@ class VoicePolishStream(
         if (guard) {
             val numbered = words.filter { w -> w.any { it.code in VoicePolishTags.NUMBER_CHARS } }.map { it.codePoints().toArray() }
             val longest = maxOf(VoicePolishTags.IDIOM_LONGEST, numbered.maxOfOrNull { it.size } ?: 0)
-            tags.guarded(part, op, after, num, text.copyOfRange(maxOf(0, start - (longest - 1)), start), numbered)
+            val back = maxOf(longest - 1, REPEAT_LEAD)
+            val leadFrom = maxOf(0, start - back)
+            tags.guarded(part, op, after, num, text.copyOfRange(leadFrom, start), numbered)
         }
         op.copyInto(seenOp, frozen, frozen - start, op.size)
         after.copyInto(seenAfter, frozen, frozen - start, after.size)
@@ -340,7 +558,7 @@ class VoicePolishStream(
         var cut = frozen
         if (cut < done && seenNum[cut] != 0) while (cut > 0 && seenNum[cut - 1] != 0) cut--
         if (cut != shownCut) {
-            shownPolished = tags.apply(text.copyOf(cut), seenOp.copyOf(cut), seenAfter.copyOf(cut), spaced, seenNum.copyOf(cut), ascii)
+            shownPolished = tags.apply(text.copyOf(cut), seenOp.copyOf(cut), seenAfter.copyOf(cut), spaced, seenNum.copyOf(cut), ascii, marks)
             shownCut = cut
         }
         val polished = shownPolished
@@ -348,6 +566,7 @@ class VoicePolishStream(
         for (i in cut until text.size) {
             if (spaced[i]) rest.append(' ')
             rest.appendCodePoint(text[i])
+            marks?.let { rest.append(it[i].unseamed()) }
         }
         return Shown(polished, rest.toString())
     }
@@ -356,5 +575,8 @@ class VoicePolishStream(
         const val FREEZE_AFTER = 16
 
         const val WINDOW = 64
+
+        // a repeat's first copy before the window's start: REPEAT_BACK and a run's few characters
+        private const val REPEAT_LEAD = VoicePolishTags.REPEAT_BACK + 12
     }
 }

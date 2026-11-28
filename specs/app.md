@@ -212,6 +212,25 @@ floating code strip) it is still. `AnimatedPictureTest`.
 
 A theme's `<pet>` (063, `input/pet/`, docs/theme-pet.md): `PetHost` puts a `PetView` of its own box over a corner of the keys or at the bar's end (the bar given the room by a margin), told each key through `CommonKeyActionListener.pet` (`PetTriggers`); `PetFrames` decodes the sheets once off the main thread within 6 MB (3 MB on `LowMemory`), `PetMachine` (keyboard-scene) picks each frame, and it stands still with `KeyMotionSwitch` off, hidden over other windows, with the keyboard (the window visibility told, pitfalls.md "A hidden keyboard is told GONE by hand") and as input finishes (not between fields), and till the next start: a keys' window remade with the keyboard down (a setting changed) leaves it hidden. No `<pet>`, nothing made.
 
+A pet with `place="above"` (070) stands on the keyboard's top edge over the app. `PetHost` adds its view to `InputView`
+itself (between the keys and the code strip), placed in the same pre-draw pass as the strip (`codeStripPlacer`:
+`abovePet?.placeAbove` before `placeCodeStrip`, redone only when what it reads changed) by ime-core's `PetPlacement`: the
+theme's end and offsets or the user's dragged spot (`PetSpotStore`, in `AppPrefs.internal.petSpots`, one per
+portrait/landscape × docked/floating). Sunk into the bar, only at an end, it stands just inside the end slot's button
+(`PetPlacement.Dock`, the slot `KawaiiBarComponent.endSlotPx`), wherever its offset or drop put it: ⌄ and the menu key never
+move, the words end before it (`CandidateUi.petRoom`, a spacer before ⌄) and the idle middle gives it whole slots
+(`IdleUi.petRoom`, `ToolbarConfig.Layout.slots(reserved)`). Where the room above is short of `ROOM_TIMES` × its height it is
+back at the bar's end the same way, scaled to the bar; with `ThemePrefs.petAbove` off it is a bar-end pet (past the bar's
+end, the bar given the room by a margin). `contentTopInsets` stay the keyboard's top; the window's touchable region adds the
+pet's drawn cells only (`PetHitShape`, 4 dp cells of every frame, found as `PetFrames` decodes), none while it is faded.
+While it stands above and shows, `PetHost.followsCursor` has the service ask for the insertion marker only
+(`monitorCursorAnchor(insertionOnly)`, no character bounds) and `FcitxInputMethodService.petCursor` fades it to 35% while
+the marker is under it; it stops asking when the pet goes to the bar's end, hides or the board is a panel. Touches go through `PetTouchGate`
+(ime-core): a tap, double tap or swipe runs the `KeyCommand` the user set in `PetActionStore` (`petActions`, the 宠物
+card of 按键字符和快捷键, `PetActionsCard`) as a keyboard shortcut, not within 300 ms of a key or with another finger
+down; a long press lifts it to be dragged (12 dp snaps, haptics) and the drop is saved. `PetAccessibility` gives the
+screen reader the set gestures and moves as custom actions.
+
 A theme's popups move too (060-render-p3 A2), asked of the engine (`SceneBuilder.popupMotion`, a `PopupMotion`):
 `appear` on `popup`, `preview` or `menu` (`fade`, `scale` from 60% or `rise` 12dp, each faded in, 0–250 ms, the
 app's enter curve) and `transition` on `popup` or `preview`, the fade it goes in. `PopupComponent` plays them by the
@@ -514,7 +533,7 @@ font and weight as the theme's `candidate` style, its font `<font name="candidat
 as the keys' are, `SceneFonts`: `candidate`, `key`, else the system's till a theme's own fonts are, T8a), the padding of 候选字号
 (`KawaiiBarComponent.candidatePaddingDp`), the divider's 1 dp line, the panel the bar's colour over flat
 keys; a look that made no theme the same of its colours (`SceneBar.plain`). But for the first's block (首选加底色,
-`ThemePrefs.candidateFirstBlock`, on): where neither `candidate:first` nor `candidate` sets `fill`, `BarLook.blocked`
+`ThemePrefs.candidateFirstBlock`, off by default, as is `BarLook.of`'s `block`, so the web maker's preview has none): where neither `candidate:first` nor `candidate` sets `fill`, `BarLook.blocked`
 gives it `accentKey` at 28%, or, under 1.2:1 against what is behind the bar (a translucent or transparent bar over
 the keyboard's fill), the candidates' text colour at 14%, each lighter (×0.8, ×0.6) till `:first`'s words on it keep 3:1 or, where they were under that on the bar, no worse than there, and the block still 1.2:1; none where no tint does both; on square, uninset candidates its own 8 dp corners and
 5 dp × 1 dp inset (`CandidateLook.radius`/`inset`), else the candidates' shape. The switch is the block's alone: a
@@ -526,7 +545,11 @@ up to more than it, then scales all down together; so a corner over half the hei
 than in the preview (060-render-p3 T6a review L3, kept: the same where every corner fits, as every built-in theme's do). `gap` widens
 the horizontal bar's room between two (the line in its middle, `FlexboxVerticalDecoration`); the bar's one row is laid out
 by `CandidateRowLayoutManager` (as many as fit, then the leftover shared: FlexboxLayoutManager's first line to the pixel,
-without its lines or caches, the most of a key's layout while typing; 060-perf-cands), the expanded window is a grid (8 columns in landscape, 6 in portrait); a
+without its lines or caches, the most of a key's layout while typing; 060-perf-cands; a candidate but the first wider than
+`CandidateItemUi.BAR_SHARE` (half) of the bar (`barWidth`, measured with its readings) shows its start and …, at a
+character's edge (`BreakIterator`, an emoji of several code points whole), never fewer than `BAR_LEAST` (5) nor for one character alone; its whole text
+(and comment) read out and picked, measured anew as the bar's width changes (one-handed, floating: `resized`), so a sentence of the
+user's dictionary offered second keeps the rest on the bar), the expanded window is a grid (8 columns in landscape, 6 in portrait); a
 transparent divider draws nothing but keeps its room. `label-style` (number: 1 2 3 of the whole list,
 the expanded grid's numbers going on from the bar's; dot: •; none, the default) stands before the
 words, a space after it; the hardware keyboard's window, whose default is fcitx's own label, shows
@@ -2106,7 +2129,7 @@ or with old logs but neither the record nor a backup, is refused before anything
 (`exception_user_data_too_old`); one from before the renaming is not, having none of the engine's
 learning.
 The users' text files in `UserDataManager.FOLLOWED` (custom phrases, `commonwords.txt`,
-`rarechars.txt`, the quick phrases) follow the backup: one the backup lacks is deleted from the
+`rarechars.txt`, `voice/writing.txt`, the quick phrases) follow the backup: one the backup lacks is deleted from the
 phone, so a backup from before 0.6.1 (or made before 生僻字屏蔽 was ever turned on) leaves it off. A punctuation
 table is still backed up but none is restored: after the copy `PunctuationMaps.dropEdited` deletes it (this app's
 backups and upstream's alike), since 0.6.1 has no page to edit it and uses the built-in table.
@@ -2179,14 +2202,14 @@ resets it and ends the engine's window.
 - The microphone is read from the moment it opens, never waiting on the models: what it reads goes into an
   unbounded channel in order, and the recognizer's coroutine (`Dispatchers.Default.limitedParallelism(1)`)
   takes it once `VoiceEngine.acquire` is done. The recognizer's load holds `VoiceEngine.lock`; the models stay
-  `KEEP_MS` (2 min) after the last listener lets go.
+  `KEEP_MS` (2 min; `FUN_KEEP_MS`, 1 min, for the enhanced pack's ~700 MB) after the last listener lets go.
 - The record's buffer is 2 s, the least the HAL takes as a last try.
 - Debug line the UAT parses: `voice ready: fromStartMs=` (start() to the first sample not zero).
 
 ### Voice: streaming, the segments and the polish
 
 - One `OnlineRecognizer` (sherpa-onnx's streaming zipformer transducer, chunk 1920 ms, modified beam search 16,
-  n-best) decodes as the audio comes; no VAD cuts the segments (silero only says whether a short Latin segment was speech, **Quiet** below). Its endpoint rules (2.4 s of silence before
+  n-best) decodes as the audio comes; no VAD cuts the segments (silero only says whether a segment was speech, **Quiet** below). Its endpoint rules (2.4 s of silence before
   anything, 1.2 s after something (set in `VoiceEngine.config()`; the Kotlin API's default is 1.4 s), 20 s at most) close a segment: `VoiceEngine.choose` picks its text among the
   n-best (`VoiceChoice`, the pinyin engine's model), and the stream is reset. The user's blocked words are in the
   search graph (`createStream(hotwords, blocked)`), not searched again. A hotword begun but not finished where a
@@ -2255,7 +2278,11 @@ resets it and ends the engine's window.
   carries `settled`, the end of the part that cannot change: of the closed segments only (`VoiceChoice` may still
   choose the open one otherwise), of the tagger's frozen labels only (`VoicePolishStream.frozenPrefix`), and cut
   just after a pause or end mark followed by something said (`VoiceLive.settledEnd`), so neither the tagger's
-  marks nor `VoiceText.clean`'s joins straddle the cut. `VoiceTalk` (ime-core) types what newly settled (cleaned on
+  marks nor `VoiceText.clean`'s joins straddle the cut. A Fun block's head closed with its end held for a seam
+  (`FunTalk.Out.closed(text, held = true)`, `VoiceLive.closed(raw, held)`) is followed by what is said next, not by
+  the next segment's own mark: its last mark settles once the first character said after it shows and, with the
+  polish, is frozen and kept (a deleted 「嗯」 there leaves it open till the segment closes); a held tail closed as a
+  noise ends that. `VoiceTalk` (ime-core) types what newly settled (cleaned on
   its own) and composes the rest; were what was typed rewritten after all, only the part after the common prefix is
   typed at the end. The raw text instead (the polish failed: mid-talk, `Heard.fallback`, or at the end,
   `Listening.finish`'s `raw`), what was typed is found in it as a subsequence, its marks skipped and a character of
@@ -2272,6 +2299,27 @@ resets it and ends the engine's window.
 - The end mark: `VoiceEnd` (ime-core) by the field (`EditorTraits.sends`, `isMultiLine`, `isShortMessage`, a chat
   app's multi-line field) and 语音句末句号 (`keyboard.voiceEndMark`): a one-line field takes no end mark, a chat no
   「。」, anything else as said. Applied at the commit only; the composing text shows it as said.
+- 语音写法 (`VoiceWriting`, ime-core; `dev/design/070-doubao-voice/voice-custom-writing.md`): after `VoiceText.clean`, before
+  the end mark, over all `VoiceTalk` gives out (each part typed, the composing tail, `rest`, the card's `shown`), never
+  over the heard text it keeps, which the raw text is matched against when the polish fails. 单位写成符号
+  (`keyboard.voiceUnitSymbols`, off) writes the preset's units (毫克 mg … 摄氏度 ℃; no 度, 秒 or 百分之) right after a
+  number in digits (a 万 or 亿 between allowed), not before a digit (「1米8」) nor in 克拉, 克隆, 克服, 升级, 升高, 升至, 升到,
+  米饭, 米粒; the user's 「说法 → 写法」 (at most 500, said 1–16 letters or digits, written 1–32, each optionally after a number
+  only; one on a preset unit's said and after a number keeps the preset's exceptions) over a preset of the same said. The
+  longest said applying at a place goes, left to right once; a said written as itself is not counted a rewrite. Text
+  already in the field before a part (typed, or left there by the app: `VoiceTalk.kept`, mid-word maybe) is looked at,
+  never written nor matched across (`write(text, before)`): 「吃了50」 left, 「毫克」 is written after it; 「发微」 left,
+  「信」 is not 微信; the card cuts where it was left as well. A setting, not
+  a habit: on with 不用我的输入习惯 too. The page (`VoiceWritingFragment`, 按键's row after 语音输入时暂停播放, before
+  语音识别) alone writes `voice/writing.txt` (`VoiceWritingManager`: `# youmo-voice-writing 1`, `said<Tab>written[<Tab>数字后]`
+  a line, `數字後` read too, the header found under comments; lines that do not read are skipped and written back after the
+  rules as they were, said once a process on the keyboard with their count (`voice_writing_unread`) and on the page; a
+  later version's read as none, the page not opened (a toast), never written; a file that cannot be read is none this
+  talk, said once). The keyboard rereads it at a talk's start when its time or length changed or the page saved since
+  (a count of saves: two in the file time's grain, of one length, look the same). A backup from before 0.7.0 has none,
+  so its restore deletes the phone's (said in the restore's confirmation and docs/settings.md).
+  `ime-eval voice-post --writing units[,<file>]|<file>` counts the places written anew: over the basic pack's F2-2500 output
+  (1,542 stretches, 2026-11-27) 单位写成符号 wrote 16 places in 14 of them, none wrong; off, the texts are the same as before.
 - The recognizer runs on 3 threads (one fewer than the cores on a phone of 3 or fewer): a 1.92 s chunk took 350 ms on 1, 226 on 2, 181 on 3, 189 on 4 on a Snapdragon 845
   (voice-eval `bench/stream_bench`, 2026-11-14), 3 leaving a big core to the UI. On the OnePlus 6T (2026-11-11, clip microphone, lifted at
   the speech's end) the lift to the text took 1.1–1.7 s warm on 3 threads (1.2–1.8 s on 2), and over 40 aishell sentences on 3 threads
@@ -2285,6 +2333,91 @@ resets it and ends the engine's window.
   the decoding, summed and counted, an ask still on its way at the end not counted; what was said).
 - Debug line at the recognizer's end: `voice segments: speechStart=` (the first token's frame, from the opening)
   `segments=` (closed with something in them), for the UAT's lift offset (VO-23/24).
+
+### Voice: the enhanced pack (Fun-ASR-Nano)
+
+With the `fun` voice pack, `VoiceEngine.Models.Fun` holds one `FunAsr` (3 threads, on the fastest cores by
+`cpuinfo_max_freq` through `FunCores.pick`; both weights repacked), let go on `TRIM_MEMORY_RUNNING_LOW` when no talk holds
+it. `VoiceListener.funAsr` runs a talk as ime-core's `FunTalk`: the capture thread sends each window with silero's odds
+(a second instance of the APK's v5, `VoiceEngine.takeOddsVad`; without one, or once it fails, all is speech; `FunCutter`
+cuts at `FunConfig.threshold` 0.3, the base VAD's threshold too); a feeder hands them to
+`FunTalk.heard` and releases it when the audio ends; `FunTalk.work` runs on `FunEngine.thread`, one native context for
+every talk, so `close()` cancels the talk rather than leaving the thread waiting. What it tells (`Out.live`, `Out.closed`,
+written by `FunTyped`: a closing block's text with the end held for it, and what is not typed yet; `FunTalk` decides what runs when)
+goes through a channel to the decoder, where the user's words (`VoiceChoice.Talk`, the 「总是换」 ones only:
+`VoiceHomophones.alwaysOnly`) and `VoiceLive` take it as X-ASR's segments; no n-best, no rerank. The user's words are
+told to Fun instead, on whole blocks only (idle and at the release, and the end of a part alone in its block, below; not
+ticks nor other part ends): `FunTalk`'s `hotwords`,
+`VoiceHomophones.promptWords` on the block's draft (a second try's: its first try's text; a part's end's: its last tick's), up to 5 read like a stretch
+of it tones aside, `PROMPT_FUZZY`'s pairs too (speech's blurs, not the typing fuzzy setting), not written there already;
+`fa_decode_whole`'s `hotwords`, the context prompt (`lib/funasr/README.md`). Fun's marks are kept (`FunMarks.KEEP`: `VoicePolisher.stream(addMarks = false)`,
+but for a talk's end it left unmarked, which takes the tagger's stop at `finish` (ASCII `.?!` when the talk has no Han
+and ends in an ASCII letter: `englishEnd`), and a seam's 。 FunTalk took out
+(`VoiceMarks.SEAM`, below), which takes the tagger's mark there;
+written CER 13.98 against 14.34 stripped; a debug build can strip them, below). `FunBlocking` runs `VoiceBlocking.unheld` then `.fix` on each block, on
+`FunEngine.thread`: held characters come from `rareHeld` over the CJK blocks (`recognizerChars`, no tokens to read). `alike` is
+`HostApi.voiceAlike` (ime-core `EngineAssets.voiceAlike`: the dictionary's words of the same reading, tones and length, a
+held character's only among 通用规范 levels 1–2), asked once a word a talk; a word still there after `FunTalk` decodes its
+block again without it is deleted (`VoiceBlocking.deleted`).
+- Compute (fun-efficiency.md): no tick once the part's speech has paused (`FunCutter.paused`: its end comes within
+  `pauseMs`, 600 ms), so the part's end starts from the last tick in speech. Before the release, the end of a part that
+  begins its block, with no seam ahead, is decoded as the block's whole would be (`fa_decode_whole` from the block's
+  start, its last tick the draft and the hotwords' source: none on a hot phone or for a part too short to tick) and, if
+  the block then ends with that part alone (1.2 s of quiet more), is the block's whole: one call instead of a part end
+  and a whole 1.2 s later (`FunConfig.wholeAtPartEnd`; `FunTiming.wholesAtPartEnd`, counted in `partEnds`). Its text
+  read as a user's word the call was not given (`promptWords` of it), or speech back within the block's pause, and the
+  block is decoded whole as before; a blocked phrase in it, and the block's second try without it comes at once. Neither
+  calibration line learns from its time: drafted by a tick or not at all, it decodes longer than the whole line's.
+- The runtime not loading (an x86_64 build has no `libfunasr-jni`): the import refuses the pack (`DeviceEngineSupport`,
+  `Reason.RUNTIME`, not CPU), and a pack already there says 增强语音不可用 at the microphone (`Failure.FunUnavailable`,
+  `loadFailure`), not the models' message.
+
+- Seams (fun-test1-issues.md §6.5): a block whose next may begin within `FunConfig.seamPauseMs` (3 s) closes typing up to
+  its last clause (`VoiceLive.settledEnd`) and holds the rest; the next block is decoded with it (`fa_decode_seam`: the
+  audio from the held block's start, what is typed of it the forced prefix, hotwords and banned phrases as a whole
+  block's, the cap a tick's less the prefix) when that fits where the block alone would (before the next tick, on the
+  block's first try only, as a tick cuts the longer run short the likelier; at the release, a chosen block upgraded
+  newest first with what `FunRelease.plan` left, `FunRelease.seams`), not past `seamMaxMs` (40 s) from that start.
+  Otherwise the block is decoded alone and joined to the held end with its 。 replaced by `VoiceMarks.SEAM` (U+2063),
+  but between two ASCII letters or digits, which the 。 alone keeps apart (100。200); a blocked phrase the join makes is
+  cleaned. `VoicePolishTags.read` takes SEAM as a Fun mark and `markAfter` writes the tagger's label there (after a
+  closing quote Fun wrote before it, too); it is never typed nor read as text (the polish's `rest`, `VoiceRerank.bare`,
+  `VoiceChoice.Talk.kept`'s stretches), and with no polish it is Fun's 。 again (`restored`: `VoiceLive.raw`,
+  `VoiceText.clean`). A held block's typed text is never redone; the next prefix after a seam goes back to the held
+  block's start (chains), after a join only the block's own typed text; a join past `seamMaxMs` from the chain's start
+  types the held end and starts the chain at its own start. `FunTiming` counts seams and downgrades, the talk's last
+  block apart (`seamsMid`, `seamsLast`, `seamDownsMid`, `seamDownsLast`, `seamMs`); a seam is neither learnt from nor
+  judged for heat (its prefix is read, not written: cheaper a second than the whole-block line, where reading as fast
+  would break a streak of slow samples).
+- With Fun, the words of `VoiceHomophones` a stretch has as they are (`writtenIn`: Fun wrote them from the prompt) go to
+  the polish's kept words as those put in do (`VoiceChoice.Talk`'s `told`), so no number rule writes 萧十一郎 萧11郎.
+  `promptWords` reads each word's toneless syllables once and only the words whose first is at a place.
+- ADPF (fun-adpf.md): where the phone has PerformanceHintManager (API 31) and gives sessions, `FunHints` (one per
+  `Models.Fun`, closed with it) tells it each call's pace as `FunTalk` says it (`FunRecognizer.pace`): a live tick in a
+  draft session, its target `tickTargetShare` (0.4) less part ends' share of its interval (`FunInterval.tickTargetMs`,
+  never under the tick at full speed), so a tick slowed to it keeps ticks and part ends within `duty`; part ends, wholes,
+  seams and all after the release in a fast session (target 100 ms, each call late); a call not told (a hot tier's)
+  closes both, made again for the next told. Both sessions over `fa_threads` (the recognizer thread and the pool's two), moved by
+  `setThreads` (34) or made again when the recognizer thread changes; API 35's `setPreferPowerEfficiency` on the draft
+  session before a tick, off before any other call, never again after a tick late with it. No session, or any call
+  throwing: nothing told till the model is let go. A tick told and within a target that gave room (over 1.05× the line)
+  is neither learnt from nor slow, nor breaks a run of slow calls (`FunCalibration.tick`'s `pacedMs`): its speed is the
+  one asked for. At a target no wider than the line (a slow phone's, the interval stretched) it is learnt as any. No setting; below API 31 nothing changes.
+- Tier: `VoiceHeat` reads the thermal status (listener), the headroom (API 30, polled every 10 s) and battery saver into
+  `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk.
+- Speed: `FunTalk.calibrationAfter` is kept per device fingerprint and pack version (`VoiceFunCalibration`,
+  device-protected prefs) and passed to the next talk. The 按键 page's 语音识别 row estimates from it: an 8 s part's tick
+  within 1 s is 说话时就出字.
+- Notices (`Events.notice`, each once a talk): HOT and BEHIND are status lines; STOPPED (60 s behind) also stops the
+  microphone as an audio-focus loss does (`Ui.interrupted`), what was said still recognized and typed.
+- Give-up: the session's 15 s timer asks `Listening.overdue()` (FunTalk.overdue: 15 s from the last final text) every
+  second until it gives up, then waits 15 s more at most; X-ASR's talks have none and end at the first 15 s.
+- Timing: `voice timing:` is `FunTiming.line()` (its last fields ADPF's: `adpfTicks`, `adpfFast` the calls told and
+  done, `tickTargetMs` the longest target, `ticksLate` those past it, `tickMaxMs` the longest tick) plus the app's numbers (first shown, stop to said, thermal status,
+  headroom, battery saver), logged in debug builds and with 详细记录日志 on (`CoreLog.verbose`), numbers only.
+- Debug switches (VoiceClipProvider, debug builds): `hot on|off` (each talk part by part), `slow <k>` (`SlowedRecognizer`),
+  `marks keep|strip` (Fun's marks stripped and the polisher's added, to compare), `adpf on|off` (FunHints told nothing).
+- Licences: `VoiceFeature.credits` names the installed engine's models (both without a pack) and every voice library in the APK.
 
 ### Voice: other apps' playback paused
 
@@ -2340,21 +2473,58 @@ resets it and ends the engine's window.
   It is tailquiet's `Gain2` sample for sample (`VoiceGainTest`'s golden sample, ≤ 1e-5; its generator, with Gain2 copied in, is
   `lib/ime-core/src/test/resources/voice/gain_golden.py`, and each parameter changed alone changes it). Debug
   builds log one line of numbers at the close (`voice capture:` liftFrame, stopAt, read, envPeak,
-  peakGainDb: the gain where env peaked) for the UAT (uat/12 VO-23/24/25), with `voice segments:` above.
+  peakGainDb: the gain where env peaked, vadWindows: the windows silero ran on, 0 if it failed to load) for
+  the UAT (uat/12 VO-09/23/24/25/73), with `voice segments:` above (segments typed, and `dropped`: those
+  with text the quiet took for the room's).
 - **Quiet**: `VoiceQuiet` (ime-core) decides per recognizer segment whether it is typed (and shown).
   `VoiceSegments` (ime-core) cuts the talk into those segments and asks it; `VoiceRecognition` is
   its seam to the recognizer (sherpa-onnx in VoiceListener, a script in VoiceSegmentsTest); the one
   `VoiceQuiet`, fed by the capture thread, is handed in.
   The gain lifts a quiet room 20 dB and the recognizer reads the lifted floor (a fan, traffic, plain
   zeroes) as a short English phrase, 「I'm sorry.」 in 118 of 126 such results measured (a OnePlus 6T at
-  −66 dBFS typed 「I'm sory」, 2026-11-06; an emulator's silent microphone 「H」「I'm」). A segment with a
-  Chinese character, or of more than 12 letters, is typed as before; a short Latin one only if its
-  windows are loud (3rd loudest −50 dBFS or louder, or 8 dB over the talk's 10th-percentile floor;
-  raw windows before the gain; all-zero ones, ones under −100 dBFS (digital silence: the UAT clip
-  microphone's sparse ±1 between clips is −111, and would put the floor 50 dB under the room) and the
-  first 3 with sound left out) **and** silero VAD
-  (threshold 0.2, on the gained samples, its flag read each window; its segments unused) heard speech
-  in them. No VAD (its model failing to load): everything is typed (`VoiceOpening`). The VAD is
+  −66 dBFS typed 「I'm sory」, 2026-11-06; an emulator's silent microphone 「H」「I'm」), and a louder
+  noise as anything (「哈哈」「现在」). A segment is typed if silero VAD heard speech in one of its
+  windows at least (v5 in the APK, `vad/silero_vad_v5.onnx`, threshold 0.3, on the gained samples, its
+  flag `isSpeechDetected` read each window: 0.16 s of speech, 6 windows, before it says so (`VoiceQuiet.MIN_SPEECH_S`;
+  sherpa's 0.25 left a crisp 「好」「对」 of 0.15 to 0.3 s unvoiced, below); its segments unused);
+  a short Latin one (12 letters or fewer, no Chinese) only if its windows are loud as well (3rd
+  loudest −50 dBFS or louder, or 8 dB over the talk's 10th-percentile floor; raw windows before the
+  gain; all-zero ones, ones under −100 dBFS (digital silence: the UAT clip microphone's sparse ±1
+  between clips is −111, and would put the floor 50 dB under the room) and the first 3 with sound
+  left out). A segment silero heard no speech in is typed only if soft: not a short Latin phrase, and
+  its 3rd loudest window under −50 dBFS (`LOUD`). v5 does not hear speech that soft over a room
+  (VO-32's clips, 5 dB over a −62 room, after the talk's first silence: no window at 0.1 to 0.3; v4 at
+  0.2 heard 61 of 79), and the noises it read as Chinese were −38 dBFS and louder (noise-eval's
+  noiseonly, VoiceQuietTest's `noise-26`). No VAD (its model failing to load, or a window it failed on
+  in the segment): everything is typed (`VoiceOpening`). The enhanced pack's blocks and live text are asked the same
+  (`FunTalk`), each block on its own span (the live text too, so a noise's block open beside a voiced one
+  never shows), on this first instance's flags, not the cuts' odds. Both read the same odds of the same
+  windows, and the flag needs 6 windows at 0.3 where the cutter needs 8 to begin (0.256 s): a block with
+  no voiced window is one begun at the release with less (FunTalkTest makes one of noise).
+
+  The VAD for any text (0.7.0; before, silero v4 at 0.2 and the rule for short Latin only) was measured
+  by `dev/design/070-doubao-voice/noise-eval/scripts/xasr_quiet.py` (the app's X-ASR, its endpoints and
+  segment spans, the rule in Python): 28 talks of pure noise typed 7 (5 「I'm sorry.」, 「哈哈」, 「现在」)
+  and now 0; on 150 sentences clean, 30/40 dB softer, in tap water, pink and car noise down to 0 dB no
+  sentence was lost and CER stayed or fell (clean 6.31 → 6.12%), with the soft exemption or without; VO-32's
+  four clips after 0, 1 and 3 s of silence lost 5 of 12 without it, 0 with it. The same rule on v4 lost whole
+  sentences (14 at tap water 0 dB with threshold 0.5), so it goes only with v5. v5 at 0.2, 0.3 and 0.5
+  measured the same there. Min speech (the same script, its detector with sherpa's 5 s rule: past 5 s of
+  speech the threshold is 0.9 and the silence 0.1 s): 0.25, 0.16 and 0.1 s measured the same on all of
+  the above (0.064 s typed noise in the clean set's pauses: 6.12 → 6.31%); the noises' longest run at 0.3
+  was 2 windows. A one-character answer (「好」「对」「行」「是」「嗯好」, macOS `say`, 9 voices at 200 and 320
+  words a minute; Common Voice's 九 六 零), at −30/−40/−45 dBFS over white −66 or pink −62: of the 558
+  the recognizer wrote, 0.25 s typed 309 (at 320 words a minute 81 of 270), 0.16 and 0.1 s 552 (the 6
+  others a 六 written 「Yeah.」, a short Latin phrase dropped at any), 0.2 s 390, 0.18 s 480. VoiceQuietTest's
+  `hao-crisp` and `shi-crisp` are two of them. The cost is in short noises, not steady ones: voice-eval's
+  `sets/noise` (159 FSD50K clips, at their level and at −30 and −40 dBFS, 477 talks, 328 with text) typed
+  38 at 0.25 s, 41 at 0.2, 48 at 0.18, 59 at 0.16 (sneeze 15, throat 14, breathing 14, cough 6, door-knock
+  3; 21 of them a short Latin phrase) and 68 at 0.1; 0.6.3, typing all Chinese, at least 74. 0.16 s is the
+  most of these that keeps the 552 (0.13 s measured as 0.16: both 6 windows). `quiet_eval.py` runs the set;
+  VoiceQuietTest's `cough-fsd` is dropped at any, `sneeze-fsd` typed at 0.1 s and dropped at 0.16. The enhanced voice's cutter (0.256 s at 0.3) began a block on 396 of the
+  558 (v4 at 0.5, before 0.7.0: 378); the rest only at a release while they still sound.
+  The rows below are 0.6's, on v4 at 0.2.
+  The VAD is
   taken after `startRecording()` (the record's 2 s buffer holds the first words meanwhile), a spare
   made beside the models' load and kept from opening to opening (`VoiceSpare`), let go with them;
   debug builds log its time per window (`voice capture:` vadMeanUs, vadMostUs).
@@ -2431,6 +2601,13 @@ resets it and ends the engine's window.
   A number's character, Chinese (`NUMBER_CHARS`) or an ASCII digit, is never deleted (replaced it may
   be: 2个 as 两个); the tagger's vocabulary has the digits 1–8 alone, so a hotword's 0 and 9
   (「iPhone10」) read as <unk> (`VoicePolishTest.aHotwordsDigitsAreNeverDeleted`).
+  A deleted run of Chinese said within the 20 characters before it (`REPEAT_BACK`; the window's lead reaches that far),
+  with a character that is not a sound between (`SOUNDS`), is kept, whether or not that copy was deleted too (keeping
+  only after a kept one dropped 就是, 然后 said again the references keep: blk12 written CER 13.92 → 13.98). Not when
+  beside a copy of itself, nor inside two copies side by side of up to 6 characters that reach past the run (a doubled
+  word, 妈妈, is no stutter), nor a sound alone: 「可能有两三种可能吧」「喜欢不喜欢」「我妈妈……看妈妈」 kept,
+  「可能可能」「平平台」「我们嗯我们去」 cut. The guard as a whole (`ime-eval voice-post --source tagged --guard off|on`,
+  F2-1000): Fun's blk12 (KEEP) CER 9.19 → 8.77%, written 14.30 → 13.92%; X-ASR CER 9.46 → 8.91%, written 14.15 → 13.67%.
   `apply` stays voice-eval's tags.py to the letter (`guard = false` for its goldens).
 
 ## Strings and languages

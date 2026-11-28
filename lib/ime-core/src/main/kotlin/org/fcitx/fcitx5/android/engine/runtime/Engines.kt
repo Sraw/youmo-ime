@@ -255,13 +255,16 @@ class Engines(
     /** For the tests. */
     internal val rareMergedWalks: Int get() = words.mergedWalks
 
-    fun rareHeld(texts: Collection<String>): Set<String> = checked { words.rareHeld(texts) }
+    fun rareHeld(texts: Collection<String>, keep: Boolean = false): Set<String> = checked { words.rareHeld(texts, keep) }
 
     fun rareGrid(): RareGrid? = checked { words.rareGrid() }
 
     /** [VoiceHomophones.pick] on [text] after [before], the stretches the dictionary allows: one call for both. */
     fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>): String =
         checked { words.voicePick(homophones, text, before, blocked) }
+
+    /** Same-sounding writings of [text] for voice to type in its place ([EngineAssets.voiceAlike]). */
+    fun voiceAlike(text: String): List<String> = checked { words.voiceAlike(text) }
 
     fun charReading(c: String): String = checked { words.charReading(c) }
 

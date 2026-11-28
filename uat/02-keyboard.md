@@ -754,27 +754,27 @@
 ## 首选加底色
 
 ### KB-127 [P1] 打字时空格会上屏的那个候选垫着一块浅底色，深浅色、各内置主题上看得出，字照样看得清
-- **前提**：B0（主题 Material 浅色）。
+- **前提**：B0（主题 Material 浅色），到 **外观 → 大小与样式** 打开 **首选加底色**（默认关），测完关回去。
 - **操作**：点 n i h a o，看候选栏（截图）；点 ⌄ 展开候选，看表格，收起。到 **外观** 把主题换成 Material 深色、Pixel、动态取色、墨灰、液态玻璃、霓虹赛博、国风·天青（后三个是图片背景的主题包），各打一次 `nihao` 截图。
 - **预期**：第一个候选（「你好」）后面垫着一块圆角的浅底色，上下各留一点边，别的候选没有；颜色是主题色（Material 是青绿、Pixel 是蓝、Monet 跟系统取色）调淡，字照样看得清；墨灰的主题色和黑底太近，改成白色调淡的一块，也看得出；字在这块底上照样看得清，不比没垫时差多少；液态玻璃、霓虹赛博、国风·天青的候选栏后面是图片，底色垫在图片上也看得出。展开候选时第一个候选还在上面的候选栏里带着底色，表格里的候选都没有底色。按下第一个候选时底色上再盖按下的颜色。
 - **JVM**：keyboard-scene `BarLookTest.theFirstHasABlockWhereTheThemeSetsItNone`、`.theBlockIsTheTextsTintWhereTheAccentIsNotSeen`、`.theBuiltInThemesBlocksAreSeen`（7 个内置主题、浅深两版、Monet 的回退色）；app `BarThemeTest.theBuiltInPacksBlocksAreSeenAndTheirWordsRead`（12 个内置主题包、19 个版本，简蓝用自己的白色块；首选的字在底上和底色对比不低于 3:1，在栏上本来就不到的不比原来低，做不到的不垫：橙风浅色、清心浅色、机械键帽浅色、奶油这 4 个版本不垫）、`.theFirstCandidateHasTheBlock`（候选栏的像素、表格里不画）、`.aThemeOfNoneOfItIsTheBarOfBefore`；设备上看样子（截图）。
 
 ### KB-128 [P1] 没在打字时（上屏后的联想）不画底色；开着空格上屏联想词时画在空格会上屏的那个
-- **前提**：B0。
+- **前提**：B0，打开 **首选加底色**（同 KB-127），测完关回去。
 - **操作**：点 n i h a o，点空格，看联想（截图）。到 **通用输入** 打开 **空格上屏联想词**，回到空框再打 `nihao` 点空格，等 1 秒看联想（截图）。
 - **预期**：关着时联想词都没有底色（这时空格打空格）；开着时第一个联想词有底色（这时空格上屏它），联想刚出来的 0.3 秒里还没有（这一下空格还是空格）。快速输入这类临时模式里还没打字时也不画（空格打空格，JVM）。
 - **JVM**：ime-core `DropPredictionsTest.theBarLeadsWithWhatSpaceTakes`（关着 -1、开着跳过表情那一个、刚出来等 0.3 秒、那一下空格是空格时 -1、打字时 0）、`QuickPhraseTest.theBarLeadsWithTheLitOneElseNone`（没打字 -1、打了字 0、Tab 移到下一页时是它在整个列表里的位置）、`PinyinSpacePicksTest.aSpaceTakesTheFirstPredictionShownOnlyWithTheSwitchOn`、`TableWordLearningTest.aSpaceTakesThePredictionShownOnlyWithTheSwitchOn`（`spacePicksIn` 是 300）；app `BarThemeTest.theBarDrawsAsFirstTheOneItIsToldLeads`（含等 0.3 秒才画）；设备上跑。
 
-### KB-129 [P2] 关掉「首选加底色」就不画；主题自己给第一个候选设的底色照画
-- **前提**：B0。
-- **操作**：到 **外观 → 大小与样式**，关掉 **首选加底色**，回来打 `nihao` 看候选栏；再打开它。
-- **预期**：开关默认开着，说明是「打字时，按空格会上屏的那个候选垫一块浅底色」；关掉后第一个候选和别的一样没有底色，打开后又有。主题给 `candidate:first` 设了 `fill` 时开关关着也照主题画，写 `fill="transparent"` 的不画（JVM）。
-- **JVM**：keyboard-scene `BarLookTest.aThemesOwnFirstFillIsKeptAndTransparentIsNone`；app `BarThemeTest.theSwitchOffDrawsNoBlock`；设备上看开关和关掉后的样子。
+### KB-129 [P2] 「首选加底色」默认关着，新装时不画；打开才画；主题自己给第一个候选设的底色照画
+- **前提**：B0（新装，没动过这个开关）。
+- **操作**：打 `nihao` 看候选栏；到 **外观 → 大小与样式** 看 **首选加底色**，打开它，回来打 `nihao`；再关掉它，回来打 `nihao`。
+- **预期**：新装时第一个候选和别的一样没有底色；开关默认关着，说明是「打字时，按空格会上屏的那个候选垫一块浅底色」；打开后第一个候选有底色，关掉后又没有。主题给 `candidate:first` 设了 `fill` 时开关关着也照主题画，写 `fill="transparent"` 的不画（JVM）。网页主题制作的预览照默认不垫（JVM）。
+- **JVM**：keyboard-scene `BarLookTest.aThemesOwnFirstFillIsKeptAndTransparentIsNone`、`SnapshotTest`（`bar-default` 没有底色）；app `BarThemeTest.theSwitchIsOffTillTurnedOn`；设备上看开关和新装、打开、关掉的样子。
 
 ### KB-130 [P2] 主题给候选设了圆角和内缩时，底色跟主题的形状
 - **前提**：JVM。
 - **操作**：主题的 `candidate` 写 `radius="50%" inset="6dp 2dp"`，`candidate:first` 不写 `fill`。
-- **预期**：第一个候选的底色是主题的胶囊形状、内缩 6dp 2dp，不是 App 自己的 8dp 圆角。网页主题制作的候选栏预览也是这样画（同一份 `BarSample`）。
+- **预期**：开着 **首选加底色** 时，第一个候选的底色是主题的胶囊形状、内缩 6dp 2dp，不是 App 自己的 8dp 圆角。画法和网页主题制作的候选栏预览是同一份 `BarSample`（预览照默认不垫这块底）。
 - **JVM**：keyboard-scene `BarLookTest.theBlockTakesTheCandidatesOwnShape`、`.theSampleBarDrawsTheBlock`。
 
 ### KB-131 [P2] 实体键盘的浮动候选窗：高亮的就是空格会上屏的那个，不另画底色

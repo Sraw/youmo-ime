@@ -1,0 +1,4 @@
+# youmo-voice-writing 1
+微信	WeChat
+微 信	x
+公斤	kg	数字后

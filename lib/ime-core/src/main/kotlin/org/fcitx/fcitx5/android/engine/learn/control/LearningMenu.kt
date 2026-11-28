@@ -86,6 +86,9 @@ object LearningMenu {
         /** A table's word the user had it remember, used [Why.uses] times under the code. */
         REMEMBERED,
 
+        /** A sentence of the user's dictionary, offered whole as its start is typed. */
+        LONG,
+
         UNKNOWN,
     }
 
@@ -95,6 +98,7 @@ object LearningMenu {
             why == null -> Reason.UNKNOWN
             why.whole.isNotEmpty() -> Reason.PHRASE
             why.remembered && why.tier != HabitRanker.Tier.PINNED -> Reason.REMEMBERED
+            why.long && why.tier != HabitRanker.Tier.PINNED && why.tier != HabitRanker.Tier.FIRST_HERE -> Reason.LONG
             // a 联想's tier only tells what the user did after that word: the predictor's order is no dictionary's
             why.code?.kind == Kinds.PREDICTION -> reason?.takeIf { it in DONE_AFTER } ?: Reason.PREDICTION
             else -> reason ?: Reason.UNKNOWN

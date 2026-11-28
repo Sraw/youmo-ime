@@ -5,18 +5,30 @@
 package org.fcitx.fcitx5.android.scene.theme
 
 import org.fcitx.fcitx5.android.scene.Problems
+import org.fcitx.fcitx5.android.scene.pet.Pet
 import org.fcitx.fcitx5.android.scene.xml.Attributes
 import org.fcitx.fcitx5.android.scene.xml.XmlElement
 
-/** What 0.6.3 added to a theme: which theme uses it, so it says `min-app`, and the reader's checks of it. */
+/** What 0.6.3 and 0.7.0 added to a theme: which theme uses it, so it says `min-app`, and the reader's checks of it. */
 object ThemeFeatures {
     const val MIN_APP_063 = "0.6.3"
+    const val MIN_APP_070 = "0.7.0"
 
     /** A raster icon, `content`, a sticker, a dark version's picture or a pet. */
     fun since063(theme: Theme): Boolean =
         theme.icons.values.any(RasterIcon::named) ||
             theme.darkPicture != null || theme.pet != null ||
             theme.styles.any { s -> "content" in s.values || (s.values["sticker"] as? Value.Word)?.word.let { it != null && it != Values.NONE } }
+
+    /** A pet standing on the keyboard: 0.6.3 leaves out such a pet, warning. */
+    fun since070(theme: Theme): Boolean = theme.pet?.place == Pet.Place.ABOVE
+
+    /** The oldest app that draws all of [theme] past 0.6.0, or null. */
+    fun minAppOf(theme: Theme): String? = when {
+        since070(theme) -> MIN_APP_070
+        since063(theme) -> MIN_APP_063
+        else -> null
+    }
 
     // 0.6.0–0.6.2 read any file name as a reserved sticker and ignored it: such a pack still imports
     internal fun oldSticker(values: MutableMap<String, Value>, line: Int, p: Problems): Int {
@@ -49,10 +61,10 @@ object ThemeFeatures {
 
     // read but not drawn by an app older than 0.6.3, which refuses only a min-app= it is under
     internal fun minApp(theme: Theme, meta: Meta?, root: XmlElement, p: Problems) {
-        if (!since063(theme)) return
+        val need = minAppOf(theme) ?: return
         val min = meta?.minApp
-        if (min == null || ThemeReader.newer(MIN_APP_063, min)) {
-            p.warn(root.all("meta").firstOrNull()?.line ?: root.line, "the theme uses what ${MIN_APP_063} added, which an older app refuses or draws wrong: write min-app=\"${MIN_APP_063}\"")
+        if (min == null || ThemeReader.newer(need, min)) {
+            p.warn(root.all("meta").firstOrNull()?.line ?: root.line, "the theme uses what $need added, which an older app refuses or draws wrong: write min-app=\"$need\"")
         }
     }
 

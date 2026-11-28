@@ -21,14 +21,14 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyMotionSwitch
 import org.fcitx.fcitx5.android.scene.pet.Pet
 import org.fcitx.fcitx5.android.scene.pet.PetMachine
 import org.fcitx.fcitx5.android.scene.pet.PetTrigger
-import kotlin.math.floor
 
 /**
- * The pet over the keys, in a box of [sizePx] that [place] puts; touches pass through to the keys. One bitmap drawn
- * a frame, redrawn only when the frame changes, and no timer where nothing moves (motion off, a still idle, asleep).
+ * The pet over the keys or above them, in a box of [sizePx] that [place] puts; touches pass through to what is under it
+ * but where [touch] takes them. One bitmap drawn a frame, redrawn only when the frame changes, and no timer where nothing
+ * moves (motion off, a still idle, asleep). [cellPx] above 0: the cells it draws on read too ([hit]).
  */
 @SuppressLint("ViewConstructor")
-class PetView(context: Context, private val pet: Pet, val sizePx: Int, private val budget: Long) : View(context) {
+class PetView(context: Context, private val pet: Pet, val sizePx: Int, private val budget: Long, private val cellPx: Int = 0) : View(context) {
 
     private var frames: PetFrames? = null
     private var machine: PetMachine? = null
@@ -38,6 +38,12 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     private var screenOn = true
     private var motion = false
     private var showing = true
+    // out of the way while a floating keyboard is dragged or scaled, where following it would shake
+    private var away = false
+    private var lifted = false
+    // being set down: it gets back to its size by itself
+    private var settling = false
+    private var fadeTo = 1f
     // as dispatched: windowVisibility reads the window, which a view hidden with its parent does not change
     private var windowShown = false
     /** The frame drawn, as [PetMachine.frame] says it. */
@@ -49,6 +55,24 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     private val src = Rect()
     private val dst = Rect()
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = SHADOW }
+    private val liftPx = LIFT_DP * resources.displayMetrics.density
+
+    /** Each touch on it, true for one it takes; none, all go to what is under it. */
+    var touch: ((MotionEvent) -> Boolean)? = null
+
+    /** Told when the frames are in, and with them [hit]. */
+    var loaded: (() -> Unit)? = null
+
+    /** Told as it is taken off the window, still on it: what it posted can be taken back then only. */
+    var detached: (() -> Unit)? = null
+
+    /** Over the keys' window, as [show] last said. */
+    val shown: Boolean get() = showing
+
+    /** The cells of [hitCellPx] in its box where some frame draws; none till the frames are in. */
+    val hit: List<PetHitShape.Cells> get() = frames?.hit.orEmpty()
+    val hitCellPx: Int get() = frames?.cellPx ?: 0
 
     @VisibleForTesting
     internal val tick = Runnable { advance() }
@@ -71,7 +95,69 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
         box.set(left, top, left + sizePx, top + sizePx)
         // moved, not laid out: a frame then redraws this box only, not the keys under it
         translationX = left.toFloat()
-        translationY = top.toFloat()
+        translationY = top - if (lifted) liftPx else 0f
+    }
+
+    /** Drawn at [scale] of its box from the top-left, its frames kept as decoded: smaller at the bar's end than above. */
+    fun scaled(scale: Float) {
+        // at 1 the pivot does not matter
+        if (lifted || scale == 1f && settling) return
+        if (settling) {
+            // set down where it shrinks: the settle to full size would undo it
+            animate().cancel()
+            settling = false
+            // a fade under way stopped too: where it was going
+            alpha = fadeTo
+        } else if (scaleX == scale && pivotX == 0f) {
+            return
+        }
+        pivotX = 0f
+        pivotY = 0f
+        scaleX = scale
+        scaleY = scale
+    }
+
+    /** Lifted to be dragged: larger, a little up, a shadow under it, the drag state playing or its frame held. */
+    fun lift(on: Boolean) {
+        if (lifted == on) return
+        lifted = on
+        pivotX = sizePx / 2f
+        pivotY = sizePx.toFloat()
+        val s = if (on) LIFT_SCALE else 1f
+        // moved at once: where it is set down is placed right after
+        translationY = box.top - if (on) liftPx else 0f
+        // set down over a moment, as a key lets go; picked up at once, under the finger
+        if (!on && KeyMotionSwitch.on(context)) {
+            settling = true
+            animate().scaleX(s).scaleY(s).setDuration(DROP_MS).withEndAction { settling = false }.start()
+        } else {
+            settling = false
+            animate().cancel()
+            // only one not faded is picked up
+            alpha = 1f
+            scaleX = s
+            scaleY = s
+        }
+        val m = machine
+        if (m != null) {
+            if (on) m.lift(SystemClock.uptimeMillis()) else m.drop(SystemClock.uptimeMillis())
+            advance()
+        }
+        invalidate()
+    }
+
+    /** Faded with the text's cursor under it, so what is typed shows through. */
+    fun fade(on: Boolean) {
+        val a = if (on) FADED else 1f
+        fadeTo = a
+        // alpha alone: one being set down keeps settling
+        if (KeyMotionSwitch.on(context)) animate().alpha(a).setDuration(FADE_MS).start() else alpha = a
+    }
+
+    fun away(on: Boolean) {
+        if (away == on) return
+        away = on
+        visibility = if (showing && !away) VISIBLE else INVISIBLE
     }
 
     @VisibleForTesting
@@ -82,7 +168,7 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
         if (showing == on) return
         showing = on
         // not GONE: that would lay the keyboard out again
-        visibility = if (on) VISIBLE else INVISIBLE
+        visibility = if (on && !away) VISIBLE else INVISIBLE
         if (on) start() else stop()
     }
 
@@ -112,6 +198,7 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     }
 
     override fun onDetachedFromWindow() {
+        detached?.invoke()
         val prefs = AppPrefs.getInstance().advanced
         KeyMotionSwitch.unlisten(changed)
         prefs.keyboardMotion.unregisterOnChangeListener(prefChanged)
@@ -149,7 +236,7 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(event: MotionEvent): Boolean = false
+    override fun onTouchEvent(event: MotionEvent): Boolean = touch?.invoke(event) ?: false
 
     override fun onDraw(canvas: Canvas) {
         val sheet = frames?.sheet(PetMachine.stateOf(frame)) ?: return
@@ -157,15 +244,8 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
         val x = i % sheet.columns * sheet.frameWidth
         val y = i / sheet.columns * sheet.frameHeight
         src.set(x, y, x + sheet.frameWidth, y + sheet.frameHeight)
-        // the frame's own shape, as large as the box allows, at its middle; twice or more a whole number of times, unsmoothed,
-        // so pixel art stays sharp
-        val fit = sizePx.toFloat() / maxOf(sheet.frameWidth, sheet.frameHeight)
-        val scale = if (fit >= 2f) floor(fit) else fit
-        paint.isFilterBitmap = fit < 2f
-        val w = (sheet.frameWidth * scale).toInt()
-        val h = (sheet.frameHeight * scale).toInt()
-        val c = sizePx / 2
-        dst.set(c - w / 2, c - h / 2, c - w / 2 + w, c - h / 2 + h)
+        paint.isFilterBitmap = PetFrames.fit(sheet, sizePx, dst)
+        if (lifted) canvas.drawOval(sizePx * SHADOW_INSET, sizePx * (1 - SHADOW_HEIGHT), sizePx * (1 - SHADOW_INSET), sizePx.toFloat(), shadow)
         canvas.drawBitmap(sheet.bitmap, src, dst, paint)
     }
 
@@ -187,13 +267,14 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     private fun load() {
         if (loading) return
         loading = true
-        PetFrames.load(pet, sizePx, budget) { loaded ->
+        PetFrames.load(pet, sizePx, budget, cellPx) { loaded ->
             loading = false
             failed = loaded == null
             if (!isAttachedToWindow || loaded == null) return@load run { loaded?.release() }
             frames = loaded
-            machine = PetMachine(loaded.pet)
+            machine = PetMachine(loaded.pet).also { if (lifted) it.lift(SystemClock.uptimeMillis()) }
             start()
+            this.loaded?.invoke()
         }
     }
 
@@ -218,5 +299,16 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
         removeCallbacks(tick)
         val next = machine?.takeIf { motion }?.nextFrameAtMs(now) ?: return
         if (next != PetMachine.NONE) postDelayed(tick, next - now)
+    }
+
+    private companion object {
+        const val FADED = 0.35f
+        const val FADE_MS = 150L
+        const val DROP_MS = 100L
+        const val LIFT_SCALE = 1.12f
+        const val LIFT_DP = 4f
+        const val SHADOW = 0x33000000
+        const val SHADOW_INSET = 0.2f
+        const val SHADOW_HEIGHT = 0.1f
     }
 }

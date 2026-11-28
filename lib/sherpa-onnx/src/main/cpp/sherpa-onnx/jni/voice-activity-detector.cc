@@ -76,13 +76,18 @@ JNIEXPORT jlong JNICALL Java_com_k2fsa_sherpa_onnx_Vad_newFromAsset(
 
   SHERPA_ONNX_LOGE("config:\n%s", config.ToString().c_str());
 
-  auto model = new sherpa_onnx::VoiceActivityDetector(
+  // youmo: the model's loading throws (SHERPA_ONNX_EXIT): a Java
+  // RuntimeException, caught by voice input, not the process ended
+  return SafeJNI(
+      env, "Vad_newFromAsset",
+      [&]() -> jlong {
+        return (jlong) new sherpa_onnx::VoiceActivityDetector(
 #if __ANDROID_API__ >= 9
-      mgr,
+            mgr,
 #endif
-      config);
-
-  return (jlong)model;
+            config);
+      },
+      (jlong)0);
 }
 
 SHERPA_ONNX_EXTERN_C

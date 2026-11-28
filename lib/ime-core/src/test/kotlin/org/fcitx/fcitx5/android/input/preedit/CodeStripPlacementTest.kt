@@ -45,4 +45,14 @@ class CodeStripPlacementTest {
         ),
         { it.first },
     ) { it.second() }
+
+    @Test
+    fun besideAPetStandingWhereItGoes() {
+        assertEquals(0 to 1080, CodeStripPlacement.beside(0, 1080, 1200, 1300))
+        // a pet at the left end: the strip from its right; at the right end, up to its left
+        assertEquals(168 to 1080, CodeStripPlacement.beside(0, 1080, 0, 168))
+        assertEquals(0 to 912, CodeStripPlacement.beside(0, 1080, 912, 1080))
+        // one-handed at the right: the board's halves
+        assertEquals(408 to 1080, CodeStripPlacement.beside(240, 1080, 240, 408))
+    }
 }

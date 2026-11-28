@@ -220,6 +220,9 @@ class ToolbarConfigTest {
         val many = Layout(listOf(More), listOf(Emoji, Handwriting, Voice, Hide, Undo, Redo, CursorMove, Clipboard, Theme, Habits))
         assertEquals(ToolbarConfig.Slots(13, 55, listOf(More), emptyList()), many.slots(715, 110))
         assertEquals("not laid out yet", ToolbarConfig.Slots(0, 110, layout.toolbar, emptyList()), layout.slots(0, 110))
+        // two slots a pet's in the bar: as many and as wide, two fewer for the toolbar
+        assertEquals(ToolbarConfig.Slots(10, 108, listOf(Undo, Redo, More), listOf(CursorMove, Clipboard)), layout.slots(1080, 110, reserved = 2))
+        assertEquals(ToolbarConfig.Slots(7, 102, listOf(More), listOf(Undo, Redo, CursorMove, Clipboard)), layout.slots(715, 110, reserved = 4))
         // the slots fill the bar, less than a pixel a slot left over (the x positions are the view's; only widths here)
         val s = layout.slots(1080, 110)
         assertTrue("all fit", s.count * s.cellPx <= 1080 && 1080 - s.count * s.cellPx < s.count)

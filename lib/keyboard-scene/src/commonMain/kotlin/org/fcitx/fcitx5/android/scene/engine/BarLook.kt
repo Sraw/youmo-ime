@@ -63,8 +63,8 @@ data class BarLook(
     }
 
     companion object {
-        /** [block]: the first candidate a block where the theme sets it no fill (首选加底色). */
-        fun of(cascades: Cascades, scenes: Set<String>, block: Boolean = true): BarLook {
+        /** [block]: the first candidate a block where the theme sets it no fill (首选加底色, off unless the app passes its switch). */
+        fun of(cascades: Cascades, scenes: Set<String>, block: Boolean = false): BarLook {
             val c = cascades.of(scenes)
             val theme = cascades.theme
             val v = c.of(CANDIDATE)

@@ -43,6 +43,8 @@ internal class TypedNodes(
     /** Whether [word] is typed for good: a dictionary word added by hand, or pinned. */
     fun kept(word: Int): Boolean = byHand.isNotEmpty() && word in byHand || pinned.isNotEmpty() && word in pinned
 
+    fun addedByHand(word: Int, syllables: IntArray): Boolean = byHand[word]?.any { it.contentEquals(syllables) } == true
+
     fun pinned(words: Map<Int, List<IntArray>>) {
         if (pinned.isEmpty() && words.isEmpty()) return
         pinned = words

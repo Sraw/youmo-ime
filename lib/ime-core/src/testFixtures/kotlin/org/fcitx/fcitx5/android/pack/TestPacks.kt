@@ -26,20 +26,22 @@ class TestPacks(val keys: KeyPair = KeyPairGenerator.getInstance("Ed25519").gene
         sign()
     }
 
-    /** The manifest's JSON for [files] (path to bytes), as the build writes it; [sha] overrides a file's SHA-256. */
+    /** The manifest's JSON for [files] (path to bytes), as the build writes it; [sha] overrides a file's SHA-256; [engine] null: none named. */
     fun manifest(
         kind: PackKind,
         files: Map<String, ByteArray>,
         version: Int = 1,
         format: Int = 1,
         sha: Map<String, String> = emptyMap(),
+        engine: String? = null,
     ): ByteArray {
         val entries = files.entries.joinToString(",") { (path, bytes) ->
             val quoted = path.replace("\\", "\\\\").replace("\"", "\\\"")
             """{"path": "$quoted", "size": ${bytes.size}, "sha256": "${sha[path] ?: sha256(bytes)}"}"""
         }
         val key = PackManifest.keyName(publicKey)
-        return """{"pack": "${kind.id}", "version": $version, "format": $format, "key": "$key", "files": [$entries]}""".toByteArray()
+        val named = engine?.let { """"engine": "$it", """ }.orEmpty()
+        return """{"pack": "${kind.id}", "version": $version, "format": $format, $named"key": "$key", "files": [$entries]}""".toByteArray()
     }
 
     /** A pack's bytes: [manifest], its signature, then [entries], names in [charset] (ISO 8859-1 writes byte 0xFF as is). */

@@ -9,7 +9,7 @@ import org.fcitx.fcitx5.android.engine.session.Action
 
 /**
  * 语音先问再记: follows voice's text in the field and asks about a word of it deleted and retyped with the
- * same readings, tones and all; the user's tap adds it ([Engines.voiceRemember][org.fcitx.fcitx5.android.engine.runtime.Engines.voiceRemember]).
+ * same syllables, tones aside; the user's tap adds it ([Engines.voiceRemember][org.fcitx.fcitx5.android.engine.runtime.Engines.voiceRemember]).
  * Told every change on the engine's thread; kept on Engines, not a session, since a word added drops them all.
  * Memory only; anything that does not match ends it. The text is followed as cells, one a UTF-16 unit.
  */
@@ -382,8 +382,8 @@ class VoiceEdits(
         val y = now.substring(at, at + n)
         if (x == y) return null
         val core = changed(x, y, at)
-        // every character changed a Chinese one of the BMP, read the same, tones and all
-        for (k in core) if (!han(heard[k]) || !han(now[k]) || same(heard[k], now[k]).isEmpty()) return null
+        // every character changed a Chinese one of the BMP, of the same syllable
+        for (k in core) if (!han(heard[k]) || !han(now[k]) || alike(heard[k], now[k]).isEmpty()) return null
         val mine = words.mine()
         val spans = LinkedHashSet<IntRange>()
         // (a) the user's word over it, the longest
@@ -437,6 +437,11 @@ class VoiceEdits(
         // voice is judged without the earlier one at the same place, which goes as this goes in
         val replaces = remembered.firstOrNull { (over, word) -> word != w && over.any(ids::contains) }?.second
         val added = w in mine.added
+        // another tone: the recognizers listen for it by its syllables, the replacing after them never puts it in, so
+        // neither its judgement nor 「总是换」 counts; added already, asking again changes nothing
+        if (span.any { k -> heard[k] != now[k] && same(heard[k], now[k]).isEmpty() }) {
+            return if (added) null else Ask(w, pinyin, xw, replaces, hint = false, cells = ids)
+        }
         // one added already and corrected again where voice left it: only 「总是换」 would help
         val always = when (words.takes(heard, span.first, xw, w, pinyin, replaces)) {
             Takes.NO -> return null
@@ -451,7 +456,7 @@ class VoiceEdits(
     private fun pinyinOf(span: IntRange, heard: String, now: String, w: String): String? {
         val cells = cells ?: return null
         val each = span.map { k ->
-            val r = if (heard[k] == now[k]) words.readings(now[k])?.toList().orEmpty() else same(heard[k], now[k])
+            val r = if (heard[k] == now[k]) words.readings(now[k])?.toList().orEmpty() else alike(heard[k], now[k])
             val may = r.map { it / READING_TONES }.distinct()
             val typed = cells[k].syllable
             if (typed < 0) may else if (typed in may) listOf(typed) else return null
@@ -464,6 +469,13 @@ class VoiceEdits(
             s.singleOrNull() ?: dictionary?.getOrNull(i)?.takeIf { it in s } ?: return null
         }
         return Syllables.spelled(syllables.size) { syllables[it] }
+    }
+
+    // y's readings of a syllable x may read as, any tone
+    private fun alike(x: Char, y: Char): List<Int> {
+        val rx = words.readings(x) ?: return emptyList()
+        val ry = words.readings(y) ?: return emptyList()
+        return ry.filter { r -> rx.any { it / READING_TONES == r / READING_TONES } }
     }
 
     // one not known taken as any of its syllable

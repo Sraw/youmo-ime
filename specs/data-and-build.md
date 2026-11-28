@@ -8,7 +8,7 @@
 | What CI checks, one list for CI and local runs (`verifyCore`: ime-core, keyboard-scene and the engine's JS for the theme maker, ime-dict-tool, ime-eval and its uat tests compiled, the build plugins' tests, every module's detekt; `verifyApp`: the app's JVM tests, lint, the device tests compiled; `verifyApp29`: the app's JVM tests at SDK 29; not the APK nor `:lib:ime-eval:uatTest`) | `./gradlew verify` |
 | The two resource packs (below) | `./gradlew :app:packs` → `app/build/packs/` |
 | Another ABI | add `-PbuildABI=x86_64` (an x86_64 emulator, redroid; CI's emulator and app jobs), or `armeabi-v7a` / `x86` (still in `supportedABIs`, not released) |
-| Release as shipped: the APK, the packs signed with the release key, the two bundles and the pack listing | `./gradlew :app:releaseBundles` (arm64-v8a by default; with `youmo.packKey` set; the first release with packs, 0.6.0, adds `-PfirstPackRelease`, below) |
+| Release as shipped: the APK, the packs signed with the release key, the two bundles and the pack listing | `./gradlew :app:releaseBundles` (arm64-v8a by default; with `youmo.packKey` and `youmo.voiceFunModelDir` set; the first release with packs, 0.6.0, adds `-PfirstPackRelease`, below) |
 | A test build for profiling (simpleperf from the shell on an unrooted phone; never a release) | add `-PbuildProfileable=true` |
 | Engine data alone | `./gradlew :app:compileEngineData` (and `:app:compileEnglishData`, `:app:copySentenceModels`) |
 | Build-logic's own tests | `./gradlew -p build-logic test` |
@@ -78,6 +78,7 @@ GitHub release of this repository, and pinned in `EngineDataPlugin` by tag and S
 | Voice recognizer (X-ASR zh-en, sherpa-onnx's int8 export, its decoder int8 by us, its encoder fine-tuned by us for accented Mandarin: LoRA on CosyVoice3-synthesized dialect speech and Common Voice, held to the original by AISHELL-1/LibriSpeech anchor batches, merged) in onnxruntime's ORT format | `voice-models-*` (`ORT_RELEASE` in `VoiceDataPlugin`) | onnxruntime 1.30's `convert_onnx_models_to_ort --optimization_style Fixed --target_platform arm` (its `manifest.txt`) | `voice/encoder.ort`, `decoder.ort`, `joiner.ort`, mapped in place (lib/sherpa-onnx README) |
 | Handwriting recognizers (own training on synthetic ink), their characters and frequencies | `handwriting-models-*` (`RELEASE` in `HandwritingDataPlugin`) | the recognizers' training sources (not in this repo): `export.py` to ONNX; the dense and LSTM weights int8 by onnxruntime's `quantize_dynamic` (the release's `quantize.py`, from the float release's ORT files); onnxruntime 1.30's `convert_onnx_models_to_ort --optimization_style Fixed --target_platform arm` (its `manifest.txt`) | `handwriting/*.ort` mapped in place (`OrtModel`), `chars.txt`, `prior.data` |
 | Tones (候选词注音, the zhuyin keyboards' tone keys): Unihan's kMandarin, kHanyuPinlu, kXHC1983, kTGHZ2013, kHanyuPinyin (Unicode-3.0) as mozillazg/pinyin-data (MIT, `UNIHAN_COMMIT`) lists them, in that order (a character's first reading is its usual tone); the words of mozillazg/phrase-pinyin-data's `pinyin.txt` (MIT, `PHRASES_COMMIT`), not its `large_pinyin.txt` (CC-CEDICT, share-alike, and 汉典's, no licence) | pinned files, SHA-256 checked | compiled with the dictionary, `lexicon/tones.tsv` and `misreadings.tsv`'s readings after them (`--char-tones`, `--phrase-tones`, `--tones`) | the tones sections of `engine/pinyin.data` (`ToneTable`); measured by `ime-eval readings`. Version 4 adds each character's readings in order with each reading's commonest words, a dictionary's only (phrase-pinyin-data's, `tones.tsv`'s or `misreadings.tsv`'s, not the model's others: 荣和, 去呢) (`CharReadings`, sections 29–34, `CharReadingsBuilder`: which readings 通用规范 ∪ 现汉, else 频率词典's, else kMandarin's; for the candidates a neutral tone only where the syllable has no full tone or kMandarin reads it so, the card's the others too, flagged `CARD_ONLY` in the tone byte, last; the order 频率词典's, then the model's words) |
+| Voice activity: silero VAD v5 (MIT), sherpa-onnx's `silero_vad_v5.onnx` as it is | sherpa-onnx's `asr-models` release, the file pinned by SHA-256 (`APK_VAD_URL` in `VoiceDataPlugin`; no release of ours) | none | `vad/silero_vad_v5.onnx` **in the APK** (some 2 MB compressed, which the asset manager inflates once at the load: stored, the APK would be larger), read through the asset manager (`Vad(assetManager, …)`, `VoiceEngine.vad`), for either voice pack's engine. The voice packs' own `voice/silero_vad.onnx` (v4, `VAD_URL`) stays in them as released and is not read |
 | Code tables, strokes, dictionary | libime's and rime-stroke's sources, pinned archives | compiled in the build | `engine/table/*.data`, `engine/stroke.data` |
 | Emoji: the panel's list and groups (Unicode's `emoji-test.txt`, `EMOJI_TEST`), their Chinese keywords (CLDR's `annotations/zh.xml`, `CLDR_RELEASE`), both Unicode-3.0 | pinned files, SHA-256 checked | `ime-dict-tool emoji` with `lexicon/emoji.tsv` and the compiled `pinyin.data` (each word's pinyin for the panel's search, the commoner word first), in the build (`compileEmojiData`) | `engine/emoji.data`, read by the emoji panel and the engine (`EmojiData`) |
 | Characters by their parts (拆字): the open 汉语拆字字典's `chaizi-jt.txt` (kfcd/chaizi, CC BY 3.0, `CHAIZI_COMMIT`) | pinned file, SHA-256 checked | `ime-dict-tool chaizi` with the compiled `pinyin.data` (each part's likeliest reading, a radical read as the character it stands for, 艹 as 草; the commoner character first), in the build (`compileChaiziData`) | `engine/chaizi.data`, read by full pinyin after `u` (`Chaizi`) |
@@ -159,10 +160,13 @@ language model's mix weight (`engine-data.sh`'s score counts its chat and dialog
 `Predictor.USER_WEIGHT`. No model or dictionary is trained on it. New third-party data gets an
 entry in `app/licenses/libraries/` and in README's data section.
 
-The one exception is the voice pack's polish tagger (voice pack v2, 0.6.0's, shipped again in 0.6.1
-after v3's retrained tagger was found worse; `dev/design/060-tagger-data-licenses.md`): fine-tuned from
-HFL's chinese-electra-180g-small-ex (Apache-2.0) on MagicData-RAMC's transcripts (CC BY-NC-ND 4.0),
-RealTalk-CN (CC BY-NC-SA 4.0), CS2W (CC BY-SA 4.0, its sentences RAMC's) and text made from FineWeb-2.
+The one exception is the voice packs' polish tagger (`dev/design/060-tagger-data-licenses.md`): fine-tuned
+from HFL's chinese-electra-180g-small-ex (Apache-2.0) on MagicData-RAMC's transcripts (CC BY-NC-ND 4.0),
+RealTalk-CN (CC BY-NC-SA 4.0), CS2W (CC BY-SA 4.0, its sentences RAMC's) and text made from FineWeb-2
+(voice pack v2, 0.6.0's; v3, retrained on licence-clean data, was withdrawn in 0.6.1's betas as worse).
+Voice pack v4 and the enhanced pack (0.7.0) take F2-1000, trained from v2's tagger and distilled from
+it, on AliMeeting's Train transcripts polished by Claude (CC BY-SA 4.0) and FineWeb-2 text, to read
+Fun-ASR's punctuation (`dev/design/070-doubao-voice/fun-tagger-retrain.md`).
 So the voice pack is licensed apart from the app, for non-commercial use only (CC BY-NC-SA 4.0); the
 APK and the text pack follow the rule above. It is disclosed on the licences page
 (`VoiceFeature.credits`, `voice_tagger_credit`) and in README's data section. KeSpeech
@@ -184,12 +188,22 @@ with the system's picker (several at once); the app keeps no network permission.
 | Pack | Holds (asset paths, `PackKind`) | Without it |
 |---|---|---|
 | `text` (文字包) | `engine/pinyin.data`, `english.data`, `sentence-model*`, `stroke.data`, `table/`, `handwriting/` | the keyboard is `PackGateView`: 需要导入文字包, a tap opens the page, its 切换输入法 button the system's keyboard picker |
-| `voice` (语音包) | `voice/` (recognizer, VAD, hotwords, polish tagger) | the microphone says 语音输入需要导入语音包 and a tap opens the page; the space's hold does nothing (it is not voice without the pack) |
+| `voice` (语音包) | `voice/` (recognizer, hotwords, polish tagger; a silero v4 the app no longer reads, the APK's v5 in its place) | the microphone says 语音输入需要导入语音包 and a tap opens the page; the space's hold does nothing (it is not voice without the pack) |
 
-What stays in the APK (assets 6.7 MB of a 21 MB release APK; 0.6.0's text pack is 311 MB, the voice pack 185 MB: the release assets, 311,318,870 and 184,647,313 bytes, in decimal MB as `docs/faq.md` says them): what the
+The `voice` slot takes either of two packs, told apart by the manifest's `engine`: the basic one (format 1, no
+`engine`, read as `xasr`) and the enhanced one (listing id `voice-fun`, `"pack": "voice"`, format 2, `"engine": "fun"`:
+Fun-ASR-Nano's encoder `funasr-encoder-q8_0.gguf` and LLM `qwen3-0.6b-q4_k_m-trim20k.gguf`, with the same polish tagger
+and silero VAD; no hotwords; about 590 MB). `app/packs.properties` has `voice-fun.version`, `.format`, `.minVersion`;
+its files come from `youmo.voiceFunModelDir` (as `youmo.voiceModelDir`, in ~/.gradle/gradle.properties), made by
+`:app:packVoiceFunPack` into `app/build/packs/youmo-voice-fun-v<N>.youmopack`. An APK before format 2 refuses it before
+anything is replaced; across engines the import asks to replace, within one the versions are compared as before.
+`VoiceEngine.load` reads the installed pack's engine and loads `Models.Xasr` (sherpa-onnx) or `Models.Fun` (`FunAsr`).
+
+What stays in the APK (assets 6.7 MB of a 21 MB release APK in 0.6.0, some 2 MB more since 0.7.0's VAD; 0.6.0's text pack is 311 MB, the voice pack 185 MB: the release assets, 311,318,870 and 184,647,313 bytes, in decimal MB as `docs/faq.md` says them): what the
 app reads with no pack or is small and belongs to no input method's data: `engine/emoji.data` (the emoji panel), `chaizi.data`,
 `charinfo.data` (a character's card), `opencc-s2tw.data` (traditional output), `learn/` (OpenCC's tables), the host's
-`pkgdata` (punctuation, quick phrases, `charselectdata` for Unicode input). Moving them would gain under 7 MB and make the
+`pkgdata` (punctuation, quick phrases, `charselectdata` for Unicode input), and since 0.7.0 silero VAD v5 (both voice packs'
+engines: one copy, not one per pack). Moving them would gain under 9 MB and make the
 emoji panel, symbols and Unicode input need the text pack too. The native libraries (onnxruntime 25 MB of them) are code, so
 they stay: a pack carries no code.
 
@@ -297,7 +311,11 @@ or more in a batch (m ≥ 2) on arm64, else a portable loop (x86_64 always); MLA
 an activation is −128, which its int16 sums would overflow. The whole target is built with
 `-ffp-contract=off`: with no fused multiply-adds every kernel gives `MatrixKernel.JVM`'s bits. `lib/sherpa-onnx` builds the recognizer (its models are the voice pack's).
 The APK's `.so` files are those, onnxruntime's and `libc++_shared`. Host tests for native helpers:
-`lib/sherpa-onnx/host-test.sh` (CI runs it).
+`lib/sherpa-onnx/host-test.sh` (CI runs it). `lib/funasr` builds the enhanced voice pack's runtime, arm64 only:
+`libfunasr-jni`, `libllama`, `libggml`, `libggml-base` at plain armv8-a (so a phone without dotprod loads them and
+`FunAsr.cpuMissing()` says so, no SIGILL) and two ggml CPU backends chosen at open from the app's native library directory
+(`armv8.2_2`: dotprod and fp16; `armv8.6_1`: i8mm too), both with Arm's KleidiAI kernels for the encoder's Q8_0
+(the build fails if either has an SVE or SME instruction); llama.cpp and KleidiAI are downloaded at pinned versions, SHA-256 checked (lib/funasr README). Its host tests: `lib/funasr/host-test.sh` (CI), `host-golden.sh` (with the model, local).
 
 When adding a method to `HostApi`, read the Kotlin incremental compilation
 trap in [pitfalls.md](pitfalls.md#kotlin-ic-and-interface-delegation) before building an APK.
@@ -338,5 +356,5 @@ trap in [pitfalls.md](pitfalls.md#kotlin-ic-and-interface-delegation) before bui
 | `unit_test.yml` | push, PR | three jobs side by side (setup in `.github/actions/setup-build`): `core` (`:lib:ime-core:check`, `:lib:keyboard-scene:check`, dict-tool and eval tests, eval's UAT tests compiled, build-logic tests, the uat/gates tool tests, the theme maker's node tests) and `app`, a matrix of SDK 35 (`:app:testDebugUnitTest`) and SDK 29 (each `-PskipExhaustive`, two test JVMs at once), sherpa-onnx's host tests, Python tool tests (`lexicon/tools`, `lib/ime-eval/tools`), detekt, Kover reports, test failures annotated |
 | `key_marks.yml` | push, PR changing the keys' marks or drawing (its `paths`, lib/keyboard-scene's commonMain among them: yield rules, scene layout); Tue 03:37; on demand | `KeyMarksEverywhereUatTest` alone at SDK 35 and 29, which the app jobs above leave out (half their time) |
 | `pull_request.yml` | PR | `assembleRelease` and `packTextPack` on Ubuntu (the APK unsigned, the packs with the test key) |
-| `engine_downloads.yml` | push to main changing `EngineDataPlugin.kt`, `HandwritingDataPlugin.kt`, `lib/handwriting/build.gradle.kts` or the workflow; Mon/Thu 04:41; on demand | the engine data's download tasks alone (the handwriting models and onnxruntime too, a cache of their own), saving the `engine-downloads-*` cache a new pull request's build reads |
+| `engine_downloads.yml` | push to main changing `EngineDataPlugin.kt`, `VoiceDataPlugin.kt` (the APK's VAD, in `downloadEngineData` and the engine cache), `HandwritingDataPlugin.kt`, `lib/handwriting/build.gradle.kts` or the workflow; Mon/Thu 04:41; on demand | the engine data's download tasks alone (the handwriting models and onnxruntime too, a cache of their own), saving the `engine-downloads-*` cache a new pull request's build reads |
 | `emulator_test.yml` | weekly, and PRs labelled `emulator` | instrumented tests (`HostTest`, `SoftKeyboardTest`, `VoiceEngineTest` …) on API 35 and API 29 (minSdk) emulators, the text pack (`:app:packTextPack`) imported first through `PackImportProvider`; CI has no voice model, so the voice cases run locally only |
