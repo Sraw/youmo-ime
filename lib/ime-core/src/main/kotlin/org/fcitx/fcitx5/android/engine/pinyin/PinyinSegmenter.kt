@@ -38,25 +38,11 @@ class PinyinSegmenter(
     override fun segment(input: String, taps: FloatArray?, touches: Array<Touch?>?): SyllableGraph {
         // read as slips, 简拼 turns into anything: 我喜欢你 into 网讯
         val slips = input.any { it in VOWELS }
-        val letters = if (latin == null && userLatin == null) null else lettersOfWords(input)
+        val letters = if (latin == null && userLatin == null) null else LatinWords.marked(input, latin, userLatin)
         return GraphEdges.build(input) { at, edges ->
             walk(input, at, edges, slips, touches)
             if (letters != null && letters[at]) edges.add(at, 1, Kind.LETTER, LatinWords.MATCHES[input[at] - 'a'])
         }
-    }
-
-    // true at each letter of a typed Latin word
-    private fun lettersOfWords(input: String): BooleanArray? {
-        var marks: BooleanArray? = null
-        val mark = { at: Int, length: Int ->
-            val m = marks ?: BooleanArray(input.length).also { marks = it }
-            for (i in at until at + length) m[i] = true
-        }
-        for (at in input.indices) {
-            latin?.forEachAt(input, at) { mark(at, it) }
-            userLatin?.forEachAt(input, at) { mark(at, it) }
-        }
-        return marks
     }
 
     private fun walk(input: String, at: Int, edges: GraphEdges, slips: Boolean, touches: Array<Touch?>?) {

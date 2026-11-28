@@ -8,12 +8,14 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.CHAIZI_DATA
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.EMOJI_DATA
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.READS_PINYIN_DATA
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.T9
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
 import org.fcitx.fcitx5.android.engine.english.EnglishData
 import org.fcitx.fcitx5.android.engine.english.EnglishSession
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.session.Session
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import java.util.concurrent.Executor
 
 /** What the field's last context said learning leaves out ([Action.Context.learnFlags][org.fcitx.fcitx5.android.engine.session.Action.Context.learnFlags]): one per host, shared with every [Engines] it makes so remade engines keep it without a second copy. */
@@ -61,7 +63,7 @@ internal class FieldContext(
         learner.settle()
         if (im in READS_PINYIN_DATA || im in TABLES) warmUpPinyin(im)
         // 中英混输 looks up English words at the first key (LatinSync): index them before it
-        if (im == PINYIN && !englishWarmedUp && latinAsksEnglish()) warmUpEnglish()
+        if (im in LATIN_IMS && !englishWarmedUp && latinAsksEnglish()) warmUpEnglish()
         // code the user's words before the first key, which would otherwise start it
         if (im in TABLES) tables.prepare(im)
         var offers = false
@@ -114,19 +116,23 @@ internal class FieldContext(
     }
 
     // the keys pinyin finds Latin words by (SessionFactory), their tries built here and not at the first key;
-    // full pinyin's keyed keyboards are only known by a key, so all of them
+    // pinyin's and 双拼's keyed keyboards are only known by a key, so all of them
     private fun latinKeys(im: String, s: EngineSettings): List<NineKeyLetters> = when {
         !s.latinWords -> emptyList()
         im == T9 -> listOf(s.nineKeys)
         im == PINYIN -> listOfNotNull(NineKeyLetters.G14, NineKeyLetters.G18, s.ownKeyboard)
+        im == SHUANGPIN -> listOfNotNull(NineKeyLetters.G18, NineKeyLetters.G14.takeIf { ImKeyboards.has14(s.scheme) }, NineKeyLetters.NINE_SP)
         else -> emptyList()
     }
 
-    private companion object {
+    internal companion object {
         // an [asideWarmedUp] key beside the data file names, not the step's name (WarmUp.CHAR_READINGS)
-        const val READINGS_ASIDE = "char readings"
+        private const val READINGS_ASIDE = "char readings"
 
         // with the keyboard's tag: each keyboard's Latin keys once
-        const val LATIN_ASIDE = "latin keys "
+        private const val LATIN_ASIDE = "latin keys "
+
+        /** The input methods typing 中英混输's Latin words, on every keyboard of theirs. */
+        val LATIN_IMS = setOf(PINYIN, SHUANGPIN)
     }
 }

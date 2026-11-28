@@ -215,6 +215,8 @@ object InputMethodSettings {
 
     const val ADDRESSES = "addresses"
 
+    private val zhuyin = listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN)
+
     val SHARED: List<Item> = listOf(
         Section(
             R.string.shared_section_all, listOf(
@@ -269,6 +271,7 @@ object InputMethodSettings {
         Section(
             R.string.shared_section_pinyin, listOf(
                 Toggle("${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", text(R.string.im_typos), R.string.im_typos_summary),
+                Toggle(EngineSettings.LATIN_WORDS, text(R.string.im_latin_words), R.string.im_latin_words_summary, notFor = zhuyin),
                 // u and v share pinyin's nine-key 8; zhuyin keeps ㄨ and ㄩ apart
                 Flags(EngineSettings.FUZZY, R.string.im_fuzzy, R.string.im_fuzzy_none, FUZZY, notFor = mapOf(Fuzzy.V_U.name to listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE))),
             )
@@ -292,7 +295,6 @@ object InputMethodSettings {
 
     val NINE_KEYS: List<Item> = listOf(multiTap, nineKeyLetters)
 
-    private val zhuyin = listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN)
     private val pinyinKeys = listOf(InputMethodCatalog.T9, InputMethodCatalog.PINYIN_KEYS18, InputMethodCatalog.PINYIN_KEYS) + zhuyin
 
     private val pinyin = listOf(
@@ -306,7 +308,6 @@ object InputMethodSettings {
             R.string.im_section_typing, listOf(
                 // not hidden on the others: a hardware keyboard still types full pinyin
                 Toggle(EngineSettings.CHAIZI, text(R.string.im_chaizi), R.string.im_chaizi_summary, notFor = pinyinKeys),
-                Toggle(EngineSettings.LATIN_WORDS, text(R.string.im_latin_words), R.string.im_latin_words_summary, notFor = zhuyin),
             )
         ),
     )

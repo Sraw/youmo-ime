@@ -83,6 +83,17 @@ class EnginesWarmUpTest : EnginesFixture() {
         assertFalse(WarmUp.LATIN_KEYS in handed().single())
     }
 
+    /** 双拼's 18, 14 and nine keys' tries found before the first key. */
+    @Test
+    fun shuangpinWarmsUpItsGroupedKeysLatinWords() {
+        val engines = Engines(::load, null, warmUps = warmUps)
+        engines.context(InputMethodCatalog.SHUANGPIN, "")
+        assertTrue(WarmUp.LATIN_KEYS in handed().single())
+        later.forEach { it.run() }
+        val latin = engines.assets.latinWords
+        for (keys in listOf(NineKeyLetters.G14, NineKeyLetters.G18, NineKeyLetters.NINE_SP)) assertTrue(keys.tag(), latin.keyTrieBuilt(keys))
+    }
+
     /** One who types only English neither waits for pinyin's data nor holds its word index; a table reads by them. */
     @Test
     fun aFieldStartedInEnglishReadsNoPinyinATableDoes() {
@@ -93,8 +104,10 @@ class EnginesWarmUpTest : EnginesFixture() {
         // a table ranks and learns by pinyin's words too (TableLanguage)
         engines.context(InputMethodCatalog.WUBI, "")
         assertEquals(1, later.size)
+        // 双拼 adds its keys' Latin words, which a table has not
         engines.context(InputMethodCatalog.SHUANGPIN, "")
-        assertEquals(1, later.size)
+        assertEquals(2, later.size)
+        assertTrue(WarmUp.LATIN_KEYS in handed().last())
     }
 
     /** What the settings turned off is not shown, so not read either. */

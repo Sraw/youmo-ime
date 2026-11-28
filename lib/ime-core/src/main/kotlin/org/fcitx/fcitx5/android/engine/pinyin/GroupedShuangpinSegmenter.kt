@@ -19,7 +19,8 @@ import java.util.TreeMap
  * With [neighbours], a pair also reads with one key slipped to an adjacent group, priced by tap place
  * ([SlipCost]); the 18/14 keys read none past -5 and the nine keys none past -3 (accuracy vs work trade-off).
  * With [abbreviations], a lone key also reads as an initial ([SyllableMatches.ABBREV]), mid-input 简拼,
- * over which only user-typed words are read.
+ * over which only user-typed words are read. With [latin] / [userLatin], keys typing a Latin word also get
+ * [Kind.LETTER] edges, as on [T9Segmenter].
  */
 class GroupedShuangpinSegmenter(
     private val scheme: ShuangpinScheme,
@@ -28,6 +29,8 @@ class GroupedShuangpinSegmenter(
     private val neighbours: Boolean = false,
     private val slipCost: SlipCost = if (letters == NineKeyLetters.NINE_SP) SlipCost(floor = -3f) else SlipCost(floor = -5f),
     private val abbreviations: Boolean = true,
+    private val latin: LatinWords? = null,
+    private val userLatin: UserLatinWords? = null,
 ) : KeyedSegmenter {
 
     override val spellsFullPinyin: Boolean get() = false
@@ -46,6 +49,12 @@ class GroupedShuangpinSegmenter(
 
     // an initial taken, then its final's key: that initial's syllables the group may end
     private val withFinal = HashMap<String, SyllableMatches>()
+
+    // each key's a–z as letter syllables, for Latin words (the nine keys' `;` has none)
+    private val keyLetters = letters.codes.associateWith { code ->
+        val ls = letters.letters(code).filter { it in 'a'..'z' }.toSortedSet()
+        SyllableMatches(ls.map(LatinWords::syllable).toIntArray(), IntArray(ls.size))
+    }
 
     // each syllable's codes in letters, fuzzy ones too: what [keysShown] picks from
     private val codesOf = HashMap<Int, ArrayList<String>>()
@@ -167,8 +176,17 @@ class GroupedShuangpinSegmenter(
 
     override fun segment(input: String): SyllableGraph = segment(input, null, null)
 
-    override fun segment(input: String, taps: FloatArray?, touches: Array<Touch?>?): SyllableGraph = GraphEdges.build(input) { at, edges ->
-        if (input[at] in 'a'..'z') chosen(input, at, edges) else walk(input, at, edges, touches?.takeIf { neighbours })
+    override fun segment(input: String, taps: FloatArray?, touches: Array<Touch?>?): SyllableGraph {
+        // a bar-chosen syllable (lower case) is no key, so never a word's
+        val words = if (latin == null && userLatin == null) null else LatinWords.markedOnKeys(input, letters, latin, userLatin)
+        return GraphEdges.build(input, lettersTyped = false) { at, edges ->
+            if (input[at] in 'a'..'z') {
+                chosen(input, at, edges)
+            } else {
+                walk(input, at, edges, touches?.takeIf { neighbours })
+                if (words != null && words[at]) keyLetters[input[at]]?.let { edges.add(at, 1, Kind.LETTER, it) }
+            }
+        }
     }
 
     /** The bar-taken syllable or initial at [at]: its letters up to the separator. */

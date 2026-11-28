@@ -213,7 +213,8 @@ class T9Segmenter(
     override fun segment(input: String, taps: FloatArray?, touches: Array<Touch?>?): SyllableGraph {
         val placed = taps?.takeIf { letters.isGrouped && it.any { at -> !at.isNaN() } }
         val touched = touches?.takeIf { slips }?.let { passing(input, it) }
-        val words = if (latin == null && userLatin == null) null else lettersOfWords(input)
+        // a bar-chosen syllable (lower case) is no key, so never a word's
+        val words = if (latin == null && userLatin == null) null else LatinWords.markedOnKeys(input, letters, latin, userLatin)
         return GraphEdges.build(input) { at, edges ->
             if (input[at] in 'a'..'z') {
                 chosen(input, at, edges)
@@ -223,20 +224,6 @@ class T9Segmenter(
                 if (words != null && words[at]) edges.add(at, 1, Kind.LETTER, letterMatches(input[at]))
             }
         }
-    }
-
-    // true at each key of a typed Latin word; a bar-chosen syllable (lower case) is no key, so never one
-    private fun lettersOfWords(input: String): BooleanArray? {
-        var marks: BooleanArray? = null
-        val mark = { at: Int, length: Int ->
-            val m = marks ?: BooleanArray(input.length).also { marks = it }
-            for (i in at until at + length) m[i] = true
-        }
-        for (at in input.indices) {
-            latin?.forEachAtKeys(input, at, letters) { mark(at, it) }
-            userLatin?.forEachAtKeys(input, at, letters) { mark(at, it) }
-        }
-        return marks
     }
 
     // a key's letters as letter syllables; a letter typed as itself is that one
