@@ -15,6 +15,9 @@ llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime an
   page with Fun-ASR's runtime: a version changed here is changed there too.
 - **KleidiAI:** Arm's matmul kernels, built into both CPU backends (`FA_KLEIDIAI`, on): the archive at the
   version this ggml names, v1.24.0, SHA-256 checked (Apache-2.0), credited on the licences page beside llama.cpp.
+  ggml compiles its files in every variant with the last one's options (armv9.2's SVE and SME); `llama-cpp.cmake`
+  patches that to each variant's own, and the build fails if a shipped backend has an SVE or SME instruction
+  (`cmake/no-sve.cmake`, llvm-objdump).
 - **Built:** arm64 only. `libfunasr-jni`, `libllama`, `libggml`, `libggml-base` at plain armv8-a, and
   two CPU backends ggml chooses between at `fa_open` by the phone's features
   (`libggml-cpu-android_armv8.2_2`: dotprod and fp16; `_armv8.6_1`: i8mm too). A phone without them
@@ -34,8 +37,8 @@ llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime an
 - **Encoder weights** in the CPU backend's repack buffer (Q8_0 to the i8mm/dotprod layouts), as
   llama.cpp's own weights are: the encoder about twice as fast. KleidiAI's buffer where the backend has it:
   it requantizes each weight row to one scale, ~25% faster again with i8mm (blk12 CER 5.46 → 5.52, as many
-  clips better as a rounding change moves), and the tensors are set from up to four threads, its requantizing
-  being the load's slowest part. The LLM's Q4_K stays in ggml's repack (KleidiAI has Q4_0 and Q8_0 only).
+  clips better as a rounding change moves), and the tensors are set from `fa_open`'s threads (four at most) on
+  its cores, its requantizing being the load's slowest part. The LLM's Q4_K stays in ggml's repack (KleidiAI has Q4_0 and Q8_0 only).
 - **Abort:** `fa_abort` from any thread; the running call returns `FA_ABORTED` at ggml's next graph
   node, and so does any call started before `fa_reset_abort`, which the caller makes before each call under the
   lock it aborts under: no abort is lost before a call starts, nor lands on the next.

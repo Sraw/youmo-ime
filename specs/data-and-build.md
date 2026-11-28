@@ -312,8 +312,8 @@ The APK's `.so` files are those, onnxruntime's and `libc++_shared`. Host tests f
 `lib/sherpa-onnx/host-test.sh` (CI runs it). `lib/funasr` builds the enhanced voice pack's runtime, arm64 only:
 `libfunasr-jni`, `libllama`, `libggml`, `libggml-base` at plain armv8-a (so a phone without dotprod loads them and
 `FunAsr.cpuMissing()` says so, no SIGILL) and two ggml CPU backends chosen at open from the app's native library directory
-(`armv8.2_2`: dotprod and fp16; `armv8.6_1`: i8mm too), both with Arm's KleidiAI kernels for the encoder's Q8_0;
-llama.cpp and KleidiAI are downloaded at pinned versions, SHA-256 checked (lib/funasr README). Its host tests: `lib/funasr/host-test.sh` (CI), `host-golden.sh` (with the model, local).
+(`armv8.2_2`: dotprod and fp16; `armv8.6_1`: i8mm too), both with Arm's KleidiAI kernels for the encoder's Q8_0
+(the build fails if either has an SVE or SME instruction); llama.cpp and KleidiAI are downloaded at pinned versions, SHA-256 checked (lib/funasr README). Its host tests: `lib/funasr/host-test.sh` (CI), `host-golden.sh` (with the model, local).
 
 When adding a method to `HostApi`, read the Kotlin incremental compilation
 trap in [pitfalls.md](pitfalls.md#kotlin-ic-and-interface-delegation) before building an APK.

@@ -37,6 +37,26 @@ if(FA_KLEIDIAI)
     URL_HASH "SHA256=9348b969e042d8890a54b01a463dbe71f5a4c074b5329e9c26a85ef3b68aa19b"
     DOWNLOAD_EXTRACT_TIMESTAMP NEW
     EXCLUDE_FROM_ALL)
+  # Ours, on the extracted sources (once: the marker says so): every CPU variant compiles the same KleidiAI files, and
+  # a source's options are its directory's, so the last variant's (armv9.2: SVE, SME) were every variant's.
+  set(_cpu_cmake "${llama_cpp_SOURCE_DIR}/ggml/src/ggml-cpu/CMakeLists.txt")
+  file(READ "${_cpu_cmake}" _src)
+  if(NOT _src MATCHES "youmo: per variant")
+    set(_kai [=[        set_source_files_properties(${GGML_KLEIDIAI_SOURCES} PROPERTIES COMPILE_OPTIONS "${PRIVATE_ARCH_FLAGS}")
+]=])
+    set(_kai_ours [=[        # youmo: per variant, the variant compiling them its own options
+        foreach(_kai_flag IN LISTS PRIVATE_ARCH_FLAGS)
+            set_property(SOURCE ${GGML_KLEIDIAI_SOURCES} APPEND PROPERTY COMPILE_OPTIONS
+                "$<$<STREQUAL:$<TARGET_PROPERTY:NAME>,${GGML_CPU_NAME}>:${_kai_flag}>")
+        endforeach()
+]=])
+    string(FIND "${_src}" "${_kai}" _at)
+    if(_at EQUAL -1)
+      message(FATAL_ERROR "llama-cpp.cmake: ggml-cpu/CMakeLists.txt is not as the patch expects")
+    endif()
+    string(REPLACE "${_kai}" "${_kai_ours}" _src "${_src}")
+    file(WRITE "${_cpu_cmake}" "${_src}")
+  endif()
 endif()
 
 add_subdirectory(${llama_cpp_SOURCE_DIR} ${llama_cpp_BINARY_DIR} EXCLUDE_FROM_ALL)

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <string>
 #include <vector>
@@ -79,6 +80,13 @@ size_t loop_cut_tail(const std::string &s, size_t keep);
    which goes from its third copy on; the frozen prefix pfx is never cut into. */
 size_t loop_keep(const std::string &pfx, const std::vector<std::string> &pieces, bool hit_cap);
 
+/* fa-load.cpp */
+/* sz bytes at off, as many reads as it takes; false on an error or the end of the file first */
+bool pread_full(int fd, void *buf, size_t sz, uint64_t off);
+/* job(i, w) for every i < n, w the thread (0: the calling one) of up to nth, those started pinned to cpumask (0: any);
+   false once a job returns false or throws, the rest then not started */
+bool parallel_for(int64_t n, int nth, uint64_t cpumask, const std::function<bool(int64_t, int)> &job);
+
 /* fa-encoder.cpp: SAN-M encoder and adaptor on a CPU backend of its own */
 /* The extra buffer the encoder's 2-D Q8_0 weights are repacked into: KleidiAI's where the backend has it, else ggml's
    own repack; null if neither. */
@@ -94,8 +102,9 @@ struct Encoder {
     ggml_gallocr_t ga = nullptr;
     int n_repacked = 0;
 
-    /* repack: the 2-D Q8_0 weights into repack_buft's buffer, laid out for this CPU's matmul kernels */
-    bool load(const char *path, bool repack, std::string &err);
+    /* repack: the 2-D Q8_0 weights into repack_buft's buffer, laid out for this CPU's matmul kernels; n_threads and
+       cpumask as fa_open's */
+    bool load(const char *path, bool repack, int n_threads, uint64_t cpumask, std::string &err);
     /* fbank [T x 560] to the adaptor's output [T x Dout]; GGML_STATUS_ABORTED when the backend's abort callback said so */
     ggml_status run(std::vector<float> fbank, int T, std::vector<float> &out, int &Dout);
     ~Encoder();
