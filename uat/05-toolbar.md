@@ -461,11 +461,11 @@
 - **前提**：B0，从「长文本」框复制「公园」，再复制「散步」。
 - **操作**：在「普通文本」框打开剪贴板面板，看栏最右边（截图）；点锁（截图）；点「散步」、再点「公园」；点锁解开，点「公园」。
 - **预期**：栏最右边是开着的锁，锁上后图标变成锁上的；锁着时点两条都粘贴（框里「散步公园」），面板一直开着；解锁后点「公园」粘贴（框里「散步公园公园」）并回到键盘。锁和栏上别的按钮一样随主题（主题换了 `lock`、`lock-open` 时画主题的图）。
-- **JVM**：`ClipboardSearchUatTest.lockedSeveralPasteInARowUnlockedATapGoesBack`（图 `unlocked`、`locked`）、`ClipboardPagesTest.aLockedPanelStaysAfterAPasteUnlockedTheSettingSays`（ime-core）、`BarIconsTest`（ime-core：锁和放大镜是主题图标的名字）；设备上冒烟。
+- **JVM**：`ClipboardSearchUatTest.lockedSeveralPasteInARowUnlockedATapGoesBack`（图 `unlocked`、`locked`）、`ClipboardPagesTest.aLockedPanelStaysAfterAPasteUnlockedTheSettingSays`（ime-core）、`BarIconsThemeTest.theClipboardBarsLockAndMagnifierAreTheThemes`（主题写了 `lock` 就画主题的锁）；设备上冒烟。
 
 ### TB-78 [P1] 锁到收起键盘为止
 - **前提**：B0，从「长文本」框复制「公园」。
-- **操作**：在「普通文本」框打开剪贴板面板点锁，点 **←** 回到键盘，再打开面板；转到横屏，打开面板（转屏时面板关掉、回到键盘），再转回竖屏；按 ⌄ 收起键盘，点输入框让键盘弹出，打开面板；再锁上，回到键盘，点测试页的另一个输入框，打开面板。
+- **操作**：在「普通文本」框打开剪贴板面板点锁，点 **←** 回到键盘，再打开面板；转到横屏，打开面板（转屏时面板关掉、回到键盘），再转回竖屏；按 ⌄ 收起键盘，点同一个输入框让键盘弹出（不重新打开页面），打开面板；再锁上，回到键盘，点测试页的另一个输入框，打开面板。
 - **预期**：回到键盘再打开、转屏后再打开仍是锁着的；收起键盘后再打开、换了输入框后打开，都是开着的锁。接上实体键盘（触屏键盘让开）也算收起，之后是开着的锁。
 - **JVM**：`ClipboardSearchUatTest.theLockLastsWhileTheKeysAreUpAndOpensAgainUnlockedOnceHidden`（含接实体键盘）；设备上跑到收起键盘为止（含转屏）。
 

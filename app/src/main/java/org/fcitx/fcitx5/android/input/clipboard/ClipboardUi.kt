@@ -114,18 +114,25 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
         fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
     }
 
-    private fun padTabs(dp: Int) = listOf(recentTab, favoritesTab).forEach { it.setPaddingDp(dp, 0, dp, 0) }
+    // the tabs' side padding in px: set only when it changes, so a measure asks for no layout of its own
+    private var tabPad = ctx.dp(TAB_PADDING_DP)
 
-    // a narrow bar (one-handed, English labels) tightens the tabs rather than push the lock off its end
+    // a narrow bar (one-handed, English labels) takes what it lacks from the tabs' sides, not the lock's place
     val extension = object : LinearLayout(ctx) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-            padTabs(TAB_PADDING_DP)
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-            val used = (0 until childCount).map(::getChildAt).filter { it.visibility != GONE }.sumOf { it.measuredWidth }
-            if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED && used > MeasureSpec.getSize(widthMeasureSpec)) {
-                padTabs(TIGHT_TAB_PADDING_DP)
-                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-            }
+            if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) return
+            val full = dp(TAB_PADDING_DP)
+            // all but the space between, as at the full padding
+            val wanted = (0 until childCount).map(::getChildAt)
+                .filter { it.visibility != GONE && (it.layoutParams as LayoutParams).weight == 0f }
+                .sumOf { it.measuredWidth } + TAB_SIDES * (full - tabPad)
+            val over = wanted - MeasureSpec.getSize(widthMeasureSpec)
+            val pad = (full - maxOf(0, (over + TAB_SIDES - 1) / TAB_SIDES)).coerceAtLeast(dp(TIGHT_TAB_PADDING_DP))
+            if (pad == tabPad) return
+            tabPad = pad
+            for (tab in listOf(recentTab, favoritesTab)) tab.setPadding(pad, 0, pad, 0)
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         }
     }.apply {
         val height = dp(KawaiiBarComponent.heightDp(ctx))
@@ -185,5 +192,6 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
     private companion object {
         const val TAB_PADDING_DP = 10
         const val TIGHT_TAB_PADDING_DP = 4
+        const val TAB_SIDES = 4
     }
 }

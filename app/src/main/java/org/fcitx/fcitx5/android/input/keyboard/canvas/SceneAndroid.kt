@@ -113,7 +113,6 @@ object SceneIcons {
         "enter" to R.drawable.ic_baseline_keyboard_return_24,
         "go" to R.drawable.ic_baseline_arrow_forward_24,
         "search" to R.drawable.ic_baseline_search_24,
-        "clipboard-search" to R.drawable.ic_baseline_search_24,
         "send" to R.drawable.ic_baseline_send_24,
         "next" to R.drawable.ic_baseline_keyboard_tab_24,
         "done" to R.drawable.ic_baseline_done_24,

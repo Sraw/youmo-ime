@@ -193,14 +193,21 @@ def tb77(d):
     return f"锁着连贴两条（{t}），面板开着；解锁后贴一条回到键盘（{t2}）"
 
 
+def open_clip_here(d):
+    """the clipboard panel from the toolbar as it is: no back press (expand_toolbar's) to hide the keys between"""
+    if not d.screen().find(desc="隐藏工具栏", where="ime"):
+        ime(d, desc="展开工具栏", after=0.6)
+    ime(d, desc="剪贴板", after=0.8)
+
+
 @case("TB-78", mutates=True)
 def tb78(d):
     copy_word(d, "公园")
     d.open_page("text")
-    clip_panel(d)
+    open_clip_here(d)
     ime(d, desc="粘贴后停留", after=0.6)
     back_to_keys(d)
-    clip_panel(d)
+    open_clip_here(d)
     again = lock_desc(d)
     check(again == "粘贴后回到键盘", f"回到键盘再打开：{again}")
     try:
@@ -208,18 +215,24 @@ def tb78(d):
         time.sleep(1)
         # the keyboard is made again for the new size: the panel goes, the lock stays
         if not lock_desc(d):
-            clip_panel(d)
+            open_clip_here(d)
         turned = lock_desc(d)
     finally:
         d.rotate(0)
     check(turned == "粘贴后回到键盘", f"转屏后再打开：{turned}")
     time.sleep(1)
-    if lock_desc(d):
-        back_to_keys(d)
+    if not lock_desc(d):
+        open_clip_here(d)
+    before = lock_desc(d)
+    check(before == "粘贴后回到键盘", f"收起键盘前：{before}")
+    back_to_keys(d)
     d.hide_keyboard()
     time.sleep(0.8)
-    d.open_page("text")
-    clip_panel(d)
+    # the same field tapped, the page not loaded again: another field would unlock it by itself
+    f = d.field()
+    check(f, "收起键盘后没有聚焦的输入框")
+    d.tap(f.c, 1.0)
+    open_clip_here(d)
     hidden = lock_desc(d)
     check(hidden == "粘贴后停留", f"收起键盘再弹出后：{hidden}")
     back_to_keys(d)
