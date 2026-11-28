@@ -123,7 +123,8 @@ object KeyboardArea {
     /**
      * Gestures: the frame's height (48 dp: the IME window gets the bar's own window with its switcher and
      * hide buttons, not the 24 dp strip apps are told of; measured on API 34). Three buttons: theirs at
-     * the bottom, none at a side. From API 30 never less than measured ([navBelow]).
+     * the bottom, none at a side. From API 30 never less than measured ([navBelow]); a measured bar
+     * outranks config_showNavigationBar, which emulators leave false.
      */
     private fun imeNav(ctx: Context, shortSidePx: Int, density: Float): (Boolean) -> Int {
         val res = Resources.getSystem()
