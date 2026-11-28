@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Session
 import org.fcitx.fcitx5.android.engine.session.Snapshot
+import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import kotlin.math.roundToInt
 
@@ -397,6 +398,15 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
 
         fun zhuyinKey(symbol: Char): Int = ZHUYIN_FULL.first + ZhuyinKeys.indexOf(symbol)
 
+        /** 笔画's keys ([strokeInputKey]): the five strokes, 通配, 分词; apart from [STROKES], which pinyin reads while composing. */
+        val STROKE_KEYS = 0xF04C0 until 0xF04C0 + StrokeKeys.CHARS.length
+
+        fun strokeInputKey(key: Char): Int {
+            val i = StrokeKeys.CHARS.indexOf(key)
+            require(i >= 0) { "stroke key $key" }
+            return STROKE_KEYS.first + i
+        }
+
         /** [tone] 1 to 5 (5 轻声). */
         fun zhuyinTone(tone: Int): Int {
             require(tone in 1..ZhuyinKeys.TONES) { "tone $tone" }
@@ -404,7 +414,7 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         }
 
         /** All keyed keyboards' codes past the BMP. */
-        val KEYED_CODES = PINYIN_NINE.first..ZHUYIN_FULL.last
+        val KEYED_CODES = PINYIN_NINE.first..STROKE_KEYS.last
 
         private fun groupIndex(block: IntRange, code: Char): Int {
             require(code.code in block) { "code ${code.code} of no block $block" }
@@ -418,6 +428,7 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
             in SHUANGPIN_14 -> (NineKeyLetters.G14_BLOCK.first + (codePoint - SHUANGPIN_14.first)).toChar()
             in ZHUYIN_NINE -> ZhuyinKeys.nineChar(codePoint - ZHUYIN_NINE.first)
             in ZHUYIN_FULL -> ZhuyinKeys.fullChar(codePoint - ZHUYIN_FULL.first)
+            in STROKE_KEYS -> StrokeKeys.CHARS[codePoint - STROKE_KEYS.first]
             else -> null
         }
 

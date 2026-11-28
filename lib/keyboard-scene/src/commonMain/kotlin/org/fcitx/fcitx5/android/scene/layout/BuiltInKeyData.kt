@@ -29,6 +29,7 @@ internal object BuiltInKeyData {
             "number" to number(),
             "number-row" to numberRow(),
             "qwerty" to qwerty(),
+            "stroke" to stroke(),
             "symbols" to symbols(),
             "zhuyin" to zhuyin(),
             "zhuyin-nine" to zhuyinNine(),
@@ -341,6 +342,31 @@ internal object BuiltInKeyData {
             "semicolon" to NONE,
             "slash" to Held(popup = Popup("none", null, emptyList(), emptyMap())),
             "star" to NONE,
+        ),
+    )
+
+    private fun stroke() = Board(
+        popups = true,
+        named = mapOf(
+            "fn/backspace" to NONE,
+            "fn/comma" to NONE,
+            "fn/lang" to NONE,
+            "fn/numbers" to NONE,
+            "fn/period" to NONE,
+            "fn/return" to Held(menu = listOf(MenuItem("Emoji", "emoji", "picker:"))),
+            "fn/space" to NONE,
+            "fn/symbols" to NONE,
+        ),
+        unnamed = mapOf(
+            "any" to NONE,
+            "h" to NONE,
+            "n" to NONE,
+            "p" to NONE,
+            "question" to NONE,
+            "reset" to NONE,
+            "s" to NONE,
+            "split" to NONE,
+            "z" to NONE,
         ),
     )
 

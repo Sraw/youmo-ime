@@ -373,6 +373,16 @@
     <string name="a11y_key_space_with_ime">Space, %1$s</string>
     <string name="a11y_key_switch_language">Switch language</string>
     <string name="a11y_key_separator">Syllable separator</string>
+    <string name="a11y_key_stroke_h">Horizontal stroke</string>
+    <string name="a11y_key_stroke_s">Vertical stroke</string>
+    <string name="a11y_key_stroke_p">Left-falling stroke</string>
+    <string name="a11y_key_stroke_n">Dot stroke</string>
+    <string name="a11y_key_stroke_z">Turning stroke</string>
+    <string name="a11y_key_stroke_any">Any stroke</string>
+    <string name="a11y_key_stroke_star">Asterisk</string>
+    <string name="a11y_key_stroke_split">Next character</string>
+    <string name="a11y_key_stroke_comma">Enumeration comma</string>
+    <string name="a11y_key_stroke_clear">Retype</string>
     <string name="a11y_key_grouped">%1$s, %2$s</string>
     <string name="a11y_syllable">Pinyin %1$s</string>
     <string name="a11y_key_number_pad">Number pad</string>
@@ -661,6 +671,7 @@
     <string name="im_t9">Pinyin (9 keys)</string>
     <string name="im_pinyin_keys">Pinyin (14 keys)</string>
     <string name="im_wubi">Wubi</string>
+    <string name="im_stroke">Stroke</string>
     <string name="im_cangjie">Cangjie</string>
     <string name="im_ziranma">Ziranma</string>
     <string name="im_erbi">Erbi</string>
@@ -1774,10 +1785,14 @@
     <string name="word_offer">Remember:</string>
     <string name="word_offer_said">Can remember: %1$s, %2$s code %3$s</string>
     <string name="word_remembered">Remembered “%1$s”: %2$s %3$s</string>
+    <string name="word_offer_said_mine">Can remember: %1$s, as your word</string>
+    <string name="word_remembered_mine">Remembered “%1$s” as your word</string>
     <string name="im_space_picks_prediction">Space types the suggestion</string>
     <string name="im_space_picks_prediction_summary">While next words are suggested, Space types the first. A Space right after a table committed by itself, or right after a word went in, is still a space</string>
     <string name="im_offer_words">Offer words typed a character at a time</string>
     <string name="im_offer_words_summary">Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make and its code. Saved only when tapped</string>
+    <string name="im_stroke_order_by_use_summary">Candidates go by what you pick. Off, they go only by how common they are and the text before</string>
+    <string name="im_stroke_offer_words_summary">Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make. Tapped, it is saved as your word, which pinyin types too</string>
     <string name="word_table_code_hint">Tables type it too, under the code their rules give it: no code to fill in</string>
     <string name="word_table_detail" translatable="false">%1$s · %2$s</string>
 </resources>

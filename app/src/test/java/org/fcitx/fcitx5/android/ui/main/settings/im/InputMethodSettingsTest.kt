@@ -61,7 +61,7 @@ class InputMethodSettingsTest {
     fun builtInIsEveryInputMethodTheEngineRegisters() {
         val registered = setOf(
             "engine-pinyin", "engine-shuangpin", "engine-wubi", "engine-cangjie",
-            "engine-ziranma", "engine-erbi", "engine-wubipinyin", "keyboard-us"
+            "engine-ziranma", "engine-erbi", "engine-wubipinyin", "engine-stroke", "keyboard-us"
         )
         assertEquals(registered, InputMethodSettings.BUILT_IN.toSet())
         assertEquals(registered.size, InputMethodSettings.BUILT_IN.size)
@@ -134,6 +134,7 @@ class InputMethodSettingsTest {
                 AppPrefs.ENGLISH_KEYBOARD, AppPrefs.T9_ENGLISH_TYPING, *nineKeys.toTypedArray(),
                 EngineSettings.ENGLISH_SUGGEST, AppPrefs.ENGLISH_AUTO_CAPS, InputMethodSettings.ENGLISH_WORDS,
             ),
+            InputMethodCatalog.STROKE to listOf(TableSettings.ORDER_POLICY, TableSettings.OFFER_WORDS),
         ) + InputMethodCatalog.TABLES.mapValues { (_, method) ->
             TableSettings.KEYS.toList() + InputMethodSettings.RESET_TABLE_ORDER + AppPrefs.TABLE_KEYBOARD_LAYOUT + listOfNotNull(TableSettings.KEY_LABELS.takeIf { method.options.roots != null })
         }

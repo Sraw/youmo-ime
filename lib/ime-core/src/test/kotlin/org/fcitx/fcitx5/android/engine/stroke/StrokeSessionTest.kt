@@ -1,0 +1,317 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.engine.stroke
+
+import org.fcitx.fcitx5.android.engine.data.syl
+import org.fcitx.fcitx5.android.engine.learn.Code
+import org.fcitx.fcitx5.android.engine.learn.Kinds
+import org.fcitx.fcitx5.android.engine.learn.Learner
+import org.fcitx.fcitx5.android.engine.learn.Words
+import org.fcitx.fcitx5.android.engine.session.Action
+import org.fcitx.fcitx5.android.engine.session.Offer
+import org.fcitx.fcitx5.android.engine.session.Snapshot
+import org.fcitx.fcitx5.android.engine.user.UserModel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class StrokeSessionTest {
+
+    private fun StrokeSession.type(keys: String): Snapshot {
+        var s: Snapshot? = null
+        for (k in keys) s = apply(Action.Key(screen(k)))
+        return s!!
+    }
+
+    // h s p n z * ' as the screen's keys send them
+    private fun screen(k: Char): Char = when (k) {
+        StrokeKeys.WILDCARD -> StrokeKeys.ANY
+        StrokeKeys.SEPARATOR -> StrokeKeys.SPLIT
+        else -> StrokeKeys.CHARS[Strokes.KEYS.indexOf(k)]
+    }
+
+    @Test
+    fun `strokes show as typed and find their characters`() {
+        val s = strokeSession()
+        val shown = s.type("sz")
+        assertEquals("丨乛", shown.preedit)
+        assertEquals(listOf("中", "国", "口", "日"), shown.candidates)
+        assertTrue(shown.actionable)
+        val wild = s.type("*")
+        assertEquals("丨乛＊", wild.preedit)
+        val picked = s.apply(Action.Select(0))
+        assertEquals("中", picked.commit)
+        assertEquals("", picked.preedit)
+    }
+
+    @Test
+    fun `a character of just the strokes typed comes second`() {
+        // 二 (hh) is less likely than 三 and 王 (hh…) but wanted now
+        val s = strokeSession()
+        val shown = s.type("hh")
+        assertEquals(listOf("天", "二", "三", "王"), shown.candidates)
+        // already first: stays
+        assertEquals("人", s.apply(Action.Reset).let { s.type("pn") }.candidates[0])
+    }
+
+    @Test
+    fun `the text before reorders the first candidates`() {
+        val s = strokeSession()
+        assertEquals("中", s.type("sz").candidates[0])
+        s.apply(Action.Reset)
+        s.apply(Action.Context("中", host = true))
+        // 国 follows 中 (中国)
+        assertEquals("国", s.type("sz").candidates[0])
+    }
+
+    @Test
+    fun `idle the wildcard and split keys type their faces, 重输 does nothing`() {
+        val s = strokeSession()
+        assertEquals("、", s.apply(Action.Key(StrokeKeys.SPLIT)).commit)
+        assertEquals("*", s.apply(Action.Key(StrokeKeys.ANY)).commit)
+        val clear = s.apply(Action.Key(StrokeKeys.CLEAR))
+        assertEquals("", clear.commit)
+        assertTrue(clear.handled)
+        // a hardware * or ' is the app's while idle, a hardware h a stroke
+        assertFalse(s.reads('*'))
+        assertFalse(s.reads('\''))
+        assertTrue(s.reads('h'))
+        s.apply(Action.Key('h'))
+        assertTrue(s.reads('*'))
+        assertTrue(s.reads('\''))
+        assertFalse(s.reads('a'))
+    }
+
+    @Test
+    fun `重输 and Backspace take back what is typed`() {
+        val s = strokeSession()
+        s.type("szh")
+        assertEquals("丨乛", s.apply(Action.Backspace).preedit)
+        val cleared = s.apply(Action.Key(StrokeKeys.CLEAR))
+        assertEquals("", cleared.preedit)
+        assertTrue(cleared.candidates.isEmpty())
+        // nothing typed: the app's Backspace
+        assertFalse(s.apply(Action.Backspace).handled)
+    }
+
+    @Test
+    fun `Enter puts in the strokes as shown, another key the first candidate before it`() {
+        val s = strokeSession()
+        s.type("hs")
+        assertEquals("一丨", s.apply(Action.CommitRaw).commit)
+        s.type("pn")
+        val ended = s.apply(Action.Key('，'))
+        assertEquals("人", ended.commit)
+        assertFalse(ended.handled)
+    }
+
+    @Test
+    fun `split types a word a character's first strokes each`() {
+        val s = strokeSession()
+        val shown = s.type("sz'sz")
+        assertEquals("丨乛'丨乛", shown.preedit)
+        assertEquals(listOf("中国"), shown.candidates)
+        // an empty last part: any character
+        assertEquals(listOf("人口", "人心"), s.apply(Action.Reset).let { s.type("p'") }.candidates)
+        // a second split in a row adds nothing
+        assertEquals("丿'", s.type("'").preedit)
+    }
+
+    @Test
+    fun `with no word the first part's characters go in alone, the rest still typed`() {
+        val s = strokeSession()
+        val shown = s.type("hh'h")
+        assertEquals("天", shown.candidates[0])
+        val picked = s.apply(Action.Select(0))
+        assertEquals("天", picked.commit)
+        assertEquals("一", picked.preedit)
+        assertEquals("一", picked.candidates[0])
+    }
+
+    @Test
+    fun `picks are learned under the strokes and reorder them, none under a wildcard`() {
+        val learner = Learner(strokeData)
+        val s = strokeSession(learner)
+        // learned only where the field is known
+        s.apply(Action.Context("", host = true, started = true))
+        s.type("sz")
+        assertEquals("口", s.apply(Action.Select(2)).commit)
+        // once: right after the first; twice running: first
+        assertEquals(listOf("中", "口"), s.type("sz").candidates.take(2))
+        s.apply(Action.Select(1))
+        assertEquals("口", s.type("sz").candidates[0])
+        assertNotNull(s.why(0))
+        s.apply(Action.Reset)
+        // a wildcard's pick is no code of the character
+        s.type("*z")
+        s.apply(Action.Select(4))
+        assertTrue(learner.habits.uses(Code(Kinds.table(StrokeLookup.BLOCK_TABLE), "*z"), Words.of("日")) == 0)
+        assertEquals(emptySet<Offer>(), s.type("*z").let { s.offers(0) - Offer.FORGET })
+    }
+
+    @Test
+    fun `调频 off keeps the order, pins and blocks still hold`() {
+        val learner = Learner(strokeData)
+        val s = strokeSession(learner, StrokeSession.Options(orderByUse = false))
+        s.type("sz")
+        s.apply(Action.Select(2))
+        s.type("sz")
+        s.apply(Action.Select(2))
+        assertEquals("中", s.type("sz").candidates[0])
+        assertTrue(Offer.PIN in s.offers(3))
+        s.apply(Action.Pin(3))
+        assertEquals("日", s.apply(Action.Reset).let { s.type("sz") }.candidates[0])
+        assertTrue(Offer.UNPIN in s.offers(0))
+        s.apply(Action.Block(0))
+        assertFalse("日" in s.apply(Action.Reset).let { s.type("sz") }.candidates)
+    }
+
+    @Test
+    fun `after a pick 联想 is offered and taken`() {
+        val s = strokeSession(predict = true)
+        s.type("szhs")
+        val picked = s.apply(Action.Select(0))
+        assertEquals("中", picked.commit)
+        assertTrue(picked.predicting)
+        assertTrue("心" in picked.candidates || "国" in picked.candidates)
+        val next = s.apply(Action.Select(0))
+        assertTrue(next.commit.isNotEmpty())
+    }
+
+    @Test
+    fun `a character of another order alone stays held back after text it follows well`() {
+        val s = strokeSession()
+        s.apply(Action.Context("一", host = true))
+        assertEquals(listOf("人", "必"), s.type("pn").candidates)
+    }
+
+    @Test
+    fun `a key no stroke puts in every part before it, strokes of nothing dropped`() {
+        val s = strokeSession()
+        s.type("hhsh'h")
+        val put = s.apply(Action.Key(','))
+        assertEquals("王一", put.commit)
+        assertEquals("", put.preedit)
+        assertFalse(put.handled)
+        s.type("zzzzzzzz")
+        val none = s.apply(Action.Key(','))
+        assertEquals("", none.commit)
+        assertEquals("", none.preedit)
+        assertFalse(none.handled)
+    }
+
+    @Test
+    fun `the users words lead the dictionarys two at most`() {
+        val learner = Learner(strokeData)
+        val own = listOf("人王" to "wang", "人日" to "ri", "人十" to "shi")
+        own.forEach { (w, r) -> learner.model.own(UserModel.Entry(w, syl("ren", r))) }
+        val shown = strokeSession(learner).type("p'").candidates
+        assertEquals(listOf("人口", "人心"), shown.subList(2, 4))
+        assertEquals(own.map { it.first }.toSet(), (shown.take(2) + shown.drop(4)).toSet())
+    }
+
+    @Test
+    fun `characters typed one at a time are offered as a word, its reading the likeliest`() {
+        val learner = Learner(strokeData)
+        val s = strokeSession(learner)
+        s.apply(Action.Context("", host = true, started = true))
+        s.type("szhh")
+        // 国 first, 日 of just these strokes second
+        assertEquals("日", s.apply(Action.Select(1)).commit)
+        s.type("hhsh")
+        val second = s.apply(Action.Select(0))
+        assertEquals("王", second.commit)
+        val offer = second.wordOffer!!
+        assertEquals("日王", offer.words.single().text)
+        assertEquals("ri'wang", offer.words.single().code)
+        s.apply(Action.OfferShown(offer.id))
+        val tapped = s.apply(Action.Remember(offer.id, 0, "日王"))
+        assertEquals("日王", tapped.commit)
+        assertEquals(2, tapped.deleteBefore)
+        assertEquals("日王", tapped.remembered?.text)
+        // a dictionary word is not offered
+        s.type("szhs")
+        s.apply(Action.Select(0))
+        s.type("szhhshnh")
+        assertNull(s.apply(Action.Select(0)).wordOffer)
+    }
+
+    @Test
+    fun `where nothing is learned nothing is recorded, offered nor remembered`() {
+        val learner = Learner(strokeData)
+        val s = strokeSession(learner)
+        s.apply(Action.Context("", host = true, started = true))
+        s.learning = false
+        s.type("sz")
+        assertEquals("口", s.apply(Action.Select(2)).commit)
+        assertEquals(0, learner.habits.uses(Code(Kinds.table(StrokeLookup.BLOCK_TABLE), "sz"), Words.of("口")))
+        s.type("szhh")
+        s.apply(Action.Select(1))
+        s.type("hhsh")
+        assertNull(s.apply(Action.Select(0)).wordOffer)
+        // an offer made while learning, tapped once it is off (a password field now): not remembered
+        s.learning = true
+        s.type("szhh")
+        s.apply(Action.Select(1))
+        s.type("hhsh")
+        val offer = s.apply(Action.Select(0)).wordOffer!!
+        s.apply(Action.OfferShown(offer.id))
+        s.learning = false
+        assertNull(s.apply(Action.Remember(offer.id, 0, "日王")).remembered)
+    }
+
+    @Test
+    fun `a blocked word is neither offered to remember nor found by 分词`() {
+        val learner = Learner(strokeData)
+        learner.model.block(UserModel.Entry("日王", syl("ri", "wang")))
+        learner.model.block(UserModel.Entry("中国", syl("zhong", "guo")))
+        val s = strokeSession(learner)
+        s.apply(Action.Context("", host = true, started = true))
+        s.type("szhh")
+        s.apply(Action.Select(1))
+        s.type("hhsh")
+        assertNull(s.apply(Action.Select(0)).wordOffer)
+        assertFalse("中国" in s.type("sz'sz").candidates)
+    }
+
+    @Test
+    fun `with 记住逐字打出的词 off nothing is offered`() {
+        val s = strokeSession(Learner(strokeData), StrokeSession.Options(offerWords = false))
+        s.type("szhh")
+        s.apply(Action.Select(1))
+        s.type("hhsh")
+        assertNull(s.apply(Action.Select(0)).wordOffer)
+    }
+
+    @Test
+    fun `空格上屏联想词 takes the first prediction after a moment`() {
+        var now = 0L
+        val s = strokeSession(predict = true, options = StrokeSession.Options(spacePicksPrediction = true), now = { now })
+        s.type("szhs")
+        val picked = s.apply(Action.Select(0))
+        assertEquals(0, picked.spacePicks)
+        assertTrue(s.reads(' '))
+        now = 1000
+        val spaced = s.apply(Action.Key(' '))
+        assertTrue(spaced.commit.isNotEmpty())
+        // the next space is a space
+        assertFalse(s.reads(' '))
+    }
+
+    @Test
+    fun `pages turn and hand back past the last`() {
+        val s = strokeSession(options = StrokeSession.Options(pageSize = 3))
+        val first = s.type("h")
+        assertEquals(3, first.candidates.size)
+        assertTrue(first.hasNextPage)
+        val second = s.apply(Action.NextPage)
+        assertEquals(1, second.page)
+        assertEquals(3, second.first)
+        assertEquals("三", s.apply(Action.Select(0)).commit)
+    }
+}

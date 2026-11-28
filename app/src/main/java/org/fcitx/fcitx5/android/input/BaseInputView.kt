@@ -45,6 +45,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineBridge
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.launchOnReady
@@ -52,6 +53,7 @@ import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.quickphrase.QuickPhraseManager
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
@@ -234,12 +236,12 @@ abstract class BaseInputView(
         return chip.show(message, undo, aboveKeys, steady, ms, choices)
     }
 
-    /** Whether the letters are up: a word offer is for them, not over symbols or emoji. */
-    protected open val lettersShown: Boolean get() = false
+    /** Whether the letters, or 笔画's strokes, are up: a word offer is for them, not over symbols or emoji. */
+    protected open val wordKeysShown: Boolean get() = false
 
     /** The keyboard showed another window or layout: an offer up stays only over the letters. */
     protected fun keysChanged() {
-        if (lettersShown) return
+        if (wordKeysShown) return
         if (offerShown) undoChip?.dismiss(animated = true)
         dropOffer()
     }
@@ -263,22 +265,35 @@ abstract class BaseInputView(
             }
             is HostEvent.WordRemembered -> {
                 val (text, code) = event.word
-                val message = context.getString(R.string.word_remembered, text, imName(), code)
+                val im = offeredIn ?: fcitx.runImmediately { inputMethodEntryCached }
+                val message = if (ownWords(im)) {
+                    context.getString(R.string.word_remembered_mine, text)
+                } else {
+                    context.getString(R.string.word_remembered, text, InputMethodNames.of(context, im), code)
+                }
                 say(message, UndoChip.Undo({ fcitx.runIfReady { unrememberWord(text, code) } }))
             }
             else -> {}
         }
     }
 
-    private fun imName() = InputMethodNames.of(context, fcitx.runImmediately { inputMethodEntryCached })
+    // 笔画's offers are saved as the user's words, their code a reading no one typed: not shown
+    private fun ownWords(im: InputMethodEntry) = im.uniqueName == InputMethodCatalog.STROKE
+
+    // the input method whose offer is up: what it remembers is told as that one has it, though another is up by then
+    private var offeredIn: InputMethodEntry? = null
 
     private fun showOffer() {
         val exploring = context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
-        val offer = offerGate.due(noticeShown = undoChip?.showing == true, touchExploring = exploring, letters = lettersShown) {
+        val offer = offerGate.due(noticeShown = undoChip?.showing == true, touchExploring = exploring, letters = wordKeysShown) {
             service.currentInputConnection?.getTextBeforeCursor(Action.Context.HOST_CHARS, 0)
         } ?: return
-        val im = imName()
+        val entry = fcitx.runImmediately { inputMethodEntryCached }
+        offeredIn = entry
+        val im = InputMethodNames.of(context, entry)
+        val mine = ownWords(entry)
         val choices = offer.words.map { (i, w) ->
+            if (mine) return@map UndoChip.Choice(w.text, context.getString(R.string.word_offer_said_mine, w.text)) { remember(offer.id, i) }
             val said = context.getString(R.string.word_offer_said, w.text, im, w.code.toList().joinToString(" "))
             UndoChip.Choice("${w.text} ${w.code}", said) { remember(offer.id, i) }
         }

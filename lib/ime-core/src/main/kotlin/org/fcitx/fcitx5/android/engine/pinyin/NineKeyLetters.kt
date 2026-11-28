@@ -165,7 +165,7 @@ class NineKeyLetters private constructor(
         /**
          * 双拼's 18 keys (`;` on L, 微软's ing), codes U+F8C0 plus first-letter place: distinct from [G14]'s so a
          * code means one group even right after a keyboard switch. Private use: no text a user types, no case, in
-         * the BMP past the syllables' (U+F83F), [CUSTOM_BLOCK] (U+F840–F85D) and ZhuyinKeys' (U+F880–F8B4).
+         * the BMP past the syllables' (U+F83F), [CUSTOM_BLOCK] (U+F840–F85D), StrokeKeys' (U+F860–F867) and ZhuyinKeys' (U+F880–F8B4).
          */
         val G18 = grouped(FIRST_PRIVATE_CODE, "q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "h", "jk", "l;", "z", "xc", "v", "bn", "m")
 

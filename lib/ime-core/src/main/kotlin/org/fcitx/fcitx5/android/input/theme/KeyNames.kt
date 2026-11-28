@@ -24,6 +24,7 @@ object KeyNames {
     const val ZHUYIN = "zhuyin"
     const val NINE = "nine"
     const val ZHUYIN_NINE = "zhuyin-nine"
+    const val STROKE = "stroke"
     const val K14 = "k14"
     const val K18 = "k18"
     const val NUMBER = "number"
@@ -49,6 +50,8 @@ object KeyNames {
         NINE to (1..9).map(Int::toString) + "0" + "side",
         // the tones (c1), the groups and the slot (c2–c4), ? ! ~ (c5); ⌫, r1c5, by its role
         ZHUYIN_NINE to cells(listOf(5, 5, 5, 5)) - "r1c5",
+        // the five strokes, ＊ and 、 by what they type, ? and the column; ， 。 by their roles
+        STROKE to listOf("h", "s", "p", "n", "z", "any", "split", "question", "side"),
         K14 to cells(listOf(5, 5, 4)),
         K18 to cells(listOf(7, 6, 5)),
         // the digits, the two signs still keys and the scroll column; the other signs are the column's items

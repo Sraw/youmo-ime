@@ -506,7 +506,8 @@ object LayoutCheck {
     }
 
     private fun types(send: String?): Boolean =
-        typed(send)?.isNotEmpty() == true || send?.startsWith("code:") == true || send?.startsWith("action:zhuyin") == true
+        typed(send)?.isNotEmpty() == true || send?.startsWith("code:") == true || send?.startsWith("action:zhuyin") == true ||
+            send?.startsWith("action:stroke-") == true
 
     private fun isCommand(a: String): Boolean =
         a.startsWith("shortcut:") || a in COMMANDS || (a.startsWith("sym:") && !types(a))

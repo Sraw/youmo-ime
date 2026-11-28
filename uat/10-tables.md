@@ -1,4 +1,4 @@
-# 10 码表：五笔、二笔、仓颉、自然码、五笔拼音
+# 10 码表：五笔、二笔、仓颉、自然码、五笔拼音；笔画
 
 区域代号 `TBL`。前提里的 **B0-五笔**（其他码表同理）：B0，然后在设置的 **输入法** 里添加"五笔"，回测试页点「普通文本」框，点地球键直到空格键上写着"五笔"。
 
@@ -341,3 +341,31 @@
 - **操作**：在五笔、仓颉、自然码、二笔、五笔拼音里各点 i p h o n e 和 h e l l o；五笔里再点 z i p h o n e（z 反查）。
 - **预期**：候选和上屏的都没有「iPhone」「Hello」，码表照原来的编码出字。
 - **JVM**：`ShuangpinLatinUatTest.tablesOfferNoLatinWords`（:lib:ime-eval:uatTest，真数据，五个码表）；设备上不跑。
+
+## 笔画
+
+前提里的 **B0-笔画**：B0，然后在设置的 **输入法** 里添加"笔画"，回测试页点「普通文本」框，点地球键直到空格键上写着"笔画"。键盘是九键框：一 丨 丿 / 丶 乛 * / 、 ， 。，右列 ⌫ 重输 ？。
+
+### TBL-63 [P0] 笔画打单字；空闲时 、 和 * 打出自己，打字时是分词和通配
+- **前提**：B0-笔画。空框。
+- **操作**：看键盘；点 丨 乛 一 丨，看候选和键盘；点空格。再点 `、` 和 `*`。再点 一 丨，点 重输。
+- **预期**：空闲时第 3 行左边的键是「、」、第 2 行右边是「*」，笔画键只有笔形，没有角标；点了 丨 以后这两个键变成「分词」「通配」。丨乛一丨 后第一个候选是「中」，空格上屏「中」；空闲时 、 和 * 打出「、」「*」，框里「中、*」。重输清掉打的笔画，候选消失，框里不变。
+- **JVM**：`StrokeInputUatTest.aCharacterByItsStrokesAndTheTwoKeysIdleTypeThemselves`（:lib:ime-eval:uatTest，真数据）+ app `StrokeKeyboardTest`（键码、两种键面、截图）；设备上留作冒烟（看键盘）。
+
+### TBL-64 [P1] 分词打词：每个字打头几笔
+- **前提**：B0-笔画。空框。
+- **操作**：点 丨 乛 一，点 分词，再点 丨 乛 一；点空格。
+- **预期**：编码栏是「丨乛一'丨乛一」这样分开的两段，第一个候选「中国」，空格上屏「中国」。
+- **JVM**：`StrokeInputUatTest.aWordByTheFirstStrokesOfEachCharacter`（:lib:ime-eval:uatTest，真数据）+ ime-core `StrokeSessionTest`（分词各段、空末段、无词时逐字）；设备上照跑。
+
+### TBL-65 [P1] 记不清的一笔点通配
+- **前提**：B0-笔画。空框。
+- **操作**：点 丨，点 通配，再点 一 丨；在候选里点「中」。
+- **预期**：第一页有「中」，点了上屏「中」。
+- **JVM**：`StrokeInputUatTest.aStrokeNotKnownIsAWildcard`（:lib:ime-eval:uatTest，真数据）+ ime-core `StrokeIndexTest`（通配展开、沿次序比）；设备上不跑。
+
+### TBL-66 [P1] 逐字打出的词记成你的词，拼音里也能打
+- **前提**：B0-笔画。空框。
+- **操作**：逐字打「日」（丨 乛 一 一，点候选「日」）、「王」（一 一 丨 一，点「王」），停一下；点提示条上的「日王」；然后切到拼音打 r i w a n g。
+- **预期**：停一下后提示条「记住：日王」（不写编码）；点了以后提示「记住了『日王』，成了你的词」，带撤销；拼音里打 riwang 第一页有「日王」。
+- **JVM**：`StrokeInputUatTest.aWordTypedACharacterAtATimeIsRememberedAndPinyinTypesIt`（:lib:ime-eval:uatTest，真数据）+ ime-core `EnginesStrokeInputTest`（存成你的词、换了输入法后撤销）；设备上照跑。
