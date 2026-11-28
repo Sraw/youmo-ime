@@ -35,6 +35,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.Segmenter
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph.Kind
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinSegmenter
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmClock
@@ -379,15 +380,16 @@ class PinyinSession(
         }
     }
 
-    // 双拼's keys are no reading to compare
     private fun hint(c: Candidate): String {
-        if (spell || predicting) return ""
+        if (predicting) return ""
         lastRead.aside[c.text]?.let { return it }
+        // 双拼's keys are no reading to compare
+        if (spell) return ""
         val from = readFrom()
         return misreading(data, c.text, input.substring(from, minOf(input.length, from + c.end)).filter { it != SyllableGraph.SEPARATOR })
     }
 
-    override fun lookedUp(index: Int) = candidates.getOrNull(index)?.text?.takeIf { !spell && !predicting && it in lastRead.aside && isOneHan(it) }?.let { pieces.joinToString("") { p -> p.text } }
+    override fun lookedUp(index: Int) = candidates.getOrNull(index)?.text?.takeIf { !predicting && it in lastRead.aside && isOneHan(it) }?.let { pieces.joinToString("") { p -> p.text } }
 
     override fun readingOf(index: Int) = candidates.getOrNull(index)?.let { c -> entries(c)?.mapIndexed { i, e -> WordReading(e.text, c.words[i].takeIf { it < data.vocabulary.size } ?: -1, e.syllables) } }
 
@@ -576,9 +578,11 @@ class PinyinSession(
     private fun record(rest: CommitRows.Pick? = null) { if (learning && recorder.learns) recorder.commit(pieces.map { it.learned ?: return } + listOfNotNull(rest), nineKeys) }
 
     // a phrase, emoji or Chaizi character is no word picked: its commit learns nothing
-    private fun toLearn(c: Candidate) = if (!learning || !recorder.learns || shownAside(c)) null else entriesAndSlips(c).let { (entries, slips) ->
+    private fun toLearn(c: Candidate) = if (!learning || !recorder.learns || unlearned(c)) null else entriesAndSlips(c).let { (entries, slips) ->
         recorder.pick(c, readFrom(), input.length - readFrom(), entries, candidates, shownAside, ::text, nineKeys?.anyTaken == true, pieces.isEmpty(), lastRead.ranks[c]?.original == true, slips)
     }
+
+    private fun unlearned(c: Candidate) = shownAside(c) || afterCapitalU(chaizi, input, readFrom(), c)
 
     /** For tests: words the code row has walked the graph for, not kept from an earlier key. */
     internal val readingsWalked get() = shows.walked
@@ -768,7 +772,7 @@ class PinyinSession(
         val readHeld by lazy { coarseCandidates.held(readPlaced, pageSize, kept) }
         // the emoji go with the reading shown first; built-ins of a word only where the input is not their key
         val wordPhrases = { word: String -> if (builtInPhrases && placed.isEmpty()) phraseBook.builtInsOf(word) { time ?: now() } else emptyList() }
-        val withAside = AsideCandidates.place(read, key, AsideBlocks.emoji(emoji, user, read, { it.text }) { entries(it, decoded.graph) }, chaizi.takeUnless { spell }, { it.text }, { it.end == rest }, asText, wordPhrases, first = { coarseCandidates.order(readPlaced, pageSize, readHeld).firstOrNull() }) { ordered.tier(it) == Tier.LIFTED }
+        val withAside = AsideCandidates.place(read, key, AsideBlocks.emoji(emoji, user, read, { it.text }) { entries(it, decoded.graph) }, chaizi, { it.text }, { it.end == rest }, asText, wordPhrases, first = { coarseCandidates.order(readPlaced, pageSize, readHeld).firstOrNull() }) { ordered.tier(it) == Tier.LIFTED }
         val listed = if (withAside.candidates === read) readPlaced else withPhrases(withAside.candidates)
         val held = if (withAside.candidates === read) readHeld else coarseCandidates.held(listed, pageSize, kept)
         // the common words' replacements first, a pin after them
@@ -777,7 +781,7 @@ class PinyinSession(
         // held, the first candidate shown and the rest raw
         val best = ordered.list.firstOrNull { it.end == rest && it !in held }
             ?: shownOrder.firstOrNull { it.text !in shownCommon }?.takeIf { decoded.sentences.isNotEmpty() }?.let { throughEnd(it, decoded.graph.end) }
-        val shown = if (best == null) PreeditPlaces.Builder().add(keyed.typedOrSelf(decoded.graph.input), readFrom(), input.length) else shows.preedit(decoded.graph, best)
+        val shown = preedit(decoded, best, key, shownOrder.firstOrNull()?.text in withAside.aside)
         val picked = pieces.joinToString("") { it.text }
         val restShown = shown.rest
         lastRead = Read(
@@ -794,6 +798,10 @@ class PinyinSession(
             ranks = ordered.ranks,
         )
     }
+
+    private fun preedit(decoded: Decoded, best: Candidate?, key: String, firstAside: Boolean): PreeditPlaces.Builder =
+        partsSpelt(chaizi, key, firstAside, readFrom())
+            ?: if (best == null) PreeditPlaces.Builder().add(keyed.typedOrSelf(decoded.graph.input), readFrom(), input.length) else shows.preedit(decoded.graph, best)
 
     // the user's sentences shown last, by candidate: their readings are longer than the input, so no walk finds them
     private var longs: Map<Candidate, LongPlacing.Shown> = emptyMap()
@@ -1046,6 +1054,23 @@ private fun fits(spelling: String, typed: String): Boolean {
         reached = next
     }
     return reached[typed.length]
+}
+
+// after 双拼's U only a dictionary word is learned (U盘); what the fallback put together (U你好) never becomes one
+private fun afterCapitalU(chaizi: PartsLookup, input: CharSequence, from: Int, c: Candidate) =
+    chaizi.key == ShuangpinSegmenter.CAPITAL_U && input.getOrNull(from) == chaizi.key && (c.words.singleOrNull() ?: NO_WORD) == NO_WORD
+
+// parts first offered by their full pinyin alone show spelt so, not as 双拼 cuts the keys: U niu niu niu
+private fun partsSpelt(chaizi: PartsLookup, key: String, firstAside: Boolean, from: Int): PreeditPlaces.Builder? {
+    if (!firstAside || key.length < 2 || key[0] != chaizi.key) return null
+    val syllables = chaizi.spelling(key.substring(1)) ?: return null
+    val shown = PreeditPlaces.Builder().add(key.substring(0, 1), from, from + 1)
+    var at = from + 1
+    for (s in syllables) {
+        shown.add(" ", at, at).add(s, at, at + s.length)
+        at += s.length
+    }
+    return shown
 }
 
 private fun throughEnd(c: Candidate, end: Int) = if (c.end >= end) c else Candidate(c.text, end, c.score, c.words + NO_WORD, c.ends + end)

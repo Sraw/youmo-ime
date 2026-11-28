@@ -810,6 +810,7 @@
     <string name="im_latin_words_summary">全拼和雙拼裡直接打英文單詞，比如 iphone 出 iPhone；九鍵、14 鍵、18 鍵上也能打</string>
     <string name="im_shuangpin_keys_shown">編碼行顯示雙拼按鍵</string>
     <string name="im_shuangpin_keys_shown_summary">編碼行顯示按下的雙拼字母（小鶴 ni hc），不顯示完整拼音（ni hao）；18 鍵、14 鍵、九鍵顯示每個鍵讀出的那個字母</string>
+    <string name="im_shuangpin_chaizi_summary">不會讀的字，先按 ⇧ 再按 u（或長按 u 選 U），再用雙拼或全拼打各部分：U niu niu niu 犇；U 後打 h s p n z 是筆畫查字。亂序17 沒有</string>
     <string name="engine_data_libime">拼音詞典和語言模型：libime</string>
     <string name="engine_data_fineweb">語言模型、英文詞表、手寫的字頻統計和語音整理的合成口語用的網頁文本：FineWeb-2</string>
     <string name="engine_data_handwriting">手寫辨識模型：本專案用 Make Me a Hanzi 的筆畫（來自文鼎字型）和開源手寫字型訓練</string>

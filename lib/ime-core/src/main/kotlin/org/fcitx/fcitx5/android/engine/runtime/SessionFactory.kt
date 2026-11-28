@@ -45,6 +45,7 @@ import org.fcitx.fcitx5.android.engine.learn.LearnTo
 import org.fcitx.fcitx5.android.engine.learn.Simplifier
 import org.fcitx.fcitx5.android.engine.phrase.CommonWordBook
 import org.fcitx.fcitx5.android.engine.phrase.PartsLookup
+import org.fcitx.fcitx5.android.engine.phrase.ShuangpinParts
 import org.fcitx.fcitx5.android.engine.pinyin.GroupedShuangpinSegmenter
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.PinyinSegmenter
@@ -164,13 +165,8 @@ internal class SessionFactory(
         return when (im) {
             PINYIN -> {
                 val segmenter = PinyinSegmenter(s.fuzzy, s.typos, neighbours = s.typos, latin = latin, userLatin = userLatin)
-                val pinyin = pinyinSession(segmenter, spell = false, chaizi = chaizi())
-                val looked = StrokeLookup(
-                    pinyin, assets::strokes, assets::charReading, s.pageSize, blocked = lexicon::withheld, follow = pinyin::follow, retype = pinyin::typeAll,
-                    blockedUnder = { strokes -> learner.openHabits().blockedUnder(strokeCode(strokes)) },
-                    blockUnder = { strokes, text -> learner.openHabits().blockUnder(strokeCode(strokes), text, on = true) },
-                )
-                GlideSession(looked, syllableBoundary, blocked = glideHeldBack(), heldBack = heldBack(pinyin), blockOther = ::blockOtherReading) { g, n -> pinyinGlide.decode(g.path, g.layout, n) }
+                val pinyin = pinyinSession(segmenter, spell = false, chaizi = chaizi(s.chaizi))
+                GlideSession(strokeLookup(pinyin, StrokeLookup.KEY), syllableBoundary, blocked = glideHeldBack(), heldBack = heldBack(pinyin), blockOther = ::blockOtherReading) { g, n -> pinyinGlide.decode(g.path, g.layout, n) }
             }
             // the 14 keys: no glide nor 笔画查字 (u shares UI, no stroke key); 简拼 only where nothing else reads, as on nine keys
             PINYIN_KEYS -> pinyinSession(keys(NineKeyLetters.G14), spell = true)
@@ -216,9 +212,12 @@ internal class SessionFactory(
             )
             SHUANGPIN -> {
                 val spelling = PinyinGlide.Spelling.shuangpin(s.scheme)
-                val pinyin = pinyinSession(ShuangpinSegmenter(s.scheme, s.fuzzy, s.typos, neighbours = s.typos, latin = latin, userLatin = userLatin), spell = true, keysShown = s.shuangpinKeysShown, kind = Kinds.shuangpin(s.shuangpin))
+                val capitalU = s.shuangpinCapitalU
+                val segmenter = ShuangpinSegmenter(s.scheme, s.fuzzy, s.typos, neighbours = s.typos, latin = latin, userLatin = userLatin, capitalU = capitalU)
+                val parts = if (capitalU) ShuangpinParts(s.scheme, chaizi(on = true)) else chaizi(on = false)
+                val pinyin = pinyinSession(segmenter, spell = true, keysShown = s.shuangpinKeysShown, chaizi = parts, kind = Kinds.shuangpin(s.shuangpin))
                 GlideSession(
-                    pinyin,
+                    if (capitalU) strokeLookup(pinyin, ShuangpinSegmenter.CAPITAL_U) else pinyin,
                     syllableBoundary,
                     blocked = glideHeldBack(),
                     heldBack = heldBack(pinyin),
@@ -459,8 +458,16 @@ internal class SessionFactory(
         return { word -> book.builtInsOf(word, learnClock::calendar) }
     }
 
-    /** Characters by parts' pinyin, minus blocked or held-back ones; none with the setting off. */
-    private fun chaizi(): PartsLookup = if (!settings().chaizi) PartsLookup { emptyList() } else object : PartsLookup {
+    /** 笔画查字 after [key]; its blocks under the strokes alone, so pinyin and 双拼 share them. */
+    private fun strokeLookup(pinyin: PinyinSession, key: Char) = StrokeLookup(
+        pinyin, assets::strokes, assets::charReading, settings().pageSize, blocked = lexicon::withheld, follow = pinyin::follow, retype = pinyin::typeAll,
+        blockedUnder = { strokes -> learner.openHabits().blockedUnder(strokeCode(strokes)) },
+        blockUnder = { strokes, text -> learner.openHabits().blockUnder(strokeCode(strokes), text, on = true) },
+        key = key,
+    )
+
+    /** Characters by parts' pinyin, minus blocked or held-back ones; none with [on] false. */
+    private fun chaizi(on: Boolean): PartsLookup = if (!on) PartsLookup { emptyList() } else object : PartsLookup {
         override fun of(letters: String) = assets.chaiziOf(letters).filterNot { lexicon.withheld(it.first) }
 
         // a polyphone blocked in the reading 候选词注音 draws
