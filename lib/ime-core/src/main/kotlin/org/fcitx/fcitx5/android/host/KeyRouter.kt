@@ -132,7 +132,10 @@ class KeyRouter(
         // 双拼's pair tells a hardware ; (微软's ing) from the screen's mark: KeyboardPair
         val sent = if (what == EngineEvent.CHAR && !e.virtual && im == InputMethodCatalog.SHUANGPIN && !KeyboardPair.isLetter(arg)) EngineEvent.HARD_CHAR else what
         // pinyin failing to take a code (its session not made) still swallows it
-        if (send(ic, im, sent, arg, e.payload) || code || (what == EngineEvent.CHAR && chinese && pushPunctuation(ic, key))) {
+        // normalize() drops Caps Lock from [key]: only the key as it came tells a locked capital from ⇧'s
+        val locked = what == EngineEvent.CHAR && e.origKey.states and KeyStates.CAPS_LOCK != 0 && Character.isUpperCase(arg)
+        val payload = if (locked) (e.payload as? Action.Key ?: Action.Key(arg.toChar())).copy(capsLock = true) else e.payload
+        if (send(ic, im, sent, arg, payload) || code || (what == EngineEvent.CHAR && chinese && pushPunctuation(ic, key))) {
             e.filterAndAccept()
         }
     }
