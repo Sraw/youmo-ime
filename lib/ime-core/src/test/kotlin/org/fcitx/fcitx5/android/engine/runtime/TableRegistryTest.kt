@@ -90,6 +90,8 @@ class TableRegistryTest : EnginesFixture() {
         val words = listOf("一二", "你日", "一")
         assertEquals(mapOf("你日" to "体"), registry.sameCode(WUBI, TableOptions.WUBI, words))
         assertEquals(emptyMap<String, String>(), registry.sameCode(WUBI, TableOptions.WUBI.copy(autoSelect = false), words))
+        // 体 blocked under wqj (or held back as rare): wqj shows nothing to commit, and 你日 is typed
+        assertEquals(emptyMap<String, String>(), registry.sameCode(WUBI, TableOptions.WUBI, words) { code, text -> code == "wqj" && text == "体" })
     }
 
     // what may join a code the table gives one entry: made and added words, not a dictionary's
@@ -110,6 +112,22 @@ class TableRegistryTest : EnginesFixture() {
         assertEquals(listOf("wqvb" to "你好"), shared.mine("wqvb"))
         // habits off: none of the user's own
         assertEquals(emptyList<Pair<String, String>>(), registry.dictionariesOnly(registry.table(WUBI), WUBI).mine("vbwq"))
+    }
+
+    @Test
+    fun aWordAddedByHandIsTheUsersOwnAtAStartBeforeTheListedAreCoded() {
+        val files = MemoryFiles()
+        val assets = EngineAssets(::load, {}, null)
+        val before = UserLexicon(userDir = files, onError = {}, additions = { null }, assets = assets, dropSessions = {})
+        assertTrue(before.addWord("好你", "hao ni"))
+        // a start: the listed are coded on a queue not yet run, yet the lone code stops at once
+        val queued = ArrayList<Runnable>()
+        val lexicon = UserLexicon(userDir = files, onError = {}, additions = { null }, assets = assets, dropSessions = {})
+        val shared = wired({ queued += it }, assets, lexicon).let { it.shared(it.table(WUBI), WUBI) }
+        assertEquals(emptyList<Pair<String, String>>(), shared.words("vbwq"))
+        assertEquals(listOf("vbwq" to "好你"), shared.mine("vbwq"))
+        lexicon.unAdd("好你")
+        assertEquals(emptyList<Pair<String, String>>(), shared.mine("vbwq"))
     }
 
     @Test

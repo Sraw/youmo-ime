@@ -180,6 +180,12 @@ class UserModel(
     /** Whether [entry] is only imported (see [startOnly]) and not since in the dictionary (a newer engine data). */
     fun isImported(entry: Entry): Boolean = idOf(entry)?.let(::startOnly) == true && inDictionary(entry) == NO_WORD
 
+    /** [text] at a reading it is only imported at ([isImported]); null for none. */
+    fun importedEntryOf(text: String): Entry? {
+        val i = imports ?: return null
+        return i.placesOf(text).asSequence().map { Entry(i.text(it), i.syllables(it)) }.firstOrNull(::isImported)
+    }
+
     override val startWords: StartWords?
         get() {
             val imports = imports?.takeIf { it.size > 0 } ?: return null

@@ -22,6 +22,7 @@ import org.fcitx.fcitx5.android.engine.learn.HabitRanker
 import org.fcitx.fcitx5.android.engine.learn.Habits
 import org.fcitx.fcitx5.android.engine.learn.KeyedRows
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
+import org.fcitx.fcitx5.android.engine.learn.Row
 import org.fcitx.fcitx5.android.engine.learn.Word
 import org.fcitx.fcitx5.android.engine.learn.control.BlockScope
 import org.fcitx.fcitx5.android.engine.learn.control.Why
@@ -737,8 +738,11 @@ class TableSession(
         val commit = if (h.learns) {
             val pick = KeyedRows.Pick(typed, item.text, if (item.text == first) 'A' else 'B', first, own = item.text == own)
             val picks = if (wild) emptyList() else listOf(pick)
-            val word = Word(language?.simplify?.invoke(item.text) ?: item.text, "")
-            h.record(KeyedRows.of(language?.kind.orEmpty(), picks, listOf(word), predictions.wordBefore()), flags = predictions.learnFlags)
+            // an import put in twice is the user's own wherever it was typed: its reading forms the word, never counted
+            val imported = if (item.inTable) null else language?.user?.importedEntryOf(item.text)
+            val word = if (imported != null) Word(item.text, imported.spelled()) else Word(language?.simplify?.invoke(item.text) ?: item.text, "")
+            val origin = if (imported != null) Row.IMPORTED else Row.DICTIONARY
+            h.record(KeyedRows.of(language?.kind.orEmpty(), picks, listOf(word), predictions.wordBefore(), origin), flags = predictions.learnFlags)
         } else null
         // typed again with the same keys, its own row is the correction (形码看键)
         wrote(item.text, entry, commit)
@@ -807,9 +811,7 @@ class TableSession(
         // unsorted, every merged word under a longer code would be read at each key; all presets sort
         val order = tail.order.prefix(if (options.sortByCodeLength) maxOf(reach, tail.order.indexOfFirst { !found.spelt(it) } + 1) else Int.MAX_VALUE)
         ownFirst(order, found::spelt)
-        // the 重码 to rank: the whole-code ones, then the longer ones picked here
-        val toRank = if (alone || code.length <= noSort) order else withPulled(here, order, reach, tail, found, hidden)
-        val ranks = reach + toRank.size - order.size
+        val (toRank, ranks) = if (alone || code.length <= noSort) order to reach else withPulled(here, order, reach, tail, found, hidden)
         val pinned = habits.pinned(here)?.text
         val blocked = { item: Item -> hidden(item.text) || (!item.inTable && shared.blocked(item.text)) }
         // a self-committing code is typed blind: no phrase stops it, nor under a wildcard
@@ -827,14 +829,17 @@ class TableSession(
         return weighed(code, toRank, ranks, { k -> kind(code, found, toRank[k]) }, hidden, made)
     }
 
-    /** [order] with, 调频 on, the longer-code candidates picked under [here] (at their first place) right after its [reach] whole-code ones, to rank with them; pinyin's spelt ones never. */
-    private fun withPulled(here: Code, order: IntArray, reach: Int, tail: Longer, found: Found, hidden: (String) -> Boolean): IntArray {
-        if (!options.orderByUse || !habits.learns || wild()) return order
+    /** [order] and how many of it to rank: 调频 on, the longer-code candidates picked under [here] (at their first place) right after its [reach] whole-code ones; pinyin's spelt ones never. */
+    private fun withPulled(here: Code, order: IntArray, reach: Int, tail: Longer, found: Found, hidden: (String) -> Boolean): Pair<IntArray, Int> {
+        if (!options.orderByUse || !habits.learns || wild()) return order to reach
         val used = habits.used(here)
-        if (used.isEmpty()) return order
-        val whole = (0 until reach).mapTo(HashSet()) { found.text(order[it], table) }
+        if (used.isEmpty()) return order to reach
+        // with no whole-code one the first shown is ranked too: it is the one a single pick does not pass, as a code's first
+        val kept = if (reach == 0) minOf(1, order.size) else reach
+        val whole = (0 until kept).mapTo(HashSet()) { found.text(order[it], table) }
         val pulled = used.asSequence().map { it.text }.distinct().filter { it !in whole && !hidden(it) }.mapNotNull(tail::find).toList()
-        return if (pulled.isEmpty()) order else order.copyOfRange(0, reach) + pulled.toIntArray() + order.copyOfRange(reach, order.size)
+        if (pulled.isEmpty()) return order to reach
+        return Pair(order.copyOfRange(0, kept) + pulled.toIntArray() + order.copyOfRange(kept, order.size), kept + pulled.size)
     }
 
     /** Whether [coded] is one text, not [hidden], whose code commits itself (a row twice is one text); decided at the second text. */

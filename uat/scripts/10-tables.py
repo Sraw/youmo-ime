@@ -269,15 +269,11 @@ def jing_yuan(d, order_by_use=None):
 
 
 def qglf(d):
-    """q g l f's candidates once 鲸园 has its code: it is coded off the key, so a first try may miss it"""
-    for _ in range(3):
-        d.type("qglf")
-        c = words(d.cands(timeout=4, want="鲸园"))
-        if "鲸园" in c:
-            return c
-        d.clear()
-        time.sleep(2.0)
-    raise Blocked(f"前提没到：q g l f 里没有「鲸园」（{c[:4]}）")
+    """q g l f's candidates, 鲸园 among them from the first key on"""
+    d.type("qglf")
+    c = words(d.cands(want="鲸园"))
+    check("鲸园" in c, f"框里「{d.field_text()}」，q g l f 的候选 {c[:4]}")
+    return c
 
 
 @case("TBL-12", base="B0-设置", mutates=True)
