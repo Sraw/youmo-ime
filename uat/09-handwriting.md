@@ -203,8 +203,8 @@
 
 ### HW-45 [P1] 写着字时候选栏上的手写按钮
 - **前提**：B0-手写。
-- **操作**：写「人」，看候选栏右端；点亮着的 **手写**。
-- **预期**：写着字（有候选）时候选栏右端有亮着的 **手写**（位置见 HW-54），读屏读成开关、已开；点了手写关掉，按钮不见；写好的「人」留着，不替你上屏（还在编码处，点候选或空格上屏）；字母恢复；这时点 q，「人」先上屏，再打出 q 的编码。
+- **操作**：写「人」，看候选栏右端；点 ⌄ 左边亮着的 **手写**。
+- **预期**：写着字（有候选）时候选栏右端 ⌄ 左边有亮着的 **手写**，读屏读成开关、已开；点了手写关掉，按钮不见；写好的「人」留着，不替你上屏（还在编码处，点候选或空格上屏）；字母恢复；这时点 q，「人」先上屏，再打出 q 的编码。
 - **JVM**：`HandwritingUatTest.theCandidateBarsButtonIsLitWhileHandwritingIsOnAndTurnsItOff`（候选栏的手写按钮显示、可勾选且已勾选，点了关、按钮不见；不是开关的按钮不读成开关）；设备上也跑。
 
 ### HW-46 [P1] 拼音打着字时打开手写：第一笔先上屏第一个候选
@@ -254,9 +254,3 @@
 - **操作**：① 写字的手指在 t 上落下开始写「十」的第一笔，拇指随后按到 m 上不抬，写完两笔，停笔。② 拇指先按住空格不抬，另一根手指写「十」的两笔，停笔。
 - **预期**：两次都是两笔都写上、候选里有「十」；拇指那里没有笔迹，不打出 m、也不打空格；拇指抬起不算一笔，写到一半拇指先抬起也一样；写着一笔时又一根手指落下再抬起，不算一笔。（拇指先搁在字母区上时，那一下本身就是一笔，另一根手指不算：和 0.6.0 的书写板一样。按住 ⌫ 到开始连删后再写，已删的不恢复。）
 - **JVM**：`KeyHandwritingUatTest.aFingerRestingThroughSeveralStrokesIsNoInk`、`KeyHandwritingUatTest.aThumbHoldingSpaceLetsTheLettersBeWrittenOn`、`KeyHandwritingUatTest.theThumbLiftedMidStrokeLeavesTheStrokeAlone`、`KeyHandwritingUatTest.aFingerDownAndUpWhileWritingIsNotHeard`、`GlideTouchTest.handwritingWithAThumbRestingEachDownOnTheLettersWritesAgain`（ime-core）；设备上不跑（模拟器打不出多指）。
-
-### HW-54 [P1] 候选栏的手写和工具栏的手写在同一格
-- **前提**：B0-手写（工具栏是默认的：右边 表情、手写、语音、⌄）。
-- **操作**：看空闲时的工具栏（截图）；写「人」，看候选栏（截图）；点首选上屏，看联想（截图）。
-- **预期**：三张图里 **手写** 和它右边的 **语音** 左右边界都一样（默认布局是倒数第 3、第 2 格），右端除了最后一格（工具栏最后一格的按钮在候选栏和联想时让给 ⌄）三张一模一样，没有空着的格；候选栏上点语音和在工具栏上点一样（打着的字在说完的话上屏前先上屏），在候选栏上再点语音结束、剩下的照常听完上屏；打着字时点候选栏上手写右边的别的按钮，先上屏打着的字再执行；联想的 × 在手写左边。改过工具栏、手写不在右边或排在最后一格时，候选栏的手写紧挨在 ⌄ 左边。手写开着时切到英文，候选栏的手写和工具栏一样灰着留在原处（点了说这里不能手写）；在候选栏点掉手写，这一格空着留到候选收起，× 不挪。
-- **JVM**：`CandidateBarHandwritingUatTest.theCandidateBarsHandwritingSitsWhereTheToolbarsDoes`（默认、手写排第一、手写排最后、手写在展开的工具栏里、悬浮五种：候选栏和联想时手写的位置，对齐的三种右端从手写起的按钮和工具栏一模一样）、`CandidateBarHandwritingUatTest.theToolbarsButtonsAfterHandwritingWorkFromTheCandidateBar`（手写右边的「我的输入习惯」在候选栏上同一格，点了和工具栏上一样切换、图标跟着变）、`CandidateBarHandwritingUatTest.theCandidateBarsHandwritingKeepsItsSlot`（英文灰着留在原处、点掉后这一格留到候选清空或换输入框）、`CandidateBarHandwritingUatTest.theCandidateBarsMicrophoneStopsATalkWithoutCuttingItsTail`（在候选栏的语音上开始和结束说话：结束不切掉尾音）、`CandidateBarHandwritingUatTest.aToolbarButtonOnTheCandidateBarPutsWhatIsTypedInFirst`（打着字点候选栏上的移动光标：先选首选上屏、引擎清空，再打开光标面板）；设备上照跑，比较三张图里手写和语音的位置。
