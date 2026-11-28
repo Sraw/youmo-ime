@@ -258,6 +258,91 @@ def tbl47a(d):
     return f"框里「{got}」"
 
 
+def jing_yuan(d, order_by_use=None):
+    """鲸园 added by hand, 五笔 on the test page (调频 set first when given)"""
+    add_im(d, "五笔")
+    if order_by_use is not None:
+        gear(d, "五笔")
+        d.switch("调频", order_by_use)
+    script("13-words").add_word(d, "鲸园", "jing yuan")
+    on_page(d, "五笔")
+
+
+def qglf(d):
+    """q g l f's candidates once 鲸园 has its code: it is coded off the key, so a first try may miss it"""
+    for _ in range(3):
+        d.type("qglf")
+        c = words(d.cands(timeout=4, want="鲸园"))
+        if "鲸园" in c:
+            return c
+        d.clear()
+        time.sleep(2.0)
+    raise Blocked(f"前提没到：q g l f 里没有「鲸园」（{c[:4]}）")
+
+
+@case("TBL-12", base="B0-设置", mutates=True)
+def tbl12(d):
+    jing_yuan(d)
+    c = qglf(d)
+    d.shot("kb", "手动加「鲸园」后 q g l f：不上屏，候选昏天黑地、鲸园")
+    check(d.field_text() == "" and c[:2] == ["昏天黑地", "鲸园"], f"框里「{d.field_text()}」，候选 {c[:4]}")
+    d.space()
+    d.expect_field("昏天黑地")
+    script("13-words").user_lexicon(d, "手动添加的词")
+    rows = [t for t in d.screen().texts() if "打不出" in t or "同码" in t]
+    d.shot("full", "用户词库：鲸园那一行没有「打不出」")
+    check(not rows, f"用户词库里写着 {rows}")
+    return f"qglf {c[:2]}，空格上屏「昏天黑地」，词库行无提示"
+
+
+@case("TBL-57", base="B0-设置", mutates=True)
+def tbl57(d):
+    jing_yuan(d, order_by_use=True)
+    seen = []
+    for text in ("鲸园", "鲸园", "昏天黑地", "昏天黑地"):
+        qglf(d)
+        d.pick(text)
+        d.clear()
+        c = qglf(d)
+        check(d.field_text() == "", f"qglf 上屏了「{d.field_text()}」")
+        seen.append(c[:2])
+        d.clear()
+    d.shot("kb", "连选两次「昏天黑地」后 qglf：它回到第一")
+    want = [["昏天黑地", "鲸园"], ["鲸园", "昏天黑地"], ["鲸园", "昏天黑地"], ["昏天黑地", "鲸园"]]
+    check(seen == want, f"每次选后 qglf 的前两个 {seen}")
+    return f"选后依次 {seen}"
+
+
+@case("TBL-58", base="B0-设置", mutates=True)
+def tbl58(d):
+    jing_yuan(d, order_by_use=False)
+    for _ in range(3):
+        qglf(d)
+        d.pick("鲸园")
+        d.expect_field("鲸园")
+        d.clear()
+    c = qglf(d)
+    d.type("q")
+    d.expect_field("昏天黑地")
+    p = d.preedit()
+    d.shot("kb", "调频关：选三次后 qglf 仍是昏天黑地在前；q 把它顶上屏")
+    check(c[:2] == ["昏天黑地", "鲸园"] and p == "q", f"qglf {c[:4]}，编码栏「{p}」")
+    return f"qglf {c[:2]}，打 q 上屏「昏天黑地」"
+
+
+@case("TBL-59", base="B0-五笔", mutates="learn", clean=True)
+def tbl59(d):
+    d.type("sb je ")
+    d.expect_field("李明")
+    offered = offer(d, "李明 sbje", "逐字打「李明」停一下：提示条「记住：李明 sbje」")
+    remember(d, "李明 sbje")
+    d.expect_field("李明")
+    d.type(",sbje")
+    d.expect_field("李明，李明")
+    d.shot("kb", "记住后 s b j e 直接上屏「李明」")
+    return f"给出 {offered}，记住后 sbje 上屏「李明」"
+
+
 @case("TBL-12c", base="B0-设置", mutates=True, heavy=True,
       needs="release,scripted:发版时用发布包跑（UAT_BUILD=release），平时不跑：要雾凇拼音，一条三四分钟（用户 2026-10-30 定）")
 def tbl12c(d):

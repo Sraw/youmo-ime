@@ -102,7 +102,7 @@ class UserWordListFragment : Fragment() {
     private var all = emptyList<UserWord>()
     private var rare = CharGate.NONE
     private val marksRare get() = (source as? PinyinWords)?.kind?.let { it != UserWord.Kind.BLOCKED } == true
-    // a word's 「五笔：与 X 同码」 lines, per table that cannot take it
+    // a word's 「二笔：打不出，前面几码就上屏了 X」 lines, per table that cannot type it
     private var sameCode = emptyMap<String, String>()
     private var shown = emptyList<UserWord>()
     private var query = ""
@@ -273,7 +273,7 @@ class UserWordListFragment : Fragment() {
         val names = found.first.associate { it.uniqueName to InputMethodNames.of(ctx, it) }
         val codes = found.second
         sameCode = codes.mapValues { (_, words) ->
-            words.joinToString("\n") { (im, word) -> getString(R.string.same_code_as, names[im] ?: im, word) }
+            words.joinToString("\n") { (im, word) -> getString(R.string.cut_short_by, names[im] ?: im, word) }
         }
         adapter.notifyDataSetChanged()
     }

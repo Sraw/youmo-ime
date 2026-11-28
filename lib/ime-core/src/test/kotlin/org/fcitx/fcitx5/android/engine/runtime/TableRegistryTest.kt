@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.engine.runtime
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.WUBI
+import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.learn.LearnLog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningMenu
 import org.fcitx.fcitx5.android.engine.learn.control.LearningMenu.Row
@@ -20,6 +21,7 @@ import org.fcitx.fcitx5.android.engine.session.Offer
 import org.fcitx.fcitx5.android.engine.table.TableOptions
 import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.fcitx.fcitx5.android.engine.user.DictionaryFile
+import org.fcitx.fcitx5.android.engine.user.WordLists
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -74,17 +76,40 @@ class TableRegistryTest : EnginesFixture() {
         assertTrue(shared.blocked("ao"))
     }
 
-    // 一二's vava is 七上八下's alone, which commits itself; 你好's wqvb the table has nothing under
+    // 一二's vava is 七上八下's alone: the user's word joins it. 你日's wqjj cannot be typed, as wqj alone commits 体 first
     @Test
-    fun aWordWhoseCodeATableCommitsAloneIsToldWithThatWord() {
+    @Uat("TBL-12")
+    fun aWordAShorterLoneCodeCommitsFirstIsToldWithThatWord() {
+        wubiData = CodeTable.Builder().header("键码", "abcdefghijklmnopqrstuvwxy").header("码长", "4").rule("e2", "p11+p12+p21+p22")
+            .entry("wqiy", "你").entry("jjjj", "日").entry("wqj", "体").entry("vava", "七上八下").entry("vaaa", "一").entry("vaba", "二")
+            .build().toByteArray()
         val now = Executor { it.run() }
         val assets = EngineAssets(::load, {}, null)
         val lexicon = UserLexicon(userDir = null, onError = {}, additions = { null }, assets = assets, dropSessions = {})
         val registry = TableRegistry(blobs = ::load, onError = {}, coding = now, assets = assets, lexicon = lexicon)
-        val wubi = WUBI
-        val words = listOf("一二", "你好", "一")
-        assertEquals(mapOf("一二" to "七上八下"), registry.sameCode(wubi, TableOptions.WUBI, words))
-        assertEquals(emptyMap<String, String>(), registry.sameCode(wubi, TableOptions.WUBI.copy(autoSelect = false), words))
+        val words = listOf("一二", "你日", "一")
+        assertEquals(mapOf("你日" to "体"), registry.sameCode(WUBI, TableOptions.WUBI, words))
+        assertEquals(emptyMap<String, String>(), registry.sameCode(WUBI, TableOptions.WUBI.copy(autoSelect = false), words))
+    }
+
+    // what may join a code the table gives one entry: made and added words, not a dictionary's
+    @Test
+    fun theUsersOwnWordsAreTheMadeAndTheAddedOnes() {
+        val additions = Engines.Additions("", "d", indexes = indexDir(), dictionary = compiled(::load) { sequenceOf("你好 ni'hao 0") })
+        val now = Executor { it.run() }
+        val assets = EngineAssets(::load, {}, null)
+        val lexicon = UserLexicon(userDir = null, onError = {}, additions = { additions }, assets = assets, dropSessions = {})
+        val registry = wired(now, assets, lexicon)
+        val shared = registry.shared(registry.table(WUBI), WUBI)
+        assertEquals(listOf("wqvb" to "你好"), shared.words("wqvb"))
+        assertEquals(emptyList<Pair<String, String>>(), shared.mine("wqvb"))
+        assertTrue(lexicon.addWord("好你", "hao ni"))
+        assertEquals(listOf("vbwq" to "好你"), shared.mine("vbwq"))
+        assertEquals(emptyList<Pair<String, String>>(), shared.mine("vbw"))
+        lexicon.user().own(checkNotNull(WordLists.entry("你好", "ni hao")))
+        assertEquals(listOf("wqvb" to "你好"), shared.mine("wqvb"))
+        // habits off: none of the user's own
+        assertEquals(emptyList<Pair<String, String>>(), registry.dictionariesOnly(registry.table(WUBI), WUBI).mine("vbwq"))
     }
 
     @Test

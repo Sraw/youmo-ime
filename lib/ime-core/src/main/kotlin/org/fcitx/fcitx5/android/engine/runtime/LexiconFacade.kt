@@ -31,7 +31,7 @@ internal class LexiconFacade(
     /** Without making any [UserWord]. */
     fun userWordCounts(): Map<UserWord.Kind, Int> = lexicon.userWordCounts()
 
-    /** Words of [texts] that tables among [ims] cannot take, with the table words they give way to: 「五笔：与 X 同码」. */
+    /** Words of [texts] that tables among [ims] cannot type, with the table words committed first: 「二笔：打不出，前面几码就上屏了 X」. */
     fun sameCodes(texts: Collection<String>, ims: Collection<String>): Map<String, List<Pair<String, String>>> {
         val out = LinkedHashMap<String, MutableList<Pair<String, String>>>()
         for (im in ims) {

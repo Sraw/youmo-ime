@@ -11,6 +11,9 @@ interface SharedWords {
     /** The user's words under codes starting with [prefix]; none the table has so, nor those [longer] gives. */
     fun words(prefix: String): List<Pair<String, String>>
 
+    /** Of [words], those under [code] itself that are the user's own (made, typed, added by hand): they alone may join a code the table gives one entry. */
+    fun mine(code: String): List<Pair<String, String>> = emptyList()
+
     /** The merged dictionaries' words under codes longer than [prefix], lazily (~80,000 for a 五笔 letter). */
     fun longer(prefix: String, byLength: Boolean): Sequence<Pair<String, String>> = emptySequence()
 
