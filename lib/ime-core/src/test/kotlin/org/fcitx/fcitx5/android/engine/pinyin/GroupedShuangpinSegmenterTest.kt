@@ -47,6 +47,21 @@ class GroupedShuangpinSegmenterTest {
         assertTrue("lve" in pair("lb"))
     }
 
+    // 微软's lt is lüe on the full keyboard, but grouped its keys are luan's (18: rt) or lü's (14: ty): only lv reads lüe there
+    @Test
+    fun microsoftsLueIsOnItsVKeyAloneWhereItsTKeyIsGrouped() {
+        for (letters in listOf(G18, G14)) {
+            val ms = GroupedShuangpinSegmenter(MICROSOFT, letters)
+            fun pair(keys: String): Set<String> {
+                val g = ms.segment(codes(keys, letters))
+                val m = g.matches(g.edges(0).single { g.kind(it) == Kind.SYLLABLE && g.to(it) == 2 })
+                return (0 until m.size).filter { m.flags(it) == 0 }.map { Syllables.spelling(m.syllable(it)) }.toSet()
+            }
+            assertTrue("$letters lt ${pair("lt")}", "lve" !in pair("lt"))
+            assertTrue("$letters lv ${pair("lv")}", "lve" in pair("lv"))
+        }
+    }
+
     // the bar with 编码行显示双拼按键: what the code row shows once taken, so a syllable its scheme code, an initial its key
     @Test
     fun aBarOfferedSyllableOrInitialShowsAsTheKeysTheCodeShowsTaken() = assertRows(
