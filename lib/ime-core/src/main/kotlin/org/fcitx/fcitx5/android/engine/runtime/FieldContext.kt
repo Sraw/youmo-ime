@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.engine.english.EnglishData
 import org.fcitx.fcitx5.android.engine.english.EnglishSession
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.session.Session
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import java.util.concurrent.Executor
 
 /** What the field's last context said learning leaves out ([Action.Context.learnFlags][org.fcitx.fcitx5.android.engine.session.Action.Context.learnFlags]): one per host, shared with every [Engines] it makes so remade engines keep it without a second copy. */
@@ -120,8 +121,7 @@ internal class FieldContext(
         !s.latinWords -> emptyList()
         im == T9 -> listOf(s.nineKeys)
         im == PINYIN -> listOfNotNull(NineKeyLetters.G14, NineKeyLetters.G18, s.ownKeyboard)
-        // a scheme typing ; (微软) has no 14 keys (ImKeyboards.has14)
-        im == SHUANGPIN -> listOfNotNull(NineKeyLetters.G18, NineKeyLetters.G14.takeUnless { s.scheme.types(';') }, NineKeyLetters.NINE_SP)
+        im == SHUANGPIN -> listOfNotNull(NineKeyLetters.G18, NineKeyLetters.G14.takeIf { ImKeyboards.has14(s.scheme) }, NineKeyLetters.NINE_SP)
         else -> emptyList()
     }
 

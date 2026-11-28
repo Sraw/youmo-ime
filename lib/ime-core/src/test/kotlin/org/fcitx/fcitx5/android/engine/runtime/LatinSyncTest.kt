@@ -37,15 +37,17 @@ class LatinSyncTest : EnginesFixture() {
         assertEquals(emptySet<String>(), latin.words.words)
     }
 
-    // synced at a key of 双拼's as of 全拼's: one who types only 双拼 gets them, on the full keyboard, the 18 and the nine keys
+    // synced at a key of 双拼's as of 全拼's: one who types only 双拼 gets them, on every keyboard of its (自然码's 14 keys too)
     @Test
     fun aWordEnglishLearnedIsTypedInShuangpinWithNoKeyOfFullPinyins() = assertRows(
-        listOf(null, NineKeyLetters.G18, NineKeyLetters.NINE_SP),
+        listOf(null, NineKeyLetters.G18, NineKeyLetters.G14, NineKeyLetters.NINE_SP),
         { it?.tag() ?: "26 keys" },
     ) { keys ->
         val engines = ready(InputMethodCatalog.SHUANGPIN, MemoryFiles())
         assertTrue(engines.addEnglishWord("YouMo"))
-        val shown = "youmo".map { engines.onEvent(InputMethodCatalog.SHUANGPIN, EngineEvent.CHAR, (keys?.key(it) ?: it).code) }.last()
+        // the 14 keys send 双拼's own codes (Keyboard.shuangpin14Key), the others their letters
+        fun code(c: Char) = keys?.key(c)?.let { if (keys == NineKeyLetters.G14) Keyboard.shuangpin14Key(it) else it.code } ?: c.code
+        val shown = "youmo".map { engines.onEvent(InputMethodCatalog.SHUANGPIN, EngineEvent.CHAR, code(it)) }.last()
         assertTrue(shown.candidates.toString(), "YouMo" in shown.candidates)
         engines.close()
     }
