@@ -10,6 +10,8 @@ import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
 import org.fcitx.fcitx5.android.engine.data.SourceException
 import org.fcitx.fcitx5.android.engine.pinyin.LatinWords
 import org.fcitx.fcitx5.android.engine.pinyin.PinyinSegmenter
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinSegmenter
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Choice
 import org.fcitx.fcitx5.android.engine.session.HandedBack
@@ -138,6 +140,26 @@ class StrokesTest {
         assertFalse(l.endsInput('b'))
         assertTrue(l.endsInput(','))
         assertFalse(l.endsInput('u'))
+    }
+
+    // 联想 shown before the lookup leave pinyin reading a space: in the lookup it still picks a stroke's character
+    @Test
+    fun aSpaceInShuangpinsLookupPicksThoughSpacePicksPredictionsAreOn() {
+        var clock = 0L
+        val pinyin = PinyinSession(
+            sessionTestData(), ShuangpinSegmenter(ShuangpinScheme.ZIRANMA, capitalU = true), spell = true,
+            spacePicksPrediction = true, uptime = { clock },
+        )
+        val l = StrokeLookup(pinyin, { strokes() }, key = ShuangpinSegmenter.CAPITAL_U)
+        "wo".forEach { l.apply(Action.Key(it)) }
+        assertEquals(listOf("再"), l.apply(Action.Select(0)).candidates)
+        clock += 1000
+        assertTrue(pinyin.reads(' '))
+        assertEquals("U", l.apply(Action.Key('U')).preedit)
+        assertEquals("一", l.apply(Action.Key('h')).candidates.first())
+        assertFalse(l.reads(' '))
+        assertTrue(l.endsInput(' '))
+        assertEquals("一", l.apply(Action.Select(0)).commit)
     }
 
     @Test

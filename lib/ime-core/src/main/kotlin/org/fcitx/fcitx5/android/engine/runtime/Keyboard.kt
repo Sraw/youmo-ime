@@ -182,6 +182,7 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
             // a bar pick: resent, its list id is gone, so never a key to type again
             return session.apply(Action.Syllable(n % Action.Syllable.MAX, n / Action.Syllable.MAX)).copy(picked = true)
         }
+        if (locked(payload)) return passOn()
         if (session.reads(c) || english) return session.apply(Action.Key(c, touch = touch))
         // on the nine keys a digit is a key: an unread one (0) ends the input like punctuation
         val digit = c.digitToIntOrNull()?.takeUnless { nineKeys }
@@ -192,6 +193,9 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
             else -> ended(c)
         }
     }
+
+    // a capital under Caps Lock ([Action.Key.capsLock]) is meant as itself: the app types it, never 双拼's U
+    private fun locked(payload: Action?) = !english && !composing && (payload as? Action.Key)?.capsLock == true
 
     // ending input keeps what is written on the keys (InkOver, outermost); a drop does not
     private fun reset(arg: Int) = (session as? InkOver)?.takeIf { arg != EngineEvent.RESET_DROP }?.endInput() ?: session.apply(Action.Reset)

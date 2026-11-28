@@ -83,12 +83,13 @@ internal class FieldContext(
     // for input methods reading pinyin data (incl. tables via TableLanguage): read and index its 270k words off
     // the fcitx thread before the first key, so English-only users neither wait nor hold them. Failures are
     // dropped quietly (lazies unset): the session rereads on the fcitx thread, which reports to the addon.
-    // Plus the aside sources [im] shows; parts and readings only in full pinyin
+    // Plus the aside sources [im] shows; parts for full pinyin's u and 双拼's U, readings only in full pinyin
     private fun warmUpPinyin(im: String) {
         val settings = settings()
         val aside = HashSet<String>()
         if (settings.emoji) aside += EMOJI_DATA
-        if (im == PINYIN && settings.chaizi) aside += CHAIZI_DATA
+        val chaizi = if (im == PINYIN) settings.chaizi else im == SHUANGPIN && settings.shuangpinCapitalU
+        if (chaizi) aside += CHAIZI_DATA
         if (im == PINYIN) aside += READINGS_ASIDE
         val latin = latinKeys(im, settings).filter { LATIN_ASIDE + it.tag() !in asideWarmedUp }
         aside += latin.map { LATIN_ASIDE + it.tag() }

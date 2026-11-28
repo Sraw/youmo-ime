@@ -109,8 +109,9 @@ sealed class Action {
      * [glided]: typed by a glide. [at]: where across its key a grouped keyboard's code was tapped (the 14 keys: 0
      * left, 1 right; a layout's own keyboard packs across and down, [NineKeyLetters.place][org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters.place]); NaN for none.
      * [touch]: the tap and its neighbour keys, for neighbour correction; null for hardware keys, TalkBack, glides.
+     * [capsLock]: typed under Caps Lock, so a capital is meant as itself and starts nothing (双拼's U).
      */
-    data class Key(val char: Char, val glided: Boolean = false, val at: Float = Float.NaN, val touch: Touch? = null) : Action()
+    data class Key(val char: Char, val glided: Boolean = false, val at: Float = Float.NaN, val touch: Touch? = null, val capsLock: Boolean = false) : Action()
 
     object Backspace : Action()
 

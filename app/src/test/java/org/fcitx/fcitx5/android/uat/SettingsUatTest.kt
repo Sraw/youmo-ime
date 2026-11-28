@@ -344,6 +344,8 @@ class SettingsUatTest {
         assertTrue(s(R.string.im_shuangpin_scheme) in st.titles())
         assertTrue(s(R.string.im_shuangpin_keys_shown) in st.titles())
         assertFalse(checked(R.string.im_shuangpin_keys_shown))
+        assertTrue(checked(R.string.im_chaizi))
+        summary(R.string.im_chaizi).let { assertTrue(it, it.endsWith(notFor(c.SHUANGPIN_KEYS18, c.SHUANGPIN_KEYS14, c.SHUANGPIN_NINE))) }
         assertTrue(s(R.string.im_latin_words) !in st.titles())
         for (table in listOf(c.WUBI, c.ERBI, c.CANGJIE, c.ZIRANMA, c.WUBI_PINYIN)) {
             im(table)
