@@ -276,4 +276,50 @@ class VoiceLiveTest {
         assertEquals(0, VoiceLive.settled("您好，我们", "你好，我"))
         assertEquals(0, VoiceLive.settled("你好", "你好，我"))
     }
+
+    // Fun-ASR: the block being said is ticks then the whole block recognized again, its writing changed anywhere at its close
+    @Test
+    fun aWholeBlockReplacedAtItsCloseIsTypedOnce() = assertRows(
+        "the ticks then the whole block: once, nothing of the ticks left" to {
+            val live = polished()
+            assertEquals(0, live.heard("今天天器很好我们").settled)
+            live.heard("今天天器很好我们出去走走")
+            val closed = live.closed("今天天气很好，我们出去走走吧。")
+            assertEquals("今天天气很好，我们出去走走吧。", live.raw)
+            assertEquals("今天天气很好，", closed.whole.substring(0, closed.settled))
+            live.heard("好的")
+            assertEquals("今天天气很好，我们出去走走吧。好的", live.raw)
+        },
+        "the field cleared while a tick showed, the block then replaced whole: only what came after the tick" to {
+            val live = VoiceLive()
+            live.restart(1, live.heard("今天天器很好我们").upTo)
+            live.closed("今天天气很好，我们出去走走吧。")
+            assertEquals("出去走走吧。", live.raw)
+        },
+        "cleared after the block closed, the next block replaced whole: none of the first again" to {
+            val live = VoiceLive()
+            live.closed("今天天气很好。")
+            live.restart(1, live.heard("我们出").upTo)
+            live.heard("我们出去走走")
+            live.closed("我们出去走走吧。")
+            assertEquals("去走走吧。", live.raw)
+            assertEquals("去走走吧。", live.finish())
+        },
+        "cleared twice in one block, the block's whole recognition rewriting both: each left out once" to {
+            val live = VoiceLive()
+            live.restart(1, live.heard("今天").upTo)
+            live.restart(2, live.heard("今天天气很好").upTo)
+            live.closed("今天，天气很好，我们走吧。")
+            assertEquals("我们走吧。", live.raw)
+        },
+    )
+
+    @Test
+    fun anEnglishSentencesMarkIsFollowedByASpace() {
+        assertEquals("OK. Thanks", VoiceLive.join("OK.", "Thanks"))
+        assertEquals("Yes, I", VoiceLive.join("Yes,", "I"))
+        assertEquals("好。Thanks", VoiceLive.join("好。", "Thanks"))
+        assertEquals("OK.好的", VoiceLive.join("OK.", "好的"))
+    }
 }
+

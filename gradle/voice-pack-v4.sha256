@@ -1,0 +1,10 @@
+# The voice pack v4's (0.7.0's) model files as youmo.voiceModelDir has them (youmo-voice-070-fun-T1, 2026-11-27): the
+# recognizer's as v2's, the polish tagger F2-1000 (fun-tagger-retrain.md). Not v3: the withdrawn 0.6.1 beta's v3 is on
+# phones, and a pack of the same version reads the same on the packs page. The directory is not backed up (DECISIONS B17).
+f87a38025a5fdd1e4e9591f6a44bb81295097ce0b80df6f4ab9f44e52c64ca5f  bpe.model
+c6bcf62f7acf626d4b03e15c10454ca71469bf527075578f1b564fecff42f7a2  decoder.ort
+dbaa239be8e9920b86cecbf149c69545bfc282ec72313914c4d2dfa2c340f3d7  encoder.ort
+e6034d67718c415fe0ca9b4dfe1958da187f4fa3d69e671d36e61f76748bcc32  joiner.ort
+ac3bf72493eda3c8c92adb9f1e27746c237e83ff52fa58ddd808ec0320939c6c  polish-tagger.json
+15eef167e96eb68531e9a35205101baae4805e24f6b132be2a1d07e2b574b759  polish-tagger.ort
+b818a60878b9aae978cbb8ad594acbd403d76d1af2e31ef4197c84e2dbdba27c  tokens.txt

@@ -1,7 +1,7 @@
 name: Unit Tests
 
-# JVM unit tests, the lexicon tools' Python tests, and the C++ tests of our sherpa-onnx changes,
-# built with the host's compiler (lib/sherpa-onnx/host-test.sh).
+# JVM unit tests, the lexicon tools' Python tests, and the C++ tests of our sherpa-onnx changes and of
+# the Fun-ASR runtime, built with the host's compiler (lib/sherpa-onnx/host-test.sh, lib/funasr/host-test.sh).
 # Deliberately separate from the build workflow:
 #   - no NDK (the task graph for `:app:testDebugUnitTest` contains no native tasks)
 #   - single OS
@@ -85,6 +85,12 @@ jobs:
       - name: Run sherpa-onnx host tests
         if: success() || failure()
         run: lib/sherpa-onnx/host-test.sh
+
+      # the C++ tests of the Fun-ASR runtime's own logic (loop cut, UTF-8, caps, drafts), no model:
+      # googletest and llama.cpp's headers downloaded SHA-256 checked
+      - name: Run Fun-ASR runtime host tests
+        if: success() || failure()
+        run: lib/funasr/host-test.sh
 
       # uat.py's record keeping (attempts, flakes, the JVM cases' run file), no device
       - name: Run UAT tool tests

@@ -160,4 +160,51 @@ class VoiceTalkTest {
         assertEquals(typed to "", talk.step(typed, typed.length))
         assertEquals(left, talk.rest(raw, raw = true))
     }
+
+    @Test
+    fun whatItGivesOutIsWrittenAsSetWhatItKeepsIsAsHeard() {
+        val writing = VoiceWriting(units = true, own = listOf(VoiceWriting.Rule("微信", "WeChat")))
+        val talk = VoiceTalk(asItGoes = true, writing)
+        assertEquals("" to "吃了50mg", talk.step("吃了50毫克", 0))
+        assertEquals("吃了50mg，" to "发微", talk.step("吃了50毫克，发微", 7))
+        assertEquals("吃了50mg，发WeChat", talk.shown(VoiceLive.Heard("吃了50毫克，发微信", 7)))
+        assertEquals("" to "发WeChat", talk.step("吃了50毫克，发微信", 7))
+        assertEquals("发WeChat给我。", talk.rest("吃了50毫克，发微信给我。"))
+        // the polish failed: what was typed found in the raw text as heard, not as written
+        assertEquals("发WeChat给我", talk.rest("吃了五十毫克发微信给我", raw = true))
+        val holding = VoiceTalk(asItGoes = false, writing)
+        assertEquals("" to "发WeChat", holding.step("发微信", 3))
+        assertEquals("发WeChat。", holding.rest("发微信。"))
+    }
+
+    // left in the field mid-word (Taken.LEFT): what follows is written after it as the card shows it, never across it
+    @Test
+    fun whatFollowsTextLeftInTheFieldIsWrittenAfterItAsTheCardShowsIt() {
+        val writing = VoiceWriting(units = true, own = listOf(VoiceWriting.Rule("微信", "WeChat")))
+        val number = VoiceTalk(asItGoes = true, writing)
+        assertEquals("" to "吃了50", number.step("吃了50", 0))
+        number.kept()
+        assertEquals("mg，" to "发微", number.step("吃了50毫克，发微", 7))
+        assertEquals("吃了50mg，发微", number.shown(VoiceLive.Heard("吃了50毫克，发微", 7)))
+        val word = VoiceTalk(asItGoes = true, writing)
+        word.step("发微", 0)
+        word.kept()
+        assertEquals("信给我，" to "", word.step("发微信给我，", 6))
+        assertEquals("发微信给我，", word.shown(VoiceLive.Heard("发微信给我，", 6)))
+        assertEquals("WeChat。", word.rest("发微信给我，微信。"))
+        assertEquals("发微信给我，WeChat。", word.shown(VoiceLive.Heard("发微信给我，微信。", 6)))
+        // left twice in one utterance: the card cut at both, as the field has it
+        val twice = VoiceTalk(asItGoes = true, writing)
+        twice.step("发微", 0)
+        twice.kept()
+        assertEquals("" to "信给我", twice.step("发微信给我", 0))
+        twice.kept()
+        assertEquals("发微信给我", twice.shown(VoiceLive.Heard("发微信给我", 0)))
+        assertEquals("发微信给我，WeChat", twice.shown(VoiceLive.Heard("发微信给我，微信", 0)))
+        // the polish failed: the number left there still goes before the unit
+        val raw = VoiceTalk(asItGoes = false, writing)
+        raw.step("吃了50", 0)
+        raw.kept()
+        assertEquals("mg", raw.rest("吃了五十毫克", raw = true))
+    }
 }

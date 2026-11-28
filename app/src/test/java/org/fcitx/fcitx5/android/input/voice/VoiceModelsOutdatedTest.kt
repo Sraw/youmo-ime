@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.voice
 
+import android.content.ComponentCallbacks2
 import org.fcitx.fcitx5.android.assertRows
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -25,6 +26,19 @@ class VoiceModelsOutdatedTest {
             row("the same pack: kept", 0, old, true, old, false),
             row("nothing read yet: nothing to let go", 0, null, false, new, false),
             row("the pack removed: the old models not used again", 0, old, true, null, true),
+        )
+    }
+
+    @Test
+    fun theEnhancedModelsGoWhenMemoryIsShortOrTheAppInTheBackgroundNotWhenTheKeyboardHides() {
+        fun row(why: String, level: Int, want: Boolean) = why to { assertEquals(why, want, trimLetsGo(level)) }
+        assertRows(
+            row("the keyboard hidden: the keep holds", ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN, false),
+            row("memory short while in use", ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW, true),
+            row("memory critical while in use", ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL, true),
+            row("only moderately short: kept", ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE, false),
+            row("in the background", ComponentCallbacks2.TRIM_MEMORY_BACKGROUND, true),
+            row("about to be killed", ComponentCallbacks2.TRIM_MEMORY_COMPLETE, true),
         )
     }
 }

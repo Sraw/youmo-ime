@@ -68,7 +68,7 @@ tasks.named<Test>("test") {
     inputs.files(
         repo.resolve("app/packs.properties"),
         repo.resolve("lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/pack/PackManifest.kt"),
-        fileTree(repo.resolve("gradle")) { include("voice-pack-v*.sha256") },
+        fileTree(repo.resolve("gradle")) { include("voice-pack-v*.sha256", "voice-fun-pack-v*.sha256") },
         fileTree(repo.resolve("app/pack-keys")),
     ).withPropertyName("repoFiles").withPathSensitivity(PathSensitivity.RELATIVE)
 }

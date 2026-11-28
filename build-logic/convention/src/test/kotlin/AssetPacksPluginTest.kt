@@ -44,20 +44,65 @@ class AssetPacksPluginTest {
         files.forEach { (path, text) -> dir.resolve(path).apply { parentFile.mkdirs() }.writeText(text) }
     }
 
-    private fun pack(sources: List<File>, out: File = folder.newFolder(), key: String = "", keys: File = keyFiles()): File {
+    private fun pack(
+        sources: List<File>, out: File = folder.newFolder(), key: String = "", keys: File = keyFiles(),
+        id: String = "text", version: Int = 3, format: Int = 1,
+    ): File {
         val project = ProjectBuilder.builder().withProjectDir(folder.newFolder()).build()
-        val task = project.tasks.register("packTextPack", AssetPacksPlugin.PackTask::class.java).get()
-        task.packId.set("text")
-        task.version.set(3)
-        task.format.set(1)
-        task.owned.set(AssetPacksPlugin.OWNED.getValue("text"))
+        val task = project.tasks.register(AssetPacksPlugin.taskName(id), AssetPacksPlugin.PackTask::class.java).get()
+        task.packId.set(id)
+        if (id in AssetPacksPlugin.SLOTS) task.slot.set(AssetPacksPlugin.slot(id))
+        AssetPacksPlugin.ENGINES[id]?.let(task.engine::set)
+        task.version.set(version)
+        task.format.set(format)
+        task.owned.set(AssetPacksPlugin.OWNED.getValue(id))
         task.sources.from(sources)
         task.key.set(key)
         task.testKey.set(keys.resolve("test-ed25519.pem"))
         task.releaseKeys.set(keys.resolve("release.pub"))
         task.outputDir.set(out)
         task.pack()
-        return out.resolve("youmo-text-v3.youmopack")
+        return out.resolve("youmo-$id-v$version.youmopack")
+    }
+
+    private fun manifestOf(pack: File): Map<*, *> = ZipFile(pack).use { zip ->
+        groovy.json.JsonSlurper().parseText(zip.getInputStream(zip.getEntry("manifest.json")).readBytes().toString(Charsets.UTF_8)) as Map<*, *>
+    }
+
+    // a task name or a BuildConfig field cannot have the id's hyphen
+    @Test
+    fun aHyphenedIdMakesWordsOfItsTaskAndFieldNames() {
+        assertEquals(listOf("packTextPack", "packVoicePack", "packVoiceFunPack"), listOf("text", "voice", "voice-fun").map(AssetPacksPlugin::taskName))
+        assertEquals(listOf("PACK_TEXT", "PACK_VOICE", "PACK_VOICE_FUN"), listOf("text", "voice", "voice-fun").map(AssetPacksPlugin::fieldPrefix))
+        // every pack of packs.properties has its three numbers
+        val props = java.util.Properties().apply {
+            File(System.getProperty("user.dir")).resolve("../../app/packs.properties").canonicalFile.inputStream().use(::load)
+        }
+        for (id in AssetPacksPlugin.OWNED.keys) for (n in listOf("version", "format", "minVersion")) assertTrue("$id.$n", props.getProperty("$id.$n")?.toIntOrNull() != null)
+        assertEquals("2", props.getProperty("voice-fun.format"))
+    }
+
+    // the enhanced pack fills the voice slot (the manifest's pack) under its own listing id and file name
+    @Test
+    fun theEnhancedVoicePackNamesTheVoiceSlotAndItsEngine() {
+        val out = folder.newFolder()
+        val keys = keyFiles()
+        val basic = pack(listOf(sources("voice/encoder.ort" to "x")), out, keys = keys, id = "voice", version = 2)
+        val enhanced = pack(listOf(sources("voice/llm.gguf" to "y")), out, keys = keys, id = "voice-fun", version = 1, format = 2)
+        val manifest = manifestOf(enhanced)
+        assertEquals(listOf("voice", 1, 2, "fun"), listOf(manifest["pack"], manifest["version"], manifest["format"], manifest["engine"]))
+        val listing = AssetPacksPlugin.Listing.read(out.resolve("youmo-voice-fun-v1.json"))
+        assertEquals(listOf("voice-fun", 2), listOf(listing.id, listing.format))
+        // the basic pack names no engine, as every pack before engines
+        assertEquals(listOf("voice", null), manifestOf(basic).let { listOf(it["pack"], it["engine"]) })
+        // a new voice pack deletes its old version's files only, not the enhanced pack's
+        pack(listOf(sources("voice/encoder.ort" to "z")), out, keys = keys, id = "voice", version = 3)
+        assertEquals(
+            setOf("youmo-voice-v3.youmopack", "youmo-voice-v3.json", "youmo-voice-fun-v1.youmopack", "youmo-voice-fun-v1.json"),
+            out.list()!!.toSet(),
+        )
+        assertTrue(AssetPacksPlugin.verifies(raw, ZipFile(enhanced).use { it.getInputStream(it.getEntry("manifest.json")).readBytes() },
+            ZipFile(enhanced).use { it.getInputStream(it.getEntry("manifest.sig")).readBytes() }))
     }
 
     @Test
