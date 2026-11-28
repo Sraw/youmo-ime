@@ -8,7 +8,6 @@ import org.fcitx.fcitx5.android.engine.data.NgramModel
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.glide.GlidePath
 import org.fcitx.fcitx5.android.engine.lattice.CoarseWords
-import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnCommit
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
@@ -692,8 +691,6 @@ class EnglishSession(
 
     private fun predictions(): List<String> {
         val decoder = decoder ?: return emptyList()
-        // a search field: no next words, as pinyin has no 联想 there
-        if (learnFlags and Commit.NO_PREDICT != 0) return emptyList()
         val data = checkNotNull(data)
         val before = before()
         if (before.isEmpty()) return emptyList()

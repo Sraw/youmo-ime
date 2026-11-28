@@ -12,7 +12,6 @@ import org.fcitx.fcitx5.android.engine.learn.CommitRows
 import org.fcitx.fcitx5.android.engine.learn.control.Why
 import org.fcitx.fcitx5.android.engine.learn.HabitRanker
 import org.fcitx.fcitx5.android.engine.learn.HabitRanker.Tier
-import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.LearnTo
 import org.fcitx.fcitx5.android.engine.learn.Word
 import org.fcitx.fcitx5.android.engine.lattice.CoarseWords
@@ -652,8 +651,6 @@ class PinyinSession(
 
     /** What may follow the last commit; after a word the model never saw anything after, what follows its end (再 of 拟再). */
     private fun predict(): Read {
-        // a search field: no 联想
-        if (recorder.learnFlags and Commit.NO_PREDICT != 0) return Read().also { predictions.unoffer() }
         val (prev2, prev) = TextWords.previous(context)
         val last = lastEntry
         val tail = { last?.let { predictor.tail(it.text, it.syllables) } ?: NO_WORD }

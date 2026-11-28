@@ -338,13 +338,24 @@ class EnginesTableTest {
         }
     }
 
+    // 联想 shows there as anywhere; 你 typed after 好 there pairs with nothing
     @Test
-    fun aSearchFieldShowsNoPredictionInATable() {
+    fun aSearchFieldShowsPredictionInATableButLearnsNoPair() {
         Engines(::load, MemoryFiles()).use { engines ->
-            engines.context("engine-wubi", "", learnFlags = Commit.NO_PREDICT)
-            assertEquals(emptyList<String>(), engines.type("engine-wubi", "vbg ").candidates)
-            engines.context("engine-wubi", "", learnFlags = 0)
-            assertTrue("你好" in engines.type("engine-wubi", "vbg ").candidates)
+            fun afterHao(flags: Int): List<String> {
+                engines.onEvent("engine-wubi", EngineEvent.RESET, 0)
+                engines.context("engine-wubi", "", learnFlags = flags)
+                return engines.type("engine-wubi", "vbg ").candidates
+            }
+            fun niAfterHao(flags: Int) = repeat(3) {
+                afterHao(flags)
+                assertEquals("你", engines.type("engine-wubi", "wqiy").commit)
+            }
+            assertTrue("你好" in afterHao(Commit.NO_PREDICT))
+            niAfterHao(Commit.NO_PREDICT)
+            assertFalse("你" in afterHao(0))
+            niAfterHao(0)
+            assertTrue("你" in afterHao(Commit.NO_PREDICT))
         }
     }
 }

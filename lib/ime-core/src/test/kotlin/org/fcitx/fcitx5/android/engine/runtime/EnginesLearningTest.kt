@@ -578,18 +578,30 @@ class EnginesLearningTest : EnginesFixture() {
         engines.close()
     }
 
+    // 联想 shows there as anywhere; what is typed after it there pairs with nothing
     @Test
-    fun aSearchFieldShowsNoPrediction() {
+    fun aSearchFieldShowsPredictionButLearnsNoPair() {
         val engines = engines()
         engines.context(InputMethodCatalog.PINYIN, "", learnFlags = Commit.NO_PREDICT)
         engines.type(InputMethodCatalog.PINYIN, "hao")
         engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.CHAR, ' '.code)
-        assertEquals(emptyList<String>(), engines.texts())
-        assertEquals(emptyList<String>(), engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.CHAR, Keyboard.AGAIN).candidates)
-        engines.context(InputMethodCatalog.PINYIN, "", learnFlags = 0)
-        engines.type(InputMethodCatalog.PINYIN, "hao")
-        engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.CHAR, ' '.code)
         assertTrue("拟" in engines.texts())
+        assertTrue("拟" in engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.CHAR, Keyboard.AGAIN).candidates)
+        fun afterNihao(flags: Int): List<String> {
+            engines.context(InputMethodCatalog.PINYIN, "", cleared = true, learnFlags = flags)
+            engines.type(InputMethodCatalog.PINYIN, "nihao")
+            assertEquals("你好", engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.CHAR, '1'.code + engines.texts().indexOf("你好")).commit)
+            return engines.texts()
+        }
+        fun niAfterNihao(flags: Int) = repeat(4) {
+            afterNihao(flags)
+            engines.type(InputMethodCatalog.PINYIN, "ni")
+            engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.CHAR, '1'.code + engines.texts().indexOf("你"))
+        }
+        niAfterNihao(Commit.NO_PREDICT)
+        assertFalse("你" in afterNihao(0))
+        niAfterNihao(0)
+        assertTrue("你" in afterNihao(Commit.NO_PREDICT))
         engines.close()
     }
 
