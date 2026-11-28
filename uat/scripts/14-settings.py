@@ -1417,7 +1417,7 @@ def dialog_add_digits(d, text):
     which turn the soft keyboard into its small 实体键盘 bar) to the open key dialog's list"""
     dialog_card(d, "长按菜单")
     s = d.screen()
-    e = next((n for n in s.app() if n.cls.endswith("EditText") and n.text in ("", "添加字符，空格分隔")), None)
+    e = next((n for n in s.app() if n.cls.endswith("EditText") and n.rid != "swipe_slot_label" and n.text in ("", "添加字符，空格分隔")), None)
     if not e:
         raise Blocked("对话框里没有添加字符的框")
     d.tap(e.c, 0.8)
@@ -1481,7 +1481,7 @@ def dialog_text_field(d, way):
     # the dialog centres itself again a moment after a card opens: a field read before that would be tapped wrong
     eds, last = [], None
     for _ in range(10):
-        eds = [n for n in d.screen().app() if n.cls.endswith("EditText")]
+        eds = [n for n in d.screen().app() if n.cls.endswith("EditText") and n.rid != "swipe_slot_label"]
         at = [n.b for n in eds]
         if at == last:
             break
@@ -1514,6 +1514,41 @@ def dialog_scroll(d):
 
 def dialog_ok(d):
     d.tap(d.wait(lambda s: s.find(text="确定"), 5, what="确定").c, 1.5)
+
+
+@case("ST-243", base="B0-设置", mutates=True, visual=True)
+def st243(d):
+    slots_page(d)
+    key_dialog(d, "c")
+    dialog_card(d, "下滑")
+    s = d.screen()
+    box = s.find(text="显示成文字")
+    if not box:
+        dialog_scroll(d)
+        s = d.screen()
+        box = s.find(text="显示成文字")
+    if not box:
+        raise Blocked("c 的下滑卡片里没有「显示成文字」")
+    field = s.find(rid="swipe_slot_label")
+    check(field is not None, "显示成文字下面没有键上显示")
+    check(not field.enabled, "没勾显示成文字，键上显示却能写")
+    empty = s.find(text="空")
+    d.shot("app", "下滑卡片：显示成文字下面一行「键上显示」，灰的，提示「复制」")
+    d.tap(box.c, 0.6)
+    s = d.screen()
+    field = s.find(rid="swipe_slot_label")
+    check(field.enabled, "勾上显示成文字后键上显示还是灰的")
+    moved = s.find(text="空")
+    check(empty is not None and moved is not None and moved.b == empty.b, "勾上后「空」挪了位置")
+    d.tap(field.c, 0.8)
+    d.type("kao")
+    d.cands(want="拷")
+    d.pick("拷")
+    d.hide_keyboard()
+    d.shot("app", "勾上、写了「拷」：这一行亮了，「空」「文字」没挪")
+    dialog_ok(d)
+    d.shot("app", "页面上 c 的下滑画「拷」")
+    return "卡片两张、页面一张，看图"
 
 
 @case("ST-97", base="B0-设置", mutates=True, visual=True)
@@ -1755,7 +1790,7 @@ def st112(d):
     slots_tab(d, "全键盘")
     key_dialog(d, "q")
     s = d.screen()
-    e = next((n for n in s.app() if n.cls.endswith("EditText") and n.text in ("", "添加字符，空格分隔")), None)
+    e = next((n for n in s.app() if n.cls.endswith("EditText") and n.rid != "swipe_slot_label" and n.text in ("", "添加字符，空格分隔")), None)
     if not e:
         raise Blocked("对话框里没有添加字符的框")
     d.tap(e.c, 0.8)
@@ -1773,7 +1808,7 @@ def st112(d):
     d.type("7")
     d.press("enter", after=1.0)
     s = d.screen()
-    field = next((n for n in s.app() if n.cls.endswith("EditText") and n.text in ("", "添加字符，空格分隔")), None)
+    field = next((n for n in s.app() if n.cls.endswith("EditText") and n.rid != "swipe_slot_label" and n.text in ("", "添加字符，空格分隔")), None)
     check(s.find(rid="keyboard_view", where="ime") is None, "点完成后键盘没收起")
     check(any(head_name(h) == "下滑" for h in dialog_heads(s)), "点完成后对话框关了")
     check(any(n.clickable and n.desc == "7" for n in s.app()), "点完成后列表里没有 7")
@@ -3142,7 +3177,7 @@ def scroll_list_drop(d, items):
 def scroll_list_add(d, text):
     """[text] (letters and . typed in English, anything else sent as a hardware key) added to the open
     滑动列 editor"""
-    e = next((n for n in d.screen().app() if n.cls.endswith("EditText") and n.text in ("", "添加字符，空格分隔")), None)
+    e = next((n for n in d.screen().app() if n.cls.endswith("EditText") and n.rid != "swipe_slot_label" and n.text in ("", "添加字符，空格分隔")), None)
     if not e:
         raise Blocked("编辑框里没有添加字符的框")
     d.tap(e.c, 0.8)

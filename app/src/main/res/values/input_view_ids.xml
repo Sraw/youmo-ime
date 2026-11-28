@@ -17,6 +17,7 @@
     <!-- a long press dialog's swipe slot note (SwipeSlotSection): how the keyboard draws the slot where not as set -->
     <item name="swipe_slot_note" type="id" />
     <item name="swipe_slot_as_text" type="id" />
+    <item name="swipe_slot_label" type="id" />
     <!-- the pet's screen reader actions added last (PetAccessibility), replaced as they change -->
     <item name="pet_a11y_actions" type="id" />
 </resources>

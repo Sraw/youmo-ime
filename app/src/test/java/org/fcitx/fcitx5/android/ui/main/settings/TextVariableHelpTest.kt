@@ -80,7 +80,7 @@ class TextVariableHelpTest {
     fun aSwipesTextWithVariablesIsSummedUpFilledIn() {
         val (section, _) = section(SwipeSlot.Text("x"))
         KeyboardHarness.all(section.view).filterIsInstance<CheckBox>().single { it.text.toString() == ctx.getString(R.string.text_variables_use) }.performClick()
-        val field = KeyboardHarness.all(section.view).filterIsInstance<EditText>().single()
+        val field = KeyboardHarness.all(section.view).filterIsInstance<EditText>().single { it.id != R.id.swipe_slot_label }
         field.setText("\${year}")
         val year = Calendar.getInstance().get(Calendar.YEAR).toString()
         assertEquals(ctx.getString(R.string.text_variables_now, year), section.variableHelp.previewed)
@@ -93,7 +93,7 @@ class TextVariableHelpTest {
     fun anotherWayPickedPutsTheTextsKeyboardAway() {
         val (section, host) = section(SwipeSlot.First)
         section.radio(R.string.shortcut_text).performClick()
-        val field = KeyboardHarness.all(section.view).filterIsInstance<EditText>().single()
+        val field = KeyboardHarness.all(section.view).filterIsInstance<EditText>().single { it.id != R.id.swipe_slot_label }
         val imm = host.getSystemService(InputMethodManager::class.java)
         assertTrue(field.hasFocus())
         assertTrue(shadowOf(imm).isSoftInputVisible)

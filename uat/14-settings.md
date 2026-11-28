@@ -1441,3 +1441,17 @@
 - **预期**：恢复后 c 仍画「复制」；0.6.3 上 c 画复制的图标，下滑照样复制，没有崩溃、没有别的键变样。
 - **JVM**：ime-core `SwipeSlotsTest.aCommandDrawnAsTextIsStoredOnALineOfItsOwn`（命令那一行和 0.6.3 写的一样，记号单占一行且不以 .up/.down 结尾，去掉记号行读出的是同一个命令；`key_swipes` 和别的设置一样随备份走）、`SwipeSlotsTest.theMarkOfAnythingButACommandIsDropped`；设备上 0.6.3 那半发版时手动。
 
+### ST-243 [P1] 「显示成文字」下面的「键上显示」：提示是短名，勾上才能写，不挪位置
+<!-- dev/design/070-cmd-label -->
+- **前提**：B0-设置，**按键 → 按键字符和快捷键**。
+- **操作**：点 c，展开 **下滑**（快捷键：复制）；看 **显示成文字** 下面那一行；勾上 **显示成文字**，在 **键上显示** 里写「拷」，看收起的卡片标题；确定，看页面上的 c；再点 c，取消勾选，确定。
+- **预期**：**键上显示** 一直在 **显示成文字** 下面，框里灰色提示是「复制」；没勾时整行是灰的、点不进去，勾上后能写；勾上、写字时「空」「文字」不挪位置。卡片标题写「快捷键：复制（键上显示「拷」）」；确定后页面上 c 的下滑画「拷」。取消勾选确定后 c 回到图标、不算改过，再勾上时框是空的。换成英文界面、命令选笔画时这一行也是灰的。
+- **JVM**：`PopupOverridesFragmentTest$Cards.aCommandDrawnAsTextTakesTheUsersOwnLabel`；设备上 `uat.py run ST-243` 截卡片看。
+
+### ST-244 [P2] 自己写的字存在单独一行：旧数据照读，旧版本照样能用
+<!-- dev/design/070-cmd-label -->
+- **前提**：B0-设置；c 的下滑勾了 **显示成文字**、**键上显示** 写「拷」，做一份备份。
+- **操作**：重置后从备份恢复，看 c；单键翻转 c、**翻转上下滑**；再装只认「显示成文字」的 0.7.0 测试包 2 和 0.6.3，分别恢复同一份备份看 c。
+- **预期**：恢复后 c 仍画「拷」；翻转后字跟着复制换边。测试包 2 上 c 画「复制」，0.6.3 上画复制的图标，下滑都照样复制，没有崩溃、没有别的键变样。没写过字的旧设置升级后照旧画短名。
+- **JVM**：ime-core `SwipeSlotsTest.aCommandsOwnLabelIsALineOfItsOwnThatOlderBuildsSkip`（字单占一行 `full/c.up.label`、转义，去掉这一行读出的是显示成文字的命令，再去掉 `.look` 是原来的命令，没有 `.label` 的旧数据照读）、`SwipeSlotsTest.aLabelWithoutItsLookOrOfNoCommandOrBlankIsDropped`、`SwipeSlotsTest.theLabelGoesWithItsCommand`；设备上旧版本那半发版时手动。
+

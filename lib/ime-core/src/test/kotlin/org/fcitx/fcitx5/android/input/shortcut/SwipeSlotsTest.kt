@@ -262,4 +262,45 @@ class SwipeSlotsTest {
         assertEquals("unticked: back at the preset, drawn as an icon", SwipeSlots.Default, s.with("full/c", up = false, copy))
         assertEquals("a preset chosen: every way an icon", SwipeSlots.Default, s.applied(SwipeOrientation.FirstUp))
     }
+
+    @Test
+    @Uat("ST-244")
+    fun aCommandsOwnLabelIsALineOfItsOwnThatOlderBuildsSkip() {
+        val paste = Command(KeyCommand.Paste, asText = true, label = "贴\t它\n\\")
+        val s = SwipeSlots.Default.with("full/c", up = true, paste)
+        val text = s.serialize()
+        assertTrue(text, "full/c.up\tpaste\nfull/c.up.look\ttext\nfull/c.up.label\t贴\\t它\\n\\\\" in text)
+        assertEquals(paste, SwipeSlots.parse(text).resolve("full/c", up = true))
+        assertEquals("a build knowing .look alone: drawn as the short name", Command(KeyCommand.Paste, asText = true),
+            SwipeSlots.parse(text.lines().filterNot { it.contains(".label") }.joinToString("\n")).resolve("full/c", up = true))
+        assertEquals("0.6.3: the command as it was", Command(KeyCommand.Paste),
+            SwipeSlots.parse(text.lines().filterNot { it.contains(".look") || it.contains(".label") }.joinToString("\n")).resolve("full/c", up = true))
+        assertEquals("stored before labels: read as it was", Command(KeyCommand.Paste, asText = true),
+            SwipeSlots.parse("@1\tfirst-up\nfull/c.up\tpaste\nfull/c.up.look\ttext").resolve("full/c", up = true))
+    }
+
+    @Test
+    fun aLabelWithoutItsLookOrOfNoCommandOrBlankIsDropped() {
+        val text = "@1\tfirst-up\nfull/q.up\ttext:你好\nfull/q.up.label\t好\nfull/c.up\tpaste\nfull/c.up.label\t贴\n" +
+            "full/v.up\tcopy\nfull/v.up.look\ttext\nfull/v.up.label\t  \nfull/x.down.label\t剪"
+        val read = SwipeSlots.parse(text)
+        assertEquals(Text("你好"), read.resolve("full/q", up = true))
+        assertEquals(Command(KeyCommand.Paste), read.resolve("full/c", up = true))
+        assertEquals(Command(KeyCommand.Copy, asText = true), read.resolve("full/v", up = true))
+        assertFalse(read.isSet("full/x"))
+        val long = "长".repeat(KeyShortcut.MAX_TEXT + 5)
+        assertEquals(KeyShortcut.MAX_TEXT, Command.labelOf(long)?.length)
+        assertEquals(null, Command.labelOf(" \n "))
+    }
+
+    @Test
+    @Uat("ST-244")
+    fun theLabelGoesWithItsCommand() {
+        val s = SwipeSlots.Default.with("full/c", up = false, Command(KeyCommand.Copy, asText = true, label = "拷"))
+        assertEquals(Command(KeyCommand.Copy, asText = true, label = "拷"), s.flipped(listOf("full/c")).resolve("full/c", up = true))
+        val all = s.flippedAll(emptyList())
+        assertEquals(all, SwipeSlots.parse(all.serialize()))
+        assertEquals("unticked: no label kept", SwipeSlots.Default, s.with("full/c", up = false, copy))
+        assertTrue("a preset's command with a label is a setting", s.isSet("full/c", up = false))
+    }
 }

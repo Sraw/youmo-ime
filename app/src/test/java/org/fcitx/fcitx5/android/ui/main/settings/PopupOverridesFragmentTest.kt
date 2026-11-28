@@ -368,14 +368,14 @@ class PopupOverridesFragmentTest {
             keyCalled("q").performClick()
             st.idle()
             var dialog = ShadowDialog.getLatestDialog() as AlertDialog
-            KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().toList().takeLast(2).first().requestFocus()
+            KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().filter { it.id != R.id.swipe_slot_label }.toList().takeLast(2).first().requestFocus()
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             st.idle()
             assertEquals(SwipeSlot.Command(KeyCommand.Paste), slots().resolve("full/q", up = true))
             keyCalled("q").performClick()
             st.idle()
             dialog = ShadowDialog.getLatestDialog() as AlertDialog
-            KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().toList().takeLast(2).first().setText("x")
+            KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().filter { it.id != R.id.swipe_slot_label }.toList().takeLast(2).first().setText("x")
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             st.idle()
             assertEquals(SwipeSlot.Text("x"), slots().resolve("full/q", up = true))
@@ -994,6 +994,47 @@ class PopupOverridesFragmentTest {
         }
 
         @Test
+        @Uat("ST-243")
+        fun aCommandDrawnAsTextTakesTheUsersOwnLabel() {
+            fun slots() = SwipeSlots.parse(AppPrefs.getInstance().internal.keySwipes.getValue())
+            open()
+            dialogOf("c").apply {
+                header(R.string.swipe_down).performClick()
+                st.idle()
+                val views = KeyboardHarness.all(window!!.decorView)
+                val box = views.filterIsInstance<android.widget.CheckBox>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_as_text) }
+                val label = views.filterIsInstance<android.widget.EditText>().first { it.isShown && it.id == R.id.swipe_slot_label }
+                val empty = views.filterIsInstance<RadioButton>().first { it.isShown && it.text.toString() == st.s(R.string.slot_empty) }
+                val at = empty.y()
+                assertEquals("the hint is the short name", st.s(R.string.shortcut_mark_copy), label.hint.toString())
+                assertFalse("not ticked: greyed", label.isEnabled)
+                box.performClick()
+                st.idle()
+                assertTrue("ticked: it can be typed in", label.isEnabled)
+                assertEquals("nothing moves", at, empty.y())
+                label.setText("拷")
+                st.idle()
+                assertTrue(
+                    "the card's summary says it",
+                    KeyboardHarness.all(window!!.decorView).filterIsInstance<TextView>().any { it.text.toString().endsWith(st.s(R.string.shortcut_summary_label, "", "拷")) },
+                )
+                ok()
+            }
+            assertEquals(SwipeSlot.Command(KeyCommand.Copy, asText = true, label = "拷"), slots().resolve("full/c", up = false))
+            dialogOf("c").apply {
+                header(R.string.swipe_down).performClick()
+                st.idle()
+                val views = KeyboardHarness.all(window!!.decorView)
+                assertEquals("拷", views.filterIsInstance<android.widget.EditText>().first { it.isShown && it.id == R.id.swipe_slot_label }.text.toString())
+                views.filterIsInstance<android.widget.CheckBox>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_as_text) }.performClick()
+                st.idle()
+                ok()
+            }
+            assertEquals("unticked: no label stored, back at the preset", SwipeSlot.Command(KeyCommand.Copy), slots().resolve("full/c", up = false))
+            assertFalse(slots().isSet("full/c"))
+        }
+
+        @Test
         @Uat("ST-154")
         fun nothingMovesAsAnItemIsSelectedOrATextChosen() {
             open()
@@ -1014,7 +1055,7 @@ class PopupOverridesFragmentTest {
                 assertEquals(4, radios.size)
                 assertEquals(st.s(R.string.shortcut_text), radios[3].text.toString())
                 val tops = radios.take(3).map { it.y() }
-                val upField = KeyboardHarness.all(window!!.decorView).filterIsInstance<EditText>().toList()[1]
+                val upField = KeyboardHarness.all(window!!.decorView).filterIsInstance<EditText>().filter { it.id != R.id.swipe_slot_label }.toList()[1]
                 assertFalse(upField.isShown)
                 radios[3].performClick()
                 st.idle()

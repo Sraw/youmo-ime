@@ -68,6 +68,22 @@ class CommandTextMarksTest {
         assertTrue("Paste" in drawn(own), "a text of the user's own is squeezed as before: ${drawn(own)}")
     }
 
+    // the label's ladder as a set text's, its last rung the command's icon, not the short-text sign; squeezed
+    // past reading as a name is (a set text would squeeze 「现在…」 floating), so the shorter rung there
+    @Uat("KB-141")
+    @Test
+    fun aUsersLabelStepsDownAsATextThenToTheCommandsIcon() {
+        val label = MarkContent.Text("现在…", "现…", MarkContent.Icon("content-paste"))
+        fun at(form: String) = key(form, "full/j", label, KeyMarks.At.Bottom, NARROW)
+        assertTrue("现在…" in drawn(key("block", "full/j", label, KeyMarks.At.Bottom)), "block: ${drawn(key("block", "full/j", label, KeyMarks.At.Bottom))}")
+        assertEquals(mapOf(false to MarkFate.Shortened("现…")), at("floating").fates)
+        assertEquals(mapOf(false to MarkFate.Shortened("现…")), at("split").fates)
+        assertTrue("现…" in drawn(at("split")), "split: ${drawn(at("split"))}")
+        val compact = at("compact")
+        assertTrue("content-paste" in drawn(compact) && Icons.SHORT_TEXT !in drawn(compact), "compact: ${drawn(compact)}")
+        assertEquals(mapOf(false to MarkFate.Sign), compact.fates)
+    }
+
     // its place settled on the loose cell, its squeeze on the snapped one: never past the place's right
     @Test
     fun aNameWiderThanItsPlaceIsSqueezedIntoIt() {
