@@ -32,6 +32,7 @@ class EngineBackedHostApi(
     override suspend fun rareHeld(texts: Collection<String>) = engines.rareHeld(texts)
     override suspend fun rareGrid() = engines.rareGrid()
     override suspend fun pinyinsOf(texts: List<String>) = engines.pinyinsOf(texts)
+    override suspend fun charSyllables() = engines.charSyllables()
     override suspend fun candidateCard(index: Int, text: String, paged: Boolean) = engines.card(im, index, text, paged)
     override suspend fun charCardOf(char: String, reading: CardReading?) = engines.charCardOf(char, reading)
     override suspend fun wordBoundaries(texts: List<String>) = engines.wordBoundaries(texts)

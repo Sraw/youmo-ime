@@ -1,0 +1,309 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.uat
+
+import android.content.ClipData
+import android.os.PersistableBundle
+import android.view.View
+import android.widget.TextView
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.clipboard.ClipboardSearchUi
+import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
+import org.fcitx.fcitx5.android.input.inLandscape
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
+import org.fcitx.fcitx5.android.input.keyboard.OneHanded
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The clipboard panel's lock (a paste stays in the panel) and its search by letters over both pages. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
+class ClipboardSearchUatTest {
+
+    private val h = KeyboardHarness()
+
+    @get:Rule
+    val prefs = PrefsRule()
+
+    @After
+    fun close() {
+        h.close()
+        // in memory, as the keys' session: not carried into the next test
+        ClipboardWindow.inputFinished()
+    }
+
+    private fun s(id: Int) = h.service.getString(id)
+
+    private val lock get() = h.described(s(R.string.clipboard_lock))
+
+    private val unlock get() = h.described(s(R.string.clipboard_unlock))
+
+    private fun lockShown() = KeyboardHarness.all(h.inputView).any { h.shown(it) && it.contentDescription?.toString() in setOf(s(R.string.clipboard_lock), s(R.string.clipboard_unlock)) }
+
+    // the panel's bar gone
+    private fun onKeys() = KeyboardHarness.all(h.inputView).none { h.shown(it) && it.contentDescription?.toString() == s(R.string.clipboard_search) }
+
+    private fun search() = KeyboardHarness.find<ClipboardSearchUi>(h.inputView)
+
+    private fun searching() = search()?.let { h.shown(it) } == true
+
+    private fun openSearch() {
+        h.tap(h.described(s(R.string.clipboard_search)))
+        h.relayout()
+    }
+
+    private fun type(letters: String) = letters.forEach { h.tap(h.key(it.toString())) }
+
+    private fun results(): List<String> = search()!!.let { ui ->
+        KeyboardHarness.all(ui).filterIsInstance<TextView>().filter { it.hasOnClickListeners() }.map { it.text.toString() }.toList()
+    }
+
+    private fun found(what: String, wanted: List<String>) = h.waitFor("$what: $wanted") { results() == wanted }
+
+    private fun result(text: String): View = KeyboardHarness.all(search()!!).filterIsInstance<TextView>().first { it.hasOnClickListeners() && it.text.toString() == text }
+
+    // the engine's readings of the characters used here: the fake host reads none
+    private fun readings() {
+        h.api.charSyllables = mapOf(
+            '公' to "gong", '园' to "yuan", '散' to "san", '步' to "bu", '北' to "bei", '京' to "jing", '行' to "xing",
+        ).entries.associate { (c, s) -> c.code to intArrayOf(Syllables.id(s)) } + ('行'.code to intArrayOf(Syllables.id("xing"), Syllables.id("hang")))
+    }
+
+    private fun favorite(text: String) {
+        h.entry(text)!!.performLongClick()
+        h.idle()
+        h.menuPick(s(R.string.clipboard_favorite))
+        h.waitFor("$text a favourite") { ClipboardManager.favoriteCount > 0 }
+    }
+
+    @Test
+    @Uat("TB-77")
+    fun lockedSeveralPasteInARowUnlockedATapGoesBack() {
+        h.start()
+        h.copied("甲")
+        h.copied("乙")
+        h.clipboard("乙")
+        assertTrue("an open lock while a paste goes back", h.shown(lock))
+        h.capture("ClipboardSearchUatTest/unlocked")
+        h.tap(lock)
+        h.capture("ClipboardSearchUatTest/locked")
+        h.tap(h.entry("乙")!!)
+        h.tap(h.entry("甲")!!)
+        assertEquals("乙甲", h.field.text.toString())
+        assertTrue("still on the panel", h.entry("甲") != null)
+        h.tap(unlock)
+        h.tap(h.entry("甲")!!)
+        assertEquals("乙甲甲", h.field.text.toString())
+        assertTrue("back on the keys", onKeys())
+    }
+
+    @Test
+    @Uat("TB-78")
+    fun theLockLastsWhileTheKeysAreUpAndOpensAgainUnlockedOnceHidden() {
+        h.start()
+        h.copied("甲")
+        h.clipboard("甲")
+        h.tap(lock)
+        h.tap(h.described(s(R.string.back_to_keyboard)))
+        h.clipboard("甲")
+        val keptOnReopen = h.shown(unlock)
+        h.hide()
+        h.restart()
+        h.clipboard("甲")
+        val afterHidden = h.shown(lock)
+        h.tap(lock)
+        h.tap(h.described(s(R.string.back_to_keyboard)))
+        h.another()
+        h.clipboard("甲")
+        assertRows(
+            "kept as the panel is opened again" to { assertTrue(keptOnReopen) },
+            "the keys hidden: unlocked" to { assertTrue(afterHidden) },
+            "another field: unlocked" to { assertTrue(h.shown(lock)) },
+        )
+    }
+
+    @Test
+    @Uat("TB-79")
+    fun noLockWith粘贴后回到键盘Off() {
+        prefs.set(AppPrefs.getInstance().clipboard.clipboardReturnAfterPaste, false)
+        h.start()
+        h.copied("甲")
+        h.clipboard("甲")
+        assertFalse(lockShown())
+        h.tap(h.entry("甲")!!)
+        assertTrue("stays, as before", h.entry("甲") != null)
+    }
+
+    @Test
+    @Uat("TB-80")
+    fun aSearchByPinyinFindsInBothPagesAndATapPastesAndGoesBack() {
+        h.start()
+        readings()
+        h.copied("去公园散步")
+        h.copied("北京")
+        h.copied("my Gmail")
+        h.copied("散会")
+        h.clipboard("北京")
+        favorite("北京")
+        openSearch()
+        assertTrue(searching())
+        assertFalse("no trash over a search", KeyboardHarness.all(h.inputView).any { h.shown(it) && it.contentDescription == s(R.string.delete_all_recent_description) })
+        type("gy")
+        found("initials", listOf("去公园散步"))
+        h.capture("ClipboardSearchUatTest/search_gy")
+        h.tap(h.keyNamed("backspace"))
+        h.tap(h.keyNamed("backspace"))
+        type("bj")
+        found("a favourite, starred", listOf("北京"))
+        val starred = result("北京").contentDescription?.toString()
+        h.tap(h.keyNamed("backspace"))
+        h.tap(h.keyNamed("backspace"))
+        type("gmail")
+        found("Latin letters as written", listOf("my Gmail"))
+        h.tap(result("my Gmail"))
+        assertRows(
+            "a favourite said so" to { assertEquals(s(R.string.clipboard_search_favorite).format("北京"), starred) },
+            "pasted" to { assertEquals("my Gmail", h.field.text.toString()) },
+            "back on the keys" to { assertTrue(onKeys()) },
+        )
+    }
+
+    @Test
+    @Uat("TB-81")
+    fun nothingFoundSaidBackspaceOnAnEmptyQueryDeletesInTheField返回Closes() {
+        h.start()
+        readings()
+        h.copied("公园")
+        h.clipboard("公园")
+        openSearch()
+        type("zz")
+        // the second z's search ends after the first's "none found"
+        h.waitFor("none found for zz") { KeyboardHarness.all(search()!!).any { it.contentDescription?.contains("zz") == true } }
+        val said = KeyboardHarness.all(search()!!).first { it.contentDescription?.contains("zz") == true }.contentDescription.toString()
+        h.capture("ClipboardSearchUatTest/search_none")
+        fun backspacesSent() = h.api.calls.count { "sym=65288," in it && "up=false" in it }
+        val before = backspacesSent()
+        repeat(3) { h.tap(h.keyNamed("backspace")) }
+        // the fake host deletes nothing: the key sent on is what the field gets
+        val sent = backspacesSent() - before
+        h.tap(h.keyNamed("back"))
+        assertRows(
+            "the count said" to { assertEquals(s(R.string.clipboard_search_found).format("zz", 0), said) },
+            "two letters taken, then one ⌫ sent to the field" to { assertEquals(1, sent) },
+            "返回: the list again" to { assertFalse(searching()); assertTrue(h.entry("公园") != null) },
+        )
+    }
+
+    @Test
+    @Uat("TB-82")
+    fun lockedTheSearchStaysOpenForTheNextResult() {
+        h.start()
+        readings()
+        h.copied("公园")
+        h.copied("公司")
+        h.clipboard("公司")
+        h.tap(lock)
+        openSearch()
+        type("g")
+        h.waitFor("both found") { results().size == 2 }
+        h.tap(result("公园"))
+        h.tap(result("公司"))
+        assertRows(
+            "both pasted" to { assertEquals("公园公司", h.field.text.toString()) },
+            "the search still open with its letters" to { assertTrue(searching()); assertEquals(listOf("公司", "公园"), results()) },
+        )
+    }
+
+    @Test
+    @Uat("TB-83")
+    fun hiddenSensitiveOnesAndWithTheHistoryOff最近AreNotSearched() {
+        h.start()
+        readings()
+        h.copied("公园")
+        h.clipboard("公园")
+        favorite("公园")
+        h.tap(h.described(s(R.string.back_to_keyboard)))
+        h.copied("公司")
+        copiedSensitive("gongsimima")
+        h.clipboard("公司")
+        openSearch()
+        type("g")
+        h.waitFor("found") { results().isNotEmpty() }
+        val withHistory = results()
+        h.tap(h.keyNamed("back"))
+        prefs.set(AppPrefs.getInstance().clipboard.clipboardListening, false)
+        openSearch()
+        type("g")
+        h.waitFor("found") { results().isNotEmpty() }
+        assertRows(
+            "both pages, not the dots; one 公园 though it is on both" to { assertEquals(listOf("公司", "公园"), withHistory) },
+            "history off: the favourites alone" to { assertEquals(listOf("公园"), results()) },
+        )
+    }
+
+    @Test
+    @Uat("TB-84")
+    fun landscapeAndOneHandedTheBarHoldsTheTabsSearchTrashAndLock() {
+        prefs.setStyle(KeyboardStyle.ONE_HANDED, side = OneHanded.Right)
+        h.start()
+        readings()
+        h.copied("公园")
+        h.clipboard("公园")
+        h.capture("ClipboardSearchUatTest/one_handed")
+        val tabs = listOf(R.string.clipboard_recent, R.string.clipboard_favorites).map { h.entry(s(it)) as TextView }
+        assertTrue(tabs.all { it.layout.getEllipsisCount(0) == 0 })
+        assertTrue(h.shown(lock) && h.shown(h.described(s(R.string.clipboard_search))))
+        openSearch()
+        type("gy")
+        found("one-handed", listOf("公园"))
+        h.capture("ClipboardSearchUatTest/one_handed_search")
+        h.tap(result("公园"))
+        assertEquals("公园", h.field.text.toString())
+    }
+
+    @Test
+    @Uat("TB-84")
+    fun inLandscapeAResultFitsTheRow() {
+        h.start()
+        readings()
+        h.copied("公园\n散步")
+        h.inLandscape(relayout = true) {
+            h.clipboard()
+            openSearch()
+            type("gy")
+            h.waitFor("found") { results() == listOf("公园 散步") }
+            h.capture("ClipboardSearchUatTest/landscape_search")
+            val chip = result("公园 散步")
+            assertTrue("not cut off at the row's foot", chip.height <= (chip.parent as View).height)
+        }
+    }
+
+    // as KeyboardHarness.copied, the clip marked as a password manager marks it
+    private fun copiedSensitive(text: String) {
+        ClipboardManager.lastClipTimestamp = -1L
+        ClipboardManager.lastEntry = null
+        val clip = ClipData.newPlainText("", text)
+        clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+        h.service.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(clip)
+        h.waitFor("$text stored") { ClipboardManager.lastEntry?.text == text }
+        h.idle()
+    }
+}

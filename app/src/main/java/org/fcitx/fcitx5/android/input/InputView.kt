@@ -727,6 +727,7 @@ class InputView(
         hold?.inputEnded(if (finishingInput) Hold.InputEnd.LEFT else Hold.InputEnd.HIDDEN)
         if (!finishingInput) keyboardWindow.keyboardHidden()
         keyboardWindow.inputFinished()
+        ClipboardWindow.inputFinished()
         floatingController.inputEnded()
         broadcaster.onFinishInput()
     }

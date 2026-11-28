@@ -244,6 +244,7 @@ class KotlinHost(
     override suspend fun sameCodes(texts: List<String>, ims: List<String>) = withContext(dispatcher) { bridge.engines.sameCodes(texts, ims) }
     override suspend fun pinyinOf(text: String) = withContext(dispatcher) { bridge.engines.pinyinOf(text) }
     override suspend fun pinyinsOf(texts: List<String>) = withContext(dispatcher) { bridge.engines.pinyinsOf(texts) }
+    override suspend fun charSyllables() = withContext(dispatcher) { bridge.engines.charSyllables() }
     // 繁體: the candidate as shown, converted; the engine checks it against its own
     override suspend fun candidateCard(index: Int, text: String, paged: Boolean) =
         onHost { inputMethodEntryCached.uniqueName.takeIf(EngineBridge::isEngines)?.let { bridge.engines.card(it, index, text, paged, ::shownText) } }

@@ -61,6 +61,10 @@ interface ClipboardDao {
     @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=1 AND deleted=0 ORDER BY timestamp DESC")
     fun favoriteEntries(): PagingSource<Int, ClipboardEntry>
 
+    // whole, for the search: as the pages order them
+    @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=:favorite AND deleted=0 ORDER BY timestamp DESC")
+    suspend fun entries(favorite: Boolean): List<ClipboardEntry>
+
     // a copy of a favourite's text goes to 最近 as any copy, the favourite left as it is
     @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE text=:text AND sensitive=:sensitive AND pinned=0 AND deleted=0 LIMIT 1")
     suspend fun findRecent(text: String, sensitive: Boolean = false): ClipboardEntry?

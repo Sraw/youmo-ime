@@ -285,6 +285,9 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
 
     fun favoriteEntries() = clbDao.favoriteEntries()
 
+    /** A page's entries in its order, read whole: what a search looks through. */
+    suspend fun entries(favorite: Boolean): List<ClipboardEntry> = orNeutral(emptyList()) { clbDao.entries(favorite) }
+
     enum class Favorited { Added, AddedSensitive, Already, Gone }
 
     /** A copy of the entry, first among the favourites; the entry stays in 最近. Null if it could not be written. */
