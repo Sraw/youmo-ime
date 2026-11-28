@@ -37,6 +37,9 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
 
     fun partEnd() = nativePartEnd(open())
 
+    /** The Linux thread ids a call made on this thread runs on, this one first; empty where unknown. On the recognizer thread. */
+    fun threads(): IntArray = nativeThreads(open())
+
     /**
      * A whole block; [draft]: what was shown of it, ignored when anything is [banned]; [hotwords]: the user's words it
      * may hold, put in the prompt.
@@ -135,6 +138,9 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
             ptr: Long, pcm: FloatArray, offset: Int, n: Int, prefix: String, draft: String?, banned: Array<String>,
             hotwords: Array<String>, maxTokens: Int,
         ): Result
+
+        @JvmStatic
+        private external fun nativeThreads(ptr: Long): IntArray
 
         @JvmStatic
         private external fun nativeAbort(ptr: Long)

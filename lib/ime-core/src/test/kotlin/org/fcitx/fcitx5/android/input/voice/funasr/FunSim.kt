@@ -30,7 +30,10 @@ internal class FunSim(
         val kind: Char, val at: Long, val from: Int, val n: Int, val ms: Long, var done: Boolean = false,
         val banned: List<String> = emptyList(), val draft: String? = null, val prefixTo: Int = -1,
         val hotwords: List<String> = emptyList(), val prefix: String? = null,
-    )
+    ) {
+        /** What [pace] said just before it, null if nothing. */
+        var pace: Pair<FunPace, Long>? = null
+    }
 
     private val windowMs = 32L
     private val window = (config.sampleRate * windowMs / 1000).toInt()
@@ -45,6 +48,10 @@ internal class FunSim(
     private var prefixTo = -1
     var aborts = 0
     var partEnds = 0
+
+    /** Whether [pace] says the phone was told, as an app's where ADPF works. */
+    var adpf = false
+    private var paced: Pair<FunPace, Long>? = null
 
     /** Called as the scheduler drops a part's prefix, before the call that follows. */
     var onPartEnd: () -> Unit = {}
@@ -141,7 +148,7 @@ internal class FunSim(
     override fun tick(audio: FloatArray, from: Int, n: Int, final: Boolean): FunResult? {
         val at = inTalk(audio, from, n)
         val ms = tickCost(n.toDouble() / config.sampleRate, final)
-        val call = Call(if (final) 'P' else 't', now, at, n, ms, prefixTo = prefixTo).also { calls += it }
+        val call = Call(if (final) 'P' else 't', now, at, n, ms, prefixTo = prefixTo).let(::record)
         if (!spend(ms)) return null
         call.done = true
         prefixTo = if (final) -1 else at + n
@@ -157,7 +164,7 @@ internal class FunSim(
     override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>, hotwords: List<String>): FunResult? {
         val at = inTalk(audio, from, n)
         val ms = wholeCost(n.toDouble() / config.sampleRate)
-        val call = Call('W', now, at, n, ms, banned = banned, draft = draft, hotwords = hotwords).also { calls += it }
+        val call = Call('W', now, at, n, ms, banned = banned, draft = draft, hotwords = hotwords).let(::record)
         if (!spend(ms)) return null
         call.done = true
         return FunResult(say('W', at, n, banned), ms, false)
@@ -166,10 +173,22 @@ internal class FunSim(
     override fun seam(audio: FloatArray, from: Int, n: Int, prefix: String, draft: String?, banned: List<String>, hotwords: List<String>): FunResult? {
         val at = inTalk(audio, from, n)
         val ms = wholeCost(n.toDouble() / config.sampleRate)
-        val call = Call('S', now, at, n, ms, banned = banned, draft = draft, hotwords = hotwords, prefix = prefix).also { calls += it }
+        val call = Call('S', now, at, n, ms, banned = banned, draft = draft, hotwords = hotwords, prefix = prefix).let(::record)
         if (!spend(ms)) return null
         call.done = true
         return FunResult(say('S', at, n, banned), ms, false)
+    }
+
+    private fun record(call: Call) = call.also {
+        it.pace = paced
+        paced = null
+        calls += it
+    }
+
+    override fun pace(pace: FunPace, draftMs: Long): Boolean {
+        check(paced == null) { "paced twice before a call" }
+        paced = pace to draftMs
+        return adpf && pace != FunPace.NONE
     }
 
     override fun abort() {

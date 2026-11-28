@@ -47,6 +47,9 @@ llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime an
   at 1024. A Q8_0 KV would take 27 MB less, but on blk12 it wrote worse text (CER 5.46 → 5.51, 59 of 793 blocks
   changed) and on the 6T it was no faster. The hotword list takes what room the call leaves it (`hot_room`); a call
   still over the context is logged (`fa: N tokens over the context`), its text may stop short.
+- **Threads' ids** (`fa_threads`): the Linux tids of the caller and the pool's workers (made at `fa_open`, kept till
+  `fa_close`), each written by its own thread in a one-node graph of a custom op, so ggml's pool struct is not read;
+  the app gives them to Android's ADPF. Nothing on macOS.
 - **Abort:** `fa_abort` from any thread; the running call returns `FA_ABORTED` at ggml's next graph
   node, and so does any call started before `fa_reset_abort`, which the caller makes before each call under the
   lock it aborts under: no abort is lost before a call starts, nor lands on the next.
