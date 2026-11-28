@@ -71,7 +71,8 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
     fun updateCandidate(candidate: CandidateWord, index: Int = -1, first: Boolean = index == 0) {
         val look = bar.candidate(first = first, selected = false)
         if (look != shown) {
-            if (look.fill != shown.fill || look.pressed != shown.pressed) root.background = SceneBar.candidateBackground(ctx, bar, look)
+            // the face alone (fill, pressed, shape): the words drawn anew below anyway
+            if (look.copy(color = shown.color, labelColor = shown.labelColor, commentColor = shown.commentColor, font = shown.font, weight = shown.weight) != shown) root.background = SceneBar.candidateBackground(ctx, bar, look)
             if (look.font != shown.font || look.weight != shown.weight) text.typeface = SceneBar.typeface(theme, look) ?: Typeface.DEFAULT
             shown = look
         }

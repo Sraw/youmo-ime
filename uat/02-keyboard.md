@@ -720,3 +720,35 @@
 - **操作**：在测试台「多行」框（`multiline`）里写两行 `hello`、`world`，光标放在 `wo` 后面；点 **123**，在左列里点选中至文首的图标。再到测试台「终端」框（`terminal`）打 `ls`，点 **123**，点同一项。
 - **预期**：多行框里选中从开头到 `wo` 后面（选区 0–8，跨过换行），框里的字不变，没打出别的；终端框里键盘上方的提示条说「这个输入框不能选中文字」，框里还是 `ls`，什么键也没发。
 - **JVM**：`NumberColumnTest.aCommandInTheColumnRunsOnATap`（数字键盘的列）、`ScrollColumnMenuTest.aCommandInTheNineKeysColumnRunsOnATap`（拼音九键的左列），都是选区 0–5、没打出字；命令本身是 KB-116 的 `KeyShortcutsHostTest`；设备上跑（真的多行框、终端框的提示条）。
+
+## 首选加底色
+
+### KB-127 [P1] 打字时空格会上屏的那个候选垫着一块浅底色，深浅色、各内置主题都看得出
+- **前提**：B0（主题 Material 浅色）。
+- **操作**：点 n i h a o，看候选栏（截图）；点 ⌄ 展开候选，看表格，收起。到 **外观** 把主题换成 Material 深色、Pixel、动态取色、墨灰，各打一次 `nihao` 截图。
+- **预期**：第一个候选（「你好」）后面垫着一块圆角的浅底色，上下各留一点边，别的候选没有；颜色是主题色（Material 是青绿、Pixel 是蓝、Monet 跟系统取色）调淡，字照样看得清；墨灰的主题色和黑底太近，改成白色调淡的一块，也看得出。展开候选时第一个候选还在上面的候选栏里带着底色，表格里的候选都没有底色。按下第一个候选时底色上再盖按下的颜色。
+- **JVM**：keyboard-scene `BarLookTest.theFirstHasABlockWhereTheThemeSetsItNone`、`.theBlockIsTheTextsTintWhereTheAccentIsNotSeen`、`.theBuiltInThemesBlocksAreSeen`（7 个内置主题、浅深两版、Monet 的回退色）；app `BarThemeTest.theBuiltInPacksBlocksAreSeen`（12 个内置主题包、19 个版本，简蓝用自己的白色块）、`.theFirstCandidateHasTheBlock`（候选栏的像素、表格里不画）、`.aThemeOfNoneOfItIsTheBarOfBefore`；设备上看样子（截图）。
+
+### KB-128 [P1] 没在打字时（上屏后的联想）不画底色；开着空格上屏联想词时画在空格会上屏的那个
+- **前提**：B0。
+- **操作**：点 n i h a o，点空格，看联想（截图）。到 **通用输入** 打开 **空格上屏联想词**，回到空框再打 `nihao` 点空格，等 1 秒看联想（截图）。
+- **预期**：关着时联想词都没有底色（这时空格打空格）；开着时第一个联想词有底色（这时空格上屏它）。
+- **JVM**：ime-core `DropPredictionsTest.theBarLeadsWithWhatSpaceTakes`（关着 -1、开着跳过表情那一个、那一下空格是空格时 -1、打字时 0）、app `BarThemeTest.theBarDrawsAsFirstTheOneItIsToldLeads`；设备上跑。
+
+### KB-129 [P2] 关掉「首选加底色」就不画；主题自己给第一个候选设的底色照画
+- **前提**：B0。
+- **操作**：到 **外观 → 大小与样式**，关掉 **首选加底色**，回来打 `nihao` 看候选栏；再打开它。
+- **预期**：开关默认开着，说明是「打字时，按空格会上屏的那个候选垫一块浅底色」；关掉后第一个候选和别的一样没有底色，打开后又有。主题给 `candidate:first` 设了 `fill` 时开关关着也照主题画，写 `fill="transparent"` 的不画（JVM）。
+- **JVM**：keyboard-scene `BarLookTest.aThemesOwnFirstFillIsKeptAndTransparentIsNone`；app `BarThemeTest.theSwitchOffDrawsNoBlock`；设备上看开关和关掉后的样子。
+
+### KB-130 [P2] 主题给候选设了圆角和内缩时，底色跟主题的形状
+- **前提**：JVM。
+- **操作**：主题的 `candidate` 写 `radius="50%" inset="6dp 2dp"`，`candidate:first` 不写 `fill`。
+- **预期**：第一个候选的底色是主题的胶囊形状、内缩 6dp 2dp，不是 App 自己的 8dp 圆角。网页主题制作的候选栏预览也是这样画（同一份 `BarSample`）。
+- **JVM**：keyboard-scene `BarLookTest.theBlockTakesTheCandidatesOwnShape`、`.theSampleBarDrawsTheBlock`。
+
+### KB-131 [P2] 实体键盘的浮动候选窗：高亮的就是空格会上屏的那个，不另画底色
+- **前提**：B0，接上实体键盘（模拟器上用电脑键盘）。
+- **操作**：按 n i h a o，看光标旁的小窗。
+- **预期**：第一个候选高亮（就是空格上屏的那个），别的候选都没有底色，也没有另一块浅底。快速输入这类临时模式里按 Tab 把高亮移到第二个时，第一个就和别的一样（JVM）。
+- **JVM**：app `PagedCandidatesUiTest.theWindowsFirstIsItsCursors`；设备上跑。

@@ -86,9 +86,9 @@ class DropPredictionsTest {
         )
     }
 
-    // 空格上屏联想词: the bar draws the prediction space takes as the first, none when space is a space
+    // the bar draws as the first what space commits (首选加底色): the prediction 空格上屏联想词 takes, none when space is a space
     @Test
-    @Uat("PY-160")
+    @Uat("PY-160", "KB-128")
     fun theBarLeadsWithWhatSpaceTakes() {
         fun row(why: String, shown: Snapshot, lead: Int) = why to {
             with(Bar()) {
@@ -97,7 +97,7 @@ class DropPredictionsTest {
             }
         }
         assertRows(
-            row("off: the first, as ever", PREDICTING, lead = 0),
+            row("off: none, space is a space", PREDICTING, lead = -1),
             row("on: past an emoji, the one space takes", PREDICTING.copy(spacePicks = 1, spaceMarks = true), lead = 1),
             row("on, space a space: none", PREDICTING.copy(spaceMarks = true), lead = -1),
             row("typing: the first", COMPOSING, lead = 0),

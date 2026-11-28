@@ -54,7 +54,7 @@ class LabeledCandidateItemUi(
     fun update(candidate: CandidateWord, active: Boolean, first: Boolean = false) {
         val look = bar.candidate(first, active)
         if (look != shown) {
-            if (look.fill != shown?.fill) root.background = SceneBar.candidateBackground(ctx, bar, look, pressable = false)
+            if (look.fill != shown?.fill || look.radius != shown?.radius || look.inset != shown?.inset) root.background = SceneBar.candidateBackground(ctx, bar, look, pressable = false)
             if (look.font != (shown ?: bar.plain).font || look.weight != (shown ?: bar.plain).weight) {
                 root.typeface = SceneBar.typeface(theme, look) ?: Typeface.DEFAULT
             }

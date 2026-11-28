@@ -20,6 +20,8 @@ import org.fcitx.fcitx5.android.scene.theme.Theme
 import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.fcitx.fcitx5.android.scene.theme.ThemeWriter
 import org.fcitx.fcitx5.android.scene.theme.Value
+import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -29,7 +31,7 @@ import kotlin.test.assertTrue
 class BarLookTest {
     private val source = testData("material-light.xml")
 
-    private fun look(t: Theme = Fixtures.materialLight, scenes: Set<String> = emptySet()) = BarLook.of(Cascades(t), scenes)
+    private fun look(t: Theme = Fixtures.materialLight, scenes: Set<String> = emptySet(), block: Boolean = true) = BarLook.of(Cascades(t), scenes, block)
 
     private fun warnings(vararg style: String) = Fixtures.warnings(withStyle(*style))
 
@@ -46,7 +48,8 @@ class BarLookTest {
         val l = look()
         val plain = CandidateLook(fill = null, pressed = press, color = text, labelColor = text, commentColor = comment, font = null, weight = null)
         assertEquals(plain, l.plain)
-        assertEquals(plain, l.first, "the first as the others")
+        assertEquals(plain, look(block = false).first, "首选加底色 off: the first as the others")
+        assertEquals(plain.copy(fill = l.first.fill, radius = BarLook.BLOCK_RADIUS, inset = BarLook.BLOCK_INSET), l.first, "else the block alone")
         val chosen = CandidateLook(activeBackground, press, text, text, text, null, null)
         assertEquals(chosen, l.selected, "selected: the active colours, its comment too")
         assertEquals(chosen, l.firstSelected)
@@ -100,6 +103,104 @@ class BarLookTest {
         val firstPressed = look(theme("<style select=\"candidate:pressed\" overlay=\"#40000000\"/>", "<style select=\"candidate:first:pressed\" overlay=\"#60ffffff\"/>"))
         assertEquals(argb(0x60FFFFFF), firstPressed.first.pressed)
         assertEquals(argb(0x40000000), firstPressed.plain.pressed)
+    }
+
+    // 首选加底色: the accent's tint, rounded and inset on a bar of square candidates
+    @Test
+    @Uat("KB-127")
+    fun theFirstHasABlockWhereTheThemeSetsItNone() {
+        val l = look()
+        assertEquals(argb(0x475CB5AB), l.first.fill, "material-light's accent #5cb5ab at 28%")
+        assertEquals(Radius(List(4) { 8.0 }), l.first.radius)
+        assertEquals(Inset(5.0, 1.0, 5.0, 1.0), l.first.inset)
+        assertNull(l.plain.fill)
+        assertNull(l.plain.radius, "the others the bar's shape")
+        assertEquals(l.selected, look(block = false).selected, "selected (the window's cursor) as ever")
+        assertEquals(l.firstSelected, look(block = false).firstSelected)
+        assertEquals(text, l.first.color, "the text untouched")
+    }
+
+    // deep-blue's accent #2196f3 at 28% on its #1565c0 is 1.197 to 1: the words' white at 14% instead
+    @Test
+    @Uat("KB-127")
+    fun theBlockIsTheTextsTintWhereTheAccentIsNotSeen() {
+        val blue = look(ThemeReader.theme(testData("deep-blue.xml")).ok().variant(true))
+        assertEquals(argb(0x24FFFFFF), blue.first.fill)
+        // behind the bar: its own colour where it has one
+        val near = look(theme("<style select=\"bar\" fill=\"#5cb5ab\"/>"))
+        assertEquals(argb(0x2437474F), near.first.fill, "the accent on itself: the words' #37474f at 14%")
+        // the plain words' colour, not the first's own: a highlight colour is often near the bar's
+        val white = look(theme("<style select=\"bar\" fill=\"#5cb5ab\"/>", "<style select=\"candidate:first\" color=\"#ffffff\"/>"))
+        assertEquals(argb(0x2437474F), white.first.fill)
+        // a translucent bar taken over the keyboard's fill: #405cb5ab over #5cb5ab is the accent's own colour
+        assertEquals(argb(0x2437474F), look(theme("<style select=\"keyboard\" fill=\"#5cb5ab\"/>", "<style select=\"bar\" fill=\"#405cb5ab\"/>")).first.fill)
+    }
+
+    // every built-in theme's block seen against what is behind its bar, and its words read on it (deep-blue the least, 4.34)
+    @Test
+    @Uat("KB-127")
+    fun theBuiltInThemesBlocksAreSeen() {
+        for (file in listOf("monet.xml", "material.xml", "pixel.xml", "nord.xml", "deep-blue.xml", "monokai.xml", "amoled-black.xml")) {
+            val read = ThemeReader.theme(testData(file)).ok()
+            for (dark in read.variants) {
+                val theme = read.variant(dark)
+                val l = look(theme)
+                val behind = theme.colors.getValue("background")
+                val block = over(l.first.fill!!, behind)
+                val what = "$file ${if (dark) "dark" else "light"}"
+                assertTrue(contrast(block, behind) >= 1.2, "$what: ${l.first.fill} on $behind, ${contrast(block, behind)} to 1")
+                assertTrue(contrast(l.first.color, block) >= 4.0, "$what: its words on it ${contrast(l.first.color, block)} to 1")
+            }
+        }
+    }
+
+    // a theme's own fill on the first, or on every candidate, is its look: no block over it; transparent is none
+    @Test
+    @Uat("KB-129")
+    fun aThemesOwnFirstFillIsKeptAndTransparentIsNone() {
+        assertEquals(argb(0xFF00897B), look(theme("<style select=\"candidate:first\" fill=\"#00897b\"/>")).first.fill)
+        assertEquals(argb(0xFF00897B), look(theme("<style select=\"candidate:first\" fill=\"#00897b\"/>"), block = false).first.fill, "the switch is the app's block's")
+        val none = look(theme("<style select=\"candidate:first\" fill=\"transparent\"/>"))
+        assertNull(none.first.fill)
+        assertNull(none.first.radius)
+        assertEquals(argb(0xFFFFFFFF), look(theme("<style select=\"candidate\" fill=\"#ffffff\"/>")).first.fill, "every candidate filled: the theme's")
+        // a colour alone (a skin's highlighted words): the block under it
+        assertEquals(argb(0x475CB5AB), look(theme("<style select=\"candidate:first\" color=\"#ff6f00\"/>")).first.fill)
+    }
+
+    @Test
+    @Uat("KB-130")
+    fun theBlockTakesTheCandidatesOwnShape() {
+        val l = look(theme("<style select=\"candidate\" radius=\"50%\" inset=\"6dp 2dp\"/>"))
+        assertEquals(argb(0x475CB5AB), l.first.fill)
+        assertNull(l.first.radius, "the bar's pill")
+        assertNull(l.first.inset)
+    }
+
+    @Test
+    @Uat("KB-130")
+    fun theSampleBarDrawsTheBlock() {
+        val m = BarSample.Metrics(width = 1000.0, height = 100.0, density = 2.0, textSize = 40.0, paddingDp = 9.0, minWidthDp = 32.0)
+        val s = BarSample.scene(look(), m, FakeMeasurer, listOf(BarSample.Sample("有"), BarSample.Sample("油")))
+        val first = s.keys[0].faces.getValue(emptySet()).filterIsInstance<Op.Fill>().single()
+        assertEquals(argb(0x475CB5AB), first.color)
+        assertEquals(Box(2.0, 10.0, 74.0, 90.0), first.shape.bounds, "inset 5dp 1dp at 2 px a dp")
+        assertEquals(List(4) { 16.0 }, (first.shape as Shape.Rect).radii)
+        assertEquals(emptyList(), s.keys[1].faces.getValue(emptySet()).filterIsInstance<Op.Fill>(), "the others none")
+        val pill = BarSample.scene(look(theme("<style select=\"candidate\" radius=\"50%\" inset=\"6dp 2dp\"/>")), m, FakeMeasurer, listOf(BarSample.Sample("有")))
+        assertEquals(Box(4.0, 12.0, 72.0, 88.0), pill.keys[0].faces.getValue(emptySet()).filterIsInstance<Op.Fill>().single().shape.bounds)
+    }
+
+    private fun over(top: Argb, under: Argb): Argb {
+        val a = top.alpha / 255.0
+        fun mix(t: Int, u: Int) = (t * a + u * (1 - a)).roundToInt()
+        return Argb.of(255, mix(top.red, under.red), mix(top.green, under.green), mix(top.blue, under.blue))
+    }
+
+    private fun contrast(x: Argb, y: Argb): Double {
+        fun lin(v: Int) = (v / 255.0).let { if (it <= 0.04045) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) }
+        fun lum(c: Argb) = 0.2126 * lin(c.red) + 0.7152 * lin(c.green) + 0.0722 * lin(c.blue)
+        return (maxOf(lum(x), lum(y)) + 0.05) / (minOf(lum(x), lum(y)) + 0.05)
     }
 
     @Test

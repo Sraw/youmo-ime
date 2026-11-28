@@ -318,6 +318,8 @@
     <string name="vertical">Vertical</string>
     <string name="candidates_font_size">Floating candidate window text size</string>
     <string name="candidate_text_size">Candidate text size</string>
+    <string name="candidate_first_block">Highlight the first candidate</string>
+    <string name="candidate_first_block_summary">While typing, a light block behind the candidate space commits</string>
     <string name="restart_fcitx_instance">Restart fcitx instance</string>
     <string name="restart_fcitx_instance_confirm">Fcitx instance will be destroyed and reinitialized. Proceed?</string>
     <string name="restart_fcitx_still_starting">The keyboard is still starting and may not have been restarted. Try again in a moment</string>

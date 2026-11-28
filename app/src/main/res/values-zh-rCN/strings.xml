@@ -311,6 +311,8 @@
     <string name="vertical">纵向</string>
     <string name="candidates_font_size">浮动候选窗字号</string>
     <string name="candidate_text_size">候选字号</string>
+    <string name="candidate_first_block">首选加底色</string>
+    <string name="candidate_first_block_summary">打字时，按空格会上屏的那个候选垫一块浅底色</string>
     <string name="restart_fcitx_instance">重启 Fcitx 实例</string>
     <string name="restart_fcitx_instance_confirm">Fcitx 实例将被销毁并重新初始化。继续吗？</string>
     <string name="restart_fcitx_still_starting">键盘还在启动，可能没有重启成。请稍后再试</string>
