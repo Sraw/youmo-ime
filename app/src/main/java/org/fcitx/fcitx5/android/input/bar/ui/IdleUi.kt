@@ -506,6 +506,6 @@ class IdleUi(
         private const val WORK_BAR_DP = 2
 
         // a cell narrower than the icon and this shrinks the icon
-        private const val ICON_MARGIN_DP = 6
+        const val ICON_MARGIN_DP = 6
     }
 }

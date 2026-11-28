@@ -515,5 +515,5 @@
 ### TB-86 [P1] ⌄ 在打字和联想时都在最右边，不挪位置
 - **前提**：B0。
 - **操作**：在「普通文本」框打 n i h a o，看候选栏（截图）；点「你好」上屏，看联想（截图）。
-- **预期**：打字时最右边是 ⌄，没有 ×；联想时 ⌄ 还在最右边、和打字时同一个位置（左右边界一样），× 在 ⌄ 左边，候选区跟着窄一格。开着手写时（JVM 断言）手写按钮在 ⌄ 左边，联想时也不挪，× 在手写左边。
-- **JVM**：`BarUatTest.theExpandButtonStaysAtTheFarRight`（打字、联想、再打字三次 ⌄ 的位置一样、右边贴着栏的右边，× 在它左边）、`HandwritingUatTest.withHandwritingOnNoBarButtonMovesAsPredictionsCome`（手写开着：⌄、手写联想时都不挪，× 紧挨在手写左边）；设备上照跑，比较两张截图里 ⌄ 的位置。
+- **预期**：打字时最右边是 ⌄，没有 ×；联想时 ⌄ 还在最右边、和打字时同一个位置（左右边界一样），× 在 ⌄ 左边，候选区跟着窄一格。开着手写时手写和工具栏上同一格、联想时也不挪，× 在手写左边（HW-54）。
+- **JVM**：`BarUatTest.theExpandButtonStaysAtTheFarRight`（打字、联想、再打字三次 ⌄ 的位置一样、右边贴着栏的右边，× 在它左边）、`HandwritingUatTest.theCandidateBarsHandwritingSitsWhereTheToolbarsDoes`（手写开着：⌄、手写联想时都不挪，× 紧挨在手写左边）；设备上照跑，比较两张截图里 ⌄ 的位置。

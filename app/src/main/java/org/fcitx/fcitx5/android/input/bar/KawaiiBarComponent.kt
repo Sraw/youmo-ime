@@ -403,9 +403,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 }
             }
             dropPredictionsButton.setOnClickListener { service.dropPredictions() }
-            // there only while handwriting is on: a tap turns it off
-            handwritingButton.setOnClickListener { flipHandwriting() }
-            handwritingButton.setOn(true)
+            // there only while handwriting is on: a tap turns it off, or says why it does not write here
+            handwritingButton.setOnClickListener(tap(ToolbarButton.Handwriting))
         }
     }
 
@@ -611,7 +610,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         val config = parsed?.takeIf { it.first == stored }?.second
             ?: ToolbarConfig.parse(stored).also { parsed = stored to it }
         val moreOnly = idleUi.moreOnly
-        idleUi.arrange(config.layout(situation))
+        val layout = config.layout(situation)
+        idleUi.arrange(layout)
+        candidateUi.arrange(layout)
         if (idleUi.moreOnly != moreOnly) evalIdleUiState()
         showToggles()
         showCandidateHandwriting()
@@ -626,10 +627,25 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     // turned off, the character being written ends and what it read stays typed
     private fun flipHandwriting() = handwritingOpen.setValue(!handwritingOpen.getValue())
 
-    // left of ⌄ (联想's × left of it), while handwriting is on where the toolbar offers it
+    private var candidatesShown = false
+
+    // while handwriting is on, greyed where it does not write as on the toolbar
     private fun showCandidateHandwriting() {
-        candidateUi.handwritingButton.visibility =
-            if (handwritingOpen.getValue() && handwritingOffered()) View.VISIBLE else View.GONE
+        val offered = handwritingOffered()
+        candidateUi.handwritingButton.apply {
+            available = offered
+            setOn(offered && handwritingOpen.getValue())
+            contentDescription =
+                context.getString(R.string.handwriting).let { if (offered) it else context.getString(R.string.handwriting_unavailable, it) }
+        }
+        candidateUi.showHandwriting(
+            when {
+                handwritingOpen.getValue() -> View.VISIBLE
+                // turned off from here: its slot kept till the words go, so the × does not move under the finger
+                candidatesShown && candidateUi.handwritingButton.visibility != View.GONE -> View.INVISIBLE
+                else -> View.GONE
+            }
+        )
     }
 
     // a button not made yet is lit as it is made
@@ -692,7 +708,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     }
 
     override fun onCandidateUpdate(data: HostEvent.Candidates) {
-        candidateUi.dropPredictionsButton.visibility = if (data.predicting && data.candidates.isNotEmpty()) View.VISIBLE else View.GONE
+        candidateUi.showCross(data.predicting && data.candidates.isNotEmpty())
+        candidatesShown = data.candidates.isNotEmpty()
+        if (!candidatesShown) showCandidateHandwriting()
         barStateMachine.push(CandidatesUpdated, CandidateEmpty to data.candidates.isEmpty())
     }
 
