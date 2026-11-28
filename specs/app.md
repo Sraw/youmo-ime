@@ -759,7 +759,10 @@ and an equal `Env` return the last scene, which the view then neither records no
 again. `composing` reaches the `Input` only with a table, while pinyin or 双拼 is typed (分词 in Shift's place;
 qwerty.xml asks it of nothing else), and on
 注音九键, its slot's typing (`ZhuyinKeyboard.typing`: the engine's, or a group or symbol just sent to pinyin, not a
-tone; `showTyping` calls `invalidateScene()`; zhuyin-nine.xml's `r4c4` variant), so
+tone; `showTyping` calls `invalidateScene()`; zhuyin-nine.xml's `r4c4` variant), and on `StrokeKeyboard` (stroke.xml, 笔画's
+only keyboard, the nine keys' frame: `EngineState.syllables` `im == STROKE && composing`; its `any` and `split` keys' variants,
+`*` and `、` idle, 通配 and 分词 typing; `action:stroke-h`…`stroke-clear` are `Keyboard.STROKE_KEYS`, not 笔画筛选's
+`Keyboard.STROKES`), so
 English's first key and its committed word make no scene (pinyin's typing makes one on its first key and its end,
 kept after: `SceneBoard`'s last four); in a field with an action, Return's label
 changing with the composing (Done to Enter) still does. `AndroidTextMeasurer` keeps the last 512
