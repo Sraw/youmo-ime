@@ -331,8 +331,9 @@ class LayoutCheckTest {
         val r = LayoutCheck.check(nine, sources, "0.6.3")
         assertEquals(emptyList(), r.errors)
         assertEquals(listOf(LayoutCheck.Finding(0, "backspace-top")), r.warnings.filter { it.key == "backspace-top" })
-        assertEquals(LayoutCheck.minApp(LayoutReader.layout(own("nine")).ok()), r.minApp)
-        assertTrue("backspace-top" !in LayoutCheck.features(LayoutReader.layout(nine).ok()))
+        // an older app cannot read the board at all: it is asked for as the side column's is
+        assertEquals(LayoutCheck.FEATURES["backspace-top"], r.minApp)
+        assertTrue("backspace-top" in LayoutCheck.features(LayoutReader.layout(nine).ok()))
         assertTrue(LayoutCheck.check(own("nine"), sources, "0.6.3").warnings.none { it.key == "backspace-top" })
     }
 

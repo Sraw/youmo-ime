@@ -228,10 +228,8 @@ object LayoutCheck {
         // a key id twice where one copy is conditional only by its row's when= (the old app took it for the same key twice)
         val ids = layout.parts.filterIsInstance<Row>().flatMap { r -> r.cells.filter { c -> c.id != null } }.groupBy { it.id }
         if (ids.values.any { cells -> cells.size > 1 && cells.any { it.condition == null } }) add("row-when")
-        // an older app fails the whole board on a flag it does not know
-        if (usesFlag(layout, "table-lookup")) add("table-lookup")
-        // only the side column is ever drawn with it on: elsewhere it is told, and an older app falls back to its own board
-        if (layout.family == EXPANDED_SIDE && usesFlag(layout, BACKSPACE_TOP)) add(BACKSPACE_TOP)
+        // an older app fails the whole board on a flag it does not know, whichever board it is
+        for (flag in listOf("table-lookup", BACKSPACE_TOP)) if (usesFlag(layout, flag)) add(flag)
         // an older app reads the name as nothing: a dead key, no refusal
         if (actions(layout).any { it.second in COMMANDS_063 }) add("commands-063")
         if (ownCells(layout).any { it is Slot && it.kind == LayoutReader.SCROLL }) add("scroll")
@@ -629,7 +627,8 @@ object LayoutCheck {
             }
         }
         for ((name, input) in inputs) out += Scene("${s.widthDp}dp $name", env(s, false, false, input))
-        if (BACKSPACE_TOP in features(layout)) out += Scene("${s.widthDp}dp backspace-top", env(s, false, false, first.copy(underBackspaceOnTop = true)))
+        // only the side column is ever drawn with it on
+        if (layout.family == EXPANDED_SIDE && BACKSPACE_TOP in features(layout)) out += Scene("${s.widthDp}dp backspace-top", env(s, false, false, first.copy(underBackspaceOnTop = true)))
         return out
     }
 
