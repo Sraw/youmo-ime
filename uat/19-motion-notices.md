@@ -153,7 +153,7 @@
 ### MN-35 [P1] 点宠物做 App 设置里定的事，刚按过键时不算
 - **前提**：同 MN-34；**按键 → 按键字符和快捷键 → 宠物** 里 **轻点** 设成「全选」。
 - **操作**：框里打几个字，停一秒，点宠物；再按一下空格后马上点宠物。
-- **预期**：第一次全选了框里的字，宠物播 `tap`；按空格后马上点的那下不算（不全选），交给下面。
+- **预期**：第一次全选了框里的字，宠物播 `tap`；按空格后马上点的那下不算（不全选），也不漏给下面的 App：什么都不做。
 - **JVM**：`PetAboveUatTest.aTapRunsWhatTheUserSetButNotRightAfterAKey`；设备上不跑（设置卡片在 `PetActionsCard`，手势判定在 `PetTouchGateTest`）。
 
 ### MN-36 [P1] 长按拖着宠物换位置，记住
@@ -174,8 +174,18 @@
 - **预期**：横屏时键盘上方太矮，宠物缩小待在候选栏右头，不挡 App；关掉开关后竖屏也待在候选栏右头；这时点它不做任何事，设置里宠物卡片变灰并写明原因。
 - **JVM**：`PetAboveUatTest.shortOfRoomOrTurnedOffItSitsAtTheBarsEnd`；设备上不跑。
 
-### MN-39 [P2] 沉进候选栏一头，栏让位，按钮不动
-- **前提**：导入 `offset-y="32dp"` 的站上面的宠物主题并选用。
+### MN-39 [P2] 沉进候选栏一头，站在 ⌄ 里面，⌄ 不动
+- **前提**：导入 `offset-x="16dp" offset-y="32dp"` 的站上面的宠物主题并选用；另做一次：不用 `offset`，把宠物拖到右头偏左一点、往下沉进栏里松手。
 - **操作**：看工具栏；打 n i h a o 出候选。
-- **预期**：宠物下半截沉进候选栏右头，栏在它左边结束；打字前后 ⌄ 和工具栏按钮位置一样，不跳。
-- **JVM**：`PetAboveUatTest.sunkIntoTheBarsEndTheBarLeavesItRoomAndItsButtonsStay`、`CodeStripPlacementTest`；设备上不跑。
+- **预期**：两次宠物都挪到 ⌄ 左边紧挨着它、下半截沉进候选栏，不盖住 ⌄ 也不盖住别的按钮；⌄ 和宠物站着时一样在栏的最右头，打字前后都不动；
+  候选字在宠物左边结束，滑得到最后一个；没候选时右边的常驻按钮按整格往左让，顺序不变。
+- **JVM**：`PetAboveUatTest.sunkIntoTheBarsEndItStandsInsideTheEndButtonWhichStays`（主题的 offset 和拖过的位置各一次）、`PetPlacementTest`、`ToolbarConfigTest`；设备上不跑。
+
+### MN-40 [P0] 站在聊天 App 的「发送」上：透明处和变淡时点到的是 App
+- **前提**：B0-设置，导入只在框的右下四分之一画了东西的 `size="64dp"` 站上面的宠物主题（`scripts/19-motion-notices.py` 现画）并选用；装好输入测试台（uat/TESTBED.md 的 `chat` 页）。
+- **操作**：打开测试台 `chat` 页，点底部输入框；点宠物框里透明的左下角；点宠物画出来的地方；看 `adb shell dumpsys input` 里输入法窗口的 `touchableRegion`；
+  点输入行正上方右对齐的多行框（光标在右头、宠物身下），再点宠物画出来的地方。
+- **预期**：宠物站在键盘上沿右头，正好盖着「发送」；点透明的角，测试台记一次 `send`，输入框不失焦、键盘不收；点画出来的地方什么都不做，不记 `send`；
+  `touchableRegion` 在键盘上方只多宠物画出来的那块（4 dp 的格，不含透明的四分之三）；光标在宠物身下时宠物变淡，点它中心又记一次 `send`。
+  模拟器 youmo 和 youmo29（Android 10）各跑一遍（youmo29 上运行器的 B0 要测试页的浏览器，打不开：起模拟器、`uat.py packs` 后停在设置首页，直接调脚本的 `mn40`，它不用测试页）。
+- **JVM**：`PetAboveUatTest.itStandsOnTheKeyboardsTopEdgeTakingOnlyItsDrawnPixels`、`theCursorUnderItFadesItAndTheAppGetsTheTouches`；设备上跑（`MN-40`）。
