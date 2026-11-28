@@ -16,6 +16,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /** 笔画 through the engines: a word typed a character at a time remembered as the user's, and its 撤销. */
 class EnginesStrokeInputTest : EnginesFixture() {
@@ -44,6 +47,33 @@ class EnginesStrokeInputTest : EnginesFixture() {
             assertTrue(e.assets.strokeIndex()!!.warmed)
             assertTrue(e.assets.strokeWords()!!.built)
             assertEquals("好", e.type(STROKE, "zphzsh").candidates[0])
+        }
+    }
+
+    @Test
+    fun aWarmUpRunAfterSwitchingAwayMakesNothing() {
+        val thread = Executors.newSingleThreadExecutor()
+        val held = CountDownLatch(1)
+        // the warm-ups wait behind this on their own thread, as on a first load behind pinyin's data
+        thread.execute { held.await() }
+        fun drained() = thread.submit {}.get(1, TimeUnit.MINUTES)
+        try {
+            Engines(::load, null, warmUps = thread).use { e ->
+                e.onEvent(STROKE, EngineEvent.RESET, 0)
+                e.context(STROKE, "")
+                e.context(PINYIN, "")
+                held.countDown()
+                drained()
+                assertFalse(e.assets.strokesHeld)
+                // and back to 笔画: made again
+                e.context(STROKE, "")
+                drained()
+                assertTrue(e.assets.strokesHeld)
+                assertTrue(e.assets.strokeWords()!!.built)
+            }
+        } finally {
+            held.countDown()
+            thread.shutdown()
         }
     }
 
