@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.pet
 
 import android.graphics.Bitmap
+import android.graphics.Rect
 import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.data.theme.ThemeAssets
 import org.fcitx.fcitx5.android.scene.pet.Pet
@@ -27,6 +28,42 @@ class PetFrames private constructor(
 
     fun sheet(name: PetState.Name): Sheet? = sheets[name.ordinal]
 
+    /** Where any frame draws in its box, in cells of [cellPx] ([hit]): set off the main thread before the frames are handed over. */
+    var hit: List<PetHitShape.Cells> = emptyList()
+        private set
+    var cellPx = 0
+        private set
+
+    // a pixel more than half opaque is the pet's; each frame drawn as onDraw does, the cells it covers taken
+    private fun hitOf(boxPx: Int, cell: Int): List<PetHitShape.Cells> {
+        val n = (boxPx + cell - 1) / cell
+        val drawn = BooleanArray(n * n)
+        for (sheet in sheets) if (sheet != null) mark(sheet, boxPx, cell, n, drawn)
+        return PetHitShape.of(n, n) { c, r -> drawn[r * n + c] }
+    }
+
+    private fun mark(sheet: Sheet, boxPx: Int, cell: Int, n: Int, drawn: BooleanArray) {
+        val dst = Rect()
+        fit(sheet, boxPx, dst)
+        val sx = dst.width().toFloat() / sheet.frameWidth
+        val sy = dst.height().toFloat() / sheet.frameHeight
+        val w = sheet.bitmap.width
+        val row = IntArray(w)
+        for (y in 0 until sheet.bitmap.height) {
+            sheet.bitmap.getPixels(row, 0, w, 0, y, w, 1)
+            val fy = y % sheet.frameHeight
+            val r0 = ((dst.top + fy * sy).toInt() / cell).coerceIn(0, n - 1)
+            val r1 = ((dst.top + (fy + 1) * sy).toInt() - 1).coerceAtLeast(0).div(cell).coerceIn(r0, n - 1)
+            for (x in 0 until w) {
+                if (row[x] ushr ALPHA_SHIFT <= HALF_OPAQUE) continue
+                val fx = x % sheet.frameWidth
+                val c0 = ((dst.left + fx * sx).toInt() / cell).coerceIn(0, n - 1)
+                val c1 = ((dst.left + (fx + 1) * sx).toInt() - 1).coerceAtLeast(0).div(cell).coerceIn(c0, n - 1)
+                for (r in r0..r1) for (c in c0..c1) drawn[r * n + c] = true
+            }
+        }
+    }
+
     fun release() {
         sheets.forEach { it?.bitmap?.recycle() }
         sheets.fill(null)
@@ -44,6 +81,22 @@ class PetFrames private constructor(
         const val LOW_MEMORY_BUDGET_BYTES = 3L * 1024 * 1024
         const val MIN_MOVING_PX = 24
         private const val BYTES_PER_PIXEL = 4
+        private const val ALPHA_SHIFT = 24
+        private const val HALF_OPAQUE = 127
+
+        /**
+         * Where [sheet]'s frame is drawn in a box of [boxPx], into [out]: its own shape, as large as the box allows, at its
+         * middle; twice or more a whole number of times, so pixel art stays sharp. True where it is to be smoothed.
+         */
+        fun fit(sheet: Sheet, boxPx: Int, out: Rect): Boolean {
+            val fit = boxPx.toFloat() / maxOf(sheet.frameWidth, sheet.frameHeight)
+            val scale = if (fit >= 2f) floor(fit) else fit
+            val w = (sheet.frameWidth * scale).toInt()
+            val h = (sheet.frameHeight * scale).toInt()
+            val c = boxPx / 2
+            out.set(c - w / 2, c - h / 2, c - w / 2 + w, c - h / 2 + h)
+            return fit < 2f
+        }
 
         // the most a phone short of memory loses first, idle never
         private val DROPPED = listOf(
@@ -97,10 +150,18 @@ class PetFrames private constructor(
             return Plan(targets, still, dropped)
         }
 
-        /** On ThemeAssets' thread, then [done] on the main one with the frames, or null where idle cannot be drawn. */
-        fun load(pet: Pet, boxPx: Int, budget: Long, done: (PetFrames?) -> Unit) {
+        /**
+         * On ThemeAssets' thread, then [done] on the main one with the frames, or null where idle cannot be drawn. [cellPx]
+         * above 0: with the cells it draws on ([hit]).
+         */
+        fun load(pet: Pet, boxPx: Int, budget: Long, cellPx: Int = 0, done: (PetFrames?) -> Unit) {
             ThemeAssets.runner {
                 val frames = runCatching { decode(pet, boxPx, budget) }.onFailure { Timber.w(it, "theme pet not decoded") }.getOrNull()
+                // none read: the pet takes no touch, the app under it all of them
+                if (frames != null && cellPx > 0) {
+                    runCatching { frames.hit = frames.hitOf(boxPx, cellPx) }.onFailure { Timber.w(it, "theme pet's shape not read") }
+                    frames.cellPx = cellPx
+                }
                 ThemeAssets.poster { done(frames) }
             }
         }

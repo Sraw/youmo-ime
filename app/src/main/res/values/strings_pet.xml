@@ -1,4 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="exception_theme_pet">A sheet of the theme\'s pet is not taken (PNG or WebP, still, at most %2$d KB and %3$d px a side, frames at most %4$d px and evenly cut): %1$s</string>
+    <string name="pet_name">Pet</string>
+    <string name="pet_a11y_tap">Tap: %s</string>
+    <string name="pet_a11y_double">Double tap: %s</string>
+    <string name="pet_a11y_swipe">Swipe: %s</string>
+    <string name="pet_move_left">Move the pet left</string>
+    <string name="pet_move_right">Move the pet right</string>
+    <string name="pet_move_up">Move the pet up</string>
+    <string name="pet_move_down">Move the pet down</string>
+    <string name="pet_move_reset">Put the pet back where the theme has it</string>
+    <string name="pet_above">Let the pet stand on the keyboard</string>
+    <string name="pet_above_summary">A theme\'s pet that stands on the keyboard\'s top edge leans out over the app; off, it sits at the bar\'s end</string>
+    <string name="pet_actions">Pet</string>
+    <string name="pet_actions_summary">What tapping, double-tapping and swiping the pet do; long press drags it</string>
+    <string name="pet_gesture_tap">Tap</string>
+    <string name="pet_gesture_double">Double tap</string>
+    <string name="pet_gesture_swipe">Swipe</string>
+    <string name="pet_gesture_none">Nothing</string>
+    <string name="pet_actions_off">Only a pet standing on the keyboard has these: the theme in use has none there (or Appearance → Size turns it off)</string>
+    <string name="pet_spots_reset">Put the pet back</string>
+    <string name="pet_spots_reset_summary">Where you dragged it, in each position (portrait or landscape, docked or floating), forgotten</string>
+    <string name="pet_spots_reset_done">The pet is back where the theme has it</string>
+    <string name="pet_actions_card_edited">%1$s, gestures set: %2$d</string>
 </resources>

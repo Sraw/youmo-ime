@@ -1,0 +1,225 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.uat
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.inputmethodservice.InputMethodService
+import android.view.ViewConfiguration
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.theme.RasterPacks
+import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.KeyboardHarness.Touch
+import org.fcitx.fcitx5.android.input.inLandscape
+import org.fcitx.fcitx5.android.input.pet.PetActionStore
+import org.fcitx.fcitx5.android.input.pet.PetSpotStore
+import org.fcitx.fcitx5.android.input.pet.PetView
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.ByteArrayOutputStream
+import kotlin.math.roundToInt
+
+/** A pet standing on the keyboard over the app (uat/19-motion-notices.md MN-34–39): its frames drawn on their lower half only. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
+class PetAboveUatTest {
+
+    private var harness: KeyboardHarness? = null
+    private val h: KeyboardHarness get() = harness!!
+
+    @get:Rule
+    val prefs = PrefsRule()
+
+    private val internal get() = AppPrefs.getInstance().internal
+    private val dp get() = h.service.resources.displayMetrics.density
+
+    @Before
+    fun atOnce() {
+        RasterPacks.atOnce()
+        prefs.set(internal.petActions, PetActionStore.HEADER)
+        prefs.set(internal.petSpots, PetSpotStore.HEADER)
+        prefs.set(ThemeManager.prefs.petAbove, true)
+    }
+
+    @After
+    fun close() {
+        harness?.close()
+        RasterPacks.putBack()
+    }
+
+    // the top half see-through: the app's under it, the bottom half the pet's
+    private fun sheet(): ByteArray {
+        val b = Bitmap.createBitmap(4 * FRAME, FRAME, Bitmap.Config.ARGB_8888)
+        val c = Canvas(b)
+        val paint = Paint().apply { color = Color.MAGENTA }
+        for (i in 0 until 4) c.drawRect(i * FRAME.toFloat(), FRAME / 2f, (i + 1) * FRAME.toFloat(), FRAME.toFloat(), paint)
+        return ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
+
+    private fun theme(attrs: String = ""): Theme =
+        RasterPacks.pack("""<pet place="above" size="56dp"$attrs><state name="idle" sheet="pet-idle.png" frames="4" fps="4"/></pet>""", mapOf("pet-idle.png" to sheet()))[0]
+
+    private fun start(theme: Theme = theme()): KeyboardHarness {
+        ThemeManager.setNormalModeTheme(theme)
+        return KeyboardHarness(theme = theme).start().also {
+            harness = it
+            placed()
+        }
+    }
+
+    // Robolectric draws no frame: the pre-draw pass that places the pet and the strip, by hand
+    private fun placed() {
+        h.relayout()
+        h.inputView.viewTreeObserver.dispatchOnPreDraw()
+        h.relayout()
+        h.inputView.viewTreeObserver.dispatchOnPreDraw()
+    }
+
+    private fun pet(): PetView = KeyboardHarness.find<PetView>(h.inputView)!!
+
+    private fun petBox(): Rect = h.box(pet())
+
+    private fun region() = InputMethodService.Insets().also(h.service::onComputeInsets)
+
+    // in the pet's own pixels: the drawn bottom half's middle
+    private fun body() = Touch(pet().width / 2f, pet().height * 3 / 4f)
+
+    @Test
+    @Uat("MN-34")
+    fun itStandsOnTheKeyboardsTopEdgeTakingOnlyItsDrawnPixels() {
+        start()
+        val box = petBox()
+        val keyboard = h.box(h.keyboard)
+        val keys = h.box(h.board)
+        assertEquals("on the top edge", keyboard.top, box.bottom)
+        assertEquals("at the end", keys.right, box.right)
+        assertEquals((56 * dp).roundToInt(), box.width())
+        val insets = region()
+        assertEquals("the app laid out to the keyboard as ever", keyboard.top, insets.contentTopInsets)
+        assertEquals(InputMethodService.Insets.TOUCHABLE_INSETS_REGION, insets.touchableInsets)
+        assertTrue("its body", insets.touchableRegion.contains(box.centerX(), box.top + box.height() * 3 / 4))
+        assertFalse("its see-through top, the app's", insets.touchableRegion.contains(box.centerX(), box.top + box.height() / 4))
+        assertFalse("beside it, the app's", insets.touchableRegion.contains(box.left - (20 * dp).toInt(), box.centerY()))
+        assertTrue("the keys", insets.touchableRegion.contains(keyboard.centerX(), keyboard.centerY()))
+        h.capture("PetAboveUatTest/standing", h.inputView)
+    }
+
+    @Test
+    @Uat("MN-35")
+    fun aTapRunsWhatTheUserSetButNotRightAfterAKey() {
+        prefs.set(internal.petActions, PetActionStore.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.SelectAll).serialize())
+        start()
+        h.field.setText("hello")
+        h.field.setSelection(5)
+        h.after(1_000)
+        h.touch(pet(), body(), body().copy(ms = 60))
+        h.after(500)
+        assertEquals("selected all", 0 to 5, h.field.selectionStart to h.field.selectionEnd)
+        h.field.setSelection(5)
+        h.tap(h.keyNamed("space"))
+        h.touch(pet(), body(), body().copy(ms = 60))
+        h.after(500)
+        val all = h.field.selectionStart == 0 && h.field.selectionEnd == h.field.text.length
+        assertFalse("typing that brushed it: nothing", all)
+    }
+
+    @Test
+    @Uat("MN-36")
+    fun heldItIsDraggedAndStaysWhereLetGo() {
+        start()
+        val keys = h.box(h.board)
+        val long = ViewConfiguration.getLongPressTimeout().toLong()
+        val was = petBox()
+        val body = Rect(was.left, was.centerY() + 4, was.right, was.bottom)
+        h.drag(body, body.exactCenterX() - 2000, body.exactCenterY() - 200 * dp, holdMs = long + 100)
+        placed()
+        val box = petBox()
+        assertEquals("snapped to the left edge", keys.left, box.left)
+        assertTrue("up over the app", box.bottom < h.box(h.keyboard).top - 100 * dp)
+        assertTrue(internal.petSpots.getValue(), internal.petSpots.getValue().startsWith("@1\nport-docked\t0.0\t"))
+        h.capture("PetAboveUatTest/dragged", h.inputView)
+        // the view made anew, as a theme change makes it: the spot kept
+        h.recreate()
+        placed()
+        assertEquals(box, petBox())
+    }
+
+    @Test
+    @Uat("MN-37")
+    fun theCursorUnderItFadesItAndTheAppGetsTheTouches() {
+        start()
+        val box = petBox()
+        h.inputView.abovePet!!.cursorAt(box.exactCenterX(), box.top + 10f, box.top + 60f)
+        h.after(500)
+        assertEquals(0.35f, pet().alpha, 0.01f)
+        assertFalse("faded, all the app's", region().touchableRegion.contains(box.centerX(), box.top + box.height() * 3 / 4))
+        h.capture("PetAboveUatTest/faded", h.inputView)
+        h.inputView.abovePet!!.cursorAt(box.left - 200f, box.top + 10f, box.top + 60f)
+        h.after(500)
+        assertEquals(1f, pet().alpha, 0.01f)
+        assertTrue(region().touchableRegion.contains(box.centerX(), box.top + box.height() * 3 / 4))
+    }
+
+    @Test
+    @Uat("MN-38")
+    fun shortOfRoomOrTurnedOffItSitsAtTheBarsEnd() {
+        start()
+        h.inLandscape {
+            placed()
+            assertAtBarEnd("landscape")
+            h.capture("PetAboveUatTest/landscape", h.inputView)
+        }
+        harness?.close()
+        prefs.set(ThemeManager.prefs.petAbove, false)
+        start()
+        assertAtBarEnd("turned off")
+    }
+
+    private fun assertAtBarEnd(what: String) {
+        val box = petBox()
+        val bar = h.box(h.bar)
+        assertTrue("$what: $bar ends before the pet $box", bar.right <= box.left)
+        val drawn = (box.height() * pet().scaleY).roundToInt()
+        assertTrue("$what: on the bar's row", box.top >= bar.top && box.top + drawn <= bar.bottom)
+        assertFalse("$what: nothing over the app", region().touchableRegion.contains(box.centerX(), h.box(h.keyboard).top - 4))
+    }
+
+    @Test
+    @Uat("MN-39")
+    fun sunkIntoTheBarsEndTheBarLeavesItRoomAndItsButtonsStay() {
+        start(theme(""" offset-y="32dp""""))
+        val box = petBox()
+        val keyboard = h.box(h.keyboard)
+        assertEquals("sunk 32dp", keyboard.top + (32 * dp).roundToInt(), box.bottom)
+        val toolbar = h.box(h.bar)
+        assertTrue("$toolbar leaves the pet $box its room", toolbar.right <= box.left)
+        for (c in "nihao") h.tap(h.key(c.toString()))
+        placed()
+        assertEquals("the bar as wide typing, its buttons where they were", toolbar.right, h.box(h.bar).right)
+        h.capture("PetAboveUatTest/sunk_candidates", h.inputView)
+    }
+
+    private companion object {
+        const val FRAME = 64
+    }
+}
