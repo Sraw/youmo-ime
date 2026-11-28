@@ -793,7 +793,7 @@ class FunTalk(
             }
         }
         // each block judged alone, as close() judges it: a voiced one beside shows no noise's text, to take it back after
-        val live = joined(open.filter { (text, from, to) -> quiet.keeps(clean(text), from, to) }.map { it.first })
+        val live = joined(open.filter { (text, from, to) -> quiet.keeps(cleaning.clean(text), from, to) }.map { it.first })
         tell()
         outOfTime?.let { closed(it.tail) }
         if (closing.isNotEmpty()) {

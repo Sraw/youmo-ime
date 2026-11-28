@@ -206,7 +206,8 @@ class FunTalkTest {
                 .speech(3.0).silence(2.0).run()
             assertEquals(said, emptyList<String>(), room.closed)
             assertEquals(said, emptyList<String>(), room.lives)
-            assertEquals(said, 1, room.timing!!.wholes)
+            // recognized, its one part's end as its whole
+            assertEquals(said, 1, room.timing!!.wholesAtPartEnd)
         }
         // heard: typed
         val speech = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }).apply { say = { _, _, _, _ -> "哈哈" } }.speech(3.0).silence(2.0).run()
@@ -551,6 +552,9 @@ class FunTalkTest {
             quiet.window(FloatArray(512))
             t.heard(FloatArray(512), 0.05f)
         }
+        // the 2 s of quiet are real time on a phone: the part's end is taken before the release, else it races it
+        val by = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(5)
+        while (t.blocks.singleOrNull()?.parts?.singleOrNull()?.final != true && System.currentTimeMillis() < by) Thread.sleep(5)
         t.release()
         worker.join(TimeUnit.SECONDS.toMillis(5))
         assertFalse(worker.isAlive)
