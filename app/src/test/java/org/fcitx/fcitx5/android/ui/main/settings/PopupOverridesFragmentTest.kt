@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.Intent
+import android.graphics.Color
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
@@ -19,6 +20,8 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.theme.RasterPacks
+import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.pinyin.g14
 import org.fcitx.fcitx5.android.engine.pinyin.nineSp
 import org.fcitx.fcitx5.android.input.KeyboardHarness
@@ -35,6 +38,9 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
+import org.fcitx.fcitx5.android.input.pet.PetActionStore
+import org.fcitx.fcitx5.android.input.pet.PetSpotStore
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
@@ -48,6 +54,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -1370,6 +1377,90 @@ class PopupOverridesFragmentTest {
             assertEquals(UserList(off = false, items = own("g14/qw"), first = First.Literal("q")), stored("g14/qw"))
             // the keyboards read it: its first is q now
             assertEquals("q", KeyListsCache.user.current[KeyId("g14/qw")]!!.let { (it.first as First.Literal).text })
+        }
+    }
+
+    @RunWith(RobolectricTestRunner::class)
+    @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
+    class PetActions : EditorDialog() {
+
+        private val decor get() = st.activity.window.decorView
+        private val actions get() = AppPrefs.getInstance().internal.petActions
+        private val spots get() = AppPrefs.getInstance().internal.petSpots
+
+        @Before
+        fun atOnce() = RasterPacks.atOnce()
+
+        @After
+        fun putBack() = RasterPacks.putBack()
+
+        private fun open(place: String?, set: PetActionStore = PetActionStore.Empty, spot: String = PetSpotStore.HEADER) {
+            prefs.set(actions, set.serialize())
+            prefs.set(spots, spot)
+            prefs.set(AppPrefs.getInstance().internal.keyLists, KeyLists.HEADER)
+            if (place != null) {
+                val pet = """<pet place="$place"><state name="idle" sheet="pet-idle.png"/></pet>"""
+                ThemeManager.setNormalModeTheme(RasterPacks.pack(pet, mapOf("pet-idle.png" to RasterPacks.png(16, 16, Color.RED)))[0])
+            }
+            st.activity
+            st.open(SettingsRoute.PopupOverrides)
+            KeyboardHarness.all(KeyboardHarness.all(decor).first { it.tag == "view:keys/board/pet" }).first { it.hasOnClickListeners() }.performClick()
+            st.idle()
+        }
+
+        private fun row(g: PetActionStore.Gesture): View = KeyboardHarness.all(decor).first { it.tag == PetActionsCard.ROW + g.id }
+
+        private fun pick(g: PetActionStore.Gesture, command: KeyCommand?) {
+            row(g).performClick()
+            st.idle()
+            val list = (ShadowDialog.getLatestDialog() as AlertDialog).listView
+            val i = (listOf<KeyCommand?>(null) + PetActionStore.OFFERED).indexOf(command)
+            list.performItemClick(list.adapter.getView(i, null, list), i, i.toLong())
+            st.idle()
+        }
+
+        @Test
+        fun theCardIsLastAndGreyedWhereNoPetStandsOnTheKeyboard() {
+            open(place = "keyboard")
+            val boards = KeyboardHarness.all(decor).mapNotNull { it.tag as? String }.filter { it.startsWith("view:keys/board/") }.toList()
+            assertEquals("view:keys/board/pet", boards.last())
+            PetActionStore.Gesture.entries.forEach { assertFalse(it.id, row(it).isEnabled) }
+            assertTrue(KeyboardHarness.all(decor).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.pet_actions_off) })
+        }
+
+        @Test
+        fun aGestureSetIsStoredAndShownAndPutBackByResetAllWithItsUndo() {
+            open(place = "above")
+            PetActionStore.Gesture.entries.forEach { assertTrue(it.id, row(it).isEnabled) }
+            pick(PetActionStore.Gesture.DOUBLE, KeyCommand.SelectAll)
+            assertEquals(KeyCommand.SelectAll, PetActionStore.parse(actions.getValue())[PetActionStore.Gesture.DOUBLE])
+            assertTrue(row(PetActionStore.Gesture.DOUBLE).contentDescription.toString().endsWith(st.s(KeyShortcutLooks.of(KeyCommand.SelectAll).label)))
+            val set = actions.getValue()
+            val item = menuItem(R.string.reset_all)
+            assertTrue(item.isEnabled)
+            item.javaClass.getMethod("invoke").invoke(item)
+            st.idle()
+            (ShadowDialog.getLatestDialog() as AlertDialog).ok()
+            assertTrue(PetActionStore.parse(actions.getValue()).isEmpty)
+            undo()
+            assertEquals(set, actions.getValue())
+            // back to 不做什么
+            pick(PetActionStore.Gesture.DOUBLE, null)
+            assertTrue(PetActionStore.parse(actions.getValue()).isEmpty)
+        }
+
+        @Test
+        fun theSpotsAreForgottenByTheirRowAndALaterVersionsAreNeverWritten() {
+            open(place = "above", spot = PetSpotStore.HEADER + "\nport-docked\t0.0\t0.5")
+            val reset = KeyboardHarness.all(decor).first { it.tag == PetActionsCard.RESET }
+            assertTrue(reset.isEnabled)
+            reset.performClick()
+            st.idle()
+            assertTrue(PetSpotStore.parse(spots.getValue()).isEmpty)
+            val later = "@9\ntap\tselect_all"
+            prefs.set(actions, later)
+            PetActionsCard.save(PetActionsCard.load().with(PetActionStore.Gesture.TAP, KeyCommand.Copy))
+            assertEquals(later, actions.getValue())
         }
     }
 
