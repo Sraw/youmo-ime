@@ -79,8 +79,7 @@ class PinyinSessionZhuyinTest {
     fun theNineKeysOfferTheSyllablesInZhuyin() {
         val keyboard = Keyboard(session(nine = true), nineKeys = true)
         val out = keyboard.type(nine("ㄋㄧㄏㄠ"))
-        // longer first: ㄇㄧㄠ and the like before ㄋㄧ
-        assertTrue(out.syllables.toString(), "ㄋㄧ" in out.syllables && out.syllables.first().length == 3)
+        assertEquals("ㄋㄧ", out.syllables.first())
         assertTrue(out.syllables.toString(), out.syllables.all { s -> s.all { it in ZhuyinKeys.SYMBOLS } })
         val mi = out.syllables.indexOf("ㄇㄧ")
         assertTrue(out.syllables.toString(), mi > 0)
