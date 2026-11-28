@@ -24,6 +24,7 @@ import org.fcitx.fcitx5.android.engine.user.DictionaryFile
 import org.fcitx.fcitx5.android.engine.user.WordLists
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -123,7 +124,12 @@ class TableRegistryTest : EnginesFixture() {
         // a start: the listed are coded on a queue not yet run, yet the lone code stops at once
         val queued = ArrayList<Runnable>()
         val lexicon = UserLexicon(userDir = files, onError = {}, additions = { null }, assets = assets, dropSessions = {})
-        val shared = wired({ queued += it }, assets, lexicon).let { it.shared(it.table(WUBI), WUBI) }
+        val registry = wired({ queued += it }, assets, lexicon)
+        val table = registry.table(WUBI)
+        val shared = registry.shared(table, WUBI)
+        // coded at a field's start, not on the key reaching the code
+        shared.prepare()
+        assertNotNull(table.added)
         assertEquals(emptyList<Pair<String, String>>(), shared.words("vbwq"))
         assertEquals(listOf("vbwq" to "好你"), shared.mine("vbwq"))
         lexicon.unAdd("好你")

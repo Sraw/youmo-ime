@@ -95,8 +95,10 @@ internal class TableRegistry(
         override fun blocked(text: String) = lexicon.isBlockedWord(text) || lexicon.gate().holds(text)
         override fun blockable(text: String) = text.codePointCount(0, text.length) >= 2 && assets.pinyinOf(text) != null
         override fun forget(text: String) = lexicon.forgetEverywhere(text)
+        // at a field's start, not on the key reaching a lone code: own() and added() code synchronously
         override fun prepare() {
             coded()
+            added()
             mergedNow()
         }
 

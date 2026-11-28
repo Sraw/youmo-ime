@@ -250,6 +250,27 @@ class SharedLexiconTest {
         }
     }
 
+    @Test
+    fun anImportedWordAtTwoReadingsPutInOnceInPinyinAndOnceInATableIsTheUsersAtPinyinsReading() {
+        val table = CodeTable.Builder()
+            .header("键码", "abcdefghijklmnopqrstuvwxy").header("码长", "4").rule("e2", "p11+p12+p21+p22")
+            .entry("wqiy", "你").entry("vbg", "好").entry("vbwq", "妁").entry("vbwq", "妃")
+            .build().toByteArray()
+        val load = { path: String ->
+            ByteBuffer.wrap(if (path == "${InputMethodCatalog.TABLE_DIR}/wbx.data") table else knownToPinyin()(path).array())
+        }
+        Engines(load, MemoryFiles(), warmUps = { it.run() }).use { engines ->
+            assertEquals(2, engines.importWords(sequenceOf("好你 hao'ne", "好你 hao'ni"), "a.txt").imported)
+            val p = engines.type(InputMethodCatalog.PINYIN, "haoni").candidates.indexOf("好你")
+            assertTrue(p >= 0)
+            assertEquals("好你", engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.PICK, p).commit)
+            val k = engines.type("engine-wubi", "vbwq").candidates.indexOf("好你")
+            assertTrue(k >= 0)
+            assertEquals("好你", engines.onEvent("engine-wubi", EngineEvent.PICK, k).commit)
+            assertEquals(listOf("hao ni"), engines.userWords(UserWord.Kind.LEARNED).filter { it.text == "好你" }.map { it.pinyin })
+        }
+    }
+
     // pinyin's word shown in a table is deleted in pinyin: the table offers to block it, never to delete it
     @Test
     fun aSharedWordIsNeverForgottenInATable() {

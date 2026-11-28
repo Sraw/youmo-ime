@@ -331,6 +331,20 @@ class TableHabitsTest {
     }
 
     @Test
+    fun withOrderByUseAPinyinEntryIsNoGuardTheTablesFirstIs() {
+        val table = dictionary("kkkla 呈", "kkkma 叫", "@kkka 卡", header = mapOf("拼音" to "@"))
+        val t = TableSession(table, TableOptions.WUBI_PINYIN.copy(autoSelect = false, autoSelectLength = 3), shared = SharedWords.NONE, language = learning(learner, habits))
+        val pick = { text: String ->
+            t.apply(Select(t.type("kkk").second.candidates.indexOf(text)))
+            t.type("kkk").second.candidates.also { t.apply(Reset) }
+        }
+        // the pinyin entry, shorter, is never first: the table's is, and a word picked once stays after it
+        assertEquals(listOf("呈", "卡", "叫"), t.type("kkk").second.candidates.also { t.apply(Reset) })
+        assertEquals(listOf("呈", "叫", "卡"), pick("叫"))
+        assertEquals(listOf("叫", "呈", "卡"), pick("叫"))
+    }
+
+    @Test
     fun withOrderByUseOffALongerCodesWordStaysWhereItsLengthPutsIt() {
         val pick = picking(orderByUse = false)
         pick("呈")

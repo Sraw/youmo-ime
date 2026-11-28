@@ -955,10 +955,11 @@ one it draws as the first (`HostEvent.Candidates.lead`).
 `SharedWords` gives every table the user's words from the other input methods, coded by its rules:
 those made, added, typed, and every word of an imported dictionary (owner, 2026-10-19), ranked after
 the table's own. A full code the table has one entry for, which commits itself, takes the user's own
-alone (D8, `SharedWords.mine`: made, typed, added by hand, coded at once apart from the listed ones,
-so no background coding decides whether the code commits; an import's word once committed twice, in
-pinyin or in a table, whose commit of it carries its imported reading and `Row.IMPORTED` for that alone,
-is typed): then it no longer commits itself, space or the next code's key committing the first. An import's
+alone (D8, `SharedWords.mine`: made, typed, added by hand, coded on the fcitx thread at a field's start
+apart from the listed ones, so no background coding decides whether the code commits; an import's word
+once committed twice, in pinyin or in a table, whose commit of it carries its imported reading, the one
+pending from pinyin if imported at several, and `Row.IMPORTED` for that alone, is typed: from then on
+pinyin ranks it as the user's word too, though no table commit counts among pinyin's uses): then it no longer commits itself, space or the next code's key committing the first. An import's
 or a merged dictionary's never: however big an import, a code typed blind keeps it (F2328 had 搜狗标准
 393k take 五笔's auto-commit on eval text from 22% to 9% before this). `TableRegistry.sameCode` tells the
 user lexicon of a word a table cannot type, a shorter code of it lone (blocked there or held back as rare not counted) and self-committing
