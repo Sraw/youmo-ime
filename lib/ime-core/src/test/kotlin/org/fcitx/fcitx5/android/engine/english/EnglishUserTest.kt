@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.engine.english
 
 import org.fcitx.fcitx5.android.engine.learn.FakeClock
 import org.fcitx.fcitx5.android.engine.learn.LearnLog
-import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnCommit
 import org.fcitx.fcitx5.android.engine.learn.LearnRecords
 import org.fcitx.fcitx5.android.engine.platform.MemoryFiles
@@ -173,16 +172,6 @@ class EnglishUserTest {
         assertFalse(user.undo(seq))
     }
 
-    // an undo takes back only a pair its commit counted, none in a field that learns none
-    @Test
-    fun anUndoOfAnUnpairedCommitLeavesThePairLearned() {
-        user.commit(null, "hello")
-        user.commit("hello", "world")
-        val seq = checkNotNull(user.commit("hello", "world", flags = Commit.UNPAIRED))
-        assertTrue(user.undo(seq))
-        assertEquals(setOf("world"), user.followers("hello"))
-    }
-
     @Test
     fun offNothingIsLearnedNorKnown() {
         val off = EnglishUser.OFF
@@ -195,11 +184,11 @@ class EnglishUserTest {
         assertEquals(0f, off.count("youmo"))
     }
 
-    // each word an EN_COMMIT: the word before it, the keys typed, how it came, the field's flags
+    // each word an EN_COMMIT: the word before it, the keys typed, how it came
     @Test
     fun eachWordCommittedIsAnEnglishCommitOfTheRecord() {
         val session = EnglishSession(data, user = user)
-        session.apply(Action.Context("I fed ", learnFlags = Commit.NO_PAIRS))
+        session.apply(Action.Context("I fed ", host = true))
         session.commit("teh")
         session.commit("cat")
         val shown = session.type("nad").candidates
@@ -212,8 +201,7 @@ class EnglishUserTest {
             ),
             recorded.map { Triple(it.prev, it.word, it.typed) to it.how },
         )
-        assertTrue(recorded.all { it.flags == Commit.NO_PAIRS })
-        assertEquals(emptySet<String>(), user.followers("the"))
+        assertEquals(setOf("cat"), user.followers("the"))
     }
 
     @Test

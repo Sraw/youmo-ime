@@ -579,7 +579,7 @@ class HostReplay(
         contextTold = c.before
         contextSaid = c.said
         val offers = engines.context(
-            im, c.before, learning = !policy.sensitive, cleared = c.cleared, learnFlags = c.learnFlags ?: 0,
+            im, c.before, learning = !policy.sensitive, cleared = c.cleared,
             started = c.started, after = c.after, selected = c.selected, said = c.said,
         )
         if (offers) recall = true

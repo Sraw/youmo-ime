@@ -241,7 +241,7 @@ class PinyinSessionZhuyinTest {
 
     private class LastCommit(private val inner: Habits) : Habits by inner {
         var last: LearnRecord.Commit? = null
-        override fun record(rows: List<Row>, takes: List<Take>, flags: Int) = inner.record(rows, takes, flags).also { last = it }
+        override fun record(rows: List<Row>, takes: List<Take>) = inner.record(rows, takes).also { last = it }
     }
 
     private fun kind(nine: Boolean) = if (nine) Kinds.ZHUYIN_NINE else Kinds.ZHUYIN_DACHEN

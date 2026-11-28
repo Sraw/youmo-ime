@@ -18,10 +18,10 @@ interface Habits {
     /** The typing day (打字日). */
     val today: Int
 
-    fun record(rows: List<Row>, takes: List<Take> = emptyList(), flags: Int = 0): Commit?
+    fun record(rows: List<Row>, takes: List<Take> = emptyList()): Commit?
 
     /** A 联想 pick ([rows]) continued with the whole phrase [continued]: a use of it whole. */
-    fun recordContinued(rows: List<Row>, flags: Int, continued: String): Commit?
+    fun recordContinued(rows: List<Row>, continued: String): Commit?
     fun pin(code: Code, text: String, reading: String, on: Boolean)
     fun forget(text: String)
 
@@ -115,8 +115,8 @@ interface Habits {
     object OFF : Habits {
         override val learns get() = false
         override val today get() = 0
-        override fun record(rows: List<Row>, takes: List<Take>, flags: Int): Commit? = null
-        override fun recordContinued(rows: List<Row>, flags: Int, continued: String): Commit? = null
+        override fun record(rows: List<Row>, takes: List<Take>): Commit? = null
+        override fun recordContinued(rows: List<Row>, continued: String): Commit? = null
         override fun pin(code: Code, text: String, reading: String, on: Boolean) = Unit
         override fun forget(text: String) = Unit
         override fun forgetPhrase(text: String) = Unit
@@ -168,8 +168,8 @@ class LogHabits(private val log: () -> LearnLog, private val onError: (IOExcepti
     override val today get() = state.day
     override val rewrites get() = guarded(0L) { log().rewrites }
 
-    override fun record(rows: List<Row>, takes: List<Take>, flags: Int) = guarded(null) { log().record(rows, takes, flags) }
-    override fun recordContinued(rows: List<Row>, flags: Int, continued: String) = guarded(null) { log().record(rows, flags = flags, continued = continued) }
+    override fun record(rows: List<Row>, takes: List<Take>) = guarded(null) { log().record(rows, takes) }
+    override fun recordContinued(rows: List<Row>, continued: String) = guarded(null) { log().record(rows, continued = continued) }
     override fun pin(code: Code, text: String, reading: String, on: Boolean) = guarded(Unit) { log().pin(code, text, reading, on) }
     override fun forget(text: String) = guarded(Unit) { log().forget(text) }
     override fun forgetPhrase(text: String) = guarded(Unit) { log().forgetPhrase(text) }

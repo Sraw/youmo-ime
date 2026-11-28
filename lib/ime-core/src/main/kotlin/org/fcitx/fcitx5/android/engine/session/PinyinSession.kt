@@ -237,7 +237,7 @@ class PinyinSession(
         }
         is Action.Context -> {
             recorder.told(action, learning)
-            takeContext(action.before, action.cleared).also { action.learnFlags?.let { recorder.learnFlags = it } }
+            takeContext(action.before, action.cleared)
         }
         is Action.Cursor -> moved { lastRead.places.inputAt(action.at, readFrom()) }
         is Action.Step -> moved { stepped(action) }
@@ -425,10 +425,6 @@ class PinyinSession(
 
     // the decoder's lattice holds the user's counts as they were
     override val rereads get() = true
-
-    override fun fieldFlags(flags: Int) {
-        recorder.learnFlags = flags
-    }
 
     override fun reread(): Snapshot? {
         if (input.isEmpty() && !predicting) return null

@@ -131,11 +131,11 @@ class LearnLog(
     }
 
     /** Appends and applies a commit of [rows] (and nine-key [takes]), stamped now; a commit too long for a record drops its level-3 rows first, then itself. Null if not kept. */
-    fun record(rows: List<Row>, takes: List<Take> = emptyList(), flags: Int = 0, continued: String = ""): Commit? {
+    fun record(rows: List<Row>, takes: List<Take> = emptyList(), continued: String = ""): Commit? {
         if (rows.isEmpty()) return null
         val stamp = LearnClock.stamp(clock, state, commit = true)
         // the take count is a byte: more than anyone takes in one commit; the first so many
-        var commit = Commit(state.nextSeq, stamp.minute, stamp.day, stamp.localDay, flags, rows, takes.take(MAX_TAKES), continued)
+        var commit = Commit(state.nextSeq, stamp.minute, stamp.day, stamp.localDay, 0, rows, takes.take(MAX_TAKES), continued)
         var bytes = encoded(commit)
         if (bytes == null) {
             commit = commit.copy(rows = rows.filter { it.flags and (Row.PICK or Row.WHOLE) != 0 })
@@ -254,9 +254,9 @@ class LearnLog(
      * in [EnCommit.how], stamped now: like [record]'s commits it makes a typing day and [undo] can take it
      * back. Null if too long to keep.
      */
-    fun recordEnglish(prev: String, word: String, typed: String, how: Int, flags: Int = 0): EnCommit? {
+    fun recordEnglish(prev: String, word: String, typed: String, how: Int): EnCommit? {
         val stamp = LearnClock.stamp(clock, state, commit = true)
-        val commit = EnCommit(state.nextSeq, stamp.minute, stamp.day, stamp.localDay, flags, prev, word, typed, how)
+        val commit = EnCommit(state.nextSeq, stamp.minute, stamp.day, stamp.localDay, 0, prev, word, typed, how)
         val newDay = newDay(commit.localDay)
         if (!write(commit)) return null
         remember(commit.seq, commit, emptyList(), newDay)

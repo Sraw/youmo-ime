@@ -177,6 +177,4 @@ internal class PinyinLookUp(
     override fun reread(): Snapshot? = pinyin.reread()
 
     override val rereads get() = pinyin.rereads
-
-    override fun fieldFlags(flags: Int) = pinyin.fieldFlags(flags)
 }

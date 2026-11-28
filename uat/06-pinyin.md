@@ -255,11 +255,11 @@
 - **预期**：开着时联想的第一个词画成首选的样子；空格后框里是「今天」加第一个联想词，后面没有空格；紧接着的那一下空格打出一个空格。关着时空格收起联想、打出一个空格。码表里一样；码表自动上屏后紧接的那一下空格不取联想词（JVM）。
 - **JVM**：ime-core `PinyinSpacePicksTest.aSpaceTakesTheFirstPredictionShownOnlyWithTheSwitchOn`（开、关、联想出现不到 0.3 秒三行；取过一次后下一下是空格）、`PinyinSpacePicksTest.aSpaceJustAfterATappedPredictionsNextRoundIsASpace`、`TableWordLearningTest.aSpaceJustAfterATappedPredictionsNextRoundIsASpace`（点联想词后新一轮出来不到 0.3 秒的空格仍是空格）、`TableWordLearningTest.aSpaceTakesThePredictionShownOnlyWithTheSwitchOn`、`noSpaceAfterASelfCommitTakesAPrediction`、`DropPredictionsTest.theBarLeadsWithWhatSpaceTakes`（候选栏画哪一个）、ime-eval `PinyinUatTest.aSpaceTakesThePredictionShownThenTypesASpace`（真数据，经键盘的空格）+ app `BarThemeTest.theBarDrawsAsFirstTheOneItIsToldLeads`；设备上跑。
 
-### PY-169 [P1] 搜索框也出联想，在那里打的不学进联想
+### PY-169 [P1] 搜索框和普通框一样出联想、一样学习
 - **前提**：B0。测试页的搜索框（`search`，回车是搜索）和普通文本框。
-- **操作**：在搜索框点 j i n t i a n，点空格；看候选栏（截图）。在搜索框里打「你好」后接着打「你」，打 4 次；回普通框打「你好」看联想；在普通框同样打 4 次，再回搜索框打「你好」。英文键盘同样（the 后面打 youmo）。
-- **预期**：搜索框里「今天」上屏后照样有联想；搜索框里打的 4 次之后，普通框「你好」后面没有因此多出「你」；普通框打过之后，搜索框里「你好」后面也有「你」。英文一样。
-- **JVM**：ime-core `EnginesLearningTest.aSearchFieldShowsPredictionButLearnsNoPair`、`EnginesTableTest.aSearchFieldShowsPredictionInATableButLearnsNoPair`、`EnginesUserTest.englishOffersNextWordsInASearchFieldButLearnsNoPair`；设备上只跑第一步（搜索框里有联想：输入框说自己是搜索框到不出联想这整条只有设备上走得到）。
+- **操作**：普通框打「你好」看联想；在搜索框点 j i n t i a n，点空格；看候选栏（截图）。在搜索框里打「你好」后接着打「你」，清空，共 4 次；回普通框打「你好」看联想（截图）。
+- **预期**：搜索框里「今天」上屏后照样有联想；搜索框里打的 4 次学进了联想：普通框「你好」后面多出「你」（开始时没有）。网址、邮箱、数字框也和普通框一样学（引擎不再分框；号码、网址、邮箱本身不学是按内容，见 PY 的不学的那几条和 `EnglishAddressTest`）。
+- **JVM**：引擎里没有按框的学习标记了，从输入框说自己是搜索框到学进联想这整条只有设备上走得到；设备上跑。
 
 ## 长按候选
 
@@ -745,7 +745,7 @@
 <!-- learning: U-73, U-87 -->
 - **前提**：B0。
 - **操作**：在无痕标签页（不学习的框）里整段上屏「你好呀亲爱的」3 次；回普通框整段上屏 1 次，打 n i 选「你」；再整段上屏 2 次；切到五笔，打 w q i y 选「你」。
-- **预期**：普通框只打过 1 次时「你」后面没有「好呀亲爱的」（无痕框里的不算）；五笔里「你」后面第一个是「好呀亲爱的」。网址、邮箱、数字框和搜索框的不学由单元测试 `PhrasesTest` 管（这几个框的标记是外层给的）。
+- **预期**：普通框只打过 1 次时「你」后面没有「好呀亲爱的」（无痕框里的不算）；五笔里「你」后面第一个是「好呀亲爱的」。网址、邮箱、数字框和搜索框和普通框一样学整段；整段里有数字、标点的不学由单元测试 `PhrasesTest` 管。
 - **JVM**：`PhraseUatTest.noPhraseWhereNothingIsLearnedAndOneInATable`；设备上不跑。
 
 ### PY-109 [P1] 注音全键盘（大千）：打声调，空格当一声，回车上屏注音

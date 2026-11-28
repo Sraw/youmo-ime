@@ -168,10 +168,6 @@ class HandwritingSession(
 
     override val rereads get() = true
 
-    override fun fieldFlags(flags: Int) {
-        predictions.learnFlags = flags
-    }
-
     private fun writtenOffers(index: Int): Set<Offer> {
         val text = sentences.getOrNull(index)?.let { lastCharacter(it.text) }
         if (text == null) return emptySet()
@@ -318,7 +314,7 @@ class HandwritingSession(
         val rows = KeyedRows.of(Kinds.HANDWRITING, picks, whole, predictions.wordBefore(), origin)
         val deleted = journal.pending
         val again = retype(deleted, each, chars, rows)
-        val commit = habits.record(rows + again?.match?.rows.orEmpty(), flags = predictions.learnFlags)
+        val commit = habits.record(rows + again?.match?.rows.orEmpty())
         retyped = again?.takeIf { it.skip > 0 && commit != null }?.let { Triple(deleted[it.match.typedAgain], it.skip, commit!!) }
         if (commit != null && each) {
             inked += commit to inks.map { it.reading.texts.toSet() }

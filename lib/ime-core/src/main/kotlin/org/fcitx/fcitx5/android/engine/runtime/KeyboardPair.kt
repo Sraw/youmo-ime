@@ -129,18 +129,17 @@ internal class KeyboardPair(
         before: String,
         learning: Boolean = true,
         cleared: Boolean = false,
-        learnFlags: Int = 0,
         started: Boolean = false,
         after: String? = null,
         selected: Boolean = false,
         offers: Boolean = true,
         said: Boolean = false,
     ): Boolean {
-        val fullOffers = madeFull?.context(before, learning, cleared, learnFlags, started, after, selected, offers && !keyedActive, said)
+        val fullOffers = madeFull?.context(before, learning, cleared, started, after, selected, offers && !keyedActive, said)
         var keyedOffers: Boolean? = null
-        for ((n, k) in made) k.context(before, learning, cleared, learnFlags, started, after, selected, offers && n == active, said).let { if (n == active) keyedOffers = it }
+        for ((n, k) in made) k.context(before, learning, cleared, started, after, selected, offers && n == active, said).let { if (n == active) keyedOffers = it }
         // a session made later starts from this field's text too, offering nothing for it
-        lastContext = { it.context(before, learning, cleared, learnFlags, started, after, selected, offers = false, said = said) }
+        lastContext = { it.context(before, learning, cleared, started, after, selected, offers = false, said = said) }
         return (if (keyedActive) keyedOffers else fullOffers) == true
     }
 

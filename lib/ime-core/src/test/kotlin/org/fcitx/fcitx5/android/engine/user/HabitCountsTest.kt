@@ -11,7 +11,6 @@ import org.fcitx.fcitx5.android.engine.data.syl
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.ImportedWords
 import org.fcitx.fcitx5.android.engine.learn.Kinds
-import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.LearnState
 import org.fcitx.fcitx5.android.engine.learn.Learner
 import org.fcitx.fcitx5.android.engine.learn.Row
@@ -170,16 +169,6 @@ class HabitCountsTest {
         assertEquals(mapOf("你好 了" to 4f), predicted())
         HabitCounts(model).rebuild(learner.log.state)
         assertEquals(mapOf("你好 了" to 4f), predicted())
-    }
-
-    // a URL's or e-mail's field learns no pair, a search field's none for 联想
-    @Test
-    fun aFieldThatLearnsNoPairsFeedsNoPrediction() {
-        for (flags in listOf(Commit.NO_PAIRS, Commit.NO_PREDICT)) repeat(3) {
-            learner.habits.record(listOf(row("le", "了", "le", prev = "你好")), flags = flags)
-        }
-        assertEquals(emptyMap<String, Float>(), predicted())
-        assertEquals(emptyMap<String, Float>(), pairs())
     }
 
     // 联想's counts too wait for a field to start on a new typing day, made then as anew

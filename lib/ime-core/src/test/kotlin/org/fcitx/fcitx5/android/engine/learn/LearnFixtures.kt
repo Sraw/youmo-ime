@@ -51,13 +51,11 @@ internal class RecordingHabits : Habits by Habits.OFF {
     val takes = ArrayList<List<Take>>()
     val pins = ArrayList<String>()
     val forgotten = ArrayList<String>()
-    val flags = ArrayList<Int>()
 
     override val learns get() = true
 
-    override fun record(rows: List<Row>, takes: List<Take>, flags: Int): LearnRecord.Commit? {
+    override fun record(rows: List<Row>, takes: List<Take>): LearnRecord.Commit? {
         commits += rows
-        this.flags += flags
         this.takes += takes
         return null
     }

@@ -69,14 +69,14 @@ class PredictionOrderTest {
     private fun texts(prev: String = "你", prev2: Int = NO_WORD) = offer(prev, prev2).candidates.map { it.text }
 
     // [text] picked after [after] with [first] shown first, as a session files it (CommitRecorder.prediction, Predictions.pick)
-    private fun picked(text: String, after: String, first: String, flags: Int = 0): Commit? =
-        learner.habits.record(listOf(PredictionOrder.row(text, after, first)), flags = flags)
+    private fun picked(text: String, after: String, first: String): Commit? =
+        learner.habits.record(listOf(PredictionOrder.row(text, after, first)))
 
     // a pick of [text] among those shown
-    private fun pick(text: String, after: String = "你", flags: Int = 0): Commit? {
+    private fun pick(text: String, after: String = "你"): Commit? {
         val shown = texts(after)
         assertTrue("$text among $shown", text in shown)
-        return picked(text, after, shown.first(), flags)
+        return picked(text, after, shown.first())
     }
 
     @Test
@@ -98,16 +98,6 @@ class PredictionOrderTest {
         assertEquals(listOf("啊", "好", "吗", "呀", "你们"), texts())
         val first = offer()
         assertEquals(Tier.FIRST_HERE, first.ranks.getValue(first.candidates[0]).tier)
-    }
-
-    @Test
-    fun aPickInASearchFieldRanksNothing() {
-        for (flags in listOf(Commit.NO_PREDICT, Commit.NO_PAIRS)) repeat(2) { pick("啊", flags = flags) }
-        assertEquals(listOf("好", "吗", "呀", "啊", "你们"), texts())
-        pick("啊")
-        val search = checkNotNull(pick("啊", flags = Commit.NO_PREDICT))
-        learner.log.undo(search.seq)
-        assertEquals(listOf("好", "啊", "吗", "呀", "你们"), texts())
     }
 
     @Test

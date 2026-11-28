@@ -70,7 +70,7 @@ class PinyinSessionUndoTest {
     // undo.txt: 给 | dl 打了 | ma 吗, three Backspaces, dianlema 点了吗: 打了 and 吗 not used, 点了 corrected to under dl
     @Test
     fun commitsDeletedAreTakenBackAndTheRetypeIsACorrection() {
-        session.apply(Context("给", learnFlags = 0))
+        session.apply(Context("给", host = true))
         session.pick("dl", "打了")
         session.pick("ma", "吗")
         assertEquals(1, uses("dl", "打了", "da le"))
@@ -79,18 +79,18 @@ class PinyinSessionUndoTest {
         assertEquals(0, uses("ma", "吗", "ma"))
         assertEquals("点了吗", session.pick("dianlema", "点了吗"))
         assertEquals(1, corrections("dl", "点了", "dian le"))
-        session.apply(Context("给", learnFlags = 0))
+        session.apply(Context("给", host = true))
         val shown = session.type("dl").candidates
         assertTrue(shown.toString(), shown.indexOf("点了") in 0 until shown.indexOf("打了"))
         session.apply(Select(shown.indexOf("点了")))
-        session.apply(Context("给", learnFlags = 0))
+        session.apply(Context("给", host = true))
         assertEquals("点了", session.type("dl").candidates.first())
     }
 
     // typed again with the same keys: only this commit's own pick, no second row
     @Test
     fun theSameKeysAgainAreThatCommitAlone() {
-        session.apply(Context("给", learnFlags = 0))
+        session.apply(Context("给", host = true))
         session.pick("dl", "打了")
         session.delete(2)
         session.pick("dl", "点了")
@@ -102,7 +102,7 @@ class PinyinSessionUndoTest {
     // the control for the guards below: 打了 deleted and 点了 typed again under other keys is a correction under dl
     @Test
     fun aRetypeUnderOtherKeysIsACorrection() {
-        session.apply(Context("给", learnFlags = 0))
+        session.apply(Context("给", host = true))
         session.pick("dl", "打了")
         session.delete(2)
         session.pick("dianle", "点了")
@@ -111,7 +111,7 @@ class PinyinSessionUndoTest {
 
     @Test
     fun aCommitDeletedInPartIsLearnedAsItWas() {
-        session.apply(Context("给", learnFlags = 0))
+        session.apply(Context("给", host = true))
         session.pick("dl", "打了")
         session.delete(1)
         assertEquals(1, uses("dl", "打了", "da le"))
@@ -122,9 +122,9 @@ class PinyinSessionUndoTest {
     // the field started again between: what it shows is no longer this session's commits
     @Test
     fun aFieldStartedAgainTakesNothingBack() {
-        session.apply(Context("给", learnFlags = 0))
+        session.apply(Context("给", host = true))
         session.pick("dl", "打了")
-        session.apply(Context("给打了", started = true, learnFlags = 0))
+        session.apply(Context("给打了", started = true, host = true))
         session.delete(2)
         assertEquals(1, uses("dl", "打了", "da le"))
     }
@@ -132,10 +132,10 @@ class PinyinSessionUndoTest {
     // the text after the commits read as the field started, else no edit among them is known
     @Test
     fun aCommitDeletedAmongOthersIsTakenBack() {
-        session.apply(Context("给", after = "", learnFlags = 0))
+        session.apply(Context("给", after = "", host = true))
         session.pick("dl", "打了")
         session.pick("ma", "吗")
-        session.apply(Context("给打了", after = "吗", learnFlags = 0))
+        session.apply(Context("给打了", after = "吗", host = true))
         session.delete(2)
         assertEquals(0, uses("dl", "打了", "da le"))
         assertEquals(1, uses("ma", "吗", "ma"))
@@ -144,7 +144,7 @@ class PinyinSessionUndoTest {
     // a commit past the tail, written yesterday and over an hour ago, stays learned
     @Test
     fun aCommitOfAnotherDayIsNotTakenBack() {
-        session.apply(Context("给", learnFlags = 0))
+        session.apply(Context("给", host = true))
         session.pick("dl", "打了")
         learner.clock.minutes(15 * 60)
         session.delete(2)
@@ -154,7 +154,7 @@ class PinyinSessionUndoTest {
     // m picked 吗 after 打了; dianlema typed again for both: 吗 now follows 点了, so it is no retype of that 吗
     @Test
     fun aRetypeAfterAnotherWordIsNoCorrectionThere() {
-        session.apply(Context("给", learnFlags = 0))
+        session.apply(Context("给", host = true))
         session.pick("dl", "打了")
         session.pick("m", "吗")
         session.delete(3)
@@ -172,12 +172,12 @@ class PinyinSessionUndoTest {
             data, PinyinSegmenter(), pageSize = 20, prediction = false, user = learner.model,
             learnTo = LearnTo(learner.habits, Kinds.FULL) { it.replace("點", "点") },
         )
-        traditional.apply(Context("给", after = "", learnFlags = 0))
+        traditional.apply(Context("给", after = "", host = true))
         traditional.pick("dianle", "点了")
         traditional.apply(Backspace)
-        traditional.apply(Context("给點", after = "", learnFlags = 0))
+        traditional.apply(Context("给點", after = "", host = true))
         traditional.apply(Backspace)
-        traditional.apply(Context("给", after = "", learnFlags = 0))
+        traditional.apply(Context("给", after = "", host = true))
         traditional.apply(Action.Ink(NO_PIECE))
         assertEquals(0, learner.habits.uses(Code(Kinds.FULL, "dianle"), Words.of("点了", "dian le")))
     }
@@ -185,12 +185,12 @@ class PinyinSessionUndoTest {
     // a Backspace may then delete what this session did not write
     @Test
     fun aBackspaceAfterTextNotWrittenHereTakesNothingBack() {
-        session.apply(Context("给", learnFlags = 0))
+        session.apply(Context("给", host = true))
         session.pick("dl", "打了")
         assertFalse(session.apply(Key(',')).handled)
         session.delete(3)
         assertEquals(1, uses("dl", "打了", "da le"))
-        session.apply(Context("给", learnFlags = 0))
+        session.apply(Context("给", host = true))
         session.pick("dl", "打了")
         // the input method left or a panel wrote: the field is not known till a context comes, so nothing is taken back
         session.apply(Action.Reset)
@@ -200,15 +200,15 @@ class PinyinSessionUndoTest {
 
     @Test
     fun aContextAfterEachBackspaceChecksIt() {
-        session.apply(Context("给", after = "", learnFlags = 0))
+        session.apply(Context("给", after = "", host = true))
         session.pick("dl", "打了")
         session.pick("ma", "吗")
         session.apply(Backspace)
-        session.apply(Context("给打了吗", after = "", learnFlags = 0))
+        session.apply(Context("给打了吗", after = "", host = true))
         assertEquals(1, uses("ma", "吗", "ma"))
         session.pick("ba", "吧")
         session.apply(Backspace)
-        session.apply(Context("给打了吗", after = "", learnFlags = 0))
+        session.apply(Context("给打了吗", after = "", host = true))
         session.apply(Action.Ink(NO_PIECE))
         assertEquals(0, uses("ba", "吧", "ba"))
     }
@@ -216,7 +216,7 @@ class PinyinSessionUndoTest {
     // the record took sixteen commits since, elsewhere: the commit is past taking back, and learned as it was
     @Test
     fun aCommitTheRecordNoLongerTakesBackStaysLearned() {
-        session.apply(Context("给", learnFlags = 0))
+        session.apply(Context("给", host = true))
         session.pick("dl", "打了")
         repeat(LearnLog.UNDOABLE) { learner.habits.record(listOf(row("ni", "你", "ni"))) }
         session.delete(2)
@@ -248,7 +248,7 @@ class PinyinSessionUndoTest {
                 )
                 rewrite.before(backups)
                 val session = PinyinSession(data, PinyinSegmenter(), pageSize = 20, prediction = false, user = learner.model, learnTo = learner.learnTo())
-                session.apply(Context("给", learnFlags = 0))
+                session.apply(Context("给", host = true))
                 session.pick("dl", "打了")
                 session.delete(2)
                 rewrite.run(LearningControl({ log }, learner.clock), backups)
@@ -262,7 +262,7 @@ class PinyinSessionUndoTest {
 
     @Test
     fun aCharacterLookedUpEndsTheRun() {
-        session.apply(Context("给", after = "", learnFlags = 0))
+        session.apply(Context("给", after = "", host = true))
         session.pick("dl", "打了")
         repeat(2) { assertFalse(session.apply(Backspace).handled) }
         session.follow("字")
@@ -278,7 +278,7 @@ class PinyinSessionUndoTest {
             data, T9Segmenter(abbreviations = false), spell = true, pageSize = 20, prediction = false, user = learner.model, learnTo = learner.learnTo(),
         )
         val nineKeys = Kinds.nineKeys(NineKeyLetters.STANDARD.tag())
-        t9.apply(Context("给", after = "", learnFlags = 0))
+        t9.apply(Context("给", after = "", host = true))
         t9.pick("3253", "打了")
         assertEquals(1, learner.habits.uses(Code(nineKeys, "3253"), Words.of("打了", "da le")))
         t9.delete(2)
@@ -291,11 +291,11 @@ class PinyinSessionUndoTest {
     @Test
     fun anotherKeyboardsCommitsAreNoDeletion() {
         val t9 = PinyinSession(data, T9Segmenter(abbreviations = false), spell = true, pageSize = 20, prediction = false, user = learner.model, learnTo = learner.learnTo())
-        for (s in listOf(session, t9)) s.apply(Context("", started = true, after = "", learnFlags = 0))
+        for (s in listOf(session, t9)) s.apply(Context("", started = true, after = "", host = true))
         session.pick("dl", "打了")
         session.pick("ma", "吗")
         t9.pick("22", "吧")
-        for (s in listOf(session, t9)) s.apply(Context("打了吗吧", after = "", learnFlags = 0))
+        for (s in listOf(session, t9)) s.apply(Context("打了吗吧", after = "", host = true))
         session.apply(Action.Ink(NO_PIECE))
         assertEquals(1, uses("dl", "打了", "da le"))
         assertEquals(1, uses("ma", "吗", "ma"))

@@ -35,7 +35,6 @@ import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmThreads
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Engines
-import org.fcitx.fcitx5.android.engine.runtime.FieldFlags
 import org.fcitx.fcitx5.android.engine.runtime.OwnKeysTurn
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Choice
@@ -136,9 +135,6 @@ class EngineBridge {
     // one thread for every engines made: a fresh one per commit would allocate the models' buffers anew each time
     private val contextReads = JvmThreads.single("engine-context")
 
-    // what the field's last context left out of learning, kept for engines made after it
-    private val fieldFlags = FieldFlags()
-
     /** Made when first used, and again after [close]; fcitx thread only. */
     val engines: Engines
         get() = made ?: Engines(
@@ -156,7 +152,6 @@ class EngineBridge {
             installFile = JvmFile(File(appContext.noBackupFilesDir, "learn.install")),
             appVersion = Const.versionName,
             legacyFiles = listOf(File(pinyinDir(), LIBIME_DICTIONARY), File(pinyinDir(), LIBIME_HISTORY)).map(::JvmFile),
-            fieldFlags = fieldFlags,
             // goes with the learning backups (LearnBackup.ADDRESSES)
             addresses = AddressStore::data,
             putAddresses = AddressStore::put,
@@ -531,20 +526,15 @@ class EngineBridge {
         learning: Boolean,
         im: String,
         cleared: Boolean = false,
-        learnFlags: Int = 0,
         started: Boolean = false,
         after: String? = null,
         selected: Boolean = false,
         said: Boolean = false,
     ): Boolean {
-        // none made: kept for those made next
-        val engines = made ?: run {
-            fieldFlags.value = learnFlags
-            return false
-        }
+        val engines = made ?: return false
         val offers = engines.context(
-            // named: eight flags in a row, two swapped would still compile
-            im, before, learning, cleared = cleared, learnFlags = learnFlags, started = started,
+            // named: seven flags in a row, two swapped would still compile
+            im, before, learning, cleared = cleared, started = started,
             after = after, selected = selected, said = said,
         )
         followed(im) { engines }

@@ -104,9 +104,6 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         return shown
     }
 
-    /** For a keyboard made after the field's context: [Session.fieldFlags]. */
-    fun fieldFlags(flags: Int) = session.fieldFlags(flags)
-
     /**
      * [before] the cursor, moved where the engine did not: what is typed next follows it. Nothing shown is dropped
      * (the service resets fcitx first). Comes before any key in a newly focused field. Returns whether the session
@@ -116,7 +113,6 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         before: String,
         learning: Boolean = true,
         cleared: Boolean = false,
-        learnFlags: Int = 0,
         started: Boolean = false,
         after: String? = null,
         selected: Boolean = false,
@@ -125,7 +121,9 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
     ): Boolean {
         if (shown.preedit.isNotEmpty() || shown.candidates.isNotEmpty()) return false
         session.learning = learning
-        shown = session.apply(Action.Context(before, cleared, learnFlags, started, after, selected, offers, said))
+        shown = session.apply(Action.Context(
+            before, cleared = cleared, host = true, started = started, after = after, selected = selected, offers = offers, said = said,
+        ))
         return shown.candidates.isNotEmpty()
     }
 

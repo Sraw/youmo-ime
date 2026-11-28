@@ -645,8 +645,18 @@ def py160(d):
     return f"开着：「{want}」，再一下空格加空格；关着：「{off}」"
 
 
-@case("PY-169", base="B0", visual=True)
+@case("PY-169", base="B0", mutates="learn", clean=True, visual=True)
 def py169(d):
+    def after_nihao():
+        d.type("nihao")
+        d.cands(want="你好")
+        d.pick("你好")
+        return d.cands()
+
+    before = after_nihao()
+    if "你" in before:
+        raise Blocked(f"普通框「你好」后本来就有「你」：{before[:6]}")
+    d.clear()
     d.open_page("search")
     d.type("jintian")
     d.cands(want="今天")
@@ -655,7 +665,18 @@ def py169(d):
     shown = d.cands()
     d.shot("kb", "搜索框里「今天」后的联想")
     check(shown, "搜索框里「今天」后没有联想")
-    return f"搜索框里「今天」后的联想 {shown[:3]}"
+    d.clear()
+    for _ in range(4):
+        after_nihao()
+        d.type("ni")
+        d.cands(want="你")
+        d.pick("你")
+        d.clear()
+    d.open_page("text")
+    learned = after_nihao()
+    d.shot("kb", "搜索框里打过 4 次后，普通框「你好」后的联想")
+    check("你" in learned, f"搜索框里打的没学进联想：普通框「你好」后 {learned[:6]}")
+    return f"搜索框「今天」后 {shown[:3]}；学过后普通框「你好」后 {learned[:4]}"
 
 @case("PY-166", base="B0")
 def py166(d):

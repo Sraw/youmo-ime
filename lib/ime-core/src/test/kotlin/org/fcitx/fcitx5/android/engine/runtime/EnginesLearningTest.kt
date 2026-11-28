@@ -13,7 +13,6 @@ import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.HabitRanker
 import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.LearnLog
-import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.backup.Backups
 import org.fcitx.fcitx5.android.engine.learn.backup.LearnBackup
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
@@ -578,33 +577,6 @@ class EnginesLearningTest : EnginesFixture() {
         engines.close()
     }
 
-    // 联想 shows there as anywhere; what is typed after it there pairs with nothing
-    @Test
-    fun aSearchFieldShowsPredictionButLearnsNoPair() {
-        val engines = engines()
-        engines.context(InputMethodCatalog.PINYIN, "", learnFlags = Commit.NO_PREDICT)
-        engines.type(InputMethodCatalog.PINYIN, "hao")
-        engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.CHAR, ' '.code)
-        assertTrue("拟" in engines.texts())
-        assertTrue("拟" in engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.CHAR, Keyboard.AGAIN).candidates)
-        fun afterNihao(flags: Int): List<String> {
-            engines.context(InputMethodCatalog.PINYIN, "", cleared = true, learnFlags = flags)
-            engines.type(InputMethodCatalog.PINYIN, "nihao")
-            assertEquals("你好", engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.CHAR, '1'.code + engines.texts().indexOf("你好")).commit)
-            return engines.texts()
-        }
-        fun niAfterNihao(flags: Int) = repeat(4) {
-            afterNihao(flags)
-            engines.type(InputMethodCatalog.PINYIN, "ni")
-            engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.CHAR, '1'.code + engines.texts().indexOf("你"))
-        }
-        niAfterNihao(Commit.NO_PREDICT)
-        assertFalse("你" in afterNihao(0))
-        niAfterNihao(0)
-        assertTrue("你" in afterNihao(Commit.NO_PREDICT))
-        engines.close()
-    }
-
     @Test
     fun onTheFourteenKeysALongPressActsOnWhatTheyShow() {
         val engines = engines()
@@ -637,7 +609,7 @@ class EnginesLearningTest : EnginesFixture() {
         repeat(2) {
             // a field whose text is known: what is deleted of a commit can be taken back
             engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.RESET, 0)
-            engines.context(InputMethodCatalog.PINYIN, "给", learnFlags = 0)
+            engines.context(InputMethodCatalog.PINYIN, "给")
             engines.type(InputMethodCatalog.PINYIN, ni)
             assertEquals("拟", engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.PICK, engines.texts().indexOf("拟")).commit)
             assertFalse(engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.BACKSPACE, 0).handled)

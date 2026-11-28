@@ -45,7 +45,8 @@ import java.io.ByteArrayOutputStream
 class LearnRecordsTest {
 
     private val commit = Commit(
-        7, 29_874_000, 3, 20_746, Commit.NO_PREDICT,
+        // an older build's search-field mark, read back as written though no build counts by it now
+        7, 29_874_000, 3, 20_746, 2,
         listOf(
             Row(Row.PICK or Row.CORRECTED, Code("t9:abc,def", "64"), "我", Words(listOf(word("你", "ni"), word("好", "hao"))), 'B', Row.NONE, "拟好"),
             row("zai", "再", "zai", prev = "你好"),
