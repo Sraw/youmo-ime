@@ -7,16 +7,20 @@ package org.fcitx.fcitx5.android.pack
 import org.fcitx.fcitx5.android.engine.rerank.Json
 import java.security.MessageDigest
 
-/** The two resource packs the APK does not carry; each owns asset paths, the same as the APK had them. Without the text pack the keyboard does not work. */
-enum class PackKind(val id: String, private val owned: List<String>) {
+/**
+ * The two resource packs the APK does not carry; each owns asset paths, the same as the APK had them. Without the text pack the keyboard does not work.
+ * [engine]: a manifest's engine when it names none, as packs before engines named none.
+ */
+enum class PackKind(val id: String, val engine: String, private val owned: List<String>) {
     TEXT(
+        "text",
         "text",
         listOf(
             "engine/pinyin.data", "engine/english.data", "engine/sentence-model", "engine/stroke.data",
             "engine/table/", "handwriting/",
         ),
     ),
-    VOICE("voice", listOf("voice/")),
+    VOICE("voice", "xasr", listOf("voice/")),
     ;
 
     fun owns(path: String): Boolean = owned.any { path.startsWith(it) }
@@ -29,8 +33,26 @@ enum class PackKind(val id: String, private val owned: List<String>) {
     }
 }
 
-/** [format]: a pack of another is not read; [minVersion]: the oldest accepted. Packs are versioned apart from the app. */
-data class PackRequirement(val format: Int, val minVersion: Int)
+/**
+ * [formats]: a pack of another is not read; [minVersion]: the oldest accepted of each engine this build runs, versions
+ * compared within an engine only; [engineFormats]: an engine's own formats within [formats], so one engine's next
+ * format is not taken as the other's. Packs are versioned apart from the app.
+ */
+data class PackRequirement(val formats: IntRange, val minVersion: Map<String, Int>, val engineFormats: Map<String, IntRange> = emptyMap()) {
+
+    fun formatsOf(engine: String): IntRange = engineFormats[engine] ?: formats
+
+    /** Of a newer format, or an engine this build does not know: the app needs updating, not the pack. */
+    fun needsNewerApp(manifest: PackManifest): Boolean = manifest.engine !in minVersion || manifest.format > formatsOf(manifest.engine).last
+
+    /** The oldest version of [manifest]'s engine taken; only asked of an engine this build knows. */
+    fun oldest(manifest: PackManifest): Int = minVersion.getValue(manifest.engine)
+
+    companion object {
+        /** One format, the slot's own engine. */
+        fun of(kind: PackKind, format: Int, minVersion: Int) = PackRequirement(format..format, mapOf(kind.engine to minVersion))
+    }
+}
 
 /**
  * A pack's `manifest.json`, its zip's first entry, signed by `manifest.sig` (Ed25519, the second). Every file is
@@ -40,7 +62,8 @@ data class PackRequirement(val format: Int, val minVersion: Int)
  * {"pack": "text", "version": 1, "format": 1, "key": "f780…",
  *  "files": [{"path": "engine/pinyin.data", "size": 163987720, "sha256": "…"}, …]}
  * ```
- * `key`: the signing key's SHA-256's first 16 hex digits, to say a pack was signed for another build.
+ * `key`: the signing key's SHA-256's first 16 hex digits, to say a pack was signed for another build. `engine`
+ * (optional): what runs its files, as two packs can fill one slot (voice: `xasr` or `fun`).
  */
 class PackManifest(
     val kind: PackKind,
@@ -48,6 +71,7 @@ class PackManifest(
     val format: Int,
     val files: List<Entry>,
     val key: String = "",
+    val engine: String = kind.engine,
 ) {
     class Entry(val path: String, val size: Long, val sha256: String)
 
@@ -62,7 +86,8 @@ class PackManifest(
     }
 
     fun sameAs(other: PackManifest) =
-        kind == other.kind && version == other.version && format == other.format && contentSha256 == other.contentSha256
+        kind == other.kind && engine == other.engine && version == other.version && format == other.format &&
+            contentSha256 == other.contentSha256
 
     companion object {
         const val NAME = "manifest.json"
@@ -73,6 +98,7 @@ class PackManifest(
         private const val MAX_FILES = 4096
         private val PATH = Regex("[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*")
         private val SHA256 = Regex("[0-9a-f]{64}")
+        private val ENGINE = Regex("[a-z0-9-]{1,32}")
 
         /** An [IllegalArgumentException] says what is wrong. */
         fun parse(bytes: ByteArray): PackManifest {
@@ -92,9 +118,11 @@ class PackManifest(
                 Entry(path, whole(file["size"], "$path's size"), sha)
             }
             require(entries.map { it.path }.toSet().size == entries.size) { "a file listed twice" }
+            val engine = json["engine"]?.let { requireNotNull(it as? String) { "bad engine" } } ?: kind.engine
+            require(ENGINE.matches(engine)) { "bad engine" }
             return PackManifest(
                 kind, small(json["version"], "version"), small(json["format"], "format"), entries,
-                json["key"] as? String ?: "",
+                json["key"] as? String ?: "", engine,
             )
         }
 

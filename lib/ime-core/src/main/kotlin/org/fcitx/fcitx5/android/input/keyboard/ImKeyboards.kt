@@ -42,6 +42,7 @@ object ImKeyboards {
         SHUANGPIN18,
         SHUANGPIN14,
         SHUANGPIN_NINE,
+        SHUANGPIN17,
         ZHUYIN_NINE,
         ZHUYIN_FULL,
         ENGLISH_NINE,
@@ -79,23 +80,33 @@ object ImKeyboards {
 
     private val ALL = listOf(ImKeyboard.FULL, ImKeyboard.KEYS18, ImKeyboard.KEYS14, ImKeyboard.NINE_KEYS)
 
-    /** None for a table. 双拼's 14 keys not under a [scheme] that types `;` (微软: ing), which no key of theirs has. */
+    /**
+     * None for a table, nor for 双拼 under a [scheme] with a keyboard of its own. 双拼's 14 keys not under a [scheme] that
+     * types `;` (微软: ing), which no key of theirs has.
+     */
     fun choices(im: String, scheme: ShuangpinScheme): List<ImKeyboard> = when (im) {
         // pinyin typed in zhuyin too: two keyboards of its own
         InputMethodCatalog.PINYIN -> ALL + ImKeyboard.ZHUYIN_NINE + ImKeyboard.ZHUYIN_FULL
-        InputMethodCatalog.SHUANGPIN -> if (has14(scheme)) ALL else ALL - ImKeyboard.KEYS14
+        InputMethodCatalog.SHUANGPIN -> when {
+            ownKeyboard(scheme) -> emptyList()
+            has14(scheme) -> ALL
+            else -> ALL - ImKeyboard.KEYS14
+        }
         InputMethodCatalog.ENGLISH -> listOf(ImKeyboard.FULL, ImKeyboard.NINE_KEYS)
         else -> emptyList()
     }
 
     fun has14(scheme: ShuangpinScheme): Boolean = !scheme.types(';')
 
+    /** 乱序17's keys are its own 17, no grouping of the 26: nothing else is offered under it, nor a user's layout. */
+    fun ownKeyboard(scheme: ShuangpinScheme): Boolean = scheme === ShuangpinScheme.LUAN17
+
     /**
      * Whether [im] may be typed on a user's [layout]: `letters` by every input method that chooses (a table if it
      * has the table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if its groups are the 14 or 18 keys'.
      */
     fun usable(im: String, layout: CustomChoice, scheme: ShuangpinScheme): Boolean {
-        if (!layout.drawn) return false
+        if (!layout.drawn || (im == InputMethodCatalog.SHUANGPIN && ownKeyboard(scheme))) return false
         val table = InputMethodCatalog.hasTableKeys(im)
         return when (layout.family) {
             LETTERS -> im in TYPED || (table && layout.tableExtras)
@@ -161,11 +172,16 @@ object ImKeyboards {
 
     /** Each slot that chose layout [id], once it is deleted: its base where the input method has it, else full. */
     fun afterDelete(chosen: Chosen, id: String, layout: CustomChoice?, scheme: ShuangpinScheme): Map<String, ImKeyboard> =
-        usedBy(chosen, id).associateWith { effective(imOf(it), baseOf(layout), scheme) }
+        usedBy(chosen, id).associateWith { slot ->
+            // 乱序17 offers nothing to judge by: the base as it is, judged by the scheme back
+            if (unjudged(slot, scheme)) baseOf(layout) else effective(imOf(slot), baseOf(layout), scheme)
+        }
 
     /** Each slot that chose layout [id] and cannot type on [layout] replacing it (a letter fewer, say): back as after a delete. */
     fun afterReplace(chosen: Chosen, id: String, layout: CustomChoice, scheme: ShuangpinScheme): Map<String, ImKeyboard> =
-        afterDelete(chosen, id, layout, scheme).filterKeys { !usable(imOf(it), layout, scheme) }
+        afterDelete(chosen, id, layout, scheme).filterKeys { !unjudged(it, scheme) && !usable(imOf(it), layout, scheme) }
+
+    private fun unjudged(slot: String, scheme: ShuangpinScheme) = slot == InputMethodCatalog.SHUANGPIN && ownKeyboard(scheme)
 
     /** The tables choose alike: any one stands for them. */
     fun imOf(slot: String): String = if (slot == TABLE) InputMethodCatalog.TABLES.keys.first() else slot
@@ -215,6 +231,7 @@ object ImKeyboards {
 
     /** In a [password] field English's the full keyboard whatever it chose. */
     fun layoutOf(im: String, chosen: Chosen, scheme: ShuangpinScheme, password: Boolean = false): Layout {
+        if (im == InputMethodCatalog.SHUANGPIN && ownKeyboard(scheme)) return Layout.SHUANGPIN17
         val custom = chosen.customOf(im)
         if (chosen.of(im) == ImKeyboard.CUSTOM && custom != null && effective(im, ImKeyboard.CUSTOM, scheme, custom) == ImKeyboard.CUSTOM) {
             return shown(im, chosen, scheme, password).layout

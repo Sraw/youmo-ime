@@ -137,9 +137,9 @@ class VoiceHoldUatTest {
         voice.heard("你好，")
         h.advance(100)
         assertEquals(0 to 3, composing())
-        voice.said += "世界。"
+        voice.said += "美丽的世界。"
         f.lift()
-        assertEquals("你好，世界。", text())
+        assertEquals("你好，美丽的世界。", text())
         assertEquals(-1 to -1, composing())
     }
 
@@ -236,9 +236,9 @@ class VoiceHoldUatTest {
             h.field.text.clear()
             if (restarted) h.restart()
             h.advance(100)
-            voice.said += "很好。"
+            voice.said += "很好我们走吧。"
             f.lift()
-            assertEquals("很好。", text())
+            assertEquals("很好我们走吧。", text())
             h.field.text.clear()
             h.advance(1000)
         }

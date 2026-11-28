@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.engine.runtime
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.Kinds
+import org.fcitx.fcitx5.android.engine.user.CharGate
 import org.fcitx.fcitx5.android.engine.user.DictionaryFile
 import org.fcitx.fcitx5.android.engine.user.RareGrid
 import org.fcitx.fcitx5.android.engine.user.UserModel
@@ -66,11 +67,19 @@ internal class LexiconFacade(
 
     fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>) = assets.voicePick(homophones, text, before, blocked)
 
-    /** Which of [texts] have a character 生僻字屏蔽 holds back now ([UserLexicon.gate]). */
-    fun rareHeld(texts: Collection<String>): Set<String> {
+    /** [EngineAssets.voiceAlike], less those the user blocked or 生僻字屏蔽 holds back. */
+    fun voiceAlike(text: String): List<String> = assets.voiceAlike(text).filterNot(lexicon::withheld)
+
+    /** Which of [texts] have a character 生僻字屏蔽 holds back now ([UserLexicon.gate]); [keep]: the same list will be asked again. */
+    fun rareHeld(texts: Collection<String>, keep: Boolean = false): Set<String> {
         val gate = lexicon.gate()
-        return if (gate.none) emptySet() else texts.filterTo(HashSet()) { gate.holds(it) }
+        if (gate.none) return emptySet()
+        heldOf?.let { (t, g, held) -> if (t === texts && g === gate) return held }
+        return texts.filterTo(HashSet()) { gate.holds(it) }.also { if (keep) heldOf = Triple(texts, gate, it) }
     }
+
+    // voice's 27 thousand recognizer characters, the same list at every talk's read of the user's words, which has 2 s
+    private var heldOf: Triple<Collection<String>, CharGate, Set<String>>? = null
 
     // the grid's share of the pack's data, walked once (the words page asks at each showing); a new pack comes with new engines
     private var pack: Pair<IntArray, Set<Int>>? = null

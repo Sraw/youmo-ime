@@ -17,6 +17,8 @@ class VoiceRerankTest {
         assertEquals("说好", VoiceRerank.bare("说：“好”！"))
         // a symbol is read, as Unicode has them: + is one, % punctuation
         assertEquals("1+15", VoiceRerank.bare("1+1，5%。"))
+        // nor the seam's mark (a format character, not punctuation): it is never typed
+        assertEquals("我们去公园", VoiceRerank.bare("我们去${VoiceMarks.SEAM}公园"))
     }
 
     @Test

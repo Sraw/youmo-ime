@@ -7,16 +7,15 @@ base
   fill rect(1560,22,1562,88) #ff90a4ae
 key candidate/0 kind=candidate a11y="幽默"
   bounds 0,0,273,110
-  shape rect(2,13,271,97 r=22,22,22,22)
+  shape rect(0,0,273,110)
   hit rect(0,0,273,110)
   anchor 136.5,55 up 0,-1
   text label="幽默"
   normal
-    fill rect(2,13,271,97 r=22,22,22,22) #475cb5ab
     text "• " 44,75.63 system 700 55 #ffe53935
     text "幽默" 113.3,75.63 system 700 55 #ff37474f
   pressed
-    +3 fill rect(2,13,271,97 r=22,22,22,22) #1f000000
+    +2 fill rect(0,0,273,110) #1f000000
 key candidate/1 kind=candidate a11y="输入法"
   bounds 275,0,606,110
   shape rect(275,0,606,110)

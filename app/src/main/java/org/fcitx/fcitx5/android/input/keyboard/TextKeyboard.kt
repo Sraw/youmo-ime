@@ -50,7 +50,9 @@ class TextKeyboard(
     theme: Theme,
     /** `id@stamp` ([customLayout]); null for the app's. */
     private val custom: String? = null,
-) : BaseKeyboard(context, theme, KeyNames.QWERTY), AutoCapsKeys, TypingKeys {
+    /** The app's board drawn where [custom] is null: qwerty, or [LUAN17] (双拼 乱序17's, its theme styles by its own board). */
+    private val board: String = LAYOUT,
+) : BaseKeyboard(context, theme, board), AutoCapsKeys, TypingKeys {
 
     // split, 双拼's ing is L's long press, and a table's code key has a key of its own
     private val isSplit = splits(context)
@@ -60,7 +62,11 @@ class TextKeyboard(
     companion object {
         const val Name = "Text"
 
-        private const val LAYOUT = "qwerty"
+        const val NameLuan17 = "TextLuan17"
+
+        private const val LAYOUT = KeyNames.QWERTY
+
+        const val LUAN17 = "luan17"
 
         // qwerty.xml's 分词 in Shift's place while pinyin is typed
         private const val SEPARATOR_KEY = "apostrophe"
@@ -372,7 +378,8 @@ class TextKeyboard(
         // a table's state comes with its first answer
         showTable(EngineState.tableKeyboard.value)
         showSemicolonKey()
-        glides = InputMethodCatalog.glides(ime.uniqueName)
+        // 乱序17's 17 keys are no letters a path reads
+        glides = InputMethodCatalog.glides(ime.uniqueName) && board == LAYOUT
         if (capsState != CapsState.None) {
             switchCapsState()
         }
@@ -449,7 +456,7 @@ class TextKeyboard(
     init {
         // hidden until an input method says it types on it: shown, every A row had an 11th key at a cold start
         showSemicolonKey()
-        drawKeysWithScene(custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, LAYOUT))
+        drawKeysWithScene(custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, board))
     }
 }
 

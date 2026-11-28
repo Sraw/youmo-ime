@@ -27,11 +27,13 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardHeightCap
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
+import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
 import org.fcitx.fcitx5.android.input.keyboard.forgetTheTestsLayouts
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.MarkFate
 import org.fcitx.fcitx5.android.scene.engine.FixedMeasurer
 import org.fcitx.fcitx5.android.scene.engine.MarkContent
@@ -103,6 +105,14 @@ class SwipeFatesTest {
     }
 
     // 空 draws nothing: no fate, no note
+    // its keys are full/*, but its board is its own
+    @Test
+    fun luan17sBoardIsNamedItsOwnNotTheFullKeyboard() {
+        val ctx = RuntimeEnvironment.getApplication()
+        assertEquals(ctx.getString(R.string.shuangpin_luan17), SwipeFates.boardName(ctx, TextKeyboard.LUAN17))
+        assertEquals(ctx.getString(R.string.shortcut_page_full), SwipeFates.boardName(ctx, KeyNames.QWERTY))
+    }
+
     @Test
     fun aWaySetEmptyIsNotNoted() {
         setBackspace()

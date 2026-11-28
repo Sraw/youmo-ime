@@ -22,10 +22,10 @@ sealed class PackStatus {
 
     class Ready(val manifest: PackManifest) : PackStatus()
 
-    /** This APK cannot use it: a pack of [needed]'s format, at least its version, wanted. */
+    /** This APK cannot use it: a pack of [needed]'s formats, at least its engine's version, wanted. */
     class NeedsUpdate(val manifest: PackManifest, val needed: PackRequirement) : PackStatus()
 
-    /** Of a newer format than this APK reads: the app needs updating, not the pack. */
+    /** Of a newer format or another engine than this APK reads: the app needs updating, not the pack. */
     class NeedsNewerApp(val manifest: PackManifest, val needed: PackRequirement) : PackStatus()
 
     /** Its files no longer match [manifest]: marked in its generation, not used until imported again. */
@@ -56,6 +56,30 @@ sealed class Refusal {
     class NoSpace(val need: Long, val free: Long) : Refusal()
 
     class Unreadable(val detail: String) : Refusal()
+
+    /** A pack this build reads but this phone cannot run ([EngineSupport]); refused before anything is copied or replaced. */
+    class Unsupported(val manifest: PackManifest, val reason: Reason) : Refusal() {
+        /** [RUNTIME]: this APK cannot load the engine's native code (none in an x86_64 build), whatever the phone. */
+        enum class Reason { CPU, MEMORY, RUNTIME }
+    }
+}
+
+/** Whether this phone runs a pack's engine: null if it does, else why not. */
+fun interface EngineSupport {
+    fun refusal(engine: String): Refusal.Unsupported.Reason?
+
+    companion object {
+        /** Fun-ASR-Nano: the enhanced voice pack's engine. */
+        const val FUN = "fun"
+    }
+}
+
+/**
+ * What importing a pack would replace. [crossEngine]: another engine in the same slot, whose versions are not compared;
+ * [older]: the same engine at a lower version. The user is asked if either holds.
+ */
+class Replacing(val installed: PackManifest, val crossEngine: Boolean, val older: Boolean) {
+    val asks: Boolean get() = crossEngine || older
 }
 
 sealed class ImportResult {
@@ -65,7 +89,7 @@ sealed class ImportResult {
 
     class Refused(val why: Refusal) : ImportResult()
 
-    /** Kept as the user asked: nothing copied. */
+    /** Kept as the user asked (a newer one, or another engine's): nothing copied. */
     class KeptNewer(val manifest: PackManifest, val installed: PackManifest) : ImportResult()
 }
 
@@ -86,6 +110,7 @@ class PackShelf(
     private val afterRead: (PackKind) -> Unit = {},
     // a test's hook: a file in use opened to be read through (one failing as a disk does)
     private val openFile: (File) -> InputStream = { it.inputStream() },
+    private val support: EngineSupport = EngineSupport { null },
     private val syncDir: (File) -> Unit = ::syncDirectory,
 ) {
     init {
@@ -280,13 +305,21 @@ class PackShelf(
     private fun judge(manifest: PackManifest): PackStatus {
         val needed = requirements.getValue(manifest.kind)
         return when {
-            manifest.format > needed.format -> PackStatus.NeedsNewerApp(manifest, needed)
-            manifest.format < needed.format || manifest.version < needed.minVersion -> PackStatus.NeedsUpdate(manifest, needed)
+            needed.needsNewerApp(manifest) -> PackStatus.NeedsNewerApp(manifest, needed)
+            manifest.format < needed.formatsOf(manifest.engine).first || manifest.version < needed.oldest(manifest) -> PackStatus.NeedsUpdate(manifest, needed)
             else -> PackStatus.Ready(manifest)
         }
     }
 
     fun usable(manifest: PackManifest): Boolean = judge(manifest) is PackStatus.Ready
+
+    /** Null where nothing would be replaced, or [import] would refuse [manifest] (nothing to ask about). */
+    fun replacing(manifest: PackManifest): Replacing? {
+        if (!usable(manifest) || support.refusal(manifest.engine) != null) return null
+        val installed = installed(manifest.kind)?.takeUnless { it.sameAs(manifest) } ?: return null
+        val crossEngine = installed.engine != manifest.engine
+        return Replacing(installed, crossEngine, !crossEngine && manifest.version < installed.version)
+    }
 
     private fun signed(manifest: ByteArray, signature: ByteArray) = trusted.any { Ed25519.verify(it, manifest, signature) }
 
@@ -355,6 +388,7 @@ class PackShelf(
         }
         val status = judge(manifest)
         if (status !is PackStatus.Ready) refuse(Refusal.Incompatible(manifest, requirements.getValue(manifest.kind)))
+        support.refusal(manifest.engine)?.let { refuse(Refusal.Unsupported(manifest, it)) }
         val before = state.getValue(manifest.kind).status
         val installed = installed(manifest.kind)
         // the same pack: nothing copied if its files still hash right; else (or unreadable) copied anew to mend it

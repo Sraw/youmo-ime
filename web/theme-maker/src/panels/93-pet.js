@@ -8,13 +8,18 @@
   const STATES = [
     ['idle', '平时（必须有）'], ['typing', '按字母、数字、符号'], ['delete', '退格'], ['enter', '回车'], ['space', '空格'],
     ['sleep', '睡着（30 秒没按键）'], ['wake', '醒来（睡着时按了键）'],
+    ['tap', '被点了（点、双击、划它时）'], ['drag', '被拖着（长按拖它时；没有就停在当时那一帧）'],
   ];
   const NAMES = STATES.map((s) => s[0]);
+  // touched only standing above: elsewhere offered no row, one there already shown to be taken out
+  const ABOVE_ONLY = ['tap', 'drag'];
   const RESTING = ['idle', 'sleep'];
   // PetMachine's: asleep this long after the last key, a looping sleep this many rounds before it stops
   const SLEEP_MS = 30000;
   const SLEEP_ROUNDS = 3;
   const ALIGNS = [['top-end', '右上'], ['top-start', '左上'], ['bottom-end', '右下'], ['bottom-start', '左下']];
+  const SIDES = [['top-end', '右边'], ['top-start', '左边']];
+  const PLACES = [['keyboard', '键盘的角上'], ['bar-end', '候选栏右边'], ['above', '站在键盘上面（探到 App 上）']];
 
   const get = (attrs, k) => (attrs.find((a) => a[0] === k) || [])[1];
   // in its place where it was, at the end where new; null takes it out
@@ -157,6 +162,13 @@
       let attrs = put(pet.attrs, attr, value);
       // the corner's: the reader warns of each at the bar's end, and the panel hides them there
       if (attr === 'place' && value === 'bar-end') for (const k of ['align', 'offset-x', 'offset-y']) attrs = put(attrs, k, null);
+      // above, it stands on the top edge and offset-y sinks it into the bar: a bottom corner or an upward offset the reader warns of
+      if (attr === 'place' && value === 'above') {
+        const align = get(attrs, 'align');
+        if (align && align.startsWith('bottom-')) attrs = put(attrs, 'align', align === 'bottom-start' ? 'top-start' : null);
+        const y = get(attrs, 'offset-y');
+        if (y != null && !(parseFloat(y) > 0)) attrs = put(attrs, 'offset-y', null);
+      }
       return panels.next(d, write(d.xml, { attrs, states: pet.states }));
     },
 
@@ -293,7 +305,7 @@
     const d = api.doc();
     const lim = api.limits().pet;
     release(d.files);
-    el.append(h('p', { className: 'muted', textContent: '主题可以带一只小宠物，待在键盘角上或候选栏右边：按字母、退格、回车、空格时各做一个小动作，30 秒不按会睡着。' +
+    el.append(h('p', { className: 'muted', textContent: '主题可以带一只小宠物，待在键盘角上、候选栏右边，或站在键盘上沿探到 App 上：按字母、退格、回车、空格时各做一个小动作，30 秒不按会睡着。' +
       '每个动作一张图，帧从左到右、从上到下排，每帧一样大（PNG 或静态 WebP，单张不超过 ' + lim.sheetBytes / 1024 + ' KB、边长 ' + lim.sheetSide +
       ' px，每帧不超过 ' + lim.frameSide + ' px，所有帧合计不超过 ' + lim.totalFrames + ' 帧）。没给的动作就不动。App 里由「键盘动效」开关管：关着时只显示「平时」的第一帧。键盘预览上不画宠物。' }));
     const pet = read(d.xml);
@@ -310,7 +322,16 @@
     const place = get(pet.attrs, 'place') || 'keyboard';
     const dp = (k) => (get(pet.attrs, k) != null ? parseFloat(get(pet.attrs, k)) : null);
     const len = (k) => (v) => api.apply((x) => ops.set(x, k, v == null ? null : v + 'dp'));
-    el.append(row('位置', select([['keyboard', '键盘的角上'], ['bar-end', '候选栏右边']], place, (v) => api.apply((x) => ops.set(x, 'place', v === 'keyboard' ? null : v)))));
+    el.append(row('位置', select(PLACES, place, (v) => api.apply((x) => ops.set(x, 'place', v === 'keyboard' ? null : v)))));
+    if (place === 'above') {
+      el.append(h('p', { className: 'muted', textContent: '站在键盘上面：宠物的脚踩在键盘上沿，身子探到 App 上；画出来的地方才挡手指，透明处点得到下面的 App，' +
+        '光标走到它身后时它会变淡、手指也穿过去。用的人可以长按把它拖到别处；点它、双击、划它做什么在 App 设置里定，不归主题管。' +
+        '上面放不下（高度不到宠物的 ' + lim.roomTimes + ' 倍，横屏多半如此）或用的人关了这项，就待在候选栏右边。要 App 0.7.0 或更新。' }));
+      const side = get(pet.attrs, 'align') === 'top-start' ? 'top-start' : 'top-end';
+      el.append(row('哪一边', select(SIDES, side, (v) => api.apply((x) => ops.set(x, 'align', v === 'top-end' ? null : v)))));
+      el.append(row('往里挪', number(dp('offset-x'), len('offset-x'), { min: 0, max: lim.offsetDp, step: 1, unit: 'dp' })));
+      el.append(row('往下沉', number(dp('offset-y'), len('offset-y'), { min: 0, max: lim.sinkDp, step: 1, unit: 'dp（沉进候选栏的一头，栏会让出位置）' })));
+    }
     if (place === 'keyboard') {
       el.append(row('哪个角', select(ALIGNS, get(pet.attrs, 'align') || 'top-end', (v) => api.apply((x) => ops.set(x, 'align', v === 'top-end' ? null : v)))));
       el.append(row('往里挪', number(dp('offset-x'), len('offset-x'), { min: -lim.offsetDp, max: lim.offsetDp, step: 1, unit: 'dp 横' }),
@@ -325,10 +346,13 @@
     const problems = petProblems(api.lib, lim, { warnings: [] }, d);
     for (const [name, label] of STATES) {
       const s = stateOf(pet, name);
+      const aboveOnly = place !== 'above' && ABOVE_ONLY.includes(name);
+      if (aboveOnly && !s) continue;
       const file = s && get(s, 'sheet');
       const bad = file && problems.find((p) => p.message.includes(' ' + file) && p.message.includes(' ' + name + ' '));
       const status = !s ? '没有' : !d.files[file] ? file + '：缺少文件' : bad ? bad.message : file + '：' + numbers(s, lim).frames + ' 帧';
-      el.append(row(label, h('span', { className: bad || (s && !d.files[file]) ? 'bad' : 'muted', textContent: status }),
+      const said = aboveOnly ? status + '（只有站在键盘上面的宠物会播）' : status;
+      el.append(row(label, h('span', { className: bad || (s && !d.files[file]) ? 'bad' : 'muted', textContent: said }),
         h('button', { type: 'button', textContent: '选帧图…', on: { click: () => pick(name) } }),
         s ? h('button', { type: 'button', textContent: '播放', on: { click: () => play(canvas, api, lim, name) } }) : null,
         s ? h('button', { type: 'button', textContent: '去掉', on: { click: () => api.apply((x) => ops.remove(x, name)) } }) : null));

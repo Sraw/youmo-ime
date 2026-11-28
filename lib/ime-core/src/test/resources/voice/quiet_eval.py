@@ -15,7 +15,8 @@ Sets (voice-eval's sets, VOICE_EVAL; the UAT's clips, dev/uat-out/voice-clips): 
 ascend (0-39, Chinese with English), en (Kokoro's English phrases, voices 0-2, made by en_clips()),
 q44 (VO-24's clips), pre2 (2 s of room, then sp), merge (1 s of room, then sp: speech within the
 endpoint's 1.2 s of what the room was heard as), onset (speech from the first sample), and noise
-alone: white, pink, zeroes, FSD50K room/household/keyboard/traffic (at their level, and 30 dB down).
+alone: white, pink, zeroes, and every FSD50K clip of sets/noise, room/household/keyboard/traffic and the short
+ones (cough, sneeze, throat, breathing, door-knock; fan-hum, music), at their level and 30 dB down.
 L: the speech's 3rd loudest window (dBFS); R: the room's level.
 
     python3 quiet_eval.py run out.jsonl     (P=8 processes; some 20 minutes)
@@ -30,12 +31,14 @@ HOME = os.path.expanduser('~')
 EVAL = os.environ.get('VOICE_EVAL', f'{HOME}/workspace/voice-eval')
 sys.path.insert(0, f'{EVAL}/tailquiet')
 MODELS = os.environ.get('VOICE_MODELS', f'{HOME}/workspace/models/youmo-voice-060')
-VADM = os.environ.get('VOICE_VAD', f'{HOME}/workspace/youmo-ime/.gradle/engine-downloads/voice/silero_vad.onnx')
+# the APK's v5; the spec's table is 0.6's, the pack's v4 (VOICE_VAD=.../engine-downloads/voice/silero_vad.onnx)
+VADM = os.environ.get('VOICE_VAD', f'{HOME}/workspace/youmo-ime/.gradle/engine-downloads/silero_vad_v5.onnx')
 CLIPS = f'{HOME}/workspace/youmo-ime/dev/uat-out/voice-clips'
 EN = os.environ.get('VOICE_QUIET_EN', os.path.join(CLIPS, 'en-short'))
 SR, W = 16000, 512
 TAIL = SR * 242 // 100
 LOUD, RISE, SHORT = -50.0, 8.0, 12
+MIN_SPEECH = float(os.environ.get('VOICE_MIN_SPEECH', '0.16'))  # VoiceQuiet.MIN_SPEECH_S; the spec's table is 0.6's, 0.25
 RULES = ['base', 'r1', 'a', 'b2', 'h2', 'h3', 'h4']
 # the app's hotwords (the pack's 78 thousand, score 1.5) and bpe vocabulary: they change what the room is heard as
 ASSETS = os.environ.get('VOICE_ASSETS', f'{HOME}/workspace/youmo-ime/app/build/generated/voice-assets/voice')
@@ -60,7 +63,7 @@ def init():
 
 def vad(thr):
     c = so.VadModelConfig(); s = c.silero_vad
-    s.model = VADM; s.threshold = thr; s.min_silence_duration = 0.25; s.min_speech_duration = 0.25; s.window_size = W
+    s.model = VADM; s.threshold = thr; s.min_silence_duration = 0.25; s.min_speech_duration = MIN_SPEECH; s.window_size = W
     c.sample_rate = SR; c.num_threads = 1
     return so.VoiceActivityDetector(c, buffer_size_in_seconds=60)
 
@@ -274,10 +277,10 @@ def jobs():
         for kind in ('white', 'pink'):
             for _ in range(8): add(set=f'noise-{kind}', kind=kind, R=R)
     for _ in range(4): add(set='noise-zero', R=None)
-    for cat in ('room', 'household', 'keyboard', 'traffic'):
-        for w in sorted(glob.glob(f'{EVAL}/sets/noise/{cat}-*.wav'))[:15]:
-            add(set=f'fsd-{cat}', wav=w, R=-66)
-            add(set=f'fsd30-{cat}', wav=w, att=30, R=-66)
+    for w in sorted(glob.glob(f'{EVAL}/sets/noise/*.wav')):
+        cat = os.path.basename(w).rsplit('-', 1)[0]
+        add(set=f'fsd-{cat}', wav=w, R=-66)
+        add(set=f'fsd30-{cat}', wav=w, att=30, R=-66)
     return js
 
 

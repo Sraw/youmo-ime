@@ -14,6 +14,9 @@
 # sherpa-onnx's JNI (voice input, lib/sherpa-onnx) reads its config classes' fields by name
 -keep class com.k2fsa.sherpa.onnx.** { *; }
 
+# Fun-ASR's JNI (lib/funasr) makes its results through this constructor
+-keep class org.fcitx.fcitx5.android.funasr.FunAsr$Result { <init>(...); }
+
 # Keep dependency magic
 -keep class ** extends org.mechdancer.dependency.Component {
     int hashCode();

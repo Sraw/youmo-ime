@@ -74,6 +74,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.pet.PetHost
+import org.fcitx.fcitx5.android.input.pet.PetSpotStore
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.keyboard.SplitDock
 import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
@@ -374,6 +375,9 @@ class InputView(
     }
 
     private val codeStrip: FloatingCodeStrip?
+    private val pet: PetHost?
+    // the status bar and a cutout over the top of the window, where a pet standing above stops
+    private var roomInset = 0
     private val boardMover by lazy { BoardMover(keyboardView, listOf(windowManager.view) + boardFollowers) }
 
     init {
@@ -469,8 +473,8 @@ class InputView(
             })
         }
 
-        PetHost.of(context, theme, windowManager.view, kawaiiBar.view)?.let { pet ->
-            overKeys(pet.view, underBar = false)
+        pet = PetHost.of(context, theme, windowManager.view, kawaiiBar.view, PetSpotStore.Where(floatingController.screenBuilt.landscape, floating))?.also { pet ->
+            if (!pet.above) overKeys(pet.view, underBar = false)
             scope += pet
             commonKeyActionListener.pet = pet::onKey
         }
@@ -486,6 +490,8 @@ class InputView(
             bottomOfParent()
         })
         floatingController.setUp(keyboardView, ::updateKeyboardSize)
+        // over the app, under the code strip and the popups; unconstrained, at the top left, moved by its translation
+        abovePet?.let { add(it.view, lParams(wrapContent, wrapContent)) }
         if (codeFloats) preedit.onShown = ::showCodeStrip
         codeStrip = if (!codeFloats) null else FloatingCodeStrip(context, theme, preedit.ui.root).also {
             add(it, lParams(wrapContent, dp(KawaiiBarComponent.stripHeight(fcitx.runImmediately { inputMethodEntryCached }.uniqueName))) {
@@ -646,11 +652,9 @@ class InputView(
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
         val navBar = getNavBarBottomInset(insets)
-        if (floating) floatingController.insets(
-            floatingBottomInset(insets),
-            WindowInsetsCompat.toWindowInsetsCompat(insets)
-                .getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()).top,
-        )
+        roomInset = WindowInsetsCompat.toWindowInsetsCompat(insets)
+            .getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()).top
+        if (floating) floatingController.insets(floatingBottomInset(insets), roomInset)
         bottomPaddingSpace.updateLayoutParams<LayoutParams> {
             // 贴底: no room for the bar, for ROMs whose hidden gesture line still takes it
             bottomMargin = if (floating || KeyboardArea.bottomFlush()) 0 else navBar
@@ -668,25 +672,22 @@ class InputView(
 
     fun floatingRegion(out: Rect): Boolean = floatingController.region(out)
 
-    fun codeStripRegion(out: Rect): Boolean {
-        val strip = codeStrip ?: return false
-        if (strip.visibility != VISIBLE || !strip.isLaidOut) return false
-        strip.getLocationInWindow(stripAt)
-        out.set(stripAt[0], stripAt[1], stripAt[0] + strip.width, stripAt[1] + strip.height)
-        return true
-    }
+    fun codeStripRegion(out: Rect): Boolean = codeStrip?.regionInWindow(out) == true
 
-    private val stripAt = IntArray(2)
     private val barAt = IntArray(2)
     private val keyboardAt = IntArray(2)
     private val viewAt = IntArray(2)
 
     // each frame, outside the board's top-left as drawn; hidden while a floating keyboard is dragged or
-    // scaled, where following it would shake
+    // scaled, where following it would shake. The pet first: the strip goes beside it
     private val codeStripPlacer = ViewTreeObserver.OnPreDrawListener {
+        abovePet?.placeAbove(windowManager.view, keyboardView, this, if (floating) floatingPlacer?.topInset ?: 0 else roomInset, floatingController.moving)
         placeCodeStrip()
         true
     }
+
+    /** A pet standing above: its touches in the window's region, and the text's cursor followed to fade it. */
+    val abovePet: PetHost? get() = pet?.takeIf { it.above }
 
     private fun placeCodeStrip() {
         val strip = codeStrip ?: return
@@ -700,9 +701,11 @@ class InputView(
         val right = barAt[0] + bar.width - bar.paddingRight
         keyboardView.getLocationInWindow(keyboardAt)
         getLocationInWindow(viewAt)
-        val board = UndoChipPlacement.Box(left, keyboardAt[1], right, keyboardAt[1] + keyboardView.height)
+        // beside a pet standing on the board's top, which the strip there would cover
+        val (l, r) = pet?.boxAbove()?.takeIf { it.bottom > keyboardAt[1] - strip.height }?.let { CodeStripPlacement.beside(left, right, it.left, it.right) } ?: (left to right)
+        val board = UndoChipPlacement.Box(l, keyboardAt[1], r, keyboardAt[1] + keyboardView.height)
         val room = UndoChipPlacement.Box(viewAt[0], viewAt[1] + (floatingPlacer?.topInset ?: 0), viewAt[0] + width, viewAt[1] + height)
-        strip.maxWidth = right - left
+        strip.maxWidth = r - l
         val place = CodeStripPlacement.place(board, room, strip.width, strip.height)
         strip.below = place.below
         val x = (place.x - viewAt[0]).toFloat()
@@ -823,6 +826,9 @@ class InputView(
         return kawaiiBar.handleInlineSuggestions(response)
     }
 
+    // counted before the pet gets its part of the touch
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean = super.dispatchTouchEvent(ev.also { pet?.fingersAfter(it) })
+
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) FloatingHandoff.newTouch(parent)
         return super.onInterceptTouchEvent(ev)
@@ -831,7 +837,7 @@ class InputView(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         floatingController.attached()
-        if (codeStrip != null) viewTreeObserver.addOnPreDrawListener(codeStripPlacer)
+        if (codeStrip != null || pet?.above == true) viewTreeObserver.addOnPreDrawListener(codeStripPlacer)
         // the scopes are torn down on detach; a re-attached view would silently do nothing
         if (!viewScope.isActive) Timber.e(IllegalStateException("InputView re-attached after detach"))
     }

@@ -128,24 +128,31 @@ class CandidateLearningMenu(
         },
     )
 
-    private fun reason(why: Why?): String = when (LearningMenu.reason(why)) {
-        Reason.PINNED -> context.getString(R.string.learning_why_pinned)
-        Reason.FIRST_HERE -> context.getString(R.string.learning_why_first_here)
-        Reason.ACROSS -> context.getString(R.string.learning_why_across)
-        Reason.ALONE -> context.getString(R.string.learning_why_alone)
+    private fun reason(why: Why?): String = when (val reason = LearningMenu.reason(why)) {
         Reason.USED -> (why?.uses ?: 0).let { context.resources.getQuantityString(R.plurals.learning_why_used, it, it) }
-        Reason.FLOORED -> context.getString(R.string.learning_why_floored)
-        Reason.LIFTED -> context.getString(R.string.learning_why_lifted)
-        Reason.MINE -> context.getString(R.string.learning_why_mine)
-        Reason.IMPORTED -> context.getString(R.string.learning_why_imported)
-        Reason.DICTIONARY -> context.getString(R.string.learning_why_dictionary)
-        Reason.PREDICTION -> context.getString(R.string.learning_why_prediction)
         Reason.PHRASE -> (why?.uses ?: 0).let { context.resources.getQuantityString(R.plurals.learning_why_phrase, it, it) }
         Reason.REMEMBERED -> {
             val im = Kinds.tableOf(why?.code?.kind.orEmpty())
             val uses = why?.uses ?: 0
             context.resources.getQuantityString(R.plurals.learning_why_remembered, uses, InputMethodNames.of(context, im, im), uses)
         }
-        Reason.UNKNOWN -> context.getString(R.string.learning_why_unknown)
+        else -> context.getString(plainReason(reason))
+    }
+
+    // the reasons said alike for every word; every reason named, so a new one is not said "unknown" unnoticed
+    private fun plainReason(reason: Reason) = when (reason) {
+        Reason.PINNED -> R.string.learning_why_pinned
+        Reason.FIRST_HERE -> R.string.learning_why_first_here
+        Reason.ACROSS -> R.string.learning_why_across
+        Reason.ALONE -> R.string.learning_why_alone
+        Reason.FLOORED -> R.string.learning_why_floored
+        Reason.LIFTED -> R.string.learning_why_lifted
+        Reason.MINE -> R.string.learning_why_mine
+        Reason.IMPORTED -> R.string.learning_why_imported
+        Reason.DICTIONARY -> R.string.learning_why_dictionary
+        Reason.PREDICTION -> R.string.learning_why_prediction
+        Reason.LONG -> R.string.learning_why_long
+        // the counted ones are said above
+        Reason.USED, Reason.PHRASE, Reason.REMEMBERED, Reason.UNKNOWN -> R.string.learning_why_unknown
     }
 }

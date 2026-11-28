@@ -22,6 +22,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.daemon.HostDaemon
+import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackManifest
@@ -29,6 +30,7 @@ import org.fcitx.fcitx5.android.pack.PackRequirement
 import org.fcitx.fcitx5.android.pack.PackShelf
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.Refusal
+import org.fcitx.fcitx5.android.pack.Replacing
 import org.fcitx.fcitx5.android.pack.VerifyDue
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.causes
@@ -56,7 +58,7 @@ object PackStore {
 
     private val shelf: PackShelf
         get() = opened ?: synchronized(this) {
-            opened ?: PackShelf(root, trustedKeys(), requirements()).also {
+            opened ?: PackShelf(root, trustedKeys(), requirements(), support = DeviceEngineSupport.of(appContext)).also {
                 // leftovers deleted afterwards on their own thread, so a main-thread wait is the load alone
                 it.load(tidy = false)
                 Timber.i("packs: %s", PackKind.entries.joinToString { k -> "${k.id} ${describe(it.status(k))}" })
@@ -90,9 +92,10 @@ object PackStore {
         mutableState.value
     }
 
+    // the lock waits out the start's load on its own thread, which would otherwise put the app's shelf back over this one
     @VisibleForTesting
     fun useShelf(shelf: PackShelf) {
-        opened = shelf
+        synchronized(this) { opened = shelf }
         mutableState.value = State(snapshot(), mutableState.value.generation + 1)
     }
 
@@ -186,12 +189,15 @@ object PackStore {
     private fun charging(): Boolean =
         appContext.getSystemService(Context.BATTERY_SERVICE)?.let { (it as BatteryManager).isCharging } == true
 
-    /** [replaceNewer] is asked before copying (hundreds of MB by a wrong tap). A stream that opens once is refused with a pack there. */
+    /**
+     * [replace] is asked before copying (hundreds of MB by a wrong tap) when the pack is older than the one there or of another
+     * engine. A stream that opens once is refused with a pack there.
+     */
     suspend fun import(
         resolver: ContentResolver,
         uri: Uri,
         progress: (Long, Long) -> Unit = { _, _ -> },
-        replaceNewer: suspend (PackManifest, PackManifest) -> Boolean = { _, _ -> true },
+        replace: suspend (PackManifest, Replacing) -> Boolean = { _, _ -> true },
     ): ImportResult =
         withContext(Dispatchers.IO) {
             try {
@@ -201,10 +207,10 @@ object PackStore {
                 } else {
                     resolver.openInputStream(uri)?.use { shelf.manifestOf(it.buffered(BUFFER)) }
                 }
-                // one this build cannot use is not offered: the import below refuses it at once
-                val newer = manifest?.takeIf(shelf::usable)?.let { shelf.installed(it.kind) }?.takeIf { it.version > manifest.version }
-                if (manifest != null && newer != null && !replaceNewer(manifest, newer)) {
-                    return@withContext ImportResult.KeptNewer(manifest, newer).also { Timber.i("pack import: %s", describe(it)) }
+                // one this build or phone cannot use is not offered: the import below refuses it at once
+                val replacing = manifest?.let(shelf::replacing)?.takeIf { it.asks }
+                if (manifest != null && replacing != null && !replace(manifest, replacing)) {
+                    return@withContext ImportResult.KeptNewer(manifest, replacing.installed).also { Timber.i("pack import: %s", describe(it)) }
                 }
                 val input = resolver.openInputStream(uri) ?: return@withContext ImportResult.Refused(Refusal.Unreadable("cannot open"))
                 input.use { import(it, progress) }
@@ -255,25 +261,34 @@ object PackStore {
     private fun trustedKeys(): List<ByteArray> =
         BuildConfig.PACK_KEYS.split(',').filter { it.isNotBlank() }.map { Base64.decode(it, Base64.DEFAULT) }
 
-    private fun requirements() = mapOf(
-        PackKind.TEXT to PackRequirement(BuildConfig.PACK_TEXT_FORMAT, BuildConfig.PACK_TEXT_MIN_VERSION),
-        PackKind.VOICE to PackRequirement(BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_MIN_VERSION),
+    @VisibleForTesting
+    internal fun requirements() = mapOf(
+        PackKind.TEXT to PackRequirement.of(PackKind.TEXT, BuildConfig.PACK_TEXT_FORMAT, BuildConfig.PACK_TEXT_MIN_VERSION),
+        // one slot, two engines: each held to its own format and oldest version
+        PackKind.VOICE to PackRequirement(
+            minOf(BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_FUN_FORMAT)..maxOf(BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_FUN_FORMAT),
+            mapOf(PackKind.VOICE.engine to BuildConfig.PACK_VOICE_MIN_VERSION, EngineSupport.FUN to BuildConfig.PACK_VOICE_FUN_MIN_VERSION),
+            mapOf(
+                PackKind.VOICE.engine to BuildConfig.PACK_VOICE_FORMAT..BuildConfig.PACK_VOICE_FORMAT,
+                EngineSupport.FUN to BuildConfig.PACK_VOICE_FUN_FORMAT..BuildConfig.PACK_VOICE_FUN_FORMAT,
+            ),
+        ),
     )
 
     // for the log: no paths, no user names
     private fun describe(status: PackStatus) = when (status) {
         PackStatus.Missing -> "missing"
-        is PackStatus.Ready -> "v${status.manifest.version} (format ${status.manifest.format})"
-        is PackStatus.NeedsUpdate -> "v${status.manifest.version} needs v${status.needed.minVersion} format ${status.needed.format}"
-        is PackStatus.NeedsNewerApp -> "v${status.manifest.version} format ${status.manifest.format}, newer than this app's ${status.needed.format}"
+        is PackStatus.Ready -> "${status.manifest.engine} v${status.manifest.version} (format ${status.manifest.format})"
+        is PackStatus.NeedsUpdate -> "v${status.manifest.version} needs v${status.needed.oldest(status.manifest)} format ${status.needed.formatsOf(status.manifest.engine)}"
+        is PackStatus.NeedsNewerApp -> "v${status.manifest.version} ${status.manifest.engine} format ${status.manifest.format}, newer than this app's ${status.needed.formatsOf(status.manifest.engine)}"
         is PackStatus.Damaged -> "v${status.manifest.version} damaged"
     }
 
     private fun describe(result: ImportResult) = when (result) {
-        is ImportResult.Imported -> "${result.manifest.kind.id} v${result.manifest.version} imported"
+        is ImportResult.Imported -> "${result.manifest.kind.id} ${result.manifest.engine} v${result.manifest.version} imported"
         is ImportResult.AlreadyThere -> "${result.manifest.kind.id} v${result.manifest.version} already there"
         is ImportResult.Refused -> "refused: ${result.why.javaClass.simpleName}"
-        is ImportResult.KeptNewer -> "${result.manifest.kind.id} v${result.manifest.version} not taken over v${result.installed.version}"
+        is ImportResult.KeptNewer -> "${result.manifest.kind.id} ${result.manifest.engine} v${result.manifest.version} not taken over ${result.installed.engine} v${result.installed.version}"
     }
 
     private const val BUFFER = 1 shl 16

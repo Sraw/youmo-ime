@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.pinyin
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters.Companion.G14
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters.Companion.G18
@@ -28,6 +29,36 @@ class GroupedShuangpinSegmenterTest {
         val g = segment(typed)
         return g.edges(g.start).groupBy { g.kind(it) }.mapValues { (_, es) ->
             es.flatMap { e -> g.matches(e).let { m -> (0 until m.size).map { Syllables.spelling(m.syllable(it)) } } }.toSet()
+        }
+    }
+
+    // 首道's ue on l is lai's there: no lüe on the L key, as on the full keyboard
+    @Test
+    fun shoudaosLueIsOnItsBKeyAloneOnTheEighteen() {
+        val shoudao = GroupedShuangpinSegmenter(ShuangpinScheme.SHOUDAO, G18)
+        // the two keys' syllables read exactly
+        fun pair(keys: String): Set<String> {
+            val g = shoudao.segment(codes(keys, G18))
+            val m = g.matches(g.edges(0).single { g.kind(it) == Kind.SYLLABLE && g.to(it) == 2 })
+            return (0 until m.size).filter { m.flags(it) == 0 }.map { Syllables.spelling(m.syllable(it)) }.toSet()
+        }
+        val ll = pair("ll")
+        assertTrue(ll.toString(), "lai" in ll && "lve" !in ll)
+        assertTrue("lve" in pair("lb"))
+    }
+
+    // 微软's lt is lüe on the full keyboard, but grouped its keys are luan's (18: rt) or lü's (14: ty): only lv reads lüe there
+    @Test
+    fun microsoftsLueIsOnItsVKeyAloneWhereItsTKeyIsGrouped() {
+        for (letters in listOf(G18, G14)) {
+            val ms = GroupedShuangpinSegmenter(MICROSOFT, letters)
+            fun pair(keys: String): Set<String> {
+                val g = ms.segment(codes(keys, letters))
+                val m = g.matches(g.edges(0).single { g.kind(it) == Kind.SYLLABLE && g.to(it) == 2 })
+                return (0 until m.size).filter { m.flags(it) == 0 }.map { Syllables.spelling(m.syllable(it)) }.toSet()
+            }
+            assertTrue("$letters lt ${pair("lt")}", "lve" !in pair("lt"))
+            assertTrue("$letters lv ${pair("lv")}", "lve" in pair("lv"))
         }
     }
 
@@ -62,6 +93,7 @@ class GroupedShuangpinSegmenterTest {
     )
 
     @Test
+    @Uat("SP-75")
     fun everySyllableTypedInEverySchemeReadsBackOnBothKeyboards() {
         for ((name, scheme) in EngineSettings.SCHEMES) {
             for (letters in listOf(G18, NINE_SP)) {

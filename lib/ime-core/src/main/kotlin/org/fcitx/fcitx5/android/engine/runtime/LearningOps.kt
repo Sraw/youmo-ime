@@ -321,7 +321,9 @@ internal class LearningOps(
         if (code != null) append("code ").append(code.kind).append(if (code.kind == Kinds.PREDICTION) "" else " " + reported(code)).append('\n')
         shown.forEachIndexed { i, c ->
             val why = s.why(i)
-            append(i + 1).append(' ').append(c.text).append(' ').append(why?.tier ?: "?").append(' ').append(why?.uses ?: 0).append('\n')
+            // a sentence of the user's own (an address, a signature) is not pasted to the developers, only its length
+            val text = if (why?.long == true) "（长句 ${c.text.codePointCount(0, c.text.length)} 字）" else c.text
+            append(i + 1).append(' ').append(text).append(' ').append(why?.tier ?: "?").append(' ').append(why?.uses ?: 0).append('\n')
         }
     }
 

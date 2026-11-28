@@ -23,6 +23,8 @@ class CodeRowHeightTest {
             Layout.SHUANGPIN18 to tall,
             Layout.SHUANGPIN14 to tall,
             Layout.SHUANGPIN_NINE to tall,
+            // 乱序17 a letter a key, as the full keyboard
+            Layout.SHUANGPIN17 to thin,
             // 注音九键 has no column; 大千 a symbol a key, as the full keyboard
             Layout.ZHUYIN_NINE to tall,
             Layout.ZHUYIN_FULL to thin,

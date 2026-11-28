@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -276,6 +277,150 @@ class VoicePolishTest {
     }
 
     @Test
+    @Uat("VO-68")
+    fun aWordSaidAgainApartIsKeptAStutterStillGoes() {
+        // the tagger's dels at the characters marked ^ under the text
+        fun guarded(raw: String, deleted: String): String {
+            val text = codePoints(raw)
+            val op = IntArray(text.size) { if (deleted.getOrElse(it) { ' ' } == '^') VoicePolishTags.DEL else 0 }
+            val after = IntArray(text.size)
+            tags.guarded(text, op, after)
+            return tags.apply(text, op, after)
+        }
+        assertRows(
+            "said again further on: kept" to { assertEquals("这个东西可能有两三种可能吧", guarded("这个东西可能有两三种可能吧", "          ^^ ")) },
+            "a word said again further on: kept" to { assertEquals("还是一个比较大的一个问题", guarded("还是一个比较大的一个问题", "        ^^  ")) },
+            "said three times in a row: the stutter goes" to { assertEquals("可能吧", guarded("可能可能可能吧", "^^^^   ")) },
+            "beside itself: goes" to { assertEquals("我们去", guarded("我们我们去", "^^   ")) },
+            "a word's start said twice: goes" to { assertEquals("平台", guarded("平平台", "^  ")) },
+            "inside two copies side by side, less one character: goes" to { assertEquals("不能去", guarded("不不能不能去", "^^^  ")) },
+            "a sound said again: goes" to { assertEquals("嗯好的走", guarded("嗯好的嗯走", "   ^ ")) },
+            "said first more than 20 characters before: goes" to {
+                assertEquals("可能" + "好".repeat(21) + "吧", guarded("可能" + "好".repeat(21) + "可能吧", "  " + " ".repeat(21) + "^^ "))
+            },
+            "not Chinese: as the tagger says" to { assertEquals("OK好OK", guarded("OK好OK", "     ")) },
+            // an earlier copy apart, so only the checks below decide
+            "said apart before, then beside the copy before it: goes" to { assertEquals("我们去我们走", guarded("我们去我们我们走", "     ^^ ")) },
+            "said apart before, then beside the copy after it: goes" to { assertEquals("我们去我们走", guarded("我们去我们我们走", "   ^^   ")) },
+            "said apart before, then inside two copies side by side: goes" to {
+                assertEquals("能不能去不能走", guarded("能不能去不能不能走", "     ^^  "))
+            },
+            "a word of two same characters said again: kept" to {
+                assertEquals("我妈妈说明天我们去看妈妈吧", guarded("我妈妈说明天我们去看妈妈吧", "          ^^ "))
+            },
+            // the copy before deleted too still keeps it: 就是, 然后 said again are more often meant than not (measured on blk12)
+            "a word deleted both times: the second kept" to {
+                assertEquals("我想问一下那个明天几点开会", guarded("那个我想问一下那个明天几点开会", "^^     ^^      "))
+            },
+            "A not A: kept" to { assertEquals("你喜欢不喜欢", guarded("你喜欢不喜欢", "    ^^")) },
+            "only a sound between: goes" to { assertEquals("我们嗯去", guarded("我们嗯我们去", "   ^^ ")) },
+        )
+        // the first copy before the window the second is tagged in: still found
+        val raw = "好".repeat(26) + "可能有两三种可能吧" + "好".repeat(40)
+        val ba = "吧".codePointAt(0)
+        val stream = VoicePolishStream(tags, { w ->
+            // 可能 before 吧 deleted
+            val op = IntArray(w.size)
+            for (i in 0 until w.size - 2) if (w[i] == '可'.code && w[i + 2] == ba) op.fill(VoicePolishTags.DEL, i, i + 2)
+            VoicePolishStream.Labels(op, IntArray(w.size))
+        })
+        assertEquals(raw, stream.finish(raw))
+    }
+
+    @Test
+    @Uat("VO-69")
+    fun aTalkFunLeftUnmarkedEndsWithTheTaggersStop() {
+        // the tagger's stop after every 的 and 啊, a comma after 块; Fun's marks are written back
+        val stop = tags.afters.indexOf("。")
+        val comma = tags.afters.indexOf("，")
+        val tagger = VoicePolishStream.Tagger { w ->
+            VoicePolishStream.Labels(
+                IntArray(w.size) { if (w[it] == '啊'.code) VoicePolishTags.DEL else 0 },
+                IntArray(w.size) { if (w[it] == '的'.code || w[it] == '啊'.code) stop else if (w[it] == '块'.code) comma else 0 },
+            )
+        }
+        fun keep(raw: String) = VoicePolishStream(tags, tagger, addMarks = false).finish(raw)
+        assertRows(
+            "no mark at the end: the tagger's stop, none inside" to {
+                assertEquals("需要改正的也就是通顺和标点符号的正确位置大概就应该是最后的整句处理的。", keep("需要改正的也就是通顺和标点符号的正确位置大概就应该是最后的整句处理的"))
+            },
+            "after a deleted sound at the end" to { assertEquals("好的。", keep("好的啊")) },
+            "Fun's own end mark stays" to { assertEquals("好的？", keep("好的？")) },
+            "a comma at the end is no end: none" to { assertEquals("第一块", keep("第一块")) },
+            "inside, only Fun's marks" to { assertEquals("我说的对，你说的。", keep("我说的对，你说的")) },
+        )
+        // a block's end inside the talk is not the talk's end
+        val live = VoiceLive(VoicePolishStream(tags, tagger, addMarks = false))
+        live.closed("我们去的")
+        live.closed("地方")
+        assertEquals("我们去的地方", live.finished())
+        // the field's end rules come after: a short whole talk in 按输入框 drops it, 照说的 keeps it
+        assertEquals("好的", VoiceEnd.apply(keep("好的"), VoiceEnd.Field.OTHER, VoiceEnd.Mode.AUTO))
+        assertEquals("好的。", VoiceEnd.apply(keep("好的"), VoiceEnd.Field.OTHER, VoiceEnd.Mode.KEEP))
+        // the recognizer's marks not written back: the tagger's own, as before
+        assertEquals("第一块，", VoicePolishStream(tags, tagger).finish("第一块"))
+        // English alone ends as English does, after Chinese as Chinese
+        val atEnd = VoicePolishStream.Tagger { w -> VoicePolishStream.Labels(IntArray(w.size), IntArray(w.size) { if (it == w.size - 1) stop else 0 }) }
+        assertEquals("see you tomorrow.", VoicePolishStream(tags, atEnd, addMarks = false).finish("see you tomorrow"))
+        assertEquals("我用的是iPhone。", VoicePolishStream(tags, atEnd, addMarks = false).finish("我用的是iPhone"))
+    }
+
+    @Test
+    fun aHeldEndsMarkSettlesWithThePolishOnceWhatFollowsIsFrozenAndKept() {
+        val sound = VoicePolishStream.Tagger { w ->
+            VoicePolishStream.Labels(IntArray(w.size) { if (w[it] == '嗯'.code) VoicePolishTags.DEL else 0 }, IntArray(w.size))
+        }
+        val head = "今天天气不错，"
+        fun typed(next: String, held: Boolean = true): String = VoiceLive(VoicePolishStream(tags, sound, freezeAfter = 1, addMarks = false)).run {
+            closed(head, held = held)
+            heard(next).let { it.whole.substring(0, it.settled) }
+        }
+        assertRows(
+            "a kept character after it, frozen: the mark settles" to { assertEquals(head, typed("我们去公园")) },
+            // the polish may yet write another mark there, or none
+            "a sound after it, deleted: not until the segment closes" to {
+                assertFalse(typed("嗯").endsWith("，"))
+                assertFalse(typed("嗯我们去公园").endsWith("，"))
+            },
+            "not held: a closed segment's end mark never settles" to { assertFalse(typed("我们去公园", held = false).endsWith("，")) },
+        )
+        // the held tail closed as a noise: the end before it is the said end again
+        val live = VoiceLive(VoicePolishStream(tags, sound, freezeAfter = 1, addMarks = false))
+        live.closed(head, held = true)
+        live.closed("嗯。")
+        val after = live.heard("我们去公园")
+        assertFalse(after.whole.substring(0, after.settled).endsWith("，"))
+    }
+
+    @Test
+    @Uat("VO-70")
+    fun aSeamsTakenOutStopIsTheTaggersMarkThereAndNeverTyped() {
+        // the tagger's comma after 去 and 行, a stop after 步; FunTalk took the block's 。 out after 去, 好 and ”
+        val stop = tags.afters.indexOf("。")
+        val comma = tags.afters.indexOf("，")
+        val tagger = VoicePolishStream.Tagger { w ->
+            VoicePolishStream.Labels(IntArray(w.size), IntArray(w.size) { if (w[it] == '去'.code || w[it] == '行'.code) comma else if (w[it] == '步'.code) stop else 0 })
+        }
+        val seam = VoiceMarks.SEAM
+        fun keep(raw: String) = VoicePolishStream(tags, tagger, addMarks = false).finish(raw)
+        assertRows(
+            "the tagger's mark where the 。 was" to { assertEquals("我们去，公园散步。", keep("我们去${seam}公园散步。")) },
+            "none where the tagger has none" to { assertEquals("你好我们", keep("你好${seam}我们")) },
+            "after Fun's closing quote" to { assertEquals("他说“行”，公园", keep("他说“行”${seam}公园")) },
+        )
+        val live = VoiceLive(VoicePolishStream(tags, tagger, addMarks = false))
+        live.closed("我们去$seam")
+        assertFalse(seam in live.heard("公园").whole)
+        // no polish: Fun-ASR's 。 again, as it wrote it
+        val plain = VoiceLive(null)
+        plain.closed("我们去${seam}公园。")
+        assertEquals("我们去。公园。", plain.finished())
+        assertEquals("我们去。公园。", plain.raw)
+        assertEquals("我们去。公园。", plain.heard("").whole)
+        assertEquals("我们去。公园。", VoiceText.clean("我们去${seam}公园。"))
+    }
+
+    @Test
     fun aHotwordsDigitsAreNeverDeleted() {
         // the vocabulary has ASCII digits 1–8 alone (0 and 9 are <unk>): digits the recognizer wrote are kept
         fun deletesDigits() = VoicePolishStream(tags, { t ->
@@ -416,6 +561,87 @@ class VoicePolishTest {
                 val s = stream()
                 assertEquals(VoicePolishStream.Shown("Hi，", "a"), s.update("Hi，a"))
                 assertEquals(VoicePolishStream.Shown("Hi,", " a"), s.update("Hi, a"))
+            },
+        )
+    }
+
+    @Test
+    fun funMarksStrippedLeaveWhatTheTaggerReads() = assertRows(
+        "Chinese marks and quotes" to { assertEquals("他说好的我们走吧", VoicePolishTags.unmarked("他说：“好的。”我们走吧！")) },
+        "an English sentence's marks, a space kept between its words" to { assertEquals("Hello world", VoicePolishTags.unmarked("Hello,world.")) },
+        "a point inside a number or a word, and an apostrophe, stay" to { assertEquals("涨了3.5万Node.js don't", VoicePolishTags.unmarked("涨了3.5万，Node.js don't。")) },
+        "nothing to strip: as it is" to { assertEquals("今天天气不错", VoicePolishTags.unmarked("今天天气不错")) },
+    )
+
+    // the tagger trained on text without marks: with addMarks off it reads Fun-ASR's text without them, and Fun's marks are typed
+    @Test
+    fun withoutAddMarksTheRecognizersMarksAreWrittenInPlaceOfTheTaggers() {
+        val read = mutableListOf<String>()
+        // 嗯 deleted, 。 after 了 (never written here), 二零二六 a date
+        val tagger = VoicePolishStream.Tagger { w ->
+            read += String(w, 0, w.size)
+            VoicePolishStream.Labels(
+                IntArray(w.size) { if (w[it] == '嗯'.code) VoicePolishTags.DEL else VoicePolishTags.KEEP },
+                IntArray(w.size) { if (w[it] == '了'.code) 2 else 0 },
+                IntArray(w.size) { if (w[it].toChar() in "二零六") 3 else 0 },
+            )
+        }
+        fun stream() = VoicePolishStream(numTags, tagger, freezeAfter = 2, window = 8, addMarks = false)
+        assertRows(
+            "the tagger reads no mark; Fun's comma stays, the tagger's 。 is not written" to {
+                assertEquals("我到了，二零二六年见。".let { stream().finish(it) }, "我到了，2026年见。")
+                assertTrue(read.toString(), read.none { w -> w.any { it in "，。" } })
+            },
+            "a deleted sound's mark at the start goes, inside it is one mark" to {
+                assertEquals("我，想", stream().finish("嗯，我，嗯，想"))
+                assertEquals("我们走吧。好的", stream().finish("我们走吧。嗯，好的"))
+                assertEquals("今天很好。", stream().finish("今天很好，嗯。"))
+            },
+            "an English word's ASCII mark stays ASCII" to { assertEquals("OK,好的", stream().finish("OK, 好的")) },
+            "a point between sentences is a mark with its space, inside a number or e.g part of it" to {
+                assertEquals("OK. Thanks.", stream().finish("OK. Thanks."))
+                assertEquals("Windows 11. Next", stream().finish("Windows 11. Next"))
+                assertEquals("3.5个e.g", stream().finish("3.5个e.g"))
+                // a spaced ... is one 「…」 as the tagger reads it, the number's point after it still the number's
+                val r = VoicePolishTags.read("等等. .. 3.5个", unmarked = true)
+                assertEquals("等等3.5个", String(r.text, 0, r.text.size))
+                assertEquals("…", r.marks!![1])
+            },
+            "what is not frozen shows with its marks, the frozen part counted without them" to {
+                val s = stream()
+                assertEquals(VoicePolishStream.Shown("我到，", "了吗？"), s.update("我到，了吗？"))
+                assertEquals(VoicePolishStream.Shown("我到，了吗？", "你，好"), s.update("我到，了吗？你，好"))
+                assertEquals("我到，", s.frozenPrefix("我到，"))
+            },
+            "a mark changed inside the frozen part shows changed" to {
+                val s = stream()
+                s.update("我到，了吗？你好")
+                assertEquals(VoicePolishStream.Shown("我到、了吗？", "你好"), s.update("我到、了吗？你好"))
+            },
+        )
+    }
+
+    // Fun-ASR writes some numbers in digits itself: the characters next to them are no part of a number the tagger marks
+    @Test
+    fun charactersNextToTheRecognizersDigitsStayAsSaid() {
+        fun guardedNum(raw: String, marked: String): String {
+            val text = VoicePolishTags.norm(raw)
+            val op = IntArray(text.size)
+            val after = IntArray(text.size)
+            val num = IntArray(text.size) { if (raw[it] in marked) 1 else 0 }
+            numTags.guarded(text, op, after, num)
+            return numTags.apply(text, op, after, num = num)
+        }
+        assertRows(
+            "a 十 after digits: not 310" to { assertEquals("3十个人", guardedNum("3十个人", "3十")) },
+            "before digits too" to { assertEquals("十5个", guardedNum("十5个", "十5")) },
+            "a number of characters apart from the digits is still one" to { assertEquals("3个和20个", guardedNum("3个和二十个", "3二十")) },
+            "the digits themselves never deleted, as written" to { assertEquals("2002年", guardedNum("2002年", "2002")) },
+            "digits ending the frozen part before it count too" to {
+                val text = VoicePolishTags.norm("十个")
+                val num = intArrayOf(1, 0)
+                numTags.guarded(text, IntArray(2), IntArray(2), num, lead = VoicePolishTags.norm("3"))
+                assertEquals(listOf(0, 0), num.toList())
             },
         )
     }

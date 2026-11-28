@@ -686,6 +686,11 @@ object InputMethodSettings {
             val im = item.customIm
             fun refresh() {
                 val offered = item.offered(options).filter { it.name != CUSTOM }
+                // 乱序17 offers none: its keyboard is its own
+                if (offered.isEmpty()) {
+                    isVisible = false
+                    return
+                }
                 val set = pref.getValue()
                 val customs = im?.let { customEntries(context, it, schemeOf(options)) }
                 entries = (offered.map { keyboardLabel(context, it) } + customs?.entries.orEmpty().map { it.second }).toTypedArray()

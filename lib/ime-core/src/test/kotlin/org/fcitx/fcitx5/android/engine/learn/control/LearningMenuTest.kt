@@ -68,6 +68,10 @@ class LearningMenuTest {
         assertEquals(Reason.REMEMBERED, LearningMenu.reason(Why(Tier.USED, 1, remembered, remembered = true)))
         assertEquals(Reason.REMEMBERED, LearningMenu.reason(Why(null, 0, remembered, remembered = true)))
         assertEquals(Reason.PINNED, LearningMenu.reason(Why(Tier.PINNED, 1, remembered, remembered = true)))
+        // a sentence of the user's dictionary: so, unless pinned or picked first there
+        assertEquals(Reason.LONG, LearningMenu.reason(Why(null, long = true)))
+        assertEquals(Reason.PINNED, LearningMenu.reason(Why(Tier.PINNED, long = true)))
+        assertEquals(Reason.FIRST_HERE, LearningMenu.reason(Why(Tier.FIRST_HERE, long = true)))
         // a 联想's, as the session gives it: EnginesLearningTest.aPredictionsWhyIsThatItFollowsTheWordBefore
         assertEquals(Reason.UNKNOWN, LearningMenu.reason(Why(null)))
         assertEquals(Reason.UNKNOWN, LearningMenu.reason(null))

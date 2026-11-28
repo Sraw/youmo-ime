@@ -24,6 +24,9 @@ object VoiceChoice {
 
         /** Engines.voiceStretches: a talk's stretches as kept, for 记住 to judge a word where voice did. */
         suspend fun stretches(texts: List<String>) {}
+
+        /** Engines.voiceAlike: other writings that sound as [text] does; none if it cannot say. */
+        suspend fun alike(text: String): List<String> = emptyList()
     }
 
     /** [scores] none for some; [text] the best as it writes it, the one hypothesis if it gives none. */
@@ -78,6 +81,8 @@ object VoiceChoice {
         liveLanguage: Language = language,
         /** The words put in, closed or shown, for the polish to keep ([VoicePolishStream]). */
         private val putIn: MutableSet<String> = LinkedHashSet(),
+        /** Words the recognizer was told of and writes itself (Fun-ASR's prompt), kept too where a stretch has them. */
+        private val told: VoiceHomophones? = null,
     ) {
         private val live = Live(homophones, blocked, liveLanguage, launch, show, putIn)
         private var before = ""
@@ -85,16 +90,21 @@ object VoiceChoice {
         /** As kept, none empty. */
         val stretches = ArrayList<String>()
 
-        suspend fun chosen(text: String): String = pick(text, before, homophones, blocked, language).also { putIn(homophones, text, it, putIn) }
+        suspend fun chosen(text: String): String = pick(text, before, homophones, blocked, language).also {
+            putIn(homophones, text, it, putIn)
+            told?.let { words -> putIn += words.writtenIn(it) }
+        }
 
         fun shows(text: String): String = live.pick(text, before)
 
         /** A stretch closed as it is typed: the next one's before; what showed of it no longer updated. */
         fun kept(text: String) {
             live.closed()
-            if (text.isEmpty()) return
-            before = text
-            stretches += text
+            // as typed: the field never has the seam's mark
+            val typed = text.unseamed()
+            if (typed.isEmpty()) return
+            before = typed
+            stretches += typed
         }
 
         /** Nothing asked from here, no answer shown; what is known still shows. */

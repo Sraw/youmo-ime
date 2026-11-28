@@ -31,7 +31,11 @@ object PackLayouts {
         app ?: return "the app's $id does not read"
         if (layout.family != app.family) return "its family is ${layout.family}, the app's ${app.family}"
         if (!typable) return null
-        if (layout.family == "letters") LayoutCheck.lettersLacking(layout, fragments).takeIf { it.isNotEmpty() }?.let { return "it has no key [${it.toList().joinToString(", ")}]" }
+        // as many letters as the app's: 乱序17's 17 keys need no other nine
+        if (layout.family == "letters") {
+            val lacking = LayoutCheck.lettersLacking(layout, fragments).filter { it !in LayoutCheck.lettersLacking(app, appFragments) }
+            lacking.takeIf { it.isNotEmpty() }?.let { return "it has no key [${it.toList().joinToString(", ")}]" }
+        }
         return LayoutCheck.kept(layout, fragments, app, appFragments)
     }
 
