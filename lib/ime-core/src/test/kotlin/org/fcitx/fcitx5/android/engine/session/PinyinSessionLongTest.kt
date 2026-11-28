@@ -30,6 +30,7 @@ import org.fcitx.fcitx5.android.engine.session.Action.Key
 import org.fcitx.fcitx5.android.engine.session.Action.Pick
 import org.fcitx.fcitx5.android.engine.session.Action.Pin
 import org.fcitx.fcitx5.android.engine.session.Action.Reset
+import org.fcitx.fcitx5.android.engine.user.LongCompletions
 import org.fcitx.fcitx5.android.engine.user.LongWords
 import org.fcitx.fcitx5.android.engine.user.UserModel
 import org.junit.Assert.assertEquals
@@ -321,9 +322,15 @@ class PinyinSessionLongTest {
         assertEquals("我觉得" + song.text, s.apply(Pick(1)).commit)
     }
 
-    // 2 000 sentences added and 20 000 imported, each key's walk bounded whatever is typed
+    // 2 000 sentences added and 100 000 imported, each key's walk bounded whatever is typed; an int a long import
     @Test
     fun aKeysWalkIsBounded() {
+        // the first at 20 000 to compare and to warm up
+        walkBounded(20_000)
+        walkBounded(100_000)
+    }
+
+    private fun walkBounded(importedLong: Int) {
         val spellings = listOf("de", "shi", "wo", "ni", "ta", "zai", "you", "le", "bu", "ren", "yi", "ge", "zhong", "guo", "da", "xiao", "tian", "di", "shang", "xia")
         val random = Random(7)
         fun reading() = IntArray(random.nextInt(LongWords.MIN, 13)) { Syllables.id(spellings[random.nextInt(spellings.size)]) }
@@ -332,7 +339,7 @@ class PinyinSessionLongTest {
         val own = List(2000) { reading().let { r -> UserModel.Entry(text(r.size), r) } }
         own.forEach { learner.model.listByHand(it) }
         val imports = ImportedWords()
-        val incoming = List(20_000) { reading().let { r -> text(r.size) to Syllables.spelled(r) } }
+        val incoming = List(importedLong) { reading().let { r -> text(r.size) to Syllables.spelled(r) } }
         imports.import(*incoming.toTypedArray())
         learner.model.attachImports(imports)
         val heap = Runtime.getRuntime()
@@ -341,11 +348,19 @@ class PinyinSessionLongTest {
             return heap.totalMemory() - heap.freeMemory()
         }
         val before = used()
+        val mineMs = System.nanoTime().let { t -> learner.model.longs.mineLong().also { check(it.size > 0) }.let { (System.nanoTime() - t) / 1e6 } }
         val built = System.nanoTime()
         val trees = learner.model.longs.mineLong() to learner.model.longs.importLong()
         val buildMs = (System.nanoTime() - built) / 1e6
         val treesKb = (used() - before) / 1024
-        check(trees.second != null)
+        // built again warm, as the first is mostly the JIT's
+        val warmMs = (1..3).map { System.nanoTime().let { t -> LongCompletions(learner.model).importLong().let { (System.nanoTime() - t) / 1e6 } } }.last()
+        // a batch more merged in, not all sorted anew
+        imports.import("天地之间我们一起" to "tian di zhi jian wo men yi qi")
+        val merged = System.nanoTime()
+        val more = learner.model.longs.importLong()!!
+        val mergeMs = (System.nanoTime() - merged) / 1e6
+        assertEquals(trees.second!!.size + 1, more.size)
         val segmenter = PinyinSegmenter()
         val nine = T9Segmenter(abbreviations = false)
         val inputs = listOf("deshiwo", "dswn", "zhongguoda", "nitazaiyou", "shangxiadi").map { segmenter.segment(it) } + listOf("743", "9466448").map { nine.segment(it) }
@@ -361,7 +376,7 @@ class PinyinSessionLongTest {
             }
         }
         val meanUs = (System.nanoTime() - started) / 1e3 / (rounds * inputs.size)
-        println("long words: built in %.1f ms, about %d KB; a key %.1f µs on average, at most %d walked".format(buildMs, treesKb, meanUs, most))
+        println("long words, $importedLong imported: the user's built in %.1f ms, the imports' in %.1f ms (warm %.1f ms), about %d KB, a batch merged in %.1f ms; a key %.1f µs on average, at most %d walked".format(mineMs, buildMs, warmMs, treesKb, mergeMs, meanUs, most))
         assertTrue("found some", found > 0)
         // the user's own found among the imports, on the nine keys too
         fun digits(spelled: String) = spelled.filter { it != ' ' }.map { "22233344455566677778889999"[it - 'a'] }.joinToString("")
@@ -370,7 +385,12 @@ class PinyinSessionLongTest {
         assertTrue(typed.text in learner.model.completions(segmenter.segment(start.replace(" ", "'")), 2).map { it.entry.text })
         assertTrue(typed.text in learner.model.completions(nine.segment(digits(start)), 2, importsTyped = 4).map { it.entry.text })
         assertTrue("walked $most", most <= 2 * (LongWords.MAX_WALKED + 1))
-        // generous for a busy CI box; the budget is 20 µs on a desktop
+        // generous for a busy CI box; the budget is 20 µs a key, 5 MB and 15 ms a build on a desktop
         assertTrue("mean $meanUs µs", meanUs < 2000)
+        assertTrue("$treesKb KB", treesKb < 16 * 1024)
+        // a withdrawn batch is let go
+        assertTrue(imports.apply(ImportUndo(imports.batch(0))))
+        learner.model.importsChanged()
+        assertEquals(1, learner.model.longs.importLong()!!.size)
     }
 }

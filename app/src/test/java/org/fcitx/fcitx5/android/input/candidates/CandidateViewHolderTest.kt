@@ -51,9 +51,8 @@ class CandidateViewHolderTest {
         assertEquals("select(1, $long)", fake.calls.single())
         // as wide as half the bar: a wider bar shows more
         fun shownOn(bar: Int): String {
+            // the same word bound again on a bar of another width is measured anew
             width = bar
-            // the same word bound again is not drawn anew
-            holder.clear()
             holder.update(1, CandidateWord("", long, ""))
             return ui.drawnText.toString()
         }
