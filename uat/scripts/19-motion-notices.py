@@ -68,7 +68,7 @@ def mn27(d):
     return f"退格键面 {up} px，按住 {down} px（动效开）、{off} px（动效关）"
 
 
-# ---- 宠物（MN-28、MN-31、MN-34、MN-36；MN-29、30、32、35、37–39 只在 JVM 上） ----
+# ---- 宠物（MN-28、MN-31、MN-34、MN-36、MN-40；MN-29、30、32、35、37–39 只在 JVM 上） ----
 THEME_XML = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "web", "theme-maker", "test", "testdata",
                          "from-maker.theme")
 # each state a colour of its own: the pet's corner of a screenshot says which one is drawn
@@ -90,9 +90,9 @@ def pet_sheet(state, frames, px=96):
     return out.getvalue()
 
 
-def pet_theme(d, name, pet='<pet>', states=PET_STATES):
+def pet_theme(d, name, pet='<pet>', states=PET_STATES, sheet=pet_sheet):
     """a .theme of the maker's test theme renamed [name], with [pet] and [states] ({state: (frames, fps)}; pet None: no
-    pet), pushed into 下载"""
+    pet) drawn by [sheet], pushed into 下载"""
     with zipfile.ZipFile(THEME_XML) as z:
         xml = z.read("theme.xml").decode()
     xml = re.sub(r'(<theme [^>]*name=")[^"]*"', rf'\g<1>{name}"', xml, count=1)
@@ -100,7 +100,7 @@ def pet_theme(d, name, pet='<pet>', states=PET_STATES):
     if pet is not None:
         rows = "".join(f'\n    <state name="{s}" sheet="pet-{s}.png" frames="{f}" fps="{fps}"/>' for s, (f, fps) in states.items())
         xml = xml.replace("</theme>", f"  {pet}{rows}\n  </pet>\n</theme>")
-        files = {f"pet-{s}.png": pet_sheet(s, f) for s, (f, _) in states.items()}
+        files = {f"pet-{s}.png": sheet(s, f) for s, (f, _) in states.items()}
     p = os.path.join(tempfile.gettempdir(), f"{name}-{d.port}.theme")
     with zipfile.ZipFile(p, "w") as z:
         z.writestr("theme.xml", xml)
@@ -278,6 +278,98 @@ def mn36(d):
     time.sleep(0.8)
     d.open_page("text")
     check(above_state(d, left=True) == "idle", f"收起再弹出后宠物不在左头：{above_state(d, left=True)}")
+    delete_themes(d)
+
+
+def corner_sheet(state, frames, px=96):
+    """[frames] frames of [px], only the bottom-right quarter drawn (the state's colour), the rest see-through"""
+    from PIL import Image
+    im = Image.new("RGBA", (px * frames, px), (0, 0, 0, 0))
+    for i in range(frames):
+        im.paste(PET_COLORS[state] + (255,), (i * px + px // 2, px // 2, i * px + px, px))
+    out = io.BytesIO()
+    im.save(out, "PNG")
+    return out.getvalue()
+
+
+def drawn_box(d, color=PET_COLORS["idle"]):
+    """the bounds of [color]'s pixels in the screen's lower half, or None"""
+    im = d.png()
+    W, H = im.size
+    step = 4
+    pts = [(x, y) for y in range(H // 3, H, step) for x in range(0, W, step)
+           if sum(abs(a - b) for a, b in zip(im.getpixel((x, y))[:3], color)) < 40]
+    if len(pts) < 20:
+        return None
+    return min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts) + step, max(p[1] for p in pts) + step
+
+
+def sends(d):
+    """how many times the testbed's chat page logged 发送"""
+    return d.sh("logcat -d -s Testbed:I").count('"event":"send"')
+
+
+@case("MN-40", base="B0-设置", mutates=True, visual=True)
+def mn40(d):
+    """on the testbed's chat page the pet stands over 发送: a tap on its see-through corner, or on it faded, is the app's"""
+    from uat import TESTBED
+    delete_themes(d)
+    pet_theme(d, "uat-pet-corner", pet='<pet place="above" size="64dp">', states={"idle": (2, 2)}, sheet=corner_sheet)
+    # picked without the test page, which Android 10 (youmo29) has no browser for
+    s14 = sys.modules["uat_14_settings"]
+    s14.import_theme(d, "uat-pet-corner")
+    s14.appearance_tab(d, "主题")
+    item = s14.custom_item(d)
+    if not item:
+        raise Blocked("导入 uat-pet-corner 后主题列表里没有它")
+    d.tap(item.c, 1.5)
+    d.step("测试台 chat 页，点底部输入框")
+    d.sh(f"am force-stop {TESTBED}")
+    d.testbed("chat")
+    d.page = d.host = d._keys = None
+    time.sleep(1)
+    s = d.screen()
+    field = next((n for n in s.app() if n.rid == "chat_input" and n.pkg == TESTBED), None)
+    send = next((n for n in s.app() if n.rid == "chat_send" and n.pkg == TESTBED), None)
+    check(field and send, "chat 页底部没有输入框和「发送」")
+    d.tap(field.c, 1.5)
+    s = d.screen()
+    send = next((n for n in s.app() if n.rid == "chat_send"), None)
+    drawn = drawn_box(d)
+    d.shot("full", "宠物站在「发送」上")
+    check(drawn, "键盘上方找不到宠物")
+    p = d.dpx()
+    x1, y1 = drawn[2], drawn[3]
+    # only its bottom-right quarter is drawn
+    box = (2 * drawn[0] - x1, 2 * drawn[1] - y1, x1, y1)
+    check(send.b[0] <= box[0] + 12 * p and send.b[3] >= y1 - 4 * p, f"「发送」{send.b} 不在宠物 {box} 底下")
+    d.step("点宠物框里透明的左下角")
+    d.sh("logcat -c")
+    d.tap((box[0] + 12 * p, y1 - 12 * p), 1.0)
+    check(sends(d) == 1, f"点宠物透明的角没点到「发送」：记到 {sends(d)} 次")
+    d.step("点宠物画出来的地方（没设功能）")
+    d.tap(((drawn[0] + x1) / 2, (drawn[1] + y1) / 2), 1.0)
+    check(sends(d) == 1, f"点宠物本身漏到了「发送」：记到 {sends(d)} 次")
+    d.step("dumpsys input 里输入法窗口的触摸区")
+    region = d.ime_touchable_region()
+    check(region, "dumpsys input 里没有输入法窗口的 touchableRegion")
+    # the pet's cells are the rectangles that start above its feet; the keys' and the bar's start lower
+    over = [r for r in region if r[1] < y1 - 2]
+    pad = 4 * p + 2
+    check(over, f"触摸区没有键盘上方的宠物：{region}")
+    check(all(r[0] >= drawn[0] - pad and r[2] <= x1 + pad and r[1] >= drawn[1] - pad for r in over),
+          f"键盘上方的触摸区 {over} 超出了宠物画出来的 {drawn}")
+    d.step("光标走到宠物身下：变淡，点它中心点到「发送」")
+    s = d.screen()
+    note = next((n for n in s.app() if n.rid == "chat_note"), None)
+    check(note and note.b[3] <= y1, "找不到右对齐的 chat_note 框")
+    d.tap(note.c, 1.2)
+    faded = drawn_box(d)
+    d.shot("full", "光标在宠物身下，变淡")
+    check(faded is None, f"光标在宠物身下，宠物没变淡：{faded}")
+    d.tap(((drawn[0] + x1) / 2, (drawn[1] + y1) / 2), 1.0)
+    check(sends(d) == 2, f"变淡后点宠物中心没点到「发送」：记到 {sends(d)} 次")
+    d.sh(f"am force-stop {TESTBED}")
     delete_themes(d)
 
 

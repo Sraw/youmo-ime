@@ -87,7 +87,7 @@ class MainActivity : Activity() {
         val builder = PageBuilder(this, column, log)
         leaving = builder.onLeave
         page.build(builder)
-        setPage(heading, withLog(column, log))
+        setPage(heading, withLog(column, log, builder.bottom))
     }
 
     /** A title over [content]; from API 35 the window is edge to edge, so the bars' and keyboard's insets are padding */
@@ -126,7 +126,7 @@ class MainActivity : Activity() {
     }
 
     @SuppressLint("SetTextI18n")
-    private fun withLog(content: View, log: EventLog): View {
+    private fun withLog(content: View, log: EventLog, bottom: View? = null): View {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(ScrollView(this).apply { addView(content) }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         val panel = TextView(this).apply {
@@ -147,8 +147,11 @@ class MainActivity : Activity() {
                 text = if (open) "事件记录 ▼" else "事件记录 ▲"
             }
         }
-        root.addView(toggle, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        root.addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, dp(LOG_HEIGHT_DP)))
+        // a page with a row of its own at the bottom has the log at the top, the row right above the keyboard
+        val at = if (bottom == null) root.childCount else 0
+        root.addView(toggle, at, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        root.addView(scroll, at + 1, LinearLayout.LayoutParams(MATCH_PARENT, dp(LOG_HEIGHT_DP)))
+        bottom?.let { root.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }
         return root
     }
 
