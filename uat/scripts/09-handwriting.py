@@ -189,3 +189,34 @@ case("HW-51", needs="jvm:EnginesHandwritingReadingsTest.aWrittenCharacterShowsIt
 case("HW-53", needs="jvm:KeyHandwritingUatTest.aFingerRestingThroughSeveralStrokesIsNoInk、KeyHandwritingUatTest.aThumbHoldingSpaceLetsTheLettersBeWrittenOn、"
               "KeyHandwritingUatTest.theThumbLiftedMidStrokeLeavesTheStrokeAlone、KeyHandwritingUatTest.aFingerDownAndUpWhileWritingIsNotHeard、"
               "GlideTouchTest.handwritingWithAThumbRestingEachDownOnTheLettersWritesAgain")(lambda d: None)
+
+
+@case("HW-54", base="B0-手写", visual=True)
+def hw54(d):
+    """the candidate bar's 手写 in the toolbar's slot, as 联想 comes too: a button moving under the finger is tapped wrongly"""
+    d.open_page("text")
+
+    def bar(*rids):
+        s = d.screen()
+        return s.find(desc="手写", where="ime"), [s.find(rid=r, where="ime") for r in rids]
+
+    idle, _ = bar()
+    d.shot("ime", "空闲工具栏：手写在右边倒数第 3 格（表情、手写、语音、收起）")
+    write(d, "人")
+    typing, (expand,) = bar("expand_candidate_btn")
+    d.shot("ime", "写「人」后的候选栏：手写和工具栏上同一格，⌄ 在最右一格，中间空一格")
+    d.pick(1)
+    for _ in range(20):
+        predicting, (cross, expand2) = bar("drop_predictions_btn", "expand_candidate_btn")
+        if cross is not None:
+            break
+        time.sleep(0.3)
+    d.shot("ime", "上屏后的联想：手写、⌄ 都没挪，× 在手写左边")
+    d.clear()
+    check(idle is not None and typing is not None and predicting is not None,
+          f"手写：空闲 {idle and idle.b}，候选 {typing and typing.b}，联想 {predicting and predicting.b}")
+    check(idle.b[0] == typing.b[0] and idle.b[2] == typing.b[2], f"候选栏的手写 {typing.b} 和工具栏的 {idle.b} 不在同一格")
+    check(predicting.b == typing.b, f"联想时手写挪了：{typing.b} → {predicting.b}")
+    check(expand is not None and expand2 is not None and expand.b == expand2.b, f"⌄ {expand and expand.b} → {expand2 and expand2.b}")
+    check(cross is not None and cross.b[2] <= predicting.b[0], f"× {cross and cross.b} 不在手写 {predicting.b} 左边")
+    return f"手写 {idle.b[0]}–{idle.b[2]}（三种一样）；⌄ {expand.b[0]}–{expand.b[2]}；× {cross.b[0]}–{cross.b[2]}"
