@@ -235,7 +235,10 @@ class IdleUi(
         }
         val last = pinnedBar.childCount - 1
         for (i in 0..last) margin(pinnedBar.getChildAt(i), if (i == last) end else 0)
-        listOf(animator, workUi, pinnedBar).forEach { margin(it, start) }
+        // none pinned to make way: the middle ends short of the end slot and the pet, as the numbers do
+        val middleEnd = if (last < 0 && end > 0) cell + end else 0
+        listOf(animator, workUi).forEach { margin(it, start, middleEnd) }
+        margin(pinnedBar, start)
         (numberRow.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
             if (it.marginStart != (if (start > 0) cell + start else 0) || it.marginEnd != (if (end > 0) cell + end else 0)) {
                 it.marginStart = if (start > 0) cell + start else 0
@@ -250,10 +253,11 @@ class IdleUi(
 
     private fun cells(px: Int, cell: Int) = if (px <= 0 || cell <= 0) 0 else (px + cell - 1) / cell
 
-    private fun margin(v: View, start: Int) {
+    private fun margin(v: View, start: Int, end: Int = 0) {
         val lp = v.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        if (lp.marginStart == start) return
+        if (lp.marginStart == start && lp.marginEnd == end) return
         lp.marginStart = start
+        lp.marginEnd = end
         // set anew, not requestLayout: a start margin changed in place is never turned into a left one again
         v.layoutParams = lp
     }

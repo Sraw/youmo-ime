@@ -184,8 +184,9 @@
 ### MN-40 [P0] 站在聊天 App 的「发送」上：透明处和变淡时点到的是 App
 - **前提**：B0-设置，导入只在框的右下四分之一画了东西的 `size="64dp"` 站上面的宠物主题（`scripts/19-motion-notices.py` 现画）并选用；装好输入测试台（uat/TESTBED.md 的 `chat` 页）。
 - **操作**：打开测试台 `chat` 页，点底部输入框；点宠物框里透明的左下角；点宠物画出来的地方；看 `adb shell dumpsys input` 里输入法窗口的 `touchableRegion`；
-  点输入行正上方右对齐的多行框（光标在右头、宠物身下），再点宠物画出来的地方。
+  点输入行正上方右对齐的多行框（光标在右头、宠物身下），再点宠物画出来的地方；再导入选用设了 `offset-x="16dp" offset-y="24dp"` 的同样大小的宠物，回到 `chat` 页点输入框。
 - **预期**：宠物站在键盘上沿右头，正好盖着「发送」；点透明的角，测试台记一次 `send`，输入框不失焦、键盘不收；点画出来的地方什么都不做，不记 `send`；
-  `touchableRegion` 在键盘上方只多宠物画出来的那块（4 dp 的格，不含透明的四分之三）；光标在宠物身下时宠物变淡，点它中心又记一次 `send`。
+  `touchableRegion` 在键盘上方只多宠物画出来的那块（4 dp 的格，不含透明的四分之三）；光标在宠物身下时宠物变淡（还看得见，不是没了），点它中心又记一次 `send`；
+  沉下去的宠物下半截在栏里，右边紧挨在 ⌄ 里侧，⌄ 和没沉时一个位置，栏里的按钮没有压在它底下的。
   模拟器 youmo 和 youmo29（Android 10）各跑一遍（youmo29 上运行器的 B0 要测试页的浏览器，打不开：起模拟器、`uat.py packs` 后停在设置首页，直接调脚本的 `mn40`，它不用测试页）。
 - **JVM**：`PetAboveUatTest.itStandsOnTheKeyboardsTopEdgeTakingOnlyItsDrawnPixels`、`theCursorUnderItFadesItAndTheAppGetsTheTouches`；设备上跑（`MN-40`）。
