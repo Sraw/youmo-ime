@@ -247,7 +247,8 @@ class Elsewhere(Exception):
 # kinds that name where a case runs instead, in place()'s order; unmet, tally and counts_line read it
 ELSEWHERE = {"jvm": "JVM", "release": "发版时", "manual": "真机或手工", "voice": "语音", "voicefun": "增强语音"}
 # an ELSEWHERE kind that runs on this device after all; release,scripted only when UAT_BUILD=release
-RUNS_HERE = {"voice": lambda d, kinds: d.voice, "voicefun": lambda d, kinds: getattr(d, "voice_fun", False),
+# voice,either: the enhanced pack's run (--voice-fun) runs it too
+RUNS_HERE = {"voice": lambda d, kinds: d.voice or ("either" in kinds and getattr(d, "voice_fun", False)), "voicefun": lambda d, kinds: getattr(d, "voice_fun", False),
              "release": lambda d, kinds: "scripted" in kinds and BUILD == "release"}
 # what a case in the .md with no script is registered as: tally reports each
 NO_SCRIPT = "block:没有脚本"

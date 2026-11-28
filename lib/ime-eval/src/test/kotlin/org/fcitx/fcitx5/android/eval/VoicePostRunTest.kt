@@ -171,6 +171,26 @@ class VoicePostRunTest {
         assertEquals(listOf("set\twav\tref\thyp", "x\t1.wav\t你好，美丽的世界。\t你好，美丽的世界。"), texts.readLines())
     }
 
+    // as VoiceTalk gives it out; the count is of places written anew, and of clips with any
+    @Test
+    fun voiceWritingGoesOverTheTextAndItsPlacesAreCounted() {
+        val file = tmp.newFile("seg-u.jsonl")
+        file.writeText(
+            """{"wav": "1.wav", "ref": "跑了10公里", "stretches": [{"start": 0, "end": 1, "nbest": ["跑了10公里，发微信"], "scores": [0], "app": "跑了10公里，发微信"}]}""" + "\n" +
+                """{"wav": "2.wav", "ref": "好的", "stretches": [{"start": 0, "end": 1, "nbest": ["好的"], "scores": [0], "app": "好的"}]}""" + "\n",
+        )
+        val rules = tmp.newFile("rules.txt").apply { writeText("# youmo-voice-writing 1\n微信\tWeChat\n") }
+        val texts = tmp.newFile("texts.tsv")
+        val out = StringBuilder()
+        VoicePostRun.run(listOf(file.path), "app", null, out, texts = texts.path, writing = VoicePostRun.writing("units,${rules.path}"))
+        assertEquals("u\t1.wav\t跑了10公里\t跑了10km，发WeChat", texts.readLines()[1])
+        assertEquals("writing: rewrites=2 clips=1", out.lines().last { it.isNotEmpty() })
+        assertEquals("跑了10km", VoicePostRun.writing("units").write("跑了10公里"))
+        assertEquals("跑了10公里，发WeChat", VoicePostRun.writing(rules.path).write("跑了10公里，发微信"))
+        val bad = tmp.newFile("bad.txt").apply { writeText("微 信\tx\n") }
+        assertThrows(VoicePostRun.BadInput::class.java) { VoicePostRun.writing(bad.path) }
+    }
+
     @Test
     fun theWrittenReferenceIsScoredAgainstWhereThereIsOne() {
         val file = tmp.newFile("seg-w.jsonl")

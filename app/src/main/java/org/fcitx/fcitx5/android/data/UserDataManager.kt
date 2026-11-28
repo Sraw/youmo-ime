@@ -30,6 +30,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMaps
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
 import org.fcitx.fcitx5.android.data.theme.ThemeSeparators
+import org.fcitx.fcitx5.android.data.voice.VoiceWritingManager
 import org.fcitx.fcitx5.android.engine.english.EnglishBlocks
 import org.fcitx.fcitx5.android.engine.learn.LearnLog
 import org.fcitx.fcitx5.android.engine.learn.backup.Backups
@@ -556,8 +557,8 @@ object UserDataManager {
     // merged by the engine at its next start, with the mark that its old logs are read
     private val STASHED = listOf(LearnLog.FILE, WordLists.ADDED, WordLists.BLOCKED, WordLists.ALWAYS, EnglishBlocks.FILE, Engines.TABLE_LOGS_READ)
 
-    // custom phrases, 常用词, 生僻字屏蔽, quick phrases; punctuation maps are dropped whole
-    private val FOLLOWED = listOf("pinyin/customphrase", CommonWordsManager.FILE, RareCharsManager.FILE, "data/quickphrase.d")
+    // custom phrases, 常用词, 生僻字屏蔽, 语音写法, quick phrases; punctuation maps are dropped whole
+    private val FOLLOWED = listOf("pinyin/customphrase", CommonWordsManager.FILE, RareCharsManager.FILE, VoiceWritingManager.FILE, "data/quickphrase.d")
 
     // the phone's alone, neither exported nor imported
     private val OWN_DIRS = setOf(Backups.DIR, RestoreStash.DIR, RestoreStash.UNREADABLE)
