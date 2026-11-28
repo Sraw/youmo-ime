@@ -930,6 +930,63 @@ class PopupOverridesFragmentTest {
         private fun View.y() = IntArray(2).also(::getLocationInWindow)[1]
 
         @Test
+        @Uat("ST-237")
+        fun aCommandsWayCanBeDrawnAsTextOnlyACommands() {
+            fun slots() = SwipeSlots.parse(AppPrefs.getInstance().internal.keySwipes.getValue())
+            open()
+            dialogOf("c").apply {
+                header(R.string.swipe_down).performClick()
+                st.idle()
+                fun box() = KeyboardHarness.all(window!!.decorView).filterIsInstance<android.widget.CheckBox>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_as_text) }
+                assertTrue("copy is chosen: it can be ticked", box().isEnabled)
+                assertFalse(box().isChecked)
+                val radios = KeyboardHarness.all(window!!.decorView).filterIsInstance<RadioButton>().filter { it.isShown }.toList()
+                val empty = radios.first { it.text.toString() == st.s(R.string.slot_empty) }
+                val at = empty.y()
+                empty.performClick()
+                st.idle()
+                assertFalse("no command, greyed", box().isEnabled)
+                assertEquals("nothing moves", at, empty.y())
+                radios.first { it.text.toString().startsWith(st.s(R.string.shortcut_command)) }.performClick()
+                st.idle()
+                box().performClick()
+                st.idle()
+                val folded = st.s(R.string.shortcut_summary_as_text, "")
+                assertTrue(
+                    "the card's summary says it",
+                    KeyboardHarness.all(window!!.decorView).filterIsInstance<android.widget.TextView>().any { it.text.toString().run { endsWith(folded) && length > folded.length } },
+                )
+                ok()
+            }
+            assertEquals(SwipeSlot.Command(KeyCommand.Copy, asText = true), slots().resolve("full/c", up = false))
+            assertTrue("the preset's command as text is a setting", slots().isSet("full/c", up = false))
+            undo()
+            assertEquals(SwipeSlot.Command(KeyCommand.Copy), slots().resolve("full/c", up = false))
+            assertFalse(slots().isSet("full/c"))
+        }
+
+        // English names no stroke: it draws its icon ticked or not
+        @Test
+        @Uat("ST-237")
+        @Config(qualifiers = "en-w393dp-h851dp-port-440dpi")
+        fun aCommandWithNoNameCannotBeDrawnAsText() {
+            open(SwipeSlots.Default.with("full/c", false, SwipeSlot.Command(KeyCommand.StrokePie)))
+            dialogOf("c").apply {
+                header(R.string.swipe_down).performClick()
+                st.idle()
+                val box = KeyboardHarness.all(window!!.decorView).filterIsInstance<android.widget.CheckBox>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_as_text) }
+                assertFalse("a stroke: greyed", box.isEnabled)
+                KeyboardHarness.all(window!!.decorView).filterIsInstance<TextView>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_change) }.performClick()
+                st.idle()
+                (ShadowDialog.getLatestDialog() as AlertDialog).listView.performItemClick(null, KeyCommand.entries.indexOf(KeyCommand.Copy), 0)
+                st.idle()
+                assertTrue("Copy, named: it can be ticked", box.isEnabled)
+                dismiss()
+                st.idle()
+            }
+        }
+
+        @Test
         @Uat("ST-154")
         fun nothingMovesAsAnItemIsSelectedOrATextChosen() {
             open()

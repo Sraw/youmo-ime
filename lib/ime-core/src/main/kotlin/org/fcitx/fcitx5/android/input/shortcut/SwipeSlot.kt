@@ -24,7 +24,8 @@ sealed interface SwipeSlot {
         }
     }
 
-    data class Command(val command: KeyCommand) : SwipeSlot
+    /** [asText]: drawn as the command's short name, not its icon. */
+    data class Command(val command: KeyCommand, val asText: Boolean = false) : SwipeSlot
 
     /** A character key's swipe this way is its tap; a function key's does nothing. */
     data object Empty : SwipeSlot
@@ -68,8 +69,8 @@ object SwipeSlotPreset {
 
 /**
  * The user's slots over [SwipeSlotPreset]'s. Stored as text: `@1<TAB>orientation`, then `key.up|down<TAB>value`
- * (`first`, `none`, `text:`…, `vtext:`…, or a command's key). A slot at its preset is not stored; a line that
- * does not parse is skipped, never a crash.
+ * (`first`, `none`, `text:`…, `vtext:`…, or a command's key), a command drawn as text followed by
+ * `key.up|down.look<TAB>text`. A slot at its preset is not stored; a line that does not parse is skipped, never a crash.
  */
 class SwipeSlots private constructor(
     val orientation: SwipeOrientation,
@@ -135,7 +136,11 @@ class SwipeSlots private constructor(
 
     fun serialize(): String = buildString {
         append(HEADER).append('\t').append(orientation.key)
-        table.forEach { (name, slot) -> append('\n').append(name).append('\t').append(valueOf(slot)) }
+        table.forEach { (name, slot) ->
+            append('\n').append(name).append('\t').append(valueOf(slot))
+            // a line of its own: 0.6.3 reads only lines ending in .up or .down, so it keeps the command and draws its icon
+            if (slot is SwipeSlot.Command && slot.asText) append('\n').append(name).append(LOOK).append('\t').append(AS_TEXT)
+        }
     }
 
     override fun equals(other: Any?): Boolean = other is SwipeSlots && other.orientation == orientation && other.table == table
@@ -153,6 +158,8 @@ class SwipeSlots private constructor(
         private const val NONE = "none"
         private const val TEXT = "text:"
         private const val VARIABLES_TEXT = "vtext:"
+        private const val LOOK = ".look"
+        private const val AS_TEXT = "text"
         /** KeyShortcutPreset reads the same names. */
         internal const val UP = ".up"
         internal const val DOWN = ".down"
@@ -178,7 +185,7 @@ class SwipeSlots private constructor(
             value == NONE -> SwipeSlot.Empty
             value.startsWith(TEXT) -> text(value.removePrefix(TEXT), variables = false)
             value.startsWith(VARIABLES_TEXT) -> text(value.removePrefix(VARIABLES_TEXT), variables = true)
-            else -> KeyCommand.ofKey(value)?.let(SwipeSlot::Command)
+            else -> KeyCommand.ofKey(value)?.let { SwipeSlot.Command(it) }
         }
 
         private fun text(stored: String, variables: Boolean): SwipeSlot? =
@@ -191,6 +198,7 @@ class SwipeSlots private constructor(
         fun parse(text: String): SwipeSlots {
             var orientation = SwipeOrientation.FirstUp
             val table = LinkedHashMap<String, SwipeSlot>()
+            val asText = HashSet<String>()
             // lines end at \n alone: a text's \r is stored escaped (KeyShortcuts)
             for (raw in text.splitToSequence('\n')) {
                 val line = raw.removeSuffix("\r")
@@ -201,8 +209,11 @@ class SwipeSlots private constructor(
                     name == HEADER -> SwipeOrientation.ofKey(value)?.let { orientation = it }
                     name.startsWith(VERSION) -> return Default
                     '/' in name && (name.endsWith(UP) || name.endsWith(DOWN)) -> parseValue(value)?.let { table[name] = it }
+                    '/' in name && name.endsWith(LOOK) && value == AS_TEXT -> asText += name.removeSuffix(LOOK)
                 }
             }
+            // before the preset is dropped: a preset's command drawn as text is a setting
+            for (name in asText) (table[name] as? SwipeSlot.Command)?.let { table[name] = it.copy(asText = true) }
             // a line at its preset (a backup edited by hand) is no setting
             val clean = table.filter { (name, slot) ->
                 slot != SwipeSlotPreset.of(name.substringBeforeLast('.'), name.endsWith(UP), orientation)

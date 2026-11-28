@@ -79,7 +79,7 @@ class TextVariableHelpTest {
     @Test
     fun aSwipesTextWithVariablesIsSummedUpFilledIn() {
         val (section, _) = section(SwipeSlot.Text("x"))
-        KeyboardHarness.all(section.view).filterIsInstance<CheckBox>().single().performClick()
+        KeyboardHarness.all(section.view).filterIsInstance<CheckBox>().single { it.text.toString() == ctx.getString(R.string.text_variables_use) }.performClick()
         val field = KeyboardHarness.all(section.view).filterIsInstance<EditText>().single()
         field.setText("\${year}")
         val year = Calendar.getInstance().get(Calendar.YEAR).toString()

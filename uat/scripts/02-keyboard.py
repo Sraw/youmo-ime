@@ -1296,3 +1296,47 @@ def kb140(d):
     check(p == "a" and not t, f"回车往左滑出半个键：拼音行「{p}」，框里「{t}」")
     d.clear()
     return f"0.9 个键「{near}」（同 ag），1.2 个键「{far}」，回车滑出后拼音行「{p}」、框里「{t}」"
+
+
+def as_text(d, st, key):
+    """[key]'s 下滑 (its preset command) set 显示成文字 in its dialog"""
+    st.key_dialog(d, key)
+    st.dialog_card(d, "下滑")
+    box = d.screen().find(text="显示成文字")
+    if not box:
+        st.dialog_scroll(d)
+        box = d.screen().find(text="显示成文字")
+    if not box:
+        raise Blocked(f"{key} 的下滑卡片里没有「显示成文字」")
+    # a run again finds it ticked: a tap would untick it
+    if not box.checked:
+        d.tap(box.c, 0.4)
+    st.dialog_ok(d)
+
+
+@case("KB-119", mutates=True, visual=True)
+def kb119(d):
+    from uat import pinyin_keyboard
+    st = script("14-settings")
+    st.slots_tab(d, "全键盘")
+    for key in ("c", "v", "z", "x", "a"):
+        as_text(d, st, key)
+    d.shot("full", "按键字符和快捷键的全键盘：c v z x a 下滑画短名，y 照旧是图标")
+    d.open_page("text")
+    d.shot("kb", "26 键：c v z x a 画复制 粘贴 撤销 剪切 全选，y 是重做的图标；字清楚、不叠")
+    d.step("九键")
+    st.slots_tab(d, "九键")
+    for key in ("2", "8"):
+        as_text(d, st, key)
+    pinyin_keyboard(d, "九键")
+    d.open_page("text")
+    d.switch_im("拼音")
+    d.shot("kb", "九键：2 画复制、8 画粘贴，9 是撤销的图标")
+    d.step("紧凑")
+    pinyin_keyboard(d, "全键盘")
+    st.appearance_tab(d, "大小与样式")
+    choose(d, "键盘高度", "紧凑")
+    d.open_page("text")
+    d.switch_im("拼音")
+    d.shot("kb", "紧凑 26 键：短名小一号或画回图标，不叠")
+    return "26 键、九键、紧凑各截一张，看图"

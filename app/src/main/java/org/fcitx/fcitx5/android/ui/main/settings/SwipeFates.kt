@@ -36,6 +36,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardNames
 import org.fcitx.fcitx5.android.input.keyboard.keyboardMakers
 import org.fcitx.fcitx5.android.input.keyboard.lettersOf
 import org.fcitx.fcitx5.android.input.keyboard.nameOf
+import org.fcitx.fcitx5.android.input.keyboard.commandMarkTexts
 import org.fcitx.fcitx5.android.input.keyboard.swipeSpots
 import org.fcitx.fcitx5.android.input.keyboard.swipeWays
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
@@ -145,7 +146,7 @@ object SwipeFates {
                     val (layout, env) = s.keyboard.shownAs(look, size.width, size.height) ?: return@mapNotNull null
                     // as the keyboard's resolver makes them
                     val marks = SceneBoard.resolver(layout, s.ime?.uniqueName.orEmpty(), KeyCaps.nineLetters(), slots)
-                        .marks(KeysState(punctuation = punctuation, ways = on, spots = spots))
+                        .marks(KeysState(punctuation = punctuation, ways = on, spots = spots, commandTexts = commandMarkTexts(ctx)))
                         .let { if (it.charShortcuts == !s.rootsShown) it else it.copy(charShortcuts = !s.rootsShown) }
                     val shownEnv = env.copy(
                         density = screen.density * size.resize, landscape = screen.landscape, floating = size.floating,

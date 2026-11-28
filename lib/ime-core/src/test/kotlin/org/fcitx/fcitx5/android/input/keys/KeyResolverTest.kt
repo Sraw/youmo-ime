@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.keys
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.keyboard.KeySwipe
 import org.fcitx.fcitx5.android.input.scene.SceneData
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
@@ -345,5 +346,18 @@ class KeyResolverTest {
         assertEquals(long, l.first?.text)
         assertEquals(long, l.corner)
         assertEquals(MarkContent.Symbol("13…"), r.resolve(KeyId("full/q"), KeyState()).upMark)
+    }
+
+    @Test
+    fun aCommandDrawnAsTextIsItsShortNameItsIconWhereNoneIsKnown() {
+        val slots = SwipeSlots.Default.with("full/c", up = false, SwipeSlot.Command(KeyCommand.Copy, asText = true))
+            .with(SwipeSlots.functionKey("backspace"), up = true, SwipeSlot.Command(KeyCommand.Clear, asText = true))
+        val r = resolver("qwerty", Form.Full, slots = slots)
+        val named = KeyState(commandTexts = mapOf(KeyCommand.Copy to "复制", KeyCommand.Clear to "清除"))
+        assertEquals(MarkContent.Text("复制", sign = MarkContent.Icon("content-copy")), r.resolve(KeyId.of("full/c"), named).downMark)
+        assertEquals(MarkContent.Text("清除", sign = MarkContent.Icon("delete-sweep")), r.marks(named).shortcuts["fn/backspace:up"])
+        assertEquals("the preset's way still an icon", MarkContent.Icon("restore"), r.marks(named).shortcuts["fn/backspace:down"])
+        assertEquals(MarkContent.Icon("select-all"), r.resolve(KeyId.of("full/a"), named).downMark)
+        assertEquals(MarkContent.Icon("content-copy"), r.resolve(KeyId.of("full/c"), KeyState()).downMark)
     }
 }
