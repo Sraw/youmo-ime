@@ -56,7 +56,10 @@ class StrokeLookup(
             pinyin.learning = value
         }
 
-    override fun reads(c: Char): Boolean = if (looking) c in 'a'..'z' else (c == key && idle) || pinyin.reads(c)
+    override fun reads(c: Char): Boolean = if (looking) pinyinKey(c) else (c == key && idle) || pinyin.reads(c)
+
+    // 双拼's other keys (微软's ; is ing) hand the lookup back to it, as a letter does
+    private fun pinyinKey(c: Char) = c in 'a'..'z' || key != KEY && c != key && pinyin.reads(c)
 
     // pinyin's own answer while it has the keys (双拼's ; is read only where it stands)
     override fun endsInput(c: Char): Boolean = if (looking) !reads(c) else !(c == key && idle) && pinyin.endsInput(c)
@@ -81,7 +84,7 @@ class StrokeLookup(
                 cursor == 0 -> snapshot()
                 else -> lookUp { input.deleteCharAt(--cursor) }
             }
-            is Action.Select -> pager.at(action.index).let { if (it >= 0) pick(it) else snapshot() }
+            is Action.Select -> select(action.index)
             is Action.Pick -> pick(action.index)
             Action.NextPage -> turn(pager.page + 1)
             Action.PreviousPage -> turn(pager.page - 1)
@@ -139,7 +142,7 @@ class StrokeLookup(
 
     private fun type(c: Char): Snapshot = when {
         c in Strokes.KEYS -> lookUp { input.insert(cursor++, c) }
-        c in 'a'..'z' -> toPinyin(c)
+        pinyinKey(c) -> toPinyin(c)
         else -> leave(found[0] ?: "$key$input", handled = false)
     }
 
@@ -159,6 +162,12 @@ class StrokeLookup(
         found = Found(strokes()?.find(input.toString()).orEmpty().filterNot { blocked(it) || it in under }.iterator())
         pager.reset()
         return snapshot()
+    }
+
+    // 双拼's U alone is a word's start (U17, U 盘): the space or digit goes in after it
+    private fun select(index: Int): Snapshot = when {
+        input.isEmpty() && key != KEY -> leave("$key", handled = false)
+        else -> pager.at(index).let { if (it >= 0) pick(it) else snapshot() }
     }
 
     private fun pick(index: Int): Snapshot {

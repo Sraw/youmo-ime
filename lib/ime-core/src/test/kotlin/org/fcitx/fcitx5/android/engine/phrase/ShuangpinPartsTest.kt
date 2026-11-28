@@ -69,4 +69,26 @@ class ShuangpinPartsTest {
         assertEquals(16, p.readings("lo".repeat(8)).size)
         assertEquals('U', p.key)
     }
+
+    // each lo reads two ways: walking all 2^30 that end nowhere would take ages
+    @Test(timeout = 2000)
+    fun aLongInputWhoseLastKeyReadsNothingIsNoWork() {
+        val p = parts(ShuangpinScheme.ZIRANMA)
+        assertEquals(emptyList<String>(), p.readings("lo".repeat(30) + "n"))
+        assertEquals(emptyList<Pair<String, String>>(), p.of("lo".repeat(30) + "n"))
+        assertEquals(16, p.readings("lo".repeat(30)).size)
+    }
+
+    @Test
+    fun onlyPartsFullPinyinAloneReadsAreSpeltOut() {
+        val p = parts(ShuangpinScheme.ZIRANMA)
+        assertEquals(listOf("niu", "niu", "niu"), p.spelling("niuniuniu"))
+        assertEquals(listOf("ding", "ding"), p.spelling("dingding"))
+        // the scheme's keys read them, or read parts too: shown as the scheme reads
+        assertEquals(null, p.spelling("nqnqnq"))
+        assertEquals(null, p.spelling("yiee"))
+        assertEquals(null, p.spelling("nihao"))
+        assertEquals(null, p.spelling(""))
+        assertEquals(null, base.spelling("niuniuniu"))
+    }
 }

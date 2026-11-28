@@ -14,4 +14,7 @@ fun interface PartsLookup {
 
     /** The one toneless reading a polyphone [text] is shown in after [before], of those [hint] lists; null if unknown. */
     fun shownIn(text: String, before: String, hint: String? = null): String? = null
+
+    /** The syllables [letters] are shown as when only their full-pinyin reading finds parts; null to show them as read. */
+    fun spelling(letters: String): List<String>? = null
 }

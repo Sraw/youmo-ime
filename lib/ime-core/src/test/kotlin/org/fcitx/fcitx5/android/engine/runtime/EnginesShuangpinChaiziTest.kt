@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
 import org.fcitx.fcitx5.android.engine.phrase.Chaizi
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.platform.MemoryFiles
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,7 +21,7 @@ import org.junit.Test
 class EnginesShuangpinChaiziTest : EnginesFixture() {
 
     init {
-        chaizi = Chaizi.format(mapOf("niuniuniu" to listOf("你"), "haohao" to listOf("好"))).toByteArray()
+        chaizi = Chaizi.format(mapOf("niuniuniu" to listOf("你"), "haohao" to listOf("好"), "pingdao" to listOf("渆"))).toByteArray()
     }
 
     private fun engines(settings: EngineSettings = EngineSettings()) = ready(SHUANGPIN, settings = settings)
@@ -36,11 +37,54 @@ class EnginesShuangpinChaiziTest : EnginesFixture() {
         // the fixture's words have hao, not niu: a syllable no word reads stays as typed
         assertEquals("U hao hao", engines.type(SHUANGPIN, "Uhkhk").preedit)
         engines.onEvent(SHUANGPIN, EngineEvent.RESET, 0)
-        engines.onEvent(SHUANGPIN, EngineEvent.RESET, 0)
-        assertEquals("你", engines.type(SHUANGPIN, "Uniuniuniu").candidates.first())
-        engines.onEvent(SHUANGPIN, EngineEvent.RESET, 0)
+        val spelt = engines.type(SHUANGPIN, "Uniuniuniu")
+        assertEquals("你", spelt.candidates.first())
+        // read so by full pinyin alone: shown as spelt, not as 双拼 cuts the keys
+        assertEquals("U niu niu niu", spelt.preedit)
+        // Enter still puts in the keys pressed
+        assertEquals("Uniuniuniu", engines.onEvent(SHUANGPIN, EngineEvent.ENTER, 0).commit)
         val keysShown = engines(EngineSettings(shuangpinKeysShown = true))
         assertEquals("U hk hk", keysShown.type(SHUANGPIN, "Uhkhk").preedit)
+        keysShown.onEvent(SHUANGPIN, EngineEvent.RESET, 0)
+        assertEquals("U niu niu niu", keysShown.type(SHUANGPIN, "Uniuniuniu").preedit)
+    }
+
+    @Uat("SP-81")
+    @Test
+    fun aSpaceOrDigitRightAfterTheCapitalGoesInAfterIt() {
+        val engines = engines()
+        for (c in listOf(' ', '1', '2')) {
+            assertEquals("U", engines.type(SHUANGPIN, "U").preedit)
+            val after = engines.onEvent(SHUANGPIN, EngineEvent.CHAR, c.code)
+            assertEquals("$c", "U", after.commit)
+            assertFalse("$c", after.handled)
+            assertEquals("$c", "", after.preedit)
+            // the next U starts again
+            assertEquals("ni", engines.type(SHUANGPIN, "ni").preedit)
+            engines.onEvent(SHUANGPIN, EngineEvent.RESET, 0)
+        }
+    }
+
+    @Test
+    fun microsoftsSemicolonGoesOnInTheParts() {
+        val engines = engines(EngineSettings(shuangpin = "MS"))
+        val steps = "Up;dk".map { engines.onEvent(SHUANGPIN, EngineEvent.CHAR, it.code) }
+        assertTrue(steps.toString(), steps.all { it.commit.isEmpty() && it.handled })
+        assertEquals("渆", steps.last().candidates.first())
+    }
+
+    @Test
+    fun aCharacterOfItsPartsIsNotLearnedAndOnceBlockedNotOffered() {
+        Engines(::load, MemoryFiles(), warmUps = inPlace).use { e ->
+            e.onEvent(SHUANGPIN, EngineEvent.RESET, 0)
+            assertEquals("你", e.type(SHUANGPIN, "Unqnqnq").candidates.first())
+            assertEquals("你", e.onEvent(SHUANGPIN, EngineEvent.PICK, 0).commit)
+            assertTrue(e.userWords().toString(), e.userWords().none { it.text == "你" })
+            assertEquals("你", e.type(SHUANGPIN, "Unqnqnq").candidates.first())
+            e.onEvent(SHUANGPIN, EngineEvent.BLOCK, 0)
+            e.onEvent(SHUANGPIN, EngineEvent.RESET, 0)
+            assertFalse("你" in e.type(SHUANGPIN, "Unqnqnq").candidates)
+        }
     }
 
     @Uat("SP-84")
@@ -54,6 +98,8 @@ class EnginesShuangpinChaiziTest : EnginesFixture() {
                 assertFalse(name, u.handled)
                 assertEquals(name, "", u.preedit)
             } else {
+                assertTrue(name, u.handled)
+                assertEquals(name, "U", u.preedit)
                 assertEquals(name, "好", engines.type(SHUANGPIN, keys(scheme, "hao", "hao")).candidates.first())
             }
             engines.close()

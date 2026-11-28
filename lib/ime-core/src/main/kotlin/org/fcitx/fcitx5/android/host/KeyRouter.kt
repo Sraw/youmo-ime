@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.TextFormatFlag
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinSegmenter
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
@@ -132,8 +133,9 @@ class KeyRouter(
         // 双拼's pair tells a hardware ; (微软's ing) from the screen's mark: KeyboardPair
         val sent = if (what == EngineEvent.CHAR && !e.virtual && im == InputMethodCatalog.SHUANGPIN && !KeyboardPair.isLetter(arg)) EngineEvent.HARD_CHAR else what
         // pinyin failing to take a code (its session not made) still swallows it
-        // normalize() drops Caps Lock from [key]: only the key as it came tells a locked capital from ⇧'s
-        val locked = what == EngineEvent.CHAR && e.origKey.states and KeyStates.CAPS_LOCK != 0 && Character.isUpperCase(arg)
+        // normalize() drops Caps Lock from [key]: only the key as it came tells a locked U from ⇧'s, 双拼's 拆字
+        val capitalU = what == EngineEvent.CHAR && arg == ShuangpinSegmenter.CAPITAL_U.code
+        val locked = capitalU && im == InputMethodCatalog.SHUANGPIN && e.origKey.states and KeyStates.CAPS_LOCK != 0
         val payload = if (locked) (e.payload as? Action.Key ?: Action.Key(arg.toChar())).copy(capsLock = true) else e.payload
         if (send(ic, im, sent, arg, payload) || code || (what == EngineEvent.CHAR && chinese && pushPunctuation(ic, key))) {
             e.filterAndAccept()

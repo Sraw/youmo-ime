@@ -767,7 +767,7 @@ class PinyinSession(
         // held, the first candidate shown and the rest raw
         val best = read.firstOrNull { it.end == rest && it !in held }
             ?: shownOrder.firstOrNull { it.text !in shownCommon }?.takeIf { decoded.sentences.isNotEmpty() }?.let { throughEnd(it, decoded.graph.end) }
-        val shown = if (best == null) PreeditPlaces.Builder().add(keyed.typedOrSelf(decoded.graph.input), readFrom(), input.length) else shows.preedit(decoded.graph, best)
+        val shown = preedit(decoded, best, key, shownOrder.firstOrNull()?.text in withAside.aside)
         val picked = pieces.joinToString("") { it.text }
         val restShown = shown.rest
         lastRead = Read(
@@ -783,6 +783,23 @@ class PinyinSession(
             aside = withAside.aside,
             ranks = ordered.ranks,
         )
+    }
+
+    private fun preedit(decoded: Decoded, best: Candidate?, key: String, firstAside: Boolean): PreeditPlaces.Builder =
+        partsSpelt(key, firstAside)
+            ?: if (best == null) PreeditPlaces.Builder().add(keyed.typedOrSelf(decoded.graph.input), readFrom(), input.length) else shows.preedit(decoded.graph, best)
+
+    // parts first offered by their full pinyin alone show spelt so, not as 双拼 cuts the keys: U niu niu niu
+    private fun partsSpelt(key: String, firstAside: Boolean): PreeditPlaces.Builder? {
+        if (!firstAside || key.length < 2 || key[0] != chaizi.key) return null
+        val syllables = chaizi.spelling(key.substring(1)) ?: return null
+        val shown = PreeditPlaces.Builder().add(key.substring(0, 1), readFrom(), readFrom() + 1)
+        var at = readFrom() + 1
+        for (s in syllables) {
+            shown.add(" ", at, at).add(s, at, at + s.length)
+            at += s.length
+        }
+        return shown
     }
 
     private fun textBefore() = (if (learning) recent else "") + pieces.joinToString("") { it.text }
