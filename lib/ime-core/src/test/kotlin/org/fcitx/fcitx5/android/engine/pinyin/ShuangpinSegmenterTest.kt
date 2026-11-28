@@ -101,6 +101,10 @@ class ShuangpinSegmenterTest {
         assertEquals(setOf("den", "dia"), shoudao.read("dk"))
         assertEquals(setOf("jia"), shoudao.read("jk"))
         assertEquals(setOf("lve"), shoudao.read("lb"))
+        assertEquals(setOf("nve"), shoudao.read("nb"))
+        // ue's l is lai's: lüe and nüe not read there too, as lue and nue
+        assertEquals(setOf("lai"), shoudao.read("ll"))
+        assertEquals(setOf("nai"), shoudao.read("nl"))
         assertEquals(setOf("lv"), shoudao.read("lv"))
         assertEquals(setOf("xue"), shoudao.read("xl"))
         assertEquals(setOf("shui"), shoudao.read("ev"))
@@ -150,6 +154,23 @@ class ShuangpinSegmenterTest {
         assertEquals("fd", code("cu"))
         assertEquals("ww", code("ze"))
         assertEquals("jd", code("ju"))
+    }
+
+    // lue for lve where ue's key is not another syllable's: 微软's lt as before, the others' ue and ve one key
+    @Test
+    fun lueStillReadsLveWhereNoOtherSyllableTakesItsKeys() {
+        for (scheme in listOf(ZIRANMA, MICROSOFT, XIAOHE, LUAN17, ZIGUANG, ABC, GB)) {
+            val segmenter = ShuangpinSegmenter(scheme)
+            for (initial in listOf("l", "n")) {
+                for (fin in listOf("ve", "ue")) {
+                    for (code in scheme.codes(initial, fin)) {
+                        assertTrue("$code ${segmenter.read(code)}", "${initial}ve" in segmenter.read(code))
+                    }
+                }
+            }
+        }
+        assertEquals(setOf("lve"), ShuangpinSegmenter(MICROSOFT).read("lt"))
+        assertTrue("lve" in ShuangpinSegmenter(MICROSOFT).read("lv"))
     }
 
     @Test

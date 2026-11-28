@@ -303,9 +303,21 @@ LUAN17_ROWS = ["h s z b x m", "l d y w j n", "c q g f t"]
 
 @case("SP-76", base="B0-双拼", mutates=True)
 def sp76(d):
+    # 下滑 set on the full keyboard's q and x (乱序17's keys are its keys): their marks beside the two lines, none over them
+    st = script("14-settings")
+    for k in ("q", "x"):
+        st.slots_page(d)
+        st.key_dialog(d, k)
+        ed = st.dialog_text_field(d, "下滑")
+        d.tap(ed.c, 0.8)
+        d.type("okay")
+        d.enter()
+        d.hide_keyboard()
+        d.tap_text("确定", scroll=False, after=1.0)
     luan17(d)
     kb = d.need_keyboard()
-    d.shot("kb", "乱序17 的 17 键键盘：HP Sh Zh B X MS / L D Y WZ JK NR / Ch Q G CF T ⌫，键上两行字")
+    d.shot("kb", "乱序17 的 17 键键盘：HP Sh Zh B X MS / L D Y WZ JK NR / Ch Q G CF T ⌫，键上两行字；"
+           "Q、X 的下滑角标不压在两行字上")
     faces = {n.key: [m.text for m in n.walk() if m.text] for n in kb.walk() if n.clickable and n.key}
     want = {"h": "HP\na ia ua", "q": "Q\n零 ian uang", "x": "X\no uai uan ü", "d": "D\nu"}
     got = {k: (faces.get(k) or [""])[0] for k in want}

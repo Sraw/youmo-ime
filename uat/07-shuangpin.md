@@ -430,15 +430,15 @@
 ## 乱序17
 
 ### SP-76 [P1] 乱序17 有自己的 17 键键盘
-- **前提**：B0-双拼，**输入法 → 双拼** 的 **方案** 改成"乱序17"。
+- **前提**：B0-双拼；先在 **按键 → 按键字符和快捷键** 里把全键盘 Q、X 的 **下滑** 设成文字 okay；再把 **输入法 → 双拼** 的 **方案** 改成"乱序17"。
 - **操作**：回测试页换到双拼，看键盘。
-- **预期**：键盘是 3 行、每行 6 个键：HP Sh Zh B X MS / L D Y WZ JK NR / Ch Q G CF T ⌫，每个键上面是声母、下面小字是韵母（HP 下面 a ia ua，Q 下面 零 ian uang），字都在键里、不出键；没有 ⇧ 和分词键；底行和 18 键一样（符 123 ， 空格 。 🌐 ↵）。
-- **JVM**：ime-core `ImKeyboardsTest.luan17IsTypedOnItsOwnKeyboardAloneAndLeavesTheChoiceAsItWas`（键盘就是这块）、keyboard-scene `LabelLinesTest.aLabelsLinesAfterTheFirstSmallerInOneLinesHeight`（标签里的换行画成两行）；设备上跑。
+- **预期**：键盘是 3 行、每行 6 个键：HP Sh Zh B X MS / L D Y WZ JK NR / Ch Q G CF T ⌫，每个键上面是声母、下面小字是韵母（HP 下面 a ia ua，Q 下面 零 ian uang），字都在键里、不出键；Q、X 的下滑角标（和别的键的字符角标）不压在两行字上，放不下时缩成图标或让字让开；没有 ⇧ 和分词键；底行和 18 键一样（符 123 ， 空格 。 🌐 ↵）。
+- **JVM**：ime-core `ImKeyboardsTest.luan17IsTypedOnItsOwnKeyboardAloneAndLeavesTheChoiceAsItWas`（键盘就是这块）、keyboard-scene `LabelLinesTest.aLabelsLinesAfterTheFirstSmallerInOneLinesHeight`（标签里的换行画成两行）、`LabelLinesTest.aLabelsLinesGiveWayToTheKeysMarksAsOneLabel`（矮键上的长角标不压字）；设备上跑。
 
 ### SP-77 [P1] 乱序17 打字：一个键两个声母，零声母用 Q
 - **前提**：同 SP-76。
 - **操作**：点 N J H B（你好），点首选；清空，点 Z T G M（中国）；清空，点 H H，展开候选；清空，点 Q L（爱）。
-- **预期**：N J H B 首选「你好」，点了框里是「你好」；Z T G M 首选「中国」；H H 的候选里有「花」和「怕」（hua、pa、ha、pia 都读）；Q L 第一页有「爱」。JVM 上还有：天 TQ、lü LX、lüe LL、C 键只读 ch、不读 c（c 在 F 上），别的方案的声母读法不变（SP-79）。
+- **预期**：N J H B 首选「你好」，点了框里是「你好」；Z T G M 首选「中国」；H H 的候选里有「花」和「怕」（hua、pa、ha 都读）；Q L 第一页有「爱」。JVM 上还有：天 TQ、lü LX、lüe LL、C 键只读 ch、不读 c（c 在 F 上），别的方案的声母读法不变（SP-79）。
 - **JVM**：ime-core `ShuangpinSegmenterTest.luan17sKeys`、`ShuangpinSegmenterTest.everySyllableTypedInEverySchemeReadsBack`（乱序17 每个音节的码读回本音节）；设备上跑。
 
 ### SP-78 [P1] 乱序17 没有「键盘」选项，换回别的方案还是原来的键盘

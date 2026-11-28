@@ -136,6 +136,7 @@ object LayoutTexts {
         "qwerty" -> ctx.getString(R.string.shortcut_page_full)
         "k14" -> ctx.getString(R.string.shortcut_page_g14)
         "k18" -> ctx.getString(R.string.shortcut_page_g18)
+        "luan17" -> ctx.getString(R.string.shuangpin_luan17)
         "nine" -> ctx.getString(R.string.shortcut_page_nine)
         "zhuyin" -> ctx.getString(R.string.shortcut_page_zyfull)
         "zhuyin-nine" -> ctx.getString(R.string.shortcut_page_zy9)

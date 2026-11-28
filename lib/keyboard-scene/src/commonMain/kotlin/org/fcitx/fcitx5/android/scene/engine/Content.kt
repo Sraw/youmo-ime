@@ -82,23 +82,27 @@ class Content(
         val label = measured?.takeIf { !hidden }
         val roots = (key.attrs.label as? Text.Binding)?.name == ROOT
         val lines = label != null && '\n' in label.text
+        // a table's roots stay as placed (Content.yields); a layout's lines give way to marks as one label
+        val rootLines = roots && lines
         val icon = shows.icon?.takeIf { !hidden }
         val badge = key.badge
         val cy = if (below != null) (content.top + below.top) / 2 else content.centerY
         val align = looks.label.align.takeIf { !roots && !lines && (label == null || icon == null) } ?: Values.CENTER
         val (glyph, anchor) = glyph(badge, measured, label, icon, roots, Placing(content, cy, align, looks.label, corner(content, face)))
         val room = content.inset(ROOM_H_DP * d, ROOM_V_DP * d, ROOM_H_DP * d, ROOM_V_DP * d)
-        val glyphClass = when {
-            glyph == null || lines -> null
-            icon != null -> GlyphClass.Icon
-            badge == null && key.kind !in FUNCTION_KINDS -> GlyphClass.Main
-            else -> GlyphClass.Label
-        }
+        val glyphClass = if (glyph == null || rootLines) null else glyphClass(key, lines, icon != null)
         val edge = edge(content, face, snap)
         return KeyContent(
-            glyph, marks, room, glyphClass, glyph?.texts?.firstOrNull()?.baseline ?: 0.0, yields = !lines, edge = edge, anchor = anchor,
-            own = shows.own && glyphClass != null,
+            glyph, marks, room, glyphClass, glyph?.texts?.firstOrNull()?.baseline ?: 0.0, yields = !rootLines, edge = edge, anchor = anchor,
+            own = (shows.own || lines) && glyphClass != null,
         )
+    }
+
+    private fun glyphClass(key: ExpandedKey, lines: Boolean, icon: Boolean): GlyphClass = when {
+        lines -> GlyphClass.Label
+        icon -> GlyphClass.Icon
+        key.badge == null && key.kind !in FUNCTION_KINDS -> GlyphClass.Main
+        else -> GlyphClass.Label
     }
 
     private fun edge(content: Box, face: FaceGeometry?, snap: Boolean): KeyMarkYield.Edge {
