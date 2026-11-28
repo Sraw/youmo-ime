@@ -4,11 +4,16 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceFragment
+import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.utils.navigateWithAnim
 
@@ -17,7 +22,18 @@ class KeysSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().ke
 
     override fun createUi(screen: PreferenceScreen) = build(screen)
 
+    private var engine: Preference? = null
+
+    // back from 资源包 with another pack in: said anew. The pack's files and the runtime's library are read, not on main
+    override fun onResume() {
+        super.onResume()
+        val pref = engine ?: return
+        val context = pref.context
+        lifecycleScope.launch { pref.summary = withContext(Dispatchers.IO) { VoiceFeature.engineLine(context) } }
+    }
+
     override fun onPreferenceUiCreated(screen: PreferenceScreen) {
+        voiceLine(screen)
         screen.addPreference(Preference(requireContext()).apply {
             // managed preferences don't reserve an icon slot; match them or the title sits indented
             isIconSpaceReserved = false
@@ -39,6 +55,24 @@ class KeysSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().ke
                 true
             }
         })
+    }
+
+    // under the voice rows: which voice pack runs them; the 资源包 page to change it
+    private fun voiceLine(screen: PreferenceScreen) {
+        val after = screen.findPreference<Preference>(AppPrefs.getInstance().keyboard.voicePausePlayback.key) ?: return
+        val at = after.order
+        for (i in 0 until screen.preferenceCount) screen.getPreference(i).let { if (it.order > at) it.order++ }
+        screen.addPreference(Preference(requireContext()).apply {
+            isIconSpaceReserved = false
+            isSingleLineTitle = false
+            isPersistent = false
+            order = at + 1
+            setTitle(R.string.voice_engine)
+            setOnPreferenceClickListener {
+                navigateWithAnim(SettingsRoute.Packs)
+                true
+            }
+        }.also { engine = it })
     }
 
     companion object {

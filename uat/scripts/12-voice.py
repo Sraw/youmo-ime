@@ -73,7 +73,7 @@ def raw_up(d):
 
 def hold_space(d, timeout=60, wait_quiet=True, raw=False):
     """finger down on the space key until the hold shows (准备中… or 正在听…; the first use after a
-    reset loads the models); returns the space key's centre. raw: through sendevent, to be lifted with raw_up"""
+    reset shows 加载中… first while the models load); returns the space key's centre. raw: through sendevent, to be lifted with raw_up"""
     if wait_quiet:
         quiet(d)
     d.clip_mic()
@@ -90,7 +90,7 @@ def hold_space(d, timeout=60, wait_quiet=True, raw=False):
             d.touch(("up", x, y))
 
     def listening(s):
-        # 准备中… is held too: the models may still be loading
+        # 准备中… is held too: the microphone may still be opening
         return anywhere(s, LISTEN) or anywhere(s, PREPARING) or anywhere(s, SILENT)
 
     try:
@@ -851,3 +851,53 @@ def vo57(d):
 
 case("VO-58", needs="manual:真机放着音乐说话，听音乐停和接着放、来电打断；音乐应用怎么响应焦点只能在真机上看")(lambda d: None)
 case("VO-53", needs="manual:语音待定文字在框里时打拼音：说话和点键要同时，手工看")(lambda d: None)
+# the enhanced voice pack (uat.py run --voice-fun); VO-62, VO-63 and VO-65 are the JVM's (@Uat)
+FUN = "voicefun:要增强语音包和 debug 包的片段麦克风（uat.py run --voice-fun）"
+
+
+def fun_timing(d):
+    """the last talk's `voice timing:` line of the enhanced pack, empty if none"""
+    return d.sh("logcat -d | grep 'voice timing: engine=fun' | tail -1").strip()
+
+
+@case("VO-60", base="B0-语音", mutates="learn", needs=FUN)
+def vo60(d):
+    d.sh("logcat -c")
+    shown, t = dictate(d, "jintian")
+    check(plain(t) == "今天天气很好", f"松开后框里「{t}」")
+    check([x for x in shown if "今天" in x], f"说的时候屏幕上没显示听到的内容：{shown[:8]}")
+    line = fun_timing(d)
+    check(line, "logcat 里没有 voice timing: engine=fun（不是增强包在识别？）")
+    tier = re.search(r"tier=(\S+)", line)
+    return f"框里「{t}」；{tier.group(0) if tier else line[:60]}"
+
+
+@case("VO-61", base="B0-语音", mutates="learn", needs=FUN)
+def vo61(d):
+    # five sentences with 1.5 s pauses: each pause closes a block, the next goes on in the same talk
+    clips = ["jintian", 1500, "zouba", 1500, "shifen", 1500, "xujing", 1500, "nihao"]
+    tap_mic(d)
+    d.say(clips)
+    time.sleep(1.5)
+    voice = d.screen().find(desc="语音输入", where="ime")
+    check(voice, "说完时工具栏上没有麦克风")
+    d.tap(voice.c, 0.1)
+    t = mask_gone(d, timeout=20)
+    said = ["今天天气很好", "我们走吧", "这个电影十分有趣", "麻烦你去找一下", "你好"]
+    flat = re.sub(r"[，,。.！!？? ]", "", t)
+    missing = [x for x in said if x not in flat]
+    twice = [x for x in said if flat.count(x) > 1]
+    check(not missing, f"少了 {missing}：框里「{t}」")
+    check(not twice, f"重复了 {twice}：框里「{t}」")
+    return f"框里「{t}」"
+
+
+# the blocked word's half; the held characters' are the JVM's (FunBlockingTest, VoiceBlockingTest)
+@case("VO-64", base="B0-设置", mutates=True, needs=FUN)
+def vo64(d):
+    script("13-words").block_word(d, "天气")
+    d.open_page("text")
+    _, t = dictate(d, "jintian")
+    check(plain(t).startswith("今天") and plain(t).endswith("很好"), f"没听全：「{t}」")
+    check("天气" not in t, f"屏蔽「天气」后说「今天天气很好」，框里「{t}」")
+    return f"框里「{t}」"

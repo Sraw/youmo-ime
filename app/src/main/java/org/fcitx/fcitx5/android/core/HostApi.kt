@@ -200,7 +200,9 @@ interface LexiconApi {
 
     suspend fun voiceStretches(texts: List<String>)
 
-    suspend fun rareHeld(texts: Collection<String>): Set<String>
+    suspend fun rareHeld(texts: Collection<String>, keep: Boolean = false): Set<String>
+
+    suspend fun voiceAlike(text: String): List<String>
 
     suspend fun rareGrid(): RareGrid?
 

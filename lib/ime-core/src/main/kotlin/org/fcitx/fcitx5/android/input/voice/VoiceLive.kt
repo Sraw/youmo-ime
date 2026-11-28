@@ -102,12 +102,13 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
         val stable = said.trimEnd { it in MARKS || it.isWhitespace() }
         val shown = polish?.update(text)
         val whole = shown?.let { it.polished + it.rest } ?: text
-        val fixed = polish?.frozenPrefix(VoicePolishTags.norm(stable).size) ?: stable
+        val fixed = polish?.frozenPrefix(stable) ?: stable
         return Heard(whole, settled(whole, fixed), utterance = utterance, upTo = mark())
     }
 
     companion object {
         private const val MARKS = VoiceMarks.JOINING
+        private const val ASCII_ENDS = ",.?!;:"
 
         internal const val ENDS = VoiceMarks.LIVE_ENDS
 
@@ -136,6 +137,8 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
             after.isEmpty() -> before
             // the next segment may start with the mark that ends this one (，， and ，。 otherwise)
             after.first() in MARKS -> before.trimEnd { it in MARKS } + after
+            // an English sentence's mark (Fun-ASR writes them): 「OK.」 and 「Thanks」 not 「OK.Thanks」, which reads as one word
+            before.last() in ASCII_ENDS && before.dropLast(1).lastOrNull()?.isAsciiWord() == true && after.first().isAsciiWord() -> "$before $after"
             before.last() in MARKS -> before + after
             before.last().isAsciiWord() && after.first().isAsciiWord() -> "$before $after"
             else -> before + after

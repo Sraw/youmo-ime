@@ -208,6 +208,8 @@ class MainTest {
             arrayOf("voice-post", "s", "--source", "tagged", "--tagger", "t.json", "--guard", "maybe"),
             // the guards are the tagger's labels': with any other source --guard would change nothing and say so nowhere
             arrayOf("voice-post", "s", "--source", "app", "--guard", "off"),
+            // Fun-ASR's marks are stripped or kept, nothing else
+            arrayOf("voice-post", "s", "--fun-marks", "add"),
             // the user's words need the engine's data to read their pinyin; a bonus or picked stretches need the words
             arrayOf("voice-post", "s", "--words", "w.tsv"),
             arrayOf("voice-post", "s", "--data", "d"),

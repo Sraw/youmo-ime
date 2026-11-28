@@ -17,7 +17,9 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
+import org.fcitx.fcitx5.android.pack.PackManifest
 import org.fcitx.fcitx5.android.pack.PackStatus
+import org.fcitx.fcitx5.android.pack.Refusal
 import java.io.File
 
 /**
@@ -80,16 +82,19 @@ class PackImportProvider : ContentProvider() {
     private fun describe(result: ImportResult) = when (result) {
         is ImportResult.Imported -> "imported:${result.manifest.kind.id}:v${result.manifest.version}"
         is ImportResult.AlreadyThere -> "already:${result.manifest.kind.id}:v${result.manifest.version}"
-        is ImportResult.Refused -> "refused:${result.why.javaClass.simpleName}"
+        is ImportResult.Refused -> "refused:${result.why.javaClass.simpleName}" + ((result.why as? Refusal.Unsupported)?.let { ":${it.reason}" } ?: "")
         is ImportResult.KeptNewer -> "kept:${result.installed.kind.id}:v${result.installed.version}"
     }
 
+    // the slot's other engine said after the version (voice=v1:fun): the basic and the enhanced voice pack are both v1
+    private fun PackManifest.said() = "v$version" + if (engine != kind.engine) ":$engine" else ""
+
     private fun describe(status: PackStatus) = when (status) {
         PackStatus.Missing -> "missing"
-        is PackStatus.Ready -> "v${status.manifest.version}"
-        is PackStatus.NeedsUpdate -> "needs-update:v${status.manifest.version}"
-        is PackStatus.NeedsNewerApp -> "needs-app:v${status.manifest.version}"
-        is PackStatus.Damaged -> "damaged:v${status.manifest.version}"
+        is PackStatus.Ready -> status.manifest.said()
+        is PackStatus.NeedsUpdate -> "needs-update:${status.manifest.said()}"
+        is PackStatus.NeedsNewerApp -> "needs-app:${status.manifest.said()}"
+        is PackStatus.Damaged -> "damaged:${status.manifest.said()}"
     }
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {

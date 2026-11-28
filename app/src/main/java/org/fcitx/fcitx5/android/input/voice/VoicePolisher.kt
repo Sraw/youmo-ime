@@ -16,7 +16,7 @@ class VoicePolisher private constructor(
     private val tags: VoicePolishTags,
 ) : VoicePolishStream.Tagger, AutoCloseable {
 
-    fun stream(words: Collection<String> = emptyList()) = VoicePolishStream(tags, this, words = words)
+    fun stream(words: Collection<String> = emptyList(), addMarks: Boolean = true) = VoicePolishStream(tags, this, words = words, addMarks = addMarks)
 
     override fun labels(text: IntArray): VoicePolishStream.Labels {
         if (text.isEmpty()) return VoicePolishStream.Labels(IntArray(0), IntArray(0))

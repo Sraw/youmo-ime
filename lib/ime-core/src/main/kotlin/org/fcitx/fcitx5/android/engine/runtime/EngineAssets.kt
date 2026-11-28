@@ -339,6 +339,41 @@ internal class EngineAssets(
         return homophones.pick(text, allowed, blocked) { texts -> FloatArray(texts.size) { textWords.logProb(VoiceRerank.bare(texts[it]), after) } }
     }
 
+    /**
+     * Other writings voice may type for [text]: for a word, the dictionary's words read as it is, tones too, as long;
+     * for one character, the common characters of any of its readings. Commonest first.
+     */
+    fun voiceAlike(text: String): List<String> {
+        val chars = text.codePointCount(0, text.length)
+        if (chars == 0 || chars > MAX_WORD_CHARS) return emptyList()
+        val data = pinyinData
+        val readings = if (chars == 1) {
+            data.charReadings.of(text.codePointAt(0)).map { intArrayOf(it.syllable) to byteArrayOf(it.tone.toByte()) }
+        } else {
+            val syllables = pinyinOf(text)?.split(' ')?.map(Syllables::id)?.toIntArray()
+            if (syllables == null || syllables.any { it < 0 }) return emptyList()
+            listOf(syllables to data.tones.tones(text, syllables, textWords.id(text)))
+        }
+        val out = LinkedHashSet<String>()
+        for ((syllables, tones) in readings) {
+            val node = data.dictionary.find(syllables).takeIf { it >= 0 } ?: continue
+            for (i in 0 until data.dictionary.wordCount(node)) {
+                val id = data.dictionary.word(node, i)
+                val way = data.vocabulary.word(id)
+                val alike = way != text && way.codePointCount(0, way.length) == chars && (chars > 1 || commonChar(way, id)) &&
+                    (tones == null || tones.contentEquals(data.tones.tones(way, syllables, id)))
+                if (alike) out += way
+                if (out.size == VOICE_ALIKE) return out.toList()
+            }
+        }
+        return out.toList()
+    }
+
+    // a held character's stand-in is one 生僻字屏蔽 never holds back; without the levels, a common word by the model
+    private fun commonChar(c: String, id: Int): Boolean = charLevels?.let {
+        it.of(c.codePointAt(0)).let { level -> level == CharLevels.Level.L1 || level == CharLevels.Level.L2 }
+    } ?: (pinyinData.model.score(id) >= COMMON_WORD)
+
     /** By the dictionary's words and the model's counts. */
     fun voiceHomophonesAllowed(spans: List<VoiceHomophones.Span>): BooleanArray {
         val data = pinyinData
@@ -476,6 +511,9 @@ internal class EngineAssets(
     private companion object {
         // log10 unigram at or above which a dictionary word is too common to cut: a stretch across its edge is not replaced
         const val COMMON_WORD = -5.5f
+
+        // a few to score: the dictionary has them commonest first
+        const val VOICE_ALIKE = 8
 
         // the model reads two words back: a few characters are enough
         const val VOICE_BEFORE = 8

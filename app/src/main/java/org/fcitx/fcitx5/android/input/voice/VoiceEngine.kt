@@ -4,8 +4,11 @@
  */
 package org.fcitx.fcitx5.android.input.voice
 
+import android.content.ComponentCallbacks2
+import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.annotation.VisibleForTesting
 import com.k2fsa.sherpa.onnx.EndpointConfig
 import com.k2fsa.sherpa.onnx.EndpointRule
@@ -35,15 +38,18 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.pack.AppData
 import org.fcitx.fcitx5.android.data.pack.PackStore
+import org.fcitx.fcitx5.android.funasr.FunAsr
 import org.fcitx.fcitx5.android.pack.PackKind
+import org.fcitx.fcitx5.android.pack.PackStatus
+import org.fcitx.fcitx5.android.utils.appContext
 import timber.log.Timber
 import java.io.File
 import java.io.IOException
 
 /**
- * The streaming recognizer and the polish tagger ([VoicePolisher]): read once (a second or two, some
- * 400 MB) and kept while voice is in use; let go a while after the talk ends, so coming back soon is
- * instant without holding the memory all day.
+ * The voice pack's recognizer (X-ASR streaming, or Fun-ASR-Nano for the enhanced pack, by its manifest's engine) and
+ * the polish tagger ([VoicePolisher]): read once (a second or two, 400 to 700 MB) and kept while voice is in use; let
+ * go a while after the talk ends, so coming back soon is instant without holding the memory all day.
  */
 object VoiceEngine {
 
@@ -67,7 +73,27 @@ object VoiceEngine {
     private const val BEAM = 16
 
     /** [polisher] null: the text as recognized, cleaned. */
-    class Models(val recognizer: OnlineRecognizer, val polisher: VoicePolisher?, val dir: File?)
+    sealed class Models(val polisher: VoicePolisher?, val dir: File?) {
+        class Xasr(val recognizer: OnlineRecognizer, polisher: VoicePolisher?, dir: File?) : Models(polisher, dir)
+
+        /** [version]: the pack's, which its speed is learnt by ([VoiceFunCalibration]). */
+        class Fun(val asr: FunAsr, polisher: VoicePolisher?, dir: File?, val version: Int) : Models(polisher, dir)
+
+        // under [lock], no talk holding them
+        fun release() {
+            when (this) {
+                is Xasr -> recognizer.release()
+                is Fun -> asr.close()
+            }
+            polisher?.close()
+        }
+    }
+
+    const val XASR = "xasr"
+    const val FUN = "fun"
+
+    /** The voice pack's engine; null without a usable one. */
+    fun engine(): String? = engineOf(PackStore.status(PackKind.VOICE))
 
     /**
      * Every listener's recognizer calls, one at a time: a talk's tail still decoding and the next talk's
@@ -95,14 +121,32 @@ object VoiceEngine {
 
     // under [lock], no talk holding them
     private fun unload() {
-        models?.recognizer?.release()
-        models?.polisher?.close()
+        models?.release()
         models = null
         spareVad.clear()
+        spareOdds.clear()
     }
 
-    /** On a worker thread; PackUnavailableException without the voice pack. [release] when done. */
-    fun acquire(): Models = synchronized(lock) {
+    // under [lock]
+    private var trimWatched = false
+
+    // the enhanced pack's 700 MB, much of it copied out of the files to be fast, let go at once when the system asks
+    private val trimmed = object : ComponentCallbacks2 {
+        override fun onTrimMemory(level: Int) {
+            if (trimLetsGo(level) && models is Models.Fun) main.post(letGo)
+        }
+
+        override fun onConfigurationChanged(newConfig: Configuration) = Unit
+
+        @Deprecated("Deprecated in Java")
+        override fun onLowMemory() = onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
+    }
+
+    /** The models in and of the pack in now: [acquire] reads nothing. Without the lock, which a load holds. */
+    fun warm(): Boolean = models.let { it != null && !modelsOutdated(users, it.dir, true, PackStore.dir(PackKind.VOICE)) }
+
+    /** On a worker thread; PackUnavailableException without the voice pack; [loading] before the models are read in. [release] when done. */
+    fun acquire(loading: () -> Unit = {}): Models = synchronized(lock) {
         main.removeCallbacks(letGo)
         // a voice pack imported since: the new one's, once no talk holds the old
         val dir = PackStore.dir(PackKind.VOICE)
@@ -110,7 +154,13 @@ object VoiceEngine {
         // counted before the load: offerVad, reading it without the lock, keeps the VAD for this talk
         users++
         try {
-            models ?: load(dir).also { models = it }
+            models ?: load(dir, PackStore.status(PackKind.VOICE).also { loading() }).also {
+                if (it is Models.Fun && !trimWatched) {
+                    trimWatched = true
+                    main.post { appContext.registerComponentCallbacks(trimmed) }
+                }
+                models = it
+            }
         } catch (@Suppress("TooGenericExceptionCaught") t: Throwable) {
             users--
             throw t
@@ -118,16 +168,23 @@ object VoiceEngine {
     }
 
     // sherpa-onnx maps the .ort files by their paths (lib/sherpa-onnx README)
-    private fun load(dir: File?): Models {
+    private fun load(dir: File?, status: PackStatus): Models = if (engineOf(status) == FUN) {
+        val asr = FunEngine.open(::path)
+        withPolisher(asr::close) { Models.Fun(asr, it, dir, (status as PackStatus.Ready).manifest.version) }
+    } else {
         val recognizer = OnlineRecognizer(config())
+        withPolisher(recognizer::release) { Models.Xasr(recognizer, it, dir) }
+    }
+
+    private inline fun withPolisher(release: () -> Unit, models: (VoicePolisher?) -> Models): Models {
         val polisher = try {
             polisher()
         } catch (@Suppress("TooGenericExceptionCaught") t: Throwable) {
             // an Error from the tagger (out of memory, a library not linked): the recognizer not left to its finalizer
-            recognizer.release()
+            release()
             throw t
         }
-        return Models(recognizer, polisher, dir)
+        return models(polisher)
     }
 
     fun release() = synchronized(lock) {
@@ -169,12 +226,14 @@ object VoiceEngine {
         val read = remembered.shared<Deferred<VoiceHotwords.Words>>({ it.isActive }) { ticket ->
             reading.async {
                 // the homophones' failure costs the homophones only, never the hotwords
+                val startedAt = SystemClock.uptimeMillis()
                 val chars = recognizerChars()
                 val words = fcitx.runOnReady {
                     userWords().let { all ->
                         // 生僻字屏蔽: a user word with a held-back character is neither listened for nor put in; held characters are
                         // never completed
-                        val held = rareHeld(all.map { it.text } + chars)
+                        // apart: the characters, the same list each read, are walked once a 生僻字屏蔽 choice
+                        val held = rareHeld(all.map { it.text }) + rareHeld(chars, keep = true)
                         val w = VoiceHotwords.unheld(all, held)
                         val homophones = try {
                             voiceHomophones(w)
@@ -187,6 +246,7 @@ object VoiceEngine {
                         VoiceHotwords.ofUser(w, held, chars).copy(homophones = homophones)
                     }
                 }
+                Timber.d("voice hotwords read: %d characters, %d held, %d ms", chars.size, words.held.size, SystemClock.uptimeMillis() - startedAt)
                 remembered.read(ticket, words)
             }
         }
@@ -197,7 +257,8 @@ object VoiceEngine {
     // each a token of its own (tokens.txt), read once from the voice pack; again for a pack put in since
     @Volatile private var tokenChars: Pair<Long, List<String>>? = null
 
-    private fun recognizerChars(): List<String> = try {
+    // Fun-ASR may write any character, with no search to hold one back from: the held ones are written another way after
+    private fun recognizerChars(): List<String> = if (engine() == FUN) hanChars else try {
         val file = File(path("tokens.txt"))
         val stamp = file.lastModified()
         tokenChars?.takeIf { it.first == stamp }?.second ?: file.useLines { lines ->
@@ -209,6 +270,8 @@ object VoiceEngine {
         Timber.w(e, "voice tokens not read: no character held back from the search")
         emptyList()
     }
+
+    private val hanChars by lazy { ((0x3400..0x4DBF) + (0x4E00..0x9FFF)).map { String(Character.toChars(it)) } }
 
     // the engine still starting or busy: voice input with the words last read, not a wait
     private const val USER_WORDS_MS = 2000L
@@ -228,6 +291,8 @@ object VoiceEngine {
 
         override suspend fun pick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>) =
             withTimeoutOrNull(LANGUAGE_MS) { fcitx.runOnReady { voicePick(homophones, text, before, blocked) } }
+
+        override suspend fun alike(text: String) = withTimeoutOrNull(LANGUAGE_MS) { fcitx.runOnReady { voiceAlike(text) } }.orEmpty()
 
         // handed over, not waited for: the talk's own scope is cancelled as soon as its text is typed. Where nothing is
         // asked the engine has no use for them and holds no spoken text
@@ -256,10 +321,20 @@ object VoiceEngine {
     // the capture thread would wait out a whole model load (VoiceSpare)
     private val spareVad = VoiceSpare<Vad> { it.release() }
 
+    // the enhanced pack's: silero's odds of each window for Fun-ASR's cuts, on an instance of its own, as computing them
+    // moves the model's state on
+    private val spareOdds = VoiceSpare<Vad> { it.release() }
+
     fun takeVad(): Vad = spareVad.take() ?: vad()
 
+    fun takeOddsVad(): Vad = spareOdds.take() ?: vad()
+
     /** Kept for the next opening (its state cleared), or let go if one is kept. */
-    fun offerVad(vad: Vad) {
+    fun offerVad(vad: Vad) = offer(vad, spareVad)
+
+    fun offerOddsVad(vad: Vad) = offer(vad, spareOdds)
+
+    private fun offer(vad: Vad, spare: VoiceSpare<Vad>) {
         @Suppress("TooGenericExceptionCaught")
         try {
             vad.reset()
@@ -270,20 +345,24 @@ object VoiceEngine {
             return
         }
         // none loaded (they failed): let go now, no letGo would. Read without the lock: a loading talk is counted in users
-        val clears = spareVad.clears
-        spareVad.offer(vad, wanted = users > 0 || models != null, clearsBefore = clears)
+        val clears = spare.clears
+        spare.offer(vad, wanted = users > 0 || models != null, clearsBefore = clears)
         // letGo may have run between the read and the keep: not left ownerless until the next talk
-        if (users == 0 && models == null) spareVad.clear()
+        if (users == 0 && models == null) spare.clear()
     }
 
     /** One made for a talk whose models failed to load. */
     fun letGoVadIfIdle() = synchronized(lock) {
-        if (users == 0) spareVad.clear()
+        if (users == 0) {
+            spareVad.clear()
+            spareOdds.clear()
+        }
     }
 
-    /** Off the main thread. A failure, an Error too, is [failed]'s. */
-    fun prepareVad(failed: (Throwable) -> Unit) {
+    /** Off the main thread. A failure, an Error too, is [failed]'s. [odds]: the enhanced pack's second one too. */
+    fun prepareVad(odds: Boolean, failed: (Throwable) -> Unit) {
         spareVad.tryBuild({ vad() }, failed)
+        if (odds) spareOdds.tryBuild({ vad() }, failed)
     }
 
     /** Threshold 0.2: 0.5 lost half the soft speech at -58 dBFS. Segments as sherpa-onnx's defaults. */
@@ -324,8 +403,17 @@ object VoiceEngine {
     )
 }
 
+/** Memory short while in use, or the app in the background; not the keyboard merely hidden, which the 2 min keep is for. */
+internal fun trimLetsGo(level: Int): Boolean =
+    // Android 14 on sends no RUNNING_* to apps: in use, the keep holds till the 2 min run out
+    level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+        level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
+
 internal fun modelsOutdated(users: Int, loadedDir: File?, loaded: Boolean, dir: File?): Boolean =
     users == 0 && loaded && loadedDir != dir
+
+/** A ready voice pack's engine (format 1 packs are X-ASR's, PackManifest's default); null for none usable. */
+internal fun engineOf(status: PackStatus): String? = (status as? PackStatus.Ready)?.manifest?.engine
 
 /**
  * [remembered]'s last read where [read] took longer, failed or was cancelled from elsewhere; a cancelled
