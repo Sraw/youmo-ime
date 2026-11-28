@@ -106,7 +106,9 @@ class ClipboardSearchUi(
                 else -> theme.keyTextColor
             }
         )
-        query.contentDescription = if (letters.isEmpty()) null else context.getString(R.string.clipboard_search_found, letters, hits.size)
+        // the search stops at its limit: more may be there
+        val found = if (hits.size >= ClipboardSearch.LIMIT) R.string.clipboard_search_found_more else R.string.clipboard_search_found
+        query.contentDescription = if (letters.isEmpty()) null else context.getString(found, letters, hits.size)
         row.removeAllViews()
         if (letters.isNotEmpty() && hits.isEmpty()) {
             row.addView(TextView(context).apply {

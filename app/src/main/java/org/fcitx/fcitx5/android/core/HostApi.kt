@@ -209,7 +209,7 @@ interface LexiconApi {
 
     suspend fun pinyinsOf(texts: List<String>): Map<String, String?>
 
-    /** Each character's readings as syllable ids, read-only and shared: searched off the fcitx thread. */
+    /** Each character's readings as syllable ids, a traditional one's its simplified one's; read-only and shared: searched off the fcitx thread. */
     suspend fun charSyllables(): Map<Int, IntArray>
 
     /** Null if candidate [index] no longer shows [text], or has no Han character, or the input method is not the engine's. */

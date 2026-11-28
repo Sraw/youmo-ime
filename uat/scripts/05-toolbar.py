@@ -143,6 +143,137 @@ def tb70(d):
     return "收藏后提示「已收藏」、最近里还在；收藏页列出它（浅色、深色各一张图），点了粘贴「公园」"
 
 
+BKSP = "退格"
+
+
+def lock_desc(d):
+    """the clipboard bar's lock by what a tap does: 粘贴后停留 while open, 粘贴后回到键盘 when locked; None: no lock"""
+    s = d.screen()
+    return next((n.desc for n in s.ime() if n.desc in ("粘贴后停留", "粘贴后回到键盘")), None)
+
+
+def search_type(d, letters):
+    """the clipboard search's letter keys"""
+    for c in letters:
+        ime(d, c, after=0.3)
+    time.sleep(0.6)
+
+
+def search_found(d):
+    """the query's description: 搜索 gy：找到 1 条"""
+    return next((n.desc for n in d.screen().ime() if n.desc.startswith("搜索 ")), "")
+
+
+@case("TB-77", mutates=True, visual=True)
+def tb77(d):
+    copy_word(d, "公园")
+    copy_word(d, "散步")
+    d.open_page("text")
+    clip_panel(d)
+    check(lock_desc(d) == "粘贴后停留", f"栏上的锁：{lock_desc(d)}")
+    back = d.screen().find(desc="返回键盘", where="ime")
+    bar = (0, back.b[1] - 20, 1080, back.b[3] + 20) if back else "kb"
+    d.shot(bar, "开着的锁在栏最右边")
+    ime(d, desc="粘贴后停留", after=0.6)
+    check(lock_desc(d) == "粘贴后回到键盘", f"点了锁后：{lock_desc(d)}")
+    d.shot(bar, "锁上的锁")
+    for w in ("散步", "公园"):
+        item = clip_item(d, w)
+        check(item, f"面板里没有「{w}」：{[n.text for n in clip_items(d)][:4]}")
+        d.tap(item.c, 0.8)
+    t = d.field_text(d.screen())
+    check(t == "散步公园", f"锁着连点两条后框里「{t}」")
+    check(clip_item(d, "公园"), "锁着粘贴后面板关了")
+    ime(d, desc="粘贴后回到键盘", after=0.6)
+    d.tap(clip_item(d, "公园").c, 0.8)
+    s = d.screen()
+    t2 = d.field_text(s)
+    check(t2 == "散步公园公园", f"解锁后框里「{t2}」")
+    check(d.key_node("q", s), "解锁后粘贴没有回到键盘")
+    return f"锁着连贴两条（{t}），面板开着；解锁后贴一条回到键盘（{t2}）"
+
+
+@case("TB-78", mutates=True)
+def tb78(d):
+    copy_word(d, "公园")
+    d.open_page("text")
+    clip_panel(d)
+    ime(d, desc="粘贴后停留", after=0.6)
+    back_to_keys(d)
+    clip_panel(d)
+    again = lock_desc(d)
+    check(again == "粘贴后回到键盘", f"回到键盘再打开：{again}")
+    try:
+        d.rotate(1)
+        time.sleep(1)
+        # the keyboard is made again for the new size: the panel goes, the lock stays
+        if not lock_desc(d):
+            clip_panel(d)
+        turned = lock_desc(d)
+    finally:
+        d.rotate(0)
+    check(turned == "粘贴后回到键盘", f"转屏后再打开：{turned}")
+    time.sleep(1)
+    if lock_desc(d):
+        back_to_keys(d)
+    d.hide_keyboard()
+    time.sleep(0.8)
+    d.open_page("text")
+    clip_panel(d)
+    hidden = lock_desc(d)
+    check(hidden == "粘贴后停留", f"收起键盘再弹出后：{hidden}")
+    back_to_keys(d)
+    return "回到键盘再打开、转屏后再打开仍锁着；收起键盘再弹出后是开着的锁"
+
+
+@case("TB-80", mutates=True, visual=True)
+def tb80(d):
+    copy_word(d, "公园")
+    copy_word(d, "散步")
+    d.open_page("text")
+    clip_panel(d)
+    ime(d, desc="搜索剪贴板", after=0.8)
+    check(not d.screen().find(desc="删除全部最近条目", where="ime"), "搜索时栏上还有垃圾桶")
+    search_type(d, "gy")
+    said = search_found(d)
+    check(said == "搜索 gy：找到 1 条", f"打 gy 后读：「{said}」")
+    d.shot("kb", "gy 找到「公园」：加粗带下划线；下面三排字母键，栏上没有垃圾桶")
+    check(d.screen().find(text="公园", where="ime"), "gy 没有列出「公园」")
+    ime(d, desc=BKSP, after=0.3)
+    ime(d, desc=BKSP, after=0.3)
+    search_type(d, "sb")
+    hit = d.screen().find(text="散步", where="ime")
+    check(hit, f"sb 没有列出「散步」（{search_found(d)}）")
+    d.tap(hit.c, 0.8)
+    s = d.screen()
+    t = d.field_text(s)
+    check(t == "散步", f"框里「{t}」")
+    check(d.key_node("q", s), "点了结果没有回到键盘")
+    return f"gy 找到「公园」（{said}），sb 找到「散步」，点了粘贴「{t}」并回到键盘"
+
+
+@case("TB-82", mutates=True)
+def tb82(d):
+    copy_word(d, "今天")
+    copy_word(d, "天气")
+    d.open_page("text")
+    clip_panel(d)
+    ime(d, desc="粘贴后停留", after=0.6)
+    ime(d, desc="搜索剪贴板", after=0.8)
+    search_type(d, "t")
+    for w in ("今天", "天气"):
+        hit = d.screen().find(text=w, where="ime")
+        check(hit, f"t 没有列出「{w}」（{search_found(d)}）")
+        d.tap(hit.c, 0.8)
+    s = d.screen()
+    t = d.field_text(s)
+    check(t == "今天天气", f"框里「{t}」")
+    said = search_found(d)
+    check(said.startswith("搜索 t："), f"连点后搜索不在了：「{said}」")
+    check(s.find(text="今天", where="ime") and s.find(text="天气", where="ime"), "连点后结果不在了")
+    return f"锁着时连点两个结果，框里「{t}」，搜索还开着（{said}）"
+
+
 case("TB-76", needs="release:要 0.6.2 装好、置顶两条（一条敏感）后覆盖安装这一版；发版时手动跑")(lambda d: None)
 
 

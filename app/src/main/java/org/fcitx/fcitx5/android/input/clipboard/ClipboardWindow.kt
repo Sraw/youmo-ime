@@ -25,6 +25,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
@@ -248,12 +249,13 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
                     emptyMap()
                 }
                 val favorites = ClipboardManager.entries(favorite = true)
-                val entries = ClipboardPages.searched(from, listening, ClipboardManager.entries(favorite = false), favorites)
+                val recent = if (listening) ClipboardManager.entries(favorite = false) else emptyList()
+                val entries = ClipboardPages.searched(from, listening, recent, favorites)
                     // dots found by letters would give away what they hide
                     .filterNot { it.sensitive && clipboardMaskSensitive }
                     .distinctBy { it.text }
                 // a favourite is a copy: found first on 最近, it is starred all the same
-                Searched(ClipboardSearch.of(syllables), entries, favorites.mapTo(HashSet()) { it.text })
+                Searched(withContext(Dispatchers.Default) { ClipboardSearch.of(syllables) }, entries, favorites.mapTo(HashSet()) { it.text })
             }
             search.show("", emptyList())
         }
@@ -275,7 +277,8 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
         searchJob = service.lifecycleScope.launch {
             val found = source.await()
             val hits = withContext(Dispatchers.Default) {
-                found.matcher.search(found.entries, typed) { it.text }.map { (entry, match) ->
+                // stopped at the next entry once a newer key cancels it: a long history is not searched for nothing
+                found.matcher.search(found.entries, typed, beforeEach = { ensureActive() }) { it.text }.map { (entry, match) ->
                     ClipboardSearchUi.Hit(entry, match, entry.text in found.favorites)
                 }
             }
