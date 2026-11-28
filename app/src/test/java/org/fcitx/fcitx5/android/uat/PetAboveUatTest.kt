@@ -12,6 +12,7 @@ import android.graphics.Rect
 import android.inputmethodservice.InputMethodService
 import android.view.View
 import android.view.ViewConfiguration
+import android.widget.ViewAnimator
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -24,6 +25,7 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.KeyboardHarness.Touch
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
+import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
 import org.fcitx.fcitx5.android.input.inLandscape
 import org.fcitx.fcitx5.android.input.pet.PetActionStore
 import org.fcitx.fcitx5.android.input.pet.PetPlacement
@@ -207,6 +209,43 @@ class PetAboveUatTest {
         // a theme's bar-end pet, as ever: past the bar's end
         assertTrue("turned off: ${h.box(h.bar)} ends before the pet ${petBox()}", h.box(h.bar).right <= petBox().left)
         assertAtBarEnd("turned off")
+    }
+
+    @Test
+    @Uat("MN-38")
+    fun draggedOutOfItsSunkPlaceInLandscapeItShrinksAtTheBarsEndThoughSetDownSlowly() {
+        prefs.set(AppPrefs.getInstance().advanced.keyboardMotion, true)
+        prefs.set(AppPrefs.getInstance().advanced.disableAnimation, false)
+        start(theme(""" offset-x="16dp" offset-y="24dp""""))
+        h.inLandscape {
+            placed()
+            val was = petBox()
+            assertEquals("landscape: sunk 24dp, standing", h.box(h.keyboard).top + (24 * dp).roundToInt(), was.bottom)
+            assertEquals(1f, pet().scaleX)
+            val long = ViewConfiguration.getLongPressTimeout().toLong()
+            val body = Rect(was.left, was.centerY() + 4, was.right, was.bottom)
+            h.drag(body, body.exactCenterX() - 100 * dp, body.exactCenterY() - 200 * dp, holdMs = long + 100)
+            placed()
+            // past the 100 ms of being set down
+            h.after(500)
+            assertTrue("shrunk at the bar's end: ${pet().scaleX}", pet().scaleX < 1f)
+            assertAtBarEnd("dragged out")
+        }
+    }
+
+    @Test
+    @Uat("MN-39")
+    fun withNothingPinnedAtTheRightTheIdleBarsMiddleStillMakesWayForTheSunkPet() {
+        val all = ToolbarConfig.DEFAULT.items
+        val cut = all.indexOf(ToolbarConfig.Item.Divider)
+        prefs.set(internal.toolbarButtons, ToolbarConfig(all.mapIndexed { i, it -> if (i > cut && it is ToolbarConfig.Item.Button) it.copy(shown = false) else it }).serialize())
+        start(theme(""" offset-x="16dp" offset-y="24dp""""))
+        assertEquals("nothing pinned", null, h.inputView.kawaiiBar.shownButton(ToolbarButton.Hide))
+        val box = petBox()
+        assertEquals("sunk 24dp", h.box(h.keyboard).top + (24 * dp).roundToInt(), box.bottom)
+        val middle = KeyboardHarness.all(h.inputView.kawaiiBar.view).filterIsInstance<ViewAnimator>().filter { it !== h.inputView.kawaiiBar.view && it.isShown }.toList()
+        assertTrue("the idle bar's middle", middle.isNotEmpty())
+        for (v in middle) assertTrue("the middle ${h.box(v)} ends before the pet $box", h.box(v).right <= box.left)
     }
 
     private fun hide(): View = h.inputView.kawaiiBar.shownButton(ToolbarButton.Hide)!!

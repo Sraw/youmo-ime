@@ -304,6 +304,13 @@ def drawn_box(d, color=PET_COLORS["idle"]):
     return min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts) + step, max(p[1] for p in pts) + step
 
 
+def tinted(d, box, color=PET_COLORS["idle"]):
+    """the share of [box]'s pixels pulled toward [color] (magenta) from grey: the pet still there, if faded"""
+    im = d.png()
+    px = [im.getpixel((x, y))[:3] for y in range(box[1], box[3], 4) for x in range(box[0], box[2], 4)]
+    return sum(1 for c in px if c[0] - c[1] >= 35 and c[2] - c[1] >= 35) / max(len(px), 1)
+
+
 def sends(d):
     """how many times the testbed's chat page logged 发送"""
     return d.sh("logcat -d -s Testbed:I").count('"event":"send"')
@@ -311,30 +318,36 @@ def sends(d):
 
 @case("MN-40", base="B0-设置", mutates=True, visual=True)
 def mn40(d):
-    """on the testbed's chat page the pet stands over 发送: a tap on its see-through corner, or on it faded, is the app's"""
+    """on the testbed's chat page the pet stands over 发送: a tap on its see-through corner, or on it faded, is the app's;
+    sunk into the bar it stands just inside ⌄, which stays"""
     from uat import TESTBED
+    s14 = sys.modules["uat_14_settings"]
+
+    # picked without the test page, which Android 10 (youmo29) has no browser for; one's own newest is listed first
+    def chat(name):
+        s14.import_theme(d, name)
+        s14.appearance_tab(d, "主题")
+        item = s14.custom_item(d)
+        if not item:
+            raise Blocked(f"导入 {name} 后主题列表里没有它")
+        d.tap(item.c, 1.5)
+        d.step(f"{name}：测试台 chat 页，点底部输入框")
+        d.sh(f"am force-stop {TESTBED}")
+        d.testbed("chat")
+        d.page = d.host = d._keys = None
+        time.sleep(1)
+        s = d.screen()
+        field = next((n for n in s.app() if n.rid == "chat_input" and n.pkg == TESTBED), None)
+        check(field and any(n.rid == "chat_send" and n.pkg == TESTBED for n in s.app()), "chat 页底部没有输入框和「发送」")
+        d.tap(field.c, 1.5)
+        return d.screen()
+
     delete_themes(d)
     pet_theme(d, "uat-pet-corner", pet='<pet place="above" size="64dp">', states={"idle": (2, 2)}, sheet=corner_sheet)
-    # picked without the test page, which Android 10 (youmo29) has no browser for
-    s14 = sys.modules["uat_14_settings"]
-    s14.import_theme(d, "uat-pet-corner")
-    s14.appearance_tab(d, "主题")
-    item = s14.custom_item(d)
-    if not item:
-        raise Blocked("导入 uat-pet-corner 后主题列表里没有它")
-    d.tap(item.c, 1.5)
-    d.step("测试台 chat 页，点底部输入框")
-    d.sh(f"am force-stop {TESTBED}")
-    d.testbed("chat")
-    d.page = d.host = d._keys = None
-    time.sleep(1)
-    s = d.screen()
-    field = next((n for n in s.app() if n.rid == "chat_input" and n.pkg == TESTBED), None)
-    send = next((n for n in s.app() if n.rid == "chat_send" and n.pkg == TESTBED), None)
-    check(field and send, "chat 页底部没有输入框和「发送」")
-    d.tap(field.c, 1.5)
-    s = d.screen()
+    s = chat("uat-pet-corner")
     send = next((n for n in s.app() if n.rid == "chat_send"), None)
+    hide = s.find(desc="隐藏键盘", where="ime")
+    check(hide, "栏尾没有 ⌄")
     drawn = drawn_box(d)
     d.shot("full", "宠物站在「发送」上")
     check(drawn, "键盘上方找不到宠物")
@@ -367,8 +380,26 @@ def mn40(d):
     faded = drawn_box(d)
     d.shot("full", "光标在宠物身下，变淡")
     check(faded is None, f"光标在宠物身下，宠物没变淡：{faded}")
+    there = tinted(d, drawn)
+    check(there >= 0.9, f"变淡的宠物不见了：画出来的地方只有 {there:.0%} 带它的颜色")
     d.tap(((drawn[0] + x1) / 2, (drawn[1] + y1) / 2), 1.0)
     check(sends(d) == 2, f"变淡后点宠物中心没点到「发送」：记到 {sends(d)} 次")
+
+    d.step("沉进栏尾的宠物：站在 ⌄ 里侧，⌄ 不动")
+    d.sh(f"am force-stop {TESTBED}")
+    pet_theme(d, "uat-pet-sunk", pet='<pet place="above" size="64dp" offset-x="16dp" offset-y="24dp">', states={"idle": (2, 2)})
+    s = chat("uat-pet-sunk")
+    sunk = drawn_box(d)
+    d.shot("full", "沉进栏尾，站在 ⌄ 里侧")
+    check(sunk, "键盘上方找不到沉下去的宠物")
+    now = s.find(desc="隐藏键盘", where="ime")
+    check(now and now.b == hide.b, f"宠物沉进来后 ⌄ 挪了：{hide.b} → {now and now.b}")
+    check(sunk[3] >= hide.b[1] + 16 * p, f"宠物 {sunk} 没沉进栏（⌄ {hide.b}）")
+    check(-4 <= hide.b[0] - sunk[2] <= 16 * p, f"宠物右边 {sunk[2]} 没紧挨在 ⌄ 左边 {hide.b[0]} 里侧")
+    # the bar's buttons (the pet's own node is taller than the bar)
+    under = [n.b for n in s.ime() if n.desc and n.b[1] >= hide.b[1] - 2 and n.b[3] <= hide.b[3] + 2
+             and n.b[2] > sunk[0] + 4 and n.b[0] < sunk[2] - 4]
+    check(not under, f"栏里的按钮 {under} 压在宠物 {sunk} 底下")
     d.sh(f"am force-stop {TESTBED}")
     delete_themes(d)
 

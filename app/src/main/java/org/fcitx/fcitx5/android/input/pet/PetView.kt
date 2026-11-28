@@ -43,6 +43,7 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     private var lifted = false
     // being set down: it gets back to its size by itself
     private var settling = false
+    private var fadeTo = 1f
     // as dispatched: windowVisibility reads the window, which a view hidden with its parent does not change
     private var windowShown = false
     /** The frame drawn, as [PetMachine.frame] says it. */
@@ -101,7 +102,15 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     fun scaled(scale: Float) {
         // at 1 the pivot does not matter
         if (lifted || scale == 1f && settling) return
-        if (scaleX == scale && pivotX == 0f) return
+        if (settling) {
+            // set down where it shrinks: the settle to full size would undo it
+            animate().cancel()
+            settling = false
+            // a fade under way stopped too: where it was going
+            alpha = fadeTo
+        } else if (scaleX == scale && pivotX == 0f) {
+            return
+        }
         pivotX = 0f
         pivotY = 0f
         scaleX = scale
@@ -140,6 +149,7 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     /** Faded with the text's cursor under it, so what is typed shows through. */
     fun fade(on: Boolean) {
         val a = if (on) FADED else 1f
+        fadeTo = a
         // alpha alone: one being set down keeps settling
         if (KeyMotionSwitch.on(context)) animate().alpha(a).setDuration(FADE_MS).start() else alpha = a
     }
