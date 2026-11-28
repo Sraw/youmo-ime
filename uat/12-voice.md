@@ -65,7 +65,7 @@
 - **操作**：按住空格，只咳嗽一声，松开；再按住空格，什么都不说，听 3 秒房间里的底噪，松开。
 - **预期**：两次都显示"没有听清"，框里为空（小声也听得出的增益不把底噪抬成字）。
 - **JVM**：`VoiceHoldUatTest.aCoughTypesNothing`（识别器把噪声写成「嗯。」这类：显示「没有听清」，不上屏（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`））；咳嗽这一步设备上不跑。VAD 和模型对咳嗽的反应是声学的，由 `~/voice-eval` 的 noise 集（`noise_app.py`）量：识别成「咳咳咳」「哼哼哼」「Huh,」「Ah」的也不打字（`VoiceTextTest.mouthNoisesTypeNothing`）。
-- **模拟器**：只跑第二步：按住 6 s，一直播 `room-long`（10 s 粉红噪声，约 −60 dBFS，两端 50 ms 淡入淡出；数字静音测不到增益），边播边抬手，不上屏（局限：67a57844a 的包里没有 VoiceQuiet，这样跑 2 次也都通过，所以本例抓不到 VoiceQuiet 被去掉的回归，只确认底噪不上屏），抬手后显示过「没有听清」；有调试日志时 env 峰值要在 −70 到 −50 dBFS 之间。
+- **模拟器**：只跑第二步：按住 6 s，一直播 `room-long`（10 s 粉红噪声，约 −60 dBFS，两端 50 ms 淡入淡出；数字静音测不到增益），边播边抬手，不上屏，抬手后显示过「没有听清」；调试日志里 env 峰值要在 −70 到 −50 dBFS 之间。再按住 6 s 播 `noise-throat`（一声清嗓子，FSD50K 的 cough-240276，第 3 响的窗口 −30 dBFS，前后各 0.5 s 静音；识别器写出「咳咳咳咳咳咳」，silero v5 在最短人声 0.16 s 下听不出人声），不上屏，`voice segments:` 一行的 `dropped` 至少 1（识别器写出了字、被 VoiceQuiet 当成噪声拦下：VoiceQuiet 被去掉时本例失败；2026-11-27 模拟器上试的四段噪声里，三段 FSD50K 的咳嗽和清嗓子两次都拦下 1 到 3 段，DEMAND 公交车噪声的两段（golden 的 noise-26 和原来的 noise-bus）识别器在模拟器上 6 次只出字 1 次）。两次的 `voice capture:` 一行 `vadWindows` 都要大于 0（APK 里的 silero v5 没加载上时一律上屏，别的用例看不出来）。
 
 ### VO-10 [P1] 屏蔽的词不出现在语音结果里
 - **前提**：B0-语音，在 **词库与短语 → 用户词库 → 屏蔽的词** 里加「天气」。
@@ -469,3 +469,10 @@
 - **操作**：**按键 → 语音写法 → ⋮ → 导入**，选这个文件，看确认框，点确定；看列表；回到「普通文本」框按住空格说"发微信给我"，再点麦克风说两遍（中间停一下）。两种语音包各跑一遍。再点 **+** 加一条说法带空格的（「微 信」），看提示；**⋮ → 导出** 存一份看内容。
 - **预期**：确认框写「新增 2 条，更新 0 条，跳过 1 行」，下面「第 3 行「微 信	x」：说法里不能有空格和标点」；列表里「微信 → WeChat」和「公斤 → kg」（下面一行「只在数字后面换」）。说出来是「发WeChat给我」，点麦克风说的两句也都是，说着时不出现「微信」。加的那条在说法框下提示「说法里不能有空格和标点」、不加进去。导出的文件第一行 `# youmo-voice-writing 1`，后面一行一条。手机上的文件有读不懂的行时（新版本存的、手改坏的），那几行不用、其余照常，键盘上方提示一次，这一页顶上写着有几行读不懂；新版本存的这一页不打开、不写（只在 JVM 上断言）。**备份全部** 带着它，从旧备份（0.7.0 以前）恢复时没有语音写法（WD-55）。
 - **JVM**：ime-core `VoiceWritingTest.theUsersRulesGoLongestFirstOnceAndOverThePresets`（最长的先、只换一遍、和单位同一个说法时用你的、只在数字后面换）、`.aRuleIsCheckedAsTheFileAndThePageKeepIt`、`.theFileReadsBackAsWritten`、`.linesThatDoNotReadAreSkippedAndKeptTheRestRead`、`.aLaterVersionReadsAsNone`、`.atMostSoManyRules`、`.anImportReplacesTheSameSaidAndAddsTheRestTillFull`；app `VoiceWritingManagerTest`（写了读回来、读不懂的行留着、新版本的不写）、`VoiceWritingPageUatTest.aRuleIsEditedAndDeletedInItsDialog`、`.aLaterVersionsFileIsNotOpened`（新版本存的：提示后退出这一页，文件不变）、`.theKeyboardSaysOnceWhatDoesNotRead`（读不懂几行、新版本的、读不了的，键盘上方各提示一次）、`.aSaveTheFileTimeMissesIsReadAll`、ime-core `VoiceWritingTest.aUsersOwnUnitAfterANumberKeepsThePresetsExceptions`、`.theFlagWrittenInTraditionalCharactersReadsAndIsWrittenBackSimplified`、`.theHeaderIsFoundUnderCommentsAndLinesNotReadAreKeptAsTheyWere`、`UserDataManagerTest.theConfigDataAndThemesAreBackedUpWhereBackupsHaveThemAndRestoredIntoTheirOwnDirectories`／`.theUsersTextFilesFollowTheBackupItsCollectionsAndDotEntriesStay`（`data/voice/writing.txt` 跟着备份走）；模拟器上跑导入和说。
+
+### VO-73 [P1] 增强语音包：只有底噪不打字
+- **前提**：同 VO-60。
+- **操作**：点工具栏麦克风，什么都不说，听 10 秒房间里的底噪（或开着水龙头、风扇、坐在车上），点麦克风结束。
+- **预期**：框里为空：声音不小、没有听出人声的那一段，增强语音识别成什么（「I'm sorry.」「哈哈」）都不显示、不上屏，和基础语音一样（VO-09）。
+- **JVM**：ime-core `FunTalkTest`（分段的概率说是人声、VAD 没听出人声的一块不显示、不上屏，听出的照常；这样一块和听出人声的一块同时开着时，说的时候也不显示它）、`VoiceQuietTest.nothingIsTypedWhereALoudStretchHasNoVoicedWindow`。
+- **模拟器**：点麦克风后播 `noise-throat`（同 VO-09），播完点麦克风结束，框里为空，`voice capture:` 的 `vadWindows` 大于 0。分段和判人声读的是同一个 silero 的概率，这段噪声连块都开不了（`voice timing:` 的 `blocks=0`），开了块却没听出人声的那条路只有 JVM 测得到。

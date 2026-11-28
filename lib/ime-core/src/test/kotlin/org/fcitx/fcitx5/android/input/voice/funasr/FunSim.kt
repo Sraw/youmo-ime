@@ -21,6 +21,8 @@ internal class FunSim(
     /** ms for a whole block this many seconds long (a seam's too, from the block before's start); [banned] non-empty on a second try. */
     var wholeCost: (Double) -> Long = { (MAC_WHOLE_MS_PER_S * it).toLong() },
     hotwords: (String) -> List<String> = { emptyList() },
+    /** Whether the base VAD hears the odds' speech; false: a noise only the cuts' odds took for speech. */
+    private val voiced: Boolean = true,
 ) : FunRecognizer, FunTalk.Out {
 
     /** [prefixTo]: where the prefix the call started from ends, -1 for none. */
@@ -33,6 +35,7 @@ internal class FunSim(
     private val windowMs = 32L
     private val window = (config.sampleRate * windowMs / 1000).toInt()
     private val probs = ArrayList<Float>()
+    private val heard = ArrayList<Boolean>()
 
     var now = 0L
     var releaseAt = -1L
@@ -58,13 +61,29 @@ internal class FunSim(
     /** What a call writes: its kind (听 a tick, 片 a part's end, 整 a whole block, 缝 a seam) and the audio's span in tenths of a second. */
     var say: (Char, Int, Int, List<String>) -> String = { kind, from, n, _ -> "${HAN.getValue(kind)}${tenths(from)}-${tenths(from + n)}|" }
 
-    val talk = FunTalk(this, { now }, config, calibration, blocked, VoiceQuiet(), this, hotwords)
+    // fed as the capture thread feeds it: voiced where the odds are speech (the base VAD's 0.25 s aside)
+    private val quiet = VoiceQuiet()
+
+    val talk = FunTalk(this, { now }, config, calibration, blocked, quiet, this, hotwords)
 
     fun tenths(samples: Int) = samples * 10 / config.sampleRate
 
-    fun speech(seconds: Double, prob: Float = 0.9f) = apply { repeat(windows(seconds)) { probs += prob } }
+    fun speech(seconds: Double, prob: Float = 0.9f, voiced: Boolean = this.voiced) = apply {
+        repeat(windows(seconds)) {
+            probs += prob
+            heard += voiced
+        }
+    }
     fun silence(seconds: Double) = speech(seconds, 0.05f)
-    fun odds(vararg p: Float) = apply { p.forEach { probs += it } }
+
+    /** Speech to the cuts' odds that the base VAD hears none in. */
+    fun noise(seconds: Double) = speech(seconds, voiced = false)
+    fun odds(vararg p: Float) = apply {
+        p.forEach {
+            probs += it
+            heard += voiced
+        }
+    }
     fun windows(seconds: Double) = Math.round(seconds * 1000 / windowMs).toInt()
     val scriptMs get() = probs.size * windowMs
 
@@ -85,7 +104,9 @@ internal class FunSim(
     private fun feed() {
         while (fed < probs.size && (fed + 1) * windowMs <= now && !(released)) {
             // each sample its own index in the talk: a call reads back where its audio is, rebased or not
-            talk.heard(FloatArray(window) { (fed * window + it).toFloat() }, probs[fed])
+            val samples = FloatArray(window) { (fed * window + it).toFloat() }
+            quiet.window(samples, speech = heard[fed] && probs[fed] >= config.threshold)
+            talk.heard(samples, probs[fed])
             fed++
         }
         if (!released && now >= releaseAt) {

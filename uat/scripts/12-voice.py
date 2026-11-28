@@ -182,7 +182,13 @@ def capture_log(d):
     line += " " + d.sh("logcat -d | grep 'voice segments:' | tail -1").strip()
     v = dict(re.findall(r"(\w+(?:\.\w+)?)=(\S+)", line))
     num = lambda k: None if v.get(k) in (None, "null") else float(v[k])
-    return {k: num(k) for k in ("liftFrame", "stopAt", "read", "speechStart", "segments", "envPeak", "peakGainDb")}
+    return {k: num(k) for k in ("liftFrame", "stopAt", "read", "speechStart", "segments", "dropped", "envPeak", "peakGainDb",
+                                "vadWindows")}
+
+
+def vad_ran(log):
+    """the APK's silero ran on the capture: without it VoiceQuiet keeps everything, and a room's text would pass unseen"""
+    check(log and log["vadWindows"], f"调试日志里 VAD 没跑（vadWindows=0：APK 里的 silero v5 没加载上？）：{log}")
 
 
 # also on the JVM; the system dialog and the way back to the field are the framework's, which Robolectric does not run
@@ -282,16 +288,14 @@ def vo04(d):
     return f"点麦克风结束「{t1}」；点盖层结束「{t2}」"
 
 
-# also on the JVM; here the room's own noise through the gain, as digital silence shows no gain
-@case("VO-09", base="B0-语音", mutates="learn", needs=EV)
-def vo09(d):
-    d.sh("logcat -c")   # this try's line only, not one an earlier case left
-    # the room all through the hold, lifted at 6 s while it plays: no floor after it for the recognizer to end on
+def hold_noise(d, clip):
+    """held 6 s with [clip] playing all through, lifted while it plays: no floor after it for the recognizer to end on"""
+    d.sh("logcat -c")   # this try's lines only, not ones an earlier case left
     x, y = hold_space(d)
     p = None
     shown = []
     try:
-        p = d.say("room-long", wait=False)
+        p = d.say(clip, wait=False)
         end = time.time() + 6
         while time.time() < end:
             shown += [n.text for n in d.screen().nodes if n.text and n.pkg == PKG and n.text not in shown]
@@ -301,14 +305,26 @@ def vo09(d):
     finally:
         if p:
             p.kill()
-    log = capture_log(d)
-    # with the debug log, the noise must have reached the app at its level (-60 dBFS played)
-    if log and log["envPeak"] is not None:
+    return t, shown, capture_log(d)
+
+
+# also on the JVM; here the room's own noise through the gain, as digital silence shows no gain
+@case("VO-09", base="B0-语音", mutates="learn", needs=EV)
+def vo09(d):
+    t, shown, log = hold_noise(d, "room-long")
+    vad_ran(log)
+    # the noise must have reached the app at its level (-60 dBFS played)
+    if log["envPeak"] is not None:
         check(-70 <= log["envPeak"] <= -50, f"底噪没按电平送到 App：env {log['envPeak']} dBFS")
     check(plain(t) == "", f"按住 6 s 一直播底噪（约 -60 dBFS），框里「{t}」")
     check(HEARD_NOTHING in shown, f"只播底噪，松开后没显示「{HEARD_NOTHING}」：{shown[:8]}")
-    gain = f"，env 峰值 {log['envPeak']} dBFS 处增益 {log['peakGainDb']:+.1f} dB" if log and log["peakGainDb"] is not None else ""
-    return f"底噪贯穿按住 6 s：不上屏，显示「{HEARD_NOTHING}」{gain}"
+    gain = f"，env 峰值 {log['envPeak']} dBFS 处增益 {log['peakGainDb']:+.1f} dB" if log["peakGainDb"] is not None else ""
+    # a loud noise the recognizer makes words of (「咳咳咳」): VoiceQuiet's to drop, silero hearing no speech in it
+    t2, _, log2 = hold_noise(d, "noise-throat")
+    vad_ran(log2)
+    check(plain(t2) == "", f"按住 6 s 播清嗓子的声音（-30 dBFS），框里「{t2}」")
+    check(log2["dropped"], f"清嗓子的声音识别器没写出字、或写出的没被当成噪声拦下（dropped={log2['dropped']}），本例没测到 VoiceQuiet")
+    return f"底噪贯穿按住 6 s：不上屏，显示「{HEARD_NOTHING}」{gain}；清嗓子：不上屏，拦下 {int(log2['dropped'])} 段"
 
 
 # also on the JVM, which checks the string handed over; here, that searchBlocked changes what is heard
@@ -1020,3 +1036,22 @@ def vo72(d):
     check(tap.count("WeChat") == 2 and "微信" not in tap, f"点麦克风说两遍「发微信给我」，框里「{tap}」")
     check(not any("微信" in s for s in shown), f"点麦克风说的时候显示过「微信」：{[s for s in shown if '微信' in s]}")
     return f"确认框「{asked.splitlines()[0]}」，框里「{t}」，点麦克风「{tap}」"
+
+
+# a loud noise through the enhanced pack's tap: the cuts and the base VAD read the same odds, so it opens no block
+# (blocks=0); a block with no voiced window in it is the JVM's (FunTalkTest)
+@case("VO-73", base="B0-语音", mutates="learn", needs=FUN)
+def vo73(d):
+    d.sh("logcat -c")
+    tap_mic(d)
+    d.say("noise-throat")
+    voice = d.screen().find(desc="语音输入", where="ime")
+    check(voice, "播完时工具栏上没有麦克风")
+    d.tap(voice.c, 0.1)
+    t = mask_gone(d, timeout=20)
+    vad_ran(capture_log(d))
+    check(plain(t) == "", f"点麦克风后播清嗓子的声音（-30 dBFS），框里「{t}」")
+    line = fun_timing(d)
+    check(line, "logcat 里没有 voice timing: engine=fun（不是增强包在识别？）")
+    blocks = re.search(r"blocks=(\d+) wholes=(\d+)", line)
+    return f"清嗓子：不上屏；{blocks.group(0) if blocks else line[:80]}"

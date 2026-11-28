@@ -125,6 +125,21 @@ class VoiceDataPluginTest {
         assertEquals((localFiles + VoiceDataPlugin.BPE_MODEL).toSet(), listed)
     }
 
+    // VoiceEngine opens the asset by this path: a stale file left in the directory would ship beside it
+    @Test
+    fun theApksVadIsItsOneAsset() {
+        val project = ProjectBuilder.builder().withProjectDir(folder.newFolder()).build()
+        val task = project.tasks.register("copyVoiceApkVad", VoiceDataPlugin.CopyApkVad::class.java).get()
+        task.vad.set(folder.newFile("silero_vad_v5.onnx").apply { writeText("v5") })
+        val out = folder.root.resolve("voice-vad")
+        out.resolve("old").apply { mkdirs() }.resolve("silero_vad.onnx").writeText("v4")
+        task.outputDir.set(out)
+        task.copy()
+        assertEquals("vad/silero_vad_v5.onnx", VoiceDataPlugin.APK_VAD_ASSET)
+        assertEquals("v5", out.resolve(VoiceDataPlugin.APK_VAD_ASSET).readText())
+        assertEquals(listOf(VoiceDataPlugin.APK_VAD_ASSET), out.walkTopDown().filter { it.isFile }.map { it.relativeTo(out).path }.toList())
+    }
+
     // youmo.voiceModelDir: ~/ taken as home (a home with a $ in it kept as it is), an absolute path kept
     @Test
     fun theModelDirsTildeIsHome() {

@@ -16,6 +16,8 @@ on:
       - main
     paths:
       - build-logic/convention/src/main/kotlin/EngineDataPlugin.kt
+      # the APK's VAD, which downloadEngineData fetches with the engine data
+      - build-logic/convention/src/main/kotlin/VoiceDataPlugin.kt
       - build-logic/convention/src/main/kotlin/HandwritingDataPlugin.kt
       - lib/handwriting/build.gradle.kts
       # its caches' paths are part of what finds them: a change to them needs caches saved anew
