@@ -645,6 +645,18 @@ def py160(d):
     return f"开着：「{want}」，再一下空格加空格；关着：「{off}」"
 
 
+@case("PY-169", base="B0", visual=True)
+def py169(d):
+    d.open_page("search")
+    d.type("jintian")
+    d.cands(want="今天")
+    d.space()
+    d.expect_field("今天")
+    shown = d.cands()
+    d.shot("kb", "搜索框里「今天」后的联想")
+    check(shown, "搜索框里「今天」后没有联想")
+    return f"搜索框里「今天」后的联想 {shown[:3]}"
+
 @case("PY-166", base="B0")
 def py166(d):
     """a word card's rows scrolled, then a row tapped: its character's card (FB: after a scroll no row opened)"""
