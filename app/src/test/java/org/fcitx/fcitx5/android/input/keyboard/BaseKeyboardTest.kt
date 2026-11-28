@@ -52,6 +52,16 @@ class BaseKeyboardTest {
             val k = h.keyNamed(id)
             h.swipe(k, 0f, k.height * rows)
         }
+
+        /** From the key's middle, [keys] of its width across (left when negative), the way a fast finger rolls off it. */
+        fun roll(id: String, keys: Float): List<KeyAction> {
+            actions.clear()
+            val k = h.keyNamed(id)
+            val x = k.width / 2f
+            val y = k.height / 2f
+            h.touch(k, KeyboardHarness.Touch(x, y), KeyboardHarness.Touch(x + k.width * keys / 2, y, 16), KeyboardHarness.Touch(x + k.width * keys, y, 16))
+            return actions.toList()
+        }
     }
 
     private fun <T> told(done: (Told) -> T): T = KeyboardHarness(im = KeyboardHarness.PINYIN).start().use { h ->
@@ -181,6 +191,25 @@ class BaseKeyboardTest {
                 t.drag("q", rows)
                 assertEquals(what, listOf("q"), t.actions.filterIsInstance<KeyAction.HostKeyAction>().map { it.act })
             }
+        }
+    }
+
+    // a letter rolled off toward the next key is the letter pressed, till a key away; ↵ slid off is taken back
+    @Test
+    @Uat("KB-140")
+    fun aLetterRolledOffItsKeyTypesItTillAKeyAway() = told { t ->
+        fun typed(actions: List<KeyAction>) = actions.filterIsInstance<KeyAction.HostKeyAction>().map { it.act }
+        assertEquals("0.4 of a key past its edge, over h", listOf("g"), typed(t.roll("g", 0.9f)))
+        assertEquals("a key and a bit away", emptyList<KeyAction>(), t.roll("g", 1.2f))
+        assertEquals("↵ half a key off", emptyList<KeyAction>(), t.roll("enter", -1f))
+    }
+
+    @Test
+    fun withSwipingOffALetterRolledOffItsKeyStillTypesIt() {
+        prefs.setLayers(SwipeLayersChoice.Off)
+        told { t ->
+            assertEquals(listOf("g"), t.roll("g", 0.9f).filterIsInstance<KeyAction.HostKeyAction>().map { it.act })
+            assertEquals(emptyList<KeyAction>(), t.roll("g", -1.2f))
         }
     }
 

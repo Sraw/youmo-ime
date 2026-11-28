@@ -119,6 +119,8 @@ internal class KeySwipes(
 
     /** None after its long press showed a popup ([longPopup]). */
     fun attach(key: KeyHandle, def: KeyDef, longPopup: LongPopup) {
+        // with or without its swipes: a tap rolled off toward the next key still types
+        key.keyGesture.cancelDistanceKeys = if (def.shortcut?.let { tapsOnNothing(KeyId.of(it).name) } == true) TAP_REACH_KEYS else 0f
         val builtIn = def.behaviors.firstNotNullOfOrNull { (it as? KeyDef.Behavior.Swipe)?.action }
         if (builtIn == null && def.shortcut == null) return
         val both = def.swipesBothWays
@@ -255,6 +257,8 @@ internal class KeySwipes(
         }
 
     private companion object {
+        // a key away: taps rolled toward the next key were logged at 0.72 at most
+        const val TAP_REACH_KEYS = 1f
         val SWIPE_SELECT = KeySwipe.Preview.Shortcut(KeyShortcut.Command(KeyCommand.SwipeSelect))
         val EDIT_MENU = KeySwipe.Preview.Shortcut(KeyShortcut.Command(KeyCommand.EditMenu))
         val INPUT_METHOD_MENU = KeySwipe.Preview.Shortcut(KeyShortcut.Command(KeyCommand.ChooseInputMethod))

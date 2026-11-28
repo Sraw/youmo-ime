@@ -70,8 +70,9 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
 
     /**
      * For the click listener alone: set as the finger lifts, cleared once the click returns. NaN for a
-     * click no touch made (TalkBack), and where the touch left the key or swiped past the threshold. A
-     * swipe's own click and a stroke lifted short have it: neighbour correction reads where it landed.
+     * click no touch made (TalkBack), and where the touch slid off ([KeyGestureRecognizer.slidOff]) or swiped
+     * past the threshold. A swipe's own click and a stroke lifted short have it: neighbour correction reads
+     * where it landed.
      */
     var clickAt = Float.NaN
         private set
@@ -153,6 +154,13 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
             recognizer.axisLock = value
         }
 
+    /** [KeyGestureRecognizer.cancelDistanceKeys]. */
+    var cancelDistanceKeys
+        get() = recognizer.cancelDistanceKeys
+        set(value) {
+            recognizer.cancelDistanceKeys = value
+        }
+
     var doubleTapEnabled
         get() = recognizer.doubleTapEnabled
         set(value) {
@@ -168,9 +176,9 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
 
     private fun downward(y: Float) = if (key.keyHeight > 0) y / key.keyHeight else Float.NaN
 
-    // if it stayed a tap: on the key, past no threshold
+    // if it stayed a tap, past no threshold: where it came down, though it rolled off the key (14 键's half-key correction)
     private fun tapPlace(at: Float = downAt) =
-        if (!recognizer.touchMovedOutside && recognizer.swipeTotalX == 0 && recognizer.swipeTotalY == 0) at else Float.NaN
+        if (!recognizer.slidOff && recognizer.swipeTotalX == 0 && recognizer.swipeTotalY == 0) at else Float.NaN
 
     private fun resetState() {
         stopTimers()
@@ -299,6 +307,7 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
         fellAt = at
         fellDown = atDown
         dispatchGestureEvent(GestureType.Up, x, y)
+        recognizer.liftAt(x, y)
         val outcome = recognizer.onUp(
             nowMs = eventTime,
             longPressTriggered = longPressTriggered,

@@ -1085,3 +1085,39 @@ def kb118(d):
     f = term()
     check(f["text"] == "ls" and f["focused"], f"终端框里 {f['text']!r}，焦点 {f['focused']}")
     return f"多行框选区 {s1}；终端框只提示，框里 {f['text']!r}"
+
+
+def roll_across(d, b, keys):
+    """from the key's middle, keys of its width across (left when negative), in one shell of input motionevent"""
+    x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+    w = b[2] - b[0]
+    d.touch(("down", x, y), ("move", int(x + w * keys / 2), y), ("up", int(x + w * keys), y))
+    time.sleep(0.6)
+
+
+@case("KB-140")
+def kb140(d):
+    d.open_page("text")
+    d.clear()
+    d.type("ag")
+    want = d.preedit()
+    d.clear()
+    kb = d.need_keyboard()
+    nodes = {n.key: n.b for n in kb.walk() if n.clickable and n.key in ("g", "enter")}
+    if set(nodes) != {"g", "enter"}:
+        raise Blocked(f"键盘上找到的键 {sorted(nodes)}，要 g 和 enter")
+    d.type("a")
+    roll_across(d, nodes["g"], 0.9)
+    near = d.preedit()
+    check(near == want, f"g 往右滑 0.9 个键，拼音行「{near}」，打 ag 是「{want}」")
+    d.clear()
+    d.type("a")
+    roll_across(d, nodes["g"], 1.2)
+    far = d.preedit()
+    check(far == "a", f"g 往右滑 1.2 个键，拼音行「{far}」")
+    roll_across(d, nodes["enter"], -1.0)
+    s = d.screen()
+    p, t = d.preedit(s), d.field_text(s)
+    check(p == "a" and not t, f"回车往左滑出半个键：拼音行「{p}」，框里「{t}」")
+    d.clear()
+    return f"0.9 个键「{near}」（同 ag），1.2 个键「{far}」，回车滑出后拼音行「{p}」、框里「{t}」"

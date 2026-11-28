@@ -265,6 +265,36 @@ class NineSceneGesturesTest {
         }
     }
 
+    // a user's log, 4 of 237 x 167 px: down, past the slop, off the key, the lift, each rolled toward 3 and lifted over 5
+    @Test
+    @Uat("T9-85")
+    fun theFiveTapsTheUsersLogLostTypeTheFourNow() = harness(Variant(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS)).use { h ->
+        fun sent(): List<String> = h.api.calls.filter { it.startsWith("sendKey") }.also { h.api.calls.clear() }
+        fun replay(vararg px: Pair<Int, Int>) {
+            val k = h.nineKey("4")
+            val path = px.mapIndexed { i, (x, y) -> KeyboardHarness.Touch(x / 237f * k.width, y / 167f * k.height, if (i == 0) 0 else 30) }
+            h.after(BUBBLE_GONE_MS)
+            h.touch(k, *path.toTypedArray())
+        }
+        h.after(BUBBLE_GONE_MS)
+        h.tap(h.nineKey("4"))
+        val four = sent()
+        assertEquals(1, four.size)
+        val lost = listOf(
+            arrayOf(172 to 135, 218 to 115, 266 to 89, 266 to 89),
+            arrayOf(189 to 132, 239 to 101, 292 to 71, 292 to 71),
+            arrayOf(216 to 129, 268 to 97, 268 to 96, 355 to 61),
+            arrayOf(205 to 104, 301 to 64, 301 to 63, 355 to 48),
+            arrayOf(207 to 132, 302 to 69, 302 to 68, 307 to 66),
+        )
+        for (path in lost) {
+            replay(*path)
+            assertEquals(path.joinToString(), four, sent())
+        }
+        replay(118 to 83, 260 to 83, 420 to 83, 520 to 83)
+        assertEquals("1.7 keys right, onto 6", emptyList<String>(), sent())
+    }
+
     // each key's wiring from nine.xml as committed; a named key's long press is the resolver's
     @Test
     @Uat("QU-12")

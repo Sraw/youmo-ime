@@ -720,3 +720,9 @@
 - **操作**：在测试台「多行」框（`multiline`）里写两行 `hello`、`world`，光标放在 `wo` 后面；点 **123**，在左列里点选中至文首的图标。再到测试台「终端」框（`terminal`）打 `ls`，点 **123**，点同一项。
 - **预期**：多行框里选中从开头到 `wo` 后面（选区 0–8，跨过换行），框里的字不变，没打出别的；终端框里键盘上方的提示条说「这个输入框不能选中文字」，框里还是 `ls`，什么键也没发。
 - **JVM**：`NumberColumnTest.aCommandInTheColumnRunsOnATap`（数字键盘的列）、`ScrollColumnMenuTest.aCommandInTheNineKeysColumnRunsOnATap`（拼音九键的左列），都是选区 0–5、没打出字；命令本身是 KB-116 的 `KeyShortcutsHostTest`；设备上跑（真的多行框、终端框的提示条）。
+
+### KB-140 [P1] 全键盘点按滑出键边：不到一个键远照样打出按下的字母
+- **前提**：B0。
+- **操作**：打 a；在 g 键正中按下，快快地往右滑到 h 上松手（离按下处 0.9 个键，抬手处出了 g 的右边）。清空，打 a；在 g 上往右滑过 1.2 个键（到 j 上）松手。清空，打 a；在回车键正中按下，往左滑一个键宽松手（出了回车的左边半个键）。
+- **预期**：第一次拼音行和「打 ag」一样，不是 ah；第二次什么也不打，拼音行还是 `a`；回车那次不上屏、不换行，拼音行还是 `a`、框里是空的。上滑、下滑都关掉时，字母键这样滑出不到一个键远也照样打出按下的字母（ST-15 里滑出超过一个键远才是取消）。
+- **JVM**：`BaseKeyboardTest.aLetterRolledOffItsKeyTypesItTillAKeyAway`（g 往右 0.9 个键打出 g，1.2 个键什么也不打，回车滑出半个键什么也不发）、`BaseKeyboardTest.withSwipingOffALetterRolledOffItsKeyStillTypesIt`（上下滑都关掉时也一样）、`NeighbourTouchTest.aTapRolledOffItsKeyGoesWithWhereItCameDown`（全键盘 g、14 键按在右边 0.3 处滑出键，落点还是按下的 0.3，14 键照样按半边纠错）；设备上跑（真的触屏事件，`input motionevent`）。
