@@ -233,13 +233,62 @@ class FunTalkTest {
     }
 
     @Test
-    fun `a part ended by a pause keeps the tick taken while the pause ran`() {
-        // the part ends at 3.5 s once 600 ms of quiet have passed; the tick at 4 s holds no other part's words
+    fun `no tick once the speech pauses, the part's end starts from the last tick before it`() {
+        // the part ends at 3.5 s once 600 ms of quiet have passed: none at 4 s, in the quiet
         val sim = FunSim(tickCost = { _, _ -> 50 }, wholeCost = { 50 }).speech(3.5).silence(2.0).run()
-        val tick = sim.kinds('t').last { it.done }
+        val tick = sim.kinds('t').single()
         val end = sim.kinds('P').single()
-        assertTrue(tick.from + tick.n > end.from + end.n)
         assertEquals(tick.from + tick.n, end.prefixTo)
+        assertEquals(1, sim.timing!!.ticks)
+        // a pause shorter than a part's end puts the tick off till the speech is back
+        val back = FunSim(tickCost = { _, _ -> 50 }, wholeCost = { 50 }).speech(1.9).silence(0.4).speech(1.0).silence(2.0).run()
+        assertTrue(back.kinds('t').first().at >= 2300)
+    }
+
+    @Test
+    fun `a block of one part takes its end recognized whole, the last tick its draft, no second call`() {
+        val heard = ArrayList<String>()
+        val sim = FunSim(
+            FunConfig(seamPauseMs = 0), tickCost = { _, _ -> 100 }, wholeCost = { 50 }, hotwords = { heard += it; listOf("徐婧") },
+        ).speech(3.0).silence(2.0).run()
+        assertEquals("tW", sim.calls.joinToString("") { it.kind.toString() })
+        val w = sim.kinds('W').single()
+        // as the block's whole would be: from its start to its end, nothing kept from the ticks
+        assertEquals(0, w.from)
+        assertEquals(sim.windows(3.0) * 512, w.n)
+        assertEquals(-1, w.prefixTo)
+        assertEquals("听0-20|", w.draft)
+        assertEquals(listOf("徐婧"), w.hotwords)
+        assertEquals(listOf("听0-20|"), heard)
+        assertEquals(listOf("整0-30|"), sim.closed)
+        // closed as the block ends, 1.2 s after the part, not after a call more
+        assertTrue(sim.lives.contains("整0-30|"))
+        val t = sim.timing!!
+        assertEquals(listOf(1, 1, 0, 1), listOf(t.ticks, t.partEnds, t.wholes, t.wholesAtPartEnd))
+    }
+
+    @Test
+    fun `speech again within the block's pause, or a blocked phrase, and the block is recognized whole as before`() {
+        val two = FunSim(FunConfig(seamPauseMs = 0), tickCost = { _, _ -> 100 }, wholeCost = { 50 })
+            .speech(3.0).silence(0.8).speech(1.0).silence(2.0).run()
+        // the first part's end as a whole is its text only; the second part's end as ever, then the block whole
+        assertEquals("tWPW", two.calls.joinToString("") { it.kind.toString() })
+        assertEquals(0, two.kinds('W').last().from)
+        assertEquals(listOf("整0-48|"), two.closed)
+        assertEquals(0, two.timing!!.wholesAtPartEnd)
+
+        val bad = "坏词"
+        val blocked = FunBlocked { if (bad in it) Fix.Redecode(listOf(bad), it) else Fix.Clean(it) }
+        val again = FunSim(FunConfig(seamPauseMs = 0), blocked = blocked, tickCost = { _, _ -> 100 }, wholeCost = { 50 }).apply {
+            say = { kind, _, _, banned -> if (kind != 'W') "嗯" else if (banned.isEmpty()) "有个坏词" else "有个怀此" }
+        }.speech(1.0).silence(2.0).run()
+        assertEquals(listOf(emptyList(), emptyList(), listOf(bad)), again.kinds('W').map { it.banned })
+        assertEquals(listOf("有个怀此"), again.closed)
+
+        // with a seam ahead the part's end is a tick's: the block is decoded with the end before it
+        val seamed = FunSim(FunConfig(), tickCost = { _, _ -> 50 }, wholeCost = { 50 }).speech(3.0).silence(2.0).speech(3.0).silence(2.0).run()
+        assertEquals(1, seamed.kinds('P').size)
+        assertEquals(1, seamed.kinds('S').size)
     }
 
     @Test
@@ -420,7 +469,7 @@ class FunTalkTest {
         assertFalse(worker.isAlive)
         assertTrue(calls >= 1)
         assertEquals(listOf("整句"), out.closed)
-        assertEquals(1, out.timing!!.wholes)
+        assertEquals(1, out.timing!!.wholesAtPartEnd)
     }
 
     @Test

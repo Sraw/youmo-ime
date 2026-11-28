@@ -87,9 +87,10 @@ int32_t put(const std::string &s, char *out, int32_t out_cap) {
     return (int32_t)n;
 }
 
-// The encoder, then the LLM after the fixed prompt, suffix and prefix; FA_ABORTED / FA_ERROR, else 0
+// The encoder, then the LLM after the prompt (with words, the hotwords'), suffix and prefix; FA_ABORTED / FA_ERROR, else 0
 int32_t run(fa_ctx *c, const float *pcm, int32_t n, const std::vector<llama_token> &prefix,
-            const std::vector<llama_token> &draft, int k, int lim, fa::Gen &gen, fa_stats &s) {
+            const std::vector<llama_token> &draft, int k, int lim, fa::Gen &gen, fa_stats &s,
+            const std::vector<std::string> &words = {}) {
     if (n > FA_MAX_SAMPLES) return FA_ERROR;
     // llama.cpp asserts, killing the process, on a batch over n_batch: the audio and the suffix with the draft are each one
     const int nb = (int)llama_n_batch(c->llm.ctx);
@@ -98,6 +99,18 @@ int32_t run(fa_ctx *c, const float *pcm, int32_t n, const std::vector<llama_toke
     int T = 0;
     auto fb = fa::fbank(pcm, (size_t)n, T);
     if (fa::audio_tokens(T) > nb) return FA_ERROR;
+    // the KV is small: what else a call holds leaves the hotwords their room, their last words left out first, so the
+    // text is never cut short for them
+    const int n_ctx = (int)llama_n_ctx(c->llm.ctx);
+    const int rest = fa::audio_tokens(T) + (int)(c->llm.suf.size() + prefix.size()) + k + 2 + lim;
+    const int framing = (int)(c->llm.hot_head.size() + c->llm.hot_tail.size());
+    c->llm.hot = fa::hot_fit(words, fa::hot_room(n_ctx, rest + framing, kHotTokens), [c](const std::string &w) { return c->llm.tokenize(w, false); });
+    const int prompt = c->llm.hot.empty() ? (int)c->llm.pre.size() : framing + (int)c->llm.hot.size();
+    if (prompt + rest > n_ctx) {
+        char w[96];
+        snprintf(w, sizeof w, "fa: %d tokens over the context of %d, the text may stop short\n", prompt + rest - n_ctx, n_ctx);
+        log_cb(GGML_LOG_LEVEL_WARN, w, nullptr);
+    }
     if (c->aborted) return FA_ABORTED;
     std::vector<float> adp;
     int D = 0;
@@ -147,14 +160,13 @@ int32_t block(fa_ctx *c, const float *pcm, int32_t n, const std::string &prefix,
     for (int i = 0; banned && i < n_banned; i++) phrases.emplace_back(banned[i] ? banned[i] : "");
     for (int i = 0; hotwords && i < n_hotwords; i++) words.emplace_back(hotwords[i] ? hotwords[i] : "");
     c->llm.banned = fa::banned_starts(phrases, [c](const std::string &s) { return c->llm.tokenize(s, false); });
-    c->llm.hot = fa::hot_fit(words, kHotTokens, [c](const std::string &s) { return c->llm.tokenize(s, false); });
     if (draft && c->llm.banned.empty()) dr = c->llm.tokenize(draft, false);
     const std::vector<llama_token> forced = prefix.empty() ? std::vector<llama_token>() : c->llm.tokenize(prefix, false);
     fa::Gen gen;
     int32_t r = 0;
     if (n >= fa::kWinLen) {
         // counted from the audio's start as a tick's: a seam from far back writes only the end after its prefix
-        r = run(c, pcm, n, forced, dr, c->whole_k, fa::tick_cap(max_tokens, (int)forced.size()), gen, s);
+        r = run(c, pcm, n, forced, dr, c->whole_k, fa::tick_cap(max_tokens, (int)forced.size()), gen, s, words);
         // the prefix's text as the tokens spell it, so the cut is measured where they end
         if (r == 0) s.loop_cut = cut_loop(c, c->llm.text(forced), gen);
     }

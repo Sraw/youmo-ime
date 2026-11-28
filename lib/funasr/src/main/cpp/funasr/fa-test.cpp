@@ -113,6 +113,18 @@ TEST(Hot, ListedAsTheEvalWroteThemWhatBreaksTheListLeftOut) {
     EXPECT_EQ(hot_fit({"a]b", "cd"}, 10, bytes).size(), 2u);
 }
 
+TEST(Hot, TheListTakesWhatTheContextLeavesItAtMostItsMost) {
+    EXPECT_EQ(hot_room(512, 300, 128), 128);
+    EXPECT_EQ(hot_room(512, 450, 128), 62);
+    EXPECT_EQ(hot_room(512, 600, 128), 0);
+    // a 40 s seam with a prefix of 100 tokens, the list's framing 52: words of three tokens each, the last ones out
+    auto bytes = [](const std::string &s) { return std::vector<llama_token>(s.size(), 1); };
+    const int rest = 83 + 5 + 100 + 8 + 2 + (4 + 8 * 40 - 100), framing = 52;
+    auto t = hot_fit({"abc", "def", "ghi", "jkl", "mno"}, hot_room(512, rest + framing, 128), bytes);
+    EXPECT_LE(framing + (int)t.size() + rest, 512);
+    EXPECT_FALSE(t.empty());
+}
+
 TEST(Banned, FirstTokensAloneAndAfterASpaceOnce) {
     // a fake BPE: a leading space is a token of its own kind (100 + the first byte), else the first byte
     auto tokenize = [](const std::string &s) {
