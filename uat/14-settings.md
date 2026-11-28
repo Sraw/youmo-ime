@@ -1377,8 +1377,8 @@
 <!-- dev/design/070-swipe-text -->
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
 - **操作**：点 c，展开 **下滑**（快捷键：复制）；看 **显示成文字**；点 **空**，再点回快捷键，勾上 **显示成文字**，确定；看卡片上的 c；点右上角撤销。
-- **预期**：**显示成文字** 在「快捷键：复制」下面，默认不勾；选「空」时它是灰的，「空」「文字」不挪位置；勾上确定后 c 算改过（描主题色），页面上 c 的下滑画「复制」；撤销后回到图标、c 不算改过。
-- **JVM**：`PopupOverridesFragmentTest$Cards.aCommandsWayCanBeDrawnAsTextOnlyACommands`；设备上不跑。
+- **预期**：**显示成文字** 在「快捷键：复制」下面，默认不勾；选「空」时它是灰的，「空」「文字」不挪位置；勾上确定后 c 算改过（描主题色），页面上 c 的下滑画「复制」；撤销后回到图标、c 不算改过。界面是英文时，命令选笔画（Stroke: …）它也是灰的。
+- **JVM**：`PopupOverridesFragmentTest$Cards.aCommandsWayCanBeDrawnAsTextOnlyACommands`、`PopupOverridesFragmentTest$Cards.aCommandWithNoNameCannotBeDrawnAsText`；设备上不跑。
 
 ### ST-238 [P2] 翻转上下滑、选预设：显示成文字跟着命令走
 <!-- dev/design/070-swipe-text -->

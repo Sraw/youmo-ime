@@ -139,8 +139,8 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
         // hidden with the keyboard on it: put away, or its keys type into it and pick the text again
         if (button !== textButton) field.letGoOfFocusedField()
         field.isVisible = textButton.isChecked
-        // greyed, not hidden, so the choices under it never move
-        asText.isEnabled = commandButton.isChecked
+        // greyed, not hidden, so the choices under it never move; a command with no name here (English's strokes) has its icon whatever
+        asText.isEnabled = commandButton.isChecked && ctx.getString(KeyShortcutLooks.of(command).mark).isNotEmpty()
         variables.isVisible = textButton.isChecked
         help.view.isVisible = textButton.isChecked && help.on
         strokeView.visibility = if (strokesDrawn && commandButton.isChecked && command.stroke != null) View.VISIBLE else View.GONE
