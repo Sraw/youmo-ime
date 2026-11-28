@@ -78,32 +78,37 @@ internal class KeySwipes(
 
     fun began(ref: KeyRef) {
         reaches.remove(ref)
-        if (bubbleGone == ref) bubbleGone = null
+        bubbleGone.remove(ref)
     }
 
-    // the key whose bubble went with its tap ([CustomGestureView.Event.tapGone])
-    private var bubbleGone: KeyRef? = null
+    // the keys whose bubble went with their tap ([CustomGestureView.Event.tapGone]): a finger on each
+    private val bubbleGone = mutableSetOf<KeyRef>()
 
     /**
      * A move's, for the bubble over [key]: gone while its lift would type nothing, back with a swipe step reached
      * after. Not under a long press's popup, which the finger roams and the dismiss would take too.
      */
     fun bubble(key: KeyHandle, def: KeyDef, event: CustomGestureView.Event, popup: KeyDef.Popup.AltPreview, content: String, longPopup: LongPopup) {
-        val gone = bubbleGone == key.ref
+        val gone = key.ref in bubbleGone
         when {
             longPopup.shown -> if (!gone) keyboard.onPopupAction(preview(key, def, event.totalY, popup, content))
             event.tapGone -> if (!gone) {
-                bubbleGone = key.ref
+                bubbleGone += key.ref
                 keyboard.onPopupAction(PopupAction.DismissAction(key.ref))
             }
             else -> {
                 if (gone) {
-                    bubbleGone = null
+                    bubbleGone -= key.ref
                     key.previewBounds?.let { keyboard.onPopupAction(PopupAction.PreviewAction(key.ref, content, it)) }
                 }
                 keyboard.onPopupAction(preview(key, def, event.totalY, popup, content))
             }
         }
+    }
+
+    /** Its bubble goes with the last finger on the key: another still down types from it. */
+    fun bubbleLifted(key: KeyHandle, event: CustomGestureView.Event) {
+        if (event.lastFinger) keyboard.onPopupAction(PopupAction.DismissAction(key.ref))
     }
 
     private fun reach(ref: KeyRef, def: KeyDef): Reach = reaches[ref]?.takeIf { it.def === def }

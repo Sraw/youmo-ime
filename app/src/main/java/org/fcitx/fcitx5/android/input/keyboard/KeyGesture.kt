@@ -304,13 +304,14 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
             downs[pointerId * 2] = Float.NaN
             downs[pointerId * 2 + 1] = Float.NaN
         }
-        key.showPressed(false)
+        val alone = alone(pointerId)
+        if (alone) key.showPressed(false)
         // a swipe whose slot is nothing clicks the key at its Up: where it came down
         clickAt = at
         clickDown = atDown
         fellAt = at
         fellDown = atDown
-        dispatchGestureEvent(GestureType.Up, x, y)
+        dispatchGestureEvent(GestureType.Up, x, y, lastFinger = alone)
         recognizer.liftAt(x, y, pointerId)
         val outcome = recognizer.onUp(
             nowMs = eventTime,
@@ -368,11 +369,12 @@ class KeyGesture(private val key: Key, touchSlop: Float) {
         cancelled: Boolean = false,
         countCrossY: Int = 0,
         tapGone: Boolean = false,
+        lastFinger: Boolean = true,
     ) {
         val event = Event(
             type, recognizer.gestureConsumed, x, y,
             countX, countY, recognizer.swipeTotalX, recognizer.swipeTotalY, cancelled, recognizer.swipedY, countCrossY,
-            tapGone,
+            tapGone, lastFinger,
         )
         val consumed = key.onGesture(event) ?: return
         if (consumed) {
