@@ -67,7 +67,7 @@ class NineKeysTest {
     private fun syllablesOf(bar: List<String>) = bar.filter { it.length > 1 || it in setOf("a", "o", "e") }
 
     @Test
-    fun theLongerGoFirstWhateverWasTakenOrIsCommoner() {
+    fun theCodeLinesReadingLeadsThenTheLongerWhateverWasTakenOrIsCommoner() {
         val rows = listOf(
             Triple("nothing taken: by length, then the commoner", emptyMap(), listOf("zhong", "xiong", "xin", "yin", "yi", "xi", "zi")),
             Triple("zi taken 5 times for 94: first of its length, still under the whole ones", mapOf("94" to mapOf("zi" to 5)), listOf("zhong", "xiong", "xin", "yin", "zi", "yi", "xi")),
