@@ -1131,7 +1131,9 @@ def kb127(d):
         seen.append("Material 深色")
         d.sh("cmd uimode night no")
         time.sleep(1.5)
-        for name, note in (("Pixel", "蓝色调淡"), ("动态取色", "系统取色调淡"), ("墨灰", "主题色和黑底太近，白色调淡")):
+        for name, note in (("Pixel", "蓝色调淡"), ("动态取色", "系统取色调淡"), ("墨灰", "主题色和黑底太近，白色调淡"),
+                           ("液态玻璃", "主题色调淡，垫在图片背景上也看得出"), ("霓虹赛博", "主题色调淡，垫在图片背景上也看得出"),
+                           ("国风·天青", "主题色调淡，垫在图片背景上也看得出")):
             st.pick_theme(d, name)
             first_only(d, f"{name}：第一个候选垫着{note}的底色")
             seen.append(name)

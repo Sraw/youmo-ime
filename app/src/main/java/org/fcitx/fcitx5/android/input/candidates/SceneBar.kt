@@ -77,7 +77,9 @@ object SceneBar {
             commentColor = active, font = font?.first, weight = font?.second,
         )
         val bar = Argb(look.palette.barColor)
-        val behind = if (look.bar == BarBase.Transparent) Argb(theme.backgroundColor) else bar
+        // a translucent bar over the keyboard's, as the engine has it
+        val ground = Argb(theme.backgroundColor)
+        val behind = if (look.bar == BarBase.Transparent) ground else BarLook.over(bar, ground)
         return BarLook(
             base = when (val b = look.bar) {
                 BarBase.Transparent -> null

@@ -43,6 +43,9 @@ class BarLookTest {
     private val press = argb(0x1F000000)
     private val activeBackground = argb(0xFF80CBC4)
 
+    // the candidates' words black: read on any block darker than its bar
+    private val black = "<style select=\"candidate\" color=\"#000000\"/>"
+
     @Test
     fun noneSetIsTheBarAsTheAppDrewIt() {
         val l = look()
@@ -126,17 +129,33 @@ class BarLookTest {
     fun theBlockIsTheTextsTintWhereTheAccentIsNotSeen() {
         val blue = look(ThemeReader.theme(testData("deep-blue.xml")).ok().variant(true))
         assertEquals(argb(0x24FFFFFF), blue.first.fill)
-        // behind the bar: its own colour where it has one
-        val near = look(theme("<style select=\"bar\" fill=\"#5cb5ab\"/>"))
-        assertEquals(argb(0x2437474F), near.first.fill, "the accent on itself: the words' #37474f at 14%")
+        // behind the bar: its own colour where it has one; black words, read on a darker block
+        val near = look(theme("<style select=\"bar\" fill=\"#5cb5ab\"/>", black))
+        assertEquals(argb(0x24000000), near.first.fill, "the accent on itself: the words' black at 14%")
         // the plain words' colour, not the first's own: a highlight colour is often near the bar's
-        val white = look(theme("<style select=\"bar\" fill=\"#5cb5ab\"/>", "<style select=\"candidate:first\" color=\"#ffffff\"/>"))
-        assertEquals(argb(0x2437474F), white.first.fill)
+        val white = look(theme("<style select=\"bar\" fill=\"#5cb5ab\"/>", black, "<style select=\"candidate:first\" color=\"#ffffff\"/>"))
+        assertEquals(argb(0x24000000), white.first.fill)
         // a translucent bar taken over the keyboard's fill: #405cb5ab over #5cb5ab is the accent's own colour
-        assertEquals(argb(0x2437474F), look(theme("<style select=\"keyboard\" fill=\"#5cb5ab\"/>", "<style select=\"bar\" fill=\"#405cb5ab\"/>")).first.fill)
+        assertEquals(argb(0x24000000), look(theme("<style select=\"keyboard\" fill=\"#5cb5ab\"/>", "<style select=\"bar\" fill=\"#405cb5ab\"/>", black)).first.fill)
     }
 
-    // every built-in theme's block seen against what is behind its bar, and its words read on it (deep-blue the least, 4.34)
+    // the first's words on the block keep 3:1, or no worse than on the bar where that was lower: a lighter tint, else none
+    @Test
+    @Uat("KB-127")
+    fun theFirstsWordsReadOnTheBlock() {
+        val words = look().plain.copy(color = argb(0xFF00796B))
+        // #263238 at 28% puts #00796b's 4.61 on #eceff1 under 3; at 22% (×0.8) 3.06
+        val lighter = BarLook.blocked(words, argb(0xFF263238), argb(0xFFECEFF1), argb(0xFF37474F))
+        assertEquals(argb(0x39263238), lighter.fill)
+        // #ff6f00 is 2.6 on the bar: any tint darker under it is worse, none seen kept it
+        assertNull(look(theme("<style select=\"candidate:first\" color=\"#ff6f00\"/>")).first.fill)
+        // #37474f on #5cb5ab: the accent unseen, its own tint takes it under 3
+        val none = look(theme("<style select=\"bar\" fill=\"#5cb5ab\"/>"))
+        assertNull(none.first.fill)
+        assertNull(none.first.radius, "no block, no shape of its own")
+    }
+
+    // every built-in theme's block seen against what is behind its bar, and its words read on it
     @Test
     @Uat("KB-127")
     fun theBuiltInThemesBlocksAreSeen() {
@@ -149,7 +168,9 @@ class BarLookTest {
                 val block = over(l.first.fill!!, behind)
                 val what = "$file ${if (dark) "dark" else "light"}"
                 assertTrue(contrast(block, behind) >= 1.2, "$what: ${l.first.fill} on $behind, ${contrast(block, behind)} to 1")
-                assertTrue(contrast(l.first.color, block) >= 4.0, "$what: its words on it ${contrast(l.first.color, block)} to 1")
+                // 3:1, or no worse than on the bar where that was lower
+                val floor = minOf(3.0, contrast(l.first.color, behind)) - 0.01
+                assertTrue(contrast(l.first.color, block) >= floor, "$what: its words on it ${contrast(l.first.color, block)} to 1")
             }
         }
     }
@@ -165,7 +186,7 @@ class BarLookTest {
         assertNull(none.first.radius)
         assertEquals(argb(0xFFFFFFFF), look(theme("<style select=\"candidate\" fill=\"#ffffff\"/>")).first.fill, "every candidate filled: the theme's")
         // a colour alone (a skin's highlighted words): the block under it
-        assertEquals(argb(0x475CB5AB), look(theme("<style select=\"candidate:first\" color=\"#ff6f00\"/>")).first.fill)
+        assertEquals(argb(0x475CB5AB), look(theme("<style select=\"candidate:first\" color=\"#bf360c\"/>")).first.fill)
     }
 
     @Test

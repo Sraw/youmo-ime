@@ -114,6 +114,10 @@
         <item>font size</item>
         <item>text size</item>
     </string-array>
+    <string-array name="kw_candidate_first_block">
+        <item>highlight</item>
+        <item>first candidate</item>
+    </string-array>
     <string-array name="kw_typos">
         <item>typos</item>
         <item>autocorrect</item>

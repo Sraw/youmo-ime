@@ -194,7 +194,9 @@ class PinyinSession(
         if (action !is Action.Context) spacePicked = picks
         // each new round of predictions, a tapped one's next too: a space right after it is still a space
         if (spacePicksPrediction && predicting && candidates.map { it.text } != was) predictionsAt = at
-        return if (spacePicksPrediction && predicting) s.copy(spacePicks = if (spacePicksNow()) spaceTakes() else -1, spaceMarks = true) else s
+        if (!(spacePicksPrediction && predicting)) return s
+        val now = spacePicksNow()
+        return s.copy(spacePicks = if (now) spaceTakes() else -1, spaceMarks = true, spacePicksIn = if (now) maxOf(0L, predictionsAt + SPACE_PICK_AFTER_MS - at) else 0L)
     }
 
     // the first prediction that is no emoji; -1 none

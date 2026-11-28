@@ -451,8 +451,9 @@ class KeyRouter(
         private val spaceMarks = s.spaceMarks
         private val spacePicks = s.spacePicks
 
-        // what space commits: nothing typed and no 空格上屏联想词, none
-        override val lead get() = cursorIndex
+        // what space commits, in the bar's list of all (a page turned: its first); nothing typed and no 空格上屏联想词, none
+        override val lead get() = if (cursorIndex >= 0) offset + cursorIndex else -1
+        override val leadIn = if (composing) 0L else s.spacePicksIn
 
         override val bulk get() = true
         override val totalSize get() = total

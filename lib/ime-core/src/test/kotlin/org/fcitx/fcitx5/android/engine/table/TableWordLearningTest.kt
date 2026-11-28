@@ -529,7 +529,7 @@ class TableWordLearningTest {
     }
 
     @Test
-    @Uat("PY-160")
+    @Uat("PY-160", "KB-128")
     fun aSpaceTakesThePredictionShownOnlyWithTheSwitchOn() {
         class Row(val why: String, val on: Boolean, val wait: Long, val commit: String)
         assertRows(
@@ -549,6 +549,8 @@ class TableWordLearningTest {
             assertEquals("山", first)
             assertEquals(if (row.on) 0 else -1, shown.spacePicks)
             assertEquals(row.on, shown.spaceMarks)
+            // a space is a space for the first 0.3 s: the bar marks it after
+            assertEquals(if (row.on) 300L else 0L, shown.spacePicksIn)
             clock += row.wait
             val s = t.apply(Key(' '))
             if (row.commit == " ") {

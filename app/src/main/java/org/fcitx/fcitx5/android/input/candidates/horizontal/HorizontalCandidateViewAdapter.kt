@@ -45,6 +45,14 @@ open class HorizontalCandidateViewAdapter(val theme: Theme, val bar: BarLook) :
         notifyDataSetChanged()
     }
 
+    // told later (空格上屏联想词's first 0.3 s): only the two items drawn anew
+    fun lead(lead: Int) {
+        val was = this.lead
+        this.lead = lead
+        if (was in candidates.indices) notifyItemChanged(was)
+        if (lead in candidates.indices) notifyItemChanged(lead)
+    }
+
     override fun getItemCount() = candidates.size
 
     override fun getItemId(position: Int) = candidates.getOrNull(position).hashCode().toLong()

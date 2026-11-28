@@ -20,7 +20,7 @@
       { prop: 'label-style', label: '序号', kind: 'choice', options: [['none', '没有'], ['number', '数字'], ['dot', '圆点']] },
     ] },
     { id: 'first', title: '第一个候选（空格上屏的）', select: 'candidate:first', props: [
-      Object.assign({}, fill, { note: '不设时 App 垫一块主题色调淡的底（首选加底色）；transparent 不画' }), color,
+      Object.assign({}, fill, { note: '不设时 App 垫一块主题色调淡的底（首选加底色），字看不清时调得更淡或不垫；transparent 不画。要 0.7.0 以上的输入法，以前的版本不垫' }), color,
     ] },
     { id: 'selected', title: '选中的候选（实体键盘）', select: 'candidate:selected', props: [fill, color] },
     { id: 'pressed', title: '按下的候选', select: 'candidate:pressed', props: [{ prop: 'overlay', label: '盖的颜色', kind: 'color' }] },

@@ -267,6 +267,8 @@ data class Snapshot(
     val spacePicks: Int = -1,
     /** 空格上屏联想词 is on and [predicting]: only [spacePicks] is marked, none when space types a space. */
     val spaceMarks: Boolean = false,
+    /** How long till a space takes [spacePicks] (ms): a space before then is a space, so the bar marks it only after. */
+    val spacePicksIn: Long = 0,
     /** The offered word a tap ([Action.Remember]) just committed and saved. */
     val remembered: OfferedWord? = null,
 )

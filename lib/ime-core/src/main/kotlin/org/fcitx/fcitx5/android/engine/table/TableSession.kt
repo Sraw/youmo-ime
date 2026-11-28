@@ -306,10 +306,12 @@ class TableSession(
             if (options.spacePicksPrediction && offering() && offeredTexts() != was) predictionsAt = at
         }
 
-        // the bar draws as first what a space takes, none after a space just took one or a self-commit; the first 0.3 s are drawn too, a space then still a space
+        // the bar draws as first what a space takes, none after a space just took one or a self-commit; in the first 0.3 s a space is still a space, so the mark waits
         fun marked(s: Snapshot): Snapshot {
             val shown = options.spacePicksPrediction && input.isEmpty() && predictions.offered.isNotEmpty()
-            return if (shown) s.copy(spacePicks = if (takes()) selfEmoji.size else -1, spaceMarks = true) else s
+            if (!shown) return s
+            val takes = takes()
+            return s.copy(spacePicks = if (takes) selfEmoji.size else -1, spaceMarks = true, spacePicksIn = if (takes) maxOf(0L, predictionsAt + SPACE_PICK_AFTER_MS - now()) else 0L)
         }
     }
 

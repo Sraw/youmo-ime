@@ -90,17 +90,19 @@ class DropPredictionsTest {
     @Test
     @Uat("PY-160", "KB-128")
     fun theBarLeadsWithWhatSpaceTakes() {
-        fun row(why: String, shown: Snapshot, lead: Int) = why to {
+        fun row(why: String, shown: Snapshot, lead: Int, leadIn: Long = 0) = why to {
             with(Bar()) {
                 shown(shown)
-                assertEquals(lead, lastCandidates().lead)
+                assertEquals(lead to leadIn, lastCandidates().let { it.lead to it.leadIn })
             }
         }
         assertRows(
             row("off: none, space is a space", PREDICTING, lead = -1),
             row("on: past an emoji, the one space takes", PREDICTING.copy(spacePicks = 1, spaceMarks = true), lead = 1),
+            row("on, just come: drawn once space takes it", PREDICTING.copy(spacePicks = 0, spaceMarks = true, spacePicksIn = 300), lead = 0, leadIn = 300),
             row("on, space a space: none", PREDICTING.copy(spaceMarks = true), lead = -1),
-            row("typing: the first", COMPOSING, lead = 0),
+            row("typing: the first, at once", COMPOSING.copy(spacePicksIn = 300), lead = 0),
+            row("typing, a page turned: its first of all", COMPOSING.copy(total = 12, first = 5), lead = 5),
         )
     }
 

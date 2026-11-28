@@ -102,21 +102,26 @@ data class BarLook(
         }
 
         /**
-         * [look] with the block 首选加底色 draws: the accent's tint, or the candidates' text colour's ([ink]) where that is too
-         * near what is behind the bar to be seen; a bar of square, uninset candidates has it rounded and inset, else in the
-         * candidates' shape. The plain words' colour, not the first's: a theme's highlight colour is often near its bar's.
+         * [look] with the block 首选加底色 draws: the accent's tint, else the candidates' text colour's ([ink]), each made
+         * lighter till [look]'s words on it read no worse than 3:1 (or than on the bar, where that was already lower) and
+         * the block is still seen against what is [behind] the bar; none where no tint does both. The plain words'
+         * colour, not the first's: a theme's highlight colour is often near its bar's. A bar of square, uninset
+         * candidates has it rounded and inset, else in the candidates' shape.
          */
         fun blocked(look: CandidateLook, accent: Argb, behind: Argb, ink: Argb, radius: Radius = SQUARE, inset: Inset = NO_INSET): CandidateLook {
-            val tint = tint(accent, ACCENT_TINT)
-            val fill = if (contrast(over(tint, behind), behind) >= SEEN) tint else tint(ink, TEXT_TINT)
+            val floor = minOf(READ, contrast(look.color, behind))
+            val fill = listOf(accent to ACCENT_TINT, ink to TEXT_TINT).asSequence()
+                .flatMap { (c, alpha) -> LIGHTER.asSequence().map { tint(c, alpha * it) } }
+                .firstOrNull { t -> over(t, behind).let { on -> contrast(on, behind) >= SEEN && contrast(look.color, on) >= floor } }
+                ?: return look
             val plain = radius == SQUARE && inset == NO_INSET
             return look.copy(fill = fill, radius = if (plain) BLOCK_RADIUS else null, inset = if (plain) BLOCK_INSET else null)
         }
 
         private fun tint(c: Argb, alpha: Double) = Argb.of((c.alpha * alpha).roundToInt(), c.red, c.green, c.blue)
 
-        // [top] over an opaque [under], as drawn
-        private fun over(top: Argb, under: Argb): Argb {
+        /** [top] over an opaque [under], as drawn: a translucent bar over the keyboard. */
+        fun over(top: Argb, under: Argb): Argb {
             val a = top.alpha / BYTE
             fun mix(t: Int, u: Int) = (t * a + u * (1 - a)).roundToInt()
             return Argb.of(OPAQUE, mix(top.red, under.red), mix(top.green, under.green), mix(top.blue, under.blue))
@@ -211,6 +216,12 @@ data class BarLook(
 
         // the accent's tint seen against the bar (deep-blue's accent on its blue is not: 1.197)
         private const val SEEN = 1.2
+
+        // the words on the block: WCAG's floor for large text, the candidates' size
+        private const val READ = 3.0
+
+        // each tint's alpha tried in turn, then lighter
+        private val LIGHTER = listOf(1.0, 0.8, 0.6)
         private const val BYTE = 255.0
         private const val OPAQUE = 255
         private const val FLARE = 0.05
