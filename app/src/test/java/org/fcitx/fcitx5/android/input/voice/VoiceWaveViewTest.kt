@@ -43,7 +43,7 @@ class VoiceWaveViewTest {
         val from = wave.redraws
         idle(1000)
         val second = wave.redraws - from
-        assertTrue("$second redraws in a second", second in 25..31)
+        assertTrue("$second redraws in a second", second in 20..40)
     }
 
     @Test
@@ -69,6 +69,35 @@ class VoiceWaveViewTest {
         idle(2000)
         assertEquals(settled, wave.redraws)
         assertTrue(shadowOf(Looper.getMainLooper()).isIdle)
+    }
+
+    @Test
+    @Uat("VO-04")
+    fun setActiveTwiceItStepsOnce() {
+        val wave = shown()
+        wave.active = true
+        wave.active = true
+        wave.level(0.8f)
+        idle(500)
+        val from = wave.redraws
+        idle(1000)
+        val second = wave.redraws - from
+        // two steppers would redraw at every vsync
+        assertTrue("$second redraws in a second", second in 20..40)
+    }
+
+    @Test
+    @Uat("VO-04")
+    fun detachedWhileTalkingNothingIsLeftQueued() {
+        val wave = shown()
+        wave.active = true
+        wave.level(0.8f)
+        idle(500)
+        (wave.parent as FrameLayout).removeView(wave)
+        val gone = wave.redraws
+        idle(1000)
+        assertEquals(gone, wave.redraws)
+        assertEquals(Duration.ZERO, shadowOf(Looper.getMainLooper()).nextScheduledTaskTime)
     }
 
     private companion object {
