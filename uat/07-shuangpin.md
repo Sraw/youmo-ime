@@ -464,14 +464,14 @@
 ### SP-81 [P1] U 后面拆不出字：「U」加后面的双拼，不吞键
 - **前提**：同 SP-80。
 - **操作**：点 ⇧ u，再点 p j（自然码 pan），看候选，点「U盘」；清空，点 ⇧ u 再长按 w、e 打 2 3；清空，点 ⇧ u 再点空格。
-- **预期**：候选里有「U盘」，点了框里是「U盘」；没有字被吞掉。⇧ u 后直接打数字或空格，U 和这个键一起上屏（框里 `U23`、`U `），不卡在编码行。JVM 上还有：U 后先进笔画查字的键（n 是笔画）遇到不是笔画的字母，整串交回双拼（`Unihk` 编码行 `U ni hao`、候选有「U你好」）。
-- **JVM**：ime-core `EnginesShuangpinChaiziTest.noPartsLeaveTheCapitalAndTheShuangpinAfterIt`、`EnginesShuangpinChaiziTest.aSpaceOrDigitRightAfterTheCapitalGoesInAfterIt`；设备上跑。
+- **预期**：候选里有「U盘」，点了框里是「U盘」；没有字被吞掉。⇧ u 后直接打数字或空格，U 和这个键一起上屏（框里 `U23`、`U `），不卡在编码行。JVM 上还有：U 后先进笔画查字的键（n 是笔画）遇到不是笔画的字母，整串交回双拼（`Unihk` 编码行 `U ni hao`、候选有「U你好」）；选「U盘」这种词库里有的词照常学，选「U你好」不学成新词。
+- **JVM**：ime-core `EnginesShuangpinChaiziTest.noPartsLeaveTheCapitalAndTheShuangpinAfterIt`、`EnginesShuangpinChaiziTest.aSpaceOrDigitRightAfterTheCapitalGoesInAfterIt`、`EnginesShuangpinCapitalLearnTest.aDictionaryWordAfterUIsLearnedWhatTheFallbackPutTogetherIsNot`；设备上跑。
 
 ### SP-82 [P1] U 后打 h s p n z 是笔画查字
 - **前提**：同 SP-80。
 - **操作**：点 ⇧ u，再点 h s p，看编码行和候选，点第一个候选。
-- **预期**：编码行是 U 加笔画（`U一丨丿`），候选里有「才」「本」这类字，字上方标读音；点了框里是那个字。JVM 上还有：微软的 `;` 在笔画键后面也交回双拼（`Up;dk` 拆出字，不上屏笔画字）；拆出的字不学进词库，屏蔽后不再出。
-- **JVM**：ime-core `EnginesShuangpinChaiziTest.aCapitalUThenStrokesLooksUpByStrokes`、`EnginesShuangpinChaiziTest.microsoftsSemicolonGoesOnInTheParts`、`EnginesShuangpinChaiziTest.aCharacterOfItsPartsIsNotLearnedAndOnceBlockedNotOffered`；设备上跑。
+- **预期**：编码行是 U 加笔画（`U一丨丿`），候选里有「才」「本」这类字，字上方标读音；点了框里是那个字。JVM 上还有：微软的 `;` 在笔画键后面也交回双拼（`Up;dk` 拆出字，不上屏笔画字）；开了 **空格上屏联想**、上屏后联想还在时进笔画查字，空格照样选笔画字；拆出的字不学进词库，屏蔽后不再出。
+- **JVM**：ime-core `EnginesShuangpinChaiziTest.aCapitalUThenStrokesLooksUpByStrokes`、`EnginesShuangpinChaiziTest.microsoftsSemicolonGoesOnInTheParts`、`StrokesTest.aSpaceInShuangpinsLookupPicksThoughSpacePicksPredictionsAreOn`、`EnginesShuangpinChaiziTest.aCharacterOfItsPartsIsNotLearnedAndOnceBlockedNotOffered`；设备上跑。
 
 ### SP-83 [P2] 两种读法拆出不同的字：双拼读法在前
 - **前提**：无（JVM）。
