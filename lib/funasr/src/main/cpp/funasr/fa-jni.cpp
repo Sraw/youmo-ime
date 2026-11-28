@@ -134,8 +134,4 @@ JNIEXPORT void JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeResetAb
     fa_reset_abort(ctx(p));
 }
 
-JNIEXPORT jfloat JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeProbe(JNIEnv *, jclass, jint ms) {
-    return fa_probe(ms);
-}
-
 }  // extern "C"

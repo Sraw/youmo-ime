@@ -110,6 +110,7 @@ object VoiceFeature {
         // lib/funasr: the enhanced pack's runtime, built into the APK
         Credit("Fun-ASR runtime (runtime/llama.cpp):5df2b86", "Apache-2.0", "https://github.com/FunAudioLLM/Fun-ASR/blob/main/LICENSE"),
         Credit("llama.cpp/ggml:8086439a", "MIT", "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE"),
+        Credit("KleidiAI:1.24.0", "Apache-2.0", "https://github.com/ARM-software/kleidiai/blob/v1.24.0/LICENSES/Apache-2.0.txt"),
     )
 
     /** The voice section's line (按键): which voice pack, and for the enhanced one how this phone is estimated to keep up. */

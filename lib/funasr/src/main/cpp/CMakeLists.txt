@@ -38,6 +38,7 @@ add_library(funasr-core STATIC
   ${FA_DIR}/fa-draft.cpp
   ${FA_DIR}/fa-encoder.cpp
   ${FA_DIR}/fa-fbank.cpp
+  ${FA_DIR}/fa-load.cpp
   ${FA_DIR}/fa-loop.cpp
   ${FA_DIR}/fa-text.cpp
 )
@@ -48,6 +49,19 @@ if(ANDROID)
   add_library(funasr-jni SHARED ${FA_DIR}/fa-jni.cpp)
   target_link_libraries(funasr-jni PRIVATE funasr-core log)
   target_link_options(funasr-jni PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL)
+  # the shipped variants run on phones without SVE or SME, built beside the armv9 ones from the same sources
+  set(stamps)
+  foreach(t ggml-cpu-android_armv8.2_2 ggml-cpu-android_armv8.6_1)
+    set(stamp ${CMAKE_CURRENT_BINARY_DIR}/${t}.no-sve)
+    add_custom_command(OUTPUT ${stamp}
+      COMMAND ${CMAKE_COMMAND} -DOBJDUMP=${CMAKE_OBJDUMP} -DLIB=$<TARGET_FILE:${t}> -DSTAMP=${stamp}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/no-sve.cmake
+      DEPENDS ${t} ${CMAKE_CURRENT_SOURCE_DIR}/cmake/no-sve.cmake
+      VERBATIM)
+    list(APPEND stamps ${stamp})
+  endforeach()
+  add_custom_target(fa-no-sve DEPENDS ${stamps})
+  add_dependencies(funasr-jni fa-no-sve)
 else()
   find_package(Threads REQUIRED)
   add_executable(fa-replay tools/fa-replay.cpp)

@@ -92,9 +92,6 @@ void fa_abort(fa_ctx *ctx);
    call before never lands on the next. */
 void fa_reset_abort(fa_ctx *ctx);
 
-/* Milliseconds per q8_0 matmul of an encoder layer's shape, run for about ms: a phone's speed before a pack is there. */
-float fa_probe(int32_t ms);
-
 #ifdef __cplusplus
 }
 #endif
