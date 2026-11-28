@@ -1435,6 +1435,7 @@
     <string name="voice_tagger_credit">Voice polish (fillers, punctuation, numbers): this project\'s model, fine-tuned from Chinese ELECTRA small (HFL) on transcripts of MagicData-RAMC, RealTalk-CN and CS2W and on speech-like text made from FineWeb-2 sentences. The voice pack is licensed apart from the app, for non-commercial use only (CC BY-NC-SA 4.0); the app\'s code keeps its own licence (LGPL-2.1-or-later)</string>
     <string name="voice_hold_listening">Listening…</string>
     <string name="voice_hold_preparing">Getting ready…</string>
+    <string name="voice_hold_loading">Loading…</string>
     <string name="voice_hold_silent">No sound from the microphone</string>
     <string name="voice_hold_recognizing">Recognizing…</string>
     <string name="voice_hold_cancel">Release to cancel</string>
@@ -1443,6 +1444,19 @@
     <string name="voice_tap_hint">Tap here or the microphone to stop</string>
     <string name="voice_tap_cut_short">The last words may be missing</string>
     <string name="voice_polish_failed">Voice clean-up didn\'t apply</string>
+    <string name="voice_fun_hot">The phone is warm: text comes as each stretch ends</string>
+    <string name="voice_fun_behind">Recognition is falling behind: the end will be slower</string>
+    <string name="voice_fun_stopped">Recognition fell too far behind: the microphone stopped</string>
+    <string name="voice_fun_unavailable">Enhanced voice is unavailable: this build of the app cannot load its runtime</string>
+    <string name="voice_engine">Voice recognition</string>
+    <string name="voice_engine_fun">Current: enhanced voice (Fun-ASR-Nano)</string>
+    <string name="voice_engine_xasr">Current: basic voice (X-ASR)</string>
+    <string name="voice_engine_none">No voice pack: import one in Resource packs</string>
+    <string name="voice_engine_estimate">%1$s · %2$s</string>
+    <string name="voice_estimate_stream">estimate for this phone: text as you speak</string>
+    <string name="voice_estimate_parts">estimate for this phone: each stretch once it ends</string>
+    <string name="voice_fun_model_credit">Speech recognition (enhanced voice pack): Fun-ASR-Nano-2512 (Tongyi Lab, FunAudioLLM), its encoder quantized by this project; run with Fun-ASR\'s runtime on llama.cpp/ggml, cut with silero VAD</string>
+    <string name="voice_fun_llm_credit">The enhanced voice pack\'s language model: Qwen3-0.6B (Qwen team), modified by this project: its vocabulary trimmed to 20,000 tokens and quantized again</string>
     <!-- resource packs (dev/design/060-asset-packs.md) -->
     <string name="packs">Resource packs</string>
     <string name="home_packs_summary">The dictionaries and models: import the text pack (and the voice pack)</string>
@@ -1488,6 +1502,17 @@
     <string name="pack_voice_needed_update">Voice input needs the voice pack updated to v%1$d: Settings → Resource packs</string>
     <string name="pack_voice_needed_app">Voice pack v%1$d is for a newer app: update Youmo IME</string>
     <string name="pack_voice_damaged">The voice pack is damaged: import it again (Settings → Resource packs)</string>
+    <string name="pack_voice_basic">Voice pack (basic)</string>
+    <string name="pack_voice_fun">Voice pack (enhanced)</string>
+    <string name="pack_voice_basic_long">basic voice pack</string>
+    <string name="pack_voice_fun_long">enhanced voice pack</string>
+    <string name="pack_status_ready_sized">Imported: v%1$d, %2$s</string>
+    <string name="pack_replace_engine">Importing the %1$s (%5$s) replaces the %2$s you have (v%3$d, %4$s). Replace it?</string>
+    <string name="pack_imported_replacing">%1$s: imported v%2$d in place of the %3$s</string>
+    <string name="pack_kept_installed">%1$s: kept, the %2$s v%3$d not imported</string>
+    <string name="pack_unsupported_cpu">%1$s is the %2$s: this phone\'s processor lacks the instructions it needs (ARMv8.2 dot product and half precision). Nothing was changed.</string>
+    <string name="pack_unsupported_memory">%1$s is the %2$s: it needs a phone with 6 GB of memory or more. Nothing was changed.</string>
+    <string name="pack_unsupported_runtime">%1$s is the %2$s: this build of the app cannot load its runtime (only the arm64 build has it). Nothing was changed.</string>
     <string name="letter_case">Letter case on Chinese keys</string>
     <string name="letter_case_lower">Always lowercase</string>
     <string name="letter_case_shift">Follow Shift</string>

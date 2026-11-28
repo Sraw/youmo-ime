@@ -48,6 +48,23 @@ class PackManifestTest {
     }
 
     @Test
+    fun `a manifest naming no engine is its slot's first`() {
+        assertEquals("text", PackManifest.parse(packs.manifest(PackKind.TEXT, TestPacks.TEXT_FILES)).engine)
+        val xasr = PackManifest.parse(packs.manifest(PackKind.VOICE, TestPacks.VOICE_FILES))
+        assertEquals("xasr", xasr.engine)
+        val enhanced = PackManifest.parse(packs.manifest(PackKind.VOICE, TestPacks.VOICE_FILES, format = 2, engine = "fun"))
+        assertEquals("fun", enhanced.engine)
+        assertEquals(PackKind.VOICE, enhanced.kind)
+        // the same files under another engine are another pack
+        assertFalse(xasr.sameAs(PackManifest.parse(packs.manifest(PackKind.VOICE, TestPacks.VOICE_FILES, engine = "fun"))))
+        assertTrue(xasr.sameAs(PackManifest.parse(packs.manifest(PackKind.VOICE, TestPacks.VOICE_FILES, engine = "xasr"))))
+        val files = """"files": [{"path": "voice/a", "size": 1, "sha256": "${"0".repeat(64)}"}]"""
+        for (bad in listOf("1", "\"\"", "\"Fun\"", "\"fun asr\"", "\"${"a".repeat(33)}\"")) {
+            fails("""{"pack": "voice", "version": 1, "format": 2, "engine": $bad, $files}""")
+        }
+    }
+
+    @Test
     fun `the content digest goes by the files, not their order or the key`() {
         val a = PackManifest.parse(packs.manifest(PackKind.TEXT, TestPacks.TEXT_FILES))
         val b = PackManifest.parse(TestPacks().manifest(PackKind.TEXT, TestPacks.TEXT_FILES.entries.reversed().associate { it.toPair() }))

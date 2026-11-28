@@ -1399,6 +1399,7 @@
     <string name="voice_tagger_credit">語音整理（口頭禪、標點、數字）：本專案訓練的模型，由 Chinese ELECTRA small（哈工大訊飛聯合實驗室）微調，訓練資料是 MagicData-RAMC、RealTalk-CN、CS2W 的轉寫和以 FineWeb-2 句子合成的口語。語音包另行授權，僅供非商業使用（CC BY-NC-SA 4.0）；應用程式的程式碼仍依其自身授權（LGPL-2.1-or-later）</string>
     <string name="voice_hold_listening">正在聽…</string>
     <string name="voice_hold_preparing">準備中…</string>
+    <string name="voice_hold_loading">載入中…</string>
     <string name="voice_hold_silent">麥克風沒有聲音</string>
     <string name="voice_hold_recognizing">辨識中…</string>
     <string name="voice_hold_cancel">鬆開手指，取消輸入</string>
@@ -1407,6 +1408,19 @@
     <string name="voice_tap_hint">點這裡或麥克風 結束</string>
     <string name="voice_tap_cut_short">最後幾個字可能沒辨識完</string>
     <string name="voice_polish_failed">語音整理沒有生效</string>
+    <string name="voice_fun_hot">手機有點熱，說完一段出一段</string>
+    <string name="voice_fun_behind">辨識跟不上，說完會慢一些</string>
+    <string name="voice_fun_stopped">辨識跟不上太多，已停止收音</string>
+    <string name="voice_fun_unavailable">增強語音不可用：這個安裝包載入不了它的執行庫</string>
+    <string name="voice_engine">語音辨識</string>
+    <string name="voice_engine_fun">目前：增強語音（Fun-ASR-Nano）</string>
+    <string name="voice_engine_xasr">目前：基礎語音（X-ASR）</string>
+    <string name="voice_engine_none">沒有語音包：在「資源包」裡匯入</string>
+    <string name="voice_engine_estimate">%1$s · %2$s</string>
+    <string name="voice_estimate_stream">估計：這支手機說話時就出字</string>
+    <string name="voice_estimate_parts">估計：這支手機說完一段出一段</string>
+    <string name="voice_fun_model_credit">語音辨識（增強語音包）：Fun-ASR-Nano-2512（通義實驗室 FunAudioLLM），編碼器由本專案量化；由 Fun-ASR 的執行環境在 llama.cpp/ggml 上執行，silero VAD 切段</string>
+    <string name="voice_fun_llm_credit">增強語音包的語言模型：Qwen3-0.6B（通義千問團隊），本專案修改過：詞表裁到 2 萬個 token 並重新量化</string>
     <!-- resource packs (dev/design/060-asset-packs.md) -->
     <string name="packs">資源包</string>
     <string name="home_packs_summary">詞庫和模型：匯入文字包（和語音包）</string>
@@ -1452,6 +1466,17 @@
     <string name="pack_voice_needed_update">語音輸入需要把語音包更新到 v%1$d：設定 → 資源包</string>
     <string name="pack_voice_needed_app">語音包 v%1$d 是給更新版應用程式的：請更新幽默輸入法</string>
     <string name="pack_voice_damaged">語音包已損壞，請重新匯入：設定 → 資源包</string>
+    <string name="pack_voice_basic">語音包（基礎）</string>
+    <string name="pack_voice_fun">語音包（增強）</string>
+    <string name="pack_voice_basic_long">基礎語音包</string>
+    <string name="pack_voice_fun_long">增強語音包</string>
+    <string name="pack_status_ready_sized">已匯入 v%1$d，%2$s</string>
+    <string name="pack_replace_engine">匯入%1$s（%5$s）會取代現在的%2$s（v%3$d，%4$s），要取代嗎？</string>
+    <string name="pack_imported_replacing">%1$s：已匯入 v%2$d，取代了%3$s</string>
+    <string name="pack_kept_installed">%1$s：保留了現在的包，沒有匯入%2$s v%3$d</string>
+    <string name="pack_unsupported_cpu">%1$s 是%2$s：這支手機的處理器缺少它要的指令（ARMv8.2 點積和半精度），用不了。沒有改動任何包。</string>
+    <string name="pack_unsupported_memory">%1$s 是%2$s：要 6 GB 或更大記憶體的手機才能用。沒有改動任何包。</string>
+    <string name="pack_unsupported_runtime">%1$s 是%2$s：這個安裝包載入不了它的執行庫（只有 arm64 版帶），用不了。沒有改動任何包。</string>
     <string name="letter_case">拼音鍵字母大小寫</string>
     <string name="letter_case_lower">總是小寫</string>
     <string name="letter_case_shift">跟隨 Shift</string>

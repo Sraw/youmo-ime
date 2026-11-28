@@ -1,0 +1,212 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+#include <gtest/gtest.h>
+
+#include "fa-impl.h"
+
+namespace fa {
+namespace {
+
+std::vector<std::string> chars(const std::string &s) {
+    std::vector<std::string> v;
+    for (size_t i = 0; i < s.size();) {
+        size_t j = i + 1;
+        while (j < s.size() && ((unsigned char)s[j] & 0xC0) == 0x80) j++;
+        v.push_back(s.substr(i, j - i));
+        i = j;
+    }
+    return v;
+}
+
+std::string repeat(const std::string &s, int n) {
+    std::string r;
+    for (int i = 0; i < n; i++) r += s;
+    return r;
+}
+
+std::string kept(const std::string &pfx, const std::vector<std::string> &pieces, bool hit_cap) {
+    std::string r = pfx;
+    size_t n = loop_keep(pfx, pieces, hit_cap);
+    for (size_t i = 0; i < n; i++) r += pieces[i];
+    return r;
+}
+
+TEST(LoopCut, RealRepeatWithSpeechAfterIsKept) {
+    // 14 对 with marks, then the sentence goes on: below the cap, and the repeat does not reach the end anyway
+    std::string s = repeat("对，", 14) + "那有一个自由选择的问题。";
+    EXPECT_EQ(kept("", chars(s), false), s);
+    EXPECT_EQ(kept("", chars(s), true), s);
+}
+
+TEST(LoopCut, NumbersAreSpeech) {
+    std::string s = "三四一十二十二。十二十二个人";
+    EXPECT_EQ(kept("", chars(s), true), s);
+    EXPECT_EQ(loop_cut_tail(s, 0), std::string::npos);
+}
+
+TEST(LoopCut, RunawayAtTheCapIsCutToTwoCopies) {
+    std::string s = "我们说" + repeat("然后，", 22);
+    EXPECT_EQ(kept("", chars(s), true), "我们说然后，然后，");
+    // below the cap nothing is cut, however it looks
+    EXPECT_EQ(kept("", chars(s), false), s);
+}
+
+TEST(LoopCut, NeverIntoTheFrozenPrefix) {
+    std::string pfx = "我们说" + repeat("然后，", 3);
+    std::vector<std::string> gen = chars(repeat("然后，", 19));
+    EXPECT_EQ(kept(pfx, gen, true), pfx);
+}
+
+TEST(LoopCut, ShortRepeatsAreNotLoops) {
+    EXPECT_EQ(loop_cut_tail("这个这个这个", 0), std::string::npos);    // 3 copies
+    EXPECT_EQ(loop_cut_tail("哈哈哈哈哈哈哈", 0), std::string::npos);  // 7 code points
+    EXPECT_EQ(loop_cut_tail(repeat("哈", 8), 0), repeat("哈", 2).size());
+}
+
+TEST(LoopCut, MultiCharacterTokensBackToTheCut) {
+    // tokens of two copies each: the cut after the 2nd copy keeps the first token whole
+    std::vector<std::string> gen(6, "好的，好的，");
+    EXPECT_EQ(kept("", gen, true), "好的，好的，");
+}
+
+TEST(Text, Utf8FitKeepsWholeCharacters) {
+    std::string s = "你好";  // 6 bytes
+    EXPECT_EQ(utf8_fit(s.data(), s.size(), 100), 6u);
+    EXPECT_EQ(utf8_fit(s.data(), s.size(), 5), 3u);
+    EXPECT_EQ(utf8_fit(s.data(), s.size(), 3), 3u);
+    EXPECT_EQ(utf8_fit(s.data(), s.size(), 2), 0u);
+    // a token ending inside a character
+    EXPECT_EQ(utf8_fit(s.data(), 4, 100), 3u);
+    std::string e = "a\xF0\x9F\x98\x80";  // a + U+1F600
+    EXPECT_EQ(utf8_fit(e.data(), e.size(), 100), 5u);
+    EXPECT_EQ(utf8_fit(e.data(), 4, 100), 1u);
+    EXPECT_EQ(utf8_fit(e.data(), e.size(), 0), 0u);
+}
+
+TEST(Text, Utf16RoundTrip) {
+    std::string s = "语音 ok \xF0\x9F\x98\x80。";
+    std::u16string u = utf8_to_16(s);
+    EXPECT_EQ(u, u"语音 ok \U0001F600。");
+    EXPECT_EQ(utf16_to_8(u.data(), u.size()), s);
+}
+
+TEST(Text, MalformedBecomesReplacement) {
+    EXPECT_EQ(utf8_to_16("a\xFF" "b"), u"a�b");
+    EXPECT_EQ(utf8_to_16("\xE4\xBD"), u"��");          // cut short
+    EXPECT_EQ(utf8_to_16("\xC0\x80"), u"��");          // overlong
+    EXPECT_EQ(utf8_to_16("\xED\xA0\x80"), u"���");  // a surrogate
+    char16_t lone[] = {u'a', 0xD800, u'b'};
+    EXPECT_EQ(utf16_to_8(lone, 3), "a\xEF\xBF\xBD" "b");
+}
+
+TEST(Banned, FirstTokensAloneAndAfterASpaceOnce) {
+    // a fake BPE: a leading space is a token of its own kind (100 + the first byte), else the first byte
+    auto tokenize = [](const std::string &s) {
+        std::vector<llama_token> t;
+        if (s.empty()) return t;
+        t.push_back(s[0] == ' ' ? 100 + (unsigned char)s[1] : (unsigned char)s[0]);
+        return t;
+    };
+    EXPECT_EQ((std::vector<llama_token>{'d', 100 + 'd'}), banned_starts({"damn", "", "dang"}, tokenize));
+    EXPECT_TRUE(banned_starts({}, tokenize).empty());
+}
+
+TEST(Cap, FourAndEightASecond) {
+    EXPECT_EQ(part_tokens(0), 4);
+    EXPECT_EQ(part_tokens(16000), 12);
+    EXPECT_EQ(part_tokens(15999), 11);  // whole tokens of the seconds heard, as funasr-cli's cast
+    EXPECT_EQ(part_tokens(8 * 16000), 68);
+    EXPECT_EQ(part_tokens(20 * 16000), 164);
+    EXPECT_EQ(tick_cap(68, 20), 48);
+    EXPECT_EQ(tick_cap(12, 10), 4);
+    EXPECT_EQ(tick_cap(12, 0), 12);
+}
+
+TEST(Draft, NextFollowsOrRealigns) {
+    std::vector<llama_token> d = {10, 11, 12, 13, 14};
+    EXPECT_EQ(draft_next(d, 0, {10}), 1u);
+    EXPECT_EQ(draft_next(d, 2, {10, 11, 12}), 3u);
+    // a token off the draft: found again after the last two generated
+    EXPECT_EQ(draft_next(d, 1, {10, 99}), d.size());
+    EXPECT_EQ(draft_next(d, 1, {99, 12, 13}), 4u);
+    EXPECT_EQ(draft_next(d, 0, {50, 13}), d.size());
+    EXPECT_EQ(draft_next({}, 0, {1, 2}), 0u);
+}
+
+// A model whose greedy pick hashes the whole sequence before it, so a draft token left in the sequence by mistake
+// changes every pick after it.
+struct FakeLm : Lm {
+    std::vector<llama_token> seq, batch_ctx_end;
+    int decodes = 0, eog_after;
+    explicit FakeLm(int eog_after_) : eog_after(eog_after_) {}
+    int decode(const llama_token *t, int n, int first_logits) override {
+        decodes++;
+        size_t start = seq.size();
+        seq.insert(seq.end(), t, t + n);
+        batch_ctx_end.clear();
+        for (int i = 0; i < n; i++) batch_ctx_end.push_back(i >= first_logits ? (llama_token)(start + i + 1) : -1);
+        return 0;
+    }
+    llama_token pick(int i) override {
+        EXPECT_GE(batch_ctx_end.at(i), 0) << "no logits at " << i;
+        size_t end = batch_ctx_end.at(i);
+        if ((int)end >= eog_after) return 0;
+        uint32_t h = 2166136261u;
+        for (size_t k = 0; k < end; k++) h = (h ^ (uint32_t)seq[k]) * 16777619u;
+        return (llama_token)(1 + h % 7);  // few tokens: repeats make the realignment matter
+    }
+    bool eog(llama_token t) override { return t == 0; }
+    void keep(int pos) override { seq.resize(pos); }
+    int past() override { return (int)seq.size(); }
+};
+
+TEST(Draft, SameTokensAsWithoutFewerSteps) {
+    const std::vector<llama_token> suffix = {100, 101, 102};
+    FakeLm plain(40);
+    Gen g0 = generate(plain, suffix, {}, 0, 100);
+    ASSERT_GT(g0.tokens.size(), 20u);
+    EXPECT_FALSE(g0.hit_cap);
+    EXPECT_EQ(g0.n_draft, 0);
+
+    // the right text but for a changed token and a dropped one: the draft is found again after each
+    std::vector<llama_token> d = g0.tokens;
+    d[4] = d[4] % 7 + 1;
+    d.erase(d.begin() + 12);
+    for (int k : {6, 8}) {
+        FakeLm lm(40);
+        Gen g = generate(lm, suffix, d, k, 100);
+        EXPECT_EQ(g.tokens, g0.tokens) << "k=" << k;
+        EXPECT_GT(g.n_accepted, (int)g0.tokens.size() / 2);
+        EXPECT_LT(lm.decodes, plain.decodes / 2);
+        // what stays in the sequence is the suffix and the text, no draft token left over
+        std::vector<llama_token> want = suffix;
+        want.insert(want.end(), g0.tokens.begin(), g0.tokens.end() - 1);
+        EXPECT_EQ(std::vector<llama_token>(lm.seq.begin(), lm.seq.begin() + want.size()), want);
+    }
+}
+
+TEST(Draft, WrongDraftStillGivesTheGreedyText) {
+    const std::vector<llama_token> suffix = {100, 101};
+    FakeLm plain(30);
+    Gen g0 = generate(plain, suffix, {}, 0, 100);
+    FakeLm lm(30);
+    Gen g = generate(lm, suffix, std::vector<llama_token>(20, 3), 8, 100);
+    EXPECT_EQ(g.tokens, g0.tokens);
+}
+
+TEST(Draft, CapStopsInsideAcceptedDraft) {
+    const std::vector<llama_token> suffix = {100};
+    FakeLm plain(200);
+    Gen g0 = generate(plain, suffix, {}, 0, 10);
+    EXPECT_EQ(g0.tokens.size(), 10u);
+    EXPECT_TRUE(g0.hit_cap);
+    FakeLm lm(200);
+    Gen g = generate(lm, suffix, g0.tokens, 8, 10);
+    EXPECT_EQ(g.tokens, g0.tokens);
+    EXPECT_TRUE(g.hit_cap);
+}
+
+}  // namespace
+}  // namespace fa

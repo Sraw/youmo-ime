@@ -1399,6 +1399,7 @@
     <string name="voice_tagger_credit">语音整理（口头禅、标点、数字）：本项目训练的模型，由 Chinese ELECTRA small（哈工大讯飞联合实验室）微调，训练数据是 MagicData-RAMC、RealTalk-CN、CS2W 的转写和用 FineWeb-2 句子合成的口语。语音包单独授权，仅供非商业使用（CC BY-NC-SA 4.0）；应用的代码仍按它自己的许可（LGPL-2.1-or-later）</string>
     <string name="voice_hold_listening">正在听…</string>
     <string name="voice_hold_preparing">准备中…</string>
+    <string name="voice_hold_loading">加载中…</string>
     <string name="voice_hold_silent">麦克风没有声音</string>
     <string name="voice_hold_recognizing">识别中…</string>
     <string name="voice_hold_cancel">松开手指，取消输入</string>
@@ -1407,6 +1408,19 @@
     <string name="voice_tap_hint">点这里或麦克风 结束</string>
     <string name="voice_tap_cut_short">最后几个字可能没识别完</string>
     <string name="voice_polish_failed">语音整理没有生效</string>
+    <string name="voice_fun_hot">手机有点热，说完一段出一段</string>
+    <string name="voice_fun_behind">识别跟不上，说完会慢一些</string>
+    <string name="voice_fun_stopped">识别跟不上太多，已停止收音</string>
+    <string name="voice_fun_unavailable">增强语音不可用：这个安装包载入不了它的运行库</string>
+    <string name="voice_engine">语音识别</string>
+    <string name="voice_engine_fun">当前：增强语音（Fun-ASR-Nano）</string>
+    <string name="voice_engine_xasr">当前：基础语音（X-ASR）</string>
+    <string name="voice_engine_none">没有语音包：在「资源包」里导入</string>
+    <string name="voice_engine_estimate">%1$s · %2$s</string>
+    <string name="voice_estimate_stream">估计：这台手机说话时就出字</string>
+    <string name="voice_estimate_parts">估计：这台手机说完一段出一段</string>
+    <string name="voice_fun_model_credit">语音识别（增强语音包）：Fun-ASR-Nano-2512（通义实验室 FunAudioLLM），编码器由本项目量化；由 Fun-ASR 的运行时在 llama.cpp/ggml 上运行，silero VAD 切段</string>
+    <string name="voice_fun_llm_credit">增强语音包的语言模型：Qwen3-0.6B（通义千问团队），本项目修改过：词表裁到 2 万个 token 并重新量化</string>
     <!-- resource packs (dev/design/060-asset-packs.md) -->
     <string name="packs">资源包</string>
     <string name="home_packs_summary">词库和模型：导入文字包（和语音包）</string>
@@ -1452,6 +1466,17 @@
     <string name="pack_voice_needed_update">语音输入需要把语音包更新到 v%1$d：设置 → 资源包</string>
     <string name="pack_voice_needed_app">语音包 v%1$d 是给更新版应用的：请更新幽默输入法</string>
     <string name="pack_voice_damaged">语音包已损坏，请重新导入：设置 → 资源包</string>
+    <string name="pack_voice_basic">语音包（基础）</string>
+    <string name="pack_voice_fun">语音包（增强）</string>
+    <string name="pack_voice_basic_long">基础语音包</string>
+    <string name="pack_voice_fun_long">增强语音包</string>
+    <string name="pack_status_ready_sized">已导入 v%1$d，%2$s</string>
+    <string name="pack_replace_engine">导入%1$s（%5$s）会替换现在的%2$s（v%3$d，%4$s），要替换吗？</string>
+    <string name="pack_imported_replacing">%1$s：已导入 v%2$d，替换了%3$s</string>
+    <string name="pack_kept_installed">%1$s：保留了现在的包，没有导入%2$s v%3$d</string>
+    <string name="pack_unsupported_cpu">%1$s 是%2$s：这台手机的处理器缺少它要的指令（ARMv8.2 点积和半精度），用不了。没有改动任何包。</string>
+    <string name="pack_unsupported_memory">%1$s 是%2$s：要 6 GB 或更大内存的手机才能用。没有改动任何包。</string>
+    <string name="pack_unsupported_runtime">%1$s 是%2$s：这个安装包载入不了它的运行库（只有 arm64 版带），用不了。没有改动任何包。</string>
     <string name="letter_case">拼音键字母大小写</string>
     <string name="letter_case_lower">总是小写</string>
     <string name="letter_case_shift">跟随 Shift</string>

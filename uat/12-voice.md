@@ -238,9 +238,9 @@
 
 ### VO-35 [P1] 句末句号按输入框，语音整理去掉口头禅
 - **前提**：B0-语音（**按键 → 语音句末句号** 是默认的"按输入框"）。
-- **操作**：在测试页的「聊天」框、「搜索」框（单行）、多行的「句子」框里各长按空格说"嗯 我到了"，松开；再说"你到了吗"。把 **语音句末句号** 改成"照说的保留（单行框仍不加）"、再改成"都不加"，在三个框里各说一遍"我到了"。
-- **预期**：口头禅「嗯」不上屏。默认时：聊天框里是「我到了」（句号去掉）、「你到了吗？」（问号保留）；搜索框里句末不带任何标点（「我到了」「你到了吗」）；句子框里照说的「我到了。」。"照说的保留（单行框仍不加）"时聊天框、句子框都是「我到了。」，搜索框仍不带标点；"都不加"时三个框都是「我到了」。
-- **JVM**：`VoiceEndTest.aChatLosesItsClosingMarkAQuestionKeepsItsOwn`、`VoiceEndTest.aLineLosesEveryEndMark`（单行框不管选哪项都去掉句末标点）、`VoiceEndTest.elsewhereTheTextEndsAsSaidUnlessDropped`、`VoiceEndTest.aSearchAnAddressOrOneLineIsALine`、`VoicePolishTest.appliesAsPython`（语音整理去掉口头禅、加标点，和评测脚本逐字一致；`lib/ime-core`）；真机上照"操作"跑一遍（真的模型）。
+- **操作**：在测试页的「聊天」框、「搜索」框（单行）、多行的「句子」框里各长按空格说"嗯 我到了"，松开；再说"你到了吗"；在句子框里再说"我已经到公司楼下了"和"二零二六"。把 **语音句末句号** 改成"照说的保留（单行框仍不加）"、再改成"都不加"，在三个框里各说一遍"我到了"。
+- **预期**：口头禅「嗯」不上屏。默认时：聊天框里是「我到了」（句号去掉）、「你到了吗？」（问号保留）；搜索框里句末不带任何标点（「我到了」「你到了吗」）；句子框里长句照说的「我已经到公司楼下了。」，一次只说五个字以内的「我到了」或只有数字的「2026」，句末不加句号（边说边上屏的长段落最后一句短，仍带句号）。"照说的保留（单行框仍不加）"时聊天框、句子框都是「我到了。」（短句也照说的保留），搜索框仍不带标点；"都不加"时三个框都是「我到了」。
+- **JVM**：`VoiceEndTest.aChatLosesItsClosingMarkAQuestionKeepsItsOwn`、`VoiceEndTest.aShortReplyOrANumberAloneEndsWithNoFullStop`（短句和数字只在"按输入框"时不加）、`VoiceEndTest.aLineLosesEveryEndMark`（单行框不管选哪项都去掉句末标点）、`VoiceEndTest.elsewhereTheTextEndsAsSaidUnlessDropped`、`VoiceEndTest.aSearchAnAddressOrOneLineIsALine`、`VoicePolishTest.appliesAsPython`（语音整理去掉口头禅、加标点，和评测脚本逐字一致；`lib/ime-core`）；真机上照"操作"跑一遍（真的模型）。
 
 ### VO-36 [P1] 英文听写的标点是英文的
 - **前提**：B0-语音。
@@ -391,3 +391,39 @@
 - **操作**：在「普通文本」框按住空格说"推导这个公式"，松开（框里是「推导这个公式」，见 VO-38）。按 ⌫ 删掉「公式」（连句末标点也行），用拼音打 g o n g s h i，选「攻势」。看键盘上方；点 **总是换**。删光再说一遍"推导这个公式"。最后打开 **用户词库 → 手动添加的词**，点「攻势」，点 **取消语音总是换**，回到「普通文本」框再说一遍。再把它标回总是换：照上面说"推导这个公式"、删掉「公式」重打「攻势」、点 **总是换**；回到手动添加的词，在「攻势」的 **编辑** 里只改读音（改成 gong si，字不动），看它下面那行；再编辑把字改成「功势」，看它下面那行。
 - **预期**：重打以后键盘上方问「以后总是把『公式』写成『攻势』？」，带 **总是换** 按钮（不问「记住」：已经加过）；点了提示变成「语音以后总是写『攻势』」带 **撤销**；再说就是「推导这个攻势」（不再看整句）。手动添加的词里「攻势」下面写着「gong shi · 语音总是换」，点它的菜单里有 **取消语音总是换**，点了回到看整句换。只改读音时「语音总是换」还在；改了字就没有了（改出来的是另一个词）（只在 JVM 上断言）。没加过的词改在语音不换的地方也问「以后总是把…写成…？」，点了加进手动添加的词并且总是换；点 **撤销** 只取消总是换（原来就加了的词还留着，这次加的拿掉）。只标在手动加的词上，删掉这个词、全部清空时一起拿掉；删了再点 **撤销**（词库页或候选长按删的都一样）跟着回来。学习备份（`.fxlb`）和设置备份 zip 带着它，恢复时和手机上的合起来。
 - **JVM**：ime-core `VoiceEditsTest.where the word model would not put it in, asked whether always to`（模型不换的地方问「总是换」；已加过的问「总是换」，已总是换的不问）、`EnginesVoiceEditsTest`（真的 Engines：「敌人的攻势很猛，推导这个公式」里改后半句的「公式」问总是换，点了以后 `voicePick` 就换；已加的词问总是换，撤销后还在手动添加的词里、不再总是换）、`EnginesVoiceEditsTest.总是换 goes with a deleted word and comes back with its undo…`（词库页和候选删词后撤销）、`VoiceEditsGlueTest`（按语音判断的那一段判断，段里有逗号也是整段）、`WordListsTest.voiceAlwaysIsKeptBesideTheAddedList`（存在 `words.voice-always`，只标手动加的，删词、清空一起拿掉，旧版删掉的词下次启动时去掉标记；编辑只改读音还标着，改了字就拿掉）、`LearnBackupTest.voicesAlwaysReadsBackAndAnOlderBackupHasNone`／`BackupControlTest.voicesAlwaysIsMergedOnRestore…`（`.fxlb` 的 77 号记录，恢复合并、退回恢复前还原）、`EnginesBackupTest.aStashedZipsVoiceAlwaysIsMergedWithThePhones`、app `UserDataManagerTest.aBackupsLearningIsLeftToMergeThePhonesKept`（zip 恢复合并）、ime-eval uatTest `VoiceRememberUatTest.aWordTheModelDoesNotTakeThereIsAskedAboutAlwaysAndPutInAfter`（app 的真数据）；模拟器上（导入了语音包）跑问、点、再说，再到词库里看「语音总是换」、取消、再说这一段。
+
+### VO-60 [P1] 增强语音包：按住说一句短的
+- **前提**：B0-语音，但语音包是**增强语音包**（`youmo-voice-fun-v1.youmopack`，资源包页导入，见 ST-230；模拟器上 `uat.py packs --port <端口> --voice-fun`）；arm64、有 dotprod 的手机或模拟器。
+- **操作**：在「普通文本」框长按空格，出现"正在听…"后说"今天天气很好"，松开。再到 **按键** 页看语音那几行下面的 **语音识别**。
+- **预期**：同 VO-02：说的时候框里先出带下划线的待定文字，松开后框里是「今天天气很好」，没有重复；标点是增强包自己写的（语音整理不另加），句末句号按 **语音句末句号**。**语音识别** 写「当前：增强语音（Fun-ASR-Nano）」；说过几次以后后面加「估计：这台手机说话时就出字」或「说完一段出一段」。打开详细日志（或 debug 包）时 logcat 有一行 `voice timing: engine=fun tier=stream …`，只有数字。
+- **JVM**：`VoiceEngineSwitchTest`（按装的包选 X-ASR 或 Fun、format 1 的包当基础包、按键页那一行和估计）；ime-core `FunTalkTest`（tick、片定稿、整块定稿的出字）。设备上手工跑（`uat.py packs --voice-fun` 导入增强包）；debug 包可以 `content call --uri content://<包名>.voiceclip --method marks --arg strip` 改成去掉增强包的标点、由语音整理加（对比用，正式版总是保留）。
+
+### VO-61 [P1] 增强语音包：点麦克风说一分钟，中间多次停顿
+- **前提**：同 VO-60。
+- **操作**：点工具栏的麦克风，照一段约 60 秒的文字念，中间停顿四五次（每次 1–2 秒）；念完点麦克风结束。
+- **预期**：说着时框里大约每 2 秒更新一次正在说的那段（手机慢时间隔变长）；停顿后前面的一段定下来（整块重认一遍可能换掉几个字），之后不再变；结束后框里是整段话，**没有重复的句子或片段**，停顿处的段落都在；结束到上屏不超过约 2 秒（松手预算）。
+- **JVM**：ime-core `FunTalkTest`、`FunDictationTest`（一分钟口述按假时钟跑，块都整块定稿、不重复）；设备上手工跑（同 VO-60）。
+
+### VO-62 [P1] 增强语音包：调慢、发热、积压时的提示各只出一次
+- **前提**：同 VO-60，**debug** 包。
+- **操作**：① `adb shell content call --uri content://<包名>.voiceclip --method slow --arg 3`，点麦克风说 30 秒，结束；② `--method slow --arg 1`、`--method hot --arg on`，再说 30 秒；③ `--method slow --arg 8`、`hot off`，连着说不停，直到状态行有提示，继续说到麦克风停。每段看状态行和 `voice timing:`。
+- **预期**：① 出字间隔变长（`intervalMaxMs` 大于 2000），说完仍是整段、不重复，结束后超出松手预算的段落按片的文字上屏（`wholesDropped` 可能不为 0）。② 状态行一次「手机有点热，说完一段出一段」，之后每说完一段出一段（`tier=part_by_part`）。③ 积压过 30 秒时一次「识别跟不上，说完会慢一些」，满 60 秒时「识别跟不上太多，已停止收音」，麦克风停（像来电打断：已经说的照常识别上屏，手指还按着也不再收音）；每句只出一次。
+- **JVM**：`VoiceFunUatTest.itsNoticesShowAndFallingTooFarBehindStopsTheMicrophone`（提示显示、停止收音当作打断，说过的照常上屏）、`VoiceHeatTest`（温度状态、API 30 起的余量、省电模式经 FunHeat 定档；API 29 没有余量）；ime-core `FunTalkTest`（积压 30 s／60 s、发热降档、各提示一次）、`SlowedRecognizerTest`。设备上手工跑（同 VO-60）。
+
+### VO-63 [P1] 增强语音包：识别正在跑时松手、取消、换输入框、收起键盘
+- **前提**：同 VO-60（debug 包可以先 `slow --arg 3`，让每次识别跑得久一点）。
+- **操作**：分别在说话中途（框里刚更新）：① 松开手指；② 上滑取消；③ 点麦克风说话时点另一个输入框；④ 收起键盘；⑤ 说一段很长的话后松手，等它一段段出完。
+- **预期**：① 已经定下的段和最后一段都上屏一次，不重复。② 什么都不上屏。③④ 已经听到的上屏到原来的输入框，一次。⑤ 松手 15 秒后还在一段段出字时不放弃（从最后一次定下一段算 15 秒）；真的卡住时已经定下的照常上屏，提示"最后几个字可能没识别完"。之后马上再说一句照常能用（上一次的识别不挡着这一次）。
+- **JVM**：`VoiceFunUatTest.itIsGivenUpByItsOwnClock`（15 秒放弃由增强包自己算，从最后一次定下一段算；放弃后会话至多再等 15 秒）；`VoiceListenerOverdueTest`（麦克风读不回来、增强包一直没收到结尾时，交给会话自己的 15 秒放弃）；ime-core `FunTalkTest`（release、cancel、overdue）。设备上手工跑（同 VO-60）。
+
+### VO-64 [P1] 增强语音包：屏蔽词不上屏，生僻字按文档
+- **前提**：同 VO-60；屏蔽一个词（候选长按 → 屏蔽，或用户词库），生僻字屏蔽打开。
+- **操作**：说一句含这个屏蔽词的话；再说一句会认成生僻字的话（比如人名里少见的字）。
+- **预期**：屏蔽词不上屏：换成词典里同音同长的另一种写法（声调也要一样），换不了就重认这一段时不许出它，还有就删掉，删掉处不留多余的标点（docs/other-input-methods.md「增强语音包」）。生僻字换成同音的常用字（一、二级字），换不了就保留。
+- **JVM**：`FunBlockingTest`（先换生僻字再换屏蔽词，每个词一次说话只查一次；查不到的再问一次，超时不算数；同一段文字的生僻字不重复打分）、ime-core `EngineAssetsHomophonesTest`（同音同长的词、同音的常用字）、`VoiceBlockingTest`、`FunTalkTest`（重认仍有就删掉）。设备上手工跑（同 VO-60）。
+
+### VO-65 [P1] 第一次用语音时先显示「加载中…」，模型读进来才显示「正在听…」
+- **前提**：同 VO-60（基础语音包也一样）；冷启动：刚导入语音包、刚装好，或者 `adb shell am force-stop <包名>` 后第一次用语音（模型不在内存里；用完 2 分钟内再用不加载）。
+- **操作**：长按空格不松手，看语音卡片的状态行和麦克风那块的波形，直到状态行变成"正在听…"，说"今天天气很好"，松开。再点工具栏麦克风做一遍（冷启动重来）。设置里打开 **关闭动画** 再做一遍。
+- **预期**：模型读进来之前状态行是"加载中…"，波形处有一个亮条从左往右走（颜色跟卡片主题的麦克风颜色），**不显示"正在听…"**，也不振动；模型读完、麦克风也开了，才变成"正在听…"并短振一下，这时开始说。上屏「今天天气很好」。关闭动画时波形不动，只有"加载中…"文字。增强包的「手机有点热…」「识别跟不上…」提示出了以后，点麦克风说话时也一直留在状态行上，不被"正在听…"或"麦克风没有声音"盖掉。模型已经在内存里时不出现"加载中…"。
+- **JVM**：ime-core `VoiceCardStatusTest`（状态行的先后：取消 > 提示 > 麦克风没有声音 > 加载中 > 正在听 > 准备中；只在模型和麦克风都好了才振一次）、app `VoiceFunUatTest.whileTheModelsLoadTheCardSaysLoadingThenListening`（按住的卡片）、`VoiceTapUatTest.theTappedCardSaysLoadingTillTheModelsAreInAndKeepsANotice`（点麦克风的卡片，提示留着）；模拟器上 `uat.py packs --voice-fun` 后冷启动第一次用语音截图。

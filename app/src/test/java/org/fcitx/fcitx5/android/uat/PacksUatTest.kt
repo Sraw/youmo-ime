@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.content.Intent
+import android.text.format.Formatter
 import androidx.preference.PreferenceFragmentCompat
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.BuildConfig
@@ -133,7 +134,7 @@ class PacksUatTest {
             val strict = PackShelf(
                 root,
                 listOf(TestShelves.packs.publicKey),
-                TestShelves.requirements + (PackKind.TEXT to PackRequirement(format = 1, minVersion = 2)),
+                TestShelves.requirements + (PackKind.TEXT to PackRequirement.of(PackKind.TEXT, format = 1, minVersion = 2)),
             )
             strict.load()
             KeyboardHarness().use { h ->
@@ -182,7 +183,7 @@ class PacksUatTest {
     @Uat("VO-34")
     fun aVoicePackOlderThanTheAppTakesAsksForTheNewOneAndVoiceStaysOff() {
         val dir = Files.createTempDirectory("packs").toFile()
-        val app = TestShelves.requirements + (PackKind.VOICE to PackRequirement(BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_MIN_VERSION))
+        val app = TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, BuildConfig.PACK_VOICE_FORMAT, BuildConfig.PACK_VOICE_MIN_VERSION))
         val old = PackShelf(dir, listOf(TestShelves.packs.publicKey), TestShelves.requirements).apply { load() }
         assertTrue(old.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
         assertTrue(old.import(TestShelves.pack(PackKind.VOICE, version = 1, format = BuildConfig.PACK_VOICE_FORMAT).inputStream()) is ImportResult.Imported)
@@ -229,7 +230,7 @@ class PacksUatTest {
                 val again = shelf.import(TestShelves.pack(PackKind.VOICE, version = 1, format = BuildConfig.PACK_VOICE_FORMAT).inputStream())
                 assertEquals(
                     "v1 again: refused",
-                    h.service.getString(R.string.pack_incompatible_old, "youmo-voice-v1.youmopack", h.service.getString(R.string.pack_voice), 1, 2),
+                    h.service.getString(R.string.pack_incompatible_old, "youmo-voice-v1.youmopack", h.service.getString(R.string.pack_voice_basic_long), 1, 2),
                     PackImports.describe(h.service, PackImports.Outcome("youmo-voice-v1.youmopack", again)),
                 )
                 assertTrue("v1 refused: the one there stays", shelf.status(PackKind.VOICE) is PackStatus.NeedsUpdate)
@@ -246,7 +247,7 @@ class PacksUatTest {
     @Test
     fun aVoicePackForANewerAppAsksForTheAppsUpdate() {
         val dir = Files.createTempDirectory("packs").toFile()
-        val newer = PackShelf(dir, listOf(TestShelves.packs.publicKey), TestShelves.requirements + (PackKind.VOICE to PackRequirement(format = 2, minVersion = 1)))
+        val newer = PackShelf(dir, listOf(TestShelves.packs.publicKey), TestShelves.requirements + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, format = 2, minVersion = 1)))
         newer.load()
         assertTrue(newer.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
         assertTrue(newer.import(TestShelves.pack(PackKind.VOICE, version = 5, format = 2).inputStream()) is ImportResult.Imported)
@@ -276,13 +277,20 @@ class PacksUatTest {
             st.open(SettingsRoute.Packs)
             val text = st.pref(R.string.pack_text)
             val voice = st.pref(R.string.pack_voice)
-            assertEquals("${st.s(R.string.pack_status_ready, 1)}\n${st.s(R.string.pack_text_use)}", text.summary.toString())
+            // a pack there says its size: the two voice packs differ by hundreds of MB
+            fun ready(kind: PackKind) = st.s(
+                R.string.pack_status_ready_sized, 1,
+                Formatter.formatShortFileSize(st.activity, (PackStore.status(kind) as PackStatus.Ready).manifest.size),
+            )
+            assertEquals("${ready(PackKind.TEXT)}\n${st.s(R.string.pack_text_use)}", text.summary.toString())
             assertEquals("${st.s(R.string.pack_status_missing)}\n${st.s(R.string.pack_voice_use)}", voice.summary.toString())
             assertNotNull(st.preferences().firstOrNull { it.key == PacksFragment.IMPORT_KEY })
             assertTrue(st.page is PreferenceFragmentCompat)
             TestShelves.use()
             st.idle()
-            assertEquals("${st.s(R.string.pack_status_ready, 1)}\n${st.s(R.string.pack_voice_use)}", voice.summary.toString())
+            assertEquals("${ready(PackKind.VOICE)}\n${st.s(R.string.pack_voice_use)}", voice.summary.toString())
+            // which voice pack is there: the basic one, as the test packs name no engine
+            assertEquals(st.s(R.string.pack_voice_basic), voice.title.toString())
             st.capture("PacksUatTest/page")
         }
     }
@@ -634,11 +642,11 @@ class PacksUatTest {
         assertEquals(app.getString(R.string.pack_status_ready, 3), PackImports.describe(app, PackStatus.Ready(manifest)))
         assertEquals(
             app.getString(R.string.pack_status_needs_update, 4, 3),
-            PackImports.describe(app, PackStatus.NeedsUpdate(manifest, PackRequirement(format = 2, minVersion = 4))),
+            PackImports.describe(app, PackStatus.NeedsUpdate(manifest, PackRequirement.of(PackKind.VOICE, format = 2, minVersion = 4))),
         )
         assertEquals(
             app.getString(R.string.pack_status_needs_app, 3),
-            PackImports.describe(app, PackStatus.NeedsNewerApp(manifest, PackRequirement(format = 1, minVersion = 1))),
+            PackImports.describe(app, PackStatus.NeedsNewerApp(manifest, PackRequirement.of(PackKind.VOICE, format = 1, minVersion = 1))),
         )
         assertEquals(app.getString(R.string.pack_status_damaged, 3), PackImports.describe(app, PackStatus.Damaged(manifest)))
     }

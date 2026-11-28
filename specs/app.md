@@ -2288,6 +2288,40 @@ resets it and ends the engine's window.
 - Debug line at the recognizer's end: `voice segments: speechStart=` (the first token's frame, from the opening)
   `segments=` (closed with something in them), for the UAT's lift offset (VO-23/24).
 
+### Voice: the enhanced pack (Fun-ASR-Nano)
+
+With the `fun` voice pack, `VoiceEngine.Models.Fun` holds one `FunAsr` (3 threads, on the fastest cores by
+`cpuinfo_max_freq` through `FunCores.pick`; both weights repacked), let go on `TRIM_MEMORY_RUNNING_LOW` when no talk holds
+it. `VoiceListener.funAsr` runs a talk as ime-core's `FunTalk`: the capture thread sends each window with silero's odds
+(a second VAD, `VoiceEngine.takeOddsVad`; without one, or once it fails, all is speech); a feeder hands them to
+`FunTalk.heard` and releases it when the audio ends; `FunTalk.work` runs on `FunEngine.thread`, one native context for
+every talk, so `close()` cancels the talk rather than leaving the thread waiting. What it tells (`Out.live`, `Out.closed`)
+goes through a channel to the decoder, where the user's words (`VoiceChoice.Talk`) and `VoiceLive` take it as X-ASR's
+segments; no n-best, no rerank, no hotwords. Fun's marks are kept (`FunMarks.KEEP`: `VoicePolisher.stream(addMarks = false)`;
+written CER 13.98 against 14.34 stripped; a debug build can strip them, below). `FunBlocking` runs `VoiceBlocking.unheld` then `.fix` on each block, on
+`FunEngine.thread`: held characters come from `rareHeld` over the CJK blocks (`recognizerChars`, no tokens to read). `alike` is
+`HostApi.voiceAlike` (ime-core `EngineAssets.voiceAlike`: the dictionary's words of the same reading, tones and length, a
+held character's only among 通用规范 levels 1–2), asked once a word a talk; a word still there after `FunTalk` decodes its
+block again without it is deleted (`VoiceBlocking.deleted`).
+- The runtime not loading (an x86_64 build has no `libfunasr-jni`): the import refuses the pack (`DeviceEngineSupport`,
+  `Reason.RUNTIME`, not CPU), and a pack already there says 增强语音不可用 at the microphone (`Failure.FunUnavailable`,
+  `loadFailure`), not the models' message.
+
+- Tier: `VoiceHeat` reads the thermal status (listener), the headroom (API 30, polled every 10 s) and battery saver into
+  `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk.
+- Speed: `FunTalk.calibrationAfter` is kept per device fingerprint and pack version (`VoiceFunCalibration`,
+  device-protected prefs) and passed to the next talk. The 按键 page's 语音识别 row estimates from it: an 8 s part's tick
+  within 1 s is 说话时就出字.
+- Notices (`Events.notice`, each once a talk): HOT and BEHIND are status lines; STOPPED (60 s behind) also stops the
+  microphone as an audio-focus loss does (`Ui.interrupted`), what was said still recognized and typed.
+- Give-up: the session's 15 s timer asks `Listening.overdue()` (FunTalk.overdue: 15 s from the last final text) every
+  second until it gives up, then waits 15 s more at most; X-ASR's talks have none and end at the first 15 s.
+- Timing: `voice timing:` is `FunTiming.line()` plus the app's numbers (first shown, stop to said, thermal status,
+  headroom, battery saver), logged in debug builds and with 详细记录日志 on (`CoreLog.verbose`), numbers only.
+- Debug switches (VoiceClipProvider, debug builds): `hot on|off` (each talk part by part), `slow <k>` (`SlowedRecognizer`),
+  `marks keep|strip` (Fun's marks stripped and the polisher's added, to compare).
+- Licences: `VoiceFeature.credits` names the installed engine's models (both without a pack) and every voice library in the APK.
+
 ### Voice: other apps' playback paused
 
 - 语音输入时暂停播放 (`keyboard.voicePausePlayback`, on): music playing was heard as speech (GitHub #7). `VoiceSession.begin`
