@@ -160,7 +160,7 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
     )
 
     // a theme's own fill on the first candidate is drawn either way: this is the app's block where it sets none
-    val candidateFirstBlock = switch(R.string.candidate_first_block, "candidate_first_block", true, summary = R.string.candidate_first_block_summary)
+    val candidateFirstBlock = switch(R.string.candidate_first_block, "candidate_first_block", false, summary = R.string.candidate_first_block_summary)
 
     /** Unstored means the shape's default by its width, so only the user, the toggles and the migration write one. */
     val keyboardStylePortrait = StyleKey(sharedPreferences, "keyboard_style_portrait").apply { register() }
