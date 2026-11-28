@@ -78,5 +78,6 @@ class VoiceEngineSwitchTest {
         assertTrue(listOf(xasr, enhanced, qwen).all { it in names(null) })
         // the libraries are in the APK whichever pack is there
         assertTrue(names(VoiceEngine.FUN).any { it.startsWith("llama.cpp") } && names(VoiceEngine.XASR).any { it.startsWith("sherpa-onnx") })
+        assertTrue(listOf(VoiceEngine.XASR, VoiceEngine.FUN, null).all { e -> names(e).any { it.startsWith("silero-vad") } })
     }
 }

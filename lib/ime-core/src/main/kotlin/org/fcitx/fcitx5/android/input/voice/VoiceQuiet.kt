@@ -8,11 +8,12 @@ import kotlin.math.log10
 import kotlin.math.roundToInt
 
 /**
- * Whether a segment is typed or was the room: [VoiceGain] lifts a quiet room, and the recognizer reads its floor as
- * a short English phrase (「I'm sorry.」). Soft speech is no louder over its floor, so level alone cannot tell; what
- * was heard does: Chinese or longer is typed; a few Latin letters ([latinShort]) only when loud and voiced (silero).
- * Sound here is its own on purpose: under [SILENT] is no room, so a floor is a room's. Fed by the capture thread and
- * asked by the recognizer, both under one lock.
+ * Whether a segment is typed or was the room: [VoiceGain] lifts a quiet room, and the recognizer reads its floor, or a
+ * noise, as words (「I'm sorry.」「哈哈」). Soft speech is no louder over its floor, so level alone cannot tell: a
+ * segment is typed where silero heard speech in it, and a few Latin letters ([latinShort], the floor's 「I'm sorry.」)
+ * only when loud too. Silero does not hear speech under [LOUD] in a room, nor makes a soft room words but a short Latin
+ * phrase: there, any other text is typed. Sound here is its own on purpose: under [SILENT] is no room, so a floor is a
+ * room's. Fed by the capture thread and asked by the recognizer, both under one lock.
  */
 class VoiceQuiet {
 
@@ -54,24 +55,28 @@ class VoiceQuiet {
         count++
     }
 
-    /** A short Latin phrase only when loud ([LOUD], or [RISE] over the floor) and voiced; kept where there was no VAD. */
+    /**
+     * Voiced, and a short Latin phrase loud too ([LOUD], or [RISE] over the floor); not voiced, any other text if soft
+     * (under [LOUD]); kept where there was no VAD.
+     */
     @Synchronized
     fun keeps(text: String, from: Long, to: Long): Boolean {
-        if (!latinShort(text)) return true
         val first = firstEndingAfter(from)
         val last = minOf(firstEndingAfter(to - 1) + 1, count)
         var anyVoiced = false
-        var anyBlind = false
-        val top = DoubleArray(RANK) { Double.NEGATIVE_INFINITY }
         for (i in first until last) {
+            if (blind[i]) return true
             if (voiced[i]) anyVoiced = true
-            if (blind[i]) anyBlind = true
-            // NaN (no sound) is above nothing
-            if (levels[i] > top[RANK - 1]) insert(top, levels[i])
         }
+        val latin = latinShort(text)
+        if (anyVoiced && !latin) return true
+        if (!anyVoiced && latin) return false
+        val top = DoubleArray(RANK) { Double.NEGATIVE_INFINITY }
+        // NaN (no sound) is above nothing
+        for (i in first until last) if (levels[i] > top[RANK - 1]) insert(top, levels[i])
         val level = top[RANK - 1]
-        if (anyBlind) return true
-        return anyVoiced && level.isFinite() && (level >= LOUD || level - floor() >= RISE)
+        if (!level.isFinite()) return false
+        return if (anyVoiced) level >= LOUD || level - floor() >= RISE else level < LOUD
     }
 
     // highest first, its last one going
@@ -113,7 +118,10 @@ class VoiceQuiet {
     }
 
     companion object {
-        /** dBFS (the 3rd loudest window) loud whatever the floor: the gain lifts no more than 20 dB to -30. */
+        /**
+         * dBFS (the 3rd loudest window) loud whatever the floor: the gain lifts no more than 20 dB to -30. Under it silero
+         * v5 missed speech 5 dB over a room (VO-32's); the noises it made words of were -38 and louder.
+         */
         const val LOUD = -50.0
 
         /** A steady noise's 3rd loudest window is 1 (white) to 5 (pink) over its floor. */

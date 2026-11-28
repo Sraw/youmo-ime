@@ -66,12 +66,22 @@ class VoiceSegmentsTest {
         s.hear(-60.0, voiced = false, times = 3)
         assertEquals(listOf<String>(), lives)
         assertEquals(listOf<String>(), closes)
-        s.hear(-60.0, voiced = false, times = 3)
+        // as soft, speech
+        s.hear(-60.0, voiced = true, times = 3)
         assertEquals(listOf("你", "你好"), lives)
         assertEquals(listOf("你好"), closes)
         assertEquals(1, s.kept)
         // the second segment's timestamps count from the reset at the room's endpoint (3 windows of 512)
         assertEquals(3 * 512 + 8000, s.speechStart)
+    }
+
+    @Test
+    fun whatTheRecognizerMakesOfTheRoomInChineseNeitherShowsNorIsTyped() {
+        val s = segments(*chinese("哈哈").toTypedArray())
+        s.hear(-45.0, voiced = false, times = 3)
+        assertEquals(listOf<String>(), lives)
+        assertEquals(listOf<String>(), closes)
+        assertEquals(0, s.kept)
     }
 
     @Test
@@ -118,7 +128,7 @@ class VoiceSegmentsTest {
     fun aShownSegmentJudgedTheRoomsAtItsCloseIsTakenBack() {
         // 「你」 shown as said, the segment closed as 「I'm sorry.」 in the room: what showed goes
         val s = segments(Step("你"), Step("I'm sorry.", endpoint = true))
-        s.hear(-60.0, voiced = false, times = 2)
+        s.hear(-60.0, voiced = true, times = 2)
         assertEquals(listOf("你"), lives)
         assertEquals(listOf(""), closes)
         assertEquals(0, s.kept)
@@ -127,7 +137,7 @@ class VoiceSegmentsTest {
     @Test
     fun theLastSegmentClosesAtTheEnd() {
         val s = segments(Step("你"), Step("你好"))
-        s.hear(-60.0, voiced = false, times = 1)
+        s.hear(-60.0, voiced = true, times = 1)
         go { s.finish(FloatArray(512)) }
         assertEquals(listOf("你", "你好"), lives)
         assertEquals(listOf("你好"), closes)
@@ -137,7 +147,7 @@ class VoiceSegmentsTest {
     @Test
     fun aShownSegmentTheRecognizerTookBackToNothingIsTakenBack() {
         val s = segments(Step("你"), Step("", endpoint = true))
-        s.hear(-60.0, voiced = false, times = 2)
+        s.hear(-60.0, voiced = true, times = 2)
         assertEquals(listOf("你"), lives)
         assertEquals(listOf(""), closes)
         assertEquals(0, s.kept)

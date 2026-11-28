@@ -1,5 +1,5 @@
 """VoiceQuietTest's golden cases: real clips (voice-eval's sets, dev/uat-out/voice-clips) in a room's
-noise, through Gain2 and silero VAD (threshold 0.2, on the gained samples, as VoiceListener feeds it)
+noise, through Gain2 and silero VAD (v5, threshold 0.3, on the gained samples, as VoiceListener feeds it)
 window by window, and the 060 streaming recognizer (the app's endpoints) on the gained samples: a
 line for each segment it wrote, with whether the rule as written here (independent of VoiceQuiet.kt)
 types it (specs/app.md, Quiet). A line: case#segment, the recognizer's text, from, to (samples),
@@ -16,7 +16,7 @@ from gain_golden import Gain2
 
 SR, W = 16000, 512
 HOME = os.path.expanduser('~')
-VAD = f'{HOME}/workspace/youmo-ime/.gradle/engine-downloads/voice/silero_vad.onnx'
+VAD = f'{HOME}/workspace/youmo-ime/.gradle/engine-downloads/voice/silero_vad_v5.onnx'
 SETS = f'{HOME}/workspace/voice-eval/sets'
 CLIPS = f'{HOME}/workspace/youmo-ime/dev/uat-out/voice-clips'
 EN = os.environ.get('VOICE_QUIET_EN', f'{CLIPS}/en-short')
@@ -47,7 +47,7 @@ def clip(path, L=None):
 
 def windows(x):
     c = so.VadModelConfig(); s = c.silero_vad
-    s.model = VAD; s.threshold = 0.2; s.min_silence_duration = 0.25; s.min_speech_duration = 0.25; s.window_size = W
+    s.model = VAD; s.threshold = 0.3; s.min_silence_duration = 0.25; s.min_speech_duration = 0.25; s.window_size = W
     c.sample_rate = SR; c.num_threads = 1
     v = so.VoiceActivityDetector(c, buffer_size_in_seconds=60)
     g = Gain2(-30.0, 20.0)
@@ -66,7 +66,10 @@ def latin_short(t):
 
 
 def keeps(text, ws, a, b):
-    if not latin_short(text): return True
+    i0, i1 = a // W, min(len(ws), -(-b // W))
+    voiced, latin = any(v for _, v in ws[i0:i1]), latin_short(text)
+    if voiced and not latin: return True
+    if not voiced and latin: return False
     lv = []
     seen = 0
     for p, _ in ws:
@@ -77,10 +80,9 @@ def keeps(text, ws, a, b):
             lv.append(None)
     nz = sorted(math.floor(d + 0.5) for d in lv if d is not None)
     fl = nz[len(nz) * FLOOR // 100] if nz else -120
-    i0, i1 = a // W, min(len(ws), -(-b // W))
     seg = sorted(d for d in lv[i0:i1] if d is not None)
-    voiced = any(v for _, v in ws[i0:i1])
-    return voiced and len(seg) >= RANK and (seg[-RANK] >= LOUD or seg[-RANK] - fl >= RISE)
+    if len(seg) < RANK: return False
+    return seg[-RANK] >= LOUD or seg[-RANK] - fl >= RISE if voiced else seg[-RANK] < LOUD
 
 
 def segments(x):
@@ -114,9 +116,11 @@ def pad(a, pre, post, kind, db, seed):
 CASES = [
     ('white-66', pad(np.zeros(0, np.float32), 1.5, 1.5, 'white', -66, 1)),
     ('pink-60', pad(np.zeros(0, np.float32), 1.5, 1.5, 'pink', -60, 2)),
-    # a known leak: a fan 30 dB down is loud enough and voiced (specs/app.md)
+    # a fan 30 dB down: loud enough, and v4 took it for speech
     ('fan', pad(clip(f'{SETS}/noise/' + sorted(f for f in os.listdir(f'{SETS}/noise') if f.startswith('fan-'))[0]) * np.float32(10 ** (-30 / 20)), 0.3, 0.5, 'white', -66, 3)),
     ('zeroes', np.zeros(SR * 3, np.float32)),
+    # a noise at -38 dBFS the recognizer reads as Chinese, silero as no speech
+    ('noise-26', clip(f'{HOME}/workspace/youmo-ime/dev/design/070-doubao-voice/noise-eval/sets/noiseonly/0026.wav')),
     ('loud-english', pad(clip(f'{EN}/0-08.wav', -30), 0.5, 0.8, 'white', -66, 4)),
     ('ok', pad(clip(f'{EN}/0-00.wav', -30), 0.5, 0.8, 'white', -66, 8)),
     ('no', pad(clip(f'{EN}/1-01.wav', -30), 0.5, 0.8, 'white', -66, 9)),
@@ -124,6 +128,8 @@ CASES = [
     ('hi', pad(clip(f'{EN}/2-03.wav', -35), 0.5, 0.8, 'white', -66, 11)),
     ('soft-english-over-room', pad(clip(f'{SETS}/ascend/0000.wav', -50), 0.5, 0.8, 'white', -66, 5)),
     ('q44-in-room', pad(clip(f'{CLIPS}/nihao-q44.wav'), 0.5, 0.8, 'white', -60, 6)),
+    # VO-32's clip, its room its own: soft, so typed though v5 hears no speech in it after a silence
+    ('zouba-q44-room', clip(f'{CLIPS}/zouba-q44-room.wav')),
     ('soft-chinese', pad(clip(f'{SETS}/aishell/0000.wav', -60), 0.5, 0.8, 'white', -66, 7)),
 ]
 

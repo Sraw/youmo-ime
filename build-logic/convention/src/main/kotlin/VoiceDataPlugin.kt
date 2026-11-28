@@ -3,6 +3,7 @@
  * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
  */
 
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
@@ -20,6 +21,7 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.register
 import org.gradle.work.DisableCachingByDefault
@@ -60,9 +62,16 @@ class VoiceDataPlugin : Plugin<Project> {
         /** the model files voice pack [version] has of [LOCAL_PROPERTY]'s directory, by SHA-256 (the root project's) */
         internal fun listing(version: Int) = "gradle/voice-pack-v$version.sha256"
 
-        // whether a stretch heard is speech at all (VoiceQuiet)
+        // silero v4, the packs' own: no longer read (the APK's is), kept so a pack built again is the released one
         private const val VAD_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx"
         private const val VAD_SHA256 = "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
+
+        // silero v5, in the APK for either pack's engine: v4 cut speech in loud noise and let the room through
+        private const val APK_VAD_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad_v5.onnx"
+        private const val APK_VAD_SHA256 = "6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396"
+
+        /** Where the APK holds it (VoiceEngine's VAD_ASSET), outside every pack's paths. */
+        internal const val APK_VAD_ASSET = "vad/silero_vad_v5.onnx"
     }
 
     override fun apply(target: Project) {
@@ -100,6 +109,18 @@ class VoiceDataPlugin : Plugin<Project> {
             url.set(VAD_URL)
             sha256.set(VAD_SHA256)
             outputFile.set(downloadsDir.file("silero_vad.onnx"))
+        }
+        val apkVad = target.tasks.register<DownloadTask>("downloadVoiceApkVad") {
+            url.set(APK_VAD_URL)
+            sha256.set(APK_VAD_SHA256)
+            outputFile.set(downloadsDir.file("silero_vad_v5.onnx"))
+        }
+        val apkVadAsset = target.tasks.register<CopyApkVad>("copyVoiceApkVad") {
+            this.vad.set(apkVad.flatMap { it.outputFile })
+            outputDir.set(target.layout.buildDirectory.dir("generated/voice-vad"))
+        }
+        target.extensions.getByType<ApplicationAndroidComponentsExtension>().onVariants { variant ->
+            variant.sources.assets?.addGeneratedSourceDirectory(apkVadAsset, CopyApkVad::outputDir)
         }
         val words = target.tasks.named<DownloadTask>(EngineDataPlugin.WORDS_TASK)
         val hotwords = target.tasks.register<CompileHotwords>("compileVoiceHotwords") {
@@ -213,6 +234,26 @@ class VoiceDataPlugin : Plugin<Project> {
                 out.append(text).append('\t').append(score).append('\n')
             }
             return out.toString()
+        }
+    }
+
+    /** The VAD as the APK's asset [APK_VAD_ASSET]. */
+    @DisableCachingByDefault(because = "copying is quicker than the cache would be")
+    abstract class CopyApkVad : DefaultTask() {
+        @get:InputFile
+        @get:PathSensitive(PathSensitivity.NONE)
+        abstract val vad: RegularFileProperty
+
+        @get:OutputDirectory
+        abstract val outputDir: DirectoryProperty
+
+        @TaskAction
+        fun copy() {
+            val dir = outputDir.get().asFile
+            dir.deleteRecursively()
+            val out = dir.resolve(APK_VAD_ASSET)
+            out.parentFile.mkdirs()
+            vad.get().asFile.copyTo(out)
         }
     }
 
