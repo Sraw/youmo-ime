@@ -439,7 +439,7 @@ class VoiceListener(
             segment.finish(FloatArray(VoiceEngine.TAIL_PADDING))
             val tailDecoded = SystemClock.uptimeMillis()
             // numbers only: UAT measures the lift against the speech's end
-            if (timed) Timber.d("voice segments: speechStart=%s segments=%d", segment.speechStart, segment.kept)
+            if (timed) Timber.d("voice segments: speechStart=%s segments=%d dropped=%d", segment.speechStart, segment.kept, segment.dropped)
             return Recognized(drained, tailDecoded, acceptMax)
         } finally {
             stream.release()

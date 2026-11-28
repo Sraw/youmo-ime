@@ -82,6 +82,8 @@ class VoiceSegmentsTest {
         assertEquals(listOf<String>(), lives)
         assertEquals(listOf<String>(), closes)
         assertEquals(0, s.kept)
+        // the UAT's (VO-09): the rule was asked and said no
+        assertEquals(1, s.dropped)
     }
 
     @Test
@@ -94,6 +96,7 @@ class VoiceSegmentsTest {
         s.hear(-60.0, voiced = false, times = 3)
         assertEquals(listOf("你好"), closes)
         assertEquals(1, s.kept)
+        assertEquals(1, s.dropped)
     }
 
     // loud windows fed before an endpoint but decoded after are the next segment's: its short word is typed

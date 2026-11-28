@@ -118,6 +118,15 @@ class VoiceQuiet {
     }
 
     companion object {
+        /** silero v5's odds of speech for both voices, VoiceEngine's VAD and FunConfig's cuts: 0.2 to 0.5 measured the same. */
+        const val THRESHOLD = 0.3f
+
+        /**
+         * Seconds at [THRESHOLD] before a window is voiced: sherpa's 0.25 missed a crisp 「好」「对」 (0.15 to 0.3 s); its
+         * noises' runs were 2 windows at most, this 5.
+         */
+        const val MIN_SPEECH_S = 0.1f
+
         /**
          * dBFS (the 3rd loudest window) loud whatever the floor: the gain lifts no more than 20 dB to -30. Under it silero
          * v5 missed speech 5 dB over a room (VO-32's); the noises it made words of were -38 and louder.

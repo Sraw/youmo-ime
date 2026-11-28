@@ -110,11 +110,13 @@ class VoiceDataPlugin : Plugin<Project> {
             sha256.set(VAD_SHA256)
             outputFile.set(downloadsDir.file("silero_vad.onnx"))
         }
+        // every APK build's, so with the engine data's downloads, which CI caches (not voice/, the packs' alone)
         val apkVad = target.tasks.register<DownloadTask>("downloadVoiceApkVad") {
             url.set(APK_VAD_URL)
             sha256.set(APK_VAD_SHA256)
-            outputFile.set(downloadsDir.file("silero_vad_v5.onnx"))
+            outputFile.set(target.rootProject.layout.projectDirectory.file(".gradle/engine-downloads/silero_vad_v5.onnx"))
         }
+        target.tasks.named(EngineDataPlugin.DOWNLOADS_TASK).configure { dependsOn(apkVad) }
         val apkVadAsset = target.tasks.register<CopyApkVad>("copyVoiceApkVad") {
             this.vad.set(apkVad.flatMap { it.outputFile })
             outputDir.set(target.layout.buildDirectory.dir("generated/voice-vad"))

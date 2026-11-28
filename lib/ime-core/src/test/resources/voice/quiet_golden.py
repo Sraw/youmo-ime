@@ -1,5 +1,6 @@
 """VoiceQuietTest's golden cases: real clips (voice-eval's sets, dev/uat-out/voice-clips) in a room's
-noise, through Gain2 and silero VAD (v5, threshold 0.3, on the gained samples, as VoiceListener feeds it)
+noise, through Gain2 and silero VAD (v5, threshold 0.3, min speech 0.1 s and max 5 s as VoiceEngine sets them, on
+the gained samples, as VoiceListener feeds it)
 window by window, and the 060 streaming recognizer (the app's endpoints) on the gained samples: a
 line for each segment it wrote, with whether the rule as written here (independent of VoiceQuiet.kt)
 types it (specs/app.md, Quiet). A line: case#segment, the recognizer's text, from, to (samples),
@@ -16,7 +17,7 @@ from gain_golden import Gain2
 
 SR, W = 16000, 512
 HOME = os.path.expanduser('~')
-VAD = f'{HOME}/workspace/youmo-ime/.gradle/engine-downloads/voice/silero_vad_v5.onnx'
+VAD = f'{HOME}/workspace/youmo-ime/.gradle/engine-downloads/silero_vad_v5.onnx'
 SETS = f'{HOME}/workspace/voice-eval/sets'
 CLIPS = f'{HOME}/workspace/youmo-ime/dev/uat-out/voice-clips'
 EN = os.environ.get('VOICE_QUIET_EN', f'{CLIPS}/en-short')
@@ -45,9 +46,17 @@ def clip(path, L=None):
     return a if L is None else a * np.float32(10 ** ((L - level(a)) / 20))
 
 
+def say(voice, text, L):
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(['say', '-v', voice, '-r', '320', '-o', f'{d}/s.wav', '--data-format=LEI16@16000', text], check=True)
+        return clip(f'{d}/s.wav', L)
+
+
 def windows(x):
     c = so.VadModelConfig(); s = c.silero_vad
-    s.model = VAD; s.threshold = 0.3; s.min_silence_duration = 0.25; s.min_speech_duration = 0.25; s.window_size = W
+    s.model = VAD; s.threshold = 0.3; s.min_silence_duration = 0.25; s.min_speech_duration = 0.1; s.window_size = W
+    s.max_speech_duration = 5.0
     c.sample_rate = SR; c.num_threads = 1
     v = so.VoiceActivityDetector(c, buffer_size_in_seconds=60)
     g = Gain2(-30.0, 20.0)
@@ -131,6 +140,9 @@ CASES = [
     # VO-32's clip, its room its own: soft, so typed though v5 hears no speech in it after a silence
     ('zouba-q44-room', clip(f'{CLIPS}/zouba-q44-room.wav')),
     ('soft-chinese', pad(clip(f'{SETS}/aishell/0000.wav', -60), 0.5, 0.8, 'white', -66, 7)),
+    # a crisp one-character answer (macOS say, 320 words a minute: some 0.2 s voiced), unvoiced at sherpa's 0.25 s
+    ('hao-crisp', pad(say('Tingting', '好。', -30), 0.5, 0.8, 'white', -66, 12)),
+    ('shi-crisp', pad(say('Flo (Chinese (China mainland))', '是。', -40), 0.5, 0.8, 'pink', -60, 13)),
 ]
 
 if __name__ == '__main__':
