@@ -2181,7 +2181,7 @@ resets it and ends the engine's window.
 - The microphone is read from the moment it opens, never waiting on the models: what it reads goes into an
   unbounded channel in order, and the recognizer's coroutine (`Dispatchers.Default.limitedParallelism(1)`)
   takes it once `VoiceEngine.acquire` is done. The recognizer's load holds `VoiceEngine.lock`; the models stay
-  `KEEP_MS` (2 min) after the last listener lets go.
+  `KEEP_MS` (2 min; `FUN_KEEP_MS`, 1 min, for the enhanced pack's ~700 MB) after the last listener lets go.
 - The record's buffer is 2 s, the least the HAL takes as a last try.
 - Debug line the UAT parses: `voice ready: fromStartMs=` (start() to the first sample not zero).
 
@@ -2323,8 +2323,9 @@ it. `VoiceListener.funAsr` runs a talk as ime-core's `FunTalk`: the capture thre
 every talk, so `close()` cancels the talk rather than leaving the thread waiting. What it tells (`Out.live`, `Out.closed`)
 goes through a channel to the decoder, where the user's words (`VoiceChoice.Talk`, the 「总是换」 ones only:
 `VoiceHomophones.alwaysOnly`) and `VoiceLive` take it as X-ASR's segments; no n-best, no rerank. The user's words are
-told to Fun instead, on whole blocks only (idle and at the release, not ticks nor part ends): `FunTalk`'s `hotwords`,
-`VoiceHomophones.promptWords` on the block's draft (a second try's: its first try's text), up to 5 read like a stretch
+told to Fun instead, on whole blocks only (idle and at the release, and the end of a part alone in its block, below; not
+ticks nor other part ends): `FunTalk`'s `hotwords`,
+`VoiceHomophones.promptWords` on the block's draft (a second try's: its first try's text; a part's end's: its last tick's), up to 5 read like a stretch
 of it tones aside, `PROMPT_FUZZY`'s pairs too (speech's blurs, not the typing fuzzy setting), not written there already;
 `fa_decode_whole`'s `hotwords`, the context prompt (`lib/funasr/README.md`). Fun's marks are kept (`FunMarks.KEEP`: `VoicePolisher.stream(addMarks = false)`,
 but for a talk's end it left unmarked, which takes the tagger's stop at `finish` (ASCII `.?!` when the talk has no Han
@@ -2335,6 +2336,15 @@ written CER 13.98 against 14.34 stripped; a debug build can strip them, below). 
 `HostApi.voiceAlike` (ime-core `EngineAssets.voiceAlike`: the dictionary's words of the same reading, tones and length, a
 held character's only among 通用规范 levels 1–2), asked once a word a talk; a word still there after `FunTalk` decodes its
 block again without it is deleted (`VoiceBlocking.deleted`).
+- Compute (fun-efficiency.md): no tick once the part's speech has paused (`FunCutter.paused`: its end comes within
+  `pauseMs`, 600 ms), so the part's end starts from the last tick in speech. Before the release, the end of a part that
+  begins its block, with no seam ahead, is decoded as the block's whole would be (`fa_decode_whole` from the block's
+  start, its last tick the draft and the hotwords' source: none on a hot phone or for a part too short to tick) and, if
+  the block then ends with that part alone (1.2 s of quiet more), is the block's whole: one call instead of a part end
+  and a whole 1.2 s later (`FunConfig.wholeAtPartEnd`; `FunTiming.wholesAtPartEnd`, counted in `partEnds`). Its text
+  read as a user's word the call was not given (`promptWords` of it), or speech back within the block's pause, and the
+  block is decoded whole as before; a blocked phrase in it, and the block's second try without it comes at once. Neither
+  calibration line learns from its time: drafted by a tick or not at all, it decodes longer than the whole line's.
 - The runtime not loading (an x86_64 build has no `libfunasr-jni`): the import refuses the pack (`DeviceEngineSupport`,
   `Reason.RUNTIME`, not CPU), and a pack already there says 增强语音不可用 at the microphone (`Failure.FunUnavailable`,
   `loadFailure`), not the models' message.

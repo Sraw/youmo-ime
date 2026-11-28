@@ -34,7 +34,7 @@ enum class FunNotice {
  * [wholesDropped]: blocks that took their parts' text; [wholesAborted]: whole blocks cut short by a tick due (seams too).
  * Seams ([FunConfig.seamPauseMs]), the talk's last block apart: [seamsMid] / [seamsLast] recognized with the end before
  * them, [seamDownsMid] / [seamDownsLast] that could have been and were not, in [seamMs] all told; [wholes] and [wholeMs]
- * are the blocks recognized alone.
+ * are the blocks recognized alone; [wholesAtPartEnd] the blocks of one part that took its end's text as it was, counted in [partEnds].
  */
 class FunTiming(
     val tier: Tier,
@@ -59,13 +59,15 @@ class FunTiming(
     val seamDownsMid: Int = 0,
     val seamDownsLast: Int = 0,
     val seamMs: Long = 0,
+    val wholesAtPartEnd: Int = 0,
 ) {
     /** The debug line, numbers only: nothing said is in it. */
     fun line() = "voice timing: engine=fun tier=${tier.name.lowercase()} audioMs=$audioMs releaseMs=$releaseMs " +
         "ticks=$ticks tickMs=$tickMs intervalMinMs=$intervalMinMs intervalMaxMs=$intervalMaxMs partEnds=$partEnds " +
         "partEndMs=$partEndMs blocks=$blocks wholes=$wholes wholeMs=$wholeMs wholesDropped=$wholesDropped " +
         "wholesAborted=$wholesAborted backlogMaxMs=$backlogMaxMs slowed=${if (slowed) 1 else 0} givenUp=${if (givenUp) 1 else 0} " +
-        "seamsMid=$seamsMid seamsLast=$seamsLast seamDownsMid=$seamDownsMid seamDownsLast=$seamDownsLast seamMs=$seamMs"
+        "seamsMid=$seamsMid seamsLast=$seamsLast seamDownsMid=$seamDownsMid seamDownsLast=$seamDownsLast seamMs=$seamMs " +
+        "wholesAtPartEnd=$wholesAtPartEnd"
 }
 
 /**
@@ -76,7 +78,9 @@ class FunTiming(
  * [FunCutter] cuts segments, parts and blocks. One job at a time, first found: a part's end (never dropped, in
  * order), then at the release the blocks [FunRelease] chose, else a tick due, else a whole block that fits before
  * the next tick is due, newest first. A tick due (on a hot phone, a part's end) aborts a whole block; one aborted twice
- * waits for the release. Aborts are made and cleared under one lock, so none is lost or lands on the next call.
+ * waits for the release. Aborts are made and cleared under one lock, so none is lost or lands on the next call. No tick
+ * once the part's speech has paused: its end comes within [FunConfig.pauseMs]. Before the release, the end of a part
+ * alone in its block, no seam ahead, is recognized as that block's whole is, and is its whole if the block ends so.
  *
  * A seam: a block closes typing up to its last clause and holds the rest while the next may begin within
  * [FunConfig.seamPauseMs]; that one is then recognized from the held block's start with what was typed of it as the
@@ -115,7 +119,8 @@ class FunTalk(
         var startedAt = 0L
 
         class Tick(pcm: FloatArray, base: Long, val part: FunPart, val to: Long) : Job(pcm, base)
-        class Final(pcm: FloatArray, base: Long, val part: FunPart) : Job(pcm, base)
+        /** [asWhole]: recognized as its block's whole would be, which it then is if the block holds this part alone. */
+        class Final(pcm: FloatArray, base: Long, val part: FunPart, val asWhole: Boolean = false) : Job(pcm, base)
         /** [prefix] non-null: a seam, the audio from [from], the block before's start. [heard]: a second try's first text. */
         class Whole(
             pcm: FloatArray, base: Long, val block: FunBlock, val draft: String?, val banned: List<String>,
@@ -131,9 +136,16 @@ class FunTalk(
 
     private class Closing(val block: FunBlock, val raw: String, val clean: Boolean, val hold: Boolean)
 
-    // what a whole block's run brought: its text clean of blocked phrases, or those to recognize again without
-    private class Outcome(val result: FunResult?, val text: String = "", val redo: List<String> = emptyList())
+    // what a whole block's run brought: its text clean of blocked phrases, or those to recognize again without;
+    // [unprompted]: it reads as a word of the user's the run was not given
+    private class Outcome(
+        val result: FunResult?,
+        val text: String = "",
+        val redo: List<String> = emptyList(),
+        val unprompted: Boolean = false,
+    )
 
+    private val cleaning = FunClean(blocked)
     private val lock = ReentrantLock()
     private val wake = lock.newCondition()
     private var changed = false
@@ -145,7 +157,7 @@ class FunTalk(
     private val calibrating = FunCalibration(calibration, config.slowed)
     private val interval = FunInterval(config)
     private val finals = ArrayDeque<FunPart>()
-    private val cutter = FunCutter(config, ::partEnded) {}
+    private val cutter = FunCutter(config, ::partEnded, ::adopt)
     private var tier = Tier.STREAM
     private var releasedAt = -1L
     private var cancelled = false
@@ -185,6 +197,9 @@ class FunTalk(
     private var wholeMs = 0L
     private var wholesAborted = 0
     private var seamMs = 0L
+    private var wholesAtPartEnd = 0
+    // a block took its part end's text as the capture ended it: nothing else may show it till the next job
+    private var adopted = false
     private var intervalMin = -1L
     private var intervalMax = -1L
     private var backlogMax = 0L
@@ -267,8 +282,9 @@ class FunTalk(
             val next = if (givenUp) null else next()
             if (next == null && releasedAt < 0) {
                 idle = true
-                // a held end whose pause ran out is typed as it is
-                heldOut = held?.let { !holds(it.block) } == true
+                // a held end whose pause ran out is typed as it is, a block that took its part end's text closes
+                heldOut = held?.let { !holds(it.block) } == true || adopted
+                adopted = false
             } else if (next == null) {
                 done = true
             }
@@ -367,12 +383,33 @@ class FunTalk(
         return h.takeIf { pausedFor(h.block, b) && b.to - it.from <= samples(config.seamMaxMs) }
     }
 
-    // where a seam of [b] would start, as the release plans before the block before may have closed
-    private fun seamFrom(b: FunBlock): Long? {
+    // where a seam of [b] ending at [to] would start, as the release plans before the block before may have closed
+    private fun seamFrom(b: FunBlock, to: Long = b.to): Long? {
         val i = blocks.indexOf(b)
         if (i < 1 || !pausedFor(blocks[i - 1], b)) return null
         val from = held?.takeIf { it.block === blocks[i - 1] }?.from ?: blocks[i - 1].from
-        return from.takeIf { b.to - it <= samples(config.seamMaxMs) }
+        return from.takeIf { to - it <= samples(config.seamMaxMs) }
+    }
+
+    // the same audio as the block's whole (a part starts where its block does): one call where there were two, 1.2 s apart
+    private fun asWhole(part: FunPart): Boolean {
+        val b = part.block
+        return config.wholeAtPartEnd && releasedAt < 0 && b.parts.singleOrNull() === part && part.from == b.from && seamFrom(b, part.to) == null
+    }
+
+    // a block ended (or its one part's end recognized as its whole): that text is its whole if the part is all of it
+    private fun adopt(b: FunBlock) {
+        if (!b.ended || b.whole != null || b in redo) return
+        val part = b.parts.singleOrNull()?.takeIf { it.from == b.from && it.to == b.to } ?: return
+        val text = part.whole ?: return
+        adopted = true
+        // the block's own whole would read the blocked phrase again: tried again without it straight away
+        if (part.blocked.isEmpty()) {
+            b.whole = text
+            wholesAtPartEnd++
+        } else {
+            redo[b] = Redo(part.blocked, text, false)
+        }
     }
 
     private fun seamJob(b: FunBlock, h: Held, banned: List<String>, heard: String = ""): Job.Whole {
@@ -396,11 +433,11 @@ class FunTalk(
 
     private fun tickDue(): Boolean {
         val part = cutter.open ?: return false
-        return tier == Tier.STREAM && finals.isEmpty() && count - part.lastTickAt >= samples(intervalMs(part))
+        return tier == Tier.STREAM && finals.isEmpty() && !cutter.paused && count - part.lastTickAt >= samples(intervalMs(part))
     }
 
     private fun next(): Job? {
-        finals.firstOrNull()?.let { return Job.Final(audio, base, it) }
+        finals.firstOrNull()?.let { return Job.Final(audio, base, it, asWhole(it)) }
         redone()?.let { return it }
         if (releasedAt >= 0) return releaseNext()
         val part = cutter.open
@@ -489,7 +526,24 @@ class FunTalk(
             if (result != null) prefixTo = job.to
             Outcome(result)
         }
-        is Job.Final -> {
+        is Job.Final -> if (job.asWhole) {
+            val part = job.part
+            val draft = part.text.ifBlank { null }
+            val words = hotwords(draft ?: "")
+            val result = recognizer.whole(job.pcm, job.at(part.from), span(part.from, part.to), draft, emptyList(), words)
+            // the prefix the part's ticks kept is of no use to the next part
+            if (result != null) {
+                recognizer.partEnd()
+                prefixOf = null
+            }
+            // the last tick misses what came after it, a short part has none: the block's whole is given the words then
+            val outcome = judged(result, emptyList())
+            if (result != null && hotwords(outcome.text).any { it !in words }) {
+                Outcome(result, outcome.text, outcome.redo, unprompted = true)
+            } else {
+                outcome
+            }
+        } else {
             val part = job.part
             // a soft cut looks back up to 3 s: a tick past it holds the next part's words; past a pause's start only quiet
             if (part.cutInSpeech && prefixTo > part.to) prefixOf = null
@@ -512,14 +566,17 @@ class FunTalk(
             } else {
                 recognizer.whole(job.pcm, job.at(b.from), n, job.draft, job.banned, words)
             }
-            when {
-                result == null -> Outcome(null)
-                job.banned.isNotEmpty() -> Outcome(result, clean(result.text))
-                else -> when (val fix = blocked.fix(result.text)) {
-                    is Fix.Clean -> Outcome(result, fix.text)
-                    is Fix.Redecode -> Outcome(result, clean(VoiceBlocking.deleted(fix.text, fix.phrases)), fix.phrases)
-                }
-            }
+            judged(result, job.banned)
+        }
+    }
+
+    // a whole block's text clean of blocked phrases, or those to recognize again without
+    private fun judged(result: FunResult?, banned: List<String>): Outcome = when {
+        result == null -> Outcome(null)
+        banned.isNotEmpty() -> Outcome(result, cleaning.clean(result.text))
+        else -> when (val fix = blocked.fix(result.text)) {
+            is Fix.Clean -> Outcome(result, fix.text)
+            is Fix.Redecode -> Outcome(result, cleaning.clean(VoiceBlocking.deleted(fix.text, fix.phrases)), fix.phrases)
         }
     }
 
@@ -551,8 +608,16 @@ class FunTalk(
                 partEnds++
                 partEndMs += result.ms
                 interval.partEnd(clock(), result.ms)
-                learnt(calibrating.tick(seconds(part.to - part.from), result.ms, hot))
+                val s = seconds(part.to - part.from)
+                // a whole's run on a tick's draft or none decodes longer than the whole line's, drafted by part ends
+                if (!job.asWhole) learnt(calibrating.tick(s, result.ms, hot))
                 lastFinalAt = clock()
+                // a second try without a blocked phrase is given the words its first's text reads as anyway
+                if (job.asWhole && (!outcome.unprompted || outcome.redo.isNotEmpty())) {
+                    part.whole = outcome.text
+                    part.blocked = outcome.redo
+                    adopt(part.block)
+                }
             }
             is Job.Whole -> applyWhole(job, outcome, hot)
         }
@@ -653,7 +718,7 @@ class FunTalk(
                 tier, ticks, partEnds, wholes, fallback.size, wholesAborted, clock() - releasedAt,
                 blocks.size, ms(count), tickMs, partEndMs, wholeMs, intervalMin, intervalMax, backlogMax, slowed, givenUp,
                 mid.count { it.seamed }, if (last?.seamed == true) 1 else 0, mid.count { it.seamable && !it.seamed },
-                if (last != null && last.seamable && !last.seamed) 1 else 0, seamMs,
+                if (last != null && last.seamable && !last.seamed) 1 else 0, seamMs, wholesAtPartEnd,
             )
         }
         tell()
@@ -713,7 +778,7 @@ class FunTalk(
     private fun live(all: String, from: Long, to: Long) {
         if (all != liveRaw) {
             liveRaw = all
-            liveClean = cleanAcrossSeam(all)
+            liveClean = cleaning.acrossSeam(all)
         }
         val text = liveClean.let { if (quiet.keeps(it, from, to)) it else "" }
         if (text != shown) {
@@ -730,14 +795,14 @@ class FunTalk(
     // [c] typed, with [before]'s end, the block before's held for it if any; what it holds in turn
     private fun close(c: Closing, before: Held?): Held? {
         val b = c.block
-        val own = (if (c.clean) c.raw else clean(c.raw)).let { if (quiet.keeps(it, b.from, b.to)) it else "" }
+        val own = (if (c.clean) c.raw else cleaning.clean(c.raw)).let { if (quiet.keeps(it, b.from, b.to)) it else "" }
         // held for: a seam or, too long or not fitting, a downgrade
         b.seamable = before != null
         val text = when {
             before == null -> own
             own.isEmpty() -> before.tail
             b.seamed -> own
-            else -> joinedAtSeam(before.tail, own)
+            else -> cleaning.joinedAtSeam(before.tail, own)
         }
         if (!c.hold || text.isEmpty()) {
             closed(text)
@@ -765,45 +830,9 @@ class FunTalk(
         return if (alone) maxOf(settled, ownFrom) else settled
     }
 
-    // a downgrade: the polish marks the pause as it reads it, Fun-ASR took the block's end for a sentence's. Not between
-    // two English words or numbers, which the 。 alone keeps apart (100。200); a blocked phrase the two make is cleaned
-    private fun joinedAtSeam(tail: String, own: String): String {
-        val cut = tail.removeSuffix("。")
-        val apart = cut.lastOrNull()?.let(::asciiWord) == true && own.firstOrNull()?.let(::asciiWord) == true
-        val text = VoiceLive.join(if (cut == tail || apart) tail else cut + VoiceMarks.SEAM, own)
-        return cleanAcrossSeam(text)
-    }
-
-    private fun asciiWord(c: Char) = c < ASCII && c.isLetterOrDigit()
-
-    // [clean], with what a blocked phrase may span a seam's mark in read without it
-    private fun cleanAcrossSeam(text: String): String {
-        // each side first: a phrase on one side alone (a tick's, not cleaned yet) keeps the mark
-        val each = clean(text)
-        if (VoiceMarks.SEAM !in each) return each
-        val plain = each.unseamed()
-        val cleaned = clean(plain)
-        return if (cleaned != plain) cleaned else each
-    }
-
-    // what is never typed: a blocked phrase written another way, else taken out
-    private fun clean(text: String): String {
-        var t = text
-        repeat(CLEAN_TRIES) {
-            when (val fix = blocked.fix(t)) {
-                is Fix.Clean -> return fix.text
-                is Fix.Redecode -> t = VoiceBlocking.deleted(fix.text, fix.phrases)
-            }
-        }
-        // what is left with the phrases found taken out, rather than the block lost
-        return t
-    }
-
     private companion object {
         const val INITIAL_S = 10
         const val MAX_ABORTS = 2
-        const val CLEAN_TRIES = 3
-        const val ASCII = '\u0080'
         const val MS_PER_S = 1000.0
         const val WAIT_MS = 1000L
 

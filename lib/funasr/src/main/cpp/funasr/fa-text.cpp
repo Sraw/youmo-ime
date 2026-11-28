@@ -12,6 +12,8 @@ int part_tokens(int64_t n_samples) { return 4 + (int)(8.0 * (double)n_samples / 
 
 int tick_cap(int max_tokens, int n_prefix) { return std::max(4, max_tokens - n_prefix); }
 
+int hot_room(int n_ctx, int used, int max) { return std::clamp(n_ctx - used, 0, max); }
+
 namespace {
 
 // the length of the sequence a lead byte starts, 0 for a byte no sequence starts with
