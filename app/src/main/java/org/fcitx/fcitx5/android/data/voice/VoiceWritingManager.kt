@@ -44,6 +44,8 @@ object VoiceWritingManager {
         // this build reads none of it, and would write it all away
         if (load(target).newer) throw Newer()
         target.parentFile?.mkdirs()
+        // on both sides of the rename: a read between the two is read again after it, the file's time alone may not tell
+        writes++
         replaceFile(target, File(target.path + ".new")) { it.writeText(VoiceWriting.format(rules, unread)) }
         writes++
     }

@@ -24,8 +24,8 @@ class VoiceTalk(private val asItGoes: Boolean, private val writing: VoiceWriting
     // the polish failed once: its raw text is out of step with the polished part typed, so nothing more goes as said
     private var halted = false
 
-    // where [kept] left the field's text, mid-word maybe: no said is matched across it, there or on the card
-    private var keptAt = 0
+    // where each [kept] left the field's text, mid-word maybe: no said is matched across one, there or on the card
+    private val keptAt = ArrayList<Int>()
 
     /** The talk is not "nothing heard", whatever comes after. */
     var typedAny = false
@@ -51,9 +51,19 @@ class VoiceTalk(private val asItGoes: Boolean, private val writing: VoiceWriting
 
     /** The whole heard text as the card shows it: as the field will have it. */
     fun shown(heard: VoiceLive.Heard): String {
-        val cut = keptAt.takeIf { it in 1..heard.whole.length && heard.whole.startsWith(typed.take(it)) } ?: return writing.write(heard.text)
-        val head = VoiceText.clean(heard.whole.substring(0, cut)).orEmpty()
-        return writing.write(head) + VoiceText.clean(heard.whole.substring(cut))?.let { writing.write(it, head) }.orEmpty()
+        val whole = heard.whole
+        val last = keptAt.lastOrNull()
+        if (last == null || last > whole.length || !whole.startsWith(typed.take(last))) return writing.write(heard.text)
+        val out = StringBuilder()
+        var before = ""
+        var from = 0
+        for (cut in keptAt + whole.length) {
+            val piece = VoiceText.clean(whole.substring(from, cut)).orEmpty()
+            out.append(writing.write(piece, before))
+            before += piece
+            from = cut
+        }
+        return out.toString()
     }
 
     private fun newlySettled(heard: VoiceLive.Heard) = heard.settled > typed.length && heard.whole.startsWith(typed)
@@ -61,7 +71,7 @@ class VoiceTalk(private val asItGoes: Boolean, private val writing: VoiceWriting
     /** Left in the field as text (input restarted, the cursor unknown): all heard counts as typed. */
     fun kept() {
         typed = last
-        keptAt = last.length
+        if (last.length > (keptAt.lastOrNull() ?: 0)) keptAt += last.length
         if (last.isNotEmpty()) typedAny = true
     }
 
@@ -69,7 +79,7 @@ class VoiceTalk(private val asItGoes: Boolean, private val writing: VoiceWriting
     fun consumed() {
         if (last.isNotEmpty()) typedAny = true
         typed = ""
-        keptAt = 0
+        keptAt.clear()
         last = ""
         lastRaw = false
         halted = false

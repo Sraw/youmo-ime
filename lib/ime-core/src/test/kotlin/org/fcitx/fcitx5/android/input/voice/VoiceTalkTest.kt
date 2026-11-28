@@ -193,6 +193,14 @@ class VoiceTalkTest {
         assertEquals("发微信给我，", word.shown(VoiceLive.Heard("发微信给我，", 6)))
         assertEquals("WeChat。", word.rest("发微信给我，微信。"))
         assertEquals("发微信给我，WeChat。", word.shown(VoiceLive.Heard("发微信给我，微信。", 6)))
+        // left twice in one utterance: the card cut at both, as the field has it
+        val twice = VoiceTalk(asItGoes = true, writing)
+        twice.step("发微", 0)
+        twice.kept()
+        assertEquals("" to "信给我", twice.step("发微信给我", 0))
+        twice.kept()
+        assertEquals("发微信给我", twice.shown(VoiceLive.Heard("发微信给我", 0)))
+        assertEquals("发微信给我，WeChat", twice.shown(VoiceLive.Heard("发微信给我，微信", 0)))
         // the polish failed: the number left there still goes before the unit
         val raw = VoiceTalk(asItGoes = false, writing)
         raw.step("吃了50", 0)
