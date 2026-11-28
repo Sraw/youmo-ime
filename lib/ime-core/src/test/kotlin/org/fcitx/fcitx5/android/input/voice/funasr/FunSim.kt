@@ -12,8 +12,8 @@ import org.fcitx.fcitx5.android.input.voice.VoiceQuiet
  * runtime does, an abort holds till [resetAbort], and a tick keeps its result as the part's prefix till the part ends.
  */
 internal class FunSim(
-    // no seams, nor part ends taken as their block's whole, but in the tests of them: each block's text closes it whole
-    val config: FunConfig = FunConfig(seamPauseMs = 0, wholeAtPartEnd = false),
+    // no seams but in the tests of them: each block's text closes it whole
+    val config: FunConfig = FunConfig(seamPauseMs = 0),
     calibration: FunCalibration.State = FunCalibration.State.NONE,
     blocked: FunBlocked = FunBlocked { Fix.Clean(it) },
     /** ms for a tick (or a part's end) of a part this many seconds long. */
@@ -187,6 +187,9 @@ internal class FunSim(
         }
 
         const val MAC_WHOLE_MS_PER_S = 25.0
+
+        /** A block of one part recognized whole after its part's end, as before part ends were taken whole: for the tests of the whole pass. */
+        val APART = FunConfig(seamPauseMs = 0, wholeAtPartEnd = false)
 
         // Han, or the room's filter takes the text for a short English phrase
         private val HAN = mapOf('t' to "听", 'P' to "片", 'W' to "整", 'S' to "缝")

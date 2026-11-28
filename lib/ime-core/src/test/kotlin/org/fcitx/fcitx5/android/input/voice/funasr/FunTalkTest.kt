@@ -17,7 +17,7 @@ class FunTalkTest {
 
     @Test
     fun `a part shows as it is ticked, its end replaces the ticks, the block's whole text closes it`() {
-        val sim = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }).speech(3.0).silence(2.0).run()
+        val sim = FunSim(FunSim.APART, tickCost = { _, _ -> 100 }, wholeCost = { 50 }).speech(3.0).silence(2.0).run()
         assertEquals("tPW", sim.calls.joinToString("") { it.kind.toString() })
         assertEquals(listOf("听0-20|", "片0-30|"), sim.lives)
         assertEquals(listOf("整0-30|"), sim.closed)
@@ -33,7 +33,7 @@ class FunTalkTest {
     fun `part ends come first and in order, never dropped, and no tick runs while one waits`() {
         var slowEnd = true
         // kept as known, so the one slow part end is not learnt and does not stretch the ticks
-        val sim = FunSim(
+        val sim = FunSim(FunSim.APART,
             calibration = FunCalibration.State(0.0, 50.0, 50.0, 3),
             tickCost = { s, final -> if (final && slowEnd) 3000L.also { slowEnd = false } else (50 * s).toLong() },
             wholeCost = { (50 * it).toLong() },
@@ -49,7 +49,7 @@ class FunTalkTest {
 
     @Test
     fun `a whole block that cannot be done before the next tick is not started, past the budget it takes its parts' text`() {
-        val sim = FunSim(
+        val sim = FunSim(FunSim.APART,
             calibration = FunCalibration.State(0.0, 20.0, 1000.0, 3),
             tickCost = { s, _ -> (20 * s).toLong() },
             wholeCost = { (1000 * it).toLong() },
@@ -63,7 +63,7 @@ class FunTalkTest {
 
     @Test
     fun `a tick due aborts a whole block, aborted twice, it waits for the release, where the budget decides`() {
-        val sim = FunSim(
+        val sim = FunSim(FunSim.APART,
             calibration = FunCalibration.State(0.0, 10.0, 500.0, 3),
             tickCost = { s, _ -> (10 * s).toLong() },
             wholeCost = { (1000 * it).toLong() },
@@ -100,7 +100,7 @@ class FunTalkTest {
 
     @Test
     fun `far behind is told once past 30 s and the microphone stops past 60 s`() {
-        val sim = FunSim(tickCost = { _, final -> if (final) 50_000 else 10 })
+        val sim = FunSim(FunSim.APART, tickCost = { _, final -> if (final) 50_000 else 10 })
         repeat(12) { sim.speech(7.0).silence(0.7) }
         sim.run()
         assertEquals(listOf(FunNotice.BEHIND, FunNotice.STOPPED), sim.notices)
@@ -160,7 +160,7 @@ class FunTalkTest {
 
     @Test
     fun `a first talk learns the phone's speed`() {
-        val sim = FunSim().speech(7.0).silence(2.0).run()
+        val sim = FunSim(FunSim.APART).speech(7.0).silence(2.0).run()
         val learnt = sim.talk.calibrationAfter
         assertEquals(1, learnt.samples)
         assertEquals(FunSim.MAC_WHOLE_MS_PER_S, learnt.wholeMsPerS, 1.0)
@@ -170,13 +170,13 @@ class FunTalkTest {
     @Test
     fun `a whole block is told the user's words by what was heard of it, a second try by its first's text`() {
         val heard = ArrayList<String>()
-        val sim = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }, hotwords = { heard += it; listOf("徐婧") }).speech(3.0).silence(2.0).run()
+        val sim = FunSim(FunSim.APART, tickCost = { _, _ -> 100 }, wholeCost = { 50 }, hotwords = { heard += it; listOf("徐婧") }).speech(3.0).silence(2.0).run()
         assertEquals(listOf("徐婧"), sim.kinds('W').single().hotwords)
         assertEquals(listOf("片0-30|"), heard)
         val bad = "坏词"
         val blocked = FunBlocked { if (bad in it) Fix.Redecode(listOf(bad), it) else Fix.Clean(it) }
         val asked = ArrayList<String>()
-        FunSim(blocked = blocked, tickCost = { _, _ -> 100 }, wholeCost = { 50 }, hotwords = { asked += it; emptyList() }).apply {
+        FunSim(FunSim.APART, blocked = blocked, tickCost = { _, _ -> 100 }, wholeCost = { 50 }, hotwords = { asked += it; emptyList() }).apply {
             say = { kind, _, _, banned -> if (kind != 'W') "嗯" else if (banned.isEmpty()) "有个坏词" else "有个怀此" }
         }.speech(1.0).silence(2.0).run()
         assertEquals(listOf("嗯", "有个"), asked)
@@ -235,13 +235,13 @@ class FunTalkTest {
     @Test
     fun `no tick once the speech pauses, the part's end starts from the last tick before it`() {
         // the part ends at 3.5 s once 600 ms of quiet have passed: none at 4 s, in the quiet
-        val sim = FunSim(tickCost = { _, _ -> 50 }, wholeCost = { 50 }).speech(3.5).silence(2.0).run()
+        val sim = FunSim(FunSim.APART, tickCost = { _, _ -> 50 }, wholeCost = { 50 }).speech(3.5).silence(2.0).run()
         val tick = sim.kinds('t').single()
         val end = sim.kinds('P').single()
         assertEquals(tick.from + tick.n, end.prefixTo)
         assertEquals(1, sim.timing!!.ticks)
         // a pause shorter than a part's end puts the tick off till the speech is back
-        val back = FunSim(tickCost = { _, _ -> 50 }, wholeCost = { 50 }).speech(1.9).silence(0.4).speech(1.0).silence(2.0).run()
+        val back = FunSim(FunSim.APART, tickCost = { _, _ -> 50 }, wholeCost = { 50 }).speech(1.9).silence(0.4).speech(1.0).silence(2.0).run()
         assertTrue(back.kinds('t').first().at >= 2300)
     }
 
@@ -259,7 +259,8 @@ class FunTalkTest {
         assertEquals(-1, w.prefixTo)
         assertEquals("听0-20|", w.draft)
         assertEquals(listOf("徐婧"), w.hotwords)
-        assertEquals(listOf("听0-20|"), heard)
+        // and its text asked after: no word in it the call was not given
+        assertEquals(listOf("听0-20|", "整0-30|"), heard)
         assertEquals(listOf("整0-30|"), sim.closed)
         // closed as the block ends, 1.2 s after the part, not after a call more
         assertTrue(sim.lives.contains("整0-30|"))
@@ -268,7 +269,7 @@ class FunTalkTest {
     }
 
     @Test
-    fun `speech again within the block's pause, or a blocked phrase, and the block is recognized whole as before`() {
+    fun `speech again within the block's pause, or a seam ahead, and the block is recognized whole, a blocked phrase tried again without`() {
         val two = FunSim(FunConfig(seamPauseMs = 0), tickCost = { _, _ -> 100 }, wholeCost = { 50 })
             .speech(3.0).silence(0.8).speech(1.0).silence(2.0).run()
         // the first part's end as a whole is its text only; the second part's end as ever, then the block whole
@@ -282,13 +283,67 @@ class FunTalkTest {
         val again = FunSim(FunConfig(seamPauseMs = 0), blocked = blocked, tickCost = { _, _ -> 100 }, wholeCost = { 50 }).apply {
             say = { kind, _, _, banned -> if (kind != 'W') "嗯" else if (banned.isEmpty()) "有个坏词" else "有个怀此" }
         }.speech(1.0).silence(2.0).run()
-        assertEquals(listOf(emptyList(), emptyList(), listOf(bad)), again.kinds('W').map { it.banned })
+        // the part's end whole had it: the block tries again without it, not once more with it first
+        assertEquals(listOf(emptyList(), listOf(bad)), again.kinds('W').map { it.banned })
         assertEquals(listOf("有个怀此"), again.closed)
 
         // with a seam ahead the part's end is a tick's: the block is decoded with the end before it
         val seamed = FunSim(FunConfig(), tickCost = { _, _ -> 50 }, wholeCost = { 50 }).speech(3.0).silence(2.0).speech(3.0).silence(2.0).run()
         assertEquals(1, seamed.kinds('P').size)
         assertEquals(1, seamed.kinds('S').size)
+    }
+
+    @Test
+    fun `a part's end whole that reads as a word it was not given leaves the block to its own whole, given it`() {
+        val word = "林牧哲"
+        // a part too short for a tick: its end has no draft to take words from
+        val sim = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }, hotwords = { if (it.isEmpty()) emptyList() else listOf(word) })
+            .apply { say = { _, _, _, _ -> "林木哲" } }.speech(1.0).silence(2.0).run()
+        assertEquals("WW", sim.calls.joinToString("") { it.kind.toString() })
+        assertEquals(listOf(null, "林木哲"), sim.kinds('W').map { it.draft })
+        assertEquals(listOf(emptyList(), listOf(word)), sim.kinds('W').map { it.hotwords })
+        assertEquals(0, sim.timing!!.wholesAtPartEnd)
+    }
+
+    @Test
+    fun `released after a part's end whole, or while it runs, the block takes it, as when the block ends before it`() {
+        fun calls(sim: FunSim) = sim.calls.joinToString("") { it.kind.toString() }
+        val after = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }).speech(3.0).silence(0.8).run()
+        assertEquals("tW", calls(after))
+        assertEquals(listOf("整0-30|"), after.closed)
+        assertEquals(1, after.timing!!.wholesAtPartEnd)
+
+        val running = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 1000 }).speech(3.0).silence(0.8).run()
+        assertEquals("tW", calls(running))
+        assertTrue(running.kinds('W').single().done)
+        assertTrue(running.kinds('W').single().at < running.releaseAt)
+        assertEquals(listOf("整0-30|"), running.closed)
+
+        // a slow phone: the block's pause runs out before the call does, and no second whole is started
+        val slow = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 2000 }).speech(3.0).silence(4.0).run()
+        assertEquals("tW", calls(slow))
+        assertEquals(listOf("整0-30|"), slow.closed)
+        assertEquals(1, slow.timing!!.wholesAtPartEnd)
+    }
+
+    @Test
+    fun `on a hot phone a part's end whole has no draft and stands as the block's whole`() {
+        val sim = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }).speech(3.0).silence(2.0)
+        sim.talk.heat(Tier.PART_BY_PART)
+        sim.run()
+        assertEquals("W", sim.calls.joinToString("") { it.kind.toString() })
+        assertNull(sim.kinds('W').single().draft)
+        assertEquals(listOf("整0-30|"), sim.closed)
+    }
+
+    @Test
+    fun `a cancel while a part's end whole runs types nothing`() {
+        lateinit var sim: FunSim
+        sim = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { sim.talk.cancel().let { 100L } }).speech(3.0).silence(2.0)
+        sim.run()
+        assertEquals(1, sim.kinds('W').size)
+        assertTrue(sim.closed.isEmpty())
+        assertNull(sim.timing)
     }
 
     @Test
@@ -306,7 +361,7 @@ class FunTalkTest {
     fun `on a hot phone the release keeps a whole pass only if it ends within the budget run slower`() {
         fun released(hot: Boolean): FunSim {
             lateinit var sim: FunSim
-            sim = FunSim(calibration = FunCalibration.State(0.0, 20.0, 550.0, 3), tickCost = { _, _ -> 50 }, wholeCost = {
+            sim = FunSim(FunSim.APART, calibration = FunCalibration.State(0.0, 20.0, 550.0, 3), tickCost = { _, _ -> 50 }, wholeCost = {
                 if (!sim.released) {
                     sim.released = true
                     sim.talk.release()
@@ -372,7 +427,7 @@ class FunTalkTest {
 
     @Test
     fun `on a hot phone a part's end does not wait behind a whole block`() {
-        val sim = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 5000 }).speech(3.0).silence(1.5).speech(3.0).silence(2.0)
+        val sim = FunSim(FunSim.APART, tickCost = { _, _ -> 100 }, wholeCost = { 5000 }).speech(3.0).silence(1.5).speech(3.0).silence(2.0)
         sim.talk.heat(Tier.PART_BY_PART)
         sim.run()
         val w = sim.kinds('W').first()
@@ -385,7 +440,7 @@ class FunTalkTest {
     @Test
     fun `the release's budget is counted again before each block it chose`() {
         lateinit var sim: FunSim
-        sim = FunSim(
+        sim = FunSim(FunSim.APART,
             calibration = FunCalibration.State(0.0, 20.0, 150.0, 3),
             tickCost = { s, _ -> (20 * s).toLong() },
             wholeCost = { if (sim.released) 1500 else 10_000 },
@@ -494,7 +549,7 @@ class FunTalkTest {
 
     @Test
     fun `the timing line has numbers and the tier, nothing said`() {
-        val line = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }).apply { say = { _, _, _, _ -> "说的话" } }
+        val line = FunSim(FunSim.APART, tickCost = { _, _ -> 100 }, wholeCost = { 50 }).apply { say = { _, _, _, _ -> "说的话" } }
             .speech(3.0).silence(2.0).run().timing!!.line()
         assertTrue(line.startsWith("voice timing: engine=fun tier=stream "))
         assertTrue(line.contains(" ticks=1 ") && line.contains(" wholes=1 "))
