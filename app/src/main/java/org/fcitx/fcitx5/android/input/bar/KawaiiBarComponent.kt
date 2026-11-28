@@ -626,7 +626,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     // turned off, the character being written ends and what it read stays typed
     private fun flipHandwriting() = handwritingOpen.setValue(!handwritingOpen.getValue())
 
-    // left of ⌄, while handwriting is on where the toolbar offers it
+    // left of ⌄ (联想's × left of it), while handwriting is on where the toolbar offers it
     private fun showCandidateHandwriting() {
         candidateUi.handwritingButton.visibility =
             if (handwritingOpen.getValue() && handwritingOffered()) View.VISIBLE else View.GONE

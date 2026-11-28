@@ -28,7 +28,7 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
         fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
     }
 
-    // shown with 联想's words alone, at the far right, the ⌄ before it
+    // shown with 联想's words alone
     val dropPredictionsButton = ToolButton(ctx, BarIcons.PREDICTIONS_CLOSE, theme).apply {
         id = R.id.drop_predictions_btn
         visibility = View.GONE
@@ -44,24 +44,25 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
         fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
     }
 
+    // a button that moves under the thumb is tapped wrongly: what is always there sits outermost, the words narrow instead
     override val root = ctx.constraintLayout {
         // never narrower than a 40 dp touch target
-        add(dropPredictionsButton, lParams(dp(KawaiiBarComponent.buttonWidthDp(ctx)), dp(KawaiiBarComponent.heightDp(ctx))) {
-            centerVertically()
-            endOfParent()
-        })
         add(expandButton, lParams(dp(KawaiiBarComponent.buttonWidthDp(ctx)), dp(KawaiiBarComponent.heightDp(ctx))) {
             centerVertically()
-            before(dropPredictionsButton)
+            endOfParent()
         })
         add(handwritingButton, lParams(dp(KawaiiBarComponent.buttonWidthDp(ctx)), dp(KawaiiBarComponent.heightDp(ctx))) {
             centerVertically()
             before(expandButton)
         })
+        add(dropPredictionsButton, lParams(dp(KawaiiBarComponent.buttonWidthDp(ctx)), dp(KawaiiBarComponent.heightDp(ctx))) {
+            centerVertically()
+            before(handwritingButton)
+        })
         add(horizontalView, lParams {
             centerVertically()
             startOfParent()
-            before(handwritingButton)
+            before(dropPredictionsButton)
         })
     }
 }
