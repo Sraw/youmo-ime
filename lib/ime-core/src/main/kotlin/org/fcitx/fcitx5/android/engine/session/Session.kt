@@ -57,9 +57,6 @@ interface Session {
     /** Whether [reread] reads what was learned as it is now; one that does not is made anew after an undo. */
     val rereads: Boolean get() = false
 
-    /** The field's [Action.Context.learnFlags], told a session made after the context. */
-    fun fieldFlags(flags: Int) {}
-
     /** A key went to the app, or the cursor moved: what came before is past. */
     fun passedOn() {}
 
@@ -199,15 +196,15 @@ sealed class Action {
 
     /**
      * As [Reset], then takes [before] (the text before the cursor) as what the input follows. [cleared]: [before] was
-     * written last in a field that has since emptied (a chat's sent message). [learnFlags]: null keeps the old ones
-     * (the engine's own contexts). [started]: the field restarted, its commits no longer to be taken back. [after]:
-     * the text after the cursor, if read. [selected]: text is selected, as if cut. [offers]: the session may offer
-     * candidates for [before] now. [said]: the editor answered, so an empty [before] is really empty.
+     * written last in a field that has since emptied (a chat's sent message). [host]: read from the field, so it checks
+     * what was written (else the engine's own context). [started]: the field restarted, its commits no longer to be
+     * taken back. [after]: the text after the cursor, if read. [selected]: text is selected, as if cut. [offers]: the
+     * session may offer candidates for [before] now. [said]: the editor answered, so an empty [before] is really empty.
      */
     data class Context(
         val before: String,
         val cleared: Boolean = false,
-        val learnFlags: Int? = null,
+        val host: Boolean = false,
         val started: Boolean = false,
         val after: String? = null,
         val selected: Boolean = false,

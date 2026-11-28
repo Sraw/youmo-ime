@@ -43,6 +43,8 @@ class EnglishAddressTest {
         assertEquals("teh ", s.apply(Action.Key(' ')).commit)
         assertEquals(0f, user.count("teh"), 0f)
         assertEquals(0f, user.count("qq"), 0f)
+        // nor paired with the name before the @, in an e-mail field as anywhere
+        assertEquals(emptySet<String>(), user.followers("me"))
         // outside one, as ever
         val t = session(user)
         assertEquals("the", t.keys("teh").candidates.first())

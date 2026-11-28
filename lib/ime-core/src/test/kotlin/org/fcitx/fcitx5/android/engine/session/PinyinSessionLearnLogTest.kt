@@ -303,7 +303,7 @@ class PinyinSessionLearnLogTest {
         val failed = ArrayList<RuntimeException>()
         val broken = object : Habits by Habits.OFF {
             override val learns get() = true
-            override fun record(rows: List<Row>, takes: List<Take>, flags: Int): LearnRecord.Commit? = error("a bug")
+            override fun record(rows: List<Row>, takes: List<Take>): LearnRecord.Commit? = error("a bug")
             override fun failed(e: RuntimeException) {
                 failed += e
             }
@@ -336,37 +336,6 @@ class PinyinSessionLearnLogTest {
         assertEquals("见", after.candidates.first())
         s.apply(Select(0))
         assertEquals(listOf("pred:再|再|见|D|3"), rows())
-    }
-
-    // an address field's commits learn no pairs, a search's no 联想
-    @Test
-    fun aFieldsLearnFlagsGoWithItsCommits() {
-        val s = session()
-        s.apply(Action.Context("", learnFlags = LearnRecord.Commit.NO_PAIRS))
-        s.type("ni")
-        s.apply(Select(0))
-        assertEquals(LearnRecord.Commit.NO_PAIRS, habits.flags.last())
-        // the engine's own context (a glide's word held back, a lookup committed) leaves them
-        s.apply(Action.Context("你"))
-        s.type("ni")
-        s.apply(Select(0))
-        assertEquals(LearnRecord.Commit.NO_PAIRS, habits.flags.last())
-        s.apply(Action.Context("你", learnFlags = 0))
-        s.type("ni")
-        s.apply(Select(0))
-        assertEquals(0, habits.flags.last())
-    }
-
-    // a 联想 pick in an address field learns no pair either (the reducer leaves pairs out by the flag)
-    @Test
-    fun aPredictionPickedGoesWithTheFieldsLearnFlags() {
-        val s = session(prediction = true)
-        s.apply(Action.Context("", learnFlags = LearnRecord.Commit.NO_PAIRS))
-        s.type("zai")
-        s.pick("再")
-        s.apply(Select(0))
-        assertEquals(listOf(LearnRecord.Commit.NO_PAIRS, LearnRecord.Commit.NO_PAIRS), habits.flags.takeLast(2))
-        assertEquals("pred:再|再|见|D|3", rows().last())
     }
 
     @Test

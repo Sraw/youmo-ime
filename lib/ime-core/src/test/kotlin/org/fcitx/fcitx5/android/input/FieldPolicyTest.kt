@@ -4,10 +4,8 @@
  */
 package org.fcitx.fcitx5.android.input
 
-import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.input.editing.ContextMemory
-import org.fcitx.fcitx5.android.input.editing.EditorTraits
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -43,21 +41,6 @@ class FieldPolicyTest {
         assertEquals("你好", context(4, ""))
     }
 
-    // addresses and numbers learn no pairs, a search no 联想; told with the context, gone with the field
-    @Test
-    fun aFieldsKindSaysWhatLearningLeavesOut() {
-        assertEquals(Commit.NO_PAIRS, FieldPolicy.learnFlags(EditorTraits(isUri = true)))
-        assertEquals(Commit.NO_PAIRS, FieldPolicy.learnFlags(EditorTraits(isEmail = true)))
-        assertEquals(Commit.NO_PAIRS, FieldPolicy.learnFlags(EditorTraits(isNumber = true)))
-        assertEquals(Commit.NO_PREDICT, FieldPolicy.learnFlags(EditorTraits(isSearch = true)))
-        assertEquals(0, FieldPolicy.learnFlags(EditorTraits()))
-        policy.focusAnother("url", password = false, sensitive = false, learnFlags = Commit.NO_PAIRS)
-        assertEquals(Commit.NO_PAIRS, policy.told(0, { "abc" }, { "" })?.learnFlags)
-        policy.finish()
-        policy.focusAnother("chat", password = false, sensitive = false)
-        assertEquals(0, policy.told(0, { "abc" }, { "" })?.learnFlags)
-    }
-
     @Test
     fun anOrdinaryFieldIsReadAndItsTextTheContext() {
         policy.focusAnother("chat", password = false, sensitive = false)
@@ -83,12 +66,12 @@ class FieldPolicyTest {
     fun whatWasWrittenInAFieldNowEmptyIsToldClearedWhatIsThereIsNot() {
         policy.focusAnother("chat", password = false, sensitive = false)
         memory.committed("ok!", now = 0)
-        assertEquals(Action.Context("ok!", cleared = true, learnFlags = 0, after = "", said = true), policy.told(1, { "" }, { "" }))
-        assertEquals(Action.Context("ok! hi", learnFlags = 0, after = "", said = true), policy.told(2, { "ok! hi" }, { "" }))
+        assertEquals(Action.Context("ok!", cleared = true, host = true, after = "", said = true), policy.told(1, { "" }, { "" }))
+        assertEquals(Action.Context("ok! hi", host = true, after = "", said = true), policy.told(2, { "ok! hi" }, { "" }))
         // not said: not known, nothing cleared
-        assertEquals(Action.Context("", learnFlags = 0, after = ""), policy.told(3, { null }, { "" }))
+        assertEquals(Action.Context("", host = true, after = ""), policy.told(3, { null }, { "" }))
         policy.focusAnother("incognito", password = false, sensitive = true)
-        assertEquals(Action.Context("", learnFlags = 0), policy.told(4, { "x" }, { "" }))
+        assertEquals(Action.Context("", host = true), policy.told(4, { "x" }, { "" }))
         policy.finish()
         assertNull(policy.told(5, { "" }, { "" }))
     }
@@ -125,7 +108,7 @@ class FieldPolicyTest {
         assertFalse(policy.focusAnother("chat", password = false, sensitive = false))
         assertTrue(policy.focusAnother("note", password = false, sensitive = false))
         assertEquals(
-            Action.Context("给打了", learnFlags = 0, started = true, after = "吗", selected = true, said = true),
+            Action.Context("给打了", host = true, started = true, after = "吗", selected = true, said = true),
             policy.told(0, { "给打了" }, { "吗" }, started = true, selected = true),
         )
         policy.focusAnother("incognito", password = false, sensitive = true)

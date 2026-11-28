@@ -331,7 +331,7 @@ class LearnState {
         val befores = LinkedHashMap<Any, Before>()
         changes.commits += c
         for (row in c.rows) {
-            if (!keyed(row, c)) continue
+            if (!keyed(row)) continue
             val key = StatKey(row.code, row.words.text, row.words.reading)
             val stat = statMap[key] ?: Stat(row.words, DayCounts(), DayCounts(), 0, c.seq).also { putStat(key, it) }
             stat.words = row.words
@@ -347,7 +347,7 @@ class LearnState {
             // formed first: the commit that makes it the user's word counts it as one, as its undo does
             form(row, c, befores)
             wordsOf(row, c) { w -> wordUses.getOrPut(w.text) { HashMap(2) }.getOrPut(w.reading) { DayCounts() }.add(c.day, 1) }
-            if (c.flags and Commit.UNPAIRED == 0) pairsOf(row) { key -> pairs.getOrPut(key) { Counted(0, c.day) }.let { it.count++; it.lastDay = c.day } }
+            pairsOf(row) { key -> pairs.getOrPut(key) { Counted(0, c.day) }.let { it.count++; it.lastDay = c.day } }
         }
         phrasesOf(c) { text -> phrases.getOrPut(text) { Counted(0, c.day) }.let { it.count++; it.lastDay = c.day } }
         for (take in c.takes) bars.getOrPut(take) { Counted(0, c.day) }.let { it.count++; it.lastDay = c.day }
@@ -356,9 +356,7 @@ class LearnState {
 
     // a table's or handwriting's whole commit, under no keys (KeyedRows.of): its words' uses and pairs only,
     // for 联想; no STAT or FIRST, one per text typed there would be useless
-    private fun keyed(row: Row, c: Commit) = (row.code.keys.isNotEmpty() || !Kinds.byText(row.code.kind)) &&
-        // a 联想 pick in a search field ranks nothing, as its pairs count none
-        (row.code.kind != Kinds.PREDICTION || c.flags and Commit.UNPAIRED == 0)
+    private fun keyed(row: Row) = row.code.keys.isNotEmpty() || !Kinds.byText(row.code.kind)
 
     /**
      * 「连着纠正两次」: a word corrected to, then picked again with no use of the original first between
@@ -480,9 +478,8 @@ class LearnState {
         }
     }
 
-    /** Whole phrases [c] used: its whole rows' texts and the phrase a 联想 pick continued with; none where it learns no pairs. A 联想's own text is not one. */
+    /** Whole phrases [c] used: its whole rows' texts and the phrase a 联想 pick continued with. A 联想's own text is not one. */
     private inline fun phrasesOf(c: Commit, each: (String) -> Unit) {
-        if (c.flags and Commit.UNPAIRED != 0) return
         for (row in c.rows) {
             if (!row.whole || row.flags and Row.RETYPED != 0 || row.code.kind == Kinds.PREDICTION) continue
             if (Phrases.learnable(row.words.text)) each(row.words.text)
@@ -500,8 +497,7 @@ class LearnState {
                     w.uses.add(c.day, -1)
                     if (w.flags == 0 && w.uses.isEmpty()) enWords.remove(c.word)
                 }
-                // only a pair the commit counted (enCommit): not one from a field that learns none
-                if (c.prev.isNotEmpty() && c.flags and Commit.UNPAIRED == 0) {
+                if (c.prev.isNotEmpty()) {
                     enPairs[c.prev to c.word]?.let { if (--it.count <= 0) enPairs.remove(c.prev to c.word) }
                 }
             }
@@ -525,7 +521,7 @@ class LearnState {
     private fun uncount(c: Commit) {
         for (row in c.rows) {
             val key = StatKey(row.code, row.words.text, row.words.reading)
-            val stat = statMap[key]?.takeIf { keyed(row, c) } ?: continue
+            val stat = statMap[key]?.takeIf { keyed(row) } ?: continue
             stat.uses.add(c.day, -1)
             if (row.corrected) stat.corrections.add(c.day, -1)
             if (stat.uses.isEmpty() && stat.corrections.isEmpty() && stat.older == 0) removeStat(key)
@@ -533,7 +529,7 @@ class LearnState {
         for (row in c.rows) {
             if (!row.whole) continue
             wordsOf(row, c) { unuse(it, c.day) }
-            if (c.flags and Commit.UNPAIRED == 0) pairsOf(row) { key -> pairs[key]?.let { if (--it.count <= 0) pairs.remove(key) } }
+            pairsOf(row) { key -> pairs[key]?.let { if (--it.count <= 0) pairs.remove(key) } }
         }
         phrasesOf(c) { text -> phrases[text]?.let { if (--it.count <= 0) phrases.remove(text) } }
         for (take in c.takes) bars[take]?.let { if (--it.count <= 0) bars.remove(take) }
@@ -657,7 +653,7 @@ class LearnState {
         val w = enWords.getOrPut(c.word) { EnWord(0, DayCounts()) }
         w.uses.add(c.day, 1)
         if (c.how == EnCommit.REVERTED) w.flags = w.flags or EnWordRow.NEVER_CORRECT
-        if (c.prev.isNotEmpty() && c.flags and Commit.UNPAIRED == 0) {
+        if (c.prev.isNotEmpty()) {
             enPairs.getOrPut(c.prev to c.word) { Counted(0, c.day) }.let { it.count++; it.lastDay = c.day }
         }
     }

@@ -108,9 +108,6 @@ internal class CommitRecorder(
     /** The text before the cursor as far as kept: the app's, then commits after it. */
     var text = ""
 
-    /** What the field's commits are not learned for ([Commit.NO_PAIRS], [Commit.NO_PREDICT]), per the last [Action.Context]. */
-    var learnFlags = 0
-
     /** The first candidate shown when a syllable was first taken: what an 'H' pick is weighed against. */
     var firstAtTake: String? = null
 
@@ -173,7 +170,7 @@ internal class CommitRecorder(
         val deleted = journal.pending
         val again = if (deleted.isEmpty()) null else Retype.match(deleted, prev, Retype.syllables(prev, picks), rows, ::matcherOf, ::origin)
         typedAgain = again
-        recorded = habits.record(rows + again?.rows.orEmpty(), takes, learnFlags)
+        recorded = habits.record(rows + again?.rows.orEmpty(), takes)
     }
 
     /** Notes the first candidate shown before a syllable is taken: what an 'H' pick is weighed against. */
@@ -193,7 +190,7 @@ internal class CommitRecorder(
         if (after.isEmpty()) return@safely
         val row = PredictionOrder.row(text, after, first)
         // journaled as a commit: deleted whole at once, the pick is taken back; a phrase's rest counts as a whole use
-        recorded = if (continued.isEmpty()) habits.record(listOf(row), flags = learnFlags) else habits.recordContinued(listOf(row), learnFlags, continued)
+        recorded = if (continued.isEmpty()) habits.record(listOf(row)) else habits.recordContinued(listOf(row), continued)
     }
 
     /** A glide alternative committed though the session held it back: as a pick from [first]. */
@@ -201,7 +198,7 @@ internal class CommitRecorder(
         val words = Words(listOf(word))
         val code = Code(Kinds.FULL, word.reading.replace(" ", ""))
         val corrected = if (first != word.text) Row.CORRECTED else 0
-        val record = habits.record(listOf(Row(Row.PICK or Row.WHOLE or corrected, code, prev(), words, 'B', origin(words), first)), flags = learnFlags)
+        val record = habits.record(listOf(Row(Row.PICK or Row.WHOLE or corrected, code, prev(), words, 'B', origin(words), first)))
         // committed by the glide, which the session hears as context next: journaled here as a commit
         journal.own(word.text, record)
     }

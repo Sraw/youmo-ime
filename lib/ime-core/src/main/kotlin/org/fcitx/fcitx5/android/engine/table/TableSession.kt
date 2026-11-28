@@ -225,7 +225,7 @@ class TableSession(
             val h = habits
             val commit = if (h.learns) {
                 val pick = KeyedRows.Pick(word.code, word.text, 'B', first)
-                h.record(KeyedRows.of(language?.kind.orEmpty(), listOf(pick), listOf(Word(simplify(word.text), "")), predictions.wordBefore()), flags = predictions.learnFlags)
+                h.record(KeyedRows.of(language?.kind.orEmpty(), listOf(pick), listOf(Word(simplify(word.text), "")), predictions.wordBefore()))
             } else {
                 null
             }
@@ -418,11 +418,6 @@ class TableSession(
 
     override val rereads get() = !lookingUp || lookUp!!.rereads
 
-    override fun fieldFlags(flags: Int) {
-        predictions.learnFlags = flags
-        lookUp?.fieldFlags(flags)
-    }
-
     override fun offers(index: Int): Set<Offer> = when {
         // a phrase is the settings', deletable here learning or not, as pinyin's
         !offering() && !lookingUp && ranking[index]?.phrase != null -> OfferRules.offers(learning, forgets = { false }, phrase = true)
@@ -470,7 +465,7 @@ class TableSession(
     private fun startsLookUp(c: Char) = (c == options.pinyinKey || modeLooksUp(c)) && lookUp != null
 
     private fun startLookUp(c: Char, commit: String): Snapshot {
-        val context = Action.Context(predictions.before, predictions.cleared, predictions.learnFlags)
+        val context = Action.Context(predictions.before, cleared = predictions.cleared, host = true)
         return if (modeLooksUp(c)) lookUp!!.start(context, commit, first = c) else lookUp!!.start(context, commit, key = c)
     }
 
@@ -745,7 +740,7 @@ class TableSession(
             val imported = if (item.inTable) null else language?.user?.importedEntryOf(item.text, h.pendingReading(item.text))
             val word = if (imported != null) Word(item.text, imported.spelled()) else Word(language?.simplify?.invoke(item.text) ?: item.text, "")
             val origin = if (imported != null) Row.IMPORTED else Row.DICTIONARY
-            h.record(KeyedRows.of(language?.kind.orEmpty(), picks, listOf(word), predictions.wordBefore(), origin), flags = predictions.learnFlags)
+            h.record(KeyedRows.of(language?.kind.orEmpty(), picks, listOf(word), predictions.wordBefore(), origin))
         } else null
         // typed again with the same keys, its own row is the correction (形码看键)
         wrote(item.text, entry, commit)

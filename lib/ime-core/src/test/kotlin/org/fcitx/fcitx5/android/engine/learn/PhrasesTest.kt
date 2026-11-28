@@ -4,7 +4,6 @@
  */
 package org.fcitx.fcitx5.android.engine.learn
 
-import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Forget
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.PhraseForget
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.PhraseRow
@@ -22,7 +21,7 @@ class PhrasesTest {
     private val clock = FakeClock()
     private val log = LearnLog(null, clock).apply { open() }
 
-    private fun whole(text: String, flags: Int = 0) = log.record(listOf(row("k", text)), flags = flags)
+    private fun whole(text: String) = log.record(listOf(row("k", text)))
 
     private fun count(text: String) = log.state.phrases[text]?.count ?: 0
 
@@ -53,14 +52,6 @@ class PhrasesTest {
         assertTrue(Phrases.learnable("你好呀亲爱的你好呀亲爱的"))
     }
 
-    // where no pairs are learned, no phrase either
-    @Test
-    fun aFieldThatLearnsNoPairsCountsNone() {
-        whole("你好呀亲爱的", Commit.NO_PAIRS)
-        whole("你好呀亲爱的", Commit.NO_PREDICT)
-        assertEquals(0, count("你好呀亲爱的"))
-    }
-
     @Test
     fun onlyTheWholeRowNotAPickNorARetypeNorAPrediction() {
         log.record(listOf(row("k", "你好呀", flags = Row.PICK), row("k", "亲爱的呀", flags = Row.WHOLE or Row.RETYPED)))
@@ -73,8 +64,8 @@ class PhrasesTest {
         log.record(listOf(PredictionOrder.row("好呀亲爱的", "你", "")), continued = "你好呀亲爱的")
         assertEquals(1, count("你好呀亲爱的"))
         assertEquals(0, count("好呀亲爱的"))
-        log.record(listOf(PredictionOrder.row("好呀亲爱的", "你", "")), flags = Commit.NO_PREDICT, continued = "你好呀亲爱的")
-        assertEquals(1, count("你好呀亲爱的"))
+        log.record(listOf(PredictionOrder.row("好呀亲爱的", "你", "")), continued = "你好呀亲爱的")
+        assertEquals(2, count("你好呀亲爱的"))
     }
 
     @Test
