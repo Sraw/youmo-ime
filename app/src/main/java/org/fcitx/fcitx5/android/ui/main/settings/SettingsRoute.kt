@@ -144,6 +144,7 @@ sealed class SettingsRoute : Parcelable {
 
     @Serializable
     data object VoiceWriting : SettingsRoute()
+
     @Serializable
     data object Search : SettingsRoute()
 

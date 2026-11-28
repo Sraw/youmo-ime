@@ -45,9 +45,16 @@ object VoiceWritingManager {
         if (load(target).newer) throw Newer()
         target.parentFile?.mkdirs()
         replaceFile(target, File(target.path + ".new")) { it.writeText(VoiceWriting.format(rules, unread)) }
+        writes++
     }
 
-    private class Read(val stamp: Pair<Long, Long>?, val rules: List<VoiceWriting.Rule>)
+    // two saves within the file time's grain, of one length, would look unchanged by the file alone
+    @Volatile
+    private var writes = 0
+
+    private data class Stamp(val writes: Int, val modified: Long, val length: Long)
+
+    private class Read(val stamp: Stamp?, val rules: List<VoiceWriting.Rule>)
 
     @Volatile
     private var last: Read? = null
@@ -66,7 +73,7 @@ object VoiceWritingManager {
 
     private fun own(): List<VoiceWriting.Rule> {
         val file = file()
-        val stamp = if (file.isFile) file.lastModified() to file.length() else null
+        val stamp = if (file.isFile) Stamp(writes, file.lastModified(), file.length()) else null
         last?.takeIf { it.stamp == stamp }?.let { return it.rules }
         val read = if (stamp == null) NONE else load(file)
         // the rest of the file still goes; said once a process, as it stays so till the page is opened
@@ -74,7 +81,7 @@ object VoiceWritingManager {
             read.newer -> EngineNotices.failedOnce(R.string.voice_writing_newer)
             read.skipped.isNotEmpty() -> {
                 Timber.w("voice writing: %d lines do not read", read.skipped.size)
-                EngineNotices.failedOnce(R.string.voice_writing_unread)
+                EngineNotices.failedOnce(R.string.voice_writing_unread, read.skipped.size)
             }
         }
         last = Read(stamp, read.rules)

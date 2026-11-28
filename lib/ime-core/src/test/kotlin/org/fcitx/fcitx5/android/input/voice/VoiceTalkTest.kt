@@ -176,4 +176,27 @@ class VoiceTalkTest {
         assertEquals("" to "发WeChat", holding.step("发微信", 3))
         assertEquals("发WeChat。", holding.rest("发微信。"))
     }
+
+    // left in the field mid-word (Taken.LEFT): what follows is written after it as the card shows it, never across it
+    @Test
+    fun whatFollowsTextLeftInTheFieldIsWrittenAfterItAsTheCardShowsIt() {
+        val writing = VoiceWriting(units = true, own = listOf(VoiceWriting.Rule("微信", "WeChat")))
+        val number = VoiceTalk(asItGoes = true, writing)
+        assertEquals("" to "吃了50", number.step("吃了50", 0))
+        number.kept()
+        assertEquals("mg，" to "发微", number.step("吃了50毫克，发微", 7))
+        assertEquals("吃了50mg，发微", number.shown(VoiceLive.Heard("吃了50毫克，发微", 7)))
+        val word = VoiceTalk(asItGoes = true, writing)
+        word.step("发微", 0)
+        word.kept()
+        assertEquals("信给我，" to "", word.step("发微信给我，", 6))
+        assertEquals("发微信给我，", word.shown(VoiceLive.Heard("发微信给我，", 6)))
+        assertEquals("WeChat。", word.rest("发微信给我，微信。"))
+        assertEquals("发微信给我，WeChat。", word.shown(VoiceLive.Heard("发微信给我，微信。", 6)))
+        // the polish failed: the number left there still goes before the unit
+        val raw = VoiceTalk(asItGoes = false, writing)
+        raw.step("吃了50", 0)
+        raw.kept()
+        assertEquals("mg", raw.rest("吃了五十毫克", raw = true))
+    }
 }

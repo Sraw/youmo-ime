@@ -12,39 +12,42 @@ package org.fcitx.fcitx5.android.input.voice
  */
 class VoiceWriting(units: Boolean, own: List<Rule>) {
 
-    /** [afterNumber]: only right after a number in digits (「克 → g」 not in 「克服」). */
+    /** [afterNumber]: only right after a number in digits (「克 → g」 not in 「克服」); on a preset unit's said, its exceptions too. */
     data class Rule(val said: String, val written: String, val afterNumber: Boolean = false)
 
     private class Way(val written: String, val afterNumber: Boolean, val unit: Boolean)
 
     private val ways: Map<String, Way> = HashMap<String, Way>().apply {
         if (units) for ((said, written) in UNITS) put(said, Way(written, afterNumber = true, unit = true))
-        for (r in own) put(r.said, Way(r.written, r.afterNumber, unit = false))
+        // one's own 「克 → g｜数字后」 still leaves 「5克拉」 be, as the preset does
+        for (r in own) put(r.said, Way(r.written, r.afterNumber, unit = r.afterNumber && UNITS.any { it.first == r.said }))
     }
 
     private val lengths = ways.keys.map { it.length }.distinct().sortedDescending()
 
     val isEmpty: Boolean get() = ways.isEmpty()
 
-    fun write(text: String): String = written(text).first
+    /** [before]: what is in the field before [text], already written: looked at, never written nor matched across. */
+    fun write(text: String, before: String = ""): String = written(text, before).first
 
     /** [write]'s text and how many places it wrote anew, for `ime-eval voice-post`. */
-    fun written(text: String): Pair<String, Int> {
+    fun written(text: String, before: String = ""): Pair<String, Int> {
         if (ways.isEmpty()) return text to 0
+        val all = before + text
         val out = StringBuilder(text.length)
         var n = 0
-        var i = 0
-        while (i < text.length) {
+        var i = before.length
+        while (i < all.length) {
             val at = i
             val way = lengths.firstNotNullOfOrNull { len ->
-                if (at + len > text.length) null else ways[text.substring(at, at + len)]?.takeIf { applies(it, text, at, at + len) }?.let { it to len }
+                if (at + len > all.length) null else ways[all.substring(at, at + len)]?.takeIf { applies(it, all, at, at + len) }?.let { it to len }
             }
             if (way == null) {
-                out.append(text[i])
+                out.append(all[i])
                 i++
             } else {
                 out.append(way.first.written)
-                n++
+                if (way.first.written != all.substring(at, at + way.second)) n++
                 i += way.second
             }
         }
@@ -85,6 +88,9 @@ class VoiceWriting(units: Boolean, own: List<Rule>) {
         /** The third field of a rule only after a number. */
         const val AFTER_NUMBER = "数字后"
 
+        // a file written by hand in traditional characters, as its hint shows it; written back as [AFTER_NUMBER]
+        private val AFTER_NUMBER_READ = setOf(AFTER_NUMBER, "數字後")
+
         val NONE = VoiceWriting(false, emptyList())
 
         /** The preset's table: no 度 (most 「N度」 are 百度, 一度, 近视四百度), nor 秒 or 百分之 (the polish writes %). */
@@ -96,10 +102,10 @@ class VoiceWriting(units: Boolean, own: List<Rule>) {
             "摄氏度" to "℃",
         )
 
-        // a one-character unit beginning a word of its own
+        // words a one-character unit begins, said after a number too (「5克拉」, 「3升级」): no measure there
         private val KEPT = listOf("克拉", "克隆", "克服", "升级", "升高", "升至", "升到", "米饭", "米粒")
 
-        // what may stand between a number's digits and its unit (「5万平方米」)
+        // the polish writes 「5万」, not 「50000」: its unit follows the 万
         private const val LARGE = "万亿"
 
         /** What keeps [said] → [written] from being a rule, null if nothing; [written] as it will be kept (trimmed). */
@@ -123,10 +129,11 @@ class VoiceWriting(units: Boolean, own: List<Rule>) {
          */
         fun parse(text: String): Read {
             val lines = text.removePrefix("﻿").lines()
-            val first = lines.withIndex().firstOrNull { it.value.isNotBlank() }
-            val version = first?.let { HEADER_LINE.matchEntire(it.value.trim()) }?.groupValues?.get(1)?.toIntOrNull()
-            if (first != null && version != null && version > VERSION) {
-                return Read(emptyList(), skipped = listOf(Skipped(first.index + 1, first.value.trim(), Problem.NEWER)), newer = true)
+            // a comment may be put above the header by hand
+            val head = lines.withIndex().firstOrNull { HEADER_LINE.matches(it.value.trim()) }
+            val version = head?.let { HEADER_LINE.matchEntire(it.value.trim()) }?.groupValues?.get(1)?.toIntOrNull()
+            if (head != null && version != null && version > VERSION) {
+                return Read(emptyList(), skipped = listOf(Skipped(head.index + 1, head.value.trim(), Problem.NEWER)), newer = true)
             }
             val rules = LinkedHashMap<String, Rule>()
             val unread = ArrayList<String>()
@@ -135,7 +142,7 @@ class VoiceWriting(units: Boolean, own: List<Rule>) {
                 val line = raw.trim()
                 when {
                     line.isEmpty() || HEADER_LINE.matches(line) -> {}
-                    line.startsWith("#") -> unread += line
+                    line.startsWith("#") -> unread += raw
                     else -> {
                         val (rule, problem) = rule(line)
                         val why = problem ?: if (rule!!.said !in rules && rules.size >= MAX_RULES) Problem.TOO_MANY else null
@@ -143,7 +150,7 @@ class VoiceWriting(units: Boolean, own: List<Rule>) {
                             rules[rule!!.said] = rule
                         } else {
                             skipped += Skipped(i + 1, line, why)
-                            unread += line
+                            unread += raw
                         }
                     }
                 }
@@ -156,8 +163,8 @@ class VoiceWriting(units: Boolean, own: List<Rule>) {
             val said = fields[0]
             val written = fields.getOrNull(1).orEmpty()
             val flag = fields.getOrNull(2).orEmpty()
-            val problem = problem(said, written) ?: if (fields.size > 3 || flag.isNotEmpty() && flag != AFTER_NUMBER) Problem.BAD_FLAG else null
-            return if (problem != null) null to problem else Rule(said, written, flag == AFTER_NUMBER) to null
+            val problem = problem(said, written) ?: if (fields.size > 3 || flag.isNotEmpty() && flag !in AFTER_NUMBER_READ) Problem.BAD_FLAG else null
+            return if (problem != null) null to problem else Rule(said, written, flag in AFTER_NUMBER_READ) to null
         }
 
         fun format(rules: List<Rule>, unread: List<String> = emptyList()): String = buildString {

@@ -80,6 +80,7 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
 
     // the file's lines this build did not read, kept after the rules
     private var unread = emptyList<String>()
+    private var skipped = 0
 
     private var dirty = false
 
@@ -269,6 +270,7 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
 
     private fun showUnread(lines: List<String>, skipped: Int) {
         unread = lines
+        this.skipped = skipped
         unreadNote.text = if (skipped > 0) getString(R.string.voice_writing_page_unread, skipped) else ""
         unreadNote.isVisible = skipped > 0
     }
@@ -281,7 +283,10 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
     internal fun deleteAll() {
         if (ui.entries.isEmpty() && unread.isEmpty()) return
         AlertDialog.Builder(requireContext())
-            .setMessage(getString(R.string.voice_writing_delete_all, ui.entries.size))
+            .setMessage(
+                if (skipped > 0) getString(R.string.voice_writing_delete_all_unread, ui.entries.size, skipped)
+                else getString(R.string.voice_writing_delete_all, ui.entries.size),
+            )
             .setPositiveButton(R.string.delete_all) { _, _ ->
                 showUnread(emptyList(), 0)
                 dirty = true

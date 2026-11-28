@@ -40,6 +40,11 @@ class VoiceEditsGlueTest {
                 assertNull(judged(listOf(listOf("这个公", "式很猛")), "这个公式很猛", "公式"))
                 assertNull(judged(listOf(listOf("十一点开会")), "11点开会", "开会"))
             },
+            "a stretch 语音写法 wrote otherwise: as one the polish did, the clause; the stretches after it still found" to {
+                val talks = listOf(listOf("发微信给他", "推导公式"))
+                assertNull(judged(talks, "发WeChat给他，推导公式", "给他"))
+                assertEquals(Triple("推导公式", 2, "发微信给他"), judged(talks, "发WeChat给他，推导公式", "公式"))
+            },
             "a place holding a mark the stretch has not: measured without it" to {
                 assertEquals(Triple("推导这个公式", 2, ""), VoiceEditsGlue.stretchAt(listOf(listOf("推导这个公式")), "推导这个，公式", 2, 5)?.let { Triple(it.text, it.at, it.before) })
             },

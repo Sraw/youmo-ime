@@ -143,4 +143,40 @@ class VoiceWritingTest {
         val full = (1..VoiceWriting.MAX_RULES).map { Rule("说$it", "写$it") }
         assertEquals(listOf(Rule("新", "x")), VoiceWriting.importing(full, listOf(Rule("新", "x"))).full)
     }
+
+    @Test
+    fun whatIsBeforeIsLookedAtNeitherWrittenNorMatchedAcross() {
+        assertEquals("mg，" to 1, units.written("毫克，", before = "吃了50"))
+        assertEquals("毫克", units.write("毫克", before = "50毫克，"))
+        val own = VoiceWriting(units = false, own = listOf(Rule("微信", "WeChat")))
+        assertEquals("信给我", own.write("信给我", before = "发微"))
+        assertEquals("WeChat", own.write("微信", before = "发微"))
+    }
+
+    @Test
+    fun aUsersOwnUnitAfterANumberKeepsThePresetsExceptions() = rows(
+        "5克拉，3克隆" to "5克拉，3克隆",
+        "1克2" to "1克2",
+        "2克" to "2g",
+    ) { VoiceWriting(units = false, own = listOf(Rule("克", "g", afterNumber = true))).write(it) }
+
+    @Test
+    fun aSaidWrittenAsItselfIsNoRewrite() {
+        assertEquals("50毫克，5m" to 1, VoiceWriting(units = true, own = listOf(Rule("毫克", "毫克"))).written("50毫克，5米"))
+    }
+
+    @Test
+    fun theFlagWrittenInTraditionalCharactersReadsAndIsWrittenBackSimplified() {
+        val read = VoiceWriting.parse("克\tg\t數字後\n")
+        assertEquals(listOf(Rule("克", "g", afterNumber = true)), read.rules)
+        assertEquals("# youmo-voice-writing 1\n克\tg\t数字后\n", VoiceWriting.format(read.rules, read.unread))
+    }
+
+    @Test
+    fun theHeaderIsFoundUnderCommentsAndLinesNotReadAreKeptAsTheyWere() {
+        assertTrue(VoiceWriting.parse("# 我的\n# youmo-voice-writing 2\n微信\tWeChat\n").newer)
+        val read = VoiceWriting.parse("# 我的\n# youmo-voice-writing 1\n微信\tWeChat\n  微 信\tx\t\n")
+        assertEquals(listOf(Rule("微信", "WeChat")), read.rules)
+        assertEquals(listOf("# 我的", "  微 信\tx\t"), read.unread)
+    }
 }

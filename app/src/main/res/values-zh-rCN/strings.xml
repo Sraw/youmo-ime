@@ -1143,10 +1143,11 @@
     <string name="voice_writing_too_many">语音写法最多 500 条</string>
     <string name="voice_writing_listed">这个说法已经在列表里，点它编辑</string>
     <string name="voice_writing_delete_all">删除全部 %1$d 条语音写法？</string>
+    <string name="voice_writing_delete_all_unread">删除全部 %1$d 条语音写法，连同读不懂的 %2$d 行？</string>
     <string name="voice_writing_import_counts">新增 %1$d 条，更新 %2$d 条，跳过 %3$d 行</string>
     <string name="voice_writing_import_full">「%1$s」：语音写法已满 500 条</string>
     <string name="voice_writing_newer">语音写法是新版本的输入法存的，这个版本读不了，也不会改动它</string>
-    <string name="voice_writing_unread">语音写法里有几行读不懂，没有用上，其余照常：到 设置 → 按键 → 语音写法 看看</string>
+    <string name="voice_writing_unread">语音写法里有 %1$d 行读不懂，没有用上，其余照常：到 设置 → 按键 → 语音写法 看看</string>
     <string name="voice_writing_unreadable">语音写法读取失败：这次说话没用上你定的写法，文件原样留着</string>
     <string name="voice_writing_page_unread">文件里有 %1$d 行读不懂，没有用上。导出的文件里还留着，可以改好再导入；「全部删除」会一起删掉。</string>
     <string name="host_offer_delete_common_word">从常用词中删除</string>
