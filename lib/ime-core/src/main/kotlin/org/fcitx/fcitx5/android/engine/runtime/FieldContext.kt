@@ -53,6 +53,7 @@ internal class FieldContext(
     ): Boolean {
         // a new typing day's counts are made here, not on a key (HabitCounts.settle)
         learner.settle()
+        if (im != STROKE) dropStrokes()
         if (im in READS_PINYIN_DATA || im in TABLES) warmUpPinyin(im)
         // 中英混输 looks up English words at the first key (LatinSync): index them before it
         if (im in LATIN_IMS && !englishWarmedUp && latinAsksEnglish()) warmUpEnglish()
@@ -68,6 +69,12 @@ internal class FieldContext(
         }
         for ((name, pair) in pairs) pair.context(before, learning, cleared, started, after, selected, offers = im == name, said = said)
         return offers
+    }
+
+    // 笔画's order, ranks and word buckets are megabytes a low-memory phone wants back: made again as it returns
+    private fun dropStrokes() {
+        asideWarmedUp -= STROKES_ASIDE
+        if (assets.strokesHeld) assets.dropStrokes()
     }
 
     // English's keys and word index take hundreds of ms on a phone: built off-thread before the first key needs them

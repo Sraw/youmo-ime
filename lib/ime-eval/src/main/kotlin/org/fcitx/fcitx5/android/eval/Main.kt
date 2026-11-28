@@ -824,7 +824,7 @@ private fun strokeInput(dataPath: String, strokePath: String, setPath: String, l
     val strokes = Strokes(CodeTable.load(mapFile(strokePath))) { c -> data.wordIndex.find(c).let { if (it < 0) Float.NEGATIVE_INFINITY else data.model.score(it) } }
     val charInfo = o["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) } ?: CharInfo.EMPTY
     val index = StrokeIndex(strokes) { c, pattern, whole -> charInfo.orderMatches(c, pattern, StrokeKeys.WILDCARD, whole) }
-    val words = StrokeWords(strokes, data.vocabulary.size, data.vocabulary::word, data.model::score)
+    val words = StrokeWords(strokes, data.vocabulary.size, data.vocabulary::word, data.model::score, data.vocabulary::length, data.vocabulary::char)
     val session = StrokeSession(index, words, TableLanguage(TextWords(data.model, data.wordIndex)), StrokeSession.Options(offerWords = false))
     val order = { c: Char -> charInfo.orderKeys(c.code) ?: strokes.ordersOf(c).firstOrNull() }
     val split = { text: String -> if ("split" in o) dictionaryWords(text) { data.wordIndex.find(it) >= 0 } else emptyList() }

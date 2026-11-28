@@ -1066,7 +1066,9 @@ strokes, `*` and `'` while typing.
   `Strokes.order` (the whole table likeliest first) lazily. Up to `EXPANDED_MAX` (3) `*` expand into 5^w ranges;
   more, or a part's leading `*`, walk the order comparing each; the session looks through 3000 characters at most
   (`StrokeSession.MAX_LOOKED`), however many 生僻字屏蔽 holds back. The order, ranks and word buckets are made on the
-  warm-up thread when 笔画 comes up (`EngineAssets.warmUpStrokes`; their lazies synchronized). A character matched only
+  warm-up thread when 笔画 comes up (`EngineAssets.warmUpStrokes`; their lazies synchronized) and let go, with 笔画's
+  session, as another input method comes up (`EngineAssets.dropStrokes`, `FieldContext.context`). More than 3 `*` walk
+  `Strokes.order` and stop at the first hits. A character matched only
   by an order not the mainland's (`CharInfo.orderMatches`, `lexicon/stroke-order.tsv`; rime-stroke lists the Taiwan
   order first for half its characters) is scored `ALT_PENALTY` (1, log10) lower. At most `MAX_FOUND` (300).
 - **Order.** The first `RERANKED` (64) by the text before (`TextWords.logProb`, as a table's 重码), then the two
@@ -1076,21 +1078,27 @@ strokes, `*` and `'` while typing.
   `Code(Kinds.table("strokes"), pattern)`, the kind 笔画查字's blocks use; a pattern with `*` is never learned under.
 - **Words.** With a `'`, `StrokeWords.find`: the sentence model's words of 2–4 characters each of whose parts its
   character's orders start (an empty last part: not typed yet). Bucketed by the characters' first strokes (775
-  buckets; a character of several first strokes in each), each bucket likeliest first and merged, 40 000 words looked
-  at most (`MAX_LOOKED`), 5 000 where a part starts with `*` (`MAX_LOOKED_ANY`: it takes five buckets), made on the warm-up thread or at the first 分词
-  (`build`); the user's words are scanned each time, by their counts, two at most ahead of the dictionary's (`OWN_FIRST`), the
-  rest after its first 64. None: the first part's characters, a pick
+  buckets; a character of several first strokes in each), each bucket likeliest first and merged; a first part fewer
+  than `FEW_ENTRIES` (512) table entries start (a whole character typed) instead walks the words of each of its
+  characters (`byFirst`: by length, first character, likeliest first). 40 000 words looked at most (`MAX_LOOKED`),
+  5 000 where a part is empty or starts with `*` and the first part is not few (`MAX_LOOKED_ANY`); a word is held
+  to the parts by `Vocabulary.length`/`char`, its text made only for a match. Made on the warm-up thread or at the
+  first 分词 (`build`), the buckets packed as score and id in one `LongArray` each. The user's words come from a
+  cache by length made again when `UserModel.changes` moves, two at most ahead of the dictionary's (`OWN_FIRST`), the
+  rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. None: the first part's characters, a pick
   committing that one and leaving the rest typed.
 - **After.** 联想 as a table's (`Predictions`). 逐字打出 2–4 characters offers the word as `TableWordOffers` does
   (`[Stroke] OfferWords`); not offered where a dictionary or user word already, or one the user blocked (saving would
-  unblock it). Taken, nothing is recorded for it and `Engines.onEvent` saves it as a user word (`words.addWord`, read
+  unblock it). Taken, nothing is recorded for it and `Engines.onEvent` saves it as a user word (`words.addNewWord`: true only
+  for a word not there already, so 撤销 never takes off one the user had; read
   by the dictionary words in it, `EngineAssets.pinyinOf`), so pinyin types it too; its 撤销 is `lexicon.unAdd`,
   matched by text whatever input method is up then (`Engines.strokeRemembered`). Picks are `KeyedRows` of kind `tb:strokes`.
 - **Speed.** `ime-eval stroke-input <pinyin.data> <stroke.data> <set> [--charinfo <charinfo.data>] [--split]
   [--limit <n>]`: each sample typed a character at a time in its mainland order with the text before as context,
   every key timed; how many strokes until each character is first (or on the first page), and with `--words`
   each dictionary word by 分词 with 1–3 strokes a character; probes time the keys the index helps least (a first
-  stroke, a leading `*`, a word). `StrokeSessionPerfTest` holds a key's allocation down on a table of the size.
+  stroke, a leading `*`, a word, 分词 right after a whole character). `StrokeSessionPerfTest` holds a key's
+  allocation down (2 MB) on a table of the size with 10 000 user words.
 
 ## English
 

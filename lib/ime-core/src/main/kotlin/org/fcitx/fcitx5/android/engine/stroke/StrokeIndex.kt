@@ -18,10 +18,14 @@ class StrokeIndex(
     private val table get() = strokes.table
 
     // synchronized, as the table's own order: made ahead on the warm-up thread
-    private val rankOf: IntArray by lazy {
+    private val ranks = lazy {
         val order = strokes.order
         IntArray(order.size).also { r -> order.forEachIndexed { i, e -> r[e] = i } }
     }
+    private val rankOf: IntArray by ranks
+
+    /** Whether [warm] has run, for the tests. */
+    internal val warmed: Boolean get() = ranks.isInitialized()
 
     /** The characters [pattern] starts, each once: the mainland's likeliest first, those of another order alone held back by [ALT_PENALTY]. */
     fun chars(pattern: String): Sequence<String> {
@@ -59,16 +63,17 @@ class StrokeIndex(
     /** Up to [n] characters written in just [pattern]'s strokes (the mainland's order where known), likeliest first. */
     fun whole(pattern: String, n: Int): List<String> {
         if (pattern.isEmpty() || n <= 0) return emptyList()
+        fun chars(entries: Sequence<Int>) = entries.map { table.textChar(it, 0) }.distinct()
+            .filter { c -> mainland(c.code, pattern, true) ?: true }
+            .map { it.toString() }
         val exact = expanded(pattern)?.flatMap { prefix ->
             val range = table.prefixRange(prefix)
             // a code sorts before every longer one it starts: the whole ones lead the range
             range.asSequence().takeWhile { table.codeLength(it) == prefix.length }.toList()
-        } ?: (0 until table.size).filter { strokes.entryMatches(it, pattern, StrokeKeys.WILDCARD, whole = true) }
-        return exact.asSequence().map { table.textChar(it, 0) }.distinct()
-            .filter { c -> mainland(c.code, pattern, true) ?: true }
-            .map { it.toString() }
-            .sortedByDescending { strokes.scoreOf(it) }
-            .take(n).toList()
+        }
+        // too many wildcards to spell out: the table in its likeliest-first order, till [n] are found
+        exact ?: return chars(strokes.order.asSequence().filter { strokes.entryMatches(it, pattern, StrokeKeys.WILDCARD, whole = true) }).take(n).toList()
+        return chars(exact.asSequence()).sortedByDescending { strokes.scoreOf(it) }.take(n).toList()
     }
 
     // the entries [pattern] starts in rank order, where few enough to sort; null: walk the ranked table instead
@@ -107,17 +112,24 @@ class StrokeIndex(
 /**
  * Words of 2 to 4 characters by a pattern a character each (笔画's 分词), from a vocabulary of [count] ids;
  * [score] the likeliest first. Made at the first use: each word in the bucket of its characters' first strokes
- * (in several where a character's orders start differently), each bucket likeliest first.
+ * (in several where a character's orders start differently), each bucket likeliest first; and each by its length
+ * and first character, for a first part few characters start.
  */
 class StrokeWords(
     private val strokes: Strokes,
     private val count: Int,
     private val text: (Int) -> String,
     private val score: (Int) -> Float,
+    private val length: (Int) -> Int = { text(it).length },
+    private val charAt: (id: Int, at: Int) -> Char = { id, at -> text(id)[at] },
 ) {
-    private class Buckets(val start: IntArray, val ids: IntArray)
+    private class Buckets(val start: IntArray, val ids: IntArray, val byFirst: IntArray)
 
-    private val buckets: Buckets by lazy { made() }
+    private val bucketsMade = lazy { made() }
+    private val buckets: Buckets by bucketsMade
+
+    /** Whether [build] has run, for the tests. */
+    internal val built: Boolean get() = bucketsMade.isInitialized()
 
     /** Makes the buckets now (ahead of the first 分词); how many places they hold. */
     fun build(): Int = buckets.ids.size
@@ -132,71 +144,130 @@ class StrokeWords(
         return first
     }
 
+    // into [out], [id]'s buckets: how many, none for a word out of length or of a character without strokes
+    private fun bucketsOf(id: Int, first: ByteArray, out: IntArray): Int {
+        val n = length(id)
+        if (n !in MIN_LENGTH..MAX_LENGTH) return 0
+        out[0] = BASE[n]
+        var made = 1
+        var unit = 1
+        for (i in 0 until n) {
+            val mask = first[charAt(id, i).code].toInt()
+            if (mask == 0) return 0
+            val was = made
+            for (k in Strokes.KEYS.indices) {
+                if (mask and (1 shl k) != 0) for (j in 0 until was) out[made++] = out[j] + k * unit
+            }
+            System.arraycopy(out, was, out, 0, made - was)
+            made -= was
+            unit *= Strokes.KEYS.length
+        }
+        return made
+    }
+
+    // words are counted then placed, no list or text made for one: a vocabulary of a million words is built on a phone
     private fun made(): Buckets {
         val first = firstStrokes()
         val counts = IntArray(BUCKETS + 1)
-        // a word's buckets: one pass to count, one to place
-        fun each(id: Int, at: (Int) -> Unit) {
-            val t = text(id)
-            if (t.length !in MIN_LENGTH..MAX_LENGTH) return
-            var buckets = intArrayOf(BASE[t.length])
-            var unit = 1
-            for (c in t) {
-                val mask = first[c.code].toInt()
-                if (mask == 0) return
-                buckets = buckets.flatMap { b -> (0 until Strokes.KEYS.length).filter { mask and (1 shl it) != 0 }.map { b + it * unit } }.toIntArray()
-                unit *= Strokes.KEYS.length
-            }
-            buckets.forEach(at)
+        val out = IntArray(MOST_BUCKETS * 2)
+        var words = 0
+        for (id in 0 until count) {
+            val made = bucketsOf(id, first, out)
+            if (made > 0) words++
+            for (j in 0 until made) counts[out[j] + 1]++
         }
-        for (id in 0 until count) each(id) { counts[it + 1]++ }
         for (b in 1..BUCKETS) counts[b] += counts[b - 1]
         val keys = LongArray(counts[BUCKETS])
         val next = counts.copyOf()
+        val ranked = LongArray(words)
+        var w = 0
         for (id in 0 until count) {
-            each(id) { b ->
-                // scores are log probabilities, at most 0: negated, their bits order as the values
-                val bits = java.lang.Float.floatToIntBits(maxOf(0f, -score(id)))
-                keys[next[b]++] = (bits.toLong() shl Int.SIZE_BITS) or id.toLong()
-            }
+            val made = bucketsOf(id, first, out)
+            if (made == 0) continue
+            // scores are log probabilities, at most 0: negated, their bits order as the values
+            val key = (java.lang.Float.floatToIntBits(maxOf(0f, -score(id))).toLong() shl Int.SIZE_BITS) or id.toLong()
+            for (j in 0 until made) keys[next[out[j]]++] = key
+            ranked[w++] = key
         }
         for (b in 0 until BUCKETS) java.util.Arrays.sort(keys, counts[b], counts[b + 1])
-        return Buckets(counts, IntArray(keys.size) { keys[it].toInt() })
+        ranked.sort()
+        // by length, then first character, each run likeliest first: counted, then placed in [ranked]'s order
+        val runs = IntArray((MAX_LENGTH - MIN_LENGTH + 1) * CHARS + 1)
+        fun run(id: Int) = (length(id) - MIN_LENGTH) * CHARS + charAt(id, 0).code
+        for (key in ranked) runs[run(key.toInt()) + 1]++
+        for (r in 1 until runs.size) runs[r] += runs[r - 1]
+        val byFirst = IntArray(words)
+        for (key in ranked) byFirst[runs[run(key.toInt())]++] = key.toInt()
+        return Buckets(counts, IntArray(keys.size) { keys[it].toInt() }, byFirst)
     }
 
     /**
      * The words whose i-th character starts with the i-th of [parts] (empty: any), likeliest first, each once;
-     * looks at no more than [MAX_LOOKED] words ([MAX_LOOKED_ANY] where a part starts with `*`).
+     * looks at no more than [MAX_LOOKED] words ([MAX_LOOKED_ANY] where a part is empty or starts with `*`).
      */
     fun find(parts: List<String>): Sequence<String> {
         val n = parts.size
         if (n !in MIN_LENGTH..MAX_LENGTH) return emptySequence()
-        var bucketIds = listOf(BASE[n])
-        var unit = 1
-        for (p in parts) {
-            val f = p.firstOrNull()
-            val strokes = if (f == null || f == StrokeKeys.WILDCARD) Strokes.KEYS.indices.toList() else listOf(Strokes.KEYS.indexOf(f).takeIf { it >= 0 } ?: return emptySequence())
-            bucketIds = bucketIds.flatMap { b -> strokes.map { b + it * unit } }
-            unit *= Strokes.KEYS.length
-        }
-        val most = if (parts.any { it.firstOrNull() == StrokeKeys.WILDCARD }) MAX_LOOKED_ANY else MAX_LOOKED
+        val b = buckets
+        val few = fewFirst(parts[0])
+        val ranges = if (few != null) few.map { c -> firstRange(b.byFirst, n, c) } else bucketRanges(b, parts) ?: return emptySequence()
+        val ids = if (few != null) b.byFirst else b.ids
+        val most = if (few == null && parts.any { it.isEmpty() || it[0] == StrokeKeys.WILDCARD }) MAX_LOOKED_ANY else MAX_LOOKED
         return sequence {
-            val b = buckets
-            val queue = PriorityQueue<IntArray>(compareByDescending { score(b.ids[it[1]]) })
-            for (id in bucketIds) if (b.start[id] < b.start[id + 1]) queue += intArrayOf(id, b.start[id])
+            val queue = PriorityQueue<IntArray>(compareByDescending { score(ids[it[0]]) })
+            for (r in ranges) if (r.first <= r.last) queue += intArrayOf(r.first, r.last)
             val seen = HashSet<Int>()
             var looked = 0
             while (queue.isNotEmpty() && looked < most) {
                 val cursor = queue.poll()
-                val word = b.ids[cursor[1]]
-                if (++cursor[1] < b.start[cursor[0] + 1]) queue += cursor
+                val word = ids[cursor[0]]
+                if (++cursor[0] <= cursor[1]) queue += cursor
                 looked++
-                if (word in seen) continue
-                val t = text(word)
-                if (matches(t, parts) && seen.add(word)) yield(t)
+                if (matches(word, parts) && seen.add(word)) yield(text(word))
             }
         }
     }
+
+    // the characters [part] starts where few: each a run of its words, walked alone
+    private fun fewFirst(part: String): CharArray? {
+        if (part.isEmpty() || StrokeKeys.WILDCARD in part) return null
+        val t = strokes.table
+        val range = t.prefixRange(part)
+        if (range.isEmpty() || range.last - range.first >= FEW_ENTRIES) return null
+        return range.mapTo(LinkedHashSet()) { t.textChar(it, 0) }.toCharArray()
+    }
+
+    // the words of [n] characters, the first [c]: [byFirst] sorts by length, then first character
+    private fun firstRange(byFirst: IntArray, n: Int, c: Char): IntRange {
+        fun before(id: Int) = length(id) < n || length(id) == n && charAt(id, 0) < c
+        fun atOrBefore(id: Int) = length(id) < n || length(id) == n && charAt(id, 0) <= c
+        return lowest(byFirst) { !before(it) } until lowest(byFirst) { !atOrBefore(it) }
+    }
+
+    private inline fun lowest(ids: IntArray, past: (Int) -> Boolean): Int {
+        var lo = 0
+        var hi = ids.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (past(ids[mid])) hi = mid else lo = mid + 1
+        }
+        return lo
+    }
+
+    private fun bucketRanges(b: Buckets, parts: List<String>): List<IntRange>? {
+        var bucketIds = listOf(BASE[parts.size])
+        var unit = 1
+        for (p in parts) {
+            val f = p.firstOrNull()
+            val strokes = if (f == null || f == StrokeKeys.WILDCARD) Strokes.KEYS.indices.toList() else listOf(Strokes.KEYS.indexOf(f).takeIf { it >= 0 } ?: return null)
+            bucketIds = bucketIds.flatMap { id -> strokes.map { id + it * unit } }
+            unit *= Strokes.KEYS.length
+        }
+        return bucketIds.map { b.start[it] until b.start[it + 1] }
+    }
+
+    private fun matches(id: Int, parts: List<String>): Boolean =
+        length(id) == parts.size && parts.indices.all { i -> parts[i].isEmpty() || strokes.matches(charAt(id, i), parts[i], StrokeKeys.WILDCARD) }
 
     /** Whether [word]'s characters start with [parts] in turn, as [find] has it: for the user's own words. */
     fun matches(word: String, parts: List<String>): Boolean =
@@ -210,10 +281,18 @@ class StrokeWords(
         private val BASE = intArrayOf(0, 0, 0, 25, 150)
         private const val BUCKETS = 775
 
+        private const val CHARS = Char.MAX_VALUE.code + 1
+
+        // a word's buckets at most: each of four characters starting all five ways
+        private const val MOST_BUCKETS = 625
+
+        // a first part matching fewer table entries than this (a whole character, mostly) walks its characters' words
+        private const val FEW_ENTRIES = 512
+
         /** Past this many words looked at, no more are found: a rare pattern in a big bucket. */
         const val MAX_LOOKED = 40_000
 
-        /** As [MAX_LOOKED] where a part starts with `*`: five buckets for it, so a pattern matching few walks them all (tens of ms). */
+        /** As [MAX_LOOKED] where a part is empty or starts with `*`: five buckets for it, so a pattern matching few walks them all (tens of ms). */
         const val MAX_LOOKED_ANY = 5_000
     }
 }

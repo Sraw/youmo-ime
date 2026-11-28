@@ -71,4 +71,15 @@ class StrokeIndexTest {
         assertTrue(words.matches("人心", listOf("pn", "n")))
         assertTrue(!words.matches("人心", listOf("pn")))
     }
+
+    @Test
+    fun `a first part few characters start walks their words, as the buckets find them`() {
+        val words = strokeWords()
+        assertEquals(listOf("中国"), words.find(listOf("szhs", "")).toList())
+        // a wildcard inside: the buckets
+        assertEquals(listOf("中国"), words.find(listOf("szh*", "")).toList())
+        assertEquals(listOf("人口", "人心"), words.find(listOf("pn", "")).toList())
+        assertEquals(words.find(listOf("pn", "")).toList(), words.find(listOf("p*", "")).toList())
+        assertEquals(listOf("人心"), words.find(listOf("pn", "nz")).toList())
+    }
 }

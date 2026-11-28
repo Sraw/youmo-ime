@@ -5,7 +5,10 @@
 package org.fcitx.fcitx5.android.engine.stroke
 
 import org.fcitx.fcitx5.android.engine.data.CodeTable
+import org.fcitx.fcitx5.android.engine.data.syl
+import org.fcitx.fcitx5.android.engine.learn.Learner
 import org.fcitx.fcitx5.android.engine.session.Action
+import org.fcitx.fcitx5.android.engine.user.UserModel
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.lang.management.ManagementFactory
@@ -14,7 +17,10 @@ import java.util.Locale
 import kotlin.math.log10
 import kotlin.random.Random
 
-/** 笔画 over a table the size of rime-stroke's: what a key allocates where the index helps least (a first stroke, `*` past what is expanded, a word), its time printed. */
+/**
+ * 笔画 over a table the size of rime-stroke's and [OWN] words of the user's: what a key allocates where the index helps
+ * least (a first stroke, `*` past what is expanded, a word, 分词 right after a whole character), its time printed.
+ */
 class StrokeSessionPerfTest {
 
     private val random = Random(SEED)
@@ -40,11 +46,21 @@ class StrokeSessionPerfTest {
 
     private val words = List(WORDS) { String(CharArray(2 + random.nextInt(3)) { chars[random.nextInt(minOf(CHARS, COMMON))] }) }
 
+    private val learner = Learner(strokeData).apply {
+        repeat(OWN) {
+            val w = String(CharArray(2 + random.nextInt(3)) { chars[random.nextInt(COMMON)] })
+            model.own(UserModel.Entry(w, syl(*Array(w.length) { "a" })))
+        }
+    }
+
     private val session = StrokeSession(
         StrokeIndex(strokes),
-        StrokeWords(strokes, words.size, words::get) { -2f - log10(1f + it) },
-        strokeLanguage(),
+        StrokeWords(strokes, words.size, words::get, { -2f - log10(1f + it) }),
+        strokeLanguage(learner),
     )
+
+    // a common character's strokes, whole, then 分词: the word walk with the most to look through
+    private val whole = (0 until 5).map { strokes.ordersOf(chars[it * 7]).first() + StrokeKeys.SEPARATOR }
 
     private val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
 
@@ -58,7 +74,7 @@ class StrokeSessionPerfTest {
 
     @Test
     fun aKeyAllocatesLittleEvenForAFirstStrokeOrWildcards() {
-        for (keys in listOf("h", "n", "h*", "h*z", "h**zz", "h****z", "hs*pn", "h'h", "hs'hs", "h'*z", "h'**zz", "h'*'p")) {
+        for (keys in listOf("h", "n", "h*", "h*z", "h**zz", "h****z", "hs*pn", "h'h", "hs'hs", "h'*z", "h'**zz", "h'*'p", "h'", "hs'") + whole) {
             var most = 0L
             val micros = ArrayList<Long>()
             repeat(TIMES + 1) { n ->
@@ -88,6 +104,7 @@ class StrokeSessionPerfTest {
         const val MAX_STROKES = 20
         const val TIMES = 20
         const val NANOS_PER_MICRO = 1000L
-        const val KEY_BYTES = 8L * 1024 * 1024
+        const val OWN = 10_000
+        const val KEY_BYTES = 2L * 1024 * 1024
     }
 }

@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Choice
 import org.fcitx.fcitx5.android.engine.session.Offer
 import org.fcitx.fcitx5.android.engine.session.Snapshot
+import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -122,6 +123,24 @@ class KeyRouterCodesTest {
                 assertTrue(log.toString(), log.none { it is HostEvent.Commit || it is HostEvent.Key })
                 assertEquals(im, if (told) listOf(im to stroke) else emptyList(), host.events.filter { it.second == stroke })
             }
+        }
+    }
+
+    // 笔画's keys reach 笔画 alone, never the app: any other input method (a switch not yet caught up) has them swallowed
+    @Test
+    fun aStrokeKeyIsStrokesToReadAndNeverTyped() {
+        val keys = StrokeKeys.CHARS.map { Keyboard.strokeInputKey(it) }
+        for (im in listOf(InputMethodCatalog.STROKE, InputMethodCatalog.PINYIN, InputMethodCatalog.WUBI, InputMethodCatalog.ENGLISH)) {
+            val host = Host(fails = false)
+            val core = core(host)
+            core.setInputMethods(listOf(InputMethodCatalog.PINYIN, im))
+            core.setCurrentInputMethod(im)
+            val log = core.log()
+            host.events.clear()
+            for (k in keys) assertTrue(core.sendKey(Key(KeySyms.fromUnicode(k)), virtual = true))
+            assertTrue(log.toString(), log.none { it is HostEvent.Commit || it is HostEvent.Key })
+            val told = host.events.filter { it.second in Keyboard.STROKE_KEYS }
+            assertEquals(im, if (im == InputMethodCatalog.STROKE) keys.map { im to it } else emptyList(), told)
         }
     }
 

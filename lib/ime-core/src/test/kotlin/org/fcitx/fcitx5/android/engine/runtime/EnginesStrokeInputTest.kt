@@ -31,9 +31,42 @@ class EnginesStrokeInputTest : EnginesFixture() {
     private fun Engines.mine() = userWords().map { it.text }
 
     @Test
-    fun theStrokesAreMadeAheadOfTheFirstKey() {
-        ready(STROKE).use {
+    fun theStrokesAreMadeAheadOfTheFirstKeyAndLetGoForAnotherInputMethod() {
+        ready(STROKE).use { e ->
             assertTrue(loaded.toString(), InputMethodCatalog.STROKE_DATA in loaded)
+            assertTrue(e.assets.strokeIndex()!!.warmed)
+            assertTrue(e.assets.strokeWords()!!.built)
+            e.type(STROKE, "zp")
+            e.context(PINYIN, "")
+            assertFalse(e.assets.strokesHeld)
+            // made again on the way back, before a key
+            e.context(STROKE, "")
+            assertTrue(e.assets.strokeIndex()!!.warmed)
+            assertTrue(e.assets.strokeWords()!!.built)
+            assertEquals("好", e.type(STROKE, "zphzsh").candidates[0])
+        }
+    }
+
+    @Test
+    fun aHardwareKeyboardTypesStrokesAndTheWildcardAndSplitOnlyWhileTyping() {
+        ready(STROKE).use { e ->
+            fun hard(c: Char) = e.onEvent(STROKE, EngineEvent.HARD_CHAR, c.code)
+            // idle ' and * are the app's to type
+            assertFalse(hard('\'').handled)
+            assertFalse(hard('*').handled)
+            hard('z')
+            hard('p')
+            assertEquals("乛丿＊", hard('*').preedit)
+            assertEquals("乛丿＊'", hard('\'').preedit)
+            // Enter puts in the strokes as shown
+            assertEquals("乛丿＊'", e.onEvent(STROKE, EngineEvent.ENTER, 0).commit)
+            hard('p')
+            assertEquals("", e.onEvent(STROKE, EngineEvent.ESCAPE, 0).preedit)
+            // a letter no stroke: the first candidate in, the letter the app's
+            "zphzsh".forEach(::hard)
+            val ended = hard('a')
+            assertEquals("好", ended.commit)
+            assertFalse(ended.handled)
         }
     }
 
