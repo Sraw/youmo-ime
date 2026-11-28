@@ -410,7 +410,7 @@ class Engines(
     /** Nothing picked is learned unless [learning]; [payload] as [Keyboard.onEvent]. */
     fun onEvent(im: String, event: Int, arg: Int, learning: Boolean = true, payload: Action? = null): Snapshot {
         hostThread.check()
-        if (im == PINYIN) syncLatin()
+        if (im in FieldContext.LATIN_IMS) syncLatin()
         // a layout's own-keyboard code with none told: swallowed, nothing changed, never handed back to be typed
         // (the app tells its keyboard first: EngineBridge)
         if (!ownKeys && event == EngineEvent.CHAR && isOwnKeysCode(arg)) {

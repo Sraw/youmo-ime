@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.engine.pinyin
 import org.fcitx.fcitx5.android.engine.data.PinyinDictionary
 import java.util.TreeMap
 
-/** A dictionary's Latin words (iPhone as I'P'H'O'N'E), for [PinyinSegmenter] and [T9Segmenter] to find in typed input; one-letter words left out. */
+/** A dictionary's Latin words (iPhone as I'P'H'O'N'E), for the pinyin and 双拼 segmenters to find in typed input; one-letter words left out. */
 class LatinWords private constructor(private val dictionary: PinyinDictionary, val size: Int) {
 
     /** The length of each 2+-letter word [input] spells from [at]. */
@@ -175,6 +175,30 @@ class LatinWords private constructor(private val dictionary: PinyinDictionary, v
 
         internal const val MAX_KEY_NODES = 100_000
 
+        /** True at each letter of a word [latin] or [userLatin] finds typed in [input]; null for none. */
+        internal fun marked(input: String, latin: LatinWords?, userLatin: UserLatinWords?): BooleanArray? =
+            marks(input) { at, mark ->
+                latin?.forEachAt(input, at) { mark(at, it) }
+                userLatin?.forEachAt(input, at) { mark(at, it) }
+            }
+
+        /** As [marked] for [input] typed on [keys]. */
+        internal fun markedOnKeys(input: String, keys: NineKeyLetters, latin: LatinWords?, userLatin: UserLatinWords?): BooleanArray? =
+            marks(input) { at, mark ->
+                latin?.forEachAtKeys(input, at, keys) { mark(at, it) }
+                userLatin?.forEachAtKeys(input, at, keys) { mark(at, it) }
+            }
+
+        private inline fun marks(input: String, find: (at: Int, mark: (Int, Int) -> Unit) -> Unit): BooleanArray? {
+            var marks: BooleanArray? = null
+            val mark = { at: Int, length: Int ->
+                val m = marks ?: BooleanArray(input.length).also { marks = it }
+                for (i in at until at + length) m[i] = true
+            }
+            for (at in input.indices) find(at, mark)
+            return marks
+        }
+
         fun of(dictionary: PinyinDictionary): LatinWords {
             var size = 0
             fun visit(node: Int, depth: Int) {
@@ -190,7 +214,7 @@ class LatinWords private constructor(private val dictionary: PinyinDictionary, v
     }
 }
 
-/** The user's Latin words (English's learned, lower case) for [PinyinSegmenter] and [T9Segmenter]; small, [set] anew as English learns, read on the setting thread. */
+/** The user's Latin words (English's learned, lower case) for the pinyin and 双拼 segmenters; small, [set] anew as English learns, read on the setting thread. */
 class UserLatinWords {
     private class Node {
         val next = HashMap<Char, Node>(2)
