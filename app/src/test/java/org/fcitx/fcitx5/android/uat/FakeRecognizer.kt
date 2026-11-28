@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.input.voice.VoiceListener
 import org.fcitx.fcitx5.android.input.voice.VoiceLive
 import org.fcitx.fcitx5.android.input.voice.VoicePolishStream
 import org.fcitx.fcitx5.android.input.voice.VoiceSession
+import org.fcitx.fcitx5.android.input.voice.funasr.FunNotice
 
 /**
  * What [said] holds is heard as the talk stops, [held] the tail still being recorded until [release] or a [cut].
@@ -36,6 +37,12 @@ class FakeRecognizer : VoiceSession.Listening {
     private var waiting: ((String?, Boolean) -> Unit)? = null
 
     var finishRaw = false
+
+    /** The enhanced voice's FunTalk.overdue as the session's timer asks it: null, the basic voice's (none). */
+    var overdue: Boolean? = null
+    var overdueAsked = 0
+
+    override fun overdue() = overdue.also { overdueAsked++ }
 
     var polishNotLoaded = false
 
@@ -67,7 +74,12 @@ class FakeRecognizer : VoiceSession.Listening {
 
     private fun live() = live.also { l -> if (!lagging) restarting?.let { l.restart(it.first, it.second) } }
 
-    override fun load() = Unit
+    /** false: the models' read told only by [loading] and [loaded] */
+    var modelsIn = true
+
+    override fun load() {
+        if (modelsIn) Handler(Looper.getMainLooper()).post { loaded() }
+    }
     override fun start() {
         opened++
         live = VoiceLive(polish?.invoke())
@@ -79,11 +91,17 @@ class FakeRecognizer : VoiceSession.Listening {
 
     fun on() = events.ready()
 
+    fun loading() = events.loading()
+
+    fun loaded() = events.loaded()
+
     fun silent() = events.silent()
 
     fun fail(why: VoiceListener.Failure) = events.failed(why)
 
     fun interrupted() = events.interrupted()
+
+    fun notice(n: FunNotice) = events.notice(n)
 
     fun heard(raw: String) = events.heard(live().closed(raw))
 

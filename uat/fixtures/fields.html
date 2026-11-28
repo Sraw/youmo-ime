@@ -37,6 +37,7 @@
 <div id="chatbar">
 <textarea id="chat" enterkeyhint="send"></textarea>
 <button id="send" type="button">发送</button>
+<span id="composing"></span>
 </div>
 <div id="log"></div>
 
@@ -172,6 +173,10 @@
   }
   document.getElementById('send').addEventListener('click', () => { send(); chat.focus(); });
   chat.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+  // a WebView's composing span is not on the accessibility tree: uat.py reads this to press Enter only once none is
+  const composing = document.getElementById('composing');
+  chat.addEventListener('compositionstart', () => { composing.textContent = '组字中'; });
+  chat.addEventListener('compositionend', () => { composing.textContent = ''; });
   // Chrome turns the input method's search action into Enter, which submits a field's form: with no
   // form, nothing happens. Searched as a page does: the field let go, so the keyboard goes
   const search = document.getElementById('search');

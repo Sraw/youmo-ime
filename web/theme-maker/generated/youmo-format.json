@@ -202,7 +202,9 @@
             "restingFps": 8,
             "minSizeDp": 16,
             "maxSizeDp": 64,
-            "offsetDp": 32
+            "offsetDp": 32,
+            "sinkDp": 32,
+            "roomTimes": 4
         }
     },
     "builtinNames": [

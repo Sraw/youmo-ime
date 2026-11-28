@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.scene.pet
 /**
  * Which frame of which state a pet shows, from the kinds of key pressed and the time, which the caller passes: no
  * clock of its own, nothing made per key or frame. A state the pet lacks is never entered; one played through goes
- * back to idle; asleep after [SLEEP_MS] without a key.
+ * back to idle; asleep after [SLEEP_MS] without a key. Lifted (dragged), it plays drag or holds its frame, keys and sleep ignored.
  */
 class PetMachine(pet: Pet) {
     private val sheets: Array<PetState?> = Array(NAMES.size) { pet.states[NAMES[it]] }
@@ -24,6 +24,7 @@ class PetMachine(pet: Pet) {
     // what a wake goes on to
     private var then = IDLE
     private var frozen = 0
+    private var lifted = false
 
     init {
         require(has(IDLE)) { "a pet without idle" }
@@ -43,8 +44,23 @@ class PetMachine(pet: Pet) {
         shown = false
     }
 
+    /** Picked up to be dragged: drag where the pet has it, else the frame it shows held. */
+    fun lift(nowMs: Long) {
+        if (!shown || lifted) return
+        frame(nowMs)
+        lifted = true
+        if (has(DRAG)) enter(DRAG, nowMs)
+    }
+
+    /** Put down: idle from its first frame, asleep [SLEEP_MS] on. */
+    fun drop(nowMs: Long) {
+        if (!lifted) return
+        lifted = false
+        if (shown) shown(nowMs)
+    }
+
     fun on(trigger: PetTrigger, nowMs: Long) {
-        if (!shown) return
+        if (!shown || lifted) return
         advance(nowMs)
         last = nowMs
         val target = trigger.state.ordinal.takeIf { has(it) }
@@ -63,22 +79,26 @@ class PetMachine(pet: Pet) {
 
     /** The state's index times 256 plus the frame's, as [stateOf] and [frameOf] read it. */
     fun frame(nowMs: Long): Int {
-        if (!shown) return frozen
+        if (!shown || lifted && state != DRAG) return frozen
         advance(nowMs)
         val s = sheets[state]!!
-        val f = if (held) s.frames - 1 else ((elapsed(nowMs) * fps[state] / SECOND) % s.frames).toInt()
+        val k = elapsed(nowMs) * fps[state] / SECOND
+        // a drag not looping stays on its last frame till the pet is put down
+        val dragOver = state == DRAG && !s.loop && k >= s.frames
+        val f = if (held || dragOver) s.frames - 1 else (k % s.frames).toInt()
         frozen = (state shl STATE_SHIFT) or f
         return frozen
     }
 
     /** When the frame next changes or the pet falls asleep, whichever is sooner; [NONE] where neither will. */
     fun nextFrameAtMs(nowMs: Long): Long {
-        if (!shown) return NONE
+        if (!shown || lifted && state != DRAG) return NONE
         advance(nowMs)
         val s = sheets[state]!!
-        val turns = !held && (s.frames > 1 || end() != Long.MAX_VALUE)
+        val over = state == DRAG && !s.loop && elapsed(nowMs) * fps[state] / SECOND >= s.frames - 1
+        val turns = !held && !over && (s.frames > 1 || end() != Long.MAX_VALUE)
         val frame = if (turns) boundary(elapsed(nowMs) * fps[state] / SECOND + 1) else Long.MAX_VALUE
-        val sleep = if (has(SLEEP) && state != SLEEP) last + SLEEP_MS else Long.MAX_VALUE
+        val sleep = if (has(SLEEP) && state != SLEEP && !lifted) last + SLEEP_MS else Long.MAX_VALUE
         return minOf(frame, sleep).takeIf { it != Long.MAX_VALUE } ?: NONE
     }
 
@@ -100,7 +120,7 @@ class PetMachine(pet: Pet) {
     private fun end(): Long {
         val s = sheets[state]!!
         val rounds = when {
-            held || state == IDLE -> return Long.MAX_VALUE
+            held || state == IDLE || state == DRAG -> return Long.MAX_VALUE
             state == SLEEP -> if (s.loop) SLEEP_ROUNDS else 1
             state == WAKE || !s.loop -> 1
             else -> return Long.MAX_VALUE
@@ -111,7 +131,7 @@ class PetMachine(pet: Pet) {
     private fun advance(nowMs: Long) {
         while (true) {
             val end = end()
-            val sleepAt = if (has(SLEEP) && state != SLEEP) last + SLEEP_MS else Long.MAX_VALUE
+            val sleepAt = if (has(SLEEP) && state != SLEEP && !lifted) last + SLEEP_MS else Long.MAX_VALUE
             if (sleepAt <= nowMs && sleepAt <= end) {
                 enter(SLEEP, sleepAt)
                 continue
@@ -140,6 +160,7 @@ class PetMachine(pet: Pet) {
         private val IDLE = PetState.Name.IDLE.ordinal
         private val SLEEP = PetState.Name.SLEEP.ordinal
         private val WAKE = PetState.Name.WAKE.ordinal
+        private val DRAG = PetState.Name.DRAG.ordinal
 
         fun stateOf(frame: Int): PetState.Name = NAMES[frame ushr STATE_SHIFT]
 

@@ -34,7 +34,7 @@ object EngineNotices {
     fun failed(@StringRes id: Int) = post(steady = true) { appContext.getString(id) }
 
     /** A failure seen even if no key is typed: if no keyboard shows at host start, said when one next does. */
-    fun failedUntilSeen(@StringRes id: Int) = post(steady = true, unsaid = untilSeen(id, steady = true)) { appContext.getString(id) }
+    fun failedUntilSeen(@StringRes id: Int, vararg args: Any) = post(steady = true, unsaid = untilSeen(id, steady = true)) { appContext.getString(id, *args) }
 
     /**
      * One-time news, not a failure: no toast, which would come before the keyboard it is about. [seen] runs on main
@@ -54,8 +54,8 @@ object EngineNotices {
     private val saidOnce: MutableSet<Int> = ConcurrentHashMap.newKeySet()
 
     /** [failedUntilSeen], once a process: for what several places may each find. */
-    fun failedOnce(@StringRes id: Int) {
-        if (saidOnce.add(id)) failedUntilSeen(id)
+    fun failedOnce(@StringRes id: Int, vararg args: Any) {
+        if (saidOnce.add(id)) failedUntilSeen(id, *args)
     }
 
     /** [toldUntilSeen], once a process: news that may be found again and again. */

@@ -20,6 +20,7 @@ object VoiceEnd {
 
     /** 语音输入 → 句末句号; a one-line field ends as [AUTO] has it whichever. */
     enum class Mode {
+        /** By the field, and a short reply or a number alone ends with no 「。」 ([unended]). */
         AUTO,
 
         /** As said, in a chat too. */
@@ -49,11 +50,29 @@ object VoiceEnd {
     private const val CLOSING = VoiceMarks.CLOSING
     private const val ALL = VoiceMarks.ENDING
 
-    fun apply(text: String, field: Field, mode: Mode): String = when {
+    /** [whole]: [text] is all the talk typed; false when its start went in as it was said, so it is the end of something longer. */
+    fun apply(text: String, field: Field, mode: Mode, whole: Boolean = true): String = when {
         field == Field.LINE -> text.trimEnd { it in ALL || it.isWhitespace() }
         mode == Mode.KEEP -> text
-        field == Field.CHAT || mode == Mode.DROP -> dropClosing(text)
+        mode == Mode.DROP -> dropClosing(text)
+        field == Field.CHAT -> dropClosing(text).let { if (whole) unended(it) else it }
+        whole -> unended(text)
         else -> text
+    }
+
+    // a short reply or a number alone is not a sentence: 好的 and 2026, not 好的。 and 2026。
+    private const val UNENDED = "。；"
+    private const val SHORT = 5
+    private const val INNER_STOPS = "。！？；!?"
+
+    /** [text] without the 。 or ； ending it when it is one sentence of [SHORT] characters or fewer, or digits only. */
+    fun unended(text: String): String {
+        val end = text.trimEnd { it in UNENDED || it.isWhitespace() }
+        if (end.length == text.trimEnd().length) return text
+        // 「好的。我来了。」 is two sentences, not a short reply: its end kept as its inner one is
+        if (end.any { it in INNER_STOPS }) return text
+        val said = end.codePoints().filter(Character::isLetterOrDigit).toArray()
+        return if (said.size <= SHORT || said.all { it in '0'.code..'9'.code || it in '０'.code..'９'.code }) end else text
     }
 
     // as said where nothing is dropped, its spaces too

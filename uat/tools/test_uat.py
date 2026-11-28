@@ -556,6 +556,8 @@ class JvmTest(unittest.TestCase):
         self.assertEqual({"text": "v1", "voice": "missing"}, uat.packs_state(d))
         d.sh.return_value = "Result: Bundle[{text=needs-update:v1, voice=v2}]\n"
         self.assertEqual({"text": "needs-update:v1", "voice": "v2"}, uat.packs_state(d))
+        d.sh.return_value = "Result: Bundle[{text=v1, voice=v1:fun}]\n"
+        self.assertEqual({"text": "v1", "voice": "v1:fun"}, uat.packs_state(d))
 
     def test_the_packs_a_run_imports_are_the_newest_the_build_listed(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(uat, "PACKS", tmp):
@@ -569,6 +571,23 @@ class JvmTest(unittest.TestCase):
             self.assertEqual(["text"], list(uat.pack_files(voice=False)))
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(uat, "PACKS", tmp), self.assertRaises(SystemExit):
             uat.pack_files()
+
+    # the two voice packs share app/build/packs: the newer enhanced one is not taken for the basic one
+    def test_the_enhanced_voice_pack_fills_the_voice_slot_only_when_asked(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(uat, "PACKS", tmp):
+            for pid, v, t in (("text", 1, 1), ("voice", 2, 1), ("voice-fun", 1, 2)):
+                with open(os.path.join(tmp, f"youmo-{pid}-v{v}.json"), "w") as f:
+                    json.dump({"pack": pid, "version": v, "file": f"youmo-{pid}-v{v}.youmopack"}, f)
+                os.utime(os.path.join(tmp, f"youmo-{pid}-v{v}.json"), (t, t))
+            self.assertTrue(uat.pack_files()["voice"][0].endswith("youmo-voice-v2.youmopack"))
+            files = uat.pack_files(voice_fun=True)
+            self.assertEqual(["text", "voice"], list(files))
+            self.assertEqual(1, files["voice"][1])
+            self.assertTrue(files["voice"][0].endswith("youmo-voice-fun-v1.youmopack"))
+            os.remove(os.path.join(tmp, "youmo-voice-fun-v1.json"))
+            with self.assertRaises(SystemExit) as e:
+                uat.pack_files(voice_fun=True)
+            self.assertIn("packVoiceFunPack", str(e.exception.code))
 
     def test_an_empty_failure_message_is_no_message(self):
         self.write("e/TEST-org.x.A.xml", '<testsuite><testcase name="a" classname="org.x.A"><failure message=""/></testcase></testsuite>')
@@ -686,6 +705,29 @@ class JvmTest(unittest.TestCase):
         self.assertEqual((uat.Elsewhere, "voice"), (state, uat.place(c.needs)))
         self.assertTrue(why.startswith(uat.ELSEWHERE["voice"]), why)
         self.assertIsNone(c.unmet(SimpleNamespace(voice=True)))
+
+    def test_the_enhanced_packs_cases_run_only_with_it_and_the_basic_packs_not_with_it(self):
+        fun, basic = case("VO-60", "voicefun:x"), case("VO-02", "voice:x")
+        with_fun, with_basic = SimpleNamespace(voice=False, voice_fun=True), SimpleNamespace(voice=True, voice_fun=False)
+        self.assertEqual("voicefun", uat.place(fun.needs))
+        self.assertIsNone(fun.unmet(with_fun))
+        state, why = fun.unmet(with_basic)
+        self.assertEqual(uat.Elsewhere, state)
+        self.assertIn("--voice-fun", why)
+        state, why = basic.unmet(with_fun)
+        self.assertEqual(uat.Elsewhere, state)
+        self.assertIn("增强语音包", why)
+        self.assertIsNone(basic.unmet(with_basic))
+
+    def test_a_device_with_the_enhanced_pack_is_not_one_with_the_basic(self):
+        was = uat.BUILD
+        uat.BUILD = "debug"
+        try:
+            d = uat.Device("5556", voice=True, voice_fun=True)
+            self.assertEqual((False, True), (d.voice, d.voice_fun))
+            self.assertEqual((True, False), (uat.Device("5556").voice, uat.Device("5556").voice_fun))
+        finally:
+            uat.BUILD = was
 
     def test_sdk_versions_sort_as_numbers_a_pre_release_before_its_release(self):
         self.assertEqual("36.1.0", max(["9.0.0", "36.1.0", "36.0.0"], key=uat.version_key))
@@ -1084,6 +1126,21 @@ class ClearAndPacksTest(unittest.TestCase):
                 mock.patch.object(uat.subprocess, "run") as run:
             uat.import_packs(d, voice=False)
         run.assert_not_called()
+
+    def test_the_basic_voice_pack_of_the_same_version_is_not_taken_for_the_enhanced_one(self):
+        sha = uat.file_sha256(__file__)
+        ok = SimpleNamespace(returncode=0, stdout="", stderr="")
+        for state, copies in (("v1", 1), ("v1:fun", 0)):
+            with self.subTest(state):
+                d = self.device(lambda cmd: f"{sha} g1-1\n" if cmd.startswith("cat ")
+                                else "g1-1\n" if cmd.startswith("run-as ")
+                                else "Result: Bundle[{result=imported:voice:v1}]" if "--method import" in cmd
+                                else "Result: Bundle[{voice=%s}]" % state)
+                with mock.patch.object(uat, "BUILD", "debug"), \
+                        mock.patch.object(uat, "pack_files", return_value={"voice": (__file__, 1)}), \
+                        mock.patch.object(uat.subprocess, "run", return_value=ok) as run:
+                    uat.import_packs(d, voice_fun=True)
+                self.assertEqual(copies, run.call_count)
 
     def test_a_pack_imported_by_hand_since_the_mark_is_imported_again(self):
         # another file of the same version was imported since (a new generation); kept, the run would test that pack

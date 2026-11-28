@@ -6,6 +6,7 @@
 package org.fcitx.fcitx5.android.input.candidates.horizontal
 
 import android.annotation.SuppressLint
+import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.CallSuper
 import androidx.recyclerview.widget.RecyclerView
@@ -57,9 +58,25 @@ open class HorizontalCandidateViewAdapter(val theme: Theme, val bar: BarLook) :
 
     override fun getItemId(position: Int) = candidates.getOrNull(position).hashCode().toLong()
 
+    // one-handed or floating, the bar narrower or wider: the long ones cut anew without waiting for a key
+    private val resized = View.OnLayoutChangeListener { v, left, _, right, _, oldLeft, _, oldRight, _ ->
+        if (right - left != oldRight - oldLeft) v.post { notifyItemRangeChanged(0, itemCount) }
+    }
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        super.onAttachedToRecyclerView(recyclerView)
+        recyclerView.addOnLayoutChangeListener(resized)
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        recyclerView.removeOnLayoutChangeListener(resized)
+        super.onDetachedFromRecyclerView(recyclerView)
+    }
+
     @CallSuper
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CandidateViewHolder {
         val ui = CandidateItemUi(parent.context, theme, bar)
+        ui.barWidth = { parent.width.takeIf { it > 0 } ?: parent.resources.displayMetrics.widthPixels }
         ui.root.apply {
             minimumWidth = dp(CandidateSpacing.TOUCH_FLOOR_DP)
             SceneBar.padding(context, ui.bar).let { (left, right) -> setPadding(left, 0, right, 0) }

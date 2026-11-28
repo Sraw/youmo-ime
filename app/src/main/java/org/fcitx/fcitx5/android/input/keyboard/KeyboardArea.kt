@@ -123,18 +123,31 @@ object KeyboardArea {
     /**
      * Gestures: the frame's height (48 dp: the IME window gets the bar's own window with its switcher and
      * hide buttons, not the 24 dp strip apps are told of; measured on API 34). Three buttons: theirs at
-     * the bottom, none at a side.
+     * the bottom, none at a side. From API 30 never less than measured ([navBelow]).
      */
     private fun imeNav(ctx: Context, shortSidePx: Int, density: Float): (Boolean) -> Int {
         val res = Resources.getSystem()
         val shown = res.getIdentifier("config_showNavigationBar", "bool", "android").takeIf { it != 0 }?.let(res::getBoolean) != false
-        if (!shown) return { 0 }
-        if (Settings.Secure.getInt(ctx.contentResolver, NAVIGATION_MODE, 0) == GESTURES) {
-            val frame = ctx.navbarFrameHeight()
-            return { frame }
+        val guess: (Boolean) -> Int = when {
+            !shown -> { _ -> 0 }
+            Settings.Secure.getInt(ctx.contentResolver, NAVIGATION_MODE, 0) == GESTURES -> ctx.navbarFrameHeight().let { frame -> { _ -> frame } }
+            else -> { landscape -> NavBar.of(landscape, shortSidePx, density).bottom }
         }
-        return { landscape -> NavBar.of(landscape, shortSidePx, density).bottom }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return guess
+        val m = ctx.windowManager.maximumWindowMetrics
+        val bottom = m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom
+        return navBelow(guess, m.bounds.width() > m.bounds.height(), bottom)
     }
+
+    /**
+     * The bar under the keyboard held [nowLandscape]: the measured [bottom] where the resources' [guess] is less.
+     * The emulator's bar is there with config_showNavigationBar false, and a display landscape at rest keeps it
+     * at the bottom turned; a first frame too tall for the room then left a WebView no height, and it dropped
+     * its focus with the keyboard still up.
+     */
+    @VisibleForTesting
+    internal fun navBelow(guess: (Boolean) -> Int, nowLandscape: Boolean, bottom: Int): (Boolean) -> Int =
+        { landscape -> if (landscape == nowLandscape) maxOf(guess(landscape), bottom) else guess(landscape) }
 
     fun landscape(ctx: Context): Boolean = ctx.resources.configuration.let {
         ScreenShape.landscape(it.orientation == Configuration.ORIENTATION_LANDSCAPE, it.screenWidthDp)

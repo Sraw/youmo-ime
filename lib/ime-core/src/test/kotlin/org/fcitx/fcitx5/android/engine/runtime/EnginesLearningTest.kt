@@ -239,6 +239,19 @@ class EnginesLearningTest : EnginesFixture() {
         engines.close()
     }
 
+    // what the user wrote of their own goes to the developers as its length alone
+    @Test
+    fun aReportSaysASentenceOfTheUsersByItsLength() {
+        val engines = engines()
+        assertTrue(engines.addWord("你好你好你好", "ni hao ni hao ni hao"))
+        engines.type(InputMethodCatalog.PINYIN, "nihaoni")
+        val at = engines.texts().indexOf("你好你好你好")
+        assertTrue("${engines.texts()}", at > 0)
+        val report = (engines.op(LearningOp.Report(at, "你好你好你好")) as LearningResult.Text).text
+        assertTrue(report, "${at + 1} （长句 6 字）" in report && "你好你好你好" !in report)
+        engines.close()
+    }
+
     @Test
     fun aPredictionTurnedOffIsNotOfferedAfterThatWord() {
         val engines = engines()

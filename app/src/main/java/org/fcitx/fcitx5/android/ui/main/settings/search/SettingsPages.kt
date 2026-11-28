@@ -22,6 +22,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.RareCharsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.ToolbarButtonsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.UserWordsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.VoiceWritingFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.BackupFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.ClipboardSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.HardwareKeyboardFragment
@@ -103,6 +104,10 @@ object SettingsPages {
         SettingsRoute.ToolbarButtons::class.java to Source.Hand(
             SettingsRoute.ToolbarButtons, R.string.toolbar_buttons, ToolbarButtonsFragment, under = listOf(R.string.virtual_keyboard),
             summary = R.string.toolbar_buttons_summary,
+        ),
+        SettingsRoute.VoiceWriting::class.java to Source.Hand(
+            SettingsRoute.VoiceWriting, R.string.voice_writing, VoiceWritingFragment, under = listOf(R.string.virtual_keyboard),
+            summary = R.string.voice_writing_summary,
         ),
         SettingsRoute.SoundAndVibration::class.java to Source.Managed(SettingsRoute.SoundAndVibration, R.string.section_sound_and_vibration, { SoundSettingsFragment.build(it) }),
         SettingsRoute.Clipboard::class.java to Source.Managed(SettingsRoute.Clipboard, R.string.clipboard_and_emoji, { ClipboardSettingsFragment.build(it) }),

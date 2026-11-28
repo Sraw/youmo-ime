@@ -3,7 +3,7 @@ the debug build's clip microphone, VoiceClipProvider, that uat.py's Device.say w
 v1.1-zh through sherpa-onnx (the models of ~/voice-eval, VOICE_EVAL to move it), each checked by the
 X-ASR model of the same place so a clip that the recognizer cannot follow is not taken for the app's
 fault. A cough is filtered noise; `room` 3 s of pink noise at some -60 dBFS, `room-long` 10 s of it (VO-09:
-digital silence shows no gain). `<name>-q44` is the clip 44 dB down, speech said softly (VO-24),
+digital silence shows no gain), `noise-throat` a throat cleared (FSD50K, VO-09, VO-73). `<name>-q44` is the clip 44 dB down, speech said softly (VO-24),
 `<name>-q44-room` the same in a room noise of its own length (VO-32). The room clips fade in and out
 over 50 ms. Out:
 dev/uat-out/voice-clips/<name>.wav, 16 kHz mono, and beside each spoken one <name>.json, where its
@@ -52,6 +52,10 @@ PHRASES = {   # name: (what Kokoro is given, what X-ASR alone should hear, None:
     # VO-19..21: a name the recognizer alone hears as 王小明 or the like
     "wangxiaoming": ("汪小明", None),
     "wangmingtian": ("汪小明明天来", None),
+    # VO-71, VO-72: 语音写法's units after a number, 克拉 kept, and a rule of the user's
+    "yao": ("这个药每次吃五十毫克", "这个药每次吃五十毫克"),
+    "kela": ("买了五克拉的钻石", "买了五克拉的钻石"),
+    "weixin": ("发微信给我", "发微信给我"),
 }
 # said by an English voice of the same Kokoro (VO-33: a lone English word at a normal level)
 ENGLISH = {"ok": ("OK", "ok")}
@@ -114,6 +118,27 @@ def fade(s, ms=50):
     return s
 
 
+def throat():
+    """A throat cleared, its 3rd loudest window at -30 dBFS, 0.5 s of silence each side (voice-eval's sets/noise
+    cough-240276: freesound 240276 "throat clearing.wav" by kgatto, CC BY 3.0). The recognizer writes 「咳咳咳咳咳咳」
+    of it at any level, the emulator's twice in 2 (a bus's noise from DEMAND, written 「牛奶」 on the host, came out
+    as nothing there), and silero v5 at min speech 0.16 s hears no speech in it: VoiceQuiet drops it.
+    None without voice-eval's sets"""
+    path = f"{EVAL}/sets/noise/cough-240276.wav"
+    if not os.path.exists(path):
+        return None
+    a, rate = sf.read(path, dtype="float32")
+    if a.ndim > 1:
+        a = a.mean(1)
+    if rate != RATE:
+        a = resample_poly(a, RATE, rate).astype(np.float32)
+    f = a[:len(a) // 512 * 512].reshape(-1, 512).astype(np.float64)
+    third = np.sort(10 * np.log10((f ** 2).mean(1) + 1e-12))[-3]
+    s = a * np.float32(10 ** ((-30 - third) / 20))
+    pad = np.zeros(RATE // 2, np.float32)
+    return np.clip(np.concatenate([pad, s, pad]), -1, 1)
+
+
 def cough():
     rng = np.random.default_rng(7)
     n = int(0.35 * RATE)
@@ -156,6 +181,14 @@ def main():
     # VO-09: playing all through a hold, lifted while it plays (VoiceQuiet judges the room itself)
     sf.write(f"{OUT}/room-long.wav", fade(room(10 * RATE)), RATE)
     print("room.wav: pink noise, -60 dBFS")
+    loud = throat()
+    if loud is None:
+        print(f"no {EVAL}/sets/noise: noise-throat.wav not made (VO-09, VO-73)")
+        bad += 1
+    else:
+        # VO-09's second hold and VO-73: a loud noise the recognizer makes words of, typed only were silero to hear speech
+        sf.write(f"{OUT}/noise-throat.wav", loud, RATE)
+        print("noise-throat.wav: a throat cleared, -30 dBFS")
     sys.exit(1 if bad else 0)
 
 

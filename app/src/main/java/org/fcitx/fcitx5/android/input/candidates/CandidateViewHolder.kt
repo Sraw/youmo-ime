@@ -24,7 +24,7 @@ class CandidateViewHolder(val ui: CandidateItemUi) : RecyclerView.ViewHolder(ui.
         val moved = this.first != first || ui.bar.labelStyle != null && idx != newIndex
         idx = newIndex
         this.first = first
-        if (candidate != newCandidate || moved) {
+        if (candidate != newCandidate || moved || ui.resized()) {
             candidate = newCandidate
             ui.updateCandidate(newCandidate, newIndex, first)
         }

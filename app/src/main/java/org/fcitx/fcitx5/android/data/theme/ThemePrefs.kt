@@ -160,7 +160,7 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
     )
 
     // a theme's own fill on the first candidate is drawn either way: this is the app's block where it sets none
-    val candidateFirstBlock = switch(R.string.candidate_first_block, "candidate_first_block", true, summary = R.string.candidate_first_block_summary)
+    val candidateFirstBlock = switch(R.string.candidate_first_block, "candidate_first_block", false, summary = R.string.candidate_first_block_summary)
 
     /** Unstored means the shape's default by its width, so only the user, the toggles and the migration write one. */
     val keyboardStylePortrait = StyleKey(sharedPreferences, "keyboard_style_portrait").apply { register() }
@@ -200,6 +200,9 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
 
     // keys keep their height unless the app's 120 dp binds (KeyboardHeightCap)
     val alwaysShowHandle = switch(R.string.always_show_floating_handle, "always_show_floating_handle", false)
+
+    // a theme's pet place="above" stands over the app; off, at the bar's end. The input view is made anew
+    val petAbove = switch(R.string.pet_above, "pet_above", true, summary = R.string.pet_above_summary)
 
     init {
         section(R.string.section_key_style)

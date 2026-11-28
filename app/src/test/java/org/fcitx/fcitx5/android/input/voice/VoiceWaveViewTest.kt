@@ -100,6 +100,38 @@ class VoiceWaveViewTest {
         assertEquals(Duration.ZERO, shadowOf(Looper.getMainLooper()).nextScheduledTaskTime)
     }
 
+    @Test
+    @Uat("VO-65")
+    fun loadingThePulseRunsTillTheModelsAreIn() {
+        val wave = shown()
+        wave.active = true
+        wave.level(0f)
+        wave.loading = true
+        idle(500)
+        val from = wave.redraws
+        idle(1000)
+        val second = wave.redraws - from
+        assertTrue("$second redraws in a second", second in 10..40)
+        wave.loading = false
+        idle(500)
+        val quiet = wave.redraws
+        idle(1000)
+        assertEquals(quiet, wave.redraws)
+    }
+
+    @Test
+    @Uat("VO-65")
+    fun loadingWithoutAnimationsThePulseStandsStill() {
+        val wave = shown()
+        wave.still = true
+        wave.loading = true
+        idle(500)
+        val drawn = wave.redraws
+        idle(1000)
+        assertEquals(drawn, wave.redraws)
+        assertTrue(shadowOf(Looper.getMainLooper()).isIdle)
+    }
+
     private companion object {
         const val FRAME_MS = 16L
         const val WIDTH = 286
