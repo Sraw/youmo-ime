@@ -26,7 +26,7 @@ class FunPaceTest {
     }
 
     @Test
-    fun `the target stretches with the interval on a phone too slow for two seconds`() {
+    fun `on a phone too slow for two seconds the target is the tick at full speed, the interval stretched for it`() {
         val stored = FunCalibration.State(800.0, 100.0, 50.0, 3)
         val sim = FunSim(calibration = stored, tickCost = { s, _ -> (800 + 100 * s).toLong() }).apply { adpf = true }
             .speech(7.5).silence(2.0).run()
@@ -34,8 +34,31 @@ class FunPaceTest {
         assertTrue(drafts.isNotEmpty())
         val t = sim.timing!!
         assertTrue(t.intervalMaxMs > 2000)
-        assertEquals((0.4 * t.intervalMaxMs).toLong(), drafts.max())
+        assertTrue(drafts.max() > 0.4 * t.intervalMaxMs)
+        assertEquals(0.45 * t.intervalMaxMs, drafts.max().toDouble(), 2.0)
         assertEquals(drafts.max(), t.tickTargetMs)
+    }
+
+    @Test
+    fun `a tick after a part's end is given less, what that end took of the time`() {
+        val sim = FunSim(FunSim.APART, tickCost = { _, _ -> 300 }, wholeCost = { 50 }).apply { adpf = true }
+            .speech(3.0).silence(2.0).speech(3.0).silence(2.0).run()
+        val drafts = sim.kinds('t').map { it.pace!!.second }
+        assertEquals(800L, drafts.first())
+        assertEquals(((0.4 - 300.0 / 30_000) * 2000).toLong(), drafts.last())
+    }
+
+    @Test
+    fun `a hot phone's slow part ends make heat across the ticks within their targets between them`() {
+        val stored = FunCalibration.State(0.0, 100.0, 100.0, 3)
+        // twice the kept line; parts of one block, so a tick comes between each two part ends
+        val sim = FunSim(FunSim.APART, stored, tickCost = { s, _ -> (200 * s).toLong() }, wholeCost = { (200 * it).toLong() })
+            .apply { adpf = true }.speech(3.0).silence(0.8).speech(3.0).silence(0.8).speech(3.0).silence(2.0).run()
+        val t = sim.timing!!
+        assertTrue(t.adpfTicks >= 1)
+        assertEquals(0, t.ticksLate)
+        assertTrue(t.slowed)
+        assertEquals(listOf(FunNotice.HOT), sim.notices)
     }
 
     @Test

@@ -11,8 +11,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.fcitx.fcitx5.android.funasr.FunAsr
 import org.fcitx.fcitx5.android.BuildConfig
+import org.fcitx.fcitx5.android.funasr.FunAsr
 import org.fcitx.fcitx5.android.input.voice.funasr.FunCores
 import org.fcitx.fcitx5.android.input.voice.funasr.FunPace
 import org.fcitx.fcitx5.android.input.voice.funasr.FunRecognizer

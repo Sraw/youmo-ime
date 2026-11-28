@@ -78,12 +78,12 @@ class FunCalibrationTest {
     }
 
     @Test
-    fun `a tick told it may take longer is not learnt within that, and breaks a slow streak, past it as any`() {
+    fun `a tick told it may take longer is not learnt within that, nor breaks a slow streak, past it as any`() {
         val stored = FunCalibration.State(0.0, 10.0, 10.0, 2)
         val c = FunCalibration(stored)
         assertFalse(c.tick(2.0, 131, false))
         assertFalse(c.tick(2.0, 700, false, pacedMs = 800))
-        assertFalse(c.tick(2.0, 131, false))
+        assertTrue(c.whole(2.0, 131, false))
         assertSame(stored, c.after)
         assertTrue(c.tick(2.0, 900, false, pacedMs = 800))
         assertFalse(c.tick(2.0, 25, false, pacedMs = 800))

@@ -34,6 +34,14 @@ class FunInterval(private val config: FunConfig) {
         return maxOf(config.tickMs, (tickMs / left).toLong())
     }
 
+    /**
+     * What a tick [every] ms apart, predicted to take [tickMs] at full speed, may take where the phone is told:
+     * [FunConfig.tickTargetShare] less what part ends take, so a tick slowed to it keeps them both within the duty; never
+     * less than the tick itself.
+     */
+    fun tickTargetMs(now: Long, every: Long, tickMs: Double): Long =
+        maxOf((config.tickTargetShare - share(now)) * every, tickMs).toLong()
+
     private companion object {
         const val WINDOW_MS = 30_000L
 

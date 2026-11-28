@@ -62,12 +62,25 @@ class FunHintsTest {
     }
 
     @Test
-    fun aCallCutShortOrAHotPhonesIsNotReported() {
+    fun aCallCutShortIsNotReported() {
         val p = Phone()
         assertTrue(p.call(FunPace.DRAFT, 800, -1))
-        assertFalse(p.call(FunPace.NONE, 0, 500))
         assertEquals(listOf("open 7,8,9 800000000"), p.draft.log)
         assertEquals(listOf("open 7,8,9 ${FunHints.FAST_TARGET_NS}"), p.fast.log)
+    }
+
+    @Test
+    fun aHotPhonesCallClosesBothUnreportedAndTheNextToldMakesThemAgainOnTheSameThreads() {
+        val p = Phone()
+        p.call(FunPace.FAST, 0, 400)
+        assertFalse(p.call(FunPace.NONE, 0, 500))
+        assertEquals("close", p.sessions[0].log.last())
+        assertEquals(listOf("open 7,8,9 ${FunHints.FAST_TARGET_NS}", "report 400000000", "close"), p.fast.log)
+        assertFalse(p.call(FunPace.NONE, 0, 500))
+        assertTrue(p.call(FunPace.DRAFT, 800, 300))
+        assertEquals(4, p.sessions.size)
+        assertEquals(1, p.tidsAsked)
+        assertEquals(listOf("open 7,8,9 800000000", "report 300000000"), p.draft.log)
     }
 
     @Test
@@ -123,6 +136,17 @@ class FunHintsTest {
         assertEquals("close", failing.fast.log.last())
         assertFalse(failing.call(FunPace.FAST, 0, 300))
         assertEquals(2, failing.sessions.size)
+    }
+
+    @Test
+    fun aSessionFailingToCloseStillHasTheOtherClosed() {
+        val p = Phone()
+        p.call(FunPace.DRAFT, 800, 300)
+        val draft = p.draft
+        val fast = p.fast
+        draft.throwOn = "close"
+        p.hints.close()
+        assertEquals("close", fast.log.last())
     }
 
     @Test

@@ -78,8 +78,10 @@ object VoiceEngine {
     sealed class Models(val polisher: VoicePolisher?, val dir: File?) {
         class Xasr(val recognizer: OnlineRecognizer, polisher: VoicePolisher?, dir: File?) : Models(polisher, dir)
 
-        /** [version]: the pack's, which its speed is learnt by ([VoiceFunCalibration]). */
-        /** [hints]: [asr]'s calls told to the phone's ADPF, closed with it. */
+        /**
+         * [version]: the pack's, which its speed is learnt by ([VoiceFunCalibration]); [hints]: [asr]'s calls told to the
+         * phone's ADPF, closed with it.
+         */
         class Fun(val asr: FunAsr, polisher: VoicePolisher?, dir: File?, val version: Int) : Models(polisher, dir) {
             internal val hints = FunHints.of(asr)
         }
