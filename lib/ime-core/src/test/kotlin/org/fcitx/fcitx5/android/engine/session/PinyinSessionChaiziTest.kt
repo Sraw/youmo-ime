@@ -5,7 +5,10 @@
 package org.fcitx.fcitx5.android.engine.session
 
 import org.fcitx.fcitx5.android.engine.phrase.PartsLookup
+import org.fcitx.fcitx5.android.engine.phrase.ShuangpinParts
 import org.fcitx.fcitx5.android.engine.pinyin.PinyinSegmenter
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinSegmenter
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.session.Action.Key
 import org.fcitx.fcitx5.android.engine.session.Action.Select
@@ -52,7 +55,16 @@ class PinyinSessionChaiziTest {
     fun withoutTheUOrOnlyPartOfASpellingNone() {
         assertFalse("妳" in session().type("nihao").candidates)
         assertFalse("妳" in session().type("unih").candidates)
-        assertFalse("妳" in session(spell = true).type("unihao").candidates)
+    }
+
+    // 双拼's lookup is after its own key, a capital U; the u that is a 双拼 key starts none
+    @Test
+    fun aShuangpinSessionLooksUpAfterItsLookupsKey() {
+        val session = { PinyinSession(data, ShuangpinSegmenter(ShuangpinScheme.ZIRANMA, capitalU = true), spell = true, pageSize = 20, chaizi = ShuangpinParts(ShuangpinScheme.ZIRANMA) { chaizi[it].orEmpty() }) }
+        val s = session().type("Unihk")
+        assertEquals(listOf("妳", "好"), s.candidates.take(2))
+        assertEquals(listOf("ni", "hao"), s.hints.take(2))
+        assertFalse("妳" in session().type("unihk").candidates)
     }
 
     @Test

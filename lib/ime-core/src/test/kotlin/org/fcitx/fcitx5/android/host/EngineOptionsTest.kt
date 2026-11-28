@@ -190,4 +190,16 @@ class EngineOptionsTest {
         assertEquals("True", options.page(InputMethodCatalog.SHUANGPIN)!!.leaves()[EngineSettings.SHUANGPIN_KEYS_SHOWN])
     }
 
+    // an older config has no key: 双拼's U is 拆字's, apart from full pinyin's switch
+    @Test
+    fun shuangpinChaiziIsOnTillTurnedOffAndOnTheShuangpinPage() {
+        assertEquals(true, EngineOptions().toSettings(ModelLevel.HIGH).shuangpinChaizi)
+        assertEquals(true, EngineOptions().apply { load("Chaizi=False\n") }.toSettings(ModelLevel.HIGH).shuangpinChaizi)
+        assertEquals(false, EngineOptions().apply { load("ShuangpinChaizi=False\n") }.toSettings(ModelLevel.HIGH).shuangpinChaizi)
+        val options = EngineOptions()
+        assertTrue(options.setPage(InputMethodCatalog.SHUANGPIN, ConfigTree.of(mapOf(EngineSettings.SHUANGPIN_CHAIZI to "False"))))
+        assertEquals(false, options.toSettings(ModelLevel.HIGH).shuangpinChaizi)
+        assertEquals("False", options.page(InputMethodCatalog.SHUANGPIN)!!.leaves()[EngineSettings.SHUANGPIN_CHAIZI])
+    }
+
 }

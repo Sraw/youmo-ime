@@ -375,15 +375,16 @@ class PinyinSession(
         }
     }
 
-    // 双拼's keys are no reading to compare
     private fun hint(c: Candidate): String {
-        if (spell || predicting) return ""
+        if (predicting) return ""
         lastRead.aside[c.text]?.let { return it }
+        // 双拼's keys are no reading to compare
+        if (spell) return ""
         val from = readFrom()
         return misreading(data, c.text, input.substring(from, minOf(input.length, from + c.end)).filter { it != SyllableGraph.SEPARATOR })
     }
 
-    override fun lookedUp(index: Int) = candidates.getOrNull(index)?.text?.takeIf { !spell && !predicting && it in lastRead.aside && isOneHan(it) }?.let { pieces.joinToString("") { p -> p.text } }
+    override fun lookedUp(index: Int) = candidates.getOrNull(index)?.text?.takeIf { !predicting && it in lastRead.aside && isOneHan(it) }?.let { pieces.joinToString("") { p -> p.text } }
 
     override fun readingOf(index: Int) = candidates.getOrNull(index)?.let { c -> entries(c)?.mapIndexed { i, e -> WordReading(e.text, c.words[i].takeIf { it < data.vocabulary.size } ?: -1, e.syllables) } }
 
@@ -757,7 +758,7 @@ class PinyinSession(
         val readHeld by lazy { coarseCandidates.held(readPlaced, pageSize, kept) }
         // the emoji go with the reading shown first; built-ins of a word only where the input is not their key
         val wordPhrases = { word: String -> if (builtInPhrases && placed.isEmpty()) phraseBook.builtInsOf(word) { time ?: now() } else emptyList() }
-        val withAside = AsideCandidates.place(read, key, AsideBlocks.emoji(emoji, user, read, { it.text }) { entries(it, decoded.graph) }, chaizi.takeUnless { spell }, { it.text }, { it.end == rest }, asText, wordPhrases, first = { coarseCandidates.order(readPlaced, pageSize, readHeld).firstOrNull() }) { ordered.tier(it) == Tier.LIFTED }
+        val withAside = AsideCandidates.place(read, key, AsideBlocks.emoji(emoji, user, read, { it.text }) { entries(it, decoded.graph) }, chaizi, { it.text }, { it.end == rest }, asText, wordPhrases, first = { coarseCandidates.order(readPlaced, pageSize, readHeld).firstOrNull() }) { ordered.tier(it) == Tier.LIFTED }
         val listed = if (withAside.candidates === read) readPlaced else withPhrases(withAside.candidates)
         val held = if (withAside.candidates === read) readHeld else coarseCandidates.held(listed, pageSize, kept)
         // the common words' replacements first, a pin after them
