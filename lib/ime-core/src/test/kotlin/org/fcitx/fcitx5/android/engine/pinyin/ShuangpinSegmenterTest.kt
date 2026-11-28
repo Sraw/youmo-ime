@@ -305,6 +305,17 @@ class ShuangpinSegmenterTest {
         assertFalse(xmx.readsWhole(1, 2))
     }
 
+    // a Latin word's letters among 双拼's pairs need not spell it, so they leave a code as its pairs read it
+    @Test
+    fun latinLettersMakeNoCodeWhole() {
+        val ziranma = ShuangpinSegmenter(ZIRANMA, userLatin = UserLatinWords().apply { set(setOf("uh", "um", "qqq")) })
+        fun whole(typed: String) = ziranma.segment(typed).let { it.readsWhole(it.start, it.end) }
+        assertFalse(whole("ufmuh")) // shen mu, then the h of uh
+        assertFalse(whole("umuh")) // um in letters, then shang
+        assertFalse(whole("ufqqq"))
+        assertTrue(whole("xm"))
+    }
+
     @Test
     fun aKeyReadAloneTakesItsFuzzyPartnersAsAtTheEnd() {
         // 自然码 with z=zh: zl (zai) a pair, z alone in the middle reads zh's syllables too, fuzzy

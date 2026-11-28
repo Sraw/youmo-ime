@@ -520,14 +520,16 @@ private fun optionsValid(options: Map<String, String>): Boolean {
         valid("touch") { "taps" !in options && touchValid(it) },
         valid("hand") { runCatching { TouchSim.hand(it) }.isSuccess },
         valid("typos") { it in ON_OFF && readsTypos(scheme) },
-        // 中英混输 on keys; the full keyboard's off is the scheme no-latin
-        valid("latin") { it in ON_OFF && scheme in T9Set.SCHEMES },
+        // 中英混输 on keys and in 双拼; full pinyin's full keyboard's off is the scheme no-latin
+        valid("latin") { it in ON_OFF && readsLatin(scheme) },
         // 双拼's 简拼 in the middle: off, or a penalty other than the app's
         valid("sp-abbrev") { readsAbbrev(it, scheme) },
     ).all { it }
 }
 
 /** Whether `--sp-abbrev` [spec] is off or a finite penalty ≤ 0, under a 双拼 scheme (full or grouped keyboard). */
+private fun readsLatin(scheme: String?) = scheme != null && scheme != NO_LATIN && scheme !in ZhuyinSet.SCHEMES
+
 private fun readsAbbrev(spec: String, scheme: String?) = (spec == "off" || spec.toFloatOrNull()?.let { it.isFinite() && it <= 0f } == true) && (scheme in ShuangpinSet.SCHEMES || scheme in ShuangpinSet.GROUPED)
 
 /** Whether [scheme]'s segmenter reads a key as its neighbour: every one, 双拼's groups and zhuyin's too. */
@@ -583,7 +585,8 @@ private class RunOptions(options: Map<String, String>) {
     private val fuzzy = options["fuzzy"]?.let(::fuzzyPairs).orEmpty()
     private val neighbours = options["neighbours"] == "on"
     private val typos = options["typos"] != "off"
-    private val latin = options["latin"] != "off"
+    // the app's 双拼 nine keys take none (SessionFactory), so they read them only when asked
+    private val latin = options["latin"]?.let { it == "on" } ?: (ShuangpinSet.GROUPED[scheme]?.second != NineKeyLetters.NINE_SP)
     val half = options["half"]
     val beam = options["beam"]?.toInt() ?: PinyinDecoder.DEFAULT_BEAM
     val sentences = options["sentences"]?.toInt() ?: PinyinDecoder.DEFAULT_SENTENCES
@@ -619,7 +622,7 @@ private class RunOptions(options: Map<String, String>) {
     /** [touch]'s samples with each tap's place across its key where the app sends one (the 14 and 18 keys). */
     fun placed(samples: List<Sample>): List<Sample> = scheme?.takeIf { it in T9Set.SCHEMES }?.let { TouchSim.placed(samples, T9Set.lettersOf(it)) } ?: samples
 
-    /** Full pinyin reads [data]'s Latin words as the app does, on every keyboard, unless the scheme is [NO_LATIN] or `--latin off`. */
+    /** Pinyin and 双拼 read [data]'s Latin words as the app does, on every keyboard but 双拼's nine keys (there with `--latin on`), unless the scheme is [NO_LATIN] or `--latin off`. */
     fun segmenter(data: PinyinData): Segmenter = when (scheme) {
         null -> PinyinSegmenter(fuzzy, typos, neighbours = neighbours, latin = LatinWords.of(data.dictionary))
         NO_LATIN -> PinyinSegmenter(fuzzy, typos, neighbours = neighbours)
@@ -628,8 +631,13 @@ private class RunOptions(options: Map<String, String>) {
             fuzzy, abbreviations = T9Set.abbreviates(scheme), letters = T9Set.lettersOf(scheme), neighbours = neighbours,
             latin = if (latin) LatinWords.of(data.dictionary) else null,
         )
-        in ShuangpinSet.GROUPED -> ShuangpinSet.GROUPED.getValue(scheme).let { (s, letters) -> GroupedShuangpinSegmenter(s, letters, fuzzy, neighbours = neighbours, abbreviations = abbreviations) }
-        else -> ShuangpinSegmenter(ShuangpinSet.SCHEMES.getValue(scheme), fuzzy, typos, abbreviations = abbreviations, neighbours = neighbours)
+        in ShuangpinSet.GROUPED -> ShuangpinSet.GROUPED.getValue(scheme).let { (s, letters) ->
+            GroupedShuangpinSegmenter(s, letters, fuzzy, neighbours = neighbours, abbreviations = abbreviations, latin = if (latin) LatinWords.of(data.dictionary) else null)
+        }
+        else -> ShuangpinSegmenter(
+            ShuangpinSet.SCHEMES.getValue(scheme), fuzzy, typos, abbreviations = abbreviations, neighbours = neighbours,
+            latin = if (latin) LatinWords.of(data.dictionary) else null,
+        )
     }
 }
 

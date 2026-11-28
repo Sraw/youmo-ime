@@ -21,6 +21,8 @@ class SyllableGraph internal constructor(
     private val edgeAgainst: Array<FloatArray?>? = null,
     // per slipped edge: each match's cost and key; null for none
     private val edgeSlips: Array<Slips?>? = null,
+    // false for 双拼: a Latin word's letters among its pairs need not spell it (`ufmuh`'s h of some `uh`), so they make no code whole
+    private val lettersTyped: Boolean = true,
 ) {
     enum class Kind {
         /** Whole syllables, exactly or through [Fuzzy] or a typo. */
@@ -146,6 +148,7 @@ class SyllableGraph internal constructor(
             edgeAgainst?.let { a -> Array(kept.size) { a[kept[it]] } },
             // no slipped edge kept: none, or the graph still had other readings
             null,
+            lettersTyped,
         )
     }
 
@@ -163,7 +166,7 @@ class SyllableGraph internal constructor(
     }
 
     // a whole syllable or letter as typed: no lone key, no slip
-    private fun asTyped(e: Int) = edgeKind[e].let { it == Kind.SYLLABLE || it == Kind.LETTER } && !readsOtherwise(e)
+    private fun asTyped(e: Int) = edgeKind[e].let { it == Kind.SYLLABLE || it == Kind.LETTER && lettersTyped } && !readsOtherwise(e)
 
     /** The first position whose edges or input differ from [other]'s: what is read before it is the same in both (LatticeBuilder.build keeps those words, PinyinSession.Shows their readings). */
     fun sameUntil(other: SyllableGraph): Int {
