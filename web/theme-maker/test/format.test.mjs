@@ -318,8 +318,8 @@ test("the page made without --engine holds no engine; the page built holds the b
   const engine = blockOf(built(), 'youmo-engine');
   assert.equal(engine, engineText(), 'the page built has another engine');
   // no minifier without npm here: held just above its size so that it grows only on purpose; each raise's history is in git
-  // (last: 乱序17's built-in keys and labels drawn as lines, +3.4 KB)
-  assert.ok(Buffer.byteLength(engine) <= 2_172_000, 'the engine is ' + Buffer.byteLength(engine) + ' bytes');
+  // (last: the pet and 乱序17 merged together, +2.8 KB)
+  assert.ok(Buffer.byteLength(engine) <= 2_176_000, 'the engine is ' + Buffer.byteLength(engine) + ' bytes');
   assert.match(engine, /globalThis\['youmo-engine'\] = factory\(/);
   const rest = (page) => page.replace(/<script id="youmo-engine">[\s\S]*?<\/script>/, '').replace(/script-src [^;]*;/, '');
   assert.equal(rest(built()), rest(html));
