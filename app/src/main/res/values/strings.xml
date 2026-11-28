@@ -1305,14 +1305,14 @@
     <string name="shortcut_stroke_p">Stroke: left-falling</string>
     <string name="shortcut_stroke_n">Stroke: dot</string>
     <string name="shortcut_stroke_z">Stroke: turning</string>
-    <string name="shortcut_mark_select_all">All</string>
+    <string name="shortcut_mark_select_all">SelAll</string>
     <string name="shortcut_mark_copy">Copy</string>
     <string name="shortcut_mark_cut">Cut</string>
     <string name="shortcut_mark_paste">Paste</string>
     <string name="shortcut_mark_undo">Undo</string>
     <string name="shortcut_mark_redo">Redo</string>
     <string name="shortcut_mark_clear">Clear</string>
-    <string name="shortcut_mark_restore">Back</string>
+    <string name="shortcut_mark_restore">Undel</string>
     <string name="shortcut_mark_field_start">Home</string>
     <string name="shortcut_mark_field_end">End</string>
     <string name="shortcut_mark_select_to_start">Sel←</string>
@@ -1328,12 +1328,14 @@
     <string name="shortcut_mark_switch_input_method">Next</string>
     <string name="shortcut_mark_choose_input_method">IMEs</string>
     <string name="shortcut_mark_hide_keyboard">Hide</string>
-    <string name="shortcut_mark_stroke_h">H</string>
-    <string name="shortcut_mark_stroke_s">S</string>
-    <string name="shortcut_mark_stroke_p">P</string>
-    <string name="shortcut_mark_stroke_n">N</string>
-    <string name="shortcut_mark_stroke_z">Z</string>
+    <!-- none: a lone Latin letter in a key's corner reads as the key's own, so the strokes keep their icons -->
+    <string name="shortcut_mark_stroke_h"></string>
+    <string name="shortcut_mark_stroke_s"></string>
+    <string name="shortcut_mark_stroke_p"></string>
+    <string name="shortcut_mark_stroke_n"></string>
+    <string name="shortcut_mark_stroke_z"></string>
     <string name="shortcut_as_text">Draw as text</string>
+    <string name="shortcut_summary_as_text">%1$s (as text)</string>
     <string name="field_cleared">Cleared</string>
     <string name="nothing_to_restore">Nothing to restore</string>
     <string name="nothing_to_copy">Nothing to copy</string>

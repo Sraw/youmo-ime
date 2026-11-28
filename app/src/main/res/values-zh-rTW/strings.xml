@@ -1299,6 +1299,7 @@
     <string name="shortcut_mark_stroke_n">點</string>
     <string name="shortcut_mark_stroke_z">折</string>
     <string name="shortcut_as_text">顯示成文字</string>
+    <string name="shortcut_summary_as_text">%1$s（顯示成文字）</string>
     <string name="field_cleared">已清除</string>
     <string name="nothing_to_restore">沒有可恢復的內容</string>
     <string name="nothing_to_copy">沒有內容可以複製</string>

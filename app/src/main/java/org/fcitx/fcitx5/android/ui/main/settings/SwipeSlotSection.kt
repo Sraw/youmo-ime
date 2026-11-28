@@ -192,7 +192,7 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
 
     fun summary(): String = when {
         first.isChecked -> first.text.toString()
-        commandButton.isChecked -> commandButton.text.toString()
+        commandButton.isChecked -> commandButton.text.toString().let { if (asText.isChecked) ctx.getString(R.string.shortcut_summary_as_text, it) else it }
         textButton.isChecked -> ctx.getString(
             R.string.shortcut_command_is,
             ctx.getString(R.string.shortcut_text),

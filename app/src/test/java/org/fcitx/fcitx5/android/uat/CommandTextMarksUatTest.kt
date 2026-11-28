@@ -12,10 +12,12 @@ import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.SceneShownKey
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.Op
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -58,6 +60,36 @@ class CommandTextMarksUatTest {
             assertTrue("q: $q", s(R.string.shortcut_mark_paste) in q)
             val v = drawn(h.shown("v"))
             assertTrue("v, not set: $v", "content-paste" in v && s(R.string.shortcut_mark_paste) !in v)
+        }
+    }
+
+    // Roboto's 「Paste」 measured 0.80 of itself on a 393 dp phone's key, 0.63 one-handed
+    @Test
+    @Uat("KB-120")
+    fun aNameSqueezedPastReadingIsTheCommandsIcon() {
+        slots(Triple("full/q", false, KeyCommand.Paste))
+        assertEquals(listOf(true, false), listOf(null, KeyboardStyle.ONE_HANDED).map { "Paste" in drawnOn(it, "q") })
+    }
+
+    // 「输入法」: 0.68 there, 0.59 floating
+    @Test
+    @Uat("KB-120")
+    @Config(qualifiers = "zh-rCN-w393dp-h851dp-port-440dpi")
+    fun aChineseNameSqueezedPastReadingIsTheIconToo() {
+        slots(Triple("full/w", false, KeyCommand.ChooseInputMethod))
+        assertEquals(listOf(true, false), listOf(null, KeyboardStyle.FLOATING).map { "输入法" in drawnOn(it, "w") })
+        drawnOn(KeyboardStyle.FLOATING, "w").let { assertTrue("floating w: $it", "choose-input-method" in it) }
+    }
+
+    private fun drawnOn(style: KeyboardStyle?, key: String): List<String> {
+        style?.let { TestStyles.set(it) }
+        try {
+            return KeyboardHarness().use { h ->
+                h.start()
+                drawn(h.shown(key))
+            }
+        } finally {
+            TestStyles.clear()
         }
     }
 

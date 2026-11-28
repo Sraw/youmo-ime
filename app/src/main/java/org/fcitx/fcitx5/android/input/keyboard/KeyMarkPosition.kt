@@ -50,11 +50,14 @@ internal fun firstShown(): Boolean {
         (ways.down && spots.shortcut != KeyMarks.At.None && firstThere(false))
 }
 
+// SwipeFates reads it off the main thread: a pair swapped whole, at worst made twice
+@Volatile
 private var commandTextsMade: Pair<String, Map<KeyCommand, String>>? = null
 
-/** One map while the language stays: KeyState compares it on every key's resolve. */
+/** One map while the language stays: KeyState compares it on every key's resolve. A command with no name keeps its icon. */
 internal fun commandMarkTexts(ctx: Context): Map<KeyCommand, String> {
     val locales = ctx.resources.configuration.locales.toLanguageTags()
     commandTextsMade?.takeIf { it.first == locales }?.let { return it.second }
-    return KeyCommand.entries.associateWith { ctx.getString(KeyShortcutLooks.of(it).mark) }.also { commandTextsMade = locales to it }
+    return KeyCommand.entries.associateWith { ctx.getString(KeyShortcutLooks.of(it).mark) }.filterValues { it.isNotEmpty() }
+        .also { commandTextsMade = locales to it }
 }
