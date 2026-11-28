@@ -17,7 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** [NineKeys]' bar in the user's order: the best reading's syllable, then those taken most for their keys. */
+/** [NineKeys]' bar in its order: longer first; of a length those taken most for their keys, then the best reading's, then the commoner. */
 class NineKeysTest {
 
     // 646 reads min and nin, 您 the commoner
@@ -26,25 +26,65 @@ class NineKeysTest {
         Triple("民", "min", -3f),
     )
 
-    private fun offered(taken: Map<String, Map<String, Int>>, best: String? = null): List<String> {
+    // the whole bar for [digits] of [data], [best] noted as the best reading's first syllable
+    private fun bar(digits: String, taken: Map<String, Map<String, Int>>, best: String? = null, data: PinyinData = this.data): List<String> {
         val input = StringBuilder()
         val pressed = PressedKeys()
-        pressed.insert(0, "646", input = input, letters = NineKeyLetters.STANDARD)
-        input.append("646")
+        pressed.insert(0, digits, input = input, letters = NineKeyLetters.STANDARD)
+        input.append(digits)
         // the habit asked for by the keys pressed, as a take files them
-        val keys = NineKeys(data, NineKeyLetters.STANDARD, pressed) { digits -> taken[digits].orEmpty() }
-        if (best != null) keys.note(0, listOf(3), intArrayOf(Syllables.id(best)))
+        val keys = NineKeys(data, NineKeyLetters.STANDARD, pressed) { d -> taken[d].orEmpty() }
+        if (best != null) keys.note(0, listOf(best.length), intArrayOf(Syllables.id(best)))
         keys.offer(input, 0, T9Segmenter(abbreviations = false).segment(input.toString()))
-        return keys.offered.filter { it.length == 3 }
+        return keys.offered
     }
 
+    private fun offered(taken: Map<String, Map<String, Int>>, best: String? = null) = bar("646", taken, best).filter { it.length == 3 }
+
     @Test
-    fun theSyllablesTakenMostGoFirstAfterTheBestReadings() {
+    fun ofALengthTheSyllablesTakenMostGoFirstThenTheBestReadings() {
         assertEquals(listOf("nin", "min"), offered(emptyMap()))
         val minTwice = mapOf("646" to mapOf("min" to 2))
         assertEquals(listOf("min", "nin"), offered(minTwice))
-        assertEquals(listOf("nin", "min"), offered(minTwice, best = "nin"))
+        // a habit over the best reading's now; with none, the best reading's over the commoner
+        assertEquals(listOf("min", "nin"), offered(minTwice, best = "nin"))
+        assertEquals(listOf("min", "nin"), offered(emptyMap(), best = "min"))
+        // a take of other digits counts nothing here
         assertEquals(listOf("nin", "min"), offered(mapOf("64" to mapOf("min" to 2))))
+    }
+
+    // 94664 reads zhong and xiong whole, xin and yin on three keys, xi, yi, zi on two; 一 the commonest
+    private val zhong = pinyinDataOf(
+        Triple("中", "zhong", -3f),
+        Triple("兄", "xiong", -4f),
+        Triple("新", "xin", -2.2f),
+        Triple("音", "yin", -2.8f),
+        Triple("一", "yi", -1f),
+        Triple("西", "xi", -2f),
+        Triple("字", "zi", -2.5f),
+    )
+
+    private fun syllablesOf(bar: List<String>) = bar.filter { it.length > 1 || it in setOf("a", "o", "e") }
+
+    @Test
+    fun theLongerGoFirstWhateverWasTakenOrIsCommoner() {
+        val rows = listOf(
+            Triple("nothing taken: by length, then the commoner", emptyMap(), listOf("zhong", "xiong", "xin", "yin", "yi", "xi", "zi")),
+            Triple("zi taken 5 times for 94: first of its length, still under the whole ones", mapOf("94" to mapOf("zi" to 5)), listOf("zhong", "xiong", "xin", "yin", "zi", "yi", "xi")),
+            Triple("xiong taken once for all five keys: over zhong", mapOf("94664" to mapOf("xiong" to 1)), listOf("xiong", "zhong", "xin", "yin", "yi", "xi", "zi")),
+        )
+        assertRows(rows, { it.first }) { (_, taken, want) ->
+            assertEquals(want, syllablesOf(bar("94664", taken, data = zhong)))
+        }
+        // the best reading's shorter syllable is not lifted over a longer one
+        assertEquals(listOf("zhong", "xiong", "xin", "yin", "xi", "yi", "zi"), syllablesOf(bar("94664", emptyMap(), best = "xi", data = zhong)))
+    }
+
+    @Test
+    fun theFirstKeysInitialsComeLast() {
+        val bar = bar("94664", emptyMap(), data = zhong)
+        val initials = bar.dropWhile { it.length > 1 }
+        assertTrue(bar.toString(), initials.isNotEmpty() && initials.all { it.length == 1 && it[0] in "wxyz" })
     }
 
     // the 14 keys: their codes found as the keys, through the segmenter's isKey
