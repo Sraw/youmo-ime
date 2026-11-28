@@ -122,10 +122,8 @@ class Predictions(
     fun predict() {
         val o = order
         val w = words
-        // nothing without learning, nor in a search field
-        val shows = learning() && learnFlags and Commit.NO_PREDICT == 0
         show(
-            if (o == null || w == null || !shows) {
+            if (o == null || w == null || !learning()) {
                 PredictionOrder.Offer.NONE
             } else {
                 val text = simplify(before)
@@ -140,7 +138,7 @@ class Predictions(
         val u = user
         val w = words
         if (u == null || w == null || u.continuations.isEmpty()) return emptyList()
-        if (last.isEmpty() || !learning() || learnFlags and Commit.NO_PREDICT != 0) return emptyList()
+        if (last.isEmpty() || !learning()) return emptyList()
         val tail = Continuations.tail(text)
         return u.continuationsAfter(tail, w.boundaries(tail), last)
     }
