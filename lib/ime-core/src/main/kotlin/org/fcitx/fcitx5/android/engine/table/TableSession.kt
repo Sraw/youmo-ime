@@ -738,8 +738,9 @@ class TableSession(
         val commit = if (h.learns) {
             val pick = KeyedRows.Pick(typed, item.text, if (item.text == first) 'A' else 'B', first, own = item.text == own)
             val picks = if (wild) emptyList() else listOf(pick)
-            // an import put in twice is the user's own wherever it was typed: its reading forms the word, never counted
-            val imported = if (item.inTable) null else language?.user?.importedEntryOf(item.text)
+            // an import put in twice is the user's own wherever it was typed: its reading (pinyin's pending one, if
+            // imported at several) forms the word, never counted
+            val imported = if (item.inTable) null else language?.user?.importedEntryOf(item.text, h.pendingReading(item.text))
             val word = if (imported != null) Word(item.text, imported.spelled()) else Word(language?.simplify?.invoke(item.text) ?: item.text, "")
             val origin = if (imported != null) Row.IMPORTED else Row.DICTIONARY
             h.record(KeyedRows.of(language?.kind.orEmpty(), picks, listOf(word), predictions.wordBefore(), origin), flags = predictions.learnFlags)
@@ -834,8 +835,10 @@ class TableSession(
         if (!options.orderByUse || !habits.learns || wild()) return order to reach
         val used = habits.used(here)
         if (used.isEmpty()) return order to reach
-        // with no whole-code one the first shown is ranked too: it is the one a single pick does not pass, as a code's first
-        val kept = if (reach == 0) minOf(1, order.size) else reach
+        // with no whole-code one the first shown not spelt is ranked too: the one a single pick does not pass, as a
+        // code's first. Without one nothing is pulled before what is shown
+        val kept = if (reach > 0) reach else order.indexOfFirst { !found.spelt(it) } + 1
+        if (kept == 0) return order to reach
         val whole = (0 until kept).mapTo(HashSet()) { found.text(order[it], table) }
         val pulled = used.asSequence().map { it.text }.distinct().filter { it !in whole && !hidden(it) }.mapNotNull(tail::find).toList()
         if (pulled.isEmpty()) return order to reach
