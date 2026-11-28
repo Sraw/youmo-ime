@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.user
 
+import org.fcitx.fcitx5.android.engine.learn.ImportedWords
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph
 import org.fcitx.fcitx5.android.engine.user.UserModel.Entry
 
@@ -25,6 +26,8 @@ internal class LongCompletions(private val model: UserModel) {
     private var imported: LongWords? = null
     private var importedOf = -1
     private var importedTo = 0
+    private var importedGrown = 0
+    private var importedFrom: ImportedWords? = null
 
     /** For tests: what the last [completions] walked, both trees. */
     var walked = 0
@@ -61,19 +64,25 @@ internal class LongCompletions(private val model: UserModel) {
     fun importLong(): LongWords? {
         val imports = model.importedWords() ?: return null
         val was = imported
-        if (was != null && importedOf == imports.version) return was
-        val tree = was?.keeping(imports::has) ?: LongWords.of(IntArray(0), object : LongWords.Keys {
+        if (was != null && imports === importedFrom && importedOf == imports.version) return was
+        // a gone place taken again (撤销, the same file imported anew) does not grow places: all sorted anew
+        val revived = imports.grown - importedGrown > imports.places - importedTo
+        val kept = if (revived || imports !== importedFrom) null else was?.keeping(imports::has)
+        val tree = kept ?: LongWords.of(IntArray(0), object : LongWords.Keys {
             override fun length(index: Int) = imports.length(index)
 
             override fun syllable(index: Int, at: Int) = imports.syllable(index, at)
         })
-        val added = IntArray(imports.places - importedTo)
+        val from = if (kept != null) importedTo else 0
+        val added = IntArray(imports.places - from)
         var n = 0
-        for (place in importedTo until imports.places) if (imports.length(place) >= LongWords.MIN && imports.has(place)) added[n++] = place
+        for (place in from until imports.places) if (imports.length(place) >= LongWords.MIN && imports.has(place)) added[n++] = place
         return tree.with(added.copyOf(n)).also {
             imported = it
             importedOf = imports.version
             importedTo = imports.places
+            importedGrown = imports.grown
+            importedFrom = imports
         }
     }
 

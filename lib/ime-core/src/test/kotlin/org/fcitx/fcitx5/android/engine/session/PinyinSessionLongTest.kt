@@ -174,6 +174,29 @@ class PinyinSessionLongTest {
         assertFalse("苍茫的天空飘着云" in s.page("cangmangde"))
     }
 
+    // its place taken again after a key let it go: 撤销 of 撤掉这批, the file imported anew, imported after forgetting
+    @Test
+    fun backOnceItsImportIsRestored() {
+        val sentence = "苍茫的天空飘着云" to "cang mang de tian kong piao zhe yun"
+        fun goneThenBack(drop: (ImportedWords) -> Unit, back: (ImportedWords) -> Unit) {
+            val imports = ImportedWords().import(sentence)
+            val learner = Learner(data).also { it.model.attachImports(imports) }
+            val s = session(learner)
+            assertEquals(sentence.first, s.page("cangmangde")[1])
+            drop(imports)
+            learner.model.importsChanged()
+            assertFalse(sentence.first in s.page("cangmangde"))
+            val places = imports.places
+            back(imports)
+            learner.model.importsChanged()
+            assertEquals(places, imports.places)
+            assertEquals(sentence.first, s.page("cangmangde")[1])
+        }
+        goneThenBack({ assertTrue(it.apply(ImportUndo(it.batch(0)))) }, { w -> w.restore(w.batch(0)).forEach { w.apply(it) } })
+        goneThenBack({ assertTrue(it.apply(ImportUndo(it.batch(0)))) }, { it.import(sentence) })
+        goneThenBack({ assertTrue(it.forget(sentence.first)) }, { it.import(sentence) })
+    }
+
     // one text in two readings is offered once, the user's
     @Test
     fun aTextIsOfferedOnce() {

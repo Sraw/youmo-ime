@@ -349,7 +349,7 @@ The decoder reads no word past the input's end, so a sentence the user added (or
 binary search; sorted by the first four packed into a long beside the index, ties by all), the user's own (`chosen`, or a
 dictionary word added by hand, `TypedNodes.addedByHand`; rebuilt only as such an entry comes or goes) and the
 imported-only (places alone, the text and reading read back as found; as `ImportedWords.version` moves those come since
-are sorted and merged in and those gone let go; skipping one the dictionary, a merged file or the user has as another
+are sorted and merged in and those gone let go, all sorted anew when a gone place is taken again (撤销, a file imported anew); skipping one the dictionary, a merged file or the user has as another
 word, as `ImportTrie`, as found). `UserModel.completions` walks
 both from the graph's start along every edge and match but `RAW`, a slip (`NEIGHBOUR`) and, in the imported one, an
 initial alone (`INITIAL`, `ABBREV`); at the graph's end it takes the entries below the node, not at it (those are the
