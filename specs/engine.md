@@ -955,11 +955,13 @@ one it draws as the first (`HostEvent.Candidates.lead`).
 `SharedWords` gives every table the user's words from the other input methods, coded by its rules:
 those made, added, typed, and every word of an imported dictionary (owner, 2026-10-19), ranked after
 the table's own. A full code the table has one entry for, which commits itself, takes the user's own
-alone (D8, `SharedWords.mine`: made, typed, added by hand; an import's word once committed twice is
-typed): then it no longer commits itself, space or the next code's key committing the first. An import's
+alone (D8, `SharedWords.mine`: made, typed, added by hand, coded at once apart from the listed ones,
+so no background coding decides whether the code commits; an import's word once committed twice, in
+pinyin or in a table, whose commit of it carries its imported reading and `Row.IMPORTED` for that alone,
+is typed): then it no longer commits itself, space or the next code's key committing the first. An import's
 or a merged dictionary's never: however big an import, a code typed blind keeps it (F2328 had 搜狗标准
 393k take 五笔's auto-commit on eval text from 22% to 9% before this). `TableRegistry.sameCode` tells the
-user lexicon of a word a table cannot type, a shorter code of it lone and self-committing
+user lexicon of a word a table cannot type, a shorter code of it lone (blocked there or held back as rare not counted) and self-committing
 (「二笔：打不出，前面几码就上屏了 工」 for 八国联军).
 The dictionaries' words are coded in the background (`InBackground`, on `warmUps`) at the first key
 after a user model is made or reloaded; till then a table offers the rest.
@@ -985,7 +987,7 @@ stands for those who type by position. The user's habits then reorder it under t
 (`TableHabitOrder`, U-28, PLAN §2.7): 调频 on, the 重码 as `HabitRanker` ranks pinyin's with no
 前文 (U-02: picked once, before those not used; twice running over the first, first), a word from
 outside the table (the user's own from pinyin, one imported) after the table's own till used here, and
-with them a longer code's candidate picked under the keys typed (`TableSession.pulled`, never a pinyin
+with them a longer code's candidate picked under the keys typed (`TableSession.withPulled`; with no whole-code one the first shown ranked with them, as a code's first; never a pinyin
 spelt one, nor under a lone code or one of `noSortInputLength`);
 off, the table's own where they are, those from outside after them among themselves
 (`HabitRanker.rest`, 「首选以外」). Never under a wildcard nor where the code is kept in order. Then the

@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
+import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.OfferedWord
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.host.KeyRouter
@@ -301,6 +302,13 @@ class TablesUatTest {
         type("rkoq")
         expectText("")
         expectStart("打嘴炮", "氪喵糖铺")
+        // put in twice in the table it is the user's own as well
+        repeat(2) {
+            focus("")
+            type("jbys")
+            pick("量子计算机")
+        }
+        assertTrue(engines.userWords(UserWord.Kind.LEARNED).any { it.text == "量子计算机" })
     }
 
     @Test

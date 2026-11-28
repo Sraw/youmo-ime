@@ -5,6 +5,8 @@
 package org.fcitx.fcitx5.android.engine.runtime
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
+import org.fcitx.fcitx5.android.engine.learn.Code
+import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.user.DictionaryFile
 import org.fcitx.fcitx5.android.engine.user.RareGrid
 import org.fcitx.fcitx5.android.engine.user.UserModel
@@ -37,7 +39,10 @@ internal class LexiconFacade(
         for (im in ims) {
             val method = TABLES[im] ?: continue
             val options = tableOptions(method, settings())
-            for ((text, word) in tables.sameCode(im, options, texts)) out.getOrPut(text) { ArrayList(1) } += im to word
+            val blocks = learner.openHabits()
+            val kind = Kinds.table(im)
+            val hidden = { code: String, text: String -> lexicon.gate().holds(text) || text in blocks.blockedUnder(Code(kind, code)) }
+            for ((text, word) in tables.sameCode(im, options, texts, hidden)) out.getOrPut(text) { ArrayList(1) } += im to word
         }
         return out
     }

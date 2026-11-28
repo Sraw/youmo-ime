@@ -138,14 +138,14 @@
 - **前提**：B0-设置，**词库与短语 → 用户词库** 里手动加「鲸园」，拼音 `jing yuan`；回测试页切到五笔。
 - **操作**：点 q g l f，看候选；点空格。然后打开用户词库，看「鲸园」那一行。
 - **预期**：打满四码不上屏，候选「昏天黑地」「鲸园」；空格上屏「昏天黑地」。用户词库里「鲸园」那一行不写"打不出"（五笔打得出）。拼音里打 jingyuan 照样有它。少数词更短的几码就自己上屏了，码表打不出，那一行写着「二笔：打不出，前面几码就上屏了 工」（二笔的「八国联军」，JVM）。
-- **JVM**：`TablesUatTest.aPinyinWordJoinsATablesOnlyCode`（qglf 不上屏、候选昏天黑地 鲸园、空格上屏昏天黑地、拼音里有）+ `TablesSettingsUatTest.aWordATableCannotTypeSaysWhichWordCommitsFirst`（真引擎下二笔的八国联军写着打不出，鲸园不写）+ ime-core `TableHabitsTest.aWordOfTheUsersOwnTakesAUniqueFullCodeWhichNoLongerCommitsItself`、`TableRegistryTest.aWordAShorterLoneCodeCommitsFirstIsToldWithThatWord`、`theUsersOwnWordsAreTheMadeAndTheAddedOnes`。
+- **JVM**：`TablesUatTest.aPinyinWordJoinsATablesOnlyCode`（qglf 不上屏、候选昏天黑地 鲸园、空格上屏昏天黑地、拼音里有）+ `TablesSettingsUatTest.aWordATableCannotTypeSaysWhichWordCommitsFirst`（真引擎下二笔的八国联军写着打不出，鲸园不写）+ ime-core `TableHabitsTest.aWordOfTheUsersOwnTakesAUniqueFullCodeWhichNoLongerCommitsItself`、`TableRegistryTest.aWordAShorterLoneCodeCommitsFirstIsToldWithThatWord`、`theUsersOwnWordsAreTheMadeAndTheAddedOnes`、`aWordAddedByHandIsTheUsersOwnAtAStartBeforeTheListedAreCoded`（刚启动、词库还在后台编码时，手动加的词已经让这个码停下）。
 
 ### TBL-12b [P1] 导入用户词库的词，码表里排在码表自己的词后面，成你的词以前不进唯一码
 <!-- learning: U-101 D8 -->
 - **前提**：B0-设置，按 WD-09 的做法把 `dict-words.txt` 并入"用户词库"（五个词都成了导入的词）；添加五笔，回测试页切到五笔。
 - **操作**：点 j b y s，看候选，不选（导入的词在后台编成码表的码，还没出现就删光再打，最多等约 10 秒）；删光；点 r k o q。
-- **预期**：j b y s 是码表自己的「临阵磨枪」「电子文档」「电子计算机」在前、导入的「量子计算机」「量子文化村」在后；r k o q 在码表里只有「打嘴炮」，打满四码它直接上屏，候选里没有导入的「氪喵糖铺」。在拼音里打 kemiaotangpu 选「氪喵糖铺」两次（成了你的词）以后，r k o q 不再上屏，候选「打嘴炮」「氪喵糖铺」（JVM）。
-- **JVM**：`TablesUatTest.importedWordsAfterTheTablesOwnNotOnItsOnlyCode`（:lib:ime-eval:uatTest，真数据）（dict-words.txt 导入用户词库后 jbys 码表的词在前、导入的在后；rkoq 直接上屏「打嘴炮」；拼音里选两次后 rkoq 有它）+ ime-core `TableHabitsTest.anImportedWordNeverTakesAUniqueFullCodesPlace`；设备上不跑。
+- **预期**：j b y s 是码表自己的「临阵磨枪」「电子文档」「电子计算机」在前、导入的「量子计算机」「量子文化村」在后；r k o q 在码表里只有「打嘴炮」，打满四码它直接上屏，候选里没有导入的「氪喵糖铺」。在拼音里打 kemiaotangpu 选「氪喵糖铺」两次（成了你的词）以后，r k o q 不再上屏，候选「打嘴炮」「氪喵糖铺」；在五笔里打 j b y s 选「量子计算机」两次，它也成了你的词（JVM）。
+- **JVM**：`TablesUatTest.importedWordsAfterTheTablesOwnNotOnItsOnlyCode`（:lib:ime-eval:uatTest，真数据）（dict-words.txt 导入用户词库后 jbys 码表的词在前、导入的在后；rkoq 直接上屏「打嘴炮」；拼音里选两次后 rkoq 有它，五笔里选两次的也成你的词）+ ime-core `SharedLexiconTest.anImportedWordPutInTwiceInATableIsTheUsersOwn`、`TableHabitsTest.anImportedWordNeverTakesAUniqueFullCodesPlace`；设备上不跑。
 
 ### TBL-12c [P1] 基础词库里有上百万词时用码表打字
 <!-- learning: U-28 -->
@@ -334,4 +334,4 @@
 - **前提**：B0-设置，五笔的设置里打开 **调频**；用户词库里手动加「鲸园」；回测试页切到五笔。
 - **操作**：点 q g l，在候选里找到「鲸园」（往后翻）选它；再点 q g l 选它一次；再点 q g l 看候选。然后关掉调频，再点 q g l。
 - **预期**：选两次以后打 q g l，「鲸园」排第一；关掉调频后回到按编码长短的位置（在 qgl 自己的字词后面）。
-- **JVM**：`TablesUatTest.withOrderByUseALongerWordPickedUnderAPrefixComesFirstThere`（真数据）+ ime-core `TableHabitsTest.withOrderByUseALongerCodesWordPickedUnderAPrefixRanksWithItsWholeCodes`、`withOrderByUseOffALongerCodesWordStaysWhereItsLengthPutsIt`；设备上不跑。
+- **JVM**：`TablesUatTest.withOrderByUseALongerWordPickedUnderAPrefixComesFirstThere`（真数据）+ ime-core `TableHabitsTest.withOrderByUseALongerCodesWordPickedUnderAPrefixRanksWithItsWholeCodes`、`withOrderByUseAPrefixWithNoWholeCodeKeepsItsFirstTillAWordIsPickedTwice`（前缀下没有整码字时，选一次排第二，连选两次第一）、`withOrderByUseOffALongerCodesWordStaysWhereItsLengthPutsIt`；设备上不跑。

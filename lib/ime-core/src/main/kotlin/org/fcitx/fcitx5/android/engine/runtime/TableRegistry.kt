@@ -61,6 +61,9 @@ internal class TableRegistry(
         var coding: InBackground<Listed>? = null
         var later: CodedWords? = null
         var own: CodedWords? = null
+        // added by hand, coded at once and apart from the listed: whether a lone code commits itself must not wait on [coding]
+        var added: CodedWords? = null
+        var addedAt = -1
         var codedFor: UserModel? = null
         var listedAt = -1
         var listedFrom = 0
@@ -80,13 +83,10 @@ internal class TableRegistry(
             val merged = mergedNow()?.let { (index, file) -> index.exact(prefix, file) }.orEmpty()
             return if (merged.isEmpty()) listed else (listed + merged).distinct()
         }
-        // made and typed words ([own]), and those added by hand among the listed: never a dictionary's or an import's
+        // never a dictionary's or an import's
         override fun mine(code: String): List<Pair<String, String>> {
-            val (own, listed, later) = coded()
             fun under(words: CodedWords) = words.words(code).filter { it.first == code }
-            val listedHere = under(listed) + under(later)
-            val added = if (listedHere.isEmpty()) emptySet() else lexicon.addedTexts()
-            return (under(own) + listedHere.filter { it.second in added }).distinct()
+            return (under(own()) + under(added())).distinct()
         }
         override fun longer(prefix: String, byLength: Boolean) =
             mergedNow()?.let { (index, file) -> index.longer(prefix, byLength, file) }.orEmpty()
@@ -103,12 +103,7 @@ internal class TableRegistry(
         private fun mergedNow(): Pair<CodedIndex, DictionaryFile>? = merged(table, im, lexicon.user())
 
         private fun coded(): List<CodedWords> {
-            val model = lexicon.user()
-            if (table.codedFor !== model) {
-                table.listed = null
-                table.own = null
-                table.codedFor = model
-            }
+            val model = model()
             // recoded only once words were listed other than by add() (a reload's dictionaries), in the background
             val listed = table.listed?.takeIf { model.listings - table.listedAt == listedSince.size - table.listedFrom }
                 ?: coded(table, model)?.also { table.listed = it }
@@ -118,13 +113,31 @@ internal class TableRegistry(
                     table.later = it
                     table.laterTo = listedSince.size
                 }
-            val own = table.own?.takeIf { table.ownAt == model.changes }
+            return listOf(own(), listed, later)
+        }
+
+        private fun model(): UserModel = lexicon.user().also { model ->
+            if (table.codedFor !== model) {
+                table.listed = null
+                table.own = null
+                table.codedFor = model
+            }
+        }
+
+        private fun own(): CodedWords {
+            val model = model()
+            return table.own?.takeIf { table.ownAt == model.changes }
                 ?: CodedWords(table.dictionary, model.ownTexts()).also {
                     table.own = it
                     table.ownAt = model.changes
                 }
-            return listOf(own, listed, later)
         }
+
+        private fun added(): CodedWords = table.added?.takeIf { table.addedAt == lexicon.addedChanges }
+            ?: CodedWords(table.dictionary, lexicon.addedTexts()).also {
+                table.added = it
+                table.addedAt = lexicon.addedChanges
+            }
     }.also { table.shared = it }
 
     /** Starts coding [im]'s shared words for the current user model, if its session made them. */
@@ -200,17 +213,17 @@ internal class TableRegistry(
     // the whole buffer, position kept: CRC32.update(ByteBuffer) is API 26, minSdk 29
     private fun crc32(buffer: ByteBuffer): Long = CRC32().apply { update(buffer.duplicate().also { (it as Buffer).clear() }) }.value
 
-    /** Of [texts], those [im] cannot type, with the table word that commits first: a shorter code of theirs is a lone, whole, self-committing entry under [options], so typing stops there. */
-    fun sameCode(im: String, options: TableOptions, texts: Collection<String>): Map<String, String> {
+    /** Of [texts], those [im] cannot type, with the table word that commits first: a shorter code of theirs is a lone, whole, self-committing entry under [options], not [hidden] there, so typing stops there. */
+    fun sameCode(im: String, options: TableOptions, texts: Collection<String>, hidden: (code: String, text: String) -> Boolean = { _, _ -> false }): Map<String, String> {
         if (!options.autoSelect || options.autoSelectLength == 0) return emptyMap()
         val dictionary = table(im).dictionary
         if (dictionary.rules.isEmpty) return emptyMap()
-        return texts.mapNotNull { text -> cutShort(dictionary, options, text)?.let { text to it } }.toMap()
+        return texts.mapNotNull { text -> cutShort(dictionary, options, text, hidden)?.let { text to it } }.toMap()
     }
 
     // the lone word under a self-committing code shorter than [text]'s; null if none. A whole code's lone word is no
     // bar: the user's word joins it
-    private fun cutShort(dictionary: TableDictionary, options: TableOptions, text: String): String? {
+    private fun cutShort(dictionary: TableDictionary, options: TableOptions, text: String, hidden: (String, String) -> Boolean): String? {
         if (text.codePointCount(0, text.length) < 2) return null
         val code = dictionary.encode(text) ?: return null
         if ((1..code.length).any { dictionary.contains(code.substring(0, it), text) }) return null
@@ -219,7 +232,7 @@ internal class TableRegistry(
             .filter { dictionary.matchPinyin(it, prefix = true).isEmpty() }
             .firstNotNullOfOrNull { prefix ->
                 val coded = dictionary.match(prefix, null)
-                if (coded.isEmpty() || coded.any { dictionary.code(it) != prefix }) null else coded.map(dictionary::text).distinct().singleOrNull()
+                if (coded.any { dictionary.code(it) != prefix }) null else coded.map(dictionary::text).distinct().filterNot { hidden(prefix, it) }.singleOrNull()
             }
     }
 

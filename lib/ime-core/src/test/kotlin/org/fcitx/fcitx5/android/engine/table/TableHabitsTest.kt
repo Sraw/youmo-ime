@@ -300,8 +300,8 @@ class TableHabitsTest {
         override fun leadsAnywhere(prefix: String) = "kkkk".startsWith(prefix)
     }
 
-    private fun picking(orderByUse: Boolean, code: String = "kkk"): (String) -> List<String> {
-        val t = TableSession(prefixes, TableOptions.WUBI.copy(autoSelect = false, orderByUse = orderByUse), shared = longerOutside, language = learning(learner, habits))
+    private fun picking(orderByUse: Boolean, code: String = "kkk", table: TableDictionary = prefixes): (String) -> List<String> {
+        val t = TableSession(table, TableOptions.WUBI.copy(autoSelect = false, orderByUse = orderByUse), shared = longerOutside, language = learning(learner, habits))
         return { text ->
             val shown = t.type(code).second.candidates
             t.apply(Select(shown.indexOf(text)))
@@ -320,6 +320,14 @@ class TableHabitsTest {
         assertEquals(listOf("叫员", "呈", "号", "叫", "员"), pick("叫员"))
         // under its own code it is ranked as there
         assertEquals("叫", picking(orderByUse = true, code = "kkkk")("员").first())
+    }
+
+    @Test
+    @Uat("TBL-60")
+    fun withOrderByUseAPrefixWithNoWholeCodeKeepsItsFirstTillAWordIsPickedTwice() {
+        val pick = picking(orderByUse = true, table = dictionary("kkkk 叫", "kkkk 员", "kkkl 呈"))
+        assertEquals(listOf("叫", "呈", "员", "叫员"), pick("呈"))
+        assertEquals(listOf("呈", "叫", "员", "叫员"), pick("呈"))
     }
 
     @Test
