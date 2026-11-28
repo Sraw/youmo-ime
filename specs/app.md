@@ -2396,7 +2396,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   −66 dBFS typed 「I'm sory」, 2026-11-06; an emulator's silent microphone 「H」「I'm」), and a louder
   noise as anything (「哈哈」「现在」). A segment is typed if silero VAD heard speech in one of its
   windows at least (v5 in the APK, `vad/silero_vad_v5.onnx`, threshold 0.3, on the gained samples, its
-  flag `isSpeechDetected` read each window: 0.1 s of speech before it says so (`VoiceQuiet.MIN_SPEECH_S`;
+  flag `isSpeechDetected` read each window: 0.16 s of speech, 6 windows, before it says so (`VoiceQuiet.MIN_SPEECH_S`;
   sherpa's 0.25 left a crisp 「好」「对」 of 0.15 to 0.3 s unvoiced, below); its segments unused);
   a short Latin one (12 letters or fewer, no Chinese) only if its windows are loud as well (3rd
   loudest −50 dBFS or louder, or 8 dB over the talk's 10th-percentile floor; raw windows before the
@@ -2410,7 +2410,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   in the segment): everything is typed (`VoiceOpening`). The enhanced pack's blocks and live text are asked the same
   (`FunTalk`), each block on its own span (the live text too, so a noise's block open beside a voiced one
   never shows), on this first instance's flags, not the cuts' odds. Both read the same odds of the same
-  windows, and the flag needs 5 windows at 0.3 where the cutter needs 8 to begin (0.256 s): a block with
+  windows, and the flag needs 6 windows at 0.3 where the cutter needs 8 to begin (0.256 s): a block with
   no voiced window is one begun at the release with less (FunTalkTest makes one of noise).
 
   The VAD for any text (0.7.0; before, silero v4 at 0.2 and the rule for short Latin only) was measured
@@ -2426,8 +2426,13 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   was 2 windows. A one-character answer (「好」「对」「行」「是」「嗯好」, macOS `say`, 9 voices at 200 and 320
   words a minute; Common Voice's 九 六 零), at −30/−40/−45 dBFS over white −66 or pink −62: of the 558
   the recognizer wrote, 0.25 s typed 309 (at 320 words a minute 81 of 270), 0.16 and 0.1 s 552 (the 6
-  others a 六 written 「Yeah.」, a short Latin phrase dropped at any). VoiceQuietTest's `hao-crisp` and
-  `shi-crisp` are two of them. The enhanced voice's cutter (0.256 s at 0.3) began a block on 396 of the
+  others a 六 written 「Yeah.」, a short Latin phrase dropped at any), 0.2 s 390, 0.18 s 480. VoiceQuietTest's
+  `hao-crisp` and `shi-crisp` are two of them. The cost is in short noises, not steady ones: voice-eval's
+  `sets/noise` (159 FSD50K clips, at their level and at −30 and −40 dBFS, 477 talks, 328 with text) typed
+  38 at 0.25 s, 41 at 0.2, 48 at 0.18, 59 at 0.16 (sneeze 15, throat 14, breathing 14, cough 6, door-knock
+  3; 21 of them a short Latin phrase) and 68 at 0.1; 0.6.3, typing all Chinese, at least 74. 0.16 s is the
+  most of these that keeps the 552 (0.13 s measured as 0.16: both 6 windows). `quiet_eval.py` runs the set;
+  VoiceQuietTest's `cough-fsd` is dropped at any, `sneeze-fsd` typed at 0.1 s and dropped at 0.16. The enhanced voice's cutter (0.256 s at 0.3) began a block on 396 of the
   558 (v4 at 0.5, before 0.7.0: 378); the rest only at a release while they still sound.
   The rows below are 0.6's, on v4 at 0.2.
   The VAD is
