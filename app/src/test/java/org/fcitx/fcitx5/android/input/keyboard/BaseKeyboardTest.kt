@@ -241,6 +241,25 @@ class BaseKeyboardTest {
         }
     }
 
+    // a key away first, then up past the threshold: the lift is the swipe's, so the look and the bubble come back
+    @Test
+    fun aSwipeUpAfterTheTapWentShowsItAgain() = told { t ->
+        val k = t.h.keyNamed("g")
+        val dp = t.h.inputView.resources.displayMetrics.density
+        val x = k.width / 2f
+        val y = k.height / 2f
+        val f = t.h.finger(k, KeyboardHarness.Touch(x, y))
+        f.move(KeyboardHarness.Touch(x + k.width * 1.05f, y - 10 * dp))
+        assertFalse("a key away", t.h.keyNamed("g").pressed)
+        t.popups.clear()
+        f.move(KeyboardHarness.Touch(x + k.width * 1.05f, y - 40 * dp))
+        assertTrue("up past the threshold", t.h.keyNamed("g").pressed)
+        assertTrue(t.popups.toString(), t.popups.any { it is PopupAction.PreviewAction })
+        t.actions.clear()
+        f.up(KeyboardHarness.Touch(x + k.width * 1.05f, y - 40 * dp))
+        assertTrue("the swipe's: ${t.actions}", t.actions.isNotEmpty())
+    }
+
     @Test
     fun withSwipingOffALetterRolledOffItsKeyStillTypesIt() {
         prefs.setLayers(SwipeLayersChoice.Off)

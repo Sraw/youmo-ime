@@ -296,7 +296,8 @@ tap; swiped past and back, a cancel. A tap that slides off its key, swipes on or
 (`KeyGestureRecognizer.cancelDistanceKeys`, 1 from `KeySwipes.attach`, in the key's width across and height
 down, each finger from its own down point; the lift's own point counts as a move, `KeyGestureRecognizer.liftAt`),
 its place the down point. That far with no swipe step to type instead (or both ways off,
-`KeyGestureRecognizer.swipesOff`) it is `tapGone`: the key shown pressed no more, its bubble dismissed. A
+`KeyGestureRecognizer.swipesOff`) it is `tapGone`: the key shown pressed no more, its bubble dismissed, both back
+with a step reached after (`pressAgain`, `KeySwipes.bubble`), and kept while another finger is down on the key. A
 function key (and a key of no name) slid off, or pressed on its cell and lifted off it, is taken back. Function
 keys (space, backspace …) reach their own up and down slots, nothing there leaving them as they were;
 space and backspace lock a touch to one axis (`KeyGestureRecognizer.axisLock`); in a multi-line field the

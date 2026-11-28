@@ -139,6 +139,21 @@ class KeyGestureRecognizerSlideOffTest {
         assertTrue(off.move(400f, 30f).releasePressedState)
     }
 
+    // up and right: a key away first, the step up after; the lift is that swipe's, so pressed again
+    @Test
+    fun aStepReachedAfterTheTapWentPressesTheKeyAgain() {
+        val r = four()
+        r.onDown(118f, 150f)
+        val far = r.move(118f + 190, 50f)
+        assertTrue(far.releasePressedState)
+        assertTrue(r.tapGone)
+        val step = r.move(118f + 190, 40f)
+        assertEquals(-1, step.countY)
+        assertTrue(step.pressAgain)
+        assertFalse(r.tapGone)
+        assertFalse("once", r.move(118f + 200, 40f).pressAgain)
+    }
+
     // 14 键's UI typed fast: the second finger down before the first lifts, each measured from its own down
     @Test
     fun twoFingersOnTheKeyAreEachMeasuredFromWhereTheyCameDown() {

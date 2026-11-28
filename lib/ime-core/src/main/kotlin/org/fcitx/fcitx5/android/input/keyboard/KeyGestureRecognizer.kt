@@ -24,6 +24,8 @@ class KeyGestureRecognizer {
         val cancelLongPress: Boolean,
         val cancelRepeat: Boolean,
         val releasePressedState: Boolean,
+        /** [tapGone] no more: a swipe step reached after it, the lift that swipe's. */
+        val pressAgain: Boolean = false,
     )
 
     data class UpOutcome(
@@ -202,6 +204,7 @@ class KeyGestureRecognizer {
         if (!settings.swipe || longPressTriggered || repeatStarted) {
             val releasePressed = pressedLookEnds(wasOff, wasGone, longPressTriggered, repeatStarted)
             return MoveOutcome(
+                pressAgain = wasGone && !tapGone,
                 movedOutsideNow = movedOutsideNow,
                 countX = 0,
                 countY = 0,
@@ -224,6 +227,7 @@ class KeyGestureRecognizer {
         }
         val releasePressed = pressedLookEnds(wasOff, wasGone, longPressTriggered, repeatStarted)
         return MoveOutcome(
+            pressAgain = wasGone && !tapGone,
             movedOutsideNow = movedOutsideNow,
             countX = countX,
             countY = countY,
