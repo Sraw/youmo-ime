@@ -255,7 +255,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
                     .filterNot { it.sensitive && clipboardMaskSensitive }
                     .distinctBy { it.text }
                 // a favourite is a copy: found first on 最近, it is starred all the same
-                Searched(withContext(Dispatchers.Default) { ClipboardSearch.of(syllables) }, entries, favorites.mapTo(HashSet()) { it.text })
+                Searched(matcherOf(syllables), entries, favorites.mapTo(HashSet()) { it.text })
             }
             search.show("", emptyList())
         }
@@ -455,6 +455,13 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
 
         // kept across the panel's openings while the keys stay up; a lock found on a field later would surprise
         private var locked = false
+
+        // the engine hands the same readings each time: spelled once, not at each search opened
+        private var matcher: Pair<Map<Int, IntArray>, ClipboardSearch>? = null
+
+        private suspend fun matcherOf(readings: Map<Int, IntArray>): ClipboardSearch =
+            matcher?.takeIf { it.first === readings }?.second
+                ?: withContext(Dispatchers.Default) { ClipboardSearch.of(readings) }.also { matcher = readings to it }
 
         /** The keys hidden or another field: unlocked. */
         fun inputFinished() {

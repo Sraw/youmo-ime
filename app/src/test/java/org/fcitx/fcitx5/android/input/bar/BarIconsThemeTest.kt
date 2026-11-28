@@ -32,6 +32,7 @@ import org.fcitx.fcitx5.android.input.bar.ui.idle.ClipboardSuggestionUi
 import org.fcitx.fcitx5.android.input.bar.ui.idle.NumberRow
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.candidates.floating.PaginationUi
+import org.fcitx.fcitx5.android.input.clipboard.ClipboardUi
 import org.fcitx.fcitx5.android.input.editing.TextEditingButton
 import org.fcitx.fcitx5.android.input.floating.FloatingHandle
 import org.fcitx.fcitx5.android.input.floating.FloatingHandleSide
@@ -161,6 +162,18 @@ class BarIconsThemeTest {
         d.setBounds(0, 0, SIDE, SIDE)
         d.draw(Canvas(b))
         return b.getPixel(SIDE / 2, SIDE / 2)
+    }
+
+    // the clipboard bar's lock is the symbol panel's: a theme's lock drawn on both
+    @Test
+    @Uat("TB-77")
+    fun theClipboardBarsLockAndMagnifierAreTheThemes() {
+        val ui = ClipboardUi(ctx, pack("lock", "clipboard-search"))
+        ui.showLock(shown = true, locked = false)
+        assertFalse("lock-open not written: the app's", ui.lockButton.iconDrawable.themed)
+        ui.showLock(shown = true, locked = true)
+        assertTrue("lock written: the theme's", ui.lockButton.iconDrawable.themed)
+        assertTrue(ui.searchButton.iconDrawable.themed)
     }
 
     @Test
