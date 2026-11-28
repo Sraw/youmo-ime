@@ -578,13 +578,11 @@ class PinyinSession(
     private fun record(rest: CommitRows.Pick? = null) { if (learning && recorder.learns) recorder.commit(pieces.map { it.learned ?: return } + listOfNotNull(rest), nineKeys) }
 
     // a phrase, emoji or Chaizi character is no word picked: its commit learns nothing
-    private fun toLearn(c: Candidate) = if (!learning || !recorder.learns || shownAside(c) || afterCapitalU(c)) null else entriesAndSlips(c).let { (entries, slips) ->
+    private fun toLearn(c: Candidate) = if (!learning || !recorder.learns || unlearned(c)) null else entriesAndSlips(c).let { (entries, slips) ->
         recorder.pick(c, readFrom(), input.length - readFrom(), entries, candidates, shownAside, ::text, nineKeys?.anyTaken == true, pieces.isEmpty(), lastRead.ranks[c]?.original == true, slips)
     }
 
-    // after 双拼's U only a dictionary word is learned (U盘); what the fallback put together (U你好) never becomes one
-    private fun afterCapitalU(c: Candidate) =
-        chaizi.key == ShuangpinSegmenter.CAPITAL_U && input.getOrNull(readFrom()) == chaizi.key && (c.words.singleOrNull() ?: NO_WORD) == NO_WORD
+    private fun unlearned(c: Candidate) = shownAside(c) || afterCapitalU(chaizi, input, readFrom(), c)
 
     /** For tests: words the code row has walked the graph for, not kept from an earlier key. */
     internal val readingsWalked get() = shows.walked
@@ -802,21 +800,8 @@ class PinyinSession(
     }
 
     private fun preedit(decoded: Decoded, best: Candidate?, key: String, firstAside: Boolean): PreeditPlaces.Builder =
-        partsSpelt(key, firstAside)
+        partsSpelt(chaizi, key, firstAside, readFrom())
             ?: if (best == null) PreeditPlaces.Builder().add(keyed.typedOrSelf(decoded.graph.input), readFrom(), input.length) else shows.preedit(decoded.graph, best)
-
-    // parts first offered by their full pinyin alone show spelt so, not as 双拼 cuts the keys: U niu niu niu
-    private fun partsSpelt(key: String, firstAside: Boolean): PreeditPlaces.Builder? {
-        if (!firstAside || key.length < 2 || key[0] != chaizi.key) return null
-        val syllables = chaizi.spelling(key.substring(1)) ?: return null
-        val shown = PreeditPlaces.Builder().add(key.substring(0, 1), readFrom(), readFrom() + 1)
-        var at = readFrom() + 1
-        for (s in syllables) {
-            shown.add(" ", at, at).add(s, at, at + s.length)
-            at += s.length
-        }
-        return shown
-    }
 
     // the user's sentences shown last, by candidate: their readings are longer than the input, so no walk finds them
     private var longs: Map<Candidate, LongPlacing.Shown> = emptyMap()
@@ -1069,6 +1054,23 @@ private fun fits(spelling: String, typed: String): Boolean {
         reached = next
     }
     return reached[typed.length]
+}
+
+// after 双拼's U only a dictionary word is learned (U盘); what the fallback put together (U你好) never becomes one
+private fun afterCapitalU(chaizi: PartsLookup, input: CharSequence, from: Int, c: Candidate) =
+    chaizi.key == ShuangpinSegmenter.CAPITAL_U && input.getOrNull(from) == chaizi.key && (c.words.singleOrNull() ?: NO_WORD) == NO_WORD
+
+// parts first offered by their full pinyin alone show spelt so, not as 双拼 cuts the keys: U niu niu niu
+private fun partsSpelt(chaizi: PartsLookup, key: String, firstAside: Boolean, from: Int): PreeditPlaces.Builder? {
+    if (!firstAside || key.length < 2 || key[0] != chaizi.key) return null
+    val syllables = chaizi.spelling(key.substring(1)) ?: return null
+    val shown = PreeditPlaces.Builder().add(key.substring(0, 1), from, from + 1)
+    var at = from + 1
+    for (s in syllables) {
+        shown.add(" ", at, at).add(s, at, at + s.length)
+        at += s.length
+    }
+    return shown
 }
 
 private fun throughEnd(c: Candidate, end: Int) = if (c.end >= end) c else Candidate(c.text, end, c.score, c.words + NO_WORD, c.ends + end)
