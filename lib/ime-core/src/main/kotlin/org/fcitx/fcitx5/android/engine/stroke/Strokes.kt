@@ -9,9 +9,10 @@ import org.fcitx.fcitx5.android.engine.data.SourceException
 import java.io.BufferedReader
 
 /** Characters by their strokes typed `h s p n z` (点 is 捺): those starting so, commonest first by [score], unknown ones after by fewest strokes. */
-class Strokes(private val table: CodeTable, private val score: (String) -> Float) {
+class Strokes(internal val table: CodeTable, private val score: (String) -> Float) {
 
-    private val order: IntArray by lazy(LazyThreadSafetyMode.NONE) {
+    /** Every entry, its character's likeliest first ([find]'s order); shared with [StrokeIndex]. */
+    internal val order: IntArray by lazy {
         require(table.size < 1 shl INDEX_BITS) { "${table.size} entries" }
         // a sort of plain longs (it runs at the first key): score negated (non-negative, so bits order as values), strokes, table order
         val keys = LongArray(table.size) {
@@ -25,7 +26,7 @@ class Strokes(private val table: CodeTable, private val score: (String) -> Float
     }
 
     // every entry by its character, for 笔画筛选: ~170 000 indexes, ~680 KB, made at the first stroke without making strings
-    private val byChar: IntArray by lazy(LazyThreadSafetyMode.NONE) {
+    private val byChar: IntArray by lazy {
         val keys = LongArray(table.size) { (table.textChar(it, 0).code.toLong() shl INDEX_BITS) or it.toLong() }
         keys.sort()
         IntArray(keys.size) { (keys[it] and INDEX_MASK).toInt() }
@@ -59,6 +60,28 @@ class Strokes(private val table: CodeTable, private val score: (String) -> Float
         }
         return false
     }
+
+    /** As [startsWith], [wildcard] standing for any one stroke; [whole]: an order of just as many strokes. */
+    fun matches(c: Char, pattern: CharSequence, wildcard: Char, whole: Boolean = false): Boolean {
+        if (pattern.isEmpty()) return !whole && firstOf(c).let { it < byChar.size && charAt(it) == c }
+        var i = firstOf(c)
+        while (i < byChar.size && charAt(i) == c) {
+            if (entryMatches(byChar[i++], pattern, wildcard, whole)) return true
+        }
+        return false
+    }
+
+    internal fun entryMatches(entry: Int, pattern: CharSequence, wildcard: Char, whole: Boolean = false): Boolean {
+        val length = table.codeLength(entry)
+        if (if (whole) length != pattern.length else length < pattern.length) return false
+        for (k in pattern.indices) {
+            val p = pattern[k]
+            if (p != wildcard && table.codeKey(entry, k) != p) return false
+        }
+        return true
+    }
+
+    fun scoreOf(text: String): Float = score(text)
 
     fun ordersOf(c: Char): List<String> {
         val orders = ArrayList<String>()

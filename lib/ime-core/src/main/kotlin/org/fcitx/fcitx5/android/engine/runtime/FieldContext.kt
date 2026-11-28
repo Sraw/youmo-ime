@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.EMOJI_DATA
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.READS_PINYIN_DATA
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.STROKE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.T9
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
 import org.fcitx.fcitx5.android.engine.english.EnglishData
@@ -90,6 +91,7 @@ internal class FieldContext(
         if (settings.emoji) aside += EMOJI_DATA
         if (im == PINYIN && settings.chaizi) aside += CHAIZI_DATA
         if (im == PINYIN) aside += READINGS_ASIDE
+        if (im == STROKE) aside += STROKES_ASIDE
         val latin = latinKeys(im, settings).filter { LATIN_ASIDE + it.tag() !in asideWarmedUp }
         aside += latin.map { LATIN_ASIDE + it.tag() }
         aside -= asideWarmedUp
@@ -102,6 +104,7 @@ internal class FieldContext(
         steps += WarmUp.Step(WarmUp.CHAR_SYLLABLES) { assets.charSyllables }
         if (EMOJI_DATA in aside) steps += WarmUp.Step(WarmUp.EMOJI) { assets.warmUpAside(emoji = true, chaizi = false, charReadings = false) }
         if (CHAIZI_DATA in aside) steps += WarmUp.Step(WarmUp.CHAIZI) { assets.warmUpAside(emoji = false, chaizi = true, charReadings = false) }
+        if (STROKES_ASIDE in aside) steps += WarmUp.Step(WarmUp.STROKES) { assets.warmUpStrokes() }
         if (READINGS_ASIDE in aside) steps += WarmUp.Step(WarmUp.CHAR_READINGS) { assets.warmUpAside(emoji = false, chaizi = false, charReadings = true) }
         warmUps.execute(WarmUp(steps, quiet = true))
     }
@@ -119,6 +122,7 @@ internal class FieldContext(
     internal companion object {
         // an [asideWarmedUp] key beside the data file names, not the step's name (WarmUp.CHAR_READINGS)
         private const val READINGS_ASIDE = "char readings"
+        private const val STROKES_ASIDE = "strokes"
 
         // with the keyboard's tag: each keyboard's Latin keys once
         private const val LATIN_ASIDE = "latin keys "

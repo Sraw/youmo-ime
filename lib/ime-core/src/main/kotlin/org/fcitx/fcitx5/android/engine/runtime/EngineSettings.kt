@@ -65,6 +65,10 @@ data class EngineSettings(
         const val LATIN_WORDS = "LatinWords"
         const val CANDIDATE_READING = "CandidateReading"
         const val STROKE_SINGLES = "StrokeSingles"
+
+        /** 笔画's group: a table's [TableSettings.ORDER_POLICY] and [TableSettings.OFFER_WORDS]. */
+        const val STROKE_GROUP = "Stroke"
+
         /** Read by the addon: off, English gets no keys and they type themselves; the nine keys then type English a letter at a time (连按). */
         const val ENGLISH_SUGGEST = "EnglishSuggest"
 

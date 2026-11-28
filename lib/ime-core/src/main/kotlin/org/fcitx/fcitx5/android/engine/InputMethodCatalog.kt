@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.KeyboardPair
+import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.fcitx.fcitx5.android.engine.table.TableOptions
 
 /**
@@ -50,11 +51,14 @@ object InputMethodCatalog {
     const val ERBI = "engine-erbi"
     const val WUBI_PINYIN = "engine-wubipinyin"
 
+    /** 笔画: characters and words by their strokes on a keyboard of its own (StrokeSession). */
+    const val STROKE = "engine-stroke"
+
     /** The retired handwriting input method: a user's list may still hold it (HandwritingRetire). */
     const val HANDWRITING_RETIRED = "engine-handwriting"
 
     /** The non-table input methods whose sessions read pinyin's data and word index when made. */
-    internal val READS_PINYIN_DATA = setOf(PINYIN, SHUANGPIN, T9)
+    internal val READS_PINYIN_DATA = setOf(PINYIN, SHUANGPIN, T9, STROKE)
 
     private val ADDED_FIRST = listOf(WUBI)
 
@@ -77,6 +81,7 @@ object InputMethodCatalog {
         SHUANGPIN -> c <= Char.MAX_VALUE.code && scheme.types(c.toChar()) || readsCode(SHUANGPIN, c) || separates(c, composing)
         // never typed as they are, nor reaching the field
         PINYIN -> readsCode(PINYIN, c) || separates(c, composing)
+        STROKE -> readsCode(STROKE, c) || composing && (c == StrokeKeys.WILDCARD.code || c == StrokeKeys.SEPARATOR.code)
         // with nothing typed a table key is text: through the table 二笔's / would be 、
         else -> composing && c <= Char.MAX_VALUE.code && c.toChar() in tableKeys()
     }
@@ -88,6 +93,7 @@ object InputMethodCatalog {
     fun readsCode(im: String, c: Int): Boolean = when {
         Keyboard.isTap(c) || c in NineKeyLetters.CUSTOM_BLOCK || c in Keyboard.PINYIN_NINE || c in Keyboard.PINYIN_18 || c in Keyboard.ZHUYIN_NINE || c in Keyboard.ZHUYIN_FULL -> im == PINYIN
         c in Keyboard.SHUANGPIN_14 -> im == SHUANGPIN
+        c in Keyboard.STROKE_KEYS -> im == STROKE
         else -> when (NineKeyLetters.ofCode(c)) {
             null -> false
             NineKeyLetters.G14 -> im == PINYIN
@@ -161,6 +167,7 @@ object InputMethodCatalog {
         ListedInputMethod(ZIRANMA, "自", "自然码", "fcitx-ziranma", ListedInputMethod.CHINESE),
         ListedInputMethod(ERBI, "二", "二笔", "fcitx-erbi", ListedInputMethod.CHINESE),
         ListedInputMethod(WUBI_PINYIN, "五", "五笔拼音", "fcitx-wubi", ListedInputMethod.CHINESE),
+        ListedInputMethod(STROKE, "笔", "笔画", "fcitx-stroke", ListedInputMethod.CHINESE),
         ListedInputMethod(ENGLISH, "En", "English", "input-keyboard", "en", composesText = true),
     )
 
