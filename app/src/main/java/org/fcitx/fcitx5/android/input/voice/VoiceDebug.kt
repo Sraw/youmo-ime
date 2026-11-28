@@ -16,6 +16,10 @@ object VoiceDebug {
     @Volatile
     var slow = 1.0
 
+    /** The enhanced voice's calls told to ADPF where the phone has it (FunHints); off to compare without. */
+    @Volatile
+    var adpf = true
+
     /** Fun-ASR's own marks kept (the release's), or dropped for the polish's, to compare them on a phone. */
     @Volatile
     var marks = FunMarks.KEEP

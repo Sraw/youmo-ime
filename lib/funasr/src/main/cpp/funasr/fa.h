@@ -63,6 +63,12 @@ int32_t fa_tick(fa_ctx *ctx, const float *pcm, int32_t n, int32_t keep, int32_t 
 void fa_part_end(fa_ctx *ctx);
 
 /*
+ * The Linux thread ids of the threads a call made on this thread runs on, this one first, then the pool's (made at
+ * fa_open, kept till fa_close); at most cap. 0 where there are no such ids. On the recognizer thread, as the calls.
+ */
+int32_t fa_threads(fa_ctx *ctx, int32_t *tids, int32_t cap);
+
+/*
  * A whole block, no prefix. draft: what was shown of it, checked as a draft; NULL for none. banned: phrases whose
  * first token is never generated; with any, draft is ignored, as it would write them again. hotwords: the user's words
  * the speech may hold, in the prompt's 热词列表 (the fixed prompt for none; its KV is kept, the list's part decoded

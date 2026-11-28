@@ -24,6 +24,11 @@ data class FunConfig(
     /** The shortest time between ticks; longer when ticks and part ends would take more than [duty] of the time. */
     val tickMs: Long = 2_000,
     val duty: Double = 0.45,
+    /**
+     * Of the tick's interval, what a tick may take where the phone can be told (ADPF): under [duty], so slower clocks
+     * never stretch the interval, and the rest left to part ends and whole blocks.
+     */
+    val tickTargetShare: Double = 0.4,
     /** After the release, what may be spent on whole blocks before the parts' text is taken instead. */
     val releaseBudgetMs: Long = 2_000,
     /** Audio not yet recognized: told once past [behindMs]; past [stopMs] the microphone stops. */

@@ -28,6 +28,8 @@ class SlowedRecognizer(private val inner: FunRecognizer, private val k: Double) 
     override fun seam(audio: FloatArray, from: Int, n: Int, prefix: String, draft: String?, banned: List<String>, hotwords: List<String>) =
         slowed { inner.seam(audio, from, n, prefix, draft, banned, hotwords) }
 
+    override fun pace(pace: FunPace, draftMs: Long) = inner.pace(pace, draftMs)
+
     override fun abort() {
         lock.withLock {
             aborted = true

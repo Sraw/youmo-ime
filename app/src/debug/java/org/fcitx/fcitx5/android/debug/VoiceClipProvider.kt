@@ -27,6 +27,7 @@ import java.io.File
  *     adb shell content call --uri content://<package>.voiceclip --method clear
  *     adb shell content call --uri content://<package>.voiceclip --method hot --arg on   # the enhanced voice as if hot; off
  *     adb shell content call --uri content://<package>.voiceclip --method slow --arg 1.5  # its recognizer 1.5x slower; 1 off
+ *     adb shell content call --uri content://<package>.voiceclip --method adpf --arg off  # its calls not told to ADPF; on
  *
  * Numbers are pauses in ms (to 60 s); clips at most 16 MB. Till cleared, every talk hears the clips.
  */
@@ -54,6 +55,9 @@ class VoiceClipProvider : ContentProvider() {
         VoiceClipMic.Part.Clip(name, VoiceClipMic.decode(file.readBytes()))
     }
 
+    private fun onOff(method: String, arg: String?): Boolean =
+        requireNotNull(mapOf("on" to true, "off" to false)[arg]) { "$method: on or off, not $arg" }
+
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
         shellOnly()
         when (method) {
@@ -70,11 +74,7 @@ class VoiceClipProvider : ContentProvider() {
             "clear" -> VoiceClipMic.clear()
             "state" -> Unit
             "hot" -> {
-                VoiceDebug.hot = when (arg) {
-                    "on" -> true
-                    "off" -> false
-                    else -> throw IllegalArgumentException("hot: on or off, not $arg")
-                }
+                VoiceDebug.hot = onOff(method, arg)
                 Timber.w("voice debug: hot %s", arg)
             }
             "slow" -> {
@@ -82,11 +82,15 @@ class VoiceClipProvider : ContentProvider() {
                 VoiceDebug.slow = k
                 Timber.w("voice debug: slow %s", k)
             }
+            "adpf" -> {
+                VoiceDebug.adpf = onOff(method, arg)
+                Timber.w("voice debug: adpf %s", arg)
+            }
             "marks" -> {
                 VoiceDebug.marks = requireNotNull(FunMarks.entries.firstOrNull { it.name.equals(arg, ignoreCase = true) }) { "marks: keep or strip, not $arg" }
                 Timber.w("voice debug: marks %s", VoiceDebug.marks)
             }
-            else -> throw IllegalArgumentException("method: queue, on, clear, state, hot, slow or marks, not $method")
+            else -> throw IllegalArgumentException("method: queue, on, clear, state, hot, slow, adpf or marks, not $method")
         }
         return Bundle().apply { putString("state", VoiceClipMic.state()) }
     }
