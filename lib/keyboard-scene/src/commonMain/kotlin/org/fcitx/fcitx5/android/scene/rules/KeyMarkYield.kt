@@ -149,7 +149,10 @@ object KeyMarkYield {
             val key = keys[k]
             if (marksWhole && whole(k) && scales.getValue(key.glyphClass) == 1.0) return@map asIs[k]!!
             val sc = scales.getValue(key.glyphClass)
-            settle(drawn[k], drawn[k].at(sc), marksAt(k, symbol, shortcut, symbol = true), gap, key to key.at(sc))
+            val marks = marksAt(k, symbol, shortcut, symbol = true)
+            val first = settle(drawn[k], drawn[k].at(sc), marks, gap, key to key.at(sc))
+            val back = key.marks.map { it.scaled(it.sizeIn(symbol, shortcut, true)).within(key.edge) }
+            letBack(first, marks, back) { tried -> settle(drawn[k], drawn[k].at(sc), tried, gap, key to key.at(sc)) }
         }
         return Board(scales, symbol, shortcut, settled)
     }
@@ -245,6 +248,20 @@ object KeyMarkYield {
         val f = ink.inFrame(slot)
         val x = if (slot.centred) (f.left + f.right) / 2.0 else f.right
         return copy(ink = f.scaled(t, x, f.top).inFrame(slot).grown(grows, t))
+    }
+
+    /**
+     * A mark let go for one that was then left out itself (by the glyph) comes back where it meets nothing kept: else
+     * neither is drawn. [marks]: as kept apart, [all]: every mark at its class's size.
+     */
+    private fun letBack(first: Settled, marks: List<Mark?>, all: List<Mark>, settle: (List<Mark?>) -> Settled): Settled {
+        if (marks.indices.none { marks[it] != null && first.marks[it] == null }) return first
+        return all.indices.filter { marks[it] == null }.sortedBy { all[it].expendable }.fold(first) { now, i ->
+            if (now.marks.any { it != null && it.meets(all[i].ink, 0.0) }) return@fold now
+            val tried = all.indices.map { j -> if (j == i) all[i] else marks[j]?.takeIf { now.marks[j] != null } }
+            val again = settle(tried)
+            if (tried.indices.all { j -> (tried[j] == null) == (again.marks[j] == null) }) again else now
+        }
     }
 
     private fun settle(key: Member, glyph: Ink, marks: List<Mark?>, gap: Double, aside: Pair<Member, Ink>? = null): Settled {

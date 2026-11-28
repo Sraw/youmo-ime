@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot.Text
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.fcitx.fcitx5.android.Uat
 import org.junit.Test
 
 class SwipeSlotsTest {
@@ -220,5 +221,45 @@ class SwipeSlotsTest {
         assertEquals(true, SwipeSlots.typesAChar("fn/period"))
         assertEquals(false, SwipeSlots.typesAChar("fn/space"))
         assertEquals(false, SwipeSlots.typesAChar("fn/backspace"))
+    }
+
+    @Test
+    @Uat("ST-232")
+    fun aCommandDrawnAsTextIsStoredOnALineOfItsOwn() {
+        val paste = Command(KeyCommand.Paste, asText = true)
+        val s = SwipeSlots.Default.with("full/c", up = true, paste).with("fn/backspace", up = true, Command(KeyCommand.Clear, asText = true))
+        val text = s.serialize()
+        // the command's line as 0.6.3 writes it; the mark's line ends in neither .up nor .down, which 0.6.3 alone reads
+        assertTrue(text, "full/c.up\tpaste\nfull/c.up.look\ttext" in text)
+        assertTrue(text.lines().filter { it.substringBefore('\t').endsWith(".look") }.none { it.substringBefore('\t').endsWith(".up") || it.substringBefore('\t').endsWith(".down") })
+        val read = SwipeSlots.parse(text)
+        assertEquals(s, read)
+        assertEquals(paste, read.resolve("full/c", up = true))
+        assertTrue("a preset command drawn as text is a setting", read.isSet("fn/backspace", up = true))
+        assertEquals(Command(KeyCommand.Clear, asText = true), read.resolve("fn/backspace", up = true))
+        assertEquals("read without the mark's lines, the commands as they were", Command(KeyCommand.Paste),
+            SwipeSlots.parse(text.lines().filterNot { it.contains(".look") }.joinToString("\n")).resolve("full/c", up = true))
+    }
+
+    @Test
+    fun theMarkOfAnythingButACommandIsDropped() {
+        val text = "@1\tfirst-up\nfull/q.up\ttext:你好\nfull/q.up.look\ttext\nfull/w.down.look\ttext\nfull/c.down.look\tbold"
+        val read = SwipeSlots.parse(text)
+        assertEquals(Text("你好"), read.resolve("full/q", up = true))
+        assertFalse(read.isSet("full/w", up = false))
+        assertEquals("an unknown mark: the preset as it was", copy, read.resolve("full/c", up = false))
+        assertFalse(read.isSet("full/c"))
+    }
+
+    @Test
+    @Uat("ST-231")
+    fun theMarkGoesWithItsCommandWhenFlipped() {
+        val s = SwipeSlots.Default.with("full/c", up = false, Command(KeyCommand.Copy, asText = true))
+        assertEquals(Command(KeyCommand.Copy, asText = true), s.flipped(listOf("full/c")).resolve("full/c", up = true))
+        val all = s.flippedAll(emptyList())
+        assertEquals(Command(KeyCommand.Copy, asText = true), all.resolve("full/c", up = true))
+        assertEquals(all, SwipeSlots.parse(all.serialize()))
+        assertEquals("unticked: back at the preset, drawn as an icon", SwipeSlots.Default, s.with("full/c", up = false, copy))
+        assertEquals("a preset chosen: every way an icon", SwipeSlots.Default, s.applied(SwipeOrientation.FirstUp))
     }
 }

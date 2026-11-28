@@ -29,6 +29,7 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.PackIcons
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.keyboard.firstShown
+import org.fcitx.fcitx5.android.input.keyboard.commandMarkTexts
 import org.fcitx.fcitx5.android.input.keyboard.swipeSpots
 import org.fcitx.fcitx5.android.input.keyboard.swipeWays
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
@@ -109,18 +110,18 @@ object KeyCaps {
         val slots = shortcut?.slots ?: SwipeSlotsCache.current
         val charShortcuts = shortcut?.charShortcuts ?: true
         marks = if (layout != null) {
-            SceneBoard.resolver(layout, NO_IM, nineLetters(), slots).marks(keysState()).let { if (it.charShortcuts == charShortcuts) it else it.copy(charShortcuts = charShortcuts) }
+            SceneBoard.resolver(layout, NO_IM, nineLetters(), slots).marks(keysState(ctx)).let { if (it.charShortcuts == charShortcuts) it else it.copy(charShortcuts = charShortcuts) }
         } else {
             val spots = swipeSpots()
             // the keyboard's clock (KeyClock), not the system's: a variable shows as the keyboard would
             SceneMarks.settings(
                 slots, swipeWays(), spots.symbol, spots.shortcut, charShortcuts, listOfNotNull(shortcut?.name?.let { KeyId.of(it).name }), emptyMap(),
-                now = KeyClock::calendar,
+                now = KeyClock::calendar, commandTexts = commandMarkTexts(ctx),
             )
         }
     }
 
-    private fun keysState() = KeysState(ways = swipeWays(), spots = swipeSpots())
+    private fun keysState(ctx: Context) = KeysState(ways = swipeWays(), spots = swipeSpots(), commandTexts = commandMarkTexts(ctx))
 
     /** With the user's 按键字母 and 18 键's L with its `:` (the item every other keyboard skips). */
     fun resolver(ctx: Context, layout: String): KeyResolver? = SceneLayouts.board(ctx, layout)?.let {
@@ -183,7 +184,7 @@ object KeyCaps {
         // corners as BaseKeyboard.keyReadings says them; marks are the resolver's
         val alts = if (firstShown()) {
             // keyed by all they depend on: a setting changed within the turn is no stale reading
-            val state = keysState()
+            val state = keysState(ctx)
             thisTurn(listOf(layout, state, KeyListsCache.user.current, SwipeSlotsCache.current, nineLetters())) {
                 resolver(ctx, layout)?.readings(state).orEmpty()
             }

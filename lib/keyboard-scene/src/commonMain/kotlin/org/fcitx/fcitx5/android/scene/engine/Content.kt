@@ -283,7 +283,7 @@ class Content(
     }
 
     private fun fateOf(s: MarkContent, shown: MarkContent): MarkFate = when {
-        shown == MarkContent.Text.SIGN -> MarkFate.Sign
+        shown == MarkContent.Text.SIGN || s is MarkContent.Text && shown == s.sign -> MarkFate.Sign
         s is MarkContent.Text && shown is MarkContent.Text && shown.text != s.text -> MarkFate.Shortened(shown.text)
         else -> MarkFate.AsSet
     }

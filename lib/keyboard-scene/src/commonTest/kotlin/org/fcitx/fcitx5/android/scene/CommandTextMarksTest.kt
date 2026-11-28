@@ -1,0 +1,72 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.scene
+
+import org.fcitx.fcitx5.android.scene.engine.Drawn
+import org.fcitx.fcitx5.android.scene.engine.MarkContent
+import org.fcitx.fcitx5.android.scene.engine.Part
+import org.fcitx.fcitx5.android.scene.engine.PlacedText
+import org.fcitx.fcitx5.android.scene.engine.MarkSettings
+import org.fcitx.fcitx5.android.scene.engine.markAt
+import org.fcitx.fcitx5.android.scene.rules.KeyMarks
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** A command's slot drawn as its short name: as a set text is, its own icon where the name has no room. */
+class CommandTextMarksTest {
+
+    private fun named(text: String, icon: String) = MarkContent.Text(text, sign = MarkContent.Icon(icon))
+
+    private fun key(form: String, key: String, mark: MarkContent, at: KeyMarks.At = KeyMarks.At.TopLeft, density: Double? = null): KeyNode {
+        val f = Forms.all.getValue(form)
+        val env = Forms.env("qwerty", if (density == null) f else f.copy(density = density))
+        val marks = MarkSettings(upAt = at.yielded, downAt = at, shortcuts = Fixtures.presetMarks + ("$key:down" to mark), user = setOf("$key:down"))
+        return Forms.scene("qwerty", env.copy(marks = marks)).keys.first { it.shortcut == key }
+    }
+
+    private fun drawn(k: KeyNode) = k.ops(false).mapNotNull { (it as? Op.Text)?.text ?: (it as? Op.Icon)?.name }
+
+    @Test
+    fun theLadderIsTheCommandsIconAlone() {
+        assertEquals(listOf<MarkContent>(MarkContent.Icon("content-copy")), named("复制", "content-copy").ladder)
+        assertEquals(listOf(MarkContent.Text("现…"), MarkContent.Text.SIGN), MarkContent.Text("现在…", "现…").ladder)
+    }
+
+    @Uat("KB-119")
+    @Test
+    fun aCommandsNameIsDrawnWhereItsIconWas() {
+        val c = key("block", "full/c", named("复制", "content-copy"))
+        assertTrue("复制" in drawn(c), "c draws ${drawn(c)}")
+        assertTrue("content-copy" !in drawn(c))
+        assertEquals(mapOf(false to MarkFate.AsSet), c.fates)
+        val icon = key("block", "full/c", MarkContent.Icon("content-copy"))
+        assertTrue("content-copy" in drawn(icon))
+    }
+
+    @Uat("KB-120")
+    @Test
+    fun aNameWithNoRoomIsTheCommandsIcon() {
+        val j = key("compact", "full/j", named("现在怎么样", "content-paste"), KeyMarks.At.Bottom, NARROW)
+        assertTrue("content-paste" in drawn(j), "j draws ${drawn(j)}")
+        assertTrue(drawn(j).none { it.startsWith("现") }, "j draws ${drawn(j)}")
+        assertEquals(mapOf(false to MarkFate.Sign), j.fates)
+    }
+
+    // its place settled on the loose cell, its squeeze on the snapped one: never past the place's right
+    @Test
+    fun aNameWiderThanItsPlaceIsSqueezedIntoIt() {
+        val name = Drawn(listOf(PlacedText("Paste", 10.0, 20.0, 10.0, 0.7, "sans", 400, Part.Shortcut)), emptyList(), Box(11.0, 10.0, 51.0, 21.0))
+        val out = name.markAt(Box(100.0, 10.0, 139.0, 21.0), 1.0, null)
+        assertEquals(0.7 * 39.0 / 40.0, out.texts[0].scaleX, 1e-9)
+        assertEquals(100.0 - 39.0 / 40.0, out.texts[0].x, 1e-9)
+        assertEquals(0.7, name.markAt(Box(100.0, 10.0, 140.0, 21.0), 1.0, null).texts[0].scaleX, "as wide as its place: as it was")
+    }
+
+    private companion object {
+        // SwipeTextsDrawnTest's: a 360 dp phone
+        const val NARROW = 3.0
+    }
+}
