@@ -293,6 +293,7 @@ class EnglishSession(
             candidates = emptyList()
             return snapshot(deleteBefore = g.committed.length + g.lead.length)
         }
+        edge = endOf(edge.dropLast(g.committed.length))
         val seqs = learn(other, other, EnCommit.PICKED)
         val made = "$other "
         last = made

@@ -614,7 +614,7 @@ class KeyboardTest {
         assertEquals("hello ", keyboard.glideHello().commit)
     }
 
-    /** The app's Backspaces with only the edge known (no Context): a char at a time, across a space, up to its last 32 chars before the spaces after them. */
+    /** The app's Backspaces with only the edge known (no Context): a char at a time, across a space, up to its last 128 chars before the spaces after them. */
     @Test
     fun theAppsBackspacesTakeTheEdgeACharAtATime() {
         fun glidedAfter(typed: String, backspaces: Int): String {

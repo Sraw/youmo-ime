@@ -1033,9 +1033,10 @@ again; so is a word picked over its correction, and one whose correction a tap b
 the one candidate). Space after a word adds a space and predicts; punctuation moves that space
 behind it; double space is a full stop. Inside an address in a plain text field (`inAddress`: the
 run of ASCII back to the last space has `@` or `://`, or is `www`/`www.`…, read off the session's
-128-char edge), `.` is the address's as `@` is: no space after, the session's own space before it
-taken back, none before a glide after it; its words are neither corrected nor learned. `EnglishUser`
-reads the words from `learn.log`, each word committed an `EN_COMMIT` (prev, word, typed, how, the field's flags): counts over the last 30
+128-char edge, which a Context fills with only `HOST_CHARS`, 64), `.` is the address's as `@` is:
+no space after, the session's own space before it taken back, none before a glide after it; its
+words are neither corrected nor learned. `EnglishUser` reads the words from `learn.log`, each word
+committed an `EN_COMMIT` (prev, word, typed, how, the field's flags): counts over the last 30
 typing days; never corrected (`EN_WORD` flag) and added words kept till deleted on the English
 page, which gives a word back to correction. Typed twice is not enough (D11). `Misspellings` corrects common misspellings the web taught the model as
 words. Auto-capitalisation is the keyboard's (`AutoCaps`), not the engine's.
@@ -1115,7 +1116,7 @@ emoji sequence or a flag whole, perhaps). So where the code point taken or the c
 belong to such a cluster (a combining mark, a ZWJ, a variation selector, a keycap, or any char
 outside the BMP: an emoji, a skin tone, a regional indicator, a tag), all that is known is
 forgotten rather than guessed; a glide right after may then add no space. So "abc",
-Backspace, a glide gives "ab hello ". The edge keeps the last 32 chars before its trailing spaces
+Backspace, a glide gives "ab hello ". The edge keeps the last 128 chars before its trailing spaces
 for Backspaces with nothing known: where the session forgot the text (a Reset: an Enter, an arrow,
 a hardware key, the field left) and no Context was read since, even in a field learned from
 (measured on redroid in the test page's 不要提示 field: a 1-char edge gave "abhello "). A

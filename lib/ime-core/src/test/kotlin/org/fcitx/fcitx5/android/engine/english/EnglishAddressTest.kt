@@ -122,6 +122,20 @@ class EnglishAddressTest {
     }
 
     @Test
+    fun anotherGlidedWordPickedInsideAnAddressIsPartOfIt() {
+        val user = EnglishUser()
+        val s = EnglishSession(data, user = user).apply { apply(Action.Context("mail me@x.")) }
+        val shown = s.glided("helo")
+        assertEquals("hello ", shown.commit)
+        val picked = s.apply(Action.Pick(shown.candidates.indexOf("help")))
+        assertEquals("help ", picked.commit)
+        assertEquals(0f, user.count("help"), 0f)
+        val dot = s.apply(Action.Key('.'))
+        assertEquals(".", dot.commit)
+        assertEquals(1, dot.deleteBefore)
+    }
+
+    @Test
     fun aGlideAfterAnAddresssDotHasNoSpaceBefore() {
         val s = EnglishSession(data).apply { apply(Action.Context("mail me@x.")) }
         assertEquals("hello ", s.glided("helo").commit)
