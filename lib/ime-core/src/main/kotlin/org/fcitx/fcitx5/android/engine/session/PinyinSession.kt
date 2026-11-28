@@ -35,6 +35,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.Segmenter
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph.Kind
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinSegmenter
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmClock
@@ -569,9 +570,13 @@ class PinyinSession(
     private fun record(rest: CommitRows.Pick? = null) { if (learning && recorder.learns) recorder.commit(pieces.map { it.learned ?: return } + listOfNotNull(rest), nineKeys) }
 
     // a phrase, emoji or Chaizi character is no word picked: its commit learns nothing
-    private fun toLearn(c: Candidate) = if (!learning || !recorder.learns || shownAside(c)) null else entriesAndSlips(c).let { (entries, slips) ->
+    private fun toLearn(c: Candidate) = if (!learning || !recorder.learns || shownAside(c) || afterCapitalU(c)) null else entriesAndSlips(c).let { (entries, slips) ->
         recorder.pick(c, readFrom(), input.length - readFrom(), entries, candidates, shownAside, ::text, nineKeys?.anyTaken == true, pieces.isEmpty(), lastRead.ranks[c]?.original == true, slips)
     }
+
+    // after 双拼's U only a dictionary word is learned (U盘); what the fallback put together (U你好) never becomes one
+    private fun afterCapitalU(c: Candidate) =
+        chaizi.key == ShuangpinSegmenter.CAPITAL_U && input.getOrNull(readFrom()) == chaizi.key && (c.words.singleOrNull() ?: NO_WORD) == NO_WORD
 
     /** For tests: words the code row has walked the graph for, not kept from an earlier key. */
     internal val readingsWalked get() = shows.walked

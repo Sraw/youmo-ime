@@ -58,8 +58,13 @@ class StrokeLookup(
 
     override fun reads(c: Char): Boolean = if (looking) pinyinKey(c) else (c == key && idle) || pinyin.reads(c)
 
-    // 双拼's other keys (微软's ; is ing) hand the lookup back to it, as a letter does
-    private fun pinyinKey(c: Char) = c in 'a'..'z' || key != KEY && c != key && pinyin.reads(c)
+    // 双拼's other keys (微软's ; is ing) hand the lookup back to it, as a letter does; never a space, which pinyin
+    // reads while the 联想 from before the lookup still stand (空格上屏联想)
+    private fun pinyinKey(c: Char) = when {
+        c in 'a'..'z' -> true
+        key == KEY || c == key || c == ' ' -> false
+        else -> pinyin.reads(c)
+    }
 
     // pinyin's own answer while it has the keys (双拼's ; is read only where it stands)
     override fun endsInput(c: Char): Boolean = if (looking) !reads(c) else !(c == key && idle) && pinyin.endsInput(c)
