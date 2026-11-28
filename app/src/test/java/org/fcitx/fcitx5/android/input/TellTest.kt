@@ -16,7 +16,7 @@ class TellTest {
     @Test
     fun everyFlagOfTheContextReachesTheEngine() = runTest {
         val fcitx = FakeHostApi()
-        fcitx.tell(Action.Context("你好", cleared = true, learnFlags = 2, started = true, after = "吗", selected = true, said = true), learning = true)
-        assertEquals(listOf("engineContext(你好, true, cleared, flags 2, started, after 吗, selected, said)"), fcitx.calls)
+        fcitx.tell(Action.Context("你好", cleared = true, host = true, started = true, after = "吗", selected = true, said = true), learning = true)
+        assertEquals(listOf("engineContext(你好, true, cleared, started, after 吗, selected, said)"), fcitx.calls)
     }
 }

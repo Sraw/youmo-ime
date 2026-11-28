@@ -282,14 +282,13 @@ class KotlinHost(
         before: String,
         learning: Boolean,
         cleared: Boolean,
-        learnFlags: Int,
         started: Boolean,
         after: String?,
         selected: Boolean,
         said: Boolean,
     ) = onHost {
         if (bridge.context(
-                before, learning, inputMethodEntryCached.uniqueName, cleared = cleared, learnFlags = learnFlags,
+                before, learning, inputMethodEntryCached.uniqueName, cleared = cleared,
                 started = started, after = after, selected = selected, said = said,
             )) {
             sendVirtual(Keyboard.RECALL)

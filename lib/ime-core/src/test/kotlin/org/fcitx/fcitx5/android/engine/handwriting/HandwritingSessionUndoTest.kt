@@ -70,12 +70,12 @@ class HandwritingSessionUndoTest {
     @Test
     fun switchedToInAnEmptyFieldTheFieldToldStartedLetsADeletionBeTakenBack() {
         session.apply(Action.Reset)
-        session.apply(Action.Context("", learnFlags = 0))
+        session.apply(Action.Context("", host = true))
         put(tianRead, "人")
         delete(1)
         assertEquals(1, uses(tian, "人"))
         session.apply(Action.Reset)
-        session.apply(Action.Context("", learnFlags = 0, started = true))
+        session.apply(Action.Context("", host = true, started = true))
         put(tianRead, "人")
         delete(1)
         assertEquals(1, uses(tian, "人"))
@@ -126,7 +126,7 @@ class HandwritingSessionUndoTest {
     @Test
     fun aDeletedPickIsNoUse() {
         val before = write(tianRead).candidates
-        session.apply(Action.Context("前", learnFlags = 0))
+        session.apply(Action.Context("前", host = true))
         put(tianRead, "山")
         delete(1)
         assertEquals(0, uses(tian, "山"))
@@ -192,7 +192,7 @@ class HandwritingSessionUndoTest {
     @Test
     fun aContextThatDoesNotFitDropsAll() {
         put(tianRead, "人")
-        session.apply(Action.Context("别的", learnFlags = 0))
+        session.apply(Action.Context("别的", host = true))
         delete(1)
         assertEquals(1, uses(tian, "人"))
     }
@@ -201,7 +201,7 @@ class HandwritingSessionUndoTest {
     fun aPasswordKeepsNoJournal() {
         put(tianRead, "人")
         session.learning = false
-        session.apply(Action.Context("人", learnFlags = 0))
+        session.apply(Action.Context("人", host = true))
         session.learning = true
         delete(1)
         assertEquals(1, uses(tian, "人"))

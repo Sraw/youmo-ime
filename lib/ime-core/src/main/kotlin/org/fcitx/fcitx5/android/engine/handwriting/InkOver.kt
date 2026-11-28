@@ -27,7 +27,6 @@ class InkOver(
 
     fun handwriting(): HandwritingSession = made ?: makeHandwriting().also {
         it.learning = session.learning
-        flags?.let(it::fieldFlags)
         made = it
         it.apply(Action.Context(written))
     }
@@ -36,8 +35,6 @@ class InkOver(
 
     private var inner: Snapshot? = null
     private var inked: Snapshot? = null
-
-    private var flags: Int? = null
 
     private var written = ""
 
@@ -180,12 +177,6 @@ class InkOver(
     override val takesEveryCharacter: Boolean get() = !inking && session.takesEveryCharacter
 
     override val picksByDigit: Boolean get() = !inking && session.picksByDigit
-
-    override fun fieldFlags(flags: Int) {
-        this.flags = flags
-        session.fieldFlags(flags)
-        made?.fieldFlags(flags)
-    }
 
     override fun passedOn() {
         if (!inking) session.passedOn()

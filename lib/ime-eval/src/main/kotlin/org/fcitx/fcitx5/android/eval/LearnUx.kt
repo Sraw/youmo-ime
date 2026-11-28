@@ -160,7 +160,7 @@ class LearnUx(
             val given = context
             when {
                 // as the host tells it (null is the engine's own context)
-                given != null -> session.apply(if (given.isEmpty()) Action.Reset else Action.Context(given, cleared, learnFlags = 0))
+                given != null -> session.apply(if (given.isEmpty()) Action.Reset else Action.Context(given, cleared, host = true))
                 // another keyboard: what this one committed is no context of that one
                 session !== active -> session.apply(Action.Reset)
             }

@@ -4,10 +4,8 @@
  */
 package org.fcitx.fcitx5.android.input
 
-import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.input.editing.ContextMemory
-import org.fcitx.fcitx5.android.input.editing.EditorTraits
 
 /** What the keyboard may do with the field's text: [sensitive] reads nothing for the engine or [memory]; a [password] gets nothing paired or spoken. */
 class FieldPolicy(private val memory: ContextMemory) {
@@ -18,18 +16,13 @@ class FieldPolicy(private val memory: ContextMemory) {
     var sensitive = false
         private set
 
-    /** See [learnFlags]. */
-    var learnFlags = 0
-        private set
-
     // no field between finish() and the next focus(): a read queued in the one before reads nothing
     private var focused = false
 
     private var field: String? = null
 
     /** Whether it is another field; the same one again (a WebView restart, back from another app) is checked by the context. */
-    fun focusAnother(name: String, password: Boolean, sensitive: Boolean, learnFlags: Int = 0): Boolean {
-        this.learnFlags = learnFlags
+    fun focusAnother(name: String, password: Boolean, sensitive: Boolean): Boolean {
         this.password = password
         this.sensitive = sensitive || password
         focused = true
@@ -44,7 +37,6 @@ class FieldPolicy(private val memory: ContextMemory) {
 
     fun finish() {
         focused = false
-        learnFlags = 0
         password = false
         sensitive = false
     }
@@ -72,7 +64,7 @@ class FieldPolicy(private val memory: ContextMemory) {
         return Action.Context(
             before = context,
             cleared = context.isNotEmpty() && read?.isEmpty() == true,
-            learnFlags = learnFlags,
+            host = true,
             started = started,
             after = following,
             selected = selected,
@@ -83,9 +75,5 @@ class FieldPolicy(private val memory: ContextMemory) {
     companion object {
         /** This app's own dialogs are [sensitive]: typing a word to add it would otherwise learn its pieces. */
         fun ownApp(fieldPackage: String?, ownPackage: String): Boolean = fieldPackage == ownPackage
-
-        /** No pairs where an address or number is typed, nor from a search (联想 still shows there). */
-        fun learnFlags(traits: EditorTraits): Int =
-            (if (traits.isUri || traits.isEmail || traits.isNumber) Commit.NO_PAIRS else 0) or (if (traits.isSearch) Commit.NO_PREDICT else 0)
     }
 }

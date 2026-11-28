@@ -69,7 +69,7 @@ class PinyinSessionHabitTest {
     fun theDecodersOwnFirstPickedOverAnotherShownFirstRestartsTheStreak() {
         val recorded = ArrayList<Row>()
         val habits = object : Habits by learner.habits {
-            override fun record(rows: List<Row>, takes: List<Take>, flags: Int) = learner.habits.record(rows, takes, flags).also { recorded += rows }
+            override fun record(rows: List<Row>, takes: List<Take>) = learner.habits.record(rows, takes).also { recorded += rows }
         }
         val s = PinyinSession(data, PinyinSegmenter(), pageSize = 20, prediction = false, user = learner.model, learnTo = LearnTo(habits))
         fun pick(text: String): Row {

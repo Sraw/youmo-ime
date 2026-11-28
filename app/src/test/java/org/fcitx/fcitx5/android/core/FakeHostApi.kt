@@ -226,13 +226,12 @@ class FakeHostApi : HostApi {
         before: String,
         learning: Boolean,
         cleared: Boolean,
-        learnFlags: Int,
         started: Boolean,
         after: String?,
         selected: Boolean,
         said: Boolean,
     ) {
-        calls += "engineContext($before, $learning" + (if (cleared) ", cleared" else "") + (if (learnFlags != 0) ", flags $learnFlags" else "") +
+        calls += "engineContext($before, $learning" + (if (cleared) ", cleared" else "") +
             (if (started) ", started" else "") + (after?.let { ", after $it" } ?: "") + (if (selected) ", selected" else "") + (if (said) ", said)" else ")")
     }
 

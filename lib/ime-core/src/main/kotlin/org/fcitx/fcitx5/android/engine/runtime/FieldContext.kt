@@ -18,12 +18,7 @@ import org.fcitx.fcitx5.android.engine.session.Session
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import java.util.concurrent.Executor
 
-/** What the field's last context said learning leaves out ([Action.Context.learnFlags][org.fcitx.fcitx5.android.engine.session.Action.Context.learnFlags]): one per host, shared with every [Engines] it makes so remade engines keep it without a second copy. */
-class FieldFlags {
-    var value = 0
-}
-
-/** The field as [Engines] hears of it: the text before the cursor told to keyboards, [flags] kept for later ones, and the starting input method's data warmed ahead on [warmUps]. Once per [Engines]; on its thread. */
+/** The field as [Engines] hears of it: the text before the cursor told to keyboards, and the starting input method's data warmed ahead on [warmUps]. Once per [Engines]; on its thread. */
 internal class FieldContext(
     private val assets: EngineAssets,
     private val warmUps: Executor,
@@ -34,7 +29,6 @@ internal class FieldContext(
     private val keyboards: Map<String, Keyboard>,
     private val sessions: Map<String, Session>,
     private val pairs: () -> Map<String, KeyboardPair>,
-    val flags: FieldFlags,
 ) {
     // English's data is read once and kept: warmed up once
     private var englishWarmedUp = false
@@ -51,14 +45,11 @@ internal class FieldContext(
         before: String,
         learning: Boolean,
         cleared: Boolean,
-        learnFlags: Int,
         started: Boolean,
         after: String?,
         selected: Boolean,
         said: Boolean,
     ): Boolean {
-        // first, so engines remade after a close keep this field's flags even if what follows throws
-        flags.value = learnFlags
         // a new typing day's counts are made here, not on a key (HabitCounts.settle)
         learner.settle()
         if (im in READS_PINYIN_DATA || im in TABLES) warmUpPinyin(im)
@@ -71,10 +62,10 @@ internal class FieldContext(
         // pinyin's and 双拼's through their pairs, below
         for ((name, keyboard) in keyboards.asSequence().filter { (n, _) -> pairs.values.none { it.holds(n) } }) {
             // only [im]'s: another's candidates would stay shown where nothing resets them
-            val shows = keyboard.context(before, learning, cleared, learnFlags, started, after, selected, offers = name == im, said = said)
+            val shows = keyboard.context(before, learning, cleared, started, after, selected, offers = name == im, said = said)
             if (name == im && shows && sessions[name] is EnglishSession) offers = true
         }
-        for ((name, pair) in pairs) pair.context(before, learning, cleared, learnFlags, started, after, selected, offers = im == name, said = said)
+        for ((name, pair) in pairs) pair.context(before, learning, cleared, started, after, selected, offers = im == name, said = said)
         return offers
     }
 

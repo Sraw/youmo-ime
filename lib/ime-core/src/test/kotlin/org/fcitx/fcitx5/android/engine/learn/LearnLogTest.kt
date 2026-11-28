@@ -465,7 +465,7 @@ class LearnLogTest {
     @Test
     fun aRecordAppliesAsItReadsBack() {
         val log = LearnLog(null, clock)
-        val c: Commit = log.record(listOf(row("ni", "你", "ni")), listOf(Take("abc", "64", "ni")), Commit.NO_PAIRS)!!
+        val c: Commit = log.record(listOf(row("ni", "你", "ni")), listOf(Take("abc", "64", "ni")))!!
         assertEquals(c, LearnRecords.decode(LearnRecords.encode(c)))
     }
 
@@ -531,14 +531,19 @@ class LearnLogTest {
 
     private fun mineOf(reading: String) = Mine(reading, how = 0, since = 1, sinceSeq = 1, lastUsedDay = 1, lastUsedLocalDay = 1, lastBy = 1)
 
+    // older builds marked a search field's commits 2 and an address or number field's 1: read, and counted like any
     @Test
-    fun aSearchFieldLearnsNoPairs() {
-        val log = open()
-        log.record(listOf(row("de", "的", "de", prev = "我")), flags = Commit.NO_PREDICT)
-        log.record(listOf(row("de", "的", "de", prev = "你")), flags = Commit.NO_PAIRS)
-        log.record(listOf(row("de", "的", "de", prev = "他")))
-        assertEquals(setOf("他"), log.state.pairs.keys.map { it.prev }.toSet())
-        assertEquals(3, log.state.stats.values.sumOf { it.uses.sumFrom(Int.MIN_VALUE) })
+    fun anOlderBuildsFieldFlagsAreReadAndIgnored() {
+        val bytes = ByteArrayOutputStream()
+        bytes.write(LearnRecords.FORMAT.header())
+        for ((seq, flags, prev) in listOf(Triple(1L, 2, "我"), Triple(2L, 1, "你"), Triple(3L, 0, "他"))) {
+            bytes.write(LearnRecords.encode(Commit(seq, 10, 0, 0, flags, listOf(row("de", "的", "de", prev = prev)), emptyList())))
+        }
+        bytes.write(LearnRecords.encode(LearnRecord.EnCommit(4, 10, 0, 0, 2, "the", "cat", "cat", LearnRecord.EnCommit.TYPED)))
+        val state = LearnLog.replay(bytes.toByteArray())
+        assertEquals(setOf("我", "你", "他"), state.pairs.keys.map { it.prev }.toSet())
+        assertEquals(3, state.stats.values.sumOf { it.uses.sumFrom(Int.MIN_VALUE) })
+        assertTrue("the" to "cat" in state.enPairs)
     }
 
     @Test

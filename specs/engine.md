@@ -53,7 +53,7 @@ its learning still its own), and handwriting and the tables keep the text before
 | `platform` | The ports by which the core reaches the platform, so that nothing in it opens a `java.io.File`, starts a thread or reads the system clock itself: `Blobs` (the data files' bytes by path), `UserFiles` (a directory of the user's: its files and directories, size, delete, rename) and `LogFile` (one file in it: read, map, append, create, truncate, rename; `exists` is a file there, `taken` anything at the path, a directory too), `Clock` (`LearnClock`'s wall time and UTC offset, and uptime for the tables' timings), and `java.util.concurrent.Executor` for every thread. `platform.jvm` is the phone's and the JVM's implementation, the code from before the ports: `JvmFiles` / `JvmFile`, `JvmClock`, `JvmThreads.each(name)` (a daemon thread a task), `replaceFile(File)` for the app's own files. Tests keep the user's files in `MemoryFiles` (ime-core testFixtures), the disk only where the bytes on it or its refusals are what is tested |
 | `user.imports` | Words as text (`WordText`: a text's readings, a dictionary line) and libime's `.dict` read without libime (`LibimeFiles.pinyinDictionary`: its `DATrie`, zstd), for importing |
 | (`engine` itself) | `InputMethodCatalog` (the input methods by name, the tables, `LISTED`, the keys each reads, which glide; the data files' names) |
-| `runtime` | `Engines` (the keyboards over the sessions, made on first use; `invalidate()` has them all made anew; a setting, the sessions alone, the decoders' look-ahead kept while the user model's counts are as they were when it was made, `UserModel.countsVersion`), its parts: `SessionFactory` (each input method's session as the settings have it; one `ChineseLanguage` per user model and one list of coarse words per set of words added by hand, shared by the sessions made between two invalidates), `FieldContext` (the field's context, flags and warm-ups: each a `WarmUp`, named steps in order handed to `warmUps` as one task, so the platform decides the thread), `LearningFacade` (the one holder of `learn.log`, opened at first use: backups, stashes, the user's acts, imports, U-93), `LexiconFacade` (the words as the settings show them); `EnginesHost` (the `EngineHost` port on `Engines` alone, for tests and the replay), `UserWord`, `EngineAssets`, `EngineSettings` (+ `ModelLevel`), `TableRegistry`, `InBackground` (work handed to `warmUps`, waited on by who needs it), `UserLexicon` (the user model and the lists; its parts `UserAdditions`, the words added from the user's dictionaries, and `WordImport`, another input method's list read in), `EnglishLexicon` (the English page's words, read from `learn.log`), `Keyboard` (the addon's event numbers) |
+| `runtime` | `Engines` (the keyboards over the sessions, made on first use; `invalidate()` has them all made anew; a setting, the sessions alone, the decoders' look-ahead kept while the user model's counts are as they were when it was made, `UserModel.countsVersion`), its parts: `SessionFactory` (each input method's session as the settings have it; one `ChineseLanguage` per user model and one list of coarse words per set of words added by hand, shared by the sessions made between two invalidates), `FieldContext` (the field's context and warm-ups: each a `WarmUp`, named steps in order handed to `warmUps` as one task, so the platform decides the thread), `LearningFacade` (the one holder of `learn.log`, opened at first use: backups, stashes, the user's acts, imports, U-93), `LexiconFacade` (the words as the settings show them); `EnginesHost` (the `EngineHost` port on `Engines` alone, for tests and the replay), `UserWord`, `EngineAssets`, `EngineSettings` (+ `ModelLevel`), `TableRegistry`, `InBackground` (work handed to `warmUps`, waited on by who needs it), `UserLexicon` (the user model and the lists; its parts `UserAdditions`, the words added from the user's dictionaries, and `WordImport`, another input method's list read in), `EnglishLexicon` (the English page's words, read from `learn.log`), `Keyboard` (the addon's event numbers) |
 
 ## What voice input gets from the engine
 
@@ -1020,8 +1020,7 @@ the word before, for 联想 (its words' uses and pairs only: no STAT nor FIRST o
 `LearnState.keyed`); their words have no reading, so `HabitCounts` never counts them for pinyin's
 order (D28), and a pair to one is 联想's alone (`UserModel.setPair(byText)`: `probability` has it,
 `decoderProbability`, which `UserScorer` reads, does not). A 联想 picked, there as in pinyin, is
-learned so too, under `Kinds.PREDICTION` (`pred:<the word before>`, by its text). A field's U-91 flags (`Action.Context.learnFlags`)
-hold for them all, the lookup too. A 拼音反查 commit is learned as
+learned so too, under `Kinds.PREDICTION` (`pred:<the word before>`, by its text). A 拼音反查 commit is learned as
 全拼 (the lookup's `PinyinSession` learns into `Kinds.FULL`), the table's codes untouched. A long
 press: 删除/忘掉学到的 for a word from outside the table, or the table's own while it orders by use
 and the record knows it (forgotten everywhere, U-84); 固定首位 under the code typed; 屏蔽 under the
@@ -1065,7 +1064,7 @@ run of ASCII back to the last space has `@` or `://`, or is `www`/`www.`…, rea
 128-char edge, which a Context fills with only `HOST_CHARS`, 64), `.` is the address's as `@` is:
 no space after, the session's own space before it taken back, none before a glide after it; its
 words are neither corrected nor learned. `EnglishUser` reads the words from `learn.log`, each word
-committed an `EN_COMMIT` (prev, word, typed, how, the field's flags): counts over the last 30
+committed an `EN_COMMIT` (prev, word, typed, how; its flags byte as `COMMIT`'s): counts over the last 30
 typing days; never corrected (`EN_WORD` flag) and added words kept till deleted on the English
 page, which gives a word back to correction. Typed twice is not enough (D11). `Misspellings` corrects common misspellings the web taught the model as
 words. Auto-capitalisation is the keyboard's (`AutoCaps`), not the engine's.
@@ -1347,11 +1346,12 @@ place. Rules that keep old files and old users working:
   or the last restore), U-86 writes a new snapshot of what stays, HEAD kept so typing days and
   seqs go on; both delete the record's copies kept aside and U-86 and U-88 今天 the older builds' files (renamed `.cleared` first, so a clear killed midway finishes at the next open: `resumeDrop`). `RecordStore.rewrite` finishes a fold being written first and never writes a header
   alone. A word's last-used calendar day is `LearnState.dates` (`DATE` row 80: typing day to
-  local day). A search field (`NO_PREDICT`, U-91) shows 联想 as any field does, only
-  learns no pair; `FieldContext` keeps the field's flags for a session made after its context (`FieldFlags`: the host's one copy, given to each `Engines` it makes). A
-  commit flagged `NO_PREDICT` or `NO_PAIRS`
-  (`Commit.UNPAIRED`) counts no pair and no 联想 pick (a `pred` row) on replay: a tail written by a build that still paired them
-  loses those pairs at the next open, as meant; an older build reading the record pairs them. A clear that
+  local day). Every field learns alike, a search, URL, e-mail or number field too (what is learned of
+  numbers and addresses is the text's rule, `LastWord`, `Phrases`, English's `inAddress`, wherever typed).
+  `COMMIT` and `EN_COMMIT` keep their flags byte, written 0: builds before 0.7.0 set 1 in an address or
+  number field and 2 in a search field and counted no pair, phrase nor 联想 pick of those; now they are
+  read and ignored, so such a commit in the tail counts like any at the next open (no format change, an
+  older build reading a new record finds 0). A clear that
   fails on disk says so (`LearningResult.Failed`) and still saves a backup if they are on. An undo
   (`LearningOps.undo`) whose rewrite of the record failed answers `Failed` too, saving no backup: the act on disk, the
   rewrite that drops it threw (the record took no rewrite, or the disk filled in it). An act whose records were never
