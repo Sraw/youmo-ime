@@ -415,6 +415,7 @@
     <string name="learning_why_lifted">這種鍵盤上打全時常選它</string>
     <string name="learning_why_mine">你的詞</string>
     <string name="learning_why_imported">來自匯入的詞</string>
+    <string name="learning_why_long">你詞庫裡的句子，打了開頭就給出</string>
     <string name="learning_why_dictionary">詞庫自帶的順序</string>
     <string name="learning_why_prediction">聯想：常跟在前一個詞後面</string>
     <string name="learning_why_unknown">說不出原因</string>

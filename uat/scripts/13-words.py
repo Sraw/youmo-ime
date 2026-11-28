@@ -44,7 +44,15 @@ PIECES = {"蓝鲸花园": [("lanjinghuayuan", "蓝鲸花园")], "幽默": [("you
           "徐竫": [("xu", "徐"), ("jing", "竫")],
           "你好": [("nihao", "你好")], "您好呀": [("ninhao", "您好"), ("ya", "呀")],
           # VO-56 (12-voice.py) adds it through add_word, which types it by these pieces
-          "酒店式公寓": [("jiudian", "酒店"), ("shi", "式"), ("gongyu", "公寓")]}
+          "酒店式公寓": [("jiudian", "酒店"), ("shi", "式"), ("gongyu", "公寓")],
+          # PY-175 (06-pinyin.py): sentences of the user's dictionary
+          "苍茫的天涯是我的爱": [("cangmang", "苍茫"), ("de", "的"), ("tianya", "天涯"), ("shi", "是"), ("wo", "我"),
+                         ("de", "的"), ("ai", "爱")],
+          "今天晚上我们一起去海边看星星然后吃烧烤喝啤酒聊到天亮再回家睡觉": [
+              ("jintianwanshang", "今天晚上"), ("women", "我们"), ("yiqi", "一起"), ("qu", "去"), ("haibian", "海边"),
+              ("kan", "看"), ("xingxing", "星星"), ("ranhou", "然后"), ("chi", "吃"), ("shaokao", "烧烤"), ("he", "喝"),
+              ("pijiu", "啤酒"), ("liao", "聊"), ("dao", "到"), ("tianliang", "天亮"), ("zai", "再"), ("huijia", "回家"),
+              ("shuijiao", "睡觉")]}
 
 
 def words(cs):
