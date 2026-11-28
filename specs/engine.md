@@ -1108,8 +1108,10 @@ strokes, `*` and `'` while typing.
   `Strokes.order` (the whole table likeliest first) lazily. Up to `EXPANDED_MAX` (3) `*` expand into 5^w ranges;
   more, or a part's leading `*`, walk the order comparing each; the session looks through 3000 characters at most
   (`StrokeSession.MAX_LOOKED`), however many 生僻字屏蔽 holds back. The order, ranks and word buckets are made on the
-  warm-up thread when 笔画 comes up (`EngineAssets.warmUpStrokes`; their lazies synchronized) and let go, with 笔画's
-  session, as another input method comes up (`EngineAssets.dropStrokes`, `FieldContext.context`). More than 3 `*` walk
+  warm-up thread when 笔画 comes up (`EngineAssets.warmUpStrokes`; their lazies synchronized); the ranks and buckets
+  are let go, with 笔画's session, as another input method comes up (`EngineAssets.dropStrokes`,
+  `FieldContext.context`; the table's own `order` stays with it), and a warm-up still queued then makes nothing
+  (`wantStrokes`). More than 3 `*` walk
   `Strokes.order` and stop at the first hits. A character matched only
   by an order not the mainland's (`CharInfo.orderMatches`, `lexicon/stroke-order.tsv`; rime-stroke lists the Taiwan
   order first for half its characters) is scored `ALT_PENALTY` (1, log10) lower. At most `MAX_FOUND` (300).

@@ -502,15 +502,28 @@ internal class EngineAssets(
         StrokeWords(s, vocabulary.size, vocabulary::word, model::score, vocabulary::length, vocabulary::char).also { strokeWords = it }
     }
 
-    /** 笔画's order, ranks and word buckets, made off the fcitx thread before its first key and first 分词. */
-    fun warmUpStrokes() {
-        strokeIndex()?.warm()
-        strokeWords()?.build()
+    // a warm-up queued as 笔画 came up may run after it was switched away from: it would make what was let go
+    private var strokesWanted = false
+
+    /** 笔画 is up: [warmUpStrokes] makes its ranks and word buckets till [dropStrokes]. */
+    @Synchronized
+    fun wantStrokes() {
+        strokesWanted = true
     }
 
-    /** Lets 笔画's order, ranks and word buckets go (megabytes) while another input method types. */
+    /** 笔画's ranks and word buckets, made off the fcitx thread before its first key and first 分词. */
+    fun warmUpStrokes() {
+        wanted { strokeIndex() }?.warm()
+        wanted { strokeWords() }?.build()
+    }
+
+    @Synchronized
+    private fun <T> wanted(make: () -> T?): T? = if (strokesWanted) make() else null
+
+    /** Lets 笔画's ranks and word buckets go (megabytes) while another input method types; the table's own order stays. */
     @Synchronized
     fun dropStrokes() {
+        strokesWanted = false
         strokeIndex = null
         strokeWords = null
     }
