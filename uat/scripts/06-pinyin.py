@@ -55,14 +55,17 @@ def py175(d):
     out = []
     for keys, want in (("cangmangdeti", SONG), ("jintianwanshang", LONG)):
         d.type(keys)
-        # past ten characters the bar shows the start and …
-        shown = want if len(want) <= 10 else want[:9] + "…"
-        c = [x.split(" ")[0] for x in d.cands(want=shown)]
+        c = [x.split(" ")[0] for x in d.cands(want=want[:5])]
         d.shot("kb", f"手动加了「{want[:9]}…」后打 {keys}：第二个是整句（长的只显示开头）")
-        check(c[1:2] == [shown], f"打 {keys} 候选 {c[:4]}")
+        # wider than half the bar it shows its start and …, five characters at least, so it stays on the bar
+        second = c[1] if len(c) > 1 else ""
+        whole = second == want
+        cut = second.endswith("…") and len(second) >= 6 and want.startswith(second[:-1])
+        check(whole or cut, f"打 {keys} 候选 {c[:4]}")
+        check(len(want) <= 10 or cut, f"{len(want)} 个字的整句没截短：{second}")
         d.pick(2)
         d.expect_field(want)
-        out.append(f"{keys}：{c[0]}、{want[:6]}…")
+        out.append(f"{keys}：{c[0]}、{second}（栏上 {len(c)} 个）")
         d.clear()
     return "；".join(out) + "，点了整句上屏"
 

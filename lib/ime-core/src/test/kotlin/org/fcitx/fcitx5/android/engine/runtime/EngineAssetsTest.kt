@@ -231,6 +231,25 @@ class EngineAssetsTest : EnginesFixture() {
         val assets = EngineAssets(pinyin, { throw it }, null)
         assertEquals(List(16) { "liao jie" }.joinToString(" "), assets.pinyinOf("了解".repeat(16), strayFirst = true))
         assertEquals(null, assets.pinyinOf("了解".repeat(16) + "了"))
+        // a dictionary word inside a long text still read as itself
+        assertEquals("le " + List(5) { "liao jie" }.joinToString(" "), assets.pinyinOf("了" + "了解".repeat(5), strayFirst = true))
+    }
+
+    // an import's thousands of long lines with no pinyin: pieces of a word's length at most, not every piece of a line
+    @Test
+    fun aLongLinesPiecesAreBoundedByTheLongestWord() {
+        val random = java.util.Random(1)
+        val lines = List(4096) { String(CharArray(30) { (0x4E00 + random.nextInt(0x5000)).toChar() }) }
+        val offsets = lines.associateWith { line -> IntArray(line.length + 1) { it } }
+        val pieces = assets.piecesOf(offsets, 1)
+        assertTrue("${pieces.size} pieces", pieces.size <= lines.size * 30 * 8)
+        assertTrue("no piece longer than the longest word", pieces.all { it.length <= 8 })
+        val start = System.nanoTime()
+        val read = assets.pinyinsOf(lines, strayFirst = true)
+        val ms = (System.nanoTime() - start) / 1_000_000
+        println("4096 lines of 30 characters read in $ms ms")
+        assertEquals(lines.size, read.size)
+        assertTrue("read in $ms ms", ms < 30_000)
     }
 
     // the dictionary is simplified: copied traditional text is searched (the clipboard's) through its simplified characters

@@ -6,6 +6,9 @@ package org.fcitx.fcitx5.android.engine.session
 
 import org.fcitx.fcitx5.android.engine.lattice.Candidate
 import org.fcitx.fcitx5.android.engine.learn.HabitRanker.Tier
+import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
+import org.fcitx.fcitx5.android.engine.user.LongWords
 import org.fcitx.fcitx5.android.engine.user.LongCompletions.Completion
 import org.fcitx.fcitx5.android.engine.user.UserModel.Entry
 
@@ -16,6 +19,9 @@ internal object LongPlacing {
 
     // the keyed keyboards' keys stand for a score of readings each: an import's start must be typed further
     const val KEYED_IMPORTS = 4
+
+    /** The syllables an import's start takes on keys of [letters]: 大千's one symbol a key reads as few as letters do. */
+    fun importsTyped(letters: NineKeyLetters?) = if (letters != null && letters !== ZhuyinKeys.DACHEN) KEYED_IMPORTS else LongWords.TYPED
 
     /** A sentence shown whole: its [entry], and [tier] if pinned or picked first under the keys. */
     class Shown(val entry: Entry, val tier: Tier?)
