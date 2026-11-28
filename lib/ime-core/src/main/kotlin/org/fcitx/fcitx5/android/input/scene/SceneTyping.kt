@@ -26,6 +26,7 @@ object SceneTyping {
             name == InputMethodCatalog.SHUANGPIN -> listOf("shuangpin")
             InputMethodCatalog.hasTableKeys(name) -> listOf("table", name.removePrefix(ENGINE))
             name == InputMethodCatalog.ENGLISH -> listOf("english")
+            name == InputMethodCatalog.STROKE -> listOf("stroke")
             else -> emptyList()
         }
     }
