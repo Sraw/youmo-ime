@@ -21,6 +21,7 @@ import org.fcitx.fcitx5.android.input.sent
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -202,9 +203,12 @@ class FastTypingTest {
         h.idle()
         assertTrue(h.keyNamed("r1c4").pressed)
         f.up(0)
+        h.idle()
+        assertTrue("the first lifted, the second still down", h.keyNamed("r1c4").pressed)
         h.after(30)
         f.up(1)
         h.idle()
+        assertFalse("both lifted", h.keyNamed("r1c4").pressed)
         assertEquals(listOf(tapSym('i', 0.8f)), h.sent().map(::symOf))
     }
 
