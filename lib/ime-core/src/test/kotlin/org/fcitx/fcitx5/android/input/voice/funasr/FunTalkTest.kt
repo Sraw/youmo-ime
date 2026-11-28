@@ -286,6 +286,13 @@ class FunTalkTest {
         // the part's end whole had it: the block tries again without it, not once more with it first
         assertEquals(listOf(emptyList(), listOf(bad)), again.kinds('W').map { it.banned })
         assertEquals(listOf("有个怀此"), again.closed)
+        assertEquals(0, again.timing!!.wholesAtPartEnd)
+        // a word of the user's in it too, one it was not given: still the one second try, given the word
+        val word = "游戈"
+        val both = FunSim(blocked = blocked, tickCost = { _, _ -> 100 }, wholeCost = { 50 }, hotwords = { if (it.isEmpty()) emptyList() else listOf(word) })
+            .apply { say = again.say }.speech(1.0).silence(2.0).run()
+        assertEquals(listOf(emptyList(), listOf(bad)), both.kinds('W').map { it.banned })
+        assertEquals(listOf(emptyList(), listOf(word)), both.kinds('W').map { it.hotwords })
 
         // with a seam ahead the part's end is a tick's: the block is decoded with the end before it
         val seamed = FunSim(FunConfig(), tickCost = { _, _ -> 50 }, wholeCost = { 50 }).speech(3.0).silence(2.0).speech(3.0).silence(2.0).run()
