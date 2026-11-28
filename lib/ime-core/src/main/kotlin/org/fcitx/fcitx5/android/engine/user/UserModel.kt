@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.engine.lattice.StartWords
 import org.fcitx.fcitx5.android.engine.lattice.UserWords
 import org.fcitx.fcitx5.android.engine.learn.ImportedWords
 import org.fcitx.fcitx5.android.engine.learn.Row
+import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 
 /**
@@ -144,6 +145,7 @@ class UserModel(
         val id = idAsTyped(entry)
         if (owned.add(id)) {
             changes++
+            longChanged(entry)
             ownedChanged(id)
         }
         if (isImport(id)) settle(id)
@@ -156,6 +158,7 @@ class UserModel(
         if (!owned.remove(id)) return
         ownedChanged(id)
         changes++
+        longChanged(entry)
         if (isImport(id)) settle(id) else if (id >= vocabulary.size && !isListed(id)) dropOwn(entry, id)
     }
 
@@ -203,6 +206,30 @@ class UserModel(
         }
 
     private fun isImport(id: Int) = id >= importBase
+
+    /** 长句联想's trees over this model. */
+    internal val longs by lazy { LongCompletions(this) }
+
+    private fun longChanged(entry: Entry) {
+        if (entry.syllables.size >= LongWords.MIN) longs.changed()
+    }
+
+    /** [LongCompletions.completions]. */
+    internal fun completions(graph: SyllableGraph, max: Int, importsTyped: Int = LongWords.TYPED) = longs.completions(graph, max, importsTyped)
+
+    internal fun entryIds(): Map<Entry, Int> = ids
+
+    internal fun importedWords() = imports
+
+    internal fun importId(place: Int) = importBase + place
+
+    // the user's choice, or a dictionary word they added by hand (which [chosen] leaves the dictionary's)
+    internal fun mine(id: Int, entry: Entry) = chosen(id) || id < vocabulary.size && typedNodes.addedByHand(id, entry.syllables)
+
+    // an import the dictionary or the user's has as another word is that word, never learned as theirs
+    internal fun importIsAnother(entry: Entry, id: Int) = ids[entry].let { it != null && it != id } || inDictionary(entry) != NO_WORD || mergedId(entry) != NO_WORD
+
+    internal fun blockedEntry(id: Int, entry: Entry) = entry in blockedEntries || blocked(id, if (id < vocabulary.size) dictionary.find(entry.syllables) else -1)
 
     // one per id range: an exhaustive when, so a new kind is not missed somewhere
     private enum class Kind { BASE, USER, MERGED, IMPORT }
@@ -471,6 +498,7 @@ class UserModel(
 
     /** [list]s [entry] as added by hand: scored as the model's word of its text ([modelWord]). */
     fun listByHand(entry: Entry): Int = list(entry).also {
+        longChanged(entry)
         when (kindOf(it)) {
             Kind.IMPORT -> importedByHand += it
             Kind.MERGED -> {
@@ -486,6 +514,7 @@ class UserModel(
     /** [entry] no longer added by hand: listed till the next start, but scored as unknown unless owned. */
     fun unlistByHand(entry: Entry) {
         ids[entry]?.let {
+            longChanged(entry)
             when (kindOf(it)) {
                 Kind.IMPORT -> importedByHand -= it
                 Kind.MERGED -> mergedByHand -= it

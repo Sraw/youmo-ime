@@ -480,8 +480,8 @@ internal class EngineAssets(
         // the model reads two words back: a few characters are enough
         const val VOICE_BEFORE = 8
 
-        // longer is a sentence: and the dictionary is walked as deep
-        const val MAX_WORD_CHARS = 8
+        // a sentence added by hand is read too (长句联想 offers it); its pieces are walked as deep
+        const val MAX_WORD_CHARS = 32
 
         const val MAX_READINGS = 3
 

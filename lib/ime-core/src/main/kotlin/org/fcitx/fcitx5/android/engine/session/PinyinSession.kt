@@ -42,6 +42,8 @@ import org.fcitx.fcitx5.android.engine.reading.WordReading
 import org.fcitx.fcitx5.android.engine.rerank.Reranker
 import org.fcitx.fcitx5.android.engine.rerank.SentencePicker
 import org.fcitx.fcitx5.android.engine.user.LearningUse
+import org.fcitx.fcitx5.android.engine.user.LongCompletions
+import org.fcitx.fcitx5.android.engine.user.LongWords
 import org.fcitx.fcitx5.android.engine.user.UserModel
 import org.fcitx.fcitx5.android.engine.user.UserModel.Entry
 import java.util.Calendar
@@ -80,6 +82,8 @@ class PinyinSession(
     private val phraseBook: PhraseBook = PhraseBook(),
     /** Whether the built-in phrases (date, time, weekday) are offered: under their keys only where the [segmenter] spells full pinyin. */
     private val builtInPhrases: Boolean = true,
+    /** Whether a sentence of the user's dictionary is offered whole where the input reads its start ([UserModel.completions]). */
+    private val longPhrases: Boolean = true,
     /** 常用词: replacements first of all, a pin after them, where the rest of the input is their key. */
     private val commonWords: CommonWordBook = CommonWordBook.none(),
     private val emoji: (String) -> List<String> = { emptyList() },
@@ -116,6 +120,7 @@ class PinyinSession(
         val more: Boolean,
         val first: Candidate?,
         val levels: List<HabitOrder.Level> = emptyList(),
+        val long: List<LongCompletions.Completion> = emptyList(),
     )
 
     /** The input after the pieces as read last, or the predictions: replaced whole, so nothing of one reading leaks into the next. */
@@ -419,6 +424,7 @@ class PinyinSession(
         val c = candidates.getOrNull(index) ?: return null
         val r = lastRead.ranks[c]
         if (predicting) return predictions.why(index)
+        longs[c]?.let { return Why(it.tier, code = lastRead.decoded?.levels?.firstOrNull { l -> l.end == c.end }?.code, long = true) }
         r ?: return null
         return Why(r.tier, r.uses, lastRead.decoded?.levels?.firstOrNull { it.end == c.end }?.code)
     }
@@ -536,12 +542,15 @@ class PinyinSession(
     /** How each word of [c] reads; null if some is raw text. A prediction: its likeliest reading. */
     private fun entries(c: Candidate, graph: SyllableGraph? = lastRead.decoded?.graph): List<Entry>? {
         if (predicting) return predictions.entryOf(c)?.let(::listOf)
+        // longer than the input, so no reading of it walks the graph
+        longs[c]?.let { return listOf(it.entry) }
         return shows.readings(c, graph ?: return null)?.mapIndexed { i, reading -> Entry(text(c.words[i]), reading.syllables) }
     }
 
     // [entries] and slips off one walk: each walked them, a trie walk a word, at every pin and pick
     private fun entriesAndSlips(c: Candidate): Pair<List<Entry>?, Map<Int, Char>> {
         val graph = lastRead.decoded?.graph?.takeUnless { predicting } ?: return entries(c) to emptyMap()
+        longs[c]?.let { return listOf(it.entry) to emptyMap() }
         return shows.readings(c, graph).let { r -> r?.mapIndexed { i, reading -> Entry(text(c.words[i]), reading.syllables) } to shows.slips(graph, r) }
     }
 
@@ -726,7 +735,9 @@ class PinyinSession(
         val more = decoding.words.size >= PinyinDecoder.DEFAULT_WORDS
         // level 2 by the decoder's own first, before anything was put in
         val levels = habitOrder.levels(graph, readFrom(), after, decoderFirst, sentences + decoding.words)
-        return Decoded(graph, rerank(sentences), decoding.words, more = more, first = decoderFirst, levels = levels)
+        // the user's own sentences are no one else's business: none where nothing is learned
+        val long = if (!learning || !longPhrases || recorder.pressed.glided(readFrom(), input.length)) null else user?.completions(graph, LongPlacing.SHOWN, if (keyed != null) LongPlacing.KEYED_IMPORTS else LongWords.TYPED)
+        return Decoded(graph, rerank(sentences), decoding.words, more = more, first = decoderFirst, levels = levels, long = long.orEmpty())
     }
 
     private fun place(decoded: Decoded, time: Calendar? = null) {
@@ -742,7 +753,8 @@ class PinyinSession(
         // a sentence blocked whole is left out of what habits put in too
         val sentenceBlocked = { c: Candidate -> c.words.size > 1 && user?.blocksSentence(c.text) { entries(c, decoded.graph) } == true }
         val ordered = habitOrder.order(decoded.graph, (decoded.sentences + decoded.words).distinctBy { it.text }.filterNot(sentenceBlocked), decoded.sentences, decoded.levels.map { l -> HabitOrder.Level(l.end, l.code, l.prev, l.injected.filterNot(sentenceBlocked), l.habitsHere, l.recorded, l.gate, l.toneOff) }, pageSize)
-        val read = ordered.list
+        // before the phrases, which keep the places their orders say
+        val read = withLong(ordered, decoded, rest)
         // a phrase of order k a place down where a pin leads: the pin stays first
         val withPhrases = { list: List<Candidate> ->
             val pin = ordered.pinned?.takeIf { list.firstOrNull() === it }
@@ -764,7 +776,7 @@ class PinyinSession(
         val (shownOrder, shownCommon) = owned.first(decoded.graph, key, coarseCandidates.order(listed, pageSize, held), asText)
         // the first reading of all the input shown: preedit, offered syllables and Enter's text go by it; with every one
         // held, the first candidate shown and the rest raw
-        val best = read.firstOrNull { it.end == rest && it !in held }
+        val best = ordered.list.firstOrNull { it.end == rest && it !in held }
             ?: shownOrder.firstOrNull { it.text !in shownCommon }?.takeIf { decoded.sentences.isNotEmpty() }?.let { throughEnd(it, decoded.graph.end) }
         val shown = if (best == null) PreeditPlaces.Builder().add(keyed.typedOrSelf(decoded.graph.input), readFrom(), input.length) else shows.preedit(decoded.graph, best)
         val picked = pieces.joinToString("") { it.text }
@@ -782,6 +794,16 @@ class PinyinSession(
             aside = withAside.aside,
             ranks = ordered.ranks,
         )
+    }
+
+    // the user's sentences shown last, by candidate: their readings are longer than the input, so no walk finds them
+    private var longs: Map<Candidate, LongPlacing.Shown> = emptyMap()
+
+    private fun withLong(ordered: HabitOrder.Ordered, decoded: Decoded, rest: Int): List<Candidate> {
+        val level = decoded.levels.firstOrNull { it.end == rest }.takeIf { decoded.long.isNotEmpty() }
+        val pinned = level?.let { recorder.safely(null) { recorder.habits.pinned(it.code)?.text } }
+        val firstHere = level?.let { recorder.safely(null) { recorder.habits.first(it.code, it.prev)?.text } }
+        return LongPlacing.place(ordered.list, ordered.pinned != null, decoded.long, rest, pinned, firstHere).let { (list, shown) -> list.also { longs = shown } }
     }
 
     private fun textBefore() = (if (learning) recent else "") + pieces.joinToString("") { it.text }

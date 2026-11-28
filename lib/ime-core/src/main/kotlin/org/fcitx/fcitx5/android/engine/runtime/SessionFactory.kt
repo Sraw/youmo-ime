@@ -241,7 +241,7 @@ internal class SessionFactory(
             val user = sessionUser()
             PinyinSession(
                 assets.pinyinData, PinyinSegmenter(), user = user, prediction = false, prior = lexicon.prior(),
-                builtInPhrases = false, now = learnClock::calendar, block = lexicon::block, charReadings = assets::charSyllables,
+                builtInPhrases = false, longPhrases = false, now = learnClock::calendar, block = lexicon::block, charReadings = assets::charSyllables,
                 extensions = { assets.decoderExtensions(user) }, addedWords = ::addedNow, coarse = coarse(),
                 learnTo = LearnTo(learner.habitsNow(), Kinds.FULL, simplified::simplify),
             )

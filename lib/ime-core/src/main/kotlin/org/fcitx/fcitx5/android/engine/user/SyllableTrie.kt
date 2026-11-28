@@ -18,6 +18,8 @@ internal class SyllableTrie {
 
     fun childCount(node: Int) = childSyllables[node].size
 
+    fun childAt(node: Int, index: Int) = childNodes[node][index]
+
     fun wordCount(node: Int) = nodeWords[node].size
 
     fun word(node: Int, index: Int) = nodeWords[node][index]
