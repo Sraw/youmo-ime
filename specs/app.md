@@ -2332,8 +2332,9 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   closes both, made again for the next told. Both sessions over `fa_threads` (the recognizer thread and the pool's two), moved by
   `setThreads` (34) or made again when the recognizer thread changes; API 35's `setPreferPowerEfficiency` on the draft
   session before a tick, off before any other call, never again after a tick late with it. No session, or any call
-  throwing: nothing told till the model is let go. A tick told and within its target is neither learnt from nor slow, nor
-  breaks a run of slow calls (`FunCalibration.tick`'s `pacedMs`): its speed is the one asked for. No setting; below API 31 nothing changes.
+  throwing: nothing told till the model is let go. A tick told and within a target that gave room (over 1.05× the line)
+  is neither learnt from nor slow, nor breaks a run of slow calls (`FunCalibration.tick`'s `pacedMs`): its speed is the
+  one asked for. At a target no wider than the line (a slow phone's, the interval stretched) it is learnt as any. No setting; below API 31 nothing changes.
 - Tier: `VoiceHeat` reads the thermal status (listener), the headroom (API 30, polled every 10 s) and battery saver into
   `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk.
 - Speed: `FunTalk.calibrationAfter` is kept per device fingerprint and pack version (`VoiceFunCalibration`,

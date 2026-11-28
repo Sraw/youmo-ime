@@ -40,6 +40,21 @@ class FunPaceTest {
     }
 
     @Test
+    fun `ticks at a target no wider than themselves are learnt as any, so the line does not creep up`() {
+        val stored = FunCalibration.State(800.0, 100.0, 50.0, 3)
+        var n = 0
+        // a fifth either side of the kept line, by turns: its mean is the line
+        val sim = FunSim(calibration = stored, tickCost = { s, final ->
+            val line = stored.tickMs(s)
+            (if (final) line else line * if (n++ % 2 == 0) 0.8 else 1.2).toLong()
+        }).apply { adpf = true }.speech(7.5).silence(1.0).speech(7.5).silence(2.0).run()
+        assertTrue(sim.timing!!.adpfTicks >= 4)
+        assertTrue(sim.timing!!.intervalMaxMs > 2000)
+        val after = sim.talk.calibrationAfter
+        assertTrue("${after.tickMs(5.0)}", after.tickMs(5.0) <= stored.tickMs(5.0) * 1.01)
+    }
+
+    @Test
     fun `a tick after a part's end is given less, what that end took of the time`() {
         val sim = FunSim(FunSim.APART, tickCost = { _, _ -> 300 }, wholeCost = { 50 }).apply { adpf = true }
             .speech(3.0).silence(2.0).speech(3.0).silence(2.0).run()

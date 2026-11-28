@@ -468,7 +468,8 @@ class FunTalk(
             intervalMin = if (intervalMin < 0) every else minOf(intervalMin, every)
             intervalMax = maxOf(intervalMax, every)
             part.lastTickAt = count
-            return Job.Tick(audio, base, part, count).also { it.targetMs = interval.tickTargetMs(clock(), every, calibrating.now.tickMs(seconds(count - part.from))) }
+            val tickMs = calibrating.now.tickMs(seconds(count - part.from))
+            return Job.Tick(audio, base, part, count).also { it.targetMs = interval.tickTargetMs(clock(), every, tickMs) }
         }
         val room = room()
         for (b in blocks.asReversed()) {
@@ -482,11 +483,8 @@ class FunTalk(
     }
 
     // a hot phone's as they are: its tier already holds the work back
-    private fun paceOf(job: Job) = when {
-        tier != Tier.STREAM -> FunPace.NONE
-        job is Job.Tick -> FunPace.DRAFT
-        else -> FunPace.FAST
-    }
+    private fun paceOf(job: Job) =
+        if (tier != Tier.STREAM) FunPace.NONE else if (job is Job.Tick) FunPace.DRAFT else FunPace.FAST
 
     private fun waiting(b: FunBlock) = b.ended && b.whole == null && b !in redo && b.aborts < MAX_ABORTS
 
