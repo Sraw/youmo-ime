@@ -188,6 +188,9 @@ internal class FunSim(
 
         const val MAC_WHOLE_MS_PER_S = 25.0
 
+        /** A block of one part recognized whole after its part's end, as before part ends were taken whole: for the tests of the whole pass. */
+        val APART = FunConfig(seamPauseMs = 0, wholeAtPartEnd = false)
+
         // Han, or the room's filter takes the text for a short English phrase
         private val HAN = mapOf('t' to "听", 'P' to "片", 'W' to "整", 'S' to "缝")
     }

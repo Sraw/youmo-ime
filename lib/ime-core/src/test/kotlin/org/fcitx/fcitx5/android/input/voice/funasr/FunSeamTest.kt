@@ -14,6 +14,8 @@ import org.junit.Test
 
 /** fun-test1-issues.md §6.5: a block after a short pause recognized with the untyped end of the one before. */
 class FunSeamTest {
+    // the first block recognized whole after its part's end, the whole line learnt from it as the plan is costed
+    private val wholeAfter = FunConfig(wholeAtPartEnd = false)
 
     private val seam = VoiceMarks.SEAM
 
@@ -22,7 +24,8 @@ class FunSeamTest {
         pause: Double, first: Double = 3.0, second: Double = 3.0,
         calibration: FunCalibration.State = FunCalibration.State.NONE, wholePerS: Double = 25.0,
         texts: Triple<String, String, String> = Triple("今天天气不错，我们去。", "公园散步。", "我们去公园散步。"),
-    ) = FunSim(FunConfig(), calibration, tickCost = { _, _ -> 50 }, wholeCost = { (wholePerS * it).toLong() }).apply {
+        config: FunConfig = FunConfig(),
+    ) = FunSim(config, calibration, tickCost = { _, _ -> 50 }, wholeCost = { (wholePerS * it).toLong() }).apply {
         say = { kind, from, _, _ ->
             when {
                 kind == 'S' -> texts.third
@@ -48,7 +51,8 @@ class FunSeamTest {
         assertEquals(listOf("今天天气不错，", "我们去公园散步。"), sim.closed)
         val t = sim.timing!!
         assertEquals(listOf(0, 1, 0, 0), listOf(t.seamsMid, t.seamsLast, t.seamDownsMid, t.seamDownsLast))
-        assertEquals(1, t.wholes)
+        // the first block of one part took its end's text, recognized whole
+        assertEquals(listOf(0, 1), listOf(t.wholes, t.wholesAtPartEnd))
         assertTrue(t.seamMs > 0)
     }
 
@@ -77,7 +81,7 @@ class FunSeamTest {
     @Test
     fun `the block before not final yet, the next is recognized alone at once and joined, the 。 left to the polish`() {
         // the first's whole cut short twice by the second's ticks (3 s, not the 150 ms foretold): it waits for the release
-        val sim = sim(1.5, second = 6.0, calibration = FunCalibration.State(0.0, 20.0, 50.0, 3))
+        val sim = sim(1.5, second = 6.0, calibration = FunCalibration.State(0.0, 20.0, 50.0, 3), config = wholeAfter)
         sim.wholeCost = { if (it < 3.5) 3000 else 50 }
         sim.silence(2.0).run()
         val wholes = sim.kinds('W')
@@ -92,12 +96,12 @@ class FunSeamTest {
     fun `only the block alone fits before the next tick, alone, nothing fits, put off to the release`() {
         val calibration = FunCalibration.State(0.0, 20.0, 200.0, 3)
         // 600 ms, then 1200 ms alone fits the ~1.7 s before a tick would be due, 2200 ms with the end before does not
-        val alone = sim(2.0, second = 6.0, calibration = calibration, wholePerS = 200.0).silence(2.0).run()
+        val alone = sim(2.0, second = 6.0, calibration = calibration, wholePerS = 200.0, config = wholeAfter).silence(2.0).run()
         assertTrue(alone.kinds('S').isEmpty())
         assertTrue(alone.kinds('W').all { it.at < alone.releaseAt })
         assertEquals(listOf("今天天气不错，", "我们去${seam}公园散步。"), alone.closed)
         // 1800 ms alone does not fit either: recognized at the release, where 2800 ms is past the budget
-        val late = sim(2.0, second = 9.0, calibration = calibration, wholePerS = 200.0).silence(2.0).run()
+        val late = sim(2.0, second = 9.0, calibration = calibration, wholePerS = 200.0, config = wholeAfter).silence(2.0).run()
         assertTrue(late.kinds('S').isEmpty())
         assertTrue(late.kinds('W').last().at >= late.releaseAt)
         assertEquals(1, late.timing!!.seamDownsLast)
@@ -125,12 +129,12 @@ class FunSeamTest {
     @Test
     fun `at the release the last block takes the end before it if what the plan left pays for it`() {
         // released as the second ends: 300 ms alone, 800 ms with the end before, of the 2 s
-        val cheap = sim(2.0, calibration = FunCalibration.State(0.0, 20.0, 100.0, 3), wholePerS = 100.0).run()
+        val cheap = sim(2.0, calibration = FunCalibration.State(0.0, 20.0, 100.0, 3), wholePerS = 100.0, config = wholeAfter).run()
         assertTrue(cheap.kinds('S').single().at >= cheap.releaseAt)
         assertEquals(listOf("今天天气不错，", "我们去公园散步。"), cheap.closed)
         assertEquals(1, cheap.timing!!.seamsLast)
         // 1200 ms alone, 2200 ms with it: alone, the 。 left to the polish
-        val dear = sim(2.0, second = 6.0, calibration = FunCalibration.State(0.0, 20.0, 200.0, 3), wholePerS = 200.0).run()
+        val dear = sim(2.0, second = 6.0, calibration = FunCalibration.State(0.0, 20.0, 200.0, 3), wholePerS = 200.0, config = wholeAfter).run()
         assertTrue(dear.kinds('S').isEmpty())
         assertTrue(dear.kinds('W').last().at >= dear.releaseAt)
         assertEquals(listOf("今天天气不错，", "我们去${seam}公园散步。"), dear.closed)
@@ -231,7 +235,7 @@ class FunSeamTest {
 
     @Test
     fun `seams are not learnt from as whole blocks, being cheaper a second`() {
-        val sim = sim(2.9).apply { wholeCost = { (if (it > 5) 10.0 * it else 25.0 * it).toLong() } }.silence(2.0).run()
+        val sim = sim(2.9, config = wholeAfter).apply { wholeCost = { (if (it > 5) 10.0 * it else 25.0 * it).toLong() } }.silence(2.0).run()
         assertEquals(1, sim.kinds('S').size)
         assertEquals(25.0, sim.talk.calibrationAfter.wholeMsPerS, 0.5)
     }
@@ -331,7 +335,7 @@ class FunSeamTest {
     @Test
     fun `at the release a seam never takes a chosen block's budget`() {
         // both pending at the plan, the first still running: 1.8 s and 2 s alone of the 5 s, the seam 4.7 s
-        val sim = FunSim(FunConfig(releaseBudgetMs = 5000), FunCalibration.State(0.0, 20.0, 600.0, 3), tickCost = { _, _ -> 50 }, wholeCost = { (600 * it).toLong() })
+        val sim = FunSim(FunConfig(releaseBudgetMs = 5000, wholeAtPartEnd = false), FunCalibration.State(0.0, 20.0, 600.0, 3), tickCost = { _, _ -> 50 }, wholeCost = { (600 * it).toLong() })
         sim.say = { kind, from, _, _ -> if (kind == 'W' && from == 0) "今天天气不错，我们去。" else if (kind == 'W') "公园散步。" else "听" }
         sim.speech(3.0).silence(1.5).speech(3.0).run()
         assertTrue(sim.kinds('S').isEmpty())

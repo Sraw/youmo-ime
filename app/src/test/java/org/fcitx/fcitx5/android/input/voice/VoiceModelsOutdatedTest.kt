@@ -33,7 +33,7 @@ class VoiceModelsOutdatedTest {
     fun theEnhancedModelsGoWhenMemoryIsShortOrTheAppInTheBackgroundNotWhenTheKeyboardHides() {
         fun row(why: String, level: Int, want: Boolean) = why to { assertEquals(why, want, trimLetsGo(level)) }
         assertRows(
-            row("the keyboard hidden: the 2 min keep holds", ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN, false),
+            row("the keyboard hidden: the keep holds", ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN, false),
             row("memory short while in use", ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW, true),
             row("memory critical while in use", ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL, true),
             row("only moderately short: kept", ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE, false),

@@ -67,6 +67,8 @@ object VoiceEngine {
 
     private const val DIR = "voice"
     private const val KEEP_MS = 2 * 60 * 1000L
+    // the enhanced pack's ~700 MB let go sooner: its reload is ~0.5 s and a few per cent of a talk's CPU
+    private const val FUN_KEEP_MS = 60 * 1000L
     // on a Snapdragon 845, 4 threads are no faster than 3, and 3 leave a big core to the UI
     private val THREADS = minOf(3, Runtime.getRuntime().availableProcessors() - 1).coerceAtLeast(1)
     // the n-best VoiceRerank ranks again
@@ -189,7 +191,7 @@ object VoiceEngine {
 
     fun release() = synchronized(lock) {
         users--
-        if (users == 0) main.postDelayed(letGo, KEEP_MS)
+        if (users == 0) main.postDelayed(letGo, if (models is Models.Fun) FUN_KEEP_MS else KEEP_MS)
     }
 
     // voice input without the polish rather than none
@@ -403,9 +405,9 @@ object VoiceEngine {
     )
 }
 
-/** Memory short while in use, or the app in the background; not the keyboard merely hidden, which the 2 min keep is for. */
+/** Memory short while in use, or the app in the background; not the keyboard merely hidden, which the keep is for. */
 internal fun trimLetsGo(level: Int): Boolean =
-    // Android 14 on sends no RUNNING_* to apps: in use, the keep holds till the 2 min run out
+    // Android 14 on sends no RUNNING_* to apps: in use, the keep holds till it runs out
     level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
         level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
 

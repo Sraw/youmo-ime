@@ -13,6 +13,47 @@ if(NOT llama_cpp_POPULATED)
   FetchContent_Populate(llama_cpp)
 endif()
 
+# Ours, on the extracted sources (once: the marker says so): a tensor copied out of the mapping, as the CPU's repack
+# copies the LLM's matrices, gives its pages of it back, ~250 MB of RSS on a phone that repacks.
+# MADV_DONTNEED, not munmap: a tensor that reads the same bytes from the mapping (a tied one) faults them back in.
+set(_loader "${llama_cpp_SOURCE_DIR}/src/llama-model-loader.cpp")
+file(READ "${_loader}" _src)
+if(NOT _src MATCHES "youmo: pages back")
+  set(_include [=[#include "llama-model-loader.h"
+]=])
+  set(_set [=[            } else {
+                ggml_backend_tensor_set(cur, data, 0, n_size);
+            }
+        } else {
+            const auto & file = files.at(weight->idx);
+]=])
+  set(_set_ours [=[            } else {
+                ggml_backend_tensor_set(cur, data, 0, n_size);
+#if defined(__linux__)
+                // youmo: pages back. Copied out, never read from the mapping again (a tied tensor faults them in)
+                if (!check_tensors) {
+                    const uintptr_t page = (uintptr_t) sysconf(_SC_PAGESIZE);
+                    const uintptr_t first = ((uintptr_t) data + page - 1) & ~(page - 1);
+                    const uintptr_t last = ((uintptr_t) data + n_size) & ~(page - 1);
+                    if (last > first) {
+                        madvise((void *) first, last - first, MADV_DONTNEED);
+                    }
+                }
+#endif
+            }
+        } else {
+            const auto & file = files.at(weight->idx);
+]=])
+  string(FIND "${_src}" "${_set}" _at)
+  string(FIND "${_src}" "${_include}" _at_include)
+  if(_at EQUAL -1 OR _at_include EQUAL -1)
+    message(FATAL_ERROR "llama-cpp.cmake: llama-model-loader.cpp is not as the patch expects")
+  endif()
+  string(REPLACE "${_set}" "${_set_ours}" _src "${_src}")
+  string(REPLACE "${_include}" "${_include}#if defined(__linux__)\n#include <sys/mman.h>\n#include <unistd.h>\n#endif\n" _src "${_src}")
+  file(WRITE "${_loader}" "${_src}")
+endif()
+
 set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)

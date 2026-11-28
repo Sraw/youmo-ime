@@ -31,6 +31,14 @@ llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime an
   the prefix; upstream's also cut real repeats (「对对对…」) with speech after them.
 - **Encoder weights** in the CPU backend's repack buffer (Q8_0 to the i8mm/dotprod layouts), as
   llama.cpp's own weights are: the encoder about twice as fast.
+- **Repacked weights' pages given back** (`cmake/llama-cpp.cmake` patches llama.cpp's loader, Linux only): a tensor the
+  CPU's repack copies out of the mapping has its pages `madvise(MADV_DONTNEED)`; a tied tensor reading the same bytes
+  faults them back in. On an i8mm emulator (20 blk12 blocks) the file pages at the peak went 306 → 53 MB, the texts
+  the same. macOS does not drop file pages so, and the Mac's RSS stays.
+- **Context:** 512 tokens (a 40 s seam with its prefix and the cap fits): the F16 KV cache ~58 MB resident against ~117 MB
+  at 1024. A Q8_0 KV would take 27 MB less, but on blk12 it wrote worse text (CER 5.46 → 5.51, 59 of 793 blocks
+  changed) and on the 6T it was no faster. The hotword list takes what room the call leaves it (`hot_room`); a call
+  still over the context is logged (`fa: N tokens over the context`), its text may stop short.
 - **Abort:** `fa_abort` from any thread; the running call returns `FA_ABORTED` at ggml's next graph
   node, and so does any call started before `fa_reset_abort`, which the caller makes before each call under the
   lock it aborts under: no abort is lost before a call starts, nor lands on the next.

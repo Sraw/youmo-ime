@@ -57,6 +57,8 @@ std::vector<llama_token> hot_fit(std::vector<std::string> words, int max, Tokeni
     }
     return {};
 }
+/* The tokens the hotwords' list may take: the context less what else the call holds (the list's framing too), 0 to max. */
+int hot_room(int n_ctx, int used, int max);
 /* The tokens a banned phrase may start with: its first alone and after a space (BPE spells 「 damn」 apart from
    「damn」, and the model writes either), each once. */
 template <class Tokenize>

@@ -20,8 +20,10 @@ bool Llm::load(const char *path, bool repack, int n_threads, ggml_threadpool_t t
     }
     vocab = llama_model_get_vocab(model);
     llama_context_params cp = llama_context_default_params();
-    // a 20 s block is ~42 audio embeddings, ~30 prompt tokens and at most 164 generated
-    cp.n_ctx = 1024;
+    // the whole KV is resident, so no larger than a 40 s seam needs: ~83 audio embeddings, ~35 prompt and suffix
+    // tokens, at most 324 generated with its prefix; run() leaves hotwords out that would not fit. A q8_0 KV wrote worse
+    // text for 27 MB less
+    cp.n_ctx = 512;
     cp.n_batch = cp.n_ubatch = 512;
     cp.n_threads = cp.n_threads_batch = n_threads;
     cp.no_perf = true;

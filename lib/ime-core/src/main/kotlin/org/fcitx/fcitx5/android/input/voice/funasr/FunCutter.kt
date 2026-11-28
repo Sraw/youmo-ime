@@ -19,6 +19,10 @@ class FunPart internal constructor(val from: Long, block: FunBlock) {
     internal var ticks = 0
     /** Ended by the soft cut, so a tick past [to] holds the next part's words. */
     internal var cutInSpeech = false
+    /** Its end recognized as its block's whole would be (blocked phrases cleaned), for a block of this part alone. */
+    internal var whole: String? = null
+    /** The blocked phrases that [whole] had taken out, to recognize it again without. */
+    internal var blocked = emptyList<String>()
 }
 
 /** Segments under [FunConfig.blockPauseMs] apart, recognized whole once it [ended]; its text replaces its parts'. */
@@ -81,6 +85,9 @@ class FunCutter(
 
     private var segmentFrom = 0L
     private var silenceFrom: Long? = null
+
+    /** The open part's speech has paused: it ends within [FunConfig.pauseMs] unless speech comes back. */
+    val paused get() = silenceFrom != null
 
     // where the segment before ended, in the open block or the last one
     private var lastEnd: Long? = null
