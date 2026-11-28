@@ -373,8 +373,8 @@ class SettingsUatTest {
             assertTrue(keyboard.summary.toString().contains(s(R.string.pinyin_keyboard_summary)))
             summary(R.string.im_chaizi).let { assertTrue(it, it.endsWith(notFor(c.T9, c.PINYIN_KEYS18, c.PINYIN_KEYS, c.ZHUYIN_NINE, c.ZHUYIN))) }
             open(SettingsRoute.SharedInput)
-            // 中英混输: every 全拼 and 双拼 keyboard but zhuyin and 双拼's nine keys
-            summary(R.string.im_latin_words).let { assertTrue(it, it.endsWith(notFor(c.ZHUYIN_NINE, c.ZHUYIN, c.SHUANGPIN_NINE))) }
+            // 中英混输: every 全拼 and 双拼 keyboard but zhuyin
+            summary(R.string.im_latin_words).let { assertTrue(it, it.endsWith(notFor(c.ZHUYIN_NINE, c.ZHUYIN))) }
             for (k in listOf(c.PINYIN_KEYS, c.SHUANGPIN_KEYS14)) assertFalse(summary(R.string.im_typos), InputMethodNames.of(activity, k, k) in summary(R.string.im_typos))
             im(c.PINYIN)
             val keys14 = PinyinKeyboard.Keys14

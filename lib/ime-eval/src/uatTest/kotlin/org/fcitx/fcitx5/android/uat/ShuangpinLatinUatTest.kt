@@ -15,14 +15,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** uat/07-shuangpin.md, uat/10-tables.md: 中英混输 in 双拼 as in full pinyin, every scheme, but its nine keys; none in the tables. */
+/** uat/07-shuangpin.md, uat/10-tables.md: 中英混输 in 双拼 as in full pinyin, every scheme and keyboard; none in the tables. */
 class ShuangpinLatinUatTest {
 
     private val schemes = EngineSettings.SCHEMES.keys.toList()
 
-    // null: the full keyboard; 微软 has no 14 keys; the nine keys take no Latin words (SessionFactory)
+    // null: the full keyboard; 微软 has no 14 keys
     private val boards = schemes.flatMap { scheme ->
-        listOf(null, NineKeyLetters.G18, NineKeyLetters.G14)
+        listOf(null, NineKeyLetters.G18, NineKeyLetters.G14, NineKeyLetters.NINE_SP)
             .filter { it != NineKeyLetters.G14 || scheme != EngineSettings.MS }
             .map { scheme to it }
     }
@@ -82,9 +82,14 @@ class ShuangpinLatinUatTest {
 
     @Test
     @Uat("SP-73")
-    fun theNineKeysOfferNoLatinWords() = assertRows(schemes, { it }) { scheme ->
+    fun theNineKeysOfferLatinWordsWhileTheSwitchIsOn() = assertRows(schemes, { it }) { scheme ->
+        val typed = code(scheme, "wo", "de") + "iphone"
         with(replay(scheme)) {
-            typeOnBoard(NineKeyLetters.NINE_SP, code(scheme, "wo", "de") + "iphone")
+            typeOnBoard(NineKeyLetters.NINE_SP, typed)
+            expectAmong("我的iPhone")
+        }
+        with(replay(scheme, latin = false)) {
+            typeOnBoard(NineKeyLetters.NINE_SP, typed)
             expectNotAmong("我的iPhone", "iPhone")
         }
     }

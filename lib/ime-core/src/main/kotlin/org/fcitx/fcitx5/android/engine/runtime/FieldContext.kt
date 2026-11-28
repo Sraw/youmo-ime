@@ -120,7 +120,7 @@ internal class FieldContext(
         !s.latinWords -> emptyList()
         im == T9 -> listOf(s.nineKeys)
         im == PINYIN -> listOfNotNull(NineKeyLetters.G14, NineKeyLetters.G18, s.ownKeyboard)
-        im == SHUANGPIN -> listOf(NineKeyLetters.G18, NineKeyLetters.G14)
+        im == SHUANGPIN -> listOf(NineKeyLetters.G18, NineKeyLetters.G14, NineKeyLetters.NINE_SP)
         else -> emptyList()
     }
 

@@ -334,19 +334,19 @@
 - **前提**：B0-设置。
 - **操作**：**输入法 → 拼音** 看「键盘」和「拆字」；**通用输入** 看「纠正错拼和按偏的键」「中英混输」；回到拼音页把「键盘」改成「14 键」，回测试页点「普通文本」框。
 - **预期**：「键盘」默认是「全键盘」，说明写着实体键盘仍按全拼打。「拆字」的说明里有一行「不适用：……拼音 14 键」，没有隐藏（「中英混输」见 ST-198）；「纠正错拼和按偏的键」的说明里没有拼音 14 键、双拼 14 键（都按落点纠；11-16 起注音九键也纠，这一项没有「不适用」了）。回到框里马上就是 14 键，不用重启。
-- **JVM**：`SettingsUatTest.pinyinsKeyboardOnItsPageAndTheSharedOptionsSayingFourteenKeys`（默认全键盘、说明写实体键盘、拆字的说明里有拼音 14 键、中英混输的说明里不适用的是注音两种和双拼九键、纠错的说明里没有拼音 14 键和双拼 14 键，改成 14 键存下）、`KeyboardChoiceUatTest.theFourteenKeysChosenAreThereAtTheNextFocus`（下一次聚焦就是 14 键，编码行 32dp）；设备上不跑。
+- **JVM**：`SettingsUatTest.pinyinsKeyboardOnItsPageAndTheSharedOptionsSayingFourteenKeys`（默认全键盘、说明写实体键盘、拆字的说明里有拼音 14 键、中英混输的说明里不适用的是注音两种、纠错的说明里没有拼音 14 键和双拼 14 键，改成 14 键存下）、`KeyboardChoiceUatTest.theFourteenKeysChosenAreThereAtTheNextFocus`（下一次聚焦就是 14 键，编码行 32dp）；设备上不跑。
 
 ### ST-198 [P1] 「中英混输」在通用输入里，全拼、双拼和九键、14 键、18 键都适用
 - **前提**：B0-设置。
 - **操作**：**通用输入** 看「中英混输」的说明。
-- **预期**：说明里写着全拼和双拼都能打、九键、14 键、18 键上也能打（双拼九键没有）；最后一行是「不适用：拼音 · 注音九键、拼音 · 注音全键盘、双拼 · 九键。」，没有拼音九键、14 键、18 键；开关没有隐藏。
-- **JVM**：`SettingsUatTest.pinyinsKeyboardOnItsPageAndTheSharedOptionsSayingFourteenKeys`（中英混输的说明以列注音九键、注音全键盘、双拼九键的「不适用」一行结尾）；设备上不跑。
+- **预期**：说明里写着全拼和双拼都能打、九键、14 键、18 键上也能打；最后一行是「不适用：拼音 · 注音九键、拼音 · 注音全键盘。」，没有拼音九键、14 键、18 键和双拼九键；开关没有隐藏。
+- **JVM**：`SettingsUatTest.pinyinsKeyboardOnItsPageAndTheSharedOptionsSayingFourteenKeys`（中英混输的说明以只列注音九键、注音全键盘的「不适用」一行结尾）；设备上不跑。
 
 ### ST-242 [P1] 「中英混输」挪到通用输入后沿用原来的开关
 - **前提**：B0-设置；升级前（或恢复的备份里）在拼音设置页关掉了 **中英混输**。
 - **操作**：打开 **通用输入**，看「中英混输」；点它打开，回测试页切到双拼（小鹤）打 w o d e i p h o n e，再切到拼音打同样的键。
 - **预期**：通用输入里「中英混输」是关着的（沿用原来的值，不因为挪了地方变回默认的开）；打开后存下，双拼和全拼都出「我的iPhone」；拼音页、双拼页上都没有这一项。
-- **JVM**：`SettingsUatTest.latinWordsTurnedOffOnThePinyinPageBeforeStayOffOnTheSharedPage`（存着 LatinWords=False 时通用输入页显示关着，点开后存成 True）、`InputMethodSettingsTest.latinWordsAreSharedByPinyinAndShuangpinAndNoUseToZhuyinNorShuangpinsNineKeys`（:app:testDebugUnitTest，只在通用输入页、不在拼音和双拼页）、`ShuangpinLatinUatTest.chineseAndEnglishMixedInEverySchemeOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **JVM**：`SettingsUatTest.latinWordsTurnedOffOnThePinyinPageBeforeStayOffOnTheSharedPage`（存着 LatinWords=False 时通用输入页显示关着，点开后存成 True）、`InputMethodSettingsTest.latinWordsAreSharedByPinyinAndShuangpinAndNoUseToZhuyin`（:app:testDebugUnitTest，只在通用输入页、不在拼音和双拼页）、`ShuangpinLatinUatTest.chineseAndEnglishMixedInEverySchemeOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 ### ST-41 [P1] 选了 14 键，只在拼音里编码行变高
 - **前提**：B0-设置，添加「五笔」「双拼」。
 - **操作**：回测试页点「普通文本」框，在拼音（全键盘）上点 n i，量编码行（`code_row_text` 的高度）；回设置把拼音的「键盘」改成「14 键」，回测试页点 BN UI 量编码行和键盘总高；按 🌐 依次换到英文、五笔，每次量编码行和键盘总高，再换回拼音量总高；改回「全键盘」再量编码行。再把双拼的「键盘」改成「18 键」，在双拼上点 BN IO 量编码行，按 🌐 换到英文、五笔，每次量编码行；改回「全键盘」。

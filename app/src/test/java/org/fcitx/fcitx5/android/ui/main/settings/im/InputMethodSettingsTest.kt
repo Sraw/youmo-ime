@@ -206,10 +206,10 @@ class InputMethodSettingsTest {
 
     // one value for full pinyin and 双拼, kept where the pinyin page had it: on the shared page, on neither's own
     @Test
-    fun latinWordsAreSharedByPinyinAndShuangpinAndNoUseToZhuyinNorShuangpinsNineKeys() {
+    fun latinWordsAreSharedByPinyinAndShuangpinAndNoUseToZhuyin() {
         val shared = InputMethodSettings.SHARED.flat().filterIsInstance<Toggle>().associateBy { it.key }
-        // Latin words go on the keys too: 注音 has no letters to spell them, 双拼's nine keys were too slow with them
-        assertEquals(listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN, InputMethodCatalog.SHUANGPIN_NINE), shared.getValue(EngineSettings.LATIN_WORDS).notFor)
+        // Latin words go on every keyboard's keys, 双拼's nine too: 注音 has no letters to spell them
+        assertEquals(listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN), shared.getValue(EngineSettings.LATIN_WORDS).notFor)
         for (im in listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN)) assertFalse(im, EngineSettings.LATIN_WORDS in keys(im))
     }
 }
