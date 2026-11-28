@@ -39,6 +39,11 @@ class PrefsRule : ExternalResource() {
         found = HashMap(store.all)
         set(AppPrefs.getInstance().internal.lastPickerType, PickerWindow.Key.Emoji.name)
         set(AppPrefs.getInstance().internal.symbolPanelCategory, "")
+        // a once-only notice, which another test may have had shown (any test opening the clipboard tells its pins moved)
+        AppPrefs.getInstance().internal.run {
+            listOf(clipboardPinsMovedTold, zhuyinTraditionalTold, voiceAskHintShown).forEach { set(it, it.defaultValue) }
+            listOf(strokePageHintShown, voiceAskShown, voiceAskTaken).forEach { set(it, it.defaultValue) }
+        }
         // the floating keyboard's spot and width, which a drag's end writes: another test's drag moved the theme maker's
         // floating shots
         AppPrefs.getInstance().internal.run {

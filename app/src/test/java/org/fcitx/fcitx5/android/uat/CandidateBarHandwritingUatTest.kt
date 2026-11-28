@@ -4,14 +4,17 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.Manifest
 import android.graphics.Rect
 import android.text.InputType
 import android.view.View
+import android.view.ViewGroup
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -19,14 +22,20 @@ import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingRecognition
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
+import org.fcitx.fcitx5.android.input.voice.VoiceSession
+import org.fcitx.fcitx5.android.input.voice.VoiceStyle
+import org.fcitx.fcitx5.android.input.voice.VoiceTapOverlay
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -150,6 +159,68 @@ class CandidateBarHandwritingUatTest {
         h.relayout()
         assertFalse("tapped as the toolbar's", AppPrefs.getInstance().internal.useHabits.getValue())
         assertEquals("its state shown", idle, h.box(h.described(h.service.getString(R.string.learning_habits_on))))
+    }
+
+    // as voice's: else the cursor's panel, undo or a remade keyboard would act around pinyin not in the field yet
+    @Test
+    @Uat("HW-54")
+    fun aToolbarButtonOnTheCandidateBarPutsWhatIsTypedInFirst() {
+        prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "undo,redo,|,emoji,handwriting,cursor_move,hide")
+        start()
+        candidateBar()
+        h.api.clientPreeditCached = FormattedText(arrayOf("ni"), intArrayOf(0), 2)
+        val before = h.api.calls.size
+        h.tap(h.described(h.service.getString(R.string.text_editing)))
+        h.idle()
+        h.relayout()
+        val calls = h.api.calls.drop(before)
+        assertTrue("the first word picked, then the engine reset: $calls", calls.indexOf("select(0)") in 0 until calls.indexOf("reset()"))
+        assertTrue("then the cursor's panel", h.shown(h.described(h.service.getString(R.string.move_cursor_up))))
+    }
+
+    // the talk's own microphone is the one on screen: a touch on the candidate bar's stops it, not cuts its tail
+    @Test
+    @Uat("HW-54", "VO-04")
+    fun theCandidateBarsMicrophoneStopsATalkWithoutCuttingItsTail() {
+        val voice = FakeRecognizer()
+        VoiceSession.listening = { events, _ -> voice.also { it.events = events } }
+        val haptics = VoiceStyle.haptics
+        VoiceStyle.haptics = { _, _ -> }
+        try {
+            shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO)
+            start()
+            candidateBar()
+            val mic = h.described(h.service.getString(R.string.voice_input))
+            assertSame("the candidate bar's", h.inputView.findViewById<View>(R.id.candidate_handwriting_btn).parent, mic.parent)
+            h.touch(mic, h.at(mic))
+            h.advance(100)
+            assertTrue("talking", h.inputView.hold is VoiceTapOverlay)
+            voice.held = true
+            voice.said += "我们走吧"
+            h.touch(mic, h.at(mic))
+            h.advance(100)
+            assertEquals("stopped", 1, voice.finishes)
+            assertEquals("its tail not cut", 0, voice.cuts)
+            voice.release()
+            h.advance(100)
+            assertFalse(h.inputView.hold is VoiceTapOverlay)
+        } finally {
+            VoiceSession.listening = null
+            VoiceStyle.haptics = haptics
+        }
+    }
+
+    // TalkBack's swipes go in the order the bar gives its children for accessibility
+    @Test
+    @Uat("HW-54")
+    fun theCandidateBarIsReadFromLeftToRight() {
+        start()
+        candidateBar(predicting = true)
+        val bar = h.inputView.findViewById<View>(R.id.expand_candidate_btn).parent as ViewGroup
+        val order = ArrayList<View>().also(bar::addChildrenForAccessibility).filter { h.shown(it) }
+        val buttons = order.filterIsInstance<ToolButton>()
+        assertEquals("×, 手写, 语音, ⌄ among them", 4, buttons.size)
+        assertEquals("left to right", order.sortedBy { h.box(it).left }, order)
     }
 
     // greyed where it does not write, as on the toolbar, and its slot kept as it is turned off: the × never moves
