@@ -1700,7 +1700,7 @@
     <string name="im_space_picks_prediction_summary">聯想詞顯示時，按空格上屏第一個聯想詞。碼表自動上屏後緊接的空格、剛上屏後馬上按的空格，仍是空格</string>
     <string name="im_offer_words">逐字打出後給出組詞</string>
     <string name="im_offer_words_summary">一個字一個字打出 2～4 個字後停一下，鍵盤上方給出連起來的詞和它的編碼，點了才記住</string>
-    <string name="im_stroke_order_by_use_summary">候選按你的選擇排。關著時每個字的位置不變，適合靠位置盲打</string>
+    <string name="im_stroke_order_by_use_summary">候選按你的選擇排。關著時只按字詞常用程度和前面打的字排</string>
     <string name="im_stroke_offer_words_summary">一個字一個字打出 2～4 個字後停一下，鍵盤上方給出連起來的詞，點了記成你的詞，拼音裡也能打</string>
     <string name="word_table_code_hint">碼表裡也能打這個詞，編碼按組詞規則自動算，不用填</string>
 </resources>

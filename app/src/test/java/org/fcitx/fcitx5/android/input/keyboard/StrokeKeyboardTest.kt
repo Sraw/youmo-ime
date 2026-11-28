@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.keyboard
 
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.InputMethodEntry
@@ -62,12 +63,20 @@ class StrokeKeyboardTest {
         assertTrue(idle.toString(), "通配" !in idle && "分词" !in idle)
         assertTrue("space names the input method: $idle", "Stroke" in idle)
         h.captureBoard("StrokeKeyboardTest/$name")
+        // the screen reader names the strokes, and the two keys as what they type now
+        fun said(vararg keys: Pair<String, Int>) = keys.forEach { (id, s) -> assertEquals(id, h.service.getString(s), h.keyNamed(id).description) }
+        said(
+            "h" to R.string.a11y_key_stroke_h, "s" to R.string.a11y_key_stroke_s, "p" to R.string.a11y_key_stroke_p,
+            "n" to R.string.a11y_key_stroke_n, "z" to R.string.a11y_key_stroke_z, "any" to R.string.a11y_key_stroke_star,
+            "split" to R.string.a11y_key_stroke_comma, "reset" to R.string.a11y_key_stroke_clear,
+        )
         EngineState.syllablesState.value = EngineState.SyllableState(im = InputMethodCatalog.STROKE, composing = true)
         h.idle()
         val typing = h.texts()
         // 、 is in the side column too: the key's own count drops
         assertTrue(typing.toString(), "通配" in typing && "分词" in typing && "*" !in typing && typing.count { it == "、" } == idle.count { it == "、" } - 1)
         h.captureBoard("StrokeKeyboardTest/${name}_typing")
+        said("any" to R.string.a11y_key_stroke_any, "split" to R.string.a11y_key_stroke_split)
         // another input method's composing is not 笔画's
         EngineState.syllablesState.value = EngineState.SyllableState(im = InputMethodCatalog.PINYIN, composing = true)
         h.idle()
