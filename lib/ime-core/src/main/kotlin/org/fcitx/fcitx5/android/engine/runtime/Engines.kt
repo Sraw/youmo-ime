@@ -235,6 +235,8 @@ class Engines(
 
     fun wordBoundaries(texts: Collection<String>): Map<String, IntArray> = checked { words.wordBoundaries(texts) }
 
+    fun charSyllables(): Map<Int, IntArray> = checked { words.charSyllables() }
+
     fun logProbs(texts: List<String>): FloatArray = checked { words.logProbs(texts) }
 
     fun voiceHomophones(words: List<UserWord>): VoiceHomophones = checked { this.words.voiceHomophones(words) }

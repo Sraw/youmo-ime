@@ -48,6 +48,9 @@ internal class LexiconFacade(
     /** [pinyinOf] of each, with one dictionary walk for all (plus one for the misses): a thousand imports would otherwise be a thousand walks. */
     fun pinyinsOf(texts: Collection<String>): Map<String, String?> = assets.pinyinsOf(texts, strayFirst = true)
 
+    /** Each character's readings, syllable ids (the clipboard's search by pinyin); one map, shared. */
+    fun charSyllables(): Map<Int, IntArray> = assets.charSyllables
+
     /** Likeliest word splits (TextWords.boundaries). */
     fun wordBoundaries(texts: Collection<String>): Map<String, IntArray> = assets.wordBoundaries(texts)
 

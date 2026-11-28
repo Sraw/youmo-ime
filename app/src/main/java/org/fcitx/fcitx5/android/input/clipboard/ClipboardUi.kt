@@ -104,12 +104,45 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
         fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
     }
 
+    val searchButton = ToolButton(ctx, R.drawable.ic_baseline_search_24, theme).apply {
+        contentDescription = ctx.getString(R.string.clipboard_search)
+        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+    }
+
+    val lockButton = ToolButton(ctx, R.drawable.ic_baseline_lock_open_24, theme).apply {
+        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+    }
+
     val extension = horizontalLayout {
         val height = dp(KawaiiBarComponent.heightDp(ctx))
+        val width = dp(KawaiiBarComponent.buttonWidthDp(ctx))
         add(recentTab, lParams(wrapContent, height))
         add(favoritesTab, lParams(wrapContent, height))
         add(Space(ctx), lParams(0, height) { weight = 1f })
-        add(deleteAllButton, lParams(dp(KawaiiBarComponent.buttonWidthDp(ctx)), height))
+        add(searchButton, lParams(width, height))
+        add(deleteAllButton, lParams(width, height))
+        add(lockButton, lParams(width, height))
+    }
+
+    /** As the symbol panel's lock: an open lock while a paste goes back to the keys, read as what a tap does. */
+    fun showLock(shown: Boolean, locked: Boolean) {
+        lockButton.visibility = if (shown) View.VISIBLE else View.GONE
+        lockButton.setIcon(if (locked) R.drawable.ic_baseline_lock_24 else R.drawable.ic_baseline_lock_open_24)
+        lockButton.contentDescription = ctx.getString(if (locked) R.string.clipboard_unlock else R.string.clipboard_lock)
+    }
+
+    /** None till first opened. */
+    var search: ClipboardSearchUi? = null
+        private set
+
+    fun openSearch(onMade: (ClipboardSearchUi) -> Unit): ClipboardSearchUi = search ?: run {
+        val look = ScenePanels.clipboard(ctx, theme)
+        ClipboardSearchUi(ctx, theme, look, ScenePanels.clipboardRadius(ctx, look)).also {
+            it.visibility = View.GONE
+            with(root) { add(it, defaultLParams(matchParent, matchParent)) }
+            search = it
+            onMade(it)
+        }
     }
 
     fun select(page: ClipboardPage) {
@@ -120,7 +153,8 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
         }
     }
 
-    fun show(page: ClipboardPage, shows: ClipboardShows) {
+    /** [searching]: the search over the lists, which clears nothing. */
+    fun show(page: ClipboardPage, shows: ClipboardShows, searching: Boolean = false) {
         Timber.d("Switch clipboard to $page $shows")
         val motion = motionSettings()
         if (motion.animates)
@@ -131,6 +165,6 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
             ClipboardShows.EnableListening -> 4
         }
         // none to clear on the favourites': they go one by one
-        deleteAllButton.visibility = if (page == ClipboardPage.Recent && shows == ClipboardShows.List) View.VISIBLE else View.INVISIBLE
+        deleteAllButton.visibility = if (!searching && page == ClipboardPage.Recent && shows == ClipboardShows.List) View.VISIBLE else View.INVISIBLE
     }
 }
