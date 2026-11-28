@@ -55,7 +55,9 @@ The toolbar's 手写 (061-handwriting-toolbar) is such a button, pinned by defau
 keyboards, input methods and restarts; lit (`ToolButton.setOn`, checkable for TalkBack) while on, and as
 `CandidateUi`'s `candidate_handwriting_btn` while candidates show: in the slot the toolbar has it at the right (`CandidateUi.arrange`, the
 same `ToolbarConfig.Layout` and slots, every candidate-bar button a slot wide, ⌄ in the last), just before ⌄ where it is
-not at the right or is last there; greyed where not offered as on the toolbar, and turned off from there its slot kept
+not at the right or is last there; the toolbar's buttons after it at the right, but for its last, made by
+`IdleUi.newButton` (the same look, tap and lit state, `showToggles` over both), so the right side is the toolbar's
+but for ⌄ in the last slot; greyed where not offered as on the toolbar, and turned off from there its slot kept
 till the candidates go, so the × left of it never moves. Turned on it warms the recognizer;
 turned off it finishes the character being written and leaves what it read typed.
 The panel (`StatusAreaWindow`) is a notice line above the grid: as it attaches it asks the host for

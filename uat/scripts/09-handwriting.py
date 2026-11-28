@@ -200,23 +200,32 @@ def hw54(d):
         s = d.screen()
         return s.find(desc="手写", where="ime"), [s.find(rid=r, where="ime") for r in rids]
 
+    def voice():
+        n = d.screen().find(desc="语音输入", where="ime")
+        return n and n.b
+
     idle, _ = bar()
+    idle_voice = voice()
     d.shot("ime", "空闲工具栏：手写在右边倒数第 3 格（表情、手写、语音、收起）")
     write(d, "人")
     typing, (expand,) = bar("expand_candidate_btn")
-    d.shot("ime", "写「人」后的候选栏：手写和工具栏上同一格，⌄ 在最右一格，中间空一格")
+    typing_voice = voice()
+    d.shot("ime", "写「人」后的候选栏：手写、语音和工具栏上同一格，⌄ 在最右一格（工具栏那里是收起键盘）")
     d.pick(1)
     for _ in range(20):
         predicting, (cross, expand2) = bar("drop_predictions_btn", "expand_candidate_btn")
         if cross is not None:
             break
         time.sleep(0.3)
-    d.shot("ime", "上屏后的联想：手写、⌄ 都没挪，× 在手写左边")
+    predicting_voice = voice()
+    d.shot("ime", "上屏后的联想：手写、语音、⌄ 都没挪，× 在手写左边")
     d.clear()
     check(idle is not None and typing is not None and predicting is not None,
           f"手写：空闲 {idle and idle.b}，候选 {typing and typing.b}，联想 {predicting and predicting.b}")
     check(idle.b[0] == typing.b[0] and idle.b[2] == typing.b[2], f"候选栏的手写 {typing.b} 和工具栏的 {idle.b} 不在同一格")
     check(predicting.b == typing.b, f"联想时手写挪了：{typing.b} → {predicting.b}")
+    check(idle_voice is not None and idle_voice == typing_voice == predicting_voice,
+          f"语音：空闲 {idle_voice}，候选 {typing_voice}，联想 {predicting_voice}")
     check(expand is not None and expand2 is not None and expand.b == expand2.b, f"⌄ {expand and expand.b} → {expand2 and expand2.b}")
     check(cross is not None and cross.b[2] <= predicting.b[0], f"× {cross and cross.b} 不在手写 {predicting.b} 左边")
-    return f"手写 {idle.b[0]}–{idle.b[2]}（三种一样）；⌄ {expand.b[0]}–{expand.b[2]}；× {cross.b[0]}–{cross.b[2]}"
+    return f"手写 {idle.b[0]}–{idle.b[2]}、语音 {idle_voice[0]}–{idle_voice[2]}（三种一样）；⌄ {expand.b[0]}–{expand.b[2]}；× {cross.b[0]}–{cross.b[2]}"
