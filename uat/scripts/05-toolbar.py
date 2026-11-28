@@ -1,7 +1,7 @@
 """uat/05-toolbar.md. The .md is the source of truth; each function follows its case's 前提/操作/预期."""
 import time
 
-from uat import BAR_BOTTOM, TESTBED, Blocked, case, check, open_host, open_url
+from uat import BAR_BOTTOM, TESTBED, Blocked, case, check, open_host, open_url, script
 
 LONG = "今天天气很好，我们一起去公园散步吧。"
 
@@ -313,6 +313,8 @@ def tb51(d):
     ime(d, desc="展开候选词列表")
     time.sleep(0.6)
     d.shot("kb", "展开候选：右侧一列")
+    order = script("02-keyboard").side_order(d)
+    check(order == ["page-up", "page-down", "backspace", "enter"], f"26 键时右侧一列是 {order}")
     before = [n.text for n in d.screen().ime() if n.text]
     ime(d, desc="更多候选词", after=0.8)
     after = [n.text for n in d.screen().ime() if n.text]

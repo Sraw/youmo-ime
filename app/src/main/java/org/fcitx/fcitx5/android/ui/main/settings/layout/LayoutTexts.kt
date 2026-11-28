@@ -56,6 +56,7 @@ object LayoutTexts {
         "held-letters" to R.string.layout_finding_held_letters,
         "held-popups" to R.string.layout_finding_held_popups,
         "gap-look" to R.string.layout_finding_gap_look,
+        "backspace-top" to R.string.layout_finding_backspace_top,
         "pad-lacks" to R.string.layout_finding_pad_lacks,
         "pad-letters" to R.string.layout_finding_pad_letters,
         "bottom-left" to R.string.layout_finding_bottom_left,
