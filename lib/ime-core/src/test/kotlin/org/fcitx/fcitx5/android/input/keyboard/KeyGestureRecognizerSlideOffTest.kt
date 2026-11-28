@@ -51,7 +51,8 @@ class KeyGestureRecognizerSlideOffTest {
         assertFalse("1.1 keys right", r.tap(118 to 83, 380 to 83))
         assertFalse("out and back on the key", r.tap(118 to 83, 380 to 83, 118 to 83))
         assertTrue("0.9 keys right", r.tap(118 to 83, 331 to 83))
-        assertFalse("a key down", r.tap(118 to 83, 118 to 250))
+        // 75 px down, short of the 108 px swipe down
+        assertFalse("0.9 across and 0.45 down", r.tap(118 to 50, 118 + 213 to 50 + 75))
     }
 
     // a lift a key away with no move there first: an emulator's `input motionevent`, a sample batched into the lift
@@ -67,14 +68,27 @@ class KeyGestureRecognizerSlideOffTest {
         enter.onDown(118f, 83f)
         enter.liftAt(-60f, 83f)
         assertFalse("a function key lifted off it", enter.onUp(2000L, longPressTriggered = false, repeatStarted = false).performClick)
+        enter.resetForNextTouch()
+        enter.onDown(118f, 83f)
+        enter.liftAt(-20f, 83f)
+        assertTrue("lifted within the slop", enter.onUp(3000L, longPressTriggered = false, repeatStarted = false).performClick)
     }
 
-    // in widths across and heights down: 0.6 of each is 0.85 of a key, 0.75 of each 1.06
+    // the row's margin beyond the slop counted to the key: no move, its lift there is the tap it was
+    @Test
+    fun aFunctionKeyPressedInItsMarginTapsLiftedThere() {
+        val enter = four(cancelDistanceKeys = 0f)
+        enter.onDown(-40f, 83f)
+        enter.liftAt(-40f, 83f)
+        assertTrue(enter.onUp(1000L, longPressTriggered = false, repeatStarted = false).performClick)
+    }
+
+    // in widths across and heights down: 0.6 of each is 0.85 of a key, 0.85 and 0.6 1.04; 100 px down, short of the swipe
     @Test
     fun aSlantedSlideIsMeasuredInTheKeysWidthAndHeight() {
         val r = four()
-        assertTrue(r.tap(118 to 83, 118 + 142 to 83 + 100))
-        assertFalse(r.tap(118 to 83, 118 + 178 to 83 + 125))
+        assertTrue(r.tap(118 to 50, 118 + 142 to 50 + 100))
+        assertFalse(r.tap(118 to 50, 118 + 201 to 50 + 100))
     }
 
     @Test
@@ -98,12 +112,49 @@ class KeyGestureRecognizerSlideOffTest {
 
     // the look shows what the lift types
     @Test
-    fun aKeyOfNoSwipeLooksPressedTillTheFingerIsAKeyAway() {
-        val r = four().apply { swipeEnabled = false }
-        r.onDown(118f, 83f)
-        assertFalse("off the key", r.move(300f, 83f).releasePressedState)
-        assertTrue("a key away", r.move(360f, 83f).releasePressedState)
-        assertFalse("once", r.move(400f, 83f).releasePressedState)
+    fun aKeyLooksPressedTillTheFingerIsAKeyAway() {
+        for (off in listOf(false, true)) {
+            val r = four().apply { swipesOff = off }
+            r.onDown(118f, 83f)
+            assertFalse("off the key", r.move(300f, 83f).releasePressedState)
+            assertFalse(r.tapGone)
+            assertTrue("a key away", r.move(360f, 83f).releasePressedState)
+            assertTrue(r.tapGone)
+            assertFalse("once", r.move(400f, 83f).releasePressedState)
+            r.resetForNextTouch()
+        }
+    }
+
+    // a step up first: the lift is that swipe's, however far, unless both ways are off
+    @Test
+    fun aSwipesStepKeepsThePressedLookAKeyAwayUnlessSwipesAreOff() {
+        val swiping = four()
+        swiping.onDown(118f, 150f)
+        assertEquals(-1, swiping.move(118f, 30f).countY)
+        assertFalse(swiping.move(400f, 30f).releasePressedState)
+        assertFalse(swiping.tapGone)
+        val off = four().apply { swipesOff = true }
+        off.onDown(118f, 150f)
+        off.move(118f, 30f)
+        assertTrue(off.move(400f, 30f).releasePressedState)
+    }
+
+    // 14 键's UI typed fast: the second finger down before the first lifts, each measured from its own down
+    @Test
+    fun twoFingersOnTheKeyAreEachMeasuredFromWhereTheyCameDown() {
+        fun lift(r: KeyGestureRecognizer, id: Int, x: Float): Boolean {
+            r.liftAt(x, 83f, id)
+            return r.onUp(1000L + id, longPressTriggered = false, repeatStarted = false, pointerId = id).performClick.also { r.resetForNextTouch() }
+        }
+        for ((rolledTo, typesFirst) in listOf(-0.3f to true, 1.3f to false)) {
+            val r = four()
+            r.onDown(0.2f * 237, 83f, 0)
+            r.onDown(0.8f * 237, 83f, 1)
+            r.onMove(rolledTo * 237, 83f, longPressTriggered = false, repeatStarted = false, pointerId = 0)
+            r.onMove(0.8f * 237, 83f, longPressTriggered = false, repeatStarted = false, pointerId = 1)
+            assertEquals("the first rolled to $rolledTo", typesFirst, lift(r, 0, rolledTo * 237))
+            assertTrue("the second, lifted where it came down", lift(r, 1, 0.8f * 237))
+        }
     }
 
     // a finger off the key and held is no long press, as before; lifted, it is the key's tap

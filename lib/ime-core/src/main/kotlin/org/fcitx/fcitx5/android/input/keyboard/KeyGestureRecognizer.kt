@@ -60,6 +60,9 @@ class KeyGestureRecognizer {
      */
     var cancelDistanceKeys: Float = 0f
 
+    /** Both swipe directions off: with [cancelDistanceKeys], no step reached keeps the press a tap's. */
+    var swipesOff: Boolean = false
+
     /** Frozen at touch-down: a setting flipped mid-touch never judges half a gesture by another rule. */
     private data class Settings(
         val longPress: Boolean,
@@ -73,11 +76,12 @@ class KeyGestureRecognizer {
         val crossStepY: Float,
         val doubleTapTimeoutMs: Long,
         val cancelDistanceKeys: Float,
+        val swipesOff: Boolean,
     )
 
     private fun live() = Settings(
         longPressEnabled, repeatEnabled, swipeEnabled, swipeRepeatEnabled, doubleTapEnabled, axisLock,
-        swipeThresholdX, swipeThresholdY, crossStepY, doubleTapTimeoutMs, cancelDistanceKeys,
+        swipeThresholdX, swipeThresholdY, crossStepY, doubleTapTimeoutMs, cancelDistanceKeys, swipesOff,
     )
 
     private var frozen: Settings? = null
@@ -87,11 +91,25 @@ class KeyGestureRecognizer {
     var touchMovedOutside: Boolean = false
         private set
 
-    // once, and for good: back on the key it stays no tap, as one slid off and back is
-    private var wentFar = false
+    // per finger id, as two fingers come down on one key (14 键's UI for "ui"): each measured from where it
+    // came down. Once, and for good: back on the key it stays no tap, as one slid off and back is
+    private val far = BooleanArray(POINTER_IDS)
+    private val downs = FloatArray(POINTER_IDS * 2)
+
+    // the finger of the last event
+    private var pointer = 0
+
+    private val wentFar: Boolean get() = far[pointer]
 
     /** No tap: off the key, or with [cancelDistanceKeys], that far from where it came down. */
     val slidOff: Boolean get() = if (settings.cancelDistanceKeys > 0f) wentFar else touchMovedOutside
+
+    /**
+     * With [cancelDistanceKeys]: gone that far with no swipe step to type in its place, the lift types nothing.
+     * The key looks pressed no more, and shows nothing. Not once a listener took the touch (a long press's popup).
+     */
+    val tapGone: Boolean
+        get() = settings.cancelDistanceKeys > 0f && wentFar && !gestureConsumed && (settings.swipesOff || swipeY.total == 0)
 
     var gestureConsumed: Boolean = false
         private set
@@ -130,8 +148,12 @@ class KeyGestureRecognizer {
         -touchSlop <= x && -touchSlop <= y &&
                 x < (viewWidth + touchSlop) && y < (viewHeight + touchSlop)
 
-    fun onDown(x: Float, y: Float) {
+    fun onDown(x: Float, y: Float, pointerId: Int = 0) {
         frozen = live()
+        pointer = slot(pointerId)
+        far[pointer] = false
+        downs[pointer * 2] = x
+        downs[pointer * 2 + 1] = y
         downX = x
         downY = y
         lastX = x
@@ -152,22 +174,22 @@ class KeyGestureRecognizer {
     /** Asked at the timer as on each move, so the outcome does not hang on which comes first. */
     fun longPressMayFire(): Boolean = !draggedPastSlop(lastX)
 
-    fun onMove(x: Float, y: Float, longPressTriggered: Boolean, repeatStarted: Boolean): MoveOutcome {
+    fun onMove(x: Float, y: Float, longPressTriggered: Boolean, repeatStarted: Boolean, pointerId: Int = 0): MoveOutcome {
         val settings = settings
         var movedOutsideNow = false
         var cancelLongPress = false
         var cancelRepeat = false
 
-        val wasOff = slidOff
+        pointer = slot(pointerId)
+        val wasOff = touchMovedOutside
+        val wasGone = tapGone
         if (!touchMovedOutside && !pointInView(x, y)) {
             touchMovedOutside = true
             movedOutsideNow = true
             cancelLongPress = settings.longPress
             cancelRepeat = settings.repeat
         }
-        if (!wentFar) wentFar = farFromDown(x, y, settings.cancelDistanceKeys)
-        // the pressed look shows what the lift would type: kept within the distance
-        val releasePressed = !wasOff && slidOff && (repeatStarted || !settings.swipe)
+        if (!wentFar) far[pointer] = farFromDown(x, y, settings.cancelDistanceKeys)
 
         // a slow sideways drag past the slop on a repeating swipe is that swipe though no step is reached yet:
         // it cancels the long press. A pending repeat is still cancelled only by a real step
@@ -178,6 +200,7 @@ class KeyGestureRecognizer {
 
         // once a long press or repeat has fired, the gesture belongs to them
         if (!settings.swipe || longPressTriggered || repeatStarted) {
+            val releasePressed = pressedLookEnds(wasOff, wasGone, longPressTriggered, repeatStarted)
             return MoveOutcome(
                 movedOutsideNow = movedOutsideNow,
                 countX = 0,
@@ -199,6 +222,7 @@ class KeyGestureRecognizer {
             if (settings.longPress && !longPressTriggered) cancelLongPress = true
             if (settings.repeat && !repeatStarted) cancelRepeat = true
         }
+        val releasePressed = pressedLookEnds(wasOff, wasGone, longPressTriggered, repeatStarted)
         return MoveOutcome(
             movedOutsideNow = movedOutsideNow,
             countX = countX,
@@ -211,11 +235,19 @@ class KeyGestureRecognizer {
         )
     }
 
+    // the look shows what the lift would do: a typing key's till its tap is gone (a long press's popup owns it),
+    // another's as it leaves the key where no swipe decides
+    private fun pressedLookEnds(wasOff: Boolean, wasGone: Boolean, longPressTriggered: Boolean, repeatStarted: Boolean) =
+        if (settings.cancelDistanceKeys > 0f) !longPressTriggered && !wasGone && tapGone
+        else !wasOff && touchMovedOutside && (repeatStarted || !settings.swipe)
+
+    private fun slot(pointerId: Int) = if (pointerId in 0 until POINTER_IDS) pointerId else 0
+
     // a key of no size yet is left at its edge, as before
     private fun farFromDown(x: Float, y: Float, keys: Float): Boolean = when {
         keys <= 0f -> false
         viewWidth <= 0 || viewHeight <= 0 -> touchMovedOutside
-        else -> hypot((x - downX) / viewWidth, (y - downY) / viewHeight) >= keys
+        else -> hypot((x - downs[pointer * 2]) / viewWidth, (y - downs[pointer * 2 + 1]) / viewHeight) >= keys
     }
 
     // [axisLock]: still unpicked within the slop; picked by which way it went further
@@ -245,14 +277,19 @@ class KeyGestureRecognizer {
 
     private fun stepsCrossY(y: Float, countX: Int): Int = crossY.step(y, countX, settings.crossStepY)
 
-    /** Before [onUp]: the lift's point need not have come as a move (`input motionevent`, a batched last sample). */
-    fun liftAt(x: Float, y: Float) {
-        if (!pointInView(x, y)) touchMovedOutside = true
-        if (!wentFar) wentFar = farFromDown(x, y, settings.cancelDistanceKeys)
+    /**
+     * Before [onUp]: the lift's point need not have come as a move (`input motionevent`). Off the key only from a
+     * press that came down on it: one counted to the key from its row's margin is not taken back for that.
+     */
+    fun liftAt(x: Float, y: Float, pointerId: Int = 0) {
+        pointer = slot(pointerId)
+        if (pointInView(downs[pointer * 2], downs[pointer * 2 + 1]) && !pointInView(x, y)) touchMovedOutside = true
+        if (!wentFar) far[pointer] = farFromDown(x, y, settings.cancelDistanceKeys)
     }
 
     /** Call before [resetForNextTouch]. [nowMs] on a clock that does not jump (the eventTime). */
-    fun onUp(nowMs: Long, longPressTriggered: Boolean, repeatStarted: Boolean): UpOutcome {
+    fun onUp(nowMs: Long, longPressTriggered: Boolean, repeatStarted: Boolean, pointerId: Int = 0): UpOutcome {
+        pointer = slot(pointerId)
         val shouldPerformClick = !(slidOff ||
                 longPressTriggered ||
                 repeatStarted ||
@@ -276,7 +313,7 @@ class KeyGestureRecognizer {
         val settings = settings
         frozen = null
         touchMovedOutside = false
-        wentFar = false
+        far[pointer] = false
         swipedY = false
         lockedAxis = Axis.Undecided
         crossY.reset()
@@ -292,9 +329,15 @@ class KeyGestureRecognizer {
     fun cancel() {
         val doubleTap = settings.doubleTap
         resetForNextTouch()
+        far.fill(false)
         if (doubleTap) {
             maybeDoubleTap = false
             lastClickTime = 0
         }
+    }
+
+    private companion object {
+        // MotionEvent pointer ids run 0 to 31
+        const val POINTER_IDS = 32
     }
 }

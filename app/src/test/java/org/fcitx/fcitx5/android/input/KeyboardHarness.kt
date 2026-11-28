@@ -701,15 +701,19 @@ class KeyboardHarness(
         relayout()
     }
 
-    /** Points in [v]'s own pixels, each [Touch.ms] after the last; a slide off the key is a point outside its size. */
-    fun touch(v: View, vararg path: Touch) = touch(finger(v, path.first()), path)
+    /**
+     * Points in [v]'s own pixels, each [Touch.ms] after the last; a slide off the key is a point outside its size.
+     * [liftOnly]: the last point comes as the lift alone, no move there first, as `input motionevent` sends it.
+     */
+    fun touch(v: View, vararg path: Touch, liftOnly: Boolean = false) = touch(finger(v, path.first()), path, liftOnly)
 
-    fun touch(k: ShownKey, vararg path: Touch) = touch(finger(k, path.first()), path)
+    fun touch(k: ShownKey, vararg path: Touch, liftOnly: Boolean = false) = touch(finger(k, path.first()), path, liftOnly)
 
-    private fun touch(f: Finger, path: Array<out Touch>) {
-        path.drop(1).forEach { p ->
+    private fun touch(f: Finger, path: Array<out Touch>, liftOnly: Boolean) {
+        val moves = path.drop(1)
+        moves.forEachIndexed { i, p ->
             advance(p.ms)
-            f.move(p)
+            if (!liftOnly || i < moves.lastIndex) f.move(p)
         }
         f.up(path.last())
     }

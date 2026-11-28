@@ -78,7 +78,22 @@ internal class KeySwipes(
 
     fun began(ref: KeyRef) {
         reaches.remove(ref)
+        if (bubbleGone == ref) bubbleGone = null
     }
+
+    // the key whose bubble went with its tap ([CustomGestureView.Event.tapGone]), shown again by no move
+    private var bubbleGone: KeyRef? = null
+
+    /**
+     * A move's, for the bubble over [key]: past where its lift would type, gone, as there is no character to come.
+     * Not under a long press's popup, which the finger roams and the dismiss would take too.
+     */
+    fun bubble(key: KeyHandle, def: KeyDef, event: CustomGestureView.Event, popup: KeyDef.Popup.AltPreview, content: String, longPopup: LongPopup): PopupAction? =
+        when {
+            bubbleGone == key.ref -> null
+            event.tapGone && !longPopup.shown -> PopupAction.DismissAction(key.ref).also { bubbleGone = key.ref }
+            else -> preview(key, def, event.totalY, popup, content)
+        }
 
     private fun reach(ref: KeyRef, def: KeyDef): Reach = reaches[ref]?.takeIf { it.def === def }
         ?: keyboard.swipeText(def).let { Reach(def, swipeKey(def, it), it) }.also { reaches[ref] = it }
@@ -121,6 +136,7 @@ internal class KeySwipes(
     fun attach(key: KeyHandle, def: KeyDef, longPopup: LongPopup) {
         // with or without its swipes: a tap rolled off toward the next key still types
         key.keyGesture.cancelDistanceKeys = if (def.shortcut?.let { tapsOnNothing(KeyId.of(it).name) } == true) TAP_REACH_KEYS else 0f
+        key.keyGesture.swipesOff = { ways.allOff }
         val builtIn = def.behaviors.firstNotNullOfOrNull { (it as? KeyDef.Behavior.Swipe)?.action }
         if (builtIn == null && def.shortcut == null) return
         val both = def.swipesBothWays

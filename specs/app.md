@@ -294,8 +294,10 @@ once (`SwipeMigration`, from `AppPrefs.dropRetired`; an upgrade keeps 0.5's defa
 tap; swiped past and back, a cancel. A tap that slides off its key, swipes on or off: a key that types
 (`SwipeSlots.typesAChar`) is still the key pressed until the finger has been a key from where it came down
 (`KeyGestureRecognizer.cancelDistanceKeys`, 1 from `KeySwipes.attach`, in the key's width across and height
-down; the lift's own point counts as a move, `KeyGestureRecognizer.liftAt`), its place the down point; a
-function key (and a key of no name) slid or lifted off is taken back. Function
+down, each finger from its own down point; the lift's own point counts as a move, `KeyGestureRecognizer.liftAt`),
+its place the down point. That far with no swipe step to type instead (or both ways off,
+`KeyGestureRecognizer.swipesOff`) it is `tapGone`: the key shown pressed no more, its bubble dismissed. A
+function key (and a key of no name) slid off, or pressed on its cell and lifted off it, is taken back. Function
 keys (space, backspace …) reach their own up and down slots, nothing there leaving them as they were;
 space and backspace lock a touch to one axis (`KeyGestureRecognizer.axisLock`); in a multi-line field the
 space slid sideways then moves a line a vertical step (`KeyGestureRecognizer.crossStepY`, `SpaceCursor`,

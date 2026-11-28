@@ -33,6 +33,8 @@ open class CustomGestureView(ctx: Context) : FrameLayout(ctx), KeyGesture.Key {
         val swipedY: Boolean = false,
         /** finger up negative */
         val countCrossY: Int = 0,
+        /** [KeyGestureRecognizer.tapGone]: the lift types nothing */
+        val tapGone: Boolean = false,
     )
 
     fun interface OnGestureListener {
