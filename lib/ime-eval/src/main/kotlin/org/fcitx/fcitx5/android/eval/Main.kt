@@ -585,8 +585,7 @@ private class RunOptions(options: Map<String, String>) {
     private val fuzzy = options["fuzzy"]?.let(::fuzzyPairs).orEmpty()
     private val neighbours = options["neighbours"] == "on"
     private val typos = options["typos"] != "off"
-    // the app's 双拼 nine keys take none (SessionFactory), so they read them only when asked
-    private val latin = options["latin"]?.let { it == "on" } ?: (ShuangpinSet.GROUPED[scheme]?.second != NineKeyLetters.NINE_SP)
+    private val latin = options["latin"] != "off"
     val half = options["half"]
     val beam = options["beam"]?.toInt() ?: PinyinDecoder.DEFAULT_BEAM
     val sentences = options["sentences"]?.toInt() ?: PinyinDecoder.DEFAULT_SENTENCES
@@ -622,7 +621,7 @@ private class RunOptions(options: Map<String, String>) {
     /** [touch]'s samples with each tap's place across its key where the app sends one (the 14 and 18 keys). */
     fun placed(samples: List<Sample>): List<Sample> = scheme?.takeIf { it in T9Set.SCHEMES }?.let { TouchSim.placed(samples, T9Set.lettersOf(it)) } ?: samples
 
-    /** Pinyin and 双拼 read [data]'s Latin words as the app does, on every keyboard but 双拼's nine keys (there with `--latin on`), unless the scheme is [NO_LATIN] or `--latin off`. */
+    /** Pinyin and 双拼 read [data]'s Latin words as the app does, on every keyboard, unless the scheme is [NO_LATIN] or `--latin off`. */
     fun segmenter(data: PinyinData): Segmenter = when (scheme) {
         null -> PinyinSegmenter(fuzzy, typos, neighbours = neighbours, latin = LatinWords.of(data.dictionary))
         NO_LATIN -> PinyinSegmenter(fuzzy, typos, neighbours = neighbours)

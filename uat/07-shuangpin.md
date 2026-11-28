@@ -392,8 +392,8 @@
 ### SP-70 [P1] 双拼里直接打英文词
 - **前提**：B0-双拼（自然码），**通用输入** 里 **中英混输** 开着（默认）。
 - **操作**：点 w o d e i p h o n e，看候选和编码行，点首选；清空后点 i p h o n e。
-- **预期**：首选「我的iPhone」，编码行是 `wo de iphone`（英文那段是它的小写字母），点了框里是「我的iPhone」；单打 iphone 时候选里有「iPhone」。小鹤、微软全键盘也一样；18 键、14 键（微软没有）上首选是某个中文接「iPhone」（一个键两个字母，中文那段可能读成别的，如小鹤 14 键），「我的iPhone」在候选里，由 JVM 断言。
-- **JVM**：`ShuangpinLatinUatTest.chineseAndEnglishMixedInEverySchemeOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据，三个方案 × 全键盘、18 键、14 键；九键双拼没有，见 SP-73）、`ShuangpinSessionLatinTest`（ime-core：英文词的字母也读成双拼时常用的在前、另一个仍在候选里，英文里学到的词也打得出）；设备上照跑。
+- **预期**：首选「我的iPhone」，编码行是 `wo de iphone`（英文那段是它的小写字母），点了框里是「我的iPhone」；单打 iphone 时候选里有「iPhone」。小鹤、微软全键盘也一样；18 键、14 键（微软没有）、九键上首选是某个中文接「iPhone」（一个键两个字母，中文那段可能读成别的，如小鹤 14 键），「我的iPhone」在候选里，由 JVM 断言。
+- **JVM**：`ShuangpinLatinUatTest.chineseAndEnglishMixedInEverySchemeOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据，三个方案 × 全键盘、18 键、14 键、九键）、`ShuangpinSessionLatinTest`（ime-core：英文词的字母也读成双拼时常用的在前、另一个仍在候选里，英文里学到的词也打得出）；设备上照跑。
 
 ### SP-71 [P1] 双拼里英文词按回车上屏小写字母，其余照编码行
 - **前提**：B0-18键（自然码 18 键）。
@@ -405,10 +405,10 @@
 - **前提**：B0-双拼。
 - **操作**：**通用输入** 里关掉 **中英混输**，点 i p h o n e；再打开，打「我们今天去吃饭」的双拼。
 - **预期**：关着时候选里没有「iPhone」；开着时整句首选和关着时一样（不被英文词挤掉）。
-- **JVM**：`ShuangpinLatinUatTest.offReadsNoneAndOnLeavesChineseAlone`（:lib:ime-eval:uatTest，真数据，三个方案 × 全键盘、18 键、14 键）；设备上不跑。
+- **JVM**：`ShuangpinLatinUatTest.offReadsNoneAndOnLeavesChineseAlone`（:lib:ime-eval:uatTest，真数据，三个方案 × 全键盘、18 键、14 键、九键）；设备上不跑。
 
-### SP-73 [P1] 九键双拼没有中英混输
-- **前提**：B0-九键双拼，**通用输入** 里 **中英混输** 开着。
-- **操作**：按「我的」的九键双拼，接着按 i p h o n e 所在的键（4 7 4 6 6 3）。
-- **预期**：候选里没有「iPhone」「我的iPhone」（九键双拼接上英文词每个键慢四分之一，超过允许的 +10%，先不开）；全拼的九键照样有（T9-70）。
-- **JVM**：`ShuangpinLatinUatTest.theNineKeysOfferNoLatinWords`（:lib:ime-eval:uatTest，真数据，三个方案）、`EnginesWarmUpTest.shuangpinWarmsUpItsGroupedKeysLatinWordsButNotTheNineKeys`（ime-core）；设备上不跑。
+### SP-73 [P1] 九键双拼也有中英混输，跟着通用输入的开关
+- **前提**：B0-九键双拼，**通用输入** 里 **中英混输** 开着（默认）。
+- **操作**：按「我的」的九键双拼，接着按 i p h o n e 所在的键（4 7 4 6 6 3），往下翻候选；再到 **通用输入** 关掉 **中英混输**，回来按同样的键。
+- **预期**：开着时候选里有「我的iPhone」（和全拼的九键一样，T9-70）；关掉后候选里没有「iPhone」「我的iPhone」。
+- **JVM**：`ShuangpinLatinUatTest.theNineKeysOfferLatinWordsWhileTheSwitchIsOn`（:lib:ime-eval:uatTest，真数据，三个方案）、`EnginesWarmUpTest.shuangpinWarmsUpItsGroupedKeysLatinWords`（ime-core，九键的英文键树也提前建）；设备上不跑。

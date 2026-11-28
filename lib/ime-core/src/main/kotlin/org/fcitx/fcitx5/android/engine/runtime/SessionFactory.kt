@@ -207,14 +207,11 @@ internal class SessionFactory(
             }
             // the 18, 14 and nine keys: as pinyin's 14 keys, no glide nor 笔画查字; slips read by tap, no other typo;
             // learned under spk: (CommitRecorder)
-            SHUANGPIN_KEYS18, SHUANGPIN_KEYS14, SHUANGPIN_NINE -> {
-                // no Latin words on 双拼's nine keys: they cost each key a quarter more (0.43 → 0.55 ms p50), over the +10% allowed
-                val words = im != SHUANGPIN_NINE
-                pinyinSession(
-                    GroupedShuangpinSegmenter(s.scheme, KeyboardPair.lettersOf(im), s.fuzzy, neighbours = s.typos, latin = if (words) latin else null, userLatin = if (words) userLatin else null),
-                    spell = true, keysShown = s.shuangpinKeysShown, kind = Kinds.shuangpin(s.shuangpin),
-                )
-            }
+            // Latin words on the nine keys too, though they cost each key there a quarter more (0.43 → 0.55 ms p50; the user's call, D78)
+            SHUANGPIN_KEYS18, SHUANGPIN_KEYS14, SHUANGPIN_NINE -> pinyinSession(
+                GroupedShuangpinSegmenter(s.scheme, KeyboardPair.lettersOf(im), s.fuzzy, neighbours = s.typos, latin = latin, userLatin = userLatin),
+                spell = true, keysShown = s.shuangpinKeysShown, kind = Kinds.shuangpin(s.shuangpin),
+            )
             SHUANGPIN -> {
                 val spelling = PinyinGlide.Spelling.shuangpin(s.scheme)
                 val pinyin = pinyinSession(ShuangpinSegmenter(s.scheme, s.fuzzy, s.typos, neighbours = s.typos, latin = latin, userLatin = userLatin), spell = true, keysShown = s.shuangpinKeysShown, kind = Kinds.shuangpin(s.shuangpin))
