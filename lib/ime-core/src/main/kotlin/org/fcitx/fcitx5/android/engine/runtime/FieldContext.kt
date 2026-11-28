@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.CHAIZI_DATA
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.EMOJI_DATA
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.READS_PINYIN_DATA
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.T9
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
 import org.fcitx.fcitx5.android.engine.english.EnglishData
@@ -61,7 +62,7 @@ internal class FieldContext(
         learner.settle()
         if (im in READS_PINYIN_DATA || im in TABLES) warmUpPinyin(im)
         // 中英混输 looks up English words at the first key (LatinSync): index them before it
-        if (im == PINYIN && !englishWarmedUp && latinAsksEnglish()) warmUpEnglish()
+        if (im in LATIN_IMS && !englishWarmedUp && latinAsksEnglish()) warmUpEnglish()
         // code the user's words before the first key, which would otherwise start it
         if (im in TABLES) tables.prepare(im)
         var offers = false
@@ -114,11 +115,12 @@ internal class FieldContext(
     }
 
     // the keys pinyin finds Latin words by (SessionFactory), their tries built here and not at the first key;
-    // full pinyin's keyed keyboards are only known by a key, so all of them
+    // pinyin's and 双拼's keyed keyboards are only known by a key, so all of them
     private fun latinKeys(im: String, s: EngineSettings): List<NineKeyLetters> = when {
         !s.latinWords -> emptyList()
         im == T9 -> listOf(s.nineKeys)
         im == PINYIN -> listOfNotNull(NineKeyLetters.G14, NineKeyLetters.G18, s.ownKeyboard)
+        im == SHUANGPIN -> listOf(NineKeyLetters.G18, NineKeyLetters.G14)
         else -> emptyList()
     }
 
@@ -128,5 +130,7 @@ internal class FieldContext(
 
         // with the keyboard's tag: each keyboard's Latin keys once
         const val LATIN_ASIDE = "latin keys "
+
+        val LATIN_IMS = setOf(PINYIN, SHUANGPIN)
     }
 }

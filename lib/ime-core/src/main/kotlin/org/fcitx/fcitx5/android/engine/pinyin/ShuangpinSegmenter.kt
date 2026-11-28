@@ -16,7 +16,8 @@ import java.util.TreeMap
  * is also read alone as an initial ([SyllableMatches.ABBREV], priced so whole-syllable input reads as
  * before): mid-input 简拼 like Rime's `abbrev` (`ufmuh` 什么时候). [typos] reads `jv` for ju. With
  * [neighbours], a pair also reads with one key slipped ([SlipCost]); a key without a tap place reads no
- * slip, since nearly any two keys make a syllable.
+ * slip, since nearly any two keys make a syllable. With [latin] / [userLatin], letters of a Latin word typed
+ * (`iphone`) also get [Kind.LETTER] edges, as in [PinyinSegmenter]: the model tells them from 双拼 pairs.
  */
 class ShuangpinSegmenter(
     private val scheme: ShuangpinScheme,
@@ -25,6 +26,8 @@ class ShuangpinSegmenter(
     private val abbreviations: Boolean = true,
     private val neighbours: Boolean = false,
     private val slipCost: SlipCost = SLIP,
+    private val latin: LatinWords? = null,
+    private val userLatin: UserLatinWords? = null,
 ) : Segmenter {
 
     override val spellsFullPinyin: Boolean get() = false
@@ -38,7 +41,7 @@ class ShuangpinSegmenter(
     // leads flagged ABBREV: read where the key and the next make a syllable
     private val abbrevs = arrayOfNulls<SyllableMatches>(KEYS)
     private val vowels = arrayOfNulls<SyllableMatches>(KEYS)
-    private val latin = arrayOfNulls<SyllableMatches>(KEYS)
+    private val upper = arrayOfNulls<SyllableMatches>(KEYS)
 
     init {
         val table = HashMap<String, TreeMap<Int, Int>>()
@@ -48,7 +51,7 @@ class ShuangpinSegmenter(
             val spelling = Syllables.spelling(id)
             val parts = SpellingIndex.split(spelling)
             if (parts == null) {
-                if (spelling[0].isUpperCase()) latin[spelling[0].code] = single(id)
+                if (spelling[0].isUpperCase()) upper[spelling[0].code] = single(id)
                 continue
             }
             val (init, fin) = parts
@@ -103,20 +106,25 @@ class ShuangpinSegmenter(
 
     override fun segment(input: String): SyllableGraph = segment(input, null, null)
 
-    override fun segment(input: String, taps: FloatArray?, touches: Array<Touch?>?): SyllableGraph =
-        GraphEdges.build(input) { at, edges -> walk(input, at, edges, touches?.takeIf { neighbours }) }
+    override fun segment(input: String, taps: FloatArray?, touches: Array<Touch?>?): SyllableGraph {
+        val letters = if (latin == null && userLatin == null) null else LatinWords.marked(input, latin, userLatin)
+        return GraphEdges.build(input, lettersTyped = false) { at, edges ->
+            walk(input, at, edges, touches?.takeIf { neighbours })
+            if (letters != null && letters[at]) edges.add(at, 1, Kind.LETTER, LatinWords.MATCHES[input[at] - 'a'])
+        }
+    }
 
     private fun walk(input: String, at: Int, edges: GraphEdges, touches: Array<Touch?>?) {
         val key = input[at].code
         if (key >= KEYS) return
-        val letter = latin[key]
+        val letter = upper[key]
         if (letter != null) {
             edges.add(at, 1, Kind.SYLLABLE, letter)
             return
         }
         val next = if (at + 1 < input.length) input[at + 1].code else KEYS
         val pair = if (next < KEYS) pairs[key * KEYS + next] else null
-        if (touches != null && next < KEYS && latin[next] == null) slipped(input, at, pair, touches, edges)
+        if (touches != null && next < KEYS && upper[next] == null) slipped(input, at, pair, touches, edges)
         if (pair != null) {
             edges.add(at, 2, Kind.SYLLABLE, pair)
             abbrevs[key]?.let { edges.add(at, 1, Kind.INITIAL, it) }

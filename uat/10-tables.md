@@ -335,3 +335,9 @@
 - **操作**：点 q g l，在候选里找到「鲸园」（往后翻）选它；再点 q g l 选它一次；再点 q g l 看候选。然后关掉调频，再点 q g l。
 - **预期**：选两次以后打 q g l，「鲸园」排第一；关掉调频后回到按编码长短的位置（在 qgl 自己的字词后面）。
 - **JVM**：`TablesUatTest.withOrderByUseALongerWordPickedUnderAPrefixComesFirstThere`（真数据）+ ime-core `TableHabitsTest.withOrderByUseALongerCodesWordPickedUnderAPrefixRanksWithItsWholeCodes`、`withOrderByUseAPrefixWithNoWholeCodeKeepsItsFirstTillAWordIsPickedTwice`（前缀下没有整码字时，选一次排第二，连选两次第一）、`withOrderByUseOffALongerCodesWordStaysWhereItsLengthPutsIt`；设备上不跑。
+
+### TBL-62 [P1] 码表没有中英混输，五笔反查也没有
+- **前提**：B0-设置，**通用输入** 里 **中英混输** 开着。
+- **操作**：在五笔、仓颉、自然码、二笔、五笔拼音里各点 i p h o n e 和 h e l l o；五笔里再点 z i p h o n e（z 反查）。
+- **预期**：候选和上屏的都没有「iPhone」「Hello」，码表照原来的编码出字。
+- **JVM**：`ShuangpinLatinUatTest.tablesOfferNoLatinWords`（:lib:ime-eval:uatTest，真数据，五个码表）；设备上不跑。

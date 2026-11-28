@@ -1,7 +1,7 @@
 """uat/07-shuangpin.md (B0-双拼). The .md is the source of truth; each function follows its case's
 前提/操作/预期."""
 
-from uat import case, check, choose, gear, grouped_keys, keys_at, script
+from uat import case, check, choose, first, gear, grouped_keys, keys_at, script
 
 
 @case("SP-30", base="B0-双拼", mutates="learn")
@@ -198,3 +198,44 @@ def sp61(d):
     check(shown == "ni hk", f"框里是「{shown}」")
     check(t == "你好", f"点「你好」后框里是「{t}」")
     return f"框里「{shown}」，点「你好」后「{t}」"
+
+
+@case("SP-70", base="B0-双拼", mutates="learn", visual=True)
+def sp70(d):
+    d.type("wodeiphone")
+    c = d.cands(want="我的iPhone")
+    p = d.preedit()
+    d.shot("ime", f"自然码 wodeiphone：编码行「{p}」，首选「{first(c)}」")
+    d.pick("我的iPhone")
+    t = d.field_text()
+    d.clear()
+    d.type("iphone")
+    alone = d.cands(want="iPhone")
+    d.clear()
+    check(first(c) == "我的iPhone", f"首选 {c[:3]}")
+    check(p == "wo de iphone", f"编码行「{p}」")
+    check(t == "我的iPhone", f"框里「{t}」")
+    check("iPhone" in alone, f"单打 iphone 的候选 {alone[:8]}")
+    return f"首选「{first(c)}」，编码行「{p}」，上屏「{t}」；单打 {alone[:3]}"
+
+
+@case("SP-71", base="B0-18键", mutates=True)
+def sp71(d):
+    keys = "bn io h jk io p h io bn we"
+    grouped_keys(d, keys)
+    d.cands()
+    off = d.preedit()
+    d.enter()
+    t_off = d.field_text()
+    d.clear()
+    keys_shown_on(d)
+    grouped_keys(d, keys)
+    d.cands()
+    on = d.preedit()
+    d.shot("kb", f"18 键自然码 nihk iphone，开了编码行显示双拼按键：编码行「{on}」")
+    d.enter()
+    t_on = d.field_text()
+    d.clear()
+    check(off == "ni hao iphone" and t_off == "nihaoiphone", f"关着：编码行「{off}」，回车「{t_off}」")
+    check(on == "ni hk iphone" and t_on == "nihkiphone", f"开着：编码行「{on}」，回车「{t_on}」")
+    return f"关着「{off}」→「{t_off}」；开着「{on}」→「{t_on}」"

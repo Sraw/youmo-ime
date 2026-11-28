@@ -606,14 +606,22 @@ its learning still its own), and handwriting and the tables keep the text before
   86.3 / 91.3 / 94.6%. With the sentence models the snapshot is the same, first right within 0.6
   points (one desktop core, 2026-11-01).
 - **Latin words** in pinyin (`iphone` → iPhone) come from the `latin` layer, spelt in letter
-  syllables; full pinyin only, setting `EngineSettings.LATIN_WORDS` (a toggle on full pinyin's page).
-  The keyed keyboards (nine keys, 14, 18, own groups; not 注音) take them too: `T9Segmenter`'s
+  syllables; full pinyin and 双拼 (every scheme; not 双拼's nine keys, where the letter edges cost each key
+  a quarter more, 0.43 → 0.55 ms p50 bare, over the +10% allowed), not 注音 nor the tables (their reverse
+  lookup neither), setting `EngineSettings.LATIN_WORDS` (one toggle on 通用输入's page for both).
+  双拼 takes them as full pinyin does: `ShuangpinSegmenter`'s and `GroupedShuangpinSegmenter`'s
+  `latin`/`userLatin` add the same `LETTER` edges at 0 (`LatinWords.marked`, `markedOnKeys`), the
+  language model ranking a word against the 双拼 its letters also read (小鹤 `vs` 中 before VS); Enter
+  commits the word's letters, the rest as `keysShown` says. Its letters make no code whole (`SyllableGraph.readsWhole`,
+  `lettersTyped = false`): among pairs they need not spell the word (`ufmuh`'s h of some `uh`), and 简拼's
+  typed words would go after the first reading. The keyed keyboards (nine keys, 14, 18, own groups) take them too: `T9Segmenter`'s
   `latin`/`userLatin` add a `LETTER` edge at each place inside a word the keys could spell
   (`LatinWords.forEachAtKeys`, a trie over the words' keys per keyboard; a fixed letter, `'A'..'Z'`,
   only that letter), every letter of the key a match at 0, no penalty beyond the full keyboard's.
   The preedit and Enter (`PinyinSession.shown`) give such an edge its letter in lower case.
   The tries are built in the field's warm-up (`WarmUp.LATIN_KEYS`: the nine keys' as a nine-key
-  field starts, 14, 18 and own groups' with full pinyin's, since which one is typed shows only at a key);
+  field starts, 14, 18 and own groups' with full pinyin's, 双拼's 18 and 14 keys' with 双拼's,
+  since which one is typed shows only at a key);
   a few ms each on a desktop core. A keyboard with letters on several keys holds every word by its
   letters' first keys, its other typings only while the trie is under `LatinWords.MAX_KEY_NODES`
   (100 000: each letter on three keys, 375 000 unbounded and 100–165 ms to build, 25–75 ms bounded).
