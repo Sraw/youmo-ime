@@ -148,8 +148,7 @@ class ChaiziAllKeyboardsUatTest {
     private fun measure(keys: (String) -> String?, lookup: (String) -> List<String>): Score {
         val s = Score()
         for ((spelling, own) in table) {
-            if (cut(spelling) == null) continue
-            val typed = keys(spelling) ?: continue
+            val typed = cut(spelling)?.let { keys(spelling) } ?: continue
             val t0 = System.nanoTime()
             val got = lookup(typed)
             s.nanos += System.nanoTime() - t0
