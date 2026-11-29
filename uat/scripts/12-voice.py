@@ -738,10 +738,13 @@ def vo33(d):
     return f"框里「{t}」"
 
 
-def soft_speech(d, clips, fun=False, deaf=()):
-    """deaf: clips the enhanced pack's silero may hear nothing in (VO-75's known limit), nothing typed then counted right"""
+def soft_speech(d, clips, fun=False, deaf=(), typed_once=()):
+    """deaf: clips the enhanced pack's silero may hear nothing in (VO-75's known limit), nothing typed in a talk that
+    ended normally then counted right; typed_once: of those, clips at least one counted try must still type right,
+    so a cutter gone deaf in room noise stays red"""
     out = []
     for clip, want in clips:
+        typed = []
         def attempt(before):
             d.sh("logcat -c")
             _, t = dictate(d, clip)
@@ -754,15 +757,18 @@ def soft_speech(d, clips, fun=False, deaf=()):
             if fun:
                 heard, why = fun_heard(d)
                 v = fun_talk(d) or {}
-                if clip in deaf and not got and v.get("blocks") == "0":
+                if clip in deaf and not got and v.get("blocks") == "0" and v.get("end") == "done":
                     heard, ok, why = True, True, f"{why}（已知限制：约 0 dB，什么都不打）"
                 ok, note = ok and heard, f"{note} {why}"
             # the level in the app off: not counted; the gain is what says it was quiet speech
             if -65 <= env <= -50 and gain >= 15:
+                typed.append(plain(got) == want)
                 return ok, note, True, t
             return ok, note + "（电平不对，不算）", False, t
 
-        out.append(verdict(clip, counted_tries(d, clip, attempt, most=10)))
+        said = verdict(clip, counted_tries(d, clip, attempt, most=10))
+        check(clip not in typed_once or any(typed), f"{clip}：算数的几次一次都没打出「{want}」：{said}")
+        out.append(said)
     return "；".join(out)
 
 
@@ -1110,7 +1116,7 @@ def vo74(d):
 # about 0 dB: silero's odds on these soft clips reach 0.3 at some window phases only, and no block then is a known limit
 @case("VO-75", base="B0-语音", mutates="learn", needs=FUN)
 def vo75(d):
-    return soft_speech(d, (("zouba-q44-room", "我们走吧"), ("nihao-q44-room", "你好")), fun=True, deaf=("zouba-q44-room", "nihao-q44-room"))
+    return soft_speech(d, (("zouba-q44-room", "我们走吧"), ("nihao-q44-room", "你好")), fun=True, deaf=("zouba-q44-room", "nihao-q44-room"), typed_once=("nihao-q44-room",))
 
 
 # a soft last word: the odds fall before it ends, so a segment ends 0.3 s into its pause
