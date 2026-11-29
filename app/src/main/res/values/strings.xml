@@ -407,6 +407,10 @@
     <string name="toolbar_divider">Below: always on the bar\'s right</string>
     <string name="toolbar_reset">Reset to default</string>
     <string name="toolbar_trad_simp">Simplified / Traditional</string>
+    <string name="toolbar_word_hint_summary">English: word suggestions, or each letter typed as it is</string>
+    <string name="word_hint_on">Word suggestions: on</string>
+    <string name="word_hint_off">Word suggestions: off</string>
+    <string name="word_hint_off_said">Word suggestions: off (each letter typed as it is)</string>
     <string name="reset_this_key">Restore this key\'s default</string>
     <string name="long_press_editor_hint">The outlined one is what you get by holding the key and letting go, and by swiping it, and the small character on the key. A key\'s own letters and digit are moved, deleted and made the first like any other character. The : on the 18 keys\' L shows only with Microsoft 双拼. Tap a character to select it, then use the buttons below.</string>
     <string name="reset_all_long_press_message">Restore every key to its built-in long-press characters, and every scroll list to its default?</string>

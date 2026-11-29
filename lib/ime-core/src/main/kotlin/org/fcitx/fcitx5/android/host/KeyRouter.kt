@@ -202,7 +202,7 @@ class KeyRouter(
 
     /** `AndroidEngine::suggestsEnglish`. */
     private fun suggestsEnglish(ic: InputContext, virtual: Boolean) =
-        options.englishSuggest && virtual && !ic.has(Capability.PASSWORD or Capability.NO_SPELL_CHECK or Capability.URL or Capability.EMAIL)
+        options.englishSuggest && virtual && !ic.has(Capability.NO_WORD_HINTS)
 
     /**
      * `AndroidEngine::invokeActionImpl`: a tap in the composed text moves the session's cursor; untaken, it

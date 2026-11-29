@@ -10,16 +10,20 @@ import android.view.View
 import android.widget.PopupMenu
 import androidx.annotation.StringRes
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
+import org.fcitx.fcitx5.android.input.bar.WordHint
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardPicker
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
@@ -95,6 +99,20 @@ class PanelActions(
         fcitx.launchOnReady { it.learning(LearningOp.UseHabits(on)) }
         // nothing on the bar shows which
         service.say(if (on) R.string.learning_habits_on_said else R.string.learning_habits_off_said)
+    }
+
+    // the engine's sessions are made anew for it: what is half typed goes in as typed first
+    fun toggleWordHint(shown: () -> Unit) {
+        val address = service.inAddressField
+        service.postFcitxJob {
+            with(service) { commitAndReset(address) }
+            val values = WordHint.flipped(imOptions(InputMethodCatalog.ENGLISH))
+            setImOptions(InputMethodCatalog.ENGLISH, values)
+            withContext(Dispatchers.Main) {
+                shown()
+                service.say(if (WordHint.on(values)) R.string.word_hint_on else R.string.word_hint_off_said)
+            }
+        }
     }
 
     /** Asked once more, saying what stays and what goes with it. */
