@@ -45,9 +45,10 @@ class FunBlock internal constructor(val from: Long) {
 
 /**
  * Cuts the talk as silero's odds come, a window at a time, in samples from the opening: speech of [FunConfig.minSpeechMs]
- * at [FunConfig.threshold] starts a segment [FunConfig.padMs] early, a [FunConfig.pauseMs] pause ends it [FunConfig.padMs]
- * in; a part longer than [FunConfig.partMs] is cut at its quietest window of the [FunConfig.softCutMs] before; a block
- * ends after a [FunConfig.blockPauseMs] pause in speech, or before the segment that takes it past [FunConfig.blockMs].
+ * at [FunConfig.threshold] (once begun, down to [FunConfig.holdThreshold]) starts a segment [FunConfig.padMs] early, a
+ * [FunConfig.pauseMs] pause ends it [FunConfig.padMs] in; a part longer than [FunConfig.partMs] is cut at its quietest
+ * window of the [FunConfig.softCutMs] before; a block ends after a [FunConfig.blockPauseMs] pause in speech, or before
+ * the segment that takes it past [FunConfig.blockMs].
  */
 class FunCutter(
     private val config: FunConfig,
@@ -98,7 +99,7 @@ class FunCutter(
         val start = at
         at += n
         remember(prob)
-        val speech = prob >= config.threshold
+        val speech = prob >= config.threshold || (open != null || speechFrom != null) && prob >= config.holdThreshold
         if (open == null) {
             if (!speech) {
                 speechFrom = null

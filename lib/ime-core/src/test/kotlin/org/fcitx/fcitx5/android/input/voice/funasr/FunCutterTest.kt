@@ -41,6 +41,24 @@ class FunCutterTest {
     }
 
     @Test
+    fun `once speech began, odds down to 0_15 are speech, as soft speech in a room wavers under 0_3`() {
+        // under 0.3 alone, nothing begins
+        feed(20, 0.2f)
+        assertNull(cutter.speechFrom)
+        // seven windows at 0.37, the eighth at 0.29: a quarter second all the same (VO-75's zouba-q44-room)
+        feed(7, 0.37f)
+        assertNull(cutter.open)
+        feed(1, 0.29f)
+        assertEquals(20 * w - 4800, cutter.open!!.from)
+        // and the segment goes on through 0.2, its pause beginning under 0.15
+        feed(5, 0.2f)
+        feed(18, 0.1f)
+        assertTrue(parts.isEmpty())
+        feed(1, 0.1f)
+        assertEquals((20 + 8 + 5) * w + 4800, parts.single().to)
+    }
+
+    @Test
     fun `a part longer than 8 s is cut at its quietest window of the 3 s before`() {
         speech(100)
         feed(1, 0.51f) // window 100: quieter, but too early
