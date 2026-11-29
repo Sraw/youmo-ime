@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keys
 
+import org.fcitx.fcitx5.android.input.layout.RenamedKeys
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.keys.KeyId
@@ -62,5 +63,29 @@ class DowngradeTo060Test {
         val kept = SwipeSlots060.kept(text)
         assertNull(kept["full/q.down"])
         assertEquals("text:w", kept["full/w.down"])
+    }
+
+    @Test
+    fun theLuan17CopyAndItsMarkLeave060sFullKeysAsTheyWere() {
+        val full = KeyLists.of(mapOf(KeyId("full/h") to UserList(false, listOf("h", "H")), KeyId("full/q") to UserList(false, listOf("1", "Q")))).serialize()
+        val swipes = SwipeSlots.Default.with("full/h", false, SwipeSlot.Text("w")).serialize()
+        val (lists, slots) = RenamedKeys.luan17(full, swipes)
+        assertTrue(KeyLists060.parses(lists!!))
+        // the mark's line names no key: 0.6.0 skips it, every full/ line as it was
+        val kept = lists.lines().drop(1).filter { '/' in it.substringBefore('\t') }
+        assertTrue(full.lines().drop(1).all { it in kept })
+        assertEquals("text:w", SwipeSlots060.kept(slots!!)["full/h.down"])
+    }
+
+    @Test
+    fun aMarkLostTo060sSaveCopiesOnlyTheLuan17KeysStillUnset() {
+        val (lists, _) = RenamedKeys.luan17(KeyLists.of(mapOf(KeyId("full/h") to UserList(false, listOf("h")))).serialize(), null)
+        // saved by 0.6.0: the mark's line gone, a luan17 key set there meanwhile, then full/s
+        val own = UserList(false, listOf("mine"))
+        val saved = KeyLists.of(KeyLists.parse(lists)!!.lists + (KeyId("luan17/h") to own) + (KeyId("full/s") to UserList(false, listOf("s")))).serialize()
+        assertFalse(SwipeSlots.COPIED in saved)
+        val again = KeyLists.parse(RenamedKeys.luan17(saved, null).first)!!
+        assertEquals(own, again[KeyId("luan17/h")])
+        assertEquals(UserList(false, listOf("s")), again[KeyId("luan17/s")])
     }
 }

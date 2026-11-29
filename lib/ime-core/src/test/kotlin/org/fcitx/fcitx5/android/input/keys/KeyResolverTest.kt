@@ -62,6 +62,23 @@ class KeyResolverTest {
         assertEquals(listOf("1", "q"), items(r.resolve(KeyId("full/q"), KeyState(caps = true)).popup))
     }
 
+    // 乱序17's keys are their own: D's U for 拆字 there only, the user's settings of each keyboard apart
+    @Test
+    @Uat("KB-142")
+    fun luan17sKeysAreItsOwnTheFullKeyboardsAsBuiltIn() {
+        val r = resolver("luan17", Form.Full)
+        val d = r.resolve(KeyId("luan17/d"), KeyState())
+        assertEquals(listOf("+", "D", "ð", "U"), items(d.popup))
+        assertEquals(Item("+"), d.first)
+        val full = resolver("qwerty", Form.Full)
+        assertEquals(listOf("+", "D", "ð"), items(full.resolve(KeyId("full/d"), KeyState()).popup))
+        for (k in "hszbxmlywjncqgft") assertEquals("$k", items(full.resolve(KeyId("full/$k"), KeyState()).popup), items(r.resolve(KeyId("luan17/$k"), KeyState()).popup))
+        val lists = KeyLists.of(mapOf(KeyId("luan17/h") to UserList(false, listOf("x")), KeyId("full/s") to UserList(false, listOf("y"))))
+        val own = resolver("luan17", Form.Full, lists)
+        assertEquals(listOf("x"), items(own.resolve(KeyId("luan17/h"), KeyState()).popup))
+        assertEquals(items(r.resolve(KeyId("luan17/s"), KeyState()).popup), items(own.resolve(KeyId("luan17/s"), KeyState()).popup))
+    }
+
     @Test
     fun aUsersListShiftedIsItsCapitals() {
         val lists = KeyLists.of(mapOf(KeyId("full/q") to UserList(false, listOf("!", "q", "ß"))))

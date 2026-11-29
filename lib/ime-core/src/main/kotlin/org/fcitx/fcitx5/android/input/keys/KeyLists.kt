@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.keys
 
 import org.fcitx.fcitx5.android.input.popup.PopupOverrides
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.keys.DefaultList
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 
@@ -55,7 +56,11 @@ data class UserList(
  * [KeyShortcuts] does; with any [ItemMark], `@3` and each item `marks|item`, so 0.6.0 still reads unmarked
  * lists. [parse] never throws: an unreadable line is skipped.
  */
-class KeyLists private constructor(val lists: Map<KeyId, UserList>) {
+class KeyLists private constructor(
+    val lists: Map<KeyId, UserList>,
+    /** One-time copies done ([SwipeSlots.COPIED] lines, which older builds skip); kept by every change. */
+    val copied: Set<String> = emptySet(),
+) {
 
     operator fun get(id: KeyId): UserList? = lists[id]
 
@@ -64,15 +69,24 @@ class KeyLists private constructor(val lists: Map<KeyId, UserList>) {
         val t = LinkedHashMap(lists)
         val clean = list?.let(::normal)
         if (clean == null || isDefault(clean, default)) t.remove(id) else t[id] = clean
-        return KeyLists(t)
+        return KeyLists(t, copied)
     }
 
     /** 恢复此键默认. */
-    fun without(ids: Collection<KeyId>): KeyLists = KeyLists(lists.filterKeys { it !in ids })
+    fun without(ids: Collection<KeyId>): KeyLists = KeyLists(lists.filterKeys { it !in ids }, copied)
+
+    /** [list] as it is, cleaned as [parse] cleans a line: `with` compares with a default and drops an `off` where there is none. */
+    fun plus(id: KeyId, list: UserList): KeyLists = KeyLists(lists + (id to cleaned(list)), copied)
+
+    fun copied(name: String): KeyLists = KeyLists(lists, copied + name)
+
+    /** 全部恢复默认: no list, the copies still done. */
+    fun cleared(): KeyLists = KeyLists(emptyMap(), copied)
 
     fun serialize(): String = buildString {
         val marked = lists.values.any { it.marks.isNotEmpty() }
         append(if (marked) HEADER_3 else HEADER)
+        for (c in copied.sorted()) append('\n').append(SwipeSlots.COPIED).append('\t').append(c)
         for ((id, list) in lists.entries.sortedBy { it.key.name }) {
             append('\n').append(KeyShortcuts.escape(id.name)).append('\t')
             if (list.off) {
@@ -94,11 +108,11 @@ class KeyLists private constructor(val lists: Map<KeyId, UserList>) {
         }
     }
 
-    override fun equals(other: Any?): Boolean = other is KeyLists && other.lists == lists
+    override fun equals(other: Any?): Boolean = other is KeyLists && other.lists == lists && other.copied == copied
 
-    override fun hashCode(): Int = lists.hashCode()
+    override fun hashCode(): Int = lists.hashCode() * 31 + copied.hashCode()
 
-    override fun toString(): String = "KeyLists($lists)"
+    override fun toString(): String = "KeyLists($lists, $copied)"
 
     companion object {
         /** What 0.6.0 reads; the default and what migrations write. */
@@ -146,8 +160,10 @@ class KeyLists private constructor(val lists: Map<KeyId, UserList>) {
                 else -> return null
             }
             val t = LinkedHashMap<KeyId, UserList>()
+            val copied = LinkedHashSet<String>()
             for (line in lines.drop(1)) {
                 val parts = line.trimEnd('\r').split('\t')
+                if (parts.size == 2 && parts[0] == SwipeSlots.COPIED && parts[1].isNotEmpty()) copied += parts[1]
                 val id = idOf(parts[0])
                 val list = when {
                     parts.size == 2 && parts[1] == OFF -> UserList.Off
@@ -157,7 +173,7 @@ class KeyLists private constructor(val lists: Map<KeyId, UserList>) {
                 // a later line of the same key wins, as PopupOverrides' does
                 if (id != null && list != null) t[id] = list
             }
-            return KeyLists(t)
+            return KeyLists(t, copied)
         }
 
         // an editor or a backup transfer may add blanks or a byte order mark

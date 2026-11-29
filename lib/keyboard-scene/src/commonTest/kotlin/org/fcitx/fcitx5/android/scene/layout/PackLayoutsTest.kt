@@ -56,6 +56,18 @@ class PackLayoutsTest {
         assertEquals("it has no key [q]", PackLayouts.judge("qwerty", noQ, Forms.fragments, qwerty, Forms.fragments))
     }
 
+    // a pack made while 乱序17's keys were the full keyboard's names them so: read as 乱序17's own, the user's settings of them apply
+    @Test
+    fun anOldPacksLuan17IsReadWithItsKeysOwnNames() {
+        val app = Forms.layout("luan17")
+        val old = testData("luan17.xml").replace("shortcut=\"luan17/", "shortcut=\"full/")
+        val read = PackLayouts.readable(mapOf("luan17" to old, "qwerty" to Fixtures.qwertySource)) { true }
+        assertEquals(testData("luan17.xml"), read.getValue("luan17"))
+        assertNull(PackLayouts.judge("luan17", LayoutReader.layout(read.getValue("luan17")).ok(), Forms.fragments, app, Forms.fragments))
+        // another board's full/ names are its own
+        assertEquals(Fixtures.qwertySource, read.getValue("qwerty"))
+    }
+
     @Test
     fun onlyTheFilesTheAppReadsAreThePacks() {
         val has = setOf("qwerty", "grouped-bottom")

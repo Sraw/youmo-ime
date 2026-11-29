@@ -78,4 +78,53 @@ class RenamedKeysTest {
         assertNull(RenamedKeys.keySwipes("", renames))
         assertNull(RenamedKeys.keySwipes(null, renames))
     }
+
+    // 乱序17's keys their own: what the user set on the full keyboard's copied once, a mark against a second time
+    @Test
+    @Uat("KB-143")
+    fun luan17sKeysTakeTheFullKeyboardsSettingsOnceAsTheyAre() {
+        val h = UserList(false, listOf("h", "H"), First.Literal("H"))
+        val noU = UserList(false, listOf("+", "D"))
+        val own = UserList(false, listOf("j"))
+        val lists = KeyLists.of(mapOf(KeyId("full/h") to h, KeyId("full/d") to noU, KeyId("full/j") to UserList.Off, KeyId("luan17/j") to own)).serialize()
+        val swipes = SwipeSlots.Default.with("full/h", true, SwipeSlot.Text("hp")).with("full/s", false, SwipeSlot.Empty).serialize()
+        val (l, s) = RenamedKeys.luan17(lists, swipes)
+        val outLists = KeyLists.parse(l)!!
+        assertEquals(h, outLists[KeyId("luan17/h")])
+        assertEquals(h, outLists[KeyId("full/h")])
+        // as it was: no U is added to a D the user set
+        assertEquals(noU, outLists[KeyId("luan17/d")])
+        // never over 乱序17's own
+        assertEquals(own, outLists[KeyId("luan17/j")])
+        assertEquals(setOf(RenamedKeys.LUAN17_COPIED), outLists.copied)
+        val outSwipes = SwipeSlots.parse(s!!)
+        assertEquals(SwipeSlot.Text("hp"), outSwipes.resolve("luan17/h", true))
+        assertEquals(SwipeSlot.Empty, outSwipes.resolve("luan17/s", false))
+        assertEquals(setOf(RenamedKeys.LUAN17_COPIED), outSwipes.copied)
+        // once: a full/h set afterwards stays the full keyboard's
+        val later = KeyLists.parse(l)!!.with(KeyId("full/q"), UserList(false, listOf("q")), null).serialize()
+        assertEquals(null to null, RenamedKeys.luan17(later, s))
+    }
+
+    @Test
+    fun aNewInstallIsMarkedSoTheFullKeyboardsLaterSettingsAreNotCopied() {
+        val (l, s) = RenamedKeys.luan17(KeyLists.HEADER, null)
+        assertEquals(setOf(RenamedKeys.LUAN17_COPIED), KeyLists.parse(l)!!.copied)
+        assertEquals(setOf(RenamedKeys.LUAN17_COPIED), SwipeSlots.parse(s!!).copied)
+        // a later version's left as it is
+        assertEquals(null to null, RenamedKeys.luan17("@4\nfull/h\tset\t*\th", "@2\tx"))
+    }
+
+    @Test
+    fun theMarkOutlivesEveryChangeAndARenamedPack() {
+        val marked = KeyLists.parse(KeyLists.Empty.copied("luan17").serialize())!!
+        assertEquals(setOf("luan17"), marked.copied)
+        assertEquals(setOf("luan17"), marked.with(KeyId("full/a"), UserList(false, listOf("x")), null).without(listOf(KeyId("full/a"))).cleared().copied)
+        val renamed = RenamedKeys.keyLists(marked.with(KeyId("fn/mine"), UserList(false, listOf("x")), null).serialize(), renames)
+        assertEquals(setOf("luan17"), KeyLists.parse(renamed)!!.copied)
+        val slots = SwipeSlots.parse(SwipeSlots.Default.copied("luan17").serialize())
+        assertEquals(setOf("luan17"), slots.with("fn/mine", true, SwipeSlot.Empty).without(listOf("fn/mine")).flippedAll(emptyList()).applied(slots.orientation).copied)
+        val renamedSlots = RenamedKeys.keySwipes(slots.with("full/q", true, SwipeSlot.Text("x")).serialize(), mapOf("full/q" to "t1234abcd-k18/r1c1"))
+        assertEquals(setOf("luan17"), SwipeSlots.parse(renamedSlots!!).copied)
+    }
 }
