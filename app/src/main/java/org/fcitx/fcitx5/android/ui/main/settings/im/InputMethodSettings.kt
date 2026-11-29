@@ -272,6 +272,7 @@ object InputMethodSettings {
             R.string.shared_section_pinyin, listOf(
                 Toggle("${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", text(R.string.im_typos), R.string.im_typos_summary),
                 Toggle(EngineSettings.LATIN_WORDS, text(R.string.im_latin_words), R.string.im_latin_words_summary, notFor = zhuyin),
+                Toggle(EngineSettings.CHAIZI, text(R.string.im_chaizi), R.string.im_chaizi_summary, notFor = zhuyin),
                 // u and v share pinyin's nine-key 8; zhuyin keeps ㄨ and ㄩ apart
                 Flags(EngineSettings.FUZZY, R.string.im_fuzzy, R.string.im_fuzzy_none, FUZZY, notFor = mapOf(Fuzzy.V_U.name to listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE))),
             )
@@ -295,8 +296,6 @@ object InputMethodSettings {
 
     val NINE_KEYS: List<Item> = listOf(multiTap, nineKeyLetters)
 
-    private val pinyinKeys = listOf(InputMethodCatalog.T9, InputMethodCatalog.PINYIN_KEYS18, InputMethodCatalog.PINYIN_KEYS) + zhuyin
-
     private val pinyin = listOf(
         sharedLink,
         // in no section: a section 键盘 over a row 键盘 said it twice
@@ -304,12 +303,6 @@ object InputMethodSettings {
             AppPrefs.getInstance().keyboard.pinyinKeyboard
         },
         nineKeysSection(NINE_KEYS, AppPrefs.PINYIN_KEYBOARD) { drawn(InputMethodCatalog.PINYIN) == ImKeyboards.Layout.PINYIN_NINE },
-        Section(
-            R.string.im_section_typing, listOf(
-                // not hidden on the others: a hardware keyboard still types full pinyin
-                Toggle(EngineSettings.CHAIZI, text(R.string.im_chaizi), R.string.im_chaizi_summary, notFor = pinyinKeys),
-            )
-        ),
     )
 
     private fun schemeOf(options: Map<String, String>) =
@@ -342,11 +335,6 @@ object InputMethodSettings {
         Section(
             R.string.im_section_typing, listOf(
                 Toggle(EngineSettings.SHUANGPIN_KEYS_SHOWN, text(R.string.im_shuangpin_keys_shown), R.string.im_shuangpin_keys_shown_summary),
-                // its capital U is the 26 keys' ⇧ or long press; the grouped keys have neither
-                Toggle(
-                    EngineSettings.SHUANGPIN_CHAIZI, text(R.string.im_chaizi), R.string.im_shuangpin_chaizi_summary,
-                    notFor = listOf(InputMethodCatalog.SHUANGPIN_KEYS18, InputMethodCatalog.SHUANGPIN_KEYS14, InputMethodCatalog.SHUANGPIN_NINE),
-                ),
             )
         ),
     )

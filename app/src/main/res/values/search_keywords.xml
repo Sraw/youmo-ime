@@ -15,6 +15,14 @@
         <item>composition</item>
         <item>Shuangpin keys</item>
     </string-array>
+    <string-array name="kw_chaizi">
+        <item>characters by their parts</item>
+        <item>parts</item>
+        <item>radicals</item>
+        <item>rare characters</item>
+        <item>Shuangpin parts</item>
+        <item>U key</item>
+    </string-array>
     <string-array name="kw_glide">
         <item>swipe typing</item>
         <item>gesture typing</item>

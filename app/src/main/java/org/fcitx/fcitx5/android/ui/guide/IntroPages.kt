@@ -38,6 +38,11 @@ object IntroPages {
             R.string.intro_stroke_filter_alt, GuideFeature.STROKE_FILTER,
         ),
         FeaturePage("chaizi", R.drawable.intro_chaizi, R.string.intro_chaizi_title, R.string.intro_chaizi_body, R.string.intro_chaizi_alt, GuideFeature.PINYIN_CHAIZI),
+        // the full keyboard's picture: it shows what comes of the parts, the words how to start
+        FeaturePage(
+            "chaizi_keys", R.drawable.intro_chaizi, R.string.intro_chaizi_title, R.string.intro_chaizi_keys_body,
+            R.string.intro_chaizi_alt, GuideFeature.PINYIN_CHAIZI_KEYS,
+        ),
         // the guide's 拆字 for whom pinyin's is not: 0.7.0's picture, the guide's words
         FeaturePage(
             "chaizi_sp", R.drawable.intro_sp_chaizi, R.string.intro_chaizi_sp_title, R.string.intro_chaizi_sp_body,
@@ -50,13 +55,17 @@ object IntroPages {
             "sp_chaizi", R.drawable.intro_sp_chaizi, R.string.intro_sp_chaizi_title, R.string.intro_sp_chaizi_body,
             R.string.intro_sp_chaizi_alt, GuideFeature.SHUANGPIN_CHAIZI,
         ),
+        FeaturePage(
+            "keys_chaizi", R.drawable.intro_chaizi, R.string.intro_keys_chaizi_title, R.string.intro_keys_chaizi_body,
+            R.string.intro_chaizi_alt, GuideFeature.PINYIN_CHAIZI_KEYS,
+        ),
     )
 
     /** The full guide's feature pages, in order. */
     val GUIDE: List<String> = listOf("stroke_filter", "chaizi", "swipe_keys")
 
-    /** Shown in a guide page's place to whom it is not for. */
-    val STAND_INS: Map<String, String> = mapOf("chaizi" to "chaizi_sp")
+    /** Shown in a guide or intro page's place to whom it is not for. */
+    val STAND_INS: Map<String, String> = mapOf("chaizi" to "chaizi_keys", "chaizi_keys" to "chaizi_sp", "sp_chaizi" to "keys_chaizi")
 
     /** Each version's intro, old to new; a version with no large change has none. */
     val INTROS: List<Pair<String, List<String>>> = listOf(
@@ -71,7 +80,7 @@ object IntroPages {
 
     private fun guidePage(id: String): GuidePage = GuidePage(id, PAGES.first { it.id == id }.feature, STAND_INS[id]?.let(::guidePage))
 
-    fun intros(): List<Intro> = INTROS.map { (version, ids) -> Intro(version, ids.map { GuidePage(it, PAGES.first { p -> p.id == it }.feature) }) }
+    fun intros(): List<Intro> = INTROS.map { (version, ids) -> Intro(version, ids.map(::guidePage)) }
 
     /** The input methods enabled, pinyin's keyboard and 双拼's scheme, as the guide and the intros read them. */
     suspend fun HostApi.imsNow(prefs: AppPrefs = AppPrefs.getInstance()): ImPicks.Now = ImPicks.Now(

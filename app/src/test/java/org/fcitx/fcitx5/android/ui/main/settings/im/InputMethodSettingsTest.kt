@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.im
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
@@ -113,7 +114,7 @@ class InputMethodSettingsTest {
         val shared = listOf(
             AppPrefs.KEY_DRAWING, AppPrefs.STROKE_LIFT, EngineSettings.STROKE_SINGLES, AppPrefs.AUTO_PAIRS, AppPrefs.CALCULATION_REPLACES_SUM, InputMethodSettings.ADDRESSES, AppPrefs.HANDWRITING_PAUSE,
             EngineSettings.PREDICTION, EngineSettings.SPACE_PICKS_PREDICTION, EngineSettings.EMOJI, EngineSettings.BUILT_IN_PHRASES, EngineSettings.MODEL_LEVEL, EngineSettings.CANDIDATE_READING,
-            "${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", EngineSettings.LATIN_WORDS, EngineSettings.FUZZY,
+            "${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.FUZZY,
         )
         assertEquals(shared, sharedKeys())
         appInputMethods.forEach { page ->
@@ -128,8 +129,8 @@ class InputMethodSettingsTest {
     @Test
     fun eachPageHasItsOwnOptionsAfterTheWayToTheSharedOnes() {
         val own = mapOf(
-            InputMethodCatalog.PINYIN to listOf(EngineSettings.CHAIZI, AppPrefs.PINYIN_KEYBOARD) + nineKeys,
-            InputMethodCatalog.SHUANGPIN to listOf(EngineSettings.SHUANGPIN_PROFILE, AppPrefs.SHUANGPIN_KEYBOARD, EngineSettings.SHUANGPIN_KEYS_SHOWN, EngineSettings.SHUANGPIN_CHAIZI),
+            InputMethodCatalog.PINYIN to listOf(AppPrefs.PINYIN_KEYBOARD) + nineKeys,
+            InputMethodCatalog.SHUANGPIN to listOf(EngineSettings.SHUANGPIN_PROFILE, AppPrefs.SHUANGPIN_KEYBOARD, EngineSettings.SHUANGPIN_KEYS_SHOWN),
             InputMethodCatalog.ENGLISH to listOf(
                 AppPrefs.ENGLISH_KEYBOARD, AppPrefs.T9_ENGLISH_TYPING, *nineKeys.toTypedArray(),
                 EngineSettings.ENGLISH_SUGGEST, AppPrefs.ENGLISH_AUTO_CAPS, InputMethodSettings.ENGLISH_WORDS,
@@ -198,11 +199,16 @@ class InputMethodSettingsTest {
         assertEquals(AppPrefs.PINYIN_KEYBOARD, keys(InputMethodCatalog.PINYIN)[1])
     }
 
+    // one switch for full pinyin's and 双拼's every keyboard: 注音 has no U to start it
     @Test
-    fun pinyinsOwnOptionsSayTheyAreNoUseToThe14Keys() {
-        val rows = InputMethodSettings.of(InputMethodCatalog.PINYIN)!!.flat().filterIsInstance<Toggle>().associateBy { it.key }
-        val keys = listOf(InputMethodCatalog.T9, InputMethodCatalog.PINYIN_KEYS18, InputMethodCatalog.PINYIN_KEYS, InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN)
-        assertEquals(keys, rows.getValue(EngineSettings.CHAIZI).notFor)
+    @Uat("ST-250")
+    fun chaiziIsOneSharedSwitchNoUseToZhuyinAlone() {
+        val shared = InputMethodSettings.SHARED.flat().filterIsInstance<Toggle>().associateBy { it.key }
+        assertEquals(listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN), shared.getValue(EngineSettings.CHAIZI).notFor)
+        for (im in listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN)) assertFalse(im, EngineSettings.CHAIZI in keys(im))
+        // beside 中英混输
+        val pinyin = InputMethodSettings.SHARED.flat().map { (it as? Toggle)?.key }
+        assertEquals(pinyin.indexOf(EngineSettings.LATIN_WORDS) + 1, pinyin.indexOf(EngineSettings.CHAIZI))
     }
 
     // one value for full pinyin and 双拼, kept where the pinyin page had it: on the shared page, on neither's own
