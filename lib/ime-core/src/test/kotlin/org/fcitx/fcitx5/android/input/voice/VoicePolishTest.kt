@@ -345,6 +345,11 @@ class VoicePolishTest {
             "after Fun's stop: both kept" to { assertEquals("发微信给我。发微信给我。", said("发微信给我。发微信给我。")) },
             "after Fun's question mark: both kept" to { assertEquals("好了吗？好了吗？", said("好了吗？好了吗？")) },
             "the first one deleted instead: both kept" to { assertEquals("发微信给我。发微信给我。", said("发微信给我。发微信给我。", second = false)) },
+            "a character of the second copy deleted: kept" to {
+                val xin = VoicePolishStream.Tagger { w -> VoicePolishStream.Labels(IntArray(w.size) { if (it == 7) VoicePolishTags.DEL else 0 }, IntArray(w.size)) }
+                assertEquals("发微信给我。发微信给我。", VoicePolishStream(tags, xin, addMarks = false).finish("发微信给我。发微信给我。"))
+                assertEquals("发微信给我发微给我。", VoicePolishStream(tags, xin, addMarks = false).finish("发微信给我发微信给我。"))
+            },
             "after a block's pause (a seam's mark): both kept" to {
                 assertEquals(2, Regex("发微信给我").findAll(said("发微信给我${VoiceMarks.SEAM}发微信给我。")).count())
             },
@@ -363,6 +368,13 @@ class VoicePolishTest {
             "two segments: both kept" to { assertEquals("发微信给我发微信给我", segments("发微信给我", "发微信给我")) },
             "the first one deleted instead: both kept" to { assertEquals("发微信给我发微信给我", segments("发微信给我", "发微信给我", second = false)) },
             "after a third: both kept" to { assertEquals("好的好的我知道了", segments("好的", "好的", "我知道了")) },
+            "a character of the second deleted: kept" to {
+                val xin = VoicePolishStream.Tagger { w -> VoicePolishStream.Labels(IntArray(w.size) { if (it == 7) VoicePolishTags.DEL else 0 }, IntArray(w.size)) }
+                val live = VoiceLive(VoicePolishStream(tags, xin))
+                live.closed("发微信给我")
+                live.closed("发微信给我")
+                assertEquals("发微信给我发微信给我", live.finished())
+            },
             "a word said again after a pause, more following: a stutter still" to { assertEquals("我们去吧", segments("我们", "我们去吧")) },
             "a segment's end said again: a stutter still" to { assertEquals("买手机", segments("买手机", "手机")) },
             "in one segment: a stutter still" to { assertEquals("发微信给我", segments("发微信给我发微信给我")) },
