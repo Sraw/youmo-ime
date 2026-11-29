@@ -759,6 +759,15 @@ class JvmTest(unittest.TestCase):
             self.assertTrue(d.voice_dirty)
             self.assertRaises(uat.Blocked, uat.voice_dropped, SimpleNamespace(), failed=False)
 
+    def test_a_novoice_case_that_cannot_drop_the_pack_it_finds_marks_the_device(self):
+        def fails(d):
+            raise uat.Blocked("not dropped")
+        d = SimpleNamespace()
+        with mock.patch.object(uat, "drop_voice", fails), \
+                mock.patch.object(uat, "packs_state", lambda d: {"voice": "v4"}):
+            self.assertRaises(uat.Blocked, uat.without_voice, d)
+        self.assertTrue(d.voice_dirty)
+
     def test_the_enhanced_packs_cases_run_only_with_it_and_the_basic_packs_not_with_it(self):
         fun, basic = case("VO-60", "voicefun:x"), case("VO-02", "voice:x")
         with_fun, with_basic = SimpleNamespace(voice=False, voice_fun=True), SimpleNamespace(voice=True, voice_fun=False)
