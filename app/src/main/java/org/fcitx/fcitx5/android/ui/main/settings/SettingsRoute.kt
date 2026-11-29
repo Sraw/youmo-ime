@@ -28,6 +28,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.behavior.HardwareKeyboardFragme
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.ClipboardSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.KeysSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SoundSettingsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodConfigFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodListFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.SharedInputFragment
@@ -53,11 +54,15 @@ sealed class SettingsRoute : Parcelable {
     @Serializable
     data object Theme : SettingsRoute()
 
-    /** 按键, one of the two pages of AppPrefs.Keyboard. */
+    /** 按键, one of the three pages of AppPrefs.Keyboard. */
     @Serializable
     data object Keys : SettingsRoute()
 
-    /** Sound and vibration, the other. */
+    /** 语音输入, the second. */
+    @Serializable
+    data object Voice : SettingsRoute()
+
+    /** Sound and vibration, the third. */
     @Serializable
     data object SoundAndVibration : SettingsRoute()
 
@@ -176,6 +181,9 @@ sealed class SettingsRoute : Parcelable {
             // titled as the home page's rows that open them (MainFragment.HOME)
             fragment<KeysSettingsFragment, Keys> {
                 label = ctx.getString(R.string.virtual_keyboard)
+            }
+            fragment<VoiceSettingsFragment, Voice> {
+                label = ctx.getString(R.string.voice_settings)
             }
             fragment<SoundSettingsFragment, SoundAndVibration> {
                 label = ctx.getString(R.string.section_sound_and_vibration)

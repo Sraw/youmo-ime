@@ -170,7 +170,7 @@ object Expand {
         val texts = env.texts
         return when (name) {
             "case" -> cased(arg, env)
-            // so a screen reader's text, read under 跟随 Shift, is the same whatever 拼音键字母大小写 draws
+            // so a screen reader's text, read under 跟随 Shift, is the same whatever 中文键盘字母大小写 draws
             "root" -> texts.other["root:$arg"]?.takeIf { it.isNotEmpty() } ?: cased(arg, env)
             "group" -> LetterCaseRule.shown(arg, LetterCaseRule.upper(texts.letterCase, env.shift, shiftless = true))
             // no built-in layout binds it any more; a theme's own written before still reads

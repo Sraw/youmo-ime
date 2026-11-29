@@ -21,7 +21,7 @@ class MainFragmentTest {
         assertEquals(
             listOf(
                 R.string.input_methods, R.string.shared_input, R.string.word_packs, R.string.theme_and_size,
-                R.string.virtual_keyboard, R.string.section_sound_and_vibration, R.string.clipboard_and_emoji,
+                R.string.virtual_keyboard, R.string.voice_settings, R.string.section_sound_and_vibration, R.string.clipboard_and_emoji,
                 R.string.hardware_keyboard, R.string.user_data, R.string.packs,
             ),
             MainFragment.HOME.map { it.title },
@@ -29,7 +29,7 @@ class MainFragmentTest {
         assertEquals(
             listOf(
                 SettingsRoute.InputMethodList, SettingsRoute.SharedInput, SettingsRoute.PinyinDict(""), SettingsRoute.Theme,
-                SettingsRoute.Keys, SettingsRoute.SoundAndVibration, SettingsRoute.Clipboard,
+                SettingsRoute.Keys, SettingsRoute.Voice, SettingsRoute.SoundAndVibration, SettingsRoute.Clipboard,
                 SettingsRoute.HardwareKeyboard, SettingsRoute.Backup, SettingsRoute.Packs,
             ),
             MainFragment.HOME.map { it.route },

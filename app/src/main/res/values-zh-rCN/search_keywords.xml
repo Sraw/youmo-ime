@@ -201,4 +201,25 @@
         <item>新功能</item>
         <item>更新内容</item>
     </string-array>
+    <string-array name="kw_old_letter_case">
+        <item>拼音键字母大小写</item>
+    </string-array>
+    <string-array name="kw_old_space_long_press">
+        <item>空格键长按行为</item>
+    </string-array>
+    <string-array name="kw_old_space_swipe">
+        <item>划动空格键以移动光标</item>
+    </string-array>
+    <string-array name="kw_old_voice_end_mark">
+        <item>语音句末句号</item>
+    </string-array>
+    <string-array name="kw_old_voice_pause">
+        <item>语音输入时暂停播放</item>
+    </string-array>
+    <string-array name="kw_old_voice_engine">
+        <item>语音识别</item>
+    </string-array>
+    <string-array name="kw_old_voice_ask">
+        <item>改语音的字后问是否记住</item>
+    </string-array>
 </resources>

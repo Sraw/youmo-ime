@@ -275,7 +275,7 @@
   }
 
   /**
-   * The face of a group key of [letters]: `{group:…}` (cased as 拼音键字母大小写 says) for one or two, the reader's limit
+   * The face of a group key of [letters]: `{group:…}` (cased as 中文键盘字母大小写 says) for one or two, the reader's limit
    * (LayoutReader's GROUP_ARG, docs/layout-format.md); three or more written out in capitals (`HJK`), as the 17 键
    * example has it.
    */

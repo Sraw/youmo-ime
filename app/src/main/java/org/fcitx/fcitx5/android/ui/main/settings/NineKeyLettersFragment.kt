@@ -76,7 +76,7 @@ class NineKeyLettersFragment : KeyCapsPageFragment() {
         }
     }
 
-    // as 九键 shows them (拼音键字母大小写)
+    // as 九键 shows them (中文键盘字母大小写)
     private val upper: Boolean
         get() = LetterCaseRule.upper(AppPrefs.getInstance().keyboard.letterCase.getValue().case, Shift.None, shiftless = true)
 
