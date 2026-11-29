@@ -169,7 +169,7 @@
   2. **通用输入** 里关掉 **中英混输**；点 i p h o n e。
   3. **通用输入** 里关掉 **联想下一个词**；打 j i n t i a n 空格。
   4. **通用输入** 里关掉 **表情候选**；点 h a h a。
-  5. 拼音设置里关掉 **拆字**；点 u n i u n i u n i u。
+  5. **通用输入** 里关掉 **拆字**；点 u n i u n i u n i u。
 - **预期**：1. 候选第一页没有「张」「章」；2. 候选里没有「iPhone」；3. 上屏后栏上是工具栏，没有联想词；4. 候选里没有表情；5. 不出「犇」。
 - **JVM**：`PinyinUatTest.eachSwitchTurnedOffTakesItsCandidates`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
@@ -407,7 +407,7 @@
 ### PY-44 [P1] 拆字：u 后打各部分的拼音
 - **前提**：B0。
 - **操作**：点 u n i u n i u n i u；看候选；点 ⌫ 删光，点 u j i n j i n j i n。
-- **预期**：第一串的候选最前面是「犇」，上方标着读音；第二串最前面是「鑫」。
+- **预期**：第一串的候选最前面是「犇」，上方标着读音；第二串最前面是「鑫」。九键、14 键、18 键见 PY-176。
 - **JVM**：`PinyinUatTest.chaiziByTheParts`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-45 [P1] 拆字开着时，不是部件的照常当拼音
@@ -415,6 +415,24 @@
 - **操作**：点 u s b，看候选。
 - **预期**：usb 照常当拼音/英文打，没有拆出的字。（关掉拆字由 PY-19 管。）
 - **JVM**：`PinyinUatTest.notPartsArePinyinAsEver`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+
+### PY-176 [P1] 九键：长按 8 选 U，按数字打各部分
+- **前提**：B0；**输入法 → 拼音** 的 **键盘** 选「九键」。
+- **操作**：测试页「普通文本」框，长按 8，手指滑到 U 上松开，看编码行；点 6 4 8 6 4 8 6 4 8（niu niu niu），看候选（截图），点「犇」；清空，长按 8 选 U，点 7 4 8 4 7 4 8 4 7 4 8 4（shui shui shui），看候选（截图）；清空，长按 8 后直接松手；再到 **通用输入** 关掉 **拆字**，回来长按 8 选 U，看框里。
+- **预期**：选 U 后编码行是 `U`，候选只有一个「U」；niuniuniu 首选「犇」，编码行 `U niu niu niu`，点了框里是「犇」；shuishuishui 首选「淼」。长按后直接松手打的是首选 8（不进拆字）。关掉拆字后选 U 框里就是「U」，没有编码行。JVM 上还有：每个分组会话的 U 是自己的码，打字中途换到别的分组键盘再选 U 也进那个键盘的拆字；用户自己分组的键盘按它的分组查；拆字关着时 U 原样上屏。
+- **JVM**：ime-core `EnginesChaiziAllKeyboardsTest.theKeyListsUOnEachGroupedKeyboardStartsChaiziAndTheKeysFindTheParts`、`.withChaiziOffTheUIsTheLetter`、`.eachChaiziCodeGoesToItsOwnSession`、`.aKeyboardsUIsTheCodeOfTheSessionItsKeysGoTo`、`.theUAfterAnotherGroupedKeyboardGoesToItsOwnSession`、`.aLayoutsOwnGroupsFindThePartsByThem`、`KeyedPartsTest.fullPinyinOnTheNineKeysFindsEachSpellingByItsDigits`、`T9SegmenterTest.theChaiziMarkerIsAUAtTheStartAlone`、`EnginesWarmUpTest.chaizisKeyedTablesAreBuiltForTheKeyboardsAFieldMayType`；app `T9KeyboardTest.theLongPressedUIsChaiziOfTheNineKeysSession`、`GroupedKeyboardTest.theKeyListsUIsChaiziOfTheKeyboardsSession`；`ChaiziAllKeyboardsUatTest.niuniuniuAndShuishuishuiOnEveryGroupedKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上跑。
+
+### PY-177 [P1] 14 键、18 键：长按 UI / U 选 U；首选还是数字
+- **前提**：B0；**输入法 → 拼音** 的 **键盘** 先选「14 键」，后选「18 键」。
+- **操作**：两种键盘上各：看带 U 的键的角标；长按它看弹出，选 U，按各部分的键打 niuniuniu（14 键：BN UI UI BN UI UI BN UI UI；18 键：BN IO U ×3），看候选（截图）；清空，同样打 shuishuishui。
+- **预期**：角标和长按首选仍是数字（14 键 4、18 键 5），长按弹出里有 U；选 U 后编码行 `U`；niuniuniu 前三个里有「犇」（全拼首选就是），shuishuishui 有「淼」。拆出的字按各拼法里常用的在前，最多 16 个。JVM 上还有：同一串键对着几种拼法时每种拼法的首字排前面、一个字只出一次；首字第一、前三的比例在 :lib:ime-eval:uatTest 里量，低于下限就失败。
+- **JVM**：ime-core `KeyedPartsTest.sameKeysOfferEachCharacterOnceByItsPlaceInItsSpelling`、`.theWeightOrdersCharactersOtherwiseAlike`、`.inputLongerThanAnySpellingOrOfNoKeyFindsNothing`、`.aCustomGroupingIsKeyedByItsOwnGroups`、`.cutsAreWholeSyllablesTwoToFour`；`ChaiziAllKeyboardsUatTest.niuniuniuAndShuishuishuiOnEveryGroupedKeyboard`、`.howOftenTheSpelledCharacterComesFirstOnEachKeyboard`、`.aKeyAfterUTakesNextToNoLongerThanWithChaiziOff`（:lib:ime-eval:uatTest，真数据）；设备上跑。
+
+### PY-178 [P1] 分组键盘的拆字：音节栏筛、回车、退格退出、U17、打字中途选 U
+- **前提**：B0；**键盘** 选「九键」。
+- **操作**：长按 8 选 U，打 6 4 8 6 4 8，看候选，在左边音节栏点 mi，再看候选；按回车，看框里；清空，选 U 打 6 4 8，按 ⌫ 三次，看编码行，再按 ⌫；选 U 后直接点 1 7（数字键盘或长按）；打 6 4 4 2 6（nihao）再长按 8 选 U。
+- **预期**：点音节后只留下这一段是这个音节的字；回车上屏 `U` 加编码行上显示的拼音，不出乱码；⌫ 删到只剩 `U`，再按一下编码行清空、退出拆字；U 后直接打数字，U 和数字一起上屏（`U17`）；打字中途选 U，先上屏首选「你好」再打出 U。拆出的字不学进词库，屏蔽过的字不出。
+- **JVM**：ime-core `EnginesChaiziAllKeyboardsTest.aSyllableTakenOffTheBarKeepsThePartsSpeltWithIt`、`.enterPutsInUAndWhatItWouldOtherwiseNeverTheMarker`、`.backspaceTakesTheKeysThenTheUAndLeaves`、`.aSpaceOrDigitRightAfterUGoesInAfterIt`、`.aUWhileTypingEndsTheInputAndGoesInAfterIt`、`.nothingTypedAfterUIsLearnedAndABlockedCharacterIsNotOffered`、`KeyedPartsTest.aLetterTypedAsItselfKeepsOnlySpellingsWithItThere`、`.aSyllableTakenOffTheBarKeepsOnlySpellingsWithItThere`、`.aSpellingsSyllablesShowWhereEachEndsInTheInput`；设备上不跑（PY-176 截图已覆盖进拆字）。
 
 ### PY-46 [P1] 表情候选
 - **前提**：B0。
