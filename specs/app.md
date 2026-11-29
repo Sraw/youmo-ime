@@ -1756,7 +1756,8 @@ Rules for settings, all decided:
   parent's or group's name is no other name. Ranking (ime-core `SettingsSearch`, NFKC and
   `lowercase(Locale.ROOT)` on both sides): the title is the query; it starts with it, or another name
   is it; the title has every word; other names have every word; the rest (summary, path); among equals
-  the shorter title, then the index's order; a `demoted` entry a tier lower. `SearchHighlight` keeps
+  the shorter title, then the index's order, entries of one title kept together where the first of them
+  stands, a page first among them (搜「语音」: 语音输入 the page ahead of the 语音输入 value and command, 语音写法 not moved); a `demoted` entry a tier lower. `SearchHighlight` keeps
   the id whole in its three slots; a preference page reads `pref:` ids, leaves `view:` ones to the page drawn
   by hand around it (外观's tabs: a built-in theme's card is on the first), and lets any other go.
   `SettingsIndexTest` holds each id unique, every `SearchKeywords` id indexed in the three languages and
