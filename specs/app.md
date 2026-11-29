@@ -1632,8 +1632,10 @@ What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本
 - **Entry**, set once by `MainActivity`: `LAUNCHER` (the guide, else the intros due), `PACK_GATE` (the keyboard's
   「需要导入文字包」: the guide's pack page even after a back this process), `KEYBOARD_ROUTE` (a page opened from the keyboard:
   nothing pops). It is decided at an opening and at a return after the user left the app (`onUserLeaveHint` not from a page
-  `MainActivity` opened), never back from a picker, a permission's dialog or the system's settings opened from a page, nor when
-  the 10 s engine read for the intros ends meanwhile. A back on the first page sets `SetupActivity.skipped` for the process: no
+  `MainActivity` opened, followed by a stop; a rotation keeps what was due), never back from a picker, a permission's dialog
+  or the system's settings opened from a page. The intros wait for the engine's read of the input methods in use without a
+  limit while the home page stays resumed; a page opened, a pause or a leave meanwhile drops it (not seen) until the next return.
+  `Timber.i` lines `guide: …` say which: the read dropped and why, the decision, and a none for a skip this process. A back on the first page sets `SetupActivity.skipped` for the process: no
   guide and no intro again in it (an intro left on its system steps is not seen), the next process decides again.
 - **Pages** are ids: `welcome`, `enable`, `select`, `pack`, `ims`, and `f:<id>` for a feature page. `IntroPages.PAGES` registers each
   feature page (title, body, alt text, image, and the `GuideFeature` a user must have for it); `GUIDE` lists the guide's, `INTROS`

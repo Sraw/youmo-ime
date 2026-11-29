@@ -84,9 +84,9 @@ class SetupActivity : AppCompatActivity() {
         pages = initialPages()
         // back is 上一步; on the first page it leaves, and nothing comes back in this process
         onBackPressedDispatcher.addCallback(this) {
-            if (current > 0) binding.viewpager.currentItem = current - 1 else leave()
+            if (current > 0) back() else leave()
         }
-        binding.prevButton.setOnClickListener { binding.viewpager.currentItem = current - 1 }
+        binding.prevButton.setOnClickListener { back() }
         binding.skipButton.setOnClickListener { skip() }
         binding.nextButton.setOnClickListener { next() }
         binding.neverCheck.isChecked = internal.introNever.getValue()
@@ -95,6 +95,11 @@ class SetupActivity : AppCompatActivity() {
             adapter = this@SetupActivity.adapter
             registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) = selected(position)
+
+                // a page the user went to is kept when the input methods are read
+                override fun onPageScrollStateChanged(state: Int) {
+                    if (state == ViewPager2.SCROLL_STATE_DRAGGING) landing = null
+                }
             })
         }
         // recreated or back from a process's death: the pager has its page
@@ -263,7 +268,13 @@ class SetupActivity : AppCompatActivity() {
         }
     }
 
+    private fun back() {
+        landing = null
+        binding.viewpager.currentItem = current - 1
+    }
+
     private fun forward() {
+        landing = null
         if (current < pages.lastIndex) binding.viewpager.currentItem = current + 1 else end()
     }
 

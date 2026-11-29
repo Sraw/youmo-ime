@@ -499,6 +499,20 @@ class SetupActivityTest {
     }
 
     @Test
+    fun aPageTheUserWentToBeforeTheReadIsKept() {
+        api.enabledIme = listOf(InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH).map(::entry).toTypedArray()
+        val step = GuidePolicy.FEATURE + "chaizi_sp"
+        internal.guideStep.setValue(step)
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        held = gate
+        val a = guide(step).get()
+        while (a.at() != GuidePolicy.IMS) a.click(R.id.prev_button)
+        gate.complete(Unit)
+        until(a, "read") { a.pages.contains(step) }
+        assertEquals(GuidePolicy.IMS, a.at())
+    }
+
+    @Test
     fun nextOnTheInputMethodPageWaitsForTheWrite() {
         val a = onIms()
         a.box(InputMethodCatalog.WUBI).performClick()
@@ -610,7 +624,104 @@ class SetupActivityTest {
         }
     }
 
+    @Test
+    fun aDialogBeforeAPickerPutsNothingOverThePage() {
+        val intent = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_RUN)
+            .putExtra(MainActivity.EXTRA_SETTINGS_ROUTE, SettingsRoute.InputMethodList)
+        SettingsHarness(api, intent).use { st ->
+            assertNull(shadowOf(st.activity).nextStartedActivity)
+            st.dialogOver()
+            st.activity.startActivity(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"))
+            assertEquals(Intent.ACTION_OPEN_DOCUMENT, shadowOf(st.activity).nextStartedActivity?.action)
+            st.leaveAndReturn()
+            assertNull(shadowOf(st.activity).nextStartedActivity)
+        }
+    }
+
+    @Test
+    fun aPageThatCouldNotOpenIsNoPageOpened() {
+        val intent = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_RUN)
+            .putExtra(MainActivity.EXTRA_SETTINGS_ROUTE, SettingsRoute.InputMethodList)
+        SettingsHarness(api, intent).use { st ->
+            assertNull(shadowOf(st.activity).nextStartedActivity)
+            shadowOf(st.activity.application).checkActivities(true)
+            runCatching { st.activity.startActivity(Intent("org.fcitx.fcitx5.android.test.NOWHERE")) }
+            shadowOf(st.activity.application).checkActivities(false)
+            st.leaveAndReturn()
+            assertEquals(SetupActivity::class.java.name, shadowOf(st.activity).nextStartedActivity?.component?.className)
+        }
+    }
+
+    @Test
+    fun aRotationPutsNothingOverThePageInUse() {
+        val intent = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_RUN)
+            .putExtra(MainActivity.EXTRA_SETTINGS_ROUTE, SettingsRoute.InputMethodList)
+        SettingsHarness(api, intent).use { st ->
+            assertNull(shadowOf(st.activity).nextStartedActivity)
+            st.recreate()
+            assertNull(shadowOf(st.activity).nextStartedActivity)
+        }
+    }
+
+    private fun slowHost(gate: kotlinx.coroutines.CompletableDeferred<Unit>) = object : HostApi by api {
+        override suspend fun enabledIme() = gate.await().let { api.enabledIme() }
+    }
+
+    private fun upgraded() {
+        internal.guidePending.setValue(false)
+        internal.introSeen.setValue("")
+    }
+
+    private fun SettingsHarness.started() = shadowOf(activity).nextStartedActivity?.component?.className
+
+    @Test
+    @Uat("GD-13")
+    fun aSlowEngineStillShowsTheIntrosOnTheHomePage() {
+        upgraded()
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        SettingsHarness(api, host = slowHost(gate)).use { st ->
+            st.activity
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(SLOW_S))
+            assertNull(st.started())
+            gate.complete(Unit)
+            st.idle()
+            assertEquals(SetupActivity::class.java.name, st.started())
+        }
+    }
+
+    @Test
+    fun aRotationWhileTheEngineIsReadAsksAgain() {
+        upgraded()
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        SettingsHarness(api, host = slowHost(gate)).use { st ->
+            st.activity
+            st.recreate()
+            gate.complete(Unit)
+            st.idle()
+            assertEquals(SetupActivity::class.java.name, st.started())
+        }
+    }
+
+    @Test
+    fun aPageOpenedWhileTheEngineIsReadDropsTheIntros() {
+        upgraded()
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        SettingsHarness(api, host = slowHost(gate)).use { st ->
+            st.activity
+            st.open(SettingsRoute.InputMethodList)
+            gate.complete(Unit)
+            st.idle()
+            assertNull(st.started())
+            st.recreate()
+            assertNull(st.started())
+            assertEquals("", internal.introSeen.getValue())
+            st.leaveAndReturn()
+            assertEquals(SetupActivity::class.java.name, st.started())
+        }
+    }
+
     private companion object {
+        const val SLOW_S = 11L
         val ALL_LISTED = listOf(
             InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.WUBI,
         )
