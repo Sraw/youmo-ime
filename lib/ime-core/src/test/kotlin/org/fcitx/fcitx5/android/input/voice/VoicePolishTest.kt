@@ -328,6 +328,34 @@ class VoicePolishTest {
     }
 
     @Test
+    @Uat("VO-68", "VO-72")
+    fun aSentenceSaidAgainAfterFunsStopIsKept() {
+        // as the voice pack's tagger labels Fun's text read without marks: the second of two copies side by side deleted
+        fun tagger(second: Boolean) = VoicePolishStream.Tagger { w ->
+            val op = IntArray(w.size)
+            // the longest copy side by side
+            val pair = (w.size / 2 downTo 1).firstNotNullOfOrNull { n ->
+                (0..w.size - 2 * n).firstOrNull { s -> (0 until n).all { w[s + it] == w[s + n + it] } }?.let { it to n }
+            }
+            pair?.let { (s, n) -> if (second) op.fill(VoicePolishTags.DEL, s + n, s + 2 * n) else op.fill(VoicePolishTags.DEL, s, s + n) }
+            VoicePolishStream.Labels(op, IntArray(w.size))
+        }
+        fun said(raw: String, second: Boolean = true) = VoicePolishStream(tags, tagger(second), addMarks = false).finish(raw)
+        assertRows(
+            "after Fun's stop: both kept" to { assertEquals("发微信给我。发微信给我。", said("发微信给我。发微信给我。")) },
+            "after Fun's question mark: both kept" to { assertEquals("好了吗？好了吗？", said("好了吗？好了吗？")) },
+            "the first one deleted instead: both kept" to { assertEquals("发微信给我。发微信给我。", said("发微信给我。发微信给我。", second = false)) },
+            "after a block's pause (a seam's mark): both kept" to {
+                assertEquals(2, Regex("发微信给我").findAll(said("发微信给我${VoiceMarks.SEAM}发微信给我。")).count())
+            },
+            "a word again across a cut's stop: the cut's overlap still goes" to { assertEquals("你就要。费心。", said("你就要。就要费心。")) },
+            "a sentence's end said again: the overlap still goes" to { assertEquals("买手机。", said("买手机。手机。")) },
+            "after a comma: a stutter still" to { assertEquals("我们去。", said("我们，我们去。", second = false)) },
+            "no mark between: a stutter still" to { assertEquals("发微信给我。", said("发微信给我发微信给我。")) },
+        )
+    }
+
+    @Test
     @Uat("VO-69")
     fun aTalkFunLeftUnmarkedEndsWithTheTaggersStop() {
         // the tagger's stop after every 的 and 啊, a comma after 块; Fun's marks are written back
