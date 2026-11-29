@@ -179,7 +179,7 @@ class MainActivity : AppCompatActivity() {
             // the intros are for the input methods in use: unread, none this time (nor marked seen)
             val shown = now?.uses(AppPrefs.getInstance().keyboard.imKeyboards())?.let { uses -> intros.map { it.shownTo(uses) } }.orEmpty()
             // a leave or a page opened cancels it; STARTED, as an answer at once comes in onResume before the lifecycle says resumed
-            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && !isChangingConfigurations) {
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && !isChangingConfigurations && !opening) {
                 show(decide(shown))
             } else {
                 Timber.i("guide: intro read dropped, not resumed")
