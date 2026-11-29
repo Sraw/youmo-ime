@@ -22,6 +22,9 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
 
     private var closedCount = 0
 
+    // where each closed segment ended in [said], for the polish to tell a sentence said again from a stutter
+    private val ends = mutableListOf<Int>()
+
     // whether each closed segment went into [said] (a sound only does not), by its number
     private val closedKept = mutableListOf<Boolean>()
 
@@ -55,7 +58,12 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
             gone = upTo.hearingRaw
             hearing = fresh(hearingRaw)
         }
+        val was = said.length
         said = rest.trimStart { it in MARKS || it.isWhitespace() }
+        // what is left is said's end: the closed segments in it keep their ends
+        val kept = ends.map { it - (was - said.length) }.filter { it > 0 }
+        ends.clear()
+        ends += kept
         heldAfter = false
     }
 
@@ -94,14 +102,17 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
         closedCount++
         val kept = VoiceText.clean(text) != null
         closedKept += kept
-        if (kept) said = join(said, text)
+        if (kept) {
+            said = join(said, text)
+            ends += said.length
+        }
         // a held tail closed as a noise: the end before it is the said end again, not followed by more
         heldAfter = kept && held
         return shown()
     }
 
     /** Before [VoiceText.clean]. */
-    fun finished(): String = polish?.finish(marked) ?: raw
+    fun finished(): String = polish?.finish(marked, ends) ?: raw
 
     /** Null if nothing worth typing. */
     fun finish(): String? = VoiceText.clean(finished())
@@ -110,7 +121,7 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
         val text = marked
         // the closed segments but their end marks (the next may bring its own); the one being said may change anywhere
         val stable = said.trimEnd { it in MARKS || it.isWhitespace() }
-        val shown = polish?.update(text)
+        val shown = polish?.update(text, ends)
         val whole = shown?.let { it.polished + it.rest } ?: text.restored()
         // after a held end the mark is followed by what is said next, settled once a character of it is
         val next = hearing.trimStart().take(1).takeIf { heldAfter && it.isNotEmpty() && it[0] !in MARKS }

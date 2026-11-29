@@ -2630,7 +2630,27 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   only after a kept one dropped 就是, 然后 said again the references keep: blk12 written CER 13.92 → 13.98). Not when
   beside a copy of itself, nor inside two copies side by side of up to 6 characters that reach past the run (a doubled
   word, 妈妈, is no stutter), nor a sound alone: 「可能有两三种可能吧」「喜欢不喜欢」「我妈妈……看妈妈」 kept,
-  「可能可能」「平平台」「我们嗯我们去」 cut. The guard as a whole (`ime-eval voice-post --source tagged --guard off|on`,
+  「可能可能」「平平台」「我们嗯我们去」 cut. A whole sentence said again is kept too: a deleted run whose sentence, from
+  one end to the next, is a copy of the sentence beside it (「发微信给我。发微信给我。」, VO-72: the v4 tagger takes only the
+  second 信, the older one all of it); the talk's start and end count as ends, and a deleted run over an end is judged a
+  sentence at a time (「好的。好的。好的。」 keeps all three). The ends
+  are Fun's 。？！, the .?! it writes after English, and a block's pause (`VoiceMarks.SEAM`), its marks read apart from
+  the text; the voice pack's recognizer writes none, so there they are its segments' ends (its endpoints: 1.2 s of
+  silence, or a segment grown too long), which `VoiceLive` passes to `VoicePolishStream.update`/`finish` and keeps
+  over a restart. While a copy is still being said its end is not known yet, so while what follows the last end begins
+  the sentence before it again, neither is frozen (nor typed): the labels wait for the copy's end, or for the first
+  character that parts from it (a longer sentence that starts alike is held that long too). A stop on the live text's
+  last character does not count as that end, since Fun writes one on every tick and it may yet go; a segment's or
+  block's close does, and labels are judged again then, with no new text needed. Only sentences of up to 31
+  characters (`SENTENCE_LONGEST`, under half the window) are told apart so; a longer one is judged by the stutter
+  rules as before: two copies of it hardly fit one window (64 characters) and what froze while it was said stays,
+  so the end alone could not keep it whole (a copy deleted as it is said can lose its start there, before and now).
+  A word again across a cut's stop (「东。东西」, the cut's overlap) or
+  said again after a pause with more following (「我们」, a pause, 「我们去吧」) is not whole and still goes; only a
+  segment said again whole, alone, stays, a stutter so too: on X-ASR's 2,687 stretches (F2-1000) the one text it
+  changed is such, 「还有一些」 said again as segments of its own kept whole each time where the reference has it once
+  (written CER 13.67% both); on Fun's blk12 and long sets (2,584) it changed none.
+  The guard as a whole (`ime-eval voice-post --source tagged --guard off|on`,
   F2-1000): Fun's blk12 (KEEP) CER 9.19 → 8.77%, written 14.30 → 13.92%; X-ASR CER 9.46 → 8.91%, written 14.15 → 13.67%.
   `apply` stays voice-eval's tags.py to the letter (`guard = false` for its goldens).
 
