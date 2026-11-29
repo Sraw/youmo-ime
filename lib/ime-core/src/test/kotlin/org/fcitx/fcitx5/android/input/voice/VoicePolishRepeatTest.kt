@@ -34,6 +34,15 @@ class VoicePolishRepeatTest {
         VoicePolishStream.Labels(op, IntArray(w.size))
     }
 
+    // a copy of [sentence] said after it, deleted as a restart while it is said: its part so far, or as much of the first
+    private fun restarted(sentence: String, second: Boolean) = VoicePolishStream.Tagger { w ->
+        val n = sentence.length
+        val j = (w.size - 1 downTo n).firstOrNull { j -> (0 until n).all { w[j - n + it] == sentence[it].code } && (j until w.size).all { w[it] == sentence[it - j].code } }
+        val op = IntArray(w.size)
+        if (j != null) if (second) op.fill(VoicePolishTags.DEL, j, w.size) else op.fill(VoicePolishTags.DEL, j - n, j - n + w.size - j)
+        VoicePolishStream.Labels(op, IntArray(w.size))
+    }
+
     private fun deleting(vararg at: Int) = VoicePolishStream.Tagger { w ->
         VoicePolishStream.Labels(IntArray(w.size) { if (it in at) VoicePolishTags.DEL else 0 }, IntArray(w.size))
     }
@@ -110,31 +119,57 @@ class VoicePolishRepeatTest {
     @Test
     @Uat("VO-72")
     fun aSentenceSaidAgainIsNotLostWhileItIsSaid() {
-        // while the copy is said, none of either copy is frozen (nor typed) till its end is known: a long one too
-        fun spoken(sentence: String, second: Boolean, marked: Boolean): String {
-            val stream = VoicePolishStream(tags, tagger(second), addMarks = !marked)
+        // while the copy is said, none of either copy is frozen (nor typed) till its end is known, and once it is all is;
+        // Fun writes a mark at the end of every tick, a stop that may yet go
+        fun spoken(sentence: String, tagger: VoicePolishStream.Tagger, tick: ((Int) -> String)?): Pair<String, String> {
+            val stream = VoicePolishStream(tags, tagger, addMarks = tick == null)
             val live = VoiceLive(stream)
             val typed = mutableListOf<String>()
+            var settled = ""
             repeat(2) {
                 for (k in 1..sentence.length) {
-                    live.heard(sentence.take(k))
+                    live.heard(sentence.take(k) + (tick?.invoke(k) ?: ""))
                     typed += stream.frozenPrefix(Int.MAX_VALUE)
                 }
-                live.closed(if (marked) "$sentence。" else sentence)
+                live.closed(if (tick != null) "$sentence。" else sentence)
+                settled = stream.frozenPrefix(Int.MAX_VALUE)
             }
             val out = live.finished()
-            for (t in typed) assertTrue("$t typed before $out", out.startsWith(t))
-            return out
+            for (t in typed + settled) assertTrue("$t typed before $out", out.startsWith(t))
+            return out to settled
         }
+        val ticks = listOf<Pair<String, ((Int) -> String)?>>(
+            "segments" to null,
+            "Fun, no mark yet" to { _ -> "" },
+            "Fun, a stop each tick" to { _ -> "。" },
+            "Fun, a comma or a stop" to { k -> if (k % 2 == 0) "，" else "。" },
+        )
         val rows = listOf("明天早上记得带上雨伞出门", "今天下午我们去公园散步然后回家吃晚饭做菜").flatMap { s ->
             listOf(true, false).flatMap { second ->
-                listOf(true, false).map { marked ->
-                    "${s.length} characters, ${if (second) "second" else "first"} deleted, ${if (marked) "Fun" else "segments"}: both kept" to {
-                        assertEquals(if (marked) "$s。$s。" else s + s, spoken(s, second, marked))
+                listOf("whole", "as it is said").flatMap { whole ->
+                    ticks.map { (how, tick) -> Triple(whole, how, tick) }
+                }.map { (whole, how, tick) ->
+                    "${s.length} characters, ${if (second) "second" else "first"} deleted $whole, $how: both kept" to {
+                        val (out, settled) = spoken(s, if (whole == "whole") tagger(second) else restarted(s, second), tick)
+                        assertEquals(if (tick != null) "$s。$s。" else s + s, out)
+                        assertTrue("nothing settled once the copy ended", settled.isNotEmpty())
                     }
                 }
             }
         }
-        assertRows(*rows.toTypedArray())
+        // longer than the hold: the stutter rules alone, as with no ends, the tagger deleting all after the sentence's
+        // last character as it sees no two whole copies in one window
+        val long = longTalk.take(39)
+        val after = VoicePolishStream.Tagger { w ->
+            val j = (0 until w.size - 1).firstOrNull { w[it] == long.last().code }
+            VoicePolishStream.Labels(IntArray(w.size) { if (j != null && it > j) VoicePolishTags.DEL else 0 }, IntArray(w.size))
+        }
+        val longRows = listOf("39 characters, the copy deleted: as with no ends" to {
+            val stream = VoicePolishStream(tags, after)
+            for (k in 1..long.length) stream.update(long.take(k))
+            for (k in 1..long.length) stream.update(long + long.take(k))
+            assertEquals(stream.finish(long + long), spoken(long, after, null).first)
+        })
+        assertRows(*(rows + longRows).toTypedArray())
     }
 }
