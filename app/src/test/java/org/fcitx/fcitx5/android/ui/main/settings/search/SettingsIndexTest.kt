@@ -29,6 +29,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.PlaceholderStrings
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.KeysSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SoundSettingsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodSettings
 import org.fcitx.fcitx5.android.ui.main.settings.im.flat
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch
@@ -116,6 +117,8 @@ class SettingsIndexTest {
         assertFalse(AppPrefs.getInstance().keyboard.soundOnKeyPress.key in on(SettingsRoute.Keys))
         assertTrue(AppPrefs.getInstance().keyboard.popupOnKeyPress.key in on(SettingsRoute.Keys))
         assertFalse(AppPrefs.AUTO_PAIRS in on(SettingsRoute.Keys))
+        assertTrue(AppPrefs.getInstance().keyboard.voiceEndMark.key in on(SettingsRoute.Voice))
+        assertFalse(AppPrefs.getInstance().keyboard.voiceEndMark.key in on(SettingsRoute.Keys))
         assertEquals(
             setOf(AddressSettingsFragment.EMAIL_KEY, AddressSettingsFragment.URL_KEY, AddressSettingsFragment.REMEMBER_KEY, AddressSettingsFragment.REMEMBERED_KEY),
             on(SettingsRoute.Addresses),
@@ -207,7 +210,7 @@ class SettingsIndexTest {
 
     // one section each: none on neither, none on both
     @Test
-    fun theKeysAndTheSoundPagesTogetherHaveTheWholeKeyboardCategory() {
+    fun theKeysTheVoiceAndTheSoundPagesTogetherHaveTheWholeKeyboardCategory() {
         val ctx = context()
         fun keysOf(build: (PreferenceScreen) -> Unit): List<String> {
             fun PreferenceGroup.keys(): List<String> = (0 until preferenceCount).flatMap {
@@ -217,7 +220,7 @@ class SettingsIndexTest {
             return PreferenceManager(ctx).createPreferenceScreen(ctx).also(build).keys()
         }
         val whole = keysOf { AppPrefs.getInstance().keyboard.createUi(it) }
-        val pages = keysOf { KeysSettingsFragment.build(it) } + keysOf { SoundSettingsFragment.build(it) }
+        val pages = keysOf { KeysSettingsFragment.build(it) } + keysOf { VoiceSettingsFragment.build(it) } + keysOf { SoundSettingsFragment.build(it) }
         assertEquals(whole.sorted(), pages.sorted())
     }
 
@@ -425,5 +428,66 @@ class SettingsIndexTest {
             "zh-TW: 筆畫篩選" to { strokeFilterFindsFour(inLanguage("zh-TW"), "筆畫篩選") },
             "en: stroke filter" to { strokeFilterFindsFour(inLanguage("en"), "stroke filter") },
         )
+    }
+
+    private fun inLanguage(tag: String): Context {
+        val app = RuntimeEnvironment.getApplication()
+        return app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) })
+    }
+
+    // renamed or moved to 语音输入: found by the new name and each former one, at the row
+    @Test
+    fun theRenamedRowsAreFoundByTheirNamesOldAndNew() {
+        val keyboard = AppPrefs.getInstance().keyboard
+        fun at(route: SettingsRoute, key: String) = SettingsIndex.Target(route, key)
+        val renamed = listOf(
+            Triple(R.string.letter_case, R.array.kw_old_letter_case, at(SettingsRoute.Keys, keyboard.letterCase.key)),
+            Triple(R.string.space_long_press_behavior, R.array.kw_old_space_long_press, at(SettingsRoute.Keys, keyboard.spaceKeyLongPressBehavior.key)),
+            Triple(R.string.space_swipe_move_cursor, R.array.kw_old_space_swipe, at(SettingsRoute.Keys, keyboard.spaceSwipeMoveCursor.key)),
+            Triple(R.string.voice_end_mark, R.array.kw_old_voice_end_mark, at(SettingsRoute.Voice, keyboard.voiceEndMark.key)),
+            Triple(R.string.voice_pause_playback, R.array.kw_old_voice_pause, at(SettingsRoute.Voice, keyboard.voicePausePlayback.key)),
+            Triple(R.string.voice_engine, R.array.kw_old_voice_engine, at(SettingsRoute.Voice, VoiceSettingsFragment.ENGINE_KEY)),
+            Triple(R.string.learning_voice_ask, R.array.kw_old_voice_ask, at(SettingsRoute.Voice, VoiceSettingsFragment.VOICE_ASK_KEY)),
+        )
+        for (tag in listOf("zh-CN", "zh-TW", "en")) {
+            val ctx = inLanguage(tag)
+            val search = SettingsSearch(SettingsIndex.build(ctx))
+            for ((title, former, target) in renamed) {
+                for (name in listOf(ctx.getString(title)) + ctx.resources.getStringArray(former)) {
+                    val found = search.find(name).map { it.target }
+                    assertTrue("$tag $name: $found", target in found)
+                }
+            }
+            // 英文 kept its names but one: each array but 字母大小写's says something there
+            val empty = renamed.filter { ctx.resources.getStringArray(it.second).isEmpty() }.map { ctx.resources.getResourceEntryName(it.second) }
+            assertEquals(tag, if (tag == "en") listOf("kw_old_letter_case") else emptyList<String>(), empty)
+        }
+    }
+
+    // 语音输入's row and 资源包's card share the name: each opens its own page
+    @Test
+    @Config(qualifiers = "zh-rCN")
+    fun theVoicePackIsFoundOnBothItsPages() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val found = SettingsSearch(SettingsIndex.build(ctx)).find(ctx.getString(R.string.voice_engine)).map { it.target }
+        assertTrue("$found", SettingsIndex.Target(SettingsRoute.Voice, VoiceSettingsFragment.ENGINE_KEY) in found)
+        assertTrue("$found", found.any { it.route == SettingsRoute.Packs && it.key == "pack_voice" })
+    }
+
+    @Test
+    @Config(qualifiers = "zh-rCN")
+    fun theVoicePagesOwnRowsSayTheirGroupsAndTheWordVoiceFindsThePageFirst() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val all = SettingsIndex.build(ctx)
+        fun pathOf(key: String) = all.single { it.id == SearchHighlight.PREF + key }.path
+        val page = ctx.getString(R.string.voice_settings)
+        assertEquals(listOf(page), pathOf(VoiceSettingsFragment.ENGINE_KEY))
+        assertEquals(listOf(page, ctx.getString(R.string.section_voice_talk)), pathOf(VoiceSettingsFragment.HOW_TO_TALK_KEY))
+        assertEquals(listOf(page, ctx.getString(R.string.section_voice_text)), pathOf(VoiceSettingsFragment.VOICE_ASK_KEY))
+        assertEquals(listOf(page, ctx.getString(R.string.section_voice_text)), pathOf(AppPrefs.getInstance().keyboard.voiceEndMark.key))
+        // the shorter 语音包 first, then the page, before the long press's choice and the swipe's command of its name
+        val found = SettingsSearch(all).find("语音").map { it.target }
+        assertEquals("$found", SettingsRoute.Voice, found.first().route)
+        assertEquals("$found", SettingsIndex.Target(SettingsRoute.Voice, null), found.first { it.route != SettingsRoute.Packs && it.key != VoiceSettingsFragment.ENGINE_KEY })
     }
 }

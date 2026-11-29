@@ -42,7 +42,7 @@ class ManagedPreferenceSectionsTest {
         val loose = switch(R.string.disable_animation, "loose", false)
 
         init {
-            section(R.string.section_keys)
+            section(R.string.section_key_face)
         }
 
         val first = switch(R.string.popup_on_key_press, "first", true)
@@ -68,7 +68,7 @@ class ManagedPreferenceSectionsTest {
         Sample(sp).createUi(screen)
         val top = screen.children()
         assertEquals(
-            listOf("loose", sectionKey(R.string.section_keys), sectionKey(R.string.section_size)),
+            listOf("loose", sectionKey(R.string.section_key_face), sectionKey(R.string.section_size)),
             top.map { it.key }
         )
     }
@@ -77,8 +77,8 @@ class ManagedPreferenceSectionsTest {
     fun eachSectionHoldsThePreferencesRegisteredAfterIt() {
         val screen = newScreen()
         Sample(sp).createUi(screen)
-        val keys = screen.findPreference<PreferenceCategory>(sectionKey(R.string.section_keys))!!
-        assertEquals(placeholder(R.string.section_keys), keys.title)
+        val keys = screen.findPreference<PreferenceCategory>(sectionKey(R.string.section_key_face))!!
+        assertEquals(placeholder(R.string.section_key_face), keys.title)
         assertEquals(listOf("first", "second"), keys.children().map { it.key })
         val rest = screen.findPreference<PreferenceCategory>(sectionKey(R.string.section_size))!!
         assertEquals(listOf("third"), rest.children().map { it.key })
@@ -88,7 +88,7 @@ class ManagedPreferenceSectionsTest {
 
     private class Sectioned(sp: SharedPreferences) : ManagedPreferenceCategory(R.string.advanced, sp) {
         init {
-            section(R.string.section_keys)
+            section(R.string.section_key_face)
         }
 
         val first = switch(R.string.popup_on_key_press, "first", true)
@@ -105,7 +105,7 @@ class ManagedPreferenceSectionsTest {
     @Test
     fun aSectionAloneIsItsPreferencesWithoutItsTitle() {
         val keys = newScreen()
-        Sectioned(sp).createUi(keys, R.string.section_keys)
+        Sectioned(sp).createUi(keys, R.string.section_key_face)
         assertEquals(listOf("first", "second"), keys.children().map { it.key })
         val rest = newScreen()
         Sectioned(sp).createUi(rest, R.string.section_size)
@@ -115,7 +115,7 @@ class ManagedPreferenceSectionsTest {
     // one before the first section would be on neither page
     @Test(expected = IllegalArgumentException::class)
     fun aSectionAloneOfACategoryWithPreferencesBeforeItsFirstIsRejected() {
-        Sample(sp).createUi(newScreen(), R.string.section_keys)
+        Sample(sp).createUi(newScreen(), R.string.section_key_face)
     }
 
     @Test(expected = IllegalArgumentException::class)
@@ -125,7 +125,7 @@ class ManagedPreferenceSectionsTest {
 
     private class EmptySection(sp: SharedPreferences) : ManagedPreferenceCategory(R.string.advanced, sp) {
         init {
-            section(R.string.section_keys)
+            section(R.string.section_key_face)
             section(R.string.section_size)
         }
     }

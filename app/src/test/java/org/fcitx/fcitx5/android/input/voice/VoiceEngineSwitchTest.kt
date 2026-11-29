@@ -42,7 +42,7 @@ class VoiceEngineSwitchTest {
     }
 
     @Test
-    fun theKeysPageSaysWhichVoiceAndForTheEnhancedOneHowThisPhoneKeepsUp() {
+    fun thePackRowSaysWhichVoiceAndForTheEnhancedOneHowThisPhoneKeepsUp() {
         fun row(why: String, status: PackStatus, want: String, loads: Boolean = true) =
             why to { assertEquals(why, want, VoiceFeature.engineLine(context, status) { loads }) }
         val fun3 = voice(VoiceEngine.FUN, version = 3, format = 2)

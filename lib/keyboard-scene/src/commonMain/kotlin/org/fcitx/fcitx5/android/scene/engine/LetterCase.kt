@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.scene.engine
 
 /**
- * 拼音键字母大小写: how a Chinese input method's letter keys show their letters ([Texts.letterCase]).
+ * 中文键盘字母大小写: how a Chinese input method's letter keys show their letters ([Texts.letterCase]).
  * Only the faces and the press bubbles: what a key types, and Shift itself, are as they were.
  */
 enum class LetterCase { Lower, Shift, Upper }

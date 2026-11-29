@@ -122,7 +122,7 @@ class ManagedPreferenceCategoryTest {
         val first = switch(R.string.disable_animation, "first", false)
 
         init {
-            section(R.string.section_keys)
+            section(R.string.section_key_face)
         }
     }
 

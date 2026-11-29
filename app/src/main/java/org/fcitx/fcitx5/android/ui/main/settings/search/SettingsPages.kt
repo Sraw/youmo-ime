@@ -30,6 +30,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.behavior.HardwareKeyboardFragme
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.KeysSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.PacksFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SoundSettingsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeFragment
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeSettingsFragment
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch.Entry
@@ -96,14 +97,7 @@ object SettingsPages {
         SettingsRoute.RareChars::class.java to Source.Hand(SettingsRoute.RareChars, R.string.rare_chars, RareCharsFragment, under = listOf(R.string.word_packs)),
         SettingsRoute.QuickPhrase::class.java to Source.Hand(SettingsRoute.QuickPhrase(), R.string.quick_phrases, QuickPhraseFragment, under = listOf(R.string.word_packs)),
         SettingsRoute.Theme::class.java to Source.Managed(SettingsRoute.Theme, R.string.theme_and_size, { ThemeSettingsFragment.build(it) }, also = ThemeFragment),
-        SettingsRoute.Keys::class.java to Source.Managed(
-            SettingsRoute.Keys, R.string.virtual_keyboard, { KeysSettingsFragment.build(it) },
-            // added by the page itself, after build
-            more = { ctx, path, into ->
-                val key = KeysSettingsFragment.ENGINE_KEY
-                into += Entry(ctx.getString(R.string.voice_engine), "", path, SettingsIndex.Target(SettingsRoute.Keys, key), "pref:$key")
-            },
-        ),
+        SettingsRoute.Keys::class.java to Source.Managed(SettingsRoute.Keys, R.string.virtual_keyboard, { KeysSettingsFragment.build(it) }),
         SettingsRoute.ScrollList::class.java to Source.Elsewhere("each category's, with 按键字符和快捷键's cards"),
         SettingsRoute.PopupOverrides::class.java to Source.Hand(
             SettingsRoute.PopupOverrides, R.string.long_press_characters, PopupOverridesFragment, under = listOf(R.string.virtual_keyboard),
@@ -113,8 +107,22 @@ object SettingsPages {
             SettingsRoute.ToolbarButtons, R.string.toolbar_buttons, ToolbarButtonsFragment, under = listOf(R.string.virtual_keyboard),
             summary = R.string.toolbar_buttons_summary,
         ),
+        // its card is no setting: not searched
+        SettingsRoute.Voice::class.java to Source.Managed(
+            SettingsRoute.Voice, R.string.voice_settings, { VoiceSettingsFragment.build(it) },
+            // added by the page itself, after build: build reads no pack
+            more = { ctx, path, into ->
+                fun row(@StringRes title: Int, key: String, under: List<String>, @StringRes summary: Int = 0) = Entry(
+                    ctx.getString(title), if (summary == 0) "" else ctx.getString(summary), under,
+                    SettingsIndex.Target(SettingsRoute.Voice, key), SearchHighlight.PREF + key,
+                )
+                into += row(R.string.voice_engine, VoiceSettingsFragment.ENGINE_KEY, path)
+                into += row(R.string.voice_how_to_talk, VoiceSettingsFragment.HOW_TO_TALK_KEY, path + ctx.getString(R.string.section_voice_talk))
+                into += row(R.string.learning_voice_ask, VoiceSettingsFragment.VOICE_ASK_KEY, path + ctx.getString(R.string.section_voice_text), R.string.learning_voice_ask_summary)
+            },
+        ),
         SettingsRoute.VoiceWriting::class.java to Source.Hand(
-            SettingsRoute.VoiceWriting, R.string.voice_writing, VoiceWritingFragment, under = listOf(R.string.virtual_keyboard),
+            SettingsRoute.VoiceWriting, R.string.voice_writing, VoiceWritingFragment, under = listOf(R.string.voice_settings, R.string.section_voice_text),
             summary = R.string.voice_writing_summary,
         ),
         SettingsRoute.SoundAndVibration::class.java to Source.Managed(SettingsRoute.SoundAndVibration, R.string.section_sound_and_vibration, { SoundSettingsFragment.build(it) }),

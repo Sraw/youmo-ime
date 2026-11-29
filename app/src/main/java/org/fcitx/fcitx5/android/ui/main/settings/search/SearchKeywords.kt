@@ -30,7 +30,7 @@ object SearchKeywords {
         listOf("cmd:switch_input_method", "cmd:choose_input_method") to R.array.kw_switch_input_method,
         listOf("value:pinyin_keyboard=NineKeys", "value:pinyin_keyboard=ZhuyinNine", "value:shuangpin_keyboard=NineKeys", "value:english_keyboard=NineKeys") to R.array.kw_nine_keys,
         listOf("value:pinyin_keyboard=Full") to R.array.kw_full_keys,
-        listOf("value:space_long_press_behavior=Voice", "cmd:voice") to R.array.kw_voice,
+        listOf("value:space_long_press_behavior=Voice", "cmd:voice", "page:Voice") to R.array.kw_voice,
         listOf("page:Backup") to R.array.kw_backup,
         listOf("page:PinyinDict") to R.array.kw_dictionaries,
         listOf("page:UserWords") to R.array.kw_user_words,
@@ -56,6 +56,14 @@ object SearchKeywords {
         listOf("pref:CandidateReading") to R.array.kw_candidate_reading,
         listOf("pref:hardware_switch_shortcuts") to R.array.kw_hardware_shortcuts,
         listOf("page:Intros") to R.array.kw_version_intros,
+        // renamed rows found by their former names, an array each
+        listOf("pref:letter_case") to R.array.kw_old_letter_case,
+        listOf("pref:space_long_press_behavior") to R.array.kw_old_space_long_press,
+        listOf("pref:space_swipe_move_cursor") to R.array.kw_old_space_swipe,
+        listOf("pref:voice_end_mark") to R.array.kw_old_voice_end_mark,
+        listOf("pref:voice_pause_playback") to R.array.kw_old_voice_pause,
+        listOf("pref:voice_engine") to R.array.kw_old_voice_engine,
+        listOf("pref:learning_voice_ask") to R.array.kw_old_voice_ask,
     )
 
     fun of(context: Context): Map<String, List<String>> = buildMap<String, List<String>> {

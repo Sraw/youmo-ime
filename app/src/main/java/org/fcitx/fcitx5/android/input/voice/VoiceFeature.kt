@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.voice
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineNotices
@@ -115,11 +116,21 @@ object VoiceFeature {
         Credit("KleidiAI:1.24.0", "Apache-2.0", "https://github.com/ARM-software/kleidiai/blob/v1.24.0/LICENSES/Apache-2.0.txt"),
     )
 
-    /** The voice section's line (按键): which voice pack, and for the enhanced one how this phone is estimated to keep up. */
+    /** Whether the enhanced pack's runtime loads as last read ([funLoads]), null till then: the settings pages draw by it at once. */
+    @Volatile
+    internal var lastFunLoads: Boolean? = null
+
+    @VisibleForTesting
+    var funLoadsForTest: (() -> Boolean)? = null
+
+    /** Loads the library: off the main thread. */
+    fun funLoads(): Boolean = (funLoadsForTest?.invoke() ?: (DeviceEngineSupport.funCpuMissing() != null)).also { lastFunLoads = it }
+
+    /** The 语音包 row's line (语音输入): which voice pack, and for the enhanced one how this phone is estimated to keep up. */
     fun engineLine(
         context: Context,
         status: PackStatus = PackStore.status(PackKind.VOICE),
-        funLoads: () -> Boolean = { DeviceEngineSupport.funCpuMissing() != null },
+        funLoads: () -> Boolean = ::funLoads,
     ): String {
         val manifest = status.manifest ?: return context.getString(R.string.voice_engine_none)
         // the microphone refuses it: what the 资源包 card says, not 「当前」
