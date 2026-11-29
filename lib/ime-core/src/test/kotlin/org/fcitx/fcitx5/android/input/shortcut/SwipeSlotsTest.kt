@@ -280,17 +280,31 @@ class SwipeSlotsTest {
     }
 
     @Test
-    fun aLabelWithoutItsLookOrOfNoCommandOrBlankIsDropped() {
+    @Uat("ST-244")
+    fun aTextsLabelIsALineOfItsOwnThatOlderBuildsSkip() {
+        val mail = Text("我的邮箱是 s@x.y", label = "邮箱")
+        val s = SwipeSlots.Default.with("full/m", up = true, mail)
+        val text = s.serialize()
+        assertTrue(text, "full/m.up\ttext:我的邮箱是 s@x.y\nfull/m.up.label\t邮箱" in text)
+        assertEquals(mail, SwipeSlots.parse(text).resolve("full/m", up = true))
+        assertEquals("an older build: the text as it was", Text("我的邮箱是 s@x.y"),
+            SwipeSlots.parse(text.lines().filterNot { it.contains(".label") }.joinToString("\n")).resolve("full/m", up = true))
+        assertEquals("the label goes with its text", mail, s.flipped(listOf("full/m")).resolve("full/m", up = false))
+    }
+
+    @Test
+    fun aLabelOfACommandNotAsTextOrOfNeitherOrBlankIsDropped() {
         val text = "@1\tfirst-up\nfull/q.up\ttext:你好\nfull/q.up.label\t好\nfull/c.up\tpaste\nfull/c.up.label\t贴\n" +
-            "full/v.up\tcopy\nfull/v.up.look\ttext\nfull/v.up.label\t  \nfull/x.down.label\t剪"
+            "full/v.up\tcopy\nfull/v.up.look\ttext\nfull/v.up.label\t  \nfull/x.down.label\t剪\nfull/z.up\tnone\nfull/z.up.label\t空"
         val read = SwipeSlots.parse(text)
-        assertEquals(Text("你好"), read.resolve("full/q", up = true))
+        assertEquals(Text("你好", label = "好"), read.resolve("full/q", up = true))
+        assertEquals(Empty, read.resolve("full/z", up = true))
         assertEquals(Command(KeyCommand.Paste), read.resolve("full/c", up = true))
         assertEquals(Command(KeyCommand.Copy, asText = true), read.resolve("full/v", up = true))
         assertFalse(read.isSet("full/x"))
         val long = "长".repeat(KeyShortcut.MAX_TEXT + 5)
-        assertEquals(KeyShortcut.MAX_TEXT, Command.labelOf(long)?.length)
-        assertEquals(null, Command.labelOf(" \n "))
+        assertEquals(KeyShortcut.MAX_TEXT, SwipeSlot.labelOf(long)?.length)
+        assertEquals(null, SwipeSlot.labelOf(" \n "))
     }
 
     @Test

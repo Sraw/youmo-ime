@@ -292,7 +292,7 @@ class PopupOverridesFragmentTest {
             assertEquals(8, radios.size)
             assertTrue("上滑 at its preset, the first", radios[0].isChecked)
             radios[7].performClick()
-            views.filterIsInstance<EditText>().last().setText("你好")
+            views.filterIsInstance<EditText>().last { it.id != R.id.swipe_slot_label && it.id != R.id.swipe_slot_text_label }.setText("你好")
             radios[2].performClick()
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             st.idle()
@@ -368,14 +368,14 @@ class PopupOverridesFragmentTest {
             keyCalled("q").performClick()
             st.idle()
             var dialog = ShadowDialog.getLatestDialog() as AlertDialog
-            KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().filter { it.id != R.id.swipe_slot_label }.toList().takeLast(2).first().requestFocus()
+            KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().filter { it.id != R.id.swipe_slot_label && it.id != R.id.swipe_slot_text_label }.toList().takeLast(2).first().requestFocus()
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             st.idle()
             assertEquals(SwipeSlot.Command(KeyCommand.Paste), slots().resolve("full/q", up = true))
             keyCalled("q").performClick()
             st.idle()
             dialog = ShadowDialog.getLatestDialog() as AlertDialog
-            KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().filter { it.id != R.id.swipe_slot_label }.toList().takeLast(2).first().setText("x")
+            KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().filter { it.id != R.id.swipe_slot_label && it.id != R.id.swipe_slot_text_label }.toList().takeLast(2).first().setText("x")
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             st.idle()
             assertEquals(SwipeSlot.Text("x"), slots().resolve("full/q", up = true))
@@ -1056,6 +1056,51 @@ class PopupOverridesFragmentTest {
             }
         }
 
+        // a text's 显示为: under its field, its hint what the key draws now, kept by the text alone as the choice changes
+        @Test
+        @Uat("ST-245")
+        fun aTextsAliasStaysWithTheTextAlone() {
+            fun slots() = SwipeSlots.parse(AppPrefs.getInstance().internal.keySwipes.getValue())
+            open()
+            dialogOf("m").apply {
+                header(R.string.swipe_down).performClick()
+                st.idle()
+                KeyboardHarness.all(window!!.decorView).filterIsInstance<RadioButton>().last { it.isShown && it.text.toString() == st.s(R.string.shortcut_text) }.performClick()
+                st.idle()
+                val views = KeyboardHarness.all(window!!.decorView)
+                val text = views.filterIsInstance<EditText>().first { it.isShown && it.id != R.id.swipe_slot_label && it.id != R.id.swipe_slot_text_label }
+                val alias = views.filterIsInstance<EditText>().first { it.id == R.id.swipe_slot_text_label && (it.parent as View).parent == text.parent }
+                assertTrue("shown with the text", alias.isShown)
+                text.setText("我的邮箱是 s@x.y")
+                st.idle()
+                assertEquals("the hint: what the key draws now", "我的…", alias.hint.toString())
+                alias.setText(" 邮箱 ")
+                st.idle()
+                assertTrue(
+                    "the card's summary says it",
+                    KeyboardHarness.all(window!!.decorView).filterIsInstance<TextView>().any { it.text.toString().endsWith(st.s(R.string.shortcut_summary_label, "", "邮箱")) },
+                )
+                ok()
+            }
+            assertEquals(SwipeSlot.Text("我的邮箱是 s@x.y", label = " 邮箱 "), slots().resolve("full/m", up = false))
+            dialogOf("m").apply {
+                header(R.string.swipe_down).performClick()
+                st.idle()
+                val views = KeyboardHarness.all(window!!.decorView)
+                val alias = views.filterIsInstance<EditText>().single { it.isShown && it.id == R.id.swipe_slot_text_label }
+                assertEquals(" 邮箱 ", alias.text.toString())
+                assertEquals("the command's own field: empty", "", views.filterIsInstance<EditText>().single { it.isShown && it.id == R.id.swipe_slot_label }.text.toString())
+                views.filterIsInstance<RadioButton>().first { it.isShown && it.text.toString().startsWith(st.s(R.string.shortcut_command)) }.performClick()
+                st.idle()
+                views.filterIsInstance<android.widget.CheckBox>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_as_text) }.performClick()
+                st.idle()
+                assertFalse("hidden with the text", alias.isShown)
+                ok()
+            }
+            val down = slots().resolve("full/m", up = false)
+            assertTrue("a command, its label none of the text's: $down", down is SwipeSlot.Command && down.asText && down.label == null)
+        }
+
         // a label set under Chinese on a stroke English doesn't name: greyed, kept through OK, the key draws the icon
         @Test
         @Uat("ST-243")
@@ -1095,7 +1140,7 @@ class PopupOverridesFragmentTest {
                 assertEquals(4, radios.size)
                 assertEquals(st.s(R.string.shortcut_text), radios[3].text.toString())
                 val tops = radios.take(3).map { it.y() }
-                val upField = KeyboardHarness.all(window!!.decorView).filterIsInstance<EditText>().filter { it.id != R.id.swipe_slot_label }.toList()[1]
+                val upField = KeyboardHarness.all(window!!.decorView).filterIsInstance<EditText>().filter { it.id != R.id.swipe_slot_label && it.id != R.id.swipe_slot_text_label }.toList()[1]
                 assertFalse(upField.isShown)
                 radios[3].performClick()
                 st.idle()

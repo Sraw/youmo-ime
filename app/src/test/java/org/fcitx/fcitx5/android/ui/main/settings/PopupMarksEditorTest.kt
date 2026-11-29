@@ -220,7 +220,7 @@ class PopupMarksEditorTest : PopupOverridesFragmentTest.EditorDialog() {
         dialogOf("q").apply {
             val boxes = views().filterIsInstance<CheckBox>().filter { it.text.toString() == st.s(R.string.text_variables_use) }.toList()
             assertEquals(3, boxes.size)
-            val texts = views().filterIsInstance<EditText>().filter { it.id != R.id.swipe_slot_label }.toList()
+            val texts = views().filterIsInstance<EditText>().filter { it.id != R.id.swipe_slot_label && it.id != R.id.swipe_slot_text_label }.toList()
             // its help shown under its field
             openCard(R.string.swipe_up)
             texts[1].setText("\${fullhour}:\$minute")
