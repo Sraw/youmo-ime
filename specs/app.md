@@ -603,7 +603,8 @@ Floating (the style 悬浮, the status area's 悬浮键盘; the input view is ma
 it): `keyboardView` is `KeyboardArea.floatingSize(s).widthDp` wide (by default `FloatingKeyboard.widthDp`, 70% of the
 screen, 300–420 dp, its boards as much shorter, 85% at least), with `FloatingHandle` at the bottom (24 dp: the resize
 button, a short bar and the dock button, an arrow down to a bar (`floating-dock`), no diagonal;
-`ThemePrefs.floatingHandle` puts it on top, the view made anew). The dock button is 56×24 dp, a
+`ThemePrefs.floatingHandle` puts it on top, the view made anew; a drag starts past the touch slop, and on top its 6 dp
+against the bar take no touch, so a swipe on the bar a little high moves nothing). The dock button is 56×24 dp, a
 smaller touch target than 48 dp, traded for a thin handle (review R11). The view is clipped to rounded corners
 with a shadow (`FloatingCorners`; users asked for both). Frame and handle are the theme's `frame` and
 `handle` (060-render-p3 T7a: radius, border, shadow; fill, grip colour, dock icon colour, grip

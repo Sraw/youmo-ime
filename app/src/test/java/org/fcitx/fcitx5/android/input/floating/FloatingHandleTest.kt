@@ -58,8 +58,9 @@ class FloatingHandleTest {
         val drops = ArrayList<Boolean>()
         val handle = FloatingHandle(PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark, FloatingHandleSide.entries.first(), FloatingHandle.Mode.Floating({ _, _ -> }, { drops += it }, {}, NoResize))
         handle.onTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 0f, 0f, 0))
-        handle.onTouchEvent(MotionEvent.obtain(0, 1, end, 0f, 0f, 0))
-        handle.onTouchEvent(MotionEvent.obtain(0, 2, MotionEvent.ACTION_UP, 0f, 0f, 0))
+        handle.onTouchEvent(MotionEvent.obtain(0, 1, MotionEvent.ACTION_MOVE, 100f, 0f, 0))
+        handle.onTouchEvent(MotionEvent.obtain(0, 2, end, 100f, 0f, 0))
+        handle.onTouchEvent(MotionEvent.obtain(0, 3, MotionEvent.ACTION_UP, 100f, 0f, 0))
         return drops
     }
 
@@ -137,9 +138,10 @@ class FloatingHandleTest {
             "a drag, a second finger on the resize button" to {
                 log.clear()
                 handle.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 500f, 12f, 0))
-                handle.dispatchTouchEvent(two(MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 500f, onButton))
+                handle.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_MOVE, 450f, 12f, 0))
+                handle.dispatchTouchEvent(two(MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 450f, onButton))
                 handle.dispatchTouchEvent(two(MotionEvent.ACTION_MOVE, 400f, onButton - 30f))
-                assertEquals(listOf("drop"), log)
+                assertEquals(listOf("drag", "drop"), log)
             },
             "a resize, a second finger tapping the dock button" to {
                 log.clear()
@@ -149,6 +151,65 @@ class FloatingHandleTest {
                 handle.dispatchTouchEvent(two(MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), onButton, onDock))
                 handle.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_UP, onButton, 12f, 0))
                 assertEquals(listOf("resize", "resize end"), log)
+            },
+        )
+    }
+
+    // a tap or a touch within the slop moves nothing; on top, the strip's edge against the bar takes no touch at all
+    @Test
+    @Uat("TB-88")
+    fun onlyADragPastTheSlopMovesItAndOnTopTheBarsEdgeIsLeftAlone() {
+        fun strip(side: FloatingHandleSide, log: MutableList<String>): FloatingHandle {
+            val handle = FloatingHandle(
+                PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark, side,
+                FloatingHandle.Mode.Floating({ dx, dy -> log += "drag $dx,$dy" }, { log += "drop" }, {}, NoResize),
+            )
+            Robolectric.buildActivity(Activity::class.java).setup().also(activities::add).get()
+                .setContentView(handle, ViewGroup.LayoutParams(1000, 24))
+            handle.layout(0, 0, 1000, 24)
+            return handle
+        }
+        val slop = ViewConfiguration.get(RuntimeEnvironment.getApplication()).scaledTouchSlop.toFloat()
+        fun touch(handle: FloatingHandle, action: Int, x: Float, y: Float) = handle.dispatchTouchEvent(MotionEvent.obtain(0, 0, action, x, y, 0))
+        assertRows(
+            "a tap" to {
+                val log = ArrayList<String>()
+                val handle = strip(FloatingHandleSide.Bottom, log)
+                touch(handle, MotionEvent.ACTION_DOWN, 500f, 12f)
+                touch(handle, MotionEvent.ACTION_UP, 500f, 12f)
+                assertEquals(emptyList<String>(), log)
+            },
+            "a move within the slop, then past it: the keyboard follows from where the finger went down" to {
+                val log = ArrayList<String>()
+                val handle = strip(FloatingHandleSide.Bottom, log)
+                touch(handle, MotionEvent.ACTION_DOWN, 500f, 12f)
+                touch(handle, MotionEvent.ACTION_MOVE, 500f + slop / 2, 12f)
+                assertEquals(emptyList<String>(), log)
+                touch(handle, MotionEvent.ACTION_MOVE, 500f + slop * 2, 12f)
+                touch(handle, MotionEvent.ACTION_UP, 500f + slop * 2, 12f)
+                assertEquals(listOf("drag ${slop * 2},0.0", "drop"), log)
+            },
+            "on top, a swipe from its edge against the bar" to {
+                val log = ArrayList<String>()
+                val handle = strip(FloatingHandleSide.Top, log)
+                assertEquals(false, touch(handle, MotionEvent.ACTION_DOWN, 500f, 22f))
+                touch(handle, MotionEvent.ACTION_MOVE, 300f, 12f)
+                touch(handle, MotionEvent.ACTION_UP, 300f, 12f)
+                assertEquals(emptyList<String>(), log)
+            },
+            "on top, a drag from the rest of it, sideways too" to {
+                val log = ArrayList<String>()
+                val handle = strip(FloatingHandleSide.Top, log)
+                touch(handle, MotionEvent.ACTION_DOWN, 500f, 6f)
+                touch(handle, MotionEvent.ACTION_MOVE, 400f, 6f)
+                assertEquals(listOf("drag -100.0,0.0"), log)
+            },
+            "at the bottom, its lower edge drags as the rest" to {
+                val log = ArrayList<String>()
+                val handle = strip(FloatingHandleSide.Bottom, log)
+                touch(handle, MotionEvent.ACTION_DOWN, 500f, 22f)
+                touch(handle, MotionEvent.ACTION_MOVE, 400f, 22f)
+                assertEquals(listOf("drag -100.0,0.0"), log)
             },
         )
     }

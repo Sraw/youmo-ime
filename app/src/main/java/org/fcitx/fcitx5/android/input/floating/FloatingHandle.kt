@@ -27,6 +27,7 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneWindow
 import org.fcitx.fcitx5.android.scene.engine.WindowLooks
 import org.fcitx.fcitx5.android.utils.borderlessRippleDrawable
 import splitties.dimensions.dp
+import kotlin.math.hypot
 
 /**
  * The floating keyboard's handle, a strip along its bottom (as Gboard's) or top: a finger on it drags the
@@ -69,6 +70,15 @@ class FloatingHandle(
 
     // one finger drags: a second ends the drag, or the first lifted would make the keyboard jump
     private var dragging = false
+
+    // a touch held on the strip, not yet a drag until it goes past the slop: a tap or a swipe meant for the bar moves nothing
+    private var held = false
+    private var downX = 0f
+    private var downY = 0f
+    private val slop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+
+    // on top, the strip's edge against the bar is left alone: a swipe on the bar's suggestions a bit high is no drag
+    private val barEdge = if (side == FloatingHandleSide.Top) dp(BAR_EDGE_DP) else 0
 
     private val press = GripPress(ViewConfiguration.get(context).scaledTouchSlop.toFloat(), dp(GripPress.GRIP_TOUCH_DP).toFloat())
 
@@ -218,24 +228,38 @@ class FloatingHandle(
     @get:VisibleForTesting
     internal val resizeButton: MirroredIcon? get() = resizer
 
-    // raw (screen) places: the handle moves with the keyboard under the finger
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+        if (barEdge > 0 && e.actionMasked == MotionEvent.ACTION_DOWN && e.y >= height - barEdge) return false
+        return super.dispatchTouchEvent(e)
+    }
+
+    // raw (screen) places: the handle moves with the keyboard under the finger, from where it went down
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         val floating = mode as? Mode.Floating ?: return hold(e)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                dragging = true
-                lastX = e.rawX
-                lastY = e.rawY
-            }
-            MotionEvent.ACTION_MOVE -> if (dragging) {
-                floating.onDrag(e.rawX - lastX, e.rawY - lastY)
-                lastX = e.rawX
-                lastY = e.rawY
-            }
-            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (dragging) {
+                held = true
                 dragging = false
-                floating.onDrop(e.actionMasked == MotionEvent.ACTION_UP)
+                downX = e.rawX
+                downY = e.rawY
+                lastX = e.rawX
+                lastY = e.rawY
+            }
+            MotionEvent.ACTION_MOVE -> if (held) {
+                if (!dragging) dragging = hypot(e.rawX - downX, e.rawY - downY) > slop
+                if (dragging) {
+                    floating.onDrag(e.rawX - lastX, e.rawY - lastY)
+                    lastX = e.rawX
+                    lastY = e.rawY
+                }
+            }
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (held) {
+                held = false
+                if (dragging) {
+                    dragging = false
+                    floating.onDrop(e.actionMasked == MotionEvent.ACTION_UP)
+                }
             }
         }
         return true
@@ -277,5 +301,6 @@ class FloatingHandle(
         const val HEIGHT_DP = 24
         const val DOCK_WIDTH_DP = 56
         private const val DOCK_PADDING_DP = 3
+        private const val BAR_EDGE_DP = 6
     }
 }
