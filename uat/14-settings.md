@@ -244,13 +244,13 @@
 - **JVM**：`SettingsEffectUatTest.aLongerLongPressDelay`（长延迟时 0.3 秒算点打 q，0.6 秒弹出长按字符）；设备上不跑。
 
 ### ST-17 [P1] 空格长按切输入法
-- **前提**：B0-设置，**空格键长按行为** 选"轮换输入法"。
+- **前提**：B0-设置，**长按空格** 选"轮换输入法"。
 - **操作**：回测试页长按空格。再到 **输入法** 里只留英文一个，回测试页长按空格。
 - **预期**：切到英文（空格键上的名字变了）。只启用了一个输入法时不切换，弹出「您想添加更多输入法吗？」，和点语言键一样。
 - **JVM**：`SettingsEffectUatTest.holdingTheSpaceGoesToTheNextInputMethod`（轮换输入法时长按空格让引擎换到下一个输入法）、`SpaceLongPressNextImTest.holdingTheSpaceWithOneInputMethodAsksToAddMore`（只启用英文时长按空格弹出添加输入法的对话框，不调 `enumerateIme`）；设备上不跑。
 
 ### ST-18 [P1] 关掉空格滑动移光标
-- **前提**：B0-设置，关掉 **划动空格键以移动光标**；点「长文本」框，光标在末尾。
+- **前提**：B0-设置，关掉 **滑动空格移动光标**；点「长文本」框，光标在末尾。
 - **操作**：在空格上向左滑。
 - **预期**：光标不动（松手时可能打出一个空格）。
 - **JVM**：`SettingsEffectUatTest.spaceSwipeOffLeavesTheCursor`（关掉后空格左滑不发 Left）；设备上不跑。
@@ -445,11 +445,17 @@
 - **预期**：打开外观，在「主题」页签上，Pixel 那张主题滚到看得见的地方闪一下；用着的主题没变。
 - **JVM**：`SettingsMenuUatTest.aBuiltInThemeIsFoundByItsName`、`SettingsPagesTest.everyBuiltInThemeIsRevealed`（四个内置主题都找得到、都闪得出来）；设备上也跑。
 
-### ST-248 [P1] 按键页的两行语音设置：排在哪、打开就有字、搜得到
-- **前提**：B0-设置（导入了语音包）。
-- **操作**：点 🔍，输入「语音」，点「语音识别」（下面写「按键」）那条；看这一页最后几行；返回首页，再打开 **按键**；把系统语言换成英文再打开 **按键** 看一次（换回来）。
-- **预期**：打开按键页，「语音识别」那一行滚到看得见的地方闪一下。最后几行从上往下是 **语音输入时暂停播放**、**语音写法**、**语音识别**、**划动空格键以移动光标**、**显示语言切换键**，两条链接行 **按键字符和快捷键**、**工具栏按钮** 在最后；英文下顺序一样。**语音识别** 一打开就占着一行（第一次可能先空一下，不写没有语音包），读完是导入的那种（基础语音包是「当前：基础语音（X-ASR）」，增强语音包是「当前：增强语音（Fun-ASR-Nano）」或「增强语音不可用…」），行高不变，不会过一下才长出一行把下面的行往下推；离开再回来也一样。
-- **JVM**：`KeysSettingsVoiceRowsTest.inChineseTheVoiceRowsFollowThePauseAndTheLinksStayLast`、`.inEnglishTheSame`（两种语言下的顺序）、`.theEngineRowHasALineBeforeThePackIsRead`（读出语音包之前先空着占一行，不说「没有语音包」；再打开时是上次那行字）、`.theEngineRowSaysThePackInAndAnotherOnceBack`、`.searchFindsTheEngineRowOnItsPage`（搜索指到按键页的这一行）；设备上跑搜索、闪一下和看得见的几行的顺序，换语言、离开再回来只在 JVM 上断言。
+### ST-248 [P1] 按键页：两条链接在最上面，下面分三组，没有语音的设置
+- **前提**：B0-设置。
+- **操作**：打开 **按键**，从上往下看一遍；把系统语言换成英文再打开 **按键** 看一次（换回来）。
+- **预期**：最上面是两条链接行 **按键字符和快捷键**、**工具栏按钮**；下面三组：**键面**（按键时弹出显示字符、中文键盘字母大小写），**长按和滑动**（长按延迟、上滑、上滑图标位置、下滑、下滑图标位置），**空格和语言键**（长按空格、滑动空格移动光标、显示语言切换键）。页上没有语音的设置（说话时暂停播放、句末句号、语音写法、语音包都在 **语音输入** 页）。英文下顺序一样。
+- **JVM**：`KeysSettingsGroupsTest.inChineseTheLinksOnTopThenThreeGroups`、`.inEnglishTheSame`（两种语言下的组和行序，页上没有语音的行）；设备上跑中文的组和行序，换语言只在 JVM 上断言。
+
+### ST-250 [P1] 语音输入页：没有语音包时卡片说明、设置灰掉，导入后马上能用；搜旧名找得到
+- **前提**：B0-设置，没导入语音包（`uat.py run --no-voice`）。
+- **操作**：看首页 **语音输入** 那一行；打开 **语音输入**，看顶上的卡片和下面几行；不离开这一页导入基础语音包（脚本走 debug 包的导入接口）；再看一遍，返回首页看那一行。点 🔍 搜「句末句号」，点它（下面写「语音输入」）；再搜旧名「语音识别」，点「语音包」（下面写「语音输入」）那条。回到 **语音输入**，点 **怎么开始说话**。
+- **预期**：没有语音包时首页那一行写「没有语音包：导入后才能用」；页顶卡片写「导入语音包后才能使用语音输入」和「语音包是可选的，下载地址见发布说明」，按钮是 **导入语音包**；**语音包**（写「没有语音包：在「资源包」里导入」）和 **怎么开始说话** 能点，**说话** 组的 **说话时暂停播放**、**写出来的字** 组的 **句末句号**、**语音写法**、**改错后问要不要记住** 灰掉；灰的行被搜到时照样闪一下（盖一层浅色）。导入后不用重开页面：卡片不见，四行能点，**语音包** 写「当前：基础语音（X-ASR）」；首页那一行写「基础语音 · 句末句号、语音写法、暂停播放」。搜「句末句号」打开语音输入页、那一行闪一下；旧名「语音识别」找到 **语音包**，打开语音输入页、那一行闪一下。**怎么开始说话** 写「按住空格说话，或点工具栏的麦克风」（默认），点它打开 **按键**，**长按空格** 那一行闪一下。
+- **JVM**：`VoiceSettingsFragmentTest.withoutTheVoicePackTheCardSaysSoAndTheSettingsAreGreyed`、`.aPackImportedWhileThePageIsOpenLightsItAtOnce`、`.theRowsOpenTheirPages`、`.inChineseTheRowsAndGroupsInOrder`、`.inEnglishTheSame`、`MainFragmentVoiceRowTest.theRowSaysWhichVoiceOrWhyNone`、`SearchHighlightTest.aGreyedRowFlashesUnderAVeilAndALitOnePressed`、`SettingsIndexTest.theRenamedRowsAreFoundByTheirNamesOldAndNew`；设备上跑没有包、导入、首页那一行、两次搜索和闪一下、怎么开始说话跳过去，英文只在 JVM 上断言。
 
 ### ST-249 [P2] 按键字符和快捷键的宠物卡片：说明、全部恢复默认和 ↶
 - **前提**：B0-设置（内置主题，没有站在键盘上面的宠物）；先在这台设备上跑一次 `uat.py run --ids MN-34`，让 `uat-pet-above.theme` 留在 下载 里（它不在 fixtures 里，由 `scripts/19-motion-notices.py` 现做；跑完导入的主题删了，文件还在）。
@@ -1400,14 +1406,14 @@
 
 ### ST-230 [P1] 新应用装着基础语音包，导入增强语音包
 - **前提**：B0-设置，导入了文字包和基础语音包（v4）；手机或模拟器 arm64、有 dotprod，内存够。
-- **操作**：**资源包 → 导入资源包**，选 `youmo-voice-fun-v1.youmopack`；看确认框，点替换。导入完看资源包页、**按键** 页的 **语音识别**；回测试页点麦克风和长按空格说话。
-- **预期**：确认框写明会替换现在的基础语音包；装好后语音包那一行写「语音包（增强）」带版本和大小，**语音识别** 写「当前：增强语音（Fun-ASR-Nano）」；麦克风和长按空格都能说话上屏。**关于 → 第三方库许可证** 列 Fun-ASR-Nano-2512 和 Qwen3-0.6B（Apache-2.0，写明本项目改过），不再列 X-ASR 和 LibriSpeech。
-- **JVM**：`VoiceEngineSwitchTest.theKeysPageSaysWhichVoiceAndForTheEnhancedOneHowThisPhoneKeepsUp`、`.theLicencesNameTheInstalledPacksModelsAndEitherWithoutOne`；确认框和卡片另有资源包页的测试。
+- **操作**：**资源包 → 导入资源包**，选 `youmo-voice-fun-v1.youmopack`；看确认框，点替换。导入完看资源包页、**语音输入** 页的 **语音包**；回测试页点麦克风和长按空格说话。
+- **预期**：确认框写明会替换现在的基础语音包；装好后语音包那一行写「语音包（增强）」带版本和大小，**语音输入 → 语音包** 写「当前：增强语音（Fun-ASR-Nano）」；麦克风和长按空格都能说话上屏。**关于 → 第三方库许可证** 列 Fun-ASR-Nano-2512 和 Qwen3-0.6B（Apache-2.0，写明本项目改过），不再列 X-ASR 和 LibriSpeech。
+- **JVM**：`VoiceEngineSwitchTest.thePackRowSaysWhichVoiceAndForTheEnhancedOneHowThisPhoneKeepsUp`、`.theLicencesNameTheInstalledPacksModelsAndEitherWithoutOne`；确认框和卡片另有资源包页的测试。
 
 ### ST-231 [P1] 增强语音包换回基础语音包
 - **前提**：ST-230 之后（装着增强语音包）。
-- **操作**：导入基础语音包 `youmo-voice-v4.youmopack`，看确认框，点替换；看资源包页和 **语音识别**，说一句话。
-- **预期**：确认框写明会替换现在的增强语音包；装好后是「语音包（基础）」，**语音识别** 写「当前：基础语音（X-ASR）」；说话照常（X-ASR 的出字）。增强包占的空间释放。
+- **操作**：导入基础语音包 `youmo-voice-v4.youmopack`，看确认框，点替换；看资源包页和 **语音输入 → 语音包**，说一句话。
+- **预期**：确认框写明会替换现在的增强语音包；装好后是「语音包（基础）」，**语音输入 → 语音包** 写「当前：基础语音（X-ASR）」；说话照常（X-ASR 的出字）。增强包占的空间释放。
 - **JVM**：`VoiceEngineSwitchTest.theReadyPacksEngineRunsAndAFormatOnePackIsXasrs`；导入和确认另有资源包页的测试。
 
 ### ST-232 [P1] 旧应用（0.6.x）导入增强语音包
@@ -1419,7 +1425,7 @@
 ### ST-233 [P1] 新应用导入 format 1 的基础语音包
 - **前提**：B0-设置，没有语音包。
 - **操作**：导入 `youmo-voice-v4.youmopack`（format 1，manifest 里没有 engine；0.6.x 发布的 v2、v3 也一样）。
-- **预期**：当作基础语音包装上，「语音包（基础）」，**语音识别** 写「当前：基础语音（X-ASR）」，说话照常。
+- **预期**：当作基础语音包装上，「语音包（基础）」，**语音输入 → 语音包** 写「当前：基础语音（X-ASR）」，说话照常。
 - **JVM**：`VoiceEngineSwitchTest.theReadyPacksEngineRunsAndAFormatOnePackIsXasrs`；ime-core `PackShelfTest`。
 
 ### ST-234 [P2] 同一种语音包导入更旧的版本

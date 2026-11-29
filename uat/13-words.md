@@ -427,11 +427,11 @@ adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/wor
 - **预期**：弹出「您想导入这个词库吗？」，确定后进词库页导入，和在词库页里选文件一样；列表里多出 `dict-words`。
 - **JVM**：`MainActivityTest.aFileIntoTheAppsOwnDirectoriesIsNotOpenedFromOutside`（`content://`、下载里的文件能打开，应用自己目录里的不打开）；打开方式只认地址以 `.dict`、`.scel`、`.txt`、`.fxlb` 结尾的文件（`AndroidManifest.xml` 的 VIEW 过滤器），Rime 的 `.dict.yaml` 不在其中，在词库页里导入（WD-14e）；「打开方式」是系统界面，在真机或模拟器上手工跑。
 
-### WD-58 [P1] 用户词库页顶「改语音的字后问是否记住」
+### WD-58 [P1] 语音输入页的「改错后问要不要记住」
 - **前提**：B0-语音。
-- **操作**：打开 **用户词库**，看页顶第三个开关；关掉，回测试页照 VO-41 改一次；再打开。
-- **预期**：开关默认开，说明写着只有点「记住」才加词；关掉后不问、不加词、开发者页的计数不变；再打开照常问。
-- **JVM**：`VoiceAskUatTest.theSwitchOffAsksNothing`（关掉时不把语音的字交给引擎跟着看、不提示、不计数）、`SettingsUatTest.pagesFromTopToBottom`、`SettingsPagesUatTest.theUsersWordsListsCountsAndDays`（页顶三个开关）；设备上不跑。
+- **操作**：打开 **语音输入**，看「写出来的字」组的最后一行；关掉，回测试页照 VO-41 改一次；再打开。
+- **预期**：开关默认开，说明写着只有点「记住」才加词；关掉后不问、不加词、开发者页的计数不变；再打开照常问。**用户词库** 页顶只剩两个开关，没有这一行。
+- **JVM**：`VoiceAskUatTest.theSwitchOffAsksNothing`（关掉时不把语音的字交给引擎跟着看、不提示、不计数）、`VoiceSettingsFragmentTest.inChineseTheRowsAndGroupsInOrder`（写出来的字组的最后一行）、`SettingsUatTest.pagesFromTopToBottom`、`SettingsPagesUatTest.theUsersWordsListsCountsAndDays`（页顶两个开关）；设备上不跑。
 
 ### WD-59 [P1] 点「记住」加的词在手动添加的词里，撤销后不在
 - **前提**：B0-语音。

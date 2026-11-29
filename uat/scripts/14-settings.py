@@ -2288,33 +2288,88 @@ def st169(d):
     return "外观的主题页，Pixel 看得见"
 
 
+KEYS_PAGE = [("按键字符和快捷键", False), ("工具栏按钮", False),
+             ("键面", True), ("按键时弹出显示字符", False), ("中文键盘字母大小写", False),
+             ("长按和滑动", True), ("长按延迟", False), ("上滑", False), ("上滑图标位置", False), ("下滑", False), ("下滑图标位置", False),
+             ("空格和语言键", True), ("长按空格", False), ("滑动空格移动光标", False), ("显示语言切换键", False)]
+
+
 @case("ST-248", base="B0-设置", visual=True)
 def st248(d):
-    rows = ("语音输入时暂停播放", "语音写法", "语音识别", "按键字符和快捷键")
-    settings_search(d, "yuyin", "语音")
-    open_result(d, "语音识别", "按键")
-    flash_shot(d, "pref:voice_engine", "搜语音点语音识别：按键页，语音识别那一行按下的样子")
-    s = d.wait(lambda s: s.find(text="语音识别") and s, 8, step=0.3, what="按键页的语音识别")
-    at = {t: n.c[1] for t in rows if (n := s.find(text=t))}
-    # the page scrolled to the row: those above or below it may be off the screen
-    check(list(at) == sorted(at, key=at.get), f"从上往下是 {sorted(at, key=at.get)}")
+    home(d, "按键")
+    d.shot("app", "按键页：两条链接在最上面，下面键面一组")
+    rows = [(t, cat) for t, _, cat in d.pref_rows()]
+    d.shot("app", "按键页翻到底：长按和滑动、空格和语言键")
+    check(rows == KEYS_PAGE, f"按键页从上往下是 {rows}")
+    return "两条链接、三组，各行的顺序对，没有语音的行"
 
-    def under(s):
-        title = s.find(text="语音识别")
-        below = [n for n in s.app() if n.text and n.c[1] > title.c[1]] if title else []
-        return min(below, key=lambda n: n.c[1]).text if below else ""
-    # the first open in a process holds the line with a blank until the pack is read
+
+def lit_rows(d, titles):
+    """{title: whether its row can be tapped} of a preference page, scrolled through from the top"""
+    d.scroll_top()
+    out = {}
+    for _ in range(8):
+        s = d.screen()
+        for n in s.app():
+            if n.rid == "title" and n.text in titles:
+                out[n.text] = n.enabled
+        if len(out) == len(titles) or not d.scroll(s):
+            break
+    d.scroll_top()
+    return out
+
+
+VOICE_GREYED = ("说话时暂停播放", "句末句号", "语音写法", "改错后问要不要记住")
+
+
+@case("ST-250", base="B0-设置", mutates=True, visual=True, needs="novoice:没有语音包时的语音输入页，中途导入基础语音包（uat.py run --no-voice）")
+def st250(d):
+    import uat
     try:
-        line = d.wait(lambda s: under(s).strip() and under(s), 8, step=0.3, what="语音识别下面那一行的字")
-    except Blocked:
-        line = under(d.screen())
-    if d.voice or d.voice_fun:
-        named = (("当前：增强", "增强语音不可用") if d.voice_fun else ()) + (("当前：基础",) if d.voice else ())
-        said = line.startswith(named) or (line.startswith("语音包（") and " · " in line)
-    else:
-        said = line.startswith("没有语音包")
-    check(said, f"语音识别下面一行是「{line}」（导入的语音包：基础 {d.voice}，增强 {d.voice_fun}）")
-    return f"语音识别闪了；看得见的几行 {list(at)}，下面一行「{line}」"
+        home(d)
+        row = d.summary("语音输入") or ""
+        check(row == "没有语音包：导入后才能用", f"首页语音输入那一行是「{row}」")
+        d.shot("app", "首页：没有语音包时语音输入那一行")
+        d.goto("语音输入")
+        s = d.wait(lambda s: s.find(text="导入语音包后才能使用语音输入") and s, 8, step=0.3, what="语音输入页顶上的卡片")
+        check(s.find(text="导入语音包"), f"卡片上没有「导入语音包」：{s.texts()[:8]}")
+        d.shot("app", "没有语音包的语音输入页：卡片，几行设置灰掉")
+        lit = lit_rows(d, VOICE_GREYED + ("语音包", "怎么开始说话"))
+        check(not any(lit.get(t, True) for t in VOICE_GREYED), f"该灰掉的几行：{lit}")
+        check(lit.get("语音包") and lit.get("怎么开始说话"), f"语音包、怎么开始说话该能点：{lit}")
+
+        # a greyed row found: the page opens on it and it flashes under a veil
+        settings_search(d, "jumo", "句末")
+        open_result(d, "句末句号", "语音输入")
+        flash_shot(d, "pref:voice_end_mark", "搜句末点句末句号：语音输入页，灰着的句末句号闪一下（盖一层浅色）")
+
+        # imported while the page is open: lit at once
+        uat.import_packs(d, voice=True)
+        s = d.wait(lambda s: not s.find(text="导入语音包后才能使用语音输入") and s, 10, step=0.3, what="导入后卡片不见")
+        lit = lit_rows(d, VOICE_GREYED)
+        check(all(lit.get(t) for t in VOICE_GREYED), f"导入后几行该能点：{lit}")
+        line = d.wait(lambda s: (d.summary("语音包", s) or "").startswith("当前：基础") and d.summary("语音包", s), 10, step=0.3,
+                      what="语音包那一行写当前：基础语音")
+        d.shot("app", "导入基础语音包后的语音输入页（没重开）")
+        home(d)
+        row = d.wait(lambda s: (d.summary("语音输入", s) or "").startswith("基础语音") and d.summary("语音输入", s), 8, step=0.3,
+                     what="首页语音输入那一行写基础语音")
+        d.shot("app", "首页：导入基础语音包后语音输入那一行")
+
+        # an old name finds the row by its new one
+        settings_search(d, "yuyinshibie", "语音识别")
+        open_result(d, "语音包", "语音输入")
+        flash_shot(d, "pref:voice_engine", "搜旧名语音识别：语音输入页，语音包那一行闪一下")
+
+        home(d, "语音输入")
+        how = d.summary("怎么开始说话") or ""
+        check(how == "按住空格说话，或点工具栏的麦克风", f"怎么开始说话写「{how}」")
+        d.sh("logcat -c")
+        d.tap_text("怎么开始说话", owe=None)
+        flash_shot(d, "pref:space_long_press_behavior", "点怎么开始说话：按键页，长按空格那一行闪一下")
+        return f"首页「{row}」；导入后语音包「{line}」；旧名找到语音包；怎么开始说话「{how}」跳到长按空格"
+    finally:
+        uat.drop_voice(d)
 
 
 
@@ -3366,7 +3421,7 @@ def st221(d):
 
 # the enhanced voice pack's imports, through the 资源包 page (uat.py --voice-fun imports it by the debug provider)
 FUN_PACK = "manual:要在资源包页里手动导入增强语音包（youmo-voice-fun）看界面；"
-case("ST-230", needs=FUN_PACK + "基础换增强，看确认框、卡片、按键页的语音识别、许可证")(lambda d: None)
+case("ST-230", needs=FUN_PACK + "基础换增强，看确认框、卡片、语音输入页的语音包、许可证")(lambda d: None)
 case("ST-231", needs=FUN_PACK + "增强换回基础")(lambda d: None)
 case("ST-232", needs="release:要 0.6.x 的正式包导入增强语音包")(lambda d: None)
 case("ST-233", needs="manual:导入 format 1 的基础语音包，看当作基础语音装上")(lambda d: None)
