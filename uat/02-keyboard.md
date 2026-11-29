@@ -849,7 +849,7 @@
 - **前提**：B0-双拼，**方案** 选"乱序17"。
 - **操作**：**按键 → 按键字符和快捷键** 的全键盘页把 H 的长按改成 `H ! h`、上滑改成文字 okay；回测试页看乱序17 的 HP 键，长按它；再在乱序17 页把 HP 的长按改成 `P ? p`，换到全键盘（方案换回小鹤）看 H；回到乱序17 页看 D 的列表，删掉 U，保存，回测试页长按 D；再在 D 上点 **恢复此键默认**。
 - **预期**：改全键盘的 H 不影响 HP 键（角标、长按、上滑照旧），改 HP 也不影响全键盘的 H；乱序17 页里 D 的列表是 `+ D ð U`，带框的是 `+`；删了 U 存下后长按 D 没有 U（这块键盘就没有拆字入口），恢复默认后 U 回来。全键盘的 D 一直是 `+ D ð`。JVM 上还有：主题包里自带的旧 `luan17.xml`（键名写的是 `full/*`）读入时当成 `luan17/*`，照样替换内置的；用户自己的布局不能用 `luan17` 这个名字。
-- **JVM**：ime-core `KeyResolverTest.luan17sKeysAreItsOwnTheFullKeyboardsAsBuiltIn`、`KeyResolverGoldenTest`（`keys-golden.tsv` 的 `luan17/*` 行，`full/*` 不变）；keyboard-scene `PackLayoutsTest.anOldPacksLuan17IsReadWithItsKeysOwnNames`、`BuiltInLayoutLintTest`；设备上跑。
+- **JVM**：ime-core `KeyResolverTest.luan17sKeysAreItsOwnTheFullKeyboardsAsBuiltIn`、`KeyResolverGoldenTest`（`keys-golden.tsv` 的 `luan17/*` 行，`full/*` 不变）；keyboard-scene `PackLayoutsTest.anOldPacksLuan17IsReadWithItsKeysOwnNames`、`BuiltInLayoutLintTest`；app `PopupOverridesLayoutTabTest.luan17HasATabOfItsOwnKeysWhileItsSchemeIsChosen`（乱序17 页只在选了乱序17 时有，D 的列表带 U）；设备上跑。
 
 ### KB-143 [P1] 升级时把全键盘改过的设置复制到乱序17 一次
 - **前提**：0.6.3（或 0.7.0 测试包）里在全键盘上改过 H 的长按和上滑、把 D 的长按改成 `+ D`；覆盖装这一版（或恢复那时的备份）。
