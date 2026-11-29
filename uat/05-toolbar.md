@@ -517,3 +517,21 @@
 - **操作**：在「普通文本」框打 n i h a o，看候选栏（截图）；点「你好」上屏，看联想（截图）。
 - **预期**：打字时最右边是 ⌄，没有 ×；联想时 ⌄ 还在最右边、和打字时同一个位置（左右边界一样），× 在 ⌄ 左边，候选区跟着窄一格。开着手写时（JVM 断言）手写按钮在 ⌄ 左边，联想时也不挪，× 在手写左边。
 - **JVM**：`BarUatTest.theExpandButtonStaysAtTheFarRight`（打字、联想、再打字三次 ⌄ 的位置一样、右边贴着栏的右边，× 在它左边）、`HandwritingUatTest.withHandwritingOnNoBarButtonMovesAsPredictionsCome`（手写开着：⌄、手写联想时都不挪，× 紧挨在手写左边）；设备上照跑，比较两张截图里 ⌄ 的位置。
+
+### TB-87 [P1] 工具栏的单词提示：点一下在单词和逐个字母之间切换
+- **前提**：B0-英文；**设置 → 按键 → 工具栏按钮** 里勾上 **单词提示**（它下面写着「英文：切换单词提示和逐个字母上屏」）。
+- **操作**：在「普通文本」框展开工具栏，看 **单词提示** 按钮（截图）；点它，看提示条；打 h e l l o；再点一下，清空后再打 h e l l o（截图）；打开 **输入法 → 英文** 看 **单词提示** 开关。
+- **预期**：开着时按钮亮起，读屏念「单词提示：开」；点了提示「单词提示：关（逐个字母上屏）」，按钮不亮、念「单词提示：关」，打的字母一个一个直接上屏，没有候选；再点提示「单词提示：开」，打 hello 又有单词候选。设置页的 **单词提示** 开关和按钮是同一个（关了按钮那边也关），重启后还是这样。
+- **JVM**：`WordHintUatTest.aTapTypesLetterByLetterAnotherWordsAgain`（亮不亮、读法、提示条、逐个上屏、存进英文的设置）、`WordHintTest.aTapFlipsTheEnglishPagesSwitch`、`WordHintTest.itComesInHiddenBeforeTheDividerOnABarArrangedBefore`；设备上照跑。
+
+### TB-88 [P1] 打到一半切换单词提示，已打的照原样上屏
+- **前提**：B0-英文；工具栏放上 **单词提示**（栏窄放不下时在 **⋯** 面板里）。
+- **操作**：打 h e l，候选栏出来时打开 **⋯** 面板点 **单词提示**；再打 l o。
+- **预期**：hel 照打的原样上屏，不换成候选；之后的 l、o 直接上屏，输入框里是 hello。
+- **JVM**：`WordHintUatTest.midWordWhatIsTypedStaysAsTyped`；设备上手动。
+
+### TB-89 [P1] 单词提示只在英文里、不在网址邮箱密码框里
+- **前提**：B0；工具栏放上 **单词提示**。
+- **操作**：在拼音里展开工具栏；切到英文再看；在网址、邮箱、密码框里用英文看。
+- **预期**：拼音里没有这个按钮；英文里有；网址、邮箱、密码框（以及应用要求不提示的输入框）里没有（那里本来就不提示）。按钮页里没勾过它的人，升级后它在「以下一直显示在栏的右边」上面、不勾。
+- **JVM**：`WordHintUatTest.englishsAloneAndNotWhereItNeverSuggests`、`WordHintUatTest.theToolbarButtonsPageSaysWhatItDoes`、`WordHintTest.offeredInEnglishAloneAndNotWhereItNeverSuggests`、`WordHintTest.hiddenWhereNotOfferedLikeAnySituationalButton`；设备上手动。
