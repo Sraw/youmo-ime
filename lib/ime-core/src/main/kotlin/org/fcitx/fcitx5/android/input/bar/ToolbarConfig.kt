@@ -34,7 +34,10 @@ enum class ToolbarButton(val key: String) {
     QuickPhrase("quick_input"),
 
     /** Not in English nor a password field. */
-    Handwriting("handwriting");
+    Handwriting("handwriting"),
+
+    /** English's alone, and not where it never suggests ([WordHint.offered]). */
+    WordHint("word_hint");
 
     companion object {
         fun ofKey(key: String) = entries.firstOrNull { it.key == key }
@@ -79,6 +82,7 @@ data class ToolbarConfig(val items: List<Item>) {
         val keyboards: Boolean,
         /** Not a password field nor English (HandwritingMode.offered); else greyed in its place. */
         val handwriting: Boolean = true,
+        val wordHint: Boolean = false,
     ) {
         fun offers(button: ToolbarButton) = when (button) {
             ToolbarButton.Voice -> voice
@@ -86,6 +90,7 @@ data class ToolbarConfig(val items: List<Item>) {
             ToolbarButton.TradSimp -> tradSimp
             ToolbarButton.OneHanded -> oneHanded
             ToolbarButton.Keyboard -> keyboards
+            ToolbarButton.WordHint -> wordHint
             else -> true
         }
     }
@@ -149,7 +154,7 @@ data class ToolbarConfig(val items: List<Item>) {
                 .map { Item.Button(it, true) } +
                 listOf(
                     ToolbarButton.QuickPhrase, ToolbarButton.TradSimp, ToolbarButton.Floating, ToolbarButton.OneHanded, ToolbarButton.Habits,
-                    ToolbarButton.ClearRecent, ToolbarButton.Theme, ToolbarButton.InputMethodSettings, ToolbarButton.Keyboard,
+                    ToolbarButton.ClearRecent, ToolbarButton.Theme, ToolbarButton.InputMethodSettings, ToolbarButton.Keyboard, ToolbarButton.WordHint,
                 ).map { Item.Button(it, false) } +
                 Item.Divider +
                 listOf(ToolbarButton.Emoji, ToolbarButton.Handwriting, ToolbarButton.Voice, ToolbarButton.Hide).map { Item.Button(it, true) }

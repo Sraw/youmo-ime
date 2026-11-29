@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.Context
 import android.os.Bundle
+import android.text.style.RelativeSizeSpan
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -13,11 +14,14 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.VisibleForTesting
+import androidx.core.text.buildSpannedString
+import androidx.core.text.inSpans
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig.Item
@@ -50,6 +54,15 @@ class ToolbarButtonsFragment : Fragment(), OnItemChangedListener<Item> {
                     }
                 } else {
                     visibility = View.INVISIBLE
+                }
+            },
+            // its name alone does not say it is English's
+            describe = { item ->
+                if ((item as? Item.Button)?.button != ToolbarButton.WordHint) null
+                else buildSpannedString {
+                    append(getString(R.string.im_word_hint))
+                    append("\n")
+                    inSpans(RelativeSizeSpan(SUMMARY_SIZE)) { append(getString(R.string.toolbar_word_hint_summary)) }
                 }
             },
             show = {
@@ -101,6 +114,8 @@ class ToolbarButtonsFragment : Fragment(), OnItemChangedListener<Item> {
     override fun onItemUpdated(idx: Int, old: Item, new: Item) = save()
 
     companion object : SearchablePage {
+        private const val SUMMARY_SIZE = 0.8f
+
         // ⋮'s items: no View to point at, said where they are
         override fun searchEntries(context: Context) = listOf(
             PageEntry(context.getString(R.string.toolbar_reset), "view:toolbar/reset", where = R.string.search_where_menu),

@@ -152,6 +152,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private var calculation: CalculationOffer? = null
     private var isInlineSuggestionPresent: Boolean = false
     private var isCapabilityFlagsPassword: Boolean = false
+    private var capabilities = 0L
     private var isKeyboardLayoutNumber: Boolean = false
     private var isToolbarManuallyToggled: Boolean = false
 
@@ -546,6 +547,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
         panelActions.dismiss()
         isCapabilityFlagsPassword = capFlags.has(CapabilityFlag.Password)
+        capabilities = capFlags.toLong()
         isInlineSuggestionPresent = false
         calculation = null
         numberRowMode = IdleUiPolicy.NumberRowMode.Auto
@@ -569,8 +571,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ToolbarButton.Voice -> { _ -> commonKeyActionListener.voiceTap() }
         // greyed where it does not write (English, a password field), its tap saying so
         ToolbarButton.Handwriting -> { _ -> if (handwritingOffered()) flipHandwriting() else service.say(R.string.handwriting_not_here) }
-        ToolbarButton.Undo -> { _ -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true) }
-        ToolbarButton.Redo -> { _ -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true, shift = true) }
+        ToolbarButton.Undo, ToolbarButton.Redo -> { _ ->
+            service.sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true, shift = button == ToolbarButton.Redo)
+        }
         ToolbarButton.CursorMove -> { _ -> windowManager.attachWindow(TextEditingWindow()) }
         ToolbarButton.Clipboard -> { _ -> windowManager.attachWindow(ClipboardWindow()) }
         ToolbarButton.More -> { _ -> windowManager.attachWindow(StatusAreaWindow()) }
@@ -587,6 +590,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ToolbarButton.QuickPhrase -> { _ ->
             commonKeyActionListener.listener.onKeyAction(KeyAction.QuickPhraseAction, KeyActionListener.Source.Keyboard)
         }
+        ToolbarButton.WordHint -> { _ -> panelActions.toggleWordHint(::showToggles) }
     }
 
     /** ⋯'s panel offers them (StatusAreaWindow). */
@@ -595,7 +599,11 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     /** 手写 not where it does not write; greyed in ⋯'s panel as on the bar. */
     fun available(button: ToolbarButton) = button != ToolbarButton.Handwriting || handwritingOffered()
 
-    fun lit(button: ToolbarButton) = button == ToolbarButton.Handwriting && handwritingOffered() && handwritingOpen.getValue()
+    fun lit(button: ToolbarButton) = when (button) {
+        ToolbarButton.Handwriting -> handwritingOffered() && handwritingOpen.getValue()
+        ToolbarButton.WordHint -> EngineState.englishSuggests
+        else -> false
+    }
 
     /** [anchor]: the panel's cell. */
     fun press(button: ToolbarButton, anchor: View) = tap(button)(anchor)
@@ -622,6 +630,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             oneHanded = panelActions.oneHandedOffered,
             keyboards = panelActions.keyboardsOffered,
             handwriting = handwritingOffered(),
+            wordHint = WordHint.offered(im(), capabilities),
         )
         val stored = toolbarButtons.getValue()
         val config = parsed?.takeIf { it.first == stored }?.second
@@ -636,8 +645,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private var imName: String? = null
 
     // English types its keys and a password's are never written (HandwritingMode.offered)
-    private fun handwritingOffered() =
-        HandwritingMode.offered(imName ?: fcitx.runImmediately { inputMethodEntryCached }.uniqueName, service.inPasswordField)
+    private fun handwritingOffered() = HandwritingMode.offered(im(), service.inPasswordField)
+
+    private fun im() = imName ?: fcitx.runImmediately { inputMethodEntryCached }.uniqueName
 
     // turned off, the character being written ends and what it read stays typed
     private fun flipHandwriting() = handwritingOpen.setValue(!handwritingOpen.getValue())
@@ -670,6 +680,11 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 val traditional = tradSimpEntry()?.active == true
                 view.setOn(traditional, BarIcons.tradSimp(traditional), checkable = false)
                 view.contentDescription = context.getString(if (traditional) R.string.status_traditional else R.string.status_simplified)
+            }
+            ToolbarButton.WordHint -> {
+                val on = EngineState.englishSuggests
+                view.setOn(on, BarIcons.wordHint(on), checkable = false)
+                view.contentDescription = context.getString(if (on) R.string.word_hint_on else R.string.word_hint_off)
             }
             else -> {}
         }
