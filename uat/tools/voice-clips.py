@@ -56,6 +56,8 @@ PHRASES = {   # name: (what Kokoro is given, what X-ASR alone should hear, None:
     "wangmingtian": ("汪小明明天来", None),
     # VO-71, VO-72: 语音写法's units after a number, 克拉 kept, and a rule of the user's
     "yao": ("这个药每次吃五十毫克", "这个药每次吃五十毫克"),
+    # the enhanced voice intro's picture: the enhanced pack hears yao's 药 as 要
+    "yao3": ("每天吃五十毫克就够了", "每天吃五十毫克就够了"),
     "kela": ("买了五克拉的钻石", "买了五克拉的钻石"),
     "weixin": ("发微信给我", "发微信给我"),
 }

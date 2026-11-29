@@ -38,7 +38,7 @@
 
 ### GD-06 [P0] 引导中途离开：从原来那页接着走；杀进程后勾选还在
 - **前提**：同 GD-01。
-- **操作**：打开应用，点到导入文字包页，按 Home 键；从桌面再打开应用。点到选中文输入法页，勾 **双拼**；`adb shell am kill <包名>`（先按 Home 键让它退到后台）；从最近任务回到应用。
+- **操作**：打开应用，点到导入文字包页，按 Home 键；从桌面再打开应用。点到选中文输入法页，勾 **双拼**；按 Home 键，`adb shell kill -9 $(adb shell pidof <包名>)`（`am kill` 杀不掉：当前输入法的服务绑着进程）；从最近任务点回应用（从桌面图标打开是新的一次打开，不算）。
 - **预期**：第二次打开停在导入文字包页；杀进程回来后还在选中文输入法页，双拼勾着（②），拼音还是 ①。
 - **JVM**：`SetupActivityTest.aRotationAndAProcessDeathKeepThePageAndTheTicks`（转屏和只剩保存状态时，页和勾选都在）、ime-core `GuidePolicyTest.goingOnWhereItWasLeft`；设备上照跑（真的 Home 键、杀进程）。
 
@@ -49,9 +49,9 @@
 - **JVM**：ime-core `GuidePolicyTest.goingOnWhereItWasLeft`（停用后回到启用页；认不出的页从第一个没做完的系统步骤开始）、`SetupActivityTest.theListChangedMeanwhileIsReadAgainWhenUntouched`（回到这一页时重新读当前的列表，用户没动过的勾选跟着变）；设备上照跑（真的停用）。
 
 ### GD-08 [P1] 在引导的启用页从备份恢复：输入法页是恢复后的样子
-- **前提**：同 GD-01；手机里有一份学习备份（**用户词库 → 学习备份 → 导出**，导出前在 **输入法** 里加了五笔）。
+- **前提**：同 GD-01；手机里有一份学习备份（**用户词库 → 学习备份 → 另存一份**，`.fxlb`）。学习备份只带学到的词和用户词库，不带输入法列表和设置（改列表的是整份备份，在设置里恢复，见 GD-14）。
 - **操作**：在引导的启用页点「以前用过？从备份恢复」，选这份备份并确认；恢复完回到引导，一路 **下一步** 到选中文输入法页。
-- **预期**：恢复完仍在引导里（启用页）；输入法页的勾选是恢复后的当前状态。
+- **预期**：恢复完仍在引导里（启用页）；输入法页的勾选和引擎此时的列表一样（学习备份没改它，新装是拼音 ①）。
 - **JVM**：`SetupActivityTest.theListChangedMeanwhileIsReadAgainWhenUntouched`（回到这一页时重新读引擎的列表）；要一份真的备份文件，手工跑。
 
 ### GD-09 [P1] 文字包页：导入中翻走再翻回来能看到结果；导入过的显示 ✓
@@ -72,14 +72,14 @@
 - **JVM**：`SetupActivityTest.aKeyboardsPageOpensNothingAndTheLauncherAfterDoes`（从键盘的路由打开：不启动引导；之后按桌面打开处理，启动引导）、ime-core `GuidePolicyTest.eachEntry`；设备上不跑。
 
 ### GD-12 [P0] 0.6.3 升级到 0.7.0：出 0.7.0 的介绍，不出引导，输入法列表不变
-- **前提**：装 0.6.3 正式包，导入文字包，在 **输入法** 里加了五笔、删掉拼音（只用五笔）；覆盖装 0.7.0。
+- **前提**：装 0.6.3 正式包，导入文字包，在 **输入法** 里加了五笔、删掉拼音（只用五笔）；覆盖装 0.7.0。设备脚本模拟这个前提：当成新装，在引导的输入法页只勾五笔，再把设置写成升级后的样子（没看过介绍、没有引导）；真的覆盖装发版时手工跑。
 - **操作**：从桌面打开应用，一页页看完介绍；再看 **输入法** 页。
 - **预期**：出的是版本介绍（长句联想、增强语音包和语音写法两页；没有「双拼也能拆字」：只用五笔的人用不到），不是完整引导；页面上方没有版本号（只有一版）；看完进设置首页，输入法列表还是五笔、英文。
-- **JVM**：`GuideClassifyTest.aSixUsersPrefsAreAnUpgrade`（0.6 的设置判成升级，不出引导）、ime-core `GuideFeatureTest.anIntroKeepsOnlyItsPagesForTheUser`（按用的输入法留页）；要上一版正式包，发版时手工跑。
+- **JVM**：`GuideClassifyTest.aSixUsersPrefsAreAnUpgrade`（0.6 的设置判成升级，不出引导）、ime-core `GuideFeatureTest.anIntroKeepsOnlyItsPagesForTheUser`（按用的输入法留页）；设备上按模拟的前提照跑，真的从 0.6.3 正式包覆盖装发版时手工跑。
 
 ### GD-13 [P0] 介绍页勾「以后不再显示」：之后不弹；关于里还能打开
 - **前提**：B0-设置，然后当成升级（见上），系统里幽默输入法已启用并设为当前键盘。
-- **操作**：从桌面打开应用；在第一页介绍上勾 **以后不再显示**，按 Home 键；再从桌面打开应用；打开 **关于 → 版本介绍**，点 **0.7.0**。
+- **操作**：从桌面打开应用；在第一页介绍上勾 **以后不再显示**，按 Home 键；再从桌面打开应用；打开右上角 **⋮ → 关于 → 版本介绍**，点 **0.7.0**。
 - **预期**：第一次打开出 0.7.0 的介绍（底部 **跳过介绍**，上面有 **以后不再显示**）；勾了以后再打开直接是设置首页；关于 → 版本介绍里 0.7.0 一行能打开它的每一页（没有 **以后不再显示**）。
 - **JVM**：`SetupActivityTest.anIntroAfterTheStepsIsSeenOnItsFirstPageAndNeverAtOnce`（第一页介绍出来就算看过，勾不再显示立刻写下）、`SetupActivityTest.aVersionFromAboutShowsEveryPageAndMarksNothing`（关于里打开：每一页，不显示勾选，不改看过）、ime-core `GuidePolicyTest.neverAgain`；设备上照跑（真的 Home 键、重新打开）。
 
@@ -110,7 +110,7 @@
 - **前提**：同 GD-01，打开 TalkBack。
 - **操作**：一页页翻；在功能介绍页摸图；在输入法页摸勾着的行。
 - **预期**：翻页时读出「第 2 页，共 8 页，启用输入法」这样的话；图读出它的说明；勾着的输入法行读「已选，第 1 个」；页码点不单独拿焦点，按钮都能摸到。
-- **JVM**：`SetupActivityTest.theReaderHearsThePageItsCountAndEachTicksPlace`（翻页后的窗格标题、输入法行的状态说明、图的说明）；读出来的声音手工听（20-accessibility.md 开头的说明：探索触摸在模拟器上自动摸不了）。
+- **JVM**：`SetupActivityTest.theReaderHearsThePageItsCountAndEachTicksPlace`（翻页后的窗格标题、输入法行的状态说明、图的说明）；读出来的声音手工听（20-accessibility.md 开头的说明：探索触摸在模拟器上自动摸不了）。模拟器的界面树（Dumper）读不到 View 的状态说明（连 MaterialCheckBox 自带的也读不到），所以状态说明设没设上只有 JVM 断言。
 
 ### GD-19 [P1] Android 10 上走一遍引导和输入法页
 - **前提**：youmo29 模拟器（Android 10，API 29），手工做到：`uat/tools/uat.py packs --port <youmo29 的端口> --no-voice`，按 uat/README.md「重置」的命令重置，再把 `guide_pending` 写成 true、`intro_seen` 写成这一版最新的介绍（当成新装）。

@@ -8,7 +8,8 @@ dark (`cmd uimode night`, the built-in theme that follows it), 720 px wide WebP 
     ... --placeholder [--only voice_fun]   # a plain picture saying it is not yet taken, for a page that cannot be
 
 Needs the debug APK (app/build/outputs/apk/debug) and the text pack (app/build/packs) as `uat.py packs` does;
-voice_fun also the voice pack and the clip `yao` of uat/tools/voice-clips.py. Brings the emulator up if it is not and,
+voice_fun the enhanced voice pack (`:app:packVoiceFunPack`), an emulator started beforehand with `-memory 6144` (the
+pack wants 6 GB; the AVD has 3) and the clips `yao3`, `yao` of uat/tools/voice-clips.py. Brings the emulator up if it is not and,
 then, takes it down. The raw PNGs are not kept."""
 import argparse
 import io
@@ -55,13 +56,17 @@ def arrow(im, a, b, dark):
     return Image.alpha_composite(im.convert("RGBA"), over).convert("RGB")
 
 
-def save(im, pid, dark):
+# carried in a placeholder's file, which IntroPagesTest refuses: one cannot ship by mistake
+PLACEHOLDER_MARK = b"youmo-intro-placeholder"
+
+
+def save(im, pid, dark, mark=False):
     """720 px wide WebP, its quality lowered from 80 until it fits"""
     im = im.resize((WIDTH, max(1, round(im.height * WIDTH / im.width))))
     out = os.path.join(RES, "drawable-night-nodpi" if dark else "drawable-nodpi", f"intro_{pid}.webp")
     for q in range(80, 30, -5):
         buf = io.BytesIO()
-        im.save(buf, "WEBP", quality=q, method=6)
+        im.save(buf, "WEBP", quality=q, method=6, **({"xmp": PLACEHOLDER_MARK} if mark else {}))
         if buf.tell() <= LIMIT:
             break
     else:
@@ -157,9 +162,14 @@ def long_phrase(d, dark):
 def voice_fun(d, dark):
     v = uat.script("12-voice")
     v.writing_units(d, True)
-    _, said = v.said(d, "yao")
-    if "50mg" not in said:
-        raise Blocked(f"说「这个药每次吃五十毫克」，框里「{said}」")
+    # the picture shows what was said written right: the enhanced pack hears yao's 药 as 要
+    heard = {}
+    for clip, want in (("yao3", "每天吃50mg就够了"), ("yao", "这个药每次吃50mg")):
+        _, heard[clip] = v.said(d, clip)
+        if heard[clip] == want:
+            break
+    else:
+        raise Blocked(f"语音写法没写对：{heard}")
     if not d.field(d.screen()):
         raise Blocked("说完后找不到输入框")
     grab(d, "voice_fun", dark)
@@ -175,7 +185,7 @@ def placeholder(pid, dark):
     im = Image.new("RGB", (WIDTH, 540), bg)
     font = ImageFont.load_default(size=30)
     ImageDraw.Draw(im).text((24, 24), f"picture not taken yet: {pid}", fill=fg, font=font)
-    save(im, pid, dark)
+    save(im, pid, dark, mark=True)
 
 
 def main():
@@ -195,10 +205,11 @@ def main():
         return
     was_up = uat.Device(uat.emu_port(a.port)).sh("getprop sys.boot_completed").strip() == "1"
     uat.up(a.port)
-    d = uat.Device(uat.emu_port(a.port), voice="voice_fun" in ids)
+    # the enhanced voice's page shot with the enhanced pack (an emulator started with -memory 6144)
+    d = uat.Device(uat.emu_port(a.port), voice=False, voice_fun="voice_fun" in ids)
     failed = {}
     try:
-        uat.install(d, voice=d.voice)
+        uat.install(d, voice=False, voice_fun=d.voice_fun)
         for pid in ids:
             for dark in (False, True):
                 try:
