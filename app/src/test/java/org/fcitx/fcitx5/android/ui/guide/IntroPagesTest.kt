@@ -5,6 +5,11 @@
 package org.fcitx.fcitx5.android.ui.guide
 
 import androidx.test.core.app.ApplicationProvider
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.guide.GuidePage
+import org.fcitx.fcitx5.android.guide.Uses
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,6 +50,24 @@ class IntroPagesTest {
         val named = IntroPages.GUIDE + IntroPages.STAND_INS.values + IntroPages.INTROS.flatMap { it.second }
         named.forEach { assertTrue(it, IntroPages.page(it) != null) }
         assertEquals(IntroPages.PAGES.map { it.id }.toSet(), named.toSet())
+    }
+
+    // 拆字 on the grouped keys and 乱序17: the page of each user's keyboard, one in the guide and one in 0.7.0's intro
+    @Test
+    fun eachUserSeesTheChaiziPageOfTheirKeyboard() {
+        val pinyin = InputMethodCatalog.PINYIN
+        val shuangpin = InputMethodCatalog.SHUANGPIN
+        fun guide(uses: Uses) = GuidePage.shownTo(IntroPages.guide(), uses).map { it.id }.filter { "chaizi" in it }
+        fun intro(uses: Uses) = IntroPages.intros().single { it.version == "0.7.0" }.shownTo(uses).pages.map { it.id }.filter { "chaizi" in it }
+        val full = Uses(listOf(pinyin))
+        val nine = Uses(listOf(pinyin), ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS))
+        val sp = Uses(listOf(shuangpin), ImKeyboards.Chosen(shuangpin = ImKeyboard.KEYS14))
+        assertEquals(listOf("chaizi"), guide(full))
+        assertEquals(listOf("chaizi_keys"), guide(nine))
+        assertEquals(listOf("chaizi_sp"), guide(sp))
+        assertEquals(emptyList<String>(), intro(full))
+        assertEquals(listOf("keys_chaizi"), intro(nine))
+        assertEquals(listOf("sp_chaizi"), intro(sp))
     }
 
     // a fourth only with the user's say, never a fifth; the guide has its own three

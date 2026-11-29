@@ -668,7 +668,7 @@
     <string name="im_prediction">联想下一个词</string>
     <string name="im_prediction_summary">打完一个词，接着给出可能要打的下一个词</string>
     <string name="im_chaizi">拆字</string>
-    <string name="im_chaizi_summary">不会读的字，先按 u 再打各部分的拼音：uniuniuniu 犇、ushuishuishui 淼</string>
+    <string name="im_chaizi_summary">不会读的字按它的几个部分打：长按带 U 的键选 U（全键盘全拼直接打 u，双拼按 ⇧U），再打各部分的拼音：U niu niu niu 犇。关掉后双拼 U 后的笔画查字也关</string>
     <string name="im_built_in_phrases">自带的日期时间</string>
     <string name="im_built_in_phrases_summary">日期、时间、星期这几个词后面给出今天的日期、现在的时间、星期几；全拼里打 rq、sj、xq 也行；手写写的字没有</string>
     <string name="im_emoji">表情候选</string>
@@ -810,7 +810,6 @@
     <string name="im_latin_words_summary">全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打</string>
     <string name="im_shuangpin_keys_shown">编码行显示双拼按键</string>
     <string name="im_shuangpin_keys_shown_summary">编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母</string>
-    <string name="im_shuangpin_chaizi_summary">不会读的字，先按 ⇧ 再按 u（或长按 u 选 U），再用双拼或全拼打各部分：U niu niu niu 犇；U 后打 h s p n z 是笔画查字。乱序17 没有</string>
     <string name="engine_data_libime">拼音词典和语言模型：libime</string>
     <string name="engine_data_fineweb">语言模型、英文词表、手写的字频统计和语音整理的合成口语用的网页文本：FineWeb-2</string>
     <string name="engine_data_handwriting">手写识别模型：本项目用 Make Me a Hanzi 的笔画（来自文鼎字体）和开源手写字体训练</string>
@@ -1805,8 +1804,9 @@
     <string name="intro_chaizi_title">拆字</string>
     <string name="intro_chaizi_body">不会读的字按它的几个部分打：先按 u，再打每部分的拼音，uniuniuniu 出「犇」。</string>
     <string name="intro_chaizi_alt">打了 uniuniuniu，第一个候选是犇</string>
+    <string name="intro_chaizi_keys_body">不会读的字按它的几个部分打：长按带 U 的键选 U，再打每部分的拼音，出「犇」。</string>
     <string name="intro_chaizi_sp_title">拆字</string>
-    <string name="intro_chaizi_sp_body">不会读的字按它的几个部分打：先打大写 U，再打每部分的双拼或全拼，出「犇」。</string>
+    <string name="intro_chaizi_sp_body">不会读的字按它的几个部分打：先打 U（全键盘按 ⇧U，其他键盘长按带 U 的键选 U），再打每部分的双拼或全拼，出「犇」。</string>
     <string name="intro_chaizi_sp_alt">双拼打了大写 U 和三个「牛」，第一个候选是犇</string>
     <string name="intro_swipe_keys_title">上滑和下滑</string>
     <string name="intro_swipe_keys_body">上滑打出键角的小字，下滑是快捷键（a 全选、c 复制）。可以在 按键 → 按键字符和快捷键 里改成别的命令、一段文字，或起别名。</string>
@@ -1818,6 +1818,8 @@
     <string name="intro_voice_fun_body">更准的增强语音包，在 设置 → 资源包 导入。语音写法把单位写成符号（50毫克 → 50mg），也能自己定写法。</string>
     <string name="intro_voice_fun_alt">语音说的「50毫克」写成了 50mg</string>
     <string name="intro_sp_chaizi_title">双拼也能拆字</string>
-    <string name="intro_sp_chaizi_body">0.7.0 起全键盘双拼也能拆字：先打大写 U，再打每部分的双拼或全拼，出「犇」。</string>
+    <string name="intro_sp_chaizi_body">0.7.0 起双拼的每个键盘都能拆字：先打 U（全键盘按 ⇧U，其他键盘长按带 U 的键选 U），再打每部分的双拼或全拼，出「犇」。</string>
     <string name="intro_sp_chaizi_alt">双拼打了大写 U 和三个「牛」，第一个候选是犇</string>
+    <string name="intro_keys_chaizi_body">0.7.0 起九键、14 键、18 键也能拆字：长按带 U 的键选 U，再打每部分的拼音，出「犇」。</string>
+    <string name="intro_keys_chaizi_title">九键、14 键、18 键也能拆字</string>
 </resources>
