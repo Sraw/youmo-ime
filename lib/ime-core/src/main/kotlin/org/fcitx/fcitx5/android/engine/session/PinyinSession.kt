@@ -599,15 +599,8 @@ class PinyinSession(
     /** [word], committed by a glide though held back here: learned as picked over [first], asked only where learned. */
     fun heldBack(word: String, reading: String, first: () -> String) = if (learning && recorder.learns && reading.isNotEmpty()) recorder.heldBack(Word(word, reading), first()) else Unit
 
-    // nothing to pick past the page: the key (space, a digit) is the app's
-    private fun select(onPage: Int): Snapshot {
-        // 拆字's U alone is a word's start (U17, U 盘): the space or digit goes in after it
-        if (input.length == 1 && input[0] == chaizi.key && chaizi.key != Chaizi.KEY) {
-            clear()
-            return snapshot(commit = "U", handled = false)
-        }
-        return pager.at(onPage).let { if (it >= 0) pick(it) else snapshot(handled = candidates.isNotEmpty()) }
-    }
+    // nothing to pick past the page: the key (space, a digit) is the app's; 拆字's U alone a word's start (U17, U 盘), the key going in after it
+    private fun select(onPage: Int): Snapshot = if (uAlone(chaizi, input)) run { clear(); snapshot(commit = "U", handled = false) } else pager.at(onPage).let { if (it >= 0) pick(it) else snapshot(handled = candidates.isNotEmpty()) }
 
     private fun turn(to: Int): Snapshot {
         readUntil((to + 1) * pageSize + 1)
@@ -1062,6 +1055,8 @@ private fun fits(spelling: String, typed: String): Boolean {
     }
     return reached[typed.length]
 }
+
+private fun uAlone(chaizi: PartsLookup, input: CharSequence) = input.length == 1 && input[0] == chaizi.key && chaizi.key != Chaizi.KEY
 
 // after 双拼's U only a dictionary word is learned (U盘); what the fallback put together (U你好) never becomes one. After
 // a grouped keyboard's nothing is: its marker is no key a record could file
