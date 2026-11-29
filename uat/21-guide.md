@@ -80,8 +80,8 @@
 ### GD-13 [P0] 介绍页勾「以后不再显示」：之后不弹；关于里还能打开
 - **前提**：B0-设置，然后当成升级（见上），系统里幽默输入法已启用并设为当前键盘。
 - **操作**：从桌面打开应用；在第一页介绍上勾 **以后不再显示**，按 Home 键；再从桌面打开应用；打开右上角 **⋮ → 关于 → 版本介绍**，点 **0.7.0**。
-- **预期**：第一次打开出 0.7.0 的介绍（底部 **跳过介绍**，上面有 **以后不再显示**）；勾了以后再打开直接是设置首页；关于 → 版本介绍里 0.7.0 一行能打开它的每一页（没有 **以后不再显示**）。
-- **JVM**：`SetupActivityTest.anIntroAfterTheStepsIsSeenOnItsFirstPageAndNeverAtOnce`（第一页介绍出来就算看过，勾不再显示立刻写下）、`SetupActivityTest.aVersionFromAboutShowsEveryPageAndMarksNothing`（关于里打开：每一页，不显示勾选，不改看过）、ime-core `GuidePolicyTest.neverAgain`；设备上照跑（真的 Home 键、重新打开）。
+- **预期**：第一次打开出 0.7.0 的介绍（底部 **跳过介绍**，上面有 **以后不再显示**；刚开机、引擎还在冷启动时停在首页等它读完再出，可能要几十秒，`adb logcat -s` 里的 `guide:` 行说明走了哪条路）；勾了以后再打开直接是设置首页；关于 → 版本介绍里 0.7.0 一行能打开它的每一页（没有 **以后不再显示**）。
+- **JVM**：`SetupActivityTest.aSlowEngineStillShowsTheIntrosOnTheHomePage`（引擎 11 秒后才答也照出）、`SetupActivityTest.anIntroAfterTheStepsIsSeenOnItsFirstPageAndNeverAtOnce`（第一页介绍出来就算看过，勾不再显示立刻写下）、`SetupActivityTest.aVersionFromAboutShowsEveryPageAndMarksNothing`（关于里打开：每一页，不显示勾选，不改看过）、ime-core `GuidePolicyTest.neverAgain`；设备上照跑（真的 Home 键、重新打开）。
 
 ### GD-14 [P1] 恢复整份备份：0.6.x 的出介绍，0.7.0 看过的不弹
 - **前提**：B0-设置；一份 0.6.x 导出的整份备份，一份 0.7.0 看过介绍后导出的整份备份。

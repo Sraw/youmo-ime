@@ -300,8 +300,8 @@ def gd09(d):
 def gd13(d):
     as_upgrade(d)
     open_app(d)
-    # after the engine read for the input methods in use (up to 10 s on a first start)
-    s = on(d, "跳过介绍", "以后不再显示", timeout=25)
+    # after the engine read for the input methods in use, waited for on the home page (a cold engine: tens of seconds)
+    s = on(d, "跳过介绍", "以后不再显示", timeout=90)
     check(not reads(s, "欢迎使用幽默输入法"), "升级后出的是完整引导")
     d.step("以后不再显示")
     d.tap_text("以后不再显示", after=0.5)
