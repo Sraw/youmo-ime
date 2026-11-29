@@ -2351,7 +2351,7 @@ fails, all is speech; `FunCutter` cuts at `FunConfig.threshold` 0.3, the base VA
 reached 0.3 down to `holdThreshold` 0.15, both while a segment waits for its 0.25 s and while it is open (sherpa's
 detector holds only an open one and starts its wait over under 0.3): soft speech in a room wavered under 0.3 and opened
 no segment (one clip at one window phase: seven windows at 0.37, the eighth 0.29); noise held at 0.15–0.3 after speech
-keeps a segment from pausing, its text then ending at the 8 s part cut (the noise sets have 1–4 % of windows there, and
+keeps a segment from pausing, its text then ending at the 8 s part cut (the noise sets have 0.8–4 % of windows there, and
 their blocks ended at most 0.6 s later than without the hold); soft speech at about 0 dB SNR whose odds reach 0.3 at no
 window still opens nothing (VO-75, a known limit: no fallback to recognizing such a talk whole, the user's decision); it
 ends a segment `padMs` (0.3 s) into its 0.6 s pause as it begins one 0.3 s early: the odds fall before a soft last syllable has, and
