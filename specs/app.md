@@ -2643,8 +2643,9 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   last character does not count as that end, since Fun writes one on every tick and it may yet go; a segment's or
   block's close does, and labels are judged again then, with no new text needed. Only sentences of up to 31
   characters (`SENTENCE_LONGEST`, under half the window) are told apart so; a longer one is judged by the stutter
-  rules as before: the tagger sees no two whole copies of it in one window and what froze while it was said stays,
-  so the end alone could not keep it whole (a copy deleted as it is said can lose its start there, before and now). A word again across a cut's stop (「东。东西」, the cut's overlap) or
+  rules as before: two copies of it hardly fit one window (64 characters) and what froze while it was said stays,
+  so the end alone could not keep it whole (a copy deleted as it is said can lose its start there, before and now).
+  A word again across a cut's stop (「东。东西」, the cut's overlap) or
   said again after a pause with more following (「我们」, a pause, 「我们去吧」) is not whole and still goes; only a
   segment said again whole, alone, stays, a stutter so too: on X-ASR's 2,687 stretches (F2-1000) the one text it
   changed is such, 「还有一些」 said again as segments of its own kept whole each time where the reference has it once
