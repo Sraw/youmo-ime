@@ -20,14 +20,18 @@ enum class GuideFeature {
     /** 拆字 in full pinyin: a keyboard typing letters one by one (zhuyin types its own codes, no `u`). */
     PINYIN_CHAIZI,
 
-    /** 双拼拆字: the full keyboard under a scheme with ⇧ and u (not 乱序17). */
+    /** 拆字 in full pinyin on grouped keys (nine, 14, 18, a layout's own): the key list's U. */
+    PINYIN_CHAIZI_KEYS,
+
+    /** 双拼拆字: every keyboard of 双拼's, 乱序17's too. */
     SHUANGPIN_CHAIZI;
 
     fun availableTo(im: String, chosen: ImKeyboards.Chosen, scheme: ShuangpinScheme): Boolean = when (this) {
         EVERYONE -> true
         STROKE_FILTER -> InputMethodCatalog.filtersByStrokes(im)
         PINYIN_CHAIZI -> im == InputMethodCatalog.PINYIN && ImKeyboards.layoutOf(im, chosen, scheme) == ImKeyboards.Layout.TEXT
-        SHUANGPIN_CHAIZI -> im == InputMethodCatalog.SHUANGPIN && ImKeyboards.layoutOf(im, chosen, scheme) == ImKeyboards.Layout.TEXT
+        PINYIN_CHAIZI_KEYS -> im == InputMethodCatalog.PINYIN && ImKeyboards.layoutOf(im, chosen, scheme) in GROUPED
+        SHUANGPIN_CHAIZI -> im == InputMethodCatalog.SHUANGPIN
     }
 
     /** [im] typed on [keyboard]; [custom] the user's layout where it is [ImKeyboard.CUSTOM]. */
@@ -44,6 +48,10 @@ enum class GuideFeature {
 
     /** One input method in [uses] that has it is enough. */
     fun availableTo(uses: Uses): Boolean = this == EVERYONE || uses.ims.any { availableTo(it, uses.chosen, uses.scheme) }
+
+    private companion object {
+        val GROUPED = setOf(ImKeyboards.Layout.PINYIN_NINE, ImKeyboards.Layout.PINYIN14, ImKeyboards.Layout.PINYIN18)
+    }
 }
 
 /** The input methods a user types with, their keyboards and 双拼's scheme. */
