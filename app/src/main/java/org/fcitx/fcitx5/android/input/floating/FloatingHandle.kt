@@ -77,7 +77,7 @@ class FloatingHandle(
     private var downY = 0f
     private val slop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
 
-    // on top, the strip's edge against the bar is left alone: a swipe on the bar's suggestions a bit high is no drag
+    // on top, the strip's edge against the bar starts no drag or hold: a swipe on the bar's suggestions a bit high moves nothing
     private val barEdge = if (side == FloatingHandleSide.Top) dp(BAR_EDGE_DP) else 0
 
     private val press = GripPress(ViewConfiguration.get(context).scaledTouchSlop.toFloat(), dp(GripPress.GRIP_TOUCH_DP).toFloat())
@@ -228,14 +228,11 @@ class FloatingHandle(
     @get:VisibleForTesting
     internal val resizeButton: MirroredIcon? get() = resizer
 
-    override fun dispatchTouchEvent(e: MotionEvent): Boolean {
-        if (barEdge > 0 && e.actionMasked == MotionEvent.ACTION_DOWN && e.y >= height - barEdge) return false
-        return super.dispatchTouchEvent(e)
-    }
-
     // raw (screen) places: the handle moves with the keyboard under the finger, from where it went down
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        // reached only when no button took the touch: the buttons there still work
+        if (barEdge > 0 && e.actionMasked == MotionEvent.ACTION_DOWN && e.y >= height - barEdge) return false
         val floating = mode as? Mode.Floating ?: return hold(e)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {

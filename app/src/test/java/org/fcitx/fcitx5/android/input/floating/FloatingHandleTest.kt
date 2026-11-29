@@ -155,17 +155,26 @@ class FloatingHandleTest {
         )
     }
 
-    // a tap or a touch within the slop moves nothing; on top, the strip's edge against the bar takes no touch at all
+    // a tap or a touch within the slop moves nothing; on top, the strip's edge against the bar starts no drag, its buttons still work
     @Test
-    @Uat("TB-88")
+    @Uat("TB-91")
     fun onlyADragPastTheSlopMovesItAndOnTopTheBarsEdgeIsLeftAlone() {
         fun strip(side: FloatingHandleSide, log: MutableList<String>): FloatingHandle {
             val handle = FloatingHandle(
                 PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark, side,
-                FloatingHandle.Mode.Floating({ dx, dy -> log += "drag $dx,$dy" }, { log += "drop" }, {}, NoResize),
+                FloatingHandle.Mode.Floating(
+                    { dx, dy -> log += "drag $dx,$dy" }, { log += "drop" }, { log += "dock" },
+                    object : FloatingHandle.Resizing {
+                        override fun start() { log += "resize" }
+                        override fun move(dx: Float, dy: Float) = Unit
+                        override fun end() { log += "resize end" }
+                        override fun step(bigger: Boolean) = false
+                    },
+                ),
             )
             Robolectric.buildActivity(Activity::class.java).setup().also(activities::add).get()
                 .setContentView(handle, ViewGroup.LayoutParams(1000, 24))
+            handle.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(24, View.MeasureSpec.EXACTLY))
             handle.layout(0, 0, 1000, 24)
             return handle
         }
@@ -196,6 +205,19 @@ class FloatingHandleTest {
                 touch(handle, MotionEvent.ACTION_MOVE, 300f, 12f)
                 touch(handle, MotionEvent.ACTION_UP, 300f, 12f)
                 assertEquals(emptyList<String>(), log)
+            },
+            "on top, the buttons' lower edge still taps dock and starts a resize" to {
+                val log = ArrayList<String>()
+                val handle = strip(FloatingHandleSide.Top, log)
+                val onDock = handle.dockButton!!.let { it.left + it.width / 2f }
+                val onResize = handle.resizeButton!!.let { it.left + it.width / 2f }
+                touch(handle, MotionEvent.ACTION_DOWN, onDock, 22f)
+                touch(handle, MotionEvent.ACTION_UP, onDock, 22f)
+                // a click is posted
+                shadowOf(Looper.getMainLooper()).idle()
+                touch(handle, MotionEvent.ACTION_DOWN, onResize, 22f)
+                touch(handle, MotionEvent.ACTION_UP, onResize, 22f)
+                assertEquals(listOf("dock", "resize", "resize end"), log)
             },
             "on top, a drag from the rest of it, sideways too" to {
                 val log = ArrayList<String>()
