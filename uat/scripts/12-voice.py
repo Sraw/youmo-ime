@@ -211,6 +211,9 @@ def vo01(d):
 
 @case("VO-34", base="B0", mutates=True, needs="novoice:没有语音包时的麦克风、长按空格和语音输入页（uat.py run --no-voice）；v1、损坏的包手工装")
 def vo34(d):
+    import uat
+    if uat.without_voice(d):
+        d.open_page()   # the app stopped under the test page's keyboard
     before = d.field_text() or ""
     x, y = d.keys(refresh=True)["space"]
     d.touch(("down", x, y), ("sleep", 1.2), ("up", x, y))

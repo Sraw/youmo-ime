@@ -2325,51 +2325,61 @@ VOICE_GREYED = ("说话时暂停播放", "句末句号", "语音写法", "改错
 @case("ST-250", base="B0-设置", mutates=True, visual=True, needs="novoice:没有语音包时的语音输入页，中途导入基础语音包（uat.py run --no-voice）")
 def st250(d):
     import uat
+    uat.without_voice(d)
     try:
-        home(d)
-        row = d.summary("语音输入") or ""
-        check(row == "没有语音包：导入后才能用", f"首页语音输入那一行是「{row}」")
-        d.shot("app", "首页：没有语音包时语音输入那一行")
-        d.goto("语音输入")
-        s = d.wait(lambda s: s.find(text="导入语音包后才能使用语音输入") and s, 8, step=0.3, what="语音输入页顶上的卡片")
-        check(s.find(text="导入语音包"), f"卡片上没有「导入语音包」：{s.texts()[:8]}")
-        d.shot("app", "没有语音包的语音输入页：卡片，几行设置灰掉")
-        lit = lit_rows(d, VOICE_GREYED + ("语音包", "怎么开始说话"))
-        check(not any(lit.get(t, True) for t in VOICE_GREYED), f"该灰掉的几行：{lit}")
-        check(lit.get("语音包") and lit.get("怎么开始说话"), f"语音包、怎么开始说话该能点：{lit}")
+        said = voice_page_lit_by_import(d)
+    except BaseException:
+        uat.voice_dropped(d, failed=True)
+        raise
+    uat.voice_dropped(d, failed=False)
+    return said
 
-        # a greyed row found: the page opens on it and it flashes under a veil
-        settings_search(d, "jumo", "句末")
-        open_result(d, "句末句号", "语音输入")
-        flash_shot(d, "pref:voice_end_mark", "搜句末点句末句号：语音输入页，灰着的句末句号闪一下（盖一层浅色）")
 
-        # imported while the page is open: lit at once
-        uat.import_packs(d, voice=True)
-        s = d.wait(lambda s: not s.find(text="导入语音包后才能使用语音输入") and s, 10, step=0.3, what="导入后卡片不见")
-        lit = lit_rows(d, VOICE_GREYED)
-        check(all(lit.get(t) for t in VOICE_GREYED), f"导入后几行该能点：{lit}")
-        line = d.wait(lambda s: (d.summary("语音包", s) or "").startswith("当前：基础") and d.summary("语音包", s), 10, step=0.3,
-                      what="语音包那一行写当前：基础语音")
-        d.shot("app", "导入基础语音包后的语音输入页（没重开）")
-        home(d)
-        row = d.wait(lambda s: (d.summary("语音输入", s) or "").startswith("基础语音") and d.summary("语音输入", s), 8, step=0.3,
-                     what="首页语音输入那一行写基础语音")
-        d.shot("app", "首页：导入基础语音包后语音输入那一行")
+def voice_page_lit_by_import(d):
+    """ST-250 from no voice pack to the base one imported: what it saw"""
+    import uat
+    home(d)
+    row = d.summary("语音输入") or ""
+    check(row == "没有语音包：导入后才能用", f"首页语音输入那一行是「{row}」")
+    d.shot("app", "首页：没有语音包时语音输入那一行")
+    d.goto("语音输入")
+    s = d.wait(lambda s: s.find(text="导入语音包后才能使用语音输入") and s, 8, step=0.3, what="语音输入页顶上的卡片")
+    check(s.find(text="导入语音包"), f"卡片上没有「导入语音包」：{s.texts()[:8]}")
+    d.shot("app", "没有语音包的语音输入页：卡片，几行设置灰掉")
+    lit = lit_rows(d, VOICE_GREYED + ("语音包", "怎么开始说话"))
+    check(not any(lit.get(t, True) for t in VOICE_GREYED), f"该灰掉的几行：{lit}")
+    check(lit.get("语音包") and lit.get("怎么开始说话"), f"语音包、怎么开始说话该能点：{lit}")
 
-        # an old name finds the row by its new one
-        settings_search(d, "yuyinshibie", "语音识别")
-        open_result(d, "语音包", "语音输入")
-        flash_shot(d, "pref:voice_engine", "搜旧名语音识别：语音输入页，语音包那一行闪一下")
+    # a greyed row found: the page opens on it and it flashes under a veil
+    settings_search(d, "jumo", "句末")
+    open_result(d, "句末句号", "语音输入")
+    flash_shot(d, "pref:voice_end_mark", "搜句末点句末句号：语音输入页，灰着的句末句号闪一下（盖一层浅色）")
 
-        home(d, "语音输入")
-        how = d.summary("怎么开始说话") or ""
-        check(how == "按住空格说话，或点工具栏的麦克风", f"怎么开始说话写「{how}」")
-        d.sh("logcat -c")
-        d.tap_text("怎么开始说话", owe=None)
-        flash_shot(d, "pref:space_long_press_behavior", "点怎么开始说话：按键页，长按空格那一行闪一下")
-        return f"首页「{row}」；导入后语音包「{line}」；旧名找到语音包；怎么开始说话「{how}」跳到长按空格"
-    finally:
-        uat.drop_voice(d)
+    # imported while the page is open: lit at once
+    uat.import_packs(d, voice=True)
+    s = d.wait(lambda s: not s.find(text="导入语音包后才能使用语音输入") and s, 10, step=0.3, what="导入后卡片不见")
+    lit = lit_rows(d, VOICE_GREYED)
+    check(all(lit.get(t) for t in VOICE_GREYED), f"导入后几行该能点：{lit}")
+    line = d.wait(lambda s: (d.summary("语音包", s) or "").startswith("当前：基础") and d.summary("语音包", s), 10, step=0.3,
+                  what="语音包那一行写当前：基础语音")
+    d.shot("app", "导入基础语音包后的语音输入页（没重开）")
+    home(d)
+    row = d.wait(lambda s: (d.summary("语音输入", s) or "").startswith("基础语音") and d.summary("语音输入", s), 8, step=0.3,
+                 what="首页语音输入那一行写基础语音")
+    d.shot("app", "首页：导入基础语音包后语音输入那一行")
+
+    # an old name finds the row by its new one
+    settings_search(d, "yuyinshibie", "语音识别")
+    open_result(d, "语音包", "语音输入")
+    flash_shot(d, "pref:voice_engine", "搜旧名语音识别：语音输入页，语音包那一行闪一下")
+
+    home(d, "语音输入")
+    how = d.summary("怎么开始说话") or ""
+    check(how == "按住空格说话，或点工具栏的麦克风", f"怎么开始说话写「{how}」")
+    d.sh("logcat -c")
+    d.tap_text("怎么开始说话", owe=None)
+    flash_shot(d, "pref:space_long_press_behavior", "点怎么开始说话：按键页，长按空格那一行闪一下")
+    return f"首页「{row}」；导入后语音包「{line}」；旧名找到语音包；怎么开始说话「{how}」跳到长按空格"
 
 
 

@@ -722,6 +722,43 @@ class JvmTest(unittest.TestCase):
         finally:
             uat.BUILD = was
 
+    def test_a_device_a_voice_pack_was_left_on_runs_no_more_novoice_cases(self):
+        c = case("ST-250", "novoice:x")
+        state, why = c.unmet(SimpleNamespace(voice=False, voice_fun=False, voice_dirty=True))
+        self.assertEqual(uat.Elsewhere, state)
+        self.assertIn("没删掉", why)
+
+    def test_dropping_the_voice_pack_turns_the_keyboard_off_and_on_around_it_and_checks_it_gone(self):
+        calls = []
+        d = SimpleNamespace(sh=lambda cmd: calls.append(cmd) or "")
+        with mock.patch.object(uat, "ensure_ime", lambda d: calls.append("ensure_ime")), \
+                mock.patch.object(uat, "packs_state", lambda d: calls.append("state") or {"voice": "missing"}):
+            uat.drop_voice(d)
+        self.assertTrue(calls[0].startswith("ime disable") and "force-stop" in calls[0], calls)
+        self.assertIn("files/packs/voice", calls[1])
+        self.assertEqual(["ensure_ime", "state"], calls[2:])
+        with mock.patch.object(uat, "ensure_ime", lambda d: None), \
+                mock.patch.object(uat, "packs_state", lambda d: {"voice": "v4"}):
+            self.assertRaises(uat.Blocked, uat.drop_voice, d)
+
+    def test_a_novoice_case_starts_without_the_pack_and_a_failed_drop_after_it_marks_the_device(self):
+        dropped = []
+        d = SimpleNamespace()
+        with mock.patch.object(uat, "drop_voice", lambda d: dropped.append(1)), \
+                mock.patch.object(uat, "packs_state", lambda d: {"voice": "missing"}):
+            self.assertFalse(uat.without_voice(d))
+        with mock.patch.object(uat, "drop_voice", lambda d: dropped.append(1)), \
+                mock.patch.object(uat, "packs_state", lambda d: {"voice": "v4"}):
+            self.assertTrue(uat.without_voice(d))
+        self.assertEqual([1], dropped)
+
+        def fails(d):
+            raise uat.Blocked("not dropped")
+        with mock.patch.object(uat, "drop_voice", fails):
+            uat.voice_dropped(d, failed=True)   # the case's own failure is the one raised
+            self.assertTrue(d.voice_dirty)
+            self.assertRaises(uat.Blocked, uat.voice_dropped, SimpleNamespace(), failed=False)
+
     def test_the_enhanced_packs_cases_run_only_with_it_and_the_basic_packs_not_with_it(self):
         fun, basic = case("VO-60", "voicefun:x"), case("VO-02", "voice:x")
         with_fun, with_basic = SimpleNamespace(voice=False, voice_fun=True), SimpleNamespace(voice=True, voice_fun=False)
