@@ -434,6 +434,7 @@ def tb23(d):
 
 
 case("TB-53", needs="manual:平面键时悬浮键盘竖屏、横屏的四角，看图")(lambda d: None)
+case("TB-87", needs="manual:要装 autofill-dummy 当密码管理器，建议是它那边画的，看划的方向和有没有滚动条")(lambda d: None)
 
 
 @case("TB-41", mutates=True)

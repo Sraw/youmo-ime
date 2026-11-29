@@ -42,6 +42,8 @@
     <item name="interval" type="id" />
     <item name="landscape_extract" type="id" />
     <item name="max10" type="id" />
+    <item name="login_password" type="id" />
+    <item name="login_user" type="id" />
     <item name="multiline" type="id" />
     <item name="no_digits" type="id" />
     <item name="no_extract" type="id" />

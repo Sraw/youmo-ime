@@ -151,6 +151,13 @@ Activity，再自动回来」（另一个 Activity 停 2 秒自己 finish）。
 
 定时任务和延时动作跟着页面走：换页或 Activity 销毁时取消，开着的对话框也一起关掉。转屏后仍停在原来的页面；在页面里按返回回到页面列表。
 
+### `login` 登录：标了自动填充提示的用户名和密码
+
+| id | 测什么 |
+|---|---|
+| `login_user` | 用户名框，`autofillHints=username`：密码管理器（模拟器上用 autofill-dummy）在这里给出账号建议 |
+| `login_password` | 密码框（textPassword），`autofillHints=password` |
+
 ## 没做的
 
 - Compose 页（BasicTextField / TextField）：仓库没有任何 Compose 依赖，加上会给 verification-metadata 添一大批

@@ -108,6 +108,7 @@ object Pages {
         Page("switch", "切换场景") { switching() },
         Page("form", "表单：跨框保持数字键盘") { form() },
         Page("chat", "聊天：贴着键盘的输入框和「发送」") { chat() },
+        Page("login", "登录：标了自动填充提示的用户名和密码") { login() },
     )
 
     private fun PageBuilder.types() {
@@ -171,6 +172,14 @@ object Pages {
         field("form_default", "没设类型的 EditText（多行文本）", TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
         field("form_email", "邮箱", TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
         field("form_note", "备注（多行）", TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+    }
+
+    // autofill hints, as a real login form marks them, so a password manager offers its logins here
+    private fun PageBuilder.login() {
+        field("login_user", "用户名（autofillHints=username）") { setAutofillHints(View.AUTOFILL_HINT_USERNAME) }
+        field("login_password", "密码（autofillHints=password）", TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD) {
+            setAutofillHints(View.AUTOFILL_HINT_PASSWORD)
+        }
     }
 
     private const val MAX_LENGTH = 10
