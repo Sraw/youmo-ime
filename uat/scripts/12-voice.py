@@ -1045,10 +1045,15 @@ def vo72(d):
     d.back(1.0)
     _, t = said(d, "weixin")
     check("WeChat" in t and "微信" not in t, f"加了「微信 → WeChat」后说「发微信给我」，框里「{t}」")
-    shown, tap = tapped(d, ["weixin", 1500, "weixin"])
+    # the base pack's recognizer cuts after 1.2 s of silence as it hears it, a chunk late: a 1.5 s pause was one segment
+    shown, tap = tapped(d, ["weixin", 2500, "weixin"])
+    talk = fun_talk(d) or {}
+    if talk.get("engine") == "base" and talk.get("kept") != "2":
+        raise Blocked(f"基础语音包把停了 2.5 秒的两句分成了 {talk.get('kept')} 段（要 2 段），框里「{tap}」")
     check(tap.count("WeChat") == 2 and "微信" not in tap, f"点麦克风说两遍「发微信给我」，框里「{tap}」")
     check(not any("微信" in s for s in shown), f"点麦克风说的时候显示过「微信」：{[s for s in shown if '微信' in s]}")
-    return f"确认框「{asked.splitlines()[0]}」，框里「{t}」，点麦克风「{tap}」"
+    cut = f"kept={talk.get('kept')}" if talk.get("engine") == "base" else f"blocks={talk.get('blocks')}"
+    return f"确认框「{asked.splitlines()[0]}」，框里「{t}」，点麦克风「{tap}」（{talk.get('engine')} {cut}）"
 
 
 # a loud noise through the enhanced pack's tap: neither the cuts' odds nor the base VAD's flags hear speech, so it opens no block

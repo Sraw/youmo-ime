@@ -58,8 +58,12 @@ class VoiceLive(private val polish: VoicePolishStream? = null) {
             gone = upTo.hearingRaw
             hearing = fresh(hearingRaw)
         }
+        val was = said.length
         said = rest.trimStart { it in MARKS || it.isWhitespace() }
+        // what is left is said's end: the closed segments in it keep their ends
+        val kept = ends.map { it - (was - said.length) }.filter { it > 0 }
         ends.clear()
+        ends += kept
         heldAfter = false
     }
 
