@@ -187,7 +187,11 @@ class IdleUi(
         made.forEach { (button, view) -> view.available = button !in layout.unavailable }
         showMenuKey()
         if (placed) return
-        made.values.forEach { (it.parent as? ViewGroup)?.removeView(it) }
+        // one made way for a password manager's logins may go to the toolbar
+        made.values.forEach {
+            (it.parent as? ViewGroup)?.removeView(it)
+            it.visibility = View.VISIBLE
+        }
         // made and put on it as it is first opened
         toolbarShown = null
         val size = ctx.dp(KawaiiBarComponent.heightDp(ctx))
@@ -235,7 +239,7 @@ class IdleUi(
         }
         val last = pinnedBar.childCount - 1
         for (i in 0..last) margin(pinnedBar.getChildAt(i), if (i == last) end else 0)
-        // a password manager's logins take the right's buttons' room, all but the end one, which stays where it always is
+        // a password manager's logins take the right's buttons' room, all but the rightmost (⌄ unless taken off), which stays put
         val collapsed = currentState == Display.InlineSuggestion
         for (i in 0 until last) pinnedBar.getChildAt(i).visibility = if (collapsed) View.GONE else View.VISIBLE
         // none pinned to make way: the middle ends short of the end slot and the pet, as the numbers do

@@ -25,6 +25,7 @@ import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.core.ScriptedEngine
 import org.fcitx.fcitx5.android.core.keyboardOn
 import org.fcitx.fcitx5.android.core.startedHost
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -333,6 +334,22 @@ class BarUatTest {
         assertTrue("the strip reaches the right's room: ${h.box(strip)}, ${before[1]}", h.box(strip).left < before[1].second.left)
         respond()
         assertEquals("all back where they were", before, buttons())
+        val toolbarButtons = AppPrefs.getInstance().internal.toolbarButtons
+        val stored = toolbarButtons.getValue()
+        try {
+            respond(login(false))
+            // moved from the right to the toolbar while it made way: shown there once the logins go
+            toolbarButtons.setValue("emoji,|,handwriting,voice,hide")
+            h.idle()
+            respond()
+            h.tap(h.described(h.service.getString(R.string.expand_toolbar)))
+            h.after(500)
+            h.relayout()
+            val emoji = h.described(h.service.getString(R.string.a11y_key_emoji))
+            assertTrue("表情 on the toolbar", h.shown(emoji))
+        } finally {
+            toolbarButtons.setValue(stored)
+        }
     }
 
     @Test
