@@ -74,6 +74,7 @@ class GuideModel(private val saved: SavedStateHandle) : ViewModel() {
             // picks the user has not touched follow what is now the user's; touched, they are kept
             val picks = picksNow.value
             if (picks == null || before != null && picks == ImPicks.of(before)) pick(ImPicks.of(now))
+            if (failureNow.value == Failure.UNREACHED) failureNow.value = null
             readNow.value = Read.Done(now)
         }
     }
@@ -89,7 +90,12 @@ class GuideModel(private val saved: SavedStateHandle) : ViewModel() {
     /** True once written, or with nothing to write ([ImPicks.after]); false with [failure] said. */
     suspend fun write(): Boolean {
         if (writingNow.value) return false
-        val now = (readNow.value as? Read.Done)?.now ?: return failed(Failure.UNREACHED)
+        val now = when (val read = readNow.value) {
+            is Read.Done -> read.now
+            // still asked: not a failure, 下一步 waits
+            Read.Reading -> return false
+            Read.Failed -> return failed(Failure.UNREACHED)
+        }
         val change = picksNow.value?.let { ImPicks.after(now, it) } ?: return true
         writingNow.value = true
         try {
@@ -98,15 +104,18 @@ class GuideModel(private val saved: SavedStateHandle) : ViewModel() {
             if (!writable) return failed(Failure.UNWRITABLE)
             val wrote = reached {
                 fcitx().runOnReady {
-                    change.enabled?.let { list ->
+                    val enabled = change.enabled?.let { list ->
                         setEnabledIme(list.toTypedArray())
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) SubtypeManager.syncWith(enabledIme())
+                        enabledIme()
                     }
                     change.scheme?.let { setImOptions(InputMethodCatalog.SHUANGPIN, mapOf(EngineSettings.SHUANGPIN_PROFILE to it)) }
-                    true
+                    enabled ?: emptyArray()
                 }
+            } ?: return failed(Failure.UNREACHED)
+            // names each subtype from resources: off the main thread, as the input method list's change does
+            if (change.enabled != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                withContext(Dispatchers.Default) { SubtypeManager.syncWith(wrote) }
             }
-            if (wrote == null) return failed(Failure.UNREACHED)
             change.keyboard?.let { AppPrefs.getInstance().keyboard.setImKeyboard(InputMethodCatalog.PINYIN, it) }
             // what is now the user's: the same picks again write nothing
             readNow.value = Read.Done(ImPicks.Now(change.enabled ?: now.enabled, change.keyboard ?: now.keyboard, change.scheme ?: now.scheme))

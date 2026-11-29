@@ -1623,7 +1623,7 @@ What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本
 (`GuideState`, `GuidePolicy`, `GuideFeature`, `ImPicks`); the app reads prefs and the engine, passes values in, and shows what comes back.
 
 - **New install or upgrade** is judged once, in `FcitxApplication.judgeGuide` after the retired prefs are dropped, and only
-  while `intro_seen` is absent: data from before (`first_run` stored false, `files/engine`, any device-protected file or pack)
+  while `intro_seen` is absent: data from before (`first_run` stored false, `files/engine`, a pack in the device-protected `files/packs`)
   means an upgrade (`intro_seen=""`, the newest intros due), none a new install (`guide_pending=true`, `intro_seen` the newest:
   the guide's feature pages stand in for them). Direct boot reads and writes nothing; the unlocked start judges.
 - **Four keys** in the default prefs: `guide_pending`, `guide_step` (the page left on), `intro_seen`, `intro_never`. They go
@@ -1631,7 +1631,10 @@ What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本
   0.6.x one has none, so the restart judges it an upgrade. A learning-only restore touches no prefs.
 - **Entry**, set once by `MainActivity`: `LAUNCHER` (the guide, else the intros due), `PACK_GATE` (the keyboard's
   「需要导入文字包」: the guide's pack page even after a back this process), `KEYBOARD_ROUTE` (a page opened from the keyboard:
-  nothing pops). A back on the first page sets `SetupActivity.skipped` for the process.
+  nothing pops). It is decided at an opening and at a return after the user left the app (`onUserLeaveHint` not from a page
+  `MainActivity` opened), never back from a picker, a permission's dialog or the system's settings opened from a page, nor when
+  the 10 s engine read for the intros ends meanwhile. A back on the first page sets `SetupActivity.skipped` for the process: no
+  guide and no intro again in it (an intro left on its system steps is not seen), the next process decides again.
 - **Pages** are ids: `welcome`, `enable`, `select`, `pack`, `ims`, and `f:<id>` for a feature page. `IntroPages.PAGES` registers each
   feature page (title, body, alt text, image, and the `GuideFeature` a user must have for it); `GUIDE` lists the guide's, `INTROS`
   each version's, old to new. A page once released is not edited: a later version adds its own. Which pages a user gets is
@@ -1640,9 +1643,10 @@ What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本
   not list (a downgrade, a newer backup) counts as all seen. A test build that showed 0.7.0's intros keeps the release from showing them again.
 - **The input method page** reads the engine each time it is entered (a restore or the system's settings may have changed
   the list); picks not touched follow, touched ones are kept in the `SavedStateHandle`. 下一步 writes only what changed
-  (`ImPicks.after`), after `HostConfigDir` says the config is writable; nothing ticked writes nothing.
+  (`ImPicks.after`), after `HostConfigDir` says the config is writable; nothing ticked writes nothing. 下一步 waits while the
+  list is read and the bar while it is written. A guide resumed on a feature page lands on it once the list is read.
 - **Images**: `uat/tools/intro_shots.py` makes `intro_<id>.webp` in `drawable-nodpi` and `drawable-night-nodpi` from an
-  emulator (720 px wide, WebP 80), committed; `IntroPagesTest` holds each at 60 KB at most and a version at three pages.
+  emulator (720 px wide, WebP 80), committed; `IntroPagesTest` holds each at 60 KB at most and a version at three pages, and refuses a `--placeholder` picture (marked in its XMP).
 
 ## Settings
 

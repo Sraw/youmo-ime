@@ -24,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.fragment.NavHostFragment
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -58,6 +59,12 @@ class MainActivity : AppCompatActivity() {
     private var entry = GuidePolicy.Entry.LAUNCHER
 
     private var introRead: Job? = null
+
+    // decided at an opening and at a return after the user left the app; not back from a picker, a permission's dialog
+    // or the system's settings a page here opened, which would put the guide over that page
+    private var decideAtResume = true
+    private var away = false
+    private var opening = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // after an update the settings are often the first to ask, and would probe and try on the main thread
@@ -94,9 +101,29 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // on each return: the system's settings open this singleTask activity over the gone setup, and the launcher only
-        // brings the task back
-        showGuide()
+        opening = false
+        // the system's settings open this singleTask activity over the gone setup, and the launcher only brings the task back
+        if (decideAtResume) showGuide()
+        decideAtResume = false
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        if (away) decideAtResume = true
+        away = false
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        // also said for a page this one opens
+        if (!opening) away = true
+    }
+
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        opening = true
+        super.startActivityForResult(intent, requestCode, options)
     }
 
     private fun showGuide() {
@@ -109,10 +136,17 @@ class MainActivity : AppCompatActivity() {
         if (!GuidePolicy.mayShowIntro(state, entry, intros)) return show(decide(intros))
         if (introRead?.isActive == true) return
         introRead = lifecycleScope.launch {
-            val now = withTimeoutOrNull(READ_MS) { viewModel.fcitx.runOnReady { imsNow() } }
+            val now = try {
+                withTimeoutOrNull(READ_MS) { viewModel.fcitx.runOnReady { imsNow() } }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                Timber.w(e, "intro: input methods not read")
+                null
+            }
             // the intros are for the input methods in use: unread, none this time (nor marked seen)
             val shown = now?.uses(AppPrefs.getInstance().keyboard.imKeyboards())?.let { uses -> intros.map { it.shownTo(uses) } }.orEmpty()
-            // left meanwhile: decided again at the next resume
+            // left meanwhile: decided at the next return after leaving the app, not over a page opened here
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) show(decide(shown))
         }
     }
@@ -134,6 +168,7 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         entry = processIntent(intent)
+        decideAtResume = true
     }
 
     override fun onSupportNavigateUp(): Boolean {

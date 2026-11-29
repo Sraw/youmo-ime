@@ -137,8 +137,9 @@ class ImPicksFragment : Fragment() {
             ViewCompat.setStateDescription(row.box, n?.let { getString(R.string.guide_ims_ticked, it) })
             row.options?.isVisible = n != null
         }
-        keyboardButtons[picks.keyboard]?.let { keyboards?.check(it.id) }
-        schemeButtons[picks.scheme]?.let { schemes?.check(it.id) }
+        // the one tapped is checked already: check() from inside its own change made the group uncheck it after
+        keyboardButtons[picks.keyboard]?.takeUnless { it.isChecked }?.let { keyboards?.check(it.id) }
+        schemeButtons[picks.scheme]?.takeUnless { it.isChecked }?.let { schemes?.check(it.id) }
         luan17Note?.isVisible = picks.scheme == EngineSettings.LUAN17
         none.isVisible = picks.ims.isEmpty()
         rendering = false

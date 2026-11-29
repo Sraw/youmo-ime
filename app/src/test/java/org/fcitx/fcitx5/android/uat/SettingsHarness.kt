@@ -65,11 +65,18 @@ class SettingsHarness(
 
     fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
+    /** As Home and the launcher: the user left the app. */
     fun leaveAndReturn(meanwhile: () -> Unit = {}) {
-        controller.pause().stop()
+        controller.userLeaving().pause().stop()
         idle()
         meanwhile()
         controller.restart().start().resume()
+        idle()
+    }
+
+    /** A translucent one over it, as a permission's dialog. */
+    fun dialogOver() {
+        controller.userLeaving().pause().resume()
         idle()
     }
 

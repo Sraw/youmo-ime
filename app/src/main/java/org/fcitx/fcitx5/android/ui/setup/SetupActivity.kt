@@ -65,6 +65,9 @@ class SetupActivity : AppCompatActivity() {
 
     private val adapter = Adapter()
 
+    // a feature page to resume on, which the input methods not yet read may not show: landed on once they are
+    private var landing: String? = null
+
     private val internal get() = AppPrefs.getInstance().internal
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -95,12 +98,13 @@ class SetupActivity : AppCompatActivity() {
             })
         }
         // recreated or back from a process's death: the pager has its page
-        if (savedInstanceState == null) binding.viewpager.setCurrentItem(startAt(), false)
+        if (savedInstanceState == null) start()
         selected(current)
         if (mode == Mode.GUIDE) {
             lifecycleScope.launch {
                 repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    combine(model.read, model.picks) { _, _ -> guidePages() }.collect(::showPages)
+                    launch { combine(model.read, model.picks) { _, _ -> guidePages() }.collect(::showPages) }
+                    combine(model.read, model.writing) { _, _ -> }.collect { updateBar() }
                 }
             }
         }
@@ -112,6 +116,12 @@ class SetupActivity : AppCompatActivity() {
         setIntent(intent)
         if (mode == Mode.GUIDE) model.read()
         showPages(initialPages())
+        start()
+    }
+
+    private fun start() {
+        val at = intent.getStringExtra(EXTRA_START)
+        landing = at.takeIf { mode == Mode.GUIDE && it?.startsWith(FEATURE) == true && model.read.value is GuideModel.Read.Reading }
         binding.viewpager.setCurrentItem(startAt(), false)
     }
 
@@ -142,24 +152,33 @@ class SetupActivity : AppCompatActivity() {
     }
 
     private fun showPages(shown: List<String>) {
-        if (shown == pages) return
-        val on = pages.getOrNull(current)
-        pages = shown
-        adapter.notifyDataSetChanged()
-        on?.let { binding.viewpager.setCurrentItem(GuidePolicy.landOn(it, shown, IntroPages.guide()), false) }
-        updateBar()
+        if (shown != pages) {
+            val on = pages.getOrNull(current)
+            pages = shown
+            adapter.notifyDataSetChanged()
+            on?.let { binding.viewpager.setCurrentItem(GuidePolicy.landOn(it, shown, IntroPages.guide()), false) }
+            updateBar()
+        }
+        if (model.read.value is GuideModel.Read.Reading) return
+        landing?.let {
+            landing = null
+            binding.viewpager.setCurrentItem(GuidePolicy.landOn(it, pages, IntroPages.guide()), false)
+            selected(current)
+        }
     }
 
     private fun startAt(): Int = when (mode) {
         Mode.GUIDE -> GuidePolicy.landOn(intent.getStringExtra(EXTRA_START) ?: WELCOME, pages, IntroPages.guide())
-        Mode.SYSTEM -> if (InputMethodUtil.isEnabled()) pages.indexOf(SELECT) else 0
+        // the system steps, alone or before an intro: one already enabled starts on 选为默认
+        Mode.SYSTEM, Mode.INTRO -> if (pages.firstOrNull() == ENABLE && InputMethodUtil.isEnabled()) pages.indexOf(SELECT) else 0
         else -> 0
     }.coerceAtLeast(0)
 
     private fun selected(position: Int) {
         val id = pages.getOrNull(position) ?: return
         when (mode) {
-            Mode.GUIDE -> internal.guideStep.setValue(id)
+            // not before landing: the step resumed on is kept
+            Mode.GUIDE -> if (landing == null) internal.guideStep.setValue(id)
             // seen once one is on screen; leaving on the system steps before is not
             Mode.INTRO -> if (id.startsWith(FEATURE)) intent.getStringExtra(EXTRA_NEWEST)?.let(internal.introSeen::setValue)
             else -> {}
@@ -192,6 +211,10 @@ class SetupActivity : AppCompatActivity() {
         val id = pages.getOrNull(current) ?: return
         val last = current == pages.lastIndex
         binding.prevButton.visibility = if (current == 0) View.INVISIBLE else View.VISIBLE
+        // the list being written: nothing else meanwhile; 下一步 waits for it to be read too
+        val writing = id == IMS && model.writing.value
+        binding.prevButton.isEnabled = !writing
+        binding.skipButton.isEnabled = !writing
         val skip = skippable(id)
         binding.skipButton.visibility = if (skip == null) View.INVISIBLE else View.VISIBLE
         skip?.let(binding.skipButton::setText)
@@ -202,7 +225,7 @@ class SetupActivity : AppCompatActivity() {
                 else -> R.string.next
             },
         )
-        binding.nextButton.isEnabled = !(id == IMS && model.writing.value)
+        binding.nextButton.isEnabled = !writing && !(id == IMS && model.read.value is GuideModel.Read.Reading)
         binding.neverCheck.isVisible = mode == Mode.INTRO && id.startsWith(FEATURE)
         val version = versionOf(id)
         binding.versionLabel.isVisible = version != null
@@ -232,8 +255,8 @@ class SetupActivity : AppCompatActivity() {
     private fun next() {
         val id = pages.getOrNull(current) ?: return
         if (id != IMS) return forward()
+        binding.nextButton.isEnabled = false
         lifecycleScope.launch {
-            updateBar()
             val written = model.write()
             updateBar()
             if (written && pages.getOrNull(current) == IMS) forward()
