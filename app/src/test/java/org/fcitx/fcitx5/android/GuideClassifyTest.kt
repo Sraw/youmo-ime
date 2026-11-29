@@ -38,7 +38,9 @@ class GuideClassifyTest {
         folder.root.resolve("de").mkdirs()
     }
 
-    private fun judge(prefs: AppPrefs, directBoot: Boolean = false) = FcitxApplication.judgeGuide(prefs, directBoot, engine, packs, NEWEST)
+    // locked, the credential-encrypted files are not asked for at all
+    private fun judge(prefs: AppPrefs, directBoot: Boolean = false) =
+        FcitxApplication.judgeGuide(prefs, directBoot, { check(!directBoot); engine }, { check(!directBoot); packs }, NEWEST)
 
     @Test
     @Uat("GD-05")

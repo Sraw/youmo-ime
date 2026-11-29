@@ -70,6 +70,18 @@ class IntroPagesTest {
         pictures.forEach { assertTrue("${it.path}: ${it.length()}", it.length() <= MAX_BYTES) }
     }
 
+    /** intro_shots.py --placeholder marks its pictures: a page whose shot is not taken yet cannot ship. */
+    @Test
+    fun noPictureIsAPlaceholder() {
+        val mark = "youmo-intro-placeholder".toByteArray()
+        listOf("drawable-nodpi", "drawable-night-nodpi").flatMap { dir ->
+            File("src/main/res/$dir").listFiles().orEmpty().filter { it.name.startsWith("intro_") }
+        }.forEach { picture ->
+            val bytes = picture.readBytes()
+            assertTrue(picture.path, bytes.indices.none { at -> mark.indices.all { bytes.getOrNull(at + it) == mark[it] } })
+        }
+    }
+
     private companion object {
         const val SOFT_CAP = 3
         const val MAX_BYTES = 60 * 1024L

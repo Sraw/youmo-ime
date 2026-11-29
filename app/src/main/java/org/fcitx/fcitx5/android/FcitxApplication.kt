@@ -156,7 +156,7 @@ class FcitxApplication : Application() {
         // a restored 0.4 backup brings it back, gone at the restart after
         if (!isDirectBootMode) AppPrefs.getInstance().dropRetired()
         // before the packs are read and any host starts, which writes first_run
-        judgeGuide(AppPrefs.getInstance(), isDirectBootMode, filesDir.resolve("engine"), createDeviceProtectedStorageContext().filesDir.resolve("packs"))
+        judgeGuide(AppPrefs.getInstance(), isDirectBootMode, { filesDir.resolve("engine") }, { createDeviceProtectedStorageContext().filesDir.resolve("packs") })
         AppPrefs.getInstance().internal.pid.apply {
             val currentPid = Process.myPid()
             lastPid = getValue()
@@ -217,13 +217,13 @@ class FcitxApplication : Application() {
         }
 
         /** Once an install: a new one is given the full guide, an upgrade every version intro ([GuideState.classify]). */
-        internal fun judgeGuide(prefs: AppPrefs, directBoot: Boolean, engineDir: File, packsDir: File, newest: String = IntroPages.newest) {
+        internal fun judgeGuide(prefs: AppPrefs, directBoot: Boolean, engineDir: () -> File, packsDir: () -> File, newest: String = IntroPages.newest) {
             // the credential-encrypted prefs cannot be read before the first unlock
             if (directBoot) return
             val internal = prefs.internal
             if (internal.introSeen.sharedPreferences.contains(internal.introSeen.key)) return
             val firstRun = internal.firstRun.takeIf { it.sharedPreferences.contains(it.key) }?.getValue()
-            val had = GuideState.hadData(firstRun, engineDir.exists(), packsDir.list().orEmpty().isNotEmpty())
+            val had = GuideState.hadData(firstRun, engineDir().exists(), packsDir().list().orEmpty().isNotEmpty())
             val state = GuideState.classify(had, newest)
             internal.guidePending.setValue(state.guidePending)
             internal.introSeen.setValue(state.introSeen.orEmpty())

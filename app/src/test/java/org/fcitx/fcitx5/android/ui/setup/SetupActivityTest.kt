@@ -70,12 +70,16 @@ class SetupActivityTest {
     /** A host that answers the read and then, set, no more. */
     private var unreached = false
 
+    /** Set, the host answers once it completes. */
+    private var held: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+
     private val connection = object : HostConnection {
         private val fake = FakeHostConnection(scope, api)
         override val lifecycleScope get() = fake.lifecycleScope
         override fun <T> runImmediately(block: suspend HostApi.() -> T): T = fake.runImmediately(block)
         override suspend fun <T> runOnReady(block: suspend HostApi.() -> T): T {
             check(!unreached) { "host gone" }
+            held?.await()
             return fake.runOnReady(block)
         }
         override fun runIfReady(block: suspend HostApi.() -> Unit) = fake.runIfReady(block)
@@ -109,6 +113,7 @@ class SetupActivityTest {
         HostDaemon.testConnection = before
         GuideModel.configWritable = { true }
         SetupActivity.skipped = false
+        held = null
         pinyinKeyboard.setValue(PinyinKeyboard.Full)
         internal.guidePending.setValue(false)
         internal.introSeen.setValue(IntroPages.newest)
@@ -253,6 +258,37 @@ class SetupActivityTest {
         assertEquals(mapOf(EngineSettings.SHUANGPIN_PROFILE to EngineSettings.SHOUDAO), kotlinx.coroutines.runBlocking { api.imOptions(InputMethodCatalog.SHUANGPIN) })
         // pinyin not ticked: its keyboard is not written
         assertEquals(PinyinKeyboard.Full, pinyinKeyboard.getValue())
+    }
+
+    @Test
+    @Uat("GD-02", "GD-19")
+    fun theSchemeAndTheKeyboardTappedStayChecked() {
+        val a = onIms()
+        a.box(InputMethodCatalog.SHUANGPIN).performClick()
+        settle(a)
+        val shoudao = a.radio(ShuangpinNames.of(a, EngineSettings.SHOUDAO) ?: EngineSettings.SHOUDAO)
+        shoudao.performClick()
+        settle(a)
+        assertTrue(shoudao.isChecked)
+        assertEquals(shoudao.id, (shoudao.parent as android.widget.RadioGroup).checkedRadioButtonId)
+        val nine = a.radio(a.getString(PinyinKeyboard.NineKeys.stringRes))
+        nine.performClick()
+        settle(a)
+        assertTrue(nine.isChecked)
+        assertEquals(nine.id, (nine.parent as android.widget.RadioGroup).checkedRadioButtonId)
+    }
+
+    /** Enabled in the system's settings, back on the guide: the page made beside it before says so when it is turned to. */
+    @Test
+    fun selectMadeBeforeEnablingFollowsItWhenTurnedTo() {
+        val a = guide(GuidePolicy.ENABLE).get()
+        a.go(GuidePolicy.SELECT)
+        a.go(GuidePolicy.ENABLE)
+        enable(true)
+        a.go(GuidePolicy.SELECT)
+        val button = a.views().filterIsInstance<Button>().first { it.id == R.id.action_button }
+        assertTrue(button.isEnabled)
+        assertEquals(a.getString(R.string.select_ime), button.text)
     }
 
     /** A restore or the system's settings changed the list meanwhile: picks not touched follow it, touched ones stay. */
@@ -438,6 +474,68 @@ class SetupActivityTest {
     }
 
     @Test
+    @Uat("GD-13")
+    fun anIntroWithTheStepsAndEnabledStartsOnSelect() {
+        enable(true)
+        val pages = IntroPages.INTROS.last().second.map { GuidePolicy.Shown(it) }
+        val a = launch(SetupActivity.intro(context, GuidePolicy.Decision.Intro(pages, system = true, newest = IntroPages.newest))).get()
+        assertEquals(GuidePolicy.SELECT, a.at())
+    }
+
+    /** A shuangpin-only user resumes on shuangpin's 拆字, which the pages made before the engine is read lack. */
+    @Test
+    @Uat("GD-06")
+    fun aFeaturePageResumedOnIsLandedOnOnceTheInputMethodsAreRead() {
+        api.enabledIme = listOf(InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH).map(::entry).toTypedArray()
+        val step = GuidePolicy.FEATURE + "chaizi_sp"
+        internal.guideStep.setValue(step)
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        held = gate
+        val a = guide(step).get()
+        assertEquals(step, internal.guideStep.getValue())
+        gate.complete(Unit)
+        until(a, "landed") { a.at() == step }
+        assertEquals(step, internal.guideStep.getValue())
+    }
+
+    @Test
+    fun nextOnTheInputMethodPageWaitsForTheWrite() {
+        val a = onIms()
+        a.box(InputMethodCatalog.WUBI).performClick()
+        settle(a)
+        val next = a.findViewById<Button>(R.id.next_button)
+        next.performClick()
+        assertFalse(next.isEnabled)
+        until(a, "written") { a.at() != GuidePolicy.IMS }
+        assertTrue(writes().isNotEmpty())
+    }
+
+    @Test
+    fun aWriteWhileReadingIsNoFailureAndAReadAnsweredClearsTheUnreached() {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        held = gate
+        val model = GuideModel(androidx.lifecycle.SavedStateHandle())
+        model.read()
+        idle()
+        assertFalse(kotlinx.coroutines.runBlocking { model.write() })
+        assertNull(model.failure.value)
+        gate.complete(Unit)
+        held = null
+        idle()
+        assertTrue(model.read.value is GuideModel.Read.Done)
+        val lost = GuideModel(androidx.lifecycle.SavedStateHandle())
+        unreached = true
+        lost.read()
+        idle()
+        assertFalse(kotlinx.coroutines.runBlocking { lost.write() })
+        assertEquals(GuideModel.Failure.UNREACHED, lost.failure.value)
+        unreached = false
+        lost.read()
+        idle()
+        assertNull(lost.failure.value)
+    }
+
+    @Test
     fun severalVersionsSayWhoseEachPageIs() {
         val pages = listOf(GuidePolicy.Shown("long_phrase", "0.8.0"), GuidePolicy.Shown("voice_fun", "0.7.0"))
         val a = launch(SetupActivity.intro(context, GuidePolicy.Decision.Intro(pages, system = false, newest = "0.8.0"))).get()
@@ -499,7 +597,14 @@ class SetupActivityTest {
         SettingsHarness(api, intent).use { st ->
             st.activity
             assertNull(shadowOf(st.activity).nextStartedActivity)
-            st.newIntent(Intent(context, MainActivity::class.java))
+            // a file picker the page opened, back from it: still the page, not the guide over it
+            st.activity.startActivity(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"))
+            assertEquals(Intent.ACTION_OPEN_DOCUMENT, shadowOf(st.activity).nextStartedActivity?.action)
+            st.leaveAndReturn()
+            assertNull(shadowOf(st.activity).nextStartedActivity)
+            // a permission's dialog: paused, not stopped
+            st.dialogOver()
+            assertNull(shadowOf(st.activity).nextStartedActivity)
             st.leaveAndReturn()
             assertEquals(SetupActivity::class.java.name, shadowOf(st.activity).nextStartedActivity?.component?.className)
         }

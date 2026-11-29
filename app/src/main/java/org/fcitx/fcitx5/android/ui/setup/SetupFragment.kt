@@ -43,6 +43,12 @@ class SetupFragment : Fragment() {
         super.onDestroy()
     }
 
+    // the pager makes the next page ahead: turned to after enabling in the system's settings, it reads again
+    override fun onResume() {
+        super.onResume()
+        sync()
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
