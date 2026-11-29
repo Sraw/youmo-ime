@@ -83,6 +83,19 @@ class SettingsSearchTest {
         assertEquals(listOf(5, 1, 3, 2, 4), voice.find("语音").map { it.target })
     }
 
+    // a namesake a tier lower (the developer's page) pulls none forward: its order counts in its own tier alone
+    @Test
+    fun aNamesakeOfALowerTierPullsNoneForward() {
+        val voice = SettingsSearch(
+            listOf(
+                Entry("语音输入", "", listOf("开发者"), 1, "pref:dev", demoted = true),
+                Entry("语音包含", "", listOf("资源包"), 2, "pref:other"),
+                Entry("语音输入", "", emptyList(), 3, "page:Voice", Kind.PAGE),
+            )
+        )
+        assertEquals(listOf(2, 3, 1), voice.find("语音").map { it.target })
+    }
+
     // 笔画筛选 itself, a title that starts with it, then what is also called so, the shorter first
     private val strokes = SettingsSearch(
         listOf(
