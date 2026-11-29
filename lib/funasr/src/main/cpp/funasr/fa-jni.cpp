@@ -67,6 +67,13 @@ JNIEXPORT jint JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeCpuMiss
     return (jint)fa_cpu_missing();
 }
 
+JNIEXPORT jstring JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeCpuInfo(JNIEnv *env, jclass) {
+    char buf[1024];
+    const int32_t n = fa_cpu_info(buf, (int32_t)sizeof buf - 1);
+    buf[n > 0 ? n : 0] = 0;
+    return env->NewStringUTF(buf);
+}
+
 JNIEXPORT jlong JNICALL Java_org_fcitx_fcitx5_android_funasr_FunAsr_nativeOpen(
     JNIEnv *env, jclass, jstring backend_dir, jstring encoder, jstring llm, jint threads, jlong cpu_mask, jint flags) {
     std::string dir = to_utf8(env, backend_dir), enc = to_utf8(env, encoder), lm = to_utf8(env, llm);

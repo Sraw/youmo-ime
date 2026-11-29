@@ -9,6 +9,7 @@ import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.view.Display
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,6 +40,46 @@ class DeviceInfoTest {
             }
             val report = DeviceInfo.get(page)
             assertTrue(report, "Window width: 400 dp, keyboard landscape: true" in report)
+        }
+    }
+
+    // the exported log says which packs and voice a tester has (their startup line is often gone), never what was typed
+    @Test
+    fun theHeaderNamesThePacksTheVoiceAndItsSettings() {
+        val section = DeviceInfo.voiceSection(
+            { "text text v1 (format 1), voice fun v1 (format 2)" }, { "fun" }, { "endMark=Auto" }, { "hwcaps=asimddp variant=not loaded yet" },
+        )
+        assertEquals(
+            "--------- Packs & Voice\nPacks: text text v1 (format 1), voice fun v1 (format 2)\nVoice engine: enhanced (fun)\n" +
+                "Voice settings: endMark=Auto\nVoice CPU: hwcaps=asimddp variant=not loaded yet\n",
+            section,
+        )
+        assertTrue(DeviceInfo.voiceSection({ "" }, { "xasr" }, { "" }, { "" }).contains("Voice engine: base (xasr)\n"))
+        assertTrue(DeviceInfo.voiceSection({ "" }, { null }, { "" }, { "" }).contains("Voice engine: none\n"))
+        // a part failing to read is said so, the log still exported
+        val broken = DeviceInfo.voiceSection({ error("no shelf") }, { null }, { "endMark=Auto" }, { "" })
+        assertTrue(broken, "Packs: unreadable (IllegalStateException)\n" in broken && "Voice settings: endMark=Auto" in broken)
+    }
+
+    @Test
+    fun theCpusFeaturesAreThoseTheVariantsAreChosenBy() {
+        // an 8 Gen 3's first line as its kernel writes it, cut short: SVE2 and i8mm, no SME
+        val gen3 = "processor\t: 0\nBogoMIPS\t: 38.40\nFeatures\t: fp asimd aes pmull fphp asimdhp asimddp sve i8mm bf16 sve2 svei8mm\n" +
+            "processor\t: 1\nFeatures\t: fp\n"
+        assertEquals("asimddp,fphp,asimdhp,i8mm,bf16,sve,sve2", DeviceInfo.hwcaps(gen3))
+        assertEquals("unknown", DeviceInfo.hwcaps("processor\t: 0\n"))
+    }
+
+    @Test
+    fun theWholeHeaderHasTheSection() {
+        Robolectric.buildActivity(Activity::class.java).setup().use { controller ->
+            val activity = controller.get()
+            val page = object : ContextWrapper(activity) {
+                @Suppress("DEPRECATION")
+                override fun getDisplay(): Display = activity.windowManager.defaultDisplay
+            }
+            val report = DeviceInfo.get(page)
+            assertTrue(report, "--------- Packs & Voice\nPacks: " in report && "\nVoice settings: " in report)
         }
     }
 }

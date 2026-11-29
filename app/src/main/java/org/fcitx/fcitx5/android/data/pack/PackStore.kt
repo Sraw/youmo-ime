@@ -61,7 +61,7 @@ object PackStore {
             opened ?: PackShelf(root, trustedKeys(), requirements(), support = DeviceEngineSupport.of(appContext)).also {
                 // leftovers deleted afterwards on their own thread, so a main-thread wait is the load alone
                 it.load(tidy = false)
-                Timber.i("packs: %s", PackKind.entries.joinToString { k -> "${k.id} ${describe(it.status(k))}" })
+                Timber.i("packs: %s", summary(it::status))
                 opened = it
                 // not after an import: it would delete the generation the old host may read till [changed] restarts it
                 thread(name = "packs-tidy") { tidyAtStart(it) }
@@ -276,6 +276,9 @@ object PackStore {
     )
 
     // for the log: no paths, no user names
+    /** Each kind's pack as the log says it: the startup line and the exported log's header. */
+    fun summary(status: (PackKind) -> PackStatus = ::status) = PackKind.entries.joinToString { k -> "${k.id} ${describe(status(k))}" }
+
     private fun describe(status: PackStatus) = when (status) {
         PackStatus.Missing -> "missing"
         is PackStatus.Ready -> "${status.manifest.engine} v${status.manifest.version} (format ${status.manifest.format})"

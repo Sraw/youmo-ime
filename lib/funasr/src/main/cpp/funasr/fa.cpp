@@ -193,6 +193,51 @@ int32_t block(fa_ctx *c, const float *pcm, int32_t n, const std::string &prefix,
 
 extern "C" {
 
+int32_t fa_cpu_info(char *out, int32_t out_cap) {
+    std::string s = "hwcaps=";
+#if defined(__aarch64__) && defined(__linux__)
+    const unsigned long hw = getauxval(AT_HWCAP), hw2 = getauxval(AT_HWCAP2);
+    // the kernel's bit numbers (asm/hwcap.h), spelled out: an older NDK's header lacks the newer ones
+    const struct { unsigned long word, bit; const char *name; } caps[] = {
+        {hw, 1UL << 20, "asimddp"}, {hw, 1UL << 9, "fphp"}, {hw, 1UL << 10, "asimdhp"}, {hw2, 1UL << 13, "i8mm"},
+        {hw2, 1UL << 14, "bf16"}, {hw, 1UL << 22, "sve"}, {hw2, 1UL << 1, "sve2"}, {hw2, 1UL << 23, "sme"},
+        {hw2, 1UL << 37, "sme2"},
+    };
+    bool first = true;
+    for (const auto &c : caps)
+        if (c.word & c.bit) {
+            s += first ? "" : ",";
+            s += c.name;
+            first = false;
+        }
+#else
+    s += "n/a";
+#endif
+    ggml_backend_dev_t dev = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU);
+    if (!dev) {
+        s += " variant=none";
+    } else {
+        auto get = cpu_proc<ggml_backend_get_features_t>(dev, "ggml_backend_get_features");
+        Dl_info info;
+        const char *lib = get && dladdr((void *)get, &info) && info.dli_fname ? info.dli_fname : "builtin";
+        const char *slash = strrchr(lib, '/');
+        s += " variant=";
+        s += slash ? slash + 1 : lib;
+        s += " features=";
+        bool any = false;
+        for (auto *f = get ? get(ggml_backend_dev_backend_reg(dev)) : nullptr; f && f->name; f++) {
+            s += any ? "," : "";
+            s += f->name;
+            if (strcmp(f->value, "1")) s += std::string("=") + f->value;
+            any = true;
+        }
+        ggml_backend_buffer_type_t rb = fa::repack_buft(dev);
+        s += " repack=";
+        s += rb ? ggml_backend_buft_name(rb) : "none";
+    }
+    return put(s, out, out_cap);
+}
+
 uint32_t fa_cpu_missing(void) {
 #if defined(__aarch64__) && defined(__linux__)
     unsigned long hw = getauxval(AT_HWCAP);

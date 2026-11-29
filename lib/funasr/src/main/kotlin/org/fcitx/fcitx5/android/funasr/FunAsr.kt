@@ -103,6 +103,9 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
         /** fa.h's FA_CPU_* bits this CPU lacks; 0: it runs here. */
         fun cpuMissing(): Int = nativeCpuMissing()
 
+        /** fa.h's fa_cpu_info: the CPU's features and, once [open] loaded it, the CPU backend's variant; names only. */
+        fun cpuInfo(): String = nativeCpuInfo()
+
         /** [backendDir]: the app's native library directory; [cpuMask] 0: any core. Throws [IllegalStateException] saying why it failed. */
         @Suppress("LongParameterList") // fa_open's own
         fun open(backendDir: String, encoder: String, llm: String, threads: Int, cpuMask: Long, flags: Int): FunAsr =
@@ -110,6 +113,9 @@ class FunAsr private constructor(@Volatile private var ptr: Long) : AutoCloseabl
 
         @JvmStatic
         private external fun nativeCpuMissing(): Int
+
+        @JvmStatic
+        private external fun nativeCpuInfo(): String
 
         @JvmStatic
         @Suppress("LongParameterList")

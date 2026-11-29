@@ -209,6 +209,28 @@ class VoiceQuietTest {
     }
 
     @Test
+    fun theSummaryCountsEachSegmentsLastJudgementAndNoText() {
+        val quiet = VoiceQuiet()
+        // 10 soft windows of room, 20 loud and voiced, 20 loud and not voiced (a noise), 20 soft and not voiced
+        quiet.feed(db(-66.0), 10)
+        quiet.feed(db(-40.0), 20, voiced = true)
+        quiet.feed(db(-40.0), 20)
+        quiet.feed(db(-58.0), 20)
+        val voiced = 10L * 512 to 30L * 512
+        // live text judged as it grows, then closed: one segment, its close's reason
+        assertTrue(quiet.keeps("我", voiced.first, 12L * 512))
+        assertTrue(quiet.keeps("我们走吧", voiced.first, voiced.second))
+        // a loud noise's text, judged unvoiced, then its live text read again as the room's phrase: the last stands
+        assertFalse(quiet.keeps("牛奶", 30L * 512, 50L * 512))
+        assertFalse(quiet.keeps("I'm sorry.", 30L * 512, 50L * 512 + 1))
+        assertTrue(quiet.keeps("走吧", 50L * 512, 70L * 512))
+        // what showed nothing is no segment
+        quiet.keeps("", 0, 512)
+        val line = quiet.summary()
+        assertEquals("windows=70 sound=67 speechWindows=20 floor=-66 loud3=-40.0 segments=3 voiced=1 soft=1 blind=0 unvoiced=0 latin=1 no_level=0", line)
+    }
+
+    @Test
     fun latinShortIsWhatTheRoomIsWrittenAs() {
         assertTrue(VoiceQuiet.latinShort("I'm sorry."))
         assertTrue(VoiceQuiet.latinShort("H"))
