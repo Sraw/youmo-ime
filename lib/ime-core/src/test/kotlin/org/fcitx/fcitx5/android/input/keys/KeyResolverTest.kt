@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.keyboard.KeySwipe
 import org.fcitx.fcitx5.android.input.scene.SceneData
+import org.fcitx.fcitx5.android.input.scene.SceneMarks
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
@@ -371,11 +372,14 @@ class KeyResolverTest {
             .with("full/x", up = false, cmd(KeyCommand.Cut, null))
             .with(SwipeSlots.functionKey("backspace"), up = true, cmd(KeyCommand.Clear, "清空"))
         val r = resolver("qwerty", Form.Full, slots = slots)
-        val named = KeyState(commandTexts = mapOf(KeyCommand.Copy to "复制", KeyCommand.Paste to "粘贴", KeyCommand.Cut to "剪切"))
+        val named = KeyState(commandTexts = mapOf(KeyCommand.Copy to "复制", KeyCommand.Paste to "粘贴", KeyCommand.Cut to "剪切", KeyCommand.Clear to "清除"))
         assertEquals(MarkContent.Text("拷", sign = MarkContent.Icon("content-copy")), r.resolve(KeyId.of("full/c"), named).downMark)
         assertEquals("two as seen and 「…」, one and 「…」 where that has no room, then the command's icon",
             MarkContent.Text("粘过…", "粘…", MarkContent.Icon("content-paste")), r.resolve(KeyId.of("full/v"), named).downMark)
         assertEquals("no label: the short name", MarkContent.Text("剪切", sign = MarkContent.Icon("content-cut")), r.resolve(KeyId.of("full/x"), named).downMark)
-        assertEquals("known with no name too", MarkContent.Text("清空", "清…", MarkContent.Icon("delete-sweep")), r.marks(KeyState()).shortcuts["fn/backspace:up"])
+        assertEquals("a function key's too", MarkContent.Text("清空", "清…", MarkContent.Icon("delete-sweep")), r.marks(named).shortcuts["fn/backspace:up"])
+        val stroke = resolver("qwerty", Form.Full, slots = slots.with("full/c", up = false, cmd(KeyCommand.StrokePie, "撇")))
+        assertEquals("a command this language doesn't name: its icon, label or not", MarkContent.Icon(SceneMarks.icon(KeyCommand.StrokePie)), stroke.resolve(KeyId.of("full/c"), named).downMark)
+        assertEquals("named, the label", MarkContent.Text("撇", sign = MarkContent.Icon(SceneMarks.icon(KeyCommand.StrokePie))), stroke.resolve(KeyId.of("full/c"), KeyState(commandTexts = mapOf(KeyCommand.StrokePie to "撇"))).downMark)
     }
 }

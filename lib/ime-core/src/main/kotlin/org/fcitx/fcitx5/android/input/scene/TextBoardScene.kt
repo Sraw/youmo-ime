@@ -150,8 +150,9 @@ object SceneMarks {
     fun of(slot: SwipeSlot, commandTexts: Map<KeyCommand, String>, now: () -> Calendar): MarkContent? {
         if (slot !is SwipeSlot.Command || !slot.asText) return content(slot.shortcut, now)
         val icon = MarkContent.Icon(icon(slot.command))
-        slot.label?.let { return MarkContent.Text(KeyMarkText.of(it), KeyMarkText.shorter(it), sign = icon) }
-        return commandTexts[slot.command]?.takeIf { it.isNotEmpty() }?.let { MarkContent.Text(it, sign = icon) } ?: icon
+        // a command this language doesn't name (English's strokes) can't be ticked here, so its icon, the label kept for another
+        val name = commandTexts[slot.command]?.takeIf { it.isNotEmpty() } ?: return icon
+        return slot.label?.let { MarkContent.Text(KeyMarkText.of(it), KeyMarkText.shorter(it), sign = icon) } ?: MarkContent.Text(name, sign = icon)
     }
 
     /** SlotDefaults.icon's names; the app draws each name's drawable. */

@@ -299,6 +299,7 @@ class SwipeSlotsTest {
         val s = SwipeSlots.Default.with("full/c", up = false, Command(KeyCommand.Copy, asText = true, label = "拷"))
         assertEquals(Command(KeyCommand.Copy, asText = true, label = "拷"), s.flipped(listOf("full/c")).resolve("full/c", up = true))
         val all = s.flippedAll(emptyList())
+        assertEquals(Command(KeyCommand.Copy, asText = true, label = "拷"), all.resolve("full/c", up = true))
         assertEquals(all, SwipeSlots.parse(all.serialize()))
         assertEquals("unticked: no label kept", SwipeSlots.Default, s.with("full/c", up = false, copy))
         assertTrue("a preset's command with a label is a setting", s.isSet("full/c", up = false))
