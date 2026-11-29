@@ -9,6 +9,7 @@ import androidx.annotation.StringRes
 import androidx.preference.PreferenceScreen
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.ui.main.AboutFragment
+import org.fcitx.fcitx5.android.ui.main.IntroListFragment
 import org.fcitx.fcitx5.android.ui.main.DeveloperFragment
 import org.fcitx.fcitx5.android.ui.main.settings.AddressSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.CommonWordsFragment
@@ -128,6 +129,7 @@ object SettingsPages {
         SettingsRoute.Index::class.java to Source.Index,
         SettingsRoute.Developer::class.java to Source.Hand(SettingsRoute.Developer, R.string.developer, DeveloperFragment, demoted = true),
         SettingsRoute.About::class.java to Source.Hand(SettingsRoute.About, R.string.about, AboutFragment),
+        SettingsRoute.Intros::class.java to Source.Hand(SettingsRoute.Intros, R.string.version_intros, IntroListFragment, under = listOf(R.string.about)),
         SettingsRoute.License::class.java to Source.NotSearched("the libraries' licenses, a list of their names; its row is on 关于"),
         SettingsRoute.Search::class.java to Source.NotSearched("the search itself"),
     )

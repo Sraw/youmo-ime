@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.databinding.FragmentSetupBinding
@@ -55,11 +56,16 @@ class SetupFragment : Fragment() {
     // called on window focus changed
     fun sync() {
         val done = page.isDone()
+        val ctx = requireContext()
+        // nothing to select before it is enabled: said on the button rather than a picker without it
+        val blocked = page == SetupPage.Select && !SetupPage.Enable.isDone()
         with(binding) {
-            hintText.text = page.getHintText(requireContext())
+            hintText.text = page.getHintText(ctx)
             actionButton.visibility = if (done) View.GONE else View.VISIBLE
-            actionButton.text = page.getButtonText(requireContext())
-            actionButton.setOnClickListener { page.getButtonAction(requireContext()) }
+            actionButton.isEnabled = !blocked
+            actionButton.text = if (blocked) ctx.getString(R.string.guide_enable_first, ctx.getString(R.string.app_name)) else page.getButtonText(ctx)
+            actionButton.setOnClickListener { page.getButtonAction(ctx) }
+            doneText.setText(if (page == SetupPage.Enable) R.string.guide_enabled else R.string.guide_selected)
             // the icon sits where the button is: left visible it covered the button's text
             doneIcon.visibility = if (done) View.VISIBLE else View.GONE
             doneText.visibility = if (done) View.VISIBLE else View.GONE
@@ -70,6 +76,8 @@ class SetupFragment : Fragment() {
 
     companion object {
         const val PAGE = "page"
+
+        fun of(page: SetupPage) = SetupFragment().apply { arguments = Bundle().apply { putSerializable(PAGE, page) } }
     }
 
 }

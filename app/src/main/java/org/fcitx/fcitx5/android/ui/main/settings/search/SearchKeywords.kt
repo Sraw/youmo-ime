@@ -55,6 +55,7 @@ object SearchKeywords {
         listOf("value:keyboard_style_portrait_list=1", "value:keyboard_style_landscape_list=1") to R.array.kw_split,
         listOf("pref:CandidateReading") to R.array.kw_candidate_reading,
         listOf("pref:hardware_switch_shortcuts") to R.array.kw_hardware_shortcuts,
+        listOf("page:Intros") to R.array.kw_version_intros,
     )
 
     fun of(context: Context): Map<String, List<String>> = buildMap<String, List<String>> {

@@ -48,6 +48,9 @@ class AboutFragment : PaddingPreferenceFragment() {
             addCategory(R.string.version) {
                 isIconSpaceReserved = false
                 addPreference(R.string.current_version, Const.versionName, key = VERSION_KEY)
+                addPreference(R.string.version_intros, R.string.version_intros_summary, key = INTROS_KEY) {
+                    navigateWithAnim(SettingsRoute.Intros)
+                }
                 val commitPage = commitUrl(Const.githubRepo, BuildConfig.BUILD_GIT_HASH)
                 addPreference(
                     R.string.build_git_hash, BuildConfig.BUILD_GIT_HASH, key = COMMIT_KEY,
@@ -72,6 +75,7 @@ class AboutFragment : PaddingPreferenceFragment() {
         private const val SOURCE_KEY = "source_code"
         private const val LICENSE_KEY = "license"
         private const val VERSION_KEY = "current_version"
+        private const val INTROS_KEY = "version_intros"
         private const val COMMIT_KEY = "build_git_hash"
         private const val BUILT_KEY = "build_time"
         private const val DATA_KEY = "engine_data"
@@ -83,6 +87,7 @@ class AboutFragment : PaddingPreferenceFragment() {
             R.string.source_code to SOURCE_KEY,
             R.string.license to LICENSE_KEY,
             R.string.current_version to VERSION_KEY,
+            R.string.version_intros to INTROS_KEY,
             R.string.build_git_hash to COMMIT_KEY,
             R.string.build_time to BUILT_KEY,
             R.string.engine_data to DATA_KEY,

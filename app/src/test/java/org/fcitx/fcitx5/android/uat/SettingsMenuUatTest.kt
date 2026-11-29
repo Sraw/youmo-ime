@@ -38,6 +38,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.fcitx.fcitx5.android.ui.main.settings.search.SettingsIndexModel
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeListAdapter
+import org.fcitx.fcitx5.android.ui.guide.IntroPages
 import org.fcitx.fcitx5.android.ui.setup.SetupActivity
 import org.fcitx.fcitx5.android.utils.Const
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
@@ -545,6 +546,12 @@ class SettingsMenuUatTest {
         shadowOf(imm).setEnabledInputMethodInfoList(listOf(ours))
         android.provider.Settings.Secure.putString(context.contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD, InputMethodUtil.componentName)
         SetupActivity.skipped = false
+        // the guide and the intros done: else they open first
+        val internal = AppPrefs.getInstance().internal
+        val pending = internal.guidePending.getValue()
+        val seen = internal.introSeen.getValue()
+        internal.guidePending.setValue(false)
+        internal.introSeen.setValue(IntroPages.newest)
         try {
             st.activity
             val next = shadowOf(st.activity).nextStartedActivity
@@ -553,6 +560,8 @@ class SettingsMenuUatTest {
         } finally {
             shadowOf(imm).setEnabledInputMethodInfoList(emptyList())
             android.provider.Settings.Secure.putString(context.contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD, null)
+            internal.guidePending.setValue(pending)
+            internal.introSeen.setValue(seen)
         }
     }
 }

@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.guide
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.CANGJIE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ENGLISH
@@ -106,6 +107,7 @@ class GuideFeatureTest {
     }
 
     @Test
+    @Uat("GD-12")
     fun anIntroKeepsOnlyItsPagesForTheUser() {
         val intro = Intro("0.7.0", listOf(GuidePage("long_phrase"), GuidePage("sp_chaizi", SHUANGPIN_CHAIZI)))
         assertEquals(listOf("long_phrase"), intro.shownTo(Uses(listOf(WUBI))).pages.map { it.id })

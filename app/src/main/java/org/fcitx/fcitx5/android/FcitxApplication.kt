@@ -28,7 +28,9 @@ import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.importedUserDataMarker
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.guide.GuideState
 import org.fcitx.fcitx5.android.host.ConfigHome
+import org.fcitx.fcitx5.android.ui.guide.IntroPages
 import org.fcitx.fcitx5.android.ui.main.LogActivity
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.Locales
@@ -153,6 +155,8 @@ class FcitxApplication : Application() {
         afterImport(AppPrefs.getInstance(), isDirectBootMode) { importedUserDataMarker(this) }
         // a restored 0.4 backup brings it back, gone at the restart after
         if (!isDirectBootMode) AppPrefs.getInstance().dropRetired()
+        // before the packs are read and any host starts, which writes first_run
+        judgeGuide(AppPrefs.getInstance(), isDirectBootMode, filesDir.resolve("engine"), createDeviceProtectedStorageContext().filesDir.resolve("packs"))
         AppPrefs.getInstance().internal.pid.apply {
             val currentPid = Process.myPid()
             lastPid = getValue()
@@ -210,6 +214,19 @@ class FcitxApplication : Application() {
             val imported = marker().takeIf { it.exists() } ?: return
             prefs.afterImport()
             imported.delete()
+        }
+
+        /** Once an install: a new one is given the full guide, an upgrade every version intro ([GuideState.classify]). */
+        internal fun judgeGuide(prefs: AppPrefs, directBoot: Boolean, engineDir: File, packsDir: File, newest: String = IntroPages.newest) {
+            // the credential-encrypted prefs cannot be read before the first unlock
+            if (directBoot) return
+            val internal = prefs.internal
+            if (internal.introSeen.sharedPreferences.contains(internal.introSeen.key)) return
+            val firstRun = internal.firstRun.takeIf { it.sharedPreferences.contains(it.key) }?.getValue()
+            val had = GuideState.hadData(firstRun, engineDir.exists(), packsDir.list().orEmpty().isNotEmpty())
+            val state = GuideState.classify(had, newest)
+            internal.guidePending.setValue(state.guidePending)
+            internal.introSeen.setValue(state.introSeen.orEmpty())
         }
 
         private const val MAX_STACKTRACE_SIZE = 128000

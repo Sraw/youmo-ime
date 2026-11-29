@@ -23,10 +23,11 @@ object AppUtil {
         }
     }
 
-    private fun launchMainToDest(context: Context, route: SettingsRoute) {
+    private fun launchMainToDest(context: Context, route: SettingsRoute, packGate: Boolean = false) {
         context.startActivity<MainActivity> {
             action = Intent.ACTION_RUN
             putExtra(MainActivity.EXTRA_SETTINGS_ROUTE, route)
+            if (packGate) putExtra(MainActivity.EXTRA_PACK_GATE, true)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
         }
     }
@@ -39,8 +40,9 @@ object AppUtil {
         else -> false
     }
 
-    fun launchMainToPacks(context: Context) =
-        launchMainToDest(context, SettingsRoute.Packs)
+    /** [packGate]: from the keyboard's 需要导入文字包, which takes an unfinished guide to its pack page; the microphone's is not. */
+    fun launchMainToPacks(context: Context, packGate: Boolean = false) =
+        launchMainToDest(context, SettingsRoute.Packs, packGate)
 
     fun launchMainToKeyboard(context: Context) =
         launchMainToDest(context, SettingsRoute.Keys)

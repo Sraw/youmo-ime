@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.guide
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.WUBI
@@ -39,6 +40,7 @@ class GuidePolicyTest {
     ) = GuidePolicy.decide(state, enabled, selected, skipped, shown, entry, guide)
 
     @Test
+    @Uat("GD-10", "GD-11")
     fun eachEntry() = assertRows(
         "the pack gate goes to the guide's pack page, though skipped in this process" to {
             assertEquals(Decision.Full("pack"), decide(fresh, Entry.PACK_GATE))
@@ -75,6 +77,7 @@ class GuidePolicyTest {
     )
 
     @Test
+    @Uat("GD-10")
     fun leftByBackOnTheFirstPageFromThePackGateItIsNotShownAgain() {
         assertEquals(Decision.Full("pack"), decide(fresh, Entry.PACK_GATE))
         // the entry used once: the next resume is the launcher's, and back skipped it in this process
@@ -100,6 +103,7 @@ class GuidePolicyTest {
     }
 
     @Test
+    @Uat("GD-06", "GD-07")
     fun goingOnWhereItWasLeft() = assertRows(
         "the page left on, or the first system step not done, whichever is first" to {
             assertEquals("ims", GuidePolicy.startAt("ims", enabled = true, selected = true, guide))
@@ -132,6 +136,7 @@ class GuidePolicyTest {
     }
 
     @Test
+    @Uat("GD-13")
     fun neverAgain() {
         val never = upgraded.copy(introNever = true)
         assertEquals(Decision.None(), decide(never))

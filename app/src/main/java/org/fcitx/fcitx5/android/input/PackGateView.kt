@@ -70,7 +70,7 @@ class PackGateView(context: Context, theme: Theme, status: PackStatus) : LinearL
         }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(BUTTON_GAP) })
         contentDescription = message
         isClickable = true
-        setOnClickListener { AppUtil.launchMainToPacks(context) }
+        setOnClickListener { AppUtil.launchMainToPacks(context, packGate = true) }
     }
 
     // every touch on it is its own: none reaches the keys under it

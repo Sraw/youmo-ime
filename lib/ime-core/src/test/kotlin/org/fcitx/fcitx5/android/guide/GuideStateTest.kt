@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.guide
 
+import org.fcitx.fcitx5.android.Uat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -20,6 +21,7 @@ class GuideStateTest {
     }
 
     @Test
+    @Uat("GD-15")
     fun clearedDataIsANewInstall() {
         // pm clear leaves no prefs, no engine directory, no packs
         assertFalse(GuideState.hadData(firstRun = null, engineDir = false, packs = false))

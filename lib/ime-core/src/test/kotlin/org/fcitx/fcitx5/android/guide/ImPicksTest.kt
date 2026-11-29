@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.guide
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.CANGJIE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ENGLISH
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ERBI
@@ -13,8 +14,10 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.STROKE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.WUBI
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.WUBI_PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZIRANMA
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -34,6 +37,7 @@ class ImPicksTest {
     }
 
     @Test
+    @Uat("GD-03")
     fun takenAsTheyAreNothingIsWritten() {
         val picks = ImPicks.of(fresh)
         assertEquals(listOf(PINYIN), picks.ims)
@@ -48,6 +52,7 @@ class ImPicksTest {
     }
 
     @Test
+    @Uat("GD-02")
     fun numberedInTheOrderTickedAndMovedUpWhenOneIsTakenOff() {
         val picks = ImPicks(emptyList(), ImKeyboard.FULL, EngineSettings.XIAOHE).toggle(SHUANGPIN).toggle(WUBI).toggle(STROKE)
         assertEquals(listOf(1, 2, 3), listOf(SHUANGPIN, WUBI, STROKE).map(picks::number))
@@ -57,6 +62,7 @@ class ImPicksTest {
     }
 
     @Test
+    @Uat("GD-04")
     fun noneTickedChangesNothing() {
         val none = ImPicks.of(fresh).toggle(PINYIN).copy(keyboard = ImKeyboard.NINE_KEYS)
         assertEquals(emptyList<String>(), none.ims)
@@ -64,6 +70,7 @@ class ImPicksTest {
     }
 
     @Test
+    @Uat("GD-02")
     fun thoseThisPageDoesNotListStayInTheirOrderAfter() {
         val now = ImPicks.Now(listOf(ENGLISH, PINYIN, "keyboard-other", WUBI), ImKeyboard.FULL, EngineSettings.XIAOHE)
         val picks = ImPicks.of(now).toggle(SHUANGPIN)
@@ -81,6 +88,7 @@ class ImPicksTest {
     }
 
     @Test
+    @Uat("GD-03")
     fun onlyTheSchemeOrOnlyTheKeyboardWhenOnlyItChanged() {
         assertEquals(ImPicks.Change(null, ImKeyboard.NINE_KEYS, null), ImPicks.after(fresh, ImPicks.of(fresh).copy(keyboard = ImKeyboard.NINE_KEYS)))
         val sp = ImPicks.Now(listOf(SHUANGPIN, ENGLISH), ImKeyboard.FULL, EngineSettings.XIAOHE)
@@ -92,5 +100,21 @@ class ImPicksTest {
         // pinyin's keyboard changed, then pinyin taken off for 五笔
         val picks = ImPicks.of(fresh).copy(keyboard = ImKeyboard.NINE_KEYS, scheme = EngineSettings.MS).toggle(PINYIN).toggle(WUBI)
         assertEquals(ImPicks.Change(listOf(WUBI, ENGLISH), null, null), ImPicks.after(fresh, picks))
+    }
+
+    @Test
+    fun theFeaturePagesAreForWhatIsTickedOrWithNoneForWhatIsKept() {
+        val chosen = ImKeyboards.Chosen()
+        val sp = ImPicks.of(fresh).toggle(PINYIN).toggle(SHUANGPIN).copy(scheme = EngineSettings.LUAN17)
+        assertEquals(Uses(listOf(SHUANGPIN), chosen, ShuangpinScheme.LUAN17), sp.uses(fresh, chosen))
+        val nine = ImPicks.of(fresh).copy(keyboard = ImKeyboard.NINE_KEYS)
+        assertEquals(ImKeyboard.NINE_KEYS, nine.uses(fresh, chosen).chosen.pinyin)
+        // none ticked: nothing is written, so the keyboard and the list kept
+        val none = nine.toggle(PINYIN)
+        assertEquals(Uses(listOf(PINYIN, ENGLISH), chosen, ShuangpinScheme.XIAOHE), none.uses(fresh, chosen))
+        // a layout of the user's shown, not chosen anew
+        val custom = chosen.copy(pinyin = ImKeyboard.CUSTOM)
+        assertEquals(custom, ImPicks.of(fresh.copy(keyboard = ImKeyboard.CUSTOM)).uses(fresh, custom).chosen)
+        assertEquals(ShuangpinScheme.XIAOHE, fresh.copy(scheme = "Gone").uses(chosen).scheme)
     }
 }
