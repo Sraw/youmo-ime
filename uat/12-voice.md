@@ -444,7 +444,7 @@
 - **前提**：B0-语音（两种语音包都一样）。
 - **操作**：按住空格说"这个东西可能有两三种可能吧"，松开；删光，说"可能可能可能是这样"。
 - **预期**：第一次两个「可能」都在；第二次紧挨着的重复删掉，只剩一个「可能」。「嗯」「啊」这类声音再说一遍照样删。
-- **JVM**：ime-core `VoicePolishTest.aWordSaidAgainApartIsKeptAStutterStillGoes`（20 个字以内说过、中间隔着不是声音的字的保留，前一遍被删了也保留；叠词「妈妈」、A不A「喜欢不喜欢」保留；紧挨着的、两份并排里的、中间只隔「嗯」的、声音、超过 20 个字的照删；第一次出现在上一个窗口里也认得）；`VoicePolishRepeatTest.aSentenceSaidAgainAfterAStopOrAPauseIsKept`、`.aSentenceSaidAgainAfterASegmentsEndIsKept`（整句说两遍、三遍都留，整理模型删了整句、其中几个字或跨过句号的几个字（v4 只删第二个「信」）都留，句里有数字、英文的也留，长篇后面的也留，中途重新开始一句（restart）前的分段也算：增强包靠两句之间的句号、问号、叹号或块间停顿，基础包靠识别的分段（停顿超过 1.2 s，或一段太长被切开）；切块处句号后又出现的半个词、停一下再说但后面还有话的「我们……我们去吧」、同一段里连说两遍的照删）、`.aSentenceSaidAgainIsNotLostWhileItIsSaid`（第二遍边说边出字时，12 个字、20 个字的句子，删第一遍或第二遍，两种语音包，两遍都不先定下删掉、不先打出缺字的半句）；`ime-eval voice-post --source tagged --guard off|on` 量整个守卫（F2-1000：增强包 blk12 写法 CER 14.30 → 13.92%，基础包 14.15 → 13.67%）。设备上手工跑。
+- **JVM**：ime-core `VoicePolishTest.aWordSaidAgainApartIsKeptAStutterStillGoes`（20 个字以内说过、中间隔着不是声音的字的保留，前一遍被删了也保留；叠词「妈妈」、A不A「喜欢不喜欢」保留；紧挨着的、两份并排里的、中间只隔「嗯」的、声音、超过 20 个字的照删；第一次出现在上一个窗口里也认得）；`VoicePolishRepeatTest.aSentenceSaidAgainAfterAStopOrAPauseIsKept`、`.aSentenceSaidAgainAfterASegmentsEndIsKept`（整句说两遍、三遍都留，整理模型删了整句、其中几个字或跨过句号的几个字（v4 只删第二个「信」）都留，句里有数字、英文的也留，长篇后面的也留，中途重新开始一句（restart）前的分段也算：增强包靠两句之间的句号、问号、叹号或块间停顿，基础包靠识别的分段（停顿超过 1.2 s，或一段太长被切开）；切块处句号后又出现的半个词、停一下再说但后面还有话的「我们……我们去吧」、同一段里连说两遍的照删）、`.aSentenceSaidAgainIsNotLostWhileItIsSaid`（第二遍边说边出字时，12 个字、20 个字的句子，删第一遍或第二遍、整遍删或边说边删，基础包和增强包（每次出字末尾没有标点、带句号、逗号句号交替），两遍都不先定下删掉、不先打出缺字的半句，第二遍一结束就定下；超过 31 个字的句子照口吃规则，和没有这条规则时一样）；`ime-eval voice-post --source tagged --guard off|on` 量整个守卫（F2-1000：增强包 blk12 写法 CER 14.30 → 13.92%，基础包 14.15 → 13.67%）。设备上手工跑。
 
 ### VO-69 [P1] 增强语音包：识别没写句末标点时补上
 - **前提**：同 VO-60；**按键 → 语音句末句号** 先用默认「按输入框」，再改成「照说的保留」。
