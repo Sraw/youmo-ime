@@ -47,11 +47,11 @@ class DeviceInfoTest {
     @Test
     fun theHeaderNamesThePacksTheVoiceAndItsSettings() {
         val section = DeviceInfo.voiceSection(
-            { "text text v1 (format 1), voice fun v1 (format 2)" }, { "fun" }, { "endMark=Auto" }, { "hwcaps=asimddp variant=not loaded yet" },
+            { "text text v1 (format 1), voice fun v1 (format 2)" }, { "fun" }, { "endMark=Auto" }, { "hwcaps=asimddp variant=not opened in this process" },
         )
         assertEquals(
             "--------- Packs & Voice\nPacks: text text v1 (format 1), voice fun v1 (format 2)\nVoice engine: enhanced (fun)\n" +
-                "Voice settings: endMark=Auto\nVoice CPU: hwcaps=asimddp variant=not loaded yet\n",
+                "Voice settings: endMark=Auto\nVoice CPU: hwcaps=asimddp variant=not opened in this process\n",
             section,
         )
         assertTrue(DeviceInfo.voiceSection({ "" }, { "xasr" }, { "" }, { "" }).contains("Voice engine: base (xasr)\n"))
@@ -78,8 +78,8 @@ class DeviceInfoTest {
                 @Suppress("DEPRECATION")
                 override fun getDisplay(): Display = activity.windowManager.defaultDisplay
             }
-            val report = DeviceInfo.get(page)
-            assertTrue(report, "--------- Packs & Voice\nPacks: " in report && "\nVoice settings: " in report)
+            val report = DeviceInfo.get(page, packs = { "text missing, voice missing" }, engine = { null })
+            assertTrue(report, "--------- Packs & Voice\nPacks: text missing, voice missing\n" in report && "\nVoice settings: " in report)
         }
     }
 }

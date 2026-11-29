@@ -67,7 +67,10 @@ class VoiceQuiet {
      * (under [LOUD]); kept where there was no VAD.
      */
     @Synchronized
-    fun keeps(text: String, from: Long, to: Long): Boolean = why(text, from, to).also { if (text.isNotEmpty()) judged[from] = it }.kept
+    fun keeps(text: String, from: Long, to: Long): Boolean = why(text, from, to).also {
+        // a close that cleans to nothing typed nothing: its live text's judgement must not stand
+        if (text.isNotEmpty()) judged[from] = it else judged.remove(from)
+    }.kept
 
     private fun why(text: String, from: Long, to: Long): Why {
         val first = firstEndingAfter(from)

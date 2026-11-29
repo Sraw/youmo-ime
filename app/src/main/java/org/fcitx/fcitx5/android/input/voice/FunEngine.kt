@@ -48,7 +48,8 @@ object FunEngine {
     fun open(path: (String) -> String): FunAsr = FunAsr.open(
         appContext.applicationInfo.nativeLibraryDir, path(ENCODER), path(LLM), THREADS, cores(), FunAsr.REPACK_ENC or FunAsr.REPACK_LLM,
     ).also {
-        cpu = FunAsr.cpuInfo()
+        // a throw here would lose the model just opened, hundreds of MB native
+        cpu = runCatching { FunAsr.cpuInfo() }.getOrElse { "unreadable (${it.javaClass.simpleName})" }
         Timber.i("fun cpu: %s", cpu)
     }
 

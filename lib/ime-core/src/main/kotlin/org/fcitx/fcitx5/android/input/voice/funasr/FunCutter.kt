@@ -45,9 +45,9 @@ class FunBlock internal constructor(val from: Long) {
 
 /**
  * Cuts the talk as silero's odds come, a window at a time, in samples from the opening: speech of [FunConfig.minSpeechMs]
- * at [FunConfig.threshold] starts a segment [FunConfig.padMs] early, a [FunConfig.pauseMs] pause ends it; a part longer
- * than [FunConfig.partMs] is cut at its quietest window of the [FunConfig.softCutMs] before; a block ends after a
- * [FunConfig.blockPauseMs] pause, or before the segment that takes it past [FunConfig.blockMs].
+ * at [FunConfig.threshold] starts a segment [FunConfig.padMs] early, a [FunConfig.pauseMs] pause ends it [FunConfig.padMs]
+ * in; a part longer than [FunConfig.partMs] is cut at its quietest window of the [FunConfig.softCutMs] before; a block
+ * ends after a [FunConfig.blockPauseMs] pause in speech, or before the segment that takes it past [FunConfig.blockMs].
  */
 class FunCutter(
     private val config: FunConfig,
@@ -89,8 +89,9 @@ class FunCutter(
     /** The open part's speech has paused: it ends within [FunConfig.pauseMs] unless speech comes back. */
     val paused get() = silenceFrom != null
 
-    // where the segment before ended, in the open block or the last one
+    // where the segment before ended, in the open block or the last one, and where its speech did
     private var lastEnd: Long? = null
+    private var lastSpoke = 0L
     private var block: FunBlock? = null
 
     fun window(n: Int, prob: Float) {
@@ -118,7 +119,8 @@ class FunCutter(
         }
         val silent = silenceFrom
         if (silent != null && at - silent >= pause) {
-            endSegment(silent)
+            // the odds fall before a soft last syllable has: without the pad after, its tail was left out
+            endSegment(minOf(silent + pad, at), silent)
             return
         }
         val part = open!!
@@ -145,13 +147,14 @@ class FunCutter(
         open = FunPart(start, current).also { current.parts += it }
     }
 
-    private fun endSegment(end: Long) {
+    private fun endSegment(end: Long, spoke: Long = end) {
         val part = open!!
         open = null
         silenceFrom = null
         // a window of silence cut by the soft cut at its very end leaves an empty part
         part.to = maxOf(end, part.from)
         lastEnd = part.to
+        lastSpoke = maxOf(spoke, part.from)
         partEnded(part)
     }
 
@@ -159,7 +162,8 @@ class FunCutter(
         val current = block ?: return
         val end = lastEnd ?: return
         val from = speechFrom
-        if (at - end >= blockPause && (from == null || from - end >= blockPause)) closeBlock(current, end)
+        // the pause is the speaker's, not the pad's
+        if (at - lastSpoke >= blockPause && (from == null || from - lastSpoke >= blockPause)) closeBlock(current, end)
     }
 
     private fun closeBlock(current: FunBlock, end: Long) {

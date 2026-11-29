@@ -20,7 +20,12 @@ import java.io.File
 
 // Adapted from https://gist.github.com/hendrawd/01f215fd332d84793e600e7f82fc154b
 object DeviceInfo {
-    fun get(context: Context) = buildString {
+    // the packs read by default: a test passes its own, as the shelf's first read starts a tidy thread
+    fun get(
+        context: Context,
+        packs: () -> String = { PackStore.summary() },
+        engine: () -> String? = { VoiceEngine.engine() },
+    ) = buildString {
         appendLine("--------- Device Info")
         appendLine("OS Name: ${Build.DISPLAY}")
         appendLine("OS Version: ${System.getProperty("os.version")} (${Build.VERSION.INCREMENTAL})")
@@ -66,7 +71,7 @@ object DeviceInfo {
         appendLine("Commit Time: ${iso8601UTCDateTime(BuildConfig.BUILD_TIME)}")
         appendLine("Build Git Hash: ${BuildConfig.BUILD_GIT_HASH}")
         // the startup's `packs:` line is often gone from the buffer by the time a log is exported
-        append(voiceSection({ PackStore.summary() }, { VoiceEngine.engine() }, ::voiceSettings, ::cpu))
+        append(voiceSection(packs, engine, ::voiceSettings, ::cpu))
     }
 
     private fun voiceSettings(): String {
@@ -96,7 +101,7 @@ object DeviceInfo {
     }
 
     // the enhanced voice's CPU backend once it opened; before, the kernel's feature flags the variants are chosen by
-    private fun cpu(): String = FunEngine.cpu ?: "hwcaps=${hwcaps(File("/proc/cpuinfo").readText())} variant=not loaded yet"
+    private fun cpu(): String = FunEngine.cpu ?: "hwcaps=${hwcaps(File("/proc/cpuinfo").readText())} variant=not opened in this process"
 
     /** Of the CPU's features (the first Features line), those the CPU backend variants and their kernels tell apart. */
     @VisibleForTesting
