@@ -10,7 +10,8 @@ import java.util.Locale
 /**
  * Settings by every query word in title, [Entry.keywords], summary or page path, any case or width. A list choice
  * ([Kind.VALUE]) only by its own name (键盘高度 alone lists no heights). [rank]: exact title, title prefix, all words
- * in the title, in another name, the rest; then shorter title, then page order. [T]: what opening a result needs.
+ * in the title, in another name, the rest; then shorter title, a page before what else is named so, then page order.
+ * [T]: what opening a result needs.
  */
 class SettingsSearch<T>(entries: List<Entry<T>>) {
 
@@ -56,7 +57,7 @@ class SettingsSearch<T>(entries: List<Entry<T>>) {
         val whole = terms.joinToString(" ")
         return entries.asSequence()
             .mapNotNull { e -> rank(e, terms, whole)?.let { (tier, alias) -> Triple(e, tier, alias) } }
-            .sortedWith(compareBy({ it.second }, { it.first.length }, { it.first.order }))
+            .sortedWith(compareBy({ it.second }, { it.first.length }, { it.first.entry.kind != Kind.PAGE }, { it.first.order }))
             .take(limit)
             .map { (e, _, alias) -> Found(e.entry, alias?.let { a -> e.entry.keywords.first { norm(it) == a } }) }
             .toList()
