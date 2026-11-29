@@ -174,4 +174,9 @@
         <item>symbol column</item>
         <item>left column</item>
     </string-array>
+    <string-array name="kw_version_intros">
+        <item>new features</item>
+        <item>what\'s new</item>
+        <item>release notes</item>
+    </string-array>
 </resources>

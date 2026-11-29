@@ -1,113 +1,326 @@
 /*
  * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2021-2023 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
  */
 package org.fcitx.fcitx5.android.ui.setup
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.Button
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.pack.PackImports
+import org.fcitx.fcitx5.android.data.pack.PackStore
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.databinding.ActivitySetupBinding
-import org.fcitx.fcitx5.android.ui.setup.SetupPage.Companion.firstUndonePage
-import org.fcitx.fcitx5.android.ui.setup.SetupPage.Companion.isLastPage
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.guide.GuidePage
+import org.fcitx.fcitx5.android.guide.GuidePolicy
+import org.fcitx.fcitx5.android.guide.GuidePolicy.ENABLE
+import org.fcitx.fcitx5.android.guide.GuidePolicy.FEATURE
+import org.fcitx.fcitx5.android.guide.GuidePolicy.IMS
+import org.fcitx.fcitx5.android.guide.GuidePolicy.PACK
+import org.fcitx.fcitx5.android.guide.GuidePolicy.SELECT
+import org.fcitx.fcitx5.android.guide.GuidePolicy.WELCOME
+import org.fcitx.fcitx5.android.guide.Uses
+import org.fcitx.fcitx5.android.pack.PackKind
+import org.fcitx.fcitx5.android.pack.PackStatus
+import org.fcitx.fcitx5.android.ui.guide.IntroPages
+import org.fcitx.fcitx5.android.ui.main.MainActivity
+import org.fcitx.fcitx5.android.utils.InputMethodUtil
 
+/**
+ * The full guide, a version's intros (after the two system steps where they are not done), those two alone, or a version's
+ * intros opened from 关于. Its pages by [GuidePolicy]'s ids; what opens it, and where, MainActivity decides.
+ */
 class SetupActivity : AppCompatActivity() {
 
-    private lateinit var viewPager: ViewPager2
+    enum class Mode { GUIDE, INTRO, SYSTEM, VIEW }
 
-    private lateinit var skipButton: Button
-    private lateinit var prevButton: Button
-    private lateinit var nextButton: Button
+    private lateinit var binding: ActivitySetupBinding
+    private val model: GuideModel by viewModels()
+
+    private val mode: Mode get() = intent.getStringExtra(EXTRA_MODE)?.let { m -> Mode.entries.firstOrNull { it.name == m } } ?: Mode.SYSTEM
+
+    /** The pages shown, by id; the guide's feature pages follow what the input method page has ticked. */
+    @VisibleForTesting
+    internal var pages: List<String> = emptyList()
+        private set
+
+    private val adapter = Adapter()
+
+    private val internal get() = AppPrefs.getInstance().internal
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val binding = ActivitySetupBinding.inflate(layoutInflater)
+        binding = ActivitySetupBinding.inflate(layoutInflater)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
             val sysBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.root.setPadding(sysBars.left, sysBars.top, sysBars.right, sysBars.bottom)
             windowInsets
         }
         setContentView(binding.root)
-        // left by back as by skip: MainActivity, shown again, would bring it back at once
+        if (mode == Mode.GUIDE) model.read()
+        pages = initialPages()
+        // back is 上一步; on the first page it leaves, and nothing comes back in this process
         onBackPressedDispatcher.addCallback(this) {
-            skipped = true
-            finish()
+            if (current > 0) binding.viewpager.currentItem = current - 1 else leave()
         }
-        skipButton = binding.skipButton.apply {
-            text = getString(R.string.skip)
-            setOnClickListener {
-                skipped = true
-                finish()
-            }
-        }
-        prevButton = binding.prevButton.apply {
-            text = getString(R.string.prev)
-            setOnClickListener { viewPager.currentItem -= 1 }
-        }
-        nextButton = binding.nextButton.apply {
-            setOnClickListener {
-                if (viewPager.currentItem != SetupPage.entries.size - 1)
-                    viewPager.currentItem += 1
-                else finish()
-            }
-        }
-        viewPager = binding.viewpager.apply {
-            adapter = Adapter()
+        binding.prevButton.setOnClickListener { binding.viewpager.currentItem = current - 1 }
+        binding.skipButton.setOnClickListener { skip() }
+        binding.nextButton.setOnClickListener { next() }
+        binding.neverCheck.isChecked = internal.introNever.getValue()
+        binding.neverCheck.setOnCheckedChangeListener { _, checked -> internal.introNever.setValue(checked) }
+        binding.viewpager.apply {
+            adapter = this@SetupActivity.adapter
             registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-                override fun onPageSelected(position: Int) = updateButtons()
+                override fun onPageSelected(position: Int) = selected(position)
             })
         }
-        // skip to undone page
-        firstUndonePage()?.let { viewPager.currentItem = it.ordinal }
-        updateButtons()
+        // recreated or back from a process's death: the pager has its page
+        if (savedInstanceState == null) binding.viewpager.setCurrentItem(startAt(), false)
+        selected(current)
+        if (mode == Mode.GUIDE) {
+            lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    combine(model.read, model.picks) { _, _ -> guidePages() }.collect(::showPages)
+                }
+            }
+        }
+        updateBar()
     }
 
-    private fun updateButtons() {
-        val allDone = !SetupPage.hasUndonePage()
-        val isFirstPage = viewPager.currentItem == 0
-        val isLastPage = viewPager.currentItem.isLastPage()
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (mode == Mode.GUIDE) model.read()
+        showPages(initialPages())
+        binding.viewpager.setCurrentItem(startAt(), false)
+    }
 
-        prevButton.visibility = if (isFirstPage) View.GONE else View.VISIBLE
-        skipButton.visibility = if (allDone) View.GONE else View.VISIBLE
-        nextButton.text = getString(if (isLastPage) R.string.done else R.string.next)
-        nextButton.visibility = if (isLastPage && !allDone) View.GONE else View.VISIBLE
+    private val current get() = binding.viewpager.currentItem
+
+    private fun initialPages(): List<String> = when (mode) {
+        Mode.GUIDE -> guidePages()
+        Mode.INTRO -> (if (intent.getBooleanExtra(EXTRA_SYSTEM, false)) SYSTEM_PAGES else emptyList()) + extraPages()
+        Mode.SYSTEM -> SYSTEM_PAGES
+        Mode.VIEW -> IntroPages.INTROS.firstOrNull { it.first == intent.getStringExtra(EXTRA_VERSION) }?.second.orEmpty().map { FEATURE + it }
+    }
+
+    private fun extraPages(): List<String> = intent.getStringArrayExtra(EXTRA_PAGES).orEmpty().map { FEATURE + it }
+
+    private fun versionOf(id: String): String? {
+        if (mode != Mode.INTRO) return null
+        val at = extraPages().indexOf(id).takeIf { it >= 0 } ?: return null
+        return intent.getStringArrayExtra(EXTRA_VERSIONS)?.getOrNull(at)?.takeIf { it.isNotEmpty() }
+    }
+
+    private fun guidePages(): List<String> = GuidePolicy.SETUP + GuidePage.shownTo(IntroPages.guide(), uses()).map { FEATURE + it.id }
+
+    /** As ticked on the input method page; before it is read, a new install's pinyin. */
+    private fun uses(): Uses {
+        val chosen = AppPrefs.getInstance().keyboard.imKeyboards()
+        val now = (model.read.value as? GuideModel.Read.Done)?.now ?: return Uses(listOf(InputMethodCatalog.PINYIN), chosen)
+        return model.picks.value?.uses(now, chosen) ?: now.uses(chosen)
+    }
+
+    private fun showPages(shown: List<String>) {
+        if (shown == pages) return
+        val on = pages.getOrNull(current)
+        pages = shown
+        adapter.notifyDataSetChanged()
+        on?.let { binding.viewpager.setCurrentItem(GuidePolicy.landOn(it, shown, IntroPages.guide()), false) }
+        updateBar()
+    }
+
+    private fun startAt(): Int = when (mode) {
+        Mode.GUIDE -> GuidePolicy.landOn(intent.getStringExtra(EXTRA_START) ?: WELCOME, pages, IntroPages.guide())
+        Mode.SYSTEM -> if (InputMethodUtil.isEnabled()) pages.indexOf(SELECT) else 0
+        else -> 0
+    }.coerceAtLeast(0)
+
+    private fun selected(position: Int) {
+        val id = pages.getOrNull(position) ?: return
+        when (mode) {
+            Mode.GUIDE -> internal.guideStep.setValue(id)
+            // seen once one is on screen; leaving on the system steps before is not
+            Mode.INTRO -> if (id.startsWith(FEATURE)) intent.getStringExtra(EXTRA_NEWEST)?.let(internal.introSeen::setValue)
+            else -> {}
+        }
+        ViewCompat.setAccessibilityPaneTitle(binding.viewpager, getString(R.string.guide_page_of, position + 1, pages.size, titleOf(id)))
+        updateBar()
+    }
+
+    internal fun titleOf(id: String): String = when (id) {
+        WELCOME -> getString(R.string.guide_welcome_title, getString(R.string.app_name))
+        ENABLE -> getString(R.string.enable_ime)
+        SELECT -> getString(R.string.select_ime)
+        PACK -> getString(R.string.guide_pack_title)
+        IMS -> getString(R.string.guide_ims_title)
+        else -> IntroPages.page(id.removePrefix(FEATURE))?.let { getString(it.title) } ?: id
+    }
+
+    private fun skippable(id: String): Int? = when {
+        id == WELCOME -> R.string.guide_skip_guide
+        id.startsWith(FEATURE) -> R.string.guide_skip_intro.takeIf { mode != Mode.VIEW }
+        id == ENABLE -> R.string.skip.takeIf { !InputMethodUtil.isEnabled() }
+        id == SELECT -> R.string.skip.takeIf { !InputMethodUtil.isSelected() }
+        id == PACK -> R.string.skip.takeIf { PackStore.status(PackKind.TEXT) !is PackStatus.Ready }
+        id == IMS -> R.string.skip
+        else -> null
+    }
+
+    @VisibleForTesting
+    internal fun updateBar() {
+        val id = pages.getOrNull(current) ?: return
+        val last = current == pages.lastIndex
+        binding.prevButton.visibility = if (current == 0) View.INVISIBLE else View.VISIBLE
+        val skip = skippable(id)
+        binding.skipButton.visibility = if (skip == null) View.INVISIBLE else View.VISIBLE
+        skip?.let(binding.skipButton::setText)
+        binding.nextButton.setText(
+            when {
+                last -> R.string.done
+                id == WELCOME -> R.string.guide_start
+                else -> R.string.next
+            },
+        )
+        binding.nextButton.isEnabled = !(id == IMS && model.writing.value)
+        binding.neverCheck.isVisible = mode == Mode.INTRO && id.startsWith(FEATURE)
+        val version = versionOf(id)
+        binding.versionLabel.isVisible = version != null
+        binding.versionLabel.text = version?.let { getString(R.string.intro_version_new, it) }
+        binding.pageDots.text = pages.indices.joinToString(" ") { if (it == current) "●" else "○" }
+        // a guide ended with the keyboard not yet usable says so on its last page
+        val notReady = when {
+            mode != Mode.GUIDE || !last -> null
+            !InputMethodUtil.isEnabled() -> R.string.guide_not_enabled
+            !InputMethodUtil.isSelected() -> R.string.guide_not_selected
+            else -> null
+        }
+        binding.warningText.isVisible = notReady != null
+        notReady?.let(binding.warningText::setText)
+    }
+
+    private fun skip() {
+        val id = pages.getOrNull(current) ?: return
+        when {
+            id == WELCOME || id.startsWith(FEATURE) -> end()
+            // the two steps alone: skipped as before, asked again in the next process
+            mode == Mode.SYSTEM -> leave()
+            else -> forward()
+        }
+    }
+
+    private fun next() {
+        val id = pages.getOrNull(current) ?: return
+        if (id != IMS) return forward()
+        lifecycleScope.launch {
+            updateBar()
+            val written = model.write()
+            updateBar()
+            if (written && pages.getOrNull(current) == IMS) forward()
+        }
+    }
+
+    private fun forward() {
+        if (current < pages.lastIndex) binding.viewpager.currentItem = current + 1 else end()
+    }
+
+    /** 完成, 跳过引导, 跳过介绍: the guide's end sees the newest intro; the steps not done are asked again in the next process. */
+    private fun end() {
+        if (mode != Mode.VIEW && (!InputMethodUtil.isEnabled() || !InputMethodUtil.isSelected())) skipped = true
+        if (mode == Mode.GUIDE) {
+            internal.guidePending.setValue(false)
+            internal.introSeen.setValue(IntroPages.newest)
+            startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_HOME, true))
+        }
+        finish()
+    }
+
+    private fun leave() {
+        if (mode != Mode.VIEW) skipped = true
+        finish()
+    }
+
+    override fun onDestroy() {
+        // the guide's pack page said the results: the resource packs page would show them again
+        if (isFinishing && PACK in pages && PackImports.results.value != null) PackImports.seen()
+        super.onDestroy()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (!hasFocus) return
         supportFragmentManager.fragments.forEach {
-            if (it.isVisible) (it as SetupFragment).sync()
+            if (it.isVisible) (it as? SetupFragment)?.sync()
         }
-        updateButtons()
+        updateBar()
     }
 
     private inner class Adapter : FragmentStateAdapter(this) {
-        override fun getItemCount(): Int = SetupPage.entries.size
+        override fun getItemCount(): Int = pages.size
 
-        override fun createFragment(position: Int): Fragment =
-            SetupFragment().apply {
-                arguments = Bundle().apply {
-                    putSerializable(SetupFragment.PAGE, SetupPage.valueOf(position))
-                }
-            }
+        // by id: the guide's feature pages change with the input methods ticked
+        override fun getItemId(position: Int): Long = pages[position].hashCode().toLong()
+
+        override fun containsItem(itemId: Long): Boolean = pages.any { it.hashCode().toLong() == itemId }
+
+        override fun createFragment(position: Int): Fragment = when (val id = pages[position]) {
+            WELCOME -> GuidePageFragment.welcome()
+            ENABLE -> SetupFragment.of(SetupPage.Enable)
+            SELECT -> SetupFragment.of(SetupPage.Select)
+            PACK -> PackPageFragment()
+            IMS -> ImPicksFragment()
+            else -> GuidePageFragment.feature(id.removePrefix(FEATURE))
+        }
     }
 
     companion object {
+        private const val EXTRA_MODE = "guide_mode"
+        private const val EXTRA_START = "guide_start"
+        private const val EXTRA_PAGES = "guide_pages"
+        private const val EXTRA_VERSIONS = "guide_versions"
+        private const val EXTRA_SYSTEM = "guide_system"
+        private const val EXTRA_NEWEST = "guide_newest"
+        private const val EXTRA_VERSION = "guide_version"
+
+        private val SYSTEM_PAGES = listOf(ENABLE, SELECT)
+
         // skipped in this process: shown once was not enough, a user back from the system's settings had nothing to select it
         @VisibleForTesting
         internal var skipped = false
-        fun shouldShowUp() = !skipped && SetupPage.hasUndonePage()
+
+        fun guide(context: Context, startAt: String): Intent = of(context, Mode.GUIDE).putExtra(EXTRA_START, startAt)
+
+        fun intro(context: Context, intro: GuidePolicy.Decision.Intro): Intent = of(context, Mode.INTRO)
+            .putExtra(EXTRA_PAGES, intro.pages.map { it.id }.toTypedArray())
+            .putExtra(EXTRA_VERSIONS, intro.pages.map { it.version.orEmpty() }.toTypedArray())
+            .putExtra(EXTRA_SYSTEM, intro.system)
+            .putExtra(EXTRA_NEWEST, intro.newest)
+
+        fun system(context: Context): Intent = of(context, Mode.SYSTEM)
+
+        /** A version's intro opened from 关于: every page, none for a version this one does not know. */
+        fun view(context: Context, version: String): Intent = of(context, Mode.VIEW).putExtra(EXTRA_VERSION, version)
+
+        private fun of(context: Context, mode: Mode) = Intent(context, SetupActivity::class.java).putExtra(EXTRA_MODE, mode.name)
     }
 }

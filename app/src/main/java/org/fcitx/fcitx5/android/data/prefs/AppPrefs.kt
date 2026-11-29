@@ -9,6 +9,7 @@ import androidx.annotation.Keep
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.guide.GuideState
 import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.InputFeedbacks.InputFeedbackMode
 import org.fcitx.fcitx5.android.data.InputFeedbacks.KeySoundSource
@@ -213,6 +214,24 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
          */
         val addressCounts = string("address.counts", "")
         val rememberedAddresses = string("address.remembered", "")
+
+        /**
+         * The newest version intro seen (IntroPages.INTROS), "" for none; absent till the first start judged a new install
+         * from an upgrade ([guideState]). With the three below in the backup, never in the device-protected copy.
+         */
+        val introSeen = string("intro_seen", "")
+        val introNever = bool("intro_never", false)
+        val guidePending = bool("guide_pending", false)
+
+        /** The full guide's page left on (GuidePolicy's page ids). */
+        val guideStep = string("guide_step", "")
+
+        fun guideState() = GuideState(
+            introSeen.getValue().takeIf { introSeen.sharedPreferences.contains(introSeen.key) },
+            introNever.getValue(),
+            guidePending.getValue(),
+            guideStep.getValue(),
+        )
     }
 
     inner class Advanced : ManagedPreferenceCategory(R.string.advanced, sharedPreferences) {

@@ -273,6 +273,16 @@ class SettingsIndexTest {
         }
     }
 
+    @Test
+    @Config(qualifiers = "zh-rCN")
+    fun theVersionIntrosAreFoundByTheirWords() {
+        val search = SettingsSearch(SettingsIndex.build(RuntimeEnvironment.getApplication()))
+        for (term in listOf("版本介绍", "新功能", "更新内容")) {
+            val found = search.find(term).map { it.target }
+            assertTrue("$term: $found", found.any { it.route == SettingsRoute.Intros || it.route == SettingsRoute.About && it.key == "version_intros" })
+        }
+    }
+
     // found on each input method page, not again as a page of its own
     @Test
     @Config(qualifiers = "zh-rCN")

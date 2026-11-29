@@ -199,4 +199,8 @@
         <item>數字鍵盤符號</item>
         <item>運算符</item>
     </string-array>
+    <string-array name="kw_version_intros">
+        <item>新功能</item>
+        <item>更新內容</item>
+    </string-array>
 </resources>

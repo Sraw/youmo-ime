@@ -1,0 +1,77 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.ui.guide
+
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
+
+/** Every page has its pictures, light and dark, and its words in each language; the pages and pictures stay few and small. */
+@RunWith(RobolectricTestRunner::class)
+class IntroPagesTest {
+
+    private val res = ApplicationProvider.getApplicationContext<android.content.Context>().resources
+
+    private fun names(dir: String): Set<String> {
+        val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("src/main/res/$dir/strings.xml"))
+        val nodes = doc.getElementsByTagName("string")
+        return (0 until nodes.length).map { nodes.item(it).attributes.getNamedItem("name").nodeValue }.toSet()
+    }
+
+    @Test
+    fun eachPageHasBothPicturesAndItsWordsInThreeLanguages() {
+        val languages = listOf("values", "values-zh-rCN", "values-zh-rTW").associateWith(::names)
+        for (page in IntroPages.PAGES) {
+            val picture = res.getResourceEntryName(page.drawable)
+            for (dir in listOf("drawable-nodpi", "drawable-night-nodpi")) {
+                assertTrue("$dir/$picture", File("src/main/res/$dir/$picture.webp").isFile)
+            }
+            for (text in listOf(page.title, page.body, page.alt)) {
+                val name = res.getResourceEntryName(text)
+                languages.forEach { (dir, has) -> assertTrue("$dir: $name", name in has) }
+            }
+        }
+    }
+
+    @Test
+    fun everyPageNamedIsOneAndEachIsShownSomewhere() {
+        val named = IntroPages.GUIDE + IntroPages.STAND_INS.values + IntroPages.INTROS.flatMap { it.second }
+        named.forEach { assertTrue(it, IntroPages.page(it) != null) }
+        assertEquals(IntroPages.PAGES.map { it.id }.toSet(), named.toSet())
+    }
+
+    // a fourth only with the user's say, never a fifth; the guide has its own three
+    @Test
+    fun aVersionHasThreePagesAtMostAndTheGuideThree() {
+        IntroPages.INTROS.forEach { (version, ids) -> assertTrue("$version: ${ids.size}", ids.size <= SOFT_CAP) }
+        assertTrue(IntroPages.GUIDE.size <= SOFT_CAP)
+    }
+
+    @Test
+    fun versionsAreOldToNewAndOnce() {
+        val versions = IntroPages.INTROS.map { it.first }
+        assertEquals(versions.distinct(), versions)
+        assertEquals(versions.last(), IntroPages.newest)
+    }
+
+    @Test
+    fun eachPictureIs60KbAtMost() {
+        val pictures = listOf("drawable-nodpi", "drawable-night-nodpi").flatMap { dir ->
+            File("src/main/res/$dir").listFiles().orEmpty().filter { it.name.startsWith("intro_") }
+        }
+        assertEquals(IntroPages.PAGES.map { res.getResourceEntryName(it.drawable) }.distinct().size * 2, pictures.size)
+        pictures.forEach { assertTrue("${it.path}: ${it.length()}", it.length() <= MAX_BYTES) }
+    }
+
+    private companion object {
+        const val SOFT_CAP = 3
+        const val MAX_BYTES = 60 * 1024L
+    }
+}

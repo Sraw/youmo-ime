@@ -9,9 +9,9 @@ import android.widget.Button
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.guide.GuidePolicy
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -52,17 +52,20 @@ class SetupActivityDeviceTest {
     }
 
     @Test
-    fun shownItIsStillDue() {
-        // a set-up device has none due
-        assumeTrue(SetupPage.hasUndonePage())
-        val due = mutableListOf<Boolean>()
-        launch { due += SetupActivity.shouldShowUp() }
-        assertEquals(listOf(true), due)
+    fun theGuidesBackOnItsFirstPageSkipsIt() {
+        val seen = mutableListOf<Boolean>()
+        launch(SetupActivity.guide(context, GuidePolicy.WELCOME)) {
+            it.onBackPressedDispatcher.onBackPressed()
+            seen += SetupActivity.skipped
+            seen += it.isFinishing
+        }
+        assertEquals(listOf(true, true), seen)
     }
 
-    private fun launch(action: (SetupActivity) -> Unit) {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        ActivityScenario.launch<SetupActivity>(Intent(context, SetupActivity::class.java)).use { scenario ->
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+
+    private fun launch(intent: Intent = SetupActivity.system(context), action: (SetupActivity) -> Unit) {
+        ActivityScenario.launch<SetupActivity>(intent).use { scenario ->
             scenario.onActivity { action(it) }
         }
     }
