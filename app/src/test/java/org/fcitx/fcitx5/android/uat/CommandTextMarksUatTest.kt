@@ -137,12 +137,12 @@ class CommandTextMarksUatTest {
             val v = drawn(h.shown("v"))
             assertTrue("v, too long: cut to two and 「…」: $v", "粘贴…" in v)
             val m = drawn(h.shown("m"))
-            assertTrue("m, a text's alias, not its first two: $m", "邮箱" in m && "so…" !in m)
-            // the alias is the face alone: the screen reader and the bubble keep the text
+            assertTrue("m, a text's alias, not its first two: $m", "邮箱" in m && m.none { it.startsWith("s@") })
+            // the alias is the face alone: the screen reader says the letter and its alt, no slot's (KeyNode.a11y), and the bubble the text
             val canvas = KeyboardHarness.boardCanvas(h.inputView)!!
             val said = canvas.accessibilityNodeProvider!!
                 .createAccessibilityNodeInfo(canvas.scene!!.keys.indexOfFirst { it.id.equals("m", ignoreCase = true) })!!.contentDescription.toString()
-            assertTrue("m said: $said", MAIL in said && "邮箱" !in said)
+            assertTrue("m said: $said", "邮箱" !in said && MAIL !in said)
             val key = h.shown("m")
             val finger = h.finger(key, h.at(key))
             for (i in 1..5) finger.move(h.at(key, dy = key.height * 0.3f * i, ms = 16))
@@ -162,6 +162,6 @@ class CommandTextMarksUatTest {
 
     private companion object {
         // nothing of its alias in it, so what is said can't hold the alias by chance
-        const val MAIL = "someone@example.com"
+        const val MAIL = "s@x.cn"
     }
 }
