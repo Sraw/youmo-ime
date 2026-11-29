@@ -2347,9 +2347,13 @@ samples before it, zeros before the first, `VoiceOddsInput`, as silero's own wra
 measured the thresholds with; `Vad.compute` passes v5 only what it is given (sherpa's detector, the base voice's, scores
 its own contiguous 576 samples, the 64 extra after the window); given the window alone, v5's odds on speech fell from 0.98
 to 0.86 clean and from 0.92 to 0.41 at −40 dB, and 9 of 30 soft talks opened no block; without an instance, or once it
-fails, all is speech; `FunCutter` cuts at `FunConfig.threshold` 0.3, the base VAD's threshold too, and once speech began
-(a segment open or waiting for its 0.25 s) down to `holdThreshold` 0.15, as sherpa's detector: soft speech in a room's
-noise wavered under 0.3 and opened no segment (VO-75's `zouba-q44-room`: seven windows at 0.37, the eighth 0.29); it
+fails, all is speech; `FunCutter` cuts at `FunConfig.threshold` 0.3, the base VAD's threshold too, and once a window
+reached 0.3 down to `holdThreshold` 0.15, both while a segment waits for its 0.25 s and while it is open (sherpa's
+detector holds only an open one and starts its wait over under 0.3): soft speech in a room wavered under 0.3 and opened
+no segment (one clip at one window phase: seven windows at 0.37, the eighth 0.29); noise held at 0.15–0.3 after speech
+keeps a segment from pausing, its text then ending at the 8 s part cut (the noise sets have 1–4 % of windows there, and
+their blocks ended at most 0.6 s later than without the hold); soft speech at about 0 dB SNR whose odds reach 0.3 at no
+window still opens nothing (VO-75, a known limit: no fallback to recognizing such a talk whole, the user's decision); it
 ends a segment `padMs` (0.3 s) into its 0.6 s pause as it begins one 0.3 s early: the odds fall before a soft last syllable has, and
 without the pad after, 30 talks with a soft tail lost 12 characters, 6 with it; a block's 1.2 s pause and a seam's 3 s
 are the speaker's, counted without the pads); a feeder hands them to
@@ -2489,7 +2493,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   the UAT (uat/12 VO-09/23/24/25/73), with `voice segments:` above (segments typed, and `dropped`: those
   with text the quiet took for the room's). Every build, verbose or not, logs one `voice talk:` line at every talk's end, numbers only: how it ended
   (`end=`: done, closed, cancelled or failed, so a talk slid away or cut short is in the log too), the engine,
-  base's segments kept and dropped or Fun's windows at the cutter's threshold (`oddsSpeech`), blocks, wholes and part
+  base's segments kept and dropped or Fun's windows at 0.3 (`oddsSpeech`; the cutter's hold under it counts none), blocks, wholes and part
   ends; envPeak, peakGainDb and vadWindows as above; `VoiceQuiet.summary` (windows, with sound, voiced, the floor, the
   3rd loudest, the segments judged and each one's last `VoiceQuiet.Why`: voiced, soft, blind kept; unvoiced, latin,
   no_level dropped); and whether anything was typed. A tester's log tells a VAD that heard nothing from a gate that
@@ -2519,7 +2523,8 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   never shows), on this first instance's flags, not the cuts' odds. Both give v5 contiguous 576 samples a window, not
   the same ones: the flag comes from sherpa's own buffering (`acceptWaveform`, the 64 after the 512, one window behind),
   the cuts' odds from `VoiceOdds` (the 64 before); and the flag needs 6 windows at 0.3 where the cutter needs 8 to begin (0.256 s): a block with
-  no voiced window is one begun at the release with less (FunTalkTest makes one of noise).
+  no voiced window is one begun at the release with less, or one whose onset the cutter held under 0.3, which the flag
+  never calls voiced (FunTalkTest makes one of noise); the per-block gate drops it.
 
   The VAD for any text (0.7.0; before, silero v4 at 0.2 and the rule for short Latin only) was measured
   by `dev/design/070-doubao-voice/noise-eval/scripts/xasr_quiet.py` (the app's X-ASR, its endpoints and

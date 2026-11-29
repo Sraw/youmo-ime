@@ -15,7 +15,11 @@ class VoiceOdds(window: Int, sampleRate: Int, private var score: ((FloatArray) -
     private val input = VoiceOddsInput(window, VoiceOddsInput.contextFor(sampleRate))
     private var last = 1f
 
-    /** Windows scored at [VoiceQuiet.THRESHOLD] or more: 0 with speech heard says the gate dropped it, not the odds. */
+    /**
+     * Windows scored at [VoiceQuiet.THRESHOLD] or more: 0 with speech heard says the gate dropped it, not the odds. Read
+     * by the decoder while the capture may still run, as a closed talk's line is written before the capture ends.
+     */
+    @Volatile
     var speech = 0
         private set
 

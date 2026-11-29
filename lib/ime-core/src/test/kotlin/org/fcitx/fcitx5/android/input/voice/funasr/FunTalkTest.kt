@@ -106,7 +106,7 @@ class FunTalkTest {
         val t = sim.timing!!
         assertEquals(listOf(FunNotice.BEHIND, FunNotice.STOPPED), sim.notices)
         // stopped soon past 60 s behind, not at the 92 s said
-        assertTrue(t.audioMs in 65_000..80_000)
+        assertEquals(69_312L, t.audioMs)
         assertTrue(t.backlogMaxMs > 60_000)
         assertTrue(sim.kinds('P').all { it.done })
         assertTrue(sim.closed.isNotEmpty() && sim.closed.all { it.isNotEmpty() })
@@ -237,6 +237,8 @@ class FunTalkTest {
         assertEquals(1, sim.aborts)
         assertTrue(sim.closed.isEmpty())
         assertNull(sim.timing)
+        // the talk line's count when no timing came
+        assertEquals(1, sim.talk.blocksSoFar)
         sim.talk.heard(FloatArray(512), 1f)
         assertFalse(sim.talk.work())
     }

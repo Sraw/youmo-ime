@@ -19,8 +19,8 @@ data class FunConfig(
     /** On silero v5, as the base voice's VAD: v4 at 0.5 cut speech in loud noise. */
     val threshold: Float = VoiceQuiet.THRESHOLD,
     /**
-     * Once speech began (a segment open or waiting for [minSpeechMs]), odds down to this still count as speech, as
-     * sherpa's detector's `threshold - 0.15`: soft speech in a room's noise wavered under [threshold] and opened no segment.
+     * Once speech began (a segment open, or while it waits for [minSpeechMs]), odds down to this still count as speech:
+     * sherpa's detector holds an open segment so, and the wait too kept soft speech in a room that wavered under [threshold].
      */
     val holdThreshold: Float = threshold - 0.15f,
     val pauseMs: Long = 600,
