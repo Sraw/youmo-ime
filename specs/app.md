@@ -1617,6 +1617,33 @@ the default), the engine's matrix kernel and the pinning read, and the settings 
   thread is left off the process's cpuset after a sentence. Under Robolectric (`Build.FINGERPRINT` `robolectric`)
   the profile is `ThisDevice.TEST_FACTS`'s, MEDIUM, never the build machine's `/sys`.
 
+## The guide and the version intros (`ui/setup/`, `ui/guide/`, ime-core `guide/`)
+
+What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本换过来」. What is decided lives in ime-core `guide/`
+(`GuideState`, `GuidePolicy`, `GuideFeature`, `ImPicks`); the app reads prefs and the engine, passes values in, and shows what comes back.
+
+- **New install or upgrade** is judged once, in `FcitxApplication.judgeGuide` after the retired prefs are dropped, and only
+  while `intro_seen` is absent: data from before (`first_run` stored false, `files/engine`, any device-protected file or pack)
+  means an upgrade (`intro_seen=""`, the newest intros due), none a new install (`guide_pending=true`, `intro_seen` the newest:
+  the guide's feature pages stand in for them). Direct boot reads and writes nothing; the unlocked start judges.
+- **Four keys** in the default prefs: `guide_pending`, `guide_step` (the page left on), `intro_seen`, `intro_never`. They go
+  with a whole backup (`UserDataManager` exports every prefs file): restoring a 0.7.0 backup brings back what was seen, a
+  0.6.x one has none, so the restart judges it an upgrade. A learning-only restore touches no prefs.
+- **Entry**, set once by `MainActivity`: `LAUNCHER` (the guide, else the intros due), `PACK_GATE` (the keyboard's
+  「需要导入文字包」: the guide's pack page even after a back this process), `KEYBOARD_ROUTE` (a page opened from the keyboard:
+  nothing pops). A back on the first page sets `SetupActivity.skipped` for the process.
+- **Pages** are ids: `welcome`, `enable`, `select`, `pack`, `ims`, and `f:<id>` for a feature page. `IntroPages.PAGES` registers each
+  feature page (title, body, alt text, image, and the `GuideFeature` a user must have for it); `GUIDE` lists the guide's, `INTROS`
+  each version's, old to new. A page once released is not edited: a later version adds its own. Which pages a user gets is
+  `GuideFeature.availableTo` against the input methods ticked (the guide) or enabled (the intros); at most `GuidePolicy.CAP` show.
+- **No version parsing**: the order of `INTROS` is the order; `intro_seen` holds the last version seen, one this build does
+  not list (a downgrade, a newer backup) counts as all seen. A test build that showed 0.7.0's intros keeps the release from showing them again.
+- **The input method page** reads the engine each time it is entered (a restore or the system's settings may have changed
+  the list); picks not touched follow, touched ones are kept in the `SavedStateHandle`. 下一步 writes only what changed
+  (`ImPicks.after`), after `HostConfigDir` says the config is writable; nothing ticked writes nothing.
+- **Images**: `uat/tools/intro_shots.py` makes `intro_<id>.webp` in `drawable-nodpi` and `drawable-night-nodpi` from an
+  emulator (720 px wide, WebP 80), committed; `IntroPagesTest` holds each at 60 KB at most and a version at three pages.
+
 ## Settings
 
 Two stores, deliberately:
