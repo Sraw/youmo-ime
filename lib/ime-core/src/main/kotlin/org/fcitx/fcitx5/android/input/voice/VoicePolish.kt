@@ -487,15 +487,21 @@ class VoicePolishStream(
 
     private var frozen = 0
 
-    fun update(raw: String): Shown {
+    // where the recognizer's segments ended (its endpoint, a pause), in the tagger's characters; read where no marks are
+    private var segmentEnds = emptySet<Int>()
+
+    /** [ends]: where segments ended in [raw], by its indices, for a whole sentence said again ([VoicePolishTags.guarded]). */
+    fun update(raw: String, ends: List<Int> = emptyList()): Shown {
         take(raw)
+        segmentsEnded(raw, ends)
         // a step at most window - freezeAfter long: what it pushes out was tagged with freezeAfter after it
         while (done < text.size) step(minOf(text.size, done + window - freezeAfter), last = false)
         return shown()
     }
 
-    fun finish(raw: String): String {
+    fun finish(raw: String, ends: List<Int> = emptyList()): String {
         take(raw)
+        segmentsEnded(raw, ends)
         if (text.isEmpty()) return ""
         while (text.size - done > window - freezeAfter) step(done + window - freezeAfter, last = false)
         step(text.size, last = true)
@@ -510,6 +516,11 @@ class VoicePolishStream(
 
     /** [frozenPrefix] of as many characters as the tagger reads of [raw]. */
     fun frozenPrefix(raw: String): String = frozenPrefix(VoicePolishTags.read(raw, !addMarks).text.size)
+
+    private fun segmentsEnded(raw: String, ends: List<Int>) {
+        // labels not frozen yet are judged again with them at the next step, the last at finish
+        if (addMarks) segmentEnds = ends.mapTo(HashSet()) { VoicePolishTags.read(raw.substring(0, minOf(it, raw.length)), false).text.size }
+    }
 
     private fun take(raw: String) {
         val read = VoicePolishTags.read(raw, !addMarks)
@@ -550,12 +561,11 @@ class VoicePolishStream(
             val longest = maxOf(VoicePolishTags.IDIOM_LONGEST, numbered.maxOfOrNull { it.size } ?: 0)
             val back = maxOf(longest - 1, REPEAT_LEAD)
             val leadFrom = maxOf(0, start - back)
-            // the recognizer's stops and a block's pause; the talk's start, and its end at the last step
-            val ends = marks?.let { m ->
-                BooleanArray(end - leadFrom + 1) { i ->
-                    val at = leadFrom + i
-                    if (at == 0) true else m[at - 1].any { it in SENTENCE_ENDS } || (last && at == end)
-                }
+            // the recognizer's stops and a block's pause, else its segments' ends; the talk's start, and its end at the last step
+            val m = marks
+            val ends = if (m == null && segmentEnds.isEmpty()) null else BooleanArray(end - leadFrom + 1) { i ->
+                val at = leadFrom + i
+                at == 0 || (last && at == end) || if (m != null) m[at - 1].any { it in SENTENCE_ENDS } else at in segmentEnds
             }
             tags.guarded(part, op, after, num, text.copyOfRange(leadFrom, start), numbered, ends)
         }

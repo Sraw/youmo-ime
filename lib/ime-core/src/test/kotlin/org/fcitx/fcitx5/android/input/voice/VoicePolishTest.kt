@@ -329,7 +329,7 @@ class VoicePolishTest {
 
     @Test
     @Uat("VO-68", "VO-72")
-    fun aSentenceSaidAgainAfterFunsStopIsKept() {
+    fun aSentenceSaidAgainAfterAStopOrAPauseIsKept() {
         // as the voice pack's tagger labels Fun's text read without marks: the second of two copies side by side deleted
         fun tagger(second: Boolean) = VoicePolishStream.Tagger { w ->
             val op = IntArray(w.size)
@@ -352,6 +352,20 @@ class VoicePolishTest {
             "a sentence's end said again: the overlap still goes" to { assertEquals("买手机。", said("买手机。手机。")) },
             "after a comma: a stutter still" to { assertEquals("我们去。", said("我们，我们去。", second = false)) },
             "no mark between: a stutter still" to { assertEquals("发微信给我。", said("发微信给我发微信给我。")) },
+        )
+        // the voice pack's recognizer writes no marks: its segments' ends (a pause past its endpoint) tell the same
+        fun segments(vararg said: String, second: Boolean = true): String {
+            val live = VoiceLive(VoicePolishStream(tags, tagger(second)))
+            for (s in said) live.closed(s)
+            return live.finished()
+        }
+        assertRows(
+            "two segments: both kept" to { assertEquals("发微信给我发微信给我", segments("发微信给我", "发微信给我")) },
+            "the first one deleted instead: both kept" to { assertEquals("发微信给我发微信给我", segments("发微信给我", "发微信给我", second = false)) },
+            "after a third: both kept" to { assertEquals("好的好的我知道了", segments("好的", "好的", "我知道了")) },
+            "a word said again after a pause, more following: a stutter still" to { assertEquals("我们去吧", segments("我们", "我们去吧")) },
+            "a segment's end said again: a stutter still" to { assertEquals("买手机", segments("买手机", "手机")) },
+            "in one segment: a stutter still" to { assertEquals("发微信给我", segments("发微信给我发微信给我")) },
         )
     }
 
