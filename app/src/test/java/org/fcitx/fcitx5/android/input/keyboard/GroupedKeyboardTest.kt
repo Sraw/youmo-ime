@@ -8,8 +8,13 @@ import android.graphics.Rect
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.KeyStates
+import org.fcitx.fcitx5.android.core.KeySym
+import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.g14Code
@@ -38,6 +43,31 @@ class GroupedKeyboardTest {
     @After
     fun prefsAtTheirDefaults() {
         AppPrefs.getInstance().keyboard.showLangSwitchKey.let { it.setValue(it.defaultValue) }
+    }
+
+    // the key list's U is 拆字's code of the keyboard's own session under full pinyin and 双拼, a letter otherwise
+    @Test
+    @Uat("PY-176", "SP-87")
+    fun theKeyListsUIsChaiziOfTheKeyboardsSession() {
+        val popup = KeyActionListener.Source.Popup
+        val u = Keyboard.chaiziU(InputMethodCatalog.PINYIN_KEYS)
+        assertEquals(KeyAction.SymAction(KeySym(UNICODE + u), KeyStates.Virtual), GroupedKeyboard.resolve(KeyAction.HostKeyAction("U"), popup, u))
+        assertEquals(KeyAction.CommitAction("U"), GroupedKeyboard.resolve(KeyAction.HostKeyAction("U"), popup, null))
+        assertEquals(KeyAction.CommitAction("u"), GroupedKeyboard.resolve(KeyAction.HostKeyAction("u"), popup, u))
+        assertEquals(KeyAction.HostKeyAction("U"), GroupedKeyboard.resolve(KeyAction.HostKeyAction("U"), KeyActionListener.Source.Keyboard, u))
+        fun entry(im: String) = InputMethodEntry(im, im, "", im, "zh_CN")
+        val boards = listOf(
+            Triple(GroupedKeyboard(context, TestThemes.PixelDark), InputMethodCatalog.PINYIN, InputMethodCatalog.PINYIN_KEYS),
+            Triple(GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false), InputMethodCatalog.PINYIN, InputMethodCatalog.PINYIN_KEYS18),
+            Triple(GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18), InputMethodCatalog.SHUANGPIN, InputMethodCatalog.SHUANGPIN_KEYS18),
+            Triple(GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G14, Keyboard::shuangpin14Key), InputMethodCatalog.SHUANGPIN, InputMethodCatalog.SHUANGPIN_KEYS14),
+        )
+        for ((k, im, session) in boards) {
+            k.onInputMethodUpdate(entry(im))
+            assertEquals(session, Keyboard.chaiziU(session), k.chaiziU)
+            k.onInputMethodUpdate(entry(InputMethodCatalog.ENGLISH))
+            assertEquals(session, null, k.chaiziU)
+        }
     }
 
     @Test

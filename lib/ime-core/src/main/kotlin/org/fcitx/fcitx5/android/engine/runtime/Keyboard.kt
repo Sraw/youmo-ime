@@ -437,6 +437,16 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
             return CHAIZI_U.first + i
         }
 
+        /**
+         * The key list's U on a grouped keyboard of [im] whose keys send codes like [key]: its session's 拆字 code, which the
+         * engine reads as the letter U where 拆字 is off; null under any other input method (英文九键), whose U is the letter.
+         */
+        fun chaiziU(im: String, key: Int): Int? = when (im) {
+            InputMethodCatalog.PINYIN -> KeyboardPair.pinyinKeyed(key)
+            InputMethodCatalog.SHUANGPIN -> KeyboardPair.shuangpinKeyed(key)
+            else -> null
+        }?.takeIf { it in CHAIZI_SESSIONS }?.let { chaiziU(it) }
+
         /** The session [codePoint] of [CHAIZI_U] is for. */
         fun chaiziSession(codePoint: Int): String = CHAIZI_SESSIONS[codePoint - CHAIZI_U.first]
 

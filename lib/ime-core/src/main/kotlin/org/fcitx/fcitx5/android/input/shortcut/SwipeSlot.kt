@@ -161,9 +161,10 @@ class SwipeSlots private constructor(
         }
     }
 
-    override fun equals(other: Any?): Boolean = other is SwipeSlots && other.orientation == orientation && other.table == table && other.copied == copied
+    // the marks are no setting: a list reset is the default with them or without
+    override fun equals(other: Any?): Boolean = other is SwipeSlots && other.orientation == orientation && other.table == table
 
-    override fun hashCode(): Int = (orientation.hashCode() * 31 + table.hashCode()) * 31 + copied.hashCode()
+    override fun hashCode(): Int = orientation.hashCode() * 31 + table.hashCode()
 
     override fun toString(): String = "SwipeSlots($orientation, $table, $copied)"
 
