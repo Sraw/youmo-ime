@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.ui.main
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
@@ -27,7 +28,6 @@ import androidx.navigation.fragment.NavHostFragment
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.ThisDevice
@@ -92,16 +92,26 @@ class MainActivity : AppCompatActivity() {
         }
         navController.addOnDestinationChangedListener { _, dest, _ ->
             dest.label?.let { viewModel.setToolbarTitle(it.toString()) }
+            if (!dest.hasRoute<SettingsRoute.Index>()) dropRead("page opened")
             // no up arrow at the top level (system back still leaves)
             supportActionBar?.setDisplayHomeAsUpEnabled(!dest.hasRoute<SettingsRoute.Index>())
         }
         // recreated: the pages are restored and the intent was acted on
         if (savedInstanceState == null) entry = processIntent(intent)
+        // a rotation keeps the page in use; a read the home page was waiting for is asked again
+        decideAtResume = savedInstanceState?.getBoolean(KEY_DECIDE) ?: true
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_DECIDE, decideAtResume || away || introRead?.isActive == true)
     }
 
     override fun onResume() {
         super.onResume()
         opening = false
+        // a leave that ended without a stop (a translucent page, a permission's dialog) was no leave
+        away = false
         // the system's settings open this singleTask activity over the gone setup, and the launcher only brings the task back
         if (decideAtResume) showGuide()
         decideAtResume = false
@@ -110,34 +120,56 @@ class MainActivity : AppCompatActivity() {
     override fun onRestart() {
         super.onRestart()
         if (away) decideAtResume = true
-        away = false
     }
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         // also said for a page this one opens
         if (!opening) away = true
+        dropRead(if (opening) "page opened" else "left")
+    }
+
+    override fun onPause() {
+        // a rotation's read is asked again by the new one
+        if (!isChangingConfigurations) dropRead("not resumed")
+        super.onPause()
     }
 
     @Deprecated("Deprecated in Java")
     @Suppress("DEPRECATION")
     override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
         opening = true
-        super.startActivityForResult(intent, requestCode, options)
+        try {
+            super.startActivityForResult(intent, requestCode, options)
+        } catch (e: ActivityNotFoundException) {
+            opening = false
+            throw e
+        }
+    }
+
+    // the intros wait for the engine only while the home page is in use: decided again after the next leave
+    private fun dropRead(why: String) {
+        if (introRead?.isActive != true) return
+        introRead?.cancel()
+        Timber.i("guide: intro read dropped, %s", why)
     }
 
     private fun showGuide() {
         val entry = entry.also { entry = GuidePolicy.Entry.LAUNCHER }
         val state = AppPrefs.getInstance().internal.guideState()
         val intros = IntroPages.intros()
-        fun decide(shown: List<Intro>) = GuidePolicy.decide(
-            state, InputMethodUtil.isEnabled(), InputMethodUtil.isSelected(), SetupActivity.skipped, shown, entry, IntroPages.guide(),
+        fun policy(shown: List<Intro>, skipped: Boolean) = GuidePolicy.decide(
+            state, InputMethodUtil.isEnabled(), InputMethodUtil.isSelected(), skipped, shown, entry, IntroPages.guide(),
         )
+        fun decide(shown: List<Intro>) = policy(shown, SetupActivity.skipped).also {
+            val bySkip = it is GuidePolicy.Decision.None && SetupActivity.skipped && policy(shown, false) !is GuidePolicy.Decision.None
+            Timber.i("guide: %s from %s%s", it, entry, if (bySkip) ", skipped this process" else "")
+        }
         if (!GuidePolicy.mayShowIntro(state, entry, intros)) return show(decide(intros))
         if (introRead?.isActive == true) return
         introRead = lifecycleScope.launch {
             val now = try {
-                withTimeoutOrNull(READ_MS) { viewModel.fcitx.runOnReady { imsNow() } }
+                viewModel.fcitx.runOnReady { imsNow() }
             } catch (e: CancellationException) {
                 throw e
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
@@ -146,8 +178,12 @@ class MainActivity : AppCompatActivity() {
             }
             // the intros are for the input methods in use: unread, none this time (nor marked seen)
             val shown = now?.uses(AppPrefs.getInstance().keyboard.imKeyboards())?.let { uses -> intros.map { it.shownTo(uses) } }.orEmpty()
-            // left meanwhile: decided at the next return after leaving the app, not over a page opened here
-            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) show(decide(shown))
+            // a leave or a page opened cancels it; STARTED, as an answer at once comes in onResume before the lifecycle says resumed
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && !isChangingConfigurations) {
+                show(decide(shown))
+            } else {
+                Timber.i("guide: intro read dropped, not resumed")
+            }
         }
     }
 
@@ -250,8 +286,7 @@ class MainActivity : AppCompatActivity() {
         /** The guide done: its settings' home page. */
         const val EXTRA_HOME = "${BuildConfig.APPLICATION_ID}.EXTRA_HOME"
 
-        // a first start reads the dictionaries before it answers
-        private const val READ_MS = 10_000L
+        private const val KEY_DECIDE = "guide_decide"
 
         /**
          * `content://`, or `file://` outside this app's own directories: read with the app's rights, such a path would import
