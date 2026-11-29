@@ -156,7 +156,7 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
             }
             var j = i
             while (j < text.size && op[j] == DEL) j++
-            if (saidApart(all, lead.size + i, lead.size + j) || sentenceAgain(all, lead.size + i, lead.size + j, ends)) op.fill(KEEP, i, j)
+            if (saidApart(all, lead.size + i, lead.size + j)) op.fill(KEEP, i, j) else sentencesAgain(all, op, lead.size, i, j, ends)
             i = j
         }
     }
@@ -181,10 +181,21 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
         return true
     }
 
+    // a run over a sentence's end is judged a sentence at a time: 「好的。好的。好的。」 lost its last two as one run
+    private fun sentencesAgain(all: IntArray, op: IntArray, lead: Int, from: Int, to: Int, ends: BooleanArray?) {
+        if (ends == null) return
+        var i = from
+        while (i < to) {
+            var j = i + 1
+            while (j < to && !ends[lead + j]) j++
+            if (sentenceAgain(all, lead + i, lead + j, ends)) op.fill(KEEP, i, j)
+            i = j
+        }
+    }
+
     // 「发微信给我。发微信给我。」 is said twice, the tagger taking all or some of a copy (its 信); a word again across a
     // cut's stop (「手机。手机呢」) is the cut's overlap, no sentence of its own
-    private fun sentenceAgain(all: IntArray, from: Int, to: Int, ends: BooleanArray?): Boolean {
-        if (ends == null) return false
+    private fun sentenceAgain(all: IntArray, from: Int, to: Int, ends: BooleanArray): Boolean {
         if ((from until to).any { !isHan(all[it]) } || (from until to).all { all[it] in SOUNDS }) return false
         val start = (from downTo 0).firstOrNull { ends[it] } ?: return false
         val end = (to..all.size).firstOrNull { ends[it] } ?: return false
@@ -498,8 +509,7 @@ class VoicePolishStream(
     fun update(raw: String, ends: List<Int> = emptyList()): Shown {
         take(raw)
         segmentsEnded(raw, ends)
-        // a step at most window - freezeAfter long: what it pushes out was tagged with freezeAfter after it
-        while (done < text.size) step(minOf(text.size, done + window - freezeAfter), last = false)
+        while (done < text.size) step(nextEnd(), last = false)
         return shown()
     }
 
@@ -507,7 +517,7 @@ class VoicePolishStream(
         take(raw)
         segmentsEnded(raw, ends)
         if (text.isEmpty()) return ""
-        while (text.size - done > window - freezeAfter) step(done + window - freezeAfter, last = false)
+        while (nextEnd() < text.size) step(nextEnd(), last = false)
         step(text.size, last = true)
         return tags.apply(text, seenOp.copyOf(text.size), seenAfter.copyOf(text.size), spaced, seenNum.copyOf(text.size), ascii, marks, end = true)
     }
@@ -521,9 +531,19 @@ class VoicePolishStream(
     /** [frozenPrefix] of as many characters as the tagger reads of [raw]. */
     fun frozenPrefix(raw: String): String = frozenPrefix(VoicePolishTags.read(raw, !addMarks).text.size)
 
+    // a step at most window - freezeAfter long, what it pushes out tagged with freezeAfter after it, and none past
+    // what is held unfrozen ([copyStart])
+    private fun nextEnd(): Int = minOf(text.size, done + window - freezeAfter, frozen + window)
+
+    private var endsRead = emptyList<Int>()
+    private var endsRaw = ""
+
     private fun segmentsEnded(raw: String, ends: List<Int>) {
+        if (!addMarks || (ends == endsRead && raw.startsWith(endsRaw))) return
         // labels not frozen yet are judged again with them at the next step, the last at finish
-        if (addMarks) segmentEnds = ends.mapTo(HashSet()) { VoicePolishTags.read(raw.substring(0, minOf(it, raw.length)), false).text.size }
+        segmentEnds = ends.mapTo(HashSet()) { VoicePolishTags.read(raw.substring(0, minOf(it, raw.length)), false).text.size }
+        endsRead = ends.toList()
+        endsRaw = raw.substring(0, minOf(ends.maxOrNull() ?: 0, raw.length))
     }
 
     private fun take(raw: String) {
@@ -559,6 +579,7 @@ class VoicePolishStream(
         val op = labels.op
         val after = labels.after
         val num = labels.num
+        var hold = end
         check(op.size == end - start && after.size == end - start && num.size == end - start) { "a label each of ${end - start} characters" }
         if (guard) {
             val numbered = words.filter { w -> w.any { it.code in VoicePolishTags.NUMBER_CHARS } }.map { it.codePoints().toArray() }
@@ -572,12 +593,23 @@ class VoicePolishStream(
                 at == 0 || (last && at == end) || if (m != null) m[at - 1].any { it in SENTENCE_ENDS } else at in segmentEnds
             }
             tags.guarded(part, op, after, num, text.copyOfRange(leadFrom, start), numbered, ends)
+            if (ends != null && !last) hold = copyStart(ends, leadFrom, end)
         }
         op.copyInto(seenOp, frozen, frozen - start, op.size)
         after.copyInto(seenAfter, frozen, frozen - start, after.size)
         num.copyInto(seenNum, frozen, frozen - start, num.size)
-        frozen = maxOf(frozen, if (last) end else end - freezeAfter)
+        frozen = maxOf(frozen, if (last) end else minOf(end - freezeAfter, hold))
         done = end
+    }
+
+    // what follows the last known end begins the sentence before it again: a copy on its way, both kept by the guard
+    // only once its end is known, so neither is frozen (nor typed) before then; copies of under half the window
+    private fun copyStart(ends: BooleanArray, from: Int, end: Int): Int {
+        val e = (end downTo from).firstOrNull { ends[it - from] } ?: return end
+        val p = (e - 1 downTo from).firstOrNull { ends[it - from] } ?: return end
+        val n = e - p
+        val tail = end - e
+        return if (tail in 1..n && 2 * n < window && (0 until tail).all { text[p + it] == text[e + it] }) p else end
     }
 
     // polished again only when the frozen prefix changed
