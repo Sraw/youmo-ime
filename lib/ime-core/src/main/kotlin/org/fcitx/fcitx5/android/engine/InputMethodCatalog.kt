@@ -91,6 +91,7 @@ object InputMethodCatalog {
      * method gets (the keyboard behind a switch) is dropped.
      */
     fun readsCode(im: String, c: Int): Boolean = when {
+        c in Keyboard.CHAIZI_U -> im == if (KeyboardPair.pinyinsChaizi(c)) PINYIN else SHUANGPIN
         Keyboard.isTap(c) || c in NineKeyLetters.CUSTOM_BLOCK || c in Keyboard.PINYIN_NINE || c in Keyboard.PINYIN_18 || c in Keyboard.ZHUYIN_NINE || c in Keyboard.ZHUYIN_FULL -> im == PINYIN
         c in Keyboard.SHUANGPIN_14 -> im == SHUANGPIN
         c in Keyboard.STROKE_KEYS -> im == STROKE

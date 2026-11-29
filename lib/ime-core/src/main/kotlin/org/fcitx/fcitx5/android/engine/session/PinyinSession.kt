@@ -360,7 +360,7 @@ class PinyinSession(
     override fun endsInput(c: Char): Boolean = !reads(c) || !segmenter.readsAfter(input.substring(readFrom(), cursor), c)
 
     // a zhuyin tone with nothing typed is not typed (it would go unseen); a separator only after something typed
-    override fun reads(c: Char): Boolean = c == ' ' && spacePicksNow() || readsKey(c) || input.isNotEmpty() && separates(c, nineKeys?.oneSeparates == true) || c == ' ' && keyed?.tonesBySpace(input.substring(readFrom(), cursor)) == true
+    override fun reads(c: Char): Boolean = c == ' ' && spacePicksNow() || readsKey(c) || c == NineKeyLetters.CHAIZI && input.isEmpty() && chaizi.key == c || input.isNotEmpty() && separates(c, nineKeys?.oneSeparates == true) || c == ' ' && keyed?.tonesBySpace(input.substring(readFrom(), cursor)) == true
     private fun readsKey(c: Char) = segmenter.reads(c) && (input.isNotEmpty() || ZhuyinKeys.toneOf(c) == 0)
 
     override fun candidates(from: Int, count: Int): List<Choice> {
@@ -600,7 +600,14 @@ class PinyinSession(
     fun heldBack(word: String, reading: String, first: () -> String) = if (learning && recorder.learns && reading.isNotEmpty()) recorder.heldBack(Word(word, reading), first()) else Unit
 
     // nothing to pick past the page: the key (space, a digit) is the app's
-    private fun select(onPage: Int): Snapshot = pager.at(onPage).let { if (it >= 0) pick(it) else snapshot(handled = candidates.isNotEmpty()) }
+    private fun select(onPage: Int): Snapshot {
+        // 拆字's U alone is a word's start (U17, U 盘): the space or digit goes in after it
+        if (input.length == 1 && input[0] == chaizi.key && chaizi.key != Chaizi.KEY) {
+            clear()
+            return snapshot(commit = "U", handled = false)
+        }
+        return pager.at(onPage).let { if (it >= 0) pick(it) else snapshot(handled = candidates.isNotEmpty()) }
+    }
 
     private fun turn(to: Int): Snapshot {
         readUntil((to + 1) * pageSize + 1)
@@ -781,7 +788,7 @@ class PinyinSession(
         // held, the first candidate shown and the rest raw
         val best = ordered.list.firstOrNull { it.end == rest && it !in held }
             ?: shownOrder.firstOrNull { it.text !in shownCommon }?.takeIf { decoded.sentences.isNotEmpty() }?.let { throughEnd(it, decoded.graph.end) }
-        val shown = preedit(decoded, best, key, shownOrder.firstOrNull()?.text in withAside.aside)
+        val shown = preedit(decoded, best, key, shownOrder.firstOrNull()?.text?.takeIf { it in withAside.aside })
         val picked = pieces.joinToString("") { it.text }
         val restShown = shown.rest
         lastRead = Read(
@@ -799,7 +806,7 @@ class PinyinSession(
         )
     }
 
-    private fun preedit(decoded: Decoded, best: Candidate?, key: String, firstAside: Boolean): PreeditPlaces.Builder =
+    private fun preedit(decoded: Decoded, best: Candidate?, key: String, firstAside: String?): PreeditPlaces.Builder =
         partsSpelt(chaizi, key, firstAside, readFrom())
             ?: if (best == null) PreeditPlaces.Builder().add(keyed.typedOrSelf(decoded.graph.input), readFrom(), input.length) else shows.preedit(decoded.graph, best)
 
@@ -1056,19 +1063,24 @@ private fun fits(spelling: String, typed: String): Boolean {
     return reached[typed.length]
 }
 
-// after 双拼's U only a dictionary word is learned (U盘); what the fallback put together (U你好) never becomes one
-private fun afterCapitalU(chaizi: PartsLookup, input: CharSequence, from: Int, c: Candidate) =
-    chaizi.key == ShuangpinSegmenter.CAPITAL_U && input.getOrNull(from) == chaizi.key && (c.words.singleOrNull() ?: NO_WORD) == NO_WORD
+// after 双拼's U only a dictionary word is learned (U盘); what the fallback put together (U你好) never becomes one. After
+// a grouped keyboard's nothing is: its marker is no key a record could file
+private fun afterCapitalU(chaizi: PartsLookup, input: CharSequence, from: Int, c: Candidate) = input.getOrNull(from) == chaizi.key && when (chaizi.key) {
+    ShuangpinSegmenter.CAPITAL_U -> (c.words.singleOrNull() ?: NO_WORD) == NO_WORD
+    NineKeyLetters.CHAIZI -> true
+    else -> false
+}
 
-// parts first offered by their full pinyin alone show spelt so, not as 双拼 cuts the keys: U niu niu niu
-private fun partsSpelt(chaizi: PartsLookup, key: String, firstAside: Boolean, from: Int): PreeditPlaces.Builder? {
-    if (!firstAside || key.length < 2 || key[0] != chaizi.key) return null
-    val syllables = chaizi.spelling(key.substring(1)) ?: return null
-    val shown = PreeditPlaces.Builder().add(key.substring(0, 1), from, from + 1)
+// parts first offered by their full pinyin alone show spelt so, not as 双拼 cuts the keys: U niu niu niu; on grouped
+// keys always, several letters a key being unreadable
+private fun partsSpelt(chaizi: PartsLookup, key: String, first: String?, from: Int): PreeditPlaces.Builder? {
+    if (first == null || key.length < 2 || key[0] != chaizi.key) return null
+    val syllables = chaizi.spelt(key.substring(1), first) ?: return null
+    val shown = PreeditPlaces.Builder().add(if (key[0] == NineKeyLetters.CHAIZI) "U" else key.substring(0, 1), from, from + 1)
     var at = from + 1
-    for (s in syllables) {
-        shown.add(" ", at, at).add(s, at, at + s.length)
-        at += s.length
+    for ((s, end) in syllables) {
+        shown.add(" ", at, at).add(s, at, from + 1 + end)
+        at = from + 1 + end
     }
     return shown
 }

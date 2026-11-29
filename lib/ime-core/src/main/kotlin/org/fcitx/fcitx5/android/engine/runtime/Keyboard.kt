@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession.Companion.NO_PIECE
 import org.fcitx.fcitx5.android.engine.handwriting.InkOver
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
@@ -148,11 +149,16 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         else -> null
     }
 
-    // grouped keyboards' codes are their sessions' keys; an unread digit (0, a letterless key) ends the input and
-    // goes in after it: the host swallows a code handed back
+    // grouped keyboards' codes are their sessions' keys; an unread digit (0, a letterless key) or 拆字's U ends the
+    // input and goes in after it: the host swallows a code handed back
     private fun keyed(codePoint: Int, k: Char, payload: Action?): Snapshot {
         val out = char(k.code, payload)
-        return if (!out.handled && codePoint in PINYIN_NINE) out.copy(commit = out.commit + k, handled = true) else out
+        if (out.handled) return out
+        return when (codePoint) {
+            in PINYIN_NINE -> out.copy(commit = out.commit + k, handled = true)
+            in CHAIZI_U -> out.copy(commit = out.commit + CHAIZI_TEXT, handled = true)
+            else -> out
+        }
     }
 
     private fun char(codePoint: Int, payload: Action? = null): Snapshot {
@@ -413,8 +419,29 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
             return ZHUYIN_FULL.first + ZhuyinKeys.SYMBOLS.length + tone - 1
         }
 
+        /** The keyed sessions a key list's U enters 拆字 on, one [CHAIZI_U] code each. */
+        val CHAIZI_SESSIONS = listOf(
+            InputMethodCatalog.T9, InputMethodCatalog.PINYIN_KEYS, InputMethodCatalog.PINYIN_KEYS18, InputMethodCatalog.PINYIN_KEYS_OWN,
+            InputMethodCatalog.SHUANGPIN_KEYS18, InputMethodCatalog.SHUANGPIN_KEYS14, InputMethodCatalog.SHUANGPIN_NINE,
+        )
+
+        /** A grouped keyboard's U ([chaiziU]): 拆字 in its session with nothing typed, else the letter U. */
+        val CHAIZI_U = 0xF04D0 until 0xF04D0 + CHAIZI_SESSIONS.size
+
+        /** What an unread [CHAIZI_U] types. */
+        const val CHAIZI_TEXT = "U"
+
+        fun chaiziU(session: String): Int {
+            val i = CHAIZI_SESSIONS.indexOf(session)
+            require(i >= 0) { "no 拆字 on $session" }
+            return CHAIZI_U.first + i
+        }
+
+        /** The session [codePoint] of [CHAIZI_U] is for. */
+        fun chaiziSession(codePoint: Int): String = CHAIZI_SESSIONS[codePoint - CHAIZI_U.first]
+
         /** All keyed keyboards' codes past the BMP. */
-        val KEYED_CODES = PINYIN_NINE.first..STROKE_KEYS.last
+        val KEYED_CODES = PINYIN_NINE.first..CHAIZI_U.last
 
         private fun groupIndex(block: IntRange, code: Char): Int {
             require(code.code in block) { "code ${code.code} of no block $block" }
@@ -429,6 +456,7 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
             in ZHUYIN_NINE -> ZhuyinKeys.nineChar(codePoint - ZHUYIN_NINE.first)
             in ZHUYIN_FULL -> ZhuyinKeys.fullChar(codePoint - ZHUYIN_FULL.first)
             in STROKE_KEYS -> StrokeKeys.CHARS[codePoint - STROKE_KEYS.first]
+            in CHAIZI_U -> NineKeyLetters.CHAIZI
             else -> null
         }
 

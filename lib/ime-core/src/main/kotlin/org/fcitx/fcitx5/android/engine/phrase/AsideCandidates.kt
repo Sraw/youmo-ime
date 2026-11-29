@@ -26,7 +26,7 @@ object AsideCandidates {
         lifted: (T) -> Boolean = { false },
     ): Placed<T> {
         // ; is 微软双拼's ing
-        val parts = if (chaizi == null || key.firstOrNull() != chaizi.key) emptyList() else chaizi.of(key.substring(1).filter { it in 'a'..'z' || it == ';' })
+        val parts = if (chaizi == null || key.firstOrNull() != chaizi.key) emptyList() else chaizi.of(chaizi.read(key.substring(1)))
         if (parts.isEmpty()) {
             val (withEmoji, added) = EmojiCandidates.placed(read, first(), emoji, text, whole, phrases, lifted, make)
             return Placed(withEmoji, added.associateWith { "" })
