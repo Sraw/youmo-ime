@@ -24,6 +24,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.fcitx.fcitx5.android.R
@@ -518,6 +519,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     override fun onScopeSetupFinished(scope: DynamicScope) = SceneTrace.section("bar setup") {
         showDictionaryUpgrade(idleUi)
+        // 单词提示 is set from the settings page too, with the keyboard up
+        imeScope.launch { EngineState.englishSuggests.drop(1).collect { showToggles() } }
         ClipboardManager.lastEntry?.let {
             val now = System.currentTimeMillis()
             if (now - it.timestamp < CLIPBOARD_ITEM_TIMEOUT_MS) {
@@ -590,7 +593,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ToolbarButton.QuickPhrase -> { _ ->
             commonKeyActionListener.listener.onKeyAction(KeyAction.QuickPhraseAction, KeyActionListener.Source.Keyboard)
         }
-        ToolbarButton.WordHint -> { _ -> panelActions.toggleWordHint(::showToggles) }
+        ToolbarButton.WordHint -> { _ -> panelActions.toggleWordHint() }
     }
 
     /** ⋯'s panel offers them (StatusAreaWindow). */
@@ -601,7 +604,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     fun lit(button: ToolbarButton) = when (button) {
         ToolbarButton.Handwriting -> handwritingOffered() && handwritingOpen.getValue()
-        ToolbarButton.WordHint -> EngineState.englishSuggests
+        ToolbarButton.WordHint -> EngineState.englishSuggests.value
         else -> false
     }
 
@@ -682,7 +685,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 view.contentDescription = context.getString(if (traditional) R.string.status_traditional else R.string.status_simplified)
             }
             ToolbarButton.WordHint -> {
-                val on = EngineState.englishSuggests
+                val on = EngineState.englishSuggests.value
                 view.setOn(on, BarIcons.wordHint(on), checkable = false)
                 view.contentDescription = context.getString(if (on) R.string.word_hint_on else R.string.word_hint_off)
             }

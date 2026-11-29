@@ -522,7 +522,7 @@
 - **前提**：B0-英文；**设置 → 按键 → 工具栏按钮** 里勾上 **单词提示**（它下面写着「英文：切换单词提示和逐个字母上屏」）。
 - **操作**：在「普通文本」框展开工具栏，看 **单词提示** 按钮（截图）；点它，看提示条；打 h e l l o；再点一下，清空后再打 h e l l o（截图）；打开 **输入法 → 英文** 看 **单词提示** 开关。
 - **预期**：开着时按钮亮起，读屏念「单词提示：开」；点了提示「单词提示：关（逐个字母上屏）」，按钮不亮、念「单词提示：关」，打的字母一个一个直接上屏，没有候选；再点提示「单词提示：开」，打 hello 又有单词候选。设置页的 **单词提示** 开关和按钮是同一个（关了按钮那边也关），重启后还是这样。
-- **JVM**：`WordHintUatTest.aTapTypesLetterByLetterAnotherWordsAgain`（亮不亮、读法、提示条、逐个上屏、存进英文的设置）、`WordHintTest.aTapFlipsTheEnglishPagesSwitch`、`WordHintTest.itComesInHiddenBeforeTheDividerOnABarArrangedBefore`；设备上照跑。
+- **JVM**：`WordHintUatTest.aTapTypesLetterByLetterAnotherWordsAgain`（亮不亮、读法、提示条、逐个上屏、存进英文的设置）、`WordHintUatTest.setOnTheSettingsPageTheButtonFollowsWithTheKeyboardUp`（键盘开着时设置页改了，按钮跟着变）、`WordHintUatTest.inThePanelItsStateIsItsPicture`（⋯ 面板里亮不亮、换图）、`WordHintTest.aTapFlipsTheEnglishPagesSwitch`、`WordHintTest.itComesInHiddenBeforeTheDividerOnABarArrangedBefore`；设备上照跑。
 
 ### TB-88 [P1] 打到一半切换单词提示，已打的照原样上屏
 - **前提**：B0-英文；工具栏放上 **单词提示**（栏窄放不下时在 **⋯** 面板里）。

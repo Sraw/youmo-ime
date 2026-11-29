@@ -39,9 +39,10 @@ object EngineState {
     /** A word typed, not a prediction: on the nine keys 1 is then an apostrophe. */
     val englishTyping: StateFlow<Boolean> = englishTypingState
 
-    @Volatile
-    var englishSuggests = true
-        internal set
+    internal val englishSuggestsState = MutableStateFlow(true)
+
+    /** English's 单词提示: the toolbar's button shows it, set from the settings page too while the keyboard is up. */
+    val englishSuggests: StateFlow<Boolean> = englishSuggestsState
 
     /**
      * The own-layout letter groups the grouped keyboard last showed; null till one is. Written on main as it is

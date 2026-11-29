@@ -57,7 +57,7 @@ class ToolbarButtonsFragment : Fragment(), OnItemChangedListener<Item> {
                 }
             },
             // its name alone does not say it is English's
-            describe = { item ->
+            describeRow = { item ->
                 if ((item as? Item.Button)?.button != ToolbarButton.WordHint) null
                 else buildSpannedString {
                     append(getString(R.string.im_word_hint))

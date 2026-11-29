@@ -107,13 +107,13 @@ class KeyboardFieldsUatTest {
         assertEquals(harness!!.api.calls.toString(), 1, harness!!.api.calls.count { it == "offerGlide" })
         harness?.close()
         // 单词提示 is the engine's option; the keyboard reads it as the host last said
-        val suggests = EngineState.englishSuggests
-        EngineState.englishSuggests = false
+        val suggests = EngineState.englishSuggests.value
+        EngineState.englishSuggestsState.value = false
         try {
             english().glideHello()
             assertEquals(harness!!.api.calls.toString(), 1, harness!!.api.calls.count { it == "offerGlide" })
         } finally {
-            EngineState.englishSuggests = suggests
+            EngineState.englishSuggestsState.value = suggests
         }
     }
 

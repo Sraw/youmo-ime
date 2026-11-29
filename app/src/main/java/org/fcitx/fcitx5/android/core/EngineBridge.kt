@@ -456,7 +456,7 @@ class EngineBridge {
     fun configure(settings: EngineSettings) {
         engines.settings = settings.copy(nineKeys = nineKeys(), ownKeys = inUseOf ?: EngineState.ownKeys)
         EngineState.shuangpinScheme = engines.settings.scheme
-        EngineState.englishSuggests = engines.settings.englishSuggest
+        EngineState.englishSuggestsState.value = engines.settings.englishSuggest
         EngineState.candidateReadingState.value = engines.settings.candidateReading
         // 双拼's 14 keys cannot type 微软: stored as the 18 keys. Written on the fcitx thread, but SharedPreferences still
         // runs its listeners (the service's, which remakes the input view) on main; a change told another way must post.
