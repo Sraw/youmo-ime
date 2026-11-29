@@ -166,6 +166,11 @@ class RareCharsTouchTest : RarePageUat() {
                 on(MotionEvent.ACTION_UP, x - slop * 3, 850f)
                 assertEquals(emptyList<Char>(), gone)
             },
+            "a screen reader's swipe still goes to the next letter" to {
+                gone.clear()
+                assertTrue(bar.performAccessibilityAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null))
+                assertEquals(1, gone.size)
+            },
         )
     }
 

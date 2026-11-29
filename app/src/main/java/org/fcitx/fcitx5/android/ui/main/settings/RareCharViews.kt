@@ -205,6 +205,7 @@ class LetterScroller(context: Context) : View(context) {
     private var downX = 0f
     private var downY = 0f
     private var scrubbing = false
+    // a drag that went sideways first is a swipe from or to the grid, never a jump, even if it turns up or down
     private var sideways = false
 
     private fun goTo(y: Float) {

@@ -235,6 +235,9 @@ class IdleUi(
         }
         val last = pinnedBar.childCount - 1
         for (i in 0..last) margin(pinnedBar.getChildAt(i), if (i == last) end else 0)
+        // a password manager's logins take the right's buttons' room, all but the end one, which stays where it always is
+        val collapsed = currentState == Display.InlineSuggestion
+        for (i in 0 until last) pinnedBar.getChildAt(i).visibility = if (collapsed) View.GONE else View.VISIBLE
         // none pinned to make way: the middle ends short of the end slot and the pet, as the numbers do
         val middleEnd = if (last < 0 && end > 0) cell + end else 0
         listOf(animator, workUi).forEach { margin(it, start, middleEnd) }

@@ -25,7 +25,7 @@ class InlineSuggestionsUiTest {
     private fun View.tree(): List<View> = listOf(this) + ((this as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { g.getChildAt(it).tree() } } ?: emptyList())
 
     @Test
-    @Uat("TB-87")
+    @Uat("TB-90")
     fun theChipsStripHasNoScrollbar() {
         val views = InlineSuggestionsUi(RuntimeEnvironment.getApplication()).root.tree()
         assertEquals(1, views.filterIsInstance<HorizontalScrollView>().size)
