@@ -126,6 +126,18 @@ object VoiceFeature {
     /** Loads the library: off the main thread. */
     fun funLoads(): Boolean = (funLoadsForTest?.invoke() ?: (DeviceEngineSupport.funCpuMissing() != null)).also { lastFunLoads = it }
 
+    /** The home page's row: what the page holds while voice runs, else why it does not. */
+    fun homeLine(context: Context, availability: VoiceAvailability): String = when (availability) {
+        is VoiceAvailability.Usable -> context.getString(if (availability.enhanced) R.string.home_voice_enhanced else R.string.home_voice_basic)
+        is VoiceAvailability.Unusable -> when (availability.reason) {
+            VoiceAvailability.Reason.MISSING -> context.getString(R.string.home_voice_missing)
+            VoiceAvailability.Reason.NEEDS_UPDATE -> context.getString(R.string.home_voice_needs_update, availability.version)
+            VoiceAvailability.Reason.DAMAGED -> context.getString(R.string.home_voice_damaged)
+            VoiceAvailability.Reason.NEEDS_APP -> context.getString(R.string.home_voice_needs_app, availability.version)
+            VoiceAvailability.Reason.ENHANCED_UNLOADABLE -> context.getString(R.string.home_voice_fun_unloadable)
+        }
+    }
+
     /** The 语音包 row's line (语音输入): which voice pack, and for the enhanced one how this phone is estimated to keep up. */
     fun engineLine(
         context: Context,

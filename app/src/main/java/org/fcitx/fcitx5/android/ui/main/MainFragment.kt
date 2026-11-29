@@ -29,7 +29,6 @@ import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
-import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceSettingsFragment
 import org.fcitx.fcitx5.android.utils.Const
 import org.fcitx.fcitx5.android.utils.addPreference
 import org.fcitx.fcitx5.android.utils.item
@@ -104,12 +103,7 @@ class MainFragment : PaddingPreferenceFragment() {
         }
     }
 
-    // first drawn as last read, the library's load (the enhanced pack's alone) read off the main thread
-    override fun onResume() {
-        super.onResume()
-        refreshVoice()
-    }
-
+    // each start, a return too, reads the pack anew: drawn as last read, the library's load (the enhanced pack's alone) off main
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
@@ -123,7 +117,7 @@ class MainFragment : PaddingPreferenceFragment() {
         val row = findPreference<Preference>(VOICE_KEY) ?: return
         val ctx = requireContext()
         val status = PackStore.status(PackKind.VOICE)
-        fun said() = VoiceSettingsFragment.homeLine(ctx, VoiceAvailability.of(status, VoiceFeature.lastFunLoads))
+        fun said() = VoiceFeature.homeLine(ctx, VoiceAvailability.of(status, VoiceFeature.lastFunLoads))
         row.summary = said()
         readingVoice?.cancel()
         if (!VoiceAvailability.runsEnhanced(status)) return

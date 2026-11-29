@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * 语音输入时暂停播放 as the session sees it: the switch decides whether the recognizer gets the AudioManager to pause
+ * 说话时暂停播放 as the session sees it: the switch decides whether the recognizer gets the AudioManager to pause
  * others through (VoiceListener takes and gives back the focus), and another app taking it stops the talk.
  */
 @RunWith(RobolectricTestRunner::class)

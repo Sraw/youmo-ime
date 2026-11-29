@@ -25,7 +25,7 @@
                 android:id="@+id/voice_card_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:focusable="true"
+                android:screenReaderFocusable="true"
                 android:orientation="horizontal">
 
                 <ImageView

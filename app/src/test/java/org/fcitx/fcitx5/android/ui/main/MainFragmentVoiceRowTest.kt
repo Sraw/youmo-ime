@@ -45,8 +45,6 @@ class MainFragmentVoiceRowTest {
     @After
     fun close() {
         st.close()
-        VoiceFeature.funLoadsForTest = null
-        VoiceFeature.lastFunLoads = null
         TestShelves.use()
     }
 
