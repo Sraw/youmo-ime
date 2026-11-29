@@ -1451,10 +1451,10 @@ said so), a delete puts each panel using it back on the app's. A restore takes n
 what a field of it types (`lacks pad=…`, `CustomLayoutFiles.restorable`): as it is read no pad's scene is built again.
 
 Their key names (061-custom-layout §9, §19.4, L6). 按键字符和快捷键 adds a card per layout of the user's an input method draws (letters, nine or grouped; one with no key of a character's name none)
-(`ImKeyboards.inUse`: the slots' `shown(…).custom`, drawn ones, each once) before 功能键: ime-core's
+(`ImKeyboards.inUse`: the slots' `shown(…).custom`, drawn ones, each once) before 功能键, and 乱序17's built-in board the same way while its scheme is chosen (`ImKeyboards.ownKeyboard`; its `luan17/*` keys are no other tab's): ime-core's
 `KeyShortcutPages.of` makes its page from the layout (every named key and own-named variant whatever its `when=`, no
 `fn/` names, each once; a built-in name its built-in tab's label, unless a group key's letters differ, an own name the
-layout's literal or binding argument), form `layout:<id>`, titled the layout's name; `KeyShortcutPages.sharedWith`
+layout's literal or binding argument, a literal's first line), form `layout:<id>`, titled the layout's name; `KeyShortcutPages.sharedWith`
 names the first other tab with the name, whose caps there carry 共用 and whose editor says 和「18 键」共用, its list
 started and defaulted on the app's board of the name (`KeyCaps.defaultBoard`). Such a tab draws and resolves on the
 layout itself (`SceneLayouts.board`: built-in, else `custom(id, stamp)` where drawn), sized by its base. A key of one of
