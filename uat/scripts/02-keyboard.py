@@ -1355,26 +1355,43 @@ def kb119(d):
     return "26 键、九键、紧凑各截一张，看图"
 
 
-def labelled(d, st, key, pinyin=None, word=None):
-    """[key]'s 下滑 set 显示成文字, 键上显示 typed as [pinyin] and its candidate [word] picked (none: left empty)"""
-    st.key_dialog(d, key)
-    st.dialog_card(d, "下滑")
-    box = d.screen().find(text="显示成文字")
-    if not box:
-        st.dialog_scroll(d)
-        box = d.screen().find(text="显示成文字")
-    if not box:
-        raise Blocked(f"{key} 的下滑卡片里没有「显示成文字」")
-    if not box.checked:
-        d.tap(box.c, 0.4)
-    field = d.wait(lambda s: s.find(rid="swipe_slot_label"), 5, what="键上显示")
-    check(field.enabled, f"{key}：勾了显示成文字，键上显示还是灰的")
-    if word:
-        d.tap(field.c, 0.8)
+def alias(d, field, words=(), english=None):
+    """[field] (a 显示为) typed: [english] on 英文 with its first letter shifted, else each (pinyin, word) picked"""
+    d.tap(field.c, 0.8)
+    if english:
+        d.switch_im("英文")
+        d.press("shift", after=0.4)
+        d.type(english)
+        d.type(" ")
+        d.switch_im("拼音")
+    for pinyin, word in words:
         d.type(pinyin)
         d.cands(want=word)
         d.pick(word)
-        d.hide_keyboard()
+    d.hide_keyboard()
+
+
+def labelled(d, st, key, words=(), english=None, text=None):
+    """[key]'s 下滑 set 显示成文字 (or to the text [text], a (pinyin, word)) and its 显示为 typed as alias() does
+    (nothing given: left empty)"""
+    st.key_dialog(d, key)
+    if text:
+        st.dialog_text(d, "下滑", *text)
+        field = d.wait(lambda s: s.find(rid="swipe_slot_text_label"), 5, what="文字的显示为")
+    else:
+        st.dialog_card(d, "下滑")
+        box = d.screen().find(text="显示成文字")
+        if not box:
+            st.dialog_scroll(d)
+            box = d.screen().find(text="显示成文字")
+        if not box:
+            raise Blocked(f"{key} 的下滑卡片里没有「显示成文字」")
+        if not box.checked:
+            d.tap(box.c, 0.4)
+        field = d.wait(lambda s: s.find(rid="swipe_slot_label"), 5, what="显示为")
+        check(field.enabled, f"{key}：勾了显示成文字，显示为还是灰的")
+    if words or english:
+        alias(d, field, words, english)
     st.dialog_ok(d)
 
 
@@ -1382,17 +1399,20 @@ def labelled(d, st, key, pinyin=None, word=None):
 def kb141(d):
     st = script("14-settings")
     st.slots_tab(d, "全键盘")
-    labelled(d, st, "c", "kao", "拷")
-    labelled(d, st, "v", "nihaoma", "你好吗")
-    labelled(d, st, "x")
+    labelled(d, st, "c", english="copy")
+    labelled(d, st, "x", [("jianxia", "剪下"), ("lai", "来")])
+    labelled(d, st, "v", [("dakai", "打开"), ("jiantieban", "剪贴板")])
+    labelled(d, st, "m", [("youxiang", "邮箱")], text=("dianziyoujian", "电子邮件"))
+    labelled(d, st, "z")
     d.open_page("text")
     d.switch_im("拼音")
-    d.shot("kb", "c 左上画「拷」（像键角小字），v 画「你好…」，x 画「剪切」，都没有图标、不叠")
-    c = d.keys(refresh=True)["c"]
-    d.touch(("down", c[0], c[1]), ("move", c[0], c[1] + 40), ("move", c[0], c[1] + 130), ("sleep", 0.6))
-    try:
-        d.shot("kb", "按住 c 下滑：气泡写「复制」，不是「拷」", png=d.adb("exec-out", "screencap", "-p", binary=True))
-    finally:
-        d.touch(("up", c[0], c[1] + 130))
+    d.shot("kb", "c 画整个「Copy」，x 画「剪下来」，v 画「打开…」，m 画「邮箱」（不是「电子…」），z 画「撤销」；都没有图标、不叠")
+    for key, said in (("c", "气泡写「复制」，不是「Copy」"), ("m", "气泡是「电子邮件」，不是「邮箱」")):
+        k = d.keys(refresh=True)[key]
+        d.touch(("down", k[0], k[1]), ("move", k[0], k[1] + 40), ("move", k[0], k[1] + 130), ("sleep", 0.6))
+        try:
+            d.shot("kb", f"按住 {key} 下滑：{said}", png=d.adb("exec-out", "screencap", "-p", binary=True))
+        finally:
+            d.touch(("up", k[0], k[1] + 130))
     d.clear()
-    return "键盘、气泡各截一张，看图"
+    return "键盘一张、两个气泡，看图"

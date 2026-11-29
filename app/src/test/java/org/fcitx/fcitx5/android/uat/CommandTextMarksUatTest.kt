@@ -121,17 +121,23 @@ class CommandTextMarksUatTest {
     @Test
     @Uat("KB-141")
     fun aUsersOwnLabelIsDrawnOnEveryBoard() {
-        val set = SwipeSlots.Default.with("full/c", false, SwipeSlot.Command(KeyCommand.Copy, asText = true, label = "拷"))
-            .with("full/v", false, SwipeSlot.Command(KeyCommand.Paste, asText = true, label = "粘过来吧"))
+        val set = SwipeSlots.Default.with("full/c", false, SwipeSlot.Command(KeyCommand.Copy, asText = true, label = "Clip"))
+            .with("full/x", false, SwipeSlot.Command(KeyCommand.Cut, asText = true, label = "剪下来"))
+            .with("full/v", false, SwipeSlot.Command(KeyCommand.Paste, asText = true, label = "粘贴过来的那段文字"))
+            .with("full/m", false, SwipeSlot.Text("我的邮箱是 s@x.y", label = "邮箱"))
             .with(SwipeSlots.functionKey("backspace"), true, SwipeSlot.Command(KeyCommand.Clear, asText = true, label = "清空"))
             .with("t9/2", false, SwipeSlot.Command(KeyCommand.Copy, asText = true, label = "CP"))
         prefs.set(AppPrefs.getInstance().internal.keySwipes, set.serialize())
         KeyboardHarness().use { h ->
             h.start()
             val c = drawn(h.shown("c"))
-            assertTrue("c: $c", "拷" in c && s(R.string.shortcut_mark_copy) !in c && "content-copy" !in c)
+            assertTrue("c, a word whole as a name: $c", "Clip" in c && s(R.string.shortcut_mark_copy) !in c && "content-copy" !in c)
+            val x = drawn(h.shown("x"))
+            assertTrue("x, three whole: $x", "剪下来" in x)
             val v = drawn(h.shown("v"))
-            assertTrue("v, two as seen and 「…」: $v", "粘过…" in v)
+            assertTrue("v, too long: cut to two and 「…」: $v", "粘贴…" in v)
+            val m = drawn(h.shown("m"))
+            assertTrue("m, a text's alias, not its first two: $m", "邮箱" in m && "我的…" !in m)
             val b = drawn(h.keyNamed("backspace") as SceneShownKey)
             assertTrue("⌫: $b", "清空" in b && "delete-sweep" !in b)
         }
