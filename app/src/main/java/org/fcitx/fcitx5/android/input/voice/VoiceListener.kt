@@ -550,8 +550,9 @@ class VoiceListener(
     // the talk's log line's, each written by the thread that knows it before the decode reads it
     @Volatile
     private var captureLine = ""
+    // the capture's, read live: a closed talk's line is written while the capture may still be ending
     @Volatile
-    private var oddsSpeech = -1
+    private var talkOdds: Odds? = null
     private var segmentsKept = -1
     private var segmentsDropped = -1
 
@@ -564,7 +565,7 @@ class VoiceListener(
             is VoiceEngine.Models.Xasr -> "base kept=$segmentsKept dropped=$segmentsDropped"
             is VoiceEngine.Models.Fun -> {
                 val t = funTiming
-                "fun oddsSpeech=$oddsSpeech blocks=${t?.blocks ?: -1} wholes=${t?.wholes ?: -1} partEnds=${t?.partEnds ?: -1} " +
+                "fun oddsSpeech=${talkOdds?.speech ?: -1} blocks=${t?.blocks ?: funTalk?.blocksSoFar ?: -1} wholes=${t?.wholes ?: -1} partEnds=${t?.partEnds ?: -1} " +
                     "cpu=[${FunEngine.cpu}]"
             }
         }
@@ -736,7 +737,7 @@ class VoiceListener(
         // a detector failing on a window is dropped from there (all kept), logged; not told as the microphone's failure
         var detector = vad
         // the enhanced voice's; taken after the start, so the first words wait in the record's buffer
-        val odds = Odds(if (VoiceEngine.engine() == VoiceEngine.FUN) oddsVad() else null)
+        val odds = Odds(if (VoiceEngine.engine() == VoiceEngine.FUN) oddsVad() else null).also { talkOdds = it }
         try {
             while (currentCoroutineContext().isActive) {
                 val n = clips?.read(buffer) ?: read(record, buffer, shorts)
@@ -784,7 +785,6 @@ class VoiceListener(
             }
         } finally {
             clips?.close()
-            oddsSpeech = odds.speech
             odds.close()
         }
     }

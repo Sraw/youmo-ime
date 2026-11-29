@@ -45,7 +45,7 @@ class FunCutterTest {
         // under 0.3 alone, nothing begins
         feed(20, 0.2f)
         assertNull(cutter.speechFrom)
-        // seven windows at 0.37, the eighth at 0.29: a quarter second all the same (VO-75's zouba-q44-room)
+        // seven windows at 0.37, the eighth at 0.29: a quarter second all the same, as soft speech in a room was at one phase
         feed(7, 0.37f)
         assertNull(cutter.open)
         feed(1, 0.29f)
@@ -56,6 +56,16 @@ class FunCutterTest {
         assertTrue(parts.isEmpty())
         feed(1, 0.1f)
         assertEquals((20 + 8 + 5) * w + 4800, parts.single().to)
+    }
+
+    @Test
+    fun `noise held between 0_15 and 0_3 after speech never pauses its segment, so only the 8 s part cut ends text`() {
+        speech(10)
+        feed(300, 0.2f)
+        assertEquals(1, parts.size)
+        assertTrue(parts.single().to - parts.single().from <= 8_000 * 16)
+        assertTrue(cutter.open != null)
+        assertTrue(ended.isEmpty())
     }
 
     @Test
