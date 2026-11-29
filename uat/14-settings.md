@@ -313,8 +313,8 @@
 ### ST-29 [P1] 开发者：实时日志、编辑器信息
 - **前提**：B0-设置，**⋮ → 开发者**。
 - **操作**：点 **实时日志**；返回，打开 **编辑器信息 (EditorInfo) 检查器** 开关；去测试页点「网址」框，展开工具栏点 **…**，点状态面板上方的 ⓘ（编辑器信息）。
-- **预期**：日志页有滚动的日志并能导出；检查器开着时 **…** 面板里多一个 ⓘ 按钮，点开列出当前输入框的信息，inputType 里有 TYPE_TEXT_VARIATION_URI。
-- **JVM**：`DeveloperUatTest.theLiveLogOpensAndTheInspectorSwitchesOn`（点实时日志打开日志页，开关存下）、`DeveloperUatTest.theInspectorInTheStatusAreaListsTheFieldsInputType`（检查器开着时状态面板有 ⓘ，点开列出 TYPE_TEXT_VARIATION_URI）；设备上留作冒烟（日志页读的是真 logcat，滚动和导出只在设备上有）。
+- **预期**：日志页有滚动的日志并能导出；导出的日志开头有「Packs & Voice」一段（装了哪些资源包、语音用基础还是增强、语音的几项设置、处理器特性），没有路径和说过的话；检查器开着时 **…** 面板里多一个 ⓘ 按钮，点开列出当前输入框的信息，inputType 里有 TYPE_TEXT_VARIATION_URI。
+- **JVM**：`DeveloperUatTest.theLiveLogOpensAndTheInspectorSwitchesOn`（点实时日志打开日志页，开关存下）、`DeveloperUatTest.theInspectorInTheStatusAreaListsTheFieldsInputType`（检查器开着时状态面板有 ⓘ，点开列出 TYPE_TEXT_VARIATION_URI）、`DeviceInfoTest`（日志开头的「Packs & Voice」：资源包、引擎、设置、处理器特性各一行，读不出的一项写 unreadable，别的照写）；设备上留作冒烟（日志页读的是真 logcat，滚动和导出只在设备上有）。
 
 ### ST-31 [P1] 关于
 - **前提**：B0-设置，**⋮ → 关于**。

@@ -10,8 +10,9 @@ import org.fcitx.fcitx5.android.input.voice.VoiceQuiet
  * [FunTalk]'s numbers, each measured on the evaluation set or decided by the owner.
  *
  * A **segment** runs from speech to a [pauseMs] pause (silero at [threshold], [minSpeechMs] at least, [padMs] before it
- * kept); a **part** is a segment cut at [partMs], at the quietest window of the [softCutMs] before; a **block** is the
- * segments [blockPauseMs] apart at most, [blockMs] at most, recognized whole when it ends.
+ * and into the pause kept); a **part** is a segment cut at [partMs], at the quietest window of the [softCutMs] before;
+ * a **block** is the segments whose speech is [blockPauseMs] apart at most, [blockMs] at most, recognized whole when it
+ * ends.
  */
 data class FunConfig(
     val sampleRate: Int = 16_000,

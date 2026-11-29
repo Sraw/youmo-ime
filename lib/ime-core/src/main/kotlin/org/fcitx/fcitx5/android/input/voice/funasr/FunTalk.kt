@@ -387,7 +387,8 @@ class FunTalk(
 
     private fun jobMs(job: Job.Whole) = wholeMs(job.block, job.from)
 
-    private fun pausedFor(p: FunBlock, c: FunBlock) = c.from + samples(config.padMs) - p.to < samples(config.seamPauseMs)
+    // the speaker's pause: a block starts and ends padMs past its speech
+    private fun pausedFor(p: FunBlock, c: FunBlock) = c.from - p.to + 2 * samples(config.padMs) < samples(config.seamPauseMs)
 
     // the end of the block before [b] is held for it, near enough: [b] may be recognized with it
     private fun seamOf(b: FunBlock): FunHeld? {
@@ -436,7 +437,7 @@ class FunTalk(
     private fun holds(b: FunBlock): Boolean {
         blocks.getOrNull(blocks.indexOf(b) + 1)?.let { return pausedFor(b, it) }
         if (releasedAt >= 0 || cancelled) return false
-        return (cutter.speechFrom ?: count) - b.to < samples(config.seamPauseMs)
+        return (cutter.speechFrom ?: count) - b.to + samples(config.padMs) < samples(config.seamPauseMs)
     }
 
     // after the release: started now, it would end within the budget

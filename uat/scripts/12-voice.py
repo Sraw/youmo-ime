@@ -738,7 +738,7 @@ def vo33(d):
     return f"框里「{t}」"
 
 
-def soft_speech(d, clips):
+def soft_speech(d, clips, fun=False):
     out = []
     for clip, want in clips:
         def attempt(before):
@@ -750,6 +750,9 @@ def soft_speech(d, clips):
             check(log and log["envPeak"] is not None, f"没有调试日志的 voice capture 一行：{log}")
             env, gain = log["envPeak"], log["peakGainDb"]
             note = f"env {env} dBFS、{gain:+.1f} dB「{got}」"
+            if fun:
+                heard, why = fun_heard(d)
+                ok, note = ok and heard, f"{note} {why}"
             # the level in the app off: not counted; the gain is what says it was quiet speech
             if -65 <= env <= -50 and gain >= 15:
                 return ok, note, True, t
@@ -1038,7 +1041,7 @@ def vo72(d):
     return f"确认框「{asked.splitlines()[0]}」，框里「{t}」，点麦克风「{tap}」"
 
 
-# a loud noise through the enhanced pack's tap: the cuts and the base VAD read the same odds, so it opens no block
+# a loud noise through the enhanced pack's tap: neither the cuts' odds nor the base VAD's flags hear speech, so it opens no block
 # (blocks=0); a block with no voiced window in it is the JVM's (FunTalkTest)
 @case("VO-73", base="B0-语音", mutates="learn", needs=FUN)
 def vo73(d):
@@ -1055,3 +1058,43 @@ def vo73(d):
     check(line, "logcat 里没有 voice timing: engine=fun（不是增强包在识别？）")
     blocks = re.search(r"blocks=(\d+) wholes=(\d+)", line)
     return f"清嗓子：不上屏；{blocks.group(0) if blocks else line[:80]}"
+
+
+def fun_heard(d):
+    """the always-on `voice talk:` line of the last talk: did the cuts' silero hear speech and open a block"""
+    line = d.sh("logcat -d | grep 'voice talk:' | tail -1").strip()
+    if not line:
+        return False, "（没有 voice talk: 一行）"
+    v = dict(re.findall(r"(\w+)=([^\s\]]+)", line))
+    if v.get("engine") != "fun":
+        return False, f"（engine={v.get('engine')}，不是增强包）"
+    odds, blocks = int(v.get("oddsSpeech", -1)), int(v.get("blocks", -1))
+    why = "" if odds > 0 and blocks >= 1 else "：分段的 silero 没听出人声" if odds <= 0 else "：没开块"
+    return odds > 0 and blocks >= 1, f"(oddsSpeech={odds} blocks={blocks} end={v.get('end')}{why})"
+
+
+# test 3's deaf enhanced voice: v5 given the window without the 64 samples before it heard no soft speech
+@case("VO-74", base="B0-语音", mutates="learn", needs=FUN)
+def vo74(d):
+    return soft_speech(d, (("zouba-q44", "我们走吧"), ("nihao-q44", "你好")), fun=True)
+
+
+@case("VO-75", base="B0-语音", mutates="learn", needs=FUN)
+def vo75(d):
+    return soft_speech(d, (("zouba-q44-room", "我们走吧"), ("nihao-q44-room", "你好")), fun=True)
+
+
+# a soft last word: the odds fall before it ends, so a segment ends 0.3 s into its pause
+@case("VO-76", base="B0-语音", mutates="learn", needs=FUN)
+def vo76(d):
+    clip, want = "jintian-t15", "今天天气很好"
+
+    def attempt(before):
+        d.sh("logcat -c")
+        _, t = dictate(d, clip)
+        got = t[len(before):] if t.startswith(before) else t
+        heard, why = fun_heard(d)
+        return plain(got) == want and heard, f"「{got}」{why}", True, t
+
+    return verdict(clip, counted_tries(d, clip, attempt, most=3))
+

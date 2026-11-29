@@ -224,8 +224,10 @@ class VoiceQuietTest {
         assertFalse(quiet.keeps("牛奶", 30L * 512, 50L * 512))
         assertFalse(quiet.keeps("I'm sorry.", 30L * 512, 50L * 512 + 1))
         assertTrue(quiet.keeps("走吧", 50L * 512, 70L * 512))
-        // what showed nothing is no segment
+        // what showed nothing is no segment, nor one whose close cleaned to nothing
         quiet.keeps("", 0, 512)
+        assertTrue(quiet.keeps("嗯", 60L * 512, 65L * 512))
+        quiet.keeps("", 60L * 512, 70L * 512)
         val line = quiet.summary()
         assertEquals("windows=70 sound=67 speechWindows=20 floor=-66 loud3=-40.0 segments=3 voiced=1 soft=1 blind=0 unvoiced=0 latin=1 no_level=0", line)
     }

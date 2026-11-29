@@ -174,7 +174,7 @@ class FunSeamTest {
     @Test
     fun `seams chain, the third goes back to the first's start with all typed of it as the prefix`() {
         val sim = sim(1.5)
-        val second = sim.windows(7.5) * 512
+        val second = sim.windows(7.5) * 512 + 4800 // the pad after its speech
         sim.say = { kind, from, n, _ ->
             when {
                 kind == 'S' && n <= second + 512 -> "我们去公园，散步。"

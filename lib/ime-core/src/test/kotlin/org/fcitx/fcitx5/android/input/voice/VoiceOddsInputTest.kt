@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.voice
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class VoiceOddsInputTest {
@@ -17,7 +18,7 @@ class VoiceOddsInputTest {
     @Test
     fun aWindowGoesWithTheSamplesJustBeforeIt() {
         val input = VoiceOddsInput(window = 8, context = 3)
-        // the opening's first window: nothing before it, as sherpa's detector starts from zeros
+        // the opening's first window: nothing before it, as silero's own wrapper starts from zeros
         assertArrayEquals(floatArrayOf(0f, 0f, 0f) + stream(0, 8), input.next(stream(0, 8)), 0f)
         assertArrayEquals(stream(5, 11), input.next(stream(8, 8)), 0f)
         assertArrayEquals(stream(13, 11), input.next(stream(16, 8)), 0f)
@@ -42,5 +43,12 @@ class VoiceOddsInputTest {
         assertEquals(576, second.size)
         assertEquals(448f, second[0])
         assertEquals(1023f, second.last())
+    }
+
+    @Test
+    fun theContextIsV5sForTheRate() {
+        assertEquals(64, VoiceOddsInput.contextFor(16_000))
+        assertEquals(32, VoiceOddsInput.contextFor(8_000))
+        assertThrows(IllegalArgumentException::class.java) { VoiceOddsInput.contextFor(44_100) }
     }
 }
