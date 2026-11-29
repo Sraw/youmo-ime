@@ -36,6 +36,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -1759,6 +1760,7 @@ def clear_keeping_packs(d):
     on). A release build is not debuggable: pm clear, then the packs through the file picker"""
     if BUILD == "release":
         d.sh(f"pm clear {PKG}")
+        skip_guide(d)
         import_packs_ui(d)
         return
     # what pm clear resets besides the files: the microphone's denial flags and the per-app language (absent on API 29)
@@ -1775,6 +1777,47 @@ def clear_keeping_packs(d):
         f"[ -z \"$(ls -A /data/user_de/0/{PKG}/files 2>/dev/null | grep -vx packs)\" ] && echo cleared"))
     if "cleared" not in out:
         raise Blocked(f"run-as 清数据失败：{out.strip()[:120]}")
+    guide_done(d)
+
+
+def guide_done(d):
+    """the guide and the version intros as a user past them has them: a cleared app keeping its packs is
+    otherwise taken for an upgrade, and its intros open over the settings (21-guide.md sets its own)"""
+    app_prefs(d, {"guide_pending": False, "intro_never": True, "intro_seen": ""})
+
+
+def app_prefs(d, values):
+    """the app's preferences file with [values] (bool or str) in place of those keys, the app stopped first
+    (a running one writes back what it holds); pushed, as run-as reads /data/local/tmp"""
+    prefs = f"/data/user/0/{PKG}/shared_prefs/{PKG}_preferences.xml"
+    d.sh(f"am force-stop {PKG}")
+    old = d.sh(f"run-as {PKG} cat {prefs} 2>/dev/null")
+    lines = [l for l in old.splitlines() if l.strip() and not l.strip().startswith(("<?xml", "<map", "</map"))
+             and not any(f'name="{k}"' in l for k in values)]
+    for k, v in values.items():
+        if isinstance(v, bool):
+            lines.append(f'    <boolean name="{k}" value="{str(v).lower()}" />')
+        else:
+            lines.append(f'    <string name="{k}">{v}</string>')
+    xml = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n" + "\n".join(lines) + "\n</map>\n"
+    with tempfile.NamedTemporaryFile("w", suffix=".xml", delete=False, encoding="utf-8") as f:
+        f.write(xml)
+    try:
+        d.adb("push", f.name, "/data/local/tmp/youmo-uat-prefs.xml", check=True)
+    finally:
+        os.unlink(f.name)
+    out = d.sh(f"chmod 644 /data/local/tmp/youmo-uat-prefs.xml; run-as {PKG} sh -c " + shlex.quote(
+        f"mkdir -p {os.path.dirname(prefs)} && cp /data/local/tmp/youmo-uat-prefs.xml {prefs} && echo wrote"))
+    if "wrote" not in out:
+        raise Blocked(f"run-as 写设置失败：{out.strip()[:120]}")
+
+
+def skip_guide(d):
+    """a release build cleared by pm clear opens on the full guide: 跳过引导, as a user past it"""
+    d.sh(f"am start -W -n {MAIN}")
+    s = d.wait(lambda x: x if x.find(text="跳过引导") or d.at_home(x) else None, timeout=20, what="引导或设置首页")
+    if s.find(text="跳过引导"):
+        d.tap(s.find(text="跳过引导").c, 1.0)
 
 
 def reset(d, base, page):

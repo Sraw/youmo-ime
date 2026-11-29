@@ -31,6 +31,7 @@
 | [18-lifecycle.md](18-lifecycle.md) | 转屏、切换应用、换输入框、引擎重启这些时刻 |
 | [19-motion-notices.md](19-motion-notices.md) | 提示条（位置、替换、配色）、始终显示悬浮条、候选字号、主题里的宠物 |
 | [20-accessibility.md](20-accessibility.md) | 读屏：开着 TalkBack 探索触摸每个键盘、表情/颜文字/符号面板的格子、长按候选的菜单（读的话、节点框、焦点） |
+| [21-guide.md](21-guide.md) | 新装的引导（启用、选为默认、导入文字包、选中文输入法、功能介绍）、升级后的版本介绍、关于里的版本介绍 |
 | [fixtures/](fixtures/) | 测试页 `fields.html` 和导入用的词表 |
 
 大词库用例（WD-14d、14h、TBL-12c 发版时用发布包脚本跑，平时不跑；发版时手动跑的 WD-14v 也要；14i、14s 等搬到 JVM 的用 fixtures 里的 big-words.txt 或小词表，不要它）要雾凇拼音（[rime-frost](https://github.com/gaboolic/rime-frost/releases)）发布的
@@ -120,8 +121,13 @@ uat/tools/uat.py packs --port 5554    # 装 debug 包并导入两个包（版本
 P=io.github.sraw.youmo.debug; IME=$P/org.fcitx.fcitx5.android.input.FcitxInputMethodService
 adb shell "ime disable $IME; am force-stop $P; pm revoke $P android.permission.RECORD_AUDIO; rm -rf /sdcard/Android/data/$P/*"
 adb shell "run-as $P sh -c 'find /data/user/0/$P -mindepth 1 -maxdepth 1 -exec rm -rf {} + ; cd /data/user_de/0/$P && find . -mindepth 1 -maxdepth 1 ! -name files -exec rm -rf {} + ; cd files && find . -mindepth 1 -maxdepth 1 ! -name packs -exec rm -rf {} +'"
+printf '%s\n' '<map>' '<boolean name="guide_pending" value="false" />' '<boolean name="intro_never" value="true" />' '<string name="intro_seen"></string>' '</map>' > guide.xml
+adb push guide.xml /data/local/tmp/youmo-guide.xml
+adb shell "run-as $P sh -c 'mkdir -p /data/user/0/$P/shared_prefs && cp /data/local/tmp/youmo-guide.xml /data/user/0/$P/shared_prefs/${P}_preferences.xml'"
 adb shell "ime enable $IME; ime set $IME"
 ```
+
+`guide.xml` 那三行把引导和版本介绍记成已经走过：留着资源包、清掉设置的 App 会被当成升级上来的（21-guide.md），一打开就先出版本介绍。21-guide 的用例各自再写它要的状态。
 
 发布包不能 `run-as`：`UAT_BUILD=release` 时仍 `pm clear`，再从「资源包」页经系统文件选择器导入文字包（用发布密钥签的包，
 `local.properties` 有 `youmo.packKey` 时 `:app:packs` 打出的就是）。之后第一次弹出键盘时引擎要准备数据，
@@ -229,7 +235,7 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 
 `skip:…`／`block:…` 只留给别的原因，记"跳过"／"阻塞"。
 
-现在共 1321 条（P0 157、P1 995、P2 169）：模拟器上跑 281 条（其中 226 条在 JVM 上也断言，设备上留作冒烟或照跑），在别处跑 1040 条（JVM 907、发版时 23、真机或手工 79、语音 24、增强语音 7）。
+现在共 1340 条（P0 164、P1 1006、P2 170）：模拟器上跑 290 条（其中 233 条在 JVM 上也断言，设备上留作冒烟或照跑），在别处跑 1050 条（JVM 911、发版时 25、真机或手工 83、语音 24、增强语音 7）。
 
 （2026-11 从 redroid 搬到模拟器时 `needs=` 改了两处：原来的 `emu:` 去掉，实体键盘用例不再单独跑；`release,redroid:` 改名 `release,scripted:`，意思不变：发版时脚本跑。）
 

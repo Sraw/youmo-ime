@@ -747,14 +747,15 @@ class JvmTest(unittest.TestCase):
                 args = called(uat.install, put_back)
                 self.assertEqual((d, False, True, True), (args["d"], args["voice"], args["packs"], args["voice_fun"]))
 
-                # reinstalled: the wizard's two steps pass on a screen that has whatever is looked for, then the packs
+                # reinstalled: the guide's steps pass on a screen that has whatever is looked for, then the packs
                 class Imported(Exception):
                     pass
 
                 def node(text="", cls="", **kw):
                     return SimpleNamespace(text=text, cls=cls, rid="", clickable=True, c=(1, 1), b=(0, 0, 2, 2), **kw)
-                nodes = [node("幽默输入法"), node(cls="Switch"), node("完成", "Button")]
-                screen = SimpleNamespace(texts=lambda where=None: ["启用输入法", "选择幽默输入法作为默认输入法"],
+                nodes = [node("幽默输入法"), node(cls="Switch"), node("启用输入法", "Button"), node("下一步", "Button"),
+                         node("跳过", "Button"), node("跳过介绍", "Button")]
+                screen = SimpleNamespace(texts=lambda where=None: ["欢迎使用幽默输入法", "启用输入法", "选择幽默输入法作为默认输入法"],
                                          find=lambda text=None, contains=None, where=None, **kw: node(text or contains),
                                          nodes=nodes, app=lambda: nodes)
                 d = SimpleNamespace(voice=False, voice_fun=True, screen=lambda: screen, tap=lambda *a: None,
@@ -1130,6 +1131,7 @@ class ClearAndPacksTest(unittest.TestCase):
             d.calls.append(cmd)
             return answer(cmd)
         d.sh = sh
+        d.adb = lambda *a, **kw: ""
         return d
 
     def test_a_clearing_that_did_not_finish_is_blocked(self):
@@ -1138,10 +1140,12 @@ class ClearAndPacksTest(unittest.TestCase):
             uat.clear_keeping_packs(d)
 
     def test_a_clearing_resets_the_microphone_flags_and_the_app_language(self):
-        d = self.device(lambda cmd: "cleared\n" if cmd.startswith("run-as") else "")
+        d = self.device(lambda cmd: "cleared\nwrote\n" if "run-as" in cmd else "")
         with mock.patch.object(uat, "BUILD", "debug"):
             uat.clear_keeping_packs(d)
         self.assertIn("clear-permission-flags", d.calls[0])
+        # and the guide written as gone through: a cleared app keeping its packs is otherwise an upgrade
+        self.assertTrue(any("youmo-uat-prefs.xml" in c and "cp " in c for c in d.calls))
         self.assertIn("set-app-locales", d.calls[0])
 
     def test_a_pack_not_imported_inside_a_case_blocks_it(self):
