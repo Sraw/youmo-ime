@@ -2630,10 +2630,14 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   only after a kept one dropped 就是, 然后 said again the references keep: blk12 written CER 13.92 → 13.98). Not when
   beside a copy of itself, nor inside two copies side by side of up to 6 characters that reach past the run (a doubled
   word, 妈妈, is no stutter), nor a sound alone: 「可能有两三种可能吧」「喜欢不喜欢」「我妈妈……看妈妈」 kept,
-  「可能可能」「平平台」「我们嗯我们去」 cut. With Fun's marks (read apart from the text), a whole sentence said again
-  is kept too: the copies side by side with a 。？！ or a block's pause (`VoiceMarks.SEAM`) before, between and after
-  them, or the talk's start or end (「发微信给我。发微信给我。」, VO-72); a word again across a cut's stop (「东。东西」,
-  the cut's overlap) is not whole and still goes: on blk12 and the long sets' 2,584 stretches it changed none.
+  「可能可能」「平平台」「我们嗯我们去」 cut. A whole sentence said again is kept too: the copies side by side with a
+  sentence's end before, between and after them, or the talk's start or end (「发微信给我。发微信给我。」, VO-72). The ends
+  are Fun's 。？！ and a block's pause (`VoiceMarks.SEAM`), its marks read apart from the text; the voice pack's
+  recognizer writes none, so there they are its segments' ends (its endpoint, 1.2 s of silence), which `VoiceLive`
+  passes to `VoicePolishStream.update`/`finish`. A word again across a cut's stop (「东。东西」, the cut's overlap) or
+  said again after a pause with more following (「我们」, a pause, 「我们去吧」) is not whole and still goes; only a
+  segment said again whole, alone, stays. It changed no text on Fun's blk12 and long sets (2,584 stretches) nor on
+  X-ASR's (2,687, the one pair of the same segments side by side there not deleted by the tagger anyway).
   The guard as a whole (`ime-eval voice-post --source tagged --guard off|on`,
   F2-1000): Fun's blk12 (KEEP) CER 9.19 → 8.77%, written 14.30 → 13.92%; X-ASR CER 9.46 → 8.91%, written 14.15 → 13.67%.
   `apply` stays voice-eval's tags.py to the letter (`guard = false` for its goldens).
