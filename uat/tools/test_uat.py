@@ -707,6 +707,21 @@ class JvmTest(unittest.TestCase):
         self.assertTrue(why.startswith(uat.ELSEWHERE["voice"]), why)
         self.assertIsNone(c.unmet(SimpleNamespace(voice=True)))
 
+    def test_a_case_wanting_no_voice_pack_runs_only_in_a_debug_run_without_one(self):
+        c = case("ST-250", "novoice:x")
+        self.assertEqual("novoice", uat.place(c.needs))
+        self.assertIsNone(c.unmet(SimpleNamespace(voice=False, voice_fun=False)))
+        for d in (SimpleNamespace(voice=True, voice_fun=False), SimpleNamespace(voice=False, voice_fun=True)):
+            state, why = c.unmet(d)
+            self.assertEqual(uat.Elsewhere, state)
+            self.assertIn("--no-voice", why)
+        was = uat.BUILD
+        try:
+            uat.BUILD = "release"
+            self.assertEqual(uat.Elsewhere, c.unmet(SimpleNamespace(voice=False, voice_fun=False))[0])
+        finally:
+            uat.BUILD = was
+
     def test_the_enhanced_packs_cases_run_only_with_it_and_the_basic_packs_not_with_it(self):
         fun, basic = case("VO-60", "voicefun:x"), case("VO-02", "voice:x")
         with_fun, with_basic = SimpleNamespace(voice=False, voice_fun=True), SimpleNamespace(voice=True, voice_fun=False)
