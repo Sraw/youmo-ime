@@ -215,6 +215,9 @@ class FunTalk(
 
     internal val blocks: List<FunBlock> get() = cutter.blocks
 
+    /** From any thread: the blocks begun so far, for a talk closed or cancelled before [Out.timing] told them. */
+    val blocksSoFar: Int get() = lock.withLock { cutter.blocks.size }
+
     internal val bufferedSamples: Int get() = lock.withLock { audio.size }
 
     /** On the capture thread, so cheap: [prob] is silero's for these samples. */
