@@ -59,6 +59,16 @@ class VoiceFunDataPluginTest {
         }
     }
 
+    // the directories' other files (the GGUF variants of several GB) are no input: the task would hash them and go stale for them
+    @Test
+    fun onlyTheListedFilesOfTheTwoDirectoriesAreInputs() {
+        val fun_ = dir("fun", VoiceFunDataPlugin.MODEL_FILES + "funasr-encoder-f16.gguf")
+        val tagger = dir("tagger", VoiceDataPlugin.TAGGER_FILES + "encoder.ort")
+        val inputs = task(fun_, tagger, listingOf(fun_, tagger)).inputs.files.files
+        assertEquals(VoiceFunDataPlugin.MODEL_FILES.toSet(), inputs.filter { it.parentFile.name == fun_.name }.map { it.name }.toSet())
+        assertEquals(VoiceDataPlugin.TAGGER_FILES.toSet(), inputs.filter { it.parentFile.name == tagger.name }.map { it.name }.toSet())
+    }
+
     @Test
     fun withoutEitherDirectoryTheBuildSaysWhichProperty() {
         val fun_ = dir("fun", VoiceFunDataPlugin.MODEL_FILES)
@@ -89,7 +99,7 @@ class VoiceFunDataPluginTest {
         assertEquals(emptyList<String>(), wrong)
     }
 
-    // the build holds the directories to gradle/voice-fun-pack-v<voice-fun.version>.sha256, the tagger as the voice pack has it
+    // contract: app/packs.properties' voice-fun.version has its gradle/voice-fun-pack-v<n>.sha256, the tagger as the voice pack's listing has it
     @Test
     fun theEnhancedPacksVersionHasItsListingWithTheVoicePacksTagger() {
         val root = File(System.getProperty("user.dir")).let { generateSequence(it) { d -> d.parentFile }.first { d -> d.resolve("app/packs.properties").isFile } }

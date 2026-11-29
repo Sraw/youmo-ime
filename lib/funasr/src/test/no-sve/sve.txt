@@ -1,0 +1,38 @@
+
+sve.o:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000000000 <.text>:
+       0:      	ld1w	{ z0.s }, p0/z, [x0]
+       4:      	fmla	z0.s, p0/m, z1.s, z2.s
+       8:      	add	z0.d, z1.d, z2.d
+       c:      	mov	z0.d, x0
+      10:      	ptrue	p0.s
+      14:      	pfalse	p1.b
+      18:      	whilelo	p0.s, x0, x1
+      1c:      	whilegt	p0.s, x0, x1
+      20:      	cntp	x0, p0, p1.b
+      24:      	st1d	{ z3.d }, p2, [x1, #0x1, mul vl]
+      28:      	smstart
+      2c:      	smstop
+      30:      	rdsvl	x0, #0x1
+      34:      	addsvl	sp, sp, #-0x1
+      38:      	addspl	x0, x0, #0x1
+      3c:      	rdvl	x0, #0x1
+      40:      	addvl	sp, sp, #-0x1
+      44:      	addpl	x0, x0, #0x1
+      48:      	cntb	x0
+      4c:      	cnth	x0
+      50:      	cntw	x0
+      54:      	cntd	x0
+      58:      	incb	x0
+      5c:      	decd	x0
+      60:      	sqincb	x0
+      64:      	uqdecw	w0
+      68:      	prfb	pldl1keep, p0, [x0]
+      6c:      	prfd	pldl1keep, p0, [x0]
+      70:      	zero	{za}
+      74:      	ldr	zt0, [x0]
+      78:      	fmopa	za0.s, p0/m, p1/m, z0.s, z1.s
+       0:      	<unknown>

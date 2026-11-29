@@ -627,6 +627,7 @@ def py168(d):
     check(bar == ["xian", "xia", "ci", "xi", "x", "c"], f"音节条 {bar}")
     return f"「{code}」{bar}"
 
+
 @case("PY-158", base="B0-14键", mutates="learn", visual=True)
 def py158(d):
     return latin_mix(d, grouped_keys, "qw op df er ui op gh op bn er", "ui op gh op bn er",
@@ -704,6 +705,7 @@ def py169(d):
     d.shot("kb", "搜索框里打过 4 次后，普通框「你好」后的联想")
     check("你" in learned, f"搜索框里打的没学进联想：普通框「你好」后 {learned[:6]}")
     return f"搜索框「今天」后 {shown[:3]}；学过后普通框「你好」后 {learned[:4]}"
+
 
 @case("PY-166", base="B0")
 def py166(d):

@@ -89,6 +89,7 @@ class FacadeShotsTest {
                 shortcuts = mapOf(
                     "fn/copy:up" to MarkContent.Icon("copy"), "fn/paste:down" to MarkContent.Text("粘\"贴\\"), "full/q:up" to MarkContent.Symbol("1"),
                     "full/q:down" to MarkContent.Symbol("q"), "full/w:up" to MarkContent.Empty,
+                    "full/e:up" to MarkContent.Text("我的邮箱", shorter = "邮箱", named = true), "full/r:up" to MarkContent.Text("复制", sign = MarkContent.Icon("copy")),
                 ),
             ),
             states = mapOf("reading" to setOf(KeyState.On), "lock" to setOf(KeyState.Locked, KeyState.Disabled)),
@@ -220,7 +221,11 @@ object FacadeShots {
                         m.shortcuts.entries.map { (k, v) ->
                             k to when (v) {
                                 is MarkContent.Icon -> obj("icon" to str(v.name))
-                                is MarkContent.Text -> obj("text" to str(v.text))
+                                is MarkContent.Text -> obj(
+                                    "text" to str(v.text), "shorter" to v.shorter?.let { str(it) },
+                                    "sign" to v.sign.takeIf { it != MarkContent.Text.SIGN }?.let { str(it.name) },
+                                    "named" to bool(v.named, v.sign != MarkContent.Text.SIGN),
+                                )
                                 is MarkContent.Symbol -> obj("symbol" to str(v.text))
                                 MarkContent.Empty -> obj()
                             }

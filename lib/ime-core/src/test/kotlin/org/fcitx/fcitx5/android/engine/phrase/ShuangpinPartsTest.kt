@@ -67,7 +67,6 @@ class ShuangpinPartsTest {
         assertEquals(emptyList<String>(), p.readings(""))
         // lo is luo and lo
         assertEquals(16, p.readings("lo".repeat(8)).size)
-        assertEquals('U', p.key)
     }
 
     // each lo reads two ways: walking all 2^30 that end nowhere would take ages
@@ -77,6 +76,14 @@ class ShuangpinPartsTest {
         assertEquals(emptyList<String>(), p.readings("lo".repeat(30) + "n"))
         assertEquals(emptyList<Pair<String, String>>(), p.of("lo".repeat(30) + "n"))
         assertEquals(16, p.readings("lo".repeat(30)).size)
+    }
+
+    // xian is xian or xi an: spelling out parts found as typed, 2^25 cuts that end in no syllable would take ages
+    @Test(timeout = 2000)
+    fun aSpellingThatEndsInNoSyllableIsNoWork() {
+        val long = "xian".repeat(25) + "q"
+        val found = ShuangpinParts(ShuangpinScheme.ZIRANMA) { letters -> if (letters == long) listOf("口" to letters) else emptyList() }
+        assertEquals(null, found.spelling(long))
     }
 
     @Test

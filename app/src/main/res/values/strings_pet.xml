@@ -18,7 +18,7 @@
     <string name="pet_gesture_double">Double tap</string>
     <string name="pet_gesture_swipe">Swipe</string>
     <string name="pet_gesture_none">Nothing</string>
-    <string name="pet_actions_off">Only a pet standing on the keyboard has these: the theme in use has none there (or Appearance → Size turns it off)</string>
+    <string name="pet_actions_off">Only a pet standing on the keyboard has these: the theme in use has none there (or Look → Size and style turns it off)</string>
     <string name="pet_spots_reset">Put the pet back</string>
     <string name="pet_spots_reset_summary">Where you dragged it, in each position (portrait or landscape, docked or floating), forgotten</string>
     <string name="pet_spots_reset_done">The pet is back where the theme has it</string>

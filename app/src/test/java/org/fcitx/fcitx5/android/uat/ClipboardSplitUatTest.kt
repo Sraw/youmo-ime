@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,6 +42,8 @@ class ClipboardSplitUatTest {
     @After
     fun close() {
         harness?.close()
+        // in memory, as the keys' session: not carried into the next test
+        ClipboardWindow.inputFinished()
     }
 
     private fun s(id: Int) = h.service.getString(id)
@@ -114,5 +117,28 @@ class ClipboardSplitUatTest {
         assertEquals(listOf("1", "2", "3"), listOf("li", "@", "x.com").map(::place))
         h.tap(h.entry(s(R.string.clipboard_split_commit))!!)
         assertEquals("li@x.com", h.field.text.toString())
+    }
+
+    // the panel's lock holds for its 切词 too: 上屏 stays on the pieces for the next
+    @Test
+    @Uat("TB-77")
+    fun lockedTheSplitsCommitStaysOnItsPieces() {
+        h.start()
+        h.copied("发到 li@x.com 看看")
+        h.clipboard("发到 li@x.com 看看")
+        h.tap(h.described(s(R.string.clipboard_lock)))
+        held(h.entry("发到 li@x.com 看看")!!)
+        h.menuPick(s(R.string.clipboard_split))
+        h.waitFor("the pieces shown") { h.entry("x.com") != null }
+        h.tap(piece("li"))
+        h.tap(h.entry(s(R.string.clipboard_split_commit))!!)
+        assertEquals("li", h.field.text.toString())
+        assertTrue("still on the pieces", h.entry("x.com") != null)
+        // unlocked, as the keys hidden leave it: back to the keys
+        ClipboardWindow.inputFinished()
+        h.tap(piece("x.com"))
+        h.tap(h.entry(s(R.string.clipboard_split_commit))!!)
+        assertEquals("lix.com", h.field.text.toString())
+        assertTrue("back on the keys", h.entry("x.com") == null)
     }
 }

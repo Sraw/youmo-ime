@@ -158,11 +158,9 @@ object SceneMarks {
     }
 
     private fun named(label: String, sign: MarkContent.Icon): MarkContent.Text {
-        val line = label.replace(SPACES, " ").trim()
+        val line = KeyMarkText.line(label)
         return MarkContent.Text(line, KeyMarkText.of(line).takeIf { it != line } ?: KeyMarkText.shorter(line), sign, named = true)
     }
-
-    private val SPACES = Regex("\\s+")
 
     /** SlotDefaults.icon's names; the app draws each name's drawable. */
     fun icon(command: KeyCommand): String = SlotDefaults.icon(command.key)

@@ -37,6 +37,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.pack.AppData
+import org.fcitx.fcitx5.android.data.pack.DataSource
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.funasr.FunAsr
 import org.fcitx.fcitx5.android.pack.PackKind
@@ -159,12 +160,12 @@ object VoiceEngine {
     fun acquire(loading: () -> Unit = {}): Models = synchronized(lock) {
         main.removeCallbacks(letGo)
         // a voice pack imported since: the new one's, once no talk holds the old
-        val dir = PackStore.dir(PackKind.VOICE)
+        val (dir, status) = onePack({ PackStore.status(PackKind.VOICE) }) { PackStore.dir(PackKind.VOICE) }
         if (modelsOutdated(users, models?.dir, models != null, dir)) unload()
         // counted before the load: offerVad, reading it without the lock, keeps the VAD for this talk
         users++
         try {
-            models ?: load(dir, PackStore.status(PackKind.VOICE).also { loading() }).also {
+            models ?: load(dir, status.also { loading() }).also {
                 if (it is Models.Fun && !trimWatched) {
                     trimWatched = true
                     main.post { appContext.registerComponentCallbacks(trimmed) }
@@ -177,18 +178,23 @@ object VoiceEngine {
         }
     }
 
-    // sherpa-onnx maps the .ort files by their paths (lib/sherpa-onnx README)
-    private fun load(dir: File?, status: PackStatus): Models = if (engineOf(status) == FUN) {
-        val asr = FunEngine.open(::path)
-        withPolisher(asr::close) { Models.Fun(asr, it, dir, (status as PackStatus.Ready).manifest.version) }
-    } else {
-        val recognizer = OnlineRecognizer(config())
-        withPolisher(recognizer::release) { Models.Xasr(recognizer, it, dir) }
+    // sherpa-onnx maps the .ort files by their paths (lib/sherpa-onnx README). All from [dir]: a pack imported meanwhile
+    // would give another engine's files
+    private fun load(dir: File?, status: PackStatus): Models {
+        val data = DataSource({ _ -> dir?.let { DataSource.PackDir.Ready(it) } ?: DataSource.PackDir.Unavailable(status) }, { appContext.assets })
+        val file = { name: String -> data.file("$DIR/$name").path }
+        return if (engineOf(status) == FUN) {
+            val asr = FunEngine.open(file)
+            withPolisher(data, asr::close) { Models.Fun(asr, it, dir, (status as PackStatus.Ready).manifest.version) }
+        } else {
+            val recognizer = OnlineRecognizer(config(file))
+            withPolisher(data, recognizer::release) { Models.Xasr(recognizer, it, dir) }
+        }
     }
 
-    private inline fun withPolisher(release: () -> Unit, models: (VoicePolisher?) -> Models): Models {
+    private inline fun withPolisher(data: DataSource, release: () -> Unit, models: (VoicePolisher?) -> Models): Models {
         val polisher = try {
-            polisher()
+            polisher(data)
         } catch (@Suppress("TooGenericExceptionCaught") t: Throwable) {
             // an Error from the tagger (out of memory, a library not linked): the recognizer not left to its finalizer
             release()
@@ -204,8 +210,8 @@ object VoiceEngine {
 
     // voice input without the polish rather than none
     @Suppress("TooGenericExceptionCaught")
-    private fun polisher(): VoicePolisher? = try {
-        VoicePolisher.open()
+    private fun polisher(data: DataSource): VoicePolisher? = try {
+        VoicePolisher.open(data)
     } catch (e: Exception) {
         Timber.w(e, "voice polish tagger")
         null
@@ -399,18 +405,18 @@ object VoiceEngine {
 
     private fun path(name: String) = AppData.file("$DIR/$name").path
 
-    private fun config() = OnlineRecognizerConfig(
+    private fun config(file: (String) -> String) = OnlineRecognizerConfig(
         featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
         modelConfig = OnlineModelConfig(
             transducer = OnlineTransducerModelConfig(
-                encoder = path("encoder.ort"),
-                decoder = path("decoder.ort"),
-                joiner = path("joiner.ort"),
+                encoder = file("encoder.ort"),
+                decoder = file("decoder.ort"),
+                joiner = file("joiner.ort"),
             ),
-            tokens = path("tokens.txt"),
+            tokens = file("tokens.txt"),
             numThreads = THREADS,
             modelingUnit = "bpe",
-            bpeVocab = path("bpe.vocab"),
+            bpeVocab = file("bpe.vocab"),
         ),
         // rule2 (silence after text) at 1.2 s, the C++ and Python default; the Kotlin API's default is 1.4 s
         enableEndpoint = true,
@@ -418,16 +424,31 @@ object VoiceEngine {
         // hotwords and the n-best need the beam search
         decodingMethod = "modified_beam_search",
         maxActivePaths = BEAM,
-        hotwordsFile = path("hotwords.txt"),
+        hotwordsFile = file("hotwords.txt"),
         hotwordsScore = VoiceHotwords.SCORE,
     )
 }
+
+internal const val NS_PER_MS = 1_000_000L
 
 /** Memory short while in use, or the app in the background; not the keyboard merely hidden, which the keep is for. */
 internal fun trimLetsGo(level: Int): Boolean =
     // Android 14 on sends no RUNNING_* to apps: in use, the keep holds till it runs out
     level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
         level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
+
+/**
+ * The pack's [dir] and [status] of one moment: PackShelf replaces a pack's whole state at an import or a verify, a
+ * status kept only with its directory, so the same status read on both sides of [dir] is that directory's.
+ */
+internal fun <D> onePack(status: () -> PackStatus, dir: () -> D): Pair<D, PackStatus> {
+    while (true) {
+        val before = status()
+        val read = dir()
+        // Missing is one object, the same after an import and a removal between the reads: the directory read again
+        if (status() === before && (before !== PackStatus.Missing || dir() == read)) return read to before
+    }
+}
 
 internal fun modelsOutdated(users: Int, loadedDir: File?, loaded: Boolean, dir: File?): Boolean =
     users == 0 && loaded && loadedDir != dir

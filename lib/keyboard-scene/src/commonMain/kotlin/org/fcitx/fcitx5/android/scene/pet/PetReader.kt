@@ -64,8 +64,9 @@ object PetReader {
         // above, the keyboard's top edge is the one to stand on and offset-y sinks into the bar, never up into the app
         Pet.Place.ABOVE -> {
             align?.takeIf { !it.top }?.let { a.warn("align=\"${it.id}\" is taken as top-${if (it.start) "start" else "end"}: above, the pet stands on the top edge") }
+            if (x < 0) a.warn("offset-x=\"${a.string("offset-x")}\" is taken as 0: above, the pet stays over the keyboard, 0–${SceneText.n(PetLimits.MAX_OFFSET_DP)}dp")
             if (y < 0) a.warn("offset-y=\"${a.string("offset-y")}\" is taken as 0: above, offset-y sinks the pet into the bar, 0–${SceneText.n(PetLimits.MAX_SINK_DP)}dp")
-            Triple(align?.let { if (it.start) Pet.Align.TOP_START else Pet.Align.TOP_END }, x, y.coerceIn(0.0, PetLimits.MAX_SINK_DP))
+            Triple(align?.let { if (it.start) Pet.Align.TOP_START else Pet.Align.TOP_END }, x.coerceAtLeast(0.0), y.coerceIn(0.0, PetLimits.MAX_SINK_DP))
         }
     }
 

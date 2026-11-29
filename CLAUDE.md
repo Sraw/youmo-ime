@@ -16,7 +16,7 @@ any change to behaviour or settings.
 - `app` — Android glue: Views, the `InputMethodService`, preferences, file-backed managers,
   `core/` (`KotlinHost`, which runs ime-core's `host/` — the fcitx host ported to Kotlin — on one thread). Keep it thin: read prefs / Android state, pass *values* into ime-core
   classes, apply the returned decision.
-- One APK, no dictionaries or models in it: they are the two **resource packs** the user imports
+- One APK, no dictionaries or models in it (only the silero VAD both voices use): they are the two **resource packs** the user imports
   (`dev/design/060-asset-packs.md`; specs/data-and-build.md). The 文字包 (pinyin, English, 形码,
   strokes, sentence models, handwriting) and the optional 语音包 (sherpa-onnx streaming, X-ASR
   fine-tuned, the polish tagger; `VoiceDataPlugin`; or the enhanced one, Fun-ASR-Nano on `lib/funasr`, `engine: fun`) are made by `AssetPacksPlugin` (`:app:packs`),
@@ -56,7 +56,7 @@ any change to behaviour or settings.
 | English typing measured: committed as meant, wrongly corrected, slips fixed, words offered before a key (`--keys nine`: the nine keys; `--hand s0.2`: taps with a place, read and not) | `ime-eval english <english.data> lib/ime-eval/data/english.txt [--keys nine] [--hand s0.2] [--misses <out.tsv>]` |
 | English glide typing measured on simulated paths: first, first three, time a word | `ime-eval english-glide <english.data> lib/ime-eval/data/english.txt [--wobble 0.3] [--misses <out.tsv>]` |
 | Pinyin glide typing measured the same way, a dictionary word at a time (`--word nihao`: one clean path's readings; 双拼, the nine keys, a table's codes instead) | `ime-eval pinyin-glide <pinyin.data> lib/ime-eval/data/pinyin-chat.tsv [--shuangpin Ziranma \| --keys nine [--fuzzy off\|all] \| --table <wbx.data>] [--misses <out.tsv>]` |
-| Voice post-processing measured on recorded stretches (voice-eval's `seg_app.py <set>`, `ENDPOINTS=1` for the app's endpoint segments: the recognizer and rerank, each segment's n-best and time; no recognizer runs here): CER, written CER, marks P/R/F1, ends | `ime-eval voice-post <seg-<set>.jsonl>... [--source app\|top\|tagged] [--tagger <polish-tagger.json>] [--guard on\|off] [--misses <out.tsv>] [--texts <out.tsv>] [--writing units[,<rules.txt>]|<rules.txt>] [--words <lib/ime-eval/data/voice-words/words-*.tsv> --data app/build/generated/engine-assets [--bonus <added>,<learned>] [--picked <out dir>]]` (the user's words: lib/ime-eval/data/voice-words/README.md) |
+| Voice post-processing measured on recorded stretches (voice-eval's `seg_app.py <set>`, `ENDPOINTS=1` for the app's endpoint segments: the recognizer and rerank, each segment's n-best and time; no recognizer runs here): CER, written CER, marks P/R/F1, ends | `ime-eval voice-post <seg-<set>.jsonl>... [--source app\|top\|tagged] [--tagger <polish-tagger.json>] [--guard on\|off] [--fun-marks strip\|keep] [--misses <out.tsv>] [--texts <out.tsv>] [--writing units[,<rules.txt>]\|<rules.txt>] [--words <lib/ime-eval/data/voice-words/words-*.tsv> --data app/build/generated/engine-assets [--bonus <added>,<learned>] [--picked <out dir>]]` (the user's words: lib/ime-eval/data/voice-words/README.md) |
 
 Unit tests need no NDK or CMake (the repo has no submodules). Instrumented tests (`HostTest`, `SoftKeyboardTest`)
 need an APK build and an emulator; CI runs them weekly / on PRs labelled `emulator`.

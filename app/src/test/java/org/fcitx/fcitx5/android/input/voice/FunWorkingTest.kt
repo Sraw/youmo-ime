@@ -36,9 +36,13 @@ class FunWorkingTest {
         @Volatile
         var returned = false
 
+        // false: the wait ran out, the call never told to stop
+        @Volatile
+        var abortedInTime = false
+
         override fun tick(audio: FloatArray, from: Int, n: Int, final: Boolean): FunResult? {
             started.countDown()
-            aborted.await(10, TimeUnit.SECONDS)
+            abortedInTime = aborted.await(10, TimeUnit.SECONDS)
             Thread.sleep(200)
             returned = true
             return null
@@ -75,6 +79,7 @@ class FunWorkingTest {
             }
             assertNull(got)
             assertTrue("the models are let go only after the call returned", asr.returned)
+            assertTrue("the native call was aborted, not waited out", asr.abortedInTime)
             assertTrue(ended)
         } finally {
             scope.cancel()

@@ -304,7 +304,7 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
 
         private fun isDigit(c: Int) = c in '0'.code..'9'.code
 
-        private fun isHan(c: Int) = c in '一'.code..'鿿'.code
+        private fun isHan(c: Int) = Character.isIdeographic(c)
 
         // an English word, or its mark (「Yes, I」: the space after the comma kept)
         private fun endsAWord(out: StringBuilder) = out.isNotEmpty() && (isAsciiWord(out.last().code) || out.last() in WORD_ENDS)

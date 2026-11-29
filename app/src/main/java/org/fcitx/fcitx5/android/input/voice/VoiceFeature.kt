@@ -11,12 +11,13 @@ import androidx.core.content.ContextCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.data.pack.DeviceEngineSupport
+import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.input.InputView
 import org.fcitx.fcitx5.android.input.voice.funasr.FunCalibration
 import org.fcitx.fcitx5.android.pack.PackKind
-import org.fcitx.fcitx5.android.pack.PackManifest
 import org.fcitx.fcitx5.android.pack.PackStatus
+import org.fcitx.fcitx5.android.pack.manifest
 import org.fcitx.fcitx5.android.utils.AppUtil
 
 /** Its models are the optional voice pack's: without it a talk asks for it instead. */
@@ -120,20 +121,16 @@ object VoiceFeature {
         status: PackStatus = PackStore.status(PackKind.VOICE),
         funLoads: () -> Boolean = { DeviceEngineSupport.funCpuMissing() != null },
     ): String {
-        val manifest = manifest(status) ?: return context.getString(R.string.voice_engine_none)
+        val manifest = status.manifest ?: return context.getString(R.string.voice_engine_none)
+        // the microphone refuses it: what the 资源包 card says, not 「当前」
+        if (status !is PackStatus.Ready) {
+            return context.getString(R.string.voice_engine_estimate, PackImports.name(context, manifest), PackImports.describe(context, status))
+        }
         if (manifest.engine != VoiceEngine.FUN) return context.getString(R.string.voice_engine_xasr)
         if (!funLoads()) return context.getString(R.string.voice_fun_unavailable)
         val current = context.getString(R.string.voice_engine_fun)
         val streams = streams(VoiceFunCalibration.of(context).load(manifest.version)) ?: return current
         return context.getString(R.string.voice_engine_estimate, current, context.getString(if (streams) R.string.voice_estimate_stream else R.string.voice_estimate_parts))
-    }
-
-    private fun manifest(status: PackStatus): PackManifest? = when (status) {
-        PackStatus.Missing -> null
-        is PackStatus.Ready -> status.manifest
-        is PackStatus.NeedsUpdate -> status.manifest
-        is PackStatus.NeedsNewerApp -> status.manifest
-        is PackStatus.Damaged -> status.manifest
     }
 
     /** Text while speaking if a tick of an 8 s part, the longest, takes a second at most; null: nothing learnt yet. */

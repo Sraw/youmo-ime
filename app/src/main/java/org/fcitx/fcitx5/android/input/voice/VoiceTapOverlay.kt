@@ -42,10 +42,7 @@ class VoiceTapOverlay(
     // the enhanced voice's notice kept over 正在听 and 麦克风没有声音 alike
     private val shown = VoiceCardStatus<Int>()
 
-    private fun cue(now: Boolean) {
-        if (now) VoiceStyle.vibrate(card, cue = true)
-        VoiceCard.show(status, wave, shown)
-    }
+    private fun cue(now: Boolean) = VoiceCard.cue(card, status, wave, shown, now)
 
     private val ui: VoiceSession.Ui = object : VoiceSession.Ui {
         override fun ready() = cue(shown.micOn())

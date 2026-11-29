@@ -78,9 +78,21 @@ class ClipboardFavoritesUatTest {
     }
 
     // the database's answer comes in real time: the fake clock held, or the notice could lapse unseen
-    private fun said(text: Int) = until("said ${s(text)}", { h.noticeTexts() }) {
+    private fun said(text: Int) = said(s(text))
+
+    private fun said(text: String, besides: Set<TextView> = emptySet()) = until("said $text", { h.noticeTexts() }) {
         h.idle()
-        h.notice()?.let { n -> KeyboardHarness.all(n.contentView).any { (it as? TextView)?.text?.toString() == s(text) } } == true
+        saying(text).any { it !in besides }
+    }
+
+    private fun saying(text: String) =
+        h.notice()?.let { n -> KeyboardHarness.all(n.contentView).filterIsInstance<TextView>().filter { it.text.toString() == text }.toSet() }.orEmpty()
+
+    // the same words as the notice up: said once a row of its own is in, else it could open under the next menu unseen
+    private fun menuSaidAgain(entry: String, item: Int, text: Int) {
+        val before = saying(s(text))
+        menu(entry, item)
+        said(s(text), before)
     }
 
     private fun undo() {
@@ -158,9 +170,11 @@ class ClipboardFavoritesUatTest {
         menu("公园", R.string.clipboard_favorite)
         // the notice's window is taken before the menus over it are: they are popups too
         said(R.string.clipboard_favorited)
-        menu("北京", R.string.clipboard_favorite)
+        menuSaidAgain("北京", R.string.clipboard_favorite, R.string.clipboard_favorited)
         // its recent copy gone: 北京 is a favourite alone
         menu("北京", R.string.delete)
+        // as above: its notice may come after the list shows the change, and opened under the next menu it went unseen
+        said(h.service.resources.getString(R.string.num_items_deleted, 1))
         h.waitFor("北京 gone from 最近") { h.entry("北京") == null }
         open(R.string.clipboard_favorites)
         h.waitFor("both in 收藏") { h.entry("公园") != null && h.entry("北京") != null }
@@ -192,7 +206,7 @@ class ClipboardFavoritesUatTest {
         h.clipboard("乙")
         menu("甲", R.string.clipboard_favorite)
         said(R.string.clipboard_favorited)
-        menu("乙", R.string.clipboard_favorite)
+        menuSaidAgain("乙", R.string.clipboard_favorite, R.string.clipboard_favorited)
         menu("甲", R.string.clipboard_favorite)
         said(R.string.clipboard_already_favorite)
         back()

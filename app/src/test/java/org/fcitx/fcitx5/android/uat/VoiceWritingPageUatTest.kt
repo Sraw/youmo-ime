@@ -46,7 +46,11 @@ import org.robolectric.shadows.ShadowToast
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -298,6 +302,71 @@ class VoiceWritingPageUatTest {
             file().setLastModified(time)
             assertEquals("WeXhat", VoiceWritingManager.writing(false).write("微信"))
         } finally {
+            VoiceWritingManager.write(emptyList())
+        }
+    }
+
+    // left, back, edited and left again before the first save went in: the last edit is what stays
+    @Test
+    @Uat("VO-72")
+    fun savesOneAfterAnotherGoInAsMade() {
+        VoiceWritingManager.write(listOf(Rule("微信", "WeChat"), Rule("公斤", "kg")))
+        val writing = VoiceWritingFragment.write
+        val first = CountDownLatch(1)
+        val started = AtomicInteger()
+        val done = AtomicInteger()
+        VoiceWritingFragment.write = { rules, unread ->
+            if (started.incrementAndGet() == 1) first.await(10, TimeUnit.SECONDS)
+            VoiceWritingManager.write(rules, unread)
+            done.incrementAndGet()
+        }
+        try {
+            st.open(SettingsRoute.VoiceWriting)
+            until("read") { rows() == listOf("微信 → WeChat", "公斤 → kg") }
+            editRow("微信 → WeChat")
+            dialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick()
+            idle()
+            until("one deleted") { rows() == listOf("公斤 → kg") }
+            st.leaveAndReturn()
+            editRow("公斤 → kg")
+            dialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick()
+            idle()
+            until("both deleted") { rows().isEmpty() }
+            st.leaveAndReturn()
+            first.countDown()
+            until("both saved") { done.get() == 2 }
+            assertEquals("# youmo-voice-writing 1\n", file().readText())
+        } finally {
+            first.countDown()
+            VoiceWritingFragment.write = writing
+            VoiceWritingManager.write(emptyList())
+        }
+    }
+
+    // nothing edited since: the page still shows what did not go in
+    @Test
+    @Uat("VO-72")
+    fun aSaveThatFailedIsMadeAgainAtTheNextLeave() {
+        VoiceWritingManager.write(listOf(Rule("微信", "WeChat"), Rule("公斤", "kg")))
+        val writing = VoiceWritingFragment.write
+        val tries = AtomicInteger()
+        VoiceWritingFragment.write = { rules, unread ->
+            if (tries.incrementAndGet() == 1) throw IOException("no room")
+            VoiceWritingManager.write(rules, unread)
+        }
+        try {
+            st.open(SettingsRoute.VoiceWriting)
+            until("read") { rows() == listOf("微信 → WeChat", "公斤 → kg") }
+            editRow("微信 → WeChat")
+            dialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick()
+            idle()
+            until("deleted") { rows() == listOf("公斤 → kg") }
+            st.leaveAndReturn()
+            until("the failure told") { ShadowToast.shownToastCount() == 1 }
+            savedAs("# youmo-voice-writing 1\n公斤\tkg\n")
+            assertEquals(2, tries.get())
+        } finally {
+            VoiceWritingFragment.write = writing
             VoiceWritingManager.write(emptyList())
         }
     }

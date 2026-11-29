@@ -74,6 +74,36 @@ class EnginesImportTest {
         reset()
     }
 
+    /** 长句联想's trees made anew as a field starts, not at its first key; only over a model made already, whose making reads pinyin's data. */
+    @Test
+    fun aFieldStartMakesTheLongTreesOverAModelMadeAlready() {
+        Engines(::load, MemoryFiles()).use { engines ->
+            engines.context(InputMethodCatalog.PINYIN, "")
+            assertEquals(0, engines.longTreesMade)
+            engines.importWords(sequenceOf("王小明吃饭了 wang'xiao'ming'chi'fan'le 5"), "a.txt")
+            engines.all("wangxiao")
+            engines.reset()
+            val atKey = engines.longTreesMade
+            assertTrue("made at the first key with no field started since: $atKey", atKey > 0)
+            engines.importWords(sequenceOf("汪小明吃饭了 wang'xiao'ming'chi'fan'le 5"), "b.txt")
+            // none where nothing is learned, nor where the habits are off, nor for an input method without 长句联想
+            engines.context(InputMethodCatalog.PINYIN, "", learning = false)
+            assertEquals(atKey, engines.longTreesMade)
+            engines.useHabits = false
+            engines.context(InputMethodCatalog.PINYIN, "")
+            assertEquals(atKey, engines.longTreesMade)
+            engines.useHabits = true
+            engines.context(InputMethodCatalog.ENGLISH, "")
+            assertEquals(atKey, engines.longTreesMade)
+            engines.context(InputMethodCatalog.PINYIN, "")
+            val atStart = engines.longTreesMade
+            assertTrue("$atStart after $atKey", atStart > atKey)
+            assertEquals(setOf("王小明吃饭了", "汪小明吃饭了"), engines.all("wangxiaoming").filter { it.length == 6 }.toSet())
+            engines.reset()
+            assertEquals(atStart, engines.longTreesMade)
+        }
+    }
+
     @Test
     fun anImportedWordGoesBeforeADictionaryWordReachedOnlyByAFuzzyReading() {
         Engines(::load, MemoryFiles()).use { engines ->

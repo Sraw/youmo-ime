@@ -1,6 +1,7 @@
 # llama.cpp and ggml (MIT) at 8086439a, the commit Fun-ASR's runtime was measured on, SHA-256 checked.
 # GitHub's archive of a commit: should its bytes ever change, the same archive goes to this fork's release
-# llama-cpp-8086439a and the URL here points there.
+# llama-cpp-8086439a and the URL here points there. Another commit: recheck fa-encoder.cpp's weights set on several
+# threads at once (each set must convert its own tensor alone) and the patch below.
 include(FetchContent)
 
 set(llama_cpp_URL "https://github.com/ggml-org/llama.cpp/archive/8086439a4cea94c71a5dfb8fe4ad1546aebd640f.tar.gz")

@@ -20,7 +20,8 @@ class ShuangpinLatinUatTest {
 
     private val schemes = EngineSettings.SCHEMES.keys.toList()
 
-    // null: the full keyboard, which 乱序17's own 17 keys type the letters of; 微软 has no 14 keys, 乱序17 none of the grouped ones
+    // null: the full keyboard; 乱序17's own 17 keys have no a e i o u k p r v, so its rows are a hardware keyboard's.
+    // 微软 has no 14 keys, 乱序17 none of the grouped ones
     private val boards = schemes.flatMap { scheme ->
         listOf(null, NineKeyLetters.G18, NineKeyLetters.G14, NineKeyLetters.NINE_SP)
             .filter { it != NineKeyLetters.G14 || scheme != EngineSettings.MS }
@@ -34,7 +35,8 @@ class ShuangpinLatinUatTest {
         if (scheme == EngineSettings.SHOUDAO && (keys == NineKeyLetters.G18 || keys == NineKeyLetters.NINE_SP)) "我们的" to listOf("wo", "men", "de")
         else "我的" to listOf("wo", "de")
 
-    private fun name(scheme: String, keys: NineKeyLetters?) = "$scheme ${keys?.tag() ?: "26 keys"}"
+    private fun name(scheme: String, keys: NineKeyLetters?) =
+        "$scheme ${keys?.tag() ?: if (scheme == EngineSettings.LUAN17) "hardware keys" else "26 keys"}"
 
     private fun code(scheme: String, vararg pinyin: String) =
         pinyin.joinToString("") { EngineSettings.SCHEMES.getValue(scheme).encode(Syllables.id(it))!! }

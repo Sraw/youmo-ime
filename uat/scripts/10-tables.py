@@ -466,3 +466,30 @@ def tbl66(d):
     cs = d.cands(want="日王")
     check("日王" in words(cs), f"拼音 riwang 的候选 {cs[:8]}")
     return f"拼音 riwang 候选 {cs[:4]}"
+
+
+@case("TBL-67", base="B0-笔画", mutates=True, clean=True)
+def tbl67(d):
+    def shu_zhe():
+        stroke_keys(d, "丨乛")
+        return words(d.cands())
+
+    first = shu_zhe()
+    if len(first) < 3:
+        raise Blocked(f"丨乛 的候选不到三个：{first}")
+    w = first[2]
+    seen = []
+    for _ in range(2):
+        d.pick(w)
+        d.clear()
+        seen.append(shu_zhe())
+    d.clear()
+    check(seen[0][:2] == [first[0], w], f"选一次「{w}」后 {seen[0][:4]}（原来 {first[:4]}）")
+    check(seen[1][0] == w, f"连选两次「{w}」后 {seen[1][:4]}")
+    gear(d, "笔画")
+    d.switch("调频", False)
+    on_page(d, "笔画")
+    off = shu_zhe()
+    d.shot("kb", "关掉调频后 丨乛：回到原来的顺序")
+    check(off[:3] == first[:3], f"关掉调频后 {off[:4]}，原来 {first[:4]}")
+    return f"原来 {first[:3]}，选一次 {seen[0][:3]}，两次 {seen[1][:3]}，关调频 {off[:3]}"

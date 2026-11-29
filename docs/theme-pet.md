@@ -25,7 +25,7 @@
 | `place` | `keyboard`（键盘的角上）、`bar-end`（候选栏右边，从右往左的语言是左边）、`above`（站在键盘上沿，0.7.0 起） | `keyboard` | 没有宠物 |
 | `align` | `top-start`、`top-end`、`bottom-start`、`bottom-end`，只对 `keyboard`；`above` 只认 `top-start`、`top-end`（站在哪一头），写了 `bottom-*` 当 `top-*`，提醒 | `top-end` | 没有宠物 |
 | `size` | 16–64 dp，宠物框的边长；帧按长边放进框里、居中。`bar-end` 时不超过候选栏高度减 4 dp | `40dp` | 夹到范围里，提醒 |
-| `offset-x`、`offset-y` | −32–32 dp，从 `align` 那个角往里为正；只对 `keyboard`，`bar-end` 写了只提醒、不起作用。`above` 时 `offset-x` 是从那一头往里挪，`offset-y` 0–32 dp 是往下沉进候选栏的那一头 | `0` | 夹到范围里，提醒 |
+| `offset-x`、`offset-y` | −32–32 dp，从 `align` 那个角往里为正；只对 `keyboard`，`bar-end` 写了只提醒、不起作用。`above` 时 `offset-x` 0–32 dp，是从那一头往里挪（写负数当 0，提醒），`offset-y` 0–32 dp 是往下沉进候选栏的那一头 | `0` | 夹到范围里，提醒 |
 
 `<pet>` 里只能放 `<state>`：
 

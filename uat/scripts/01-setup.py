@@ -14,7 +14,7 @@ def set01(d):
     d.sh(f"pm uninstall {PKG}")
     out = d.sh("pm install -r /data/local/tmp/uat-youmo.apk")
     if "Success" not in out:
-        install(d, d.voice)   # the host's APK back and its packs: the rest of the run needs them
+        install(d, d.voice, voice_fun=d.voice_fun)   # the host's APK back and its packs: the rest of the run needs them
         raise Blocked(f"重装失败：{out.strip()}")
     d.sh("ime set com.android.inputmethod.latin/.LatinIME")
     d.sh(f"am start -W -n {PKG}/org.fcitx.fcitx5.android.ui.main.MainActivity")
@@ -81,7 +81,7 @@ def set01(d):
     # a fresh install has no packs: the keyboard asks for the text pack, then types once it is imported
     d.step("没有文字包时键盘上提示导入")
     d.wait(lambda x: x.find(contains="需要导入文字包", where="ime"), 20, what="键盘上的「需要导入文字包」")
-    import_packs(d, d.voice)
+    import_packs(d, d.voice, d.voice_fun)
     # a release build imports through the 资源包 page and is left on the settings: the field again
     d.open_page("text")
     # then it loads its data: the space key reads （不可用） for a while

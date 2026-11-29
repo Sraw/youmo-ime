@@ -26,9 +26,9 @@ class PetActionStore private constructor(
 
     fun with(g: Gesture, command: KeyCommand?): PetActionStore {
         if (newer) return this
-        val t = LinkedHashMap(lines)
-        if (command == null) t.remove(g.id) else t[g.id] = command.key
-        return PetActionStore(t, newer = false)
+        val kept = LinkedHashMap(lines)
+        if (command == null) kept.remove(g.id) else kept[g.id] = command.key
+        return PetActionStore(kept, newer = false)
     }
 
     fun serialize(): String = newerText ?: buildString {
@@ -36,9 +36,10 @@ class PetActionStore private constructor(
         for ((k, v) in lines) append('\n').append(k).append('\t').append(v)
     }
 
-    override fun equals(other: Any?): Boolean = other is PetActionStore && other.lines == lines && other.newer == newer
+    // a later version's text is what is written back, so two of them differ by it
+    override fun equals(other: Any?): Boolean = other is PetActionStore && other.lines == lines && other.newer == newer && other.newerText == newerText
 
-    override fun hashCode(): Int = lines.hashCode()
+    override fun hashCode(): Int = 31 * lines.hashCode() + newerText.hashCode()
 
     companion object {
         const val HEADER = "@1"
@@ -57,9 +58,9 @@ class PetActionStore private constructor(
         fun parse(text: String?): PetActionStore {
             val (lines, newer) = PetLines.parse(text, HEADER) ?: return Empty
             if (newer) return PetActionStore(emptyMap(), newer = true, newerText = text)
-            val t = LinkedHashMap<String, String>()
-            for (parts in lines) if (parts.size == 2 && parts[0].isNotEmpty() && parts[1].isNotEmpty()) t[parts[0]] = parts[1]
-            return PetActionStore(t, newer = false)
+            val read = LinkedHashMap<String, String>()
+            for (parts in lines) if (parts.size == 2 && parts[0].isNotEmpty() && parts[1].isNotEmpty()) read[parts[0]] = parts[1]
+            return PetActionStore(read, newer = false)
         }
     }
 }

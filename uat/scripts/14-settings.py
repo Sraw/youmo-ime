@@ -1375,6 +1375,8 @@ def key_dialog(d, label):
 
 
 CARDS = ("长按菜单", "上滑", "下滑")
+# a slot's 显示为 fields, not the ones its characters are typed in
+LABEL_RIDS = ("swipe_slot_label", "swipe_slot_text_label")
 
 
 def head_name(n):
@@ -1417,7 +1419,7 @@ def dialog_add_digits(d, text):
     which turn the soft keyboard into its small 实体键盘 bar) to the open key dialog's list"""
     dialog_card(d, "长按菜单")
     s = d.screen()
-    e = next((n for n in s.app() if n.cls.endswith("EditText") and n.rid not in ("swipe_slot_label", "swipe_slot_text_label") and n.text in ("", "添加字符，空格分隔")), None)
+    e = next((n for n in s.app() if n.cls.endswith("EditText") and n.rid not in LABEL_RIDS and n.text in ("", "添加字符，空格分隔")), None)
     if not e:
         raise Blocked("对话框里没有添加字符的框")
     d.tap(e.c, 0.8)
@@ -1481,7 +1483,7 @@ def dialog_text_field(d, way):
     # the dialog centres itself again a moment after a card opens: a field read before that would be tapped wrong
     eds, last = [], None
     for _ in range(10):
-        eds = [n for n in d.screen().app() if n.cls.endswith("EditText") and n.rid not in ("swipe_slot_label", "swipe_slot_text_label")]
+        eds = [n for n in d.screen().app() if n.cls.endswith("EditText") and n.rid not in LABEL_RIDS]
         at = [n.b for n in eds]
         if at == last:
             break
@@ -1843,7 +1845,7 @@ def st112(d):
     slots_tab(d, "全键盘")
     key_dialog(d, "q")
     s = d.screen()
-    e = next((n for n in s.app() if n.cls.endswith("EditText") and n.rid not in ("swipe_slot_label", "swipe_slot_text_label") and n.text in ("", "添加字符，空格分隔")), None)
+    e = next((n for n in s.app() if n.cls.endswith("EditText") and n.rid not in LABEL_RIDS and n.text in ("", "添加字符，空格分隔")), None)
     if not e:
         raise Blocked("对话框里没有添加字符的框")
     d.tap(e.c, 0.8)
@@ -1861,7 +1863,7 @@ def st112(d):
     d.type("7")
     d.press("enter", after=1.0)
     s = d.screen()
-    field = next((n for n in s.app() if n.cls.endswith("EditText") and n.rid not in ("swipe_slot_label", "swipe_slot_text_label") and n.text in ("", "添加字符，空格分隔")), None)
+    field = next((n for n in s.app() if n.cls.endswith("EditText") and n.rid not in LABEL_RIDS and n.text in ("", "添加字符，空格分隔")), None)
     check(s.find(rid="keyboard_view", where="ime") is None, "点完成后键盘没收起")
     check(any(head_name(h) == "下滑" for h in dialog_heads(s)), "点完成后对话框关了")
     check(any(n.clickable and n.desc == "7" for n in s.app()), "点完成后列表里没有 7")
@@ -2286,6 +2288,35 @@ def st169(d):
     return "外观的主题页，Pixel 看得见"
 
 
+@case("ST-248", base="B0-设置", visual=True)
+def st248(d):
+    rows = ("语音输入时暂停播放", "语音写法", "语音识别", "按键字符和快捷键")
+    settings_search(d, "yuyin", "语音")
+    open_result(d, "语音识别", "按键")
+    flash_shot(d, "pref:voice_engine", "搜语音点语音识别：按键页，语音识别那一行按下的样子")
+    s = d.wait(lambda s: s.find(text="语音识别") and s, 8, step=0.3, what="按键页的语音识别")
+    at = {t: n.c[1] for t in rows if (n := s.find(text=t))}
+    # the page scrolled to the row: those above or below it may be off the screen
+    check(list(at) == sorted(at, key=at.get), f"从上往下是 {sorted(at, key=at.get)}")
+
+    def under(s):
+        title = s.find(text="语音识别")
+        below = [n for n in s.app() if n.text and n.c[1] > title.c[1]] if title else []
+        return min(below, key=lambda n: n.c[1]).text if below else ""
+    # the first open in a process holds the line with a blank until the pack is read
+    try:
+        line = d.wait(lambda s: under(s).strip() and under(s), 8, step=0.3, what="语音识别下面那一行的字")
+    except Blocked:
+        line = under(d.screen())
+    if d.voice or d.voice_fun:
+        named = (("当前：增强", "增强语音不可用") if d.voice_fun else ()) + (("当前：基础",) if d.voice else ())
+        said = line.startswith(named) or (line.startswith("语音包（") and " · " in line)
+    else:
+        said = line.startswith("没有语音包")
+    check(said, f"语音识别下面一行是「{line}」（导入的语音包：基础 {d.voice}，增强 {d.voice_fun}）")
+    return f"语音识别闪了；看得见的几行 {list(at)}，下面一行「{line}」"
+
+
 
 
 LAYOUTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fixtures", "layouts")
@@ -2348,6 +2379,7 @@ def import_layout(d, name):
     if not n:
         raise Blocked(f"文件选择里没有 {name}：{[k.text for k in picker(s) if k.text][:8]}")
     d.tap(n.c, 3.0)
+
 
 def skip_use(d):
     """after 导入: 现在就用在…？ answered 先不用"""
@@ -3230,7 +3262,7 @@ def scroll_list_drop(d, items):
 def scroll_list_add(d, text):
     """[text] (letters and . typed in English, anything else sent as a hardware key) added to the open
     滑动列 editor"""
-    e = next((n for n in d.screen().app() if n.cls.endswith("EditText") and n.rid not in ("swipe_slot_label", "swipe_slot_text_label") and n.text in ("", "添加字符，空格分隔")), None)
+    e = next((n for n in d.screen().app() if n.cls.endswith("EditText") and n.rid not in LABEL_RIDS and n.text in ("", "添加字符，空格分隔")), None)
     if not e:
         raise Blocked("编辑框里没有添加字符的框")
     d.tap(e.c, 0.8)
@@ -3331,12 +3363,16 @@ def st221(d):
     check(tel == ["+", "*", "#", "-", "(", ")", ","], f"电话框 26 键上的列是 {tel}")
     return f"确认框照常；列 {every}，点打出「{t}」；网址 {url[:4]}…；电话 {tel}"
 
-# the enhanced voice pack's imports: uat.py imports only the basic one
-FUN_PACK = "manual:要增强语音包（youmo-voice-fun），uat.py 还不能自动导入它；"
+
+# the enhanced voice pack's imports, through the 资源包 page (uat.py --voice-fun imports it by the debug provider)
+FUN_PACK = "manual:要在资源包页里手动导入增强语音包（youmo-voice-fun）看界面；"
 case("ST-230", needs=FUN_PACK + "基础换增强，看确认框、卡片、按键页的语音识别、许可证")(lambda d: None)
 case("ST-231", needs=FUN_PACK + "增强换回基础")(lambda d: None)
 case("ST-232", needs="release:要 0.6.x 的正式包导入增强语音包")(lambda d: None)
 case("ST-233", needs="manual:导入 format 1 的基础语音包，看当作基础语音装上")(lambda d: None)
-case("ST-234", needs=FUN_PACK + "同一种导入更旧的版本")(lambda d: None)
+case("ST-234", needs="manual:装着基础语音包 v4，导入 0.6.x 发布的基础语音包 v2，看替换确认")(lambda d: None)
 case("ST-235", needs=FUN_PACK + "导入中途 force-stop")(lambda d: None)
 case("ST-236", needs=FUN_PACK + "占满空间后导入")(lambda d: None)
+case("ST-246", needs=FUN_PACK + "内存不到 6 GB 的 AVD 上导入，看拒收")(lambda d: None)
+case("ST-249", needs="manual:要宠物站在键盘上面的主题（先跑 MN-34，uat-pet-above.theme 留在下载里），在按键字符和快捷键的宠物卡片上手工设轻点、全部恢复默认、↶")(lambda d: None)
+case("ST-247", needs="manual:主题制作网页；在电脑浏览器上手工看宠物面板「站在键盘上面」的三行（存盘规则由 pet.test.mjs 查）")(lambda d: None)

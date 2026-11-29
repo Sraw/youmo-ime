@@ -41,5 +41,9 @@ class VoiceFunCalibrationTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         VoiceFunCalibration.of(context).save(1, learnt)
         assertEquals(learnt, VoiceFunCalibration.of(context).load(1))
+        // contract: the file and key a phone has stored, in the device-protected storage, not the one locked till the first unlock
+        fun samples(c: Context) = c.getSharedPreferences("voice_fun_calibration", Context.MODE_PRIVATE).getInt("samples", 0)
+        assertEquals(learnt.samples, samples(context.createDeviceProtectedStorageContext()))
+        assertEquals(0, samples(context))
     }
 }

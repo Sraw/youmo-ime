@@ -100,12 +100,16 @@ class BarThemeTest {
     @Test
     @Uat("KB-127")
     fun aThemeOfNoneOfItIsTheBarOfBefore() {
-        for (theme in ThemeManager.BuiltinThemes) {
-            assertEquals(theme.name, SceneBar.plain(theme), SceneBar.of(ctx, theme))
+        for (block in listOf(false, true)) {
+            prefs.set(ThemeManager.prefs.candidateFirstBlock, block)
+            for (theme in ThemeManager.BuiltinThemes) {
+                assertEquals("${theme.name}, block $block", SceneBar.plain(theme, block), SceneBar.of(ctx, theme))
+            }
         }
+        prefs.set(ThemeManager.prefs.candidateFirstBlock, false)
         SceneThemes.source = { _, _, _ -> "not a theme" }
         val theme = ThemeManager.activeTheme
-        assertEquals(SceneBar.plain(theme), SceneBar.of(ctx, theme))
+        assertEquals(SceneBar.plain(theme, block = false), SceneBar.of(ctx, theme))
         val ui = CandidateItemUi(ctx, theme)
         assertTrue(ui.root.background is android.graphics.drawable.StateListDrawable)
         ui.updateCandidate(CandidateWord("", "你", ""), 0)
@@ -227,6 +231,10 @@ class BarThemeTest {
         val palette = light.palette.copy(barColor = 0x40000000, backgroundColor = 0xFFEEEEEE.toInt(), accentKeyBackgroundColor = 0xFF4285F4.toInt(), candidateTextColor = 0xFF212121.toInt())
         val theme = Theme.Custom("translucent", false, light.copy(palette = palette, bar = BarBase.Color))
         assertEquals(Argb(0x24212121), SceneBar.plain(theme, block = true).first.fill)
+        // a translucent keyboard over the opaque ground: #105cb5ab over white is near it, the accent seen (taken as #5cb5ab: none)
+        val keyboard = light.palette.copy(backgroundColor = 0x105CB5AB, accentKeyBackgroundColor = 0xFF5CB5AB.toInt(), candidateTextColor = 0xFF212121.toInt())
+        val over = Theme.Custom("translucent keyboard", false, light.copy(palette = keyboard, bar = BarBase.Transparent))
+        assertEquals(Argb(0x475CB5AB), SceneBar.plain(over, block = true).first.fill)
     }
 
     @Test
@@ -237,7 +245,7 @@ class BarThemeTest {
         val off = SceneBar.of(ctx, ThemeManager.activeTheme)
         assertNull(off.first.fill)
         assertEquals(off.plain, off.first)
-        assertEquals("off: plain too", null, SceneBar.plain(ThemeManager.activeTheme).first.fill)
+        assertEquals("plain without the block: none", null, SceneBar.plain(ThemeManager.activeTheme, block = false).first.fill)
         ThemeManager.prefs.candidateFirstBlock.setValue(true)
         val on = SceneBar.of(ctx, ThemeManager.activeTheme)
         assertNotNull(on.first.fill)

@@ -171,6 +171,19 @@ class VoicePostRunTest {
         assertEquals(listOf("set\twav\tref\thyp", "x\t1.wav\t你好，美丽的世界。\t你好，美丽的世界。"), texts.readLines())
     }
 
+    @Test
+    fun aShortReplyIsScoredWithItsEndAsVoiceEndIsNotRunHere() {
+        // VoiceEnd drops it by the field, which a recording has none of: the end is the recognizer's and the polish's
+        val file = tmp.newFile("seg-s.jsonl")
+        file.writeText("""{"wav": "1.wav", "ref": "好的。", "stretches": [{"start": 0, "end": 1, "nbest": ["好的"], "scores": [0], "app": "好的。"}]}""" + "\n")
+        val texts = tmp.newFile("texts-s.tsv")
+        val out = StringBuilder()
+        VoicePostRun.run(listOf(file.path), "app", null, out, texts = texts.path)
+        assertEquals("s\t1.wav\t好的。\t好的。", texts.readLines()[1])
+        // ends ref/hyp/same
+        assertEquals("100.00%/100.00%/100.00%", out.lines()[1].split('\t')[9])
+    }
+
     // as VoiceTalk gives it out; the count is of places written anew, and of clips with any
     @Test
     fun voiceWritingGoesOverTheTextAndItsPlacesAreCounted() {

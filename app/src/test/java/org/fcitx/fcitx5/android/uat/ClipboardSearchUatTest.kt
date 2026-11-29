@@ -308,6 +308,20 @@ class ClipboardSearchUatTest {
         }
     }
 
+    // a reading the matcher cannot spell: Latin letters still found, the IME not taken down by the failure
+    @Test
+    @Uat("TB-80")
+    fun readingsThatCannotBeSpelledLeaveTheLatinLettersToFind() {
+        h.start()
+        h.api.charSyllables = mapOf('公'.code to intArrayOf(Int.MAX_VALUE))
+        h.copied("公园")
+        h.copied("my Gmail")
+        h.clipboard("my Gmail")
+        openSearch()
+        type("gmail")
+        found("Latin letters as written", listOf("my Gmail"))
+    }
+
     // each of [view]'s parents up to the input view holds it whole: nothing of it drawn past an edge
     private fun within(view: View): Boolean {
         var v = view

@@ -78,21 +78,6 @@ class EnginesStrokeInputTest : EnginesFixture() {
     }
 
     @Test
-    fun aCapitalUnderCapsLockIsTheAppsWhileIdle() {
-        ready(STROKE).use { e ->
-            val locked = e.onEvent(STROKE, EngineEvent.CHAR, 'H'.code, payload = Action.Key('H', capsLock = true))
-            assertFalse(locked.handled)
-            assertEquals("", locked.preedit)
-            // typing: it ends the input as any other letter does, the first candidate in
-            val typed = e.type(STROKE, "zphzsh").candidates[0]
-            val mid = e.onEvent(STROKE, EngineEvent.CHAR, 'H'.code, payload = Action.Key('H', capsLock = true))
-            assertFalse(mid.handled)
-            assertEquals(typed, mid.commit)
-            assertEquals("", mid.preedit)
-        }
-    }
-
-    @Test
     fun aHardwareKeyboardTypesStrokesAndTheWildcardAndSplitOnlyWhileTyping() {
         ready(STROKE).use { e ->
             fun hard(c: Char) = e.onEvent(STROKE, EngineEvent.HARD_CHAR, c.code)

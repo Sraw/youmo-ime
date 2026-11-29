@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
+import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
@@ -29,11 +30,10 @@ class KeysSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().ke
         super.onResume()
         val pref = engine ?: return
         val context = pref.context
-        lifecycleScope.launch { pref.summary = withContext(Dispatchers.IO) { VoiceFeature.engineLine(context) } }
+        lifecycleScope.launch { pref.summary = withContext(Dispatchers.IO) { VoiceFeature.engineLine(context) }.also { lastEngineLine = it } }
     }
 
     override fun onPreferenceUiCreated(screen: PreferenceScreen) {
-        voiceLine(screen)
         screen.addPreference(Preference(requireContext()).apply {
             // managed preferences don't reserve an icon slot; match them or the title sits indented
             isIconSpaceReserved = false
@@ -55,6 +55,8 @@ class KeysSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().ke
                 true
             }
         })
+        // after the links: they take the next free orders, which the shift would otherwise give the voice rows too
+        voiceLine(screen)
     }
 
     // under the voice rows: 语音写法, then which voice pack runs them, the 资源包 page to change it
@@ -79,7 +81,11 @@ class KeysSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().ke
             isSingleLineTitle = false
             isPersistent = false
             order = at + 2
+            key = ENGINE_KEY
             setTitle(R.string.voice_engine)
+            // the last line said till the pack is read anew, a blank one at first: the row keeps its height and says
+            // nothing about a pack not read yet
+            summary = lastEngineLine ?: " "
             setOnPreferenceClickListener {
                 navigateWithAnim(SettingsRoute.Packs)
                 true
@@ -88,6 +94,13 @@ class KeysSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().ke
     }
 
     companion object {
+        /** The voice engine's row, which search points at. */
+        const val ENGINE_KEY = "voice_engine"
+
+        // set and read on the main thread
+        @VisibleForTesting
+        internal var lastEngineLine: String? = null
+
         /** The page's managed preferences, as SettingsIndex reads them too. */
         fun build(screen: PreferenceScreen) = AppPrefs.getInstance().keyboard.createUi(screen, R.string.section_keys)
     }

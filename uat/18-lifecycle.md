@@ -8,6 +8,12 @@
 - **预期**：转屏前框里一直是空的（拼音在候选栏上方）；转屏后框里还是空的，不留一串字母。转屏后键盘不收起（Gboard 也一样），直接换成横屏分体键盘，网页框不丢焦点；最后框里是「好」。
 - **JVM**：`StuckBarUatTest.theScreenTurnedMidPinyinLeavesNothing`（转屏后拼音栏、候选栏都空，引擎重置过，再打照常出候选）；设备上照跑。
 
+### LC-01b [P1] 手势导航下打拼音时转屏
+- **前提**：B0，系统导航改成手势导航（模拟器：`adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural`；也可以在 Pixel Fold 模拟器合上时跑），点 n i h a o（还没上屏）。
+- **操作**：把设备转成横屏；点 h a o 空格。最后把导航改回三键。
+- **预期**：同 LC-01：转屏后框里还是空的，键盘不收起、网页框不丢焦点（转屏后第一帧的键盘不比放得下的高：只在 JVM 上断言，设备上看截图）；最后框里是「好」。
+- **JVM**：`KeyboardScreensTest.theGuessBeforeTheMeasure`（手势导航下量得到的导航栏按 IME 的导航框高算）、`KeyboardScreensTest.theButtonsBarUnderTheKeyboard`（不低于量出的导航栏）；设备上照跑。
+
 ### LC-02 [P1] 转屏后选区还跟着
 - **前提**：B0，点「长文本」框，在文本编辑面板里用 **选择** 选中几个字。
 - **操作**：转成横屏；点 **复制**；转回竖屏，在「普通文本」框粘贴。

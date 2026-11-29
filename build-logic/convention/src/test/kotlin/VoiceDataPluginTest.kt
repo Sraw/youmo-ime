@@ -54,6 +54,15 @@ class VoiceDataPluginTest {
         return task
     }
 
+    // another model beside them in the directory is no input: the task would hash it and go stale for it
+    @Test
+    fun onlyTheListedFilesOfTheLocalDirectoryAreInputs() {
+        val local = localDir()
+        local.resolve("encoder-int8.onnx").writeText("big")
+        val inputs = task(local, listingOf(local)).inputs.files.files.filter { it.parentFile.name == local.name }.map { it.name }.toSet()
+        assertEquals((localFiles + VoiceDataPlugin.BPE_MODEL).toSet(), inputs)
+    }
+
     // the pinned release is the offline model the streaming recognizer cannot load, so downloads alone build no APK
     @Test
     fun withoutTheLocalDirectoryTheBuildSaysWhereTheModelsComeFrom() {
@@ -115,7 +124,7 @@ class VoiceDataPluginTest {
         assertTrue(failed.joinToString("\n"), failed.isEmpty())
     }
 
-    // the build holds the directory to gradle/voice-pack-v<voice.version>.sha256, which each version must have
+    // contract: the build holds the directory to gradle/voice-pack-v<voice.version>.sha256, which each version must have
     @Test
     fun theVoicePacksVersionHasItsListing() {
         val root = File(System.getProperty("user.dir")).let { generateSequence(it) { d -> d.parentFile }.first { d -> d.resolve("app/packs.properties").isFile } }
@@ -135,9 +144,16 @@ class VoiceDataPluginTest {
         out.resolve("old").apply { mkdirs() }.resolve("silero_vad.onnx").writeText("v4")
         task.outputDir.set(out)
         task.copy()
-        assertEquals("vad/silero_vad_v5.onnx", VoiceDataPlugin.APK_VAD_ASSET)
         assertEquals("v5", out.resolve(VoiceDataPlugin.APK_VAD_ASSET).readText())
         assertEquals(listOf(VoiceDataPlugin.APK_VAD_ASSET), out.walkTopDown().filter { it.isFile }.map { it.relativeTo(out).path }.toList())
+    }
+
+    // contract: the asset path the build copies the VAD to is the one VoiceEngine opens; one side changed alone shows only on a device
+    @Test
+    fun theApksVadIsWhereVoiceEngineOpensIt() {
+        val source = File(System.getProperty("user.dir"))
+            .resolve("../../app/src/main/java/org/fcitx/fcitx5/android/input/voice/VoiceEngine.kt").canonicalFile.readText()
+        assertTrue("VoiceEngine's VAD_ASSET", "VAD_ASSET = \"${VoiceDataPlugin.APK_VAD_ASSET}\"" in source)
     }
 
     // youmo.voiceModelDir: ~/ taken as home (a home with a $ in it kept as it is), an absolute path kept

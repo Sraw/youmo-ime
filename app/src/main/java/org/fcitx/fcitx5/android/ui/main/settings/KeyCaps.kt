@@ -29,9 +29,9 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.PackIcons
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.keyboard.firstShown
-import org.fcitx.fcitx5.android.input.keyboard.commandMarkTexts
 import org.fcitx.fcitx5.android.input.keyboard.swipeSpots
 import org.fcitx.fcitx5.android.input.keyboard.swipeWays
+import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.keys.KeyResolver
 import org.fcitx.fcitx5.android.input.scene.SceneMarks
@@ -116,12 +116,12 @@ object KeyCaps {
             // the keyboard's clock (KeyClock), not the system's: a variable shows as the keyboard would
             SceneMarks.settings(
                 slots, swipeWays(), spots.symbol, spots.shortcut, charShortcuts, listOfNotNull(shortcut?.name?.let { KeyId.of(it).name }), emptyMap(),
-                now = KeyClock::calendar, commandTexts = commandMarkTexts(ctx),
+                now = KeyClock::calendar, commandTexts = KeyShortcutLooks.markTexts(ctx),
             )
         }
     }
 
-    private fun keysState(ctx: Context) = KeysState(ways = swipeWays(), spots = swipeSpots(), commandTexts = commandMarkTexts(ctx))
+    private fun keysState(ctx: Context) = KeysState(ways = swipeWays(), spots = swipeSpots(), commandTexts = KeyShortcutLooks.markTexts(ctx))
 
     /** With the user's 按键字母 and 18 键's L with its `:` (the item every other keyboard skips). */
     fun resolver(ctx: Context, layout: String): KeyResolver? = SceneLayouts.board(ctx, layout)?.let {

@@ -215,17 +215,31 @@ internal class TableRegistry(
     // the whole buffer, position kept: CRC32.update(ByteBuffer) is API 26, minSdk 29
     private fun crc32(buffer: ByteBuffer): Long = CRC32().apply { update(buffer.duplicate().also { (it as Buffer).clear() }) }.value
 
-    /** Of [texts], those [im] cannot type, with the table word that commits first: a shorter code of theirs is a lone, whole, self-committing entry under [options], not [hidden] there, so typing stops there. */
+    /**
+     * Of [texts], those [im] cannot type, with the table word that commits first: a shorter code of theirs is a lone, whole,
+     * self-committing entry under [options], not [hidden] there and joined by none of the user's (TableSession.rank), so
+     * typing stops there.
+     */
     fun sameCode(im: String, options: TableOptions, texts: Collection<String>, hidden: (code: String, text: String) -> Boolean = { _, _ -> false }): Map<String, String> {
         if (!options.autoSelect || options.autoSelectLength == 0) return emptyMap()
-        val dictionary = table(im).dictionary
+        val table = table(im)
+        val dictionary = table.dictionary
         if (dictionary.rules.isEmpty) return emptyMap()
-        return texts.mapNotNull { text -> cutShort(dictionary, options, text, hidden)?.let { text to it } }.toMap()
+        val shared = shared(table, im)
+        // a blocked word joins nothing: the session leaves it out before a lone entry commits (TableSession.rank)
+        val joined = { code: String -> (table.saved.saved(code).map { it.second } + shared.mine(code).map { it.second }).filterNot(shared::blocked) }
+        return texts.mapNotNull { text -> cutShort(dictionary, options, text, hidden, joined)?.let { text to it } }.toMap()
     }
 
     // the lone word under a self-committing code shorter than [text]'s; null if none. A whole code's lone word is no
     // bar: the user's word joins it
-    private fun cutShort(dictionary: TableDictionary, options: TableOptions, text: String, hidden: (String, String) -> Boolean): String? {
+    private fun cutShort(
+        dictionary: TableDictionary,
+        options: TableOptions,
+        text: String,
+        hidden: (String, String) -> Boolean,
+        joined: (String) -> List<String>,
+    ): String? {
         if (text.codePointCount(0, text.length) < 2) return null
         val code = dictionary.encode(text) ?: return null
         if ((1..code.length).any { dictionary.contains(code.substring(0, it), text) }) return null
@@ -235,6 +249,7 @@ internal class TableRegistry(
             .firstNotNullOfOrNull { prefix ->
                 val coded = dictionary.match(prefix, null)
                 if (coded.any { dictionary.code(it) != prefix }) null else coded.map(dictionary::text).distinct().filterNot { hidden(prefix, it) }.singleOrNull()
+                    ?.takeIf { lone -> joined(prefix).all { it == lone || hidden(prefix, it) } }
             }
     }
 

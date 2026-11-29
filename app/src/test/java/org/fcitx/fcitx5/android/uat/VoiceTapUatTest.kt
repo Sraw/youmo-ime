@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.input.voice.VoicePolishStream
 import org.fcitx.fcitx5.android.input.voice.VoicePolishTags
+import org.fcitx.fcitx5.android.input.voice.VoiceWriting
 import org.fcitx.fcitx5.android.input.voice.funasr.FunNotice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -535,5 +536,19 @@ class VoiceTapUatTest : VoiceTapUat() {
         voice.silent()
         h.advance(16)
         assertTrue(shown().toString(), string(R.string.voice_fun_hot) in shown())
+    }
+
+    // 语音写法's rules as the listener hands them over with the models, read off the main thread there
+    @Test
+    @Uat("VO-72")
+    fun whatIsSaidIsWrittenByTheRulesTheListenerHandedOver() {
+        allowMicrophone()
+        h.start()
+        tapMic()
+        h.advance(16)
+        voice.events.loaded(VoiceWriting(false, listOf(VoiceWriting.Rule("微信", "WeChat"))))
+        voice.said += "发微信"
+        tapMic()
+        assertEquals("发WeChat", text())
     }
 }

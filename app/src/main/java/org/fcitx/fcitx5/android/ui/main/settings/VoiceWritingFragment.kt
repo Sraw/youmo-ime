@@ -382,14 +382,23 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
         dirty = false
         val rules = ui.entries.toList()
         val lines = unread
+        // after the last save, which could otherwise take the lock last and write the older rules over these
+        val before = saving
         // outlives the page, whose scope leaving cancels
         saving = FcitxApplication.getInstance().coroutineScope.launch(Dispatchers.IO) {
+            before?.join()
             try {
-                VoiceWritingManager.write(rules, lines)
+                write(rules, lines)
             } catch (e: IOException) {
                 Timber.w(e, "voice writing")
                 withContext(Dispatchers.Main) {
-                    if (e is VoiceWritingManager.Newer) appContext.toast(R.string.voice_writing_newer) else appContext.toast(e)
+                    if (e is VoiceWritingManager.Newer) {
+                        appContext.toast(R.string.voice_writing_newer)
+                    } else {
+                        // still shown as edited: saved again at the next leave
+                        dirty = true
+                        appContext.toast(e)
+                    }
                 }
             }
         }
@@ -424,5 +433,8 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
 
         @VisibleForTesting
         internal var load: () -> VoiceWriting.Read = { VoiceWritingManager.load() }
+
+        @VisibleForTesting
+        internal var write: (List<VoiceWriting.Rule>, List<String>) -> Unit = { rules, unread -> VoiceWritingManager.write(rules, unread) }
     }
 }

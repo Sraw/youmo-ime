@@ -17,7 +17,8 @@ llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime an
   version this ggml names, v1.24.0, SHA-256 checked (Apache-2.0), credited on the licences page beside llama.cpp.
   ggml compiles its files in every variant with the last one's options (armv9.2's SVE and SME); `llama-cpp.cmake`
   patches that to each variant's own, and the build fails if a shipped backend has an SVE or SME instruction
-  (`cmake/no-sve.cmake`, llvm-objdump).
+  (`cmake/no-sve.cmake`, llvm-objdump; a disassembly it reads no instruction line of fails too, as a new objdump's
+  format would pass everything).
 - **Built:** arm64 only. `libfunasr-jni`, `libllama`, `libggml`, `libggml-base` at plain armv8-a, and
   two CPU backends ggml chooses between at `fa_open` by the phone's features
   (`libggml-cpu-android_armv8.2_2`: dotprod and fp16; `_armv8.6_1`: i8mm too). A phone without them
@@ -45,8 +46,11 @@ llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime an
   the same. macOS does not drop file pages so, and the Mac's RSS stays.
 - **Context:** 512 tokens (a 40 s seam with its prefix and the cap fits): the F16 KV cache ~58 MB resident against ~117 MB
   at 1024. A Q8_0 KV would take 27 MB less, but on blk12 it wrote worse text (CER 5.46 → 5.51, 59 of 793 blocks
-  changed) and on the 6T it was no faster. The hotword list takes what room the call leaves it (`hot_room`); a call
-  still over the context is logged (`fa: N tokens over the context`), its text may stop short.
+  changed) and on the 6T it was no faster. The hotword list takes what room the call leaves it (`hot_room`) after the
+  audio, the suffix and prefix, the draft in flight and the cap (`call_tokens`): 128 tokens is its most, not its share,
+  and the list is cut first. A seam's prefix too long for the batch or the context loses its start (`prefix_over`: it
+  is only the model's context). A call still over the context is logged (`fa: N tokens over the context`), its text may
+  stop short; one that has no room for a single token is `FA_ERROR`, not an empty text.
 - **Threads' ids** (`fa_threads`): the Linux tids of the caller and the pool's workers (made at `fa_open`, kept till
   `fa_close`), each written by its own thread in a one-node graph of a custom op, so ggml's pool struct is not read;
   the app gives them to Android's ADPF. Nothing on macOS.
@@ -72,10 +76,13 @@ llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime an
 
 ## Tests
 
-- `host-test.sh`: the unit tests (`fa-test.cpp`, googletest): loop cut, UTF-8, the caps, draft
-  verification against a fake model. No model; CI runs it.
+- `host-test.sh`: the unit tests (`fa-test.cpp`, googletest): loop cut, UTF-8, the caps and the context's budget,
+  draft verification against a fake model, weight loading (short read, failed job, a worker's throw, core pinning);
+  then `no-sve.cmake` against `src/test/no-sve/`'s disassemblies (every SVE/SME form caught, NEON passed, a listing
+  without objdump's tabs refused). No model; CI runs it.
 - `fa-replay --seam`: each line `wav<TAB>from<TAB>to<TAB>prefix[<TAB>hotwords]`, the samples [from, to) by `fa_decode_seam`;
   checks the context's streamed text is left as it was.
 - `fa-replay --hot`: whole blocks with the list's second field as their hotwords (voice-eval's `ctx/lists/*.lst`).
 - `host-golden.sh`: with the model, on a Mac, against funasr-cli built from its own sources on the same
-  ggml: drafts off, every text the same to the character; drafts on, the differences and CER; abort.
+  ggml: drafts off, every text the same to the character; drafts on, the differences and CER; abort; a seam whose
+  prefix is over the batch (`seam-long`); an encoder pack with a hyperparameter of another type (`badpack`).

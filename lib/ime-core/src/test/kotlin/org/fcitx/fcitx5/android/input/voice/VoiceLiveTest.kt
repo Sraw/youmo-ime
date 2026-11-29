@@ -322,4 +322,3 @@ class VoiceLiveTest {
         assertEquals("OK.好的", VoiceLive.join("OK.", "好的"))
     }
 }
-

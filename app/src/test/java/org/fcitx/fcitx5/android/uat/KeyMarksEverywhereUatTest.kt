@@ -15,8 +15,8 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
-import org.fcitx.fcitx5.android.input.keyboard.commandMarkTexts
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
 import org.fcitx.fcitx5.android.engine.table.TableRoots
@@ -39,6 +39,7 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
+import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
@@ -65,9 +66,13 @@ class KeyMarksEverywhereUatTest {
     @get:Rule
     val prefs = PrefsRule()
 
+    // a later test reads it
+    private val schemeWas = EngineState.shuangpinScheme
+
     @After
     fun close() {
         EngineState.tableKeyboardState.value = null
+        EngineState.shuangpinScheme = schemeWas
     }
 
     private fun entry(im: String, name: String) = InputMethodEntry(im, name, "", name.take(1), "zh_CN")
@@ -81,6 +86,7 @@ class KeyMarksEverywhereUatTest {
         val inputType: Int = InputType.TYPE_CLASS_TEXT,
         val table: TableKeyboard? = null,
         val symbols: Boolean = false,
+        val scheme: ShuangpinScheme? = null,
     )
 
     private val boards = listOf(
@@ -91,6 +97,7 @@ class KeyMarksEverywhereUatTest {
         Board("双拼九键", shuangpin, ImKeyboards.Chosen(shuangpin = ImKeyboard.NINE_KEYS)),
         Board("双拼 14 键", shuangpin, ImKeyboards.Chosen(shuangpin = ImKeyboard.KEYS14)),
         Board("双拼 18 键", shuangpin, ImKeyboards.Chosen(shuangpin = ImKeyboard.KEYS18)),
+        Board("乱序17", shuangpin, ImKeyboards.Chosen(), scheme = ShuangpinScheme.LUAN17),
         Board("英文九键", KeyboardHarness.ENGLISH, ImKeyboards.Chosen(english = ImKeyboard.NINE_KEYS)),
         Board("大千", keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.ZHUYIN_FULL)),
         Board("注音九键", keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.ZHUYIN_NINE)),
@@ -319,6 +326,7 @@ class KeyMarksEverywhereUatTest {
         for (mode in modes) for (board in boards) {
             val local = Local()
             mode.set(local)
+            EngineState.shuangpinScheme = board.scheme ?: schemeWas
             KeyboardHarness(keyboards = board.keyboards, im = board.im).use { h ->
                 h.start(board.inputType)
                 board.table?.let {
@@ -358,7 +366,7 @@ class KeyMarksEverywhereUatTest {
     // a set way's mark is kept before a built-in symbol, so the symbol may give way to it where it would fit beside an icon
     private var userShortcuts = false
 
-    private val names by lazy { commandMarkTexts(FcitxApplication.getInstance()).values.toSet() }
+    private val names by lazy { KeyShortcutLooks.markTexts(FcitxApplication.getInstance()).values.toSet() }
 
     // every command's way drawn as its name: the built-in ones, and two long names where a key had none
     private fun commandsAsText() {

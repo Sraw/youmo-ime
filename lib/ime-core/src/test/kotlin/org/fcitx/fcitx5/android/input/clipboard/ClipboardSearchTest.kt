@@ -21,6 +21,8 @@ class ClipboardSearchTest {
         '北' to listOf("bei"),
         '京' to listOf("jing"),
         '绿' to listOf("lv", "lu"),
+        // made up: one character taking one letter or two, so a state is reached by many paths
+        '阿' to listOf("aa"),
     )
 
     private var asked = 0
@@ -61,18 +63,30 @@ class ClipboardSearchTest {
 
     @Test
     fun aLongTextOfNearMissesIsWalkedOnce() {
-        // every start almost matches: without the failures kept this is quadratic in the query
+        // every start almost matches: the work stays linear in the text (the failure memory is pinned by the 阿 test below)
         val text = "公".repeat(20_000) + "园"
-        val started = System.nanoTime()
+        asked = 0
         assertEquals(19_999..20_000, search.find(text, "gy"))
-        assertNull(search.find("公".repeat(20_000), "g".repeat(30) + "y"))
-        assertEquals("not walked again per start", true, System.nanoTime() - started < 2_000_000_000L)
+        assertTrue("$asked asked", asked <= text.length * ("gy".length + 1))
+        asked = 0
+        val query = "g".repeat(30) + "y"
+        assertNull(search.find("公".repeat(20_000), query))
+        assertTrue("$asked asked", asked <= 20_000 * (query.length + 1))
+    }
+
+    @Test
+    fun aStateReachedByManyPathsIsTriedOnce() {
+        // each 阿 takes one a or two: without the failures kept, the paths to a state are counted in the thousands
+        val text = "阿".repeat(30)
+        val query = "a".repeat(20) + "z"
+        asked = 0
+        assertNull(search.find(text, query))
+        assertTrue("$asked asked", asked <= text.length * (query.length + 1))
     }
 
     @Test
     fun aLongHistoryThatNeverMatchesIsWalkedOncePerCharacter() {
-        // 10 000 entries of 200 characters, each start almost a match: readings asked once a character and letters
-        // typed so far at most, not again per start (that would be per character times the starts before it)
+        // 10 000 entries of 200 characters, each start almost a match: the work stays linear in the history's length
         val entry = "公园".repeat(100)
         val entries = List(10_000) { entry }
         asked = 0

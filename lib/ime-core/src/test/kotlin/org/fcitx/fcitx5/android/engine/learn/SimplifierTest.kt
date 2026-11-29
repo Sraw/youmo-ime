@@ -4,7 +4,9 @@
  */
 package org.fcitx.fcitx5.android.engine.learn
 
+import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Test
 
 /** [Simplifier] on OpenCC's tables as the app ships them: the usual simplified one, and none for one simplified already. */
@@ -22,13 +24,19 @@ class SimplifierTest {
     }
 
     @Test
-    fun aTraditionalCharacterGetsItsSimplifiedOnesValueUnlessItHasItsOwn() {
-        val byChar = s.withTraditional(mapOf('园'.code to "yuan", '干'.code to "gan", '乾'.code to "qian"))
-        assertEquals("yuan", byChar['園'.code])
-        assertEquals("gan", byChar['幹'.code])
-        assertEquals("its own kept", "qian", byChar['乾'.code])
-        assertEquals("yuan", byChar['园'.code])
-        assertEquals(mapOf(1 to "a"), Simplifier.NONE.withTraditional(mapOf(1 to "a")))
+    fun aTraditionalCharacterIsReadAsItsSimplifiedOneToo() {
+        val yuan = Syllables.id("yuan")
+        val gan = Syllables.id("gan")
+        val qian = Syllables.id("qian")
+        val byChar = s.withTraditional(mapOf('园'.code to intArrayOf(yuan), '干'.code to intArrayOf(gan), '乾'.code to intArrayOf(qian)))
+        fun read(c: Char) = byChar[c.code]?.toList()
+        assertEquals(listOf(yuan), read('園'))
+        assertEquals(listOf(gan), read('幹'))
+        // gj finds 乾淨: its own reading first, its simplified one's after
+        assertEquals("its own kept", listOf(qian, gan), read('乾'))
+        assertEquals(listOf(yuan), read('园'))
+        val none = mapOf(1 to intArrayOf(yuan))
+        assertSame(none, Simplifier.NONE.withTraditional(none))
     }
 
     @Test

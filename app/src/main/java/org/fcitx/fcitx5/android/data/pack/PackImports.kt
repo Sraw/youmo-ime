@@ -8,6 +8,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import android.text.format.Formatter
+import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -140,18 +141,17 @@ object PackImports {
     )
 
     /** A pack's own name: a voice pack's says which engine (the card, the results). */
-    fun name(context: Context, manifest: PackManifest): String = when {
-        manifest.kind != PackKind.VOICE -> name(context, manifest.kind)
-        manifest.engine == EngineSupport.FUN -> context.getString(R.string.pack_voice_fun)
-        manifest.engine == PackKind.VOICE.engine -> context.getString(R.string.pack_voice_basic)
-        else -> name(context, manifest.kind)
-    }
+    fun name(context: Context, manifest: PackManifest): String =
+        voiceName(context, manifest, R.string.pack_voice_fun, R.string.pack_voice_basic)
 
     // the name inside a sentence: 「导入增强语音包会替换现在的基础语音包」
-    private fun sentenceName(context: Context, manifest: PackManifest): String = when {
+    private fun sentenceName(context: Context, manifest: PackManifest): String =
+        voiceName(context, manifest, R.string.pack_voice_fun_long, R.string.pack_voice_basic_long)
+
+    private fun voiceName(context: Context, manifest: PackManifest, @StringRes enhanced: Int, @StringRes basic: Int): String = when {
         manifest.kind != PackKind.VOICE -> name(context, manifest.kind)
-        manifest.engine == EngineSupport.FUN -> context.getString(R.string.pack_voice_fun_long)
-        manifest.engine == PackKind.VOICE.engine -> context.getString(R.string.pack_voice_basic_long)
+        manifest.engine == EngineSupport.FUN -> context.getString(enhanced)
+        manifest.engine == PackKind.VOICE.engine -> context.getString(basic)
         else -> name(context, manifest.kind)
     }
 

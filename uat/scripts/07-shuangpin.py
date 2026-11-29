@@ -328,7 +328,7 @@ def sp76(d):
     check(all(all(r) for r in rows), f"键盘上缺键：{sorted(faces)}")
     check(got == want, f"键面 {got}")
     check([ys[r.split()[0]][1] for r in LUAN17_ROWS] == sorted(ys[r.split()[0]][1] for r in LUAN17_ROWS)
-          and len({ys[k][1] for k in LUAN17_ROWS[0].split()}) == 1, "三行、每行在一条线上")
+          and all(len({ys[k][1] for k in r.split()}) == 1 for r in LUAN17_ROWS), "三行、每行在一条线上")
     check(ys["backspace"][1] == ys["c"][1] and ys["backspace"][0] > ys["t"][0], "⌫ 在第三行最右")
     for gone in ("shift", "apostrophe", "a", "e", "r", "u", "i", "o", "p", "k", "v"):
         check(gone not in faces, f"不该有的键 {gone}")
@@ -496,7 +496,6 @@ def sp85(d):
     d.switch_im("双拼")
     capital_u(d)
     t, row_u = d.field_text(), d.preedit()
-    d.shot("u", "关掉双拼的「拆字」：⇧u 直接上屏 U")
     d.type("ni")
     row = d.preedit()
     d.shot("kb", "关掉双拼的「拆字」：⇧u 直接上屏 U，接着 ni 照常是双拼")

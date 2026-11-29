@@ -312,6 +312,11 @@ foreground app. What the keyboard says goes in its notice instead, `FcitxInputMe
 - The clipboard's `pinned` column holds 收藏 (the property is `favorite`). Renaming the column or bumping
   `clbdb`'s version makes 0.6.2 and before, restoring a newer backup, drop the whole clipboard: they
   fall back destructively on a downgrade.
+- Room's `PagingSource` (room-paging 2.8.4, `LimitOffsetPagingSource`) lets by a change that Room reports while its
+  first load runs: a load that read before the commit stays valid, and the clipboard panel listed a deleted entry (or
+  missed an undone one) till the next change. `ClipboardManager` invalidates every page it handed out after each of its
+  writes: a new write there goes through `written` (`ClipboardPagesTest`). A purge alone does not, as it takes only
+  marked rows, which no page lists.
 - Data releases are pinned by SHA-256; a re-uploaded asset with the same name fails the build. Make
   a new release instead.
 

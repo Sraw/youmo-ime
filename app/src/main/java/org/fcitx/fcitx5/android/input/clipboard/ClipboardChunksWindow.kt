@@ -64,7 +64,7 @@ class ClipboardChunksWindow(private val text: String, private val page: Clipboar
     private val ui by lazy {
         ClipboardChunksUi(context, theme, ScenePanels.clipboard(context, theme), shown, cut = shown.length < text.length) {
             service.commitOverEngine(it)
-            if (returnAfterPaste) windowManager.attachWindow(KeyboardWindow)
+            if (ClipboardWindow.returnsAfterPaste(returnAfterPaste)) windowManager.attachWindow(KeyboardWindow)
         }
     }
 

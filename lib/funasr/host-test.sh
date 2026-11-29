@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# The C++ unit tests of the runtime's own logic (loop cut, UTF-8, token caps, draft verification against a fake
-# model, the weights read on several threads), on this machine, no model needed: googletest 1.13.0 and llama.cpp's
-# headers (the archive the build pins), SHA-256 checked, compiled with the host's g++. Usage: lib/funasr/host-test.sh
+# The C++ unit tests of the runtime's own logic (loop cut, UTF-8, token caps and the context's budget, draft
+# verification against a fake model, the weights read on several threads), on this machine, no model needed:
+# googletest 1.13.0 and llama.cpp's headers (the archive the build pins), SHA-256 checked, compiled with the host's
+# g++; then no-sve.cmake against its fixtures with the host's cmake (CMAKE=<path>, else PATH's, else the Android
+# SDK's). Usage: lib/funasr/host-test.sh
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 src=$here/src/main/cpp/funasr
@@ -9,12 +11,21 @@ work=$here/build/host-test
 mkdir -p "$work"
 cd "$work"
 
+# url, SHA-256, directory[, members]: the archive checked and unpacked, the directory used only once unpacked whole
+fetch() {
+  local url=$1 sum=$2 dir=$3
+  shift 3
+  [ -f "$dir/.unpacked" ] && return
+  rm -rf "$dir"
+  curl -fsSL --retry 3 -o "$dir.tar.gz" "$url"
+  echo "$sum  $dir.tar.gz" | shasum -a 256 -c -s
+  tar xzf "$dir.tar.gz" ${@+"$@"}
+  touch "$dir/.unpacked"
+}
+
 gtest=googletest-1.13.0
-if [ ! -d $gtest ]; then
-  curl -sSL -o $gtest.tar.gz https://github.com/google/googletest/archive/refs/tags/v1.13.0.tar.gz
-  echo "ad7fdba11ea011c1d925b3289cf4af2c66a352e18d4c7264392fead75e919363  $gtest.tar.gz" | shasum -a 256 -c -s
-  tar xzf $gtest.tar.gz
-fi
+fetch https://github.com/google/googletest/archive/refs/tags/v1.13.0.tar.gz \
+  ad7fdba11ea011c1d925b3289cf4af2c66a352e18d4c7264392fead75e919363 $gtest
 [ -f libgtest.a ] || {
   g++ -std=c++17 -O1 -c -I $gtest/googletest/include -I $gtest/googletest $gtest/googletest/src/gtest-all.cc -o gtest-all.o
   g++ -std=c++17 -O1 -c -I $gtest/googletest/include $gtest/googletest/src/gtest_main.cc -o gtest_main.o
@@ -23,13 +34,30 @@ fi
 
 # the commit and hash of src/main/cpp/cmake/llama-cpp.cmake
 llama=llama.cpp-8086439a4cea94c71a5dfb8fe4ad1546aebd640f
-if [ ! -d $llama ]; then
-  curl -sSL -o $llama.tar.gz https://github.com/ggml-org/llama.cpp/archive/8086439a4cea94c71a5dfb8fe4ad1546aebd640f.tar.gz
-  echo "1984103666eb25bd45110a40cba22b9d4286116f26e51bbc76f6f41dc86bc7b5  $llama.tar.gz" | shasum -a 256 -c -s
-  tar xzf $llama.tar.gz $llama/include $llama/ggml/include
-fi
+fetch https://github.com/ggml-org/llama.cpp/archive/8086439a4cea94c71a5dfb8fe4ad1546aebd640f.tar.gz \
+  1984103666eb25bd45110a40cba22b9d4286116f26e51bbc76f6f41dc86bc7b5 $llama $llama/include $llama/ggml/include
 
 g++ -std=c++17 -O1 -I "$src" -I $llama/include -I $llama/ggml/include -I $gtest/googletest/include \
   "$src/fa-test.cpp" "$src/fa-loop.cpp" "$src/fa-text.cpp" "$src/fa-draft.cpp" "$src/fa-load.cpp" \
   libgtest.a -lpthread -o fa-test
 ./fa-test
+
+# contract: llvm-objdump -d --no-show-raw-insn's line format, as the NDK's prints it (the fixtures copy it).
+# no-sve.cmake's patterns: every SVE/SME form of the fixture caught on its own line, the NEON ones and calls passed, and
+# a disassembly whose lines read otherwise refused rather than passed unchecked
+cmake=${CMAKE:-$(command -v cmake || ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/cmake/*/bin/cmake 2>/dev/null | tail -1 || true)}
+[ -n "$cmake" ] || { echo "host-test.sh: no cmake for the no-sve check (CMAKE=<path>)" >&2; exit 1; }
+nosve=$here/src/main/cpp/cmake/no-sve.cmake
+fixtures=$here/src/test/no-sve
+check() { "$cmake" -DLISTING="$1" -P "$nosve" > check.log 2>&1; }
+check "$fixtures/clean.txt" || { cat check.log >&2; echo "no-sve: a clean listing refused" >&2; exit 1; }
+n=0
+while IFS= read -r line; do
+  printf '%s\n' "$line" > one.txt
+  if check one.txt; then echo "no-sve: not caught: $line" >&2; exit 1; fi
+  n=$((n + 1))
+done < <(grep -E $'^ *[0-9a-f]+: *\t' "$fixtures/sve.txt")
+[ "$n" -ge 30 ] || { echo "no-sve: only $n fixture lines read" >&2; exit 1; }
+tr '\t' ' ' < "$fixtures/sve.txt" > untabbed.txt
+if check untabbed.txt || ! grep -q "no instruction line" check.log; then echo "no-sve: a listing without tabs passed" >&2; exit 1; fi
+echo "no-sve: $n SVE/SME lines caught, the clean listing passed"

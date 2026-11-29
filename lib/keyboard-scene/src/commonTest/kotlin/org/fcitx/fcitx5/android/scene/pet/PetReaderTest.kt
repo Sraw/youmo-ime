@@ -179,6 +179,11 @@ class PetReaderTest {
         val up = pet(""" place="above" offset-y="-8dp"""")
         assertEquals(0.0, read(up).pet!!.offsetYDp)
         assertEquals(listOf("<pet>: offset-y=\"-8dp\" is taken as 0: above, offset-y sinks the pet into the bar, 0–32dp"), warnings(up))
+        // out past the end it would be clamped back by the app anyway
+        val out = pet(""" place="above" offset-x="-8dp"""")
+        assertEquals(0.0, read(out).pet!!.offsetXDp)
+        assertEquals(listOf("<pet>: offset-x=\"-8dp\" is taken as 0: above, the pet stays over the keyboard, 0–32dp"), warnings(out))
+        assertEquals(-8.0, read(pet(""" offset-x="-8dp"""")).pet!!.offsetXDp, "on the keyboard: as written")
     }
 
     @Test

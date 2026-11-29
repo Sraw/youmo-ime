@@ -11,8 +11,10 @@ import android.os.PowerManager
 import org.fcitx.fcitx5.android.input.voice.funasr.FunHeat
 import org.fcitx.fcitx5.android.input.voice.funasr.Tier
 
-/** What says the phone is hot, for the enhanced voice's tier: the thermal status (API 29), its forecast (API 30), power saving. */
-/** [headroom]: PowerManager's by default, null before API 30, which has none. */
+/**
+ * What says the phone is hot, for the enhanced voice's tier: the thermal status (API 29), its forecast (API 30), power
+ * saving. [headroom]: PowerManager's by default, null before API 30, which has none.
+ */
 class VoiceHeat(private val power: PowerManager, private val headroom: () -> Float? = { headroom(power) }) {
 
     /** [headroom]: null where there is none, NaN when asked too often. */

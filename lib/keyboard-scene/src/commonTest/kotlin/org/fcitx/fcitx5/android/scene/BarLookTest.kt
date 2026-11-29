@@ -137,6 +137,8 @@ class BarLookTest {
         assertEquals(argb(0x24000000), white.first.fill)
         // a translucent bar taken over the keyboard's fill: #405cb5ab over #5cb5ab is the accent's own colour
         assertEquals(argb(0x24000000), look(theme("<style select=\"keyboard\" fill=\"#5cb5ab\"/>", "<style select=\"bar\" fill=\"#405cb5ab\"/>", black)).first.fill)
+        // a translucent keyboard taken over the background: #105cb5ab over #eceff1 is near it, the accent seen (taken as #5cb5ab: none)
+        assertEquals(argb(0x475CB5AB), look(theme("<style select=\"keyboard\" fill=\"#105cb5ab\"/>")).first.fill)
     }
 
     // the first's words on the block keep 3:1, or no worse than on the bar where that was lower: a lighter tint, else none

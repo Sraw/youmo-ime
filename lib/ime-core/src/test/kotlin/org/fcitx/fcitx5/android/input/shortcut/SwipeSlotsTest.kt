@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.shortcut
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot.Command
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot.Empty
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot.First
@@ -223,6 +224,7 @@ class SwipeSlotsTest {
         assertEquals(false, SwipeSlots.typesAChar("fn/backspace"))
     }
 
+    // contract: the stored .look line, which 0.6.3 skips
     @Test
     @Uat("ST-239")
     fun aCommandDrawnAsTextIsStoredOnALineOfItsOwn() {
@@ -251,46 +253,52 @@ class SwipeSlotsTest {
         assertFalse(read.isSet("full/c"))
     }
 
-    @Test
-    @Uat("ST-238")
-    fun theMarkGoesWithItsCommandWhenFlipped() {
-        val s = SwipeSlots.Default.with("full/c", up = false, Command(KeyCommand.Copy, asText = true))
-        assertEquals(Command(KeyCommand.Copy, asText = true), s.flipped(listOf("full/c")).resolve("full/c", up = true))
+    private fun flipsWithItsCommand(slot: Command) {
+        val s = SwipeSlots.Default.with("full/c", up = false, slot)
+        assertEquals(slot, s.flipped(listOf("full/c")).resolve("full/c", up = true))
         val all = s.flippedAll(emptyList())
-        assertEquals(Command(KeyCommand.Copy, asText = true), all.resolve("full/c", up = true))
+        assertEquals(slot, all.resolve("full/c", up = true))
         assertEquals(all, SwipeSlots.parse(all.serialize()))
-        assertEquals("unticked: back at the preset, drawn as an icon", SwipeSlots.Default, s.with("full/c", up = false, copy))
+        assertTrue("a preset's command so drawn is a setting", s.isSet("full/c", up = false))
+        assertEquals("unticked: back at the preset, drawn as an icon, no label kept", SwipeSlots.Default, s.with("full/c", up = false, copy))
         assertEquals("a preset chosen: every way an icon", SwipeSlots.Default, s.applied(SwipeOrientation.FirstUp))
     }
 
     @Test
-    @Uat("ST-244")
-    fun aCommandsOwnLabelIsALineOfItsOwnThatOlderBuildsSkip() {
-        val paste = Command(KeyCommand.Paste, asText = true, label = "贴\t它\n\\")
-        val s = SwipeSlots.Default.with("full/c", up = true, paste)
-        val text = s.serialize()
-        assertTrue(text, "full/c.up\tpaste\nfull/c.up.look\ttext\nfull/c.up.label\t贴\\t它\\n\\\\" in text)
-        assertEquals(paste, SwipeSlots.parse(text).resolve("full/c", up = true))
-        assertEquals("a build knowing .look alone: drawn as the short name", Command(KeyCommand.Paste, asText = true),
-            SwipeSlots.parse(text.lines().filterNot { it.contains(".label") }.joinToString("\n")).resolve("full/c", up = true))
-        assertEquals("0.6.3: the command as it was", Command(KeyCommand.Paste),
-            SwipeSlots.parse(text.lines().filterNot { it.contains(".look") || it.contains(".label") }.joinToString("\n")).resolve("full/c", up = true))
-        assertEquals("stored before labels: read as it was", Command(KeyCommand.Paste, asText = true),
-            SwipeSlots.parse("@1\tfirst-up\nfull/c.up\tpaste\nfull/c.up.look\ttext").resolve("full/c", up = true))
-    }
+    @Uat("ST-238", "ST-244")
+    fun theMarkAndTheLabelGoWithTheirCommandWhenFlipped() = assertRows(
+        "the mark goes with its command when flipped" to { flipsWithItsCommand(Command(KeyCommand.Copy, asText = true)) },
+        "the label goes with its command" to { flipsWithItsCommand(Command(KeyCommand.Copy, asText = true, label = "拷")) },
+    )
 
+    private fun readSkipping(text: String, vararg lines: String) =
+        SwipeSlots.parse(text.lines().filterNot { line -> lines.any { it in line } }.joinToString("\n"))
+
+    // contract: the stored .label line, which 0.6.3 and a build knowing .look alone skip
     @Test
     @Uat("ST-244")
-    fun aTextsLabelIsALineOfItsOwnThatOlderBuildsSkip() {
-        val mail = Text("我的邮箱是 s@x.y", label = "邮箱")
-        val s = SwipeSlots.Default.with("full/m", up = true, mail)
-        val text = s.serialize()
-        assertTrue(text, "full/m.up\ttext:我的邮箱是 s@x.y\nfull/m.up.label\t邮箱" in text)
-        assertEquals(mail, SwipeSlots.parse(text).resolve("full/m", up = true))
-        assertEquals("an older build: the text as it was", Text("我的邮箱是 s@x.y"),
-            SwipeSlots.parse(text.lines().filterNot { it.contains(".label") }.joinToString("\n")).resolve("full/m", up = true))
-        assertEquals("the label goes with its text", mail, s.flipped(listOf("full/m")).resolve("full/m", up = false))
-    }
+    fun aLabelIsALineOfItsOwnThatOlderBuildsSkip() = assertRows(
+        "a command's own label is a line of its own that older builds skip" to {
+            val paste = Command(KeyCommand.Paste, asText = true, label = "贴\t它\n\\")
+            val text = SwipeSlots.Default.with("full/c", up = true, paste).serialize()
+            assertTrue(text, "full/c.up\tpaste\nfull/c.up.look\ttext\nfull/c.up.label\t贴\\t它\\n\\\\" in text)
+            assertEquals(paste, SwipeSlots.parse(text).resolve("full/c", up = true))
+            assertEquals("a build knowing .look alone: drawn as the short name", Command(KeyCommand.Paste, asText = true),
+                readSkipping(text, ".label").resolve("full/c", up = true))
+            assertEquals("0.6.3: the command as it was", Command(KeyCommand.Paste), readSkipping(text, ".look", ".label").resolve("full/c", up = true))
+            assertEquals("stored before labels: read as it was", Command(KeyCommand.Paste, asText = true),
+                SwipeSlots.parse("@1\tfirst-up\nfull/c.up\tpaste\nfull/c.up.look\ttext").resolve("full/c", up = true))
+        },
+        "a text's label is a line of its own that older builds skip" to {
+            val mail = Text("我的邮箱是 s@x.y", label = "邮箱")
+            val s = SwipeSlots.Default.with("full/m", up = true, mail)
+            val text = s.serialize()
+            assertTrue(text, "full/m.up\ttext:我的邮箱是 s@x.y\nfull/m.up.label\t邮箱" in text)
+            assertEquals(mail, SwipeSlots.parse(text).resolve("full/m", up = true))
+            assertEquals("an older build: the text as it was", Text("我的邮箱是 s@x.y"), readSkipping(text, ".label").resolve("full/m", up = true))
+            assertEquals("the label goes with its text", mail, s.flipped(listOf("full/m")).resolve("full/m", up = false))
+        },
+    )
 
     @Test
     fun aLabelOfACommandNotAsTextOrOfNeitherOrBlankIsDropped() {
@@ -305,17 +313,5 @@ class SwipeSlotsTest {
         val long = "长".repeat(KeyShortcut.MAX_TEXT + 5)
         assertEquals(KeyShortcut.MAX_TEXT, SwipeSlot.labelOf(long)?.length)
         assertEquals(null, SwipeSlot.labelOf(" \n "))
-    }
-
-    @Test
-    @Uat("ST-244")
-    fun theLabelGoesWithItsCommand() {
-        val s = SwipeSlots.Default.with("full/c", up = false, Command(KeyCommand.Copy, asText = true, label = "拷"))
-        assertEquals(Command(KeyCommand.Copy, asText = true, label = "拷"), s.flipped(listOf("full/c")).resolve("full/c", up = true))
-        val all = s.flippedAll(emptyList())
-        assertEquals(Command(KeyCommand.Copy, asText = true, label = "拷"), all.resolve("full/c", up = true))
-        assertEquals(all, SwipeSlots.parse(all.serialize()))
-        assertEquals("unticked: no label kept", SwipeSlots.Default, s.with("full/c", up = false, copy))
-        assertTrue("a preset's command with a label is a setting", s.isSet("full/c", up = false))
     }
 }

@@ -109,6 +109,10 @@ class PetHost private constructor(
     private val boxInWindow = Rect()
     private var box: Box? = null
     private val cellRect = Rect()
+    // the cells as last merged, kept till the box or the cells change: the region is asked for on every traversal
+    private val cells = Region()
+    private val cellsBox = Rect()
+    private var cellsHit: List<PetHitShape.Cells>? = null
     private var faded = false
     private var cursor: FloatArray? = null
     // whether the service was asked for the text's cursor; null: not yet in this field
@@ -258,11 +262,18 @@ class PetHost private constructor(
         if (placed !is Above || faded || view.visibility != View.VISIBLE) return
         val cell = view.hitCellPx
         if (cell == 0) return
-        val r = cellRect
-        for (c in view.hit) {
-            r.set(boxInWindow.left + c.left * cell, boxInWindow.top + c.top * cell, boxInWindow.left + c.right * cell, boxInWindow.top + c.bottom * cell)
-            if (r.intersect(boxInWindow)) out.op(r, Region.Op.UNION)
+        val hit = view.hit
+        if (hit !== cellsHit || cellsBox != boxInWindow) {
+            cellsHit = hit
+            cellsBox.set(boxInWindow)
+            cells.setEmpty()
+            val r = cellRect
+            for (c in hit) {
+                r.set(boxInWindow.left + c.left * cell, boxInWindow.top + c.top * cell, boxInWindow.left + c.right * cell, boxInWindow.top + c.bottom * cell)
+                if (r.intersect(boxInWindow)) cells.op(r, Region.Op.UNION)
+            }
         }
+        out.op(cells, Region.Op.UNION)
     }
 
     /** The pet's box in the window standing above; null where it stands nowhere over the app. */
@@ -338,13 +349,17 @@ class PetHost private constructor(
     }
 
     private fun gesture(act: PetTouchGate.Act) {
-        val g = when (act) {
-            PetTouchGate.Act.TAP -> Gesture.TAP
-            PetTouchGate.Act.DOUBLE -> Gesture.DOUBLE
-            PetTouchGate.Act.SWIPE -> Gesture.SWIPE
-            PetTouchGate.Act.WAIT -> return run { view.postDelayed(single, ViewConfiguration.getDoubleTapTimeout().toLong()) }
-            PetTouchGate.Act.NONE, PetTouchGate.Act.DROP -> return
+        when (act) {
+            PetTouchGate.Act.TAP -> perform(Gesture.TAP)
+            PetTouchGate.Act.DOUBLE -> perform(Gesture.DOUBLE)
+            PetTouchGate.Act.SWIPE -> perform(Gesture.SWIPE)
+            PetTouchGate.Act.WAIT -> view.postDelayed(single, ViewConfiguration.getDoubleTapTimeout().toLong())
+            PetTouchGate.Act.NONE, PetTouchGate.Act.DROP -> Unit
         }
+    }
+
+    // a finger's and a screen reader's alike
+    private fun perform(g: Gesture) {
         view.on(PetTrigger.TAP)
         actions()[g]?.let(::runCommand)
     }
@@ -368,9 +383,12 @@ class PetHost private constructor(
         view.lift(true)
     }
 
+    private fun draggedTo(rawX: Float, rawY: Float): Pair<Int, Int> =
+        PetPlacement.dragged(keysBox, roomTop, view.sizePx, downLeft + (rawX - downX).roundToInt(), downTop + (rawY - downY).roundToInt(), sinkMax)
+
     private fun dragTo(rawX: Float, rawY: Float) {
         val size = view.sizePx
-        val (left, top) = PetPlacement.dragged(keysBox, roomTop, size, downLeft + (rawX - downX).roundToInt(), downTop + (rawY - downY).roundToInt(), sinkMax)
+        val (left, top) = draggedTo(rawX, rawY)
         view.place(left - originX, top - originY)
         val snap = dp(SNAP_DP)
         val edge = left - keysBox.left <= snap || keysBox.right - size - left <= snap || (keysBox.top - (top + size)) in 0..snap
@@ -379,9 +397,8 @@ class PetHost private constructor(
     }
 
     private fun dropped(rawX: Float, rawY: Float) {
-        val size = view.sizePx
-        val (left, top) = PetPlacement.dragged(keysBox, roomTop, size, downLeft + (rawX - downX).roundToInt(), downTop + (rawY - downY).roundToInt(), sinkMax)
-        val spot = PetPlacement.spot(keysBox, roomTop, size, left, top, sinkMax, dp(SNAP_DP))
+        val (left, top) = draggedTo(rawX, rawY)
+        val spot = PetPlacement.spot(keysBox, roomTop, view.sizePx, left, top, sinkMax, dp(SNAP_DP))
         view.lift(false)
         saveSpot(spot)
     }
@@ -413,27 +430,22 @@ class PetHost private constructor(
     // what a screen reader offers: the gestures set, and moving the pet a tenth of the way at a time; faded, nothing
     private fun accessibility() {
         val standing = placed as? Above
-        PetAccessibility.set(view, standing != null && !faded, actions(), ::runCommand, ::nudge, ::accessibilityTap)
+        // a screen reader's double tap on it, wherever its centre is drawn: what a tap does, not a touch on the app under it
+        PetAccessibility.set(view, standing != null && !faded, actions(), ::runCommand, ::moved) { perform(Gesture.TAP) }
         if (standing != null) PetAccessibility.say(view, spot ?: PetPlacement.spotOf(keysBox, roomTop, view.sizePx, standing, sinkMax), edge = false)
     }
 
-    // a screen reader's double tap on it, wherever its centre is drawn: what a tap does, not a touch on the app under it
-    private fun accessibilityTap() {
-        view.on(PetTrigger.TAP)
-        actions()[Gesture.TAP]?.let(::runCommand)
-    }
-
-    private fun nudge(dx: Int, dy: Int): Boolean {
+    private fun moved(move: PetAccessibility.Move): Boolean {
         val now = placed as? Above ?: return false
-        if (dx == 0 && dy == 0) {
+        if (move == PetAccessibility.Move.BACK) {
             saveSpot(null)
             return true
         }
         val size = view.sizePx
         val from = spot ?: PetPlacement.spotOf(keysBox, roomTop, size, now, sinkMax)
+        val to = PetPlacement.nudged(keysBox, size, from, move.dx, move.dy)
         // told it is at the edge, not that the action failed
-        val to = PetPlacement.nudged(keysBox, size, from, dx, dy) ?: return true.also { PetAccessibility.say(view, from, edge = true) }
-        saveSpot(to)
+        if (to == null) PetAccessibility.say(view, from, edge = true) else saveSpot(to)
         return true
     }
 
@@ -498,14 +510,19 @@ class PetHost private constructor(
         private const val SNAP_DP = 12.0
         private const val CELL_DP = 4.0
 
+        /** Whether [theme] has a pet standing on the keyboard over the app, which the user lets it. */
+        fun standsAbove(theme: Theme?): Boolean = (theme as? Theme.Pack)?.drawn?.pet?.let(::stands) == true
+
+        private fun stands(pet: Pet) = pet.place == Pet.Place.ABOVE && ThemeManager.prefs.petAbove.getValue()
+
         /**
          * The theme's pet, or null where it has none: then nothing is made, nothing told. One standing above, where the
          * user would not have it there ([ThemeManager.prefs]), is at the bar's end; [where] says which of the user's spots is this one's.
          */
         fun of(context: Context, theme: Theme, keys: View, bar: View, where: PetSpotStore.Where = PetSpotStore.Where(landscape = false, floating = false)): PetHost? {
             val drawn = (theme as? Theme.Pack)?.drawn?.pet ?: return null
-            val placed = if (drawn.place == Pet.Place.ABOVE && !ThemeManager.prefs.petAbove.getValue()) drawn.copy(place = Pet.Place.BAR_END) else drawn
-            val above = placed.place == Pet.Place.ABOVE
+            val above = stands(drawn)
+            val placed = if (drawn.place == Pet.Place.ABOVE && !above) drawn.copy(place = Pet.Place.BAR_END) else drawn
             // touched only above: elsewhere these two would be decoded never to play
             val pet = if (above) placed else placed.copy(states = placed.states - setOf(PetState.Name.TAP, PetState.Name.DRAG))
             val sizeDp = if (pet.place == Pet.Place.BAR_END) minOf(pet.sizeDp, KawaiiBarComponent.heightDp(context) - GAP_DP) else pet.sizeDp

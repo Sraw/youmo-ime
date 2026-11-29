@@ -33,7 +33,8 @@ object PackLayouts {
         if (!typable) return null
         // as many letters as the app's: 乱序17's 17 keys need no other nine
         if (layout.family == "letters") {
-            val lacking = LayoutCheck.lettersLacking(layout, fragments).filter { it !in LayoutCheck.lettersLacking(app, appFragments) }
+            val appLacking = LayoutCheck.lettersLacking(app, appFragments)
+            val lacking = LayoutCheck.lettersLacking(layout, fragments).filter { it !in appLacking }
             lacking.takeIf { it.isNotEmpty() }?.let { return "it has no key [${it.toList().joinToString(", ")}]" }
         }
         return LayoutCheck.kept(layout, fragments, app, appFragments)

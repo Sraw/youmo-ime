@@ -138,7 +138,7 @@
 - **前提**：B0-设置，**词库与短语 → 用户词库** 里手动加「鲸园」，拼音 `jing yuan`；回测试页切到五笔。
 - **操作**：点 q g l f，看候选；点空格。然后打开用户词库，看「鲸园」那一行。
 - **预期**：打满四码不上屏，候选「昏天黑地」「鲸园」；空格上屏「昏天黑地」。用户词库里「鲸园」那一行不写"打不出"（五笔打得出）。拼音里打 jingyuan 照样有它。少数词更短的几码就自己上屏了，码表打不出，那一行写着「二笔：打不出，前面几码就上屏了 工」（二笔的「八国联军」，JVM）。
-- **JVM**：`TablesUatTest.aPinyinWordJoinsATablesOnlyCode`（qglf 不上屏、候选昏天黑地 鲸园、空格上屏昏天黑地、拼音里有）+ `TablesSettingsUatTest.aWordATableCannotTypeSaysWhichWordCommitsFirst`（真引擎下二笔的八国联军写着打不出，鲸园不写）+ ime-core `TableHabitsTest.aWordOfTheUsersOwnTakesAUniqueFullCodeWhichNoLongerCommitsItself`、`TableRegistryTest.aWordAShorterLoneCodeCommitsFirstIsToldWithThatWord`、`theUsersOwnWordsAreTheMadeAndTheAddedOnes`、`aWordAddedByHandIsTheUsersOwnAtAStartBeforeTheListedAreCoded`（刚启动、词库还在后台编码时，手动加的词已经让这个码停下）。
+- **JVM**：`TablesUatTest.aPinyinWordJoinsATablesOnlyCode`（qglf 不上屏、候选昏天黑地 鲸园、空格上屏昏天黑地、拼音里有）+ `TablesSettingsUatTest.aWordATableCannotTypeSaysWhichWordCommitsFirst`（真引擎下二笔的八国联军写着打不出，鲸园不写）+ ime-core `TableHabitsTest.aWordOfTheUsersOwnTakesAUniqueFullCodeWhichNoLongerCommitsItself`、`TableRegistryTest.aWordAShorterLoneCodeCommitsFirstIsToldWithThatWord`、`aShorterCodeThatNoLongerCommitsItselfIsNoBar`（记住的词让短码不再自动上屏；按码屏蔽的、被屏蔽的词不算）、`aUsersWordUnderTheShorterCodeJoinsItsLoneWord`（自己加的词同样）、`theUsersOwnWordsAreTheMadeAndTheAddedOnes`、`aWordAddedByHandIsTheUsersOwnAtAStartBeforeTheListedAreCoded`（刚启动、词库还在后台编码时，手动加的词已经让这个码停下）。
 
 ### TBL-12b [P1] 导入用户词库的词，码表里排在码表自己的词后面，成你的词以前不进唯一码
 <!-- learning: U-101 D8 -->
@@ -334,7 +334,7 @@
 - **前提**：B0-设置，五笔的设置里打开 **调频**；用户词库里手动加「鲸园」；回测试页切到五笔。
 - **操作**：点 q g l，在候选里找到「鲸园」（往后翻）选它；再点 q g l 选它一次；再点 q g l 看候选。然后关掉调频，再点 q g l。
 - **预期**：选两次以后打 q g l，「鲸园」排第一；关掉调频后回到按编码长短的位置（在 qgl 自己的字词后面）。
-- **JVM**：`TablesUatTest.withOrderByUseALongerWordPickedUnderAPrefixComesFirstThere`（真数据）+ ime-core `TableHabitsTest.withOrderByUseALongerCodesWordPickedUnderAPrefixRanksWithItsWholeCodes`、`withOrderByUseAPrefixWithNoWholeCodeKeepsItsFirstTillAWordIsPickedTwice`（前缀下没有整码字时，选一次排第二，连选两次第一）、`withOrderByUseOffALongerCodesWordStaysWhereItsLengthPutsIt`；设备上不跑。
+- **JVM**：`TablesUatTest.withOrderByUseALongerWordPickedUnderAPrefixComesFirstThere`（真数据）+ ime-core `TableHabitsTest.aLongerCodesWordPickedUnderAPrefix`（开着调频时排到整码字那里；前缀下没有整码字时，选一次排第二，连选两次第一；关着调频时按码长排）；设备上不跑。
 
 ### TBL-62 [P1] 码表没有中英混输，五笔反查也没有
 - **前提**：B0-设置，**通用输入** 里 **中英混输** 开着。
@@ -369,3 +369,9 @@
 - **操作**：逐字打「日」（丨 乛 一 一，点候选「日」）、「王」（一 一 丨 一，点「王」），停一下；点提示条上的「日王」；然后切到拼音打 r i w a n g。
 - **预期**：停一下后提示条「记住：日王」（不写编码）；点了以后提示「记住了『日王』，成了你的词」，带撤销；拼音里打 riwang 第一页有「日王」。
 - **JVM**：`StrokeInputUatTest.aWordTypedACharacterAtATimeIsRememberedAndPinyinTypesIt`（:lib:ime-eval:uatTest，真数据）+ ime-core `EnginesStrokeInputTest`（存成你的词、换了输入法后撤销）；设备上照跑。
+
+### TBL-67 [P1] 笔画调频：选一次排到没用过的前面，连选两次排第一；关掉调频回到原来的顺序
+- **前提**：B0-笔画。空框。
+- **操作**：点 丨 乛，记下候选的前三个；点第三个；删光，再点 丨 乛 看候选，再点同一个字；删光，再点 丨 乛 看候选。然后到 **输入法 → 笔画** 的齿轮关掉 **调频**，回到测试页点 丨 乛。
+- **预期**：选一次后这个字排第二（第一个不变），连着选两次后排第一；关掉调频后前三个和第一次看到的一样（学到的不删，只是不用）。
+- **JVM**：ime-core `StrokeSessionTest.picks are learned under the strokes and reorder them, none under a wildcard`（含通配的不记）、`StrokeSessionTest.调频 off keeps the order, pins and blocks still hold`；设备上照跑。

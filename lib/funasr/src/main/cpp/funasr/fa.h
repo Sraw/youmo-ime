@@ -61,7 +61,8 @@ void fa_close(fa_ctx *ctx);
  * The current part's audio from its start to now. The last result's tokens but the last keep are kept as its
  * prefix, and those keep tokens are the draft checked first. max_tokens counts from the part's start (the prefix
  * taken off inside). final != 0: the part ended, this is its final text (and the part is done, as fa_part_end).
- * FA_ABORTED or FA_ERROR leave the prefix and draft as they were. st may be NULL.
+ * Audio too short for a frame decodes nothing: the last result is the text. FA_ABORTED or FA_ERROR leave the prefix
+ * and draft as they were. st may be NULL.
  */
 int32_t fa_tick(fa_ctx *ctx, const float *pcm, int32_t n, int32_t keep, int32_t max_tokens, int32_t final_,
                 char *out, int32_t out_cap, fa_stats *st);
@@ -76,11 +77,11 @@ void fa_part_end(fa_ctx *ctx);
 int32_t fa_threads(fa_ctx *ctx, int32_t *tids, int32_t cap);
 
 /*
- * A whole block, no prefix. draft: what was shown of it, checked as a draft; NULL for none. banned: phrases whose
- * first token is never generated; with any, draft is ignored, as it would write them again. hotwords: the user's words
- * the speech may hold, in the prompt's 热词列表 (the fixed prompt for none; its KV is kept, the list's part decoded
- * again when it changes), its last words left out past 128 tokens. The current part's prefix and draft (fa_tick's) are left as they were: a block's final may
- * come between two ticks of a part.
+ * A whole block, no prefix. draft: what was shown of it, checked as a draft; NULL for none. banned: phrases whose first
+ * token is never generated; with any, draft is ignored, as it would write them again. hotwords: the user's words the
+ * speech may hold, in the prompt's 热词列表 (the fixed prompt for none; its KV is kept, the list's part decoded again when
+ * it changes), its last words left out past 128 tokens. The current part's prefix and draft (fa_tick's) are left as
+ * they were: a block's final may come between two ticks of a part.
  */
 int32_t fa_decode_whole(fa_ctx *ctx, const float *pcm, int32_t n, const char *draft, const char *const *banned,
                         int32_t n_banned, const char *const *hotwords, int32_t n_hotwords, int32_t max_tokens,
@@ -89,9 +90,9 @@ int32_t fa_decode_whole(fa_ctx *ctx, const float *pcm, int32_t n, const char *dr
 /*
  * A block with the untyped end of the block before it: pcm runs from the previous block's start to this block's end,
  * the pause between included. prefix: what is typed of that audio, forced as the assistant's start (empty or NULL:
- * none). Returns only what follows the prefix; max_tokens counts from the audio's start, as fa_tick's (the prefix
- * taken off inside). draft, banned and hotwords as fa_decode_whole's, and the part's prefix and draft (fa_tick's) are
- * left as they were too.
+ * none; its start left out where the batch or the context cannot hold it all). Returns only what follows the prefix;
+ * max_tokens counts from the audio's start, as fa_tick's (the prefix taken off inside). draft, banned and hotwords as
+ * fa_decode_whole's, and the part's prefix and draft (fa_tick's) are left as they were too.
  */
 int32_t fa_decode_seam(fa_ctx *ctx, const float *pcm, int32_t n, const char *prefix, const char *draft,
                        const char *const *banned, int32_t n_banned, const char *const *hotwords, int32_t n_hotwords,

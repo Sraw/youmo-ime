@@ -25,6 +25,7 @@ import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import org.fcitx.fcitx5.android.engine.user.CharGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -345,6 +346,7 @@ class RareCharContractTest : EnginesFixture() {
         // a long list of the user's words read between keeps the characters' walk
         assertEquals(setOf(ext), e.rareHeld(List(1500) { if (it == 0) ext else "大$it" }))
         assertSame(held, e.rareHeld(chars, keep = true))
+        assertNotSame("an asker that keeps nothing gets its own answer", held, e.rareHeld(chars))
         file = "# youmo-rare-chars 1\non\t0\n"
         e.reload()
         assertEquals(emptySet<String>(), e.rareHeld(chars))

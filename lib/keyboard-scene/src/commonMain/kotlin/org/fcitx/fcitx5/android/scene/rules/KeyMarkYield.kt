@@ -114,6 +114,8 @@ object KeyMarkYield {
 
     /** A board's keys settled so every glyph class ([Member.glyphClass]) and mark class is one size. */
     fun board(drawn: List<Member>, gap: Double, minMark: Double = MIN_MARK_SCALE): Board {
+        // a mark sized 0 is dropped from marksAt's list, and every place in it after would be another mark's
+        require(minMark > 0.0) { "minMark $minMark: a mark is never sized 0" }
         // needs are worked with each glyph aside, so a class's size follows the room, never how a glyph would move
         val keys = drawn.map { it.aside() }
         val apart = keys.map { k -> keptApart(k.marks.map { it.within(k.edge) }, k.edge) }

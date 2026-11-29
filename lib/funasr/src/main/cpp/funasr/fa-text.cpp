@@ -16,6 +16,27 @@ int hot_room(int n_ctx, int used, int max) { return std::clamp(n_ctx - used, 0, 
 
 namespace {
 
+// generate() puts at most this many draft tokens in a batch
+int in_flight(int k, int n_draft) { return std::max(0, std::min(k, n_draft)); }
+
+}  // namespace
+
+int call_tokens(int n_audio, int n_forced, int k, int n_draft, int lim) {
+    return n_audio + n_forced + in_flight(k, n_draft) + 2 + lim;
+}
+
+int gen_room(int n_ctx, int n_past, int n_forced, int k, int n_draft) {
+    return n_ctx - n_past - n_forced - in_flight(k, n_draft) - 2;
+}
+
+int prefix_over(int n_ctx, int n_batch, int n_prompt, int n_audio, int n_suffix, int n_prefix, int k, int n_draft, int lim) {
+    const int batch = n_suffix + n_prefix + in_flight(k, n_draft) - n_batch;
+    const int ctx = n_prompt + call_tokens(n_audio, n_suffix + n_prefix, k, n_draft, lim) - n_ctx;
+    return std::clamp(std::max(batch, ctx), 0, std::max(0, n_prefix));
+}
+
+namespace {
+
 // the length of the sequence a lead byte starts, 0 for a byte no sequence starts with
 int lead_len(unsigned char c) {
     if (c < 0x80) return 1;
@@ -28,6 +49,15 @@ int lead_len(unsigned char c) {
 bool cont(unsigned char c) { return (c & 0xC0) == 0x80; }
 
 }  // namespace
+
+int char_over(int over, int n, const std::function<std::string(int)> &piece) {
+    while (over > 0 && over < n) {
+        const std::string p = piece(over);
+        if (p.empty() || !cont((unsigned char)p[0])) break;
+        over++;
+    }
+    return over;
+}
 
 size_t utf8_fit(const char *s, size_t n, size_t cap) {
     size_t e = std::min(n, cap);

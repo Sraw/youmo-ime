@@ -1048,11 +1048,11 @@ def vo72(d):
     # the base pack's recognizer cuts after 1.2 s of silence as it hears it, a chunk late: a 1.5 s pause was one segment
     # the hold-space talk's line is not this one's
     d.sh("logcat -c")
-    shown, tap = tapped(d, ["weixin", 2500, "weixin"])
+    shown, tap = tapped(d, ["weixin", 2500, "weixin", 2500, "weixin"])
     talk = fun_talk(d) or {}
-    if talk.get("engine") == "base" and talk.get("kept") != "2":
-        raise Blocked(f"基础语音包把停了 2.5 秒的两句分成了 {talk.get('kept')} 段（要 2 段），框里「{tap}」")
-    check(tap.count("WeChat") == 2 and "微信" not in tap, f"点麦克风说两遍「发微信给我」，框里「{tap}」")
+    if talk.get("engine") == "base" and talk.get("kept") != "3":
+        raise Blocked(f"基础语音包把每遍停了 2.5 秒的三句分成了 {talk.get('kept')} 段（要 3 段），框里「{tap}」")
+    check(tap.count("WeChat") == 3 and "微信" not in tap, f"点麦克风说三遍「发微信给我」，框里「{tap}」")
     check(not any("微信" in s for s in shown), f"点麦克风说的时候显示过「微信」：{[s for s in shown if '微信' in s]}")
     cut = f"kept={talk.get('kept')}" if talk.get("engine") == "base" else f"blocks={talk.get('blocks')}"
     return f"确认框「{asked.splitlines()[0]}」，框里「{t}」，点麦克风「{tap}」（{talk.get('engine')} {cut}）"

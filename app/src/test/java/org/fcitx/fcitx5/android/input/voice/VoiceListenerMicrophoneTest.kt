@@ -37,7 +37,7 @@ class VoiceListenerMicrophoneTest {
     private var interruptions = 0
 
     private val events = object : VoiceListener.Events {
-        override fun loaded() = Unit
+        override fun loaded(writing: VoiceWriting) = Unit
         override fun failed(why: VoiceListener.Failure) {
             failures += why
         }
@@ -57,7 +57,7 @@ class VoiceListenerMicrophoneTest {
 
     private val audio = RuntimeEnvironment.getApplication().getSystemService(AudioManager::class.java)
 
-    private fun listener(audio: AudioManager? = null) = VoiceListener(events, { VoiceHotwords.Words.NONE }, language, audio)
+    private fun listener(audio: AudioManager? = null) = VoiceListener(events, { VoiceHotwords.Words.NONE }, language, audio) { VoiceWriting.NONE }
 
     /** [read] gets the size asked for. */
     private class Microphone(private val read: (Int) -> Int) : ShadowAudioRecord.AudioRecordSourceProvider {
@@ -78,6 +78,25 @@ class VoiceListenerMicrophoneTest {
     @After
     fun theMicrophoneAsItWas() {
         ShadowAudioRecord.clearSource()
+    }
+
+    // stat'ed at each talk and read again once changed: not on the main thread, where the press is
+    @Test(timeout = 20_000)
+    fun theWritingRulesAreReadOffTheMainThread() {
+        val read = CountDownLatch(1)
+        var on: Thread? = null
+        val listener = VoiceListener(events, { VoiceHotwords.Words.NONE }, language) {
+            on = Thread.currentThread()
+            read.countDown()
+            VoiceWriting.NONE
+        }
+        try {
+            listener.load()
+            assertTrue(read.await(10, TimeUnit.SECONDS))
+            assertNotSame(Looper.getMainLooper().thread, on)
+        } finally {
+            listener.close()
+        }
     }
 
     // closed while the models still loaded, the stop never came: a read blocked in the HAL left the microphone recording

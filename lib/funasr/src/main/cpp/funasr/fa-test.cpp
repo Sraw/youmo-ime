@@ -129,10 +129,49 @@ TEST(Hot, TheListTakesWhatTheContextLeavesItAtMostItsMost) {
     EXPECT_EQ(hot_room(512, 600, 128), 0);
     // a 40 s seam with a prefix of 100 tokens, the list's framing 52: 38 tokens left of the six words' 46, the last one out
     auto bytes = [](const std::string &s) { return std::vector<llama_token>(s.size(), 1); };
-    const int rest = 83 + 5 + 100 + 8 + 2 + (4 + 8 * 40 - 100), framing = 52;
+    const int rest = call_tokens(83, 5 + 100, 8, 50, tick_cap(part_tokens(40 * 16000), 100)), framing = 52;
+    EXPECT_EQ(rest, 83 + 5 + 100 + 8 + 2 + (4 + 8 * 40 - 100));
     auto t = hot_fit({"abcdef", "bcdefg", "cdefgh", "defghi", "efghij", "fghijk"}, hot_room(512, rest + framing, 128), bytes);
     EXPECT_EQ(t.size(), 5u * 6 + 4 * 2);
     EXPECT_EQ(framing + (int)t.size() + rest, 512);
+}
+
+TEST(Budget, TheDraftInFlightIsWhatItHasUpToK) {
+    // the audio, the suffix with the prefix, the draft tokens a batch may hold, the cap and 2
+    EXPECT_EQ(call_tokens(83, 105, 8, 50, 220), 83 + 105 + 8 + 2 + 220);
+    // a whole block or seam without a draft keeps no room for one, nor for more than a short one has
+    EXPECT_EQ(call_tokens(83, 105, 8, 0, 220), 83 + 105 + 2 + 220);
+    EXPECT_EQ(call_tokens(83, 105, 8, 3, 220), 83 + 105 + 3 + 2 + 220);
+    EXPECT_EQ(gen_room(512, 35 + 83, 105, 8, 50), 512 - 118 - 105 - 8 - 2);
+    EXPECT_EQ(gen_room(512, 35 + 83, 105, 8, 0), 512 - 118 - 105 - 2);
+}
+
+TEST(Budget, ASeamsPrefixLosesItsStartTillTheCallFits) {
+    const int pre = 35, audio = 83, suf = 5, k = 8, nd = 50, cap = part_tokens(40 * 16000);
+    // a 40 s seam whose typed prefix spelled what it heard: it fits
+    EXPECT_EQ(prefix_over(512, 512, pre, audio, suf, 100, k, nd, tick_cap(cap, 100)), 0);
+    // a prefix of more tokens than the audio's cap, its own cap the least: what the context lacks goes
+    const int lim = tick_cap(cap, 400), over = prefix_over(512, 512, pre, audio, suf, 400, k, nd, lim);
+    EXPECT_EQ(over, pre + audio + suf + 400 + k + 2 + lim - 512);
+    // what is left leaves generation its cap whole
+    EXPECT_EQ(gen_room(512, pre + audio, suf + 400 - over, k, nd), lim);
+    // in a large context the batch is what it must fit: the suffix, the prefix and the draft's first k
+    EXPECT_EQ(prefix_over(4096, 512, pre, audio, suf, 520, k, nd, 4), suf + 520 + k - 512);
+    // never more than the prefix, which then fails the call as before
+    EXPECT_EQ(prefix_over(512, 512, pre, 500, suf, 10, k, nd, 4), 10);
+    EXPECT_EQ(prefix_over(512, 512, pre, audio, suf, 0, k, nd, 4), 0);
+}
+
+TEST(Budget, ATrimmedPrefixStartsOnAWholeCharacter) {
+    // 你 (E4 BD A0) over two byte-level tokens, then 好 whole
+    const std::vector<std::string> pieces = {"\xE4\xBD", "\xA0", "\xE5\xA5\xBD", "\xE5"};
+    const auto piece = [&](int i) { return pieces[i]; };
+    EXPECT_EQ(char_over(1, 4, piece), 2);
+    EXPECT_EQ(char_over(2, 4, piece), 2);
+    EXPECT_EQ(char_over(0, 4, piece), 0);
+    // nothing but the rest of a character left: all of it goes
+    const std::vector<std::string> tail = {"\xE4", "\xBD", "\xA0"};
+    EXPECT_EQ(char_over(1, 3, [&](int i) { return tail[i]; }), 3);
 }
 
 TEST(Banned, FirstTokensAloneAndAfterASpaceOnce) {
@@ -228,6 +267,14 @@ TEST(Draft, WrongDraftStillGivesTheGreedyText) {
     FakeLm lm(30);
     Gen g = generate(lm, suffix, std::vector<llama_token>(20, 3), 8, 100);
     EXPECT_EQ(g.tokens, g0.tokens);
+}
+
+// no room at all writes nothing, which is not a runaway stopped at the cap
+TEST(Draft, NoRoomIsNoCapHit) {
+    FakeLm lm(200);
+    Gen g = generate(lm, {100}, {}, 0, 0);
+    EXPECT_TRUE(g.tokens.empty());
+    EXPECT_FALSE(g.hit_cap);
 }
 
 TEST(Draft, CapStopsInsideAcceptedDraft) {

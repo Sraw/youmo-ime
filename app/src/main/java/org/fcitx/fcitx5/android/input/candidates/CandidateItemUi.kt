@@ -39,7 +39,7 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
     private val textSp = ThemeManager.prefs.candidateTextSize.getValue()
 
     /**
-     * On the bar, its width: a candidate but the first wider than [BAR_SHARE] of it shows its start, or it would
+     * On the bar, its width: a candidate but the first wider (its label and comment counted) than [BAR_SHARE] of it shows its start, or it would
      * push the rest off the bar unseen; null (the expanded list) shows all whole.
      */
     var barWidth: (() -> Int)? = null
@@ -81,15 +81,18 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
     // none for a holder cleared (index -1): it is let go of, not shown
     private fun label(index: Int) = if (index < 0) "" else SceneBar.label(bar.labelStyle, index)
 
+    private fun show(look: CandidateLook) {
+        if (look == shown) return
+        // the face alone (fill, pressed, shape): the words drawn anew below anyway
+        if (look.copy(color = shown.color, labelColor = shown.labelColor, commentColor = shown.commentColor, font = shown.font, weight = shown.weight) != shown) root.background = SceneBar.candidateBackground(ctx, bar, look)
+        if (look.font != shown.font || look.weight != shown.weight) text.typeface = SceneBar.typeface(theme, look) ?: Typeface.DEFAULT
+        shown = look
+    }
+
     /** [index] -1: drawn as any but the first, no label. */
     fun updateCandidate(candidate: CandidateWord, index: Int = -1, first: Boolean = index == 0) {
         val look = bar.candidate(first = first, selected = false)
-        if (look != shown) {
-            // the face alone (fill, pressed, shape): the words drawn anew below anyway
-            if (look.copy(color = shown.color, labelColor = shown.labelColor, commentColor = shown.commentColor, font = shown.font, weight = shown.weight) != shown) root.background = SceneBar.candidateBackground(ctx, bar, look)
-            if (look.font != shown.font || look.weight != shown.weight) text.typeface = SceneBar.typeface(theme, look) ?: Typeface.DEFAULT
-            shown = look
-        }
+        show(look)
         val fg = look.color.value
         val altFg = look.commentColor.value
         val label = label(index)
@@ -112,18 +115,23 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
                 ReadingSpan.annotate(builder, shownText, readings, altFg, floor = floor)
             }
         }
-        val width = barWidth?.takeIf { !first && whole.length > BAR_LEAST }?.invoke() ?: 0
+        val width = barWidth?.takeIf { !first && whole.codePointCount(0, whole.length) > BAR_LEAST }?.invoke() ?: 0
         measuredOn = if (width > 0) width else -1
-        if (width > 0) {
-            cut = cutAt(SpannableStringBuilder().also(::annotated), width * BAR_SHARE)
-            if (cut >= 0) {
+        // measured and not cut: drawn as measured
+        val asIs = if (width <= 0) null else {
+            val drawn = SpannableStringBuilder().also(::annotated)
+            // the label and the comment are in the same view: the half is theirs too
+            val aside = SpannableStringBuilder(label).apply { appendComment(candidate, altFg) }
+            cut = cutAt(drawn, width * BAR_SHARE - Layout.getDesiredWidth(aside, text.paint))
+            if (cut < 0) drawn else {
                 shownText = whole.substring(0, cut) + "…"
                 readings = readings.take(whole.codePointCount(0, cut))
+                null
             }
         }
         text.text = buildSpannedString {
             if (label.isNotEmpty()) color(look.labelColor.value) { append(label) }
-            color(fg) { annotated(this) }
+            color(fg) { if (asIs != null) append(asIs) else annotated(this) }
             appendComment(candidate, altFg)
         }
         // the theme's number or dot is not read out, only the candidate
@@ -141,17 +149,18 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
         if (Layout.getDesiredWidth(drawn, paint) <= room) return -1
         val left = room - paint.measureText("…")
         val edges = BreakIterator.getCharacterInstance().apply { setText(drawn.toString()) }
-        var cut = -1
-        var characters = 0
-        var end = edges.next()
-        while (end != BreakIterator.DONE && end < drawn.length) {
-            characters++
-            if (characters > BAR_LEAST && Layout.getDesiredWidth(drawn, 0, end, paint) > left) break
-            cut = end
-            end = edges.next()
+        // each character's end but the last's
+        val ends = generateSequence { edges.next().takeIf { it != BreakIterator.DONE && it < drawn.length } }.toList()
+        if (ends.isEmpty()) return -1
+        // a prefix only widens as it grows: the longest that fits found by halves, the first [BAR_LEAST] kept anyway
+        var kept = minOf(BAR_LEAST, ends.size) - 1
+        var over = ends.size
+        while (over - kept > 1) {
+            val mid = (kept + over) / 2
+            if (Layout.getDesiredWidth(drawn, 0, ends[mid], paint) <= left) kept = mid else over = mid
         }
         // "…" for the last character alone would take its room and hide it
-        return if (cut >= 0 && edges.following(cut) == drawn.length) -1 else cut
+        return if (kept == ends.size - 1) -1 else ends[kept]
     }
 
     /** The shown text and what is read out, for tests. */

@@ -145,22 +145,22 @@
 - **JVM**：`PetUatTest.thePetStillPlaysAfterTheSystemsDarkModeSwitches`（切深色、浅色各一次，每次照系统那样收起再马上弹出键盘、窗口不离开，按键要播 typing，最后 30 s 睡着）；`InputViewShownTest`；设备上冒烟（深色版键盘的底色接近 sleep 的深灰，那一步只在其余几种颜色里认）。
 
 ### MN-34 [P1] 站在键盘上面的宠物：只挡画出来的地方
-- **前提**：B0-设置，导入 `uat-pet-above.theme`（`<pet place="above">`）并选用，在「普通文本」框。
+- **前提**：B0-设置，导入 `uat-pet-above.theme`（`<pet place="above">`，`scripts/19-motion-notices.py` 现做，不在 fixtures 里）并选用，在「普通文本」框。
 - **操作**：看键盘上沿右头；点宠物旁边、它上面的 App 空白处。
 - **预期**：宠物的脚踩在键盘上沿、右边和按键对齐，身子在 App 上；App 的排版还是到键盘上沿为止；宠物透明的地方、旁边点的都是 App（输入框不失焦、键盘不收）。
 - **JVM**：`PetAboveUatTest.itStandsOnTheKeyboardsTopEdgeTakingOnlyItsDrawnPixels`（帧图只画下半截：下半截在可触摸区里，上半截、旁边不在；`contentTopInsets` 是键盘上沿）；设备上冒烟（键盘上沿右头是 idle 的颜色）。
 
 ### MN-35 [P1] 点宠物做 App 设置里定的事，刚按过键时不算
 - **前提**：同 MN-34；**按键 → 按键字符和快捷键 → 宠物** 里 **轻点** 设成「全选」。
-- **操作**：框里打几个字，停一秒，点宠物；再按一下空格后马上点宠物。
-- **预期**：第一次全选了框里的字，宠物播 `tap`；按空格后马上点的那下不算（不全选），也不漏给下面的 App：什么都不做。
-- **JVM**：`PetAboveUatTest.aTapRunsWhatTheUserSetButNotRightAfterAKey`；设备上不跑（设置卡片在 `PetActionsCard`，手势判定在 `PetTouchGateTest`）。
+- **操作**：框里打几个字，停一秒，点宠物；再按一下空格后马上点宠物。再把 **轻点** 改成「复制」，在「普通文本」框打 hello、全选，停一秒点宠物，看剪贴板；在「密码」框打 secret、全选，停一秒点宠物，再看剪贴板。
+- **预期**：第一次全选了框里的字，宠物播 `tap`；按空格后马上点的那下不算（不全选），也不漏给下面的 App：什么都不做。设成复制后，普通文本框里点宠物把「hello」复制进剪贴板；密码框里点了剪贴板不变（还是「hello」，没有「secret」：密码不复制）。
+- **JVM**：`PetAboveUatTest.aTapRunsWhatTheUserSetButNotRightAfterAKey`、`aTapSetToCopyCopiesNoPassword`（轻点设成复制：密码框里剪贴板不变）；设备上不跑（设置卡片在 `PetActionsCard`，手势判定在 `PetTouchGateTest`）。
 
 ### MN-36 [P1] 长按拖着宠物换位置，记住
 - **前提**：同 MN-34。
-- **操作**：长按宠物，拖到屏幕左边、往上一截，松手；收起键盘再弹出。
-- **预期**：长按时宠物稍微放大、底下有影子、振一下；拖近左边时吸到和按键左边对齐；松手停在那里，收起再弹出、换了主题再换回来都还在那里。设置里 **宠物位置恢复默认** 后回到右头。
-- **JVM**：`PetAboveUatTest.heldItIsDraggedAndStaysWhereLetGo`（位置存进 `petSpots` 的 `port-docked`，键盘重建后同一位置）、`PetPlacementTest`；设备上冒烟（拖到左上，收起再弹出后还在左上）。
+- **操作**：长按宠物，拖到屏幕左边、往上一截，松手；收起键盘再弹出。再把 **轻点** 设成「全选」，框里打几个字，开 TalkBack：摸到宠物，双击；在读屏的操作菜单里选「宠物回到主题定的位置」；把光标移到宠物身后（宠物变淡）再摸它。
+- **预期**：长按时宠物稍微放大、底下有影子、振一下；拖近左边时吸到和按键左边对齐；松手停在那里，收起再弹出、换了主题再换回来都还在那里。设置里 **宠物位置恢复默认** 后回到右头。TalkBack 念「宠物」，双击等于轻点（全选了框里的字）；选「宠物回到主题定的位置」后宠物回到右头，拖过的位置忘掉；变淡时读屏摸不到它，也没有这些操作。
+- **JVM**：`PetAboveUatTest.heldItIsDraggedAndStaysWhereLetGo`（位置存进 `petSpots` 的 `port-docked`，键盘重建后同一位置）、`aScreenReaderTapsAndMovesItBackAndFadedFindsNothing`（读屏双击即轻点、回到原位清掉位置、变淡后无标签无动作）、`PetPlacementTest`；设备上冒烟（拖到左上，收起再弹出后还在左上）。
 
 ### MN-37 [P1] 光标走到宠物身后，宠物变淡，手指穿过去
 - **前提**：同 MN-34。
@@ -175,11 +175,10 @@
 - **JVM**：`PetAboveUatTest.shortOfRoomOrTurnedOffItSitsAtTheBarsEnd`；设备上不跑。
 
 ### MN-39 [P2] 沉进候选栏一头，站在 ⌄ 里面，⌄ 不动
-- **前提**：导入 `offset-x="16dp" offset-y="32dp"` 的站上面的宠物主题并选用；另做一次：不用 `offset`，把宠物拖到右头偏左一点、往下沉进栏里松手。
+- **前提**：导入 `offset-x="16dp" offset-y="32dp"` 的站上面的宠物主题并选用；另做一次：不用 `offset`，把宠物拖到右头偏左一点、往下沉进栏里松手；再做一次：主题写 `align="top-start" offset-x="16dp" offset-y="24dp"`（放在起始端，沉进栏的左头）。
 - **操作**：看工具栏；打 n i h a o 出候选。
-- **预期**：两次宠物都挪到 ⌄ 左边紧挨着它、下半截沉进候选栏，不盖住 ⌄ 也不盖住别的按钮；⌄ 和宠物站着时一样在栏的最右头，打字前后都不动；
-  候选字在宠物左边结束，滑得到最后一个；没候选时右边的常驻按钮按整格往左让，顺序不变。
-- **JVM**：`PetAboveUatTest.sunkIntoTheBarsEndItStandsInsideTheEndButtonWhichStays`（主题的 offset 和拖过的位置各一次）、`PetPlacementTest`、`ToolbarConfigTest`；设备上不跑。
+- **预期**：两次宠物都挪到 ⌄ 左边紧挨着它、下半截沉进候选栏，不盖住 ⌄ 也不盖住别的按钮；⌄ 和宠物站着时一样在栏的最右头，打字前后都不动；候选字在宠物左边结束，滑得到最后一个；没候选时右边的常驻按钮按整格往左让，顺序不变。放在起始端（`top-start`）时宠物在栏的左头，没打字时空闲条的中段、打字时的候选字都从宠物右边开始，不被它盖住。
+- **JVM**：`PetAboveUatTest.sunkIntoTheBarsEndItStandsInsideTheEndButtonWhichStays`（主题的 offset 和拖过的位置各一次）、`sunkIntoTheBarsStartTheWordsAndTheIdleMiddleBeginPastIt`（主题放在起始端：候选和空闲中部从宠物之后开始）、`PetPlacementTest`、`ToolbarConfigTest`；设备上不跑。
 
 ### MN-40 [P0] 站在聊天 App 的「发送」上：透明处和变淡时点到的是 App
 - **前提**：B0-设置，导入只在框的右下四分之一画了东西的 `size="64dp"` 站上面的宠物主题（`scripts/19-motion-notices.py` 现画）并选用；装好输入测试台（uat/TESTBED.md 的 `chat` 页）。

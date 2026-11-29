@@ -45,6 +45,34 @@ def lc01(d):
     return f"转屏前后框里都空；最后「{t}」"
 
 
+@case("LC-01b", mutates=True)
+def lc01b(d):
+    nav = "cmd overlay enable-exclusive --category com.android.internal.systemui.navbar."
+    d.sh(nav + "gestural")
+    time.sleep(3)
+    try:
+        d.open_page("text")
+        d.type("nihao")
+        d.cands()
+        d.rotate(1)
+        s = d.screen()
+        t1 = d.field_text(s) if d.field(s) else (fields(d, s)[0].text if fields(d, s) else None)
+        up = keyboard_up(d)
+        d.shot("full", "手势导航，打 nihao 时转成横屏")
+        check(not t1, f"转屏后框里「{t1}」")
+        check(up, "手势导航下转屏后键盘收起了")
+        d.type("hao")
+        d.cands()
+        d.space()
+        t = d.field_text()
+        check(t == "好", f"最后框里「{t}」")
+        return f"转屏后框里空、键盘还在；最后「{t}」"
+    finally:
+        d.rotate(0)
+        d.sh(nav + "threebutton")
+        time.sleep(3)
+
+
 @case("LC-02", page="long", mutates=True)
 def lc02(d):
     f = d.field()

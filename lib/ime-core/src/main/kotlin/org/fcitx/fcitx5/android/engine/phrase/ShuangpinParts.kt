@@ -23,7 +23,7 @@ class ShuangpinParts(private val scheme: ShuangpinScheme, private val base: Part
 
     override fun of(letters: String): List<Pair<String, String>> {
         val found = LinkedHashMap<String, Pair<String, String>>()
-        val spelt = readings(letters) + listOfNotNull(letters.takeIf { asPinyin(it) })
+        val spelt = readingsOnce(letters) + listOfNotNull(letters.takeIf { asPinyin(it) })
         for (pinyin in spelt.distinct()) base.of(pinyin).forEach { found.putIfAbsent(it.first, it) }
         return found.values.toList()
     }
@@ -31,8 +31,20 @@ class ShuangpinParts(private val scheme: ShuangpinScheme, private val base: Part
     override fun shownIn(text: String, before: String, hint: String?) = base.shownIn(text, before, hint)
 
     override fun spelling(letters: String): List<String>? {
-        if (!asPinyin(letters) || base.of(letters).isEmpty() || readings(letters).any { base.of(it).isNotEmpty() }) return null
+        if (!asPinyin(letters) || base.of(letters).isEmpty() || readingsOnce(letters).any { base.of(it).isNotEmpty() }) return null
         return syllables(letters)
+    }
+
+    // of() and spelling() ask at the same key: segmented once
+    private var readFor: String? = null
+    private var read: List<String> = emptyList()
+
+    private fun readingsOnce(letters: String): List<String> {
+        if (letters != readFor) {
+            read = readings(letters)
+            readFor = letters
+        }
+        return read
     }
 
     private fun asPinyin(letters: String) = letters.isNotEmpty() && letters.all { it in 'a'..'z' }
@@ -64,15 +76,21 @@ class ShuangpinParts(private val scheme: ShuangpinScheme, private val base: Part
         return out
     }
 
-    // each syllable as long as it goes (xian, not xi an)
-    private fun syllables(letters: String, from: Int = 0): List<String>? {
-        if (from == letters.length) return emptyList()
-        for (to in minOf(letters.length, from + LONGEST) downTo from + 1) {
-            val s = letters.substring(from, to)
-            if (Syllables.id(s) < 0) continue
-            syllables(letters, to)?.let { return listOf(s) + it }
+    // each syllable as long as it goes (xian, not xi an); a place that leads nowhere is tried once, or the cuts multiply
+    private fun syllables(letters: String): List<String>? {
+        val nowhere = BooleanArray(letters.length)
+        fun from(at: Int): List<String>? {
+            if (at == letters.length) return emptyList()
+            if (nowhere[at]) return null
+            for (to in minOf(letters.length, at + LONGEST) downTo at + 1) {
+                val s = letters.substring(at, to)
+                if (Syllables.id(s) < 0) continue
+                from(to)?.let { return listOf(s) + it }
+            }
+            nowhere[at] = true
+            return null
         }
-        return null
+        return from(0)
     }
 
     private companion object {

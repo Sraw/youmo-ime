@@ -95,7 +95,14 @@ object SettingsPages {
         SettingsRoute.RareChars::class.java to Source.Hand(SettingsRoute.RareChars, R.string.rare_chars, RareCharsFragment, under = listOf(R.string.word_packs)),
         SettingsRoute.QuickPhrase::class.java to Source.Hand(SettingsRoute.QuickPhrase(), R.string.quick_phrases, QuickPhraseFragment, under = listOf(R.string.word_packs)),
         SettingsRoute.Theme::class.java to Source.Managed(SettingsRoute.Theme, R.string.theme_and_size, { ThemeSettingsFragment.build(it) }, also = ThemeFragment),
-        SettingsRoute.Keys::class.java to Source.Managed(SettingsRoute.Keys, R.string.virtual_keyboard, { KeysSettingsFragment.build(it) }),
+        SettingsRoute.Keys::class.java to Source.Managed(
+            SettingsRoute.Keys, R.string.virtual_keyboard, { KeysSettingsFragment.build(it) },
+            // added by the page itself, after build
+            more = { ctx, path, into ->
+                val key = KeysSettingsFragment.ENGINE_KEY
+                into += Entry(ctx.getString(R.string.voice_engine), "", path, SettingsIndex.Target(SettingsRoute.Keys, key), "pref:$key")
+            },
+        ),
         SettingsRoute.ScrollList::class.java to Source.Elsewhere("each category's, with 按键字符和快捷键's cards"),
         SettingsRoute.PopupOverrides::class.java to Source.Hand(
             SettingsRoute.PopupOverrides, R.string.long_press_characters, PopupOverridesFragment, under = listOf(R.string.virtual_keyboard),

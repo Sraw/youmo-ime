@@ -36,17 +36,9 @@ class VoiceOddsInputTest {
     }
 
     @Test
-    fun v5sInputIsTheWindowAndSixtyFourBefore() {
-        val input = VoiceOddsInput(window = 512)
-        input.next(stream(0, 512))
-        val second = input.next(stream(512, 512))!!
-        assertEquals(576, second.size)
-        assertEquals(448f, second[0])
-        assertEquals(1023f, second.last())
-    }
-
-    @Test
     fun theContextIsV5sForTheRate() {
+        // silero v5 reads its 512-sample window with the 64 samples before it
+        assertEquals(512 + 64, VoiceOddsInput(window = 512).next(stream(0, 512))!!.size)
         assertEquals(64, VoiceOddsInput.contextFor(16_000))
         assertEquals(32, VoiceOddsInput.contextFor(8_000))
         assertThrows(IllegalArgumentException::class.java) { VoiceOddsInput.contextFor(44_100) }

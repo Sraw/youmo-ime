@@ -398,7 +398,7 @@ def t979(d):
     return f"94：{fresh} → {learned}；9426：{bar}"
 
 
-# a user's log, 4 of 237 x 167 px: down, past the slop, off the key, the lift, each rolled toward 3 and lifted over 5
+# five taps of a user's log on 237 x 167 px keys, four points each: down, past the slop, off the key, the lift; each rolled toward 3 and lifted over 5
 T9_85_LOST = [
     [(172, 135), (218, 115), (266, 89), (266, 89)],
     [(189, 132), (239, 101), (292, 71), (292, 71)],

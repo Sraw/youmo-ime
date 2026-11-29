@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.voice
 
 import org.fcitx.fcitx5.android.data.pack.AppData
+import org.fcitx.fcitx5.android.data.pack.DataSource
 import org.fcitx.fcitx5.android.handwriting.OrtModel
 import org.json.JSONArray
 import org.json.JSONObject
@@ -42,12 +43,12 @@ class VoicePolisher private constructor(
         private const val DIR = "voice"
         private const val THREADS = 2
 
-        /** Off the main thread. */
-        fun open(): VoicePolisher {
-            val json = JSONObject(AppData.open("$DIR/polish-tagger.json").bufferedReader().use { it.readText() })
+        /** Off the main thread; [data]: the voice pack's files, those of one pack for the recognizer's too. */
+        fun open(data: DataSource = AppData): VoicePolisher {
+            val json = JSONObject(data.open("$DIR/polish-tagger.json").bufferedReader().use { it.readText() })
             val vocab = VoicePolishVocab(json.getJSONArray("vocab").strings(), json.getLong("cls"), json.getLong("sep"), json.getLong("unk"))
             val tags = VoicePolishTags(json.getJSONArray("ops").strings(), json.getJSONArray("after").strings(), json.getJSONArray("num").strings())
-            return VoicePolisher(OrtModel.open(AppData.map("$DIR/polish-tagger.ort"), THREADS), vocab, tags)
+            return VoicePolisher(OrtModel.open(data.map("$DIR/polish-tagger.ort"), THREADS), vocab, tags)
         }
 
         private fun JSONArray.strings() = List(length()) { getString(it) }

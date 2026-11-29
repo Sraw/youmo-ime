@@ -80,9 +80,9 @@ class EngineAssetsHomophonesTest : EnginesFixture() {
                     else -> load(it)
                 }
             }, { throw it }, null)
-            val common = listOf("是", "式").filter { TestCharLevels.levels.of(it.codePointAt(0)) in setOf(CharLevels.Level.L1, CharLevels.Level.L2) }
-            assertEquals(common, levels.voiceAlike("势"))
-            assertEquals("是", common.first())
+            // the fixture's levels: 是 一级, 式 二级
+            assertEquals(listOf(CharLevels.Level.L1, CharLevels.Level.L2), listOf("是", "式").map { TestCharLevels.levels.of(it.codePointAt(0)) })
+            assertEquals(listOf("是", "式"), levels.voiceAlike("势"))
         },
         "nothing else reads so" to { assertEquals(emptyList<String>(), assets.voiceAlike("徐静")) },
         "nothing for nothing" to { assertEquals(emptyList<String>(), assets.voiceAlike("")) },

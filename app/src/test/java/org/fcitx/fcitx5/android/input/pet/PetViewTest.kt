@@ -198,6 +198,19 @@ class PetViewTest {
         assertEquals(0f, v.pivotX)
     }
 
+    // faded it draws one picture, so its alpha needs no layer; lifted, the shadow under it does
+    @Test
+    fun onlyLiftedIsItsDrawingOverlapping() {
+        val v = shown()
+        v.fade(true)
+        assertFalse(v.hasOverlappingRendering())
+        v.fade(false)
+        v.lift(true)
+        assertTrue(v.hasOverlappingRendering())
+        v.lift(false)
+        assertFalse(v.hasOverlappingRendering())
+    }
+
     // the system's animator scale tells no one: the key that finds it back on plays, not only restarts idle
     @Test
     fun aKeyFindingMotionBackWithoutACallbackPlays() {

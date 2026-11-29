@@ -10,9 +10,6 @@ import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.coroutines.startCoroutine
 
 class VoiceChoiceTest {
 
@@ -331,13 +328,6 @@ class VoiceChoiceTest {
         language: VoiceChoice.Language,
         searchBlocked: () -> VoiceChoice.Heard = { error("searched again") },
     ): String = now { VoiceChoice.choose(heard, blocked, language) { searchBlocked() } }
-
-    // the fakes never suspend: it runs to its end at once
-    private fun <T> now(block: suspend () -> T): T {
-        var outcome: Result<T>? = null
-        block.startCoroutine(Continuation(EmptyCoroutineContext) { outcome = it })
-        return checkNotNull(outcome).getOrThrow()
-    }
 
     // splits as [words] has it, scores as [likely] does, and keeps what it was asked
     private class FakeLanguage(

@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.clipboard
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
+import android.text.Layout
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
@@ -44,6 +45,7 @@ import splitties.views.dsl.core.wrapContent
 import splitties.views.dsl.recyclerview.recyclerView
 import splitties.views.setPaddingDp
 import timber.log.Timber
+import kotlin.math.ceil
 
 class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
 
@@ -122,16 +124,19 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) return
-            val full = dp(TAB_PADDING_DP)
-            // all but the space between, as at the full padding
-            val wanted = (0 until childCount).map(::getChildAt)
-                .filter { it.visibility != GONE && (it.layoutParams as LayoutParams).weight == 0f }
-                .sumOf { it.measuredWidth } + TAB_SIDES * (full - tabPad)
-            val over = wanted - MeasureSpec.getSize(widthMeasureSpec)
-            val pad = (full - maxOf(0, (over + TAB_SIDES - 1) / TAB_SIDES)).coerceAtLeast(dp(TIGHT_TAB_PADDING_DP))
+            val tabs = listOf(recentTab, favoritesTab)
+            val others = (0 until childCount).map(::getChildAt)
+                .filter { it.visibility != GONE && it !== recentTab && it !== favoritesTab && (it.layoutParams as LayoutParams).weight == 0f }
+                .sumOf { it.measuredWidth }
+            val words = tabs.map { ceil(Layout.getDesiredWidth(it.text, it.paint)).toInt() }
+            // a tab at its maxWidth stays that wide at any padding: only the others' sides give room
+            fun width(pad: Int) = others + tabs.indices.sumOf { minOf(words[it] + 2 * pad, tabs[it].maxWidth) }
+            val room = MeasureSpec.getSize(widthMeasureSpec)
+            val tight = dp(TIGHT_TAB_PADDING_DP)
+            val pad = (dp(TAB_PADDING_DP) downTo tight).firstOrNull { width(it) <= room } ?: tight
             if (pad == tabPad) return
             tabPad = pad
-            for (tab in listOf(recentTab, favoritesTab)) tab.setPadding(pad, 0, pad, 0)
+            for (tab in tabs) tab.setPadding(pad, 0, pad, 0)
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         }
     }.apply {
@@ -192,6 +197,5 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
     private companion object {
         const val TAB_PADDING_DP = 10
         const val TIGHT_TAB_PADDING_DP = 4
-        const val TAB_SIDES = 4
     }
 }

@@ -238,6 +238,9 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean = touch?.invoke(event) ?: false
 
+    // one picture but lifted, when it is never faded: an alpha is put on its paint, no layer drawn first
+    override fun hasOverlappingRendering(): Boolean = lifted
+
     override fun onDraw(canvas: Canvas) {
         val sheet = frames?.sheet(PetMachine.stateOf(frame)) ?: return
         val i = PetMachine.frameOf(frame)

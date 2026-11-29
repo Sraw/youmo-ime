@@ -721,17 +721,19 @@
 - **预期**：多行框里选中从开头到 `wo` 后面（选区 0–8，跨过换行），框里的字不变，没打出别的；终端框里键盘上方的提示条说「这个输入框不能选中文字」，框里还是 `ls`，什么键也没发。
 - **JVM**：`NumberColumnTest.aCommandInTheColumnRunsOnATap`（数字键盘的列）、`ScrollColumnMenuTest.aCommandInTheNineKeysColumnRunsOnATap`（拼音九键的左列），都是选区 0–5、没打出字；命令本身是 KB-116 的 `KeyShortcutsHostTest`；设备上跑（真的多行框、终端框的提示条）。
 
+## 展开候选的 ⌫
+
 ### KB-132 [P1] 九键时展开候选的 ⌫ 在右上，点它照常删
 - **前提**：B0-九键。
 - **操作**：点 6 4（ni），点候选栏右边的 ⌄ 展开候选；看右边一列；点这一列最上面的键。再把 **输入法 → 拼音 → 键盘** 换成注音九键，打一个音展开候选看右边一列。
-- **预期**：九键时右边一列从上到下是 ⌫、↑（上页）、↓（下页）、⏎，⌫ 和九键上的 ⌫ 一样在右上角；点最上面的键删一个字母（发的是退格）。注音九键（它的 ⌫ 也在最上一行）一样是 ⌫ 在最上。
-- **JVM**：`ExpandedBackspaceUatTest.overTheNineKeysTheColumnHasBackspaceOnTopAndItDeletes`；哪些键盘的 ⌫ 在最上一行是 `BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysAndTheNumbersInEveryForm`（九键、注音九键、数字），一列的顺序是 `BackspaceTopTest.theColumnHasBackspaceFirstOverSuchABoardTheOthersInTheirOrderBelow`；设备上看 KB-136。
+- **预期**：九键时右边一列从上到下是 ⌫、↑（上页）、↓（下页）、⏎，⌫ 和九键上的 ⌫ 一样在右上角；点最上面的键删一个字母（发的是退格）。注音九键（它的 ⌫ 也在最上一行）一样是 ⌫ 在最上。笔画键盘的 ⌫ 也在最上一行，同样是 ⌫ 在最上（KB-137）。
+- **JVM**：`ExpandedBackspaceUatTest.overTheNineKeysTheColumnHasBackspaceOnTopAndItDeletes`；哪些键盘的 ⌫ 在最上一行是 `BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysTheStrokesAndTheNumbersInEveryForm`（九键、注音九键、笔画、数字；乱序17 不是），一列的顺序是 `BackspaceTopTest.theColumnHasBackspaceFirstOverSuchABoardTheOthersInTheirOrderBelow`；设备上看 KB-136。
 
-### KB-133 [P1] 26 键、14 键、18 键、注音全键盘：展开候选右边一列照旧
-- **前提**：B0。
-- **操作**：**键盘** 依次选 26 键、14 键、18 键、注音全键盘，各打一个音展开候选看右边一列；最后换回九键再展开一次。
-- **预期**：这四种键盘的 ⌫ 不在最上一行，右边一列照旧是 ↑、↓、⌫、⏎；换回九键后 ⌫ 又在最上面（每次展开都按当时的键盘排）。
-- **JVM**：`ExpandedBackspaceUatTest.overTheOtherKeyboardsTheColumnIsAsBefore`，同一次打开里换键盘再展开是 `ExpandedBackspaceUatTest.eachOpeningFollowsTheKeyboardShownThen`（九键 → 英文 26 键 → 九键 → 拼音设成 26 键）；设备上 26 键看 TB-51。
+### KB-133 [P1] 26 键、14 键、18 键、注音全键盘、乱序17：展开候选右边一列照旧
+- **前提**：B0，在 **输入法** 里添加双拼。
+- **操作**：**键盘** 依次选 26 键、14 键、18 键、注音全键盘，各打一个音展开候选看右边一列；再在 **输入法 → 双拼** 里把 **方案** 选成乱序17、换到双拼 打一个音展开看一次；最后换回九键再展开一次。
+- **预期**：这五种键盘的 ⌫ 不在最上一行，右边一列照旧是 ↑、↓、⌫、⏎；换回九键后 ⌫ 又在最上面（每次展开都按当时的键盘排）。
+- **JVM**：`ExpandedBackspaceUatTest.overTheOtherKeyboardsTheColumnIsAsBefore`，同一次打开里换键盘再展开是 `ExpandedBackspaceUatTest.eachOpeningFollowsTheKeyboardShownThen`（九键 → 英文 26 键 → 九键 → 拼音设成 26 键）、keyboard-scene `BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysTheStrokesAndTheNumbersInEveryForm`（⌫ 在最上的只有九键、注音九键、笔画和数字，乱序17 不在里面）；设备上 26 键看 TB-51。
 
 ### KB-134 [P1] 横屏、悬浮、单手、分体：展开候选的 ⌫ 一样跟着键盘
 - **前提**：B0-九键。
@@ -750,6 +752,12 @@
 - **操作**：点 6 4，展开候选，截图；收起，清空，转成横屏，再点 6 4 展开候选，截图。
 - **预期**：两张图上右边一列都是 ⌫ 在最上，下面依次 ↑、↓、⏎，⌫ 和收起前九键上的 ⌫ 在同一边、同一高度一带。
 - **JVM**：KB-132、KB-134 的测试；设备上看真窗口里的样子。
+
+### KB-137 [P1] 笔画键盘展开候选的 ⌫ 在右上
+- **前提**：B0-笔画（见 10-tables.md 的笔画一节）。
+- **操作**：点 丨 乛 一，点候选栏右边的 ⌄ 展开候选，截图。
+- **预期**：右边一列从上到下是 ⌫、↑（上页）、↓（下页）、⏎，⌫ 和笔画键盘上的 ⌫ 在同一边（笔画键盘的 ⌫ 在最上一行，和九键一样）。
+- **JVM**：`BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysTheStrokesAndTheNumbersInEveryForm`（笔画在 ⌫ 在最上的键盘里）；设备上看真窗口里的样子。
 
 ## 首选加底色
 
@@ -783,11 +791,15 @@
 - **预期**：第一个候选高亮（就是空格上屏的那个），别的候选都没有底色，也没有另一块浅底。快速输入这类临时模式里按 Tab 把高亮移到第二个时，第一个就和别的一样（JVM）。
 - **JVM**：app `PagedCandidatesUiTest.theWindowsFirstIsItsCursors`；设备上跑。
 
+## 点按滑出键边
+
 ### KB-140 [P1] 全键盘点按滑出键边：不到一个键远照样打出按下的字母
 - **前提**：B0。
 - **操作**：打 a；在 g 键正中按下，快快地往右滑到 h 上松手（离按下处 0.9 个键，抬手处出了 g 的右边）。清空，打 a；在 g 上往右滑过 1.2 个键（到 j 上）松手。清空，打 a；在回车键正中按下，往左滑一个键宽松手（出了回车的左边半个键）。
 - **预期**：第一次拼音行和「打 ag」一样，不是 ah；第二次什么也不打，拼音行还是 `a`；回车那次不上屏、不换行，拼音行还是 `a`、框里是空的。上滑、下滑都关掉时，字母键这样滑出不到一个键远也照样打出按下的字母（ST-15 里滑出超过一个键远才是取消）。
 - **JVM**：`BaseKeyboardTest.aLetterRolledOffItsKeyTypesItTillAKeyAway`（g 往右 0.9 个键打出 g，1.2 个键什么也不打，回车滑出半个键什么也不发；抬手处之前有没有移动事件都一样，和设备上的 `input motionevent` 一样只发抬手的也测）、`BaseKeyboardTest.aFunctionKeyLiftedJustPastItsEdgeStillTaps`（回车抬手在键边外 4 dp 以内照样算点）、`BaseKeyboardTest.aLetterLooksPressedTillAKeyAway`（上下滑开着关着，0.9 个键还显示按下，1.2 个键不再按下、气泡收起）、`FastTypingTest.fourteenKeysAFingerRolledOffWhileTheOtherIsDownIsMeasuredFromItsOwnDown`（14 键 UI 两指叠按，先按的滑出时按它自己的落点量）、`BaseKeyboardTest.withSwipingOffALetterRolledOffItsKeyStillTypesIt`（上下滑都关掉时也一样）、`NeighbourTouchTest.aTapRolledOffItsKeyGoesWithWhereItCameDown`（全键盘 g、14 键按在右边 0.3 处滑出键，落点还是按下的 0.3，14 键照样按半边纠错）；设备上跑（真的触屏事件，`input motionevent`）。
+
+## 快捷键显示成文字
 
 ### KB-119 [P1] 快捷键勾「显示成文字」：键上画命令的短名，不画图标
 <!-- dev/design/070-swipe-text -->
@@ -806,7 +818,7 @@
 ### KB-121 [P1] 所有命令都显示成文字：哪个键盘、哪种位置都不叠
 <!-- dev/design/070-swipe-text -->
 - **前提**：B0；所有键（字母键的快捷键、退格的清除和恢复、空格的编辑菜单）的命令槽都勾 **显示成文字**，q、w 的下滑再设成 **选输入法**、**选中至文首** 并勾上。
-- **操作**：两个图标位置走遍所有能选的组合，每种键盘（全键盘、九键、14/18 键、双拼九键、英文九键、大千、注音九键、五笔、数字键盘、符号页）在标准、紧凑、悬浮、单手、紧凑单手、横屏、横屏紧凑下看。
+- **操作**：两个图标位置走遍所有能选的组合，每种键盘（全键盘、九键、14/18 键、双拼九键、乱序17、英文九键、大千、注音九键、五笔、数字键盘、符号页）在标准、紧凑、悬浮、单手、紧凑单手、横屏、横屏紧凑下看。
 - **预期**：没有一个键上两样东西叠在一起（字母、小字、短名、图标）；放不下时键角小字让给短名（你设的先画，和设成文字的槽一样），能放下时不让；竖屏让出的不超过当时量的处数，横屏一处不让。
 - **JVM**：`KeyMarksEverywhereUatTest.commandsDrawnAsTextOverNothingUpright`、`KeyMarksEverywhereUatTest.commandsDrawnAsTextOverNothingTurned`（和 KB-67 同一套量法）；设备上不跑。
 

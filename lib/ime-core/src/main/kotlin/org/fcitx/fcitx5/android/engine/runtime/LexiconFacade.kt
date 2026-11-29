@@ -37,12 +37,13 @@ internal class LexiconFacade(
     /** Words of [texts] that tables among [ims] cannot type, with the table words committed first: 「二笔：打不出，前面几码就上屏了 X」. */
     fun sameCodes(texts: Collection<String>, ims: Collection<String>): Map<String, List<Pair<String, String>>> {
         val out = LinkedHashMap<String, MutableList<Pair<String, String>>>()
+        val blocks = learner.openHabits()
+        val gate = lexicon.gate()
         for (im in ims) {
             val method = TABLES[im] ?: continue
             val options = tableOptions(method, settings())
-            val blocks = learner.openHabits()
             val kind = Kinds.table(im)
-            val hidden = { code: String, text: String -> lexicon.gate().holds(text) || text in blocks.blockedUnder(Code(kind, code)) }
+            val hidden = { code: String, text: String -> gate.holds(text) || text in blocks.blockedUnder(Code(kind, code)) }
             for ((text, word) in tables.sameCode(im, options, texts, hidden)) out.getOrPut(text) { ArrayList(1) } += im to word
         }
         return out
@@ -70,11 +71,14 @@ internal class LexiconFacade(
     /** [EngineAssets.voiceAlike], less those the user blocked or 生僻字屏蔽 holds back. */
     fun voiceAlike(text: String): List<String> = assets.voiceAlike(text).filterNot(lexicon::withheld)
 
-    /** Which of [texts] have a character 生僻字屏蔽 holds back now ([UserLexicon.gate]); [keep]: the same list will be asked again. */
+    /**
+     * Which of [texts] have a character 生僻字屏蔽 holds back now ([UserLexicon.gate]); [keep]: the same list will be asked
+     * again, and is never changed in place, as the answer is kept by the list's identity.
+     */
     fun rareHeld(texts: Collection<String>, keep: Boolean = false): Set<String> {
         val gate = lexicon.gate()
         if (gate.none) return emptySet()
-        heldOf?.let { (t, g, held) -> if (t === texts && g === gate) return held }
+        if (keep) heldOf?.let { (t, g, held) -> if (t === texts && g === gate) return held }
         return texts.filterTo(HashSet()) { gate.holds(it) }.also { if (keep) heldOf = Triple(texts, gate, it) }
     }
 

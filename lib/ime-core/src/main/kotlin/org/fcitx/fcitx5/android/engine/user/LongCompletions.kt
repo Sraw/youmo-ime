@@ -33,6 +33,10 @@ internal class LongCompletions(private val model: UserModel) {
     var walked = 0
         private set
 
+    /** For tests: the trees made or merged anew. */
+    var made = 0
+        private set
+
     fun changed() {
         changes++
     }
@@ -47,6 +51,7 @@ internal class LongCompletions(private val model: UserModel) {
                 entries += entry
             }
         }
+        made++
         mineIds = ids.toIntArray()
         mineEntries = entries
         val keys = object : LongWords.Keys {
@@ -73,6 +78,7 @@ internal class LongCompletions(private val model: UserModel) {
 
             override fun syllable(index: Int, at: Int) = imports.syllable(index, at)
         })
+        made++
         val from = if (kept != null) importedTo else 0
         val added = IntArray(imports.places - from)
         var n = 0

@@ -226,17 +226,19 @@ class SharedLexiconTest {
         }
     }
 
-    // put in twice in the table it is the user's own, as typed twice in pinyin: then it takes a code it would not
-    @Test
-    fun anImportedWordPutInTwiceInATableIsTheUsersOwn() {
+    // vbwq holds 妁 and 妃, where 好你 is coded too
+    private fun withVbwqTable(): (String) -> ByteBuffer {
         val table = CodeTable.Builder()
             .header("键码", "abcdefghijklmnopqrstuvwxy").header("码长", "4").rule("e2", "p11+p12+p21+p22")
             .entry("wqiy", "你").entry("vbg", "好").entry("vbwq", "妁").entry("vbwq", "妃")
             .build().toByteArray()
-        val load = { path: String ->
-            ByteBuffer.wrap(if (path == "${InputMethodCatalog.TABLE_DIR}/wbx.data") table else knownToPinyin()(path).array())
-        }
-        Engines(load, MemoryFiles(), warmUps = { it.run() }).use { engines ->
+        return { path -> ByteBuffer.wrap(if (path == "${InputMethodCatalog.TABLE_DIR}/wbx.data") table else knownToPinyin()(path).array()) }
+    }
+
+    // put in twice in the table it is the user's own, as typed twice in pinyin: then it takes a code it would not
+    @Test
+    fun anImportedWordPutInTwiceInATableIsTheUsersOwn() {
+        Engines(withVbwqTable(), MemoryFiles(), warmUps = { it.run() }).use { engines ->
             assertEquals(1, engines.importWords(sequenceOf("好你 hao'ni"), "a.txt").imported)
             fun putIn() {
                 val k = engines.type("engine-wubi", "vbwq").candidates.indexOf("好你")
@@ -252,14 +254,7 @@ class SharedLexiconTest {
 
     @Test
     fun anImportedWordAtTwoReadingsPutInOnceInPinyinAndOnceInATableIsTheUsersAtPinyinsReading() {
-        val table = CodeTable.Builder()
-            .header("键码", "abcdefghijklmnopqrstuvwxy").header("码长", "4").rule("e2", "p11+p12+p21+p22")
-            .entry("wqiy", "你").entry("vbg", "好").entry("vbwq", "妁").entry("vbwq", "妃")
-            .build().toByteArray()
-        val load = { path: String ->
-            ByteBuffer.wrap(if (path == "${InputMethodCatalog.TABLE_DIR}/wbx.data") table else knownToPinyin()(path).array())
-        }
-        Engines(load, MemoryFiles(), warmUps = { it.run() }).use { engines ->
+        Engines(withVbwqTable(), MemoryFiles(), warmUps = { it.run() }).use { engines ->
             assertEquals(2, engines.importWords(sequenceOf("好你 hao'ne", "好你 hao'ni"), "a.txt").imported)
             val p = engines.type(InputMethodCatalog.PINYIN, "haoni").candidates.indexOf("好你")
             assertTrue(p >= 0)

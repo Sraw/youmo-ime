@@ -88,6 +88,12 @@ class VoiceEditsTest {
     private fun asked(ask: VoiceEdits.Ask?) = ask.also { assertNotNull("asked", it) }
 
     @Test
+    fun `a character of CJK extension A is Chinese here as it is to the hot words`() {
+        val w = words { chars['㛃'] = intArrayOf(reading(Syllables.id("jing"), 4)) }
+        assertEquals("徐㛃", asked(edits(w).retype("我找徐静", 2, "徐㛃"))!!.word)
+    }
+
+    @Test
     @Uat("VO-47")
     fun `a gap filled and not reported, voice going on after it, the next change is asked about`() {
         val e = edits()

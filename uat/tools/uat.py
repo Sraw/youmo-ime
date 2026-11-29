@@ -248,7 +248,8 @@ class Elsewhere(Exception):
 ELSEWHERE = {"jvm": "JVM", "release": "发版时", "manual": "真机或手工", "voice": "语音", "voicefun": "增强语音"}
 # an ELSEWHERE kind that runs on this device after all; release,scripted only when UAT_BUILD=release
 # voice,either: the enhanced pack's run (--voice-fun) runs it too
-RUNS_HERE = {"voice": lambda d, kinds: d.voice or ("either" in kinds and getattr(d, "voice_fun", False)), "voicefun": lambda d, kinds: getattr(d, "voice_fun", False),
+RUNS_HERE = {"voice": lambda d, kinds: d.voice or ("either" in kinds and getattr(d, "voice_fun", False)),
+             "voicefun": lambda d, kinds: getattr(d, "voice_fun", False),
              "release": lambda d, kinds: "scripted" in kinds and BUILD == "release"}
 # what a case in the .md with no script is registered as: tally reports each
 NO_SCRIPT = "block:没有脚本"
@@ -3082,6 +3083,9 @@ def down_all(ports):
 def run_on(a, cases, ports):
     global HTTP_PORT
     fun = getattr(a, "voice_fun", False) and BUILD == "debug"
+    if getattr(a, "voice_fun", False) and not fun:
+        print(f"--voice-fun ignored: only a debug build imports the enhanced voice pack (UAT_BUILD={BUILD}); "
+              "its cases are reported elsewhere", file=sys.stderr, flush=True)
     HTTP_PORT = HTTP_PORT or http_port(ports[0])
     if BUILD != "debug":
         # checked before any device starts: a missing pack's exit on a device's thread would end it unrecorded
@@ -3408,7 +3412,8 @@ def main():
     r_voice = r.add_mutually_exclusive_group()
     r_voice.add_argument("--no-voice", action="store_true", help="the voice pack not imported: the voice cases elsewhere")
     r_voice.add_argument("--voice-fun", action="store_true",
-                         help="the enhanced voice pack imported instead: its cases (VO-60, 61, 64) run, the basic pack's elsewhere")
+                         help="the enhanced voice pack imported instead: the voicefun: cases and the voice,either: ones run, "
+                              "the other voice: cases elsewhere")
     pk = sub.add_parser("packs")
     pk.add_argument("--port", default=PORTS[1])
     pk_voice = pk.add_mutually_exclusive_group()

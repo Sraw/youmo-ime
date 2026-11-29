@@ -13,9 +13,8 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.InputFile
-import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
-import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
@@ -184,10 +183,17 @@ class VoiceDataPlugin : Plugin<Project> {
     @DisableCachingByDefault(because = "linking is quicker than the cache would be")
     abstract class CopyVoiceModels : DefaultTask() {
         /** [LOCAL_PROPERTY]'s directory (`~/` taken as home): without it [copy] fails */
-        @get:Optional
-        @get:InputDirectory
-        @get:PathSensitive(PathSensitivity.RELATIVE)
+        @get:Internal
         abstract val local: DirectoryProperty
+
+        /** What of [local] the pack takes: the directory may hold other models, which Gradle would otherwise hash. */
+        @get:InputFiles
+        @get:PathSensitive(PathSensitivity.NAME_ONLY)
+        abstract val listed: ConfigurableFileCollection
+
+        init {
+            listed.from(local.map { d -> (MODEL_FILES + ORT_FILES + TAGGER_FILES + BPE_MODEL).map { d.file(it) } }.orElse(emptyList()))
+        }
 
         @get:InputFile
         @get:PathSensitive(PathSensitivity.NAME_ONLY)

@@ -23,7 +23,8 @@ Gen generate(Lm &lm, const std::vector<llama_token> &suffix, const std::vector<l
     Gen r;
     if (k <= 0 || draft.empty()) k = 0;
     auto done = [&] {
-        r.hit_cap = (int)r.tokens.size() >= lim;
+        // a call with no room wrote nothing: no runaway to cut
+        r.hit_cap = lim > 0 && (int)r.tokens.size() >= lim;
         return r;
     };
     if (lim <= 0) return done();

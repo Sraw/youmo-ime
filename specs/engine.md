@@ -358,7 +358,12 @@ decoder's). At least `LongWords.TYPED` (3) syllables, one more where an initial 
 on a keyed keyboard 4 (`LongPlacing.importsTyped`; 大千's one symbol a key counts as letters). Each tree's walk is bounded
 (`MAX_WALKED`, 512 steps; 64 taken, those turned down not counted); 2 000 added and 100 000 imported cost some 10 µs a key
 (random readings of 20 syllables, far denser than real ones), 420 KB, a build of 5.5 ms warm (7.5 cold) and 3–4 ms a
-batch merged in on a desktop (`PinyinSessionLongTest.aKeysWalkIsBounded`; at 20 000: 3–6 µs, 100 KB, 3 ms). Each is checked again
+batch merged in on a desktop (`PinyinSessionLongTest.aKeysWalkIsBounded`; at 20 000: 3–6 µs, 100 KB, 3 ms). Both are made or brought
+up to date whenever a pinyin field that learns reports its text (`FieldContext.context`: its start, and the report after a long
+sentence is learned or a list imported; unchanged, they are reused; on the fcitx thread, only where the user model is made
+already: making it reads pinyin's data), not at its first key: 99 583 imported entries of 5–12 syllables cost the first key
+27 ms on an arm64 emulator before, 79 ms at the field start now (medians of 15, the warm-up reading pinyin's data alongside;
+`EnginesImportTest.aFieldStartMakesTheLongTreesOverAModelMadeAlready`); with no model made yet the first key makes them. Each is checked again
 as found: still the user's or imported, not blocked (`blockedEntries`, a dictionary word at its node); one text in two
 readings is offered once, the user's or the most used.
 
@@ -1106,18 +1111,17 @@ strokes, `*` and `'` while typing.
 - **Characters.** `StrokeIndex.chars`: every character one of whose orders the pattern starts. With no `*`, the
   table's prefix range; up to `SORTED_MAX` (4096) entries are scored and sorted, more (a first or second stroke) walk
   `Strokes.order` (the whole table likeliest first) lazily. Up to `EXPANDED_MAX` (3) `*` expand into 5^w ranges;
-  more, or a part's leading `*`, walk the order comparing each; the session looks through 3000 characters at most
+  more, or a part's leading `*`, walk the order comparing each and stop at the first hits; the session looks through 3000 characters at most
   (`StrokeSession.MAX_LOOKED`), however many 生僻字屏蔽 holds back. The order, ranks and word buckets are made on the
   warm-up thread when 笔画 comes up (`EngineAssets.warmUpStrokes`; their lazies synchronized); the ranks and buckets
   are let go, with 笔画's session, as another input method comes up (`EngineAssets.dropStrokes`,
   `FieldContext.context`; the table's own `order` stays with it), and a warm-up still queued then makes nothing
-  (`wantStrokes`). More than 3 `*` walk
-  `Strokes.order` and stop at the first hits. A character matched only
+  (`wantStrokes`). A character matched only
   by an order not the mainland's (`CharInfo.orderMatches`, `lexicon/stroke-order.tsv`; rime-stroke lists the Taiwan
   order first for half its characters) is scored `ALT_PENALTY` (1, log10) lower. At most `MAX_FOUND` (300).
 - **Order.** The first `RERANKED` (64) by the text before (`TextWords.logProb`, as a table's 重码), then the two
-  likeliest characters whose strokes the pattern is whole of (mainland order) at places 2 and 3 (`WHOLE_PLACES`, the
-  rest moving down), the hold-back of another order kept through the rerank (`StrokeIndex.heldBack`),
+  likeliest characters whose strokes the pattern is whole of (mainland order) at places 2 and 3 (`WHOLE_PLACES`; one already in the
+  first three stays where it is and keeps its place, the others moving down), the hold-back of another order kept through the rerank (`StrokeIndex.heldBack`),
   then 调频 (`TableHabitOrder`, `orderByUse`, `[Stroke] OrderPolicy`, on by default) and a pin, both under
   `Code(Kinds.table("strokes"), pattern)`, the kind 笔画查字's blocks use; a pattern with `*` is never learned under.
 - **Words.** With a `'`, `StrokeWords.find`: the sentence model's words of 2–4 characters each of whose parts its
@@ -1129,7 +1133,8 @@ strokes, `*` and `'` while typing.
   to the parts by `Vocabulary.length`/`char`, its text made only for a match. Made on the warm-up thread or at the
   first 分词 (`build`), the buckets packed as score and id in one `LongArray` each (the accessors `fun interface`s, as
   function types box each call: about 10 MB allocated for the 390 000 words). The user's words come from a
-  cache by length made again when `UserModel.changes` moves, two at most ahead of the dictionary's (`OWN_FIRST`), the
+  cache by length, a length sorted at its first use after `UserModel.changes` moves (a count alone doesn't move it, so
+  the order may lag the counts), two at most ahead of the dictionary's (`OWN_FIRST`), the
   rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. None: the first part's characters, a pick
   committing that one and leaving the rest typed.
 - **After.** 联想 as a table's (`Predictions`). 逐字打出 2–4 characters offers the word as `TableWordOffers` does

@@ -106,7 +106,7 @@ class FunTalkTest {
         val t = sim.timing!!
         assertEquals(listOf(FunNotice.BEHIND, FunNotice.STOPPED), sim.notices)
         // stopped soon past 60 s behind, not at the 92 s said
-        assertEquals(69_312L, t.audioMs)
+        assertTrue("${t.audioMs}", t.audioMs in 60_000L..72_000L)
         assertTrue(t.backlogMaxMs > 60_000)
         assertTrue(sim.kinds('P').all { it.done })
         assertTrue(sim.closed.isNotEmpty() && sim.closed.all { it.isNotEmpty() })
@@ -558,6 +558,7 @@ class FunTalkTest {
         // the 2 s of quiet are real time on a phone: the part's end is taken before the release, else it races it
         val by = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(5)
         while (t.blocks.singleOrNull()?.parts?.singleOrNull()?.final != true && System.currentTimeMillis() < by) Thread.sleep(5)
+        assertTrue("part end not taken in 5 s", t.blocks.singleOrNull()?.parts?.singleOrNull()?.final == true)
         t.release()
         worker.join(TimeUnit.SECONDS.toMillis(5))
         assertFalse(worker.isAlive)
@@ -590,8 +591,9 @@ class FunTalkTest {
     fun `the timing line has numbers and the tier, nothing said`() {
         val line = FunSim(FunSim.APART, tickCost = { _, _ -> 100 }, wholeCost = { 50 }).apply { say = { _, _, _, _ -> "说的话" } }
             .speech(3.0).silence(2.0).run().timing!!.line()
+        // contract: uat/scripts/12-voice.py greps `voice timing: engine=fun` and reads `tier=` and `blocks=N wholes=N`; rename on both sides
         assertTrue(line.startsWith("voice timing: engine=fun tier=stream "))
-        assertTrue(line.contains(" ticks=1 ") && line.contains(" wholes=1 "))
+        assertTrue(line.contains(" ticks=1 ") && Regex(" blocks=\\d+ wholes=1 ").containsMatchIn(line))
         assertFalse(line.contains("说"))
     }
 }

@@ -91,19 +91,23 @@ internal class KeySwipes(
     fun bubble(key: KeyHandle, def: KeyDef, event: CustomGestureView.Event, popup: KeyDef.Popup.AltPreview, content: String, longPopup: LongPopup) {
         val gone = key.ref in bubbleGone
         when {
-            longPopup.shown -> if (!gone) keyboard.onPopupAction(preview(key, def, event.totalY, popup, content))
-            event.tapGone -> if (!gone) {
-                bubbleGone += key.ref
-                keyboard.onPopupAction(PopupAction.DismissAction(key.ref))
-            }
+            gone && (longPopup.shown || event.tapGone) -> Unit
+            event.tapGone && !longPopup.shown -> hideBubble(key)
             else -> {
-                if (gone) {
-                    bubbleGone -= key.ref
-                    key.previewBounds?.let { keyboard.onPopupAction(PopupAction.PreviewAction(key.ref, content, it)) }
-                }
+                if (gone) showBubbleAgain(key, content)
                 keyboard.onPopupAction(preview(key, def, event.totalY, popup, content))
             }
         }
+    }
+
+    private fun hideBubble(key: KeyHandle) {
+        bubbleGone += key.ref
+        keyboard.onPopupAction(PopupAction.DismissAction(key.ref))
+    }
+
+    private fun showBubbleAgain(key: KeyHandle, content: String) {
+        bubbleGone -= key.ref
+        key.previewBounds?.let { keyboard.onPopupAction(PopupAction.PreviewAction(key.ref, content, it)) }
     }
 
     /** Its bubble goes with the last finger on the key: another still down types from it. */

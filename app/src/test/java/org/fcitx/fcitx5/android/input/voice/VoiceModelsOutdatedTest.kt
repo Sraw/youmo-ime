@@ -6,6 +6,9 @@ package org.fcitx.fcitx5.android.input.voice
 
 import android.content.ComponentCallbacks2
 import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.pack.PackKind
+import org.fcitx.fcitx5.android.pack.PackManifest
+import org.fcitx.fcitx5.android.pack.PackStatus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
@@ -26,6 +29,36 @@ class VoiceModelsOutdatedTest {
             row("the same pack: kept", 0, old, true, old, false),
             row("nothing read yet: nothing to let go", 0, null, false, new, false),
             row("the pack removed: the old models not used again", 0, old, true, null, true),
+        )
+    }
+
+    // an import between the two reads once gave the basic pack's directory with the enhanced pack's engine
+    @Test
+    fun aPacksDirectoryAndStatusAreOfOneImport() {
+        val basic = PackStatus.Ready(PackManifest(PackKind.VOICE, 1, 1, emptyList()))
+        val enhanced = PackStatus.Ready(PackManifest(PackKind.VOICE, 1, 2, emptyList(), engine = VoiceEngine.FUN))
+        val missing = PackStatus.Missing
+        fun row(why: String, first: Pair<File?, PackStatus>, then: Pair<File?, PackStatus>, want: Pair<File?, PackStatus>) =
+            why to {
+                var (dir, status) = first
+                var reads = 0
+                val got = onePack({ status }) {
+                    val read = dir
+                    // the import lands right after the first directory read
+                    if (++reads == 1) {
+                        dir = then.first
+                        status = then.second
+                    }
+                    read
+                }
+                assertEquals(why, want, got)
+            }
+        assertRows(
+            row("an import between the reads: the new one's directory and status", old to basic, new to enhanced, new to enhanced),
+            row(
+                "Missing before and after, imported and removed between: not that directory",
+                new to missing, null to missing, null to missing,
+            ),
         )
     }
 

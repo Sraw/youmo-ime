@@ -4,17 +4,22 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.inputmethodservice.InputMethodService
+import android.text.InputType
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ViewAnimator
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.test.core.app.ApplicationProvider
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -37,6 +42,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -89,9 +95,9 @@ class PetAboveUatTest {
     private fun theme(attrs: String = ""): Theme =
         RasterPacks.pack("""<pet place="above" size="56dp"$attrs><state name="idle" sheet="pet-idle.png" frames="4" fps="4"/></pet>""", mapOf("pet-idle.png" to sheet()))[0]
 
-    private fun start(theme: Theme = theme()): KeyboardHarness {
+    private fun start(theme: Theme = theme(), inputType: Int = InputType.TYPE_CLASS_TEXT): KeyboardHarness {
         ThemeManager.setNormalModeTheme(theme)
-        return KeyboardHarness(theme = theme).start().also {
+        return KeyboardHarness(theme = theme).start(inputType = inputType).also {
             harness = it
             placed()
         }
@@ -155,6 +161,57 @@ class PetAboveUatTest {
         assertFalse("typing that brushed it: nothing", all)
     }
 
+    // as a key's swipe: what reads the field is not run in a password one
+    @Test
+    @Uat("MN-35")
+    fun aTapSetToCopyCopiesNoPassword() {
+        prefs.set(internal.petActions, PetActionStore.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.Copy).serialize())
+        val clipboard = ApplicationProvider.getApplicationContext<android.content.Context>().getSystemService(ClipboardManager::class.java)
+        fun copied(inputType: Int): String? {
+            clipboard.setPrimaryClip(ClipData.newPlainText("", "-"))
+            start(inputType = inputType)
+            h.field.setText("hello")
+            h.field.selectAll()
+            h.after(1_000)
+            h.touch(pet(), body(), body().copy(ms = 60))
+            h.after(500)
+            harness?.close()
+            harness = null
+            return clipboard.primaryClip?.getItemAt(0)?.text?.toString()
+        }
+        assertEquals("a text field: copied", "hello", copied(InputType.TYPE_CLASS_TEXT))
+        assertEquals("a password: the clipboard as it was", "-", copied(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD))
+    }
+
+    // to a screen reader: its double tap is a tap, a move back forgets the spot; faded, nothing of it is left
+    @Test
+    @Uat("MN-36")
+    fun aScreenReaderTapsAndMovesItBackAndFadedFindsNothing() {
+        prefs.set(internal.petActions, PetActionStore.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.SelectAll).serialize())
+        prefs.set(internal.petSpots, PetSpotStore.parse(PetSpotStore.HEADER).with(PetSpotStore.Where(landscape = false, floating = false), PetPlacement.Spot(0.0, 0.5)).serialize())
+        start()
+        h.field.setText("hello")
+        h.field.setSelection(5)
+        val ctx = h.service
+        val node = pet().createAccessibilityNodeInfo()
+        assertEquals(ctx.getString(R.string.pet_name), pet().contentDescription?.toString())
+        assertTrue(pet().performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null))
+        h.after(500)
+        assertEquals("selected all", 0 to 5, h.field.selectionStart to h.field.selectionEnd)
+        val back = node.actionList.first { it.label?.toString() == ctx.getString(R.string.pet_move_reset) }
+        assertTrue(pet().performAccessibilityAction(back.id, null))
+        placed()
+        assertTrue(internal.petSpots.getValue(), PetSpotStore.parse(internal.petSpots.getValue()).isEmpty)
+        assertEquals("where the theme puts it", h.box(h.board).right, petBox().right)
+        val box = petBox()
+        h.inputView.abovePet!!.cursorAt(box.exactCenterX(), box.top + 10f, box.top + 60f)
+        h.after(500)
+        val faded = pet().createAccessibilityNodeInfo()
+        assertNull(pet().contentDescription)
+        assertFalse("no click of its own", faded.actionList.any { it.id == AccessibilityNodeInfo.ACTION_CLICK && it.label != null })
+        assertTrue("no moves", faded.actionList.none { it.label?.toString() == ctx.getString(R.string.pet_move_reset) })
+    }
+
     @Test
     @Uat("MN-36")
     fun heldItIsDraggedAndStaysWhereLetGo() {
@@ -162,11 +219,15 @@ class PetAboveUatTest {
         val keys = h.box(h.board)
         val long = ViewConfiguration.getLongPressTimeout().toLong()
         val was = petBox()
+        assertTrue("its body where it stands", region().touchableRegion.contains(was.centerX(), was.top + was.height() * 3 / 4))
         val body = Rect(was.left, was.centerY() + 4, was.right, was.bottom)
         h.drag(body, body.exactCenterX() - 2000, body.exactCenterY() - 200 * dp, holdMs = long + 100)
         placed()
         val box = petBox()
         assertEquals("snapped to the left edge", keys.left, box.left)
+        val insets = region()
+        assertTrue("its body where let go", insets.touchableRegion.contains(box.centerX(), box.top + box.height() * 3 / 4))
+        assertFalse("where it stood, the app's", insets.touchableRegion.contains(was.centerX(), was.top + was.height() * 3 / 4))
         assertTrue("up over the app", box.bottom < h.box(h.keyboard).top - 100 * dp)
         assertTrue(internal.petSpots.getValue(), internal.petSpots.getValue().startsWith("@1\nport-docked\t0.0\t"))
         h.capture("PetAboveUatTest/dragged", h.inputView)
@@ -257,6 +318,26 @@ class PetAboveUatTest {
             val end = (v.layoutParams as ViewGroup.MarginLayoutParams).marginEnd
             assertTrue("$v ends $end short of the bar's end, before the pet $box", h.box(row).right - end <= box.left)
         }
+    }
+
+    // the theme sinks it at the start: the words and the idle bar's middle begin past it, as they end before it at the end
+    @Test
+    @Uat("MN-39")
+    fun sunkIntoTheBarsStartTheWordsAndTheIdleMiddleBeginPastIt() {
+        start(theme(""" align="top-start" offset-x="16dp" offset-y="24dp""""))
+        val box = petBox()
+        assertEquals("sunk 24dp", h.box(h.keyboard).top + (24 * dp).roundToInt(), box.bottom)
+        assertTrue("at the start: $box", box.right < h.box(h.board).centerX())
+        val middle = KeyboardHarness.all(h.inputView.kawaiiBar.view).filterIsInstance<ViewAnimator>().filter { it !== h.inputView.kawaiiBar.view && it.isShown }.toList()
+        assertTrue("the idle bar's middle", middle.isNotEmpty())
+        for (v in middle) assertTrue("the middle ${h.box(v)} begins past the pet $box", h.box(v).left >= box.right)
+        h.api.candidates = Array(30) { CandidateWord("", "字$it", "") }
+        h.emit(HostEvent.Candidates(30, h.api.candidates.toList()))
+        h.idle()
+        placed()
+        val words = h.box(h.inputView.findViewById<View>(R.id.candidate_view))
+        assertTrue("the words $words begin past the pet $box", words.left >= box.right)
+        assertEquals("the pet where it was", box, petBox())
     }
 
     private fun hide(): View = h.inputView.kawaiiBar.shownButton(ToolbarButton.Hide)!!

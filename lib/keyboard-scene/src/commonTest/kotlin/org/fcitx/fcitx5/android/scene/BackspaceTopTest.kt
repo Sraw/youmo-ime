@@ -10,13 +10,14 @@ import kotlin.test.assertEquals
 // 展开候选's ⌫ goes where the keyboard it opens over has its own
 class BackspaceTopTest {
     // the boards 展开候选 opens over (the symbols' panel has no ⌄)
-    private val typing = listOf("qwerty", "nine", "k14", "k18", "zhuyin", "zhuyin-nine", "number")
+    private val typing = listOf("qwerty", "nine", "k14", "k18", "luan17", "zhuyin", "zhuyin-nine", "stroke", "number")
 
     @Test
-    fun theBoardsOfBackspaceOnTopAreTheNineKeysAndTheNumbersInEveryForm() {
+    @Uat("KB-132", "KB-137")
+    fun theBoardsOfBackspaceOnTopAreTheNineKeysTheStrokesAndTheNumbersInEveryForm() {
         for ((name, form) in Forms.all) {
             val top = typing.filter { b -> Forms.scene(b, Forms.env(b, form)).backspaceOnTop }
-            assertEquals(listOf("nine", "zhuyin-nine", "number"), top, name)
+            assertEquals(listOf("nine", "zhuyin-nine", "stroke", "number"), top, name)
         }
     }
 
@@ -26,6 +27,7 @@ class BackspaceTopTest {
     }
 
     @Test
+    @Uat("KB-132")
     fun theColumnHasBackspaceFirstOverSuchABoardTheOthersInTheirOrderBelow() {
         for ((name, form) in Forms.all) {
             val order = { top: Boolean ->
