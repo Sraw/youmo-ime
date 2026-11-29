@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.engine.session
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.data.pinyinDataOf
 import org.fcitx.fcitx5.android.engine.learn.ImportedWords
 import org.fcitx.fcitx5.android.engine.learn.Kinds
@@ -96,11 +97,21 @@ class PinyinSessionLongTest {
     }
 
     @Test
-    fun fourCharactersAreNoSentence() {
-        val four = entry("苍茫的天", "cang mang de tian")
-        val s = session(added(four))
-        assertFalse(four.text in s.page("cangmangde"))
-    }
+    fun whetherAnEntryAddedByHandIsOffered() = assertRows(
+        "four characters are no sentence" to {
+            val four = entry("苍茫的天", "cang mang de tian")
+            assertFalse(four.text in session(added(four)).page("cangmangde"))
+        },
+        "a dictionary word added by hand is the user's" to {
+            val base = entry("苍茫的天地之间", "cang mang de tian di zhi jian")
+            assertEquals(base.text, session(added(base)).page("cangmangde")[1])
+        },
+        "not where glided" to {
+            val s = session(added(song))
+            "cangmangde".forEach { s.apply(Key(it, glided = true)) }
+            assertFalse(song.text in s.candidates(0, 20).map { it.text })
+        },
+    )
 
     @Test
     fun fuzzyAsSetButNoSlippedKey() {
@@ -234,12 +245,6 @@ class PinyinSessionLongTest {
     }
 
     @Test
-    fun aDictionaryWordAddedByHandIsTheUsers() {
-        val base = entry("苍茫的天地之间", "cang mang de tian di zhi jian")
-        assertEquals(base.text, session(added(base)).page("cangmangde")[1])
-    }
-
-    @Test
     fun onShuangpinTheNineKeysAndTheFourteen() {
         // 自然码: cang ch, mang mh, de de, tian tm
         assertEquals(song.text, session(added(song), ShuangpinSegmenter(ShuangpinScheme.ZIRANMA), spell = true, kind = Kinds.shuangpin("Ziranma")).page("chmhde")[1])
@@ -264,13 +269,6 @@ class PinyinSessionLongTest {
         val learner = added(song).also { it.model.attachImports(ImportedWords().import("苍茫的天空飘着云" to "cang mang de tian kong piao zhe yun")) }
         val imports = session(learner, T9Segmenter(abbreviations = false, letters = ZhuyinKeys.DACHEN), spell = true, kind = Kinds.ZHUYIN_DACHEN)
         assertEquals(listOf(song.text, "苍茫的天空飘着云"), imports.page(codes("ㄘㄤㄇㄤㄉㄜ")).subList(1, 3))
-    }
-
-    @Test
-    fun notWhereGlided() {
-        val s = session(added(song))
-        "cangmangde".forEach { s.apply(Key(it, glided = true)) }
-        assertFalse(song.text in s.candidates(0, 20).map { it.text })
     }
 
     @Test

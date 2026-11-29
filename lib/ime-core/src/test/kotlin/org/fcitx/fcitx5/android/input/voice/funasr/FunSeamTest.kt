@@ -12,7 +12,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** fun-test1-issues.md §6.5: a block after a short pause recognized with the untyped end of the one before. */
+/** A block after a short pause recognized with the untyped end of the one before. */
 class FunSeamTest {
     // the first block recognized whole after its part's end, the whole line learnt from it as the plan is costed
     private val wholeAfter = FunConfig(wholeAtPartEnd = false)
@@ -115,7 +115,7 @@ class FunSeamTest {
         sim.silence(1.5).speech(6.0).run()
         val first = sim.kinds('S').first()
         assertEquals(0, first.from)
-        assertTrue(!first.done)
+        assertFalse(first.done)
         // cut short by the third block's ticks, then the second alone before the release, not a seam again
         assertTrue(sim.kinds('t').any { it.at > first.at && it.at < first.at + first.ms })
         assertEquals(1, sim.kinds('S').count { it.n == first.n })
@@ -194,7 +194,7 @@ class FunSeamTest {
 
     @Test
     fun `typed with an end held, the text and what is typed of it are as before seams`() {
-        // §6.5 4: tapping the microphone types only VoiceLive's settled part, which ended at the same clause
+        // tapping the microphone types only VoiceLive's settled part, which ended at the same clause
         val old = VoiceLive().closed("今天天气不错，我们去。")
         val now = VoiceLive().run {
             closed("今天天气不错，", held = true)

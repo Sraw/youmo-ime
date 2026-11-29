@@ -221,14 +221,18 @@ class StrokeWords(
         val ids = if (few != null) b.byFirst else b.ids
         val most = if (few == null && parts.any { it.isEmpty() || it[0] == StrokeKeys.WILDCARD }) MAX_LOOKED_ANY else MAX_LOOKED
         return sequence {
-            val queue = PriorityQueue<IntArray>(compareByDescending { score(ids[it[0]]) })
-            for (r in ranges) if (r.first <= r.last) queue += intArrayOf(r.first, r.last)
+            // a cursor is its place, its last and its word's score's bits: compared unboxed, the score worked out once a place
+            val queue = PriorityQueue(Comparator<IntArray> { a, b -> Float.fromBits(b[2]).compareTo(Float.fromBits(a[2])) })
+            for (r in ranges) if (r.first <= r.last) queue += intArrayOf(r.first, r.last, score(ids[r.first]).toRawBits())
             val seen = HashSet<Int>()
             var looked = 0
             while (queue.isNotEmpty() && looked < most) {
                 val cursor = queue.poll()
                 val word = ids[cursor[0]]
-                if (++cursor[0] <= cursor[1]) queue += cursor
+                if (++cursor[0] <= cursor[1]) {
+                    cursor[2] = score(ids[cursor[0]]).toRawBits()
+                    queue += cursor
+                }
                 looked++
                 if (matches(word, parts) && seen.add(word)) yield(text(word))
             }

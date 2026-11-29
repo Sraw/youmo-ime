@@ -60,6 +60,17 @@ std::vector<llama_token> hot_fit(std::vector<std::string> words, int max, Tokeni
 }
 /* The tokens the hotwords' list may take: the context less what else the call holds (the list's framing too), 0 to max. */
 int hot_room(int n_ctx, int used, int max);
+/* What a call holds of the context after its prompt: the audio, the suffix with the prefix (n_forced), the draft tokens
+   in flight (k, no more than the draft has), lim generated and 2 to spare. */
+int call_tokens(int n_audio, int n_forced, int k, int n_draft, int lim);
+/* What generation may write once the prompt and the audio (n_past) and the forced tokens are in the context. */
+int gen_room(int n_ctx, int n_past, int n_forced, int k, int n_draft);
+/* How many of a seam's prefix tokens, its first, to leave out so that the suffix with the rest and the draft are one
+   batch and the context holds them after the fixed prompt (n_prompt) with lim generated: 0 to n_prefix. */
+int prefix_over(int n_ctx, int n_batch, int n_prompt, int n_audio, int n_suffix, int n_prefix, int k, int n_draft, int lim);
+/* over, past the tokens of piece(i) (i < n) that go on with a character the left-out ones began: what is left starts on
+   a whole one, as a byte-level token may hold only part of it. 0 stays 0. */
+int char_over(int over, int n, const std::function<std::string(int)> &piece);
 /* The tokens a banned phrase may start with: its first alone and after a space (BPE spells 「 damn」 apart from
    「damn」, and the model writes either), each once. */
 template <class Tokenize>

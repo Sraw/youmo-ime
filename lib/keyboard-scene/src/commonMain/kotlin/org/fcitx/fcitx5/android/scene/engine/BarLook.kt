@@ -19,8 +19,8 @@ import kotlin.math.roundToInt
 
 /**
  * The candidate bar and the expanded candidates as the theme has them: the app's views draw them, so the engine works out
- * only what they look like. What a theme does not set is what the app drew before (theme 3.0's colours), but for the
- * first candidate's block ([firstFill]), the one space commits.
+ * only what they look like. What a theme does not set is what the app drew before (theme 3.0's colours); with [of]'s
+ * block on (首选加底色), the first candidate, the one space commits, has a block ([blocked]) where the theme gives it no fill.
  */
 data class BarLook(
     val base: Base?,
@@ -71,8 +71,10 @@ data class BarLook(
             val radius = (v["radius"] as? Value.OfRadius)?.radius ?: SQUARE
             val inset = (v["inset"] as? Value.OfInset)?.inset ?: NO_INSET
             val base = base(c.of(BAR)["fill"], theme)
-            // a transparent or translucent bar: the keyboard's fill shows through (a picture's taken as its colour)
-            val ground = solid(c.of(KEYBOARD)["fill"], theme, null) ?: variable(theme, BACKGROUND)
+            // a transparent or translucent bar: the keyboard's fill shows through (a picture's taken as its colour); a
+            // translucent fill or background is taken over white or black, as the ratios are only of opaque colours
+            val under = over(variable(theme, BACKGROUND), if (theme.dark) BLACK else WHITE)
+            val ground = solid(c.of(KEYBOARD)["fill"], theme, null)?.let { over(it, under) } ?: under
             val behind = when (base) {
                 is Base.Solid -> over(base.color, ground)
                 is Base.Picture -> over(base.fallback, ground)
@@ -224,6 +226,8 @@ data class BarLook(
         private val LIGHTER = listOf(1.0, 0.8, 0.6)
         private const val BYTE = 255.0
         private const val OPAQUE = 255
+        private val WHITE = Argb.of(OPAQUE, OPAQUE, OPAQUE, OPAQUE)
+        private val BLACK = Argb.of(OPAQUE, 0, 0, 0)
         private const val FLARE = 0.05
         private const val SRGB_KNEE = 0.04045
         private const val SRGB_SLOPE = 12.92

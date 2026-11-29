@@ -392,8 +392,8 @@
 ### SP-70 [P1] 双拼里直接打英文词
 - **前提**：B0-双拼（自然码），**通用输入** 里 **中英混输** 开着（默认）。
 - **操作**：点 w o d e i p h o n e，看候选和编码行，点首选；清空后点 i p h o n e。
-- **预期**：首选「我的iPhone」，编码行是 `wo de iphone`（英文那段是它的小写字母），点了框里是「我的iPhone」；单打 iphone 时候选里有「iPhone」。小鹤、微软全键盘也一样；18 键、14 键（微软没有）、九键上首选是某个中文接「iPhone」（一个键两个字母，中文那段可能读成别的，如小鹤 14 键），「我的iPhone」在候选里，由 JVM 断言。首道在 18 键、九键上换成「我们的iPhone」（sh 在 E、ao 在 D、ei 在 M，「我的」的键在 18 键上也读「是的」「说的」，九键上也读「先生」「做到」，句子候选都让它们占了）；乱序17 只有它自己的 17 键，打的是全键盘的字母，同全键盘。
-- **JVM**：`ShuangpinLatinUatTest.chineseAndEnglishMixedInEverySchemeOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据，每个方案 × 全键盘、18 键、14 键、九键，乱序17 只有全键盘）、`ShuangpinSessionLatinTest`（ime-core：英文词的字母也读成双拼时常用的在前、另一个仍在候选里，英文里学到的词也打得出）、`LatinSyncTest.aWordEnglishLearnedIsTypedInShuangpinWithNoKeyOfFullPinyins`（ime-core：只打双拼、没按过全拼时，英文里添加的词在全键盘、18 键、九键上也打得出）；设备上照跑。
+- **预期**：首选「我的iPhone」，编码行是 `wo de iphone`（英文那段是它的小写字母），点了框里是「我的iPhone」；单打 iphone 时候选里有「iPhone」。小鹤、微软全键盘也一样；18 键、14 键（微软没有）、九键上首选是某个中文接「iPhone」（一个键两个字母，中文那段可能读成别的，如小鹤 14 键），「我的iPhone」在候选里，由 JVM 断言。首道在 18 键、九键上换成「我们的iPhone」（sh 在 E、ao 在 D、ei 在 M，「我的」的键在 18 键上也读「是的」「说的」，九键上也读「先生」「做到」，句子候选都让它们占了）；乱序17 的屏幕键盘上只有声母的字母键，没有 a e i o u，iPhone 打不出来，不在屏幕上检查；在实体键盘上打 w o d e i p h o n e 同全键盘（由 JVM 断言）。
+- **JVM**：`ShuangpinLatinUatTest.chineseAndEnglishMixedInEverySchemeOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据，每个方案 × 全键盘、18 键、14 键、九键，乱序17 只有实体键盘）、`ShuangpinSessionLatinTest`（ime-core：英文词的字母也读成双拼时常用的在前、另一个仍在候选里，英文里学到的词也打得出）、`LatinSyncTest.aWordEnglishLearnedIsTypedInShuangpinWithNoKeyOfFullPinyins`（ime-core：只打双拼、没按过全拼时，英文里添加的词在全键盘、18 键、九键上也打得出）；设备上照跑。
 
 ### SP-71 [P1] 双拼里英文词按回车上屏小写字母，其余照编码行
 - **前提**：B0-18键（自然码 18 键）。
@@ -405,7 +405,7 @@
 - **前提**：B0-双拼。
 - **操作**：**通用输入** 里关掉 **中英混输**，点 i p h o n e；再打开，打「我们今天去吃饭」的双拼。
 - **预期**：关着时候选里没有「iPhone」；开着时整句首选和关着时一样（不被英文词挤掉）。
-- **JVM**：`ShuangpinLatinUatTest.offReadsNoneAndOnLeavesChineseAlone`（:lib:ime-eval:uatTest，真数据，每个方案 × 全键盘、18 键、14 键、九键，乱序17 只有全键盘）；设备上不跑。
+- **JVM**：`ShuangpinLatinUatTest.offReadsNoneAndOnLeavesChineseAlone`（:lib:ime-eval:uatTest，真数据，每个方案 × 全键盘、18 键、14 键、九键，乱序17 只有实体键盘）；设备上不跑。
 
 ### SP-73 [P1] 九键双拼也有中英混输，跟着通用输入的开关
 - **前提**：B0-九键双拼，**通用输入** 里 **中英混输** 开着（默认）。

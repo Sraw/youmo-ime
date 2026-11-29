@@ -205,8 +205,8 @@ class SwipeSlots private constructor(
         private fun text(stored: String, variables: Boolean): SwipeSlot? =
             KeyShortcut.clip(KeyShortcuts.unescape(stored), KeyShortcut.MAX_TEXT).takeIf { it.isNotEmpty() }?.let { SwipeSlot.Text(it, variables) }
 
-        /** A label is kept on a text, or on a command drawn as text, alone. */
-        private fun looked(table: MutableMap<String, SwipeSlot>, asText: Set<String>, labels: Map<String, String>) {
+        /** The .look and .label lines onto their slots: a label is kept on a text, or on a command drawn as text, alone. */
+        private fun applyLooksAndLabels(table: MutableMap<String, SwipeSlot>, asText: Set<String>, labels: Map<String, String>) {
             for (name in asText) (table[name] as? SwipeSlot.Command)?.let { table[name] = it.copy(asText = true, label = labels[name]) }
             for ((name, label) in labels) (table[name] as? SwipeSlot.Text)?.let { table[name] = it.copy(label = label) }
         }
@@ -235,7 +235,7 @@ class SwipeSlots private constructor(
                 }
             }
             // before the preset is dropped: a preset's command drawn as text is a setting
-            looked(table, asText, labels)
+            applyLooksAndLabels(table, asText, labels)
             // a line at its preset (a backup edited by hand) is no setting
             val clean = table.filter { (name, slot) ->
                 slot != SwipeSlotPreset.of(name.substringBeforeLast('.'), name.endsWith(UP), orientation)
@@ -261,8 +261,11 @@ object KeyMarkText {
         }
     }.joinToString("")
 
+    /** Whitespace runs as one space, trimmed: a label as every reader shows it, the key's face and the summary alike. */
+    fun line(text: String): String = text.replace(SPACES, " ").trim()
+
     fun of(text: String): String {
-        val line = text.replace(SPACES, " ").trim().ifEmpty { signs(text) }
+        val line = line(text).ifEmpty { signs(text) }
         val bounds = BreakIterator.getCharacterInstance().apply { setText(line) }
         var end = 0
         repeat(SHOWN) {

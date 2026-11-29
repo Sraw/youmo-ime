@@ -69,6 +69,7 @@ class VoicePolishRepeatTest {
                 assertEquals("我买了3个。我买了3个。", said("我买了3个。我买了3个。"))
                 assertEquals("打开WiFi。打开WiFi。", said("打开WiFi。打开WiFi。"))
             },
+            "with a character of Extension A in it: kept" to { assertEquals("我叫王㛃。我叫王㛃。", said("我叫王㛃。我叫王㛃。")) },
             "late in a long talk: kept" to { assertEquals("$longTalk。明天早上记得带伞。明天早上记得带伞。", said("$longTalk。明天早上记得带伞。明天早上记得带伞。")) },
             "after a block's pause (a seam's mark): both kept" to {
                 assertEquals("发微信给我发微信给我。", said("发微信给我${VoiceMarks.SEAM}发微信给我。"))
@@ -94,8 +95,7 @@ class VoicePolishRepeatTest {
             "the first one deleted instead: both kept" to { assertEquals("发微信给我发微信给我", segments("发微信给我", "发微信给我", second = false)) },
             "after a third: both kept" to { assertEquals("好的好的我知道了", segments("好的", "好的", "我知道了")) },
             "a character of the second deleted: kept" to {
-                val xin = VoicePolishStream.Tagger { w -> VoicePolishStream.Labels(IntArray(w.size) { if (it == 7) VoicePolishTags.DEL else 0 }, IntArray(w.size)) }
-                val live = VoiceLive(VoicePolishStream(tags, xin))
+                val live = VoiceLive(VoicePolishStream(tags, deleting(7)))
                 live.closed("发微信给我")
                 live.closed("发微信给我")
                 assertEquals("发微信给我发微信给我", live.finished())
@@ -144,7 +144,7 @@ class VoicePolishRepeatTest {
             "Fun, a stop each tick" to { _ -> "。" },
             "Fun, a comma or a stop" to { k -> if (k % 2 == 0) "，" else "。" },
         )
-        val rows = listOf("明天早上记得带上雨伞出门", "今天下午我们去公园散步然后回家吃晚饭做菜").flatMap { s ->
+        val rows = listOf("明天早上记得带上雨伞出门", "今天下午我们去公园散步然后回家吃晚饭做菜", longTalk.take(VoicePolishTags.SENTENCE_LONGEST)).flatMap { s ->
             listOf(true, false).flatMap { second ->
                 listOf("whole", "as it is said").flatMap { whole ->
                     ticks.map { (how, tick) -> Triple(whole, how, tick) }
@@ -159,17 +159,19 @@ class VoicePolishRepeatTest {
         }
         // longer than the hold: the stutter rules alone, as with no ends, the tagger deleting all after the sentence's
         // last character as it sees no two whole copies in one window
-        val long = longTalk.take(39)
-        val after = VoicePolishStream.Tagger { w ->
-            val j = (0 until w.size - 1).firstOrNull { w[it] == long.last().code }
-            VoicePolishStream.Labels(IntArray(w.size) { if (j != null && it > j) VoicePolishTags.DEL else 0 }, IntArray(w.size))
+        val longRows = listOf(VoicePolishTags.SENTENCE_LONGEST + 1, 39).map { n ->
+            val long = longTalk.take(n)
+            val after = VoicePolishStream.Tagger { w ->
+                val j = (0 until w.size - 1).firstOrNull { w[it] == long.last().code }
+                VoicePolishStream.Labels(IntArray(w.size) { if (j != null && it > j) VoicePolishTags.DEL else 0 }, IntArray(w.size))
+            }
+            "$n characters, the copy deleted: as with no ends" to {
+                val stream = VoicePolishStream(tags, after)
+                for (k in 1..long.length) stream.update(long.take(k))
+                for (k in 1..long.length) stream.update(long + long.take(k))
+                assertEquals(stream.finish(long + long), spoken(long, after, null).first)
+            }
         }
-        val longRows = listOf("39 characters, the copy deleted: as with no ends" to {
-            val stream = VoicePolishStream(tags, after)
-            for (k in 1..long.length) stream.update(long.take(k))
-            for (k in 1..long.length) stream.update(long + long.take(k))
-            assertEquals(stream.finish(long + long), spoken(long, after, null).first)
-        })
         assertRows(*(rows + longRows).toTypedArray())
     }
 }

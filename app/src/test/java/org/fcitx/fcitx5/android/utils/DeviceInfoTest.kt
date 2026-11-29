@@ -68,6 +68,8 @@ class DeviceInfoTest {
             "processor\t: 1\nFeatures\t: fp\n"
         assertEquals("asimddp,fphp,asimdhp,i8mm,bf16,sve,sve2", DeviceInfo.hwcaps(gen3))
         assertEquals("unknown", DeviceInfo.hwcaps("processor\t: 0\n"))
+        // a Cortex-A53's: none of them
+        assertEquals("none", DeviceInfo.hwcaps("processor\t: 0\nFeatures\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 cpuid\n"))
     }
 
     @Test

@@ -9,10 +9,12 @@ import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield.Ink
 import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield.Mark
 import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield.Member
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks.Slot
+import org.fcitx.fcitx5.android.scene.skin.assertRows
 import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -461,27 +463,41 @@ class KeyMarkYieldTest {
         assertNull(b.keys[1].marks[1], "what still meets left out")
     }
 
-    // a set way's name lets the built-in symbol go, then is itself left out by the glyph: the symbol comes back
+    // a wide bottom mark the glyph meets whatever shrinks, and a small one beside it let go for it: drawn, per mark
+    private class LetGo(val why: String, val marks: List<Mark>, val drawn: List<Boolean>)
+
     @Test
-    fun aSymbolLetGoForAMarkLeftOutComesBack() {
-        val glyph = Ink(10.0, 10.0, 30.0, 30.0)
-        val symbol = Mark(Ink(25.0, 32.0, 35.0, 39.0), Slot.BottomRight, KeyMarkYield.DROP_SYMBOL)
-        val name = Mark(Ink(5.0, 25.0, 35.0, 39.0), Slot.Bottom, KeyMarkYield.DROP_SHORTCUT, user = true)
-        val room = Ink(0.0, 0.0, 40.0, 40.0)
-        val b = KeyMarkYield.board(listOf(Member(glyph, 20.0, 20.0, listOf(symbol, name), room, moves = false)), 1.0)
-        assertNull(b.keys[0].marks[1], "the name meets the glyph whatever shrinks")
-        assertNotNull(b.keys[0].marks[0], "the symbol it let go fits the glyph alone")
+    fun aMarkLetGoComesBackOnlyForAMarkOfTheUsersLeftOut() = assertRows(
+        listOf(
+            LetGo(
+                "a set way's name lets the built-in symbol go, then is itself left out by the glyph: the symbol comes back",
+                listOf(
+                    Mark(Ink(25.0, 32.0, 35.0, 39.0), Slot.BottomRight, KeyMarkYield.DROP_SYMBOL),
+                    Mark(Ink(5.0, 25.0, 35.0, 39.0), Slot.Bottom, KeyMarkYield.DROP_SHORTCUT, user = true),
+                ),
+                listOf(true, false),
+            ),
+            LetGo(
+                "the same with no mark of the user's: what gave way stays out, as built-in marks always did",
+                listOf(
+                    Mark(Ink(5.0, 25.0, 35.0, 39.0), Slot.Bottom, KeyMarkYield.DROP_SYMBOL),
+                    Mark(Ink(25.0, 32.0, 35.0, 39.0), Slot.BottomRight, KeyMarkYield.DROP_SHORTCUT),
+                ),
+                listOf(false, false),
+            ),
+        ),
+        LetGo::why,
+    ) { row ->
+        val key = Member(Ink(10.0, 10.0, 30.0, 30.0), 20.0, 20.0, row.marks, Ink(0.0, 0.0, 40.0, 40.0), moves = false)
+        assertEquals(row.drawn, KeyMarkYield.board(listOf(key), 1.0).keys[0].marks.map { it != null })
     }
 
-    // the same with no mark of the user's: what gave way stays out, as built-in marks always did
+    // the settled marks are by the key's marks' places: a size of 0 would drop one and shift the rest
     @Test
-    fun aBuiltInMarkLetGoForAnotherStaysOut() {
-        val glyph = Ink(10.0, 10.0, 30.0, 30.0)
-        val symbol = Mark(Ink(5.0, 25.0, 35.0, 39.0), Slot.Bottom, KeyMarkYield.DROP_SYMBOL)
-        val shortcut = Mark(Ink(25.0, 32.0, 35.0, 39.0), Slot.BottomRight, KeyMarkYield.DROP_SHORTCUT)
-        val room = Ink(0.0, 0.0, 40.0, 40.0)
-        val b = KeyMarkYield.board(listOf(Member(glyph, 20.0, 20.0, listOf(symbol, shortcut), room, moves = false)), 1.0)
-        assertEquals(listOf<Ink?>(null, null), b.keys[0].marks)
+    fun aBoardNeverSizesAMarkNothing() {
+        val key = Member(Ink(10.0, 10.0, 30.0, 30.0), 20.0, 20.0, listOf(Mark(Ink(25.0, 32.0, 35.0, 39.0), Slot.BottomRight, KeyMarkYield.DROP_SYMBOL)), Ink(0.0, 0.0, 40.0, 40.0), moves = false)
+        assertFailsWith<IllegalArgumentException> { KeyMarkYield.board(listOf(key), 1.0, minMark = 0.0) }
+        assertNotNull(KeyMarkYield.board(listOf(key), 1.0, minMark = 0.01).keys[0].marks[0], "clear of the glyph: drawn")
     }
 
     // a glyph a theme moves after the board is settled (SceneBuilder: within) lets back what gave way, as the board does

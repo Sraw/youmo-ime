@@ -32,6 +32,16 @@ sealed class PackStatus {
     class Damaged(val manifest: PackManifest) : PackStatus()
 }
 
+/** The installed pack's, usable or not; null: none. */
+val PackStatus.manifest: PackManifest?
+    get() = when (this) {
+        PackStatus.Missing -> null
+        is PackStatus.Ready -> manifest
+        is PackStatus.NeedsUpdate -> manifest
+        is PackStatus.NeedsNewerApp -> manifest
+        is PackStatus.Damaged -> manifest
+    }
+
 enum class VerifyDue {
     NONE,
 
@@ -343,13 +353,7 @@ class PackShelf(
         ImportResult.Refused(Refusal.Unreadable(e.message ?: e.javaClass.simpleName))
     }
 
-    fun installed(kind: PackKind): PackManifest? = when (val status = state.getValue(kind).status) {
-        is PackStatus.Ready -> status.manifest
-        is PackStatus.NeedsUpdate -> status.manifest
-        is PackStatus.NeedsNewerApp -> status.manifest
-        is PackStatus.Damaged -> status.manifest
-        PackStatus.Missing -> null
-    }
+    fun installed(kind: PackKind): PackManifest? = state.getValue(kind).status.manifest
 
     /** Only the head read and checked as ours; null where [import] would refuse. [input] is not closed. */
     fun manifestOf(input: InputStream): PackManifest? = try {

@@ -72,15 +72,16 @@ class VoiceHomophones internal constructor(
         // the stretches are looked for across marks, as the prompt was measured with
         val han = draft.filter(::isHan)
         if (han.length < 2) return emptyList()
-        val toneless = han.map { c -> chars(c)?.mapTo(HashSet()) { it / 8 } ?: emptySet() }
+        val toneless = han.map { c -> chars(c)?.mapTo(HashSet()) { it / TONE_STRIDE } ?: emptySet() }
         val blurred = toneless.map { set -> set.flatMapTo(HashSet()) { blurs(it) } }
         // by word, 0 read alike, 1 with the sounds blurred; only words whose first sound is there are read
         val hits = HashMap<Int, Int>()
+        val written = HashMap<Int, Boolean>()
         for (start in 0 until han.length - 1) {
             for (first in blurred[start]) {
                 for (i in byFirstSound[first].orEmpty()) {
                     val w = words[i]
-                    if (hits[i] == 0 || start + w.text.length > han.length || w.text in han) continue
+                    if (hits[i] == 0 || start + w.text.length > han.length || written.getOrPut(i) { w.text in han }) continue
                     val sounds = wordSounds[i]
                     if (sounds.indices.all { k -> sounds[k].any { it in toneless[start + k] } }) {
                         hits[i] = 0
@@ -95,7 +96,7 @@ class VoiceHomophones internal constructor(
     }
 
     // each word's readings with tones ignored, and the words by their first's: made once, not on each whole block
-    private val wordSounds: List<List<Set<Int>>> by lazy { words.map { w -> w.readings.map { r -> r.mapTo(HashSet()) { it / 8 } } } }
+    private val wordSounds: List<List<Set<Int>>> by lazy { words.map { w -> w.readings.map { r -> r.mapTo(HashSet()) { it / TONE_STRIDE } } } }
 
     private val byFirstSound: Map<Int, List<Int>> by lazy {
         HashMap<Int, MutableList<Int>>().also { map ->
@@ -283,10 +284,14 @@ class VoiceHomophones internal constructor(
 
         private const val MAX_WORD = 12
 
-        /** A syllable's id and its tone (1–5). */
-        fun reading(syllable: Int, tone: Int): Int = syllable * 8 + tone
+        /** What [reading] multiplies a syllable's id by, for its tone below. */
+        const val TONE_STRIDE = 8
 
-        private fun isHan(c: Char): Boolean = Character.isIdeographic(c.code)
+        /** A syllable's id and its tone (1–5). */
+        fun reading(syllable: Int, tone: Int): Int = syllable * TONE_STRIDE + tone
+
+        // by Char, as the characters' readings are looked up: a word with one beyond the BMP has none and is no candidate
+        internal fun isHan(c: Char): Boolean = Character.isIdeographic(c.code)
 
         /** [words] in Engines.userWords' order; [readingsOf] null: takes no part. */
         fun of(
@@ -322,8 +327,8 @@ class VoiceHomophones internal constructor(
                     val read = dictionary.wordReading(text.substring(from, to)) ?: continue
                     if (read.size != to - from) return false
                     for (k in read.indices) {
-                        val tone = read[k] % 8
-                        val ok = span.word.readings[from + k].any { if (tone == 0) it / 8 == read[k] / 8 else it == read[k] }
+                        val tone = read[k] % TONE_STRIDE
+                        val ok = span.word.readings[from + k].any { if (tone == 0) it / TONE_STRIDE == read[k] / TONE_STRIDE else it == read[k] }
                         if (!ok) return false
                     }
                 }

@@ -172,6 +172,71 @@ class KeyGestureRecognizerSlideOffTest {
         }
     }
 
+    // the first finger's lift leaves the second's slide and steps alone: off the key and back stays no tap,
+    // a step reached a key away still types in the tap's place
+    @Test
+    fun theFirstFingersLiftKeepsTheSecondsState() {
+        fun lift(r: KeyGestureRecognizer, id: Int, x: Float, y: Float = 83f): Boolean {
+            r.liftAt(x, y, id)
+            return r.onUp(1000L + id, longPressTriggered = false, repeatStarted = false, pointerId = id).performClick.also { r.resetForNextTouch() }
+        }
+        val edge = four(cancelDistanceKeys = 0f)
+        edge.onDown(0.2f * 237, 83f, 0)
+        edge.onDown(0.8f * 237, 83f, 1)
+        edge.onMove(1.5f * 237, 83f, longPressTriggered = false, repeatStarted = false, pointerId = 1)
+        edge.onMove(0.8f * 237, 83f, longPressTriggered = false, repeatStarted = false, pointerId = 1)
+        assertTrue("the first, never off the key", lift(edge, 0, 0.2f * 237))
+        assertFalse("the second, slid off and back", lift(edge, 1, 0.8f * 237))
+
+        val far = four()
+        far.onDown(0.2f * 237, 83f, 0)
+        far.onDown(0.8f * 237, 83f, 1)
+        far.onMove(0.8f * 237, 83f - 180, longPressTriggered = false, repeatStarted = false, pointerId = 1)
+        assertFalse(far.tapGone)
+        assertTrue(lift(far, 0, 0.2f * 237))
+        far.onMove(0.8f * 237, 83f - 180, longPressTriggered = false, repeatStarted = false, pointerId = 1)
+        assertEquals("the second's step", -1, far.swipeTotalY)
+        assertFalse("its tap typed by the step", far.tapGone)
+    }
+
+    // the settings are frozen as the first finger comes down: a second finger is judged by the same rule, the
+    // next touch by the new one
+    @Test
+    fun aSecondFingerKeepsTheSettingsTheFirstCameDownWith() {
+        fun lift(r: KeyGestureRecognizer, id: Int, x: Float): Boolean {
+            r.liftAt(x, 83f, id)
+            return r.onUp(1000L + id, longPressTriggered = false, repeatStarted = false, pointerId = id).performClick.also { r.resetForNextTouch() }
+        }
+        val r = four()
+        r.onDown(0.2f * 237, 83f, 0)
+        r.cancelDistanceKeys = 0f
+        r.onDown(0.8f * 237, 83f, 1)
+        r.onMove(1.3f * 237, 83f, longPressTriggered = false, repeatStarted = false, pointerId = 1)
+        assertTrue("off the key, half a key from its down: a tap by the first finger's rule", lift(r, 1, 1.3f * 237))
+        assertTrue(lift(r, 0, 0.2f * 237))
+        r.onDown(0.8f * 237, 83f, 0)
+        r.onMove(1.3f * 237, 83f, longPressTriggered = false, repeatStarted = false, pointerId = 0)
+        assertFalse("the next touch: off the key is no tap", lift(r, 0, 1.3f * 237))
+    }
+
+    // an id down again had its lift lost, and so had every finger of that touch: the shared state is the new touch's
+    @Test
+    fun anIdDownAgainEndsTheTouchWhoseLiftsWereLost() {
+        val r = four()
+        r.onDown(0.2f * 237, 83f, 0)
+        r.onDown(0.8f * 237, 83f, 1)
+        r.onMove(0.8f * 237, 83f - 180, longPressTriggered = false, repeatStarted = false, pointerId = 1)
+        r.markGestureConsumed()
+        assertEquals(-1, r.swipeTotalY)
+        r.onDown(0.5f * 237, 83f, 0)
+        r.liftAt(0.5f * 237, 83f, 0)
+        r.onUp(2000L, longPressTriggered = false, repeatStarted = false, pointerId = 0)
+        r.resetForNextTouch()
+        assertEquals("the lost touch's step", 0, r.swipeTotalY)
+        assertFalse("nor its consumed gesture", r.gestureConsumed)
+        assertTrue("the next tap types", r.tap(118 to 83, 118 to 83))
+    }
+
     // a finger off the key and held is no long press, as before; lifted, it is the key's tap
     @Test
     fun offTheKeyTheLongPressIsCancelledButTheTapStands() {

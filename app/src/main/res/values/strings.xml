@@ -1552,7 +1552,7 @@
     <string name="pack_status_ready_sized">Imported: v%1$d, %2$s</string>
     <string name="pack_replace_engine">Importing the %1$s (%5$s) replaces the %2$s you have (v%3$d, %4$s). Replace it?</string>
     <string name="pack_imported_replacing">%1$s: imported v%2$d in place of the %3$s</string>
-    <string name="pack_kept_installed">%1$s: kept, the %2$s v%3$d not imported</string>
+    <string name="pack_kept_installed">%1$s: kept the pack you have; the %2$s v%3$d was not imported</string>
     <string name="pack_unsupported_cpu">%1$s is the %2$s: this phone\'s processor lacks the instructions it needs (ARMv8.2 dot product and half precision). Nothing was changed.</string>
     <string name="pack_unsupported_memory">%1$s is the %2$s: it needs a phone with 6 GB of memory or more. Nothing was changed.</string>
     <string name="pack_unsupported_runtime">%1$s is the %2$s: this build of the app cannot load its runtime (only the arm64 build has it). Nothing was changed.</string>

@@ -12,10 +12,13 @@ import org.junit.Test
 
 class SlowedRecognizerTest {
 
+    // says what each call took, never sleeping
     private class Inner : FunRecognizer {
         var partEnds = 0
         var aborts = 0
-        override fun tick(audio: FloatArray, from: Int, n: Int, final: Boolean) = FunResult("t", 20, false)
+        var resets = 0
+        var tickMs = 20L
+        override fun tick(audio: FloatArray, from: Int, n: Int, final: Boolean) = FunResult("t", tickMs, false)
         override fun partEnd() {
             partEnds++
         }
@@ -23,7 +26,7 @@ class SlowedRecognizerTest {
         override fun whole(audio: FloatArray, from: Int, n: Int, draft: String?, banned: List<String>, hotwords: List<String>) = FunResult("w", 200, true)
         override fun seam(audio: FloatArray, from: Int, n: Int, prefix: String, draft: String?, banned: List<String>, hotwords: List<String>) =
             FunResult("s", 300, false)
-        var resets = 0
+
         override fun abort() {
             aborts++
         }
@@ -62,7 +65,8 @@ class SlowedRecognizerTest {
         assertNull(slowed.tick(FloatArray(0), 0, 0, false))
         slowed.resetAbort()
         assertEquals(1, inner.resets)
-        // the same one runs again: 20 ms slowed to 2 s
+        // the same one runs again, a call that took no time not slept for
+        inner.tickMs = 0
         assertNotNull(slowed.tick(FloatArray(0), 0, 0, false))
         val quick = SlowedRecognizer(inner, 1.0).whole(FloatArray(0), 0, 0, null, emptyList(), emptyList())!!
         assertEquals(200L, quick.ms)

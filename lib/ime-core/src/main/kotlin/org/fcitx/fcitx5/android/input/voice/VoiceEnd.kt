@@ -60,17 +60,19 @@ object VoiceEnd {
         else -> text
     }
 
-    // a short reply or a number alone is not a sentence: 好的 and 2026, not 好的。 and 2026。
-    private const val UNENDED = "。；"
+    // a short reply or a number alone is not a sentence: 好的 and 2026, not 好的。 and 2026。; OK, not the polish's OK.
+    private const val UNENDED = "。；.;"
     private const val SHORT = 5
-    private const val INNER_STOPS = "。！？；!?"
+    private const val INNER_STOPS = "。！？；!?;"
 
-    /** [text] without the 。 or ； ending it when it is one sentence of [SHORT] characters or fewer, or digits only. */
+    /** [text] without the 。 ； . or ; ending it when it is one sentence of [SHORT] characters or fewer, or digits only. */
     fun unended(text: String): String {
+        // points written as an ellipsis are meant: "OK..."
+        if (text.trimEnd().endsWith("..")) return text
         val end = text.trimEnd { it in UNENDED || it.isWhitespace() }
         if (end.length == text.trimEnd().length) return text
-        // 「好的。我来了。」 is two sentences, not a short reply: its end kept as its inner one is
-        if (end.any { it in INNER_STOPS }) return text
+        // 「好的。我来了。」 is two sentences, not a short reply: its end kept as its inner one is ("U.S." too, not 3.5)
+        if (end.indices.any { end[it] in INNER_STOPS || (end[it] == '.' && !end.decimalPointAt(it)) }) return text
         val said = end.codePoints().filter(Character::isLetterOrDigit).toArray()
         return if (said.size <= SHORT || said.all { it in '0'.code..'9'.code || it in '０'.code..'９'.code }) end else text
     }
@@ -82,6 +84,8 @@ object VoiceEnd {
         while (end.endsInClosing() && !end.endsInEllipsis()) end = end.dropLast(1)
         return if (end.length == text.trimEnd().length) text else end.trimEnd()
     }
+
+    private fun String.decimalPointAt(i: Int) = getOrNull(i - 1)?.isDigit() == true && getOrNull(i + 1)?.isDigit() == true
 
     private fun String.endsInClosing() = isNotEmpty() && last() in CLOSING
     private fun String.endsInEllipsis() = endsWith("..") || endsWith("。。")

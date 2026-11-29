@@ -493,13 +493,13 @@ class VoiceEdits(
 
         private const val MAX_TYPED = 4
 
-        // as VoiceHomophones.reading packs them: a syllable times 8 plus its tone
-        private const val READING_TONES = 8
+        private const val READING_TONES = VoiceHomophones.TONE_STRIDE
 
         // as much as the host reads either side: one that long may be cut short
         private const val READ_CHARS = Action.Context.HOST_CHARS
 
-        private fun han(c: Char) = c in '一'..'鿿'
+        // as the hot words count them, so a word asked about here is one voice can be told of
+        private fun han(c: Char) = VoiceHomophones.isHan(c)
 
         // one a Backspace takes alone: no surrogate, no joiner, selector or mark
         private fun countable(c: Char) = !Character.isSurrogate(c) && Character.getType(c).let {

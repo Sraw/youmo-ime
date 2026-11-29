@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.voice.funasr
 
+import org.fcitx.fcitx5.android.assertRows
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -46,12 +47,13 @@ class FunDictationTest {
         for (i in 0 until 3) assertTrue(ticks.any { it.at in i * third until (i + 1) * third })
         assertTrue(parts.filter { it.to - it.from >= 3 * sim.config.sampleRate }.all { it.ticks > 0 })
         assertTrue(share > 0.5)
+        // the release is planned on the calibration learnt so far, not on what the calls take: a second for its error
         assertTrue(t.releaseMs <= sim.config.releaseBudgetMs + 1000)
     }
 
     @Test
-    fun `a minute at three times a Mac`() = check(3.0)
-
-    @Test
-    fun `a minute at 4_3 times a Mac`() = check(4.3)
+    fun `a minute of dictation on slower phones`() = assertRows(
+        "three times a Mac" to { check(3.0) },
+        "4.3 times a Mac" to { check(4.3) },
+    )
 }

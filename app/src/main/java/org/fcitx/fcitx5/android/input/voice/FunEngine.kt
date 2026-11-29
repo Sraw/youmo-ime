@@ -123,7 +123,6 @@ object FunEngine {
 
     private const val MIN_TOKENS = 4
     private const val TOKENS_PER_S = 8
-    private const val NS_PER_MS = 1_000_000L
 }
 
 /**

@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.input.voice.VoiceListener
 import org.fcitx.fcitx5.android.input.voice.VoiceLive
 import org.fcitx.fcitx5.android.input.voice.VoicePolishStream
 import org.fcitx.fcitx5.android.input.voice.VoiceSession
+import org.fcitx.fcitx5.android.input.voice.VoiceWriting
 import org.fcitx.fcitx5.android.input.voice.funasr.FunNotice
 
 /**
@@ -93,7 +94,7 @@ class FakeRecognizer : VoiceSession.Listening {
 
     fun loading() = events.loading()
 
-    fun loaded() = events.loaded()
+    fun loaded() = events.loaded(VoiceWriting.NONE)
 
     fun silent() = events.silent()
 

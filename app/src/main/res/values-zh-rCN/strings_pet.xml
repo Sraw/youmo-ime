@@ -18,7 +18,7 @@
     <string name="pet_gesture_double">双击</string>
     <string name="pet_gesture_swipe">划一下</string>
     <string name="pet_gesture_none">不做什么</string>
-    <string name="pet_actions_off">只有站在键盘上面的宠物有这些功能：当前主题的宠物不在那里（或在 外观 → 大小 里关掉了）</string>
+    <string name="pet_actions_off">只有站在键盘上面的宠物有这些功能：当前主题的宠物不在那里（或在 外观 → 大小与样式 里关掉了）</string>
     <string name="pet_spots_reset">宠物位置恢复默认</string>
     <string name="pet_spots_reset_summary">忘掉拖过的位置（竖屏、横屏、贴底、悬浮各记一个）</string>
     <string name="pet_spots_reset_done">宠物回到主题定的位置了</string>

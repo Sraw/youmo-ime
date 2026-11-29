@@ -74,7 +74,11 @@ class AssetPacksPluginTest {
     fun aHyphenedIdMakesWordsOfItsTaskAndFieldNames() {
         assertEquals(listOf("packTextPack", "packVoicePack", "packVoiceFunPack"), listOf("text", "voice", "voice-fun").map(AssetPacksPlugin::taskName))
         assertEquals(listOf("PACK_TEXT", "PACK_VOICE", "PACK_VOICE_FUN"), listOf("text", "voice", "voice-fun").map(AssetPacksPlugin::fieldPrefix))
-        // every pack of packs.properties has its three numbers
+    }
+
+    // contract: app/packs.properties, which the build reads each pack's numbers from
+    @Test
+    fun everyPackOfPacksPropertiesHasItsThreeNumbers() {
         val props = java.util.Properties().apply {
             File(System.getProperty("user.dir")).resolve("../../app/packs.properties").canonicalFile.inputStream().use(::load)
         }

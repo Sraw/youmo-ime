@@ -6,11 +6,12 @@
 import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
-import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFile
-import org.gradle.api.tasks.Optional
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -81,16 +82,24 @@ class VoiceFunDataPlugin : Plugin<Project> {
     /** The GGUF files (from [local]) and the tagger (from [tagger]) as [expected] lists them, the VAD and the models' notice. */
     @DisableCachingByDefault(because = "linking is quicker than the cache would be")
     abstract class CopyVoiceFunModels : DefaultTask() {
-        @get:Optional
-        @get:InputDirectory
-        @get:PathSensitive(PathSensitivity.RELATIVE)
+        @get:Internal
         abstract val local: DirectoryProperty
 
         /** VoiceDataPlugin's [VoiceDataPlugin.LOCAL_PROPERTY] directory: the same tagger as the voice pack. */
-        @get:Optional
-        @get:InputDirectory
-        @get:PathSensitive(PathSensitivity.RELATIVE)
+        @get:Internal
         abstract val tagger: DirectoryProperty
+
+        /** What of [local] and [tagger] the pack takes: they hold other quantizations of several GB, which Gradle would otherwise hash. */
+        @get:InputFiles
+        @get:PathSensitive(PathSensitivity.NAME_ONLY)
+        abstract val listed: ConfigurableFileCollection
+
+        init {
+            listed.from(
+                local.map { d -> MODEL_FILES.map { d.file(it) } }.orElse(emptyList()),
+                tagger.map { d -> VoiceDataPlugin.TAGGER_FILES.map { d.file(it) } }.orElse(emptyList()),
+            )
+        }
 
         @get:InputFile
         @get:PathSensitive(PathSensitivity.NAME_ONLY)

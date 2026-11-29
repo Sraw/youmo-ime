@@ -769,7 +769,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
     /**
      * Unlocked: the device-protected copies of [Internal.scrollLists] and [Internal.petSpots] kept as they are changed on
-     * the keyboard, for a restart before the next unlock.
+     * the keyboard, for a restart before the next unlock. [Internal.petActions] needs none: only its settings card
+     * writes it, synced as that page stops or its undo runs.
      */
     fun followKeyboardEditsInDeviceEncryptedStorage() {
         internal.scrollLists.registerOnChangeListener(scrollListsFollowed)

@@ -44,7 +44,7 @@ internal object LongPlacing {
             shown[Candidate(l.entry.text, rest, score, intArrayOf(l.id), intArrayOf(rest))] = Shown(l.entry, tier)
         }
         val (front, after) = shown.keys.partition { shown.getValue(it).tier != null }
-        val first = if (pinFirst) 1 else 0
+        val first = if (pinFirst) minOf(1, list.size) else 0
         val second = minOf(1, list.size).coerceAtLeast(first)
         return list.subList(0, first) + front + list.subList(first, second) + after + list.subList(second, list.size) to shown
     }

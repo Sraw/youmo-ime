@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.scene.keys
 
 import org.fcitx.fcitx5.android.scene.Fixtures.ok
 import org.fcitx.fcitx5.android.scene.Forms
+import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.TEST_DATA
 import org.fcitx.fcitx5.android.scene.engine.MarkContent
 import org.fcitx.fcitx5.android.scene.json.EnvJson
@@ -72,9 +73,24 @@ class DefaultMarksTest {
         val marks = marks("k18")
         val env = EnvJson.read("""{"width": 1080, "height": 700, "density": 2.625, "marks": ${DefaultMarks.json(marks)}}""").ok()
         assertEquals(marks, env.marks.shortcuts)
-        val named = mapOf("full/c:down" to MarkContent.Text("复制", sign = MarkContent.Icon("content-copy")), "full/q:down" to MarkContent.Text("现在…"))
+        val named = mapOf(
+            "full/c:down" to MarkContent.Text("复制", sign = MarkContent.Icon("content-copy")),
+            "full/q:down" to MarkContent.Text("现在…"),
+            // a text slot's alias: a name though it has the plain sign
+            "full/w:down" to MarkContent.Text("我的邮箱", shorter = "邮箱", named = true),
+            "full/e:up" to MarkContent.Text("回复", sign = MarkContent.Icon("reply"), named = false),
+        )
         val read = EnvJson.read("""{"width": 1080, "height": 700, "density": 2.625, "marks": ${DefaultMarks.json(named)}}""").ok()
-        assertEquals(named, read.marks.shortcuts, "a command's name keeps its icon")
+        assertEquals(named, read.marks.shortcuts, "a command's name keeps its icon, an alias its shorter text and that it is a name")
+    }
+
+    // what only a text's mark has, given with no text: the file's mistake, said, not dropped
+    @Test
+    fun aTextsPartsWithNoTextAreRefused() {
+        for (mark in listOf("""{"shorter": "x"}""", """{"sign": "reply"}""", """{"named": true}""", """{"named": false}""", """{"icon": "x", "named": false}""")) {
+            val read = EnvJson.read("""{"width": 1080, "height": 700, "density": 2.625, "marks": {"shortcuts": {"full/q:down": $mark}}}""")
+            assertTrue(read is Parsed.Failed, mark)
+        }
     }
 
     @Test

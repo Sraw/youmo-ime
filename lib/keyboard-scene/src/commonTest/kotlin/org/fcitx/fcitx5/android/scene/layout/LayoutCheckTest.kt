@@ -346,6 +346,13 @@ class LayoutCheckTest {
         assertEquals(4 * 48 * 2.625, scenes.first { it.name == "800dp turned" }.env.height, 1e-9)
         assertEquals(4 * 56 * 2.625, scenes.first { it.name == "600dp" }.env.height, 1e-9)
         assertEquals(4 * 36 * 2.625, scenes.first { it.name == "800dp turned 144dp" }.env.height, 1e-9)
+        assertTrue(scenes.none { it.env.input.underBackspaceOnTop }, "a board of its own: never with backspace-top on")
+        // the side column with backspace-top on in every form it is drawn in, as with it off
+        val side = LayoutCheck.scenes(LayoutReader.layout(testData("expanded-side.xml")).ok(), listOf("pinyin"), emptyList())
+        val on = side.filter { it.env.input.underBackspaceOnTop }
+        assertEquals(side.filter { !it.env.input.underBackspaceOnTop && "field=" !in it.name }.map { "${it.name} backspace-top" }, on.map { it.name })
+        assertTrue(on.any { it.env.compact && it.env.landscape }, "compact and turned")
+        assertEquals(4 * 36 * 2.625, on.first { it.name == "800dp turned 144dp backspace-top" }.env.height, 1e-9)
     }
 
     @Test

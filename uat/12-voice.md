@@ -99,10 +99,10 @@
 - **JVM**：`VoiceUatTest.aWordAddedByHandIsListenedForHardest`（手动加的词进热词、用 ADDED_SCORE（`lib/ime-core` 的确定链）；真的听出来是 `~/voice-eval` 的热词基准（hot.py））；模拟器上（导入了语音包）也跑一遍，看真的识别流（热词/屏蔽词）改了听出的结果。
 
 ### VO-15 [P1] 关于页列出语音模型用到的数据
-- **前提**：B0-设置（导入了语音包），**⋮ → 关于**。
+- **前提**：B0-设置（导入了基础语音包），**⋮ → 关于**。
 - **操作**：点"第三方库许可证"，找 LibriSpeech、语音整理、MagicData-RAMC、RealTalk-CN、CS2W、AliMeeting、FineWeb-2、Chinese ELECTRA。
-- **预期**：列着 LibriSpeech，许可是 CC BY 4.0（CC-BY-4.0），链接到 openslr.org/12；「语音整理（口头禅、标点、数字）：本项目训练的模型……语音包单独授权，仅供非商业使用（CC BY-NC-SA 4.0）；应用的代码仍按它自己的许可（LGPL-2.1-or-later）」许可是 CC-BY-NC-SA-4.0，链接到 creativecommons.org 的 by-nc-sa/4.0；「MagicData-RAMC (Magic Data Technology)」CC-BY-NC-ND-4.0，链接到 openslr.org/123；「RealTalk-CN (BAAI)」CC-BY-NC-SA-4.0，链接到 huggingface.co 的数据集页；「CS2W (…; sentences from MagicData-RAMC)」CC-BY-SA-4.0，链接到 github.com/guozishan/CS2W；「AliMeeting (Alibaba DAMO Academy; Train set's transcripts, polished)」CC-BY-SA-4.0，链接到 openslr.org/119；「……和语音整理的合成口语用的网页文本：FineWeb-2」ODC-By-1.0，链接到 huggingface.co 的 fineweb-2；Chinese ELECTRA 是 Apache-2.0。没导入语音包时也列着（许可跟着应用，不看有没有包）。
-- **JVM**：`LicensePageUatTest.theVoiceModelsDataIsCredited`（八行的许可和点开的链接）；设备上不跑。
+- **预期**：列着 LibriSpeech，许可是 CC BY 4.0（CC-BY-4.0），链接到 openslr.org/12；「语音整理（口头禅、标点、数字）：本项目训练的模型……语音包单独授权，仅供非商业使用（CC BY-NC-SA 4.0）；应用的代码仍按它自己的许可（LGPL-2.1-or-later）」许可是 CC-BY-NC-SA-4.0，链接到 creativecommons.org 的 by-nc-sa/4.0；「MagicData-RAMC (Magic Data Technology)」CC-BY-NC-ND-4.0，链接到 openslr.org/123；「RealTalk-CN (BAAI)」CC-BY-NC-SA-4.0，链接到 huggingface.co 的数据集页；「CS2W (…; sentences from MagicData-RAMC)」CC-BY-SA-4.0，链接到 github.com/guozishan/CS2W；「AliMeeting (Alibaba DAMO Academy; Train set's transcripts, polished)」CC-BY-SA-4.0，链接到 openslr.org/119；「……和语音整理的合成口语用的网页文本：FineWeb-2」ODC-By-1.0，链接到 huggingface.co 的 fineweb-2；Chinese ELECTRA 是 Apache-2.0。没导入语音包时两种模型的行（X-ASR、LibriSpeech 和增强包的 Fun-ASR-Nano、Qwen3-0.6B）都列着；语音整理和数据的那几行不看装的哪种包、有没有包，一直列着。
+- **JVM**：`LicensePageUatTest.theVoiceModelsDataIsCredited`（八行的许可和点开的链接）、`VoiceEngineSwitchTest.theLicencesNameTheInstalledPacksModelsAndEitherWithoutOne`（模型的行按装的包列：基础包、增强包、没有包各一次；语音整理和 MagicData-RAMC 那一行三种情况下都列着）；设备上不跑。
 
 ### VO-17 [P1] 加了自己的词，平常的话照样听对
 - **前提**：B0-设置（导入了语音包），按 VO-14 加了「澜境花园」。
@@ -232,15 +232,15 @@
 
 ### VO-34 [P0] 没有语音包时麦克风提示导入
 - **前提**：B0，导入了文字包、没导入语音包。
-- **操作**：点工具栏上的麦克风；再长按空格。
-- **预期**：键盘照常能打字。点麦克风时提示「语音输入需要导入语音包：设置 → 资源包」并打开资源包页，不问录音权限；语音包版本太旧时（如装着 0.6.0 测试版 1 的语音包 v1，这一版要 v2）提示「语音输入需要把语音包更新到 v2：设置 → 资源包」并打开资源包页，资源包页写「需要更新到 v2（现在是 v1）」，长按空格同样什么都不做，导入 v2 后恢复；语音包比应用新（格式更新）时提示「语音包 vN 是给更新版应用的：请更新幽默输入法」；语音包已损坏时提示重新导入。长按空格什么都不做（和 0.5.x 文字版一样）：没有提示、不打开页面，松手时照常打一个空格，空格上没有麦克风角标，按住后照样能左右慢拖移动光标。导入语音包后空格上出现麦克风角标，长按就能说话。
-- **JVM**：`PacksUatTest.withoutTheVoicePackTheMicrophoneAsksForItAndTheSpaceDoesNothing`、`aVoicePackForANewerAppAsksForTheAppsUpdate`、`aVoicePackOlderThanTheAppTakesAsksForTheNewOneAndVoiceStaysOff`、`KeyboardUatTest.withoutTheVoicePackTheDefaultHoldLeavesTheSlowDragItsCursor`（`:app:testDebugUnitTest`）。
+- **操作**：点工具栏上的麦克风；再长按空格。装着用不了的语音包时（太旧的 v1、损坏的）各打开一次 **设置 → 按键**，看 **语音识别** 那一行。
+- **预期**：键盘照常能打字。点麦克风时提示「语音输入需要导入语音包：设置 → 资源包」并打开资源包页，不问录音权限；语音包版本太旧时（如装着 0.6.0 测试版 1 的语音包 v1，这一版要 v2）提示「语音输入需要把语音包更新到 v2：设置 → 资源包」并打开资源包页，资源包页写「需要更新到 v2（现在是 v1）」，长按空格同样什么都不做，导入 v2 后恢复；语音包比应用新（格式更新）时提示「语音包 vN 是给更新版应用的：请更新幽默输入法」；语音包已损坏时提示重新导入。长按空格什么都不做（和 0.5.x 文字版一样）：没有提示、不打开页面，松手时照常打一个空格，空格上没有麦克风角标，按住后照样能左右慢拖移动光标。导入语音包后空格上出现麦克风角标，长按就能说话。**按键 → 语音识别** 那一行写包名和资源包卡片上的那句：v1 时是「语音包（基础） · 需要更新到 v2（现在是 v1）」，损坏的 v4 是「语音包（基础） · v4 已损坏，请重新导入」，比应用新的写资源包卡片上那句；都不写「当前：…」，也没有「说话时就出字」这类估计；没导入时是「没有语音包：在「资源包」里导入」。
+- **JVM**：`PacksUatTest.withoutTheVoicePackTheMicrophoneAsksForItAndTheSpaceDoesNothing`、`aVoicePackForANewerAppAsksForTheAppsUpdate`、`aVoicePackOlderThanTheAppTakesAsksForTheNewOneAndVoiceStaysOff`、`KeyboardUatTest.withoutTheVoicePackTheDefaultHoldLeavesTheSlowDragItsCursor`、`VoiceEngineSwitchTest.theKeysPageSaysWhichVoiceAndForTheEnhancedOneHowThisPhoneKeepsUp`（损坏、要更新、要新版应用时语音识别那一行写包名和卡片那句，不写「当前」）（`:app:testDebugUnitTest`）。
 
 ### VO-35 [P1] 句末句号按输入框，语音整理去掉口头禅
 - **前提**：B0-语音（**按键 → 语音句末句号** 是默认的"按输入框"）。
-- **操作**：在测试页的「聊天」框、「搜索」框（单行）、多行的「句子」框里各长按空格说"嗯 我到了"，松开；再说"你到了吗"；在句子框里再说"我已经到公司楼下了"和"二零二六"。把 **语音句末句号** 改成"照说的保留（单行框仍不加）"、再改成"都不加"，在三个框里各说一遍"我到了"。
-- **预期**：口头禅「嗯」不上屏。默认时：聊天框里是「我到了」（句号去掉）、「你到了吗？」（问号保留）；搜索框里句末不带任何标点（「我到了」「你到了吗」）；句子框里长句照说的「我已经到公司楼下了。」，一次只说五个字以内的「我到了」或只有数字的「2026」，句末不加句号（边说边上屏的长段落最后一句短，仍带句号）。"照说的保留（单行框仍不加）"时聊天框、句子框都是「我到了。」（短句也照说的保留），搜索框仍不带标点；"都不加"时三个框都是「我到了」。
-- **JVM**：`VoiceEndTest.aChatLosesItsClosingMarkAQuestionKeepsItsOwn`、`VoiceEndTest.aShortReplyOrANumberAloneEndsWithNoFullStop`（短句和数字只在"按输入框"时不加）、`VoiceEndTest.aLineLosesEveryEndMark`（单行框不管选哪项都去掉句末标点）、`VoiceEndTest.elsewhereTheTextEndsAsSaidUnlessDropped`、`VoiceEndTest.aSearchAnAddressOrOneLineIsALine`、`VoicePolishTest.appliesAsPython`（语音整理去掉口头禅、加标点，和评测脚本逐字一致；`lib/ime-core`）；真机上照"操作"跑一遍（真的模型）。
+- **操作**：在测试页的「聊天」框、「搜索」框（单行）、多行的「句子」框里各长按空格说"嗯 我到了"，松开；再说"你到了吗"；在句子框里再说"我已经到公司楼下了"、"二零二六"和英文的"OK"。把 **语音句末句号** 改成"照说的保留（单行框仍不加）"、再改成"都不加"，在三个框里各说一遍"我到了"，句子框里再说一遍"OK"。
+- **预期**：口头禅「嗯」不上屏。默认时：聊天框里是「我到了」（句号去掉）、「你到了吗？」（问号保留）；搜索框里句末不带任何标点（「我到了」「你到了吗」）；句子框里长句照说的「我已经到公司楼下了。」，一次只说五个字以内的「我到了」或只有数字的「2026」，句末不加句号（边说边上屏的长段落最后一句短，仍带句号）；说的英文短回复也一样，是「OK」，不是「OK.」或「OK。」。"照说的保留（单行框仍不加）"时聊天框、句子框都是「我到了。」（短句也照说的保留），句子框里的 OK 照识别出来的保留（加了句号就是「OK.」），搜索框仍不带标点；"都不加"时三个框都是「我到了」，OK 也不带句号。
+- **JVM**：`VoiceEndTest.aChatLosesItsClosingMarkAQuestionKeepsItsOwn`、`VoiceEndTest.aShortReplyOrANumberAloneEndsWithNoFullStop`（短句和数字只在"按输入框"时不加；英文短回复的 `.`、`;` 也去掉：OK. → OK，省略号、缩写和两句的保留：「OK...」「U.S.」「Hi. OK.」）、`VoiceEndTest.aLineLosesEveryEndMark`（单行框不管选哪项都去掉句末标点）、`VoiceEndTest.elsewhereTheTextEndsAsSaidUnlessDropped`、`VoiceEndTest.aSearchAnAddressOrOneLineIsALine`、`VoicePolishTest.appliesAsPython`（语音整理去掉口头禅、加标点，和评测脚本逐字一致；`lib/ime-core`）；真机上照"操作"跑一遍（真的模型）。
 
 ### VO-36 [P1] 英文听写的标点是英文的
 - **前提**：B0-语音。
@@ -357,7 +357,7 @@
 
 ### VO-55 [P1] 松开后很快出字
 <!-- 061-voice-960-impl-report.md：松开到出字的时间（1920 ms 分块、补零 2.42 s；960 ms 分块量过没采用） -->
-- **前提**：B0-语音（语音包 v2）。
+- **前提**：B0-语音（基础语音包 v4）。
 - **操作**：长按空格说"今天天气很好"，说完就松开；再用"我们走吧"做一遍。
 - **预期**：松开后很快（真机约 1.4 秒）框里是「今天天气很好」「我们走吧」。
 - **JVM**：无（时间只在设备上量）。
@@ -395,14 +395,14 @@
 ### VO-60 [P1] 增强语音包：按住说一句短的
 - **前提**：B0-语音，但语音包是**增强语音包**（`youmo-voice-fun-v1.youmopack`，资源包页导入，见 ST-230；模拟器上 `uat.py packs --port <端口> --voice-fun`）；arm64、有 dotprod 的手机或模拟器。
 - **操作**：在「普通文本」框长按空格，出现"正在听…"后说"今天天气很好"，松开。再到 **按键** 页看语音那几行下面的 **语音识别**。
-- **预期**：同 VO-02：说的时候框里先出带下划线的待定文字，松开后框里是「今天天气很好」，没有重复；标点是增强包自己写的（语音整理不另加），句末句号按 **语音句末句号**。**语音识别** 写「当前：增强语音（Fun-ASR-Nano）」；说过几次以后后面加「估计：这台手机说话时就出字」或「说完一段出一段」。打开详细日志（或 debug 包）时 logcat 有一行 `voice timing: engine=fun tier=stream …`，只有数字。
-- **JVM**：`VoiceEngineSwitchTest`（按装的包选 X-ASR 或 Fun、format 1 的包当基础包、按键页那一行和估计）；ime-core `FunTalkTest`（tick、片定稿、整块定稿的出字）。设备上手工跑（`uat.py packs --voice-fun` 导入增强包）；debug 包可以 `content call --uri content://<包名>.voiceclip --method marks --arg strip` 改成去掉增强包的标点、由语音整理加（对比用，正式版总是保留）。
+- **预期**：同 VO-02：说的时候框里先出带下划线的待定文字，松开后框里是「今天天气很好」，没有重复；标点是增强包自己写的；增强包没写句末标点时，语音整理按 **语音句末句号** 补（见 VO-69）。**语音识别** 写「当前：增强语音（Fun-ASR-Nano）」；说过几次以后后面加「估计：这台手机说话时就出字」或「说完一段出一段」。打开详细日志（或 debug 包）时 logcat 有一行 `voice timing: engine=fun tier=stream …`，只有数字。
+- **JVM**：`VoiceEngineSwitchTest`（按装的包选 X-ASR 或 Fun、format 1 的包当基础包、按键页那一行和估计）；ime-core `FunTalkTest`（tick、片定稿、整块定稿的出字）。模拟器上 `uat.py run --voice-fun` 跑（手机上手工跑，资源包页导入增强包）；debug 包可以 `content call --uri content://<包名>.voiceclip --method marks --arg strip` 改成去掉增强包的标点、由语音整理加（对比用，正式版总是保留）。
 
 ### VO-61 [P1] 增强语音包：点麦克风说一分钟，中间多次停顿
 - **前提**：同 VO-60。
 - **操作**：点工具栏的麦克风，照一段约 60 秒的文字念，中间停顿四五次（每次 1–2 秒）；念完点麦克风结束。
 - **预期**：说着时框里大约每 2 秒更新一次正在说的那段（手机慢时间隔变长）；停顿后前面的一段定下来（整块重认一遍可能换掉几个字），之后不再变；结束后框里是整段话，**没有重复的句子或片段**，停顿处的段落都在；结束到上屏不超过约 2 秒（松手预算）。
-- **JVM**：ime-core `FunTalkTest`、`FunDictationTest`（一分钟口述按假时钟跑，块都整块定稿、不重复）；设备上手工跑（同 VO-60）。
+- **JVM**：ime-core `FunTalkTest`、`FunDictationTest`（一分钟口述按假时钟跑，块都整块定稿、不重复）；模拟器上 `uat.py run --voice-fun` 跑（同 VO-60）。
 
 ### VO-62 [P1] 增强语音包：调慢、发热、积压时的提示各只出一次
 - **前提**：同 VO-60，**debug** 包。
@@ -420,7 +420,7 @@
 - **前提**：同 VO-60；屏蔽一个词（候选长按 → 屏蔽，或用户词库），生僻字屏蔽打开。
 - **操作**：说一句含这个屏蔽词的话；再说一句会认成生僻字的话（比如人名里少见的字）。
 - **预期**：屏蔽词不上屏：换成词典里同音同长的另一种写法（声调也要一样），换不了就重认这一段时不许出它，还有就删掉，删掉处不留多余的标点（docs/other-input-methods.md「增强语音包」）。生僻字换成同音的常用字（一、二级字），换不了就保留。
-- **JVM**：`FunBlockingTest`（先换生僻字再换屏蔽词，每个词一次说话只查一次；查不到的再问一次，超时不算数；同一段文字的生僻字不重复打分）、ime-core `EngineAssetsHomophonesTest`（同音同长的词、同音的常用字）、`VoiceBlockingTest`、`FunTalkTest`（重认仍有就删掉）。设备上手工跑（同 VO-60）。
+- **JVM**：`FunBlockingTest`（先换生僻字再换屏蔽词，每个词一次说话只查一次；查不到的再问一次，超时不算数；同一段文字的生僻字不重复打分）、ime-core `EngineAssetsHomophonesTest`（同音同长的词、同音的常用字）、`VoiceBlockingTest`、`FunTalkTest`（重认仍有就删掉）。模拟器上 `uat.py run --voice-fun` 跑（同 VO-60）。
 
 ### VO-65 [P1] 第一次用语音时先显示「加载中…」，模型读进来才显示「正在听…」
 - **前提**：同 VO-60（基础语音包也一样）；冷启动：刚导入语音包、刚装好，或者 `adb shell am force-stop <包名>` 后第一次用语音（模型不在内存里；用完 2 分钟内再用不加载，增强语音包 1 分钟内）。
@@ -437,7 +437,7 @@
 ### VO-67 [P1] 改错时声调不同也问要不要记住
 - **前提**：B0-语音（两种语音包都一样）。
 - **操作**：说"我找许静"，整个删掉「许静」，用拼音 xujing 重打「徐静」。再手动加「徐静」后照样改一次。
-- **预期**：第一次问「让语音记住『徐静』？」，点 **记住** 加进手动添加的词；不问「以后总是换」（同音替换要声调一样，换不了，记住以后是识别时往它上面听）。已经加过的第二次不问。拼音不同的（「许金」改「徐婧」）照旧不问（VO-43）。
+- **预期**：第一次问「让语音记住『徐静』？」，点 **记住** 加进手动添加的词；不问「以后总是换」（同音替换要声调一样，换不了，记住以后是识别时往它上面听）。已经加过的第二次不问。拼音不同的（「徐静」重打成「许金」）照旧不问（VO-43）。
 - **JVM**：ime-core `VoiceEditsTest.another tone of the same syllables is asked about, voice's judgement not asked`、`EnginesVoiceEditsTest.nothing is followed where nothing would be learned`（真数据：声调不同问，不带总是换；拼音不同不问）。设备上照 VO-41 的方法跑。
 
 ### VO-68 [P1] 隔开又说一遍的同一个词不被语音整理删掉
@@ -466,9 +466,9 @@
 
 ### VO-72 [P1] 语音写法：你定的写法，导入和读不懂的行
 - **前提**：B0-语音；`uat/fixtures/voice-writing.txt` 放进手机的「下载」（三行：`微信<Tab>WeChat`、`微 信<Tab>x`、`公斤<Tab>kg<Tab>数字后`）。
-- **操作**：**按键 → 语音写法 → ⋮ → 导入**，选这个文件，看确认框，点确定；看列表；回到「普通文本」框按住空格说"发微信给我"，再点麦克风说两遍（中间停 2.5 秒）。两种语音包各跑一遍。再点 **+** 加一条说法带空格的（「微 信」），看提示；**⋮ → 导出** 存一份看内容。
-- **预期**：确认框写「新增 2 条，更新 0 条，跳过 1 行」，下面「第 3 行「微 信	x」：说法里不能有空格和标点」；列表里「微信 → WeChat」和「公斤 → kg」（下面一行「只在数字后面换」）。说出来是「发WeChat给我」，点麦克风说的两句也都是（两句都留着），说着时不出现「微信」。基础语音包要识别器把两句分成两段（`voice talk:` 的 `kept=2`）才算数：停得太短连成一段时，同一段里说两遍算口吃、删掉一遍，这是规定如此，不算失败。加的那条在说法框下提示「说法里不能有空格和标点」、不加进去。导出的文件第一行 `# youmo-voice-writing 1`，后面一行一条。手机上的文件有读不懂的行时（新版本存的、手改坏的），那几行不用、其余照常，键盘上方提示一次，这一页顶上写着有几行读不懂；新版本存的这一页不打开、不写（只在 JVM 上断言）。**备份全部** 带着它，从旧备份（0.7.0 以前）恢复时没有语音写法（WD-55）。
-- **JVM**：ime-core `VoiceWritingTest.theUsersRulesGoLongestFirstOnceAndOverThePresets`（最长的先、只换一遍、和单位同一个说法时用你的、只在数字后面换）、`.aRuleIsCheckedAsTheFileAndThePageKeepIt`、`.theFileReadsBackAsWritten`、`.linesThatDoNotReadAreSkippedAndKeptTheRestRead`、`.aLaterVersionReadsAsNone`、`.atMostSoManyRules`、`.anImportReplacesTheSameSaidAndAddsTheRestTillFull`、`VoicePolishRepeatTest.aSentenceSaidAgainAfterAStopOrAPauseIsKept`／`.aSentenceSaidAgainAfterASegmentsEndIsKept`／`.aSentenceSaidAgainIsNotLostWhileItIsSaid`（点麦克风说两遍、三遍，第二句不被当成口吃删掉，说着的时候也不先删掉、打出半句）；app `VoiceWritingManagerTest`（写了读回来、读不懂的行留着、新版本的不写）、`VoiceWritingPageUatTest.aRuleIsEditedAndDeletedInItsDialog`、`.aLaterVersionsFileIsNotOpened`（新版本存的：提示后退出这一页，文件不变）、`.theKeyboardSaysOnceWhatDoesNotRead`（读不懂几行、新版本的、读不了的，键盘上方各提示一次）、`.aSaveTheFileTimeMissesIsReadAll`、ime-core `VoiceWritingTest.aUsersOwnUnitAfterANumberKeepsThePresetsExceptions`、`.theFlagWrittenInTraditionalCharactersReadsAndIsWrittenBackSimplified`、`.theHeaderIsFoundUnderCommentsAndLinesNotReadAreKeptAsTheyWere`、`UserDataManagerTest.theConfigDataAndThemesAreBackedUpWhereBackupsHaveThemAndRestoredIntoTheirOwnDirectories`／`.theUsersTextFilesFollowTheBackupItsCollectionsAndDotEntriesStay`（`data/voice/writing.txt` 跟着备份走）；模拟器上跑导入和说。
+- **操作**：**按键 → 语音写法 → ⋮ → 导入**，选这个文件，看确认框，点确定；看列表；回到「普通文本」框按住空格说"发微信给我"，再点麦克风说三遍（每遍中间停 2.5 秒）。两种语音包各跑一遍。再点 **+** 加一条说法带空格的（「微 信」），看提示；**⋮ → 导出** 存一份看内容。
+- **预期**：确认框写「新增 2 条，更新 0 条，跳过 1 行」，下面「第 3 行「微 信	x」：说法里不能有空格和标点」；列表里「微信 → WeChat」和「公斤 → kg」（下面一行「只在数字后面换」）。说出来是「发WeChat给我」，点麦克风说的三句也都是（三句都留着），说着时不出现「微信」。基础语音包要识别器把三句分成三段（`voice talk:` 的 `kept=3`）才算数：停得太短连成一段时，同一段里说两遍算口吃、删掉一遍，这是规定如此，不算失败。在这一页改了写法以后很快离开、回来再改再离开，存下的是最后一次改的；存不进去（比如手机没空间）时提示存失败，这一页仍显示没存进去的那些，下次离开这一页时再存一次（只在 JVM 上断言）。加的那条在说法框下提示「说法里不能有空格和标点」、不加进去。导出的文件第一行 `# youmo-voice-writing 1`，后面一行一条。手机上的文件有读不懂的行时（新版本存的、手改坏的），那几行不用、其余照常，键盘上方提示一次，这一页顶上写着有几行读不懂；新版本存的这一页不打开、不写（只在 JVM 上断言）。**备份全部** 带着它，从旧备份（0.7.0 以前）恢复后没有语音写法（只在 JVM 上断言，和 WD-55 的生僻字屏蔽同一套备份规则）。
+- **JVM**：ime-core `VoiceWritingTest.theUsersRulesGoLongestFirstOnceAndOverThePresets`（最长的先、只换一遍、和单位同一个说法时用你的、只在数字后面换）、`.aRuleIsCheckedAsTheFileAndThePageKeepIt`、`.theFileReadsBackAsWritten`、`.linesThatDoNotReadAreSkippedAndKeptTheRestRead`、`.aLaterVersionReadsAsNone`、`.atMostSoManyRules`、`.anImportReplacesTheSameSaidAndAddsTheRestTillFull`、`VoicePolishRepeatTest.aSentenceSaidAgainAfterAStopOrAPauseIsKept`／`.aSentenceSaidAgainAfterASegmentsEndIsKept`／`.aSentenceSaidAgainIsNotLostWhileItIsSaid`（点麦克风说两遍、三遍，第二句不被当成口吃删掉，说着的时候也不先删掉、打出半句）；app `VoiceWritingManagerTest`（写了读回来、读不懂的行留着、新版本的不写）、`VoiceWritingPageUatTest.aRuleIsEditedAndDeletedInItsDialog`、`.savesOneAfterAnotherGoInAsMade`（连着离开几次，留下的是最后一次改的）、`.aSaveThatFailedIsMadeAgainAtTheNextLeave`（存失败时提示，下次离开再存）、`VoiceTapUatTest.whatIsSaidIsWrittenByTheRulesTheListenerHandedOver`（说出来的按交给识别那边的写法换）、`VoiceWritingPageUatTest.aLaterVersionsFileIsNotOpened`（新版本存的：提示后退出这一页，文件不变）、`.theKeyboardSaysOnceWhatDoesNotRead`（读不懂几行、新版本的、读不了的，键盘上方各提示一次）、`.aSaveTheFileTimeMissesIsReadAll`、ime-core `VoiceWritingTest.aUsersOwnUnitAfterANumberKeepsThePresetsExceptions`、`.theFlagWrittenInTraditionalCharactersReadsAndIsWrittenBackSimplified`、`.theHeaderIsFoundUnderCommentsAndLinesNotReadAreKeptAsTheyWere`、`UserDataManagerTest.theConfigDataAndThemesAreBackedUpWhereBackupsHaveThemAndRestoredIntoTheirOwnDirectories`／`.theUsersTextFilesFollowTheBackupItsCollectionsAndDotEntriesStay`（`data/voice/writing.txt` 跟着备份走）；模拟器上跑导入和说。
 
 ### VO-73 [P1] 增强语音包：只有底噪不打字
 - **前提**：同 VO-60。

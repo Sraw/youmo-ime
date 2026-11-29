@@ -81,7 +81,7 @@ object VoiceChoice {
         liveLanguage: Language = language,
         /** The words put in, closed or shown, for the polish to keep ([VoicePolishStream]). */
         private val putIn: MutableSet<String> = LinkedHashSet(),
-        /** Words the recognizer was told of and writes itself (Fun-ASR's prompt), kept too where a stretch has them. */
+        /** Words Fun-ASR's prompt may tell of, each kept too where a stretch has it as written, told this time or not. */
         private val told: VoiceHomophones? = null,
     ) {
         private val live = Live(homophones, blocked, liveLanguage, launch, show, putIn)

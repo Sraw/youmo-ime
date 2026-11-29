@@ -144,10 +144,7 @@ class VoiceHoldOverlay(
         show()
     }
 
-    private fun cue(now: Boolean) {
-        if (now) VoiceStyle.vibrate(card, cue = true)
-        show()
-    }
+    private fun cue(now: Boolean) = VoiceCard.cue(card, status, wave, shown, now)
 
     private fun show() = VoiceCard.show(status, wave, shown)
 

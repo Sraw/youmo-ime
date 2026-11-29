@@ -105,6 +105,51 @@ class StrokeSessionPerfTest {
         }
     }
 
+    @Test
+    fun aWordWalkOverCrowdedFirstCharactersAllocatesLittle() {
+        // a real dictionary's common characters start hundreds of words each: the walk's queue long and much polled;
+        // a walk takes 1.7-2 MB here, boxed or not (the JIT may elide the boxes), so this bounds a walk gone quadratic, not the boxing
+        val first = chars.first { c -> strokes.ordersOf(c).any { it.length >= CROWDED_PREFIX } }
+        val prefix = strokes.ordersOf(first).first { it.length >= CROWDED_PREFIX }.take(CROWDED_PREFIX)
+        val firsts = chars.filter { c -> strokes.ordersOf(c).any { it.startsWith(prefix) } }
+        val crowded = List(WORDS) { String(CharArray(2) { i -> if (i == 0) firsts[random.nextInt(firsts.size)] else chars[random.nextInt(COMMON)] }) }
+        val walk = StrokeWords(strokes, crowded.size, crowded::get, { -2f - log10(1f + it) })
+        walk.build()
+        val parts = listOf(prefix, "zzz")
+        var most = 0L
+        repeat(TIMES + 1) { n ->
+            val bytes = allocated()
+            walk.find(parts).take(MAX_FOUND).toList()
+            if (n > 0) most = maxOf(most, allocated() - bytes)
+        }
+        println("${firsts.size} first characters, ${crowded.size} words: ${most / 1024} KB at most")
+        assertTrue("$most bytes for a walk", most < WALK_BYTES)
+    }
+
+    @Test
+    fun aSplitKeyRightAfterANewWordOfTheUsersAllocatesLittle() {
+        var most = 0L
+        val micros = ArrayList<Long>()
+        repeat(TIMES + 1) { n ->
+            session.apply(Action.Reset)
+            // a word remembered: the user's words are read anew at the next split. A rebuild of all of them is estimated
+            // under this bound too: it catches a gross regression, not the order kept by length
+            val w = String(CharArray(2) { chars[random.nextInt(COMMON)] })
+            learner.model.own(UserModel.Entry(w, syl("a", "a")))
+            session.apply(Action.Key(typed('h')))
+            val bytes = allocated()
+            val start = System.nanoTime()
+            session.apply(Action.Key(typed(StrokeKeys.SEPARATOR)))
+            if (n > 0) {
+                micros += (System.nanoTime() - start) / NANOS_PER_MICRO
+                most = maxOf(most, allocated() - bytes)
+            }
+        }
+        micros.sort()
+        println("h' after a new word: p50 %.2f ms  p95 %.2f ms  %d KB at most".format(Locale.ROOT, micros[micros.size / 2] / 1e3, micros[micros.size * 95 / 100] / 1e3, most / 1024))
+        assertTrue("$most bytes for the split key", most < KEY_BYTES)
+    }
+
     private companion object {
         const val SEED = 7
         const val FIRST = 0x4E00
@@ -117,5 +162,8 @@ class StrokeSessionPerfTest {
         const val OWN = 10_000
         const val KEY_BYTES = 2L * 1024 * 1024
         const val BUILD_BYTES = 20L * 1024 * 1024
+        const val WALK_BYTES = 8L * 1024 * 1024
+        const val CROWDED_PREFIX = 3
+        const val MAX_FOUND = 300
     }
 }

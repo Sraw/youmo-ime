@@ -431,18 +431,24 @@ def kb87(d):
 case("KB-88", needs="manual:输入测试台 null_before 框里退格上滑清除、下滑恢复，光标留在原处；还没写成脚本，在模拟器上手工跑")(lambda d: None)
 
 
-def board_keys(d):
-    """the canvas's keys on the screen by their scene id (Dumper's key=): {id: (bounds, text or description)}"""
+def board_keys(d, need=False):
+    """the canvas's keys on the screen by their scene id (Dumper's key=): {id: (bounds, text or description)};
+    need: none is Blocked, saying whether the keyboard is down or Dumper is missing"""
     out = {}
-    for n in d.screen().ime():
+    nodes = d.screen().ime()
+    for n in nodes:
         if n.key and n.key not in out:
             out[n.key] = (n.b, n.text or n.desc)
+    if need and not out:
+        raise Blocked("没有 Dumper：读不到键盘上各键的 id（`uiautomator dump` 不给），看截图" if nodes
+                      else "键盘没有弹出：屏幕上没有输入法的窗口，看截图")
     return out
 
 
 def tap_key(d, id, after=0.6):
     """a canvas key by its scene id"""
-    k = board_keys(d).get(id)
+    keys = board_keys(d, need=True)
+    k = keys.get(id)
     if not k:
         raise Blocked(f"键盘上没有 {id}")
     b = k[0]
@@ -1092,7 +1098,7 @@ SIDE = ("backspace", "page-up", "page-down", "enter")
 
 def side_order(d):
     """展开候选's right column, top to bottom, by scene id"""
-    keys = board_keys(d)
+    keys = board_keys(d, need=True)
     if any(i not in keys for i in SIDE):
         raise Blocked(f"展开候选右边一列缺 {[i for i in SIDE if i not in keys]}")
     return sorted(SIDE, key=lambda i: keys[i][0][1])
@@ -1100,7 +1106,8 @@ def side_order(d):
 
 def nine_expanded(d):
     """ni on the nine keys, the candidates expanded; the board's ⌫ before it, as bounds"""
-    bk = board_keys(d).get("backspace")
+    keys = board_keys(d, need=True)
+    bk = keys.get("backspace")
     if not bk:
         raise Blocked("九键上没有 ⌫")
     tap_key(d, "6", 0.3)
@@ -1135,6 +1142,24 @@ def kb136(d):
     finally:
         d.rotate(0)
     return "；".join(out)
+
+
+@case("KB-137", base="B0-笔画", visual=True)
+def kb137(d):
+    keys = board_keys(d, need=True)
+    bk = keys.get("backspace")
+    if not bk:
+        raise Blocked("笔画键盘上没有 ⌫")
+    for f in "丨乛一":
+        d.press(f)
+    script("05-toolbar").ime(d, desc="展开候选词列表")
+    time.sleep(0.6)
+    d.shot("kb", "笔画展开候选：右边一列 ⌫ 在最上")
+    order = side_order(d)
+    check(order == ["backspace", "page-up", "page-down", "enter"], f"右边一列是 {order}")
+    col = board_keys(d)["backspace"][0]
+    check(abs(col[2] - bk[0][2]) <= bk[0][2] * 0.05, f"⌫ 不在右边：{col}，键盘上的在 {bk[0]}")
+    return f"⌫ {col}（键盘上 {bk[0]}）"
 
 
 def blocks(d):
@@ -1220,8 +1245,8 @@ def kb128(d):
         return c, b
     first_block(d, True)
     try:
-        c, off = after_space("关着空格上屏联想词：联想词都没有底色")
-        check(not any(off), f"关着时联想词有底色：{off[:6]}（{c[:6]}）")
+        c_off, off = after_space("关着空格上屏联想词：联想词都没有底色")
+        check(not any(off), f"关着时联想词有底色：{off[:6]}（{c_off[:6]}）")
         d.open_settings()
         d.goto("通用输入")
         d.switch("空格上屏联想词", True)
@@ -1232,7 +1257,7 @@ def kb128(d):
         d.goto("通用输入")
         d.switch("空格上屏联想词", False)
         first_block(d, False)
-    return f"关着：联想 {c[:3]} 都没有底色；开着：第 {on.index(True) + 1} 个有"
+    return f"关着：联想 {c_off[:3]} 都没有底色；开着：第 {on.index(True) + 1} 个有"
 
 
 @case("KB-129", base="B0-设置", mutates=True, visual=True)

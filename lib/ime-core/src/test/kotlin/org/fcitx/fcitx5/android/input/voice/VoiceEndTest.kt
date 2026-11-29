@@ -105,7 +105,21 @@ class VoiceEndTest {
         "marks inside are not counted" to { assertEquals("好，走吧", VoiceEnd.unended("好，走吧。")) },
         "digits and marks only, however long" to { assertEquals("13800138000", VoiceEnd.unended("13800138000。")) },
         "a decimal point stays, the end goes" to { assertEquals("3.14159", VoiceEnd.unended("3.14159；")) },
-        "a character beyond the BMP counts as one" to { assertEquals("𠮷𠮷𠮷𠮷𠮷𠮷2。", VoiceEnd.unended("𠮷𠮷𠮷𠮷𠮷𠮷2。")) },
+        "a character beyond the BMP counts as one" to {
+            assertEquals("𠮷𠮷𠮷𠮷𠮷𠮷2。", VoiceEnd.unended("𠮷𠮷𠮷𠮷𠮷𠮷2。"))
+            // three characters in six UTF-16 units
+            assertEquals("𠮷𠮷𠮷", VoiceEnd.unended("𠮷𠮷𠮷。"))
+        },
+        "English's . and ; as the polish writes them, an ellipsis, an abbreviation and two sentences kept" to {
+            assertEquals("OK", VoiceEnd.unended("OK."))
+            assertEquals("Yes", VoiceEnd.unended("Yes;"))
+            assertEquals("3.5", VoiceEnd.unended("3.5."))
+            assertEquals("OK...", VoiceEnd.unended("OK..."))
+            assertEquals("U.S.", VoiceEnd.unended("U.S."))
+            assertEquals("Hi. OK.", VoiceEnd.unended("Hi. OK."))
+            assertEquals("see you.", VoiceEnd.unended("see you."))
+            assertEquals("OK", VoiceEnd.apply("OK.", Field.OTHER, Mode.AUTO))
+        },
         "two sentences are not a short reply: the end kept" to { assertEquals("好。走吧。", VoiceEnd.unended("好。走吧。")) },
         "longer text keeps its end" to { assertEquals("今天天气很好。", VoiceEnd.unended("今天天气很好。")) },
         "a question or an exclamation was meant" to { assertEquals("好的？", VoiceEnd.unended("好的？")) },

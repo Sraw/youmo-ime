@@ -9,9 +9,6 @@ import org.fcitx.fcitx5.android.input.voice.funasr.Fix
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.coroutines.startCoroutine
 
 class VoiceBlockingTest {
 
@@ -140,12 +137,5 @@ class VoiceBlockingTest {
         // none common sounds the same: kept, as a stretch whose every hypothesis has one
         assertEquals("龘", now { VoiceBlocking.unheld("龘", setOf("龘"), language) { emptyList() } })
         assertEquals("你好", now { VoiceBlocking.unheld("你好", setOf("媲"), language) { error("not asked") } })
-    }
-
-    // the fakes never suspend: it runs to its end at once
-    private fun <T> now(block: suspend () -> T): T {
-        var outcome: Result<T>? = null
-        block.startCoroutine(Continuation(EmptyCoroutineContext) { outcome = it })
-        return checkNotNull(outcome).getOrThrow()
     }
 }

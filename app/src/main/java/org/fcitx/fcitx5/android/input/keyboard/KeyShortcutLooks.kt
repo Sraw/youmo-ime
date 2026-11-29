@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
+import android.content.Context
+import android.os.LocaleList
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import org.fcitx.fcitx5.android.R
@@ -45,5 +47,24 @@ class KeyShortcutLooks private constructor(@StringRes val label: Int, @DrawableR
             KeyCommand.StrokeDian -> KeyShortcutLooks(R.string.shortcut_stroke_n, R.drawable.ic_stroke_n, R.string.shortcut_mark_stroke_n)
             KeyCommand.StrokeZhe -> KeyShortcutLooks(R.string.shortcut_stroke_z, R.drawable.ic_stroke_z, R.string.shortcut_mark_stroke_z)
         }
+
+        // SwipeFates reads it off the main thread: a list swapped whole, at worst a map made twice
+        @Volatile
+        private var marksMade: List<Pair<LocaleList, Map<KeyCommand, String>>> = emptyList()
+
+        /**
+         * Every [mark] in [ctx]'s language, one map a language: KeyState compares it on every key's resolve, and the
+         * keyboard (the system's language) and the settings (Android 13+'s app language) may ask in turn. A command
+         * with no name keeps its icon.
+         */
+        internal fun markTexts(ctx: Context): Map<KeyCommand, String> {
+            val locales = ctx.resources.configuration.locales
+            val made = marksMade
+            made.firstOrNull { it.first == locales }?.let { return it.second }
+            return KeyCommand.entries.associateWith { ctx.getString(of(it).mark) }.filterValues { it.isNotEmpty() }
+                .also { marksMade = (listOf(locales to it) + made).take(LANGUAGES_KEPT) }
+        }
+
+        private const val LANGUAGES_KEPT = 4
     }
 }

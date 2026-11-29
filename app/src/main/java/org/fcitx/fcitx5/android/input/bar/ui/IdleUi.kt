@@ -239,13 +239,7 @@ class IdleUi(
         val middleEnd = if (last < 0 && end > 0) cell + end else 0
         listOf(animator, workUi).forEach { margin(it, start, middleEnd) }
         margin(pinnedBar, start)
-        (numberRow.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
-            if (it.marginStart != (if (start > 0) cell + start else 0) || it.marginEnd != (if (end > 0) cell + end else 0)) {
-                it.marginStart = if (start > 0) cell + start else 0
-                it.marginEnd = if (end > 0) cell + end else 0
-                numberRow.layoutParams = it
-            }
-        }
+        margin(numberRow, if (start > 0) cell + start else 0, if (end > 0) cell + end else 0)
         if (currentState == Display.Toolbar) showToolbar()
         val icon = minOf(ctx.dp(KawaiiBarComponent.ICON_DP), cell - ctx.dp(ICON_MARGIN_DP)).coerceAtLeast(1)
         (listOf(menuButton) + made.values).forEach { it.fixIconSize(icon) }

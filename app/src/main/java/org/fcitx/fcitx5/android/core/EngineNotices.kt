@@ -53,7 +53,7 @@ object EngineNotices {
 
     private val saidOnce: MutableSet<Int> = ConcurrentHashMap.newKeySet()
 
-    /** [failedUntilSeen], once a process: for what several places may each find. */
+    /** [failedUntilSeen], once a process: for what several places may each find; once an [id], a later one with other [args] not said. */
     fun failedOnce(@StringRes id: Int, vararg args: Any) {
         if (saidOnce.add(id)) failedUntilSeen(id, *args)
     }

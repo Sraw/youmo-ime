@@ -15,6 +15,8 @@ class FunCutterTest {
 
     // windows of 32 ms at 16 kHz
     private val w = 512L
+
+    private val perMs = FunConfig().sampleRate / 1000L
     private val parts = ArrayList<FunPart>()
     private val ended = ArrayList<FunBlock>()
     private val cutter = FunCutter(FunConfig(), { parts += it }, { ended += it })
@@ -63,7 +65,7 @@ class FunCutterTest {
         speech(10)
         feed(300, 0.2f)
         assertEquals(1, parts.size)
-        assertTrue(parts.single().to - parts.single().from <= 8_000 * 16)
+        assertTrue(parts.single().to - parts.single().from <= FunConfig().partMs * perMs)
         assertTrue(cutter.open != null)
         assertTrue(ended.isEmpty())
     }
@@ -164,6 +166,6 @@ class FunCutterTest {
         cutter.end()
         assertTrue(ended.size >= 9)
         assertEquals(cutter.blocks, ended)
-        for (b in ended) assertTrue("${b.from}..${b.to}", b.to - b.from <= FunConfig().blockMs * 16)
+        for (b in ended) assertTrue("${b.from}..${b.to}", b.to - b.from <= FunConfig().blockMs * perMs)
     }
 }

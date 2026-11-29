@@ -47,21 +47,24 @@ class PetFrames private constructor(
         fit(sheet, boxPx, dst)
         val sx = dst.width().toFloat() / sheet.frameWidth
         val sy = dst.height().toFloat() / sheet.frameHeight
+        val columns = Array(sheet.frameWidth) { cellsOf(dst.left, it, sx, cell, n) }
         val w = sheet.bitmap.width
         val row = IntArray(w)
         for (y in 0 until sheet.bitmap.height) {
             sheet.bitmap.getPixels(row, 0, w, 0, y, w, 1)
-            val fy = y % sheet.frameHeight
-            val r0 = ((dst.top + fy * sy).toInt() / cell).coerceIn(0, n - 1)
-            val r1 = ((dst.top + (fy + 1) * sy).toInt() - 1).coerceAtLeast(0).div(cell).coerceIn(r0, n - 1)
+            val rows = cellsOf(dst.top, y % sheet.frameHeight, sy, cell, n)
             for (x in 0 until w) {
                 if (row[x] ushr ALPHA_SHIFT <= HALF_OPAQUE) continue
-                val fx = x % sheet.frameWidth
-                val c0 = ((dst.left + fx * sx).toInt() / cell).coerceIn(0, n - 1)
-                val c1 = ((dst.left + (fx + 1) * sx).toInt() - 1).coerceAtLeast(0).div(cell).coerceIn(c0, n - 1)
-                for (r in r0..r1) for (c in c0..c1) drawn[r * n + c] = true
+                val cs = columns[x % sheet.frameWidth]
+                for (r in rows) for (c in cs) drawn[r * n + c] = true
             }
         }
+    }
+
+    // along one axis, the cells source pixel [i] covers drawn [scale] times from [start]: at least one, within [n]
+    private fun cellsOf(start: Int, i: Int, scale: Float, cell: Int, n: Int): IntRange {
+        val first = ((start + i * scale).toInt() / cell).coerceIn(0, n - 1)
+        return first..(((start + (i + 1) * scale).toInt() - 1).coerceAtLeast(0) / cell).coerceIn(first, n - 1)
     }
 
     fun release() {

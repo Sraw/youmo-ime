@@ -86,7 +86,7 @@ class VoiceCardStatusTest {
         s.loading()
         s.recognizing()
         s.notice("hot")
-        assertEquals(VoiceCardStatus.Line.NOTICE, s.line)
+        assertEquals(Line.NOTICE, s.line)
         assertFalse(s.loads)
         assertFalse(s.micOn())
         assertFalse(s.loaded())

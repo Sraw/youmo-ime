@@ -24,7 +24,6 @@ import org.fcitx.fcitx5.android.core.ThisDevice
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.pack.AppData
 import org.fcitx.fcitx5.android.device.BigCorePin
-import org.fcitx.fcitx5.android.device.Kernel
 import org.fcitx.fcitx5.android.device.SdotTrial
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.PinyinData
@@ -98,9 +97,10 @@ class EngineEvalRunner {
             val counted = writeHistory(File(context.filesDir, ENGINE_USER_DIR), lines)
             android.util.Log.i("EngineEvalRunner", "history $name: $counted words of ${lines.count { it.isNotBlank() }} lines")
         }
+        // first: it throws having put the cores back, with no host made yet to stop
+        val putBack = useCores()
         val fcitx = KotlinHost(context)
         val scope = MainScope()
-        val putBack = useCores()
         try {
             runBlocking {
                 withTimeout(STARTUP_TIMEOUT_MS) {
@@ -178,10 +178,8 @@ class EngineEvalRunner {
         val pinBefore = BigCorePin.enabled
         val back = {
             BigCorePin.enabled = pinBefore
-            if (portable) {
-                Kernel.entries.firstOrNull { it.name == ThisDevice.kernelName }
-                    ?.let { NativeMatrixKernel.useKernel(ThisDevice.kind(it), ThisDevice.profile.trial == SdotTrial.PASSED) }
-            }
+            // as ThisDevice chose it: the name it reports may match no Kernel
+            if (portable) NativeMatrixKernel.useKernel(ThisDevice.kind(ThisDevice.profile.kernel), ThisDevice.profile.trial == SdotTrial.PASSED)
         }
         try {
             BigCorePin.enabled = !unpinned

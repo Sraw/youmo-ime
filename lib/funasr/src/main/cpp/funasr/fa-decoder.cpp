@@ -90,6 +90,7 @@ int decode_at(llama_context *ctx, int n, llama_token *tok, float *embd, int &n_p
 }  // namespace
 
 int Llm::prompt(const float *embd, int n_aud, int dim) {
+    if (dim != llama_model_n_embd(model)) return -1;  // an encoder pack of another LLM's width
     std::vector<llama_token> want = pre;
     if (!hot.empty()) {
         want = hot_head;
@@ -111,7 +112,6 @@ int Llm::prompt(const float *embd, int n_aud, int dim) {
         }
     }
     cached = want;
-    if (dim != llama_model_n_embd(model)) return -1;  // an encoder pack of another LLM's width
     return decode_at(ctx, n_aud, nullptr, const_cast<float *>(embd), n_past, n_aud);
 }
 

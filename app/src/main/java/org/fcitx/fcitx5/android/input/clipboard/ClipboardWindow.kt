@@ -57,6 +57,7 @@ import org.fcitx.fcitx5.android.utils.item
 import org.fcitx.fcitx5.android.utils.styledColorOrDefault
 import org.mechdancer.dependency.manager.must
 import timber.log.Timber
+import java.lang.ref.WeakReference
 
 /** [backFrom]: the page 切词 was opened from, shown again on the way back. */
 class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
@@ -184,7 +185,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
         service.commitOverEngine(entry.text)
         // moved first when the panel closes: moved now, another entry would be under the finger
         pasted += entry.id
-        if (ClipboardPages.returnsAfterPaste(locked, clipboardReturnAfterPaste)) windowManager.attachWindow(KeyboardWindow)
+        if (returnsAfterPaste(clipboardReturnAfterPaste)) windowManager.attachWindow(KeyboardWindow)
     }
 
     private fun showLock() {
@@ -239,28 +240,40 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
             val from = page
             val listening = clipboardEnabledPref.getValue()
             searched = service.lifecycleScope.async {
-                // no readings (the engine failed): Latin letters still match
-                val syllables = try {
-                    fcitx.runOnReady { charSyllables() }
+                // awaited in a launch of no handler: a failure thrown on would take the IME down
+                try {
+                    readSearched(from, listening)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                    Timber.w(e, "No character readings for the clipboard's search")
-                    emptyMap()
+                    Timber.w(e, "The clipboard's entries unread for its search")
+                    Searched(ClipboardSearch.of(emptyMap()), emptyList(), emptySet())
                 }
-                val favorites = ClipboardManager.entries(favorite = true)
-                val recent = if (listening) ClipboardManager.entries(favorite = false) else emptyList()
-                val entries = ClipboardPages.searched(from, listening, recent, favorites)
-                    // dots found by letters would give away what they hide
-                    .filterNot { it.sensitive && clipboardMaskSensitive }
-                    .distinctBy { it.text }
-                // a favourite is a copy: found first on 最近, it is starred all the same
-                Searched(matcherOf(syllables), entries, favorites.mapTo(HashSet()) { it.text })
             }
             search.show("", emptyList())
         }
         search.isVisible = on
         showPage()
+    }
+
+    private suspend fun readSearched(from: ClipboardPage, listening: Boolean): Searched {
+        // no readings (the engine failed, or one the matcher cannot spell): Latin letters still match
+        val matcher = try {
+            matcherOf(fcitx.runOnReady { charSyllables() })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            Timber.w(e, "No character readings for the clipboard's search")
+            ClipboardSearch.of(emptyMap())
+        }
+        val favorites = ClipboardManager.entries(favorite = true)
+        val recent = if (listening) ClipboardManager.entries(favorite = false) else emptyList()
+        val entries = ClipboardPages.searched(from, listening, recent, favorites)
+            // dots found by letters would give away what they hide
+            .filterNot { it.sensitive && clipboardMaskSensitive }
+            .distinctBy { it.text }
+        // a favourite is a copy: found first on 最近, it is starred all the same
+        return Searched(matcher, entries, favorites.mapTo(HashSet()) { it.text })
     }
 
     private fun setUpSearch(search: ClipboardSearchUi) {
@@ -456,12 +469,16 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
         // kept across the panel's openings while the keys stay up; a lock found on a field later would surprise
         private var locked = false
 
-        // the engine hands the same readings each time: spelled once, not at each search opened
-        private var matcher: Pair<Map<Int, IntArray>, ClipboardSearch>? = null
+        // the engine hands the same readings each time: spelled once, not at each search opened. Held weakly, so an
+        // engine made anew lets its old map go
+        private var matcher: Pair<WeakReference<Map<Int, IntArray>>, ClipboardSearch>? = null
 
         private suspend fun matcherOf(readings: Map<Int, IntArray>): ClipboardSearch =
-            matcher?.takeIf { it.first === readings }?.second
-                ?: withContext(Dispatchers.Default) { ClipboardSearch.of(readings) }.also { matcher = readings to it }
+            matcher?.takeIf { it.first.get() === readings }?.second
+                ?: withContext(Dispatchers.Default) { ClipboardSearch.of(readings) }.also { matcher = WeakReference(readings) to it }
+
+        /** Whether a paste from the panel or its 切词 goes back to the keys: the lock and the setting. */
+        fun returnsAfterPaste(setting: Boolean) = ClipboardPages.returnsAfterPaste(locked, setting)
 
         /** The keys hidden or another field: unlocked. */
         fun inputFinished() {

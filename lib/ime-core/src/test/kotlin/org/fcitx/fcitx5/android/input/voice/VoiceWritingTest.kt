@@ -97,6 +97,7 @@ class VoiceWritingTest {
         ) { (said, written) -> VoiceWriting.problem(said, written) }
     }
 
+    // contract: the file's header, TAB fields and 数字后 as VoiceWritingManager, the backup, uat/fixtures/voice-writing.txt and ime-eval's --writing read them
     @Test
     fun theFileReadsBackAsWritten() {
         val rules = listOf(Rule("微信", "WeChat"), Rule("克", "g", afterNumber = true))
@@ -117,6 +118,7 @@ class VoiceWritingTest {
         assertEquals("# youmo-voice-writing 1\n微信\tWeixin\n公斤\tkg\n微 信\tx\n克\tg\t也许\n空\n", VoiceWriting.format(read.rules, read.unread))
     }
 
+    // contract: the version in the header, which this build and older ones read so
     @Test
     fun aLaterVersionReadsAsNone() {
         val read = VoiceWriting.parse("# youmo-voice-writing 2\n微信\tWeChat\t{\"new\": 1}\n")
@@ -165,6 +167,7 @@ class VoiceWritingTest {
         assertEquals("50毫克，5m" to 1, VoiceWriting(units = true, own = listOf(Rule("毫克", "毫克"))).written("50毫克，5米"))
     }
 
+    // contract: the flag as the file writes it, as theFileReadsBackAsWritten
     @Test
     fun theFlagWrittenInTraditionalCharactersReadsAndIsWrittenBackSimplified() {
         val read = VoiceWriting.parse("克\tg\t數字後\n")

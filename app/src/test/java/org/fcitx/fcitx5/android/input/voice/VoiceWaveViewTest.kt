@@ -8,6 +8,7 @@ import android.app.Activity
 import android.os.Looper
 import android.widget.FrameLayout
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,14 +37,21 @@ class VoiceWaveViewTest {
     @Test
     @Uat("VO-04")
     fun talkingTheBarsAreDrawnAtMostThirtyTimesASecond() {
-        val wave = shown()
-        wave.active = true
-        wave.level(0.8f)
-        idle(500)
-        val from = wave.redraws
-        idle(1000)
-        val second = wave.redraws - from
-        assertTrue("$second redraws in a second", second in 20..40)
+        fun row(why: String, setActive: Int) = why to {
+            val wave = shown()
+            repeat(setActive) { wave.active = true }
+            wave.level(0.8f)
+            idle(500)
+            val from = wave.redraws
+            idle(1000)
+            val second = wave.redraws - from
+            assertTrue("$why: $second redraws in a second", second in 20..40)
+        }
+        assertRows(
+            row("talking", setActive = 1),
+            // two steppers would redraw at every vsync
+            row("set active twice: one stepper", setActive = 2),
+        )
     }
 
     @Test
@@ -71,19 +79,20 @@ class VoiceWaveViewTest {
         assertTrue(shadowOf(Looper.getMainLooper()).isIdle)
     }
 
+    // its first frame once more eased by a frame, not by all the time it stood still (a jump to most of the level)
     @Test
     @Uat("VO-04")
-    fun setActiveTwiceItStepsOnce() {
+    fun talkingAgainAfterSettlingTheBarsEaseIn() {
         val wave = shown()
         wave.active = true
-        wave.active = true
         wave.level(0.8f)
-        idle(500)
-        val from = wave.redraws
         idle(1000)
-        val second = wave.redraws - from
-        // two steppers would redraw at every vsync
-        assertTrue("$second redraws in a second", second in 20..40)
+        wave.active = false
+        idle(3000)
+        assertTrue(shadowOf(Looper.getMainLooper()).isIdle)
+        wave.active = true
+        idle(GAP_MS)
+        assertTrue("${wave.shownLevel} after the first frame", wave.shownLevel in 0.01f..0.4f)
     }
 
     @Test
@@ -134,6 +143,8 @@ class VoiceWaveViewTest {
 
     private companion object {
         const val FRAME_MS = 16L
+        // the view's step and the vsync after it, not two
+        const val GAP_MS = 50L
         const val WIDTH = 286
         const val HEIGHT = 88
     }

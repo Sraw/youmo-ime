@@ -79,6 +79,8 @@ class PackShelfEnginesTest {
     @Test
     fun `a phone that cannot run the engine is refused before anything is copied or replaced`() {
         twoEngineShelf().take(basicPack())
+        // the basic pack installed, a newer one taken after each refusal
+        var installed = 2
         for (reason in Refusal.Unsupported.Reason.entries) {
             val asked = ArrayList<String>()
             val shelf = twoEngineShelf(support = { engine -> asked += engine; reason.takeIf { engine == "fun" } })
@@ -86,12 +88,12 @@ class PackShelfEnginesTest {
             assertEquals(reason, why.reason)
             assertEquals("fun", why.manifest.engine)
             assertEquals(listOf("fun"), asked)
-            assertReady(shelf, PackKind.VOICE, 2 + reason.ordinal, VOICE_FILES)
+            assertReady(shelf, PackKind.VOICE, installed, VOICE_FILES)
             assertEquals(1, leftovers(PackKind.VOICE).size)
             // nothing to ask the user about either: the import refuses it
             assertNull(shelf.replacing(shelf.manifestOf(ByteArrayInputStream(funPack()))!!))
             // the basic pack is taken all the same
-            assertTrue(shelf.take(basicPack(3 + reason.ordinal)) is ImportResult.Imported)
+            assertTrue(shelf.take(basicPack(++installed)) is ImportResult.Imported)
             shelf.sweep()
         }
     }
@@ -103,6 +105,30 @@ class PackShelfEnginesTest {
         shelf.take(funPack()).refused<Refusal.NoSpace>()
         assertReady(shelf, PackKind.VOICE, 2, VOICE_FILES)
         assertEquals(1, leftovers(PackKind.VOICE).size)
+    }
+
+    @Test
+    fun `a slot of two engines takes each from its own oldest version, and no engine it does not know`() {
+        val two = PackRequirement(1..2, mapOf("xasr" to 2, "fun" to 1))
+        val shelf = PackShelf(root, listOf(packs.publicKey), needs + (PackKind.VOICE to two), 0).apply { load() }
+        fun voice(version: Int, format: Int, engine: String? = null) =
+            packs.pack(PackKind.VOICE, VOICE_FILES, version, format, manifest = packs.manifest(PackKind.VOICE, VOICE_FILES, version, format, engine = engine))
+        // a format 1 pack names no engine: the slot's first, held to its own oldest
+        assertFalse(two.needsNewerApp(shelf.take(voice(1, 1)).refused<Refusal.Incompatible>().manifest))
+        assertTrue(shelf.take(voice(2, 1)) is ImportResult.Imported)
+        assertTrue(shelf.take(voice(1, 2, "fun")) is ImportResult.Imported)
+        assertEquals("fun", (shelf.status(PackKind.VOICE) as PackStatus.Ready).manifest.engine)
+        for (newer in listOf(voice(1, 2, "other"), voice(1, 3, "fun"))) {
+            val why = shelf.take(newer).refused<Refusal.Incompatible>()
+            assertTrue(why.manifest.engine, two.needsNewerApp(why.manifest))
+        }
+        // a build before engines: format 2 is a newer app's, whatever it runs
+        val old = PackShelf(tmp.newFolder("old"), listOf(packs.publicKey), needs + (PackKind.VOICE to PackRequirement.of(PackKind.VOICE, 1, 2)), 0)
+            .apply { load() }
+        val refused = old.take(voice(1, 2, "fun")).refused<Refusal.Incompatible>()
+        assertTrue(refused.needed.needsNewerApp(refused.manifest))
+        assertTrue(old.take(voice(2, 1)) is ImportResult.Imported)
+        assertEquals(2, refused.needed.oldest((old.status(PackKind.VOICE) as PackStatus.Ready).manifest))
     }
 
     // the slot's formats are the two engines' together: each engine is still held to its own

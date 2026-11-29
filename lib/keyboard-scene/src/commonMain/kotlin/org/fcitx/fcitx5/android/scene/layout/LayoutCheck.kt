@@ -607,11 +607,17 @@ object LayoutCheck {
         val splits = if (layout.onSplit == OnSplit.Split) listOf(false, true) else listOf(false)
         val padInputs = pads.map { it to Input(pad = it) }
         val first = padInputs.firstOrNull()?.second ?: Input()
+        // only the side column is ever drawn with it on, and in every form the app draws the column in
+        val backspaceTop = layout.family == EXPANDED_SIDE && BACKSPACE_TOP in features(layout)
+        fun form(name: String, at: (Input) -> Env) {
+            out += Scene(name, at(first))
+            if (backspaceTop) out += Scene("$name backspace-top", at(first.copy(underBackspaceOnTop = true)))
+        }
         for (s in SCREENS) for (compact in listOf(false, true)) for (split in splits) {
             val name = "${s.widthDp}dp" + (if (s.turned) " turned" else "") + (if (compact) " compact" else "") + (if (split) " split" else "")
-            out += Scene(name, env(s, compact, split, first))
+            form(name) { env(s, compact, split, it) }
         }
-        for (s in SCREENS.filter { it.turned }) out += Scene("${s.widthDp}dp turned ${LOWEST_DP}dp", env(s, false, false, first, LOWEST_DP))
+        for (s in SCREENS.filter { it.turned }) form("${s.widthDp}dp turned ${LOWEST_DP}dp") { env(s, false, false, it, LOWEST_DP) }
         val s = SCREENS.first()
         val inputs = if (pads.isNotEmpty()) {
             padInputs.drop(1).map { (pad, input) -> "pad=$pad" to input }
@@ -628,8 +634,6 @@ object LayoutCheck {
             }
         }
         for ((name, input) in inputs) out += Scene("${s.widthDp}dp $name", env(s, false, false, input))
-        // only the side column is ever drawn with it on
-        if (layout.family == EXPANDED_SIDE && BACKSPACE_TOP in features(layout)) out += Scene("${s.widthDp}dp backspace-top", env(s, false, false, first.copy(underBackspaceOnTop = true)))
         return out
     }
 

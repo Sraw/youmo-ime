@@ -4,6 +4,7 @@
  */
 #include <jni.h>
 
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -26,16 +27,34 @@ std::string to_utf8(JNIEnv *env, jstring s) {
     return r;
 }
 
-jobject result(JNIEnv *env, const char *text, int32_t code, const fa_stats &st) {
+// FunAsr.Result's class and constructor, looked up once; a lookup that failed is tried again, its error thrown each time
+std::mutex result_mu;
+jclass result_cls = nullptr;
+jmethodID result_init = nullptr;
+
+bool result_class(JNIEnv *env) {
+    std::lock_guard<std::mutex> lock(result_mu);
+    if (result_cls) return true;
     jclass cls = env->FindClass("org/fcitx/fcitx5/android/funasr/FunAsr$Result");
+    if (!cls) return false;  // NoClassDefFoundError pending: the keep rule for it went
+    // NoSuchMethodError pending when the signature drifted from the Kotlin constructor
     jmethodID init = env->GetMethodID(cls, "<init>", "(Ljava/lang/String;IFFFIIIZZ)V");
+    if (init) {
+        result_cls = (jclass)env->NewGlobalRef(cls);
+        result_init = init;
+    }
+    env->DeleteLocalRef(cls);
+    return result_cls != nullptr;
+}
+
+jobject result(JNIEnv *env, const char *text, int32_t code, const fa_stats &st) {
+    if (!result_class(env)) return nullptr;
     std::u16string u = code > 0 ? fa::utf8_to_16(std::string(text, code)) : std::u16string();
     jstring js = env->NewString(reinterpret_cast<const jchar *>(u.data()), (jsize)u.size());
     if (!js) return nullptr;  // OutOfMemoryError pending
-    jobject r = env->NewObject(cls, init, js, code, st.enc_ms, st.prefill_ms, st.dec_ms, st.n_tokens, st.n_draft,
-                               st.n_accepted, (jboolean)(st.hit_cap != 0), (jboolean)(st.loop_cut != 0));
+    jobject r = env->NewObject(result_cls, result_init, js, code, st.enc_ms, st.prefill_ms, st.dec_ms, st.n_tokens,
+                               st.n_draft, st.n_accepted, (jboolean)(st.hit_cap != 0), (jboolean)(st.loop_cut != 0));
     env->DeleteLocalRef(js);
-    env->DeleteLocalRef(cls);
     return r;
 }
 

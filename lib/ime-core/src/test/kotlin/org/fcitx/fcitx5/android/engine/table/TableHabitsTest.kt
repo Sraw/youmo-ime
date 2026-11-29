@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.engine.table
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.handwriting.handwritingData
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.HabitRanker.Tier
@@ -299,8 +300,9 @@ class TableHabitsTest {
         override fun leadsAnywhere(prefix: String) = "kkkk".startsWith(prefix)
     }
 
-    private fun picking(orderByUse: Boolean, code: String = "kkk", table: TableDictionary = prefixes): (String) -> List<String> {
-        val t = TableSession(table, TableOptions.WUBI.copy(autoSelect = false, orderByUse = orderByUse), shared = longerOutside, language = learning(learner, habits))
+    // over [by]'s habits: each row of a table its own
+    private fun picking(by: Learner, orderByUse: Boolean, code: String = "kkk", table: TableDictionary = prefixes): (String) -> List<String> {
+        val t = TableSession(table, TableOptions.WUBI.copy(autoSelect = false, orderByUse = orderByUse), shared = longerOutside, language = learning(by, by.habits))
         return { text ->
             val shown = t.type(code).second.candidates
             t.apply(Select(shown.indexOf(text)))
@@ -310,24 +312,29 @@ class TableHabitsTest {
 
     @Test
     @Uat("TBL-60")
-    fun withOrderByUseALongerCodesWordPickedUnderAPrefixRanksWithItsWholeCodes() {
-        val pick = picking(orderByUse = true)
-        assertEquals(listOf("号", "呈", "叫", "员", "叫员"), pick("呈"))
-        assertEquals(listOf("呈", "号", "叫", "员", "叫员"), pick("呈"))
-        // a word from outside the table too; those never picked here stay by length
-        pick("叫员")
-        assertEquals(listOf("叫员", "呈", "号", "叫", "员"), pick("叫员"))
-        // under its own code it is ranked as there
-        assertEquals("叫", picking(orderByUse = true, code = "kkkk")("员").first())
-    }
-
-    @Test
-    @Uat("TBL-60")
-    fun withOrderByUseAPrefixWithNoWholeCodeKeepsItsFirstTillAWordIsPickedTwice() {
-        val pick = picking(orderByUse = true, table = dictionary("kkkk 叫", "kkkk 员", "kkkl 呈"))
-        assertEquals(listOf("叫", "呈", "员", "叫员"), pick("呈"))
-        assertEquals(listOf("呈", "叫", "员", "叫员"), pick("呈"))
-    }
+    fun aLongerCodesWordPickedUnderAPrefix() = assertRows(
+        "with 调频 a longer code's word picked under a prefix ranks with its whole code's" to {
+            val by = Learner(handwritingData)
+            val pick = picking(by, orderByUse = true)
+            assertEquals(listOf("号", "呈", "叫", "员", "叫员"), pick("呈"))
+            assertEquals(listOf("呈", "号", "叫", "员", "叫员"), pick("呈"))
+            // a word from outside the table too; those never picked here stay by length
+            pick("叫员")
+            assertEquals(listOf("叫员", "呈", "号", "叫", "员"), pick("叫员"))
+            // under its own code it is ranked as there
+            assertEquals("叫", picking(by, orderByUse = true, code = "kkkk")("员").first())
+        },
+        "with 调频 a prefix with no whole code keeps its first till a word is picked twice" to {
+            val pick = picking(Learner(handwritingData), orderByUse = true, table = dictionary("kkkk 叫", "kkkk 员", "kkkl 呈"))
+            assertEquals(listOf("叫", "呈", "员", "叫员"), pick("呈"))
+            assertEquals(listOf("呈", "叫", "员", "叫员"), pick("呈"))
+        },
+        "with 调频 off a longer code's word stays where its length puts it" to {
+            val pick = picking(Learner(handwritingData), orderByUse = false)
+            pick("呈")
+            assertEquals(listOf("号", "叫", "员", "呈", "叫员"), pick("呈"))
+        },
+    )
 
     @Test
     fun withOrderByUseAPinyinEntryIsNoGuardTheTablesFirstIs() {
@@ -341,13 +348,6 @@ class TableHabitsTest {
         assertEquals(listOf("呈", "卡", "叫"), t.type("kkk").second.candidates.also { t.apply(Reset) })
         assertEquals(listOf("呈", "叫", "卡"), pick("叫"))
         assertEquals(listOf("叫", "呈", "卡"), pick("叫"))
-    }
-
-    @Test
-    fun withOrderByUseOffALongerCodesWordStaysWhereItsLengthPutsIt() {
-        val pick = picking(orderByUse = false)
-        pick("呈")
-        assertEquals(listOf("号", "叫", "员", "呈", "叫员"), pick("呈"))
     }
 
     // two words from outside the table under kkkk, after its own 叫 and 员

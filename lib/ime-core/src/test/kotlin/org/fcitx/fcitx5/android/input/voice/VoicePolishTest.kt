@@ -290,6 +290,9 @@ class VoicePolishTest {
         assertRows(
             "said again further on: kept" to { assertEquals("这个东西可能有两三种可能吧", guarded("这个东西可能有两三种可能吧", "          ^^ ")) },
             "a word said again further on: kept" to { assertEquals("还是一个比较大的一个问题", guarded("还是一个比较大的一个问题", "        ^^  ")) },
+            "a name with a character of Extension A said again further on: kept" to {
+                assertEquals("找王㛃还是王㛃来", guarded("找王㛃还是王㛃来", "     ^^ "))
+            },
             "said three times in a row: the stutter goes" to { assertEquals("可能吧", guarded("可能可能可能吧", "^^^^   ")) },
             "beside itself: goes" to { assertEquals("我们去", guarded("我们我们去", "^^   ")) },
             "a word's start said twice: goes" to { assertEquals("平台", guarded("平平台", "^  ")) },
@@ -363,6 +366,7 @@ class VoicePolishTest {
         val atEnd = VoicePolishStream.Tagger { w -> VoicePolishStream.Labels(IntArray(w.size), IntArray(w.size) { if (it == w.size - 1) stop else 0 }) }
         assertEquals("see you tomorrow.", VoicePolishStream(tags, atEnd, addMarks = false).finish("see you tomorrow"))
         assertEquals("我用的是iPhone。", VoicePolishStream(tags, atEnd, addMarks = false).finish("我用的是iPhone"))
+        assertEquals("㐀㛃ok。", VoicePolishStream(tags, atEnd, addMarks = false).finish("㐀㛃ok"))
     }
 
     @Test
@@ -589,7 +593,7 @@ class VoicePolishTest {
         fun stream() = VoicePolishStream(numTags, tagger, freezeAfter = 2, window = 8, addMarks = false)
         assertRows(
             "the tagger reads no mark; Fun's comma stays, the tagger's 。 is not written" to {
-                assertEquals("我到了，二零二六年见。".let { stream().finish(it) }, "我到了，2026年见。")
+                assertEquals("我到了，2026年见。", stream().finish("我到了，二零二六年见。"))
                 assertTrue(read.toString(), read.none { w -> w.any { it in "，。" } })
             },
             "a deleted sound's mark at the start goes, inside it is one mark" to {

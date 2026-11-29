@@ -17,15 +17,14 @@ import com.google.android.material.R as MaterialR
 import com.google.android.material.snackbar.Snackbar
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.pet.PetActionStore
 import org.fcitx.fcitx5.android.input.pet.PetActionStore.Gesture
+import org.fcitx.fcitx5.android.input.pet.PetHost
 import org.fcitx.fcitx5.android.input.pet.PetSpotStore
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
-import org.fcitx.fcitx5.android.scene.pet.Pet
 import org.fcitx.fcitx5.android.ui.main.settings.cards.ChoiceCard
 import org.fcitx.fcitx5.android.ui.main.settings.cards.settingsCard
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
@@ -172,13 +171,13 @@ internal class PetActionsCard(
             card.editedSaid = R.string.pet_actions_card_edited
         }
 
+        /** One a later version wrote is kept as it is. */
         fun resetAll() {
-            save(PetActionStore.Empty)
+            if (!load().newer) save(PetActionStore.Empty)
         }
 
         /** Whether the theme in use has a pet standing on the keyboard, and the user lets it. */
-        fun standing(): Boolean =
-            ThemeManager.prefs.petAbove.getValue() && (ThemeManager.activeOrNull as? Theme.Pack)?.drawn?.pet?.place == Pet.Place.ABOVE
+        fun standing(): Boolean = PetHost.standsAbove(ThemeManager.activeOrNull)
 
         /** 「宠物 · 轻点」 and the rest, for the settings' search. */
         fun entries(ctx: Context): List<PageEntry> =

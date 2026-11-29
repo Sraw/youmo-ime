@@ -92,6 +92,11 @@ class EnginesWarmUpTest : EnginesFixture() {
         later.forEach { it.run() }
         val latin = engines.assets.latinWords
         for (keys in listOf(NineKeyLetters.G14, NineKeyLetters.G18, NineKeyLetters.NINE_SP)) assertTrue(keys.tag(), latin.keyTrieBuilt(keys))
+        // 乱序17's own keyboard types letters, never a keyed one's keys: none
+        later.clear()
+        val luan = Engines(::load, null, warmUps = warmUps).apply { settings = EngineSettings(shuangpin = EngineSettings.LUAN17) }
+        luan.context(InputMethodCatalog.SHUANGPIN, "")
+        assertFalse(WarmUp.LATIN_KEYS in handed().single())
     }
 
     /** One who types only English neither waits for pinyin's data nor holds its word index; a table reads by them. */

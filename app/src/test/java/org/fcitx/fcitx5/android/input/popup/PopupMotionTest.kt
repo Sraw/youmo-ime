@@ -24,6 +24,7 @@ import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -252,6 +253,24 @@ class PopupMotionTest {
         assertEquals(1f, m.alpha, 0f)
         p.send(PopupAction.DismissAction(ID))
         assertEquals(0, p.root.childCount)
+    }
+
+    // let go twice before it went (slid off the key, then lifted): pooled once, so two keys after never share one bubble
+    @Test
+    fun aBubbleDismissedTwiceSoonIsPooledOnce() {
+        val p = popups(TestThemes.PixelDark)
+        p.send(PopupAction.PreviewAction(ID, "q", key))
+        p.send(PopupAction.DismissAction(ID))
+        p.send(PopupAction.DismissAction(ID))
+        frames(1000)
+        assertEquals(1, p.pooled.size)
+        val w = KeyRef.view(2)
+        val e = KeyRef.view(3)
+        p.send(PopupAction.PreviewAction(w, "w", key))
+        p.send(PopupAction.PreviewAction(e, "e", key))
+        val shown = listOf(p.showing(w)!!, p.showing(e)!!)
+        assertNotSame(shown[0], shown[1])
+        assertTrue(shown.all { it.root.parent === p.root && it.root.visibility == View.VISIBLE })
     }
 
     private companion object {

@@ -256,6 +256,9 @@ class Engines(
     /** For the tests. */
     internal val rareMergedWalks: Int get() = words.mergedWalks
 
+    /** For the tests: 长句联想's trees made over the current model. */
+    internal val longTreesMade: Int get() = lexicon.madeUser()?.longs?.made ?: 0
+
     fun rareHeld(texts: Collection<String>, keep: Boolean = false): Set<String> = checked { words.rareHeld(texts, keep) }
 
     fun rareGrid(): RareGrid? = checked { words.rareGrid() }
@@ -590,7 +593,7 @@ class Engines(
     // session whose candidates show now
     private val pairs: Map<String, KeyboardPair> = mapOf(PINYIN to KeyboardPair.pinyin(::keyboard), SHUANGPIN to KeyboardPair.shuangpin(::keyboard) { settings.scheme })
 
-    private val field: FieldContext = FieldContext(assets, this.warmUps, { settings }, learner, english, tables, keyboards, sessions, { pairs })
+    private val field: FieldContext = FieldContext(assets, this.warmUps, { settings }, learner, lexicon::madeUser, english, tables, keyboards, sessions, { pairs })
 
     /**
      * [before] is the text before the cursor ([Keyboard.context]); [learning] off in a sensitive field; [im] is the

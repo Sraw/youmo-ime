@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.input.pet.PetSpotStore.Where
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,6 +18,7 @@ import org.junit.Test
 /** `pet_actions` and `pet_spots`: read back as written, what this version cannot read kept, a later version's never written over. */
 class PetStoresTest {
 
+    // contract: the pet_actions text installed versions wrote, which a later version must read back
     @Test
     fun actionsWrittenAndReadBack() {
         val s = PetActionStore.Empty.with(Gesture.TAP, KeyCommand.Clipboard).with(Gesture.SWIPE, KeyCommand.Emoji)
@@ -40,6 +42,10 @@ class PetStoresTest {
         val newer = PetActionStore.parse("@2\ntap: clipboard")
         assertTrue(newer.newer)
         assertEquals("@2\ntap: clipboard", newer.with(Gesture.TAP, KeyCommand.Emoji).serialize())
+        // two later versions' texts are two stores, as each is written back as it was
+        assertEquals(newer, PetActionStore.parse("@2\ntap: clipboard"))
+        assertNotEquals(newer, PetActionStore.parse("@2\ntap: emoji"))
+        assertNotEquals(PetSpotStore.parse("@9\na"), PetSpotStore.parse("@9\nb"))
     }
 
     @Test
@@ -52,6 +58,7 @@ class PetStoresTest {
         assertEquals(o.size, o.toSet().size)
     }
 
+    // contract: the pet_spots text installed versions wrote, which a later version must read back
     @Test
     fun spotsWrittenAndReadBack() {
         val port = Where(landscape = false, floating = false)

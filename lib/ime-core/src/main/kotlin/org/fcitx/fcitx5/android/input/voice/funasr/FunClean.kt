@@ -29,6 +29,7 @@ internal class FunClean(private val blocked: FunBlocked) {
         if (VoiceMarks.SEAM !in each) return each
         val plain = each.unseamed()
         val cleaned = clean(plain)
+        // a phrase across the pause makes the two one stretch: no seam left, so no 。 put back between them
         return if (cleaned != plain) cleaned else each
     }
 

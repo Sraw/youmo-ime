@@ -21,35 +21,48 @@ object PetAccessibility {
 
     private val GESTURES = mapOf(Gesture.TAP to R.string.pet_a11y_tap, Gesture.DOUBLE to R.string.pet_a11y_double, Gesture.SWIPE to R.string.pet_a11y_swipe)
 
-    private val MOVES = listOf(
-        R.string.pet_move_left to (-1 to 0),
-        R.string.pet_move_right to (1 to 0),
-        R.string.pet_move_up to (0 to 1),
-        R.string.pet_move_down to (0 to -1),
-        R.string.pet_move_reset to (0 to 0),
-    )
+    /** A tenth of the way at a time, or [BACK] where the theme puts it. */
+    enum class Move(val label: Int, val dx: Int, val dy: Int) {
+        LEFT(R.string.pet_move_left, -1, 0),
+        RIGHT(R.string.pet_move_right, 1, 0),
+        UP(R.string.pet_move_up, 0, 1),
+        DOWN(R.string.pet_move_down, 0, -1),
+        BACK(R.string.pet_move_reset, 0, 0),
+    }
 
     // the ids added last, so a change replaces them rather than piling up; not const: the compile-time R inlines 0
     private val TAG_KEY get() = R.id.pet_a11y_actions
 
     /** [tap]: a double tap on it, as the screen reader's click; otherwise it taps its centre, which may be the app's. */
-    fun set(view: PetView, standing: Boolean, actions: PetActionStore, run: (KeyCommand) -> Unit, nudge: (Int, Int) -> Boolean, tap: () -> Unit) {
+    fun set(view: PetView, standing: Boolean, actions: PetActionStore, run: (KeyCommand) -> Unit, move: (Move) -> Boolean, tap: () -> Unit) {
         @Suppress("UNCHECKED_CAST")
         (view.getTag(TAG_KEY) as? List<Int>)?.forEach { ViewCompat.removeAccessibilityAction(view, it) }
         view.importantForAccessibility = if (standing) View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        if (!standing) return view.setTag(TAG_KEY, null)
+        if (!standing) {
+            view.setTag(TAG_KEY, null)
+            // the click's tap holds the gestures as they were set
+            ViewCompat.replaceAccessibilityAction(view, AccessibilityActionCompat.ACTION_CLICK, null, null)
+            view.contentDescription = null
+            return
+        }
         val ctx = view.context
         view.contentDescription = ctx.getString(R.string.pet_name)
         val ids = ArrayList<Int>()
         for ((g, label) in GESTURES) {
             val command = actions[g] ?: continue
             val name = ctx.getString(label, ctx.getString(KeyShortcutLooks.of(command).label))
-            ids += ViewCompat.addAccessibilityAction(view, name) { _, _ -> run(command).let { true } }
+            ids += ViewCompat.addAccessibilityAction(view, name) { _, _ ->
+                run(command)
+                true
+            }
         }
-        for ((label, d) in MOVES) ids += ViewCompat.addAccessibilityAction(view, ctx.getString(label)) { _, _ -> nudge(d.first, d.second) }
+        for (m in Move.entries) ids += ViewCompat.addAccessibilityAction(view, ctx.getString(m.label)) { _, _ -> move(m) }
         view.setTag(TAG_KEY, ids)
         val label = actions[Gesture.TAP]?.let { ctx.getString(KeyShortcutLooks.of(it).label) }
-        ViewCompat.replaceAccessibilityAction(view, AccessibilityActionCompat.ACTION_CLICK, label) { _, _ -> tap().let { true } }
+        ViewCompat.replaceAccessibilityAction(view, AccessibilityActionCompat.ACTION_CLICK, label) { _, _ ->
+            tap()
+            true
+        }
     }
 
     /** Where it is now, [edge]: a move asked for went no further. */

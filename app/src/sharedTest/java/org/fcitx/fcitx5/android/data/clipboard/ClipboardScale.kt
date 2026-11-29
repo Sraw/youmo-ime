@@ -12,6 +12,7 @@ import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.data.UserDataManager
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
+import org.fcitx.fcitx5.android.input.clipboard.ClipboardSearch
 import java.io.File
 import java.io.OutputStream
 import kotlin.random.Random
@@ -20,15 +21,17 @@ import kotlin.random.Random
  * How long the clipboard takes with many entries (「无上限」, E2), on the JVM (ClipboardScaleBenchmark)
  * and on a device (ClipboardScaleDeviceBenchmark): opening its panel (the count and the first page, as
  * ClipboardWindow loads them), a page deep down the list, the list again after a copy, the check on
- * each copy, a search by a part of the text (the panel has none yet: what one would cost), 清空最近
- * and its undo, and the backup (UserDataManager.export). Each the median of [RUNS] after one run to warm up.
+ * each copy, the search's opening (both pages read whole, as ClipboardWindow.search reads them; what
+ * they hold in memory while it is open, [Times.searchKiB]) and a key of it matching nothing (every
+ * entry walked), 清空最近 and its undo, and the backup (UserDataManager.export). Each the median of
+ * [RUNS] after one run to warm up.
  */
 object ClipboardScale {
 
     const val RUNS = 5
 
-    class Times(val size: Int, val fileKiB: Long, val ms: Map<String, Double>) {
-        override fun toString() = "clipboard $size entries (${fileKiB} KiB): " +
+    class Times(val size: Int, val fileKiB: Long, val ms: Map<String, Double>, val searchKiB: Long) {
+        override fun toString() = "clipboard $size entries (${fileKiB} KiB, ${searchKiB} KiB held by an open search): " +
             ms.entries.joinToString { (what, t) -> "$what %.1f ms".format(t) }
     }
 
@@ -112,11 +115,13 @@ object ClipboardScale {
             }
         }
         ms["find (each copy)"] = median { runBlocking { check(dao.findRecent("没有这一条", false) == null) } }
-        ms["search"] = median {
-            db.openHelper.readableDatabase.query(
-                "SELECT id FROM ${ClipboardEntry.TABLE_NAME} WHERE deleted=0 AND text LIKE ?", arrayOf<Any>("%item/${size - 3}?%")
-            ).use { while (it.moveToNext()) Unit }
-        }
+        var searched = emptyList<ClipboardEntry>()
+        ms["search open"] = median { searched = runBlocking { dao.entries(favorite = false) + dao.entries(favorite = true) } }
+        check(searched.size == size + n)
+        val searchKiB = searched.sumOf { it.text.length * 2L } / 1024
+        // Latin letters only, as with no readings: a query found nowhere, the most a key costs
+        val matcher = ClipboardSearch.of(emptyMap())
+        ms["search key (none found)"] = median { check(matcher.search(searched, "qzxqzx") { it.text }.isEmpty()) }
         // 清空最近 as ClipboardManager.deleteAllRecent marks them, in its batches; then its undo
         val clear = ArrayList<Double>()
         val undo = ArrayList<Double>()
@@ -154,6 +159,6 @@ object ClipboardScale {
             override fun write(b: ByteArray, off: Int, len: Int) = Unit
         }
         ms["backup"] = median { UserDataManager.export(nothing, 0L, dirs).getOrThrow() }
-        return Times(size, file.length() / 1024, ms)
+        return Times(size, file.length() / 1024, ms, searchKiB)
     }
 }

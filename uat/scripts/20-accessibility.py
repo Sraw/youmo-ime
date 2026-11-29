@@ -7,6 +7,7 @@ import time
 
 from uat import PKG, Blocked, case, check, script
 
+
 def area(s):
     """the box below the bar that holds the keys or the panel"""
     w = s.find(rid="input_window", where="ime")

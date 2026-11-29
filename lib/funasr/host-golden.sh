@@ -4,7 +4,7 @@
 # KleidiAI's round differently), so with drafts off their text must be the same to the character; with
 # drafts on the runtime is compared with the draft build (funasr-cli-r) and the differences and CER are printed.
 #
-#   lib/funasr/host-golden.sh [steps...]     steps: whole ticks ticks-draft blk12 abort (default: all)
+#   lib/funasr/host-golden.sh [steps...]     steps: whole ticks ticks-draft blk12 abort seam-long badpack (default: all)
 #
 # Needs: FA_MODEL_DIR (encoder + LLM gguf), FA_REF (funasr-rt: funasr-cli/, funasr-common/), FA_EVAL (voice-eval-mac:
 # phone/a7-20261126/rp.txt, llmspd/{sub.txt,blk12-full.txt,blk12_draft.tsv,clipscore.py,rt/funasr-cli-r.cpp},
@@ -19,7 +19,7 @@ CM=${CMAKE_BIN:-$HOME/Library/Android/sdk/cmake/3.31.6/bin}
 B=$here/build/host
 O=$here/build/golden
 mkdir -p "$B" "$O"
-steps=${*:-whole ticks ticks-draft blk12 abort}
+steps=${*:-whole ticks ticks-draft blk12 abort seam-long badpack}
 
 "$CM/cmake" -S "$here/src/main/cpp" -B "$B" -G Ninja -DCMAKE_MAKE_PROGRAM="$CM/ninja" -DCMAKE_BUILD_TYPE=Release \
   -DFETCHCONTENT_BASE_DIR="$here/build/deps" -DFA_KLEIDIAI=OFF -DFA_REF_INCLUDE="$R/funasr-common" \
@@ -101,6 +101,25 @@ for s in $steps; do case $s in
         if ($7 != "same" || $8 != "kept") bad++ }
       END { printf "abort: %d calls aborted, %d done first, %d bad, slowest return %.2f ms\n", n, done, bad, mx; exit bad > 0 || n == 0 }' \
       "$O/abort.out" || fail=1 ;;
+  seam-long)
+    # a seam whose typed prefix alone is over the LLM's batch: its start left out, the call writes rather than fails
+    p=$(printf '这个代表也不一定说是非得是奖学金金额最高的那一个，%.0s' $(seq 40))
+    printf '%s\t0\t640000\t%s\n' "$(head -1 "$V/phone/a7-20261126/rp.txt" | cut -f1)" "$p" > "$O/seam-long.txt"
+    fa --seam -l "$O/seam-long.txt" > "$O/seam-long.out" 2> "$O/seam-long.err"
+    awk -F'\t' '$1 == "B" { n++; if ($3 != 0 || $4 == "" || $10 != "kept") bad++ }
+      END { printf "seam-long: %d calls, %d bad\n", n, bad; exit bad > 0 || n == 0 }' "$O/seam-long.out" || fail=1 ;;
+  badpack)
+    # an encoder pack with a hyperparameter of another type: fa_open says so, no assert ends the process
+    python3 -c 'import struct, sys
+def s(b): return struct.pack("<Q", len(b)) + b
+d = b"GGUF" + struct.pack("<IQQ", 3, 0, 1) + s(b"funasr.enc.output_size") + struct.pack("<I", 8) + s(b"512")
+open(sys.argv[1], "wb").write(d + bytes(32 - len(d) % 32))' "$O/bad-enc.gguf"
+    if "$B/fa-replay" --enc "$O/bad-enc.gguf" -m "$L" -t 4 -l "$V/phone/a7-20261126/rp.txt" > /dev/null 2> "$O/badpack.err" ||
+      ! grep -q "not a uint32" "$O/badpack.err"; then
+      echo "badpack: $(tail -1 "$O/badpack.err")"; fail=1
+    else
+      echo "badpack: refused, $(tail -1 "$O/badpack.err")"
+    fi ;;
   *) echo "unknown step $s"; exit 2 ;;
 esac; done
 exit $fail

@@ -63,8 +63,7 @@ internal class FunHints(
         }
         return guarded {
             val ns = if (pace == FunPace.DRAFT) maxOf(draftMs, 1) * NS_PER_MS else FAST_TARGET_NS
-            if (!ready(ns)) return@guarded false
-            val d = draft!!
+            val d = ready(ns) ?: return@guarded false
             current = if (pace == FunPace.DRAFT) {
                 if (ns != draftNs) d.target(ns)
                 draftNs = ns
@@ -103,28 +102,33 @@ internal class FunHints(
     }
 
     // the sessions over the calling thread and its pool, made or moved to it: the recognizer's thread may be replaced
-    private fun ready(draftNs: Long): Boolean {
+    private fun ready(draftNs: Long): FunHintSession? {
         val me = myTid()
-        if (draft != null && threads.firstOrNull() == me) return true
-        val ids = if (threads.firstOrNull() == me) threads else tids()
-        if (ids.isEmpty() || ids[0] != me) return stop()
         val d = draft
+        if (d != null && threads.firstOrNull() == me) return d
+        val ids = if (threads.firstOrNull() == me) threads else tids()
+        if (ids.isEmpty() || ids[0] != me) return stopped()
         if (d != null && d.threads(ids) && fast?.threads(ids) == true) {
             threads = ids
-            return true
+            return d
         }
         closeSessions()
         val made = open(ids, draftNs)
         val madeFast = made?.let { open(ids, FAST_TARGET_NS) }
         if (made == null || madeFast == null) {
             made?.close()
-            return stop()
+            return stopped()
         }
         draft = made
         fast = madeFast
         threads = ids
         this.draftNs = draftNs
-        return true
+        return made
+    }
+
+    private fun stopped(): FunHintSession? {
+        stop()
+        return null
     }
 
     private fun stop(): Boolean {
@@ -160,8 +164,6 @@ internal class FunHints(
     }
 
     companion object {
-        private const val NS_PER_MS = 1_000_000L
-
         // shorter than any call: each one late, so the system keeps raising the clocks it can
         const val FAST_TARGET_NS = 100 * NS_PER_MS
 

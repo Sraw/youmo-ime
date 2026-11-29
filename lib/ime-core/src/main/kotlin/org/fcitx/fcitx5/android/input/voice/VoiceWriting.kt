@@ -25,6 +25,9 @@ class VoiceWriting(units: Boolean, own: List<Rule>) {
 
     private val lengths = ways.keys.map { it.length }.distinct().sortedDescending()
 
+    // where no said starts, no lookup: each would make a substring
+    private val firsts: Set<Char> = ways.keys.mapNotNullTo(HashSet()) { it.firstOrNull() }
+
     val isEmpty: Boolean get() = ways.isEmpty()
 
     /** [before]: what is in the field before [text], already written: looked at, never written nor matched across. */
@@ -39,7 +42,7 @@ class VoiceWriting(units: Boolean, own: List<Rule>) {
         var i = before.length
         while (i < all.length) {
             val at = i
-            val way = lengths.firstNotNullOfOrNull { len ->
+            val way = if (all[at] !in firsts) null else lengths.firstNotNullOfOrNull { len ->
                 if (at + len > all.length) null else ways[all.substring(at, at + len)]?.takeIf { applies(it, all, at, at + len) }?.let { it to len }
             }
             if (way == null) {
@@ -47,7 +50,7 @@ class VoiceWriting(units: Boolean, own: List<Rule>) {
                 i++
             } else {
                 out.append(way.first.written)
-                if (way.first.written != all.substring(at, at + way.second)) n++
+                if (way.first.written.length != way.second || !all.startsWith(way.first.written, at)) n++
                 i += way.second
             }
         }

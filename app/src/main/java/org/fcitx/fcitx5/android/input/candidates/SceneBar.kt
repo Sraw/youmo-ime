@@ -63,7 +63,7 @@ object SceneBar {
 
     private var shownBar: ShownBar? = null
 
-    fun plain(theme: Theme, block: Boolean = ThemeManager.prefs.candidateFirstBlock.getValue()): BarLook {
+    fun plain(theme: Theme, block: Boolean): BarLook {
         val look = ThemeManager.shownLook(theme)
         val press = Argb(theme.keyPressHighlightColor)
         val font = LookTheme.candidateFont(look.text)
@@ -77,8 +77,8 @@ object SceneBar {
             commentColor = active, font = font?.first, weight = font?.second,
         )
         val bar = Argb(look.palette.barColor)
-        // a translucent bar over the keyboard's, as the engine has it
-        val ground = Argb(theme.backgroundColor)
+        // a translucent bar over the keyboard's, both over an opaque ground, as the engine has it
+        val ground = BarLook.over(Argb(theme.backgroundColor), Argb(if (theme.isDark) OPAQUE_BLACK else OPAQUE_WHITE))
         val behind = if (look.bar == BarBase.Transparent) ground else BarLook.over(bar, ground)
         return BarLook(
             base = when (val b = look.bar) {
@@ -174,6 +174,8 @@ object SceneBar {
         if (i == NO_INSET) d else LayerDrawable(arrayOf(d)).apply { setLayerInset(0, px(context, i.left), px(context, i.top), px(context, i.right), px(context, i.bottom)) }
 
     private const val CORNERS = 4
+    private const val OPAQUE_BLACK = 0xFF000000.toInt()
+    private const val OPAQUE_WHITE = 0xFFFFFFFF.toInt()
     private const val NORMAL = 400
     private const val SYSTEM = "system"
     private val SQUARE = Radius(List(CORNERS) { 0.0 })

@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.engine.english.EnglishData
 import org.fcitx.fcitx5.android.engine.english.EnglishSession
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.session.Session
+import org.fcitx.fcitx5.android.engine.user.UserModel
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import java.util.concurrent.Executor
 
@@ -25,6 +26,7 @@ internal class FieldContext(
     private val warmUps: Executor,
     private val settings: () -> EngineSettings,
     private val learner: LearningFacade,
+    private val madeUser: () -> UserModel?,
     private val english: EnglishLexicon,
     private val tables: TableRegistry,
     private val keyboards: Map<String, Keyboard>,
@@ -55,6 +57,9 @@ internal class FieldContext(
         learner.settle()
         if (im == STROKE) assets.wantStrokes() else dropStrokes()
         if (im in READS_PINYIN_DATA || im in TABLES) warmUpPinyin(im)
+        // 长句联想's trees made or brought up to date at any report of the field, not at the first key (27 ms of it at
+        // 100 000 imports on an emulator); not thread-safe, so on this thread, and only once the model is made: making it reads pinyin's data
+        if (learning && im in LONG_IMS && learner.useHabits) madeUser()?.longs?.let { it.mineLong(); it.importLong() }
         // 中英混输 looks up English words at the first key (LatinSync): index them before it
         if (im in LATIN_IMS && !englishWarmedUp && latinAsksEnglish()) warmUpEnglish()
         // code the user's words before the first key, which would otherwise start it
@@ -118,11 +123,12 @@ internal class FieldContext(
     }
 
     // the keys pinyin finds Latin words by (SessionFactory), their tries built here and not at the first key;
-    // pinyin's and 双拼's keyed keyboards are only known by a key, so all of them
+    // pinyin's and 双拼's keyed keyboards are only known by a key, so all of them. 乱序17's own keyboard types letters
     private fun latinKeys(im: String, s: EngineSettings): List<NineKeyLetters> = when {
         !s.latinWords -> emptyList()
         im == T9 -> listOf(s.nineKeys)
         im == PINYIN -> listOfNotNull(NineKeyLetters.G14, NineKeyLetters.G18, s.ownKeyboard)
+        im == SHUANGPIN && ImKeyboards.ownKeyboard(s.scheme) -> emptyList()
         im == SHUANGPIN -> listOfNotNull(NineKeyLetters.G18, NineKeyLetters.G14.takeIf { ImKeyboards.has14(s.scheme) }, NineKeyLetters.NINE_SP)
         else -> emptyList()
     }
@@ -137,5 +143,8 @@ internal class FieldContext(
 
         /** The input methods typing 中英混输's Latin words, on every keyboard of theirs. */
         val LATIN_IMS = setOf(PINYIN, SHUANGPIN)
+
+        // PinyinSession's, which offer 长句联想
+        private val LONG_IMS = setOf(PINYIN, SHUANGPIN, T9)
     }
 }

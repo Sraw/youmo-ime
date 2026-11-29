@@ -15,8 +15,9 @@ import java.util.BitSet
 class ClipboardSearch(private val readingsOf: (codePoint: Int) -> Array<String>) {
 
     /** Where [query]'s letters first match in [text], as a range of its chars; null for none or no letters. */
-    fun find(text: String, query: String): IntRange? {
-        val typed = letters(query)
+    fun find(text: String, query: String): IntRange? = findLetters(text, letters(query))
+
+    private fun findLetters(text: String, typed: String): IntRange? {
         if (typed.isEmpty()) return null
         val failed = Failed(typed.length)
         var start = 0
@@ -39,10 +40,11 @@ class ClipboardSearch(private val readingsOf: (codePoint: Int) -> Array<String>)
         text: (T) -> String,
     ): List<Pair<T, IntRange>> {
         val found = ArrayList<Pair<T, IntRange>>()
+        val typed = letters(query)
         for (e in entries) {
             if (found.size >= limit) break
             beforeEach()
-            find(text(e), query)?.let { found += e to it }
+            findLetters(text(e), typed)?.let { found += e to it }
         }
         return found
     }

@@ -90,25 +90,30 @@ class KeyGestureRecognizer {
 
     private val settings: Settings get() = frozen ?: live()
 
-    var touchMovedOutside: Boolean = false
-        private set
-
     // per finger id, as two fingers come down on one key (14 键's UI for "ui"): each measured from where it
     // came down. Once, and for good: back on the key it stays no tap, as one slid off and back is
     private val far = BooleanArray(POINTER_IDS)
+    private val off = BooleanArray(POINTER_IDS)
     private val downs = FloatArray(POINTER_IDS * 2)
+
+    // down and not yet reset: the touch's shared state (swipes, axis, settings) lasts till the last of them lifts
+    private val held = BooleanArray(POINTER_IDS)
 
     // the finger of the last event
     private var pointer = 0
 
     private val wentFar: Boolean get() = far[pointer]
 
-    /** No tap: off the key, or with [cancelDistanceKeys], that far from where it came down. */
+    /** The finger of the last call's: left the key's slop-expanded bounds at some point. */
+    val touchMovedOutside: Boolean get() = off[pointer]
+
+    /** No tap, for the finger of the last call: off the key, or with [cancelDistanceKeys], that far from where it came down. */
     val slidOff: Boolean get() = if (settings.cancelDistanceKeys > 0f) wentFar else touchMovedOutside
 
     /**
      * With [cancelDistanceKeys]: gone that far with no swipe step to type in its place, the lift types nothing.
      * The key looks pressed no more, and shows nothing. Not once a listener took the touch (a long press's popup).
+     * For the finger of the last call, as [slidOff].
      */
     val tapGone: Boolean
         get() = settings.cancelDistanceKeys > 0f && wentFar && !gestureConsumed && (settings.swipesOff || swipeY.total == 0)
@@ -151,9 +156,13 @@ class KeyGestureRecognizer {
                 x < (viewWidth + touchSlop) && y < (viewHeight + touchSlop)
 
     fun onDown(x: Float, y: Float, pointerId: Int = 0) {
-        frozen = live()
         pointer = slot(pointerId)
+        // the same id down again: its lift never came, so no finger of that touch is still down
+        if (held[pointer]) held.fill(false)
+        if (held.none { it }) frozen = live()
+        held[pointer] = true
         far[pointer] = false
+        off[pointer] = false
         downs[pointer * 2] = x
         downs[pointer * 2 + 1] = y
         downX = x
@@ -186,7 +195,7 @@ class KeyGestureRecognizer {
         val wasOff = touchMovedOutside
         val wasGone = tapGone
         if (!touchMovedOutside && !pointInView(x, y)) {
-            touchMovedOutside = true
+            off[pointer] = true
             movedOutsideNow = true
             cancelLongPress = settings.longPress
             cancelRepeat = settings.repeat
@@ -287,7 +296,7 @@ class KeyGestureRecognizer {
      */
     fun liftAt(x: Float, y: Float, pointerId: Int = 0) {
         pointer = slot(pointerId)
-        if (pointInView(downs[pointer * 2], downs[pointer * 2 + 1]) && !pointInView(x, y)) touchMovedOutside = true
+        if (pointInView(downs[pointer * 2], downs[pointer * 2 + 1]) && !pointInView(x, y)) off[pointer] = true
         if (!wentFar) far[pointer] = farFromDown(x, y, settings.cancelDistanceKeys)
     }
 
@@ -312,12 +321,18 @@ class KeyGestureRecognizer {
         return UpOutcome(performClick = true, isDoubleTap = isDoubleTap)
     }
 
-    /** Double-tap state survives: that is what lets the next touch complete one. */
+    /**
+     * The lifted finger's own state; the touch's shared state only once no other finger is down on the key, so a
+     * lifted finger's swipe steps and consumed gesture also count for the one still down (rare; accepted).
+     * Double-tap state survives: that is what lets the next touch complete one.
+     */
     fun resetForNextTouch() {
         val settings = settings
-        frozen = null
-        touchMovedOutside = false
         far[pointer] = false
+        off[pointer] = false
+        held[pointer] = false
+        if (held.any { it }) return
+        frozen = null
         swipedY = false
         lockedAxis = Axis.Undecided
         crossY.reset()
@@ -332,8 +347,10 @@ class KeyGestureRecognizer {
 
     fun cancel() {
         val doubleTap = settings.doubleTap
+        held.fill(false)
         resetForNextTouch()
         far.fill(false)
+        off.fill(false)
         if (doubleTap) {
             maybeDoubleTap = false
             lastClickTime = 0

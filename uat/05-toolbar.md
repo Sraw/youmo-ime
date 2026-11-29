@@ -459,9 +459,9 @@
 ### TB-77 [P0] 剪贴板加锁：锁上后连着贴几条，解锁照旧回到键盘
 <!-- dev/design/070-pending-decisions-ui.md D60–D61 -->
 - **前提**：B0，从「长文本」框复制「公园」，再复制「散步」。
-- **操作**：在「普通文本」框打开剪贴板面板，看栏最右边（截图）；点锁（截图）；点「散步」、再点「公园」；点锁解开，点「公园」。
-- **预期**：栏最右边是开着的锁，锁上后图标变成锁上的；锁着时点两条都粘贴（框里「散步公园」），面板一直开着；解锁后点「公园」粘贴（框里「散步公园公园」）并回到键盘。锁和栏上别的按钮一样随主题（主题换了 `lock`、`lock-open` 时画主题的图）。
-- **JVM**：`ClipboardSearchUatTest.lockedSeveralPasteInARowUnlockedATapGoesBack`（图 `unlocked`、`locked`）、`ClipboardPagesTest.aLockedPanelStaysAfterAPasteUnlockedTheSettingSays`（ime-core）、`BarIconsThemeTest.theClipboardBarsLockAndMagnifierAreTheThemes`（主题写了 `lock` 就画主题的锁）；设备上冒烟。
+- **操作**：在「普通文本」框打开剪贴板面板，看栏最右边（截图）；点锁（截图）；点「散步」、再点「公园」；点锁解开，点「公园」；再点锁锁上，长按「公园」→ 切词，点一块，点 **上屏**。
+- **预期**：栏最右边是开着的锁，锁上后图标变成锁上的；锁着时点两条都粘贴（框里「散步公园」），面板一直开着；解锁后点「公园」粘贴（框里「散步公园公园」）并回到键盘。锁和栏上别的按钮一样随主题（主题换了 `lock`、`lock-open` 时画主题的图）；锁着时切词的 上屏 输入后留在切词面板（所选清空；切词这一步只在 JVM 上断言，设备冒烟只跑到解锁后粘贴）。
+- **JVM**：`ClipboardSearchUatTest.lockedSeveralPasteInARowUnlockedATapGoesBack`（图 `unlocked`、`locked`）、`ClipboardPagesTest.aLockedPanelStaysAfterAPasteUnlockedTheSettingSays`（ime-core）、`BarIconsThemeTest.theClipboardBarsLockAndMagnifierAreTheThemes`（主题写了 `lock` 就画主题的锁）、`ClipboardSplitUatTest.lockedTheSplitsCommitStaysOnItsPieces`；设备上冒烟。
 
 ### TB-78 [P1] 锁到收起键盘为止
 - **前提**：B0，从「长文本」框复制「公园」。
@@ -480,7 +480,7 @@
 - **前提**：B0，依次复制「去公园散步」「北京」「my Gmail」，收藏「北京」，再复制「散会」。
 - **操作**：打开剪贴板面板，点栏上的放大镜；点 g y（截图）；退格两次，点 b j；退格两次，点 g m a i l；点找到的「my Gmail」。
 - **预期**：面板换成搜索：上面一行左边是打的字母，右边是找到的条目，下面是三排字母键，栏上没有垃圾桶。`gy` 找到「去公园散步」（「公园」加粗、带下划线）；`bj` 找到「北京」，前面有星（收藏的）；`gmail` 找到「my Gmail」；点它粘贴「my Gmail」并回到键盘。
-- **JVM**：`ClipboardSearchUatTest.aSearchByPinyinFindsInBothPagesAndATapPastesAndGoesBack`（图 `search_gy`）、`ClipboardSearchTest`（ime-core：全拼、首字母、混打、多音字、ü 打 v 或 u、英文、空格数字断开、长文本、1 万条不中的历史）、`SimplifierTest`（ime-core：繁体字按简体读）；设备上冒烟：从「长文本」框复制「公园」「散步」，在「普通文本」框打开面板点放大镜，g y 找到「公园」、读「搜索 gy：找到 1 条」（截图），退格两次，s b 找到「散步」，点它粘贴并回到键盘。
+- **JVM**：`ClipboardSearchUatTest.aSearchByPinyinFindsInBothPagesAndATapPastesAndGoesBack`（图 `search_gy`）、`ClipboardSearchTest`（ime-core：全拼、首字母、混打、多音字、ü 打 v 或 u、英文、空格数字断开、长文本、1 万条不中的历史）、`SimplifierTest.aTraditionalCharacterIsReadAsItsSimplifiedOneToo`（ime-core：繁体字按简体读，有自己读音的也加上简体的：「乾淨」gj 和 qj 都找得到）、`ClipboardSearchUatTest.readingsThatCannotBeSpelledLeaveTheLatinLettersToFind`；设备上冒烟：从「长文本」框复制「公园」「散步」，在「普通文本」框打开面板点放大镜，g y 找到「公园」、读「搜索 gy：找到 1 条」（截图），退格两次，s b 找到「散步」，点它粘贴并回到键盘。
 
 ### TB-81 [P1] 搜索没找到、退格删到框里、返回列表
 - **前提**：B0，「普通文本」框里是「你好」；复制「公园」。

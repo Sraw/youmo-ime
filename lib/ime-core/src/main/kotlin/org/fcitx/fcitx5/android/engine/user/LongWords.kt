@@ -81,6 +81,8 @@ internal class LongWords private constructor(val order: IntArray, private val ke
             val matches = graph.matches(e)
             val next = graph.to(e)
             for (i in 0 until matches.size) {
+                // past the bound below, every frame up the walk stops too
+                if (walked > MAX_WALKED) return
                 val flags = matches.flags(i)
                 val s = matches.syllable(i)
                 val lo = if (reads(flags, typedOnly)) first(from, to, typed, s) else to

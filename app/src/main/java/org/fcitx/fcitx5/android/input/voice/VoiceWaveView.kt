@@ -69,6 +69,9 @@ class VoiceWaveView(context: Context) : View(context) {
     internal var redraws = 0
         private set
 
+    @VisibleForTesting
+    internal val shownLevel get() = shown
+
     fun level(level: Float) {
         target = level.coerceIn(0f, 1f)
     }
@@ -97,7 +100,8 @@ class VoiceWaveView(context: Context) : View(context) {
             redraws++
             invalidate()
         }
-        if (isShown && (if (loading) !still else active || shown > SETTLED)) step()
+        // stopped: the next start eases in from its first frame, not by the time it stood still
+        if (isShown && (if (loading) !still else active || shown > SETTLED)) step() else lastFrame = 0L
     }
 
     private fun talkingBar(i: Int, t: Float, bar: Float): Float {
@@ -136,6 +140,7 @@ class VoiceWaveView(context: Context) : View(context) {
         super.onDetachedFromWindow()
         removeCallbacks(tick)
         stepping = false
+        lastFrame = 0L
     }
 
     companion object {

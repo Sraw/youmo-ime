@@ -92,6 +92,9 @@ internal class UserLexicon(
         }
     }).also { it.held = held() }
 
+    /** [user] if made already: none made here, as making it reads pinyin's data. */
+    fun madeUser(): UserModel? = userModel
+
     // 生僻字屏蔽's held words for the data and choice they were made of: kept across invalidate()s, remade only when either changes
     private var heldWords = HeldWords.NONE
     private var heldData: Any? = null

@@ -259,19 +259,19 @@
 - **前提**：B0。测试页的搜索框（`search`，回车是搜索）和普通文本框。
 - **操作**：普通框打「你好」看联想；在搜索框点 j i n t i a n，点空格；看候选栏（截图）。在搜索框里打「你好」后接着打「你」，清空，共 4 次；回普通框打「你好」看联想（截图）。
 - **预期**：搜索框里「今天」上屏后照样有联想；搜索框里打的 4 次学进了联想：普通框「你好」后面多出「你」（开始时没有）。网址、邮箱、数字框也和普通框一样学（引擎不再分框；号码、网址、邮箱本身不学是按内容，见 PY 的不学的那几条和 `EnglishAddressTest`）。
-- **JVM**：引擎里没有按框的学习标记了，从输入框说自己是搜索框到学进联想这整条只有设备上走得到；设备上跑。
+- **JVM**：无（引擎里没有按框的学习标记了，从输入框说自己是搜索框到学进联想这整条只有设备上走得到）；设备上跑。
 
 ### PY-170 [P1] 手动加的句子：打到第 3 个音节出在第二位，打满就是普通候选
 - **前提**：B0；**词库与短语 → 用户词库 → 手动添加的词** 里加「苍茫的天涯是我的爱」。
 - **操作**：依次打 cangmang、cangmangde、cangmangdeti、cangmangdetianyashiwodeai，看候选。
 - **预期**：cangmang（2 个音节）不出这句；cangmangde 起第二个是「苍茫的天涯是我的爱」，第一个照旧是解码的（「苍茫的」之类）；打满整句时它是解码出的普通候选，不重复出现。四个字的词（成语）打一半不出。
-- **JVM**：`PinyinSessionLongTest.aSentenceAddedByHandIsSecondOnceThreeSyllablesAreTyped`、`PinyinSessionLongTest.fourCharactersAreNoSentence`、`PinyinSessionLongTest.aDictionaryWordAddedByHandIsTheUsers`；设备上走 PY-175。
+- **JVM**：`PinyinSessionLongTest.aSentenceAddedByHandIsSecondOnceThreeSyllablesAreTyped`、`PinyinSessionLongTest.whetherAnEntryAddedByHandIsOffered`（四个字不算整句、词库里有的词手动加了算你的）；设备上走 PY-175。
 
 ### PY-171 [P1] 只打声母要 4 个音节；按偏的键不读，模糊音照设置
 - **前提**：PY-170 的前提；**通用输入** 的 **模糊音** 里只勾 an ↔ ang。
 - **操作**：打 cmd、cmdt、cangmangd，看候选；再打 canmande（an ↔ ang）。
 - **预期**：cmd 不出这句；cmdt、cangmangd 第二个是它；canmande 也出（模糊音）。按偏的键读出的音节不出整句，滑行输入不出。
-- **JVM**：`PinyinSessionLongTest.byInitialsAloneItTakesFour`、`PinyinSessionLongTest.fuzzyAsSetButNoSlippedKey`、`PinyinSessionLongTest.notWhereGlided`；设备上不跑。
+- **JVM**：`PinyinSessionLongTest.byInitialsAloneItTakesFour`、`PinyinSessionLongTest.fuzzyAsSetButNoSlippedKey`、`PinyinSessionLongTest.whetherAnEntryAddedByHandIsOffered`（滑行打的不算）；设备上不跑。
 
 ### PY-172 [P1] 不记录的框、关了「我的输入习惯」、屏蔽或删掉以后不出；码表的拼音反查不出
 - **前提**：PY-170 的前提。
@@ -281,7 +281,7 @@
 
 ### PY-173 [P1] 导入的句子排在自己的后面；只打声母时不出导入的；九键等要 4 个音节
 - **前提**：PY-170 的前提，另外导入一个用户词库，里面有「苍茫的天空飘着云」。
-- **操作**：打 cangmangdeti、cmdt；九键打 2264626433（cang mang de ti）和 226462643384（再加一个音节）。
+- **操作**：打 cangmangdeti、cmdt；九键打 2264626433（cang mang de）和 226462643384（cang mang de ti）。
 - **预期**：cangmangdeti 第二、第三是「苍茫的天涯是我的爱」「苍茫的天空飘着云」（自己加的在前，最多两条）；cmdt 只出自己加的；九键 4 个音节以前只出自己加的，到第 4 个也出导入的（大千注音每个键一个符号，和全拼一样 3 个）。双拼（自然码、小鹤）、九键、14 键、注音上自己加的照样在第二。导入的那句在 cangmangdeti 下选两次以后成了你的：cmdt 也出、排在别的导入的前面。同一句文字有两个读音时只出一次。
 - **JVM**：`PinyinSessionLongTest.importedOnesComeAfterTheUsersOwn`、`PinyinSessionLongTest.anImportedOnePickedTwiceIsTheUsersTillForgotten`、`PinyinSessionLongTest.aTextIsOfferedOnce`、`PinyinSessionLongTest.onZhuyin`、`PinyinSessionLongTest.overAnInitialAloneOnlyTheUsersOwn`、`PinyinSessionLongTest.onShuangpinTheNineKeysAndTheFourteen`、`PinyinSessionLongTest.aKeysWalkIsBounded`；设备上不跑。
 
@@ -294,8 +294,8 @@
 ### PY-175 [P1] 设备上：手动加两句，打开头第二位出整句，点了上屏；三十多字的句子在候选栏上
 - **前提**：B0；**词库与短语 → 用户词库 → 手动添加的词** 里加「苍茫的天涯是我的爱」和「今天晚上我们一起去海边看星星然后吃烧烤喝啤酒聊到天亮再回家睡觉」（31 个字），读音不填（按字自动标）。
 - **操作**：测试页「普通文本」框打 cangmangdeti，看候选栏（截图），点「苍茫的天涯是我的爱」；清空，打 jintianwanshang，看候选栏（截图），点那句长的。
-- **预期**：两次第二个候选都是加的那句（第一个是解码的）：9 个字的整句显示，31 个字的只显示开头加「…」（最宽占候选栏一半，至少 5 个字，只差一个字时不截；候选字号调大时字更少），整句在候选栏上、不被挤进展开列表（看截图）；点了整句上屏。
-- **JVM**：`PinyinSessionLongTest.aSentenceAddedByHandIsSecondOnceThreeSyllablesAreTyped`、`EngineAssetsTest.aSentenceIsReadAsWellUpToThirtyTwoCharacters`（拼音留空自动填）、app `CandidateViewHolderTest.onTheBarALongCandidateButTheFirstShowsItsStartAndPicksWhole`；设备上照跑（从设置里加词、候选栏上的样子只有设备上看得到）。
+- **预期**：两次第二个候选都是加的那句（第一个是解码的）：9 个字的整句显示，31 个字的只显示开头加「…」（最宽占候选栏一半，至少 5 个字，只差一个字时不截；候选字号调大时字更少；序号和候选旁的注释也算在这一半里，开着时截得更短，注音只标在留下的字上、不标在「…」上，这两条只在 JVM 上断言），整句在候选栏上、不被挤进展开列表（看截图）；点了整句上屏。
+- **JVM**：`PinyinSessionLongTest.aSentenceAddedByHandIsSecondOnceThreeSyllablesAreTyped`、`EngineAssetsTest.aSentenceIsReadAsWellUpToThirtyTwoCharacters`（拼音留空自动填）、app `CandidateViewHolderTest.onTheBarALongCandidateButTheFirstShowsItsStartAndPicksWhole`、`.aCutCandidatesReadingsStopWhereItsCharactersDo`（截短的候选的注音停在留下的字上）、`.aCommentLeavesTheCutCandidateLessRoom`（注释算进半条宽度）；设备上照跑（从设置里加词、候选栏上的样子只有设备上看得到）。
 
 ## 长按候选
 

@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.engine.stroke
 
 import org.fcitx.fcitx5.android.engine.data.NgramModel.Companion.NO_WORD
+import org.fcitx.fcitx5.android.engine.lattice.Candidate
 import org.fcitx.fcitx5.android.engine.lattice.TextWords
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.HabitRanker
@@ -58,7 +59,14 @@ class StrokeSession(
     private class Found(val text: String, val partial: Boolean = false)
 
     private val pattern = StringBuilder()
+    private var foundTexts: List<String> = emptyList()
+
+    // the texts kept beside: each snapshot shows them
     private var found: List<Found> = emptyList()
+        set(value) {
+            field = value
+            foundTexts = value.map { it.text }
+        }
     private var ranks: Map<String, HabitRanker.Ranked<Int>> = emptyMap()
     private val pager = Pager(options.pageSize)
     private val habits get() = language.habits
@@ -226,23 +234,31 @@ class StrokeSession(
         val ok = allowed(code())
         val all = index.chars(p).take(MAX_LOOKED).filter(ok).take(MAX_FOUND).toList()
         val (prev2, prev) = previous()
-        val top = if (prev == NO_WORD && prev2 == NO_WORD) all.take(RERANKED) else {
+        val head = all.take(RERANKED)
+        val top = if (prev == NO_WORD && prev2 == NO_WORD) head else {
             // held back as the index holds them, or the text before undoes it
-            all.take(RERANKED).sortedByDescending { language.words.logProb(it, prev2, prev) - if (index.heldBack(it, p)) StrokeIndex.ALT_PENALTY else 0f }
+            head.byScore { language.words.logProb(it, prev2, prev) - if (index.heldBack(it, p)) StrokeIndex.ALT_PENALTY else 0f }
         }
-        val texts = ArrayList(top)
-        texts += all.drop(RERANKED)
-        // a character of just these strokes is wanted now, not after more of its kin: near the top
-        val whole = index.whole(p, WHOLE_PLACES.size + 1).filter(ok)
-        var place = 0
-        for (w in whole) {
-            val at = texts.indexOf(w)
-            if (place < WHOLE_PLACES.size && at !in 0..WHOLE_PLACES.last()) {
-                if (at > 0) texts.removeAt(at)
-                texts.add(minOf(WHOLE_PLACES[place++], texts.size), w)
-            }
-        }
-        return byHabit(texts).map(::Found)
+        return byHabit(withWhole(top + all.drop(RERANKED), index.whole(p, WHOLE_PLACES.size + 1).filter(ok))).map(::Found)
+    }
+
+    // a character of just these strokes is wanted now, not after more of its kin: into the first free of
+    // [WHOLE_PLACES], one already in the first places kept where it is, not pushed down by the next
+    private fun withWhole(texts: List<String>, whole: List<String>): List<String> {
+        val head = arrayOfNulls<String>(WHOLE_PLACES.last() + 1)
+        for (w in whole) texts.indexOf(w).takeIf { it in head.indices }?.let { head[it] = w }
+        val lifted = whole.filter { it !in head }.iterator()
+        for (at in WHOLE_PLACES) if (head[at] == null && lifted.hasNext()) head[at] = lifted.next()
+        val rest = texts.filter { it !in head }.iterator()
+        for (at in head.indices) if (head[at] == null && rest.hasNext()) head[at] = rest.next()
+        return head.filterNotNull() + rest.asSequence()
+    }
+
+    // each score worked out once, not at every comparison of the sort
+    private inline fun List<String>.byScore(score: (String) -> Float): List<String> {
+        val scores = FloatArray(size)
+        for (i in indices) scores[i] = score(this[i])
+        return indices.sortedWith(Comparator { a, b -> scores[b].compareTo(scores[a]) }).map { this[it] }
     }
 
     // 调频 and pins under the strokes as typed; none under a wildcard, no code of the character
@@ -271,7 +287,7 @@ class StrokeSession(
             val mine = ownWords(parts.size).filter { index.matches(it, parts) && ok(it) }
             val dictionary = index.find(parts).filter(ok).take(MAX_FOUND).toList()
             val (prev2, prev) = previous()
-            val top = dictionary.take(RERANKED).let { d -> if (prev == NO_WORD && prev2 == NO_WORD) d else d.sortedByDescending { language.words.logProb(it, prev2, prev) } }
+            val top = dictionary.take(RERANKED).let { d -> if (prev == NO_WORD && prev2 == NO_WORD) d else d.byScore { language.words.logProb(it, prev2, prev) } }
             val texts = LinkedHashSet<String>(mine.take(OWN_FIRST))
             texts += top
             texts += mine.drop(OWN_FIRST)
@@ -283,19 +299,21 @@ class StrokeSession(
         return if (first.isEmpty()) emptyList() else charsFound(first).map { Found(it.text, partial = true) }
     }
 
-    // the user's words of [n] characters, most typed first: sorted as the model changes, not at each key
+    // the user's words of [n] characters, most typed first: sorted as the model's words change, a length at its first
+    // use; a count alone moving doesn't bump the model's changes, so the order may lag the counts till then
     private fun ownWords(n: Int): List<String> {
         val user = language.user ?: return emptyList()
-        if (ownAt != user.changes || ownBy.isEmpty()) {
+        if (ownAt != user.changes) {
             ownAt = user.changes
-            val sorted = user.ownWords().sortedByDescending { it.second }.map { it.first.text }.distinct()
-            ownBy = List(StrokeWords.MAX_LENGTH + 1) { length -> sorted.filter { it.length == length } }
+            ownBy.fill(null)
         }
-        return ownBy[n]
+        // strokes are of the BMP's characters alone: a word of another plane is none here
+        return ownBy[n] ?: user.ownWords().filter { (e, _) -> e.text.length == n && e.text.none(Char::isSurrogate) }
+            .sortedByDescending { it.second }.map { it.first.text }.distinct().also { ownBy[n] = it }
     }
 
     private var ownAt = 0
-    private var ownBy: List<List<String>> = emptyList()
+    private val ownBy = arrayOfNulls<List<String>>(StrokeWords.MAX_LENGTH + 1)
 
     private fun shownPattern(): String = buildString {
         for (c in pattern) append(
@@ -440,7 +458,18 @@ class StrokeSession(
         return s.copy(spacePicks = if (takes) 0 else -1, spaceMarks = true, spacePicksIn = if (takes) maxOf(0L, predictionsAt + SPACE_PICK_AFTER_MS - now()) else 0L)
     }
 
-    private fun offeredTexts() = predictions.offered.map { it.text }
+    private var offeredFrom: List<Candidate> = emptyList()
+    private var offeredShown: List<String> = emptyList()
+
+    // read again only when the offer is another: each snapshot and key reads it
+    private fun offeredTexts(): List<String> {
+        val o = predictions.offered
+        if (o !== offeredFrom) {
+            offeredFrom = o
+            offeredShown = o.map { it.text }
+        }
+        return offeredShown
+    }
 
     private fun unoffer(handled: Boolean = true): Snapshot {
         predictions.unoffer()
@@ -457,7 +486,7 @@ class StrokeSession(
 
     private fun turn(to: Int): Snapshot = if (pager.turn(to, shown().size)) snapshot() else snapshot(handled = composing)
 
-    private fun shown(): List<String> = if (composing) found.map { it.text } else offeredTexts()
+    private fun shown(): List<String> = if (composing) foundTexts else offeredTexts()
 
     private fun snapshot(commit: String = "", handled: Boolean = true): Snapshot {
         val all = shown()

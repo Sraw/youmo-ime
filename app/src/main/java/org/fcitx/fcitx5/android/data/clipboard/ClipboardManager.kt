@@ -18,6 +18,7 @@ import android.database.sqlite.SQLiteReadOnlyDatabaseException
 import android.database.sqlite.SQLiteTableLockedException
 import androidx.annotation.Keep
 import androidx.annotation.VisibleForTesting
+import androidx.paging.PagingSource
 import androidx.room.Room
 import androidx.room.withTransaction
 import kotlinx.coroutines.CancellationException
@@ -142,7 +143,7 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     private val limitListener = ManagedPreference.OnChangeListener<Int> { _, _ ->
         launch {
             orNeutral(Unit) {
-                removeOutdated()
+                written { removeOutdated() }
                 updateItemCount()
             }
         }
@@ -178,8 +179,8 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
             // after the open, not by a limitListener launch that could run before it
             removeOutdated()
         }
-        // after a failed purge too: else the panel would open as if empty
-        startUp { updateItemCount() }
+        // after a failed purge too: else the panel would open as if empty, and the open's merged favorites unseen
+        startUp { written { updateItemCount() } }
     }
 
     // nothing handles init's launch's exceptions: a persistent one would crash every start
@@ -275,15 +276,29 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     /** The backup's file if the marker is beside it, else the user's, kept as at a start. */
     suspend fun reopenDatabase() = mutex.withLock {
         if (!clbDb.isOpen) open(appContext)
-        openDatabase(appContext)
+        written { openDatabase(appContext) }
         updateItemCount()
     }
 
     suspend fun get(id: Int): ClipboardEntry? = orNeutral(null) { clbDao.get(id) }
 
-    fun recentEntries() = clbDao.recentEntries()
+    // Room's paging source lets by a change landing while its first load runs, and the page then listed what was there
+    // before till the next change: each one handed out is invalidated after every write here
+    private val pages = WeakHashSet<PagingSource<Int, ClipboardEntry>>()
 
-    fun favoriteEntries() = clbDao.favoriteEntries()
+    private fun paged(source: PagingSource<Int, ClipboardEntry>) = source.also {
+        synchronized(pages) { pages.add(it) }
+        it.registerInvalidatedCallback { synchronized(pages) { pages.remove(it) } }
+    }
+
+    private fun listsChanged() = synchronized(pages) { pages.snapshot() }.forEach { it.invalidate() }
+
+    // every write a page could show goes through it; a purge alone does not: it takes only marked rows, which no page lists
+    private inline fun <T> written(write: () -> T): T = write().also { listsChanged() }
+
+    fun recentEntries() = paged(clbDao.recentEntries())
+
+    fun favoriteEntries() = paged(clbDao.favoriteEntries())
 
     /** A page's entries in its order, read whole: what a search looks through. */
     suspend fun entries(favorite: Boolean): List<ClipboardEntry> = orNeutral(emptyList()) { clbDao.entries(favorite) }
@@ -292,12 +307,14 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
 
     /** A copy of the entry, first among the favourites; the entry stays in 最近. Null if it could not be written. */
     suspend fun favorite(id: Int, now: Long = System.currentTimeMillis()): Favorited? = orNeutral(null) {
-        clbDb.withTransaction {
+        written {
+            clbDb.withTransaction {
             // swiped away or outdated between the long press and the pick
-            val entry = clbDao.get(id) ?: return@withTransaction Favorited.Gone
-            if (clbDao.findFavorite(entry.text, entry.sensitive) != null) return@withTransaction Favorited.Already
-            clbDao.insert(entry.copy(id = 0, favorite = true, timestamp = firstFavoriteTime(now)))
-            if (entry.sensitive) Favorited.AddedSensitive else Favorited.Added
+                val entry = clbDao.get(id) ?: return@withTransaction Favorited.Gone
+                if (clbDao.findFavorite(entry.text, entry.sensitive) != null) return@withTransaction Favorited.Already
+                clbDao.insert(entry.copy(id = 0, favorite = true, timestamp = firstFavoriteTime(now)))
+                if (entry.sensitive) Favorited.AddedSensitive else Favorited.Added
+            }
         }.also { updateItemCount() }
     }
 
@@ -315,14 +332,16 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
      */
     suspend fun unfavorite(id: Int, now: Long = System.currentTimeMillis()): Unfavored? = orNeutral(null) {
         // a copy of the same text between the look in 最近 and the move would make a second
-        mutex.withLock {
-            clbDb.withTransaction {
-                val entry = clbDao.get(id)?.takeIf { it.favorite } ?: return@withTransaction null
-                val keeps = enabledPref.getValue() && limitPref.getValue() > 0
-                when {
-                    clbDao.findRecent(entry.text, entry.sensitive) != null -> Unfavored(id, null).also { clbDao.markAsDeleted(id) }
-                    !keeps -> Unfavored(id, null, dropped = true).also { clbDao.markAsDeleted(id) }
-                    else -> Unfavored(id, entry.timestamp, movedAt = now).also { clbDao.setFavorite(id, false, now) }
+        written {
+            mutex.withLock {
+                clbDb.withTransaction {
+                    val entry = clbDao.get(id)?.takeIf { it.favorite } ?: return@withTransaction null
+                    val keeps = enabledPref.getValue() && limitPref.getValue() > 0
+                    when {
+                        clbDao.findRecent(entry.text, entry.sensitive) != null -> Unfavored(id, null).also { clbDao.markAsDeleted(id) }
+                        !keeps -> Unfavored(id, null, dropped = true).also { clbDao.markAsDeleted(id) }
+                        else -> Unfavored(id, entry.timestamp, movedAt = now).also { clbDao.setFavorite(id, false, now) }
+                    }
                 }
             }
         }.also { updateItemCount() }
@@ -332,17 +351,19 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     // 最近's newest now: it stays, a favourite of it put back beside it
     suspend fun undoUnfavorite(vararg undone: Unfavored) = orNeutral(Unit) {
         // under the copy's lock, as unfavorite: a copy between the look at its time and the move back would be lost from 最近
-        mutex.withLock {
-            clbDb.withTransaction {
-                for (u in undone) {
-                    val entry = clbDao.getEvenMarked(u.id) ?: continue
-                    val again = clbDao.findFavorite(entry.text, entry.sensitive) != null
-                    when {
-                        u.timestamp == null && again -> clbDao.purgeMarked(u.id)
-                        u.timestamp == null -> clbDao.undoDelete(u.id)
-                        again -> Unit
-                        entry.timestamp != u.movedAt -> clbDao.insert(entry.copy(id = 0, favorite = true, timestamp = u.timestamp, deleted = false))
-                        else -> clbDao.setFavorite(u.id, true, u.timestamp)
+        written {
+            mutex.withLock {
+                clbDb.withTransaction {
+                    for (u in undone) {
+                        val entry = clbDao.getEvenMarked(u.id) ?: continue
+                        val again = clbDao.findFavorite(entry.text, entry.sensitive) != null
+                        when {
+                            u.timestamp == null && again -> clbDao.purgeMarked(u.id)
+                            u.timestamp == null -> clbDao.undoDelete(u.id)
+                            again -> Unit
+                            entry.timestamp != u.movedAt -> clbDao.insert(entry.copy(id = 0, favorite = true, timestamp = u.timestamp, deleted = false))
+                            else -> clbDao.setFavorite(u.id, true, u.timestamp)
+                        }
                     }
                 }
             }
@@ -355,8 +376,10 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
 
     // a card's action may come after its entry was unfavourited: not made a favourite again
     suspend fun moveFavoriteFirst(id: Int, now: Long = System.currentTimeMillis()) = orNeutral(Unit) {
-        clbDb.withTransaction {
-            if (clbDao.get(id)?.favorite == true) clbDao.setFavorite(id, true, firstFavoriteTime(now))
+        written {
+            clbDb.withTransaction {
+                if (clbDao.get(id)?.favorite == true) clbDao.setFavorite(id, true, firstFavoriteTime(now))
+            }
         }
     }
 
@@ -365,31 +388,31 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
 
     /** As a copy would be; the last pasted first. */
     suspend fun used(ids: List<Int>, now: Long = System.currentTimeMillis()) = orNeutral(Unit) {
-        ids.forEachIndexed { i, id -> clbDao.updateTimeIfRecent(id, now + i) }
+        written { ids.forEachIndexed { i, id -> clbDao.updateTimeIfRecent(id, now + i) } }
     }
 
     suspend fun updateText(id: Int, text: String) {
         lastEntry?.let {
             if (id == it.id) updateLastEntry(it.copy(text = text))
         }
-        orNeutral(Unit) { clbDao.updateText(id, text) }
+        orNeutral(Unit) { written { clbDao.updateText(id, text) } }
     }
 
     suspend fun delete(id: Int) = orNeutral(Unit) {
-        clbDao.markAsDeleted(id)
+        written { clbDao.markAsDeleted(id) }
         updateItemCount()
     }
 
     // none, for the undo hint to offer back, if they cannot be marked
     suspend fun deleteAllRecent(): IntArray = orNeutral(IntArray(0)) {
         val ids = clbDao.findRecentIds()
-        inBatches(ids) { clbDao.markAsDeleted(*it) }
+        written { inBatches(ids) { clbDao.markAsDeleted(*it) } }
         updateItemCount()
         ids
     }
 
     suspend fun undoDelete(vararg ids: Int) = orNeutral(Unit) {
-        inBatches(ids) { clbDao.undoDelete(*it) }
+        written { inBatches(ids) { clbDao.undoDelete(*it) } }
         updateItemCount()
     }
 
@@ -416,7 +439,7 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         toMerge.delete()
         File(toMerge.parentFile, "${toMerge.name}.tmp").delete()
         val deleted = deleteAFileKeptUnopenable(appContext)
-        val cleared = clearTables()
+        val cleared = written { clearTables() }
         orNeutral(Unit) { updateItemCount() }
         val mayOpen = kept == Kept.MAY_OPEN
         if (mayOpen) Timber.w("Clipboard database kept for what may pass left at the user's clearing: its clips back once it opens")
@@ -427,11 +450,8 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     private suspend fun clearTables(): Boolean = clearedTables(
         clear = { clbDb.clearAllTables() },
         isEmpty = { clbDao.countAll() == 0 },
-        onClearedThoughFailed = {
-            Timber.w("Clipboard database cleared though its clearing failed: no row left")
-            // Room tells observers only after the VACUUM: the panel would keep listing the deleted rows
-            clbDb.invalidationTracker.refreshAsync()
-        }
+        // the pages are read again by nukeTable's listsChanged, though Room tells its observers only after the VACUUM
+        onClearedThoughFailed = { Timber.w("Clipboard database cleared though its clearing failed: no row left") }
     )
 
     // clearing gives up the unopenable file too, else only clearing app data ends an in-memory clipboard; deleted for the
@@ -484,14 +504,16 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
                 try {
                     clbDao.findRecent(entry.text, entry.sensitive)?.let {
                         updateLastEntry(it.copy(timestamp = entry.timestamp))
-                        clbDao.updateTime(it.id, entry.timestamp)
+                        written { clbDao.updateTime(it.id, entry.timestamp) }
                         return@withLock
                     }
-                    val insertedEntry = clbDb.withTransaction {
-                        val rowId = clbDao.insert(entry)
-                        removeOutdated()
-                        // new entry can be deleted immediately if clipboard limit == 0
-                        clbDao.get(rowId) ?: entry
+                    val insertedEntry = written {
+                        clbDb.withTransaction {
+                            val rowId = clbDao.insert(entry)
+                            removeOutdated()
+                            // new entry can be deleted immediately if clipboard limit == 0
+                            clbDao.get(rowId) ?: entry
+                        }
                     }
                     updateLastEntry(insertedEntry)
                     updateItemCount()

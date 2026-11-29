@@ -212,6 +212,25 @@ class FastTypingTest {
         assertEquals(listOf(tapSym('i', 0.8f)), h.sent().map(::symOf))
     }
 
+    // the first lifted on the key while the second is still down: the bubble stays for the second, gone with the last
+    @Test
+    fun theBubbleStaysWhileAnotherFingerHoldsTheKey() {
+        val h = harness(ImKeyboard.FULL)
+        // a key with a corner symbol: its bubble is the one a swipe changes
+        val q = h.keyNamed("q")
+        val f = Fingers(h)
+        f.down(0, h.spot(q, 0.3f))
+        h.after(30)
+        f.down(1, h.spot(q, 0.7f))
+        h.after(10)
+        f.up(0)
+        h.after(500)
+        assertTrue("the first lifted, the second still down", h.popupChoices().isNotEmpty())
+        f.up(1)
+        h.after(500)
+        assertTrue("both lifted", h.popupChoices().isEmpty())
+    }
+
     @Test
     fun fullKeysRollingOverThreeKeysTypesThree() {
         val h = harness(ImKeyboard.FULL)

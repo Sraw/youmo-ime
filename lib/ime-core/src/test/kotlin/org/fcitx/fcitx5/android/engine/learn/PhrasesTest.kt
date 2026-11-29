@@ -64,6 +64,7 @@ class PhrasesTest {
         log.record(listOf(PredictionOrder.row("好呀亲爱的", "你", "")), continued = "你好呀亲爱的")
         assertEquals(1, count("你好呀亲爱的"))
         assertEquals(0, count("好呀亲爱的"))
+        // each such pick adds one: the count adds up
         log.record(listOf(PredictionOrder.row("好呀亲爱的", "你", "")), continued = "你好呀亲爱的")
         assertEquals(2, count("你好呀亲爱的"))
     }

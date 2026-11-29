@@ -24,6 +24,7 @@ fun InputConnection.monitorCursorAnchor(enable: Boolean = true, insertionOnly: B
         )
     }
     if (!scheduled) {
+        // no filter before Android 13: the editor works out every character's box too, a cost [insertionOnly] cannot spare
         scheduled = requestCursorUpdates(mode)
     }
     return scheduled

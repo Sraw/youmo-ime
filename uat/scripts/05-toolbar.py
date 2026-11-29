@@ -127,7 +127,8 @@ def tb70(d):
             d.tap(tab.c, 0.8)
             check(clip_item(d, "公园"), f"收藏页 {[n.text for n in clip_items(d)][:4]}")
             back = d.screen().find(desc="返回键盘", where="ime")
-            d.shot((0, back.b[1], 1080, 2340) if back else "full", ("深色" if night else "浅色") + "：收藏页列出「公园」，标签「收藏」是选中的颜色，栏上没有垃圾桶")
+            wide, high = d.png().size
+            d.shot((0, back.b[1], wide, high) if back else "full", ("深色" if night else "浅色") + "：收藏页列出「公园」，标签「收藏」是选中的颜色，栏上没有垃圾桶")
             shots.append(night)
             if night:
                 item = clip_item(d, "公园")
@@ -172,7 +173,7 @@ def tb77(d):
     clip_panel(d)
     check(lock_desc(d) == "粘贴后停留", f"栏上的锁：{lock_desc(d)}")
     back = d.screen().find(desc="返回键盘", where="ime")
-    bar = (0, back.b[1] - 20, 1080, back.b[3] + 20) if back else "kb"
+    bar = (0, back.b[1] - 20, d.png().size[0], back.b[3] + 20) if back else "kb"
     d.shot(bar, "开着的锁在栏最右边")
     ime(d, desc="粘贴后停留", after=0.6)
     check(lock_desc(d) == "粘贴后回到键盘", f"点了锁后：{lock_desc(d)}")
@@ -185,7 +186,9 @@ def tb77(d):
     check(t == "散步公园", f"锁着连点两条后框里「{t}」")
     check(clip_item(d, "公园"), "锁着粘贴后面板关了")
     ime(d, desc="粘贴后回到键盘", after=0.6)
-    d.tap(clip_item(d, "公园").c, 0.8)
+    item = clip_item(d, "公园")
+    check(item, f"解锁后面板里没有「公园」：{[n.text for n in clip_items(d)][:4]}")
+    d.tap(item.c, 0.8)
     s = d.screen()
     t2 = d.field_text(s)
     check(t2 == "散步公园公园", f"解锁后框里「{t2}」")
@@ -370,7 +373,8 @@ def tb22(d):
     s = d.screen()
     b2 = kbox(d, s)
     d.shot("full", "拖到上半部分")
-    check(b1 and 0.6 < (b1[2] - b1[0]) / 1080 < 0.85, f"悬浮键盘 {b1}")
+    wide = d.png().size[0]
+    check(b1 and 0.6 < (b1[2] - b1[0]) / wide < 0.85, f"悬浮键盘 {b1}，屏宽 {wide}")
     check(f0[:2] == f1[:2], f"页面被顶起：{f0[:2]} → {f1[:2]}")
     check(b2 and b2[1] < b1[1] - 400, f"拖后键盘 {b2}（拖前 {b1}）")
     # a field outside the keyboard: the second one (句子) if it shows
@@ -385,7 +389,7 @@ def tb22(d):
     # a moment for the bubble to be drawn: the release build's frame can come after an immediate screencap
     d.sh(f"input motionevent DOWN {x} {y}; sleep 0.1; screencap -p /sdcard/uat-p.png; input motionevent UP {x} {y}")
     png = d.adb("exec-out", "cat", "/sdcard/uat-p.png", binary=True)
-    d.shot((max(0, x - 300), max(0, a.b[1] - 330), min(1080, x + 300), a.b[3] + 20), "按住 a", png=png)
+    d.shot((max(0, x - 300), max(0, a.b[1] - 330), min(wide, x + 300), a.b[3] + 20), "按住 a", png=png)
     return f"悬浮 {b1} → 拖到 {b2}；页面不动"
 
 
@@ -457,14 +461,16 @@ def tb51(d):
     ime(d, desc="展开候选词列表")
     time.sleep(0.6)
     d.shot("kb", "展开候选：右侧一列")
-    order = script("02-keyboard").side_order(d)
-    check(order == ["page-up", "page-down", "backspace", "enter"], f"26 键时右侧一列是 {order}")
+    kb = script("02-keyboard")
+    # the column's keys by scene id come from Dumper alone: under `uiautomator dump` the order is the screenshot's
+    order = kb.side_order(d) if kb.board_keys(d) else None
+    check(order in (None, ["page-up", "page-down", "backspace", "enter"]), f"26 键时右侧一列是 {order}")
     before = [n.text for n in d.screen().ime() if n.text]
     ime(d, desc="更多候选词", after=0.8)
     after = [n.text for n in d.screen().ime() if n.text]
     check(before != after, f"翻页前后一样 {before[:6]}")
     d.shot("kb", "下一页")
-    return f"翻页 {before[:3]} → {after[:3]}"
+    return f"翻页 {before[:3]} → {after[:3]}" + ("" if order else "（没有 Dumper：右侧一列的顺序看截图）")
 
 
 # 99 characters, no newline: put on the clipboard 3000 times over by the test host

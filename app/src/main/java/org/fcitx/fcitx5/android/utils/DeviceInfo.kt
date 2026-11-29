@@ -108,7 +108,8 @@ object DeviceInfo {
     internal fun hwcaps(cpuinfo: String): String {
         val features = cpuinfo.lineSequence().firstOrNull { it.startsWith("Features") }?.substringAfter(':')?.trim()?.split(' ')?.toSet()
             ?: return "unknown"
-        return HWCAPS.filter { it in features }.joinToString(",")
+        // an ARMv8.0 core has none: said so, not an empty field that reads like a failed read
+        return HWCAPS.filter { it in features }.joinToString(",").ifEmpty { "none" }
     }
 
     private val HWCAPS = listOf("asimddp", "fphp", "asimdhp", "i8mm", "bf16", "sve", "sve2", "sme", "sme2")

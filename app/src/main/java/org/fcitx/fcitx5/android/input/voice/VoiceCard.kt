@@ -83,6 +83,12 @@ internal object VoiceCard {
         wave.loading = shown.loads
     }
 
+    /** [now]: the microphone come on with the models in, felt as a short vibration. */
+    fun cue(card: View, status: TextView, wave: VoiceWaveView, shown: VoiceCardStatus<Int>, now: Boolean) {
+        if (now) VoiceStyle.vibrate(card, cue = true)
+        show(status, wave, shown)
+    }
+
     fun pill(ctx: Context, wave: View, color: Int) = FrameLayout(ctx).apply {
         background = GradientDrawable().apply {
             cornerRadius = ctx.dp(PILL_HEIGHT / 2).toFloat()

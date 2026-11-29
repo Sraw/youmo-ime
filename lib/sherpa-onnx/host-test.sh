@@ -10,12 +10,21 @@ work=$here/build/host-test
 mkdir -p "$work"
 cd "$work"
 
+# url, SHA-256, directory[, members]: the archive checked and unpacked, the directory used only once unpacked whole
+fetch() {
+  local url=$1 sum=$2 dir=$3
+  shift 3
+  [ -f "$dir/.unpacked" ] && return
+  rm -rf "$dir"
+  curl -fsSL --retry 3 -o "$dir.tar.gz" "$url"
+  echo "$sum  $dir.tar.gz" | shasum -a 256 -c -s
+  tar xzf "$dir.tar.gz" ${@+"$@"}
+  touch "$dir/.unpacked"
+}
+
 gtest=googletest-1.13.0
-if [ ! -d $gtest ]; then
-  curl -sSL -o $gtest.tar.gz https://github.com/google/googletest/archive/refs/tags/v1.13.0.tar.gz
-  echo "ad7fdba11ea011c1d925b3289cf4af2c66a352e18d4c7264392fead75e919363  $gtest.tar.gz" | shasum -a 256 -c -s
-  tar xzf $gtest.tar.gz
-fi
+fetch https://github.com/google/googletest/archive/refs/tags/v1.13.0.tar.gz \
+  ad7fdba11ea011c1d925b3289cf4af2c66a352e18d4c7264392fead75e919363 $gtest
 [ -f libgtest.a ] || {
   g++ -std=c++17 -O1 -c -I $gtest/googletest/include -I $gtest/googletest $gtest/googletest/src/gtest-all.cc -o gtest-all.o
   g++ -std=c++17 -O1 -c -I $gtest/googletest/include $gtest/googletest/src/gtest_main.cc -o gtest_main.o
@@ -24,11 +33,8 @@ fi
 
 # utils.h includes its header, utils.cc calls its encoder
 ssp=simple-sentencepiece-0.7
-if [ ! -d $ssp ]; then
-  curl -sSL -o $ssp.tar.gz https://github.com/pkufool/simple-sentencepiece/archive/refs/tags/v0.7.tar.gz
-  echo "1748a822060a35baa9f6609f84efc8eb54dc0e74b9ece3d82367b7119fdc75af  $ssp.tar.gz" | shasum -a 256 -c -s
-  tar xzf $ssp.tar.gz
-fi
+fetch https://github.com/pkufool/simple-sentencepiece/archive/refs/tags/v0.7.tar.gz \
+  1748a822060a35baa9f6609f84efc8eb54dc0e74b9ece3d82367b7119fdc75af $ssp
 
 csrc=$src/sherpa-onnx/csrc
 g++ -std=c++17 -O1 -I "$src" -I $gtest/googletest/include \

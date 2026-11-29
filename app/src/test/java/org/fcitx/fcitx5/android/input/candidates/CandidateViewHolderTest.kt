@@ -4,11 +4,14 @@
  */
 package org.fcitx.fcitx5.android.input.candidates
 
+import android.text.Spanned
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -76,5 +79,42 @@ class CandidateViewHolderTest {
         val grid = CandidateItemUi(RuntimeEnvironment.getApplication(), TestThemes.PixelDark)
         grid.updateCandidate(CandidateWord("", long, ""), 1)
         assertEquals(long, grid.drawnText.toString())
+    }
+
+    // cut, its readings cut with it: none on the "…", none moved onto another character
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aCutCandidatesReadingsStopWhereItsCharactersDo() {
+        val long = "今天晚上我们一起去海边看星星然后吃烧烤"
+        val read = long.map { "r$it" }
+        try {
+            // OFF: the readings drawn as a hint over the characters; PINYIN: a line above
+            for (style in listOf(ReadingStyle.OFF, ReadingStyle.PINYIN)) {
+                EngineState.candidateReadingState.value = style
+                val ui = CandidateItemUi(RuntimeEnvironment.getApplication(), TestThemes.PixelDark).apply { barWidth = { 1 } }
+                CandidateViewHolder(ui).update(1, CandidateWord("", long, "", readings = read))
+                val drawn = ui.drawnText as Spanned
+                assertEquals("今天晚上我…", drawn.toString())
+                val spans = drawn.getSpans(0, drawn.length, ReadingSpan::class.java)
+                assertEquals("$style", listOf(0, 1, 2, 3, 4), spans.map(drawn::getSpanStart).sorted())
+                assertTrue("$style: none on the …", spans.none { drawn.getSpanEnd(it) > drawn.indexOf('…') })
+            }
+        } finally {
+            EngineState.candidateReadingState.value = ReadingStyle.OFF
+        }
+    }
+
+    // the comment drawn beside it in the same view is counted in the half of the bar it may take
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aCommentLeavesTheCutCandidateLessRoom() {
+        val long = "今天晚上我们一起去海边看星星然后吃烧烤"
+        val ui = CandidateItemUi(RuntimeEnvironment.getApplication(), TestThemes.PixelDark).apply { barWidth = { 600 } }
+        val holder = CandidateViewHolder(ui)
+        holder.update(1, CandidateWord("", long, ""))
+        val bare = ui.drawnText.toString().substringBefore('…')
+        holder.update(1, CandidateWord("", long, "注释"))
+        val commented = ui.drawnText.toString().substringBefore('…')
+        assertTrue("$bare $commented", bare.length in 6 until long.length && commented.length < bare.length)
     }
 }

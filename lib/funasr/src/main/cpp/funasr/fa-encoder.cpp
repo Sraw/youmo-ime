@@ -75,9 +75,16 @@ bool Encoder::load(const char *path, bool repack, int n_threads, uint64_t cpumas
         err = std::string("cannot read ") + path;
         return false;
     }
+    // gguf_get_val_u32 asserts, ending the process, on a value of another type
+    bool bad = false;
     auto rd = [&](const char *k, int d) {
         int64_t i = gguf_find_key(gg, k);
-        return i < 0 ? d : (int)gguf_get_val_u32(gg, i);
+        if (i < 0) return d;
+        if (gguf_get_kv_type(gg, i) != GGUF_TYPE_UINT32) {
+            bad = true;
+            return d;
+        }
+        return (int)gguf_get_val_u32(gg, i);
     };
     d_model = rd("funasr.enc.output_size", 512);
     n_head = rd("funasr.enc.attention_heads", 4);
@@ -87,6 +94,12 @@ bool Encoder::load(const char *path, bool repack, int n_threads, uint64_t cpumas
     adp_llm = rd("funasr.adp.llm_dim", 1024);
     adp_layers = rd("funasr.adp.n_layer", 2);
     adp_head = rd("funasr.adp.attention_heads", 8);
+    if (bad) {
+        err = std::string(path) + ": a hyperparameter not a uint32";
+        gguf_free(gg);
+        ggml_free(meta);
+        return false;
+    }
 
     ggml_backend_dev_t dev = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU);
     ggml_backend_buffer_type_t rb = nullptr;
@@ -107,6 +120,12 @@ bool Encoder::load(const char *path, bool repack, int n_threads, uint64_t cpumas
     for (int64_t i = 0; i < n; i++) {
         const char *nm = gguf_get_tensor_name(gg, i);
         ggml_tensor *mt = ggml_get_tensor(meta, nm);
+        if (!mt) {
+            err = std::string(path) + ": no tensor " + nm;
+            gguf_free(gg);
+            ggml_free(meta);
+            return false;
+        }
         int k = (rb && mt->type == GGML_TYPE_Q8_0 && ggml_n_dims(mt) == 2 && mt->ne[1] % 4 == 0) ? 1 : 0;
         n_repacked += k;
         ggml_tensor *d = ggml_dup_tensor(cx[k], mt);
@@ -119,7 +138,8 @@ bool Encoder::load(const char *path, bool repack, int n_threads, uint64_t cpumas
     int fd = open(path, O_RDONLY | O_CLOEXEC);
     bool ok = fd >= 0 && buf[0] && (buf[1] || !n_repacked);
     const uint64_t off0 = gguf_get_data_offset(gg);
-    // a repack buffer converts each weight on the thread that sets it: KleidiAI's requantizing is ~0.3 s on one
+    // a repack buffer converts each weight on the thread that sets it: KleidiAI's requantizing is ~0.3 s on one. Several
+    // threads may set tensors only while each set touches its own tensor alone, as at the pinned llama.cpp: recheck on a new pin
     const int nth = std::clamp(n_threads, 1, 4);
     std::vector<std::vector<char>> data(nth);
     ok = ok && parallel_for(n, nth, cpumask, [&](int64_t i, int w) {

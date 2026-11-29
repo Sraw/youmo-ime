@@ -75,7 +75,11 @@ class VoiceSession(
     // typing as it is said needs the field's composing text: not over fcitx's
     private val asItGoes = asItGoes && composes
     // a setting, not a habit: written so with 不用我的输入习惯 too
-    private val talk = VoiceTalk(this.asItGoes, VoiceWritingManager.writing(AppPrefs.getInstance().keyboard.voiceUnitSymbols.getValue()))
+    private val units = AppPrefs.getInstance().keyboard.voiceUnitSymbols.getValue()
+
+    // with 语音写法's rules once the listener read them, before anything is heard
+    private var talk = VoiceTalk(this.asItGoes)
+    private var heardAny = false
 
     // what was heard before the last of them is not this one's
     private var utterance = 0
@@ -103,8 +107,11 @@ class VoiceSession(
             if (!over && !stopped) ui.loading()
         }
 
-        override fun loaded() {
-            if (!over && !stopped) ui.loaded()
+        override fun loaded(writing: VoiceWriting) {
+            if (over) return
+            // lifted already: what is heard is still written so
+            if (!heardAny) talk = VoiceTalk(this@VoiceSession.asItGoes, writing)
+            if (!stopped) ui.loaded()
         }
 
         override fun ready() {
@@ -118,6 +125,7 @@ class VoiceSession(
         override fun heard(heard: VoiceLive.Heard) {
             // heard before the app took what was said: gone with it
             if (over || heard.utterance < utterance) return
+            heardAny = true
             shownUpTo = heard.upTo
             // the engine composes now (another finger typing): nothing typed meanwhile, nor its text made voice's
             val inField = composes && !direct && sameField && service.voiceOwnsComposing
@@ -164,6 +172,7 @@ class VoiceSession(
             hotwords = { VoiceEngine.userHotwords(fcitx, habits = AppPrefs.getInstance().internal.useHabits.getValue()) },
             language = VoiceEngine.language(fcitx) { service.voiceKeepsStretches },
             audio = audio,
+            writing = { VoiceWritingManager.writing(units) },
         )).also {
             it.load()
             it.start()
@@ -215,7 +224,8 @@ class VoiceSession(
     // once it has, waited for no longer than the others
     private val giveUp = object : Runnable {
         override fun run() {
-            when (if (gaveUp) null else listener?.overdue()) {
+            if (gaveUp) return endTypingWhatWasHeard(R.string.voice_hold_nothing)
+            when (listener?.overdue()) {
                 null -> endTypingWhatWasHeard(R.string.voice_hold_nothing)
                 true -> {
                     gaveUp = true

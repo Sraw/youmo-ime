@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.voice.funasr.FunCalibration
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackManifest
+import org.fcitx.fcitx5.android.pack.PackRequirement
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,11 +46,24 @@ class VoiceEngineSwitchTest {
         fun row(why: String, status: PackStatus, want: String, loads: Boolean = true) =
             why to { assertEquals(why, want, VoiceFeature.engineLine(context, status) { loads }) }
         val fun3 = voice(VoiceEngine.FUN, version = 3, format = 2)
+        val old = PackRequirement(1..2, mapOf(VoiceEngine.FUN to 4, PackKind.VOICE.engine to 4))
+        // the pack's name and the 资源包 card's words for it
+        fun unusable(name: Int, card: String) = context.getString(R.string.voice_engine_estimate, context.getString(name), card)
         assertRows(
             row("none", PackStatus.Missing, context.getString(R.string.voice_engine_none)),
             row("basic", voice(), context.getString(R.string.voice_engine_xasr)),
             row("enhanced, nothing learnt yet: no estimate", fun3, context.getString(R.string.voice_engine_fun)),
             row("enhanced, its runtime not in this APK (x86_64): unavailable", fun3, context.getString(R.string.voice_fun_unavailable), loads = false),
+            // the microphone refuses these: not 「当前」, as the 资源包 card says
+            row("damaged", PackStatus.Damaged(fun3.manifest), unusable(R.string.pack_voice_fun, context.getString(R.string.pack_status_damaged, 3))),
+            row(
+                "needs updating", PackStatus.NeedsUpdate(fun3.manifest, old),
+                unusable(R.string.pack_voice_fun, context.getString(R.string.pack_status_needs_update, 4, 3)),
+            ),
+            row(
+                "for a newer app", PackStatus.NeedsNewerApp(voice().manifest, old),
+                unusable(R.string.pack_voice_basic, context.getString(R.string.pack_status_needs_app, 1)),
+            ),
         )
         VoiceFunCalibration.of(context).save(3, FunCalibration.State(200.0, 50.0, 100.0, 4))
         assertEquals(
@@ -79,5 +93,7 @@ class VoiceEngineSwitchTest {
         // the libraries are in the APK whichever pack is there
         assertTrue(names(VoiceEngine.FUN).any { it.startsWith("llama.cpp") } && names(VoiceEngine.XASR).any { it.startsWith("sherpa-onnx") })
         assertTrue(listOf(VoiceEngine.XASR, VoiceEngine.FUN, null).all { e -> names(e).any { it.startsWith("silero-vad") } })
+        val tagger = context.getString(R.string.voice_tagger_credit)
+        assertTrue(listOf(VoiceEngine.XASR, VoiceEngine.FUN, null).all { e -> tagger in names(e) && names(e).any { it.startsWith("MagicData-RAMC") } })
     }
 }

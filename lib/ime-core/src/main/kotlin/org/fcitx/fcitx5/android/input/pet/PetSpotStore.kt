@@ -31,9 +31,9 @@ class PetSpotStore private constructor(
 
     fun with(w: Where, spot: Spot?): PetSpotStore {
         if (newer) return this
-        val t = LinkedHashMap(lines)
-        if (spot == null) t.remove(w.id) else t[w.id] = listOf(n(spot.x), n(spot.y))
-        return PetSpotStore(t, newer = false)
+        val kept = LinkedHashMap(lines)
+        if (spot == null) kept.remove(w.id) else kept[w.id] = listOf(rounded(spot.x), rounded(spot.y))
+        return PetSpotStore(kept, newer = false)
     }
 
     /** 宠物位置恢复默认. */
@@ -44,9 +44,10 @@ class PetSpotStore private constructor(
         for ((k, v) in lines) append('\n').append(k).append('\t').append(v.joinToString("\t"))
     }
 
-    override fun equals(other: Any?): Boolean = other is PetSpotStore && other.lines == lines && other.newer == newer
+    // a later version's text is what is written back, so two of them differ by it
+    override fun equals(other: Any?): Boolean = other is PetSpotStore && other.lines == lines && other.newer == newer && other.newerText == newerText
 
-    override fun hashCode(): Int = lines.hashCode()
+    override fun hashCode(): Int = 31 * lines.hashCode() + newerText.hashCode()
 
     companion object {
         const val HEADER = "@1"
@@ -54,16 +55,16 @@ class PetSpotStore private constructor(
         val Empty = PetSpotStore(emptyMap(), newer = false)
 
         // a ten-thousandth of the range is under a pixel on any screen
-        private fun n(v: Double): String = (Math.round(v * SCALE) / SCALE.toDouble()).toString()
+        private fun rounded(v: Double): String = (Math.round(v * SCALE) / SCALE.toDouble()).toString()
 
         private const val SCALE = 10_000
 
         fun parse(text: String?): PetSpotStore {
             val (lines, newer) = PetLines.parse(text, HEADER) ?: return Empty
             if (newer) return PetSpotStore(emptyMap(), newer = true, newerText = text)
-            val t = LinkedHashMap<String, List<String>>()
-            for (parts in lines) if (parts.size >= 2 && parts[0].isNotEmpty()) t[parts[0]] = parts.drop(1)
-            return PetSpotStore(t, newer = false)
+            val read = LinkedHashMap<String, List<String>>()
+            for (parts in lines) if (parts.size >= 2 && parts[0].isNotEmpty()) read[parts[0]] = parts.drop(1)
+            return PetSpotStore(read, newer = false)
         }
     }
 }
