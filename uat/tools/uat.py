@@ -2979,10 +2979,15 @@ def drop_voice(d):
 
 
 def without_voice(d):
-    """a novoice case's start: no voice pack, one an earlier run imported on this emulator dropped; whether it was"""
+    """a novoice case's start: no voice pack, one an earlier run imported on this emulator dropped; whether it was.
+    A drop that fails marks the device (voice_dirty), so the next novoice cases go elsewhere rather than each retry"""
     if packs_state(d).get("voice") == "missing":
         return False
-    drop_voice(d)
+    try:
+        drop_voice(d)
+    except Exception:
+        d.voice_dirty = True
+        raise
     return True
 
 
