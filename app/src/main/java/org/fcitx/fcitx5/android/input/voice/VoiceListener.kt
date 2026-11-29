@@ -389,6 +389,8 @@ class VoiceListener(
             }
             val polishedAt = SystemClock.uptimeMillis()
             val result = if (polished != null) polished to false else live.raw to true
+            // every build, verbose or not: what a tester's log needs to tell a deaf VAD from a dropped segment
+            Timber.i(talkLine(models, result.first.isNotEmpty()))
             if (timed) logTiming(models, recognized, polishedAt)
             if (talk.stretches.isNotEmpty()) safeLanguage.stretches(talk.stretches.toList())
             said.complete(result)
@@ -440,6 +442,8 @@ class VoiceListener(
             val tailDecoded = SystemClock.uptimeMillis()
             // numbers only: UAT measures the lift against the speech's end
             if (timed) Timber.d("voice segments: speechStart=%s segments=%d dropped=%d", segment.speechStart, segment.kept, segment.dropped)
+            segmentsKept = segment.kept
+            segmentsDropped = segment.dropped
             return Recognized(drained, tailDecoded, acceptMax)
         } finally {
             stream.release()
@@ -535,6 +539,27 @@ class VoiceListener(
     // the test APK's too, with 详细记录日志 on: numbers only, never what was said
     private val timed get() = BuildConfig.DEBUG || CoreLog.verbose
 
+    // the talk's log line's, each written by the thread that knows it before the decode reads it
+    @Volatile
+    private var captureLine = ""
+    @Volatile
+    private var oddsSpeech = -1
+    private var segmentsKept = -1
+    private var segmentsDropped = -1
+
+    /** Numbers only: the capture's level and gain, the VAD's windows, each segment's [VoiceQuiet.Why], the blocks. */
+    private fun talkLine(models: VoiceEngine.Models, typed: Boolean): String {
+        val engine = when (models) {
+            is VoiceEngine.Models.Xasr -> "base kept=$segmentsKept dropped=$segmentsDropped"
+            is VoiceEngine.Models.Fun -> {
+                val t = funTiming
+                "fun oddsSpeech=$oddsSpeech blocks=${t?.blocks ?: -1} wholes=${t?.wholes ?: -1} partEnds=${t?.partEnds ?: -1} " +
+                    "cpu=[${FunEngine.cpu}]"
+            }
+        }
+        return "voice talk: engine=$engine $captureLine ${quiet.summary()} typed=${if (typed) 1 else 0}"
+    }
+
     private fun logTiming(models: VoiceEngine.Models, recognized: Recognized, polishedAt: Long) {
         val end = SystemClock.uptimeMillis()
         val stop = liftAt
@@ -618,6 +643,7 @@ class VoiceListener(
                     focus?.giveBack()
                     recording = null
                     record.release()
+                    captureLine = opening.line()
                     // numbers only: UAT checks the tail's timing and the level
                     if (BuildConfig.DEBUG) opening.log()
                 }
@@ -640,6 +666,11 @@ class VoiceListener(
             vadNs += ns
             vadMostNs = maxOf(vadMostNs, ns)
         }
+
+        fun line() = String.format(
+            Locale.ROOT, "envPeak=%s peakGainDb=%.1f vadWindows=%d",
+            gain.envPeak?.let { String.format(Locale.ROOT, "%.1f", it) }, 20 * log10(gain.peakGain), vadWindows,
+        )
 
         // Locale.ROOT: uat/scripts/12-voice.py parses it, a decimal comma would not
         fun log() = Timber.d(
@@ -742,6 +773,7 @@ class VoiceListener(
             }
         } finally {
             clips?.close()
+            oddsSpeech = odds.speech
             odds.close()
         }
     }
@@ -749,21 +781,28 @@ class VoiceListener(
     /** silero's odds for FunTalk's cuts; without a detector (X-ASR's talks), or once it failed, all is speech, as VoiceQuiet keeps all then. */
     private class Odds(private var vad: Vad?) {
         private val taken = vad
+        private val input = VoiceOddsInput(VoiceEngine.WINDOW)
         private var last = 1f
+
+        /** Windows at or over FunCutter's threshold: the talk's log line. */
+        var speech = 0
+            private set
 
         // silero takes whole windows only: a short read goes with the last one's odds
         fun next(samples: FloatArray): Float {
             val detector = vad
-            if (detector == null || samples.size != VoiceEngine.WINDOW) return last
+            val window = input.next(samples)
+            if (detector == null || window == null) return last
             // sherpa's JNI says -1 when it failed rather than throwing
             val odds = try {
-                detector.compute(samples)
+                detector.compute(window)
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 Timber.w(e, "voice vad odds")
                 -1f
             }
             if (odds < 0f) vad = null
             last = if (odds < 0f) 1f else odds
+            if (odds >= VoiceQuiet.THRESHOLD) speech++
             return last
         }
 

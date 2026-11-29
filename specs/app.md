@@ -2342,8 +2342,10 @@ resets it and ends the engine's window.
 With the `fun` voice pack, `VoiceEngine.Models.Fun` holds one `FunAsr` (3 threads, on the fastest cores by
 `cpuinfo_max_freq` through `FunCores.pick`; both weights repacked), let go on `TRIM_MEMORY_RUNNING_LOW` when no talk holds
 it. `VoiceListener.funAsr` runs a talk as ime-core's `FunTalk`: the capture thread sends each window with silero's odds
-(a second instance of the APK's v5, `VoiceEngine.takeOddsVad`; without one, or once it fails, all is speech; `FunCutter`
-cuts at `FunConfig.threshold` 0.3, the base VAD's threshold too); a feeder hands them to
+(a second instance of the APK's v5, `VoiceEngine.takeOddsVad`, given each window with the 64 samples before it,
+`VoiceOddsInput`: sherpa's `compute` passes v5 only what it is given, where its detector adds them; without them v5's odds on
+speech fell from 0.98 to 0.86 clean and 0.41 at −40 dB, and 9 of 30 soft talks opened no block; without an instance, or
+once it fails, all is speech; `FunCutter` cuts at `FunConfig.threshold` 0.3, the base VAD's threshold too); a feeder hands them to
 `FunTalk.heard` and releases it when the audio ends; `FunTalk.work` runs on `FunEngine.thread`, one native context for
 every talk, so `close()` cancels the talk rather than leaving the thread waiting. What it tells (`Out.live`, `Out.closed`,
 written by `FunTyped`: a closing block's text with the end held for it, and what is not typed yet; `FunTalk` decides what runs when)
@@ -2478,7 +2480,12 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   builds log one line of numbers at the close (`voice capture:` liftFrame, stopAt, read, envPeak,
   peakGainDb: the gain where env peaked, vadWindows: the windows silero ran on, 0 if it failed to load) for
   the UAT (uat/12 VO-09/23/24/25/73), with `voice segments:` above (segments typed, and `dropped`: those
-  with text the quiet took for the room's).
+  with text the quiet took for the room's). Every build, verbose or not, logs one `voice talk:` line at a talk's end, numbers only: the engine,
+  base's segments kept and dropped or Fun's windows at the cutter's threshold (`oddsSpeech`), blocks, wholes and part
+  ends; envPeak, peakGainDb and vadWindows as above; `VoiceQuiet.summary` (windows, with sound, voiced, the floor, the
+  3rd loudest, the segments judged and each one's last `VoiceQuiet.Why`: voiced, soft, blind kept; unvoiced, latin,
+  no_level dropped); and whether anything was typed. A tester's log tells a VAD that heard nothing from a gate that
+  dropped what it heard.
 - **Quiet**: `VoiceQuiet` (ime-core) decides per recognizer segment whether it is typed (and shown).
   `VoiceSegments` (ime-core) cuts the talk into those segments and asks it; `VoiceRecognition` is
   its seam to the recognizer (sherpa-onnx in VoiceListener, a script in VoiceSegmentsTest); the one
@@ -2502,7 +2509,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   in the segment): everything is typed (`VoiceOpening`). The enhanced pack's blocks and live text are asked the same
   (`FunTalk`), each block on its own span (the live text too, so a noise's block open beside a voiced one
   never shows), on this first instance's flags, not the cuts' odds. Both read the same odds of the same
-  windows, and the flag needs 6 windows at 0.3 where the cutter needs 8 to begin (0.256 s): a block with
+  windows (the same 64 samples before each, `VoiceOddsInput`), and the flag needs 6 windows at 0.3 where the cutter needs 8 to begin (0.256 s): a block with
   no voiced window is one begun at the release with less (FunTalkTest makes one of noise).
 
   The VAD for any text (0.7.0; before, silero v4 at 0.2 and the rule for short Latin only) was measured

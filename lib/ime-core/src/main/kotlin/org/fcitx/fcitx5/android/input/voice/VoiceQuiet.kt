@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.voice
 
+import java.util.Locale
 import kotlin.math.log10
 import kotlin.math.roundToInt
 
@@ -55,28 +56,59 @@ class VoiceQuiet {
         count++
     }
 
+    /** Why a segment was typed or not; the talk's log line counts them. */
+    enum class Why(val kept: Boolean) { VOICED(true), SOFT(true), BLIND(true), UNVOICED(false), LATIN(false), NO_LEVEL(false) }
+
+    // each segment's last judgement by where it starts: live text is judged again as it grows, the close's stands
+    private val judged = HashMap<Long, Why>()
+
     /**
      * Voiced, and a short Latin phrase loud too ([LOUD], or [RISE] over the floor); not voiced, any other text if soft
      * (under [LOUD]); kept where there was no VAD.
      */
     @Synchronized
-    fun keeps(text: String, from: Long, to: Long): Boolean {
+    fun keeps(text: String, from: Long, to: Long): Boolean = why(text, from, to).also { if (text.isNotEmpty()) judged[from] = it }.kept
+
+    private fun why(text: String, from: Long, to: Long): Why {
         val first = firstEndingAfter(from)
         val last = minOf(firstEndingAfter(to - 1) + 1, count)
         var anyVoiced = false
         for (i in first until last) {
-            if (blind[i]) return true
+            if (blind[i]) return Why.BLIND
             if (voiced[i]) anyVoiced = true
         }
         val latin = latinShort(text)
-        if (anyVoiced && !latin) return true
-        if (!anyVoiced && latin) return false
+        if (anyVoiced && !latin) return Why.VOICED
+        if (!anyVoiced && latin) return Why.LATIN
+        val level = third(first, last)
+        if (!level.isFinite()) return Why.NO_LEVEL
+        return when {
+            anyVoiced -> if (level >= LOUD || level - floor() >= RISE) Why.VOICED else Why.LATIN
+            level < LOUD -> Why.SOFT
+            else -> Why.UNVOICED
+        }
+    }
+
+    // the [RANK]th loudest window's level, -inf if fewer have sound
+    private fun third(first: Int, last: Int): Double {
         val top = DoubleArray(RANK) { Double.NEGATIVE_INFINITY }
         // NaN (no sound) is above nothing
         for (i in first until last) if (levels[i] > top[RANK - 1]) insert(top, levels[i])
-        val level = top[RANK - 1]
-        if (!level.isFinite()) return false
-        return if (anyVoiced) level >= LOUD || level - floor() >= RISE else level < LOUD
+        return top[RANK - 1]
+    }
+
+    /**
+     * The talk in numbers, never what was said: windows, those with sound and voiced, the floor and the 3rd loudest
+     * (dBFS, raw), the segments judged and each [Why] of them.
+     */
+    @Synchronized
+    fun summary(): String {
+        val whys = Why.entries.joinToString(" ") { w -> "${w.name.lowercase()}=${judged.values.count { it == w }}" }
+        return String.format(
+            Locale.ROOT, "windows=%d sound=%d speechWindows=%d floor=%.0f loud3=%.1f segments=%d %s",
+            count, binned, (0 until count).count { voiced[it] }, if (binned > 0) floor() else Double.NaN, third(0, count),
+            judged.size, whys,
+        )
     }
 
     // highest first, its last one going
