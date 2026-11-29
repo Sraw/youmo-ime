@@ -181,12 +181,16 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
         return true
     }
 
-    // 「发微信给我。发微信给我。」 is said twice; a word again across a cut's stop (「手机。手机呢」) is the cut's overlap
+    // 「发微信给我。发微信给我。」 is said twice, the tagger taking all or some of a copy (its 信); a word again across a
+    // cut's stop (「手机。手机呢」) is the cut's overlap, no sentence of its own
     private fun sentenceAgain(all: IntArray, from: Int, to: Int, ends: BooleanArray?): Boolean {
-        if (ends == null || !ends[from] || !ends[to]) return false
-        val n = to - from
+        if (ends == null) return false
         if ((from until to).any { !isHan(all[it]) } || (from until to).all { all[it] in SOUNDS }) return false
-        return (from >= n && ends[from - n] && same(all, from - n, from, n)) || (to + n <= all.size && ends[to + n] && same(all, to, from, n))
+        val start = (from downTo 0).firstOrNull { ends[it] } ?: return false
+        val end = (to..all.size).firstOrNull { ends[it] } ?: return false
+        val n = end - start
+        return (start >= n && ends[start - n] && same(all, start - n, start, n)) ||
+            (end + n <= all.size && ends[end + n] && same(all, end, start, n))
     }
 
     // two copies of p from s that cover from..to and reach past it: a doubled word (妈妈) is not one said side by side
