@@ -3,7 +3,7 @@ import os
 import re
 import time
 
-from uat import IME, MAIN, PKG, REPO, Blocked, app_prefs, case, check, import_packs, in_picker, pack_files, to_downloads
+from uat import IME, MAIN, PKG, REPO, Blocked, app_prefs, case, check, gear, import_packs, in_picker, pack_files, to_downloads
 
 
 def newest():
@@ -18,11 +18,14 @@ def newest():
 def as_new(d, **more):
     """the state a new install's first start writes (the packs kept)"""
     app_prefs(d, {"guide_pending": True, "intro_seen": newest(), "intro_never": False, "guide_step": "", **more})
+    # app_prefs force-stops the app, and the system then makes another keyboard the default
+    d.sh(f"ime enable {IME}; ime set {IME}")
 
 
 def as_upgrade(d):
     """an app upgraded from 0.6: nothing seen, no guide"""
     app_prefs(d, {"guide_pending": False, "intro_seen": "", "intro_never": False, "guide_step": ""})
+    d.sh(f"ime enable {IME}; ime set {IME}")
 
 
 def open_app(d, after=1.5):
@@ -32,12 +35,33 @@ def open_app(d, after=1.5):
     time.sleep(after)
 
 
+# a debug build's app name, so its titles and buttons that name the app
+DEBUG = " (调试)"
+
+
+def reads(s, t):
+    """a node of the app reads [t]: whole, as its first line (an input method's row) or but the debug build's suffix"""
+    return any(n.text and t in (n.text, n.text.split("\n")[0], n.text.replace(DEBUG, "")) for n in s.app())
+
+
 def on(d, *texts, contains=False, timeout=10):
     """the screen once each of [texts] shows (contained in a node's text where [contains])"""
     def has(s):
-        found = all((s.find(contains=t) if contains else s.find(text=t)) for t in texts)
+        found = all((s.find(contains=t) if contains else reads(s, t)) for t in texts)
         return s if found else None
     return d.wait(has, timeout=timeout, what="、".join(texts))
+
+
+def from_recents(d, after=2.0):
+    """back to the app as the recents' card brings it: its task as left, not the launcher's new start"""
+    d.sh("input keyevent KEYCODE_APP_SWITCH")
+    time.sleep(1.5)
+    w, h = (int(x) for x in d.sh("wm size").strip().splitlines()[-1].split()[-1].split("x"))
+    d.tap((w // 2, h // 2), after)
+
+
+def radio(s, text):
+    return next((n for n in s.app() if n.text == text and n.cls == "RadioButton"), None)
 
 
 def button(d, text, after=0.8):
@@ -65,8 +89,11 @@ def row(s, name):
 def tick(d, name):
     s = d.screen()
     n = row(s, name)
-    if not n:
-        d.scroll(s)
+    # the page scrolled down by a tick before, or the row below
+    for up in (True, False, False):
+        if n:
+            break
+        d.scroll(s, up=up)
         s = d.screen()
         n = row(s, name)
     if not n:
@@ -136,6 +163,12 @@ def gd02(d):
     check(number(s, "拼音") == "①", f"拼音旁是「{number(s, '拼音')}」")
     tick(d, "双拼")
     d.tap_text("首道", after=0.5)
+    s = d.screen()
+    check(radio(s, "首道") and radio(s, "首道").checked, f"点了首道后亮着的是 {[n.text for n in s.app() if n.cls == 'RadioButton' and n.checked]}")
+    d.tap_text("九键", after=0.5)
+    s = d.screen()
+    check(radio(s, "九键") and radio(s, "九键").checked, f"点了九键后亮着的是 {[n.text for n in s.app() if n.cls == 'RadioButton' and n.checked]}")
+    d.step("勾选和取消")
     tick(d, "拼音")
     tick(d, "五笔")
     s = d.screen()
@@ -148,7 +181,7 @@ def gd02(d):
     s = d.screen()
     names = [n.text for n in s.app() if n.text in ("拼音", "双拼", "五笔", "英文")]
     check(names == ["双拼", "五笔", "英文"], f"输入法列表是 {names}")
-    d.tap_text("双拼", after=1.0)
+    gear(d, "双拼")
     s = d.screen()
     check(s.find(text="首道") or s.find(contains="首道"), f"双拼的方案不是首道：{s.texts()[:12]}")
 
@@ -180,13 +213,18 @@ def gd06(d):
     button(d, "下一步")
     on(d, "选中文输入法", "拼音", timeout=15)
     tick(d, "双拼")
-    d.step("杀进程")
+    d.step("杀进程，从最近任务回来")
     d.sh("input keyevent KEYCODE_HOME")
     time.sleep(1.0)
-    d.sh(f"am kill {PKG}")
+    # am kill leaves it: the current keyboard's service holds the process
+    pid = d.sh(f"pidof {PKG}").strip()
+    check(pid, "应用没在跑")
+    d.sh(f"kill -9 {pid}")
     time.sleep(1.0)
-    d.sh(f"am start -W -n {MAIN}")
-    s = on(d, "选中文输入法", "双拼", timeout=15)
+    check(d.sh(f"pidof {PKG}").strip() != pid, f"进程 {pid} 没杀掉")
+    from_recents(d)
+    # the rows come once the engine answers the restarted process
+    s = d.wait(lambda x: x if number(x, "双拼") else None, timeout=15, what="双拼的序号")
     check(row(s, "双拼") and row(s, "双拼").checked and number(s, "双拼") == "②", f"双拼「{number(s, '双拼')}」")
     check(number(s, "拼音") == "①", f"拼音「{number(s, '拼音')}」")
 
@@ -205,13 +243,15 @@ def gd07(d):
         check(not s.find(text="已启用"), "停用后启用页还是 ✓")
         d.step("重新启用")
         d.sh(f"ime enable {IME}; ime set {IME}")
-        # the page reads the system's state when its window has the focus again
+        # the page reads the system's state when it is back in front
         d.sh("input keyevent KEYCODE_HOME")
         time.sleep(0.5)
-        d.sh(f"am start -W -n {MAIN}")
+        from_recents(d)
         on(d, "已启用")
         button(d, "下一步")
+        on(d, "已选好")
         button(d, "下一步")
+        on(d, "导入文字包")
         button(d, "下一步")
         on(d, "选中文输入法", "拼音", timeout=15)
         button(d, "下一步", after=1.5)
@@ -246,6 +286,7 @@ def gd09(d):
     if s.find(text="近期的文件") or not s.find(text=name):
         to_downloads(d, s)
     d.tap_text(name, after=0.5)
+    on(d, "导入文字包", timeout=15)
     d.step("翻走再翻回来")
     button(d, "下一步")
     on(d, "选中文输入法", timeout=15)
@@ -259,18 +300,59 @@ def gd09(d):
 def gd13(d):
     as_upgrade(d)
     open_app(d)
-    s = on(d, "跳过介绍", "以后不再显示", timeout=15)
-    check(not s.find(text="欢迎使用幽默输入法"), "升级后出的是完整引导")
+    # after the engine read for the input methods in use (up to 10 s on a first start)
+    s = on(d, "跳过介绍", "以后不再显示", timeout=25)
+    check(not reads(s, "欢迎使用幽默输入法"), "升级后出的是完整引导")
     d.step("以后不再显示")
     d.tap_text("以后不再显示", after=0.5)
     open_app(d)
     s = d.screen()
     check(d.at_home(s), f"勾了不再显示后再打开是 {s.texts()[:8]}")
-    d.step("关于 → 版本介绍")
-    d.goto("关于", "版本介绍")
+    d.step("⋮ → 关于 → 版本介绍")
+    more = next((n for n in d.screen().app() if n.desc in ("更多选项", "More options")), None)
+    if not more:
+        raise Blocked("首页右上角没有 ⋮")
+    d.tap(more.c, 1.0)
+    d.tap_text("关于", where="all", scroll=False, after=1.5)
+    d.goto("版本介绍")
     d.tap_text(newest(), after=1.5)
     s = on(d, "长句联想")
     check(not s.find(text="以后不再显示"), "关于里打开的介绍有「以后不再显示」")
+
+
+@case("GD-12", base="B0-设置", mutates=True)
+def gd12(d):
+    # 前提 as an upgrade from 0.6.3 leaves it: 五笔 and 英文 (set through the guide's page), then nothing seen
+    as_new(d)
+    open_app(d)
+    ims_page(d)
+    tick(d, "五笔")
+    tick(d, "拼音")
+    s = d.screen()
+    check(number(s, "五笔") == "①" and not number(s, "拼音"), f"五笔「{number(s, '五笔')}」、拼音「{number(s, '拼音')}」")
+    button(d, "下一步", after=1.5)
+    on(d, "跳过介绍")
+    button(d, "跳过介绍", after=1.5)
+    as_upgrade(d)
+    d.step("升级后打开")
+    open_app(d)
+    s = on(d, "长句联想", "跳过介绍", timeout=15)
+    check(not reads(s, "欢迎使用幽默输入法"), "升级后出的是完整引导")
+    check(not any(n.rid == "version_label" for n in s.app()), "只有一版却写了版本号")
+    titles = ["长句联想"]
+    button(d, "下一步")
+    s = on(d, "跳过介绍")
+    titles.append(next((n.text for n in s.app() if n.rid == "page_title"), ""))
+    check(not reads(s, "双拼也能拆字") and s.find(text="完成"), f"第二页是 {s.texts()[:8]}")
+    button(d, "完成", after=1.5)
+    s = d.screen()
+    check(d.at_home(s), f"看完是 {s.texts()[:8]}")
+    d.step("输入法页")
+    d.goto("输入法")
+    s = d.screen()
+    names = [n.text for n in s.app() if n.text in ("拼音", "双拼", "五笔", "英文")]
+    check(names == ["五笔", "英文"], f"输入法列表是 {names}")
+    return f"介绍页 {titles}，列表 {names}"
 
 
 @case("GD-15", base="B0-设置", mutates=True)
@@ -310,7 +392,6 @@ def gd17(d):
 
 for gid, why in (
         ("GD-08", "manual:要一份真的学习备份文件（导出前加了五笔），在引导的启用页恢复"),
-        ("GD-12", "release:要 0.6.3 正式包覆盖装成 0.7.0"),
         ("GD-14", "release:要 0.6.x 和 0.7.0 导出的两份整份备份"),
         ("GD-16", "manual:重启后在锁屏下用键盘，要设锁屏密码的真机"),
         ("GD-18", "manual:TalkBack 读出的话手工听（探索触摸在模拟器上自动摸不了，见 20-accessibility.md）"),

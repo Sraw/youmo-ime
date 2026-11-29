@@ -21,7 +21,8 @@ def set01(d):
     time.sleep(1.5)
     s = d.screen()
     t0 = s.texts()
-    check("欢迎使用幽默输入法" in t0 and s.find(text="开始"), f"引导第一页是 {t0[:8]}")
+    # a debug build's title ends in 「 (调试)」
+    check(any(t.startswith("欢迎使用幽默输入法") for t in t0) and s.find(text="开始"), f"引导第一页是 {t0[:8]}")
     d.tap(s.find(text="开始").c, 1.0)
     s = d.screen()
     t1 = s.texts()
@@ -76,7 +77,7 @@ def set01(d):
     d.tap(pick[-1].c, 2.0)
     # the rest of the guide skipped: no packs yet, the input methods kept, the feature pages
     d.step("跳过引导的其余几页")
-    for title, skip in (("选择输入法", "下一步"), ("导入文字包", "跳过"), ("选中文输入法", "跳过"), (None, "跳过介绍")):
+    for title, skip in (("默认输入法", "下一步"), ("导入文字包", "跳过"), ("选中文输入法", "跳过"), (None, "跳过介绍")):
         s = d.wait(lambda x: x if x.find(text=skip) and (title is None or x.find(contains=title)) else None,
                    timeout=15, what=f"{title or '功能介绍'}的「{skip}」")
         d.tap(next(n for n in s.app() if n.text == skip).c, 1.2)
