@@ -73,6 +73,8 @@ object GuidePolicy {
                     val pages = seen?.let { unseen(intros, it) }.orEmpty()
                     val newest = intros.lastOrNull()?.version
                     when {
+                        // left before its first feature page (back on the system steps): not again this process, not seen
+                        pages.isNotEmpty() && skippedThisProcess -> Decision.None()
                         pages.isNotEmpty() && newest != null -> Decision.Intro(pages, system, newest)
                         else -> {
                             // none left for this user: seen, so not judged again at each opening
