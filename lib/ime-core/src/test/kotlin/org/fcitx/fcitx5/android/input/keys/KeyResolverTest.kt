@@ -4,9 +4,11 @@
  */
 package org.fcitx.fcitx5.android.input.keys
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.keyboard.KeySwipe
 import org.fcitx.fcitx5.android.input.scene.SceneData
+import org.fcitx.fcitx5.android.input.scene.SceneMarks
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
@@ -359,5 +361,31 @@ class KeyResolverTest {
         assertEquals("the preset's way still an icon", MarkContent.Icon("restore"), r.marks(named).shortcuts["fn/backspace:down"])
         assertEquals(MarkContent.Icon("select-all"), r.resolve(KeyId.of("full/a"), named).downMark)
         assertEquals(MarkContent.Icon("content-copy"), r.resolve(KeyId.of("full/c"), KeyState()).downMark)
+    }
+
+    @Test
+    @Uat("KB-141")
+    fun aUsersAliasIsDrawnAsAName() {
+        fun cmd(c: KeyCommand, label: String?) = SwipeSlot.Command(c, asText = true, label = label)
+        val slots = SwipeSlots.Default.with("full/c", up = false, cmd(KeyCommand.Copy, "拷"))
+            .with("full/v", up = false, cmd(KeyCommand.Paste, "粘过来吧"))
+            .with("full/x", up = false, cmd(KeyCommand.Cut, null))
+            .with(SwipeSlots.functionKey("backspace"), up = true, cmd(KeyCommand.Clear, "清空"))
+        val r = resolver("qwerty", Form.Full, slots = slots)
+        val named = KeyState(commandTexts = mapOf(KeyCommand.Copy to "复制", KeyCommand.Paste to "粘贴", KeyCommand.Cut to "剪切", KeyCommand.Clear to "清除"))
+        assertEquals(MarkContent.Text("拷", sign = MarkContent.Icon("content-copy")), r.resolve(KeyId.of("full/c"), named).downMark)
+        assertEquals("whole as a name, two as seen and 「…」 where that has no room, then the command's icon",
+            MarkContent.Text("粘过来吧", "粘过…", MarkContent.Icon("content-paste")), r.resolve(KeyId.of("full/v"), named).downMark)
+        val latin = resolver("qwerty", Form.Full, slots = slots.with("full/c", up = false, cmd(KeyCommand.Copy, " Copy\n it ")))
+        val texts = resolver("qwerty", Form.Full, slots = slots.with("full/m", up = false, SwipeSlot.Text("我的邮箱是 s@x.y", label = "邮箱"))
+            .with("full/n", up = false, SwipeSlot.Text.of("\$month", ticked = true, label = "今天")))
+        assertEquals("a text's alias: a name, its sign the text's", MarkContent.Text("邮箱", "邮…", MarkContent.Text.SIGN, named = true), texts.resolve(KeyId.of("full/m"), named).downMark)
+        assertEquals("as typed, no variables", MarkContent.Text("今天", "今…", MarkContent.Text.SIGN, named = true), texts.resolve(KeyId.of("full/n"), named).downMark)
+        assertEquals("a word whole, its spaces folded", MarkContent.Text("Copy it", "Co…", MarkContent.Icon("content-copy")), latin.resolve(KeyId.of("full/c"), named).downMark)
+        assertEquals("no label: the short name", MarkContent.Text("剪切", sign = MarkContent.Icon("content-cut")), r.resolve(KeyId.of("full/x"), named).downMark)
+        assertEquals("a function key's too", MarkContent.Text("清空", "清…", MarkContent.Icon("delete-sweep")), r.marks(named).shortcuts["fn/backspace:up"])
+        val stroke = resolver("qwerty", Form.Full, slots = slots.with("full/c", up = false, cmd(KeyCommand.StrokePie, "撇")))
+        assertEquals("a command this language doesn't name: its icon, label or not", MarkContent.Icon(SceneMarks.icon(KeyCommand.StrokePie)), stroke.resolve(KeyId.of("full/c"), named).downMark)
+        assertEquals("named, the label", MarkContent.Text("撇", sign = MarkContent.Icon(SceneMarks.icon(KeyCommand.StrokePie))), stroke.resolve(KeyId.of("full/c"), KeyState(commandTexts = mapOf(KeyCommand.StrokePie to "撇"))).downMark)
     }
 }

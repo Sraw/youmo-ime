@@ -68,6 +68,24 @@ class CommandTextMarksTest {
         assertTrue("Paste" in drawn(own), "a text of the user's own is squeezed as before: ${drawn(own)}")
     }
 
+    // the label's ladder as a set text's, its last rung the command's icon, not the short-text sign; squeezed
+    // a user's alias, a command's or a text's, reads as a name: whole, squeezed only so far, then cut, then the sign
+    @Uat("KB-141")
+    @Test
+    fun aUsersAliasIsDrawnAsANameThenCutThenItsSign() {
+        for (sign in listOf(MarkContent.Icon("content-paste"), MarkContent.Text.SIGN)) {
+            val fits = MarkContent.Text("输入法", "输入…", sign, named = true)
+            assertTrue("输入法" in drawn(key("block", "full/j", fits, KeyMarks.At.Bottom)), "block: ${drawn(key("block", "full/j", fits, KeyMarks.At.Bottom))}")
+            val long = MarkContent.Text("现在几点了呢", "现在…", sign, named = true)
+            fun at(form: String) = key(form, "full/j", long, KeyMarks.At.Bottom, NARROW)
+            assertEquals(mapOf(false to MarkFate.Shortened("现在…")), key("block", "full/j", long, KeyMarks.At.Bottom).fates)
+            for (form in listOf("split", "compact")) {
+                assertTrue(sign.name in drawn(at(form)), "$form: ${drawn(at(form))}")
+                assertEquals(mapOf(false to MarkFate.Sign), at(form).fates, form)
+            }
+        }
+    }
+
     // its place settled on the loose cell, its squeeze on the snapped one: never past the place's right
     @Test
     fun aNameWiderThanItsPlaceIsSqueezedIntoIt() {
