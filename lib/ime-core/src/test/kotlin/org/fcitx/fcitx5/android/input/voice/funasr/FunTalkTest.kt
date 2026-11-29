@@ -19,10 +19,10 @@ class FunTalkTest {
     fun `a part shows as it is ticked, its end replaces the ticks, the block's whole text closes it`() {
         val sim = FunSim(FunSim.APART, tickCost = { _, _ -> 100 }, wholeCost = { 50 }).speech(3.0).silence(2.0).run()
         assertEquals("tPW", sim.calls.joinToString("") { it.kind.toString() })
-        assertEquals(listOf("听0-20|", "片0-30|"), sim.lives)
-        assertEquals(listOf("整0-30|"), sim.closed)
+        assertEquals(listOf("听0-20|", "片0-33|"), sim.lives)
+        assertEquals(listOf("整0-33|"), sim.closed)
         // the whole block is checked against what showed of it
-        assertEquals("片0-30|", sim.kinds('W').single().draft)
+        assertEquals("片0-33|", sim.kinds('W').single().draft)
         val t = sim.timing!!
         assertEquals(listOf(1, 1, 1, 0, 0, 1), listOf(t.ticks, t.partEnds, t.wholes, t.wholesDropped, t.wholesAborted, t.blocks))
         assertEquals(0L, t.releaseMs)
@@ -88,7 +88,7 @@ class FunTalkTest {
         val ended = FunSim(tickCost = { _, final -> if (final) 100 else 1500 }, wholeCost = { 50 }).speech(2.5).silence(2.0).run()
         assertFalse(ended.kinds('t').single().done)
         assertEquals(0, ended.timing!!.ticks)
-        assertEquals(listOf("整0-24|"), ended.closed)
+        assertEquals(listOf("整0-27|"), ended.closed)
 
         val released = FunSim(tickCost = { _, _ -> 1500 }, wholeCost = { 50 }).speech(2.5).apply { releaseAt = 2304 }.run()
         assertEquals(1, released.aborts)
@@ -103,9 +103,10 @@ class FunTalkTest {
         val sim = FunSim(FunSim.APART, tickCost = { _, final -> if (final) 50_000 else 10 })
         repeat(12) { sim.speech(7.0).silence(0.7) }
         sim.run()
-        assertEquals(listOf(FunNotice.BEHIND, FunNotice.STOPPED), sim.notices)
         val t = sim.timing!!
-        assertTrue(t.audioMs in 70_000..80_000)
+        assertEquals(listOf(FunNotice.BEHIND, FunNotice.STOPPED), sim.notices)
+        // stopped soon past 60 s behind, not at the 92 s said
+        assertEquals(69_312L, t.audioMs)
         assertTrue(t.backlogMaxMs > 60_000)
         assertTrue(sim.kinds('P').all { it.done })
         assertTrue(sim.closed.isNotEmpty() && sim.closed.all { it.isNotEmpty() })
@@ -122,7 +123,7 @@ class FunTalkTest {
         sim.watchGiveUp = true
         sim.run()
         // the second block's tick showed and is taken back
-        assertEquals(listOf("整0-30|", ""), sim.closed)
+        assertEquals(listOf("整0-33|", ""), sim.closed)
         val t = sim.timing!!
         assertTrue(t.givenUp)
         assertTrue(t.releaseMs in 15_000..15_100)
@@ -172,7 +173,7 @@ class FunTalkTest {
         val heard = ArrayList<String>()
         val sim = FunSim(FunSim.APART, tickCost = { _, _ -> 100 }, wholeCost = { 50 }, hotwords = { heard += it; listOf("徐婧") }).speech(3.0).silence(2.0).run()
         assertEquals(listOf("徐婧"), sim.kinds('W').single().hotwords)
-        assertEquals(listOf("片0-30|"), heard)
+        assertEquals(listOf("片0-33|"), heard)
         val bad = "坏词"
         val blocked = FunBlocked { if (bad in it) Fix.Redecode(listOf(bad), it) else Fix.Clean(it) }
         val asked = ArrayList<String>()
@@ -236,6 +237,8 @@ class FunTalkTest {
         assertEquals(1, sim.aborts)
         assertTrue(sim.closed.isEmpty())
         assertNull(sim.timing)
+        // the talk line's count when no timing came
+        assertEquals(1, sim.talk.blocksSoFar)
         sim.talk.heard(FloatArray(512), 1f)
         assertFalse(sim.talk.work())
     }
@@ -273,15 +276,15 @@ class FunTalkTest {
         val w = sim.kinds('W').single()
         // as the block's whole would be: from its start to its end, nothing kept from the ticks
         assertEquals(0, w.from)
-        assertEquals(sim.windows(3.0) * 512, w.n)
+        assertEquals(sim.windows(3.0) * 512 + 4800, w.n)
         assertEquals(-1, w.prefixTo)
         assertEquals("听0-20|", w.draft)
         assertEquals(listOf("徐婧"), w.hotwords)
         // and its text asked after: no word in it the call was not given
-        assertEquals(listOf("听0-20|", "整0-30|"), heard)
-        assertEquals(listOf("整0-30|"), sim.closed)
+        assertEquals(listOf("听0-20|", "整0-33|"), heard)
+        assertEquals(listOf("整0-33|"), sim.closed)
         // closed as the block ends, 1.2 s after the part, not after a call more
-        assertTrue(sim.lives.contains("整0-30|"))
+        assertTrue(sim.lives.contains("整0-33|"))
         val t = sim.timing!!
         assertEquals(listOf(1, 1, 0, 1), listOf(t.ticks, t.partEnds, t.wholes, t.wholesAtPartEnd))
     }
@@ -293,7 +296,7 @@ class FunTalkTest {
         // the first part's end as a whole is its text only; the second part's end as ever, then the block whole
         assertEquals("tWPW", two.calls.joinToString("") { it.kind.toString() })
         assertEquals(0, two.kinds('W').last().from)
-        assertEquals(listOf("整0-48|"), two.closed)
+        assertEquals(listOf("整0-51|"), two.closed)
         assertEquals(0, two.timing!!.wholesAtPartEnd)
 
         val bad = "坏词"
@@ -335,19 +338,19 @@ class FunTalkTest {
         fun calls(sim: FunSim) = sim.calls.joinToString("") { it.kind.toString() }
         val after = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 50 }).speech(3.0).silence(0.8).run()
         assertEquals("tW", calls(after))
-        assertEquals(listOf("整0-30|"), after.closed)
+        assertEquals(listOf("整0-33|"), after.closed)
         assertEquals(1, after.timing!!.wholesAtPartEnd)
 
         val running = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 1000 }).speech(3.0).silence(0.8).run()
         assertEquals("tW", calls(running))
         assertTrue(running.kinds('W').single().done)
         assertTrue(running.kinds('W').single().at < running.releaseAt)
-        assertEquals(listOf("整0-30|"), running.closed)
+        assertEquals(listOf("整0-33|"), running.closed)
 
         // a slow phone: the block's pause runs out before the call does, and no second whole is started
         val slow = FunSim(tickCost = { _, _ -> 100 }, wholeCost = { 2000 }).speech(3.0).silence(4.0).run()
         assertEquals("tW", calls(slow))
-        assertEquals(listOf("整0-30|"), slow.closed)
+        assertEquals(listOf("整0-33|"), slow.closed)
         assertEquals(1, slow.timing!!.wholesAtPartEnd)
     }
 
@@ -358,7 +361,7 @@ class FunTalkTest {
         sim.run()
         assertEquals("W", sim.calls.joinToString("") { it.kind.toString() })
         assertNull(sim.kinds('W').single().draft)
-        assertEquals(listOf("整0-30|"), sim.closed)
+        assertEquals(listOf("整0-33|"), sim.closed)
     }
 
     @Test
@@ -378,7 +381,7 @@ class FunTalkTest {
         val w = sim.kinds('W').single()
         assertTrue(w.done)
         assertTrue(w.at < sim.releaseAt)
-        assertEquals(listOf("整0-30|"), sim.closed)
+        assertEquals(listOf("整0-33|"), sim.closed)
         assertTrue(sim.timing!!.releaseMs < 1000)
     }
 

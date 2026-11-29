@@ -292,6 +292,9 @@ int main(int argc, char **argv) {
         return 1;
     }
     fprintf(stderr, "L\tload_ms %.1f\tthreads %d\tenc_repacked %d\n", secs(t0, clk::now()) * 1000, threads, c->enc.n_repacked);
+    char cpu[1024];
+    cpu[fa_cpu_info(cpu, sizeof cpu - 1)] = 0;
+    fprintf(stderr, "C\t%s\n", cpu);
     if (!draft) c->tick_k = c->whole_k = 0;
     if (abort_ms >= 0) {
         // over FA_MAX_SAMPLES: FA_ERROR, not llama.cpp's assert, and the next call unharmed

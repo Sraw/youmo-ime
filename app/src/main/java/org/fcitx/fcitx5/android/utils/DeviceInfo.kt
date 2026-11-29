@@ -8,12 +8,24 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Point
 import android.os.Build
+import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.BuildConfig
+import org.fcitx.fcitx5.android.core.CoreLog
+import org.fcitx.fcitx5.android.data.pack.PackStore
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
+import org.fcitx.fcitx5.android.input.voice.FunEngine
+import org.fcitx.fcitx5.android.input.voice.VoiceEngine
+import java.io.File
 
 // Adapted from https://gist.github.com/hendrawd/01f215fd332d84793e600e7f82fc154b
 object DeviceInfo {
-    fun get(context: Context) = buildString {
+    // the packs read by default: a test passes its own, as the shelf's first read starts a tidy thread
+    fun get(
+        context: Context,
+        packs: () -> String = { PackStore.summary() },
+        engine: () -> String? = { VoiceEngine.engine() },
+    ) = buildString {
         appendLine("--------- Device Info")
         appendLine("OS Name: ${Build.DISPLAY}")
         appendLine("OS Version: ${System.getProperty("os.version")} (${Build.VERSION.INCREMENTAL})")
@@ -58,5 +70,53 @@ object DeviceInfo {
         appendLine("Build Type: ${BuildConfig.BUILD_TYPE}")
         appendLine("Commit Time: ${iso8601UTCDateTime(BuildConfig.BUILD_TIME)}")
         appendLine("Build Git Hash: ${BuildConfig.BUILD_GIT_HASH}")
+        // the startup's `packs:` line is often gone from the buffer by the time a log is exported
+        append(voiceSection(packs, engine, ::voiceSettings, ::cpu))
+    }
+
+    private fun voiceSettings(): String {
+        val keyboard = AppPrefs.getInstance().keyboard
+        return "endMark=${keyboard.voiceEndMark.getValue()} pausePlayback=${keyboard.voicePausePlayback.getValue()} " +
+            "unitSymbols=${keyboard.voiceUnitSymbols.getValue()} spaceLongPress=${keyboard.spaceKeyLongPressBehavior.getValue()} " +
+            "askRemember=${AppPrefs.getInstance().internal.voiceAskRemember.getValue()} verboseLog=${CoreLog.verbose}"
+    }
+
+    /** Settings and packs only, never anything typed; a part that cannot be read says so, the rest of the log still exported. */
+    @VisibleForTesting
+    internal fun voiceSection(packs: () -> String, engine: () -> String?, settings: () -> String, cpu: () -> String) = buildString {
+        appendLine("--------- Packs & Voice")
+        appendLine("Packs: ${read(packs)}")
+        appendLine(
+            "Voice engine: ${read {
+                when (val e = engine()) {
+                    VoiceEngine.FUN -> "enhanced (fun)"
+                    VoiceEngine.XASR -> "base (xasr)"
+                    null -> "none"
+                    else -> e
+                }
+            }}",
+        )
+        appendLine("Voice settings: ${read(settings)}")
+        appendLine("Voice CPU: ${read(cpu)}")
+    }
+
+    // the enhanced voice's CPU backend once it opened; before, the kernel's feature flags the variants are chosen by
+    private fun cpu(): String = FunEngine.cpu ?: "hwcaps=${hwcaps(File("/proc/cpuinfo").readText())} variant=not opened in this process"
+
+    /** Of the CPU's features (the first Features line), those the CPU backend variants and their kernels tell apart. */
+    @VisibleForTesting
+    internal fun hwcaps(cpuinfo: String): String {
+        val features = cpuinfo.lineSequence().firstOrNull { it.startsWith("Features") }?.substringAfter(':')?.trim()?.split(' ')?.toSet()
+            ?: return "unknown"
+        return HWCAPS.filter { it in features }.joinToString(",")
+    }
+
+    private val HWCAPS = listOf("asimddp", "fphp", "asimdhp", "i8mm", "bf16", "sve", "sve2", "sme", "sme2")
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun read(part: () -> String): String = try {
+        part()
+    } catch (e: Exception) {
+        "unreadable (${e.javaClass.simpleName})"
     }
 }

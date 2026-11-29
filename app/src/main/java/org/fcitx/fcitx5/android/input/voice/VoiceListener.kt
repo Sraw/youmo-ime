@@ -344,6 +344,8 @@ class VoiceListener(
             said.cancel(e)
             return
         }
+        // the talk line's end when it is not done: a closed or failed talk is the one a tester asks about
+        var end = "failed"
         // all of it in the try: a throw before the recognizing left [said] unfinished and [finish] waiting for good
         try {
             // read by the polish as the talk puts them in, both on the decoder
@@ -377,7 +379,10 @@ class VoiceListener(
             val recognized = when (models) {
                 is VoiceEngine.Models.Xasr -> xasr(models, words, talk, live)
                 is VoiceEngine.Models.Fun -> funAsr(models, words, talk, live, marks)
-            } ?: return
+            } ?: run {
+                end = "closed"
+                return
+            }
             restartIn(live)
             utterance = live.utterance
             val polished = orFallback<String?>("voice polish", null) { live.finished() }
@@ -389,16 +394,21 @@ class VoiceListener(
             }
             val polishedAt = SystemClock.uptimeMillis()
             val result = if (polished != null) polished to false else live.raw to true
+            // every build, verbose or not: what a tester's log needs to tell a deaf VAD from a dropped segment
+            end = "done"
+            Timber.i(talkLine(models, end, result.first.isNotEmpty()))
             if (timed) logTiming(models, recognized, polishedAt)
             if (talk.stretches.isNotEmpty()) safeLanguage.stretches(talk.stretches.toList())
             said.complete(result)
         } catch (e: CancellationException) {
+            end = "cancelled"
             throw e
         } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
             Timber.w(e, "voice decode")
             tell { failed(Failure.Recognition) }
         } finally {
             said.cancel()
+            if (end != "done") Timber.i(talkLine(models, end, false))
         }
     }
 
@@ -440,6 +450,8 @@ class VoiceListener(
             val tailDecoded = SystemClock.uptimeMillis()
             // numbers only: UAT measures the lift against the speech's end
             if (timed) Timber.d("voice segments: speechStart=%s segments=%d dropped=%d", segment.speechStart, segment.kept, segment.dropped)
+            segmentsKept = segment.kept
+            segmentsDropped = segment.dropped
             return Recognized(drained, tailDecoded, acceptMax)
         } finally {
             stream.release()
@@ -535,6 +547,31 @@ class VoiceListener(
     // the test APK's too, with 详细记录日志 on: numbers only, never what was said
     private val timed get() = BuildConfig.DEBUG || CoreLog.verbose
 
+    // the talk's log line's, each written by the thread that knows it before the decode reads it
+    @Volatile
+    private var captureLine = ""
+    // the capture's, read live: a closed talk's line is written while the capture may still be ending
+    @Volatile
+    private var talkOdds: Odds? = null
+    private var segmentsKept = -1
+    private var segmentsDropped = -1
+
+    /**
+     * Numbers only: how the talk ended (done, closed, cancelled, failed), the capture's level and gain, the VAD's
+     * windows, each segment's [VoiceQuiet.Why], the blocks.
+     */
+    private fun talkLine(models: VoiceEngine.Models, end: String, typed: Boolean): String {
+        val engine = when (models) {
+            is VoiceEngine.Models.Xasr -> "base kept=$segmentsKept dropped=$segmentsDropped"
+            is VoiceEngine.Models.Fun -> {
+                val t = funTiming
+                "fun oddsSpeech=${talkOdds?.speech ?: -1} blocks=${t?.blocks ?: funTalk?.blocksSoFar ?: -1} wholes=${t?.wholes ?: -1} partEnds=${t?.partEnds ?: -1} " +
+                    "cpu=[${FunEngine.cpu}]"
+            }
+        }
+        return "voice talk: end=$end engine=$engine $captureLine ${quiet.summary()} typed=${if (typed) 1 else 0}"
+    }
+
     private fun logTiming(models: VoiceEngine.Models, recognized: Recognized, polishedAt: Long) {
         val end = SystemClock.uptimeMillis()
         val stop = liftAt
@@ -618,6 +655,7 @@ class VoiceListener(
                     focus?.giveBack()
                     recording = null
                     record.release()
+                    captureLine = opening.line()
                     // numbers only: UAT checks the tail's timing and the level
                     if (BuildConfig.DEBUG) opening.log()
                 }
@@ -640,6 +678,11 @@ class VoiceListener(
             vadNs += ns
             vadMostNs = maxOf(vadMostNs, ns)
         }
+
+        fun line() = String.format(
+            Locale.ROOT, "envPeak=%s peakGainDb=%.1f vadWindows=%d",
+            gain.envPeak?.let { String.format(Locale.ROOT, "%.1f", it) }, 20 * log10(gain.peakGain), vadWindows,
+        )
 
         // Locale.ROOT: uat/scripts/12-voice.py parses it, a decimal comma would not
         fun log() = Timber.d(
@@ -694,7 +737,7 @@ class VoiceListener(
         // a detector failing on a window is dropped from there (all kept), logged; not told as the microphone's failure
         var detector = vad
         // the enhanced voice's; taken after the start, so the first words wait in the record's buffer
-        val odds = Odds(if (VoiceEngine.engine() == VoiceEngine.FUN) oddsVad() else null)
+        val odds = Odds(if (VoiceEngine.engine() == VoiceEngine.FUN) oddsVad() else null).also { talkOdds = it }
         try {
             while (currentCoroutineContext().isActive) {
                 val n = clips?.read(buffer) ?: read(record, buffer, shorts)
@@ -746,29 +789,27 @@ class VoiceListener(
         }
     }
 
-    /** silero's odds for FunTalk's cuts; without a detector (X-ASR's talks), or once it failed, all is speech, as VoiceQuiet keeps all then. */
-    private class Odds(private var vad: Vad?) {
+    /** silero's odds for FunTalk's cuts ([VoiceOdds]); the detector goes back to VoiceEngine for the next talk. */
+    private class Odds(vad: Vad?) {
         private val taken = vad
-        private var last = 1f
+        private val odds = VoiceOdds(VoiceEngine.WINDOW, VoiceEngine.SAMPLE_RATE, vad?.let { v -> { w: FloatArray -> score(v, w) } })
 
-        // silero takes whole windows only: a short read goes with the last one's odds
-        fun next(samples: FloatArray): Float {
-            val detector = vad
-            if (detector == null || samples.size != VoiceEngine.WINDOW) return last
+        val speech get() = odds.speech
+
+        fun next(samples: FloatArray) = odds.next(samples)
+
+        fun close() {
+            taken?.let(VoiceEngine::offerOddsVad)
+        }
+
+        private companion object {
             // sherpa's JNI says -1 when it failed rather than throwing
-            val odds = try {
-                detector.compute(samples)
+            fun score(vad: Vad, window: FloatArray) = try {
+                vad.compute(window)
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 Timber.w(e, "voice vad odds")
                 -1f
             }
-            if (odds < 0f) vad = null
-            last = if (odds < 0f) 1f else odds
-            return last
-        }
-
-        fun close() {
-            taken?.let(VoiceEngine::offerOddsVad)
         }
     }
 
