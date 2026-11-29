@@ -64,7 +64,11 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
         setOnCheckedChangeListener { _, _ -> pick(commandButton) }
     }
 
-    private val labelCaption = TextView(ctx).apply { setText(R.string.shortcut_label) }
+    // TalkBack says the caption with the field, not the hint alone, which reads as the command
+    private val labelCaption = TextView(ctx).apply {
+        setText(R.string.shortcut_label)
+        labelFor = R.id.swipe_slot_label
+    }
 
     private val labelField = EditText(ctx).apply {
         id = R.id.swipe_slot_label
@@ -182,7 +186,8 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
 
     private fun commandSlot() = SwipeSlot.Command(command, asText.isChecked, label())
 
-    private fun label(): String? = if (labelField.isEnabled) SwipeSlot.Command.labelOf(labelField.text.toString()) else null
+    // by the tick, not the field: greyed for a command this language doesn't name, the label is kept for another
+    private fun label(): String? = if (asText.isChecked) SwipeSlot.Command.labelOf(labelField.text.toString()) else null
 
     // stored without variables where they would type the same
     private fun text(): SwipeSlot.Text? = field.text.toString().takeIf { it.isNotEmpty() }?.let { SwipeSlot.Text.of(it, variables.isChecked) }
@@ -220,7 +225,7 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
             val label = label()
             when {
                 !asText.isChecked -> name
-                label != null -> ctx.getString(R.string.shortcut_summary_label, name, label)
+                label != null -> ctx.getString(R.string.shortcut_summary_label, name, label.trim().replace(Regex("\\s+"), " "))
                 else -> ctx.getString(R.string.shortcut_summary_as_text, name)
             }
         }

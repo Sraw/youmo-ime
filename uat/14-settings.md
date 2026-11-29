@@ -1445,8 +1445,8 @@
 <!-- dev/design/070-cmd-label -->
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
 - **操作**：点 c，展开 **下滑**（快捷键：复制）；看 **显示成文字** 下面那一行；勾上 **显示成文字**，在 **键上显示** 里写「拷」，看收起的卡片标题；确定，看页面上的 c；再点 c，取消勾选，确定。
-- **预期**：**键上显示** 一直在 **显示成文字** 下面，框里灰色提示是「复制」；没勾时整行是灰的、点不进去，勾上后能写；勾上、写字时「空」「文字」不挪位置。卡片标题写「快捷键：复制（键上显示「拷」）」；确定后页面上 c 的下滑画「拷」。取消勾选确定后 c 回到图标、不算改过，再勾上时框是空的。换成英文界面、命令选笔画时这一行也是灰的。
-- **JVM**：`PopupOverridesFragmentTest$Cards.aCommandDrawnAsTextTakesTheUsersOwnLabel`；设备上 `uat.py run ST-243` 截卡片看。
+- **预期**：**键上显示** 一直在 **显示成文字** 下面，框里灰色提示是「复制」；没勾时整行是灰的、点不进去，勾上后能写；勾上、写字时「空」「文字」不挪位置。卡片标题写「快捷键：复制（键上显示「拷」）」（前后的空格、换行不显示）；点 **换** 改成别的命令时字留着、提示跟着变。确定后页面上 c 的下滑画「拷」。取消勾选确定后 c 回到图标、不算改过，再勾上时框是空的。换成英文界面、命令选笔画时这一行也是灰的，在中文界面写过的字留着、确定也不丢，键上画笔画的图标。
+- **JVM**：`PopupOverridesFragmentTest$Cards.aCommandDrawnAsTextTakesTheUsersOwnLabel`（换命令、去勾再勾也在这里）、`$Cards.aLabelOnACommandThisLanguageDoesNotNameIsGreyedAndKept`，ime-core `KeyResolverTest.aCommandsOwnLabelIsDrawnAsATextSlotsIs`（英文不给笔画起名时画图标）；设备上 `uat.py run ST-243` 截卡片、页面，去勾确定、再勾看框空，英文界面那半只在 JVM 上。
 
 ### ST-244 [P2] 自己写的字存在单独一行：旧数据照读，旧版本照样能用
 <!-- dev/design/070-cmd-label -->

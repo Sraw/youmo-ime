@@ -1012,12 +1012,24 @@ class PopupOverridesFragmentTest {
                 st.idle()
                 assertTrue("ticked: it can be typed in", label.isEnabled)
                 assertEquals("nothing moves", at, empty.y())
-                label.setText("拷")
+                label.setText(" 拷\n ")
                 st.idle()
                 assertTrue(
-                    "the card's summary says it",
+                    "the card's summary says it, trimmed",
                     KeyboardHarness.all(window!!.decorView).filterIsInstance<TextView>().any { it.text.toString().endsWith(st.s(R.string.shortcut_summary_label, "", "拷")) },
                 )
+                label.setText("拷")
+                st.idle()
+                fun change(to: KeyCommand) {
+                    KeyboardHarness.all(window!!.decorView).filterIsInstance<TextView>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_change) }.performClick()
+                    st.idle()
+                    (ShadowDialog.getLatestDialog() as AlertDialog).listView.performItemClick(null, KeyCommand.entries.indexOf(to), 0)
+                    st.idle()
+                }
+                change(KeyCommand.Paste)
+                assertEquals("the hint follows the command", st.s(R.string.shortcut_mark_paste), label.hint.toString())
+                assertEquals("the text stays", "拷", label.text.toString())
+                change(KeyCommand.Copy)
                 ok()
             }
             assertEquals(SwipeSlot.Command(KeyCommand.Copy, asText = true, label = "拷"), slots().resolve("full/c", up = false))
@@ -1032,6 +1044,34 @@ class PopupOverridesFragmentTest {
             }
             assertEquals("unticked: no label stored, back at the preset", SwipeSlot.Command(KeyCommand.Copy), slots().resolve("full/c", up = false))
             assertFalse(slots().isSet("full/c"))
+            dialogOf("c").apply {
+                header(R.string.swipe_down).performClick()
+                st.idle()
+                val views = KeyboardHarness.all(window!!.decorView)
+                views.filterIsInstance<android.widget.CheckBox>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_as_text) }.performClick()
+                st.idle()
+                assertEquals("ticked again: empty", "", views.filterIsInstance<android.widget.EditText>().first { it.isShown && it.id == R.id.swipe_slot_label }.text.toString())
+                dismiss()
+                st.idle()
+            }
+        }
+
+        // a label set under Chinese on a stroke English doesn't name: greyed, kept through OK, the key draws the icon
+        @Test
+        @Uat("ST-243")
+        @Config(qualifiers = "en-w393dp-h851dp-port-440dpi")
+        fun aLabelOnACommandThisLanguageDoesNotNameIsGreyedAndKept() {
+            val pie = SwipeSlot.Command(KeyCommand.StrokePie, asText = true, label = "撇")
+            open(SwipeSlots.Default.with("full/c", false, pie))
+            dialogOf("c").apply {
+                header(R.string.swipe_down).performClick()
+                st.idle()
+                val label = KeyboardHarness.all(window!!.decorView).filterIsInstance<android.widget.EditText>().first { it.isShown && it.id == R.id.swipe_slot_label }
+                assertFalse("greyed", label.isEnabled)
+                assertEquals("撇", label.text.toString())
+                ok()
+            }
+            assertEquals(pie, SwipeSlots.parse(AppPrefs.getInstance().internal.keySwipes.getValue()).resolve("full/c", up = false))
         }
 
         @Test

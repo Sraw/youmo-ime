@@ -1518,17 +1518,21 @@ def dialog_ok(d):
 
 @case("ST-243", base="B0-设置", mutates=True, visual=True)
 def st243(d):
-    slots_page(d)
-    key_dialog(d, "c")
-    dialog_card(d, "下滑")
-    s = d.screen()
-    box = s.find(text="显示成文字")
-    if not box:
-        dialog_scroll(d)
+    def c_down():
+        key_dialog(d, "c")
+        dialog_card(d, "下滑")
         s = d.screen()
         box = s.find(text="显示成文字")
-    if not box:
-        raise Blocked("c 的下滑卡片里没有「显示成文字」")
+        if not box:
+            dialog_scroll(d)
+            s = d.screen()
+            box = s.find(text="显示成文字")
+        if not box:
+            raise Blocked("c 的下滑卡片里没有「显示成文字」")
+        return s, box
+
+    slots_page(d)
+    s, box = c_down()
     field = s.find(rid="swipe_slot_label")
     check(field is not None, "显示成文字下面没有键上显示")
     check(not field.enabled, "没勾显示成文字，键上显示却能写")
@@ -1548,7 +1552,18 @@ def st243(d):
     d.shot("app", "勾上、写了「拷」：这一行亮了，「空」「文字」没挪")
     dialog_ok(d)
     d.shot("app", "页面上 c 的下滑画「拷」")
-    return "卡片两张、页面一张，看图"
+    s, box = c_down()
+    check(box.checked and s.find(rid="swipe_slot_label").text == "拷", "再打开时没勾着或字不是「拷」")
+    d.tap(box.c, 0.6)
+    dialog_ok(d)
+    d.shot("app", "去勾确定后：页面上 c 的下滑回到复制的图标，c 没有框（不算改过）")
+    s, box = c_down()
+    check(not box.checked, "去勾确定后再打开还勾着")
+    d.tap(box.c, 0.6)
+    field = d.screen().find(rid="swipe_slot_label")
+    check(field.enabled and field.text == "", f"再勾上时键上显示不是空的：「{field.text}」")
+    d.tap(d.screen().find(text="取消").c, 1)
+    return "卡片两张、页面两张，看图；英文界面那半只在 JVM 上"
 
 
 @case("ST-97", base="B0-设置", mutates=True, visual=True)
