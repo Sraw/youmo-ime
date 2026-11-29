@@ -20,6 +20,10 @@ def set01(d):
     d.sh(f"am start -W -n {PKG}/org.fcitx.fcitx5.android.ui.main.MainActivity")
     time.sleep(1.5)
     s = d.screen()
+    t0 = s.texts()
+    check("欢迎使用幽默输入法" in t0 and s.find(text="开始"), f"引导第一页是 {t0[:8]}")
+    d.tap(s.find(text="开始").c, 1.0)
+    s = d.screen()
     t1 = s.texts()
     check(any("启用输入法" in t for t in t1), f"向导第一步是 {t1[:8]}")
     # formerly PR-29: the restore offer is a line under step 1, not a dialog, and opens the file picker
@@ -36,7 +40,7 @@ def set01(d):
     s = d.screen()
     t1 = s.texts()
     check(any("启用输入法" in t for t in t1), f"从文件选择器返回后是 {t1[:8]}")
-    btn = next((n for n in s.app() if n.cls == "Button"), None)
+    btn = next((n for n in s.app() if n.cls == "Button" and n.text == "启用输入法"), None)
     if not btn:
         raise Blocked(f"向导第一步没有按钮：{t1[:8]}")
     d.tap(btn.c, 2.0)
@@ -70,11 +74,14 @@ def set01(d):
     if not pick:
         raise Blocked(f"选择输入法里没有幽默输入法：{s.texts(where='all')[:10]}")
     d.tap(pick[-1].c, 2.0)
-    done = next((n for n in d.screen().app() if n.text == "完成" and n.cls == "Button"), None)
-    if done:
-        d.tap(done.c, 1.5)
+    # the rest of the guide skipped: no packs yet, the input methods kept, the feature pages
+    d.step("跳过引导的其余几页")
+    for title, skip in (("选择输入法", "下一步"), ("导入文字包", "跳过"), ("选中文输入法", "跳过"), (None, "跳过介绍")):
+        s = d.wait(lambda x: x if x.find(text=skip) and (title is None or x.find(contains=title)) else None,
+                   timeout=15, what=f"{title or '功能介绍'}的「{skip}」")
+        d.tap(next(n for n in s.app() if n.text == skip).c, 1.2)
     s = d.screen()
-    check(d.at_home(s), f"两步完成后是 {s.texts()[:8]}")
+    check(d.at_home(s), f"跳过介绍后是 {s.texts()[:8]}")
     cur = d.sh("settings get secure default_input_method").strip()
     check(cur == IME, f"系统当前输入法是 {cur}")
     d.open_page("text")
@@ -90,7 +97,7 @@ def set01(d):
         time.sleep(1.0)
     lab = d.im_label()
     check("拼音" in lab, f"空格键上是「{lab}」")
-    return "向导两步，完成后是设置首页；键盘先提示导入文字包，导入后是幽默输入法（拼音）"
+    return "引导的启用、选为默认两步，其余跳过后是设置首页；键盘先提示导入文字包，导入后是幽默输入法（拼音）"
 
 
 @case("SET-09", base="B0", mutates=True)
