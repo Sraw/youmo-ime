@@ -201,4 +201,22 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertFalse(texts().toString(), "我的 17 键" in texts())
         assertNull((ShadowDialog.getLatestDialog() as? AlertDialog)?.takeIf { it.isShowing })
     }
+
+    // 乱序17's keys are its own (luan17/d, U among D's): without its tab nothing could edit them; none under another scheme
+    @Test
+    @Uat("SP-76")
+    fun luan17HasATabOfItsOwnKeysWhileItsSchemeIsChosen() {
+        openPage()
+        val name = st.s(R.string.shuangpin_luan17)
+        assertFalse(texts().toString(), name in texts())
+        EngineState.shuangpinScheme = ShuangpinScheme.LUAN17
+        st.recreate()
+        clickName(name)
+        val d = dialogOf("D")
+        val items = KeyboardHarness.all(d.window!!.decorView).mapNotNull { it.contentDescription?.toString() }.toList()
+        assertTrue(items.toString(), listOf("+", "D", "ð", "U").all { it in items })
+        d.dismiss()
+        st.idle()
+        assertEquals(listOf("+", "D", "ð", "U"), KeyCaps.resolver(st.activity, "luan17")!!.edit(KeyId("luan17/d")).items)
+    }
 }

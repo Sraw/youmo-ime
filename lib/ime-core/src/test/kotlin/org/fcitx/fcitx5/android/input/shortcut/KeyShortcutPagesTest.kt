@@ -65,6 +65,16 @@ class KeyShortcutPagesTest {
         assertEquals("WE", page.rows[0].single { it.name == "g18/we" }.label)
     }
 
+    // 乱序17's own keys, each by its label's first line: without it the tab read HP, a ia ua
+    @Test
+    fun luan17sTabIsItsOwnKeysByTheirInitials() {
+        val layout = LayoutReader.layout(SceneData.read("luan17.xml")).let { it as? Parsed.Ok ?: error(it.toString()) }.value
+        val bottom = (LayoutReader.fragment(SceneData.read("grouped-bottom.xml")) as Parsed.Ok).value
+        val page = KeyShortcutPages.of("luan17", "乱序17", layout, mapOf("grouped-bottom" to bottom))
+        assertEquals(listOf("HP", "Sh", "Zh", "B", "X", "MS"), page.rows[0].map { it.label })
+        assertEquals("hszbxmldywjncqgft".map { "luan17/$it" }, page.names)
+    }
+
     @Test
     fun zhuyinKeysAreNamedByTheirQwertyKey() {
         val first = KeyShortcutPages.ZhuyinFull.rows.map { it.first() }
