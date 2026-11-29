@@ -1441,3 +1441,24 @@
 - **预期**：恢复后 c 仍画「复制」；0.6.3 上 c 画复制的图标，下滑照样复制，没有崩溃、没有别的键变样。
 - **JVM**：ime-core `SwipeSlotsTest.aCommandDrawnAsTextIsStoredOnALineOfItsOwn`（命令那一行和 0.6.3 写的一样，记号单占一行且不以 .up/.down 结尾，去掉记号行读出的是同一个命令；`key_swipes` 和别的设置一样随备份走）、`SwipeSlotsTest.theMarkOfAnythingButACommandIsDropped`；设备上 0.6.3 那半发版时手动。
 
+### ST-243 [P1] 「显示成文字」下面的「显示为」：提示是短名，勾上才能写，不挪位置
+<!-- dev/design/070-cmd-label -->
+- **前提**：B0-设置，**按键 → 按键字符和快捷键**。
+- **操作**：点 c，展开 **下滑**（快捷键：复制）；看 **显示成文字** 下面那一行；勾上 **显示成文字**，在 **显示为** 里写「拷」，看收起的卡片标题；确定，看页面上的 c；再点 c，取消勾选，确定。
+- **预期**：**显示为** 一直在 **显示成文字** 下面，框里灰色提示是「复制」；没勾时整行是灰的、点不进去，勾上后能写；勾上、写字时「空」「文字」不挪位置。卡片标题写「快捷键：复制（显示为「拷」）」（前后的空格、换行不显示）；点 **换** 改成别的命令时字留着、提示跟着变。确定后页面上 c 的下滑画「拷」。取消勾选确定后 c 回到图标、不算改过，再勾上时框是空的。换成英文界面、命令选笔画时这一行也是灰的，在中文界面写过的别名留着、确定也不丢，键上画笔画的图标。读屏摸到框时念「显示为」。
+- **JVM**：`PopupOverridesFragmentTest$Cards.aCommandDrawnAsTextTakesTheUsersOwnLabel`（换命令、去勾再勾也在这里）、`$Cards.aLabelOnACommandThisLanguageDoesNotNameIsGreyedAndKept`，ime-core `KeyResolverTest.aUsersAliasIsDrawnAsAName`（英文不给笔画起名时画图标）；设备上 `uat.py run ST-243` 截卡片、页面，去勾确定、再勾看框空，英文界面那半只在 JVM 上。
+
+### ST-244 [P2] 别名存在单独一行：旧数据照读，旧版本照样能用
+<!-- dev/design/070-cmd-label -->
+- **前提**：B0-设置；c 的下滑勾了 **显示成文字**、**显示为** 写「拷」；m 的下滑是文字「我的邮箱是 s@x.y」、**显示为** 写「邮箱」；做一份备份。
+- **操作**：重置后从备份恢复，看 c、m；单键翻转 c、m，**翻转上下滑**；再装只认「显示成文字」的 0.7.0 测试包 2 和 0.6.3，分别恢复同一份备份看 c、m。
+- **预期**：恢复后 c 仍画「拷」、m 画「邮箱」；翻转后别名跟着换边。测试包 2 上 c 画「复制」，0.6.3 上画复制的图标；两个版本上 m 都画「我的…」、下滑打出整段文字；没有崩溃、没有别的键变样。没写过别名的旧设置升级后照旧。
+- **JVM**：ime-core `SwipeSlotsTest.aCommandsOwnLabelIsALineOfItsOwnThatOlderBuildsSkip`（别名单占一行 `full/c.up.label`、转义，去掉这一行读出的是显示成文字的命令，再去掉 `.look` 是原来的命令，没有 `.label` 的旧数据照读）、`SwipeSlotsTest.aTextsLabelIsALineOfItsOwnThatOlderBuildsSkip`、`SwipeSlotsTest.aLabelOfACommandNotAsTextOrOfNeitherOrBlankIsDropped`（长按首选、空的别名丢掉）、`SwipeSlotsTest.theLabelGoesWithItsCommand`；设备上旧版本那半发版时手动。
+
+### ST-245 [P1] 文字的「显示为」：键上画别名，换成命令、空不带过去
+<!-- dev/design/070-cmd-label -->
+- **前提**：B0-设置，**按键 → 按键字符和快捷键**。
+- **操作**：点 m，展开 **下滑**，选 **文字**，写「电子邮件」；看文字框下面那一行；在 **显示为** 里写「邮箱」，看收起的卡片标题；确定，看页面上的 m；再点 m，下滑改选 **命令**，勾 **显示成文字**，看 **显示为**，确定，看 m。
+- **预期**：选 **文字** 后文字框下面出 **显示为** 一行（「空」「文字」不挪），提示是现在键上画的「电子…」；卡片标题写「文字：电子邮件（显示为「邮箱」）」；确定后页面上 m 的下滑画「邮箱」。改选命令后文字的那行收起，命令的 **显示为** 是空的，确定后 m 画命令的短名，不画「邮箱」。读屏摸到框时念「显示为」。
+- **JVM**：`PopupOverridesFragmentTest$Cards.aTextsAliasStaysWithTheTextAlone`；设备上 `uat.py run ST-245` 截卡片、页面看。
+

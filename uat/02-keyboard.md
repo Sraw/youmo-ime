@@ -823,3 +823,10 @@
 - **操作**：回测试页看 2。
 - **预期**：2 上画「复制」，没有复制的图标。
 - **JVM**：`CommandTextMarksUatTest.theNineKeysDrawTheNameToo`；设备上的样子见 KB-119。
+
+### KB-141 [P1] 别名（显示为）像自带短名一样画：命令的、文字的
+<!-- dev/design/070-cmd-label -->
+- **前提**：B0；**按键字符和快捷键** 里 c 的 **下滑**（复制）勾 **显示成文字**，**显示为** 写「Copy」；x 的下滑（剪切）勾上、写「剪下来」；v 的下滑（粘贴）勾上、写「打开剪贴板」；m 的下滑选 **文字**，写「电子邮件」，**显示为** 写「邮箱」；z 的下滑（撤销）勾上、不写。
+- **操作**：回测试页看 c、x、v、m、z；按住 c 往下滑过阈值别松手看气泡，松手；按住 m 往下滑看气泡，松手；开着读屏时摸 c、m。
+- **预期**：c 左上画整个「Copy」，x 画整个「剪下来」（地方不够时压窄一点，不截），v 画「打开…」（太长：前两个字加「…」），m 画「邮箱」（不是「电子…」），z 画自带的「撤销」；都没有图标；颜色、字体和快捷键一样，不和字母、右上的小字叠。滑 c 时气泡写「复制」，下滑照样复制；滑 m 时气泡是整段文字，打出「电子邮件」；读屏念「复制」和整段文字，不念别名。功能键、九键上的别名也照这样画。
+- **JVM**：`CommandTextMarksUatTest.aUsersOwnLabelIsDrawnOnEveryBoard`（全键盘 c、x、v、m，退格的清除，九键 2）；ime-core `KeyResolverTest.aUsersAliasIsDrawnAsAName`（整个画、放不下时前两个字加「…」再画命令图标或文字的两条横线、空白折成一个空格、不换变量、没写时画短名）；keyboard-scene `CommandTextMarksTest.aUsersAliasIsDrawnAsANameThenCutThenItsSign`（三个字画全，太长的截成两个字加「…」，窄键盘上画命令自己的图标或文字的两条横线）；设备上 `uat.py run KB-141` 截键盘和两个气泡看。

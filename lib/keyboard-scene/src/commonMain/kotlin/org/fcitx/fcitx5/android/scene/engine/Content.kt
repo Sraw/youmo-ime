@@ -288,7 +288,7 @@ class Content(
     }
 
     private fun stepped(s: MarkContent.Text, from: Int, room: Double, cell: Box, looks: Looks): MarkContent {
-        val named = s.sign != MarkContent.Text.SIGN
+        val named = s.named
         if (room == Double.POSITIVE_INFINITY && !named) return rung(s, from, looks)
         fun short(r: MarkContent) = textWidth(r, cell, looks) > room || named && squeezedPast(r, cell, looks)
         var steps = from
@@ -296,7 +296,7 @@ class Content(
         return rung(s, steps, looks)
     }
 
-    // a command's name squeezed narrower than this no longer reads: its icon says it better
+    // a name squeezed narrower than this no longer reads: its shorter form or icon says it better
     private fun squeezedPast(mark: MarkContent, cell: Box, looks: Looks): Boolean = mark is MarkContent.Text &&
         measure(mark.text, looks.shortcut, looks.shortcut.weight, SHORTCUT_TEXT_DP * textScale * d).box.width * LEAST_NAME_SQUEEZE >
         SHORTCUT_TEXT_SHARE * cell.width

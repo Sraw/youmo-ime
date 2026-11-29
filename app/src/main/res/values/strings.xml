@@ -1387,6 +1387,8 @@
     <string name="shortcut_mark_stroke_z"></string>
     <string name="shortcut_as_text">Draw as text</string>
     <string name="shortcut_summary_as_text">%1$s (as text)</string>
+    <string name="shortcut_label">Shown as</string>
+    <string name="shortcut_summary_label">%1$s (shown as “%2$s”)</string>
     <string name="field_cleared">Cleared</string>
     <string name="nothing_to_restore">Nothing to restore</string>
     <string name="nothing_to_copy">Nothing to copy</string>

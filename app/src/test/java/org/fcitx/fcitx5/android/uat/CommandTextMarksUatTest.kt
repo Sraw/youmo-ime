@@ -117,4 +117,51 @@ class CommandTextMarksUatTest {
             assertFalse("2: $d", "content-copy" in d)
         }
     }
+
+    @Test
+    @Uat("KB-141")
+    fun aUsersOwnLabelIsDrawnOnEveryBoard() {
+        val set = SwipeSlots.Default.with("full/c", false, SwipeSlot.Command(KeyCommand.Copy, asText = true, label = "Clip"))
+            .with("full/x", false, SwipeSlot.Command(KeyCommand.Cut, asText = true, label = "剪下来"))
+            .with("full/v", false, SwipeSlot.Command(KeyCommand.Paste, asText = true, label = "粘贴过来的那段文字"))
+            .with("full/m", false, SwipeSlot.Text(MAIL, label = "邮箱"))
+            .with(SwipeSlots.functionKey("backspace"), true, SwipeSlot.Command(KeyCommand.Clear, asText = true, label = "清空"))
+            .with("t9/2", false, SwipeSlot.Command(KeyCommand.Copy, asText = true, label = "CP"))
+        prefs.set(AppPrefs.getInstance().internal.keySwipes, set.serialize())
+        KeyboardHarness().use { h ->
+            h.start()
+            val c = drawn(h.shown("c"))
+            assertTrue("c, a word whole as a name: $c", "Clip" in c && s(R.string.shortcut_mark_copy) !in c && "content-copy" !in c)
+            val x = drawn(h.shown("x"))
+            assertTrue("x, three whole: $x", "剪下来" in x)
+            val v = drawn(h.shown("v"))
+            assertTrue("v, too long: cut to two and 「…」: $v", "粘贴…" in v)
+            val m = drawn(h.shown("m"))
+            assertTrue("m, a text's alias, not its first two: $m", "邮箱" in m && m.none { it.startsWith("s@") })
+            // the alias is the face alone: the screen reader says the letter and its alt, no slot's (KeyNode.a11y), and the bubble the text
+            val canvas = KeyboardHarness.boardCanvas(h.inputView)!!
+            val said = canvas.accessibilityNodeProvider!!
+                .createAccessibilityNodeInfo(canvas.scene!!.keys.indexOfFirst { it.id.equals("m", ignoreCase = true) })!!.contentDescription.toString()
+            assertTrue("m said: $said", "邮箱" !in said && MAIL !in said)
+            val key = h.shown("m")
+            val finger = h.finger(key, h.at(key))
+            for (i in 1..5) finger.move(h.at(key, dy = key.height * 0.3f * i, ms = 16))
+            val bubble = h.popupChoices().map { it.text }.filter { it.isNotEmpty() }
+            finger.up(h.at(key, dy = key.height * 1.5f))
+            h.idle()
+            assertEquals("m's bubble", listOf(MAIL), bubble)
+            val b = drawn(h.keyNamed("backspace") as SceneShownKey)
+            assertTrue("⌫: $b", "清空" in b && "delete-sweep" !in b)
+        }
+        KeyboardHarness(keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS)).use { h ->
+            h.start()
+            val two = drawn(h.keys().filterIsInstance<SceneShownKey>().first { it.label.startsWith("ABC") || it.label == "2" })
+            assertTrue("2: $two", "CP" in two && "content-copy" !in two)
+        }
+    }
+
+    private companion object {
+        // nothing of its alias in it, so what is said can't hold the alias by chance
+        const val MAIL = "s@x.cn"
+    }
 }
