@@ -433,7 +433,7 @@
 - **前提**：B0-双拼；先把 **输入法 → 双拼** 的 **方案** 改成"乱序17"，再在 **按键 → 按键字符和快捷键** 的乱序17 页里把 Q、X 的 **下滑** 设成文字 okay（乱序17 的键有自己的设置，见 KB-142）。
 - **操作**：回测试页换到双拼，看键盘。
 - **预期**：键盘是 3 行、每行 6 个键：HP Sh Zh B X MS / L D Y WZ JK NR / Ch Q G CF T ⌫，每个键上面是声母、下面小字是韵母（HP 下面 a ia ua，Q 下面 零 ian uang），字都在键里、不出键；Q、X 的下滑角标（和别的键的字符角标）不压在两行字上，放不下时缩成图标或让字让开；没有 ⇧ 和分词键；底行和 18 键一样（符 123 ， 空格 。 🌐 ↵）。
-- **JVM**：ime-core `ImKeyboardsTest.luan17IsTypedOnItsOwnKeyboardAloneAndLeavesTheChoiceAsItWas`（键盘就是这块）、keyboard-scene `LabelLinesTest.aLabelsLinesAfterTheFirstSmallerInOneLinesHeight`（标签里的换行画成两行）、`LabelLinesTest.aLabelsLinesGiveWayToTheKeysMarksAsOneLabel`（矮键上的长角标不压字）；设备上跑。
+- **JVM**：ime-core `ImKeyboardsTest.luan17IsTypedOnItsOwnKeyboardAloneAndLeavesTheChoiceAsItWas`（键盘就是这块）、keyboard-scene `LabelLinesTest.aLabelsLinesAfterTheFirstSmallerInOneLinesHeight`（标签里的换行画成两行）、`LabelLinesTest.aLabelsLinesGiveWayToTheKeysMarksAsOneLabel`（矮键上的长角标不压字）、app `PopupOverridesLayoutTabTest.luan17HasATabOfItsOwnKeysWhileItsSchemeIsChosen`（选了乱序17 才有它那页，D 的列表是 `+ D ð U`）、ime-core `KeyShortcutPagesTest.luan17sTabIsItsOwnKeysByTheirInitials`（那页的键按声母叫：HP、Sh…）；设备上跑。
 
 ### SP-77 [P1] 乱序17 打字：一个键两个声母，零声母用 Q
 - **前提**：同 SP-76。
@@ -499,8 +499,8 @@
 
 ### SP-87 [P1] 双拼 18 键、14 键：长按 U / UI 选 U，双拼读法在前，全拼也认
 - **前提**：B0-双拼（小鹤）；**键盘** 先选「18 键」，后选「14 键」。
-- **操作**：两种键盘上各：长按带 U 的键选 U，按小鹤 niu niu niu 的键（nq nq nq 落在的键）打，看候选（截图），点「犇」；清空，选 U 按全拼字母 niuniuniu 落在的键打，看候选。
-- **预期**：选 U 后编码行 `U`；双拼的打法前三个里有「犇」，点了框里是「犇」；全拼的打法也出「犇」。同一串键双拼、全拼读出不同的字时，双拼读出的在前。首选是拆出的字时编码行按全拼显示（`U niu niu niu`）。
+- **操作**：两种键盘上各：长按带 U 的键选 U，按小鹤 niu niu niu 的键（nq nq nq 落在的键）打，看候选（截图），点「犇」；清空，选 U 打 shui shui shui（uv uv uv），看候选（截图）；清空，选 U 按全拼字母 niuniuniu 落在的键打，看候选。
+- **预期**：选 U 后编码行 `U`；双拼的打法前三个里有「犇」，点了框里是「犇」，shuishuishui 有「淼」；全拼的打法也出「犇」。同一串键双拼、全拼读出不同的字时，双拼读出的在前。首选是拆出的字时编码行按全拼显示（`U niu niu niu`）。
 - **JVM**：ime-core `EnginesChaiziAllKeyboardsTest.theKeyListsUOnEachGroupedKeyboardStartsChaiziAndTheKeysFindTheParts`、`KeyedPartsTest.shuangpinReadsEveryCutAndZeroInitialWayFirstThenFullPinyin`、`.aShuangpinReadingComesBeforeAFullPinyinOneOfTheSameKeys`、`GroupedShuangpinSegmenterTest.theChaiziMarkerIsAUAtTheStartAlone`；app `GroupedKeyboardTest.theKeyListsUIsChaiziOfTheKeyboardsSession`；`ChaiziAllKeyboardsUatTest.niuniuniuAndShuishuishuiOnEveryGroupedKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上跑。
 
 ### SP-88 [P1] 双拼九键：长按 8 选 U，靠音节栏筛

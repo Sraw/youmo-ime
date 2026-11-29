@@ -3,7 +3,7 @@
 
 import time
 
-from uat import case, check, choose, first, gear, grouped_keys, keys_at, script
+from uat import case, check, choose, first, gear, grouped_keys, home, keys_at, script
 
 
 @case("SP-30", base="B0-双拼", mutates="learn")
@@ -305,10 +305,11 @@ LUAN17_ROWS = ["h s z b x m", "l d y w j n", "c q g f t"]
 
 @case("SP-76", base="B0-双拼", mutates=True)
 def sp76(d):
-    # 下滑 set on the full keyboard's q and x (乱序17's keys are its keys): their marks beside the two lines, none over them
+    # 下滑 set on 乱序17's own q and x: their marks beside the two lines, none over them
     st = script("14-settings")
-    for k in ("q", "x"):
-        st.slots_page(d)
+    luan17(d)
+    for k in ("Q", "X"):
+        st.slots_tab(d, "乱序17")
         st.key_dialog(d, k)
         ed = st.dialog_text_field(d, "下滑")
         d.tap(ed.c, 0.8)
@@ -316,7 +317,8 @@ def sp76(d):
         d.enter()
         d.hide_keyboard()
         d.tap_text("确定", scroll=False, after=1.0)
-    luan17(d)
+    d.open_page("text")
+    d.switch_im("双拼")
     kb = d.need_keyboard()
     d.shot("kb", "乱序17 的 17 键键盘：HP Sh Zh B X MS / L D Y WZ JK NR / Ch Q G CF T ⌫，键上两行字；"
            "Q、X 的下滑角标不压在两行字上")
@@ -490,7 +492,7 @@ def sp85(d):
     d.tap(d.keys(refresh=True)["shift"], 0.8)
     d.clear()
     check(locked == "U" and locked_row in ("", "双"), f"大写锁定按 u 后框里是「{locked}」，编码行「{locked_row}」")
-    gear(d, "双拼")
+    home(d, "通用输入")
     d.switch("拆字", False)
     d.open_page("text")
     d.switch_im("双拼")
@@ -504,3 +506,81 @@ def sp85(d):
     check(t == "U" and row_u in ("", "双"), f"⇧u 后框里是「{t}」，编码行「{row_u}」")
     check(row == "ni", f"接着 ni 的编码行是「{row}」")
     return f"大写锁定「{locked}」；关掉后框里「{t}」；ni 编码行「{row}」"
+
+
+def chaizi_u(d, key):
+    """[key] (a name of d.keys()) held and its list's U picked: the popup's texts, the preedit after"""
+    texts = script("02-keyboard").hold_pick(d, d.keys(refresh=True)[key], "U")
+    return texts, d.preedit()
+
+
+def chaizi_typed(d, key, niu, shui, note, tap):
+    """U from [key], niu niu niu and shui shui shui each typed by [tap]: their candidates, 犇 picked"""
+    _, u = chaizi_u(d, key)
+    tap(niu)
+    a = d.cands()
+    d.shot("kb", f"{note}：选 U 后打 niu niu niu，前三有「犇」")
+    d.pick("犇")
+    t = d.field_text()
+    d.clear()
+    chaizi_u(d, key)
+    tap(shui)
+    b = d.cands()
+    d.shot("kb", f"{note}：选 U 后打 shui shui shui，前三有「淼」")
+    d.clear()
+    check(u == "U", f"{note} 选 U 后编码行是「{u}」")
+    check("犇" in a[:3] and t == "犇", f"{note} niuniuniu 的候选 {a[:5]}，框里「{t}」")
+    check("淼" in b[:3], f"{note} shuishuishui 的候选 {b[:5]}")
+    return a[:3], b[:3]
+
+
+def xiaohe(d, keyboard):
+    """双拼 at 小鹤 on [keyboard], the field up"""
+    gear(d, "双拼")
+    choose(d, "双拼方案", "小鹤")
+    choose(d, "键盘", keyboard)
+    d.open_page("text")
+    d.switch_im("双拼")
+
+
+@case("SP-87", base="B0-双拼", mutates=True)
+def sp87(d):
+    got = {}
+    for name, key, sp_niu, sp_shui, full_niu in (
+            ("18 键", "u", "bn q bn q bn q", "u v u v u v", "bn io u bn io u bn io u"),
+            ("14 键", "ui", "bn qw bn qw bn qw", "ui cv ui cv ui cv", "bn ui ui bn ui ui bn ui ui")):
+        xiaohe(d, name)
+        got[name] = chaizi_typed(d, key, sp_niu, sp_shui, f"小鹤 {name}", lambda g: grouped_keys(d, g))
+        chaizi_u(d, key)
+        grouped_keys(d, full_niu)
+        full, row = d.cands(), d.preedit()
+        d.shot("kb", f"小鹤 {name}：选 U 后按全拼 niuniuniu 的键打，也出「犇」")
+        d.clear()
+        check("犇" in full[:3] and row == "U niu niu niu", f"{name} 全拼打法：编码行「{row}」，候选 {full[:5]}")
+    return str(got)
+
+
+@case("SP-88", base="B0-双拼", mutates=True)
+def sp88(d):
+    xiaohe(d, "九键")
+    t9 = script("03-t9").t9
+    return str(chaizi_typed(d, "8", "676767", "888888", "小鹤九键", lambda digits: t9(d, digits)))
+
+
+@case("SP-89", base="B0-双拼", mutates=True)
+def sp89(d):
+    luan17(d)
+    texts, _ = chaizi_u(d, "d")
+    d.clear()
+
+    def tap(keys):
+        k = d.keys(refresh=True)
+        d.taps([k[c] for c in keys], gap=0.35, after=0.6)
+
+    got = chaizi_typed(d, "d", "nfnfnf", "scscsc", "乱序17 长按 D", tap)
+    xiaohe(d, "全键盘")
+    full = script("02-keyboard").hold_pick(d, d.keys(refresh=True)["d"], "D", shot="小鹤全键盘长按 d：+ D ð，没有 U")
+    d.clear()
+    check(all(t in texts for t in ("+", "D", "ð", "U")), f"乱序17 长按 D 的弹出 {texts[-12:]}")
+    check("U" not in full[-12:] and "ð" in full, f"全键盘长按 d 的弹出 {full[-12:]}")
+    return f"乱序17 D 弹出有 + D ð U；{got}；全键盘 d 没有 U"
