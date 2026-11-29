@@ -10,6 +10,7 @@ import android.widget.Button
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
+import androidx.preference.TwoStatePreference
 import kotlinx.coroutines.CompletableDeferred
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -67,8 +68,6 @@ class VoiceSettingsFragmentTest {
     @After
     fun close() {
         st.close()
-        VoiceFeature.funLoadsForTest = null
-        VoiceFeature.lastFunLoads = null
         PackImports.reset()
         TestShelves.use()
     }
@@ -293,6 +292,19 @@ class VoiceSettingsFragmentTest {
         assertEquals(greyed(false), enabled())
         again.complete(Unit)
         until("done", { PackImports.running.value }, step = st::idle) { PackImports.running.value == null }
+    }
+
+    @Test
+    fun theAskSwitchWritesItsSettingAndShowsItOnReturn() {
+        val ask = AppPrefs.getInstance().internal.voiceAskRemember
+        prefs.set(ask, true)
+        st.open(SettingsRoute.Voice)
+        fun switch() = st.pref(R.string.learning_voice_ask) as TwoStatePreference
+        assertTrue(switch().isChecked)
+        switch().performClick()
+        assertFalse(ask.getValue())
+        st.leaveAndReturn { ask.setValue(true) }
+        assertTrue(switch().isChecked)
     }
 
     @Test

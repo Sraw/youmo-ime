@@ -141,11 +141,10 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
         }
     }
 
-    // after a talk the enhanced pack's estimate may have changed; the long press or the bar set elsewhere meanwhile
+    // the collector redraws the rest each start; this switch, not bound to its key, is read again as it may be set elsewhere
     override fun onResume() {
         super.onResume()
         asks.isChecked = voiceAsk.getValue()
-        refresh()
     }
 
     // a status of a pack being imported is the one before it: the page changes once PackStore says it is in
@@ -247,18 +246,6 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
             Reason.DAMAGED -> R.string.voice_card_damaged
             Reason.NEEDS_APP -> R.string.voice_card_needs_app
             Reason.ENHANCED_UNLOADABLE -> R.string.voice_card_fun_unloadable
-        }
-
-        /** The home page's row: what the page holds while voice runs, else why it does not. */
-        fun homeLine(context: Context, availability: VoiceAvailability): String = when (availability) {
-            is VoiceAvailability.Usable -> context.getString(if (availability.enhanced) R.string.home_voice_enhanced else R.string.home_voice_basic)
-            is VoiceAvailability.Unusable -> when (availability.reason) {
-                Reason.MISSING -> context.getString(R.string.home_voice_missing)
-                Reason.NEEDS_UPDATE -> context.getString(R.string.home_voice_needs_update, availability.version)
-                Reason.DAMAGED -> context.getString(R.string.home_voice_damaged)
-                Reason.NEEDS_APP -> context.getString(R.string.home_voice_needs_app, availability.version)
-                Reason.ENHANCED_UNLOADABLE -> context.getString(R.string.home_voice_fun_unloadable)
-            }
         }
     }
 }
