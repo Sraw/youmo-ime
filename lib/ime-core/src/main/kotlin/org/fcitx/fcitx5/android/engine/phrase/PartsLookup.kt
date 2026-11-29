@@ -17,4 +17,13 @@ fun interface PartsLookup {
 
     /** The syllables [letters] are shown as when only their full-pinyin reading finds parts; null to show them as read. */
     fun spelling(letters: String): List<String>? = null
+
+    /** What of the input after [key] is looked up: letters, and 微软's `;`. */
+    fun read(typed: String): String = typed.filter { it in 'a'..'z' || it == ';' }
+
+    /** [spelling] for [typed] when [text] is offered first, each syllable with where it ends in [typed]. */
+    fun spelt(typed: String, text: String): List<Pair<String, Int>>? {
+        var at = 0
+        return spelling(typed)?.map { s -> s to (at + s.length).also { at = it } }
+    }
 }

@@ -227,4 +227,11 @@ class GroupedShuangpinSegmenterTest {
             }
         }
     }
+
+    @Test
+    fun theChaiziMarkerIsAUAtTheStartAlone() {
+        val s = GroupedShuangpinSegmenter(ZIRANMA, G18)
+        assertEquals(mapOf(Kind.SYLLABLE to setOf("U")), s.read(NineKeyLetters.CHAIZI + codes("nq", G18)))
+        assertFalse("U" in s.read("U" + codes("nq", G18)).values.flatten())
+    }
 }

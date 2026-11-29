@@ -56,7 +56,7 @@ class EnginesWarmUpTest : EnginesFixture() {
         assertEquals(
             listOf(
                 listOf(WarmUp.PINYIN_WORDS, WarmUp.LATIN_KEYS, WarmUp.CHAR_SYLLABLES, WarmUp.EMOJI),
-                listOf(WarmUp.PINYIN_WORDS, WarmUp.LATIN_KEYS, WarmUp.CHAR_SYLLABLES, WarmUp.CHAIZI, WarmUp.CHAR_READINGS),
+                listOf(WarmUp.PINYIN_WORDS, WarmUp.LATIN_KEYS, WarmUp.CHAR_SYLLABLES, WarmUp.CHAIZI, WarmUp.CHAIZI_KEYS, WarmUp.CHAR_READINGS),
             ),
             handed(),
         )
@@ -81,6 +81,37 @@ class EnginesWarmUpTest : EnginesFixture() {
         val off = Engines(::load, null, warmUps = warmUps).apply { settings = EngineSettings(latinWords = false) }
         off.context(InputMethodCatalog.T9, "")
         assertFalse(WarmUp.LATIN_KEYS in handed().single())
+    }
+
+    /** 拆字's tables of every grouped keyboard the input method types, before the first U: the nine keys by the user's letters; 乱序17 none. */
+    @Test
+    fun chaizisKeyedTablesAreBuiltForTheKeyboardsAFieldMayType() {
+        val own = listOf("abcd", "efgh", "ijkl", "mnop", "qrst", "uvwx", "yz")
+        val nine = NineKeyLetters.of(listOf("abc", "def", "ghi", "jkl", "mno", "pqrs", "tuvz", "wxy"))
+        val engines = Engines(::load, null, warmUps = warmUps).apply { settings = EngineSettings(nineKeys = nine, ownKeys = own) }
+        engines.context(InputMethodCatalog.PINYIN, "")
+        assertTrue(WarmUp.CHAIZI_KEYS in handed().single())
+        later.forEach { it.run() }
+        val assets = engines.assets
+        for (keys in listOf(nine, NineKeyLetters.G14, NineKeyLetters.G18, checkNotNull(NineKeyLetters.ownOf(own)))) assertTrue(keys.tag(), assets.keyedPartsBuilt(keys, null))
+        assertFalse(assets.keyedPartsBuilt(NineKeyLetters.STANDARD, null))
+        // the nine keys' Latin words by the user's letters too, in a full pinyin field
+        assertTrue(assets.latinWords.keyTrieBuilt(nine))
+        later.clear()
+        val sp = Engines(::load, null, warmUps = warmUps)
+        sp.context(InputMethodCatalog.SHUANGPIN, "")
+        later.forEach { it.run() }
+        val scheme = sp.settings.scheme
+        for (keys in listOf(NineKeyLetters.G18, NineKeyLetters.G14, NineKeyLetters.NINE_SP)) assertTrue(keys.tag(), sp.assets.keyedPartsBuilt(keys, scheme))
+        later.clear()
+        val luan = Engines(::load, null, warmUps = warmUps).apply { settings = EngineSettings(shuangpin = EngineSettings.LUAN17) }
+        luan.context(InputMethodCatalog.SHUANGPIN, "")
+        assertFalse(WarmUp.CHAIZI_KEYS in handed().single())
+        // off: none
+        later.clear()
+        val off = Engines(::load, null, warmUps = warmUps).apply { settings = EngineSettings(chaizi = false) }
+        off.context(InputMethodCatalog.PINYIN, "")
+        assertFalse(WarmUp.CHAIZI_KEYS in handed().single())
     }
 
     /** 双拼's 18, 14 and nine keys' tries found before the first key. */

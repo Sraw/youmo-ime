@@ -23,8 +23,10 @@ class ShuangpinParts(private val scheme: ShuangpinScheme, private val base: Part
 
     override fun of(letters: String): List<Pair<String, String>> {
         val found = LinkedHashMap<String, Pair<String, String>>()
-        val spelt = readingsOnce(letters) + listOfNotNull(letters.takeIf { asPinyin(it) })
-        for (pinyin in spelt.distinct()) base.of(pinyin).forEach { found.putIfAbsent(it.first, it) }
+        // a key of two initials (乱序17) reads several spellings: each one's commonest before any one's rarer
+        val read = readingsOnce(letters).map(base::of)
+        for (place in 0 until (read.maxOfOrNull { it.size } ?: 0)) for (r in read) r.getOrNull(place)?.let { found.putIfAbsent(it.first, it) }
+        if (asPinyin(letters)) base.of(letters).forEach { found.putIfAbsent(it.first, it) }
         return found.values.toList()
     }
 

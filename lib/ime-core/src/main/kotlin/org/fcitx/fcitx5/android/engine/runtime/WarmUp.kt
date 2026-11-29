@@ -29,6 +29,7 @@ internal class WarmUp(val steps: List<Step>, private val quiet: Boolean) : Runna
         const val CHAR_SYLLABLES = "characters' readings for 联想"
         const val EMOJI = "emoji"
         const val CHAIZI = "characters by their parts"
+        const val CHAIZI_KEYS = "characters by their parts' keys"
         const val CHAR_READINGS = "characters' readings for 笔画查字"
         const val STROKES = "笔画's characters and words"
         const val ENGLISH = "English's keys and word index"

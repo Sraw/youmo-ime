@@ -202,6 +202,7 @@ internal class KeyboardPair(
 
         /** Null for none. */
         fun pinyinKeyed(c: Int): String? = when {
+            c in Keyboard.CHAIZI_U -> Keyboard.chaiziSession(c).takeIf { pinyinsChaizi(c) }
             c in Keyboard.TAPS -> InputMethodCatalog.PINYIN_KEYS
             c in Keyboard.PINYIN_18 || c in Keyboard.TAPS_18 -> InputMethodCatalog.PINYIN_KEYS18
             c in Keyboard.PLACES || c in NineKeyLetters.CUSTOM_BLOCK -> InputMethodCatalog.PINYIN_KEYS_OWN
@@ -214,6 +215,7 @@ internal class KeyboardPair(
 
         /** Null for none. */
         fun shuangpinKeyed(c: Int): String? = when {
+            c in Keyboard.CHAIZI_U -> Keyboard.chaiziSession(c).takeUnless { pinyinsChaizi(c) }
             c in Keyboard.SHUANGPIN_14 -> InputMethodCatalog.SHUANGPIN_KEYS14
             else -> when (NineKeyLetters.ofCode(c)) {
                 NineKeyLetters.G18 -> InputMethodCatalog.SHUANGPIN_KEYS18
@@ -221,6 +223,11 @@ internal class KeyboardPair(
                 else -> null
             }
         }
+
+        /** Whether [CHAIZI_U][Keyboard.CHAIZI_U] code [c] is one of full pinyin's sessions, not 双拼's. */
+        fun pinyinsChaizi(c: Int): Boolean = Keyboard.chaiziSession(c) !in SHUANGPIN_KEYED
+
+        private val SHUANGPIN_KEYED = setOf(InputMethodCatalog.SHUANGPIN_KEYS18, InputMethodCatalog.SHUANGPIN_KEYS14, InputMethodCatalog.SHUANGPIN_NINE)
 
         fun lettersOf(name: String) = when (name) {
             InputMethodCatalog.SHUANGPIN_KEYS18 -> NineKeyLetters.G18

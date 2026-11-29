@@ -229,4 +229,14 @@ class T9SegmenterTest {
         assertEquals("ub", g14.asTyped(g14("ui bn")))
         assertEquals("744h", segmenter.asTyped("744H"))
     }
+
+    // 拆字's marker starts the input as one U, the keys after it read as ever; a U typed as itself is the letter
+    @Test
+    fun theChaiziMarkerIsAUAtTheStartAlone() {
+        val g = segmenter.segment(NineKeyLetters.CHAIZI + "648")
+        assertEquals(setOf("U"), g.edges(0).flatMap { e -> (0 until g.matches(e).size).map { Syllables.spelling(g.matches(e).syllable(it)) } }.toSet())
+        assertTrue("niu" in g.read(1, 4))
+        assertFalse("U" in segmenter.segment("U48").read(0, 1))
+        assertFalse("U" in segmenter.segment("6" + NineKeyLetters.CHAIZI).read(1, 2))
+    }
 }

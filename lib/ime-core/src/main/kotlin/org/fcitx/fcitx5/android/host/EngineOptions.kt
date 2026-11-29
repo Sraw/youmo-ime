@@ -67,7 +67,6 @@ class EngineOptions {
     private val candidateReading = Option(EngineSettings.CANDIDATE_READING, Names(ReadingStyle.entries.map { it.key }), ReadingStyle.OFF.key)
     private val strokeSingles = Option(EngineSettings.STROKE_SINGLES, Number(StrokeFilter.SINGLES_RANGE), StrokeFilter.SINGLES.toString())
     private val shuangpinKeysShown = Option(EngineSettings.SHUANGPIN_KEYS_SHOWN, Flag, FALSE)
-    private val shuangpinChaizi = Option(EngineSettings.SHUANGPIN_CHAIZI, Flag, TRUE)
     private val fuzzy = Group(
         EngineSettings.FUZZY,
         listOf(Option(EngineSettings.TYPOS, Flag, TRUE)) + FUZZY_KEYS.map { Option(it, Flag, FALSE) },
@@ -92,7 +91,7 @@ class EngineOptions {
     /** In order; the two `ExternalOption`s are never saved. */
     private val entries: List<Any> = listOf(
         shuangpin, pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, fuzzy, englishSuggest, candidateReading,
-        strokeSingles, shuangpinKeysShown, shuangpinChaizi,
+        strokeSingles, shuangpinKeysShown,
     ) + tables.values
 
     private val values = HashMap<String, String>()
@@ -189,7 +188,6 @@ class EngineOptions {
         return EngineSettings(
             shuangpin = values.getValue(shuangpin.key),
             shuangpinKeysShown = flag(shuangpinKeysShown.key),
-            shuangpinChaizi = flag(shuangpinChaizi.key),
             fuzzy = Fuzzy.entries.filterTo(HashSet()) { values["${fuzzy.key}/${it.name}"] == TRUE },
             typos = flag("${fuzzy.key}/${EngineSettings.TYPOS}"),
             prediction = flag(prediction.key),
@@ -259,7 +257,7 @@ class EngineOptions {
     // EnginePinyinPage and the others
     private fun pageOf(im: String): List<Any>? = when (im) {
         InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, candidateReading, strokeSingles, fuzzy)
-        InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, modelLevel, shuangpinKeysShown, shuangpinChaizi, fuzzy)
+        InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, modelLevel, shuangpinKeysShown, fuzzy)
         InputMethodCatalog.ENGLISH -> listOf(englishSuggest)
         in tables -> listOf(pageSize, prediction, spacePicks, emoji, modelLevel)
         else -> null
