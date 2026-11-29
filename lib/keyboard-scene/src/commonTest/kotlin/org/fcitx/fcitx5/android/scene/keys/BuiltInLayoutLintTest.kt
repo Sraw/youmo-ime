@@ -98,8 +98,8 @@ class BuiltInLayoutLintTest {
     private companion object {
         val ADDRESS = setOf("slash", "at", "dot", "domain")
 
-        // full, 九键, 14 and 18 键, 注音九键 and 大千, the number pad's digits, the function keys
-        val FORMS = setOf("full", "t9", "g14", "g18", "zy9", "zyfull", "num", KeyId.FUNCTION)
+        // full, 乱序17, 九键, 14 and 18 键, 注音九键 and 大千, the number pad's digits, the function keys
+        val FORMS = setOf("full", "luan17", "t9", "g14", "g18", "zy9", "zyfull", "num", KeyId.FUNCTION)
 
         // the keys out of the keys' model, with the reason each is: a panel's own way about (back,
         // lock, search, the emoji and emoticon tabs, the candidates' pages), 手写's 注 (its long press a menu), a table's

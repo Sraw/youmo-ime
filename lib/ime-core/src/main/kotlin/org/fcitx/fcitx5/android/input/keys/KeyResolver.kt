@@ -153,7 +153,7 @@ class KeyResolver(
         val shown = first?.let { DefaultMarks.shown(it, state.punctuation) }?.takeIf { it.isNotEmpty() }
         val swipe = KeySwipe.Key(SwipeSlots.typesAChar(id.name), slots.resolve(id.name, true), slots.resolve(id.name, false), hasFirst = first != null)
         // looking up roots, the corner is the letter the roots are of
-        val letterCorner = roots != null || state.letterCorners && id.form == FULL && id.key.singleOrNull()?.isLetter() == true
+        val letterCorner = roots != null || state.letterCorners && (id.form == FULL || id.form == LUAN17) && id.key.singleOrNull()?.isLetter() == true
         val corner = if (letterCorner) id.key else shown?.takeUnless { firstHidden(id) }
         val firstMark = corner?.let(SceneMarks::symbol) ?: MarkContent.Empty
         val firstTemplate = first?.let { m.templates.getOrNull(items.indexOf(it)) }
@@ -279,5 +279,6 @@ class KeyResolver(
 
     private companion object {
         const val FULL = "full"
+        const val LUAN17 = "luan17"
     }
 }

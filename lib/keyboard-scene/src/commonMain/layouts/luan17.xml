@@ -1,34 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   乱序17（新17键乱序双拼，右删版；TextKeyboard：TextLuan17），只给双拼方案「乱序17」用（ImKeyboards.ownKeyboard），板 luan17。
-  3 行 × 6 键，第 3 行最后是 ⌫；每个键发一个字母（同全键盘，引擎按全键盘双拼读），键名用全键盘的（shortcut="full/h"）。
+  3 行 × 6 键，第 3 行最后是 ⌫；每个键发一个字母（同全键盘，引擎按全键盘双拼读），键名用全键盘的（shortcut="luan17/h"）。
   键面两行：上面是这个键的声母（HP：h 和 p），下面小字是它的韵母（Content 把标签里的换行画成几行，第一行照字号）。
   读屏念键发的字母（a11y）。零声母由 Q 引导（Q 的「零」）。不滑行、没有分词键；底行同 14/18 键。
 -->
 <keyboard xmlns="https://youmo-ime/layout/1" id="luan17" name="乱序17" family="letters" columns="100">
   <defaults kind="letter" text-size="20" width="fill"/>
   <row>
-    <key id="h" label="HP&#10;a ia ua" send="h" a11y="h" shortcut="full/h"/>
-    <key id="s" label="Sh&#10;en in" send="s" a11y="s" shortcut="full/s"/>
-    <key id="z" label="Zh&#10;ang iao" send="z" a11y="z" shortcut="full/z"/>
-    <key id="b" label="B&#10;ao iong" send="b" a11y="b" shortcut="full/b"/>
-    <key id="x" label="X&#10;o uai uan ü" send="x" a11y="x" shortcut="full/x"/>
-    <key id="m" label="MS&#10;ie uo" send="m" a11y="m" shortcut="full/m"/>
+    <key id="h" label="HP&#10;a ia ua" send="h" a11y="h" shortcut="luan17/h"/>
+    <key id="s" label="Sh&#10;en in" send="s" a11y="s" shortcut="luan17/s"/>
+    <key id="z" label="Zh&#10;ang iao" send="z" a11y="z" shortcut="luan17/z"/>
+    <key id="b" label="B&#10;ao iong" send="b" a11y="b" shortcut="luan17/b"/>
+    <key id="x" label="X&#10;o uai uan ü" send="x" a11y="x" shortcut="luan17/x"/>
+    <key id="m" label="MS&#10;ie uo" send="m" a11y="m" shortcut="luan17/m"/>
   </row>
   <row>
-    <key id="l" label="L&#10;ai ue" send="l" a11y="l" shortcut="full/l"/>
-    <key id="d" label="D&#10;u" send="d" a11y="d" shortcut="full/d"/>
-    <key id="y" label="Y&#10;eng ing" send="y" a11y="y" shortcut="full/y"/>
-    <key id="w" label="WZ&#10;e" send="w" a11y="w" shortcut="full/w"/>
-    <key id="j" label="JK&#10;i" send="j" a11y="j" shortcut="full/j"/>
-    <key id="n" label="NR&#10;an" send="n" a11y="n" shortcut="full/n"/>
+    <key id="l" label="L&#10;ai ue" send="l" a11y="l" shortcut="luan17/l"/>
+    <key id="d" label="D&#10;u" send="d" a11y="d" shortcut="luan17/d">
+      <popup from="list">
+        <item text="+"/>
+        <item text="D"/>
+        <item text="ð"/>
+        <item text="U"/>
+      </popup>
+    </key>
+    <key id="y" label="Y&#10;eng ing" send="y" a11y="y" shortcut="luan17/y"/>
+    <key id="w" label="WZ&#10;e" send="w" a11y="w" shortcut="luan17/w"/>
+    <key id="j" label="JK&#10;i" send="j" a11y="j" shortcut="luan17/j"/>
+    <key id="n" label="NR&#10;an" send="n" a11y="n" shortcut="luan17/n"/>
   </row>
   <row>
-    <key id="c" label="Ch&#10;iang ui" send="c" a11y="c" shortcut="full/c"/>
-    <key id="q" label="Q&#10;零 ian uang" send="q" a11y="q" shortcut="full/q"/>
-    <key id="g" label="G&#10;ei un" send="g" a11y="g" shortcut="full/g"/>
-    <key id="f" label="CF&#10;iu ou" send="f" a11y="f" shortcut="full/f"/>
-    <key id="t" label="T&#10;er ong" send="t" a11y="t" shortcut="full/t"/>
+    <key id="c" label="Ch&#10;iang ui" send="c" a11y="c" shortcut="luan17/c"/>
+    <key id="q" label="Q&#10;零 ian uang" send="q" a11y="q" shortcut="luan17/q"/>
+    <key id="g" label="G&#10;ei un" send="g" a11y="g" shortcut="luan17/g"/>
+    <key id="f" label="CF&#10;iu ou" send="f" a11y="f" shortcut="luan17/f"/>
+    <key id="t" label="T&#10;er ong" send="t" a11y="t" shortcut="luan17/t"/>
     <key id="backspace" role="backspace" kind="function" icon="backspace" a11y="a11y_key_backspace"
          sound="delete" send="sym:BackSpace" repeat="true" swipe-axis="both" shortcut="backspace"/>
   </row>

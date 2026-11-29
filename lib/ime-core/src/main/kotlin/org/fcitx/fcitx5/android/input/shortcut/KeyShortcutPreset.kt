@@ -12,6 +12,7 @@ object KeyShortcutPreset {
 
     /** Forms whose keys are letters: a group's preset is its letters'. */
     const val FULL = "full"
+    const val LUAN17 = "luan17"
     const val NINE = "t9"
     const val GROUPED14 = "g14"
     const val GROUPED18 = "g18"

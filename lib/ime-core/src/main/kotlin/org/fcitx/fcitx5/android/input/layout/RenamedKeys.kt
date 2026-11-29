@@ -17,8 +17,7 @@ object RenamedKeys {
         var out = lists
         for ((old, new) in renames) {
             val list = lists[KeyId(old)]
-            // as it is: `with` compares with a default and drops an `off` with none, while the new key may have one
-            if (list != null && out[KeyId(new)] == null) out = KeyLists.of(out.lists + (KeyId(new) to list))
+            if (list != null && out[KeyId(new)] == null) out = out.plus(KeyId(new), list)
         }
         return out.takeIf { it != lists }?.serialize()
     }
@@ -33,5 +32,27 @@ object RenamedKeys {
             }
         }
         return out.takeIf { it != slots }?.serialize()
+    }
+
+    /** What every 乱序17 key was named before it had its own (`full/h`, now `luan17/h`). */
+    val LUAN17: Map<String, String> = "hszbxmldywjncqgft".associate { "full/$it" to "luan17/$it" }
+
+    const val LUAN17_COPIED = "luan17"
+
+    /**
+     * The user's [LUAN17] settings copied to 乱序17's own keys once, as they are, its mark written with them (a new
+     * install's too, or the full keyboard's later settings would be copied at the next start): the texts to store, each null where it stays.
+     * A later version's text is left alone.
+     */
+    fun luan17(lists: String?, swipes: String?): Pair<String?, String?> {
+        val l = KeyLists.parse(lists)?.takeIf { LUAN17_COPIED !in it.copied }?.let { parsed ->
+            val copied = keyLists(lists, LUAN17)?.let(KeyLists::parse) ?: parsed
+            copied.copied(LUAN17_COPIED).serialize()
+        }
+        val s = swipes.orEmpty().takeUnless(SwipeSlots::isLater)?.let(SwipeSlots::parse)?.takeIf { LUAN17_COPIED !in it.copied }?.let { parsed ->
+            val copied = keySwipes(swipes, LUAN17)?.let(SwipeSlots::parse) ?: parsed
+            copied.copied(LUAN17_COPIED).serialize()
+        }
+        return l to s
     }
 }

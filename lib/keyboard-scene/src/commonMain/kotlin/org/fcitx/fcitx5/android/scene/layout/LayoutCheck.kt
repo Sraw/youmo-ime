@@ -73,7 +73,7 @@ object LayoutCheck {
     val FAMILY_BASE = mapOf("letters" to "qwerty", "grouped" to "k18", "nine" to "nine", "number" to "number", "symbols" to "symbols")
 
     /** Prefixes of the app's key names (SlotDefaults, KeyCaps, KeyListsMigration rely on them): no own id or name may use one. */
-    val NAME_PREFIXES = listOf("full", "g14", "g18", "t9", "zy9", "zyfull", "num", "fn")
+    val NAME_PREFIXES = listOf("full", "luan17", "g14", "g18", "t9", "zy9", "zyfull", "num", "fn")
 
     val LAYOUT_TARGETS = listOf("Text", "Number", "Symbol")
 

@@ -787,7 +787,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             )
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 change(cards = true) {
-                    lists = KeyLists.Empty
+                    lists = lists.cleared()
                     KEYLESS.forEach { it.resetAll() }
                 }
             }
