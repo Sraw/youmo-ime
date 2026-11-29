@@ -1046,6 +1046,8 @@ def vo72(d):
     _, t = said(d, "weixin")
     check("WeChat" in t and "微信" not in t, f"加了「微信 → WeChat」后说「发微信给我」，框里「{t}」")
     # the base pack's recognizer cuts after 1.2 s of silence as it hears it, a chunk late: a 1.5 s pause was one segment
+    # the hold-space talk's line is not this one's
+    d.sh("logcat -c")
     shown, tap = tapped(d, ["weixin", 2500, "weixin"])
     talk = fun_talk(d) or {}
     if talk.get("engine") == "base" and talk.get("kept") != "2":
