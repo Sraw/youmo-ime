@@ -2347,8 +2347,10 @@ samples before it, zeros before the first, `VoiceOddsInput`, as silero's own wra
 measured the thresholds with; `Vad.compute` passes v5 only what it is given (sherpa's detector, the base voice's, scores
 its own contiguous 576 samples, the 64 extra after the window); given the window alone, v5's odds on speech fell from 0.98
 to 0.86 clean and from 0.92 to 0.41 at −40 dB, and 9 of 30 soft talks opened no block; without an instance, or once it
-fails, all is speech; `FunCutter` cuts at `FunConfig.threshold` 0.3, the base VAD's threshold too, and ends a segment
-`padMs` (0.3 s) into its 0.6 s pause as it begins one 0.3 s early: the odds fall before a soft last syllable has, and
+fails, all is speech; `FunCutter` cuts at `FunConfig.threshold` 0.3, the base VAD's threshold too, and once speech began
+(a segment open or waiting for its 0.25 s) down to `holdThreshold` 0.15, as sherpa's detector: soft speech in a room's
+noise wavered under 0.3 and opened no segment (VO-75's `zouba-q44-room`: seven windows at 0.37, the eighth 0.29); it
+ends a segment `padMs` (0.3 s) into its 0.6 s pause as it begins one 0.3 s early: the odds fall before a soft last syllable has, and
 without the pad after, 30 talks with a soft tail lost 12 characters, 6 with it; a block's 1.2 s pause and a seam's 3 s
 are the speaker's, counted without the pads); a feeder hands them to
 `FunTalk.heard` and releases it when the audio ends; `FunTalk.work` runs on `FunEngine.thread`, one native context for
