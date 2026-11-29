@@ -10,7 +10,8 @@ import java.util.Locale
 /**
  * Settings by every query word in title, [Entry.keywords], summary or page path, any case or width. A list choice
  * ([Kind.VALUE]) only by its own name (键盘高度 alone lists no heights). [rank]: exact title, title prefix, all words
- * in the title, in another name, the rest; then shorter title, a page before what else is named so, then page order.
+ * in the title, in another name, the rest; then shorter title, then page order, entries of one name together where
+ * the first of them stands and the page among them first.
  * [T]: what opening a result needs.
  */
 class SettingsSearch<T>(entries: List<Entry<T>>) {
@@ -55,9 +56,16 @@ class SettingsSearch<T>(entries: List<Entry<T>>) {
         val terms = norm(query).split(WHITESPACE).filter { it.isNotEmpty() }
         if (terms.isEmpty()) return emptyList()
         val whole = terms.joinToString(" ")
-        return entries.asSequence()
-            .mapNotNull { e -> rank(e, terms, whole)?.let { (tier, alias) -> Triple(e, tier, alias) } }
-            .sortedWith(compareBy({ it.second }, { it.first.length }, { it.first.entry.kind != Kind.PAGE }, { it.first.order }))
+        val hits = entries.mapNotNull { e -> rank(e, terms, whole)?.let { (tier, alias) -> Triple(e, tier, alias) } }
+        // same-named entries kept together where the first of them stands, so a page jumps only its namesakes
+        val first = hits.groupBy { it.first.title }.mapValues { (_, same) -> same.minOf { it.first.order } }
+        return hits.asSequence()
+            .sortedWith(
+                compareBy(
+                    { it.second }, { it.first.length }, { first.getValue(it.first.title) },
+                    { it.first.entry.kind != Kind.PAGE }, { it.first.order },
+                ),
+            )
             .take(limit)
             .map { (e, _, alias) -> Found(e.entry, alias?.let { a -> e.entry.keywords.first { norm(it) == a } }) }
             .toList()
