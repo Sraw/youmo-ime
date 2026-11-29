@@ -211,6 +211,23 @@ class EnginesChaiziAllKeyboardsTest : EnginesFixture() {
         }
     }
 
+    // the keyboard names the session by its keys' codes: the same U list item is each grouped keyboard's own, English's none
+    @Test
+    fun aKeyboardsUIsTheCodeOfTheSessionItsKeysGoTo() {
+        val own = checkNotNull(NineKeyLetters.ownOf(listOf("abcd", "efgh", "ijkl", "mnop", "qrst", "uvwx", "yz")))
+        val rows = listOf(
+            Triple(PINYIN, Keyboard.pinyinNineKey('2'), InputMethodCatalog.T9),
+            Triple(PINYIN, NineKeyLetters.G14.codes.first().code, InputMethodCatalog.PINYIN_KEYS),
+            Triple(PINYIN, Keyboard.pinyin18Key(NineKeyLetters.G18.codes.first()), InputMethodCatalog.PINYIN_KEYS18),
+            Triple(PINYIN, own.codes.first().code, InputMethodCatalog.PINYIN_KEYS_OWN),
+            Triple(SHUANGPIN, NineKeyLetters.G18.codes.first().code, InputMethodCatalog.SHUANGPIN_KEYS18),
+            Triple(SHUANGPIN, Keyboard.shuangpin14Key(NineKeyLetters.G14.codes.first()), InputMethodCatalog.SHUANGPIN_KEYS14),
+            Triple(SHUANGPIN, NineKeyLetters.NINE_SP.codes.first().code, InputMethodCatalog.SHUANGPIN_NINE),
+        )
+        for ((im, key, session) in rows) assertEquals(session, Keyboard.chaiziU(session), Keyboard.chaiziU(im, key))
+        assertEquals(null, Keyboard.chaiziU(InputMethodCatalog.ENGLISH, Keyboard.pinyinNineKey('2')))
+    }
+
     // a new field's first key, a switch of keyboard, and 双拼 before any keyed session is active all reach the U's own session
     @Test
     fun theUAfterAnotherGroupedKeyboardGoesToItsOwnSession() {

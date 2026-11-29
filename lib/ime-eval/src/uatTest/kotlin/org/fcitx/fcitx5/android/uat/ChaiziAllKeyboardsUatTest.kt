@@ -62,6 +62,40 @@ class ChaiziAllKeyboardsUatTest {
         }
     }
 
+    // a key's time after U against the same key with 拆字 off, the median of many
+    private fun perKey(settings: EngineSettings, im: String, u: String, keys: String): Double = with(EngineReplay(settings(settings), im = im)) {
+        val times = ArrayList<Long>()
+        repeat(REPEATS) { round ->
+            type(u)
+            for (k in keys.codePoints().toArray()) {
+                val t0 = System.nanoTime()
+                type(String(Character.toChars(k)))
+                if (round >= WARM_UP) times += System.nanoTime() - t0
+            }
+            enter()
+        }
+        times.sort()
+        times[times.size / 2] / 1e6
+    }
+
+    @Test
+    fun aKeyAfterUTakesNextToNoLongerThanWithChaiziOff() {
+        val nine = code(Keyboard.chaiziU(InputMethodCatalog.T9))
+        val sp18 = code(Keyboard.chaiziU(InputMethodCatalog.SHUANGPIN_KEYS18))
+        val cases = listOf(
+            Triple("全拼 九键", EngineSettings(), Triple(InputMethodCatalog.PINYIN, nine, boards[0].keys("niuniu"))),
+            Triple("小鹤 18 键", EngineSettings(shuangpin = EngineSettings.XIAOHE), Triple(InputMethodCatalog.SHUANGPIN, sp18, boards[3].keys("niuniuniu"))),
+            Triple("乱序17", EngineSettings(shuangpin = EngineSettings.LUAN17), Triple(InputMethodCatalog.SHUANGPIN, "U", checkNotNull(sp(ShuangpinScheme.LUAN17, "niuniuniu")))),
+        )
+        for ((name, s, typed) in cases) {
+            val (im, u, keys) = typed
+            val on = perKey(s, im, u, keys)
+            val off = perKey(s.copy(chaizi = false), im, u, keys)
+            println("CHAIZI per key $name: %.3f ms on, %.3f ms off, %+.3f ms".format(on, off, on - off))
+            assertTrue("$name: %.3f ms more a key".format(on - off), on - off < MOST_MORE_A_KEY)
+        }
+    }
+
     // the app's table as spellings and their characters, commonest first
     private val table: Map<String, List<String>> by lazy {
         val text = Charsets.UTF_8.decode(UatEngines.data(InputMethodCatalog.CHAIZI_DATA)).toString()
@@ -179,6 +213,12 @@ class ChaiziAllKeyboardsUatTest {
     }
 
     private companion object {
+        const val REPEATS = 60
+        const val WARM_UP = 10
+
+        // what a key may cost more in milliseconds on this machine; a phone is several times slower
+        const val MOST_MORE_A_KEY = 0.05
+
         // as the engine's cuts: no initial and final to them
         val NOT_SPLIT = setOf("m", "n", "ng", "r")
 

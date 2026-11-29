@@ -17,6 +17,7 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.KeyStates
@@ -159,6 +160,20 @@ class T9KeyboardTest {
         assertEquals(two, T9Keyboard.resolve(two, keys, tap, 1000))
         T9Keyboard.resolve(PopupKeyboardUi.keyAction("!"), popup, tap, 1100, composing = true)
         assertEquals(two, T9Keyboard.resolve(two, keys, tap, 1200))
+    }
+
+    // the 8 key's U is 拆字's code of the nine keys' session, full pinyin's or 双拼's; English's the letter
+    @Test
+    @Uat("T9-86")
+    fun theLongPressedUIsChaiziOfTheNineKeysSession() {
+        val tap = MultiTap(600)
+        val popup = KeyActionListener.Source.Popup
+        fun sent(session: String) = KeyAction.SymAction(KeySym(0x01000000 + Keyboard.chaiziU(session)), KeyStates.Virtual)
+        assertEquals(sent(InputMethodCatalog.T9), T9Keyboard.resolve(KeyAction.HostKeyAction("U"), popup, tap, 0))
+        assertEquals(sent(InputMethodCatalog.SHUANGPIN_NINE), T9Keyboard.resolveShuangpin(KeyAction.HostKeyAction("U"), popup, tap, 0, composing = false, semicolon = false))
+        assertEquals(KeyAction.CommitAction("u"), T9Keyboard.resolve(KeyAction.HostKeyAction("u"), popup, tap, 0))
+        assertEquals(KeyAction.CommitAction("U"), T9Keyboard.resolveEnglish(KeyAction.HostKeyAction("U"), popup, tap, 0, false, spells = false, upper = false))
+        assertEquals(KeyAction.CommitAction("T"), T9Keyboard.resolve(KeyAction.HostKeyAction("T"), popup, tap, 0))
     }
 
     private fun keypad(d: Int) = KeyAction.SymAction(KeySym(FcitxKeyMapping.FcitxKey_KP_0 + d), KeyStates.Virtual)

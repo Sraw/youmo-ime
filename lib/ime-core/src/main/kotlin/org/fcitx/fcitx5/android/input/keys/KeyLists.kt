@@ -108,9 +108,10 @@ class KeyLists private constructor(
         }
     }
 
-    override fun equals(other: Any?): Boolean = other is KeyLists && other.lists == lists && other.copied == copied
+    // the marks are no setting: a list reset is the default with them or without
+    override fun equals(other: Any?): Boolean = other is KeyLists && other.lists == lists
 
-    override fun hashCode(): Int = lists.hashCode() * 31 + copied.hashCode()
+    override fun hashCode(): Int = lists.hashCode()
 
     override fun toString(): String = "KeyLists($lists, $copied)"
 
