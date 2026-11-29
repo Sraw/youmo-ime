@@ -18,7 +18,7 @@ fun <T> Context.DynamicListUi(
     initCheckBox: (CheckBox.(T) -> Unit) = { visibility = View.GONE },
     initSettingsButton: (ImageButton.(T) -> Unit) = { visibility = View.GONE },
     /** Null for a row of [show]'s text alone. */
-    describe: (T) -> CharSequence? = { null },
+    describeRow: (T) -> CharSequence? = { null },
     show: (T) -> String
 ): BaseDynamicListUi<T> = object :
     BaseDynamicListUi<T>(
@@ -35,5 +35,5 @@ fun <T> Context.DynamicListUi(
 
     override fun showEntry(x: T): String = show(x)
 
-    override fun describe(x: T): CharSequence = describe(x) ?: show(x)
+    override fun describe(x: T): CharSequence = describeRow(x) ?: show(x)
 }

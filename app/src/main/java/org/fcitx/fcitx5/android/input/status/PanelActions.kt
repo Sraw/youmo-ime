@@ -102,14 +102,13 @@ class PanelActions(
     }
 
     // the engine's sessions are made anew for it: what is half typed goes in as typed first
-    fun toggleWordHint(shown: () -> Unit) {
+    fun toggleWordHint() {
         val address = service.inAddressField
         service.postFcitxJob {
             with(service) { commitAndReset(address) }
             val values = WordHint.flipped(imOptions(InputMethodCatalog.ENGLISH))
             setImOptions(InputMethodCatalog.ENGLISH, values)
             withContext(Dispatchers.Main) {
-                shown()
                 service.say(if (WordHint.on(values)) R.string.word_hint_on else R.string.word_hint_off_said)
             }
         }

@@ -269,8 +269,9 @@ class EngineOptions {
 
     companion object {
         const val PATH = "conf/androidengine.conf"
-        private const val TRUE = "True"
-        private const val FALSE = "False"
+        /** A flag's two values in a page's map (HostApi.imOptions). */
+        const val TRUE = "True"
+        const val FALSE = "False"
         private const val NO_ORDER = "No"
 
         // EngineFuzzyConfig's order after NG_GN

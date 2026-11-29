@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import android.text.InputType
 import android.widget.TextView
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -24,9 +25,12 @@ import org.fcitx.fcitx5.android.host.EngineHost
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.input.HostKeyboardRule
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.bar.BarIcons
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
+import org.fcitx.fcitx5.android.input.status.StatusAreaAdapter
+import org.fcitx.fcitx5.android.input.status.StatusAreaEntry
 import org.fcitx.fcitx5.android.ui.common.DynamicListAdapter
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.utils.appContext
@@ -61,7 +65,7 @@ class WordHintUatTest {
     // a global the next test's keyboard reads before its host says otherwise
     @After
     fun suggestAgain() {
-        EngineState.englishSuggests = true
+        EngineState.englishSuggestsState.value = true
     }
 
     private val pinyin = PinyinDataBuilder()
@@ -80,8 +84,8 @@ class WordHintUatTest {
 
     private fun s(id: Int) = h.service.getString(id)
 
-    private fun on(im: String, inputType: Int = InputType.TYPE_CLASS_TEXT) {
-        prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "word_hint,undo,|,emoji,hide")
+    private fun on(im: String, inputType: Int = InputType.TYPE_CLASS_TEXT, bar: String = "word_hint,undo,|,emoji,hide") {
+        prefs.set(AppPrefs.getInstance().internal.toolbarButtons, bar)
         host.up({ home ->
             tinyEngineSide(home, { path ->
                 when (path) {
@@ -94,7 +98,7 @@ class WordHintUatTest {
                 object : EngineHost by engines {
                     override fun settings(settings: EngineSettings) {
                         engines.settings(settings)
-                        EngineState.englishSuggests = settings.englishSuggest
+                        EngineState.englishSuggestsState.value = settings.englishSuggest
                     }
                 }
             }
@@ -153,7 +157,7 @@ class WordHintUatTest {
         assertTrue(lit(b))
         tap()
         assertEquals("False", stored())
-        assertFalse(EngineState.englishSuggests)
+        assertFalse(EngineState.englishSuggests.value)
         h.noticeTexts().let { assertTrue(it.toString(), s(R.string.word_hint_off_said) in it) }
         assertEquals("单词提示：关（逐个字母上屏）", s(R.string.word_hint_off_said))
         assertEquals(s(R.string.word_hint_off), button()!!.contentDescription)
@@ -173,6 +177,49 @@ class WordHintUatTest {
         typeLetters("hel")
         host.until("hel spelled") { composing() == "hel" }
         assertEquals("hello hel", h.field.text.toString())
+    }
+
+    @Test
+    @Uat("TB-87")
+    fun setOnTheSettingsPageTheButtonFollowsWithTheKeyboardUp() {
+        on(InputMethodCatalog.ENGLISH)
+        expand()
+        assertEquals(s(R.string.word_hint_on), button()!!.contentDescription)
+        // the settings page's switch writes the English page as this does
+        h.service.postFcitxJob { setImOptions(InputMethodCatalog.ENGLISH, mapOf(EngineSettings.ENGLISH_SUGGEST to EngineOptions.FALSE)) }
+        host.synced()
+        host.until("the button off") { h.idle(); button()?.contentDescription == s(R.string.word_hint_off) }
+        assertFalse(lit(button()!!))
+    }
+
+    @Test
+    @Uat("TB-87")
+    fun inThePanelItsStateIsItsPicture() {
+        // ticked last on a phone's bar: no slot left, so first in ⋯'s panel
+        on(InputMethodCatalog.ENGLISH, bar = "undo,redo,cursor_move,clipboard,quick_input,word_hint,|,emoji,handwriting,voice,hide")
+        fun grid(): RecyclerView {
+            expand()
+            ToolbarSpacingUatTest.openMore(h)
+            return KeyboardHarness.all(h.inputView).first { h.shown(it) && it is RecyclerView && it.layoutManager is GridLayoutManager } as RecyclerView
+        }
+        fun entry(grid: RecyclerView) = (grid.adapter as StatusAreaAdapter).entries.filterIsInstance<StatusAreaEntry.Bar>()
+            .first { it.button == ToolbarButton.WordHint }
+        assertEquals(null, button())
+        var g = grid()
+        entry(g).let {
+            assertTrue(it.active)
+            assertEquals(BarIcons.WORD_HINT, it.named)
+        }
+        val at = (g.adapter as StatusAreaAdapter).entries.indexOfFirst { it is StatusAreaEntry.Bar && it.button == ToolbarButton.WordHint }
+        h.tap(g.findViewHolderForAdapterPosition(at)!!.itemView)
+        host.synced()
+        h.idle()
+        assertEquals("False", stored())
+        g = grid()
+        entry(g).let {
+            assertFalse(it.active)
+            assertEquals(BarIcons.WORD_HINT_OFF, it.named)
+        }
     }
 
     @Test

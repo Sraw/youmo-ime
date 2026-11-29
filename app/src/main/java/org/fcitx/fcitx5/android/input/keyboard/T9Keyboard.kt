@@ -424,7 +424,7 @@ class T9Keyboard(
         }
         val spells = ImKeyboards.spellsWords(
             predictive = englishTyping.getValue() == T9EnglishTyping.Predictive,
-            suggests = EngineState.englishSuggests,
+            suggests = EngineState.englishSuggests.value,
             password = inPasswordField,
             address = address != AddressKeys.NONE,
             noSuggestions = noSuggestions,
