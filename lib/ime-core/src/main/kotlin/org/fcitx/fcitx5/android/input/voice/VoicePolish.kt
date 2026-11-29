@@ -238,7 +238,7 @@ class VoicePolishTags(val ops: List<String>, val afters: List<String>, val nums:
         const val REPEAT_BACK = 20
 
         // as long as a stream holds a copy unfrozen (under half its window): a longer one is judged as a stutter, as
-        // the tagger sees no two whole copies of it in one window and what froze while it was said cannot be undone
+        // two copies of it hardly fit one window and what froze while it was said cannot be undone
         const val SENTENCE_LONGEST = VoicePolishStream.WINDOW / 2 - 1
 
         private const val CLOSING_QUOTES = "”’\""
