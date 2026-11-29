@@ -313,6 +313,12 @@ def sp76(d):
         st.key_dialog(d, k)
         ed = st.dialog_text_field(d, "下滑")
         d.tap(ed.c, 0.8)
+        # 乱序17 has no o: typed in English
+        for _ in range(3):
+            if "英文" in d.im_label():
+                break
+            d.press("globe", after=0.8)
+            d._keys = None
         d.type("okay")
         d.enter()
         d.hide_keyboard()
