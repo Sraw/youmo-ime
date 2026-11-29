@@ -85,10 +85,11 @@ class GuidePolicyTest {
     }
 
     @Test
-    fun skippedInThisProcessWithIntrosNotSeenOnlyTheIntros() {
-        val d = decide(upgraded, enabled = false, skipped = true) as Decision.Intro
-        assertFalse(d.system)
-        assertEquals(3, d.pages.size)
+    fun anIntroLeftOnItsSystemStepsIsNotShownAgainThisProcessNorSeen() {
+        assertEquals(Decision.None(), decide(upgraded, enabled = false, skipped = true))
+        assertEquals(Decision.None(), decide(upgraded, skipped = true))
+        // a new process decides again
+        assertTrue((decide(upgraded, enabled = false) as Decision.Intro).system)
     }
 
     @Test
