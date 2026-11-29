@@ -4,7 +4,8 @@ v1.1-zh through sherpa-onnx (the models of ~/voice-eval, VOICE_EVAL to move it),
 X-ASR model of the same place so a clip that the recognizer cannot follow is not taken for the app's
 fault. A cough is filtered noise; `room` 3 s of pink noise at some -60 dBFS, `room-long` 10 s of it (VO-09:
 digital silence shows no gain), `noise-throat` a throat cleared (FSD50K, VO-09, VO-73). `<name>-q44` is the clip 44 dB down, speech said softly (VO-24),
-`<name>-q44-room` the same in a room noise of its own length (VO-32). The room clips fade in and out
+`<name>-q44-room` the same in a room noise of its own length (VO-32, VO-74, VO-75); `<name>-t15` its last 0.8 s of
+speech 15 dB down, a soft last word (VO-76). The room clips fade in and out
 over 50 ms. Out:
 dev/uat-out/voice-clips/<name>.wav, 16 kHz mono, and beside each spoken one <name>.json, where its
 speech starts and ends (`speech_start_s`, `speech_end_s`, as voice-eval's tailquiet/tq.py finds the
@@ -27,6 +28,7 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 RATE = 16000
 VOICE = 50   # one of Kokoro v1.1-zh's Chinese voices (3 to 102)
 QUIET = {"zouba": 44, "nihao": 44}   # name: dB down, as <name>-q<dB> (tailquiet's cu2: the old flow hears nothing)
+TAIL = {"jintian": 15}   # name: dB down of the speech's last 0.8 s, as <name>-t<dB> (noise-eval's tailsoft set)
 
 PHRASES = {   # name: (what Kokoro is given, what X-ASR alone should hear, None: not checked)
     "jintian": ("今天天气很好", "今天天气很好"),
@@ -168,6 +170,12 @@ def main():
             soft = (s * 10 ** (-QUIET[name] / 20)).astype(np.float32) + room(len(s))
             sf.write(f"{OUT}/{name}-q{QUIET[name]}-room.wav", fade(soft), RATE)
             write_span(f"{name}-q{QUIET[name]}-room", s)
+        if name in TAIL:
+            # from 0.8 s before the speech's end, what follows too: the enhanced voice's odds fall before such a word ends
+            cut = int((speech_span(s)[1] - 0.8) * RATE)
+            soft = np.concatenate([s[:cut], s[cut:] * np.float32(10 ** (-TAIL[name] / 20))])
+            sf.write(f"{OUT}/{name}-t{TAIL[name]}.wav", soft, RATE)
+            write_span(f"{name}-t{TAIL[name]}", s)
         st = r.create_stream()
         st.accept_waveform(RATE, s)
         r.decode_stream(st)

@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.input.voice.funasr.FunRecognizer
 import org.fcitx.fcitx5.android.input.voice.funasr.FunResult
 import org.fcitx.fcitx5.android.input.voice.funasr.FunTalk
 import org.fcitx.fcitx5.android.utils.appContext
+import timber.log.Timber
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -46,7 +47,19 @@ object FunEngine {
     /** Throws IllegalStateException saying why (a file, the CPU, memory); an Error if the library does not load. */
     fun open(path: (String) -> String): FunAsr = FunAsr.open(
         appContext.applicationInfo.nativeLibraryDir, path(ENCODER), path(LLM), THREADS, cores(), FunAsr.REPACK_ENC or FunAsr.REPACK_LLM,
-    )
+    ).also {
+        // a throw here would lose the model just opened, hundreds of MB native
+        cpu = runCatching { FunAsr.cpuInfo() }.getOrElse { "unreadable (${it.javaClass.simpleName})" }
+        Timber.i("fun cpu: %s", cpu)
+    }
+
+    /**
+     * The CPU's features and the ggml variant and repack the last open loaded, for the log: a kernel path wrong on
+     * one family of phones shows as theirs. Null until the model opens in this process.
+     */
+    @Volatile
+    var cpu: String? = null
+        private set
 
     // the fastest cores by their top clock: a little core holds every tick back; unreadable, the threads go anywhere
     private fun cores(): Long {

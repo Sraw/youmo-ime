@@ -24,7 +24,7 @@ class FunCutterTest {
     private fun silence(windows: Int) = feed(windows, 0.05f)
 
     @Test
-    fun `a segment starts after a quarter second of speech, 0_3 s early, and ends where a 0_6 s pause began`() {
+    fun `a segment starts after a quarter second of speech, 0_3 s early, and ends 0_3 s into a 0_6 s pause`() {
         silence(31)
         speech(7)
         assertNull(cutter.open)
@@ -35,9 +35,37 @@ class FunCutterTest {
         silence(18)
         assertTrue(parts.isEmpty())
         silence(1)
-        assertEquals((41 + 63) * w, parts.single().to)
+        assertEquals((41 + 63) * w + 4800, parts.single().to)
         assertNull(cutter.open)
         assertFalse(cutter.blocks.single().ended)
+    }
+
+    @Test
+    fun `once speech began, odds down to 0_15 are speech, as soft speech in a room wavers under 0_3`() {
+        // under 0.3 alone, nothing begins
+        feed(20, 0.2f)
+        assertNull(cutter.speechFrom)
+        // seven windows at 0.37, the eighth at 0.29: a quarter second all the same, as soft speech in a room was at one phase
+        feed(7, 0.37f)
+        assertNull(cutter.open)
+        feed(1, 0.29f)
+        assertEquals(20 * w - 4800, cutter.open!!.from)
+        // and the segment goes on through 0.2, its pause beginning under 0.15
+        feed(5, 0.2f)
+        feed(18, 0.1f)
+        assertTrue(parts.isEmpty())
+        feed(1, 0.1f)
+        assertEquals((20 + 8 + 5) * w + 4800, parts.single().to)
+    }
+
+    @Test
+    fun `noise held between 0_15 and 0_3 after speech never pauses its segment, so only the 8 s part cut ends text`() {
+        speech(10)
+        feed(300, 0.2f)
+        assertEquals(1, parts.size)
+        assertTrue(parts.single().to - parts.single().from <= 8_000 * 16)
+        assertTrue(cutter.open != null)
+        assertTrue(ended.isEmpty())
     }
 
     @Test
@@ -55,17 +83,17 @@ class FunCutterTest {
     }
 
     @Test
-    fun `a pause under 1_2 s keeps the block, one of 1_2 s ends it where its last segment ended`() {
+    fun `a pause in speech under 1_2 s keeps the block, one of 1_2 s ends it where its last segment ended`() {
         speech(50)
         silence(30) // 0.96 s
         speech(50)
         assertEquals(1, cutter.blocks.size)
         // the pad does not reach back into the segment before
-        assertEquals(maxOf(80 * w - 4800, 50 * w), cutter.open!!.from)
+        assertEquals(maxOf(80 * w - 4800, 50 * w + 4800), cutter.open!!.from)
         silence(37)
         assertTrue(ended.isEmpty())
         silence(1)
-        assertEquals(130 * w, ended.single().to)
+        assertEquals(130 * w + 4800, ended.single().to)
         speech(50)
         assertEquals(2, cutter.blocks.size)
         assertEquals(2, ended.single().parts.size)
@@ -92,7 +120,7 @@ class FunCutterTest {
         assertEquals(1, cutter.blocks.size)
         speech(1) // 626 windows: past 20 s
         val first = ended.single()
-        assertEquals(465 * w, first.to)
+        assertEquals(465 * w + 4800, first.to)
         assertEquals(2, first.parts.size)
         val next = cutter.blocks[1]
         assertEquals(490 * w - 4800, next.from)

@@ -42,6 +42,13 @@ typedef struct {
 uint32_t fa_cpu_missing(void);
 
 /*
+ * For the log, numbers and names only: the CPU's features of those the backends tell apart ("hwcaps=..."), and once a
+ * backend is loaded (fa_open did, or none: "variant=none") its library, the features it was built with and the buffer
+ * the encoder's weights are repacked into. The bytes written, whole characters.
+ */
+int32_t fa_cpu_info(char *out, int32_t out_cap);
+
+/*
  * backend_dir: where the CPU backend variants are (the app's native library directory), the best for this CPU loaded.
  * cpumask: the cores the threads may run on, 0 for any. NULL on failure, err saying why.
  */

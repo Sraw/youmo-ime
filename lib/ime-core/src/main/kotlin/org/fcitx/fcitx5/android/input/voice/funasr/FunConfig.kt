@@ -10,13 +10,19 @@ import org.fcitx.fcitx5.android.input.voice.VoiceQuiet
  * [FunTalk]'s numbers, each measured on the evaluation set or decided by the owner.
  *
  * A **segment** runs from speech to a [pauseMs] pause (silero at [threshold], [minSpeechMs] at least, [padMs] before it
- * kept); a **part** is a segment cut at [partMs], at the quietest window of the [softCutMs] before; a **block** is the
- * segments [blockPauseMs] apart at most, [blockMs] at most, recognized whole when it ends.
+ * and into the pause kept); a **part** is a segment cut at [partMs], at the quietest window of the [softCutMs] before;
+ * a **block** is the segments whose speech is [blockPauseMs] apart at most, [blockMs] at most, recognized whole when it
+ * ends.
  */
 data class FunConfig(
     val sampleRate: Int = 16_000,
     /** On silero v5, as the base voice's VAD: v4 at 0.5 cut speech in loud noise. */
     val threshold: Float = VoiceQuiet.THRESHOLD,
+    /**
+     * Once speech began (a segment open, or while it waits for [minSpeechMs]), odds down to this still count as speech:
+     * sherpa's detector holds an open segment so, and the wait too kept soft speech in a room that wavered under [threshold].
+     */
+    val holdThreshold: Float = threshold - 0.15f,
     val pauseMs: Long = 600,
     val minSpeechMs: Long = 250,
     val padMs: Long = 300,
