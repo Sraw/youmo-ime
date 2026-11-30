@@ -2411,11 +2411,13 @@ def voice_page_lit_by_import(d):
                   what="搜语音的结果")
     titles = [t for t, _ in rows]
     same = [i for i, t in enumerate(titles) if t == "语音输入"]
-    check(same == list(range(len(same))), f"搜语音：同名的语音输入没排在最前、挨在一起：{rows}")
-    check(not any(w in rows[0][1] for w in ("长按空格", "按键字符")), f"搜语音：第一条不是语音输入页本身：{rows}")
-    others = [i for i, t in enumerate(titles) if t in ("语音写法", "语音包")]
-    check(all(i > same[-1] for i in others), f"搜语音：语音写法、语音包排到了同名的前面：{rows}")
-    d.shot("app", "搜语音：语音输入页在最上，同名的语音输入（长按空格、按键字符和快捷键）紧跟着，语音写法、语音包在后")
+    # one tier, shorter names first (docs/settings.md): 语音包 may stand above, nothing as long or longer
+    check(same == list(range(same[0], same[0] + len(same))), f"搜语音：同名的语音输入没挨在一起：{rows}")
+    check(all(len(t) < len("语音输入") for t in titles[:same[0]]), f"搜语音：语音输入前面有不比它短的名字：{rows}")
+    check(not any(w in rows[same[0]][1] for w in ("长按空格", "按键字符")), f"搜语音：同名的语音输入里第一条不是语音输入页本身：{rows}")
+    others = [i for i, t in enumerate(titles) if t == "语音写法"]
+    check(all(i > same[-1] for i in others), f"搜语音：语音写法排到了同名的语音输入前面：{rows}")
+    d.shot("app", "搜语音：短的语音包在前；语音输入页排在同名的语音输入（长按空格、按键字符和快捷键）最前，它们挨在一起，语音写法在后")
 
     home(d, "语音输入")
     how = d.summary("怎么开始说话") or ""
