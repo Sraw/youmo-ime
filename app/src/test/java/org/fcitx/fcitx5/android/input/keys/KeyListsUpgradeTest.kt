@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.core.dirsUnder
 import org.fcitx.fcitx5.android.data.UserDataManager
 import org.fcitx.fcitx5.android.data.importedUserDataMarker
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
@@ -58,8 +59,8 @@ class KeyListsUpgradeTest {
         started()
         // marked copied: the full and nine keyboards' later settings are never taken for old ones of 乱序17 and 笔画
         // contract: the stored key_lists text a start writes (`@2` then the `#copied` marks), as 0.7.0 and later read it
-        assertEquals("@2\n#copied\tluan17\n#copied\tstroke", stored())
-        assertEquals(setOf("luan17", "stroke"), SwipeSlots.parse(sp.getString(AppPrefs.KEY_SWIPES, null)!!).copied)
+        assertEquals("@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0", stored())
+        assertEquals(setOf("luan17", "stroke", "stroke0"), SwipeSlots.parse(sp.getString(AppPrefs.KEY_SWIPES, null)!!).copied)
     }
 
     @Test
@@ -87,7 +88,7 @@ class KeyListsUpgradeTest {
         // 全部恢复默认 writes the empty lists: the old ones, still stored, never come back
         sp.edit { putString(AppPrefs.KEY_LISTS, KeyLists.HEADER) }
         started()
-        assertEquals("@2\n#copied\tluan17\n#copied\tstroke", stored())
+        assertEquals("@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0", stored())
     }
 
     @Test
@@ -105,7 +106,7 @@ class KeyListsUpgradeTest {
     fun aWrongTypeIsMigratedNeverACrash() {
         sp.edit { putInt(AppPrefs.KEY_LISTS, 3); putInt(AppPrefs.POPUP_OVERRIDES, 1) }
         started()
-        assertEquals("@2\n#copied\tluan17\n#copied\tstroke", stored())
+        assertEquals("@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0", stored())
         sp.edit { putString(AppPrefs.KEY_LISTS, " "); v052() }
         started()
         assertEquals(UserList(false, listOf("!", "1", "Q")), KeyLists.parse(stored())!![KeyId("full/q")])
@@ -167,10 +168,10 @@ class KeyListsUpgradeTest {
         assertEquals(listOf("1", ".", ","), lists[KeyId("t9/1")]?.items)
         val new = imported("key-lists-060", mapOf(AppPrefs.KEY_LISTS to "@2\nfull/w\toff", AppPrefs.POPUP_OVERRIDES to "w 2"))
         // 0.6's kept, its 乱序17 (and 笔画) keys copied once
-        assertEquals("@2\n#copied\tluan17\n#copied\tstroke\nfull/w\toff\nluan17/w\toff", new.storedKeyLists())
+        assertEquals("@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/w\toff\nluan17/w\toff", new.storedKeyLists())
         assertEquals(UserList.Off, cache(new).current[KeyId("full/w")])
         started(new)
-        assertEquals("@2\n#copied\tluan17\n#copied\tstroke\nfull/w\toff\nluan17/w\toff", new.storedKeyLists())
+        assertEquals("@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/w\toff\nluan17/w\toff", new.storedKeyLists())
     }
 
     // a backup from before 笔画's keys were its own copies the nine keys' once; one after keeps 笔画's as they were
@@ -181,12 +182,19 @@ class KeyListsUpgradeTest {
         val before = imported("key-lists-063", mapOf(AppPrefs.KEY_LISTS to "@2\n#copied\tluan17\nt9/2\toff"))
         val copied = KeyLists.parse(before.storedKeyLists())!!
         assertEquals(UserList.Off, copied[KeyId("stroke/2")])
-        assertTrue(copied.copied.containsAll(setOf("luan17", "stroke")))
+        assertTrue(copied.copied.containsAll(setOf("luan17", "stroke", "stroke0")))
         val own = KeyLists.of(mapOf(KeyId("t9/2") to UserList.Off, KeyId("stroke/3") to UserList(false, listOf("x")))).copied("luan17").copied("stroke").serialize()
-        val after = imported("key-lists-070", mapOf(AppPrefs.KEY_LISTS to own))
-        assertEquals(own, after.storedKeyLists())
-        assertEquals(null, KeyLists.parse(after.storedKeyLists())!![KeyId("stroke/2")])
+        // a 0.7.0 test build's, copied before 笔画 had a 0: only the nine keys' 0 is copied (its own mark), the 3×3 as they were
+        val swipes = SwipeSlots.Default.with("fn/zero", false, SwipeSlot.Text("w")).copied("luan17").copied("stroke").serialize()
+        val after = imported("key-lists-070", mapOf(AppPrefs.KEY_LISTS to own, AppPrefs.KEY_SWIPES to swipes))
+        val kept = KeyLists.parse(after.storedKeyLists())!!
+        assertEquals(KeyLists.parse(own)!!.lists, kept.lists)
+        assertEquals(setOf("luan17", "stroke", "stroke0"), kept.copied)
+        assertEquals(null, kept[KeyId("stroke/2")])
         assertEquals(UserList(false, listOf("x")), cache(after).current[KeyId("stroke/3")])
+        val slots = SwipeSlots.parse(app.getSharedPreferences("key-lists-070", Context.MODE_PRIVATE).getString(AppPrefs.KEY_SWIPES, null)!!)
+        assertEquals(SwipeSlot.Text("w"), slots.resolve("stroke/0", false))
+        assertEquals(setOf("luan17", "stroke", "stroke0"), slots.copied)
     }
 
     // the device-protected copy is 0.5.2's, never migrated (dropRetired runs unlocked only): read migrated, nothing written

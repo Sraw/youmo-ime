@@ -633,6 +633,8 @@ stroke/8	stroke	default	T U V 8# t u v | ?	8#	s:8	i:content-paste
 stroke/8	stroke	zh	T U V 8# t u v | ？	8#	s:8	i:content-paste
 stroke/9	stroke	default	W X Y Z 9# w x y z | : '	9#	s:9	i:undo
 stroke/9	stroke	zh	W X Y Z 9# w x y z | ： ‘	9#	s:9	i:undo
+stroke/0	stroke	default	-	-	-	-
+stroke/0	stroke	zh	-	-	-	-
 fn/symbols	stroke	default	-	-	-	-
 fn/symbols	stroke	zh	-	-	-	-
 fn/numbers	stroke	default	-	-	-	-

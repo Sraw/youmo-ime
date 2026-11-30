@@ -38,9 +38,10 @@ object QuickPhraseKeys {
         return QuickPhraseKey(codePoint, setOf(codePoint))
     }
 
-    // the pinyin and English nine keys' digit keys
+    // the pinyin and English nine keys' digit keys, and 笔画's 0
     private fun digitOf(codePoint: Int): Char? = when (codePoint) {
         in Keyboard.PINYIN_NINE -> '0' + (codePoint - Keyboard.PINYIN_NINE.first)
+        Keyboard.STROKE_ZERO -> '0'
         in Keyboard.NINE_DIGITS -> '0' + (codePoint - Keyboard.NINE_DIGITS.first) % DIGITS
         else -> null
     }

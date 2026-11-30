@@ -344,13 +344,13 @@
 
 ## 笔画
 
-前提里的 **B0-笔画**：B0，然后在设置的 **输入法** 里添加"笔画"，回测试页点「普通文本」框，点地球键直到空格键上写着"笔画"。键盘是九键框：一 丨 丿 / 丶 乛 * / 、 ， 。，右列 ⌫ 重输 ？。
+前提里的 **B0-笔画**：B0，然后在设置的 **输入法** 里添加"笔画"，回测试页点「普通文本」框，点地球键直到空格键上写着"笔画"。键盘是九键框：一 丨 丿 / 丶 乛 * / 、 ， 。，右列 ⌫ 重输 0，？ 在左边的标点列里。
 
-### TBL-63 [P0] 笔画打单字；空闲时 、 和 * 打出自己，打字时是分词和通配
+### TBL-63 [P0] 笔画打单字；空闲时 、 和 * 打出自己，打字时是分词和通配；0 结束输入再打 0
 - **前提**：B0-笔画。空框。
-- **操作**：看键盘；点 丨 乛 一 丨，看候选和键盘；点空格。再点 `、` 和 `*`。再点 一 丨，点 重输。
-- **预期**：空闲时第 3 行左边的键是「、」、第 2 行右边是「*」；点了 丨 以后这两个键变成「分词」「通配」。丨乛一丨 后第一个候选是「中」，空格上屏「中」；空闲时 、 和 * 打出「、」「*」，框里「中、*」。重输清掉打的笔画，候选消失，框里不变。
-- **JVM**：`StrokeInputUatTest.aCharacterByItsStrokesAndTheTwoKeysIdleTypeThemselves`（:lib:ime-eval:uatTest，真数据）+ app `StrokeKeyboardTest`（键码、两种键面、截图）；设备上留作冒烟（看键盘）。
+- **操作**：看键盘；点 丨 乛 一 丨，看候选和键盘；点空格。再点 `、` 和 `*`。再点 一 丨，点 重输。点 0；再点 丨 乛 一 丨，点 0；再点 丨 乛 一 丨 分词 一 一 一 一，点 0。
+- **预期**：空闲时第 3 行左边的键是「、」、第 2 行右边是「*」；点了 丨 以后这两个键变成「分词」「通配」。丨乛一丨 后第一个候选是「中」，空格上屏「中」；空闲时 、 和 * 打出「、」「*」，框里「中、*」。重输清掉打的笔画，候选消失，框里不变。空闲时 0 打出「0」；打着笔画时点 0，先上屏第一个候选再打「0」（框里「中、*0中0」），不当笔画、不选第 10 个候选；打词没出词时每个字都上屏第一个候选再打「0」（「中」后面还有 一一一一 的第一个候选，不只「中0」）。
+- **JVM**：`StrokeInputUatTest.aCharacterByItsStrokesAndTheTwoKeysIdleTypeThemselves`（:lib:ime-eval:uatTest，真数据）+ app `StrokeKeyboardTest`（键码、两种键面、截图；`zeroIsStrokesOwnCode` 空闲、打字时都把 0 当笔画自己的键码发给引擎）；设备上留作冒烟（看键盘）。
 
 ### TBL-64 [P1] 分词打词：每个字打头几笔
 - **前提**：B0-笔画。空框。
@@ -378,21 +378,21 @@
 
 ### TBL-68 [P1] 笔画中间九个键的长按、上滑、角标和九键同一位置的键一样；打字时上滑选候选
 - **前提**：B0-笔画。空框。
-- **操作**：看键盘；长按 丨 看弹出，松开；上滑 丨。再点 丨 乛 一 丨，记下第二个候选，上滑 丨。
-- **预期**：一 丨 丿 / 丶 乛 * / 、 ， 。 角上依次是 1–9，丨 ， 。 另一角是复制、粘贴、撤销的图标（九键 2、8、9 的下滑）；长按 丨 弹出 A B C 2 a b c 和九键 2 的符号；空闲时上滑 丨 打出「2」；打着笔画时上滑 丨 上屏第二个候选（不打「2」）。长按里选的字母原样上屏（选 h 是 h，不是横）。
+- **操作**：看键盘；长按 丨 看弹出，松开；上滑 丨。再点 丨 乛 一 丨，记下第二个候选，上滑 丨。最后长按右列的 0。
+- **预期**：一 丨 丿 / 丶 乛 * / 、 ， 。 角上依次是 1–9，丨 ， 。 另一角是复制、粘贴、撤销的图标（九键 2、8、9 的下滑）；长按 丨 弹出 A B C 2 a b c 和九键 2 的符号；空闲时上滑 丨 打出「2」；打着笔画时上滑 丨 上屏第二个候选（不打「2」）。长按里选的字母原样上屏（选 h 是 h，不是横）。0 没有角标，长按什么都不弹（和九键的 0 一样）。
 - **JVM**：ime-core `KeyResolverTest.strokesKeysAreTheNineKeysOfTheirPlacesAsBuiltInAndTheirOwn`（默认列表、角标、下滑和九键同一位置相同，改九键不影响笔画）+ app `StrokeKeyboardTest.theThreeByThreeHoldsAndSwipesAsTheNineKeysOfItsPlaces`（角标 1–9、长按字母原样上屏、打字时上滑/长按数字是小键盘数字）、`StrokeKeyboardTest.aHeldStarOrQuoteWhileTypingIsTheWildcardOrSeparator`（打着笔画时长按选的 `*`、`'` 是通配、分词）；设备上照跑。
 
 ### TBL-69 [P1] 笔画的键有自己的设置卡片，只在添加了笔画时出现
 - **前提**：B0-笔画。
 - **操作**：设置 → 按键 → 按键字符和快捷键，看顶上的卡片；点 **笔画**，点 丨。然后在 **输入法** 里去掉笔画，再看卡片；在设置搜索里搜「笔画」。
-- **预期**：添加了笔画时 **功能键** 前面有 **笔画** 卡片，画着 一 丨 丿 / 丶 乛 * / 、 ， 。；丨 的对话框列表是 A B C 2 a b c…（和九键 2 一样）。在这里改不影响九键，改九键也不影响这里。去掉笔画后卡片不见；搜索「笔画」能找到这张卡片，没添加时结果写「未添加」。
+- **预期**：添加了笔画时 **功能键** 前面有 **笔画** 卡片，画着 一 丨 丿 / 丶 乛 * / 、 ， 。 和右列的 0；丨 的对话框列表是 A B C 2 a b c…（和九键 2 一样）。在这里改不影响九键，改九键也不影响这里。去掉笔画后卡片不见；搜索「笔画」能找到这张卡片，没添加时结果写「未添加」。
 - **JVM**：ime-core `KeyShortcutPagesTest.strokesTabIsItsThreeByThreeAsTheKeyboardShowsIt` + app `PopupOverridesLayoutTabTest.strokeHasATabOfItsOwnKeysWhileItIsAdded`（只在添加时有卡片、列表和九键同、改的是 `stroke/n`）、`SettingsIndexTest.strokesKeysTabIsFoundAndSaidNotAddedWhileItIsNot`、`SettingsPagesTest.strokesTabIsRevealedOnceStrokeIsAdded`（添加后搜索能翻到这张卡片）；设备上照跑（卡片和对话框）。
 
-### TBL-70 [P1] 升级时九键 1～9 改过的设置复制给笔画一次
-- **前提**：0.6.3 里改过九键几个键的长按或上下滑（比如关掉 2 的长按），升级到 0.7.0。
+### TBL-70 [P1] 升级时九键 1～9 和 0 改过的设置复制给笔画一次
+- **前提**：0.6.3 里改过九键几个键的长按或上下滑（比如关掉 2 的长按、给 0 设上滑），升级到 0.7.0。
 - **操作**：打开笔画键盘长按对应的键；到 **按键字符和快捷键 → 笔画** 看这几个键。再改九键的 2，回来看笔画的 丨。恢复一个改过笔画设置的旧备份。
 - **预期**：笔画上对应位置的键和九键改过的一样；笔画上已经改过的键不被盖掉；之后改九键不再影响笔画（只复制一次，重启也不再复制）。恢复的旧备份（还没有笔画自己的设置）同样复制一次，新备份里笔画的设置照原样。
-- **JVM**：ime-core `RenamedKeysTest.strokesKeysTakeTheNineKeysSettingsOnce`（复制、不盖已改的、标记、只一次、新装也标记）+ app `KeyListsUpgradeTest.aBackupCopiesTheNineKeysToStrokesOnceOrKeepsStrokesOwn`（备份恢复后复制一次，新备份照原样）；设备上不跑（要旧版本的数据）。
+- **JVM**：ime-core `RenamedKeysTest.strokesKeysTakeTheNineKeysSettingsOnce`（复制、不盖已改的、标记、只一次、新装也标记）、`RenamedKeysTest.strokesZeroTakesTheNineKeysZeroOnceEvenAfterThe3x3`（0 另有标记：已有 3×3 标记的 0.7.0 测试版也复制一次 0，3×3 不再动）+ app `KeyListsUpgradeTest.aBackupCopiesTheNineKeysToStrokesOnceOrKeepsStrokesOwn`（备份恢复后复制一次，新备份照原样；只有 3×3 标记的复制 0）；设备上不跑（要旧版本的数据）。
 
 ### TBL-71 [P1] 分词打词：词典里没有的说法由句子模型拼出，中间的字打一笔也行；词后面跟着第一个字
 - **前提**：B0-笔画。空框。

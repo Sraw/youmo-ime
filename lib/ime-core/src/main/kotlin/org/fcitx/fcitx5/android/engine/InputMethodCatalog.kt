@@ -94,7 +94,7 @@ object InputMethodCatalog {
         c in Keyboard.CHAIZI_U -> im == Keyboard.chaiziIm(c)
         Keyboard.isTap(c) || c in NineKeyLetters.CUSTOM_BLOCK || c in Keyboard.PINYIN_NINE || c in Keyboard.PINYIN_18 || c in Keyboard.ZHUYIN_NINE || c in Keyboard.ZHUYIN_FULL -> im == PINYIN
         c in Keyboard.SHUANGPIN_14 -> im == SHUANGPIN
-        c in Keyboard.STROKE_KEYS -> im == STROKE
+        c in Keyboard.STROKE_KEYS || c == Keyboard.STROKE_ZERO -> im == STROKE
         else -> when (NineKeyLetters.ofCode(c)) {
             null -> false
             NineKeyLetters.G14 -> im == PINYIN

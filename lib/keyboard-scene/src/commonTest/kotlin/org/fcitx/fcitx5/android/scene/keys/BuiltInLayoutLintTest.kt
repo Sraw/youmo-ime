@@ -113,14 +113,10 @@ class BuiltInLayoutLintTest {
             k.attrs.role in setOf("back", "lock", "reading", "lookup", "lookup-on") ||
             k.key.id in setOf("search", "emoji", "emoticon", "page-up", "page-down") ||
             (k.file == "number.xml" && k.key.id.none { it.isLetterOrDigit() }) ||
-            (k.file == "qwerty.xml" && k.attrs.role in setOf("semicolon", "star")) ||
-            strokeQuestion(k)
-
-        // 笔画's ？ sits where 九键's 0 is, whose name (zero) is every keyboard's 0 and no ？'s
-        fun strokeQuestion(k: Written): Boolean = k.file == "stroke.xml" && k.key.id == "question"
+            (k.file == "qwerty.xml" && k.attrs.role in setOf("semicolon", "star"))
 
         // qwerty's ; and * (above), and 注音's keys: a zhuyin face has no room for a corner (rules C, its layouts' defaults)
         fun markOffKept(k: Written): Boolean =
-            (k.file == "qwerty.xml" && k.attrs.role in setOf("semicolon", "star")) || k.file in setOf("zhuyin.xml", "zhuyin-nine.xml") || strokeQuestion(k)
+            (k.file == "qwerty.xml" && k.attrs.role in setOf("semicolon", "star")) || k.file in setOf("zhuyin.xml", "zhuyin-nine.xml")
     }
 }

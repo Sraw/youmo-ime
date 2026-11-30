@@ -18,12 +18,15 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
 import org.fcitx.fcitx5.android.input.keyboard.forgetTheTestsLayouts
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
+import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.keys.KeyId
+import org.fcitx.fcitx5.android.ui.main.settings.cards.KeyboardGlyphView
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -231,7 +234,7 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertEquals(listOf("+", "D", "ð", "U"), KeyCaps.resolver(st.activity, "luan17")!!.edit(KeyId("luan17/d")).items)
     }
 
-    // 笔画's 3×3 is its own (stroke/1 … 9): a tab only while 笔画 is added, its keys as built in the nine keys' of their places
+    // 笔画's 3×3 and 0 are its own (stroke/1 … 9, stroke/0): a tab only while 笔画 is added, its keys as built in the nine keys' of their places
     @Test
     @Uat("TBL-69")
     fun strokeHasATabOfItsOwnKeysWhileItIsAdded() {
@@ -245,7 +248,20 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         ims(InputMethodCatalog.PINYIN, InputMethodCatalog.STROKE)
         st.recreate()
         clickName(name)
-        for (label in listOf("一", "丨", "丿", "丶", "乛", "*", "、", "，", "。")) keyCalled(label)
+        for (label in listOf("一", "丨", "丿", "丶", "乛", "*", "、", "，", "。", "0")) keyCalled(label)
+        // each row in the keyboard's columns, not centred alone: 、 under 一, 。 under 丿, the 0 in the column right of them
+        fun left(label: String) = IntArray(2).also { keyCalled(label).getLocationOnScreen(it) }[0].toFloat()
+        fun right(label: String) = left(label) + keyCalled(label).width
+        assertEquals(left("一"), left("、"), 1f)
+        assertEquals(right("丿"), right("。"), 1f)
+        assertTrue("${left("0")} ${right("丿")}", left("0") > right("丿"))
+        // the tab's picture as well: the third row's 、 under 一, its 0 in the column right of 丿, which rows 1 and 2 lack
+        val picture = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<KeyboardGlyphView>()
+            .mapNotNull { it.places }.single { p -> p.map { it?.size } == listOf(3, 3, 4) }.map { it!! }
+        assertEquals(picture[0][0].start, picture[2][0].start, 1e-4f)
+        assertEquals(picture[0][2].endInclusive, picture[2][3].start, 1e-4f)
+        assertTrue(picture.toString(), picture[0][2].endInclusive < 0.9f)
+        assertEquals(1f, picture[2][3].endInclusive, 1e-4f)
         val d = dialogOf("丨")
         val items = KeyboardHarness.all(d.window!!.decorView).mapNotNull { it.contentDescription?.toString() }.toList()
         assertTrue(items.toString(), listOf("A", "2", "a", "c").all { it in items })
@@ -254,7 +270,31 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         for (n in 1..9) {
             assertEquals("$n", KeyCaps.resolver(st.activity, "nine")!!.edit(KeyId("t9/$n")).items, KeyCaps.resolver(st.activity, "stroke")!!.edit(KeyId("stroke/$n")).items)
         }
+        // the 0 as the nine keys' by default: nothing held
+        assertEquals(emptyList<Any>(), KeyCaps.resolver(st.activity, "stroke")!!.edit(KeyId("stroke/0")).items)
         assertEquals("stroke", KeyCaps.defaultBoard("stroke/2"))
+    }
+
+    // a row with a key not on the board (one the layout hides), or out of order, is centred; the other rows stay placed
+    @Test
+    fun aRowThatCantBePlacedIsCentredAlone() {
+        fun key(name: String) = KeyShortcutPages.Key(name, "t/$name")
+        val page = KeyShortcutPages.Page("t", listOf(listOf(key("q"), key("w")), listOf(key("e"))))
+        val places = mapOf("t/q" to 0.0..10.0, "t/w" to 10.0..20.0, "t/e" to 25.0..40.0)
+        fun rows(p: Map<String, ClosedFloatingPointRange<Double>>) = PopupOverridesFragment.placedRows(page, p).rows
+        assertEquals(listOf(listOf(0f..0.25f, 0.25f..0.5f), listOf(0.625f..1f)), rows(places))
+        assertEquals(listOf(listOf(0f..0.5f, 0.5f..1f), null), rows(places - "t/e"))
+        assertEquals(listOf(null, listOf(0.625f..1f)), rows(places + ("t/w" to 0.0..10.0) + ("t/q" to 10.0..20.0)))
+        assertEquals(listOf(null, null), rows(emptyMap()))
+    }
+
+    // split on a tablet, the card is still one board: no gap between g and h
+    @Test
+    fun aSplitKeyboardsCardIsOneBoard() {
+        prefs.setStyle(KeyboardStyle.SPLIT)
+        assertTrue(KeyCaps.board(st.activity, "full/g").split)
+        val places = KeyCaps.places(st.activity, KeyNames.QWERTY, "full/g")
+        assertEquals(places.getValue("full/g").endInclusive, places.getValue("full/h").start, 1e-6)
     }
 
     // remade while fcitx starts, 笔画's tab is not there yet: it is the one shown again once fcitx tells 笔画 is on
