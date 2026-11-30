@@ -8,6 +8,8 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.core.FcitxKeyMapping
+import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
@@ -17,7 +19,10 @@ import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
+import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.ShownKey
+import org.fcitx.fcitx5.android.input.popup.PopupFocus
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -81,6 +86,65 @@ class StrokeKeyboardTest {
         EngineState.syllablesState.value = EngineState.SyllableState(im = InputMethodCatalog.PINYIN, composing = true)
         h.idle()
         assertTrue(h.texts().toString(), "*" in h.texts())
+    }
+
+    // 一 … 。 are 九键's 1–9 by their places: the digit in the corner, held and swiped up; a held letter goes in as it is (h is
+    // never 横); typing, a digit held or swiped up is the keypad's, picking that candidate as on 九键
+    @Test
+    @Uat("TBL-68")
+    fun theThreeByThreeHoldsAndSwipesAsTheNineKeysOfItsPlaces() = KeyboardHarness(TestThemes.PixelLight, stroke).use { h ->
+        h.start()
+        h.chinesePunctuation(stroke)
+        h.relayout()
+        val ids = listOf("h", "s", "p", "n", "z", "any", "split", "comma", "period")
+        assertEquals((1..9).map { "$it" }, ids.map { h.keyNamed(it).alt })
+        h.api.calls.clear()
+        val n = h.keyNamed("n")
+        h.heldTo(n, "h")
+        assertEquals(h.api.calls.toString(), "h", h.field.text.toString())
+        assertTrue(h.api.calls.toString(), h.api.calls.none { it.startsWith("sendKey") })
+        EngineState.syllablesState.value = EngineState.SyllableState(im = InputMethodCatalog.STROKE, composing = true)
+        h.idle()
+        h.api.calls.clear()
+        val p = h.keyNamed("p")
+        h.touch(p, h.at(p), h.at(p, dy = -25f, ms = 30), h.at(p, dy = -50f, ms = 30))
+        h.heldTo(h.keyNamed("split"), "7")
+        val keypad = h.api.calls.filter { it.startsWith("sendKey") && "up=false" in it }.map { Regex("sym=(\\d+)").find(it)?.groupValues?.get(1)?.toInt() }
+        assertEquals(listOf(FcitxKeyMapping.FcitxKey_KP_3, FcitxKeyMapping.FcitxKey_KP_7), keypad)
+        assertEquals("h", h.field.text.toString())
+    }
+
+    // while strokes are typed a held * or ' is the engine's key, 通配 and 分词, as on a hardware keyboard; idle they are text
+    @Test
+    @Uat("TBL-68")
+    fun aHeldStarOrQuoteWhileTypingIsTheWildcardOrSeparator() = KeyboardHarness(TestThemes.PixelLight, stroke).use { h ->
+        h.start()
+        EngineState.syllablesState.value = EngineState.SyllableState(im = InputMethodCatalog.STROKE, composing = true)
+        val preedit = FormattedText(arrayOf("丨"), intArrayOf(0), 1)
+        h.api.inputPanelCached = HostEvent.InputPanel(preedit, FormattedText.Empty, FormattedText.Empty)
+        h.emit(h.api.inputPanelCached)
+        h.idle()
+        h.api.calls.clear()
+        h.heldTo(h.keyNamed("split"), "*")
+        h.heldTo(h.keyNamed("period"), "'")
+        val sent = h.api.calls.filter { it.startsWith("sendKey") && "up=false" in it }.map { Regex("key=([^,]*)").find(it)?.groupValues?.get(1) }
+        assertEquals(listOf("*", "'"), sent)
+        assertEquals("", h.field.text.toString())
+    }
+
+    // the popup moves its focus by how far the finger goes from the cell it starts on, not by where it is
+    private fun KeyboardHarness.heldTo(key: ShownKey, label: String) {
+        val f = finger(key, at(key))
+        advance(700)
+        val cells = popupChoices()
+        assertTrue(cells.toString(), listOf(label, key.alt).all { l -> cells.any { it.text == l } })
+        fun centre(text: String?) = cells.last { it.text == text }.cell.let { it.exactCenterX() to it.exactCenterY() }
+        val (from, to) = centre(key.alt) to centre(label)
+        val step = PopupFocus.STEP / service.resources.displayMetrics.density
+        f.move(at(key))
+        val p = at(key, (to.first - from.first) * step, (to.second - from.second) * step)
+        f.move(p)
+        f.up(p)
     }
 
     @After

@@ -140,6 +140,7 @@ object LayoutTexts {
         "nine" -> ctx.getString(R.string.shortcut_page_nine)
         "zhuyin" -> ctx.getString(R.string.shortcut_page_zyfull)
         "zhuyin-nine" -> ctx.getString(R.string.shortcut_page_zy9)
+        "stroke" -> ctx.getString(R.string.im_stroke)
         "number" -> ctx.getString(R.string.layout_section_number)
         "symbols" -> ctx.getString(R.string.layout_section_symbols)
         "emoji" -> ctx.getString(R.string.layout_board_emoji)

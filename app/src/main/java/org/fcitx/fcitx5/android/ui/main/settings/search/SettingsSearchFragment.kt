@@ -225,7 +225,7 @@ class SettingsSearchFragment : Fragment() {
         /** A choice, a command, an input method not in [added] (unsaid while unknown), the other name it was found by. */
         fun notes(context: Context, found: SettingsSearch.Found<SettingsIndex.Target>, added: Set<String>?): List<String> {
             val entry = found.entry
-            val im = (entry.target.route as? SettingsRoute.InputMethodConfig)?.uniqueName
+            val im = entry.target.im ?: (entry.target.route as? SettingsRoute.InputMethodConfig)?.uniqueName
             return listOfNotNull(
                 when (entry.kind) {
                     SettingsSearch.Kind.VALUE -> context.getString(R.string.search_is_choice)

@@ -43,14 +43,24 @@ object RenamedKeys {
      * The user's [LUAN17] settings copied to 乱序17's own keys once: the texts to store, null where one stays (a later version's).
      * The mark is written even with nothing to copy, else later full-keyboard edits would be copied at the next start.
      */
-    fun luan17(lists: String?, swipes: String?): Pair<String?, String?> {
-        val l = KeyLists.parse(lists)?.takeIf { LUAN17_COPIED !in it.copied }?.let { parsed ->
-            val copied = keyLists(lists, LUAN17)?.let(KeyLists::parse) ?: parsed
-            copied.copied(LUAN17_COPIED).serialize()
+    fun luan17(lists: String?, swipes: String?): Pair<String?, String?> = copiedOnce(lists, swipes, LUAN17, LUAN17_COPIED)
+
+    /** 笔画's 3×3 by the nine key each sits on (`t9/1`, now `stroke/1`). */
+    val STROKE: Map<String, String> = (1..9).associate { "t9/$it" to "stroke/$it" }
+
+    const val STROKE_COPIED = "stroke"
+
+    /** The user's nine-key settings copied to 笔画's own keys once, as [luan17]. */
+    fun stroke(lists: String?, swipes: String?): Pair<String?, String?> = copiedOnce(lists, swipes, STROKE, STROKE_COPIED)
+
+    private fun copiedOnce(lists: String?, swipes: String?, renames: Map<String, String>, mark: String): Pair<String?, String?> {
+        val l = KeyLists.parse(lists)?.takeIf { mark !in it.copied }?.let { parsed ->
+            val copied = keyLists(lists, renames)?.let(KeyLists::parse) ?: parsed
+            copied.copied(mark).serialize()
         }
-        val s = swipes.orEmpty().takeUnless(SwipeSlots::isLater)?.let(SwipeSlots::parse)?.takeIf { LUAN17_COPIED !in it.copied }?.let { parsed ->
-            val copied = keySwipes(swipes, LUAN17)?.let(SwipeSlots::parse) ?: parsed
-            copied.copied(LUAN17_COPIED).serialize()
+        val s = swipes.orEmpty().takeUnless(SwipeSlots::isLater)?.let(SwipeSlots::parse)?.takeIf { mark !in it.copied }?.let { parsed ->
+            val copied = keySwipes(swipes, renames)?.let(SwipeSlots::parse) ?: parsed
+            copied.copied(mark).serialize()
         }
         return l to s
     }
