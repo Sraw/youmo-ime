@@ -30,12 +30,14 @@ class SharedInputSavesTest {
         val fcitx = FakeHostApi()
         val cfg = mutableMapOf<String, String>().apply {
             this[EngineSettings.EMOJI] = "False"
-            this[EngineSettings.CHAIZI] = "True"
+            this[EngineSettings.CHAIZI] = "False"
+            this[EngineSettings.SHUANGPIN_KEYS_SHOWN] = "True"
         }
         SharedInputFragment().saveConfig(fcitx, cfg)
         val saved = fcitx.imOptions(InputMethodCatalog.PINYIN)!!
         assertEquals("False", saved[EngineSettings.EMOJI])
-        assertNull(saved[EngineSettings.CHAIZI])
+        assertEquals("False", saved[EngineSettings.CHAIZI])
+        assertNull(saved[EngineSettings.SHUANGPIN_KEYS_SHOWN])
     }
 
     // pinyin's page open behind read the shared options before they changed: its save leaves them as set
@@ -45,8 +47,8 @@ class SharedInputSavesTest {
         val behind = options.page(InputMethodCatalog.PINYIN)!!.leaves().toMutableMap()
         val shared = options.page(InputMethodCatalog.PINYIN)!!.leaves().toMutableMap()
         shared[EngineSettings.EMOJI] = "False"
+        shared[EngineSettings.CHAIZI] = "False"
         options.setPage(InputMethodCatalog.PINYIN, ConfigTree.of(InputMethodSettings.only(InputMethodSettings.SHARED, shared)))
-        behind[EngineSettings.CHAIZI] = "False"
         options.setPage(InputMethodCatalog.PINYIN, ConfigTree.of(InputMethodSettings.only(InputMethodSettings.of(InputMethodCatalog.PINYIN)!!, behind)))
         val read = options.toSettings(ModelLevel.HIGH)
         assertFalse(read.emoji)

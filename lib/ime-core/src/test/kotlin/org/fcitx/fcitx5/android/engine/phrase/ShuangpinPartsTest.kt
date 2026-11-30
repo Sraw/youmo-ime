@@ -98,4 +98,17 @@ class ShuangpinPartsTest {
         assertEquals(null, p.spelling(""))
         assertEquals(null, base.spelling("niuniuniu"))
     }
+
+    // 乱序17's H is h and p both: haha and papa are one key string, each spelling's commonest first
+    @Uat("SP-89")
+    @Test
+    fun luan17sTwoInitialKeysOfferEachSpellingsCommonestBeforeAnyRarer() {
+        val scheme = ShuangpinScheme.LUAN17
+        assertEquals(keys(scheme, "ha", "ha"), keys(scheme, "pa", "pa"))
+        val two = mapOf("haha" to listOf("甲", "乙"), "papa" to listOf("丙", "丁"))
+        val p = ShuangpinParts(scheme, PartsLookup { letters -> two[letters].orEmpty().map { it to letters } })
+        val got = p.of(keys(scheme, "ha", "ha")).map { it.first }
+        assertEquals(setOf("甲", "丙"), got.take(2).toSet())
+        assertEquals(setOf("乙", "丁"), got.drop(2).toSet())
+    }
 }

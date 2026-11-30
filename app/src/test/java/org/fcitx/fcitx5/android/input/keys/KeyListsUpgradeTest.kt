@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.core.dirsUnder
 import org.fcitx.fcitx5.android.data.UserDataManager
 import org.fcitx.fcitx5.android.data.importedUserDataMarker
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
 import org.junit.Assert.assertEquals
@@ -55,7 +56,9 @@ class KeyListsUpgradeTest {
     @Test
     fun aNewInstallHasTheEmptyLists() {
         started()
-        assertEquals("@2", stored())
+        // marked copied: the full keyboard's later settings are never taken for old ones of 乱序17
+        assertEquals("@2\n#copied\tluan17", stored())
+        assertEquals(setOf("luan17"), SwipeSlots.parse(sp.getString(AppPrefs.KEY_SWIPES, null)!!).copied)
     }
 
     @Test
@@ -83,7 +86,7 @@ class KeyListsUpgradeTest {
         // 全部恢复默认 writes the empty lists: the old ones, still stored, never come back
         sp.edit { putString(AppPrefs.KEY_LISTS, KeyLists.HEADER) }
         started()
-        assertEquals("@2", stored())
+        assertEquals("@2\n#copied\tluan17", stored())
     }
 
     @Test
@@ -101,7 +104,7 @@ class KeyListsUpgradeTest {
     fun aWrongTypeIsMigratedNeverACrash() {
         sp.edit { putInt(AppPrefs.KEY_LISTS, 3); putInt(AppPrefs.POPUP_OVERRIDES, 1) }
         started()
-        assertEquals("@2", stored())
+        assertEquals("@2\n#copied\tluan17", stored())
         sp.edit { putString(AppPrefs.KEY_LISTS, " "); v052() }
         started()
         assertEquals(UserList(false, listOf("!", "1", "Q")), KeyLists.parse(stored())!![KeyId("full/q")])
@@ -162,8 +165,11 @@ class KeyListsUpgradeTest {
         assertEquals(UserList.Off, lists[KeyId("full/w")])
         assertEquals(listOf("1", ".", ","), lists[KeyId("t9/1")]?.items)
         val new = imported("key-lists-060", mapOf(AppPrefs.KEY_LISTS to "@2\nfull/w\toff", AppPrefs.POPUP_OVERRIDES to "w 2"))
-        assertEquals("@2\nfull/w\toff", new.storedKeyLists())
+        // 0.6's kept, its 乱序17 keys copied once
+        assertEquals("@2\n#copied\tluan17\nfull/w\toff\nluan17/w\toff", new.storedKeyLists())
         assertEquals(UserList.Off, cache(new).current[KeyId("full/w")])
+        started(new)
+        assertEquals("@2\n#copied\tluan17\nfull/w\toff\nluan17/w\toff", new.storedKeyLists())
     }
 
     // the device-protected copy is 0.5.2's, never migrated (dropRetired runs unlocked only): read migrated, nothing written
@@ -176,11 +182,11 @@ class KeyListsUpgradeTest {
         val expected = KeyLists.parse(KeyListsMigration.upgrade(migrated, KeyboardVariant.STANDARD_NINE))!!
         assertEquals(expected, c.current)
         assertFalse(sp.contains(AppPrefs.KEY_LISTS))
-        // the caches' readers see no change
-        val v = c.version
+        // the start writes them, 乱序17's keys copied from the full keyboard's
         started(locked)
-        assertEquals(expected, c.current)
-        assertEquals(v, c.version)
+        assertEquals(expected[KeyId("full/q")], c.current[KeyId("full/q")])
+        assertEquals(expected[KeyId("full/q")], c.current[KeyId("luan17/q")])
+        val v = c.version
         locked.internal.keyLists.setValue("@2\nfull/q\toff")
         assertEquals(UserList.Off, c.current[KeyId("full/q")])
         assertTrue(c.version > v)

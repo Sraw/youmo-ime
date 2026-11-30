@@ -842,3 +842,17 @@
 - **操作**：回测试页看 c、x、v、m、z；按住 c 往下滑过阈值别松手看气泡，松手；按住 m 往下滑看气泡，松手；开着读屏时摸 c、m。
 - **预期**：c 左上画整个「Copy」，x 画整个「剪下来」（地方不够时压窄一点，不截），v 画「打开…」（太长：前两个字加「…」），m 画「邮箱」（不是「电子…」），z 画自带的「撤销」；都没有图标；颜色、字体和快捷键一样，不和字母、右上的小字叠。滑 c 时气泡写「复制」，下滑照样复制；滑 m 时气泡是整段文字，打出「电子邮件」；读屏念「复制」和整段文字，不念别名。功能键、九键上的别名也照这样画。
 - **JVM**：`CommandTextMarksUatTest.aUsersOwnLabelIsDrawnOnEveryBoard`（全键盘 c、x、v、m，退格的清除，九键 2）；ime-core `KeyResolverTest.aUsersAliasIsDrawnAsAName`（整个画、放不下时前两个字加「…」再画命令图标或文字的两条横线、空白折成一个空格、不换变量、没写时画短名）；keyboard-scene `CommandTextMarksTest.aUsersAliasIsDrawnAsANameThenCutThenItsSign`（三个字画全，太长的截成两个字加「…」，窄键盘上画命令自己的图标或文字的两条横线）；设备上 `uat.py run KB-141` 截键盘和两个气泡看。
+
+## 乱序17 的键
+
+### KB-142 [P1] 乱序17 的键有自己的长按、滑动和角标
+- **前提**：B0-双拼，**方案** 选"乱序17"。
+- **操作**：**按键 → 按键字符和快捷键** 的全键盘页把 H 的长按改成 `H ! h`、上滑改成文字 okay；回测试页看乱序17 的 HP 键，长按它；再在乱序17 页把 HP 的长按改成 `P ? p`，换到全键盘（方案换回小鹤）看 H；回到乱序17 页看 D 的列表，删掉 U，保存，回测试页长按 D；再在 D 上点 **恢复此键默认**。
+- **预期**：改全键盘的 H 不影响 HP 键（角标、长按、上滑照旧），改 HP 也不影响全键盘的 H；乱序17 页里 D 的列表是 `+ D ð U`，带框的是 `+`；删了 U 存下后长按 D 没有 U（这块键盘就没有拆字入口），恢复默认后 U 回来。全键盘的 D 一直是 `+ D ð`。JVM 上还有：主题包里自带的旧 `luan17.xml`（键名写的是 `full/*`）读入时当成 `luan17/*`，照样替换内置的；用户自己的布局不能用 `luan17` 这个名字。
+- **JVM**：ime-core `KeyResolverTest.luan17sKeysAreItsOwnTheFullKeyboardsAsBuiltIn`、`KeyResolverGoldenTest`（`keys-golden.tsv` 的 `luan17/*` 行，`full/*` 不变）；keyboard-scene `PackLayoutsTest.anOldPacksLuan17IsReadWithItsKeysOwnNames`、`BuiltInLayoutLintTest`；app `PopupOverridesLayoutTabTest.luan17HasATabOfItsOwnKeysWhileShuangpinIsOnWithIt`（乱序17 页只在双拼开着、方案是乱序17 时有，D 的列表带 U）；设备上跑。
+
+### KB-143 [P1] 升级时把全键盘改过的设置复制到乱序17 一次
+- **前提**：0.6.3（或 0.7.0 测试包）里在全键盘上改过 H 的长按和上滑、把 D 的长按改成 `+ D`；覆盖装这一版（或恢复那时的备份）。
+- **操作**：打开键盘，**方案** 选乱序17，看 HP、D；在全键盘上再改一次 H 的长按，重启输入法，看 HP。
+- **预期**：HP 的长按、上滑是全键盘改过的样子；D 的长按是 `+ D`，没有 U（照原样复制，不补）；之后在全键盘上再改 H，HP 不跟着变（只复制一次）。乱序17 上已经改过的键不被覆盖。新装的也写上「已复制」的标记，以后全键盘的改动不会被当成旧设置复制过去。降回 0.6.x 时全键盘的设置一个不丢；在 0.6.x 存过一次再升上来，乱序17 上还没改过的键会再复制一次，改过的不动。
+- **JVM**：ime-core `RenamedKeysTest.luan17sKeysTakeTheFullKeyboardsSettingsOnceAsTheyAre`、`.aNewInstallIsMarkedSoTheFullKeyboardsLaterSettingsAreNotCopied`、`.theMarkOutlivesEveryChangeAndARenamedPack`、`DowngradeTo060Test.theLuan17CopyAndItsMarkLeave060sFullKeysAsTheyWere`、`.aMarkLostTo060sSaveCopiesOnlyTheLuan17KeysStillUnset`；app `KeyListsUpgradeTest.aNewInstallHasTheEmptyLists`、`.aBackupImportedIsMigratedAtTheStartAfterOr0_6sKept`、`.directBootReadsTheOldOnesMigratedInMemory`；设备上不跑（发版时从 0.6.3 覆盖装手工看一次）。

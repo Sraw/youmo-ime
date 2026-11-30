@@ -17,6 +17,9 @@ class Chaizi private constructor(private val chars: Map<String, List<String>>) {
 
     val size get() = chars.size
 
+    /** Each spelling's characters, commonest first. */
+    internal val spellings: Map<String, List<String>> get() = chars
+
     companion object {
         val EMPTY = Chaizi(emptyMap())
 

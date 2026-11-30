@@ -216,12 +216,14 @@ class T9Segmenter(
         // a bar-chosen syllable (lower case) is no key, so never a word's
         val words = if (latin == null && userLatin == null) null else LatinWords.markedOnKeys(input, letters, latin, userLatin)
         return GraphEdges.build(input) { at, edges ->
-            if (input[at] in 'a'..'z') {
-                chosen(input, at, edges)
-            } else {
-                walk(input, at, edges, placed)
-                if (touched != null) slipped(input, at, edges, placed, touched)
-                if (words != null && words[at]) edges.add(at, 1, Kind.LETTER, letterMatches(input[at]))
+            if (!GraphEdges.chaizi(input, at, edges)) {
+                if (input[at] in 'a'..'z') {
+                    chosen(input, at, edges)
+                } else {
+                    walk(input, at, edges, placed)
+                    if (touched != null) slipped(input, at, edges, placed, touched)
+                    if (words != null && words[at]) edges.add(at, 1, Kind.LETTER, letterMatches(input[at]))
+                }
             }
         }
     }

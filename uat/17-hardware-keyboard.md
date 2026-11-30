@@ -311,3 +311,11 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：按实体键盘的 n；点光标旁小窗上的键盘图标。
 - **预期**：「中」上屏，接着编码处是 n；屏幕键盘回来时手写还开着。
 - **JVM**：`HardwareKeysUatTest.aHardwareKeyPutsTheWrittenInThenTypes`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+
+## 乱序17 遇上实体键盘
+
+### HK-49 [P1] 乱序17：Shift+U 进拆字，大写锁定时 U 直接上屏
+- **前提**：无（JVM）。
+- **操作**：双拼方案乱序17，实体键盘按 Shift+U，再按 hao hao 的乱序17 键；另开一次，Caps Lock 下按 U。
+- **预期**：Shift+U 后拆出「好」这类字，和屏幕上长按 D 选 U 一样（U 后不做笔画查字）；Caps Lock 下 U 交给应用，没有编码行。
+- **JVM**：ime-core `HostCoreShuangpinCapitalTest.luan17sHardwareShiftUStartsThePartsUnderCapsLockItIsTheApps`；设备上不跑。

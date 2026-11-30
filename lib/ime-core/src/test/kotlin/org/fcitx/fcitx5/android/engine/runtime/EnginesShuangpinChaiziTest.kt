@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.platform.MemoryFiles
 import org.fcitx.fcitx5.android.engine.session.Action
+import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -89,21 +90,41 @@ class EnginesShuangpinChaiziTest : EnginesFixture() {
 
     @Uat("SP-84")
     @Test
-    fun everyFullKeyboardSchemeButLuan17() {
+    fun everyFullKeyboardSchemeLuan17Too() {
         for ((name, scheme) in EngineSettings.SCHEMES) {
             val engines = engines(EngineSettings(shuangpin = name))
             val u = engines.onEvent(SHUANGPIN, EngineEvent.CHAR, 'U'.code)
-            if (scheme == ShuangpinScheme.LUAN17) {
-                // its keyboard has no ⇧: U is the app's, as before
-                assertFalse(name, u.handled)
-                assertEquals(name, "", u.preedit)
-            } else {
-                assertTrue(name, u.handled)
-                assertEquals(name, "U", u.preedit)
-                assertEquals(name, "好", engines.type(SHUANGPIN, keys(scheme, "hao", "hao")).candidates.first())
-            }
+            assertTrue(name, u.handled)
+            assertEquals(name, "U", u.preedit)
+            assertEquals(name, "好", engines.type(SHUANGPIN, keys(scheme, "hao", "hao")).candidates.first())
             engines.close()
         }
+    }
+
+    // 乱序17's D offers U (its key list): no 笔画查字 after it, its screen having no p
+    @Uat("SP-89")
+    @Test
+    fun luan17sUReadsPartsButNoStrokes() {
+        strokes = Strokes.read("...\n乙\tz\n".reader().buffered(), "stroke").build().toByteArray()
+        assertEquals("乙", engines().type(SHUANGPIN, "Uz").candidates.first())
+        val engines = engines(EngineSettings(shuangpin = "Luan17"))
+        val s = engines.type(SHUANGPIN, "U" + keys(ShuangpinScheme.LUAN17, "niu", "niu", "niu"))
+        assertEquals("你", s.candidates.first())
+        engines.onEvent(SHUANGPIN, EngineEvent.RESET, 0)
+        val z = engines.type(SHUANGPIN, "Uz")
+        assertTrue(z.preedit, z.preedit.startsWith("U"))
+        assertFalse(z.candidates.toString(), "乙" in z.candidates)
+        engines.onEvent(SHUANGPIN, EngineEvent.RESET, 0)
+        // U17: the digit or space goes in after it
+        engines.type(SHUANGPIN, "U")
+        val digit = engines.onEvent(SHUANGPIN, EngineEvent.CHAR, '1'.code)
+        assertEquals("U", digit.commit)
+        assertFalse(digit.handled)
+        engines.type(SHUANGPIN, "U")
+        val space = engines.onEvent(SHUANGPIN, EngineEvent.CHAR, ' '.code)
+        assertEquals("U", space.commit)
+        assertFalse(space.handled)
+        engines.close()
     }
 
     @Uat("SP-81")
@@ -141,7 +162,7 @@ class EnginesShuangpinChaiziTest : EnginesFixture() {
         assertFalse(mid.handled)
         assertEquals("", mid.preedit)
         assertTrue(mid.commit, mid.commit.isNotEmpty())
-        val off = engines(EngineSettings(shuangpinChaizi = false))
+        val off = engines(EngineSettings(chaizi = false))
         val s = off.onEvent(SHUANGPIN, EngineEvent.CHAR, 'U'.code)
         assertFalse(s.handled)
         assertEquals("", s.preedit)
@@ -152,7 +173,7 @@ class EnginesShuangpinChaiziTest : EnginesFixture() {
         engines().context(SHUANGPIN, "", started = true)
         assertTrue(loaded.toString(), CHAIZI_DATA in loaded)
         loaded.clear()
-        engines(EngineSettings(shuangpinChaizi = false)).context(SHUANGPIN, "", started = true)
+        engines(EngineSettings(chaizi = false)).context(SHUANGPIN, "", started = true)
         assertFalse(loaded.toString(), CHAIZI_DATA in loaded)
     }
 }

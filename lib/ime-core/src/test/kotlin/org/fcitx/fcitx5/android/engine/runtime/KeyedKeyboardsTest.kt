@@ -43,7 +43,8 @@ class KeyedKeyboardsTest {
     @Test
     fun doubleSpellingsGroupedCodesAreOfTheLettersItsSessionIsMadeWith() {
         for (c in codes) {
-            val name = KeyboardPair.shuangpinKeyed(c) ?: continue
+            // 拆字's U is no letter
+            val name = KeyboardPair.shuangpinKeyed(c)?.takeUnless { c in Keyboard.CHAIZI_U } ?: continue
             if (c in Keyboard.SHUANGPIN_14) {
                 assertEquals(Integer.toHexString(c), NineKeyLetters.G14, KeyboardPair.lettersOf(name))
             } else {

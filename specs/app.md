@@ -1374,7 +1374,7 @@ rebuilt at once. No entry where there is no choice (a table with no usable layou
 乱序17 (`ImKeyboards.ownKeyboard(scheme)`) has no choice: `choices` is empty, `layoutOf` is `Layout.SHUANGPIN17`
 whatever is stored, `fallback` null so nothing is written and the keyboard chosen before comes back with another
 scheme; `KeyboardWindow.nameOf` makes it `TextKeyboard(board = "luan17")`, the scene layout `luan17.xml` (keys
-sending the full keyboard's letters, named as its keys, `full/h`; theme styles by board `luan17`; a pack may carry its own `luan17.xml` as for 注音 (`PackLayouts.replaces`; `judge` asks it for the letters the app's has, its 17),
+sending the full keyboard's letters, its keys named `luan17/h` with their own key lists and swipes, D's list `+ D ð U`; `RenamedKeys.luan17` copies the user's `full/*` ones over once at start, after `migrateKeyLists`, never over a `luan17/*` set, marking `#copied\tluan17` in both texts, a line 0.6.x skips, written on a new install too; theme styles by board `luan17`; a pack may carry its own `luan17.xml` as for 注音 (`PackLayouts.replaces`, an old one's `full/*` names read as `luan17/*` by `PackLayouts.aliased`; `judge` asks it for the letters the app's has, its 17),
 no user layout stands for it: `ThemeLayoutSwitch.boardOf` null), no glide; the settings row hides where nothing is offered. The settings pages
 show a section 「九键」 (`InputMethodSettings.NINE_KEYS`: 连按, 按键字母, one pref each, shared by
 pinyin's and English's nine keys; English's 九键英文打法 first in it; 双拼 has no such section, its
@@ -1453,10 +1453,10 @@ said so), a delete puts each panel using it back on the app's. A restore takes n
 what a field of it types (`lacks pad=…`, `CustomLayoutFiles.restorable`): as it is read no pad's scene is built again.
 
 Their key names (061-custom-layout §9, §19.4, L6). 按键字符和快捷键 adds a card per layout of the user's an input method draws (letters, nine or grouped; one with no key of a character's name none)
-(`ImKeyboards.inUse`: the slots' `shown(…).custom`, drawn ones, each once) before 功能键: ime-core's
+(`ImKeyboards.inUse`: the slots' `shown(…).custom`, drawn ones, each once) before 功能键, and 乱序17's built-in board the same way while 双拼 is enabled with its scheme (`ImKeyboards.ownKeyboard`, the host's cached enabled list, none known yet counting as on; its `luan17/*` keys are no other tab's): ime-core's
 `KeyShortcutPages.of` makes its page from the layout (every named key and own-named variant whatever its `when=`, no
 `fn/` names, each once; a built-in name its built-in tab's label, unless a group key's letters differ, an own name the
-layout's literal or binding argument), form `layout:<id>`, titled the layout's name; `KeyShortcutPages.sharedWith`
+layout's literal or binding argument, a literal's first line), form `layout:<id>`, titled the layout's name; `KeyShortcutPages.sharedWith`
 names the first other tab with the name, whose caps there carry 共用 and whose editor says 和「18 键」共用, its list
 started and defaulted on the app's board of the name (`KeyCaps.defaultBoard`). Such a tab draws and resolves on the
 layout itself (`SceneLayouts.board`: built-in, else `custom(id, stamp)` where drawn), sized by its base. A key of one of

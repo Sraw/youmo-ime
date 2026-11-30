@@ -86,6 +86,8 @@ object SwipeSlotPreset {
 class SwipeSlots private constructor(
     val orientation: SwipeOrientation,
     private val table: Map<String, SwipeSlot>,
+    /** One-time copies done ([COPIED] lines, which older builds skip); kept by every change. */
+    val copied: Set<String> = emptySet(),
 ) {
 
     fun resolve(key: String, up: Boolean): SwipeSlot = table[wayName(key, up)] ?: SwipeSlotPreset.of(key, up, orientation)
@@ -107,13 +109,13 @@ class SwipeSlots private constructor(
     fun with(key: String, up: Boolean, slot: SwipeSlot): SwipeSlots {
         val t = LinkedHashMap(table)
         if (slot == SwipeSlotPreset.of(key, up, orientation)) t.remove(wayName(key, up)) else t[wayName(key, up)] = slot
-        return SwipeSlots(orientation, t)
+        return SwipeSlots(orientation, t, copied)
     }
 
     /** 恢复默认. */
     fun without(keys: Collection<String>): SwipeSlots {
         val names = keys.flatMap { listOf(wayName(it, true), wayName(it, false)) }.toSet()
-        return SwipeSlots(orientation, table.filterKeys { it !in names })
+        return SwipeSlots(orientation, table.filterKeys { it !in names }, copied)
     }
 
     /** [up] null both: 设为长按首选、设为空. */
@@ -138,15 +140,18 @@ class SwipeSlots private constructor(
             val key = name.substringBeforeLast('.')
             if (!isFunction(key)) swapped[wayName(key, !name.endsWith(UP))] = slot
         }
-        return now.entries.fold(SwipeSlots(orientation.flipped, swapped)) { s, (k, ways) ->
+        return now.entries.fold(SwipeSlots(orientation.flipped, swapped, copied)) { s, (k, ways) ->
             s.with(k, true, ways.second).with(k, false, ways.first)
         }
     }
 
-    fun applied(orientation: SwipeOrientation): SwipeSlots = SwipeSlots(orientation, emptyMap())
+    fun applied(orientation: SwipeOrientation): SwipeSlots = SwipeSlots(orientation, emptyMap(), copied)
+
+    fun copied(name: String): SwipeSlots = SwipeSlots(orientation, table, copied + name)
 
     fun serialize(): String = buildString {
         append(HEADER).append('\t').append(orientation.key)
+        for (c in copied.sorted()) append('\n').append(COPIED).append('\t').append(c)
         table.forEach { (name, slot) ->
             append('\n').append(name).append('\t').append(valueOf(slot))
             // a line of its own: 0.6.3 reads only lines ending in .up or .down, so it keeps the command and draws its icon
@@ -156,11 +161,12 @@ class SwipeSlots private constructor(
         }
     }
 
+    // the marks are no setting: a list reset is the default with them or without
     override fun equals(other: Any?): Boolean = other is SwipeSlots && other.orientation == orientation && other.table == table
 
     override fun hashCode(): Int = orientation.hashCode() * 31 + table.hashCode()
 
-    override fun toString(): String = "SwipeSlots($orientation, $table)"
+    override fun toString(): String = "SwipeSlots($orientation, $table, $copied)"
 
     companion object {
         val Default = SwipeSlots(SwipeOrientation.FirstUp, emptyMap())
@@ -174,6 +180,9 @@ class SwipeSlots private constructor(
         private const val LOOK = ".look"
         private const val AS_TEXT = "text"
         private const val LABEL = ".label"
+
+        /** KeyLists' too: no `/`, so 0.6.x skips the line. */
+        const val COPIED = "#copied"
         /** KeyShortcutPreset reads the same names. */
         internal const val UP = ".up"
         internal const val DOWN = ".down"
@@ -211,6 +220,9 @@ class SwipeSlots private constructor(
             for ((name, label) in labels) (table[name] as? SwipeSlot.Text)?.let { table[name] = it.copy(label = label) }
         }
 
+        /** Another version's, which [parse] reads as [Default] and which is not this version's to write over. */
+        fun isLater(text: String): Boolean = text.lineSequence().first().substringBefore('\t').removeSuffix("\r").let { it.startsWith(VERSION) && it != HEADER }
+
         /**
          * Never throws: a missing or unknown header is [SwipeOrientation.FirstUp]; another version's (`@2`) is [Default]
          * whole, its lines may mean something else. Reading never rewrites the stored text, so a newer app finds its own.
@@ -220,6 +232,7 @@ class SwipeSlots private constructor(
             val table = LinkedHashMap<String, SwipeSlot>()
             val asText = HashSet<String>()
             val labels = HashMap<String, String>()
+            val copied = LinkedHashSet<String>()
             // lines end at \n alone: a text's \r is stored escaped (KeyShortcuts)
             for (raw in text.splitToSequence('\n')) {
                 val line = raw.removeSuffix("\r")
@@ -228,6 +241,7 @@ class SwipeSlots private constructor(
                 val value = if (tab < 0) "" else line.substring(tab + 1)
                 when {
                     name == HEADER -> SwipeOrientation.ofKey(value)?.let { orientation = it }
+                    name == COPIED && value.isNotEmpty() -> copied += value
                     name.startsWith(VERSION) -> return Default
                     '/' in name && (name.endsWith(UP) || name.endsWith(DOWN)) -> parseValue(value)?.let { table[name] = it }
                     '/' in name && name.endsWith(LOOK) && value == AS_TEXT -> asText += name.removeSuffix(LOOK)
@@ -240,7 +254,7 @@ class SwipeSlots private constructor(
             val clean = table.filter { (name, slot) ->
                 slot != SwipeSlotPreset.of(name.substringBeforeLast('.'), name.endsWith(UP), orientation)
             }
-            return SwipeSlots(orientation, clean)
+            return SwipeSlots(orientation, clean, copied)
         }
     }
 }

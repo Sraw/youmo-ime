@@ -2,7 +2,7 @@
 前提/操作/预期."""
 import time
 
-from uat import (PKG, Blocked, block_candidate, case, check, choose, first, grouped_keys, keys_at, open_url, script)
+from uat import (PKG, Blocked, block_candidate, case, check, choose, first, gear, grouped_keys, home, keys_at, open_url, script)
 
 
 
@@ -747,3 +747,72 @@ def py166(d):
         check(s.find(desc=back, where="all") is not None, f"{how}后点「{want}」没打开字卡")
         d.tap(s.find(desc=back, where="all").c, after=0.8)
     return "上滑到底点和、下滑到顶点华，都打开字卡（两次滑动都滚了）"
+
+
+def chaizi_u(d, key):
+    """[key] (a name of d.keys()) held and its list's U picked: the preedit after"""
+    script("02-keyboard").hold_pick(d, d.keys(refresh=True)[key], "U")
+    return d.preedit()
+
+
+@case("PY-176", base="B0-九键", mutates=True)
+def py176(d):
+    t9 = script("03-t9").t9
+    u = chaizi_u(d, "8")
+    t9(d, "648648648")
+    niu, row = d.cands(), d.preedit()
+    d.shot("kb", "九键：长按 8 选 U，648648648（niuniuniu）首选「犇」")
+    d.pick("犇")
+    t = d.field_text()
+    d.clear()
+    chaizi_u(d, "8")
+    t9(d, "748474847484")
+    shui = d.cands()
+    d.shot("kb", "九键：长按 8 选 U，748474847484（shuishuishui）首选「淼」")
+    d.clear()
+    k = d.keys(refresh=True)["8"]
+    d.touch(("down", *k), ("sleep", 0.9), ("up", *k))
+    time.sleep(0.5)
+    plain = (d.field_text() or "") + (d.preedit() or "")
+    d.clear()
+    home(d, "通用输入")
+    d.switch("拆字", False)
+    d.open_page("text")
+    chaizi_u(d, "8")
+    off, off_row = d.field_text(), d.preedit()
+    d.shot("kb", "拆字关掉：长按 8 选 U 打出字母 U")
+    check(u == "U", f"选 U 后编码行是「{u}」")
+    check(first(niu) == "犇" and row == "U niu niu niu", f"niuniuniu：编码行「{row}」，候选 {niu[:5]}")
+    check(t == "犇", f"点「犇」后框里是「{t}」")
+    check(first(shui) == "淼", f"shuishuishui 的候选 {shui[:5]}")
+    check(plain == "8", f"长按 8 直接松手：框里加编码行是「{plain}」")
+    check(off == "U" and not off_row, f"拆字关着：框里「{off}」，编码行「{off_row}」")
+    return f"「{row}」{niu[:3]}；{shui[:3]}；关掉后框里「{off}」"
+
+
+@case("PY-177", base="B0-14键", mutates=True)
+def py177(d):
+    got = {}
+    for name, key, niu, shui in (("14 键", "ui", "bn ui ui " * 3, "as gh ui ui " * 3),
+                                 ("18 键", "u", "bn io u " * 3, "sd h u io " * 3)):
+        if name == "18 键":
+            gear(d, "拼音")
+            choose(d, "键盘", "18 键")
+            d.open_page("text")
+        u = chaizi_u(d, key)
+        grouped_keys(d, niu.strip())
+        a = d.cands()
+        d.shot("kb", f"{name}：长按 {key.upper()} 选 U，niuniuniu 前三有「犇」")
+        d.pick("犇")
+        t = d.field_text()
+        d.clear()
+        chaizi_u(d, key)
+        grouped_keys(d, shui.strip())
+        b = d.cands()
+        d.shot("kb", f"{name}：长按 {key.upper()} 选 U，shuishuishui 前三有「淼」")
+        d.clear()
+        check(u == "U", f"{name} 选 U 后编码行是「{u}」")
+        check("犇" in a[:3] and t == "犇", f"{name} niuniuniu 的候选 {a[:5]}，框里「{t}」")
+        check("淼" in b[:3], f"{name} shuishuishui 的候选 {b[:5]}")
+        got[name] = (a[:3], b[:3])
+    return str(got)

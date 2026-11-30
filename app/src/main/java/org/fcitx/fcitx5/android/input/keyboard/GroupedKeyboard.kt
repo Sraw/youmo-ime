@@ -141,9 +141,11 @@ class GroupedKeyboard private constructor(
          * A long press's letter or digit is committed as it is (as 九键's): an ASCII letter sent as a key would
          * be the hardware keyboard's, full pinyin's.
          */
-        internal fun resolve(action: KeyAction, source: KeyActionListener.Source): KeyAction {
+        internal fun resolve(action: KeyAction, source: KeyActionListener.Source, chaiziU: Int? = null): KeyAction {
             if (source != KeyActionListener.Source.Popup) return action
             val c = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull() ?: return action
+            // the capital alone: the list's u is the letter
+            if (chaiziU != null && c == 'U') return KeyAction.SymAction(KeySym(UNICODE + chaiziU), KeyStates.Virtual)
             return if (c in '0'..'9' || c in 'a'..'z' || c in 'A'..'Z') KeyAction.CommitAction(c.toString()) else action
         }
     }
@@ -198,8 +200,12 @@ class GroupedKeyboard private constructor(
     }
 
     override fun onAction(action: KeyAction, source: KeyActionListener.Source) {
-        super.onAction(resolve(action, source), source)
+        super.onAction(resolve(action, source, chaiziU), source)
     }
+
+    // any key's code names the session the keys go to
+    internal val chaiziU: Int? get() =
+        Keyboard.chaiziU(keysIm, if (ownDrawn) grouping.letters.codes.first().code else builtInWire(builtInLetters.codes.first()))
 
     override fun pressed(key: KeyRef, clickAt: Float, clickDown: Float, action: KeyAction): KeyAction = tapped(action, clickAt, letters, leaning, clickDown)
 

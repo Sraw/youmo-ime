@@ -261,7 +261,7 @@ object SwipeFates {
             KeyNames.ZHUYIN_NINE -> R.string.shortcut_page_zy9
             KeyNames.ZHUYIN -> R.string.shortcut_page_zyfull
             KeyNames.NUMBER -> R.string.shortcut_page_number
-            // its keys are the full keyboard's (full/h): its own name, so it is not the full one twice
+            // its keys (luan17/h) are letters as the full keyboard's: its own name, so it is not the full one twice
             TextKeyboard.LUAN17 -> R.string.shuangpin_luan17
             else -> R.string.shortcut_page_full
         },

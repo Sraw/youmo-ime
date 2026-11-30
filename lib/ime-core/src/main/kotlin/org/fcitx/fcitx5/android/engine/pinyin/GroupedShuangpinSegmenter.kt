@@ -185,11 +185,13 @@ class GroupedShuangpinSegmenter(
         // a bar-chosen syllable (lower case) is no key, so never a word's
         val words = if (latin == null && userLatin == null) null else LatinWords.markedOnKeys(input, letters, latin, userLatin)
         return GraphEdges.build(input, lettersTyped = false) { at, edges ->
-            if (input[at] in 'a'..'z') {
-                chosen(input, at, edges)
-            } else {
-                walk(input, at, edges, touches?.takeIf { neighbours })
-                if (words != null && words[at]) keyLetters[input[at]]?.let { edges.add(at, 1, Kind.LETTER, it) }
+            if (!GraphEdges.chaizi(input, at, edges)) {
+                if (input[at] in 'a'..'z') {
+                    chosen(input, at, edges)
+                } else {
+                    walk(input, at, edges, touches?.takeIf { neighbours })
+                    if (words != null && words[at]) keyLetters[input[at]]?.let { edges.add(at, 1, Kind.LETTER, it) }
+                }
             }
         }
     }

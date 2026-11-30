@@ -21,6 +21,14 @@
         <item>按键显示</item>
         <item>双拼字母</item>
     </string-array>
+    <string-array name="kw_chaizi">
+        <item>拆字</item>
+        <item>部件</item>
+        <item>偏旁</item>
+        <item>生僻字</item>
+        <item>双拼拆字</item>
+        <item>U 键</item>
+    </string-array>
     <string-array name="kw_glide">
         <item>滑动输入</item>
         <item>划词</item>

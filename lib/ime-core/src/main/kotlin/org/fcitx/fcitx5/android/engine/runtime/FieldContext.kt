@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
 import org.fcitx.fcitx5.android.engine.english.EnglishData
 import org.fcitx.fcitx5.android.engine.english.EnglishSession
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.session.Session
 import org.fcitx.fcitx5.android.engine.user.UserModel
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
@@ -101,8 +102,10 @@ internal class FieldContext(
         val settings = settings()
         val aside = HashSet<String>()
         if (settings.emoji) aside += EMOJI_DATA
-        val chaizi = if (im == PINYIN) settings.chaizi else im == SHUANGPIN && settings.shuangpinCapitalU
+        val chaizi = settings.chaizi && (im == PINYIN || im == SHUANGPIN)
         if (chaizi) aside += CHAIZI_DATA
+        val parts = (if (chaizi) partsKeys(im, settings) else emptyList()).filter { PARTS_ASIDE + it.first.tag() + it.second !in asideWarmedUp }
+        aside += parts.map { PARTS_ASIDE + it.first.tag() + it.second }
         if (im == PINYIN) aside += READINGS_ASIDE
         if (im == STROKE) aside += STROKES_ASIDE
         val latin = latinKeys(im, settings).filter { LATIN_ASIDE + it.tag() !in asideWarmedUp }
@@ -117,6 +120,7 @@ internal class FieldContext(
         steps += WarmUp.Step(WarmUp.CHAR_SYLLABLES) { assets.charSyllables }
         if (EMOJI_DATA in aside) steps += WarmUp.Step(WarmUp.EMOJI) { assets.warmUpAside(emoji = true, chaizi = false, charReadings = false) }
         if (CHAIZI_DATA in aside) steps += WarmUp.Step(WarmUp.CHAIZI) { assets.warmUpAside(emoji = false, chaizi = true, charReadings = false) }
+        if (parts.isNotEmpty()) steps += WarmUp.Step(WarmUp.CHAIZI_KEYS) { parts.forEach { (keys, scheme) -> assets.keyedParts(keys, scheme) } }
         if (STROKES_ASIDE in aside) steps += WarmUp.Step(WarmUp.STROKES) { assets.warmUpStrokes() }
         if (READINGS_ASIDE in aside) steps += WarmUp.Step(WarmUp.CHAR_READINGS) { assets.warmUpAside(emoji = false, chaizi = false, charReadings = true) }
         warmUps.execute(WarmUp(steps, quiet = true))
@@ -127,11 +131,20 @@ internal class FieldContext(
     private fun latinKeys(im: String, s: EngineSettings): List<NineKeyLetters> = when {
         !s.latinWords -> emptyList()
         im == T9 -> listOf(s.nineKeys)
-        im == PINYIN -> listOfNotNull(NineKeyLetters.G14, NineKeyLetters.G18, s.ownKeyboard)
+        else -> keyedKeys(im, s)
+    }
+
+    // pinyin's and 双拼's keyed keyboards, the nine keys by the user's letters. 乱序17's own keyboard types letters
+    private fun keyedKeys(im: String, s: EngineSettings): List<NineKeyLetters> = when {
+        im == PINYIN -> listOfNotNull(s.nineKeys, NineKeyLetters.G14, NineKeyLetters.G18, s.ownKeyboard)
         im == SHUANGPIN && ImKeyboards.ownKeyboard(s.scheme) -> emptyList()
         im == SHUANGPIN -> listOfNotNull(NineKeyLetters.G18, NineKeyLetters.G14.takeIf { ImKeyboards.has14(s.scheme) }, NineKeyLetters.NINE_SP)
         else -> emptyList()
     }
+
+    // the 拆字 tables of the same keyboards (SessionFactory), 双拼's in its scheme too
+    private fun partsKeys(im: String, s: EngineSettings): List<Pair<NineKeyLetters, ShuangpinScheme?>> =
+        keyedKeys(im, s).map { it to s.scheme.takeIf { im == SHUANGPIN } }
 
     internal companion object {
         // an [asideWarmedUp] key beside the data file names, not the step's name (WarmUp.CHAR_READINGS)
@@ -140,6 +153,7 @@ internal class FieldContext(
 
         // with the keyboard's tag: each keyboard's Latin keys once
         private const val LATIN_ASIDE = "latin keys "
+        private const val PARTS_ASIDE = "parts keys "
 
         /** The input methods typing 中英混输's Latin words, on every keyboard of theirs. */
         val LATIN_IMS = setOf(PINYIN, SHUANGPIN)

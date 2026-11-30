@@ -64,7 +64,7 @@ class ThemePackLayouts(private val context: Context, private val pack: Theme.Pac
             if (!PackLayouts.replaces(id)) return null
             val file = File(dir, "$id.xml")
             if (!file.isFile || file.length() > ThemeAssetLimits.MAX_LAYOUT_BYTES) return null
-            return file.readText().removePrefix(BOM)
+            return PackLayouts.aliased(id, file.readText().removePrefix(BOM))
         }
 
         /** Shared with the theme maker page. */

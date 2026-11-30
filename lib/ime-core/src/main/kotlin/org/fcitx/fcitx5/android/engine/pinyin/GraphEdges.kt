@@ -45,6 +45,15 @@ internal class GraphEdges private constructor(private val input: String) {
             return edges.toGraph(start, lettersTyped)
         }
 
+        /** Whether [input] starts in 拆字 ([NineKeyLetters.CHAIZI]) at [at]: then its one edge, the Latin U, is added. */
+        fun chaizi(input: String, at: Int, edges: GraphEdges): Boolean {
+            if (at != 0 || input.firstOrNull() != NineKeyLetters.CHAIZI) return false
+            edges.add(0, 1, Kind.SYLLABLE, CHAIZI_U)
+            return true
+        }
+
+        private val CHAIZI_U by lazy { SyllableMatches(intArrayOf(Syllables.id("U")), intArrayOf(0)) }
+
         fun skipSeparators(input: String, at: Int): Int {
             var i = at
             while (i < input.length && SyllableGraph.isSeparator(input[i])) i++
