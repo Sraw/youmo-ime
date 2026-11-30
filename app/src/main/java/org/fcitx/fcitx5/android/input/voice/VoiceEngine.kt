@@ -382,7 +382,7 @@ object VoiceEngine {
     }
 
     /**
-     * The APK's silero v5, not a pack's v4 (in loud noise it cut speech and let the room through). Its segments are not
+     * The APK's silero v6.3, not a pack's v4 (in loud noise it cut speech and let the room through). Its segments are not
      * used: the flag is VoiceQuiet's, the odds FunCutter's.
      */
     private fun vad() = Vad(
@@ -400,7 +400,7 @@ object VoiceEngine {
     )
 
     // VoiceDataPlugin.APK_VAD_ASSET
-    private const val VAD_ASSET = "vad/silero_vad_v5.onnx"
+    private const val VAD_ASSET = "vad/silero_vad_v6.3.onnx"
     private const val RULE2_SILENCE_S = 1.2f
 
     private fun path(name: String) = AppData.file("$DIR/$name").path

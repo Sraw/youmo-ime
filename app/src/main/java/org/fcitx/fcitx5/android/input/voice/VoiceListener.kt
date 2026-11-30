@@ -571,7 +571,7 @@ class VoiceListener(
         }
         recording = record
         val opening = Opening(record.bufferSizeInFrames)
-        // VAD on the gained samples: silero missed soft speech at -50 to -60 dBFS before the gain. The 2 s buffer
+        // VAD on the gained samples (high-passed, VoiceRead): silero missed soft speech at -50 to -60 dBFS before the gain. The 2 s buffer
         // holds the first words meanwhile; no model: all kept
         VoiceOpening.run(
             start = {
@@ -603,6 +603,7 @@ class VoiceListener(
         val gain = VoiceGain(VoiceEngine.SAMPLE_RATE)
         val end = VoiceCaptureEnd(VoiceEngine.SAMPLE_RATE, bufferFrames)
         val onset = VoiceOnset(VoiceEngine.SAMPLE_RATE)
+        val read = VoiceRead(VoiceEngine.SAMPLE_RATE, VoiceEngine.WINDOW, gain)
         private var vadWindows = 0
         private var vadNs = 0L
         private var vadMostNs = 0L
@@ -672,6 +673,20 @@ class VoiceListener(
         var detector = vad
         // the enhanced voice's; taken after the start, so the first words wait in the record's buffer
         val odds = Odds(if (VoiceEngine.engine() == VoiceEngine.FUN) oddsVad() else null).also { talkOdds = it }
+        val read = opening.read
+        val heard: (FloatArray) -> Boolean? = { forSilero ->
+            detector?.let {
+                @Suppress("TooGenericExceptionCaught")
+                try {
+                    speech(it, forSilero, opening)
+                } catch (e: Exception) {
+                    Timber.w(e, "voice vad")
+                    detector = null
+                    null
+                }
+            }
+        }
+        val oddsOf: (FloatArray) -> Float = odds::next
         try {
             while (currentCoroutineContext().isActive) {
                 val n = clips?.read(buffer) ?: read(record, buffer, shorts)
@@ -697,22 +712,11 @@ class VoiceListener(
                         Timber.d("voice ready: fromStartMs=%d", readyAt - startedAt)
                     }
                 }
-                val samples = buffer.copyOf(n)
-                opening.gain.apply(samples)
-                val speech = detector?.let {
-                    @Suppress("TooGenericExceptionCaught")
-                    try {
-                        speech(it, samples, opening)
-                    } catch (e: Exception) {
-                        Timber.w(e, "voice vad")
-                        detector = null
-                        null
-                    }
-                }
-                quiet.window(buffer, n, speech)
-                audio.trySend(Window(samples, odds.next(samples)))
+                read.next(buffer, n, heard, oddsOf)
+                quiet.window(buffer, n, read.speech)
+                audio.trySend(Window(read.samples, read.odds))
                 if (++windows % LEVEL_EVERY == 0) {
-                    val level = rms(samples)
+                    val level = rms(read.samples)
                     tell { level(level) }
                 }
                 if (over) return

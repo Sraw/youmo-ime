@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.voice.funasr
 
+import org.fcitx.fcitx5.android.Uat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -26,14 +27,14 @@ class FunCutterTest {
     private fun silence(windows: Int) = feed(windows, 0.05f)
 
     @Test
-    fun `a segment starts after a quarter second of speech, 0_3 s early, and ends 0_3 s into a 0_6 s pause`() {
+    fun `a segment starts after a quarter second of speech, 0_5 s early, and ends 0_3 s into a 0_6 s pause`() {
         silence(31)
         speech(7)
         assertNull(cutter.open)
         silence(3)
         speech(63)
         val part = cutter.open!!
-        assertEquals(41 * w - 4800, part.from)
+        assertEquals(41 * w - 8000, part.from)
         silence(18)
         assertTrue(parts.isEmpty())
         silence(1)
@@ -43,17 +44,18 @@ class FunCutterTest {
     }
 
     @Test
-    fun `once speech began, odds down to 0_15 are speech, as soft speech in a room wavers under 0_3`() {
-        // under 0.3 alone, nothing begins
-        feed(20, 0.2f)
+    fun `once speech began, odds down to 0_2 are speech, as soft speech in a room wavers under 0_35`() {
+        // under 0.35 alone, nothing begins
+        feed(20, 0.25f)
         assertNull(cutter.speechFrom)
         // seven windows at 0.37, the eighth at 0.29: a quarter second all the same, as soft speech in a room was at one phase
         feed(7, 0.37f)
         assertNull(cutter.open)
         feed(1, 0.29f)
-        assertEquals(20 * w - 4800, cutter.open!!.from)
-        // and the segment goes on through 0.2, its pause beginning under 0.15
-        feed(5, 0.2f)
+        assertEquals(20 * w - 8000, cutter.open!!.from)
+        // and the segment goes on through the band, 0.2 itself included, its pause beginning under it
+        feed(4, 0.25f)
+        feed(1, 0.2f)
         feed(18, 0.1f)
         assertTrue(parts.isEmpty())
         feed(1, 0.1f)
@@ -61,9 +63,9 @@ class FunCutterTest {
     }
 
     @Test
-    fun `noise held between 0_15 and 0_3 after speech never pauses its segment, so only the 8 s part cut ends text`() {
+    fun `noise held between 0_2 and 0_35 after speech never pauses its segment, so only the 8 s part cut ends text`() {
         speech(10)
-        feed(300, 0.2f)
+        feed(300, 0.25f)
         assertEquals(1, parts.size)
         assertTrue(parts.single().to - parts.single().from <= FunConfig().partMs * perMs)
         assertTrue(cutter.open != null)
@@ -90,8 +92,8 @@ class FunCutterTest {
         silence(30) // 0.96 s
         speech(50)
         assertEquals(1, cutter.blocks.size)
-        // the pad does not reach back into the segment before
-        assertEquals(maxOf(80 * w - 4800, 50 * w + 4800), cutter.open!!.from)
+        // the lead does not reach back into the segment before
+        assertEquals(maxOf(80 * w - 8000, 50 * w + 4800), cutter.open!!.from)
         silence(37)
         assertTrue(ended.isEmpty())
         silence(1)
@@ -116,16 +118,17 @@ class FunCutterTest {
     fun `the segment that takes a block past 20 s starts the next block, the block ending before it`() {
         speech(220)
         silence(25)
-        speech(220)
+        // under 8 s with its lead, so no part is cut
+        speech(210)
         silence(25)
-        speech(135)
+        speech(145)
         assertEquals(1, cutter.blocks.size)
         speech(1) // 626 windows: past 20 s
         val first = ended.single()
-        assertEquals(465 * w + 4800, first.to)
+        assertEquals(455 * w + 4800, first.to)
         assertEquals(2, first.parts.size)
         val next = cutter.blocks[1]
-        assertEquals(490 * w - 4800, next.from)
+        assertEquals(480 * w - 8000, next.from)
         assertSame(next, cutter.open!!.block)
         assertEquals(listOf(cutter.open), next.parts)
     }
@@ -145,12 +148,12 @@ class FunCutterTest {
 
     @Test
     fun `at the release what is under way ends, speech too short for a segment included`() {
-        silence(10)
+        silence(20)
         speech(5)
         cutter.end()
-        assertEquals(15 * w, parts.single().to)
-        assertEquals(10 * w - 4800, parts.single().from)
-        assertEquals(15 * w, ended.single().to)
+        assertEquals(25 * w, parts.single().to)
+        assertEquals(20 * w - 8000, parts.single().from)
+        assertEquals(25 * w, ended.single().to)
         val quiet = FunCutter(FunConfig(), { error("no part") }, { error("no block") })
         quiet.window(512, 0.1f)
         quiet.end()
@@ -167,5 +170,34 @@ class FunCutterTest {
         assertTrue(ended.size >= 9)
         assertEquals(cutter.blocks, ended)
         for (b in ended) assertTrue("${b.from}..${b.to}", b.to - b.from <= FunConfig().blockMs * perMs)
+    }
+
+    // contract: resources/voice/cut-golden.tsv is written by cut_golden.py from silero v6.3 on real audio
+    @Test
+    @Uat("VO-77")
+    fun `a sentence in a car's rumble is cut once silero gets it high-passed, the rumble alone is not`() {
+        val odds = javaClass.getResourceAsStream("/voice/cut-golden.tsv")!!.bufferedReader().readLines().associate { line ->
+            val f = line.split('\t')
+            "${f[0]} ${f[1]}" to f.drop(2).map { it.toFloat() }
+        }
+        fun blocks(key: String): List<FunBlock> {
+            val ended = ArrayList<FunBlock>()
+            val c = FunCutter(FunConfig(), {}, { ended += it })
+            for (p in odds.getValue(key)) c.window(w.toInt(), p)
+            c.end()
+            return ended
+        }
+        // unfiltered, the enhanced voice heard nothing: 「没有听清」 right after the release
+        assertTrue(blocks("car-speech raw").isEmpty())
+        val heard = blocks("car-speech highpass")
+        assertTrue(heard.isNotEmpty())
+        // every window silero is sure of is in a block but 「党和人民」's onset: 3 windows over the threshold, then under it
+        // for 40, too short to begin one (v5 the same)
+        val onset = 17..19
+        odds.getValue("car-speech highpass").forEachIndexed { i, p ->
+            if (p >= 0.5f && i !in onset) assertTrue("window $i", heard.any { it.from <= i * w && (i + 1) * w <= it.to })
+        }
+        assertTrue(blocks("car-only raw").isEmpty())
+        assertTrue(blocks("car-only highpass").isEmpty())
     }
 }

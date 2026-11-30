@@ -188,7 +188,7 @@ def capture_log(d):
 
 def vad_ran(log):
     """the APK's silero ran on the capture: without it VoiceQuiet keeps everything, and a room's text would pass unseen"""
-    check(log and log["vadWindows"], f"调试日志里 VAD 没跑（vadWindows=0：APK 里的 silero v5 没加载上？）：{log}")
+    check(log and log["vadWindows"], f"调试日志里 VAD 没跑（vadWindows=0：APK 里的 silero 没加载上？）：{log}")
 
 
 # also on the JVM; the system dialog and the way back to the field are the framework's, which Robolectric does not run
@@ -1152,7 +1152,7 @@ def vo74(d):
     return f"{said}；{closed_talk(d, 'jintian')}"
 
 
-# about 0 dB: silero's odds on these soft clips reach 0.3 at some window phases only, and no block then is a known limit
+# about 0 dB: silero's odds on these soft clips reach the threshold (0.35) at some window phases only, and no block then is a known limit
 @case("VO-75", base="B0-语音", mutates="learn", needs=FUN)
 def vo75(d):
     return soft_speech(d, (("zouba-q44-room", "我们走吧"), ("nihao-q44-room", "你好")), fun=True, deaf=("zouba-q44-room", "nihao-q44-room"), typed_once=("nihao-q44-room",))
@@ -1172,3 +1172,32 @@ def vo76(d):
 
     return verdict(clip, counted_tries(d, clip, attempt, most=3))
 
+
+
+# a car's rumble under 150 Hz held silero's odds on speech under the threshold: it gets the capture high-passed, the recognizer
+# the capture as it is
+@case("VO-77", base="B0-语音", mutates="learn", needs=EV_EITHER)
+def vo77(d):
+    clip, want = "zouba-car", "我们走吧"
+
+    def attempt(before):
+        d.sh("logcat -c")
+        _, t = dictate(d, clip)
+        got = t[len(before):] if t.startswith(before) else t
+        vad_ran(capture_log(d))
+        v = fun_talk(d) or {}
+        why = ""
+        if v.get("engine") == "fun":
+            blocks = int(v.get("blocks", -1))
+            why = f"(blocks={blocks})"
+            if blocks < 1:
+                return False, f"「{got}」增强语音一块没切{why}", True, t
+        return plain(got) == want, f"「{got}」{why}", True, t
+
+    spoken = verdict(clip, counted_tries(d, clip, attempt, most=3))
+    before = d.field_text() or ""
+    t, _, log = hold_noise(d, "car-only")
+    vad_ran(log)
+    got = t[len(before):] if t.startswith(before) else t
+    check(plain(got) == "", f"按住 6 s 只播车内噪声，框里多了「{got}」")
+    return f"{spoken}；只有车内噪声：不上屏"

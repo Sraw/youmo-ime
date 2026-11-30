@@ -65,12 +65,14 @@ class VoiceDataPlugin : Plugin<Project> {
         private const val VAD_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx"
         private const val VAD_SHA256 = "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
 
-        // silero v5, in the APK for either pack's engine: v4 cut speech in loud noise and let the room through
-        private const val APK_VAD_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad_v5.onnx"
-        private const val APK_VAD_SHA256 = "6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396"
+        // silero v6.3 (the tag's commit; it has no release asset), in the APK for either pack's engine: v4 cut speech in
+        // loud noise and let the room through, v5 typed more noise than it
+        private const val APK_VAD_URL =
+            "https://raw.githubusercontent.com/snakers4/silero-vad/63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01/src/silero_vad/data/silero_vad.onnx"
+        private const val APK_VAD_SHA256 = "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31"
 
         /** Where the APK holds it (VoiceEngine's VAD_ASSET), outside every pack's paths. */
-        internal const val APK_VAD_ASSET = "vad/silero_vad_v5.onnx"
+        internal const val APK_VAD_ASSET = "vad/silero_vad_v6.3.onnx"
     }
 
     override fun apply(target: Project) {
@@ -113,7 +115,7 @@ class VoiceDataPlugin : Plugin<Project> {
         val apkVad = target.tasks.register<DownloadTask>("downloadVoiceApkVad") {
             url.set(APK_VAD_URL)
             sha256.set(APK_VAD_SHA256)
-            outputFile.set(target.rootProject.layout.projectDirectory.file(".gradle/engine-downloads/silero_vad_v5.onnx"))
+            outputFile.set(target.rootProject.layout.projectDirectory.file(".gradle/engine-downloads/silero_vad_v6.3.onnx"))
         }
         target.tasks.named(EngineDataPlugin.DOWNLOADS_TASK).configure { dependsOn(apkVad) }
         val apkVadAsset = target.tasks.register<CopyApkVad>("copyVoiceApkVad") {
