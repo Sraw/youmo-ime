@@ -110,7 +110,7 @@ test("the notes are the app's words, the layouts' check box not ticked: the app'
   assert.ok(M.same(M.skinLayouts(on, skin, false), doc));
 });
 
-test("every note and error has the app's words, the layouts' lacking ones the layout page's", () => {
+test("every note and error has the app's words, the layouts' lacking ones the layout page's", async () => {
   const notes = {
     LAYOUT: 'layout', DECORATION: 'decoration', ANIMATION: 'animation', KEYBOARD_ANIMATION: 'keyboard_animation', FRAME_ANIMATION: 'frame_animation',
     TEXT_SIZE: 'text_size', FONT: 'font', KEY_ICONS: 'key_icons', LETTER_IMAGES: 'letter_images', SOUND: 'sound', DARK_PICTURE: 'dark_picture',
@@ -145,11 +145,53 @@ test("every note and error has the app's words, the layouts' lacking ones the la
   const limits = E.skinFormat();
   assert.equal(limits.archiveBytes, 64 << 20, 'the words say 64 MB');
   assert.equal(limits.entries, 5000, 'the words say 5000');
-  // ThemeFileName.SKIN_EXTENSIONS, and the page's picker offers each
+  // ThemeFileName.SKIN_EXTENSIONS, each taken as a skin by its name once picked (the picker filters none)
   const kt = readFileSync(join(here, '..', '..', '..', 'lib', 'ime-core', 'src', 'main', 'kotlin', 'org', 'fcitx', 'fcitx5', 'android', 'input', 'theme', 'ThemeFileName.kt'), 'utf8');
   assert.deepEqual(M.SKIN_EXTENSIONS, /SKIN_EXTENSIONS = setOf\(([^)]*)\)/.exec(kt)[1].split(',').map((x) => x.trim().replace(/"/g, '')));
-  const accept = /id="open-input" type="file" accept="([^"]*)"/.exec(readFileSync(join(src, 'page.html'), 'utf8'))[1].split(',');
-  for (const x of M.SKIN_EXTENSIONS) assert.ok(accept.includes('.' + x), x);
+  for (const x of M.SKIN_EXTENSIONS) {
+    assert.ok(M.isSkinFile('皮肤.' + x.toUpperCase()), x);
+    // not a ZIP: a skin's refusal, never the theme's "not a theme file"
+    if (x !== 'zip') await assert.rejects(openSkin('x.' + x, enc('junk')), (e) => !!e.reason && M.openError(e) !== M.openError(new L.ThemeError('not-theme', '')), x);
+  }
+});
+
+// Android's picker greys out a file whose suffix maps to no type it knows (.theme shows as 「BIN 文件」): a picker
+// filters by image types alone, the rest checked once picked
+test('no picker filters by a suffix Android has no type for', () => {
+  const read = (f) => readFileSync(join(src, f), 'utf8');
+  const accepts = [];
+  for (const page of ['page.html', join('layout', 'page.html')]) {
+    for (const m of read(page).matchAll(/<input [^>]*type="file"[^>]*>/g)) {
+      const a = /accept="([^"]*)"/.exec(m[0]);
+      if (/id="(open-input|layout-input|any-input)"/.test(m[0])) assert.equal(a, null, page + ': ' + m[0]);
+      else if (a) accepts.push([page, a[1]]);
+    }
+  }
+  const panels = readdirSync(join(src, 'panels')).filter((f) => f.endsWith('.js'));
+  for (const f of ['ui.js', 'layout/ui.js', ...panels.map((p) => 'panels/' + p)]) {
+    for (const m of read(f).matchAll(/pickFile\(([^)]*)\)/g)) if (m[1] && !/^accept/.test(m[1])) accepts.push([f, /^'([^']*)'$/.exec(m[1].trim())[1]]);
+  }
+  assert.ok(accepts.length >= 5, JSON.stringify(accepts));
+  for (const [where, a] of accepts) {
+    for (const t of a.split(',')) assert.match(t, /^(image\/(png|jpeg|webp|svg\+xml)|\.(png|jpe?g|webp|svg))$/, where + ': ' + a);
+  }
+});
+
+test('a file picked that is neither a theme nor a skin is refused in words the toast shows', async () => {
+  const photo = png({ w: 1, h: 1, argb: [0xff336699] });
+  const layout = new Uint8Array(readFileSync(join(here, '..', 'examples', 'layouts', 'k17.layout')));
+  const words = async (name, bytes) => M.openError(await M.open(E, L, FORMAT, bytes, name, nodeIo).catch((e) => e));
+  assert.equal(await words('照片.png', photo), '这不是主题文件（.theme 或 theme.xml）');
+  assert.equal(await words('x.bin', Uint8Array.of(0, 1, 2, 250)), '这不是主题文件（.theme 或 theme.xml）');
+  assert.equal(await words('notes.xml', enc('<?xml version="1.0"?><notes/>')), '这不是主题文件（.theme 或 theme.xml）');
+  assert.equal(await words('k17.layout', layout), '这是布局文件，不是主题：在 环境 › 键盘 › 打开 .layout… 里打开');
+  // 环境 › 键盘 › 打开 .layout… and the layout page's 打开文件…
+  const theme = L.writeZip([['theme.xml', enc('<theme name="x"/>')]]);
+  for (const [bytes, said] of [[photo, '不是 UTF-8 文本'], [theme, '这是主题包（.theme），不是 .layout 布局文件'], [enc('hello'), '不是布局文件：没有 <keyboard>']]) {
+    assert.throws(() => M.openLayout(E, bytes), { message: said });
+    assert.throws(() => LM.openText(bytes, 65536), { message: said });
+  }
+  assert.equal(M.openLayout(E, layout).id, 'k17');
 });
 
 test('a file no skin is refused in the words the app has; a 仓 skin is not converted, said so', async () => {
