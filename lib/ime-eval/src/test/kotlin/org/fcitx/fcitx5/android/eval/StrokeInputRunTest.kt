@@ -44,7 +44,7 @@ class StrokeInputRunTest {
     private fun run(words: (String) -> List<String> = { emptyList() }): StrokeInputRun {
         val session = StrokeSession(
             StrokeIndex(strokes),
-            StrokeWords(strokes, data.vocabulary.size, data.vocabulary::word, data.model::score),
+            StrokeWords(strokes, data.vocabulary.size, data.vocabulary::word, data.model::score).also { it.build() },
             TableLanguage(TextWords(data.model, data.wordIndex)),
             StrokeSession.Options(offerWords = false),
         )

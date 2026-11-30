@@ -157,6 +157,31 @@ class StrokeWords(
         }
     }
 
+    /**
+     * Whether the buckets are made; if not, and [build] is not at them, they are made on a thread of their own: a
+     * lookup on the input thread never waits seconds for them, whether the warm-up is behind, failed or never ran.
+     */
+    fun ready(): Boolean {
+        if (built) return true
+        synchronized(this) {
+            if (!making && !built) {
+                making = true
+                Thread(::buildAside, "笔画 words").apply { isDaemon = true }.start()
+            }
+        }
+        return false
+    }
+
+    private fun buildAside() {
+        try {
+            build()
+        } catch (_: Exception) {
+            // uncaught on a bare thread it would end the app; the next lookup starts it again
+        } finally {
+            making = false
+        }
+    }
+
     private fun firstStrokes(): ByteArray {
         val t = strokes.table
         val first = ByteArray(Char.MAX_VALUE.code + 1)
