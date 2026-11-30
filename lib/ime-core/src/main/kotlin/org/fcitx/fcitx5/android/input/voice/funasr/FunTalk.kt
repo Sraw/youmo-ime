@@ -344,10 +344,10 @@ class FunTalk(
     private fun fit(n: Int) {
         val used = (count - base).toInt()
         if (used + n <= audio.size) return
-        // speech starting now begins its part padMs early
-        val pad = samples(config.padMs)
+        // speech starting now begins its part leadMs early
+        val lead = samples(config.leadMs)
         val open = blocks.firstOrNull { !it.closed }?.from ?: count
-        val keep = minOf(open, heldFrom ?: count, (cutter.speechFrom ?: count) - pad, count - pad)
+        val keep = minOf(open, heldFrom ?: count, (cutter.speechFrom ?: count) - lead, count - lead)
             .coerceIn(base, count)
         val left = (count - keep).toInt()
         val next = FloatArray(if (left + n > audio.size / 2) maxOf(audio.size * 2, left + n) else audio.size)
@@ -390,8 +390,9 @@ class FunTalk(
 
     private fun jobMs(job: Job.Whole) = wholeMs(job.block, job.from)
 
-    // the speaker's pause: a block starts and ends padMs past its speech
-    private fun pausedFor(p: FunBlock, c: FunBlock) = c.from - p.to + 2 * samples(config.padMs) < samples(config.seamPauseMs)
+    // the speaker's pause: a block starts leadMs before its speech and ends padMs past it
+    private fun pausedFor(p: FunBlock, c: FunBlock) =
+        c.from - p.to + samples(config.leadMs) + samples(config.padMs) < samples(config.seamPauseMs)
 
     // the end of the block before [b] is held for it, near enough: [b] may be recognized with it
     private fun seamOf(b: FunBlock): FunHeld? {
@@ -530,7 +531,7 @@ class FunTalk(
         cutter.open?.let { return ms(it.lastTickAt + samples(intervalMs(it)) - count).toDouble() }
         val from = cutter.speechFrom ?: count
         val first = interval.ms(clock(), calibrating.now.tickMs(config.tickMs / MS_PER_S))
-        return ms(from - samples(config.padMs) + samples(first) - count).toDouble()
+        return ms(from - samples(config.leadMs) + samples(first) - count).toDouble()
     }
 
     private fun draft(block: FunBlock) = joined(block.parts.map { it.text }).ifBlank { null }
