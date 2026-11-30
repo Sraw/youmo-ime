@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.voice.funasr
 
+import org.fcitx.fcitx5.android.Uat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -167,5 +168,32 @@ class FunCutterTest {
         assertTrue(ended.size >= 9)
         assertEquals(cutter.blocks, ended)
         for (b in ended) assertTrue("${b.from}..${b.to}", b.to - b.from <= FunConfig().blockMs * perMs)
+    }
+
+    // contract: resources/voice/cut-golden.tsv is written by cut_golden.py from silero v5 on real audio
+    @Test
+    @Uat("VO-77")
+    fun `a sentence in a car's rumble is cut once silero gets it high-passed, the rumble alone is not`() {
+        val odds = javaClass.getResourceAsStream("/voice/cut-golden.tsv")!!.bufferedReader().readLines().associate { line ->
+            val f = line.split('\t')
+            "${f[0]} ${f[1]}" to f.drop(2).map { it.toFloat() }
+        }
+        fun blocks(key: String): List<FunBlock> {
+            val ended = ArrayList<FunBlock>()
+            val c = FunCutter(FunConfig(), {}, { ended += it })
+            for (p in odds.getValue(key)) c.window(w.toInt(), p)
+            c.end()
+            return ended
+        }
+        // unfiltered, the enhanced voice heard nothing: 「没有听清」 right after the release
+        assertTrue(blocks("car-speech raw").isEmpty())
+        val heard = blocks("car-speech highpass")
+        assertTrue(heard.isNotEmpty())
+        // every window silero is sure of is in a block
+        odds.getValue("car-speech highpass").forEachIndexed { i, p ->
+            if (p >= 0.5f) assertTrue("window $i", heard.any { it.from <= i * w && (i + 1) * w <= it.to })
+        }
+        assertTrue(blocks("car-only raw").isEmpty())
+        assertTrue(blocks("car-only highpass").isEmpty())
     }
 }

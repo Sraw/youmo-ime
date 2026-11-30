@@ -1172,3 +1172,32 @@ def vo76(d):
 
     return verdict(clip, counted_tries(d, clip, attempt, most=3))
 
+
+
+# a car's rumble under 150 Hz held silero's odds on speech under 0.3: it gets the capture high-passed, the recognizer
+# the capture as it is
+@case("VO-77", base="B0-语音", mutates="learn", needs=EV_EITHER)
+def vo77(d):
+    clip, want = "zouba-car", "我们走吧"
+
+    def attempt(before):
+        d.sh("logcat -c")
+        _, t = dictate(d, clip)
+        got = t[len(before):] if t.startswith(before) else t
+        vad_ran(capture_log(d))
+        v = fun_talk(d) or {}
+        why = ""
+        if v.get("engine") == "fun":
+            blocks = int(v.get("blocks", -1))
+            why = f"(blocks={blocks})"
+            if blocks < 1:
+                return False, f"「{got}」增强语音一块没切{why}", True, t
+        return plain(got) == want, f"「{got}」{why}", True, t
+
+    spoken = verdict(clip, counted_tries(d, clip, attempt, most=3))
+    before = d.field_text() or ""
+    t, _, log = hold_noise(d, "car-only")
+    vad_ran(log)
+    got = t[len(before):] if t.startswith(before) else t
+    check(plain(got) == "", f"按住 6 s 只播车内噪声，框里多了「{got}」")
+    return f"{spoken}；只有车内噪声：不上屏"

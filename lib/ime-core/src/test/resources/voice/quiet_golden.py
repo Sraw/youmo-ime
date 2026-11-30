@@ -1,17 +1,18 @@
 """VoiceQuietTest's golden cases: real clips (voice-eval's sets, dev/uat-out/voice-clips) in a room's
 noise, through Gain2 and silero VAD (v5, threshold 0.3, min speech 0.16 s and max 5 s as VoiceEngine sets them, on
-the gained samples, as VoiceListener feeds it)
+the gained samples high-passed (VoiceHighPass: scipy's 2nd-order Butterworth at 150 Hz), as VoiceListener feeds it)
 window by window, and the 060 streaming recognizer (the app's endpoints) on the gained samples: a
 line for each segment it wrote, with whether the rule as written here (independent of VoiceQuiet.kt)
 types it (specs/app.md, Quiet). A line: case#segment, the recognizer's text, from, to (samples),
 keeps (1/0), then the talk's windows as power:voiced (mean square of the raw window, %.6g; 1
 voiced). The English clips are quiet_eval.py's (en_clips). Made with sherpa-onnx 2.x:
 
-    python3 quiet_golden.py quiet-golden.tsv   (needs numpy, soundfile, sherpa_onnx; paths below)
+    python3 quiet_golden.py quiet-golden.tsv   (needs numpy, scipy, soundfile, sherpa_onnx; paths below)
 """
-import math, os, re, sys
+import math, os, random, re, sys
 import numpy as np, soundfile as sf
 import sherpa_onnx as so
+from scipy.signal import butter, resample_poly, sosfilt
 sys.path.insert(0, os.path.dirname(__file__))
 from gain_golden import Gain2
 
@@ -22,6 +23,9 @@ SETS = f'{HOME}/workspace/voice-eval/sets'
 CLIPS = f'{HOME}/workspace/youmo-ime/dev/uat-out/voice-clips'
 EN = os.environ.get('VOICE_QUIET_EN', f'{CLIPS}/en-short')
 MODELS = f'{HOME}/workspace/models/youmo-voice-060'
+# DEMAND's TCAR (CC BY-SA 3.0; only its window powers are kept here): a quiet car, its energy mostly under 50 Hz
+TCAR = f'{HOME}/workspace/voice-eval/dl/demand/TCAR/ch01.wav'
+NOISE_EVAL = f'{HOME}/workspace/youmo-ime/dev/design/070-doubao-voice/noise-eval'
 TAIL = SR * 242 // 100
 LOUD, RISE, RANK, SKIP, FLOOR, SHORT = -50.0, 8.0, 3, 3, 10, 12
 
@@ -53,6 +57,28 @@ def say(voice, text, L):
         return clip(f'{d}/s.wav', L)
 
 
+class HighPass:
+    """VoiceHighPass: its state runs on across windows"""
+    def __init__(self):
+        self.sos = butter(2, 150, 'high', fs=SR, output='sos'); self.zi = np.zeros((1, 2))
+    def __call__(self, w):
+        y, self.zi = sosfilt(self.sos, w, zi=self.zi)
+        return y.astype(np.float32)
+
+
+def car(speech, snr, seed):
+    """speech in TCAR's cabin at snr dB over the whole clip, mixed as noise-eval's sets_run.py does (seed: its talk id)"""
+    t, rate = sf.read(TCAR, dtype='float32')
+    t = resample_poly(t if t.ndim == 1 else t.mean(1), SR, rate).astype(np.float32)
+    off = random.Random(seed).randrange(0, len(t) - len(speech) - 1)
+    nz = t[off:off + len(speech)]
+    nz = nz * np.float32(np.sqrt(np.mean(speech.astype(float) ** 2) / np.mean(nz.astype(float) ** 2) / 10 ** (snr / 10)))
+    x = speech + nz
+    # under full scale, as the eval's mix
+    k = np.float32(min(1.0, 0.99 / float(np.abs(x).max())))
+    return x * k, nz * k
+
+
 def windows(x):
     c = so.VadModelConfig(); s = c.silero_vad
     s.model = VAD; s.threshold = 0.3; s.min_silence_duration = 0.25; s.min_speech_duration = 0.16; s.window_size = W
@@ -60,10 +86,11 @@ def windows(x):
     c.sample_rate = SR; c.num_threads = 1
     v = so.VoiceActivityDetector(c, buffer_size_in_seconds=60)
     g = Gain2(-30.0, 20.0)
+    hp = HighPass()
     out = []
     for i in range(0, len(x) - W + 1, W):
         w = x[i:i + W]
-        v.accept_waveform(g(w.copy()))
+        v.accept_waveform(hp(g(w.copy())))
         while not v.empty(): v.pop()
         out.append((float(np.mean(w.astype(np.float64) ** 2)), v.is_speech_detected()))
     return out
@@ -148,6 +175,10 @@ CASES = [
     ('cough-fsd', pad(clip(f'{SETS}/noise/cough-240276.wav', -30), 0.5, 0.8, 'white', -66, 7)),
     ('sneeze-fsd', pad(clip(f'{SETS}/noise/sneeze-201274.wav', -30), 0.5, 0.8, 'white', -66, 7)),
 ]
+# a sentence in a car's rumble 25 dB over it: unfiltered, silero's odds on it stay under 0.05 and nothing was typed;
+# the rumble alone, as loud
+CAR_SPEECH, CAR_ONLY = car(clip(f'{NOISE_EVAL}/sets/clean/0024.wav'), -25, 'tcar-25-0024')
+CASES += [('car-speech', CAR_SPEECH), ('car-only', CAR_ONLY)]
 
 if __name__ == '__main__':
     with open(sys.argv[1], 'w') as f:
