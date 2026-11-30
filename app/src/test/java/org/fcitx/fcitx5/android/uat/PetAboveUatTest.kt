@@ -256,6 +256,7 @@ class PetAboveUatTest {
     @Test
     @Uat("MN-38")
     fun shortOfRoomOrTurnedOffItSitsAtTheBarsEnd() {
+        prefs.set(internal.petActions, PetActionStore.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.SelectAll).serialize())
         start()
         h.inLandscape {
             placed()
@@ -264,6 +265,7 @@ class PetAboveUatTest {
             assertTrue("landscape: ⌄ $hide right of the pet ${petBox()}", hide.left >= petBox().left + (petBox().width() * pet().scaleX).roundToInt())
             assertEquals("landscape: ⌄ at the bar's end", h.box(h.bar).right, hide.right)
             assertAtBarEnd("landscape")
+            assertTapped("landscape")
             h.capture("PetAboveUatTest/landscape", h.inputView)
         }
         harness?.close()
@@ -272,6 +274,19 @@ class PetAboveUatTest {
         // a theme's bar-end pet, as ever: past the bar's end
         assertTrue("turned off: ${h.box(h.bar)} ends before the pet ${petBox()}", h.box(h.bar).right <= petBox().left)
         assertAtBarEnd("turned off")
+        assertTapped("turned off")
+    }
+
+    // at the bar's end it takes the gestures still, drawn smaller
+    private fun assertTapped(what: String) {
+        h.field.setText("hello")
+        h.field.setSelection(5)
+        h.after(1_000)
+        val s = pet().scaleX
+        val at = Touch(pet().width * s / 2, pet().height * s * 3 / 4)
+        h.touch(pet(), at, at.copy(ms = 60))
+        h.after(500)
+        assertEquals("$what: selected all", 0 to 5, h.field.selectionStart to h.field.selectionEnd)
     }
 
     @Test

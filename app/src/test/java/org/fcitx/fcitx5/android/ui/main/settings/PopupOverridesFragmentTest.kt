@@ -1550,12 +1550,32 @@ class PopupOverridesFragmentTest {
         }
 
         @Test
-        fun theCardIsLastAndGreyedWhereNoPetStandsOnTheKeyboard() {
-            open(place = "keyboard")
+        fun theCardIsLastAndGreyedOnlyWhereTheThemeHasNoPet() {
+            ThemeManager.setNormalModeTheme(ThemeManager.prefs.normalModeTheme.defaultValue)
+            open(place = null)
             val boards = KeyboardHarness.all(decor).mapNotNull { it.tag as? String }.filter { it.startsWith("view:keys/board/") }.toList()
             assertEquals("view:keys/board/pet", boards.last())
             PetActionStore.Gesture.entries.forEach { assertFalse(it.id, row(it).isEnabled) }
             assertTrue(KeyboardHarness.all(decor).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.pet_actions_off) })
+        }
+
+        // a corner's or the bar's end's pet takes the gestures too; one standing above with the switch off is the bar's
+        private fun assertOn(place: String) {
+            open(place)
+            PetActionStore.Gesture.entries.forEach { assertTrue("$place ${it.id}", row(it).isEnabled) }
+            assertFalse(place, KeyboardHarness.all(decor).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.pet_actions_off) })
+        }
+
+        @Test
+        fun theCardIsOnForACornersPet() = assertOn("keyboard")
+
+        @Test
+        fun theCardIsOnForTheBarsEndPet() = assertOn("bar-end")
+
+        @Test
+        fun theCardIsOnForAPetKeptOffTheKeyboardsTop() {
+            prefs.set(ThemeManager.prefs.petAbove, false)
+            assertOn("above")
         }
 
         @Test

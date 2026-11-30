@@ -58,6 +58,19 @@ class PetTouchGateTest {
         assertEquals(Act.DROP, g.up(2000, 300f, 300f, double = true))
     }
 
+    // at a corner or the bar's end, where it is never dragged: a long press is no tap either
+    @Test
+    fun heldWhereItIsNeverLiftedItIsNothing() {
+        val g = gate()
+        g.down(1000, 10f, 10f, 0, false)
+        assertFalse(g.held(1400, lifts = false))
+        assertFalse(g.lifted)
+        g.move(300f, 300f)
+        assertEquals(Act.NONE, g.up(2000, 300f, 300f, double = false))
+        g.down(3000, 10f, 10f, 0, false)
+        assertEquals("the next touch counts again", Act.TAP, g.up(3100, 10f, 10f, double = false))
+    }
+
     @Test
     fun typingThatBrushesThePetIsNothing() {
         val g = gate()

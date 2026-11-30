@@ -5,8 +5,14 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Rect
+import android.view.View
+import android.view.ViewConfiguration
+import android.view.accessibility.AccessibilityNodeInfo
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -15,15 +21,19 @@ import org.fcitx.fcitx5.android.data.theme.RasterPacks
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.KeyboardHarness.Touch
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
+import org.fcitx.fcitx5.android.input.pet.PetActionStore
 import org.fcitx.fcitx5.android.input.pet.PetSheets
 import org.fcitx.fcitx5.android.input.pet.PetView
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.scene.pet.PetMachine
 import org.fcitx.fcitx5.android.scene.pet.PetState.Name
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -34,6 +44,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.ByteArrayOutputStream
 
 /** A theme's pet on the keyboard (uat/19-motion-notices.md MN-28–32): each state a colour of its own, as the device script draws them. */
 @RunWith(RobolectricTestRunner::class)
@@ -239,5 +250,95 @@ class PetUatTest {
         start(broken)
         assertNull(KeyboardHarness.find<PetView>(h.inputView))
         assertNotEquals(0, h.keys().size)
+    }
+
+    // the bottom half drawn, the top see-through: a tap there is the key's under it
+    private fun halfSheet(color: Int): ByteArray {
+        val b = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+        Canvas(b).drawRect(0f, 32f, 64f, 64f, Paint().apply { this.color = color })
+        return ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
+
+    private fun halfDrawn(place: String): Theme = RasterPacks.pack(
+        """<pet place="$place" size="56dp"><state name="idle" sheet="pet-idle.png"/><state name="tap" sheet="pet-tap.png" fps="1"/></pet>""",
+        mapOf("pet-idle.png" to halfSheet(Color.GRAY), "pet-tap.png" to halfSheet(Color.RED)),
+    )[0]
+
+    private val actions get() = AppPrefs.getInstance().internal.petActions
+
+    private fun setTap(command: KeyCommand?) = prefs.set(actions, PetActionStore.Empty.with(PetActionStore.Gesture.TAP, command).serialize())
+
+    // in the pet's own pixels, as drawn: the bottom half's middle, the top half's
+    private fun body() = pet()!!.let { Touch(it.width * it.scaleX / 2, it.height * it.scaleY * 3 / 4) }
+    private fun top() = pet()!!.let { Touch(it.width * it.scaleX / 2, it.height * it.scaleY / 4) }
+
+    private fun selectedAll() = h.field.selectionStart == 0 && h.field.selectionEnd == h.field.text.length
+
+    /** Whether a touch at [at] of the pet reached a key, the field's text all unselected first. */
+    private fun keyGot(vararg at: Touch): Boolean {
+        h.field.setSelection(h.field.text.length)
+        val before = h.api.calls.size
+        h.touch(pet()!!, *at)
+        h.after(500)
+        return h.api.calls.drop(before).any { it.startsWith("sendKey") }
+    }
+
+    @Test
+    @Uat("MN-41")
+    fun aCornersPetTakesTheGesturesSetOnItsDrawnCellsOnly() {
+        setTap(KeyCommand.SelectAll)
+        start(halfDrawn("keyboard"))
+        h.field.setText("hello")
+        h.after(1_000)
+        val box = petBox()
+        val under = { t: Touch -> h.keys().firstOrNull { it.bounds.contains(box.left + t.x.toInt(), box.top + t.y.toInt()) } }
+        assertTrue("keys under it", under(body()) != null && under(top()) != null)
+        assertFalse("its drawn cells: what the tap runs, no key", keyGot(body(), body().copy(ms = 60)))
+        assertTrue("selected all", selectedAll())
+        assertEquals("and the tap played", Name.TAP, state)
+        h.after(2_000)
+        assertTrue("its see-through top: the key's", keyGot(top(), top().copy(ms = 60)))
+        assertFalse(selectedAll())
+        // right after a key, typing that brushed it: the key's too
+        h.tap(h.key("q"))
+        assertTrue("right after a key", keyGot(body(), body().copy(ms = 60)))
+        assertFalse(selectedAll())
+        h.after(1_000)
+        val long = ViewConfiguration.getLongPressTimeout().toLong()
+        assertFalse("held: nothing, no key", keyGot(body(), body().copy(ms = long + 200)))
+        assertFalse("nor a tap", selectedAll())
+        assertEquals("not lifted", 1f, pet()!!.scaleX)
+        // to a screen reader: its double tap is a tap, and nothing moves it
+        val ctx = h.service
+        assertEquals(ctx.getString(R.string.pet_name), pet()!!.contentDescription?.toString())
+        assertTrue("no moves", pet()!!.createAccessibilityNodeInfo().actionList.none { it.label?.toString() == ctx.getString(R.string.pet_move_reset) })
+        assertTrue(pet()!!.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null))
+        h.after(500)
+        assertTrue("selected all", selectedAll())
+    }
+
+    @Test
+    @Uat("MN-41")
+    fun withNoGestureSetEveryPetIsDecorationOverTheKeys() {
+        start(halfDrawn("keyboard"))
+        h.field.setText("hello")
+        h.after(1_000)
+        assertTrue("its drawn cells: the key's", keyGot(body(), body().copy(ms = 60)))
+        assertFalse(selectedAll())
+        assertNotEquals(Name.TAP, state)
+        assertEquals("nothing to a screen reader", View.IMPORTANT_FOR_ACCESSIBILITY_NO, pet()!!.importantForAccessibility)
+    }
+
+    @Test
+    @Uat("MN-41")
+    fun theBarsEndPetTakesTheGesturesSet() {
+        setTap(KeyCommand.SelectAll)
+        start(halfDrawn("bar-end"))
+        h.field.setText("hello")
+        h.after(1_000)
+        h.touch(pet()!!, body(), body().copy(ms = 60))
+        h.after(500)
+        assertTrue("selected all", selectedAll())
+        assertEquals(Name.TAP, state)
     }
 }

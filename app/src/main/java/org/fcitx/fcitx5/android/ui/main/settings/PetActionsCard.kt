@@ -38,8 +38,8 @@ import splitties.views.dsl.core.verticalLayout
 import splitties.views.dsl.core.wrapContent
 
 /**
- * 按键字符和快捷键's 宠物 card: what tapping, double-tapping and swiping a pet standing on the keyboard run, and its place
- * forgotten. An app setting, not the theme's: a theme only says how the pet looks. [changed] redraws the page.
+ * 按键字符和快捷键's 宠物 card: what tapping, double-tapping and swiping the theme's pet run, wherever it is, and where it
+ * was dragged forgotten. An app setting, not the theme's: a theme only says how the pet looks. [changed] redraws the page.
  */
 internal class PetActionsCard(
     private val changed: () -> Unit,
@@ -48,7 +48,7 @@ internal class PetActionsCard(
 
     fun view(ctx: Context): View {
         val actions = load()
-        val on = standing()
+        val on = PetHost.has(ThemeManager.activeOrNull)
         val box = ctx.verticalLayout {
             val pad = ctx.dp(PopupOverridesFragment.KEY_CARD_PAD_DP)
             setPadding(pad, pad, pad, pad)
@@ -65,7 +65,7 @@ internal class PetActionsCard(
         return settingsCard(ctx).apply { addView(box) }
     }
 
-    /** 「轻点　剪贴板」: greyed and not taken where no pet stands on the keyboard. */
+    /** 「轻点　剪贴板」: greyed and not taken where the theme in use has no pet. */
     private fun row(ctx: Context, actions: PetActionStore, g: Gesture, on: Boolean): View {
         val name = ctx.getString(nameOf(g))
         val command = actions[g]
@@ -175,9 +175,6 @@ internal class PetActionsCard(
         fun resetAll() {
             if (!load().newer) save(PetActionStore.Empty)
         }
-
-        /** Whether the theme in use has a pet standing on the keyboard, and the user lets it. */
-        fun standing(): Boolean = PetHost.standsAbove(ThemeManager.activeOrNull)
 
         /** 「宠物 · 轻点」 and the rest, for the settings' search. */
         fun entries(ctx: Context): List<PageEntry> =

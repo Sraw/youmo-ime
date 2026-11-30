@@ -68,7 +68,7 @@ def mn27(d):
     return f"退格键面 {up} px，按住 {down} px（动效开）、{off} px（动效关）"
 
 
-# ---- 宠物（MN-28、MN-31、MN-34、MN-36、MN-40；MN-29、30、32、35、37–39 只在 JVM 上） ----
+# ---- 宠物（MN-28、MN-31、MN-34、MN-36、MN-40；MN-29、30、32、35、37–39、41 只在 JVM 上） ----
 THEME_XML = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "web", "theme-maker", "test", "testdata",
                          "from-maker.theme")
 # each state a colour of its own: the pet's corner of a screenshot says which one is drawn
