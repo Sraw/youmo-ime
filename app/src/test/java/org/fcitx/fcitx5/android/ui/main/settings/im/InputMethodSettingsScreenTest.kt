@@ -329,7 +329,7 @@ class InputMethodSettingsScreenTest {
         assertTrue(saved, "${TableSettings.HINT}=False\n" in saved)
         assertFalse(saved, EngineSettings.PREDICTION in saved)
         val shared = mutableMapOf<String, String>().apply {
-            this[EngineSettings.CHAIZI] = "False"
+            this[EngineSettings.SHUANGPIN_KEYS_SHOWN] = "True"
             this["${EngineSettings.FUZZY}/${Fuzzy.L_N.name}"] = "True"
             this[EngineSettings.EMOJI] = "False"
         }
@@ -349,8 +349,8 @@ class InputMethodSettingsScreenTest {
         assertEquals(drawing.entry.toString(), drawing.summary?.toString())
         val level = shared.findPreference<ListPreference>(EngineSettings.MODEL_LEVEL)!!
         assertEquals("${level.entry}\n${placeholder(R.string.im_model_level_summary)}", level.summary?.toString())
-        // not for the 14 keys (the hardware keyboard still types full pinyin)
-        assertEquals("${placeholder(R.string.im_chaizi_summary)}\n${placeholder(R.string.im_not_for)}", screen(InputMethodCatalog.PINYIN).titled(R.string.im_chaizi).summary?.toString())
+        // no use to 注音 alone
+        assertEquals("${placeholder(R.string.im_chaizi_summary)}\n${placeholder(R.string.im_not_for)}", shared.titled(R.string.im_chaizi).summary?.toString())
     }
 
     @Test
@@ -376,10 +376,8 @@ class InputMethodSettingsScreenTest {
         assertFalse((keys as SwitchPreferenceCompat).isChecked)
         keys.callChangeListener(true)
         assertTrue(engineReads(InputMethodCatalog.SHUANGPIN, shuangpin).shuangpinKeysShown)
-        // apart from full pinyin's 拆字: off, it reaches the engine (on by default: SettingsUatTest, the engine's page)
-        screen(InputMethodCatalog.SHUANGPIN, shuangpin).titled(R.string.im_chaizi).callChangeListener(false)
-        assertFalse(engineReads(InputMethodCatalog.SHUANGPIN, shuangpin).shuangpinChaizi)
-        assertTrue(engineReads(InputMethodCatalog.SHUANGPIN, shuangpin).chaizi)
+        // 拆字 is the shared page's, never 双拼's own
+        assertNull(screen(InputMethodCatalog.SHUANGPIN, shuangpin).findPreference(EngineSettings.CHAIZI))
         val wubi = mutableMapOf<String, String>()
         val page = screen("engine-wubi", wubi)
         page.titled(R.string.im_auto_select).callChangeListener(false)

@@ -25,7 +25,11 @@ import org.fcitx.fcitx5.android.engine.lattice.TextWords
 import org.fcitx.fcitx5.android.engine.phrase.Chaizi
 import org.fcitx.fcitx5.android.engine.phrase.CharInfo
 import org.fcitx.fcitx5.android.engine.phrase.EmojiData
+import org.fcitx.fcitx5.android.engine.phrase.KeyedParts
 import org.fcitx.fcitx5.android.engine.pinyin.LatinWords
+import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.pinyin.SettingsMemo
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.platform.Blobs
 import org.fcitx.fcitx5.android.engine.reading.ToneMark
@@ -462,6 +466,36 @@ internal class EngineAssets(
     fun chaiziOf(letters: String): List<Pair<String, String>> =
         chaizi.of(letters).filter { drawn.getOrPut(it) { textShows(it) } }.map { it to charReading(it) }
 
+    // grouped keyboards' 拆字 tables, by keys and 双拼 scheme (null: full pinyin's); a keyboard is only known by its first key
+    private val keyedParts = SettingsMemo<Pair<NineKeyLetters, ShuangpinScheme?>, KeyedParts>(KEYED_PARTS) { (letters, scheme) ->
+        KeyedParts.of(chaizi, letters, scheme, charWeights())
+    }
+
+    fun keyedParts(letters: NineKeyLetters, scheme: ShuangpinScheme?): KeyedParts = keyedParts[letters to scheme]
+
+    internal fun keyedPartsBuilt(letters: NineKeyLetters, scheme: ShuangpinScheme?): Boolean = (letters to scheme) in keyedParts
+
+    /** [found] (KeyedParts') leaving out those the phone cannot draw, at most [KeyedParts.MAX], with their reading hints. */
+    fun shownParts(found: List<String>): List<Pair<String, String>> =
+        found.asSequence().filter { drawn.getOrPut(it) { textShows(it) } }.take(KeyedParts.MAX).map { it to charReading(it) }.toList()
+
+    // a single character's best dictionary weight: orders 拆字's characters otherwise alike; walked per table, not kept
+    private fun charWeights(): (String) -> Float {
+        val dictionary = pinyinData.dictionary
+        val vocabulary = pinyinData.vocabulary
+        val weights = HashMap<String, Float>()
+        val first = dictionary.firstChild(dictionary.root)
+        for (node in first until first + dictionary.childCount(dictionary.root)) {
+            for (i in 0 until dictionary.wordCount(node)) {
+                val word = dictionary.word(node, i)
+                if (vocabulary.length(word) != 1) continue
+                val w = dictionary.weight(node, i)
+                weights.merge(vocabulary.word(word), w) { a, b -> maxOf(a, b) }
+            }
+        }
+        return { weights[it] ?: Float.NEGATIVE_INFINITY }
+    }
+
     /** Every character findable by parts, shown or not: for 生僻字屏蔽's grid. */
     fun chaiziChars(): Sequence<String> = chaizi.all()
 
@@ -576,6 +610,9 @@ internal class EngineAssets(
         const val MAX_PIECE_CHARS = 8
 
         const val MAX_READINGS = 3
+
+        // full pinyin's four keyboards and 双拼's three
+        const val KEYED_PARTS = 8
 
         const val NO_ENGLISH = "English suggests nothing"
     }

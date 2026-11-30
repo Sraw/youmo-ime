@@ -35,6 +35,7 @@ class KeyResolverGoldenTest {
         Board("pinyin-14", "k14", KeyboardVariant(Form.Grouped14)),
         Board("pinyin-18", "k18", KeyboardVariant(Form.Grouped18)),
         Board("shuangpin-18-ms", "k18", KeyboardVariant(Form.Grouped18, semicolon = true)),
+        Board("shuangpin-luan17", "luan17", KeyboardVariant(Form.Full)),
         Board("zhuyin-full", "zhuyin", KeyboardVariant(Form.ZhuyinFull)),
         Board("zhuyin-nine", "zhuyin-nine", KeyboardVariant(Form.ZhuyinNine)),
         Board("number", "number", KeyboardVariant(Form.Number)),

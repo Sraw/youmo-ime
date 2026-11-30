@@ -141,7 +141,9 @@ class T9Keyboard(
             marks: Map<String, String> = emptyMap(),
         ): KeyAction {
             val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull()
-            if (source == KeyActionListener.Source.Popup || key == null || key !in '1'..'9') return resolve(action, source, tap, time, composing)
+            if (source == KeyActionListener.Source.Popup || key == null || key !in '1'..'9') {
+                return resolve(action, source, tap, time, composing, chaiziU = Keyboard.chaiziU(InputMethodCatalog.SHUANGPIN_NINE))
+            }
             if (key == '1') {
                 if (!composing) return resolve(action, source, tap, time, composing = false, marks = marks)
                 tap.reset()
@@ -181,12 +183,14 @@ class T9Keyboard(
             composing: Boolean = false,
             letters: NineKeyLetters = NineKeyLetters.STANDARD,
             marks: Map<String, String> = emptyMap(),
+            chaiziU: Int = Keyboard.chaiziU(InputMethodCatalog.T9),
         ): KeyAction {
             val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull()
             if (key == '1' && source != KeyActionListener.Source.Popup && !composing) return one(tap, time, marks)
             asIs(key, source)?.let {
                 tap.reset()
-                return chosen(it)
+                // the key list's U: 拆字, or the letter where the engine has it off; its u the letter
+                return if (it == 'U') KeyAction.SymAction(KeySym(UNICODE + chaiziU), KeyStates.Virtual) else chosen(it)
             }
             if (key == null || key !in '2'..'9') {
                 tap.reset()

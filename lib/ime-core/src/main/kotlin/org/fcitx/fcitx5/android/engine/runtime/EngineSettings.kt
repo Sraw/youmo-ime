@@ -17,8 +17,6 @@ data class EngineSettings(
     val shuangpin: String = ZIRANMA,
     /** 双拼's code shows the keys pressed, not the pinyin they read. */
     val shuangpinKeysShown: Boolean = false,
-    /** A capital U starts 拆字 and 笔画查字 in 双拼 (full pinyin's u is [chaizi]'s). */
-    val shuangpinChaizi: Boolean = true,
     val fuzzy: Set<Fuzzy> = emptySet(),
     /** Whether neighbour slips and common misspellings are read as meant. */
     val typos: Boolean = true,
@@ -26,7 +24,7 @@ data class EngineSettings(
     /** 空格上屏联想词: a space takes the first prediction shown, in pinyin and the tables. */
     val spacePicksPrediction: Boolean = false,
     val emoji: Boolean = true,
-    /** niuniuniu 犇. */
+    /** niuniuniu 犇, on every pinyin keyboard: full pinyin's u, 双拼's ⇧U, a grouped keyboard's U. */
     val chaizi: Boolean = true,
     /** rq, sj, xq (CustomPhrases.BUILT_IN). */
     val builtInPhrases: Boolean = true,
@@ -50,8 +48,8 @@ data class EngineSettings(
 ) {
     val scheme: ShuangpinScheme get() = SCHEMES[shuangpin] ?: ShuangpinScheme.ZIRANMA
 
-    /** [shuangpinChaizi] where it can be typed: 乱序17's keyboard has no ⇧ nor u, and a hardware keyboard keeps to it. */
-    val shuangpinCapitalU: Boolean get() = shuangpinChaizi && scheme != ShuangpinScheme.LUAN17
+    /** A capital U starts 拆字 in full 双拼 (乱序17's from D's key list), and 笔画查字 but on 乱序17: one switch with full pinyin's u. */
+    val shuangpinCapitalU: Boolean get() = chaizi
 
     /** Null for none, groups that make none, or the built-in 14/18 keys' groups (typed by their own session). */
     val ownKeyboard: NineKeyLetters? get() = ownKeys?.let(NineKeyLetters::ownOf)
@@ -59,7 +57,6 @@ data class EngineSettings(
     companion object {
         const val SHUANGPIN_PROFILE = "ShuangpinProfile"
         const val SHUANGPIN_KEYS_SHOWN = "ShuangpinKeysShown"
-        const val SHUANGPIN_CHAIZI = "ShuangpinChaizi"
         const val PAGE_SIZE = "PageSize"
         const val PREDICTION = "Prediction"
         const val SPACE_PICKS_PREDICTION = "SpacePicksPrediction"

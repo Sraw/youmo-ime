@@ -191,16 +191,17 @@ class EngineOptionsTest {
         assertEquals("True", options.page(InputMethodCatalog.SHUANGPIN)!!.leaves()[EngineSettings.SHUANGPIN_KEYS_SHOWN])
     }
 
-    // an older config has no key: 双拼's U is 拆字's, apart from full pinyin's switch
+    // 拆字 is one switch for full pinyin and 双拼: a 0.7.0 test build's ShuangpinChaizi is not read, and goes at the next save
     @Test
-    fun shuangpinChaiziIsOnTillTurnedOffAndOnTheShuangpinPage() {
-        assertEquals(true, EngineOptions().toSettings(ModelLevel.HIGH).shuangpinChaizi)
-        assertEquals(true, EngineOptions().apply { load("Chaizi=False\n") }.toSettings(ModelLevel.HIGH).shuangpinChaizi)
-        assertEquals(false, EngineOptions().apply { load("ShuangpinChaizi=False\n") }.toSettings(ModelLevel.HIGH).shuangpinChaizi)
-        val options = EngineOptions()
-        assertTrue(options.setPage(InputMethodCatalog.SHUANGPIN, ConfigTree.of(mapOf(EngineSettings.SHUANGPIN_CHAIZI to "False"))))
-        assertEquals(false, options.toSettings(ModelLevel.HIGH).shuangpinChaizi)
-        assertEquals("False", options.page(InputMethodCatalog.SHUANGPIN)!!.leaves()[EngineSettings.SHUANGPIN_CHAIZI])
+    fun chaiziIsOneSwitchAndTheOldShuangpinOneIsDropped() {
+        val old = EngineOptions().apply { load("ShuangpinChaizi=False\n") }
+        assertEquals(true, old.toSettings(ModelLevel.HIGH).chaizi)
+        assertEquals(true, old.toSettings(ModelLevel.HIGH).shuangpinCapitalU)
+        assertFalse(old.text(), "ShuangpinChaizi" in old.text())
+        val off = EngineOptions().apply { load("Chaizi=False\n") }.toSettings(ModelLevel.HIGH)
+        assertEquals(false, off.shuangpinCapitalU)
+        assertFalse("ShuangpinChaizi" in EngineOptions().page(InputMethodCatalog.SHUANGPIN)!!.leaves())
+        assertEquals("True", EngineOptions().page(InputMethodCatalog.PINYIN)!!.leaves()[EngineSettings.CHAIZI])
     }
 
 }

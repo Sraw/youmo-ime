@@ -46,6 +46,7 @@ import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.keys.KeyListsMigration
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
+import org.fcitx.fcitx5.android.input.layout.RenamedKeys
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.popup.EmojiModifier
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
@@ -885,6 +886,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         offerHandwriting()
         settleMarkPositions()
         migrateKeyLists()
+        // after: a new install's key_lists is written by the migration, and the mark must be in it
+        copyLuan17Keys()
         keyboard.migrateOfferedLayouts()
     }
 
@@ -912,6 +915,16 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val moved = KeyListsMigration.migrate(storedString(POPUP_OVERRIDES), storedString(T9_SYMBOLS))
         moved.lost.forEach { Timber.i("long press not kept: %s", it) }
         sp.edit { putString(KEY_LISTS, KeyListsMigration.upgrade(moved.text, KeyListsCache.nineLettersOf(storedString(T9_LETTERS)))) }
+    }
+
+    private fun copyLuan17Keys() {
+        val swipes = runCatching { sharedPreferences.getString(KEY_SWIPES, null) }.getOrNull()
+        val (lists, slots) = RenamedKeys.luan17(storedKeyLists(), swipes)
+        if (lists == null && slots == null) return
+        sharedPreferences.edit {
+            lists?.let { putString(KEY_LISTS, it) }
+            slots?.let { putString(KEY_SWIPES, it) }
+        }
     }
 
     /**

@@ -65,12 +65,12 @@ class NineKeyLetters private constructor(
     fun sameKey(key: Char, c: Char): Boolean =
         if (isCode(key)) c in letters(key) else keys.any { c in it && key.lowercaseChar() in it }
 
-    /** Codes as their key's first letter, the rest lower case: shown and committed so, a grouped code never reaching the user's text. Nine-key digits stay digits. */
+    /** Codes as their key's first letter, [CHAIZI] as U, the rest lower case: shown and committed so, a grouped code never reaching the user's text. Nine-key digits stay digits. */
     fun asTyped(text: String): String = buildString(text.length) {
         for (c in text) {
             val k = if (isGrouped) codes.indexOf(c) else -1
             // String.lowercase, which differs from Char's for İ
-            if (k < 0) append(c.toString().lowercase()) else append(keys[k].first())
+            if (k >= 0) append(keys[k].first()) else if (c == CHAIZI) append('U') else append(c.toString().lowercase())
         }
     }
 
@@ -180,10 +180,13 @@ class NineKeyLetters private constructor(
             filedAs = "abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz",
         )
 
+        /** Starts a grouped session's input in 拆字 (Keyboard.CHAIZI_U): no key, shown and committed as U, filed in records as the keyboard's u key; only a dictionary word after it is learned. */
+        const val CHAIZI = '\uF8FD'
+
         /** Sent by 1 while something is typed on 微软's keys. */
         val NINE_SP_SEMICOLON: Char = NINE_SP.key(';')
 
-        // three blocks in the last 64 of the BMP's private use area; U+F8FD–F8FF free
+        // three blocks in the last 64 of the BMP's private use area, then [CHAIZI]; U+F8FE–F8FF free
         private const val FIRST_PRIVATE_CODE = '\uF8C0'
         private const val FIRST_G14_CODE = '\uF8DA'
         private const val FIRST_NINE_SP_CODE = '\uF8F4'

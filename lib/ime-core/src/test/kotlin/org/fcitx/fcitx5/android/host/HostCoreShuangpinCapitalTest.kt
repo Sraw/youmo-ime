@@ -7,6 +7,8 @@ package org.fcitx.fcitx5.android.host
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.phrase.Chaizi
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.EnginesFixture
 import org.fcitx.fcitx5.android.engine.runtime.EnginesHost
@@ -29,8 +31,9 @@ class HostCoreShuangpinCapitalTest : EnginesFixture() {
 
     private val clock = VirtualHostClock(epochMillis = 1_800_000_000_000)
 
-    private fun core(): Pair<HostCore, MutableList<HostEvent>> {
-        val core = HostCore(EnginesHost(Engines(::load, null, warmUps = inPlace, clock = clock)), clock, testProfile(), firstRun = true)
+    private fun core(settings: EngineSettings = EngineSettings()): Pair<HostCore, MutableList<HostEvent>> {
+        val engines = Engines(::load, null, warmUps = inPlace, clock = clock).also { it.settings = settings }
+        val core = HostCore(EnginesHost(engines), clock, testProfile(), firstRun = true)
         core.setInputMethods(listOf(InputMethodCatalog.SHUANGPIN))
         core.activate(1)
         core.setCapabilities(Capability.PREEDIT)
@@ -50,6 +53,20 @@ class HostCoreShuangpinCapitalTest : EnginesFixture() {
         "hkhk".forEach { assertTrue(core.sendKey(Key(it.code))) }
         assertEquals("U hao hao", preedit(log))
         assertEquals("好", shown(log).first())
+    }
+
+    @Uat("HK-49")
+    @Test
+    fun luan17sHardwareShiftUStartsThePartsUnderCapsLockItIsTheApps() {
+        val luan17 = EngineSettings(shuangpin = EngineSettings.LUAN17)
+        val hao = checkNotNull(ShuangpinScheme.LUAN17.encode(Syllables.id("hao")))
+        val (core, log) = core(luan17)
+        assertTrue(core.sendKey(Key('U'.code, KeyStates.SHIFT)))
+        (hao + hao).forEach { assertTrue(core.sendKey(Key(it.code))) }
+        assertEquals("好", shown(log).first())
+        val (locked, lockedLog) = core(luan17)
+        assertFalse(locked.sendKey(Key('U'.code, KeyStates.CAPS_LOCK)))
+        assertEquals("", preedit(lockedLog))
     }
 
     @Uat("SP-80")

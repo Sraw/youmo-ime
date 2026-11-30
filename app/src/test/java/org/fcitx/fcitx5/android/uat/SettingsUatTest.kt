@@ -257,8 +257,7 @@ class SettingsUatTest {
         options.load("${es.MODEL_LEVEL}=Low\n[${es.FUZZY}]\nZ_ZH=True\n")
         pages()
         activity
-        val pinyin = InputMethodCatalog.PINYIN
-        open(SettingsRoute.InputMethodConfig("Pinyin", pinyin))
+        open(SettingsRoute.SharedInput)
         (st.pref(R.string.im_chaizi) as TwoStatePreference).performClick()
         saved()
         assertEquals("False", options[es.CHAIZI])
@@ -267,6 +266,7 @@ class SettingsUatTest {
         if (size.callChangeListener("5")) size.value = "5"
         saved()
         assertEquals("5", options[es.PAGE_SIZE])
+        assertEquals("False", options[es.CHAIZI])
         assertEquals("True", options["${es.FUZZY}/Z_ZH"])
         assertEquals("Low", options[es.MODEL_LEVEL])
         open(SettingsRoute.SharedInput)
@@ -287,6 +287,27 @@ class SettingsUatTest {
         latin.performClick()
         saved()
         assertEquals("True", options[es.LATIN_WORDS])
+    }
+
+    // 拆字 moved from the pinyin and 双拼 pages to the shared one under the same key: a value set before is the switch's
+    @Test
+    @Uat("ST-251")
+    fun chaiziTurnedOffOnThePinyinPageBeforeStaysOffOnTheSharedPage() {
+        val es = EngineSettings
+        options.load("${es.CHAIZI}=False\n")
+        pages()
+        activity
+        open(SettingsRoute.SharedInput)
+        val chaizi = st.pref(R.string.im_chaizi) as TwoStatePreference
+        assertFalse(chaizi.isChecked)
+        assertTrue(summary(R.string.im_chaizi).endsWith(notFor(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN)))
+        chaizi.performClick()
+        saved()
+        assertEquals("True", options[es.CHAIZI])
+        for (im in listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN)) {
+            im(im)
+            assertTrue(im, s(R.string.im_chaizi) !in st.titles())
+        }
     }
 
     private fun notFor(vararg ims: String) =
@@ -344,8 +365,7 @@ class SettingsUatTest {
         assertTrue(s(R.string.im_shuangpin_scheme) in st.titles())
         assertTrue(s(R.string.im_shuangpin_keys_shown) in st.titles())
         assertFalse(checked(R.string.im_shuangpin_keys_shown))
-        assertTrue(checked(R.string.im_chaizi))
-        summary(R.string.im_chaizi).let { assertTrue(it, it.endsWith(notFor(c.SHUANGPIN_KEYS18, c.SHUANGPIN_KEYS14, c.SHUANGPIN_NINE))) }
+        assertTrue(s(R.string.im_chaizi) !in st.titles())
         assertTrue(s(R.string.im_latin_words) !in st.titles())
         for (table in listOf(c.WUBI, c.ERBI, c.CANGJIE, c.ZIRANMA, c.WUBI_PINYIN)) {
             im(table)
@@ -379,8 +399,8 @@ class SettingsUatTest {
             val keyboard = listed(R.string.pinyin_keyboard)
             assertEquals(s(R.string.pinyin_keyboard_full), keyboard.entry.toString())
             assertTrue(keyboard.summary.toString().contains(s(R.string.pinyin_keyboard_summary)))
-            summary(R.string.im_chaizi).let { assertTrue(it, it.endsWith(notFor(c.T9, c.PINYIN_KEYS18, c.PINYIN_KEYS, c.ZHUYIN_NINE, c.ZHUYIN))) }
             open(SettingsRoute.SharedInput)
+            summary(R.string.im_chaizi).let { assertTrue(it, it.endsWith(notFor(c.ZHUYIN_NINE, c.ZHUYIN))) }
             // 中英混输: every 全拼 and 双拼 keyboard but zhuyin
             summary(R.string.im_latin_words).let { assertTrue(it, it.endsWith(notFor(c.ZHUYIN_NINE, c.ZHUYIN))) }
             for (k in listOf(c.PINYIN_KEYS, c.SHUANGPIN_KEYS14)) assertFalse(summary(R.string.im_typos), InputMethodNames.of(activity, k, k) in summary(R.string.im_typos))

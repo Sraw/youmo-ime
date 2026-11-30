@@ -430,10 +430,10 @@
 ## 乱序17
 
 ### SP-76 [P1] 乱序17 有自己的 17 键键盘
-- **前提**：B0-双拼；先在 **按键 → 按键字符和快捷键** 里把全键盘 Q、X 的 **下滑** 设成文字 okay；再把 **输入法 → 双拼** 的 **方案** 改成"乱序17"。
+- **前提**：B0-双拼；先把 **输入法 → 双拼** 的 **方案** 改成"乱序17"，再在 **按键 → 按键字符和快捷键** 的乱序17 页里把 Q、X 的 **下滑** 设成文字 okay（乱序17 的键有自己的设置，见 KB-142）。
 - **操作**：回测试页换到双拼，看键盘。
 - **预期**：键盘是 3 行、每行 6 个键：HP Sh Zh B X MS / L D Y WZ JK NR / Ch Q G CF T ⌫，每个键上面是声母、下面小字是韵母（HP 下面 a ia ua，Q 下面 零 ian uang），字都在键里、不出键；Q、X 的下滑角标（和别的键的字符角标）不压在两行字上，放不下时缩成图标或让字让开；没有 ⇧ 和分词键；底行和 18 键一样（符 123 ， 空格 。 🌐 ↵）。
-- **JVM**：ime-core `ImKeyboardsTest.luan17IsTypedOnItsOwnKeyboardAloneAndLeavesTheChoiceAsItWas`（键盘就是这块）、keyboard-scene `LabelLinesTest.aLabelsLinesAfterTheFirstSmallerInOneLinesHeight`（标签里的换行画成两行）、`LabelLinesTest.aLabelsLinesGiveWayToTheKeysMarksAsOneLabel`（矮键上的长角标不压字）；设备上跑。
+- **JVM**：ime-core `ImKeyboardsTest.luan17IsTypedOnItsOwnKeyboardAloneAndLeavesTheChoiceAsItWas`（键盘就是这块）、keyboard-scene `LabelLinesTest.aLabelsLinesAfterTheFirstSmallerInOneLinesHeight`（标签里的换行画成两行）、`LabelLinesTest.aLabelsLinesGiveWayToTheKeysMarksAsOneLabel`（矮键上的长角标不压字）、app `PopupOverridesLayoutTabTest.luan17HasATabOfItsOwnKeysWhileShuangpinIsOnWithIt`（双拼开着、方案是乱序17 才有它那页，双拼没开或别的方案都没有；D 的列表是 `+ D ð U`）、ime-core `KeyShortcutPagesTest.luan17sTabIsItsOwnKeysByTheirInitials`（那页的键按声母叫：HP、Sh…）；设备上跑。
 
 ### SP-77 [P1] 乱序17 打字：一个键两个声母，零声母用 Q
 - **前提**：同 SP-76。
@@ -479,20 +479,38 @@
 - **预期**：`Uyiee` 先「十」（双拼 yi e）后「艹」（全拼 yi ee）；`Uyuee` 先「鳄」后「用」；`Uyieeyi` 只有全拼读出的「卝」；首道 `Uejue` 先双拼读的 shan e，再全拼读的 e jue。微软没有这样的码。
 - **JVM**：ime-core `ShuangpinPartsTest.aCodeReadBothWaysPutsTheSchemesReadingFirst`；设备上不跑。
 
-### SP-84 [P1] 自然码、微软、小鹤、首道都有，乱序17 没有
+### SP-84 [P1] 自然码、微软、小鹤、首道、乱序17 都有
 - **前提**：无（JVM）。
 - **操作**：每个方案打 U 加 hao hao 的双拼键；微软打 `Ud;d;`（ding ding）。
-- **预期**：自然码、微软、小鹤、首道都拆出字，微软的 `;` 读成 ing；乱序17 的 U 交给应用（它的键盘没有 ⇧ 和 u，实体键盘上也不开）。双拼读部件只认打准的音节：小鹤 `jv`（ü 按成自己的键）、简拼不算；最后一个键读不成音节的长串（`lo` 打 30 遍再 n）马上返回。
-- **JVM**：ime-core `ShuangpinPartsTest.everyFullKeyboardSchemeReadsItsOwnKeysAndFullPinyin`、`ShuangpinPartsTest.aLongInputWhoseLastKeyReadsNothingIsNoWork`、`EnginesShuangpinChaiziTest.everyFullKeyboardSchemeButLuan17`；设备上不跑。
+- **预期**：自然码、微软、小鹤、首道、乱序17 都拆出字，微软的 `;` 读成 ing；乱序17 的 U 来自长按 D 或实体键盘 Shift+U（SP-89、HK-49），U 后不做笔画查字。双拼读部件只认打准的音节：小鹤 `jv`（ü 按成自己的键）、简拼不算；最后一个键读不成音节的长串（`lo` 打 30 遍再 n）马上返回。
+- **JVM**：ime-core `ShuangpinPartsTest.everyFullKeyboardSchemeReadsItsOwnKeysAndFullPinyin`、`ShuangpinPartsTest.aLongInputWhoseLastKeyReadsNothingIsNoWork`、`EnginesShuangpinChaiziTest.everyFullKeyboardSchemeLuan17Too`；设备上不跑。
 
 ### SP-85 [P1] 大写锁定开着、关掉「拆字」：U 直接上屏
 - **前提**：B0-双拼。
-- **操作**：测试页换到双拼，⇧ 点两下锁定大写，点 u，看框里，再点 ⇧ 解锁、清空；打开 **输入法 → 双拼**，关掉 **拆字**；回测试页换到双拼，点 ⇧ 再点 u，看框里；再点 n i，看编码行。
-- **预期**：大写锁定时点 u 框里是「U」，没有编码行（切换输入法后编码行上的「双」是输入法标记，不算）；关掉开关后 ⇧ u 框里也是「U」；接着 n i 照常是双拼（编码行 `ni`）。JVM 上还有：实体键盘的 Caps Lock 下 U 也直接交给应用，只有双拼的 U 这样，码表里锁定的大写字母照旧；已经在打字时按 U 先上屏首选，再打出 U；拼音的 **拆字** 开关不管双拼。
-- **JVM**：ime-core `EnginesShuangpinChaiziTest.capsLockOrTheSwitchOffLeaveTheCapitalToTheApp`、`HostCoreShuangpinCapitalTest.underCapsLockUIsTheApps`、`HostCoreShuangpinCapitalTest.onlyShuangpinsUIsToldCapsLock`、`EngineOptionsTest.shuangpinChaiziIsOnTillTurnedOffAndOnTheShuangpinPage`；app `InputMethodSettingsScreenTest.aSchemeAndATablesOptionsAreSavedWhereTheEngineReadsThem`；设备上跑。
+- **操作**：测试页换到双拼，⇧ 点两下锁定大写，点 u，看框里，再点 ⇧ 解锁、清空；打开 **通用输入**，关掉 **拆字**；回测试页换到双拼，点 ⇧ 再点 u，看框里；再点 n i，看编码行。
+- **预期**：大写锁定时点 u 框里是「U」，没有编码行（切换输入法后编码行上的「双」是输入法标记，不算）；关掉开关后 ⇧ u 框里也是「U」；接着 n i 照常是双拼（编码行 `ni`）。JVM 上还有：实体键盘的 Caps Lock 下 U 也直接交给应用，只有双拼的 U 这样，码表里锁定的大写字母照旧；已经在打字时按 U 先上屏首选，再打出 U；全拼、双拼共用 **通用输入** 的这一个 **拆字**，0.7.0 测试包里双拼页那个旧开关不再读。
+- **JVM**：ime-core `EnginesShuangpinChaiziTest.capsLockOrTheSwitchOffLeaveTheCapitalToTheApp`、`HostCoreShuangpinCapitalTest.underCapsLockUIsTheApps`、`HostCoreShuangpinCapitalTest.onlyShuangpinsUIsToldCapsLock`、`EngineOptionsTest.chaiziIsOneSwitchAndTheOldShuangpinOneIsDropped`；app `InputMethodSettingsScreenTest.aSchemeAndATablesOptionsAreSavedWhereTheEngineReadsThem`；设备上跑。
 
 ### SP-86 [P1] 实体键盘 Shift+U 进拆字
 - **前提**：无（JVM）。
 - **操作**：实体键盘（不是屏幕键）按 Shift+U，再按 n q n q n q。
 - **预期**：编码行 `U niu niu niu`，候选是 niu niu niu 拆出的字，和屏幕上 ⇧U 一样。
 - **JVM**：ime-core `HostCoreShuangpinCapitalTest.hardwareShiftUStartsTheParts`；设备上不跑。
+
+### SP-87 [P1] 双拼 18 键、14 键：长按 U / UI 选 U，双拼读法在前，全拼也认
+- **前提**：B0-双拼（小鹤）；**键盘** 先选「18 键」，后选「14 键」。
+- **操作**：两种键盘上各：长按带 U 的键选 U，按小鹤 niu niu niu 的键（nq nq nq 落在的键）打，看候选（截图），点「犇」；清空，选 U 打 shui shui shui（uv uv uv），看候选（截图）；清空，选 U 按全拼字母 niuniuniu 落在的键打，看候选。
+- **预期**：选 U 后编码行 `U`；双拼的打法前三个里有「犇」，点了框里是「犇」，shuishuishui 有「淼」；全拼的打法也出「犇」。同一串键双拼、全拼读出不同的字时，双拼读出的在前。首选是拆出的字时编码行按全拼显示（`U niu niu niu`）。
+- **JVM**：ime-core `EnginesChaiziAllKeyboardsTest.theKeyListsUOnEachGroupedKeyboardStartsChaiziAndTheKeysFindTheParts`、`KeyedPartsTest.shuangpinReadsEveryCutAndZeroInitialWayFirstThenFullPinyin`、`.aShuangpinReadingComesBeforeAFullPinyinOneOfTheSameKeys`、`GroupedShuangpinSegmenterTest.theChaiziMarkerIsAUAtTheStartAlone`；app `GroupedKeyboardTest.theKeyListsUIsChaiziOfTheKeyboardsSession`；`ChaiziAllKeyboardsUatTest.niuniuniuAndShuishuishuiOnEveryGroupedKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上跑。
+
+### SP-88 [P1] 双拼九键：长按 8 选 U，靠音节栏筛
+- **前提**：B0-双拼（小鹤）；**键盘** 选「九键」。
+- **操作**：长按 8 选 U，按小鹤 niu niu niu（nq nq nq）的数字打，看候选（截图）；清空，同样打 shui shui shui（小鹤 uv uv uv），看候选（截图），点左边音节栏的第一个音节再看。
+- **预期**：两串的候选前三个里分别有「犇」「淼」（双拼九键一个键对的字母多，首字只有约四成排第一）；点了音节，只留下这一段是这个音节的字。
+- **JVM**：`ChaiziAllKeyboardsUatTest.niuniuniuAndShuishuishuiOnEveryGroupedKeyboard`、`.howOftenTheSpelledCharacterComesFirstOnEachKeyboard`（:lib:ime-eval:uatTest，真数据）；ime-core `EnginesChaiziAllKeyboardsTest.aSyllableTakenOffTheBarKeepsThePartsSpeltWithIt`；app `T9KeyboardTest.theLongPressedUIsChaiziOfTheNineKeysSession`；设备上跑。
+
+### SP-89 [P1] 乱序17：长按 D 选 U 再打部件；D 原来的三项和首选不动，26 键的 D 没有 U
+- **前提**：B0-双拼；**方案** 选"乱序17"。
+- **操作**：看 D 键的角标；长按 D 看弹出，选 U，点 N F N F N F（niu niu niu），看候选（截图），点「犇」；清空，长按 D 选 U，打 shui shui shui（S C S C S C），看候选（截图）；方案换回小鹤（全键盘），长按 d 看弹出。
+- **预期**：D 的角标和长按首选仍是 `+`，弹出是 `+ D ð U`；选 U 后编码行 `U`，niuniuniu 前三个里有「犇」，点了框里是「犇」；shuishuishui 有「淼」；U 后打 h、s 这些不进笔画查字。26 键的 d 弹出还是 `+ D ð`，没有 U。
+- **JVM**：ime-core `EnginesShuangpinChaiziTest.luan17sUReadsPartsButNoStrokes`、`ShuangpinPartsTest.luan17sTwoInitialKeysOfferEachSpellingsCommonestBeforeAnyRarer`、`KeyResolverTest.luan17sKeysAreItsOwnTheFullKeyboardsAsBuiltIn`（`luan17/d` 是 `+ D ð U`，`full/d` 不变）；`ChaiziAllKeyboardsUatTest.luan17sDTypesUThenItsPartsKeys`（:lib:ime-eval:uatTest，真数据）；设备上跑。

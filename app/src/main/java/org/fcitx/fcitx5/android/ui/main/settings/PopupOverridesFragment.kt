@@ -63,6 +63,7 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
+import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.keys.ItemMark
 import org.fcitx.fcitx5.android.input.keys.KeyEdit
@@ -231,15 +232,21 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         if (isAdded && view != null) rebuild() else AppPrefs.getInstance().syncToDeviceEncryptedStorage()
     }
 
-    private val pages get() = KeyShortcutPages.all(layoutTabs ?: layoutPages().also { layoutTabs = it })
+    private val pages get() = KeyShortcutPages.all(layoutTabs ?: layoutPages())
 
     private val choices get() = placed(pages)
 
     private fun layoutPages(): List<KeyShortcutPages.Page> {
         val ctx = context ?: return emptyList()
-        return ImKeyboards.inUse(prefs.keyboard.imKeyboards(), EngineState.shuangpinScheme).mapNotNull { c ->
-            SceneLayouts.board(ctx, c.id)?.let { KeyShortcutPages.of(c.id, c.name, it.layout, it.fragments) }?.takeIf { it.rows.isNotEmpty() }
-        }
+        val scheme = EngineState.shuangpinScheme
+        // 乱序17's board is the app's but its keys its own (luan17/h): a tab while 双拼 is on with it; none known yet (fcitx starting) is no 双拼 off
+        val on = viewModel.fcitx.runImmediately { enabledImeCached }.map { it.uniqueName }
+        val luan17 = (TextKeyboard.LUAN17 to getString(R.string.shuangpin_luan17))
+            .takeIf { ImKeyboards.ownKeyboard(scheme) && (on.isEmpty() || InputMethodCatalog.SHUANGPIN in on) }
+        // kept once fcitx tells what is on: until then the 乱序17 tab is a guess, made again on the next read
+        return (listOfNotNull(luan17) + ImKeyboards.inUse(prefs.keyboard.imKeyboards(), scheme).map { it.id to it.name }).mapNotNull { (id, name) ->
+            SceneLayouts.board(ctx, id)?.let { KeyShortcutPages.of(id, name, it.layout, it.fragments) }?.takeIf { it.rows.isNotEmpty() }
+        }.also { if (on.isNotEmpty() || !ImKeyboards.ownKeyboard(scheme)) layoutTabs = it }
     }
 
     private fun titleOf(page: KeyShortcutPages.Page): String = page.title ?: getString(pageTitle(page))
@@ -787,7 +794,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             )
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 change(cards = true) {
-                    lists = KeyLists.Empty
+                    lists = lists.cleared()
                     KEYLESS.forEach { it.resetAll() }
                 }
             }
