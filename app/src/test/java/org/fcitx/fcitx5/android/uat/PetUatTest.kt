@@ -422,6 +422,15 @@ class PetUatTest {
         h.touch(pet()!!, body(), body().copy(ms = 60))
         h.after(500)
         assertTrue("after a pause: taken", selectedAll())
+        // a touch it took that never ended (the window hidden under it): the next finger, with the same id, is not its own
+        h.field.setSelection(5)
+        h.after(1_000)
+        send(pet()!!, event(SystemClock.uptimeMillis(), MotionEvent.ACTION_DOWN, 0 to body()))
+        h.after(1_000)
+        h.touch(bar, Touch(bar.width / 2f, bar.height / 2f), Touch(bar.width / 2f, bar.height / 2f, ms = 60))
+        h.touch(pet()!!, body(), body().copy(ms = 60))
+        h.after(500)
+        assertFalse("after a stale touch: not taken", selectedAll())
     }
 
     // a second finger landing on it: no gesture of one finger, nothing runs (here a swipe read off the wrong finger)
