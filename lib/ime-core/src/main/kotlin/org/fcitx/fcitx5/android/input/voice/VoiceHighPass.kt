@@ -35,7 +35,8 @@ class VoiceHighPass(sampleRate: Int, cutoffHz: Double = CUTOFF_HZ) {
     fun filter(input: FloatArray, output: FloatArray, n: Int = input.size) {
         require(n <= input.size && n <= output.size) { "n $n of ${input.size} into ${output.size}" }
         for (i in 0 until n) {
-            val x = input[i].toDouble()
+            // a NaN from the HAL would stay in the state for the rest of the talk
+            val x = input[i].toDouble().takeIf { it.isFinite() } ?: 0.0
             val y = b0 * x + z1
             z1 = b1 * x - a1 * y + z2
             z2 = b2 * x - a2 * y
