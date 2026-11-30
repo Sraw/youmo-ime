@@ -700,6 +700,11 @@
       toast('先回答要不要恢复上次的草稿，再打开文件');
       return;
     }
+    // any file can be picked: a video is refused by its size, not read whole first
+    if (f.size > Math.max(FORMAT.limits.fileBytes, FORMAT.limits.totalBytes, E.skinFormat().archiveBytes)) {
+      toast('打不开这个文件：' + M.openError(new L.ThemeError('limit', 'fileBytes')));
+      return;
+    }
     busy = true;
     // the conversion holds the page: nothing else is done meanwhile, and past 2 s it says why
     const was = [$('top').inert, $('main').inert];
@@ -906,11 +911,18 @@
     barOwnImage: (name) => name in BAR_ICONS.toolbarFallback,
     choosePicture,
     cutPicture: (src, rect) => cutOf(history.current.files[src], rect),
-    async pickFile(accept = '') {
+    // [check] (name, size): why the file is refused, said before it is read, since any file can be picked
+    async pickFile(accept = '', check = null) {
       const input = $('any-input');
       input.accept = accept;
       const f = await pick(input);
-      return f ? { name: f.name, bytes: await f.arrayBuffer() } : null;
+      if (!f) return null;
+      const no = check && check(f.name, f.size);
+      if (no) {
+        toast(f.name + ' 用不了：' + no);
+        return null;
+      }
+      return { name: f.name, bytes: await f.arrayBuffer() };
     },
     async pictureSamples() {
       const p = theme && theme.info(env.dark).picture;

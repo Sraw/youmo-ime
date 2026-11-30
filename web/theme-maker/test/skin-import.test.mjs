@@ -169,7 +169,7 @@ test('no picker filters by a suffix Android has no type for', () => {
   }
   const panels = readdirSync(join(src, 'panels')).filter((f) => f.endsWith('.js'));
   for (const f of ['ui.js', 'layout/ui.js', ...panels.map((p) => 'panels/' + p)]) {
-    for (const m of read(f).matchAll(/pickFile\(([^)]*)\)/g)) if (m[1] && !/^accept/.test(m[1])) accepts.push([f, /^'([^']*)'$/.exec(m[1].trim())[1]]);
+    for (const m of read(f).matchAll(/pickFile\(\s*'([^']*)'/g)) if (m[1]) accepts.push([f, m[1]]);
   }
   assert.ok(accepts.length >= 5, JSON.stringify(accepts));
   for (const [where, a] of accepts) {
