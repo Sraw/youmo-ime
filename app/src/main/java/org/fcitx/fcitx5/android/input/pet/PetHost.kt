@@ -96,6 +96,8 @@ class PetHost private constructor(
     private var keyboard: KeyboardWindow? = null
     // a ManagedPreference holds its listeners weakly
     private val onActions = ManagedPreference.OnChangeListener<String> { _, _ -> accessibility() }
+    // posted: the keys' own listener works out whether they write, in no set order with this one
+    private val onWriting = ManagedPreference.OnChangeListener<Boolean> { _, _ -> view.post { accessibility() } }
 
     // as last placed above: the keys' box and the room's top in the window, the input view's own place there, the bar
     private var placed: PetPlacement.Place? = null
@@ -136,14 +138,22 @@ class PetHost private constructor(
     init {
         view.touch = ::touched
         // a pending tap or hold would otherwise run on the keyboard that replaced this one
-        view.detached = { cancelTouch(replace = false) }
+        view.detached = {
+            cancelTouch(replace = false)
+            prefs.petActions.unregisterOnChangeListener(onActions)
+            prefs.handwritingOpen.unregisterOnChangeListener(onWriting)
+        }
+        view.attached = {
+            prefs.petActions.registerOnChangeListener(onActions)
+            prefs.handwritingOpen.registerOnChangeListener(onWriting)
+            accessibility()
+        }
         if (!above) {
             keys.addOnLayoutChangeListener(relayout)
             bar.addOnLayoutChangeListener(relayout)
         } else {
             view.loaded = ::regionChanged
         }
-        prefs.petActions.registerOnChangeListener(onActions)
         // made with the keys' window attached already, which a start attaches again
         view.show(false)
     }
@@ -259,6 +269,8 @@ class PetHost private constructor(
 
     /** Counted before the input view hands [ev] on. */
     fun fingersAfter(ev: MotionEvent) {
+        // a touch it took that never ended (the window hidden under it) is not this one
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) downId = NO_POINTER
         fingers = when (ev.actionMasked) {
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> 0
             MotionEvent.ACTION_POINTER_UP -> ev.pointerCount - 1
