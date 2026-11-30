@@ -3,7 +3,8 @@
   笔画（StrokeKeyboard，输入法「笔画」自己的一块键盘），九键的外框：左列 16（和九键同一份标点滑动列）、中间三列各 22、右列 18，三行加九键的底行。
   五个笔画键发 action:stroke-h/s/p/n/z（App 换成 Keyboard.STROKE_KEYS 的码），键面是笔形，大字。
   中间 3×3 在九键 1–9 的位置上，按键名 stroke/1–9：长按、上下滑和角标默认同九键那一格（from="nine"，数字在上滑），
-  设置自己一份（按键字符和快捷键的「笔画」卡）；气泡跟全局设置。重输同九键的（retype），？ 没有名字（九键的 0 是共用的 zero）。
+  设置自己一份（按键字符和快捷键的「笔画」卡）；气泡跟全局设置。重输同九键的（retype）。右列的 0 是笔画自己的 stroke/0（不和九键共用 zero），默认和九键的 0 一样：没有长按、滑动和角标，字号同九键；？ 在左边标点列里。
+  0 发 commit:0：打着笔画时和九键的 0 一样先上屏第一个候选再打 0；当按键发给笔画的会话会被当成选第 10 个候选。
   ＊ 和 、 随输入中变（when="composing"，App 按 EngineState.syllables 的笔画输入中给）：没在打时打出 * 和 、，打字时是「通配」「分词」，
   动作不变（action:stroke-any、action:stroke-split），由会话按有没有在打定做什么。重输（action:stroke-clear）清掉打的笔画，空闲时什么都不做。
 -->
@@ -47,7 +48,7 @@
     <key id="period" role="period" kind="function" label="{punct:.}" text-size="23" send="." shortcut="stroke/9">
       <popup from="nine"/>
     </key>
-    <key id="question" kind="function" width="18" mark="false" label="{punct:?}" text-size="23" send="?"/>
+    <key id="0" kind="function" width="18" label="0" text-size="20" send="commit:0" shortcut="stroke/0"/>
   </row>
   <row>
     <key id="symbols" role="symbols" kind="function" width="16" label="符" text-size="16" text-style="bold"

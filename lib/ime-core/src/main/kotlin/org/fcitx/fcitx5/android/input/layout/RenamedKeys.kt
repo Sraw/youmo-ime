@@ -53,6 +53,15 @@ object RenamedKeys {
     /** The user's nine-key settings copied to 笔画's own keys once, as [luan17]. */
     fun stroke(lists: String?, swipes: String?): Pair<String?, String?> = copiedOnce(lists, swipes, STROKE, STROKE_COPIED)
 
+    /** 笔画's 0 by the nine keys' (`fn/zero`, now `stroke/0`). */
+    val STROKE_ZERO: Map<String, String> = mapOf("fn/zero" to "stroke/0")
+
+    // a mark of its own: 0.7.0's test builds have [STROKE_COPIED] from before 笔画 had a 0, and a 3×3 copied again would undo a reset
+    const val STROKE_ZERO_COPIED = "stroke0"
+
+    /** The user's nine-key 0 copied to 笔画's once, as [stroke]. */
+    fun strokeZero(lists: String?, swipes: String?): Pair<String?, String?> = copiedOnce(lists, swipes, STROKE_ZERO, STROKE_ZERO_COPIED)
+
     private fun copiedOnce(lists: String?, swipes: String?, renames: Map<String, String>, mark: String): Pair<String?, String?> {
         val l = KeyLists.parse(lists)?.takeIf { mark !in it.copied }?.let { parsed ->
             val copied = keyLists(lists, renames)?.let(KeyLists::parse) ?: parsed

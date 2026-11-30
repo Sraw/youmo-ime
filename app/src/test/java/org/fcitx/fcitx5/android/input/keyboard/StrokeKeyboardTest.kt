@@ -64,7 +64,7 @@ class StrokeKeyboardTest {
         h.chinesePunctuation(stroke)
         h.relayout()
         val idle = h.texts()
-        for (l in listOf("一", "丨", "丿", "丶", "乛", "*", "、", "重输", "，", "。", "？", "符", "123")) assertTrue("$l in $idle", l in idle)
+        for (l in listOf("一", "丨", "丿", "丶", "乛", "*", "、", "重输", "，", "。", "？", "0", "符", "123")) assertTrue("$l in $idle", l in idle)
         assertTrue(idle.toString(), "通配" !in idle && "分词" !in idle)
         assertTrue("space names the input method: $idle", "Stroke" in idle)
         h.captureBoard("StrokeKeyboardTest/$name")
@@ -112,6 +112,25 @@ class StrokeKeyboardTest {
         val keypad = h.api.calls.filter { it.startsWith("sendKey") && "up=false" in it }.map { Regex("sym=(\\d+)").find(it)?.groupValues?.get(1)?.toInt() }
         assertEquals(listOf(FcitxKeyMapping.FcitxKey_KP_3, FcitxKeyMapping.FcitxKey_KP_7), keypad)
         assertEquals("h", h.field.text.toString())
+    }
+
+    // the right column's 0 is 九键's (zero): idle it types 0; typing, the first candidate goes in first, never read as a stroke
+    @Test
+    @Uat("TBL-63")
+    fun zeroIsTheNineKeysZero() = KeyboardHarness(TestThemes.PixelLight, stroke).use { h ->
+        h.start()
+        h.tap(h.keyNamed("0"))
+        h.idle()
+        assertEquals("0", h.field.text.toString())
+        EngineState.syllablesState.value = EngineState.SyllableState(im = InputMethodCatalog.STROKE, composing = true)
+        h.api.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf("丨"), intArrayOf(0), 1), FormattedText.Empty, FormattedText.Empty)
+        h.emit(h.api.inputPanelCached)
+        h.idle()
+        h.api.calls.clear()
+        h.tap(h.keyNamed("0"))
+        h.idle()
+        assertTrue(h.api.calls.toString(), "select(0)" in h.api.calls && h.api.calls.none { it.startsWith("sendKey") })
+        assertEquals("00", h.field.text.toString())
     }
 
     // while strokes are typed a held * or ' is the engine's key, 通配 and 分词, as on a hardware keyboard; idle they are text
