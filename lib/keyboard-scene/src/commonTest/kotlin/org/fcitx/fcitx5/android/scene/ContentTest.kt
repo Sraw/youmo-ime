@@ -155,7 +155,7 @@ class ContentTest {
     @Test
     fun aShortBackspaceKeepsBothItsIconsEveryShortcutAsMuchSmaller() {
         // 注音大千 compact on a 360 dp phone: ⌫'s two icons crowd its face; smaller within the cap, then the down one left out
-        // (kept off each other's paths, not their squares: both drawn whole at 20%, 407 px, where 恢复 was left out)
+        // (kept off each other's paths, not their squares: both drawn whole at 20%, 407 px)
         val d = 2.75
         fun scene(h: Double) = Forms.scene("zhuyin", Forms.env("zhuyin", Fixtures.compact.copy(width = 990.0, height = h, density = d, marks = MarkSettings(upAt = KeyMarks.At.TopLeft, downAt = KeyMarks.At.BottomLeft))))
         assertEquals(setOf("backspace", "delete-sweep"), icons(scene(340.0), "backspace").map { it.name }.toSet(), "at 340 px")

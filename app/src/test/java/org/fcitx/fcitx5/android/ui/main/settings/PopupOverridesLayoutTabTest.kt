@@ -4,6 +4,9 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings
 
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import kotlinx.coroutines.CompletableDeferred
@@ -31,6 +34,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -41,6 +45,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
+import splitties.dimensions.dp
 import java.io.File
 
 /** A user layout's tab: its name the card's, its own keys, a key another tab shares marked 共用 (none when not in use). */
@@ -255,13 +260,23 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertEquals(left("一"), left("、"), 1f)
         assertEquals(right("丿"), right("。"), 1f)
         assertTrue("${left("0")} ${right("丿")}", left("0") > right("丿"))
-        // the tab's picture as well: the third row's 、 under 一, its 0 in the column right of 丿, which rows 1 and 2 lack
-        val picture = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<KeyboardGlyphView>()
-            .mapNotNull { it.places }.single { p -> p.map { it?.size } == listOf(3, 3, 4) }.map { it!! }
-        assertEquals(picture[0][0].start, picture[2][0].start, 1e-4f)
-        assertEquals(picture[0][2].endInclusive, picture[2][3].start, 1e-4f)
-        assertTrue(picture.toString(), picture[0][2].endInclusive < 0.9f)
-        assertEquals(1f, picture[2][3].endInclusive, 1e-4f)
+        // the tab's picture as drawn: the third row's 、 under 一, its 0 in the column right of 丿, which rows 1 and 2 lack
+        val (glyph, picture) = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<KeyboardGlyphView>().map { g ->
+            val keys = mutableListOf<RectF>()
+            g.draw(object : Canvas() {
+                override fun drawRoundRect(rect: RectF, rx: Float, ry: Float, paint: Paint) {
+                    keys += RectF(rect)
+                }
+            })
+            g to keys.groupBy { it.top }.toSortedMap().values.toList()
+        }.single { (_, rows) -> rows.map { it.size } == listOf(3, 3, 4) }
+        // in px: half of one is nothing to see
+        val gap = st.activity.dp(2).toFloat()
+        assertEquals(picture[0][0].left, picture[2][0].left, 0.5f)
+        assertEquals(picture[0][2].right + gap, picture[2][3].left, 0.5f)
+        assertTrue(picture.toString(), picture[0][2].right < picture[2][3].left)
+        // the 0 ends at the picture's right edge
+        assertEquals((glyph.width * (1 + KeyboardGlyphView.WIDTH_PART) - gap) / 2, picture[2][3].right, 0.5f)
         val d = dialogOf("丨")
         val items = KeyboardHarness.all(d.window!!.decorView).mapNotNull { it.contentDescription?.toString() }.toList()
         assertTrue(items.toString(), listOf("A", "2", "a", "c").all { it in items })
@@ -281,11 +296,26 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         fun key(name: String) = KeyShortcutPages.Key(name, "t/$name")
         val page = KeyShortcutPages.Page("t", listOf(listOf(key("q"), key("w")), listOf(key("e"))))
         val places = mapOf("t/q" to 0.0..10.0, "t/w" to 10.0..20.0, "t/e" to 25.0..40.0)
-        fun rows(p: Map<String, ClosedFloatingPointRange<Double>>) = PopupOverridesFragment.placedRows(page, p).rows
+        fun rows(p: Map<String, ClosedFloatingPointRange<Double>>) = BoardPlaces.placedRows(page, p).rows
         assertEquals(listOf(listOf(0f..0.25f, 0.25f..0.5f), listOf(0.625f..1f)), rows(places))
         assertEquals(listOf(listOf(0f..0.5f, 0.5f..1f), null), rows(places - "t/e"))
         assertEquals(listOf(null, listOf(0.625f..1f)), rows(places + ("t/w" to 0.0..10.0) + ("t/q" to 10.0..20.0)))
         assertEquals(listOf(null, null), rows(emptyMap()))
+    }
+
+    // each card's board laid out once per view: a tap's rebuild takes the places made before
+    @Test
+    fun aBoardIsLaidOutOncePerViewNotAtEveryRebuild() {
+        openPage()
+        val page = st.page as PopupOverridesFragment
+        val name = KeyShortcutPages.Full.names.first()
+        // the cards' boards were laid out through the cache, a board each, and none again by the tap's rebuild
+        assertTrue("${page.boardPlaces.laidOut}", page.boardPlaces.laidOut > 1)
+        val made = page.boardPlaces.of(st.activity, KeyCaps.defaultBoard(name), name)
+        val laidOut = page.boardPlaces.laidOut
+        clickName(st.s(R.string.shortcut_page_g14))
+        assertEquals(laidOut, page.boardPlaces.laidOut)
+        assertSame(made, page.boardPlaces.of(st.activity, KeyCaps.defaultBoard(name), name))
     }
 
     // split on a tablet, the card is still one board: no gap between g and h

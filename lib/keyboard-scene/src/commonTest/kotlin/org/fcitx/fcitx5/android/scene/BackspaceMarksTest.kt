@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.scene.engine.Content
 import org.fcitx.fcitx5.android.scene.engine.MarkSettings
 import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
+import org.fcitx.fcitx5.android.scene.skin.assertRows
 import org.fcitx.fcitx5.android.scene.theme.Theme
 import kotlin.math.floor
 import kotlin.test.Test
@@ -21,50 +22,38 @@ class BackspaceMarksTest {
 
     private fun face(s: Scene, id: String) = (s.keys.first { it.id == id }.shape as Shape.Rect).box
 
-    @Test
-    fun aFloatingBoardsBackspaceAtTheDefaultsSideBySideOnTop() {
-        // 上滑 右上, 下滑 左上 (the defaults): ⌫'s 清除 and 恢复 side by side on top beside its icon. Kept off its paths,
-        // not its square, the narrow ⌫s of floating 大千 and 注音九键 draw both too (they left out 恢复, and 注音九键 清除)
-        val both = setOf("delete-sweep", "restore")
-        val drawn = listOf("qwerty", "k14", "k18", "nine", "number", "symbols", "zhuyin", "zhuyin-nine", "stroke").associateWith { both }
-        for (d in listOf(2.0, 2.625, 2.75, 3.5)) for ((board, marks) in drawn) {
-            val k = d / Forms.DENSITY
-            val e = Forms.env(board, Forms.floating.copy(width = Forms.floating.width * k, height = Forms.floating.height * k, density = d))
-            val s = Forms.scene(board, e)
-            val icons = icons(s, "backspace").associate { it.name to it.box }
-            assertEquals(marks + "backspace", icons.keys, "$board at $d")
-            val f = face(s, "backspace")
-            icons["delete-sweep"]?.let { assertTrue(it.left > (f.left + f.right) / 2, "$board at $d: 清除 top right $it") }
-            icons["restore"]?.let { assertTrue(it.right < (f.left + f.right) / 2, "$board at $d: 恢复 top left $it") }
-        }
-    }
+    // where ⌫'s two marks are set ([at] null: the defaults) and which each board draws; [sides]: 清除 on the right half, 恢复 on the left
+    private class Placement(val why: String, val at: Pair<KeyMarks.At, KeyMarks.At>?, val boards: List<String>, val sides: Boolean = false, val marks: (String) -> Set<String>)
+
+    private val both = setOf("delete-sweep", "restore")
+
+    private val floatingBoards = listOf("qwerty", "k14", "k18", "nine", "number", "symbols", "zhuyin", "zhuyin-nine")
+
+    private val placements = listOf(
+        // kept off ⌫'s paths, not its square, so the narrow ⌫s of floating 大千 and 注音九键 draw both too
+        Placement("上滑 右上, 下滑 左上 (the defaults): side by side on top beside its icon", null, floatingBoards + "stroke", sides = true) { both },
+        Placement("下滑 at 右下: the down one below, both drawn", KeyMarks.At.TopRight to KeyMarks.At.BottomRight, floatingBoards) { both },
+        // 恢复 under ⌫'s paths meets them on the narrow ⌫s of floating 大千 and 注音九键 only
+        Placement("下滑 at 左下: 恢复 left out only on 注音", KeyMarks.At.TopRight to KeyMarks.At.BottomLeft, floatingBoards) {
+            if (it.startsWith("zhuyin")) setOf("delete-sweep") else both
+        },
+    )
 
     @Test
-    fun aFloatingBoardsBackspaceDrawsBothWithTheDownOneBelow() {
-        // 下滑 at 右下, and every floating board draws both of ⌫'s marks (at 左下 恢复 meets ⌫'s paths on 大千 and 注音九键
-        // and is left out there)
-        val down = KeyMarks.At.BottomRight
-        for (d in listOf(2.0, 2.625, 2.75, 3.5)) {
-            for (board in listOf("qwerty", "k14", "k18", "nine", "number", "symbols", "zhuyin", "zhuyin-nine")) {
+    fun aFloatingBoardsBackspaceDrawsItsMarksWhereTheyAreSet() =
+        assertRows(placements.flatMap { p -> p.boards.map { p to it } }, { (p, board) -> "$board, ${p.why}" }) { (p, board) ->
+            for (d in listOf(2.0, 2.625, 2.75, 3.5)) {
                 val k = d / Forms.DENSITY
                 val e = Forms.env(board, Forms.floating.copy(width = Forms.floating.width * k, height = Forms.floating.height * k, density = d))
-                val s = Forms.scene(board, e.copy(marks = e.marks.copy(upAt = KeyMarks.At.TopRight, downAt = down)))
-                assertEquals(setOf("backspace", "delete-sweep", "restore"), icons(s, "backspace").map { it.name }.toSet(), "$board at $d")
+                val s = Forms.scene(board, p.at?.let { (up, down) -> e.copy(marks = e.marks.copy(upAt = up, downAt = down)) } ?: e)
+                val icons = icons(s, "backspace").associate { it.name to it.box }
+                assertEquals(p.marks(board) + "backspace", icons.keys, "at $d")
+                if (!p.sides) continue
+                val f = face(s, "backspace")
+                icons["delete-sweep"]?.let { assertTrue(it.left > (f.left + f.right) / 2, "at $d: 清除 top right $it") }
+                icons["restore"]?.let { assertTrue(it.right < (f.left + f.right) / 2, "at $d: 恢复 top left $it") }
             }
         }
-    }
-
-    @Test
-    fun aFloatingBoardsBackspaceWithTheDownOneBottomLeftLeavesOutRestoreOnlyOnZhuyin() {
-        // 上滑 右上, 下滑 左下: 恢复 under ⌫'s paths meets them on the narrow ⌫s of floating 大千 and 注音九键 only
-        for (d in listOf(2.0, 2.625, 2.75, 3.5)) for (board in listOf("qwerty", "k14", "k18", "nine", "number", "symbols", "zhuyin", "zhuyin-nine")) {
-            val k = d / Forms.DENSITY
-            val e = Forms.env(board, Forms.floating.copy(width = Forms.floating.width * k, height = Forms.floating.height * k, density = d))
-            val s = Forms.scene(board, e.copy(marks = e.marks.copy(upAt = KeyMarks.At.TopRight, downAt = KeyMarks.At.BottomLeft)))
-            val marks = if (board.startsWith("zhuyin")) setOf("delete-sweep") else setOf("delete-sweep", "restore")
-            assertEquals(marks + "backspace", icons(s, "backspace").map { it.name }.toSet(), "$board at $d")
-        }
-    }
 
     @Test
     fun aBackspaceDrawingAnotherIconPressedKeepsItsWholeSquareApart() {
@@ -99,10 +88,10 @@ class BackspaceMarksTest {
     }
 
     @Test
+    @Uat("KB-89")
     fun backspacesIconStaysWhereItIsBetweenMarksOnOppositeSides() {
-        // 清除 at 顶部 and 恢复 at 底部 on the number pad at 矮 (26%) shoved ⌫ 17 dp aside. Between marks on opposite
-        // sides it stays where it is drawn without them and they give way; with one left out it may step straight away
-        // from the other, as from two on one side
+        // between marks on opposite sides ⌫ stays where it is drawn without them and they give way (tightest: the number pad
+        // at 矮, 26%); with one left out it may step straight away from the other, as from two on one side
         val none = KeyMarks.At.None
         val opposite = listOf(
             KeyMarks.At.Top to KeyMarks.At.Bottom, KeyMarks.At.Bottom to KeyMarks.At.Top,

@@ -29,7 +29,8 @@ class VoiceOnset(
     fun window(samples: FloatArray, n: Int = samples.size): Boolean {
         if (before != null) return false
         for (i in 0 until n) {
-            if (samples[i] != 0f) {
+            // a NaN from the HAL, which VoiceRead makes 0 only after this, is no more the microphone on than a zero
+            if (samples[i] != 0f && samples[i].isFinite()) {
                 before = read + i
                 return true
             }

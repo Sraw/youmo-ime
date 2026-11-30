@@ -23,6 +23,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.RasterPacks
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.g14
 import org.fcitx.fcitx5.android.engine.pinyin.nineSp
 import org.fcitx.fcitx5.android.input.KeyboardHarness
@@ -319,7 +320,7 @@ class PopupOverridesFragmentTest {
             val drawing = AppPrefs.getInstance().keyboard.keyDrawing
             val pie = SwipeSlot.Command(KeyCommand.StrokePie)
             class Row(val why: String, val drawn: KeyDrawing, val tab: Int, val slotKey: String, val label: String, val slot: SwipeSlot, val says: Boolean)
-            org.fcitx.fcitx5.android.engine.assertRows(
+            assertRows(
                 listOf(
                     Row("笔画筛选, a stroke on q: said", KeyDrawing.StrokeFilter, R.string.shortcut_page_full, "full/q", "q", pie, true),
                     Row("笔画筛选, a stroke on 九键's 3, a letter key: said", KeyDrawing.StrokeFilter, R.string.shortcut_page_nine, "t9/3", "3", pie, true),
@@ -1569,23 +1570,23 @@ class PopupOverridesFragmentTest {
             assertTrue(KeyboardHarness.all(decor).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.pet_actions_off) })
         }
 
-        // a corner's or the bar's end's pet takes the gestures too; one standing above with the switch off is the bar's
-        private fun assertOn(place: String) {
-            open(place)
-            PetActionStore.Gesture.entries.forEach { assertTrue("$place ${it.id}", row(it).isEnabled) }
-            assertFalse(place, KeyboardHarness.all(decor).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.pet_actions_off) })
-        }
+        private class On(val place: String, val above: Boolean, val why: String)
 
+        // each row opens the page anew, its pet's theme and the switch set first
         @Test
-        fun theCardIsOnForACornersPet() = assertOn("keyboard")
-
-        @Test
-        fun theCardIsOnForTheBarsEndPet() = assertOn("bar-end")
-
-        @Test
-        fun theCardIsOnForAPetKeptOffTheKeyboardsTop() {
-            prefs.set(ThemeManager.prefs.petAbove, false)
-            assertOn("above")
+        @Uat("MN-38")
+        fun theCardIsOnWhereverThePetStands() = assertRows(
+            listOf(
+                On("keyboard", above = true, why = "a corner's pet takes the gestures too"),
+                On("bar-end", above = true, why = "so does the bar's end's"),
+                On("above", above = false, why = "one standing above with the switch off is the bar's"),
+            ),
+            { "${it.place}: ${it.why}" },
+        ) { case ->
+            prefs.set(ThemeManager.prefs.petAbove, case.above)
+            open(case.place)
+            PetActionStore.Gesture.entries.forEach { assertTrue(it.id, row(it).isEnabled) }
+            assertFalse(KeyboardHarness.all(decor).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.pet_actions_off) })
         }
 
         @Test

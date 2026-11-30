@@ -4,12 +4,14 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.STROKE
 import org.fcitx.fcitx5.android.engine.platform.MemoryFiles
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Snapshot
+import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.fcitx.fcitx5.android.engine.stroke.Strokes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -38,10 +40,13 @@ class EnginesStrokeInputTest : EnginesFixture() {
         ready(STROKE).use { e ->
             assertTrue(loaded.toString(), InputMethodCatalog.STROKE_DATA in loaded)
             assertTrue(e.assets.strokeIndex()!!.warmed)
-            assertTrue(e.assets.strokeWords()!!.built)
+            val words = e.assets.strokeWords()!!
+            assertTrue(words.built)
             e.type(STROKE, "zp")
             e.context(PINYIN, "")
             assertFalse(e.assets.strokesHeld)
+            // the words let go are dropped, so build() makes nothing more (a making under way stopping: StrokeIndexTest)
+            assertEquals(0, words.build())
             // made again on the way back, before a key
             e.context(STROKE, "")
             assertTrue(e.assets.strokeIndex()!!.warmed)
@@ -97,6 +102,31 @@ class EnginesStrokeInputTest : EnginesFixture() {
             val ended = hard('a')
             assertEquals("好", ended.commit)
             assertFalse(ended.handled)
+        }
+    }
+
+    @Test
+    @Uat("TBL-63")
+    fun theScreensZeroEndsTheInputEachPartsFirstGoingInBeforeIt() {
+        ready(STROKE).use { e ->
+            fun key(code: Int) = e.onEvent(STROKE, EngineEvent.CHAR, code)
+            fun stroked(keys: String) = keys.map { key(Keyboard.strokeInputKey(StrokeKeys.CHARS[Strokes.KEYS.indexOf(it)])) }.last()
+            val idle = key(Keyboard.STROKE_ZERO)
+            assertEquals("0", idle.commit)
+            assertTrue(idle.handled)
+            // two parts, the second led by 通配 so no word is composed: each part's first, then 0; never a digit picking the tenth
+            stroked("zphzsh")
+            key(Keyboard.strokeInputKey(StrokeKeys.SPLIT))
+            key(Keyboard.strokeInputKey(StrokeKeys.ANY))
+            val typing = stroked("snpzsn")
+            assertTrue(typing.preedit, "'" in typing.preedit)
+            val ended = key(Keyboard.STROKE_ZERO)
+            assertEquals("好你0", ended.commit)
+            assertEquals("", ended.preedit)
+            assertTrue(ended.handled)
+            // the code is 笔画's alone: another input method behind a switch drops it
+            assertTrue(InputMethodCatalog.readsCode(STROKE, Keyboard.STROKE_ZERO))
+            assertFalse(InputMethodCatalog.readsCode(PINYIN, Keyboard.STROKE_ZERO))
         }
     }
 

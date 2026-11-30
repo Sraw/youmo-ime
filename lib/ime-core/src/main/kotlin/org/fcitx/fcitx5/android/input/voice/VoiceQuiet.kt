@@ -158,13 +158,14 @@ class VoiceQuiet {
 
         /**
          * Seconds at [THRESHOLD] before a window is voiced, 6 windows: sherpa's 0.25 (9) missed a crisp 「好」「对」 (0.15
-         * to 0.3 s), 0.18 (7) 78 of 558 still; 0.1 (5) typed FSD50K's coughs and sneezes at 68 of 477, this 59, 0.25 38.
+         * to 0.3 s), 0.18 (7) 78 of 558 still; 0.1 (5) typed FSD50K's coughs and sneezes at 68 of 477, this 59, 0.25 38
+         * (counted with v5 at 0.3).
          */
         const val MIN_SPEECH_S = 0.16f
 
         /**
          * dBFS (the 3rd loudest window) loud whatever the floor: the gain lifts no more than 20 dB to -30. Under it silero
-         * v5 missed speech 5 dB over a room (VO-32's); the noises it made words of were -38 and louder.
+         * v5 at 0.3 missed speech 5 dB over a room (VO-32's); the noises it made words of were -38 and louder.
          */
         const val LOUD = -50.0
 

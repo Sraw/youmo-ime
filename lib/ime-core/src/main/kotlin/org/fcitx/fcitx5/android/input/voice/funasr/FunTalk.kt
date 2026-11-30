@@ -390,7 +390,8 @@ class FunTalk(
 
     private fun jobMs(job: Job.Whole) = wholeMs(job.block, job.from)
 
-    // the speaker's pause: a block starts leadMs before its speech and ends padMs past it
+    // the speaker's pause: a block starts leadMs before its speech and ends padMs past it; at a 20 s split the lead stops at
+    // the block before, so a pause there counts up to 0.2 s long, far under the seam's
     private fun pausedFor(p: FunBlock, c: FunBlock) =
         c.from - p.to + samples(config.leadMs) + samples(config.padMs) < samples(config.seamPauseMs)
 
@@ -437,7 +438,8 @@ class FunTalk(
         return Job.Whole(audio, base, b, draft, banned, h.from, h.prefix.unseamed(), heard)
     }
 
-    // the block before [b] may yet hold its end for it: [b] began, or speech may begin, within the seam's pause
+    // the block before [b] may yet hold its end for it: [b] began, or speech may begin, within the seam's pause; speechFrom
+    // is the speech itself, with no lead to take back as pausedFor's block start has
     private fun holds(b: FunBlock): Boolean {
         blocks.getOrNull(blocks.indexOf(b) + 1)?.let { return pausedFor(b, it) }
         if (releasedAt >= 0 || cancelled) return false

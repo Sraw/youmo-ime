@@ -4,9 +4,17 @@
  */
 package org.fcitx.fcitx5.android.engine.stroke
 
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.engine.data.NgramModel.Companion.NO_WORD
+import org.fcitx.fcitx5.android.engine.data.PinyinData
+import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
+import org.fcitx.fcitx5.android.engine.data.syl
+import org.fcitx.fcitx5.android.engine.lattice.TextWords
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.nio.ByteBuffer
 
 class StrokeIndexTest {
     private val strokes = strokeTable()
@@ -73,6 +81,7 @@ class StrokeIndexTest {
     }
 
     @Test
+    @Uat("TBL-71")
     fun `words go by the score given, each asked once as the buckets are made`() {
         val data = strokeData
         val asked = HashMap<Int, Int>()
@@ -95,5 +104,76 @@ class StrokeIndexTest {
         assertEquals(listOf("人口", "人心"), words.find(listOf("pn", "")).toList())
         assertEquals(words.find(listOf("pn", "")).toList(), words.find(listOf("p*", "")).toList())
         assertEquals(listOf("人心"), words.find(listOf("pn", "nz")).toList())
+    }
+
+    // 人心 rare whole but likely split (心 after 人); 人口 likelier whole; 二二 past the model's words, rarer split than `<unk>`
+    private val splitData: PinyinData by lazy {
+        PinyinDataBuilder().apply {
+            unigram("<unk>", -7f, 0f)
+            listOf("人" to -2.2f, "口" to -3.1f, "心" to -3.0f, "二" to -4.0f, "人口" to -3.8f, "人心" to -6.0f).forEach { (w, p) -> unigram(w, p, 0f) }
+            bigram("人", "心", -0.5f, 0f)
+            mapOf("人" to arrayOf("ren"), "口" to arrayOf("kou"), "心" to arrayOf("xin"), "二" to arrayOf("er"), "人口" to arrayOf("ren", "kou"),
+                "人心" to arrayOf("ren", "xin"), "二二" to arrayOf("er", "er")).forEach { (w, r) -> entry(w, syl(*r)) }
+        }.build().let { PinyinData.load(ByteBuffer.wrap(it.toByteArray())) }
+    }
+
+    @Test
+    @Uat("TBL-71")
+    fun `a word scores as split where likelier, else whole, one past the model's as unknown`() {
+        val data = splitData
+        val score = StrokeWords.splitScore(data)
+        fun id(w: String) = (0 until data.vocabulary.size).first { data.vocabulary.word(it) == w }
+        val split = TextWords(data.model, data.wordIndex).logProb("人心", NO_WORD, NO_WORD)
+        assertTrue("$split", split > data.model.score(id("人口")))
+        assertEquals(split, score(id("人心")), 0f)
+        assertEquals(data.model.score(id("人口")), score(id("人口")), 0f)
+        assertEquals(data.model.unknownScore, score(id("二二")), 0f)
+        // as 笔画 lists them: 人心 by its split ahead of 人口, whole likelier than 人心's whole
+        val strokes = strokeTable(data = data)
+        assertEquals(listOf("人心", "人口"), StrokeWords.of(strokes, data).find(listOf("p", "")).toList())
+        assertEquals(listOf("二二"), StrokeWords.of(strokes, data).find(listOf("hh", "hh")).toList())
+    }
+
+    @Test
+    fun `words dropped while their buckets are made stop and make none again`() {
+        val many = List(DROPPED_WORDS) { "人口" }
+        var asked = 0
+        lateinit var words: StrokeWords
+        words = StrokeWords(strokes, many.size, many::get, StrokeWords.Score {
+            // 笔画 left as the making is under way
+            if (++asked == 1) words.drop()
+            -3f
+        })
+        assertEquals(0, words.build())
+        assertTrue("$asked asked", asked <= StrokeWords.DROP_CHECKED + 1)
+        assertFalse(words.built)
+        assertFalse(words.making)
+        // a lookup starts no making aside
+        assertFalse(words.ready())
+        assertFalse(words.making)
+        assertEquals(0, words.build())
+    }
+
+    @Test
+    fun `a making dropped among words in no bucket stops too, and one of few words before its sorts`() {
+        // one word in a bucket, then single characters: nothing is scored after the first
+        val many = listOf("人口") + List(DROPPED_WORDS) { "人" }
+        var looked = 0
+        lateinit var words: StrokeWords
+        words = StrokeWords(strokes, many.size, many::get, StrokeWords.Score { words.drop(); -3f }, length = StrokeWords.Length { looked++; many[it].length })
+        assertEquals(0, words.build())
+        // the counting pass looks at each word once; the placing pass stops at the next check
+        assertTrue("$looked looked", looked <= many.size + StrokeWords.DROP_CHECKED + 1)
+        assertFalse(words.built)
+        val two = listOf("人口", "人口")
+        lateinit var few: StrokeWords
+        few = StrokeWords(strokes, two.size, two::get, StrokeWords.Score { few.drop(); -3f })
+        assertEquals(0, few.build())
+        assertFalse(few.built)
+    }
+
+    private companion object {
+        // past a making's check whether it was dropped
+        const val DROPPED_WORDS = 2 * (StrokeWords.DROP_CHECKED + 1)
     }
 }

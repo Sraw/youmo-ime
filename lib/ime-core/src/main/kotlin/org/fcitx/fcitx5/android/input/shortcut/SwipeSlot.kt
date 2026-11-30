@@ -192,8 +192,13 @@ class SwipeSlots private constructor(
 
         fun isFunction(key: String) = KeyShortcuts.formOf(key) == KeyShortcuts.FUNCTION
 
-        /** The comma and full stop are function keys that type one (swiped to nothing, they are tapped). */
-        fun typesAChar(key: String) = !isFunction(key) || key == functionKey("comma") || key == functionKey("period")
+        /**
+         * The comma and full stop are function keys that type one (swiped to nothing, they are tapped); 笔画's 0 is not a
+         * function key but types none, as the nine keys' 0 it stands for.
+         */
+        fun typesAChar(key: String) = (!isFunction(key) && key != STROKE_ZERO) || key == functionKey("comma") || key == functionKey("period")
+
+        private const val STROKE_ZERO = "${KeyShortcutPreset.STROKE}/0"
 
         fun wayName(key: String, up: Boolean) = key + if (up) UP else DOWN
 

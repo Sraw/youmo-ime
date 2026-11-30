@@ -241,7 +241,7 @@ class StrokeSession(
         val head = all.take(RERANKED)
         val top = if (prev == NO_WORD && prev2 == NO_WORD) head else {
             // held back as the index holds them, or the text before undoes it
-            head.byScore { language.words.logProb(it, prev2, prev) - if (index.heldBack(it, p)) StrokeIndex.ALT_PENALTY else 0f }
+            head.byScore { language.words.logProb(it, prev2, prev, scratch) - if (index.heldBack(it, p)) StrokeIndex.ALT_PENALTY else 0f }
         }
         val listed = withWhole(top + all.drop(RERANKED), index.whole(p, WHOLE_PLACES.size + 1).filter(ok))
         return (if (ordered) byHabit(listed) else listed).map(::Found)
@@ -294,7 +294,7 @@ class StrokeSession(
             val mine = ownWords(parts.size).filter { index.matches(it, parts) && ok(it) }
             val dictionary = index.find(parts).filter(ok).take(MAX_FOUND).toList()
             val (prev2, prev) = previous()
-            val top = dictionary.take(RERANKED).let { d -> if (prev == NO_WORD && prev2 == NO_WORD) d else d.byScore { language.words.logProb(it, prev2, prev) } }
+            val top = dictionary.take(RERANKED).let { d -> if (prev == NO_WORD && prev2 == NO_WORD) d else d.byScore { language.words.logProb(it, prev2, prev, scratch) } }
             val texts = LinkedHashSet<String>(mine.take(OWN_FIRST))
             texts += top
             texts += mine.drop(OWN_FIRST)
@@ -314,12 +314,12 @@ class StrokeSession(
     // what the dictionary has not whole (能不能): a character or word, then a word or character, as the sentence model
     // likes them after the text before; after the dictionary's, so its words keep their places
     private fun composed(parts: List<String>, byParts: StrokeWords, have: Set<String>, ok: (String) -> Boolean): List<String> {
-        val chars = this.index
-        if (chars == null || parts.any { it.isEmpty() || it[0] == StrokeKeys.WILDCARD }) return emptyList()
+        val charIndex = this.index
+        if (charIndex == null || parts.any { it.isEmpty() || it[0] == StrokeKeys.WILDCARD }) return emptyList()
         val (prev2, prev) = previous()
         val user = language.user
         fun side(p: List<String>, n: Int): List<String> =
-            (if (p.size == 1) chars.chars(p[0]).take(COMPOSED_LOOKED) else byParts.find(p, COMPOSED_LOOKED))
+            (if (p.size == 1) charIndex.chars(p[0]).take(COMPOSED_LOOKED) else byParts.find(p, COMPOSED_LOOKED))
                 .filter { !language.held(it) && user?.blocksText(it) != true }.take(n).toList()
         // first found first among equals, as the sort is stable
         val scored = LinkedHashMap<String, Float>()
@@ -365,13 +365,15 @@ class StrokeSession(
         val item = found.getOrNull(i) ?: return snapshot(handled = true)
         val typed = pattern.toString()
         val first = found.first().text
+        // a first part's character is not learned under its strokes: its place here, after the words, is not its place there
         val commit = learn(item.text, typed.takeUnless { item.partial }, if (i == 0) Row.HOW_FIRST else Row.HOW_PICKED, first)
         val entry = language.entryOf(item.text)
         journal.committed(item.text, commit, learning)
         predictions.wrote(item.text, entry)
         // a character of the first part, its rest left typed; none left (p' and its 人): a pick as any other
-        if (item.partial && typed.indexOf(StrokeKeys.SEPARATOR) < typed.length - 1) {
-            pattern.delete(0, typed.indexOf(StrokeKeys.SEPARATOR) + 1)
+        val cut = typed.indexOf(StrokeKeys.SEPARATOR)
+        if (item.partial && cut < typed.length - 1) {
+            pattern.delete(0, cut + 1)
             update()
             return snapshot(commit = item.text)
         }

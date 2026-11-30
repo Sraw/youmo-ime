@@ -1185,9 +1185,12 @@ def vo77(d):
         _, t = dictate(d, clip)
         got = t[len(before):] if t.startswith(before) else t
         vad_ran(capture_log(d))
-        v = fun_talk(d) or {}
         why = ""
-        if v.get("engine") == "fun":
+        if d.voice_fun:
+            # as fun_heard: on the enhanced pack a talk without its line is no pass
+            v = fun_talk(d)
+            if v is None or v.get("engine") != "fun":
+                return False, f"「{got}」增强语音包上没有 engine=fun 的 voice talk: 一行（{v}）", True, t
             blocks = int(v.get("blocks", -1))
             why = f"(blocks={blocks})"
             if blocks < 1:

@@ -25,6 +25,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 class StrokeSessionTest {
 
@@ -256,52 +258,56 @@ class StrokeSessionTest {
     }
 
     @Test(timeout = 20_000)
-    fun `word buckets no warm-up made are made aside, a split showing characters till then`() {
-        val strokes = strokeTable()
-        val go = CountDownLatch(1)
-        val words = StrokeWords(strokes, strokeData.vocabulary.size, strokeData.vocabulary::word, {
-            go.await()
-            strokeData.model.score(it)
-        })
-        val s = StrokeSession(StrokeIndex(strokes, ::mainland), words, strokeLanguage())
-        assertEquals(listOf("中", "国", "口", "日"), s.type("sz'sz").candidates)
-        assertTrue(words.making)
-        go.countDown()
-        words.awaitReady()
-        assertEquals("中国", s.apply(Action.Reset).let { s.type("sz'sz") }.candidates[0])
+    fun `word buckets no warm-up made, or whose warm-up failed, are made aside, a split showing characters till then`() {
+        // the making held at its first word till the characters alone are seen
+        fun madeAside(warmUpThrows: Boolean) {
+            val strokes = strokeTable()
+            val go = CountDownLatch(1)
+            val thrown = AtomicBoolean(!warmUpThrows)
+            val words = StrokeWords(strokes, strokeData.vocabulary.size, strokeData.vocabulary::word, {
+                if (thrown.compareAndSet(false, true)) throw OutOfMemoryError("as a phone may")
+                go.await()
+                strokeData.model.score(it)
+            })
+            if (warmUpThrows) assertTrue(runCatching { words.build() }.isFailure)
+            val s = StrokeSession(StrokeIndex(strokes, ::mainland), words, strokeLanguage())
+            try {
+                assertEquals(listOf("中", "国", "口", "日"), s.type("sz'sz").candidates)
+                assertTrue(words.making)
+            } finally {
+                go.countDown()
+            }
+            words.awaitReady()
+            assertEquals("中国", s.apply(Action.Reset).let { s.type("sz'sz") }.candidates[0])
+        }
+        assertRows(
+            "no warm-up made" to { madeAside(warmUpThrows = false) },
+            "a warm-up that threw once (out of memory), made again aside" to { madeAside(warmUpThrows = true) },
+        )
     }
 
     @Test(timeout = 20_000)
-    fun `word buckets whose making failed are made again at the next split`() {
+    fun `word buckets whose making failed are made once more aside, then no more, characters alone`() {
         val strokes = strokeTable()
-        var fail = true
+        // a making throws at the first word it scores: one count a making
+        val makings = AtomicInteger()
         val words = StrokeWords(strokes, strokeData.vocabulary.size, strokeData.vocabulary::word, {
-            if (fail) throw IllegalStateException("as a warm-up's read may")
-            strokeData.model.score(it)
+            makings.incrementAndGet()
+            throw OutOfMemoryError("as a phone may")
         })
         // the warm-up's build failing
         assertTrue(runCatching { words.build() }.isFailure)
         assertFalse(words.making)
-        fail = false
-        val s = StrokeSession(StrokeIndex(strokes, ::mainland), words, strokeLanguage())
-        assertEquals(listOf("中", "国", "口", "日"), s.type("sz'sz").candidates)
-        words.awaitReady()
-        assertEquals("中国", s.apply(Action.Reset).let { s.type("sz'sz") }.candidates[0])
-    }
-
-    @Test(timeout = 20_000)
-    fun `word buckets failing twice are not made again, characters alone`() {
-        val strokes = strokeTable()
-        val words = StrokeWords(strokes, strokeData.vocabulary.size, strokeData.vocabulary::word, { throw OutOfMemoryError("as a phone may") })
-        assertTrue(runCatching { words.build() }.isFailure)
         val s = StrokeSession(StrokeIndex(strokes, ::mainland), words, strokeLanguage())
         // the second, aside: an Error too is caught on its thread
         assertEquals(listOf("中", "国", "口", "日"), s.type("sz'sz").candidates)
         while (words.making) Thread.sleep(5)
+        assertEquals(2, makings.get())
         repeat(2) {
             assertEquals(listOf("中", "国", "口", "日"), s.apply(Action.Reset).let { s.type("sz'sz") }.candidates)
             assertFalse(words.making)
         }
+        assertEquals(2, makings.get())
         assertFalse(words.built)
     }
 
@@ -325,6 +331,17 @@ class StrokeSessionTest {
         s.apply(Action.Select(4))
         assertTrue(learner.habits.uses(Code(Kinds.table(StrokeLookup.BLOCK_TABLE), "*z"), Words.of("日")) == 0)
         assertEquals(emptySet<Offer>(), s.type("*z").let { s.offers(0) - Offer.FORGET })
+        // a first part's character picked under a split: learned under neither the split's strokes nor its own
+        s.apply(Action.Reset)
+        val sz = Code(Kinds.table(StrokeLookup.BLOCK_TABLE), "sz")
+        val was = learner.habits.uses(sz, Words.of("口"))
+        val split = s.type("sz'sz").let { s.candidates(0, 1000).map { it.text } }
+        assertEquals("口", s.apply(Action.Pick(split.indexOf("口"))).commit)
+        assertEquals(0, learner.habits.uses(Code(Kinds.table(StrokeLookup.BLOCK_TABLE), "sz'sz"), Words.of("口")))
+        assertEquals(was, learner.habits.uses(sz, Words.of("口")))
+        // the rest left typed, a pick as any other: learned
+        assertEquals("口", s.apply(Action.Pick(s.candidates(0, 1000).indexOfFirst { it.text == "口" })).commit)
+        assertTrue(learner.habits.uses(sz, Words.of("口")) > was)
     }
 
     @Test

@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.voice
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -33,7 +34,8 @@ class VoiceHighPassTest {
 
     @Test
     fun itIsScipysButterworthAt150Hz() {
-        // scipy 1.x: butter(2, 150, 'high', fs=16000, output='sos'), the offline eval's filter
+        // contract: scipy 1.x's butter(2, 150, 'high', fs=16000, output='sos'), which quiet_golden.py and cut_golden.py run
+        // to write quiet-golden.tsv and cut-golden.tsv; a change to either side means writing both goldens again
         val f = VoiceHighPass(rate)
         assertEquals(0.9592031496383375, f.b0, 1e-12)
         assertEquals(-1.918406299276675, f.b1, 1e-12)
@@ -44,14 +46,16 @@ class VoiceHighPassTest {
 
     @Test
     @Uat("VO-77")
-    fun aCarsRumbleGoesAndSpeechStays() {
-        assertEquals(-3.01, gainDb(150.0), 0.1)
-        assertTrue("40 Hz ${gainDb(40.0)}", gainDb(40.0) < -20)
-        assertTrue("80 Hz ${gainDb(80.0)}", gainDb(80.0) < -9)
-        for (hz in listOf(300.0, 500.0, 1000.0, 3000.0, 7000.0)) {
-            assertEquals("$hz Hz", 0.0, gainDb(hz), if (hz < 500) 0.5 else 0.1)
-        }
-    }
+    fun aCarsRumbleGoesAndSpeechStays() = assertRows(
+        "the cutoff, 150 Hz, at -3 dB" to { assertEquals(-3.01, gainDb(150.0), 0.1) },
+        "a car cabin's rumble at 40 Hz down over 20 dB" to { gainDb(40.0).let { assertTrue("$it", it < -20) } },
+        "its engine's hum at 80 Hz down over 9 dB" to { gainDb(80.0).let { assertTrue("$it", it < -9) } },
+        "a low voice's 300 Hz, on the slope's foot, within 0.5 dB" to { assertEquals(0.0, gainDb(300.0), 0.5) },
+        "speech's 500 Hz flat" to { assertEquals(0.0, gainDb(500.0), 0.1) },
+        "speech's 1 kHz flat" to { assertEquals(0.0, gainDb(1000.0), 0.1) },
+        "speech's 3 kHz flat" to { assertEquals(0.0, gainDb(3000.0), 0.1) },
+        "7 kHz, near Nyquist, flat" to { assertEquals(0.0, gainDb(7000.0), 0.1) },
+    )
 
     @Test
     fun readsOfAnySizeFilterAsOneStream() {

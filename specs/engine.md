@@ -1135,7 +1135,7 @@ strokes, `*` and `'` while typing.
   `Code(Kinds.table("strokes"), pattern)`, the kind 笔画查字's blocks use; a pattern with `*` is never learned under.
 - **Words.** With a `'`, `StrokeWords.find`: the sentence model's words of 2–4 characters each of whose parts its
   character's orders start (an empty last part: not typed yet), likeliest by the `Score` given, asked once a word as
-  the buckets are made (kept in a `FloatArray` by id, 1.6 MB): `EngineAssets` scores a word the likelier of whole
+  the buckets are made (kept in a `FloatArray` by id, 1.6 MB): `StrokeWords.of` (the app's `EngineAssets` and ime-eval's `stroke-input` alike, `splitScore`) scores a word the likelier of whole
   and as split (`TextWords.logProb` with no text before), as the model mostly splits some (是不是 whole scores
   −6.5); whole stays in the max as the 16 743 words past the model's score `<unk>` whole, often above their split. A
   2-character shortcut of the split gave the same scores but no time (about 330 ms on a Mac either way), so none. Bucketed by the characters' first strokes (775
@@ -1145,7 +1145,7 @@ strokes, `*` and `'` while typing.
   5 000 where a part is empty or starts with `*` and the first part is not few (`MAX_LOOKED_ANY`); a word is held
   to the parts by `Vocabulary.length`/`char`, its text made only for a match. Made on the warm-up thread (`build`: 0.5 s
   on a Mac, 1 s on an emulator), else on a thread of their own at the first 分词 (`ready`: the warm-up behind,
-  failed or never run; at a lower priority, an Error caught; after two failed makings none till 笔画 comes up anew); a
+  failed or never run; at a lower priority, an Error caught; after two failed makings none till 笔画 comes up anew; a making under way stops when 笔画 is left (`StrokeWords.drop` from `EngineAssets.dropStrokes`, looked at every 4 096 words) and none starts after); a
   lookup never waits for them, listing the characters alone till they are made; sorted as score and id packed in a `LongArray`, kept as the ids and the scores by id, the
   `Score` let go after (the accessors `fun interface`s, as function types box each call: about 13 MB allocated for
   the 390 000 words). The user's words come from a

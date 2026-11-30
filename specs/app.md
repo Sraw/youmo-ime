@@ -237,7 +237,7 @@ drop is saved. At a corner or the bar's end (a bar-end pet's, or one above sent 
 drawn cells, its view's `onTouchEvent` declining a down where `PetActionStore.isEmpty`, while the keys take handwriting
 (`KeyboardWindow.writes`), off its cells or brushed by typing, so the key or bar under it gets it; a long press there is
 nothing (`PetTouchGate.held(lifts = false)`), and its `drag` state is dropped as it is made. A tap waiting out the double
-tap is dropped as another window attaches or the view detaches. `PetAccessibility` gives the screen reader the set gestures
+tap is dropped as another window attaches or the view detaches, and runs at once as a key or a finger the pet did not take goes down (`PetHost.tapNow`): no second tap can follow, and its command comes before theirs. `PetAccessibility` gives the screen reader the set gestures
 as custom actions wherever it takes touches, the moves only standing above, set again as `petActions` changes; the node is
 the pet's whole box, so TalkBack exploring over a corner pet's see-through part finds the pet, not the key. A corner or
 bar-end pet decodes its `tap` sheet and cells with no gesture set too, the gestures being settable with the keyboard up;
@@ -323,7 +323,7 @@ switch a way on or off. 0.5's 滑动 (`SwipeLayers`), `key_shortcuts` and the tw
 once (`SwipeMigration`, from `AppPrefs.dropRetired`; an upgrade keeps 0.5's default, shortcuts up).
 `KeySwipe` (ime-core) decides the lift: an empty slot, a first with no character, or a way off, is a
 tap; swiped past and back, a cancel. A tap that slides off its key, swipes on or off: a key that types
-(`SwipeSlots.typesAChar`) is still the key pressed until the finger has been a key from where it came down
+(`SwipeSlots.typesAChar`: not 笔画's `stroke/0`, as the nine keys' `fn/zero` it stands for; its 3×3 as `t9/1–9`) is still the key pressed until the finger has been a key from where it came down
 (`KeyGestureRecognizer.cancelDistanceKeys`, 1 from `KeySwipes.attach`, in the key's width across and height
 down, each finger from its own down point; the lift's own point counts as a move, `KeyGestureRecognizer.liftAt`),
 its place the down point. That far with no swipe step to type instead (or both ways off,
@@ -449,7 +449,7 @@ The theme's landscape `height` is such a level (the user's Q8). `KeyboardHeightC
 over the docked keyboard (its bar, an embedded code row, the bottom padding and a docked handle counted), the keys
 giving way, but never under 36 dp a row of the layout's own rows (`KeyboardWindow.rowUnits`: 注音's five), which wins
 over the 120 (the user's Q2). The room is `InputView`'s own height less the bar it keeps under the keyboard, from the exact height it is measured to
-(`DockedRoom.measure`, in `InputView.onMeasure`, so a new view's first frame is its last: a full-screen app hides the
+(`DockedRoom.roomChangedBy`, in `InputView.onMeasure`, so a new view's first frame is its last: a full-screen app hides the
 status bar the guess leaves out, and keys grown a frame after the window showed covered a field the app placed by the
 keyboard's first height, Bilibili's 弹幕 bar), and before any (the settings' previews) `ImeRoom.available` of the display's height,
 its status bar and the input method's navigation bar (`navbarFrameHeight`: 48 dp under gestures), which errs to the
@@ -1466,7 +1466,7 @@ said so), a delete puts each panel using it back on the app's. A restore takes n
 what a field of it types (`lacks pad=…`, `CustomLayoutFiles.restorable`): as it is read no pad's scene is built again.
 
 Their key names (061-custom-layout §9, §19.4, L6). 按键字符和快捷键 adds a card per layout of the user's an input method draws (letters, nine or grouped; one with no key of a character's name none)
-(`ImKeyboards.inUse`: the slots' `shown(…).custom`, drawn ones, each once) before 功能键, and 乱序17's built-in board the same way while 双拼 is enabled with its scheme (`ImKeyboards.ownKeyboard`, the host's cached enabled list, none known yet counting as on, the tabs made anew once the host is up; its `luan17/*` keys are no other tab's), and 笔画's (`stroke.xml`) while 笔画 is in that list (none known yet: no tab till the host is up, unlike 乱序17's, whose scheme is chosen already: a guess here would flash a tab for an input method most never add; its 3×3 named `stroke/1`…`stroke/9` by the nine key it sits on, `<popup from="nine"/>` so its defaults are the nine keys' of the user's 按键字母, `StrokeKeyboard.onAction` committing a popup's letter or digit through `GroupedKeyboard.resolve`, never as a stroke; its right column's 0 `stroke/0`, no popup so its defaults are the nine keys' 0's (none), but a character-form key where `fn/zero` is a function key (its up preset 长按首选, a swipe to an empty way types 0, a list the user gives it adds a corner), sent as `action:stroke-zero`, `Keyboard.STROKE_ZERO`, which ends the input as ，does (`StrokeSession.ended`: each part's first candidate in, then 0), never a digit, which picks the tenth candidate while composing; `RenamedKeys.stroke` copies `t9/1`…`t9/9` once as luan17's does, marking `#copied\tstroke`, and `RenamedKeys.strokeZero` `fn/zero` under a mark of its own, `#copied\tstroke0`, as 0.7.0's test builds have the first from before the 0): ime-core's
+(`ImKeyboards.inUse`: the slots' `shown(…).custom`, drawn ones, each once) before 功能键, and 乱序17's built-in board the same way while 双拼 is enabled with its scheme (`ImKeyboards.ownKeyboard`, the host's cached enabled list, none known yet counting as on, the tabs made anew once the host is up; its `luan17/*` keys are no other tab's), and 笔画's (`stroke.xml`) while 笔画 is in that list (none known yet: no tab till the host is up, unlike 乱序17's, whose scheme is chosen already: a guess here would flash a tab for an input method most never add; its 3×3 named `stroke/1`…`stroke/9` by the nine key it sits on, `<popup from="nine"/>` so its defaults are the nine keys' of the user's 按键字母, `StrokeKeyboard.onAction` committing a popup's letter or digit through `GroupedKeyboard.resolve`, never as a stroke; its right column's 0 `stroke/0`, no popup so its defaults are the nine keys' 0's (none), but a character-form key where `fn/zero` is a function key (its up preset 长按首选, a list the user gives it adds a corner), yet no typing key, as `fn/zero` (`SwipeSlots.typesAChar`: a slide off it or a swipe to an empty way types nothing), sent as `action:stroke-zero`, `Keyboard.STROKE_ZERO`, which ends the input as ，does (`StrokeSession.ended`: each part's first candidate in, then 0), never a digit, which picks the tenth candidate while composing; `RenamedKeys.stroke` copies `t9/1`…`t9/9` once as luan17's does, marking `#copied\tstroke`, and `RenamedKeys.strokeZero` `fn/zero` under a mark of its own, `#copied\tstroke0`, as 0.7.0's test builds have the first from before the 0): ime-core's
 `KeyShortcutPages.of` makes its page from the layout (every named key and own-named variant whatever its `when=`, no
 `fn/` names, each once; a built-in name its built-in tab's label, unless a group key's letters differ, an own name the
 layout's literal or binding argument, a literal's first line), form `layout:<id>`, titled the layout's name; `KeyShortcutPages.sharedWith`
@@ -2270,7 +2270,7 @@ resets it and ends the engine's window.
 
 ### Voice: the start
 
-- 正在听 only once the microphone is really on: `VoiceOnset` (ime-core) reports the first sample not zero,
+- 正在听 only once the microphone is really on: `VoiceOnset` (ime-core) reports the first sample not zero (a non-finite one counts as zero),
   `VoiceListener.Events.ready` → `VoiceSession.Ui.ready`; before it both overlays say 准备中…. Why:
   the press-to-first-sample trace (dev/design/voice-start-latency.md) showed 正在听 lit hundreds of ms before
   anything was recorded, and the user chose to show it rather than record before the press (no pre-roll: the
@@ -2610,7 +2610,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   and now 0; on 150 sentences clean, 30/40 dB softer, in tap water, pink and car noise down to 0 dB no
   sentence was lost and CER stayed or fell (clean 6.31 → 6.12%), with the soft exemption or without; VO-32's
   four clips after 0, 1 and 3 s of silence lost 5 of 12 without it, 0 with it. The same rule on v4 lost whole
-  sentences (14 at tap water 0 dB with threshold 0.5), so it goes only with v5. v5 at 0.2, 0.3 and 0.5
+  sentences (14 at tap water 0 dB with threshold 0.5), so it was measured with v5 (v6.3 measured below). v5 at 0.2, 0.3 and 0.5
   measured the same there. Min speech (the same script, its detector with sherpa's 5 s rule: past 5 s of
   speech the threshold is 0.9 and the silence 0.1 s): 0.25, 0.16 and 0.1 s measured the same on all of
   the above (0.064 s typed noise in the clean set's pauses: 6.12 → 6.31%); the noises' longest run at 0.3
@@ -2628,7 +2628,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
 
   Both silero instances get a copy of the gained window through ime-core's `VoiceRead` and `VoiceHighPass` (2nd-order
   Butterworth at 150 Hz, scipy's `butter`/`sosfilt` coefficient for coefficient, its state kept across a talk's reads,
-  one per opening, no allocation for a whole window; `VoiceRead` makes a non-finite sample 0 before anything reads it); the recognizer, `VoiceQuiet`'s
+  one per opening, no allocation for a whole window; `VoiceRead` makes a non-finite sample 0 before the gain, the filter and `VoiceQuiet` read it; `VoiceOnset`, which reads the window first, takes one as 0 too); the recognizer, `VoiceQuiet`'s
   levels, the onset and the level meter keep the capture as it is. A car's cabin (DEMAND TCAR, most of its energy under
   50 Hz; `VOICE_RECOGNITION` is raw) 20–25 dB over the speech held v5's odds under 0.3 although both recognizers wrote
   the words: the base voice dropped them as unvoiced and loud, the enhanced one cut no block. The levels stay raw on

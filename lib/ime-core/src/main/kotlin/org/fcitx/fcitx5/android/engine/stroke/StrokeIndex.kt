@@ -4,7 +4,12 @@
  */
 package org.fcitx.fcitx5.android.engine.stroke
 
+import org.fcitx.fcitx5.android.engine.data.NgramModel.Companion.NO_WORD
+import org.fcitx.fcitx5.android.engine.data.PinyinData
+import org.fcitx.fcitx5.android.engine.data.Vocabulary
+import org.fcitx.fcitx5.android.engine.lattice.TextWords
 import java.util.PriorityQueue
+import java.util.concurrent.CancellationException
 
 /**
  * 笔画's characters by a pattern of [Strokes.KEYS] and [StrokeKeys.WILDCARD]s (one stroke each), a prefix of any
@@ -144,22 +149,40 @@ class StrokeWords(
 
     /** Whether [build] is making the buckets now, for a lookup not to wait behind it. */
     @Volatile
-    var making = false
+    internal var making = false
         private set
 
-    // makings that threw: past MAX_FAILURES none is started again, characters alone till 笔画 comes up anew
-    @Volatile
+    // makings that threw: past MAX_FAILURES none is started again, characters alone till 笔画 comes up anew. It and
+    // [making] change under this object's lock, so a lookup never starts a making beside one under way
     private var failures = 0
 
-    /** Makes the buckets now (ahead of the first 分词); how many places they hold. */
+    @Volatile
+    private var dropped = false
+
+    /** Makes the buckets now (ahead of the first 分词); how many places they hold, 0 once [drop]ped. */
     fun build(): Int {
-        making = !built
+        synchronized(this) {
+            if (dropped) {
+                making = false
+                return 0
+            }
+            making = !built
+        }
         try {
             return buckets.ids.size
+        } catch (_: CancellationException) {
+            return 0
         } finally {
-            if (!built) failures++
-            making = false
+            synchronized(this) {
+                if (!built && !dropped) failures++
+                making = false
+            }
         }
+    }
+
+    /** Stops a making under way and starts none: 笔画 was left, and seconds of a phone's CPU would make what is let go. */
+    fun drop() {
+        dropped = true
     }
 
     /**
@@ -169,24 +192,31 @@ class StrokeWords(
     fun ready(): Boolean {
         if (built) return true
         synchronized(this) {
-            if (!making && !built && failures < MAX_FAILURES) {
+            if (mayStart()) {
                 making = true
-                Thread(::buildAside, "笔画 words").apply {
-                    isDaemon = true
-                    priority = Thread.NORM_PRIORITY - 1
-                }.start()
+                try {
+                    Thread(::buildAside, "笔画 words").apply {
+                        isDaemon = true
+                        priority = Thread.NORM_PRIORITY - 1
+                    }.start()
+                } catch (_: OutOfMemoryError) {
+                    // no thread to be had: else [making] would stay set and no later lookup try again
+                    making = false
+                    failures++
+                }
             }
         }
         return false
     }
+
+    // only under the lock: [failures] is not volatile
+    private fun mayStart() = !making && !built && !dropped && failures < MAX_FAILURES
 
     private fun buildAside() {
         try {
             build()
         } catch (_: Throwable) {
             // uncaught on a bare thread, an OOM too, it would end the input method; the next lookup starts it again
-        } finally {
-            making = false
         }
     }
 
@@ -240,6 +270,7 @@ class StrokeWords(
         val scores = FloatArray(count)
         var w = 0
         for (id in 0 until count) {
+            if (id and DROP_CHECKED == 0 && dropped) throw CancellationException("笔画 was left")
             val made = bucketsOf(id, first, out)
             if (made == 0) continue
             scores[id] = scoreOf(id)
@@ -248,6 +279,7 @@ class StrokeWords(
             for (j in 0 until made) keys[next[out[j]]++] = key
             ranked[w++] = key
         }
+        if (dropped) throw CancellationException("笔画 was left")
         for (b in 0 until BUCKETS) java.util.Arrays.sort(keys, counts[b], counts[b + 1])
         ranked.sort()
         // by length, then first character, each run likeliest first: counted, then placed in [ranked]'s order
@@ -257,8 +289,8 @@ class StrokeWords(
         for (r in 1 until runs.size) runs[r] += runs[r - 1]
         val byFirst = IntArray(words)
         for (key in ranked) byFirst[runs[run(key.toInt())]++] = key.toInt()
-        this.score = null
-        return Buckets(counts, IntArray(keys.size) { keys[it].toInt() }, byFirst, scores)
+        // a making that throws before this is tried again, and needs it
+        return Buckets(counts, IntArray(keys.size) { keys[it].toInt() }, byFirst, scores).also { this.score = null }
     }
 
     /**
@@ -344,6 +376,9 @@ class StrokeWords(
 
         private const val MAX_FAILURES = 2
 
+        // how often a making looks whether it was dropped: a mask, every 4 096 words (a few ms)
+        internal const val DROP_CHECKED = 0xFFF
+
         // where each length's buckets start: 25 of two characters, 125 of three, 625 of four
         private val BASE = intArrayOf(0, 0, 0, 25, 150)
         private const val BUCKETS = 775
@@ -361,5 +396,38 @@ class StrokeWords(
 
         /** As [MAX_LOOKED] where a part is empty or starts with `*`: five buckets for it, so a pattern matching few walks them all (tens of ms). */
         const val MAX_LOOKED_ANY = 5_000
+
+        /** [data]'s words by [strokes] as 笔画 ranks them: by [splitScore]. */
+        fun of(strokes: Strokes, data: PinyinData): StrokeWords {
+            val vocabulary = data.vocabulary
+            return StrokeWords(strokes, vocabulary.size, vocabulary::word, splitScore(data), vocabulary::length, vocabulary::char)
+        }
+
+        /**
+         * A word the model mostly splits (是不是) scores low whole, so it scores as split if likelier; whole too, as a
+         * word past the model's scores `<unk>` whole and may split worse. Not kept apart from the buckets: worked out anew
+         * (half a second off the input thread) each time 笔画 comes back, its 1.6 MB let go with them.
+         */
+        internal fun splitScore(data: PinyinData): Score {
+            val model = data.model
+            val split = TextWords(model, data.wordIndex)
+            // its own: the buckets are made on the warm-up's thread or aside
+            val scratch = TextWords.Scratch()
+            val word = VocabularyWord(data.vocabulary)
+            return Score { id ->
+                word.id = id
+                maxOf(model.score(id), split.logProb(word, NO_WORD, NO_WORD, scratch))
+            }
+        }
     }
+}
+
+// a vocabulary word read in place: 笔画's scores read each of 390 000 once, no string made for one
+private class VocabularyWord(private val vocabulary: Vocabulary) : CharSequence {
+    var id = 0
+    override val length: Int get() = vocabulary.length(id)
+
+    override fun get(index: Int): Char = vocabulary.char(id, index)
+
+    override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = vocabulary.word(id).subSequence(startIndex, endIndex)
 }

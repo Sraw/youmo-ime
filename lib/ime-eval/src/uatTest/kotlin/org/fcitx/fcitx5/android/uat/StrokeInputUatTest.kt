@@ -49,7 +49,9 @@ class StrokeInputUatTest {
         zero()
         expectText("中、*0")
         val before = text
-        strokes("szhs'hhhh")
+        // no word in the app's data has a first character of 丨乛一丨… and a second of ?丿乛丨…, and a part led by 通配 composes none: each part's first goes in
+        strokes("szhs'*pzs")
+        assertEquals(candidates.take(6).toString(), 1, candidates.first().length)
         zero()
         expectPreedit("")
         assertTrue(text, text.startsWith(before + "中") && text.endsWith("0") && text.length == before.length + 3)

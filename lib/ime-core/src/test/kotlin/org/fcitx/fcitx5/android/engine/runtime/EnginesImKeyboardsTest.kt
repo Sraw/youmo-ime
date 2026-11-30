@@ -181,6 +181,7 @@ class EnginesImKeyboardsTest : EnginesFixture() {
     }
 
     @Test
+    @Uat("QU-28")
     fun theNewCodesStandForTheirInternalOnes() {
         assertEquals('6', Keyboard.keyedChar(Keyboard.pinyinNineKey('6')))
         assertEquals(NineKeyLetters.G18.key('n'), Keyboard.keyedChar(pinyin18("n")[0]))

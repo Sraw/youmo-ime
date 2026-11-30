@@ -19,6 +19,7 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ViewAnimator
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.view.ViewCompat
 import androidx.test.core.app.ApplicationProvider
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -42,6 +43,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -294,6 +296,8 @@ class PetAboveUatTest {
     @Test
     @Uat("MN-38")
     fun draggedOutOfItsSunkPlaceInLandscapeItShrinksAtTheBarsEndThoughSetDownSlowly() {
+        // a gesture set, so at the bar's end it is still a screen reader's node, whose place said above must go
+        prefs.set(internal.petActions, PetActionStore.Empty.with(PetActionStore.Gesture.TAP, KeyCommand.SelectAll).serialize())
         prefs.set(AppPrefs.getInstance().advanced.keyboardMotion, true)
         prefs.set(AppPrefs.getInstance().advanced.disableAnimation, false)
         start(theme(""" offset-x="16dp" offset-y="24dp""""))
@@ -302,6 +306,7 @@ class PetAboveUatTest {
             val was = petBox()
             assertEquals("landscape: sunk 24dp, standing", h.box(h.keyboard).top + (24 * dp).roundToInt(), was.bottom)
             assertEquals(1f, pet().scaleX)
+            assertNotNull("standing: where it stands told", ViewCompat.getStateDescription(pet()))
             val long = ViewConfiguration.getLongPressTimeout().toLong()
             val body = Rect(was.left, was.centerY() + 4, was.right, was.bottom)
             h.drag(body, body.exactCenterX() - 100 * dp, body.exactCenterY() - 200 * dp, holdMs = long + 100)
@@ -310,6 +315,7 @@ class PetAboveUatTest {
             h.after(500)
             assertTrue("shrunk at the bar's end: ${pet().scaleX}", pet().scaleX < 1f)
             assertAtBarEnd("dragged out")
+            assertNull("where it stood above, no more", ViewCompat.getStateDescription(pet()))
         }
     }
 

@@ -94,7 +94,7 @@ One process. Inside it:
   made meanwhile waits for them: `EngineAssets.pinyinData` and the word indexes are synchronized
   lazies.
 - **Voice** (with the voice pack): the microphone reader on an IO thread (the capture thread: the gain, and silero
-  VAD's per-window reading that `VoiceQuiet` uses: the APK's v5, one model for both voice packs), the streaming recognizer and the polish tagger on `VoiceListener`'s
+  VAD's per-window reading that `VoiceQuiet` uses: the APK's v6.3 on a 150 Hz high-passed copy (`VoiceRead`), one model for both voice packs), the streaming recognizer and the polish tagger on `VoiceListener`'s
   `decoder`, `Dispatchers.Default.limitedParallelism(1)` (one at a time on the shared pool, not a thread of its own),
   handed the audio through a channel.
 - **`handwriting`** (`HandwritingRecognition`): the handwriting recognizers, one read at a time; a

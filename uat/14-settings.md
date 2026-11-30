@@ -473,7 +473,7 @@
 - **前提**：B0-设置（内置主题，没有宠物）；先在这台设备上跑一次 `uat.py run --ids MN-34`，让 `uat-pet-above.theme` 留在 下载 里（它不在 fixtures 里，由 `scripts/19-motion-notices.py` 现做；跑完导入的主题删了，文件还在）。
 - **操作**：**按键 → 按键字符和快捷键**，点最后一张 **宠物** 卡片，看三行和卡片上的说明。再从 下载 导入并选用 `uat-pet-above.theme`，回到宠物卡片，把 **轻点** 设成「全选」；点右上角 ⋮ → **全部恢复默认**，确定；再点标题栏的 ↶。
 - **预期**：主题没有宠物时，**轻点**、**双击**、**划一下** 三行是灰的，卡片上写「当前主题没有宠物：换成带宠物的主题后才用得上」。选用那个主题后三行能点；轻点设成全选后那一行描边，卡片右上角是 1。全部恢复默认以后轻点回到「不做什么」、不描边，角上没有数，宠物拖过的位置不变；点 ↶ 后轻点又是「全选」、角上又是 1。手势是更新的版本设的（这一版读不全）时全部恢复默认不动它们（只在 JVM 上断言）。
-- **JVM**：`PopupOverridesFragmentTest.PetActions.theCardIsLastAndGreyedOnlyWhereTheThemeHasNoPet`、`theCardIsOnForACornersPet`、`theCardIsOnForTheBarsEndPet`（角上、候选栏右边的宠物三行都能点）、`PetActionsCardTest.resetAllLeavesALaterVersionsGesturesAsTheyAre`（全部恢复默认清掉这一版的手势，新版本设的留着）；卡片上的其余几步手工跑（`manual:`）。
+- **JVM**：`PopupOverridesFragmentTest.PetActions.theCardIsLastAndGreyedOnlyWhereTheThemeHasNoPet`、`theCardIsOnWhereverThePetStands`（角上、候选栏右边、开关关掉的上方宠物三行都能点）、`PetActionsCardTest.resetAllLeavesALaterVersionsGesturesAsTheyAre`（全部恢复默认清掉这一版的手势，新版本设的留着）；卡片上的其余几步手工跑（`manual:`）。
 
 ### ST-194 [P2] 码表的 键盘 一行：有带码表键的导入布局时才搜得到
 - **前提**：B0-设置。

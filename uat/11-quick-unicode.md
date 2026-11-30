@@ -162,3 +162,9 @@
 - **操作**：装新版覆盖升级（或在新版里恢复 0.5.x 的备份，或导入 0.5.x 导出的 / 电脑上 fcitx5 的 `.mb`）；打开快速输入页；点「待补关键词」，点开「地址」那条补关键词 `dz`；导出。
 - **预期**：`#wz百度` 变成关键词 `#wz`、注释「百度」，`#wz新浪` 同理，一条不少；用过的先后不变。`地址` 那条还在：关键词空、注释「地址」，页面上方提示「有 1 条原来的关键词是中文……」，目录条里有「待补关键词 (1)」，行上写「（没有关键词）」；键盘上什么都不打时照样列出、点了上屏，按关键词找不到。补上 `dz` 后提示和「待补关键词」消失。导入时提示另说「其中 N 条没有英文关键词……」。文件在下一次改动时写成新格式（第一行 `#youmo-quickphrase-v2`），电脑上的 fcitx5 照样读得懂（关键词 `#wz｜百度`）。装回 0.5.x 改过一条再升级回来，注释不会多出 `｜`。
 - **JVM**：`QuickPhraseFilesTest.aFileOfBeforeHasItsKeysSplitFromTheFirstCharacterNotAsciiOnAndNoneLost`、`QuickPhraseManagerTest.filesOfBeforeAreReadConvertedAndWrittenAnewAtTheNextChange`、`QuickPhraseManagerTest.anImportOfBeforeOrAComputersIsConvertedIntoItsFoldersKeylessOnesCounted`、`QuickPhraseSettingsUatTest.aFileOfBeforeIsConvertedAndItsKeylessOnesAreListedToBeGivenAKey`、`UserDataManagerTest.quickInputOfABackupOfBeforeIsReadConvertedAndOneOfNowKeepsItsFolders`；装回 0.5.x 改过再升级回来不多出 `｜` `QuickPhraseFilesTest.aFileOfNowABuildBeforeWroteAgainReadsAsItWasMeantNotWithBarsPiledUp`；0.5.x 的关键词就是一个 `｜` 的条目留着、注释是「｜」 `aKeyThatWasABarAloneIsKeptAsItsNoteAndOneWithNeitherIsNoEntry`；5000 字上限和重复 `version2KeepsTheContentLimitAndEachEntryOnce`；设备上的读法见 QU-25。
+
+### QU-28 [P2] 笔画键盘的 0 在快速输入和 Unicode 里打出 0
+- **前提**：B0-笔画（见 [10-tables.md](10-tables.md#笔画)）。
+- **操作**：长按 **符** 进入快速输入，点右列的 **0**；退出后长按 **123** 进入 Unicode 输入，点 **0**。
+- **预期**：两处都和九键的 0 一样：0 进入正在打的编码（栏上「快速输入：0」「Unicode：0」），不是什么都不打。
+- **JVM**：ime-core `QuickPhraseKeysTest.theNineKeysDigitIsItsLettersAndItself`（快速输入里笔画的 0 和九键的 0 一样是「0」）、`EnginesImKeyboardsTest.theNewCodesStandForTheirInternalOnes`（Unicode 读笔画的 0 是「0」）；设备上不跑。

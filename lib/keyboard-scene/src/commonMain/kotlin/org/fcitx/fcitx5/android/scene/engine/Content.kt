@@ -69,7 +69,7 @@ class Content(
     private val d = env.density
     private val textScale = KeyTextScale.of(env.compact, env.floating)
 
-    fun of(key: ExpandedKey, cell: Box, content: Box, looks: Looks, face: FaceGeometry? = null, snap: Boolean = true, short: Map<Int, Int> = emptyMap(), states: Collection<Looks> = emptyList()): KeyContent {
+    fun of(key: ExpandedKey, cell: Box, content: Box, looks: Looks, face: FaceGeometry? = null, snap: Boolean = true, short: Map<Int, Int> = emptyMap(), states: Collection<Looks>): KeyContent {
         val compactScale = if (env.compact) key.attrs.compactTextScale ?: 1.0 else 1.0
         val hidden = looks.label.hidden
         val marks = withLock(key, marks(key, cell, content, looks, hidden, snap, short), content, snap)
@@ -88,7 +88,7 @@ class Content(
         val badge = key.badge
         val cy = if (below != null) (content.top + below.top) / 2 else content.centerY
         val align = looks.label.align.takeIf { !roots && !lines && (label == null || icon == null) } ?: Values.CENTER
-        val (glyph, anchor) = glyph(badge, measured, label, icon, roots, Placing(content, cy, align, looks.label, corner(content, face), icon?.let { drawn(key, looks, states, it) }))
+        val (glyph, anchor) = glyph(badge, measured, label, icon, roots, Placing(content, cy, align, looks.label, corner(content, face), icon?.let { iconEveryState(key, looks, states, it) }))
         val room = content.inset(ROOM_H_DP * d, ROOM_V_DP * d, ROOM_H_DP * d, ROOM_V_DP * d)
         val glyphClass = if (glyph == null || rootLines) null else glyphClass(key, lines, icon != null)
         val edge = edge(content, face, snap)
@@ -128,7 +128,7 @@ class Content(
     }
 
     // a name another of the key's states (pressed) draws differently: none, so its whole square is kept apart
-    private fun drawn(key: ExpandedKey, looks: Looks, states: Collection<Looks>, name: String): String? =
+    private fun iconEveryState(key: ExpandedKey, looks: Looks, states: Collection<Looks>, name: String): String? =
         (states + looks).map { icon(key, it, name) }.distinct().singleOrNull()
 
     private fun returns(key: ExpandedKey) = key.attrs.role == ENTER && (key.attrs.icon as? Text.Binding)?.name == RETURN_ICON
@@ -149,12 +149,12 @@ class Content(
         }
     }
 
-    // [drawn]: the icon's name as every state draws it (a return action's, a theme's `content`), whose paths are its ink; none where the states draw different ones
-    private class Placing(val content: Box, val cy: Double, val align: String, val look: TextLook, val corner: Double = 0.0, val drawn: String? = null)
+    // [inkName]: the icon's name as every state draws it (a return action's, a theme's `content`), whose paths are its ink; none where the states draw different ones
+    private class Placing(val content: Box, val cy: Double, val align: String, val look: TextLook, val corner: Double = 0.0, val inkName: String? = null)
 
-    private fun ink(i: PlacedIcon, drawn: String? = i.name): Box = drawn?.takeIf { it !in themed }?.let(Icons.INK::get)?.of(i.box) ?: i.box
+    private fun ink(i: PlacedIcon, inkName: String? = i.name): Box = inkName?.takeIf { it !in themed }?.let(Icons.INK::get)?.of(i.box) ?: i.box
 
-    private fun drawn(i: PlacedIcon, drawn: String? = i.name) = Drawn(emptyList(), listOf(i), ink(i, drawn))
+    private fun iconDrawn(i: PlacedIcon, inkName: String? = i.name) = Drawn(emptyList(), listOf(i), ink(i, inkName))
 
     // in from the arc where it crosses its 45° line, so a 50% radius does not cut the glyph off
     private fun corner(content: Box, face: FaceGeometry?): Double {
@@ -178,7 +178,7 @@ class Content(
             badge != null -> {
                 val (w, h) = badgedSize(measured, icon?.takeIf { measured == null })
                 val (c, anchor) = placed(p, w, h)
-                badged(badge, measured, label, icon?.takeIf { measured == null }, c, p.drawn) to anchor
+                badged(badge, measured, label, icon?.takeIf { measured == null }, c, p.inkName) to anchor
             }
             label != null && icon != null -> {
                 val iconSize = ICON_WITH_LABEL_DP * d
@@ -186,7 +186,7 @@ class Content(
                 val t = label.at(content.centerX, content.bottom - labelPad * d - label.box.height / 2, Part.Label)
                 val top = content.top + iconPad * d
                 val i = PlacedIcon(icon, Box(content.centerX - iconSize / 2, top, content.centerX + iconSize / 2, top + iconSize), Part.Icon)
-                Drawn(t.texts, listOf(i), t.ink.union(ink(i, p.drawn))) to null
+                Drawn(t.texts, listOf(i), t.ink.union(ink(i, p.inkName))) to null
             }
             label != null && (roots || '\n' in label.text) -> lines(label, p.look, content, p.cy, roots) to null
             label != null -> {
@@ -196,7 +196,7 @@ class Content(
             icon != null -> {
                 val (w, h) = icons.dp(icon).let { (w, h) -> w * d to h * d }
                 val (c, anchor) = placed(p, w, h)
-                drawn(PlacedIcon(icon, Box(c.first - w / 2, c.second - h / 2, c.first + w / 2, c.second + h / 2), Part.Icon), p.drawn) to anchor
+                iconDrawn(PlacedIcon(icon, Box(c.first - w / 2, c.second - h / 2, c.first + w / 2, c.second + h / 2), Part.Icon), p.inkName) to anchor
             }
             else -> null to null
         }
@@ -232,7 +232,7 @@ class Content(
         return iconSize + BADGE_GAP_DP * d + w to maxOf(iconSize, h)
     }
 
-    private fun badged(badge: String, measured: Measured?, label: Measured?, icon: String?, c: Pair<Double, Double>, drawn: String?): Drawn {
+    private fun badged(badge: String, measured: Measured?, label: Measured?, icon: String?, c: Pair<Double, Double>, inkName: String?): Drawn {
         val (cx, cy) = c
         val iconSize = BADGE_DP * d
         val (w, h) = icon?.let { i -> icons.dp(i).let { (w, h) -> w * d to h * d } } ?: ((measured?.box?.width ?: 0.0) to 0.0)
@@ -241,10 +241,10 @@ class Content(
         val after = left + iconSize + BADGE_GAP_DP * d
         if (icon != null) {
             val i = PlacedIcon(icon, Box(after, cy - h / 2, after + w, cy + h / 2), Part.Icon)
-            return Drawn(emptyList(), listOf(b, i), ink(b).union(ink(i, drawn)))
+            return Drawn(emptyList(), listOf(b, i), ink(b).union(ink(i, inkName)))
         }
         val t = label?.at(after + w / 2, cy, Part.Label)
-        return if (t == null) drawn(b) else Drawn(t.texts, listOf(b), t.ink.union(ink(b)))
+        return if (t == null) iconDrawn(b) else Drawn(t.texts, listOf(b), t.ink.union(ink(b)))
     }
 
     private fun measure(text: String, look: TextLook, weight: Int, size: Double): Measured = measure(measurer, text, look, weight, size)
@@ -260,7 +260,7 @@ class Content(
         val stepsOf = sorted.mapIndexed { i, (_, w) -> steps(w, short[i]) }
         // a text of one character drawn as a symbol is no shortcut here
         val firstShortcut = stepsOf.indexOfFirst { it >= 0 }
-        fun drawn(i: Int, slot: Slot, w: Way, room: Double): MarkDrawn {
+        fun markAt(i: Int, slot: Slot, w: Way, room: Double): MarkDrawn {
             var fate: MarkFate? = null
             val steps = stepsOf[i]
             val m = if (steps < 0) {
@@ -281,8 +281,8 @@ class Content(
             }
         }
         // the corners first: else 「你好」 at 顶部 read on into 右上's 「1」 as 「你好1」
-        val corners = sorted.mapIndexed { i, (slot, w) -> if (slot.centred) null else drawn(i, slot, w, Double.POSITIVE_INFINITY) }
-        return sorted.mapIndexed { i, (slot, w) -> corners[i] ?: drawn(i, slot, w, between(slot, corners.filterNotNull(), content)) }
+        val corners = sorted.mapIndexed { i, (slot, w) -> if (slot.centred) null else markAt(i, slot, w, Double.POSITIVE_INFINITY) }
+        return sorted.mapIndexed { i, (slot, w) -> corners[i] ?: markAt(i, slot, w, between(slot, corners.filterNotNull(), content)) }
     }
 
     // -1: drawn as a symbol. A text of one character looks as a first does (else 九键's 「1」 set on 1 is thinner
@@ -398,7 +398,7 @@ class Content(
                 val dp = if (compact) SHORTCUT_ICON_COMPACT_DP else SHORTCUT_ICON_DP
                 val icon = PlacedIcon(mark.name, slotBox(slot, dp * d, dp * d, content, h, v).let { if (snap) laidOut(it) else wholeSized(it) }, Part.Shortcut)
                 // the sign's ink is a thin band of its square, so it fits where 「T」 did
-                drawn(icon)
+                iconDrawn(icon)
             }
             is MarkContent.Text -> {
                 val text = mark.text
@@ -426,7 +426,7 @@ class Content(
         val dp = (if (compact) SHORTCUT_ICON_COMPACT_DP else SHORTCUT_ICON_DP) * d
         val h = (if (compact) SHORTCUT_SIDE_COMPACT_DP else SHORTCUT_SIDE_DP) * d
         val v = (if (compact) SHORTCUT_EDGE_COMPACT_DP else SHORTCUT_EDGE_DP) * d
-        val drawn = drawn(PlacedIcon(LOCK, slotBox(slot, dp, dp, content, h, v).let { if (snap) laidOut(it) else wholeSized(it) }, Part.Badge))
+        val drawn = iconDrawn(PlacedIcon(LOCK, slotBox(slot, dp, dp, content, h, v).let { if (snap) laidOut(it) else wholeSized(it) }, Part.Badge))
         return MarkDrawn(drawn, slot, KeyMarkYield.DROP_SHORTCUT, drawn.ink.top)
     }
 

@@ -39,10 +39,11 @@ internal class DockedRoom(
         ?.let { it - (kept.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin }
 
     /**
-     * Before the view measures its children: true where the keys are to be worked out first. Keys grown a frame after the
-     * window showed (the guess counts a status bar a full-screen app hides) covered fields placed by the first height.
+     * Before the view measures its children: the exact height kept till the layout, and true where the keys are to be worked
+     * out first. Keys grown a frame after the window showed (the guess counts a status bar a full-screen app hides) covered
+     * fields placed by the first height.
      */
-    fun measure(heightSpec: Int): Boolean {
+    fun roomChangedBy(heightSpec: Int): Boolean {
         measuring = if (View.MeasureSpec.getMode(heightSpec) == View.MeasureSpec.EXACTLY) View.MeasureSpec.getSize(heightSpec) else 0
         if (measuring == 0) return false
         return docked() && moved()

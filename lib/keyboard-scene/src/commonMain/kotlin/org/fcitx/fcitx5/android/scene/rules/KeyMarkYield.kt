@@ -453,15 +453,15 @@ object KeyMarkYield {
 
     private fun allApart(inks: List<Ink>): Boolean = inks.indices.all { i -> inks.indices.all { j -> j <= i || !inks[i].meets(inks[j], 0.0) } }
 
-    // straight away from its marks, only where all are on that side: ⌫ between 清除 at 顶部 and 恢复 at 底部 was shoved aside
+    // straight away from its marks, only where all are on that side: between marks on opposite sides it stays and they give way
     private fun clearOf(glyph: Ink, marks: List<Ink>, slots: List<Slot>, room: Ink, gap: Double): Ink? {
         if (!allApart(marks)) return null
         val meeting = marks.filter { it.meets(glyph, gap) }
         if (meeting.isEmpty()) return glyph
-        val right = if (slots.all { it.left }) 1.0 else if (slots.all { it.right }) -1.0 else 0.0
-        val down = if (slots.none { it.bottom }) 1.0 else if (slots.all { it.bottom }) -1.0 else 0.0
-        val dxs = listOf(0.0) + meeting.flatMap { listOf(it.right + gap - glyph.left, it.left - gap - glyph.right) }.filter { it * right > 0.0 }
-        val dys = listOf(0.0) + meeting.flatMap { listOf(it.bottom + gap - glyph.top, it.top - gap - glyph.bottom) }.filter { it * down > 0.0 }
+        val stepX = if (slots.all { it.left }) 1.0 else if (slots.all { it.right }) -1.0 else 0.0
+        val stepY = if (slots.none { it.bottom }) 1.0 else if (slots.all { it.bottom }) -1.0 else 0.0
+        val dxs = listOf(0.0) + meeting.flatMap { listOf(it.right + gap - glyph.left, it.left - gap - glyph.right) }.filter { it * stepX > 0.0 }
+        val dys = listOf(0.0) + meeting.flatMap { listOf(it.bottom + gap - glyph.top, it.top - gap - glyph.bottom) }.filter { it * stepY > 0.0 }
         val bounds = Ink(minOf(room.left, glyph.left), minOf(room.top, glyph.top), maxOf(room.right, glyph.right), maxOf(room.bottom, glyph.bottom))
         return dxs.flatMap { dx -> dys.map { dy -> dx to dy } }
             .sortedBy { (dx, dy) -> abs(dx) + abs(dy) }

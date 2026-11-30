@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.host
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.g14Code
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
@@ -19,6 +20,7 @@ class QuickPhraseKeysTest {
     private fun chars(k: QuickPhraseKey) = k.can.map { it.toChar() }.sorted().joinToString("")
 
     @Test
+    @Uat("QU-28")
     fun theNineKeysDigitIsItsLettersAndItself() {
         val four = of(Keyboard.pinyinNineKey('4'))
         assertEquals('4'.code, four.shown)

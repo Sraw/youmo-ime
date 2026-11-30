@@ -101,7 +101,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** The scroll lists the user set ([ScrollListStore]); not `hidden`, for the reason [keyLists] is not. */
         val scrollLists = string(SCROLL_LISTS, ScrollListStore.HEADER)
 
-        /** What tapping, double-tapping and swiping a pet standing above run ([PetActionStore]); not `hidden`, as [keyLists]. */
+        /** What tapping, double-tapping and swiping the theme's pet, wherever it stands, run ([PetActionStore]); not `hidden`, as [keyLists]. */
         val petActions = string(PET_ACTIONS, PetActionStore.HEADER)
 
         /** Where the user dragged the pet ([PetSpotStore]), whatever the theme; not `hidden`, as [keyLists]. */
