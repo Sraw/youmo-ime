@@ -8,8 +8,8 @@ import kotlin.math.hypot
 
 /**
  * One finger on the pet, its times and places passed in: a tap, a double tap, a swipe (any way), or held still past
- * [longPressMs] lifted to be dragged. A touch coming within [quietMs] of a key, or with another finger on the keys, is
- * typing that brushed the pet: nothing.
+ * [longPressMs] lifted to be dragged where it can be, nothing where not. A touch coming within [quietMs] of a key, or with
+ * another finger on the keys, is typing that brushed the pet: nothing.
  */
 class PetTouchGate(
     private val slop: Float,
@@ -54,9 +54,13 @@ class PetTouchGate(
         if (touch == Touch.DOWN && hypot(x - x0, y - y0) > slop) touch = Touch.MOVED
     }
 
-    /** True where the finger, still where it went down, lifts the pet now. */
-    fun held(nowMs: Long): Boolean {
+    /** True where the finger, still where it went down, lifts the pet now; where it [lifts] not, the touch is nothing. */
+    fun held(nowMs: Long, lifts: Boolean): Boolean {
         if (touch != Touch.DOWN || nowMs - downAt < longPressMs) return false
+        if (!lifts) {
+            touch = Touch.IGNORED
+            return false
+        }
         touch = Touch.LIFTED
         tapAt = NO_TAP
         return true

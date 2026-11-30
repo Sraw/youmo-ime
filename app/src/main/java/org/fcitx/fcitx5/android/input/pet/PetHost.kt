@@ -17,6 +17,7 @@ import androidx.core.view.updateLayoutParams
 import org.fcitx.fcitx5.android.core.CapabilityFlags
 import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
@@ -49,8 +50,8 @@ import kotlin.math.roundToInt
 /**
  * A theme's pet on the keyboard: placed on a corner of [keys] (the board, as one-handed narrows it), at the end of [bar],
  * which leaves it the room, or standing on the keyboard's top edge over the app ([above], placed by [placeAbove]); shown
- * over the keys' window only, told each key. Standing above, tapped, double-tapped or swiped it runs what the user set
- * (`pet_actions`), long pressed it is dragged to where the user wants it (`pet_spots`).
+ * over the keys' window only, told each key. Tapped, double-tapped or swiped it runs what the user set (`pet_actions`);
+ * standing above, long pressed it is dragged to where the user wants it (`pet_spots`).
  */
 class PetHost private constructor(
     val view: PetView,
@@ -90,6 +91,13 @@ class PetHost private constructor(
     private val gate = PetTouchGate(config.scaledTouchSlop.toFloat(), ViewConfiguration.getLongPressTimeout().toLong(), ViewConfiguration.getDoubleTapTimeout().toLong())
     private var lastKeyMs = Long.MIN_VALUE / 2
     private var running = false
+    // the finger on it: another landing on it, or one going down or up anywhere else, is not the pet's
+    private var downId = NO_POINTER
+    private var keyboard: KeyboardWindow? = null
+    // a ManagedPreference holds its listeners weakly
+    private val onActions = ManagedPreference.OnChangeListener<String> { _, _ -> accessibility() }
+    // posted: the keys' own listener works out whether they write, in no set order with this one
+    private val onWriting = ManagedPreference.OnChangeListener<Boolean> { _, _ -> view.post { accessibility() } }
 
     // as last placed above: the keys' box and the room's top in the window, the input view's own place there, the bar
     private var placed: PetPlacement.Place? = null
@@ -124,18 +132,27 @@ class PetHost private constructor(
     private var downX = 0f
     private var downY = 0f
     private var snapped = false
-    private val held = Runnable { if (gate.held(SystemClock.uptimeMillis())) lifted() }
+    private val held = Runnable { if (gate.held(SystemClock.uptimeMillis(), lifts = placed is Above)) lifted() }
     private val single = Runnable { gesture(gate.timeout(SystemClock.uptimeMillis())) }
 
     init {
+        view.touch = ::touched
+        // a pending tap or hold would otherwise run on the keyboard that replaced this one
+        view.detached = {
+            cancelTouch(replace = false)
+            prefs.petActions.unregisterOnChangeListener(onActions)
+            prefs.handwritingOpen.unregisterOnChangeListener(onWriting)
+        }
+        view.attached = {
+            prefs.petActions.registerOnChangeListener(onActions)
+            prefs.handwritingOpen.registerOnChangeListener(onWriting)
+            accessibility()
+        }
         if (!above) {
             keys.addOnLayoutChangeListener(relayout)
             bar.addOnLayoutChangeListener(relayout)
         } else {
-            view.touch = ::touched
             view.loaded = ::regionChanged
-            // a pending tap or hold would otherwise run on the keyboard that replaced this one
-            view.detached = { cancelTouch(replace = false) }
         }
         // made with the keys' window attached already, which a start attaches again
         view.show(false)
@@ -147,7 +164,10 @@ class PetHost private constructor(
     }
 
     override fun onWindowAttached(window: InputWindow) {
-        view.show(started && window is KeyboardWindow)
+        // a tap waiting for a second one is for the window it was made on
+        cancelTouch()
+        keyboard = window as? KeyboardWindow
+        view.show(started && keyboard != null)
         regionChanged()
         followCursor()
     }
@@ -166,8 +186,7 @@ class PetHost private constructor(
         fade(false)
         cursorAsked = null
         followCursor()
-        // the gestures may have been set in the settings since
-        if (above) accessibility()
+        accessibility()
     }
 
     /**
@@ -250,10 +269,27 @@ class PetHost private constructor(
 
     /** Counted before the input view hands [ev] on. */
     fun fingersAfter(ev: MotionEvent) {
+        // a touch it took that never ended (the window hidden under it) is not this one
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) downId = NO_POINTER
         fingers = when (ev.actionMasked) {
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> 0
             MotionEvent.ACTION_POINTER_UP -> ev.pointerCount - 1
             else -> ev.pointerCount
+        }
+    }
+
+    /** After the input view handed [ev] on: a finger going down or up that the pet did not take keeps it off the next touch soon after, as a key does. */
+    fun handedOn(ev: MotionEvent) {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                val id = ev.getPointerId(ev.actionIndex)
+                if (id != downId) {
+                    lastKeyMs = SystemClock.uptimeMillis()
+                } else if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_POINTER_UP) {
+                    downId = NO_POINTER
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> downId = NO_POINTER
         }
     }
 
@@ -314,29 +350,54 @@ class PetHost private constructor(
     }
 
     private fun touched(e: MotionEvent): Boolean {
-        if (placed !is Above || faded) return false
         val now = SystemClock.uptimeMillis()
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                if (!hits(e.x, e.y)) return false
+                if (!takes() || !hits(e.x, e.y)) return false
                 downLeft = boxInWindow.left
                 downTop = boxInWindow.top
                 downX = e.rawX
                 downY = e.rawY
-                if (gate.down(now, e.rawX, e.rawY, lastKeyMs, fingers > 1)) view.postDelayed(held, ViewConfiguration.getLongPressTimeout().toLong())
+                val counts = gate.down(now, e.rawX, e.rawY, lastKeyMs, fingers > 1)
+                // over the keys or the bar, typing that brushed it is theirs; above, the app is another window, not there to take it
+                if (!counts && placed !is Above) return false
+                downId = e.getPointerId(0)
+                if (counts) view.postDelayed(held, ViewConfiguration.getLongPressTimeout().toLong())
             }
-            MotionEvent.ACTION_MOVE -> if (gate.lifted) dragTo(e.rawX, e.rawY) else gate.move(e.rawX, e.rawY)
+            // two fingers on it are no gesture of one: nothing runs, and a lifted pet goes back
+            MotionEvent.ACTION_POINTER_DOWN -> cancelTouch()
+            MotionEvent.ACTION_MOVE -> {
+                val i = e.findPointerIndex(downId)
+                if (i < 0) return true
+                val x = e.getRawX(i)
+                val y = e.getRawY(i)
+                if (gate.lifted) dragTo(x, y) else gate.move(x, y)
+            }
             MotionEvent.ACTION_UP -> {
                 view.removeCallbacks(held)
+                val i = e.findPointerIndex(downId)
+                if (i < 0) return true
+                val x = e.getRawX(i)
+                val y = e.getRawY(i)
                 val actions = actions()
-                val act = gate.up(now, e.rawX, e.rawY, double = actions[Gesture.DOUBLE] != null)
+                val act = gate.up(now, x, y, double = actions[Gesture.DOUBLE] != null)
                 // a second touch that was no tap leaves the first to run as its wait ends
                 if (act == PetTouchGate.Act.DOUBLE) view.removeCallbacks(single)
-                if (act == PetTouchGate.Act.DROP) dropped(e.rawX, e.rawY) else gesture(act)
+                if (act == PetTouchGate.Act.DROP) dropped(x, y) else gesture(act)
             }
             MotionEvent.ACTION_CANCEL -> cancelTouch()
         }
         return true
+    }
+
+    // standing above it is the user's to drag, gestures set or not; at a corner or the bar's end it covers keys or the bar,
+    // so it takes nothing till a gesture is set, nor while the keys take handwriting, whose strokes start anywhere
+    private fun takes(): Boolean = when {
+        faded -> false
+        placed is Above -> true
+        above && placed == null -> false
+        keyboard?.writes() == true -> false
+        else -> !actions().isEmpty
     }
 
     // in the pet's drawn cells, not the box's empty corners
@@ -427,11 +488,12 @@ class PetHost private constructor(
 
     private fun actions() = PetActionStore.parse(prefs.petActions.getValue())
 
-    // what a screen reader offers: the gestures set, and moving the pet a tenth of the way at a time; faded, nothing
+    // what a screen reader offers where it takes touches: the gestures set, and standing above moving the pet a tenth of the
+    // way at a time; faded, nothing
     private fun accessibility() {
         val standing = placed as? Above
-        // a screen reader's double tap on it, wherever its centre is drawn: what a tap does, not a touch on the app under it
-        PetAccessibility.set(view, standing != null && !faded, actions(), ::runCommand, ::moved) { perform(Gesture.TAP) }
+        // a screen reader's double tap on it, wherever its centre is drawn: what a tap does, not a touch on the app or key under it
+        PetAccessibility.set(view, takes(), standing != null, actions(), ::runCommand, ::moved) { perform(Gesture.TAP) }
         if (standing != null) PetAccessibility.say(view, spot ?: PetPlacement.spotOf(keysBox, roomTop, view.sizePx, standing, sinkMax), edge = false)
     }
 
@@ -509,9 +571,10 @@ class PetHost private constructor(
         private const val GAP_DP = 4.0
         private const val SNAP_DP = 12.0
         private const val CELL_DP = 4.0
+        private const val NO_POINTER = -1
 
-        /** Whether [theme] has a pet standing on the keyboard over the app, which the user lets it. */
-        fun standsAbove(theme: Theme?): Boolean = (theme as? Theme.Pack)?.drawn?.pet?.let(::stands) == true
+        /** Whether [theme] has a pet, wherever it is: each takes the gestures. */
+        fun has(theme: Theme?): Boolean = (theme as? Theme.Pack)?.drawn?.pet != null
 
         private fun stands(pet: Pet) = pet.place == Pet.Place.ABOVE && ThemeManager.prefs.petAbove.getValue()
 
@@ -523,13 +586,12 @@ class PetHost private constructor(
             val drawn = (theme as? Theme.Pack)?.drawn?.pet ?: return null
             val above = stands(drawn)
             val placed = if (drawn.place == Pet.Place.ABOVE && !above) drawn.copy(place = Pet.Place.BAR_END) else drawn
-            // touched only above: elsewhere these two would be decoded never to play
-            val pet = if (above) placed else placed.copy(states = placed.states - setOf(PetState.Name.TAP, PetState.Name.DRAG))
+            // dragged only above: elsewhere it would be decoded never to play
+            val pet = if (above) placed else placed.copy(states = placed.states - PetState.Name.DRAG)
             val sizeDp = if (pet.place == Pet.Place.BAR_END) minOf(pet.sizeDp, KawaiiBarComponent.heightDp(context) - GAP_DP) else pet.sizeDp
             val density = context.resources.displayMetrics.density
             val budget = if (LowMemory.on(context)) PetFrames.LOW_MEMORY_BUDGET_BYTES else PetFrames.BUDGET_BYTES
-            val cell = if (above) (CELL_DP * density).roundToInt().coerceAtLeast(1) else 0
-            val view = PetView(context, pet, (sizeDp * density).roundToInt(), budget, cell)
+            val view = PetView(context, pet, (sizeDp * density).roundToInt(), budget, (CELL_DP * density).roundToInt().coerceAtLeast(1))
             return PetHost(view, pet, keys, bar, above, where).also {
                 if (pet.place == Pet.Place.BAR_END) {
                     val ltr = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_LTR

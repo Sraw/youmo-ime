@@ -126,6 +126,8 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     fun filtersStrokes(): Boolean = keyboards[currentKeyboardName]?.strokesDrawn == true
 
     fun backspaceOnTop(): Boolean = keyboards[currentKeyboardName]?.backspaceOnTop == true
+
+    fun writes(): Boolean = keyboards[currentKeyboardName]?.writes == true
     private var lastSymbolType: String by AppPrefs.getInstance().internal.lastSymbolLayout
 
     private val service by manager.inputMethodService()

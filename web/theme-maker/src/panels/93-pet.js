@@ -11,8 +11,8 @@
     ['tap', '被点了（点、双击、划它时）'], ['drag', '被拖着（长按拖它时；没有就停在当时那一帧）'],
   ];
   const NAMES = STATES.map((s) => s[0]);
-  // touched only standing above: elsewhere offered no row, one there already shown to be taken out
-  const ABOVE_ONLY = ['tap', 'drag'];
+  // dragged only standing above (tapped anywhere): elsewhere offered no row, one there already shown to be taken out
+  const ABOVE_ONLY = ['drag'];
   const RESTING = ['idle', 'sleep'];
   // PetMachine's: asleep this long after the last key, a looping sleep this many rounds before it stops
   const SLEEP_MS = 30000;

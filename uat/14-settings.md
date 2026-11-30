@@ -470,10 +470,10 @@
 - **JVM**：`VoiceSettingsFragmentTest.withoutTheVoicePackTheCardSaysSoAndTheSettingsAreGreyed`、`.aPackImportedWhileThePageIsOpenLightsItAtOnce`、`.theRowsOpenTheirPages`、`.inChineseTheRowsAndGroupsInOrder`、`.inEnglishTheSame`、`MainFragmentVoiceRowTest.theRowSaysWhichVoiceOrWhyNone`、`SearchHighlightTest.aGreyedRowFlashesUnderAVeilAndALitOnePressed`、`SettingsIndexTest.theRenamedRowsAreFoundByTheirNamesOldAndNew`、ime-core `SettingsSearchTest.aPageJumpsOnlyWhatHasItsName`（页面排在同名的前面，同名的排在一起，别的名字的不被拉到前面）；设备上跑没有包、导入、首页那一行、没有包时从搜索打开语音写法加一条（导入后还在）、两次搜索和闪一下、搜「语音」的顺序（检查并截图）、怎么开始说话跳过去，英文只在 JVM 上断言。
 
 ### ST-249 [P2] 按键字符和快捷键的宠物卡片：说明、全部恢复默认和 ↶
-- **前提**：B0-设置（内置主题，没有站在键盘上面的宠物）；先在这台设备上跑一次 `uat.py run --ids MN-34`，让 `uat-pet-above.theme` 留在 下载 里（它不在 fixtures 里，由 `scripts/19-motion-notices.py` 现做；跑完导入的主题删了，文件还在）。
+- **前提**：B0-设置（内置主题，没有宠物）；先在这台设备上跑一次 `uat.py run --ids MN-34`，让 `uat-pet-above.theme` 留在 下载 里（它不在 fixtures 里，由 `scripts/19-motion-notices.py` 现做；跑完导入的主题删了，文件还在）。
 - **操作**：**按键 → 按键字符和快捷键**，点最后一张 **宠物** 卡片，看三行和卡片上的说明。再从 下载 导入并选用 `uat-pet-above.theme`，回到宠物卡片，把 **轻点** 设成「全选」；点右上角 ⋮ → **全部恢复默认**，确定；再点标题栏的 ↶。
-- **预期**：没有站在键盘上面的宠物时，**轻点**、**双击**、**划一下** 三行是灰的，卡片上写「只有站在键盘上面的宠物有这些功能：当前主题的宠物不在那里（或在 外观 → 大小与样式 里关掉了）」。选用那个主题后三行能点；轻点设成全选后那一行描边，卡片右上角是 1。全部恢复默认以后轻点回到「不做什么」、不描边，角上没有数，宠物拖过的位置不变；点 ↶ 后轻点又是「全选」、角上又是 1。手势是更新的版本设的（这一版读不全）时全部恢复默认不动它们（只在 JVM 上断言）。
-- **JVM**：`PetSwitchNamedTest.theNoteNamesTheLookPageAndItsSizeTab`（说明里的「外观 → 大小与样式」和那一页、那个页签的名字一样，三种语言）、`PetActionsCardTest.resetAllLeavesALaterVersionsGesturesAsTheyAre`（全部恢复默认清掉这一版的手势，新版本设的留着）；卡片上的其余几步手工跑（`manual:`）。
+- **预期**：主题没有宠物时，**轻点**、**双击**、**划一下** 三行是灰的，卡片上写「当前主题没有宠物：换成带宠物的主题后才用得上」。选用那个主题后三行能点；轻点设成全选后那一行描边，卡片右上角是 1。全部恢复默认以后轻点回到「不做什么」、不描边，角上没有数，宠物拖过的位置不变；点 ↶ 后轻点又是「全选」、角上又是 1。手势是更新的版本设的（这一版读不全）时全部恢复默认不动它们（只在 JVM 上断言）。
+- **JVM**：`PopupOverridesFragmentTest.PetActions.theCardIsLastAndGreyedOnlyWhereTheThemeHasNoPet`、`theCardIsOnForACornersPet`、`theCardIsOnForTheBarsEndPet`（角上、候选栏右边的宠物三行都能点）、`PetActionsCardTest.resetAllLeavesALaterVersionsGesturesAsTheyAre`（全部恢复默认清掉这一版的手势，新版本设的留着）；卡片上的其余几步手工跑（`manual:`）。
 
 ### ST-194 [P2] 码表的 键盘 一行：有带码表键的导入布局时才搜得到
 - **前提**：B0-设置。
@@ -1310,7 +1310,7 @@
 ### ST-247 [P2] 网页做宠物：站在键盘上面
 - **前提**：B0-设置；同 ST-215 的两组帧图。
 - **操作**：主题制作网页打开内置主题，在「宠物」面板加 idle 帧，**位置** 先选键盘左下角、把偏移调成往上；再改成 **站在键盘上面**，看面板，看源码里的 `<pet>`；把「往下沉」拉到最大，给「被点了」「被拖着」各选一张帧图；导出，导入手机并选用，看主题信息里的最低版本和键盘。
-- **预期**：选站在键盘上面后，位置下面只剩「哪一边」「往里挪」「往下沉」三行（往下沉 0–32 dp），动作里多了「被点了」「被拖着」；`<pet place="above">` 上没有底部的对齐、没有往上的偏移（左下角成了 `align="top-start"`，默认的右下角不写）；导出的包 `min-app="0.7.0"`；手机上宠物站在键盘上面（同 MN-34）。
+- **预期**：选站在键盘上面后，位置下面只剩「哪一边」「往里挪」「往下沉」三行（往下沉 0–32 dp），动作里多了「被拖着」（「被点了」哪个位置都有）；`<pet place="above">` 上没有底部的对齐、没有往上的偏移（左下角成了 `align="top-start"`，默认的右下角不写）；导出的包 `min-app="0.7.0"`；手机上宠物站在键盘上面（同 MN-34）。
 - **JVM**：web/theme-maker 的 `pet.test.mjs`（站在键盘上面：存成 min-app 0.7.0、去掉底部对齐和往上的偏移、往下沉 32 dp 和被点了、被拖着的帧图读得出）；面板上的三行在浏览器里手工看，手机上那一半看 MN-34。
 
 ### ST-216 [P2] 带动画的 PNG（APNG）图标照样导入，只画第一帧

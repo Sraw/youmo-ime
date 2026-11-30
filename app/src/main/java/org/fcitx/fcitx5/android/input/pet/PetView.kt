@@ -67,6 +67,9 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     /** Told as it is taken off the window, still on it: what it posted can be taken back then only. */
     var detached: (() -> Unit)? = null
 
+    /** Told as it is put on a window, again after each [detached]. */
+    var attached: (() -> Unit)? = null
+
     /** Over the keys' window, as [show] last said. */
     val shown: Boolean get() = showing
 
@@ -191,6 +194,7 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        attached?.invoke()
         val prefs = AppPrefs.getInstance().advanced
         KeyMotionSwitch.listen(context, changed)
         prefs.keyboardMotion.registerOnChangeListener(prefChanged)
