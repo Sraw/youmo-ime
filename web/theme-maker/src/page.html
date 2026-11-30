@@ -124,8 +124,9 @@
     <button value="restore">恢复</button> <button value="discard">丢弃草稿</button>
   </form>
 </dialog>
-<input id="open-input" type="file" accept=".theme,.zip,.xml,application/zip,.bds,.bdi,.bda,.ssf,.it,.yaml,.yml,.flex,.cskin,.sxi,.apk,.pack" hidden>
-<input id="layout-input" type="file" accept=".layout,.xml,application/xml,text/xml" hidden>
+<!-- no accept: Android's picker greys out a suffix with no MIME type of its own (.theme, .layout, a skin's), so the file is checked once picked -->
+<input id="open-input" type="file" hidden>
+<input id="layout-input" type="file" hidden>
 <input id="any-input" type="file" hidden>
 <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
 <div id="toast" role="status" aria-live="polite"></div>

@@ -1506,3 +1506,16 @@
 - **预期**：选 **文字** 后文字框下面出 **显示为** 一行（「空」「文字」不挪），提示是现在键上画的「电子…」；卡片标题写「文字：电子邮件（显示为「邮箱」）」；确定后页面上 m 的下滑画「邮箱」。改选命令后文字的那行收起，命令的 **显示为** 是空的，确定后 m 画命令的短名，不画「邮箱」。读屏摸到框时念「显示为」。
 - **JVM**：`PopupOverridesFragmentTest$Cards.aTextsAliasStaysWithTheTextAlone`；设备上 `uat.py run ST-245` 截卡片、页面看。
 
+### ST-252 [P1] 主题制作网页：在安卓手机的 Chrome 里打开 App 导出的 .theme
+- **前提**：安卓手机（新版 Chrome）打开 Pages 站点上的制作页（或按 [测试页](README.md#测试页) 用 `adb reverse` 转发本机组装好的页面）；手机里有一个 App 导出的主题（**外观 → 主题 → 长按自己的主题 → 导出**，文件名如 `微信输入法_.theme`），还有一张照片。
+- **操作**：
+  1. **文件 › 打开文件…**，在系统的文件选择里找到那个 `.theme`，选它。
+  2. 再 **文件 › 打开文件…**，选那张照片。
+  3. 到 **环境 › 键盘 › 打开 .layout…**，选那个 `.theme`；再打开布局制作页的 **打开文件…**，选那个 `.theme`。
+  4. 主题制作页 **字体** 的 **上传字体…**、**按键音** 的 **选文件…** 各选那张照片。
+- **预期**：
+  1. 文件选择里 `.theme` 不是灰的，能选；选了打开成那个主题，预览和手机上一样。
+  2. 照片也能选，选了提示「打不开这个文件：这不是主题文件（.theme 或 theme.xml）」，原来的主题不动。
+  3. 主题制作页提示「打不开这个布局：这是主题包（.theme），不是 .layout 布局文件」；布局制作页打开主题，弹出用哪块键盘的选择。
+  4. 字体提示「不是 TrueType 或 OpenType 字体（App 只收 .ttf、.otf）」，按键音提示「<文件名> 用不了：只能用 .ogg、.wav 或 .mp3」；选图片的按钮（键面图片、贴纸、图标、预览图）的文件选择只列图片。
+- **JVM**：`skin-import.test.mjs` 的 `no picker filters by a suffix Android has no type for`、`a file picked that is neither a theme nor a skin is refused in words the toast shows`；`panels-smoke.mjs` 在无头 Chromium 里经 **打开文件…** 打开导出的 `.theme`、照片得提示；安卓的文件选择本身只能在手机上看。
