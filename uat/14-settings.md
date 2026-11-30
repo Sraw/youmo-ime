@@ -30,13 +30,13 @@
 - **预期**：通用输入里 z↔zh 仍勾着，性能档位仍是低档（摘要是「低档：只按词频和搭配，最省电」，后面不带本机的档）；打字时候选里有「中国」。
 - **JVM**：`SettingsUatTest.anInputMethodsPageAndTheHardwareKeyboardsSavedLeaveTheSharedOptions`（通用输入页关拆字、实体键盘页每页 5 个，各自存进宿主的 EngineOptions 后拆字仍关、z↔zh 仍勾着、档位仍是低档，通用输入页照此显示）、`PinyinUatTest.fuzzyZZh`（:lib:ime-eval:uatTest，真数据：z↔zh 时 zongguo 有「中国」）；设备上不跑。
 
-### ST-250 [P1] 拆字是通用输入里的一个开关，拼音页、双拼页上没有
+### ST-253 [P1] 拆字是通用输入里的一个开关，拼音页、双拼页上没有
 - **前提**：B0-设置；**输入法** 里加了双拼。
 - **操作**：打开 **通用输入**，在"拼音（全拼、双拼、九键）"组里找 **拆字**；打开 **输入法 → 拼音**、**输入法 → 双拼** 各看一遍；在设置首页搜「部件」「生僻字」「U 键」。
 - **预期**：**拆字** 在 **中英混输** 下面，默认开，说明写着全键盘全拼按 u、双拼按 ⇧U、九键 14 键 18 键和乱序17 长按带 U 的键选 U，关掉后双拼 U 后的笔画查字也关，最后一行"不适用：注音九键、注音全键盘"；拼音页没有"输入"那一节，两页都没有 **拆字**；三个搜索词都找到通用输入的 **拆字**。
 - **JVM**：app `InputMethodSettingsTest.chaiziIsOneSharedSwitchNoUseToZhuyinAlone`（只在通用输入、挨着中英混输、注音不适用）、`InputMethodSettingsTest.theSharedOptionsAreOnTheSharedPageAlone`、`InputMethodSettingsScreenTest.aPageSavesOnlyWhatItShows`、`SettingsUatTest.everyInputMethodsPageAndTheSharedOnes`；设备上不跑。
 
-### ST-251 [P1] 以前在拼音页关掉的拆字，升级后通用输入里仍是关的
+### ST-254 [P1] 以前在拼音页关掉的拆字，升级后通用输入里仍是关的
 - **前提**：0.6.3 里在 **输入法 → 拼音** 关掉了 **拆字**；覆盖装这一版（或恢复那时的备份）。
 - **操作**：打开 **通用输入** 看 **拆字**；打开，回测试页打 u n i u n i u n i u；再看 **输入法 → 拼音**、**双拼**。
 - **预期**：**拆字** 是关的（存的地方没变，沿用旧值）；打开后 uniuniuniu 出「犇」；拼音页、双拼页上都没有拆字。0.7.0 测试包里双拼页那个单独的开关不再读，下次保存时去掉。

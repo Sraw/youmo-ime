@@ -291,7 +291,7 @@ class SettingsUatTest {
 
     // 拆字 moved from the pinyin and 双拼 pages to the shared one under the same key: a value set before is the switch's
     @Test
-    @Uat("ST-251")
+    @Uat("ST-254")
     fun chaiziTurnedOffOnThePinyinPageBeforeStaysOffOnTheSharedPage() {
         val es = EngineSettings
         options.load("${es.CHAIZI}=False\n")
