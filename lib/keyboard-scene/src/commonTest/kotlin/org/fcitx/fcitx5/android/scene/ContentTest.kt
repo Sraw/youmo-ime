@@ -300,7 +300,9 @@ class ContentTest {
             val smallCompact = form.compact && form.width == SMALL_COMPACT_WIDTH
             val capped = last?.let { was -> sizes.count { (id, v) -> was[id]?.let { o -> smallStep(id, o.first, v, d, smallCompact, at) } == true } } ?: 0
             if (capped > 0) cappedSteps++
-            assertTrue(cappedSteps <= 4, "four capped steps of the icons at most $at")
+            // the small compact board keeps its shortcut icons under the letters' height, so they step there twice more
+            val steps = if (smallCompact) 4 else 2
+            assertTrue(cappedSteps <= steps, "$steps capped steps of the icons at most $at")
             last = sizes
             h -= 1.0
         }
@@ -377,7 +379,9 @@ class ContentTest {
         if (tall && o - now > most * o) {
             val icon = " I " in id
             if (icon) assertTrue(smallCompact, "$id $o to $now, an icon taller than its face, $at")
-            assertTrue(o - now <= (if (icon) KeyMarkYield.MAX_CLASS_SHRINK else 0.105 / d) * o + 1e-6, "$id $o to $now, taller than its face, $at")
+            // on the small compact board the class's one step (KeyMarkYield ②) to keep those icons comes with the face's
+            val letters = if (smallCompact) 0.105 / d else 0.075 / d
+            assertTrue(o - now <= (if (icon) KeyMarkYield.MAX_CLASS_SHRINK else letters) * o + 1e-6, "$id $o to $now, taller than its face, $at")
             return icon
         }
         val slack = if (" I " in id) 1.0 + 1e-6 else 0.0

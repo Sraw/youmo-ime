@@ -69,7 +69,7 @@ class Content(
     private val d = env.density
     private val textScale = KeyTextScale.of(env.compact, env.floating)
 
-    fun of(key: ExpandedKey, cell: Box, content: Box, looks: Looks, face: FaceGeometry? = null, snap: Boolean = true, short: Map<Int, Int> = emptyMap()): KeyContent {
+    fun of(key: ExpandedKey, cell: Box, content: Box, looks: Looks, face: FaceGeometry? = null, snap: Boolean = true, short: Map<Int, Int> = emptyMap(), states: Collection<Looks> = emptyList()): KeyContent {
         val compactScale = if (env.compact) key.attrs.compactTextScale ?: 1.0 else 1.0
         val hidden = looks.label.hidden
         val marks = withLock(key, marks(key, cell, content, looks, hidden, snap, short), content, snap)
@@ -88,7 +88,7 @@ class Content(
         val badge = key.badge
         val cy = if (below != null) (content.top + below.top) / 2 else content.centerY
         val align = looks.label.align.takeIf { !roots && !lines && (label == null || icon == null) } ?: Values.CENTER
-        val (glyph, anchor) = glyph(badge, measured, label, icon, roots, Placing(content, cy, align, looks.label, corner(content, face), icon?.let { icon(key, looks, it) }))
+        val (glyph, anchor) = glyph(badge, measured, label, icon, roots, Placing(content, cy, align, looks.label, corner(content, face), icon?.let { drawn(key, looks, states, it) }))
         val room = content.inset(ROOM_H_DP * d, ROOM_V_DP * d, ROOM_H_DP * d, ROOM_V_DP * d)
         val glyphClass = if (glyph == null || rootLines) null else glyphClass(key, lines, icon != null)
         val edge = edge(content, face, snap)
@@ -127,6 +127,10 @@ class Content(
         }
     }
 
+    // a name another of the key's states (pressed) draws differently: none, so its whole square is kept apart
+    private fun drawn(key: ExpandedKey, looks: Looks, states: Collection<Looks>, name: String): String? =
+        (states + looks).map { icon(key, it, name) }.distinct().singleOrNull()
+
     private fun returns(key: ExpandedKey) = key.attrs.role == ENTER && (key.attrs.icon as? Text.Binding)?.name == RETURN_ICON
 
     // Return's theme text is as large as the 确定 key's (the layout's size is its letters')
@@ -145,7 +149,7 @@ class Content(
         }
     }
 
-    // [drawn]: the icon's name as this state draws it (a return action's, a theme's `content`), whose paths are its ink
+    // [drawn]: the icon's name as every state draws it (a return action's, a theme's `content`), whose paths are its ink; none where the states draw different ones
     private class Placing(val content: Box, val cy: Double, val align: String, val look: TextLook, val corner: Double = 0.0, val drawn: String? = null)
 
     private fun ink(i: PlacedIcon, drawn: String? = i.name): Box = drawn?.takeIf { it !in themed }?.let(Icons.INK::get)?.of(i.box) ?: i.box
