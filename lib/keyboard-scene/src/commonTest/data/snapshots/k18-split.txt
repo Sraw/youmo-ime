@@ -226,7 +226,7 @@ key r3c2 kind=letter a11y="X C，！"
     shadow rect(1650.88,262.5,1772.13,370.13 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(1650.88,262.5,1772.13,367.5 r=10.5,10.5,10.5,10.5) #fffbfbfc
     text "XC" 1680,334.69 system 400 52.5 #ff37474f
-    icon content-copy 1658.71,266.81,1687.71,295.81 #ff7a858a
+    icon content-copy 1658,267,1687,296 #ff7a858a
     text "！" 1733.62,291.9 system 700 28 #ff7a858a
   pressed
     +2 fill rect(1650.88,262.5,1772.13,367.5 r=10.5,10.5,10.5,10.5) #1f000000
@@ -284,8 +284,8 @@ key backspace kind=function role=backspace a11y="a11y_key_backspace"
     shadow rect(2200.88,262.5,2332.13,370.13 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(2200.88,262.5,2332.13,367.5 r=10.5,10.5,10.5,10.5) #ffdfe2e4
     icon backspace 2235,283.5,2298,346.5 #ff7a858a
-    icon delete-sweep 2299.99,267.75,2328.99,296.75 #ff7a858a
-    icon restore 2203.74,267.75,2232.74,296.75 #ff7a858a
+    icon delete-sweep 2297.58,267.75,2326.58,296.75 #ff7a858a
+    icon restore 2206.16,267.75,2235.16,296.75 #ff7a858a
   pressed
     +2 fill rect(2200.88,262.5,2332.13,367.5 r=10.5,10.5,10.5,10.5) #1f000000
 key symbols kind=function role=symbols a11y="符"

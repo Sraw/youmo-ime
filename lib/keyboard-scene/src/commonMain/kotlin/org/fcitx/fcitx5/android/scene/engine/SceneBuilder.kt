@@ -68,7 +68,7 @@ class SceneBuilder(
 
     private fun over(values: Map<String, Value>): Map<String, Value> = over?.on(values, env.landscape, env.compact) ?: values
     private val paint = Paint(theme, env.density)
-    private val content = Content(env, measurer, icons, themedSign = Icons.SHORT_TEXT in theme.icons)
+    private val content = Content(env, measurer, icons, themed = theme.icons.keys)
     private val popups by lazy { PopupBuilder(theme, env, measurer, icons, cascade, paint) }
 
     /** Never throws: an engine fault is a problem too, so a bad imported file cannot take the keyboard down. */

@@ -175,8 +175,8 @@ class KeyMarksEverywhereUatTest {
         var labelSeen = false
         return k.node.ops(false).mapNotNull { op ->
         when (op) {
-            // the built-in sign's ink is its two lines; a theme's own, its whole square
-            is Op.Icon -> "icon ${op.name}" to (if (op.name == Icons.SHORT_TEXT && !themedSign) Icons.SHORT_TEXT_INK.of(op.box) else op.box)
+            // an app icon's ink is its paths; a theme's own, its whole square
+            is Op.Icon -> "icon ${op.name}" to (Icons.INK[op.name]?.takeIf { op.name !in themedIcons }?.of(op.box) ?: op.box)
                 .let { RectF(it.left.toFloat(), it.top.toFloat(), it.right.toFloat(), it.bottom.toFloat()) }
             is Op.Text -> {
                 val ink = measurer.measure(op.text, op.font, op.weight, op.size).ink
@@ -193,9 +193,9 @@ class KeyMarksEverywhereUatTest {
         }
     }
 
-    private val themedSign by lazy {
+    private val themedIcons by lazy {
         val t = ThemeManager.activeTheme
-        org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemes.of(t, ThemeManager.shownLook(t))?.let { Icons.SHORT_TEXT in it.icons } == true
+        org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemes.of(t, ThemeManager.shownLook(t))?.icons?.keys.orEmpty()
     }
 
     private val measurer by lazy { AndroidTextMeasurer(SceneFonts(ThemeManager.shownLook(ThemeManager.activeTheme))) }

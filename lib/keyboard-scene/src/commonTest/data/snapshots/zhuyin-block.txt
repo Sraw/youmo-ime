@@ -237,7 +237,7 @@ key y kind=letter a11y="ㄗ"
     shadow rect(547.88,158.38,640.13,265.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(547.88,158.38,640.13,262.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
     text "ㄗ" 567.75,230.19 system 400 52.5 #ff37474f
-    icon redo 555.75,162.41,584.75,191.41 #ff7a858a
+    icon redo 555,163,584,192 #ff7a858a
   pressed
     +2 fill rect(547.88,158.38,640.13,262.63 r=10.5,10.5,10.5,10.5) #1f000000
 key u kind=letter a11y="ㄧ"
@@ -308,7 +308,7 @@ key a kind=letter a11y="ㄇ"
     shadow rect(7.88,299.38,100.13,405.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(7.88,299.38,100.13,402.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
     text "ㄇ" 27.75,370.69 system 400 52.5 #ff37474f
-    icon select-all 15.75,302.81,44.75,331.81 #ff7a858a
+    icon select-all 15,304,44,333 #ff7a858a
   pressed
     +2 fill rect(7.88,299.38,100.13,402.63 r=10.5,10.5,10.5,10.5) #1f000000
 key s kind=letter a11y="ㄋ"
@@ -449,7 +449,7 @@ key z kind=letter a11y="ㄈ"
     shadow rect(7.88,439.38,84.13,546.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(7.88,439.38,84.13,543.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
     text "ㄈ" 19.75,511.19 system 400 52.5 #ff37474f
-    icon undo 15.75,443.21,44.75,472.21 #ff7a858a
+    icon undo 15,444,44,473 #ff7a858a
   pressed
     +2 fill rect(7.88,439.38,84.13,543.63 r=10.5,10.5,10.5,10.5) #1f000000
 key x kind=letter a11y="ㄌ"
@@ -464,7 +464,7 @@ key x kind=letter a11y="ㄌ"
     shadow rect(99.88,439.38,176.13,546.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(99.88,439.38,176.13,543.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
     text "ㄌ" 111.75,511.19 system 400 52.5 #ff37474f
-    icon content-cut 107.55,443.21,136.55,472.21 #ff7a858a
+    icon content-cut 107,444,136,473 #ff7a858a
   pressed
     +2 fill rect(99.88,439.38,176.13,543.63 r=10.5,10.5,10.5,10.5) #1f000000
 key c kind=letter a11y="ㄏ"
@@ -479,7 +479,7 @@ key c kind=letter a11y="ㄏ"
     shadow rect(191.88,439.38,267.13,546.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(191.88,439.38,267.13,543.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
     text "ㄏ" 203.25,511.19 system 400 52.5 #ff37474f
-    icon content-copy 199.35,443.21,228.35,472.21 #ff7a858a
+    icon content-copy 199.35,444.42,228.35,473.42 #ff7a858a
   pressed
     +2 fill rect(191.88,439.38,267.13,543.63 r=10.5,10.5,10.5,10.5) #1f000000
 key v kind=letter a11y="ㄒ"
@@ -494,7 +494,7 @@ key v kind=letter a11y="ㄒ"
     shadow rect(282.88,439.38,359.13,546.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(282.88,439.38,359.13,543.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
     text "ㄒ" 294.75,511.19 system 400 52.5 #ff37474f
-    icon content-paste 291.15,443.21,320.15,472.21 #ff7a858a
+    icon content-paste 290,444,319,473 #ff7a858a
   pressed
     +2 fill rect(282.88,439.38,359.13,543.63 r=10.5,10.5,10.5,10.5) #1f000000
 key b kind=letter a11y="ㄖ"
