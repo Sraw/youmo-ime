@@ -292,17 +292,25 @@ class ContentTest {
         var h = top
         var against = 0
         var cappedSteps = 0
+        var letterJumps = 0
+        // measured: the small compact qwerty alone keeps its shortcut icons under the letters' height (KeyMarkYield ②,
+        // glyphAsks blending the letters' shrink with the face's), its letters past 0.075/d once at 1.5 to 2.75, twice at
+        // 3.5, its icons capped four times at 3.5
+        val yields = form.compact && form.width == SMALL_COMPACT_WIDTH && board == "qwerty"
         while (h >= top * 0.55) {
             val sc = Forms.scene(board, measuredMarks(board, Forms.env(board, form.copy(width = form.width * k, height = h, density = d))))
             val at = "at $d, ${form.width} ${if (form.compact) "compact " else ""}$board $h px"
             against += sc.keys.sumOf { iconsWithinArcs(it, at) }
             val sizes = sc.keys.flatMap { key -> key.ops(false).mapNotNull { op -> sized(key, op) } }.toMap()
             val smallCompact = form.compact && form.width == SMALL_COMPACT_WIDTH
-            val capped = last?.let { was -> sizes.count { (id, v) -> was[id]?.let { o -> smallStep(id, o.first, v, d, smallCompact, at) } == true } } ?: 0
+            val capped = last?.let { was -> sizes.count { (id, v) -> was[id]?.let { o -> smallStep(id, o.first, v, d, smallCompact, yields, at) } == true } } ?: 0
             if (capped > 0) cappedSteps++
-            // the small compact board keeps its shortcut icons under the letters' height, so they step there twice more
-            val steps = if (smallCompact) 4 else 2
+            val steps = if (yields) 4 else 2
             assertTrue(cappedSteps <= steps, "$steps capped steps of the icons at most $at")
+            val jumped = last?.let { was -> sizes.any { (id, v) -> " T " in id && v.second && was[id]?.let { o -> o.first - v.first > 0.075 / d * o.first + 1e-6 } == true } } == true
+            if (jumped) letterJumps++
+            val jumps = if (d < 3.5) 1 else 2
+            assertTrue(letterJumps <= jumps, "$jumps steps of the letters past 0.075/d at most $at")
             last = sizes
             h -= 1.0
         }
@@ -372,15 +380,14 @@ class ContentTest {
         ),
     )
 
-    private fun smallStep(id: String, o: Double, v: Pair<Double, Boolean>, d: Double, smallCompact: Boolean, at: String): Boolean {
+    private fun smallStep(id: String, o: Double, v: Pair<Double, Boolean>, d: Double, smallCompact: Boolean, yields: Boolean, at: String): Boolean {
         val (now, tall) = v
         // both bounds measured, not derived: a change to FIT_SLACK, the marks, the fonts or the icons' ink re-measures them
         val most = 0.042 / d
         if (tall && o - now > most * o) {
             val icon = " I " in id
             if (icon) assertTrue(smallCompact, "$id $o to $now, an icon taller than its face, $at")
-            // on the small compact board the class's one step (KeyMarkYield ②) to keep those icons comes with the face's
-            val letters = if (smallCompact) 0.105 / d else 0.075 / d
+            val letters = if (yields) 0.105 / d else 0.075 / d
             assertTrue(o - now <= (if (icon) KeyMarkYield.MAX_CLASS_SHRINK else letters) * o + 1e-6, "$id $o to $now, taller than its face, $at")
             return icon
         }

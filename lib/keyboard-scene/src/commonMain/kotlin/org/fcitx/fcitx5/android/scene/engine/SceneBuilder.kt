@@ -501,7 +501,7 @@ class SceneBuilder(
         val parts = k.parts.getValue(states)
         val standIn = if (!parts(Part.Label).hidden) emptyList() else {
             val shown: (Part) -> TextLook = { part -> parts(part).let { if (part == Part.Label) it.shown() else it } }
-            content.of(k.key, k.placed.cell, g.content, Looks(shown), g).glyph?.let { paint.content(iconsFor(k, it, Looks(shown)), shown) }.orEmpty()
+            content.of(k.key, k.placed.cell, g.content, Looks(shown), g, states = k.parts.values.map(::Looks)).glyph?.let { paint.content(iconsFor(k, it, Looks(shown)), shown) }.orEmpty()
         }
         return Op.Sticker(file, g.content, standIn = standIn)
     }

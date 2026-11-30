@@ -22,7 +22,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - 密码管理器等自动填充的建议出来时，栏右边的表情、手写、语音先让开，建议一直排到 ⌄ 前面，⌄ 不挪；建议多时左右滑，内容跟着手指走，下面不再有滚动条。
 - 悬浮键盘的拖动条、生僻字屏蔽页的字母条要拖过一小段才动：点一下、手指抖一下不再挪键盘或跳字母。拖动条放在上面时，贴着工具栏的一窄条不从这里开始拖，在工具栏上滑得偏上一点也不会拖动键盘。
-- 角标按键上图标画出来的线条让开，不按图标四周的方框：数字键盘调矮、退格的清除和恢复一个放顶部一个放底部时，⌫ 不再被挤到一边；悬浮的大千、注音九键的退格也画得下清除和恢复两个。字母靠角对齐的主题（如全键盘字母左上）和横屏分开的注音，为留住快捷键图标字母小一点（最多 6%）、角标缩到约 0.9。
+- 角标按键上图标画出来的线条让开，不按图标四周的方框：数字键盘调矮、退格的清除和恢复一个放顶部一个放底部时，⌫ 不再被挤到一边；默认位置下，悬浮的大千、注音九键的退格也画得下清除和恢复两个。字母靠角对齐的主题（如全键盘字母左上）和横屏分开的注音，为留住快捷键图标字母小一点（最多 6%）、角标缩到约 0.9；小屏上调到紧凑的全键盘也为留住快捷键图标，字母小一点（最多 6%）。
 - 主题制作、布局制作网页的 **打开文件…** 列出所有文件，不再因为安卓不认得 `.theme`、`.layout` 后缀而变灰；选了太大或打不开的文件，先提示原因，不去读它。
 
 ### Main changes
@@ -37,7 +37,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - When a password manager or another autofill app offers logins, the bar's emoji, handwriting and voice buttons on the right make way and the logins run up to the ⌄, which stays put; many logins scroll sideways with the finger, with no scrollbar under them.
 - The floating keyboard's handle and the letter strip of the rare-character page move only after a short drag: a tap or a shaking finger no longer moves the keyboard or jumps a letter. With the handle on top, its narrow strip along the toolbar starts no drag, and a swipe on the toolbar slightly too high drags nothing.
-- Corner marks keep off the lines a key's icon draws, not the square around it: on a short number pad with 清除 at the top and 恢复 at the bottom, ⌫ is no longer shoved aside, and the floating 大千 and 注音九键 draw both of ⌫'s marks. Themes with letters set in a corner (such as the full keyboard's top-left) and 注音 split in landscape shrink their letters a little (6% at most) and the marks to about 0.9 to keep the shortcut icons.
+- Corner marks keep off the lines a key's icon draws, not the square around it: on a short number pad with 清除 at the top and 恢复 at the bottom, ⌫ is no longer shoved aside, and at the default positions the floating 大千 and 注音九键 draw both of ⌫'s marks. Themes with letters set in a corner (such as the full keyboard's top-left) and 注音 split in landscape shrink their letters a little (6% at most) and the marks to about 0.9 to keep the shortcut icons; so does a compact full keyboard on a small screen, its letters up to 6% smaller.
 - **打开文件…** on the theme maker and layout maker pages lists every file, no longer greyed because Android does not know the `.theme` and `.layout` endings; a file too large or not readable is refused with the reason, before it is read.
 
 ---
