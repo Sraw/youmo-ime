@@ -313,7 +313,7 @@ key shift kind=function role=shift a11y="a11y_key_shift"
   normal
     shadow rect(7.88,262.5,132.13,370.13 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(7.88,262.5,132.13,367.5 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    icon shift 39.98,284.98,100.02,345.02 #ff7a858a
+    icon shift 38.5,283.5,101.5,346.5 #ff7a858a
   pressed
     +2 fill rect(7.88,262.5,132.13,367.5 r=10.5,10.5,10.5,10.5) #1f000000
 key z kind=letter a11y="z，'"
@@ -451,9 +451,9 @@ key backspace kind=function role=backspace a11y="a11y_key_backspace"
   normal
     shadow rect(2207.88,262.5,2332.13,370.13 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(2207.88,262.5,2332.13,367.5 r=10.5,10.5,10.5,10.5) #ffdfe2e4
-    icon backspace 2239.98,298.88,2300.02,358.92 #ff7a858a
-    icon delete-sweep 2297.88,267.75,2326.88,296.75 #ff7a858a
-    icon restore 2212.73,267.75,2241.73,296.75 #ff7a858a
+    icon backspace 2238.5,283.5,2301.5,346.5 #ff7a858a
+    icon delete-sweep 2295.38,265.08,2324.38,294.08 #ff7a858a
+    icon restore 2215.35,263.88,2244.35,292.88 #ff7a858a
   pressed
     +2 fill rect(2207.88,262.5,2332.13,367.5 r=10.5,10.5,10.5,10.5) #1f000000
 key symbols kind=function role=symbols a11y="符"
@@ -537,7 +537,7 @@ key lang kind=letter role=lang a11y="a11y_key_switch_language"
   normal
     shadow rect(1996.88,388.5,2121.13,496.13 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(1996.88,388.5,2121.13,493.5 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    icon language 2028.98,410.98,2089.02,471.02 #ff7a858a
+    icon language 2027.5,409.5,2090.5,472.5 #ff7a858a
   pressed
     +2 fill rect(1996.88,388.5,2121.13,493.5 r=10.5,10.5,10.5,10.5) #1f000000
 key enter kind=enter role=enter a11y="换行"
@@ -551,6 +551,6 @@ key enter kind=enter role=enter a11y="换行"
   normal
     shadow rect(2136.88,388.5,2332.13,496.13 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(2136.88,388.5,2332.13,493.5 r=10.5,10.5,10.5,10.5) #ff5cb5ab
-    icon enter 2204.48,410.98,2264.52,471.02 #ffffffff
+    icon enter 2203,409.5,2266,472.5 #ffffffff
   pressed
     +2 fill rect(2136.88,388.5,2332.13,493.5 r=10.5,10.5,10.5,10.5) #1f000000

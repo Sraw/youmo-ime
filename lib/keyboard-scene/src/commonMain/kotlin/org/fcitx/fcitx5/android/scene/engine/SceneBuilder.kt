@@ -68,7 +68,7 @@ class SceneBuilder(
 
     private fun over(values: Map<String, Value>): Map<String, Value> = over?.on(values, env.landscape, env.compact) ?: values
     private val paint = Paint(theme, env.density)
-    private val content = Content(env, measurer, icons, themedSign = Icons.SHORT_TEXT in theme.icons)
+    private val content = Content(env, measurer, icons, themed = theme.icons.keys)
     private val popups by lazy { PopupBuilder(theme, env, measurer, icons, cascade, paint) }
 
     /** Never throws: an engine fault is a problem too, so a bad imported file cannot take the keyboard down. */
@@ -135,7 +135,7 @@ class SceneBuilder(
             val k = keyed[i].second
             val cell = cells[i].cell
             val g = Faces.of(cell, styled[i].looks.getValue(styled[i].states), k.attrs.face ?: Face.Default, k.attrs.margin ?: true, env.flat && k.attrs.face != Face.Keep, env.density)
-            return fitted(content.of(k, cell, g.content, Looks(styled[i].parts.getValue(styled[i].states)), g, snap = false, short = short))
+            return fitted(content.of(k, cell, g.content, Looks(styled[i].parts.getValue(styled[i].states)), g, snap = false, short = short, states = styled[i].parts.values.map(::Looks)))
         }
         var loose = phases.section("loose") {
             cells = Place.rows(rows, layout.columns, layout.onSplit, env, board, Problems(), snap = false).getOr { return Parsed.Failed(it) }
@@ -368,7 +368,7 @@ class SceneBuilder(
     private fun prepare(placed: Placed, key: ExpandedKey, styled: Styled, geometry: Map<Set<KeyState>, FaceGeometry>, warnings: Problems, short: Map<Int, Int> = emptyMap()): Prepared {
         val looksNow = Looks(styled.parts.getValue(styled.states))
         val g = geometry.getValue(styled.states)
-        val drawn = fitted(content.of(key, placed.cell, g.content, looksNow, g, short = short), warnings)
+        val drawn = fitted(content.of(key, placed.cell, g.content, looksNow, g, short = short, states = styled.parts.values.map(::Looks)), warnings)
         return Prepared(placed, key, styled.states, styled.looks, styled.parts, geometry, drawn)
     }
 
@@ -501,7 +501,7 @@ class SceneBuilder(
         val parts = k.parts.getValue(states)
         val standIn = if (!parts(Part.Label).hidden) emptyList() else {
             val shown: (Part) -> TextLook = { part -> parts(part).let { if (part == Part.Label) it.shown() else it } }
-            content.of(k.key, k.placed.cell, g.content, Looks(shown), g).glyph?.let { paint.content(iconsFor(k, it, Looks(shown)), shown) }.orEmpty()
+            content.of(k.key, k.placed.cell, g.content, Looks(shown), g, states = k.parts.values.map(::Looks)).glyph?.let { paint.content(iconsFor(k, it, Looks(shown)), shown) }.orEmpty()
         }
         return Op.Sticker(file, g.content, standIn = standIn)
     }

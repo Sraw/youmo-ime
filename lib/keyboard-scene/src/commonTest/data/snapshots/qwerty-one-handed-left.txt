@@ -330,8 +330,8 @@ key x kind=letter a11y="x，："
     shadow rect(222.88,369.38,293.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(222.88,369.38,293.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
     text "x" 239.89,461.64 system 400 60.38 #ff37474f
-    icon content-cut 229.19,374.63,258.19,403.63 #ff7a858a
-    text "：" 256.79,398.78 system 700 28 #ff7a858a
+    icon content-cut 230.4,374.63,259.4,403.63 #ff7a858a
+    text "：" 255.58,398.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(222.88,369.38,293.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
 key c kind=letter a11y="c，\""
@@ -362,8 +362,8 @@ key v kind=letter a11y="v，？"
     shadow rect(394.88,369.38,466.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(394.88,369.38,466.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
     text "v" 412.39,461.64 system 400 60.38 #ff37474f
-    icon content-paste 401.39,374.63,430.39,403.63 #ff7a858a
-    text "？" 428.99,398.78 system 700 28 #ff7a858a
+    icon content-paste 403.2,374.63,432.2,403.63 #ff7a858a
+    text "？" 427.18,398.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(394.88,369.38,466.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
 key b kind=letter a11y="b，！"
