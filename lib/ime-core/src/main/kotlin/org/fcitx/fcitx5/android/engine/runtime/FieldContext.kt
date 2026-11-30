@@ -108,7 +108,7 @@ internal class FieldContext(
         if (settings.emoji) aside += EMOJI_DATA
         val chaizi = settings.chaizi && (im == PINYIN || im == SHUANGPIN)
         if (chaizi) aside += CHAIZI_DATA
-        // by what is built, not a mark: another scheme's tables may have pushed these out since
+        // queued, or built and not since pushed out by another scheme's tables
         val parts = (if (chaizi) partsKeys(im, settings) else emptyList()).filterNot { it in partsQueued || assets.keyedPartsBuilt(it.first, it.second) }
         partsQueued += parts
         if (im == PINYIN) aside += READINGS_ASIDE
