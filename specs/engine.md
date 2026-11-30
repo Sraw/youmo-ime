@@ -1134,7 +1134,10 @@ strokes, `*` and `'` while typing.
   then 调频 (`TableHabitOrder`, `orderByUse`, `[Stroke] OrderPolicy`, on by default) and a pin, both under
   `Code(Kinds.table("strokes"), pattern)`, the kind 笔画查字's blocks use; a pattern with `*` is never learned under.
 - **Words.** With a `'`, `StrokeWords.find`: the sentence model's words of 2–4 characters each of whose parts its
-  character's orders start (an empty last part: not typed yet). Bucketed by the characters' first strokes (775
+  character's orders start (an empty last part: not typed yet), likeliest by the `Score` given, asked once a word as
+  the buckets are made (kept in a `FloatArray` by id, 1.6 MB): `EngineAssets` scores a word the likelier of whole
+  and as split (`TextWords.logProb` with no text before), as the model mostly splits some (是不是 whole scores
+  −6.5). Bucketed by the characters' first strokes (775
   buckets; a character of several first strokes in each), each bucket likeliest first and merged; a first part fewer
   than `FEW_ENTRIES` (512) table entries start (a whole character typed) instead walks the words of each of its
   characters (`byFirst`: by length, first character, likeliest first). 40 000 words looked at most (`MAX_LOOKED`),
@@ -1144,8 +1147,12 @@ strokes, `*` and `'` while typing.
   function types box each call: about 10 MB allocated for the 390 000 words). The user's words come from a
   cache by length, a length sorted at its first use after `UserModel.changes` moves (a count alone doesn't move it, so
   the order may lag the counts), two at most ahead of the dictionary's (`OWN_FIRST`), the
-  rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. None: the first part's characters, a pick
-  committing that one and leaving the rest typed.
+  rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. Then, where the dictionary found
+  fewer than `MAX_FOUND` and no part is empty, words made of two (`composed`: at each split the first side's 8
+  likeliest, a character by `StrokeIndex.chars` or a word by `find`, each with the other side's 64), none the lists
+  above have, by `TextWords.logProb` after the text before, 10 at most (`COMPOSED_MAX`): what the dictionary has not
+  whole (能不能, of 能 and 不能). 调频 orders all these. Then the first part's characters (`charsFound`), a pick
+  committing that one and leaving the rest typed: alone where no word is found.
 - **After.** 联想 as a table's (`Predictions`). 逐字打出 2–4 characters offers the word as `TableWordOffers` does
   (`[Stroke] OfferWords`); not offered where a dictionary or user word already, or one the user blocked (saving would
   unblock it). Taken, nothing is recorded for it and `Engines.onEvent` saves it as a user word (`words.addNewWord`: true only

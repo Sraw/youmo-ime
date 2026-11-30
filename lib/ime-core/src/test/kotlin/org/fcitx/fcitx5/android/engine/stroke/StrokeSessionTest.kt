@@ -121,9 +121,9 @@ class StrokeSessionTest {
         val s = strokeSession()
         val shown = s.type("sz'sz")
         assertEquals("丨乛'丨乛", shown.preedit)
-        assertEquals(listOf("中国"), shown.candidates)
-        // an empty last part: any character
-        assertEquals(listOf("人口", "人心"), s.apply(Action.Reset).let { s.type("p'") }.candidates)
+        assertEquals("中国", shown.candidates[0])
+        // an empty last part: any character, nothing composed; the first part's characters after
+        assertEquals(listOf("人口", "人心", "人", "必"), s.apply(Action.Reset).let { s.type("p'") }.candidates)
         // a second split in a row adds nothing
         assertEquals("丿'", s.type("'").preedit)
         // nor one past the fourth character
@@ -132,14 +132,38 @@ class StrokeSessionTest {
     }
 
     @Test
-    fun `with no word the first part's characters go in alone, the rest still typed`() {
+    fun `with no word the sentence model's pairs lead, the first part's characters after go in alone`() {
         val s = strokeSession()
-        val shown = s.type("hh'h")
-        assertEquals("天", shown.candidates[0])
-        val picked = s.apply(Action.Select(0))
+        s.type("hh'h")
+        val all = s.candidates(0, 1000).map { it.text }
+        assertEquals("天一", all[0])
+        val at = all.indexOf("天")
+        assertTrue(all.subList(0, at).all { it.length == 2 })
+        val picked = s.apply(Action.Pick(at))
         assertEquals("天", picked.commit)
         assertEquals("一", picked.preedit)
         assertEquals("一", picked.candidates[0])
+    }
+
+    @Test
+    fun `words the dictionary has not whole come after its own, by the sentence model, then the first part's characters`() {
+        val s = strokeSession()
+        s.type("sz'sz")
+        val all = s.candidates(0, 1000).map { it.text }
+        assertEquals("中国", all[0])
+        val firstChar = all.indexOfFirst { it.length == 1 }
+        val composed = all.subList(1, firstChar)
+        assertTrue(composed.toString(), composed.isNotEmpty() && composed.all { it.length == 2 && it != "中国" })
+        assertEquals(composed.size, composed.toSet().size)
+        // likeliest first, as the text before has them: 中 is likelier than 口 and 国
+        assertEquals("中中", composed[0])
+        // the characters the first part starts, as typed alone; one picked leaves the rest typed
+        assertEquals(listOf("中", "国", "口", "日"), all.subList(firstChar, firstChar + 4))
+        val picked = s.apply(Action.Pick(firstChar))
+        assertEquals("中", picked.commit)
+        assertEquals("丨乛", picked.preedit)
+        // the rest by the text before: 国 after 中
+        assertEquals("国", picked.candidates[0])
     }
 
     @Test
