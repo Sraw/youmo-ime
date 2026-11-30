@@ -9,7 +9,7 @@ import tempfile
 import time
 import zipfile
 
-from uat import (PKG, Blocked, Fail, case, check, choose, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
+from uat import (PKG, Blocked, Fail, case, check, choose, ensure_ime, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
 
 
 def debuggable(d, what):
@@ -1823,7 +1823,7 @@ def st106(d):
     key_dialog(d, "j")
     dialog_text(d, "下滑", "xianzaizenmeyangle", "现在怎么样了")
     time.sleep(1.5)
-    note = dialog_note(d, "下滑", lambda t: "画不下" in t or "显示为" in t)
+    note = dialog_note(d, "下滑", lambda t: ("画不下" in t or "显示为" in t) and t != "显示为")
     d.shot("full", "j 的对话框：下滑段下说键上画成什么")
     dialog_ok(d)
     s = d.screen()
@@ -1841,7 +1841,7 @@ def st106(d):
     key_dialog(d, "j")
     dialog_text(d, "下滑", "hao", "好")
     time.sleep(1.5)
-    gone = dialog_note(d, "下滑", lambda t: "画不下" in t or "显示为" in t)
+    gone = dialog_note(d, "下滑", lambda t: ("画不下" in t or "显示为" in t) and t != "显示为")
     dialog_ok(d)
     check(note, "下滑段下没有说键上画成什么")
     check(page and page[0].split("：", 1)[-1] == note[0], f"页面键下面的说明 {page} 和对话框的 {note} 不同")
@@ -2095,6 +2095,8 @@ def st143(d):
     d.step("当作升级后第一次启动")
     out = d.sh(f"run-as {PKG} rm no_backup/theme-separator-added no_backup/theme-layouts-listed; am force-stop {PKG}")
     check("No such file" not in out, f"标记文件不在（第一次启动没写？）：{out.strip()[:120]}")
+    # a force-stop drops the current keyboard to the system's, and then the launcher opens the guide's two steps
+    ensure_ime(d)
     # 外观 → 布局 waits for the start's off-thread work, the input method's page does not, so it is opened after
     check(layout_card(d, "uat-shift060 · 旧 26 键"), "布局页没有「uat-shift060 · 旧 26 键」")
     gear(d, "拼音")
@@ -2176,6 +2178,8 @@ def st175(d):
     d.step("当作升级后第一次启动")
     out = d.sh(f"run-as {PKG} rm no_backup/theme-layouts-listed; am force-stop {PKG}")
     check("No such file" not in out, f"标记文件不在（第一次启动没写？）：{out.strip()[:120]}")
+    # a force-stop drops the current keyboard to the system's, and then the launcher opens the guide's two steps
+    ensure_ime(d)
     told = "主题「uat-mint」带的17 键已放进 外观 → 布局，拼音正在用"
     # the settings first: 外观 → 布局 waits for the start's off-thread work; a keyboard asked for at once waits on a restart
     d.step("布局页、拼音的键盘")
@@ -2190,6 +2194,7 @@ def st175(d):
     d.wait(lambda x: not unseen_notice(d), 15, what="提示说过")
     d.step("再启动不再提示")
     d.sh(f"am force-stop {PKG}")
+    ensure_ime(d)
     keyboard_back(d)
     time.sleep(2.0)
     check(not d.screen().find(contains=told, where="ime") and not unseen_notice(d), "再启动又提示了一次")
@@ -3204,7 +3209,7 @@ def st185(d):
 def st186(d):
     import_uat_names(d, use=False)
     tabs = slots_tabs(d)
-    check(len(tabs) == 9 and "UAT 键名" not in tabs, f"没用的布局却有卡片：{tabs}")
+    check(len(tabs) == 10 and "UAT 键名" not in tabs, f"没用的布局却有卡片：{tabs}")
     card = layout_card(d, "UAT 键名")
     check(card, f"列表里没有 UAT 键名：{d.screen().texts()[:30]}")
     d.tap(card.c, 1.0)
