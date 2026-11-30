@@ -457,9 +457,9 @@
 
 ### KB-89 [P2] 图标位置选「顶部」：键的上边中间
 - **前提**：B0-设置，上滑、下滑、两个图标位置都是默认。
-- **操作**：**按键 → 下滑图标位置** 选「顶部」，回测试页看 z 和退格；再把 **下滑图标位置** 选「底部」、**上滑图标位置** 选「顶部」，看 z、q 和退格；横屏再看一次；都改回默认。
-- **预期**：下滑图标位置「顶部」：z 的撤销图标在键的上边中间，「，」还在右上；退格的恢复在上边中间、清除在右上。上滑「顶部」、下滑「底部」：z 的「，」在上边中间、字母 z 位置不变（不像「底部」那样把字母往上挪），撤销在下边中间；q 的 1 在上边中间；退格的清除在上边中间、恢复在下边中间。横屏键太矮：顶部的改到右上、底部的改到右下：「，」在右上，撤销在右下；退格的清除在右上、恢复在右下。再把两项对调（上滑「底部」、下滑「顶部」），横屏看 z：撤销在右上、「，」在右下，按各自的边放（和退格的规则一样）。最后上滑改回右上、下滑仍是「顶部」，横屏看 z 和退格：撤销在左上（右上有「，」，顶部按右上、左上、右下、左下挑第一个空角），退格的清除在右上、恢复在左上。没有两个标记叠在一起。
-- **JVM**：`KeyMarksUatTest.theTopIsTheTopEdgesMiddle`（六行：下滑顶部、上滑顶部、一顶一底、横屏、横屏对调、横屏单独顶部）；`KeyMarkPositionSettingsTest.theTwoTogetherTheOthersPlaceGreyedOut`（选项列表有「顶部」）；画法见 `KeyMarksTopTest.aSymbolAtTheTopIsTheTopEdgesMiddleTheLabelWhereItWas`、`KeyMarksTopTest.aTextAtTheTopIsKeptBetweenTheCornersOnItsEdge`（顶部的文字不碰右上的小字）、`KeyMarksTest.theTopIsTheTopEdgesMiddleForEitherWay`（含矮键上一顶一底：字母键和功能键一样各按自己的边放）。
+- **操作**：**按键 → 下滑图标位置** 选「顶部」，回测试页看 z 和退格；再把 **下滑图标位置** 选「底部」、**上滑图标位置** 选「顶部」，看 z、q 和退格；键盘高度选矮，在数字框里看数字键盘的退格；横屏再看一次；都改回默认。
+- **预期**：下滑图标位置「顶部」：z 的撤销图标在键的上边中间，「，」还在右上；退格的恢复在上边中间、清除在右上。上滑「顶部」、下滑「底部」：z 的「，」在上边中间、字母 z 位置不变（不像「底部」那样把字母往上挪），撤销在下边中间；q 的 1 在上边中间；退格的清除在上边中间、恢复在下边中间。键盘高度矮时数字键盘的退格图标不被挤到一边，左右仍在键的中间（上下放不下时不画恢复，清除照画，图标往下让一点）。横屏键太矮：顶部的改到右上、底部的改到右下：「，」在右上，撤销在右下；退格的清除在右上、恢复在右下。再把两项对调（上滑「底部」、下滑「顶部」），横屏看 z：撤销在右上、「，」在右下，按各自的边放（和退格的规则一样）。最后上滑改回右上、下滑仍是「顶部」，横屏看 z 和退格：撤销在左上（右上有「，」，顶部按右上、左上、右下、左下挑第一个空角），退格的清除在右上、恢复在左上。没有两个标记叠在一起。
+- **JVM**：`KeyMarksUatTest.theTopIsTheTopEdgesMiddle`（六行：下滑顶部、上滑顶部、一顶一底、横屏、横屏对调、横屏单独顶部）；`KeyMarkPositionSettingsTest.theTwoTogetherTheOthersPlaceGreyedOut`（选项列表有「顶部」）；keyboard-scene `BackspaceMarksTest.backspacesIconStaysWhereItIsBetweenMarksOnOppositeSides`（各键盘、各形态、矮的数字键盘：标记在上下或对角两边时退格图标不挪）；画法见 `KeyMarksTopTest.aSymbolAtTheTopIsTheTopEdgesMiddleTheLabelWhereItWas`、`KeyMarksTopTest.aTextAtTheTopIsKeptBetweenTheCornersOnItsEdge`（顶部的文字不碰右上的小字）、`KeyMarksTest.theTopIsTheTopEdgesMiddleForEitherWay`（含矮键上一顶一底：字母键和功能键一样各按自己的边放）。
 
 ### KB-67 [P1] 什么设置下键上的字、小字、快捷键图标都不叠在一起
 - **前提**：任意。
