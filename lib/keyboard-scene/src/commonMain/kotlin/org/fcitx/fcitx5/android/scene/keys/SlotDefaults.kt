@@ -43,7 +43,7 @@ object SlotDefaults {
     /** The command a character key's letters stand for, on the way its first is not. */
     fun command(id: KeyId): String? = when (id.form) {
         "full", "luan17", "g14", "g18", "zyfull" -> ofLetters(id.key)
-        "t9" -> id.key.singleOrNull()?.let(KeyboardVariant.STANDARD_NINE::get)?.let(::ofLetters)
+        "t9", "stroke" -> id.key.singleOrNull()?.let(KeyboardVariant.STANDARD_NINE::get)?.let(::ofLetters)
         // 注音九键's keys are no letters, the number pad's digits none either
         else -> null
     }

@@ -611,6 +611,38 @@ num/0	number	default	-	-	-	-
 num/0	number	zh	-	-	-	-
 fn/return	number	default	-	-	-	-
 fn/return	number	zh	-	-	-	-
+stroke/1	stroke	default	1# | ^ : ; ~ . - @ \ "	1#	s:1	-
+stroke/1	stroke	zh	1# | …… ： ； ～ 。 - @ 、 “	1#	s:1	-
+stroke/2	stroke	default	A B C 2# a b c | @ ! "	2#	s:2	i:content-copy
+stroke/2	stroke	zh	A B C 2# a b c | @ ！ “	2#	s:2	i:content-copy
+stroke/3	stroke	default	D E F 3# d e f | + -	3#	s:3	-
+stroke/3	stroke	zh	D E F 3# d e f | + -	3#	s:3	-
+fn/backspace	stroke	default	-	-	i:delete-sweep	i:restore
+fn/backspace	stroke	zh	-	-	i:delete-sweep	i:restore
+stroke/4	stroke	default	G H I 4# g h i | = /	4#	s:4	-
+stroke/4	stroke	zh	G H I 4# g h i | = /	4#	s:4	-
+stroke/5	stroke	default	J K L 5# j k l | # ( )	5#	s:5	-
+stroke/5	stroke	zh	J K L 5# j k l | # （ ）	5#	s:5	-
+stroke/6	stroke	default	M N O 6# m n o | \ ~	6#	s:6	-
+stroke/6	stroke	zh	M N O 6# m n o | 、 ～	6#	s:6	-
+fn/retype	stroke	default	-	-	-	-
+fn/retype	stroke	zh	-	-	-	-
+stroke/7	stroke	default	P Q R S 7# p q r s | *	7#	s:7	-
+stroke/7	stroke	zh	P Q R S 7# p q r s | *	7#	s:7	-
+stroke/8	stroke	default	T U V 8# t u v | ?	8#	s:8	i:content-paste
+stroke/8	stroke	zh	T U V 8# t u v | ？	8#	s:8	i:content-paste
+stroke/9	stroke	default	W X Y Z 9# w x y z | : '	9#	s:9	i:undo
+stroke/9	stroke	zh	W X Y Z 9# w x y z | ： ‘	9#	s:9	i:undo
+fn/symbols	stroke	default	-	-	-	-
+fn/symbols	stroke	zh	-	-	-	-
+fn/numbers	stroke	default	-	-	-	-
+fn/numbers	stroke	zh	-	-	-	-
+fn/space	stroke	default	-	-	i:cursor-move	-
+fn/space	stroke	zh	-	-	i:cursor-move	-
+fn/lang	stroke	default	-	-	-	-
+fn/lang	stroke	zh	-	-	-	-
+fn/return	stroke	default	-	-	-	-
+fn/return	stroke	zh	-	-	-	-
 fn/numbers	symbols	default	-	-	-	-
 fn/numbers	symbols	zh	-	-	-	-
 fn/space	symbols	default	-	-	i:cursor-move	-

@@ -359,6 +359,22 @@ class SettingsIndexTest {
         assertEquals(listOf(ctx.getString(R.string.search_is_command), ctx.getString(R.string.search_also_called, "笔画")), notes(SettingsIndex.STROKES, emptySet(), "笔画"))
     }
 
+    // 笔画's tab on 按键字符和快捷键 is found, and said 未添加 while 笔画 is not
+    @Test
+    @Uat("TBL-69")
+    @Config(qualifiers = "zh-rCN")
+    fun strokesKeysTabIsFoundAndSaidNotAddedWhileItIsNot() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val all = SettingsIndex.build(ctx)
+        val tab = all.single { it.id == "view:keys/board/layout:stroke" }
+        assertEquals("笔画", tab.title)
+        assertEquals(SettingsRoute.PopupOverrides, tab.target.route)
+        fun notes(added: Set<String>?) = SettingsSearchFragment.notes(ctx, SettingsSearch.Found(tab, null), added)
+        assertEquals(listOf("未添加"), notes(setOf(InputMethodCatalog.PINYIN)))
+        assertEquals(emptyList<String>(), notes(setOf(InputMethodCatalog.STROKE)))
+        assertEquals(emptyList<String>(), notes(null))
+    }
+
     @Test
     fun everyCommandIsFoundOnThePageOfTheKeysSwipes() {
         val commands = SettingsIndex.build(context()).filter { it.kind == Kind.COMMAND }
