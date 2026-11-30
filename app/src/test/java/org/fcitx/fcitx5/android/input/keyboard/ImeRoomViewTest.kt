@@ -4,7 +4,6 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
-import android.view.View
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -64,21 +63,24 @@ class ImeRoomViewTest {
     }
 
     @Test
-    fun theFirstFrameLeavesTheAppNoLessThanTheLast() {
-        // the first frame is worked out in the room predicted (ImeRoom): it errs to the app's side, so no short-then-tall
+    @Uat("LS-55")
+    @Config(qualifiers = "w851dp-h340dp-land-440dpi")
+    fun aNewViewsFirstFrameIsItsLast() {
+        // the window here has no status bar, the guess (ImeRoom) leaves one out, as under a full-screen app: keys grown a
+        // frame after the window showed covered a field placed by the keyboard's first height (Bilibili's 弹幕 bar)
+        val s = KeyboardArea.screen(RuntimeEnvironment.getApplication())
+        assertTrue("the guess is short of the window", KeyboardArea.predictedRoom(s) < s.realHeightPx)
         prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercentLandscape, 60)
         KeyboardHarness().use { h ->
             h.start()
-            val dm = RuntimeEnvironment.getApplication().resources.displayMetrics
-            h.inputView.measure(
-                View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.EXACTLY),
-            )
-            h.inputView.layout(0, 0, dm.widthPixels, dm.heightPixels)
-            val first = h.box(h.keyboard).top - h.box(h.inputView).top
+            val settled = h.box(h.board).height()
+            // made anew, as the first show makes it, and laid out by the window
+            prefs.set(AppPrefs.getInstance().advanced.disableAnimation, true)
+            val heights = mutableListOf<Int>()
+            h.board.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> heights += v.height }
             h.idle()
-            val last = h.shownUnder(dp(48))
-            assertTrue("first $first px, last ${last.app} px", first >= last.app - 2)
+            h.idle()
+            assertEquals(listOf(settled), heights.distinct())
         }
     }
 

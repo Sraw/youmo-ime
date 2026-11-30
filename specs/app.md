@@ -448,16 +448,18 @@ side is 600 dp or more (`Screen.shortSideDp`, the display's own, not the window'
 The theme's landscape `height` is such a level (the user's Q8). `KeyboardHeightCap` keeps the app 120 dp of the room
 over the docked keyboard (its bar, an embedded code row, the bottom padding and a docked handle counted), the keys
 giving way, but never under 36 dp a row of the layout's own rows (`KeyboardWindow.rowUnits`: 注音's five), which wins
-over the 120 (the user's Q2). The room is `InputView`'s own height less the bar it keeps under the keyboard once laid
-out, and before that (the first frame of a turn, the settings' previews) `ImeRoom.available` of the display's height,
+over the 120 (the user's Q2). The room is `InputView`'s own height less the bar it keeps under the keyboard, from the exact height it is measured to
+(`DockedRoom.measure`, in `InputView.onMeasure`, so a new view's first frame is its last: a full-screen app hides the
+status bar the guess leaves out, and keys grown a frame after the window showed covered a field the app placed by the
+keyboard's first height, Bilibili's 弹幕 bar), and before any (the settings' previews) `ImeRoom.available` of the display's height,
 its status bar and the input method's navigation bar (`navbarFrameHeight`: 48 dp under gestures), which errs to the
 app's side. From API 30 two rules lift that guess: with gestures a bar the window manager measures counts as shown,
 whatever config_showNavigationBar says (the emulator's false), and is the frame's height, not apps' thinner strip
 (`KeyboardArea.guessOf`); and the way held now, the guess is never under the bar `maximumWindowMetrics` measures at
 the bottom (`KeyboardArea.navBelow`: a display landscape at rest keeps it there turned). A large screen's taskbar then
 guesses 8 dp over what the input method keeps (apps' 56 dp against its 48), left so: it errs to the app's side and the
-height cap is far from binding there. `DockedRoom` (a layout that changed the view's height, `onApplyWindowInsets`) works the keys out again
-after the layout (`post`) where the room moved by more than a dp. The display's numbers are asked of the window manager once a configuration
+height cap is far from binding there. `DockedRoom` works the keys out again where the room moved by more than a dp: in the measure, or after a layout
+that changed the view's height or `onApplyWindowInsets` (`post`). The display's numbers are asked of the window manager once a configuration
 (`KeyboardArea.display`). Floating takes no room of the app's and keeps 0.6.0's size (`KeyboardArea.floatingBase`, the
 percent of the screen either way held) till the user resizes it (`KeyboardArea.floatingSize`).
 
