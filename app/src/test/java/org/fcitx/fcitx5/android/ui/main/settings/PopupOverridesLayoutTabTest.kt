@@ -246,6 +246,12 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         st.recreate()
         clickName(name)
         for (label in listOf("一", "丨", "丿", "丶", "乛", "*", "、", "，", "。", "0")) keyCalled(label)
+        // each row in the keyboard's columns, not centred alone: 、 under 一, 。 under 丿, the 0 in the column right of them
+        fun left(label: String) = IntArray(2).also { keyCalled(label).getLocationOnScreen(it) }[0].toFloat()
+        fun right(label: String) = left(label) + keyCalled(label).width
+        assertEquals(left("一"), left("、"), 1f)
+        assertEquals(right("丿"), right("。"), 1f)
+        assertTrue("${left("0")} ${right("丿")}", left("0") > right("丿"))
         val d = dialogOf("丨")
         val items = KeyboardHarness.all(d.window!!.decorView).mapNotNull { it.contentDescription?.toString() }.toList()
         assertTrue(items.toString(), listOf("A", "2", "a", "c").all { it in items })
