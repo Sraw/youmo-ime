@@ -834,7 +834,10 @@ setting either: it reads the codes.
   read as `NineKeyLetters.CHAIZI` in the input, a marker no letter, tap or bar pick can be, shown and committed as `U`; the keys
   after it looked up in `KeyedParts` (a tapped-again letter and a bar-taken syllable keep the spellings with them there),
   the preedit `U` and the first character's full-pinyin syllables (`KeyedParts.spelling`); a U while typing ends the input
-  and goes in after it, a space or digit right after U goes in with it (`U17`); nothing after U is learned. The bar and the nine keys' column show each offered one as the code shows
+  and goes in after it, a space or digit right after U goes in with it (`U17`); Enter commits `U` and the keys as read
+  without the parts (`Read.restShown` from the preedit with no aside first); after U only a dictionary word is learned (U盘,
+  as after 双拼's U), the marker's place filed as the keyboard's u key, so no record holds the marker; the marker sent as a
+  plain character (a user's list item) is the app's (`Keyboard.onEvent`), never 拆字. The bar and the nine keys' column show each offered one as the code shows
   it taken (`KeyedSegmenter.keysOffered`: a syllable `keysShown`'s code, an initial its taught key; 自然码 sha `ua`, sh `u`),
   `Snapshot.syllablesSaid` the pinyin for TalkBack (`SyllableStrip`, `ScrollColumn`'s `said`); a pick goes by index, as ever.
 - **Learning.** Kind `spk:<scheme>:<tag>` (`Kinds.shuangpinKeys`, the scheme as

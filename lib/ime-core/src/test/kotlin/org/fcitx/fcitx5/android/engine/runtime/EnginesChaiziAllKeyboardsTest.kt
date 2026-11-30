@@ -158,7 +158,7 @@ class EnginesChaiziAllKeyboardsTest : EnginesFixture() {
     }
 
     @Test
-    fun nothingTypedAfterUIsLearnedAndABlockedCharacterIsNotOffered() {
+    fun noSplitOutCharacterNorFallbackIsLearnedAndABlockedCharacterIsNotOffered() {
         for (b in boards) {
             val root = MemoryFiles()
             Engines(::load, root, warmUps = inPlace).use { e ->
