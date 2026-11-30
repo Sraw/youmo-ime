@@ -41,6 +41,16 @@ class KeyedPartsTest {
         assertEquals(listOf("甲", "乙", "拟"), parts.of(keys(nine, "mimi")))
     }
 
+    // 双拼's ways of typing a spelling are kept to sixteen: the spellings with more counted, so the eval can say how many
+    @Test
+    fun spellingsWithMoreShuangpinWaysThanKeptAreCounted() {
+        // 自然码's ai is three codes: 27 ways for three of it
+        val parts = KeyedParts.of(chaizi("aiaiai" to listOf("甲"), "niuniu" to listOf("乙")), NineKeyLetters.G18, ShuangpinScheme.ZIRANMA)
+        assertEquals(1, parts.truncated)
+        assertEquals(listOf("甲"), parts.of(sp(ShuangpinScheme.ZIRANMA, NineKeyLetters.G18, "ai", "ai", "ai")))
+        assertTrue(parts.bytes > 0)
+    }
+
     @Test
     fun theWeightOrdersCharactersOtherwiseAlike() {
         val table = chaizi("mimi" to listOf("甲"), "nini" to listOf("乙"))
