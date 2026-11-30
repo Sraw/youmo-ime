@@ -603,6 +603,11 @@ class VoiceListener(
         val gain = VoiceGain(VoiceEngine.SAMPLE_RATE)
         val end = VoiceCaptureEnd(VoiceEngine.SAMPLE_RATE, bufferFrames)
         val onset = VoiceOnset(VoiceEngine.SAMPLE_RATE)
+        private val highPass = VoiceHighPass(VoiceEngine.SAMPLE_RATE)
+
+        // into [window] unless a short read: VoiceOdds takes the read's length by its size
+        fun highPassed(samples: FloatArray, window: FloatArray): FloatArray =
+            (if (samples.size == window.size) window else FloatArray(samples.size)).also { highPass.filter(samples, it) }
         private var vadWindows = 0
         private var vadNs = 0L
         private var vadMostNs = 0L
@@ -663,6 +668,8 @@ class VoiceListener(
 
     private suspend fun listen(record: AudioRecord, opening: Opening, vad: Vad?) {
         val buffer = FloatArray(VoiceEngine.WINDOW)
+        // silero's copy, high-passed; the recognizer keeps the gained samples as they are
+        val heard = FloatArray(VoiceEngine.WINDOW)
         val shorts = if (record.audioFormat == AudioFormat.ENCODING_PCM_16BIT) ShortArray(VoiceEngine.WINDOW) else null
         val timestamp = AudioTimestamp()
         // the device UAT's clips in place of the microphone (VoiceClipMic); none in a release
@@ -699,10 +706,11 @@ class VoiceListener(
                 }
                 val samples = buffer.copyOf(n)
                 opening.gain.apply(samples)
+                val forVad = opening.highPassed(samples, heard)
                 val speech = detector?.let {
                     @Suppress("TooGenericExceptionCaught")
                     try {
-                        speech(it, samples, opening)
+                        speech(it, forVad, opening)
                     } catch (e: Exception) {
                         Timber.w(e, "voice vad")
                         detector = null
@@ -710,7 +718,7 @@ class VoiceListener(
                     }
                 }
                 quiet.window(buffer, n, speech)
-                audio.trySend(Window(samples, odds.next(samples)))
+                audio.trySend(Window(samples, odds.next(forVad)))
                 if (++windows % LEVEL_EVERY == 0) {
                     val level = rms(samples)
                     tell { level(level) }

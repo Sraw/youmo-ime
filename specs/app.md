@@ -2405,7 +2405,7 @@ resets it and ends the engine's window.
 With the `fun` voice pack, `VoiceEngine.Models.Fun` holds one `FunAsr` (3 threads, on the fastest cores by
 `cpuinfo_max_freq` through `FunCores.pick`; both weights repacked), let go on `TRIM_MEMORY_RUNNING_LOW` or `_RUNNING_CRITICAL`, or from
 `TRIM_MEMORY_BACKGROUND` up (`VoiceEngine.trimLetsGo`; `onLowMemory` too), when no talk holds it. `VoiceListener.funAsr` runs a talk as ime-core's `FunTalk`: the capture thread sends each window with silero's odds
-(a second instance of the APK's v5, `VoiceEngine.takeOddsVad`, through ime-core's `VoiceOdds`: each window with the 64
+(a second instance of the APK's v5, `VoiceEngine.takeOddsVad`, on the high-passed copy (`VoiceHighPass`, **Quiet**), through ime-core's `VoiceOdds`: each window with the 64
 samples before it, zeros before the first, `VoiceOddsInput`, as silero's own wrapper feeds v5 and noise-eval's `Silero5`
 measured the thresholds with; `Vad.compute` passes v5 only what it is given (sherpa's detector, the base voice's, scores
 its own contiguous 576 samples, the 64 extra after the window); given the window alone, v5's odds on speech fell from 0.98
@@ -2569,7 +2569,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   zeroes) as a short English phrase, 「I'm sorry.」 in 118 of 126 such results measured (a OnePlus 6T at
   −66 dBFS typed 「I'm sory」, 2026-11-06; an emulator's silent microphone 「H」「I'm」), and a louder
   noise as anything (「哈哈」「现在」). A segment is typed if silero VAD heard speech in one of its
-  windows at least (v5 in the APK, `vad/silero_vad_v5.onnx`, threshold 0.3, on the gained samples, its
+  windows at least (v5 in the APK, `vad/silero_vad_v5.onnx`, threshold 0.3, on the gained samples high-passed, below, its
   flag `isSpeechDetected` read each window: 0.16 s of speech, 6 windows, before it says so (`VoiceQuiet.MIN_SPEECH_S`;
   sherpa's 0.25 left a crisp 「好」「对」 of 0.15 to 0.3 s unvoiced, below); its segments unused);
   a short Latin one (12 letters or fewer, no Chinese) only if its windows are loud as well (3rd
@@ -2608,8 +2608,39 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   38 at 0.25 s, 41 at 0.2, 48 at 0.18, 59 at 0.16 (sneeze 15, throat 14, breathing 14, cough 6, door-knock
   3; 21 of them a short Latin phrase) and 68 at 0.1; 0.6.3, typing all Chinese, at least 74. 0.16 s is the
   most of these that keeps the 552 (0.13 s measured as 0.16: both 6 windows). `quiet_eval.py` runs the set;
-  VoiceQuietTest's `cough-fsd` is dropped at any, `sneeze-fsd` typed at 0.1 s and dropped at 0.16. The enhanced voice's cutter (0.256 s at 0.3) began a block on 396 of the
+  VoiceQuietTest's `cough-fsd` is dropped at any, `sneeze-fsd` typed at 0.1 s and dropped at 0.16 (before the high-pass;
+  with it, typed: below). The enhanced voice's cutter (0.256 s at 0.3) began a block on 396 of the
   558 (v4 at 0.5, before 0.7.0: 378); the rest only at a release while they still sound.
+
+  Both silero instances get a copy of the gained window through ime-core's `VoiceHighPass` (2nd-order Butterworth at
+  150 Hz, scipy's `butter`/`sosfilt` coefficient for coefficient, its state kept across a talk's reads, one per opening,
+  no allocation for a whole window); the recognizer, `VoiceQuiet`'s levels, the onset and the level meter keep the
+  capture as it is. A car's cabin (DEMAND TCAR, most of its energy under 50 Hz; `VOICE_RECOGNITION` is raw) 20–25 dB over
+  the speech held v5's odds under 0.3 although both recognizers wrote the words: the base voice dropped them as
+  unvoiced and loud, the enhanced one cut no block. The levels stay raw on purpose: the rumble is what the recognizer
+  hears too, and loud with no voiced window is still the noise rule's case (the eval below measured it so). Measured
+  with `noise-eval`'s replicas (`sets_run.py`, 60 sentences a set; the flags from sherpa's own detector as the app
+  reads them, 576 contiguous samples a window, the cuts from `VoiceOdds`'s context odds; CER % / sentences with
+  nothing typed; noise: talks typed, of 28 noiseonly + 318 FSD50K at their level and 30 dB down + 16 rooms):
+
+  | set | base, no filter | base, 150 Hz | enhanced, no filter | enhanced, 150 Hz | enhanced, whole talk |
+  |---|---|---|---|---|---|
+  | clean | 4.12 / 0 | 4.12 / 0 | 3.78 / 0 | 3.78 / 0 | 3.89 / 0 |
+  | soft, 40 dB down | 3.89 / 0 | 3.89 / 0 | 3.21 / 0 | 3.44 / 0 | 3.89 / 0 |
+  | tap water 0 dB | 20.05 / 1 | 18.10 / 0 | 15.69 / 1 | 14.32 / 0 | 13.97 / 0 |
+  | pink 0 dB | 14.78 / 0 | 14.78 / 0 | 8.71 / 0 | 9.62 / 0 | 9.62 / 0 |
+  | car, speech band −15 dB | 4.93 / 0 | 4.93 / 0 | 3.55 / 0 | 3.32 / 0 | 3.67 / 0 |
+  | TCAR −20 dB | 6.64 / 1 | 5.27 / 0 | 13.75 / 1 | 5.38 / 0 | 4.58 / 0 |
+  | TCAR −25 dB | 37.34 / 22 | 7.79 / 0 | 52.35 / 23 | 9.74 / 0 | 6.19 / 0 |
+  | noise typed (354) | 18 | 18 | 31 | 30 | 285 |
+
+  0.6.3 (v4, its rule for short Latin only) typed TCAR −25 dB at 7.79 / 0 and 64 noises. Phase matters near the
+  edge: VoiceQuietTest's `car-speech` mixed at another offset of the same cabin stays unvoiced filtered too; at the
+  set's offsets all 60 had voiced windows. 100 Hz lost one (base TCAR −25 dB 9.16 / 1 against 7.79 / 0, an earlier
+  replica that took the context odds for the flags). The FSD50K sneeze
+  of VoiceQuietTest (`sneeze-fsd`, 「来。」) is voiced once filtered and typed; over the 354 the leaks moved, not grew
+  (base: 2 new, 2 gone; enhanced: 3 new, 4 gone). `cut_golden.py` keeps the cuts' odds of `car-speech` and `car-only`
+  for FunCutterTest.
   The rows below are 0.6's, on v4 at 0.2.
   The VAD is
   taken after `startRecording()` (the record's 2 s buffer holds the first words meanwhile), a spare
