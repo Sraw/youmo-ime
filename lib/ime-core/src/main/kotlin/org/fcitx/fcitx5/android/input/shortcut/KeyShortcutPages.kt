@@ -126,7 +126,7 @@ object KeyShortcutPages {
         return if (group && !app.equals(labelOf(a), ignoreCase = true)) labelOf(a) else app
     }
 
-    // a group's letters, its label (a binding's argument; a label's first line, 乱序17's HP over its finals), else its name
+    // a group's letters, its label (a binding's argument; a label's first line, a pack's 乱序17 HP over its finals), else its name
     private fun labelOf(a: KeyAttrs): String {
         val shown = when (val l = a.label) {
             is Text.Literal -> l.text.substringBefore('\n')

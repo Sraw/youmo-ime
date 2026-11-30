@@ -65,14 +65,17 @@ class KeyShortcutPagesTest {
         assertEquals("WE", page.rows[0].single { it.name == "g18/we" }.label)
     }
 
-    // 乱序17's own keys, each by its label's first line: without it the tab read HP, a ia ua
+    // 乱序17's own keys by their initials; a pack's with its finals under them by the label's first line, not HP, a ia ua
     @Test
     fun luan17sTabIsItsOwnKeysByTheirInitials() {
-        val layout = LayoutReader.layout(SceneData.read("luan17.xml")).let { it as? Parsed.Ok ?: error(it.toString()) }.value
+        val text = SceneData.read("luan17.xml")
         val bottom = (LayoutReader.fragment(SceneData.read("grouped-bottom.xml")) as Parsed.Ok).value
-        val page = KeyShortcutPages.of("luan17", "乱序17", layout, mapOf("grouped-bottom" to bottom))
-        assertEquals(listOf("HP", "Sh", "Zh", "B", "X", "MS"), page.rows[0].map { it.label })
-        assertEquals("hszbxmldywjncqgft".map { "luan17/$it" }, page.names)
+        for (source in listOf(text, text.replace("label=\"HP\"", "label=\"HP&#10;a ia ua\""))) {
+            val layout = LayoutReader.layout(source).let { it as? Parsed.Ok ?: error(it.toString()) }.value
+            val page = KeyShortcutPages.of("luan17", "乱序17", layout, mapOf("grouped-bottom" to bottom))
+            assertEquals(listOf("HP", "Sh", "Zh", "B", "X", "MS"), page.rows[0].map { it.label })
+            assertEquals("hszbxmldywjncqgft".map { "luan17/$it" }, page.names)
+        }
     }
 
     @Test

@@ -305,7 +305,7 @@ LUAN17_ROWS = ["h s z b x m", "l d y w j n", "c q g f t"]
 
 @case("SP-76", base="B0-双拼", mutates=True)
 def sp76(d):
-    # 下滑 set on 乱序17's own q and x: their marks beside the two lines, none over them
+    # 下滑 set on 乱序17's own q and x: their marks beside the initials, none over them
     st = script("14-settings")
     luan17(d)
     for k in ("Q", "X"):
@@ -326,10 +326,10 @@ def sp76(d):
     d.open_page("text")
     d.switch_im("双拼")
     kb = d.need_keyboard()
-    d.shot("kb", "乱序17 的 17 键键盘：HP Sh Zh B X MS / L D Y WZ JK NR / Ch Q G CF T ⌫，键上两行字；"
-           "Q、X 的下滑角标不压在两行字上")
+    d.shot("kb", "乱序17 的 17 键键盘：HP Sh Zh B X MS / L D Y WZ JK NR / Ch Q G CF T ⌫，键上只有声母；"
+           "Q、X 的下滑角标不压在键面字上")
     faces = {n.key: [m.text for m in n.walk() if m.text] for n in kb.walk() if n.clickable and n.key}
-    want = {"h": "HP\na ia ua", "q": "Q\n零 ian uang", "x": "X\no uai uan ü", "d": "D\nu"}
+    want = {"h": "HP", "q": "Q", "x": "X", "d": "D"}
     got = {k: (faces.get(k) or [""])[0] for k in want}
     rows = [[faces.get(k) is not None for k in r.split()] for r in LUAN17_ROWS]
     ys = {n.key: n.c for n in kb.walk() if n.clickable and n.key}
