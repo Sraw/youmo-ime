@@ -15,7 +15,7 @@ import org.fcitx.fcitx5.android.databinding.FragmentGuidePageBinding
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
 
-/** The welcome page, or a feature page: its picture at most [IMAGE_SHARE] of the window, its words scrolled where they do not fit. */
+/** The welcome page (no picture), or a feature page: its picture at most [IMAGE_SHARE] of the window, its words scrolled where they do not fit. */
 class GuidePageFragment : Fragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -23,16 +23,14 @@ class GuidePageFragment : Fragment() {
         val ctx = requireContext()
         val page = requireArguments().getString(PAGE)?.let(IntroPages::page)
         if (page == null) {
-            binding.pageImage.setImageResource(R.mipmap.app_icon)
-            binding.pageImage.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            binding.pageTitle.text = getString(R.string.guide_welcome_title, getString(R.string.app_name))
+            binding.pageImage.visibility = View.GONE
+            binding.heading.titleText.text = getString(R.string.guide_welcome_title, getString(R.string.app_name))
             binding.pageBody.setText(R.string.guide_welcome_body)
-            binding.pageImage.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             return binding.root
         }
         binding.pageImage.setImageResource(page.drawable)
         binding.pageImage.contentDescription = getString(page.alt)
-        binding.pageTitle.setText(page.title)
+        binding.heading.titleText.setText(page.title)
         binding.pageBody.setText(page.body)
         val config = ctx.resources.configuration
         val density = ctx.resources.displayMetrics.density

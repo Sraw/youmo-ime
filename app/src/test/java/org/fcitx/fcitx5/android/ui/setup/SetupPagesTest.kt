@@ -123,6 +123,23 @@ class SetupPagesTest {
         assertTrue(select.texts().any { it.id == R.id.title_text && it.text.toString() == select.getString(R.string.guide_select_title) })
     }
 
+    /** One heading on every page: the app's icon small, the title beside it. */
+    @Test
+    @Uat("GD-01")
+    fun everyPagesHeadingIsTheIconAndTheTitle() {
+        TestShelves.use(text = true, voice = false)
+        val ids = listOf(GuidePolicy.WELCOME, GuidePolicy.ENABLE, GuidePolicy.SELECT, GuidePolicy.PACK, GuidePolicy.IMS) +
+            (GuidePolicy.FEATURE + IntroPages.GUIDE.first())
+        for (id in ids) {
+            val a = open(id)
+            val title = a.texts().firstOrNull { it.id == R.id.title_text && it.text.toString() == a.titleOf(id) }
+            requireNotNull(title) { "no heading on $id" }
+            val icon = (title.parent as View).findViewById<View>(R.id.app_icon)
+            assertTrue(id, icon.isShown && icon.height <= a.resources.displayMetrics.density * 40)
+            assertTrue(id, title.isAccessibilityHeading)
+        }
+    }
+
     /** What the status line says (已导入文字包 v1) is not said again, nor the note for one without it. */
     @Test
     @Uat("GD-09")

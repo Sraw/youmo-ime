@@ -1643,8 +1643,8 @@ What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本
   `GuideFeature.availableTo` against the input methods ticked (the guide) or enabled (the intros); at most `GuidePolicy.CAP` show.
 - **No version parsing**: the order of `INTROS` is the order; `intro_seen` holds the last version seen, one this build does
   not list (a downgrade, a newer backup) counts as all seen. A test build that showed 0.7.0's intros keeps the release from showing them again.
-- **One look for every page**: from the top, left-aligned, 24 dp in; the two system steps (`SetupFragment`, `fragment_setup.xml`)
-  put the app's icon small beside their heading. The text-pack page says the pack in use once: its status line, the import
+- **One look for every page**: left-aligned, 24 dp in, every heading the same row (`guide_heading.xml`: the app's icon at
+  36 dp beside the title), the welcome and the system steps from the top, a feature page's under its picture. The text-pack page says the pack in use once: its status line, the import
   results without the one that only repeats it, and the 「不导入的话…」 note only while the pack is not usable (ime-core `GuidePackPage`).
   Each listed input method has its own line (`ImPicksFragment.DESCRIPTIONS`).
 - **The input method page** reads the engine each time it is entered (a restore or the system's settings may have changed

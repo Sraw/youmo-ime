@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
+import org.fcitx.fcitx5.android.databinding.GuideHeadingBinding
 import org.fcitx.fcitx5.android.guide.GuidePackPage
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
@@ -58,10 +59,7 @@ class PackPageFragment : Fragment() {
             textSize = size
             setPadding(0, ctx.dp(8), 0, ctx.dp(8))
         }
-        val title = text(22f).apply {
-            setText(R.string.guide_pack_title)
-            isAccessibilityHeading = true
-        }
+        val title = GuideHeadingBinding.inflate(inflater).apply { titleText.setText(R.string.guide_pack_title) }.root
         val body = text().apply { text = getString(R.string.guide_pack_body, getString(R.string.pack_text_use)) }
         status = text(18f).apply {
             setTextColor(primary())

@@ -28,15 +28,11 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="8dp"
-            android:paddingTop="16dp">
+            android:paddingTop="8dp">
 
-            <TextView
-                android:id="@+id/page_title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:accessibilityHeading="true"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                tools:text="拆字" />
+            <include
+                android:id="@+id/heading"
+                layout="@layout/guide_heading" />
 
             <TextView
                 android:id="@+id/page_body"

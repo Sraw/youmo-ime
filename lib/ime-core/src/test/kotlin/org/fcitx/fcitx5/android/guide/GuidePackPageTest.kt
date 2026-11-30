@@ -36,6 +36,11 @@ class GuidePackPageTest {
         "first import" to { assertTrue(GuidePackPage.restates(ImportResult.Imported(v1, null), ready)) },
         "over an older one" to { assertTrue(GuidePackPage.restates(ImportResult.Imported(pack(version = 2), pack()), PackStatus.Ready(pack(version = 2)))) },
         "over a newer one, said" to { assertFalse(GuidePackPage.restates(ImportResult.Imported(v1, pack(version = 3)), ready)) },
+        "kept the newer one, said" to { assertFalse(GuidePackPage.restates(ImportResult.KeptNewer(v1, pack(version = 3)), ready)) },
+        "over another engine's, said" to {
+            val other = PackManifest(PackKind.TEXT, 1, 1, v1.files, engine = "other")
+            assertFalse(GuidePackPage.restates(ImportResult.Imported(v1, other), ready))
+        },
         "the same again, said" to { assertFalse(GuidePackPage.restates(ImportResult.AlreadyThere(v1), ready)) },
         "refused, said" to { assertFalse(GuidePackPage.restates(ImportResult.Refused(Refusal.BadFile("a")), ready)) },
         "the voice pack, said" to {
