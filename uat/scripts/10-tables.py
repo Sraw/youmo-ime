@@ -440,7 +440,14 @@ def tbl63(d):
     first = word(d.cands()[0])
     d.press("0", after=0.8)
     d.expect_field("中、*0" + first + "0")
-    return f"候选 {cs[:4]}，框里「中、*0{first}0」"
+    # a word not found: each character's first candidate goes in, the later strokes never dropped
+    stroke_keys(d, ["丨", "乛", "一", "丨", "分词", "一", "一", "一", "一"])
+    d.cands()
+    d.press("0", after=0.8)
+    field = d.field_text()
+    check(field.startswith("中、*0" + first + "0中") and field.endswith("0") and len(field) == len("中、*0" + first + "0") + 3,
+          f"打词没出词时点 0：框里「{field}」")
+    return f"候选 {cs[:4]}，框里「{field}」"
 
 
 @case("TBL-64", base="B0-笔画", mutates="learn")

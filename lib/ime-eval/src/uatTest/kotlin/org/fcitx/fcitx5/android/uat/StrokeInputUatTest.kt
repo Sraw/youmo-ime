@@ -45,6 +45,19 @@ class StrokeInputUatTest {
         pause()
         expectPreedit("")
         expectText("中、*")
+        // 0 idle is 0; typing, each character's first candidate goes in before it, as with ，
+        zero()
+        expectText("中、*0")
+        val before = text
+        strokes("szhs'hhhh")
+        zero()
+        expectPreedit("")
+        assertTrue(text, text.startsWith(before + "中") && text.endsWith("0") && text.length == before.length + 3)
+    }
+
+    private fun HostReplay.zero() {
+        key(EngineReplay.symOf(Keyboard.STROKE_ZERO), HostKeyStates.VIRTUAL)
+        pause()
     }
 
     @Test
