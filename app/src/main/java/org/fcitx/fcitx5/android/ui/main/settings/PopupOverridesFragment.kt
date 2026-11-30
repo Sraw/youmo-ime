@@ -157,6 +157,9 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     // a restored tab not there yet (笔画's while fcitx starts): taken once a rebuild has it, unless another is picked first
     private var restoredForm: String? = null
 
+    // whether the tabs were made from what fcitx told is on: a restored tab missing then is gone, not late
+    private var tabsKnown = false
+
     private var selecting = false
     private val selected = LinkedHashSet<String>()
 
@@ -184,14 +187,14 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         super.onCreate(savedInstanceState)
         savedInstanceState ?: return
         val form = savedInstanceState.getString(STATE_PAGE)
-        page = choices.firstOrNull { it.form == form } ?: page.also { restoredForm = form }
+        page = choices.firstOrNull { it.form == form } ?: page.also { if (!tabsKnown) restoredForm = form }
         selecting = savedInstanceState.getBoolean(STATE_SELECTING)
         savedInstanceState.getStringArrayList(STATE_SELECTED)?.let(selected::addAll)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString(STATE_PAGE, page.form)
+        outState.putString(STATE_PAGE, restoredForm ?: page.form)
         outState.putBoolean(STATE_SELECTING, selecting)
         outState.putStringArrayList(STATE_SELECTED, ArrayList(selected))
     }
@@ -241,6 +244,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     private val pages get() = KeyShortcutPages.all(
         layoutTabs ?: layoutPages().let { (tabs, known) ->
+            tabsKnown = known
             if (!known) retabWhenUp()
             tabs.also { layoutTabs = it }
         }
@@ -320,7 +324,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         if (undo?.after?.let { it != snapshotAs(it) } == true) undo = null
         layoutTabs = null
         page = listOfNotNull(restoredForm, page.form).firstNotNullOfOrNull { f -> choices.firstOrNull { it.form == f } } ?: KeyShortcutPages.Full
-        if (page.form == restoredForm) restoredForm = null
+        if (tabsKnown) restoredForm = null
         val stored = slots
         val user = lists
         wide.apply {

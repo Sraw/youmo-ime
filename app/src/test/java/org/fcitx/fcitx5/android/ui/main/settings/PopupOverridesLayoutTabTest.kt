@@ -276,6 +276,28 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         keyCalled("丨")
     }
 
+    // up without 笔画 the restored tab is dropped: added again later, it is not jumped to
+    @Test
+    fun aRestoredStrokesTabIsDroppedOnceFcitxIsUpWithoutIt() {
+        val on = arrayOf(InputMethodEntry(InputMethodCatalog.STROKE, "笔画", "", "笔画", "zh_CN"))
+        st.api.enabledIme = on
+        openPage()
+        clickName(st.s(R.string.im_stroke))
+        keyCalled("丨")
+        val starting = CompletableDeferred<Unit>()
+        st.api.starting = starting
+        st.api.enabledIme = emptyArray()
+        st.recreate()
+        st.api.enabledIme = arrayOf(InputMethodEntry(InputMethodCatalog.PINYIN, "拼音", "", "拼", "zh_CN"))
+        starting.complete(Unit)
+        st.idle()
+        st.api.starting = null
+        st.api.enabledIme = on
+        st.recreate()
+        assertTrue(texts().toString(), st.s(R.string.im_stroke) in texts())
+        assertFalse(KeyboardHarness.all(st.activity.window.decorView).any { it.contentDescription?.toString()?.substringBefore(',') == "丨" })
+    }
+
     // fcitx starting tells nothing on: 乱序17's tab is shown till it does, then remade by what is on
     @Test
     fun luan17sTabWhileFcitxStartsIsRemadeOnceItTellsWhatIsOn() {
