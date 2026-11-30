@@ -392,6 +392,10 @@ test('the 字和图标 panel: each part apart, its properties as the engine read
   let four = doc;
   for (const n of ['a', 'b', 'c', 'd']) four = t.addFont(four, n + '.ttf', ttf);
   assert.throws(() => t.addFont(four, 'e.ttf', ttf), /4/);
+  // any file can be picked: a picture is refused in words, and one past a theme file's bytes before it is read
+  assert.throws(() => t.addFont(doc, 'x.png', PNG4), { message: '不是 TrueType 或 OpenType 字体（App 只收 .ttf、.otf）' });
+  assert.equal(globalThis.YoumoPanels.tooBig(10, { fileBytes: 10 }), null);
+  assert.equal(globalThis.YoumoPanels.tooBig(11, { fileBytes: 10 }), '文件太大，超过了 App 的限制');
   const svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h24v24z"/></svg>');
   assert.deepEqual(t.iconProblems(E, globalThis.YoumoLib, svg, LIM), []);
   const icon = t.setIcon(doc, L, 'backspace', svg);
@@ -719,6 +723,10 @@ test('按键音: a sound goes in <sounds> after the icons, one per key, its old 
   assert.equal(F.sounds(d.xml).letter, 'sound-letter.ogg');
   assert.ok(!('sound-letter.wav' in d.files));
   assert.throws(() => s.setSound(d, E, 'enter', 'a.mp3', wav), /extension and its content differ/);
+  // the suffix said in Chinese before the engine's English, the same words the picker says before reading
+  assert.throws(() => s.setSound(d, E, 'enter', 'photo.png', PNG4), { message: 'photo.png 用不了：只能用 .ogg、.wav 或 .mp3' });
+  assert.equal(s.soundRefused('photo.png'), '只能用 .ogg、.wav 或 .mp3');
+  assert.equal(s.soundRefused('A.WAV'), null);
   d = s.removeSound(s.removeSound(d, 'letter'), 'space');
   assert.ok(!/<sounds?\b/.test(d.xml));
   assert.deepEqual(Object.keys(d.files), ['star.svg']);

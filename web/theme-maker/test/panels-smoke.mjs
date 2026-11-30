@@ -436,6 +436,28 @@ async function main() {
     check(/^带自定义布局：qwerty/.test(exported) && /<theme /.test(await source()), 'a .theme picked through 打开文件…: opened: ' + exported);
     const photo = await pickOpen('photo.png', 'new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])');
     check(photo === '打不开这个文件：这不是主题文件（.theme 或 theme.xml）', 'a picture picked through 打开文件…: refused in words: ' + photo);
+    // a file past what can be opened is refused by its size, never read
+    await js(`(() => { window.__reads = 0; const r = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = function () { window.__reads++; return r.call(this); }; })()`);
+    const video = await pickOpen('video.mp4', 'new Uint8Array((64 << 20) + 1)');
+    check(video === '打不开这个文件：文件太大或文件太多，超过了 App 的限制' && await js(`window.__reads`) === 0, 'a video picked through 打开文件…: refused unread: ' + video + ' ' + await js(`window.__reads`));
+    const pickAny = async (tab, button, name, bytesExpr) => {
+      await js(`document.getElementById('toast').textContent = ''`);
+      await js(`document.querySelector('#tabs [data-tab=${tab}]').click()`);
+      await wait(300);
+      await js(`(() => {
+        const input = document.getElementById('any-input');
+        const f = new File([${bytesExpr}], ${JSON.stringify(name)});
+        input.click = () => { const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files; input.onchange(); };
+        [...document.querySelectorAll('#edit .tab:not([hidden]) button')].find((b) => b.textContent === ${JSON.stringify(button)}).click();
+      })()`);
+      let said = '';
+      for (let i = 0; i < 50 && !(said = await js(`document.getElementById('toast').textContent`)); i++) await wait(100);
+      return said;
+    };
+    const font = await pickAny('text', '上传字体…', 'big.ttf', 'new Uint8Array(' + ((32 << 20) + 1) + ')');
+    check(font === 'big.ttf 用不了：文件太大，超过了 App 的限制' && await js(`window.__reads`) === 0, '上传字体… a file past a theme file\'s bytes: refused unread: ' + font);
+    const sound = await pickAny('sounds', '选文件…', 'photo.png', 'new Uint8Array([0x89, 0x50, 0x4e, 0x47])');
+    check(sound === 'photo.png 用不了：只能用 .ogg、.wav 或 .mp3' && await js(`window.__reads`) === 0, '按键音 选文件… a picture: refused by its name, unread: ' + sound);
 
     // a draft restored through the page's own selects: a select id wrong threw inside the restore, and the page offered
     // to drop the draft instead
