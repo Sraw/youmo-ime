@@ -25,7 +25,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** 拼音键字母大小写: a Chinese input method's faces and bubbles in the case it says; English's as Shift has them; screen reader and typing unchanged. */
+/** 中文键盘字母大小写: a Chinese input method's faces and bubbles in the case it says; English's as Shift has them; screen reader and typing unchanged. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")

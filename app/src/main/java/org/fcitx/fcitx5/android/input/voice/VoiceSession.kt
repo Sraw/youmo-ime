@@ -360,7 +360,7 @@ class VoiceSession(
     }
 
     companion object {
-        /** The JVM UAT tests' recognizer: the chain after it is the app's own; sherpa-onnx and the microphone are a device's. Given the focus's AudioManager, null with 语音输入时暂停播放 off. */
+        /** The JVM UAT tests' recognizer: the chain after it is the app's own; sherpa-onnx and the microphone are a device's. Given the focus's AudioManager, null with 说话时暂停播放 off. */
         @VisibleForTesting
         internal var listening: ((VoiceListener.Events, AudioManager?) -> Listening)? = null
 

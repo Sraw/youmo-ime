@@ -13,10 +13,20 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.Preference
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.engine.data.DataAge
+import org.fcitx.fcitx5.android.input.voice.VoiceAvailability
+import org.fcitx.fcitx5.android.input.voice.VoiceFeature
+import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.utils.Const
@@ -75,7 +85,7 @@ class MainFragment : PaddingPreferenceFragment() {
                 }
             }
             HOME.forEach { row ->
-                addPreference(row.title, row.summary, row.icon) { navigateWithAnim(row.route) }
+                addPreference(row.title, row.summary, row.icon, row.key) { navigateWithAnim(row.route) }
             }
             addPreference(Preference(context).apply {
                 // a row, not a setting: the settings search points at it by this key
@@ -93,10 +103,38 @@ class MainFragment : PaddingPreferenceFragment() {
         }
     }
 
-    internal class Row(@StringRes val title: Int, @StringRes val summary: Int, @DrawableRes val icon: Int, val route: SettingsRoute)
+    // each start, a return too, reads the pack anew: drawn as last read, the library's load (the enhanced pack's alone) off main
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { PackStore.state.collect { refreshVoice() } }
+        }
+    }
+
+    private var readingVoice: Job? = null
+
+    private fun refreshVoice() {
+        val row = findPreference<Preference>(VOICE_KEY) ?: return
+        val ctx = requireContext()
+        val status = PackStore.status(PackKind.VOICE)
+        fun said() = VoiceFeature.homeLine(ctx, VoiceAvailability.of(status, VoiceFeature.lastFunLoads))
+        row.summary = said()
+        readingVoice?.cancel()
+        if (!VoiceAvailability.runsEnhanced(status)) return
+        readingVoice = lifecycleScope.launch {
+            withContext(Dispatchers.IO) { VoiceFeature.funLoads() }
+            row.summary = said()
+        }
+    }
+
+    /** [key]: a row whose summary is said anew ([VOICE_KEY]); search still finds it by [summary]. */
+    internal class Row(
+        @StringRes val title: Int, @StringRes val summary: Int, @DrawableRes val icon: Int, val route: SettingsRoute, val key: String? = null,
+    )
 
     companion object {
         const val LANGUAGE_KEY = "app_language"
+        const val VOICE_KEY = "voice_settings"
 
         /** The app's language last, whose summary is its value. */
         internal val HOME = listOf(
@@ -105,6 +143,7 @@ class MainFragment : PaddingPreferenceFragment() {
             Row(R.string.word_packs, R.string.home_words_summary, R.drawable.ic_baseline_list_alt_24, SettingsRoute.PinyinDict("")),
             Row(R.string.theme_and_size, R.string.home_look_summary, R.drawable.ic_baseline_palette_24, SettingsRoute.Theme),
             Row(R.string.virtual_keyboard, R.string.home_keys_summary, R.drawable.ic_baseline_space_bar_24, SettingsRoute.Keys),
+            Row(R.string.voice_settings, R.string.home_voice_summary, R.drawable.ic_baseline_keyboard_voice_24, SettingsRoute.Voice, VOICE_KEY),
             Row(R.string.section_sound_and_vibration, R.string.home_sound_summary, R.drawable.ic_baseline_volume_up_24, SettingsRoute.SoundAndVibration),
             Row(R.string.clipboard_and_emoji, R.string.home_clipboard_summary, R.drawable.ic_clipboard, SettingsRoute.Clipboard),
             Row(R.string.hardware_keyboard, R.string.home_hardware_summary, R.drawable.ic_baseline_keyboard_24, SettingsRoute.HardwareKeyboard),

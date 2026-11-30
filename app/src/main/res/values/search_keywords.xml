@@ -179,4 +179,25 @@
         <item>what\'s new</item>
         <item>release notes</item>
     </string-array>
+    <!-- the English name did not change -->
+    <string-array name="kw_old_letter_case">
+    </string-array>
+    <string-array name="kw_old_space_long_press">
+        <item>Space key long press behavior</item>
+    </string-array>
+    <string-array name="kw_old_space_swipe">
+        <item>Swipe on space key to move cursor</item>
+    </string-array>
+    <string-array name="kw_old_voice_end_mark">
+        <item>Full stop at the end of voice text</item>
+    </string-array>
+    <string-array name="kw_old_voice_pause">
+        <item>Pause playback during voice input</item>
+    </string-array>
+    <string-array name="kw_old_voice_engine">
+        <item>Voice recognition</item>
+    </string-array>
+    <string-array name="kw_old_voice_ask">
+        <item>Ask after fixing voice\'s words</item>
+    </string-array>
 </resources>

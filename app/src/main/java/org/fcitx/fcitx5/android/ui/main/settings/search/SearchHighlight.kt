@@ -76,10 +76,7 @@ object SearchHighlight {
     private fun press(view: View, id: String?) {
         Hooks.flashed = view
         val ripple = view.isEnabled && (view.background is RippleDrawable || view.foreground is RippleDrawable)
-        val veil = if (ripple) null else ColorDrawable(ColorUtils.setAlphaComponent(view.context.styledColor(android.R.attr.colorControlHighlight), VEIL)).apply {
-            setBounds(0, 0, view.width, view.height)
-            view.overlay.add(this)
-        }
+        val veil = if (ripple) null else veil(view)
         // a view showing its parent's state (外观's card) is pressed through that parent
         val pressed = generateSequence(view) { v -> (v.parent as? View)?.takeIf { v.isDuplicateParentStateEnabled } }.last()
         pressed.isPressed = true
@@ -89,6 +86,11 @@ object SearchHighlight {
             pressed.isPressed = false
             veil?.let(view.overlay::remove)
         }, FLASH)
+    }
+
+    private fun veil(view: View) = ColorDrawable(ColorUtils.setAlphaComponent(view.context.styledColor(android.R.attr.colorControlHighlight), VEIL)).apply {
+        setBounds(0, 0, view.width, view.height)
+        view.overlay.add(this)
     }
 
     /** Weak: written in release too, they would keep a left page (and its Activity) until the next. */
@@ -146,9 +148,15 @@ object SearchHighlight {
             main.postDelayed({
                 val position = (list.adapter as? PreferenceGroup.PreferencePositionCallback)?.getPreferenceAdapterPosition(pref) ?: return@postDelayed
                 val row = list.findViewHolderForAdapterPosition(position)?.itemView ?: return@postDelayed
+                // a disabled row draws no pressed state: veiled instead, as a hand-drawn control is
+                val veil = if (pref.isEnabled) null else veil(row)
+                Hooks.flashed = row
                 row.isPressed = true
                 Timber.i("search: flashed %s", PREF + pref.key)
-                row.postDelayed({ row.isPressed = false }, FLASH)
+                row.postDelayed({
+                    row.isPressed = false
+                    veil?.let(row.overlay::remove)
+                }, FLASH)
             }, SETTLE)
         }
     }

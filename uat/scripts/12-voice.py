@@ -209,6 +209,32 @@ def vo01(d):
     return f"请求权限后允许，回到框里；再说「你好」→「{t}」"
 
 
+@case("VO-34", base="B0", mutates=True, needs="novoice:没有语音包时的麦克风、长按空格和语音输入页（uat.py run --no-voice）；v1、损坏的包手工装")
+def vo34(d):
+    import uat
+    if uat.without_voice(d):
+        d.open_page()   # the app stopped under the test page's keyboard
+    before = d.field_text() or ""
+    x, y = d.keys(refresh=True)["space"]
+    d.touch(("down", x, y), ("sleep", 1.2), ("up", x, y))
+    typed = d.wait(lambda s: (d.field_text(s) or "") != before and d.field_text(s), 5, step=0.2, what="松手后框里")
+    check(typed == before + " ", f"长按空格松手后框里「{typed}」，不是多一个空格")
+    check("MainActivity" not in d.top_activity(), f"长按空格后打开了 {d.top_activity()}")
+    mic = d.screen().find(desc="语音输入", where="ime")
+    if not mic:
+        raise Blocked("工具栏上没有「语音输入」（工具栏收起了？）")
+    d.tap(mic.c, 0)
+    d.wait(lambda s: "MainActivity" in d.top_activity() and s.find(text="资源包") and s, 10, step=0.3, what="点麦克风打开资源包页")
+    check("permission" not in d.top_activity().lower(), "点麦克风问了录音权限")
+    d.shot("app", "没有语音包时点麦克风：打开资源包页")
+    home(d, "语音输入")
+    s = d.wait(lambda s: s.find(text="导入语音包后才能使用语音输入") and s, 8, step=0.3, what="语音输入页顶上的卡片")
+    line = d.summary("语音包", s) or ""
+    check(line.startswith("没有语音包"), f"语音包那一行是「{line}」")
+    d.shot("app", "没有语音包时的语音输入页：卡片和语音包那一行")
+    return f"长按空格打出一个空格；麦克风打开资源包页；语音包那一行「{line}」"
+
+
 case("VO-37", needs="manual:系统权限对话框的拒绝、关掉、转屏、不再询问，手工跑")(lambda d: None)
 
 
@@ -959,9 +985,9 @@ WRITING_SWITCH = "单位写成符号"
 
 
 def writing_page(d):
-    """按键 → 语音写法, once it has read its file (its +): the 单位写成符号 switch"""
+    """语音输入 → 语音写法, once it has read its file (its +): the 单位写成符号 switch"""
     d.hide_keyboard()
-    home(d, "按键", "语音写法")
+    home(d, "语音输入", "语音写法")
     d.wait(lambda s: any(n.cls.endswith("ActionButton") for n in s.app()) or None, timeout=15, step=0.3, what="语音写法页读完（+）")
     return d.wait(lambda s: next((n for n in s.app() if n.text == WRITING_SWITCH), None), timeout=5, step=0.3, what=WRITING_SWITCH)
 

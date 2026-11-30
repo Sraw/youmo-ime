@@ -63,7 +63,7 @@ internal object LayoutLacks {
     }
 
     private fun findings(lacks: List<Lack>, padsOf: (Lack) -> String): List<Finding> {
-        // 地球键's way round (空格键长按) needs the space bar: lacking both, one finding says both
+        // 地球键's way round (长按空格) needs the space bar: lacking both, one finding says both
         val noSpace = Lack(LANG) in lacks && Lack(SPACE) in lacks && padsOf(Lack(SPACE)).isEmpty()
         return lacks.filter { !noSpace || it != Lack(SPACE) }.groupBy { it.what }.toList().sortedBy { (what, _) -> order(what) }
             .flatMap { (what, each) -> told(what, each, noSpace, padsOf) }

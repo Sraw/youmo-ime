@@ -398,7 +398,7 @@ marks on a key are placed by `KeyMarks` in slots of its face (`KeyMarks.Slot`: t
 label), on the keyboard and on 按键字符和快捷键's keys (`KeyCaps`) alike:
 two settings with one list of places (`KeyMarkPosition`, `KeyMarks.At`: 右上 右下 左上 左下 顶部 底部 无; 顶部 added in 0.6.1: the top edge's middle for a symbol and a shortcut alike, the label not moved; on low keys a corner as 底部 is (底部 the first of 右上 右下 左上 左下 the other's is not, 顶部 of 右上 左上 右下 左下: `KeyMarks.lowOrder`), a 顶部 and a 底部 there each its own edge's right corner, a character key's and a function key's alike, `KeyMarks.onKeys`. Stored by name: a build before 0.6.1 reads 「Top」 as unknown, the default), 上滑图标位置 (`AppPrefs.keyboard.swipeUpPosition`, key `swipe_up_position`, top right) and 下滑图标位置 (`swipeDownPosition`, top left), each way's slot drawn at its own (`SceneMarks.settings`, keyboard-scene's `Content.charSlots`: a first as the corner symbol, a command an icon (one set 显示成文字, `SwipeSlot.Command.asText`, its short name, `KeyShortcutLooks.mark` passed in as `KeyState.commandTexts` (`KeyShortcutLooks.markTexts`, one map a language, the last few kept: KeyState is compared on every resolve, and the keyboard and the settings may ask in two languages in turn), drawn as a text is (squeezed to a share of the cell; `Drawn.markAt` squeezes it a hair more where the snapped cell's squeeze comes out wider than the place settled on the loose one, else it met the symbol beside it), `MarkContent.Text.sign` its own icon where the name has no room or would be squeezed under 0.65 of itself (`Content.LEAST_NAME_SQUEEZE`; measured on a 393 dp phone: 「输入法」 0.68 docked, 0.59 floating, 「Paste」 0.80 docked, 0.63 one-handed; 紧凑 「输入法」 0.74 at 0.9 the size (its text scale), landscape 紧凑 0.96, the mark class shrunk on none of them, so the floor is on the width alone; a text the user set is squeezed any amount, as before), then left out; a command with no name in the language keeps its icon (English's strokes: a lone Latin letter in a corner reads as the key's own); stored as a line of its own after the command's, `full/c.down.look<TAB>text`, which 0.6.3 skips (it reads only names ending in .up or .down) and so draws the command's icon; the editor's box greyed while no command is chosen, so nothing under it moves, and for a command with no name in the language; 070-swipe-text; an alias for it, 显示为 under the box (`SwipeSlot.label`, `SwipeSlot.labelOf`: blank is none, clipped to a text slot's 200; its field always there, greyed unless ticked, its hint the short name), and for a text slot too under its field (its own field, so no alias crosses kinds; hint what the key draws now); drawn as a short name is (`MarkContent.Text.named`: whole, squeezed down to 65 %), then `KeyMarkText`'s two graphemes and 「…」 (one and 「…」 for two), then the command's icon or the text's sign (`SceneMarks.of`), not filling in variables; the bubble and the screen reader still say the command's name or the whole text; stored on a line apart again, `full/c.down.label<TAB>`escaped text, so a build knowing `.look` alone draws the short name, 0.6.3 the icon, and older builds a text's first two; 070-cmd-label), a text its first two graphemes and 「…」, `KeyMarkText` (a first too: one rule, `SceneMarks.symbol`, the whole typed and said; a 0.5 backup's long presses drew whole over the next keys till R24); a way off draws nothing). A function key's two each at its own way's place too (`Content.functionSlots`, `KeyMarks.placeFunction`; two in one place, an unsettled import only, read as `KeyMarks.settled`: the up one yields). Till beta2 both were at the place of the way that is not the first's, the down one mirrored: a 下滑 右下 drew ⌫'s 恢复 top right and 清除 bottom right. 底部 is a shortcut's bottom edge middle, a symbol's under the letter; on landscape's and 紧凑's low keys (`KeyMarks.onKeys`) a way's 底部 is the first of 右上 右下 左上 左下 (`LowOrder`) the other way's place is not, whatever its mark (till beta2 the symbol's and the shortcut's went by different orders). A mark with no room in its slot is not moved to another corner (S4e): it is drawn smaller, else left out (above). The settings page never lets the two share a place but 无 (`ManagedPreferenceUi.Apart`: the other's place greyed out in `MyListPreferenceDialogFragment`, noted whose); two stored in one place (an import, a backup) are read apart by `KeyMarks.settled`, the up (上滑) way's mark yielding top for bottom on its side, 底部 to top right (`swipeSpots()` is what every key and preview reads), and stored so at the next start (`AppPrefs.dropRetired` → `settleMarkPositions`; `Apart.read` reads them so on the page till then, and a list read again as the other changes: the summary is what the keyboard draws). Both are in the service's `remakeKeyboardsPrefs`: the keyboards (the bar's number row too) are made anew as either changes (`KeyMarksUatTest.eitherChangedTheKeyboardIsMadeAnew`). (0.5.1's testers saw the symbols pushed bottom right, then the shortcuts there after 滑动 changed ways: placement followed the swipe; `KeyMarksUatTest` holds the first open to what any setting change leaves, `KeyMarksTest` every combination.)
 
-拼音键字母大小写 (`AppPrefs.keyboard.letterCase`, key `letter_case`, `LetterCaseChoice`: 总是小写 / 跟随 Shift / 总是大写, default 跟随 Shift) cases a Chinese input method's letter faces and press bubbles only; what is typed and Shift are untouched. The decision is keyboard-scene's pure `LetterCaseRule` (`forIme`: English always follows Shift, its case being what it types; `upper`: the setting, Shift's state, `shiftless` for 九键 and 14/18 键, which show capitals following Shift; `keepUppercase`, which the app always passes false). The keyboards pass it as `Texts.letterCase`; `Expand` reads it in `{case:x}`, `{nine-letters:N}` and `{group:qw}` (k14/k18's group faces); a key's screen reader text is the label as 跟随 Shift shows it, so it reads the same whichever is chosen. `TextKeyboard`/`GroupedKeyboard`/`T9Keyboard` case their bubbles by the same rule; `KeyCaps.board` (`SceneKeyCell.Board.letterCase`) and the 九键 letters page show it too. A table's letter with no root (`{root:x}` empty in `Texts.other`) falls back to `{case:x}`. In `remakeKeyboardsPrefs`. Held by `LetterCaseRuleTest`, `ExpandTest`, `LetterCaseScreenshotTest`.
+中文键盘字母大小写 (`AppPrefs.keyboard.letterCase`, key `letter_case`, `LetterCaseChoice`: 总是小写 / 跟随 Shift / 总是大写, default 跟随 Shift) cases a Chinese input method's letter faces and press bubbles only; what is typed and Shift are untouched. The decision is keyboard-scene's pure `LetterCaseRule` (`forIme`: English always follows Shift, its case being what it types; `upper`: the setting, Shift's state, `shiftless` for 九键 and 14/18 键, which show capitals following Shift; `keepUppercase`, which the app always passes false). The keyboards pass it as `Texts.letterCase`; `Expand` reads it in `{case:x}`, `{nine-letters:N}` and `{group:qw}` (k14/k18's group faces); a key's screen reader text is the label as 跟随 Shift shows it, so it reads the same whichever is chosen. `TextKeyboard`/`GroupedKeyboard`/`T9Keyboard` case their bubbles by the same rule; `KeyCaps.board` (`SceneKeyCell.Board.letterCase`) and the 九键 letters page show it too. A table's letter with no root (`{root:x}` empty in `Texts.other`) falls back to `{case:x}`. In `remakeKeyboardsPrefs`. Held by `LetterCaseRuleTest`, `ExpandTest`, `LetterCaseScreenshotTest`.
 五笔's 全部字根 leaves the letters' shortcuts unmarked (`TextKeyboard.charShortcutMarks`: its roots start in the top left corner), shown as 键名 at 紧凑 though (`TableKeyboard.atHeight`, the setting kept); at 键盘高度 紧凑 (`KeyboardHeightLevels.isCompact`, read as the keys
 are made by `keyboardCompact()`) the symbol never under the letter, the shortcuts drawn as anywhere, smaller, and the keys' text 0.9 (`KeyTextScale`, the smaller of it and floating's, times a resized floating keyboard's `resize`; 大千's symbols 0.9 again, its layout's `compact-text-scale`, cut off on a 360 dp phone otherwise). The service
 makes the keys anew only when a height change crosses into or out of 紧凑 (`compactBuilt`; a keyboard style's change
@@ -1662,8 +1662,9 @@ Two stores, deliberately:
    `data/prefs`: a `ManagedPreferenceCategory` (`AppPrefs.Keyboard`, `Candidates`, `Clipboard`,
    `Symbols`, `Advanced`; `ThemePrefs`) declares each preference with its UI in one line
    (`switch`, `int`, `enumList`, `twinInt`, `levels`). A page is a `ManagedPreferenceFragment` over
-   a category, or one section of it (`createUi(group, section)`: 按键 and 声音与振动 are two
-   sections of `Keyboard`). These are what the keyboard reads.
+   a category, or some sections of it (`createUi(group, section)`: of `Keyboard`, 按键 draws three, 语音输入 two,
+   声音与振动 one; each page's `build` draws only those, as search reads it, the rows a page adds in its fragment).
+   These are what the keyboard reads.
 2. **fcitx config** of the input methods: `conf/androidengine.conf`, its options in ime-core's
    `EngineOptions` (the former addon's table), read by the engine (`EngineSettings`). The pages for the app's own input
    methods are built by `InputMethodSettings` from a list of `Item`s (`Toggle`, `Choice`, `Flags`,
@@ -1684,10 +1685,21 @@ Two stores, deliberately:
 Rules for settings, all decided:
 
 - **Few settings.** The home page is one flat list without headers, each row a title and a line of
-  what is in it (`MainFragment.HOME`: 输入法 / 通用输入 / 词库与短语 / 外观 / 按键 / 声音与振动 /
-  剪贴板与表情 / 实体键盘 / 备份与恢复 / 界面语言), each page's toolbar title is its row's; each
+  what is in it (`MainFragment.HOME`: 输入法 / 通用输入 / 词库与短语 / 外观 / 按键 / 语音输入 / 声音与振动 /
+  剪贴板与表情 / 实体键盘 / 备份与恢复 / 资源包, then 界面语言), each page's toolbar title is its row's (语音输入's line,
+  on purpose, says why voice cannot run while it cannot: search keeps its fixed `home_voice_summary`); each
   input method's page has only its own options under a first row to 通用输入; fcitx's global
   options and addon list are not shown. Before adding a setting, ask whether a good default would do.
+- **语音输入** (`VoiceSettingsFragment`). Whether voice runs is ime-core's `VoiceAvailability.of(PackStore.status(VOICE),
+  VoiceFeature.lastFunLoads)`: no pack, one to update, damaged, for a newer app, or the enhanced pack whose runtime does
+  not load; `funLoads` not read yet (null) counts as loading, so a page is never greyed then lit. While it cannot run,
+  a card on top says why (its button 导入语音包 for no pack, else 去资源包) and the four settings are greyed, the two rows
+  that go elsewhere (语音包, 怎么开始说话) not; an import going on (`PackImports.running`, any pack's) changes only the
+  card's words where voice cannot run, the greying by the status alone. The page and the home row follow
+  `PackStore.state` while started and read again on resume; the runtime is read on IO (`VoiceFeature.funLoads`) and
+  kept for the next page. 怎么开始说话 says `VoiceStart.of(hold, micOnBar)` (ime-core) and opens 按键 with
+  长按空格 pointed at (`SearchHighlight.point` on the new entry before its fragment is made). A search's flash of a
+  disabled row, which draws no pressed state, lays `SearchHighlight`'s VEIL over it for the flash.
 - **One concept, one setting.** Do not split what the user sees as one thing into two knobs (the
   long-press character is the swipe character is the corner label).
 - **Levels over numbers.** Sizes, delays, vibration and volume are shown as a few named levels
@@ -1748,7 +1760,8 @@ Rules for settings, all decided:
   parent's or group's name is no other name. Ranking (ime-core `SettingsSearch`, NFKC and
   `lowercase(Locale.ROOT)` on both sides): the title is the query; it starts with it, or another name
   is it; the title has every word; other names have every word; the rest (summary, path); among equals
-  the shorter title, then the index's order; a `demoted` entry a tier lower. `SearchHighlight` keeps
+  the shorter title, then the index's order, entries of one title and tier kept together where the first of them
+  stands, a page first among them (搜「语音」: 语音输入 the page ahead of the 语音输入 value and command, 语音写法 not moved); a `demoted` entry a tier lower. `SearchHighlight` keeps
   the id whole in its three slots; a preference page reads `pref:` ids, leaves `view:` ones to the page drawn
   by hand around it (外观's tabs: a built-in theme's card is on the first), and lets any other go.
   `SettingsIndexTest` holds each id unique, every `SearchKeywords` id indexed in the three languages and
@@ -2220,7 +2233,7 @@ the tap's presses, what is typed as it is said) are in ime-core's `input/voice/`
 posts (`voice = true`, `commitOverEngine`) put it in, and hands it over once the talk is over
 (`VoiceSession` → `voiceTalkBegan`/`voiceTalkEnded`) and the last of it in: `HostApi.voiceSaid` with the
 text before the cursor read then (review R6) and `hinted` (`voiceAskHintShown`: the engine stops looking
-for the hint, review S7), where it asks: the switch on (`AppPrefs.internal.voiceAskRemember`, 用户词库页顶)
+for the hint, review S7), where it asks: the switch on (`AppPrefs.internal.voiceAskRemember`, 语音输入's 写出来的字, last)
 and the field not sensitive (`fieldPolicy.sensitive`: a password, no personalized learning); elsewhere
 `voiceEditsEnd` alone, voice's text never handed over (review S6). A talk beginning leaves the window of
 the last as it is, so one that puts nothing in (not heard, no permission, a failure) stops nothing; what
@@ -2342,7 +2355,7 @@ resets it and ends the engine's window.
   sound alone between two marks (「嗯，」「哦。」) can go where the whole cleaned at once keeps it: accepted. Held,
   nothing is typed before the lift (`asItGoes = false`).
 - The end mark: `VoiceEnd` (ime-core) by the field (`EditorTraits.sends`, `isMultiLine`, `isShortMessage`, a chat
-  app's multi-line field) and 语音句末句号 (`keyboard.voiceEndMark`): a one-line field takes no end mark, a chat no
+  app's multi-line field) and 句末句号 (`keyboard.voiceEndMark`, 语音输入): a one-line field takes no end mark, a chat no
   「。」, anything else as said. Applied at the commit only; the composing text shows it as said.
 - 语音写法 (`VoiceWriting`, ime-core; `dev/design/070-doubao-voice/voice-custom-writing.md`): after `VoiceText.clean`, before
   the end mark, over all `VoiceTalk` gives out (each part typed, the composing tail, `rest`, the card's `shown`), never
@@ -2355,8 +2368,7 @@ resets it and ends the engine's window.
   already in the field before a part (typed, or left there by the app: `VoiceTalk.kept`, mid-word maybe) is looked at,
   never written nor matched across (`write(text, before)`): 「吃了50」 left, 「毫克」 is written after it; 「发微」 left,
   「信」 is not 微信; the card cuts where it was left as well. A setting, not
-  a habit: on with 不用我的输入习惯 too. The page (`VoiceWritingFragment`, 按键's row after 语音输入时暂停播放, before
-  语音识别) alone writes `voice/writing.txt` (`VoiceWritingManager`: `# youmo-voice-writing 1`, `said<Tab>written[<Tab>数字后]`
+  a habit: on with 不用我的输入习惯 too. The page (`VoiceWritingFragment`, 语音输入's row in 写出来的字, after 句末句号) alone writes `voice/writing.txt` (`VoiceWritingManager`: `# youmo-voice-writing 1`, `said<Tab>written[<Tab>数字后]`
   a line, `數字後` read too, the header found under comments; lines that do not read are skipped and written back after the
   rules as they were, said once a process on the keyboard with their count (`voice_writing_unread`) and on the page; a
   later version's read as none, the page not opened (a toast), never written; a file that cannot be read is none this
@@ -2464,7 +2476,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
 - Tier: `VoiceHeat` reads the thermal status (listener), the headroom (API 30, polled every 10 s) and battery saver into
   `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk.
 - Speed: `FunTalk.calibrationAfter` is kept per device fingerprint and pack version (`VoiceFunCalibration`,
-  device-protected prefs) and passed to the next talk. The 按键 page's 语音识别 row estimates from it: an 8 s part's tick
+  device-protected prefs) and passed to the next talk. 语音输入's 语音包 row estimates from it: an 8 s part's tick
   within 1 s is 说话时就出字.
 - Notices (`Events.notice`, each once a talk): HOT and BEHIND are status lines; STOPPED (60 s behind) also stops the
   microphone as an audio-focus loss does (`Ui.interrupted`), what was said still recognized and typed.
@@ -2479,7 +2491,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
 
 ### Voice: other apps' playback paused
 
-- 语音输入时暂停播放 (`keyboard.voicePausePlayback`, on): music playing was heard as speech (GitHub #7). `VoiceSession.begin`
+- 说话时暂停播放 (`keyboard.voicePausePlayback`, on, 语音输入): music playing was heard as speech (GitHub #7). `VoiceSession.begin`
   hands `VoiceListener` the AudioManager, or null with the switch off; `VoiceFocus` takes `AUDIOFOCUS_GAIN_TRANSIENT`
   (`USAGE_ASSISTANT`, speech) in `VoiceOpening`'s `start`, just before `startRecording`, and gives it back in its `stop`
   (the tail recorded, a read error) and in `close()` (cancelled, dropped, the field left, a read blocked in the HAL):

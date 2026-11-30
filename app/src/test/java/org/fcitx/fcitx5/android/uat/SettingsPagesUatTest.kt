@@ -385,7 +385,7 @@ class SettingsPagesUatTest {
         open(SettingsRoute.UserWords)
         val prefs = preferences((page as PreferenceFragmentCompat).preferenceScreen)
         assertEquals(
-            listOf(s(R.string.learning_use_habits), s(R.string.learning_auto_backup), s(R.string.learning_voice_ask)),
+            listOf(s(R.string.learning_use_habits), s(R.string.learning_auto_backup)),
             prefs.filterIsInstance<TwoStatePreference>().map { it.title.toString() },
         )
         val titles = prefs.map { it.title.toString() }

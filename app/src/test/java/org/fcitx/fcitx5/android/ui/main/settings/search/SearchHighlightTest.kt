@@ -27,6 +27,8 @@ import androidx.navigation.NavGraphNavigator
 import androidx.navigation.NavHostController
 import androidx.navigation.Navigation
 import androidx.navigation.Navigator
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
@@ -35,6 +37,14 @@ import androidx.preference.PreferenceScreen
 import androidx.recyclerview.widget.RecyclerView
 import java.time.Duration
 import java.util.concurrent.TimeUnit
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.pack.TestShelves
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.uat.SettingsHarness
+import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceSettingsFragment
+import org.fcitx.fcitx5.android.until
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -47,7 +57,9 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
+import timber.log.Timber
 
 /** Named by key on the result's own back-stack entry, so a later page within seconds is not flashed. */
 @RunWith(RobolectricTestRunner::class)
@@ -326,6 +338,50 @@ class SearchHighlightTest {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
             assertFalse(control.isPressed)
             assertEquals("$control: unveiled", before, drawn(control))
+        }
+    }
+
+    // a disabled row draws no pressed state: 语音输入's settings greyed without the voice pack, found by search
+    @Test
+    @Config(application = FcitxApplication::class, qualifiers = "zh-rCN-w393dp-h851dp-port-440dpi")
+    fun aGreyedRowFlashesUnderAVeilAndALitOnePressed() {
+        val logged = mutableListOf<String>()
+        val tree = object : Timber.Tree() {
+            override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+                logged += message
+            }
+        }
+        TestShelves.use(voice = false)
+        Timber.plant(tree)
+        val st = SettingsHarness()
+        try {
+            fun found(key: String): View {
+                SearchHighlight.Hooks.flashed = null
+                val nav = (st.activity.supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment).navController
+                nav.navigate(SettingsRoute.Voice)
+                SearchHighlight.point(nav.currentBackStackEntry!!, SearchHighlight.PREF + key)
+                until("$key flashed", { logged }, step = { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)) }) {
+                    SearchHighlight.Hooks.flashed != null
+                }
+                assertTrue(logged.toString(), "search: flashed ${SearchHighlight.PREF}$key" in logged)
+                return SearchHighlight.Hooks.flashed!!
+            }
+            fun drawn(view: View) = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }.getPixel(1, 1)
+            val greyed = found(AppPrefs.getInstance().keyboard.voiceEndMark.key)
+            assertFalse(greyed.isEnabled)
+            val veiled = drawn(greyed)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+            assertNotEquals("unveiled", veiled, drawn(greyed))
+            st.page.findNavController().popBackStack()
+            st.idle()
+            val lit = found(VoiceSettingsFragment.ENGINE_KEY)
+            assertTrue(lit.isEnabled && lit.isPressed)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+            assertFalse(lit.isPressed)
+        } finally {
+            Timber.uproot(tree)
+            st.close()
+            TestShelves.use()
         }
     }
 

@@ -243,12 +243,36 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
     inner class Keyboard : ManagedPreferenceCategory(R.string.virtual_keyboard, sharedPreferences) {
         init {
-            section(R.string.section_keys)
+            section(R.string.section_key_face)
         }
 
         val popupOnKeyPress = switch(R.string.popup_on_key_press, "popup_on_key_press", true)
-        /** 拼音键字母大小写: a Chinese input method's letter keys' faces ([LetterCaseChoice]); English's follow Shift whatever it is. */
+        /** 中文键盘字母大小写: a Chinese input method's letter keys' faces ([LetterCaseChoice]); English's follow Shift whatever it is. */
         val letterCase = enumList(R.string.letter_case, "letter_case", LetterCaseChoice.Shift)
+
+        init {
+            section(R.string.section_long_press_swipe)
+        }
+
+        val longPressDelay = hidden {
+            int(
+                R.string.keyboard_long_press_delay,
+                "keyboard_long_press_delay",
+                300,
+                100,
+                700,
+                "ms",
+                10
+            )
+        }
+
+        init {
+            levels(
+                R.string.keyboard_long_press_delay, "keyboard_long_press_delay_level",
+                listOf(longPressDelay.key to longPressDelay.defaultValue),
+                listOf(Level(R.string.level_short, 200), Level(R.string.level_medium, 300), Level(R.string.level_long, 450))
+            )
+        }
         /** 上滑 on every key (060-swipe-slots): off, a swipe up is a character key's tap, a function key as it was. */
         val swipeUp = switch(R.string.swipe_up, SWIPE_UP, true)
         /**
@@ -278,25 +302,11 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
                 note = R.string.mark_at_taken_by_up,
             )
         )
-        val longPressDelay = hidden {
-            int(
-                R.string.keyboard_long_press_delay,
-                "keyboard_long_press_delay",
-                300,
-                100,
-                700,
-                "ms",
-                10
-            )
-        }
 
         init {
-            levels(
-                R.string.keyboard_long_press_delay, "keyboard_long_press_delay_level",
-                listOf(longPressDelay.key to longPressDelay.defaultValue),
-                listOf(Level(R.string.level_short, 200), Level(R.string.level_medium, 300), Level(R.string.level_long, 450))
-            )
+            section(R.string.section_space)
         }
+
         // voice input, as Sogou's long press on the space (without the voice pack holding the space types a space, as 0.5's
         // text build; the toolbar's microphone is what asks for the pack)
         val spaceKeyLongPressBehavior = enumList(
@@ -304,13 +314,24 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             "space_long_press_behavior",
             SpaceLongPressBehavior.Voice,
         )
-        // what voice types
-        val voiceEndMark = enumList(R.string.voice_end_mark, "voice_end_mark", VoiceEndMark.Auto)
-        val voicePausePlayback = switch(R.string.voice_pause_playback, "voice_pause_playback", true, R.string.voice_pause_playback_summary)
-        /** 单位写成符号, on the 语音写法 page (VoiceWritingFragment) with the user's own. */
-        val voiceUnitSymbols = bool("voice_unit_symbols", false)
         val spaceSwipeMoveCursor =
             switch(R.string.space_swipe_move_cursor, "space_swipe_move_cursor", true)
+        val showLangSwitchKey =
+            switch(R.string.show_lang_switch_key, "show_lang_switch_key", true)
+
+        init {
+            section(R.string.section_voice_talk)
+        }
+
+        val voicePausePlayback = switch(R.string.voice_pause_playback, "voice_pause_playback", true, R.string.voice_pause_playback_summary)
+
+        init {
+            section(R.string.section_voice_text)
+        }
+
+        val voiceEndMark = enumList(R.string.voice_end_mark, "voice_end_mark", VoiceEndMark.Auto)
+        /** 单位写成符号, on the 语音写法 page (VoiceWritingFragment) with the user's own. */
+        val voiceUnitSymbols = bool("voice_unit_symbols", false)
         // set on an input method's page or the shared one, with no UI here
         private fun bool(key: String, defaultValue: Boolean) =
             ManagedPreference.PBool(sharedPreferences, key, defaultValue).apply { register() }
@@ -480,8 +501,6 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         /** Shown on the shared page (InputMethodSettings, under 在键上划): how long the pen stays up before a character written on the keys is done. */
         val handwritingPause = stringLike(HANDWRITING_PAUSE, ManagedPreference.enumCodec<HandwritingPause>(), HandwritingPause.Medium)
-        val showLangSwitchKey =
-            switch(R.string.show_lang_switch_key, "show_lang_switch_key", true)
 
         val keyboardHeightPercent: ManagedPreference.PInt
         val keyboardHeightPercentLandscape: ManagedPreference.PInt

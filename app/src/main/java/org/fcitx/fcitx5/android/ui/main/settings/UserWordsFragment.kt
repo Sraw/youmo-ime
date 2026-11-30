@@ -64,10 +64,6 @@ class UserWordsFragment : PaddingPreferenceFragment() {
 
     private lateinit var backups: SwitchPreferenceCompat
 
-    private val voiceAsk = AppPrefs.getInstance().internal.voiceAskRemember
-
-    private lateinit var voiceAsks: SwitchPreferenceCompat
-
     private lateinit var exportLauncher: ActivityResultLauncher<String>
 
     // learning not reaching the disk now (LearnLog.saving): said at the top while it lasts
@@ -119,19 +115,6 @@ class UserWordsFragment : PaddingPreferenceFragment() {
             }
         }
         screen.addPreference(backups)
-        // read by the keyboard as a talk's text goes in: nothing to tell the engine
-        voiceAsks = SwitchPreferenceCompat(ctx).apply {
-            key = VOICE_ASK_KEY
-            isPersistent = false
-            isIconSpaceReserved = false
-            setTitle(R.string.learning_voice_ask)
-            setSummary(R.string.learning_voice_ask_summary)
-            setOnPreferenceChangeListener { _, value ->
-                voiceAsk.setValue(value as Boolean)
-                true
-            }
-        }
-        screen.addPreference(voiceAsks)
         val words = category(R.string.words_section_manage)
         fun addListed(what: LearningOp.Listed) {
             listed[what] = Preference(ctx).apply {
@@ -185,7 +168,6 @@ class UserWordsFragment : PaddingPreferenceFragment() {
         // changed in ⋯ meanwhile
         habits.isChecked = useHabits.getValue()
         backups.isChecked = autoBackup.getValue()
-        voiceAsks.isChecked = voiceAsk.getValue()
         // back from a list: recounted
         refreshCounts()
     }
@@ -257,7 +239,6 @@ class UserWordsFragment : PaddingPreferenceFragment() {
         // the rows' ids: where the settings search points
         const val HABITS_KEY = "learning_use_habits"
         private const val AUTO_BACKUP_KEY = "learning_auto_backup"
-        private const val VOICE_ASK_KEY = "learning_voice_ask"
         private const val ENGLISH_KEY = "english_words"
         private const val CLEAR_KEY = "learning_clear_learned"
         private const val BACKUPS_KEY = "learning_backups"
@@ -272,7 +253,6 @@ class UserWordsFragment : PaddingPreferenceFragment() {
             return listOf(
                 row(R.string.learning_use_habits, HABITS_KEY, R.string.learning_use_habits_summary),
                 row(R.string.learning_auto_backup, AUTO_BACKUP_KEY, R.string.learning_auto_backup_summary),
-                row(R.string.learning_voice_ask, VOICE_ASK_KEY, R.string.learning_voice_ask_summary),
             ) + UserWord.Kind.entries.map { row(title(it), listKey(it)) } +
                 listOf(LearningOp.Listed.NO_PREDICT, LearningOp.Listed.PINS).map { row(LearnedItemsFragment.title(it), listedKey(it)) } +
                 listOf(
