@@ -11,7 +11,9 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -59,6 +61,19 @@ class DockedRoomTest {
         assertEquals(dp(300.0), room.take())
         frame()
         assertEquals("worked out in it: no more", 1, relayouts)
+    }
+
+    @Test
+    fun theHeightMeasuredIsTheRoomBeforeTheLayout() {
+        // worked out in the measure, the first frame is the last: nothing posted after the layout
+        val spec = View.MeasureSpec.makeMeasureSpec(dp(300.0), View.MeasureSpec.EXACTLY)
+        assertTrue(room.measure(spec))
+        assertEquals(dp(300.0), room.take())
+        assertFalse("taken: the same height measured again is no news", room.measure(spec))
+        laidOut(dp(300.0))
+        frame()
+        assertEquals(0, relayouts)
+        assertFalse("not exact: no height to take", room.measure(View.MeasureSpec.makeMeasureSpec(dp(200.0), View.MeasureSpec.AT_MOST)))
     }
 
     @Test

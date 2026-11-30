@@ -26,6 +26,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 角标按键上图标画出来的线条让开，不按图标四周的方框：数字键盘调矮、退格的清除和恢复一个放顶部一个放底部时，⌫ 不再被挤到一边；默认位置下，悬浮的大千、注音九键的退格也画得下清除和恢复两个。字母靠角对齐的主题（如全键盘字母左上）和横屏分开的注音，为留住快捷键图标字母小一点（最多 6%）、角标缩到约 0.9；小屏上调到紧凑的全键盘也为留住快捷键图标，字母小一点（最多 6%）。
 - 主题制作、布局制作网页的 **打开文件…** 列出所有文件，不再因为安卓不认得 `.theme`、`.layout` 后缀而变灰；选了太大或打不开的文件，先提示原因，不去读它。
 
+### 修复
+
+- 横屏全屏的应用（如 B 站全屏视频发弹幕）里第一次弹出键盘会盖住输入框，第二次才正常：第一帧按留着状态栏估的高度画，状态栏被全屏应用藏起来，下一帧键盘又长高一截，按第一次的高度摆好的输入框就被盖住。现在第一帧就按窗口实际的高度排好。
+
 ### Main changes
 
 - A new install's first start walks a full guide: welcome, enabling, choosing as the default, importing the text pack, picking the Chinese input methods (those ticked are used, in the order ticked; 拼音's keyboard and 双拼's scheme chosen there), then a few illustrated pages on features easy to miss: 笔画筛选, 拆字, swiping up and down (only those the methods ticked use). Every page can be skipped, and one left midway is where the next start picks up. An upgrade's first start shows this version's new features; tick **以后不再显示** and they no longer pop up, and **关于 → 版本介绍** opens them again.
@@ -41,6 +45,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 - The floating keyboard's handle and the letter strip of the rare-character page move only after a short drag: a tap or a shaking finger no longer moves the keyboard or jumps a letter. With the handle on top, its narrow strip along the toolbar starts no drag, and a swipe on the toolbar slightly too high drags nothing.
 - Corner marks keep off the lines a key's icon draws, not the square around it: on a short number pad with 清除 at the top and 恢复 at the bottom, ⌫ is no longer shoved aside, and at the default positions the floating 大千 and 注音九键 draw both of ⌫'s marks. Themes with letters set in a corner (such as the full keyboard's top-left) and 注音 split in landscape shrink their letters a little (6% at most) and the marks to about 0.9 to keep the shortcut icons; so does a compact full keyboard on a small screen, its letters up to 6% smaller.
 - **打开文件…** on the theme maker and layout maker pages lists every file, no longer greyed because Android does not know the `.theme` and `.layout` endings; a file too large or not readable is refused with the reason, before it is read.
+
+### Fixes
+
+- In a full-screen app held sideways (sending a 弹幕 on a Bilibili video), the keyboard's first show covered the input box and only the second was right: the first frame was laid out in a room guessed with the status bar, which the full-screen app hides, and the keyboard grew a strip the next frame over a box placed by its first height. The first frame now has the window's own height.
 
 ---
 
