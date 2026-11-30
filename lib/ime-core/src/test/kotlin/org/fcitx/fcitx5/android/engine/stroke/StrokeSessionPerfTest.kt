@@ -55,7 +55,7 @@ class StrokeSessionPerfTest {
 
     private val session = StrokeSession(
         StrokeIndex(strokes),
-        StrokeWords(strokes, words.size, words::get, { -2f - log10(1f + it) }),
+        StrokeWords(strokes, words.size, words::get, { -2f - log10(1f + it) }).also { it.build() },
         strokeLanguage(learner),
     )
 

@@ -8,8 +8,11 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.data.syl
 import org.fcitx.fcitx5.android.engine.learn.Code
+import org.fcitx.fcitx5.android.engine.learn.KeyedRows
 import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.Learner
+import org.fcitx.fcitx5.android.engine.learn.Row
+import org.fcitx.fcitx5.android.engine.learn.Word
 import org.fcitx.fcitx5.android.engine.learn.Words
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Offer
@@ -195,6 +198,13 @@ class StrokeSessionTest {
         s.apply(Action.Reset)
         assertEquals(left[0], s.type("sz'sz").candidates[0])
         assertTrue(Offer.UNPIN in s.offers(0))
+        // picked there (调频), not pinned
+        val kind = Kinds.table(StrokeLookup.BLOCK_TABLE)
+        learner.habits.record(KeyedRows.of(kind, listOf(KeyedRows.Pick("sz'sz", left[1], Row.HOW_PICKED, listed[0])), listOf(Word(left[1], "")), ""))
+        s.apply(Action.Reset)
+        val now = s.type("sz'sz").let { s.candidates(0, 1000).map { it.text } }
+        assertTrue(now.toString(), left[1] in now)
+        assertTrue(Offer.FORGET in s.offers(now.indexOf(left[1])))
     }
 
     @Test
@@ -216,7 +226,7 @@ class StrokeSessionTest {
         assertTrue("心" in picked.candidates || "国" in picked.candidates)
     }
 
-    @Test
+    @Test(timeout = 20_000)
     fun `while the warm-up makes the word buckets a split shows characters, not waiting`() {
         val strokes = strokeTable()
         val asked = CountDownLatch(1)
@@ -239,6 +249,47 @@ class StrokeSessionTest {
         } finally {
             go.countDown()
         }
+    }
+
+    private fun StrokeWords.awaitReady() {
+        while (!ready()) Thread.sleep(5)
+    }
+
+    @Test(timeout = 20_000)
+    fun `word buckets no warm-up made are made aside, a split showing characters till then`() {
+        val strokes = strokeTable()
+        val go = CountDownLatch(1)
+        val words = StrokeWords(strokes, strokeData.vocabulary.size, strokeData.vocabulary::word, {
+            go.await()
+            strokeData.model.score(it)
+        })
+        val s = StrokeSession(StrokeIndex(strokes, ::mainland), words, strokeLanguage())
+        assertEquals(listOf("中", "国", "口", "日"), s.type("sz'sz").candidates)
+        assertTrue(words.making)
+        go.countDown()
+        words.awaitReady()
+        assertEquals("中国", s.apply(Action.Reset).let { s.type("sz'sz") }.candidates[0])
+    }
+
+    @Test(timeout = 20_000)
+    fun `word buckets whose making failed are made again at the next split`() {
+        val strokes = strokeTable()
+        var fail = true
+        val words = StrokeWords(strokes, strokeData.vocabulary.size, strokeData.vocabulary::word, {
+            if (fail) throw IllegalStateException("as a warm-up's read may")
+            strokeData.model.score(it)
+        })
+        // the warm-up's build failing, then the session's own
+        assertTrue(runCatching { words.build() }.isFailure)
+        assertFalse(words.making)
+        val s = StrokeSession(StrokeIndex(strokes, ::mainland), words, strokeLanguage())
+        assertEquals(listOf("中", "国", "口", "日"), s.type("sz'sz").candidates)
+        while (words.making) Thread.sleep(5)
+        assertFalse(words.built)
+        fail = false
+        assertEquals(listOf("中", "国", "口", "日"), s.apply(Action.Reset).let { s.type("sz'sz") }.candidates)
+        words.awaitReady()
+        assertEquals("中国", s.apply(Action.Reset).let { s.type("sz'sz") }.candidates[0])
     }
 
     @Test

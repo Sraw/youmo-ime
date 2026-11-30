@@ -284,8 +284,8 @@ class StrokeSession(
 
     private fun wordsFound(): List<Found> {
         val parts = parts()
-        // not waited for while the warm-up makes its buckets (seconds on a phone): characters till then
-        val index = words?.takeUnless { it.making }
+        // not waited for till its buckets are made (seconds on a phone): characters till then
+        val index = words?.takeIf { it.ready() }
         // a word blocked in pinyin is no word here either, as a table has the dictionary's
         val ok = allowed(code()).let { a -> { t: String -> a(t) && language.user?.blocksText(t) != true } }
         var listed = emptyList<Found>()

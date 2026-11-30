@@ -539,7 +539,7 @@ internal class EngineAssets(
         StrokeIndex(s) { c, pattern, whole -> charInfo.orderMatches(c, pattern, StrokeKeys.WILDCARD, whole) }.also { strokeIndex = it }
     }
 
-    /** 笔画's words, the sentence model's of 2 to 4 characters; their buckets made at the first 分词. */
+    /** 笔画's words, the sentence model's of 2 to 4 characters; their buckets made by the warm-up, else aside at the first 分词. */
     @Synchronized
     fun strokeWords(): StrokeWords? = strokeWords ?: strokes()?.let { s ->
         val vocabulary = pinyinData.vocabulary
