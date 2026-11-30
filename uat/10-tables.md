@@ -397,5 +397,5 @@
 ### TBL-71 [P1] 分词打词：词典里没有的说法由句子模型拼出，中间的字打一笔也行；词后面跟着第一个字
 - **前提**：B0-笔画。空框。
 - **操作**：点 乛 丶 丨 乛，点 分词，点 一，点 分词，再点 乛 丶 丨 乛，看第一页；往后翻到单字，点「能」，看编码栏和候选，点「不能」。重输后再点 丨 乛 一，分词，一，分词，丨 乛 一。
-- **预期**：第一页有「能不能」（排在词典里的词「熊本熊」「观云台」后面）；这些词后面是单字「能」等，点了上屏「能」，编码栏剩下「一'乛丶丨乛」，候选第一页有「不能」，点了框里是「能不能」。丨乛一'一'丨乛一 第一个候选是「是不是」。
+- **预期**：「能不能」排第三（在词典里的词「熊本熊」「观云台」后面）；这些词后面是单字「能」等，点了上屏「能」，编码栏剩下「一'乛丶丨乛」，候选第一页有「不能」，点了框里是「能不能」。丨乛一'一'丨乛一 第一个候选是「是不是」。
 - **JVM**：`StrokeInputUatTest.aWordTheDictionaryHasNotWholeIsComposedAndTheFirstCharacterFollowsTheWords`、`StrokeInputUatTest.aWordTheModelMostlySplitsStillLeadsItsStrokes`（:lib:ime-eval:uatTest，真数据）+ ime-core `StrokeSessionTest`（拼出的词在词典的词后面、单字在最后、选单字留下其余笔画）、`StrokeIndexTest`（词按给的分数排、每个词只算一次）；设备上跑（打、看第一页、点单字接着打）。

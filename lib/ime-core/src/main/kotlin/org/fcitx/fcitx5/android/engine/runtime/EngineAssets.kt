@@ -544,7 +544,8 @@ internal class EngineAssets(
     fun strokeWords(): StrokeWords? = strokeWords ?: strokes()?.let { s ->
         val vocabulary = pinyinData.vocabulary
         val model = pinyinData.model
-        // its own: made on the warm-up thread. A word the model mostly splits (是不是) scores low whole, so it scores as split if likelier
+        // its own: made on the warm-up thread. A word the model mostly splits (是不是) scores low whole, so it scores as split if
+        // likelier; whole too, as a word past the model's (16 743 of them) scores `<unk>` whole and may split worse
         val split = TextWords(model, pinyinData.wordIndex)
         val scratch = TextWords.Scratch()
         val word = VocabularyWord(vocabulary)

@@ -71,6 +71,9 @@ class StrokeSession(
     private val pager = Pager(options.pageSize)
     private val habits get() = language.habits
 
+    // the sentence model's working arrays, for the many texts a key scores
+    private val scratch = TextWords.Scratch()
+
     override var learning = true
 
     private val predictions = Predictions(
@@ -229,7 +232,8 @@ class StrokeSession(
         return { text -> text !in blocked && !language.held(text) }
     }
 
-    private fun charsFound(p: String): List<Found> {
+    // [ordered] false after words, whose ranks these would replace (调频 is the words' under a 分词 code)
+    private fun charsFound(p: String, ordered: Boolean = true): List<Found> {
         val index = index ?: return emptyList()
         val ok = allowed(code())
         val all = index.chars(p).take(MAX_LOOKED).filter(ok).take(MAX_FOUND).toList()
@@ -239,7 +243,8 @@ class StrokeSession(
             // held back as the index holds them, or the text before undoes it
             head.byScore { language.words.logProb(it, prev2, prev) - if (index.heldBack(it, p)) StrokeIndex.ALT_PENALTY else 0f }
         }
-        return byHabit(withWhole(top + all.drop(RERANKED), index.whole(p, WHOLE_PLACES.size + 1).filter(ok))).map(::Found)
+        val listed = withWhole(top + all.drop(RERANKED), index.whole(p, WHOLE_PLACES.size + 1).filter(ok))
+        return (if (ordered) byHabit(listed) else listed).map(::Found)
     }
 
     // a character of just these strokes is wanted now, not after more of its kin: into the first free of
@@ -279,7 +284,8 @@ class StrokeSession(
 
     private fun wordsFound(): List<Found> {
         val parts = parts()
-        val index = words
+        // not waited for while the warm-up makes its buckets (seconds on a phone): characters till then
+        val index = words?.takeUnless { it.making }
         // a word blocked in pinyin is no word here either, as a table has the dictionary's
         val ok = allowed(code()).let { a -> { t: String -> a(t) && language.user?.blocksText(t) != true } }
         var listed = emptyList<Found>()
@@ -295,30 +301,34 @@ class StrokeSession(
             texts += dictionary.drop(RERANKED)
             // past a full list they would never be turned to
             if (dictionary.size < MAX_FOUND) texts += composed(parts, index, texts, ok)
+            // one pinned or picked here stays, wherever the sentence model now puts it
+            texts += (habits.used(code()).map { it.text } + listOfNotNull(habits.pinned(code())?.text))
+                .filter { it !in texts && index.matches(it, parts) && ok(it) }
             listed = byHabit(texts.toList()).map(::Found)
         }
         // then the first character alone, the rest still typed after it: a word the user wants may be none of these
         val first = parts.first()
-        return if (first.isEmpty()) listed else listed + charsFound(first).map { Found(it.text, partial = true) }
+        return if (first.isEmpty()) listed else listed + charsFound(first, ordered = listed.isEmpty()).map { Found(it.text, partial = true) }
     }
 
     // what the dictionary has not whole (能不能): a character or word, then a word or character, as the sentence model
     // likes them after the text before; after the dictionary's, so its words keep their places
     private fun composed(parts: List<String>, byParts: StrokeWords, have: Set<String>, ok: (String) -> Boolean): List<String> {
         val chars = this.index
-        if (chars == null || parts.any { it.isEmpty() }) return emptyList()
+        if (chars == null || parts.any { it.isEmpty() || it[0] == StrokeKeys.WILDCARD }) return emptyList()
         val (prev2, prev) = previous()
         val user = language.user
         fun side(p: List<String>, n: Int): List<String> =
-            (if (p.size == 1) chars.chars(p[0]).take(MAX_LOOKED) else byParts.find(p))
+            (if (p.size == 1) chars.chars(p[0]).take(COMPOSED_LOOKED) else byParts.find(p, COMPOSED_LOOKED))
                 .filter { !language.held(it) && user?.blocksText(it) != true }.take(n).toList()
-        val scored = HashMap<String, Float>()
+        // first found first among equals, as the sort is stable
+        val scored = LinkedHashMap<String, Float>()
         for (at in 1 until parts.size) {
             val right = side(parts.subList(at, parts.size), COMPOSED_RIGHT)
             if (right.isEmpty()) continue
             for (l in side(parts.subList(0, at), COMPOSED_LEFT)) for (r in right) {
                 val text = l + r
-                if (text !in have && text !in scored && ok(text)) scored[text] = language.words.logProb(text, prev2, prev)
+                if (text !in have && text !in scored && ok(text)) scored[text] = language.words.logProb(text, prev2, prev, scratch)
             }
         }
         return scored.keys.toList().byScore { scored.getValue(it) }.take(COMPOSED_MAX)
@@ -359,7 +369,8 @@ class StrokeSession(
         val entry = language.entryOf(item.text)
         journal.committed(item.text, commit, learning)
         predictions.wrote(item.text, entry)
-        if (item.partial) {
+        // a character of the first part, its rest left typed; none left (p' and its 人): a pick as any other
+        if (item.partial && typed.indexOf(StrokeKeys.SEPARATOR) < typed.length - 1) {
             pattern.delete(0, typed.indexOf(StrokeKeys.SEPARATOR) + 1)
             update()
             return snapshot(commit = item.text)
@@ -552,6 +563,9 @@ class StrokeSession(
         private const val COMPOSED_LEFT = 8
         private const val COMPOSED_RIGHT = 64
         private const val COMPOSED_MAX = 10
+
+        // each side's walk: composing runs where the dictionary found few, often after its own walk to the full
+        private const val COMPOSED_LOOKED = 5_000
 
         // where a character of just the strokes typed goes, if not already above
         private val WHOLE_PLACES = intArrayOf(1, 2)

@@ -21,6 +21,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
 
 class StrokeSessionTest {
 
@@ -164,6 +165,80 @@ class StrokeSessionTest {
         assertEquals("丨乛", picked.preedit)
         // the rest by the text before: 国 after 中
         assertEquals("国", picked.candidates[0])
+    }
+
+    @Test
+    fun `a word picked under a split keeps its 调频 ranks with the first part's characters after it`() {
+        val learner = Learner(strokeData)
+        val s = strokeSession(learner)
+        s.apply(Action.Context("", host = true, started = true))
+        repeat(2) {
+            s.type("sz'sz")
+            assertEquals("中国", s.apply(Action.Select(0)).commit)
+        }
+        s.type("sz'sz")
+        assertTrue(Offer.FORGET in s.offers(0))
+        assertNotNull(s.why(0))
+    }
+
+    @Test
+    fun `a word pinned or picked under a split stays listed, though the sentence model would leave it out`() {
+        val learner = Learner(strokeData)
+        val s = strokeSession(learner)
+        s.apply(Action.Context("", host = true, started = true))
+        val listed = s.type("sz'sz").let { s.candidates(0, 1000).map { it.text } }
+        val chars = listOf("中", "国", "口", "日")
+        val left = chars.flatMap { a -> chars.map { b -> a + b } }.filter { it !in listed }
+        assertTrue(listed.toString(), left.size >= 2)
+        val code = Code(Kinds.table(StrokeLookup.BLOCK_TABLE), "sz'sz")
+        learner.habits.pin(code, left[0], "", true)
+        s.apply(Action.Reset)
+        assertEquals(left[0], s.type("sz'sz").candidates[0])
+        assertTrue(Offer.UNPIN in s.offers(0))
+    }
+
+    @Test
+    fun `no word is composed of a part starting with a wildcard`() {
+        val s = strokeSession()
+        s.type("sz'*z")
+        val words = s.candidates(0, 1000).map { it.text }.filter { it.length > 1 }
+        assertTrue(words.toString(), words.isNotEmpty() && words.all { it in setOf("中国", "人口", "人心") })
+    }
+
+    @Test
+    fun `a character picked for a split with nothing after it ends the typing and 联想 follows`() {
+        val s = strokeSession(predict = true)
+        val shown = s.type("sz'").candidates
+        val picked = s.apply(Action.Pick(shown.indexOf("中")))
+        assertEquals("中", picked.commit)
+        assertEquals("", picked.preedit)
+        assertTrue(picked.predicting)
+        assertTrue("心" in picked.candidates || "国" in picked.candidates)
+    }
+
+    @Test
+    fun `while the warm-up makes the word buckets a split shows characters, not waiting`() {
+        val strokes = strokeTable()
+        val asked = CountDownLatch(1)
+        val go = CountDownLatch(1)
+        val words = StrokeWords(strokes, strokeData.vocabulary.size, strokeData.vocabulary::word, {
+            asked.countDown()
+            go.await()
+            strokeData.model.score(it)
+        })
+        val warmUp = Thread { words.build() }.apply { start() }
+        try {
+            asked.await()
+            assertTrue(words.making)
+            val s = StrokeSession(StrokeIndex(strokes, ::mainland), words, strokeLanguage())
+            assertEquals(listOf("中", "国", "口", "日"), s.type("sz'sz").candidates)
+            go.countDown()
+            warmUp.join()
+            assertFalse(words.making)
+            assertEquals("中国", s.apply(Action.Reset).let { s.type("sz'sz") }.candidates[0])
+        } finally {
+            go.countDown()
+        }
     }
 
     @Test

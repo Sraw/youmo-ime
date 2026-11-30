@@ -87,7 +87,8 @@ class StrokeInputUatTest {
         // 能 by four strokes, 不 by its first alone, 能 again: no such word in the dictionary, made of 能 and 不能
         strokes("znsz'h'znsz")
         val at = candidates.indexOf("能不能")
-        assertTrue(candidates.take(SHOWN).toString(), at in 0 until FIRST_PAGE)
+        // after the dictionary's two (熊本熊, 观云台)
+        assertEquals(candidates.take(SHOWN).toString(), 2, at)
         // 能 alone after the words: picked, the rest still typed
         pick("能")
         expectText("能")
