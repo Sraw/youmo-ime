@@ -115,32 +115,7 @@ class EnginesWarmUpTest : EnginesFixture() {
         assertFalse(WarmUp.CHAIZI_KEYS in handed().single())
     }
 
-    /** A table other schemes' pushed out is built again as the next field starts, not at the first U; one walk of the weights a warm-up. */
-    @Test
-    fun aChaiziTablePushedOutByOtherSchemesIsWarmedUpAgain() {
-        val engines = Engines(::load, null, warmUps = warmUps)
-        fun runAll() {
-            later.forEach { it.run() }
-            later.clear()
-        }
-        engines.context(InputMethodCatalog.PINYIN, "")
-        runAll()
-        assertEquals(1, engines.assets.weightWalks.get())
-        // three tables each: nine past the eight kept
-        for (scheme in listOf(EngineSettings.ZIRANMA, EngineSettings.XIAOHE)) {
-            engines.settings = EngineSettings(shuangpin = scheme)
-            engines.context(InputMethodCatalog.SHUANGPIN, "")
-            runAll()
-        }
-        assertFalse(engines.assets.keyedPartsBuilt(NineKeyLetters.STANDARD, null))
-        engines.settings = EngineSettings()
-        engines.context(InputMethodCatalog.PINYIN, "")
-        assertTrue(WarmUp.CHAIZI_KEYS in handed().single())
-        runAll()
-        assertTrue(engines.assets.keyedPartsBuilt(NineKeyLetters.STANDARD, null))
-    }
-
-    /** A table leaves the queue as its warm-up ends, not once seen built: else one built and pushed out, or never reached, is not handed again. */
+    /** A table other schemes' pushed out is built again as the next field starts, not at the first U: it leaves the queue as its warm-up ends, not once seen built. */
     @Test
     fun aChaiziTableIsHandedAgainOnceItsWarmUpHasEndedHoweverItEnded() {
         fun runAll() {
@@ -157,7 +132,21 @@ class EnginesWarmUpTest : EnginesFixture() {
             assertTrue(engines.assets.keyedPartsBuilt(NineKeyLetters.STANDARD, null))
         }
         assertRows(
-            "two schemes' warm-ups queued behind it pushed it out before any field started again" to {
+            "two schemes' tables pushed it out, each warm-up run before the next field start; one walk of the weights a warm-up" to {
+                later.clear()
+                val engines = Engines(::load, null, warmUps = warmUps)
+                engines.context(InputMethodCatalog.PINYIN, "")
+                runAll()
+                assertEquals(1, engines.assets.weightWalks.get())
+                // three tables each: nine past the eight kept
+                for (scheme in listOf(EngineSettings.ZIRANMA, EngineSettings.XIAOHE)) {
+                    engines.settings = EngineSettings(shuangpin = scheme)
+                    engines.context(InputMethodCatalog.SHUANGPIN, "")
+                    runAll()
+                }
+                pinyinHandsItAgain(engines)
+            },
+            "two schemes' warm-ups queued behind it pushed it out before pinyin's next field start" to {
                 later.clear()
                 val engines = Engines(::load, null, warmUps = warmUps)
                 engines.context(InputMethodCatalog.PINYIN, "")

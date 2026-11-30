@@ -328,7 +328,7 @@ def gd13(d):
     d.step("一页页翻完")
     titles = []
     for _ in range(8):
-        titles.append(next((n.text for n in s.app() if n.rid == "page_title"), ""))
+        titles.append(next((n.text for n in s.app() if n.rid == "title_text"), ""))
         if s.find(text="完成"):
             break
         button(d, "下一步")
@@ -362,7 +362,7 @@ def gd12(d):
     titles = ["长句联想"]
     button(d, "下一步")
     s = on(d, "跳过介绍")
-    titles.append(next((n.text for n in s.app() if n.rid == "page_title"), ""))
+    titles.append(next((n.text for n in s.app() if n.rid == "title_text"), ""))
     check(not reads(s, "双拼也能拆字") and s.find(text="完成"), f"第二页是 {s.texts()[:8]}")
     button(d, "完成", after=1.5)
     s = d.screen()
