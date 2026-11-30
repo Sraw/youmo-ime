@@ -42,6 +42,9 @@
     return prefix + name + '.' + type;
   };
 
+  /** Why a file of [size] bytes picked is refused before it is read (past what one theme file may be), else null. */
+  panels.tooBig = (size, lim) => (size > lim.fileBytes ? '文件太大，超过了 App 的限制' : null);
+
   /** YoumoLib.raster: a PNG's or WebP's type, `size` and whether it moves, as the app's RasterIcon reads its header. */
   panels.raster = (L, bytes) => L.raster(bytes);
 

@@ -16,7 +16,14 @@
      * [d] with the file [name] ([bytes]) the sound of [key], kept as `sound-<key>.<its format>` (`sound-<key>-2.<format>` where that name is taken, as when replacing one of the same format); the file the key had
      * before goes where nothing else names it. Throws, saying why, where the app would refuse the file.
      */
+    /** Why a file named [name] is no key sound, in words (the engine's are English), else null. */
+    soundRefused(name) {
+      return /\.(ogg|wav|mp3)$/i.test(name) ? null : '只能用 .ogg、.wav 或 .mp3';
+    },
+
     setSound(d, E, key, name, bytes) {
+      const no = ops.soundRefused(name);
+      if (no) throw new Error(name + ' 用不了：' + no);
       const r = E.readSound(name, bytes);
       if (!r.ok) throw new Error(r.problems[0].message);
       let files = panels.filesOf(d);
@@ -78,7 +85,8 @@
       const s = status(key, file, bytes, r);
       el.append(row(label, h('span', { className: s.bad ? 'bad' : 'muted', textContent: s.text }),
         known.includes(key) ? h('button', { type: 'button', textContent: '选文件…', on: { click: async () => {
-          const f = await api.pickFile('.ogg,.wav,.mp3,audio/ogg,audio/wav,audio/mpeg');
+          // any file: Android names these types differently from the page (audio/x-wav, application/ogg) and greys them out
+          const f = await api.pickFile('', (name, size) => ops.soundRefused(name) || panels.tooBig(size, api.limits()));
           if (!f) return;
           const picked = new Uint8Array(f.bytes);
           // setSound reads it by the engine's rule and throws why where the app would refuse it (apply toasts that,
