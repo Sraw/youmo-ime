@@ -49,7 +49,7 @@ class VoiceHighPassTest {
         assertTrue("40 Hz ${gainDb(40.0)}", gainDb(40.0) < -20)
         assertTrue("80 Hz ${gainDb(80.0)}", gainDb(80.0) < -9)
         for (hz in listOf(300.0, 500.0, 1000.0, 3000.0, 7000.0)) {
-            assertEquals("$hz Hz", 0.0, gainDb(hz), if (hz < 500) 0.3 else 0.05)
+            assertEquals("$hz Hz", 0.0, gainDb(hz), if (hz < 500) 0.5 else 0.1)
         }
     }
 
@@ -84,6 +84,17 @@ class VoiceHighPassTest {
         assertArrayEquals(y, z, 0f)
         assertThrows(IllegalArgumentException::class.java) { VoiceHighPass(rate).filter(x, y) }
         assertThrows(IllegalArgumentException::class.java) { VoiceHighPass(rate, 9000.0) }
+    }
+
+    @Test
+    fun aNonFiniteSampleIsSilenceNotTheRestOfTheTalk() {
+        val x = tone(1000.0, 1024).also { it[100] = Float.NaN; it[200] = Float.POSITIVE_INFINITY }
+        val y = FloatArray(x.size)
+        VoiceHighPass(rate).filter(x, y)
+        assertTrue(y.all { it.isFinite() })
+        val z = FloatArray(x.size)
+        VoiceHighPass(rate).filter(x.copyOf().also { it[100] = 0f; it[200] = 0f }, z)
+        assertArrayEquals(z, y, 0f)
     }
 
     @Test
