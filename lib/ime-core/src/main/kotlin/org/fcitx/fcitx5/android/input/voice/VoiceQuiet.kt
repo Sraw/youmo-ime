@@ -153,8 +153,8 @@ class VoiceQuiet {
     }
 
     companion object {
-        /** silero v5's odds of speech for both voices, VoiceEngine's VAD and FunConfig's cuts: 0.2 to 0.5 measured the same. */
-        const val THRESHOLD = 0.3f
+        /** silero v6.3's odds of speech for both voices, VoiceEngine's VAD and FunConfig's cuts: 0.4 lost a sentence in a car, under 0.35 more noise was typed. */
+        const val THRESHOLD = 0.35f
 
         /**
          * Seconds at [THRESHOLD] before a window is voiced, 6 windows: sherpa's 0.25 (9) missed a crisp 「好」「对」 (0.15

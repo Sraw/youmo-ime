@@ -37,12 +37,12 @@ class VoiceQuietTest {
             f[0].substringBefore('#') to keeps
         }
         // the room's 「I'm sorry.」 goes, a fan's 30 dB down too (silero v4 called it speech), a loud noise's 「我觉得」,
-        // a throat cleared (FSD50K's), a car's rumble alone. FSD50K's sneeze, 「来。」, is typed: silero hears its
-        // high-passed voice as speech, the cost of hearing speech over a car, accepted.
-        for (room in listOf("white-66", "pink-60", "fan", "noise-26", "cough-fsd", "car-only")) assertFalse(room, got.getValue(room))
+        // FSD50K's sneeze, a car's rumble alone. FSD50K's throat cleared, 「咳咳咳咳咳咳，」, is typed: v6.3 holds 10 of its
+        // windows over 0.35 (none at 0.4), a cost of the fewer noises it types over the eval's 354.
+        for (room in listOf("white-66", "pink-60", "fan", "noise-26", "sneeze-fsd", "car-only")) assertFalse(room, got.getValue(room))
         // speech of every kind stays: soft Chinese, soft English over the room, a lone word at a normal level, and
-        // soft Chinese in a room (zouba-q44-room), a crisp 「好」「是」 (voiced at 0.16 s, not at 0.25), a sentence in a car's
-        // rumble 25 dB over it (silero heard none of it unfiltered)
+        // soft Chinese in a room no window of which is voiced (zouba-q44-room: kept for being soft), a crisp 「好」「是」
+        // (voiced at 0.16 s, not at 0.25), a sentence in a car's rumble 25 dB over it (silero heard none of it unfiltered)
         val speeches = listOf(
             "loud-english", "ok", "no", "yes", "hi", "soft-english-over-room", "q44-in-room", "zouba-q44-room", "soft-chinese",
             "hao-crisp", "shi-crisp", "car-speech",

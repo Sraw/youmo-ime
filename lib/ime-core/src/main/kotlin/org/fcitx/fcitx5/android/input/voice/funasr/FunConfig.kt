@@ -16,7 +16,7 @@ import org.fcitx.fcitx5.android.input.voice.VoiceQuiet
  */
 data class FunConfig(
     val sampleRate: Int = 16_000,
-    /** On silero v5, as the base voice's VAD: v4 at 0.5 cut speech in loud noise. */
+    /** On silero v6.3, as the base voice's VAD: v4 at 0.5 cut speech in loud noise. */
     val threshold: Float = VoiceQuiet.THRESHOLD,
     /**
      * Once speech began (a segment open, or while it waits for [minSpeechMs]), odds down to this still count as speech:

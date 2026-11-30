@@ -1,4 +1,4 @@
-"""FunCutterTest's car golden: silero v5's odds a window, as VoiceOdds gives them to the enhanced voice's cutter (each
+"""FunCutterTest's car golden: silero v6.3's odds a window, as VoiceOdds gives them to the enhanced voice's cutter (each
 512-sample window with the 64 before it, zeros before the first; on the gained samples, Gain2), for quiet_golden.py's
 car-speech and car-only, unfiltered and through VoiceHighPass. A line: case, filter (raw or highpass), the odds (%.4f).
 
@@ -30,4 +30,4 @@ if __name__ == '__main__':
             for kind, y in (('raw', np.concatenate(gx)), ('highpass', np.concatenate([hp(w) for w in gx]))):
                 p = odds(y.astype(np.float32))
                 f.write('\t'.join([name, kind] + [f'{v:.4f}' for v in p]) + '\n')
-                print(name, kind, 'max %.2f' % max(p), 'at 0.3+', sum(v >= 0.3 for v in p), 'of', len(p))
+                print(name, kind, 'max %.2f' % max(p), 'at 0.35+', sum(v >= 0.35 for v in p), 'of', len(p))

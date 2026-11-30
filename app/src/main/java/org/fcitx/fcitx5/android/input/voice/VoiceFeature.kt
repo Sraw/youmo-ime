@@ -99,8 +99,8 @@ object VoiceFeature {
     // in the APK whichever pack is there
     private val LIBRARIES = listOf(
         Credit("sherpa-onnx:1.13.8", "Apache-2.0", "https://github.com/k2-fsa/sherpa-onnx/blob/master/LICENSE"),
-        // sherpa-onnx's silero_vad_v5.onnx, as it is
-        Credit("silero-vad:v5", "MIT", "https://github.com/snakers4/silero-vad/blob/master/LICENSE"),
+        // silero-vad's own silero_vad.onnx of v6.3, as it is
+        Credit("silero-vad:v6.3", "MIT", "https://github.com/snakers4/silero-vad/blob/master/LICENSE"),
         // what sherpa-onnx is built with, in its library in the APK; its onnxruntime is credited with handwriting
         Credit("kaldi-native-fbank:1.22.3", "Apache-2.0", "https://github.com/csukuangfj/kaldi-native-fbank/blob/master/LICENSE"),
         Credit("kissfft", "BSD-3-Clause", "https://github.com/mborgerding/kissfft/blob/master/COPYING"),
