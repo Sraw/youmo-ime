@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.ui.setup
 
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -17,7 +16,6 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.annotation.AttrRes
 import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
@@ -39,6 +37,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.guide.ImPicks
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
+import org.fcitx.fcitx5.android.utils.styledColor
 import splitties.dimensions.dp
 
 /** The guide's 选中文输入法: read from what the user has, written by 下一步 (SetupActivity) only where something changed. */
@@ -73,7 +72,7 @@ class ImPicksFragment : Fragment() {
         column.addView(GuideHeadingBinding.inflate(inflater).apply { titleText.setText(R.string.guide_ims_title) }.root)
         column.addView(text(R.string.guide_ims_hint))
         failure = text(0).apply {
-            setTextColor(color(androidx.appcompat.R.attr.colorError))
+            setTextColor(styledColor(androidx.appcompat.R.attr.colorError))
             isVisible = false
         }
         column.addView(failure)
@@ -98,13 +97,7 @@ class ImPicksFragment : Fragment() {
         return ScrollView(ctx).apply { addView(column) }
     }
 
-    private fun text(@StringRes res: Int, size: Float = 16f) = TextView(requireContext()).apply {
-        if (res != 0) setText(res)
-        textSize = size
-        setPadding(0, context.dp(8), 0, context.dp(8))
-    }
-
-    private fun color(@AttrRes attr: Int): Int = TypedValue().also { requireContext().theme.resolveAttribute(attr, it, true) }.data
+    private fun text(@StringRes res: Int, size: Float = 16f) = requireContext().guideText(res, size)
 
     override fun onResume() {
         super.onResume()
@@ -127,6 +120,8 @@ class ImPicksFragment : Fragment() {
     }
 
     private fun show(now: ImPicks.Now, picks: ImPicks) {
+        // read again with the page kept: a layout of the user's may have come or gone as pinyin's keyboard
+        if (rows.isNotEmpty() && keyboardButtons.keys.toList() != choices(now)) unbuild()
         if (rows.isEmpty()) build(now)
         rendering = true
         for (row in rows) {
@@ -227,13 +222,18 @@ class ImPicksFragment : Fragment() {
         return box
     }
 
-    override fun onDestroyView() {
+    private fun unbuild() {
+        rowsBox.removeAllViews()
         rows.clear()
         keyboards = null
         keyboardButtons.clear()
         schemes = null
         schemeButtons.clear()
         luan17Note = null
+    }
+
+    override fun onDestroyView() {
+        unbuild()
         super.onDestroyView()
     }
 

@@ -53,31 +53,26 @@ class GuideClassifyTest {
 
     @Test
     @Uat("GD-12", "GD-14")
-    fun aSixUsersPrefsAreAnUpgrade() {
-        sp.edit { putBoolean("first_run", false) }
+    fun anyOfThreeSignsIsAnUpgrade() = assertRows(
+        "a 0.6 user's preferences" to { upgrade { sp.edit { putBoolean("first_run", false) } } },
+        // first_run is written by the engine's first start: packs imported before it still had data
+        "a resource pack with first_run still true" to {
+            upgrade {
+                sp.edit { putBoolean("first_run", true) }
+                packs.resolve("text").mkdirs()
+            }
+        },
+        "the engine's directory" to { upgrade { engine.mkdirs() } },
+    )
+
+    private fun upgrade(sign: () -> Unit) {
+        sp.edit { clear() }
+        engine.deleteRecursively()
+        packs.deleteRecursively()
+        sign()
         val prefs = AppPrefs(sp)
         judge(prefs)
         assertFalse(prefs.internal.guidePending.getValue())
-        assertEquals("", prefs.internal.guideState().introSeen)
-    }
-
-    /** first_run is written by the engine's first start: packs imported before it still had data. */
-    @Test
-    fun aResourcePackWithFirstRunStillTrueIsAnUpgrade() {
-        sp.edit { putBoolean("first_run", true) }
-        packs.mkdirs()
-        packs.resolve("text").mkdirs()
-        val prefs = AppPrefs(sp)
-        judge(prefs)
-        assertFalse(prefs.internal.guidePending.getValue())
-        assertEquals("", prefs.internal.guideState().introSeen)
-    }
-
-    @Test
-    fun theEnginesDirectoryIsAnUpgrade() {
-        engine.mkdirs()
-        val prefs = AppPrefs(sp)
-        judge(prefs)
         assertEquals("", prefs.internal.guideState().introSeen)
     }
 

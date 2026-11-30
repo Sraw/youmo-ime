@@ -60,7 +60,7 @@ class ToolbarButtonsFragment : Fragment(), OnItemChangedListener<Item> {
             describeRow = { item ->
                 if ((item as? Item.Button)?.button != ToolbarButton.WordHint) null
                 else buildSpannedString {
-                    append(getString(R.string.im_word_hint))
+                    append(getString(ToolbarButtonLooks.of(ToolbarButton.WordHint).label))
                     append("\n")
                     inSpans(RelativeSizeSpan(SUMMARY_SIZE)) { append(getString(R.string.toolbar_word_hint_summary)) }
                 }

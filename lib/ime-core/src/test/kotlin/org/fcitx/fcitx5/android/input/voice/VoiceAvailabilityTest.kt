@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.voice
 
+import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.input.voice.VoiceAvailability.Card
 import org.fcitx.fcitx5.android.input.voice.VoiceAvailability.Reason
 import org.fcitx.fcitx5.android.input.voice.VoiceAvailability.Unusable
@@ -44,19 +45,19 @@ class VoiceAvailabilityTest {
 
     @Test
     fun eachStatusSaysWhetherVoiceRunsAndWhy() {
-        for (row in table) {
+        assertRows(table, Row::name) { row ->
             val got = VoiceAvailability.of(row.status, row.funLoads)
-            assertEquals(row.name, row.said, got)
-            assertEquals(row.name, row.said is Usable, got.usable)
+            assertEquals(row.said, got)
+            assertEquals(row.said is Usable, got.usable)
         }
     }
 
     @Test
     fun theCardIsTheReasonAndNoneWhileVoiceRuns() {
-        for (row in table) {
+        assertRows(table, Row::name) { row ->
             val got = VoiceAvailability.of(row.status, row.funLoads)
             val card = got.card(importing = false)
-            if (got is Unusable) assertEquals(row.name, Card(got.reason, got.version, false), card) else assertNull(row.name, card)
+            if (got is Unusable) assertEquals(Card(got.reason, got.version, false), card) else assertNull(card)
         }
     }
 

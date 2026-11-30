@@ -575,10 +575,10 @@
    * layout as the engine's readOwnLayout reads it, `oldFaces` its group keys' faces of a page before L8 drawn as now
    * (oldGroupFaces: the file itself the app still refuses); throws with what the page says otherwise (a zip, past the
    * app's size, not UTF-8, one that does not read: its first problem; one of a built-in board's id). A layout the
-   * checker would refuse otherwise is still drawn.
+   * checker would refuse otherwise is still drawn. [size]: the file's, when [bytes] is only its start.
    */
-  function openLayout(E, bytes) {
-    const read = oldGroupFaces(layoutText(bytes, E.layoutFormat().limits.bytes));
+  function openLayout(E, bytes, size = bytes.length) {
+    const read = oldGroupFaces(layoutText(bytes, E.layoutFormat().limits.bytes, size));
     // the picker offers every file: one with no <keyboard> is told so in words, not the XML parser's
     if (!F.elements(read.xml, 'keyboard').length) throw new Error('不是布局文件：没有 <keyboard>');
     const r = E.readOwnLayout(read.xml);

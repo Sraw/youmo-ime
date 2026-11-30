@@ -21,6 +21,10 @@ internal class SettingsMemo<K : Any, V : Any>(private val capacity: Int, private
     @Synchronized
     operator fun contains(key: K): Boolean = held.containsKey(key)
 
+    /** [key]'s value if held, made by no one and not counted as a use: a check keeps nothing from being let go. */
+    @Synchronized
+    fun peek(key: K): V? = held.entries.firstOrNull { it.key == key }?.value
+
     internal val size: Int
         @Synchronized get() = held.size
 }

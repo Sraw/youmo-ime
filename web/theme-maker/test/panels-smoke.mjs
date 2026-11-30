@@ -292,6 +292,20 @@ async function main() {
     const help = await js(`document.getElementById('help-panel').open ? [...document.querySelectorAll('#help-panel a')].map((a) => a.href).join(' ') : ''`);
     check(/docs\/theme-maker\.md/.test(help) && /docs\/theme-format\.md/.test(help), 'help: open with its links: ' + help);
     await js(`document.getElementById('help-panel').close()`);
+    // 打开 .layout… filters by no type: a video picked there is refused by its size, only its start read
+    await js(`(() => {
+      document.getElementById('toast').textContent = '';
+      window.__readMost = 0; const r = window.__arrayBuffer = Blob.prototype.arrayBuffer;
+      Blob.prototype.arrayBuffer = function () { window.__readMost = Math.max(window.__readMost, this.size); return r.call(this); };
+      const inp = document.getElementById('layout-input');
+      inp.click = function () { const dt = new DataTransfer(); dt.items.add(new File([new Uint8Array((64 << 20) + 1)], 'video.mp4')); this.files = dt.files; this.onchange(); };
+      const s = document.getElementById('env-board'); s.value = '@open'; s.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    let bigLayout = '';
+    for (let i = 0; i < 100 && !(bigLayout = await js(`document.getElementById('toast').textContent`)); i++) await wait(100);
+    const readMost = await js(`(() => { Blob.prototype.arrayBuffer = window.__arrayBuffer; return window.__readMost; })()`);
+    const layoutMax = await js(`globalThis['youmo-engine'].YoumoEngine.layoutFormat().limits.bytes`);
+    check(bigLayout === '打不开这个布局：文件 ' + ((64 << 20) + 1) + ' 字节，布局最大 64 KB' && readMost === layoutMax + 1, '打开 .layout… a video: refused by its size, not read whole: ' + bigLayout + ' ' + readMost);
     const k17 = readFileSync(new URL('../examples/layouts/k17.layout', import.meta.url), 'utf8');
     await js(`(() => {
       for (const id of ['env-bar', 'env-show', 'env-sheet']) { const s = document.getElementById(id); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); }

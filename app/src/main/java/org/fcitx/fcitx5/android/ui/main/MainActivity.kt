@@ -33,14 +33,15 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.ThisDevice
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.databinding.ActivityMainBinding
+import org.fcitx.fcitx5.android.guide.GuideOpening
 import org.fcitx.fcitx5.android.guide.GuidePolicy
 import org.fcitx.fcitx5.android.guide.Intro
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
-import org.fcitx.fcitx5.android.ui.guide.IntroPages.imsNow
 import org.fcitx.fcitx5.android.ui.main.settings.QuickPhraseFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.setup.SetupActivity
+import org.fcitx.fcitx5.android.ui.setup.imsNow
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
 import org.fcitx.fcitx5.android.utils.navigateWithAnim
@@ -55,16 +56,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var navController: NavController
 
-    // how this opening came, read once: the next resume is the launcher's (a singleTask keeps its intent)
-    private var entry = GuidePolicy.Entry.LAUNCHER
+    // a singleTask keeps its intent: how this opening came is used once, at its resume
+    private var opening = GuideOpening()
 
     private var introRead: Job? = null
-
-    // decided at an opening and at a return after the user left the app; not back from a picker, a permission's dialog
-    // or the system's settings a page here opened, which would put the guide over that page
-    private var decideAtResume = true
-    private var away = false
-    private var opening = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // after an update the settings are often the first to ask, and would probe and try on the main thread
@@ -97,52 +92,44 @@ class MainActivity : AppCompatActivity() {
             supportActionBar?.setDisplayHomeAsUpEnabled(!dest.hasRoute<SettingsRoute.Index>())
         }
         // recreated: the pages are restored and the intent was acted on
-        if (savedInstanceState == null) entry = processIntent(intent)
-        // a rotation keeps the page in use; a read the home page was waiting for is asked again
-        decideAtResume = savedInstanceState?.getBoolean(KEY_DECIDE) ?: true
+        val entry = if (savedInstanceState == null) processIntent(intent) else GuidePolicy.Entry.LAUNCHER
+        opening = GuideOpening(entry, savedInstanceState?.getBoolean(KEY_DECIDE))
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(KEY_DECIDE, decideAtResume || away || introRead?.isActive == true)
+        outState.putBoolean(KEY_DECIDE, opening.saved(reading = introRead?.isActive == true))
     }
 
     override fun onResume() {
         super.onResume()
-        opening = false
-        // a leave that ended without a stop (a translucent page, a permission's dialog) was no leave
-        away = false
         // the system's settings open this singleTask activity over the gone setup, and the launcher only brings the task back
-        if (decideAtResume) showGuide()
-        decideAtResume = false
+        opening.resumed()?.let(::showGuide)
     }
 
     override fun onRestart() {
         super.onRestart()
-        if (away) decideAtResume = true
+        opening.restarted()
     }
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        // also said for a page this one opens
-        if (!opening) away = true
-        dropRead(if (opening) "page opened" else "left")
+        dropRead(opening.userLeft())
     }
 
     override fun onPause() {
-        // a rotation's read is asked again by the new one
-        if (!isChangingConfigurations) dropRead("not resumed")
+        opening.paused(isChangingConfigurations)?.let(::dropRead)
         super.onPause()
     }
 
     @Deprecated("Deprecated in Java")
     @Suppress("DEPRECATION")
     override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
-        opening = true
+        opening.opened()
         try {
             super.startActivityForResult(intent, requestCode, options)
         } catch (e: ActivityNotFoundException) {
-            opening = false
+            opening.notOpened()
             throw e
         }
     }
@@ -154,15 +141,19 @@ class MainActivity : AppCompatActivity() {
         Timber.i("guide: intro read dropped, %s", why)
     }
 
-    private fun showGuide() {
-        val entry = entry.also { entry = GuidePolicy.Entry.LAUNCHER }
+    private fun showGuide(entry: GuidePolicy.Entry) {
         val state = AppPrefs.getInstance().internal.guideState()
         val intros = IntroPages.intros()
-        fun policy(shown: List<Intro>, skipped: Boolean) = GuidePolicy.decide(
-            state, InputMethodUtil.isEnabled(), InputMethodUtil.isSelected(), skipped, shown, entry, IntroPages.guide(),
-        )
-        fun decide(shown: List<Intro>) = policy(shown, SetupActivity.skipped).also {
-            val bySkip = it is GuidePolicy.Decision.None && SetupActivity.skipped && policy(shown, false) !is GuidePolicy.Decision.None
+        fun decide(shown: List<Intro>) = GuidePolicy.decide(
+            state,
+            enabled = InputMethodUtil.isEnabled(),
+            selected = InputMethodUtil.isSelected(),
+            skippedThisProcess = SetupActivity.skipped,
+            intros = shown,
+            entry = entry,
+            guide = IntroPages.guide(),
+        ).also {
+            val bySkip = (it as? GuidePolicy.Decision.None)?.bySkip == true
             Timber.i("guide: %s from %s%s", it, entry, if (bySkip) ", skipped this process" else "")
         }
         if (!GuidePolicy.mayShowIntro(state, entry, intros)) return show(decide(intros))
@@ -179,7 +170,7 @@ class MainActivity : AppCompatActivity() {
             // the intros are for the input methods in use: unread, none this time (nor marked seen)
             val shown = now?.uses(AppPrefs.getInstance().keyboard.imKeyboards())?.let { uses -> intros.map { it.shownTo(uses) } }.orEmpty()
             // a leave or a page opened cancels it; STARTED, as an answer at once comes in onResume before the lifecycle says resumed
-            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && !isChangingConfigurations && !opening) {
+            if (opening.answered(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED), isChangingConfigurations)) {
                 show(decide(shown))
             } else {
                 Timber.i("guide: intro read dropped, not resumed")
@@ -203,8 +194,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        entry = processIntent(intent)
-        decideAtResume = true
+        opening.newIntent(processIntent(intent))
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -221,19 +211,18 @@ class MainActivity : AppCompatActivity() {
         if (intent?.getBooleanExtra(EXTRA_HOME, false) == true) navController.popBackStack(SettingsRoute.Index, false)
         val action = intent?.action ?: return GuidePolicy.Entry.LAUNCHER
         when (action) {
-            // a dictionary to import: nothing else shown over its question
+            // a dictionary to import: nothing else shown over its question; one not opened asks nothing, as the launcher
             Intent.ACTION_VIEW -> {
-                intent.data?.takeIf { importable(this, it) }?.let {
-                    AlertDialog.Builder(this)
-                        .setTitle(R.string.pinyin_dict)
-                        .setMessage(R.string.whether_import_dict)
-                        .setNegativeButton(android.R.string.cancel) { _, _ -> }
-                        .setPositiveButton(android.R.string.ok) { _, _ ->
-                            navController.popBackStack(SettingsRoute.Index, false)
-                            navController.navigateWithAnim(SettingsRoute.PinyinDict(it))
-                        }
-                        .show()
-                }
+                val uri = intent.data?.takeIf { importable(this, it) } ?: return GuidePolicy.Entry.LAUNCHER
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.pinyin_dict)
+                    .setMessage(R.string.whether_import_dict)
+                    .setNegativeButton(android.R.string.cancel) { _, _ -> }
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        navController.popBackStack(SettingsRoute.Index, false)
+                        navController.navigateWithAnim(SettingsRoute.PinyinDict(uri))
+                    }
+                    .show()
                 return GuidePolicy.Entry.KEYBOARD_ROUTE
             }
             Intent.ACTION_RUN -> {

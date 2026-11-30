@@ -148,17 +148,31 @@ object SearchHighlight {
             main.postDelayed({
                 val position = (list.adapter as? PreferenceGroup.PreferencePositionCallback)?.getPreferenceAdapterPosition(pref) ?: return@postDelayed
                 val row = list.findViewHolderForAdapterPosition(position)?.itemView ?: return@postDelayed
-                // a disabled row draws no pressed state: veiled instead, as a hand-drawn control is
-                val veil = if (pref.isEnabled) null else veil(row)
-                Hooks.flashed = row
-                row.isPressed = true
-                Timber.i("search: flashed %s", PREF + pref.key)
-                row.postDelayed({
-                    row.isPressed = false
-                    veil?.let(row.overlay::remove)
-                }, FLASH)
+                pressRow(list, row, pref)
             }, SETTLE)
         }
+    }
+
+    private fun pressRow(list: RecyclerView, row: View, pref: Preference) {
+        // a disabled row draws no pressed state: veiled instead, as a hand-drawn control is
+        val veil = if (pref.isEnabled) null else veil(row)
+        Hooks.flashed = row
+        row.isPressed = true
+        Timber.i("search: flashed %s", PREF + pref.key)
+        var lifted = false
+        lateinit var recycled: RecyclerView.RecyclerListener
+        fun lift() {
+            if (lifted) return
+            lifted = true
+            row.isPressed = false
+            veil?.let(row.overlay::remove)
+            // posted: removed while the list calls its listeners, the one after it would be skipped
+            main.post { list.removeRecyclerListener(recycled) }
+        }
+        // scrolled within the flash, the row may be bound to another setting: it would wear the veil
+        recycled = RecyclerView.RecyclerListener { if (it.itemView === row) lift() }
+        list.addRecyclerListener(recycled)
+        main.postDelayed({ lift() }, FLASH)
     }
 
     /** setPreferenceScreen posts the adapter bind, and scrollToPreference before it does nothing: retried for a second. */

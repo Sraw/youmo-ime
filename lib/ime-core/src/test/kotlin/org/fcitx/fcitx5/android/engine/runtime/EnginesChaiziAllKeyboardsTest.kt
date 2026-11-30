@@ -166,9 +166,13 @@ class EnginesChaiziAllKeyboardsTest : EnginesFixture() {
                 e.u(b)
                 e.press(b.im, b.keys("niuniuniu"))
                 e.onEvent(b.im, EngineEvent.PICK, 0)
+                // 好 is a dictionary word: the fallback puts U and it together, picked for itself
                 e.u(b)
-                e.press(b.im, b.keys("niuniuniu"))
-                e.onEvent(b.im, EngineEvent.PICK, e.candidates(b.im, 0, 10).map { it.text }.indexOfFirst { it.startsWith("U") && it.length > 1 }.coerceAtLeast(0))
+                e.press(b.im, b.keys("haohaohao"))
+                val shown = e.candidates(b.im, 0, 10).map { it.text }
+                val fallback = shown.indexOfFirst { it.startsWith("U") && it.length > 1 }
+                assertTrue(b.name + shown, fallback >= 0)
+                e.onEvent(b.im, EngineEvent.PICK, fallback)
                 assertTrue(b.name + e.userWords(), e.userWords().none { it.text == "犇" || it.text.startsWith("U") })
                 e.onEvent(b.im, EngineEvent.RESET, 0)
                 e.u(b)

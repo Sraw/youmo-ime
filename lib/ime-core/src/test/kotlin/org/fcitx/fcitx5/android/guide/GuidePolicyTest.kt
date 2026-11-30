@@ -55,6 +55,8 @@ class GuidePolicyTest {
             assertEquals(Decision.None(), decide(fresh, Entry.KEYBOARD_ROUTE))
             assertEquals(Decision.None(), decide(upgraded, Entry.KEYBOARD_ROUTE))
             assertEquals(Decision.None(), decide(done, Entry.KEYBOARD_ROUTE, enabled = false))
+            // nothing was due: no skip to say in the log
+            assertEquals(Decision.None(), decide(fresh, Entry.KEYBOARD_ROUTE, skipped = true))
         },
         "the launcher: the guide, where it was left" to {
             assertEquals(Decision.Full("welcome"), decide(fresh, enabled = false, selected = false))
@@ -72,7 +74,12 @@ class GuidePolicyTest {
         },
         "the launcher: nothing" to {
             assertEquals(Decision.None(), decide(done))
-            assertEquals(Decision.None(), decide(done, enabled = false, skipped = true))
+            assertEquals(Decision.None(bySkip = true), decide(done, enabled = false, skipped = true))
+        },
+        "the launcher before the first start judged (intro_seen null): nothing shown, nothing written" to {
+            assertEquals(Decision.None(), decide(GuideState(introSeen = null)))
+            assertEquals(Decision.SystemOnly(), decide(GuideState(introSeen = null), enabled = false))
+            assertFalse(GuidePolicy.mayShowIntro(GuideState(introSeen = null), Entry.LAUNCHER, intros))
         },
     )
 
@@ -81,13 +88,13 @@ class GuidePolicyTest {
     fun leftByBackOnTheFirstPageFromThePackGateItIsNotShownAgain() {
         assertEquals(Decision.Full("pack"), decide(fresh, Entry.PACK_GATE))
         // the entry used once: the next resume is the launcher's, and back skipped it in this process
-        assertEquals(Decision.None(), decide(fresh, Entry.LAUNCHER, enabled = false, skipped = true))
+        assertEquals(Decision.None(bySkip = true), decide(fresh, Entry.LAUNCHER, enabled = false, skipped = true))
     }
 
     @Test
     fun anIntroLeftOnItsSystemStepsIsNotShownAgainThisProcessNorSeen() {
-        assertEquals(Decision.None(), decide(upgraded, enabled = false, skipped = true))
-        assertEquals(Decision.None(), decide(upgraded, skipped = true))
+        assertEquals(Decision.None(bySkip = true), decide(upgraded, enabled = false, skipped = true))
+        assertEquals(Decision.None(bySkip = true), decide(upgraded, skipped = true))
         // a new process decides again
         assertTrue((decide(upgraded, enabled = false) as Decision.Intro).system)
     }

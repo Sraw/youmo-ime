@@ -429,6 +429,7 @@ def kb87(d):
 
 
 case("KB-88", needs="manual:输入测试台 null_before 框里退格上滑清除、下滑恢复，光标留在原处；还没写成脚本，在模拟器上手工跑")(lambda d: None)
+case("KB-142", needs="manual:乱序17 页和全键盘页互改 H/HP 不串、删 D 的 U 后长按 D 没有 U、恢复此键默认 U 回来；还没写成脚本，在模拟器上手工跑")(lambda d: None)
 
 
 def board_keys(d, need=False):

@@ -4,190 +4,51 @@
  */
 package org.fcitx.fcitx5.android.ui.setup
 
-import android.content.Context
-import android.content.Intent
 import android.os.Bundle
-import android.os.Looper
 import android.view.View
-import android.view.inputmethod.InputMethodInfo
-import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.ImageView
 import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.core.view.ViewCompat
-import androidx.test.core.app.ApplicationProvider
-import androidx.viewpager2.widget.ViewPager2
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import androidx.lifecycle.SavedStateHandle
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FakeHostApi
-import org.fcitx.fcitx5.android.core.FakeHostConnection
-import org.fcitx.fcitx5.android.core.HostApi
-import org.fcitx.fcitx5.android.core.InputMethodEntry
-import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.ShuangpinNames
-import org.fcitx.fcitx5.android.daemon.HostConnection
-import org.fcitx.fcitx5.android.daemon.HostDaemon
-import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.guide.GuidePolicy
-import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.guide.ImPicks
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
+import org.fcitx.fcitx5.android.pack.ImportResult
+import org.fcitx.fcitx5.android.pack.Refusal
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
 import org.fcitx.fcitx5.android.ui.main.MainActivity
-import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
-import org.fcitx.fcitx5.android.uat.SettingsHarness
-import org.fcitx.fcitx5.android.utils.InputMethodUtil
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import java.time.Duration
 
 /** The guide, the intros and the two system steps, on a [FakeHostApi]; which opens when is GuidePolicyTest's. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
-class SetupActivityTest {
-
-    private val context = ApplicationProvider.getApplicationContext<Context>()
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val api = FakeHostApi()
-
-    /** A host that answers the read and then, set, no more. */
-    private var unreached = false
-
-    /** Set, the host answers once it completes. */
-    private var held: kotlinx.coroutines.CompletableDeferred<Unit>? = null
-
-    private val connection = object : HostConnection {
-        private val fake = FakeHostConnection(scope, api)
-        override val lifecycleScope get() = fake.lifecycleScope
-        override fun <T> runImmediately(block: suspend HostApi.() -> T): T = fake.runImmediately(block)
-        override suspend fun <T> runOnReady(block: suspend HostApi.() -> T): T {
-            check(!unreached) { "host gone" }
-            held?.await()
-            return fake.runOnReady(block)
-        }
-        override fun runIfReady(block: suspend HostApi.() -> Unit) = fake.runIfReady(block)
-    }
-
-    private val internal get() = AppPrefs.getInstance().internal
-    private val pinyinKeyboard get() = AppPrefs.getInstance().keyboard.pinyinKeyboard
-    private val before = HostDaemon.testConnection
-    private val controllers = mutableListOf<ActivityController<SetupActivity>>()
-
-    private fun entry(name: String) = InputMethodEntry(name, name, "", name, "zh_CN")
-
-    @Before
-    fun setUp() {
-        api.availableIme = (ALL_LISTED + InputMethodCatalog.ENGLISH).map(::entry).toTypedArray()
-        api.enabledIme = listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH).map(::entry).toTypedArray()
-        HostDaemon.testConnection = { connection }
-        GuideModel.configWritable = { true }
-        SetupActivity.skipped = false
-        pinyinKeyboard.setValue(PinyinKeyboard.Full)
-        internal.guidePending.setValue(true)
-        internal.introSeen.setValue(IntroPages.newest)
-        internal.introNever.setValue(false)
-        internal.guideStep.setValue("")
-    }
-
-    // the flag and the seams are the process's: a later test must not find them set
-    @After
-    fun tearDown() {
-        controllers.forEach { runCatching { it.pause().stop().destroy() } }
-        HostDaemon.testConnection = before
-        GuideModel.configWritable = { true }
-        SetupActivity.skipped = false
-        held = null
-        pinyinKeyboard.setValue(PinyinKeyboard.Full)
-        internal.guidePending.setValue(false)
-        internal.introSeen.setValue(IntroPages.newest)
-        internal.introNever.setValue(false)
-        internal.guideStep.setValue("")
-        enable(false)
-        scope.cancel()
-    }
-
-    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
-
-    private fun launch(intent: Intent, saved: Bundle? = null): ActivityController<SetupActivity> {
-        val c = Robolectric.buildActivity(SetupActivity::class.java, intent)
-        if (saved == null) c.setup() else c.setup(saved)
-        controllers += c
-        settle(c.get())
-        return c
-    }
-
-    // the pager makes its pages as a drawn frame would
-    private fun settle(activity: SetupActivity) {
-        idle()
-        activity.window.decorView.let {
-            it.measure(View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(HEIGHT, View.MeasureSpec.EXACTLY))
-            it.layout(0, 0, WIDTH, HEIGHT)
-        }
-        idle()
-    }
-
-    /** Waited for, as a write first asks the storage off the main thread. */
-    private fun until(activity: SetupActivity, what: String, done: () -> Boolean) {
-        repeat(WAITS) {
-            settle(activity)
-            if (done()) return
-            Thread.sleep(WAIT_MS)
-        }
-        error("never $what")
-    }
-
-    private fun SetupActivity.pager() = findViewById<ViewPager2>(R.id.viewpager)
-    private fun SetupActivity.at() = pages[pager().currentItem]
-
-    private fun SetupActivity.go(id: String) {
-        pager().setCurrentItem(pages.indexOf(id), false)
-        settle(this)
-    }
-
-    private fun SetupActivity.click(id: Int) {
-        findViewById<Button>(id).performClick()
-        settle(this)
-    }
-
-    private fun SetupActivity.views(): List<View> = KeyboardHarness.all(window.decorView).filter { it.isShown }.toList()
-
-    private fun SetupActivity.box(im: String): CheckBox =
-        views().filterIsInstance<CheckBox>().first { it.text.startsWith(InputMethodNames.of(this, im, im)) }
-
-    private fun SetupActivity.radio(text: String): RadioButton = views().filterIsInstance<RadioButton>().first { it.text == text }
-
-    private fun SetupActivity.shows(text: String) = views().filterIsInstance<TextView>().any { it.text.toString() == text }
-
-    private fun guide(start: String = GuidePolicy.WELCOME) = launch(SetupActivity.guide(context, start))
-
-    private fun onIms(): SetupActivity = guide().get().apply {
-        go(GuidePolicy.IMS)
-        until(this, "read") { views().any { it is CheckBox } }
-    }
-
-    private fun enable(on: Boolean) {
-        val ours = InputMethodInfo(context.packageName, InputMethodUtil.serviceName, "幽默输入法", null)
-        shadowOf(context.getSystemService(InputMethodManager::class.java)).setEnabledInputMethodInfoList(if (on) listOf(ours) else emptyList())
-    }
-
-    private fun writes() = api.calls.filter { it.startsWith("setEnabledIme") || it.startsWith("setImOptions") }
+class SetupActivityTest : SetupActivityFixture() {
 
     @Test
     @Uat("GD-01")
@@ -201,6 +62,14 @@ class SetupActivityTest {
         assertEquals(View.INVISIBLE, a.findViewById<View>(R.id.prev_button).visibility)
         assertEquals(a.getString(R.string.guide_skip_guide), a.findViewById<Button>(R.id.skip_button).text)
         assertEquals(a.getString(R.string.guide_start), a.findViewById<Button>(R.id.next_button).text)
+    }
+
+    @Test
+    fun eachPageHasAnItemIdOfItsOwn() {
+        val all = GuidePolicy.SETUP + IntroPages.PAGES.map { GuidePolicy.FEATURE + it.id }
+        val ids = all.map { SetupActivity.itemIdOf(it) }
+        assertTrue(ids.toString(), ids.all { it >= 0 })
+        assertEquals(all.size, ids.toSet().size)
     }
 
     @Test
@@ -255,7 +124,7 @@ class SetupActivityTest {
         a.click(R.id.next_button)
         until(a, "written") { a.at() != GuidePolicy.IMS }
         assertEquals(listOf(InputMethodCatalog.SHUANGPIN, InputMethodCatalog.WUBI, InputMethodCatalog.ENGLISH), api.enabledIme.map { it.uniqueName })
-        assertEquals(mapOf(EngineSettings.SHUANGPIN_PROFILE to EngineSettings.SHOUDAO), kotlinx.coroutines.runBlocking { api.imOptions(InputMethodCatalog.SHUANGPIN) })
+        assertEquals(mapOf(EngineSettings.SHUANGPIN_PROFILE to EngineSettings.SHOUDAO), runBlocking { api.imOptions(InputMethodCatalog.SHUANGPIN) })
         // pinyin not ticked: its keyboard is not written
         assertEquals(PinyinKeyboard.Full, pinyinKeyboard.getValue())
     }
@@ -270,12 +139,12 @@ class SetupActivityTest {
         shoudao.performClick()
         settle(a)
         assertTrue(shoudao.isChecked)
-        assertEquals(shoudao.id, (shoudao.parent as android.widget.RadioGroup).checkedRadioButtonId)
+        assertEquals(shoudao.id, (shoudao.parent as RadioGroup).checkedRadioButtonId)
         val nine = a.radio(a.getString(PinyinKeyboard.NineKeys.stringRes))
         nine.performClick()
         settle(a)
         assertTrue(nine.isChecked)
-        assertEquals(nine.id, (nine.parent as android.widget.RadioGroup).checkedRadioButtonId)
+        assertEquals(nine.id, (nine.parent as RadioGroup).checkedRadioButtonId)
     }
 
     /** Enabled in the system's settings, back on the guide: the page made beside it before says so when it is turned to. */
@@ -311,6 +180,18 @@ class SetupActivityTest {
         assertFalse(a.box(InputMethodCatalog.PINYIN).isChecked)
     }
 
+    /** Pinyin's keyboard become a layout of the user's while the page was kept: read again, that one is shown, kept. */
+    @Test
+    fun aKeyboardChangedMeanwhileIsShownOnTheKeptPage() {
+        val a = onIms()
+        a.go(GuidePolicy.PACK)
+        pinyinKeyboard.setValue(PinyinKeyboard.Custom)
+        a.go(GuidePolicy.IMS)
+        val kept = a.getString(R.string.guide_custom_kept)
+        until(a, "read again") { a.views().filterIsInstance<RadioButton>().any { it.text == kept } }
+        assertTrue(a.radio(kept).isChecked)
+    }
+
     @Test
     @Uat("GD-18")
     fun theReaderHearsThePageItsCountAndEachTicksPlace() {
@@ -328,7 +209,7 @@ class SetupActivityTest {
         assertTrue((1..9).none { wubi == a.getString(R.string.guide_ims_ticked, it) })
         a.go(GuidePolicy.FEATURE + IntroPages.GUIDE.first())
         val page = IntroPages.page(IntroPages.GUIDE.first())!!
-        val image = a.views().filterIsInstance<android.widget.ImageView>().first { it.id == R.id.page_image }
+        val image = a.views().filterIsInstance<ImageView>().first { it.id == R.id.page_image }
         assertEquals(a.getString(page.alt), image.contentDescription)
         assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, a.findViewById<View>(R.id.page_dots).importantForAccessibility)
     }
@@ -461,7 +342,10 @@ class SetupActivityTest {
         assertEquals(listOf(GuidePolicy.ENABLE, GuidePolicy.SELECT) + pages.map { GuidePolicy.FEATURE + it.id }, a.pages)
         val never = a.findViewById<CheckBox>(R.id.never_check)
         assertFalse(never.isShown)
+        // the system steps see nothing
+        assertEquals("", internal.introSeen.getValue())
         a.click(R.id.skip_button)
+        assertEquals("", internal.introSeen.getValue())
         a.click(R.id.skip_button)
         assertEquals(GuidePolicy.FEATURE + pages.first().id, a.at())
         assertEquals(IntroPages.newest, internal.introSeen.getValue())
@@ -471,6 +355,19 @@ class SetupActivityTest {
         never.performClick()
         assertTrue(internal.introNever.getValue())
         assertEquals(a.getString(R.string.guide_skip_intro), a.findViewById<Button>(R.id.skip_button).text)
+    }
+
+    /** Back on its first step: left for this process, nothing seen. */
+    @Test
+    fun anIntroLeftOnItsStepsIsNotSeen() {
+        upgraded()
+        val pages = IntroPages.INTROS.last().second.map { GuidePolicy.Shown(it) }
+        val a = launch(SetupActivity.intro(context, GuidePolicy.Decision.Intro(pages, system = true, newest = IntroPages.newest))).get()
+        assertEquals(GuidePolicy.ENABLE, a.at())
+        a.onBackPressedDispatcher.onBackPressed()
+        assertTrue(a.isFinishing)
+        assertTrue(SetupActivity.skipped)
+        assertEquals("", internal.introSeen.getValue())
     }
 
     @Test
@@ -489,7 +386,7 @@ class SetupActivityTest {
         api.enabledIme = listOf(InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH).map(::entry).toTypedArray()
         val step = GuidePolicy.FEATURE + "chaizi_sp"
         internal.guideStep.setValue(step)
-        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
         held = gate
         val a = guide(step).get()
         assertEquals(step, internal.guideStep.getValue())
@@ -503,7 +400,7 @@ class SetupActivityTest {
         api.enabledIme = listOf(InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH).map(::entry).toTypedArray()
         val step = GuidePolicy.FEATURE + "chaizi_sp"
         internal.guideStep.setValue(step)
-        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
         held = gate
         val a = guide(step).get()
         while (a.at() != GuidePolicy.IMS) a.click(R.id.prev_button)
@@ -526,27 +423,61 @@ class SetupActivityTest {
 
     @Test
     fun aWriteWhileReadingIsNoFailureAndAReadAnsweredClearsTheUnreached() {
-        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
         held = gate
-        val model = GuideModel(androidx.lifecycle.SavedStateHandle())
+        val model = GuideModel(SavedStateHandle())
         model.read()
         idle()
-        assertFalse(kotlinx.coroutines.runBlocking { model.write() })
+        assertFalse(runBlocking { model.write() })
         assertNull(model.failure.value)
         gate.complete(Unit)
         held = null
         idle()
         assertTrue(model.read.value is GuideModel.Read.Done)
-        val lost = GuideModel(androidx.lifecycle.SavedStateHandle())
+        val lost = GuideModel(SavedStateHandle())
         unreached = true
         lost.read()
         idle()
-        assertFalse(kotlinx.coroutines.runBlocking { lost.write() })
+        assertFalse(runBlocking { lost.write() })
         assertEquals(GuideModel.Failure.UNREACHED, lost.failure.value)
         unreached = false
         lost.read()
         idle()
         assertNull(lost.failure.value)
+    }
+
+    /** The engine slower than the wait: said not written, but what it was handed is finished once it answers. */
+    @Test
+    fun aWriteTheEngineAnswersLateIsFinished() {
+        val model = GuideModel(SavedStateHandle())
+        model.read()
+        idle()
+        model.pick(ImPicks(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN), ImKeyboard.NINE_KEYS, EngineSettings.XIAOHE))
+        val gate = CompletableDeferred<Unit>()
+        held = gate
+        val written = scope.async { model.write() }
+        waitFor("the wait's end", Duration.ofSeconds(1)) { written.isCompleted }
+        assertFalse(runBlocking { written.await() })
+        assertEquals(GuideModel.Failure.UNREACHED, model.failure.value)
+        gate.complete(Unit)
+        held = null
+        waitFor("landed") { (model.read.value as? GuideModel.Read.Done)?.now?.enabled?.contains(InputMethodCatalog.SHUANGPIN) == true }
+        assertEquals(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH), api.enabledIme.map { it.uniqueName })
+        assertEquals(PinyinKeyboard.NineKeys, pinyinKeyboard.getValue())
+        assertNull(model.failure.value)
+    }
+
+    /** What the engine kept, not what was asked: one it does not have is not taken as written. */
+    @Test
+    fun theListWrittenIsTheEnginesOwn() {
+        val model = GuideModel(SavedStateHandle())
+        model.read()
+        idle()
+        model.pick(ImPicks(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.CANGJIE), ImKeyboard.FULL, EngineSettings.XIAOHE))
+        val written = scope.async { model.write() }
+        waitFor("written") { written.isCompleted }
+        assertTrue(runBlocking { written.await() })
+        assertEquals(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH), (model.read.value as GuideModel.Read.Done).now.enabled)
     }
 
     @Test
@@ -564,13 +495,36 @@ class SetupActivityTest {
         internal.guidePending.setValue(false)
         internal.introSeen.setValue("")
         val a = launch(SetupActivity.view(context, IntroPages.newest)).get()
-        assertEquals(IntroPages.INTROS.last().second.map { GuidePolicy.FEATURE + it }, a.pages)
+        val own = IntroPages.INTROS.last().second.map { GuidePolicy.FEATURE + it }
+        assertEquals(own, a.pages.filter { it in own })
         assertFalse(a.findViewById<View>(R.id.never_check).isShown)
         assertEquals(View.INVISIBLE, a.findViewById<View>(R.id.skip_button).visibility)
         a.onBackPressedDispatcher.onBackPressed()
         assertTrue(a.isFinishing)
         assertEquals("", internal.introSeen.getValue())
         assertFalse(SetupActivity.skipped)
+    }
+
+    /** 0.7.0 from 关于: the 拆字 page of each keyboard, as a user who saw theirs at the upgrade opens it again. */
+    @Test
+    fun aVersionFromAboutHasEachKeyboardsPage() {
+        val a = launch(SetupActivity.view(context, "0.7.0")).get()
+        assertEquals(listOf("long_phrase", "voice_fun", "sp_chaizi", "keys_chaizi").map { GuidePolicy.FEATURE + it }, a.pages)
+    }
+
+    /** An import's results from the resource packs page: seen only where the guide's pack page was on screen with them. */
+    @Test
+    fun importResultsLeftBeforeThePackPageStay() {
+        PackImports.finished(listOf(PackImports.Outcome("words.txt", ImportResult.Refused(Refusal.NotAPack("words.txt")))))
+        val skipped = guide()
+        skipped.get().click(R.id.skip_button)
+        skipped.pause().stop().destroy()
+        assertNotNull(PackImports.results.value)
+        val said = guide(GuidePolicy.PACK)
+        assertEquals(GuidePolicy.PACK, said.get().at())
+        said.get().finish()
+        said.pause().stop().destroy()
+        assertNull(PackImports.results.value)
     }
 
     @Test
@@ -580,154 +534,5 @@ class SetupActivityTest {
         a.click(R.id.skip_button)
         assertTrue(a.isFinishing)
         assertTrue(SetupActivity.skipped)
-    }
-
-    /** From the keyboard's 需要导入文字包, left at once: the launcher's next resume this process opens nothing. */
-    @Test
-    @Uat("GD-10")
-    fun thePackGateLeftByBackDoesNotComeBack() {
-        SetupActivity.skipped = true
-        val intent = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_RUN)
-            .putExtra(MainActivity.EXTRA_SETTINGS_ROUTE, SettingsRoute.Packs).putExtra(MainActivity.EXTRA_PACK_GATE, true)
-        SettingsHarness(api, intent).use { st ->
-            val opened = shadowOf(st.activity).nextStartedActivity
-            assertEquals(SetupActivity::class.java.name, opened.component?.className)
-            val a = launch(opened).get()
-            assertEquals(GuidePolicy.PACK, a.at())
-            while (!a.isFinishing) {
-                a.onBackPressedDispatcher.onBackPressed()
-                settle(a)
-            }
-            st.leaveAndReturn()
-            assertNull(shadowOf(st.activity).nextStartedActivity)
-        }
-    }
-
-    @Test
-    @Uat("GD-11")
-    fun aKeyboardsPageOpensNothingAndTheLauncherAfterDoes() {
-        val intent = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_RUN)
-            .putExtra(MainActivity.EXTRA_SETTINGS_ROUTE, SettingsRoute.InputMethodList)
-        SettingsHarness(api, intent).use { st ->
-            st.activity
-            assertNull(shadowOf(st.activity).nextStartedActivity)
-            // a file picker the page opened, back from it: still the page, not the guide over it
-            st.activity.startActivity(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"))
-            assertEquals(Intent.ACTION_OPEN_DOCUMENT, shadowOf(st.activity).nextStartedActivity?.action)
-            st.leaveAndReturn()
-            assertNull(shadowOf(st.activity).nextStartedActivity)
-            // a permission's dialog: paused, not stopped
-            st.dialogOver()
-            assertNull(shadowOf(st.activity).nextStartedActivity)
-            st.leaveAndReturn()
-            assertEquals(SetupActivity::class.java.name, shadowOf(st.activity).nextStartedActivity?.component?.className)
-        }
-    }
-
-    @Test
-    fun aDialogBeforeAPickerPutsNothingOverThePage() {
-        val intent = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_RUN)
-            .putExtra(MainActivity.EXTRA_SETTINGS_ROUTE, SettingsRoute.InputMethodList)
-        SettingsHarness(api, intent).use { st ->
-            assertNull(shadowOf(st.activity).nextStartedActivity)
-            st.dialogOver()
-            st.activity.startActivity(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"))
-            assertEquals(Intent.ACTION_OPEN_DOCUMENT, shadowOf(st.activity).nextStartedActivity?.action)
-            st.leaveAndReturn()
-            assertNull(shadowOf(st.activity).nextStartedActivity)
-        }
-    }
-
-    @Test
-    fun aPageThatCouldNotOpenIsNoPageOpened() {
-        val intent = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_RUN)
-            .putExtra(MainActivity.EXTRA_SETTINGS_ROUTE, SettingsRoute.InputMethodList)
-        SettingsHarness(api, intent).use { st ->
-            assertNull(shadowOf(st.activity).nextStartedActivity)
-            shadowOf(st.activity.application).checkActivities(true)
-            runCatching { st.activity.startActivity(Intent("org.fcitx.fcitx5.android.test.NOWHERE")) }
-            shadowOf(st.activity.application).checkActivities(false)
-            st.leaveAndReturn()
-            assertEquals(SetupActivity::class.java.name, shadowOf(st.activity).nextStartedActivity?.component?.className)
-        }
-    }
-
-    @Test
-    fun aRotationPutsNothingOverThePageInUse() {
-        val intent = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_RUN)
-            .putExtra(MainActivity.EXTRA_SETTINGS_ROUTE, SettingsRoute.InputMethodList)
-        SettingsHarness(api, intent).use { st ->
-            assertNull(shadowOf(st.activity).nextStartedActivity)
-            st.recreate()
-            assertNull(shadowOf(st.activity).nextStartedActivity)
-        }
-    }
-
-    private fun slowHost(gate: kotlinx.coroutines.CompletableDeferred<Unit>) = object : HostApi by api {
-        override suspend fun enabledIme() = gate.await().let { api.enabledIme() }
-    }
-
-    private fun upgraded() {
-        internal.guidePending.setValue(false)
-        internal.introSeen.setValue("")
-    }
-
-    private fun SettingsHarness.started() = shadowOf(activity).nextStartedActivity?.component?.className
-
-    @Test
-    @Uat("GD-13")
-    fun aSlowEngineStillShowsTheIntrosOnTheHomePage() {
-        upgraded()
-        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
-        SettingsHarness(api, host = slowHost(gate)).use { st ->
-            st.activity
-            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(SLOW_S))
-            assertNull(st.started())
-            gate.complete(Unit)
-            st.idle()
-            assertEquals(SetupActivity::class.java.name, st.started())
-        }
-    }
-
-    @Test
-    fun aRotationWhileTheEngineIsReadAsksAgain() {
-        upgraded()
-        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
-        SettingsHarness(api, host = slowHost(gate)).use { st ->
-            st.activity
-            st.recreate()
-            gate.complete(Unit)
-            st.idle()
-            assertEquals(SetupActivity::class.java.name, st.started())
-        }
-    }
-
-    @Test
-    fun aPageOpenedWhileTheEngineIsReadDropsTheIntros() {
-        upgraded()
-        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
-        SettingsHarness(api, host = slowHost(gate)).use { st ->
-            st.activity
-            st.open(SettingsRoute.InputMethodList)
-            gate.complete(Unit)
-            st.idle()
-            assertNull(st.started())
-            st.recreate()
-            assertNull(st.started())
-            assertEquals("", internal.introSeen.getValue())
-            st.leaveAndReturn()
-            assertEquals(SetupActivity::class.java.name, st.started())
-        }
-    }
-
-    private companion object {
-        const val SLOW_S = 11L
-        val ALL_LISTED = listOf(
-            InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.WUBI,
-        )
-        const val WIDTH = 1080
-        const val HEIGHT = 2400
-        const val WAITS = 200
-        const val WAIT_MS = 10L
     }
 }

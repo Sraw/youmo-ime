@@ -421,8 +421,6 @@ class SettingsIndexTest {
     @Test
     @Uat("ST-156", "ST-159")
     fun strokeFilterFindsFourInEachLanguage() {
-        val app = RuntimeEnvironment.getApplication()
-        fun inLanguage(tag: String) = app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) })
         assertRows(
             "zh-CN: 笔画筛选" to { strokeFilterFindsFour(inLanguage("zh-CN"), "笔画筛选") },
             "zh-TW: 筆畫篩選" to { strokeFilterFindsFour(inLanguage("zh-TW"), "筆畫篩選") },
@@ -449,19 +447,24 @@ class SettingsIndexTest {
             Triple(R.string.voice_engine, R.array.kw_old_voice_engine, at(SettingsRoute.Voice, VoiceSettingsFragment.ENGINE_KEY)),
             Triple(R.string.learning_voice_ask, R.array.kw_old_voice_ask, at(SettingsRoute.Voice, VoiceSettingsFragment.VOICE_ASK_KEY)),
         )
-        for (tag in listOf("zh-CN", "zh-TW", "en")) {
+        val rows = listOf("zh-CN", "zh-TW", "en").flatMap { tag ->
             val ctx = inLanguage(tag)
             val search = SettingsSearch(SettingsIndex.build(ctx))
-            for ((title, former, target) in renamed) {
-                for (name in listOf(ctx.getString(title)) + ctx.resources.getStringArray(former)) {
-                    val found = search.find(name).map { it.target }
-                    assertTrue("$tag $name: $found", target in found)
+            val names = renamed.flatMap { (title, former, target) ->
+                (listOf(ctx.getString(title)) + ctx.resources.getStringArray(former)).map { name ->
+                    "$tag $name → $target" to {
+                        val found = search.find(name).map { it.target }
+                        assertTrue(found.toString(), target in found)
+                    }
                 }
             }
             // 英文 kept its names but one: each array but 字母大小写's says something there
-            val empty = renamed.filter { ctx.resources.getStringArray(it.second).isEmpty() }.map { ctx.resources.getResourceEntryName(it.second) }
-            assertEquals(tag, if (tag == "en") listOf("kw_old_letter_case") else emptyList<String>(), empty)
+            names + ("$tag: the empty arrays" to {
+                val empty = renamed.filter { ctx.resources.getStringArray(it.second).isEmpty() }.map { ctx.resources.getResourceEntryName(it.second) }
+                assertEquals(if (tag == "en") listOf("kw_old_letter_case") else emptyList<String>(), empty)
+            })
         }
+        assertRows(*rows.toTypedArray())
     }
 
     // 语音输入's row and 资源包's card share the name: each opens its own page

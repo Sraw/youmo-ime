@@ -32,7 +32,8 @@ object GuidePolicy {
         /** The two system steps alone; [seen]: `intro_seen` to write now (intros left with no page for this user). */
         data class SystemOnly(val seen: String? = null) : Decision
 
-        data class None(val seen: String? = null) : Decision
+        /** [bySkip]: something was due but skipped in this process, which the log says. */
+        data class None(val seen: String? = null, val bySkip: Boolean = false) : Decision
     }
 
     const val WELCOME = "welcome"
@@ -67,19 +68,19 @@ object GuidePolicy {
             Entry.KEYBOARD_ROUTE -> Decision.None()
             Entry.PACK_GATE -> if (state.guidePending) Decision.Full(PACK) else Decision.None()
             Entry.LAUNCHER -> when {
-                state.guidePending -> if (skippedThisProcess) Decision.None() else Decision.Full(startAt(state.guideStep, enabled, selected, guide))
+                state.guidePending -> if (skippedThisProcess) Decision.None(bySkip = true) else Decision.Full(startAt(state.guideStep, enabled, selected, guide))
                 else -> {
                     val seen = state.introSeen?.takeIf { !state.introNever }
                     val pages = seen?.let { unseen(intros, it) }.orEmpty()
                     val newest = intros.lastOrNull()?.version
                     when {
                         // left before its first feature page (back on the system steps): not again this process, not seen
-                        pages.isNotEmpty() && skippedThisProcess -> Decision.None()
+                        pages.isNotEmpty() && skippedThisProcess -> Decision.None(bySkip = true)
                         pages.isNotEmpty() && newest != null -> Decision.Intro(pages, system, newest)
                         else -> {
                             // none left for this user: seen, so not judged again at each opening
                             val mark = newest?.takeIf { seen != null && laterThan(intros, seen).isNotEmpty() }
-                            if (system) Decision.SystemOnly(mark) else Decision.None(mark)
+                            if (system) Decision.SystemOnly(mark) else Decision.None(mark, bySkip = skippedThisProcess && (!enabled || !selected))
                         }
                     }
                 }

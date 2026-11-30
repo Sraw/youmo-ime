@@ -1800,15 +1800,7 @@ def app_prefs(d, values):
     (a running one writes back what it holds); pushed, as run-as reads /data/local/tmp"""
     prefs = f"/data/user/0/{PKG}/shared_prefs/{PKG}_preferences.xml"
     d.sh(f"am force-stop {PKG}")
-    old = d.sh(f"run-as {PKG} cat {prefs} 2>/dev/null")
-    lines = [l for l in old.splitlines() if l.strip() and not l.strip().startswith(("<?xml", "<map", "</map"))
-             and not any(f'name="{k}"' in l for k in values)]
-    for k, v in values.items():
-        if isinstance(v, bool):
-            lines.append(f'    <boolean name="{k}" value="{str(v).lower()}" />')
-        else:
-            lines.append(f'    <string name="{k}">{v}</string>')
-    xml = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n" + "\n".join(lines) + "\n</map>\n"
+    xml = prefs_xml(d.sh(f"run-as {PKG} cat {prefs} 2>/dev/null"), values)
     with tempfile.NamedTemporaryFile("w", suffix=".xml", delete=False, encoding="utf-8") as f:
         f.write(xml)
     try:
@@ -1819,6 +1811,23 @@ def app_prefs(d, values):
         f"mkdir -p {os.path.dirname(prefs)} && cp /data/local/tmp/youmo-uat-prefs.xml {prefs} && echo wrote"))
     if "wrote" not in out:
         raise Blocked(f"run-as 写设置失败：{out.strip()[:120]}")
+
+
+def prefs_xml(old, values):
+    """the SharedPreferences file [old] (no <map>: none yet) with [values] (bool or str) in place of those keys"""
+    try:
+        root = ET.fromstring(old) if "<map" in old else ET.Element("map")
+    except ET.ParseError as e:
+        # written over, a file not read would lose every setting in it
+        raise Blocked(f"读不懂设置文件：{e}") from None
+    for el in [el for el in root if el.get("name") in values]:
+        root.remove(el)
+    for k, v in values.items():
+        if isinstance(v, bool):
+            ET.SubElement(root, "boolean", name=k, value=str(v).lower())
+        else:
+            ET.SubElement(root, "string", name=k).text = v
+    return "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n" + ET.tostring(root, encoding="unicode") + "\n"
 
 
 def skip_guide(d):

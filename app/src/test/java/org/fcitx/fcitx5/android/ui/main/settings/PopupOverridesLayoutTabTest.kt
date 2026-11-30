@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import kotlinx.coroutines.CompletableDeferred
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -228,5 +229,20 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         d.dismiss()
         st.idle()
         assertEquals(listOf("+", "D", "ð", "U"), KeyCaps.resolver(st.activity, "luan17")!!.edit(KeyId("luan17/d")).items)
+    }
+
+    // fcitx starting tells nothing on: 乱序17's tab is shown till it does, then remade by what is on
+    @Test
+    fun luan17sTabWhileFcitxStartsIsRemadeOnceItTellsWhatIsOn() {
+        EngineState.shuangpinScheme = ShuangpinScheme.LUAN17
+        val starting = CompletableDeferred<Unit>()
+        st.api.starting = starting
+        openPage()
+        val name = st.s(R.string.shuangpin_luan17)
+        assertTrue(texts().toString(), name in texts())
+        st.api.enabledIme = arrayOf(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH).map { InputMethodEntry(it, it, "", it, "zh_CN") }.toTypedArray()
+        starting.complete(Unit)
+        st.idle()
+        assertFalse(texts().toString(), name in texts())
     }
 }

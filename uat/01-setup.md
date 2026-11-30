@@ -11,7 +11,7 @@
 - **前提**：B0-设置，然后返回桌面。
 - **操作**：再次打开"幽默输入法"应用。
 - **预期**：直接显示设置首页，不再出现向导。
-- **JVM**：`SettingsMenuUatTest.enabledAndSelectedTheAppOpensOnItsHomePage`（已启用并选中时打开应用：不启动向导，直接是设置首页的十项）；设备上不跑。
+- **JVM**：`SettingsMenuUatTest.enabledAndSelectedTheAppOpensOnItsHomePage`（已启用并选中时打开应用：不启动向导，直接是设置首页的十一项加界面语言）；设备上不跑。
 
 ### SET-03 [P0] 默认有拼音和英文两个输入法
 - **前提**：B0-设置。

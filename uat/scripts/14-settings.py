@@ -2374,6 +2374,10 @@ def voice_page_lit_by_import(d):
     open_result(d, "语音包", "语音输入")
     flash_shot(d, "pref:voice_engine", "搜旧名语音识别：语音输入页，语音包那一行闪一下")
 
+    settings_search(d, "yuyin", "语音")
+    d.wait(lambda s: sum(n.text == "语音输入" and not n.cls.endswith("EditText") for n in s.app()) >= 2, 10, step=0.3, what="搜语音的结果")
+    d.shot("app", "搜语音：语音输入页在最上，同名的语音输入（长按空格、按键字符和快捷键）紧跟着，语音写法、语音包在后")
+
     home(d, "语音输入")
     how = d.summary("怎么开始说话") or ""
     check(how == "按住空格说话，或点工具栏的麦克风", f"怎么开始说话写「{how}」")

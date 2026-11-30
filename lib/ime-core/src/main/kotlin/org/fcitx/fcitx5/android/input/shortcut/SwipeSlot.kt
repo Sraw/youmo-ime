@@ -169,6 +169,7 @@ class SwipeSlots private constructor(
     override fun toString(): String = "SwipeSlots($orientation, $table, $copied)"
 
     companion object {
+        /** No [copied] marks: a save starts from the stored text's [parse], which keeps them. */
         val Default = SwipeSlots(SwipeOrientation.FirstUp, emptyMap())
 
         private const val VERSION = "@"

@@ -191,15 +191,14 @@ class EngineOptionsTest {
         assertEquals("True", options.page(InputMethodCatalog.SHUANGPIN)!!.leaves()[EngineSettings.SHUANGPIN_KEYS_SHOWN])
     }
 
-    // 拆字 is one switch for full pinyin and 双拼: a 0.7.0 test build's ShuangpinChaizi is not read, and goes at the next save
+    // 拆字 is one switch for full pinyin and 双拼: the old 双拼 拆字 key is not read, and goes at the next save
     @Test
     fun chaiziIsOneSwitchAndTheOldShuangpinOneIsDropped() {
         val old = EngineOptions().apply { load("ShuangpinChaizi=False\n") }
         assertEquals(true, old.toSettings(ModelLevel.HIGH).chaizi)
-        assertEquals(true, old.toSettings(ModelLevel.HIGH).shuangpinCapitalU)
         assertFalse(old.text(), "ShuangpinChaizi" in old.text())
         val off = EngineOptions().apply { load("Chaizi=False\n") }.toSettings(ModelLevel.HIGH)
-        assertEquals(false, off.shuangpinCapitalU)
+        assertEquals(false, off.chaizi)
         assertFalse("ShuangpinChaizi" in EngineOptions().page(InputMethodCatalog.SHUANGPIN)!!.leaves())
         assertEquals("True", EngineOptions().page(InputMethodCatalog.PINYIN)!!.leaves()[EngineSettings.CHAIZI])
     }

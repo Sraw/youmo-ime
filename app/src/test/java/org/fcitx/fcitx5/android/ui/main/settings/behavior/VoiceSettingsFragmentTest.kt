@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
 import android.net.Uri
+import android.os.LocaleList
 import android.os.Looper
 import android.widget.Button
 import androidx.navigation.fragment.NavHostFragment
@@ -18,6 +19,7 @@ import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.SpaceLongPressBehavior
 import org.fcitx.fcitx5.android.input.voice.VoiceAvailability
@@ -26,7 +28,6 @@ import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackRequirement
-import org.fcitx.fcitx5.android.pack.PackShelf
 import org.fcitx.fcitx5.android.pack.Refusal
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.SettingsHarness
@@ -47,8 +48,9 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import timber.log.Timber
 import java.io.File
-import java.nio.file.Files
 import java.time.Duration
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 /** 语音输入: its rows and groups, greyed with a card saying why while the voice pack cannot run, as the pack changes. */
 @RunWith(RobolectricTestRunner::class)
@@ -145,6 +147,15 @@ class VoiceSettingsFragmentTest {
         assertEquals(line, openedBeforeTheRead().said(VoiceSettingsFragment.ENGINE_KEY))
     }
 
+    // a line kept from before a change of language: a blank one till the read, not the other language's
+    @Test
+    fun aLineKeptInAnotherLanguageIsNotShown() {
+        VoiceSettingsFragment.lastEngineLine = LocaleList.forLanguageTags("en") to "Basic voice"
+        assertEquals(" ", openedBeforeTheRead().said(VoiceSettingsFragment.ENGINE_KEY))
+        val line = VoiceFeature.engineLine(st.activity)
+        until("the pack's line", { packSaid() }, step = st::idle) { packSaid() == line }
+    }
+
     @Test
     fun theRowsOpenTheirPages() {
         st.open(SettingsRoute.Voice)
@@ -202,25 +213,7 @@ class VoiceSettingsFragmentTest {
         until("the pack's line", { packSaid() }, step = st::idle) { packSaid() == VoiceFeature.engineLine(st.activity) }
     }
 
-    private fun requirements(voice: PackRequirement) = TestShelves.requirements + (PackKind.VOICE to voice)
-
-    private val takesBoth = PackRequirement(1..2, mapOf(PackKind.VOICE.engine to 1, EngineSupport.FUN to 1))
-
-    /** The voice pack [bytes] imported by a shelf taking both engines, then the shelf read again as [then] has it. */
-    private fun shelfWith(bytes: ByteArray, then: PackRequirement = takesBoth): PackShelf {
-        val dir = Files.createTempDirectory("packs").toFile()
-        val first = PackShelf(dir, listOf(TestShelves.packs.publicKey), requirements(takesBoth)).apply { load() }
-        check(first.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
-        check(first.import(bytes.inputStream()) is ImportResult.Imported)
-        return PackShelf(dir, listOf(TestShelves.packs.publicKey), requirements(then)).apply { load() }
-    }
-
-    private fun voicePack(version: Int = 1, format: Int = 1, engine: String? = null): ByteArray {
-        val files = mapOf("voice/test.txt" to "voice v$version".toByteArray())
-        return TestShelves.packs.pack(PackKind.VOICE, files, version, format, TestShelves.packs.manifest(PackKind.VOICE, files, version, format, engine = engine))
-    }
-
-    private fun useEnhanced() = PackStore.useShelf(shelfWith(voicePack(engine = EngineSupport.FUN)))
+    private fun useEnhanced() = PackStore.useShelf(VoiceShelves.enhanced())
 
     private fun cardFor(shelf: () -> Unit): String? {
         shelf()
@@ -232,26 +225,38 @@ class VoiceSettingsFragmentTest {
         return card()?.title?.toString().also { st.page.findNavController().popBackStack(); st.idle() }
     }
 
+    /** A voice pack as [shelf] puts it, the runtime loading as [loads]: the card's sentence and the home row's, none and 增强 where voice runs. */
+    private class Case(val why: String, val loads: Boolean, val shelf: () -> Unit, val card: String?, val home: String)
+
     @Test
     fun eachReasonVoiceCannotRunIsItsOwnSentence() {
         val damaged = {
-            val shelf = shelfWith(voicePack())
+            val shelf = VoiceShelves.shelfWith(VoiceShelves.voicePack())
             val file = File(shelf.dir(PackKind.VOICE)!!, "voice/test.txt")
             file.writeBytes(file.readBytes().also { it[0] = (it[0].toInt() xor 1).toByte() })
             check(shelf.verify(PackKind.VOICE))
             PackStore.useShelf(shelf)
         }
-        assertEquals(st.s(R.string.voice_card_damaged), cardFor(damaged))
-        val old = { PackStore.useShelf(shelfWith(voicePack(version = 1), PackRequirement(1..2, mapOf(PackKind.VOICE.engine to 3, EngineSupport.FUN to 1)))) }
-        assertEquals(st.s(R.string.voice_card_needs_update, 3), cardFor(old))
-        val newer = { PackStore.useShelf(shelfWith(voicePack(version = 5, format = 2), PackRequirement.of(PackKind.VOICE, format = 1, minVersion = 1))) }
-        assertEquals(st.s(R.string.voice_card_needs_app, 5), cardFor(newer))
-        VoiceFeature.funLoadsForTest = { false }
-        assertEquals(st.s(R.string.voice_card_fun_unloadable), cardFor(::useEnhanced))
-        // the same pack where its runtime loads
-        VoiceFeature.funLoadsForTest = { true }
-        VoiceFeature.lastFunLoads = null
-        assertEquals(null, cardFor(::useEnhanced))
+        val old = {
+            PackStore.useShelf(VoiceShelves.shelfWith(VoiceShelves.voicePack(version = 1), PackRequirement(1..2, mapOf(PackKind.VOICE.engine to 3, EngineSupport.FUN to 1))))
+        }
+        val newer = {
+            PackStore.useShelf(VoiceShelves.shelfWith(VoiceShelves.voicePack(version = 5, format = 2), PackRequirement.of(PackKind.VOICE, format = 1, minVersion = 1)))
+        }
+        val cases = listOf(
+            Case("damaged", true, damaged, st.s(R.string.voice_card_damaged), st.s(R.string.home_voice_damaged)),
+            Case("needs update", true, old, st.s(R.string.voice_card_needs_update, 3), st.s(R.string.home_voice_needs_update, 3)),
+            Case("needs a newer app", true, newer, st.s(R.string.voice_card_needs_app, 5), st.s(R.string.home_voice_needs_app, 5)),
+            Case("enhanced, its runtime not loading", false, ::useEnhanced, st.s(R.string.voice_card_fun_unloadable), st.s(R.string.home_voice_fun_unloadable)),
+            Case("enhanced, its runtime loading", true, ::useEnhanced, null, st.s(R.string.home_voice_enhanced)),
+        )
+        assertRows(cases, Case::why) { case ->
+            VoiceFeature.funLoadsForTest = { case.loads }
+            VoiceFeature.lastFunLoads = null
+            assertEquals(case.card, cardFor(case.shelf))
+            val availability = VoiceAvailability.of(PackStore.status(PackKind.VOICE), VoiceFeature.lastFunLoads)
+            assertEquals(case.home, VoiceFeature.homeLine(st.activity, availability))
+        }
     }
 
     private fun importing(): CompletableDeferred<Unit> {
@@ -294,6 +299,46 @@ class VoiceSettingsFragmentTest {
         until("done", { PackImports.running.value }, step = st::idle) { PackImports.running.value == null }
     }
 
+    private fun settle() = repeat(SETTLE_TRIES) {
+        Thread.sleep(SETTLE_MS)
+        st.idle()
+    }
+
+    // each percent of an import is not a read of the pack anew: the card says only that one goes on
+    @Test
+    fun anImportsProgressDoesNotReadThePackAgain() {
+        val reads = AtomicInteger()
+        VoiceFeature.funLoadsForTest = { reads.incrementAndGet() > 0 }
+        useEnhanced()
+        st.open(SettingsRoute.Voice)
+        val progress = AtomicReference<(Long, Long) -> Unit>()
+        val gate = CompletableDeferred<Unit>()
+        val importer = PackImports.importer
+        PackImports.importer = { _, _, step, _ ->
+            progress.set(step)
+            gate.await()
+            ImportResult.Refused(Refusal.Unreadable("test"))
+        }
+        try {
+            assertTrue(PackImports.start(st.activity, listOf(Uri.parse("file:///sdcard/test.youmopack"))))
+            until("importing", { progress.get() }, step = st::idle) { progress.get() != null }
+            settle()
+            // from here a read of the pack asks the library again, as the first one does
+            VoiceFeature.lastFunLoads = null
+            reads.set(0)
+            for (copied in 1L..TOTAL) {
+                progress.get()(copied, TOTAL)
+                st.idle()
+            }
+            settle()
+            assertEquals(0, reads.get())
+        } finally {
+            gate.complete(Unit)
+            PackImports.importer = importer
+        }
+        until("done", { PackImports.running.value }, step = st::idle) { PackImports.running.value == null }
+    }
+
     @Test
     fun theAskSwitchWritesItsSettingAndShowsItOnReturn() {
         val ask = AppPrefs.getInstance().internal.voiceAskRemember
@@ -332,5 +377,8 @@ class VoiceSettingsFragmentTest {
     private companion object {
         const val MAX_TASKS = 200
         const val STEP_MS = 100L
+        const val SETTLE_TRIES = 5
+        const val SETTLE_MS = 20L
+        const val TOTAL = 20L
     }
 }

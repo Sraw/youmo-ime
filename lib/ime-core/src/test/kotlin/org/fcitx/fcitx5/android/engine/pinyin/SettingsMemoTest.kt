@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.engine.pinyin
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,6 +30,22 @@ class SettingsMemoTest {
         memo["b"]
         assertEquals(listOf("a", "b", "c", "b"), made)
         assertEquals(2, memo.size)
+    }
+
+    // a check (the warm-up's: built yet?) neither makes a value nor keeps one from being let go
+    @Test
+    fun aPeekMakesNothingAndIsNoUse() {
+        val made = ArrayList<String>()
+        val memo = SettingsMemo<String, StringBuilder>(2) { made += it; StringBuilder(it) }
+        assertNull(memo.peek("a"))
+        assertEquals(emptyList<String>(), made)
+        val a = memo["a"]
+        memo["b"]
+        assertSame(a, memo.peek("a"))
+        // a peeked, still the one longest unasked: c pushes it out
+        memo["c"]
+        assertNull(memo.peek("a"))
+        assertEquals(listOf("a", "b", "c"), made)
     }
 
     @Test

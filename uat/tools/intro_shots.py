@@ -34,7 +34,9 @@ def boxes(d, s):
     f = d.field(s)
     if not f:
         raise Blocked("没有输入框")
-    top = min(n.b[1] for n in s.ime() if n.b[1] > f.b[3] and n.b[3] > n.b[1])
+    top = min((n.b[1] for n in s.ime() if n.b[1] > f.b[3] and n.b[3] > n.b[1]), default=None)
+    if top is None:
+        raise Blocked("输入框下面没有键盘")
     return (kb.b[0], f.b[1] - 12, kb.b[2], f.b[3] + 12), (kb.b[0], top - 8, kb.b[2], kb.b[3])
 
 

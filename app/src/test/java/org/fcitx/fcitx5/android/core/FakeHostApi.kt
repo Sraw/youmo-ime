@@ -48,6 +48,10 @@ class FakeHostApi : HostApi {
     override val eventFlow: SharedFlow<HostEvent> get() = events
 
     override var isReady = true
+
+    /** Set: [FakeHostConnection.runOnReady] waits for it, as for a host still starting. */
+    var starting: CompletableDeferred<Unit>? = null
+
     override var inputMethodEntryCached = InputMethodEntry("fake")
     override var statusAreaCached: List<StatusEntry> = emptyList()
     // punctuation off: the keys known, none held back
@@ -462,8 +466,11 @@ class FakeHostConnection(
     override fun <T> runImmediately(block: suspend HostApi.() -> T): T =
         runBlocking { block(host) }
 
-    // unlike the real one this does not wait for [FakeHostApi.isReady]
-    override suspend fun <T> runOnReady(block: suspend HostApi.() -> T): T = block(host)
+    // unlike the real one this does not wait for [FakeHostApi.isReady], only for [FakeHostApi.starting]
+    override suspend fun <T> runOnReady(block: suspend HostApi.() -> T): T {
+        api.starting?.await()
+        return block(host)
+    }
 
     override fun runIfReady(block: suspend HostApi.() -> Unit) {
         if (api.isReady) lifecycleScope.launch { block(host) }

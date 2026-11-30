@@ -56,8 +56,8 @@ class PackLayoutsTest {
         assertEquals("it has no key [q]", PackLayouts.judge("qwerty", noQ, Forms.fragments, qwerty, Forms.fragments))
     }
 
-    // a pack made while 乱序17's keys were the full keyboard's (full/d, D with no list of its own) names them so: read as
-    // 乱序17's own, the user's settings of them apply and D gets 拆字's U as the app's
+    // contract: luan17-full-names.xml is the shape of a pack made while 乱序17's keys were the full keyboard's (full/d, D
+    // with no list of its own): read as 乱序17's own, the user's settings of them apply and D gets 拆字's U as the app's
     @Test
     fun anOldPacksLuan17IsReadWithItsKeysOwnNames() {
         val app = Forms.layout("luan17")

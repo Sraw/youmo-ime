@@ -53,6 +53,7 @@ import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executor
 import java.util.concurrent.FutureTask
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * What [Engines] reads from the app's assets, each on first ask and kept: pinyin data and what its sessions
@@ -466,34 +467,43 @@ internal class EngineAssets(
     fun chaiziOf(letters: String): List<Pair<String, String>> =
         chaizi.of(letters).filter { drawn.getOrPut(it) { textShows(it) } }.map { it to charReading(it) }
 
-    // grouped keyboards' 拆字 tables, by keys and 双拼 scheme (null: full pinyin's); a keyboard is only known by its first key
-    private val keyedParts = SettingsMemo<Pair<NineKeyLetters, ShuangpinScheme?>, KeyedParts>(KEYED_PARTS) { (letters, scheme) ->
-        KeyedParts.of(chaizi, letters, scheme, charWeights())
+    // grouped keyboards' 拆字 tables, by keys and 双拼 scheme (null: full pinyin's); a keyboard is only known by its first key.
+    // Each built under its own lock: a U waits for its keyboard's table alone, not for the others the warm-up builds before it
+    private val keyedParts = SettingsMemo<Pair<NineKeyLetters, ShuangpinScheme?>, PartsTable>(KEYED_PARTS) { (letters, scheme) ->
+        PartsTable { weight -> KeyedParts.of(chaizi, letters, scheme, weight) }
     }
 
-    fun keyedParts(letters: NineKeyLetters, scheme: ShuangpinScheme?): KeyedParts = keyedParts[letters to scheme]
+    fun keyedParts(letters: NineKeyLetters, scheme: ShuangpinScheme?): KeyedParts = keyedParts[letters to scheme].get(::charWeights)
 
-    internal fun keyedPartsBuilt(letters: NineKeyLetters, scheme: ShuangpinScheme?): Boolean = (letters to scheme) in keyedParts
+    /** Those of [tables] not built yet, the dictionary's weights walked once for them all. */
+    fun warmUpKeyedParts(tables: List<Pair<NineKeyLetters, ShuangpinScheme?>>) {
+        val weight by lazy(LazyThreadSafetyMode.NONE) { charWeights() }
+        for (t in tables) keyedParts[t].get { weight }
+    }
+
+    internal fun keyedPartsBuilt(letters: NineKeyLetters, scheme: ShuangpinScheme?): Boolean = keyedParts.peek(letters to scheme)?.built == true
+
+    /** For tests: how often the dictionary was walked for 拆字's weights. */
+    internal val weightWalks = AtomicInteger()
+
+    private class PartsTable(private val make: ((String) -> Float) -> KeyedParts) {
+        @Volatile
+        private var made: KeyedParts? = null
+
+        val built: Boolean get() = made != null
+
+        @Synchronized
+        fun get(weight: () -> (String) -> Float): KeyedParts = made ?: make(weight()).also { made = it }
+    }
 
     /** [found] (KeyedParts') leaving out those the phone cannot draw, at most [KeyedParts.MAX], with their reading hints. */
     fun shownParts(found: List<String>): List<Pair<String, String>> =
         found.asSequence().filter { drawn.getOrPut(it) { textShows(it) } }.take(KeyedParts.MAX).map { it to charReading(it) }.toList()
 
-    // a single character's best dictionary weight: orders 拆字's characters otherwise alike; walked per table, not kept
+    // orders 拆字's characters otherwise alike; walked per build, not kept (tens of thousands of entries)
     private fun charWeights(): (String) -> Float {
-        val dictionary = pinyinData.dictionary
-        val vocabulary = pinyinData.vocabulary
-        val weights = HashMap<String, Float>()
-        val first = dictionary.firstChild(dictionary.root)
-        for (node in first until first + dictionary.childCount(dictionary.root)) {
-            for (i in 0 until dictionary.wordCount(node)) {
-                val word = dictionary.word(node, i)
-                if (vocabulary.length(word) != 1) continue
-                val w = dictionary.weight(node, i)
-                weights.merge(vocabulary.word(word), w) { a, b -> maxOf(a, b) }
-            }
-        }
-        return { weights[it] ?: Float.NEGATIVE_INFINITY }
+        weightWalks.incrementAndGet()
+        return KeyedParts.weights(pinyinData)
     }
 
     /** Every character findable by parts, shown or not: for 生僻字屏蔽's grid. */

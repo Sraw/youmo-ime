@@ -121,7 +121,7 @@ object VoiceFeature {
     internal var lastFunLoads: Boolean? = null
 
     @VisibleForTesting
-    var funLoadsForTest: (() -> Boolean)? = null
+    internal var funLoadsForTest: (() -> Boolean)? = null
 
     /** Loads the library: off the main thread. */
     fun funLoads(): Boolean = (funLoadsForTest?.invoke() ?: (DeviceEngineSupport.funCpuMissing() != null)).also { lastFunLoads = it }

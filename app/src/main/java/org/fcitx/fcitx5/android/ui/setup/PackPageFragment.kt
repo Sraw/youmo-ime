@@ -30,6 +30,7 @@ import org.fcitx.fcitx5.android.databinding.GuideHeadingBinding
 import org.fcitx.fcitx5.android.guide.GuidePackPage
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
+import org.fcitx.fcitx5.android.utils.styledColor
 import org.fcitx.fcitx5.android.utils.toast
 import splitties.dimensions.dp
 
@@ -55,16 +56,13 @@ class PackPageFragment : Fragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx = requireContext()
-        fun text(size: Float = 16f) = TextView(ctx).apply {
-            textSize = size
-            setPadding(0, ctx.dp(8), 0, ctx.dp(8))
-        }
         val title = GuideHeadingBinding.inflate(inflater).apply { titleText.setText(R.string.guide_pack_title) }.root
-        val body = text().apply { text = getString(R.string.guide_pack_body, getString(R.string.pack_text_use)) }
-        status = text(18f).apply {
-            setTextColor(primary())
+        val body = ctx.guideText().apply { text = getString(R.string.guide_pack_body, getString(R.string.pack_text_use)) }
+        val primary = styledColor(androidx.appcompat.R.attr.colorPrimary)
+        status = ctx.guideText(size = 18f).apply {
+            setTextColor(primary)
             compoundDrawablePadding = ctx.dp(8)
-            compoundDrawableTintList = ColorStateList.valueOf(primary())
+            compoundDrawableTintList = ColorStateList.valueOf(primary)
         }
         val pick = MaterialButton(ctx).apply {
             setText(R.string.guide_pack_pick)
@@ -73,9 +71,9 @@ class PackPageFragment : Fragment() {
                 if (PackImports.running.value != null) ctx.toast(R.string.pack_import_busy) else picker.launch(arrayOf("*/*"))
             }
         }
-        progress = text()
-        results = text()
-        note = text(14f).apply { setText(R.string.guide_pack_skip_note) }
+        progress = ctx.guideText()
+        results = ctx.guideText()
+        note = ctx.guideText(R.string.guide_pack_skip_note, 14f)
         val column = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -85,10 +83,10 @@ class PackPageFragment : Fragment() {
         return ScrollView(ctx).apply { addView(column) }
     }
 
-    private fun primary(): Int {
-        val value = android.util.TypedValue()
-        requireContext().theme.resolveAttribute(androidx.appcompat.R.attr.colorPrimary, value, true)
-        return value.data
+    // on screen: the results it says are seen, unlike those of a page the pager made ahead
+    override fun onResume() {
+        super.onResume()
+        show()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -119,7 +117,9 @@ class PackPageFragment : Fragment() {
         results.text = PackImports.results.value?.filterNot { GuidePackPage.restates(it.result, now) }
             ?.joinToString("\n\n") { PackImports.describe(ctx, it) }
         results.isVisible = !results.text.isNullOrEmpty()
-        (activity as? SetupActivity)?.updateBar()
+        val guide = activity as? SetupActivity
+        if (isResumed && PackImports.results.value != null) guide?.packResultsSaid()
+        guide?.updateBar()
     }
 
     // as the resource packs page asks; unanswered and gone with the view, asked again by the page made anew

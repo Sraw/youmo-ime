@@ -14,10 +14,12 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.pinyin.g14Code
@@ -156,6 +158,17 @@ class GroupedKeyboardOwnGroupsTest {
         assertNull(EngineState.ownKeys)
         keyboard.onAttach()
         assertEquals(written, EngineState.ownKeys)
+    }
+
+    // the key list's U on a layout's own groups is 拆字 of their session, not of the 14 keys' it stands in for; the app's
+    // 18 keys (no own groups in this test) keep theirs
+    @Test
+    fun theKeyListsUIsChaiziOfTheOwnGroupsSession() {
+        val pinyin = InputMethodEntry(InputMethodCatalog.PINYIN, InputMethodCatalog.PINYIN, "", InputMethodCatalog.PINYIN, "zh_CN")
+        for ((keyboard, session) in listOf(grouped() to InputMethodCatalog.PINYIN_KEYS_OWN, pinyin18() to InputMethodCatalog.PINYIN_KEYS18)) {
+            keyboard.onInputMethodUpdate(pinyin)
+            assertEquals(session, Keyboard.chaiziU(session), keyboard.chaiziU)
+        }
     }
 
     // a layout lacking a letter (the sample without M): its own keys drawn and told, never the app's in its place

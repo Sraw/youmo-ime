@@ -6,8 +6,6 @@ package org.fcitx.fcitx5.android.guide
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
-import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 
 /** Who a guide or intro page is for, as docs/pinyin.md says each feature is typed. */
@@ -32,18 +30,6 @@ enum class GuideFeature {
         PINYIN_CHAIZI -> im == InputMethodCatalog.PINYIN && ImKeyboards.layoutOf(im, chosen, scheme) == ImKeyboards.Layout.TEXT
         PINYIN_CHAIZI_KEYS -> im == InputMethodCatalog.PINYIN && ImKeyboards.layoutOf(im, chosen, scheme) in GROUPED
         SHUANGPIN_CHAIZI -> im == InputMethodCatalog.SHUANGPIN
-    }
-
-    /** [im] typed on [keyboard]; [custom] the user's layout where it is [ImKeyboard.CUSTOM]. */
-    fun availableTo(im: String, keyboard: ImKeyboard, scheme: ShuangpinScheme, custom: CustomChoice? = null): Boolean {
-        val slot = ImKeyboards.slot(im)
-        val chosen = ImKeyboards.Chosen(
-            pinyin = if (im == InputMethodCatalog.PINYIN) keyboard else ImKeyboard.FULL,
-            shuangpin = if (im == InputMethodCatalog.SHUANGPIN) keyboard else ImKeyboard.FULL,
-            layouts = custom?.let { mapOf(slot to it.id) }.orEmpty(),
-            customs = custom?.let { mapOf(it.id to it) }.orEmpty(),
-        )
-        return availableTo(im, chosen, scheme)
     }
 
     /** One input method in [uses] that has it is enough. */

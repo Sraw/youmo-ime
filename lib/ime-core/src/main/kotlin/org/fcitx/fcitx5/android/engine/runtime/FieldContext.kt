@@ -43,6 +43,9 @@ internal class FieldContext(
     // aside sources (EMOJI_DATA, CHAIZI_DATA, READINGS_ASIDE) already warmed
     private val asideWarmedUp = HashSet<String>()
 
+    // 拆字 tables handed to a warm-up and not yet seen built: not handed again meanwhile
+    private val partsQueued = HashSet<Pair<NineKeyLetters, ShuangpinScheme?>>()
+
     /** See [Engines.context]. */
     fun context(
         im: String,
@@ -104,14 +107,16 @@ internal class FieldContext(
         if (settings.emoji) aside += EMOJI_DATA
         val chaizi = settings.chaizi && (im == PINYIN || im == SHUANGPIN)
         if (chaizi) aside += CHAIZI_DATA
-        val parts = (if (chaizi) partsKeys(im, settings) else emptyList()).filter { PARTS_ASIDE + it.first.tag() + it.second !in asideWarmedUp }
-        aside += parts.map { PARTS_ASIDE + it.first.tag() + it.second }
+        // by what is built, not a mark: another scheme's tables may have pushed these out since
+        partsQueued.removeAll { (keys, scheme) -> assets.keyedPartsBuilt(keys, scheme) }
+        val parts = (if (chaizi) partsKeys(im, settings) else emptyList()).filterNot { it in partsQueued || assets.keyedPartsBuilt(it.first, it.second) }
+        partsQueued += parts
         if (im == PINYIN) aside += READINGS_ASIDE
         if (im == STROKE) aside += STROKES_ASIDE
         val latin = latinKeys(im, settings).filter { LATIN_ASIDE + it.tag() !in asideWarmedUp }
         aside += latin.map { LATIN_ASIDE + it.tag() }
         aside -= asideWarmedUp
-        if (pinyinWarmedUp && aside.isEmpty()) return
+        if (pinyinWarmedUp && aside.isEmpty() && parts.isEmpty()) return
         pinyinWarmedUp = true
         asideWarmedUp += aside
         val steps = ArrayList<WarmUp.Step>()
@@ -120,7 +125,7 @@ internal class FieldContext(
         steps += WarmUp.Step(WarmUp.CHAR_SYLLABLES) { assets.charSyllables }
         if (EMOJI_DATA in aside) steps += WarmUp.Step(WarmUp.EMOJI) { assets.warmUpAside(emoji = true, chaizi = false, charReadings = false) }
         if (CHAIZI_DATA in aside) steps += WarmUp.Step(WarmUp.CHAIZI) { assets.warmUpAside(emoji = false, chaizi = true, charReadings = false) }
-        if (parts.isNotEmpty()) steps += WarmUp.Step(WarmUp.CHAIZI_KEYS) { parts.forEach { (keys, scheme) -> assets.keyedParts(keys, scheme) } }
+        if (parts.isNotEmpty()) steps += WarmUp.Step(WarmUp.CHAIZI_KEYS) { assets.warmUpKeyedParts(parts) }
         if (STROKES_ASIDE in aside) steps += WarmUp.Step(WarmUp.STROKES) { assets.warmUpStrokes() }
         if (READINGS_ASIDE in aside) steps += WarmUp.Step(WarmUp.CHAR_READINGS) { assets.warmUpAside(emoji = false, chaizi = false, charReadings = true) }
         warmUps.execute(WarmUp(steps, quiet = true))
@@ -153,7 +158,6 @@ internal class FieldContext(
 
         // with the keyboard's tag: each keyboard's Latin keys once
         private const val LATIN_ASIDE = "latin keys "
-        private const val PARTS_ASIDE = "parts keys "
 
         /** The input methods typing 中英混输's Latin words, on every keyboard of theirs. */
         val LATIN_IMS = setOf(PINYIN, SHUANGPIN)

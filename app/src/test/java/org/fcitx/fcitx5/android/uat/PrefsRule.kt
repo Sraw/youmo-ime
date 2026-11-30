@@ -24,6 +24,7 @@ import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.ui.main.settings.PopupOverridesFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceSettingsFragment
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.rules.ExternalResource
 
@@ -117,10 +118,11 @@ class PrefsRule : ExternalResource() {
         forgetFunLoads()
     }
 
-    // the enhanced runtime's last load, kept for the next page in the process as the prefs are
+    // the enhanced runtime's last load and the pack row's line drawn from it, kept for the next page in the process as the prefs are
     private fun forgetFunLoads() {
         VoiceFeature.funLoadsForTest = null
         VoiceFeature.lastFunLoads = null
+        VoiceSettingsFragment.lastEngineLine = null
     }
 
     // in one commit: a setting a test forgot to put back does not leak into the next test
