@@ -55,7 +55,7 @@ class PetTouchGate(
     }
 
     /** True where the finger, still where it went down, lifts the pet now; where it [lifts] not, the touch is nothing. */
-    fun held(nowMs: Long, lifts: Boolean = true): Boolean {
+    fun held(nowMs: Long, lifts: Boolean): Boolean {
         if (touch != Touch.DOWN || nowMs - downAt < longPressMs) return false
         if (!lifts) {
             touch = Touch.IGNORED

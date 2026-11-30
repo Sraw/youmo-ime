@@ -10,6 +10,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
@@ -20,11 +22,15 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.RasterPacks
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.KeyboardHarness.Touch
+import org.fcitx.fcitx5.android.input.handwriting.HandwritingRecognition
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
+import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.pet.PetActionStore
+import org.fcitx.fcitx5.android.input.pet.PetActionStore.Gesture
 import org.fcitx.fcitx5.android.input.pet.PetSheets
 import org.fcitx.fcitx5.android.input.pet.PetView
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
@@ -266,7 +272,10 @@ class PetUatTest {
 
     private val actions get() = AppPrefs.getInstance().internal.petActions
 
-    private fun setTap(command: KeyCommand?) = prefs.set(actions, PetActionStore.Empty.with(PetActionStore.Gesture.TAP, command).serialize())
+    private fun setTap(command: KeyCommand?) = set(Gesture.TAP to command)
+
+    private fun set(vararg gestures: Pair<Gesture, KeyCommand?>) =
+        prefs.set(actions, gestures.fold(PetActionStore.Empty) { a, (g, c) -> a.with(g, c) }.serialize())
 
     // in the pet's own pixels, as drawn: the bottom half's middle, the top half's
     private fun body() = pet()!!.let { Touch(it.width * it.scaleX / 2, it.height * it.scaleY * 3 / 4) }
@@ -340,5 +349,157 @@ class PetUatTest {
         h.after(500)
         assertTrue("selected all", selectedAll())
         assertEquals(Name.TAP, state)
+    }
+
+    @Test
+    @Uat("MN-41")
+    fun theBarsEndPetWithNoGestureSetLeavesTheTouchToTheBar() {
+        start(halfDrawn("bar-end"))
+        h.after(1_000)
+        val pet = pet()!!
+        // in its own unscaled pixels, as the event reaches it
+        val at = Touch(pet.width / 2f, pet.height * 3 / 4f)
+        assertFalse("not taken: the bar's", downTaken(pet, at))
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, pet.importantForAccessibility)
+        // a gesture set with the keyboard up: taken, and told to a screen reader at once
+        setTap(KeyCommand.SelectAll)
+        h.after(1_000)
+        assertTrue("set: taken", downTaken(pet, at))
+        send(pet, event(SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, 0 to at))
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, pet.importantForAccessibility)
+    }
+
+    private fun downTaken(v: View, at: Touch): Boolean {
+        val e = event(SystemClock.uptimeMillis(), MotionEvent.ACTION_DOWN, 0 to at)
+        return v.dispatchTouchEvent(e).also { e.recycle() }
+    }
+
+    // the keys take a stroke anywhere on them: a corner pet takes no touch, whatever is set
+    @Test
+    @Uat("MN-41")
+    fun whileTheKeysTakeHandwritingACornersPetTakesNoTouch() {
+        val shared = HandwritingRecognition.shared
+        val reader = shared.reader
+        shared.reader = object : HandwritingRecognition.Reader {
+            override val loadable = true
+            override fun load() = Unit
+            override fun read(strokes: List<FloatArray>) = InkReading(listOf("人"), doubleArrayOf(-1.0))
+        }
+        try {
+            setTap(KeyCommand.SelectAll)
+            prefs.set(AppPrefs.getInstance().internal.handwritingOpen, true)
+            start(halfDrawn("keyboard"))
+            h.field.setText("hello")
+            h.field.setSelection(5)
+            h.after(1_000)
+            assertTrue("the keys write", KeyboardHarness.find<TextKeyboard>(h.keyboard)!!.writes)
+            h.touch(pet()!!, body(), body().copy(ms = 60))
+            h.after(500)
+            assertFalse("no tap", selectedAll())
+            assertNotEquals(Name.TAP, state)
+        } finally {
+            shared.reader = reader
+        }
+    }
+
+    // a finger that typed nothing (here on the bar) still keeps it off the next touch right after, as a key does
+    @Test
+    @Uat("MN-41")
+    fun rightAfterATouchThatTypedNothingThePetTakesNone() {
+        setTap(KeyCommand.SelectAll)
+        start(halfDrawn("keyboard"))
+        h.field.setText("hello")
+        h.field.setSelection(5)
+        h.after(1_000)
+        val before = h.api.calls.size
+        val bar = h.bar
+        h.touch(bar, Touch(bar.width / 2f, bar.height / 2f), Touch(bar.width / 2f, bar.height / 2f, ms = 60))
+        assertTrue("typed nothing", h.api.calls.drop(before).none { it.startsWith("sendKey") })
+        h.touch(pet()!!, body(), body().copy(ms = 60))
+        h.after(500)
+        assertFalse("not taken", selectedAll())
+        h.after(1_000)
+        h.touch(pet()!!, body(), body().copy(ms = 60))
+        h.after(500)
+        assertTrue("after a pause: taken", selectedAll())
+    }
+
+    // a second finger landing on it: no gesture of one finger, nothing runs (here a swipe read off the wrong finger)
+    @Test
+    @Uat("MN-41")
+    fun aSecondFingerOnThePetRunsNothing() {
+        set(Gesture.SWIPE to KeyCommand.SelectAll)
+        start(halfDrawn("keyboard"))
+        h.field.setText("hello")
+        h.field.setSelection(5)
+        h.after(1_000)
+        val pet = pet()!!
+        val a = body()
+        val b = a.copy(x = a.x + 40 * pet.resources.displayMetrics.density)
+        var down = SystemClock.uptimeMillis()
+        send(pet, event(down, MotionEvent.ACTION_DOWN, 0 to a))
+        h.after(16)
+        send(pet, event(down, MotionEvent.ACTION_MOVE, 0 to b))
+        send(pet, event(down, MotionEvent.ACTION_UP, 0 to b))
+        h.after(500)
+        assertTrue("one finger's swipe runs", selectedAll())
+        h.field.setSelection(5)
+        h.after(1_000)
+        down = SystemClock.uptimeMillis()
+        send(pet, event(down, MotionEvent.ACTION_DOWN, 0 to a))
+        h.after(16)
+        send(pet, event(down, MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 0 to a, 1 to b))
+        h.after(16)
+        send(pet, event(down, MotionEvent.ACTION_POINTER_UP, 0 to a, 1 to b))
+        send(pet, event(down, MotionEvent.ACTION_UP, 1 to b))
+        h.after(500)
+        assertFalse("two fingers: nothing", selectedAll())
+        assertNotEquals(Name.TAP, state)
+    }
+
+    // a tap waits to be sure it is no double tap: a window or a theme taking over meanwhile drops it
+    @Test
+    @Uat("MN-41")
+    fun aTapWaitingForASecondIsDroppedWithTheKeysItWasMadeOn() {
+        set(Gesture.TAP to KeyCommand.SelectAll, Gesture.DOUBLE to KeyCommand.FieldStart)
+        start(halfDrawn("keyboard"))
+        h.field.setText("hello")
+        h.field.setSelection(5)
+        h.after(1_000)
+        h.touch(pet()!!, body(), body().copy(ms = 60))
+        h.after(1_000)
+        assertTrue("its wait over: the tap runs", selectedAll())
+
+        h.field.setSelection(5)
+        h.after(1_000)
+        h.touch(pet()!!, body(), body().copy(ms = 60))
+        ThemeManager.setNormalModeTheme(halfDrawn("keyboard"))
+        h.after(1_000)
+        assertFalse("the theme changed meanwhile: nothing", selectedAll())
+
+        val expand = h.service.getString(R.string.expand_toolbar)
+        KeyboardHarness.all(h.inputView).firstOrNull { h.shown(it) && it.contentDescription == expand }?.let(h::tap)
+        h.after(1_000)
+        val clipboard = KeyboardHarness.all(h.inputView).first { h.shown(it) && it.contentDescription == h.service.getString(R.string.clipboard) }
+        h.field.setSelection(5)
+        h.after(1_000)
+        h.touch(pet()!!, body(), body().copy(ms = 60))
+        h.tap(clipboard)
+        h.after(1_000)
+        assertFalse("the clipboard opened meanwhile: nothing", selectedAll())
+    }
+
+    private fun event(down: Long, action: Int, vararg at: Pair<Int, Touch>): MotionEvent = MotionEvent.obtain(
+        down, SystemClock.uptimeMillis(), action, at.size,
+        at.map { (id, _) -> MotionEvent.PointerProperties().also { it.id = id; it.toolType = MotionEvent.TOOL_TYPE_FINGER } }.toTypedArray(),
+        at.map { (_, t) -> MotionEvent.PointerCoords().also { it.x = t.x; it.y = t.y } }.toTypedArray(),
+        0, 0, 1f, 1f, 0, 0, 0, 0,
+    )
+
+    // to the pet itself: Robolectric hands a split second finger the first one's place
+    private fun send(v: View, e: MotionEvent) {
+        v.dispatchTouchEvent(e)
+        e.recycle()
+        h.idle()
     }
 }

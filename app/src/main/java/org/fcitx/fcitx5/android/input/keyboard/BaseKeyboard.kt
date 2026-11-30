@@ -187,6 +187,9 @@ abstract class BaseKeyboard(
 
     private var keyWriting: KeyWriting? = null
 
+    /** Whether the keys take handwriting now. */
+    val writes: Boolean get() = keyWriting?.now == true
+
     private var letterArea: LetterArea? = null
 
     open val strokesDrawn: Boolean get() = false

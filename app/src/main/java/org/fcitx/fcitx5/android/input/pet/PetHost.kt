@@ -17,6 +17,7 @@ import androidx.core.view.updateLayoutParams
 import org.fcitx.fcitx5.android.core.CapabilityFlags
 import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
@@ -90,6 +91,11 @@ class PetHost private constructor(
     private val gate = PetTouchGate(config.scaledTouchSlop.toFloat(), ViewConfiguration.getLongPressTimeout().toLong(), ViewConfiguration.getDoubleTapTimeout().toLong())
     private var lastKeyMs = Long.MIN_VALUE / 2
     private var running = false
+    // the finger on it: another landing on it, or one going down or up anywhere else, is not the pet's
+    private var downId = NO_POINTER
+    private var keyboard: KeyboardWindow? = null
+    // a ManagedPreference holds its listeners weakly
+    private val onActions = ManagedPreference.OnChangeListener<String> { _, _ -> accessibility() }
 
     // as last placed above: the keys' box and the room's top in the window, the input view's own place there, the bar
     private var placed: PetPlacement.Place? = null
@@ -137,6 +143,7 @@ class PetHost private constructor(
         } else {
             view.loaded = ::regionChanged
         }
+        prefs.petActions.registerOnChangeListener(onActions)
         // made with the keys' window attached already, which a start attaches again
         view.show(false)
     }
@@ -147,7 +154,10 @@ class PetHost private constructor(
     }
 
     override fun onWindowAttached(window: InputWindow) {
-        view.show(started && window is KeyboardWindow)
+        // a tap waiting for a second one is for the window it was made on
+        cancelTouch()
+        keyboard = window as? KeyboardWindow
+        view.show(started && keyboard != null)
         regionChanged()
         followCursor()
     }
@@ -166,7 +176,6 @@ class PetHost private constructor(
         fade(false)
         cursorAsked = null
         followCursor()
-        // the gestures may have been set in the settings since
         accessibility()
     }
 
@@ -257,6 +266,21 @@ class PetHost private constructor(
         }
     }
 
+    /** After the input view handed [ev] on: a finger going down or up that the pet did not take keeps it off the next touch soon after, as a key does. */
+    fun handedOn(ev: MotionEvent) {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                val id = ev.getPointerId(ev.actionIndex)
+                if (id != downId) {
+                    lastKeyMs = SystemClock.uptimeMillis()
+                } else if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_POINTER_UP) {
+                    downId = NO_POINTER
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> downId = NO_POINTER
+        }
+    }
+
     /** Where the pet takes touches above the keyboard, in the window: the cells it draws on, standing there and not faded. */
     fun region(out: Region) {
         if (placed !is Above || faded || view.visibility != View.VISIBLE) return
@@ -325,16 +349,29 @@ class PetHost private constructor(
                 val counts = gate.down(now, e.rawX, e.rawY, lastKeyMs, fingers > 1)
                 // over the keys or the bar, typing that brushed it is theirs; above, the app is another window, not there to take it
                 if (!counts && placed !is Above) return false
+                downId = e.getPointerId(0)
                 if (counts) view.postDelayed(held, ViewConfiguration.getLongPressTimeout().toLong())
             }
-            MotionEvent.ACTION_MOVE -> if (gate.lifted) dragTo(e.rawX, e.rawY) else gate.move(e.rawX, e.rawY)
+            // two fingers on it are no gesture of one: nothing runs, and a lifted pet goes back
+            MotionEvent.ACTION_POINTER_DOWN -> cancelTouch()
+            MotionEvent.ACTION_MOVE -> {
+                val i = e.findPointerIndex(downId)
+                if (i < 0) return true
+                val x = e.getRawX(i)
+                val y = e.getRawY(i)
+                if (gate.lifted) dragTo(x, y) else gate.move(x, y)
+            }
             MotionEvent.ACTION_UP -> {
                 view.removeCallbacks(held)
+                val i = e.findPointerIndex(downId)
+                if (i < 0) return true
+                val x = e.getRawX(i)
+                val y = e.getRawY(i)
                 val actions = actions()
-                val act = gate.up(now, e.rawX, e.rawY, double = actions[Gesture.DOUBLE] != null)
+                val act = gate.up(now, x, y, double = actions[Gesture.DOUBLE] != null)
                 // a second touch that was no tap leaves the first to run as its wait ends
                 if (act == PetTouchGate.Act.DOUBLE) view.removeCallbacks(single)
-                if (act == PetTouchGate.Act.DROP) dropped(e.rawX, e.rawY) else gesture(act)
+                if (act == PetTouchGate.Act.DROP) dropped(x, y) else gesture(act)
             }
             MotionEvent.ACTION_CANCEL -> cancelTouch()
         }
@@ -342,11 +379,12 @@ class PetHost private constructor(
     }
 
     // standing above it is the user's to drag, gestures set or not; at a corner or the bar's end it covers keys or the bar,
-    // so it takes nothing till a gesture is set
+    // so it takes nothing till a gesture is set, nor while the keys take handwriting, whose strokes start anywhere
     private fun takes(): Boolean = when {
         faded -> false
         placed is Above -> true
         above && placed == null -> false
+        keyboard?.writes() == true -> false
         else -> !actions().isEmpty
     }
 
@@ -521,6 +559,7 @@ class PetHost private constructor(
         private const val GAP_DP = 4.0
         private const val SNAP_DP = 12.0
         private const val CELL_DP = 4.0
+        private const val NO_POINTER = -1
 
         /** Whether [theme] has a pet, wherever it is: each takes the gestures. */
         fun has(theme: Theme?): Boolean = (theme as? Theme.Pack)?.drawn?.pet != null
