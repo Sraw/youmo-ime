@@ -39,6 +39,7 @@ class KeyResolverGoldenTest {
         Board("zhuyin-full", "zhuyin", KeyboardVariant(Form.ZhuyinFull)),
         Board("zhuyin-nine", "zhuyin-nine", KeyboardVariant(Form.ZhuyinNine)),
         Board("number", "number", KeyboardVariant(Form.Number)),
+        Board("stroke", "stroke", KeyboardVariant(Form.Panel)),
         Board("symbols", "symbols", KeyboardVariant(Form.Panel)),
         Board("emoji", "emoji", KeyboardVariant(Form.Panel)),
         Board("emoticon", "emoticon", KeyboardVariant(Form.Panel)),

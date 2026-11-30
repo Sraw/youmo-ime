@@ -18,6 +18,9 @@ object KeyShortcutPreset {
     const val GROUPED18 = "g18"
     const val NUMBER = "num"
 
+    /** 笔画's 3×3, named by the nine key each sits on. */
+    const val STROKE = "stroke"
+
     /** 大千 keys named by their QWERTY place, the nine keys by digit. */
     const val ZHUYIN_FULL = "zyfull"
     const val ZHUYIN_NINE = "zy9"

@@ -90,4 +90,23 @@ class DowngradeTo060Test {
         assertEquals(own, again[KeyId("luan17/h")])
         assertEquals(UserList(false, listOf("s")), again[KeyId("luan17/s")])
     }
+
+    // contract: as 乱序17's, 笔画's copy leaves 0.6.0's t9 keys as they were; its own stroke/ lines name no board 0.6.0 has
+    @Test
+    fun theStrokeCopyAndItsMarkLeave060sNineKeysAsTheyWere() {
+        val nine = KeyLists.of(mapOf(KeyId("t9/2") to UserList.Off, KeyId("t9/5") to UserList(false, listOf("5", "J")))).serialize()
+        val swipes = SwipeSlots.Default.with("t9/2", false, SwipeSlot.Text("w")).serialize()
+        val (lists, slots) = RenamedKeys.stroke(nine, swipes)
+        assertTrue(KeyLists060.parses(lists!!))
+        val kept = lists.lines().drop(1).filter { '/' in it.substringBefore('\t') }
+        assertTrue(nine.lines().drop(1).all { it in kept })
+        assertEquals("text:w", SwipeSlots060.kept(slots!!)["t9/2.down"])
+        // saved by 0.6.0 without the mark: copied again only where 笔画's key is still unset
+        val own = UserList(false, listOf("mine"))
+        val saved = KeyLists.of(KeyLists.parse(lists)!!.lists + (KeyId("stroke/2") to own) + (KeyId("t9/3") to UserList.Off)).serialize()
+        assertFalse(SwipeSlots.COPIED in saved)
+        val again = KeyLists.parse(RenamedKeys.stroke(saved, null).first)!!
+        assertEquals(own, again[KeyId("stroke/2")])
+        assertEquals(UserList.Off, again[KeyId("stroke/3")])
+    }
 }

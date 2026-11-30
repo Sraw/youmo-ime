@@ -32,6 +32,7 @@ object SettingsIndex {
     /** [key] null for the page; [via]: the row pointed at while it is hidden; [where] it is when it has no View (⋮'s). */
     data class Target(
         val route: SettingsRoute, val key: String?, val via: String? = null, val view: String? = null, @StringRes val where: Int = 0,
+        val im: String? = null,
     ) {
         val highlight: String? get() = view ?: key?.let { SearchHighlight.PREF + it }
         val highlightVia: String? get() = via?.let { SearchHighlight.PREF + it }
@@ -86,7 +87,7 @@ object SettingsIndex {
                 e.where != 0 -> Target(route, null, where = e.where)
                 e.id.startsWith(SearchHighlight.PREF) -> Target(route, e.id.removePrefix(SearchHighlight.PREF))
                 else -> Target(route, null, view = e.id)
-            }
+            }.copy(im = e.im)
             into += Entry(e.title, e.summary, path, target, e.id, demoted = demoted)
         }
     }

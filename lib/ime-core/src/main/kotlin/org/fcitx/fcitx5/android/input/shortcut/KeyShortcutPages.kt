@@ -112,25 +112,32 @@ object KeyShortcutPages {
             }
         }
         val seen = HashSet<String>()
+        val chinese = id == KeyShortcutPreset.STROKE
         val keys = rows.map { (row, defaults) ->
             row.cells.filterIsInstance<LayoutKey>().flatMap { k ->
                 val a = k.attrs.over(row.defaults.over(defaults))
                 (listOf(a) + k.variants.filter { it.attrs.shortcut != null }.map { it.attrs.over(a) }).map { it to (k.letters != null) }
-            }.mapNotNull { (a, group) -> a.shortcut?.takeIf { !KeyId.of(it).isFunction && seen.add(it) }?.let { Key(shown(it, a, group), it) } }
+            }.mapNotNull { (a, group) -> a.shortcut?.takeIf { !KeyId.of(it).isFunction && seen.add(it) }?.let { Key(shown(it, a, group, chinese), it) } }
         }
         return Page(LAYOUT + id, keys.filter { it.isNotEmpty() }, title = name)
     }
 
-    private fun shown(name: String, a: KeyAttrs, group: Boolean): String {
-        val app = builtInLabels[name] ?: return labelOf(a)
-        return if (group && !app.equals(labelOf(a), ignoreCase = true)) labelOf(a) else app
+    private fun shown(name: String, a: KeyAttrs, group: Boolean, chinese: Boolean): String {
+        val app = builtInLabels[name] ?: return labelOf(a, chinese)
+        return if (group && !app.equals(labelOf(a, chinese), ignoreCase = true)) labelOf(a, chinese) else app
     }
 
-    // a group's letters, its label (a binding's argument; a label's first line, a pack's 乱序17 HP over its finals), else its name
-    private fun labelOf(a: KeyAttrs): String {
+    // a group's letters, its label (a binding's argument, [chinese]: punctuation as Chinese shows it; a label's first line, a pack's 乱序17 HP over its finals), else its name
+    private fun labelOf(a: KeyAttrs, chinese: Boolean): String {
         val shown = when (val l = a.label) {
             is Text.Literal -> l.text.substringBefore('\n')
-            is Text.Binding -> l.arg?.let { if (l.name in CAPITALS) it.replace(";", "").uppercase() else it }
+            is Text.Binding -> l.arg?.let {
+                when (l.name) {
+                    in CAPITALS -> it.replace(";", "").uppercase()
+                    PUNCT -> CHINESE[it]?.takeIf { chinese } ?: it
+                    else -> it
+                }
+            }
             null -> null
         }
         return shown?.takeIf { it.isNotBlank() } ?: a.shortcut.orEmpty().substringAfter('/')
@@ -138,6 +145,10 @@ object KeyShortcutPages {
 
     // `{group:xy}`, `{case:a}`
     private val CAPITALS = setOf("group", "case")
+
+    // `{punct:,}` on 笔画's tab alone: its ， and 。 are keys of its own, a user layout's keep the label they had
+    private const val PUNCT = "punct"
+    private val CHINESE = mapOf("," to "，", "." to "。", "?" to "？", "!" to "！")
 
     /** The tab it is shared with (the function keys' none). */
     fun sharedWith(page: Page, name: String, pages: List<Page>): Page? =

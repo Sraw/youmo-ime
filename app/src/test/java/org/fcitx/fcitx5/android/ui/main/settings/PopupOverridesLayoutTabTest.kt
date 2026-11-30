@@ -231,6 +231,73 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertEquals(listOf("+", "D", "ð", "U"), KeyCaps.resolver(st.activity, "luan17")!!.edit(KeyId("luan17/d")).items)
     }
 
+    // 笔画's 3×3 is its own (stroke/1 … 9): a tab only while 笔画 is added, its keys as built in the nine keys' of their places
+    @Test
+    @Uat("TBL-69")
+    fun strokeHasATabOfItsOwnKeysWhileItIsAdded() {
+        fun ims(vararg names: String) {
+            st.api.enabledIme = names.map { InputMethodEntry(it, it, "", it, "zh_CN") }.toTypedArray()
+        }
+        ims(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH)
+        openPage()
+        val name = st.s(R.string.im_stroke)
+        assertFalse(texts().toString(), name in texts())
+        ims(InputMethodCatalog.PINYIN, InputMethodCatalog.STROKE)
+        st.recreate()
+        clickName(name)
+        for (label in listOf("一", "丨", "丿", "丶", "乛", "*", "、", "，", "。")) keyCalled(label)
+        val d = dialogOf("丨")
+        val items = KeyboardHarness.all(d.window!!.decorView).mapNotNull { it.contentDescription?.toString() }.toList()
+        assertTrue(items.toString(), listOf("A", "2", "a", "c").all { it in items })
+        d.dismiss()
+        st.idle()
+        for (n in 1..9) {
+            assertEquals("$n", KeyCaps.resolver(st.activity, "nine")!!.edit(KeyId("t9/$n")).items, KeyCaps.resolver(st.activity, "stroke")!!.edit(KeyId("stroke/$n")).items)
+        }
+        assertEquals("stroke", KeyCaps.defaultBoard("stroke/2"))
+    }
+
+    // remade while fcitx starts, 笔画's tab is not there yet: it is the one shown again once fcitx tells 笔画 is on
+    @Test
+    fun strokesTabRestoredWhileFcitxStartsComesBackOnceItIsUp() {
+        val on = arrayOf(InputMethodEntry(InputMethodCatalog.STROKE, "笔画", "", "笔画", "zh_CN"))
+        st.api.enabledIme = on
+        openPage()
+        clickName(st.s(R.string.im_stroke))
+        keyCalled("丨")
+        val starting = CompletableDeferred<Unit>()
+        st.api.starting = starting
+        st.api.enabledIme = emptyArray()
+        st.recreate()
+        assertFalse(texts().toString(), st.s(R.string.im_stroke) in texts())
+        st.api.enabledIme = on
+        starting.complete(Unit)
+        st.idle()
+        keyCalled("丨")
+    }
+
+    // up without 笔画 the restored tab is dropped: added again later, it is not jumped to
+    @Test
+    fun aRestoredStrokesTabIsDroppedOnceFcitxIsUpWithoutIt() {
+        val on = arrayOf(InputMethodEntry(InputMethodCatalog.STROKE, "笔画", "", "笔画", "zh_CN"))
+        st.api.enabledIme = on
+        openPage()
+        clickName(st.s(R.string.im_stroke))
+        keyCalled("丨")
+        val starting = CompletableDeferred<Unit>()
+        st.api.starting = starting
+        st.api.enabledIme = emptyArray()
+        st.recreate()
+        st.api.enabledIme = arrayOf(InputMethodEntry(InputMethodCatalog.PINYIN, "拼音", "", "拼", "zh_CN"))
+        starting.complete(Unit)
+        st.idle()
+        st.api.starting = null
+        st.api.enabledIme = on
+        st.recreate()
+        assertTrue(texts().toString(), st.s(R.string.im_stroke) in texts())
+        assertFalse(KeyboardHarness.all(st.activity.window.decorView).any { it.contentDescription?.toString()?.substringBefore(',') == "丨" })
+    }
+
     // fcitx starting tells nothing on: 乱序17's tab is shown till it does, then remade by what is on
     @Test
     fun luan17sTabWhileFcitxStartsIsRemadeOnceItTellsWhatIsOn() {

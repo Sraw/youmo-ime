@@ -20,8 +20,10 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FakeHostApi
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.TestCharLevels
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.uat.RarePageUat
@@ -174,8 +176,10 @@ class SettingsPagesTest {
                 .map { "$name: row \"${it.title}\" (${it.key}) is not searched" }
     }
 
-    /** Said but not there. */
-    private fun absent(st: SettingsHarness, name: String, entries: List<PageEntry>): List<String> = entries.filter { it.where == 0 }.mapNotNull { e ->
+    /** Said but not there; one of an input method not added is said 「未添加」, not shown. */
+    private fun absent(st: SettingsHarness, name: String, entries: List<PageEntry>): List<String> = entries.filter { e ->
+        e.where == 0 && e.im.let { it == null || it in api.enabledIme.map(InputMethodEntry::uniqueName) }
+    }.mapNotNull { e ->
         if (e.id.startsWith(SearchHighlight.PREF)) {
             val key = e.id.removePrefix(SearchHighlight.PREF)
             val pages = listOf(st.page) + st.page.childFragmentManager.fragments
@@ -187,6 +191,20 @@ class SettingsPagesTest {
             idle()
             "$name: ${e.id} not revealed".takeIf { got?.isShown != true }
         }
+    }
+
+    // 笔画's tab, searched always, is there once 笔画 is added
+    @Test
+    @Uat("TBL-69")
+    fun strokesTabIsRevealedOnceStrokeIsAdded() {
+        api.enabledIme = arrayOf(InputMethodEntry(InputMethodCatalog.STROKE, "笔画", "", "笔画", "zh_CN"))
+        val st = harness()
+        st.open(SettingsRoute.PopupOverrides)
+        idle()
+        val entries = (SettingsPages.PAGES.first { it.first == SettingsRoute.PopupOverrides::class.java }.second as Source.Hand).page.searchEntries(st.activity)
+        val stroke = entries.filter { it.im == InputMethodCatalog.STROKE }
+        assertEquals(listOf("view:keys/board/layout:stroke"), stroke.map { it.id })
+        assertEquals(emptyList<String>(), absent(st, "PopupOverrides", stroke))
     }
 
     // the themes' first tab: each built-in one's card revealed

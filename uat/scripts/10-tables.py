@@ -416,7 +416,7 @@ def stroke_keys(d, faces):
 def tbl63(d):
     idle = d.need_keyboard().texts()
     check("*" in idle and "、" in idle and "通配" not in idle, f"空闲时的键 {idle}")
-    d.shot("kb", "笔画键盘空闲：、 和 * 在键上，笔画键只有笔形")
+    d.shot("kb", "笔画键盘空闲：、 和 * 在键上，3×3 角上是 1–9")
     stroke_keys(d, "丨")
     typing = d.need_keyboard().texts()
     check("通配" in typing and "分词" in typing, f"打字时的键 {typing}")
@@ -493,3 +493,50 @@ def tbl67(d):
     d.shot("kb", "关掉调频后 丨乛：回到原来的顺序")
     check(off[:3] == first[:3], f"关掉调频后 {off[:4]}，原来 {first[:4]}")
     return f"原来 {first[:3]}，选一次 {seen[0][:3]}，两次 {seen[1][:3]}，关调频 {off[:3]}"
+
+
+STROKE_NINE = ["h", "s", "p", "n", "z", "any", "split", "comma", "period"]
+
+
+@case("TBL-68", base="B0-笔画", mutates="learn", visual=True)
+def tbl68(d):
+    kb = d.need_keyboard()
+    keys = {n.key: n for n in kb.walk() if n.clickable and n.key}
+    marks = [keys[k].alt if k in keys else None for k in STROKE_NINE]
+    check(marks == [str(i) for i in range(1, 10)], f"3×3 的角标 {marks}")
+    d.shot("kb", "笔画键盘：中间九个键角上是 1–9（和九键同一位置），丨 ， 。 另一角是复制、粘贴、撤销")
+    two = keys["s"].c
+    d.touch(("down", *two), ("sleep", 0.9))
+    held = d.screen().texts(where="all")
+    d.shot("kb", "长按 丨：弹出 A B C 2 a b c 和符号，和九键 2 一样")
+    d.touch(("up", *two))
+    time.sleep(0.5)
+    d.clear()
+    check(all(t in held for t in ("A", "B", "C", "2")), f"长按 丨 弹出 {held[:20]}")
+    d.swipe(two, (two[0], two[1] - 120), 150, after=0.6)
+    d.expect_field("2")
+    stroke_keys(d, "丨乛一丨")
+    cs = words(d.cands())
+    if len(cs) < 2:
+        raise Blocked(f"丨乛一丨 的候选不到两个：{cs}")
+    d.swipe(two, (two[0], two[1] - 120), 150, after=0.8)
+    d.expect_field("2" + cs[1])
+    return f"角标 {''.join(marks)}，打字时上滑 丨 选第二个「{cs[1]}」"
+
+
+@case("TBL-69", base="B0-笔画", mutates=True, visual=True)
+def tbl69(d):
+    st = script("14-settings")
+    tabs = st.slots_tabs(d)
+    check("笔画" in tabs and tabs.index("笔画") < tabs.index("功能键"), f"按键字符和快捷键的卡片 {tabs}")
+    st.slots_tab(d, "笔画")
+    # by prefix, as key_dialog: ， and 、 would be cut by a split at commas
+    descs = [n.desc for n in d.screen().app() if n.clickable and n.desc]
+    for label in ("一", "丨", "丿", "丶", "乛", "*", "、", "，", "。"):
+        check(any(t == label or t.startswith(label + ",") or t.startswith(label + "键") for t in descs), f"笔画卡片上没有 {label}：{descs}")
+    d.shot("full", "按键字符和快捷键的「笔画」卡片：一 丨 丿 / 丶 乛 * / 、 ， 。，键上的角标和九键一样")
+    st.key_dialog(d, "丨")
+    texts = d.screen().texts(where="all")
+    check(all(t in texts for t in ("A", "2")), f"丨 的对话框 {texts[:20]}")
+    d.back()
+    return f"卡片 {tabs}"

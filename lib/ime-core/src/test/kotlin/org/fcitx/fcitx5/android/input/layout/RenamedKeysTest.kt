@@ -115,6 +115,36 @@ class RenamedKeysTest {
         assertEquals(null to null, RenamedKeys.luan17("@4\nfull/h\tset\t*\th", "@2\tx"))
     }
 
+    // 笔画's 3×3 its own: the nine keys' settings of the same places copied once, never over 笔画's, beside 乱序17's mark
+    @Test
+    @Uat("TBL-70")
+    fun strokesKeysTakeTheNineKeysSettingsOnce() {
+        val two = UserList(false, listOf("a", "2"), First.Literal("2"))
+        val own = UserList(false, listOf("x"))
+        val lists = KeyLists.of(mapOf(KeyId("t9/2") to two, KeyId("t9/5") to UserList.Off, KeyId("t9/3") to UserList(false, listOf("d")), KeyId("stroke/3") to own))
+            .copied(RenamedKeys.LUAN17_COPIED).serialize()
+        val swipes = SwipeSlots.Default.with("t9/2", true, SwipeSlot.Text("hi")).with("t9/9", false, SwipeSlot.Empty).with("fn/zero", true, SwipeSlot.Empty).serialize()
+        val (l, s) = RenamedKeys.stroke(lists, swipes)
+        val outLists = KeyLists.parse(l)!!
+        assertEquals(KeyLists.parse(lists)!![KeyId("t9/2")]!!, outLists[KeyId("stroke/2")])
+        assertEquals(outLists[KeyId("stroke/2")], outLists[KeyId("t9/2")])
+        assertEquals(UserList.Off, outLists[KeyId("stroke/5")])
+        assertEquals(own, outLists[KeyId("stroke/3")])
+        assertEquals(setOf(RenamedKeys.LUAN17_COPIED, RenamedKeys.STROKE_COPIED), outLists.copied)
+        val outSwipes = SwipeSlots.parse(s!!)
+        assertEquals(SwipeSlot.Text("hi"), outSwipes.resolve("stroke/2", true))
+        assertEquals(SwipeSlot.Empty, outSwipes.resolve("stroke/9", false))
+        assertEquals(false, outSwipes.isSet("stroke/1", true))
+        assertEquals(setOf(RenamedKeys.STROKE_COPIED), outSwipes.copied)
+        // once: a nine key set afterwards stays the nine keys'; a new install marked with nothing to copy
+        val later = outLists.with(KeyId("t9/7"), UserList(false, listOf("q")), null).serialize()
+        assertEquals(null to null, RenamedKeys.stroke(later, s))
+        assertNull(KeyLists.parse(later)!![KeyId("stroke/7")])
+        val (n, ns) = RenamedKeys.stroke(KeyLists.HEADER, null)
+        assertEquals(setOf(RenamedKeys.STROKE_COPIED), KeyLists.parse(n)!!.copied)
+        assertEquals(setOf(RenamedKeys.STROKE_COPIED), SwipeSlots.parse(ns!!).copied)
+    }
+
     @Test
     fun theMarkOutlivesEveryChangeAndARenamedPack() {
         val marked = KeyLists.parse(KeyLists.Empty.copied("luan17").serialize())!!

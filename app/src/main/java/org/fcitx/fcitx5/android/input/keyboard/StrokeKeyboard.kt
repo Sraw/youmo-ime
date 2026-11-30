@@ -20,12 +20,14 @@ import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.UNICODE
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneEnvs
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
+import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.scene.TextBoardState
 import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.KeyNode
@@ -35,7 +37,8 @@ import org.fcitx.fcitx5.android.scene.look.ThemeLook
 
 /**
  * 笔画's keyboard: the five strokes, ＊ and 、 (通配 and 分词 while typing), 重输, on the nine keys' frame. Its keys send
- * the layout's `action:stroke-…` placeholders as [Keyboard.STROKE_KEYS] codes, which only 笔画's session reads.
+ * the layout's `action:stroke-…` placeholders as [Keyboard.STROKE_KEYS] codes, which only 笔画's session reads; held
+ * and swiped they are the nine keys of their place (stroke/1 … stroke/9), with settings of their own.
  */
 @SuppressLint("ViewConstructor")
 class StrokeKeyboard(
@@ -105,6 +108,16 @@ class StrokeKeyboard(
     }
 
     override val keysIm: String get() = imeName
+
+    // its 3×3's defaults are the nine keys' of the same place, by the user's 按键字母
+    override val keysNineLetters: Map<Char, String> get() = nineLettersMade ?: nineLetters()
+
+    private val nineLettersMade: Map<Char, String>? = nineLetters()
+
+    private fun nineLetters() = KeyListsCache.nineLettersOf(AppPrefs.getInstance().keyboard.t9Letters.getValue())
+
+    // a long press's or swipe's letter or digit as it is: sent as a key, h s p n z would be strokes
+    override fun onAction(action: KeyAction, source: KeyActionListener.Source) = super.onAction(GroupedKeyboard.resolve(action, source), source)
 
     // 手写 alone: no places, so GlideInput's down finds no key
     override val glide = glideInput(letters = { emptyList() }, enabled = { false }) { _, _ -> }

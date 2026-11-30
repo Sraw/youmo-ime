@@ -83,6 +83,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.keys.DefaultList
 import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
 import org.fcitx.fcitx5.android.scene.keys.KeyId
@@ -153,6 +154,12 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     private var layoutTabs: List<KeyShortcutPages.Page>? = null
 
+    // a restored tab not there yet (笔画's while fcitx starts): taken once a rebuild has it, unless another is picked first
+    private var restoredForm: String? = null
+
+    // whether the tabs were made from what fcitx told is on: a restored tab missing then is gone, not late
+    private var tabsKnown = false
+
     private var selecting = false
     private val selected = LinkedHashSet<String>()
 
@@ -180,14 +187,14 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         super.onCreate(savedInstanceState)
         savedInstanceState ?: return
         val form = savedInstanceState.getString(STATE_PAGE)
-        page = choices.firstOrNull { it.form == form } ?: page
+        page = choices.firstOrNull { it.form == form } ?: page.also { if (!tabsKnown) restoredForm = form }
         selecting = savedInstanceState.getBoolean(STATE_SELECTING)
         savedInstanceState.getStringArrayList(STATE_SELECTED)?.let(selected::addAll)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString(STATE_PAGE, page.form)
+        outState.putString(STATE_PAGE, restoredForm ?: page.form)
         outState.putBoolean(STATE_SELECTING, selecting)
         outState.putStringArrayList(STATE_SELECTED, ArrayList(selected))
     }
@@ -237,6 +244,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     private val pages get() = KeyShortcutPages.all(
         layoutTabs ?: layoutPages().let { (tabs, known) ->
+            tabsKnown = known
             if (!known) retabWhenUp()
             tabs.also { layoutTabs = it }
         }
@@ -244,19 +252,21 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     private val choices get() = placed(pages)
 
-    // the tabs, and whether fcitx has told what is on (else 乱序17's tab is a guess)
+    // the tabs, and whether fcitx has told what is on (else 乱序17's tab is a guess, 笔画's none)
     private fun layoutPages(): Pair<List<KeyShortcutPages.Page>, Boolean> {
         val ctx = context ?: return emptyList<KeyShortcutPages.Page>() to true
         val scheme = EngineState.shuangpinScheme
         // 乱序17's board is the app's but its keys its own (luan17/h): a tab while 双拼 is on with it; none known yet (fcitx starting) is no 双拼 off
         val own = ImKeyboards.ownKeyboard(scheme)
-        val on = if (own) viewModel.fcitx.runImmediately { enabledImeCached }.map { it.uniqueName } else emptyList()
+        val on = viewModel.fcitx.runImmediately { enabledImeCached }.map { it.uniqueName }
         val luan17 = (TextKeyboard.LUAN17 to getString(R.string.shuangpin_luan17))
             .takeIf { own && (on.isEmpty() || InputMethodCatalog.SHUANGPIN in on) }
-        val tabs = (listOfNotNull(luan17) + ImKeyboards.inUse(prefs.keyboard.imKeyboards(), scheme).map { it.id to it.name }).mapNotNull { (id, name) ->
+        // 笔画's keys are its own too (stroke/1), a tab only while it is added
+        val stroke = (KeyNames.STROKE to getString(R.string.im_stroke)).takeIf { InputMethodCatalog.STROKE in on }
+        val tabs = (listOfNotNull(luan17, stroke) + ImKeyboards.inUse(prefs.keyboard.imKeyboards(), scheme).map { it.id to it.name }).mapNotNull { (id, name) ->
             SceneLayouts.board(ctx, id)?.let { KeyShortcutPages.of(id, name, it.layout, it.fragments) }?.takeIf { it.rows.isNotEmpty() }
         }
-        return tabs to (!own || on.isNotEmpty())
+        return tabs to on.isNotEmpty()
     }
 
     // once per view: a host up with nothing on would otherwise rebuild for ever
@@ -304,7 +314,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     override fun reveal(id: String, found: (View) -> Unit) {
         val form = KEYLESS.firstOrNull { id.startsWith(it.row) }?.page?.form ?: id.removePrefix(BOARD)
-        if (form != id) choices.firstOrNull { it.form == form }?.takeIf { it !== page }?.let { page = it; rebuild() }
+        if (form != id) choices.firstOrNull { it.form == form }?.takeIf { it !== page }?.let { page = it; restoredForm = null; rebuild() }
         view?.findViewWithTag<View>(id)?.let(found)
     }
 
@@ -313,7 +323,8 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         // another page changed what the step would put back: undoing would silently undo that too
         if (undo?.after?.let { it != snapshotAs(it) } == true) undo = null
         layoutTabs = null
-        page = choices.firstOrNull { it.form == page.form } ?: KeyShortcutPages.Full
+        page = listOfNotNull(restoredForm, page.form).firstNotNullOfOrNull { f -> choices.firstOrNull { it.form == f } } ?: KeyShortcutPages.Full
+        if (tabsKnown) restoredForm = null
         val stored = slots
         val user = lists
         wide.apply {
@@ -480,7 +491,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
                 nameLines = lines
                 selected = p.form == page.form
                 if (keyless != null) keyless.badge(this) else edited = KeyShortcutPages.edited(p, stored, user)
-                onPick = { page = p; rebuild() }
+                onPick = { page = p; restoredForm = null; rebuild() }
             }
             // 多选 picks keys, and this card has none
             if (selecting && keyless == null) strip(card, names[i], slotKeys(p))
@@ -861,6 +872,8 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
         override fun searchEntries(context: Context): List<PageEntry> =
             placed(KeyShortcutPages.all).map { PageEntry(context.getString(pageTitle(it)), BOARD + it.form) } +
+                // its tab only while it is added: the result says so where it is not
+                PageEntry(context.getString(R.string.im_stroke), BOARD + KeyShortcutPages.LAYOUT + KeyNames.STROKE, im = InputMethodCatalog.STROKE) +
                 KEYLESS.flatMap { it.entries(context) } + listOf(
                 PageEntry(context.getString(R.string.swipe_presets), PRESETS),
                 PageEntry(context.getString(R.string.swipe_flip_all), FLIP),
