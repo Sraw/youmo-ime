@@ -154,6 +154,9 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     private var layoutTabs: List<KeyShortcutPages.Page>? = null
 
+    // a restored tab not there yet (笔画's while fcitx starts): taken once a rebuild has it, unless another is picked first
+    private var restoredForm: String? = null
+
     private var selecting = false
     private val selected = LinkedHashSet<String>()
 
@@ -181,7 +184,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         super.onCreate(savedInstanceState)
         savedInstanceState ?: return
         val form = savedInstanceState.getString(STATE_PAGE)
-        page = choices.firstOrNull { it.form == form } ?: page
+        page = choices.firstOrNull { it.form == form } ?: page.also { restoredForm = form }
         selecting = savedInstanceState.getBoolean(STATE_SELECTING)
         savedInstanceState.getStringArrayList(STATE_SELECTED)?.let(selected::addAll)
     }
@@ -307,7 +310,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     override fun reveal(id: String, found: (View) -> Unit) {
         val form = KEYLESS.firstOrNull { id.startsWith(it.row) }?.page?.form ?: id.removePrefix(BOARD)
-        if (form != id) choices.firstOrNull { it.form == form }?.takeIf { it !== page }?.let { page = it; rebuild() }
+        if (form != id) choices.firstOrNull { it.form == form }?.takeIf { it !== page }?.let { page = it; restoredForm = null; rebuild() }
         view?.findViewWithTag<View>(id)?.let(found)
     }
 
@@ -316,7 +319,8 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         // another page changed what the step would put back: undoing would silently undo that too
         if (undo?.after?.let { it != snapshotAs(it) } == true) undo = null
         layoutTabs = null
-        page = choices.firstOrNull { it.form == page.form } ?: KeyShortcutPages.Full
+        page = listOfNotNull(restoredForm, page.form).firstNotNullOfOrNull { f -> choices.firstOrNull { it.form == f } } ?: KeyShortcutPages.Full
+        if (page.form == restoredForm) restoredForm = null
         val stored = slots
         val user = lists
         wide.apply {
@@ -483,7 +487,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
                 nameLines = lines
                 selected = p.form == page.form
                 if (keyless != null) keyless.badge(this) else edited = KeyShortcutPages.edited(p, stored, user)
-                onPick = { page = p; rebuild() }
+                onPick = { page = p; restoredForm = null; rebuild() }
             }
             // 多选 picks keys, and this card has none
             if (selecting && keyless == null) strip(card, names[i], slotKeys(p))

@@ -380,13 +380,13 @@
 - **前提**：B0-笔画。空框。
 - **操作**：看键盘；长按 丨 看弹出，松开；上滑 丨。再点 丨 乛 一 丨，记下第二个候选，上滑 丨。
 - **预期**：一 丨 丿 / 丶 乛 * / 、 ， 。 角上依次是 1–9，丨 ， 。 另一角是复制、粘贴、撤销的图标（九键 2、8、9 的下滑）；长按 丨 弹出 A B C 2 a b c 和九键 2 的符号；空闲时上滑 丨 打出「2」；打着笔画时上滑 丨 上屏第二个候选（不打「2」）。长按里选的字母原样上屏（选 h 是 h，不是横）。
-- **JVM**：ime-core `KeyResolverTest.strokesKeysAreTheNineKeysOfTheirPlacesAsBuiltInAndTheirOwn`（默认列表、角标、下滑和九键同一位置相同，改九键不影响笔画）+ app `StrokeKeyboardTest.theThreeByThreeHoldsAndSwipesAsTheNineKeysOfItsPlaces`（角标 1–9、长按字母原样上屏、打字时上滑/长按数字是小键盘数字）；设备上照跑。
+- **JVM**：ime-core `KeyResolverTest.strokesKeysAreTheNineKeysOfTheirPlacesAsBuiltInAndTheirOwn`（默认列表、角标、下滑和九键同一位置相同，改九键不影响笔画）+ app `StrokeKeyboardTest.theThreeByThreeHoldsAndSwipesAsTheNineKeysOfItsPlaces`（角标 1–9、长按字母原样上屏、打字时上滑/长按数字是小键盘数字）、`StrokeKeyboardTest.aHeldStarOrQuoteWhileTypingIsTheWildcardOrSeparator`（打着笔画时长按选的 `*`、`'` 是通配、分词）；设备上照跑。
 
 ### TBL-69 [P1] 笔画的键有自己的设置卡片，只在添加了笔画时出现
 - **前提**：B0-笔画。
 - **操作**：设置 → 按键 → 按键字符和快捷键，看顶上的卡片；点 **笔画**，点 丨。然后在 **输入法** 里去掉笔画，再看卡片；在设置搜索里搜「笔画」。
 - **预期**：添加了笔画时 **功能键** 前面有 **笔画** 卡片，画着 一 丨 丿 / 丶 乛 * / 、 ， 。；丨 的对话框列表是 A B C 2 a b c…（和九键 2 一样）。在这里改不影响九键，改九键也不影响这里。去掉笔画后卡片不见；搜索「笔画」能找到这张卡片，没添加时结果写「未添加」。
-- **JVM**：ime-core `KeyShortcutPagesTest.strokesTabIsItsThreeByThreeAsTheKeyboardShowsIt` + app `PopupOverridesLayoutTabTest.strokeHasATabOfItsOwnKeysWhileItIsAdded`（只在添加时有卡片、列表和九键同、改的是 `stroke/n`）、`SettingsIndexTest.strokesKeysTabIsFoundAndSaidNotAddedWhileItIsNot`；设备上照跑（卡片和对话框）。
+- **JVM**：ime-core `KeyShortcutPagesTest.strokesTabIsItsThreeByThreeAsTheKeyboardShowsIt` + app `PopupOverridesLayoutTabTest.strokeHasATabOfItsOwnKeysWhileItIsAdded`（只在添加时有卡片、列表和九键同、改的是 `stroke/n`）、`SettingsIndexTest.strokesKeysTabIsFoundAndSaidNotAddedWhileItIsNot`、`SettingsPagesTest.strokesTabIsRevealedOnceStrokeIsAdded`（添加后搜索能翻到这张卡片）；设备上照跑（卡片和对话框）。
 
 ### TBL-70 [P1] 升级时九键 1～9 改过的设置复制给笔画一次
 - **前提**：0.6.3 里改过九键几个键的长按或上下滑（比如关掉 2 的长按），升级到 0.7.0。
