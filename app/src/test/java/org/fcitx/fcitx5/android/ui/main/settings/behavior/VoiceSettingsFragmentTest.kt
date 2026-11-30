@@ -332,6 +332,12 @@ class VoiceSettingsFragmentTest {
             }
             settle()
             assertEquals(0, reads.get())
+            gate.complete(Unit)
+            until("done", { PackImports.running.value }, step = st::idle) { PackImports.running.value == null }
+            // the import's end does read it: the zero above was the page listening, not a page that never reads
+            until("read at the end", { reads.get() }, step = st::idle) { reads.get() > 0 }
+            settle()
+            assertEquals(1, reads.get())
         } finally {
             gate.complete(Unit)
             PackImports.importer = importer

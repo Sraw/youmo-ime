@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
@@ -137,6 +138,52 @@ class EnginesWarmUpTest : EnginesFixture() {
         assertTrue(WarmUp.CHAIZI_KEYS in handed().single())
         runAll()
         assertTrue(engines.assets.keyedPartsBuilt(NineKeyLetters.STANDARD, null))
+    }
+
+    /** A table leaves the queue as its warm-up ends, not once seen built: else one built and pushed out, or never reached, is not handed again. */
+    @Test
+    fun aChaiziTableIsHandedAgainOnceItsWarmUpHasEndedHoweverItEnded() {
+        fun runAll() {
+            later.forEach { it.run() }
+            later.clear()
+        }
+        // the next full pinyin field start, with the default table not built
+        fun pinyinHandsItAgain(engines: Engines) {
+            assertFalse(engines.assets.keyedPartsBuilt(NineKeyLetters.STANDARD, null))
+            engines.settings = EngineSettings()
+            engines.context(InputMethodCatalog.PINYIN, "")
+            assertTrue(handed().toString(), handed().singleOrNull().orEmpty().contains(WarmUp.CHAIZI_KEYS))
+            runAll()
+            assertTrue(engines.assets.keyedPartsBuilt(NineKeyLetters.STANDARD, null))
+        }
+        assertRows(
+            "two schemes' warm-ups queued behind it pushed it out before any field started again" to {
+                later.clear()
+                val engines = Engines(::load, null, warmUps = warmUps)
+                engines.context(InputMethodCatalog.PINYIN, "")
+                for (scheme in listOf(EngineSettings.ZIRANMA, EngineSettings.XIAOHE)) {
+                    engines.settings = EngineSettings(shuangpin = scheme)
+                    engines.context(InputMethodCatalog.SHUANGPIN, "")
+                }
+                runAll()
+                pinyinHandsItAgain(engines)
+            },
+            "a step before it threw, so it never ran" to {
+                later.clear()
+                var fail = true
+                val engines = Engines({ path ->
+                    if (fail && path == InputMethodCatalog.PINYIN_DATA) {
+                        fail = false
+                        throw IOException(path)
+                    }
+                    load(path)
+                }, null, warmUps = warmUps)
+                engines.context(InputMethodCatalog.PINYIN, "")
+                runAll()
+                assertFalse(fail)
+                pinyinHandsItAgain(engines)
+            },
+        )
     }
 
     /** 双拼's 18, 14 and nine keys' tries found before the first key. */

@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.session.Session
 import org.fcitx.fcitx5.android.engine.user.UserModel
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executor
 
 /** The field as [Engines] hears of it: the text before the cursor told to keyboards, and the starting input method's data warmed ahead on [warmUps]. Once per [Engines]; on its thread. */
@@ -43,8 +44,8 @@ internal class FieldContext(
     // aside sources (EMOJI_DATA, CHAIZI_DATA, READINGS_ASIDE) already warmed
     private val asideWarmedUp = HashSet<String>()
 
-    // 拆字 tables handed to a warm-up and not yet seen built: not handed again meanwhile
-    private val partsQueued = HashSet<Pair<NineKeyLetters, ShuangpinScheme?>>()
+    // 拆字 tables handed to a warm-up that has not ended: not handed again meanwhile. Let go by the warm-up's thread
+    private val partsQueued: MutableSet<Pair<NineKeyLetters, ShuangpinScheme?>> = ConcurrentHashMap.newKeySet()
 
     /** See [Engines.context]. */
     fun context(
@@ -108,7 +109,6 @@ internal class FieldContext(
         val chaizi = settings.chaizi && (im == PINYIN || im == SHUANGPIN)
         if (chaizi) aside += CHAIZI_DATA
         // by what is built, not a mark: another scheme's tables may have pushed these out since
-        partsQueued.removeAll { (keys, scheme) -> assets.keyedPartsBuilt(keys, scheme) }
         val parts = (if (chaizi) partsKeys(im, settings) else emptyList()).filterNot { it in partsQueued || assets.keyedPartsBuilt(it.first, it.second) }
         partsQueued += parts
         if (im == PINYIN) aside += READINGS_ASIDE
@@ -128,7 +128,8 @@ internal class FieldContext(
         if (parts.isNotEmpty()) steps += WarmUp.Step(WarmUp.CHAIZI_KEYS) { assets.warmUpKeyedParts(parts) }
         if (STROKES_ASIDE in aside) steps += WarmUp.Step(WarmUp.STROKES) { assets.warmUpStrokes() }
         if (READINGS_ASIDE in aside) steps += WarmUp.Step(WarmUp.CHAR_READINGS) { assets.warmUpAside(emoji = false, chaizi = false, charReadings = true) }
-        warmUps.execute(WarmUp(steps, quiet = true))
+        // ended, not built: a table built and pushed out before the next field start is handed again then
+        warmUps.execute(WarmUp(steps, quiet = true) { partsQueued -= parts })
     }
 
     // the keys pinyin finds Latin words by (SessionFactory), their tries built here and not at the first key;

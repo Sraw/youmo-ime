@@ -26,8 +26,8 @@
 
 ### ST-32 [P1] 输入法页和实体键盘页保存时不改通用输入的设置
 - **前提**：B0-设置；**输入法** 里加了双拼。**通用输入** 里勾选 **模糊音** 的 z↔zh，把 **性能档位** 设成低档。
-- **操作**：打开 **输入法 → 双拼**，把 **方案** 改成「自然码」；返回，打开 **实体键盘**，把 **每页候选数** 设成 5；返回，打开 **通用输入**；再回测试页打 z o n g g u o。
-- **预期**：双拼的方案是自然码；通用输入里 z↔zh 仍勾着，性能档位仍是低档（摘要是「低档：只按词频和搭配，最省电」，后面不带本机的档）；打字时候选里有「中国」。
+- **操作**：打开 **输入法 → 双拼**，把 **双拼方案** 改成「自然码」；返回，打开 **实体键盘**，把 **每页候选数** 设成 5；返回，打开 **通用输入**；再回测试页打 z o n g g u o。
+- **预期**：**双拼方案** 是自然码；通用输入里 z↔zh 仍勾着，性能档位仍是低档（摘要是「低档：只按词频和搭配，最省电」，后面不带本机的档）；打字时候选里有「中国」。
 - **JVM**：`SettingsUatTest.anInputMethodsPageAndTheHardwareKeyboardsSavedLeaveTheSharedOptions`（双拼页改方案、实体键盘页每页 5 个，各自存进宿主的 EngineOptions 后方案仍是自然码、z↔zh 仍勾着、档位仍是低档，通用输入页照此显示）、`PinyinUatTest.fuzzyZZh`（:lib:ime-eval:uatTest，真数据：z↔zh 时 zongguo 有「中国」）；设备上不跑。
 
 ### ST-253 [P1] 拆字是通用输入里的一个开关，拼音页、双拼页上没有
@@ -301,9 +301,9 @@
 
 ### ST-25 [P1] 界面语言
 - **前提**：B0-设置。
-- **操作**：点 **界面语言** 看列表；选 English；看设置页；回测试页看空格键和工具栏；再改回"跟随系统"。
-- **预期**：列表只有 跟随系统、简体中文、繁體中文、English 四项（没有 Deutsch、日本語 等别的语言）；设置页变成英文，键盘上的文字（空格键上的输入法名等）也是英文；打出来的字不受影响（打 nihao 还是「你好」）。
-- **JVM**：`SettingsMenuUatTest.theLanguagesOfferedAreFour`（列表只有四项，选 English 后应用语言是英文）、`AppLanguageUatTest.englishPickedTheKeyboardsOwnWordsAreEnglish`（中文手机上应用选了 English，键盘自己的字变成英文；Android 12 及以下的路径，13 起 Robolectric 没有应用语言的 LocaleManager）；打出来的字和界面语言无关（引擎不读它）；设备上不跑这条用例的脚本。Android 10–12 上应用语言只到 activity 的 resources、到不了 application 的，Robolectric 分不出来，所以 **语音输入** 页 **语音包** 那一行跟着应用语言走由 androidTest `VoiceSettingsLanguageDeviceTest.thePackRowIsInTheAppsLanguage` 在 youmo29（Android 10）上断言（中文手机上应用选 English，那一行是英文）。
+- **操作**：点 **界面语言** 看列表；选 English；看设置页；回测试页看空格键和工具栏；再改回"跟随系统"。在 youmo29（Android 10，系统语言中文）或 Android 10–12 的中文手机上再做一遍：选 English 后打开 **Voice input**（语音输入），看 **Voice pack**（语音包）那一行。
+- **预期**：列表只有 跟随系统、简体中文、繁體中文、English 四项（没有 Deutsch、日本語 等别的语言）；设置页变成英文，键盘上的文字（空格键上的输入法名等）也是英文；打出来的字不受影响（打 nihao 还是「你好」）。Android 10–12 的中文手机上选 English 后，**Voice pack** 那一行也是英文（如「Current: basic voice (X-ASR)」或「No voice pack: import one in Resource packs」），不是中文。
+- **JVM**：`SettingsMenuUatTest.theLanguagesOfferedAreFour`（列表只有四项，选 English 后应用语言是英文）、`AppLanguageUatTest.englishPickedTheKeyboardsOwnWordsAreEnglish`（中文手机上应用选了 English，键盘自己的字变成英文；Android 12 及以下的路径，13 起 Robolectric 没有应用语言的 LocaleManager）；打出来的字和界面语言无关（引擎不读它）；设备上不跑这条用例的脚本。Android 10–12 上应用语言只到 activity 的 resources、到不了 application 的，Robolectric 分不出来，所以 **语音输入** 页 **语音包** 那一行跟着应用语言走由 androidTest `VoiceSettingsLanguageDeviceTest.thePackRowIsInTheAppsLanguage` 在 youmo29（Android 10）上断言（中文手机上应用选 English，那一行是英文）；这一步也在 youmo29 上手工看一遍（`manual:`），其余设备上不跑。
 
 ### ST-26 [P1] 禁用动画
 - **前提**：B0-设置，**外观 → 大小与样式** 最下面打开 **禁用动画**。
@@ -465,9 +465,9 @@
 
 ### ST-250 [P1] 语音输入页：没有语音包时卡片说明、设置灰掉，导入后马上能用；搜旧名找得到
 - **前提**：B0-设置，没导入语音包（`uat.py run --no-voice`）。
-- **操作**：看首页 **语音输入** 那一行；打开 **语音输入**，看顶上的卡片和下面几行；不离开这一页导入基础语音包（脚本走 debug 包的导入接口）；再看一遍，返回首页看那一行。点 🔍 搜「句末句号」，点它（下面写「语音输入」）；再搜旧名「语音识别」，点「语音包」（下面写「语音输入」）那条；再搜「语音」，看结果的顺序（截图）。回到 **语音输入**，点 **怎么开始说话**。
-- **预期**：没有语音包时首页那一行写「没有语音包：导入后才能用」；页顶卡片写「导入语音包后才能使用语音输入」和「语音包是可选的，下载地址见发布说明」，按钮是 **导入语音包**；**语音包**（写「没有语音包：在「资源包」里导入」）和 **怎么开始说话** 能点，**说话** 组的 **说话时暂停播放**、**写出来的字** 组的 **句末句号**、**语音写法**、**改错后问要不要记住** 灰掉；灰的行被搜到时照样闪一下（盖一层浅色）。导入后不用重开页面：卡片不见，四行能点，**语音包** 写「当前：基础语音（X-ASR）」；首页那一行写「基础语音 · 句末句号、语音写法、暂停播放」。搜「句末句号」打开语音输入页、那一行闪一下；旧名「语音识别」找到 **语音包**，打开语音输入页、那一行闪一下。搜「语音」时第一条是 **语音输入** 页本身，同名的「语音输入」（**按键 › 长按空格** 的选项、**按键字符和快捷键** 的命令）紧跟在它后面，**语音写法**、**语音包** 这些排在它们之后。**怎么开始说话** 写「按住空格说话，或点工具栏的麦克风」（默认），点它打开 **按键**，**长按空格** 那一行闪一下。
-- **JVM**：`VoiceSettingsFragmentTest.withoutTheVoicePackTheCardSaysSoAndTheSettingsAreGreyed`、`.aPackImportedWhileThePageIsOpenLightsItAtOnce`、`.theRowsOpenTheirPages`、`.inChineseTheRowsAndGroupsInOrder`、`.inEnglishTheSame`、`MainFragmentVoiceRowTest.theRowSaysWhichVoiceOrWhyNone`、`SearchHighlightTest.aGreyedRowFlashesUnderAVeilAndALitOnePressed`、`SettingsIndexTest.theRenamedRowsAreFoundByTheirNamesOldAndNew`、ime-core `SettingsSearchTest.aPageJumpsOnlyWhatHasItsName`（页面排在同名的前面，同名的排在一起，别的名字的不被拉到前面）；设备上跑没有包、导入、首页那一行、两次搜索和闪一下、搜「语音」的顺序截图、怎么开始说话跳过去，英文只在 JVM 上断言。
+- **操作**：看首页 **语音输入** 那一行；打开 **语音输入**，看顶上的卡片和下面几行；点 🔍 搜「写法」，点 **语音写法**（下面写「语音输入 › 写出来的字」），点 **+** 加一条：说法「微信」、写法「wx」；回到 **语音输入**，不离开这一页导入基础语音包（脚本走 debug 包的导入接口）；再看一遍，返回首页看那一行。点 🔍 搜「句末句号」，点它（下面写「语音输入」）；再搜旧名「语音识别」，点「语音包」（下面写「语音输入」）那条；再搜「语音」，看结果的顺序（截图）。回到 **语音输入**，点 **怎么开始说话**。
+- **预期**：没有语音包时首页那一行写「没有语音包：导入后才能用」；页顶卡片写「导入语音包后才能使用语音输入」和「语音包是可选的，下载地址见发布说明」，按钮是 **导入语音包**；**语音包**（写「没有语音包：在「资源包」里导入」）和 **怎么开始说话** 能点，**说话** 组的 **说话时暂停播放**、**写出来的字** 组的 **句末句号**、**语音写法**、**改错后问要不要记住** 灰掉；灰的行被搜到时照样闪一下（盖一层浅色）。导入后不用重开页面：卡片不见，四行能点，**语音包** 写「当前：基础语音（X-ASR）」；首页那一行写「基础语音 · 句末句号、语音写法、暂停播放」。没有语音包时从搜索打开的 **语音写法** 页照常能改：**单位写成符号** 不灰，加的那条列成「微信 → wx」；导入语音包后再打开 **语音写法**，它还在。搜「句末句号」打开语音输入页、那一行闪一下；旧名「语音识别」找到 **语音包**，打开语音输入页、那一行闪一下。搜「语音」时第一条是 **语音输入** 页本身，同名的「语音输入」（**按键 › 长按空格** 的选项、**按键字符和快捷键** 的命令）紧跟在它后面，**语音写法**、**语音包** 这些排在它们之后。**怎么开始说话** 写「按住空格说话，或点工具栏的麦克风」（默认），点它打开 **按键**，**长按空格** 那一行闪一下。
+- **JVM**：`VoiceSettingsFragmentTest.withoutTheVoicePackTheCardSaysSoAndTheSettingsAreGreyed`、`.aPackImportedWhileThePageIsOpenLightsItAtOnce`、`.theRowsOpenTheirPages`、`.inChineseTheRowsAndGroupsInOrder`、`.inEnglishTheSame`、`MainFragmentVoiceRowTest.theRowSaysWhichVoiceOrWhyNone`、`SearchHighlightTest.aGreyedRowFlashesUnderAVeilAndALitOnePressed`、`SettingsIndexTest.theRenamedRowsAreFoundByTheirNamesOldAndNew`、ime-core `SettingsSearchTest.aPageJumpsOnlyWhatHasItsName`（页面排在同名的前面，同名的排在一起，别的名字的不被拉到前面）；设备上跑没有包、导入、首页那一行、没有包时从搜索打开语音写法加一条（导入后还在）、两次搜索和闪一下、搜「语音」的顺序（检查并截图）、怎么开始说话跳过去，英文只在 JVM 上断言。
 
 ### ST-249 [P2] 按键字符和快捷键的宠物卡片：说明、全部恢复默认和 ↶
 - **前提**：B0-设置（内置主题，没有站在键盘上面的宠物）；先在这台设备上跑一次 `uat.py run --ids MN-34`，让 `uat-pet-above.theme` 留在 下载 里（它不在 fixtures 里，由 `scripts/19-motion-notices.py` 现做；跑完导入的主题删了，文件还在）。
@@ -1514,10 +1514,12 @@
   3. 到 **环境 › 键盘 › 打开 .layout…**，选那个 `.theme`；再打开布局制作页的 **打开文件…**，选那个 `.theme`。
   4. 主题制作页 **字体** 的 **上传字体…**、**按键音** 的 **选文件…** 各选那张照片。
   5. 主题制作页 **文件 › 打开文件…**，选那段视频。
+  6. **环境 › 键盘 › 打开 .layout…** 选那段视频；再在布局制作页的 **打开文件…** 选那段视频。
 - **预期**：
   1. 文件选择里 `.theme` 不是灰的，能选；选了打开成那个主题，预览和手机上一样。
   2. 照片也能选，选了提示「打不开这个文件：这不是主题文件（.theme 或 theme.xml）」，原来的主题不动。
   3. 主题制作页提示「打不开这个布局：这是主题包（.theme），不是 .layout 布局文件」；布局制作页打开主题，弹出用哪块键盘的选择。
   4. 字体提示「不是 TrueType 或 OpenType 字体（App 只收 .ttf、.otf）」，按键音提示「<文件名> 用不了：只能用 .ogg、.wav 或 .mp3」；选图片的按钮（键面图片、贴纸、图标、预览图）的文件选择只列图片。
   5. 马上提示「打不开这个文件：文件太大或文件太多，超过了 App 的限制」（不先把视频读进来，页面不卡），原来的主题不动。
-- **JVM**：没有；由 `node --test` 查：`skin-import.test.mjs` 的 `no picker filters by a suffix Android has no type for`、`a file picked that is neither a theme nor a skin is refused in words the toast shows`；`panels-smoke.mjs` 在无头 Chromium 里经 **打开文件…** 打开导出的 `.theme`、照片得提示，超过 64 MB 的视频和超过 32 MB 的字体不读就拒；安卓的文件选择本身只能在手机上看，这一条在手机上手工跑。
+  6. 主题制作页马上提示「打不开这个布局：文件 <字节数> 字节，布局最大 64 KB」，键盘还是原来那块；布局制作页马上提示「打不开 <文件名>：文件太大或文件太多，超过了 App 的限制」，原来的布局不动；两页都不卡。
+- **JVM**：没有；由 `node --test` 查：`skin-import.test.mjs` 的 `no picker filters by a suffix Android has no type for`、`a file picked that is neither a theme nor a skin is refused in words the toast shows`；`panels-smoke.mjs` 在无头 Chromium 里经 **打开文件…** 打开导出的 `.theme`、照片得提示，超过 64 MB 的视频和超过 32 MB 的字体不读就拒，**打开 .layout…** 选的大文件只读开头 64 KB 多一个字节就按大小拒；`layout-smoke.mjs` 在布局制作页 **打开文件…** 一个超过 64 MB 的 zip，不读就按大小拒；安卓的文件选择本身只能在手机上看，这一条在手机上手工跑。

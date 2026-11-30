@@ -101,6 +101,16 @@ def py153(d):
     text = d.field_text()
     d.clear()
     check(text == "你好", f"框里是 {text!r}")
+    # 拆字 by the imported keyboard's own groups, its U key's list as the 18 keys'
+    u = chaizi_u(d, "u")
+    grouped_keys(d, "bn io u bn io u bn io u")
+    niu = d.cands()
+    d.shot("ime", "导入的 17 键：长按 U 选 U，niuniuniu 前三有「犇」")
+    d.pick("犇")
+    niu_text = d.field_text()
+    d.clear()
+    check(u == "U", f"导入的 17 键选 U 后编码行是「{u}」")
+    check("犇" in niu[:3] and niu_text == "犇", f"导入的 17 键 niuniuniu 的候选 {niu[:5]}，框里「{niu_text}」")
     # HJK a key of its own name: its long press its own letters', not the app's H's (L6 verifier R-S1/R-N1)
     st = script("14-settings")
     st.slots_page(d)
@@ -111,7 +121,7 @@ def py153(d):
     d.shot("full", "按键字符和快捷键的 UAT 17 键：HJK 的长按菜单有 h j k")
     d.tap_text("取消", where="all", scroll=False, after=1.0)
     check(all(x in items for x in "hjk"), f"HJK 的长按菜单没有 h、j、k：{items}")
-    return f"只问拼音、没提醒；17 键画出来；候选 {c[:3]}；点「你好」上屏；HJK 长按 {items}"
+    return f"只问拼音、没提醒；17 键画出来；候选 {c[:3]}；点「你好」上屏；拆字 {niu[:3]}；HJK 长按 {items}"
 
 
 case("PY-156", needs="manual:导入 uat-k17-tall-1.0.layout 用在拼音上，FG、BN 点在靠 HJK 的边上和正中各打一次 a 看候选；"

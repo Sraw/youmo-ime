@@ -60,14 +60,15 @@ class GuideModel(private val saved: SavedStateHandle) : ViewModel() {
     private var fcitx: HostConnection? = null
     private var reading: Job? = null
 
-    // a write the engine had not answered in time: it may still land, so it is finished, and waited for, not sent again
+    // a write the engine had not answered in time: it may still land, so it is finished and waited for, not sent again
     private var landing: Deferred<Boolean>? = null
 
     private fun fcitx() = fcitx ?: HostDaemon.connect(clientName).also { fcitx = it }
 
     /** Read again each time the page is come to: a restore or the system's settings may have changed the list meanwhile. */
     fun read() {
-        if (reading?.isActive == true || writingNow.value) return
+        // a read during a late write can end after it and put back the keyboard from before it
+        if (reading?.isActive == true || writingNow.value || landing?.isActive == true) return
         val before = (readNow.value as? Read.Done)?.now
         if (before == null) readNow.value = Read.Reading
         reading = viewModelScope.launch {
@@ -94,7 +95,8 @@ class GuideModel(private val saved: SavedStateHandle) : ViewModel() {
     /** True once written, or with nothing to write ([ImPicks.after]); false with [failure] said. */
     suspend fun write(): Boolean {
         if (writingNow.value) return false
-        landing?.takeIf { it.isActive }?.let { return writing { awaited(it) } }
+        // landed, it set readNow: picks changed after its timeout are what is left to write
+        landing?.takeIf { it.isActive }?.let { if (!writing { awaited(it) }) return false }
         val now = when (val read = readNow.value) {
             is Read.Done -> read.now
             // still asked: not a failure, 下一步 waits

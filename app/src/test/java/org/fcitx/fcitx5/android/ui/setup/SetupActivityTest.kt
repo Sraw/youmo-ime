@@ -32,6 +32,7 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.Refusal
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
+import org.fcitx.fcitx5.android.ui.main.IntroListFragment
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -450,21 +451,61 @@ class SetupActivityTest : SetupActivityFixture() {
     @Test
     fun aWriteTheEngineAnswersLateIsFinished() {
         val model = GuideModel(SavedStateHandle())
-        model.read()
-        idle()
-        model.pick(ImPicks(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN), ImKeyboard.NINE_KEYS, EngineSettings.XIAOHE))
-        val gate = CompletableDeferred<Unit>()
-        held = gate
-        val written = scope.async { model.write() }
-        waitFor("the wait's end", Duration.ofSeconds(1)) { written.isCompleted }
-        assertFalse(runBlocking { written.await() })
-        assertEquals(GuideModel.Failure.UNREACHED, model.failure.value)
+        val gate = timedOut(model, ImPicks(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN), ImKeyboard.NINE_KEYS, EngineSettings.XIAOHE))
         gate.complete(Unit)
         held = null
         waitFor("landed") { (model.read.value as? GuideModel.Read.Done)?.now?.enabled?.contains(InputMethodCatalog.SHUANGPIN) == true }
         assertEquals(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH), api.enabledIme.map { it.uniqueName })
         assertEquals(PinyinKeyboard.NineKeys, pinyinKeyboard.getValue())
         assertNull(model.failure.value)
+    }
+
+    /** 下一步 again while the late write lands: waited for, not sent again, and no read meanwhile puts back what it replaces. */
+    @Test
+    fun aSecondNextWhileALateWriteLandsWaitsForIt() {
+        val model = GuideModel(SavedStateHandle())
+        val gate = timedOut(model, ImPicks(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN), ImKeyboard.NINE_KEYS, EngineSettings.XIAOHE))
+        val before = asked
+        model.read()
+        assertEquals(before, asked)
+        val again = scope.async { model.write() }
+        assertFalse(again.isCompleted)
+        gate.complete(Unit)
+        held = null
+        waitFor("landed") { again.isCompleted }
+        assertTrue(runBlocking { again.await() })
+        assertEquals(1, writes().count { it.startsWith("setEnabledIme") })
+        assertEquals(PinyinKeyboard.NineKeys, pinyinKeyboard.getValue())
+        assertNull(model.failure.value)
+    }
+
+    /** Picks changed after the wait's end: written once the late write lands, not taken as written by it. */
+    @Test
+    fun picksChangedAfterALateWriteAreWrittenOnceItLands() {
+        val model = GuideModel(SavedStateHandle())
+        val gate = timedOut(model, ImPicks(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN), ImKeyboard.NINE_KEYS, EngineSettings.XIAOHE))
+        model.pick(ImPicks(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.WUBI), ImKeyboard.FULL, EngineSettings.XIAOHE))
+        val again = scope.async { model.write() }
+        gate.complete(Unit)
+        held = null
+        waitFor("written") { again.isCompleted }
+        assertTrue(runBlocking { again.await() })
+        assertEquals(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.WUBI, InputMethodCatalog.ENGLISH), api.enabledIme.map { it.uniqueName })
+        assertEquals(PinyinKeyboard.Full, pinyinKeyboard.getValue())
+    }
+
+    // a write of [picks] the held engine has not answered by the wait's end; complete the gate to let it land
+    private fun timedOut(model: GuideModel, picks: ImPicks): CompletableDeferred<Unit> {
+        model.read()
+        idle()
+        model.pick(picks)
+        val gate = CompletableDeferred<Unit>()
+        held = gate
+        val written = scope.async { model.write() }
+        waitFor("the wait's end", Duration.ofSeconds(1)) { written.isCompleted }
+        assertFalse(runBlocking { written.await() })
+        assertEquals(GuideModel.Failure.UNREACHED, model.failure.value)
+        return gate
     }
 
     /** What the engine kept, not what was asked: one it does not have is not taken as written. */
@@ -507,13 +548,24 @@ class SetupActivityTest : SetupActivityFixture() {
 
     /** 0.7.0 from 关于: the 拆字 page of each keyboard, as a user who saw theirs at the upgrade opens it again. */
     @Test
+    @Uat("GD-13")
     fun aVersionFromAboutHasEachKeyboardsPage() {
         val a = launch(SetupActivity.view(context, "0.7.0")).get()
         assertEquals(listOf("long_phrase", "voice_fun", "sp_chaizi", "keys_chaizi").map { GuidePolicy.FEATURE + it }, a.pages)
     }
 
+    /** 关于's row for a version: named by every page it opens, the stand-ins with their own words too. */
+    @Test
+    @Uat("GD-13")
+    fun anIntrosRowNamesEachPageItOpens() {
+        val row = IntroListFragment.searchEntries(context).first { it.title == "0.7.0" }
+        val titles = listOf("long_phrase", "voice_fun", "sp_chaizi", "keys_chaizi").map { context.getString(requireNotNull(IntroPages.page(it)).title) }
+        assertEquals(titles.joinToString("、"), row.summary)
+    }
+
     /** An import's results from the resource packs page: seen only where the guide's pack page was on screen with them. */
     @Test
+    @Uat("GD-09")
     fun importResultsLeftBeforeThePackPageStay() {
         PackImports.finished(listOf(PackImports.Outcome("words.txt", ImportResult.Refused(Refusal.NotAPack("words.txt")))))
         val skipped = guide()

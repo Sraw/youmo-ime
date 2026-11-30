@@ -156,19 +156,6 @@ class FloatingHandleTest {
     }
 
     // a tap or a touch within the slop moves nothing; on top, the strip's edge against the bar starts no drag, its buttons still work
-    // docked on top, as floating: its edge against the bar starts no hold, the rest of the grip does
-    @Test
-    fun dockedOnTopItsEdgeAgainstTheBarHoldsNothing() {
-        val handle = docked(FloatingHandleSide.Top)
-        assertEquals(false, touch(handle, MotionEvent.ACTION_DOWN, 500f, 22f))
-        waitLongPress()
-        assertEquals(emptyList<Pair<Float, Float>>(), detached)
-        touch(handle, MotionEvent.ACTION_UP, 500f, 22f)
-        touch(handle, MotionEvent.ACTION_DOWN, 500f)
-        waitLongPress()
-        assertEquals(listOf(500f to 12f), detached)
-    }
-
     @Test
     @Uat("TB-91")
     fun onlyADragPastTheSlopMovesItAndOnTopTheBarsEdgeIsLeftAlone() {
@@ -238,6 +225,17 @@ class FloatingHandleTest {
                 touch(handle, MotionEvent.ACTION_DOWN, 500f, 6f)
                 touch(handle, MotionEvent.ACTION_MOVE, 400f, 6f)
                 assertEquals(listOf("drag -100.0,0.0"), log)
+            },
+            "docked on top: a hold on its edge against the bar detaches nothing, the rest of the grip does" to {
+                detached.clear()
+                val handle = docked(FloatingHandleSide.Top)
+                assertEquals(false, this@FloatingHandleTest.touch(handle, MotionEvent.ACTION_DOWN, 500f, 22f))
+                waitLongPress()
+                assertEquals(emptyList<Pair<Float, Float>>(), detached)
+                this@FloatingHandleTest.touch(handle, MotionEvent.ACTION_UP, 500f, 22f)
+                this@FloatingHandleTest.touch(handle, MotionEvent.ACTION_DOWN, 500f)
+                waitLongPress()
+                assertEquals(listOf(500f to 12f), detached)
             },
             "at the bottom, its lower edge drags as the rest" to {
                 val log = ArrayList<String>()

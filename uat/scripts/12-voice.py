@@ -228,8 +228,10 @@ def vo34(d):
     top = d.wait(lambda s: next((t for t in [d.top_activity()] if "MainActivity" in t or "permission" in t.lower()), None),
                  10, step=0.2, what="点麦克风后最上面的界面")
     check("permission" not in top.lower(), f"点麦克风问了录音权限：{top}")
-    d.wait(lambda s: s.find(text="资源包") and s, 10, step=0.3, what="点麦克风打开资源包页")
-    check("permission" not in d.top_activity().lower(), "资源包页上又问了录音权限")
+    # a dialog over the packs page hides its title, so it ends this wait as a failure, not a timeout
+    late = d.wait(lambda s: "permission" if "permission" in d.top_activity().lower() else s.find(text="资源包") and s,
+                  10, step=0.3, what="点麦克风打开资源包页")
+    check(late != "permission", f"资源包页上又问了录音权限：{d.top_activity()}")
     d.shot("app", "没有语音包时点麦克风：打开资源包页")
     home(d, "语音输入")
     s = d.wait(lambda s: s.find(text="导入语音包后才能使用语音输入") and s, 8, step=0.3, what="语音输入页顶上的卡片")

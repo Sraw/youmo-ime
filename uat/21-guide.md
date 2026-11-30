@@ -58,7 +58,7 @@
 - **前提**：同 GD-01；文字包 `.youmopack` 放在手机的「下载」里（脚本推过去）。
 - **操作**：打开应用，点到导入文字包页，看上面的状态；点 **选择文件**，选这个文字包；导入还在进行时点 **下一步** 翻到输入法页，再点 **上一步** 翻回来，等导入结束。
 - **预期**：一进来就是「✓ 已导入文字包 vN」（重置留着资源包），没有「不导入的话键盘不能打字」；导入结束后这一页上写着导入结果（同一个包再导一次是「已经导入过，没有变化」），和 **资源包** 页的说法一样；新导入或换上更新的一版时只有状态行「✓ 已导入文字包 vN」，不再另写一行「文字包：已导入 vN」；翻页没有打断导入。
-- **JVM**：`SetupPagesTest.theTextPackImportedIsSaidOnce`、`withoutTheTextPackTheNoteSaysWhy`，ime-core `GuidePackPageTest`（哪些结果只是重复状态行、提示什么时候出）；导入本身设备上跑。
+- **JVM**：`SetupPagesTest.theTextPackImportedIsSaidOnce`、`withoutTheTextPackTheNoteSaysWhy`，ime-core `GuidePackPageTest`（哪些结果只是重复状态行、提示什么时候出）、`SetupActivityTest.importResultsLeftBeforeThePackPageStay`（引导在文字包页以外离开时，资源包页导入的结果留给资源包页；只在 JVM 上断言：要同一进程里有没看过的结果、再从文字包页以外打开引导，设备上做不出这个前提）；导入本身设备上跑。
 
 ### GD-10 [P0] 从键盘的「需要导入文字包」进来：停在引导的文字包页，返回后不再弹
 - **前提**：当成新装、还没导入文字包（引导没走完），本进程里在引导第一页按返回离开过。
@@ -68,9 +68,9 @@
 
 ### GD-11 [P1] 从键盘上打开设置的某一页：只开那一页，什么都不弹
 - **前提**：当成新装（引导等着），或当成升级（介绍等着）。
-- **操作**：在键盘的 ⋯ 里打开 **输入法**（或快速输入）；返回；从桌面打开应用。
-- **预期**：从键盘打开时只出那一页，引导、介绍都不弹；之后从桌面打开时才弹。
-- **JVM**：`MainActivityGuideTest.aKeyboardsPageOpensNothingAndTheLauncherAfterDoes`（从键盘的路由打开：不启动引导；之后按桌面打开处理，启动引导）、ime-core `GuidePolicyTest.eachEntry`；设备上不跑。
+- **操作**：在键盘的 ⋯ 里打开 **输入法**（或快速输入）；返回；从桌面打开应用。回到前提的状态，强行停止应用，用别的应用交来一个现在导不了的文件打开它：`adb shell am start -W -a android.intent.action.VIEW -d http://example.com/words.txt -n <包名>/org.fcitx.fcitx5.android.ui.main.MainActivity`。
+- **预期**：从键盘打开时只出那一页，引导、介绍都不弹；之后从桌面打开时才弹。导不了的文件不问「导入词库」，和从桌面打开一样弹引导（或介绍）。
+- **JVM**：`MainActivityGuideTest.aKeyboardsPageOpensNothingAndTheLauncherAfterDoes`（从键盘的路由打开：不启动引导；之后按桌面打开处理，启动引导）、`MainActivityGuideTest.aFileNotOpenedIsTheLaunchersOpening`（导不了的文件按桌面打开处理，启动引导；能导的只问导入）、ime-core `GuidePolicyTest.eachEntry`；设备上不跑。
 
 ### GD-12 [P0] 0.6.3 升级到 0.7.0：出 0.7.0 的介绍，不出引导，输入法列表不变
 - **前提**：装 0.6.3 正式包，导入文字包，在 **输入法** 里加了五笔、删掉拼音（只用五笔）；覆盖装 0.7.0。设备脚本模拟这个前提：当成新装，在引导的输入法页只勾五笔，再把设置写成升级后的样子（没看过介绍、没有引导）；真的覆盖装发版时手工跑。
@@ -80,9 +80,9 @@
 
 ### GD-13 [P0] 介绍页勾「以后不再显示」：之后不弹；关于里还能打开
 - **前提**：B0-设置，然后当成升级（见上），系统里幽默输入法已启用并设为当前键盘。
-- **操作**：从桌面打开应用；在第一页介绍上勾 **以后不再显示**，按 Home 键；再从桌面打开应用；打开右上角 **⋮ → 关于 → 版本介绍**，点 **0.7.0**。
-- **预期**：第一次打开出 0.7.0 的介绍（底部 **跳过介绍**，上面有 **以后不再显示**；刚开机、引擎还在冷启动时停在首页等它读完再出，可能要几十秒，`adb logcat -s` 里的 `guide:` 行说明走了哪条路）；勾了以后再打开直接是设置首页；关于 → 版本介绍里 0.7.0 一行能打开它的每一页（双拼和九键、14 键、18 键的拆字页都在；没有 **以后不再显示**）。
-- **JVM**：`MainActivityGuideTest.aSlowEngineStillShowsTheIntrosOnTheHomePage`（引擎 11 秒后才答也照出）、`SetupActivityTest.anIntroAfterTheStepsIsSeenOnItsFirstPageAndNeverAtOnce`（第一页介绍出来就算看过，勾不再显示立刻写下）、`SetupActivityTest.aVersionFromAboutShowsEveryPageAndMarksNothing`（关于里打开：每一页，不显示勾选，不改看过）、ime-core `GuidePolicyTest.neverAgain`；设备上照跑（真的 Home 键、重新打开）。
+- **操作**：从桌面打开应用；在第一页介绍上勾 **以后不再显示**，按 Home 键；再从桌面打开应用；打开右上角 **⋮ → 关于 → 版本介绍**，点 **0.7.0**，一页页点 **下一步** 看完，最后点 **完成**。
+- **预期**：第一次打开出 0.7.0 的介绍（底部 **跳过介绍**，上面有 **以后不再显示**；刚开机、引擎还在冷启动时停在首页等它读完再出，可能要几十秒，`adb logcat -s` 里的 `guide:` 行说明走了哪条路）；勾了以后再打开直接是设置首页；关于 → 版本介绍里 0.7.0 一行下面写着「长句联想、增强语音包和语音写法、双拼也能拆字、九键、14 键、18 键也能拆字」，点开一页页往后翻正是这四页（双拼和九键、14 键、18 键的拆字页都在；没有 **以后不再显示**），最后一页点 **完成** 回到版本介绍。
+- **JVM**：`MainActivityGuideTest.anEngineAnsweringLateOpensTheIntrosOverTheHomePageOnly`（引擎 11 秒后才答也照出；其间转屏照出，打开了别的页或选文件就不出、不算看过）、`SetupActivityTest.anIntroAfterTheStepsIsSeenOnItsFirstPageAndNeverAtOnce`（第一页介绍出来就算看过，勾不再显示立刻写下）、`SetupActivityTest.aVersionFromAboutShowsEveryPageAndMarksNothing`（关于里打开：每一页，不显示勾选，不改看过）、`SetupActivityTest.aVersionFromAboutHasEachKeyboardsPage`（0.7.0 的四页，两张拆字页都在）、`SetupActivityTest.anIntrosRowNamesEachPageItOpens`（版本介绍里那一行写着这四页的标题）、ime-core `GuidePolicyTest.neverAgain`；设备上照跑（真的 Home 键、重新打开）。
 
 ### GD-14 [P1] 恢复整份备份：0.6.x 的出介绍，0.7.0 看过的不弹
 - **前提**：B0-设置；一份 0.6.x 导出的整份备份，一份 0.7.0 看过介绍后导出的整份备份。

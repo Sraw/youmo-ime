@@ -10,6 +10,7 @@ import android.os.Looper
 import kotlinx.coroutines.CompletableDeferred
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.guide.GuidePolicy
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
@@ -109,70 +110,66 @@ class MainActivityGuideTest : SetupActivityFixture() {
         }
     }
 
+    /** An upgrade's intros, the engine answering late: opened over the home page only, decided for what is on screen then. */
     @Test
     @Uat("GD-13")
-    fun aSlowEngineStillShowsTheIntrosOnTheHomePage() {
-        upgraded()
-        val gate = CompletableDeferred<Unit>()
-        SettingsHarness(api, host = slowHost(gate)).use { st ->
-            st.activity
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(SLOW_S))
-            assertNull(st.started())
-            gate.complete(Unit)
-            st.idle()
-            assertEquals(SetupActivity::class.java.name, st.started())
-        }
-    }
+    fun anEngineAnsweringLateOpensTheIntrosOverTheHomePageOnly() = assertRows(
+        "answered after the 10 s wait: still opened" to {
+            slowly { st, gate ->
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(SLOW_S))
+                assertNull(st.started())
+                gate.complete(Unit)
+                st.idle()
+                assertEquals(SetupActivity::class.java.name, st.started())
+            }
+        },
+        "a rotation meanwhile asks again" to {
+            slowly { st, gate ->
+                st.recreate()
+                gate.complete(Unit)
+                st.idle()
+                assertEquals(SetupActivity::class.java.name, st.started())
+            }
+        },
+        "a page opened meanwhile: nothing over it nor marked seen, the launcher's next resume opens them" to {
+            slowly { st, gate ->
+                st.open(SettingsRoute.InputMethodList)
+                gate.complete(Unit)
+                st.idle()
+                assertNull(st.started())
+                st.recreate()
+                assertNull(st.started())
+                assertEquals("", internal.introSeen.getValue())
+                st.leaveAndReturn()
+                assertEquals(SetupActivity::class.java.name, st.started())
+            }
+        },
+        "a picker opened meanwhile, Android saying no leave for it: nothing over it nor marked seen" to {
+            slowly { st, gate ->
+                st.activity.startActivity(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"))
+                gate.complete(Unit)
+                st.idle()
+                assertEquals(Intent.ACTION_OPEN_DOCUMENT, shadowOf(st.activity).nextStartedActivity?.action)
+                assertNull(st.started())
+                assertEquals("", internal.introSeen.getValue())
+            }
+        },
+    )
 
-    @Test
-    fun aRotationWhileTheEngineIsReadAsksAgain() {
+    // each row from an upgrade's prefs, with a harness and an engine of its own
+    private fun slowly(row: (SettingsHarness, CompletableDeferred<Unit>) -> Unit) {
+        SetupActivity.skipped = false
         upgraded()
         val gate = CompletableDeferred<Unit>()
         SettingsHarness(api, host = slowHost(gate)).use { st ->
             st.activity
-            st.recreate()
-            gate.complete(Unit)
-            st.idle()
-            assertEquals(SetupActivity::class.java.name, st.started())
-        }
-    }
-
-    @Test
-    fun aPageOpenedWhileTheEngineIsReadDropsTheIntros() {
-        upgraded()
-        val gate = CompletableDeferred<Unit>()
-        SettingsHarness(api, host = slowHost(gate)).use { st ->
-            st.activity
-            st.open(SettingsRoute.InputMethodList)
-            gate.complete(Unit)
-            st.idle()
-            assertNull(st.started())
-            st.recreate()
-            assertNull(st.started())
-            assertEquals("", internal.introSeen.getValue())
-            st.leaveAndReturn()
-            assertEquals(SetupActivity::class.java.name, st.started())
-        }
-    }
-
-    /** A picker opened, Android saying no leave for it here: the engine's answer puts nothing over it, nor marks a thing seen. */
-    @Test
-    fun aPickerOpenedWhileTheEngineIsReadDropsTheIntros() {
-        upgraded()
-        val gate = CompletableDeferred<Unit>()
-        SettingsHarness(api, host = slowHost(gate)).use { st ->
-            st.activity
-            st.activity.startActivity(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"))
-            gate.complete(Unit)
-            st.idle()
-            assertEquals(Intent.ACTION_OPEN_DOCUMENT, shadowOf(st.activity).nextStartedActivity?.action)
-            assertNull(st.started())
-            assertEquals("", internal.introSeen.getValue())
+            row(st, gate)
         }
     }
 
     /** A file the app does not open asks nothing: an opening as the launcher's, which the guide follows. */
     @Test
+    @Uat("GD-11")
     fun aFileNotOpenedIsTheLaunchersOpening() {
         fun view(uri: String) = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW).setData(Uri.parse(uri))
         SettingsHarness(api, view("http://example.com/words.txt")).use { st ->
