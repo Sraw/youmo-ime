@@ -99,4 +99,16 @@ class EnginesChaiziGroupedEnterTest : EnginesFixture() {
         assertEquals("U", engines.u(b).preedit)
         engines.close()
     }
+
+    // mid-composition it ends the typing as any other char would: the first candidate goes in and the marker to the app
+    @Test
+    fun theMarkerTypedAsItselfWhileComposingPutsInTheFirstCandidate() {
+        val engines = ready(PINYIN)
+        val first = engines.press("64".map(Keyboard::pinyinNineKey)).candidates.first()
+        val raw = engines.onEvent(PINYIN, EngineEvent.CHAR, NineKeyLetters.CHAIZI.code)
+        assertEquals(first, raw.commit)
+        assertFalse(raw.handled)
+        assertEquals("", raw.preedit)
+        engines.close()
+    }
 }

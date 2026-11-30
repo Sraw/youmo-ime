@@ -232,7 +232,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         if (isAdded && view != null) rebuild() else AppPrefs.getInstance().syncToDeviceEncryptedStorage()
     }
 
-    private val pages get() = KeyShortcutPages.all(layoutTabs ?: layoutPages().also { layoutTabs = it })
+    private val pages get() = KeyShortcutPages.all(layoutTabs ?: layoutPages())
 
     private val choices get() = placed(pages)
 
@@ -243,9 +243,10 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         val on = viewModel.fcitx.runImmediately { enabledImeCached }.map { it.uniqueName }
         val luan17 = (TextKeyboard.LUAN17 to getString(R.string.shuangpin_luan17))
             .takeIf { ImKeyboards.ownKeyboard(scheme) && (on.isEmpty() || InputMethodCatalog.SHUANGPIN in on) }
+        // kept once fcitx tells what is on: until then the 乱序17 tab is a guess, made again on the next read
         return (listOfNotNull(luan17) + ImKeyboards.inUse(prefs.keyboard.imKeyboards(), scheme).map { it.id to it.name }).mapNotNull { (id, name) ->
             SceneLayouts.board(ctx, id)?.let { KeyShortcutPages.of(id, name, it.layout, it.fragments) }?.takeIf { it.rows.isNotEmpty() }
-        }
+        }.also { if (on.isNotEmpty() || !ImKeyboards.ownKeyboard(scheme)) layoutTabs = it }
     }
 
     private fun titleOf(page: KeyShortcutPages.Page): String = page.title ?: getString(pageTitle(page))

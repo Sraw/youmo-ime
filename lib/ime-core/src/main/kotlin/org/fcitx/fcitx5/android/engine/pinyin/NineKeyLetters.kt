@@ -180,7 +180,7 @@ class NineKeyLetters private constructor(
             filedAs = "abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz",
         )
 
-        /** Starts a grouped session's input in 拆字 (Keyboard.CHAIZI_U): no key, shown and committed as U, never learned. */
+        /** Starts a grouped session's input in 拆字 (Keyboard.CHAIZI_U): no key, shown and committed as U, filed in records as the keyboard's u key; only a dictionary word after it is learned. */
         const val CHAIZI = '\uF8FD'
 
         /** Sent by 1 while something is typed on 微软's keys. */
