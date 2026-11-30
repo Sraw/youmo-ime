@@ -11,6 +11,7 @@ import android.graphics.Paint
 import android.os.Bundle
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.CheckBox
@@ -19,6 +20,7 @@ import androidx.core.view.ViewCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.utils.styledColor
 import splitties.dimensions.dp
+import kotlin.math.abs
 
 /**
  * A 生僻字屏蔽 grid cell: reading small above, character large; held back means faded and struck through, not colour
@@ -138,8 +140,8 @@ class RareCharCell(context: Context, private val paints: Paints) : View(context)
 }
 
 /**
- * Letters down the grid's right edge: dragged, the list goes to the letter under the finger ([onLetter]), at most once
- * a frame. Read as an adjustable: a screen reader's swipes go to the next and previous letter.
+ * Letters down the grid's right edge: tapped or dragged up or down, the list goes to the letter under the finger
+ * ([onLetter]), at most once a frame. Read as an adjustable: a screen reader's swipes go to the next and previous letter.
  */
 class LetterScroller(context: Context) : View(context) {
 
@@ -198,17 +200,42 @@ class LetterScroller(context: Context) : View(context) {
         letters.forEachIndexed { i, c -> canvas.drawText(c.uppercase(), width / 2f, step * i + step / 2 - (paint.ascent() + paint.descent()) / 2, paint) }
     }
 
+    // a tap goes to its letter, a drag only once it has gone down or up past the slop: a touch at the edge is no jump yet
+    private val slop = ViewConfiguration.get(context).scaledTouchSlop
+    private var downX = 0f
+    private var downY = 0f
+    private var scrubbing = false
+    // a drag that went sideways first is a swipe from or to the grid, never a jump, even if it turns up or down
+    private var sideways = false
+
+    private fun goTo(y: Float) {
+        val c = letters[(y / height * letters.size).toInt().coerceIn(0, letters.size - 1)]
+        if (pending == null) postOnAnimation(jump)
+        pending = c
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (letters.isEmpty()) return false
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
-                parent?.requestDisallowInterceptTouchEvent(true)
-                val c = letters[(event.y / height * letters.size).toInt().coerceIn(0, letters.size - 1)]
-                if (pending == null) postOnAnimation(jump)
-                pending = c
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.x
+                downY = event.y
+                scrubbing = false
+                sideways = false
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!scrubbing && !sideways) {
+                    val dx = abs(event.x - downX)
+                    val dy = abs(event.y - downY)
+                    scrubbing = dy > slop && dy >= dx
+                    sideways = !scrubbing && dx > slop
+                    if (scrubbing) parent?.requestDisallowInterceptTouchEvent(true)
+                }
+                if (scrubbing) goTo(event.y)
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (event.actionMasked == MotionEvent.ACTION_UP && !scrubbing && !sideways) goTo(event.y)
                 // where the finger was let go is gone to, then the next touch starts afresh
                 jump.run()
                 removeCallbacks(jump)

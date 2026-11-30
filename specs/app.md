@@ -24,7 +24,7 @@ an ime-core class with a test.
 in the keyboard area: `KeyboardWindow` (the layouts), `PickerWindow` (symbols / emoji),
 `ClipboardWindow`, `TextEditingWindow`, `StatusAreaWindow`, and `EditorInfoWindow` (debug, `internal.editorInfoInspector`). Voice has no window: its two ways in (the space held, the bar's microphone tapped) put an overlay over the keys as the keyboard view's own child (`InputView.overKeys`: `VoiceHoldOverlay` over all of it, `VoiceTapOverlay` from under the bar to the keys' bottom), so it moves and scales with a floating keyboard; the window under it left as it was.
 The bar above is `KawaiiBarComponent`: idle (toolbar, number row, the result of a sum just written, clipboard suggestion, inline
-autofill, decided by `IdleUiPolicy`; the sum is read off the field when what the service commits
+autofill (shown, it takes the right's pinned buttons' room but the end one's, `IdleUi.sizeCells`, so ⌄ stays put), decided by `IdleUiPolicy`; the sum is read off the field when what the service commits
 ends with `=`, worked out by `Calculation` in ime-core, and dropped as the cursor leaves the `=`) or candidates (`KawaiiBarStateMachine`,
 `ExpandButtonStateMachine` in ime-core; with 联想's words, `HostEvent.Candidates.predicting` from the engine's list's
 `CandidateList.predicting`, a ×, `CandidateUi.dropPredictionsButton`, left of the ⌄ (and of 手写 while on), so neither moves as it comes: tapped,
@@ -604,7 +604,8 @@ Floating (the style 悬浮, the status area's 悬浮键盘; the input view is ma
 it): `keyboardView` is `KeyboardArea.floatingSize(s).widthDp` wide (by default `FloatingKeyboard.widthDp`, 70% of the
 screen, 300–420 dp, its boards as much shorter, 85% at least), with `FloatingHandle` at the bottom (24 dp: the resize
 button, a short bar and the dock button, an arrow down to a bar (`floating-dock`), no diagonal;
-`ThemePrefs.floatingHandle` puts it on top, the view made anew). The dock button is 56×24 dp, a
+`ThemePrefs.floatingHandle` puts it on top, the view made anew; a drag starts past the touch slop, and on top its 6 dp
+against the bar start no drag or hold (its buttons there still work), so a swipe on the bar a little high moves nothing). The dock button is 56×24 dp, a
 smaller touch target than 48 dp, traded for a thin handle (review R11). The view is clipped to rounded corners
 with a shadow (`FloatingCorners`; users asked for both). Frame and handle are the theme's `frame` and
 `handle` (060-render-p3 T7a: radius, border, shadow; fill, grip colour, dock icon colour, grip

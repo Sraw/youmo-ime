@@ -52,7 +52,8 @@ class InlineSuggestionsUi(override val ctx: Context) : Ui {
 
     private val scrollView = ctx.view(::HorizontalScrollView) {
         isFillViewport = true
-        scrollBarSize = dp(1)
+        // its thumb looked like a slider to drag, and moved against the finger that scrolled the chips over it
+        isHorizontalScrollBarEnabled = false
     }
 
     private val scrollSurfaceView = ctx.view(::SurfaceView) {

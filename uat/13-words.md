@@ -522,3 +522,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/wor
 - **操作**：看四张卡片；点「繁体字」的勾选条；点「繁体字」卡片的名字；点一个字。
 - **预期**：组名、说明、样字不淡，四条勾选条是淡的；点勾选条不变；进去能看到格子，顶上写着开关关着只能看；点字不变。
 - **JVM**：`RareCharsPageUatTest.fourCardsAndOffOnlyToLookAt`、`GroupCardTest.unusable, only the strip fades and stops, the body still opens`、`SettingsCardsTest.an unusable strip is dimmed and inert`。
+
+### WD-67 [P2] 生僻字页右边的字母条：点一下跳过去，上下拖着跳，按一下不跳
+- **前提**：B0-设置；生僻字屏蔽开着，点「扩展区」卡片进去（字多，右边有字母条）。
+- **操作**：在字母条上点一下中间的某个字母；在字母条上按住不动一会儿，松手；在字母条上按住往下拖一段；贴着右边沿从格子往字母条横着划一下。
+- **预期**：点一下列表跳到那个字母开头；按住不动时列表不跳，松手才跳到按的那个字母（就是点一下）；上下拖出防抖距离后列表跟着手指下的字母一路跳；横着划过字母条不跳。
+- **JVM**：`RareCharsTouchTest.theLettersJumpOnATapOrAnUpDownDragNotOnATouch`（按住、挪一丁点不跳，松手跳到那个字母；上下拖过防抖距离一个个跳；横着划不跳）；设备上不跑。
