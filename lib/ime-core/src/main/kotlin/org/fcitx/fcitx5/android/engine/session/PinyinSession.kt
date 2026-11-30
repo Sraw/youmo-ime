@@ -307,7 +307,9 @@ class PinyinSession(
     }
 
     private fun insert(keys: String, glided: Boolean = false, at: Float = Float.NaN, touch: Touch? = null) {
-        recorder.pressed.insert(cursor, keys, glided, at, input = input, letters = keyed?.letters, touch = touch)
+        // 拆字's marker is filed as the keyboard's U: no record holds it, and U盘 keeps its U
+        val pressed = keys.replace(NineKeyLetters.CHAIZI, keyed?.letters?.key('u') ?: 'u')
+        recorder.pressed.insert(cursor, pressed, glided, at, input = input, letters = keyed?.letters, touch = touch)
         input.insert(cursor, keys)
         cursor += keys.length
     }
@@ -781,7 +783,8 @@ class PinyinSession(
         // held, the first candidate shown and the rest raw
         val best = ordered.list.firstOrNull { it.end == rest && it !in held }
             ?: shownOrder.firstOrNull { it.text !in shownCommon }?.takeIf { decoded.sentences.isNotEmpty() }?.let { throughEnd(it, decoded.graph.end) }
-        val shown = preedit(decoded, best, key, shownOrder.firstOrNull()?.text?.takeIf { it in withAside.aside })
+        val asideFirst = shownOrder.firstOrNull()?.text?.takeIf { it in withAside.aside }
+        val shown = preedit(decoded, best, key, asideFirst)
         val picked = pieces.joinToString("") { it.text }
         val restShown = shown.rest
         lastRead = Read(
@@ -791,7 +794,8 @@ class PinyinSession(
             placed = placed,
             common = shownCommon,
             preedit = picked + restShown,
-            restShown = restShown,
+            // Enter puts in the keys as read without 拆字: the parts' spelling is no reading of them
+            restShown = if (asideFirst == null) restShown else preedit(decoded, best, key, null).rest,
             places = shown.places(picked.length, input.length),
             unsettled = held.isNotEmpty() && listed.size - held.size < pageSize,
             aside = withAside.aside,
@@ -1058,13 +1062,9 @@ private fun fits(spelling: String, typed: String): Boolean {
 
 private fun uAlone(chaizi: PartsLookup, input: CharSequence) = input.length == 1 && input[0] == chaizi.key && chaizi.key != Chaizi.KEY
 
-// after 双拼's U only a dictionary word is learned (U盘); what the fallback put together (U你好) never becomes one. After
-// a grouped keyboard's nothing is: its marker is no key a record could file
-private fun afterCapitalU(chaizi: PartsLookup, input: CharSequence, from: Int, c: Candidate) = input.getOrNull(from) == chaizi.key && when (chaizi.key) {
-    ShuangpinSegmenter.CAPITAL_U -> (c.words.singleOrNull() ?: NO_WORD) == NO_WORD
-    NineKeyLetters.CHAIZI -> true
-    else -> false
-}
+// after 拆字's U only a dictionary word is learned (U盘); what the fallback put together (U你好) never becomes one
+private fun afterCapitalU(chaizi: PartsLookup, input: CharSequence, from: Int, c: Candidate) = input.getOrNull(from) == chaizi.key &&
+    (chaizi.key == ShuangpinSegmenter.CAPITAL_U || chaizi.key == NineKeyLetters.CHAIZI) && (c.words.singleOrNull() ?: NO_WORD) == NO_WORD
 
 // parts first offered by their full pinyin alone show spelt so, not as 双拼 cuts the keys: U niu niu niu; on grouped
 // keys always, several letters a key being unreadable

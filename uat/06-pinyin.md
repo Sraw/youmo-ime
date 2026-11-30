@@ -431,8 +431,8 @@
 ### PY-178 [P1] 分组键盘的拆字：音节栏筛、回车、退格退出、U17、打字中途选 U
 - **前提**：B0；**键盘** 选「九键」。
 - **操作**：长按 8 选 U，打 6 4 8 6 4 8，看候选，在左边音节栏点 mi，再看候选；按回车，看框里；清空，选 U 打 6 4 8，按 ⌫ 三次，看编码行，再按 ⌫；选 U 后直接点 1 7（数字键盘或长按）；打 6 4 4 2 6（nihao）再长按 8 选 U。
-- **预期**：点音节后只留下这一段是这个音节的字；回车上屏 `U` 加编码行上显示的拼音，不出乱码；⌫ 删到只剩 `U`，再按一下编码行清空、退出拆字；U 后直接打数字，U 和数字一起上屏（`U17`）；打字中途选 U，先上屏首选「你好」再打出 U。拆出的字不学进词库，屏蔽过的字不出。
-- **JVM**：ime-core `EnginesChaiziAllKeyboardsTest.aSyllableTakenOffTheBarKeepsThePartsSpeltWithIt`、`.enterPutsInUAndWhatItWouldOtherwiseNeverTheMarker`、`.backspaceTakesTheKeysThenTheUAndLeaves`、`.aSpaceOrDigitRightAfterUGoesInAfterIt`、`.aUWhileTypingEndsTheInputAndGoesInAfterIt`、`.nothingTypedAfterUIsLearnedAndABlockedCharacterIsNotOffered`、`KeyedPartsTest.aLetterTypedAsItselfKeepsOnlySpellingsWithItThere`、`.aSyllableTakenOffTheBarKeepsOnlySpellingsWithItThere`、`.aSpellingsSyllablesShowWhereEachEndsInTheInput`；设备上不跑（PY-176 截图已覆盖进拆字）。
+- **预期**：点音节后只留下这一段是这个音节的字；回车上屏 `U` 加不选 U 时这串键回车会上屏的拼音（不是编码行上部件的全拼），不出乱码；⌫ 删到只剩 `U`，再按一下编码行清空、退出拆字；U 后直接打数字，U 和数字一起上屏（`U17`）；打字中途选 U，先上屏首选「你好」再打出 U。拆出的字和「U」加普通拼音拼出的不学进词库，U 后选的词典词（U盘）照学，学习记录里没有拆字标志；屏蔽过的字不出；自定义长按项里的拆字标志字符不进拆字。
+- **JVM**：ime-core `EnginesChaiziAllKeyboardsTest.aSyllableTakenOffTheBarKeepsThePartsSpeltWithIt`、`.enterPutsInUAndWhatItWouldOtherwiseNeverTheMarker`、`.backspaceTakesTheKeysThenTheUAndLeaves`、`.aSpaceOrDigitRightAfterUGoesInAfterIt`、`.aUWhileTypingEndsTheInputAndGoesInAfterIt`、`.noSplitOutCharacterNorFallbackIsLearnedAndABlockedCharacterIsNotOffered`、`EnginesChaiziGroupedEnterTest.enterPutsInUThenWhatItPutsInForTheSameKeysWithoutIt`、`.aDictionaryWordAfterUIsLearnedWhatTheFallbackPutTogetherIsNotNorTheMarker`、`.theMarkerTypedAsItselfIsNoChaizi`、`KeyedPartsTest.aLetterTypedAsItselfKeepsOnlySpellingsWithItThere`、`.aSyllableTakenOffTheBarKeepsOnlySpellingsWithItThere`、`.aSpellingsSyllablesShowWhereEachEndsInTheInput`；设备上不跑（PY-176 截图已覆盖进拆字）。
 
 ### PY-46 [P1] 表情候选
 - **前提**：B0。

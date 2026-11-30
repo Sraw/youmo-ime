@@ -90,7 +90,8 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
     fun onEvent(event: Int, arg: Int, learning: Boolean = true, payload: Action? = null): Snapshot {
         session.learning = learning
         shown = when (event) {
-            EngineEvent.CHAR -> char(arg, payload)
+            // 拆字's marker comes from the key list's U alone ([CHAIZI_U]): one typed as itself (a user's list item) is the app's
+            EngineEvent.CHAR -> if (arg == NineKeyLetters.CHAIZI.code) { if (composing) ended(NineKeyLetters.CHAIZI) else passOn() } else char(arg, payload)
             EngineEvent.KEYPAD -> keypad(arg)
             EngineEvent.BACKSPACE -> session.apply(Action.Backspace)
             EngineEvent.ENTER, EngineEvent.PAGE_UP, EngineEvent.PAGE_DOWN, EngineEvent.CURSOR, EngineEvent.OTHER -> whileComposing(event, arg)
