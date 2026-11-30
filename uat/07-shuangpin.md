@@ -433,7 +433,7 @@
 - **前提**：B0-双拼；先把 **输入法 → 双拼** 的 **方案** 改成"乱序17"，再在 **按键 → 按键字符和快捷键** 的乱序17 页里把 Q、X 的 **下滑** 设成文字 okay（乱序17 的键有自己的设置，见 KB-142）。
 - **操作**：回测试页换到双拼，看键盘。
 - **预期**：键盘是 3 行、每行 6 个键：HP Sh Zh B X MS / L D Y WZ JK NR / Ch Q G CF T ⌫，每个键上面是声母、下面小字是韵母（HP 下面 a ia ua，Q 下面 零 ian uang），字都在键里、不出键；Q、X 的下滑角标（和别的键的字符角标）不压在两行字上，放不下时缩成图标或让字让开；没有 ⇧ 和分词键；底行和 18 键一样（符 123 ， 空格 。 🌐 ↵）。
-- **JVM**：ime-core `ImKeyboardsTest.luan17IsTypedOnItsOwnKeyboardAloneAndLeavesTheChoiceAsItWas`（键盘就是这块）、keyboard-scene `LabelLinesTest.aLabelsLinesAfterTheFirstSmallerInOneLinesHeight`（标签里的换行画成两行）、`LabelLinesTest.aLabelsLinesGiveWayToTheKeysMarksAsOneLabel`（矮键上的长角标不压字）、app `PopupOverridesLayoutTabTest.luan17HasATabOfItsOwnKeysWhileItsSchemeIsChosen`（选了乱序17 才有它那页，D 的列表是 `+ D ð U`）、ime-core `KeyShortcutPagesTest.luan17sTabIsItsOwnKeysByTheirInitials`（那页的键按声母叫：HP、Sh…）；设备上跑。
+- **JVM**：ime-core `ImKeyboardsTest.luan17IsTypedOnItsOwnKeyboardAloneAndLeavesTheChoiceAsItWas`（键盘就是这块）、keyboard-scene `LabelLinesTest.aLabelsLinesAfterTheFirstSmallerInOneLinesHeight`（标签里的换行画成两行）、`LabelLinesTest.aLabelsLinesGiveWayToTheKeysMarksAsOneLabel`（矮键上的长角标不压字）、app `PopupOverridesLayoutTabTest.luan17HasATabOfItsOwnKeysWhileShuangpinIsOnWithIt`（双拼开着、方案是乱序17 才有它那页，双拼没开或别的方案都没有；D 的列表是 `+ D ð U`）、ime-core `KeyShortcutPagesTest.luan17sTabIsItsOwnKeysByTheirInitials`（那页的键按声母叫：HP、Sh…）；设备上跑。
 
 ### SP-77 [P1] 乱序17 打字：一个键两个声母，零声母用 Q
 - **前提**：同 SP-76。

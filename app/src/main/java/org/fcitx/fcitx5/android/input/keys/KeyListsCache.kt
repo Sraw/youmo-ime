@@ -53,9 +53,10 @@ class KeyListsCache(private val stored: () -> Stored) {
             return version
         }
 
-    // kept as the instance: a cache comparing by instance (SceneBoard's) and one comparing [version] (KeyResolving's) agree
+    // kept as the instance: a cache comparing by instance (SceneBoard's) and one comparing [version] (KeyResolving's) agree.
+    // By text: equals leaves out the copies done, which the next save would then drop
     private fun made(next: KeyLists) {
-        if (next == lists) return
+        if (next.serialize() == lists.serialize()) return
         version++
         lists = next
     }

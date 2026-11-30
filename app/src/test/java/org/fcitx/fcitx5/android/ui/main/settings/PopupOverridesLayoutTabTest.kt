@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
@@ -202,14 +203,23 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertNull((ShadowDialog.getLatestDialog() as? AlertDialog)?.takeIf { it.isShowing })
     }
 
-    // 乱序17's keys are its own (luan17/d, U among D's): without its tab nothing could edit them; none under another scheme
+    // 乱序17's keys are its own (luan17/d, U among D's): without its tab nothing could edit them; none under another
+    // scheme, nor with 双拼 off
     @Test
     @Uat("SP-76")
-    fun luan17HasATabOfItsOwnKeysWhileItsSchemeIsChosen() {
+    fun luan17HasATabOfItsOwnKeysWhileShuangpinIsOnWithIt() {
+        fun ims(vararg names: String) {
+            st.api.enabledIme = names.map { InputMethodEntry(it, it, "", it, "zh_CN") }.toTypedArray()
+        }
+        ims(InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH)
         openPage()
         val name = st.s(R.string.shuangpin_luan17)
         assertFalse(texts().toString(), name in texts())
         EngineState.shuangpinScheme = ShuangpinScheme.LUAN17
+        ims(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH)
+        st.recreate()
+        assertFalse(texts().toString(), name in texts())
+        ims(InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH)
         st.recreate()
         clickName(name)
         val d = dialogOf("D")
