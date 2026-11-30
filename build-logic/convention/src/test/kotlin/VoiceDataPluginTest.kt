@@ -139,12 +139,12 @@ class VoiceDataPluginTest {
     fun theApksVadIsItsOneAsset() {
         val project = ProjectBuilder.builder().withProjectDir(folder.newFolder()).build()
         val task = project.tasks.register("copyVoiceApkVad", VoiceDataPlugin.CopyApkVad::class.java).get()
-        task.vad.set(folder.newFile("silero_vad_v5.onnx").apply { writeText("v5") })
+        task.vad.set(folder.newFile("silero_vad_v6.3.onnx").apply { writeText("v6.3") })
         val out = folder.root.resolve("voice-vad")
         out.resolve("old").apply { mkdirs() }.resolve("silero_vad.onnx").writeText("v4")
         task.outputDir.set(out)
         task.copy()
-        assertEquals("v5", out.resolve(VoiceDataPlugin.APK_VAD_ASSET).readText())
+        assertEquals("v6.3", out.resolve(VoiceDataPlugin.APK_VAD_ASSET).readText())
         assertEquals(listOf(VoiceDataPlugin.APK_VAD_ASSET), out.walkTopDown().filter { it.isFile }.map { it.relativeTo(out).path }.toList())
     }
 
