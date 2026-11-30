@@ -4,9 +4,15 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.util.Size
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InlineSuggestion
+import android.view.inputmethod.InlineSuggestionInfo
+import android.view.inputmethod.InlineSuggestionsResponse
+import android.widget.HorizontalScrollView
 import android.widget.TextView
+import android.widget.inline.InlinePresentationSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -19,12 +25,14 @@ import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.core.ScriptedEngine
 import org.fcitx.fcitx5.android.core.keyboardOn
 import org.fcitx.fcitx5.android.core.startedHost
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.until as waitUntil
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
@@ -290,6 +298,58 @@ class BarUatTest {
         h.relayout()
         assertFalse(h.has(R.string.drop_predictions))
         assertEquals("typing again: ⌄ where it was", typing, expand())
+    }
+
+    // a password manager's logins (Android 11+): the right's buttons give the strip their room, the end one (⌄) stays put
+    @Test
+    @Uat("TB-90")
+    @Config(sdk = [35])
+    fun loginsTakeTheRightsButtonsRoomAndTheEndOneStays() {
+        val h = harness().start()
+        h.relayout()
+        fun buttons() = KeyboardHarness.all(h.bar).filter { it is ToolButton && h.shown(it) }
+            .map { it.contentDescription.toString() to h.box(it) }.sortedBy { it.second.left }.toList()
+        val before = buttons()
+        assertTrue("the menu key, the right's and its end one: $before", before.size >= 4)
+        fun login(pinned: Boolean): InlineSuggestion {
+            val spec = InlinePresentationSpec.Builder(Size(0, 0), Size(Int.MAX_VALUE, Int.MAX_VALUE)).build()
+            val info = InlineSuggestionInfo::class.java.getMethod(
+                "newInlineSuggestionInfo", InlinePresentationSpec::class.java, String::class.java,
+                Array<String>::class.java, String::class.java, Boolean::class.javaPrimitiveType,
+            ).invoke(null, spec, InlineSuggestionInfo.SOURCE_AUTOFILL, null, InlineSuggestionInfo.TYPE_SUGGESTION, pinned)
+            // no content provider: inflated as no view, as a suggestion whose service went away
+            return InlineSuggestion::class.java.declaredConstructors.first { it.parameterCount == 2 }
+                .apply { isAccessible = true }.newInstance(info, null) as InlineSuggestion
+        }
+        fun respond(vararg logins: InlineSuggestion) {
+            val response = InlineSuggestionsResponse::class.java.getMethod("newInlineSuggestionsResponse", List::class.java)
+                .invoke(null, logins.toList()) as InlineSuggestionsResponse
+            assertTrue(h.service.onInlineSuggestionsResponse(response))
+            h.idle()
+            h.relayout()
+        }
+        respond(login(false), login(false), login(true))
+        assertEquals("only the menu key and the end one", listOf(before.first(), before.last()), buttons())
+        val strip = KeyboardHarness.all(h.bar).first { it is HorizontalScrollView && h.shown(it) }
+        assertTrue("the strip reaches the right's room: ${h.box(strip)}, ${before[1]}", h.box(strip).left < before[1].second.left)
+        respond()
+        assertEquals("all back where they were", before, buttons())
+        val toolbarButtons = AppPrefs.getInstance().internal.toolbarButtons
+        val stored = toolbarButtons.getValue()
+        try {
+            respond(login(false))
+            // moved from the right to the toolbar while it made way: shown there once the logins go
+            toolbarButtons.setValue("emoji,|,handwriting,voice,hide")
+            h.idle()
+            respond()
+            h.tap(h.described(h.service.getString(R.string.expand_toolbar)))
+            h.after(500)
+            h.relayout()
+            val emoji = h.described(h.service.getString(R.string.a11y_key_emoji))
+            assertTrue("表情 on the toolbar", h.shown(emoji))
+        } finally {
+            toolbarButtons.setValue(stored)
+        }
     }
 
     @Test

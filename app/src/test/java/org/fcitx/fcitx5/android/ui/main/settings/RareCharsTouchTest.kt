@@ -7,6 +7,8 @@ package org.fcitx.fcitx5.android.ui.main.settings
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -14,6 +16,7 @@ import androidx.core.view.ViewCompat
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.engine.data.TestCharLevels
 import org.fcitx.fcitx5.android.engine.user.RareChoice.Change
@@ -117,6 +120,58 @@ class RareCharsTouchTest : RarePageUat() {
         assertEquals("X", ViewCompat.getStateDescription(bar)?.toString())
         assertTrue(bar.performAccessibilityAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null))
         assertEquals(listOf('b', 'y'), gone)
+    }
+
+    // the strip down the right edge: a touch is no jump until it lifts (a tap) or goes up or down past the slop (a drag)
+    @Test
+    @Uat("WD-67")
+    fun theLettersJumpOnATapOrAnUpDownDragNotOnATouch() {
+        openPage()
+        val bar = LetterScroller(activity)
+        val gone = ArrayList<Char>()
+        bar.onLetter = { gone += it }
+        bar.letters = ('a'..'j').toList()
+        // attached, so a jump posted for the next frame runs
+        activity.addContentView(bar, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, 1000))
+        idle()
+        assertEquals(1000, bar.height)
+        val slop = ViewConfiguration.get(activity).scaledTouchSlop.toFloat()
+        val x = bar.width / 2f
+        fun on(action: Int, x: Float, y: Float) {
+            bar.dispatchTouchEvent(MotionEvent.obtain(time, SystemClock.uptimeMillis(), action, x, y, 0))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
+        }
+        assertRows(
+            "a touch held, a move within the slop" to {
+                gone.clear()
+                on(MotionEvent.ACTION_DOWN, x, 250f)
+                on(MotionEvent.ACTION_MOVE, x, 250f + slop / 2)
+                assertEquals(emptyList<Char>(), gone)
+                on(MotionEvent.ACTION_UP, x, 250f + slop / 2)
+                assertEquals("a tap goes to its letter", listOf('c'), gone)
+            },
+            "an up or down drag past the slop goes letter by letter" to {
+                gone.clear()
+                on(MotionEvent.ACTION_DOWN, x, 50f)
+                on(MotionEvent.ACTION_MOVE, x, 150f)
+                on(MotionEvent.ACTION_MOVE, x, 350f)
+                on(MotionEvent.ACTION_UP, x, 350f)
+                assertEquals(listOf('b', 'd'), gone)
+            },
+            "a swipe sideways off the strip" to {
+                gone.clear()
+                on(MotionEvent.ACTION_DOWN, x, 550f)
+                on(MotionEvent.ACTION_MOVE, x - slop * 3, 550f)
+                on(MotionEvent.ACTION_MOVE, x - slop * 3, 850f)
+                on(MotionEvent.ACTION_UP, x - slop * 3, 850f)
+                assertEquals(emptyList<Char>(), gone)
+            },
+            "a screen reader's swipe still goes to the next letter" to {
+                gone.clear()
+                assertTrue(bar.performAccessibilityAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null))
+                assertEquals(1, gone.size)
+            },
+        )
     }
 
     // a group opened while the search has the keyboard: the keyboard put away and the search let go
