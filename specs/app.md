@@ -2417,8 +2417,10 @@ no segment (one clip at one window phase: seven windows at 0.37, the eighth 0.29
 keeps a segment from pausing, its text then ending at the 8 s part cut (the noise sets have 0.8–4 % of windows there, and
 their blocks ended at most 0.6 s later than without the hold); soft speech at about 0 dB SNR whose odds reach the threshold at no
 window still opens nothing (VO-75, a known limit: no fallback to recognizing such a talk whole, the user's decision); it
-ends a segment `padMs` (0.3 s) into its 0.6 s pause as it begins one 0.3 s early: the odds fall before a soft last syllable has, and
-without the pad after, 30 talks with a soft tail lost 12 characters, 6 with it; a block's 1.2 s pause and a seam's 3 s
+ends a segment `padMs` (0.3 s) into its 0.6 s pause and begins one `leadMs` (0.5 s) early: the odds fall before a soft last syllable has, and
+without the pad after, 30 talks with a soft tail lost 12 characters, 6 with it; on v6.3 a soft first syllable is under the
+threshold too, and at 0.3 s early a block late in VO-75's 「我们走吧」 read 「你们走吧」 (2 of 8 window phases offline, 2 of 3
+talks on the emulator; 0.4, 0.5 and 0.7 s none; below); a block's 1.2 s pause and a seam's 3 s
 are the speaker's, counted without the pads); a feeder hands them to
 `FunTalk.heard` and releases it when the audio ends; `FunTalk.work` runs on `FunEngine.thread`, one native context for
 every talk, so `close()` cancels the talk rather than leaving the thread waiting. What it tells (`Out.live`, `Out.closed`,
@@ -2661,6 +2663,21 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   v6.3: `sneeze-fsd` is dropped again, `cough-fsd` (「咳咳咳咳咳咳，」) typed (10 windows over 0.35, none at 0.4),
   `zouba-q44-room` unvoiced and kept for being soft. `cut_golden.py` keeps the cuts' odds of `car-speech` and
   `car-only` for FunCutterTest.
+
+  The enhanced voice's lead (`FunConfig.leadMs`, how early a segment begins), on v6.3 at 0.35 with the high-pass, the same
+  replica (each block's text by fa-replay; the base voice has no lead):
+
+  | set | 0.3 s | 0.4 s | 0.5 s | 0.7 s |
+  |---|---|---|---|---|
+  | clean / soft | 3.78 / 3.44 | 3.44 / 3.67 | 3.55 / 3.44 | 3.32 / 3.44 |
+  | noisy sets' CER | 8.19 | 8.64 | 8.29 | 8.50 |
+  | sentences lost | 0 | 0 | 0 | 0 |
+  | noise typed (362) | 26 | 24 | 21 | 20 |
+  | VO-75's 「我们走吧」 wrong, of 8 phases | 2 | 0 | 0 | 0 |
+
+  0.5 s: of the 10 noisy sets' sentences that changed against 0.3 s, 55 were better and 48 worse (a set moved by
+  −0.6 to +0.5); 0.4 and 0.7 s moved sets by up to 1.8 and 1 point. A block is 0.2 s longer, its whole that much more to
+  recognize; a seam's pause counts the lead and the pad, not the block's gap.
   The rows below are 0.6's, on v4 at 0.2.
   The VAD is
   taken after `startRecording()` (the record's 2 s buffer holds the first words meanwhile), a spare
