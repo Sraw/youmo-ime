@@ -119,7 +119,7 @@ class StrokeWords(
     private val strokes: Strokes,
     private val count: Int,
     private val text: (Int) -> String,
-    private val score: Score,
+    score: Score,
     private val length: Length = Length { text(it).length },
     private val charAt: CharAt = CharAt { id, at -> text(id)[at] },
 ) {
@@ -130,7 +130,11 @@ class StrokeWords(
 
     fun interface CharAt { operator fun invoke(id: Int, at: Int): Char }
 
-    private class Buckets(val start: IntArray, val ids: IntArray, val byFirst: IntArray)
+    // [scores] by id, worked out once as the buckets are made: [score] may be dear (a word's split looked for)
+    private class Buckets(val start: IntArray, val ids: IntArray, val byFirst: IntArray, val scores: FloatArray)
+
+    // let go once the buckets are made: it may hold a sentence model's scorer
+    private var score: Score? = score
 
     private val bucketsMade = lazy { made() }
     private val buckets: Buckets by bucketsMade
@@ -138,8 +142,53 @@ class StrokeWords(
     /** Whether [build] has run, for the tests. */
     internal val built: Boolean get() = bucketsMade.isInitialized()
 
+    /** Whether [build] is making the buckets now, for a lookup not to wait behind it. */
+    @Volatile
+    var making = false
+        private set
+
+    // makings that threw: past MAX_FAILURES none is started again, characters alone till 笔画 comes up anew
+    @Volatile
+    private var failures = 0
+
     /** Makes the buckets now (ahead of the first 分词); how many places they hold. */
-    fun build(): Int = buckets.ids.size
+    fun build(): Int {
+        making = !built
+        try {
+            return buckets.ids.size
+        } finally {
+            if (!built) failures++
+            making = false
+        }
+    }
+
+    /**
+     * Whether the buckets are made; if not, and [build] is not at them, they are made on a thread of their own: a
+     * lookup on the input thread never waits seconds for them, whether the warm-up is behind, failed or never ran.
+     */
+    fun ready(): Boolean {
+        if (built) return true
+        synchronized(this) {
+            if (!making && !built && failures < MAX_FAILURES) {
+                making = true
+                Thread(::buildAside, "笔画 words").apply {
+                    isDaemon = true
+                    priority = Thread.NORM_PRIORITY - 1
+                }.start()
+            }
+        }
+        return false
+    }
+
+    private fun buildAside() {
+        try {
+            build()
+        } catch (_: Throwable) {
+            // uncaught on a bare thread, an OOM too, it would end the input method; the next lookup starts it again
+        } finally {
+            making = false
+        }
+    }
 
     private fun firstStrokes(): ByteArray {
         val t = strokes.table
@@ -187,12 +236,15 @@ class StrokeWords(
         val keys = LongArray(counts[BUCKETS])
         val next = counts.copyOf()
         val ranked = LongArray(words)
+        val scoreOf = checkNotNull(score)
+        val scores = FloatArray(count)
         var w = 0
         for (id in 0 until count) {
             val made = bucketsOf(id, first, out)
             if (made == 0) continue
+            scores[id] = scoreOf(id)
             // scores are log probabilities, at most 0: negated, their bits order as the values
-            val key = (java.lang.Float.floatToIntBits(maxOf(0f, -score(id))).toLong() shl Int.SIZE_BITS) or id.toLong()
+            val key = (java.lang.Float.floatToIntBits(maxOf(0f, -scores[id])).toLong() shl Int.SIZE_BITS) or id.toLong()
             for (j in 0 until made) keys[next[out[j]]++] = key
             ranked[w++] = key
         }
@@ -205,32 +257,34 @@ class StrokeWords(
         for (r in 1 until runs.size) runs[r] += runs[r - 1]
         val byFirst = IntArray(words)
         for (key in ranked) byFirst[runs[run(key.toInt())]++] = key.toInt()
-        return Buckets(counts, IntArray(keys.size) { keys[it].toInt() }, byFirst)
+        this.score = null
+        return Buckets(counts, IntArray(keys.size) { keys[it].toInt() }, byFirst, scores)
     }
 
     /**
      * The words whose i-th character starts with the i-th of [parts] (empty: any), likeliest first, each once;
-     * looks at no more than [MAX_LOOKED] words ([MAX_LOOKED_ANY] where a part is empty or starts with `*`).
+     * looks at no more than [MAX_LOOKED] words ([MAX_LOOKED_ANY] where a part is empty or starts with `*`), nor [most].
      */
-    fun find(parts: List<String>): Sequence<String> {
+    fun find(parts: List<String>, most: Int = MAX_LOOKED): Sequence<String> {
         val n = parts.size
         if (n !in MIN_LENGTH..MAX_LENGTH) return emptySequence()
         val b = buckets
         val few = fewFirst(parts[0])
         val ranges = if (few != null) few.map { c -> firstRange(b.byFirst, n, c) } else bucketRanges(b, parts) ?: return emptySequence()
         val ids = if (few != null) b.byFirst else b.ids
-        val most = if (few == null && parts.any { it.isEmpty() || it[0] == StrokeKeys.WILDCARD }) MAX_LOOKED_ANY else MAX_LOOKED
+        val looks = minOf(most, if (few == null && parts.any { it.isEmpty() || it[0] == StrokeKeys.WILDCARD }) MAX_LOOKED_ANY else MAX_LOOKED)
         return sequence {
             // a cursor is its place, its last and its word's score's bits: compared unboxed, the score worked out once a place
             val queue = PriorityQueue(Comparator<IntArray> { a, b -> Float.fromBits(b[2]).compareTo(Float.fromBits(a[2])) })
-            for (r in ranges) if (r.first <= r.last) queue += intArrayOf(r.first, r.last, score(ids[r.first]).toRawBits())
+            val score = b.scores
+            for (r in ranges) if (r.first <= r.last) queue += intArrayOf(r.first, r.last, score[ids[r.first]].toRawBits())
             val seen = HashSet<Int>()
             var looked = 0
-            while (queue.isNotEmpty() && looked < most) {
+            while (queue.isNotEmpty() && looked < looks) {
                 val cursor = queue.poll()
                 val word = ids[cursor[0]]
                 if (++cursor[0] <= cursor[1]) {
-                    cursor[2] = score(ids[cursor[0]]).toRawBits()
+                    cursor[2] = score[ids[cursor[0]]].toRawBits()
                     queue += cursor
                 }
                 looked++
@@ -287,6 +341,8 @@ class StrokeWords(
     companion object {
         const val MIN_LENGTH = 2
         const val MAX_LENGTH = 4
+
+        private const val MAX_FAILURES = 2
 
         // where each length's buckets start: 25 of two characters, 125 of three, 625 of four
         private val BASE = intArrayOf(0, 0, 0, 25, 150)

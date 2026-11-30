@@ -1134,18 +1134,32 @@ strokes, `*` and `'` while typing.
   then 调频 (`TableHabitOrder`, `orderByUse`, `[Stroke] OrderPolicy`, on by default) and a pin, both under
   `Code(Kinds.table("strokes"), pattern)`, the kind 笔画查字's blocks use; a pattern with `*` is never learned under.
 - **Words.** With a `'`, `StrokeWords.find`: the sentence model's words of 2–4 characters each of whose parts its
-  character's orders start (an empty last part: not typed yet). Bucketed by the characters' first strokes (775
+  character's orders start (an empty last part: not typed yet), likeliest by the `Score` given, asked once a word as
+  the buckets are made (kept in a `FloatArray` by id, 1.6 MB): `EngineAssets` scores a word the likelier of whole
+  and as split (`TextWords.logProb` with no text before), as the model mostly splits some (是不是 whole scores
+  −6.5); whole stays in the max as the 16 743 words past the model's score `<unk>` whole, often above their split. A
+  2-character shortcut of the split gave the same scores but no time (about 330 ms on a Mac either way), so none. Bucketed by the characters' first strokes (775
   buckets; a character of several first strokes in each), each bucket likeliest first and merged; a first part fewer
   than `FEW_ENTRIES` (512) table entries start (a whole character typed) instead walks the words of each of its
   characters (`byFirst`: by length, first character, likeliest first). 40 000 words looked at most (`MAX_LOOKED`),
   5 000 where a part is empty or starts with `*` and the first part is not few (`MAX_LOOKED_ANY`); a word is held
-  to the parts by `Vocabulary.length`/`char`, its text made only for a match. Made on the warm-up thread or at the
-  first 分词 (`build`), the buckets packed as score and id in one `LongArray` each (the accessors `fun interface`s, as
-  function types box each call: about 10 MB allocated for the 390 000 words). The user's words come from a
+  to the parts by `Vocabulary.length`/`char`, its text made only for a match. Made on the warm-up thread (`build`: 0.5 s
+  on a Mac, 1 s on an emulator), else on a thread of their own at the first 分词 (`ready`: the warm-up behind,
+  failed or never run; at a lower priority, an Error caught; after two failed makings none till 笔画 comes up anew); a
+  lookup never waits for them, listing the characters alone till they are made; sorted as score and id packed in a `LongArray`, kept as the ids and the scores by id, the
+  `Score` let go after (the accessors `fun interface`s, as function types box each call: about 13 MB allocated for
+  the 390 000 words). The user's words come from a
   cache by length, a length sorted at its first use after `UserModel.changes` moves (a count alone doesn't move it, so
   the order may lag the counts), two at most ahead of the dictionary's (`OWN_FIRST`), the
-  rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. None: the first part's characters, a pick
-  committing that one and leaving the rest typed.
+  rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. Then, where the dictionary found
+  fewer than `MAX_FOUND` and no part is empty or starts with `*`, words made of two (`composed`: at each split the
+  first side's 8 likeliest, a character by `StrokeIndex.chars` or a word by `find`, each with the other side's 64, a
+  side's walk 5 000 at most, `COMPOSED_LOOKED`), none the lists above have, by `TextWords.logProb` after the text
+  before (the session's `Scratch`), 10 at most (`COMPOSED_MAX`): what the dictionary has not whole (能不能, of 能 and
+  不能). Then those used (`Habits.used`) or pinned under the code that the parts match, wherever the model now puts
+  them. 调频 orders all these. Then the first part's characters (`charsFound`), a pick
+  committing that one and leaving the rest typed (none left, `p'`: a pick as any, 联想 after); not by 调频 after words,
+  whose ranks (`offers` FORGET, `why`) they would replace; alone, and by it, where no word is found.
 - **After.** 联想 as a table's (`Predictions`). 逐字打出 2–4 characters offers the word as `TableWordOffers` does
   (`[Stroke] OfferWords`); not offered where a dictionary or user word already, or one the user blocked (saving would
   unblock it). Taken, nothing is recorded for it and `Engines.onEvent` saves it as a user word (`words.addNewWord`: true only

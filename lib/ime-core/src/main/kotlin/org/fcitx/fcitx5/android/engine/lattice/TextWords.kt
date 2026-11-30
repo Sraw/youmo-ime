@@ -76,19 +76,36 @@ class TextWords(
      */
     fun logProb(text: CharSequence, before: CharSequence = ""): Float = previous(lastTwo(before)).let { (prev2, prev) -> logProb(text, prev2, prev) }
 
+    /** [logProb]'s working arrays, kept by a caller scoring many texts on one thread (笔画's 390 000 words at once). */
+    class Scratch {
+        internal var score = FloatArray(0)
+        internal var last = IntArray(0)
+        internal var before = IntArray(0)
+        internal val ids = IntArray(MAX_WORD + 1)
+    }
+
     /** After [prev2] and [prev] (from [previous]): for many texts after the same. */
-    fun logProb(text: CharSequence, prev2: Int, prev: Int): Float {
+    fun logProb(text: CharSequence, prev2: Int, prev: Int): Float = logProb(text, prev2, prev, Scratch())
+
+    fun logProb(text: CharSequence, prev2: Int, prev: Int, scratch: Scratch): Float {
         val n = text.length
         if (n == 0) return 0f
         // per offset, the words a split can end on there by length (0: the word before the text, at 0 only), with
         // best score and predecessor: flat, as the decoder's lattice, since this runs for each 重码 on each key
-        val score = FloatArray((n + 1) * STATES) { Float.NEGATIVE_INFINITY }
-        val last = IntArray(score.size)
-        val before = IntArray(score.size)
+        val size = (n + 1) * STATES
+        if (scratch.score.size < size) {
+            scratch.score = FloatArray(size)
+            scratch.last = IntArray(size)
+            scratch.before = IntArray(size)
+        }
+        val score = scratch.score
+        val last = scratch.last
+        val before = scratch.before
+        score.fill(Float.NEGATIVE_INFINITY, 0, size)
         score[0] = 0f
         last[0] = prev
         before[0] = prev2
-        val ids = IntArray(MAX_WORD + 1)
+        val ids = scratch.ids
         for (begin in 0 until n) {
             val longest = minOf(MAX_WORD, n - begin)
             for (length in 1..longest) ids[length] = index.find(text, begin, begin + length)

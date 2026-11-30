@@ -540,3 +540,24 @@ def tbl69(d):
     check(all(t in texts for t in ("A", "2")), f"丨 的对话框 {texts[:20]}")
     d.back()
     return f"卡片 {tabs}"
+
+
+@case("TBL-71", base="B0-笔画", mutates="learn", visual=True)
+def tbl71(d):
+    stroke_keys(d, ["乛", "丶", "丨", "乛", "分词", "一", "分词", "乛", "丶", "丨", "乛"])
+    cs = words(d.cands())
+    d.shot("kb", "乛丶丨乛 分词 一 分词 乛丶丨乛：「能不能」第三，词典的「熊本熊」「观云台」在前")
+    check(cs[:3] == ["熊本熊", "观云台", "能不能"], f"候选 {cs[:8]}")
+    d.pick("能")
+    d.expect_field("能")
+    left = d.preedit()
+    cs = words(d.cands())
+    d.shot("kb", "从词后面的单字里点「能」：上屏「能」，编码栏留着其余笔画，「不能」在候选里")
+    check(left == "一'乛丶丨乛" and "不能" in cs[:5], f"编码栏 {left}，候选 {cs[:6]}")
+    d.pick("不能")
+    d.expect_field("能不能")
+    d.clear()
+    stroke_keys(d, ["丨", "乛", "一", "分词", "一", "分词", "丨", "乛", "一"])
+    first = words(d.cands())[:4]
+    check(first[0] == "是不是", f"丨乛一'一'丨乛一 的候选 {first}")
+    return f"是不是的候选 {first}"
