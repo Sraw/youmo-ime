@@ -651,8 +651,9 @@ class InputView(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        // the keys in the window's own room from the first frame: changed here, the measure below already has them
-        if (dockedRoom.measure(heightMeasureSpec)) updateKeyboardSize()
+        // the keys in the window's own room from the first frame: changed here, the measure below already has them;
+        // not in a layout pass (a measure there comes from layout's cache): the posted check covers that
+        if (!isInLayout && dockedRoom.measure(heightMeasureSpec)) updateKeyboardSize()
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 

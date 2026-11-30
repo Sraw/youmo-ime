@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.testbed
 
+import android.annotation.TargetApi
 import android.app.Activity
 import android.graphics.Color
 import android.os.Build
@@ -66,7 +67,7 @@ class VideoActivity : Activity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) follow(root)
     }
 
-    @Suppress("NewApi")
+    @TargetApi(Build.VERSION_CODES.R)
     private fun follow(root: View) {
         window.setDecorFitsSystemWindows(false)
         window.insetsController?.apply {

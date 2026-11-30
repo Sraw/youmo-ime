@@ -43,8 +43,8 @@ internal class DockedRoom(
      * window showed (the guess counts a status bar a full-screen app hides) covered fields placed by the first height.
      */
     fun measure(heightSpec: Int): Boolean {
-        if (View.MeasureSpec.getMode(heightSpec) != View.MeasureSpec.EXACTLY) return false
-        measuring = View.MeasureSpec.getSize(heightSpec)
+        measuring = if (View.MeasureSpec.getMode(heightSpec) == View.MeasureSpec.EXACTLY) View.MeasureSpec.getSize(heightSpec) else 0
+        if (measuring == 0) return false
         return docked() && moved()
     }
 

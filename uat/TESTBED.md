@@ -160,7 +160,7 @@ Activity，再自动回来」（另一个 Activity 停 2 秒自己 finish）。
 
 ### `VideoActivity` 横屏全屏视频和底部弹幕框（另一个 Activity，不在页面列表里）
 
-像 B 站横屏全屏看视频发弹幕：固定横屏，状态栏和导航条藏起来，画进挖孔区；底部一条弹幕框 `video_input`
+Android 11（API 30）起才有（藏系统栏、读 IME 高度用的 API；Android 10 上框不跟着键盘动）。像 B 站横屏全屏看视频发弹幕：固定横屏，状态栏和导航条藏起来，画进挖孔区；底部一条弹幕框 `video_input`
 （NO_EXTRACT_UI | NO_FULLSCREEN，actionSend），按输入法的 IME 高度往上挪。
 
 ```sh
