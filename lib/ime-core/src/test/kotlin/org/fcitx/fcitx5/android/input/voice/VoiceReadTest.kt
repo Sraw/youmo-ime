@@ -78,6 +78,21 @@ class VoiceReadTest {
     }
 
     @Test
+    fun aNonFiniteSampleIsSilenceForEveryone() {
+        fun seen(read: FloatArray): List<FloatArray> {
+            val r = VoiceRead(rate, window, VoiceGain(rate))
+            var heard = FloatArray(0)
+            r.next(read, window, { heard = it.copyOf(); null }, { 0f })
+            return listOf(read, r.samples, heard)
+        }
+        val x = audio.copyOf(window)
+        val got = seen(x.copyOf().also { it[100] = Float.NaN; it[200] = Float.NEGATIVE_INFINITY })
+        // the read itself too, as VoiceQuiet's levels come from it
+        assertTrue(got.all { a -> a.all { it.isFinite() } })
+        seen(x.also { it[100] = 0f; it[200] = 0f }).zip(got).forEach { (want, g) -> assertArrayEquals(want, g, 0f) }
+    }
+
+    @Test
     fun whatTheDetectorsSaidIsKept() {
         val read = VoiceRead(rate, window, VoiceGain(rate))
         read.next(FloatArray(window), window, { true }, { 0.7f })

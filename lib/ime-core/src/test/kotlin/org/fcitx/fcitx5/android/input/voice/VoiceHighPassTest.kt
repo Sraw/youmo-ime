@@ -87,17 +87,6 @@ class VoiceHighPassTest {
     }
 
     @Test
-    fun aNonFiniteSampleIsSilenceNotTheRestOfTheTalk() {
-        val x = tone(1000.0, 1024).also { it[100] = Float.NaN; it[200] = Float.POSITIVE_INFINITY }
-        val y = FloatArray(x.size)
-        VoiceHighPass(rate).filter(x, y)
-        assertTrue(y.all { it.isFinite() })
-        val z = FloatArray(x.size)
-        VoiceHighPass(rate).filter(x.copyOf().also { it[100] = 0f; it[200] = 0f }, z)
-        assertArrayEquals(z, y, 0f)
-    }
-
-    @Test
     fun silenceStaysSilent() {
         val y = FloatArray(512) { 1f }
         VoiceHighPass(rate).filter(FloatArray(512), y)

@@ -2615,7 +2615,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
 
   Both silero instances get a copy of the gained window through ime-core's `VoiceRead` and `VoiceHighPass` (2nd-order
   Butterworth at 150 Hz, scipy's `butter`/`sosfilt` coefficient for coefficient, its state kept across a talk's reads,
-  one per opening, no allocation for a whole window, a non-finite sample taken as 0); the recognizer, `VoiceQuiet`'s
+  one per opening, no allocation for a whole window; `VoiceRead` makes a non-finite sample 0 before anything reads it); the recognizer, `VoiceQuiet`'s
   levels, the onset and the level meter keep the capture as it is. A car's cabin (DEMAND TCAR, most of its energy under
   50 Hz; `VOICE_RECOGNITION` is raw) 20–25 dB over the speech held v5's odds under 0.3 although both recognizers wrote
   the words: the base voice dropped them as unvoiced and loud, the enhanced one cut no block. The levels stay raw on
@@ -2660,7 +2660,8 @@ block again without it is deleted (`VoiceBlocking.deleted`).
 
   The base voice lost 6 leaks and gained none; the enhanced one 13 and 9 (noiseonly's 「好家伙。」「好。」「对对对。」
   among them). 0.4 lost a TCAR sentence for either voice, under 0.35 more noise was typed. VoiceQuietTest's goldens on
-  v6.3: `sneeze-fsd` is dropped again, `cough-fsd` (「咳咳咳咳咳咳，」) typed (10 windows over 0.35, none at 0.4),
+  v6.3: `sneeze-fsd` is dropped again, `cough-fsd` (「咳咳咳咳咳咳，」, over white −66 dBFS) typed (9 voiced windows at its window phase, 1 of 8; at −60 dBFS 4 of 8; none at
+  0.4; VO-09's `noise-throat`, the same throat between digital silence, none at any),
   `zouba-q44-room` unvoiced and kept for being soft. `cut_golden.py` keeps the cuts' odds of `car-speech` and
   `car-only` for FunCutterTest.
 

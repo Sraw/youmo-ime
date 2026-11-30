@@ -673,6 +673,20 @@ class VoiceListener(
         var detector = vad
         // the enhanced voice's; taken after the start, so the first words wait in the record's buffer
         val odds = Odds(if (VoiceEngine.engine() == VoiceEngine.FUN) oddsVad() else null).also { talkOdds = it }
+        val read = opening.read
+        val heard: (FloatArray) -> Boolean? = { forSilero ->
+            detector?.let {
+                @Suppress("TooGenericExceptionCaught")
+                try {
+                    speech(it, forSilero, opening)
+                } catch (e: Exception) {
+                    Timber.w(e, "voice vad")
+                    detector = null
+                    null
+                }
+            }
+        }
+        val oddsOf: (FloatArray) -> Float = odds::next
         try {
             while (currentCoroutineContext().isActive) {
                 val n = clips?.read(buffer) ?: read(record, buffer, shorts)
@@ -698,19 +712,7 @@ class VoiceListener(
                         Timber.d("voice ready: fromStartMs=%d", readyAt - startedAt)
                     }
                 }
-                val read = opening.read
-                read.next(buffer, n, { forSilero ->
-                    detector?.let {
-                        @Suppress("TooGenericExceptionCaught")
-                        try {
-                            speech(it, forSilero, opening)
-                        } catch (e: Exception) {
-                            Timber.w(e, "voice vad")
-                            detector = null
-                            null
-                        }
-                    }
-                }, odds::next)
+                read.next(buffer, n, heard, oddsOf)
                 quiet.window(buffer, n, read.speech)
                 audio.trySend(Window(read.samples, read.odds))
                 if (++windows % LEVEL_EVERY == 0) {
