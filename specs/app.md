@@ -223,14 +223,18 @@ move, the words end before it (`CandidateUi.petRoom`, a spacer before ⌄) and t
 (`IdleUi.petRoom`, `ToolbarConfig.Layout.slots(reserved)`). Where the room above is short of `ROOM_TIMES` × its height it is
 back at the bar's end the same way, scaled to the bar; with `ThemePrefs.petAbove` off it is a bar-end pet (past the bar's
 end, the bar given the room by a margin). `contentTopInsets` stay the keyboard's top; the window's touchable region adds the
-pet's drawn cells only (`PetHitShape`, 4 dp cells of every frame, found as `PetFrames` decodes), none while it is faded.
+pet's drawn cells only (`PetHitShape`, 4 dp cells of every frame, found as `PetFrames` decodes, for every place), none while it is faded.
 While it stands above and shows, `PetHost.followsCursor` has the service ask for the insertion marker only
 (`monitorCursorAnchor(insertionOnly)`, no character bounds) and `FcitxInputMethodService.petCursor` fades it to 35% while
 the marker is under it; it stops asking when the pet goes to the bar's end, hides or the board is a panel. Touches go through `PetTouchGate`
 (ime-core): a tap, double tap or swipe runs the `KeyCommand` the user set in `PetActionStore` (`petActions`, the 宠物
-card of 按键字符和快捷键, `PetActionsCard`) as a keyboard shortcut, not within 300 ms of a key or with another finger
-down; a long press lifts it to be dragged (12 dp snaps, haptics) and the drop is saved. `PetAccessibility` gives the
-screen reader the set gestures and moves as custom actions.
+card of 按键字符和快捷键, `PetActionsCard`, greyed only for a theme with no pet) as a keyboard shortcut, not within 300 ms
+of a key or with another finger down; standing above, a long press lifts it to be dragged (12 dp snaps, haptics) and the
+drop is saved. At a corner or the bar's end (a bar-end pet's, or one above sent there) it takes the same gestures on its
+drawn cells, its view's `onTouchEvent` declining a down where `PetActionStore.isEmpty`, off its cells or brushed by
+typing, so the key or bar under it gets it; a long press there is nothing (`PetTouchGate.held(lifts = false)`), and its
+`drag` state is dropped as it is made. `PetAccessibility` gives the screen reader the set gestures as custom actions
+wherever it takes touches, the moves only standing above.
 
 A theme's popups move too (060-render-p3 A2), asked of the engine (`SceneBuilder.popupMotion`, a `PopupMotion`):
 `appear` on `popup`, `preview` or `menu` (`fade`, `scale` from 60% or `rise` 12dp, each faded in, 0–250 ms, the

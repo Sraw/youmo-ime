@@ -13,12 +13,12 @@
     <string name="pet_above">宠物可以站到键盘上面</string>
     <string name="pet_above_summary">主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边</string>
     <string name="pet_actions">宠物</string>
-    <string name="pet_actions_summary">轻点、双击、划一下宠物做什么；长按可以拖着换位置</string>
+    <string name="pet_actions_summary">轻点、双击、划一下宠物做什么，宠物在哪儿都管用；站在键盘上面的宠物长按可以拖着换位置</string>
     <string name="pet_gesture_tap">轻点</string>
     <string name="pet_gesture_double">双击</string>
     <string name="pet_gesture_swipe">划一下</string>
     <string name="pet_gesture_none">不做什么</string>
-    <string name="pet_actions_off">只有站在键盘上面的宠物有这些功能：当前主题的宠物不在那里（或在 外观 → 大小与样式 里关掉了）</string>
+    <string name="pet_actions_off">当前主题没有宠物：换成带宠物的主题后才用得上</string>
     <string name="pet_spots_reset">宠物位置恢复默认</string>
     <string name="pet_spots_reset_summary">忘掉拖过的位置（竖屏、横屏、贴底、悬浮各记一个）</string>
     <string name="pet_spots_reset_done">宠物回到主题定的位置了</string>
