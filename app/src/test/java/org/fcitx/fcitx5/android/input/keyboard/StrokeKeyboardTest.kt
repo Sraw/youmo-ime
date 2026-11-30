@@ -47,6 +47,7 @@ class StrokeKeyboardTest {
             assertEquals(KeyAction.SymAction(KeySym(UNICODE + code), KeyStates.Virtual), StrokeKeyboard.placeholder("stroke-$name"))
             assertTrue(name, code in Keyboard.STROKE_KEYS)
         }
+        assertEquals(KeyAction.SymAction(KeySym(UNICODE + Keyboard.STROKE_ZERO), KeyStates.Virtual), StrokeKeyboard.placeholder("stroke-zero"))
         listOf("stroke-", "stroke-x", "h", "zhuyin", "stroke-H").forEach { assertEquals(it, null, StrokeKeyboard.placeholder(it)) }
     }
 
@@ -114,23 +115,26 @@ class StrokeKeyboardTest {
         assertEquals("h", h.field.text.toString())
     }
 
-    // the right column's 0 is 九键's (zero): idle it types 0; typing, the first candidate goes in first, never read as a stroke
+    // the right column's 0 goes to the engine as 笔画's own code, idle and typing alike: never a digit, which picks the
+    // tenth candidate there, nor a commit that drops a word's later strokes (lib/ime-eval's TBL-63 types it on the data)
     @Test
     @Uat("TBL-63")
     fun zeroIsTheNineKeysZero() = KeyboardHarness(TestThemes.PixelLight, stroke).use { h ->
         h.start()
-        h.tap(h.keyNamed("0"))
-        h.idle()
-        assertEquals("0", h.field.text.toString())
+        fun zeroSent(): List<String?> {
+            h.api.calls.clear()
+            h.tap(h.keyNamed("0"))
+            h.idle()
+            assertTrue(h.api.calls.toString(), h.api.calls.none { it.startsWith("select") || it.startsWith("commit") })
+            return h.api.calls.filter { it.startsWith("sendKey") && "up=false" in it }.map { Regex("sym=(\\d+)").find(it)?.groupValues?.get(1) }
+        }
+        val zero = (UNICODE + Keyboard.STROKE_ZERO).toString()
+        assertEquals(listOf(zero), zeroSent())
         EngineState.syllablesState.value = EngineState.SyllableState(im = InputMethodCatalog.STROKE, composing = true)
-        h.api.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf("丨"), intArrayOf(0), 1), FormattedText.Empty, FormattedText.Empty)
+        h.api.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf("丨乛一'一"), intArrayOf(0), 1), FormattedText.Empty, FormattedText.Empty)
         h.emit(h.api.inputPanelCached)
         h.idle()
-        h.api.calls.clear()
-        h.tap(h.keyNamed("0"))
-        h.idle()
-        assertTrue(h.api.calls.toString(), "select(0)" in h.api.calls && h.api.calls.none { it.startsWith("sendKey") })
-        assertEquals("00", h.field.text.toString())
+        assertEquals(listOf(zero), zeroSent())
     }
 
     // while strokes are typed a held * or ' is the engine's key, 通配 and 分词, as on a hardware keyboard; idle they are text

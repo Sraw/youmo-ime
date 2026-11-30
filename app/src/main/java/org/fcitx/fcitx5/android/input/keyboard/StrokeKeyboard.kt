@@ -57,8 +57,9 @@ class StrokeKeyboard(
         // in StrokeKeys.CHARS' order
         private val NAMES = listOf("h", "s", "p", "n", "z", "any", "split", "clear")
 
-        /** `stroke-h` … `stroke-z`, `stroke-any`, `stroke-split`, `stroke-clear`; null else (the key does nothing, logged). */
+        /** `stroke-h` … `stroke-z`, `stroke-any`, `stroke-split`, `stroke-clear`, `stroke-zero`; null else (the key does nothing, logged). */
         internal fun placeholder(name: String): KeyAction? {
+            if (name == PREFIX + "zero") return KeyAction.SymAction(KeySym(UNICODE + Keyboard.STROKE_ZERO), KeyStates.Virtual)
             val i = NAMES.indexOf(name.removePrefix(PREFIX)).takeIf { name.startsWith(PREFIX) && it >= 0 } ?: return null
             return KeyAction.SymAction(KeySym(UNICODE + Keyboard.strokeInputKey(StrokeKeys.CHARS[i])), KeyStates.Virtual)
         }

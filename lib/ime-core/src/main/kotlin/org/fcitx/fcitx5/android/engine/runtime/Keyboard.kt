@@ -155,10 +155,11 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
     // grouped keyboards' codes are their sessions' keys; an unread digit (0, a letterless key) or 拆字's U ends the
     // input and goes in after it: the host swallows a code handed back
     private fun keyed(codePoint: Int, k: Char, payload: Action?): Snapshot {
-        val out = char(k.code, payload)
+        // 笔画's 0 ends the input as the nine keys' 0 does, never the tenth candidate a digit picks there
+        val out = if (codePoint == STROKE_ZERO) ended(k) else char(k.code, payload)
         if (out.handled) return out
         return when (codePoint) {
-            in PINYIN_NINE -> out.copy(commit = out.commit + k, handled = true)
+            in PINYIN_NINE, STROKE_ZERO -> out.copy(commit = out.commit + k, handled = true)
             in CHAIZI_U -> out.copy(commit = out.commit + NineKeyLetters.CHAIZI_SHOWN, handled = true)
             else -> out
         }
@@ -410,6 +411,9 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         /** 笔画's keys ([strokeInputKey]): the five strokes, 通配, 分词; apart from [STROKES], which pinyin reads while composing. */
         val STROKE_KEYS = 0xF04C0 until 0xF04C0 + StrokeKeys.CHARS.length
 
+        /** 笔画's screen 0, read as the nine keys' 0 ([PINYIN_NINE]'s), not as a hardware digit. */
+        const val STROKE_ZERO = 0xF04C8
+
         fun strokeInputKey(key: Char): Int {
             val i = StrokeKeys.CHARS.indexOf(key)
             require(i >= 0) { "stroke key $key" }
@@ -477,6 +481,7 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
             in ZHUYIN_NINE -> ZhuyinKeys.nineChar(codePoint - ZHUYIN_NINE.first)
             in ZHUYIN_FULL -> ZhuyinKeys.fullChar(codePoint - ZHUYIN_FULL.first)
             in STROKE_KEYS -> StrokeKeys.CHARS[codePoint - STROKE_KEYS.first]
+            STROKE_ZERO -> '0'
             in CHAIZI_U -> NineKeyLetters.CHAIZI
             else -> null
         }
