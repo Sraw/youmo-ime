@@ -30,6 +30,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.Space
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
@@ -532,19 +533,33 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     // an unnamed function key shows its raw name, not a crash
     private fun functionLabel(name: String) = FunctionLabels[name]?.let(::getString) ?: name
 
-    /** By the key's width on the board, so mixed widths line up as the keyboard's columns. */
-    private fun cellWeights(ctx: Context, page: KeyShortcutPages.Page): (String) -> Float {
-        val widths = KeyCaps.widths(ctx, boardOf(page), page.names.first())
-        return { name -> (widths[KeyId.of(name).name] ?: widths.values.minOrNull() ?: 1.0).toFloat() }
-    }
-
+    /**
+     * Each key in its place on the board, a key the row lacks (笔画's empty fifth column) a gap, so every row stands in
+     * the keyboard's columns; where a key is not laid out or a row is not left to right, centred by width.
+     */
     private fun slotPage(ctx: Context, box: LinearLayout, page: KeyShortcutPages.Page, stored: SwipeSlots, user: KeyLists) {
-        val weight = cellWeights(ctx, page)
+        val places = KeyCaps.places(ctx, boardOf(page), page.names.first())
+        fun at(name: String) = places[KeyId.of(name).name]
+        val placed = page.rows.all { r ->
+            r.all { at(it.name) != null } && r.zipWithNext().all { (a, b) -> at(b.name)!!.start >= at(a.name)!!.endInclusive - PLACE_SLACK }
+        }
+        val minWidth = places.values.minOfOrNull { it.endInclusive - it.start } ?: 1.0
+        fun weight(name: String) = (at(name)?.let { it.endInclusive - it.start } ?: minWidth).toFloat()
+        val from = if (placed) page.rows.flatten().minOf { at(it.name)!!.start } else 0.0
+        val to = if (placed) page.rows.flatten().maxOf { at(it.name)!!.endInclusive } else 0.0
         page.rows.forEach { row ->
             with(box) { add(ctx.horizontalLayout {
                 gravity = if (page.leftAligned) Gravity.START else Gravity.CENTER_HORIZONTAL
-                row.forEach { key -> add(keyView(ctx, page, key, stored, user), keyParams(ctx, weight = weight(key.name))) }
-                weightSum = page.rows.maxOf { r -> r.sumOf { weight(it.name).toDouble() } }.toFloat()
+                var end = from
+                fun gap(until: Double) {
+                    if (placed && until > end + PLACE_SLACK) add(Space(ctx), keyParams(ctx, weight = (until - end).toFloat()))
+                }
+                row.forEach { key ->
+                    at(key.name)?.let { gap(it.start); end = it.endInclusive }
+                    add(keyView(ctx, page, key, stored, user), keyParams(ctx, weight = weight(key.name)))
+                }
+                gap(to)
+                weightSum = if (placed) (to - from).toFloat() else page.rows.maxOf { r -> r.sumOf { weight(it.name).toDouble() } }.toFloat()
             }, lParams(matchParent) { topMargin = ctx.dp(6) }) }
         }
     }
@@ -913,6 +928,9 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
         internal const val KEY_CARD_PAD_DP = 12
         private const val FUNCTION_MIN_DP = 64
+
+        // a board's places are in its own units: two keys this close are side by side
+        private const val PLACE_SLACK = 1e-6
         private val FUNCTION_COLUMNS = listOf(4, 3)
 
         private const val OPAQUE = 255

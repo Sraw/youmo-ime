@@ -201,14 +201,14 @@ object KeyCaps {
         if (id.isFunction) FUNCTION_BOARDS[id.key] ?: KeyNames.QWERTY else BOARDS[id.form]?.first ?: KeyNames.QWERTY
     }
 
-    /** Cells weighted by these make every aspect-fitted cap the keyboard's height (注音九键 mixes 14 and 24). */
-    fun widths(ctx: Context, layout: String, shortcut: String): Map<String, Double> =
+    /** Each named key's left and right on the board: cells weighted by their widths make every aspect-fitted cap the keyboard's height (注音九键 mixes 14 and 24). */
+    fun places(ctx: Context, layout: String, shortcut: String): Map<String, ClosedFloatingPointRange<Double>> =
         SceneKeyCell(ctx, ThemeManager.activeTheme).run {
             this.board = board(ctx, shortcut, layout)
             // any size will do: the board's own size lays the keys out
             layout(0, 0, 1, 1)
             // the first of a name, as a cap draws: 注音九键 has ， twice
-            scene?.keys.orEmpty().filter { it.copy == 0 && it.shortcut != null }.distinctBy { it.shortcut }.associate { it.shortcut!! to it.bounds.width }
+            scene?.keys.orEmpty().filter { it.copy == 0 && it.shortcut != null }.distinctBy { it.shortcut }.associate { it.shortcut!! to it.bounds.left..it.bounds.right }
         }
 
     private val BOARDS = mapOf(
