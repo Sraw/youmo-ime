@@ -552,9 +552,9 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
             return (FIRST_CODE + n / TAP_STEPS) to (n % TAP_STEPS).toFloat() / (TAP_STEPS - 1)
         }
 
-        /** The letter [codePoint] types for a temporary mode (quick phrase, Unicode) that reads only letters: a tap its half's letter, a grouped code its key's first letter, pinyin's nine-key code its digit; null for others. */
+        /** The letter [codePoint] types for a temporary mode (quick phrase, Unicode) that reads only letters: a tap its half's letter, a grouped code its key's first letter, pinyin's nine-key code (and 笔画's 0) its digit; null for others. */
         fun typedLetter(codePoint: Int): Char? {
-            if (codePoint in PINYIN_NINE) return keyedChar(codePoint)
+            if (codePoint in PINYIN_NINE || codePoint == STROKE_ZERO) return keyedChar(codePoint)
             val internal = keyedChar(codePoint)?.code ?: codePoint
             // a code alone has no side: its key's first letter
             if (internal in PLACES) {

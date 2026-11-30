@@ -119,7 +119,7 @@ class StrokeKeyboardTest {
     // tenth candidate there, nor a commit that drops a word's later strokes (lib/ime-eval's TBL-63 types it on the data)
     @Test
     @Uat("TBL-63")
-    fun zeroIsTheNineKeysZero() = KeyboardHarness(TestThemes.PixelLight, stroke).use { h ->
+    fun zeroIsStrokesOwnCode() = KeyboardHarness(TestThemes.PixelLight, stroke).use { h ->
         h.start()
         fun zeroSent(): List<String?> {
             h.api.calls.clear()
