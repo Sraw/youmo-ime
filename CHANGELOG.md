@@ -8,49 +8,105 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ---
 
-## 0.7.0（未发布）
-
-<!-- 发版时补上还没写的 0.7.0 新功能（相对 0.6.3），连同它们在测试版之间的改动：增强语音包（含开车时低沉噪声里照常打字、silero v6.3）、语音的「没听出人声不上屏」、悬浮宠物和宠物手势（角上、候选栏右边的宠物也接）、乱序17（键上只写声母）。 -->
+## 0.7.0（2026-12-01）
 
 ### 主要变化
 
 - 新装后第一次打开有完整的引导：欢迎、启用、选为默认、导入文字包、选中文输入法（勾上要用的，勾的先后就是切换顺序；拼音选键盘、双拼选方案），再用几页图文介绍笔画筛选、拆字、上滑和下滑这些不容易发现的功能（只讲你勾的输入法用得到的）。每页都能跳过，中途离开下次从那一页接着走。升级上来的第一次打开介绍这一版的新功能，勾上 **以后不再显示** 以后不再弹；看过的在 **关于 → 版本介绍** 里还能打开。
+- 新的 **增强语音包**（Fun-ASR-Nano，可选，单独下载，约 590 MB）：认得更准，尤其是新词和长句。在 **设置 → 资源包** 导入，和基础语音包一次只装一个：确认框写明会替换现在的那个，新的装好以后才删旧的，导入失败或空间不够时原来的照常能用。要近几年的手机（arm64、CPU 有 dotprod 指令、内存 6 GB 左右起），装不了的导入时直接拒收；0.6.x 的应用导入它会提示先更新应用。边说边出字：每 2 秒起，手机慢时间隔自动拉长，发热或开着省电模式时这次说完一段出一段。识别自己写的标点保留，写成阿拉伯数字的也保留；一整段重新识别时，把读音和这一段对得上的你的词（最多 5 个）告诉模型；屏蔽的词不上屏（换成同音的另一种写法，或重新识别这一段），生僻字屏蔽挡掉的字换成同音的常用字。跟不上时状态行说一句：「手机有点热，说完一段出一段」「识别跟不上，说完会慢一些」或「识别跟不上太多，已停止收音」。**语音输入** 页最上面的 **语音包** 写着现在用的是哪一种，增强包说过几次话以后还写这台手机估计「说话时就出字」还是「说完一段出一段」。
+- 语音没听出人声就不上屏：声音不小、却只有水声风声这类噪音的一段，识别成什么都不打（基础和增强语音都一样）。干脆地只说一个字（「好」「对」，0.16 秒起）照常上屏，代价是咳嗽、打喷嚏这类短促的声音偶尔也会打出字；增强语音要连着约 0.25 秒的人声才开始认。
+- 开车时也听得出：判断有没有人声之前先滤掉 150 Hz 以下的低频（只是判断用的那一份，识别听的声音不变），发动机、路面这种低沉的轰鸣比说话还响时，说的话照常上屏，不再一松手就是「没有听清」；只有轰鸣、没人说话时照样不打字。轰鸣比人声高 30 dB 左右时约一半听不出，高 35 dB 就听不出了；风噪、空调这类沙沙的噪音滤不掉。判断人声换成 silero VAD v6.3，比之前少把杂音打成字。
+- **语音写法**（**语音输入 → 语音写法**，两种语音包都有，只管语音）：**单位写成符号**（默认关）把阿拉伯数字后面的单位写成符号，「五十毫克」→「50mg」、「3公里」→「3km」；还能自己加「说法 → 写法」（「微信 → WeChat」），最多 500 条，可勾 **只在数字后面换**，能导入、导出成 txt；**备份全部** 也带上它。
 - 设置里新增 **语音输入** 页：语音的设置从 **按键** 搬过来（**改错后问要不要记住** 从用户词库搬过来），上面写着现在用的语音包和怎么开始说话；没导入语音包或包用不了时几行灰掉，顶上一张卡片说为什么、点一下去导入。**按键** 页分成键面、长按和滑动、空格和语言键三组，常去的 **按键字符和快捷键**、**工具栏按钮** 放到最上面；几行改了名（**长按空格**、**滑动空格移动光标**、**中文键盘字母大小写**、**句末句号**、**说话时暂停播放**），搜旧名照样找得到。
-- **工具栏的单词提示**：工具栏按钮里新的 **单词提示**（默认不放；设置 → 按键 → 工具栏按钮 里勾上），只在英文里出现，点一下在提示单词和逐个字母直接上屏之间切换，提示「单词提示：开」或「单词提示：关（逐个字母上屏）」；和 **输入法 → 英文 → 单词提示** 是同一个开关。网址、邮箱、密码框里不出现。
-- 九键、14 键、18 键（全拼和双拼）和乱序17 也能拆字：长按带 U 的键选 U（九键 8、14 键 UI、18 键 U、乱序17 D），再用这个键盘的键打各部分，九键 `U` 再按 `648 648 648` 出「犇」。**拆字** 开关从拼音页、双拼页挪到 **通用输入**，全拼和双拼共用一个，以前关掉的仍是关的。
+- 主题的宠物可以站在键盘上面：脚踩键盘上沿、身子探到 App 上，只挡画出来的地方，输入框的光标走到它身后时淡下去、手指穿过它；可以往下沉进候选栏的一头，站在 ⌄（或菜单键）里侧，不盖按钮。长按拿起来拖到别处，靠近边上会吸过去，位置按竖屏、横屏 × 贴底、悬浮各记一份，**按键字符和快捷键 → 宠物 → 宠物位置恢复默认** 回到主题定的位置；读屏也能挪它。上面放不下（横屏多半如此）或关掉 **外观 → 大小与样式 → 宠物可以站到键盘上面**（默认开）时，它回到候选栏右边。主题要写 `place="above"`，这样的主题要 0.7.0。
+- 点宠物能做事：**按键字符和快捷键 → 宠物** 给轻点、双击、划一下各选一个命令（和滑动列能加的命令一样），角上、候选栏右边、站在键盘上面的宠物都接，一个都没设时角上和候选栏右边的宠物不挡按键。打字时扫到不算：按键前后 300 ms 内或别的手指还按着时碰到它，照样是下面的键。主题可以给宠物加被点了（`tap`）和被拖着（`drag`）时的动作。
+- 双拼新增两个方案：**首道**（zh 在 V、ch 在 I、sh 在 E），全键盘、18 键、14 键、九键都能用；**乱序17**（百度「新17键乱序双拼」）用它自己的 17 键键盘，一个键上两个声母、两三个韵母，键上只写声母（HP、Sh、Zh…），点一下，两个键一个字，按整句判断，没有音节条；每个键的韵母见文档里的表。
 - 乱序17 的键有自己的长按、滑动和角标：方案选了乱序17 时，**按键 → 按键字符和快捷键** 里多一页乱序17，改它不影响全键盘，改全键盘也不影响它；升级时全键盘上改过的设置复制过来一次。
+- 双拼也能中英混输：自然码、微软、小鹤、首道在全键盘、18 键、14 键、九键上和全拼一样直接打英文词。**中英混输** 开关挪到 **通用输入**，全拼和双拼共用一个，原来的值不变。
+- 全键盘双拼也能拆字和笔画查字：先打大写 **U**（⇧ 再按 u，或长按 u 选 U；实体键盘 Shift+U），再打各部分，双拼或全拼都行，自然码 `Unqnqnq` 和 `Uniuniuniu` 都出「犇」；U 后面打笔画键是笔画查字（`Uhsp` 出「才、本、村…」）；都不是时交回双拼（`Upj` 出「U盘」）。
+- 九键、14 键、18 键（全拼和双拼）和乱序17 也能拆字：长按带 U 的键选 U（九键 8、14 键 UI、18 键 U、乱序17 D），再用这个键盘的键打各部分，九键 `U` 再按 `648 648 648` 出「犇」。**拆字** 开关从拼音页、双拼页挪到 **通用输入**，全拼和双拼共用一个，以前关掉的仍是关的。
 - 新输入法 **笔画**（在 **输入法** 里添加，默认不加）：给不会拼音的人，按笔顺点横、竖、撇、点、折出字，常用的在前；`、` 键（打字时写「分词」）分开每个字的头几笔打词（词典里没有的说法如「能不能」由句子模型拼出，排在词典的词后面；词后面跟着第一个字，选了它接着打下一个字），记不清的一笔点 `*`（打字时写「通配」）；和码表一样调频，逐字打出的词可以点提示条记成你的词。键盘是九键的样子，中间九个键的长按、上下滑和角标默认和九键同一位置的键一样：角标是数字，长按弹出字母和数字，上滑打数字（打着笔画时选第几个候选），下滑是九键的快捷键；右列有 0（打着笔画时和 ，。 一样先结束输入再打 0）；这些键在 **按键字符和快捷键** 的 **笔画** 卡片里单独改，和九键互不影响。
+- **长句联想**：你词库里 5 个字以上的句子（手动添加的、导入的、成了你的词的长词），打了它前 3 个音节的拼音就整句排在第二，「苍茫的天涯是我的爱」打 `cangmangde` 就出，点一下整句上屏；空格还是上屏第一个。全拼、双拼、九键、14/18 键、注音都有，没有开关。
+- 剪贴板面板栏上加了 **锁** 和 **放大镜**：锁上后点条目粘贴也留在面板里，可以连着贴几条，收起键盘或换输入框后解开（**粘贴后回到键盘** 关着时本来就留在面板里，没有锁）；放大镜按拼音搜剪贴板，全拼、首字母或混着打都行（`gy` 找到「公园」），英文字母照原样找，最近和收藏一起搜，收藏里有的带一个星。
+- **工具栏的单词提示**：工具栏按钮里新的 **单词提示**（默认不放；设置 → 按键 → 工具栏按钮 里勾上），只在英文里出现，点一下在提示单词和逐个字母直接上屏之间切换，提示「单词提示：开」或「单词提示：关（逐个字母上屏）」；和 **输入法 → 英文 → 单词提示** 是同一个开关。网址、邮箱、密码框里不出现。
 
 ### 小改动
 
+- 新开关 **首选加底色**（**外观 → 大小与样式**，默认关）：打字时按空格会上屏的那个候选垫一块浅底色，底色取主题色调淡，字要还看得清，不够就不垫。
+- 上滑、下滑设成命令时可以勾 **显示成文字**：键上不画命令的图标，画它的短名（复制、粘贴、全选……）。
+- 展开候选右边那一列：打开它的那块键盘 ⌫ 在最上一行时（九键、注音九键、笔画、数字键盘，自己做的布局也一样看），⌫ 放到这一列最上面，和键盘上的 ⌫ 在同一个角上。
+- 点按时手指滑出了键（手指已经朝下一个键动身才抬起）：打字的键只要离按下的地方不到一个键远，照样打出按下的那个键；滑出超过一个键远才取消。功能键滑出照旧取消。另一个手指还按着的键保持按下的样子。
+- 搜索框、网址框、邮箱框、数字框和普通输入框一样学习、出联想；打的号码、网址、邮箱本身照旧不学。密码框、无痕模式和本应用的框不变。
+- 普通文本框里打邮箱、网址时，`.` 不当句号：光标前这一串含 `@` 或 `://`，或是 `www` 开头时，`.` 后面不加空格（`me@qq.com`），地址里的词不改正、也不学进英文词库。
+- 码表：你的词（手动加的、学成的、导入后上屏过两次的）也能占原本只有一个字词、打满码自动上屏的编码，这个码从此要按空格或选字上屏；调频开着时，打到前几码时选过的更长编码的词也和这几码的候选一起排（五笔打 `qgl` 选过两次「鲸园」，以后打 `qgl` 它排第一）。
+- 增强和基础语音都只在模型读好、麦克风真正开始收音后才显示「正在听…」；模型还没读进来时显示「加载中…」（刚导入、应用刚启动或 2 分钟没用过以后，增强语音包 1 分钟）。
+- 语音的 **句末句号** 选「按输入框」（默认）时，一次只说了很短的一句（五个字或数字以内，如「好的」「明天见」）或只有数字的一句（验证码、门牌号），句末也不加句号或分号；说了两句以上的照说的保留。
+- 联想时栏上的 **×** 放在 ⌄ 左边（开着手写时在手写左边），⌄ 一直在最右边不动。
+- 设置搜索里，和查询同名的设置页排在同名的设置项前面。
+- **按键字符和快捷键** 的键盘卡片和页签上的小图，按键盘真实的列对齐；分体键盘画成一整块。
 - 密码管理器等自动填充的建议出来时，栏右边的表情、手写、语音先让开，建议一直排到 ⌄ 前面，⌄ 不挪；建议多时左右滑，内容跟着手指走，下面不再有滚动条。
 - 悬浮键盘的拖动条、生僻字屏蔽页的字母条要拖过一小段才动：点一下、手指抖一下不再挪键盘或跳字母。拖动条放在上面时，贴着工具栏的一窄条不从这里开始拖，在工具栏上滑得偏上一点也不会拖动键盘。
-- 角标按键上图标画出来的线条让开，不按图标四周的方框：数字键盘调矮、退格的清除和恢复一个放顶部一个放底部时，⌫ 不再被挤到一边；默认位置下，悬浮的大千、注音九键的退格也画得下清除和恢复两个。字母靠角对齐的主题（如全键盘字母左上）和横屏分开的注音，为留住快捷键图标字母小一点（最多 6%）、角标缩到约 0.9；小屏上调到紧凑的全键盘也为留住快捷键图标，字母小一点（最多 6%）。
+- 角标按键上图标画出来的线条让开，不按图标四周的方框：默认位置下，悬浮的大千、注音九键的退格也画得下清除和恢复两个。字母靠角对齐的主题（如全键盘字母左上）和横屏分开的注音，为留住快捷键图标字母小一点（最多 6%）、角标缩到约 0.9；小屏上调到紧凑的全键盘也为留住快捷键图标，字母小一点（最多 6%）。
 - 主题制作、布局制作网页的 **打开文件…** 列出所有文件，不再因为安卓不认得 `.theme`、`.layout` 后缀而变灰；选了太大或打不开的文件，先提示原因，不去读它。
+- 布局和主题：键上的 `label` 写 `&#10;` 就画成几行（0.7.0 以前的 App 画成一行）；主题可以带笔画（`stroke.xml`）和乱序17（`luan17.xml`）的布局；新图标名 `clipboard-search`、`word-hint`、`word-hint-off`；换了 `lock`、`lock-open` 图标的主题，剪贴板栏上的锁也换成主题的图。
+- **开发者 → 实时日志** 导出的日志开头写着装了哪些资源包、语音用的是基础还是增强、语音的几项设置。
 
 ### 修复
 
 - 横屏全屏的应用（如 B 站全屏视频发弹幕）里第一次弹出键盘会盖住输入框，第二次才正常：第一帧按留着状态栏估的高度画，状态栏被全屏应用藏起来，下一帧键盘又长高一截，按第一次的高度摆好的输入框就被盖住。现在第一帧就按窗口实际的高度排好。
+- 在 Chrome 这类应用里打着拼音转屏，输入框可能变空：给导航栏预留的高度估得太高。
+- 数字键盘调矮、退格的清除和恢复一个放顶部一个放底部时，⌫ 被挤到一边（0.6.0 起就有）。
+- 语音整理会删掉隔开又说一遍的同一个词（「这个东西可能有两三种可能吧」少了后一个「可能」）：20 个字以内、中间隔着别的字的不再删，紧挨着的重复（「可能可能」）照删。两种语音包都改了。
+- 一整句停一下又说一遍（「发微信给我。发微信给我。」）只打出一遍：现在两遍都留。两种语音包都改了。
 
 ### Main changes
 
 - A new install's first start walks a full guide: welcome, enabling, choosing as the default, importing the text pack, picking the Chinese input methods (those ticked are used, in the order ticked; 拼音's keyboard and 双拼's scheme chosen there), then a few illustrated pages on features easy to miss: 笔画筛选, 拆字, swiping up and down (only those the methods ticked use). Every page can be skipped, and one left midway is where the next start picks up. An upgrade's first start shows this version's new features; tick **以后不再显示** and they no longer pop up, and **关于 → 版本介绍** opens them again.
+- A new **enhanced voice pack** (Fun-ASR-Nano; optional, a separate download of about 590 MB) hears more accurately, new words and long sentences above all. Import it under **Settings → 资源包**; one voice pack is installed at a time, so the confirmation says it replaces the current one, which is deleted only once the new one is in, and stays usable if the import fails or space runs out. It needs a recent phone (arm64, a CPU with dotprod, about 6 GB of memory or more) and is refused at import otherwise; a 0.6.x app asks to be updated first. Text comes while you talk, every 2 s at first, less often on a slow phone, and a block at a time when the phone is hot or in power saving. The recognizer's own punctuation is kept, and so are the digits it writes; when a whole block is heard again, up to 5 of your words that sound like it are told to the model; a blocked word is never typed (another spelling of the same sound takes its place, or the block is heard again without it), and a rare character held back becomes a common one of the same sound. When it falls behind, the status line says so: 「手机有点热，说完一段出一段」, 「识别跟不上，说完会慢一些」 or 「识别跟不上太多，已停止收音」. **语音包** at the top of the **语音输入** page says which pack is in use, and after a few talks on the enhanced one, whether this phone keeps up (「说话时就出字」) or gives a block at a time (「说完一段出一段」).
+- Voice types nothing when it hears no human voice: a loud stretch of only water, wind or the like gives no text (both packs). A crisp single word (「好」, 「对」, from 0.16 s) is still typed, at the cost of a cough or a sneeze being typed now and then; the enhanced voice starts at about 0.25 s of continuous voice.
+- Voice hears you in a car: before deciding whether someone speaks, sound below 150 Hz is cut (from the copy used to decide only; the recognizer hears the sound unchanged), so an engine's or the road's low rumble louder than the voice no longer turns a talk into 「没有听清」, and the rumble alone still types nothing. With the rumble about 30 dB above the voice about half is missed, at 35 dB all; a broad hiss (wind, air conditioning) is not cut. The voice detector is now silero VAD v6.3, which types fewer noises.
+- **语音写法** (**语音输入 → 语音写法**, both packs, voice only): **单位写成符号** (off by default) writes the unit after a number as its symbol, 「五十毫克」 → 「50mg」, 「3公里」 → 「3km」; and rules of your own, 「说法 → 写法」 (「微信 → WeChat」), up to 500, each optionally **只在数字后面换**, imported and exported as a txt; **备份全部** includes them.
 - A new **语音输入** page in Settings: voice's settings moved there from **按键** (**改错后问要不要记住** from the user dictionary), with the voice pack in use and how a talk starts at its top; without a voice pack, or with one that cannot run, its rows are greyed and a card on top says why and leads to the import. **按键** is in three groups (key faces, long presses and swipes, space and the language key), with the often-used **按键字符和快捷键** and **工具栏按钮** at the top; some rows are renamed (**长按空格**, **滑动空格移动光标**, **中文键盘字母大小写**, **句末句号**, **说话时暂停播放**), and searching their old names still finds them.
-- **单词提示 on the toolbar**: a new toolbar button (not placed by default; tick it in 设置 → 按键 → 工具栏按钮), shown in English alone, flips between suggesting words and typing letter by letter, saying 「单词提示：开」 or 「单词提示：关（逐个字母上屏）」; it is the same switch as **输入法 → 英文 → 单词提示**. Not shown in address, e-mail and password fields.
-- 拆字 on the nine, 14 and 18 keys (pinyin and 双拼) and 乱序17 too: long-press the key with U and pick U (the nine keys' 8, the 14 keys' UI, the 18 keys' U, 乱序17's D), then type the parts with that keyboard's keys; on the nine keys `U` then `648 648 648` gives 「犇」. The **拆字** switch moved from the pinyin and 双拼 pages to **通用输入**, one for both, off still where it was turned off.
+- A theme's pet can stand on the keyboard: its feet on the keyboard's top edge and its body over the app, blocking only what it draws, fading and letting touches through while the field's cursor is behind it; it can sink into one end of the candidate bar, inside the ⌄ (or the menu key), covering no button. Long-press to pick it up and drag it elsewhere; it snaps to the edges near them, and its place is kept for portrait and landscape × docked and floating; **按键字符和快捷键 → 宠物 → 宠物位置恢复默认** returns it to the theme's place, and a screen reader can move it too. Where there is no room above (mostly in landscape), or with **外观 → 大小与样式 → 宠物可以站到键盘上面** (on by default) off, it goes back to the bar's right end. Themes write `place="above"` and need 0.7.0.
+- A pet does something when touched: **按键字符和快捷键 → 宠物** sets a command each for a tap, a double tap and a swipe (the commands a scroll column takes), taken by the corner, bar-end and standing pets alike; with none set, the corner and bar-end pets block no key. Brushing it while typing does not count: within 300 ms of a key, or while another finger is down, the key below gets the touch. Themes can give a pet a touched (`tap`) and a dragged (`drag`) animation.
+- Two new 双拼 schemes: **首道** (zh on V, ch on I, sh on E), on the full, 18, 14 and nine keys; and **乱序17** (Baidu's 「新17键乱序双拼」) on a 17-key keyboard of its own, two initials and two or three finals on a key, the keys showing the initials only (HP, Sh, Zh…); a tap per key, two keys per character, read as a whole sentence, with no syllable bar; the docs have each key's finals.
 - 乱序17's keys have their own long presses, swipes and corner marks: with 乱序17 chosen, **按键 → 按键字符和快捷键** has a 乱序17 tab, its changes leaving the full keyboard alone and the other way round; the full keyboard's changed settings are copied over once on the upgrade.
+- 双拼 mixes in English: 自然码, 微软, 小鹤 and 首道 type English words directly on the full, 18, 14 and nine keys, as full pinyin does. The **中英混输** switch moved to **通用输入**, one for both, keeping its value.
+- 拆字 and 笔画查字 on the full-keyboard 双拼: type a capital **U** first (⇧ then u, or long-press u for U; Shift+U on a hardware keyboard), then the parts, in 双拼 or full pinyin, so 自然码 `Unqnqnq` and `Uniuniuniu` both give 「犇」; stroke keys after the U look a character up by its strokes (`Uhsp` gives 「才、本、村…」); anything else goes back to 双拼 (`Upj` gives 「U盘」).
+- 拆字 on the nine, 14 and 18 keys (pinyin and 双拼) and 乱序17 too: long-press the key with U and pick U (the nine keys' 8, the 14 keys' UI, the 18 keys' U, 乱序17's D), then type the parts with that keyboard's keys; on the nine keys `U` then `648 648 648` gives 「犇」. The **拆字** switch moved from the pinyin and 双拼 pages to **通用输入**, one for both, off still where it was turned off.
 - A new input method, **笔画** (add it in **输入法**; not added by default): for those who write but have no pinyin, a character typed by its strokes in order (横 竖 撇 点 折), the common ones first; a word by the first strokes of each character, split with the `、` key (分词 while typing; a phrase the dictionary lacks, such as 能不能, made by the sentence model after the dictionary's words, and the first character after them, picked to type the next), a stroke not known being `*` (通配 while typing); it learns from picks as the tables do, and a word typed a character at a time can be kept as your word from the notice bar. Its keyboard is the nine keys' frame, and its nine middle keys hold, swipe and mark as the nine-key key in the same place by default: the digit in the corner, the letters and digit held, the digit swiped up (picking that candidate while strokes are typed), the nine keys' shortcut swiped down; the right column has a 0 (while strokes are typed, it ends them as ， does, then types 0); these keys are changed on their own 笔画 tab of **按键字符和快捷键**, apart from the nine keys.
+- **Long-sentence suggestions**: a sentence of 5 or more characters in your dictionary (added by hand, imported, or a long word that became yours) is offered whole in second place once the pinyin of its first 3 syllables is typed; 「苍茫的天涯是我的爱」 comes at `cangmangde`, a tap types it all, and space still types the first. In full pinyin, 双拼, the nine, 14 and 18 keys and zhuyin, with no switch.
+- The clipboard panel's bar has a **lock** and a **magnifier**: locked, a pasted entry keeps the panel open for the next, until the keyboard hides or the field changes (with **粘贴后回到键盘** off the panel stays anyway, and there is no lock); the magnifier searches the clipboard by pinyin, full, initials or mixed (`gy` finds 「公园」), Latin letters as they are, recent and favourites together, a favourite marked with a star.
+- **单词提示 on the toolbar**: a new toolbar button (not placed by default; tick it in 设置 → 按键 → 工具栏按钮), shown in English alone, flips between suggesting words and typing letter by letter, saying 「单词提示：开」 or 「单词提示：关（逐个字母上屏）」; it is the same switch as **输入法 → 英文 → 单词提示**. Not shown in address, e-mail and password fields.
 
 ### Smaller changes
 
+- A new switch, **首选加底色** (**外观 → 大小与样式**, off by default): while typing, the candidate space will type sits on a light block of the theme's colour, lightened; where the words would not stay readable, no block.
+- A swipe set to a command can be ticked **显示成文字**: the key draws the command's short name (复制, 粘贴, 全选…) instead of its icon.
+- The expanded candidates' right column puts ⌫ at its top when the keyboard that opened it has ⌫ in its top row (the nine keys, 注音九键, 笔画, the number pad, and your own layouts by the same rule), in the same corner as the keyboard's ⌫.
+- A tap whose finger rolls off the key (already heading for the next one): a typing key still types the key pressed while the finger is less than a key away, and cancels only further out; function keys still cancel. A key another finger still holds stays drawn pressed.
+- Search, address, e-mail and number fields learn and suggest next words as plain fields do; numbers, addresses and e-mails typed are still not learned. Password, incognito and this app's own fields are unchanged.
+- Typing an e-mail or a web address in a plain text field, `.` is no full stop: where the run before the cursor has `@` or `://`, or starts with `www`, no space follows the `.` (`me@qq.com`), and the address's words are not corrected nor learned into the English dictionary.
+- Tables: your words (added, learned, or imported and typed twice) may take a code that had one entry and committed itself when complete; that code then commits on space or a pick. With 调频 on, a longer code's word picked while typing its first keys ranks with those keys' candidates (五笔 `qgl` with 「鲸园」 picked twice there puts it first).
+- Both voices show 「正在听…」 only once the models are loaded and the microphone really listens; until the models are in, 「加载中…」 shows (just imported, the app just started, or after 2 minutes unused, 1 minute for the enhanced pack).
+- With **句末句号** on 「按输入框」 (the default), a talk of one very short sentence (five characters or digits at most, such as 「好的」, 「明天见」) or of digits alone (a code, a house number) gets no closing full stop or semicolon either; two sentences or more keep theirs as said.
+- With next-word suggestions on the bar, the **×** sits left of the ⌄ (left of handwriting when that is shown), and the ⌄ stays at the far right.
+- Settings search puts a page before settings of the same name.
+- The keyboard cards and tab pictures of **按键字符和快捷键** line up with the keyboard's real columns; a split keyboard is drawn as one.
 - When a password manager or another autofill app offers logins, the bar's emoji, handwriting and voice buttons on the right make way and the logins run up to the ⌄, which stays put; many logins scroll sideways with the finger, with no scrollbar under them.
 - The floating keyboard's handle and the letter strip of the rare-character page move only after a short drag: a tap or a shaking finger no longer moves the keyboard or jumps a letter. With the handle on top, its narrow strip along the toolbar starts no drag, and a swipe on the toolbar slightly too high drags nothing.
-- Corner marks keep off the lines a key's icon draws, not the square around it: on a short number pad with 清除 at the top and 恢复 at the bottom, ⌫ is no longer shoved aside, and at the default positions the floating 大千 and 注音九键 draw both of ⌫'s marks. Themes with letters set in a corner (such as the full keyboard's top-left) and 注音 split in landscape shrink their letters a little (6% at most) and the marks to about 0.9 to keep the shortcut icons; so does a compact full keyboard on a small screen, its letters up to 6% smaller.
+- Corner marks keep off the lines a key's icon draws, not the square around it: at the default positions the floating 大千 and 注音九键 draw both of ⌫'s marks. Themes with letters set in a corner (such as the full keyboard's top-left) and 注音 split in landscape shrink their letters a little (6% at most) and the marks to about 0.9 to keep the shortcut icons; so does a compact full keyboard on a small screen, its letters up to 6% smaller.
 - **打开文件…** on the theme maker and layout maker pages lists every file, no longer greyed because Android does not know the `.theme` and `.layout` endings; a file too large or not readable is refused with the reason, before it is read.
+- Layouts and themes: a key's `label` with `&#10;` is drawn as several lines (one line in apps before 0.7.0); a theme can bring layouts for 笔画 (`stroke.xml`) and 乱序17 (`luan17.xml`); new icon names `clipboard-search`, `word-hint` and `word-hint-off`; a theme that replaces the `lock` and `lock-open` icons has its lock on the clipboard bar too.
+- The log exported from **开发者 → 实时日志** starts with the packs installed, whether voice is basic or enhanced, and voice's settings.
 
 ### Fixes
 
 - In a full-screen app held sideways (sending a 弹幕 on a Bilibili video), the keyboard's first show covered the input box and only the second was right: the first frame was laid out in a room guessed with the status bar, which the full-screen app hides, and the keyboard grew a strip the next frame over a box placed by its first height. The first frame now has the window's own height.
+- Turning the phone while typing pinyin in an app such as Chrome could leave the field empty: the room kept for the navigation bar was guessed too tall.
+- On a short number pad with ⌫'s 清除 at the top and 恢复 at the bottom, ⌫ was shoved to one side (since 0.6.0).
+- Voice polishing deleted a word said again apart (「这个东西可能有两三种可能吧」 lost its second 「可能」): within 20 characters, with other words between, it is now kept; a repeat said straight after (「可能可能」) still goes. Both voice packs.
+- A whole sentence said again after a pause (「发微信给我。发微信给我。」) was typed once; both are kept now. Both voice packs.
 
 ---
 
