@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.shortcut
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.input.keys.KeyLists
+import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.layout.Fragment
@@ -112,7 +113,7 @@ object KeyShortcutPages {
             }
         }
         val seen = HashSet<String>()
-        val chinese = id == KeyShortcutPreset.STROKE
+        val chinese = id == KeyNames.STROKE
         val keys = rows.map { (row, defaults) ->
             row.cells.filterIsInstance<LayoutKey>().flatMap { k ->
                 val a = k.attrs.over(row.defaults.over(defaults))
@@ -134,7 +135,7 @@ object KeyShortcutPages {
             is Text.Binding -> l.arg?.let {
                 when (l.name) {
                     in CAPITALS -> it.replace(";", "").uppercase()
-                    PUNCT -> CHINESE[it]?.takeIf { chinese } ?: it
+                    Text.PUNCT -> CHINESE[it]?.takeIf { chinese } ?: it
                     else -> it
                 }
             }
@@ -147,7 +148,6 @@ object KeyShortcutPages {
     private val CAPITALS = setOf("group", "case")
 
     // `{punct:,}` on 笔画's tab alone: its ， and 。 are keys of its own, a user layout's keep the label they had
-    private const val PUNCT = "punct"
     private val CHINESE = mapOf("," to "，", "." to "。", "?" to "？", "!" to "！")
 
     /** The tab it is shared with (the function keys' none). */

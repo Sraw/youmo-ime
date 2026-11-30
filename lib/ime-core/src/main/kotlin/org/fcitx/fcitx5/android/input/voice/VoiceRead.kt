@@ -18,16 +18,16 @@ class VoiceRead(sampleRate: Int, window: Int, private val gain: VoiceGain) {
     var samples = FloatArray(0)
         private set
 
-    /** What [speech] said of the last read: null without a detector, or once it failed. */
+    /** What [next]'s hears said of the last read: null without a detector, or once it failed. */
     var speech: Boolean? = null
         private set
 
-    /** What [odds] said of the last read. */
+    /** What [next]'s scores said of the last read. */
     var odds = 1f
         private set
 
-    /** [buffer]'s first [n] samples, a non-finite one made 0 in place; [speech] and [odds] get the same high-passed copy. */
-    fun next(buffer: FloatArray, n: Int, speech: (FloatArray) -> Boolean?, odds: (FloatArray) -> Float) {
+    /** [buffer]'s first [n] samples, a non-finite one made 0 in place; [hears] and [scores] get the same high-passed copy. */
+    fun next(buffer: FloatArray, n: Int, hears: (FloatArray) -> Boolean?, scores: (FloatArray) -> Float) {
         // a NaN from the HAL would stay in the gain's and the filter's state, and VoiceQuiet's levels, for the rest of the talk
         for (i in 0 until n) if (!buffer[i].isFinite()) buffer[i] = 0f
         samples = buffer.copyOf(n)
@@ -35,7 +35,7 @@ class VoiceRead(sampleRate: Int, window: Int, private val gain: VoiceGain) {
         // a short read in its own array: VoiceOdds takes the read's length by its size
         val heard = if (n == forSilero.size) forSilero else FloatArray(n)
         highPass.filter(samples, heard)
-        this.speech = speech(heard)
-        this.odds = odds(heard)
+        speech = hears(heard)
+        odds = scores(heard)
     }
 }

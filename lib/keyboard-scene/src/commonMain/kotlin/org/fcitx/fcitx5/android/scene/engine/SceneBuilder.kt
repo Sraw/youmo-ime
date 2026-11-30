@@ -135,7 +135,7 @@ class SceneBuilder(
             val k = keyed[i].second
             val cell = cells[i].cell
             val g = Faces.of(cell, styled[i].looks.getValue(styled[i].states), k.attrs.face ?: Face.Default, k.attrs.margin ?: true, env.flat && k.attrs.face != Face.Keep, env.density)
-            return fitted(content.of(k, cell, g.content, Looks(styled[i].parts.getValue(styled[i].states)), g, snap = false, short = short, states = styled[i].parts.values.map(::Looks)))
+            return fitted(content.of(k, cell, g.content, Looks(styled[i].parts.getValue(styled[i].states)), g, snap = false, short = short, states = styled[i].every))
         }
         var loose = phases.section("loose") {
             cells = Place.rows(rows, layout.columns, layout.onSplit, env, board, Problems(), snap = false).getOr { return Parsed.Failed(it) }
@@ -273,7 +273,10 @@ class SceneBuilder(
         val states: Set<KeyState>,
         val looks: Map<Set<KeyState>, KeyLook>,
         val parts: Map<Set<KeyState>, (Part) -> TextLook>,
-    )
+    ) {
+        // built once per cached style, not per key a scene places
+        val every: List<Looks> = parts.values.map(::Looks)
+    }
 
     // the cascade is shared by every scene of the theme; its cache is unbounded since styles and forms are a few fixed choices
     private data class StyledFor(
@@ -368,7 +371,7 @@ class SceneBuilder(
     private fun prepare(placed: Placed, key: ExpandedKey, styled: Styled, geometry: Map<Set<KeyState>, FaceGeometry>, warnings: Problems, short: Map<Int, Int> = emptyMap()): Prepared {
         val looksNow = Looks(styled.parts.getValue(styled.states))
         val g = geometry.getValue(styled.states)
-        val drawn = fitted(content.of(key, placed.cell, g.content, looksNow, g, short = short, states = styled.parts.values.map(::Looks)), warnings)
+        val drawn = fitted(content.of(key, placed.cell, g.content, looksNow, g, short = short, states = styled.every), warnings)
         return Prepared(placed, key, styled.states, styled.looks, styled.parts, geometry, drawn)
     }
 

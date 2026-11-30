@@ -440,9 +440,11 @@ def tbl63(d):
     first = word(d.cands()[0])
     d.press("0", after=0.8)
     d.expect_field("中、*0" + first + "0")
-    # a word not found: each character's first candidate goes in, the later strokes never dropped
-    stroke_keys(d, ["丨", "乛", "一", "丨", "分词", "一", "一", "一", "一"])
-    d.cands()
+    # a word not found: each character's first candidate goes in, the later strokes never dropped; a part led by 通配
+    # is never composed into a word, which 0 would put in whole
+    stroke_keys(d, ["丨", "乛", "一", "丨", "分词", "通配", "丿", "乛", "丨"])
+    split = d.cands()
+    check(split and len(word(split[0])) == 1, f"丨乛一丨'*丿乛丨 出了词，测不到逐字上屏：候选 {split[:6]}")
     d.press("0", after=0.8)
     field = d.field_text()
     check(field.startswith("中、*0" + first + "0中") and field.endswith("0") and len(field) == len("中、*0" + first + "0") + 3,
@@ -450,8 +452,27 @@ def tbl63(d):
     return f"候选 {cs[:4]}，框里「{field}」"
 
 
+def words_ready(d, timeout=10):
+    """笔画's words, built off the input thread each time 笔画 comes up (about 1 s on an emulator): a lookup before
+    lists characters alone and is not made again, so wait till 丨乛一'丨乛一 finds a word"""
+    end = time.time() + timeout
+    while True:
+        stroke_keys(d, ["丨", "乛", "一", "分词", "丨", "乛", "一"])
+        first = words(d.cands())[:1]
+        d.clear()
+        if first and len(first[0]) > 1:
+            return
+        if time.time() > end:
+            # no candidate at all is the text pack's strokes missing; characters alone are the words never built
+            if not first:
+                raise Blocked(f"{timeout} s 后 丨乛一'丨乛一 没有候选（文字包的笔画数据？）")
+            check(False, f"{timeout} s 后 丨乛一'丨乛一 仍只出单字：{first}")
+        time.sleep(1)
+
+
 @case("TBL-64", base="B0-笔画", mutates="learn")
 def tbl64(d):
+    words_ready(d)
     stroke_keys(d, ["丨", "乛", "一", "分词", "丨", "乛", "一"])
     cs = d.cands()
     d.shot("kb", "丨乛一 分词 丨乛一：第一个候选「中国」")
@@ -520,8 +541,10 @@ def tbl68(d):
     check(marks == [str(i) for i in range(1, 10)], f"3×3 的角标 {marks}")
     d.shot("kb", "笔画键盘：中间九个键角上是 1–9（和九键同一位置），丨 ， 。 另一角是复制、粘贴、撤销")
     two = keys["s"].c
+    # as d.held: what the popup shows, not the keys' own faces (kept here for the screenshot while held)
+    on_keys = {t for n in kb.walk() if n.clickable for t in n.texts()}
     d.touch(("down", *two), ("sleep", 0.9))
-    held = d.screen().texts(where="all")
+    held = [n.text for n in d.screen().nodes if n.text and not n.clickable and n.text not in on_keys]
     d.shot("kb", "长按 丨：弹出 A B C 2 a b c 和符号，和九键 2 一样")
     d.touch(("up", *two))
     time.sleep(0.5)
@@ -545,20 +568,33 @@ def tbl68(d):
     d.touch(("up", *zero))
     time.sleep(0.5)
     check(not popped, f"长按 0 弹出 {sorted(popped)}")
-    return f"角标 {''.join(marks)}，打字时上滑 丨 选第二个「{cs[1]}」，长按 0 不弹"
+    # sliding off: 一 short of a whole key still types 一, as the nine keys' T9-85; the 0 off its key types nothing
+    d.clear()
+    keys = {n.key: n for n in d.need_keyboard().walk() if n.clickable and n.key}
+    one = keys["h"]
+    d.swipe(one.c, (one.c[0] + int(0.55 * (one.b[2] - one.b[0])), one.c[1]), 150, after=0.6)
+    slid = d.preedit()
+    check(slid == "一", f"按住 一 往右滑到 丨 的左部松手，编码栏「{slid}」")
+    d.clear()
+    d.swipe(keys["0"].c, keys["period"].c, 150, after=0.6)
+    s = d.screen()
+    off, typed = d.preedit(s), d.field_text(s)
+    check(not off and typed == "", f"按住 0 往左滑到 。 上松手，编码栏「{off}」，框里「{typed}」")
+    return f"角标 {''.join(marks)}，打字时上滑 丨 选第二个「{cs[1]}」，长按 0 不弹，滑出 一 打出 一、滑出 0 不打字"
 
 
 @case("TBL-69", base="B0-笔画", mutates=True, visual=True)
 def tbl69(d):
     st = script("14-settings")
     tabs = st.slots_tabs(d)
-    check("笔画" in tabs and tabs.index("笔画") < tabs.index("功能键"), f"按键字符和快捷键的卡片 {tabs}")
+    check("笔画" in tabs and "功能键" in tabs and tabs.index("笔画") < tabs.index("功能键"), f"按键字符和快捷键的卡片 {tabs}")
     st.slots_tab(d, "笔画")
     # by prefix, as key_dialog: ， and 、 would be cut by a split at commas
     descs = [n.desc for n in d.screen().app() if n.clickable and n.desc]
     for label in ("一", "丨", "丿", "丶", "乛", "*", "、", "，", "。", "0"):
         check(any(t == label or t.startswith(label + ",") or t.startswith(label + "键") for t in descs), f"笔画卡片上没有 {label}：{descs}")
-    d.shot("full", "按键字符和快捷键的「笔画」卡片：一 丨 丿 / 丶 乛 * / 、 ， 。 0，键上的角标和九键一样")
+    d.shot("full", "按键字符和快捷键的「笔画」卡片：一 丨 丿 / 丶 乛 * / 、 ， 。 0，键上的角标和九键一样；"
+                   "、 ， 。 在 一 丨 丿 正下方，0 单占右边一列、不突出，标签页图片也这样排")
     st.key_dialog(d, "丨")
     texts = d.screen().texts(where="all")
     check(all(t in texts for t in ("A", "2")), f"丨 的对话框 {texts[:20]}")
@@ -568,6 +604,7 @@ def tbl69(d):
 
 @case("TBL-71", base="B0-笔画", mutates="learn", visual=True)
 def tbl71(d):
+    words_ready(d)
     stroke_keys(d, ["乛", "丶", "丨", "乛", "分词", "一", "分词", "乛", "丶", "丨", "乛"])
     cs = words(d.cands())
     d.shot("kb", "乛丶丨乛 分词 一 分词 乛丶丨乛：「能不能」第三，词典的「熊本熊」「观云台」在前")

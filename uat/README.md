@@ -227,7 +227,7 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 | `needs=` | 在哪跑 | 例子 |
 |---|---|---|
 | `voice:…` | 导入了语音包的 debug 包（默认就是；`--no-voice` 时、发布包上在别处跑：发布包没有片段麦克风） | 12 语音 |
-| `voicefun:…` | 导入了增强语音包的 debug 包（`uat.py run --voice-fun`）；这时基础语音包的 `voice:` 用例在别处跑，`voice,either:` 的两种包上都跑 | VO-60、VO-61、VO-64、VO-73–VO-76（either：VO-71、VO-72） |
+| `voicefun:…` | 导入了增强语音包的 debug 包（`uat.py run --voice-fun`）；这时基础语音包的 `voice:` 用例在别处跑，`voice,either:` 的两种包上都跑 | VO-60、VO-61、VO-64、VO-73–VO-76（either：VO-71、VO-72、VO-77） |
 | `novoice:…` | 没导入语音包的 debug 包（`uat.py run --no-voice`）；用例中途自己导入基础语音包看变化，最后在 `finally` 里用 `drop_voice` 删掉，下一条照样没有语音包；平常带语音包的一轮里在别处跑 | ST-250、VO-34 |
 | `release:…` | 发版时手动（要上一版正式包或两个版本的包） | PR-13、PR-14、PR-35、PR-36、PR-37、PR-38、TBL-43、WD-14v、QU-20、ST-82、ST-85、TB-76、PR-71、ST-226、ST-229 |
 | `release,scripted:…` | 发版时用发布包脚本跑（`UAT_BUILD=release` 时脚本照跑，平时不跑；要雾凇拼音，一条三四分钟） | WD-14d、WD-14h、TBL-12c |
@@ -236,7 +236,7 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 
 `skip:…`／`block:…` 只留给别的原因，记"跳过"／"阻塞"。
 
-现在共 1368 条（P0 164、P1 1033、P2 171）：模拟器上跑 300 条（其中 244 条在 JVM 上也断言，设备上留作冒烟或照跑），在别处跑 1068 条（JVM 920、发版时 24、真机或手工 90、语音 25、增强语音 7、没有语音包 2）。
+现在共 1369 条（P0 164、P1 1033、P2 172）：模拟器上跑 300 条（其中 244 条在 JVM 上也断言，设备上留作冒烟或照跑），在别处跑 1069 条（JVM 920、发版时 24、真机或手工 91、语音 25、增强语音 7、没有语音包 2）。
 
 （2026-11 从 redroid 搬到模拟器时 `needs=` 改了两处：原来的 `emu:` 去掉，实体键盘用例不再单独跑；`release,redroid:` 改名 `release,scripted:`，意思不变：发版时脚本跑。）
 

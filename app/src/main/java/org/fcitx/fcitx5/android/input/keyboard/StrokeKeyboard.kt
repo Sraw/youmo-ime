@@ -110,7 +110,8 @@ class StrokeKeyboard(
 
     override val keysIm: String get() = imeName
 
-    // its 3×3's defaults are the nine keys' of the same place, by the user's 按键字母
+    // its 3×3's defaults are the nine keys' of the same place, by the user's 按键字母; not a lazy, as T9Keyboard's:
+    // the scene may ask during BaseKeyboard's init, before this class's fields are assigned
     override val keysNineLetters: Map<Char, String> get() = nineLettersMade ?: nineLetters()
 
     private val nineLettersMade: Map<Char, String>? = nineLetters()

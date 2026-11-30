@@ -69,7 +69,7 @@ class OneCharTextCornerTest {
             .first { it.attrs.shortcut == "t9/1" }
         val cell = Box(0.0, 0.0, 120 * e.density, 60 * e.density)
         val looks = Looks { TextLook(emptyMap(), Fixtures.materialLight) }
-        val marks = Content(e, FakeMeasurer).of(key, cell, cell, looks).marks
+        val marks = Content(e, FakeMeasurer).of(key, cell, cell, looks, states = listOf(looks)).marks
         assertEquals(KeyMarkYield.DROP_SYMBOL, marks.single { it.way?.up == true }.drop)
         // else the down text is left out sooner than a first shortcut is
         assertEquals(KeyMarkYield.DROP_SHORTCUT, marks.single { it.way?.up == false }.drop)

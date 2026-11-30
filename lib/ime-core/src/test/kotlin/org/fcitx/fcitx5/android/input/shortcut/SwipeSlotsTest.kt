@@ -215,6 +215,7 @@ class SwipeSlotsTest {
     }
 
     @Test
+    @Uat("TBL-68")
     fun theCommaAndTheFullStopTypeACharacter() {
         assertEquals(true, SwipeSlots.typesAChar("full/a"))
         assertEquals(true, SwipeSlots.typesAChar("zy9/3"))
@@ -222,6 +223,11 @@ class SwipeSlotsTest {
         assertEquals(true, SwipeSlots.typesAChar("fn/period"))
         assertEquals(false, SwipeSlots.typesAChar("fn/space"))
         assertEquals(false, SwipeSlots.typesAChar("fn/backspace"))
+        // 笔画's keys as the nine keys' under them: its 3×3 types (分词 and 通配 too), its 0 not, as fn/zero
+        assertEquals(true, SwipeSlots.typesAChar("stroke/7"))
+        assertEquals(SwipeSlots.typesAChar("t9/7"), SwipeSlots.typesAChar("stroke/7"))
+        assertEquals(false, SwipeSlots.typesAChar("stroke/0"))
+        assertEquals(SwipeSlots.typesAChar("fn/zero"), SwipeSlots.typesAChar("stroke/0"))
     }
 
     // contract: the stored .look line, which 0.6.3 skips

@@ -5,8 +5,8 @@ X-ASR model of the same place so a clip that the recognizer cannot follow is not
 fault. A cough is filtered noise; `room` 3 s of pink noise at some -60 dBFS, `room-long` 10 s of it (VO-09:
 digital silence shows no gain), `noise-throat` a throat cleared (FSD50K, VO-09, VO-73). `<name>-q44` is the clip 44 dB down, speech said softly (VO-24),
 `<name>-q44-room` the same in a room noise of its own length (VO-32, VO-74, VO-75); `<name>-t15` its last 0.8 s of
-speech 15 dB down, a soft last word (VO-76); `<name>-car` the clip in a car's rumble 25 dB over it (DEMAND's TCAR,
-VO-77), `car-only` 8 s of that rumble alone at the same level. The room and car clips fade in and out
+speech 15 dB down, a soft last word (VO-76); `<name>-car` the clip in a car's rumble 25 dB over it, both levels over the whole padded clip
+(about 22 dB over the speech alone; DEMAND's TCAR, VO-77), `car-only` 8 s of that rumble alone at the same level. The room and car clips fade in and out
 over 50 ms. Out:
 dev/uat-out/voice-clips/<name>.wav, 16 kHz mono, and beside each spoken one <name>.json, where its
 speech starts and ends (`speech_start_s`, `speech_end_s`, as voice-eval's tailquiet/tq.py finds the
@@ -30,7 +30,7 @@ RATE = 16000
 VOICE = 50   # one of Kokoro v1.1-zh's Chinese voices (3 to 102)
 QUIET = {"zouba": 44, "nihao": 44}   # name: dB down, as <name>-q<dB> (tailquiet's cu2: the old flow hears nothing)
 TAIL = {"jintian": 15}   # name: dB down of the speech's last 0.8 s, as <name>-t<dB> (noise-eval's tailsoft set)
-CAR = {"zouba": -25}   # name: speech over the rumble (dB), as <name>-car (noise-eval's tcar-25)
+CAR = {"zouba": -25}   # name: the padded clip over the rumble (dB), as <name>-car (noise-eval's tcar-25)
 
 PHRASES = {   # name: (what Kokoro is given, what X-ASR alone should hear, None: not checked)
     "jintian": ("今天天气很好", "今天天气很好"),
@@ -157,7 +157,8 @@ def tcar():
 
 
 def in_car(s, snr, cabin, off=RATE * 120):
-    """[s] in the cabin's rumble at [snr] dB over the clip (noise-eval's sets_run.py mix), kept under full scale;
+    """[s] in the cabin's rumble at [snr] dB over the clip (noise-eval's sets_run.py mix), kept under full scale; the
+    clip's level is its whole, silence padded around the speech included, so over the speech alone the rumble is some 3 dB less (about 22);
     and 8 s of the rumble alone at the same level"""
     nz = cabin[off:off + len(s)]
     scale = np.sqrt(np.mean(s.astype(np.float64) ** 2) / np.mean(nz.astype(np.float64) ** 2) / 10 ** (snr / 10))

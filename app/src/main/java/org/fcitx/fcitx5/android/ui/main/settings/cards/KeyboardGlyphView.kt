@@ -21,7 +21,7 @@ class KeyboardGlyphView(
     ctx: Context,
     private val rows: List<Int>,
     private val bars: Boolean = false,
-    internal val places: List<List<ClosedFloatingPointRange<Float>>?>? = null,
+    private val places: List<List<ClosedFloatingPointRange<Float>>?>? = null,
 ) : View(ctx) {
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ctx.styledColor(MaterialR.attr.colorOutline) }

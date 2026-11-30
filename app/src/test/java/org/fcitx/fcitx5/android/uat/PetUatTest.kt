@@ -340,21 +340,9 @@ class PetUatTest {
 
     @Test
     @Uat("MN-41")
-    fun theBarsEndPetTakesTheGesturesSet() {
-        setTap(KeyCommand.SelectAll)
+    fun theBarsEndPetTakesATouchOnlyWithAGestureSet() {
         start(halfDrawn("bar-end"))
         h.field.setText("hello")
-        h.after(1_000)
-        h.touch(pet()!!, body(), body().copy(ms = 60))
-        h.after(500)
-        assertTrue("selected all", selectedAll())
-        assertEquals(Name.TAP, state)
-    }
-
-    @Test
-    @Uat("MN-41")
-    fun theBarsEndPetWithNoGestureSetLeavesTheTouchToTheBar() {
-        start(halfDrawn("bar-end"))
         h.after(1_000)
         val pet = pet()!!
         // in its own unscaled pixels, as the event reaches it
@@ -367,6 +355,12 @@ class PetUatTest {
         assertTrue("set: taken", downTaken(pet, at))
         send(pet, event(SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, 0 to at))
         assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, pet.importantForAccessibility)
+        h.field.setSelection(5)
+        h.after(1_000)
+        h.touch(pet, body(), body().copy(ms = 60))
+        h.after(500)
+        assertTrue("tapped: selected all", selectedAll())
+        assertEquals(Name.TAP, state)
     }
 
     private fun downTaken(v: View, at: Touch): Boolean {
@@ -393,10 +387,16 @@ class PetUatTest {
             h.field.setSelection(5)
             h.after(1_000)
             assertTrue("the keys write", KeyboardHarness.find<TextKeyboard>(h.keyboard)!!.writes)
+            assertEquals("nothing to a screen reader", View.IMPORTANT_FOR_ACCESSIBILITY_NO, pet()!!.importantForAccessibility)
             h.touch(pet()!!, body(), body().copy(ms = 60))
             h.after(500)
             assertFalse("no tap", selectedAll())
             assertNotEquals(Name.TAP, state)
+            // handwriting turned off with the keyboard up: told to a screen reader at once
+            prefs.set(AppPrefs.getInstance().internal.handwritingOpen, false)
+            h.idle()
+            assertFalse("the keys write no more", KeyboardHarness.find<TextKeyboard>(h.keyboard)!!.writes)
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, pet()!!.importantForAccessibility)
         } finally {
             shared.reader = reader
         }
@@ -466,7 +466,7 @@ class PetUatTest {
         assertNotEquals(Name.TAP, state)
     }
 
-    // a tap waits to be sure it is no double tap: a window or a theme taking over meanwhile drops it
+    // a tap waits to be sure it is no double tap: a theme taking over meanwhile drops it
     @Test
     @Uat("MN-41")
     fun aTapWaitingForASecondIsDroppedWithTheKeysItWasMadeOn() {
@@ -485,7 +485,60 @@ class PetUatTest {
         ThemeManager.setNormalModeTheme(halfDrawn("keyboard"))
         h.after(1_000)
         assertFalse("the theme changed meanwhile: nothing", selectedAll())
+    }
 
+    // a key or another finger while a tap waits out the double tap: no second tap is coming, the tap runs before what they do
+    @Test
+    @Uat("MN-41")
+    fun aTapWaitingForASecondRunsBeforeTheKeyTypedMeanwhile() {
+        set(Gesture.TAP to KeyCommand.SelectAll, Gesture.DOUBLE to KeyCommand.FieldStart)
+        start(halfDrawn("keyboard"))
+        h.field.setText("hello")
+        h.field.setSelection(5)
+        h.after(1_000)
+        h.touch(pet()!!, body(), body().copy(ms = 60))
+        assertFalse("waiting for a second tap", selectedAll())
+        val before = h.api.calls.size
+        h.tap(h.key("q"))
+        assertTrue("the tap ran first", selectedAll())
+        assertTrue("then the key", h.api.calls.drop(before).any { it.startsWith("sendKey") })
+        h.field.setSelection(5)
+        h.after(1_000)
+        assertFalse("and not again as the wait ends", selectedAll())
+
+        // a finger on the bar, typing nothing: the same
+        h.field.setSelection(5)
+        h.after(1_000)
+        h.touch(pet()!!, body(), body().copy(ms = 60))
+        val bar = h.bar
+        val middle = Touch(bar.width / 2f, bar.height / 2f)
+        val finger = h.finger(bar, middle)
+        assertTrue("a finger down elsewhere: the tap ran", selectedAll())
+        finger.up(middle)
+        h.after(1_000)
+
+        // a second tap on the pet is no other finger: the double tap's
+        set(Gesture.TAP to KeyCommand.FieldStart, Gesture.DOUBLE to KeyCommand.SelectAll)
+        h.field.setSelection(5)
+        h.after(1_000)
+        h.touch(pet()!!, body(), body().copy(ms = 60))
+        h.after(60)
+        h.touch(pet()!!, body(), body().copy(ms = 60))
+        h.after(1_000)
+        assertTrue("double tapped", selectedAll())
+
+        // the tap's command goes to the engine ahead of the key's: 快捷输入's call before the letter's
+        set(Gesture.TAP to KeyCommand.QuickInput, Gesture.DOUBLE to KeyCommand.FieldStart)
+        h.touch(pet()!!, body(), body().copy(ms = 60))
+        val sent = h.api.calls.size
+        h.tap(h.key("q"))
+        val calls = h.api.calls.drop(sent)
+        val quick = calls.indexOf("triggerQuickPhrase()")
+        assertTrue(calls.toString(), quick >= 0 && quick < calls.indexOfFirst { it.startsWith("sendKey") })
+        h.after(1_000)
+
+        // a finger on a bar button that opens a panel: the tap runs as it goes down, then the panel opens
+        set(Gesture.TAP to KeyCommand.SelectAll, Gesture.DOUBLE to KeyCommand.FieldStart)
         val expand = h.service.getString(R.string.expand_toolbar)
         KeyboardHarness.all(h.inputView).firstOrNull { h.shown(it) && it.contentDescription == expand }?.let(h::tap)
         h.after(1_000)
@@ -493,9 +546,12 @@ class PetUatTest {
         h.field.setSelection(5)
         h.after(1_000)
         h.touch(pet()!!, body(), body().copy(ms = 60))
-        h.tap(clipboard)
+        val onClipboard = Touch(clipboard.width / 2f, clipboard.height / 2f)
+        val f = h.finger(clipboard, onClipboard)
+        assertTrue("a finger down on the clipboard button: the tap ran", selectedAll())
+        f.up(onClipboard)
         h.after(1_000)
-        assertFalse("the clipboard opened meanwhile: nothing", selectedAll())
+        h.waitFor("the clipboard opened") { KeyboardHarness.all(h.inputView).any { h.shown(it) && it.contentDescription == h.service.getString(R.string.clipboard_search) } }
     }
 
     private fun event(down: Long, action: Int, vararg at: Pair<Int, Touch>): MotionEvent = MotionEvent.obtain(

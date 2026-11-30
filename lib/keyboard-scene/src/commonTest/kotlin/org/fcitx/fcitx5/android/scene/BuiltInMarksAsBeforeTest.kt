@@ -10,8 +10,8 @@ import kotlin.test.assertTrue
 
 /**
  * With no mark of the user's, every board in every form draws its built-in marks as committed, for every place
- * the two ways' marks may be put: what gives way to a user's mark only ever moves for one. The hashes were recorded
- * at e2f6137d4, before marks gave way to the user's, and anew at 3121803df, icons measured by their paths; record anew (-Psnapshots.record=true, with the snapshots) only
+ * the two ways' marks may be put: what gives way to a user's mark only ever moves for one. The data file's header names
+ * the commit the hashes were recorded at; record anew (-Psnapshots.record=true, with the snapshots) only
  * for a change reviewed as meant, its reason in the commit, else this stops proving the built-in marks unchanged.
  */
 class BuiltInMarksAsBeforeTest {

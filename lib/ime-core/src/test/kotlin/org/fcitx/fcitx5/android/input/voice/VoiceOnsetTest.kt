@@ -30,6 +30,16 @@ class VoiceOnsetTest {
     }
 
     @Test
+    fun aNonFiniteSampleIsNotTheOnset() {
+        val onset = VoiceOnset()
+        assertFalse(onset.window(FloatArray(512) { Float.NaN }))
+        assertFalse(onset.window(FloatArray(512).also { it[7] = Float.POSITIVE_INFINITY }))
+        assertNull(onset.before)
+        assertTrue(onset.window(FloatArray(512).also { it[0] = Float.NaN; it[5] = 0.01f }))
+        assertEquals(1029L, onset.before)
+    }
+
+    @Test
     @Uat("VO-27")
     fun twoSecondsOfZeroesIsASilentMicrophoneToldOnce() {
         val onset = VoiceOnset(silentAfter = 1024)

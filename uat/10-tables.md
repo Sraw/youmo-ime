@@ -348,9 +348,9 @@
 
 ### TBL-63 [P0] 笔画打单字；空闲时 、 和 * 打出自己，打字时是分词和通配；0 结束输入再打 0
 - **前提**：B0-笔画。空框。
-- **操作**：看键盘；点 丨 乛 一 丨，看候选和键盘；点空格。再点 `、` 和 `*`。再点 一 丨，点 重输。点 0；再点 丨 乛 一 丨，点 0；再点 丨 乛 一 丨 分词 一 一 一 一，点 0。
-- **预期**：空闲时第 3 行左边的键是「、」、第 2 行右边是「*」；点了 丨 以后这两个键变成「分词」「通配」。丨乛一丨 后第一个候选是「中」，空格上屏「中」；空闲时 、 和 * 打出「、」「*」，框里「中、*」。重输清掉打的笔画，候选消失，框里不变。空闲时 0 打出「0」；打着笔画时点 0，先上屏第一个候选再打「0」（框里「中、*0中0」），不当笔画、不选第 10 个候选；打词没出词时每个字都上屏第一个候选再打「0」（「中」后面还有 一一一一 的第一个候选，不只「中0」）。
-- **JVM**：`StrokeInputUatTest.aCharacterByItsStrokesAndTheTwoKeysIdleTypeThemselves`（:lib:ime-eval:uatTest，真数据）+ app `StrokeKeyboardTest`（键码、两种键面、截图；`zeroIsStrokesOwnCode` 空闲、打字时都把 0 当笔画自己的键码发给引擎）；设备上留作冒烟（看键盘）。
+- **操作**：看键盘；点 丨 乛 一 丨，看候选和键盘；点空格。再点 `、` 和 `*`。再点 一 丨，点 重输。点 0；再点 丨 乛 一 丨，点 0；再点 丨 乛 一 丨 分词 通配 丿 乛 丨，看候选，点 0。
+- **预期**：空闲时第 3 行左边的键是「、」、第 2 行右边是「*」；点了 丨 以后这两个键变成「分词」「通配」。丨乛一丨 后第一个候选是「中」，空格上屏「中」；空闲时 、 和 * 打出「、」「*」，框里「中、*」。重输清掉打的笔画，候选消失，框里不变。空闲时 0 打出「0」；打着笔画时点 0，先上屏第一个候选再打「0」（框里「中、*0中0」），不当笔画、不选第 10 个候选；打词没出词时（后一段以通配开头，句子模型不拼词，第一个候选是单字「中」）每个字都上屏第一个候选再打「0」（「中」后面还有 *丿乛丨 的第一个候选（顾），不只「中0」；*一一一、*乛乛乛 会出 中建、螺丝 这些词）。
+- **JVM**：`StrokeInputUatTest.aCharacterByItsStrokesAndTheTwoKeysIdleTypeThemselves`（:lib:ime-eval:uatTest，真数据）+ app `StrokeKeyboardTest`（键码、两种键面、截图；`zeroIsStrokesOwnCode` 空闲、打字时都把 0 当笔画自己的键码发给引擎）+ ime-core `EnginesStrokeInputTest.theScreensZeroEndsTheInputEachPartsFirstGoingInBeforeIt`（verify 跑：空闲 0、两段各上屏首选再 0、只有笔画认这个码）；设备上留作冒烟（看键盘）。
 
 ### TBL-64 [P1] 分词打词：每个字打头几笔
 - **前提**：B0-笔画。空框。
@@ -378,19 +378,19 @@
 
 ### TBL-68 [P1] 笔画中间九个键的长按、上滑、角标和九键同一位置的键一样；打字时上滑选候选
 - **前提**：B0-笔画。空框。
-- **操作**：看键盘；长按 丨 看弹出，松开；上滑 丨。再点 丨 乛 一 丨，记下第二个候选，上滑 丨。最后长按右列的 0。
-- **预期**：一 丨 丿 / 丶 乛 * / 、 ， 。 角上依次是 1–9，丨 ， 。 另一角是复制、粘贴、撤销的图标（九键 2、8、9 的下滑）；长按 丨 弹出 A B C 2 a b c 和九键 2 的符号；空闲时上滑 丨 打出「2」；打着笔画时上滑 丨 上屏第二个候选（不打「2」）。长按里选的字母原样上屏（选 h 是 h，不是横）。0 没有角标，长按什么都不弹（和九键的 0 一样）。
-- **JVM**：ime-core `KeyResolverTest.strokesKeysAreTheNineKeysOfTheirPlacesAsBuiltInAndTheirOwn`（默认列表、角标、下滑和九键同一位置相同，改九键不影响笔画）+ app `StrokeKeyboardTest.theThreeByThreeHoldsAndSwipesAsTheNineKeysOfItsPlaces`（角标 1–9、长按字母原样上屏、打字时上滑/长按数字是小键盘数字）、`StrokeKeyboardTest.aHeldStarOrQuoteWhileTypingIsTheWildcardOrSeparator`（打着笔画时长按选的 `*`、`'` 是通配、分词）；设备上照跑。
+- **操作**：看键盘；长按 丨 看弹出，松开；上滑 丨。再点 丨 乛 一 丨，记下第二个候选，上滑 丨。最后长按右列的 0。按住 一 往右滑到 丨 的左部松手（不到一个键远）；按住右列的 0 往左滑到 。 上松手。
+- **预期**：一 丨 丿 / 丶 乛 * / 、 ， 。 角上依次是 1–9，丨 ， 。 另一角是复制、粘贴、撤销的图标（九键 2、8、9 的下滑）；长按 丨 弹出 A B C 2 a b c 和九键 2 的符号；空闲时上滑 丨 打出「2」；打着笔画时上滑 丨 上屏第二个候选（不打「2」）。长按里选的字母原样上屏（选 h 是 h，不是横）。0 没有角标，长按什么都不弹（和九键的 0 一样）。滑出不到一个键远的 一 照样打出 一（和九键 T9-85 一样，分词、通配也是）；0 滑出键就取消，什么也不打（和九键的 0 一样）。
+- **JVM**：ime-core `KeyResolverTest.strokesKeysAreTheNineKeysOfTheirPlacesAsBuiltInAndTheirOwn`（默认列表、角标、下滑和九键同一位置相同，改九键不影响笔画）+ app `StrokeKeyboardTest.theThreeByThreeHoldsAndSwipesAsTheNineKeysOfItsPlaces`（角标 1–9、长按字母原样上屏、打字时上滑/长按数字是小键盘数字）、`StrokeKeyboardTest.aHeldStarOrQuoteWhileTypingIsTheWildcardOrSeparator`（打着笔画时长按选的 `*`、`'` 是通配、分词）、ime-core `SwipeSlotsTest.theCommaAndTheFullStopTypeACharacter`（笔画 3×3 同九键 1–9、笔画 0 同九键 0）；设备上照跑。
 
 ### TBL-69 [P1] 笔画的键有自己的设置卡片，只在添加了笔画时出现
 - **前提**：B0-笔画。
 - **操作**：设置 → 按键 → 按键字符和快捷键，看顶上的卡片；点 **笔画**，点 丨。然后在 **输入法** 里去掉笔画，再看卡片；在设置搜索里搜「笔画」。
-- **预期**：添加了笔画时 **功能键** 前面有 **笔画** 卡片，画着 一 丨 丿 / 丶 乛 * / 、 ， 。 和右列的 0；丨 的对话框列表是 A B C 2 a b c…（和九键 2 一样）。在这里改不影响九键，改九键也不影响这里。去掉笔画后卡片不见；搜索「笔画」能找到这张卡片，没添加时结果写「未添加」。
+- **预期**：添加了笔画时 **功能键** 前面有 **笔画** 卡片，画着 一 丨 丿 / 丶 乛 * / 、 ， 。 和右列的 0：卡片和标签页的小图都按键盘上的列排，、 ， 。 在 一 丨 丿 正下方，0 单占右边一列，这一行不比上两行宽出去（不是各行居中）；丨 的对话框列表是 A B C 2 a b c…（和九键 2 一样）。在这里改不影响九键，改九键也不影响这里。去掉笔画后卡片不见；搜索「笔画」能找到这张卡片，没添加时结果写「未添加」。
 - **JVM**：ime-core `KeyShortcutPagesTest.strokesTabIsItsThreeByThreeAsTheKeyboardShowsIt` + app `PopupOverridesLayoutTabTest.strokeHasATabOfItsOwnKeysWhileItIsAdded`（只在添加时有卡片、列表和九键同、改的是 `stroke/n`）、`SettingsIndexTest.strokesKeysTabIsFoundAndSaidNotAddedWhileItIsNot`、`SettingsPagesTest.strokesTabIsRevealedOnceStrokeIsAdded`（添加后搜索能翻到这张卡片）；设备上照跑（卡片和对话框）。
 
 ### TBL-70 [P1] 升级时九键 1～9 和 0 改过的设置复制给笔画一次
 - **前提**：0.6.3 里改过九键几个键的长按或上下滑（比如关掉 2 的长按、给 0 设上滑），升级到 0.7.0。
-- **操作**：打开笔画键盘长按对应的键；到 **按键字符和快捷键 → 笔画** 看这几个键。再改九键的 2，回来看笔画的 丨。恢复一个改过笔画设置的旧备份。
+- **操作**：打开笔画键盘长按对应的键；到 **按键字符和快捷键 → 笔画** 看这几个键。再改九键的 2，回来看笔画的 丨。恢复一个改过九键设置（还没有笔画设置）的旧备份。
 - **预期**：笔画上对应位置的键和九键改过的一样；笔画上已经改过的键不被盖掉；之后改九键不再影响笔画（只复制一次，重启也不再复制）。恢复的旧备份（还没有笔画自己的设置）同样复制一次，新备份里笔画的设置照原样。
 - **JVM**：ime-core `RenamedKeysTest.strokesKeysTakeTheNineKeysSettingsOnce`（复制、不盖已改的、标记、只一次、新装也标记）、`RenamedKeysTest.strokesZeroTakesTheNineKeysZeroOnceEvenAfterThe3x3`（0 另有标记：已有 3×3 标记的 0.7.0 测试版也复制一次 0，3×3 不再动）+ app `KeyListsUpgradeTest.aBackupCopiesTheNineKeysToStrokesOnceOrKeepsStrokesOwn`（备份恢复后复制一次，新备份照原样；只有 3×3 标记的复制 0）；设备上不跑（要旧版本的数据）。
 
@@ -398,4 +398,4 @@
 - **前提**：B0-笔画。空框。
 - **操作**：点 乛 丶 丨 乛，点 分词，点 一，点 分词，再点 乛 丶 丨 乛，看第一页；往后翻到单字，点「能」，看编码栏和候选，点「不能」。重输后再点 丨 乛 一，分词，一，分词，丨 乛 一。
 - **预期**：「能不能」排第三（在词典里的词「熊本熊」「观云台」后面）；这些词后面是单字「能」等，点了上屏「能」，编码栏剩下「一'乛丶丨乛」，候选第一页有「不能」，点了框里是「能不能」。丨乛一'一'丨乛一 第一个候选是「是不是」。
-- **JVM**：`StrokeInputUatTest.aWordTheDictionaryHasNotWholeIsComposedAndTheFirstCharacterFollowsTheWords`、`StrokeInputUatTest.aWordTheModelMostlySplitsStillLeadsItsStrokes`（:lib:ime-eval:uatTest，真数据）+ ime-core `StrokeSessionTest`（拼出的词在词典的词后面、单字在最后、选单字留下其余笔画）、`StrokeIndexTest`（词按给的分数排、每个词只算一次）；设备上跑（打、看第一页、点单字接着打）。
+- **JVM**：`StrokeInputUatTest.aWordTheDictionaryHasNotWholeIsComposedAndTheFirstCharacterFollowsTheWords`、`StrokeInputUatTest.aWordTheModelMostlySplitsStillLeadsItsStrokes`（:lib:ime-eval:uatTest，真数据）+ ime-core `StrokeSessionTest`（拼出的词在词典的词后面、单字在最后、选单字留下其余笔画）、`StrokeIndexTest`（词按给的分数排、每个词只算一次；整词与拆分取大：模型多半拆开的词按拆分分排前，模型外的词保持 `<unk>` 整词分）；设备上跑（打、看第一页、点单字接着打）。

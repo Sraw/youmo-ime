@@ -60,9 +60,16 @@ THEME_ZIP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
                          "from-app.theme")
 
 
+def picked_file(name, text):
+    """the file picker's [text] is [name] (with or without its extension) or the picker's "<name> (n)" copy, not a longer name"""
+    stem, ext = os.path.splitext(name) if re.search(r"\.\w+$", name) else (name, "")
+    return re.fullmatch(rf"{re.escape(stem)}( \(\d+\))?" + (re.escape(ext) if ext else r"(\.\w+)?"), text) is not None
+
+
 def push_download(d, local_path, name):
     """[local_path] into 下载 as <name>.theme (older copies of it gone), scanned so the file picker lists it"""
-    d.sh(f"rm -f /sdcard/Download/{name}*.theme")
+    # its own name and the picker's "<name> (n)" copies only: a prefix glob took the hand pets (uat-pet-*) with uat-pet
+    d.sh(f"rm -f '/sdcard/Download/{name}.theme' '/sdcard/Download/{name} ('*').theme'")
     d.adb("push", local_path, f"/sdcard/Download/{name}.theme")
     d.sh(f"touch /sdcard/Download/{name}.theme")
     d.sh(f"am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/{name}.theme")
@@ -115,11 +122,11 @@ def import_theme(d, name, confirm=True):
     if s.find(text="导入主题文件"):
         d.tap(s.find(text="导入主题文件").c, 3.0)
         s = d.screen()
-    n = next((k for k in s.app() if k.text and k.text.startswith(name)), None)
+    n = next((k for k in s.app() if k.text and picked_file(name, k.text)), None)
     if not n and s.find(text="下载"):
         d.tap(s.find(text="下载").c, 2.0)
         s = d.screen()
-        n = next((k for k in s.app() if k.text and k.text.startswith(name)), None)
+        n = next((k for k in s.app() if k.text and picked_file(name, k.text)), None)
     if not n:
         raise Blocked(f"文件选择里没有 {name}：{s.texts()[:8]}")
     d.tap(n.c, 3.0)

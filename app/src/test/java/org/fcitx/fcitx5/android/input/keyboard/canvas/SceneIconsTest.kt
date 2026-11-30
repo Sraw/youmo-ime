@@ -30,7 +30,7 @@ class SceneIconsTest {
 
     @Test
     fun eachIconsInkIsItsDrawablesPaths() {
-        // the engine keeps marks off an icon's paths: its drawable's paths' bounds, curves at their extremes, out to a hundredth
+        // contract: Icons.INK is each drawable's paths' bounds (curves at their extremes, out to a hundredth), what the engine keeps marks off
         val found = SceneIcons.names.sorted().associateWith { name ->
             val id = SceneIcons.of(name)!!
             val file = R.drawable::class.java.fields.first { it.getInt(null) == id }.name

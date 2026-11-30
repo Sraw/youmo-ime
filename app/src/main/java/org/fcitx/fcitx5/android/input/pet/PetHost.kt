@@ -92,7 +92,7 @@ class PetHost private constructor(
     private var lastKeyMs = Long.MIN_VALUE / 2
     private var running = false
     // the finger on it: another landing on it, or one going down or up anywhere else, is not the pet's
-    private var downId = NO_POINTER
+    private var downId = MotionEvent.INVALID_POINTER_ID
     private var keyboard: KeyboardWindow? = null
     // a ManagedPreference holds its listeners weakly
     private val onActions = ManagedPreference.OnChangeListener<String> { _, _ -> accessibility() }
@@ -159,7 +159,10 @@ class PetHost private constructor(
     }
 
     fun onKey(action: KeyAction) {
-        if (!running) lastKeyMs = SystemClock.uptimeMillis()
+        if (!running) {
+            tapNow()
+            lastKeyMs = SystemClock.uptimeMillis()
+        }
         PetTriggers.of(action)?.let(view::on)
     }
 
@@ -267,10 +270,20 @@ class PetHost private constructor(
 
     private val at = IntArray(2)
 
-    /** Counted before the input view hands [ev] on. */
-    fun fingersAfter(ev: MotionEvent) {
+    /**
+     * The input view's [dispatch] of [ev]: fingers counted before the pet gets its part of the touch, told after, so a
+     * finger it did not take keeps it off the next one.
+     */
+    fun around(ev: MotionEvent, dispatch: (MotionEvent) -> Boolean): Boolean {
+        fingersAfter(ev)
+        val handled = dispatch(ev)
+        handedOn(ev)
+        return handled
+    }
+
+    private fun fingersAfter(ev: MotionEvent) {
         // a touch it took that never ended (the window hidden under it) is not this one
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN) downId = NO_POINTER
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) downId = MotionEvent.INVALID_POINTER_ID
         fingers = when (ev.actionMasked) {
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> 0
             MotionEvent.ACTION_POINTER_UP -> ev.pointerCount - 1
@@ -279,17 +292,18 @@ class PetHost private constructor(
     }
 
     /** After the input view handed [ev] on: a finger going down or up that the pet did not take keeps it off the next touch soon after, as a key does. */
-    fun handedOn(ev: MotionEvent) {
+    private fun handedOn(ev: MotionEvent) {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val id = ev.getPointerId(ev.actionIndex)
                 if (id != downId) {
+                    if (ev.actionMasked == MotionEvent.ACTION_DOWN || ev.actionMasked == MotionEvent.ACTION_POINTER_DOWN) tapNow()
                     lastKeyMs = SystemClock.uptimeMillis()
                 } else if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_POINTER_UP) {
-                    downId = NO_POINTER
+                    downId = MotionEvent.INVALID_POINTER_ID
                 }
             }
-            MotionEvent.ACTION_CANCEL -> downId = NO_POINTER
+            MotionEvent.ACTION_CANCEL -> downId = MotionEvent.INVALID_POINTER_ID
         }
     }
 
@@ -353,7 +367,7 @@ class PetHost private constructor(
         val now = SystemClock.uptimeMillis()
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                if (!takes() || !hits(e.x, e.y)) return false
+                if (!hits(e.x, e.y) || !takes()) return false
                 downLeft = boxInWindow.left
                 downTop = boxInWindow.top
                 downX = e.rawX
@@ -391,7 +405,8 @@ class PetHost private constructor(
     }
 
     // standing above it is the user's to drag, gestures set or not; at a corner or the bar's end it covers keys or the bar,
-    // so it takes nothing till a gesture is set, nor while the keys take handwriting, whose strokes start anywhere
+    // so it takes nothing till a gesture is set, nor while the keys take handwriting: strokes start anywhere on them, and the
+    // bar's end keeps the one rule users are told for both places
     private fun takes(): Boolean = when {
         faded -> false
         placed is Above -> true
@@ -417,6 +432,12 @@ class PetHost private constructor(
             PetTouchGate.Act.WAIT -> view.postDelayed(single, ViewConfiguration.getDoubleTapTimeout().toLong())
             PetTouchGate.Act.NONE, PetTouchGate.Act.DROP -> Unit
         }
+    }
+
+    // a key or a finger the pet did not take means no second tap is coming: the waiting one runs before what they do
+    private fun tapNow() {
+        view.removeCallbacks(single)
+        gesture(gate.timeout(SystemClock.uptimeMillis() + ViewConfiguration.getDoubleTapTimeout()))
     }
 
     // a finger's and a screen reader's alike
@@ -493,7 +514,7 @@ class PetHost private constructor(
     private fun accessibility() {
         val standing = placed as? Above
         // a screen reader's double tap on it, wherever its centre is drawn: what a tap does, not a touch on the app or key under it
-        PetAccessibility.set(view, takes(), standing != null, actions(), ::runCommand, ::moved) { perform(Gesture.TAP) }
+        PetAccessibility.set(view, shown = takes(), moves = standing != null, actions = actions(), run = ::runCommand, move = ::moved) { perform(Gesture.TAP) }
         if (standing != null) PetAccessibility.say(view, spot ?: PetPlacement.spotOf(keysBox, roomTop, view.sizePx, standing, sinkMax), edge = false)
     }
 
@@ -571,7 +592,6 @@ class PetHost private constructor(
         private const val GAP_DP = 4.0
         private const val SNAP_DP = 12.0
         private const val CELL_DP = 4.0
-        private const val NO_POINTER = -1
 
         /** Whether [theme] has a pet, wherever it is: each takes the gestures. */
         fun has(theme: Theme?): Boolean = (theme as? Theme.Pack)?.drawn?.pet != null

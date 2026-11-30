@@ -53,10 +53,12 @@ class FunCutterTest {
         assertNull(cutter.open)
         feed(1, 0.29f)
         assertEquals(20 * w - 8000, cutter.open!!.from)
-        // and the segment goes on through the band, 0.2 itself included, its pause beginning under it
+        // and the segment goes on through the band, its floor itself included, its pause beginning just under it
+        val floor = FunConfig().holdThreshold
         feed(4, 0.25f)
-        feed(1, 0.2f)
-        feed(18, 0.1f)
+        feed(1, floor)
+        feed(1, Math.nextDown(floor))
+        feed(17, 0.1f)
         assertTrue(parts.isEmpty())
         feed(1, 0.1f)
         assertEquals((20 + 8 + 5) * w + 4800, parts.single().to)
@@ -92,8 +94,7 @@ class FunCutterTest {
         silence(30) // 0.96 s
         speech(50)
         assertEquals(1, cutter.blocks.size)
-        // the lead does not reach back into the segment before
-        assertEquals(maxOf(80 * w - 8000, 50 * w + 4800), cutter.open!!.from)
+        assertEquals(80 * w - 8000, cutter.open!!.from)
         silence(37)
         assertTrue(ended.isEmpty())
         silence(1)
@@ -101,6 +102,27 @@ class FunCutterTest {
         speech(50)
         assertEquals(2, cutter.blocks.size)
         assertEquals(2, ended.single().parts.size)
+    }
+
+    @Test
+    fun `the lead stops where the segment before ended, in a block and across its 20 s split`() {
+        speech(50)
+        silence(20) // 0.64 s: the lead would reach 50 * w + 2240
+        speech(8)
+        assertEquals(50 * w + 4800, cutter.open!!.from)
+
+        val blocks = ArrayList<FunBlock>()
+        val split = FunCutter(FunConfig(), {}, { blocks += it })
+        fun odds(windows: Int, prob: Float) = repeat(windows) { split.window(w.toInt(), prob) }
+        odds(220, 0.9f)
+        odds(25, 0.05f)
+        odds(210, 0.9f)
+        odds(20, 0.05f)
+        odds(151, 0.9f) // 626 windows: past 20 s
+        val first = blocks.single()
+        assertEquals(455 * w + 4800, first.to)
+        assertEquals(first.to, split.blocks[1].from)
+        assertEquals(first.to, split.open!!.from)
     }
 
     @Test

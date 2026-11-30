@@ -68,11 +68,13 @@ class KeyMarksEverywhereUatTest {
 
     // a later test reads it
     private val schemeWas = EngineState.shuangpinScheme
+    private val syllablesWas = EngineState.syllablesState.value
 
     @After
     fun close() {
         EngineState.tableKeyboardState.value = null
         EngineState.shuangpinScheme = schemeWas
+        EngineState.syllablesState.value = syllablesWas
     }
 
     private fun entry(im: String, name: String) = InputMethodEntry(im, name, "", name.take(1), "zh_CN")
@@ -87,6 +89,8 @@ class KeyMarksEverywhereUatTest {
         val table: TableKeyboard? = null,
         val symbols: Boolean = false,
         val scheme: ShuangpinScheme? = null,
+        // 笔画 typing: its 、 and * become 分词 and 通配, another face for the marks
+        val typing: Boolean = false,
     )
 
     private val boards = listOf(
@@ -101,6 +105,8 @@ class KeyMarksEverywhereUatTest {
         Board("英文九键", KeyboardHarness.ENGLISH, ImKeyboards.Chosen(english = ImKeyboard.NINE_KEYS)),
         Board("大千", keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.ZHUYIN_FULL)),
         Board("注音九键", keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.ZHUYIN_NINE)),
+        Board("笔画", entry(InputMethodCatalog.STROKE, "笔画")),
+        Board("笔画（打字）", entry(InputMethodCatalog.STROKE, "笔画"), typing = true),
         Board(
             "五笔两行字根", entry(InputMethodCatalog.WUBI, "五笔"),
             table = TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.ROOTS, TableRoots.WUBI86),
@@ -338,8 +344,13 @@ class KeyMarksEverywhereUatTest {
                     h.tap(h.key("符"))
                     h.idle()
                 }
+                if (board.typing) {
+                    EngineState.syllablesState.value = EngineState.SyllableState(im = InputMethodCatalog.STROKE, composing = true)
+                    h.idle()
+                }
                 check(board, mode, h)
                 EngineState.tableKeyboardState.value = null
+                EngineState.syllablesState.value = syllablesWas
             }
             local.undo()
         }

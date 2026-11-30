@@ -651,9 +651,10 @@ class InputView(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        // the keys in the window's own room from the first frame: changed here, the measure below already has them;
-        // not in a layout pass (a measure there comes from layout's cache): the posted check covers that
-        if (!isInLayout && dockedRoom.measure(heightMeasureSpec)) updateKeyboardSize()
+        // the keys in the window's own room from the first frame: changed here, the measure below already has them (their
+        // params' requestLayout costs one more traversal, which changes nothing); not in a layout pass (a measure there comes
+        // from layout's cache): the posted check covers that
+        if (!isInLayout && dockedRoom.roomChangedBy(heightMeasureSpec)) updateKeyboardSize()
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
@@ -833,8 +834,7 @@ class InputView(
         return kawaiiBar.handleInlineSuggestions(response)
     }
 
-    // counted before the pet gets its part of the touch; told after, so a finger it did not take keeps it off the next one
-    override fun dispatchTouchEvent(ev: MotionEvent): Boolean = super.dispatchTouchEvent(ev.also { pet?.fingersAfter(it) }).also { pet?.handedOn(ev) }
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean = pet?.around(ev) { super.dispatchTouchEvent(it) } ?: super.dispatchTouchEvent(ev)
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) FloatingHandoff.newTouch(parent)

@@ -571,7 +571,7 @@ class VoiceListener(
         }
         recording = record
         val opening = Opening(record.bufferSizeInFrames)
-        // VAD on the gained samples (high-passed, VoiceRead): silero missed soft speech at -50 to -60 dBFS before the gain. The 2 s buffer
+        // VAD on the gained samples (VoiceRead): silero missed soft speech at -50 to -60 dBFS before the gain. The 2 s buffer
         // holds the first words meanwhile; no model: all kept
         VoiceOpening.run(
             start = {

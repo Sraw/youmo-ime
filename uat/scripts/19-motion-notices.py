@@ -293,6 +293,24 @@ def corner_sheet(state, frames, px=96):
     return out.getvalue()
 
 
+def half_sheet(state, frames, px=96):
+    """[frames] frames of [px], the bottom half drawn (grey, red for tap), the top see-through: PetUatTest's halfDrawn"""
+    from PIL import Image
+    im = Image.new("RGBA", (px * frames, px), (0, 0, 0, 0))
+    for i in range(frames):
+        im.paste((230, 0, 0, 255) if state == "tap" else (128, 128, 128, 255), (i * px, px // 2, i * px + px, px))
+    out = io.BytesIO()
+    im.save(out, "PNG")
+    return out.getvalue()
+
+
+def hand_pets(d):
+    """MN-30's, MN-41's and MN-42's themes left in 下载 for a hand to import: only PetUatTest draws them otherwise"""
+    half = {"idle": (1, 1), "tap": (1, 1)}
+    pet_theme(d, "uat-pet-corner-half", pet='<pet size="56dp">', states=half, sheet=half_sheet)
+    pet_theme(d, "uat-pet-bar", pet='<pet place="bar-end">', states=half, sheet=half_sheet)
+
+
 def drawn_box(d, color=PET_COLORS["idle"]):
     """the bounds of [color]'s pixels in the screen's lower half, or None"""
     im = d.png()
@@ -426,6 +444,7 @@ def mn40(d):
         check(0 <= icon[0] - sunk[2] <= 40 * p, f"宠物右边 {sunk[2]} 没紧挨在 ⌄（图标 {icon}）里侧")
     d.sh(f"am force-stop {TESTBED}")
     delete_themes(d)
+    hand_pets(d)
 
 
 def total_pss(d):
@@ -451,6 +470,12 @@ def mn31(d):
     mb = int(re.sub(r"\D", "", heap) or 0)
     budget = 3 if mb <= 192 else 6   # LowMemory.MAX_HEAP_MB, PetFrames' two budgets
     print(f"{d.serial}: MN-31 memoryClass {heap}：宠物预算 {budget} MB", flush=True)
+    delete_themes(d)
+    # the process grows 2–3 MB on its second theme switch, pet or not: taken before the baseline
+    pet_theme(d, "uat-warm", pet=None)
+    use_theme(d, "uat-warm")
+    d.type("nihao")
+    d.clear()
     delete_themes(d)
     pet_theme(d, "uat-nopet", pet=None)
     pet_theme(d, "uat-pet")
