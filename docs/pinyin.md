@@ -356,7 +356,7 @@ K 同时是 en 和 ia：`dk` 既是 den 又是 dia（「扽」「嗲」），由
 | B | b | ao iong |
 | X | x | o uai uan ü |
 | MS | m s | ie uo |
-| L | l | ai ue |
+| L | l | ai ue üe |
 | D | d | u |
 | Y | y | eng ing |
 | WZ | w z | e |
