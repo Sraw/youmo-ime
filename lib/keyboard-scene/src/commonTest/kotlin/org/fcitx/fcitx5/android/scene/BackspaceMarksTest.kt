@@ -56,4 +56,38 @@ class BackspaceMarksTest {
             }
         }
     }
+
+    @Test
+    fun backspacesIconStaysWhereItIsBetweenMarksOnOppositeSides() {
+        // 清除 at 顶部 and 恢复 at 底部 on the number pad at 矮 (26%) shoved ⌫ 17 dp aside. Between marks on opposite
+        // sides it stays where it is drawn without them and they give way; with one left out it may step straight away
+        // from the other, as from two on one side
+        val none = KeyMarks.At.None
+        val opposite = listOf(
+            KeyMarks.At.Top to KeyMarks.At.Bottom, KeyMarks.At.Bottom to KeyMarks.At.Top,
+            KeyMarks.At.TopRight to KeyMarks.At.BottomLeft, KeyMarks.At.TopLeft to KeyMarks.At.BottomRight,
+        )
+        val short = Forms.block.copy(height = Forms.block.height * 26 / 30)
+        val forms = Forms.all + ("short" to short) + ("short-3.5" to short.copy(width = short.width * 3.5 / Forms.DENSITY, height = short.height * 3.5 / Forms.DENSITY, density = 3.5))
+        for ((name, form) in forms) for (board in listOf("qwerty", "nine", "k14", "k18", "number", "symbols", "zhuyin", "zhuyin-nine", "stroke")) {
+            val e = Forms.env(board, form)
+            val alone = icons(Forms.scene(board, e.copy(marks = e.marks.copy(upAt = none, downAt = none))), "backspace").first { it.name == "backspace" }.box
+            // landscape and 紧凑 draw 顶部 and 底部 in corners on one side
+            for ((up, down) in opposite.filter { (up, _) -> up.corner != null || !(form.landscape || form.compact) }) {
+                val at = "$board $name $up/$down"
+                val drawn = icons(Forms.scene(board, e.copy(marks = e.marks.copy(upAt = up, downAt = down))), "backspace")
+                val icon = drawn.first { it.name == "backspace" }.box
+                val marks = drawn.filter { it.name != "backspace" }
+                for (m in marks) {
+                    val b = m.box
+                    assertTrue(b.right <= icon.left || b.left >= icon.right || b.bottom <= icon.top || b.top >= icon.bottom, "$at: ${m.name} $b over $icon")
+                }
+                if (up.corner == null) assertEquals(alone.centerX, icon.centerX, 0.5, "$at: ⌫ aside, $alone to $icon")
+                if (marks.size == 2) {
+                    assertEquals(alone.centerX, icon.centerX, 0.5, "$at: ⌫ across, $alone to $icon")
+                    assertEquals(alone.centerY, icon.centerY, 0.5, "$at: ⌫ up or down, $alone to $icon")
+                }
+            }
+        }
+    }
 }

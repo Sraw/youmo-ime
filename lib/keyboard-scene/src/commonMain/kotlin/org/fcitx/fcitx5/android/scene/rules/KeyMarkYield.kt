@@ -375,7 +375,7 @@ object KeyMarkYield {
         val inks = marks.map { it.ink }
         if (marks.none { it.ink.meets(glyph, gap) } && allApart(inks)) return Settled(glyph, inks)
         fun ok(p: List<Ink>): Settled? = when {
-            key.moves -> clearOf(glyph, p, room, gap)?.let { Settled(it, p) }
+            key.moves -> clearOf(glyph, p, marks.map { it.slot }, room, gap)?.let { Settled(it, p) }
             allApart(p) && p.none { it.meets(glyph, gap) } -> Settled(glyph, p)
             else -> null
         }
@@ -453,12 +453,15 @@ object KeyMarkYield {
 
     private fun allApart(inks: List<Ink>): Boolean = inks.indices.all { i -> inks.indices.all { j -> j <= i || !inks[i].meets(inks[j], 0.0) } }
 
-    private fun clearOf(glyph: Ink, marks: List<Ink>, room: Ink, gap: Double): Ink? {
+    // straight away from its marks, only where all are on that side: ⌫ between 清除 at 顶部 and 恢复 at 底部 was shoved aside
+    private fun clearOf(glyph: Ink, marks: List<Ink>, slots: List<Slot>, room: Ink, gap: Double): Ink? {
         if (!allApart(marks)) return null
         val meeting = marks.filter { it.meets(glyph, gap) }
         if (meeting.isEmpty()) return glyph
-        val dxs = listOf(0.0) + meeting.flatMap { listOf(it.right + gap - glyph.left, it.left - gap - glyph.right) }
-        val dys = listOf(0.0) + meeting.flatMap { listOf(it.bottom + gap - glyph.top, it.top - gap - glyph.bottom) }
+        val right = if (slots.all { it.left }) 1.0 else if (slots.all { it.right }) -1.0 else 0.0
+        val down = if (slots.none { it.bottom }) 1.0 else if (slots.all { it.bottom }) -1.0 else 0.0
+        val dxs = listOf(0.0) + meeting.flatMap { listOf(it.right + gap - glyph.left, it.left - gap - glyph.right) }.filter { it * right > 0.0 }
+        val dys = listOf(0.0) + meeting.flatMap { listOf(it.bottom + gap - glyph.top, it.top - gap - glyph.bottom) }.filter { it * down > 0.0 }
         val bounds = Ink(minOf(room.left, glyph.left), minOf(room.top, glyph.top), maxOf(room.right, glyph.right), maxOf(room.bottom, glyph.bottom))
         return dxs.flatMap { dx -> dys.map { dy -> dx to dy } }
             .sortedBy { (dx, dy) -> abs(dx) + abs(dy) }
