@@ -36,8 +36,8 @@ class FloatingHandleTest {
     fun destroy() = activities.forEach { it.pause().stop().destroy() }
 
     // attached: its long press is posted to the view
-    private fun docked() = FloatingHandle(
-        PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark, FloatingHandleSide.Bottom,
+    private fun docked(side: FloatingHandleSide = FloatingHandleSide.Bottom) = FloatingHandle(
+        PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark, side,
         FloatingHandle.Mode.Docked { x, y, touch ->
             detached += x to y
             touches += touch
@@ -51,8 +51,8 @@ class FloatingHandleTest {
     private fun waitLongPress() =
         shadowOf(Looper.getMainLooper()).idleFor(ViewConfiguration.getLongPressTimeout() + 50L, TimeUnit.MILLISECONDS)
 
-    private fun touch(handle: FloatingHandle, action: Int, x: Float) =
-        handle.onTouchEvent(MotionEvent.obtain(7, 7, action, x, 12f, 0))
+    private fun touch(handle: FloatingHandle, action: Int, x: Float, y: Float = 12f) =
+        handle.onTouchEvent(MotionEvent.obtain(7, 7, action, x, y, 0))
 
     private fun floatingDrops(end: Int): List<Boolean> {
         val drops = ArrayList<Boolean>()
@@ -156,6 +156,19 @@ class FloatingHandleTest {
     }
 
     // a tap or a touch within the slop moves nothing; on top, the strip's edge against the bar starts no drag, its buttons still work
+    // docked on top, as floating: its edge against the bar starts no hold, the rest of the grip does
+    @Test
+    fun dockedOnTopItsEdgeAgainstTheBarHoldsNothing() {
+        val handle = docked(FloatingHandleSide.Top)
+        assertEquals(false, touch(handle, MotionEvent.ACTION_DOWN, 500f, 22f))
+        waitLongPress()
+        assertEquals(emptyList<Pair<Float, Float>>(), detached)
+        touch(handle, MotionEvent.ACTION_UP, 500f, 22f)
+        touch(handle, MotionEvent.ACTION_DOWN, 500f)
+        waitLongPress()
+        assertEquals(listOf(500f to 12f), detached)
+    }
+
     @Test
     @Uat("TB-91")
     fun onlyADragPastTheSlopMovesItAndOnTopTheBarsEdgeIsLeftAlone() {

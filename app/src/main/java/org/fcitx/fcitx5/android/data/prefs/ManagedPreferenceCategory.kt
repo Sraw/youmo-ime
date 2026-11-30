@@ -184,7 +184,7 @@ abstract class ManagedPreferenceCategory(
 
     override fun createUi(screen: PreferenceScreen) = createUi(screen, ALL)
 
-    /** One [section] without its title, for a category shown over two pages; [ALL]: every section under its title. */
+    /** One [section] without its title, for a category shown over several pages; [ALL]: every section under its title. */
     fun createUi(group: PreferenceGroup, @StringRes section: Int) {
         // a section with nothing after it would silently drop its title
         require(managedPreferencesUi.size !in sections) { "empty section at the end" }

@@ -45,8 +45,8 @@ internal class GraphEdges private constructor(private val input: String) {
             return edges.toGraph(start, lettersTyped)
         }
 
-        /** Whether [input] starts in 拆字 ([NineKeyLetters.CHAIZI]) at [at]: then its one edge, the Latin U, is added. */
-        fun chaizi(input: String, at: Int, edges: GraphEdges): Boolean {
+        /** Adds 拆字's one edge, the Latin U, where [input] starts in it ([NineKeyLetters.CHAIZI]) at [at]; whether it did. */
+        fun addedChaizi(input: String, at: Int, edges: GraphEdges): Boolean {
             if (at != 0 || input.firstOrNull() != NineKeyLetters.CHAIZI) return false
             edges.add(0, 1, Kind.SYLLABLE, CHAIZI_U)
             return true

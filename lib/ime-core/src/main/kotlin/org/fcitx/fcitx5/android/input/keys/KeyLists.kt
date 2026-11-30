@@ -140,9 +140,10 @@ class KeyLists private constructor(
         private val FORM = Regex("[a-z0-9-]+")
         private val VERSION = Regex("@[0-9]+")
 
+        /** No [copied] marks, as [of]: a save starts from the stored text's [parse], which keeps them. */
         val Empty = KeyLists(emptyMap())
 
-        /** Each cleaned as [parse] cleans a line. */
+        /** Each cleaned as [parse] cleans a line; no [copied] marks (what is migrated before any copy). */
         fun of(lists: Map<KeyId, UserList>): KeyLists = KeyLists(lists.mapValues { (_, l) -> cleaned(l) })
 
         /** No header (0.5's or a beta's) or `@1`; a later version's is left alone (read as [Empty]); `@` alone migrates. */

@@ -104,21 +104,8 @@ class ChaiziAllKeyboardsUatTest {
 
     private val chaizi by lazy { Chaizi.read(Chaizi.format(table)) }
 
-    // a single character's best dictionary weight, as the engine orders characters otherwise alike
-    private val weights: (String) -> Float by lazy {
-        val data = UatEngines.pinyinData
-        val d = data.dictionary
-        val w = HashMap<String, Float>()
-        val first = d.firstChild(d.root)
-        for (node in first until first + d.childCount(d.root)) {
-            for (i in 0 until d.wordCount(node)) {
-                val word = d.word(node, i)
-                if (data.vocabulary.length(word) == 1) w.merge(data.vocabulary.word(word), d.weight(node, i)) { a, b -> maxOf(a, b) }
-            }
-        }
-        val f: (String) -> Float = { w[it] ?: Float.NEGATIVE_INFINITY }
-        f
-    }
+    // the engine's own weights: a change of its order moves the floors below
+    private val weights by lazy { KeyedParts.weights(UatEngines.pinyinData) }
 
     private class Score(var spellings: Int = 0, var first: Int = 0, var top3: Int = 0, var pairs: Int = 0, var pairFirst: Int = 0, var pairTop3: Int = 0, var nanos: Long = 0) {
         fun add(own: List<String>, got: List<String>) {
@@ -219,21 +206,7 @@ class ChaiziAllKeyboardsUatTest {
         // what a key may cost more in milliseconds on this machine; a phone is several times slower
         const val MOST_MORE_A_KEY = 0.05
 
-        // as the engine's cuts: no initial and final to them
-        val NOT_SPLIT = setOf("m", "n", "ng", "r")
-
-        // whole syllables longest first (xian, not xi an), two to four; null if the spelling does not cut so
-        fun cut(spelling: String): List<String>? {
-            fun from(at: Int, so: List<String>): List<String>? {
-                if (at == spelling.length) return so.takeIf { it.size >= 2 }
-                if (so.size >= 4) return null
-                for (to in minOf(spelling.length, at + 6) downTo at + 1) {
-                    val s = spelling.substring(at, to)
-                    if (Syllables.id(s) >= 0 && s !in NOT_SPLIT && s[0].isLowerCase()) from(to, so + s)?.let { return it }
-                }
-                return null
-            }
-            return from(0, emptyList())
-        }
+        // the engine's first cut: whole syllables longest first (xian, not xi an), two to four; null if the spelling does not cut so
+        fun cut(spelling: String): List<String>? = KeyedParts.cuts(spelling).firstOrNull()
     }
 }

@@ -225,9 +225,7 @@ internal class KeyboardPair(
         }
 
         /** Whether [CHAIZI_U][Keyboard.CHAIZI_U] code [c] is one of full pinyin's sessions, not 双拼's. */
-        fun pinyinsChaizi(c: Int): Boolean = Keyboard.chaiziSession(c) !in SHUANGPIN_KEYED
-
-        private val SHUANGPIN_KEYED = setOf(InputMethodCatalog.SHUANGPIN_KEYS18, InputMethodCatalog.SHUANGPIN_KEYS14, InputMethodCatalog.SHUANGPIN_NINE)
+        fun pinyinsChaizi(c: Int): Boolean = Keyboard.chaiziIm(c) == InputMethodCatalog.PINYIN
 
         fun lettersOf(name: String) = when (name) {
             InputMethodCatalog.SHUANGPIN_KEYS18 -> NineKeyLetters.G18

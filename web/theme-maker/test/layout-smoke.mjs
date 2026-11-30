@@ -457,6 +457,20 @@ async function main() {
     check(/docs\/layout-maker\.md/.test(help) && /docs\/layout-format\.md/.test(help), 'help: open with its links: ' + help);
     await js(`document.querySelector('#help-panel button[value=close]').click()`);
 
+    // a zip far past a theme's limits is refused by its size, not read whole first
+    await js(`(() => {
+      document.getElementById('toast').textContent = '';
+      window.__readMost = 0; const r = window.__arrayBuffer = Blob.prototype.arrayBuffer;
+      Blob.prototype.arrayBuffer = function () { window.__readMost = Math.max(window.__readMost, this.size); return r.call(this); };
+      const big = new Uint8Array((64 << 20) + 1); big[0] = 0x50; big[1] = 0x4b;
+      const input = document.getElementById('open-input');
+      input.click = () => { const dt = new DataTransfer(); dt.items.add(new File([big], 'big.zip')); input.files = dt.files; input.onchange(); };
+    })()`);
+    await js(`document.querySelector('#file-menu [data-act=open]').click()`);
+    await until(`document.getElementById('toast').textContent`, 'a big zip: nothing said');
+    const bigZip = await js(`[document.getElementById('toast').textContent, window.__readMost, (Blob.prototype.arrayBuffer = window.__arrayBuffer, 0)]`);
+    check(bigZip[0] === '打不开 big.zip：文件太大或文件太多，超过了 App 的限制' && bigZip[1] === 2, 'a big zip: refused by its size, unread: ' + JSON.stringify(bigZip));
+
     // named .zip as a download may save it, a pack by its bytes still
     const mint = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'lib', 'keyboard-scene', 'src', 'commonTest', 'data', 'mint-k17');
     const pack = { theme: readFileSync(join(mint, 'theme.xml'), 'utf8'), k18: readFileSync(join(mint, 'layouts', 'k18.xml'), 'utf8') };

@@ -18,7 +18,10 @@ import org.robolectric.RobolectricTestRunner
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
-/** Every page has its pictures, light and dark, and its words in each language; the pages and pictures stay few and small. */
+/**
+ * Every page has its pictures, light and dark, and its words in each language; the pages and pictures stay few and small.
+ * contract: the resources and files these name, which mutation of the code does not see.
+ */
 @RunWith(RobolectricTestRunner::class)
 class IntroPagesTest {
 

@@ -32,6 +32,17 @@ class GuideFeatureTest {
 
     private val xiaohe = ShuangpinScheme.XIAOHE
 
+    /** [im] typed on [keyboard]; [custom] the user's layout where it is [ImKeyboard.CUSTOM]. */
+    private fun GuideFeature.availableTo(im: String, keyboard: ImKeyboard, scheme: ShuangpinScheme, custom: CustomChoice? = null): Boolean {
+        val chosen = ImKeyboards.Chosen(
+            pinyin = if (im == PINYIN) keyboard else ImKeyboard.FULL,
+            shuangpin = if (im == SHUANGPIN) keyboard else ImKeyboard.FULL,
+            layouts = custom?.let { mapOf(ImKeyboards.slot(im) to it.id) }.orEmpty(),
+            customs = custom?.let { mapOf(it.id to it) }.orEmpty(),
+        )
+        return availableTo(im, chosen, scheme)
+    }
+
     @Test
     fun strokeFilterIsPinyinsAndShuangpins() = assertRows(
         "pinyin on any keyboard" to {

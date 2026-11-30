@@ -80,7 +80,7 @@ class FloatingHandle(
     // on top, the strip's edge against the bar starts no drag or hold: a swipe on the bar's suggestions a bit high moves nothing
     private val barEdge = if (side == FloatingHandleSide.Top) dp(BAR_EDGE_DP) else 0
 
-    private val press = GripPress(ViewConfiguration.get(context).scaledTouchSlop.toFloat(), dp(GripPress.GRIP_TOUCH_DP).toFloat())
+    private val press = GripPress(slop, dp(GripPress.GRIP_TOUCH_DP).toFloat())
 
     // the keys may hold other fingers, split away from here
     private var touch: HandoffTouch? = null

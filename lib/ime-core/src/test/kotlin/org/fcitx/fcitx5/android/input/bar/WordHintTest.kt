@@ -64,6 +64,11 @@ class WordHintTest {
         val old = ToolbarConfig.parse("undo,|,hide")
         assertEquals(Item.Button(WordHintButton, false), old.items[old.items.indexOf(Item.Divider) - 1])
         assertTrue(Item.Button(WordHintButton, false) in ToolbarConfig.DEFAULT.items)
+    }
+
+    // contract: the key is what toolbar_buttons stores, the icons' names what a theme names them by (Icons.TOOLBAR)
+    @Test
+    fun itsStoredKeyAndIconNamesStay() {
         assertEquals("word_hint", WordHintButton.key)
         assertEquals(listOf("word-hint", "word-hint-off"), listOf(BarIcons.wordHint(true).name, BarIcons.wordHint(false).name))
     }

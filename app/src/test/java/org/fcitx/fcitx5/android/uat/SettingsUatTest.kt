@@ -242,11 +242,10 @@ class SettingsUatTest {
         api.calls.clear()
     }
 
-    private fun saved() = runBlocking {
+    private fun saved(im: String = InputMethodCatalog.PINYIN) = runBlocking {
         // the page saves on the fcitx thread (HostPreferenceFragment.save): waited for, not idled
         until("the page saved", state = { api.calls.toList() }, step = ::idle) { api.calls.toList().any { it.startsWith("setImOptions") } }
-        val pinyin = InputMethodCatalog.PINYIN
-        options.setPage(pinyin, ConfigTree.of(api.imOptions(pinyin)!!))
+        options.setPage(im, ConfigTree.of(api.imOptions(im)!!))
         pages()
     }
 
@@ -257,16 +256,18 @@ class SettingsUatTest {
         options.load("${es.MODEL_LEVEL}=Low\n[${es.FUZZY}]\nZ_ZH=True\n")
         pages()
         activity
-        open(SettingsRoute.SharedInput)
-        (st.pref(R.string.im_chaizi) as TwoStatePreference).performClick()
-        saved()
-        assertEquals("False", options[es.CHAIZI])
+        im(InputMethodCatalog.SHUANGPIN)
+        val scheme = listed(R.string.im_shuangpin_scheme)
+        if (scheme.callChangeListener(es.ZIRANMA)) scheme.value = es.ZIRANMA
+        saved(InputMethodCatalog.SHUANGPIN)
+        assertEquals(es.ZIRANMA, options[es.SHUANGPIN_PROFILE])
+        assertEquals("True", options["${es.FUZZY}/Z_ZH"])
+        assertEquals("Low", options[es.MODEL_LEVEL])
         open(SettingsRoute.HardwareKeyboard)
         val size = st.pref(R.string.im_page_size) as ListPreference
         if (size.callChangeListener("5")) size.value = "5"
         saved()
         assertEquals("5", options[es.PAGE_SIZE])
-        assertEquals("False", options[es.CHAIZI])
         assertEquals("True", options["${es.FUZZY}/Z_ZH"])
         assertEquals("Low", options[es.MODEL_LEVEL])
         open(SettingsRoute.SharedInput)

@@ -877,6 +877,20 @@ class EngineBridgeTest {
             }
         }
 
+        // the bar's 单词提示 and the nine keys read it: a switch flipped in settings with the keyboard up shows at once
+        @Test
+        fun englishSuggestsIsTheOneConfigured() {
+            try {
+                bridge.configure(EngineSettings(englishSuggest = false))
+                assertFalse(EngineState.englishSuggests.value)
+                bridge.configure(EngineSettings())
+                assertTrue(EngineState.englishSuggests.value)
+            } finally {
+                EngineState.englishSuggestsState.value = true
+                bridge.close()
+            }
+        }
+
         // the keyboard waits on it (CommonKeyActionListener.typeAsIsOrSend)
         @Test
         fun noTableHasKeysWhileTheEngineIsNotMade() {

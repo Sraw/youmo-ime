@@ -57,6 +57,7 @@ class KeyListsUpgradeTest {
     fun aNewInstallHasTheEmptyLists() {
         started()
         // marked copied: the full keyboard's later settings are never taken for old ones of 乱序17
+        // contract: the stored key_lists text a start writes (`@2` then the `#copied\tluan17` mark), as 0.7.0 and later read it
         assertEquals("@2\n#copied\tluan17", stored())
         assertEquals(setOf("luan17"), SwipeSlots.parse(sp.getString(AppPrefs.KEY_SWIPES, null)!!).copied)
     }

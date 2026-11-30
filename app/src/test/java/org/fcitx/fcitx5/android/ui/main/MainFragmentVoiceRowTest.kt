@@ -9,13 +9,9 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
-import org.fcitx.fcitx5.android.pack.EngineSupport
-import org.fcitx.fcitx5.android.pack.ImportResult
-import org.fcitx.fcitx5.android.pack.PackKind
-import org.fcitx.fcitx5.android.pack.PackRequirement
-import org.fcitx.fcitx5.android.pack.PackShelf
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.SettingsHarness
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceShelves
 import org.fcitx.fcitx5.android.until
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -25,7 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicInteger
 
 /** The home page's 语音输入 row: what the page holds while voice runs, else why it does not, said anew as the pack changes. */
 @RunWith(RobolectricTestRunner::class)
@@ -50,17 +46,6 @@ class MainFragmentVoiceRowTest {
 
     private fun said() = st.pref(R.string.voice_settings).summary?.toString()
 
-    private fun enhanced(): PackShelf {
-        val dir = Files.createTempDirectory("packs").toFile()
-        val requirements = TestShelves.requirements + (PackKind.VOICE to PackRequirement(1..1, mapOf(PackKind.VOICE.engine to 1, EngineSupport.FUN to 1)))
-        val shelf = PackShelf(dir, listOf(TestShelves.packs.publicKey), requirements).apply { load() }
-        val files = mapOf("voice/test.txt" to "fun".toByteArray())
-        val manifest = TestShelves.packs.manifest(PackKind.VOICE, files, engine = EngineSupport.FUN)
-        check(shelf.import(TestShelves.pack(PackKind.TEXT).inputStream()) is ImportResult.Imported)
-        check(shelf.import(TestShelves.packs.pack(PackKind.VOICE, files, manifest = manifest).inputStream()) is ImportResult.Imported)
-        return shelf
-    }
-
     @Test
     fun theRowSaysWhichVoiceOrWhyNone() {
         st.activity
@@ -70,7 +55,7 @@ class MainFragmentVoiceRowTest {
         TestShelves.use(voice = false)
         until("no pack said", { said() }, step = st::idle) { said() == st.s(R.string.home_voice_missing) }
         VoiceFeature.funLoadsForTest = { true }
-        PackStore.useShelf(enhanced())
+        PackStore.useShelf(VoiceShelves.enhanced())
         until("enhanced said", { said() }, step = st::idle) { said() == st.s(R.string.home_voice_enhanced) }
     }
 
@@ -78,9 +63,26 @@ class MainFragmentVoiceRowTest {
     @Test
     fun anEnhancedPackWhoseRuntimeDoesNotLoadIsSaidSo() {
         VoiceFeature.funLoadsForTest = { false }
-        PackStore.useShelf(enhanced())
+        PackStore.useShelf(VoiceShelves.enhanced())
         st.activity
         until("unloadable said", { said() }, step = st::idle) { said() == st.s(R.string.home_voice_fun_unloadable) }
+    }
+
+    // whether the library loads does not change in a process: asked once, not on each return
+    @Test
+    fun theRuntimeIsAskedOnceAProcess() {
+        val asked = AtomicInteger()
+        VoiceFeature.funLoadsForTest = { asked.incrementAndGet() > 0 }
+        PackStore.useShelf(VoiceShelves.enhanced())
+        st.activity
+        until("enhanced said", { said() }, step = st::idle) { said() == st.s(R.string.home_voice_enhanced) && asked.get() == 1 }
+        repeat(RETURNS) {
+            st.leaveAndReturn()
+            Thread.sleep(SETTLE_MS)
+            st.idle()
+        }
+        assertEquals(1, asked.get())
+        assertEquals(st.s(R.string.home_voice_enhanced), said())
     }
 
     @Test
@@ -91,5 +93,10 @@ class MainFragmentVoiceRowTest {
         assertEquals(st.s(R.string.home_voice_missing), said())
         st.leaveAndReturn { TestShelves.use() }
         assertEquals(st.s(R.string.home_voice_basic), said())
+    }
+
+    private companion object {
+        const val RETURNS = 3
+        const val SETTLE_MS = 50L
     }
 }

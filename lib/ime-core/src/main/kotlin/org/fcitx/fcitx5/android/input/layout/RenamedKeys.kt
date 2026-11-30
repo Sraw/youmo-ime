@@ -40,9 +40,8 @@ object RenamedKeys {
     const val LUAN17_COPIED = "luan17"
 
     /**
-     * The user's [LUAN17] settings copied to 乱序17's own keys once, as they are, its mark written with them (a new
-     * install's too, or the full keyboard's later settings would be copied at the next start): the texts to store, each null where it stays.
-     * A later version's text is left alone.
+     * The user's [LUAN17] settings copied to 乱序17's own keys once: the texts to store, null where one stays (a later version's).
+     * The mark is written even with nothing to copy, else later full-keyboard edits would be copied at the next start.
      */
     fun luan17(lists: String?, swipes: String?): Pair<String?, String?> {
         val l = KeyLists.parse(lists)?.takeIf { LUAN17_COPIED !in it.copied }?.let { parsed ->

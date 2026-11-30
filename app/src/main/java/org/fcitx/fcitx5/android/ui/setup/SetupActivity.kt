@@ -70,6 +70,12 @@ class SetupActivity : AppCompatActivity() {
 
     private val internal get() = AppPrefs.getInstance().internal
 
+    // read once: the pages are worked out again at each read and tick, on the main thread
+    private val chosen by lazy { AppPrefs.getInstance().keyboard.imKeyboards() }
+
+    // the guide's pack page said the import's results: the resource packs page need not again
+    private var packResultsSaid = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -80,6 +86,7 @@ class SetupActivity : AppCompatActivity() {
             windowInsets
         }
         setContentView(binding.root)
+        packResultsSaid = savedInstanceState?.getBoolean(KEY_PACK_SAID) ?: false
         if (mode == Mode.GUIDE) model.read()
         pages = initialPages()
         // back is 上一步; on the first page it leaves, and nothing comes back in this process
@@ -136,7 +143,7 @@ class SetupActivity : AppCompatActivity() {
         Mode.GUIDE -> guidePages()
         Mode.INTRO -> (if (intent.getBooleanExtra(EXTRA_SYSTEM, false)) SYSTEM_PAGES else emptyList()) + extraPages()
         Mode.SYSTEM -> SYSTEM_PAGES
-        Mode.VIEW -> IntroPages.INTROS.firstOrNull { it.first == intent.getStringExtra(EXTRA_VERSION) }?.second.orEmpty().map { FEATURE + it }
+        Mode.VIEW -> IntroPages.whole(intent.getStringExtra(EXTRA_VERSION)).map { FEATURE + it }
     }
 
     private fun extraPages(): List<String> = intent.getStringArrayExtra(EXTRA_PAGES).orEmpty().map { FEATURE + it }
@@ -151,7 +158,6 @@ class SetupActivity : AppCompatActivity() {
 
     /** As ticked on the input method page; before it is read, a new install's pinyin. */
     private fun uses(): Uses {
-        val chosen = AppPrefs.getInstance().keyboard.imKeyboards()
         val now = (model.read.value as? GuideModel.Read.Done)?.now ?: return Uses(listOf(InputMethodCatalog.PINYIN), chosen)
         return model.picks.value?.uses(now, chosen) ?: now.uses(chosen)
     }
@@ -211,7 +217,6 @@ class SetupActivity : AppCompatActivity() {
         else -> null
     }
 
-    @VisibleForTesting
     internal fun updateBar() {
         val id = pages.getOrNull(current) ?: return
         val last = current == pages.lastIndex
@@ -294,9 +299,19 @@ class SetupActivity : AppCompatActivity() {
         finish()
     }
 
+    /** The pack page on screen with an import's results. */
+    internal fun packResultsSaid() {
+        packResultsSaid = true
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_PACK_SAID, packResultsSaid)
+    }
+
     override fun onDestroy() {
-        // the guide's pack page said the results: the resource packs page would show them again
-        if (isFinishing && PACK in pages && PackImports.results.value != null) PackImports.seen()
+        // left before the pack page: the results stay for the resource packs page
+        if (isFinishing && packResultsSaid && PackImports.results.value != null) PackImports.seen()
         super.onDestroy()
     }
 
@@ -313,9 +328,9 @@ class SetupActivity : AppCompatActivity() {
         override fun getItemCount(): Int = pages.size
 
         // by id: the guide's feature pages change with the input methods ticked
-        override fun getItemId(position: Int): Long = pages[position].hashCode().toLong()
+        override fun getItemId(position: Int): Long = itemIdOf(pages[position])
 
-        override fun containsItem(itemId: Long): Boolean = pages.any { it.hashCode().toLong() == itemId }
+        override fun containsItem(itemId: Long): Boolean = pages.any { itemIdOf(it) == itemId }
 
         override fun createFragment(position: Int): Fragment = when (val id = pages[position]) {
             WELCOME -> GuidePageFragment.welcome()
@@ -336,10 +351,17 @@ class SetupActivity : AppCompatActivity() {
         private const val EXTRA_NEWEST = "guide_newest"
         private const val EXTRA_VERSION = "guide_version"
 
+        private const val KEY_PACK_SAID = "guide_pack_said"
+
         private val SYSTEM_PAGES = listOf(ENABLE, SELECT)
 
+        // every page there is, each its own place: two ids' hashes may be one, and the pager would keep the wrong page
+        private val ITEM_IDS: Map<String, Long> =
+            (GuidePolicy.SETUP + IntroPages.PAGES.map { FEATURE + it.id }).withIndex().associate { (at, id) -> id to at.toLong() }
+
+        internal fun itemIdOf(page: String): Long = ITEM_IDS[page] ?: -1L
+
         // skipped in this process: shown once was not enough, a user back from the system's settings had nothing to select it
-        @VisibleForTesting
         internal var skipped = false
 
         fun guide(context: Context, startAt: String): Intent = of(context, Mode.GUIDE).putExtra(EXTRA_START, startAt)

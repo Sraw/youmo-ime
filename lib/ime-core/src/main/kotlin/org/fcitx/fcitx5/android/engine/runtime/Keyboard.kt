@@ -91,7 +91,7 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         session.learning = learning
         shown = when (event) {
             // 拆字's marker comes from the key list's U alone ([CHAIZI_U]): one typed as itself (a user's list item) is the app's
-            EngineEvent.CHAR -> if (arg == NineKeyLetters.CHAIZI.code) { if (composing) ended(NineKeyLetters.CHAIZI) else passOn() } else char(arg, payload)
+            EngineEvent.CHAR -> if (arg == NineKeyLetters.CHAIZI.code) rawMarker() else char(arg, payload)
             EngineEvent.KEYPAD -> keypad(arg)
             EngineEvent.BACKSPACE -> session.apply(Action.Backspace)
             EngineEvent.ENTER, EngineEvent.PAGE_UP, EngineEvent.PAGE_DOWN, EngineEvent.CURSOR, EngineEvent.OTHER -> whileComposing(event, arg)
@@ -150,6 +150,8 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         else -> null
     }
 
+    private fun rawMarker(): Snapshot = if (composing) ended(NineKeyLetters.CHAIZI) else passOn()
+
     // grouped keyboards' codes are their sessions' keys; an unread digit (0, a letterless key) or 拆字's U ends the
     // input and goes in after it: the host swallows a code handed back
     private fun keyed(codePoint: Int, k: Char, payload: Action?): Snapshot {
@@ -157,7 +159,7 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         if (out.handled) return out
         return when (codePoint) {
             in PINYIN_NINE -> out.copy(commit = out.commit + k, handled = true)
-            in CHAIZI_U -> out.copy(commit = out.commit + CHAIZI_TEXT, handled = true)
+            in CHAIZI_U -> out.copy(commit = out.commit + NineKeyLetters.CHAIZI_SHOWN, handled = true)
             else -> out
         }
     }
@@ -420,17 +422,22 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
             return ZHUYIN_FULL.first + ZhuyinKeys.SYMBOLS.length + tone - 1
         }
 
-        /** The keyed sessions a key list's U enters 拆字 on, one [CHAIZI_U] code each. */
-        val CHAIZI_SESSIONS = listOf(
-            InputMethodCatalog.T9, InputMethodCatalog.PINYIN_KEYS, InputMethodCatalog.PINYIN_KEYS18, InputMethodCatalog.PINYIN_KEYS_OWN,
-            InputMethodCatalog.SHUANGPIN_KEYS18, InputMethodCatalog.SHUANGPIN_KEYS14, InputMethodCatalog.SHUANGPIN_NINE,
+        // each with the input method it is a keyboard of, in code order
+        private val CHAIZI_KEYBOARDS = listOf(
+            InputMethodCatalog.T9 to InputMethodCatalog.PINYIN,
+            InputMethodCatalog.PINYIN_KEYS to InputMethodCatalog.PINYIN,
+            InputMethodCatalog.PINYIN_KEYS18 to InputMethodCatalog.PINYIN,
+            InputMethodCatalog.PINYIN_KEYS_OWN to InputMethodCatalog.PINYIN,
+            InputMethodCatalog.SHUANGPIN_KEYS18 to InputMethodCatalog.SHUANGPIN,
+            InputMethodCatalog.SHUANGPIN_KEYS14 to InputMethodCatalog.SHUANGPIN,
+            InputMethodCatalog.SHUANGPIN_NINE to InputMethodCatalog.SHUANGPIN,
         )
+
+        /** The keyed sessions a key list's U enters 拆字 on, one [CHAIZI_U] code each. */
+        val CHAIZI_SESSIONS = CHAIZI_KEYBOARDS.map { it.first }
 
         /** A grouped keyboard's U ([chaiziU]): 拆字 in its session with nothing typed, else the letter U. */
         val CHAIZI_U = 0xF04D0 until 0xF04D0 + CHAIZI_SESSIONS.size
-
-        /** What an unread [CHAIZI_U] types. */
-        const val CHAIZI_TEXT = "U"
 
         fun chaiziU(session: String): Int {
             val i = CHAIZI_SESSIONS.indexOf(session)
@@ -451,7 +458,10 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         /** The session [codePoint] of [CHAIZI_U] is for. */
         fun chaiziSession(codePoint: Int): String = CHAIZI_SESSIONS[codePoint - CHAIZI_U.first]
 
-        /** All keyed keyboards' codes past the BMP. */
+        /** The input method ([InputMethodCatalog.PINYIN] or [InputMethodCatalog.SHUANGPIN]) whose keyboard sends [codePoint] of [CHAIZI_U]. */
+        fun chaiziIm(codePoint: Int): String = CHAIZI_KEYBOARDS[codePoint - CHAIZI_U.first].second
+
+        /** All keyed keyboards' codes past the BMP, the unused ones between their blocks too: swallowed, never typed. */
         val KEYED_CODES = PINYIN_NINE.first..CHAIZI_U.last
 
         private fun groupIndex(block: IntRange, code: Char): Int {

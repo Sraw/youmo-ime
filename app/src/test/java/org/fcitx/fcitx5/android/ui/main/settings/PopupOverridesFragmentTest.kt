@@ -856,13 +856,17 @@ class PopupOverridesFragmentTest {
             assertFalse(menuItem(R.string.reset_all).isEnabled)
             clickText(R.string.swipe_flip_all)
             assertTrue(menuItem(R.string.undo).isEnabled)
-            prefs.set(AppPrefs.getInstance().internal.keyLists, KeyLists.HEADER + "\nfull/q\toff")
+            prefs.set(AppPrefs.getInstance().internal.keyLists, KeyLists.HEADER + "\n#copied\tluan17\nfull/q\toff")
             st.open(SettingsRoute.PopupOverrides)
             assertTrue(menuItem(R.string.reset_all).isEnabled)
             val item = menuItem(R.string.reset_all)
             item.javaClass.getMethod("invoke").invoke(item)
             st.idle()
             assertEquals(st.s(R.string.reset_all_long_press_message), (ShadowDialog.getLatestDialog() as AlertDialog).findViewById<TextView>(android.R.id.message)!!.text.toString())
+            (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            st.idle()
+            // the one-time copy's mark kept: else the next start copies the reset full/* into luan17/*
+            assertEquals(KeyLists.HEADER + "\n#copied\tluan17", AppPrefs.getInstance().internal.keyLists.getValue())
         }
 
         @Test

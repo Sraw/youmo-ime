@@ -59,7 +59,7 @@ class SetupFragment : Fragment() {
         return binding.root
     }
 
-    // called on window focus changed
+    // also on window focus: the system's picker closes with no resume
     fun sync() {
         val done = page.isDone()
         val ctx = requireContext()

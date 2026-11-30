@@ -10,8 +10,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,7 +30,6 @@ import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.guide.ImPicks
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
-import org.fcitx.fcitx5.android.ui.guide.IntroPages.imsNow
 import timber.log.Timber
 
 /** The guide's 选中文输入法: what the user has, read once the engine answers, and the picks, kept across a process's death. */
@@ -58,6 +59,9 @@ class GuideModel(private val saved: SavedStateHandle) : ViewModel() {
     private val clientName = HostDaemon.clientName(this)
     private var fcitx: HostConnection? = null
     private var reading: Job? = null
+
+    // a write the engine had not answered in time: it may still land, so it is finished, and waited for, not sent again
+    private var landing: Deferred<Boolean>? = null
 
     private fun fcitx() = fcitx ?: HostDaemon.connect(clientName).also { fcitx = it }
 
@@ -90,6 +94,7 @@ class GuideModel(private val saved: SavedStateHandle) : ViewModel() {
     /** True once written, or with nothing to write ([ImPicks.after]); false with [failure] said. */
     suspend fun write(): Boolean {
         if (writingNow.value) return false
+        landing?.takeIf { it.isActive }?.let { return writing { awaited(it) } }
         val now = when (val read = readNow.value) {
             is Read.Done -> read.now
             // still asked: not a failure, 下一步 waits
@@ -97,33 +102,51 @@ class GuideModel(private val saved: SavedStateHandle) : ViewModel() {
             Read.Failed -> return failed(Failure.UNREACHED)
         }
         val change = picksNow.value?.let { ImPicks.after(now, it) } ?: return true
-        writingNow.value = true
-        try {
+        return writing {
             // a config directory not written to is still handed out, closed: asked before, as writing tells nothing
             val writable = withContext(Dispatchers.IO) { runCatching { configWritable() }.getOrDefault(false) }
-            if (!writable) return failed(Failure.UNWRITABLE)
-            val wrote = reached {
-                fcitx().runOnReady {
-                    val enabled = change.enabled?.let { list ->
-                        setEnabledIme(list.toTypedArray())
-                        enabledIme()
-                    }
-                    change.scheme?.let { setImOptions(InputMethodCatalog.SHUANGPIN, mapOf(EngineSettings.SHUANGPIN_PROFILE to it)) }
-                    enabled ?: emptyArray()
-                }
-            } ?: return failed(Failure.UNREACHED)
-            // names each subtype from resources: off the main thread, as the input method list's change does
-            if (change.enabled != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                withContext(Dispatchers.Default) { SubtypeManager.syncWith(wrote) }
-            }
-            change.keyboard?.let { AppPrefs.getInstance().keyboard.setImKeyboard(InputMethodCatalog.PINYIN, it) }
-            // what is now the user's: the same picks again write nothing
-            readNow.value = Read.Done(ImPicks.Now(change.enabled ?: now.enabled, change.keyboard ?: now.keyboard, change.scheme ?: now.scheme))
-            failureNow.value = null
-            return true
+            // not cancelled by the wait's end: what the engine was handed is followed by the subtypes and the keyboard
+            if (!writable) failed(Failure.UNWRITABLE) else awaited(viewModelScope.async { land(now, change) }.also { landing = it })
+        }
+    }
+
+    private suspend fun writing(block: suspend () -> Boolean): Boolean {
+        writingNow.value = true
+        try {
+            return block()
         } finally {
             writingNow.value = false
         }
+    }
+
+    private suspend fun awaited(write: Deferred<Boolean>): Boolean = withTimeoutOrNull(HOST_MS) { write.await() } ?: failed(Failure.UNREACHED)
+
+    private suspend fun land(now: ImPicks.Now, change: ImPicks.Change): Boolean {
+        val wrote = try {
+            fcitx().runOnReady {
+                val enabled = change.enabled?.let { list ->
+                    setEnabledIme(list.toTypedArray())
+                    enabledIme()
+                }
+                change.scheme?.let { setImOptions(InputMethodCatalog.SHUANGPIN, mapOf(EngineSettings.SHUANGPIN_PROFILE to it)) }
+                enabled ?: emptyArray()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            Timber.w(e, "guide: input methods not written")
+            return failed(Failure.UNREACHED)
+        }
+        // names each subtype from resources: off the main thread, as the input method list's change does
+        if (change.enabled != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            withContext(Dispatchers.Default) { SubtypeManager.syncWith(wrote) }
+        }
+        change.keyboard?.let { AppPrefs.getInstance().keyboard.setImKeyboard(InputMethodCatalog.PINYIN, it) }
+        // what is now the user's, as the engine kept it (it drops one it does not have): the same picks again write nothing
+        val enabled = if (change.enabled != null) wrote.map { it.uniqueName } else now.enabled
+        readNow.value = Read.Done(ImPicks.Now(enabled, change.keyboard ?: now.keyboard, change.scheme ?: now.scheme))
+        failureNow.value = null
+        return true
     }
 
     private fun failed(why: Failure): Boolean {

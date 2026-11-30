@@ -44,6 +44,7 @@ import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.fragment.findNavController
@@ -54,6 +55,8 @@ import com.google.android.material.R as MaterialR
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -232,21 +235,41 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         if (isAdded && view != null) rebuild() else AppPrefs.getInstance().syncToDeviceEncryptedStorage()
     }
 
-    private val pages get() = KeyShortcutPages.all(layoutTabs ?: layoutPages())
+    private val pages get() = KeyShortcutPages.all(
+        layoutTabs ?: layoutPages().let { (tabs, known) ->
+            if (!known) retabWhenUp()
+            tabs.also { layoutTabs = it }
+        }
+    )
 
     private val choices get() = placed(pages)
 
-    private fun layoutPages(): List<KeyShortcutPages.Page> {
-        val ctx = context ?: return emptyList()
+    // the tabs, and whether fcitx has told what is on (else 乱序17's tab is a guess)
+    private fun layoutPages(): Pair<List<KeyShortcutPages.Page>, Boolean> {
+        val ctx = context ?: return emptyList<KeyShortcutPages.Page>() to true
         val scheme = EngineState.shuangpinScheme
         // 乱序17's board is the app's but its keys its own (luan17/h): a tab while 双拼 is on with it; none known yet (fcitx starting) is no 双拼 off
-        val on = viewModel.fcitx.runImmediately { enabledImeCached }.map { it.uniqueName }
+        val own = ImKeyboards.ownKeyboard(scheme)
+        val on = if (own) viewModel.fcitx.runImmediately { enabledImeCached }.map { it.uniqueName } else emptyList()
         val luan17 = (TextKeyboard.LUAN17 to getString(R.string.shuangpin_luan17))
-            .takeIf { ImKeyboards.ownKeyboard(scheme) && (on.isEmpty() || InputMethodCatalog.SHUANGPIN in on) }
-        // kept once fcitx tells what is on: until then the 乱序17 tab is a guess, made again on the next read
-        return (listOfNotNull(luan17) + ImKeyboards.inUse(prefs.keyboard.imKeyboards(), scheme).map { it.id to it.name }).mapNotNull { (id, name) ->
+            .takeIf { own && (on.isEmpty() || InputMethodCatalog.SHUANGPIN in on) }
+        val tabs = (listOfNotNull(luan17) + ImKeyboards.inUse(prefs.keyboard.imKeyboards(), scheme).map { it.id to it.name }).mapNotNull { (id, name) ->
             SceneLayouts.board(ctx, id)?.let { KeyShortcutPages.of(id, name, it.layout, it.fragments) }?.takeIf { it.rows.isNotEmpty() }
-        }.also { if (on.isNotEmpty() || !ImKeyboards.ownKeyboard(scheme)) layoutTabs = it }
+        }
+        return tabs to (!own || on.isNotEmpty())
+    }
+
+    // once per view: a host up with nothing on would otherwise rebuild for ever
+    private var retabAsked = false
+
+    private fun retabWhenUp() {
+        if (retabAsked || view == null) return
+        retabAsked = true
+        // dispatched, not immediate: the pages are read inside rebuild
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
+            viewModel.fcitx.runOnReady { }
+            rebuild()
+        }
     }
 
     private fun titleOf(page: KeyShortcutPages.Page): String = page.title ?: getString(pageTitle(page))
@@ -628,6 +651,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     override fun onDestroyView() {
         fates.releaseView()
+        retabAsked = false
         mainHandler.removeCallbacksAndMessages(null)
         dialogs.forEach(AlertDialog::dismiss)
         dialogs.clear()

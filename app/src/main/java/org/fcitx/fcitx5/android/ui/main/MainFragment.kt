@@ -103,7 +103,7 @@ class MainFragment : PaddingPreferenceFragment() {
         }
     }
 
-    // each start, a return too, reads the pack anew: drawn as last read, the library's load (the enhanced pack's alone) off main
+    // each start, a return too, reads the pack anew: drawn as last read, the library's load (the enhanced pack's alone, once) off main
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
@@ -120,7 +120,8 @@ class MainFragment : PaddingPreferenceFragment() {
         fun said() = VoiceFeature.homeLine(ctx, VoiceAvailability.of(status, VoiceFeature.lastFunLoads))
         row.summary = said()
         readingVoice?.cancel()
-        if (!VoiceAvailability.runsEnhanced(status)) return
+        // read once a process: whether the library loads does not change in it
+        if (!VoiceAvailability.runsEnhanced(status) || VoiceFeature.lastFunLoads != null) return
         readingVoice = lifecycleScope.launch {
             withContext(Dispatchers.IO) { VoiceFeature.funLoads() }
             row.summary = said()

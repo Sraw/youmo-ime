@@ -14,7 +14,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
 import org.fcitx.fcitx5.android.ui.setup.SetupActivity
 import org.fcitx.fcitx5.android.utils.addPreference
 
-/** 关于 → 版本介绍: each version's intro, newest first, opened whole (not filtered by input method, no 不再显示). */
+/** 关于 → 版本介绍: each version's intro, newest first, opened whole (every stand-in too, not filtered by input method, no 不再显示). */
 class IntroListFragment : PaddingPreferenceFragment() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -30,8 +30,8 @@ class IntroListFragment : PaddingPreferenceFragment() {
     companion object : SearchablePage {
         private fun keyOf(version: String) = "intro_$version"
 
-        private fun rows(context: Context) = IntroPages.INTROS.asReversed().map { (version, ids) ->
-            version to ids.mapNotNull { IntroPages.page(it) }.joinToString("、") { context.getString(it.title) }
+        private fun rows(context: Context) = IntroPages.INTROS.asReversed().map { (version, _) ->
+            version to IntroPages.whole(version).mapNotNull { IntroPages.page(it) }.joinToString("、") { context.getString(it.title) }
         }
 
         override fun searchEntries(context: Context) = rows(context).map { (version, summary) ->

@@ -219,7 +219,8 @@ internal class SessionFactory(
 
     private fun shuangpin(s: EngineSettings, latin: LatinWords?, userLatin: UserLatinWords?): Session {
         val spelling = PinyinGlide.Spelling.shuangpin(s.scheme)
-        val capitalU = s.shuangpinCapitalU
+        // one 拆字 switch for full pinyin's u and full 双拼's capital U (乱序17's from D's key list)
+        val capitalU = s.chaizi
         val segmenter = ShuangpinSegmenter(s.scheme, s.fuzzy, s.typos, neighbours = s.typos, latin = latin, userLatin = userLatin, capitalU = capitalU)
         val parts = if (capitalU) ShuangpinParts(s.scheme, chaizi(on = true)) else chaizi(on = false)
         val pinyin = pinyinSession(segmenter, spell = true, keysShown = s.shuangpinKeysShown, chaizi = parts, kind = Kinds.shuangpin(s.shuangpin))
@@ -474,9 +475,11 @@ internal class SessionFactory(
     private fun chaizi(on: Boolean): PartsLookup = if (!on) PartsLookup { emptyList() } else object : PartsLookup {
         override fun of(letters: String) = assets.chaiziOf(letters).filterNot { lexicon.withheld(it.first) }
 
-        // a polyphone blocked in the reading 候选词注音 draws
-        override fun shownIn(text: String, before: String, hint: String?) = candidateReadings.oneOf(text, before, hint)?.let { Syllables.spelling(it.syllable) }
+        override fun shownIn(text: String, before: String, hint: String?) = readingShown(text, before, hint)
     }
+
+    // a polyphone blocked in the reading 候选词注音 draws
+    private fun readingShown(text: String, before: String, hint: String?) = candidateReadings.oneOf(text, before, hint)?.let { Syllables.spelling(it.syllable) }
 
     /** [chaizi] on grouped [letters], typed in [scheme]'s keys too unless null; none with 拆字 off. */
     private fun keyedChaizi(s: EngineSettings, letters: NineKeyLetters, scheme: ShuangpinScheme?): PartsLookup = if (!s.chaizi) chaizi(on = false) else object : PartsLookup {
@@ -490,7 +493,7 @@ internal class SessionFactory(
 
         override fun spelt(typed: String, text: String) = parts.spelling(typed, text)
 
-        override fun shownIn(text: String, before: String, hint: String?) = candidateReadings.oneOf(text, before, hint)?.let { Syllables.spelling(it.syllable) }
+        override fun shownIn(text: String, before: String, hint: String?) = readingShown(text, before, hint)
     }
 }
 

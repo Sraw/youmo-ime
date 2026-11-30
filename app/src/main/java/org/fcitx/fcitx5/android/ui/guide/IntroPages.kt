@@ -7,13 +7,8 @@ package org.fcitx.fcitx5.android.ui.guide
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.core.HostApi
-import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.guide.GuideFeature
 import org.fcitx.fcitx5.android.guide.GuidePage
-import org.fcitx.fcitx5.android.guide.ImPicks
 import org.fcitx.fcitx5.android.guide.Intro
 
 /** A feature page: its picture ([drawable], a night one beside it), words, the picture told aloud, and whom it is for. */
@@ -38,7 +33,7 @@ object IntroPages {
             R.string.intro_stroke_filter_alt, GuideFeature.STROKE_FILTER,
         ),
         FeaturePage("chaizi", R.drawable.intro_chaizi, R.string.intro_chaizi_title, R.string.intro_chaizi_body, R.string.intro_chaizi_alt, GuideFeature.PINYIN_CHAIZI),
-        // the full keyboard's picture: it shows what comes of the parts, the words how to start
+        // the 26 keys' picture on purpose: it shows U and the parts giving 犇; how this keyboard types the U is in the words
         FeaturePage(
             "chaizi_keys", R.drawable.intro_chaizi, R.string.intro_chaizi_title, R.string.intro_chaizi_keys_body,
             R.string.intro_chaizi_alt, GuideFeature.PINYIN_CHAIZI_KEYS,
@@ -55,6 +50,7 @@ object IntroPages {
             "sp_chaizi", R.drawable.intro_sp_chaizi, R.string.intro_sp_chaizi_title, R.string.intro_sp_chaizi_body,
             R.string.intro_sp_chaizi_alt, GuideFeature.SHUANGPIN_CHAIZI,
         ),
+        // the 26 keys' picture on purpose: it shows U and the parts giving 犇; how this keyboard types the U is in the words
         FeaturePage(
             "keys_chaizi", R.drawable.intro_chaizi, R.string.intro_keys_chaizi_title, R.string.intro_keys_chaizi_body,
             R.string.intro_chaizi_alt, GuideFeature.PINYIN_CHAIZI_KEYS,
@@ -82,10 +78,6 @@ object IntroPages {
 
     fun intros(): List<Intro> = INTROS.map { (version, ids) -> Intro(version, ids.map(::guidePage)) }
 
-    /** The input methods enabled, pinyin's keyboard and 双拼's scheme, as the guide and the intros read them. */
-    suspend fun HostApi.imsNow(prefs: AppPrefs = AppPrefs.getInstance()): ImPicks.Now = ImPicks.Now(
-        enabledIme().map { it.uniqueName },
-        prefs.keyboard.pinyinKeyboard.getValue().keyboard,
-        imOptions(InputMethodCatalog.SHUANGPIN)?.get(EngineSettings.SHUANGPIN_PROFILE) ?: EngineSettings.XIAOHE,
-    )
+    /** A version's intro opened from 关于: each page and what stands in for it, as every user may have seen theirs. */
+    fun whole(version: String?): List<String> = intros().firstOrNull { it.version == version }?.pages.orEmpty().flatMap { it.ids }.distinct()
 }

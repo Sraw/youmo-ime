@@ -65,6 +65,7 @@ class DowngradeTo060Test {
         assertEquals("text:w", kept["full/w.down"])
     }
 
+    // contract: 0.6.0's readers (their rules as KeyLists060, SwipeSlots060) skip the `#copied` line, every other line as it was
     @Test
     fun theLuan17CopyAndItsMarkLeave060sFullKeysAsTheyWere() {
         val full = KeyLists.of(mapOf(KeyId("full/h") to UserList(false, listOf("h", "H")), KeyId("full/q") to UserList(false, listOf("1", "Q")))).serialize()
@@ -77,6 +78,7 @@ class DowngradeTo060Test {
         assertEquals("text:w", SwipeSlots060.kept(slots!!)["full/h.down"])
     }
 
+    // contract: 0.6.0's save drops the `#copied` line it skipped; the copy runs again for the keys still unset
     @Test
     fun aMarkLostTo060sSaveCopiesOnlyTheLuan17KeysStillUnset() {
         val (lists, _) = RenamedKeys.luan17(KeyLists.of(mapOf(KeyId("full/h") to UserList(false, listOf("h")))).serialize(), null)

@@ -121,13 +121,13 @@ uat/tools/uat.py packs --port 5554    # 装 debug 包并导入两个包（版本
 P=io.github.sraw.youmo.debug; IME=$P/org.fcitx.fcitx5.android.input.FcitxInputMethodService
 adb shell "ime disable $IME; am force-stop $P; pm revoke $P android.permission.RECORD_AUDIO; rm -rf /sdcard/Android/data/$P/*"
 adb shell "run-as $P sh -c 'find /data/user/0/$P -mindepth 1 -maxdepth 1 -exec rm -rf {} + ; cd /data/user_de/0/$P && find . -mindepth 1 -maxdepth 1 ! -name files -exec rm -rf {} + ; cd files && find . -mindepth 1 -maxdepth 1 ! -name packs -exec rm -rf {} +'"
-printf '%s\n' '<map>' '<boolean name="guide_pending" value="false" />' '<boolean name="intro_never" value="true" />' '<string name="intro_seen"></string>' '</map>' > guide.xml
-adb push guide.xml /data/local/tmp/youmo-guide.xml
+printf '%s\n' '<map>' '<boolean name="guide_pending" value="false" />' '<boolean name="intro_never" value="true" />' '<string name="intro_seen"></string>' '</map>' |
+  adb shell "cat > /data/local/tmp/youmo-guide.xml && chmod 644 /data/local/tmp/youmo-guide.xml"
 adb shell "run-as $P sh -c 'mkdir -p /data/user/0/$P/shared_prefs && cp /data/local/tmp/youmo-guide.xml /data/user/0/$P/shared_prefs/${P}_preferences.xml'"
 adb shell "ime enable $IME; ime set $IME"
 ```
 
-`guide.xml` 那三行把引导和版本介绍记成已经走过：留着资源包、清掉设置的 App 会被当成升级上来的（21-guide.md），一打开就先出版本介绍。21-guide 的用例各自再写它要的状态。
+`youmo-guide.xml` 那三项把引导和版本介绍记成已经走过（经管道直接写到手机上，电脑上不留文件；`chmod 644` 让 App 的身份读得到）：留着资源包、清掉设置的 App 会被当成升级上来的（21-guide.md），一打开就先出版本介绍。21-guide 的用例各自再写它要的状态。
 
 发布包不能 `run-as`：`UAT_BUILD=release` 时仍 `pm clear`，再从「资源包」页经系统文件选择器导入文字包（用发布密钥签的包，
 `local.properties` 有 `youmo.packKey` 时 `:app:packs` 打出的就是）。之后第一次弹出键盘时引擎要准备数据，
@@ -231,12 +231,12 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 | `novoice:…` | 没导入语音包的 debug 包（`uat.py run --no-voice`）；用例中途自己导入基础语音包看变化，最后在 `finally` 里用 `drop_voice` 删掉，下一条照样没有语音包；平常带语音包的一轮里在别处跑 | ST-250、VO-34 |
 | `release:…` | 发版时手动（要上一版正式包或两个版本的包） | PR-13、PR-14、PR-35、PR-36、PR-37、PR-38、TBL-43、WD-14v、QU-20、ST-82、ST-85、TB-76、PR-71、ST-226、ST-229 |
 | `release,scripted:…` | 发版时用发布包脚本跑（`UAT_BUILD=release` 时脚本照跑，平时不跑；要雾凇拼音，一条三四分钟） | WD-14d、WD-14h、TBL-12c |
-| `manual:…` | 真机或手工 | HK-03a、HK-03b、HK-30、HK-33、MN-13、SET-11、ST-56、ST-57、ST-58、QU-24、ST-68、ST-69、ST-70、ST-73、ST-74、TB-53、VO-37、ST-75、ST-76、ST-77、ST-78、ST-79、ST-80、ST-81、TB-46a、PR-51、ST-83、ST-84、ST-86、ST-87、ST-88、ST-89、ST-91、ST-92、ST-93、ST-94、ST-102、ST-103、KB-84、ST-111、WD-49、PR-52a、ST-116、KB-88、VO-40、PY-121a、LC-33、ST-131、ST-141、ST-189、ST-190、PY-156、ST-224、ST-246、ST-247、ST-249、TB-90、ST-252 |
+| `manual:…` | 真机或手工 | HK-03a、HK-03b、HK-30、HK-33、MN-13、SET-11、ST-56、ST-57、ST-58、QU-24、ST-68、ST-69、ST-70、ST-73、ST-74、TB-53、VO-37、ST-75、ST-76、ST-77、ST-78、ST-79、ST-80、ST-81、TB-46a、PR-51、ST-83、ST-84、ST-86、ST-87、ST-88、ST-89、ST-91、ST-92、ST-93、ST-94、ST-102、ST-103、KB-84、ST-111、WD-49、PR-52a、ST-116、KB-88、VO-40、PY-121a、LC-33、ST-131、ST-141、ST-189、ST-190、PY-156、ST-224、ST-246、ST-247、ST-249、TB-90、ST-252、KB-142、TB-88、TB-89 |
 | `jvm:<测试>` | JVM 上的测试（.md 有 **JVM** 行、脚本里没有这条的，`uat.py` 自动按 jvm 算，测试名从 `@Uat` 读；`:app:testDebugUnitTest`、`:app:testDebugUnitTestAt29` 的 Robolectric，`:lib:ime-eval:uatTest` 的引擎回放，`:lib:ime-core:test`，`:lib:keyboard-scene:jvmTest`），`uat.py jvm` 记录 | T9-01、PAN-09、ST-01、MN-20 |
 
 `skip:…`／`block:…` 只留给别的原因，记"跳过"／"阻塞"。
 
-现在共 1360 条（P0 164、P1 1025、P2 171）：模拟器上跑 297 条（其中 241 条在 JVM 上也断言，设备上留作冒烟或照跑），在别处跑 1063 条（JVM 921、发版时 24、真机或手工 85、语音 24、增强语音 7、没有语音包 2）。
+现在共 1360 条（P0 164、P1 1025、P2 171）：模拟器上跑 297 条（其中 241 条在 JVM 上也断言，设备上留作冒烟或照跑），在别处跑 1063 条（JVM 918、发版时 24、真机或手工 88、语音 24、增强语音 7、没有语音包 2）。
 
 （2026-11 从 redroid 搬到模拟器时 `needs=` 改了两处：原来的 `emu:` 去掉，实体键盘用例不再单独跑；`release,redroid:` 改名 `release,scripted:`，意思不变：发版时脚本跑。）
 

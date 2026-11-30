@@ -158,8 +158,7 @@ class WordHintUatTest {
         tap()
         assertEquals("False", stored())
         assertFalse(EngineState.englishSuggests.value)
-        h.noticeTexts().let { assertTrue(it.toString(), s(R.string.word_hint_off_said) in it) }
-        assertEquals("单词提示：关（逐个字母上屏）", s(R.string.word_hint_off_said))
+        h.noticeTexts().let { assertTrue(it.toString(), "单词提示：关（逐个字母上屏）" in it) }
         assertEquals(s(R.string.word_hint_off), button()!!.contentDescription)
         assertFalse(lit(button()!!))
         typeLetters("hello")

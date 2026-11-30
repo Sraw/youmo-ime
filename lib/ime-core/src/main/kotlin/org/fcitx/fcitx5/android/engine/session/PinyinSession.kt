@@ -307,8 +307,8 @@ class PinyinSession(
     }
 
     private fun insert(keys: String, glided: Boolean = false, at: Float = Float.NaN, touch: Touch? = null) {
-        // 拆字's marker is filed as the keyboard's U: no record holds it, and U盘 keeps its U
-        val pressed = keys.replace(NineKeyLetters.CHAIZI, keyed?.letters?.key('u') ?: 'u')
+        // 拆字's marker is filed as the keyboard's U: no record holds it, and U盘 keeps its U; only keyed sessions read it
+        val pressed = keyed?.let { keys.replace(NineKeyLetters.CHAIZI, it.letters.key('u')) } ?: keys
         recorder.pressed.insert(cursor, pressed, glided, at, input = input, letters = keyed?.letters, touch = touch)
         input.insert(cursor, keys)
         cursor += keys.length
@@ -584,7 +584,7 @@ class PinyinSession(
         recorder.pick(c, readFrom(), input.length - readFrom(), entries, candidates, shownAside, ::text, nineKeys?.anyTaken == true, pieces.isEmpty(), lastRead.ranks[c]?.original == true, slips)
     }
 
-    private fun unlearned(c: Candidate) = shownAside(c) || afterCapitalU(chaizi, input, readFrom(), c)
+    private fun unlearned(c: Candidate) = shownAside(c) || afterChaiziU(chaizi, input, readFrom(), c)
 
     /** For tests: words the code row has walked the graph for, not kept from an earlier key. */
     internal val readingsWalked get() = shows.walked
@@ -602,7 +602,7 @@ class PinyinSession(
     fun heldBack(word: String, reading: String, first: () -> String) = if (learning && recorder.learns && reading.isNotEmpty()) recorder.heldBack(Word(word, reading), first()) else Unit
 
     // nothing to pick past the page: the key (space, a digit) is the app's; 拆字's U alone a word's start (U17, U 盘), the key going in after it
-    private fun select(onPage: Int): Snapshot = if (uAlone(chaizi, input)) run { clear(); snapshot(commit = "U", handled = false) } else pager.at(onPage).let { if (it >= 0) pick(it) else snapshot(handled = candidates.isNotEmpty()) }
+    private fun select(onPage: Int): Snapshot = if (uAlone(chaizi, input)) run { clear(); snapshot(commit = NineKeyLetters.CHAIZI_SHOWN, handled = false) } else pager.at(onPage).let { if (it >= 0) pick(it) else snapshot(handled = candidates.isNotEmpty()) }
 
     private fun turn(to: Int): Snapshot {
         readUntil((to + 1) * pageSize + 1)
@@ -1063,7 +1063,7 @@ private fun fits(spelling: String, typed: String): Boolean {
 private fun uAlone(chaizi: PartsLookup, input: CharSequence) = input.length == 1 && input[0] == chaizi.key && chaizi.key != Chaizi.KEY
 
 // after 拆字's U only a dictionary word is learned (U盘); what the fallback put together (U你好) never becomes one
-private fun afterCapitalU(chaizi: PartsLookup, input: CharSequence, from: Int, c: Candidate) = input.getOrNull(from) == chaizi.key &&
+private fun afterChaiziU(chaizi: PartsLookup, input: CharSequence, from: Int, c: Candidate) = input.getOrNull(from) == chaizi.key &&
     (chaizi.key == ShuangpinSegmenter.CAPITAL_U || chaizi.key == NineKeyLetters.CHAIZI) && (c.words.singleOrNull() ?: NO_WORD) == NO_WORD
 
 // parts first offered by their full pinyin alone show spelt so, not as 双拼 cuts the keys: U niu niu niu; on grouped
@@ -1071,7 +1071,7 @@ private fun afterCapitalU(chaizi: PartsLookup, input: CharSequence, from: Int, c
 private fun partsSpelt(chaizi: PartsLookup, key: String, first: String?, from: Int): PreeditPlaces.Builder? {
     if (first == null || key.length < 2 || key[0] != chaizi.key) return null
     val syllables = chaizi.spelt(key.substring(1), first) ?: return null
-    val shown = PreeditPlaces.Builder().add(if (key[0] == NineKeyLetters.CHAIZI) "U" else key.substring(0, 1), from, from + 1)
+    val shown = PreeditPlaces.Builder().add(if (key[0] == NineKeyLetters.CHAIZI) NineKeyLetters.CHAIZI_SHOWN else key.substring(0, 1), from, from + 1)
     var at = from + 1
     for ((s, end) in syllables) {
         shown.add(" ", at, at).add(s, at, from + 1 + end)

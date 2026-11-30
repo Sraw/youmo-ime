@@ -12,15 +12,15 @@
   const ops = {
     KEYS,
     MP3_NOTE,
-    /**
-     * [d] with the file [name] ([bytes]) the sound of [key], kept as `sound-<key>.<its format>` (`sound-<key>-2.<format>` where that name is taken, as when replacing one of the same format); the file the key had
-     * before goes where nothing else names it. Throws, saying why, where the app would refuse the file.
-     */
     /** Why a file named [name] is no key sound, in words (the engine's are English), else null. */
     soundRefused(name) {
       return /\.(ogg|wav|mp3)$/i.test(name) ? null : '只能用 .ogg、.wav 或 .mp3';
     },
 
+    /**
+     * [d] with the file [name] ([bytes]) the sound of [key], kept as `sound-<key>.<its format>` (`sound-<key>-2.<format>` where that name is taken, as when replacing one of the same format); the file the key had
+     * before goes where nothing else names it. Throws, saying why, where the app would refuse the file.
+     */
     setSound(d, E, key, name, bytes) {
       const no = ops.soundRefused(name);
       if (no) throw new Error(name + ' 用不了：' + no);

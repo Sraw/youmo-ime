@@ -9,13 +9,15 @@ import android.widget.Button
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.guide.GuidePolicy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
-/** MainActivity checks on every resume, so a back that did not keep it away would bring it straight back. Needs the app's resources. */
+/**
+ * MainActivity checks on every resume, so a back that did not keep it away would bring it straight back. On a device: the
+ * system steps here read the system's real input-method state (enabled, selected), which the JVM tests only shadow.
+ */
 class SetupActivityDeviceTest {
 
     @Before
@@ -45,17 +47,6 @@ class SetupActivityDeviceTest {
         val seen = mutableListOf<Boolean>()
         launch {
             it.findViewById<Button>(R.id.skip_button).performClick()
-            seen += SetupActivity.skipped
-            seen += it.isFinishing
-        }
-        assertEquals(listOf(true, true), seen)
-    }
-
-    @Test
-    fun theGuidesBackOnItsFirstPageSkipsIt() {
-        val seen = mutableListOf<Boolean>()
-        launch(SetupActivity.guide(context, GuidePolicy.WELCOME)) {
-            it.onBackPressedDispatcher.onBackPressed()
             seen += SetupActivity.skipped
             seen += it.isFinishing
         }

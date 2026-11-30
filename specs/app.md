@@ -1453,7 +1453,7 @@ said so), a delete puts each panel using it back on the app's. A restore takes n
 what a field of it types (`lacks pad=…`, `CustomLayoutFiles.restorable`): as it is read no pad's scene is built again.
 
 Their key names (061-custom-layout §9, §19.4, L6). 按键字符和快捷键 adds a card per layout of the user's an input method draws (letters, nine or grouped; one with no key of a character's name none)
-(`ImKeyboards.inUse`: the slots' `shown(…).custom`, drawn ones, each once) before 功能键, and 乱序17's built-in board the same way while 双拼 is enabled with its scheme (`ImKeyboards.ownKeyboard`, the host's cached enabled list, none known yet counting as on; its `luan17/*` keys are no other tab's): ime-core's
+(`ImKeyboards.inUse`: the slots' `shown(…).custom`, drawn ones, each once) before 功能键, and 乱序17's built-in board the same way while 双拼 is enabled with its scheme (`ImKeyboards.ownKeyboard`, the host's cached enabled list, none known yet counting as on, the tabs made anew once the host is up; its `luan17/*` keys are no other tab's): ime-core's
 `KeyShortcutPages.of` makes its page from the layout (every named key and own-named variant whatever its `when=`, no
 `fn/` names, each once; a built-in name its built-in tab's label, unless a group key's letters differ, an own name the
 layout's literal or binding argument, a literal's first line), form `layout:<id>`, titled the layout's name; `KeyShortcutPages.sharedWith`
@@ -1632,16 +1632,18 @@ What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本
   with a whole backup (`UserDataManager` exports every prefs file): restoring a 0.7.0 backup brings back what was seen, a
   0.6.x one has none, so the restart judges it an upgrade. A learning-only restore touches no prefs.
 - **Entry**, set once by `MainActivity`: `LAUNCHER` (the guide, else the intros due), `PACK_GATE` (the keyboard's
-  「需要导入文字包」: the guide's pack page even after a back this process), `KEYBOARD_ROUTE` (a page opened from the keyboard:
-  nothing pops). It is decided at an opening and at a return after the user left the app (`onUserLeaveHint` not from a page
-  `MainActivity` opened, followed by a stop; a rotation keeps what was due), never back from a picker, a permission's dialog
-  or the system's settings opened from a page. The intros wait for the engine's read of the input methods in use without a
+  「需要导入文字包」: the guide's pack page even after a back this process), `KEYBOARD_ROUTE` (a page opened from the keyboard,
+  or a dictionary to import's question: nothing pops; a file not opened is the launcher's). It is decided at an opening and at
+  a return after the user left the app (`onUserLeaveHint` not from a page `MainActivity` opened, followed by a stop; a rotation
+  keeps what was due), never back from a picker, a permission's dialog or the system's settings opened from a page (ime-core
+  `GuideOpening` holds when, told the activity's lifecycle). The intros wait for the engine's read of the input methods in use without a
   limit while the home page stays resumed; a page opened, a pause or a leave meanwhile drops it (not seen) until the next return.
   `Timber.i` lines `guide: …` say which: the read dropped and why, the decision, and a none for a skip this process. A back on the first page sets `SetupActivity.skipped` for the process: no
   guide and no intro again in it (an intro left on its system steps is not seen), the next process decides again.
 - **Pages** are ids: `welcome`, `enable`, `select`, `pack`, `ims`, and `f:<id>` for a feature page. `IntroPages.PAGES` registers each
   feature page (title, body, alt text, image, and the `GuideFeature` a user must have for it); `GUIDE` lists the guide's, `INTROS`
-  each version's, old to new. A page once released is not edited: a later version adds its own. Which pages a user gets is
+  each version's, old to new. From 关于 a version opens every page with its stand-ins (`IntroPages.whole`), as each user may
+  have seen theirs. A page once released is not edited: a later version adds its own. Which pages a user gets is
   `GuideFeature.availableTo` against the input methods ticked (the guide) or enabled (the intros); at most `GuidePolicy.CAP` show.
 - **No version parsing**: the order of `INTROS` is the order; `intro_seen` holds the last version seen, one this build does
   not list (a downgrade, a newer backup) counts as all seen. A test build that showed 0.7.0's intros keeps the release from showing them again.
@@ -1652,7 +1654,10 @@ What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本
 - **The input method page** reads the engine each time it is entered (a restore or the system's settings may have changed
   the list); picks not touched follow, touched ones are kept in the `SavedStateHandle`. 下一步 writes only what changed
   (`ImPicks.after`), after `HostConfigDir` says the config is writable; nothing ticked writes nothing. 下一步 waits while the
-  list is read and the bar while it is written. A guide resumed on a feature page lands on it once the list is read.
+  list is read and the bar while it is written. A write the engine has not answered in 10 s is said not saved but is finished
+  when it answers (subtypes, the keyboard), and the next 下一步 waits for that one instead of writing again; what is then the
+  user's is the list as the engine kept it. Read again with a keyboard layout of the user's come or gone, the keyboard choices
+  are built anew. A guide resumed on a feature page lands on it once the list is read.
 - **Images**: `uat/tools/intro_shots.py` makes `intro_<id>.webp` in `drawable-nodpi` and `drawable-night-nodpi` from an
   emulator (720 px wide, WebP 80), committed; `IntroPagesTest` holds each at 60 KB at most and a version at three pages, and refuses a `--placeholder` picture (marked in its XMP).
 
@@ -1698,10 +1703,12 @@ Rules for settings, all decided:
   a card on top says why (its button 导入语音包 for no pack, else 去资源包) and the four settings are greyed, the two rows
   that go elsewhere (语音包, 怎么开始说话) not; an import going on (`PackImports.running`, any pack's) changes only the
   card's words where voice cannot run, the greying by the status alone. The page and the home row follow
-  `PackStore.state` while started and read again on resume; the runtime is read on IO (`VoiceFeature.funLoads`) and
-  kept for the next page. 怎么开始说话 says `VoiceStart.of(hold, micOnBar)` (ime-core) and opens 按键 with
+  `PackStore.state` while started and read again on resume; the runtime is read on IO (`VoiceFeature.funLoads`) once
+  a process, as it does not change in one, and kept for the next page; an import redraws the page as it starts and ends,
+  not at each percent. 怎么开始说话 says `VoiceStart.of(hold, micOnBar)` (ime-core) and opens 按键 with
   长按空格 pointed at (`SearchHighlight.point` on the new entry before its fragment is made). A search's flash of a
-  disabled row, which draws no pressed state, lays `SearchHighlight`'s VEIL over it for the flash.
+  disabled row, which draws no pressed state, lays `SearchHighlight`'s VEIL over it for the flash, lifted
+  at once if the row's view is recycled meanwhile.
 - **One concept, one setting.** Do not split what the user sees as one thing into two knobs (the
   long-press character is the swipe character is the corner label).
 - **Levels over numbers.** Sizes, delays, vibration and volume are shown as a few named levels

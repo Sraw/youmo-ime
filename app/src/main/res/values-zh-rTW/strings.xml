@@ -1527,7 +1527,7 @@
     <string name="pack_unreadable">%1$s 沒能讀完（%2$s）。原來的資源包沒有變化。</string>
     <string name="pack_import_done_hint">匯入完成。選的 .youmopack 檔案已經用不到了，可以刪掉。</string>
     <string name="pack_unchanged_hint">原來的資源包沒有變化。</string>
-    <string name="pack_about">資源包隨每個版本和應用程式一起發布：文字版裡有文字包，語音版裡兩個都有。升級應用程式時資源包會保留；資源包有新版本時，發布說明會寫明。</string>
+    <string name="pack_about">資源包隨每個版本和應用程式一起發布：文字版裡有文字包，語音版裡兩個都有。升級應用程式時資源包會保留；資源包有新版本時，發行說明會寫明。</string>
     <string name="pack_text_needed">需要匯入文字包才能打字</string>
     <string name="pack_text_needed_update">文字包需要更新到 v%1$d</string>
     <string name="pack_text_needed_app">文字包 v%1$d 是給更新版應用程式的：請更新幽默輸入法</string>
@@ -1802,7 +1802,7 @@
     <string name="guide_enable_go">去啟用</string>
     <string name="guide_select_title">選為預設輸入法</string>
     <string name="guide_pack_title">匯入文字包</string>
-    <string name="guide_pack_body">%1$s\n下載位址見發布說明（應用程式不連網）。有語音包的話可以一起選。</string>
+    <string name="guide_pack_body">%1$s\n下載位址見發行說明（應用程式不連網）。有語音包的話可以一起選。</string>
     <string name="guide_pack_pick">選擇檔案</string>
     <string name="guide_pack_ready">已匯入文字包 v%1$d</string>
     <string name="guide_pack_skip_note">不匯入的話鍵盤不能打字，以後在 設定 → 資源包 匯入</string>
@@ -1839,7 +1839,7 @@
     <string name="intro_stroke_filter_alt">打了 shi 以後在鍵上劃一橫，候選只剩橫起筆的字</string>
     <string name="intro_chaizi_title">拆字</string>
     <string name="intro_chaizi_body">不會讀的字按它的幾個部分打：先按 u，再打每部分的拼音，uniuniuniu 出「犇」。</string>
-    <string name="intro_chaizi_alt">打了 uniuniuniu，第一個候選是犇</string>
+    <string name="intro_chaizi_alt">全鍵盤上打了 uniuniuniu，第一個候選是犇</string>
     <string name="intro_chaizi_keys_body">不會讀的字按它的幾個部分打：長按帶 U 的鍵選 U，再打每部分的拼音，出「犇」。</string>
     <string name="intro_chaizi_sp_title">拆字</string>
     <string name="intro_chaizi_sp_body">不會讀的字按它的幾個部分打：先打 U（全鍵盤按 ⇧U，其他鍵盤長按帶 U 的鍵選 U），再打每部分的雙拼或全拼，出「犇」。</string>

@@ -637,6 +637,7 @@ test('a .layout opened for the preview: read as the app reads it, drawn with the
   assert.equal(F.styles(d.xml)[fill.order].select, 'k17/hjk');
   assert.throws(() => M.openLayout(E, new Uint8Array([0x50, 0x4b, 3, 4])), /主题包/);
   assert.throws(() => M.openLayout(E, new Uint8Array(E.layoutFormat().limits.bytes + 1)), /布局最大 64 KB/);
+  assert.throws(() => M.openLayout(E, new Uint8Array(file), 70000), /文件 70000 字节，布局最大 64 KB/);
   assert.throws(() => M.openLayout(E, new Uint8Array([0xff, 0xfe])), /UTF-8/);
   assert.throws(() => M.openLayout(E, enc('<keyboard xmlns="https://youmo-ime/layout/1" id="x"><row><key/></row></keyboard>')), /第 1 行：/);
   const text = file.toString('utf8');

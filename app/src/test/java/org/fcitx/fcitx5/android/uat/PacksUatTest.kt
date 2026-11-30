@@ -86,7 +86,8 @@ class PacksUatTest {
             f.up(h.at(gate, dx = -120f, dy = 60f))
             h.idle()
             assertTrue(h.api.calls.toString(), h.api.calls.none { it.startsWith("sendKey") })
-            assertTrue(openedPacks(opened()))
+            // marked the gate's, which the guide takes as its own entry (the microphone's is not)
+            assertTrue(opened()!!.let { openedPacks(it) && it.getBooleanExtra(MainActivity.EXTRA_PACK_GATE, false) })
             // the system's keyboard picker, not the page (the gate covers the bar's ways out)
             val switch = KeyboardHarness.all(gate).first { (it as? android.widget.TextView)?.text == h.service.getString(R.string.pack_gate_switch) }
             assertTrue(h.shown(switch))
@@ -222,6 +223,7 @@ class PacksUatTest {
                     "the microphone says to import v2 and opens the packs page" to {
                         assertEquals(listOf(h.service.getString(R.string.pack_voice_needed_update, 2)), micTapped.first)
                         assertTrue(openedPacks(micTapped.second))
+                        assertFalse(micTapped.second!!.getBooleanExtra(MainActivity.EXTRA_PACK_GATE, false))
                     },
                     "the packs page says which version is needed and which is there" to {
                         assertEquals(h.service.getString(R.string.pack_status_needs_update, 2, 1), needed)

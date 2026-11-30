@@ -56,19 +56,22 @@ class SettingsSearch<T>(entries: List<Entry<T>>) {
         val terms = norm(query).split(WHITESPACE).filter { it.isNotEmpty() }
         if (terms.isEmpty()) return emptyList()
         val whole = terms.joinToString(" ")
-        val hits = entries.mapNotNull { e -> rank(e, terms, whole)?.let { (tier, alias) -> Triple(e, tier, alias) } }
+        val hits = entries.mapNotNull { e -> rank(e, terms, whole)?.let { (tier, alias) -> Hit(e, tier, alias) } }
         // same-named entries of a tier kept together where the first of them stands, so a page jumps only its namesakes
-        val first = hits.groupBy { it.second to it.first.title }.mapValues { (_, same) -> same.minOf { it.first.order } }
+        for (same in hits.groupBy { it.tier to it.e.title }.values) {
+            val first = same.minOf { it.e.order }
+            for (h in same) h.namesakes = first
+        }
         return hits.asSequence()
-            .sortedWith(
-                compareBy(
-                    { it.second }, { it.first.length }, { first.getValue(it.second to it.first.title) },
-                    { it.first.entry.kind != Kind.PAGE }, { it.first.order },
-                ),
-            )
+            .sortedWith(compareBy({ it.tier }, { it.e.length }, { it.namesakes }, { it.e.entry.kind != Kind.PAGE }, { it.e.order }))
             .take(limit)
-            .map { (e, _, alias) -> Found(e.entry, alias?.let { a -> e.entry.keywords.first { norm(it) == a } }) }
+            .map { h -> Found(h.e.entry, h.alias?.let { a -> h.e.entry.keywords.first { norm(it) == a } }) }
             .toList()
+    }
+
+    private class Hit<T>(val e: Indexed<T>, val tier: Int, val alias: String?) {
+        // where the first of its tier's same-named entries stands
+        var namesakes = 0
     }
 
     /** Null if it is no result. */

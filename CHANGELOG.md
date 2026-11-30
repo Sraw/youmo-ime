@@ -15,6 +15,28 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 新装后第一次打开有完整的引导：欢迎、启用、选为默认、导入文字包、选中文输入法（勾上要用的，勾的先后就是切换顺序；拼音选键盘、双拼选方案），再用几页图文介绍笔画筛选、拆字、上滑和下滑这些不容易发现的功能（只讲你勾的输入法用得到的）。每页都能跳过，中途离开下次从那一页接着走。升级上来的第一次打开介绍这一版的新功能，勾上 **以后不再显示** 以后不再弹；看过的在 **关于 → 版本介绍** 里还能打开。
 - 设置里新增 **语音输入** 页：语音的设置从 **按键** 搬过来（**改错后问要不要记住** 从用户词库搬过来），上面写着现在用的语音包和怎么开始说话；没导入语音包或包用不了时几行灰掉，顶上一张卡片说为什么、点一下去导入。**按键** 页分成键面、长按和滑动、空格和语言键三组，常去的 **按键字符和快捷键**、**工具栏按钮** 放到最上面；几行改了名（**长按空格**、**滑动空格移动光标**、**中文键盘字母大小写**、**句末句号**、**说话时暂停播放**），搜旧名照样找得到。
 - **工具栏的单词提示**：工具栏按钮里新的 **单词提示**（默认不放；设置 → 按键 → 工具栏按钮 里勾上），只在英文里出现，点一下在提示单词和逐个字母直接上屏之间切换，提示「单词提示：开」或「单词提示：关（逐个字母上屏）」；和 **输入法 → 英文 → 单词提示** 是同一个开关。网址、邮箱、密码框里不出现。
+- 九键、14 键、18 键（全拼和双拼）和乱序17 也能拆字：长按带 U 的键选 U（九键 8、14 键 UI、18 键 U、乱序17 D），再用这个键盘的键打各部分，九键 `U` 再按 `648 648 648` 出「犇」。**拆字** 开关从拼音页、双拼页挪到 **通用输入**，全拼和双拼共用一个，以前关掉的仍是关的。
+- 乱序17 的键有自己的长按、滑动和角标：方案选了乱序17 时，**按键 → 按键字符和快捷键** 里多一页乱序17，改它不影响全键盘，改全键盘也不影响它；升级时全键盘上改过的设置复制过来一次。
+
+### 小改动
+
+- 密码管理器等自动填充的建议出来时，栏右边的表情、手写、语音先让开，建议一直排到 ⌄ 前面，⌄ 不挪；建议多时左右滑，内容跟着手指走，下面不再有滚动条。
+- 悬浮键盘的拖动条、生僻字屏蔽页的字母条要拖过一小段才动：点一下、手指抖一下不再挪键盘或跳字母。拖动条放在上面时，贴着工具栏的一窄条不从这里开始拖，在工具栏上滑得偏上一点也不会拖动键盘。
+- 主题制作、布局制作网页的 **打开文件…** 列出所有文件，不再因为安卓不认得 `.theme`、`.layout` 后缀而变灰；选了太大或打不开的文件，先提示原因，不去读它。
+
+### Main changes
+
+- A new install's first start walks a full guide: welcome, enabling, choosing as the default, importing the text pack, picking the Chinese input methods (those ticked are used, in the order ticked; 拼音's keyboard and 双拼's scheme chosen there), then a few illustrated pages on features easy to miss: 笔画筛选, 拆字, swiping up and down (only those the methods ticked use). Every page can be skipped, and one left midway is where the next start picks up. An upgrade's first start shows this version's new features; tick **以后不再显示** and they no longer pop up, and **关于 → 版本介绍** opens them again.
+- A new **语音输入** page in Settings: voice's settings moved there from **按键** (**改错后问要不要记住** from the user dictionary), with the voice pack in use and how a talk starts at its top; without a voice pack, or with one that cannot run, its rows are greyed and a card on top says why and leads to the import. **按键** is in three groups (key faces, long presses and swipes, space and the language key), with the often-used **按键字符和快捷键** and **工具栏按钮** at the top; some rows are renamed (**长按空格**, **滑动空格移动光标**, **中文键盘字母大小写**, **句末句号**, **说话时暂停播放**), and searching their old names still finds them.
+- **单词提示 on the toolbar**: a new toolbar button (not placed by default; tick it in 设置 → 按键 → 工具栏按钮), shown in English alone, flips between suggesting words and typing letter by letter, saying 「单词提示：开」 or 「单词提示：关（逐个字母上屏）」; it is the same switch as **输入法 → 英文 → 单词提示**. Not shown in address, e-mail and password fields.
+- 拆字 on the nine, 14 and 18 keys (pinyin and 双拼) and 乱序17 too: long-press the key with U and pick U (the nine keys' 8, the 14 keys' UI, the 18 keys' U, 乱序17's D), then type the parts with that keyboard's keys; on the nine keys `U` then `648 648 648` gives 「犇」. The **拆字** switch moved from the pinyin and 双拼 pages to **通用输入**, one for both, off still where it was turned off.
+- 乱序17's keys have their own long presses, swipes and corner marks: with 乱序17 chosen, **按键 → 按键字符和快捷键** has a 乱序17 tab, its changes leaving the full keyboard alone and the other way round; the full keyboard's changed settings are copied over once on the upgrade.
+
+### Smaller changes
+
+- When a password manager or another autofill app offers logins, the bar's emoji, handwriting and voice buttons on the right make way and the logins run up to the ⌄, which stays put; many logins scroll sideways with the finger, with no scrollbar under them.
+- The floating keyboard's handle and the letter strip of the rare-character page move only after a short drag: a tap or a shaking finger no longer moves the keyboard or jumps a letter. With the handle on top, its narrow strip along the toolbar starts no drag, and a swipe on the toolbar slightly too high drags nothing.
+- **打开文件…** on the theme maker and layout maker pages lists every file, no longer greyed because Android does not know the `.theme` and `.layout` endings; a file too large or not readable is refused with the reason, before it is read.
 
 ---
 

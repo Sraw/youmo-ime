@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
 import android.content.Context
+import android.os.LocaleList
 import android.widget.Button
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
@@ -20,6 +21,8 @@ import androidx.preference.SwitchPreferenceCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
@@ -66,8 +69,8 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
             isSingleLineTitle = false
             isPersistent = false
             setTitle(R.string.voice_engine)
-            // the last line said till the pack is read anew, a blank one at first: the row keeps its height
-            summary = lastEngineLine ?: " "
+            // the last line said till the pack is read anew, a blank one at first or in another language: the row keeps its height
+            summary = lastEngineLine?.takeIf { it.first == ctx.resources.configuration.locales }?.second ?: " "
             setOnPreferenceClickListener {
                 navigateWithAnim(SettingsRoute.Packs)
                 true
@@ -136,7 +139,8 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
     override fun onPreferenceUiCreated(screen: PreferenceScreen) {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                combine(PackStore.state, PackImports.running) { _, _ -> }.collect { refresh() }
+                // the card says only that an import goes on: not each percent of it
+                combine(PackStore.state, PackImports.running.map { it != null }.distinctUntilChanged()) { _, _ -> }.collect { refresh() }
             }
         }
     }
@@ -158,12 +162,13 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
     private fun refresh() {
         val status = PackStore.status(PackKind.VOICE)
         show(status)
-        val ctx = requireContext().applicationContext
+        // not the application's: below Android 13 the app's own language reaches only an activity's resources
+        val ctx = requireContext()
         reading?.cancel()
-        // the estimate's file and the runtime's library are read, not on main
+        // the estimate's file and the runtime's library are read, not on main; the library loads or not for the process
         reading = lifecycleScope.launch {
-            val line = withContext(Dispatchers.IO) { VoiceFeature.engineLine(ctx, status) }
-            lastEngineLine = line
+            val line = withContext(Dispatchers.IO) { VoiceFeature.engineLine(ctx, status) { VoiceFeature.lastFunLoads ?: VoiceFeature.funLoads() } }
+            lastEngineLine = ctx.resources.configuration.locales to line
             pack.summary = line
             show(status)
         }
@@ -214,7 +219,7 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
 
         // set and read on the main thread
         @VisibleForTesting
-        internal var lastEngineLine: String? = null
+        internal var lastEngineLine: Pair<LocaleList, String>? = null
 
         /** The page's managed preferences under their titles, as SettingsIndex reads them too: nothing that reads a pack. */
         fun build(screen: PreferenceScreen) {

@@ -114,6 +114,31 @@ class EnginesWarmUpTest : EnginesFixture() {
         assertFalse(WarmUp.CHAIZI_KEYS in handed().single())
     }
 
+    /** A table other schemes' pushed out is built again as the next field starts, not at the first U; one walk of the weights a warm-up. */
+    @Test
+    fun aChaiziTablePushedOutByOtherSchemesIsWarmedUpAgain() {
+        val engines = Engines(::load, null, warmUps = warmUps)
+        fun runAll() {
+            later.forEach { it.run() }
+            later.clear()
+        }
+        engines.context(InputMethodCatalog.PINYIN, "")
+        runAll()
+        assertEquals(1, engines.assets.weightWalks.get())
+        // three tables each: nine past the eight kept
+        for (scheme in listOf(EngineSettings.ZIRANMA, EngineSettings.XIAOHE)) {
+            engines.settings = EngineSettings(shuangpin = scheme)
+            engines.context(InputMethodCatalog.SHUANGPIN, "")
+            runAll()
+        }
+        assertFalse(engines.assets.keyedPartsBuilt(NineKeyLetters.STANDARD, null))
+        engines.settings = EngineSettings()
+        engines.context(InputMethodCatalog.PINYIN, "")
+        assertTrue(WarmUp.CHAIZI_KEYS in handed().single())
+        runAll()
+        assertTrue(engines.assets.keyedPartsBuilt(NineKeyLetters.STANDARD, null))
+    }
+
     /** 双拼's 18, 14 and nine keys' tries found before the first key. */
     @Test
     fun shuangpinWarmsUpItsGroupedKeysLatinWords() {

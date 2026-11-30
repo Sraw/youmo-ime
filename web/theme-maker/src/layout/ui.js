@@ -961,6 +961,8 @@
     // the later wins, the earlier's late finish dropped
     const mine = ++opening;
     try {
+      // any file can be picked: one far past a theme's limits is refused by its size, not read whole first
+      if (f.size > Math.max(TFORMAT.limits.fileBytes, TFORMAT.limits.totalBytes, E.skinFormat().archiveBytes)) throw new L.ThemeError('limit', 'fileBytes');
       d = (await M.open(E, L, TFORMAT, new Uint8Array(await f.arrayBuffer()))).doc;
       const r = E.readTheme(d.xml, null, null);
       if (!r.ok) throw new L.ThemeError('bad', r.problems.map((p) => p.message).join('；'));

@@ -224,8 +224,12 @@ def vo34(d):
     if not mic:
         raise Blocked("工具栏上没有「语音输入」（工具栏收起了？）")
     d.tap(mic.c, 0)
-    d.wait(lambda s: "MainActivity" in d.top_activity() and s.find(text="资源包") and s, 10, step=0.3, what="点麦克风打开资源包页")
-    check("permission" not in d.top_activity().lower(), "点麦克风问了录音权限")
+    # the first screen to come up decides: once the packs page is waited for, a permission dialog shows only as a timeout
+    top = d.wait(lambda s: next((t for t in [d.top_activity()] if "MainActivity" in t or "permission" in t.lower()), None),
+                 10, step=0.2, what="点麦克风后最上面的界面")
+    check("permission" not in top.lower(), f"点麦克风问了录音权限：{top}")
+    d.wait(lambda s: s.find(text="资源包") and s, 10, step=0.3, what="点麦克风打开资源包页")
+    check("permission" not in d.top_activity().lower(), "资源包页上又问了录音权限")
     d.shot("app", "没有语音包时点麦克风：打开资源包页")
     home(d, "语音输入")
     s = d.wait(lambda s: s.find(text="导入语音包后才能使用语音输入") and s, 8, step=0.3, what="语音输入页顶上的卡片")

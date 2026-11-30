@@ -48,9 +48,6 @@ data class EngineSettings(
 ) {
     val scheme: ShuangpinScheme get() = SCHEMES[shuangpin] ?: ShuangpinScheme.ZIRANMA
 
-    /** A capital U starts 拆字 in full 双拼 (乱序17's from D's key list), and 笔画查字 but on 乱序17: one switch with full pinyin's u. */
-    val shuangpinCapitalU: Boolean get() = chaizi
-
     /** Null for none, groups that make none, or the built-in 14/18 keys' groups (typed by their own session). */
     val ownKeyboard: NineKeyLetters? get() = ownKeys?.let(NineKeyLetters::ownOf)
 

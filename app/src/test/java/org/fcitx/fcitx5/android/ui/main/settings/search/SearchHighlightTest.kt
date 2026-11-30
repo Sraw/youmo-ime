@@ -385,6 +385,34 @@ class SearchHighlightTest {
         }
     }
 
+    // scrolled within the flash, the row's view bound to another setting: the veil goes with the setting, not the view
+    @Test
+    @Config(application = FcitxApplication::class, qualifiers = "zh-rCN-w393dp-h851dp-port-440dpi")
+    fun aRowRecycledWhileVeiledIsUnveiledAtOnce() {
+        TestShelves.use(voice = false)
+        val st = SettingsHarness()
+        try {
+            SearchHighlight.Hooks.flashed = null
+            val nav = (st.activity.supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment).navController
+            nav.navigate(SettingsRoute.Voice)
+            SearchHighlight.point(nav.currentBackStackEntry!!, SearchHighlight.PREF + AppPrefs.getInstance().keyboard.voiceEndMark.key)
+            until("flashed", { SearchHighlight.Hooks.flashed }, step = { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)) }) {
+                SearchHighlight.Hooks.flashed != null
+            }
+            val row = SearchHighlight.Hooks.flashed!!
+            fun drawn() = Bitmap.createBitmap(row.width, row.height, Bitmap.Config.ARGB_8888).also { row.draw(Canvas(it)) }.getPixel(1, 1)
+            val veiled = drawn()
+            val list = (st.page as PreferenceFragmentCompat).listView
+            // every holder to the pool, as rows scrolled off are
+            list.swapAdapter(list.adapter, true)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
+            assertNotEquals("unveiled", veiled, drawn())
+        } finally {
+            st.close()
+            TestShelves.use()
+        }
+    }
+
     @Test
     fun aControlShowingItsParentsStateFlashesThroughIt() {
         val card = View(ctx).apply {

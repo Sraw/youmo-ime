@@ -534,13 +534,13 @@
 - **前提**：B0-英文；工具栏放上 **单词提示**（栏窄放不下时在 **⋯** 面板里）。
 - **操作**：打 h e l，候选栏出来时打开 **⋯** 面板点 **单词提示**；再打 l o。
 - **预期**：hel 照打的原样上屏，不换成候选；之后的 l、o 直接上屏，输入框里是 hello。
-- **JVM**：`WordHintUatTest.midWordWhatIsTypedStaysAsTyped`；设备上手动。
+- **JVM**：`WordHintUatTest.midWordWhatIsTypedStaysAsTyped`；设备上手工跑（还没写成脚本）。
 
 ### TB-89 [P1] 单词提示只在英文里、不在网址邮箱密码框里
 - **前提**：B0；工具栏放上 **单词提示**。
 - **操作**：在拼音里展开工具栏；切到英文再看；在网址、邮箱、密码框里用英文看。
 - **预期**：拼音里没有这个按钮；英文里有；网址、邮箱、密码框（以及应用要求不提示的输入框）里没有（那里本来就不提示）。按钮页里没勾过它的人，升级后它在「以下一直显示在栏的右边」上面、不勾。
-- **JVM**：`WordHintUatTest.englishsAloneAndNotWhereItNeverSuggests`、`WordHintUatTest.theToolbarButtonsPageSaysWhatItDoes`、`WordHintTest.offeredInEnglishAloneAndNotWhereItNeverSuggests`、`WordHintTest.hiddenWhereNotOfferedLikeAnySituationalButton`；设备上手动。
+- **JVM**：`WordHintUatTest.englishsAloneAndNotWhereItNeverSuggests`、`WordHintUatTest.theToolbarButtonsPageSaysWhatItDoes`、`WordHintTest.offeredInEnglishAloneAndNotWhereItNeverSuggests`、`WordHintTest.hiddenWhereNotOfferedLikeAnySituationalButton`；设备上手工跑（还没写成脚本）。
 
 ### TB-90 [P1] 密码管理器的建议很多时，栏上左右滑，内容跟着手指走，下面没有滚动条
 - **前提**：B0，Android 11 或更新；装上假的密码管理器 autofill-dummy（`~/workspace/android-test-tools/autofill-dummy`，见它的 README）并设成自动填充服务，给它 15 个账号和一个钉住的锁：`adb shell am broadcast -n dev.sraw.autofilldummy/.ConfigReceiver --ei count 15 --ez pinned true`。

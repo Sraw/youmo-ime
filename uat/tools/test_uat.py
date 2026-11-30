@@ -224,6 +224,36 @@ class ScreenTest(unittest.TestCase):
             uat.to_downloads(d, screen(None))
         self.assertEqual([], tapped)
 
+    def test_the_prefs_file_keeps_the_other_settings_and_escapes_what_it_writes(self):
+        old = ("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n"
+               '    <string name="note">a &amp; b\n\nc &lt;d&gt;</string>\n'
+               '    <boolean name="guide_pending" value="true" />\n'
+               '    <set name="kept"><string>x</string></set>\n</map>\n')
+        root = uat.ET.fromstring(uat.prefs_xml(old, {"guide_pending": False, "intro_seen": 'a&b<"c>'}))
+        self.assertEqual("a & b\n\nc <d>", root.find("string[@name='note']").text)
+        self.assertEqual(["x"], [e.text for e in root.find("set[@name='kept']")])
+        self.assertEqual(["false"], [e.get("value") for e in root.findall("boolean[@name='guide_pending']")])
+        self.assertEqual('a&b<"c>', root.find("string[@name='intro_seen']").text)
+        self.assertEqual("1", uat.ET.fromstring(uat.prefs_xml("", {"k": "1"})).find("string[@name='k']").text)
+        with self.assertRaises(uat.Blocked):
+            uat.prefs_xml("<map><string name=", {"k": "1"})
+
+    def test_a_cleared_release_build_skips_the_guide_from_its_first_page_or_finds_the_home(self):
+        welcome = uat.Screen(f'<hierarchy><window type="1"><node package="{uat.PKG}" text="跳过引导" '
+                             f'bounds="[0,900][200,1000]"/></window></hierarchy>')
+        home = uat.Screen(f'<hierarchy><window type="1"><node package="{uat.PKG}" resource-id="{uat.PKG}:id/toolbar" '
+                          f'bounds="[0,0][1080,150]"><node package="{uat.PKG}" text="幽默输入法" bounds="[0,0][300,150]"/></node>'
+                          f'<node package="{uat.PKG}" content-desc="搜索设置" bounds="[900,0][1000,150]"/></window></hierarchy>')
+        for name, shown, taps in (("the guide's welcome", welcome, [(100, 950)]), ("the settings home", home, [])):
+            with self.subTest(name):
+                d = uat.Device("5556")
+                tapped = []
+                d.sh = lambda cmd, **kw: ""
+                d.screen = lambda: shown
+                d.tap = lambda xy, after=None: tapped.append(xy)
+                uat.skip_guide(d)
+                self.assertEqual(taps, tapped)
+
     def test_the_input_methods_touchable_region_is_read_from_dumpsys_input(self):
         # InputDispatcher's window line as redroid 14 printed it
         d = uat.Device("5556")

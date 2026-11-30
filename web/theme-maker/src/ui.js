@@ -645,7 +645,9 @@
     const f = await pick($('layout-input'));
     if (!f) return;
     try {
-      own = M.openLayout(E, new Uint8Array(await f.arrayBuffer()));
+      // a file far past the limit is not read whole to be refused
+      const max = E.layoutFormat().limits.bytes;
+      own = M.openLayout(E, new Uint8Array(await f.slice(0, max + 1).arrayBuffer()), f.size);
     } catch (e) {
       toast('打不开这个布局：' + (e.message || e));
       return;

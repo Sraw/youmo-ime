@@ -1,7 +1,7 @@
 # 21 引导页和版本介绍
 
 区域代号 `GD`。新装第一次打开应用走完整引导（欢迎、启用、选为默认、导入文字包、选中文输入法、几页功能介绍）；
-升级上来的第一次打开看这一版的新功能介绍。规则见 docs/getting-started.md「第一次打开」、specs/app.md「引导和版本介绍」。
+升级上来的第一次打开看这一版的新功能介绍。规则见 docs/getting-started.md「第一次打开」、specs/app.md「The guide and the version intros」。
 
 脚本里「当成新装」的做法：重置后用 App 自己的身份把设置里的 `guide_pending` 写成 true、`intro_seen` 写成这一版最新的介绍
 （和新装时判定写下的一样，资源包留着）；「当成升级」：重置后删掉这几项（留着资源包、清掉设置的 App 就是升级上来的样子）。
@@ -9,20 +9,20 @@
 ### GD-01 [P0] 新装：六类页依次出现，上一步和返回键，完成后进首页
 - **前提**：B0-设置，然后当成新装（见上），系统里幽默输入法已启用并设为当前键盘。
 - **操作**：打开应用；在每一页看底部的按钮，点 **开始**、**下一步** 一页页往后，到输入法页后再按一次系统返回键、点一次 **上一步**，再往后点到最后一页，点 **完成**。
-- **预期**：依次是 欢迎（底部 **跳过引导**、**开始**，没有上一步）、启用（标题「启用输入法」，✓ 已启用，下面一行「以前用过？从备份恢复」）、选为默认（标题「选为默认输入法」，✓ 已选好）、导入文字包（✓ 已导入文字包 vN 只出现一次，没有「不导入的话键盘不能打字」）、选中文输入法、三页功能介绍（笔画筛选、拆字、上滑和下滑，底部 **跳过介绍**；拆字那页按选的键盘说打法：全键盘全拼「先按 u」，九键、14 键、18 键全拼「长按带 U 的键选 U」，双拼「全键盘按 ⇧U，其他键盘长按带 U 的键选 U」，乱序17 也算双拼）；每一页都左对齐，标题是同一行：左边小图标、右边标题（欢迎、启用、选为默认、导入文字包、选中文输入法从顶上排起，功能介绍在图下面）；返回键和 **上一步** 都回到上一页；最后一页的按钮是 **完成**，点了进设置首页；再从桌面打开应用直接是设置首页。
+- **预期**：依次是 欢迎（底部 **跳过引导**、**开始**，没有上一步）、启用（标题「启用输入法」，✓ 已启用，下面一行「以前用过？从备份恢复」）、选为默认（标题「选为默认输入法」，✓ 已选好）、导入文字包（✓ 已导入文字包 vN 只出现一次，没有「不导入的话键盘不能打字」）、选中文输入法、三页功能介绍（笔画筛选、拆字、上滑和下滑，底部 **跳过介绍**；默认的全键盘全拼，拆字那页写「先按 u」，别的键盘的写法见 GD-03）；每一页都左对齐，标题是同一行：左边小图标、右边标题（欢迎、启用、选为默认、导入文字包、选中文输入法从顶上排起，功能介绍在图下面）；返回键和 **上一步** 都回到上一页；最后一页的按钮是 **完成**，点了进设置首页；再从桌面打开应用直接是设置首页。
 - **JVM**：`SetupActivityTest.theGuidesPagesInOrder`（页序、欢迎页的按钮）、`SetupActivityTest.backIsThePreviousPageAndOnTheFirstItLeaves`（返回键 = 上一步，第一页按返回离开、本进程不再弹、引导还算没走完）、`SetupActivityTest.theGuidesEndSeesTheIntroAndGoesHome`（完成写下走完、看过本版介绍，进设置首页）、`SetupPagesTest.theSystemStepsReadAsTheOtherPages`（两个系统步骤的标题、小图标、**去启用**）；设备上留作冒烟。
 
 ### GD-02 [P0] 输入法页：按勾的先后排，双拼方案
 - **前提**：同 GD-01，打开应用后一路 **下一步** 到选中文输入法页。
-- **操作**：勾 **双拼**，在展开的 **方案** 里选「首道」；取消 **拼音**；勾 **五笔**；点 **下一步**；点 **跳过介绍**；打开 **输入法** 页，再打开 **输入法 → 双拼** 看 **方案**。
-- **预期**：勾上的行右边依次标 ①②，取消拼音后双拼是 ①、五笔是 ②；输入法列表是 双拼、五笔、英文；双拼的方案是首道。
+- **操作**：勾 **双拼**，在展开的 **方案** 里选「首道」；在拼音下的 **键盘** 里点「九键」；取消 **拼音**；勾 **五笔**；点 **下一步**；点 **跳过介绍**；打开 **输入法** 页，再打开 **输入法 → 双拼** 看 **方案**。
+- **预期**：点了的「首道」「九键」亮着（选中）；勾上的行右边依次标 ①②，取消拼音后双拼是 ①、五笔是 ②；输入法列表是 双拼、五笔、英文；双拼的方案是首道；拼音没勾，选的九键不写下（拼音的键盘不变，JVM 上查）。
 - **JVM**：`SetupActivityTest.theInputMethodPageWritesWhatIsTickedInTheirOrder`（勾、取消、选方案后点下一步：引擎收到的列表是双拼、五笔、英文，双拼方案是首道，拼音没勾不写键盘）、ime-core `ImPicksTest.numberedInTheOrderTickedAndMovedUpWhenOneIsTakenOff`、`ImPicksTest.thoseThisPageDoesNotListStayInTheirOrderAfter`；设备上留作冒烟（真引擎写进配置）。
 
 ### GD-03 [P1] 输入法页：拼音选九键；再进这一页不改就不写
 - **前提**：同 GD-02。
-- **操作**：在拼音下的 **键盘** 里选「九键」，点 **下一步**；点 **上一步** 回到这一页，什么都不改，点 **下一步**。
-- **预期**：拼音的键盘是九键；第二次 **下一步** 什么都不写：输入法列表、键盘、方案都和第一次之后一样。
-- **JVM**：`SetupActivityTest.pinyinsKeyboardIsWrittenAndThePageAgainUnchangedWritesNothing`（选九键写进键盘设置，列表和方案没变就不调引擎；重新打开、不改点下一步，`setEnabledIme`、`setImOptions` 都没调，键盘还是九键）、ime-core `ImPicksTest.takenAsTheyAreNothingIsWritten`、`ImPicksTest.onlyTheSchemeOrOnlyTheKeyboardWhenOnlyItChanged`；设备上不跑。
+- **操作**：在拼音下的 **键盘** 里选「九键」，点 **下一步**，往后翻到拆字那页；点 **上一步** 回到输入法页，什么都不改，点 **下一步**。
+- **预期**：拼音的键盘是九键；拆字那页按九键说打法：「长按带 U 的键选 U，再打每部分的拼音」（全键盘全拼是「先按 u」，双拼和乱序17 是「全键盘按 ⇧U，其他键盘长按带 U 的键选 U」）；第二次 **下一步** 什么都不写：输入法列表、键盘、方案都和第一次之后一样。
+- **JVM**：`SetupActivityTest.pinyinsKeyboardIsWrittenAndThePageAgainUnchangedWritesNothing`（选九键写进键盘设置，列表和方案没变就不调引擎；重新打开、不改点下一步，`setEnabledIme`、`setImOptions` 都没调，键盘还是九键）、ime-core `ImPicksTest.takenAsTheyAreNothingIsWritten`、`ImPicksTest.onlyTheSchemeOrOnlyTheKeyboardWhenOnlyItChanged`、app `IntroPagesTest.eachUserSeesTheChaiziPageOfTheirKeyboard`、ime-core `GuideFeatureTest.theChaiziPageIsPinyinsWhereItHasIt`（全键盘、九键、双拼各看到自己的拆字页）；设备上不跑。
 
 ### GD-04 [P1] 输入法页一个都不勾：什么都不变
 - **前提**：同 GD-02。
@@ -64,37 +64,37 @@
 - **前提**：当成新装、还没导入文字包（引导没走完），本进程里在引导第一页按返回离开过。
 - **操作**：在测试页点「普通文本」框，点键盘上的「需要导入文字包」；在引导里按返回键一直退到离开引导；切到别的应用再切回来。
 - **预期**：打开的是引导，停在导入文字包页；离开引导后回到 **资源包** 页；切回来后引导不再出来。
-- **JVM**：`SetupActivityTest.thePackGateLeftByBackDoesNotComeBack`（键盘的文字包入口打开引导的文字包页，即使本进程跳过过；按返回退出后，设置页再回到前台不再打开引导）、ime-core `GuidePolicyTest.eachEntry`、`GuidePolicyTest.leftByBackOnTheFirstPageFromThePackGateItIsNotShownAgain`；设备上不跑（要清掉文字包，键盘上那一行由 PackGateView 的用例管）。
+- **JVM**：`MainActivityGuideTest.thePackGateLeftByBackDoesNotComeBack`（键盘的文字包入口打开引导的文字包页，即使本进程跳过过；按返回退出后，设置页再回到前台不再打开引导）、ime-core `GuidePolicyTest.eachEntry`、`GuidePolicyTest.leftByBackOnTheFirstPageFromThePackGateItIsNotShownAgain`；设备上不跑（要清掉文字包，键盘上那一行由 PackGateView 的用例管）。
 
 ### GD-11 [P1] 从键盘上打开设置的某一页：只开那一页，什么都不弹
 - **前提**：当成新装（引导等着），或当成升级（介绍等着）。
 - **操作**：在键盘的 ⋯ 里打开 **输入法**（或快速输入）；返回；从桌面打开应用。
 - **预期**：从键盘打开时只出那一页，引导、介绍都不弹；之后从桌面打开时才弹。
-- **JVM**：`SetupActivityTest.aKeyboardsPageOpensNothingAndTheLauncherAfterDoes`（从键盘的路由打开：不启动引导；之后按桌面打开处理，启动引导）、ime-core `GuidePolicyTest.eachEntry`；设备上不跑。
+- **JVM**：`MainActivityGuideTest.aKeyboardsPageOpensNothingAndTheLauncherAfterDoes`（从键盘的路由打开：不启动引导；之后按桌面打开处理，启动引导）、ime-core `GuidePolicyTest.eachEntry`；设备上不跑。
 
 ### GD-12 [P0] 0.6.3 升级到 0.7.0：出 0.7.0 的介绍，不出引导，输入法列表不变
 - **前提**：装 0.6.3 正式包，导入文字包，在 **输入法** 里加了五笔、删掉拼音（只用五笔）；覆盖装 0.7.0。设备脚本模拟这个前提：当成新装，在引导的输入法页只勾五笔，再把设置写成升级后的样子（没看过介绍、没有引导）；真的覆盖装发版时手工跑。
 - **操作**：从桌面打开应用，一页页看完介绍；再看 **输入法** 页。
-- **预期**：出的是版本介绍（长句联想、增强语音包和语音写法两页；没有拆字那页：只用五笔的人用不到。用双拼的看到「双拼也能拆字」，用九键、14 键、18 键全拼的看到「各键盘都能拆字」，两样都用的只看双拼那页），不是完整引导；页面上方没有版本号（只有一版）；看完进设置首页，输入法列表还是五笔、英文。
-- **JVM**：`GuideClassifyTest.aSixUsersPrefsAreAnUpgrade`（0.6 的设置判成升级，不出引导）、ime-core `GuideFeatureTest.anIntroKeepsOnlyItsPagesForTheUser`（按用的输入法留页）；设备上按模拟的前提照跑，真的从 0.6.3 正式包覆盖装发版时手工跑。
+- **预期**：出的是版本介绍（长句联想、增强语音包和语音写法两页；没有拆字那页：只用五笔的人用不到。用双拼的看到「双拼也能拆字」，用九键、14 键、18 键全拼的看到「九键、14 键、18 键也能拆字」，两样都用的只看双拼那页），不是完整引导；页面上方没有版本号（只有一版）；看完进设置首页，输入法列表还是五笔、英文。
+- **JVM**：`GuideClassifyTest.anyOfThreeSignsIsAnUpgrade`（0.6 的设置判成升级，不出引导）、ime-core `GuideFeatureTest.anIntroKeepsOnlyItsPagesForTheUser`（按用的输入法留页）；设备上按模拟的前提照跑，真的从 0.6.3 正式包覆盖装发版时手工跑。
 
 ### GD-13 [P0] 介绍页勾「以后不再显示」：之后不弹；关于里还能打开
 - **前提**：B0-设置，然后当成升级（见上），系统里幽默输入法已启用并设为当前键盘。
 - **操作**：从桌面打开应用；在第一页介绍上勾 **以后不再显示**，按 Home 键；再从桌面打开应用；打开右上角 **⋮ → 关于 → 版本介绍**，点 **0.7.0**。
-- **预期**：第一次打开出 0.7.0 的介绍（底部 **跳过介绍**，上面有 **以后不再显示**；刚开机、引擎还在冷启动时停在首页等它读完再出，可能要几十秒，`adb logcat -s` 里的 `guide:` 行说明走了哪条路）；勾了以后再打开直接是设置首页；关于 → 版本介绍里 0.7.0 一行能打开它的每一页（没有 **以后不再显示**）。
-- **JVM**：`SetupActivityTest.aSlowEngineStillShowsTheIntrosOnTheHomePage`（引擎 11 秒后才答也照出）、`SetupActivityTest.anIntroAfterTheStepsIsSeenOnItsFirstPageAndNeverAtOnce`（第一页介绍出来就算看过，勾不再显示立刻写下）、`SetupActivityTest.aVersionFromAboutShowsEveryPageAndMarksNothing`（关于里打开：每一页，不显示勾选，不改看过）、ime-core `GuidePolicyTest.neverAgain`；设备上照跑（真的 Home 键、重新打开）。
+- **预期**：第一次打开出 0.7.0 的介绍（底部 **跳过介绍**，上面有 **以后不再显示**；刚开机、引擎还在冷启动时停在首页等它读完再出，可能要几十秒，`adb logcat -s` 里的 `guide:` 行说明走了哪条路）；勾了以后再打开直接是设置首页；关于 → 版本介绍里 0.7.0 一行能打开它的每一页（双拼和九键、14 键、18 键的拆字页都在；没有 **以后不再显示**）。
+- **JVM**：`MainActivityGuideTest.aSlowEngineStillShowsTheIntrosOnTheHomePage`（引擎 11 秒后才答也照出）、`SetupActivityTest.anIntroAfterTheStepsIsSeenOnItsFirstPageAndNeverAtOnce`（第一页介绍出来就算看过，勾不再显示立刻写下）、`SetupActivityTest.aVersionFromAboutShowsEveryPageAndMarksNothing`（关于里打开：每一页，不显示勾选，不改看过）、ime-core `GuidePolicyTest.neverAgain`；设备上照跑（真的 Home 键、重新打开）。
 
 ### GD-14 [P1] 恢复整份备份：0.6.x 的出介绍，0.7.0 看过的不弹
 - **前提**：B0-设置；一份 0.6.x 导出的整份备份，一份 0.7.0 看过介绍后导出的整份备份。
 - **操作**：**备份与恢复 → 从备份恢复**，选 0.6.x 的那份，等应用重启后看；再恢复 0.7.0 的那份，重启后看。
 - **预期**：恢复 0.6.x 的以后出 0.7.0 的介绍；恢复 0.7.0 看过介绍的以后不弹。
-- **JVM**：`GuideClassifyTest.aSixUsersPrefsAreAnUpgrade`、`GuideClassifyTest.anUpgradeStaysOneWhenItsIntrosAreSeen`（四个键跟着整份备份走，看过的不再判）；要两版的真备份，发版时手工跑。
+- **JVM**：`GuideClassifyTest.anyOfThreeSignsIsAnUpgrade`、`GuideClassifyTest.anUpgradeStaysOneWhenItsIntrosAreSeen`（四个键跟着整份备份走，看过的不再判）；要两版的真备份，发版时手工跑。
 
 ### GD-15 [P1] 清除应用数据后打开：出完整引导
 - **前提**：B0-设置。
 - **操作**：`adb shell pm clear <包名>`；从桌面打开应用。
 - **预期**：出完整引导（欢迎页）。脚本跑完把资源包重新导入。
-- **JVM**：`GuideClassifyTest.clearedDataIsANewInstall`、ime-core `GuideStateTest.clearedDataIsANewInstall`；设备上照跑（真的 pm clear）。
+- **JVM**：`GuideClassifyTest.clearedDataIsANewInstall`、ime-core `GuideStateTest.whatHadData`；设备上照跑（真的 pm clear）。
 
 ### GD-16 [P1] 新装后重启、在锁屏下用过键盘，解锁后打开：出完整引导
 - **前提**：新装要测的那一版，在系统设置里启用并设为当前键盘，设了锁屏密码。

@@ -9,7 +9,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceFragment
 
-/** The sound and vibration of a key press: the second section of AppPrefs.Keyboard, a page of its own. */
+/** The sound and vibration of a key press: the last section of AppPrefs.Keyboard, a page of its own. */
 class SoundSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().keyboard) {
 
     override fun createUi(screen: PreferenceScreen) = build(screen)

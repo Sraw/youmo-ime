@@ -435,6 +435,8 @@ def tb23(d):
 
 case("TB-53", needs="manual:平面键时悬浮键盘竖屏、横屏的四角，看图")(lambda d: None)
 case("TB-90", needs="manual:要装 autofill-dummy 当密码管理器，建议是它那边画的，看划的方向和有没有滚动条")(lambda d: None)
+case("TB-88", needs="manual:打到一半在 ⋯ 面板里点单词提示，已打的照原样上屏；还没写成脚本，在模拟器上手工跑")(lambda d: None)
+case("TB-89", needs="manual:单词提示只在英文里、网址邮箱密码框里没有；还没写成脚本，在模拟器上手工跑")(lambda d: None)
 
 
 @case("TB-41", mutates=True)
@@ -660,15 +662,23 @@ def tb87(d):
     d.hide_keyboard()
     d.open_settings()
     d.goto("按键", "工具栏按钮")
+    # scrolled up off the bottom sixth, where the navigation bar may sit
+    low = d.screen_h() * 5 // 6
     for _ in range(10):
         s = d.screen()
         n = s.find(contains="单词提示")
-        if n and n.c[1] < 2000:
+        if (n and n.c[1] < low) or not d.scroll(s):
             break
-        if not d.scroll(s):
-            raise Blocked("工具栏按钮页里没有「单词提示」")
+    else:
+        s = d.screen()
+        n = s.find(contains="单词提示")
+    if not n:
+        raise Blocked("工具栏按钮页里没有「单词提示」")
     check("英文：切换单词提示和逐个字母上屏" in n.text, f"按钮页的单词提示一行是「{n.text}」")
-    box = min((b for b in s.nodes if b.cls == "CheckBox"), key=lambda b: abs(b.c[1] - n.c[1]))
+    boxes = [b for b in s.nodes if b.cls == "CheckBox"]
+    if not boxes:
+        raise Blocked("工具栏按钮页上没有勾选框")
+    box = min(boxes, key=lambda b: abs(b.c[1] - n.c[1]))
     if not box.checked:
         d.tap(box.c, 0.8)
     d.shot("app", "工具栏按钮页：单词提示勾上，下面一行小字")
