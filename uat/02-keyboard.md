@@ -457,14 +457,14 @@
 
 ### KB-89 [P2] 图标位置选「顶部」：键的上边中间
 - **前提**：B0-设置，上滑、下滑、两个图标位置都是默认。
-- **操作**：**按键 → 下滑图标位置** 选「顶部」，回测试页看 z 和退格；再把 **下滑图标位置** 选「底部」、**上滑图标位置** 选「顶部」，看 z、q 和退格；横屏再看一次；都改回默认。
-- **预期**：下滑图标位置「顶部」：z 的撤销图标在键的上边中间，「，」还在右上；退格的恢复在上边中间、清除在右上。上滑「顶部」、下滑「底部」：z 的「，」在上边中间、字母 z 位置不变（不像「底部」那样把字母往上挪），撤销在下边中间；q 的 1 在上边中间；退格的清除在上边中间、恢复在下边中间。横屏键太矮：顶部的改到右上、底部的改到右下：「，」在右上，撤销在右下；退格的清除在右上、恢复在右下。再把两项对调（上滑「底部」、下滑「顶部」），横屏看 z：撤销在右上、「，」在右下，按各自的边放（和退格的规则一样）。最后上滑改回右上、下滑仍是「顶部」，横屏看 z 和退格：撤销在左上（右上有「，」，顶部按右上、左上、右下、左下挑第一个空角），退格的清除在右上、恢复在左上。没有两个标记叠在一起。
-- **JVM**：`KeyMarksUatTest.theTopIsTheTopEdgesMiddle`（六行：下滑顶部、上滑顶部、一顶一底、横屏、横屏对调、横屏单独顶部）；`KeyMarkPositionSettingsTest.theTwoTogetherTheOthersPlaceGreyedOut`（选项列表有「顶部」）；画法见 `KeyMarksTopTest.aSymbolAtTheTopIsTheTopEdgesMiddleTheLabelWhereItWas`、`KeyMarksTopTest.aTextAtTheTopIsKeptBetweenTheCornersOnItsEdge`（顶部的文字不碰右上的小字）、`KeyMarksTest.theTopIsTheTopEdgesMiddleForEitherWay`（含矮键上一顶一底：字母键和功能键一样各按自己的边放）。
+- **操作**：**按键 → 下滑图标位置** 选「顶部」，回测试页看 z 和退格；再把 **下滑图标位置** 选「底部」、**上滑图标位置** 选「顶部」，看 z、q 和退格；键盘高度选矮，在数字框里看数字键盘的退格；横屏再看一次；都改回默认。
+- **预期**：下滑图标位置「顶部」：z 的撤销图标在键的上边中间，「，」还在右上；退格的恢复在上边中间、清除在右上。上滑「顶部」、下滑「底部」：z 的「，」在上边中间、字母 z 位置不变（不像「底部」那样把字母往上挪），撤销在下边中间；q 的 1 在上边中间；退格的清除在上边中间、恢复在下边中间。键盘高度矮时数字键盘的退格清除在上、恢复在下，两个都画，退格图标仍在键的正中，不被挤到一边，三个不叠。横屏键太矮：顶部的改到右上、底部的改到右下：「，」在右上，撤销在右下；退格的清除在右上、恢复在右下。再把两项对调（上滑「底部」、下滑「顶部」），横屏看 z：撤销在右上、「，」在右下，按各自的边放（和退格的规则一样）。最后上滑改回右上、下滑仍是「顶部」，横屏看 z 和退格：撤销在左上（右上有「，」，顶部按右上、左上、右下、左下挑第一个空角），退格的清除在右上、恢复在左上。没有两个标记叠在一起。
+- **JVM**：`KeyMarksUatTest.theTopIsTheTopEdgesMiddle`（六行：下滑顶部、上滑顶部、一顶一底、横屏、横屏对调、横屏单独顶部）；`KeyMarkPositionSettingsTest.theTwoTogetherTheOthersPlaceGreyedOut`（选项列表有「顶部」）；keyboard-scene `BackspaceMarksTest.backspacesIconStaysWhereItIsBetweenMarksOnOppositeSides`（各键盘、各形态、矮的数字键盘：标记在上下或对角两边时退格图标不挪，按图标画出来的线条量不叠；矮的数字键盘一顶一底两个都画）；`SceneIconsTest.eachIconsInkIsItsDrawablesPaths`（每个图标的线条范围和 App 的图标文件一致）；画法见 `KeyMarksTopTest.aSymbolAtTheTopIsTheTopEdgesMiddleTheLabelWhereItWas`、`KeyMarksTopTest.aTextAtTheTopIsKeptBetweenTheCornersOnItsEdge`（顶部的文字不碰右上的小字）、`KeyMarksTest.theTopIsTheTopEdgesMiddleForEitherWay`（含矮键上一顶一底：字母键和功能键一样各按自己的边放）。
 
 ### KB-67 [P1] 什么设置下键上的字、小字、快捷键图标都不叠在一起
 - **前提**：任意。
 - **操作**：上滑图标位置和下滑图标位置的每种能选的组合（7×7 去掉两项相同的，都选无可以，共 43 种），在全键盘、九键、14 键、18 键、双拼九键 / 14 / 18、英文九键、大千、注音九键、五笔两行字根、五笔键名、数字键盘、符号页上看，键盘高度标准和紧凑、悬浮、单手、横屏都看。
-- **预期**：每个键上字（或图标）、键角小字、快捷键图标两两不叠。同一类东西整个键盘一样大；碰上时：标记在自己的角里挪（不换到别的角），再字那一类整个键盘一起缩小（最多 6%），再标记那一类一起缩小（最小到 0.875）；还碰上就不画这个标记（先省默认的，后省自己设过的；各按功能键下滑的、快捷键、键角小字的次序；自己设的文字放不下先画成一个字加「…」，再不行画两条横线的图标；只有一个字、画得像键角小字的，先画回快捷键文字的大小，见 KB-72、T9-71），滑动照常能打出它。默认设置下角标符号一个不省（KeyMarksEverywhereUatTest 打印 left out (0)，它只数角标符号；只差不到半个像素的不算碰上）；功能键的标记照上面的次序会省：悬浮的大千、注音九键的 ⌫ 省掉下滑的「恢复」（注音九键清除、恢复两个都省），大千下滑图标在底部时还省快捷键图标（keyboard-scene `BackspaceMarksTest`）。
+- **预期**：每个键上字（或图标）、键角小字、快捷键图标两两不叠。同一类东西整个键盘一样大；碰上时：标记在自己的角里挪（不换到别的角），再字那一类整个键盘一起缩小（最多 6%），再标记那一类一起缩小（最小到 0.875）；还碰上就不画这个标记（先省默认的，后省自己设过的；各按功能键下滑的、快捷键、键角小字的次序；自己设的文字放不下先画成一个字加「…」，再不行画两条横线的图标；只有一个字、画得像键角小字的，先画回快捷键文字的大小，见 KB-72、T9-71），滑动照常能打出它。默认设置下角标符号一个不省（KeyMarksEverywhereUatTest 打印 left out (0)，它只数角标符号；只差不到半个像素的不算碰上）；图标按画出来的线条量，不按四周的方框。默认设置下悬浮的各键盘 ⌫ 的清除、恢复都画（keyboard-scene `BackspaceMarksTest`）；功能键的标记照上面的次序会省：下滑图标在左下时悬浮的大千、注音九键省「恢复」，大千下滑图标在底部时省快捷键图标。
 - **JVM**：`KeyMarksEverywhereUatTest.noKeyDrawsTwoThingsOverEachOtherUpright`、`noKeyDrawsTwoThingsOverEachOtherTurned`（上面每种键盘的每个键 × 43 种组合 × 标准 / 紧凑 / 悬浮 / 单手 / 紧凑单手 / 横屏 / 横屏紧凑，系统字号不影响，按画出来的墨迹量，两两不相交，省掉的标记打印出来）；`KeyMarksScreenshotTest.noRoomAnotherCornerOfTheKey`（紧凑单手全键盘右下、五笔左下，悬浮大千底部的图；测试名是旧规则（换到另一个角）留下的，现在图里标记只在自己的角里挪、放不下就不画，不换角）；keyboard-scene `KeyMarkYieldTest`（让的次序）。
 
 ### KB-68 [P2] 中文键盘字母大小写三档
