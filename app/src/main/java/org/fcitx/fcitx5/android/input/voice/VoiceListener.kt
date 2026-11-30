@@ -50,7 +50,7 @@ class VoiceListener(
     private val events: Events,
     private val hotwords: suspend () -> VoiceHotwords.Words,
     private val language: VoiceChoice.Language,
-    // null: other apps' playback goes on (语音输入时暂停播放 off)
+    // null: other apps' playback goes on (说话时暂停播放 off)
     audio: AudioManager? = null,
     // its file read off the main thread, handed over with [Events.loaded]
     private val writing: () -> VoiceWriting,

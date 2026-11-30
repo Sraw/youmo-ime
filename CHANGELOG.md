@@ -13,6 +13,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 主要变化
 
 - 新装后第一次打开有完整的引导：欢迎、启用、选为默认、导入文字包、选中文输入法（勾上要用的，勾的先后就是切换顺序；拼音选键盘、双拼选方案），再用几页图文介绍笔画筛选、拆字、上滑和下滑这些不容易发现的功能（只讲你勾的输入法用得到的）。每页都能跳过，中途离开下次从那一页接着走。升级上来的第一次打开介绍这一版的新功能，勾上 **以后不再显示** 以后不再弹；看过的在 **关于 → 版本介绍** 里还能打开。
+- 设置里新增 **语音输入** 页：语音的设置从 **按键** 搬过来（**改错后问要不要记住** 从用户词库搬过来），上面写着现在用的语音包和怎么开始说话；没导入语音包或包用不了时几行灰掉，顶上一张卡片说为什么、点一下去导入。**按键** 页分成键面、长按和滑动、空格和语言键三组，常去的 **按键字符和快捷键**、**工具栏按钮** 放到最上面；几行改了名（**长按空格**、**滑动空格移动光标**、**中文键盘字母大小写**、**句末句号**、**说话时暂停播放**），搜旧名照样找得到。
 
 ---
 
@@ -20,7 +21,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 主要变化
 
-- 语音输入时暂停别的应用在放的音乐、视频，免得被当成说的话听进去：麦克风一开就暂停，说完交还，它们通常自己接着放。说着时来电话、响闹钟就当作说完，已经说的照常上屏。**按键 → 语音输入时暂停播放** 可以关掉。
+- 语音输入时暂停别的应用在放的音乐、视频，免得被当成说的话听进去：麦克风一开就暂停，说完交还，它们通常自己接着放。说着时来电话、响闹钟就当作说完，已经说的照常上屏。**语音输入 → 说话时暂停播放** 可以关掉。
 - 双拼可以让编码行显示按下的双拼字母，不显示完整拼音：双拼设置里打开 **编码行显示双拼按键**（默认关），小鹤打 `nihc` 编码行就是 `ni hc`。全键盘、18 键、14 键、九键和每个方案都能用；18 键、14 键、九键显示每个键读出的那个字母（九键自然码 6 4 4 5 显示 `ni hk`），按回车上屏的也是这些字母；音节条和九键左边的音节列也显示成双拼字母（自然码 sha 是 `ua`，声母 sh 是 `u`）。
 - 剪贴板加了 **收藏**：面板栏上分「最近」「收藏」两页，在最近里长按一条选 **收藏**，它就一直留着，不算进上限，清空最近也不影响；收藏里能 **取消收藏**（可撤销）、**移到最前**。以前置顶的条目升级后在收藏里。恢复备份时收藏和手机上的合并，手机上的收藏（包括敏感的）都留着。关掉「记录剪贴板历史」后收藏照样能用。
 - 九键、14 键、18 键的拼音也能中英混输了：按英文词每个字母所在的键，比如九键 `474663` 出 iPhone，`9633474663` 出「我的iPhone」，和全键盘一样由 **中英混输** 开关管，也打得出英文里学到的词。编码行上英文那段显示小写字母，按回车上屏的就是它（`iphone`）。
@@ -69,7 +70,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Main changes
 
-- Voice input pauses music and videos playing in other apps, so they are not heard as speech: paused as the microphone opens and handed back once you finish, the apps usually going on by themselves. A call or an alarm while you speak ends the talk as if you had finished, what you said typed. **按键 → 语音输入时暂停播放** turns it off.
+- Voice input pauses music and videos playing in other apps, so they are not heard as speech: paused as the microphone opens and handed back once you finish, the apps usually going on by themselves. A call or an alarm while you speak ends the talk as if you had finished, what you said typed. **语音输入 → 说话时暂停播放** turns it off.
 - 双拼 can show the keys pressed in the code row instead of the full pinyin: turn on **编码行显示双拼按键** in 双拼's settings (off by default) and 小鹤's `nihc` shows `ni hc`. On the full, 18, 14 and nine keys and with every scheme; on the 18, 14 and nine keys each key shows the letter it was read as (自然码's 6 4 4 5 on the nine keys shows `ni hk`), and Enter puts in those letters; the syllable bar and the nine keys' column show their syllables as keys too (自然码's sha as `ua`, the initial sh as `u`).
 - The clipboard has **Favorites**: its panel has two pages, Recent and Favorites. Long-press an entry in Recent and pick **Favorite** to keep it: it does not count against the limit and clearing Recent leaves it. In Favorites, **Remove from favorites** (undoable) and **Move to top**. Pinned entries are favorites after the upgrade. Restoring a backup merges the favorites with the phone's, every one on the phone kept, sensitive ones too. With clipboard history off the favorites still work.
 - 中英混输 on pinyin's nine, 14 and 18 keys: tap the keys of an English word's letters, as `474663` for iPhone or `9633474663` for 我的iPhone on the nine keys, under the same **中英混输** switch as the full keyboard, words learned in English included. The code row shows such a word in lower case, and Enter commits that (`iphone`).

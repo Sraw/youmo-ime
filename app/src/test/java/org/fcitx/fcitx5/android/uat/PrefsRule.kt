@@ -21,6 +21,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.input.shortcut.SwipeMigration
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.ui.main.settings.PopupOverridesFragment
 import org.fcitx.fcitx5.android.utils.appContext
@@ -37,6 +38,7 @@ class PrefsRule : ExternalResource() {
     // 表情 opens the panel last shown, which another test may have left at 颜文字 or the symbols
     override fun before() {
         found = HashMap(store.all)
+        forgetFunLoads()
         set(AppPrefs.getInstance().internal.lastPickerType, PickerWindow.Key.Emoji.name)
         set(AppPrefs.getInstance().internal.symbolPanelCategory, "")
         // a once-only notice, which another test may have had shown (any test opening the clipboard tells its pins moved)
@@ -112,6 +114,13 @@ class PrefsRule : ExternalResource() {
         putBackFound()
         // the key page's one step back outlives the page
         PopupOverridesFragment.forgetUndo()
+        forgetFunLoads()
+    }
+
+    // the enhanced runtime's last load, kept for the next page in the process as the prefs are
+    private fun forgetFunLoads() {
+        VoiceFeature.funLoadsForTest = null
+        VoiceFeature.lastFunLoads = null
     }
 
     // in one commit: a setting a test forgot to put back does not leak into the next test

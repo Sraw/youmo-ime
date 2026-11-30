@@ -55,6 +55,47 @@ class SettingsSearchTest {
         assertEquals(listOf(1, 2, 3), found("虚拟"))
     }
 
+    // 语音输入 the page, a choice of 长按空格 and a swipe's command: the page first, the rest in the pages' order
+    @Test
+    fun aPageComesBeforeWhatElseHasItsName() {
+        val voice = SettingsSearch(
+            listOf(
+                Entry("语音输入", "", listOf("按键", "长按空格"), 1, "value:space=Voice", Kind.VALUE),
+                Entry("语音输入", "", listOf("按键字符和快捷键"), 2, "cmd:voice", Kind.COMMAND),
+                Entry("语音输入", "", emptyList(), 3, "page:Voice", Kind.PAGE),
+            )
+        )
+        assertEquals(listOf(3, 1, 2), voice.find("语音").map { it.target })
+    }
+
+    // the page jumps only its namesakes: a setting as long, named otherwise and listed earlier, keeps its place
+    @Test
+    fun aPageJumpsOnlyWhatHasItsName() {
+        val voice = SettingsSearch(
+            listOf(
+                Entry("语音输入", "", listOf("按键", "长按空格"), 1, "value:space=Voice", Kind.VALUE),
+                Entry("语音包含", "", listOf("资源包"), 2, "pref:other"),
+                Entry("语音输入", "", listOf("按键字符和快捷键"), 3, "cmd:voice", Kind.COMMAND),
+                Entry("语音写法", "", listOf("语音输入"), 4, "page:VoiceWriting", Kind.PAGE),
+                Entry("语音输入", "", emptyList(), 5, "page:Voice", Kind.PAGE),
+            )
+        )
+        assertEquals(listOf(5, 1, 3, 2, 4), voice.find("语音").map { it.target })
+    }
+
+    // a namesake a tier lower (the developer's page) pulls none forward: its order counts in its own tier alone
+    @Test
+    fun aNamesakeOfALowerTierPullsNoneForward() {
+        val voice = SettingsSearch(
+            listOf(
+                Entry("语音输入", "", listOf("开发者"), 1, "pref:dev", demoted = true),
+                Entry("语音包含", "", listOf("资源包"), 2, "pref:other"),
+                Entry("语音输入", "", emptyList(), 3, "page:Voice", Kind.PAGE),
+            )
+        )
+        assertEquals(listOf(2, 3, 1), voice.find("语音").map { it.target })
+    }
+
     // 笔画筛选 itself, a title that starts with it, then what is also called so, the shorter first
     private val strokes = SettingsSearch(
         listOf(

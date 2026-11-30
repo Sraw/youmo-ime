@@ -98,7 +98,7 @@ test('each finding is said in Chinese with what it names; one the table lacks as
 test('what a board lacks is said with what it costs; a pad named only where the others have it', () => {
   const lacks = (...args) => LM.words({ key: 'lacks', args });
   assert.equal(lacks('backspace'), '没有 ⌫：删不了字，打拼音时打错的字母去不掉（不在打字时可以用工具栏的文本编辑面板删）');
-  assert.equal(lacks('lang-no-space'), '没有地球键：换输入法要把空格键长按行为设成切换输入法；也没有空格，空格长按也用不了');
+  assert.equal(lacks('lang-no-space'), '没有地球键：换输入法要把长按空格设成切换输入法；也没有空格，空格长按也用不了');
   assert.equal(lacks('digits', '0'), '没有数字键 0');
   assert.equal(lacks('pad-digits', '0'), '数字输入框里键盘直接是这块，打不出 0');
   assert.equal(lacks('pad-digits', '5', 'phone'), '数字键盘「电话」打不出 5：这种输入框里键盘直接是这块');

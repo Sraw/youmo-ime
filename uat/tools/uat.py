@@ -246,11 +246,16 @@ class Elsewhere(Exception):
 
 
 # kinds that name where a case runs instead, in place()'s order; unmet, tally and counts_line read it
-ELSEWHERE = {"jvm": "JVM", "release": "发版时", "manual": "真机或手工", "voice": "语音", "voicefun": "增强语音"}
+ELSEWHERE = {"jvm": "JVM", "release": "发版时", "manual": "真机或手工", "voice": "语音", "voicefun": "增强语音",
+             "novoice": "没有语音包"}
 # an ELSEWHERE kind that runs on this device after all; release,scripted only when UAT_BUILD=release
 # voice,either: the enhanced pack's run (--voice-fun) runs it too
 RUNS_HERE = {"voice": lambda d, kinds: d.voice or ("either" in kinds and getattr(d, "voice_fun", False)),
              "voicefun": lambda d, kinds: getattr(d, "voice_fun", False),
+             # a debug build's: the case imports the voice pack itself and drops it again (drop_voice)
+             # voice_dirty: a voice pack left behind that drop_voice could not take away
+             "novoice": lambda d, kinds: (not d.voice and not getattr(d, "voice_fun", False) and BUILD == "debug"
+                                          and not getattr(d, "voice_dirty", False)),
              "release": lambda d, kinds: "scripted" in kinds and BUILD == "release"}
 # what a case in the .md with no script is registered as: tally reports each
 NO_SCRIPT = "block:没有脚本"
@@ -295,6 +300,10 @@ class Case:
                 return Elsewhere, f"{ELSEWHERE[k]}：{why}"
             if k == "voicefun":
                 why = "正式包没有录音片段麦克风" if BUILD == "release" else "这次没导入增强语音包（uat.py run --voice-fun）"
+                return Elsewhere, f"{ELSEWHERE[k]}：{why}"
+            if k == "novoice":
+                why = ("正式包导不进、删不掉语音包" if BUILD == "release" else
+                       "前面一条留下的语音包没删掉" if getattr(d, "voice_dirty", False) else "这次导入了语音包（uat.py run --no-voice 时跑）")
                 return Elsewhere, f"{ELSEWHERE[k]}：{why}"
             if k == "release":
                 where = "发版时脚本跑（UAT_BUILD=release）" if "scripted" in kinds else "发版时手动"
@@ -2956,6 +2965,41 @@ def import_packs(d, voice=True, voice_fun=False):
         if not generation:
             # the mark then never matches: the copy over adb the mark saves would come back each run unseen
             print(f"{d.serial}: {pid} pack's generation not readable (run-as {PKG}): imported again each run", flush=True)
+
+
+def drop_voice(d):
+    """the voice pack deleted as the app keeps it (a debug build's run-as), the way clear_keeping_packs clears: the
+    input method off first so the system does not restart the app halfway, then back on"""
+    d.sh(f"ime disable {IME}; am force-stop {PKG}")
+    d.sh(f"run-as {PKG} rm -rf /data/user_de/0/{PKG}/files/packs/voice; rm -f {PACK_MARKS}/voice.sha256")
+    ensure_ime(d)
+    state = packs_state(d)
+    if state.get("voice") != "missing":
+        raise Blocked(f"语音包没删掉：{state}")
+
+
+def without_voice(d):
+    """a novoice case's start: no voice pack, one an earlier run imported on this emulator dropped; whether it was.
+    A drop that fails marks the device (voice_dirty), so the next novoice cases go elsewhere rather than each retry"""
+    if packs_state(d).get("voice") == "missing":
+        return False
+    try:
+        drop_voice(d)
+    except Exception:
+        d.voice_dirty = True
+        raise
+    return True
+
+
+def voice_dropped(d, failed):
+    """a novoice case's finally: the pack it imported dropped; a drop that fails marks the device (voice_dirty) so the
+    next novoice cases go elsewhere, and is raised only when the case itself did not fail ([failed])"""
+    try:
+        drop_voice(d)
+    except Exception:
+        d.voice_dirty = True
+        if not failed:
+            raise
 
 
 def import_packs_ui(d, files=None):
