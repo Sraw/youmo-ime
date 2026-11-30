@@ -193,7 +193,7 @@ class Content(
         }
     }
 
-    // a table's roots each line alike, smaller where several; a layout's lines after the first smaller (乱序17's finals)
+    // a table's roots each line alike, smaller where several; a layout's lines after the first smaller (a pack's 乱序17 finals)
     private fun lines(m: Measured, look: TextLook, content: Box, cy: Double, roots: Boolean): Drawn {
         val lines = m.text.split('\n')
         val sizes = lines.indices.map { i ->

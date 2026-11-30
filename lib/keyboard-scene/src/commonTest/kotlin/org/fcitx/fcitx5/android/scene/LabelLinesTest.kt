@@ -22,10 +22,12 @@ class LabelLinesTest {
 
     private fun face(s: Scene, id: String) = (s.keys.first { it.id == id }.shape as Shape.Rect).box
 
+    // a pack's 乱序17 written with its finals under the initials (the app's own has none)
+    private val twoLines = "luan17-full-names"
+
     @Test
-    @Uat("SP-76")
     fun aLabelsLinesAfterTheFirstSmallerInOneLinesHeight() {
-        val s = Forms.scene("luan17", Forms.env("luan17", env))
+        val s = Forms.scene(twoLines, Forms.env(twoLines, env))
         for ((id, lines) in listOf("h" to listOf("HP", "a ia ua"), "x" to listOf("X", "o uai uan ü"), "d" to listOf("D", "u"))) {
             val t = texts(s, id).filter { it.text in lines }
             assertEquals(lines, t.map { it.text }, id)
@@ -50,17 +52,28 @@ class LabelLinesTest {
 
     @Test
     @Uat("SP-76")
+    fun luan17sKeysShowOnlyTheirInitials() {
+        val s = Forms.scene("luan17", Forms.env("luan17", env))
+        val initials = "HP Sh Zh B X MS L D Y WZ JK NR Ch Q G CF T".split(' ')
+        val labels = "hszbxmldywjncqgft".map { id -> texts(s, id.toString()).filter { it.part == Part.Label.xml }.map { it.text } }
+        assertEquals(initials.map(::listOf), labels)
+    }
+
+    @Test
+    @Uat("SP-76")
     fun aLabelsLinesGiveWayToTheKeysMarksAsOneLabel() {
-        // short keys, and a long shortcut on the full keyboard's x and q drawn on 乱序17's too
-        val form = Forms.env("luan17", Fixtures.compact.copy(height = 400.0))
-        val extra = mapOf("full/x:down" to MarkContent.Text("abcdefgh"), "full/q:down" to MarkContent.Text("【】"))
-        val s = Forms.scene("luan17", form.copy(marks = form.marks.copy(shortcuts = form.marks.shortcuts + extra, user = extra.keys)))
-        for (id in listOf("x", "q", "h")) {
-            val (labels, marks) = texts(s, id).partition { it.part == Part.Label.xml }
-            assertEquals(2, labels.size, id)
-            val drawn = marks.map(::ink) + icons(s, id).map { it.box }
-            assertTrue(drawn.isNotEmpty(), "$id: its marks drawn")
-            for (l in labels) for (m in drawn) assertFalse(ink(l).meets(m), "$id: ${l.text} under a mark at $m")
+        // short keys, and a long shortcut on x and q: a pack's two lines and 乱序17's own one alike
+        for ((board, prefix, lines) in listOf(Triple(twoLines, "full", 2), Triple("luan17", "luan17", 1))) {
+            val form = Forms.env(board, Fixtures.compact.copy(height = 400.0))
+            val extra = mapOf("$prefix/x:down" to MarkContent.Text("abcdefgh"), "$prefix/q:down" to MarkContent.Text("【】"))
+            val s = Forms.scene(board, form.copy(marks = form.marks.copy(shortcuts = form.marks.shortcuts + extra, user = extra.keys)))
+            for (id in listOf("x", "q", "h")) {
+                val (labels, marks) = texts(s, id).partition { it.part == Part.Label.xml }
+                assertEquals(lines, labels.size, "$board $id")
+                val drawn = marks.map(::ink) + icons(s, id).map { it.box }
+                assertTrue(drawn.isNotEmpty(), "$board $id: its marks drawn")
+                for (l in labels) for (m in drawn) assertFalse(ink(l).meets(m), "$board $id: ${l.text} under a mark at $m")
+            }
         }
     }
 }
