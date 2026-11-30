@@ -15,6 +15,9 @@ import org.fcitx.fcitx5.android.engine.pinyin.Syllables
  * it is typed with, its cuts into two to four whole syllables in [scheme]'s keys first (双拼), then as full pinyin.
  * Same keys: 双拼 readings first, then by place in the spelling (commonest first), then by [weight]; a character once.
  * Sorted key strings in one array, searched by halves: a hash map of the same is four times the size.
+ *
+ * Capped: a spelling's characters at [Chaizi.MAX] (8), its first 16 双拼 ways of typing it ([truncated] counts the
+ * spellings with more), and 64 ways through fixed letters and bar-taken syllables a lookup tries.
  */
 class KeyedParts private constructor(
     private val letters: NineKeyLetters,
@@ -28,6 +31,8 @@ class KeyedParts private constructor(
     // spelling shl 4 or place shl 1 or kind (1 full pinyin)
     private val hits: IntArray,
     private val longest: Int,
+    /** Spellings with more 双拼 ways of typing them than are kept. */
+    val truncated: Int,
 ) {
     /** Characters of the parts [typed] spells, best first; [typed] is the input after the marker: codes, fixed letters, bar-taken syllables. */
     fun of(typed: String): List<String> = found(typed).map { chars[it ushr SPELLING_SHIFT][(it ushr 1) and PLACE_MASK] }.distinct()
@@ -44,6 +49,9 @@ class KeyedParts private constructor(
     }
 
     val size: Int get() = keyStart.size - 1
+
+    /** The table's own arrays, in bytes (the spellings and characters are [Chaizi]'s). */
+    val bytes: Long get() = keyChars.size * 2L + (keyStart.size + hitStart.size + hits.size) * 4L
 
     private fun found(typed: String): List<Int> {
         val tokens = tokens(typed) ?: return emptyList()
@@ -190,13 +198,10 @@ class KeyedParts private constructor(
             val spellings = chaizi.spellings.keys.sorted().toTypedArray()
             val chars = Array(spellings.size) { chaizi.spellings.getValue(spellings[it]) }
             val byKeys = HashMap<String, MutableList<Int>>()
+            var truncated = 0
             for ((s, spelling) in spellings.withIndex()) {
-                val sp = LinkedHashSet<String>()
-                if (scheme != null) {
-                    for (cut in cuts(spelling)) {
-                        for (t in spTypings(scheme, cut)) if (sp.size < TYPINGS) sp += letters.typings(t.joinToString(""))
-                    }
-                }
+                val (sp, cut) = if (scheme == null) emptySet<String>() to false else spKeys(scheme, letters, spelling)
+                if (cut) truncated++
                 val full = letters.typings(spelling).filterNot { it in sp }
                 for ((kind, keys) in listOf(0 to sp, 1 to full)) {
                     for (k in keys) {
@@ -224,17 +229,32 @@ class KeyedParts private constructor(
             }
             keyStart[sorted.size] = at
             hitStart[sorted.size] = hits.size
-            return KeyedParts(letters, scheme, spellings, chars, keyChars, keyStart, hitStart, hits.toIntArray(), sorted.maxOfOrNull { it.length } ?: 0)
+            return KeyedParts(letters, scheme, spellings, chars, keyChars, keyStart, hitStart, hits.toIntArray(), sorted.maxOfOrNull { it.length } ?: 0, truncated)
         }
 
-        // each syllable in each of its codes (零声母's several, an spelt as is), at most [TYPINGS]
-        private fun spTypings(scheme: ShuangpinScheme, cut: List<String>): List<List<String>> {
+        // [spelling]'s 双拼 ways on [letters], at most [TYPINGS]; whether there were more
+        private fun spKeys(scheme: ShuangpinScheme, letters: NineKeyLetters, spelling: String): Pair<Set<String>, Boolean> {
+            val sp = LinkedHashSet<String>()
+            var cut = false
+            for (c in cuts(spelling)) {
+                val ways = spTypings(scheme, c, TYPINGS + 1)
+                cut = cut || ways.size > TYPINGS
+                for (t in ways.take(TYPINGS)) {
+                    val keys = letters.typings(t.joinToString(""))
+                    if (sp.size < TYPINGS) sp += keys else if (keys.any { it !in sp }) cut = true
+                }
+            }
+            return sp to cut
+        }
+
+        // each syllable in each of its codes (零声母's several, an spelt as is), at most [most]
+        private fun spTypings(scheme: ShuangpinScheme, cut: List<String>, most: Int = TYPINGS): List<List<String>> {
             var out = listOf(emptyList<String>())
             for (syllable in cut) {
                 val (init, fin) = SpellingIndex.split(syllable) ?: return emptyList()
                 val codes = (scheme.codes(init, fin) + listOfNotNull(scheme.encode(Syllables.id(syllable)))).distinct()
                 if (codes.isEmpty()) return emptyList()
-                out = out.flatMap { t -> codes.map { t + it } }.take(TYPINGS)
+                out = out.flatMap { t -> codes.map { t + it } }.take(most)
             }
             return out
         }

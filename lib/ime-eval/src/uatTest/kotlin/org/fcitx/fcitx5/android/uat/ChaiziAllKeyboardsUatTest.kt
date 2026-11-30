@@ -165,7 +165,7 @@ class ChaiziAllKeyboardsUatTest {
             val t0 = System.nanoTime()
             val parts = KeyedParts.of(chaizi, letters, null, weights)
             val built = (System.nanoTime() - t0) / 1e6
-            results["全拼 $name (table ${parts.size} keys, %.1f ms)".format(built)] = measure({ letters.typings(it).first() }) { parts.of(it) }
+            results["全拼 $name (table ${parts.size} keys, ${parts.bytes / KB} KB, ${parts.truncated} spellings cut, %.1f ms)".format(built)] = measure({ letters.typings(it).first() }) { parts.of(it) }
         }
         for ((sName, scheme) in listOf("自然码" to ShuangpinScheme.ZIRANMA, "微软" to ShuangpinScheme.MICROSOFT, "小鹤" to ShuangpinScheme.XIAOHE, "首道" to ShuangpinScheme.SHOUDAO)) {
             val keyboards = listOf("18 键" to NineKeyLetters.G18, "14 键" to NineKeyLetters.G14, "九键" to NineKeyLetters.NINE_SP)
@@ -174,7 +174,7 @@ class ChaiziAllKeyboardsUatTest {
                 val t0 = System.nanoTime()
                 val parts = KeyedParts.of(chaizi, letters, scheme, weights)
                 val built = (System.nanoTime() - t0) / 1e6
-                results["双拼 $sName $name (table ${parts.size} keys, %.1f ms)".format(built)] = measure({ sp(scheme, it)?.let { k -> letters.typings(k).first() } }) { parts.of(it) }
+                results["双拼 $sName $name (table ${parts.size} keys, ${parts.bytes / KB} KB, ${parts.truncated} spellings cut, %.1f ms)".format(built)] = measure({ sp(scheme, it)?.let { k -> letters.typings(k).first() } }) { parts.of(it) }
             }
         }
         val base = object : PartsLookup {
@@ -212,6 +212,7 @@ class ChaiziAllKeyboardsUatTest {
     }
 
     private companion object {
+        const val KB = 1024
         const val REPEATS = 60
         const val WARM_UP = 10
 
