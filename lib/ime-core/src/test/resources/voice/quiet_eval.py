@@ -31,7 +31,8 @@ HOME = os.path.expanduser('~')
 EVAL = os.environ.get('VOICE_EVAL', f'{HOME}/workspace/voice-eval')
 sys.path.insert(0, f'{EVAL}/tailquiet')
 MODELS = os.environ.get('VOICE_MODELS', f'{HOME}/workspace/models/youmo-voice-060')
-# the APK's v5; the spec's table is 0.6's, the pack's v4 (VOICE_VAD=.../engine-downloads/voice/silero_vad.onnx)
+# v5, which the spec's tables were measured with (the APK's now is v6.3: VOICE_VAD=.../engine-downloads/silero_vad_v6.3.onnx);
+# 0.6's, the pack's v4: VOICE_VAD=.../engine-downloads/voice/silero_vad.onnx
 VADM = os.environ.get('VOICE_VAD', f'{HOME}/workspace/youmo-ime/.gradle/engine-downloads/silero_vad_v5.onnx')
 CLIPS = f'{HOME}/workspace/youmo-ime/dev/uat-out/voice-clips'
 EN = os.environ.get('VOICE_QUIET_EN', os.path.join(CLIPS, 'en-short'))

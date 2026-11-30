@@ -46,15 +46,16 @@ class FunCutterTest {
     @Test
     fun `once speech began, odds down to 0_2 are speech, as soft speech in a room wavers under 0_35`() {
         // under 0.35 alone, nothing begins
-        feed(20, 0.2f)
+        feed(20, 0.25f)
         assertNull(cutter.speechFrom)
         // seven windows at 0.37, the eighth at 0.29: a quarter second all the same, as soft speech in a room was at one phase
         feed(7, 0.37f)
         assertNull(cutter.open)
         feed(1, 0.29f)
         assertEquals(20 * w - 8000, cutter.open!!.from)
-        // and the segment goes on through 0.2, its pause beginning under 0.2
-        feed(5, 0.2f)
+        // and the segment goes on through the band, 0.2 itself included, its pause beginning under it
+        feed(4, 0.25f)
+        feed(1, 0.2f)
         feed(18, 0.1f)
         assertTrue(parts.isEmpty())
         feed(1, 0.1f)
@@ -64,7 +65,7 @@ class FunCutterTest {
     @Test
     fun `noise held between 0_2 and 0_35 after speech never pauses its segment, so only the 8 s part cut ends text`() {
         speech(10)
-        feed(300, 0.2f)
+        feed(300, 0.25f)
         assertEquals(1, parts.size)
         assertTrue(parts.single().to - parts.single().from <= FunConfig().partMs * perMs)
         assertTrue(cutter.open != null)
@@ -147,12 +148,12 @@ class FunCutterTest {
 
     @Test
     fun `at the release what is under way ends, speech too short for a segment included`() {
-        silence(10)
+        silence(20)
         speech(5)
         cutter.end()
-        assertEquals(15 * w, parts.single().to)
-        assertEquals(maxOf(10 * w - 8000, 0L), parts.single().from)
-        assertEquals(15 * w, ended.single().to)
+        assertEquals(25 * w, parts.single().to)
+        assertEquals(20 * w - 8000, parts.single().from)
+        assertEquals(25 * w, ended.single().to)
         val quiet = FunCutter(FunConfig(), { error("no part") }, { error("no block") })
         quiet.window(512, 0.1f)
         quiet.end()

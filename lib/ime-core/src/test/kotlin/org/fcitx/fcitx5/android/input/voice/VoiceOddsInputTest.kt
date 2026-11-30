@@ -36,8 +36,8 @@ class VoiceOddsInputTest {
     }
 
     @Test
-    fun theContextIsV5sForTheRate() {
-        // silero v5 reads its 512-sample window with the 64 samples before it
+    fun theContextIsSilerosForTheRate() {
+        // silero (v5, v6.3) reads its 512-sample window with the 64 samples before it
         assertEquals(512 + 64, VoiceOddsInput(window = 512).next(stream(0, 512))!!.size)
         assertEquals(64, VoiceOddsInput.contextFor(16_000))
         assertEquals(32, VoiceOddsInput.contextFor(8_000))

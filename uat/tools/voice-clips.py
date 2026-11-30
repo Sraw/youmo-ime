@@ -128,7 +128,7 @@ def throat():
     """A throat cleared, its 3rd loudest window at -30 dBFS, 0.5 s of silence each side (voice-eval's sets/noise
     cough-240276: freesound 240276 "throat clearing.wav" by kgatto, CC BY 3.0). The recognizer writes 「咳咳咳咳咳咳」
     of it at any level, the emulator's twice in 2 (a bus's noise from DEMAND, written 「牛奶」 on the host, came out
-    as nothing there), and silero v5 at min speech 0.16 s hears no speech in it: VoiceQuiet drops it.
+    as nothing there), and silero (v5, and v6.3 at any window phase) at min speech 0.16 s hears no speech in it: VoiceQuiet drops it.
     None without voice-eval's sets"""
     path = f"{EVAL}/sets/noise/cough-240276.wav"
     if not os.path.exists(path):

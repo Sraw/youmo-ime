@@ -37,8 +37,8 @@ class VoiceQuietTest {
             f[0].substringBefore('#') to keeps
         }
         // the room's 「I'm sorry.」 goes, a fan's 30 dB down too (silero v4 called it speech), a loud noise's 「我觉得」,
-        // FSD50K's sneeze, a car's rumble alone. FSD50K's throat cleared, 「咳咳咳咳咳咳，」, is typed: v6.3 holds 10 of its
-        // windows over 0.35 (none at 0.4), a cost of the fewer noises it types over the eval's 354.
+        // FSD50K's sneeze, a car's rumble alone. FSD50K's throat cleared, 「咳咳咳咳咳咳，」, is typed: over this room, at this window
+        // phase (1 of 8), v6.3 holds 9 of its windows over 0.35 (none at 0.4), a cost of the fewer noises it types over the eval's 362.
         for (room in listOf("white-66", "pink-60", "fan", "noise-26", "sneeze-fsd", "car-only")) assertFalse(room, got.getValue(room))
         // speech of every kind stays: soft Chinese, soft English over the room, a lone word at a normal level, and
         // soft Chinese in a room no window of which is voiced (zouba-q44-room: kept for being soft), a crisp 「好」「是」

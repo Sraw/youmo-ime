@@ -188,7 +188,7 @@ def capture_log(d):
 
 def vad_ran(log):
     """the APK's silero ran on the capture: without it VoiceQuiet keeps everything, and a room's text would pass unseen"""
-    check(log and log["vadWindows"], f"调试日志里 VAD 没跑（vadWindows=0：APK 里的 silero v5 没加载上？）：{log}")
+    check(log and log["vadWindows"], f"调试日志里 VAD 没跑（vadWindows=0：APK 里的 silero 没加载上？）：{log}")
 
 
 # also on the JVM; the system dialog and the way back to the field are the framework's, which Robolectric does not run
@@ -1152,7 +1152,7 @@ def vo74(d):
     return f"{said}；{closed_talk(d, 'jintian')}"
 
 
-# about 0 dB: silero's odds on these soft clips reach 0.3 at some window phases only, and no block then is a known limit
+# about 0 dB: silero's odds on these soft clips reach the threshold (0.35) at some window phases only, and no block then is a known limit
 @case("VO-75", base="B0-语音", mutates="learn", needs=FUN)
 def vo75(d):
     return soft_speech(d, (("zouba-q44-room", "我们走吧"), ("nihao-q44-room", "你好")), fun=True, deaf=("zouba-q44-room", "nihao-q44-room"), typed_once=("nihao-q44-room",))
@@ -1174,7 +1174,7 @@ def vo76(d):
 
 
 
-# a car's rumble under 150 Hz held silero's odds on speech under 0.3: it gets the capture high-passed, the recognizer
+# a car's rumble under 150 Hz held silero's odds on speech under the threshold: it gets the capture high-passed, the recognizer
 # the capture as it is
 @case("VO-77", base="B0-语音", mutates="learn", needs=EV_EITHER)
 def vo77(d):

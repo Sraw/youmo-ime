@@ -26,8 +26,10 @@ class VoiceRead(sampleRate: Int, window: Int, private val gain: VoiceGain) {
     var odds = 1f
         private set
 
-    /** [buffer]'s first [n] samples; [speech] and [odds] get the same high-passed copy. */
+    /** [buffer]'s first [n] samples, a non-finite one made 0 in place; [speech] and [odds] get the same high-passed copy. */
     fun next(buffer: FloatArray, n: Int, speech: (FloatArray) -> Boolean?, odds: (FloatArray) -> Float) {
+        // a NaN from the HAL would stay in the gain's and the filter's state, and VoiceQuiet's levels, for the rest of the talk
+        for (i in 0 until n) if (!buffer[i].isFinite()) buffer[i] = 0f
         samples = buffer.copyOf(n)
         gain.apply(samples)
         // a short read in its own array: VoiceOdds takes the read's length by its size
