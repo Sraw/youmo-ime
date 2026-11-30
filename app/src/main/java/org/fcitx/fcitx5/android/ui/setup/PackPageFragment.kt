@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.ui.setup
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
+import org.fcitx.fcitx5.android.guide.GuidePackPage
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.utils.toast
@@ -38,6 +40,7 @@ class PackPageFragment : Fragment() {
     private lateinit var status: TextView
     private lateinit var progress: TextView
     private lateinit var results: TextView
+    private lateinit var note: TextView
 
     private var replaceDialog: AlertDialog? = null
 
@@ -60,7 +63,11 @@ class PackPageFragment : Fragment() {
             isAccessibilityHeading = true
         }
         val body = text().apply { text = getString(R.string.guide_pack_body, getString(R.string.pack_text_use)) }
-        status = text(18f).apply { setTextColor(primary()) }
+        status = text(18f).apply {
+            setTextColor(primary())
+            compoundDrawablePadding = ctx.dp(8)
+            compoundDrawableTintList = ColorStateList.valueOf(primary())
+        }
         val pick = MaterialButton(ctx).apply {
             setText(R.string.guide_pack_pick)
             minHeight = ctx.dp(48)
@@ -70,7 +77,7 @@ class PackPageFragment : Fragment() {
         }
         progress = text()
         results = text()
-        val note = text(14f).apply { setText(R.string.guide_pack_skip_note) }
+        note = text(14f).apply { setText(R.string.guide_pack_skip_note) }
         val column = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -99,16 +106,20 @@ class PackPageFragment : Fragment() {
 
     private fun show() {
         val ctx = context ?: return
-        status.text = when (val now = PackStore.status(PackKind.TEXT)) {
+        val now = PackStore.status(PackKind.TEXT)
+        status.text = when (now) {
             PackStatus.Missing -> null
-            is PackStatus.Ready -> "✓ " + ctx.getString(R.string.guide_pack_ready, now.manifest.version)
+            is PackStatus.Ready -> ctx.getString(R.string.guide_pack_ready, now.manifest.version)
             else -> PackImports.describe(ctx, now)
         }
+        status.setCompoundDrawablesRelativeWithIntrinsicBounds(if (now is PackStatus.Ready) R.drawable.ic_baseline_check_circle_24 else 0, 0, 0, 0)
         status.isVisible = !status.text.isNullOrEmpty()
+        note.isVisible = GuidePackPage.warns(now)
         val running = PackImports.running.value
         progress.text = running?.takeIf { it.file.isNotEmpty() }?.let { ctx.getString(R.string.pack_importing, it.file, it.percent) }
         progress.isVisible = !progress.text.isNullOrEmpty()
-        results.text = PackImports.results.value?.joinToString("\n\n") { PackImports.describe(ctx, it) }
+        results.text = PackImports.results.value?.filterNot { GuidePackPage.restates(it.result, now) }
+            ?.joinToString("\n\n") { PackImports.describe(ctx, it) }
         results.isVisible = !results.text.isNullOrEmpty()
         (activity as? SetupActivity)?.updateBar()
     }

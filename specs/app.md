@@ -1620,7 +1620,7 @@ the default), the engine's matrix kernel and the pinning read, and the settings 
 ## The guide and the version intros (`ui/setup/`, `ui/guide/`, ime-core `guide/`)
 
 What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本换过来」. What is decided lives in ime-core `guide/`
-(`GuideState`, `GuidePolicy`, `GuideFeature`, `ImPicks`); the app reads prefs and the engine, passes values in, and shows what comes back.
+(`GuideState`, `GuidePolicy`, `GuideFeature`, `ImPicks`, `GuidePackPage`); the app reads prefs and the engine, passes values in, and shows what comes back.
 
 - **New install or upgrade** is judged once, in `FcitxApplication.judgeGuide` after the retired prefs are dropped, and only
   while `intro_seen` is absent: data from before (`first_run` stored false, `files/engine`, a pack in the device-protected `files/packs`)
@@ -1643,6 +1643,10 @@ What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本
   `GuideFeature.availableTo` against the input methods ticked (the guide) or enabled (the intros); at most `GuidePolicy.CAP` show.
 - **No version parsing**: the order of `INTROS` is the order; `intro_seen` holds the last version seen, one this build does
   not list (a downgrade, a newer backup) counts as all seen. A test build that showed 0.7.0's intros keeps the release from showing them again.
+- **One look for every page**: from the top, left-aligned, 24 dp in; the two system steps (`SetupFragment`, `fragment_setup.xml`)
+  put the app's icon small beside their heading. The text-pack page says the pack in use once: its status line, the import
+  results without the one that only repeats it, and the 「不导入的话…」 note only while the pack is not usable (ime-core `GuidePackPage`).
+  Each listed input method has its own line (`ImPicksFragment.DESCRIPTIONS`).
 - **The input method page** reads the engine each time it is entered (a restore or the system's settings may have changed
   the list); picks not touched follow, touched ones are kept in the `SavedStateHandle`. 下一步 writes only what changed
   (`ImPicks.after`), after `HostConfigDir` says the config is writable; nothing ticked writes nothing. 下一步 waits while the

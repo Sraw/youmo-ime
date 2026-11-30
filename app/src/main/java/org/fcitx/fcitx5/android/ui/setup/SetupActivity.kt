@@ -194,8 +194,8 @@ class SetupActivity : AppCompatActivity() {
 
     internal fun titleOf(id: String): String = when (id) {
         WELCOME -> getString(R.string.guide_welcome_title, getString(R.string.app_name))
-        ENABLE -> getString(R.string.enable_ime)
-        SELECT -> getString(R.string.select_ime)
+        ENABLE -> SetupPage.Enable.getTitle(this)
+        SELECT -> SetupPage.Select.getTitle(this)
         PACK -> getString(R.string.guide_pack_title)
         IMS -> getString(R.string.guide_ims_title)
         else -> IntroPages.page(id.removePrefix(FEATURE))?.let { getString(it.title) } ?: id

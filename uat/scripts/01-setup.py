@@ -41,7 +41,7 @@ def set01(d):
     s = d.screen()
     t1 = s.texts()
     check(any("启用输入法" in t for t in t1), f"从文件选择器返回后是 {t1[:8]}")
-    btn = next((n for n in s.app() if n.cls == "Button" and n.text == "启用输入法"), None)
+    btn = next((n for n in s.app() if n.cls == "Button" and n.text == "去启用"), None)
     if not btn:
         raise Blocked(f"向导第一步没有按钮：{t1[:8]}")
     d.tap(btn.c, 2.0)
@@ -67,7 +67,7 @@ def set01(d):
     d.tap(nxt.c, 1.2)
     s = d.screen()
     t2 = s.texts()
-    check(any("选择" in t and "默认输入法" in t for t in t2) and s.find(text="选择输入法"),
+    check(any("选为默认输入法" in t for t in t2) and s.find(text="选择输入法"),
           f"向导第二步是 {t2[:8]}")
     d.tap(s.find(text="选择输入法").c, 1.5)
     s = d.screen()

@@ -152,7 +152,7 @@ class ImPicksFragment : Fragment() {
         val ctx = requireContext()
         for (im in ImPicks.LISTED) {
             val box = MaterialCheckBox(ctx).apply {
-                text = "${InputMethodNames.of(ctx, im, im)}\n${getString(describe(im))}"
+                text = "${InputMethodNames.of(ctx, im, im)}\n${getString(DESCRIPTIONS.getValue(im))}"
                 minHeight = ctx.dp(48)
                 setOnCheckedChangeListener { _: CompoundButton, _: Boolean ->
                     if (!rendering) model.picks.value?.let { model.pick(it.toggle(im)) }
@@ -228,15 +228,6 @@ class ImPicksFragment : Fragment() {
         return box
     }
 
-    @StringRes
-    private fun describe(im: String): Int = when (im) {
-        InputMethodCatalog.PINYIN -> R.string.guide_desc_pinyin
-        InputMethodCatalog.SHUANGPIN -> R.string.guide_desc_shuangpin
-        InputMethodCatalog.ZIRANMA -> R.string.guide_desc_ziranma
-        InputMethodCatalog.STROKE -> R.string.guide_desc_stroke
-        else -> R.string.guide_desc_table
-    }
-
     override fun onDestroyView() {
         rows.clear()
         keyboards = null
@@ -247,7 +238,19 @@ class ImPicksFragment : Fragment() {
         super.onDestroyView()
     }
 
-    private companion object {
-        const val CIRCLED = '①'
+    internal companion object {
+        private const val CIRCLED = '①'
+
+        /** A line each, telling apart the ones of a name (自然码 the table, not the 双拼 scheme). */
+        val DESCRIPTIONS: Map<String, Int> = mapOf(
+            InputMethodCatalog.PINYIN to R.string.guide_desc_pinyin,
+            InputMethodCatalog.SHUANGPIN to R.string.guide_desc_shuangpin,
+            InputMethodCatalog.WUBI to R.string.guide_desc_wubi,
+            InputMethodCatalog.CANGJIE to R.string.guide_desc_cangjie,
+            InputMethodCatalog.ZIRANMA to R.string.guide_desc_ziranma,
+            InputMethodCatalog.ERBI to R.string.guide_desc_erbi,
+            InputMethodCatalog.WUBI_PINYIN to R.string.guide_desc_wubi_pinyin,
+            InputMethodCatalog.STROKE to R.string.guide_desc_stroke,
+        )
     }
 }

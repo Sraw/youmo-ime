@@ -66,14 +66,13 @@ class SetupFragment : Fragment() {
         // nothing to select before it is enabled: said on the button rather than a picker without it
         val blocked = page == SetupPage.Select && !SetupPage.Enable.isDone()
         with(binding) {
+            titleText.text = page.getTitle(ctx)
             hintText.text = page.getHintText(ctx)
             actionButton.visibility = if (done) View.GONE else View.VISIBLE
             actionButton.isEnabled = !blocked
             actionButton.text = if (blocked) ctx.getString(R.string.guide_enable_first, ctx.getString(R.string.app_name)) else page.getButtonText(ctx)
             actionButton.setOnClickListener { page.getButtonAction(ctx) }
             doneText.setText(if (page == SetupPage.Enable) R.string.guide_enabled else R.string.guide_selected)
-            // the icon sits where the button is: left visible it covered the button's text
-            doneIcon.visibility = if (done) View.VISIBLE else View.GONE
             doneText.visibility = if (done) View.VISIBLE else View.GONE
             restoreText.visibility = if (page == SetupPage.Enable) View.VISIBLE else View.GONE
             restoreText.setOnClickListener { pickBackup.launch(arrayOf("*/*")) }
