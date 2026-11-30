@@ -433,7 +433,14 @@ def tbl63(d):
     d.press("重输", after=0.6)
     d.expect_field("中、*")
     check("通配" not in d.need_keyboard().texts(), "重输后键面没变回 *")
-    return f"候选 {cs[:4]}，框里「中、*」"
+    # 0 is the right column's, as on the nine keys: idle it types 0, typing the first candidate goes in first
+    d.press("0", after=0.6)
+    d.expect_field("中、*0")
+    stroke_keys(d, "丨乛一丨")
+    first = word(d.cands()[0])
+    d.press("0", after=0.8)
+    d.expect_field("中、*0" + first + "0")
+    return f"候选 {cs[:4]}，框里「中、*0{first}0」"
 
 
 @case("TBL-64", base="B0-笔画", mutates="learn")
@@ -521,7 +528,17 @@ def tbl68(d):
         raise Blocked(f"丨乛一丨 的候选不到两个：{cs}")
     d.swipe(two, (two[0], two[1] - 120), 150, after=0.8)
     d.expect_field("2" + cs[1])
-    return f"角标 {''.join(marks)}，打字时上滑 丨 选第二个「{cs[1]}」"
+    # the 0 as the nine keys' 0: no corner mark, nothing held
+    check(not keys["0"].alt, f"0 的角标 {keys['0'].alt}")
+    before = set(d.screen().texts(where="all"))
+    zero = keys["0"].c
+    d.touch(("down", *zero), ("sleep", 0.9))
+    popped = set(d.screen().texts(where="all")) - before
+    d.shot("kb", "长按 0：什么都不弹（和九键的 0 一样）")
+    d.touch(("up", *zero))
+    time.sleep(0.5)
+    check(not popped, f"长按 0 弹出 {sorted(popped)}")
+    return f"角标 {''.join(marks)}，打字时上滑 丨 选第二个「{cs[1]}」，长按 0 不弹"
 
 
 @case("TBL-69", base="B0-笔画", mutates=True, visual=True)
@@ -532,9 +549,9 @@ def tbl69(d):
     st.slots_tab(d, "笔画")
     # by prefix, as key_dialog: ， and 、 would be cut by a split at commas
     descs = [n.desc for n in d.screen().app() if n.clickable and n.desc]
-    for label in ("一", "丨", "丿", "丶", "乛", "*", "、", "，", "。"):
+    for label in ("一", "丨", "丿", "丶", "乛", "*", "、", "，", "。", "0"):
         check(any(t == label or t.startswith(label + ",") or t.startswith(label + "键") for t in descs), f"笔画卡片上没有 {label}：{descs}")
-    d.shot("full", "按键字符和快捷键的「笔画」卡片：一 丨 丿 / 丶 乛 * / 、 ， 。，键上的角标和九键一样")
+    d.shot("full", "按键字符和快捷键的「笔画」卡片：一 丨 丿 / 丶 乛 * / 、 ， 。 0，键上的角标和九键一样")
     st.key_dialog(d, "丨")
     texts = d.screen().texts(where="all")
     check(all(t in texts for t in ("A", "2")), f"丨 的对话框 {texts[:20]}")
