@@ -149,7 +149,8 @@
     const fonts = F.elements(d.xml, 'font').map((f) => Object.fromEntries(f.attrs).name).filter(Boolean);
     el.append(row('字体', select([['', '不设'], ['system', '系统']].concat(fonts.map((f) => [f, f])), val('font') || '', (v) => set('font')(v || null)),
       fonts.length < MAX_FONTS ? h('button', { type: 'button', textContent: '上传字体…', on: { click: async () => {
-        const f = await api.pickFile('.ttf,.otf,font/ttf,font/otf');
+        // any file: Android has no font type a picker filters by, and addFont checks the bytes
+        const f = await api.pickFile();
         if (f) api.apply((x) => ops.addFont(x, f.name, new Uint8Array(f.bytes), api.lib));
       } } }) : h('span', { className: 'muted', textContent: '（最多 4 个）' })));
     el.append(row('字重', select([['', '不设'], ['300', '细'], ['400', '常规'], ['700', '粗']], val('weight') || '', (v) => set('weight')(v || null))));

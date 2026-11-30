@@ -144,7 +144,8 @@
     <button value="restore">恢复</button> <button value="discard">丢弃草稿</button>
   </form>
 </dialog>
-<input id="open-input" type="file" accept=".layout,.xml,.theme,application/xml,text/xml" hidden>
+<!-- no accept: Android's picker greys out a suffix with no MIME type of its own (.layout, .theme), so the file is checked once picked -->
+<input id="open-input" type="file" hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 <!-- the examples (§12.4 从示例开始): web/theme-maker/examples/layouts/, put in by tools/assemble.mjs -->
 <script type="application/json" id="youmo-layout-examples">

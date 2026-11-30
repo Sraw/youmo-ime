@@ -247,6 +247,11 @@
       if (bytes.length > format.limits.fileBytes) throw new L.ThemeError('limit', 'fileBytes');
       const text = decode(bytes).replace(/^﻿/, '');
       if (!/^\s*</.test(text)) throw new L.ThemeError('not-theme', 'not a theme file');
+      // the picker offers every file, so a layout picked here is told where it opens rather than drawn as a broken theme
+      if (!F.elements(text, 'theme').length) {
+        if (F.elements(text, 'keyboard').length) throw new Error('这是布局文件，不是主题：在 环境 › 键盘 › 打开 .layout… 里打开');
+        throw new L.ThemeError('not-theme', 'no <theme>');
+      }
       return { doc: doc(text), notes: [] };
     }
     // a .theme is the app's theme pack alone (ThemePackReader), and a page without the browser's means opens none
@@ -574,6 +579,8 @@
    */
   function openLayout(E, bytes) {
     const read = oldGroupFaces(layoutText(bytes, E.layoutFormat().limits.bytes));
+    // the picker offers every file: one with no <keyboard> is told so in words, not the XML parser's
+    if (!F.elements(read.xml, 'keyboard').length) throw new Error('不是布局文件：没有 <keyboard>');
     const r = E.readOwnLayout(read.xml);
     if (!r.ok) {
       const p = r.problems[0];

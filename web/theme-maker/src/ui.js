@@ -906,7 +906,7 @@
     barOwnImage: (name) => name in BAR_ICONS.toolbarFallback,
     choosePicture,
     cutPicture: (src, rect) => cutOf(history.current.files[src], rect),
-    async pickFile(accept) {
+    async pickFile(accept = '') {
       const input = $('any-input');
       input.accept = accept;
       const f = await pick(input);

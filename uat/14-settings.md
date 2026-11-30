@@ -1372,3 +1372,17 @@
 - **操作**：从 0.6.2 的备份恢复，看各输入法的 ⋯ → 键盘；再从这一版的备份恢复，看英文的 ⋯ → 键盘。
 - **预期**：0.6.2 的备份恢复后，拼音列表里只有备份里正在用的那个导入布局，别的输入法没有；这一版的备份恢复后英文的列表里也有它（打开的跟着备份走）。备份里打开着、但文件没能恢复的布局，之后再导入同一个 id 时不算打开。
 - **JVM**：`AppPrefsTest.theLayoutsOfferedAreEachInputMethodsCurrentOneTillAnyIsStored`（没存过时恢复后第一次启动按正在用的写）、`LayoutListFragmentTest.aFreshFileUnderAnIdLeftOnIsOnNowhere`；整个设置文件随备份走（`keyboard_layouts_offered` 和别的设置一样）；设备上手动，发版时跑。
+
+### ST-252 [P1] 主题制作网页：在安卓手机的 Chrome 里打开 App 导出的 .theme
+- **前提**：安卓手机（新版 Chrome）打开 Pages 站点上的制作页（或按 [测试页](README.md#测试页) 用 `adb reverse` 转发本机组装好的页面）；手机里有一个 App 导出的主题（**外观 → 主题 → 长按自己的主题 → 导出**，文件名如 `微信输入法_.theme`），还有一张照片。
+- **操作**：
+  1. **文件 › 打开文件…**，在系统的文件选择里找到那个 `.theme`，选它。
+  2. 再 **文件 › 打开文件…**，选那张照片。
+  3. 到 **环境 › 键盘 › 打开 .layout…**，选那个 `.theme`；再打开布局制作页的 **打开文件…**，选那个 `.theme`。
+  4. 主题制作页 **字体** 的 **上传字体…**、**按键音** 的 **选文件…** 各选那张照片。
+- **预期**：
+  1. 文件选择里 `.theme` 不是灰的，能选；选了打开成那个主题，预览和手机上一样。
+  2. 照片也能选，选了提示「打不开这个文件：这不是主题文件（.theme 或 theme.xml）」，原来的主题不动。
+  3. 主题制作页提示「打不开这个布局：这是主题包（.theme），不是 .layout 布局文件」；布局制作页打开主题，弹出用哪块键盘的选择。
+  4. 字体提示「不是 TrueType 或 OpenType 字体（App 只收 .ttf、.otf）」，按键音提示「<文件名> 用不了：只能用 .ogg、.wav 或 .mp3」；选图片的按钮（键面图片、贴纸、图标、预览图）的文件选择只列图片。
+- **JVM**：`skin-import.test.mjs` 的 `no picker filters by a suffix Android has no type for`、`a file picked that is neither a theme nor a skin is refused in words the toast shows`；`panels-smoke.mjs` 在无头 Chromium 里经 **打开文件…** 打开导出的 `.theme`、照片得提示；安卓的文件选择本身只能在手机上看。

@@ -78,8 +78,14 @@
       const s = status(key, file, bytes, r);
       el.append(row(label, h('span', { className: s.bad ? 'bad' : 'muted', textContent: s.text }),
         known.includes(key) ? h('button', { type: 'button', textContent: '选文件…', on: { click: async () => {
-          const f = await api.pickFile('.ogg,.wav,.mp3,audio/ogg,audio/wav,audio/mpeg');
+          // any file: Android names these types differently from the page (audio/x-wav, application/ogg) and greys them out
+          const f = await api.pickFile();
           if (!f) return;
+          // the engine's words are English, and with every file offered a wrong one is the likely miss
+          if (!/\.(ogg|wav|mp3)$/i.test(f.name)) {
+            api.toast(f.name + ' 用不了：只能用 .ogg、.wav 或 .mp3');
+            return;
+          }
           const picked = new Uint8Array(f.bytes);
           // setSound reads it by the engine's rule and throws why where the app would refuse it (apply toasts that,
           // the message naming the file); an MP3's note shows under its row once the panel is drawn again
