@@ -323,8 +323,8 @@ object KeyboardArea {
     fun floatingBase(s: Screen): Int = sizes().percentHeightPx(s.heightPx, s.widthPx, s.landscape)
 
     /**
-     * Before the input view is laid out, and on a settings page: errs to the app's side, so a first frame
-     * never leaves it less than the last. InputView takes its own height once it has one.
+     * Before the input view is measured, and on a settings page: errs to the app's side. InputView takes its own
+     * height as it is measured.
      */
     fun predictedRoom(s: Screen): Int = ImeRoom.available(
         s.realHeightPx,

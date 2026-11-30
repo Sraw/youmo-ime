@@ -10,8 +10,8 @@ import splitties.dimensions.dp
 import kotlin.math.abs
 
 /**
- * Null before the view is laid out: then KeyboardArea.predictedRoom, which errs to the app's side; rotating
- * makes the view anew, so the first frame of each turn is a prediction. Floating has no room of its own.
+ * The view's height less the bar kept under the keyboard: laid out, or the height it is being measured to, so the first
+ * frame already has the window's own room. Null before either (KeyboardArea.predictedRoom then). Floating has none.
  */
 internal class DockedRoom(
     private val view: View,
@@ -25,22 +25,40 @@ internal class DockedRoom(
     // a layout pass and the insets' coming in one frame post one, not two
     private var posted = false
 
+    // the exact height being measured, till the layout that follows
+    private var measuring = 0
+
     init {
         view.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            measuring = 0
             if (bottom - top != oldBottom - oldTop) check()
         }
     }
 
-    private fun now(): Int? = if (view.height > 0) view.height - (kept.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin else null
+    private fun now(): Int? = (measuring.takeIf { it > 0 } ?: view.height.takeIf { it > 0 })
+        ?.let { it - (kept.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin }
+
+    /**
+     * Before the view measures its children: true where the keys are to be worked out first. Keys grown a frame after the
+     * window showed (the guess counts a status bar a full-screen app hides) covered fields placed by the first height.
+     */
+    fun measure(heightSpec: Int): Boolean {
+        measuring = if (View.MeasureSpec.getMode(heightSpec) == View.MeasureSpec.EXACTLY) View.MeasureSpec.getSize(heightSpec) else 0
+        if (measuring == 0) return false
+        return docked() && moved()
+    }
+
+    private fun moved(): Boolean {
+        val now = now() ?: return false
+        val was = used
+        return was == null || abs(now - was) > view.dp(1)
+    }
 
     fun take(): Int? = now().also { used = it }
 
     /** [relayout] after this layout, not in it: a layout param changed in a layout pass is lost or loops. */
     fun check() {
-        if (!docked()) return
-        val now = now() ?: return
-        val was = used
-        if (was != null && abs(now - was) <= view.dp(1)) return
+        if (!docked() || !moved()) return
         if (posted) return
         posted = true
         view.post {
