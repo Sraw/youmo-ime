@@ -201,7 +201,7 @@ class InputMethodSettingsTest {
 
     // one switch for full pinyin's and 双拼's every keyboard: 注音 has no U to start it
     @Test
-    @Uat("ST-250")
+    @Uat("ST-253")
     fun chaiziIsOneSharedSwitchNoUseToZhuyinAlone() {
         val shared = InputMethodSettings.SHARED.flat().filterIsInstance<Toggle>().associateBy { it.key }
         assertEquals(listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN), shared.getValue(EngineSettings.CHAIZI).notFor)
