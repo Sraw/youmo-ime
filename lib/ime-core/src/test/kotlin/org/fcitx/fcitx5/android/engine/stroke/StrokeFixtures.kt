@@ -84,7 +84,7 @@ internal fun strokeTable(text: String = STROKE_TABLE, data: PinyinData = strokeD
     }
 
 internal fun strokeWords(strokes: Strokes = strokeTable(), data: PinyinData = strokeData) =
-    StrokeWords(strokes, data.vocabulary.size, data.vocabulary::word, data.model::score)
+    StrokeWords(strokes, data.vocabulary.size, data.vocabulary::word, data.model::score).also { it.build() }
 
 internal fun strokeLanguage(learner: Learner? = null, habits: Habits = learner?.habits ?: Habits.OFF, predict: Boolean = false): TableLanguage {
     val d = strokeData

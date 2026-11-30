@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
 import org.fcitx.fcitx5.android.engine.data.NgramModel
 import org.fcitx.fcitx5.android.engine.data.PinyinData
+import org.fcitx.fcitx5.android.engine.data.Vocabulary
 import org.fcitx.fcitx5.android.engine.english.EnglishData
 import org.fcitx.fcitx5.android.engine.lattice.Predictor
 import org.fcitx.fcitx5.android.engine.lattice.TextWords
@@ -538,12 +539,21 @@ internal class EngineAssets(
         StrokeIndex(s) { c, pattern, whole -> charInfo.orderMatches(c, pattern, StrokeKeys.WILDCARD, whole) }.also { strokeIndex = it }
     }
 
-    /** 笔画's words, the sentence model's of 2 to 4 characters; their buckets made at the first 分词. */
+    /** 笔画's words, the sentence model's of 2 to 4 characters; their buckets made by the warm-up, else aside at the first 分词. */
     @Synchronized
     fun strokeWords(): StrokeWords? = strokeWords ?: strokes()?.let { s ->
         val vocabulary = pinyinData.vocabulary
         val model = pinyinData.model
-        StrokeWords(s, vocabulary.size, vocabulary::word, model::score, vocabulary::length, vocabulary::char).also { strokeWords = it }
+        // its own: made on the warm-up thread. A word the model mostly splits (是不是) scores low whole, so it scores as split if
+        // likelier; whole too, as a word past the model's (16 743 of them) scores `<unk>` whole and may split worse
+        val split = TextWords(model, pinyinData.wordIndex)
+        val scratch = TextWords.Scratch()
+        val word = VocabularyWord(vocabulary)
+        val score = StrokeWords.Score { id ->
+            word.id = id
+            maxOf(model.score(id), split.logProb(word, NgramModel.NO_WORD, NgramModel.NO_WORD, scratch))
+        }
+        StrokeWords(s, vocabulary.size, vocabulary::word, score, vocabulary::length, vocabulary::char).also { strokeWords = it }
     }
 
     // a warm-up queued as 笔画 came up may run after it was switched away from: it would make what was let go
@@ -626,4 +636,14 @@ internal class EngineAssets(
 
         const val NO_ENGLISH = "English suggests nothing"
     }
+}
+
+// a vocabulary word read in place: 笔画's scores read each of 390 000 once, no string made for one
+private class VocabularyWord(private val vocabulary: Vocabulary) : CharSequence {
+    var id = 0
+    override val length: Int get() = vocabulary.length(id)
+
+    override fun get(index: Int): Char = vocabulary.char(id, index)
+
+    override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = vocabulary.word(id).subSequence(startIndex, endIndex)
 }

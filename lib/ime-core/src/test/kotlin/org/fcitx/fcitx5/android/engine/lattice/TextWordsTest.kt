@@ -132,6 +132,15 @@ class TextWordsTest {
     }
 
     @Test
+    fun oneScratchScoresManyTextsAsEachAlone() {
+        val scratch = TextWords.Scratch()
+        // longest first, so a shorter one after it reads none of its leftovers
+        for (text in listOf("吗你好吗", "你好吗", "中国人", "x你好", "你", "")) {
+            assertEquals(words.logProb(text), words.logProb(text, NO_WORD, NO_WORD, scratch), 0f)
+        }
+    }
+
+    @Test
     fun aTextIsScoredAfterTheWordsBeforeItEachWordAfterTheTwoBeforeIt() {
         val (comma, ni, hao) = listOf("，", "你", "好").map(::id)
         val ma = id("吗")
