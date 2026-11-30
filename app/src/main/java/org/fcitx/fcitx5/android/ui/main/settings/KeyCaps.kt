@@ -204,7 +204,8 @@ object KeyCaps {
     /** Each named key's left and right on the board: cells weighted by their widths make every aspect-fitted cap the keyboard's height (注音九键 mixes 14 and 24). */
     fun places(ctx: Context, layout: String, shortcut: String): Map<String, ClosedFloatingPointRange<Double>> =
         SceneKeyCell(ctx, ThemeManager.activeTheme).run {
-            this.board = board(ctx, shortcut, layout)
+            // one board even where the keyboard is split, or the split's gap would part the card
+            this.board = board(ctx, shortcut, layout).copy(split = false)
             // any size will do: the board's own size lays the keys out
             layout(0, 0, 1, 1)
             // the first of a name, as a cap draws: 注音九键 has ， twice
