@@ -59,11 +59,15 @@ abstract class SetupActivityFixture {
     /** Set, the host answers once it completes. */
     protected var held: CompletableDeferred<Unit>? = null
 
+    /** How many times the engine was asked, answered or not. */
+    protected var asked = 0
+
     protected val connection = object : HostConnection {
         private val fake = FakeHostConnection(scope, api)
         override val lifecycleScope get() = fake.lifecycleScope
         override fun <T> runImmediately(block: suspend HostApi.() -> T): T = fake.runImmediately(block)
         override suspend fun <T> runOnReady(block: suspend HostApi.() -> T): T {
+            asked++
             check(!unreached) { "host gone" }
             held?.await()
             return fake.runOnReady(block)

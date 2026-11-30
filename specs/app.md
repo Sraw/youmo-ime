@@ -1655,7 +1655,7 @@ What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本
   the list); picks not touched follow, touched ones are kept in the `SavedStateHandle`. 下一步 writes only what changed
   (`ImPicks.after`), after `HostConfigDir` says the config is writable; nothing ticked writes nothing. 下一步 waits while the
   list is read and the bar while it is written. A write the engine has not answered in 10 s is said not saved but is finished
-  when it answers (subtypes, the keyboard), and the next 下一步 waits for that one instead of writing again; what is then the
+  when it answers (subtypes, the keyboard), and the next 下一步 waits for that one instead of writing again, then writes what was picked since; no read is started while it lands. What is then the
   user's is the list as the engine kept it. Read again with a keyboard layout of the user's come or gone, the keyboard choices
   are built anew. A guide resumed on a feature page lands on it once the list is read.
 - **Images**: `uat/tools/intro_shots.py` makes `intro_<id>.webp` in `drawable-nodpi` and `drawable-night-nodpi` from an

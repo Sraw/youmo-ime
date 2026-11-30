@@ -12,7 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The lifecycle's events as MainActivity forwards them; SetupActivityTest runs the same on the activity. */
+/** The lifecycle's events as MainActivity forwards them; MainActivityGuideTest runs the same on the activity. */
 class GuideOpeningTest {
 
     private fun resumedOnce() = GuideOpening().also { it.resumed() }

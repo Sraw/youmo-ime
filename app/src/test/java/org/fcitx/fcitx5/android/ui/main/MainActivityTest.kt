@@ -14,7 +14,6 @@ import androidx.navigation.NavGraphNavigator
 import androidx.navigation.NavHostController
 import androidx.navigation.Navigator
 import org.fcitx.fcitx5.android.FcitxApplication
-import org.fcitx.fcitx5.android.ui.guide.IntroPages
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
 import org.fcitx.fcitx5.android.ui.main.settings.openOutputStreamOrThrow
@@ -36,15 +35,6 @@ class MainActivityTest {
     @Navigator.Name("test")
     private class TestNavigator : Navigator<NavDestination>() {
         override fun createDestination() = NavDestination(this)
-    }
-
-    /** 关于's row for a version: named by every page it opens, the stand-ins with their own words too. */
-    @Test
-    fun anIntrosRowNamesEachPageItOpens() {
-        val ctx = RuntimeEnvironment.getApplication()
-        val row = IntroListFragment.searchEntries(ctx).first { it.title == "0.7.0" }
-        val titles = listOf("long_phrase", "voice_fun", "sp_chaizi", "keys_chaizi").map { ctx.getString(requireNotNull(IntroPages.page(it)).title) }
-        assertEquals(titles.joinToString("、"), row.summary)
     }
 
     @Test

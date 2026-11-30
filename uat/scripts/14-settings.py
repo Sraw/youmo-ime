@@ -933,6 +933,7 @@ def region_has(rects, x, y):
 case("ST-56", needs="manual:主题制作网页 0.6.0 起提供；在电脑浏览器上手工跑（改名成内置主题的名字再保存）")(lambda d: None)
 
 case("ST-76", needs="manual:主题制作网页；在电脑浏览器上手工跑（要手改包里的 theme.xml 和特效图片）")(lambda d: None)
+case("ST-25", needs="manual:Android 10–12 的中文手机或 youmo29 上应用选 English 后看语音输入页语音包那一行（其余在 JVM 上断言）")(lambda d: None)
 case("ST-252", needs="manual:主题制作网页；要安卓手机的 Chrome 看系统文件选择里 .theme 能不能选，规则由 node --test 查")(lambda d: None)
 case("ST-57", needs="manual:分屏下主题页预览和键盘同时要毛玻璃图")(lambda d: None)
 case("ST-58", needs="manual:要一个平铺大圆角主题文件（从 from-app.theme 改出来，见用例），键角、边框、间距、候选栏要人眼看")(lambda d: None)
@@ -2219,6 +2220,16 @@ def open_result(d, title, under):
     d.tap(n.c, 0)
 
 
+def result_rows(s):
+    """the search results on screen top to bottom: (title, the line under it) of each row"""
+    rows = {}
+    for n in s.app():
+        r = n.row()
+        if n.cls.endswith("TextView") and r is not n and r.kids and r.kids[0] is n:
+            rows[id(r)] = (r.b[1], n.text, r.kids[1].text if len(r.kids) > 1 else "")
+    return [(t, under) for _, t, under in sorted(rows.values())]
+
+
 def flash_shot(d, id, note):
     """the screen the moment the page flashes id (SearchHighlight logs 「search: flashed <id>」): the press lasts
     600 ms, past a dump of the screen; a page that never flashes it fails here"""
@@ -2351,6 +2362,25 @@ def voice_page_lit_by_import(d):
     check(not any(lit.get(t, True) for t in VOICE_GREYED), f"该灰掉的几行：{lit}")
     check(lit.get("语音包") and lit.get("怎么开始说话"), f"语音包、怎么开始说话该能点：{lit}")
 
+    # its greyed row aside, the 语音写法 page opened from the search edits as usual
+    words = script("13-words")
+    settings_search(d, "xiefa", "写法")
+    open_result(d, "语音写法", "语音输入")
+    d.wait(lambda s: any(n.cls.endswith("ActionButton") for n in s.app()) or None, 15, step=0.3, what="语音写法页读完（+）")
+    sw = d.wait(lambda s: next((n for n in s.app() if n.text == "单位写成符号"), None), 5, step=0.3, what="单位写成符号")
+    check(sw.enabled, "没有语音包时从搜索打开的语音写法页上，单位写成符号是灰的")
+    words.fab(d)
+    words.focus(d, words.edits(d)[0])
+    d.type("weixin")
+    d.cands()
+    d.pick("微信")
+    words.focus(d, words.edits(d)[1])
+    words.type_letters(d, "wx")
+    d.hide_keyboard()
+    words.ok(d)
+    d.wait(lambda s: any(t.startswith("微信 → wx") for t in s.texts()) or None, 8, step=0.3, what="加的「微信 → wx」")
+    d.shot("app", "没有语音包时从搜索打开语音写法页：加了一条「微信 → wx」")
+
     # a greyed row found: the page opens on it and it flashes under a veil
     settings_search(d, "jumo", "句末")
     open_result(d, "句末句号", "语音输入")
@@ -2368,6 +2398,8 @@ def voice_page_lit_by_import(d):
     row = d.wait(lambda s: (d.summary("语音输入", s) or "").startswith("基础语音") and d.summary("语音输入", s), 8, step=0.3,
                  what="首页语音输入那一行写基础语音")
     d.shot("app", "首页：导入基础语音包后语音输入那一行")
+    home(d, "语音输入", "语音写法")
+    d.wait(lambda s: any(t.startswith("微信 → wx") for t in s.texts()) or None, 15, step=0.3, what="导入后语音写法里还有「微信 → wx」")
 
     # an old name finds the row by its new one
     settings_search(d, "yuyinshibie", "语音识别")
@@ -2375,7 +2407,14 @@ def voice_page_lit_by_import(d):
     flash_shot(d, "pref:voice_engine", "搜旧名语音识别：语音输入页，语音包那一行闪一下")
 
     settings_search(d, "yuyin", "语音")
-    d.wait(lambda s: sum(n.text == "语音输入" and not n.cls.endswith("EditText") for n in s.app()) >= 2, 10, step=0.3, what="搜语音的结果")
+    rows = d.wait(lambda s: (r := result_rows(s)) and [t for t, _ in r].count("语音输入") >= 2 and r, 10, step=0.3,
+                  what="搜语音的结果")
+    titles = [t for t, _ in rows]
+    same = [i for i, t in enumerate(titles) if t == "语音输入"]
+    check(same == list(range(len(same))), f"搜语音：同名的语音输入没排在最前、挨在一起：{rows}")
+    check(not any(w in rows[0][1] for w in ("长按空格", "按键字符")), f"搜语音：第一条不是语音输入页本身：{rows}")
+    others = [i for i, t in enumerate(titles) if t in ("语音写法", "语音包")]
+    check(all(i > same[-1] for i in others), f"搜语音：语音写法、语音包排到了同名的前面：{rows}")
     d.shot("app", "搜语音：语音输入页在最上，同名的语音输入（长按空格、按键字符和快捷键）紧跟着，语音写法、语音包在后")
 
     home(d, "语音输入")
@@ -2384,7 +2423,7 @@ def voice_page_lit_by_import(d):
     d.sh("logcat -c")
     d.tap_text("怎么开始说话", owe=None)
     flash_shot(d, "pref:space_long_press_behavior", "点怎么开始说话：按键页，长按空格那一行闪一下")
-    return f"首页「{row}」；导入后语音包「{line}」；旧名找到语音包；怎么开始说话「{how}」跳到长按空格"
+    return f"首页「{row}」；没有包时从搜索加了「微信 → wx」，导入后还在；导入后语音包「{line}」；旧名找到语音包；怎么开始说话「{how}」跳到长按空格"
 
 
 
