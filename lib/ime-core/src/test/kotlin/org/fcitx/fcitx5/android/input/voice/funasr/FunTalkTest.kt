@@ -596,4 +596,13 @@ class FunTalkTest {
         assertTrue(line.contains(" ticks=1 ") && Regex(" blocks=\\d+ wholes=1 ").containsMatchIn(line))
         assertFalse(line.contains("说"))
     }
+
+    @Test
+    fun `speech whose first window grows the audio's array keeps its lead`() {
+        // FunTalk's array holds 10 s (INITIAL_S): 312 windows fill it to just short, the 313th grows it
+        val sim = FunSim(FunConfig(), tickCost = { _, _ -> 50 }, wholeCost = { 50 }).silence(9.984).speech(3.0).silence(2.0).run()
+        assertEquals(312 * 512 - samples(FunConfig().leadMs), sim.kinds('W').first().from.toLong())
+    }
+
+    private fun samples(ms: Long) = ms * 16_000 / 1000
 }

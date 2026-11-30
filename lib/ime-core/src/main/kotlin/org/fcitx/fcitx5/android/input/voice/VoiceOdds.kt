@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.input.voice
 
 /**
- * The enhanced voice's cut odds, a read at a time from the opening: [score] (silero v5) gets each whole window with
+ * The enhanced voice's cut odds, a read at a time from the opening: [score] (silero) gets each whole window with
  * [VoiceOddsInput]'s context; a short read keeps the last odds. A score below 0 (the model failed) drops [score] for
  * the rest of the talk, and every read after is speech, so the talk is still recognized, cut by length. Without a
  * [score] every read is speech. One per opening, on the capture thread.

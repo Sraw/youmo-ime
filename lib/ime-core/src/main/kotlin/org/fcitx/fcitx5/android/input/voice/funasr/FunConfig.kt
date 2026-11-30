@@ -9,14 +9,14 @@ import org.fcitx.fcitx5.android.input.voice.VoiceQuiet
 /**
  * [FunTalk]'s numbers, each measured on the evaluation set or decided by the owner.
  *
- * A **segment** runs from speech to a [pauseMs] pause (silero at [threshold], [minSpeechMs] at least, [padMs] before it
- * and into the pause kept); a **part** is a segment cut at [partMs], at the quietest window of the [softCutMs] before;
+ * A **segment** runs from speech to a [pauseMs] pause (silero at [threshold], [minSpeechMs] at least, [leadMs] before it
+ * and [padMs] into the pause kept); a **part** is a segment cut at [partMs], at the quietest window of the [softCutMs] before;
  * a **block** is the segments whose speech is [blockPauseMs] apart at most, [blockMs] at most, recognized whole when it
  * ends.
  */
 data class FunConfig(
     val sampleRate: Int = 16_000,
-    /** On silero v5, as the base voice's VAD: v4 at 0.5 cut speech in loud noise. */
+    /** On silero v6.3, as the base voice's VAD: v4 at 0.5 cut speech in loud noise. */
     val threshold: Float = VoiceQuiet.THRESHOLD,
     /**
      * Once speech began (a segment open, or while it waits for [minSpeechMs]), odds down to this still count as speech:
@@ -26,6 +26,8 @@ data class FunConfig(
     val pauseMs: Long = 600,
     val minSpeechMs: Long = 250,
     val padMs: Long = 300,
+    /** A soft first syllable is under the threshold: begun 0.3 s early, a block late in it read 「我们」 as 「你们」. */
+    val leadMs: Long = 500,
     val partMs: Long = 8_000,
     val softCutMs: Long = 3_000,
     val blockPauseMs: Long = 1_200,

@@ -68,10 +68,11 @@ class FunSeamTest {
         assertEquals(listOf("今天天气不错，", "我们去。"), alone.speech(3.0).silence(1.5).run().closed)
     }
 
+    // 18.8 s: with its 0.5 s lead and 0.6 s pause a block of 19 s would pass 20 s and be split
     @Test
     fun `not past 40 s from the first block's start, the 。 taken out all the same`() {
-        assertEquals(1, sim(1.5, 19.0, 19.0).silence(2.0).run().kinds('S').size)
-        val far = sim(2.5, 19.0, 19.0).silence(2.0).run()
+        assertEquals(1, sim(1.5, 18.8, 18.8).silence(2.0).run().kinds('S').size)
+        val far = sim(2.5, 18.8, 18.8).silence(2.0).run()
         assertTrue(far.kinds('S').isEmpty())
         // and typed with the held end: no seam can reach back past it
         assertEquals(listOf("今天天气不错，", "我们去$seam", "公园散步。"), far.closed)
@@ -242,10 +243,10 @@ class FunSeamTest {
 
     @Test
     fun `a downgrade keeps the 。 between two numbers or English words`() {
-        val digits = sim(2.5, 19.0, 19.0, texts = Triple("价格是100。", "200块的那个也行", "")).silence(2.0).run()
+        val digits = sim(2.5, 18.8, 18.8, texts = Triple("价格是100。", "200块的那个也行", "")).silence(2.0).run()
         assertTrue(digits.kinds('S').isEmpty())
         assertEquals("价格是100。200块的那个也行", digits.closed.joinToString(""))
-        val words = sim(2.5, 19.0, 19.0, texts = Triple("我买了iPhone。", "15很好", "")).silence(2.0).run()
+        val words = sim(2.5, 18.8, 18.8, texts = Triple("我买了iPhone。", "15很好", "")).silence(2.0).run()
         assertEquals("我买了iPhone。15很好", words.closed.joinToString(""))
     }
 
@@ -258,7 +259,7 @@ class FunSeamTest {
             wholeCost = { 50 },
         )
         sim.say = { kind, from, _, _ -> if (kind == 'W' && from == 0) "今天天气不错，我们去坏。" else if (kind == 'W') "词公园。" else "听" }
-        sim.speech(19.0).silence(2.5).speech(19.0).silence(2.0).run()
+        sim.speech(18.8).silence(2.5).speech(18.8).silence(2.0).run()
         assertEquals("今天天气不错，我们去怀此公园。", sim.closed.joinToString(""))
     }
 
