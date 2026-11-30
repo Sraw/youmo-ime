@@ -12,7 +12,7 @@ key q kind=letter a11y="q，1"
   normal
     shadow rect(7.88,18.38,100.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(7.88,18.38,100.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "q" 36.97,77.97 system 400 56.75 #ff37474f
+    text "q" 35.89,81.77 system 400 60.38 #ff37474f
     text "1" 73.38,47.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(7.88,18.38,100.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -27,7 +27,7 @@ key w kind=letter a11y="w，2"
   normal
     shadow rect(115.88,18.38,208.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(115.88,18.38,208.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "w" 144.97,77.97 system 400 56.75 #ff37474f
+    text "w" 143.89,81.77 system 400 60.38 #ff37474f
     text "2" 181.38,47.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(115.88,18.38,208.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -42,7 +42,7 @@ key e kind=letter a11y="e，3"
   normal
     shadow rect(223.88,18.38,316.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(223.88,18.38,316.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "e" 252.97,77.97 system 400 56.75 #ff37474f
+    text "e" 251.89,81.77 system 400 60.38 #ff37474f
     text "3" 289.38,47.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(223.88,18.38,316.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -57,7 +57,7 @@ key r kind=letter a11y="r，4"
   normal
     shadow rect(331.88,18.38,424.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(331.88,18.38,424.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "r" 360.97,77.97 system 400 56.75 #ff37474f
+    text "r" 359.89,81.77 system 400 60.38 #ff37474f
     text "4" 397.38,47.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(331.88,18.38,424.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -72,7 +72,7 @@ key t kind=letter a11y="t，5"
   normal
     shadow rect(439.88,18.38,532.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(439.88,18.38,532.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "t" 468.97,77.97 system 400 56.75 #ff37474f
+    text "t" 467.89,81.77 system 400 60.38 #ff37474f
     text "5" 505.38,47.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(439.88,18.38,532.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -87,8 +87,8 @@ key y kind=letter a11y="y，6"
   normal
     shadow rect(547.88,18.38,640.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(547.88,18.38,640.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "y" 576.97,77.97 system 400 56.75 #ff37474f
-    icon redo 549.05,25.68,577.69,54.33 #ff7a858a
+    text "y" 575.89,81.77 system 400 60.38 #ff37474f
+    icon redo 555.75,18.05,584.75,47.05 #ff7a858a
     text "6" 613.38,47.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(547.88,18.38,640.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -103,7 +103,7 @@ key u kind=letter a11y="u，7"
   normal
     shadow rect(655.88,18.38,748.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(655.88,18.38,748.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "u" 684.97,77.97 system 400 56.75 #ff37474f
+    text "u" 683.89,81.77 system 400 60.38 #ff37474f
     text "7" 721.38,47.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(655.88,18.38,748.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -118,7 +118,7 @@ key i kind=letter a11y="i，8"
   normal
     shadow rect(763.88,18.38,856.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(763.88,18.38,856.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "i" 792.97,77.97 system 400 56.75 #ff37474f
+    text "i" 791.89,81.77 system 400 60.38 #ff37474f
     text "8" 829.38,47.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(763.88,18.38,856.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -133,7 +133,7 @@ key o kind=letter a11y="o，9"
   normal
     shadow rect(871.88,18.38,964.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(871.88,18.38,964.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "o" 900.97,77.97 system 400 56.75 #ff37474f
+    text "o" 899.89,81.77 system 400 60.38 #ff37474f
     text "9" 937.38,47.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(871.88,18.38,964.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -148,7 +148,7 @@ key p kind=letter a11y="p，0"
   normal
     shadow rect(979.88,18.38,1072.13,160.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(979.88,18.38,1072.13,157.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "p" 1008.97,77.97 system 400 56.75 #ff37474f
+    text "p" 1007.89,81.77 system 400 60.38 #ff37474f
     text "0" 1045.38,47.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(979.88,18.38,1072.13,157.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -163,8 +163,8 @@ key a kind=letter a11y="a，@"
   normal
     shadow rect(61.88,194.38,154.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(61.88,194.38,154.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "a" 90.97,253.97 system 400 56.75 #ff37474f
-    icon select-all 63.05,201.18,91.69,229.83 #ff7a858a
+    text "a" 89.89,257.77 system 400 60.38 #ff37474f
+    icon select-all 65.41,199.13,94.41,228.13 #ff7a858a
     text "@" 127.38,223.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(61.88,194.38,154.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -179,7 +179,7 @@ key s kind=letter a11y="s，*"
   normal
     shadow rect(169.88,194.38,262.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(169.88,194.38,262.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "s" 198.97,253.97 system 400 56.75 #ff37474f
+    text "s" 197.89,257.77 system 400 60.38 #ff37474f
     text "*" 235.38,223.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(169.88,194.38,262.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -194,7 +194,7 @@ key d kind=letter a11y="d，+"
   normal
     shadow rect(277.88,194.38,370.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(277.88,194.38,370.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "d" 306.97,253.97 system 400 56.75 #ff37474f
+    text "d" 305.89,257.77 system 400 60.38 #ff37474f
     text "+" 343.38,223.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(277.88,194.38,370.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -209,7 +209,7 @@ key f kind=letter a11y="f，-"
   normal
     shadow rect(385.88,194.38,478.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(385.88,194.38,478.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "f" 414.97,253.97 system 400 56.75 #ff37474f
+    text "f" 413.89,257.77 system 400 60.38 #ff37474f
     text "-" 451.38,223.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(385.88,194.38,478.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -224,7 +224,7 @@ key g kind=letter a11y="g，="
   normal
     shadow rect(493.88,194.38,586.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(493.88,194.38,586.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "g" 522.97,253.97 system 400 56.75 #ff37474f
+    text "g" 521.89,257.77 system 400 60.38 #ff37474f
     text "=" 559.38,223.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(493.88,194.38,586.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -239,7 +239,7 @@ key h kind=letter a11y="h，/"
   normal
     shadow rect(601.88,194.38,694.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(601.88,194.38,694.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "h" 630.97,253.97 system 400 56.75 #ff37474f
+    text "h" 629.89,257.77 system 400 60.38 #ff37474f
     text "/" 667.38,223.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(601.88,194.38,694.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -254,7 +254,7 @@ key j kind=letter a11y="j，#"
   normal
     shadow rect(709.88,194.38,802.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(709.88,194.38,802.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "j" 738.97,253.97 system 400 56.75 #ff37474f
+    text "j" 737.89,257.77 system 400 60.38 #ff37474f
     text "#" 775.38,223.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(709.88,194.38,802.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -269,8 +269,8 @@ key k kind=letter a11y="k，（"
   normal
     shadow rect(817.88,194.38,910.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(817.88,194.38,910.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "k" 846.97,253.97 system 400 56.75 #ff37474f
-    text "（" 878.91,223.28 system 700 28 #ff7a858a
+    text "k" 845.89,257.77 system 400 60.38 #ff37474f
+    text "（" 879.82,223.28 system 700 28 #ff7a858a
   pressed
     +2 fill rect(817.88,194.38,910.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
 key l kind=letter a11y="l，）"
@@ -284,8 +284,8 @@ key l kind=letter a11y="l，）"
   normal
     shadow rect(925.88,194.38,1018.13,335.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(925.88,194.38,1018.13,332.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "l" 954.97,253.97 system 400 56.75 #ff37474f
-    text "）" 986.91,223.28 system 700 28 #ff7a858a
+    text "l" 953.89,257.77 system 400 60.38 #ff37474f
+    text "）" 987.82,223.28 system 700 28 #ff7a858a
   pressed
     +2 fill rect(925.88,194.38,1018.13,332.63 r=10.5,10.5,10.5,10.5) #1f000000
 key shift kind=function role=shift a11y="a11y_key_shift"
@@ -312,8 +312,8 @@ key z kind=letter a11y="z，'"
   normal
     shadow rect(169.88,369.38,262.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(169.88,369.38,262.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "z" 198.97,428.97 system 400 56.75 #ff37474f
-    icon undo 171.05,376.68,199.69,405.33 #ff7a858a
+    text "z" 197.89,432.77 system 400 60.38 #ff37474f
+    icon undo 177.75,369.05,206.75,398.05 #ff7a858a
     text "'" 235.38,398.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(169.88,369.38,262.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -328,9 +328,9 @@ key x kind=letter a11y="x，："
   normal
     shadow rect(277.88,369.38,370.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(277.88,369.38,370.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "x" 306.97,428.97 system 400 56.75 #ff37474f
-    icon content-cut 279.05,376.68,307.69,405.33 #ff7a858a
-    text "：" 338.91,398.78 system 700 28 #ff7a858a
+    text "x" 305.89,432.77 system 400 60.38 #ff37474f
+    icon content-cut 280.2,374.63,309.2,403.63 #ff7a858a
+    text "：" 339.82,398.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(277.88,369.38,370.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
 key c kind=letter a11y="c，\""
@@ -344,8 +344,8 @@ key c kind=letter a11y="c，\""
   normal
     shadow rect(385.88,369.38,478.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(385.88,369.38,478.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "c" 414.97,428.97 system 400 56.75 #ff37474f
-    icon content-copy 387.05,376.68,415.69,405.33 #ff7a858a
+    text "c" 413.89,432.77 system 400 60.38 #ff37474f
+    icon content-copy 389.41,374.63,418.41,403.63 #ff7a858a
     text "\"" 451.38,398.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(385.88,369.38,478.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -360,9 +360,9 @@ key v kind=letter a11y="v，？"
   normal
     shadow rect(493.88,369.38,586.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(493.88,369.38,586.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "v" 522.97,428.97 system 400 56.75 #ff37474f
-    icon content-paste 495.05,376.68,523.69,405.33 #ff7a858a
-    text "？" 554.91,398.78 system 700 28 #ff7a858a
+    text "v" 521.89,432.77 system 400 60.38 #ff37474f
+    icon content-paste 497.41,374.63,526.41,403.63 #ff7a858a
+    text "？" 555.82,398.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(493.88,369.38,586.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
 key b kind=letter a11y="b，！"
@@ -376,8 +376,8 @@ key b kind=letter a11y="b，！"
   normal
     shadow rect(601.88,369.38,694.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(601.88,369.38,694.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "b" 630.97,428.97 system 400 56.75 #ff37474f
-    text "！" 662.91,398.78 system 700 28 #ff7a858a
+    text "b" 629.89,432.77 system 400 60.38 #ff37474f
+    text "！" 663.82,398.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(601.88,369.38,694.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
 key n kind=letter a11y="n，～"
@@ -391,8 +391,8 @@ key n kind=letter a11y="n，～"
   normal
     shadow rect(709.88,369.38,802.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(709.88,369.38,802.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "n" 738.97,428.97 system 400 56.75 #ff37474f
-    text "～" 770.91,398.78 system 700 28 #ff7a858a
+    text "n" 737.89,432.77 system 400 60.38 #ff37474f
+    text "～" 771.82,398.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(709.88,369.38,802.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
 key m kind=letter a11y="m，\\"
@@ -406,7 +406,7 @@ key m kind=letter a11y="m，\\"
   normal
     shadow rect(817.88,369.38,910.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(817.88,369.38,910.13,508.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
-    text "m" 846.97,428.97 system 400 56.75 #ff37474f
+    text "m" 845.89,432.77 system 400 60.38 #ff37474f
     text "\\" 883.38,398.78 system 700 28 #ff7a858a
   pressed
     +2 fill rect(817.88,369.38,910.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
@@ -421,8 +421,8 @@ key backspace kind=function role=backspace a11y="a11y_key_backspace"
     shadow rect(925.88,369.38,1072.13,511.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(925.88,369.38,1072.13,508.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
     icon backspace 967.5,369.38,1030.5,432.38 #ff7a858a
-    icon delete-sweep 1035.36,374,1064,402.64 #ff7a858a
-    icon restore 933,374,961.64,402.64 #ff7a858a
+    icon delete-sweep 1035,374,1064,403 #ff7a858a
+    icon restore 933,374,962,403 #ff7a858a
   pressed
     +2 fill rect(925.88,369.38,1072.13,508.63 r=10.5,10.5,10.5,10.5) #1f000000
 key symbols kind=function role=symbols a11y="符"
@@ -479,7 +479,7 @@ key space kind=space role=space a11y="空格，拼音"
     shadow rect(374.88,545.38,694.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
     fill rect(374.88,545.38,694.13,683.63 r=10.5,10.5,10.5,10.5) #fffbfbfc
     text "拼音" 500,581.21 system 400 34.13 #ff37474f
-    icon cursor-move 657.36,550,686,578.64 #ff7a858a
+    icon cursor-move 657,550,686,579 #ff7a858a
   pressed
     +2 fill rect(374.88,545.38,694.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key period kind=function role=period a11y="。"

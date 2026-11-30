@@ -71,8 +71,8 @@ class SceneChecksTest {
     private fun leeway(shot: Shot, k: KeyNode, c: Drawn, all: List<Drawn>): String? = when {
         shot.env.flat && k.kind == "space" && c.part == Part.MARK -> FLAT_SPACE
         c.part == Part.ICON && all.none { it.text } &&
-            kotlin.math.abs(c.box.height - ICON_DP * shot.env.density) < EDGE &&
-            (c.box.height > k.shape.bounds.height + EDGE || c.box.width > k.shape.bounds.width + EDGE) -> ICON_ON_COMPACT
+            kotlin.math.abs(c.square.height - ICON_DP * shot.env.density) < EDGE &&
+            (c.square.height > k.shape.bounds.height + EDGE || c.square.width > k.shape.bounds.width + EDGE) -> ICON_ON_COMPACT
         else -> null
     }
 
@@ -127,7 +127,8 @@ class SceneChecksTest {
 
     private enum class Part { LABEL, MARK, ICON }
 
-    private class Drawn(val what: String, val box: Box, val part: Part, val text: Boolean = false)
+    // [square]: an icon's whole box, [box] its ink
+    private class Drawn(val what: String, val box: Box, val part: Part, val text: Boolean = false, val square: Box = box)
 
     // what a key's drawing puts on it, each text's ink as the measurer has it and each icon's box: the
     // label (its part's, each run of it), a mark (any other text; an icon at a shortcut's 11 dp, 8 compact) or an icon (glyph, badge)
@@ -142,9 +143,9 @@ class SceneChecksTest {
                 val dp = if (shot.env.compact) SHORTCUT_ICON_COMPACT_DP else SHORTCUT_ICON_DP
                 // its dp in whole pixels, as its ImageView was
                 val mark = kotlin.math.abs(op.box.height - dp * shot.env.density) <= HALF_PX + EDGE
-                // the built-in sign's ink is its two lines, as the engine keeps it apart; a theme's own, its whole square
-                val ink = if (op.name == Icons.SHORT_TEXT && Icons.SHORT_TEXT !in shot.theme.theme.icons) Icons.SHORT_TEXT_INK.of(op.box) else op.box
-                Drawn("icon ${op.name}", ink, if (mark) Part.MARK else Part.ICON)
+                // an app icon's ink is its paths, as the engine keeps it apart; a theme's own, its whole square
+                val ink = Icons.INK[op.name]?.takeIf { op.name !in shot.theme.theme.icons }?.of(op.box) ?: op.box
+                Drawn("icon ${op.name}", ink, if (mark) Part.MARK else Part.ICON, square = op.box)
             }
             else -> null
         }

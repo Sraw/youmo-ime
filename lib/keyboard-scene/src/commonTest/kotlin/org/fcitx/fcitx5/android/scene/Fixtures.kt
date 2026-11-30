@@ -97,5 +97,8 @@ object Fixtures {
 
     fun icons(s: Scene, id: String): List<Op.Icon> = ops(s, id).filterIsInstance<Op.Icon>()
 
+    /** What [i] paints, as the engine keeps it apart: an app icon's paths ([Icons.INK]), not its square. */
+    fun ink(i: Op.Icon): Box = Icons.INK[i.name]?.of(i.box) ?: i.box
+
     fun near(e: Double, a: Double, what: String = "") = assertTrue(abs(e - a) < 0.01, "$what: expected $e, was $a")
 }
