@@ -18,6 +18,9 @@ object Capability {
     const val DISABLE = 1L shl 40
     const val COMMIT_STRING_WITH_CURSOR = 1L shl 41
     const val PASSWORD_OR_SENSITIVE = PASSWORD or SENSITIVE
+
+    /** Where English never suggests words, its 单词提示 on or off. */
+    const val NO_WORD_HINTS = PASSWORD or NO_SPELL_CHECK or URL or EMAIL
 }
 
 /** fcitx's `InputContextProperty`: made on first ask. State following the user across apps belongs in [InputContexts]. */

@@ -18,7 +18,7 @@ object BarIcons {
         ChttransTrad, ChttransSimp, OpenWith, PanTool, ViewPrivate, DeleteSweep, Palette, Language, Dialpad,
         Keyboard, QuickPhrase, Handwriting, Close, OpenInFull, PuncActive, PuncInactive, FullwidthActive,
         FullwidthInactive, PredictionActive, PredictionInactive, Settings, Backspace, ArrowPrev, ArrowNext, VerticalAlignBottom,
-        Search, Lock, LockOpen,
+        Search, Lock, LockOpen, WordHint, WordHintOff,
     }
 
     data class Icon(val name: String, val fallback: Fallback)
@@ -59,6 +59,12 @@ object BarIcons {
     val CHOOSE_KEYBOARD = Icon("choose-keyboard", Fallback.Dialpad)
     val QUICK_INPUT = Icon("quick-input", Fallback.QuickPhrase)
 
+    /** 单词提示, on. */
+    val WORD_HINT = Icon("word-hint", Fallback.WordHint)
+
+    /** 单词提示, off: letters go in one by one. */
+    val WORD_HINT_OFF = Icon("word-hint-off", Fallback.WordHintOff)
+
     /** The toolbar's 手写 and the candidate bar's while it is on. */
     val HANDWRITING = Icon("handwriting", Fallback.Handwriting)
     val CANDIDATES_EXPAND = Icon("candidates-expand", Fallback.ExpandMore)
@@ -87,7 +93,7 @@ object BarIcons {
 
     val BACKSPACE = Icon("backspace", Fallback.Backspace)
 
-    /** [TradSimp][ToolbarButton.TradSimp]'s simplified, as made before its state is known; [tradSimp] has both. */
+    /** [TradSimp][ToolbarButton.TradSimp]'s simplified, as made before its state is known; [tradSimp] and [wordHint] have both. */
     fun of(button: ToolbarButton): Icon = when (button) {
         ToolbarButton.Undo -> UNDO
         ToolbarButton.Redo -> REDO
@@ -107,9 +113,12 @@ object BarIcons {
         ToolbarButton.Keyboard -> CHOOSE_KEYBOARD
         ToolbarButton.QuickPhrase -> QUICK_INPUT
         ToolbarButton.Handwriting -> HANDWRITING
+        ToolbarButton.WordHint -> WORD_HINT
     }
 
     fun tradSimp(traditional: Boolean): Icon = if (traditional) TRAD_SIMP else TRAD_SIMP_OFF
+
+    fun wordHint(on: Boolean): Icon = if (on) WORD_HINT else WORD_HINT_OFF
 
     fun menu(open: Boolean): Icon = if (open) TOOLBAR_COLLAPSE else TOOLBAR_EXPAND
 
@@ -134,7 +143,7 @@ object BarIcons {
     /** Read ahead when a theme is picked (the bar is made at once). */
     val BAR: List<Icon> = (
         listOf(TOOLBAR_EXPAND, TOOLBAR_COLLAPSE) + ToolbarButton.entries.map(::of) +
-            listOf(TRAD_SIMP, CANDIDATES_EXPAND, CANDIDATES_COLLAPSE, PREDICTIONS_CLOSE, HANDWRITING, CLIPBOARD, FLOATING_DOCK, FLOATING_RESIZE) +
+            listOf(TRAD_SIMP, WORD_HINT_OFF, CANDIDATES_EXPAND, CANDIDATES_COLLAPSE, PREDICTIONS_CLOSE, HANDWRITING, CLIPBOARD, FLOATING_DOCK, FLOATING_RESIZE) +
             listOf(ONE_HANDED_EXIT, TOUCH_KEYBOARD, CANDIDATES_PREV, CANDIDATES_NEXT)
         ).distinct()
 

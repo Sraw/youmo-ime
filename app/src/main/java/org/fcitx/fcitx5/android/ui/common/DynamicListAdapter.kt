@@ -56,6 +56,9 @@ abstract class DynamicListAdapter<T>(
 
     abstract fun showEntry(x: T): String
 
+    /** The row's text: [showEntry]'s, or more under it where a page says so. */
+    open fun describe(x: T): CharSequence = showEntry(x)
+
     private var mainViewModel: MainViewModel? = null
 
     fun setViewModel(model: MainViewModel) {
@@ -85,7 +88,7 @@ abstract class DynamicListAdapter<T>(
                         ?: false
                 else false
             }
-            nameText.text = showEntry(item)
+            nameText.text = describe(item)
 
             if (multiselect) {
                 handleImage.visibility = View.GONE

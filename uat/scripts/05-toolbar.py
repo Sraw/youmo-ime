@@ -651,3 +651,54 @@ def tb86(d):
     check(predicting.b == typing.b, f"⌄ 挪了：打字时 {typing.b}，联想时 {predicting.b}")
     check(x.b[2] <= predicting.b[0], f"× {x.b} 不在 ⌄ {predicting.b} 左边")
     return f"⌄ {typing.b} 两种情况一样；× {x.b}"
+
+
+@case("TB-87", base="B0-英文", mutates=True, visual=True)
+def tb87(d):
+    """the toolbar's 单词提示: English's words, or each letter typed as it is, a tap apart"""
+    d.hide_keyboard()
+    d.open_settings()
+    d.goto("按键", "工具栏按钮")
+    for _ in range(10):
+        s = d.screen()
+        n = s.find(contains="单词提示")
+        if n and n.c[1] < 2000:
+            break
+        if not d.scroll(s):
+            raise Blocked("工具栏按钮页里没有「单词提示」")
+    check("英文：切换单词提示和逐个字母上屏" in n.text, f"按钮页的单词提示一行是「{n.text}」")
+    box = min((b for b in s.nodes if b.cls == "CheckBox"), key=lambda b: abs(b.c[1] - n.c[1]))
+    if not box.checked:
+        d.tap(box.c, 0.8)
+    d.shot("app", "工具栏按钮页：单词提示勾上，下面一行小字")
+    d.back()
+    d.open_page("text")
+    d.switch_im("英文")
+
+    def hint(note):
+        """the bar's button, else (ticked last, no slot left on a phone's bar) its row first in ⋯'s panel"""
+        d.expand_toolbar()
+        b = d.screen().find(contains="单词提示", where="ime")
+        if not b:
+            ime(d, desc="状态区域", after=0.8)
+            b = d.wait_text("单词提示", 5, where="ime")
+        d.shot("ime", note)
+        return b
+
+    d.tap(hint("单词提示开着（亮起）").c, 0.3)
+    d.wait(lambda s: s.find(contains="单词提示：关（逐个字母上屏）", where="all"), 5, step=0.2, what="提示条「单词提示：关（逐个字母上屏）」")
+    d.type("hello")
+    d.expect_field("hello")
+    time.sleep(0.5)
+    letters = d.candidates()
+    d.shot("ime", "关着：hello 逐个字母上屏，没有候选")
+    d.clear()
+    d.tap(hint("单词提示关着（不亮）").c, 0.3)
+    d.wait(lambda s: s.find(text="单词提示：开", where="all"), 5, step=0.2, what="提示条「单词提示：开」")
+    d.type("hello")
+    words = d.cands(want="hello")
+    d.shot("ime", "开着：打 hello 有单词候选")
+    d.clear()
+    check(not letters, f"关着时打 hello 有候选 {letters}")
+    check("hello" in words, f"开着时 hello 的候选 {words}")
+    return f"关：直接上屏 hello；开：候选 {words[:3]}"

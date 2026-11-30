@@ -56,7 +56,7 @@ class ToolbarConfigTest {
         assertEquals(listOf(Undo, Handwriting, More), onToolbar.layout(none).toolbar)
         // a bar the user set before 0.6.1: it comes in hidden, before the divider
         val old = ToolbarConfig.parse("undo,|,emoji,voice,hide")
-        assertEquals(Item.Button(Handwriting, false), old.items[old.items.indexOf(Item.Divider) - 1])
+        assertTrue(Item.Button(Handwriting, false) in old.items.subList(0, old.items.indexOf(Item.Divider)))
     }
 
     // the toolbar with nothing to show here: the menu key is ⋯ itself

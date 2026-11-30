@@ -720,22 +720,22 @@ class EngineBridgeTest {
         @Test
         fun closeLeavesNoSessionStateButKeepsTheConfigs() {
             val scheme = EngineState.shuangpinScheme
-            val suggests = EngineState.englishSuggests
+            val suggests = EngineState.englishSuggests.value
             try {
                 EngineState.syllablesState.value = EngineState.SyllableState(im = "pinyin", composing = true, syllables = listOf("ni"), id = 3)
                 EngineState.englishTypingState.value = true
                 EngineState.inkEnded.value = 7
                 EngineState.shuangpinScheme = if (scheme === ShuangpinScheme.XIAOHE) ShuangpinScheme.ZIRANMA else ShuangpinScheme.XIAOHE
-                EngineState.englishSuggests = !suggests
+                EngineState.englishSuggestsState.value = !suggests
                 bridge.close()
                 assertEquals(EngineState.SyllableState(), EngineState.syllables.value)
                 assertFalse(EngineState.englishTyping.value)
                 assertEquals(HandwritingSession.NO_PIECE, EngineState.handwritingEnded.value)
                 assertNotEquals(scheme, EngineState.shuangpinScheme)
-                assertEquals(!suggests, EngineState.englishSuggests)
+                assertEquals(!suggests, EngineState.englishSuggests.value)
             } finally {
                 EngineState.shuangpinScheme = scheme
-                EngineState.englishSuggests = suggests
+                EngineState.englishSuggestsState.value = suggests
             }
         }
 

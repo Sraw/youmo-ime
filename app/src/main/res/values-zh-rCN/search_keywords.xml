@@ -125,6 +125,8 @@
     </string-array>
     <string-array name="kw_toolbar">
         <item>顶栏</item>
+        <item>单词提示</item>
+        <item>单字母</item>
     </string-array>
     <string-array name="kw_candidate_size">
         <item>字太小</item>
