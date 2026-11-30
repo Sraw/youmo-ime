@@ -355,6 +355,7 @@ internal object BuiltInKeyData {
             "fn/retype" to NONE,
             "fn/space" to NONE,
             "fn/symbols" to NONE,
+            "stroke/0" to NONE,
             "stroke/1" to Held(popup = Popup("nine", null, emptyList(), emptyMap())),
             "stroke/2" to Held(popup = Popup("nine", null, emptyList(), emptyMap())),
             "stroke/3" to Held(popup = Popup("nine", null, emptyList(), emptyMap())),
@@ -364,9 +365,6 @@ internal object BuiltInKeyData {
             "stroke/7" to Held(popup = Popup("nine", null, emptyList(), emptyMap())),
             "stroke/8" to Held(popup = Popup("nine", null, emptyList(), emptyMap())),
             "stroke/9" to Held(popup = Popup("nine", null, emptyList(), emptyMap())),
-        ),
-        unnamed = mapOf(
-            "question" to NONE,
         ),
     )
 

@@ -889,6 +889,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         // after: a new install's key_lists is written by the migration, and the mark must be in it
         copyOnce(RenamedKeys::luan17)
         copyOnce(RenamedKeys::stroke)
+        copyOnce(RenamedKeys::strokeZero)
         keyboard.migrateOfferedLayouts()
     }
 

@@ -145,6 +145,26 @@ class RenamedKeysTest {
         assertEquals(setOf(RenamedKeys.STROKE_COPIED), SwipeSlots.parse(ns!!).copied)
     }
 
+    // 笔画's 0 by the nine keys' 0, under its own mark: a list marked [STROKE_COPIED] already (a 0.7.0 test build's) still gets it, its 3×3 untouched
+    @Test
+    @Uat("TBL-70")
+    fun strokesZeroTakesTheNineKeysZeroOnceEvenAfterThe3x3() {
+        val lists = KeyLists.of(mapOf(KeyId("t9/2") to UserList.Off)).copied(RenamedKeys.STROKE_COPIED).serialize()
+        val swipes = SwipeSlots.Default.with("fn/zero", true, SwipeSlot.Text("hi")).with("t9/2", false, SwipeSlot.Empty)
+            .copied(RenamedKeys.STROKE_COPIED).serialize()
+        val (l, s) = RenamedKeys.strokeZero(lists, swipes)
+        val outLists = KeyLists.parse(l)!!
+        assertNull(outLists[KeyId("stroke/2")])
+        assertEquals(setOf(RenamedKeys.STROKE_COPIED, RenamedKeys.STROKE_ZERO_COPIED), outLists.copied)
+        val outSwipes = SwipeSlots.parse(s!!)
+        assertEquals(SwipeSlot.Text("hi"), outSwipes.resolve("stroke/0", true))
+        assertEquals(false, outSwipes.isSet("stroke/2", false))
+        // once, never over 笔画's own
+        assertEquals(null to null, RenamedKeys.strokeZero(l, s))
+        val own = SwipeSlots.Default.with("fn/zero", true, SwipeSlot.Text("hi")).with("stroke/0", true, SwipeSlot.Text("mine")).serialize()
+        assertEquals(SwipeSlot.Text("mine"), SwipeSlots.parse(RenamedKeys.strokeZero(null, own).second!!).resolve("stroke/0", true))
+    }
+
     @Test
     fun theMarkOutlivesEveryChangeAndARenamedPack() {
         val marked = KeyLists.parse(KeyLists.Empty.copied("luan17").serialize())!!
