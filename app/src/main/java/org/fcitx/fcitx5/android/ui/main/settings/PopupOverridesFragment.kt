@@ -83,6 +83,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.keys.DefaultList
 import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
 import org.fcitx.fcitx5.android.scene.keys.KeyId
@@ -244,19 +245,21 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     private val choices get() = placed(pages)
 
-    // the tabs, and whether fcitx has told what is on (else 乱序17's tab is a guess)
+    // the tabs, and whether fcitx has told what is on (else 乱序17's tab is a guess, 笔画's none)
     private fun layoutPages(): Pair<List<KeyShortcutPages.Page>, Boolean> {
         val ctx = context ?: return emptyList<KeyShortcutPages.Page>() to true
         val scheme = EngineState.shuangpinScheme
         // 乱序17's board is the app's but its keys its own (luan17/h): a tab while 双拼 is on with it; none known yet (fcitx starting) is no 双拼 off
         val own = ImKeyboards.ownKeyboard(scheme)
-        val on = if (own) viewModel.fcitx.runImmediately { enabledImeCached }.map { it.uniqueName } else emptyList()
+        val on = viewModel.fcitx.runImmediately { enabledImeCached }.map { it.uniqueName }
         val luan17 = (TextKeyboard.LUAN17 to getString(R.string.shuangpin_luan17))
             .takeIf { own && (on.isEmpty() || InputMethodCatalog.SHUANGPIN in on) }
-        val tabs = (listOfNotNull(luan17) + ImKeyboards.inUse(prefs.keyboard.imKeyboards(), scheme).map { it.id to it.name }).mapNotNull { (id, name) ->
+        // 笔画's keys are its own too (stroke/1), a tab only while it is added
+        val stroke = (KeyNames.STROKE to getString(R.string.im_stroke)).takeIf { InputMethodCatalog.STROKE in on }
+        val tabs = (listOfNotNull(luan17, stroke) + ImKeyboards.inUse(prefs.keyboard.imKeyboards(), scheme).map { it.id to it.name }).mapNotNull { (id, name) ->
             SceneLayouts.board(ctx, id)?.let { KeyShortcutPages.of(id, name, it.layout, it.fragments) }?.takeIf { it.rows.isNotEmpty() }
         }
-        return tabs to (!own || on.isNotEmpty())
+        return tabs to on.isNotEmpty()
     }
 
     // once per view: a host up with nothing on would otherwise rebuild for ever
@@ -861,6 +864,8 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
         override fun searchEntries(context: Context): List<PageEntry> =
             placed(KeyShortcutPages.all).map { PageEntry(context.getString(pageTitle(it)), BOARD + it.form) } +
+                // its tab only while it is added: the result says so where it is not
+                PageEntry(context.getString(R.string.im_stroke), BOARD + KeyShortcutPages.LAYOUT + KeyNames.STROKE, im = InputMethodCatalog.STROKE) +
                 KEYLESS.flatMap { it.entries(context) } + listOf(
                 PageEntry(context.getString(R.string.swipe_presets), PRESETS),
                 PageEntry(context.getString(R.string.swipe_flip_all), FLIP),

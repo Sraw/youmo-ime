@@ -126,11 +126,17 @@ object KeyShortcutPages {
         return if (group && !app.equals(labelOf(a), ignoreCase = true)) labelOf(a) else app
     }
 
-    // a group's letters, its label (a binding's argument; a label's first line, 乱序17's HP over its finals), else its name
+    // a group's letters, its label (a binding's argument, punctuation as Chinese shows it; a label's first line, 乱序17's HP over its finals), else its name
     private fun labelOf(a: KeyAttrs): String {
         val shown = when (val l = a.label) {
             is Text.Literal -> l.text.substringBefore('\n')
-            is Text.Binding -> l.arg?.let { if (l.name in CAPITALS) it.replace(";", "").uppercase() else it }
+            is Text.Binding -> l.arg?.let {
+                when (l.name) {
+                    in CAPITALS -> it.replace(";", "").uppercase()
+                    PUNCT -> CHINESE[it] ?: it
+                    else -> it
+                }
+            }
             null -> null
         }
         return shown?.takeIf { it.isNotBlank() } ?: a.shortcut.orEmpty().substringAfter('/')
@@ -138,6 +144,10 @@ object KeyShortcutPages {
 
     // `{group:xy}`, `{case:a}`
     private val CAPITALS = setOf("group", "case")
+
+    // `{punct:,}`: 笔画's ， and 。 are keys of its own tab
+    private const val PUNCT = "punct"
+    private val CHINESE = mapOf("," to "，", "." to "。", "?" to "？", "!" to "！")
 
     /** The tab it is shared with (the function keys' none). */
     fun sharedWith(page: Page, name: String, pages: List<Page>): Page? =

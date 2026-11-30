@@ -231,6 +231,32 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertEquals(listOf("+", "D", "ð", "U"), KeyCaps.resolver(st.activity, "luan17")!!.edit(KeyId("luan17/d")).items)
     }
 
+    // 笔画's 3×3 is its own (stroke/1 … 9): a tab only while 笔画 is added, its keys as built in the nine keys' of their places
+    @Test
+    @Uat("TBL-69")
+    fun strokeHasATabOfItsOwnKeysWhileItIsAdded() {
+        fun ims(vararg names: String) {
+            st.api.enabledIme = names.map { InputMethodEntry(it, it, "", it, "zh_CN") }.toTypedArray()
+        }
+        ims(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH)
+        openPage()
+        val name = st.s(R.string.im_stroke)
+        assertFalse(texts().toString(), name in texts())
+        ims(InputMethodCatalog.PINYIN, InputMethodCatalog.STROKE)
+        st.recreate()
+        clickName(name)
+        for (label in listOf("一", "丨", "丿", "丶", "乛", "*", "、", "，", "。")) keyCalled(label)
+        val d = dialogOf("丨")
+        val items = KeyboardHarness.all(d.window!!.decorView).mapNotNull { it.contentDescription?.toString() }.toList()
+        assertTrue(items.toString(), listOf("A", "2", "a", "c").all { it in items })
+        d.dismiss()
+        st.idle()
+        for (n in 1..9) {
+            assertEquals("$n", KeyCaps.resolver(st.activity, "nine")!!.edit(KeyId("t9/$n")).items, KeyCaps.resolver(st.activity, "stroke")!!.edit(KeyId("stroke/$n")).items)
+        }
+        assertEquals("stroke", KeyCaps.defaultBoard("stroke/2"))
+    }
+
     // fcitx starting tells nothing on: 乱序17's tab is shown till it does, then remade by what is on
     @Test
     fun luan17sTabWhileFcitxStartsIsRemadeOnceItTellsWhatIsOn() {

@@ -98,8 +98,8 @@ class BuiltInLayoutLintTest {
     private companion object {
         val ADDRESS = setOf("slash", "at", "dot", "domain")
 
-        // full, 乱序17, 九键, 14 and 18 键, 注音九键 and 大千, the number pad's digits, the function keys
-        val FORMS = setOf("full", "luan17", "t9", "g14", "g18", "zy9", "zyfull", "num", KeyId.FUNCTION)
+        // full, 乱序17, 九键, 14 and 18 键, 注音九键 and 大千, the number pad's digits, 笔画's 3×3, the function keys
+        val FORMS = setOf("full", "luan17", "t9", "g14", "g18", "zy9", "zyfull", "num", "stroke", KeyId.FUNCTION)
 
         // the keys out of the keys' model, with the reason each is: a panel's own way about (back,
         // lock, search, the emoji and emoticon tabs, the candidates' pages), 手写's 注 (its long press a menu), a table's
@@ -114,13 +114,13 @@ class BuiltInLayoutLintTest {
             k.key.id in setOf("search", "emoji", "emoticon", "page-up", "page-down") ||
             (k.file == "number.xml" && k.key.id.none { it.isLetterOrDigit() }) ||
             (k.file == "qwerty.xml" && k.attrs.role in setOf("semicolon", "star")) ||
-            strokeOwn(k)
+            strokeQuestion(k)
 
-        // 笔画's own keys: no long press, swipe nor corner (few hints for the elderly), so nothing a name would give
-        fun strokeOwn(k: Written): Boolean = k.file == "stroke.xml" && k.key.id in setOf("h", "s", "p", "n", "z", "any", "reset", "split", "question")
+        // 笔画's ？ sits where 九键's 0 is, whose name (zero) is every keyboard's 0 and no ？'s
+        fun strokeQuestion(k: Written): Boolean = k.file == "stroke.xml" && k.key.id == "question"
 
         // qwerty's ; and * (above), and 注音's keys: a zhuyin face has no room for a corner (rules C, its layouts' defaults)
         fun markOffKept(k: Written): Boolean =
-            (k.file == "qwerty.xml" && k.attrs.role in setOf("semicolon", "star")) || k.file in setOf("zhuyin.xml", "zhuyin-nine.xml") || strokeOwn(k)
+            (k.file == "qwerty.xml" && k.attrs.role in setOf("semicolon", "star")) || k.file in setOf("zhuyin.xml", "zhuyin-nine.xml") || strokeQuestion(k)
     }
 }

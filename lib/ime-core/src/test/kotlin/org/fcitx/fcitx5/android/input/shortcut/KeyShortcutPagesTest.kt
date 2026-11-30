@@ -75,6 +75,16 @@ class KeyShortcutPagesTest {
         assertEquals("hszbxmldywjncqgft".map { "luan17/$it" }, page.names)
     }
 
+    // 笔画's 3×3 by its strokes and Chinese ， 。; 重输 is the function keys' (retype), ？ none's
+    @Test
+    @Uat("TBL-69")
+    fun strokesTabIsItsThreeByThreeAsTheKeyboardShowsIt() {
+        val layout = LayoutReader.layout(SceneData.read("stroke.xml")).let { it as? Parsed.Ok ?: error(it.toString()) }.value
+        val page = KeyShortcutPages.of("stroke", "笔画", layout, emptyMap())
+        assertEquals(listOf(listOf("一", "丨", "丿"), listOf("丶", "乛", "*"), listOf("、", "，", "。")), page.rows.map { r -> r.map { it.label } })
+        assertEquals((1..9).map { "stroke/$it" }, page.names)
+    }
+
     @Test
     fun zhuyinKeysAreNamedByTheirQwertyKey() {
         val first = KeyShortcutPages.ZhuyinFull.rows.map { it.first() }

@@ -79,6 +79,31 @@ class KeyResolverTest {
         assertEquals(items(r.resolve(KeyId("luan17/s"), KeyState()).popup), items(own.resolve(KeyId("luan17/s"), KeyState()).popup))
     }
 
+    // 笔画's 3×3 is the nine keys of its places as built in: digits held and swiped up, the corner, 2's copy down; set apart
+    @Test
+    @Uat("TBL-68")
+    fun strokesKeysAreTheNineKeysOfTheirPlacesAsBuiltInAndTheirOwn() {
+        val r = resolver("stroke", Form.Panel)
+        val nine = resolver("nine", Form.Nine)
+        for (n in 1..9) {
+            val k = r.resolve(KeyId("stroke/$n"), zh)
+            val t9 = nine.resolve(KeyId("t9/$n"), zh)
+            assertEquals("$n", items(t9.popup), items(k.popup))
+            assertEquals(Item("$n", Commit.Keypad('0' + n)), k.first)
+            assertEquals(MarkContent.Symbol("$n"), k.upMark)
+            assertEquals("$n", t9.downMark, k.downMark)
+        }
+        assertEquals(MarkContent.Icon("content-copy"), r.resolve(KeyId("stroke/2"), zh).downMark)
+        val lists = KeyLists.of(mapOf(KeyId("stroke/2") to UserList(false, listOf("x")), KeyId("t9/3") to UserList(false, listOf("y"))))
+        val slots = SwipeSlots.Default.with("t9/4", true, SwipeSlot.Text("z"))
+        val own = resolver("stroke", Form.Panel, lists, slots)
+        assertEquals(listOf("x"), items(own.resolve(KeyId("stroke/2"), zh).popup))
+        assertEquals(items(r.resolve(KeyId("stroke/3"), zh).popup), items(own.resolve(KeyId("stroke/3"), zh).popup))
+        assertEquals(MarkContent.Symbol("4"), own.resolve(KeyId("stroke/4"), zh).upMark)
+        val nineOwn = resolver("nine", Form.Nine, lists, slots)
+        assertEquals(items(nine.resolve(KeyId("t9/2"), zh).popup), items(nineOwn.resolve(KeyId("t9/2"), zh).popup))
+    }
+
     @Test
     fun aUsersListShiftedIsItsCapitals() {
         val lists = KeyLists.of(mapOf(KeyId("full/q") to UserList(false, listOf("!", "q", "ß"))))

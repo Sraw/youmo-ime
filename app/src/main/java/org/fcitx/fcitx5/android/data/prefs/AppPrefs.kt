@@ -887,7 +887,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         settleMarkPositions()
         migrateKeyLists()
         // after: a new install's key_lists is written by the migration, and the mark must be in it
-        copyLuan17Keys()
+        copyOnce(RenamedKeys::luan17)
+        copyOnce(RenamedKeys::stroke)
         keyboard.migrateOfferedLayouts()
     }
 
@@ -917,9 +918,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         sp.edit { putString(KEY_LISTS, KeyListsMigration.upgrade(moved.text, KeyListsCache.nineLettersOf(storedString(T9_LETTERS)))) }
     }
 
-    private fun copyLuan17Keys() {
+    private fun copyOnce(copy: (String?, String?) -> Pair<String?, String?>) {
         val swipes = runCatching { sharedPreferences.getString(KEY_SWIPES, null) }.getOrNull()
-        val (lists, slots) = RenamedKeys.luan17(storedKeyLists(), swipes)
+        val (lists, slots) = copy(storedKeyLists(), swipes)
         if (lists == null && slots == null) return
         sharedPreferences.edit {
             lists?.let { putString(KEY_LISTS, it) }

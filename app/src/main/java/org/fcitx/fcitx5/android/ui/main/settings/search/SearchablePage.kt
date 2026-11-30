@@ -17,8 +17,11 @@ interface SearchablePage {
     val notSearched: Set<Int> get() = emptySet()
 }
 
-/** [id]: pref:<key> or view:<page>/<name> (the View's tag); [where]: said instead when there is no View (↶, ⋮'s items). */
-data class PageEntry(val title: String, val id: String, @StringRes val where: Int = 0, val summary: String = "") {
+/**
+ * [id]: pref:<key> or view:<page>/<name> (the View's tag); [where]: said instead when there is no View (↶, ⋮'s items);
+ * [im]: the input method it shows only with (its unique name).
+ */
+data class PageEntry(val title: String, val id: String, @StringRes val where: Int = 0, val summary: String = "", val im: String? = null) {
     init {
         require(id.startsWith(SearchHighlight.PREF) || id.startsWith(SearchHighlight.VIEW)) { id }
     }
