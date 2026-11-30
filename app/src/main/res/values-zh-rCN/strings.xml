@@ -395,6 +395,10 @@
     <string name="toolbar_divider">以下一直显示在栏的右边</string>
     <string name="toolbar_reset">恢复默认</string>
     <string name="toolbar_trad_simp">简繁切换</string>
+    <string name="toolbar_word_hint_summary">英文：切换单词提示和逐个字母上屏</string>
+    <string name="word_hint_on">单词提示：开</string>
+    <string name="word_hint_off">单词提示：关</string>
+    <string name="word_hint_off_said">单词提示：关（逐个字母上屏）</string>
     <string name="reset_this_key">恢复此键默认</string>
     <string name="long_press_editor_hint">带框的是长按后直接松手得到的字符，也是滑动这个键输入的字符，也就是键上的小字。键自己的字母、数字也和别的字符一样能挪、删、设为首个。18 键 L 上的 : 只在微软双拼的 18 键上出现。点一个字符选中它，再用下面的按钮调整。</string>
     <string name="reset_all_long_press_message">将所有按键的长按字符和滑动列恢复为内置默认值？</string>
