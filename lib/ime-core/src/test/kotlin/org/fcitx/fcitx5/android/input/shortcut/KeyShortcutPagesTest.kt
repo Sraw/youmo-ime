@@ -83,6 +83,9 @@ class KeyShortcutPagesTest {
         val page = KeyShortcutPages.of("stroke", "笔画", layout, emptyMap())
         assertEquals(listOf(listOf("一", "丨", "丿"), listOf("丶", "乛", "*"), listOf("、", "，", "。")), page.rows.map { r -> r.map { it.label } })
         assertEquals((1..9).map { "stroke/$it" }, page.names)
+        // a user layout's own punctuation keys keep the label they had: only 笔画's tab shows them as Chinese
+        val mine = KeyShortcutPages.of("my-stroke", "我的笔画", layout, emptyMap())
+        assertEquals(listOf("、", ",", "."), mine.rows.last().map { it.label })
     }
 
     @Test

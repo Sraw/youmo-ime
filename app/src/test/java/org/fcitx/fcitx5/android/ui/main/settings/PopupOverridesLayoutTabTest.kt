@@ -257,6 +257,25 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertEquals("stroke", KeyCaps.defaultBoard("stroke/2"))
     }
 
+    // remade while fcitx starts, 笔画's tab is not there yet: it is the one shown again once fcitx tells 笔画 is on
+    @Test
+    fun strokesTabRestoredWhileFcitxStartsComesBackOnceItIsUp() {
+        val on = arrayOf(InputMethodEntry(InputMethodCatalog.STROKE, "笔画", "", "笔画", "zh_CN"))
+        st.api.enabledIme = on
+        openPage()
+        clickName(st.s(R.string.im_stroke))
+        keyCalled("丨")
+        val starting = CompletableDeferred<Unit>()
+        st.api.starting = starting
+        st.api.enabledIme = emptyArray()
+        st.recreate()
+        assertFalse(texts().toString(), st.s(R.string.im_stroke) in texts())
+        st.api.enabledIme = on
+        starting.complete(Unit)
+        st.idle()
+        keyCalled("丨")
+    }
+
     // fcitx starting tells nothing on: 乱序17's tab is shown till it does, then remade by what is on
     @Test
     fun luan17sTabWhileFcitxStartsIsRemadeOnceItTellsWhatIsOn() {

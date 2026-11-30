@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
+import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
@@ -18,6 +19,7 @@ import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
+import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.ShownKey
 import org.fcitx.fcitx5.android.input.popup.PopupFocus
@@ -110,6 +112,24 @@ class StrokeKeyboardTest {
         val keypad = h.api.calls.filter { it.startsWith("sendKey") && "up=false" in it }.map { Regex("sym=(\\d+)").find(it)?.groupValues?.get(1)?.toInt() }
         assertEquals(listOf(FcitxKeyMapping.FcitxKey_KP_3, FcitxKeyMapping.FcitxKey_KP_7), keypad)
         assertEquals("h", h.field.text.toString())
+    }
+
+    // while strokes are typed a held * or ' is the engine's key, 通配 and 分词, as on a hardware keyboard; idle they are text
+    @Test
+    @Uat("TBL-68")
+    fun aHeldStarOrQuoteWhileTypingIsTheWildcardOrSeparator() = KeyboardHarness(TestThemes.PixelLight, stroke).use { h ->
+        h.start()
+        EngineState.syllablesState.value = EngineState.SyllableState(im = InputMethodCatalog.STROKE, composing = true)
+        val preedit = FormattedText(arrayOf("丨"), intArrayOf(0), 1)
+        h.api.inputPanelCached = HostEvent.InputPanel(preedit, FormattedText.Empty, FormattedText.Empty)
+        h.emit(h.api.inputPanelCached)
+        h.idle()
+        h.api.calls.clear()
+        h.heldTo(h.keyNamed("split"), "*")
+        h.heldTo(h.keyNamed("period"), "'")
+        val sent = h.api.calls.filter { it.startsWith("sendKey") && "up=false" in it }.map { Regex("key=([^,]*)").find(it)?.groupValues?.get(1) }
+        assertEquals(listOf("*", "'"), sent)
+        assertEquals("", h.field.text.toString())
     }
 
     // the popup moves its focus by how far the finger goes from the cell it starts on, not by where it is
