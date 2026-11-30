@@ -36,7 +36,7 @@ class SceneIconsTest {
             val file = R.drawable::class.java.fields.first { it.getInt(null) == id }.name
             val xml = File("src/main/res/drawable/$file.xml").readText()
             // a group's transform or a stroke would put the paths' ink elsewhere than their numbers
-            assertFalse(name, Regex("translate|scale|rotation|strokeColor|viewportWidth=\"(?!24)").containsMatchIn(xml))
+            assertFalse(name, Regex("translate|scale|rotation|strokeColor|viewport(Width|Height)=\"(?!24\")").containsMatchIn(xml))
             val bounds = Regex("pathData=\"([^\"]+)\"").findAll(xml).map { (IconPath.parse(it.groupValues[1]) as IconPath.Read.Ok).segments }
                 .map(::bounds).reduce { a, b -> listOf(minOf(a[0], b[0]), minOf(a[1], b[1]), maxOf(a[2], b[2]), maxOf(a[3], b[3])) }
             Icons.Ink(floor(bounds[0] * HUNDRED + EPSILON) / HUNDRED, floor(bounds[1] * HUNDRED + EPSILON) / HUNDRED, ceil(bounds[2] * HUNDRED - EPSILON) / HUNDRED, ceil(bounds[3] * HUNDRED - EPSILON) / HUNDRED)

@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.scene.engine.Content
 import org.fcitx.fcitx5.android.scene.engine.MarkSettings
 import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
+import org.fcitx.fcitx5.android.scene.theme.Theme
 import kotlin.math.floor
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -51,6 +52,31 @@ class BackspaceMarksTest {
                 assertEquals(setOf("backspace", "delete-sweep", "restore"), icons(s, "backspace").map { it.name }.toSet(), "$board at $d")
             }
         }
+    }
+
+    @Test
+    fun aFloatingBoardsBackspaceWithTheDownOneBottomLeftLeavesOutRestoreOnlyOnZhuyin() {
+        // 上滑 右上, 下滑 左下: 恢复 under ⌫'s paths meets them on the narrow ⌫s of floating 大千 and 注音九键 only
+        for (d in listOf(2.0, 2.625, 2.75, 3.5)) for (board in listOf("qwerty", "k14", "k18", "nine", "number", "symbols", "zhuyin", "zhuyin-nine")) {
+            val k = d / Forms.DENSITY
+            val e = Forms.env(board, Forms.floating.copy(width = Forms.floating.width * k, height = Forms.floating.height * k, density = d))
+            val s = Forms.scene(board, e.copy(marks = e.marks.copy(upAt = KeyMarks.At.TopRight, downAt = KeyMarks.At.BottomLeft)))
+            val marks = if (board.startsWith("zhuyin")) setOf("delete-sweep") else setOf("delete-sweep", "restore")
+            assertEquals(marks + "backspace", icons(s, "backspace").map { it.name }.toSet(), "$board at $d")
+        }
+    }
+
+    @Test
+    fun aBackspaceDrawingAnotherIconPressedKeepsItsWholeSquareApart() {
+        // the marks are placed once for every state: an icon the pressed key swaps in has other paths, so neither's count
+        val e = Forms.env("number", Forms.block.copy(height = Forms.block.height * 26 / 30))
+        val env = e.copy(marks = e.marks.copy(upAt = KeyMarks.At.Top, downAt = KeyMarks.At.Bottom))
+        val t = Fixtures.materialLight
+        val square = Theme(t.name, t.dark, t.version, t.colors, t.styles, t.fonts, mapOf("backspace" to "M0 0h24v24H0z"), t.picture)
+        val pressed = Fixtures.theme("<style select=\"key[role=backspace]:pressed icon\" content=\"icon(delete-sweep)\"/>")
+        val (paths, whole, swapped) = listOf(t, square, pressed).map { icons(Forms.scene("number", env, it), "backspace").map { i -> i.name to i.box } }
+        assertEquals(whole, swapped)
+        assertTrue(paths != whole, "the case: its paths and its square place them apart, $paths $whole")
     }
 
     @Test
