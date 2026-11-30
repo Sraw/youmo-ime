@@ -239,8 +239,10 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     private fun layoutPages(): List<KeyShortcutPages.Page> {
         val ctx = context ?: return emptyList()
         val scheme = EngineState.shuangpinScheme
-        // 乱序17's board is the app's but its keys its own (luan17/h), so it has a tab while its scheme is chosen
-        val luan17 = (TextKeyboard.LUAN17 to getString(R.string.shuangpin_luan17)).takeIf { ImKeyboards.ownKeyboard(scheme) }
+        // 乱序17's board is the app's but its keys its own (luan17/h): a tab while 双拼 is on with it; none known yet (fcitx starting) is no 双拼 off
+        val on = viewModel.fcitx.runImmediately { enabledImeCached }.map { it.uniqueName }
+        val luan17 = (TextKeyboard.LUAN17 to getString(R.string.shuangpin_luan17))
+            .takeIf { ImKeyboards.ownKeyboard(scheme) && (on.isEmpty() || InputMethodCatalog.SHUANGPIN in on) }
         return (listOfNotNull(luan17) + ImKeyboards.inUse(prefs.keyboard.imKeyboards(), scheme).map { it.id to it.name }).mapNotNull { (id, name) ->
             SceneLayouts.board(ctx, id)?.let { KeyShortcutPages.of(id, name, it.layout, it.fragments) }?.takeIf { it.rows.isNotEmpty() }
         }
