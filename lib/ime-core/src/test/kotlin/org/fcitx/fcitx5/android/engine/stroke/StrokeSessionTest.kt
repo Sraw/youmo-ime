@@ -279,17 +279,30 @@ class StrokeSessionTest {
             if (fail) throw IllegalStateException("as a warm-up's read may")
             strokeData.model.score(it)
         })
-        // the warm-up's build failing, then the session's own
+        // the warm-up's build failing
         assertTrue(runCatching { words.build() }.isFailure)
         assertFalse(words.making)
+        fail = false
         val s = StrokeSession(StrokeIndex(strokes, ::mainland), words, strokeLanguage())
         assertEquals(listOf("中", "国", "口", "日"), s.type("sz'sz").candidates)
-        while (words.making) Thread.sleep(5)
-        assertFalse(words.built)
-        fail = false
-        assertEquals(listOf("中", "国", "口", "日"), s.apply(Action.Reset).let { s.type("sz'sz") }.candidates)
         words.awaitReady()
         assertEquals("中国", s.apply(Action.Reset).let { s.type("sz'sz") }.candidates[0])
+    }
+
+    @Test(timeout = 20_000)
+    fun `word buckets failing twice are not made again, characters alone`() {
+        val strokes = strokeTable()
+        val words = StrokeWords(strokes, strokeData.vocabulary.size, strokeData.vocabulary::word, { throw OutOfMemoryError("as a phone may") })
+        assertTrue(runCatching { words.build() }.isFailure)
+        val s = StrokeSession(StrokeIndex(strokes, ::mainland), words, strokeLanguage())
+        // the second, aside: an Error too is caught on its thread
+        assertEquals(listOf("中", "国", "口", "日"), s.type("sz'sz").candidates)
+        while (words.making) Thread.sleep(5)
+        repeat(2) {
+            assertEquals(listOf("中", "国", "口", "日"), s.apply(Action.Reset).let { s.type("sz'sz") }.candidates)
+            assertFalse(words.making)
+        }
+        assertFalse(words.built)
     }
 
     @Test
