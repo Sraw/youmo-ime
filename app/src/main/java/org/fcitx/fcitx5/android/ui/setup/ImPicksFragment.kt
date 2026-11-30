@@ -34,6 +34,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.ShuangpinNames
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
+import org.fcitx.fcitx5.android.databinding.GuideHeadingBinding
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.guide.ImPicks
@@ -69,9 +70,7 @@ class ImPicksFragment : Fragment() {
             orientation = LinearLayout.VERTICAL
             setPadding(ctx.dp(24), ctx.dp(24), ctx.dp(24), ctx.dp(24))
         }
-        column.addView(
-            text(R.string.guide_ims_title, 22f).apply { isAccessibilityHeading = true },
-        )
+        column.addView(GuideHeadingBinding.inflate(inflater).apply { titleText.setText(R.string.guide_ims_title) }.root)
         column.addView(text(R.string.guide_ims_hint))
         failure = text(0).apply {
             setTextColor(color(androidx.appcompat.R.attr.colorError))

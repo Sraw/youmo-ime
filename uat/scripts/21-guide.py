@@ -241,7 +241,7 @@ def gd07(d):
     d.sh(f"ime disable {IME}")
     try:
         d.sh(f"am start -W -n {MAIN}")
-        s = on(d, "启用输入法")
+        s = on(d, "启用输入法", "去启用")
         check(not s.find(text="已启用"), "停用后启用页还是 ✓")
         d.step("重新启用")
         d.sh(f"ime enable {IME}; ime set {IME}")

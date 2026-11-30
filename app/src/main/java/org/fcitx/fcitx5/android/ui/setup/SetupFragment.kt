@@ -66,7 +66,7 @@ class SetupFragment : Fragment() {
         // nothing to select before it is enabled: said on the button rather than a picker without it
         val blocked = page == SetupPage.Select && !SetupPage.Enable.isDone()
         with(binding) {
-            titleText.text = page.getTitle(ctx)
+            heading.titleText.text = page.getTitle(ctx)
             hintText.text = page.getHintText(ctx)
             actionButton.visibility = if (done) View.GONE else View.VISIBLE
             actionButton.isEnabled = !blocked
