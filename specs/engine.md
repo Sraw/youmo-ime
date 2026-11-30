@@ -1145,7 +1145,8 @@ strokes, `*` and `'` while typing.
   5 000 where a part is empty or starts with `*` and the first part is not few (`MAX_LOOKED_ANY`); a word is held
   to the parts by `Vocabulary.length`/`char`, its text made only for a match. Made on the warm-up thread (`build`: 0.5 s
   on a Mac, 1 s on an emulator), else on a thread of their own at the first 分词 (`ready`: the warm-up behind,
-  failed or never run); a lookup never waits for them, listing the characters alone till they are made; sorted as score and id packed in a `LongArray`, kept as the ids and the scores by id, the
+  failed or never run; at a lower priority, an Error caught; after two failed makings none till 笔画 comes up anew); a
+  lookup never waits for them, listing the characters alone till they are made; sorted as score and id packed in a `LongArray`, kept as the ids and the scores by id, the
   `Score` let go after (the accessors `fun interface`s, as function types box each call: about 13 MB allocated for
   the 390 000 words). The user's words come from a
   cache by length, a length sorted at its first use after `UserModel.changes` moves (a count alone doesn't move it, so

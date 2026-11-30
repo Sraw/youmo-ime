@@ -147,12 +147,17 @@ class StrokeWords(
     var making = false
         private set
 
+    // makings that threw: past MAX_FAILURES none is started again, characters alone till 笔画 comes up anew
+    @Volatile
+    private var failures = 0
+
     /** Makes the buckets now (ahead of the first 分词); how many places they hold. */
     fun build(): Int {
         making = !built
         try {
             return buckets.ids.size
         } finally {
+            if (!built) failures++
             making = false
         }
     }
@@ -164,9 +169,12 @@ class StrokeWords(
     fun ready(): Boolean {
         if (built) return true
         synchronized(this) {
-            if (!making && !built) {
+            if (!making && !built && failures < MAX_FAILURES) {
                 making = true
-                Thread(::buildAside, "笔画 words").apply { isDaemon = true }.start()
+                Thread(::buildAside, "笔画 words").apply {
+                    isDaemon = true
+                    priority = Thread.NORM_PRIORITY - 1
+                }.start()
             }
         }
         return false
@@ -175,8 +183,8 @@ class StrokeWords(
     private fun buildAside() {
         try {
             build()
-        } catch (_: Exception) {
-            // uncaught on a bare thread it would end the app; the next lookup starts it again
+        } catch (_: Throwable) {
+            // uncaught on a bare thread, an OOM too, it would end the input method; the next lookup starts it again
         } finally {
             making = false
         }
@@ -333,6 +341,8 @@ class StrokeWords(
     companion object {
         const val MIN_LENGTH = 2
         const val MAX_LENGTH = 4
+
+        private const val MAX_FAILURES = 2
 
         // where each length's buckets start: 25 of two characters, 125 of three, 625 of four
         private val BASE = intArrayOf(0, 0, 0, 25, 150)
