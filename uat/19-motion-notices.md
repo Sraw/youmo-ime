@@ -192,10 +192,20 @@
 
 ### MN-41 [P1] 角上和候选栏右边的宠物也接手势，没设时不挡键
 - **前提**：B0-设置，导入一个宠物在键盘右上角、`size="56dp"`、帧图只画了下半截（上半截透明）、有 `tap` 状态的主题（`PetUatTest` 现画；fixtures 里没有）并选用，在「普通文本」框；**按键 → 按键字符和快捷键 → 宠物** 三个手势都是「不做什么」（默认）。
-- **操作**：框里打 hello，停一秒，点宠物画出来的地方；再把 **轻点** 设成「全选」，回来停一秒点宠物；点宠物框里透明的地方；按一个字母后马上点宠物；停一秒，按住宠物约 1 秒再松手；按住一个字母不放，另一根手指点宠物。
-  再导入并选用 `uat-pet-bar.theme`（`place="bar-end"`），停一秒点宠物。最后开 TalkBack，回到角上的那个宠物主题，摸到宠物，双击。
+- **操作**：框里打 hello，停一秒，点宠物画出来的地方；再把 **轻点** 设成「全选」，回来停一秒点宠物；点宠物框里透明的地方；按一个字母后马上点宠物；停一秒，按住宠物约 1 秒再松手；
+  点一下候选栏空着的地方后马上点宠物；打开键上手写，停一秒点宠物。再把 **双击** 也设上，停一秒点一下宠物，马上换主题或打开剪贴板。
+  再导入并选用 `uat-pet-bar.theme`（`place="bar-end"`），停一秒点宠物。
 - **预期**：手势都没设时点宠物打出的是它盖住的键，宠物不播 `tap`。设了轻点后点宠物画出来的地方全选了框里的字、宠物播 `tap`，不打出下面的键；
-  点透明处、按完字母马上点、另一根手指按着键时点，打出的都是下面的键，不全选；按住约 1 秒松手什么都不做（不全选、不打出键、宠物不拿起来）。
-  候选栏右边的宠物点了也全选。TalkBack 念「宠物」，双击等于轻点（全选），操作菜单里没有挪宠物的几项；手势都没设时读屏摸不到角上的宠物。
+  点透明处、按完字母马上点、点完候选栏马上点、手写开着时点，都不全选（按到的是下面的键或笔画）；按住约 1 秒松手什么都不做（不全选、不打出键、宠物不拿起来）；
+  设了双击时点一下后马上换主题或打开剪贴板，过后也不全选。候选栏右边的宠物点了也全选，手势都没设时点它就是点候选栏。
 - **JVM**：`PetUatTest.aCornersPetTakesTheGesturesSetOnItsDrawnCellsOnly`（画出来的格子、透明处、刚按过键、长按、读屏双击）、`withNoGestureSetEveryPetIsDecorationOverTheKeys`、`theBarsEndPetTakesTheGesturesSet`、
-  `PetTouchGateTest.heldWhereItIsNeverLiftedItIsNothing`、`typingThatBrushesThePetIsNothing`；另一根手指按着时交给键那一步 Robolectric 分不开多指事件，只有 `PetTouchGateTest` 断言闸门那一半；设备上不跑。
+  `theBarsEndPetWithNoGestureSetLeavesTheTouchToTheBar`、`whileTheKeysTakeHandwritingACornersPetTakesNoTouch`、`rightAfterATouchThatTypedNothingThePetTakesNone`、`aSecondFingerOnThePetRunsNothing`、
+  `aTapWaitingForASecondIsDroppedWithTheKeysItWasMadeOn`、`PetAboveUatTest.shortOfRoomOrTurnedOffItSitsAtTheBarsEnd`、
+  `PetTouchGateTest.heldWhereItIsNeverLiftedItIsNothing`、`typingThatBrushesThePetIsNothing`；设备上不跑。
+
+### MN-42 [P1] 角上的宠物：两根手指和读屏（真机或手工）
+- **前提**：同 MN-41，轻点设成「全选」、划一下设成「撤销」。
+- **操作**：按住一个字母不放，另一根手指点宠物；一根手指按住宠物，另一根也落到宠物上，两根先后抬起。开 TalkBack，摸到宠物，双击；在宠物框透明的地方摸；把三个手势都设回「不做什么」再摸宠物的地方。
+- **预期**：另一根手指按着键时点宠物，打出的是下面的键，不全选；两根手指都落在宠物上时什么都不跑（不全选、不撤销）。TalkBack 念「宠物」，双击等于轻点（全选），
+  操作菜单里有设了的手势、没有挪宠物的几项；手势都没设时读屏摸不到宠物，摸到的是下面的键。读屏的宠物框是整个方框，在透明处摸也是宠物（已知，不改）。
+- **JVM**：Robolectric 分不开多指事件，读屏的触摸浏览也不在 JVM 上：`PetTouchGateTest.typingThatBrushesThePetIsNothing` 只断言闸门那一半，`PetUatTest.aSecondFingerOnThePetRunsNothing` 直接把双指事件发给宠物。

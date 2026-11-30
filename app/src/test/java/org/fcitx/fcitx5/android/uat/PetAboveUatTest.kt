@@ -287,6 +287,8 @@ class PetAboveUatTest {
         h.touch(pet(), at, at.copy(ms = 60))
         h.after(500)
         assertEquals("$what: selected all", 0 to 5, h.field.selectionStart to h.field.selectionEnd)
+        val reset = h.service.getString(R.string.pet_move_reset)
+        assertTrue("$what: nothing to move it by", pet().createAccessibilityNodeInfo().actionList.none { it.label?.toString() == reset })
     }
 
     @Test

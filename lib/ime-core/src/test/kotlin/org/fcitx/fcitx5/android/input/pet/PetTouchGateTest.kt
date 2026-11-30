@@ -41,7 +41,7 @@ class PetTouchGateTest {
         val g = gate()
         g.down(1000, 10f, 10f, 0, false)
         g.move(10f, 50f)
-        assertFalse(g.held(1500))
+        assertFalse(g.held(1500, lifts = true))
         assertEquals(Act.SWIPE, g.up(1600, 10f, 50f, double = false))
         g.down(2000, 10f, 10f, 0, false)
         assertEquals(Act.SWIPE, g.up(2100, -30f, 10f, double = false))
@@ -51,8 +51,8 @@ class PetTouchGateTest {
     fun heldStillItIsLiftedThenDropped() {
         val g = gate()
         g.down(1000, 10f, 10f, 0, false)
-        assertFalse(g.held(1399))
-        assertTrue(g.held(1400))
+        assertFalse(g.held(1399, lifts = true))
+        assertTrue(g.held(1400, lifts = true))
         assertTrue(g.lifted)
         g.move(300f, 300f)
         assertEquals(Act.DROP, g.up(2000, 300f, 300f, double = true))
@@ -75,7 +75,7 @@ class PetTouchGateTest {
     fun typingThatBrushesThePetIsNothing() {
         val g = gate()
         assertFalse(g.down(1000, 10f, 10f, lastKeyMs = 750, othersDown = false))
-        assertFalse(g.held(2000))
+        assertFalse(g.held(2000, lifts = true))
         assertEquals(Act.NONE, g.up(2100, 10f, 10f, double = false))
         assertFalse(g.down(3000, 10f, 10f, lastKeyMs = 0, othersDown = true))
         assertEquals(Act.NONE, g.up(3100, 10f, 10f, double = false))

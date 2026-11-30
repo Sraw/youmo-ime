@@ -229,12 +229,19 @@ While it stands above and shows, `PetHost.followsCursor` has the service ask for
 the marker is under it; it stops asking when the pet goes to the bar's end, hides or the board is a panel. Touches go through `PetTouchGate`
 (ime-core): a tap, double tap or swipe runs the `KeyCommand` the user set in `PetActionStore` (`petActions`, the 宠物
 card of 按键字符和快捷键, `PetActionsCard`, greyed only for a theme with no pet) as a keyboard shortcut, not within 300 ms
-of a key or with another finger down; standing above, a long press lifts it to be dragged (12 dp snaps, haptics) and the
+of a key or of any finger going down or up that the pet did not take (`InputView.dispatchTouchEvent` tells
+`PetHost.handedOn` after the board had the event: ink, glide and stroke paths, bar touches), nor with another finger down;
+a second finger landing on it cancels the touch (the finger it went down with is read by pointer id). The tap it plays on
+any gesture it takes; standing above, a long press lifts it to be dragged (12 dp snaps, haptics) and the
 drop is saved. At a corner or the bar's end (a bar-end pet's, or one above sent there) it takes the same gestures on its
-drawn cells, its view's `onTouchEvent` declining a down where `PetActionStore.isEmpty`, off its cells or brushed by
-typing, so the key or bar under it gets it; a long press there is nothing (`PetTouchGate.held(lifts = false)`), and its
-`drag` state is dropped as it is made. `PetAccessibility` gives the screen reader the set gestures as custom actions
-wherever it takes touches, the moves only standing above.
+drawn cells, its view's `onTouchEvent` declining a down where `PetActionStore.isEmpty`, while the keys take handwriting
+(`KeyboardWindow.writes`), off its cells or brushed by typing, so the key or bar under it gets it; a long press there is
+nothing (`PetTouchGate.held(lifts = false)`), and its `drag` state is dropped as it is made. A tap waiting out the double
+tap is dropped as another window attaches or the view detaches. `PetAccessibility` gives the screen reader the set gestures
+as custom actions wherever it takes touches, the moves only standing above, set again as `petActions` changes; the node is
+the pet's whole box, so TalkBack exploring over a corner pet's see-through part finds the pet, not the key. A corner or
+bar-end pet decodes its `tap` sheet and cells with no gesture set too, the gestures being settable with the keyboard up;
+`tap` is the first state dropped under the frame budget after `drag`.
 
 A theme's popups move too (060-render-p3 A2), asked of the engine (`SceneBuilder.popupMotion`, a `PopupMotion`):
 `appear` on `popup`, `preview` or `menu` (`fade`, `scale` from 60% or `rise` 12dp, each faded in, 0–250 ms, the
