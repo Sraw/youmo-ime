@@ -16,6 +16,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.navigation.fragment.findNavController
+import com.google.android.material.button.MaterialButton
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -171,7 +172,7 @@ class PopupOverridesFragmentTest {
             }
         }
 
-        // j's 下滑 at 底部 (360 dp, 紧凑, one-handed) by the engine's fixed measurer: a sign upright, shortened turned
+        // j's 下滑 at 底部 (360 dp, 紧凑, one-handed) by the engine's fixed measurer: a sign upright, shortened turned; then 剪切, left out upright
         @Test
         @Config(qualifiers = "w360dp-h780dp-xxhdpi")
         @Uat("ST-106")
@@ -202,12 +203,21 @@ class PopupOverridesFragmentTest {
                 command.last().performClick()
                 org.robolectric.shadows.ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS)
                 awaitNotes { note !in shown() }
+                // 全选's paths, 18 units wide, fit under j upright; 剪切's 20 do not, nor do 复制's, 清除's, 恢复's
+                KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<MaterialButton>()
+                    .filter { it.text == st.s(R.string.shortcut_change) }.toList().last().performClick()
+                st.idle()
+                (ShadowDialog.getLatestDialog() as AlertDialog).listView.performItemClick(null, KeyCommand.entries.indexOf(KeyCommand.Cut), 0)
+                org.robolectric.shadows.ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS)
+                awaitNotes { note !in shown() }
                 assertFalse(shown().toString(), note in shown())
                 // the one note left is 下滑's icon's; 上滑, left as the keyboard has it, has none
                 val iconNote = st.s(R.string.swipe_fate_both, st.s(R.string.swipe_fate_part_dropped), st.s(R.string.swipe_fate_part_as_set))
-                val notes = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<TextView>()
+                fun notes() = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<TextView>()
                     .filter { it.id == R.id.swipe_slot_note && it.visibility == View.VISIBLE }.map { it.text.toString() }.toList()
-                assertEquals(listOf(iconNote), notes)
+                // 全选 has no note, so a late answer for it cannot pass for 剪切's
+                awaitNotes { notes() == listOf(iconNote) }
+                assertEquals(listOf(iconNote), notes())
                 val section = SwipeSlotSection(st.activity, off = false, initial = SwipeSlot.Text("x"))
                 section.note("n")
                 assertEquals("n", section.noted)
