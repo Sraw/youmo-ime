@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.ui.setup
 
+import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
@@ -159,7 +160,7 @@ class MainActivityGuideTest : SetupActivityFixture() {
     // each row from an upgrade's prefs, with a harness and an engine of its own
     private fun slowly(row: (SettingsHarness, CompletableDeferred<Unit>) -> Unit) {
         // a row that failed before taking its start must not hand it to the next
-        val app = org.robolectric.Shadows.shadowOf(context as android.app.Application)
+        val app = shadowOf(context as Application)
         while (app.nextStartedActivity != null) Unit
         SetupActivity.skipped = false
         upgraded()
