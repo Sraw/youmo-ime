@@ -45,9 +45,7 @@ object PetReader {
             if (name in states) p.add(c.line, "the state ${name.id} is given twice") else states[name] = state
         }
         if (PetState.Name.IDLE !in states) p.add(el.line, "<pet> needs a <state name=\"idle\">")
-        if (place != Pet.Place.ABOVE) {
-            listOf(PetState.Name.TAP, PetState.Name.DRAG).filter { it in states }.forEach { a.warn("the state ${it.id} plays only on a pet standing above (place=\"above\"), ignored here") }
-        }
+        if (place != Pet.Place.ABOVE && PetState.Name.DRAG in states) a.warn("the state drag plays only on a pet standing above (place=\"above\"), ignored here")
         val pet = Pet(place, align ?: Pet.Align.TOP_END, size, offsetX, offsetY, states)
         if (PetLimits.total(pet) > PetLimits.MAX_TOTAL_FRAMES) p.add(el.line, "over ${PetLimits.MAX_TOTAL_FRAMES} frames in all")
         return pet

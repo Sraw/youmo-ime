@@ -14,8 +14,8 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import kotlin.math.roundToInt
 
 /**
- * A pet standing above, to a screen reader: where it is, what its gestures run, and moving it a tenth of the way at a
- * time. Faded over the cursor, not there for it.
+ * A pet that takes touches, to a screen reader: what its gestures run and, standing above, where it is and moving it a
+ * tenth of the way at a time. Faded over the cursor, or decoration with no gesture set, not there for it.
  */
 object PetAccessibility {
 
@@ -33,12 +33,15 @@ object PetAccessibility {
     // the ids added last, so a change replaces them rather than piling up; not const: the compile-time R inlines 0
     private val TAG_KEY get() = R.id.pet_a11y_actions
 
-    /** [tap]: a double tap on it, as the screen reader's click; otherwise it taps its centre, which may be the app's. */
-    fun set(view: PetView, standing: Boolean, actions: PetActionStore, run: (KeyCommand) -> Unit, move: (Move) -> Boolean, tap: () -> Unit) {
+    /**
+     * [tap]: a double tap on it, as the screen reader's click; otherwise it taps its centre, which may be the app's or a
+     * key's. [moves]: standing above, where it can be moved.
+     */
+    fun set(view: PetView, shown: Boolean, moves: Boolean, actions: PetActionStore, run: (KeyCommand) -> Unit, move: (Move) -> Boolean, tap: () -> Unit) {
         @Suppress("UNCHECKED_CAST")
         (view.getTag(TAG_KEY) as? List<Int>)?.forEach { ViewCompat.removeAccessibilityAction(view, it) }
-        view.importantForAccessibility = if (standing) View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        if (!standing) {
+        view.importantForAccessibility = if (shown) View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        if (!shown) {
             view.setTag(TAG_KEY, null)
             // the click's tap holds the gestures as they were set
             ViewCompat.replaceAccessibilityAction(view, AccessibilityActionCompat.ACTION_CLICK, null, null)
@@ -56,7 +59,12 @@ object PetAccessibility {
                 true
             }
         }
-        for (m in Move.entries) ids += ViewCompat.addAccessibilityAction(view, ctx.getString(m.label)) { _, _ -> move(m) }
+        if (moves) {
+            for (m in Move.entries) ids += ViewCompat.addAccessibilityAction(view, ctx.getString(m.label)) { _, _ -> move(m) }
+        } else {
+            // where it stood above, said last, is not where it is
+            ViewCompat.setStateDescription(view, null)
+        }
         view.setTag(TAG_KEY, ids)
         val label = actions[Gesture.TAP]?.let { ctx.getString(KeyShortcutLooks.of(it).label) }
         ViewCompat.replaceAccessibilityAction(view, AccessibilityActionCompat.ACTION_CLICK, label) { _, _ ->

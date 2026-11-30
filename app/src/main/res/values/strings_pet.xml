@@ -13,12 +13,12 @@
     <string name="pet_above">Let the pet stand on the keyboard</string>
     <string name="pet_above_summary">A theme\'s pet that stands on the keyboard\'s top edge leans out over the app; off, it sits at the bar\'s end</string>
     <string name="pet_actions">Pet</string>
-    <string name="pet_actions_summary">What tapping, double-tapping and swiping the pet do; long press drags it</string>
+    <string name="pet_actions_summary">What tapping, double-tapping and swiping the pet do, wherever it is; one standing on the keyboard is dragged by a long press</string>
     <string name="pet_gesture_tap">Tap</string>
     <string name="pet_gesture_double">Double tap</string>
     <string name="pet_gesture_swipe">Swipe</string>
     <string name="pet_gesture_none">Nothing</string>
-    <string name="pet_actions_off">Only a pet standing on the keyboard has these: the theme in use has none there (or Look → Size and style turns it off)</string>
+    <string name="pet_actions_off">The theme in use has no pet: these do something once one with a pet is in use</string>
     <string name="pet_spots_reset">Put the pet back</string>
     <string name="pet_spots_reset_summary">Where you dragged it, in each position (portrait or landscape, docked or floating), forgotten</string>
     <string name="pet_spots_reset_done">The pet is back where the theme has it</string>
