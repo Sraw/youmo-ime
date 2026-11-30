@@ -130,7 +130,8 @@ class StrokeWords(
 
     fun interface CharAt { operator fun invoke(id: Int, at: Int): Char }
 
-    private class Buckets(val start: IntArray, val ids: IntArray, val byFirst: IntArray)
+    // [scores] by id, worked out once as the buckets are made: [score] may be dear (a word's split looked for)
+    private class Buckets(val start: IntArray, val ids: IntArray, val byFirst: IntArray, val scores: FloatArray)
 
     private val bucketsMade = lazy { made() }
     private val buckets: Buckets by bucketsMade
@@ -187,12 +188,14 @@ class StrokeWords(
         val keys = LongArray(counts[BUCKETS])
         val next = counts.copyOf()
         val ranked = LongArray(words)
+        val scores = FloatArray(count)
         var w = 0
         for (id in 0 until count) {
             val made = bucketsOf(id, first, out)
             if (made == 0) continue
+            scores[id] = score(id)
             // scores are log probabilities, at most 0: negated, their bits order as the values
-            val key = (java.lang.Float.floatToIntBits(maxOf(0f, -score(id))).toLong() shl Int.SIZE_BITS) or id.toLong()
+            val key = (java.lang.Float.floatToIntBits(maxOf(0f, -scores[id])).toLong() shl Int.SIZE_BITS) or id.toLong()
             for (j in 0 until made) keys[next[out[j]]++] = key
             ranked[w++] = key
         }
@@ -205,7 +208,7 @@ class StrokeWords(
         for (r in 1 until runs.size) runs[r] += runs[r - 1]
         val byFirst = IntArray(words)
         for (key in ranked) byFirst[runs[run(key.toInt())]++] = key.toInt()
-        return Buckets(counts, IntArray(keys.size) { keys[it].toInt() }, byFirst)
+        return Buckets(counts, IntArray(keys.size) { keys[it].toInt() }, byFirst, scores)
     }
 
     /**
@@ -223,14 +226,15 @@ class StrokeWords(
         return sequence {
             // a cursor is its place, its last and its word's score's bits: compared unboxed, the score worked out once a place
             val queue = PriorityQueue(Comparator<IntArray> { a, b -> Float.fromBits(b[2]).compareTo(Float.fromBits(a[2])) })
-            for (r in ranges) if (r.first <= r.last) queue += intArrayOf(r.first, r.last, score(ids[r.first]).toRawBits())
+            val score = b.scores
+            for (r in ranges) if (r.first <= r.last) queue += intArrayOf(r.first, r.last, score[ids[r.first]].toRawBits())
             val seen = HashSet<Int>()
             var looked = 0
             while (queue.isNotEmpty() && looked < most) {
                 val cursor = queue.poll()
                 val word = ids[cursor[0]]
                 if (++cursor[0] <= cursor[1]) {
-                    cursor[2] = score(ids[cursor[0]]).toRawBits()
+                    cursor[2] = score[ids[cursor[0]]].toRawBits()
                     queue += cursor
                 }
                 looked++

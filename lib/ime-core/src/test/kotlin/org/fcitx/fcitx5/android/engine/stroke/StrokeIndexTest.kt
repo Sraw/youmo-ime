@@ -73,6 +73,20 @@ class StrokeIndexTest {
     }
 
     @Test
+    fun `words go by the score given, each asked once as the buckets are made`() {
+        val data = strokeData
+        val asked = HashMap<Int, Int>()
+        // 人心 above 人口 by the score given, not the model's
+        val words = StrokeWords(strokes, data.vocabulary.size, data.vocabulary::word, StrokeWords.Score { id ->
+            asked.merge(id, 1, Int::plus)
+            if (data.vocabulary.word(id) == "人心") 0f else data.model.score(id)
+        })
+        assertEquals(listOf("人心", "人口"), words.find(listOf("p", "")).toList())
+        assertEquals(listOf("人心", "人口"), words.find(listOf("pn", "")).toList())
+        assertEquals(setOf(1), asked.values.toSet())
+    }
+
+    @Test
     fun `a first part few characters start walks their words, as the buckets find them`() {
         val words = strokeWords()
         assertEquals(listOf("中国"), words.find(listOf("szhs", "")).toList())

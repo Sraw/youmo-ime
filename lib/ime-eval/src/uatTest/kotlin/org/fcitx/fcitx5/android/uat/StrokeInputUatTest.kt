@@ -81,7 +81,32 @@ class StrokeInputUatTest {
         assertTrue(candidates.take(SHOWN).toString(), "日王" in candidates.take(SHOWN))
     }
 
+    @Test
+    @Uat("TBL-71")
+    fun aWordTheDictionaryHasNotWholeIsComposedAndTheFirstCharacterFollowsTheWords() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        // 能 by four strokes, 不 by its first alone, 能 again: no such word in the dictionary, made of 能 and 不能
+        strokes("znsz'h'znsz")
+        val at = candidates.indexOf("能不能")
+        assertTrue(candidates.take(SHOWN).toString(), at in 0 until FIRST_PAGE)
+        // 能 alone after the words: picked, the rest still typed
+        pick("能")
+        expectText("能")
+        expectPreedit("一'乛丶丨乛")
+        assertTrue(candidates.take(SHOWN).toString(), "不能" in candidates.take(FIRST_PAGE))
+        pick("不能")
+        expectText("能不能")
+        expectPreedit("")
+    }
+
+    @Test
+    @Uat("TBL-71")
+    fun aWordTheModelMostlySplitsStillLeadsItsStrokes() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        strokes("szh'h'szh")
+        expectFirst("是不是")
+    }
+
     private companion object {
+        const val FIRST_PAGE = 5
         const val SHOWN = 10
     }
 }
