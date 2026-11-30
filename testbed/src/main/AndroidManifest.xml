@@ -21,5 +21,13 @@
         <activity
             android:name=".BounceActivity"
             android:exported="false" />
+        <!-- a fullscreen landscape video and its 弹幕 bar (uat/TESTBED.md) -->
+        <activity
+            android:name=".VideoActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="true"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
     </application>
 </manifest>

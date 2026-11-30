@@ -283,6 +283,12 @@
 - **预期**：五档每行依次约 34/41/48/54/59 dp；切样式时高度不变、不跳动；转屏时键盘不先矮后高（不往上滑一截）。
 - **JVM**：ime-core `KeyboardHeightLevelsTest.turnedALevelIsARowOfTheTable`、`KeyboardSizesTest.turnedTheRowIsTheSameOnEveryScreenOfAKind`；转屏看设备。
 
+### LS-55 [P1] 全屏应用里第一次弹出键盘不盖住输入框
+- **前提**：B0，手势导航，横屏；装了测试台（uat/TESTBED.md 的 `VideoActivity`），用 `--es mode once`（像 B 站：按键盘第一次报的高度摆弹幕框）。幽默输入法的进程先结束（`adb shell 'kill $(pidof <包名>)'`），让这次是新进程里的第一次弹出。
+- **操作**：`am start -n org.fcitx.fcitx5.android.testbed/.VideoActivity --es mode once`，点底部的弹幕框，截图；返回收起，再点一次，截图；`adb logcat -s Testbed:I` 看 `video_input` 的 `ime` 事件。
+- **预期**：两次弹幕框都整个露在键盘上沿上面，两张图一样；每次弹出 `ime` 的值只有一个（模拟器 1080×2340@440 上 750），第一次不先报一个小的再变大（修好前是 684 再 750，框被盖住 66 px，即状态栏的高）。
+- **JVM**：`ImeRoomViewTest.aNewViewsFirstFrameIsItsLast`（新建的键盘第一次排版就是最后的高度，不再长高）、`DockedRoomTest.theHeightMeasuredIsTheRoomBeforeTheLayout`；设备上的数是 2026-11-30 在 API 36 模拟器上量的。
+
 ## 横屏的展开候选
 
 ### LS-52 [P2] 横屏展开候选上也能画笔画

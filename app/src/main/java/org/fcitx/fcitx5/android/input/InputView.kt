@@ -650,6 +650,12 @@ class InputView(
         return SplitKeyboard.placement(KeyboardStyles.oneHandedDock(floatingController.screenBuilt), dock, floatingController.splitsBuilt, lettersShown = !docks, TextKeyboard.widthDp(context))
     }
 
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        // the keys in the window's own room from the first frame: changed here, the measure below already has them
+        if (dockedRoom.measure(heightMeasureSpec)) updateKeyboardSize()
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
         val navBar = getNavBarBottomInset(insets)
         roomInset = WindowInsetsCompat.toWindowInsetsCompat(insets)
