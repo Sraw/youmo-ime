@@ -753,9 +753,9 @@ class JvmTest(unittest.TestCase):
 
                 def node(text="", cls="", **kw):
                     return SimpleNamespace(text=text, cls=cls, rid="", clickable=True, c=(1, 1), b=(0, 0, 2, 2), **kw)
-                nodes = [node("幽默输入法"), node(cls="Switch"), node("启用输入法", "Button"), node("下一步", "Button"),
+                nodes = [node("幽默输入法"), node(cls="Switch"), node("去启用", "Button"), node("下一步", "Button"),
                          node("跳过", "Button"), node("跳过介绍", "Button")]
-                screen = SimpleNamespace(texts=lambda where=None: ["欢迎使用幽默输入法", "启用输入法", "选择幽默输入法作为默认输入法"],
+                screen = SimpleNamespace(texts=lambda where=None: ["欢迎使用幽默输入法", "启用输入法", "选为默认输入法"],
                                          find=lambda text=None, contains=None, where=None, **kw: node(text or contains),
                                          nodes=nodes, app=lambda: nodes)
                 d = SimpleNamespace(voice=False, voice_fun=True, screen=lambda: screen, tap=lambda *a: None,

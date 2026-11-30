@@ -15,9 +15,9 @@
     <string name="edit">Edit</string>
     <string name="undo">Undo</string>
     <string name="enable_ime">Enable Input Method</string>
-    <string name="enable_ime_hint">Enable &lt;b>%1$s&lt;/b> in Language and input settings</string>
+    <string name="enable_ime_hint">Turn on &lt;b>%1$s&lt;/b> in the system settings.&lt;br>The system warns that an input method may collect what you type: it says so for every third-party keyboard. This one never goes online; what you type stays on the phone.</string>
     <string name="select_ime">Select Input Method</string>
-    <string name="select_ime_hint">Select &lt;b>%1$s&lt;/b> as your default input method</string>
+    <string name="select_ime_hint">Pick &lt;b>%1$s&lt;/b> in the list the system shows; it then comes up whenever you type.</string>
     <string name="next">Next</string>
     <string name="prev">Prev</string>
     <string name="done">Done</string>
@@ -1806,6 +1806,8 @@
     <string name="guide_enabled">Enabled</string>
     <string name="guide_selected">Selected</string>
     <string name="guide_enable_first">Enable %1$s first</string>
+    <string name="guide_enable_go">Turn it on</string>
+    <string name="guide_select_title">Set as default</string>
     <string name="guide_pack_title">Import the text pack</string>
     <string name="guide_pack_body">%1$s\nWhere to download it is in the release notes (the app never goes online). Pick the voice pack along with it if you have one.</string>
     <string name="guide_pack_pick">Choose files</string>
@@ -1822,7 +1824,10 @@
     <string name="guide_ims_ticked">Ticked, number %1$d</string>
     <string name="guide_desc_pinyin">Full pinyin; initials alone work too</string>
     <string name="guide_desc_shuangpin">Two keys a character</string>
-    <string name="guide_desc_table">Its own code table</string>
+    <string name="guide_desc_wubi">Wubi 86: typed by roots, at most four keys a character</string>
+    <string name="guide_desc_cangjie">Typed by roots such as 日月金木水火土; single characters only</string>
+    <string name="guide_desc_erbi">Codes from strokes and components, at most four keys a character</string>
+    <string name="guide_desc_wubi_pinyin">Wubi and pinyin mixed, no switching</string>
     <string name="guide_desc_ziranma">Ziranma\'s sound-and-shape code table (not Shuangpin\'s Ziranma scheme)</string>
     <string name="guide_desc_stroke">For those who cannot spell pinyin: tap the strokes in writing order</string>
     <string name="guide_ims_keyboard">Keyboard</string>

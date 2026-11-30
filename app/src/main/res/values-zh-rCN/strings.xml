@@ -15,9 +15,9 @@
     <string name="edit">编辑</string>
     <string name="undo">撤销</string>
     <string name="enable_ime">启用输入法</string>
-    <string name="enable_ime_hint">在“语言和输入法设置”中启用&lt;b>%1$s&lt;/b></string>
+    <string name="enable_ime_hint">在系统设置里打开&lt;b>%1$s&lt;/b>的开关。&lt;br>系统会提示输入法可能收集你输入的文字，这是所有第三方输入法都会出现的提示；本输入法不联网，输入的内容不会离开手机。</string>
     <string name="select_ime">选择输入法</string>
-    <string name="select_ime_hint">选择&lt;b>%1$s&lt;/b>作为默认输入法</string>
+    <string name="select_ime_hint">在系统弹出的列表里选&lt;b>%1$s&lt;/b>，之后打字时弹出的就是它。</string>
     <string name="next">下一步</string>
     <string name="prev">上一步</string>
     <string name="done">完成</string>
@@ -1769,6 +1769,8 @@
     <string name="guide_enabled">已启用</string>
     <string name="guide_selected">已选好</string>
     <string name="guide_enable_first">先启用%1$s</string>
+    <string name="guide_enable_go">去启用</string>
+    <string name="guide_select_title">选为默认输入法</string>
     <string name="guide_pack_title">导入文字包</string>
     <string name="guide_pack_body">%1$s\n下载地址见发布说明（应用不联网）。有语音包的话可以一起选。</string>
     <string name="guide_pack_pick">选择文件</string>
@@ -1785,7 +1787,10 @@
     <string name="guide_ims_ticked">已选，第 %1$d 个</string>
     <string name="guide_desc_pinyin">全拼，也能打简拼</string>
     <string name="guide_desc_shuangpin">一个字按两下</string>
-    <string name="guide_desc_table">各自的码表</string>
+    <string name="guide_desc_wubi">86 版五笔，按字根打，一个字最多四码</string>
+    <string name="guide_desc_cangjie">按日月金木水火土等字根打，码表只有单字</string>
+    <string name="guide_desc_erbi">按笔画和部件取码，一个字最多四码</string>
+    <string name="guide_desc_wubi_pinyin">五笔和拼音混打，不用切换</string>
     <string name="guide_desc_ziranma">自然码的音形码表（不是双拼的自然码方案）</string>
     <string name="guide_desc_stroke">不会拼音的人，按笔顺点横竖撇点折</string>
     <string name="guide_ims_keyboard">键盘</string>
