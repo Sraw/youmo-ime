@@ -387,6 +387,9 @@ def kb72(d):
     tb.ime(d, text="单手", contains=True, after=1.2)
     tb.floating(d)
     d.shot("kb", "紧凑、悬浮：j、k")
+    # docked while a's text is typed: floating, the keyboard lies over the dialog's text box and the tap meant for it hits a key
+    _, dock = tb.handle(d)
+    d.tap(dock.c, 1.2)
     st.slots_tab(d, "全键盘")
     st.key_dialog(d, "a")
     st.dialog_text(d, "下滑", "nihao", "你好")
@@ -394,6 +397,7 @@ def kb72(d):
     home(d, "按键")
     choose(d, "上滑图标位置", "左下")
     d.open_page("text")
+    tb.floating(d)
     d.clear()
     d.shot("kb", "a：上滑左下、下滑底部，碰上时省的是 @，你好照画")
     a = d.keys(refresh=True)["a"]
