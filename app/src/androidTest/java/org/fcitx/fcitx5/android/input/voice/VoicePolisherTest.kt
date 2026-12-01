@@ -22,7 +22,8 @@ class VoicePolisherTest {
             Log.i("VoicePolisherTest", "${raw.length} chars in ${SystemClock.elapsedRealtime() - start} ms: $text")
             assertFalse(text, text.startsWith("嗯"))
             assertTrue(text, text.any { it in "，。？" })
-            assertTrue(text, "明天早上九点出发" in text)
+            // how 九点 is written is the tagger's call (v4 writes 9点); only that nothing of it was dropped
+            assertTrue(text, Regex("明天早上[九9]点出发") in text)
         }
     }
 

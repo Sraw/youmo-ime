@@ -594,11 +594,12 @@ class VoicePolishStream(
             val longest = maxOf(VoicePolishTags.IDIOM_LONGEST, numbered.maxOfOrNull { it.size } ?: 0)
             val back = maxOf(longest - 1, REPEAT_LEAD)
             val leadFrom = maxOf(0, start - back)
-            // the recognizer's stops and a block's pause, else its segments' ends; the talk's start, and its end at the last step
+            // the recognizer's stops and a block's pause, and its segments' ends: Fun writes no stop after a block it
+            // takes as going on (「发微信给我」 again after 2.5 s); the talk's start, and its end at the last step
             val m = marks
             val ends = if (m == null && closedEnds.isEmpty()) null else BooleanArray(end - leadFrom + 1) { i ->
                 val at = leadFrom + i
-                at == 0 || (last && at == end) || if (m != null) m[at - 1].any { it in SENTENCE_ENDS } else at in closedEnds
+                at == 0 || (last && at == end) || at in closedEnds || m != null && m[at - 1].any { it in SENTENCE_ENDS }
             }
             tags.guarded(part, op, after, num, text.copyOfRange(leadFrom, start), numbered, ends)
             if (ends != null && !last) hold = copyStart(ends, leadFrom, end)

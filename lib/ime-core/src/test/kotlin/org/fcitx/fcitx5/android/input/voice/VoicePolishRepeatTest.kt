@@ -104,6 +104,21 @@ class VoicePolishRepeatTest {
             "a segment's end said again: a stutter still" to { assertEquals("买手机", segments("买手机", "手机")) },
             "in one segment: a stutter still" to { assertEquals("发微信给我", segments("发微信给我发微信给我")) },
             "three segments the same: all kept" to { assertEquals("好的好的好的", segments("好的", "好的", "好的")) },
+            "Fun's blocks, the later ones with no stop: all kept" to {
+                val live = VoiceLive(VoicePolishStream(tags, tagger(true), addMarks = false))
+                for (s in listOf("发微信给我。", "发微信给我", "发微信给我")) live.closed(s)
+                assertEquals("发微信给我。发微信给我发微信给我", live.finished())
+            },
+            "Fun's blocks, a word said again with more following: a stutter still" to {
+                val live = VoiceLive(VoicePolishStream(tags, tagger(true), addMarks = false))
+                for (s in listOf("我们", "我们去吧。")) live.closed(s)
+                assertEquals("我们去吧。", live.finished())
+            },
+            "Fun's blocks, a block's end said again: a stutter still" to {
+                val live = VoiceLive(VoicePolishStream(tags, tagger(true), addMarks = false))
+                for (s in listOf("买手机", "手机")) live.closed(s)
+                assertEquals("买手机", live.finished())
+            },
             "after a restart: the segments before it still tell" to {
                 val live = VoiceLive(VoicePolishStream(tags, tagger(true)))
                 live.closed("今天下雨")
