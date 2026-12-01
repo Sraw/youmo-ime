@@ -378,7 +378,7 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
         @VisibleForTesting
         internal var load: () -> List<PinyinCustomPhrase> = { CustomPhraseManager.load() }
 
-        const val MAX_PHRASES = 5000
+        const val MAX_PHRASES = 1_000_000
     }
 
 }

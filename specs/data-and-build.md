@@ -293,7 +293,7 @@ each later use slow. Where each number is and why:
 | Dictionary to the base lexicon | `.scel` 32 MB, `.dict` 64 MB, text 512 MB, refused as it is copied into the cache | 4 million words, 4096 a line | `PinyinDictManager.maxImported`, `DictionaryCompiler.MAX_WORDS` | the size of the largest real word lists; a `.scel` and a `.dict` are read whole into memory, text is streamed and capped for the cache alone |
 | Dictionary to the user's words | `.txt` 8 MB, `.scel` 32 MB | 100,000 words | `ImportFiles.kt`, `PinyinDictionaryFragment` | |
 | Quick phrases (`.mb`) | 8 MB | an import fills the list to 5000 (`QuickPhraseManager.MAX_ENTRIES`; adding by hand is not limited); a line 5000 characters, a key 30 | `readImported`, `QuickPhraseBook` | each use and each change rewrites the whole list |
-| Custom phrases | 8 MB | an import fills the list to 5000 (`PinyinCustomPhraseFragment.MAX_PHRASES`; adding by hand is not limited) | `readImported` | the list is written whole at each save, read at each start |
+| Custom phrases | 8 MB | an import fills the list to 1,000,000 (`PinyinCustomPhraseFragment.MAX_PHRASES`, raised from 5000; adding by hand is not limited) | `readImported` | the list is written whole at each save, read at each start |
 | Common words | 8 MB | 2000 | `CommonWords.MAX_WORDS` | |
 
 What an import leaves out past a count limit is said in its toast (`import_over_limit`).

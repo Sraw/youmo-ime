@@ -642,29 +642,22 @@ class SettingsPagesUatTest {
         }
     }
 
-    // a file of hundreds of thousands of phrases was read and written whole at each change: an import fills to the
-    // limit and says how many were left out
+    // the old 5000-entry import cap cut a large list short; an import now keeps every new entry
     @Test
     @Uat("WD-37a")
-    fun anImportFillsTheCustomPhrasesToTheirLimitAndSaysTheRest() {
-        val max = PinyinCustomPhraseFragment.MAX_PHRASES
+    fun anImportIsNoLongerCappedAtFiveThousand() {
         // one with a digit is not a phrase's line, and the page would read none
-        CustomPhraseManager.save((1 until max).map { PinyinCustomPhrase("k", 1, "词$it") })
+        CustomPhraseManager.save((1 until 5000).map { PinyinCustomPhrase("k", 1, "词$it") })
         try {
             open(SettingsRoute.PinyinCustomPhrase)
             idle()
             val file = Uri.parse("content://phrases.test/many.txt")
             shadowOf(activity.contentResolver).registerInputStream(file, ByteArrayInputStream("aa,1=甲\nbb,1=乙\ncc,1=丙\n".toByteArray()))
             (page as PinyinCustomPhraseFragment).importPhrases(file)
-            val said = s(R.string.import_over_limit, s(R.string.import_phrases_done, 1), 2, max)
-            until("said") { said in shown() }
-            // the limit is the import's alone: one more added through + past it is kept
-            KeyboardHarness.all(activity.window.decorView).filterIsInstance<FloatingActionButton>().single().performClick()
-            idle()
-            phraseDialog("zz", "1", "乙乙")
+            until("said") { s(R.string.import_phrases_done, 3) in shown() }
             val saved = phrasesSaved()
-            assertEquals(max + 1, saved.size)
-            assertTrue("zz,1=乙乙" in saved)
+            assertEquals(5002, saved.size)
+            assertTrue("aa,1=甲" in saved && "bb,1=乙" in saved && "cc,1=丙" in saved)
         } finally {
             CustomPhraseManager.save(emptyList())
         }
