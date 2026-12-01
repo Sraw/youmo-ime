@@ -52,4 +52,33 @@ class HorizontalCandidateViewAdapterTest {
         assertEquals(long, shownAt(100_000))
         assertEquals(cut, shownAt(600))
     }
+
+    // nothing lit (快速输入 with nothing typed, 联想 space does not take): the bar's first is still never cut, as on 0.6.3
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun theBarsFirstIsWholeWhenNoneIsWhatSpaceCommits() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val adapter = HorizontalCandidateViewAdapter(TestThemes.PixelDark, SceneBar.of(activity, TestThemes.PixelDark))
+        val bar = RecyclerView(activity).apply {
+            layoutManager = LinearLayoutManager(activity, RecyclerView.HORIZONTAL, false)
+            itemAnimator = null
+            this.adapter = adapter
+        }
+        activity.setContentView(FrameLayout(activity).apply { addView(bar, FrameLayout.LayoutParams(300, 100)) })
+        val long = "今天晚上我们一起去海边看星星然后吃烧烤"
+        fun shownAt(position: Int): String {
+            shadowOf(Looper.getMainLooper()).idle()
+            return (bar.findViewHolderForAdapterPosition(position) as CandidateViewHolder).ui.drawnText.toString()
+        }
+        adapter.updateCandidates(listOf(CandidateWord("", long, "注"), CandidateWord("", "你", "")), 2, lead = -1)
+        assertEquals("$long 注", shownAt(0))
+        // lit later (空格上屏联想词's wait): still whole
+        adapter.lead(0)
+        assertEquals("$long 注", shownAt(0))
+        // the same candidate moved to the front from behind another is drawn anew whole
+        adapter.updateCandidates(listOf(CandidateWord("", "你", ""), CandidateWord("", long, "")), 2, lead = -1)
+        assertTrue(shownAt(1), shownAt(1).endsWith("…"))
+        adapter.updateCandidates(listOf(CandidateWord("", long, "")), 1, lead = -1)
+        assertEquals(long, shownAt(0))
+    }
 }

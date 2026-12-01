@@ -115,7 +115,8 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
                 ReadingSpan.annotate(builder, shownText, readings, altFg, floor = floor)
             }
         }
-        val width = barWidth?.takeIf { !first && whole.codePointCount(0, whole.length) > BAR_LEAST }?.invoke() ?: 0
+        // the bar's first by place too: with none lit (快速输入 with nothing typed) cutting it would show nothing more
+        val width = barWidth?.takeIf { !first && index != 0 && whole.codePointCount(0, whole.length) > BAR_LEAST }?.invoke() ?: 0
         measuredOn = if (width > 0) width else -1
         // measured and not cut: drawn as measured
         val asIs = if (width <= 0) null else {
