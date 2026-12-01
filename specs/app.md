@@ -2780,9 +2780,11 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   second 信, the older one all of it); the talk's start and end count as ends, and a deleted run over an end is judged a
   sentence at a time (「好的。好的。好的。」 keeps all three). The ends
   are Fun's 。？！, the .?! it writes after English, and a block's pause (`VoiceMarks.SEAM`), its marks read apart from
-  the text; the voice pack's recognizer writes none, so there they are its segments' ends (its endpoints: 1.2 s of
-  silence, or a segment grown too long), which `VoiceLive` passes to `VoicePolishStream.update`/`finish` and keeps
-  over a restart. While a copy is still being said its end is not known yet, so while what follows the last end begins
+  the text, and with either pack the segments' ends (Fun's blocks; the voice pack's endpoints: 1.2 s of silence, or a
+  segment grown too long), which `VoiceLive` passes to `VoicePolishStream.update`/`finish` and keeps over a restart.
+  The voice pack's recognizer writes no marks, and Fun often writes none after a block it reads as going on (said
+  three times 2.5 s apart, its second and third 「发微信给我」 came with no stop: by the marks alone the two read as one
+  stutter and both went). While a copy is still being said its end is not known yet, so while what follows the last end begins
   the sentence before it again, neither is frozen (nor typed): the labels wait for the copy's end, or for the first
   character that parts from it (a longer sentence that starts alike is held that long too). A stop on the live text's
   last character does not count as that end, since Fun writes one on every tick and it may yet go; a segment's or
