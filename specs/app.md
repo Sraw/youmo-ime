@@ -564,7 +564,7 @@ up to more than it, then scales all down together; so a corner over half the hei
 than in the preview (060-render-p3 T6a review L3, kept: the same where every corner fits, as every built-in theme's do). `gap` widens
 the horizontal bar's room between two (the line in its middle, `FlexboxVerticalDecoration`); the bar's one row is laid out
 by `CandidateRowLayoutManager` (as many as fit, then the leftover shared: FlexboxLayoutManager's first line to the pixel,
-without its lines or caches, the most of a key's layout while typing; 060-perf-cands; a candidate but the first wider than
+without its lines or caches, the most of a key's layout while typing; 060-perf-cands; a candidate but the first (the bar's first place, and the one space commits) wider than
 `CandidateItemUi.BAR_SHARE` (half) of the bar (`barWidth`, measured with its readings; the label and comment drawn in the same view counted in it) shows its start and …, at a
 character's edge (`BreakIterator`, an emoji of several code points whole), never fewer than `BAR_LEAST` (5) nor for one character alone; its whole text
 (and comment) read out and picked, measured anew as the bar's width changes (one-handed, floating: `resized`), so a sentence of the

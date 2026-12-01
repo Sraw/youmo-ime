@@ -149,7 +149,7 @@
 - **前提**：B0；快速输入的条目是旧版写的 `#wz百度 www.baidu.com`、`#wz新浪 www.sina.com.cn`（设备上直接放进 `mine.mb`，等于从 0.5.x 升级上来）。
 - **操作**：长按「符」，什么都不打，看候选栏，点栏右边的展开；点 www.sina.com.cn 那条。在设置页里另加一条：关键词 `gh`、注释「代码」、内容 https://github.com；长按「符」打 `gh`。
 - **预期**：候选是 www.baidu.com、www.sina.com.cn 两条（带注释的候选宽，栏上可能只放得下第一条，展开看全），旁边的小字分别是「百度」「新浪」（不是 `#wz百度`）；点了框里是 www.sina.com.cn。打 `#wz` 两条都列出、旁边是注释；打 `gh` 那条旁边是「代码」。注释不参与查找：打「百」什么也找不到。没写注释的条目旁边照旧是关键词。
-- **JVM**：`QuickPhraseMineTest.notesShowBesideTheContentAndAKeylessOneIsListedButNeverFound`（注释作候选旁的小字、打 `#wz` 列两条、没关键词的只在什么都不打时列出）、`QuickPhraseSettingsUatTest.aKeyIsAsciiANoteAndAFolderAreSavedAndFolderChipsSortThePage`（编辑框存注释）、`QuickPhraseFilesTest.aNotesTabsAndNoBreakSpacesAreSpacesSoItReadsBackAsItIsWritten`（注释里的 Tab、不换行空格存成空格）；设备上冒烟（旧文件读成注释、栏上显示、点了上屏）。
+- **JVM**：`QuickPhraseMineTest.notesShowBesideTheContentAndAKeylessOneIsListedButNeverFound`（注释作候选旁的小字、打 `#wz` 列两条、没关键词的只在什么都不打时列出）、`QuickPhraseSettingsUatTest.aKeyIsAsciiANoteAndAFolderAreSavedAndFolderChipsSortThePage`（编辑框存注释）、`QuickPhraseFilesTest.aNotesTabsAndNoBreakSpacesAreSpacesSoItReadsBackAsItIsWritten`（注释里的 Tab、不换行空格存成空格）、栏上第一个候选在什么都不打（没有空格会上屏的那个）时也不截 `HorizontalCandidateViewAdapterTest.theBarsFirstIsWholeWhenNoneIsWhatSpaceCommits`；设备上冒烟（旧文件读成注释、栏上显示、点了上屏）。
 
 ### QU-26 [P2] 快速输入的目录：分类管理，不影响打字
 - **前提**：同 QU-10，**设置 → 词库与短语 → 快速输入**。

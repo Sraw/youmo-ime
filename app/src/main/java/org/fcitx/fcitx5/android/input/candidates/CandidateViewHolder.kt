@@ -21,7 +21,8 @@ class CandidateViewHolder(val ui: CandidateItemUi) : RecyclerView.ViewHolder(ui.
 
     fun update(newIndex: Int, newCandidate: CandidateWord, first: Boolean = newIndex == 0) {
         // a holder bound again at another index draws again where that changes its look, not only its candidate
-        val moved = this.first != first || ui.bar.labelStyle != null && idx != newIndex
+        // the bar's first is never cut: moving onto it or off it draws again
+        val moved = this.first != first || (idx == 0) != (newIndex == 0) || ui.bar.labelStyle != null && idx != newIndex
         idx = newIndex
         this.first = first
         if (candidate != newCandidate || moved || ui.resized()) {
