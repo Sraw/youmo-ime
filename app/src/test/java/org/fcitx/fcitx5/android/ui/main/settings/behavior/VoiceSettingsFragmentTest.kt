@@ -127,6 +127,17 @@ class VoiceSettingsFragmentTest {
 
     private fun VoiceSettingsFragment.said(key: String) = findPreference<Preference>(key)?.summary?.toString()
 
+    // read as the row is made: the line the read posts from IO comes a task later at the earliest, however fast the read
+    private fun engineSaidAtFirst(): String {
+        (st.activity.supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment).navController.navigate(SettingsRoute.Voice)
+        val looper = shadowOf(Looper.getMainLooper())
+        repeat(MAX_TASKS) {
+            (runCatching { st.page }.getOrNull() as? VoiceSettingsFragment)?.said(VoiceSettingsFragment.ENGINE_KEY)?.let { return it }
+            looper.runOneTask()
+        }
+        error("语音输入 not opened")
+    }
+
     // the enhanced pack in, whether its runtime loads not read yet: drawn as if it does, not greyed then lit, nor said missing
     @Test
     fun thePackRowHasALineBeforeTheLibraryIsRead() {
@@ -151,7 +162,7 @@ class VoiceSettingsFragmentTest {
     @Test
     fun aLineKeptInAnotherLanguageIsNotShown() {
         VoiceSettingsFragment.lastEngineLine = LocaleList.forLanguageTags("en") to "Basic voice"
-        assertEquals(" ", openedBeforeTheRead().said(VoiceSettingsFragment.ENGINE_KEY))
+        assertEquals(" ", engineSaidAtFirst())
         val line = VoiceFeature.engineLine(st.activity)
         until("the pack's line", { packSaid() }, step = st::idle) { packSaid() == line }
     }
