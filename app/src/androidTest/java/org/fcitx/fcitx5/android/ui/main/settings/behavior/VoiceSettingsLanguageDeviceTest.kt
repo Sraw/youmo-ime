@@ -4,8 +4,10 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
+import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Build
 import android.os.LocaleList
 import android.os.SystemClock
 import androidx.appcompat.app.AppCompatDelegate
@@ -47,7 +49,7 @@ class VoiceSettingsLanguageDeviceTest {
 
     @After
     fun phonesLanguage() {
-        instrumentation.runOnMainSync { AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList()) }
+        appLocales(LocaleList.getEmptyLocaleList())
         VoiceSettingsFragment.lastEngineLine = null
         SetupActivity.skipped = false
     }
@@ -62,7 +64,7 @@ class VoiceSettingsLanguageDeviceTest {
         val expected = VoiceFeature.engineLine(inOther, status)
         assertNotEquals("the line differs in the two languages", VoiceFeature.engineLine(app, status), expected)
 
-        instrumentation.runOnMainSync { AppCompatDelegate.setApplicationLocales(LocaleListCompat.create(other)) }
+        appLocales(LocaleList(other))
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 assertEquals("the page in the app's language", inOther.getString(R.string.voice_engine), activity.getString(R.string.voice_engine))
@@ -76,6 +78,15 @@ class VoiceSettingsLanguageDeviceTest {
                 SystemClock.sleep(STEP_MS)
             }
             assertEquals("the pack's line in the app's language", expected, said)
+        }
+    }
+
+    /** From 13 appcompat hands this to the system through a live activity's context and drops it when none is up, as here. */
+    private fun appLocales(locales: LocaleList) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            app.getSystemService(LocaleManager::class.java).applicationLocales = locales
+        } else {
+            instrumentation.runOnMainSync { AppCompatDelegate.setApplicationLocales(LocaleListCompat.wrap(locales)) }
         }
     }
 
