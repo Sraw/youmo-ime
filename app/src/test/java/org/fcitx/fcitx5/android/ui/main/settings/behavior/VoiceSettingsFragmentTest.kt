@@ -127,12 +127,15 @@ class VoiceSettingsFragmentTest {
 
     private fun VoiceSettingsFragment.said(key: String) = findPreference<Preference>(key)?.summary?.toString()
 
-    // read as the row is made: the line the read posts from IO comes a task later at the earliest, however fast the read
-    private fun engineSaidAtFirst(): String {
+    // the read's line, posted from IO, may land in any task once the row is made: every line shown on the way is kept
+    private fun engineSaidWhileOpening(): List<String?> {
         (st.activity.supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment).navController.navigate(SettingsRoute.Voice)
         val looper = shadowOf(Looper.getMainLooper())
+        val said = mutableListOf<String?>()
         repeat(MAX_TASKS) {
-            (runCatching { st.page }.getOrNull() as? VoiceSettingsFragment)?.said(VoiceSettingsFragment.ENGINE_KEY)?.let { return it }
+            val page = runCatching { st.page }.getOrNull() as? VoiceSettingsFragment
+            page?.said(VoiceSettingsFragment.ENGINE_KEY)?.let { said += it }
+            if (page?.isResumed == true) return said
             looper.runOneTask()
         }
         error("语音输入 not opened")
@@ -162,7 +165,8 @@ class VoiceSettingsFragmentTest {
     @Test
     fun aLineKeptInAnotherLanguageIsNotShown() {
         VoiceSettingsFragment.lastEngineLine = LocaleList.forLanguageTags("en") to "Basic voice"
-        assertEquals(" ", engineSaidAtFirst())
+        val said = engineSaidWhileOpening()
+        assertTrue(said.toString(), said.isNotEmpty() && "Basic voice" !in said)
         val line = VoiceFeature.engineLine(st.activity)
         until("the pack's line", { packSaid() }, step = st::idle) { packSaid() == line }
     }
