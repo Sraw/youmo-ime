@@ -5,9 +5,13 @@
 //! doc gives the format): the Kotlin `Engines`' answers are held to these byte for byte.
 
 use super::assets::{Blobs, EngineAssets};
+use super::dump_more::{More, Remake};
 use super::engines::{EngineHost, Engines};
 use super::factory::NoSeams;
+use super::latin_sync::UserLatin;
+use super::lexicon::Additions;
 use super::settings::EngineSettings;
+use super::upkeep::Start;
 use super::{UserWord, UserWordKind};
 use crate::data::{CodeTable, PinyinData, WordIndex};
 use crate::english::EnglishData;
@@ -17,7 +21,9 @@ use crate::learn::control::learning_op::{
     BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, OnCandidate, Why, WordKind,
 };
 use crate::pinyin::{Fuzzy, LatinWords, NineKeyLetters};
+use crate::platform::{LogFile, StdFile, StdFiles, UserFiles};
 use crate::reading::ReadingStyle;
+use crate::rerank::SentenceModel;
 use crate::session::dump::write;
 use crate::session::script::{action, esc, unesc};
 use crate::session::{Clock, Context};
@@ -39,18 +45,29 @@ pub fn run<'d>(data: &'d PinyinData<'d>, blobs: &'d dyn Blobs, script: &str, out
         .as_deref()
         .and_then(|b| CodeTable::open(b, false).ok())
         .and_then(|t| Strokes::new(t, char_score(data, &index)).ok());
+    // the sentence models where the files hold them, as the Kotlin assets read them
+    let small_buf = blobs.load(super::assets::files::SENTENCE_MODEL).ok();
+    let large_buf = blobs.load(super::assets::files::LARGE_MODEL).ok();
+    let small = small_buf.as_deref().and_then(|b| SentenceModel::load(b, false).ok());
+    let large = large_buf.as_deref().and_then(|b| SentenceModel::load(b, false).ok());
+    let user_latin = UserLatin::default();
     let assets = EngineAssets::new(data, &index, &latin, blobs, Box::new(|_| {}))
         .with_english(english.as_ref())
-        .with_strokes(strokes.as_ref());
+        .with_strokes(strokes.as_ref())
+        .with_models(small.as_ref(), large.as_ref())
+        .with_user_latin(&user_latin);
+    let assets = Rc::new(assets);
     let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000)));
     let clock = Clock::shared();
     let engines =
-        Engines::new(Rc::new(assets), None, None, learn_at.clone(), clock.clone(), Arc::new(|_| {}), Box::new(NoSeams));
-    let mut r = Runner { engines, settings: dump_settings(), learn_at, clock, last_undo: 0 };
+        Engines::new(assets.clone(), None, None, learn_at.clone(), clock.clone(), Arc::new(|_| {}), Box::new(NoSeams));
+    let mut r =
+        Runner { engines, settings: dump_settings(), learn_at, clock, last_undo: 0, assets, more: More::default() };
     r.at(1_765_000_000_000);
     for line in script.lines() {
         r.line(line, out);
     }
+    r.more.clean();
 }
 
 /// The dumps' optional files: under a directory laid out as the text pack, or none (pinyin's data the caller maps).
@@ -85,6 +102,8 @@ impl LearnClock for LearnAt {
 
 struct Runner<'d> {
     engines: Engines<'d>,
+    assets: Rc<EngineAssets<'d>>,
+    more: More,
     settings: EngineSettings,
     learn_at: Arc<LearnAt>,
     clock: Rc<Clock>,
@@ -153,8 +172,31 @@ impl Runner<'_> {
             "addword" => q(out, &[b(self.engines.add_word(f[1], f[2])).into()]),
             "blockword" => q(out, &[b(self.engines.block_word(f[1], f[2])).into()]),
             "make" => self.engines.make(arg),
-            name => set_setting(&mut self.settings, name, arg),
+            "model" => self.settings.model_level = super::dump_more::model(arg),
+            name => match self.more.set(&mut self.engines, name, f, out) {
+                Some(Some(remake)) => self.remake(remake),
+                Some(None) => {}
+                None => set_setting(&mut self.settings, name, arg),
+            },
         }
+    }
+
+    // `remake`: the engine over a user directory, an install file and 生僻字屏蔽's choice; settings handed over
+    fn remake(&mut self, r: Remake) {
+        self.engines.learner().borrow_mut().close();
+        let files = r.user_dir.map(|d| {
+            std::fs::create_dir_all(&d).expect("the user directory");
+            Arc::new(StdFiles::new(d)) as Arc<dyn UserFiles>
+        });
+        let install = r.install.map(|f| Arc::new(StdFile::new(f)) as Arc<dyn LogFile>);
+        let additions = Additions { rare_chars: r.rare_chars, ..Additions::default() };
+        let (learn_at, clock) = (self.learn_at.clone(), self.clock.clone());
+        let start = Start { install_file: install, app_version: "0.7.0".into(), ..Start::default() };
+        let seams = Box::new(NoSeams);
+        self.engines =
+            Engines::unstarted(self.assets.clone(), files, Some(additions), learn_at, clock, Arc::new(|_| {}), seams)
+                .started(start);
+        self.engines.set_settings(self.settings.clone());
     }
 
     fn ask(&mut self, f: &[&str], out: &mut String) {
@@ -181,31 +223,36 @@ impl Runner<'_> {
                 let n = |k| c.get(&k).copied().unwrap_or(0).to_string();
                 q(out, &[n(UserWordKind::Added), n(UserWordKind::Learned), n(UserWordKind::Blocked)]);
             }
-            other => panic!("no question {other}"),
+            _ => assert!(self.more.ask(&mut self.engines, f, out), "no question {}", f[0]),
         }
     }
 
     fn op(&mut self, f: &[&str], out: &mut String) {
         let im = |k: usize| -> Option<&str> { f.get(k).copied().filter(|i| *i != "-") };
-        let (target, op) = match f[0] {
-            "!page" => (im(2), LearningOp::OnPage(self.candidate(act(f[1]), f[2], &f[3..]))),
-            "!undo" => (im(1), LearningOp::Undo(self.last_undo)),
-            "!habits" => (None, LearningOp::UseHabits(on(f[1]))),
-            "!clearrecent" => (None, LearningOp::ClearRecent(span(f[1]))),
-            "!clearlearned" => (None, LearningOp::ClearLearned(on(f[1]))),
-            "!overview" => (None, LearningOp::Overview),
-            "!saving" => (None, LearningOp::Saving),
-            "!list" => (None, LearningOp::ListItems(listed(f[1]))),
-            "!removeitems" => {
-                let what = listed(f[1]);
-                let items = match self.engines.learning(None, &LearningOp::ListItems(what)) {
-                    LearningResult::Listed(items) => items,
-                    _ => Vec::new(),
-                };
-                (None, LearningOp::RemoveItems(items))
+        let more = self.more.op(&mut self.engines, f);
+        let (target, op) = if let Some(op) = more {
+            (None, op)
+        } else {
+            match f[0] {
+                "!page" => (im(2), LearningOp::OnPage(self.candidate(act(f[1]), f[2], &f[3..]))),
+                "!undo" => (im(1), LearningOp::Undo(self.last_undo)),
+                "!habits" => (None, LearningOp::UseHabits(on(f[1]))),
+                "!clearrecent" => (None, LearningOp::ClearRecent(span(f[1]))),
+                "!clearlearned" => (None, LearningOp::ClearLearned(on(f[1]))),
+                "!overview" => (None, LearningOp::Overview),
+                "!saving" => (None, LearningOp::Saving),
+                "!list" => (None, LearningOp::ListItems(listed(f[1]))),
+                "!removeitems" => {
+                    let what = listed(f[1]);
+                    let items = match self.engines.learning(None, &LearningOp::ListItems(what)) {
+                        LearningResult::Listed(items) => items,
+                        _ => Vec::new(),
+                    };
+                    (None, LearningOp::RemoveItems(items))
+                }
+                "!voicealways" => (None, LearningOp::VoiceAlways { text: unesc(f[1]), on: on(f[2]) }),
+                other => (im(1), LearningOp::OnCandidate(self.candidate(act(&other[1..]), f[1], &f[2..]))),
             }
-            "!voicealways" => (None, LearningOp::VoiceAlways { text: unesc(f[1]), on: on(f[2]) }),
-            other => (im(1), LearningOp::OnCandidate(self.candidate(act(&other[1..]), f[1], &f[2..]))),
         };
         let result = self.engines.learning(target, &op);
         if let LearningResult::Done(token) = result
@@ -213,7 +260,10 @@ impl Runner<'_> {
         {
             self.last_undo = token;
         }
-        answer(&result, out);
+        match &result {
+            LearningResult::Backup(r) => self.more.backup(r, out),
+            _ => answer(&result, out),
+        }
     }
 
     // `index text`; `*`: the engine's own text at index, as the host would have shown it

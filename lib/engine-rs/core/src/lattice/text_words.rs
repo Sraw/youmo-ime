@@ -7,6 +7,8 @@ use crate::data::{NO_WORD, NgramModel, Trigrams, WordIndex, java_max};
 /// The longest word looked for (`TextWords.MAX_WORD`): the model's are shorter, but for a few names.
 pub const MAX_WORD: usize = 8;
 const WINDOW: usize = 3 * MAX_WORD;
+// `MIN_SPLIT`: a word this long is split again by `splitLong`
+const MIN_SPLIT: usize = 3;
 // logProb's states at an offset: a word ending there per length, or the word before
 const STATES: usize = MAX_WORD + 1;
 
@@ -141,6 +143,38 @@ impl<'d, 'a, S: WordScorer> TextWords<'d, 'a, S> {
         }
         ends.extend(starts.iter().rev());
         ends
+    }
+
+    /// `boundaries(text, splitLong = true)`: as [boundaries](Self::boundaries), a word of 3+ chars split again into
+    /// shorter ones.
+    pub fn boundaries_split_long(&self, text: &[u16]) -> Vec<usize> {
+        let mut ends = vec![0];
+        self.within(text, 0, text.len(), MAX_WORD, &mut ends);
+        ends
+    }
+
+    // `within`: the ends of the words in [begin, end), at most [longest] chars, 3+ char ones split again
+    fn within(&self, text: &[u16], begin: usize, end: usize, longest: usize, ends: &mut Vec<usize>) {
+        if end == begin {
+            return;
+        }
+        let (_, start) = self.split(&text[begin..end], longest);
+        let mut starts = Vec::new();
+        let mut at = end - begin;
+        while at > 0 {
+            starts.push(at);
+            at = start[at];
+        }
+        let mut from = begin;
+        for &word_end in starts.iter().rev() {
+            let to = begin + word_end;
+            if to - from >= MIN_SPLIT {
+                self.within(text, from, to, to - from - 1, ends);
+            } else {
+                ends.push(to);
+            }
+            from = to;
+        }
     }
 
     // the likeliest split: the word ending at each offset and its start
