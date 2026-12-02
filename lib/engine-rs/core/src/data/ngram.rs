@@ -156,6 +156,52 @@ impl<'a> NgramModel<'a> {
         self.bi_backoff_table[self.bi_backoff[bigram as usize] as usize] + self.score2(prev, word)
     }
 
+    /// `prevOf`: the word a [context] follows.
+    #[inline]
+    pub fn prev_of(context: i64) -> i32 {
+        (context >> 32) as i32
+    }
+
+    /// `scoreAfter(context, word)`: [word]'s score after [context], its trigrams looked up here.
+    #[inline]
+    pub fn score_after_context(&self, context: i64, word: i32) -> f32 {
+        self.score_after(context, self.trigrams(context), word)
+    }
+
+    /// `forEachAfter`: every word seen after [context], in word order, with its score after it.
+    pub fn for_each_after(&self, context: i64, mut visit: impl FnMut(i32, f32)) {
+        let prev = Self::prev_of(context);
+        if prev == NO_WORD {
+            return;
+        }
+        let p = self.known(prev) as usize;
+        let bigram = context as i32;
+        let (mut b, b_end) = (self.uni_bigram_start.get(p) as usize, self.uni_bigram_start.get(p + 1) as usize);
+        let Trigrams(t, t_end) = self.trigrams(context);
+        let (mut t, t_end) = (t as usize, t_end as usize);
+        let backoff = if bigram < 0 { 0.0 } else { self.bi_backoff_table[self.bi_backoff[bigram as usize] as usize] };
+        // both runs are sorted by word: merge them
+        while b < b_end || t < t_end {
+            let bw = if b < b_end { self.bi_word.get(b) } else { i32::MAX };
+            let tw = if t < t_end { self.tri_word.get(t) } else { i32::MAX };
+            if b < b_end && bw >= self.vocabulary_size {
+                // a word past the model, only in a damaged file
+                b += 1;
+            } else if t < t_end && tw >= self.vocabulary_size {
+                t += 1;
+            } else if tw <= bw {
+                visit(tw, self.tri_prob_table[self.tri_prob[t] as usize]);
+                t += 1;
+                if tw == bw {
+                    b += 1;
+                }
+            } else {
+                visit(bw, backoff + self.bi_prob_table[self.bi_prob[b] as usize]);
+                b += 1;
+            }
+        }
+    }
+
     #[inline]
     fn bigram(&self, prev: i32, word: i32) -> i32 {
         let Some(cache) = &self.bigrams else { return self.search(prev, word) };

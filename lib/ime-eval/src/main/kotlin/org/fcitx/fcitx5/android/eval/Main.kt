@@ -398,6 +398,13 @@ internal val COMMANDS = listOf(
         }
         0
     },
+    Command("english-dump", "<english.data> <inputs.txt> <out.tsv>", 3..3) { args, _, _ ->
+        val (dataPath, inputsPath, outPath) = args.operands
+        File(outPath).bufferedWriter().use { w ->
+            File(inputsPath).useLines { EnglishDump.run(EnglishData.load(mapFile(dataPath)), it, w) }
+        }
+        0
+    },
     Command("chars", "<pinyin.data>", 1..1) { args, out, _ ->
         CharRanks.report(CharRanks(loadData(args.operands[0])).measure(), out)
         0
