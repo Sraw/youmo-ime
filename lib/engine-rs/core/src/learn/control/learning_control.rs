@@ -1,0 +1,399 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! The user's controls over the learning record (`LearningControl`): an undoable long-press act, 清掉最近 and
+//! 清空学到的, each a log rewrite under its compaction lock ([LearnLog::rewrite]). Keeps only the last act, for the
+//! chip to take back while nothing was written after it. [legacy] are the older builds' learning files, deleted
+//! (never read) with what is cleared, so a build put back shows none of it; [copies] (records kept aside whole) go
+//! with every clear.
+
+use super::log_rewrites;
+use crate::learn::LearnLog;
+use crate::learn::clock::{self, LearnClock, MINUTE};
+use crate::learn::record::LearnRecord;
+use crate::learn::records::{FORMAT, SnapshotWriter};
+use crate::platform::{LogFile, UserFiles};
+use std::collections::{HashMap, HashSet};
+use std::io;
+use std::sync::{Arc, Mutex, MutexGuard};
+
+/// Learned since an epoch minute is gone, or everything with this (`LearningResult.ALL`).
+pub const ALL: i32 = i32::MIN;
+// a file a clear deletes is renamed to this first
+pub const CLEARED: &str = ".cleared";
+
+/// 清掉最近's spans: minutes, or since local midnight for [Span::Today] (`LearningOp.Span`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Span {
+    TenMinutes,
+    Hour,
+    Today,
+}
+
+impl Span {
+    pub fn minutes(self) -> i32 {
+        match self {
+            Span::TenMinutes => 10,
+            Span::Hour => 60,
+            Span::Today => -1,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TakenBack {
+    Done,
+    /// Not the last act, the log rewritten since, or not in a file this run; or the file refused others' records
+    /// too, which taking it back would lose. Nothing changed.
+    Gone,
+    /// The rewrite without the act failed (disk failed or full, or writes stopped), or the file did not read:
+    /// nothing taken back, [on_error] told.
+    Failed,
+}
+
+impl TakenBack {
+    pub fn name(self) -> &'static str {
+        match self {
+            TakenBack::Done => "DONE",
+            TakenBack::Gone => "GONE",
+            TakenBack::Failed => "FAILED",
+        }
+    }
+}
+
+pub type SharedLog = Arc<Mutex<LearnLog>>;
+pub type Files = Vec<Arc<dyn LogFile>>;
+type Inverse = Box<dyn FnOnce() + Send>;
+
+// an act that may still be taken back: its records (each with whether the file took it), the log's rewrites then,
+// and its outside undo
+struct Act {
+    token: i64,
+    records: Vec<(LearnRecord, bool)>,
+    rewrites: i64,
+    inverse: Inverse,
+}
+
+#[derive(Default)]
+struct Acts {
+    last: Option<Act>,
+    // what the running act wrote; None: none runs, and any record written cancels the last act's undo
+    recording: Option<Vec<(LearnRecord, bool)>>,
+}
+
+pub struct LearningControl {
+    log: Box<dyn Fn() -> SharedLog + Send + Sync>,
+    clock: Arc<dyn LearnClock>,
+    legacy: Box<dyn Fn(bool) -> Files + Send + Sync>,
+    copies: Box<dyn Fn() -> Files + Send + Sync>,
+    pub on_error: Box<dyn Fn(io::Error) + Send + Sync>,
+    acts: Arc<Mutex<Acts>>,
+    tokens: i64,
+}
+
+fn locked<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+// the running act's recording ended even if it panics
+struct Recording<'a>(&'a Mutex<Acts>);
+
+impl Drop for Recording<'_> {
+    fn drop(&mut self) {
+        locked(self.0).recording = None;
+    }
+}
+
+impl LearningControl {
+    pub fn new(log: impl Fn() -> SharedLog + Send + Sync + 'static, clock: Arc<dyn LearnClock>) -> Self {
+        LearningControl {
+            log: Box::new(log),
+            clock,
+            legacy: Box::new(|_| Vec::new()),
+            copies: Box::new(Vec::new),
+            on_error: Box::new(|_| {}),
+            acts: Arc::new(Mutex::new(Acts::default())),
+            tokens: 0,
+        }
+    }
+
+    pub fn legacy(mut self, legacy: impl Fn(bool) -> Files + Send + Sync + 'static) -> Self {
+        self.legacy = Box::new(legacy);
+        self
+    }
+
+    pub fn copies(mut self, copies: impl Fn() -> Files + Send + Sync + 'static) -> Self {
+        self.copies = Box::new(copies);
+        self
+    }
+
+    pub fn on_error(mut self, on_error: impl Fn(io::Error) + Send + Sync + 'static) -> Self {
+        self.on_error = Box::new(on_error);
+        self
+    }
+
+    pub fn attach(&self, log: &mut LearnLog) {
+        locked(&self.acts).last = None;
+        let acts = self.acts.clone();
+        log.appended = Some(Box::new(move |r, kept| {
+            let mut a = locked(&acts);
+            match a.recording.as_mut() {
+                Some(written) => written.push((r.clone(), kept)),
+                None => a.last = None,
+            }
+        }));
+    }
+
+    /// Runs [act] so [undo](Self::undo) with the returned token takes back its log writes as one, running
+    /// [inverse] for effects elsewhere; only the last act, while nothing was written after it. [act] must not hold
+    /// the log locked past its own writes.
+    pub fn undoable(&mut self, inverse: impl FnOnce() + Send + 'static, act: impl FnOnce()) -> i64 {
+        let rewrites = locked(&(self.log)()).rewrites();
+        {
+            let mut a = locked(&self.acts);
+            a.recording = Some(Vec::new());
+            // an act that panics may have written: the act before is no longer the last
+            a.last = None;
+        }
+        let written = {
+            let _recording = Recording(&self.acts);
+            act();
+            locked(&self.acts).recording.take().unwrap_or_default()
+        };
+        self.tokens += 1;
+        let token = self.tokens;
+        locked(&self.acts).last = Some(Act { token, records: written, rewrites, inverse: Box::new(inverse) });
+        token
+    }
+
+    /// Takes back the act [token] names, if still the last: by writing opposites where they exist (pin, prediction
+    /// off), else by rewriting the log without it, or, if the file took none of its records, by resetting the
+    /// state to the file. Not after a rewrite (restore, clear): its records may be gone.
+    pub fn undo(&mut self, token: i64) -> bool {
+        self.take_back(token) == TakenBack::Done
+    }
+
+    /// [undo](Self::undo), telling an act no longer undoable apart from one whose rewrite failed. An act the file
+    /// took no record of lives in the state alone and is dropped there ([LearnLog::drop_unwritten]), but only
+    /// while its records are all that is unwritten ([LearnLog::unwritten]); otherwise it is [TakenBack::Gone] and
+    /// nothing is dropped.
+    pub fn take_back(&mut self, token: i64) -> TakenBack {
+        let act = {
+            let mut a = locked(&self.acts);
+            if a.last.as_ref().is_none_or(|l| l.token != token) {
+                return TakenBack::Gone;
+            }
+            a.last.take().unwrap()
+        };
+        let shared = (self.log)();
+        let mut log = locked(&shared);
+        if log.rewrites() != act.rewrites {
+            return TakenBack::Gone;
+        }
+        if !act.records.is_empty() {
+            let opposites: Vec<Option<Opposite>> = act.records.iter().map(|(r, _)| opposite(r)).collect();
+            if opposites.iter().all(Option::is_some) {
+                for o in opposites.into_iter().rev().flatten() {
+                    o(&mut log);
+                }
+            } else {
+                // what the file holds of the act; with no file open, all of it
+                let on_disk = log.on_disk();
+                let written: Vec<LearnRecord> =
+                    act.records.iter().filter(|(_, kept)| *kept || !on_disk).map(|(r, _)| r.clone()).collect();
+                // resetting the state to the file must not drop more than the act's own records
+                if written.len() < act.records.len() && log.unwritten() != act.records.len() - written.len() {
+                    return TakenBack::Gone;
+                }
+                let rewritten = if written.is_empty() {
+                    log.drop_unwritten()
+                } else {
+                    log.rewrite(&mut |bytes, out| log_rewrites::drop_last(bytes, &written, out))
+                };
+                match rewritten {
+                    Err(e) => {
+                        drop(log);
+                        (self.on_error)(e);
+                        return TakenBack::Failed;
+                    }
+                    Ok(false) => return TakenBack::Gone,
+                    Ok(true) => {}
+                }
+            }
+        }
+        drop(log);
+        (act.inverse)();
+        TakenBack::Done
+    }
+
+    /// 清掉最近: forgets what was typed in [span], never before the last restore nor inside the snapshot, and
+    /// deletes the kept-aside copies; today's, the older builds' files too. [invalidate] runs first so backups since
+    /// go before the rewrite (a crash between must not let them bring it back). The epoch minute cleared from, or
+    /// None (no log on disk). An error if the disk failed or the record stopped taking writes: nothing cleared.
+    pub fn clear_recent(&mut self, span: Span, invalidate: &mut dyn FnMut(i32)) -> io::Result<Option<i32>> {
+        let shared = (self.log)();
+        let mut log = locked(&shared);
+        if !log.on_disk() {
+            return Ok(None);
+        }
+        let clock = &*self.clock;
+        let now = clock.now();
+        let minute = now.div_euclid(MINUTE) as i32;
+        let from = if span == Span::Today {
+            clock::midnight(clock, clock::local_day(clock, minute), now)
+        } else {
+            minute.wrapping_sub(span.minutes())
+        };
+        let cut = from.max(log.state().cut).max(log.state().restored_minute);
+        // a rewrite sure to fail must not delete backups first
+        log.check_rewrites()?;
+        locked(&self.acts).last = None;
+        invalidate(cut);
+        // nothing to take out still clears a session's kept span and what the disk refused
+        if !log.rewrite(&mut |bytes, out| log_rewrites::clear_since(bytes, cut, out))? && !log.drop_unwritten()? {
+            log.rewritten();
+        }
+        drop(log);
+        if span == Span::Today {
+            self.drop_legacy(false);
+        } else {
+            self.drop_files((self.copies)());
+        }
+        Ok(Some(cut))
+    }
+
+    /// 清空学到的: forgets what was learned, keeping what the user did on purpose ([log_rewrites::cleared]); [all]
+    /// clears everything. [invalidate] first, except for a log not on disk. Whether done; an error if the disk
+    /// failed, or the record stopped taking writes: nothing cleared.
+    pub fn clear_learned(&mut self, all: bool, invalidate: &mut dyn FnMut(i32)) -> io::Result<bool> {
+        let shared = (self.log)();
+        let mut log = locked(&shared);
+        // as [clear_recent]: nothing deleted for a rewrite sure to fail
+        log.check_rewrites()?;
+        locked(&self.acts).last = None;
+        // in memory there are no backups either
+        if log.on_disk() {
+            invalidate(ALL);
+        }
+        let rows = log_rewrites::cleared(log.state(), clock::cut(&*self.clock), all);
+        let written = log.rewrite(&mut |_, out| {
+            out.extend_from_slice(&FORMAT.header());
+            let mut sink = |b: Vec<u8>| out.extend_from_slice(&b);
+            let mut writer = SnapshotWriter::new(&mut sink, &HashMap::new());
+            for r in &rows {
+                writer.write(r);
+            }
+            true
+        })?;
+        drop(log);
+        if written {
+            self.drop_legacy(all);
+        }
+        Ok(written)
+    }
+
+    // a whole clear sets aside first what only it takes, so [resume_drop] tells it from a partial one; the copies
+    // last, so a kill that left them alone aside is finished as a shorter clear, which takes no older file
+    fn drop_legacy(&self, all: bool) {
+        let partial: HashSet<String> =
+            if all { (self.legacy)(false).iter().map(|f| f.name()).collect() } else { HashSet::new() };
+        let mut files = (self.legacy)(all);
+        files.sort_by_key(|f| partial.contains(&f.name()));
+        files.extend((self.copies)());
+        self.drop_files(files);
+    }
+
+    fn drop_files(&self, files: Files) {
+        let aside: Files = files
+            .into_iter()
+            .filter(|f| f.taken())
+            .filter_map(|f| {
+                let a = aside(&*f);
+                let moved = f.rename_to(&*a);
+                if !moved {
+                    (self.on_error)(io::Error::other(format!("cannot set {} aside", f.path())));
+                }
+                moved.then_some(a)
+            })
+            .collect();
+        self.delete_aside(&aside);
+    }
+
+    /// A clear killed between setting files aside and deleting them: sets the rest of that clear's aside for
+    /// [finish_drop](Self::finish_drop) at open.
+    pub fn resume_drop(&self) -> bool {
+        let whole = (self.legacy)(true);
+        let kept = (self.copies)();
+        if whole.iter().all(|f| !aside(&**f).taken()) {
+            let any = kept.iter().any(|f| aside(&**f).taken());
+            if any {
+                self.set_aside(&kept);
+            }
+            return any;
+        }
+        // a partial clear must not take a table log not yet read into the record
+        let partial = (self.legacy)(false);
+        let names: HashSet<String> = partial.iter().map(|f| f.name()).collect();
+        let mut files =
+            if whole.iter().any(|f| !names.contains(&f.name()) && aside(&**f).taken()) { whole } else { partial };
+        files.extend(kept);
+        self.set_aside(&files);
+        true
+    }
+
+    fn set_aside(&self, files: &[Arc<dyn LogFile>]) {
+        for f in files {
+            if f.taken() && !f.rename_to(&*aside(&**f)) {
+                (self.on_error)(io::Error::other(format!("cannot set {} aside", f.path())));
+            }
+        }
+    }
+
+    pub fn finish_drop(&self) {
+        let mut files = (self.legacy)(true);
+        files.extend((self.copies)());
+        let aside: Files = files.iter().map(|f| aside(&**f)).filter(|f| f.taken()).collect();
+        self.delete_aside(&aside);
+    }
+
+    fn delete_aside(&self, files: &[Arc<dyn LogFile>]) {
+        for f in files {
+            if !f.delete() {
+                (self.on_error)(io::Error::other(format!("cannot delete {}", f.path())));
+            }
+        }
+    }
+}
+
+type Opposite = Box<dyn FnOnce(&mut LearnLog)>;
+
+// what writes [r]'s opposite; None if none
+fn opposite(r: &LearnRecord) -> Option<Opposite> {
+    match r.clone() {
+        LearnRecord::Pin { code, text, reading, on, .. } => {
+            Some(Box::new(move |log: &mut LearnLog| log.pin(&code, &text, &reading, !on)))
+        }
+        LearnRecord::NoPredict { prev, text, on, .. } => {
+            Some(Box::new(move |log: &mut LearnLog| log.no_predict(&prev, &text, !on)))
+        }
+        LearnRecord::TableBlock { im, code, text, on, .. } => Some(Box::new(move |log: &mut LearnLog| {
+            log.event(|minute, _| LearnRecord::TableBlock { minute, im, code, text, on: !on });
+        })),
+        _ => None,
+    }
+}
+
+fn aside(f: &dyn LogFile) -> Arc<dyn LogFile> {
+    f.beside(CLEARED)
+}
+
+/// The older builds' files in [dir], by name so one set aside is found again: pinyin's, English's, [table_logs] and
+/// 0.4's mark beside each.
+pub fn retired(dir: &dyn UserFiles, table_logs: &[Arc<dyn LogFile>]) -> Files {
+    let mut files: Files = ["pinyin.user", "english.user"].iter().map(|n| dir.file(n)).collect();
+    for t in table_logs {
+        files.push(t.clone());
+        files.push(t.beside(".told"));
+    }
+    files
+}
