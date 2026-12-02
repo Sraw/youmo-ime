@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.eval
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.learn.control.ListedItem
@@ -54,7 +55,7 @@ import java.util.concurrent.Executor
  * im i text`, `!page <act> im i text`, `!undo im|-` (the last undo answered), `!habits on|off`, `!clearrecent
  * TEN_MINUTES|HOUR|TODAY`, `!clearlearned 0|1`, `!overview`, `!saving`, `!list PINS|NO_PREDICT|TABLE_BLOCKS`,
  * `!removeitems <list>` (all it lists), `!voicealways text on|off`; answered `L kind fields`, a menu's reason `W`,
- * a list's items `I`.
+ * a list's items `I`. Lines beyond these: [EngineDumpMore].
  */
 internal object EngineDump {
     fun run(pinyin: File, dir: File?, script: Sequence<String>, out: Appendable) {
@@ -77,7 +78,7 @@ internal object EngineDump {
         override fun uptimeMillis() = uptime
     }
 
-    private class Runner(pinyin: File, dir: File?, private val out: Appendable) {
+    private class Runner(pinyin: File, dir: File?, private val out: Appendable) : EngineDumpMore.Host {
         private val clock = DumpClock()
         private val blobs = Blobs { name ->
             val file = if (name == InputMethodCatalog.PINYIN_DATA) pinyin else dir?.resolve(name)
@@ -85,9 +86,20 @@ internal object EngineDump {
             ByteBuffer.wrap(file.readBytes())
         }
         private val inPlace = Executor { it.run() }
-        val engines = Engines(blobs, null, warmUps = inPlace, contextReads = inPlace, clock = clock, background = inPlace, offHostThread = null)
+        override var engines = Engines(blobs, null, warmUps = inPlace, contextReads = inPlace, clock = clock, background = inPlace, offHostThread = null)
         private var settings = SETTINGS
         private var lastUndo = 0L
+        private val more = EngineDumpMore(this)
+
+        override fun remake(userDir: File?, install: File?, rareChars: String) {
+            engines.close()
+            val additions = EngineDumpMore.additions(rareChars)
+            engines = Engines(
+                blobs, EngineDumpMore.files(userDir), additions = { additions }, warmUps = inPlace, contextReads = inPlace, clock = clock,
+                background = inPlace, offHostThread = null, installFile = EngineDumpMore.installFile(install), appVersion = "0.7.0",
+            )
+            engines.settings = settings
+        }
 
         fun line(raw: String) {
             if (raw.isBlank()) return
@@ -151,7 +163,8 @@ internal object EngineDump {
                 "addword" -> q(b(engines.addWord(f[1], f[2])))
                 "blockword" -> q(b(engines.blockWord(f[1], f[2])))
                 "make" -> engines.make(arg)
-                else -> settings = setting(settings, name, arg)
+                "model" -> settings = settings.copy(modelLevel = more.model(arg))
+                else -> if (!more.set(name, f)) settings = setting(settings, name, arg)
             }
         }
 
@@ -164,13 +177,13 @@ internal object EngineDump {
                 }
                 "?inkended" -> q(engines.inkEnded)
                 "?counts" -> engines.userWordCounts().let { c -> q(c[UserWord.Kind.ADDED] ?: 0, c[UserWord.Kind.LEARNED] ?: 0, c[UserWord.Kind.BLOCKED] ?: 0) }
-                else -> error("no question ${f[0]}")
+                else -> require(more.ask(f)) { "no question ${f[0]}" }
             }
         }
 
         private fun op(f: List<String>) {
             fun im(k: Int) = f.getOrNull(k)?.takeIf { it != "-" }
-            val (target, op) = when (f[0]) {
+            val (target, op) = more.op(f)?.let { null to it } ?: when (f[0]) {
                 "!page" -> im(2) to LearningOp.OnPage(candidate(f[1], f[2], f.drop(3)))
                 "!undo" -> im(1) to LearningOp.Undo(lastUndo)
                 "!habits" -> null to LearningOp.UseHabits(on(f[1]))
@@ -188,7 +201,7 @@ internal object EngineDump {
             }
             val result = engines.learning(target, op)
             if (result is LearningResult.Done && result.undo != 0L) lastUndo = result.undo
-            answer(result)
+            answerOf(result)
         }
 
         // `*`: the engine's own text at [index], as the host would have shown it
@@ -208,7 +221,7 @@ internal object EngineDump {
             }
         }
 
-        private fun answer(r: LearningResult) {
+        private fun answerOf(r: LearningResult) {
             when (r) {
                 LearningResult.Unavailable -> l("Unavailable")
                 is LearningResult.Done -> l("Done", r.undo)
@@ -225,6 +238,7 @@ internal object EngineDump {
                     l("Listed", r.items.size)
                     r.items.forEach { line("I", item(it)) }
                 }
+                is BackupResult -> more.backup(r)
                 else -> l("Backup")
             }
         }
@@ -237,7 +251,9 @@ internal object EngineDump {
 
         private fun l(vararg fields: Any?) = line("L", fields.toList())
 
-        private fun line(tag: String, fields: List<Any?>) {
+        override fun answer(r: LearningResult) = answerOf(r)
+
+        override fun line(tag: String, fields: List<Any?>) {
             out.append(tag).append(fields.joinToString("") { "\t" + it }).append('\n')
         }
 

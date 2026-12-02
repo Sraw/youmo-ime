@@ -1,0 +1,320 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! Word lists in and out of the user's words (`WordImport.kt`, `ImportLayer.kt`): the user's own export returns as it
+//! was; another list is blocked where marked and imported as a batch into the record, which a batch's undo and its
+//! 撤销 take back and put again.
+
+use super::engines::Engines;
+use super::learner::{Learner, locked};
+use super::lexicon::Lexicon;
+use super::queries::pinyins_of;
+use crate::learn::clock::{self, MINUTE};
+use crate::learn::imported::{self, Incoming};
+use crate::learn::{LearnRecord, Row};
+use crate::text::{Text, any_han, lossy, u16s};
+use crate::user::source_text::{is_whitespace, java_float};
+use crate::user::{Entry, habit_counts, import_files, word_list_files, word_lists};
+use std::collections::HashSet;
+
+/// `Engines.Imported`: what an import did.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Imported {
+    pub added: usize,
+    pub blocked: usize,
+    pub unread: usize,
+    pub learned: usize,
+    pub imported: usize,
+}
+
+/// `ImportLayer.Batch`: [local_day] days since the epoch, [left] words not the user's yet.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ImportBatch {
+    pub id: i32,
+    pub file: Text,
+    pub local_day: i32,
+    pub count: i32,
+    pub left: i32,
+}
+
+/// `ImportLayer.Word`: a word only imported, [pinyin] space-separated.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ImportWord {
+    pub text: Text,
+    pub pinyin: Text,
+    pub batch: i32,
+}
+
+// `ListRead`: lines as read, an export's learned words, whether it is the user's own
+struct ListRead {
+    read: Vec<word_lists::Line>,
+    counts: Vec<Option<f64>>,
+    learn: Vec<(Entry, f32)>,
+    unread: usize,
+    own: bool,
+    english: Vec<Text>,
+}
+
+impl<'d> Engines<'d> {
+    /// `importWords`: a word list named [file], a word a line.
+    pub fn import_words(&mut self, lines: &[String], file: &str) -> Imported {
+        let out = {
+            let mut learner = self.parts.learner.borrow_mut();
+            let mut lexicon = self.parts.lexicon.borrow_mut();
+            import(&mut lexicon, &mut learner, lines, file)
+        };
+        if out.1 {
+            self.drop_sessions();
+        }
+        self.forgotten();
+        out.0
+    }
+
+    /// `importBatches`: oldest first.
+    pub fn import_batches(&mut self) -> Vec<ImportBatch> {
+        let mut learner = self.parts.learner.borrow_mut();
+        let mut lexicon = self.parts.lexicon.borrow_mut();
+        let places = only(&mut lexicon, &mut learner, None);
+        let log = learner.log();
+        let l = locked(&log);
+        let imports = &l.state().imports;
+        let mut left: std::collections::HashMap<i32, i32> = std::collections::HashMap::new();
+        for p in places {
+            *left.entry(imports.batch(p)).or_default() += 1;
+        }
+        imports
+            .batches()
+            .into_iter()
+            .map(|b| ImportBatch {
+                left: left.get(&b.id).copied().unwrap_or(0),
+                id: b.id,
+                file: b.file,
+                local_day: b.local_day,
+                count: b.count,
+            })
+            .collect()
+    }
+
+    /// `importedWords`: words only imported, of [batch] if given, in import order.
+    pub fn imported_words(&mut self, batch: Option<i32>) -> Vec<ImportWord> {
+        let mut learner = self.parts.learner.borrow_mut();
+        let mut lexicon = self.parts.lexicon.borrow_mut();
+        let mut places = only(&mut lexicon, &mut learner, batch);
+        let log = learner.log();
+        let l = locked(&log);
+        let imports = &l.state().imports;
+        places.sort_by_key(|&p| imports.place_order(p));
+        places
+            .into_iter()
+            .map(|p| ImportWord { text: imports.text(p).to_vec(), pinyin: imports.reading(p), batch: imports.batch(p) })
+            .collect()
+    }
+
+    /// `dropImport`: undoes [batch], the user's own words staying: how many went; None for no such batch.
+    pub fn drop_import(&mut self, batch: i32) -> Option<usize> {
+        let count = {
+            let mut learner = self.parts.learner.borrow_mut();
+            let log = learner.log();
+            if !locked(&log).state().imports.batches().iter().any(|b| b.id == batch) {
+                return None;
+            }
+            let count = only(&mut self.parts.lexicon.borrow_mut(), &mut learner, Some(batch)).len();
+            locked(&log).imports(vec![LearnRecord::ImportUndo { batch }]);
+            count
+        };
+        self.drop_sessions();
+        self.forgotten();
+        Some(count)
+    }
+
+    /// `restoreImport`: 撤销 of [Engines::drop_import]; false if the record was reread or rewritten since.
+    pub fn restore_import(&mut self, batch: i32) -> bool {
+        let log = self.parts.learner.borrow_mut().log();
+        let records = locked(&log).state().imports.restore(batch);
+        if records.is_empty() {
+            return false;
+        }
+        locked(&log).imports(records);
+        self.drop_sessions();
+        self.forgotten();
+        true
+    }
+}
+
+/// `WordImport.importWords`: what was done, and whether sessions are to be remade.
+pub fn import(lexicon: &mut Lexicon, learner: &mut Learner, lines: &[String], file: &str) -> (Imported, bool) {
+    let list = read_list(lines);
+    let mut unread = list.unread;
+    let mut unknown: Vec<Text> = Vec::new();
+    for l in &list.read {
+        if l.pinyin.is_none() && !l.text.is_empty() {
+            unknown.push(u16s(&l.text));
+        }
+    }
+    let guessed = pinyins_of(lexicon.assets(), &unknown, true);
+    let (mut add, mut block): (Vec<Entry>, Vec<Entry>) = (Vec::new(), Vec::new());
+    let mut incoming: Vec<(Entry, Option<f64>)> = Vec::new();
+    for (i, line) in list.read.iter().enumerate() {
+        let pinyin =
+            line.pinyin.clone().or_else(|| guessed.get(&u16s(&line.text)).cloned().flatten().map(|p| lossy(&p)));
+        // a blocked emoji's syllables are not one per code point
+        let entry = pinyin.and_then(|p| {
+            if line.blocked { word_lists::blocked_entry(&line.text, &p) } else { word_lists::entry(&line.text, &p) }
+        });
+        match entry {
+            None => unread += 1,
+            Some(e) if line.blocked => push_new(&mut block, e),
+            Some(e) if list.own => push_new(&mut add, e),
+            // another list's line without Chinese is not imported
+            Some(_) if !any_han(&u16s(&line.text)) => unread += 1,
+            Some(e) => incoming.push((e, list.counts[i])),
+        }
+    }
+    // a word the file has both ways: blocked, the safer of the two
+    add.retain(|e| !block.contains(e));
+    let mut drop = false;
+    let added = if add.is_empty() { 0 } else { lexicon.add(&add) };
+    drop |= !add.is_empty();
+    let mut blocked = 0;
+    if !block.is_empty() {
+        blocked = lexicon.block_all(&block, learner);
+        drop = true;
+    }
+    if !list.english.is_empty() {
+        blocked += lexicon.english_blocks().borrow_mut().block(&list.english).len();
+        drop = true;
+    }
+    let batch: Vec<Incoming> = incoming
+        .iter()
+        .filter(|(e, _)| !block.contains(e))
+        .map(|(e, count)| Incoming { text: e.text.clone(), reading: e.spelled(), frequency: *count })
+        .collect();
+    let imported = if batch.is_empty() { 0 } else { import_batch(lexicon, learner, file, &batch) };
+    drop |= imported > 0;
+    let learned = learn_all(lexicon, learner, &list.learn);
+    (Imported { added, blocked, unread, learned, imported }, drop)
+}
+
+fn push_new(into: &mut Vec<Entry>, e: Entry) {
+    if !into.contains(&e) {
+        into.push(e);
+    }
+}
+
+// `readList`: `~` learned lines only in the user's own export (marked on its first line), elsewhere unread
+fn read_list(lines: &[String]) -> ListRead {
+    let mut out = ListRead {
+        read: Vec::new(),
+        counts: Vec::new(),
+        learn: Vec::new(),
+        unread: 0,
+        own: false,
+        english: Vec::new(),
+    };
+    let mut export: Option<Option<bool>> = None;
+    for raw in lines {
+        let start = raw.trim_start_matches(is_whitespace);
+        let line = start.strip_prefix('\u{FEFF}').unwrap_or(start);
+        if export.is_none() {
+            export = Some(word_list_files::export_mark(raw, false));
+            out.own = word_list_files::export_mark(raw, true) == Some(true);
+        }
+        if let Some(word) = line.strip_prefix(word_list_files::ENGLISH_BLOCK_MARK) {
+            let word = word.trim_matches(is_whitespace);
+            if crate::english::text::is_word(&u16s(word)) {
+                out.english.push(u16s(word));
+            } else {
+                out.unread += 1;
+            }
+        } else if let Some(rest) = line.strip_prefix(word_list_files::LEARNED_MARK) {
+            let word = word_lists::line(rest);
+            let entry = word.as_ref().and_then(|w| w.pinyin.as_ref().and_then(|p| word_lists::entry(&w.text, p)));
+            match entry {
+                Some(e) if export == Some(Some(true)) && !word.is_some_and(|w| w.blocked) => {
+                    let count = learned_count(rest);
+                    match out.learn.iter_mut().find(|(k, _)| *k == e) {
+                        Some(slot) => slot.1 = count,
+                        None => out.learn.push((e, count)),
+                    }
+                }
+                _ => out.unread += 1,
+            }
+        } else if let Some(l) = word_lists::line(raw) {
+            out.read.push(l);
+            out.counts.push(import_files::frequency(raw));
+        }
+    }
+    out
+}
+
+// `learnedCount`: a learned line's count, its last field; 1 for none
+fn learned_count(line: &str) -> f32 {
+    let last = line.trim_matches(is_whitespace).split(' ').next_back().unwrap_or("");
+    java_float(last).filter(|&c| c > 0.0).unwrap_or(1.0)
+}
+
+// `kept`: words an import leaves alone: the dictionary's in any reading, or added, imported or blocked already
+fn import_batch(lexicon: &mut Lexicon, learner: &mut Learner, file: &str, words: &[Incoming]) -> usize {
+    let home = lexicon.user(learner);
+    let blocked: HashSet<Entry> = lexicon.lists().blocked_words().into_iter().collect();
+    let side = home.borrow();
+    let model = &side.as_ref().expect("made above").model;
+    let known = |text: &[u16], reading: &[u16]| {
+        model.knows_text(text)
+            || habit_counts::entry(text, reading)
+                .is_none_or(|e| model.origin(&e) != Row::NONE || model.knows(&e) || blocked.contains(&e))
+    };
+    let clock = learner.clock().clone();
+    let log = learner.log();
+    let mut l = locked(&log);
+    let day = clock::local_day(&*clock, clock.now().div_euclid(MINUTE) as i32);
+    let state = l.state();
+    let records = imported::plan(state.imports.last_id + 1, &u16s(file), day, words, &mut |text, reading| {
+        state.mine.contains_key(text) || state.imports.has_reading(text, reading) || known(text, reading)
+    });
+    if records.is_empty() {
+        return 0;
+    }
+    let count = records.iter().filter(|r| matches!(r, LearnRecord::Imported { .. })).count();
+    l.imports(records);
+    count
+}
+
+// `learnAll`: an export's learned words made the user's own, skipping added or blocked ones
+fn learn_all(lexicon: &mut Lexicon, learner: &mut Learner, words: &[(Entry, f32)]) -> usize {
+    if words.is_empty() {
+        return 0;
+    }
+    let added = lexicon.lists().added_words();
+    let blocked = lexicon.lists().blocked_words();
+    let kept: Vec<(Entry, f32)> =
+        words.iter().filter(|(e, _)| !added.contains(e) && !blocked.contains(e)).cloned().collect();
+    learner.own(&kept)
+}
+
+// `only`: places of imported words not the user's nor blocked
+fn only(lexicon: &mut Lexicon, learner: &mut Learner, batch: Option<i32>) -> Vec<usize> {
+    let home = lexicon.user(learner);
+    let log = learner.log();
+    let candidates: Vec<(usize, Text, Vec<i32>)> = {
+        let l = locked(&log);
+        let state = l.state();
+        let imports = &state.imports;
+        imports
+            .live_places(batch)
+            .into_iter()
+            .filter(|&p| !state.mine.contains_key(imports.text(p)))
+            .map(|p| (p, imports.text(p).to_vec(), imports.syllables(p).to_vec()))
+            .collect()
+    };
+    let side = home.borrow();
+    let model = &side.as_ref().expect("made above").model;
+    candidates
+        .into_iter()
+        .filter(|(_, text, syllables)| {
+            !lexicon.is_blocked_word(text)
+                && model.is_imported(&Entry { text: text.clone(), syllables: syllables.clone() })
+        })
+        .map(|(p, _, _)| p)
+        .collect()
+}

@@ -5,6 +5,7 @@
 //! data and the strokes, which the owner makes and hands in since the sessions borrow them for as long, and the
 //! optional files read through [Blobs] at first need, each falling back to none with the error told once.
 
+use super::latin_sync::UserLatin;
 use crate::data::{CharInfo, PinyinData, PinyinDictionary, WordIndex};
 use crate::english::EnglishData;
 use crate::phrase::{Chaizi, EmojiData, KeyedParts};
@@ -26,6 +27,8 @@ pub mod files {
     pub const CHAIZI_DATA: &str = "engine/chaizi.data";
     pub const CHAR_INFO_DATA: &str = "engine/charinfo.data";
     pub const CHAR_LEVELS_DATA: &str = "engine/charlevels.data";
+    pub const SENTENCE_MODEL: &str = "engine/sentence-model.safetensors";
+    pub const LARGE_MODEL: &str = "engine/sentence-model-large.safetensors";
 }
 
 /// `platform.Blobs`: the app's read-only files by name.
@@ -71,12 +74,16 @@ pub struct EngineAssets<'d> {
     text_shows: Box<dyn Fn(&str) -> bool>,
     latin: &'d LatinWords<'d, 'd>,
     english: Option<&'d EnglishData<'d>>,
+    user_latin: Option<&'d UserLatin>,
     strokes: Option<&'d Strokes<'d>>,
     char_info: Option<&'d CharInfo<'d>>,
     emoji: OnceCell<EmojiData>,
     chaizi: OnceCell<Chaizi>,
     char_readings: OnceCell<HashMap<String, String>>,
     readings: OnceCell<CandidateReadings<'d>>,
+    char_levels: OnceCell<Option<Vec<u8>>>,
+    models: Option<&'d crate::rerank::SentenceModel<'d>>,
+    large: Option<&'d crate::rerank::SentenceModel<'d>>,
     emoji_shown: RefCell<HashMap<String, bool>>,
     drawn: RefCell<HashMap<String, bool>>,
     keyed_parts: RefCell<HashMap<PartsKey, Rc<KeyedParts<'static>>>>,
@@ -95,6 +102,7 @@ impl<'d> EngineAssets<'d> {
             index,
             latin,
             english: None,
+            user_latin: None,
             strokes: None,
             char_info: None,
             blobs,
@@ -105,6 +113,9 @@ impl<'d> EngineAssets<'d> {
             chaizi: OnceCell::new(),
             char_readings: OnceCell::new(),
             readings: OnceCell::new(),
+            char_levels: OnceCell::new(),
+            models: None,
+            large: None,
             emoji_shown: RefCell::default(),
             drawn: RefCell::default(),
             keyed_parts: RefCell::default(),
@@ -122,6 +133,38 @@ impl<'d> EngineAssets<'d> {
     pub fn with_english(mut self, english: Option<&'d EnglishData<'d>>) -> Self {
         self.english = english;
         self
+    }
+
+    /// The sentence models (`engine/sentence-model.safetensors`, `-large`), read by the owner as the data is.
+    pub fn with_models(
+        mut self,
+        small: Option<&'d crate::rerank::SentenceModel<'d>>,
+        large: Option<&'d crate::rerank::SentenceModel<'d>>,
+    ) -> Self {
+        self.models = small;
+        self.large = large;
+        self
+    }
+
+    /// `picker`: none at low or without the small model; at medium the small one; at high the small one, the large
+    /// deciding where the small is unsure (by the nine keys' gate where [nine_keys]).
+    pub fn picker(
+        &self,
+        level: super::settings::ModelLevel,
+        nine_keys: bool,
+    ) -> Option<Box<dyn crate::rerank::SentencePicker + 'd>> {
+        use super::settings::ModelLevel;
+        use crate::rerank::reranker::{LIMIT, WEIGHT};
+        use crate::rerank::{GatedPicker, Reranker};
+        let small = Reranker::new(self.models?, WEIGHT, LIMIT);
+        match level {
+            ModelLevel::Low => None,
+            ModelLevel::Medium => Some(Box::new(small)),
+            ModelLevel::High => {
+                let large = self.large.map(|m| Reranker::new(m, WEIGHT, LIMIT));
+                Some(Box::new(GatedPicker::of(small, large, nine_keys)))
+            }
+        }
     }
 
     pub fn english(&self) -> Option<&'d EnglishData<'d>> {
@@ -155,6 +198,16 @@ impl<'d> EngineAssets<'d> {
     /// `latinWords`.
     pub fn latin_words(&self) -> &'d LatinWords<'d, 'd> {
         self.latin
+    }
+
+    /// English's learned words as 中英混输 spells them, kept by the owner ([UserLatin]); None: not spelled.
+    pub fn with_user_latin(mut self, words: &'d UserLatin) -> Self {
+        self.user_latin = Some(words);
+        self
+    }
+
+    pub fn user_latin(&self) -> Option<&'d UserLatin> {
+        self.user_latin
     }
 
     // `readOr`: [read], or [fallback] with the error told
@@ -197,6 +250,11 @@ impl<'d> EngineAssets<'d> {
     }
 
     /// `keyedParts`: a grouped keyboard's 拆字 table, by its tag and 双拼 scheme, built at first need.
+    /// `chaiziChars`: every character the parts give.
+    pub fn chaizi_chars(&self) -> Vec<String> {
+        self.chaizi().spellings().values().flatten().cloned().collect()
+    }
+
     pub fn keyed_parts(
         &self,
         letters: &NineKeyLetters,
@@ -229,6 +287,23 @@ impl<'d> EngineAssets<'d> {
     }
 
     /// `candidateReadings`, the factory's: made at first ask.
+    /// `charLevels`: 生僻字屏蔽's groups; None (told once) if unreadable, which turns blocking off rather than guess.
+    pub fn char_levels(&self) -> Option<crate::data::CharLevels<'_>> {
+        let bytes = self.char_levels.get_or_init(|| {
+            let read = self.blobs.load(files::CHAR_LEVELS_DATA).and_then(|b| {
+                crate::data::CharLevels::open(&b, false)
+                    .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e.to_string()))?;
+                Ok(b)
+            });
+            read.map_err(|e| {
+                let message = format!("cannot read {}: 生僻字屏蔽 off: {e}", files::CHAR_LEVELS_DATA);
+                (self.on_error)(io::Error::new(e.kind(), message))
+            })
+            .ok()
+        });
+        bytes.as_deref().and_then(|b| crate::data::CharLevels::open(b, false).ok())
+    }
+
     pub fn candidate_readings(&self) -> &CandidateReadings<'d> {
         let (data, index) = (self.pinyin, self.index);
         self.readings
