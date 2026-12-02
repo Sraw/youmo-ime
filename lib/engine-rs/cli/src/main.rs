@@ -6,17 +6,22 @@
 //! - `dump <pinyin.data> <inputs> [--no-typos]`: each input line decoded from scratch, in the format of
 //!   ime-eval's `decode-dump`, so the two outputs compare byte for byte.
 //! - `bench <pinyin.data> <inputs> [rounds]`: decode times, whole inputs and every key prefix.
+//! - `stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]`: 笔画's lists for a script, in
+//!   the format of ime-eval's `stroke-dump`; the time to make the index and to run the script on stderr.
 
 use std::io::{BufWriter, Write};
 use std::process::ExitCode;
 use std::time::Instant;
+use youmo_engine::data::{CharInfo, CodeTable, WordIndex};
 use youmo_engine::data::{ModelScorer, NO_WORD};
 use youmo_engine::lattice::{Decoder, DecoderParts};
+use youmo_engine::stroke::dump::{StrokeDump, StrokeParts, char_score};
+use youmo_engine::stroke::{StrokeWords, Strokes};
 use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]"
+        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]"
     );
     ExitCode::from(2)
 }
@@ -38,7 +43,54 @@ fn stats(out: &mut impl Write, name: &str, ns: &mut [u64]) -> std::io::Result<()
     )
 }
 
+fn map(path: &str) -> std::io::Result<memmap2::Mmap> {
+    let file = std::fs::File::open(path)?;
+    // SAFETY: the file is read only, and nothing here writes it while it is mapped.
+    unsafe { memmap2::Mmap::map(&file) }
+}
+
+fn stroke_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let (data_map, table_map) = (map(&args[2])?, map(&args[3])?);
+    let script = std::fs::read_to_string(&args[4])?;
+    let info_map = match args.iter().position(|a| a == "--charinfo") {
+        Some(at) => Some(map(args.get(at + 1).ok_or("--charinfo needs a file")?)?),
+        None => None,
+    };
+    let started = Instant::now();
+    let data = PinyinData::open(&data_map, false)?;
+    let char_info = info_map.as_ref().map(|m| CharInfo::open(m, false)).transpose()?;
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+    let strokes = Strokes::new(CodeTable::open(&table_map, false)?, char_score(&data, &index))?;
+    let words = StrokeWords::of(&strokes, &data, &index);
+    let parts =
+        StrokeParts { data: &data, index: &index, strokes: &strokes, words: &words, char_info: char_info.as_ref() };
+    let mut dump = StrokeDump::new(&parts);
+    let made = started.elapsed();
+    let (mut lines, mut out) = (String::new(), BufWriter::new(std::io::stdout().lock()));
+    let ran = Instant::now();
+    for line in script.lines() {
+        dump.line(line, &mut lines)?;
+    }
+    let ran = ran.elapsed();
+    out.write_all(lines.as_bytes())?;
+    out.flush()?;
+    eprintln!(
+        "made in {:.0} ms ({} word places); script in {:.0} ms",
+        made.as_secs_f64() * 1e3,
+        words.places(),
+        ran.as_secs_f64() * 1e3
+    );
+    Ok(())
+}
+
 fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    if args[1] == "stroke-dump" {
+        return if args.len() < 5 {
+            Err("stroke-dump <pinyin.data> <stroke.data> <inputs>".into())
+        } else {
+            stroke_dump(args)
+        };
+    }
     let (mode, data_path, inputs_path) = (&args[1], &args[2], &args[3]);
     let inputs: Vec<String> = std::fs::read_to_string(inputs_path)?
         .lines()
@@ -47,9 +99,7 @@ fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         .map(String::from)
         .collect();
     let started = Instant::now();
-    let file = std::fs::File::open(data_path)?;
-    // SAFETY: the file is read only, and nothing here writes it while it is mapped.
-    let map = unsafe { memmap2::Mmap::map(&file)? };
+    let map = map(data_path)?;
     let data = PinyinData::open(&map, false)?;
     let opened = started.elapsed();
     let typos = !args.iter().skip(4).any(|a| a == "--no-typos");
