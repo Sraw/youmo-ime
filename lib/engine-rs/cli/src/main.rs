@@ -6,17 +6,20 @@
 //! - `dump <pinyin.data> <inputs> [--no-typos]`: each input line decoded from scratch, in the format of
 //!   ime-eval's `decode-dump`, so the two outputs compare byte for byte.
 //! - `bench <pinyin.data> <inputs> [rounds]`: decode times, whole inputs and every key prefix.
+//! - `table-dump <table.data> <inputs> [<pinyin.data>]`: each code's candidates in a table, in the format of
+//!   ime-eval's `table-dump`; the pinyin data's model weighs them where the script turns it on.
 
 use std::io::{BufWriter, Write};
 use std::process::ExitCode;
 use std::time::Instant;
-use youmo_engine::data::{ModelScorer, NO_WORD};
+use youmo_engine::data::{CodeTable, ModelScorer, NO_WORD, WordIndex};
 use youmo_engine::lattice::{Decoder, DecoderParts};
+use youmo_engine::table::{ModelScores, TableDictionary, TextWords};
 use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]"
+        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]"
     );
     ExitCode::from(2)
 }
@@ -38,8 +41,34 @@ fn stats(out: &mut impl Write, name: &str, ns: &mut [u64]) -> std::io::Result<()
     )
 }
 
+fn map(path: &str) -> std::io::Result<memmap2::Mmap> {
+    let file = std::fs::File::open(path)?;
+    // SAFETY: the file is read only, and nothing here writes it while it is mapped.
+    unsafe { memmap2::Mmap::map(&file) }
+}
+
+fn table_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let table_map = map(&args[2])?;
+    let script = std::fs::read_to_string(&args[3])?;
+    let script: Vec<&str> = script.lines().collect();
+    let table = TableDictionary::new(CodeTable::open(&table_map, false)?)?;
+    let pinyin_map = args.get(4).map(|p| map(p)).transpose()?;
+    let data = pinyin_map.as_ref().map(|m| PinyinData::open(m, false)).transpose()?;
+    let index = data.as_ref().map(|d| WordIndex::new(&d.vocabulary, d.model.vocabulary_size as usize));
+    let words = data.as_ref().zip(index.as_ref()).map(|(d, i)| TextWords::new(&d.model, i, ModelScores(&d.model)));
+    let mut lines = String::new();
+    youmo_engine::table_dump::run(&table, words.as_ref(), &script, &mut lines);
+    let mut out = BufWriter::new(std::io::stdout().lock());
+    out.write_all(lines.as_bytes())?;
+    out.flush()?;
+    Ok(())
+}
+
 fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     let (mode, data_path, inputs_path) = (&args[1], &args[2], &args[3]);
+    if mode == "table-dump" {
+        return table_dump(args);
+    }
     let inputs: Vec<String> = std::fs::read_to_string(inputs_path)?
         .lines()
         .map(str::trim)
@@ -47,9 +76,7 @@ fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         .map(String::from)
         .collect();
     let started = Instant::now();
-    let file = std::fs::File::open(data_path)?;
-    // SAFETY: the file is read only, and nothing here writes it while it is mapped.
-    let map = unsafe { memmap2::Mmap::map(&file)? };
+    let map = map(data_path)?;
     let data = PinyinData::open(&map, false)?;
     let opened = started.elapsed();
     let typos = !args.iter().skip(4).any(|a| a == "--no-typos");

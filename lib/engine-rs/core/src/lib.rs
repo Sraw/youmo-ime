@@ -5,13 +5,16 @@
 //! of `lib/ime-core` (`engine/`), which it replaces part by part (specs/rust-engine.md).
 //!
 //! What is here: the data container and `pinyin.data` read in place ([`data`]), full pinyin cut into
-//! syllables ([`pinyin`]), and the decoder that reads them as words and sentences ([`lattice`]). Every score
+//! syllables ([`pinyin`]), the decoder that reads them as words and sentences ([`lattice`]), and the table input
+//! methods' lookup ([`table`], held to Kotlin by [`table_dump`]). Every score
 //! is the Kotlin engine's to the bit, which the parity checks hold it to.
 
 pub mod data;
 pub mod dump;
 pub mod lattice;
 pub mod pinyin;
+pub mod table;
+pub mod table_dump;
 
 pub use data::{DataError, PinyinData};
 pub use lattice::{Candidate, Decoder, DecoderParts, Decoding};
