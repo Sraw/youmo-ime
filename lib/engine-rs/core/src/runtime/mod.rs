@@ -1,9 +1,108 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! What the engine's door hands the platform (`engine/runtime`): so far the user dictionary page's words.
+//! The engine behind one door (`engine/runtime`): [engines::Engines] holds every input method's session, made from
+//! [settings::EngineSettings] and the user's learning, and answers the host's keys ([EngineHost]); the platform
+//! hands in the data and the user's files at start and the clocks as values.
 
+pub mod assets;
+pub mod dump;
+pub mod engines;
+pub mod factory;
+pub mod keyboard;
+pub mod keyboard_pair;
+pub mod learner;
+pub mod learning_ops;
+pub mod lexicon;
+pub mod settings;
+
+pub use engines::{EngineHost, Engines};
+
+use crate::session::{Session, Snapshot};
 use crate::text::Text;
+
+/// `InputMethodCatalog`'s input methods, by the names the addon lists.
+pub mod im {
+    pub const PINYIN: &str = "engine-pinyin";
+    pub const PINYIN_KEYS: &str = "engine-pinyin#keys";
+    pub const PINYIN_KEYS18: &str = "engine-pinyin#keys18";
+    pub const PINYIN_KEYS_OWN: &str = "engine-pinyin#keysOwn";
+    pub const ZHUYIN_NINE: &str = "engine-pinyin#zhuyin9";
+    pub const ZHUYIN: &str = "engine-pinyin#zhuyin";
+    pub const SHUANGPIN: &str = "engine-shuangpin";
+    pub const SHUANGPIN_KEYS18: &str = "engine-shuangpin#keys18";
+    pub const SHUANGPIN_NINE: &str = "engine-shuangpin#nine";
+    pub const SHUANGPIN_KEYS14: &str = "engine-shuangpin#keys14";
+    pub const T9: &str = "engine-t9";
+    pub const WUBI: &str = "engine-wubi";
+    pub const CANGJIE: &str = "engine-cangjie";
+    pub const ZIRANMA: &str = "engine-ziranma";
+    pub const ERBI: &str = "engine-erbi";
+    pub const WUBI_PINYIN: &str = "engine-wubipinyin";
+    pub const STROKE: &str = "engine-stroke";
+    pub const ENGLISH: &str = "keyboard-us";
+
+    /// `TABLES`' names.
+    pub const TABLES: [&str; 5] = [WUBI, CANGJIE, ZIRANMA, ERBI, WUBI_PINYIN];
+    /// `READS_PINYIN_DATA`.
+    pub const READS_PINYIN_DATA: [&str; 4] = [PINYIN, SHUANGPIN, T9, STROKE];
+    /// `KeyboardPair.KEYED`: sessions taking grouped keys' codes, nine-keys-kind keyboards.
+    pub const KEYED: [&str; 9] = [
+        PINYIN_KEYS,
+        PINYIN_KEYS18,
+        PINYIN_KEYS_OWN,
+        T9,
+        ZHUYIN_NINE,
+        ZHUYIN,
+        SHUANGPIN_KEYS18,
+        SHUANGPIN_KEYS14,
+        SHUANGPIN_NINE,
+    ];
+    /// `FieldContext.LATIN_IMS`: typing 中英混输's Latin words.
+    pub const LATIN_IMS: [&str; 2] = [PINYIN, SHUANGPIN];
+
+    pub fn is_table(name: &str) -> bool {
+        TABLES.contains(&name)
+    }
+
+    pub fn keyed(name: &str) -> bool {
+        KEYED.contains(&name)
+    }
+
+    /// `glides`.
+    pub fn glides(name: &str) -> bool {
+        name == ENGLISH || name == PINYIN || name == SHUANGPIN || name == T9 || is_table(name)
+    }
+
+    /// `filtersByStrokes`: must match the factory.
+    pub fn filters_by_strokes(name: &str) -> bool {
+        name == PINYIN || name == SHUANGPIN || keyed(name)
+    }
+
+    /// `writesOnKeys`: every Chinese one.
+    pub fn writes_on_keys(name: &str) -> bool {
+        !name.is_empty() && name != ENGLISH
+    }
+}
+
+/// A session as [engines::Engines] holds it: the session API plus what the Kotlin engine asked of a session's
+/// class (`as? InkOver`, `is EnglishSession`), each answered by the wrapper that has it.
+pub trait EngineSession: Session {
+    /// `InkOver.endInput`: what ending input puts in, or None where nothing writes over the keys.
+    fn end_input(&mut self) -> Option<Snapshot> {
+        None
+    }
+
+    /// `InkOver.inking`.
+    fn inking(&self) -> bool {
+        false
+    }
+
+    /// `is EnglishSession`.
+    fn is_english(&self) -> bool {
+        false
+    }
+}
 
 /// What a word is to the user's lists (`UserWord.Kind`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

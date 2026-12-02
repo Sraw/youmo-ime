@@ -1,0 +1,6136 @@
+@settings
+@context	keyboard-us	on		s	-
+Q	0
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	done	d	mdo	don't
+@uptime	1322
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	eonunnrtebt	done	don't	do	doo	d
+@uptime	1487
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don't	dont	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	don't 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	2364
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu	they	thatngp
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	121	1
+=		they	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they	they're	te	hwt	the	tbd	rbeh
+e	keyboard-us	0	39	1
+=		they'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they'	they're	they	te	hwt	the	tbd
+e	keyboard-us	0	114	1
+=		they'r	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	they'r	they're	their	they	her	ter	the
+e	keyboard-us	0	101	1
+=		they're	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	they	there	here
+e	keyboard-us	0	32	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+@uptime	2608
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	tztofti	they're	tyrsyane	tseesngtld'h	te	tjcocfnls
+@uptime	2840
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	ter	Tevanczen	teiooabth	re	e	teeeersgsa
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	te	their	tshjau	ter	they
+@uptime	3466
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	3900
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	4342
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	uk	im	impsftlt	i	m	id	und
+e	keyboard-us	0	32	1
+=	uk 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ierp	stoksalnogn's	dvap	sdtlrrte	ensura	dasorz	rpeseceslat
+@uptime	4527
+e	keyboard-us	6	0	1
+=	ierp 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	done	is
+?offers	keyboard-us	2
+Q	
+@uptime	4803
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	5070
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+@uptime	5957
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	omimwxoqu	dejoi	Xnebo	ssa	ejnfbjtemna'd
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	ttlsswh	they're	tyrsyane	tseesngtld'h	te	tjcocfnls
+@uptime	6859
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu	they	thatngp
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	121	1
+=		they	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they	they're	te	hwt	the	tbd	rbeh
+@uptime	7271
+e	keyboard-us	0	39	1
+=		they'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they'	they're	they	te	hwt	the	tbd
+e	keyboard-us	0	114	1
+=		they'r	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	they'r	they're	their	they	her	ter	the
+e	keyboard-us	0	101	1
+=		they're	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	they	there	here
+@uptime	7780
+e	keyboard-us	0	32	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	8338
+e	keyboard-us	3	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+@uptime	8690
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	don't	done	d	mdo
+@uptime	9506
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	eonunnrtebt	done	do	doo	d
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don't	dont	ssont	ekng	ojy	soft	do
+@uptime	10328
+e	keyboard-us	0	32	1
+=	don't 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	they're
+@uptime	10621
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	10783
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	uk	im	impsftlt	i	m	id	und
+e	keyboard-us	0	32	1
+=	uk 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ierp	stoksalnogn's	dvap	sdtlrrte	ensura	dasorz	rpeseceslat
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	11191
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu	they	thatngp
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	12014
+e	keyboard-us	0	32	1
+=	the 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	3	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	12870
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+@uptime	12993
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	the	te	their	tshjau	they
+@uptime	13485
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	uk
+@uptime	13771
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	14626
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	32	1
+=	the 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	teh
+e	keyboard-us	6	5	1
+=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	teh
+?cand	keyboard-us	1	8
+@uptime	14689
+e	keyboard-us	0	104	1
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	heawkagea	had	hznletq	hihp	Hood	hsffsp
+@uptime	15252
+e	keyboard-us	0	101	1
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hetufrpmoe	uue	her	e
+@uptime	15771
+e	keyboard-us	0	108	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	she'll	he'll	uk	hdlbeogrdu
+e	keyboard-us	0	108	1
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	she'll	hello	he'll	we'll	le'l	shell
+e	keyboard-us	0	111	1
+=		hello	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell	help	held
+e	keyboard-us	0	32	1
+=	hello 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	15856
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+e	keyboard-us	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	16453
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+@uptime	16897
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	don't	done	d	mdo
+@uptime	17573
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	eonunnrtebt	done	do	doo	d
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don't	dont	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	don't 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	they're	uk
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+@uptime	17607
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	don't	dejoi	Dneom	desjefu	doo	dke
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	eonunnrtebt	done	do	doo	d
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don't	dont	ssont	ekng	ojy	soft	do
+@uptime	18453
+e	keyboard-us	0	32	1
+=	don't 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	they're	uk	a
+e	keyboard-us	7	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	19120
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	I'll	uk	i	Rio	id	will
+@uptime	19256
+e	keyboard-us	0	108	1
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I'll	ill	will	uk	tilo	i	Rio
+e	keyboard-us	0	32	1
+=	I'll 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	19423
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+@uptime	19560
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	don't
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods	doo	vp
+@uptime	19873
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	20513
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	they're	omimwxoqu	dejoi	Xnebo	ssa
+e	keyboard-us	7	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	20708
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+@uptime	21073
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	don't	dodvaqe	done	d	mdo
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	eonunnrtebt	done	do	doo	d
+@uptime	21935
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don't	dont	ssont	ekng	ojy	soft	do
+@uptime	22785
+e	keyboard-us	0	32	1
+=	don't 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	they're	uk	a
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	23646
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee	Indlh	i	und
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	24203
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee	Indlh	i	und
+@uptime	24901
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	in
+!pin	keyboard-us	4	不
+L	Unavailable
+e	keyboard-us	6	0	1
+=	in 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	in
+@uptime	25182
+e	keyboard-us	18	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	25801
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	26119
+e	keyboard-us	0	121	1
+=		they	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they	they're	the	te	hwt	tbd	rbeh
+@uptime	26460
+e	keyboard-us	1	0	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	121	1
+=		they	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they	they're	the	te	hwt	tbd	rbeh
+@uptime	27152
+e	keyboard-us	0	39	1
+=		they'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they'	they're	they	the	te	hwt	tbd
+e	keyboard-us	0	114	1
+=		they'r	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	they'r	they're	their	they	the	her	ter
+e	keyboard-us	0	101	1
+=		they're	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	they	there	here
+e	keyboard-us	0	32	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+@uptime	27611
+e	keyboard-us	6	0	1
+=	gtived 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	28425
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	the	their	thmoatgknz	fu	they
+@uptime	29032
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	the	tgeirrdu	te	tji	they
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	the	rueod	her	ter	theeu
+@uptime	29328
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	18	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	in
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	I'll	uk	i	Rio	in	id
+e	keyboard-us	0	108	1
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I'll	ill	will	uk	tilo	i	Rio
+e	keyboard-us	0	32	1
+=	I'll 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	a
+@uptime	29599
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	don't	Hood
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	30379
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+@uptime	30528
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+@uptime	31037
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	they're	omimwxoqu	dejoi	Xnebo	ssa
+@uptime	31868
+e	keyboard-us	5	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	32023
+e	keyboard-us	4	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	32648
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	33443
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te	tshjau	the	they
+e	keyboard-us	1	0	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+@uptime	34285
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te	tshjau	the	they
+@uptime	34987
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	uk	the
+@uptime	35643
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	36490
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	the	their	thmoatgknz	fu	they
+@uptime	36659
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	32	1
+=	the 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	teh	hello
+@uptime	37257
+e	keyboard-us	0	32	1
+=	. 		0	0	1	1	1	10	0	1		0	1	-1	0	0	-1	0	0
+c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs	Gxebhit	Netet
+!pin	keyboard-us	3	*
+L	Unavailable
+@uptime	37515
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	don't	dodvaqe	done	d	mdo
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	eonunnrtebt	done	do	doo	in
+@uptime	37772
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don't	dont	ssont	ekng	ojy	soft	do
+@uptime	37981
+e	keyboard-us	0	32	1
+=	don't 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	uk	a	in
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	don't
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	the	te	tjcocfnls
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	the	their	thmoatgknz	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	the	tgeirrdu	te	tji	they
+@uptime	38692
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	the	rueod	her	ter	theeu
+@uptime	39499
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	I'll
+@uptime	40393
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	40468
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	41080
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	41564
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	42452
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+@uptime	42875
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+@uptime	43393
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	I'll
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	44263
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+@uptime	44651
+e	keyboard-us	0	32	1
+=	te 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	iaefruwohi	sotufbeif	naïve	B	pprb	oecheeecene	nelzuno
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	B	ob	kob	in	ov	obvevsteua	i
+@uptime	44864
+e	keyboard-us	0	32	1
+=	B 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=		ob	0	0	1	1	0	10	0	1		0	2	-1	0	0	-1	0	0
+c	ob	B	kob	in	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	104	1
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	heawkagea	had	hznletq	hihp	Hood	hsffsp
+@uptime	44921
+e	keyboard-us	0	101	1
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hetufrpmoe	hello	uue	her
+@uptime	45267
+e	keyboard-us	0	108	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	she'll	he'll	uk	hdlbeogrdu
+e	keyboard-us	1	0	1
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hetufrpmoe	hello	uue	her
+e	keyboard-us	0	108	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	she'll	he'll	uk	hdlbeogrdu
+e	keyboard-us	0	108	1
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	hello	she'll	he'll	we'll	le'l	shell
+e	keyboard-us	0	111	1
+=		hello	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell	help	held
+@uptime	45499
+e	keyboard-us	0	32	1
+=	hello 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	don't
+e	keyboard-us	6	3	1
+=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	don't
+@uptime	46400
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	46875
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	I'll	uk	i	Rio	id	will
+@uptime	47301
+e	keyboard-us	1	0	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	47628
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	I'll	uk	i	Rio	id	will
+@uptime	48077
+e	keyboard-us	0	108	1
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I'll	ill	will	uk	tilo	i	Rio
+e	keyboard-us	0	32	1
+=	I'll 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	a
+@uptime	48572
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	don't	their
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+@uptime	49151
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	they're	omimwxoqu	dejoi	Xnebo	ssa
+@uptime	49656
+e	keyboard-us	6	0	1
+=	ttlsswh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+!block	keyboard-us	2	*
+L	Unavailable
+@uptime	50073
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	50228
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	in	kob	B	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	hello
+@uptime	50361
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	51170
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+@uptime	51340
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	51612
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+@uptime	51907
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+@uptime	52417
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	te	I'll
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	53238
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+@uptime	53440
+e	keyboard-us	1	0	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	54256
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+@uptime	54659
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods	doo	vp
+@uptime	55258
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	55841
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	they're	omimwxoqu	dejoi	Xnebo	ssa
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	don't	Dneom	desjefu	doo	dke
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+@uptime	56455
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	eonunnrtebt	done	do	doo	in
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don't	dont	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	don't 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	they're	uk	a	their	in
+@uptime	56879
+e	keyboard-us	6	0	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+!page	menu	keyboard-us	4	*
+L	Menu	tztofti	DICTIONARY	BLOCK	EVERYWHERE
+W	-
+@uptime	56943
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	tztofti	they're	tyrsyane	their	tseesngtld'h	te
+@uptime	57405
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	ter	Tevanczen	teiooabth	re	the	e
+@uptime	57718
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	the	te	tshjau	ter
+@uptime	57790
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	uk	the
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	58184
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	B	in	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	their	hello
+@uptime	58458
+e	keyboard-us	6	1	1
+=	hello 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	don't	I'll
+@uptime	59366
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	59662
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	B	in	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	hello	their
+@uptime	59926
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	their
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+@uptime	60036
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	I'll
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	60259
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	they're	omimwxoqu	don't	dejoi	Xnebo
+@uptime	60364
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	don't	dejoi	Dneom	desjefu	doo	dke
+@uptime	61063
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+@uptime	61497
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	eonunnrtebt	done	do	doo	in
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don't	dont	ssont	ekng	ojy	soft	do
+@uptime	61594
+e	keyboard-us	0	32	1
+=	don't 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	they're	uk	a	their	in
+@uptime	62136
+e	keyboard-us	6	0	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+?counts
+Q	0	0	0
+@uptime	62890
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	ozsm	onvsqoat	oksespoaebbf	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	63526
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	their	hello
+e	keyboard-us	6	1	1
+=	hello 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	don't	I'll	ob
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	64093
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+@uptime	64904
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te	tshjau	the	they
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	uk	the	ob
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	the
+@uptime	65405
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	the	their	thmoatgknz	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	32	1
+=	the 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	teh	hello
+@uptime	66169
+e	keyboard-us	6	4	1
+=			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	teh	hello
+@uptime	66369
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	their
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	the	thmoatgknz	fu	they
+@uptime	66476
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+@uptime	67126
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	the	rueod	her	ter	theeu
+e	keyboard-us	1	0	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+@uptime	67166
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	the	rueod	her	ter	theeu
+@uptime	67859
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	I'll
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+@uptime	67935
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	their	hello
+@uptime	68145
+e	keyboard-us	6	2	1
+=			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	their	hello
+@uptime	68920
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	don't	done	d	mdo
+@uptime	69103
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	eonunnrtebt	done	do	doo	d
+e	keyboard-us	1	0	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	don't	done	d	mdo
+@uptime	69946
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	eonunnrtebt	done	do	doo	d
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don't	dont	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	don't 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	they're	uk	a	their	in
+@uptime	70269
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	70430
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee	Indlh	i	und
+@uptime	71320
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	in	icgnrrel	idstoeshste	icagtv	izkuhsgj
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee	Indlh	i	und
+@uptime	71807
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in
+!list	NO_PREDICT
+L	Listed	0
+@uptime	72660
+e	keyboard-us	6	0	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+@uptime	73242
+e	keyboard-us	6	0	1
+=	gtived 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	their
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	73483
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	I'll	uk	i	Rio	in	id
+@uptime	74198
+e	keyboard-us	0	108	1
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I'll	ill	will	uk	tilo	i	Rio
+e	keyboard-us	0	32	1
+=	I'll 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	a
+e	keyboard-us	1	0	1
+=		ill	0	0	1	1	0	10	0	1		0	5	-1	0	0	-1	0	0
+c	ill	I'll	will	uk	tilo	i	Rio
+@uptime	74263
+e	keyboard-us	0	32	1
+=	ill 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	don't	their
+@uptime	74855
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	Hood
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	75387
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	don't	omimwxoqu	they're	dejoi	Xnebo
+e	keyboard-us	6	0	1
+=	ttlsswh 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	ob
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	in	I'll	ierp	ill	ieamfnia	icgnrrel
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee	Indlh	i	und
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in
+@uptime	76185
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	76988
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+@uptime	77721
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	32	1
+=	the 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	their	teh	hello
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	78329
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	im	uk	impsftlt	i	m	id
+@uptime	78944
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	the
+@uptime	79742
+e	keyboard-us	0	32	1
+=	. 		0	0	1	1	1	10	0	1		0	1	-1	0	0	-1	0	0
+c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs	Gxebhit	Netet
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	80030
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	their	hello	don't
+@uptime	80599
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	their	tjcocfnls
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	81459
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+@uptime	82187
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll
+@uptime	83022
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	83666
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+@uptime	84105
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	don't	omimwxoqu	they're	dejoi	Xnebo
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	don't	dejoi	Dneom	desjefu	doo	dke
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+@uptime	84989
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	eonunnrtebt	done	do	doo	in
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don't	dont	ssont	ekng	ojy	soft	do
+@uptime	85513
+e	keyboard-us	0	32	1
+=	don't 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	they're	uk	a	in	their
+?words	ADDED
+e	keyboard-us	1	0	1
+=		dont	0	0	1	1	0	10	0	1		0	6	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+e	keyboard-us	1	0	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	dont	eonunnrtebt	done	do	doo
+@uptime	85790
+e	keyboard-us	1	0	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+e	keyboard-us	1	0	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	don't	dejoi	Dneom	desjefu	doo	dke
+@uptime	85838
+e	keyboard-us	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	86250
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	86731
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	87559
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	0
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	101	0
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+@uptime	87717
+e	keyboard-us	0	104	0
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te	tshjau	the	they
+e	keyboard-us	0	32	0
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	0
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	87991
+e	keyboard-us	0	104	0
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	the	thmoatgknz	fu	they
+e	keyboard-us	0	101	0
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	88404
+e	keyboard-us	0	32	0
+=	the 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?words	ADDED
+e	keyboard-us	9	1	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	don't	dodvaqe	done	d	mdo
+@uptime	88440
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	dont	eonunnrtebt	done	do	doo
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+@uptime	88714
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	89199
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	89547
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee	Indlh	i	und
+@uptime	89783
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	the
+@uptime	90364
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	in	idstoeshste	icagtv	izkuhsgj
+@uptime	91194
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee	Indlh	i	und
+@uptime	91922
+e	keyboard-us	1	0	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	in	idstoeshste	icagtv	izkuhsgj
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee	Indlh	i	und
+@uptime	92225
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	the
+e	keyboard-us	0	32	1
+=	. 		0	0	1	1	1	10	0	1		0	1	-1	0	0	-1	0	0
+c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs	Gxebhit	Netet
+@uptime	92913
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+@uptime	93525
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	their	hello	don't
+@uptime	94260
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	their	te	tjcocfnls
+@uptime	94723
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+@uptime	95459
+e	keyboard-us	0	32	1
+=	te 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	iaefruwohi	sotufbeif	naïve	B	ob	pprb	oecheeecene
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	B	kob	in	ov	obvevsteua	i
+@uptime	96321
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	te	their	hello	don't
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	97219
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	don't	omimwxoqu	they're	dejoi	dont
+!menu	keyboard-us	1	*
+L	Menu	loeeoe	DICTIONARY	BLOCK	EVERYWHERE
+W	-
+@uptime	97270
+e	keyboard-us	6	0	1
+=	ttlsswh 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	in	ob
+@uptime	97833
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	in	I'll	ierp	ill	ieamfnia	icgnrrel
+e	keyboard-us	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	in	I'll	ierp	ill	ieamfnia	icgnrrel
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	I'll	ill	in	uk	i	Rio
+@uptime	98085
+e	keyboard-us	0	108	1
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ill	I'll	in	uk	will	tilo	i
+e	keyboard-us	0	32	1
+=	ill 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	a
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	don't
+@uptime	98816
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	Hood
+@uptime	99622
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+@uptime	100150
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	don't	omimwxoqu	they're	dejoi	dont
+e	keyboard-us	5	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	4	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	2	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	101031
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+@uptime	101807
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	102433
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+@uptime	102729
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	omimwxoqu	don't	they're	dejoi	dont
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	in
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	im	uk	impsftlt	i	m	id
+@uptime	103392
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	the
+@uptime	103999
+e	keyboard-us	6	4	1
+=			0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	the
+e	keyboard-us	6	1	1
+=	in 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	the
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	104890
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	in	kob	B	ov	obvevsteua	i
+@uptime	105633
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	their	hello	don't
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	their	tjcocfnls
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+@uptime	106428
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+@uptime	106600
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	107227
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	omimwxoqu	don't	they're	dejoi	in
+@uptime	108113
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	don't	dejoi	Dneom	desjefu	doo	dke
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+@uptime	108745
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	dont	eonunnrtebt	done	in	do
+@uptime	109108
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	in
+@uptime	109754
+e	keyboard-us	9	2	1
+=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	in
+@uptime	110111
+e	keyboard-us	6	0	1
+=	in 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	ob	the
+e	keyboard-us	6	2	1
+=	ob 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	their	hello	don't
+@uptime	110198
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	B	in	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	6	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	their	hello	ob	don't
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	their	tjcocfnls
+@uptime	111031
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu	the	they
+@uptime	111898
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	112126
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll
+@uptime	112497
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	113075
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	omimwxoqu	don't	dont	they're	dejoi
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	don't	dejoi	Dneom	desjefu	doo	dke
+e	keyboard-us	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	113367
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	don't	dejoi	Dneom	desjefu	doo	dke
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	dont	eonunnrtebt	done	in	do
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	in
+@uptime	113971
+e	keyboard-us	6	1	1
+=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	in
+@uptime	114246
+e	keyboard-us	0	103	0
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	0
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	0
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods	doo	vp
+@uptime	114522
+e	keyboard-us	0	100	0
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	0
+=	Hood 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	105	0
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+e	keyboard-us	0	108	0
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	I'll	ill	uk	i	Rio	id
+e	keyboard-us	0	108	0
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ill	I'll	will	uk	tilo	i	Rio
+@uptime	115427
+e	keyboard-us	0	32	0
+=	ill 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?counts
+Q	0	0	0
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	115568
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+@uptime	116174
+e	keyboard-us	0	32	1
+=	te 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	iaefruwohi	sotufbeif	naïve	ob	B	pprb	oecheeecene
+@uptime	116400
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	don't
+e	keyboard-us	7	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	117207
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+@uptime	117715
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	don't
+e	keyboard-us	0	104	1
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	Hood	heawkagea	had	hznletq	hihp	hsffsp
+@uptime	118562
+e	keyboard-us	0	101	1
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hello	hell	hetufrpmoe	uue	her
+e	keyboard-us	0	108	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hello	hell	she'll	he'll	uk	hdlbeogrdu
+e	keyboard-us	0	108	1
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	hello	she'll	he'll	we'll	le'l	shell
+@uptime	119373
+e	keyboard-us	0	111	1
+=		hello	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell	help	held
+e	keyboard-us	0	32	1
+=	hello 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	ob	don't	I'll	teh
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+@uptime	119787
+e	keyboard-us	0	32	1
+=	te 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	iaefruwohi	sotufbeif	naïve	B	ob	pprb	a
+e	keyboard-us	2	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	120576
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+@uptime	121266
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	6	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	te	hello	ob	don't
+e	keyboard-us	5	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	4	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	4	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	122009
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	I'll	ill	uk	i	Rio	id
+@uptime	122762
+e	keyboard-us	0	108	1
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ill	I'll	will	uk	tilo	i	Rio
+e	keyboard-us	0	32	1
+=	ill 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	a
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+@uptime	123296
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	don't	hello
+@uptime	124169
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	124384
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	Hood
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+@uptime	125186
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	125389
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	don't	they're	dejoi
+!undo	keyboard-us
+L	Unavailable
+@uptime	126168
+e	keyboard-us	6	0	1
+=	ttlsswh 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	ob	in	ill
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	their	they're	the	te	ttlsswh	tyrsyane
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	their	they're	the	thmoatgknz	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	their	they're	te	they	tgeea	tgeirrdu
+@uptime	126318
+e	keyboard-us	0	121	1
+=		they	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they	they're	the	te	hwt	tbd	rbeh
+@uptime	126485
+e	keyboard-us	0	39	1
+=		they'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they'	they're	the	they	te	hwt	tbd
+@uptime	126934
+e	keyboard-us	0	114	1
+=		they'r	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	they'r	they're	their	the	they	her	ter
+e	keyboard-us	0	101	1
+=		they're	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	they	there	here
+e	keyboard-us	0	32	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+@uptime	127590
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	tztofti	they're	tyrsyane	te	tseesngtld'h	their
+e	keyboard-us	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	tztofti	they're	tyrsyane	te	tseesngtld'h	their
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	the	thmoatgknz	fu	they
+@uptime	128499
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	te	they	tgeea	tgeirrdu
+@uptime	128807
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	the	tgeirrdu	te	tji	they
+@uptime	128857
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	ter	the	rueod	her	theeu
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll
+?offers	keyboard-us	3
+Q	FORGET,BLOCK
+@uptime	129258
+e	keyboard-us	6	0	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	don't	they're	dejoi
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	don't	hello
+@uptime	129409
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	129600
+e	keyboard-us	0	32	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	130461
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	in	idstoeshste	icagtv	izkuhsgj
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	im	uk	impsftlt	i	m	id
+@uptime	130830
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	ob	the
+@uptime	131020
+e	keyboard-us	1	0	1
+=		im	0	0	1	1	0	10	0	1		0	3	-1	0	0	-1	0	0
+c	im	in	uk	impsftlt	i	m	id
+@uptime	131861
+e	keyboard-us	1	0	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	in	idstoeshste	icagtv	izkuhsgj
+e	keyboard-us	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	132712
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	18	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	don't	dodvaqe	done	d	mdo
+@uptime	132970
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	dont	eonunnrtebt	done	do	doo
+@uptime	133716
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+@uptime	134619
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	121	1
+=		they	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they	they're	the	te	hwt	tbd	rbeh
+e	keyboard-us	0	39	1
+=		they'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they'	they're	they	the	te	hwt	tbd
+e	keyboard-us	0	114	1
+=		they'r	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	they'r	they're	their	they	the	her	ter
+@uptime	134807
+e	keyboard-us	0	101	1
+=		they're	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	they	there	here
+e	keyboard-us	0	32	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+@uptime	134956
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	tztofti	their	they're	tyrsyane	te	tseesngtld'h
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	ter	Tevanczen	teiooabth	re	e	teeeersgsa
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	their	they're	te	the	tshjau	ter
+e	keyboard-us	1	0	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	ter	Tevanczen	teiooabth	re	e	teeeersgsa
+@uptime	135822
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	their	they're	te	the	tshjau	ter
+@uptime	136621
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	uk	the	ob
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	137411
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	im	uk	impsftlt	in	i	m	id
+@uptime	138324
+e	keyboard-us	0	32	1
+=	im 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	97	0
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+e	keyboard-us	0	32	0
+=	a 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	104	0
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	heawkagea	had	hznletq	hihp	Hood	hsffsp
+e	keyboard-us	0	101	0
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hetufrpmoe	hello	uue	her
+@uptime	138672
+e	keyboard-us	0	108	0
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	she'll	he'll	uk	hdlbeogrdu
+@uptime	138893
+e	keyboard-us	0	108	0
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	hello	she'll	he'll	we'll	le'l	shell
+@uptime	139041
+e	keyboard-us	0	111	0
+=		hello	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell	help	held
+e	keyboard-us	0	32	0
+=	hello 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	0
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	101	0
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+e	keyboard-us	0	32	0
+=	te 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@at	1765086400000
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+@uptime	139218
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	139767
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	140380
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	omimwxoqu	dont	don't	they're	dejoi
+@uptime	141203
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	in	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	im	in	uk	impsftlt	i	m	id
+e	keyboard-us	0	32	1
+=	im 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	141265
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	in	kob	B	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	6	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	their	hello	ob	don't
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	their	tjcocfnls
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu	they	the
+@uptime	142071
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	te	the	tji	they
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+@uptime	142797
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll
+@uptime	143569
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+@uptime	144300
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	144937
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	omimwxoqu	dont	don't	they're	dejoi
+@uptime	145299
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	don't	dejoi	Dneom	desjefu	doo	dke
+@uptime	145934
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+@uptime	146116
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	in	do
+e	keyboard-us	1	0	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+@uptime	146843
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	in	do
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+@uptime	147366
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	in
+e	keyboard-us	5	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	3	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	147660
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	147715
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+@uptime	147766
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll
+@uptime	148053
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+@uptime	148377
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+@uptime	148764
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	149052
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	don't	they're	dejoi
+@uptime	149257
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	in	icgnrrel	idstoeshste	icagtv	izkuhsgj
+@uptime	149457
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	im	in	uk	impsftlt	i	m	id
+@uptime	149741
+e	keyboard-us	0	32	1
+=	im 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	ob
+!pin	keyboard-us	4	不
+L	Unavailable
+e	keyboard-us	6	0	1
+=	ob 		0	0	0	1	1	6	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	te	hello	ob	don't
+@at	1765090000000
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	150456
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	B	ov	obvevsteua	i	in
+@uptime	150950
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	6	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	te	hello	ob	don't
+@uptime	151293
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	their	te	tjcocfnls
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu	they	the
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	te	the	tji	they
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	her	the	ter	theeu
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+@uptime	151493
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	they're	don't	dejoi
+@uptime	152124
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	don't	dejoi	Dneom	desjefu	doo	dke
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+@uptime	152471
+e	keyboard-us	1	0	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	don't	dejoi	Dneom	desjefu	doo	dke
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+@uptime	152804
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	in	do
+@uptime	153030
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	in
+?offers	keyboard-us	3
+Q	
+!unpin	keyboard-us	1	*
+L	Unavailable
+e	keyboard-us	6	0	1
+=	in 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	ob	the
+@uptime	153727
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	the	thmoatgknz	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	the	tgeirrdu	te	tji	they
+@uptime	154174
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	the	rueod	her	ter	theeu
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	155048
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	they're	dejoi	don't
+@uptime	155352
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	in	icgnrrel	idstoeshste	icagtv	izkuhsgj
+@uptime	156245
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	im	in	uk	impsftlt	i	m	id
+e	keyboard-us	1	0	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	in	icgnrrel	idstoeshste	icagtv	izkuhsgj
+@uptime	156922
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	im	in	uk	impsftlt	i	m	id
+e	keyboard-us	0	32	1
+=	im 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	ob
+e	keyboard-us	5	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	157807
+e	keyboard-us	4	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	158374
+e	keyboard-us	6	4	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	6	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	te	hello	ob	don't
+@uptime	159235
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	their	tseesngtld'h	te	tjcocfnls
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu	they	the
+@uptime	159655
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	159675
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	te	the	tji	they
+@uptime	160281
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	her	the	ter	theeu
+@uptime	160911
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+@uptime	161657
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	im	dejoi	they're
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	don't	Dneom	desjefu	doo	dke
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	in	do
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	in
+@uptime	161846
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	162106
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	162506
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	162641
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+@uptime	162713
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	163525
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+@uptime	164363
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll
+@uptime	164531
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+@uptime	165110
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	im	dejoi	they're
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	don't	Dneom	desjefu	doo	dke
+@uptime	165911
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+@uptime	166189
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	do	in
+@uptime	166607
+e	keyboard-us	1	0	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	do	in
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	in
+e	keyboard-us	6	5	1
+=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	in
+@uptime	167342
+e	keyboard-us	6	1	1
+=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	in
+@uptime	167964
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	168041
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te	tshjau	the	they
+@uptime	168385
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	uk	the	ob	im
+@uptime	168659
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	B	in	ov	obvevsteua	i
+@uptime	169295
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	6	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	te	hello	ob	don't
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	169541
+e	keyboard-us	0	32	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+!block	keyboard-us	4	*
+L	Unavailable
+@uptime	169580
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	don't	done	d	mdo
+@uptime	170366
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	don't	eonunnrtebt	done	dont	do	doo
+@uptime	171052
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+@uptime	171451
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	in	teh
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	172168
+e	keyboard-us	0	121	1
+=		they	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they	they're	the	te	hwt	tbd	rbeh
+@uptime	172878
+e	keyboard-us	0	39	1
+=		they'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they'	they're	they	the	te	hwt	tbd
+@uptime	173379
+e	keyboard-us	0	114	1
+=		they'r	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	they'r	they're	their	they	the	her	ter
+e	keyboard-us	0	101	1
+=		they're	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	they	there	here
+@uptime	173889
+e	keyboard-us	0	32	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	tztofti	their	they're	tyrsyane	tseesngtld'h	te
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	ter	Tevanczen	teiooabth	re	e	teeeersgsa
+@uptime	174515
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	their	they're	te	the	tshjau	ter
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	uk	the	ob	im
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	174544
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	im	uk	impsftlt	in	i	m	id
+e	keyboard-us	0	32	1
+=	im 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	ob
+@uptime	174896
+e	keyboard-us	0	65292	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	174925
+e	keyboard-us	0	32	1
+=	the 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	175026
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te	tshjau	the	they
+@uptime	175338
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	uk	the	ob	im
+@uptime	175463
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	175678
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	I'll	uk	ill	i	Rio	id
+@uptime	176135
+e	keyboard-us	0	108	1
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ill	I'll	will	uk	tilo	i	Rio
+e	keyboard-us	0	32	1
+=	ill 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	a
+@uptime	176739
+e	keyboard-us	0	32	1
+=	. 		0	0	1	1	1	10	0	1		0	1	-1	0	0	-1	0	0
+c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs	Gxebhit	Netet
+@uptime	177458
+e	keyboard-us	0	104	1
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	hhuldefmtntd	heawkagea	Hood	had	hznletq	hsffsp
+@uptime	177635
+e	keyboard-us	0	101	1
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hello	hetufrpmoe	uue	her
+e	keyboard-us	0	108	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	she'll	he'll	uk	hdlbeogrdu
+@uptime	178013
+e	keyboard-us	0	108	1
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	hello	she'll	he'll	we'll	le'l	shell
+@uptime	178219
+e	keyboard-us	0	111	1
+=		hello	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell	help	held
+e	keyboard-us	0	32	1
+=	hello 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	te	ob	don't	I'll	teh
+@uptime	178397
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	te	tseesngtld'h	tjcocfnls	tilo
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	te	they	tgeea	tgeirrdu
+@uptime	178474
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+@uptime	179209
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	I'll	icagtv	izkuhsgj
+@uptime	180044
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	I'll	ill	uk	i	Rio	id
+@uptime	180147
+e	keyboard-us	0	108	1
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ill	I'll	will	uk	tilo	i	Rio
+e	keyboard-us	0	32	1
+=	ill 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	a
+@uptime	180263
+e	keyboard-us	5	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	4	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	2	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	180297
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	180941
+e	keyboard-us	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	7	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	te	hello	ob	don't	dont
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	their	te	tjcocfnls
+@uptime	181811
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu	they	the
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	182435
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	te	the	tji	they
+@uptime	183204
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	her	the	ter	theeu
+@uptime	183695
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll	ill
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	im	dejoi	they're
+@uptime	184340
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	don't	Dneom	desjefu	doo	dke
+@uptime	184537
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	do	in
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+@uptime	185038
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	teh
+@uptime	185854
+e	keyboard-us	2	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	185973
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	im	uk	in	impsftlt	i	m	id
+@uptime	186701
+e	keyboard-us	0	32	1
+=	im 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	ob
+?counts
+Q	0	0	0
+@uptime	187133
+e	keyboard-us	6	1	1
+=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	ob
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	188005
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+@uptime	188396
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	7	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	te	hello	ob	don't	dont
+@uptime	188993
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	their	tseesngtld'h	te	tjcocfnls
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu	they	the
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	te	the	tji	they
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	her	the	ter	theeu
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll	ill
+@uptime	189711
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+@uptime	189843
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	im	dejoi	they're
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	don't	Dneom	desjefu	doo	dke
+@uptime	189917
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+@uptime	190551
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	do	in
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+@uptime	191131
+e	keyboard-us	1	0	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	do	in
+@uptime	191173
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	teh
+!overview
+L	Overview	0	0	0	0	0	1	0
+@uptime	191993
+e	keyboard-us	6	0	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+e	keyboard-us	0	116	0
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	101	0
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+e	keyboard-us	1	0	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	101	0
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+e	keyboard-us	0	104	0
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te	tshjau	the	they
+@uptime	192069
+e	keyboard-us	0	32	0
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	104	0
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	heawkagea	had	hznletq	hihp	Hood	hsffsp
+e	keyboard-us	0	101	0
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hetufrpmoe	hello	uue	her
+e	keyboard-us	0	108	0
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	she'll	he'll	uk	hdlbeogrdu
+e	keyboard-us	0	108	0
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	hello	she'll	he'll	we'll	le'l	shell
+e	keyboard-us	0	111	0
+=		hello	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell	help	held
+e	keyboard-us	0	32	0
+=	hello 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	192416
+e	keyboard-us	0	116	0
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	101	0
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+@uptime	192850
+e	keyboard-us	0	32	0
+=	te 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	49	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@at	1765093600000
+@uptime	193336
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	193560
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+e	keyboard-us	0	32	1
+=	te 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	193847
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+@uptime	194023
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	don't	im	hello
+e	keyboard-us	6	0	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	im	dejoi	they're
+@uptime	194351
+e	keyboard-us	6	0	1
+=	ttlsswh 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	ob	in	they're	ill
+@uptime	194854
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	don't	dejoi	Dneom	desjefu	doo	dke
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+@uptime	195456
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	in	eonunnrtebt	done	do
+@uptime	195899
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+@uptime	196447
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	teh
+@uptime	197182
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	in	idstoeshste	icagtv	izkuhsgj
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee	Indlh	i	und
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	their	ob	the
+@uptime	197758
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	in	idstoeshste	icagtv	izkuhsgj
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee	Indlh	i	und
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	their	ob	the
+e	keyboard-us	6	0	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gtived	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia
+@uptime	198175
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	yo	vp	goods
+@uptime	198799
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	yo	goods	doo
+@uptime	199184
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	yo
+@uptime	199372
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	im	dejoi	they're
+@uptime	200114
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	in	icgnrrel	idstoeshste	icagtv	izkuhsgj
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	I'll	ill	uk	i	in	Rio
+e	keyboard-us	0	108	1
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ill	I'll	will	uk	tilo	i	in
+e	keyboard-us	0	32	1
+=	ill 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	a
+?offers	keyboard-us	1
+Q	
+e	keyboard-us	14	1	1
+=			0	0	0	0	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	a
+!pin	keyboard-us	3	不
+L	Unavailable
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	their	tyrsyane	te	tseesngtld'h	tjcocfnls
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	the	e	teeeersgsa
+@uptime	200207
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	the	te	tshjau	they
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	uk	the	ob	im	ill
+@uptime	201012
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	201377
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	B	ov	obvevsteua	in	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	7	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	te	hello	ob	don't	dont
+e	keyboard-us	6	0	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	im	dejoi	they're
+@uptime	202046
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	ttlsswh	they're	tyrsyane	tseesngtld'h	te	tjcocfnls
+@uptime	202873
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te	tshjau	the	they
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	uk	ob	the	im	ill
+@uptime	202933
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	203203
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	B	ov	obvevsteua	in	i
+@uptime	203899
+e	keyboard-us	0	32	1
+=	ob 		0	0	0	1	1	7	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	te	hello	ob	don't	dont
+!pin	keyboard-us	4	*
+L	Unavailable
+@uptime	204206
+e	keyboard-us	6	0	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	im	dejoi	they're
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	don't	im	hello
+e	keyboard-us	0	104	1
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	Hood	hello	heawkagea	had	hznletq	hihp
+e	keyboard-us	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	204283
+e	keyboard-us	0	104	1
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	Hood	hello	heawkagea	had	hznletq	hihp
+e	keyboard-us	0	101	1
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	hello	heawkagea	hell	hetufrpmoe	uue	her
+e	keyboard-us	0	108	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hello	hell	she'll	he'll	uk	hdlbeogrdu
+e	keyboard-us	0	108	1
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	hello	she'll	he'll	we'll	le'l	shell
+@uptime	204988
+e	keyboard-us	0	111	1
+=		hello	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell	help	held
+@uptime	205528
+e	keyboard-us	0	32	1
+=	hello 		0	0	0	1	1	6	0	1		0	0	-1	0	0	-1	0	0
+c	te	their	ob	I'll	don't	teh
+@uptime	206437
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	te	tseesngtld'h	tjcocfnls	their
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+@uptime	207195
+e	keyboard-us	0	32	1
+=	te 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	iaefruwohi	sotufbeif	naïve	B	ob	pprb	a
+e	keyboard-us	6	0	1
+=	iaefruwohi 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	18	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	in	icgnrrel	idstoeshste	ill	icagtv
+@uptime	207509
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	ill	I'll	uk	i	in	Rio
+e	keyboard-us	0	108	1
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ill	I'll	will	uk	tilo	i	in
+@uptime	208004
+e	keyboard-us	0	32	1
+=	ill 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	a	teh
+@uptime	208884
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	hello	their	don't	im
+@uptime	209556
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	209735
+e	keyboard-us	0	32	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	209818
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	Hood
+@uptime	210168
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	im	dejoi	they're
+e	keyboard-us	6	0	1
+=	ttlsswh 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	ob	in	they're	dont	ill
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	don't	dejoi	Dneom	desjefu	doo	dke
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+@uptime	210874
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	in	eonunnrtebt	done	do
+@uptime	211612
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+@uptime	211877
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	teh
+@uptime	212414
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	212722
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	121	1
+=		they	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they	they're	the	te	hwt	tbd	rbeh
+@uptime	212987
+e	keyboard-us	0	39	1
+=		they'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they'	they're	they	the	te	hwt	tbd
+@uptime	213221
+e	keyboard-us	0	114	1
+=		they'r	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	they'r	they're	their	they	the	her	ter
+e	keyboard-us	0	101	1
+=		they're	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	they	there	here
+e	keyboard-us	0	32	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+@uptime	213590
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	tztofti	their	they're	tyrsyane	tseesngtld'h	te
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	ter	Tevanczen	teiooabth	re	e	teeeersgsa
+@uptime	213920
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	their	they're	te	the	tshjau	ter
+@uptime	214142
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	uk	ob	the	im	ill
+@uptime	214716
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+@uptime	215613
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	im	uk	impsftlt	i	in	m	id
+e	keyboard-us	0	32	1
+=	im 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	ob
+e	keyboard-us	6	0	1
+=	ob 		0	0	0	1	1	7	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	te	hello	ob	don't	dont
+@uptime	216479
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	im	uk	impsftlt	i	in	m	id
+e	keyboard-us	0	32	1
+=	im 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	ob
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+@uptime	217223
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	hello	their	don't	im
+!overview
+L	Overview	0	0	0	0	0	1	0
+e	keyboard-us	6	0	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	dejoi	im	they're
+@uptime	218037
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	ttlsswh	they're	tyrsyane	tseesngtld'h	te	tjcocfnls
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te	tshjau	the	they
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	uk	ob	im	the	ill
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	the	their	thmoatgknz	fu	they
+@uptime	218396
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	219007
+e	keyboard-us	0	121	1
+=		they	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they	they're	the	te	hwt	tbd	rbeh
+e	keyboard-us	0	39	1
+=		they'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they'	they're	they	the	te	hwt	tbd
+e	keyboard-us	0	114	1
+=		they'r	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	they'r	they're	their	they	the	her	ter
+e	keyboard-us	0	101	1
+=		they're	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	they	there	here
+@uptime	219759
+e	keyboard-us	0	32	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+e	keyboard-us	0	104	1
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	Hood	heawkagea	had	hznletq	hihp	hsffsp
+e	keyboard-us	0	101	1
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hello	hetufrpmoe	uue	her
+e	keyboard-us	0	108	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	she'll	he'll	uk	hdlbeogrdu
+e	keyboard-us	0	108	1
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	hello	she'll	he'll	we'll	le'l	shell
+@uptime	220404
+e	keyboard-us	0	111	1
+=		hello	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell	help	held
+@uptime	220758
+e	keyboard-us	0	32	1
+=	hello 		0	0	0	1	1	6	0	1		0	0	-1	0	0	-1	0	0
+c	te	their	ob	I'll	teh	don't
+@uptime	221439
+e	keyboard-us	6	0	1
+=	te 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	iaefruwohi	sotufbeif	naïve	B	ob	pprb	a
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	iaefruwohi	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj
+@uptime	221642
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	I'll	ill	uk	i	Rio	id
+e	keyboard-us	0	108	1
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ill	I'll	will	uk	tilo	i	Rio
+@uptime	221764
+e	keyboard-us	0	32	1
+=	ill 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	a	teh
+@uptime	222633
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+@uptime	223022
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	hello	their	don't	im
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	223923
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	Hood
+@uptime	224421
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	dejoi	im	they're
+?cand	keyboard-us	2	4
+Q	dont		
+Q	omimwxoqu		
+Q	dejoi		
+Q	im		
+@uptime	224756
+e	keyboard-us	12	3	1
+=			0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	dejoi	im	they're
+e	keyboard-us	6	0	1
+=	ttlsswh 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	dont	ob	they're	in	ill
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	their	te	ttlsswh	the	tyrsyane
+@uptime	225157
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	the	teiooabth	re	e	teeeersgsa
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	the	te	tshjau	they
+@uptime	225962
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	6	0	1		0	0	-1	0	0	-1	0	0
+c	they're	uk	ob	im	the	ill
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	226619
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	the	their	thmoatgknz	fu	they
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	121	1
+=		they	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they	they're	the	te	hwt	tbd	rbeh
+e	keyboard-us	0	39	1
+=		they'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they'	they're	they	the	te	hwt	tbd
+e	keyboard-us	0	114	1
+=		they'r	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	they'r	they're	their	they	the	her	ter
+e	keyboard-us	0	101	1
+=		they're	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	they	there	here
+@uptime	226801
+e	keyboard-us	1	0	1
+=		they'r	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	they'r	they're	their	they	the	her	ter
+@uptime	227312
+e	keyboard-us	0	101	1
+=		they're	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	they	there	here
+e	keyboard-us	0	32	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+@uptime	227403
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dreee	dejoi	Dneom	desjefu	doo	dke
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	don't	dodvaqe	done	d	mdo
+@uptime	228265
+e	keyboard-us	1	0	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dreee	dejoi	Dneom	desjefu	doo	dke
+@uptime	228517
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	don't	dodvaqe	done	d	mdo
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	do	doo
+@uptime	229413
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	teh
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	don't	done	d	mdo
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	do	in
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	dont	teh
+e	keyboard-us	2	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	230263
+e	keyboard-us	18	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+@uptime	230487
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te	tshjau	the	they
+@uptime	230514
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	1	6	0	1		0	0	-1	0	0	-1	0	0
+c	they're	uk	ob	im	the	ill
+@uptime	231052
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	231792
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	B	ov	obvevsteua	i	in
+e	keyboard-us	0	32	1
+=	ob 		0	0	1	1	1	8	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	te	hello	ob	don't	dont
+?words	ADDED
+e	keyboard-us	6	0	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	dejoi	im	they're
+@uptime	232540
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	omimwxoqu	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n
+@uptime	232919
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	in	kob	B	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	1	1	1	8	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	te	hello	ob	don't	dont
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	their	te	tjcocfnls
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+@uptime	233136
+e	keyboard-us	0	32	1
+=	te 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	iaefruwohi	sotufbeif	naïve	B	pprb	ob	a
+@uptime	233262
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	B	kob	in	ov	obvevsteua	i
+@uptime	233881
+e	keyboard-us	0	32	1
+=	ob 		0	0	1	1	1	8	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	their	te	hello	ob	don't	dont
+@uptime	234740
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+@uptime	235330
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods	doo	vp
+@uptime	235576
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	235823
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	dejoi	im	they're
+e	keyboard-us	5	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	236349
+e	keyboard-us	4	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	236984
+e	keyboard-us	6	3	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	237562
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+@uptime	238270
+e	keyboard-us	0	32	1
+=	ob 		0	0	1	1	1	8	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	their	hello	ob	don't	dont
+@uptime	238373
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	their	tjcocfnls
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+e	keyboard-us	0	32	1
+=	te 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	iaefruwohi	sotufbeif	naïve	B	ob	pprb	a
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	238963
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	B	kob	in	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	1	1	1	8	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	their	hello	ob	don't	dont
+@uptime	238989
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	239837
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	dejoi	im	they're
+e	keyboard-us	6	0	1
+=	ttlsswh 		0	0	0	1	1	6	0	1		0	0	-1	0	0	-1	0	0
+c	dont	ob	they're	in	teh	ill
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	their	te	ttlsswh	the	tyrsyane
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	the	re	e	teeeersgsa
+@uptime	240218
+e	keyboard-us	0	32	1
+=	te 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	iaefruwohi	sotufbeif	naïve	B	ob	pprb	oecheeecene
+@uptime	240943
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	hello	their	don't	im
+?cand	keyboard-us	0	6
+Q	Hood		
+Q	hello		
+Q	their		
+Q	don't		
+Q	im		
+@uptime	241587
+e	keyboard-us	0	49	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	242186
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj	iwfjsxh
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee	Indlh	i	und
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	242427
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+@uptime	242725
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	32	1
+=	the 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	their	in	teh	hello
+e	keyboard-us	5	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	243337
+e	keyboard-us	6	3	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	244057
+e	keyboard-us	18	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	244477
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+@uptime	244862
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	don't	done	d	mdo
+@uptime	245578
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	do	doo
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+@uptime	246358
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	dont	teh
+@uptime	246632
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	in	idstoeshste	icagtv	izkuhsgj
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee	Indlh	i	und
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	their	ob	the
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	in	idstoeshste	icagtv	izkuhsgj
+@uptime	247495
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee	Indlh	i	und
+@uptime	247786
+e	keyboard-us	0	32	1
+=	in 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	their	ob	the
+!list	NO_PREDICT
+L	Listed	0
+@uptime	248459
+e	keyboard-us	6	0	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+e	keyboard-us	6	0	1
+=	gtived 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	their	ill
+@uptime	248854
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	248915
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+@uptime	248957
+e	keyboard-us	0	32	1
+=	ob 		0	0	1	1	1	8	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	their	hello	ob	don't	dont
+@uptime	249783
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	their	tjcocfnls
+e	keyboard-us	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	their	tjcocfnls
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu	they	thatngp
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	te	the	tji	they
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	her	the	ter	theeu
+@uptime	249898
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll	ill
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+@uptime	250588
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	250675
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	dejoi	im	they're
+@uptime	250908
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	don't	Dneom	desjefu	doo	dke
+@uptime	251783
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	don't	doo	dodvaqe	done	d	mdo
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	do	in
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	dont 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	dont	teh
+!menu	keyboard-us	2	*
+L	Menu	dont	DICTIONARY	DELETE,BLOCK	EVERYWHERE
+W	-
+@uptime	252315
+e	keyboard-us	6	0	1
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti	surecsemq	dreee
+!nopredict	keyboard-us	3	*
+L	Unavailable
+@uptime	253008
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	ozsm	onvsqoat	oksespoaebbf	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+@uptime	253201
+e	keyboard-us	0	32	1
+=	ob 		0	0	1	1	1	8	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	their	hello	ob	don't	dont
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	their	tjcocfnls
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+@uptime	253656
+e	keyboard-us	0	32	1
+=	te 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	iaefruwohi	sotufbeif	naïve	B	ob	pprb	a
+e	keyboard-us	0	111	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+@uptime	253800
+e	keyboard-us	0	98	1
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	B	kob	in	ov	obvevsteua	i
+e	keyboard-us	0	32	1
+=	ob 		0	0	1	1	1	8	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	their	hello	ob	don't	dont
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	254225
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+@uptime	254708
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	255060
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	dejoi	im	they're
+@uptime	255270
+e	keyboard-us	6	0	1
+=	ttlsswh 		0	0	0	1	1	7	0	1		0	0	-1	0	0	-1	0	0
+c	dont	ob	they're	in	teh	te	ill
+@context	keyboard-us	off	丝交乧亀	x	-
+Q	0
+@uptime	256017
+e	keyboard-us	0	116	0
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	104	0
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+e	keyboard-us	0	101	0
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+@uptime	256346
+e	keyboard-us	0	32	0
+=	the 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	257113
+e	keyboard-us	0	104	0
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	heawkagea	had	hznletq	hihp	Hood	hsffsp
+e	keyboard-us	0	101	0
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hetufrpmoe	hello	uue	her
+@uptime	257941
+e	keyboard-us	0	108	0
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	she'll	he'll	uk	hdlbeogrdu
+e	keyboard-us	0	108	0
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	hello	she'll	he'll	we'll	le'l	shell
+@uptime	258596
+e	keyboard-us	0	111	0
+=		hello	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell	help	held
+@uptime	258929
+e	keyboard-us	0	32	0
+=	hello 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	0
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	259788
+e	keyboard-us	0	101	0
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e	teeeersgsa	ter
+e	keyboard-us	0	104	0
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te	tshjau	the	they
+@uptime	259824
+e	keyboard-us	0	32	0
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	260312
+e	keyboard-us	0	111	0
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	0
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+e	keyboard-us	1	0	1
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	0
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+e	keyboard-us	0	32	0
+=	ob 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	3	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+@uptime	260876
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+@uptime	261156
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+@uptime	261727
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+@uptime	261956
+e	keyboard-us	0	32	1
+=	their 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	ob	I'll	ill
+@uptime	262111
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	262432
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	dejoi	im	they're
+@uptime	262853
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	in	ill	idstoeshste	icagtv
+e	keyboard-us	0	109	1
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	im	in	uk	impsftlt	i	m	id
+@uptime	263042
+e	keyboard-us	0	32	1
+=	im 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	ob	a
+!pin	keyboard-us	3	不
+L	Unavailable
+e	keyboard-us	6	0	1
+=	ob 		0	0	1	1	1	8	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	te	their	hello	ob	don't	dont
+@uptime	263695
+e	keyboard-us	6	1	1
+=	te 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	iaefruwohi	sotufbeif	naïve	B	ob	pprb	a
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	iaefruwohi	ieamfnia	icgnrrel	idstoeshste	icagtv	izkuhsgj
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	ill	I'll	uk	i	Rio	id
+@uptime	263759
+e	keyboard-us	0	108	1
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ill	I'll	will	uk	tilo	i	Rio
+@uptime	264664
+e	keyboard-us	0	32	1
+=	ill 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	a	teh
+@uptime	264722
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	hello	their	im	don't
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	265387
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	Hood
+@uptime	265952
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goo	gop	too	goods	doo	vp
+@uptime	266804
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	im	dejoi	they're
+?counts
+Q	0	0	0
+e	keyboard-us	5	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	3	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	267105
+e	keyboard-us	0	111	0
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x	ofensudu'n	onegenjxm
+e	keyboard-us	0	98	0
+=		ob	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ob	kob	in	B	ov	obvevsteua	i
+e	keyboard-us	0	32	0
+=	ob 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	267475
+e	keyboard-us	0	116	0
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	104	0
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the	fu	they
+e	keyboard-us	0	101	0
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	105	0
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the	te	tji	they
+@uptime	268361
+e	keyboard-us	0	114	0
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the	her	ter	theeu
+@uptime	268395
+e	keyboard-us	0	32	0
+=	their 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	268665
+e	keyboard-us	0	103	0
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	0
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	0
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods	doo	vp
+e	keyboard-us	0	100	0
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	269492
+e	keyboard-us	0	32	0
+=	Hood 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	270093
+e	keyboard-us	0	100	0
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+e	keyboard-us	0	111	0
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	don't	done	d	mdo
+@uptime	270360
+e	keyboard-us	0	110	0
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt	done	do	doo
+@uptime	271070
+e	keyboard-us	0	116	0
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy	soft	do
+@uptime	271453
+e	keyboard-us	0	32	0
+=	dont 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?cand	keyboard-us	0	3
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	271554
+e	keyboard-us	0	104	1
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	heawkagea	had	hznletq	hihp	Hood	hsffsp
+@uptime	272270
+e	keyboard-us	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	104	1
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	heawkagea	had	hznletq	hihp	Hood	hsffsp
+e	keyboard-us	0	101	1
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hetufrpmoe	hello	uue	her
+e	keyboard-us	0	108	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	she'll	he'll	uk	hdlbeogrdu
+@uptime	272497
+e	keyboard-us	0	108	1
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	hello	she'll	he'll	we'll	le'l	shell
+e	keyboard-us	0	111	1
+=		hello	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell	help	held
+@uptime	272936
+e	keyboard-us	0	32	1
+=	hello 		0	0	0	1	1	6	0	1		0	0	-1	0	0	-1	0	0
+c	te	their	ob	I'll	teh	don't
+@uptime	273290
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+@uptime	273629
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+@uptime	274390
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	dont	omimwxoqu	im	dejoi	they're
+@uptime	274418
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	in	ill	idstoeshste	icagtv
+e	keyboard-us	0	108	1
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	ill	I'll	uk	i	in	Rio
+@uptime	274826
+e	keyboard-us	0	108	1
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ill	I'll	will	uk	tilo	i	in
+e	keyboard-us	0	32	1
+=	ill 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	a	teh
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne	aiarex	az	apzw's
+@uptime	275552
+e	keyboard-us	0	32	1
+=	a 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	hello	their	im	don't
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	276404
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	276824
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+!overview
+L	Overview	0	0	0	0	0	1	0
+@uptime	277457
+e	engine-pinyin	0	104	1
+=		h	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	义	之	乇	与	么	乊
+e	engine-pinyin	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	104	1
+=		h	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	义	之	乇	与	么	乊
+@uptime	278210
+e	engine-pinyin	0	101	1
+=		he	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	之
+e	engine-pinyin	0	111	1
+=		he o	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	之乵	之乸	之乷	之乹	之乶	之
+?counts
+Q	0	0	0
+@uptime	278716
+e	engine-pinyin	11	2	1
+=		he o	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	之乷	之乵	之乸	之乹	之乶	之
+e	engine-pinyin	6	0	1
+=	之乷		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	279249
+e	engine-pinyin	0	104	1
+=		h	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	义	之	乇	与	么	乊
+@uptime	279630
+e	engine-pinyin	0	101	1
+=		he	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	之
+@uptime	280099
+e	engine-pinyin	0	111	1
+=		he o	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	之乷	之乵	之乸	之乹	之乶	之
+?words	LEARNED
+@uptime	280189
+e	engine-pinyin	6	0	1
+=	之乷		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+!nopredict	engine-pinyin	1	*
+L	Unavailable
+@uptime	280433
+e	engine-pinyin	0	98	1
+=		b	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	世	丒	丘	丗	专	丙	丕
+e	engine-pinyin	0	117	1
+=		bu	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	丙	丗	丘
+@uptime	280698
+e	engine-pinyin	0	121	1
+=		bu y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	丙丑	丗丑	丙亽	丗亽	丙人	丙	丗
+e	engine-pinyin	0	111	1
+=		bu yo	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	丙亽	丗亽	丙丆	丘亽	丗丆	丙	丗
+@uptime	280783
+e	engine-pinyin	0	117	1
+=		bu you	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	丙亽	丗亽	丙丆	丘亽	丗丆	丙	丗
+e	engine-pinyin	3	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	281407
+e	engine-pinyin	0	108	1
+=		l	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	世	丒	乛	习	乞	九	乡
+@uptime	282225
+e	engine-pinyin	0	101	1
+=		le	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	世	丒	乞	也
+@uptime	282868
+e	engine-pinyin	0	120	1
+=		le x	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亸	世亶	世亳	丒亸	世亹	世	丒
+e	engine-pinyin	0	105	1
+=		le xi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亰	世亸	世亳	世亶	世亱	世	丒
+@uptime	282990
+e	engine-pinyin	0	97	1
+=		le xia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亸	世亶	世亳丄	丒亸	世亹	世	丒
+e	engine-pinyin	0	110	1
+=		le xian	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亶	丒亶	世亵	世亸	丒亵	世	丒
+e	engine-pinyin	0	103	1
+=		le xiang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亸	丒亸	世亹	丒亹	世亷	世	丒
+e	engine-pinyin	0	32	1
+=	世亸		0	0	0	1	0	0	0	0		0	0	-1	0	1	-1	0	0
+e	engine-pinyin	0	111	1
+=		o	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	乵	乷	乸	乹	乶	乺
+e	engine-pinyin	0	117	1
+=		ou	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	乸	乷	乹	乶	乺	乵
+@uptime	283778
+e	engine-pinyin	0	99	1
+=		ou c	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷东	乷丢	乸东	乷专	乷业	乵	乷
+e	engine-pinyin	0	104	1
+=		ou ch	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷东	乷东乊	乷丢	乸东	乷专	乵	乷
+e	engine-pinyin	0	97	1
+=		ou cha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业	乷丛	乸业	乸丛	乷东	乵	乷
+@uptime	284165
+e	engine-pinyin	0	110	1
+=		ou chan	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业	乷丛	乸业	乸丛	乷东	乵	乷
+@uptime	284812
+e	engine-pinyin	0	103	1
+=		ou chang	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业	乷丛	乸业	乸丛	乷东	乵	乷
+e	engine-pinyin	0	106	1
+=		ou chang j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乓	乷业乑	乷丛乓	乸业乓	乷丛乑	乵	乷
+e	engine-pinyin	0	117	1
+=		ou chang ju	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗	乷丛乗	乸业乗	乷业乙	乸丛乗	乵	乷
+e	engine-pinyin	0	113	1
+=		ou chang ju q	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗乼	乷丛乗乼	乸业乗乼	乸丛乗乼	乷东乗乼	乵	乷
+e	engine-pinyin	0	117	1
+=		ou chang ju qu	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗乼	乷丛乗乼	乸业乗乼	乸丛乗乼	乷东乗乼	乵	乷
+!menu	engine-pinyin	1	*
+L	Menu	乷丛乗乼	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+W	DICTIONARY	0	qp	ouchangjuqu		0	0
+e	engine-pinyin	6	0	1
+=	乷业乗乼		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丛丄乇
+e	engine-pinyin	0	120	1
+=		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	亸	亶	亳	亹	亰	亷	亵
+e	engine-pinyin	0	105	1
+=		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	亰	亸	亳	亶	亱	亹	亵
+e	engine-pinyin	0	97	1
+=		xia	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	亸	亶	亳丄	亹	亵	亷	亴
+@uptime	285565
+e	engine-pinyin	0	110	1
+=		xian	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亶	亵	亸	亹	亴	亷	亰丌
+e	engine-pinyin	0	103	1
+=		xiang	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
+c	亸	亹	亷	亰丑	亶乂	亶	亰
+e	engine-pinyin	0	114	1
+=		xiang r	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
+c	亸乽	亸亁	亸乿	亹乽	亹亁	亸	亶
+@uptime	285688
+e	engine-pinyin	0	101	1
+=		xiang re	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
+c	亸乿	亸业	亸三	亸亁	亹乿	亸	亶
+e	engine-pinyin	1	0	1
+=		xiang r	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
+c	亸乽	亸亁	亸乿	亹乽	亹亁	亸	亶
+e	engine-pinyin	0	101	1
+=		xiang re	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
+c	亸乿	亸业	亸三	亸亁	亹乿	亸	亶
+e	engine-pinyin	0	110	1
+=		xiang ren	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
+c	亸业	亹业	亸乿	亸三	亸亁	亸	亶
+@uptime	286355
+e	engine-pinyin	0	98	1
+=		xiang ren b	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
+c	亸业世	亸业丒	亸业丘	亸乿世	亸乿丒	亸	亶
+e	engine-pinyin	0	97	1
+=		xiang ren ba	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
+c	亸业世	亸业丒	亸乿世	亸乿丒	亹业世	亸	亶
+@uptime	287194
+e	engine-pinyin	0	121	1
+=		xiang ren ba y	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
+c	亸业世丑	亸乿世丑	亸业世亽	亹业世丑	亸业丒丑	亸	亶
+e	engine-pinyin	0	111	1
+=		xiang ren ba yo	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
+c	亸业世亽	亸乿世亽	亹业世亽	亸业丒亽	亸业世丆	亸	亶
+e	engine-pinyin	0	117	1
+=		xiang ren ba you	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
+c	亸业世亽	亸乿世亽	亹业世亽	亸业丒亽	亸业世丆	亸	亶
+e	engine-pinyin	6	0	1
+=	亸业世亽		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	仄	乆久丅乎
+@uptime	287716
+e	engine-pinyin	0	98	1
+=		b	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	世	丒	丘	丗	专	丙	丕
+e	engine-pinyin	0	117	1
+=		bu	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	丙	丗	丘
+e	engine-pinyin	0	121	1
+=		bu y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	丙丑	丗丑	丙亽	丗亽	丙人	丙	丗
+e	engine-pinyin	0	111	1
+=		bu yo	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	丙亽	丗亽	丙丆	丘亽	丗丆	丙	丗
+e	engine-pinyin	1	0	1
+=		bu y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	丙丑	丗丑	丙亽	丗亽	丙人	丙	丗
+@uptime	287812
+e	engine-pinyin	0	111	1
+=		bu yo	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	丙亽	丗亽	丙丆	丘亽	丗丆	丙	丗
+@uptime	288011
+e	engine-pinyin	0	117	1
+=		bu you	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	丙亽	丗亽	丘亽	丙丆	丗丆	丙	丗
+?words	ADDED
+@uptime	288767
+e	engine-pinyin	6	4	1
+=	丗丆		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	亂
+@uptime	289579
+e	engine-pinyin	6	2	1
+=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	亂
+@uptime	290380
+e	engine-pinyin	0	111	1
+=		o	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	乵	乷	乸	乹	乶	乺
+@uptime	290692
+e	engine-pinyin	0	117	1
+=		ou	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	乸	乷	乹	乶	乺	乵
+e	engine-pinyin	0	99	1
+=		ou c	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷东	乸东	乷丢	乷专	乸丢	乵	乷
+@uptime	291453
+e	engine-pinyin	0	104	1
+=		ou ch	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷东	乸东	乷东乊	乷丢	乷专	乵	乷
+@uptime	292278
+e	engine-pinyin	0	97	1
+=		ou cha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业	乸业	乷丛	乸丛	乷东	乵	乷
+e	engine-pinyin	0	110	1
+=		ou chan	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业	乸业	乷丛	乸丛	乷东	乵	乷
+e	engine-pinyin	0	103	1
+=		ou chang	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业	乸业	乹业	乶业	乺业	乵	乷
+@uptime	292683
+e	engine-pinyin	0	106	1
+=		ou chang j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乓	乷业乑	乸业乓	乷业乗	乸业乑	乵	乷
+e	engine-pinyin	0	117	1
+=		ou chang ju	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗	乸业乗	乹业乗	乶业乗	乺业乗	乵	乷
+e	engine-pinyin	0	113	1
+=		ou chang ju q	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗乼	乸业乗乼	乷业乗乻	乹业乗乼	乶业乗乼	乵	乷
+e	engine-pinyin	1	0	1
+=		ou chang ju	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗	乸业乗	乹业乗	乶业乗	乺业乗	乵	乷
+e	engine-pinyin	0	113	1
+=		ou chang ju q	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗乼	乸业乗乼	乷业乗乻	乹业乗乼	乶业乗乼	乵	乷
+@uptime	293438
+e	engine-pinyin	0	117	1
+=		ou chang ju qu	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗乼	乸业乗乼	乹业乗乼	乶业乗乼	乺业乗乼	乵	乷
+e	engine-pinyin	5	0	1
+=		ou chang ju qu	1	1	0	1	0	11	7	1		0	0	-1	0	0	-1	0	0
+c	乸	乹	乶	乺
+@uptime	294347
+e	engine-pinyin	6	1	1
+=	乸业乗乼		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丛丄乇
+@uptime	295237
+e	engine-pinyin	6	2	1
+=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丛丄乇
+@uptime	295288
+e	engine-pinyin	0	104	1
+=		h	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	义	之	乇	与	么	乊
+e	engine-pinyin	0	97	1
+=		ha	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+@uptime	295940
+e	engine-pinyin	0	111	1
+=		hao	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+e	engine-pinyin	0	100	1
+=		hao d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	义丯	义丰	义丵	义丶	义丬	义	乇
+e	engine-pinyin	0	97	1
+=		hao da	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	义丘	义严	义两	义丣	乇丘	义	乇
+@uptime	296734
+e	engine-pinyin	1	0	1
+=		hao d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	义丯	义丰	义丵	义丶	义丬	义	乇
+e	engine-pinyin	1	0	1
+=		hao	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+@uptime	297552
+e	engine-pinyin	1	0	1
+=		ha	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+@uptime	297982
+e	engine-pinyin	1	0	1
+=		h	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	义	之	乇	与	么	乊
+@uptime	298059
+e	engine-pinyin	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	298655
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	298958
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	104	1
+=		h	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	义	之	乇	与	么	乊
+e	engine-pinyin	0	97	1
+=		ha	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+@uptime	299383
+e	engine-pinyin	0	111	1
+=		hao	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+@uptime	299733
+e	engine-pinyin	0	100	1
+=		hao d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	义丯	义丰	义丵	义丶	义丬	义	乇
+e	engine-pinyin	0	97	1
+=		hao da	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	义丘	义严	义两	义丣	乇丘	义	乇
+e	engine-pinyin	6	0	1
+=	义丘		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	100	0
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+e	engine-pinyin	0	97	0
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+@uptime	300198
+e	engine-pinyin	0	109	0
+=		da m	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘下	丘乨	丘乧	丘乥	丘书	丘	严
+@uptime	300962
+e	engine-pinyin	0	101	0
+=		da me	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乨	丘乪	丘乩	两乨	丘乫	丘	严
+@uptime	301640
+e	engine-pinyin	0	110	0
+=		da men	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乨	丘乪	丘乩	两乨	丘乫	丘	严
+@uptime	302191
+e	engine-pinyin	0	98	0
+=		da men b	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乨世	丘乨丒	丘乨丘	丘乨丗	丘乨专	丘	严
+@uptime	302453
+e	engine-pinyin	0	97	0
+=		da men ba	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乨世	丘乨丒	丘乨专	丘乪世	两乨世	丘	严
+e	engine-pinyin	5	0	1
+=		da men ba	1	1	0	1	0	9	7	1		0	0	-1	0	0	-1	0	0
+c	两	丣
+@uptime	303363
+e	engine-pinyin	6	2	1
+=	丘乨专		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	丄乕	九	不
+e	engine-pinyin	6	0	1
+=	丄乕		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	亂	乔仅什
+@uptime	304162
+e	engine-pinyin	0	108	1
+=		l	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	世	丒	乛	习	乞	九	乡
+e	engine-pinyin	0	101	1
+=		le	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	世	丒	乞	也
+e	engine-pinyin	0	120	1
+=		le x	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亸	世亶	世亳	世亹	世亰	世	丒
+@uptime	304567
+e	engine-pinyin	0	105	1
+=		le xi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亰	世亸	世亳	世亶	世亱	世	丒
+@uptime	304968
+e	engine-pinyin	0	97	1
+=		le xia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亸	世亶	世亳丄	世亹	丒亸	世	丒
+e	engine-pinyin	0	110	1
+=		le xian	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亶	世亵	世亸	丒亶	世亹	世	丒
+@uptime	305412
+e	engine-pinyin	0	103	1
+=		le xiang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亸	世亹	丒亸	世亷	丒亹	世	丒
+e	engine-pinyin	6	0	1
+=	世亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	104	1
+=		h	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	义	之	乇	与	么	乊
+e	engine-pinyin	0	97	1
+=		ha	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+e	engine-pinyin	0	111	1
+=		hao	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+e	engine-pinyin	0	100	1
+=		hao d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	义丯	义丰	义丵	义丶	义丬	义	乇
+e	engine-pinyin	0	97	1
+=		hao da	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	义丘	乇丘	与丘	义严	义两	义	乇
+!menu	engine-pinyin	3	*
+L	Menu	义严	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+W	DICTIONARY	0	qp	haoda		0	0
+@uptime	305570
+e	engine-pinyin	6	0	1
+=	义丘		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@at	1765180000000
+@uptime	305746
+e	engine-pinyin	0	111	1
+=		o	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	乵	乷	乸	乹	乶	乺
+e	engine-pinyin	0	117	1
+=		ou	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	乸	乷	乹	乶	乺	乵
+@uptime	306220
+e	engine-pinyin	0	99	1
+=		ou c	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷东	乷丢	乸东	乷专	乷业	乷	乵
+@uptime	306266
+e	engine-pinyin	0	104	1
+=		ou ch	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷东	乷东乊	乷丢	乸东	乷专	乷	乵
+e	engine-pinyin	0	97	1
+=		ou cha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业	乷丛	乸业	乸丛	乷东	乷	乵
+e	engine-pinyin	0	110	1
+=		ou chan	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业	乷丛	乸业	乸丛	乷东	乷	乵
+e	engine-pinyin	0	103	1
+=		ou chang	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业	乸业	乹业	乷丛	乶业	乷	乵
+@uptime	306664
+e	engine-pinyin	0	106	1
+=		ou chang j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乓	乷业乑	乷业乗	乸业乓	乷业乎	乷	乵
+@uptime	307565
+e	engine-pinyin	0	117	1
+=		ou chang ju	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗	乸业乗	乹业乗	乶业乗	乺业乗	乷	乵
+e	engine-pinyin	0	113	1
+=		ou chang ju q	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗乼	乸业乗乼	乷业乗乻	乹业乗乼	乶业乗乼	乷	乵
+@uptime	307643
+e	engine-pinyin	0	117	1
+=		ou chang ju qu	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗乼	乸业乗乼	乹业乗乼	乶业乗乼	乺业乗乼	乷	乵
+@uptime	307854
+e	engine-pinyin	3	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	6	1	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	111	1
+=		o	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	乵	乷	乸	乹	乶	乺
+@uptime	308574
+e	engine-pinyin	0	117	1
+=		ou	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	乸	乷	乹	乶	乺	乵
+@uptime	308640
+e	engine-pinyin	0	99	1
+=		ou c	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷东	乸东	乷丢	乸丢	乷专	乵	乸
+e	engine-pinyin	0	104	1
+=		ou ch	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷东	乸东	乷东乊	乷丢	乸东乊	乵	乸
+@uptime	308976
+e	engine-pinyin	0	97	1
+=		ou cha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业	乸业	乷丛	乸丛	乺业	乵	乸
+@uptime	309779
+e	engine-pinyin	0	110	1
+=		ou chan	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业	乸业	乷丛	乸丛	乺业	乵	乸
+e	engine-pinyin	0	103	1
+=		ou chang	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业	乸业	乹业	乶业	乺业	乵	乸
+@uptime	309882
+e	engine-pinyin	0	106	1
+=		ou chang j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乓	乷业乑	乸业乓	乸业乑	乷业乗	乵	乸
+@uptime	310428
+e	engine-pinyin	0	117	1
+=		ou chang ju	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗	乸业乗	乹业乗	乶业乗	乺业乗	乵	乸
+@uptime	310659
+e	engine-pinyin	0	113	1
+=		ou chang ju q	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗乼	乸业乗乼	乹业乗乼	乶业乗乼	乷业乗乻	乵	乸
+e	engine-pinyin	0	117	1
+=		ou chang ju qu	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乷业乗乼	乸业乗乼	乹业乗乼	乶业乗乼	乺业乗乼	乵	乸
+e	engine-pinyin	3	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	311257
+e	engine-pinyin	0	97	1
+=		a	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
+c	丑	一	丅	下	丏	七	万
+!list	NO_PREDICT
+L	Listed	0
+e	engine-pinyin	6	0	1
+=	丑		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	丿乓亖	丑
+e	engine-pinyin	6	1	1
+=	丑		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	亞	丑	丿乓亖
+e	engine-pinyin	0	104	1
+=		h	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	义	之	乇	与	么	乊
+e	engine-pinyin	0	101	1
+=		he	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	之
+e	engine-pinyin	0	111	1
+=		he o	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	之乷	之乵	之乸	之乹	之乶	之
+?counts
+Q	0	3	0
+e	engine-pinyin	6	0	1
+=	之乷		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	311852
+e	engine-pinyin	0	108	1
+=		l	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	世	丒	乛	习	乞	九	乡
+e	engine-pinyin	0	101	1
+=		le	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	世	丒	乞	也
+@uptime	312549
+e	engine-pinyin	0	120	1
+=		le x	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亸	世亶	世亳	世亹	丒亸	世	丒
+@uptime	312658
+e	engine-pinyin	0	105	1
+=		le xi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亰	世亸	世亳	世亶	世亱	世	丒
+e	engine-pinyin	0	97	1
+=		le xia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亸	世亶	世亳丄	世亹	丒亸	世	丒
+e	engine-pinyin	0	110	1
+=		le xian	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亶	世亸	世亵	丒亶	丒亵	世	丒
+e	engine-pinyin	0	103	1
+=		le xiang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世亸	丒亸	世亹	丒亹	世亷	世	丒
+?cand	engine-pinyin	2	4
+Q	世亹		
+Q	丒亹		
+Q	世亷		
+Q	世		
+e	engine-pinyin	6	0	1
+=	世亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	98	1
+=		b	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	世	丒	丘	丗	专	丙	丕
+@uptime	313051
+e	engine-pinyin	0	117	1
+=		bu	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	丙	丗	丘
+@uptime	313180
+e	engine-pinyin	0	121	1
+=		bu y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	丘丑	丙丑	丘亽	丗丑	丘人	丘	丗
+@uptime	314045
+e	engine-pinyin	0	111	1
+=		bu yo	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	丘亽	丙亽	丗亽	丘丆	丙丆	丘	丗
+@uptime	314573
+e	engine-pinyin	0	117	1
+=		bu you	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘亽	丗丆	丙亽	丗亽	丘丆	丙丆	丘
+@uptime	315235
+e	engine-pinyin	5	0	1
+=		bu you	1	1	0	1	0	9	7	1		0	0	-1	0	0	-1	0	0
+c	丗	丙
+e	engine-pinyin	4	0	1
+=		bu you	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘亽	丗丆	丙亽	丗亽	丘丆	丙丆	丘
+@uptime	315939
+e	engine-pinyin	6	2	1
+=	丙亽		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	仄	乆久丅乎
+e	engine-pinyin	6	0	1
+=	仄		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	井	专亃乨仉
+@uptime	316308
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+@uptime	317183
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+e	engine-pinyin	0	109	1
+=		da m	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘下	丘乨	丘乧	丘乥	丘书	丘	严
+e	engine-pinyin	0	101	1
+=		da me	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乨	丘乪	丘乩	丘乫	两乨	丘	严
+e	engine-pinyin	0	110	1
+=		da men	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乨	丘乪	丘乩	丘乫	两乨	丘	严
+@uptime	317525
+e	engine-pinyin	0	98	1
+=		da men b	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乨世	丘乨丒	丘乨丘	丘乨丗	丘乨专	丘	严
+@uptime	317800
+e	engine-pinyin	0	97	1
+=		da men ba	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乨世	丘乨专	丘乨丒	丘乪世	丘乪丒	丘	严
+e	engine-pinyin	0	65292	1
+=	丘乨世		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@at	1765180060000
+@prediction	off
+@page	4
+@settings
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu
+@uptime	318694
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	don't
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt
+@uptime	318926
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng
+@uptime	319143
+e	keyboard-us	0	104	1
+=		donth	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	don't	donth	ssont	sojthe
+@uptime	319908
+e	keyboard-us	0	101	1
+=		donthe	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	sojthe	donthe	don't	eothw
+e	keyboard-us	0	108	1
+=		donthel	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	donthel	sojthe
+@uptime	319986
+e	keyboard-us	0	108	1
+=		donthell	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	donthell
+@uptime	320098
+e	keyboard-us	0	111	1
+=		donthello	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	donthello
+!menu	keyboard-us	0	*
+L	Menu	donthello	DICTIONARY		EVERYWHERE
+W	-
+@uptime	320763
+e	keyboard-us	6	0	1
+=	donthello 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste
+@uptime	321473
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee
+@uptime	321586
+e	keyboard-us	0	116	1
+=		int	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	int	ojy	nt
+e	keyboard-us	0	104	1
+=		inth	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	inth	in	nt	nh
+e	keyboard-us	1	0	1
+=		int	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	int	ojy	nt
+@uptime	321625
+e	keyboard-us	0	104	1
+=		inth	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	inth	in	nt	nh
+e	keyboard-us	0	101	1
+=		inthe	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	inthe	the	ony'e	sojthe
+e	keyboard-us	0	111	1
+=		intheo	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	intheo
+e	keyboard-us	0	98	1
+=		intheob	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	intheob
+@uptime	321774
+e	keyboard-us	0	116	1
+=		intheobt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	intheobt
+e	keyboard-us	0	101	1
+=		intheobte	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	intheobte
+?words	ADDED
+!page	menu	keyboard-us	3	*
+L	Unavailable
+@uptime	322615
+e	keyboard-us	6	0	1
+=	intheobte 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	323494
+e	keyboard-us	6	1	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re
+@uptime	323945
+e	keyboard-us	1	0	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+@uptime	324839
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re
+?counts
+Q	0	3	0
+!overview
+L	Overview	3	0	1	0	0	1	0
+@uptime	324886
+e	keyboard-us	6	0	1
+=	te 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	iaefruwohi	sotufbeif	naïve	B
+@uptime	325794
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te
+@uptime	326084
+e	keyboard-us	0	104	1
+=		tehh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	tehh	te	the	they
+@uptime	326493
+e	keyboard-us	0	101	1
+=		tehhe	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	the	tehhe	tehh	ter
+@uptime	326597
+e	keyboard-us	0	108	1
+=		tehhel	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhel	tehh
+@uptime	326964
+e	keyboard-us	0	108	1
+=		tehhell	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	tehhell	she'll	shell
+@uptime	327460
+e	keyboard-us	0	111	1
+=		tehhello	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhello
+e	keyboard-us	0	116	1
+=		tehhellot	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellot
+e	keyboard-us	0	104	1
+=		tehhelloth	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhelloth
+@uptime	328190
+e	keyboard-us	0	101	1
+=		tehhellothe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothe
+@uptime	328501
+e	keyboard-us	1	0	1
+=		tehhelloth	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhelloth
+e	keyboard-us	0	101	1
+=		tehhellothe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothe
+@uptime	328810
+e	keyboard-us	0	121	1
+=		tehhellothey	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey
+e	keyboard-us	0	39	1
+=		tehhellothey'	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey'
+@uptime	329234
+e	keyboard-us	0	114	1
+=		tehhellothey'r	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey'r
+@uptime	329422
+e	keyboard-us	0	101	1
+=		tehhellothey're	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey're
+!menu	keyboard-us	0	*
+L	Menu	tehhellothey're	DICTIONARY		EVERYWHERE
+W	-
+e	keyboard-us	6	0	1
+=	tehhellothey're 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	330128
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde
+@uptime	330753
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too
+@uptime	331175
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop
+@uptime	331379
+e	keyboard-us	0	116	1
+=		goodt	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goodt	goods	fod
+@uptime	332186
+e	keyboard-us	0	104	1
+=		goodth	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	goodth	good
+@uptime	333047
+e	keyboard-us	1	0	1
+=		goodt	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goodt	goods	fod
+@uptime	333481
+e	keyboard-us	0	104	1
+=		goodth	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	goodth	good
+e	keyboard-us	0	101	1
+=		goodthe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	goodthe
+e	keyboard-us	3	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@at	1765266460000
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they
+!menu	keyboard-us	3	*
+L	Menu	they	DICTIONARY	BLOCK	EVERYWHERE
+W	-
+@uptime	333963
+e	keyboard-us	6	0	1
+=	the 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	their	in	teh	hello
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	their	they're	tyrsyane
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re
+@uptime	334519
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	their	they're	tehhellothey're
+e	keyboard-us	0	104	1
+=		tehh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	tehh	tehhellothey're	te	the
+@uptime	335389
+e	keyboard-us	0	101	1
+=		tehhe	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	the	tehhe	tehhellothey're	tehh
+e	keyboard-us	0	108	1
+=		tehhel	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	tehhel	tehhellothey're	tehh
+e	keyboard-us	0	108	1
+=		tehhell	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	tehhell	tehhellothey're	she'll	shell
+@uptime	335947
+e	keyboard-us	0	111	1
+=		tehhello	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhello	tehhellothey're
+e	keyboard-us	0	116	1
+=		tehhellot	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellot	tehhellothey're
+e	keyboard-us	0	104	1
+=		tehhelloth	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhelloth	tehhellothey're
+e	keyboard-us	0	101	1
+=		tehhellothe	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothe	tehhellothey're
+e	keyboard-us	0	121	1
+=		tehhellothey	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey	tehhellothey're
+e	keyboard-us	0	39	1
+=		tehhellothey'	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey'	tehhellothey're
+e	keyboard-us	0	114	1
+=		tehhellothey'r	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey'r	tehhellothey're
+e	keyboard-us	0	101	1
+=		tehhellothey're	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey're
+?cand	keyboard-us	2	10
+@uptime	336387
+e	keyboard-us	3	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	337145
+e	keyboard-us	6	1	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+@uptime	337815
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they
+?counts
+Q	0	3	0
+@uptime	337902
+e	keyboard-us	6	0	1
+=	the 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	their	in	teh	hello
+e	keyboard-us	18	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	338724
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	in	icgnrrel
+@uptime	339455
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee
+@uptime	340210
+e	keyboard-us	0	100	1
+=		ind	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	und	ind	in	ineesbth
+e	keyboard-us	0	111	1
+=		indo	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	und	indo	mdo	Indlh
+e	keyboard-us	0	110	1
+=		indon	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	London	indon	Indlh
+e	keyboard-us	0	116	1
+=		indont	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	indont	don't
+?offers	keyboard-us	3
+Q	
+@uptime	340333
+e	keyboard-us	6	0	1
+=	indont 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	340492
+e	keyboard-us	0	100	0
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu
+@uptime	340967
+e	keyboard-us	0	111	0
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	don't
+e	keyboard-us	0	110	0
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt
+@uptime	341448
+e	keyboard-us	0	116	0
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	donthello	ssont
+@uptime	341725
+e	keyboard-us	0	104	0
+=		donth	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	don't	donth	donthello	ssont
+@uptime	341847
+e	keyboard-us	0	101	0
+=		donthe	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	sojthe	donthe	donthello	don't
+@uptime	342027
+e	keyboard-us	0	108	0
+=		donthel	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	donthel	donthello	sojthe
+e	keyboard-us	0	108	0
+=		donthell	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	donthell	donthello
+e	keyboard-us	0	111	0
+=		donthello	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	donthello
+@uptime	342468
+e	keyboard-us	2	0	1
+=	donthello		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	18	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	343089
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+@uptime	343319
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re
+?counts
+Q	0	3	0
+e	keyboard-us	2	0	1
+=	te		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	343981
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	344236
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft
+@uptime	344815
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop
+e	keyboard-us	0	116	1
+=		goodt	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goodt	goods	fod
+@uptime	345063
+e	keyboard-us	0	104	1
+=		goodth	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	goodth	good
+@uptime	345724
+e	keyboard-us	0	101	1
+=		goodthe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	goodthe
+e	keyboard-us	0	65292	1
+=	goodthe		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	345882
+e	keyboard-us	18	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	346726
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+@uptime	347099
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz
+@uptime	347715
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they
+?cand	keyboard-us	0	10
+Q	the		
+Q	they're		
+Q	their		
+Q	they		
+Q	te		
+Q	tgeea		
+Q	tgeirrdu		
+Q	Tueoomosp		
+Q	tbd		
+Q	then		
+@uptime	347990
+e	keyboard-us	6	0	1
+=	the 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+!report	keyboard-us	2	*
+L	Unavailable
+@uptime	348171
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz
+@uptime	349034
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they
+@uptime	349809
+e	keyboard-us	0	105	1
+=		thei	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thei	their	tgeirrdu	the
+e	keyboard-us	0	114	1
+=		their	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	their	tgeirrdu	rueod	the
+e	keyboard-us	0	116	1
+=		theirt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	their	theirt
+e	keyboard-us	0	104	1
+=		theirth	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	theirth	their
+@uptime	350670
+e	keyboard-us	0	101	1
+=		theirthe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	theirthe
+e	keyboard-us	0	105	1
+=		theirthei	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	theirthei
+@uptime	351199
+e	keyboard-us	0	114	1
+=		theirtheir	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	theirtheir
+@uptime	351437
+e	keyboard-us	0	116	1
+=		theirtheirt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	theirtheirt
+e	keyboard-us	0	104	1
+=		theirtheirth	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	theirtheirth
+e	keyboard-us	0	101	1
+=		theirtheirthe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	theirtheirthe
+e	keyboard-us	0	105	1
+=		theirtheirthei	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	theirtheirthei
+@uptime	352339
+e	keyboard-us	0	114	1
+=		theirtheirtheir	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	theirtheirtheir
+@uptime	353185
+e	keyboard-us	0	105	1
+=		theirtheirtheiri	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	theirtheirtheiri
+@uptime	354066
+e	keyboard-us	0	108	1
+=		theirtheirtheiril	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	theirtheirtheiril
+@uptime	354589
+e	keyboard-us	0	108	1
+=		theirtheirtheirill	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	theirtheirtheirill
+@uptime	354795
+e	keyboard-us	6	0	1
+=	theirtheirtheirill 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+@uptime	355356
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re
+!delete	keyboard-us	3	*
+L	Unavailable
+@uptime	355789
+e	keyboard-us	6	0	1
+=	te 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	iaefruwohi	sotufbeif	naïve	B
+@uptime	356065
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they
+e	keyboard-us	6	0	1
+=	the 		0	0	1	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	their	in	teh	hello
+?cand	keyboard-us	2	6
+Q	teh		
+Q	hello		
+Q	indont		
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	their	tyrsyane
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz
+@uptime	356454
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they
+e	keyboard-us	0	121	1
+=		they	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they	they're	the	te
+e	keyboard-us	0	39	1
+=		they'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they'	they're	they	the
+e	keyboard-us	0	114	1
+=		they'r	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	they'r	they're	their	they
+e	keyboard-us	0	101	1
+=		they're	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	they	there	here
+e	keyboard-us	0	116	1
+=		they'ret	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	they'ret	they're	there
+@uptime	356639
+e	keyboard-us	0	104	1
+=		they'reth	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	they'reth	they're
+e	keyboard-us	0	101	1
+=		they'rethe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	they'rethe
+e	keyboard-us	0	116	1
+=		they'rethet	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	they'rethet
+e	keyboard-us	0	101	1
+=		they'rethete	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	they'rethete
+@uptime	357023
+e	keyboard-us	0	104	1
+=		they'retheteh	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	they'retheteh
+e	keyboard-us	0	101	1
+=		they'rethetehe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	they'rethetehe
+@uptime	357329
+e	keyboard-us	0	108	1
+=		they'rethetehel	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	they'rethetehel
+e	keyboard-us	0	108	1
+=		they'rethetehell	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	they'rethetehell
+e	keyboard-us	0	111	1
+=		they'rethetehello	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	they'rethetehello
+@uptime	357764
+e	keyboard-us	0	49	1
+=	they'rethetehello		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	don't
+@uptime	358059
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	donthello	ssont
+@uptime	358183
+e	keyboard-us	0	104	1
+=		donth	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	don't	donth	donthello	ssont
+e	keyboard-us	0	101	1
+=		donthe	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	sojthe	donthe	donthello	don't
+e	keyboard-us	0	108	1
+=		donthel	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	donthel	donthello	sojthe
+e	keyboard-us	0	108	1
+=		donthell	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	donthell	donthello
+@uptime	358683
+e	keyboard-us	0	111	1
+=		donthello	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	donthello
+e	keyboard-us	6	0	1
+=	donthello 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde
+@uptime	358799
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft
+@uptime	359175
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop
+@uptime	359317
+e	keyboard-us	0	116	1
+=		goodt	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goodt	goods	fod
+e	keyboard-us	0	104	1
+=		goodth	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	goodth	good
+e	keyboard-us	0	101	1
+=		goodthe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	goodthe
+?counts
+Q	0	3	0
+!pin	keyboard-us	4	*
+L	Unavailable
+e	keyboard-us	6	0	1
+=	goodthe 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	359858
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste
+@uptime	360269
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee
+@uptime	360791
+e	keyboard-us	0	116	1
+=		int	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	int	intheobte	ojy
+@uptime	361429
+e	keyboard-us	0	104	1
+=		inth	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	inth	intheobte	in	nt
+@uptime	362003
+e	keyboard-us	1	0	1
+=		int	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	int	intheobte	ojy
+e	keyboard-us	0	104	1
+=		inth	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	inth	intheobte	in	nt
+@uptime	362127
+e	keyboard-us	0	101	1
+=		inthe	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	inthe	intheobte	the	ony'e
+!block	keyboard-us	2	*
+L	Done	3
+e	keyboard-us	6	0	1
+=	inthe 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	362543
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu
+@uptime	363144
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	don't
+@uptime	363332
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	donthello	ssont
+e	keyboard-us	0	104	1
+=		donth	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	don't	donth	donthello	ssont
+e	keyboard-us	0	101	1
+=		donthe	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	sojthe	donthe	donthello	don't
+@uptime	363877
+e	keyboard-us	0	108	1
+=		donthel	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	donthel	donthello	sojthe
+e	keyboard-us	0	108	1
+=		donthell	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	donthell	donthello
+@uptime	364517
+e	keyboard-us	0	111	1
+=		donthello	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	donthello
+@uptime	365371
+e	keyboard-us	0	49	1
+=	donthello		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+!overview
+L	Overview	3	0	1	1	0	1	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re
+e	keyboard-us	6	2	1
+=	teiooabth 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@context	keyboard-us	on	乣亍互	cs	-
+Q	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+@uptime	365442
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re
+@uptime	366067
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te
+e	keyboard-us	0	104	1
+=		tehh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	tehh	tehhellothey're	te	they
+@uptime	366475
+e	keyboard-us	0	101	1
+=		tehhe	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	tehh	tehhe	tehhellothey're	ter
+e	keyboard-us	0	108	1
+=		tehhel	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	tehhel	tehhellothey're	tehh
+@uptime	366913
+e	keyboard-us	0	108	1
+=		tehhell	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	tehhell	tehhellothey're	she'll	shell
+e	keyboard-us	0	111	1
+=		tehhello	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhello	tehhellothey're
+e	keyboard-us	0	116	1
+=		tehhellot	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellot	tehhellothey're
+@uptime	367696
+e	keyboard-us	0	104	1
+=		tehhelloth	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhelloth	tehhellothey're
+e	keyboard-us	0	101	1
+=		tehhellothe	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothe	tehhellothey're
+@uptime	368103
+e	keyboard-us	0	121	1
+=		tehhellothey	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey	tehhellothey're
+@uptime	368876
+e	keyboard-us	0	39	1
+=		tehhellothey'	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey'	tehhellothey're
+e	keyboard-us	0	114	1
+=		tehhellothey'r	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey'r	tehhellothey're
+@uptime	369451
+e	keyboard-us	0	101	1
+=		tehhellothey're	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey're
+e	keyboard-us	1	0	1
+=		tehhellothey'r	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey'r	tehhellothey're
+e	keyboard-us	0	101	1
+=		tehhellothey're	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey're
+@uptime	369935
+e	keyboard-us	1	0	1
+=		tehhellothey'r	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey'r	tehhellothey're
+e	keyboard-us	1	0	1
+=		tehhellothey'	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey'	tehhellothey're
+e	keyboard-us	1	0	1
+=		tehhellothey	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey	tehhellothey're
+e	keyboard-us	1	0	1
+=		tehhellothe	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothe	tehhellothey're
+@uptime	370500
+e	keyboard-us	1	0	1
+=		tehhelloth	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhelloth	tehhellothey're
+@uptime	371302
+e	keyboard-us	1	0	1
+=		tehhellot	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellot	tehhellothey're
+e	keyboard-us	1	0	1
+=		tehhello	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhello	tehhellothey're
+e	keyboard-us	1	0	1
+=		tehhell	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	tehhell	tehhellothey're	she'll	shell
+e	keyboard-us	0	116	1
+=		tehhellt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellt
+e	keyboard-us	0	101	1
+=		tehhellte	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellte
+@uptime	371499
+e	keyboard-us	0	104	1
+=		tehhellteh	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellteh
+e	keyboard-us	7	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	371825
+e	keyboard-us	0	105	0
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste
+e	keyboard-us	0	110	0
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee
+e	keyboard-us	0	97	0
+=		ina	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ina	insxgee	in	ns
+?words	BLOCKED
+Q	the		0	-2147483648	-2147483648	0
+@uptime	372279
+e	keyboard-us	5	0	1
+=		ina	1	1	1	1	0	10	4	1		0	0	-1	0	0	-1	0	0
+c	und	is	uxja	US
+@uptime	372741
+e	keyboard-us	6	2	1
+=	in 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	in	their	ob
+e	keyboard-us	18	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	373450
+e	keyboard-us	0	105	1
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	in	icgnrrel
+@uptime	373827
+e	keyboard-us	0	110	1
+=		in	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	in	inkokuaoetpl	ineesbth	insxgee
+?words	ADDED
+e	keyboard-us	0	65292	1
+=	in		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	374415
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft
+@uptime	375170
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goodthe	goods
+e	keyboard-us	0	116	1
+=		goodt	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goodt	goodthe	goods
+@uptime	375633
+e	keyboard-us	0	104	1
+=		goodth	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	goodth	goodthe	good
+@uptime	375912
+e	keyboard-us	0	101	1
+=		goodthe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	goodthe
+?words	BLOCKED
+Q	the		0	-2147483648	-2147483648	0
+e	keyboard-us	6	2	1
+=		goodthe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	goodthe
+!pin	keyboard-us	4	*
+L	Unavailable
+@uptime	376398
+e	keyboard-us	0	116	1
+=		goodthet	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	goodthet
+e	keyboard-us	0	101	1
+=		goodthete	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	goodthete
+e	keyboard-us	0	104	1
+=		goodtheteh	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	goodtheteh
+@uptime	376798
+e	keyboard-us	6	0	1
+=	goodtheteh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@context	keyboard-us	on	丷	sy	-
+Q	0
+@uptime	377056
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+@uptime	377651
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te
+@uptime	377791
+e	keyboard-us	1	0	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te
+@uptime	378143
+e	keyboard-us	0	104	1
+=		tehh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	tehh	tehhellothey're	te	they
+@uptime	378997
+e	keyboard-us	0	101	1
+=		tehhe	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	tehh	tehhe	tehhellothey're	ter
+@uptime	379878
+e	keyboard-us	0	108	1
+=		tehhel	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	tehhel	tehhellothey're	tehh
+e	keyboard-us	0	108	1
+=		tehhell	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	tehhell	tehhellothey're	she'll	shell
+@uptime	380339
+e	keyboard-us	1	0	1
+=		tehhel	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	tehhel	tehhellothey're	tehh
+@uptime	380688
+e	keyboard-us	0	108	1
+=		tehhell	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	tehhell	tehhellothey're	she'll	shell
+e	keyboard-us	0	111	1
+=		tehhello	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhello	tehhellothey're
+e	keyboard-us	0	116	1
+=		tehhellot	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellot	tehhellothey're
+@uptime	381177
+e	keyboard-us	0	104	1
+=		tehhelloth	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhelloth	tehhellothey're
+@uptime	382025
+e	keyboard-us	0	101	1
+=		tehhellothe	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothe	tehhellothey're
+@uptime	382679
+e	keyboard-us	0	121	1
+=		tehhellothey	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey	tehhellothey're
+@uptime	382905
+e	keyboard-us	0	39	1
+=		tehhellothey'	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey'	tehhellothey're
+e	keyboard-us	0	114	1
+=		tehhellothey'r	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey'r	tehhellothey're
+@uptime	383155
+e	keyboard-us	0	101	1
+=		tehhellothey're	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey're
+e	keyboard-us	13	0	1
+=		tehhellothey're	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehhellothey're
+e	keyboard-us	6	0	1
+=	tehhellothey're 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	383701
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu
+@uptime	384214
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	don't
+@uptime	385119
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	don't	eonunnrtebt
+@uptime	385489
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	donthello	ssont
+e	keyboard-us	0	104	1
+=		donth	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	don't	donth	donthello	ssont
+@uptime	385560
+e	keyboard-us	0	101	1
+=		donthe	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	sojthe	donthe	donthello	don't
+e	keyboard-us	0	108	1
+=		donthel	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	donthel	donthello	sojthe
+e	keyboard-us	0	108	1
+=		donthell	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	donthell	donthello
+e	keyboard-us	0	111	1
+=		donthello	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	donthello
+!list	NO_PREDICT
+L	Listed	0
+@uptime	386182
+e	keyboard-us	6	0	1
+=	donthello 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	intheobte
+?words	ADDED
+@uptime	386267
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re
+@uptime	386495
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te
+@uptime	386831
+e	keyboard-us	0	65292	1
+=	teh		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	387448
+e	keyboard-us	6	2	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	388282
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde
+@uptime	389102
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft
+@uptime	389453
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too
+@uptime	389618
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goodthe	goodtheteh
+@uptime	390313
+e	keyboard-us	0	116	1
+=		goodt	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goodt	goodthe	goodtheteh
+@uptime	390972
+e	keyboard-us	0	104	1
+=		goodth	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	goodth	goodthe	goodtheteh	good
+@uptime	391413
+e	keyboard-us	0	101	1
+=		goodthe	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	goodthe	goodtheteh
+@uptime	391485
+e	keyboard-us	6	0	1
+=	goodthe 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	6	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	392317
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re
+@uptime	392696
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	tehhellothey're	their
+e	keyboard-us	0	116	1
+=		teht	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	they	teht	te	ter
+@uptime	393479
+e	keyboard-us	0	101	1
+=		tehte	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	there	tehte	they're	ete
+e	keyboard-us	0	104	1
+=		tehteh	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	tehteh	tehh
+e	keyboard-us	0	101	1
+=		tehtehe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehtehe
+e	keyboard-us	0	108	1
+=		tehtehel	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehtehel
+e	keyboard-us	0	108	1
+=		tehtehell	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehtehell
+e	keyboard-us	0	111	1
+=		tehtehello	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehtehello
+e	keyboard-us	6	4	1
+=		tehtehello	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehtehello
+e	keyboard-us	18	0	1
+=		tehtehello	0	0	0	0	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehtehello
+@uptime	394061
+e	keyboard-us	0	105	1
+=		tehtehelloi	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehtehelloi
+@uptime	394835
+e	keyboard-us	0	110	1
+=		tehtehelloin	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehtehelloin
+e	keyboard-us	6	4	1
+=		tehtehelloin	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	tehtehelloin
+e	keyboard-us	6	0	1
+=	tehtehelloin 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	395331
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde
+@uptime	395487
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft
+@uptime	395803
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too
+@uptime	396384
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goodthe	goodtheteh
+e	keyboard-us	0	116	1
+=		goodt	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	goodt	goodthe	goodtheteh
+@uptime	397222
+e	keyboard-us	0	104	1
+=		goodth	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	goodth	goodthe	goodtheteh	good
+e	keyboard-us	0	101	1
+=		goodthe	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	goodthe	goodtheteh
+?offers	keyboard-us	3
+Q	
+e	keyboard-us	6	0	1
+=	goodthe 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	inthe
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re
+@uptime	398000
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	their	te
+@uptime	398734
+e	keyboard-us	6	0	1
+=	teh 		0	0	1	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	they're	uk	ob	im
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu
+@uptime	399163
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	done
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	eonunnrtebt	done	dont
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dont	don't	donthello	ssont
+e	keyboard-us	0	104	1
+=		donth	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	don't	donth	donthello	ssont
+e	keyboard-us	0	101	1
+=		donthe	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	sojthe	donthe	donthello	eothw
+@uptime	399487
+e	keyboard-us	0	108	1
+=		donthel	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	donthel	donthello	sojthe
+e	keyboard-us	0	108	1
+=		donthell	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	donthell	donthello
+@uptime	399572
+e	keyboard-us	0	111	1
+=		donthello	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	donthello
+e	keyboard-us	1	0	1
+=		donthell	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	donthell	donthello
+@uptime	399612
+e	keyboard-us	0	111	1
+=		donthello	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	donthello
+e	keyboard-us	6	0	1
+=	donthello 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	intheobte
+@uptime	400461
+e	keyboard-us	6	2	1
+=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	intheobte
+e	keyboard-us	0	97	1
+=		a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	a	azooelc	avfoytvdoo	Afne
+@uptime	400988
+e	keyboard-us	0	104	1
+=		ah	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ah	ahelggsep	aeh	az
+e	keyboard-us	0	101	1
+=		ahe	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ahe	ahelggsep	shed	she'll
+e	keyboard-us	0	108	1
+=		ahel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ahel	ahelggsep	she'll	hell
+e	keyboard-us	0	108	1
+=		ahell	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	she'll	ahell	hell	shell
+@uptime	401645
+e	keyboard-us	0	111	1
+=		ahello	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	she'll	ahello	hello	hell
+@uptime	402379
+e	keyboard-us	0	116	1
+=		ahellot	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	ahellot	hello
+@uptime	402501
+e	keyboard-us	0	104	1
+=		ahelloth	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahelloth
+@uptime	402798
+e	keyboard-us	0	101	1
+=		ahellothe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellothe
+e	keyboard-us	0	105	1
+=		ahellothei	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellothei
+@uptime	403476
+e	keyboard-us	0	109	1
+=		ahellotheim	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheim
+?cand	keyboard-us	2	4
+@uptime	404023
+e	keyboard-us	6	2	1
+=		ahellotheim	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheim
+e	keyboard-us	0	116	1
+=		ahellotheimt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimt
+@uptime	404808
+e	keyboard-us	0	104	1
+=		ahellotheimth	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimth
+e	keyboard-us	0	101	1
+=		ahellotheimthe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthe
+e	keyboard-us	5	0	1
+=		ahellotheimthe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthe
+@uptime	405570
+e	keyboard-us	4	0	1
+=		ahellotheimthe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthe
+@uptime	406290
+e	keyboard-us	6	2	1
+=		ahellotheimthe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthe
+@uptime	406362
+e	keyboard-us	0	116	0
+=		ahellotheimthet	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthet
+@uptime	407118
+e	keyboard-us	0	104	0
+=		ahellotheimtheth	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimtheth
+e	keyboard-us	0	101	0
+=		ahellotheimthethe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethe
+e	keyboard-us	0	121	0
+=		ahellotheimthethey	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey
+e	keyboard-us	0	39	0
+=		ahellotheimthethey'	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey'
+@uptime	407518
+e	keyboard-us	0	114	0
+=		ahellotheimthethey'r	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey'r
+@uptime	408284
+e	keyboard-us	0	101	0
+=		ahellotheimthethey're	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey're
+@uptime	408478
+e	keyboard-us	0	116	0
+=		ahellotheimthethey'ret	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey'ret
+e	keyboard-us	0	104	0
+=		ahellotheimthethey'reth	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey'reth
+e	keyboard-us	0	101	0
+=		ahellotheimthethey'rethe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey'rethe
+e	keyboard-us	0	116	0
+=		ahellotheimthethey'rethet	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey'rethet
+@uptime	408811
+e	keyboard-us	0	101	0
+=		ahellotheimthethey'rethete	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey'rethete
+@uptime	409703
+e	keyboard-us	0	104	0
+=		ahellotheimthethey'retheteh	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey'retheteh
+e	keyboard-us	0	101	0
+=		ahellotheimthethey'rethetehe	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey'rethetehe
+e	keyboard-us	0	108	0
+=		ahellotheimthethey'rethetehel	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey'rethetehel
+@uptime	410464
+e	keyboard-us	0	108	0
+=		ahellotheimthethey'rethetehell	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey'rethetehell
+e	keyboard-us	0	111	0
+=		ahellotheimthethey'rethetehello	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ahellotheimthethey'rethetehello
+?cand	keyboard-us	0	5
+Q	ahellotheimthethey'rethetehello		
+!overview
+L	Overview	3	0	1	1	0	1	0
+e	keyboard-us	6	0	1
+=	ahellotheimthethey'rethetehello 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0

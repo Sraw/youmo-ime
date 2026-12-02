@@ -249,6 +249,14 @@ impl<'d> UserSide<'d> {
         UserSide { model, learned: Some((counts, log, changes)) }
     }
 
+    /// `HabitCounts.settle`: the counts a new typing day changed, remade.
+    pub fn settle(&mut self) {
+        self.sync();
+        let Some((counts, log, _)) = self.learned.as_mut() else { return };
+        let l = log.lock().expect("the log");
+        counts.settle(&mut self.model, l.state());
+    }
+
     /// The changes heard since, applied.
     pub fn sync(&mut self) {
         let Some((counts, log, changes)) = self.learned.as_mut() else { return };
