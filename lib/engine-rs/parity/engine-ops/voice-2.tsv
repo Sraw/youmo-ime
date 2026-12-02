@@ -1,0 +1,337 @@
+@settings
+@voicesaid	李婷说好的	李婷说好的	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	104	1
+=		h	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
+c	涵	好	和	候	华	会	寒
+e	engine-pinyin	0	97	1
+=		ha	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	涵	好	寒	号	韩	豪	汉
+e	engine-pinyin	0	111	1
+=		hao	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	好	号	豪
+e	engine-pinyin	0	100	1
+=		hao d	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	好的	号的	好得	豪的	号得	好	号
+e	engine-pinyin	0	101	1
+=		hao de	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	好的	号的	好得	豪的	号得	好	号
+e	engine-pinyin	1	0	1
+=		hao d	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	好的	号的	好得	豪的	号得	好	号
+e	engine-pinyin	0	101	1
+=		hao de	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	好的	号的	好得	豪的	号得	好	号
+e	engine-pinyin	6	0	1
+=	好的		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+Q	-
+?voiceconfirm	李婷说^	-
+Q	-
+@voicesaid	李婷说好的	李婷说好的	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	104	1
+=		h	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
+c	涵	好	和	候	华	会	寒
+e	engine-pinyin	0	97	1
+=		ha	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	涵	好	寒	号	韩	豪	汉
+e	engine-pinyin	0	111	1
+=		hao	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	好	号	豪
+e	engine-pinyin	0	100	1
+=		hao d	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	好的	号的	好得	豪的	号得	好	号
+e	engine-pinyin	0	97	1
+=		hao da	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	好da	号da	豪da	好	号	豪
+e	engine-pinyin	0	111	1
+=		hao dao	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	好dao	号dao	豪dao	好	号	豪
+e	engine-pinyin	6	0	1
+=	好dao		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	0
+Q	-
+?voiceconfirm	李婷说^	-
+Q	-
+@voicesaid	李婷说好的	李婷说好的	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	111	1
+=		o	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	o
+e	keyboard-us	0	107	1
+=		ok	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	ok
+e	keyboard-us	0	32	1
+=	ok 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	0
+Q	-
+?voiceconfirm	李婷说ok 	-
+Q	-
+@voicesaid	精华在这	精华在这	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	122	1
+=		z	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
+c	在	张	中	子	再	章	种
+e	engine-pinyin	0	97	1
+=		za	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	在	再	载
+e	engine-pinyin	0	105	1
+=		zai	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	在	再	载
+e	engine-pinyin	6	0	1
+=	在		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	别的
+Q	0
+Q	-
+?voiceconfirm	精华在	-
+Q	-
+@voicesaid	京华在这	京华在这	0
+@context	engine-pinyin	on	京华	-	在这
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	106	1
+=		j	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	105	1
+=		ji	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	110	1
+=		jin	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	静	敬	镜	婧	京	经	精
+e	engine-pinyin	0	103	1
+=		jing	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	静	敬	镜	婧	京	经	精
+e	engine-pinyin	0	104	1
+=		jing h	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静涵	静好	静和	静	敬
+e	engine-pinyin	0	117	1
+=		jing hu	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静华	静会	敬华	静	敬
+e	engine-pinyin	0	97	1
+=		jing hua	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静华	敬华	静花	静	敬
+e	engine-pinyin	6	0	1
+=	精华		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A	精华	jing hua	京华	-	0	0	0
+?voiceconfirm	^在这	-
+Q	-
+?voiceconfirm	-	在这
+Q	-
+@voicesaid	京华在这	京华在这	0
+@context	engine-pinyin	on	京华	-	在这
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	106	1
+=		j	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	105	1
+=		ji	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	110	1
+=		jin	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	静	敬	镜	婧	京	经	精
+e	engine-pinyin	0	103	1
+=		jing	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	静	敬	镜	婧	京	经	精
+e	engine-pinyin	0	104	1
+=		jing h	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静涵	静好	静和	静	敬
+e	engine-pinyin	0	117	1
+=		jing hu	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静华	静会	敬华	静	敬
+e	engine-pinyin	0	97	1
+=		jing hua	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静华	敬华	静花	静	敬
+e	engine-pinyin	6	0	1
+=	精华		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A	精华	jing hua	京华	-	0	0	0
+?voiceconfirm	^	在那
+Q	-
+@voicesaid	京华	京华	0
+@context	engine-pinyin	on	京华	c	-
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	106	1
+=		j	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	105	1
+=		ji	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	110	1
+=		jin	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	静	敬	镜	婧	京	经	精
+e	engine-pinyin	0	103	1
+=		jing	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	静	敬	镜	婧	京	经	精
+e	engine-pinyin	0	104	1
+=		jing h	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静涵	静好	静和	静	敬
+e	engine-pinyin	0	117	1
+=		jing hu	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静华	静会	敬华	静	敬
+e	engine-pinyin	0	97	1
+=		jing hua	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静华	敬华	静花	静	敬
+e	engine-pinyin	6	0	1
+=	精华		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	0
+Q	-
+?voiceconfirm	^	-
+Q	-
+@voicesaid	京华	京华	0
+@context	engine-pinyin	off	京华	-	-
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	106	1
+=		j	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	105	1
+=		ji	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	110	1
+=		jin	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	静	敬	镜	婧	京	经	精
+e	engine-pinyin	0	103	1
+=		jing	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	静	敬	镜	婧	京	经	精
+e	engine-pinyin	0	104	1
+=		jing h	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静涵	静好	静和	静	敬
+e	engine-pinyin	0	117	1
+=		jing hu	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静华	静会	敬华	静	敬
+e	engine-pinyin	0	97	1
+=		jing hua	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静华	敬华	静花	静	敬
+e	engine-pinyin	6	0	1
+=	精华		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	0
+Q	-
+?voiceconfirm	^	-
+Q	-
+@voicesaid	京华	京华	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	106	1
+=		j	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	105	1
+=		ji	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	110	1
+=		jin	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	静	敬	镜	婧	京	经	精
+e	engine-pinyin	0	103	1
+=		jing	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	静	敬	镜	婧	京	经	精
+e	engine-pinyin	0	104	1
+=		jing h	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静涵	静好	静和	静	敬
+e	engine-pinyin	0	117	1
+=		jing hu	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静华	静会	敬华	静	敬
+e	engine-pinyin	0	97	1
+=		jing hua	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静华	敬华	静花	静	敬
+e	engine-pinyin	6	0	1
+=	精华		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	0
+Q	-
+?voiceconfirm	^	-
+Q	-
+@voicesaid	京华	京华	0
+@voiceend
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	106	1
+=		j	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	105	1
+=		ji	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	110	1
+=		jin	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	静	敬	镜	婧	京	经	精
+e	engine-pinyin	0	103	1
+=		jing	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	静	敬	镜	婧	京	经	精
+e	engine-pinyin	0	104	1
+=		jing h	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静涵	静好	静和	静	敬
+e	engine-pinyin	0	117	1
+=		jing hu	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静华	静会	敬华	静	敬
+e	engine-pinyin	0	97	1
+=		jing hua	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	精华	京华	静华	敬华	静花	静	敬
+e	engine-pinyin	6	0	1
+=	精华		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	0
+Q	-
+?voiceconfirm	^	-
+Q	-
+@voicesaid	京华好	京华好	0
+@context	engine-pinyin	on		y	京华好
+Q	0
+@context	engine-pinyin	on	天	-	地
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	104	1
+=		h	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
+c	涵	好	和	候	华	会	寒
+e	engine-pinyin	0	97	1
+=		ha	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	涵	好	寒	号	韩	豪	汉
+e	engine-pinyin	0	111	1
+=		hao	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	好	号	豪
+e	engine-pinyin	6	0	1
+=	好		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	0
+Q	-
+?voiceconfirm	京华^	-
+Q	-

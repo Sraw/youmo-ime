@@ -156,6 +156,7 @@ impl Runner<'_> {
         let int = |k: usize| -> i32 { f[k].parse().expect("a number") };
         let payload = (f.len() > 5).then(|| action(&f[5..]));
         let s = self.engines.event(f[1], int(2), int(3), f[4] == "1", payload.as_ref());
+        self.more.committed(&s.commit);
         write(&s, out);
     }
 
