@@ -62,6 +62,48 @@ pub fn cut(clock: &dyn LearnClock) -> i32 {
     midnight(clock, local_day(clock, minute), now).min(minute.wrapping_sub(HOUR_MINUTES))
 }
 
+/// A calendar's fields (`LearnClock.calendar`): [now] in the zone's offset then, for the date and time phrases. The
+/// proleptic Gregorian calendar: Java's switches to the Julian before 1582, which no clock here reaches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Calendar {
+    pub year: i32,
+    /// 1 to 12 (Java's `MONTH` + 1).
+    pub month: i32,
+    pub day_of_month: i32,
+    /// 0 for Sunday (Java's `DAY_OF_WEEK` - 1).
+    pub weekday: i32,
+    pub hour: i32,
+    pub minute: i32,
+    pub second: i32,
+}
+
+/// [clock]'s now as a calendar in its offset then: a replay uses its clock's, never the system's.
+pub fn calendar(clock: &dyn LearnClock) -> Calendar {
+    let at = clock.now();
+    let local = at + clock.offset(at) as i64;
+    let days = local.div_euclid(DAY);
+    let ms = local.rem_euclid(DAY);
+    // days to a civil date (Howard Hinnant's), March-based years
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + if month <= 2 { 1 } else { 0 };
+    Calendar {
+        year: year as i32,
+        month: month as i32,
+        day_of_month: day as i32,
+        weekday: (days + 4).rem_euclid(7) as i32,
+        hour: (ms / 3_600_000) as i32,
+        minute: (ms / MINUTE % 60) as i32,
+        second: (ms / 1000 % 60) as i32,
+    }
+}
+
 /// The system's time, in a fixed offset from UTC (the platform tells the zone).
 pub struct SystemClock {
     pub offset: i32,

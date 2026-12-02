@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! The rows one commit learns (`CommitRows`), from its picks as the session saw them; positions are the session
+//! input's. Level 1: each pick after the word before it; level 2: the whole commit; level 3: each word of a pick the
+//! first shown sentence also has as a word, under its own keys. A row is learned once per commit: the first level to
+//! give it says whether it was corrected.
+
+use super::{Code, Row, Word, Words};
+use crate::text::Text;
+use crate::util::LinkedMap;
+use std::collections::{BTreeMap, HashSet};
+
+/// The first sentence shown at a pick: its words' texts and where each ends, from [from].
+#[derive(Clone, Debug)]
+pub struct Shown {
+    pub from: usize,
+    pub texts: Vec<Text>,
+    pub ends: Vec<usize>,
+}
+
+/// A pick: [words] from [from], each ending at [ends]; [how] it was committed; [reference] the first candidate it
+/// was picked from; [shown] the first sentence then; [own] the decoder's own first.
+#[derive(Clone, Debug)]
+pub struct Pick {
+    pub from: usize,
+    pub words: Vec<Word>,
+    pub ends: Vec<usize>,
+    pub how: u16,
+    pub reference: Text,
+    pub shown: Option<Shown>,
+    pub own: bool,
+    /// Keys read as their neighbours, by input position to the key meant: learned as that key.
+    pub slips: BTreeMap<usize, u16>,
+}
+
+impl Pick {
+    pub fn to(&self) -> usize {
+        *self.ends.last().expect("a pick's words")
+    }
+
+    pub fn text(&self) -> Text {
+        self.words.iter().flat_map(|w| w.text.iter().copied()).collect()
+    }
+}
+
+/// The rows of [picks] after [prev] (empty for none): [code] gives the keys between positions read as the words;
+/// [origin] a text's source.
+pub fn build(
+    prev: &[u16],
+    picks: &[Pick],
+    code: &dyn Fn(usize, usize, &[Word]) -> Code,
+    origin: &dyn Fn(&Words) -> i32,
+) -> Vec<Row> {
+    if picks.is_empty() {
+        return Vec::new();
+    }
+    let mut rows: LinkedMap<(Code, Text, Words), Row> = LinkedMap::new();
+    // the first level to give a row says whether it was corrected; the others only add their level
+    fn add(rows: &mut LinkedMap<(Code, Text, Words), Row>, row: Row) {
+        let key = (row.code.clone(), row.prev.clone(), row.words.clone());
+        let next = match rows.get(&key) {
+            None => row,
+            Some(had) => Row { flags: had.flags | (row.flags & Row::LEVELS), ..had.clone() },
+        };
+        rows.insert(key, next);
+    }
+    let mut prevs: Vec<Text> = Vec::new();
+    for p in picks {
+        let before = prev_after(prev, &picks[..prevs.len()]);
+        prevs.push(before.clone());
+        let words = Words::new(p.words.clone());
+        let corrected = p.text() != p.reference && !p.reference.is_empty();
+        let own = if corrected && p.own { Row::OWN_FIRST } else { 0 };
+        let origin = origin(&words);
+        add(
+            &mut rows,
+            Row {
+                flags: Row::PICK | (if corrected { Row::CORRECTED } else { 0 }) | own,
+                code: code(p.from, p.to(), &p.words),
+                prev: before,
+                words,
+                how: p.how,
+                origin,
+                shown: p.reference.clone(),
+            },
+        );
+    }
+    let all = Words::new(picks.iter().flat_map(|p| p.words.iter().cloned()).collect());
+    let any_corrected = rows.values().any(Row::corrected);
+    let how = if picks.iter().any(|p| p.how == b'H' as u16) {
+        b'H' as u16
+    } else if picks.len() == 1 {
+        picks[0].how
+    } else {
+        b'C' as u16
+    };
+    let shown = if picks.len() == 1 { picks[0].reference.clone() } else { Text::new() };
+    let origin_all = origin(&all);
+    add(
+        &mut rows,
+        Row {
+            flags: Row::WHOLE | if any_corrected { Row::CORRECTED } else { 0 },
+            code: code(picks[0].from, picks[picks.len() - 1].to(), &all.list),
+            prev: prev.to_vec(),
+            words: all,
+            how,
+            origin: origin_all,
+            shown,
+        },
+    );
+    for (k, p) in picks.iter().enumerate() {
+        words(p, &prevs[k], code, origin, &mut |row| add(&mut rows, row));
+    }
+    rows.values().cloned().collect()
+}
+
+/// The word the next pick follows, as its level-1 row files it: [prev] before the first, else the last pick's last
+/// word.
+pub fn prev_after(prev: &[u16], picks: &[Pick]) -> Text {
+    picks.last().and_then(|p| p.words.last()).map_or_else(|| prev.to_vec(), |w| w.text.clone())
+}
+
+// level 3: [p]'s words the first shown sentence also has as words, after [prev]
+fn words(
+    p: &Pick,
+    prev: &[u16],
+    code: &dyn Fn(usize, usize, &[Word]) -> Code,
+    origin: &dyn Fn(&Words) -> i32,
+    add: &mut dyn FnMut(Row),
+) {
+    let Some(sentence) = &p.shown else { return };
+    let mut bounds = HashSet::new();
+    bounds.insert(sentence.from);
+    bounds.extend(sentence.ends.iter().copied());
+    let mut word_prev = prev.to_vec();
+    for (i, word) in p.words.iter().enumerate() {
+        let start = if i == 0 { p.from } else { p.ends[i - 1] };
+        let end = p.ends[i];
+        if bounds.contains(&start) && bounds.contains(&end) {
+            let there = shown_between(sentence, start, end);
+            let words = Words::new(vec![word.clone()]);
+            let flags = Row::WORD | if there != word.text { Row::CORRECTED } else { 0 };
+            let origin = origin(&words);
+            add(Row {
+                flags,
+                code: code(start, end, std::slice::from_ref(word)),
+                prev: word_prev.clone(),
+                words,
+                how: p.how,
+                origin,
+                shown: there,
+            });
+        }
+        word_prev = word.text.clone();
+    }
+}
+
+// [shown]'s text from [start] to [end], both at its word ends
+fn shown_between(shown: &Shown, start: usize, end: usize) -> Text {
+    let mut text = Text::new();
+    let mut from = shown.from;
+    for (i, t) in shown.texts.iter().enumerate() {
+        if from >= start && shown.ends[i] <= end {
+            text.extend_from_slice(t);
+        }
+        from = shown.ends[i];
+    }
+    text
+}
