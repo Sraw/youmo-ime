@@ -66,7 +66,7 @@ pub struct EnWord {
 pub type TableWordKey = (Text, Text, Text);
 
 /// What applying records changed that the user model keeps apart (`LearnState.Changes`).
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 pub struct Changes {
     pub formed: LinkedMap<Text, Text>,
     pub removed: LinkedMap<Text, Text>,

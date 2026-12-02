@@ -26,7 +26,7 @@ pub use char_levels::{CharLevels, Level};
 pub use code_table::{CodeTable, StringTable};
 pub use file::DataFile;
 pub use ngram::{ModelScorer, NgramModel, Trigrams, java_max, java_min0};
-pub use pinyin_data::{PinyinData, PinyinDictionary, Vocabulary, WordLayers, decode_table};
+pub use pinyin_data::{Misreading, PinyinData, PinyinDictionary, Vocabulary, WordLayers, decode_table};
 pub use tone_table::ToneTable;
 pub use word_index::{WordIndex, WordSlots};
 

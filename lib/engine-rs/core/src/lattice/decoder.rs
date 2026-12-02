@@ -108,6 +108,22 @@ fn sortable(value: f32) -> i32 {
     if bits < 0 { bits ^ i32::MAX } else { bits }
 }
 
+/// A [Decoder]'s buffers and its last decode, without the parts it read them with.
+pub struct DecoderState {
+    lattice: LatticeBuilder,
+    search: BeamSearch,
+    last_end: Option<usize>,
+    last_start: usize,
+    last_prev2: i32,
+    last_prev: i32,
+    first_anew: usize,
+    seen: HashSet<i32>,
+    first_scores: Vec<f32>,
+    first_scored: usize,
+    first_ranked: Vec<i64>,
+    ranked_graph: Option<u64>,
+}
+
 /// Reads a syllable graph as Chinese (`PinyinDecoder`): every dictionary word along every path is a lattice arc; a
 /// beam search keeps the best word sequences ending at each position. Each decode builds on the last: beams before
 /// the first position a changed arc ends at are kept. Reuses its buffers: one thread at a time.
@@ -147,6 +163,44 @@ impl<'d> Decoder<'d> {
             first_scored: 0,
             first_ranked: Vec::new(),
             ranked_graph: None,
+        }
+    }
+
+    /// The decoder's state apart from its parts, to be taken up again over parts made anew
+    /// ([with_state](Self::with_state)): a session's user model changes hands between calls.
+    pub fn into_state(self) -> DecoderState {
+        DecoderState {
+            lattice: self.lattice,
+            search: self.search,
+            last_end: self.last_end,
+            last_start: self.last_start,
+            last_prev2: self.last_prev2,
+            last_prev: self.last_prev,
+            first_anew: self.first_anew,
+            seen: self.seen,
+            first_scores: self.first_scores,
+            first_scored: self.first_scored,
+            first_ranked: self.first_ranked,
+            ranked_graph: self.ranked_graph,
+        }
+    }
+
+    /// A decoder over [p] going on from [state], as if it had been over [p] all along.
+    pub fn with_state(p: DecoderParts<'d>, state: DecoderState) -> Self {
+        Decoder {
+            p,
+            lattice: state.lattice,
+            search: state.search,
+            last_end: state.last_end,
+            last_start: state.last_start,
+            last_prev2: state.last_prev2,
+            last_prev: state.last_prev,
+            first_anew: state.first_anew,
+            seen: state.seen,
+            first_scores: state.first_scores,
+            first_scored: state.first_scored,
+            first_ranked: state.first_ranked,
+            ranked_graph: state.ranked_graph,
         }
     }
 

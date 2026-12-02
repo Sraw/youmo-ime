@@ -125,6 +125,24 @@ impl<'d, 'a, S: WordScorer> TextWords<'d, 'a, S> {
         self.log_prob(text, prev2, prev)
     }
 
+    /// `boundaries(text)`: [text]'s word boundaries as [last_two](Self::last_two) splits its end, offsets
+    /// ascending, 0 and its length included; an uncovered char is its own word. Not `splitLong`'s.
+    pub fn boundaries(&self, text: &[u16]) -> Vec<usize> {
+        let mut ends = vec![0];
+        if text.is_empty() {
+            return ends;
+        }
+        let (_, start) = self.split(text, MAX_WORD);
+        let mut starts = Vec::new();
+        let mut at = text.len();
+        while at > 0 {
+            starts.push(at);
+            at = start[at];
+        }
+        ends.extend(starts.iter().rev());
+        ends
+    }
+
     // the likeliest split: the word ending at each offset and its start
     fn split(&self, text: &[u16], longest: usize) -> (Vec<i32>, Vec<usize>) {
         let n = text.len();

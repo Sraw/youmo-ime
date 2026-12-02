@@ -48,6 +48,11 @@ impl CoarseWords {
         self.texts.contains(text)
     }
 
+    /// `longest`: the longest listed text, in UTF-16 units.
+    pub fn longest(&self) -> usize {
+        self.texts.iter().map(Vec::len).max().unwrap_or(0)
+    }
+
     /// Listed and never typed by the user; [word] in a vocabulary of [vocabulary_size], or the [user]'s past it.
     pub fn unasked(&self, word: i32, user: Option<&dyn UserWords>, vocabulary_size: usize) -> bool {
         let listed = self.has(word)

@@ -1,0 +1,339 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+use super::Action;
+use super::pressed_keys::{PressedKeys, Run};
+use crate::data::{PinyinData, PinyinDictionary};
+use crate::learn::Take;
+use crate::phrase::java_compare;
+use crate::pinyin::{Keyed, Kind, NineKeyLetters, SEPARATOR, SyllableGraph, split, syllables};
+use crate::text::{Text, u16s};
+use crate::util::LinkedMap;
+use std::cmp::Ordering;
+use std::collections::{BTreeMap, HashMap};
+
+// how far past the middle a tap must go to count against a letter (the other letter's centre)
+const OBJECTION: f32 = 0.5;
+
+/// What the bar's habit says: how often each syllable was taken for some digits.
+pub type Bar<'a> = &'a dyn Fn(&[u16]) -> HashMap<Text, i32>;
+
+// a syllable taken at [at] for keys [was], [put] in their place, a separator [added] after; [then] the input after
+#[derive(Clone, Debug)]
+struct Taken {
+    at: usize,
+    was: Text,
+    spelling: Text,
+    put: Text,
+    added: bool,
+    then: Text,
+    runs: Vec<Run>,
+}
+
+/// `NineKeys`: the bar of syllables over grouped keys' input, syllables taken off it, 连按 letters, and Backspace
+/// giving a take back. The Kotlin one holds the recorder's [PressedKeys] and the segmenter; here each call is handed
+/// them.
+#[derive(Clone, Debug)]
+pub struct NineKeys {
+    letters: NineKeyLetters,
+    taken: Vec<Taken>,
+    /// `oneSeparates`: whether 1 separates syllables.
+    pub one_separates: bool,
+    /// See [super::Snapshot::syllables].
+    pub offered: Vec<Text>,
+    offered_at: i64,
+    offered_presses: Vec<usize>,
+    /// See [super::Snapshot::syllables_id].
+    pub id: i32,
+    best: HashMap<usize, i32>,
+    weights: Option<Vec<f32>>,
+}
+
+impl NineKeys {
+    pub fn new(letters: &NineKeyLetters) -> Self {
+        NineKeys {
+            one_separates: letters.separator == Some(super::pinyin_session::NINE_KEYS_SEPARATOR),
+            letters: letters.clone(),
+            taken: Vec::new(),
+            offered: Vec::new(),
+            offered_at: -1,
+            offered_presses: Vec::new(),
+            id: 0,
+            best: HashMap::new(),
+            weights: None,
+        }
+    }
+
+    pub fn clear(&mut self) {
+        self.taken.clear();
+        self.show(Vec::new(), -1, Vec::new());
+    }
+
+    // a different list gets a new id: a pick from the last is stale
+    fn show(&mut self, syllables: Vec<Text>, at: i64, presses: Vec<usize>) {
+        if syllables == self.offered && at == self.offered_at && presses == self.offered_presses {
+            return;
+        }
+        self.offered = syllables;
+        self.offered_at = at;
+        self.offered_presses = presses;
+        self.id = (self.id + 1) % Action::SYLLABLE_IDS;
+    }
+
+    /// `forgetBest`.
+    pub fn forget_best(&mut self) {
+        self.best.clear();
+    }
+
+    /// `note`: the best reading's [syllables] from [from], the [k]th ending at [ends][k].
+    pub fn note(&mut self, from: usize, ends: &[usize], syllables: &[i32]) {
+        for (k, &s) in syllables.iter().enumerate() {
+            self.best.insert(if k == 0 { from } else { ends[k - 1] }, s);
+        }
+    }
+
+    /// `offer`: what the first digits after [from] may be per [graph]: the best reading's syllable, then longer
+    /// first, of a length the most taken, then those no tap clearly contradicts, then commoner; then initials.
+    pub fn offer(
+        &mut self,
+        input: &[u16],
+        from: usize,
+        graph: &SyllableGraph,
+        pressed: &PressedKeys,
+        keyed: &dyn Keyed,
+        bar: Bar,
+        data: &PinyinData,
+    ) {
+        let Some(key) = (from..input.len()).find(|&i| keyed.is_key(input[i])) else {
+            return self.show(Vec::new(), -1, Vec::new());
+        };
+        // an initial taken that binds this key as its final (grouped 双拼): its syllables from the initial on
+        let at = bound_from(input, from, key, graph).unwrap_or(key);
+        let first = self.best.get(&at).copied().unwrap_or(-1);
+        let found = syllables_at(graph, from, at);
+        let mut bars: HashMap<usize, HashMap<Text, i32>> = HashMap::new();
+        let none = BTreeMap::new();
+        let mut taken: HashMap<i32, i32> = HashMap::new();
+        for (&s, &len) in found.iter() {
+            let b = bars.entry(len).or_insert_with(|| bar(&pressed.keys(at, at + len, &none)));
+            taken.insert(s, b.get(&u16s(syllables().spelling(s))).copied().unwrap_or(0));
+        }
+        let taps = pressed.taps(at, input.len());
+        let objections: HashMap<i32, bool> = match &taps {
+            None => HashMap::new(),
+            Some(t) => {
+                found.iter().map(|(&s, &len)| (s, self.objected(input, at, syllables().spelling(s), len, t))).collect()
+            }
+        };
+        let weights = self.weights(data);
+        let mut order: Vec<i32> = found.keys().copied().collect();
+        // the bar's top matches the code line; of the rest a reading of more digits is never under a shorter one
+        order.sort_by(|&a, &b| {
+            (b == first)
+                .cmp(&(a == first))
+                .then(found.get(&b).cmp(&found.get(&a)))
+                .then(taken[&b].cmp(&taken[&a]))
+                .then(objections.get(&a).copied().unwrap_or(false).cmp(&objections.get(&b).copied().unwrap_or(false)))
+                .then(java_compare(weights[b as usize], weights[a as usize]))
+        });
+        let initials: Vec<Text> =
+            if at == key { keyed.initials_of(input[at]).iter().map(|i| u16s(i)).collect() } else { Vec::new() };
+        let mut presses: HashMap<Text, usize> = HashMap::new();
+        for (&s, &len) in found.iter() {
+            presses.insert(u16s(syllables().spelling(s)), len);
+        }
+        // an initial taken as a key that alone reads a same-looking syllable (zhuyin ㄓ for zhi and zh): the initial only
+        let keyed_shown: Vec<Text> =
+            initials.iter().filter(|i| keyed.key_of(i).is_some()).map(|i| keyed.shown_offered(i)).collect();
+        let mut offered: Vec<Text> = order
+            .iter()
+            .map(|&s| u16s(syllables().spelling(s)))
+            .filter(|s| !keyed_shown.contains(&keyed.shown_offered(s)))
+            .collect();
+        offered.extend(initials);
+        offered.truncate(Action::SYLLABLE_MAX);
+        let presses = offered.iter().map(|s| presses.get(s).copied().unwrap_or(1)).collect();
+        self.show(offered, at as i64, presses);
+    }
+
+    // whether [spelling]'s keys from [at] were tapped at or past the other letter's centre
+    fn objected(&self, input: &[u16], at: usize, spelling: &str, presses: usize, taps: &[f32]) -> bool {
+        let spelling = u16s(spelling);
+        (0..spelling.len().min(presses)).any(|k| {
+            let tap = taps.get(k).copied().unwrap_or(f32::NAN);
+            let group: &[u16] = if at + k < input.len() { self.letters.letters(input[at + k]) } else { &[] };
+            let mut j = group.iter().position(|&c| c == spelling[k]).map_or(-1, |j| j as i64);
+            if j < 0 && spelling[k] == b'v' as u16 {
+                j = group.iter().position(|&c| c == b'u' as u16).map_or(-1, |j| j as i64);
+            }
+            !tap.is_nan()
+                && at + k < input.len()
+                && self.letters.weighs(input[at + k])
+                && j >= 0
+                && self.letters.against(input[at + k], j as usize, tap) >= OBJECTION
+        })
+    }
+
+    /// `take`: puts the [index]th offered syllable in place of its digits; the new cursor, or None.
+    pub fn take(
+        &mut self,
+        input: &mut Text,
+        index: i32,
+        of: i32,
+        cursor: usize,
+        pressed: &mut PressedKeys,
+        keyed: &dyn Keyed,
+    ) -> Option<usize> {
+        if of != Action::ANY && of != self.id {
+            return None;
+        }
+        let spelling = self.offered.get(usize::try_from(index).ok()?)?.clone();
+        let at = self.offered_at as usize;
+        let was: Text = input[at..at + self.offered_presses[index as usize]].to_vec();
+        let length_before = input.len();
+        let runs = pressed.runs(at, at + was.len());
+        // an initial taken as a key goes on into the next, no separator (no syllable is spelt as an initial)
+        let key = keyed.key_of(&spelling);
+        let put: Text = key.map_or_else(|| spelling.clone(), |k| vec![k]);
+        if put == was {
+            return Some(cursor);
+        }
+        input.splice(at..at + was.len(), put.iter().copied());
+        let end = at + put.len();
+        let added = key.is_none() && (end == input.len() || input[end] != SEPARATOR);
+        if added {
+            input.insert(end, SEPARATOR);
+        }
+        let keys: Text = runs.iter().flat_map(|r| r.keys.iter().copied()).collect();
+        pressed.replace(at, at + was.len(), put.len(), keys, usize::from(added));
+        self.taken.push(Taken { at, was: was.clone(), spelling, put, added, then: input.clone(), runs });
+        Some(if cursor < at { cursor } else { cursor.max(at + was.len()) + input.len() - length_before })
+    }
+
+    /// `letter`: puts [c] in as a letter typed as itself at [cursor]; the new cursor, or None for no letter. With
+    /// [again] (连按) after the same key, or a letter after [picked], it replaces that with the key's next letter.
+    pub fn letter(
+        &mut self,
+        input: &mut Text,
+        c: u16,
+        again: bool,
+        picked: usize,
+        cursor: usize,
+        glided: bool,
+        pressed: &mut PressedKeys,
+        keyed: &dyn Keyed,
+    ) -> Option<usize> {
+        if !(b'a' as u16..=b'z' as u16).contains(&c) {
+            return None;
+        }
+        let upper = c - 32;
+        let same = cursor >= 1 && {
+            let last = cursor - 1;
+            last >= picked && keyed.is_key(input[last]) && self.letters.same_key(input[last], c)
+        };
+        if again && same {
+            input[cursor - 1] = upper;
+            pressed.set(cursor - 1, vec![c], true);
+            return Some(cursor);
+        }
+        // which of its keys was pressed is not told: the letter itself where it is on more than one
+        let key = if again && self.letters.keys_of(c).len() == 1 { self.letters.key(c) } else { upper };
+        pressed.insert(cursor, &[key], glided, f32::NAN, Some(input), Some(&self.letters), None);
+        input.insert(cursor, key);
+        Some(cursor + 1)
+    }
+
+    /// `giveBack`: the last taken syllable back as its keys if nothing was typed since: where it starts.
+    pub fn give_back(&mut self, input: &mut Text, pressed: &mut PressedKeys) -> Option<usize> {
+        let last = self.taken.last()?;
+        // the input itself, not its length: a letter typed as itself replaces the last key in place
+        if last.then != *input {
+            return None;
+        }
+        let last = self.taken.pop()?;
+        input.splice(last.at..last.at + last.put.len(), last.was.iter().copied());
+        if last.added {
+            input.remove(last.at + last.was.len());
+        }
+        pressed.put_back(last.at, last.at + last.put.len() + usize::from(last.added), last.runs);
+        Some(last.at)
+    }
+
+    /// `takes`: the syllables taken and kept, for their digits, under [layout].
+    pub fn takes(&self, layout: &[u16]) -> Vec<Take> {
+        self.taken
+            .iter()
+            .map(|t| Take {
+                layout: layout.to_vec(),
+                digits: t.runs.iter().flat_map(|r| r.keys.iter().copied()).collect(),
+                syllable: t.spelling.clone(),
+            })
+            .collect()
+    }
+
+    /// `anyTaken`.
+    pub fn any_taken(&self) -> bool {
+        !self.taken.is_empty()
+    }
+
+    // each syllable's commonest character's score; for the order offered only
+    fn weights(&mut self, data: &PinyinData) -> Vec<f32> {
+        if self.weights.is_none() {
+            let d = &data.dictionary;
+            let w = (0..syllables().count() as i32)
+                .map(|s| {
+                    let node = d.child(PinyinDictionary::ROOT, s);
+                    if node < 0 {
+                        return f32::NEG_INFINITY;
+                    }
+                    let mut best: Option<f32> = None;
+                    for i in 0..d.word_count(node) {
+                        let v = data.model.score1(d.word(node, i));
+                        // maxOf: the first of the greatest by Float.compare
+                        if best.is_none_or(|b| java_compare(v, b) == Ordering::Greater) {
+                            best = Some(v);
+                        }
+                    }
+                    best.unwrap_or(f32::NEG_INFINITY)
+                })
+                .collect();
+            self.weights = Some(w);
+        }
+        self.weights.clone().expect("weights")
+    }
+}
+
+// the start of taken letters before [key] and its separator if [graph] reads them with [key] as one syllable
+fn bound_from(input: &[u16], from: usize, key: usize, graph: &SyllableGraph) -> Option<usize> {
+    if key < from + 2 || input[key - 1] != SEPARATOR {
+        return None;
+    }
+    let mut start = key - 1;
+    while start > from && (b'a' as u16..=b'z' as u16).contains(&input[start - 1]) {
+        start -= 1;
+    }
+    (start < key - 1 && graph.edges(start - from).any(|e| graph.kind(e) == Kind::Syllable && graph.to(e) > key - from))
+        .then_some(start)
+}
+
+// syllables [graph] reads at [at], each to its most presses, in read order
+fn syllables_at(graph: &SyllableGraph, from: usize, at: usize) -> LinkedMap<i32, usize> {
+    let mut found: LinkedMap<i32, usize> = LinkedMap::new();
+    for e in graph.edges(at - from) {
+        if graph.kind(e) != Kind::Syllable {
+            continue;
+        }
+        let m = graph.matches(e);
+        let length = graph.edge_text(e).len();
+        // 嗯 as m, n, ng: the letters stand for those, as initials
+        for i in 0..m.len() {
+            let s = m.syllables[i];
+            if m.flags[i] != 0 || split(syllables().spelling(s)).is_none() {
+                continue;
+            }
+            let had = found.get(&s).copied();
+            found.insert(s, had.map_or(length, |h| h.max(length)));
+        }
+    }
+    found
+}

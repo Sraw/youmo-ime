@@ -6,6 +6,7 @@
 
 use super::flags::{COMPLETION, FUZZY, NEIGHBOUR};
 use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph, is_separator};
+use super::keyed::{Keyed, pinyin_ways};
 use super::keys::{Near, SlipCost, Slips, Touch};
 use super::latin::{LatinSource, letter_matches, letter_syllable, marked_on_keys};
 use super::nine_keys::{CHAIZI, NineKeyLetters, place, place_y, unit};
@@ -870,6 +871,115 @@ pub fn place_on(touch: &Touch, near: &Near, own: f32) -> f32 {
         return if near.stacked { y } else { x };
     }
     place(x, y)
+}
+
+const INITIAL_LETTERS: &str = "bcdfghjklmnpqrstwxyz";
+
+impl KeySpelling {
+    /// `initialsOf`: initials [code] may start a syllable with.
+    fn initials_of(self, letters: &NineKeyLetters, code: u16) -> Vec<String> {
+        match self {
+            KeySpelling::Pinyin => {
+                let ls: Vec<u16> = if is_fixed_letter(code) { vec![code + 32] } else { letters.letters(code).to_vec() };
+                ls.iter()
+                    .filter(|&&c| INITIAL_LETTERS.encode_utf16().any(|i| i == c))
+                    .map(|&c| String::from_utf16_lossy(&[c]))
+                    .collect()
+            }
+            KeySpelling::Bopomofo => {
+                let ls: Vec<u16> = match ZhuyinKeys::symbol_of(code) {
+                    Some(s) => vec![s],
+                    None => letters.letters(code).to_vec(),
+                };
+                ls.iter().filter_map(|&c| Self::initial_of(c)).map(str::to_string).collect()
+            }
+        }
+    }
+
+    // the pinyin initial a zhuyin symbol stands for, if one
+    fn initial_of(symbol: u16) -> Option<&'static str> {
+        ZHUYIN_INITIALS.iter().copied().find(|i| KeySpelling::Bopomofo.initial(i).is_some_and(|z| z == [symbol]))
+    }
+
+    /// `keyOf`: zhuyin's symbol for an initial.
+    fn key_of(self, offered: &str) -> Option<u16> {
+        match self {
+            KeySpelling::Pinyin => None,
+            KeySpelling::Bopomofo => {
+                let i = self.initial(offered)?;
+                if i.len() == 1 { ZhuyinKeys::symbol_code(i[0]) } else { None }
+            }
+        }
+    }
+
+    /// `phraseWays`.
+    fn phrase_ways(self, letters: &NineKeyLetters, c: u16) -> Option<Vec<String>> {
+        match self {
+            KeySpelling::Pinyin => None,
+            KeySpelling::Bopomofo if ZhuyinKeys::tone_of(c) > 0 => Some(Vec::new()),
+            KeySpelling::Bopomofo => {
+                let symbols: Vec<u16> = match ZhuyinKeys::symbol_of(c) {
+                    Some(s) => vec![s],
+                    None if letters.is_code(c) => letters.letters(c).to_vec(),
+                    None => return None,
+                };
+                let mut out: Vec<String> = Vec::new();
+                for s in symbols {
+                    for w in pinyin_ways(s) {
+                        if !out.iter().any(|o| o == w) {
+                            out.push(w.to_string());
+                        }
+                    }
+                }
+                Some(out)
+            }
+        }
+    }
+}
+
+impl Keyed for T9Segmenter<'_> {
+    fn letters(&self) -> &NineKeyLetters {
+        &self.letters
+    }
+
+    fn is_key(&self, c: u16) -> bool {
+        T9Segmenter::is_key(self, c)
+    }
+
+    fn initials_of(&self, code: u16) -> Vec<String> {
+        self.spelling.initials_of(&self.letters, code)
+    }
+
+    // digits say nothing: as many letters as were typed
+    fn started(&self, syllable: i32, keys: usize) -> Vec<u16> {
+        let mut s = self.spelling.of_id(syllable);
+        s.truncate(keys);
+        s
+    }
+
+    fn spelt(&self, syllable: i32) -> Vec<u16> {
+        self.spelling.of_id(syllable)
+    }
+
+    fn shown_offered(&self, offered: &[u16]) -> Vec<u16> {
+        T9Segmenter::shown_offered(self, offered)
+    }
+
+    fn key_of(&self, offered: &[u16]) -> Option<u16> {
+        self.spelling.key_of(&String::from_utf16_lossy(offered))
+    }
+
+    fn separates(&self, c: u16) -> bool {
+        self.spelling.separates(c)
+    }
+
+    fn phrase_ways(&self, c: u16) -> Option<Vec<String>> {
+        self.spelling.phrase_ways(&self.letters, c)
+    }
+
+    fn space_tone(&self) -> Option<u16> {
+        (self.letters == *ZhuyinKeys::dachen()).then(|| ZhuyinKeys::tone_code(1))
+    }
 }
 
 /// 拆字's U at the start, the one edge there (`GraphEdges.addedChaizi`).
