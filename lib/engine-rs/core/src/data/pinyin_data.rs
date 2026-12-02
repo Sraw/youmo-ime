@@ -186,14 +186,51 @@ mod section {
     pub const DICT_WORDS: i32 = 7;
     pub const DICT_WEIGHT: i32 = 20;
     pub const DICT_WEIGHT_CODEBOOK: i32 = 21;
+    pub const WORD_LAYER: i32 = 22;
 }
 
-/// `pinyin.data`'s parts that decoding reads: the vocabulary, the dictionary and the language model. Its
-/// layers, tones and readings (sections 22 on) are not read yet.
+/// The dictionary's layers by [names] and each word's, for [`LayerPrior`](crate::lattice::LayerPrior). A word in
+/// several is of the first.
+pub struct WordLayers<'a> {
+    pub names: Vec<String>,
+    packed: Option<BitPacked<'a>>,
+    pub words: usize,
+}
+
+impl<'a> WordLayers<'a> {
+    pub const BASE: &'static str = "base";
+    pub const NEW: &'static str = "new";
+
+    pub fn new(names: Vec<String>, packed: Option<BitPacked<'a>>, words: usize) -> Result<Self> {
+        ensure!(!names.is_empty() && names.iter().all(|n| !n.is_empty()), "layer names {}", names.join(","));
+        if let Some(p) = &packed {
+            ensure!(p.size == words, "layers for {} of {words} words", p.size);
+            // here, not in layer(): that runs for every word scored and must not fail on a key press
+            p.check_below("word layers", names.len() as i32)?;
+        }
+        Ok(WordLayers { names, packed, words })
+    }
+
+    pub fn count(&self) -> usize {
+        self.names.len()
+    }
+
+    #[inline]
+    pub fn layer(&self, word: i32) -> usize {
+        match &self.packed {
+            Some(p) if word >= 0 && (word as usize) < p.size => p.get(word as usize) as usize,
+            _ => 0,
+        }
+    }
+}
+
+/// `pinyin.data`'s parts that decoding reads: the vocabulary, the dictionary, the language model and the word
+/// layers. Its tones and readings (sections 23 on) are not read yet.
 pub struct PinyinData<'a> {
     pub vocabulary: Vocabulary<'a>,
     pub dictionary: PinyinDictionary<'a>,
     pub model: NgramModel<'a>,
+    pub layers: WordLayers<'a>,
 }
 
 impl<'a> PinyinData<'a> {
@@ -227,6 +264,13 @@ impl<'a> PinyinData<'a> {
         )?;
         let model = NgramModel::new(&file, int("lm.vocabulary")? as i32, int("lm.unknown")? as i32)?;
         ensure!(model.vocabulary_size as usize <= vocabulary.size(), "the model has more words than the vocabulary");
-        Ok(PinyinData { vocabulary, dictionary, model })
+        let names: Vec<String> = match meta.get("layers") {
+            Some(l) => l.split(',').map(str::to_string).collect(),
+            None => vec![WordLayers::BASE.to_string()],
+        };
+        // asked for, not has(): a damaged section table loses a section and still passes its checksums
+        let packed = if names.len() > 1 { Some(file.bit_packed(WORD_LAYER)?) } else { None };
+        let layers = WordLayers::new(names, packed, vocabulary.size())?;
+        Ok(PinyinData { vocabulary, dictionary, model, layers })
     }
 }

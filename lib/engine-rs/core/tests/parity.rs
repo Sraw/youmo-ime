@@ -47,3 +47,13 @@ fn decodes_as_kotlin_on_every_feature() {
 fn decodes_as_kotlin_in_every_shuangpin_scheme() {
     check("shuangpin.tsv", true);
 }
+
+#[test]
+fn decodes_as_kotlin_on_grouped_keys() {
+    check("keyed.tsv", true);
+}
+
+#[test]
+fn decodes_as_kotlin_in_shuangpin_on_grouped_keys() {
+    check("grouped-shuangpin.tsv", true);
+}

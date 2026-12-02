@@ -10,18 +10,25 @@ import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.lattice.Candidate
 import org.fcitx.fcitx5.android.engine.lattice.CoarseWords
 import org.fcitx.fcitx5.android.engine.lattice.Decoding
+import org.fcitx.fcitx5.android.engine.lattice.LayerPrior
 import org.fcitx.fcitx5.android.engine.lattice.PinyinDecoder
 import org.fcitx.fcitx5.android.engine.lattice.StartWords
 import org.fcitx.fcitx5.android.engine.lattice.UserWords
 import org.fcitx.fcitx5.android.engine.lattice.WordScorer
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
+import org.fcitx.fcitx5.android.engine.pinyin.GroupedShuangpinSegmenter
+import org.fcitx.fcitx5.android.engine.pinyin.KeyedSegmenter
 import org.fcitx.fcitx5.android.engine.pinyin.LatinWords
+import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.PinyinSegmenter
 import org.fcitx.fcitx5.android.engine.pinyin.Segmenter
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinSegmenter
+import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.pinyin.T9Segmenter
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
+import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 
 /**
  * Candidates for each input of a script, in the lines lib/engine-rs's `youmo-engine dump` writes:
@@ -29,10 +36,13 @@ import org.fcitx.fcitx5.android.engine.pinyin.Touch
  *
  * A line is an input: `input`, then optionally a tab and the words before (`prev2,prev` as ids), a tab and a
  * touch per key ([Touch.text], `-` for none, space-separated), a tab and further asks of the same decode (`w<n>`
- * more words, `m<n>` more sentences, `a<from>,<to>` words between, `s<to>` start words). A line starting with
- * `@` sets how what follows is decoded, and is echoed: `@typos`, `@neighbours`, `@latin`, `@incremental`,
- * `@whole`, `@tones`, `@abbreviations` with `on` or `off`; `@fuzzy` and `@coarse` with a comma-separated list or
- * `-`; `@shuangpin` with a scheme's name or `-` for full pinyin;
+ * more words, `m<n>` more sentences, `a<from>,<to>` words between, `s<to>` start words), a tab and a tap place
+ * per key (comma-separated, `n` for none). A line starting with `@` sets how what follows is decoded, and is
+ * echoed: `@typos`, `@neighbours`, `@latin`, `@incremental`, `@whole`, `@tones` (1 to 5 as tone codes, not on
+ * pinyin keys), `@abbreviations` with `on` or `off`; `@fuzzy` and `@coarse` with a comma-separated list or `-`;
+ * `@shuangpin` with a scheme's name or `-` for full pinyin; `@keys` with `nine`, `g14`, `g18`, `ninesp`,
+ * `zhuyin`, `dachen`, `nine:<8 groups>` or `custom:<groups>` (comma-separated, `_` for a space) or `-`, and
+ * with `@shuangpin`, 双拼 on those keys; `@prior` with `name=value,...` over the data's word layers or `-`;
  * `@user <text> <syllables joined by '> <count> <flags>` (flags `c` chosen, `b` blocked, `s` start only, `m`
  * merged, `-` none), `@count <id> <count>`, `@chosen <id>`, `@block <id>` and `@user -` to clear them all.
  */
@@ -78,6 +88,8 @@ internal object DecodeDump {
         val tones: Boolean = false,
         val abbreviations: Boolean = true,
         val shuangpin: String? = null,
+        val keys: String? = null,
+        val prior: String? = null,
         val fuzzy: Set<Fuzzy> = emptySet(),
         val coarse: List<String> = emptyList(),
         val users: List<Entry> = emptyList(),
@@ -99,18 +111,24 @@ internal object DecodeDump {
                 "tones" -> copy(tones = on)
                 "abbreviations" -> copy(abbreviations = on)
                 "shuangpin" -> copy(shuangpin = args.firstOrNull()?.takeIf { it != "-" })
+                "keys" -> copy(keys = args.firstOrNull()?.takeIf { it != "-" })
+                "prior" -> copy(prior = args.firstOrNull()?.takeIf { it != "-" })
                 "fuzzy" -> copy(fuzzy = list().map(Fuzzy::valueOf).toSet())
                 "coarse" -> copy(coarse = list())
-                "user" -> if (args.firstOrNull() == "-") {
-                    copy(users = emptyList(), counts = emptyMap(), chosen = emptySet(), blocked = emptySet())
-                } else {
-                    copy(users = users + Entry(args[0], args[1].split('\'').map(Syllables::id).toIntArray(), args[2].toFloat(), args[3]))
-                }
-                "count" -> copy(counts = counts + (args[0].toInt() to args[1].toFloat()))
-                "chosen" -> copy(chosen = chosen + args[0].toInt())
-                "block" -> copy(blocked = blocked + args[0].toInt())
+                "user", "count", "chosen", "block" -> setUser(parts[0], args)
                 else -> error("no setting @${parts[0]}")
             }
+        }
+
+        private fun setUser(name: String, args: List<String>): Config = when (name) {
+            "user" -> if (args.firstOrNull() == "-") {
+                copy(users = emptyList(), counts = emptyMap(), chosen = emptySet(), blocked = emptySet())
+            } else {
+                copy(users = users + Entry(args[0], args[1].split('\'').map(Syllables::id).toIntArray(), args[2].toFloat(), args[3]))
+            }
+            "count" -> copy(counts = counts + (args[0].toInt() to args[1].toFloat()))
+            "chosen" -> copy(chosen = chosen + args[0].toInt())
+            else -> copy(blocked = blocked + args[0].toInt())
         }
     }
 
@@ -132,14 +150,41 @@ internal object DecodeDump {
         else -> error("no 双拼 scheme $name")
     }
 
+    private fun keyboard(name: String): NineKeyLetters = when {
+        name == "nine" -> NineKeyLetters.STANDARD
+        name == "g14" -> NineKeyLetters.G14
+        name == "g18" -> NineKeyLetters.G18
+        name == "ninesp" -> NineKeyLetters.NINE_SP
+        name == "zhuyin" -> ZhuyinKeys.NINE
+        name == "dachen" -> ZhuyinKeys.DACHEN
+        name.startsWith("nine:") -> NineKeyLetters.of(name.substring(5).split(','))
+        name.startsWith("custom:") -> NineKeyLetters.custom(name.substring(7).split(',').map { it.replace('_', ' ') })
+        else -> error("no keyboard $name")
+    }
+
     // a made-up rule both engines' dumps share, as the zhuyin keyboards' readings would answer
     private fun toneAllows(codePoint: Int, syllable: Int, tone: Int) = (codePoint.toLong() + syllable + tone) % 3 != 0L
 
     private fun decode(data: PinyinData, config: Config, inputs: List<String>, out: Appendable) {
         if (inputs.isEmpty()) return
-        val latin = if (config.latin) LatinWords.of(data.dictionary) else null
-        val segmenter: Segmenter = when (val name = config.shuangpin) {
-            null -> PinyinSegmenter(fuzzy = config.fuzzy, typos = config.typos, neighbours = config.neighbours, latin = latin)
+        val segmenter = segmenter(config, config.keys?.let(::keyboard), if (config.latin) LatinWords.of(data.dictionary) else null)
+        val decoder = decoder(data, config, segmenter)
+        for (line in inputs) decodeLine(line, config, segmenter, decoder, out)
+    }
+
+    private fun segmenter(config: Config, keys: NineKeyLetters?, latin: LatinWords?): Segmenter {
+        val name = config.shuangpin
+        return when {
+            name == null && keys != null -> T9Segmenter(config.fuzzy, config.abbreviations, keys, neighbours = config.neighbours, latin = latin)
+            name == null -> PinyinSegmenter(fuzzy = config.fuzzy, typos = config.typos, neighbours = config.neighbours, latin = latin)
+            keys != null -> GroupedShuangpinSegmenter(
+                scheme(name),
+                keys,
+                fuzzy = config.fuzzy,
+                neighbours = config.neighbours,
+                abbreviations = config.abbreviations,
+                latin = latin,
+            )
             else -> ShuangpinSegmenter(
                 scheme(name),
                 fuzzy = config.fuzzy,
@@ -149,11 +194,14 @@ internal object DecodeDump {
                 latin = latin,
             )
         }
-        val scorer = WordScorer.of(data.model)
+    }
+
+    private fun decoder(data: PinyinData, config: Config, segmenter: Segmenter): PinyinDecoder {
+        val scorer = WordScorer.of(data.model).let { model -> config.prior?.let { LayerPrior.parse(data.layers, it).scorer(model) } ?: model }
         val vocabulary = data.vocabulary
         val user = ListUserWords(config, vocabulary.size)
         val hasUser = config.users.isNotEmpty() || config.counts.isNotEmpty() || config.chosen.isNotEmpty()
-        val decoder = PinyinDecoder(
+        return PinyinDecoder(
             data.dictionary,
             vocabulary,
             scorer,
@@ -162,29 +210,38 @@ internal object DecodeDump {
             whole = if (config.whole) Shifted(scorer, -0.25f) else null,
             uncounted = if (config.whole) Shifted(scorer, -0.5f) else null,
             toneAllows = if (config.tones) ::toneAllows else null,
+            wholeFirst = segmenter.typesLetters,
+            asTyped = { (segmenter as? KeyedSegmenter)?.asTyped(it) ?: it },
         )
-        for (line in inputs) {
-            val fields = line.split('\t')
-            val context = fields.getOrNull(1)?.takeIf { it.isNotEmpty() }?.split(',')
-            val prev2 = context?.get(0)?.toInt() ?: NO_WORD
-            val prev = context?.get(1)?.toInt() ?: NO_WORD
-            val typed = if (!config.tones) fields[0] else fields[0].map { if (it in '1'..'5') (0xF8B0 + (it - '1')).toChar() else it }.joinToString("")
-            val touches = fields.getOrNull(2)?.takeIf { it.isNotEmpty() }?.split(' ')?.map { if (it == "-") null else requireNotNull(Touch.parse(it)) }?.toTypedArray()
-            if (!config.incremental) decoder.reset()
-            val graph = segmenter.segment(typed, null, touches)
-            write(out, line, decoder.decode(graph, prev2, prev))
-            if (config.incremental) decoder.work.let { out.append("K\t${it.arcs}\t${it.steps}\t${it.scored}\t${it.firstScored}\n") }
-            for (ask in fields.getOrNull(3)?.split(' ').orEmpty().filter(String::isNotEmpty)) {
-                val arg = ask.substring(1)
-                when (ask[0]) {
-                    'w' -> writeWords(out, 'X', decoder.words(graph, prev2, prev, arg.toInt()))
-                    'm' -> writeWords(out, 'M', decoder.moreSentences(graph, arg.toInt()))
-                    'a' -> arg.split(',').let { (f, t) -> writeWords(out, 'A', decoder.arcsBetween(graph, f.toInt(), t.toInt())) }
-                    's' -> writeWords(out, 'T', decoder.startWords(graph, arg.toInt(), { it % 2 == 0 }))
-                    else -> error("no ask $ask")
-                }
-            }
+    }
+
+    private fun decodeLine(line: String, config: Config, segmenter: Segmenter, decoder: PinyinDecoder, out: Appendable) {
+        // tone codes on the keyboards that type them: on nine keys 2 to 5 are letters
+        val keys = (segmenter as? KeyedSegmenter)?.letters
+        val toneKeys = config.tones && (keys == null || keys == ZhuyinKeys.NINE || keys == ZhuyinKeys.DACHEN)
+        val fields = line.split('\t')
+        val context = fields.getOrNull(1)?.takeIf { it.isNotEmpty() }?.split(',')
+        val prev2 = context?.get(0)?.toInt() ?: NO_WORD
+        val prev = context?.get(1)?.toInt() ?: NO_WORD
+        val typed = if (!toneKeys) fields[0] else fields[0].map { if (it in '1'..'5') (0xF8B0 + (it - '1')).toChar() else it }.joinToString("")
+        val touches = fields.getOrNull(2)?.takeIf { it.isNotEmpty() }?.split(' ')?.map { if (it == "-") null else requireNotNull(Touch.parse(it)) }?.toTypedArray()
+        val taps = fields.getOrNull(4)?.takeIf { it.isNotEmpty() }?.split(',')?.map { if (it == "n") Float.NaN else it.toFloat() }?.toFloatArray()
+        if (!config.incremental) decoder.reset()
+        val graph = segmenter.segment(typed, taps, touches)
+        write(out, line, decoder.decode(graph, prev2, prev))
+        if (config.incremental) decoder.work.let { out.append("K\t${it.arcs}\t${it.steps}\t${it.scored}\t${it.firstScored}\n") }
+        for (ask in fields.getOrNull(3)?.split(' ').orEmpty().filter(String::isNotEmpty)) {
+            val arg = ask.substring(1)
+            val tag = when (ask[0]) { 'w' -> 'X'; 'm' -> 'M'; 'a' -> 'A'; 's' -> 'T'; else -> error("no ask $ask") }
+            writeWords(out, tag, asked(decoder, graph, ask[0], arg, prev2 to prev))
         }
+    }
+
+    private fun asked(decoder: PinyinDecoder, graph: SyllableGraph, ask: Char, arg: String, context: Pair<Int, Int>): List<Candidate> = when (ask) {
+        'w' -> decoder.words(graph, context.first, context.second, arg.toInt())
+        'm' -> decoder.moreSentences(graph, arg.toInt())
+        'a' -> arg.split(',').let { (f, t) -> decoder.arcsBetween(graph, f.toInt(), t.toInt()) }
+        else -> decoder.startWords(graph, arg.toInt(), { it % 2 == 0 })
     }
 
     /** A trie laid out breadth first, children in syllable order and together, as the app's tries are. */
