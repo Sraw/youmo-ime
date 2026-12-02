@@ -9,7 +9,6 @@ mod aside;
 mod chaizi;
 mod common_word_book;
 mod common_words;
-pub(crate) use common_words::word_lists_entry;
 mod custom_phrases;
 pub mod dump;
 mod emoji;

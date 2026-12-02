@@ -5,25 +5,32 @@
 //! lattice's [UserWords](crate::lattice::UserWords)), the counts learning gives it ([HabitCounts]) and the scores they
 //! make ([UserScorer]).
 
+pub mod backup_lists;
 mod bits;
 pub mod char_gate;
 pub mod continuations;
 mod counts;
 pub mod dictionary_compiler;
 pub mod dictionary_file;
+pub mod dictionary_format;
 pub mod dump;
 pub mod habit_counts;
 pub mod history_lines;
+pub mod import_files;
 mod import_trie;
 pub mod imports;
 pub mod learning_use;
 pub mod long_completions;
 pub mod long_words;
 pub mod model;
+pub mod rare_choice;
+pub mod rare_grid;
 pub mod scorer;
 pub mod source_text;
 mod syllable_trie;
 mod typed_nodes;
+pub mod word_list_files;
+pub mod word_lists;
 pub mod word_pack;
 
 pub use bits::BitSet;
@@ -33,7 +40,10 @@ pub use dictionary_file::DictionaryFile;
 pub use habit_counts::HabitCounts;
 pub use learning_use::LearningUse;
 pub use model::UserModel;
+pub use rare_choice::RareChoice;
+pub use rare_grid::RareGrid;
 pub use scorer::UserScorer;
+pub use word_lists::WordLists;
 pub use word_pack::{SourceError, WordPack};
 
 use crate::pinyin::syllables;
