@@ -8,7 +8,7 @@ use super::script::{action, esc, unesc};
 use super::{Clock, Keys, PinyinParts, PinyinSession, Session, Snapshot, UserSide};
 use crate::data::{PinyinData, WordIndex};
 use crate::dump::keyboard;
-use crate::lattice::CoarseWords;
+use crate::lattice::{CoarseWords, LayerPrior};
 use crate::learn::clock::LearnClock;
 use crate::learn::habits::{Habits, LogHabits};
 use crate::learn::log::{LearnLog, LogOptions};
@@ -19,22 +19,55 @@ use crate::pinyin::{
     Fuzzy, GroupedShuangpinSegmenter, LatinSource, LatinWords, NineKeyLetters, PinyinSegmenter, ShuangpinScheme,
     ShuangpinSegmenter, T9Segmenter, syllables,
 };
-use crate::text::{Text, u16s};
+use crate::reading::{CandidateReadings, ReadingStyle};
+use crate::rerank::reranker::{LIMIT, WEIGHT};
+use crate::rerank::{GatedPicker, Reranker, SentenceModel, SentencePicker};
+use crate::text::{Text, lossy, u16s};
 use crate::user::UserModel;
 use std::cell::OnceCell;
 use std::collections::HashMap;
+use std::path::Path;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
-/// Runs [script] over [data], the lines into [out] (`SessionDump.run`).
+/// Runs [script] over [data], the lines into [out] (`SessionDump.run`), files named relative to the working
+/// directory.
 pub fn run<'d>(data: &'d PinyinData<'d>, script: &str, out: &mut String) {
+    run_in(data, script, Path::new("."), out);
+}
+
+/// [run] with files named relative to [base].
+pub fn run_in<'d>(data: &'d PinyinData<'d>, script: &str, base: &Path, out: &mut String) {
     let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let latin = OnceCell::new();
+    // every model the script names, read before the sessions that borrow them
+    let files = model_files(script, base);
+    let models: HashMap<&str, SentenceModel> = files
+        .iter()
+        .map(|(name, bytes)| (name.as_str(), SentenceModel::load(bytes, false).expect("a sentence model")))
+        .collect();
+    let readings = CandidateReadings::new(data, &index, &data.tones, Box::new(str::to_string));
     let mut runner = Runner::new(data, &index, &latin);
+    runner.models = Some(&models);
+    runner.readings = Some(&readings);
     for line in script.lines() {
         runner.line(line, out);
     }
+}
+
+// the `@rerank` lines' files by name, each read once
+fn model_files(script: &str, base: &Path) -> Vec<(String, Vec<u8>)> {
+    let mut out: Vec<(String, Vec<u8>)> = Vec::new();
+    for line in script.lines().filter(|l| l.starts_with("@rerank\t")) {
+        for name in line.split('\t').skip(1).filter(|n| *n != "-") {
+            if !out.iter().any(|(n, _)| n == name) {
+                let bytes = std::fs::read(base.join(name)).unwrap_or_else(|e| panic!("{name}: {e}"));
+                out.push((name.to_string(), bytes));
+            }
+        }
+    }
+    out
 }
 
 /// `SessionDump.Config`: what the next `@new` session is made with.
@@ -50,6 +83,9 @@ struct Config {
     common: String,
     chaizi: String,
     emoji: HashMap<String, Vec<String>>,
+    prior: Option<String>,
+    rerank: Vec<String>,
+    readings: Option<ReadingStyle>,
 }
 
 const ON: [&str; 7] = ["typos", "abbreviations", "prediction", "builtins", "long", "block", "user"];
@@ -70,6 +106,9 @@ impl Config {
             common: String::new(),
             chaizi: String::new(),
             emoji: HashMap::new(),
+            prior: None,
+            rerank: Vec::new(),
+            readings: None,
         }
     }
 
@@ -77,7 +116,8 @@ impl Config {
         self.flags[name]
     }
 
-    fn set(&mut self, name: &str, arg: &str) {
+    fn set(&mut self, name: &str, args: &[&str]) {
+        let arg = args.first().copied().unwrap_or("");
         let list = || -> Vec<String> {
             if arg == "-" || arg.is_empty() { Vec::new() } else { arg.split(',').map(str::to_string).collect() }
         };
@@ -87,6 +127,19 @@ impl Config {
             "shuangpin" => self.shuangpin = (arg != "-").then(|| arg.to_string()),
             "fuzzy" => self.fuzzy = list().iter().map(|f| Fuzzy::of_name(f).expect("a fuzzy pair")).collect(),
             "page" => self.page = arg.parse().expect("a page size"),
+            "prior" => self.prior = (arg != "-").then(|| arg.to_string()),
+            "rerank" => {
+                self.rerank = if arg == "-" { Vec::new() } else { args.iter().map(|a| a.to_string()).collect() }
+            }
+            "readings" => {
+                self.readings = match arg {
+                    "-" => None,
+                    "off" => Some(ReadingStyle::Off),
+                    "pinyin" => Some(ReadingStyle::Pinyin),
+                    "zhuyin" => Some(ReadingStyle::Zhuyin),
+                    other => panic!("no reading style {other}"),
+                }
+            }
             "coarse" => self.coarse = list(),
             "added" => {
                 // a set in list order, as Kotlin's
@@ -149,6 +202,8 @@ fn tone_allows(code_point: u32, syllable: i32, tone: i32) -> bool {
     (code_point as i64 + syllable as i64 + tone as i64) % 3 != 0
 }
 
+const IMPORT_DAY: i32 = 20_428;
+
 fn b(v: bool) -> &'static str {
     if v { "1" } else { "0" }
 }
@@ -164,11 +219,16 @@ struct Runner<'d> {
     latin: &'d OnceCell<LatinWords<'d, 'd>>,
     config: Config,
     learn_at: Arc<LearnAt>,
+    log: Arc<Mutex<LearnLog>>,
     habits: Arc<LogHabits>,
     clock: Rc<Clock>,
     // the user's model while no session holds it
     user: Option<UserSide<'d>>,
     session: Option<PinyinSession<'d>>,
+    models: Option<&'d HashMap<&'d str, SentenceModel<'d>>>,
+    readings: Option<&'d CandidateReadings<'d>>,
+    // candidates' texts and readings kept for an import
+    marked: Vec<(Text, Text)>,
 }
 
 impl<'d> Runner<'d> {
@@ -184,10 +244,14 @@ impl<'d> Runner<'d> {
             latin,
             config: Config::new(),
             learn_at,
+            log: log.clone(),
             habits,
             clock: Clock::shared(),
             user: Some(UserSide::learning(model, log)),
             session: None,
+            models: None,
+            readings: None,
+            marked: Vec::new(),
         }
     }
 
@@ -213,7 +277,13 @@ impl<'d> Runner<'d> {
                     self.clock.now.set([v[0], v[1], v[2], v[3], v[4], v[5]]);
                 }
                 "at" => self.learn_at.0.store(arg.parse().expect("milliseconds"), Ordering::SeqCst),
-                _ => self.config.set(name, arg),
+                "mark" => self.mark(arg.parse().expect("an index")),
+                "import" => self.import(arg.parse().expect("a batch")),
+                "unimport" => {
+                    let batch = arg.parse().expect("a batch");
+                    self.log.lock().expect("the log").imports(vec![LearnRecord::ImportUndo { batch }]);
+                }
+                _ => self.config.set(name, &f[1..]),
             }
         } else if f[0].starts_with('?') {
             out.push_str(raw);
@@ -225,11 +295,34 @@ impl<'d> Runner<'d> {
             out.push('\n');
             let a = action(&f);
             let s = self.session().apply(&a);
-            write(&s, out);
+            self.write(s, out);
         }
         if let Some(u) = self.user.as_mut() {
             u.sync();
         }
+    }
+
+    /// `mark`: a candidate's words as one, at their syllables (spelt, a space apart).
+    fn mark(&mut self, index: i32) {
+        let Some(words) = self.session().reading_of(index) else { return };
+        let text: String = words.iter().map(|w| w.text.as_str()).collect();
+        let spelt: Vec<&str> =
+            words.iter().flat_map(|w| w.syllables.iter().map(|&y| syllables().spelling(y))).collect();
+        self.marked.push((u16s(&text), u16s(&spelt.join(" "))));
+    }
+
+    /// `import`: the marked words written as an import batch.
+    fn import(&mut self, batch: i32) {
+        if self.marked.is_empty() {
+            return;
+        }
+        let count = self.marked.len() as i32;
+        let mut records =
+            vec![LearnRecord::ImportBatch { id: batch, file: u16s("dump"), local_day: IMPORT_DAY, count }];
+        for (order, (text, reading)) in std::mem::take(&mut self.marked).into_iter().enumerate() {
+            records.push(LearnRecord::Imported { batch, order: order as i32, text, reading });
+        }
+        self.log.lock().expect("the log").imports(records);
     }
 
     fn make(&mut self) {
@@ -314,7 +407,73 @@ impl<'d> Runner<'d> {
         p.coarse = CoarseWords::of(&c.coarse, |w| index.find(&u16s(w)));
         let habits: Arc<dyn Habits> = self.habits.clone();
         p.learn_to = LearnTo { habits, kind, ..LearnTo::default() };
+        if let Some(spec) = &c.prior {
+            let prior = LayerPrior::parse(&self.data.layers, spec, &[], None).expect("a prior");
+            p.prior = Some((0..prior.count()).map(|i| prior.get(i)).collect());
+        }
+        p.reranker = self.picker(p.segmenter.keyed().is_some());
         p
+    }
+
+    /// `picker`: the small model alone, or the gate before the large one, each session its own.
+    fn picker(&self, nine_keys: bool) -> Option<Box<dyn SentencePicker + 'd>> {
+        let names = &self.config.rerank;
+        let models = self.models.expect("the models");
+        let model = |n: &String| &models[n.as_str()];
+        let small = Reranker::new(model(names.first()?), WEIGHT, LIMIT);
+        Some(match names.get(1) {
+            None => Box::new(small),
+            Some(large) => {
+                Box::new(GatedPicker::of(small, Some(Reranker::new(model(large), WEIGHT, LIMIT)), nine_keys))
+            }
+        })
+    }
+
+    /// [s] annotated (`annotated`), then written.
+    fn write(&mut self, s: Snapshot, out: &mut String) {
+        let s = self.annotated(s);
+        write(&s, out);
+    }
+
+    /// `annotated`: 候选词注音's readings and the hints drawn above, as Engines has them for pinyin.
+    fn annotated(&mut self, s: Snapshot) -> Snapshot {
+        let Some(style) = self.config.readings else { return s };
+        let off = style == ReadingStyle::Off;
+        if off && s.hints.iter().all(|h| h.is_empty()) || s.candidates.is_empty() {
+            return s;
+        }
+        let both: Vec<(Vec<String>, Text)> = (0..s.candidates.len())
+            .map(|i| {
+                let hint = s.hints.get(i).cloned().unwrap_or_default();
+                self.reading_and_hint(s.first + i as i32, &s.candidates[i], hint, style)
+            })
+            .collect();
+        let hints: Vec<Text> = (0..s.hints.len()).map(|i| both[i].1.clone()).collect();
+        let readings = both.into_iter().map(|(r, _)| r.iter().map(|t| u16s(t)).collect()).collect();
+        let hints = if !off && hints.iter().all(|h| h.is_empty()) { Vec::new() } else { hints };
+        Snapshot { readings, hints, ..s }
+    }
+
+    fn reading_and_hint(&mut self, index: i32, text: &[u16], hint: Text, style: ReadingStyle) -> (Vec<String>, Text) {
+        let readings = self.readings.expect("the readings");
+        let (text, hint_s) = (lossy(text), lossy(&hint));
+        // a several-readings hint is drawn as it reads after what was put before it (CandidateReadings.SEPARATOR)
+        let before = if hint_s.contains('/') { self.session().looked_up(index).map(|t| lossy(&t)) } else { None };
+        let off = style == ReadingStyle::Off;
+        let above_style = if off { ReadingStyle::Pinyin } else { style };
+        let above = if hint.is_empty() {
+            Vec::new()
+        } else {
+            readings.of_hint(&text, &hint_s, above_style, before.as_deref().unwrap_or(""))
+        };
+        if !above.is_empty() {
+            return (above, Text::new());
+        }
+        if off {
+            return (Vec::new(), hint);
+        }
+        let words = self.session().reading_of(index);
+        (readings.of(&text, style, words.as_deref()), hint)
     }
 
     fn ask(&mut self, f: &[&str], out: &mut String) {
@@ -376,15 +535,21 @@ impl<'d> Runner<'d> {
             }
             "?reread" => match s.reread() {
                 None => q(out, &["-".into()]),
-                Some(snapshot) => write(&snapshot, out),
+                Some(snapshot) => self.write(snapshot, out),
             },
             "?handback" => {
                 let h = s.hand_back();
                 let record = h.record.map(|c| hex(&records::encode(&LearnRecord::Commit(c))));
                 q(out, &[esc(&h.picked), esc(&h.keys), record.unwrap_or_else(|| "-".into())]);
             }
-            "?follow" => write(&s.follow(&unesc(f[1])), out),
-            "?typeall" => write(&s.type_all(&unesc(f[1])), out),
+            "?follow" => {
+                let snapshot = s.follow(&unesc(f[1]));
+                self.write(snapshot, out)
+            }
+            "?typeall" => {
+                let snapshot = s.type_all(&unesc(f[1]));
+                self.write(snapshot, out)
+            }
             "?passedon" => s.passed_on(),
             "?reads" => q(out, &[b(s.reads(unesc(f[1])[0])).into()]),
             "?ends" => q(out, &[b(s.ends_input(unesc(f[1])[0])).into()]),

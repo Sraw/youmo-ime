@@ -403,6 +403,11 @@ internal val COMMANDS = listOf(
         File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { SessionDump.run(loadData(dataPath), it, w) } }
         0
     },
+    Command("session-keys", "<pinyin.data> <keyboard> <set.tsv>[,<set.tsv>...] <out.tsv>", 4..4) { args, _, _ ->
+        val (dataPath, keyboard, sets, outPath) = args.operands
+        File(outPath).bufferedWriter().use { w -> SessionKeys.write(loadData(dataPath), keyboard, sets, w) }
+        0
+    },
     Command("glide-session-dump", "<pinyin.data> <script.txt> <out.tsv> [--table <table.data> --name <kind>]", 3..3, "table", "name") { args, _, _ ->
         val (dataPath, scriptPath, outPath) = args.operands
         val table = args.options["table"]?.let { TableDictionary(CodeTable.load(mapFile(it), verify = false)) }

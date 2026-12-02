@@ -17,11 +17,11 @@ use super::{
 };
 use crate::data::{ModelScorer, NO_WORD, NgramModel, PinyinData, WordIndex};
 use crate::lattice::{
-    CharReadings, CoarseWords, Decoder, DecoderParts, DecoderState, ModelScores, Penalties, Predictor, TextWords,
-    WordScorer, char_readings_of, previous,
+    CharReadings, CoarseWords, Decoder, DecoderParts, DecoderState, LayerPrior, ModelScores, PackLayers, Penalties,
+    Predictor, TextWords, WordScorer, char_readings_of, previous,
 };
 use crate::learn::commit_rows::{self, Pick};
-use crate::learn::{Changes, Commit, LearnLog, LearnTo, Word};
+use crate::learn::{Changes, Commit, LearnLog, LearnState, LearnTo, Word};
 use crate::phrase::{CommonWordBook, CustomPhrases, PartsLookup, PhraseBook, Spelling};
 use crate::pinyin::{CHAIZI, Keyed, NineKeyLetters, SEPARATOR, Segmenter, SyllableGraph, Touch, ZhuyinKeys};
 use crate::reading::WordReading;
@@ -157,7 +157,9 @@ pub type EmojiOf<'d> = Box<dyn Fn(&str) -> Vec<String> + 'd>;
 pub type BlockWith<'d> = Box<dyn FnMut(&mut UserModel<'d>, &Entry) + 'd>;
 
 // the counts learning goes into, the log, and the changes heard and not yet applied
-type Learned = (HabitCounts, Arc<Mutex<LearnLog>>, Arc<Mutex<Vec<Changes>>>);
+/// Each change heard, with the state it left when a later record has changed that since.
+type Heard = Vec<(Changes, Option<LearnState>)>;
+type Learned = (HabitCounts, Arc<Mutex<LearnLog>>, Arc<Mutex<Heard>>);
 
 /// What a [PinyinSession] reads and with what settings: `PinyinSession`'s parameters, with the segmenter's
 /// `typing` and `toneAllows`, which the Rust traits do not carry.
@@ -169,6 +171,8 @@ pub struct PinyinParts<'d> {
     pub spelling: Spelling,
     pub tone_allows: Option<ToneRule<'d>>,
     pub penalties: Penalties,
+    /// `prior`: [`LayerPrior`]'s values over the data's layers, the user's model naming a pack word's layer.
+    pub prior: Option<Vec<f32>>,
     pub spell: bool,
     pub keys_shown: bool,
     pub page_size: usize,
@@ -201,6 +205,7 @@ impl<'d> PinyinParts<'d> {
             spelling: Spelling::FullPinyin,
             tone_allows: None,
             penalties: Penalties::default(),
+            prior: None,
             spell: false,
             keys_shown: false,
             page_size: DEFAULT_PAGE_SIZE,
@@ -239,12 +244,19 @@ impl<'d> UserSide<'d> {
     /// A model learning from [log]: its counts attached to the log's state, the log's listener set.
     pub fn learning(mut model: UserModel<'d>, log: Arc<Mutex<LearnLog>>) -> Self {
         let mut counts = HabitCounts::new();
-        let changes: Arc<Mutex<Vec<Changes>>> = Arc::default();
+        let changes: Arc<Mutex<Heard>> = Arc::default();
         {
             let mut l = log.lock().expect("the log");
             counts.attach(&mut model, l.state());
             let to = changes.clone();
-            l.listener = Some(Box::new(move |c: &Changes| to.lock().expect("changes").push(c.clone())));
+            l.listener = Some(Box::new(move |c: &Changes| to.lock().expect("changes").push((c.clone(), None))));
+            // Kotlin's listener counts each change against the state as it left it, not as later records do
+            let at = changes.clone();
+            l.changing = Some(Box::new(move |state: &LearnState| {
+                if let Some((_, left @ None)) = at.lock().expect("changes").last_mut() {
+                    *left = Some(state.clone());
+                }
+            }));
         }
         UserSide { model, learned: Some((counts, log, changes)) }
     }
@@ -257,16 +269,16 @@ impl<'d> UserSide<'d> {
         counts.settle(&mut self.model, l.state());
     }
 
-    /// The changes heard since, applied.
+    /// The changes heard since, applied in turn, each against the state it left.
     pub fn sync(&mut self) {
         let Some((counts, log, changes)) = self.learned.as_mut() else { return };
-        let pending: Vec<Changes> = std::mem::take(&mut *changes.lock().expect("changes"));
+        let pending: Heard = std::mem::take(&mut *changes.lock().expect("changes"));
         if pending.is_empty() {
             return;
         }
         let l = log.lock().expect("the log");
-        for c in &pending {
-            counts.apply(&mut self.model, l.state(), c);
+        for (c, left) in &pending {
+            counts.apply(&mut self.model, left.as_ref().unwrap_or(l.state()), c);
         }
     }
 }
@@ -306,14 +318,21 @@ pub(super) fn with_decoder<'d, T>(
     f: impl FnOnce(&mut Decoder) -> T,
 ) -> T {
     let scorers = Scorers::new(&p.data.model, user, p.use_);
+    let prior = p.prior.as_ref().map(|v| {
+        let extra = user.map(|u| u as &dyn PackLayers);
+        LayerPrior::new(&p.data.layers, Some(v.clone()), extra).expect("a prior over the data's layers")
+    });
+    let main_p = prior.as_ref().map(|r| r.scorer(scorers.main.as_ref()));
+    let zero_p = prior.as_ref().zip(scorers.zero.as_deref()).map(|(r, z)| r.scorer(z));
+    let main: &dyn WordScorer = main_p.as_ref().map_or(scorers.main.as_ref(), |s| s);
+    let zero: Option<&dyn WordScorer> = zero_p.as_ref().map(|s| s as &dyn WordScorer).or(scorers.zero.as_deref());
     let as_typed = |t: &[u16]| p.segmenter.typed_or_self(t);
-    let mut parts = DecoderParts::new(&p.data.dictionary, &p.data.vocabulary, scorers.main.as_ref());
+    let mut parts = DecoderParts::new(&p.data.dictionary, &p.data.vocabulary, main);
     parts.penalties = p.penalties;
     parts.user = user.map(|u| u as &dyn crate::lattice::UserWords);
     parts.whole_first = p.segmenter.types_letters();
     parts.coarse = Some(&p.coarse);
     parts.as_typed = Some(&as_typed);
-    let zero = scorers.zero.as_deref();
     parts.whole = p.use_.whole(user.is_some()).and(zero);
     parts.uncounted = p.use_.uncounted(user.is_some()).and(zero);
     parts.tone_allows = p.tone_allows.as_deref();
@@ -420,6 +439,8 @@ impl<'d> PinyinSession<'d> {
         self.user.as_ref().map(|u| &u.model)
     }
 
+    /// The learning record's changes since, applied to the user's model: Kotlin's listener applies them as each
+    /// record is written, so every read starts with them.
     fn sync(&mut self) {
         if let Some(u) = self.user.as_mut() {
             u.sync();
@@ -502,6 +523,7 @@ impl<'d> PinyinSession<'d> {
     /// `typeAll`: [keys] typed as keys one after another, read once; on the nine keys and for non-letters still one
     /// at a time, as each may change what the next means.
     pub fn type_all(&mut self, keys: &[u16]) -> Snapshot {
+        self.sync();
         if keys.is_empty()
             || self.nine_keys.is_some()
             || !keys.iter().all(|&c| (b'a' as u16..=b'z' as u16).contains(&c))
@@ -1424,6 +1446,7 @@ fn after_chaizi_u(chaizi: &dyn PartsLookup, input: &[u16], from: usize, c: &Cand
 
 impl Session for PinyinSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
+        self.sync();
         // read only for 空格上屏联想词
         let spp = self.p.space_picks_prediction;
         let was = (spp && self.predicting).then(|| self.texts());
@@ -1483,6 +1506,7 @@ impl Session for PinyinSession<'_> {
     }
 
     fn candidates(&mut self, from: i32, count: i32) -> Vec<Choice> {
+        self.sync();
         self.read_until((from + count).max(0) as usize);
         let all = &self.last_read.candidates;
         let a = (from.max(0) as usize).min(all.len());
@@ -1494,6 +1518,7 @@ impl Session for PinyinSession<'_> {
     }
 
     fn offers(&mut self, index: i32) -> Offers {
+        self.sync();
         let Some(c) = self.at(index) else { return Offers::NONE };
         if self.predicting {
             return self.prediction_offers(&c);
@@ -1515,6 +1540,7 @@ impl Session for PinyinSession<'_> {
 
     // a prediction's code; a candidate the habits ranked, its tier and uses under its level's code
     fn why(&mut self, index: i32) -> Option<Why> {
+        self.sync();
         let c = self.at(index)?;
         if self.predicting {
             return self.predictions.why(true, index);
@@ -1527,6 +1553,7 @@ impl Session for PinyinSession<'_> {
     }
 
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {
+        self.sync();
         let c = self.at(index)?;
         let entries = self.entries(&c, None)?;
         let size = self.p.data.vocabulary.size() as i32;
@@ -1547,6 +1574,7 @@ impl Session for PinyinSession<'_> {
     }
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
+        self.sync();
         let c = self.at(index)?;
         let text = u16s(&c.text);
         (!self.predicting && self.last_read.aside.contains_key(&c.text) && is_one_han(&text))
@@ -1563,6 +1591,7 @@ impl Session for PinyinSession<'_> {
     }
 
     fn reread(&mut self) -> Option<Snapshot> {
+        self.sync();
         if self.input.is_empty() && !self.predicting {
             return None;
         }
@@ -1581,6 +1610,7 @@ impl Session for PinyinSession<'_> {
     }
 
     fn hand_back(&mut self) -> HandedBack {
+        self.sync();
         let keys = self.p.segmenter.typed_or_self(&self.input[self.read_from()..]);
         if !self.pieces.is_empty() {
             let picked = self.commit_raw(true).commit;

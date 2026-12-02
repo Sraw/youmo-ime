@@ -27,7 +27,7 @@ fn sessions_answer_as_kotlin() {
     for n in 0.. {
         let Ok(expected) = std::fs::read_to_string(parity(&format!("session/case-{n}.tsv"))) else { break };
         let mut actual = String::new();
-        dump::run(&data, &script_of(&expected), &mut actual);
+        dump::run_in(&data, &script_of(&expected), &parity(""), &mut actual);
         // the first line that differs, not the whole file
         for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
             assert_eq!(e, a, "case-{n} line {}", i + 1);
