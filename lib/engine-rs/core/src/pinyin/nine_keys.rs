@@ -232,6 +232,11 @@ impl NineKeyLetters {
         out
     }
 
+    /// Whether [groups] make a keyboard of their own (`Groups.problem` finds none).
+    pub fn fits(groups: &[&str]) -> bool {
+        shape_fits(&groups.iter().map(|g| utf16(g)).collect::<Vec<_>>())
+    }
+
     /// Zhuyin keys with their own codes: no separator.
     pub(crate) fn zhuyin(keys: Vec<Vec<u16>>, codes: Vec<u16>) -> Self {
         Self::new(keys, codes, None)
