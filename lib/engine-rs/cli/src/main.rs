@@ -12,6 +12,10 @@
 //!   ime-eval's `table-dump`; the pinyin data's model weighs them where the script turns it on.
 //! - `english-dump <english.data> <script>`: an English script read, in the format of ime-eval's `english-dump`.
 //! - `english-bench <english.data> <script> [rounds]`: the same script's reads timed.
+//! - `rerank-dump <model.safetensors> <large.safetensors|-> <inputs>`: the sentence reranker's scores and picks
+//!   ([`rerank_dump`]).
+
+mod rerank_dump;
 
 use std::io::{BufWriter, Write};
 use std::process::ExitCode;
@@ -26,7 +30,7 @@ use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]"
+        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>"
     );
     ExitCode::from(2)
 }
@@ -213,7 +217,15 @@ fn main() -> ExitCode {
     if args.len() < 4 {
         return usage();
     }
-    match run(&args) {
+    let done = if args[1] == "rerank-dump" {
+        if args.len() < 5 {
+            return usage();
+        }
+        rerank_dump::run(&args, &mut BufWriter::new(std::io::stdout().lock()))
+    } else {
+        run(&args)
+    };
+    match done {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("youmo-engine: {e}");
