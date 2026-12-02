@@ -106,9 +106,41 @@ impl<K: Hash + Eq + Clone, V> LinkedMap<K, V> {
     }
 }
 
+/// `java.util.Random`: its 48-bit generator, for a sample that must be the JVM's.
+pub struct JavaRandom {
+    seed: u64,
+}
+
+impl JavaRandom {
+    const MULTIPLIER: u64 = 0x5_DEEC_E66D;
+    const MASK: u64 = (1 << 48) - 1;
+
+    pub fn new(seed: i64) -> Self {
+        JavaRandom { seed: (seed as u64 ^ Self::MULTIPLIER) & Self::MASK }
+    }
+
+    fn next(&mut self, bits: u32) -> i32 {
+        self.seed = (self.seed.wrapping_mul(Self::MULTIPLIER).wrapping_add(0xB)) & Self::MASK;
+        (self.seed >> (48 - bits)) as i32
+    }
+
+    pub fn next_double(&mut self) -> f64 {
+        let high = (self.next(26) as i64) << 27;
+        (high + self.next(27) as i64) as f64 * (1.0 / (1u64 << 53) as f64)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn java_random_doubles() {
+        // new java.util.Random(42).nextDouble(), twice
+        let mut r = JavaRandom::new(42);
+        assert_eq!(r.next_double(), 0.7275636800328681);
+        assert_eq!(r.next_double(), 0.6832234717598454);
+    }
 
     #[test]
     fn keeps_insertion_order() {
