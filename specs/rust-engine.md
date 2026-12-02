@@ -73,7 +73,7 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
 | P0 | `pinyin.data`'s vocabulary, dictionary and model; full pinyin's segmenter (typos on or off); one decode from scratch: lattice, beam search, sentences and first words; the parity checks and CI | done |
 | P1 | the rest of a pinyin decode: user words, fuzzy pairs, slips and touches, tones, the coarse list, layer priors, building on the last key's decode; 双拼, nine keys and the grouped keyboards (注音 and 双拼 on them included) | done |
 | P2 | the other input methods' decoding: tables, English, strokes, then phrases, readings, glide, the handwriting decoder, rerank | done: tables' lookup, 笔画's and English's decoding (typed, nine keys, glide, autocorrection), the phrase lookups, the readings, the sentence reranker and the handwriting decoder; pinyin's and tables' glide readings (`PinyinGlide`, `TableGlide`) and the sessions' keys, pages and learning come with P3 |
-| P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost`, held to the Kotlin one over the UAT cases | |
+| P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost`, held to the Kotlin one over the UAT cases | user words, learning, its controls and backups done; sessions: the boundary (`Session`, `Action`, `Snapshot`), the helpers they share and `PinyinSession` (full pinyin, 双拼, the nine keys, grouped keyboards and 注音) held to Kotlin's, with the session dump the other sessions share; the other sessions, `Engines` and `EngineHost` to come |
 | P4 | Android binds at that door (a `.so` per ABI from cargo-ndk), behind a setting, measured on phones; then the other platforms | |
 | P5 | the Kotlin engine goes | |
 
@@ -191,6 +191,11 @@ no 拆字, emoji or character info, so `phrase-dump` ran on the golden files' ma
 `reading-dump` on v0.7.0's `pinyin.data` and `stroke.data` (with the golden files' `charinfo.data`, the pack
 having none) over the pinyin-chat set's texts and `readings/chat.tsv`'s words: 33,105 inputs over every verb,
 identical.
+The pinyin session, at P3 on v0.7.0's `pinyin.data` (`session-dump` in both): the 3,002 sentences of the pinyin,
+pinyin-long and pinyin-chat sets typed key by key in one session each, half after their context, picked by
+space and the second candidate, committed raw, 联想 picked or put away, learning all along: 77,374 actions and
+4,172 questions each in full pinyin, on the nine keys, and with 空格上屏联想词, fuzzy pairs and neighbours on;
+1,029,172 lines, identical. 双拼 and the grouped keyboards are held by the golden files alone so far.
 
 ### Running the checks
 
@@ -201,6 +206,8 @@ cargo build --release
 ./gradlew :lib:ime-eval:run --args="decode-dump <pinyin.data> <inputs.txt> kotlin.tsv [--no-typos]"
 cmp rust.tsv kotlin.tsv
 ./target/release/youmo-engine bench <pinyin.data> <inputs.txt> [rounds]
+./target/release/youmo-engine session-dump <pinyin.data> <script.txt> > rust.tsv
+./gradlew :lib:ime-eval:run --args="session-dump <pinyin.data> <script.txt> kotlin.tsv"
 ```
 
 `pinyin.data` is the text pack's `engine/pinyin.data` (unzip the `.youmopack`); an input list is one input
