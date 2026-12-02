@@ -48,34 +48,26 @@ fn unsaved(message: String) -> io::Error {
 
 impl WordLists {
     pub fn new(dir: Option<Arc<dyn UserFiles>>, on_error: OnError) -> Self {
-        let mut lists = WordLists {
+        let l = load(dir.as_deref(), &*on_error);
+        WordLists {
             dir,
             on_error,
-            unread: HashSet::new(),
-            unknown: HashMap::new(),
-            added: LinkedMap::new(),
-            blocked: LinkedMap::new(),
-            always: LinkedMap::new(),
+            unread: l.unread,
+            unknown: l.unknown,
+            added: l.added,
+            blocked: l.blocked,
+            always: l.always,
             added_changes: 0,
-        };
-        lists.added = lists.read(ADDED, &word_text::dictionary_entry);
-        // an emoji blocked in its word's reading has that word's syllables, not one per code point
-        lists.blocked = lists.read(BLOCKED, &|line| {
-            let v = split_values(line);
-            (v.len() == 2 || v.len() == 3 && java_float(&v[2]).is_some()).then(|| blocked_entry(&v[0], &v[1]))?
-        });
-        // a file of its own: an older build reads the added list as it was; one deleted by an older build goes here,
-        // or adding it again would bring its mark back
-        lists.always = lists.read_texts(ALWAYS);
-        if !lists.unread.contains(ADDED) {
-            let texts = lists.added_texts();
-            let before = lists.always.len();
-            lists.always.retain(|t, _| texts.contains(t));
-            if lists.always.len() != before {
-                lists.write_texts(ALWAYS);
-            }
         }
-        lists
+    }
+
+    /// The added and blocked words and the added ones voice always puts in, as [new](Self::new) reads [dir] (and
+    /// writes back its voice list pruned), for a reader that holds the directory only for a while.
+    pub fn read(dir: &dyn UserFiles, on_error: &dyn Fn(io::Error)) -> (Vec<Entry>, Vec<Entry>, Vec<String>) {
+        let l = load(Some(dir), on_error);
+        let texts: HashSet<String> = l.added.keys().map(|e| text_string(&e.text)).collect();
+        let always = l.always.keys().filter(|t| texts.contains(*t)).cloned().collect();
+        (l.added.keys().cloned().collect(), l.blocked.keys().cloned().collect(), always)
     }
 
     pub fn added_words(&self) -> Vec<Entry> {
@@ -256,38 +248,6 @@ impl WordLists {
         }
     }
 
-    fn read(&mut self, name: &'static str, entry: &dyn Fn(&str) -> Option<Entry>) -> LinkedMap<Entry, ()> {
-        let mut entries = LinkedMap::new();
-        let Some(file) = self.dir.as_ref().map(|d| d.file(name)) else { return entries };
-        if !file.taken() {
-            return entries;
-        }
-        match file.read() {
-            Ok(bytes) => {
-                let text = Charset::Utf8.decode(&bytes);
-                let mut kept = Vec::new();
-                for line in java_lines(&text) {
-                    let line = String::from_utf16_lossy(line);
-                    match entry(&line) {
-                        Some(e) => {
-                            entries.insert(e, ());
-                        }
-                        None if !super::source_text::is_blank(&line) => kept.push(line),
-                        None => {}
-                    }
-                }
-                if !kept.is_empty() {
-                    self.unknown.insert(name, kept);
-                }
-            }
-            Err(e) => {
-                (self.on_error)(e);
-                self.unread.insert(name);
-            }
-        }
-        entries
-    }
-
     fn write(&mut self, name: &'static str) {
         let Some(dir) = self.dir.clone() else { return };
         let file = dir.file(name);
@@ -316,44 +276,131 @@ impl WordLists {
         }
     }
 
-    fn read_texts(&mut self, name: &'static str) -> LinkedMap<String, ()> {
-        let mut texts = LinkedMap::new();
-        let Some(file) = self.dir.as_ref().map(|d| d.file(name)) else { return texts };
-        if !file.taken() {
-            return texts;
+    fn write_texts(&mut self, name: &'static str) {
+        write_texts(self.dir.as_deref(), name, &self.always, &self.unread, &*self.on_error);
+    }
+}
+
+// what the lists' files held, and which did not read
+struct Loaded {
+    unread: HashSet<&'static str>,
+    unknown: HashMap<&'static str, Vec<String>>,
+    added: LinkedMap<Entry, ()>,
+    blocked: LinkedMap<Entry, ()>,
+    always: LinkedMap<String, ()>,
+}
+
+fn load(dir: Option<&dyn UserFiles>, on_error: &dyn Fn(io::Error)) -> Loaded {
+    let mut unread = HashSet::new();
+    let mut unknown = HashMap::new();
+    let added = read_entries(dir, ADDED, &word_text::dictionary_entry, on_error, &mut unread, &mut unknown);
+    // an emoji blocked in its word's reading has that word's syllables, not one per code point
+    let blocked_line = |line: &str| {
+        let v = split_values(line);
+        (v.len() == 2 || v.len() == 3 && java_float(&v[2]).is_some()).then(|| blocked_entry(&v[0], &v[1]))?
+    };
+    let blocked = read_entries(dir, BLOCKED, &blocked_line, on_error, &mut unread, &mut unknown);
+    // a file of its own: an older build reads the added list as it was; one deleted by an older build goes here,
+    // or adding it again would bring its mark back
+    let mut always = read_texts(dir, ALWAYS, on_error, &mut unread);
+    if !unread.contains(ADDED) {
+        let texts: HashSet<String> = added.keys().map(|e| text_string(&e.text)).collect();
+        let before = always.len();
+        always.retain(|t, _| texts.contains(t));
+        if always.len() != before {
+            write_texts(dir, ALWAYS, &always, &unread, on_error);
         }
-        match file.read() {
-            Ok(bytes) => {
-                let text = Charset::Utf8.decode(&bytes);
-                for line in java_lines(&text) {
-                    let line = String::from_utf16_lossy(line);
-                    let t = trim(&line);
-                    if !t.is_empty() {
-                        texts.insert(t.to_string(), ());
+    }
+    Loaded { unread, unknown, added, blocked, always }
+}
+
+fn read_entries(
+    dir: Option<&dyn UserFiles>,
+    name: &'static str,
+    entry: &dyn Fn(&str) -> Option<Entry>,
+    on_error: &dyn Fn(io::Error),
+    unread: &mut HashSet<&'static str>,
+    unknown: &mut HashMap<&'static str, Vec<String>>,
+) -> LinkedMap<Entry, ()> {
+    let mut entries = LinkedMap::new();
+    let Some(file) = dir.map(|d| d.file(name)) else { return entries };
+    if !file.taken() {
+        return entries;
+    }
+    match file.read() {
+        Ok(bytes) => {
+            let text = Charset::Utf8.decode(&bytes);
+            let mut kept = Vec::new();
+            for line in java_lines(&text) {
+                let line = String::from_utf16_lossy(line);
+                match entry(&line) {
+                    Some(e) => {
+                        entries.insert(e, ());
                     }
+                    None if !super::source_text::is_blank(&line) => kept.push(line),
+                    None => {}
                 }
             }
-            Err(e) => {
-                (self.on_error)(e);
-                self.unread.insert(name);
+            if !kept.is_empty() {
+                unknown.insert(name, kept);
             }
         }
-        texts
+        Err(e) => {
+            on_error(e);
+            unread.insert(name);
+        }
     }
+    entries
+}
 
-    fn write_texts(&mut self, name: &'static str) {
-        let Some(dir) = self.dir.clone() else { return };
-        let file = dir.file(name);
-        if self.unread.contains(name) {
-            (self.on_error)(unsaved(format!("{} did not read: not written over", file.path())));
-            return;
+fn read_texts(
+    dir: Option<&dyn UserFiles>,
+    name: &'static str,
+    on_error: &dyn Fn(io::Error),
+    unread: &mut HashSet<&'static str>,
+) -> LinkedMap<String, ()> {
+    let mut texts = LinkedMap::new();
+    let Some(file) = dir.map(|d| d.file(name)) else { return texts };
+    if !file.taken() {
+        return texts;
+    }
+    match file.read() {
+        Ok(bytes) => {
+            let text = Charset::Utf8.decode(&bytes);
+            for line in java_lines(&text) {
+                let line = String::from_utf16_lossy(line);
+                let t = trim(&line);
+                if !t.is_empty() {
+                    texts.insert(t.to_string(), ());
+                }
+            }
         }
-        let out: String = self.always.keys().map(|t| format!("{t}\n")).collect();
-        dir.mkdirs();
-        let temp = dir.file(&format!("{name}.new"));
-        if let Err(e) = replace_file(&*file, &*temp, |t| write_file(t, out.as_bytes())) {
-            (self.on_error)(unsaved(format!("{} not written: {e}", file.path())));
+        Err(e) => {
+            on_error(e);
+            unread.insert(name);
         }
+    }
+    texts
+}
+
+fn write_texts(
+    dir: Option<&dyn UserFiles>,
+    name: &'static str,
+    texts: &LinkedMap<String, ()>,
+    unread: &HashSet<&'static str>,
+    on_error: &dyn Fn(io::Error),
+) {
+    let Some(dir) = dir else { return };
+    let file = dir.file(name);
+    if unread.contains(name) {
+        on_error(unsaved(format!("{} did not read: not written over", file.path())));
+        return;
+    }
+    let out: String = texts.keys().map(|t| format!("{t}\n")).collect();
+    dir.mkdirs();
+    let temp = dir.file(&format!("{name}.new"));
+    if let Err(e) = replace_file(&*file, &*temp, |t| write_file(t, out.as_bytes())) {
+        on_error(unsaved(format!("{} not written: {e}", file.path())));
     }
 }
 
