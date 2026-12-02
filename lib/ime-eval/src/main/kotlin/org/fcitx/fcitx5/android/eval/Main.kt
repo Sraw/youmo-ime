@@ -398,6 +398,15 @@ internal val COMMANDS = listOf(
         }
         0
     },
+    Command("stroke-dump", "<pinyin.data> <stroke.data> <inputs.txt> <out.tsv> [--charinfo <charinfo.data>]", 4..4, "charinfo") { args, out, _ ->
+        val (dataPath, strokePath, inputsPath, outPath) = args.operands
+        val charInfo = args.options["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) }
+        val dump = StrokeDump(loadData(dataPath), CodeTable.load(mapFile(strokePath), verify = false), charInfo)
+        val from = System.nanoTime()
+        File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { dump.run(it, w) } }
+        out.appendLine("script in %.0f ms".format(Locale.ROOT, (System.nanoTime() - from) / 1e6))
+        0
+    },
     Command("chars", "<pinyin.data>", 1..1) { args, out, _ ->
         CharRanks.report(CharRanks(loadData(args.operands[0])).measure(), out)
         0
