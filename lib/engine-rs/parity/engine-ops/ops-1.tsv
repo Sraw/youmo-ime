@@ -1,0 +1,800 @@
+@userdir	4242
+@settings
+@addword	上下	shang'xia
+Q	1
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	6	0	1
+=	上下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	110	1
+=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乲	乭	买	乮	乯	乳
+e	engine-pinyin	0	105	1
+=		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乲	乭i	买i	乮i	乯i	乭	买
+e	engine-pinyin	0	104	1
+=		ni h	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲之	乲乇	乲与	乲么	乭	买
+e	engine-pinyin	0	97	1
+=		ni ha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	乭	买
+e	engine-pinyin	0	111	1
+=		ni hao	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	乭	买
+e	engine-pinyin	6	0	1
+=	乲义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	什
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+e	engine-pinyin	0	106	1
+=		da j	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	丘乑	两乓	两乑	丘乗	丘	严
+e	engine-pinyin	0	105	1
+=		da ji	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	丘乑	两乓	两乑	严乓	丘	严
+e	engine-pinyin	0	97	1
+=		da jia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乎	丘乌	两乎	两乌	丘乓	丘	严
+e	engine-pinyin	6	0	1
+=	丘乎		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+!backup	KEPT
+L	Backup	1	0	0	-	0
+B	auto-1765000000000.fxlb	1	291	1765000000000	1	4242	0	0.7.0
+!backup	COPY
+L	Backup	1	0	0	918	0
+!backup	PEEK	0
+L	Backup	1	0	1	-	0
+H	1765000000000	1	4242	1	0.7.0
+@addword	中国	zhong'guo
+Q	1
+e	engine-pinyin	0	122	1
+=		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	𠜎	丐	仁	仅
+e	engine-pinyin	0	104	1
+=		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丐	仅	仄	丗
+e	engine-pinyin	0	111	1
+=		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	仈乵	丁	丐
+e	engine-pinyin	0	110	1
+=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	丁
+e	engine-pinyin	0	103	1
+=		zhong	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	仇	中国	仈	仆	丗	仈乂	丁
+e	engine-pinyin	0	103	1
+=		zhong g	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	中国	仇	仈	仆	丗	丁
+e	engine-pinyin	0	117	1
+=		zhong gu	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	中国	仇	仈	仆	丗	丁
+e	engine-pinyin	0	111	1
+=		zhong guo	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	中国	仇	仈	仆	丗	丁
+e	engine-pinyin	6	0	1
+=	中国		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	119	1
+=		w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	享	亪	亮	亯
+e	engine-pinyin	0	111	1
+=		wo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	亪	享	亮	亯
+e	engine-pinyin	0	109	1
+=		wo m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭下	亭乨	亭乧	京下	京乨	亭	京
+e	engine-pinyin	0	101	1
+=		wo me	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	0	110	1
+=		wo men	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	6	0	1
+=	亭乨		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+!backup	RESTORE	0
+L	Backup	1	0	0	-	0
+H	1765000000000	1	4242	1	0.7.0
+?words	ADDED
+Q	上下	shang xia	0	20428	0	0
+Q	中国	zhong guo	0	20428	0	1
+?words	LEARNED
+?words	BLOCKED
+?counts
+Q	2	0	0
+!backup	REVERT
+L	Backup	1	0	0	-	0
+?words	ADDED
+Q	上下	shang xia	0	20428	0	0
+Q	中国	zhong guo	0	20428	0	1
+?words	LEARNED
+?words	BLOCKED
+?counts
+Q	2	0	0
+@import	词库.txt	# 我的词库	上下 shang xia	你好 ni'hao	!一 yi	大家	a b c		!@en teh	~ 大家 da'jia 3.0	中国\tzhong guo 12	ABC abc
+Q	0	2	4	0	1
+@import	export.txt	# youmo-words 1	你们 ni men	~ 大家 da'jia 3.0	~ 好的 hao'de 1.5	!@en dont
+Q	1	1	0	2	0
+?batches
+Q	1	词库.txt	20428	1	1
+?imported	-
+Q	你好	ni hao	1
+?imported	1
+Q	你好	ni hao	1
+?words	ADDED
+Q	上下	shang xia	0	20428	0	0
+Q	中国	zhong guo	0	20428	0	1
+Q	你们	ni men	0	-2147483648	-2147483648	2
+?words	LEARNED
+Q	大家	da jia	0	20428	0	1
+Q	好的	hao de	0	20428	0	2
+?words	BLOCKED
+Q	一	yi	0	-2147483648	-2147483648	0
+Q	teh		0	-2147483648	-2147483648	0
+Q	dont		0	-2147483648	-2147483648	0
+?counts
+Q	3	2	3
+?english
+@dropimport	1
+Q	1
+@dropimport	9
+Q	-
+?batches
+?words	ADDED
+Q	上下	shang xia	0	20428	0	0
+Q	中国	zhong guo	0	20428	0	1
+Q	你们	ni men	0	-2147483648	-2147483648	2
+?words	LEARNED
+Q	大家	da jia	0	20428	0	1
+Q	好的	hao de	0	20428	0	2
+?words	BLOCKED
+Q	一	yi	0	-2147483648	-2147483648	0
+Q	teh		0	-2147483648	-2147483648	0
+Q	dont		0	-2147483648	-2147483648	0
+?counts
+Q	3	2	3
+@restoreimport	1
+Q	1
+@restoreimport	9
+Q	0
+?batches
+Q	1	词库.txt	20428	1	1
+?imported	-
+Q	你好	ni hao	1
+!backup	AUTO	on
+L	Backup	1	0	0	-	0
+@at	1765086400000
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	6	0	1
+=	上下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@at	1765259200000
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+e	engine-pinyin	0	106	1
+=		da j	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	大家	丘乑	丘乗	丘乎	丘乌	丘
+e	engine-pinyin	0	105	1
+=		da ji	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	大家	丘乑	丘乎	丘乌	丘	严
+e	engine-pinyin	0	97	1
+=		da jia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乎	大家	丘乌	丘乓	丘乑	丘	严
+e	engine-pinyin	6	0	1
+=	丘乎		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@at	1765518400000
+e	engine-pinyin	0	110	1
+=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乲	乭	买	乮	乯	乳
+e	engine-pinyin	0	105	1
+=		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乲	乭i	买i	乮i	乯i	乭	买
+e	engine-pinyin	0	104	1
+=		ni h	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲之	乲乇	乲与	乲么	你好	乲
+e	engine-pinyin	0	97	1
+=		ni ha	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	你好	乲
+e	engine-pinyin	0	111	1
+=		ni hao	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	你好	乲
+e	engine-pinyin	6	0	1
+=	乲义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	什
+@at	1765604800000
+e	engine-pinyin	0	119	1
+=		w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	享	亪	亮	亯
+e	engine-pinyin	0	111	1
+=		wo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	亪	享	亮	亯
+e	engine-pinyin	0	109	1
+=		wo m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭下	亭乨	亭乧	亭乥	京下	亭	京
+e	engine-pinyin	0	101	1
+=		wo me	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	0	110	1
+=		wo men	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	6	0	1
+=	亭乨		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@at	1765777600000
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	6	0	1
+=	上下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@at	1766036800000
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+e	engine-pinyin	0	106	1
+=		da j	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	大家	丘乎	丘乑	丘乗	丘乌	丘
+e	engine-pinyin	0	105	1
+=		da ji	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	大家	丘乎	丘乑	丘乌	丘乖	丘
+e	engine-pinyin	0	97	1
+=		da jia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丘乎	大家	丘乌	丘乓	丘乑	丘	严
+e	engine-pinyin	6	0	1
+=	丘乎		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+!backup	KEPT
+L	Backup	1	0	0	-	0
+B	auto-1765000000000.fxlb	1	291	1765000000000	1	4242	0	0.7.0
+@at	1766123200000
+e	engine-pinyin	0	110	1
+=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乲	乭	买	乮	乯	乳
+e	engine-pinyin	0	105	1
+=		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乲	乭i	买i	乮i	乯i	乭	买
+e	engine-pinyin	0	104	1
+=		ni h	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲之	乲乇	乲与	乲么	你好	乲
+e	engine-pinyin	0	97	1
+=		ni ha	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	你好	乲
+e	engine-pinyin	0	111	1
+=		ni hao	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	你好	乲
+e	engine-pinyin	6	0	1
+=	乲义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	什
+@at	1766296000000
+e	engine-pinyin	0	119	1
+=		w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	享	亪	亮	亯
+e	engine-pinyin	0	111	1
+=		wo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	亪	享	亮	亯
+e	engine-pinyin	0	109	1
+=		wo m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭下	亭乨	亭乧	亭乥	京下	亭	京
+e	engine-pinyin	0	101	1
+=		wo me	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	0	110	1
+=		wo men	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	6	0	1
+=	亭乨		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@at	1766555200000
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	6	0	1
+=	上下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@at	1766641600000
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+e	engine-pinyin	0	106	1
+=		da j	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	大家	丘乎	丘乑	丘乗	丘乌	丘
+e	engine-pinyin	0	105	1
+=		da ji	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	大家	丘乎	丘乑	丘乌	丘乖	丘
+e	engine-pinyin	0	97	1
+=		da jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乎	大家	丘乌	丘乓	丘乑	丘乍	丘
+e	engine-pinyin	6	0	1
+=	丘乎		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@at	1766814400000
+e	engine-pinyin	0	110	1
+=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乲	乭	买	乮	乯	乳
+e	engine-pinyin	0	105	1
+=		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乲	乭i	买i	乮i	乯i	乭	买
+e	engine-pinyin	0	104	1
+=		ni h	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲之	乲乇	乲与	乲么	你好	乲
+e	engine-pinyin	0	97	1
+=		ni ha	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	你好	乲
+e	engine-pinyin	0	111	1
+=		ni hao	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	你好	乲
+e	engine-pinyin	6	0	1
+=	乲义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	什
+@at	1767073600000
+e	engine-pinyin	0	119	1
+=		w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	享	亪	亮	亯
+e	engine-pinyin	0	111	1
+=		wo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	亪	享	亮	亯
+e	engine-pinyin	0	109	1
+=		wo m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭下	亭乨	亭乧	亭乥	京下	亭	京
+e	engine-pinyin	0	101	1
+=		wo me	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	0	110	1
+=		wo men	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	6	0	1
+=	亭乨		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+!backup	KEPT
+L	Backup	1	0	0	-	0
+B	auto-1766123200000.fxlb	1	2329	1766123200000	8	4242	0	0.7.0
+B	auto-1765000000000.fxlb	1	291	1765000000000	1	4242	0	0.7.0
+@at	1767160000000
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	6	0	1
+=	上下		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丘
+@at	1767332800000
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+e	engine-pinyin	0	106	1
+=		da j	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	大家	丘乎	丘乑	丘乗	丘乌	丘
+e	engine-pinyin	0	105	1
+=		da ji	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	大家	丘乎	丘乑	丘乌	丘乖	丘
+e	engine-pinyin	0	97	1
+=		da jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乎	大家	丘乌	丘乓	丘乑	丘乍	丘
+e	engine-pinyin	6	0	1
+=	丘乎		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	乲
+@at	1767592000000
+e	engine-pinyin	0	110	1
+=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乲	乭	买	乮	乯	乳
+e	engine-pinyin	0	105	1
+=		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乲	乭i	买i	乮i	乯i	乭	买
+e	engine-pinyin	0	104	1
+=		ni h	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲之	乲乇	乲与	乲么	你好	乲
+e	engine-pinyin	0	97	1
+=		ni ha	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	你好	乲
+e	engine-pinyin	0	111	1
+=		ni hao	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	你好	乲
+e	engine-pinyin	6	0	1
+=	乲义		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	亭	什
+@at	1767678400000
+e	engine-pinyin	0	119	1
+=		w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	享	亪	亮	亯
+e	engine-pinyin	0	111	1
+=		wo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	亪	享	亮	亯
+e	engine-pinyin	0	109	1
+=		wo m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭下	亭乨	亭乧	亭乥	京下	亭	京
+e	engine-pinyin	0	101	1
+=		wo me	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	0	110	1
+=		wo men	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	6	0	1
+=	亭乨		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	上下
+@at	1767851200000
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	6	0	1
+=	上下		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丘
+@at	1768110400000
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+e	engine-pinyin	0	106	1
+=		da j	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	大家	丘乎	丘乑	丘乗	丘乌	丘
+e	engine-pinyin	0	105	1
+=		da ji	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	大家	丘乎	丘乑	丘乌	丘乖	丘
+e	engine-pinyin	0	97	1
+=		da jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乎	大家	丘乌	丘乓	丘乑	丘乍	丘
+e	engine-pinyin	6	0	1
+=	丘乎		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	乲
+!backup	KEPT
+L	Backup	1	0	0	-	0
+B	auto-1767332800000.fxlb	1	2592	1767332800000	15	4242	0	0.7.0
+B	auto-1766123200000.fxlb	1	2329	1766123200000	8	4242	0	0.7.0
+@at	1768196800000
+e	engine-pinyin	0	110	1
+=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乲	乭	买	乮	乯	乳
+e	engine-pinyin	0	105	1
+=		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乲	乭i	买i	乮i	乯i	乭	买
+e	engine-pinyin	0	104	1
+=		ni h	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲之	乲乇	乲与	乲么	你好	乲
+e	engine-pinyin	0	97	1
+=		ni ha	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	你好	乲
+e	engine-pinyin	0	111	1
+=		ni hao	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	你好	乲
+e	engine-pinyin	6	0	1
+=	乲义		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	亭	什
+@at	1768369600000
+e	engine-pinyin	0	119	1
+=		w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	享	亪	亮	亯
+e	engine-pinyin	0	111	1
+=		wo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	亪	享	亮	亯
+e	engine-pinyin	0	109	1
+=		wo m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭下	亭乨	亭乧	亭乥	京下	亭	京
+e	engine-pinyin	0	101	1
+=		wo me	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	0	110	1
+=		wo men	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	6	0	1
+=	亭乨		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	上下
+@at	1768628800000
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	6	0	1
+=	上下		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丘
+@at	1768715200000
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+e	engine-pinyin	0	106	1
+=		da j	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	大家	丘乎	丘乑	丘乗	丘乌	丘
+e	engine-pinyin	0	105	1
+=		da ji	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乓	大家	丘乎	丘乑	丘乌	丘乖	丘
+e	engine-pinyin	0	97	1
+=		da jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	丘乎	大家	丘乌	丘乓	丘乑	丘乍	丘
+e	engine-pinyin	6	0	1
+=	丘乎		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	乲
+@at	1768888000000
+e	engine-pinyin	0	110	1
+=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乲	乭	买	乮	乯	乳
+e	engine-pinyin	0	105	1
+=		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乲	乭i	买i	乮i	乯i	乭	买
+e	engine-pinyin	0	104	1
+=		ni h	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲之	乲乇	乲与	乲么	你好	乲
+e	engine-pinyin	0	97	1
+=		ni ha	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	你好	乲
+e	engine-pinyin	0	111	1
+=		ni hao	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	你好	乲
+e	engine-pinyin	6	0	1
+=	乲义		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	亭	什
+@at	1769147200000
+e	engine-pinyin	0	119	1
+=		w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	享	亪	亮	亯
+e	engine-pinyin	0	111	1
+=		wo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	亪	享	亮	亯
+e	engine-pinyin	0	109	1
+=		wo m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭下	亭乨	亭乧	亭乥	京下	亭	京
+e	engine-pinyin	0	101	1
+=		wo me	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	0	110	1
+=		wo men	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	6	0	1
+=	亭乨		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	上下
+!backup	KEPT
+L	Backup	1	0	0	-	0
+B	auto-1768628800000.fxlb	1	2855	1768628800000	22	4242	0	0.7.0
+B	auto-1767332800000.fxlb	1	2592	1767332800000	15	4242	0	0.7.0
+!backup	KEPT
+L	Backup	1	0	0	-	0
+B	auto-1768628800000.fxlb	1	2855	1768628800000	22	4242	0	0.7.0
+B	auto-1767332800000.fxlb	1	2592	1767332800000	15	4242	0	0.7.0
+!backup	RESTORE_KEPT	0
+L	Backup	1	0	0	-	0
+H	1768628800000	22	4242	0	0.7.0
+?words	ADDED
+Q	上下	shang xia	0	20470	3	0
+Q	中国	zhong guo	0	20428	24	1
+Q	你们	ni men	0	-2147483648	-2147483648	2
+?words	LEARNED
+Q	丘乎	da jia	0	20471	2	3
+Q	乲义	ni hao	0	20473	1	4
+Q	亭乨	wo men	0	20476	0	5
+Q	大家	da jia	0	20428	24	1
+Q	好的	hao de	0	20428	24	2
+?words	BLOCKED
+Q	一	yi	0	-2147483648	-2147483648	0
+Q	teh		0	-2147483648	-2147483648	0
+Q	dont		0	-2147483648	-2147483648	0
+?counts
+Q	3	5	3
+!backup	DELETE	0
+L	Backup	1	0	0	-	0
+!backup	KEPT
+L	Backup	1	1	0	-	0
+B	auto-1767332800000.fxlb	1	2592	1767332800000	15	4242	0	0.7.0
+!backup	AUTO	off
+L	Backup	1	0	0	-	0
+@slotexport
+!backup	PEEK	1
+L	Backup	1	0	0	-	0
+!backup	RESTORE	1
+L	Backup	1	0	0	-	0
+?words	ADDED
+Q	上下	shang xia	0	20470	3	0
+Q	中国	zhong guo	0	20428	24	1
+Q	你们	ni men	0	-2147483648	-2147483648	2
+?words	LEARNED
+Q	丘乎	da jia	0	20471	2	3
+Q	乲义	ni hao	0	20473	1	4
+Q	亭乨	wo men	0	20476	0	5
+Q	大家	da jia	0	20428	24	1
+Q	好的	hao de	0	20428	24	2
+?words	BLOCKED
+Q	一	yi	0	-2147483648	-2147483648	0
+Q	teh		0	-2147483648	-2147483648	0
+Q	dont		0	-2147483648	-2147483648	0
+?counts
+Q	3	5	3
+!backup	COPY
+L	Backup	1	0	0	2978	0
+@addword	你们	ni'men
+Q	1
+@stash	1765000000000
+@reopen
+?words	ADDED
+Q	上下	shang xia	0	20470	3	0
+Q	中国	zhong guo	0	20428	24	1
+Q	你们	ni men	0	-2147483648	-2147483648	2
+?words	LEARNED
+Q	丘乎	da jia	0	20471	2	3
+Q	乲义	ni hao	0	20473	1	4
+Q	亭乨	wo men	0	20476	0	5
+Q	大家	da jia	0	20428	24	1
+Q	好的	hao de	0	20428	24	2
+?words	BLOCKED
+Q	一	yi	0	-2147483648	-2147483648	0
+Q	teh		0	-2147483648	-2147483648	0
+Q	dont		0	-2147483648	-2147483648	0
+?counts
+Q	3	5	3
+?batches
+Q	1	词库.txt	20428	1	1
+!backup	KEPT
+L	Backup	1	1	0	-	0
+B	auto-1767332800000.fxlb	1	2592	1767332800000	15	4242	0	0.7.0
+!backup	PEEK	2
+L	Backup	1	0	1	-	0
+H	1769147200000	25	4242	1	0.7.0
+!clearlearned	1
+L	Cleared	-2147483648
+?words	ADDED
+?words	LEARNED
+?words	BLOCKED
+?counts
+Q	0	0	0
+@reopen
+?words	ADDED
+?words	LEARNED
+?words	BLOCKED
+?counts
+Q	0	0	0
+?export

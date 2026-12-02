@@ -309,9 +309,10 @@ internal class UserLexicon(
     fun listLatin(texts: Set<String>) {
         val model = user()
         val was = if (latinIn === model) latin else emptySet()
-        val entries = texts.mapTo(HashSet()) { t -> Entry(t, IntArray(t.length) { LatinWords.syllable(t[it].lowercaseChar()) }) }
+        // in [texts]' order, which the model lists them in: the Rust port lists them alike
+        val entries = texts.mapTo(LinkedHashSet()) { t -> Entry(t, IntArray(t.length) { LatinWords.syllable(t[it].lowercaseChar()) }) }
         for (e in was) if (e !in entries) model.unlist(e)
-        latin = entries.filterTo(HashSet()) { e -> e in was || !model.knows(e) }
+        latin = entries.filterTo(LinkedHashSet()) { e -> e in was || !model.knows(e) }
         for (e in latin) if (e !in was) model.listLatin(e)
         latinIn = model
     }

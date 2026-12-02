@@ -1,0 +1,164 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.eval
+
+import org.fcitx.fcitx5.android.engine.learn.backup.BackupHead
+import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
+import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
+import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
+import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
+import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
+import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
+import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
+import org.fcitx.fcitx5.android.engine.runtime.Engines
+import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
+import org.fcitx.fcitx5.android.engine.runtime.UserWord
+import java.io.File
+import java.nio.file.Files
+
+/**
+ * [EngineDump]'s lines beyond typing (the Rust `runtime/dump_more.rs` reads the same): the user's words, imports,
+ * English's list, 生僻字屏蔽, the dictionary's readings, backups and restore stashes.
+ *
+ * `@userdir id` remakes the engine over a fresh user directory with an install file holding `id`; `@reopen` remakes it
+ * over the same (restore stashes taken in); `@rare choice|-` remakes it with 生僻字屏蔽's choice; `@model
+ * LOW|MEDIUM|HIGH` is a setting; `@stash time` leaves the last `!backup COPY` as a settings restore's stash;
+ * `@slotexport` keeps the export's lines as a slot; `@import file line...` answers `Q added blocked unread learned
+ * imported`; `@addenglish text` `Q 1|0`; `@forgetenglish text...`; `@dropimport batch` `Q count|-`; `@restoreimport
+ * batch` `Q 1|0`. `?pinyinof`, `?bounds`, `?logprobs` (float bits), `?charsyl`, `?charreading` take texts and answer
+ * a `Q` line each; `?rareheld text...` answers `Q` with those held; `?raregrid`, `?english`, `?export`, `?batches`,
+ * `?imported batch|-`. `!removewords KIND i,i|all`, `!restorecorrection text...`, `!resettableorder im`, `!backup
+ * KEPT|DELETE i|PEEK slot|RESTORE slot|RESTORE_KEPT i|REVERT|COPY|AUTO on|off`: a backup answers `L Backup ok
+ * canRevert own bytes error`, its head `H`, each backup kept `B`.
+ */
+internal class EngineDumpMore(private val host: Host) {
+    interface Host {
+        val engines: Engines
+
+        /** Remakes the engine over [userDir] with [install] and [rareChars]; null: in memory. */
+        fun remake(userDir: File?, install: File?, rareChars: String)
+
+        fun line(tag: String, fields: List<Any?>)
+
+        fun answer(r: LearningResult)
+    }
+
+    private var root: File? = null
+    private var rare = ""
+    private val slots = ArrayList<ByteArray>()
+    private var kept: List<String> = emptyList()
+
+    private fun q(vararg fields: Any?) = host.line("Q", fields.toList())
+
+    private fun esc(s: String) = SessionDump.esc(s)
+
+    private fun texts(f: List<String>) = f.drop(1).map(SessionDump::unesc)
+
+    private fun b(v: Boolean) = if (v) "1" else "0"
+
+    private val userDir get() = root?.resolve("user")
+
+    private val install get() = root?.resolve("install")
+
+    /** A setting-line answered here; false if not one of these. */
+    fun set(name: String, f: List<String>): Boolean {
+        val e = host.engines
+        when (name) {
+            "userdir" -> {
+                root = Files.createTempDirectory("engine-dump").toFile().also { it.deleteOnExit() }
+                install!!.writeText(f[1])
+                host.remake(userDir, install, rare)
+            }
+            "reopen" -> host.remake(userDir, install, rare)
+            "rare" -> {
+                rare = if (f[1] == "-") "" else SessionDump.unesc(f[1])
+                host.remake(userDir, install, rare)
+            }
+            "stash" -> {
+                val dir = userDir!!.resolve(RestoreStash.DIR).resolve(f[1])
+                dir.mkdirs()
+                dir.resolve(RestoreStash.BACKUP).writeBytes(slots.last())
+            }
+            "slotexport" -> slots += e.exportWords().joinToString("\n").toByteArray()
+            "import" -> e.importWords(f.drop(2).map(SessionDump::unesc).asSequence(), SessionDump.unesc(f[1])).let {
+                q(it.added, it.blocked, it.unread, it.learned, it.imported)
+            }
+            "addenglish" -> q(b(e.addEnglishWord(SessionDump.unesc(f[1]))))
+            "forgetenglish" -> e.forgetEnglishWords(texts(f))
+            "dropimport" -> q(e.dropImport(f[1].toInt()) ?: "-")
+            "restoreimport" -> q(b(e.restoreImport(f[1].toInt())))
+            else -> return false
+        }
+        return true
+    }
+
+    /** `@model`, as [EngineDump]'s settings take it. */
+    fun model(name: String) = ModelLevel.valueOf(name)
+
+    fun ask(f: List<String>): Boolean {
+        val e = host.engines
+        when (f[0]) {
+            "?pinyinof" -> texts(f).let { t -> e.pinyinsOf(t).let { m -> t.forEach { q(esc(it), m[it]?.let(::esc) ?: "-") } } }
+            "?bounds" -> texts(f).let { t -> e.wordBoundaries(t).let { m -> t.forEach { q(esc(it), m.getValue(it).joinToString(",")) } } }
+            "?logprobs" -> texts(f).let { t -> e.logProbs(t).forEachIndexed { i, p -> q(esc(t[i]), java.lang.Float.floatToRawIntBits(p)) } }
+            "?charsyl" -> texts(f).forEach { c -> q(esc(c), e.charSyllables()[c.codePointAt(0)]?.joinToString(",") ?: "-") }
+            "?charreading" -> texts(f).forEach { c -> q(esc(c), esc(e.charReading(c))) }
+            "?rareheld" -> texts(f).let { t -> e.rareHeld(t).let { held -> q(*t.filter { it in held }.map(::esc).toTypedArray()) } }
+            "?raregrid" -> e.rareGrid()?.let { g ->
+                var hash = 0
+                for (i in 0 until g.size) hash = hash * 31 + g.chars[i] * 7 + g.level(i).ordinal
+                q(g.size, g.unread.joinToString(","), hash, (0 until minOf(g.size, 5)).joinToString(",") { "${g.chars[it]}:${g.spelling(it)}" })
+            } ?: q("-")
+            "?english" -> e.englishWords().forEach { q(esc(it.text), it.kind.name, java.lang.Float.floatToRawIntBits(it.count), b(it.neverCorrected)) }
+            "?export" -> e.exportWords().forEach { q(esc(it)) }
+            "?batches" -> e.importBatches().forEach { q(it.id, esc(it.file), it.localDay, it.count, it.left) }
+            "?imported" -> e.importedWords(f[1].takeIf { it != "-" }?.toInt()).forEach { q(esc(it.text), esc(it.pinyin), it.batch) }
+            else -> return false
+        }
+        return true
+    }
+
+    /** A management-door op of these lines, or null. */
+    fun op(f: List<String>): LearningOp? = when (f[0]) {
+        "!removewords" -> {
+            val all = host.engines.userWords(UserWord.Kind.valueOf(f[1]))
+            LearningOp.RemoveWords(if (f[2] == "all") all else f[2].split(',').map { all[it.toInt()] })
+        }
+        "!restorecorrection" -> LearningOp.RestoreCorrection(texts(f))
+        "!resettableorder" -> LearningOp.ResetTableOrder(f[1])
+        "!backup" -> when (f[1]) {
+            "KEPT" -> BackupOp.Kept
+            "DELETE" -> BackupOp.Delete(kept[f[2].toInt()])
+            "PEEK" -> BackupOp.Peek(slots[f[2].toInt()])
+            "RESTORE" -> BackupOp.Restore(slots[f[2].toInt()])
+            "RESTORE_KEPT" -> BackupOp.RestoreKept(kept[f[2].toInt()])
+            "REVERT" -> BackupOp.Revert
+            "COPY" -> BackupOp.Copy
+            "AUTO" -> BackupOp.SetAuto(f[2] == "on")
+            else -> error("no backup op ${f[1]}")
+        }
+        else -> null
+    }
+
+    /** A backup's answer: kept ones remembered by place for the next ops. */
+    fun backup(r: BackupResult) {
+        r.bytes?.let { slots += it }
+        if (r.backups.isNotEmpty()) kept = r.backups.map { it.name }
+        host.line("L", listOf("Backup", b(r.ok), b(r.canRevert), b(r.own), r.bytes?.size ?: "-", b(r.error != null)))
+        r.head?.let { host.line("H", head(it)) }
+        r.backups.forEach { host.line("B", listOf(esc(it.name), b(it.own), it.size) + head(it.head)) }
+    }
+
+    private fun head(h: BackupHead): List<Any?> = listOf(h.time, h.day, h.installId, h.kind, esc(h.version))
+
+    /** A remade engine's files: [Engines]' own over [userDir], the install's id and [rareChars]. */
+    companion object {
+        fun files(userDir: File?) = userDir?.let { it.mkdirs(); JvmFiles(it) }
+
+        fun installFile(install: File?) = install?.let(::JvmFile)
+
+        fun additions(rareChars: String) = Engines.Additions("", "", dictionary = { null }, rareChars = rareChars)
+    }
+}

@@ -1,0 +1,969 @@
+@settings
+?raregrid
+Q	0	0,0,204,1	0	
+?rareheld	一	刀	刁	刂	㐀	𠀀	上下	刀刁	a	豈
+Q
+@rare	# youmo-rare-chars 1\non\t1\ngroups\tL3 TRAD OUT EXT\nallow\t刂\nblock\t一\n
+?raregrid
+Q	0	0,0,204,1	0	
+?rareheld	一	刀	刁	刂	㐀	𠀀	上下	刀刁	a	豈
+Q	一	刁	㐀	上下	刀刁	豈
+e	engine-pinyin	0	100	1
+=		d	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	d
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	da
+e	engine-pinyin	0	111	1
+=		dao	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	dao
+e	engine-pinyin	6	0	1
+=	dao		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	121	1
+=		y	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	y
+e	engine-pinyin	0	105	1
+=		yi	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	yi
+e	engine-pinyin	6	0	1
+=	yi		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	115	1
+=		s	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	s
+e	engine-pinyin	0	104	1
+=		sh	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	sh
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	sha
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	shan
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	shang
+e	engine-pinyin	0	120	1
+=		shangx	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	shangx
+e	engine-pinyin	0	105	1
+=		shangxi	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	shangxi
+e	engine-pinyin	0	97	1
+=		shangxia	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	shangxia
+e	engine-pinyin	6	0	1
+=	shangxia		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?cand	engine-pinyin	0	8
+@rare	on\t1\ngroups\tEXT\n
+?raregrid
+Q	0	0,0,204,1	0	
+?rareheld	一	刀	刁	刂	㐀	𠀀	上下	刀刁	a	豈
+Q
+@rare	-
+?rareheld	一	刀	刁	刂	㐀	𠀀	上下	刀刁	a	豈
+Q
+@model	MEDIUM
+@settings
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	丅亸	亃亸	丅亶	亅亸	亃亶	亃	丅
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	丅亰	亃亰	亄且	丅亸	亃亸	亃	丅
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	丅亸	亃亸	丅亶	亅亸	亃亶	亃	丅
+?cand	engine-pinyin	0	6
+Q	丅亸		
+Q	亃亸		
+Q	丅亶		
+Q	亅亸		
+Q	亃亶		
+Q	亃		
+e	engine-pinyin	6	0	1
+=	丅亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	110	1
+=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乲	乭	买	乮	乯	乳
+e	engine-pinyin	0	105	1
+=		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乲	乭i	买i	乮i	乯i	乭	买
+e	engine-pinyin	0	104	1
+=		ni h	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲之	乲义	乲乇	乲与	乲么	乭	买
+e	engine-pinyin	0	97	1
+=		ni ha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	乭	买
+e	engine-pinyin	0	111	1
+=		ni hao	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	乭	买
+e	engine-pinyin	0	109	1
+=		ni hao m	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义下	乲义乨	乲义乧	乲义乥	乲义书	乭	买
+e	engine-pinyin	0	97	1
+=		ni hao ma	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义下	乲义书	乲乇下	乲义乧	乲乇书	乭	买
+?cand	engine-pinyin	0	6
+Q	乲义下		
+Q	乲义书		
+Q	乲乇下		
+Q	乲义乧		
+Q	乲乇书		
+Q	乭		
+e	engine-pinyin	6	0	1
+=	乲义下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+e	engine-pinyin	0	106	1
+=		da j	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乓	丘乓	丘乑	两乑	丘乗	丘	严
+e	engine-pinyin	0	105	1
+=		da ji	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乓	丘乓	丘乑	两乑	严乓	丘	严
+e	engine-pinyin	0	97	1
+=		da jia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乎	丘乎	丘乌	两乌	丘乓	丘	严
+e	engine-pinyin	0	104	1
+=		da jia h	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌之	丘乌义	两乌义	丘乌之	丘乎义	丘	严
+e	engine-pinyin	0	97	1
+=		da jia ha	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌义	丘乌义	丘乎义	严乌义	两乎义	丘	严
+e	engine-pinyin	0	111	1
+=		da jia hao	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌义	丘乌义	丘乎义	两乎义	严乌义	丘	严
+?cand	engine-pinyin	0	6
+Q	两乌义		
+Q	丘乌义		
+Q	丘乎义		
+Q	两乎义		
+Q	严乌义		
+Q	丘		
+e	engine-pinyin	6	0	1
+=	两乌义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	什
+e	engine-pinyin	0	122	1
+=		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	什	仇	仈	仆	𠜎	丐	仁
+e	engine-pinyin	0	104	1
+=		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丐	仅	仄	丗
+e	engine-pinyin	0	111	1
+=		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	仈乵	丁	丐
+e	engine-pinyin	0	110	1
+=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	丁
+e	engine-pinyin	0	103	1
+=		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	仈乂	丁
+e	engine-pinyin	0	103	1
+=		zhong g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乂	仇乂	仈丿	仆乂	仇丿	仇	仈
+e	engine-pinyin	0	117	1
+=		zhong gu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄	仇乄	仆乄	仈乃	仇乃	仇	仈
+e	engine-pinyin	0	111	1
+=		zhong guo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄	仇乄	仆乄	仈乃	仇乃	仇	仈
+e	engine-pinyin	0	114	1
+=		zhong guo r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄乽	仈乄亁	仇乄乽	仇乄亁	仈乃乽	仇	仈
+e	engine-pinyin	0	101	1
+=		zhong guo re	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄业	仈乄乿	仇乄乿	仈乄三	仈乃乿	仇	仈
+e	engine-pinyin	0	110	1
+=		zhong guo ren	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄业	仈乄乿	仇乄乿	仈乄三	仈乃乿	仇	仈
+?cand	engine-pinyin	0	6
+Q	仈乄业		
+Q	仈乄乿		
+Q	仇乄乿		
+Q	仈乄三		
+Q	仈乃乿		
+Q	仇		
+e	engine-pinyin	6	0	1
+=	仈乄业		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丑乸亿乔
+e	engine-pinyin	0	119	1
+=		w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	享	亪	亮	亯
+e	engine-pinyin	0	111	1
+=		wo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	亪	享	亮	亯
+e	engine-pinyin	0	109	1
+=		wo m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭下	亭乨	亭乧	京下	京乨	亭	京
+e	engine-pinyin	0	101	1
+=		wo me	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	0	110	1
+=		wo men	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	0	115	1
+=		wo men s	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨于	亭乨亃	亭乨二	亭乨丅	京乨亃	亭	京
+e	engine-pinyin	0	104	1
+=		wo men sh	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨于	亭乨亃	亭乨二	亭乨丅	京乨亃	亭	京
+e	engine-pinyin	0	105	1
+=		wo men shi	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨于	亭乨二	京乨于	京乨二	亭乨些	亭	京
+?cand	engine-pinyin	0	6
+Q	亭乨于		
+Q	亭乨二		
+Q	京乨于		
+Q	京乨二		
+Q	亭乨些		
+Q	亭		
+e	engine-pinyin	6	0	1
+=	亭乨于		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丳于
+e	engine-t9	0	57	1
+=		y	0	0	1	1	0	45	0	1		1	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶	亳	亭
+y	w	x	y	z
+e	engine-t9	0	52	1
+=		yi	0	0	1	1	0	28	0	1		2	0	-1	0	0	-1	0	0
+c	丑	𠜎	亰	人	亸	仇	仈
+y	yi	zi	xi	w	x	y	z
+e	engine-t9	0	50	1
+=		xia	0	0	1	1	0	25	0	1		3	0	-1	0	0	-1	0	0
+c	亸	亶	亳丄	丐	亹	丑	𠜎
+y	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	54	1
+=		xian	0	0	1	1	0	25	0	1		4	0	-1	0	0	-1	0	0
+c	亶	亵	亸	丑下	丐	丑	𠜎
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	52	1
+=		xiang	0	0	1	1	0	25	0	1		5	0	-1	0	0	-1	0	0
+c	亸	丐	亹	仅	丑丑	丑	亶
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+?cand	engine-t9	0	6
+Q	亸		
+Q	丐		
+Q	亹		
+Q	仅		
+Q	丑丑		
+Q	丑		
+e	engine-t9	6	0	1
+=	亸		0	0	0	1	0	0	0	0		6	0	-1	0	0	-1	0	0
+e	engine-t9	0	55	1
+=		s	0	0	1	1	0	50	0	1		7	0	-1	0	0	-1	0	0
+c	于	亃	二	丅	亟	些	亅
+y	p	q	r	s
+e	engine-t9	0	52	1
+=		sh	0	0	1	1	0	41	0	1		8	0	-1	0	0	-1	0	0
+c	于	亃	二	丅	亟	些	亅
+y	pi	qi	ri	si	p	q	r	s
+e	engine-t9	0	50	1
+=		sha	0	0	0	1	0	6	0	1		9	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+y	qia	sha	pi	qi	ri	si	p	q	r	s
+?cand	engine-t9	0	6
+Q	亃		
+Q	丅		
+Q	亅		
+Q	亄		
+Q	丈		
+Q	亂		
+e	engine-t9	6	0	1
+=	亃		0	0	0	1	0	0	0	0		10	0	-1	0	0	-1	0	0
+@model	HIGH
+@settings
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	二	亃	于	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	二	亃	于	丅	予	亟	些
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	丅亸	亃亸	丅亶	亅亸	亃亶	亃	丅
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	丅亰	亃亰	亄且	丅亸	亃亸	亃	丅
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	丅亸	亃亸	丅亶	亅亸	亃亶	亃	丅
+?cand	engine-pinyin	0	6
+Q	丅亸		
+Q	亃亸		
+Q	丅亶		
+Q	亅亸		
+Q	亃亶		
+Q	亃		
+e	engine-pinyin	6	0	1
+=	丅亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	110	1
+=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乲	乭	买	乮	乯	乳
+e	engine-pinyin	0	105	1
+=		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乲	乭i	买i	乮i	乯i	乭	买
+e	engine-pinyin	0	104	1
+=		ni h	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲之	乲乇	乲与	乲么	乲	乭
+e	engine-pinyin	0	97	1
+=		ni ha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
+e	engine-pinyin	0	111	1
+=		ni hao	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
+e	engine-pinyin	0	109	1
+=		ni hao m	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义下	乲义乨	乲义乧	乲义乥	乲义书	乲	乭
+e	engine-pinyin	0	97	1
+=		ni hao ma	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义下	乲义书	乲义乧	乲乇下	乲义乤	乲	乭
+?cand	engine-pinyin	0	6
+Q	乲义下		
+Q	乲义书		
+Q	乲义乧		
+Q	乲乇下		
+Q	乲义乤		
+Q	乲		
+e	engine-pinyin	6	0	1
+=	乲义下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	两	严	丣
+e	engine-pinyin	0	106	1
+=		da j	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乓	两乑	两乗	两乎	两乌	两	丘
+e	engine-pinyin	0	105	1
+=		da ji	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乓	两乑	两乎	两乌	两乖	两	丘
+e	engine-pinyin	0	97	1
+=		da jia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌	两乎	两乓	两乑	两乍	两	丘
+e	engine-pinyin	0	104	1
+=		da jia h	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌义	两乌之	两乌乇	两乎义	两乎之	两	丘
+e	engine-pinyin	0	97	1
+=		da jia ha	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌义	两乌乇	两乎义	两乌与	两乍义	两	丘
+e	engine-pinyin	0	111	1
+=		da jia hao	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌义	两乌乇	两乎义	两乌与	两乍义	两	丘
+?cand	engine-pinyin	0	6
+Q	两乌义		
+Q	两乌乇		
+Q	两乎义		
+Q	两乌与		
+Q	两乍义		
+Q	两		
+e	engine-pinyin	6	0	1
+=	两乌义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	什
+e	engine-pinyin	0	122	1
+=		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	什	仇	仈	仆	𠜎	丐	仁
+e	engine-pinyin	0	104	1
+=		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丐	仅	仄	丗
+e	engine-pinyin	0	111	1
+=		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	仈乵	丁	丐
+e	engine-pinyin	0	110	1
+=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	丁
+e	engine-pinyin	0	103	1
+=		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	仈乂	丁
+e	engine-pinyin	0	103	1
+=		zhong g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乂	仈丿	仈乀	仇乂	仈乄	仈	仇
+e	engine-pinyin	0	117	1
+=		zhong gu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄	仇乄	仆乄	仈乃	仇乃	仈	仇
+e	engine-pinyin	0	111	1
+=		zhong guo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄	仇乄	仆乄	丗乄	仈乃	仈	仇
+e	engine-pinyin	0	114	1
+=		zhong guo r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄乽	仈乄亁	仈乄乿	仈乄业	仈乄三	仈	仇
+e	engine-pinyin	0	101	1
+=		zhong guo re	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄业	仈乄乿	仈乄三	仈乄亁	仈乄亀	仈	仇
+e	engine-pinyin	0	110	1
+=		zhong guo ren	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄业	仇乄业	仆乄业	仈乄乿	仈乄三	仈	仇
+?cand	engine-pinyin	0	6
+Q	仈乄业		
+Q	仇乄业		
+Q	仆乄业		
+Q	仈乄乿		
+Q	仈乄三		
+Q	仈		
+e	engine-pinyin	6	0	1
+=	仈乄业		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丑乸亿乔
+e	engine-pinyin	0	119	1
+=		w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	享	亪	亮	亯
+e	engine-pinyin	0	111	1
+=		wo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	亪	享	亮	亯
+e	engine-pinyin	0	109	1
+=		wo m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭下	亭乨	亭乧	亭乥	亭书	亭	京
+e	engine-pinyin	0	101	1
+=		wo me	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	亭乪	七乨	亭乩	亭	京
+e	engine-pinyin	0	110	1
+=		wo men	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	亭乪	七乨	亭乩	亭	京
+e	engine-pinyin	0	115	1
+=		wo men s	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨于	亭乨亃	亭乨二	亭乨丅	亭乨予	亭	京
+e	engine-pinyin	0	104	1
+=		wo men sh	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨于	亭乨亃	亭乨二	亭乨丅	亭乨予	亭	京
+e	engine-pinyin	0	105	1
+=		wo men shi	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨于	亭乨二	亭乨些	亭乨一	亭乨亚	亭	京
+?cand	engine-pinyin	0	6
+Q	亭乨于		
+Q	亭乨二		
+Q	亭乨些		
+Q	亭乨一		
+Q	亭乨亚		
+Q	亭		
+e	engine-pinyin	6	0	1
+=	亭乨于		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丳于
+e	engine-t9	0	57	1
+=		y	0	0	1	1	0	45	0	1		1	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶	亳	亭
+y	w	x	y	z
+e	engine-t9	0	52	1
+=		yi	0	0	1	1	0	28	0	1		2	0	-1	0	0	-1	0	0
+c	丑	𠜎	亰	人	亸	仇	仈
+y	yi	zi	xi	w	x	y	z
+e	engine-t9	0	50	1
+=		xia	0	0	1	1	0	25	0	1		3	0	-1	0	0	-1	0	0
+c	亸	亶	亳丄	丐	亹	丑	𠜎
+y	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	54	1
+=		xian	0	0	1	1	0	25	0	1		4	0	-1	0	0	-1	0	0
+c	亶	亵	亸	丑下	丐	丑	𠜎
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	52	1
+=		xiang	0	0	1	1	0	25	0	1		5	0	-1	0	0	-1	0	0
+c	亸	丐	亹	仅	丑丑	丑	亶
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+?cand	engine-t9	0	6
+Q	亸		
+Q	丐		
+Q	亹		
+Q	仅		
+Q	丑丑		
+Q	丑		
+e	engine-t9	6	0	1
+=	亸		0	0	0	1	0	0	0	0		6	0	-1	0	0	-1	0	0
+e	engine-t9	0	55	1
+=		s	0	0	1	1	0	50	0	1		7	0	-1	0	0	-1	0	0
+c	于	亃	二	丅	亟	些	亅
+y	p	q	r	s
+e	engine-t9	0	52	1
+=		sh	0	0	1	1	0	41	0	1		8	0	-1	0	0	-1	0	0
+c	于	亃	二	丅	亟	些	亅
+y	pi	qi	ri	si	p	q	r	s
+e	engine-t9	0	50	1
+=		sha	0	0	0	1	0	6	0	1		9	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+y	qia	sha	pi	qi	ri	si	p	q	r	s
+?cand	engine-t9	0	6
+Q	亃		
+Q	丅		
+Q	亅		
+Q	亄		
+Q	丈		
+Q	亂		
+e	engine-t9	6	0	1
+=	亃		0	0	0	1	0	0	0	0		10	0	-1	0	0	-1	0	0
+@model	LOW
+@settings
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	丅亸	亃亸	丅亶	亃亶	亅亸	亃	丅
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	丅亰	丅亸	亃亰	亄且	亃亸	亃	丅
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	丅亸	亃亸	丅亶	亃亶	亅亸	亃	丅
+?cand	engine-pinyin	0	6
+Q	丅亸		
+Q	亃亸		
+Q	丅亶		
+Q	亃亶		
+Q	亅亸		
+Q	亃		
+e	engine-pinyin	6	0	1
+=	丅亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	110	1
+=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乲	乭	买	乮	乯	乳
+e	engine-pinyin	0	105	1
+=		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乲	乭i	买i	乮i	乯i	乭	买
+e	engine-pinyin	0	104	1
+=		ni h	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲之	乲乇	乲与	乲么	乲	乭
+e	engine-pinyin	0	97	1
+=		ni ha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
+e	engine-pinyin	0	111	1
+=		ni hao	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
+e	engine-pinyin	0	109	1
+=		ni hao m	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义下	乲义乨	乲义乧	乲义乥	乲义书	乲	乭
+e	engine-pinyin	0	97	1
+=		ni hao ma	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义下	乲义书	乲义乧	乲乇下	乲义乤	乲	乭
+?cand	engine-pinyin	0	6
+Q	乲义下		
+Q	乲义书		
+Q	乲义乧		
+Q	乲乇下		
+Q	乲义乤		
+Q	乲		
+e	engine-pinyin	6	0	1
+=	乲义下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	两	严	丣
+e	engine-pinyin	0	106	1
+=		da j	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乓	两乑	两乗	两乎	两乌	两	丘
+e	engine-pinyin	0	105	1
+=		da ji	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乓	两乑	两乎	两乌	两乖	两	丘
+e	engine-pinyin	0	97	1
+=		da jia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌	两乎	两乓	两乑	两乍	两	丘
+e	engine-pinyin	0	104	1
+=		da jia h	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌义	两乌之	两乌乇	两乎义	两乎之	两	丘
+e	engine-pinyin	0	97	1
+=		da jia ha	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌义	两乌乇	两乎义	两乌与	两乍义	两	丘
+e	engine-pinyin	0	111	1
+=		da jia hao	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌义	两乌乇	两乎义	两乌与	两乍义	两	丘
+?cand	engine-pinyin	0	6
+Q	两乌义		
+Q	两乌乇		
+Q	两乎义		
+Q	两乌与		
+Q	两乍义		
+Q	两		
+e	engine-pinyin	6	0	1
+=	两乌义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	什
+e	engine-pinyin	0	122	1
+=		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	什	仇	仈	仆	𠜎	丐	仁
+e	engine-pinyin	0	104	1
+=		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丐	仅	仄	丗
+e	engine-pinyin	0	111	1
+=		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	仈乵	丁	丐
+e	engine-pinyin	0	110	1
+=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	丁
+e	engine-pinyin	0	103	1
+=		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	仈乂	丁
+e	engine-pinyin	0	103	1
+=		zhong g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乂	仈丿	仈乀	仇乂	仈乄	仈	仇
+e	engine-pinyin	0	117	1
+=		zhong gu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄	仇乄	仆乄	仈乃	仇乃	仈	仇
+e	engine-pinyin	0	111	1
+=		zhong guo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄	仇乄	仆乄	丗乄	仈乃	仈	仇
+e	engine-pinyin	0	114	1
+=		zhong guo r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄乽	仈乄业	仈乄亁	仈乄乿	仈乄三	仈	仇
+e	engine-pinyin	0	101	1
+=		zhong guo re	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄乿	仈乄业	仈乄三	仈乄亁	仈乄亀	仈	仇
+e	engine-pinyin	0	110	1
+=		zhong guo ren	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄业	仇乄业	仆乄业	仈乄乿	仈乄三	仈	仇
+?cand	engine-pinyin	0	6
+Q	仈乄业		
+Q	仇乄业		
+Q	仆乄业		
+Q	仈乄乿		
+Q	仈乄三		
+Q	仈		
+e	engine-pinyin	6	0	1
+=	仈乄业		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丑乸亿乔
+e	engine-pinyin	0	119	1
+=		w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	享	亪	亮	亯
+e	engine-pinyin	0	111	1
+=		wo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	亪	享	亮	亯
+e	engine-pinyin	0	109	1
+=		wo m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭下	亭乨	亭乧	亭乥	亭书	亭	京
+e	engine-pinyin	0	101	1
+=		wo me	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	亭乪	七乨	亭乩	亭	京
+e	engine-pinyin	0	110	1
+=		wo men	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	亭乪	七乨	亭乩	亭	京
+e	engine-pinyin	0	115	1
+=		wo men s	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨亃	亭乨于	亭乨二	亭乨丅	亭乨予	亭	京
+e	engine-pinyin	0	104	1
+=		wo men sh	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨亃	亭乨于	亭乨二	亭乨丅	亭乨予	亭	京
+e	engine-pinyin	0	105	1
+=		wo men shi	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨于	亭乨二	亭乨些	亭乨一	亭乨亚	亭	京
+?cand	engine-pinyin	0	6
+Q	亭乨于		
+Q	亭乨二		
+Q	亭乨些		
+Q	亭乨一		
+Q	亭乨亚		
+Q	亭		
+e	engine-pinyin	6	0	1
+=	亭乨于		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丳于
+e	engine-t9	0	57	1
+=		y	0	0	1	1	0	45	0	1		1	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶	亳	亭
+y	w	x	y	z
+e	engine-t9	0	52	1
+=		yi	0	0	1	1	0	28	0	1		2	0	-1	0	0	-1	0	0
+c	丑	𠜎	亰	人	亸	仇	仈
+y	yi	zi	xi	w	x	y	z
+e	engine-t9	0	50	1
+=		xia	0	0	1	1	0	25	0	1		3	0	-1	0	0	-1	0	0
+c	亸	亶	亳丄	丐	亹	丑	𠜎
+y	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	54	1
+=		xian	0	0	1	1	0	25	0	1		4	0	-1	0	0	-1	0	0
+c	亶	亵	亸	丑下	丐	丑	𠜎
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	52	1
+=		xiang	0	0	1	1	0	25	0	1		5	0	-1	0	0	-1	0	0
+c	亸	丐	亹	仅	丑丑	丑	亶
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+?cand	engine-t9	0	6
+Q	亸		
+Q	丐		
+Q	亹		
+Q	仅		
+Q	丑丑		
+Q	丑		
+e	engine-t9	6	0	1
+=	亸		0	0	0	1	0	0	0	0		6	0	-1	0	0	-1	0	0
+e	engine-t9	0	55	1
+=		s	0	0	1	1	0	50	0	1		7	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	亟	些	亅
+y	p	q	r	s
+e	engine-t9	0	52	1
+=		sh	0	0	1	1	0	41	0	1		8	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	亟	些	亅
+y	pi	qi	ri	si	p	q	r	s
+e	engine-t9	0	50	1
+=		sha	0	0	0	1	0	6	0	1		9	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+y	qia	sha	pi	qi	ri	si	p	q	r	s
+?cand	engine-t9	0	6
+Q	亃		
+Q	丅		
+Q	亅		
+Q	亄		
+Q	丈		
+Q	亂		
+e	engine-t9	6	0	1
+=	亃		0	0	0	1	0	0	0	0		10	0	-1	0	0	-1	0	0
+@model	HIGH
+@settings
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	二	亃	于	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	二	亃	于	丅	予	亟	些
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	丅亸	亃亸	丅亶	亃亶	亅亸	亃	丅
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	丅亰	丅亸	亃亰	亄且	亃亸	亃	丅
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	丅亸	亃亸	丅亶	亃亶	亅亸	亃	丅
+?cand	engine-pinyin	0	6
+Q	丅亸		
+Q	亃亸		
+Q	丅亶		
+Q	亃亶		
+Q	亅亸		
+Q	亃		
+e	engine-pinyin	6	0	1
+=	丅亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	110	1
+=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乲	乭	买	乮	乯	乳
+e	engine-pinyin	0	105	1
+=		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乲	乭i	买i	乮i	乯i	乭	买
+e	engine-pinyin	0	104	1
+=		ni h	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲之	乲乇	乲与	乲么	乲	乭
+e	engine-pinyin	0	97	1
+=		ni ha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
+e	engine-pinyin	0	111	1
+=		ni hao	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
+e	engine-pinyin	0	109	1
+=		ni hao m	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义下	乲义乨	乲义乧	乲义乥	乲义书	乲	乭
+e	engine-pinyin	0	97	1
+=		ni hao ma	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义下	乲义书	乲义乧	乲乇下	乲义乤	乲	乭
+?cand	engine-pinyin	0	6
+Q	乲义下		
+Q	乲义书		
+Q	乲义乧		
+Q	乲乇下		
+Q	乲义乤		
+Q	乲		
+e	engine-pinyin	6	0	1
+=	乲义下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	两	严	丣
+e	engine-pinyin	0	106	1
+=		da j	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乓	两乑	两乗	两乎	两乌	两	丘
+e	engine-pinyin	0	105	1
+=		da ji	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乓	两乑	两乎	两乌	两乖	两	丘
+e	engine-pinyin	0	97	1
+=		da jia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌	两乎	两乓	两乑	两乍	两	丘
+e	engine-pinyin	0	104	1
+=		da jia h	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌义	两乌之	两乌乇	两乎义	两乎之	两	丘
+e	engine-pinyin	0	97	1
+=		da jia ha	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌义	两乌乇	两乎义	两乌与	两乍义	两	丘
+e	engine-pinyin	0	111	1
+=		da jia hao	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	两乌义	两乌乇	两乎义	两乌与	两乍义	两	丘
+?cand	engine-pinyin	0	6
+Q	两乌义		
+Q	两乌乇		
+Q	两乎义		
+Q	两乌与		
+Q	两乍义		
+Q	两		
+e	engine-pinyin	6	0	1
+=	两乌义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	什
+e	engine-pinyin	0	122	1
+=		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	什	仇	仈	仆	𠜎	丐	仁
+e	engine-pinyin	0	104	1
+=		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丐	仅	仄	丗
+e	engine-pinyin	0	111	1
+=		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	仈乵	丁	丐
+e	engine-pinyin	0	110	1
+=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	丁
+e	engine-pinyin	0	103	1
+=		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	仈乂	丁
+e	engine-pinyin	0	103	1
+=		zhong g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乂	仈丿	仈乀	仇乂	仈乄	仈	仇
+e	engine-pinyin	0	117	1
+=		zhong gu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄	仇乄	仆乄	仈乃	仇乃	仈	仇
+e	engine-pinyin	0	111	1
+=		zhong guo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄	仇乄	仆乄	仈乃	丗乄	仈	仇
+e	engine-pinyin	0	114	1
+=		zhong guo r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄乽	仈乄业	仈乄亁	仈乄乿	仈乄三	仈	仇
+e	engine-pinyin	0	101	1
+=		zhong guo re	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄业	仈乄乿	仈乄三	仈乄亁	仈乄亀	仈	仇
+e	engine-pinyin	0	110	1
+=		zhong guo ren	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仈乄业	仇乄业	仆乄业	仈乄乿	仈乄三	仈	仇
+?cand	engine-pinyin	0	6
+Q	仈乄业		
+Q	仇乄业		
+Q	仆乄业		
+Q	仈乄乿		
+Q	仈乄三		
+Q	仈		
+e	engine-pinyin	6	0	1
+=	仈乄业		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丑乸亿乔
+e	engine-pinyin	0	119	1
+=		w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	享	亪	亮	亯
+e	engine-pinyin	0	111	1
+=		wo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	亪	享	亮	亯
+e	engine-pinyin	0	109	1
+=		wo m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭下	亭乨	亭乧	亭乥	亭书	亭	京
+e	engine-pinyin	0	101	1
+=		wo me	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	亭乪	七乨	亭乩	亭	京
+e	engine-pinyin	0	110	1
+=		wo men	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	亭乪	七乨	亭乩	亭	京
+e	engine-pinyin	0	115	1
+=		wo men s	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨于	亭乨亃	亭乨二	亭乨丅	亭乨予	亭	京
+e	engine-pinyin	0	104	1
+=		wo men sh	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨于	亭乨亃	亭乨二	亭乨丅	亭乨予	亭	京
+e	engine-pinyin	0	105	1
+=		wo men shi	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨于	亭乨二	亭乨些	亭乨一	亭乨亚	亭	京
+?cand	engine-pinyin	0	6
+Q	亭乨于		
+Q	亭乨二		
+Q	亭乨些		
+Q	亭乨一		
+Q	亭乨亚		
+Q	亭		
+e	engine-pinyin	6	0	1
+=	亭乨于		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丳于
+e	engine-t9	0	57	1
+=		y	0	0	1	1	0	45	0	1		1	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶	亳	亭
+y	w	x	y	z
+e	engine-t9	0	52	1
+=		yi	0	0	1	1	0	28	0	1		2	0	-1	0	0	-1	0	0
+c	丑	𠜎	亰	人	亸	仇	仈
+y	yi	zi	xi	w	x	y	z
+e	engine-t9	0	50	1
+=		xia	0	0	1	1	0	25	0	1		3	0	-1	0	0	-1	0	0
+c	亸	亶	亳丄	丐	亹	丑	𠜎
+y	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	54	1
+=		xian	0	0	1	1	0	25	0	1		4	0	-1	0	0	-1	0	0
+c	亶	亵	亸	丑下	丐	丑	𠜎
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	52	1
+=		xiang	0	0	1	1	0	25	0	1		5	0	-1	0	0	-1	0	0
+c	亸	丐	亹	仅	丑丑	丑	亶
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+?cand	engine-t9	0	6
+Q	亸		
+Q	丐		
+Q	亹		
+Q	仅		
+Q	丑丑		
+Q	丑		
+e	engine-t9	6	0	1
+=	亸		0	0	0	1	1	1	0	1		6	0	-1	0	0	-1	0	0
+c	亃
+e	engine-t9	0	55	1
+=		s	0	0	1	1	0	50	0	1		7	0	-1	0	0	-1	0	0
+c	于	亃	二	丅	亟	些	亅
+y	p	q	r	s
+e	engine-t9	0	52	1
+=		sh	0	0	1	1	0	41	0	1		8	0	-1	0	0	-1	0	0
+c	于	亃	二	丅	亟	些	亅
+y	pi	qi	ri	si	p	q	r	s
+e	engine-t9	0	50	1
+=		sha	0	0	0	1	0	6	0	1		9	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+y	qia	sha	pi	qi	ri	si	p	q	r	s
+?cand	engine-t9	0	6
+Q	亃		
+Q	丅		
+Q	亅		
+Q	亄		
+Q	丈		
+Q	亂		
+e	engine-t9	6	0	1
+=	亃		0	0	0	1	0	0	0	0		10	0	-1	0	0	-1	0	0
