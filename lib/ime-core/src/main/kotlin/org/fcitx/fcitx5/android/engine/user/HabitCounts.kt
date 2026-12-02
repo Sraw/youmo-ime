@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.engine.user
 
 import org.fcitx.fcitx5.android.engine.data.NgramModel.Companion.NO_WORD
 import org.fcitx.fcitx5.android.engine.lattice.Predictor
+import org.fcitx.fcitx5.android.engine.learn.DayCounts
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.LearnState
 import org.fcitx.fcitx5.android.engine.learn.Word
@@ -49,7 +50,8 @@ class HabitCounts(private val user: UserModel) {
     fun attach(state: LearnState) {
         // imports first: a word the user owns by now is owned as imported, one id
         user.attachImports(state.imports)
-        for ((text, mine) in state.mine) entry(text, mine.reading)?.let(user::own)
+        // by text: the ids they are given must not hang on a hash map's order
+        for ((text, mine) in state.mine.entries.sortedBy { it.key }) entry(text, mine.reading)?.let(user::own)
         rebuild(state)
     }
 
@@ -91,7 +93,7 @@ class HabitCounts(private val user: UserModel) {
         // 简拼 in the middle of 双拼 reads a word typed at each of its readings ([TypedNodes.alsoRead])
         val also = ArrayList<Pair<Int, Entry>>()
         for ((text, readings) in state.wordUses) {
-            for ((reading, uses) in readings) {
+            for ((reading, uses) in byReading(readings)) {
                 // a table's or handwriting's, of no reading: never pinyin's to count
                 val n = if (reading.isEmpty()) 0 else uses.sumFrom(from)
                 val id = if (n > 0) id(state, text, reading) else NO_WORD
@@ -146,7 +148,7 @@ class HabitCounts(private val user: UserModel) {
         val counted = HashMap<Int, Float>()
         val read = HashMap<Int, Entry>()
         val also = ArrayList<Pair<Int, Entry>>()
-        for ((reading, uses) in readings) {
+        for ((reading, uses) in byReading(readings)) {
             // a table's or handwriting's, of no reading: never pinyin's to count
             val id = if (reading.isEmpty()) NO_WORD else id(state, text, reading)
             if (id == NO_WORD) continue
@@ -161,20 +163,24 @@ class HabitCounts(private val user: UserModel) {
 
     private fun from(state: LearnState) = state.day - LearnState.WINDOW + 1
 
-    // a pair to each id of the word before: 联想's as counted; the decoder's held to that word's count. To a word of
-    // no reading it is 联想's alone
+    // a text's readings in their order: which one a word is entered at must not hang on a hash map's
+    private fun byReading(readings: Map<String, DayCounts>) = readings.entries.sortedBy { it.key }
+
+    // a pair to each id of the word before: 联想's as counted; the decoder's held to that word's count, summed over the
+    // readings of one id (so no hash map's order picks one). To a word of no reading it is 联想's alone
     private fun pair(state: LearnState, key: LearnState.PairKey, count: Int) {
         val predicted = id(state, key.next, "")
         val next = id(state, key.next, key.nextReading)
         if (predicted == NO_WORD && next == NO_WORD) return
         val readings = predictedCounts.getOrPut(key.prev to key.next) { HashMap(2) }
         readings[key.nextReading] = count
+        val paired = if (key.nextReading.isEmpty()) count else readings.entries.sumOf { (reading, c) -> if (reading.isNotEmpty() && id(state, key.next, reading) == next) c else 0 }
         val byText = state.wordUses[key.prev]?.get("")?.sumFrom(from(state)) ?: 0
         val forPrediction = key.nextReading.isEmpty()
         idsNow()
         for (prev in textIds.getOrPut(key.prev) { user.idsOfText(key.prev) }) {
             if (predicted != NO_WORD) user.setPredicted(prev, predicted, readings.values.sum().toFloat())
-            if (next != NO_WORD) user.setPair(prev, next, minOf(count.toFloat(), maxOf(user.count(prev), byText.toFloat())), forPrediction)
+            if (next != NO_WORD) user.setPair(prev, next, minOf(paired.toFloat(), maxOf(user.count(prev), byText.toFloat())), forPrediction)
         }
     }
 

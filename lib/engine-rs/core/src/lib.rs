@@ -15,6 +15,7 @@ pub mod learn;
 pub mod pinyin;
 pub mod store;
 pub mod text;
+pub mod user;
 pub(crate) mod util;
 
 pub use data::{DataError, PinyinData};
