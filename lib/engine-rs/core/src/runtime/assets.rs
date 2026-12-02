@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The read-only data the input methods share (`EngineAssets.kt`): pinyin's data and word index, which the owner maps
-//! and hands in, and the optional files read through [Blobs] at first need, each falling back to none with the
+//! The read-only data the input methods share (`EngineAssets.kt`): pinyin's data, word index and latin words, which
+//! the owner makes and hands in since the segmenters borrow them for as long, and the optional files read through [Blobs] at first need, each falling back to none with the
 //! error told once.
 
 use crate::data::{PinyinData, PinyinDictionary, WordIndex};
@@ -67,7 +67,7 @@ pub struct EngineAssets<'d> {
     on_error: OnError,
     emoji_shows: Box<dyn Fn(&str) -> bool>,
     text_shows: Box<dyn Fn(&str) -> bool>,
-    latin: OnceCell<LatinWords<'d, 'd>>,
+    latin: &'d LatinWords<'d, 'd>,
     emoji: OnceCell<EmojiData>,
     chaizi: OnceCell<Chaizi>,
     char_readings: OnceCell<HashMap<String, String>>,
@@ -81,17 +81,18 @@ impl<'d> EngineAssets<'d> {
     pub fn new(
         pinyin: &'d PinyinData<'d>,
         index: &'d WordIndex<'d, 'd>,
+        latin: &'d LatinWords<'d, 'd>,
         blobs: &'d dyn Blobs,
         on_error: OnError,
     ) -> Self {
         EngineAssets {
             pinyin,
             index,
+            latin,
             blobs,
             on_error,
             emoji_shows: Box::new(|_| true),
             text_shows: Box::new(|_| true),
-            latin: OnceCell::new(),
             emoji: OnceCell::new(),
             chaizi: OnceCell::new(),
             char_readings: OnceCell::new(),
@@ -114,9 +115,8 @@ impl<'d> EngineAssets<'d> {
     }
 
     /// `latinWords`.
-    pub fn latin_words(&self) -> &LatinWords<'d, 'd> {
-        let data = self.pinyin;
-        self.latin.get_or_init(|| LatinWords::of(&data.dictionary))
+    pub fn latin_words(&self) -> &'d LatinWords<'d, 'd> {
+        self.latin
     }
 
     // `readOr`: [read], or [fallback] with the error told

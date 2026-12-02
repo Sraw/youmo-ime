@@ -1,0 +1,494 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! The input methods behind one door (`Engines.kt`, `EnginesHost.kt`, `FieldContext.kt`): each session made at first
+//! use, the pairs routing pinyin's and 双拼's keyboards, the field's context, 候选词注音 on what is shown. One thread
+//! owns it: it holds `Rc`s, so the compiler keeps it where it was made, which Kotlin's `HostThread` checks at run time.
+
+use super::assets::EngineAssets;
+use super::factory::{self, Parts, Seams};
+use super::keyboard::{CUSTOM_BLOCK, Keyboard, PLACES, event};
+use super::keyboard_pair::{Boards, KeyboardPair};
+use super::learner::{Learner, OnError};
+use super::lexicon::{Additions, Lexicon};
+use super::settings::EngineSettings;
+use super::{EngineSession, UserWord, UserWordKind, im};
+use crate::learn::clock::LearnClock;
+use crate::learn::control::learning_op::{LearningOp, LearningResult};
+use crate::platform::UserFiles;
+use crate::reading::ReadingStyle;
+use crate::session::{Action, Choice, Clock, Context, Offers, Snapshot};
+use crate::text::{Text, lossy, u16s};
+use std::cell::RefCell;
+use std::collections::{BTreeMap, HashMap};
+use std::rc::Rc;
+use std::sync::Arc;
+
+/// `host.EngineHost`: the typing door and the management door, as the app's addon calls them.
+pub trait EngineHost {
+    /// A key or act on [im] ([event] numbers); nothing picked is learned unless [learning].
+    fn event(&mut self, im: &str, event: i32, arg: i32, learning: bool, payload: Option<&Action>) -> Snapshot;
+    /// None if [im] has no session yet.
+    fn candidates(&mut self, im: &str, from: i32, count: i32) -> Vec<Choice>;
+    fn offers(&mut self, im: &str, index: i32) -> Offers;
+    fn settings(&mut self, settings: EngineSettings);
+    /// The management door (`Engines.learning`): [op] in [im], the input method in use (None: the settings).
+    fn learning(&mut self, im: Option<&str>, op: &LearningOp) -> LearningResult;
+}
+
+/// The sessions and the keyboards over them, by session name; ordered so a walk over them is the same each run.
+#[derive(Default)]
+pub(super) struct Desk<'d> {
+    pub keyboards: BTreeMap<String, Keyboard>,
+    pub sessions: BTreeMap<String, Box<dyn EngineSession + 'd>>,
+}
+
+/// What a session is made from (`SessionFactory`'s inputs).
+pub(super) struct Maker<'a, 'd> {
+    pub settings: &'a EngineSettings,
+    pub parts: &'a Parts<'d>,
+    pub seams: &'a dyn Seams<'d>,
+}
+
+impl<'d> Desk<'d> {
+    // `session`: made at first use
+    fn session(&mut self, im: &str, m: &Maker<'_, 'd>) -> &mut Box<dyn EngineSession + 'd> {
+        self.sessions.entry(im.to_string()).or_insert_with(|| factory::make(im, m.settings, m.parts, m.seams))
+    }
+
+    // `keyboard`: made over its session at first use
+    fn keyboard(&mut self, im: &str, m: &Maker<'_, 'd>) -> (&mut Keyboard, &mut dyn EngineSession) {
+        self.session(im, m);
+        let k = self.keyboards.entry(im.to_string()).or_insert_with(|| Keyboard::new(im::keyed(im)));
+        (k, self.sessions.get_mut(im).expect("made above").as_mut())
+    }
+}
+
+/// [Boards] over the desk, making what a pair asks for.
+struct Board<'a, 'd> {
+    desk: &'a mut Desk<'d>,
+    maker: Maker<'a, 'd>,
+}
+
+impl Boards for Board<'_, '_> {
+    fn event(&mut self, name: &str, event: i32, arg: i32, learning: bool, payload: Option<&Action>) -> Snapshot {
+        let (k, s) = self.desk.keyboard(name, &self.maker);
+        k.on_event(s, event, arg, learning, payload)
+    }
+
+    fn showing(&self, name: &str) -> Option<&Snapshot> {
+        self.desk.keyboards.get(name).map(Keyboard::showing)
+    }
+
+    fn context(&mut self, name: &str, c: &Context, learning: bool) -> bool {
+        let (k, s) = self.desk.keyboard(name, &self.maker);
+        k.context(s, c, learning)
+    }
+}
+
+/// `Engines`.
+pub struct Engines<'d> {
+    pub(super) parts: Parts<'d>,
+    seams: Box<dyn Seams<'d> + 'd>,
+    settings: EngineSettings,
+    // whether the settings name a layout's own keyboard, which reads its codes
+    own_keys: bool,
+    pub(super) desk: Desk<'d>,
+    pinyin: KeyboardPair,
+    shuangpin: KeyboardPair,
+    /// The undo of the last act the management door made undoable, run when the record takes it back.
+    pub(super) undo: Option<(i64, super::learning_ops::Inverse)>,
+}
+
+impl<'d> Engines<'d> {
+    /// [files]: where the user's data lives (memory only if None); [learn_clock] the record's time; [clock] the
+    /// sessions' uptime and wall time, both set by the owner.
+    pub fn new(
+        assets: Rc<EngineAssets<'d>>,
+        files: Option<Arc<dyn UserFiles>>,
+        additions: Option<Additions>,
+        learn_clock: Arc<dyn LearnClock>,
+        clock: Rc<Clock>,
+        on_error: OnError,
+        seams: Box<dyn Seams<'d> + 'd>,
+    ) -> Self {
+        let learner = Learner::new(files.clone(), learn_clock, on_error);
+        let lexicon = Lexicon::new(assets.clone(), files, additions);
+        let parts =
+            Parts { assets, lexicon: Rc::new(RefCell::new(lexicon)), learner: Rc::new(RefCell::new(learner)), clock };
+        Engines {
+            parts,
+            seams,
+            settings: EngineSettings::default(),
+            own_keys: false,
+            desk: Desk::default(),
+            pinyin: KeyboardPair::pinyin(),
+            shuangpin: KeyboardPair::shuangpin(),
+            undo: None,
+        }
+    }
+
+    pub fn settings(&self) -> &EngineSettings {
+        &self.settings
+    }
+
+    /// `settings =`: changing them remakes the sessions, dropping input, except 候选词注音 alone, which keeps input,
+    /// and a layout's own groups alone, which remake only the session typing on them.
+    pub fn set_settings(&mut self, value: EngineSettings) {
+        if value == self.settings {
+            return;
+        }
+        let reading_only = value.same_but_reading(&self.settings);
+        let own_keys_only = value.same_but_own_keys(&self.settings);
+        self.settings = value;
+        self.own_keys = self.settings.own_keyboard().is_some();
+        if reading_only {
+            return;
+        }
+        if own_keys_only {
+            return self.drop_own_keys();
+        }
+        self.drop_sessions();
+    }
+
+    /// `dropSessions`: every session remade at next use, input dropped.
+    pub fn drop_sessions(&mut self) {
+        self.desk.keyboards.clear();
+        self.pinyin.drop_all();
+        self.shuangpin.drop_all();
+        self.desk.sessions.clear();
+    }
+
+    // the session typing on a layout's own groups alone, remade at its next code on the groups told now
+    fn drop_own_keys(&mut self) {
+        self.pinyin.drop_keyed(im::PINYIN_KEYS_OWN);
+        self.desk.keyboards.remove(im::PINYIN_KEYS_OWN);
+        self.desk.sessions.remove(im::PINYIN_KEYS_OWN);
+    }
+
+    fn pair(&self, im: &str) -> Option<&KeyboardPair> {
+        match im {
+            im::PINYIN => Some(&self.pinyin),
+            im::SHUANGPIN => Some(&self.shuangpin),
+            _ => None,
+        }
+    }
+
+    /// `pairs.shownSession`: a pair's keyed session where it took the last key.
+    pub fn shown_session(&self, im: &str) -> String {
+        self.pair(im).map_or(im, |p| p.session_of(im)).to_string()
+    }
+
+    // [im]'s pair if any and the desk to route on
+    fn split(&mut self, im: &str) -> (Option<&mut KeyboardPair>, Board<'_, 'd>) {
+        let pair = match im {
+            im::PINYIN => Some(&mut self.pinyin),
+            im::SHUANGPIN => Some(&mut self.shuangpin),
+            _ => None,
+        };
+        let maker = Maker { settings: &self.settings, parts: &self.parts, seams: self.seams.as_ref() };
+        (pair, Board { desk: &mut self.desk, maker })
+    }
+
+    /// `onEvent`: nothing picked is learned unless [learning]; [payload] what the host's key carries.
+    pub fn on_event(&mut self, im: &str, event: i32, arg: i32, learning: bool, payload: Option<&Action>) -> Snapshot {
+        if !self.own_keys && event == event::CHAR && is_own_keys_code(arg) {
+            return self.swallowed(im);
+        }
+        let own = if self.own_keys { self.settings.own_keyboard() } else { None };
+        let full_types = (0..=0xFFFF).contains(&arg) && self.settings.scheme().types(arg as u16);
+        let (pair, mut board) = self.split(im);
+        let s = match pair {
+            Some(p) => p.on_event(&mut board, event, arg, learning, payload, own.as_ref(), full_types),
+            None => {
+                let sent = if event == event::HARD_CHAR { event::CHAR } else { event };
+                board.event(im, sent, arg, learning, payload)
+            }
+        };
+        self.forgotten();
+        self.annotated(im, s)
+    }
+
+    // a layout's own-keyboard code with none told: swallowed, nothing changed, never handed back to be typed
+    fn swallowed(&mut self, im: &str) -> Snapshot {
+        let (pair, board) = self.split(im);
+        let shown = match pair {
+            Some(p) => p.showing(&board),
+            None => {
+                let (k, _) = board.desk.keyboard(im, &board.maker);
+                k.showing().clone()
+            }
+        };
+        let s = Snapshot { commit: Text::new(), delete_before: 0, handled: true, picked: false, ..shown };
+        self.annotated(im, s)
+    }
+
+    // texts the record forgot, off the added words (`changed`'s `unAdd`), once the call that forgot them is done
+    pub(super) fn forgotten(&mut self) {
+        let texts = self.parts.learner.borrow().take_forgotten();
+        for t in texts {
+            self.parts.lexicon.borrow_mut().un_add(&t);
+        }
+    }
+
+    /// `pressShown`: false with no keyboard made, where a pair would make one just to take it.
+    pub fn press_shown(&mut self, im: &str, event: i32, index: i32) -> bool {
+        if !self.desk.keyboards.contains_key(&self.shown_session(im)) {
+            return false;
+        }
+        let (pair, mut board) = self.split(im);
+        match pair {
+            Some(p) => {
+                p.on_event(&mut board, event, index, true, None, None, false);
+            }
+            None => {
+                if !board.desk.keyboards.contains_key(im) {
+                    return false;
+                }
+                board.event(im, event, index, true, None);
+            }
+        }
+        self.forgotten();
+        true
+    }
+
+    /// `make`: [im]'s session if not yet.
+    pub fn make(&mut self, im: &str) {
+        let name = self.shown_session(im);
+        let (_, board) = self.split(im);
+        board.desk.session(&name, &board.maker);
+    }
+
+    /// `candidates`: none if [im] has no session yet.
+    pub fn candidates(&mut self, im: &str, from: i32, count: i32) -> Vec<Choice> {
+        let name = self.shown_session(im);
+        let Some(s) = self.desk.sessions.get_mut(&name) else { return Vec::new() };
+        let choices = s.candidates(from, count);
+        let off = self.settings.candidate_reading == ReadingStyle::Off;
+        if off && self.pair(im).is_none() {
+            return choices;
+        }
+        let session = !off;
+        if session && !self.annotates(im) {
+            return choices;
+        }
+        let mut out = Vec::with_capacity(choices.len());
+        for (i, c) in choices.into_iter().enumerate() {
+            let (readings, hint) = self.reading_and_hint(im, session, from + i as i32, &c.text, &c.hint);
+            out.push(if readings.is_empty() && hint == c.hint { c } else { Choice { text: c.text, hint, readings } });
+        }
+        out
+    }
+
+    /// `offers`: nothing if [im] has no session yet.
+    pub fn offers(&mut self, im: &str, index: i32) -> Offers {
+        let name = self.shown_session(im);
+        self.desk.sessions.get_mut(&name).map_or(Offers::NONE, |s| s.offers(index))
+    }
+
+    // `annotatedSession != null`: 候选词注音 reads the shown session's candidates (not English's)
+    fn annotates(&self, im: &str) -> bool {
+        self.desk.sessions.get(&self.shown_session(im)).is_some_and(|s| !s.is_english())
+    }
+
+    /// `annotated`: [s] with each candidate's reading and hint; unchanged if none to show.
+    fn annotated(&mut self, im: &str, s: Snapshot) -> Snapshot {
+        let off = self.settings.candidate_reading == ReadingStyle::Off;
+        if off && (self.pair(im).is_none() || s.hints.iter().all(Vec::is_empty)) {
+            return s;
+        }
+        let session = !off;
+        if session && !self.annotates(im) || s.candidates.is_empty() {
+            return s;
+        }
+        let empty = Text::new();
+        let both: Vec<(Vec<Text>, Text)> = (0..s.candidates.len())
+            .map(|i| {
+                let hint = s.hints.get(i).unwrap_or(&empty);
+                self.reading_and_hint(im, session, s.first + i as i32, &s.candidates[i], hint)
+            })
+            .collect();
+        let hints: Vec<Text> =
+            s.hints.iter().enumerate().map(|(i, h)| both.get(i).map_or_else(|| h.clone(), |b| b.1.clone())).collect();
+        let hints = if !off && hints.iter().all(Vec::is_empty) { Vec::new() } else { hints };
+        Snapshot { readings: both.into_iter().map(|b| b.0).collect(), hints, ..s }
+    }
+
+    /// `readingAndHint`: a pinyin hint that is a reading is drawn above and leaves no hint; while 候选词注音 is on
+    /// ([session]) others read as typed.
+    fn reading_and_hint(
+        &mut self,
+        im: &str,
+        session: bool,
+        index: i32,
+        text: &[u16],
+        hint: &[u16],
+    ) -> (Vec<Text>, Text) {
+        let style = self.settings.candidate_reading;
+        let shown_style = if style == ReadingStyle::Off { ReadingStyle::Pinyin } else { style };
+        let above = self.above(im, index, text, hint, shown_style);
+        if !above.is_empty() {
+            return (above, Text::new());
+        }
+        let read = if session { self.read(im, index, text, style) } else { Vec::new() };
+        (read, hint.to_vec())
+    }
+
+    // `above`: a pinyin hint that is a reading, drawn above the candidate
+    fn above(&mut self, im: &str, index: i32, text: &[u16], hint: &[u16], style: ReadingStyle) -> Vec<Text> {
+        if self.pair(im).is_none() || hint.is_empty() {
+            return Vec::new();
+        }
+        // `hintAbove`: a polyphone hint is read after what was put before it
+        let before = if hint.contains(&u16::from(b'/')) {
+            let name = self.shown_session(im);
+            self.desk.sessions.get_mut(&name).and_then(|s| s.looked_up(index)).unwrap_or_default()
+        } else {
+            Text::new()
+        };
+        let readings = self.parts.assets.candidate_readings();
+        texts(readings.of_hint(&lossy(text), &lossy(hint), style, &lossy(&before)))
+    }
+
+    // `read`: pinyin's own lookups read as typed (handwriting, whose last character gets all its readings, is not ported)
+    fn read(&mut self, im: &str, index: i32, text: &[u16], style: ReadingStyle) -> Vec<Text> {
+        let name = self.shown_session(im);
+        let words = self.desk.sessions.get_mut(&name).and_then(|s| s.reading_of(index));
+        let readings = self.parts.assets.candidate_readings();
+        texts(readings.of(&lossy(text), style, words.as_deref()))
+    }
+
+    /// `context`: the text before the cursor told to the keyboards ([c]'s offers and host are set here); [im] the
+    /// field's starting input method. True where English now offers a word in place of the one before the cursor.
+    pub fn context(&mut self, im: &str, c: &Context, learning: bool) -> bool {
+        // its session holds what is let go for another input method
+        if im != im::STROKE && self.desk.sessions.remove(im::STROKE).is_some() {
+            self.desk.keyboards.remove(im::STROKE);
+        }
+        self.settle();
+        let mut offers = false;
+        let alone: Vec<String> =
+            self.desk.keyboards.keys().filter(|n| !self.pinyin.holds(n) && !self.shuangpin.holds(n)).cloned().collect();
+        for name in alone {
+            let mut kc = c.clone();
+            kc.offers = name == im;
+            let (_, mut board) = self.split(&name);
+            let shows = board.context(&name, &kc, learning);
+            if name == im && shows && self.desk.sessions.get(&name).is_some_and(|s| s.is_english()) {
+                offers = true;
+            }
+        }
+        for pair in [im::PINYIN, im::SHUANGPIN] {
+            let mut pc = c.clone();
+            pc.offers = im == pair;
+            let (p, mut board) = self.split(pair);
+            p.expect("a pair").context(&mut board, &pc, learning);
+        }
+        self.forgotten();
+        offers
+    }
+
+    // `learner.settle`: a new typing day's counts remade as a field starts, not on a key, once the record is open
+    fn settle(&mut self) {
+        if !self.parts.learner.borrow().is_open() {
+            return;
+        }
+        let home = self.parts.lexicon.borrow().main.clone();
+        if let Some(side) = home.borrow_mut().as_mut() {
+            side.settle();
+        }
+    }
+
+    /// 「用我的输入习惯」.
+    pub fn use_habits(&self) -> bool {
+        self.parts.learner.borrow().use_habits
+    }
+
+    /// Sessions are remade when it changes.
+    pub fn set_use_habits(&mut self, on: bool) {
+        if on == self.use_habits() {
+            return;
+        }
+        self.parts.learner.borrow_mut().use_habits = on;
+        self.drop_sessions();
+    }
+
+    /// `addWord`: false if [text] does not read as [pinyin].
+    pub fn add_word(&mut self, text: &str, pinyin: &str) -> bool {
+        let added = self.parts.lexicon.borrow_mut().add_word(text, pinyin);
+        if added {
+            self.drop_sessions();
+        }
+        added
+    }
+
+    /// `blockWord`: false if [text] does not read as [pinyin].
+    pub fn block_word(&mut self, text: &str, pinyin: &str) -> bool {
+        let blocked = {
+            let mut learner = self.parts.learner.borrow_mut();
+            self.parts.lexicon.borrow_mut().block_word(text, pinyin, &mut learner)
+        };
+        if blocked {
+            self.drop_sessions();
+        }
+        blocked
+    }
+
+    /// `userWords(kind)`: added and learned dated as the record has them, blocked as listed.
+    pub fn user_words(&mut self, kind: UserWordKind) -> Vec<UserWord> {
+        let mut learner = self.parts.learner.borrow_mut();
+        let words = self.parts.lexicon.borrow_mut().user_words(kind, &mut learner);
+        if kind == UserWordKind::Blocked {
+            return words;
+        }
+        let log = learner.log();
+        let l = super::learner::locked(&log);
+        crate::learn::control::lexicon_view::dated(l.state(), &words)
+    }
+
+    /// `userWordCounts`.
+    pub fn user_word_counts(&mut self) -> HashMap<UserWordKind, usize> {
+        let mut learner = self.parts.learner.borrow_mut();
+        self.parts.lexicon.borrow_mut().user_word_counts(&mut learner)
+    }
+
+    /// The learner, for the management door and the dumps.
+    pub fn learner(&self) -> &Rc<RefCell<Learner>> {
+        &self.parts.learner
+    }
+
+    pub fn lexicon(&self) -> &Rc<RefCell<Lexicon<'d>>> {
+        &self.parts.lexicon
+    }
+}
+
+impl EngineHost for Engines<'_> {
+    fn event(&mut self, im: &str, event: i32, arg: i32, learning: bool, payload: Option<&Action>) -> Snapshot {
+        self.on_event(im, event, arg, learning, payload)
+    }
+
+    fn candidates(&mut self, im: &str, from: i32, count: i32) -> Vec<Choice> {
+        Engines::candidates(self, im, from, count)
+    }
+
+    fn offers(&mut self, im: &str, index: i32) -> Offers {
+        Engines::offers(self, im, index)
+    }
+
+    fn settings(&mut self, settings: EngineSettings) {
+        self.set_settings(settings);
+    }
+
+    fn learning(&mut self, im: Option<&str>, op: &LearningOp) -> LearningResult {
+        self.apply(im, op)
+    }
+}
+
+/// `OwnKeysTurn.isCode`: a layout's own keyboard's code, or a tap of one with its place.
+pub fn is_own_keys_code(c: i32) -> bool {
+    CUSTOM_BLOCK.has(c) || PLACES.has(c)
+}
+
+fn texts(strings: Vec<String>) -> Vec<Text> {
+    strings.iter().map(|s| u16s(s)).collect()
+}
