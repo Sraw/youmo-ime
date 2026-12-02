@@ -90,7 +90,13 @@ into the Kotlin user words on every lookup, and go once the user words move.
    decoding: `./gradlew :lib:ime-eval:test -Pparity.record=true`, then `cargo test`. Learning likewise
    (`parity/learn/`, `LearnParityTest`): made-up `learn.log`s of every record (a snapshot first in half of
    them, a later build's records among them) and, after each record replayed, the state's snapshot bytes,
-   what changed, the rows an undo restores and the versions.
+   what changed, the rows an undo restores and the versions. The log's file (`parity/learn-log/`,
+   `LearnLogParityTest`): sessions of user acts on a `LearnLog` under a made-up clock (commits, takings back,
+   pins, English, imports, reopens, clears, the clock set back and the zone moved, records too long to keep),
+   each act's arguments carried as a record's bytes, and after each act the file's length and CRC, the state
+   and its versions; the daily and size folds happen as on a phone, then folds of the last file at a range of
+   cuts. `core/tests/record_store.rs` ports RecordStoreTest's cases (torn and garbled logs, files kept aside,
+   compactions in the background, a full disk).
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -129,8 +135,9 @@ per line.
   `PinyinData` with its `WordLayers`, `NgramModel`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
   the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,
   `GroupedShuangpinSegmenter`; Latin words on keys), `lattice` (`Decoder`, `LayerPrior`, user and coarse
-  words), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`), `store` (the record
-  format, Java's `DataOutputStream` and modified UTF-8), `text` (UTF-16 text as Kotlin's `String` compares
+  words), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock`, `LearnLog` with its
+  fold), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
+  `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
   it, Java's `isLetter`, from `tools/Letters.java`), `dump` (the parity format).
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file.
 - `parity`: the golden files.
