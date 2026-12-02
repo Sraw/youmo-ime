@@ -20,6 +20,8 @@ pub mod learning_use;
 pub mod long_completions;
 pub mod long_words;
 pub mod model;
+pub mod rare_choice;
+pub mod rare_grid;
 pub mod scorer;
 pub mod source_text;
 mod syllable_trie;
@@ -33,6 +35,8 @@ pub use dictionary_file::DictionaryFile;
 pub use habit_counts::HabitCounts;
 pub use learning_use::LearningUse;
 pub use model::UserModel;
+pub use rare_choice::RareChoice;
+pub use rare_grid::RareGrid;
 pub use scorer::UserScorer;
 pub use word_pack::{SourceError, WordPack};
 

@@ -78,7 +78,7 @@ pub fn source_words(bytes: &[u8]) -> Vec<(String, i32)> {
 }
 
 // String.toIntOrNull: a sign, then decimal digits of any script
-fn kotlin_int(s: &str) -> Option<i32> {
+pub(crate) fn kotlin_int(s: &str) -> Option<i32> {
     let (negative, digits) = match s.strip_prefix('-') {
         Some(rest) => (true, rest),
         None => (false, s.strip_prefix('+').unwrap_or(s)),
