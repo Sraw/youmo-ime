@@ -441,6 +441,13 @@ internal val COMMANDS = listOf(
         }
         0
     },
+    Command("english-session-dump", "<english.data> <script.txt> <out.tsv>", 3..3) { args, _, _ ->
+        val (dataPath, scriptPath, outPath) = args.operands
+        File(outPath).bufferedWriter().use { w ->
+            File(scriptPath).useLines { EnglishSessionDump.run(EnglishData.load(mapFile(dataPath)), it, w) }
+        }
+        0
+    },
     Command("phrase-dump", "<dir> <inputs.txt> <out.tsv> [--charinfo <charinfo.data>] [--words <pinyin.data>]", 3..3, "charinfo", "words") { args, _, _ ->
         val (dir, inputsPath, outPath) = args.operands
         val charInfo = args.options["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) }
