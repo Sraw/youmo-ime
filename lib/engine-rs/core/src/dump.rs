@@ -7,17 +7,21 @@
 //! An input list is a script. A line is an input to decode: `input`, then optionally a tab and the words
 //! before (`prev2,prev` as ids), a tab and a touch per key (`Touch` text, `-` for none, space-separated), a tab
 //! and further asks of the same decode (`w<n>` more words, `m<n>` more sentences, `a<from>,<to>` words between,
-//! `s<to>` start words). A line starting with `@` sets how what follows is decoded, and is echoed:
-//! `@typos`, `@neighbours`, `@latin`, `@incremental`, `@whole`, `@tones`, `@abbreviations` with `on` or `off`;
-//! `@fuzzy` and `@coarse` with a comma-separated list or `-`; `@shuangpin` with a scheme's name or `-` for full
-//! pinyin; `@user <text> <syllables joined by '> <count> <flags>` (flags
+//! `s<to>` start words), a tab and a tap place per key (comma-separated, `n` for none). A line starting with
+//! `@` sets how what follows is decoded, and is echoed: `@typos`, `@neighbours`, `@latin`, `@incremental`,
+//! `@whole`, `@tones` (1 to 5 as tone codes, not on pinyin keys), `@abbreviations` with `on` or `off`; `@fuzzy`
+//! and `@coarse` with a comma-separated list or `-`; `@shuangpin` with a scheme's name or `-` for full pinyin;
+//! `@keys` with `nine`, `g14`, `g18`, `ninesp`, `zhuyin`, `dachen`, `nine:<8 groups>` or `custom:<groups>`
+//! (comma-separated, `_` for a space) or `-`, and with `@shuangpin`, 双拼 on those keys; `@prior` with
+//! `name=value,...` over the data's word layers or `-`; `@user <text> <syllables joined by '> <count> <flags>` (flags
 //! `c` chosen, `b` blocked, `s` start only, `m` merged, `-` none), `@count <id> <count>`, `@chosen <id>`,
 //! `@block <id>` and `@user -` to clear them all.
 
 use crate::data::{ModelScorer, NO_WORD, PinyinData, Trigrams, Vocabulary, java_min0};
-use crate::lattice::{CoarseWords, Decoder, DecoderParts, Decoding, StartWords, UserWords, WordScorer};
+use crate::lattice::{CoarseWords, Decoder, DecoderParts, Decoding, LayerPrior, StartWords, UserWords, WordScorer};
 use crate::pinyin::{
-    Fuzzy, LatinSource, LatinWords, PinyinSegmenter, Segmenter, ShuangpinScheme, ShuangpinSegmenter, Touch, syllables,
+    Fuzzy, GroupedShuangpinSegmenter, LatinSource, LatinWords, NineKeyLetters, PinyinSegmenter, Segmenter,
+    ShuangpinScheme, ShuangpinSegmenter, T9Segmenter, Touch, ZhuyinKeys, syllables,
 };
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
@@ -71,6 +75,8 @@ struct Config {
     // 双拼's lone keys read as initials mid-input: on unless set off
     no_abbreviations: bool,
     shuangpin: Option<String>,
+    keys: Option<String>,
+    prior: Option<String>,
     fuzzy: Vec<Fuzzy>,
     coarse: Vec<String>,
     users: Vec<Entry>,
@@ -108,6 +114,8 @@ impl Config {
             "tones" => self.tones = on,
             "abbreviations" => self.no_abbreviations = !on,
             "shuangpin" => self.shuangpin = args.first().filter(|s| **s != "-").map(|s| s.to_string()),
+            "keys" => self.keys = args.first().filter(|s| **s != "-").map(|s| s.to_string()),
+            "prior" => self.prior = args.first().filter(|s| **s != "-").map(|s| s.to_string()),
             "fuzzy" => {
                 self.fuzzy = list(args.first()).iter().map(|f| Fuzzy::of_name(f).expect("a fuzzy pair")).collect()
             }
@@ -158,6 +166,29 @@ impl WordScorer for Shifted<'_> {
     }
 }
 
+fn keyboard(name: &str) -> NineKeyLetters {
+    let groups = |list: &str| -> Vec<String> { list.split(',').map(|g| g.replace('_', " ")).collect() };
+    match name {
+        "nine" => NineKeyLetters::standard().clone(),
+        "g14" => NineKeyLetters::g14().clone(),
+        "g18" => NineKeyLetters::g18().clone(),
+        "ninesp" => NineKeyLetters::nine_sp().clone(),
+        "zhuyin" => ZhuyinKeys::nine().clone(),
+        "dachen" => ZhuyinKeys::dachen().clone(),
+        _ => {
+            if let Some(list) = name.strip_prefix("nine:") {
+                let g = groups(list);
+                NineKeyLetters::of(&g.iter().map(String::as_str).collect::<Vec<_>>())
+            } else if let Some(list) = name.strip_prefix("custom:") {
+                let g = groups(list);
+                NineKeyLetters::custom(&g.iter().map(String::as_str).collect::<Vec<_>>())
+            } else {
+                panic!("no keyboard {name}")
+            }
+        }
+    }
+}
+
 // a made-up rule both engines' dumps share, as the zhuyin keyboards' readings would answer
 fn tone_allows(code_point: u32, syllable: i32, tone: i32) -> bool {
     (code_point as i64 + syllable as i64 + tone as i64) % 3 != 0
@@ -173,7 +204,22 @@ fn decode(data: &PinyinData, config: &Config, inputs: &[&str], out: &mut String)
     }
     let latin_words = LatinWords::of(&data.dictionary);
     let latin: Vec<&dyn LatinSource> = if config.latin { vec![&latin_words] } else { Vec::new() };
+    let keys = config.keys.as_deref().map(keyboard);
     let segmenter: Box<dyn Segmenter> = match &config.shuangpin {
+        None if keys.is_some() => Box::new(
+            T9Segmenter::new(&config.fuzzy, !config.no_abbreviations, keys.as_ref().unwrap(), config.neighbours)
+                .with_latin(latin),
+        ),
+        Some(name) if keys.is_some() => Box::new(
+            GroupedShuangpinSegmenter::new(
+                ShuangpinScheme::named(name).expect("a 双拼 scheme"),
+                keys.as_ref().unwrap(),
+                &config.fuzzy,
+                !config.no_abbreviations,
+            )
+            .with_neighbours(config.neighbours)
+            .with_latin(latin),
+        ),
         Some(name) => Box::new(
             ShuangpinSegmenter::new(
                 ShuangpinScheme::named(name).expect("a 双拼 scheme"),
@@ -186,12 +232,18 @@ fn decode(data: &PinyinData, config: &Config, inputs: &[&str], out: &mut String)
         ),
         None => Box::new(PinyinSegmenter::with(&config.fuzzy, config.typos, config.neighbours).with_latin(latin)),
     };
-    let scorer = ModelScorer(&data.model);
-    let whole = Shifted { base: &scorer, by: -0.25 };
-    let uncounted = Shifted { base: &scorer, by: -0.5 };
+    let model = ModelScorer(&data.model);
+    let prior = config.prior.as_ref().map(|spec| LayerPrior::parse(&data.layers, spec, &[], None).expect("a prior"));
+    let priored = prior.as_ref().map(|p| p.scorer(&model));
+    let scorer: &dyn WordScorer = match &priored {
+        Some(p) => p,
+        None => &model,
+    };
+    let whole = Shifted { base: scorer, by: -0.25 };
+    let uncounted = Shifted { base: scorer, by: -0.5 };
     let user = ListUserWords::new(config, data.vocabulary.size() as i32);
     let coarse = CoarseWords::of(&config.coarse, |w| find(&data.vocabulary, w));
-    let mut parts = DecoderParts::new(&data.dictionary, &data.vocabulary, &scorer);
+    let mut parts = DecoderParts::new(&data.dictionary, &data.vocabulary, scorer);
     let has_user = !config.users.is_empty() || !config.counts.is_empty() || !config.chosen.is_empty();
     if has_user || !config.blocked.is_empty() {
         parts.user = Some(&user);
@@ -206,7 +258,12 @@ fn decode(data: &PinyinData, config: &Config, inputs: &[&str], out: &mut String)
     if config.tones {
         parts.tone_allows = Some(&tone_allows);
     }
+    parts.whole_first = segmenter.types_letters();
+    let as_typed = |t: &[u16]| segmenter.as_typed(t);
+    parts.as_typed = Some(&as_typed);
     let mut decoder = Decoder::new(parts);
+    // tone codes on the keyboards that type them: on nine keys 2 to 5 are letters
+    let tone_keys = config.tones && keys.as_ref().is_none_or(NineKeyLetters::is_zhuyin);
     for line in inputs {
         let fields: Vec<&str> = line.split('\t').collect();
         let input = fields[0];
@@ -219,17 +276,19 @@ fn decode(data: &PinyinData, config: &Config, inputs: &[&str], out: &mut String)
         };
         let typed: Vec<u16> = input
             .encode_utf16()
-            .map(
-                |c| if config.tones && (b'1' as u16..=b'5' as u16).contains(&c) { 0xF8B0 + c - b'1' as u16 } else { c },
-            )
+            .map(|c| if tone_keys && (b'1' as u16..=b'5' as u16).contains(&c) { 0xF8B0 + c - b'1' as u16 } else { c })
             .collect();
         let touches: Option<Vec<Option<Touch>>> = fields.get(2).filter(|f| !f.is_empty()).map(|t| {
             t.split(' ').map(|k| if k == "-" { None } else { Some(Touch::parse(k).expect("a touch")) }).collect()
         });
+        let taps: Option<Vec<f32>> = fields
+            .get(4)
+            .filter(|f| !f.is_empty())
+            .map(|t| t.split(',').map(|p| if p == "n" { f32::NAN } else { p.parse().expect("a place") }).collect());
         if !config.incremental {
             decoder.reset();
         }
-        let graph = segmenter.segment_touched(&typed, None, touches.as_deref());
+        let graph = segmenter.segment_touched(&typed, taps.as_deref(), touches.as_deref());
         let decoding = decoder.decode(&graph, prev2, prev);
         write(out, line, &decoding);
         if config.incremental {

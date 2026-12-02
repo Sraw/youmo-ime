@@ -6,21 +6,29 @@
 
 mod fuzzy;
 mod graph;
+mod grouped_shuangpin;
 mod keys;
 mod latin;
+mod nine_keys;
 mod segmenter;
 mod shuangpin;
 mod spelling_index;
 mod syllables;
+mod t9;
+mod zhuyin;
 
 pub use fuzzy::Fuzzy;
 pub use graph::{Kind, SEPARATOR, SyllableGraph, is_separator, tone_of};
+pub use grouped_shuangpin::GroupedShuangpinSegmenter;
 pub use keys::{Near, SlipCost, Slips, Touch, key_neighbours};
-pub use latin::{LatinSource, LatinWords, UserLatinWords, is_letter, letter_syllable};
+pub use latin::{LatinSource, LatinWords, UserLatinWords, is_letter, letter_syllable, marked_on_keys};
+pub use nine_keys::{CHAIZI, NineKeyLetters};
 pub use segmenter::{PinyinSegmenter, SLIP};
 pub use shuangpin::{CAPITAL_U, SHUANGPIN_SLIP, ShuangpinScheme, ShuangpinSegmenter};
 pub use spelling_index::{SpellingIndex, SyllableMatches};
 pub use syllables::{Syllables, syllables};
+pub use t9::{KeySpelling, T9Segmenter};
+pub use zhuyin::{Zhuyin, ZhuyinKeys};
 
 /// Turns typed input into the syllables it may stand for, for every pinyin input style (`Segmenter.kt`).
 pub trait Segmenter {
@@ -55,6 +63,11 @@ pub trait Segmenter {
     /// How [syllable] is typed in letters, for common-word keys: pinyin, or 双拼's taught keys; None if it cannot be.
     fn typed_as(&self, syllable: i32) -> Option<String> {
         Some(syllables().spelling(syllable).to_string())
+    }
+
+    /// [text] as shown or committed: grouped keys' codes as letters; letters typed elsewhere as they are.
+    fn as_typed(&self, text: &[u16]) -> Vec<u16> {
+        text.to_vec()
     }
 }
 

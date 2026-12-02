@@ -11,6 +11,7 @@ mod coarse;
 mod decoder;
 mod path;
 mod penalties;
+mod prior;
 mod search;
 mod user;
 
@@ -20,6 +21,7 @@ pub use decoder::{
     DecoderParts, Decoding, ToneAllows, Work,
 };
 pub use penalties::Penalties;
+pub use prior::{LayerPrior, PackLayers, PriorScorer};
 pub use user::{StartWords, UserWords};
 
 use crate::data::Trigrams;

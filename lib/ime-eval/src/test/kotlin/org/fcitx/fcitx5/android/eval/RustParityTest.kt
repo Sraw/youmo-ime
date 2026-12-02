@@ -7,8 +7,11 @@ package org.fcitx.fcitx5.android.eval
 import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
+import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
+import org.fcitx.fcitx5.android.engine.reading.Zhuyin
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
@@ -48,6 +51,8 @@ class RustParityTest {
             val script = when (name) {
                 FEATURES -> made.features()
                 SHUANGPIN -> made.shuangpin()
+                KEYED -> made.keyed()
+                GROUPED_SHUANGPIN -> made.groupedShuangpin()
                 else -> made.inputs(typos)
             }
             File(dir, name).bufferedWriter().use { DecodeDump.run(data, script.asSequence(), typos, it) }
@@ -71,7 +76,8 @@ class RustParityTest {
         private val modelled = ArrayList<String>()
 
         fun data(): ByteArray {
-            val b = PinyinDataBuilder().unigram("<unk>", -7f, 0f)
+            // layers for LayerPrior, by each text's first character: no random draw, so the rest stays as it was
+            val b = PinyinDataBuilder().layers(listOf("base", "new", "pop")).unigram("<unk>", -7f, 0f)
             val texts = HashSet<String>()
             val entries = HashSet<Pair<String, List<String>>>()
             fun add(text: String, reading: List<String>, inModel: Boolean) {
@@ -80,7 +86,7 @@ class RustParityTest {
                     b.unigram(text, -(1 + random.nextFloat() * 6), -(random.nextFloat() * 1.5f))
                     modelled += text
                 }
-                b.entry(text, reading.map(Syllables::id).toIntArray())
+                b.entry(text, reading.map(Syllables::id).toIntArray(), layer = text.codePointAt(0) % 3)
                 words += text to reading
             }
             for ((s, cs) in chars) cs.forEach { add(it, listOf(s), true) }
@@ -126,6 +132,12 @@ class RustParityTest {
             val multi = words.filter { it.second.size > 1 }
             fun spelt(n: Int) = List(n) { multi.random(random).second }.flatten()
             fun context() = "${random.nextInt(1, modelled.size)},${random.nextInt(1, modelled.size)}"
+            typingFeatures(out, ::spelt, ::context)
+            otherFeatures(out, ::spelt, ::context)
+            return out
+        }
+
+        private fun typingFeatures(out: MutableList<String>, spelt: (Int) -> List<String>, context: () -> String) {
             // typing on, backspaces, and another ending; every few keys in a new context
             out += "@incremental on"
             repeat(10) {
@@ -171,6 +183,9 @@ class RustParityTest {
             }
             out += "@incremental off"
             out += "@neighbours off"
+        }
+
+        private fun otherFeatures(out: MutableList<String>, spelt: (Int) -> List<String>, context: () -> String) {
             out += "@latin on"
             out += listOf("ab", "nihaoab", "abni", "a", "ba", "abab")
             out += "@latin off"
@@ -213,7 +228,20 @@ class RustParityTest {
                 val s = spelt(1 + random.nextInt(3)).joinToString("")
                 out += "$s\t\t\tw80 m16 a0,${1 + random.nextInt(s.length)} s${1 + random.nextInt(s.length)}"
             }
-            return out
+            // word layers' priors (a lift past 0 held there), under whole-input scores, typing on and user words
+            out += "@prior new=0.6,pop=-0.4"
+            repeat(15) { out += spelt(1 + random.nextInt(3)).joinToString("") + "\t" + context() }
+            out += "@whole on"
+            repeat(8) { spelt(1 + random.nextInt(2)).let { r -> out += r.joinToString(""); out += r.joinToString("") { it.take(1) } } }
+            out += "@whole off"
+            out += "@prior base=-0.3,new=2.5"
+            out += "@incremental on"
+            repeat(2) { spelt(3).joinToString("").let { s -> (1..s.length).forEach { out += s.substring(0, it) } } }
+            out += "@incremental off"
+            readings.take(4).forEachIndexed { i, r -> out += "@user ${text(r.size)} ${r.joinToString("'")} ${i + 1}.5 -" }
+            readings.take(4).forEach { r -> out += r.joinToString("") }
+            out += "@user -"
+            out += "@prior -"
         }
 
         /** Each 双拼 scheme: typing on, whole readings, initials alone, half typed, random keys, slips, fuzzy pairs, Latin letters. */
@@ -274,6 +302,248 @@ class RustParityTest {
             return out
         }
 
+        /**
+         * Each grouped keyboard (nine keys, as set, 14, 18, one of the user's, 注音九键, 大千): typing on, whole readings,
+         * initials, separators, tones, letters typed as themselves, bar-chosen syllables and initials, 拆字, random
+         * keys, tap places, slips, fuzzy pairs, Latin words.
+         */
+        fun keyed(): List<String> {
+            val out = ArrayList<String>()
+            val boards = listOf(
+                "nine" to NineKeyLetters.STANDARD,
+                "nine:ab,cdef,ghi,jkl,mnop,qrs,tuvw,xyz" to NineKeyLetters.of(listOf("ab", "cdef", "ghi", "jkl", "mnop", "qrs", "tuvw", "xyz")),
+                "g14" to NineKeyLetters.G14,
+                "g18" to NineKeyLetters.G18,
+                // rows, a letter on two keys, one on none
+                "custom:qwe,rty,uio,p_as,dfg,hjk,l_zx,cbn,m,ai" to NineKeyLetters.custom(listOf("qwe", "rty", "uio", "p as", "dfg", "hjk", "l zx", "cbn", "m", "ai")),
+                "zhuyin" to ZhuyinKeys.NINE,
+                "dachen" to ZhuyinKeys.DACHEN,
+            )
+            for ((name, board) in boards) KeyedCases(name, board).let {
+                it.typing(out)
+                it.rest(out)
+            }
+            out += "@keys -"
+            return out
+        }
+
+        private inner class KeyedCases(val name: String, val board: NineKeyLetters) {
+            val zhuyin = board == ZhuyinKeys.NINE || board == ZhuyinKeys.DACHEN
+            val codes = board.codes.toList()
+            fun keys(reading: List<String>): String? {
+                val parts = reading.map { if (zhuyin) Zhuyin.of(it) else it }
+                if (parts.any { it == null }) return null
+                val keys = parts.joinToString("").map { board.keysOf(it).firstOrNull() }
+                return if (keys.any { it == null }) null else keys.joinToString("")
+            }
+            fun spelt(reading: List<String>) = reading.joinToString("") { if (zhuyin) Zhuyin.of(it)!! else it }
+            fun fixed(c: Char) = if (zhuyin) ZhuyinKeys.symbolCode(c) else c.uppercaseChar()
+            val typed = words.filter { w -> w.second.size > 1 && keys(w.second) != null }
+            fun pick(n: Int) = List(n) { typed.random(random).second }.flatten()
+            fun place() = if (name.startsWith("custom")) {
+                NineKeyLetters.place(random.nextInt(0, 101) / 100f, random.nextInt(0, 101) / 100f).toString()
+            } else {
+                (random.nextInt(0, 101) / 100f).toString()
+            }
+            fun taps(s: String) = s.map { if (random.nextInt(5) == 0) "n" else place() }.joinToString(",")
+            fun touch(c: Char): String {
+                if (random.nextInt(6) == 0) return "-"
+                fun at() = random.nextInt(-50, 51) / 100f
+                val near = codes.filter { it != c }.shuffled(random).take(2 + random.nextInt(2))
+                    .joinToString("") { "|$it,${random.nextInt(-1, 2)}.0,${random.nextInt(-1, 2)}.0,1.0,1.0" }
+                return "${at()},${at()},36.0,48.0$near"
+            }
+            fun slipped(s: String): String {
+                val i = random.nextInt(s.length)
+                return s.substring(0, i) + codes.random(random) + s.substring(i + 1)
+            }
+
+            fun typing(out: MutableList<String>) {
+                out += "@keys $name"
+                if (zhuyin) out += "@tones on"
+                out += "@incremental on"
+                repeat(3) {
+                    val s = keys(pick(2 + random.nextInt(2)))!!
+                    (1..s.length).forEach { out += s.substring(0, it) }
+                    (s.length - 1 downTo s.length / 2).forEach { out += s.substring(0, it) }
+                }
+                out += "@incremental off"
+                repeat(25) {
+                    val reading = pick(1 + random.nextInt(3))
+                    val k = keys(reading)!!
+                    out += k
+                    out += reading.joinToString("") { keys(listOf(it))!!.take(1) }
+                    out += k.dropLast(1)
+                    out += reading.joinToString("'") { keys(listOf(it))!! }
+                    if (zhuyin) out += reading.joinToString("") { keys(listOf(it))!! + (1 + random.nextInt(5)) }
+                    val i = random.nextInt(k.length)
+                    out += k.substring(0, i) + fixed(spelt(reading)[i]) + k.substring(i + 1)
+                    if (reading.size > 1) {
+                        val rest = keys(reading.drop(1))!!
+                        out += reading[0] + "'" + rest
+                        initialOf(reading[0]).takeIf { it.length == 1 }?.let { out += "$it'$rest" }
+                    }
+                }
+                repeat(25) { out += String(CharArray(1 + random.nextInt(6)) { codes.random(random) }) }
+                out += listOf("'", "a'", "zh'", "m'", "ni'")
+                out += NineKeyLetters.CHAIZI + keys(pick(1))!!
+                out += "@abbreviations off"
+                // an initial whose keys also type a syllable (zh as zi): read only with 简拼 on
+                val abbreviated = ArrayList<String>()
+                repeat(6) { pick(2).let { r -> abbreviated += keys(r.take(1))!!.take(1) + keys(r.drop(1))!! } }
+                if (!zhuyin) for (init in listOf("zh", "ch", "sh")) {
+                    val k = init.map { board.keysOf(it).firstOrNull() }
+                    if (k.none { it == null }) abbreviated += k.joinToString("") + keys(pick(1))!!
+                }
+                out += abbreviated
+                out += "@abbreviations on"
+                out += abbreviated
+                if (board.isGrouped) repeat(12) { keys(pick(1 + random.nextInt(3)))!!.let { s -> out += "$s\t\t\t\t${taps(s)}" } }
+            }
+
+            fun rest(out: MutableList<String>) {
+                out += "@neighbours on"
+                repeat(12) {
+                    val s = slipped(keys(pick(1 + random.nextInt(2)))!!)
+                    val touches = s.map { touch(it) }.joinToString(" ")
+                    out += s
+                    out += "$s\t\t$touches"
+                    if (board.isGrouped) out += "$s\t\t$touches\t\t${taps(s)}"
+                }
+                out += "@neighbours off"
+                out += "@fuzzy ${Fuzzy.entries.joinToString(",")}"
+                repeat(8) {
+                    val reading = pick(1 + random.nextInt(2))
+                    val k = keys(reading)!!
+                    out += k
+                    val i = random.nextInt(k.length)
+                    out += k.substring(0, i) + fixed(spelt(reading)[i]) + k.substring(i + 1)
+                    if (reading.size > 1) out += reading[0] + "'" + keys(reading.drop(1))!!
+                }
+                out += listOf("z'", "c'", "l'")
+                out += "@fuzzy -"
+                if (!zhuyin) {
+                    out += "@latin on"
+                    val ab = "${board.keysOf('a').first()}${board.keysOf('b').first()}"
+                    out += listOf(ab, "A" + ab.drop(1), ab.take(1) + "B", ab + ab, keys(listOf("ni"))!! + ab)
+                    out += "@latin off"
+                }
+                repeat(3) {
+                    val s = keys(pick(2))!!
+                    out += "$s\t\t\tw40 m8 a0,${1 + random.nextInt(s.length)} s${1 + random.nextInt(s.length)}"
+                }
+                if (zhuyin) out += "@tones off"
+            }
+        }
+
+        /**
+         * 双拼 on grouped keys (the 18 keys, the nine keys' 双拼) under three schemes: typing on, whole readings, a
+         * first key alone, half typed, random keys, bar-chosen syllables and initials (one binding the next key),
+         * 拆字, abbreviations, slips, fuzzy pairs, Latin words.
+         */
+        fun groupedShuangpin(): List<String> {
+            val out = ArrayList<String>()
+            val boards = listOf("g18" to NineKeyLetters.G18, "ninesp" to NineKeyLetters.NINE_SP)
+            val schemes = listOf("ZIRANMA" to ShuangpinScheme.ZIRANMA, "XIAOHE" to ShuangpinScheme.XIAOHE, "MICROSOFT" to ShuangpinScheme.MICROSOFT)
+            for ((board, letters) in boards) for ((name, scheme) in schemes) GroupedCases(board, letters, name, scheme).let {
+                it.typing(out)
+                it.rest(out)
+            }
+            out += "@keys -"
+            out += "@shuangpin -"
+            return out
+        }
+
+        private inner class GroupedCases(val board: String, val letters: NineKeyLetters, val name: String, val scheme: ShuangpinScheme) {
+            val codes = letters.codes.toList()
+            fun code(s: String): String? = scheme.encode(Syllables.id(s))?.map { letters.key(it) }?.takeIf { it.all(letters::isCode) }?.joinToString("")
+            val typed = words.filter { w -> w.second.size > 1 && w.second.all { code(it) != null } }
+            fun pick(n: Int) = List(n) { typed.random(random).second }.flatten()
+            fun keys(reading: List<String>) = reading.joinToString("") { code(it)!! }
+            fun touch(c: Char): String {
+                if (random.nextInt(6) == 0) return "-"
+                fun at() = random.nextInt(-50, 51) / 100f
+                val near = codes.filter { it != c }.shuffled(random).take(2 + random.nextInt(2))
+                    .joinToString("") { "|$it,${random.nextInt(-1, 2)}.0,${random.nextInt(-1, 2)}.0,1.0,1.0" }
+                return "${at()},${at()},36.0,48.0$near"
+            }
+
+            fun typing(out: MutableList<String>) {
+                out += "@shuangpin $name"
+                out += "@keys $board"
+                out += "@incremental on"
+                repeat(3) {
+                    val s = keys(pick(2 + random.nextInt(2)))
+                    (1..s.length).forEach { out += s.substring(0, it) }
+                    (s.length - 1 downTo s.length / 2).forEach { out += s.substring(0, it) }
+                }
+                out += "@incremental off"
+                repeat(25) {
+                    val reading = pick(1 + random.nextInt(3))
+                    val k = keys(reading)
+                    out += k
+                    out += reading.joinToString("") { code(it)!!.take(1) }
+                    out += k.dropLast(1)
+                    out += k.substring(0, 2) + reading.drop(1).joinToString("") { code(it)!!.take(1) }
+                    if (reading.size > 1) {
+                        val rest = keys(reading.drop(1))
+                        out += reading[0] + "'" + rest
+                        initialOf(reading[0]).takeIf { it.isNotEmpty() }?.let { init ->
+                            out += "$init'" + code(reading[0])!!.drop(1) + rest
+                            out += "$init'"
+                            out += "$init'$rest"
+                        }
+                    }
+                }
+                repeat(25) { out += String(CharArray(1 + random.nextInt(6)) { codes.random(random) }) }
+                out += listOf("'", "a'", "zh'", "m'", "ni'", "e'", NineKeyLetters.CHAIZI + keys(pick(1)))
+                // a lone key, a vowel's among them, before a syllable
+                for (c in codes) out += "$c" + keys(pick(1))
+                out += "@abbreviations off"
+                val abbreviated = ArrayList<String>()
+                repeat(6) { pick(2).let { r -> abbreviated += code(r[0])!!.take(1) + keys(r.drop(1)) } }
+                out += abbreviated
+                out += "@abbreviations on"
+                out += abbreviated
+            }
+
+            fun rest(out: MutableList<String>) {
+                out += "@neighbours on"
+                repeat(12) {
+                    val s = keys(pick(1 + random.nextInt(2)))
+                    val i = random.nextInt(s.length)
+                    val slipped = s.substring(0, i) + codes.random(random) + s.substring(i + 1)
+                    out += slipped
+                    out += slipped + "\t\t" + slipped.map { touch(it) }.joinToString(" ")
+                }
+                out += "@neighbours off"
+                out += "@fuzzy ${Fuzzy.entries.joinToString(",")}"
+                repeat(8) {
+                    val reading = pick(1 + random.nextInt(2))
+                    out += keys(reading)
+                    if (reading.size > 1) out += reading[0] + "'" + keys(reading.drop(1))
+                    initialOf(reading[0]).takeIf { it.isNotEmpty() }?.let { out += "$it'" + code(reading[0])!!.drop(1) }
+                }
+                out += listOf("z'", "c'", "l'", "n'")
+                out += "@fuzzy -"
+                out += "@latin on"
+                val ab = "${letters.key('a')}${letters.key('b')}"
+                out += listOf(ab, ab + ab, keys(listOf("ni")) + ab)
+                out += "@latin off"
+                repeat(3) {
+                    val s = keys(pick(2))
+                    out += "$s\t\t\tw40 m8 a0,${1 + random.nextInt(s.length)} s${1 + random.nextInt(s.length)}"
+                }
+            }
+        }
+
+        // a syllable's initial (zh, ch, sh or a consonant), as the bar takes it
+        private fun initialOf(s: String): String = when {
+            s.length > 1 && s[1] == 'h' && s[0] in "zcs" -> s.take(2)
+            s[0] in "bpmfdtnlgkhjqxrzcsyw" -> s.take(1)
+            else -> ""
+        }
+
         private fun touch(c: Char): String {
             fun place() = random.nextInt(-50, 51) / 100f
             val near = NEIGHBOURS[c].orEmpty().toList().joinToString("") { "|$it,${random.nextInt(-1, 2)}.0,${random.nextInt(-1, 2)}.0,1.0,1.0" }
@@ -286,7 +556,11 @@ class RustParityTest {
         const val DATA = "fixture.data"
         const val FEATURES = "features.tsv"
         const val SHUANGPIN = "shuangpin.tsv"
-        val DUMPS = listOf("typos.tsv" to true, "no-typos.tsv" to false, FEATURES to true, SHUANGPIN to true)
+        const val KEYED = "keyed.tsv"
+        const val GROUPED_SHUANGPIN = "grouped-shuangpin.tsv"
+        val DUMPS = listOf(
+            "typos.tsv" to true, "no-typos.tsv" to false, FEATURES to true, SHUANGPIN to true, KEYED to true, GROUPED_SHUANGPIN to true,
+        )
 
         // each key's neighbours on a QWERTY layout, as KeyNeighbours has them
         val NEIGHBOURS: Map<Char, String> = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm").let { rows ->

@@ -71,7 +71,7 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
 | Phase | What | State |
 |---|---|---|
 | P0 | `pinyin.data`'s vocabulary, dictionary and model; full pinyin's segmenter (typos on or off); one decode from scratch: lattice, beam search, sentences and first words; the parity checks and CI | done |
-| P1 | the rest of a pinyin decode: user words, fuzzy pairs, slips and touches, tones, the coarse list, layer priors, building on the last key's decode; 双拼, nine keys and the grouped keyboards | |
+| P1 | the rest of a pinyin decode: user words, fuzzy pairs, slips and touches, tones, the coarse list, layer priors, building on the last key's decode; 双拼, nine keys and the grouped keyboards (注音 and 双拼 on them included) | done |
 | P2 | Android calls the Rust decoder behind a setting, at the decoder's level; measured on phones | |
 | P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost` | |
 | P4 | tables, English, strokes, phrases, glide, the handwriting decoder, rerank | |
@@ -83,18 +83,25 @@ release's data.
 ## Holding the port to the Kotlin engine
 
 1. **Golden files** (`lib/engine-rs/parity/`): a small made-up `pinyin.data` and the Kotlin decoder's
-   candidates over it, with typos on and off. `:lib:ime-eval`'s `RustParityTest` holds the Kotlin decoder
+   candidates over it: full pinyin with typos on and off, each decoding feature (`features.tsv`), the five
+   双拼 schemes, the grouped keyboards and 注音 (`keyed.tsv`), and 双拼 on grouped keys. `:lib:ime-eval`'s `RustParityTest` holds the Kotlin decoder
    to them and `cargo test` the Rust one, so a change to either fails in CI. A deliberate change to
    decoding: `./gradlew :lib:ime-eval:test -Pparity.record=true`, then `cargo test`.
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
-   ([Running the checks](#running-the-checks)).
+   ([Running the checks](#running-the-checks)). A list may set how what follows is decoded (`@keys nine`,
+   `@shuangpin XIAOHE`, `@fuzzy …`, `@prior new=0.4`; `DecodeDump`'s comment lists them all), so one list
+   covers a keyboard or a feature.
 3. Later: ime-core's engine tests run through `EngineHost` against the Rust engine (P3), the UAT replay
    (`:lib:ime-eval:uatTest`), and timings on phones (P2).
 
 At P0, on v0.7.0's text pack: 46,902 inputs (every key prefix of the three sets) give identical output,
-typos on and off.
+typos on and off. At P1, on the same data, identical too: those prefixes with every decoding feature on;
+every key of 1,500 sentences in each 双拼 scheme; 130,265 inputs over the seven grouped keyboards (nine keys,
+another nine-key split, 14 and 18 keys, one of the user's, 注音 nine keys and 大千), with letters typed as
+themselves, bar-taken syllables, tap places, slips, fuzzy pairs and Latin words; 112,638 inputs of 双拼 on
+the 18 keys and the nine keys under three schemes; 5,541 under layer priors.
 
 ### Running the checks
 
@@ -115,7 +122,9 @@ per line.
 `lib/engine-rs` is a Cargo workspace, outside Gradle:
 
 - `core` (`youmo-engine`): no dependencies. `data` (the container, bit-packed and Elias-Fano arrays,
-  `PinyinData`, `NgramModel`), `pinyin` (syllables, `SpellingIndex`, `PinyinSegmenter`, `SyllableGraph`),
-  `lattice` (`Decoder`), `dump` (the parity format).
+  `PinyinData` with its `WordLayers`, `NgramModel`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
+  the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,
+  `GroupedShuangpinSegmenter`; Latin words on keys), `lattice` (`Decoder`, `LayerPrior`, user and coarse
+  words), `dump` (the parity format).
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file.
 - `parity`: the golden files.

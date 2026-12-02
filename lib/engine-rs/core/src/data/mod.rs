@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! The engine's compiled data as the Kotlin engine reads it (`engine/data`): the container ([`DataFile`]), its
-//! packed arrays ([`BitPacked`], [`EliasFano`]), codebooks, and `pinyin.data`'s vocabulary, dictionary and
-//! language model ([`PinyinData`]). Little-endian and read in place, so a mapped file costs no heap.
+//! packed arrays ([`BitPacked`], [`EliasFano`]), codebooks, and `pinyin.data`'s vocabulary, dictionary,
+//! language model and word layers ([`PinyinData`]). Little-endian and read in place, so a mapped file costs no heap.
 //!
 //! Every size is checked as a file is opened, as the Kotlin constructors check it: a damaged or hostile file
 //! is a [`DataError`], never a read out of bounds. A read past what was checked panics, which is a bug.
@@ -16,7 +16,7 @@ mod pinyin_data;
 pub use bits::{BitPacked, EliasFano};
 pub use file::DataFile;
 pub use ngram::{ModelScorer, NgramModel, Trigrams, java_min0};
-pub use pinyin_data::{PinyinData, PinyinDictionary, Vocabulary, decode_table};
+pub use pinyin_data::{PinyinData, PinyinDictionary, Vocabulary, WordLayers, decode_table};
 
 use std::fmt;
 
