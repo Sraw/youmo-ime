@@ -1,0 +1,5305 @@
+@chaizi	off
+@settings
+@uptime	1585
+e	engine-t9	0	52	1
+=		h	0	0	1	1	0	15	0	1		1	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+e	engine-t9	0	51	1
+=		ge	0	0	0	1	0	6	0	1		2	0	-1	0	0	-1	0	0
+c	丿	之	乀	举	乂	乁
+y	ge	he	g	h
+@uptime	2313
+e	engine-t9	5	0	1
+=		ge	0	0	0	1	0	6	0	1		2	0	-1	0	0	-1	0	0
+c	丿	之	乀	举	乂	乁
+y	ge	he	g	h
+e	engine-t9	4	0	1
+=		ge	0	0	0	1	0	6	0	1		2	0	-1	0	0	-1	0	0
+c	丿	之	乀	举	乂	乁
+y	ge	he	g	h
+e	engine-t9	6	2	1
+=	乀		0	0	0	1	0	0	0	0		3	0	-1	0	0	-1	0	0
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+e	engine-t9	0	56	1
+=		lv	0	0	0	1	0	7	0	1		5	0	-1	0	0	-1	0	0
+c	习	乗	乡	乙	不	乢	乘
+y	ju	ku	lu	lv	j	k	l
+@uptime	2473
+e	engine-t9	0	51	1
+=		lve	0	0	0	1	0	7	0	1		6	0	-1	0	0	-1	0	0
+c	习	乡	乙	不	乢	乗	乘
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve o	0	0	1	1	0	12	0	1		6	0	-1	0	0	-1	0	0
+c	习乵	乘乵	乡乲	乡乵	习乴	习	乡
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	52	1
+=		lve ni	0	0	1	1	0	13	0	1		6	0	-1	0	0	-1	0	0
+c	乡乲	习买乃	乘乵义	习乵义	乘乵乂	习	乡
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve ni o	0	0	1	1	0	14	0	1		6	0	-1	0	0	-1	0	0
+c	乡乲乵	习乲乱	乡乲乴	乡乲乭	乡乲乱	习	乡乲
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	2550
+e	engine-t9	0	51	1
+=		lve ni me	0	0	1	1	0	14	0	1		6	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乵丯	乡乲乵丰	乡乲乵丶	乡乲乵丬	习	乡乲
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	2882
+e	engine-t9	0	54	1
+=		lve ni men	0	0	1	1	0	14	0	1		6	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乪	乡乲乩	习买乃乨	乘乵义乨	习	乡乲
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	50	1
+=		lve ni men a	0	0	1	1	0	14	0	1		6	0	-1	0	0	-1	0	0
+c	乡乲乨一	乡乲乨七	乡乲乨世	乡乲乨丑	乡乲乨丅	习	乡乲
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	3654
+e	engine-t9	0	52	1
+=		lve ni men ai	0	0	1	1	0	14	0	1		6	0	-1	0	0	-1	0	0
+c	乡乲乨丅	乡乲乨万	乡乲乨丈	乡乲乨丆	乡乲乨丢	习	乡乲
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	4550
+e	engine-t9	6	4	1
+=	乡乲乨丢		0	0	0	1	0	0	0	0		7	0	-1	0	0	-1	0	0
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		8	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	4808
+e	engine-t9	0	52	1
+=		n g	0	0	1	1	0	15	0	1		9	0	-1	0	0	-1	0	0
+c	买乃	乵义	乵乂	乵之	乵丿	乵	乭
+y	ni	mi	o	m	n
+?cand	engine-t9	0	4
+Q	买乃		
+Q	乵义		
+Q	乵乂		
+Q	乵之		
+e	engine-t9	6	4	1
+=	乵丿		0	0	0	1	0	0	0	0		10	0	-1	0	0	-1	0	0
+?words	BLOCKED
+e	engine-t9	0	52	1
+=		h	0	0	1	1	0	15	0	1		11	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+@uptime	4847
+e	engine-t9	0	56	1
+=		gu	0	0	0	1	0	4	0	1		12	0	-1	0	0	-1	0	0
+c	乄	乃	乆	久
+y	gu	hu	g	h
+@uptime	5554
+e	engine-t9	0	54	1
+=		guo	0	0	0	1	0	4	0	1		13	0	-1	0	0	-1	0	0
+c	乄	乃	乆	久
+y	guo	gun	hun	huo	gu	hu	g	h
+e	engine-t9	0	57	1
+=		guo x	0	0	1	1	0	9	0	1		13	0	-1	0	0	-1	0	0
+c	乃亱	久仁	乄丑	乄亸	乄仇	乄	乃
+y	guo	gun	hun	huo	gu	hu	g	h
+@uptime	6223
+e	engine-t9	0	54	1
+=		guo wo	0	0	1	1	0	9	0	1		13	0	-1	0	0	-1	0	0
+c	乄亭	乄京	乃亭	乄七	乃京	乄	乃
+y	guo	gun	hun	huo	gu	hu	g	h
+@uptime	7013
+e	engine-t9	0	56	1
+=		guo you	0	0	1	1	0	9	0	1		13	0	-1	0	0	-1	0	0
+c	乄亽	乃亽	乄丆	乃丆	久亽	乄	乃
+y	guo	gun	hun	huo	gu	hu	g	h
+e	engine-t9	0	54	1
+=		guo you o	0	0	1	1	0	9	0	1		13	0	-1	0	0	-1	0	0
+c	乄亽乵	乃亽乵	乄丆乵	乄亽乴	乄亽乭	乄	乃
+y	guo	gun	hun	huo	gu	hu	g	h
+@uptime	7225
+e	engine-t9	6	0	1
+=	乄亽乵		0	0	0	1	1	3	0	1		14	0	-1	0	0	-1	0	0
+c	亴乲乾	丙亀举不	么
+e	engine-t9	6	0	1
+=	亴乲乾		0	0	0	1	1	4	0	1		14	0	-1	0	0	-1	0	0
+c	亝	丿乓亖	乃	七乂亶丂
+@uptime	7856
+e	engine-t9	0	52	1
+=		g	0	0	1	1	0	15	0	1		15	0	-1	0	0	-1	0	0
+c	乃	义	乂	之	丿	乀	乇
+y	g	h
+e	engine-t9	0	51	1
+=		ge	0	0	0	1	0	6	0	1		16	0	-1	0	0	-1	0	0
+c	丿	乀	之	举	乂	乁
+y	ge	he	g	h
+e	engine-t9	0	57	1
+=		ge y	0	0	1	1	0	12	0	1		16	0	-1	0	0	-1	0	0
+c	乀丑	乀亸	乀仇	乀仈	乀亶	乀	丿
+y	ge	he	g	h
+@uptime	7892
+e	engine-t9	0	54	1
+=		ge wo	0	0	1	1	0	11	0	1		16	0	-1	0	0	-1	0	0
+c	乀亭	乀京	乀七	乀亽	丿亭	乀	丿
+y	ge	he	g	h
+@uptime	8548
+e	engine-t9	0	52	1
+=		ge wo h	0	0	1	1	0	11	0	1		16	0	-1	0	0	-1	0	0
+c	乀亭义	乀亭乂	乀京义	乀亭之	乀亭丿	乀	丿
+y	ge	he	g	h
+e	engine-t9	0	51	1
+=		ge wo ge	0	0	1	1	0	11	0	1		16	0	-1	0	0	-1	0	0
+c	乀亭乀	乀京乀	乀亭丿	乀七乀	乀亭之	乀	丿
+y	ge	he	g	h
+e	engine-t9	0	57	1
+=		ge wo ge y	0	0	1	1	0	11	0	1		16	0	-1	0	0	-1	0	0
+c	乀亭乀丑	乀亭乀亸	乀京乀丑	乀亭乀仇	乀京乀亸	乀	丿
+y	ge	he	g	h
+e	engine-t9	0	52	1
+=		ge wo ge yi	0	0	1	1	0	11	0	1		16	0	-1	0	0	-1	0	0
+c	乀亭乀丑	乀京乀丑	乀七乀丑	乀亭丿丑	乀亭之丑	乀	丿
+y	ge	he	g	h
+e	engine-t9	12	2	1
+=		ge wo ge yi	0	0	1	1	0	11	0	1		16	0	-1	0	0	-1	0	0
+c	乀亭乀丑	乀京乀丑	乀七乀丑	乀亭丿丑	乀亭之丑	乀	丿
+y	ge	he	g	h
+e	engine-t9	6	0	1
+=	乀亭乀丑		0	0	0	1	1	2	0	1		17	0	-1	0	0	-1	0	0
+c	丿乓亖	丑
+e	engine-t9	0	52	1
+=		h	0	0	1	1	0	15	0	1		18	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+e	engine-t9	0	50	1
+=		ha	0	0	0	1	0	5	0	1		19	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+y	ga	ha	g	h
+@uptime	8752
+e	engine-t9	0	54	1
+=		hao	0	0	0	1	0	5	0	1		20	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	55	1
+=		hao s	0	0	1	1	0	10	0	1		20	0	-1	0	0	-1	0	0
+c	义亃	义于	义二	义丅	义亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	8853
+e	engine-t9	0	52	1
+=		hao sh	0	0	1	1	0	10	0	1		20	0	-1	0	0	-1	0	0
+c	义亃	义于	义二	义丅	义亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	50	1
+=		hao sha	0	0	1	1	0	10	0	1		20	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	乇亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	8922
+e	engine-t9	0	54	1
+=		hao shan	0	0	1	1	0	10	0	1		20	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	乇亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	52	1
+=		hao shang	0	0	1	1	0	10	0	1		20	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	乇亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	9137
+e	engine-t9	0	55	1
+=		hao shang s	0	0	1	1	0	10	0	1		20	0	-1	0	0	-1	0	0
+c	义丅亃	义亃亃	义丅于	义亃于	义丅二	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	9286
+e	engine-t9	0	52	1
+=		hao shang sh	0	0	1	1	0	10	0	1		20	0	-1	0	0	-1	0	0
+c	义丅亃	义亃亃	义丅于	义亃于	义丅二	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	9683
+e	engine-t9	0	50	1
+=		hao shang sha	0	0	1	1	0	10	0	1		20	0	-1	0	0	-1	0	0
+c	义丅亃	义亃亃	义亅亃	义丅丅	义亃丅	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	54	1
+=		hao shang shan	0	0	1	1	0	10	0	1		20	0	-1	0	0	-1	0	0
+c	义丅亃	义亃亃	义亅亃	义丅丅	义亃丅	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	52	1
+=		hao shang shang	0	0	1	1	0	10	0	1		20	0	-1	0	0	-1	0	0
+c	义丅亃	义亃亃	义亅亃	义丅丅	义亃丅	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	53	1
+=		hao shang shang l	0	0	1	1	0	10	0	1		20	0	-1	0	0	-1	0	0
+c	义丅丅世	义丅亃世	义亃丅世	义丅丅乓	义亃亃世	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	9854
+e	engine-t9	0	56	1
+=		hao shang shang lv	0	0	1	1	0	10	0	1		20	0	-1	0	0	-1	0	0
+c	义丅丅习	义丅亃习	义亃丅习	义亃亃习	义丅亄乢	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	10522
+e	engine-t9	5	0	1
+=		hao shang shang lv	1	1	0	1	0	10	7	1		20	0	-1	0	0	-1	0	0
+c	与	么	乊
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	6	0	1
+=	义丅丅习		0	0	0	1	0	0	0	0		21	0	-1	0	0	-1	0	0
+e	engine-t9	0	50	1
+=		a	0	0	1	1	0	37	0	1		22	0	-1	0	0	-1	0	0
+c	一	七	😀	😁	世	丑	丅
+y	a	b	c
+@uptime	10648
+e	engine-t9	0	52	1
+=		ai	0	0	1	1	0	19	0	1		23	0	-1	0	0	-1	0	0
+c	丅	丢	万	丈	丆	一	七
+y	ai	bi	ci	a	b	c
+e	engine-t9	0	53	1
+=		ai l	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
+c	丅世	丅乓	丅乑	丅丒	丅乛	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	11096
+e	engine-t9	0	56	1
+=		ai lv	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
+c	丅习	丅乗	一之乘	丅乡	丅乙	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	11628
+e	engine-t9	0	50	1
+=		ai ju a	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
+c	丅乗一	丅乗七	丅乗世	丅乗丑	丅乗丅	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	11919
+e	engine-t9	1	0	1
+=		ai lv	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
+c	丅习	丅乗	一之乘	丅乡	丅乙	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	12234
+e	engine-t9	0	50	1
+=		ai ju a	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
+c	丅乗一	丅乗七	丅乗世	丅乗丑	丅乗丅	丅	一
+y	ai	bi	ci	a	b	c
+e	engine-t9	0	52	1
+=		ai ju ai	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
+c	丅乗丅	丅乗万	丅乗丈	一乄乗丅	丈乗丅	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	12365
+e	engine-t9	0	50	1
+=		ai ju ai a	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
+c	丅乗丅一	丅乗丅七	丅乗丅世	丅乗丅丑	丅乗丅丅	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	13100
+e	engine-t9	0	54	1
+=		ai ju ai an	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
+c	丅乗丅下	丅乗一义	丅乗丅丌	丅乗丅丑	丅乗七义	丅	一
+y	ai	bi	ci	a	b	c
+?offers	engine-t9	5
+Q	FORGET,PIN,BLOCK
+@uptime	13236
+e	engine-t9	0	49	1
+=		ai ju ai an	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
+c	丅乗丅下	丅乗一义	丅乗丅丌	丅乗丅丑	丅乗七义	丅	一
+y	ai	bi	ci	a	b	c
+e	engine-t9	0	54	1
+=		ai ju ai an'o	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
+c	丅乗丅下乵	丅乗丅丌乵	丅乗一义乵	丅乗七义乵	丅乗丅丑乵	丅	一
+y	ai	bi	ci	a	b	c
+e	engine-t9	0	52	1
+=		ai ju ai an'n g	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
+c	丅乗丅丌买乃	丅乗丅下乵义	丅乗丅下买乃	丅乗丅丌乵义	丅乗一义买乃	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	13277
+e	engine-t9	6	2	1
+=	丅乗丅下买乃		0	0	0	1	1	2	0	1		24	0	-1	0	0	-1	0	0
+c	亄乓亢	乣
+e	engine-t9	0	52	1
+=		h	0	0	1	1	0	15	0	1		25	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+e	engine-t9	0	50	1
+=		ha	0	0	0	1	0	5	0	1		26	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+y	ga	ha	g	h
+@uptime	13810
+e	engine-t9	0	54	1
+=		hao	0	0	0	1	0	5	0	1		27	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	14653
+e	engine-t9	0	55	1
+=		hao s	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+c	义亃	义于	义二	义丅	义亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	52	1
+=		hao sh	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+c	义亃	义于	义二	义丅	义亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	15364
+e	engine-t9	0	50	1
+=		hao sha	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	乇亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	15556
+e	engine-t9	0	54	1
+=		hao shan	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	乇亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	52	1
+=		hao shang	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+c	义丅	义亃	义亅	义亄	乇丅	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	55	1
+=		hao shang s	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+c	义丅亃	义丅于	义丅二	义丅丅	义丅亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	52	1
+=		hao shang sh	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+c	义丅亃	义丅于	义丅二	义丅丅	义丅亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	50	1
+=		hao shang sha	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+c	义丅亃	义丅丅	义亃亃	义丅亅	义亅亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	16101
+e	engine-t9	0	54	1
+=		hao shang shan	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+c	义丅亃	义丅丅	义亃亃	义丅亅	义亅亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	16972
+e	engine-t9	0	52	1
+=		hao shang shang	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+c	义丅亃	义丅丅	义亃丅	义亃亃	义丅亅	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	1	0	1
+=		hao shang shan	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+c	义丅亃	义丅丅	义亃亃	义丅亅	义亅亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	17150
+e	engine-t9	0	52	1
+=		hao shang shang	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+c	义丅亃	义丅丅	义亃丅	义亃亃	义丅亅	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	17197
+e	engine-t9	0	53	1
+=		hao shang shang l	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+c	义丅丅世	义丅丅乓	义丅丅乑	义丅丅丒	义丅亃世	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	17474
+e	engine-t9	0	56	1
+=		hao shang shang ju	0	0	1	1	0	11	0	1		27	0	-1	0	0	-1	0	0
+c	义丅丅乗	义丅丅习	义亃丅乗	义丅亃乗	义亅丅乗	义亃亃乗	义
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	17803
+e	engine-t9	7	0	1
+=			0	0	0	0	0	0	0	0		28	0	-1	0	0	-1	0	0
+@context	engine-t9	on	亊亍业丮	sx	-
+Q	0
+@uptime	17875
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		29	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+e	engine-t9	0	56	1
+=		lv	0	0	0	1	0	7	0	1		30	0	-1	0	0	-1	0	0
+c	习	乗	乡	乙	不	乢	乘
+y	ju	ku	lu	lv	j	k	l
+@uptime	18424
+e	engine-t9	0	51	1
+=		lve	0	0	0	1	0	7	0	1		31	0	-1	0	0	-1	0	0
+c	习	乡	乙	不	乢	乗	乘
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	18890
+e	engine-t9	0	54	1
+=		lve o	0	0	1	1	0	12	0	1		31	0	-1	0	0	-1	0	0
+c	习乵	乘乵	乡乲	习乴	乡乵	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	52	1
+=		lve ni	0	0	1	1	0	13	0	1		31	0	-1	0	0	-1	0	0
+c	乡乲	习买乃	习乵义	习乵乂	习乵之	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	19416
+e	engine-t9	0	54	1
+=		lve ni o	0	0	1	1	0	14	0	1		31	0	-1	0	0	-1	0	0
+c	乡乲乵	习乲乱	乡乲乴	乡乲乭	乡乲乱	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	51	1
+=		lve ni me	0	0	1	1	0	14	0	1		31	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乵丯	乡乲乵丰	乡乲乵丶	乡乲乵丬	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve ni men	0	0	1	1	0	14	0	1		31	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乪	习买乃乨	习乵义乨	乡乲乩	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	50	1
+=		lve ni men a	0	0	1	1	0	14	0	1		31	0	-1	0	0	-1	0	0
+c	乡乲乨一	乡乲乨七	乡乲乨世	乡乲乨丑	乡乲乨丅	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	52	1
+=		lve ni men ai	0	0	1	1	0	15	0	1		31	0	-1	0	0	-1	0	0
+c	乡乲乨丅	乡乲乨丢	乡乲乨万	乡乲乨丈	乡乲乪丅	习买乃乨丅	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+?counts
+Q	0	0	0
+e	engine-t9	6	0	1
+=	乡乲乨丅		0	0	0	1	0	0	0	0		32	0	-1	0	0	-1	0	0
+@uptime	20295
+e	engine-t9	18	0	1
+=			0	0	0	0	0	0	0	0		32	0	-1	0	0	-1	0	0
+@uptime	20491
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+@uptime	21333
+e	engine-t9	0	51	1
+=		le	0	0	0	1	0	4	0	1		34	0	-1	0	0	-1	0	0
+c	世	丒	乞	也
+y	le	ke	j	k	l
+@uptime	21980
+e	engine-t9	0	53	1
+=		le l	0	0	1	1	0	9	0	1		34	0	-1	0	0	-1	0	0
+c	世世	世乓	世乑	世丒	世乛	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	52	1
+=		le ji	0	0	1	1	0	9	0	1		34	0	-1	0	0	-1	0	0
+c	世乓	世乑	丒乓	世乎	丒乑	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	50	1
+=		le jia	0	0	1	1	0	9	0	1		34	0	-1	0	0	-1	0	0
+c	世乎	世乌	世乓	世乑	丒乎	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	54	1
+=		le jian	0	0	1	1	0	9	0	1		34	0	-1	0	0	-1	0	0
+c	世乓	世乑	丒乓	丒乑	世乔	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	52	1
+=		le jian h	0	0	1	1	0	9	0	1		34	0	-1	0	0	-1	0	0
+c	世乓义	世乑义	世乓乂	世乑乂	世乓丿	世	丒
+y	le	ke	j	k	l
+@uptime	22013
+e	engine-t9	0	53	1
+=		le jian h j	0	0	1	1	0	9	0	1		34	0	-1	0	0	-1	0	0
+c	世乑之乘	世乌乲九	丒乑之乘	世乓义世	世乓之乘	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	52	1
+=		le jian h ji	0	0	1	1	0	9	0	1		34	0	-1	0	0	-1	0	0
+c	世乓义乓	世乓义乑	世乑义乓	世乑义乑	世乕乓	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	50	1
+=		le jian h jia	0	0	1	1	0	9	0	1		34	0	-1	0	0	-1	0	0
+c	世乓义乎	世乓义乌	世乑义乎	世乑义乌	世乓义乓	世	丒
+y	le	ke	j	k	l
+@uptime	22159
+e	engine-t9	0	54	1
+=		le jian h jian	0	0	1	1	0	9	0	1		34	0	-1	0	0	-1	0	0
+c	世乓义乓	世乓义乑	世乑义乓	世乑义乑	世乕乓	世	丒
+y	le	ke	j	k	l
+e	engine-t9	6	4	1
+=	世乕乓		0	0	0	1	1	2	0	1		35	0	-1	0	0	-1	0	0
+c	乣丑	之乘
+@uptime	22910
+e	engine-t9	0	57	1
+=		y	0	0	1	1	0	45	0	1		36	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶	亳	亭
+y	w	x	y	z
+e	engine-t9	0	52	1
+=		yi	0	0	1	1	0	28	0	1		37	0	-1	0	0	-1	0	0
+c	丑	𠜎	亰	人	亸	仇	仈
+y	yi	zi	xi	w	x	y	z
+@uptime	23579
+e	engine-t9	0	54	1
+=		zho	0	0	1	1	0	23	0	1		38	0	-1	0	0	-1	0	0
+c	仇	亳乩	仈	丑乵	仆	丑	𠜎
+y	xin	yin	yi	zi	xi	w	x	y	z
+e	engine-t9	0	54	1
+=		zhon	0	0	1	1	0	20	0	1		38	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	丑乵乵	丑	𠜎
+y	xin	yin	yi	zi	xi	w	x	y	z
+@uptime	24183
+e	engine-t9	0	52	1
+=		zhong	0	0	1	1	0	19	0	1		39	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	丁	丑	𠜎
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+@uptime	24309
+e	engine-t9	0	53	1
+=		zhong l	0	0	1	1	0	24	0	1		39	0	-1	0	0	-1	0	0
+c	仈世	仈乓	仇世	仈乑	仇乓	丑	仇
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+@uptime	24367
+e	engine-t9	0	52	1
+=		zhong ji	0	0	1	1	0	24	0	1		39	0	-1	0	0	-1	0	0
+c	仈乓	仈乑	仇乓	仇乑	仆乓	丑	仇
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+@uptime	24393
+e	engine-t9	0	51	1
+=		zhong jie	0	0	1	1	0	24	0	1		39	0	-1	0	0	-1	0	0
+c	仈乖	仇乖	仆乖	丗乖	丁乖	丑	仇
+y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z
+!undo	engine-t9
+L	Unavailable
+e	engine-t9	6	0	1
+=	仈乖		0	0	0	1	0	0	0	0		40	0	-1	0	0	-1	0	0
+!unpin	engine-t9	1	*
+L	Unavailable
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		41	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+@uptime	25093
+e	engine-t9	0	56	1
+=		lv	0	0	0	1	0	7	0	1		42	0	-1	0	0	-1	0	0
+c	习	乗	乡	乙	不	乢	乘
+y	ju	ku	lu	lv	j	k	l
+@uptime	25773
+e	engine-t9	0	51	1
+=		lve	0	0	0	1	0	7	0	1		43	0	-1	0	0	-1	0	0
+c	习	乡	乙	不	乢	乗	乘
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve o	0	0	1	1	0	12	0	1		43	0	-1	0	0	-1	0	0
+c	习乵	乘乵	乡乲	乡乵	习乴	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	52	1
+=		lve ni	0	0	1	1	0	13	0	1		43	0	-1	0	0	-1	0	0
+c	乡乲	习买乃	习乵义	乘乵义	习乵乂	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve ni o	0	0	1	1	0	14	0	1		43	0	-1	0	0	-1	0	0
+c	乡乲乵	习乲乱	乡乲乴	乡乲乭	乡乲下	习	乡乲
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	1	0	1
+=		lve ni	0	0	1	1	0	13	0	1		43	0	-1	0	0	-1	0	0
+c	乡乲	习买乃	习乵义	乘乵义	习乵乂	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve ni o	0	0	1	1	0	14	0	1		43	0	-1	0	0	-1	0	0
+c	乡乲乵	习乲乱	乡乲乴	乡乲乭	乡乲下	习	乡乲
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	26660
+e	engine-t9	0	51	1
+=		lve ni me	0	0	1	1	0	14	0	1		43	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乵丯	乡乲乵丰	乡乲乵丶	乡乲乵丬	习	乡乲
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve ni men	0	0	1	1	0	14	0	1		43	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乪	乡乲乩	乡乲乫	习买乃乨	习	乡乲
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	50	1
+=		lve ni men a	0	0	1	1	0	14	0	1		43	0	-1	0	0	-1	0	0
+c	乡乲乨一	乡乲乨七	乡乲乨世	乡乲乨丑	乡乲乨丅	习	乡乲
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	26926
+e	engine-t9	0	52	1
+=		lve ni men ai	0	0	1	1	0	14	0	1		43	0	-1	0	0	-1	0	0
+c	乡乲乨丅	乡乲乨丢	乡乲乨万	乡乲乨丈	乡乲乨丆	习	乡乲
+y	lve	jue	ju	ku	lu	lv	j	k	l
+?counts
+Q	0	0	0
+e	engine-t9	6	0	1
+=	乡乲乨丅		0	0	0	1	0	0	0	0		44	0	-1	0	0	-1	0	0
+@uptime	27486
+e	engine-t9	0	52	1
+=		h	0	0	1	1	0	15	0	1		45	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+e	engine-t9	0	50	1
+=		ha	0	0	0	1	0	5	0	1		46	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+y	ga	ha	g	h
+e	engine-t9	0	54	1
+=		hao	0	0	0	1	0	5	0	1		47	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	55	1
+=		hao s	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+c	义亃	义于	义二	义丅	义亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	27785
+e	engine-t9	0	52	1
+=		hao sh	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+c	义亃	义于	义二	义丅	义亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	50	1
+=		hao sha	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	乇亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	54	1
+=		hao shan	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	乇亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	52	1
+=		hao shang	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+c	义丅	义亃	义亅	乇丅	义亄	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	28656
+e	engine-t9	0	55	1
+=		hao shang s	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+c	义丅亃	义丅于	义丅二	义丅丅	义丅亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	29525
+e	engine-t9	1	0	1
+=		hao shang	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+c	义丅	义亃	义亅	乇丅	义亄	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	30056
+e	engine-t9	0	55	1
+=		hao shang s	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+c	义丅亃	义丅于	义丅二	义丅丅	义丅亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	52	1
+=		hao shang sh	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+c	义丅亃	义丅于	义丅二	义丅丅	义丅亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	50	1
+=		hao shang sha	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+c	义丅亃	义丅丅	义亃亃	义丅亅	义亅亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	30685
+e	engine-t9	0	54	1
+=		hao shang shan	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+c	义丅亃	义丅丅	义亃亃	义丅亅	义亅亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	31376
+e	engine-t9	0	52	1
+=		hao shang shang	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+c	义丅亃	义丅丅	义亃丅	义亃亃	义丅亅	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	53	1
+=		hao shang shang l	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+c	义丅丅世	义丅丅乓	义丅丅乑	义丅丅丒	义丅亃世	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	32049
+e	engine-t9	0	56	1
+=		hao shang shang ju	0	0	1	1	0	11	0	1		47	0	-1	0	0	-1	0	0
+c	义丅丅乗	义丅丅习	义亃丅乗	义丅亃乗	义亅丅乗	义亃亃乗	义
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	32699
+e	engine-t9	6	0	1
+=	义丅丅乗		0	0	0	1	1	1	0	1		48	0	-1	0	0	-1	0	0
+c	井
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		49	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+@uptime	33450
+e	engine-t9	0	56	1
+=		lv	0	0	0	1	0	7	0	1		50	0	-1	0	0	-1	0	0
+c	习	乗	乡	乙	不	乢	乘
+y	ju	ku	lu	lv	j	k	l
+@uptime	34119
+e	engine-t9	0	57	1
+=		ju y	0	0	0	1	0	6	0	1		50	0	-1	0	0	-1	0	0
+c	乗亼	乗丑	乗亸	乗仇	乗仈	乗
+y	ju	ku	lu	lv	j	k	l
+@uptime	34513
+e	engine-t9	0	52	1
+=		ju yi	0	0	0	1	0	6	0	1		50	0	-1	0	0	-1	0	0
+c	乗亼	乗丑	乗𠜎	乗亰	乗人	乗
+y	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	50	1
+=		ju yi a	0	0	0	1	0	7	0	1		50	0	-1	0	0	-1	0	0
+c	乗亼一	乗亼七	乗亼世	乗亼丑	乗亼丅	乗亼	乗
+y	ju	ku	lu	lv	j	k	l
+@uptime	34827
+e	engine-t9	0	54	1
+=		ju yi an	0	0	0	1	0	7	0	1		50	0	-1	0	0	-1	0	0
+c	乗亼下	乗亶	乗亼丌	乗亼丑	乗亼三	乗亼	乗
+y	ju	ku	lu	lv	j	k	l
+@uptime	35537
+e	engine-t9	0	52	1
+=		ju yi ang	0	0	0	1	0	7	0	1		50	0	-1	0	0	-1	0	0
+c	乗亼丑	乗亸	乗亼丐	乗丐	乗亹	乗亼	乗
+y	ju	ku	lu	lv	j	k	l
+@uptime	36277
+e	engine-t9	1	0	1
+=		ju yi an	0	0	0	1	0	7	0	1		50	0	-1	0	0	-1	0	0
+c	乗亼下	乗亶	乗亼丌	乗亼丑	乗亼三	乗亼	乗
+y	ju	ku	lu	lv	j	k	l
+@uptime	36421
+e	engine-t9	0	52	1
+=		ju yi ang	0	0	0	1	0	7	0	1		50	0	-1	0	0	-1	0	0
+c	乗亼丑	乗亸	乗亼丐	乗丐	乗亹	乗亼	乗
+y	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	53	1
+=		ju yi ang l	0	0	0	1	0	7	0	1		50	0	-1	0	0	-1	0	0
+c	乗亼丑世	乗亼丑乓	乗亼丑乑	乗亸世	乗亼丑丒	乗亼	乗
+y	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	52	1
+=		ju yi ang ji	0	0	0	1	0	7	0	1		50	0	-1	0	0	-1	0	0
+c	乗亼丑乓	乗亼丑乑	乗亸乓	乗亸乑	乗亼丐乓	乗亼	乗
+y	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	50	1
+=		ju yi ang jia	0	0	0	1	0	7	0	1		50	0	-1	0	0	-1	0	0
+c	乗亼丑乎	乗亼丑乌	乗亸乎	乗亸乌	乗亼丑乓	乗亼	乗
+y	ju	ku	lu	lv	j	k	l
+@uptime	36893
+e	engine-t9	9	0	1
+=		ju yi ang jia	0	0	0	1	0	7	0	1		50	0	-1	0	0	-1	0	0
+c	乗亼丑乎	乗亼丑乌	乗亸乎	乗亸乌	乗亼丑乓	乗亼	乗
+y	ju	ku	lu	lv	j	k	l
+@uptime	37732
+e	engine-t9	6	0	1
+=	乗亼丑乎		0	0	0	1	0	0	0	0		51	0	-1	0	0	-1	0	0
+e	engine-t9	18	0	1
+=			0	0	0	0	0	0	0	0		51	0	-1	0	0	-1	0	0
+@uptime	38341
+e	engine-t9	0	52	1
+=		h	0	0	1	1	0	15	0	1		52	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+@uptime	38730
+e	engine-t9	0	50	1
+=		ha	0	0	0	1	0	5	0	1		53	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+y	ga	ha	g	h
+@uptime	39036
+e	engine-t9	0	54	1
+=		hao	0	0	0	1	0	5	0	1		54	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	39183
+e	engine-t9	0	55	1
+=		hao s	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义亃	义于	义二	义丅	义亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	52	1
+=		hao sh	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义亃	义于	义二	义丅	义亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	39387
+e	engine-t9	0	50	1
+=		hao sha	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	义丈	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	40300
+e	engine-t9	1	0	1
+=		hao sh	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义亃	义于	义二	义丅	义亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	50	1
+=		hao sha	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	义丈	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	40707
+e	engine-t9	0	54	1
+=		hao shan	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	义丈	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	41015
+e	engine-t9	1	0	1
+=		hao sha	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	义丈	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	41467
+e	engine-t9	0	54	1
+=		hao shan	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	义丈	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	52	1
+=		hao shang	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义丅	义亃	义亅	义亄	乇丅	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	41838
+e	engine-t9	0	55	1
+=		hao shang s	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义丅亃	义丅于	义丅二	义丅丅	义丅亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	52	1
+=		hao shang sh	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义丅亃	义丅于	义丅二	义丅丅	义丅亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	50	1
+=		hao shang sha	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义丅亃	义丅丅	义亃亃	义丅亅	义丅亄	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	41936
+e	engine-t9	0	54	1
+=		hao shang shan	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义丅亃	义丅丅	义亃亃	义丅亅	义丅亄	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	42341
+e	engine-t9	0	52	1
+=		hao shang shang	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义丅丅	义丅亃	义亃丅	义亃亃	义丅亅	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	53	1
+=		hao shang shang l	0	0	1	1	0	10	0	1		54	0	-1	0	0	-1	0	0
+c	义丅丅世	义丅丅乓	义丅丅乑	义丅丅丒	义丅亃世	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	43155
+e	engine-t9	0	56	1
+=		hao shang shang ju	0	0	1	1	0	11	0	1		54	0	-1	0	0	-1	0	0
+c	义丅丅乗	义丅丅习	义丅亃乗	义亃丅乗	义亅丅乗	义亃亃乗	义
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	43931
+e	engine-t9	0	12290	1
+=	义丅丅乗		0	0	0	0	0	0	0	0		55	0	-1	0	0	-1	0	0
+e	engine-t9	6	2	1
+=			0	0	0	0	0	0	0	0		55	0	-1	0	0	-1	0	0
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		56	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	44629
+e	engine-t9	0	56	1
+=		nv	0	0	1	1	0	15	0	1		57	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乹	乵	乭
+y	nv	ou	mu	nu	o	m	n
+@uptime	44789
+e	engine-t9	0	53	1
+=		nv j	0	0	1	1	0	21	0	1		57	0	-1	0	0	-1	0	0
+c	乴乖	乴世	乴乓	乴乑	乴丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	44921
+e	engine-t9	0	51	1
+=		nv le	0	0	1	1	0	20	0	1		57	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乵交世	乸世	乵交丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+?counts
+Q	0	2	0
+e	engine-t9	6	0	1
+=	乴世		0	0	0	1	1	1	0	1		58	0	-1	0	0	-1	0	0
+c	乥
+e	engine-t9	0	51	1
+=		d	0	0	1	1	0	28	0	1		59	0	-1	0	0	-1	0	0
+c	丯	丰	丶	丬	丫	临	丼
+y	e	d	f
+@uptime	45225
+e	engine-t9	0	50	1
+=		da	0	0	0	1	0	4	0	1		60	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+y	da	fa	e	d	f
+e	engine-t9	0	57	1
+=		da x	0	0	1	1	0	9	0	1		60	0	-1	0	0	-1	0	0
+c	丣亱	丘丑	丘亸	两丑	丘仇	丘	严
+y	da	fa	e	d	f
+e	engine-t9	0	52	1
+=		da xi	0	0	1	1	0	9	0	1		60	0	-1	0	0	-1	0	0
+c	丣亱	丘丑	两丑	严丑	丣丑	丘	严
+y	da	fa	e	d	f
+e	engine-t9	1	0	1
+=		da x	0	0	1	1	0	9	0	1		60	0	-1	0	0	-1	0	0
+c	丣亱	丘丑	丘亸	两丑	丘仇	丘	严
+y	da	fa	e	d	f
+e	engine-t9	0	52	1
+=		da xi	0	0	1	1	0	9	0	1		60	0	-1	0	0	-1	0	0
+c	丣亱	丘丑	两丑	严丑	丣丑	丘	严
+y	da	fa	e	d	f
+?words	LEARNED
+Q	乡乲乨丅	lve ni men ai	0	20428	0	1
+Q	义丅丅乗	hao shang shang ju	0	20428	0	2
+@uptime	45310
+e	engine-t9	6	2	1
+=	两丑		0	0	0	1	1	2	0	1		61	0	-1	0	0	-1	0	0
+c	丿乓亖	丑
+e	engine-t9	0	57	1
+=		y	0	0	1	1	0	45	0	1		62	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶	亳	亭
+y	w	x	y	z
+e	engine-t9	0	52	1
+=		yi	0	0	1	1	0	28	0	1		63	0	-1	0	0	-1	0	0
+c	丑	𠜎	亰	人	亸	仇	仈
+y	yi	zi	xi	w	x	y	z
+@uptime	45620
+e	engine-t9	0	50	1
+=		xia	0	0	1	1	0	25	0	1		64	0	-1	0	0	-1	0	0
+c	亸	亶	亳丄	丐	亹	丑	𠜎
+y	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	46310
+e	engine-t9	0	54	1
+=		xian	0	0	1	1	0	25	0	1		65	0	-1	0	0	-1	0	0
+c	亶	亵	亸	丑下	丐	丑	𠜎
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	52	1
+=		xiang	0	0	1	1	0	25	0	1		66	0	-1	0	0	-1	0	0
+c	亸	丐	亹	仅	丑丑	丑	亶
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	47198
+e	engine-t9	0	50	1
+=		xiang a	0	0	1	1	0	29	0	1		66	0	-1	0	0	-1	0	0
+c	亸一	亸七	亸世	亸丑	丐一	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	52	1
+=		xiang ai	0	0	1	1	0	29	0	1		66	0	-1	0	0	-1	0	0
+c	亸丅	丐丅	亹丅	仅丅	仄丅	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	47247
+e	engine-t9	0	50	1
+=		xiang ai a	0	0	1	1	0	29	0	1		66	0	-1	0	0	-1	0	0
+c	亸丅一	亸丅七	亸丅世	亸丅丑	亸丅丅	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	54	1
+=		xiang ai an	0	0	1	1	0	29	0	1		66	0	-1	0	0	-1	0	0
+c	亸丅下	亸丅丌	丐丅下	亹丅下	亸一义	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	48108
+e	engine-t9	0	52	1
+=		xiang ai ang	0	0	1	1	0	29	0	1		66	0	-1	0	0	-1	0	0
+c	亸丅丑	亸业	丐丅丑	亹丅丑	亸丅丐	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+?counts
+Q	0	2	0
+e	engine-t9	5	0	1
+=		xiang ai ang	1	1	1	1	0	29	7	1		66	0	-1	0	0	-1	0	0
+c	亶	𠜎	丐	亹	亰	仅	人
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	4	0	1
+=		xiang ai ang	0	0	1	1	0	29	0	1		66	0	-1	0	0	-1	0	0
+c	亸丅丑	亸业	丐丅丑	亹丅丑	亸丅丐	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	48949
+e	engine-t9	6	4	1
+=	亸丅丐		0	0	0	1	0	0	0	0		67	0	-1	0	0	-1	0	0
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		68	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+e	engine-t9	0	52	1
+=		ji	0	0	1	1	0	12	0	1		69	0	-1	0	0	-1	0	0
+c	乓	乑	乎	乌	乖	乔	乍
+y	ji	li	j	k	l
+@uptime	49068
+e	engine-t9	0	50	1
+=		jia	0	0	1	1	0	11	0	1		70	0	-1	0	0	-1	0	0
+c	乎	乌	乓	乑	乍	乏	乐
+y	jia	lia	ji	li	j	k	l
+@uptime	49963
+e	engine-t9	0	54	1
+=		jian	0	0	1	1	0	13	0	1		71	0	-1	0	0	-1	0	0
+c	乓	乑	乔	乌乵	乎乵	乎	乌
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+@uptime	50271
+e	engine-t9	0	55	1
+=		jian s	0	0	1	1	0	14	0	1		71	0	-1	0	0	-1	0	0
+c	乓亃	乓于	乓二	乑亃	乓丅	乓	乑
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+e	engine-t9	0	52	1
+=		jian sh	0	0	1	1	0	14	0	1		71	0	-1	0	0	-1	0	0
+c	乓亃	乓于	乓二	乑亃	乓丅	乓	乑
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+@uptime	50762
+e	engine-t9	0	50	1
+=		jian sha	0	0	1	1	0	14	0	1		71	0	-1	0	0	-1	0	0
+c	乓亃	乑亃	乓丅	乑丅	乓亅	乓	乑
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+@uptime	51107
+e	engine-t9	0	54	1
+=		jian shan	0	0	1	1	0	14	0	1		71	0	-1	0	0	-1	0	0
+c	乓亃	乑亃	乓丅	乑丅	乓亅	乓	乑
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+@uptime	51293
+e	engine-t9	0	52	1
+=		jian shang	0	0	1	1	0	14	0	1		71	0	-1	0	0	-1	0	0
+c	乓亃	乓丅	乑亃	乑丅	乓亅	乓	乑
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+e	engine-t9	0	12290	1
+=	乓亃		0	0	0	0	0	0	0	0		72	0	-1	0	0	-1	0	0
+@context	engine-t9	on	並乆丏	c	-
+Q	0
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		73	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	习	乎
+y	j	k	l
+e	engine-t9	0	56	1
+=		lv	0	0	0	1	0	7	0	1		74	0	-1	0	0	-1	0	0
+c	习	乗	乡	乙	不	乢	乘
+y	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	51	1
+=		lve	0	0	0	1	0	7	0	1		75	0	-1	0	0	-1	0	0
+c	习	乡	乙	不	乢	乗	乘
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	57	1
+=		lve y	0	0	1	1	0	13	0	1		75	0	-1	0	0	-1	0	0
+c	习丑	习亸	习仇	习仈	习亶	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	51915
+e	engine-t9	0	52	1
+=		lve yi	0	0	1	1	0	13	0	1		75	0	-1	0	0	-1	0	0
+c	习丑	乡丑	习𠜎	习亰	乙丑	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	52537
+e	engine-t9	1	0	1
+=		lve y	0	0	1	1	0	13	0	1		75	0	-1	0	0	-1	0	0
+c	习丑	习亸	习仇	习仈	习亶	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	52842
+e	engine-t9	0	52	1
+=		lve yi	0	0	1	1	0	13	0	1		75	0	-1	0	0	-1	0	0
+c	习丑	乡丑	习𠜎	习亰	乙丑	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	53	1
+=		lve yi l	0	0	1	1	0	12	0	1		75	0	-1	0	0	-1	0	0
+c	习丑世	习丑乓	习丑乑	习丑丒	习介乚	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	52	1
+=		lve yi ji	0	0	1	1	0	12	0	1		75	0	-1	0	0	-1	0	0
+c	习丑乓	习丑乑	习𠜎乓	习𠜎乑	乡丑乓	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	50	1
+=		lve yi jia	0	0	1	1	0	12	0	1		75	0	-1	0	0	-1	0	0
+c	习丑乎	乡丑乎	乙丑乎	不丑乎	习丑乌	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	53255
+e	engine-t9	6	0	1
+=	习丑乎		0	0	0	1	0	0	0	0		76	0	-1	0	0	-1	0	0
+@uptime	53942
+e	engine-t9	18	0	1
+=			0	0	0	0	0	0	0	0		76	0	-1	0	0	-1	0	0
+@uptime	54039
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		77	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	54249
+e	engine-t9	0	56	1
+=		nv	0	0	1	1	0	16	0	1		78	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乵亦	乵	乭
+y	nv	ou	mu	nu	o	m	n
+?counts
+Q	0	2	0
+@uptime	54730
+e	engine-t9	5	0	1
+=		nv	1	1	1	1	0	16	7	1		78	0	-1	0	0	-1	0	0
+c	乹	乶	乺	买	乮	乳	乣
+y	nv	ou	mu	nu	o	m	n
+@uptime	55253
+e	engine-t9	4	0	1
+=		nv	0	0	1	1	0	16	0	1		78	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乵亦	乵	乭
+y	nv	ou	mu	nu	o	m	n
+@uptime	56053
+e	engine-t9	6	0	1
+=	乴		0	0	0	1	1	1	0	1		79	0	-1	0	0	-1	0	0
+c	乌乿丞丅
+e	engine-t9	0	50	1
+=		a	0	0	1	1	0	37	0	1		80	0	-1	0	0	-1	0	0
+c	一	七	😀	😁	世	丑	丅
+y	a	b	c
+e	engine-t9	0	52	1
+=		ai	0	0	1	1	0	19	0	1		81	0	-1	0	0	-1	0	0
+c	丅	丢	万	丈	丆	一	七
+y	ai	bi	ci	a	b	c
+e	engine-t9	0	53	1
+=		ai l	0	0	1	1	0	14	0	1		81	0	-1	0	0	-1	0	0
+c	丅世	丅乓	丅乑	丅丒	丅乛	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	56705
+e	engine-t9	0	56	1
+=		ai ju	0	0	1	1	0	14	0	1		81	0	-1	0	0	-1	0	0
+c	丅乗	万乗	丈乗	丅习	丆乗	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	57359
+e	engine-t9	0	50	1
+=		ai ju a	0	0	1	1	0	14	0	1		81	0	-1	0	0	-1	0	0
+c	丅乗一	丅乗七	丅乗世	丅乗丑	丅乗丅	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	57457
+e	engine-t9	0	52	1
+=		ai ju ai	0	0	1	1	0	14	0	1		81	0	-1	0	0	-1	0	0
+c	丅乗丅	丅乗万	丅乗丈	万乗丅	丈乗丅	丅	一
+y	ai	bi	ci	a	b	c
+e	engine-t9	0	50	1
+=		ai ju ai a	0	0	1	1	0	14	0	1		81	0	-1	0	0	-1	0	0
+c	丅乗丅一	丅乗丅七	丅乗丅世	丅乗丅丑	丅乗丅丅	丅	一
+y	ai	bi	ci	a	b	c
+e	engine-t9	0	54	1
+=		ai ju ai an	0	0	1	1	0	14	0	1		81	0	-1	0	0	-1	0	0
+c	丅乗丅下	丅乗丅丌	丅乗一义	丅乗丅丑	丅乗丅三	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	57741
+e	engine-t9	6	0	1
+=	丅乗丅下		0	0	0	1	0	0	0	0		82	0	-1	0	0	-1	0	0
+e	engine-t9	0	50	1
+=		a	0	0	1	1	0	37	0	1		83	0	-1	0	0	-1	0	0
+c	一	七	😀	😁	世	丑	丅
+y	a	b	c
+@uptime	58285
+e	engine-t9	0	52	1
+=		ai	0	0	1	1	0	19	0	1		84	0	-1	0	0	-1	0	0
+c	丅	丢	万	丈	丆	一	七
+y	ai	bi	ci	a	b	c
+@uptime	58544
+e	engine-t9	0	52	1
+=		ai h	0	0	1	1	0	14	0	1		85	0	-1	0	0	-1	0	0
+c	丅义	丅乂	丅之	丅丿	丅乀	丅	一
+y	ai	chi	bi	ci	a	b	c
+e	engine-t9	0	56	1
+=		ai gu	0	0	1	1	0	14	0	1		85	0	-1	0	0	-1	0	0
+c	丅乄	丅乃	丈乄	万乄	丆乄	丅	一
+y	ai	chi	bi	ci	a	b	c
+e	engine-t9	0	54	1
+=		ai guo	0	0	1	1	0	14	0	1		85	0	-1	0	0	-1	0	0
+c	丅乄	万乄	丈乄	丅乃	丆乄	丅	一
+y	ai	chi	bi	ci	a	b	c
+@uptime	59071
+e	engine-t9	0	50	1
+=		ai guo a	0	0	1	1	0	14	0	1		85	0	-1	0	0	-1	0	0
+c	丅乄一	丅乄七	丅乃一	丅乄世	丅乄丑	丅	一
+y	ai	chi	bi	ci	a	b	c
+e	engine-t9	0	52	1
+=		ai guo ai	0	0	1	1	0	14	0	1		85	0	-1	0	0	-1	0	0
+c	丅乄丅	丅乃丅	万乄丅	丈乄丅	丅乄万	丅	一
+y	ai	chi	bi	ci	a	b	c
+e	engine-t9	0	50	1
+=		ai guo ai a	0	0	1	1	0	14	0	1		85	0	-1	0	0	-1	0	0
+c	丅乄丅一	丅乄丅七	丅乄丅世	丅乄丅丑	丅乄丅丅	丅	一
+y	ai	chi	bi	ci	a	b	c
+@uptime	59193
+e	engine-t9	0	54	1
+=		ai guo ai an	0	0	1	1	0	14	0	1		85	0	-1	0	0	-1	0	0
+c	丅乄丅下	丅乄丅丌	丅乃丅下	丅乄一义	万乄丅下	丅	一
+y	ai	chi	bi	ci	a	b	c
+@uptime	60015
+e	engine-t9	0	52	1
+=		ai guo ai ang	0	0	1	1	0	14	0	1		85	0	-1	0	0	-1	0	0
+c	丅乄丅丑	丅乄业	丅乃丅丑	丅乄丅丐	万乄丅丑	丅	一
+y	ai	chi	bi	ci	a	b	c
+e	engine-t9	0	32	1
+=	丅乄丅丑		0	0	0	1	1	2	0	1		86	0	-1	0	1	-1	0	0
+c	丿乓亖	丑
+@uptime	60747
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		87	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+e	engine-t9	0	56	1
+=		nv	0	0	1	1	0	16	0	1		88	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乵亦	乵	乭
+y	nv	ou	mu	nu	o	m	n
+@uptime	61370
+e	engine-t9	0	57	1
+=		nv y	0	0	1	1	0	20	0	1		88	0	-1	0	0	-1	0	0
+c	乴丑	乴亸	乴仇	乴仈	乴亶	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	52	1
+=		nv yi	0	0	1	1	0	20	0	1		88	0	-1	0	0	-1	0	0
+c	乴丑	乸丑	乵交丑	乴𠜎	乵交今	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	62071
+e	engine-t9	0	54	1
+=		nv zho	0	0	1	1	0	20	0	1		88	0	-1	0	0	-1	0	0
+c	乴仇	乴亳乩	乴仈	乴丑乵	乴仆	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	54	1
+=		nv zhon	0	0	1	1	0	20	0	1		88	0	-1	0	0	-1	0	0
+c	乴仇	乴仈	乴仆	乵交仇	乵交仈	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	62895
+e	engine-t9	0	52	1
+=		nv zhong	0	0	1	1	0	20	0	1		88	0	-1	0	0	-1	0	0
+c	乴仇	乴仈	乴仆	乵交仇	乵交仈	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	63293
+e	engine-t9	0	50	1
+=		nv zhong a	0	0	1	1	0	20	0	1		88	0	-1	0	0	-1	0	0
+c	乴仈一	乴仇一	乴仈七	乴仇七	乴仆一	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	64055
+e	engine-t9	0	52	1
+=		nv zhong ai	0	0	1	1	0	20	0	1		88	0	-1	0	0	-1	0	0
+c	乴仇丅	乴仈丅	乴仆丅	乵交仇丅	乵交仈丅	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	54	1
+=		nv zhong ai o	0	0	1	1	0	20	0	1		88	0	-1	0	0	-1	0	0
+c	乴仇丅乵	乴仈丅乵	乴仆丅乵	乵交仇丅乵	乵交仈丅乵	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	64827
+e	engine-t9	0	56	1
+=		nv zhong ai nv	0	0	1	1	0	20	0	1		88	0	-1	0	0	-1	0	0
+c	乴仇丅乴	乴仈丅乴	乴仇丅乸	乴仈丅乸	乴仆丅乴	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	64908
+e	engine-t9	3	0	1
+=			0	0	0	1	0	0	0	0		89	0	-1	0	0	-1	0	0
+@uptime	64953
+e	engine-t9	0	52	1
+=		h	0	0	1	1	0	15	0	1		90	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+@uptime	65798
+e	engine-t9	0	51	1
+=		ge	0	0	0	1	0	6	0	1		91	0	-1	0	0	-1	0	0
+c	丿	乀	之	举	乂	乁
+y	ge	he	g	h
+@uptime	65971
+e	engine-t9	2	0	1
+=	ge		0	0	0	1	0	0	0	0		92	0	-1	0	0	-1	0	0
+@uptime	66122
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		93	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+e	engine-t9	0	56	1
+=		nv	0	0	1	1	0	15	0	1		94	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乹	乵	乭
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	53	1
+=		nv j	0	0	1	1	0	21	0	1		94	0	-1	0	0	-1	0	0
+c	乴乖	乴世	乴乓	乴乑	乴丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	66415
+e	engine-t9	0	51	1
+=		nv le	0	0	1	1	0	20	0	1		94	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乵交世	乸世	乵交丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	67134
+e	engine-t9	6	0	1
+=	乴世		0	0	0	1	1	1	0	1		95	0	-1	0	0	-1	0	0
+c	乥
+e	engine-t9	0	50	1
+=		a	0	0	1	1	0	37	0	1		96	0	-1	0	0	-1	0	0
+c	一	七	😀	😁	世	丑	丅
+y	a	b	c
+e	engine-t9	0	52	1
+=		ai	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	丅	丢	万	丈	丆	一	七
+y	ai	bi	ci	a	b	c
+@uptime	67232
+e	engine-t9	0	53	1
+=		ai l	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
+c	丅世	丅乓	丅乑	丅丒	丅乛	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	67387
+e	engine-t9	0	56	1
+=		ai ju	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
+c	丅乗	万乗	丈乗	丅习	丆乗	丅	一
+y	ai	bi	ci	a	b	c
+e	engine-t9	0	50	1
+=		ai ju a	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
+c	丅乗一	丅乗七	丅乗世	丅乗丑	丅乗丅	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	67474
+e	engine-t9	0	52	1
+=		ai ju ai	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
+c	丅乗丅	丅乗万	丅乗丈	万乗丅	丈乗丅	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	67634
+e	engine-t9	0	50	1
+=		ai ju ai a	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
+c	丅乗丅一	丅乗丅七	丅乗丅世	丅乗丅丑	丅乗丅丅	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	67980
+e	engine-t9	0	54	1
+=		ai ju ai an	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
+c	丅乗丅下	丅乗丅丌	丅乗一义	丅乗丅丑	丅乗丅三	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	68695
+e	engine-t9	5	0	1
+=		ai ju ai an	1	1	0	1	0	14	7	1		0	0	-1	0	0	-1	0	0
+c	七	万	丈	丆	丂	丁	丄
+y	ai	bi	ci	a	b	c
+e	engine-t9	4	0	1
+=		ai ju ai an	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
+c	丅乗丅下	丅乗丅丌	丅乗一义	丅乗丅丑	丅乗丅三	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	68934
+e	engine-t9	6	2	1
+=	丅乗一义		0	0	0	1	1	2	0	1		1	0	-1	0	0	-1	0	0
+c	丅	什
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		2	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	69145
+e	engine-t9	0	56	1
+=		nv	0	0	1	1	0	15	0	1		3	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乹	乵	乭
+y	nv	ou	mu	nu	o	m	n
+@uptime	69454
+e	engine-t9	0	53	1
+=		nv j	0	0	1	1	0	21	0	1		3	0	-1	0	0	-1	0	0
+c	乴乖	乴世	乴乓	乴乑	乴丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	69997
+e	engine-t9	0	51	1
+=		nv le	0	0	1	1	0	20	0	1		3	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乵交世	乸世	乵交丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+!page	menu	engine-t9	0	*
+L	Menu	乴世	MINE	DELETE,BLOCK,PIN,WHY	EVERYWHERE
+W	USED	2	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	6853		0	0
+e	engine-t9	6	0	1
+=	乴世		0	0	0	1	1	1	0	1		4	0	-1	0	0	-1	0	0
+c	乥
+e	engine-t9	6	1	1
+=			0	0	0	1	1	1	0	1		4	0	-1	0	0	-1	0	0
+c	乥
+e	engine-t9	0	50	0
+=		a	0	0	1	1	0	37	0	1		5	0	-1	0	0	-1	0	0
+c	一	七	😀	😁	世	丑	丅
+y	a	b	c
+@uptime	70070
+e	engine-t9	0	56	0
+=		bu	0	0	1	1	0	10	0	1		6	0	-1	0	0	-1	0	0
+c	丙	丗	一亦	丘	一交	一	七
+y	bu	cu	a	b	c
+e	engine-t9	13	3	1
+=		bu	0	0	1	1	0	10	0	1		6	0	-1	0	0	-1	0	0
+c	丙	丗	一亦	一交	七亦	一	七
+y	bu	cu	a	b	c
+@uptime	70263
+e	engine-t9	6	0	1
+=	丙		0	0	0	1	1	1	0	1		7	0	-1	0	0	-1	0	0
+c	丏丄乛乵
+e	engine-t9	6	2	1
+=			0	0	0	1	1	1	0	1		7	0	-1	0	0	-1	0	0
+c	丏丄乛乵
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		8	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+e	engine-t9	0	52	1
+=		n g	0	0	1	1	0	15	0	1		9	0	-1	0	0	-1	0	0
+c	买乃	乵丿	乵义	乵乂	乵之	乵	乭
+y	ni	mi	o	m	n
+@uptime	70849
+e	engine-t9	14	1	1
+=		n g	0	0	1	1	0	15	0	1		9	0	1	0	0	-1	0	0
+c	买乃	乵丿	乵义	乵乂	乵之	乵	乭
+y	ni	mi	o	m	n
+@at	1765000060000
+@uptime	71087
+e	engine-t9	0	50	1
+=		ma g	0	0	1	1	0	18	0	1		10	0	2	0	0	-1	0	0
+c	乥久	乵丅	下义	乵万	下乂	下	乵
+y	ma	mai	nai	na	o	m	n
+e	engine-t9	0	54	1
+=		o ang	0	0	1	1	0	21	0	1		11	0	4	0	0	-1	0	0
+c	乵丑	乵丐	乵丌义	乵丌乂	乵丌之	下	乵
+y	o	mang	nang	man	mao	nan	nao	ma	na	m	n
+@uptime	71352
+e	engine-t9	0	52	1
+=		o ang h	0	0	1	1	0	21	0	1		11	0	5	0	0	-1	0	0
+c	乵丑义	乵丑乂	乵丑之	乵丐义	乵丑丿	下	乵
+y	o	mang	nang	man	mao	nan	nao	ma	na	m	n
+?counts
+Q	0	3	1
+e	engine-t9	6	0	1
+=	乵丑义		0	0	0	1	1	2	0	1		12	0	-1	0	0	-1	0	0
+c	丅	什
+@uptime	72000
+e	engine-t9	18	0	1
+=			0	0	0	1	0	0	0	0		12	0	-1	0	0	-1	0	0
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		13	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+@uptime	72707
+e	engine-t9	0	56	1
+=		lv	0	0	0	1	0	7	0	1		14	0	-1	0	0	-1	0	0
+c	习	乗	乡	乙	不	乢	乘
+y	ju	ku	lu	lv	j	k	l
+@uptime	73304
+e	engine-t9	0	51	1
+=		lve	0	0	0	1	0	7	0	1		15	0	-1	0	0	-1	0	0
+c	习	乡	乙	不	乢	乗	乘
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve o	0	0	1	1	0	12	0	1		15	0	-1	0	0	-1	0	0
+c	习乵	乘乵	乡乲	乡乵	习乴	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	73664
+e	engine-t9	0	52	1
+=		lve ni	0	0	1	1	0	13	0	1		15	0	-1	0	0	-1	0	0
+c	乡乲	习买乃	习乵义	乘乵义	习乵乂	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve ni o	0	0	1	1	0	14	0	1		15	0	-1	0	0	-1	0	0
+c	乡乲乵	习乲乱	乡乲乴	乡乲乭	乡乲下	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	74203
+e	engine-t9	0	51	1
+=		lve ni me	0	0	1	1	0	14	0	1		15	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乵丯	乡乲乵丰	乡乲乵丶	乡乲乵丬	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve ni men	0	0	1	1	0	14	0	1		15	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乪	乡乲乩	习买乃乨	习乵义乨	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	74672
+e	engine-t9	0	50	1
+=		lve ni men a	0	0	1	1	0	14	0	1		15	0	-1	0	0	-1	0	0
+c	乡乲乨一	乡乲乨丅	乡乲乨七	乡乲乨世	乡乲乨丑	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	52	1
+=		lve ni men ai	0	0	1	1	0	14	0	1		15	0	-1	0	0	-1	0	0
+c	乡乲乨丅	乡乲乨丢	乡乲乨万	乡乲乨丈	乡乲乨丆	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	75531
+e	engine-t9	6	0	1
+=	乡乲乨丅		0	0	0	1	0	0	0	0		16	0	-1	0	0	-1	0	0
+e	engine-t9	0	52	0
+=		h	0	0	1	1	0	15	0	1		17	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+@uptime	75696
+e	engine-t9	0	51	0
+=		ge	0	0	0	1	0	6	0	1		18	0	-1	0	0	-1	0	0
+c	丿	乀	之	举	乂	乁
+y	ge	he	g	h
+e	engine-t9	6	0	1
+=	丿		0	0	0	1	0	0	0	0		19	0	-1	0	0	-1	0	0
+@uptime	75969
+e	engine-t9	0	55	1
+=		s	0	0	1	1	0	50	0	1		20	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	亟	些	亅
+y	p	q	r	s
+@uptime	76467
+e	engine-t9	0	51	1
+=		re	0	0	0	1	0	7	0	1		21	0	-1	0	0	-1	0	0
+c	乿	业	三	亁	亀	乽	乾
+y	re	se	p	q	r	s
+@uptime	77150
+e	engine-t9	0	54	1
+=		ren	0	0	0	1	0	7	0	1		22	0	-1	0	0	-1	0	0
+c	乿	业	三	亁	亀	乽	乾
+y	ren	pen	sen	re	se	p	q	r	s
+e	engine-t9	0	57	1
+=		ren x	0	0	1	1	0	12	0	1		22	0	-1	0	0	-1	0	0
+c	亁亶	乿丑	乿亸	乿仇	乿仈	乿	业
+y	ren	pen	sen	re	se	p	q	r	s
+@uptime	77466
+e	engine-t9	0	52	1
+=		ren xi	0	0	1	1	0	12	0	1		22	0	-1	0	0	-1	0	0
+c	亁亶	乿丑	业丑	三丑	亁丑	乿	业
+y	ren	pen	sen	re	se	p	q	r	s
+e	engine-t9	0	50	1
+=		ren xia	0	0	1	1	0	12	0	1		22	0	-1	0	0	-1	0	0
+c	亁亶	乿亸	乿亶	乿亳丄	业亸	乿	业
+y	ren	pen	sen	re	se	p	q	r	s
+@uptime	77489
+e	engine-t9	0	54	1
+=		ren xian	0	0	1	1	0	12	0	1		22	0	-1	0	0	-1	0	0
+c	亁亶	乿亶	业亶	三亶	乿亵	乿	业
+y	ren	pen	sen	re	se	p	q	r	s
+@uptime	77828
+e	engine-t9	0	52	1
+=		ren xiang	0	0	1	1	0	13	0	1		22	0	-1	0	0	-1	0	0
+c	乿亸	业亸	亁亸	亁亶义	三亸	亁亶	乿
+y	ren	pen	sen	re	se	p	q	r	s
+e	engine-t9	0	65292	1
+=	乿亸		0	0	0	0	0	0	0	0		23	0	-1	0	0	-1	0	0
+?words	ADDED
+@uptime	78285
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		24	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	79101
+e	engine-t9	0	56	1
+=		nv	0	0	1	1	0	15	0	1		25	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乹	乵	乭
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	53	1
+=		nv j	0	0	1	1	0	21	0	1		25	0	-1	0	0	-1	0	0
+c	乴乖	乴世	乴乓	乴乑	乴丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	79191
+e	engine-t9	1	0	1
+=		nv	0	0	1	1	0	15	0	1		25	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乹	乵	乭
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	53	1
+=		nv j	0	0	1	1	0	21	0	1		25	0	-1	0	0	-1	0	0
+c	乴乖	乴世	乴乓	乴乑	乴丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	51	1
+=		nv le	0	0	1	1	0	20	0	1		25	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乵交世	乸世	乵交丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	79628
+e	engine-t9	6	1	1
+=	乴丒		0	0	0	1	1	1	0	1		26	0	-1	0	0	-1	0	0
+c	人
+@uptime	80531
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		27	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	80565
+e	engine-t9	0	56	1
+=		nv	0	0	1	1	0	16	0	1		28	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乵亦	乵	乭
+y	nv	ou	mu	nu	o	m	n
+?words	LEARNED
+Q	乡乲乨丅	lve ni men ai	0	20428	0	1
+Q	乴世	nv le	0	20428	0	3
+Q	义丅丅乗	hao shang shang ju	0	20428	0	2
+e	engine-t9	7	0	1
+=			0	0	0	0	0	0	0	0		29	0	-1	0	0	-1	0	0
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		30	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+@uptime	80597
+e	engine-t9	0	50	1
+=		la	0	0	0	1	0	5	0	1		31	0	-1	0	0	-1	0	0
+c	乛	九	丏	乚	乜
+y	ka	la	j	k	l
+@uptime	81442
+e	engine-t9	0	52	1
+=		lai	0	0	0	1	0	5	0	1		32	0	-1	0	0	-1	0	0
+c	乛	九	丏	乚	乜
+y	lai	kai	ka	la	j	k	l
+e	engine-t9	3	0	1
+=			0	0	0	1	0	0	0	0		33	0	-1	0	0	-1	0	0
+@uptime	81697
+e	engine-t9	0	52	1
+=		h	0	0	1	1	0	15	0	1		34	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+@uptime	81994
+e	engine-t9	0	51	1
+=		ge	0	0	0	1	0	6	0	1		35	0	-1	0	0	-1	0	0
+c	丿	乀	之	举	乂	乁
+y	ge	he	g	h
+@uptime	82351
+e	engine-t9	0	57	1
+=		ge y	0	0	1	1	0	12	0	1		35	0	-1	0	0	-1	0	0
+c	乀丑	乀亸	乀仇	乀仈	丿丑	乀	丿
+y	ge	he	g	h
+@uptime	83117
+e	engine-t9	0	54	1
+=		ge wo	0	0	1	1	0	11	0	1		35	0	-1	0	0	-1	0	0
+c	乀亭	丿亭	之亭	乀京	乀七	乀	丿
+y	ge	he	g	h
+@uptime	83641
+e	engine-t9	0	52	1
+=		ge wo h	0	0	1	1	0	11	0	1		35	0	-1	0	0	-1	0	0
+c	乀亭义	乀亭乂	乀亭之	乀亭丿	乀亭乀	乀	丿
+y	ge	he	g	h
+@uptime	84172
+e	engine-t9	0	51	1
+=		ge wo ge	0	0	1	1	0	11	0	1		35	0	-1	0	0	-1	0	0
+c	乀亭乀	乀亭丿	丿亭乀	之亭乀	乀亭之	乀	丿
+y	ge	he	g	h
+@uptime	84654
+e	engine-t9	0	57	1
+=		ge wo ge y	0	0	1	1	0	11	0	1		35	0	-1	0	0	-1	0	0
+c	乀亭乀丑	乀亭乀亸	乀亭乀仇	乀亭乀仈	乀亭乀亶	乀	丿
+y	ge	he	g	h
+@uptime	85153
+e	engine-t9	0	52	1
+=		ge wo ge yi	0	0	1	1	0	11	0	1		35	0	-1	0	0	-1	0	0
+c	乀亭乀丑	丿亭乀丑	之亭乀丑	乀亭丿丑	乀亭乀𠜎	乀	丿
+y	ge	he	g	h
+@uptime	85603
+e	engine-t9	6	3	1
+=	乀亭丿丑		0	0	0	1	1	2	0	1		36	0	-1	0	0	-1	0	0
+c	丿乓亖	丑
+@uptime	86115
+e	engine-t9	6	0	1
+=	丿乓亖		0	0	0	1	1	2	0	1		36	0	-1	0	0	-1	0	0
+c	丐丆乓乄	中
+@uptime	86767
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		37	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+@uptime	87237
+e	engine-t9	0	56	1
+=		lv	0	0	0	1	0	7	0	1		38	0	-1	0	0	-1	0	0
+c	习	乗	乡	乙	不	乢	乘
+y	ju	ku	lu	lv	j	k	l
+@uptime	87989
+e	engine-t9	0	51	1
+=		lve	0	0	1	1	0	9	0	1		39	0	-1	0	0	-1	0	0
+c	习	乡	乙	乗丯	乗丰	乗	不
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve o	0	0	1	1	0	12	0	1		39	0	-1	0	0	-1	0	0
+c	习乵	乘乵	乡乲	习乴	习乭	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	88267
+e	engine-t9	0	52	1
+=		lve ni	0	0	1	1	0	13	0	1		39	0	-1	0	0	-1	0	0
+c	乡乲	习买乃	习乵义	习乵乂	习乵之	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	88951
+e	engine-t9	0	54	1
+=		lve ni o	0	0	1	1	0	14	0	1		39	0	-1	0	0	-1	0	0
+c	乡乲乵	习乲乱	乡乲乴	乡乲乭	乡乲下	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	89665
+e	engine-t9	0	51	1
+=		lve ni me	0	0	1	1	0	14	0	1		39	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乵丯	乡乲乵丰	乡乲乵丶	乡乲乵丬	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve ni men	0	0	1	1	0	14	0	1		39	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乪	乡乲乩	乡乲乫	习买乃乨	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	90366
+e	engine-t9	0	50	1
+=		lve ni men a	0	0	1	1	0	14	0	1		39	0	-1	0	0	-1	0	0
+c	乡乲乨一	乡乲乨丅	乡乲乨七	乡乲乨世	乡乲乨丑	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	52	1
+=		lve ni men ai	0	0	1	1	0	14	0	1		39	0	-1	0	0	-1	0	0
+c	乡乲乨丅	乡乲乨丢	乡乲乨万	乡乲乨丈	乡乲乨丆	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+!menu	engine-t9	0	*
+L	Menu	乡乲乨丅	MINE	DELETE,BLOCK,PIN,WHY	EVERYWHERE
+W	USED	3	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5836463624		0	0
+e	engine-t9	6	0	1
+=	乡乲乨丅		0	0	0	1	0	0	0	0		40	0	-1	0	0	-1	0	0
+@at	1765003660000
+e	engine-t9	0	52	1
+=		h	0	0	1	1	0	15	0	1		41	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+@uptime	91237
+e	engine-t9	0	51	1
+=		ge	0	0	0	1	0	6	0	1		42	0	-1	0	0	-1	0	0
+c	丿	乀	之	举	乂	乁
+y	ge	he	g	h
+e	engine-t9	0	53	1
+=		he j	0	0	1	1	0	11	0	1		43	0	-1	0	0	-1	0	0
+c	之乘	乀世	乀乓	乀乑	丿世	丿	乀
+y	he	ge	g	h
+e	engine-t9	0	52	1
+=		ge ji	0	0	1	1	0	11	0	1		44	0	-1	0	0	-1	0	0
+c	乀乓	乀乑	丿乓	丿乑	之乓	丿	乀
+y	ge	he	g	h
+e	engine-t9	0	50	1
+=		ge jia	0	0	1	1	0	11	0	1		44	0	-1	0	0	-1	0	0
+c	丿乎	之乎	乀乎	乀乌	丿乌	丿	乀
+y	ge	he	g	h
+@uptime	91815
+e	engine-t9	0	57	1
+=		ge jia z	0	0	1	1	0	11	0	1		44	0	-1	0	0	-1	0	0
+c	乀乎仂	丿乎仂	之乎仂	乂乎仂	丿乎丑	丿	乀
+y	ge	he	g	h
+@uptime	92004
+e	engine-t9	0	52	1
+=		ge jia yi	0	0	1	1	0	11	0	1		44	0	-1	0	0	-1	0	0
+c	丿乎丑	之乎丑	乀乎丑	乀乌丑	丿乌丑	丿	乀
+y	ge	he	g	h
+e	engine-t9	0	53	1
+=		ge jia yi l	0	0	1	1	0	11	0	1		44	0	-1	0	0	-1	0	0
+c	丿乎丑世	丿乎丑乓	之乎丑世	之乎丑乓	乀乎丑世	丿	乀
+y	ge	he	g	h
+@uptime	92689
+e	engine-t9	0	56	1
+=		ge jia yi ju	0	0	1	1	0	11	0	1		44	0	-1	0	0	-1	0	0
+c	丿乎丑乗	之乎丑乗	乀乎丑乗	乀乌丑乗	丿乌丑乗	丿	乀
+y	ge	he	g	h
+e	engine-t9	5	0	1
+=		ge jia yi ju	1	1	0	1	0	11	7	1		44	0	-1	0	0	-1	0	0
+c	之	举	乂	乁
+y	ge	he	g	h
+e	engine-t9	4	0	1
+=		ge jia yi ju	0	0	1	1	0	11	0	1		44	0	-1	0	0	-1	0	0
+c	丿乎丑乗	之乎丑乗	乀乎丑乗	乀乌丑乗	丿乌丑乗	丿	乀
+y	ge	he	g	h
+e	engine-t9	6	2	1
+=	乀乎丑乗		0	0	0	1	1	1	0	1		45	0	-1	0	0	-1	0	0
+c	井
+@uptime	93536
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		46	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	93965
+e	engine-t9	0	50	1
+=		ma	0	0	1	1	0	15	0	1		47	0	-1	0	0	-1	0	0
+c	下	书	乬丄	乵丌	乧	乵	乭
+y	ma	na	o	m	n
+@uptime	94148
+e	engine-t9	6	0	1
+=	下		0	0	0	1	0	0	0	0		48	0	-1	0	0	-1	0	0
+e	engine-t9	0	50	1
+=		a	0	0	1	1	0	36	0	1		49	0	-1	0	0	-1	0	0
+c	一	七	😀	😁	世	丑	丅
+y	a	b	c
+@uptime	94758
+e	engine-t9	0	50	1
+=		ba	0	0	1	1	0	12	0	1		50	0	-1	0	0	-1	0	0
+c	世	丒	ＡＢ	专	一一	一	七
+y	ba	ca	a	b	c
+@uptime	95424
+e	engine-t9	0	53	1
+=		ba l	0	0	1	1	0	16	0	1		50	0	-1	0	0	-1	0	0
+c	世世	世乓	世乑	世丒	世乛	世	丒
+y	ba	ca	a	b	c
+e	engine-t9	0	52	1
+=		ba ji	0	0	1	1	0	16	0	1		50	0	-1	0	0	-1	0	0
+c	世乓	世乑	丒乓	世乎	ＡＢ乓	世	丒
+y	ba	ca	a	b	c
+@uptime	96262
+e	engine-t9	0	51	1
+=		ba jie	0	0	1	1	0	16	0	1		50	0	-1	0	0	-1	0	0
+c	世乖	丒乖	ＡＢ乖	专乖	一世乖	世	丒
+y	ba	ca	a	b	c
+@uptime	96643
+e	engine-t9	6	0	1
+=	世乖		0	0	0	1	0	0	0	0		51	0	-1	0	0	-1	0	0
+@uptime	97332
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		52	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	97405
+e	engine-t9	1	0	1
+=			0	0	0	1	0	0	0	0		53	0	-1	0	0	-1	0	0
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		54	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	97725
+e	engine-t9	0	52	1
+=		n g	0	0	1	1	0	15	0	1		55	0	-1	0	0	-1	0	0
+c	买乃	乵丿	乵义	乵乂	乵之	乵	乭
+y	ni	mi	o	m	n
+?words	LEARNED
+Q	乡乲乨丅	lve ni men ai	0	20428	0	1
+Q	乴世	nv le	0	20428	0	3
+Q	义丅丅乗	hao shang shang ju	0	20428	0	2
+e	engine-t9	6	3	1
+=	乵乂		0	0	0	1	1	3	0	1		56	0	-1	0	0	-1	0	0
+c	亁严	习亂乬乖	亪亞乞
+e	engine-t9	0	50	1
+=		a	0	0	1	1	0	36	0	1		57	0	-1	0	0	-1	0	0
+c	一	七	😀	😁	世	丑	丅
+y	a	b	c
+@uptime	97856
+e	engine-t9	0	52	1
+=		ai	0	0	1	1	0	19	0	1		58	0	-1	0	0	-1	0	0
+c	丅	丢	万	丈	丆	一	七
+y	ai	bi	ci	a	b	c
+@uptime	98661
+e	engine-t9	0	53	1
+=		ai l	0	0	1	1	0	14	0	1		58	0	-1	0	0	-1	0	0
+c	丅世	丅乓	丅乑	丅丒	丅乛	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	99298
+e	engine-t9	0	56	1
+=		ai ju	0	0	1	1	0	14	0	1		58	0	-1	0	0	-1	0	0
+c	丅乗	万乗	丈乗	丅习	丆乗	丅	一
+y	ai	bi	ci	a	b	c
+e	engine-t9	0	50	1
+=		ai ju a	0	0	1	1	0	14	0	1		58	0	-1	0	0	-1	0	0
+c	丅乗一	丅乗七	丅乗世	丅乗丑	丅乗丅	丅	一
+y	ai	bi	ci	a	b	c
+@uptime	99899
+e	engine-t9	0	52	1
+=		ai ju ai	0	0	1	1	0	14	0	1		58	0	-1	0	0	-1	0	0
+c	丅乗丅	丅乗万	丅乗丈	万乗丅	丈乗丅	丅	一
+y	ai	bi	ci	a	b	c
+e	engine-t9	0	50	1
+=		ai ju ai a	0	0	1	1	0	14	0	1		58	0	-1	0	0	-1	0	0
+c	丅乗丅一	丅乗丅七	丅乗丅世	丅乗丅丑	丅乗丅丅	丅	一
+y	ai	bi	ci	a	b	c
+e	engine-t9	0	54	1
+=		ai ju ai an	0	0	1	1	0	14	0	1		58	0	-1	0	0	-1	0	0
+c	丅乗丅下	丅乗一义	丅乗丅丌	丅乗丅丑	丅乗丅三	丅	一
+y	ai	bi	ci	a	b	c
+e	engine-t9	6	3	1
+=	丅乗丅丑		0	0	0	1	1	2	0	1		59	0	-1	0	0	-1	0	0
+c	丿乓亖	丑
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		60	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+@uptime	100249
+e	engine-t9	0	56	1
+=		lv	0	0	0	1	0	7	0	1		61	0	-1	0	0	-1	0	0
+c	习	乗	乡	乙	不	乢	乘
+y	ju	ku	lu	lv	j	k	l
+@uptime	100983
+e	engine-t9	0	51	1
+=		lve	0	0	1	1	0	9	0	1		62	0	-1	0	0	-1	0	0
+c	习	乡	乙	乗丯	乗丰	乗	不
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	53	1
+=		lve l	0	0	1	1	0	12	0	1		62	0	-1	0	0	-1	0	0
+c	乡九	习世	习乓	习乑	习丒	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	56	1
+=		lve ju	0	0	1	1	0	12	0	1		62	0	-1	0	0	-1	0	0
+c	习乗	乗丯乗	乗丰乗	乗丶乗	乡乗	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	101474
+e	engine-t9	1	0	1
+=		lve l	0	0	1	1	0	12	0	1		62	0	-1	0	0	-1	0	0
+c	乡九	习世	习乓	习乑	习丒	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	101547
+e	engine-t9	0	56	1
+=		lve ju	0	0	1	1	0	12	0	1		62	0	-1	0	0	-1	0	0
+c	习乗	乗丯乗	乗丰乗	乗丶乗	乡乗	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	51	1
+=		lve lve	0	0	1	1	0	12	0	1		62	0	-1	0	0	-1	0	0
+c	习习	乗丰习	乗丯习	乗丬习	习乡	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	102205
+e	engine-t9	7	1	1
+=			0	0	0	0	0	0	0	0		63	0	-1	0	0	-1	0	0
+@uptime	102563
+e	engine-t9	0	57	1
+=		y	0	0	1	1	0	45	0	1		64	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶	亳	亭
+y	w	x	y	z
+@uptime	103119
+e	engine-t9	0	52	1
+=		yi	0	0	1	1	0	28	0	1		65	0	-1	0	0	-1	0	0
+c	丑	𠜎	亰	人	亸	仇	仈
+y	yi	zi	xi	w	x	y	z
+e	engine-t9	0	50	1
+=		xia	0	0	1	1	0	25	0	1		66	0	-1	0	0	-1	0	0
+c	亸	亶	亳丄	丐	亹	丑	𠜎
+y	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	103794
+e	engine-t9	0	54	1
+=		xian	0	0	1	1	0	25	0	1		67	0	-1	0	0	-1	0	0
+c	亶	亵	亸	丑下	丐	丑	𠜎
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	52	1
+=		xiang	0	0	1	1	0	25	0	1		68	0	-1	0	0	-1	0	0
+c	亸	丐	亹	仅	丑丑	丑	亶
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	104140
+e	engine-t9	0	50	1
+=		xiang a	0	0	1	1	0	29	0	1		68	0	-1	0	0	-1	0	0
+c	亸一	亸七	亸世	亸丑	丐一	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	104994
+e	engine-t9	0	52	1
+=		xiang ai	0	0	1	1	0	29	0	1		68	0	-1	0	0	-1	0	0
+c	亸丅	丐丅	亹丅	仅丅	仄丅	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	50	1
+=		xiang ai a	0	0	1	1	0	29	0	1		68	0	-1	0	0	-1	0	0
+c	亸丅一	亸丅七	亸丅世	亸丅丑	亸丅丅	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	105719
+e	engine-t9	0	54	1
+=		xiang ai an	0	0	1	1	0	29	0	1		68	0	-1	0	0	-1	0	0
+c	亸丅下	丐丅下	亹丅下	亸丅丌	亸一义	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	52	1
+=		xiang ai ang	0	0	1	1	0	30	0	1		68	0	-1	0	0	-1	0	0
+c	亸丅丑	亸丅丐	丐丅丑	亹丅丑	亸业	仅丅丑	丑
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	106402
+e	engine-t9	5	0	1
+=		xiang ai ang	1	1	1	1	0	30	7	1		68	0	-1	0	0	-1	0	0
+c	亸	亶	𠜎	丐	亹	亰	仅
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	107069
+e	engine-t9	4	0	1
+=		xiang ai ang	0	0	1	1	0	30	0	1		68	0	-1	0	0	-1	0	0
+c	亸丅丑	亸丅丐	丐丅丑	亹丅丑	亸业	仅丅丑	丑
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	6	0	1
+=	亸丅丑		0	0	0	1	1	2	0	1		69	0	-1	0	0	-1	0	0
+c	丿乓亖	丑
+@uptime	107764
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		70	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+e	engine-t9	0	56	1
+=		lv	0	0	0	1	0	7	0	1		71	0	-1	0	0	-1	0	0
+c	习	乗	乡	乙	不	乢	乘
+y	ju	ku	lu	lv	j	k	l
+@uptime	108626
+e	engine-t9	0	51	1
+=		lve	0	0	1	1	0	9	0	1		72	0	-1	0	0	-1	0	0
+c	习	乡	乙	乗丯	乗丰	乗	不
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve o	0	0	1	1	0	12	0	1		72	0	-1	0	0	-1	0	0
+c	习乵	乘乵	乡乲	乡乵	习乴	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	52	1
+=		lve ni	0	0	1	1	0	13	0	1		72	0	-1	0	0	-1	0	0
+c	乡乲	习买乃	习乵义	习乵乂	习乵之	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve ni o	0	0	1	1	0	14	0	1		72	0	-1	0	0	-1	0	0
+c	乡乲乵	习乲乱	乡乲乴	乡乲乭	乡乲下	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	109041
+e	engine-t9	0	51	1
+=		lve ni me	0	0	1	1	0	14	0	1		72	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乵丯	乡乲乵丰	乡乲乵丶	乡乲乵丬	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	109407
+e	engine-t9	1	0	1
+=		lve ni o	0	0	1	1	0	14	0	1		72	0	-1	0	0	-1	0	0
+c	乡乲乵	习乲乱	乡乲乴	乡乲乭	乡乲下	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	109921
+e	engine-t9	0	51	1
+=		lve ni me	0	0	1	1	0	14	0	1		72	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乵丯	乡乲乵丰	乡乲乵丶	乡乲乵丬	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve ni men	0	0	1	1	0	14	0	1		72	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乪	乡乲乩	习买乃乨	乡乲乫	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	50	1
+=		lve ni men a	0	0	1	1	0	14	0	1		72	0	-1	0	0	-1	0	0
+c	乡乲乨一	乡乲乨丅	乡乲乨七	乡乲乨世	乡乲乨丑	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	110696
+e	engine-t9	0	52	1
+=		lve ni men ai	0	0	1	1	0	14	0	1		72	0	-1	0	0	-1	0	0
+c	乡乲乨丅	乡乲乨丢	乡乲乨万	乡乲乨丈	乡乲乨丆	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	7	1	1
+=			0	0	0	0	0	0	0	0		73	0	-1	0	0	-1	0	0
+@context	engine-t9	on	主丒乳	cs	-
+Q	0
+e	engine-t9	0	57	1
+=		y	0	0	1	1	0	45	0	1		74	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶	亳	亭
+y	w	x	y	z
+@uptime	111018
+e	engine-t9	0	52	1
+=		yi	0	0	1	1	0	28	0	1		75	0	-1	0	0	-1	0	0
+c	丑	𠜎	亰	人	亸	仇	仈
+y	yi	zi	xi	w	x	y	z
+e	engine-t9	0	50	1
+=		xia	0	0	1	1	0	26	0	1		76	0	-1	0	0	-1	0	0
+c	亸	亶	亳丄	丑一	丐	丑	𠜎
+y	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	54	1
+=		xian	0	0	1	1	0	26	0	1		77	0	-1	0	0	-1	0	0
+c	亶	亵	亸	丑下	丑丌	丑	𠜎
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	52	1
+=		xiang	0	0	1	1	0	25	0	1		78	0	-1	0	0	-1	0	0
+c	亸	丑丑	丐	亹	仅	丑	亶
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+?cand	engine-t9	0	4
+Q	亸		
+Q	丑丑		
+Q	丐		
+Q	亹		
+@uptime	111050
+e	engine-t9	6	5	1
+=		丑ang	0	0	1	1	0	16	0	1		79	0	-1	0	0	-1	0	0
+c	丑	丐	丏	上	与	下	丌
+y	ang	an	ao	bo	a	b	c
+e	engine-t9	6	0	1
+=	丑丑		0	0	0	1	1	3	0	1		80	0	-1	0	0	-1	0	0
+c	亞	丿乓亖	丑
+@uptime	111640
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		81	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+e	engine-t9	0	52	1
+=		o h	0	0	1	1	0	15	0	1		82	0	-1	0	0	-1	0	0
+c	乵义	乵丿	买乃	乵乂	乵之	乵	乭
+y	o	ni	mi	m	n
+@uptime	111931
+e	engine-t9	6	0	1
+=	乵义		0	0	0	1	1	2	0	1		83	0	-1	0	0	-1	0	0
+c	丅	什
+e	engine-t9	0	52	1
+=		h	0	0	1	1	0	15	0	1		84	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+@uptime	112750
+e	engine-t9	0	50	1
+=		ha	0	0	0	1	0	5	0	1		85	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+y	ga	ha	g	h
+e	engine-t9	0	54	1
+=		hao	0	0	0	1	0	5	0	1		86	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	1	0	1
+=		ha	0	0	0	1	0	5	0	1		87	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+y	ga	ha	g	h
+@uptime	112791
+e	engine-t9	0	54	1
+=		hao	0	0	0	1	0	5	0	1		88	0	-1	0	0	-1	0	0
+c	义	乇	与	么	乊
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	55	1
+=		hao s	0	0	1	1	0	10	0	1		88	0	-1	0	0	-1	0	0
+c	义亃	义于	义二	义丅	义亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	52	1
+=		hao sh	0	0	1	1	0	10	0	1		88	0	-1	0	0	-1	0	0
+c	义亃	义于	义二	义丅	义亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	113153
+e	engine-t9	0	50	1
+=		hao sha	0	0	1	1	0	10	0	1		88	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	乇亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	113480
+e	engine-t9	0	54	1
+=		hao shan	0	0	1	1	0	10	0	1		88	0	-1	0	0	-1	0	0
+c	义亃	义丅	义亅	义亄	乇亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	114305
+e	engine-t9	0	52	1
+=		hao shang	0	0	1	1	0	10	0	1		88	0	-1	0	0	-1	0	0
+c	义丅	义亃	义亅	乇丅	义亄	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	55	1
+=		hao shang s	0	0	1	1	0	10	0	1		88	0	-1	0	0	-1	0	0
+c	义丅亃	义丅于	义丅二	义丅丅	义丅亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	114630
+e	engine-t9	0	52	1
+=		hao shang sh	0	0	1	1	0	10	0	1		88	0	-1	0	0	-1	0	0
+c	义丅亃	义丅于	义丅二	义丅丅	义丅亟	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	50	1
+=		hao shang sha	0	0	1	1	0	10	0	1		88	0	-1	0	0	-1	0	0
+c	义丅亃	义丅丅	义亃亃	义丅亅	义亅亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	115496
+e	engine-t9	0	54	1
+=		hao shang shan	0	0	1	1	0	10	0	1		88	0	-1	0	0	-1	0	0
+c	义丅亃	义丅丅	义亃亃	义丅亅	义亅亃	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+@uptime	116032
+e	engine-t9	0	52	1
+=		hao shang shang	0	0	1	1	0	10	0	1		88	0	-1	0	0	-1	0	0
+c	义丅亃	义丅丅	义亃丅	义亃亃	义丅亅	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	53	1
+=		hao shang shang l	0	0	1	1	0	11	0	1		88	0	-1	0	0	-1	0	0
+c	义丅丅世	义丅丅乗	义丅丅乓	义丅丅乑	义丅丅丒	义	乇
+y	hao	gan	gao	han	ga	ha	g	h
+e	engine-t9	0	56	1
+=		hao shang shang ju	0	0	1	1	0	11	0	1		88	0	-1	0	0	-1	0	0
+c	义丅丅乗	义丅丅习	义亃丅乗	义丅亃乗	义亅丅乗	义亄丅乗	义
+y	hao	gan	gao	han	ga	ha	g	h
+!report	engine-t9	3	*
+L	Text	youmo learning report 1\nim engine-t9\ncode t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz 426742647426458\n1 义丅丅乗 USED 2\n2 义丅丅习 USED 1\n3 义亃丅乗 DICTIONARY 0\n4 义丅亃乗 DICTIONARY 0\n5 义亅丅乗 DICTIONARY 0\n6 义亄丅乗 DICTIONARY 0\n7 义 USED 3\n8 乇 DICTIONARY 0\n9 与 DICTIONARY 0\n10 么 DICTIONARY 0\n11 乊 DICTIONARY 0\n
+@uptime	116537
+e	engine-t9	6	0	1
+=	义丅丅乗		0	0	0	1	1	1	0	1		89	0	-1	0	0	-1	0	0
+c	井
+@uptime	117439
+e	engine-t9	6	1	1
+=			0	0	0	1	1	1	0	1		89	0	-1	0	0	-1	0	0
+c	井
+e	engine-t9	0	53	0
+=		l	0	0	1	1	0	28	0	1		90	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+@uptime	117908
+e	engine-t9	0	51	0
+=		le	0	0	0	1	0	4	0	1		91	0	-1	0	0	-1	0	0
+c	世	丒	乞	也
+y	le	ke	j	k	l
+e	engine-t9	0	53	0
+=		le l	0	0	1	1	0	9	0	1		91	0	-1	0	0	-1	0	0
+c	世世	世乓	世乑	世丒	世乛	世	丒
+y	le	ke	j	k	l
+@uptime	118306
+e	engine-t9	0	52	0
+=		le ji	0	0	1	1	0	9	0	1		91	0	-1	0	0	-1	0	0
+c	世乓	世乑	丒乓	世乎	丒乑	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	50	0
+=		le jia	0	0	1	1	0	9	0	1		91	0	-1	0	0	-1	0	0
+c	世乎	世乌	丒乎	世乓	世乑	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	54	0
+=		le jian	0	0	1	1	0	9	0	1		91	0	-1	0	0	-1	0	0
+c	世乓	世乑	丒乓	丒乑	世乔	世	丒
+y	le	ke	j	k	l
+@uptime	119173
+e	engine-t9	0	52	0
+=		le jian h	0	0	1	1	0	9	0	1		91	0	-1	0	0	-1	0	0
+c	世乓义	世乑义	世乓乂	世乑乂	世乓丿	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	53	0
+=		le jian h j	0	0	1	1	0	9	0	1		91	0	-1	0	0	-1	0	0
+c	世乑之乘	世乌乲九	丒乑之乘	世乓义世	世乓之乘	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	52	0
+=		le jian h ji	0	0	1	1	0	9	0	1		91	0	-1	0	0	-1	0	0
+c	世乓义乓	世乓义乑	世乑义乓	世乑义乑	世乕乓	世	丒
+y	le	ke	j	k	l
+@uptime	119989
+e	engine-t9	0	50	0
+=		le jian g jia	0	0	1	1	0	9	0	1		91	0	-1	0	0	-1	0	0
+c	世乓乀乎	世乓义乎	世乑乀乎	世乑义乎	世乓义乌	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	54	0
+=		le jian h jian	0	0	1	1	0	9	0	1		91	0	-1	0	0	-1	0	0
+c	世乓义乓	世乕乓	世乓义乑	世乑义乓	世乑义乑	世	丒
+y	le	ke	j	k	l
+@uptime	120775
+e	engine-t9	6	0	1
+=	世乓义乓		0	0	0	1	1	2	0	1		92	0	-1	0	0	-1	0	0
+c	乣丑	之乘
+?counts
+Q	0	3	1
+@uptime	121097
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		93	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	121617
+e	engine-t9	0	56	1
+=		nv	0	0	1	1	0	15	0	1		94	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乹	乵	乭
+y	nv	ou	mu	nu	o	m	n
+@uptime	122159
+e	engine-t9	0	57	1
+=		nv y	0	0	1	1	0	20	0	1		94	0	-1	0	0	-1	0	0
+c	乴丑	乴亸	乴仇	乴仈	乴亶	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	52	1
+=		nv yi	0	0	1	1	0	20	0	1		94	0	-1	0	0	-1	0	0
+c	乴丑	乸丑	乵交丑	乴𠜎	乵交今	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	122997
+e	engine-t9	0	54	1
+=		nv yi o	0	0	1	1	0	20	0	1		94	0	-1	0	0	-1	0	0
+c	乴丑乵	乴仇	乴亳乩	乴仈	乸丑乵	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	123197
+e	engine-t9	0	54	1
+=		nv zhon	0	0	1	1	0	20	0	1		94	0	-1	0	0	-1	0	0
+c	乴仇	乴仈	乴仆	乵交仇	乵交仈	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	123669
+e	engine-t9	0	52	1
+=		nv zhong	0	0	1	1	0	20	0	1		94	0	-1	0	0	-1	0	0
+c	乴仇	乴仈	乴仆	乵交仇	乵交仈	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	124211
+e	engine-t9	0	50	1
+=		nv zhong a	0	0	1	1	0	20	0	1		94	0	-1	0	0	-1	0	0
+c	乴仈一	乴仇一	乴仈七	乴仇七	乴仆一	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	125119
+e	engine-t9	0	52	1
+=		nv zhong ai	0	0	1	1	0	20	0	1		94	0	-1	0	0	-1	0	0
+c	乴仇丅	乴仈丅	乴仆丅	乵交仇丅	乵交仈丅	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	54	1
+=		nv zhong ai o	0	0	1	1	0	20	0	1		94	0	-1	0	0	-1	0	0
+c	乴仇丅乵	乴仈丅乵	乴仆丅乵	乵交仇丅乵	乵交仈丅乵	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	56	1
+=		nv zhong ai nv	0	0	1	1	0	20	0	1		94	0	-1	0	0	-1	0	0
+c	乴仇丅乴	乴仈丅乴	乴仇丅乸	乴仆丅乴	乴仈丅乸	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	11	0	1
+=		nv zhong ai nv	0	0	1	1	0	20	0	1		94	0	-1	0	0	-1	0	0
+c	乴仇丅乴	乴仈丅乴	乴仇丅乸	乴仆丅乴	乴仈丅乸	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	6	0	1
+=	乴仇丅乴		0	0	0	1	1	2	0	1		95	0	-1	0	0	-1	0	0
+c	乌乿丞丅	世
+e	engine-t9	6	1	1
+=	世		0	0	0	1	1	1	0	1		95	0	-1	0	0	-1	0	0
+c	乥
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		96	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+@uptime	125225
+e	engine-t9	0	51	1
+=		le	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	世	丒	乞	也
+y	le	ke	j	k	l
+@uptime	125837
+e	engine-t9	0	53	1
+=		le l	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世世	世乓	世乑	世丒	世乛	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	52	1
+=		le ji	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世乓	世乑	丒乓	世乎	丒乑	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	50	1
+=		le jia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世乎	世乌	丒乎	世乓	世乑	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	54	1
+=		le jian	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世乓	世乑	丒乓	丒乑	世乔	世	丒
+y	le	ke	j	k	l
+@uptime	126021
+e	engine-t9	0	52	1
+=		le jian h	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世乓义	世乓乂	世乑义	世乓丿	世乑乂	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	53	1
+=		le jian h j	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世乑之乘	世乌乲九	世乓义世	世乓之乘	世乓义乓	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	52	1
+=		le jian h ji	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世乓义乓	世乓义乑	世乑义乓	世乑义乑	世乓乀乓	世	丒
+y	le	ke	j	k	l
+@uptime	126057
+e	engine-t9	0	50	1
+=		le jian g jia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世乓乀乎	世乓义乎	世乑乀乎	世乓义乌	世乑义乎	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	54	1
+=		le jian h jian	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	世乓义乓	世乕乓	世乓义乑	世乑义乓	世乑义乑	丒乓义乓	世
+y	le	ke	j	k	l
+@uptime	126457
+e	engine-t9	6	3	1
+=	世乑义乓		0	0	0	1	1	2	0	1		1	0	-1	0	0	-1	0	0
+c	乣丑	之乘
+@at	1765003720000
+@uptime	126601
+e	engine-t9	0	54	0
+=		o	0	0	1	1	0	25	0	1		2	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	127278
+e	engine-t9	0	56	0
+=		nv	0	0	1	1	0	15	0	1		3	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乹	乵	乭
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	53	0
+=		nv l	0	0	1	1	0	21	0	1		3	0	-1	0	0	-1	0	0
+c	乴世	乴乓	乴乖	乴乑	乴丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	128021
+e	engine-t9	0	51	0
+=		nv le	0	0	1	1	0	20	0	1		3	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乵交世	乸世	乵交丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	6	0	1
+=	乴世		0	0	0	1	1	1	0	1		4	0	-1	0	0	-1	0	0
+c	乥
+@uptime	128815
+e	engine-t9	6	0	1
+=	乥		0	0	0	1	1	4	0	1		4	0	-1	0	0	-1	0	0
+c	亢	亥亰乄也	中乏业亮	乱丌
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		5	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+e	engine-t9	0	52	1
+=		ji	0	0	1	1	0	12	0	1		6	0	-1	0	0	-1	0	0
+c	乓	乑	乎	乌	乖	乔	乍
+y	ji	li	j	k	l
+@uptime	129283
+e	engine-t9	0	50	1
+=		jia	0	0	1	1	0	11	0	1		7	0	-1	0	0	-1	0	0
+c	乎	乌	乓	乑	乍	乏	乐
+y	jia	lia	ji	li	j	k	l
+@uptime	129717
+e	engine-t9	0	54	1
+=		jian	0	0	1	1	0	13	0	1		8	0	-1	0	0	-1	0	0
+c	乓	乑	乎乵	乔	乌乵	乎	乌
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+@uptime	130480
+e	engine-t9	0	54	1
+=		jian o	0	0	1	1	0	14	0	1		8	0	-1	0	0	-1	0	0
+c	乓乵	乑乵	乓乴	乓乭	乓下	乓	乎
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+@uptime	130816
+e	engine-t9	0	50	1
+=		jian ma	0	0	1	1	0	14	0	1		8	0	-1	0	0	-1	0	0
+c	乓下	乑下	乓书	乓乬丄	乓乵丌	乓	乎
+y	jian	jiao	lian	liao	jia	lia	ji	li	j	k	l
+@uptime	131478
+e	engine-t9	6	0	1
+=	乓下		0	0	0	1	0	0	0	0		9	0	-1	0	0	-1	0	0
+?words	ADDED
+@uptime	131973
+e	engine-t9	0	51	1
+=		d	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
+c	丯	丰	丶	丬	丫	临	丼
+y	e	d	f
+e	engine-t9	0	50	1
+=		da	0	0	0	1	0	4	0	1		11	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+y	da	fa	e	d	f
+e	engine-t9	0	54	1
+=		da o	0	0	1	1	0	9	0	1		12	0	-1	0	0	-1	0	0
+c	丘乵	两乵	严乵	丣乵	丘乴	丘	严
+y	da	dan	dao	fan	fa	e	d	f
+e	engine-t9	0	50	1
+=		da ma	0	0	1	1	0	9	0	1		12	0	-1	0	0	-1	0	0
+c	丘下	两下	严下	丣下	丘书	丘	严
+y	da	dan	dao	fan	fa	e	d	f
+@uptime	132875
+e	engine-t9	0	57	1
+=		da ma x	0	0	1	1	0	9	0	1		12	0	-1	0	0	-1	0	0
+c	丘乧亶	两乧亶	丘下丑	丘下亸	丘下仇	丘	严
+y	da	dan	dao	fan	fa	e	d	f
+@uptime	133697
+e	engine-t9	0	52	1
+=		da ma yi	0	0	1	1	0	9	0	1		12	0	-1	0	0	-1	0	0
+c	丘下丑	两下丑	严下丑	丣下丑	丘乬丄丑	丘	严
+y	da	dan	dao	fan	fa	e	d	f
+@uptime	134405
+e	engine-t9	0	50	1
+=		da ma xia	0	0	1	1	0	9	0	1		12	0	-1	0	0	-1	0	0
+c	丘乧亶	两乧亶	丘下亸	两下亸	丘下亶	丘	严
+y	da	dan	dao	fan	fa	e	d	f
+@uptime	134622
+e	engine-t9	0	54	1
+=		da ma xian	0	0	1	1	0	9	0	1		12	0	-1	0	0	-1	0	0
+c	丘乧亶	两乧亶	丘下亶	严乧亶	两下亶	丘	严
+y	da	dan	dao	fan	fa	e	d	f
+@uptime	135071
+e	engine-t9	0	52	1
+=		da ma xiang	0	0	1	1	0	9	0	1		12	0	-1	0	0	-1	0	0
+c	丘下亸	两下亸	严下亸	丣下亸	丘乬丄亸	丘	严
+y	da	dan	dao	fan	fa	e	d	f
+e	engine-t9	0	52	1
+=		da ma xiang h	0	0	1	1	0	9	0	1		12	0	-1	0	0	-1	0	0
+c	丘下亸义	两下亸义	丘下亸乂	丘下亸之	严下亸义	丘	严
+y	da	dan	dao	fan	fa	e	d	f
+@uptime	135755
+e	engine-t9	0	50	1
+=		da ma xiang ha	0	0	1	1	0	9	0	1		12	0	-1	0	0	-1	0	0
+c	丘下亸义	两下亸义	严下亸义	丘下丐义	丘下亹义	丘	严
+y	da	dan	dao	fan	fa	e	d	f
+e	engine-t9	0	54	1
+=		da ma xiang hao	0	0	1	1	0	9	0	1		12	0	-1	0	0	-1	0	0
+c	丘下亸义	两下亸义	严下亸义	丘下丐义	丘下亹义	丘	严
+y	da	dan	dao	fan	fa	e	d	f
+e	engine-t9	6	0	1
+=	丘下亸义		0	0	0	1	1	3	0	1		13	0	-1	0	0	-1	0	0
+c	丅丅乗	丅	什
+@uptime	136391
+e	engine-t9	0	57	1
+=		z	0	0	1	1	0	45	0	1		14	0	-1	0	0	-1	0	0
+c	什	丑	亸	仇	仈	亶	亳
+y	w	x	y	z
+@uptime	137171
+e	engine-t9	0	52	1
+=		yi	0	0	1	1	0	28	0	1		15	0	-1	0	0	-1	0	0
+c	丑	𠜎	亰	人	亸	仇	仈
+y	yi	zi	xi	w	x	y	z
+@uptime	137524
+e	engine-t9	0	50	1
+=		xia	0	0	1	1	0	25	0	1		16	0	-1	0	0	-1	0	0
+c	亸	亶	亳丄	丐	亹	丑	𠜎
+y	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	137898
+e	engine-t9	0	54	1
+=		xian	0	0	1	1	0	25	0	1		17	0	-1	0	0	-1	0	0
+c	亶	亵	亸	丑下	丐	丑	𠜎
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	52	1
+=		xiang	0	0	1	1	0	25	0	1		18	0	-1	0	0	-1	0	0
+c	亸	丑丑	丐	亹	仅	丑	亶
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	50	1
+=		xiang a	0	0	1	1	0	30	0	1		18	0	-1	0	0	-1	0	0
+c	亸一	亸七	亸世	亸丑	丐一	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	52	1
+=		xiang ai	0	0	1	1	0	30	0	1		18	0	-1	0	0	-1	0	0
+c	亸丅	丐丅	亹丅	仅丅	仄丅	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	138672
+e	engine-t9	0	50	1
+=		xiang ai a	0	0	1	1	0	30	0	1		18	0	-1	0	0	-1	0	0
+c	亸丅一	亸丅七	亸丅世	亸丅丑	亸丅丅	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	54	1
+=		xiang ai an	0	0	1	1	0	30	0	1		18	0	-1	0	0	-1	0	0
+c	亸丅下	亸丅丌	丐丅下	亹丅下	亸一义	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	138832
+e	engine-t9	0	52	1
+=		xiang ai ang	0	0	1	1	0	30	0	1		18	0	-1	0	0	-1	0	0
+c	亸丅丑	亸丅丐	丐丅丑	亹丅丑	亸业	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	139457
+e	engine-t9	6	0	1
+=	亸丅丑		0	0	0	1	1	2	0	1		19	0	-1	0	0	-1	0	0
+c	丿乓亖	丑
+@uptime	140017
+e	engine-t9	0	50	1
+=		a	0	0	1	1	0	36	0	1		20	0	-1	0	0	-1	0	0
+c	一	七	😀	😁	丑	世	丅
+y	a	b	c
+e	engine-t9	0	56	1
+=		bu	0	0	1	1	0	10	0	1		21	0	-1	0	0	-1	0	0
+c	丙	丗	一亦	一交	七亦	一	七
+y	bu	cu	a	b	c
+e	engine-t9	0	57	1
+=		bu x	0	0	1	1	0	13	0	1		21	0	-1	0	0	-1	0	0
+c	丗亰	丙丑	丙亸	丙仇	一交今	丙	一
+y	bu	cu	a	b	c
+e	engine-t9	0	50	1
+=		bu za	0	0	1	1	0	12	0	1		21	0	-1	0	0	-1	0	0
+c	丙什	丙丝	丙丛	丗什	丗丝	丙	一
+y	bu	cu	a	b	c
+@uptime	140430
+e	engine-t9	0	52	1
+=		bu zai	0	0	1	1	0	12	0	1		21	0	-1	0	0	-1	0	0
+c	丙什	丙丝	丙丛	丗什	丗丝	丙	一
+y	bu	cu	a	b	c
+@uptime	140762
+e	engine-t9	0	54	1
+=		bu zai o	0	0	1	1	0	12	0	1		21	0	-1	0	0	-1	0	0
+c	丙什乵	丙丝乵	丗什乵	丙仁乯	丙丛乵	丙	一
+y	bu	cu	a	b	c
+e	engine-t9	0	52	1
+=		bu zai n g	0	0	1	1	0	12	0	1		21	0	-1	0	0	-1	0	0
+c	丙什买乃	丙什乵义	丙丝买乃	丙什乵乂	丙丝乵义	丙	一
+y	bu	cu	a	b	c
+@uptime	141570
+e	engine-t9	5	0	1
+=		bu zai n g	1	1	0	1	0	12	7	1		21	0	-1	0	0	-1	0	0
+c	七	丗	丂	丁	丄
+y	bu	cu	a	b	c
+@uptime	141778
+e	engine-t9	6	2	1
+=	丙丝买乃		0	0	0	1	1	2	0	1		22	0	-1	0	0	-1	0	0
+c	亄乓亢	乣
+@uptime	142370
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		23	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乣	乸
+y	o	m	n
+@uptime	143269
+e	engine-t9	0	52	1
+=		n g	0	0	1	1	0	15	0	1		24	0	-1	0	0	-1	0	0
+c	买乃	乵丿	乵乂	乵义	乵之	乵	乭
+y	ni	mi	o	m	n
+!undo	engine-t9
+L	Unavailable
+e	engine-t9	6	0	1
+=	买乃		0	0	0	1	1	2	0	1		25	0	-1	0	0	-1	0	0
+c	亄乓亢	乣
+e	engine-t9	0	57	1
+=		y	0	0	1	1	0	45	0	1		26	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶	亳	亭
+y	w	x	y	z
+e	engine-t9	0	50	1
+=		za	0	0	0	1	0	6	0	1		27	0	-1	0	0	-1	0	0
+c	什	丝	丛	仁	仂	亿
+y	wa	ya	za	w	x	y	z
+@uptime	143509
+e	engine-t9	0	52	1
+=		zai	0	0	0	1	0	6	0	1		28	0	-1	0	0	-1	0	0
+c	什	丝	丛	仁	仂	亿
+y	zai	wai	wa	ya	za	w	x	y	z
+e	engine-t9	0	54	1
+=		zai o	0	0	1	1	0	11	0	1		28	0	-1	0	0	-1	0	0
+c	什乵	丝乵	仁乯	丛乵	什乴	什	丝
+y	zai	wai	wa	ya	za	w	x	y	z
+e	engine-t9	0	52	1
+=		zai n g	0	0	1	1	0	12	0	1		28	0	-1	0	0	-1	0	0
+c	什买乃	什乵义	丝买乃	什乵乂	丝乵义	什	丝
+y	zai	wai	wa	ya	za	w	x	y	z
+e	engine-t9	0	51	1
+=		zai o ge	0	0	1	1	0	12	0	1		28	0	-1	0	0	-1	0	0
+c	什乵丿	丝乵丿	什乵乀	丛乵丿	什乵之	什	丝
+y	zai	wai	wa	ya	za	w	x	y	z
+@uptime	143570
+e	engine-t9	0	55	1
+=		zai o he s	0	0	1	1	0	12	0	1		28	0	-1	0	0	-1	0	0
+c	什乵之亠	什乵丿亃	丝乵之亠	什乵丿于	仁乯之亠	什	丝
+y	zai	wai	wa	ya	za	w	x	y	z
+@uptime	144034
+e	engine-t9	0	53	1
+=		zai o ge q l	0	0	1	1	0	12	0	1		28	0	-1	0	0	-1	0	0
+c	什乵丿乼乚	丝乵丿乼乚	什乵乀乼乚	丛乵丿乼乚	丝乵乀乼乚	什	丝
+y	zai	wai	wa	ya	za	w	x	y	z
+e	engine-t9	0	52	1
+=		zai o ge q ji	0	0	1	1	0	12	0	1		28	0	-1	0	0	-1	0	0
+c	什乵丿乼乓	什乵丿乼乑	什乵丿乿乓	什乵丿乿乑	丝乵丿乼乓	什	丝
+y	zai	wai	wa	ya	za	w	x	y	z
+@uptime	144644
+e	engine-t9	0	50	1
+=		zai o ge q jia	0	0	1	1	0	12	0	1		28	0	-1	0	0	-1	0	0
+c	什乵丿乼乎	丝乵丿乼乎	什乵乀乼乎	什乵丿乿乎	丛乵丿乼乎	什	丝
+y	zai	wai	wa	ya	za	w	x	y	z
+e	engine-t9	0	54	1
+=		zai o ge q jian	0	0	1	1	0	12	0	1		28	0	-1	0	0	-1	0	0
+c	什乵丿乼乓	什乵丿乼乑	什乵丿乿乓	丝乵丿乼乓	什乵乀乼乓	什	丝
+y	zai	wai	wa	ya	za	w	x	y	z
+e	engine-t9	0	52	1
+=		zai o ge q jian h	0	0	1	1	0	12	0	1		28	0	-1	0	0	-1	0	0
+c	什乵丿乼乓义	什乵丿乿乓义	什乵丿乼乓乂	丝乵丿乼乓义	什乵乀乼乓义	什	丝
+y	zai	wai	wa	ya	za	w	x	y	z
+?counts
+Q	0	4	1
+@uptime	144678
+e	engine-t9	6	0	1
+=	什乵丿乼乓义		0	0	0	1	1	3	0	1		29	0	-1	0	0	-1	0	0
+c	丅丅乗	丅	什
+@uptime	145145
+e	engine-t9	18	0	1
+=			0	0	0	1	0	0	0	0		29	0	-1	0	0	-1	0	0
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		30	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+e	engine-t9	0	56	1
+=		nv	0	0	1	1	0	15	0	1		31	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乹	乵	乭
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	57	1
+=		nv y	0	0	1	1	0	20	0	1		31	0	-1	0	0	-1	0	0
+c	乴丑	乴亸	乴仇	乴仈	乴亶	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	52	1
+=		nv yi	0	0	1	1	0	20	0	1		31	0	-1	0	0	-1	0	0
+c	乴丑	乴𠜎	乸丑	乵交丑	乴亰	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	1	0	1
+=		nv y	0	0	1	1	0	20	0	1		31	0	-1	0	0	-1	0	0
+c	乴丑	乴亸	乴仇	乴仈	乴亶	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	145461
+e	engine-t9	0	52	1
+=		nv yi	0	0	1	1	0	20	0	1		31	0	-1	0	0	-1	0	0
+c	乴丑	乴𠜎	乸丑	乵交丑	乴亰	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	145611
+e	engine-t9	0	54	1
+=		nv yi o	0	0	1	1	0	20	0	1		31	0	-1	0	0	-1	0	0
+c	乴丑乵	乴仇	乴亳乩	乴仈	乴仆	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	54	1
+=		nv zhon	0	0	1	1	0	20	0	1		31	0	-1	0	0	-1	0	0
+c	乴仇	乴仈	乴仆	乵交仇	乵交仈	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	145969
+e	engine-t9	0	52	1
+=		nv zhong	0	0	1	1	0	20	0	1		31	0	-1	0	0	-1	0	0
+c	乴仇	乴仈	乴仆	乵交仇	乵交仈	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	146219
+e	engine-t9	0	50	1
+=		nv zhong a	0	0	1	1	0	20	0	1		31	0	-1	0	0	-1	0	0
+c	乴仇一	乴仈一	乴仇七	乴仈七	乴仆一	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	52	1
+=		nv zhong ai	0	0	1	1	0	20	0	1		31	0	-1	0	0	-1	0	0
+c	乴仇丅	乴仈丅	乴仆丅	乵交仇丅	乸仇丅	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	54	1
+=		nv zhong ai o	0	0	1	1	0	20	0	1		31	0	-1	0	0	-1	0	0
+c	乴仇丅乵	乴仈丅乵	乴仆丅乵	乴仇丅乴	乴仇丅乭	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	56	1
+=		nv zhong ai nv	0	0	1	1	0	20	0	1		31	0	-1	0	0	-1	0	0
+c	乴仇丅乴	乴仇丅乸	乴仈丅乴	乴仆丅乴	乴仇丅乷	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	146919
+e	engine-t9	6	0	1
+=	乴仇丅乴		0	0	0	1	1	1	0	1		32	0	-1	0	0	-1	0	0
+c	乌乿丞丅
+@uptime	147534
+e	engine-t9	0	57	1
+=		y	0	0	1	1	0	45	0	1		33	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶	亳	亭
+y	w	x	y	z
+e	engine-t9	0	52	1
+=		yi	0	0	1	1	0	28	0	1		34	0	-1	0	0	-1	0	0
+c	丑	𠜎	亰	人	亸	仇	仈
+y	yi	zi	xi	w	x	y	z
+e	engine-t9	0	57	1
+=		yi y	0	0	1	1	0	19	0	1		34	0	-1	0	0	-1	0	0
+c	丑丑	丑亸	丑仇	丑仈	丑亶	丑	𠜎
+y	yi	zi	xi	w	x	y	z
+e	engine-t9	0	54	1
+=		yi wo	0	0	1	1	0	19	0	1		34	0	-1	0	0	-1	0	0
+c	丑亭	丑京	丑七	𠜎亭	亰亭	丑	𠜎
+y	yi	zi	xi	w	x	y	z
+e	engine-t9	0	56	1
+=		xi you	0	0	1	1	0	18	0	1		35	0	-1	0	0	-1	0	0
+c	亱亽	丑亽	𠜎亽	亰亽	人亽	丑	𠜎
+y	xi	yi	zi	w	x	y	z
+@uptime	147803
+e	engine-t9	1	0	1
+=		yi wo	0	0	1	1	0	19	0	1		36	0	-1	0	0	-1	0	0
+c	丑亭	丑京	丑七	𠜎亭	亰亭	丑	𠜎
+y	yi	zi	xi	w	x	y	z
+@uptime	148672
+e	engine-t9	1	0	1
+=		yi y	0	0	1	1	0	19	0	1		36	0	-1	0	0	-1	0	0
+c	丑丑	丑亸	丑仇	丑仈	丑亶	丑	𠜎
+y	yi	zi	xi	w	x	y	z
+@uptime	149309
+e	engine-t9	1	0	1
+=		yi	0	0	1	1	0	28	0	1		36	0	-1	0	0	-1	0	0
+c	丑	𠜎	亰	人	亸	仇	仈
+y	yi	zi	xi	w	x	y	z
+@uptime	150003
+e	engine-t9	1	0	1
+=		y	0	0	1	1	0	45	0	1		37	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶	亳	亭
+y	w	x	y	z
+@uptime	150551
+e	engine-t9	1	0	1
+=			0	0	0	1	0	0	0	0		38	0	-1	0	0	-1	0	0
+@uptime	150791
+e	engine-t9	1	0	1
+=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
+e	engine-t9	1	0	1
+=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
+e	engine-t9	1	0	1
+=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
+@uptime	151460
+e	engine-t9	6	1	1
+=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		39	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+@uptime	151907
+e	engine-t9	0	50	1
+=		la	0	0	0	1	0	5	0	1		40	0	-1	0	0	-1	0	0
+c	乛	九	丏	乚	乜
+y	ka	la	j	k	l
+e	engine-t9	0	52	1
+=		lai	0	0	0	1	0	5	0	1		41	0	-1	0	0	-1	0	0
+c	乛	九	丏	乚	乜
+y	lai	kai	ka	la	j	k	l
+@uptime	152687
+e	engine-t9	0	54	1
+=		lai o	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乵	丏乵	九乵	乚乵	乛乴	乛	九
+y	lai	kai	ka	la	j	k	l
+e	engine-t9	0	51	1
+=		lai me	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乨	丏乨	九乨	乛乵丯	乚乨	乛	九
+y	lai	kai	ka	la	j	k	l
+e	engine-t9	0	54	1
+=		lai men	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乨	丏乨	九乨	乚乨	乛乪	乛	九
+y	lai	kai	ka	la	j	k	l
+e	engine-t9	0	51	1
+=		lai men d	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乨丯	乛乨丰	乛乨丶	丏乨丯	乛乨丬	乛	九
+y	lai	kai	ka	la	j	k	l
+@uptime	152932
+e	engine-t9	0	55	1
+=		lai men er	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乨丼	丏乨丼	九乨丼	乛乨丽	乚乨丼	乛	九
+y	lai	kai	ka	la	j	k	l
+@uptime	153604
+e	engine-t9	0	56	1
+=		lai men er t	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乨丼亦	丏乨丼亦	乛乨丼交	九乨丼亦	丏乨丼交	乛	九
+y	lai	kai	ka	la	j	k	l
+e	engine-t9	0	50	1
+=		lai men er ta	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乨丼亦	丏乨丼亦	九乨丼亦	乚乨丼亦	乛乨主亦	乛	九
+y	lai	kai	ka	la	j	k	l
+e	engine-t9	1	0	1
+=		lai men er t	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乨丼亦	丏乨丼亦	乛乨丼交	九乨丼亦	丏乨丼交	乛	九
+y	lai	kai	ka	la	j	k	l
+e	engine-t9	0	50	1
+=		lai men er ta	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乨丼亦	丏乨丼亦	九乨丼亦	乚乨丼亦	乛乨主亦	乛	九
+y	lai	kai	ka	la	j	k	l
+!menu	engine-t9	0	*
+L	Menu	乛乨丼亦	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+W	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5246363782		0	0
+@uptime	153744
+e	engine-t9	6	0	1
+=	乛乨丼亦		0	0	0	1	1	4	0	1		42	0	-1	0	0	-1	0	0
+c	仇乣产乁	亄	乫	丙亴亞
+e	engine-t9	6	1	1
+=	亄		0	0	0	1	1	3	0	1		42	0	-1	0	0	-1	0	0
+c	一乤	丣丽亂举	且
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		43	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+@uptime	154450
+e	engine-t9	0	56	1
+=		lv	0	0	0	1	0	7	0	1		44	0	-1	0	0	-1	0	0
+c	习	乗	乡	乙	不	乢	乘
+y	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	51	1
+=		lve	0	0	0	1	0	7	0	1		45	0	-1	0	0	-1	0	0
+c	习	乡	乙	不	乢	乗	乘
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve o	0	0	1	1	0	12	0	1		45	0	-1	0	0	-1	0	0
+c	习乵	乘乵	乡乲	乡乵	乙乵	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	155336
+e	engine-t9	0	52	1
+=		lve ni	0	0	1	1	0	13	0	1		45	0	-1	0	0	-1	0	0
+c	乡乲	习买乃	习乵义	乘乵义	习乵乂	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	155674
+e	engine-t9	0	54	1
+=		lve ni o	0	0	1	1	0	14	0	1		45	0	-1	0	0	-1	0	0
+c	乡乲乵	习乲乱	乡乲乴	乡乲乭	乡乲下	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	51	1
+=		lve ni me	0	0	1	1	0	14	0	1		45	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乵丯	乡乲乵丰	乡乲乵丶	乡乲乵丬	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	156404
+e	engine-t9	0	54	1
+=		lve ni men	0	0	1	1	0	14	0	1		45	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乪	乡乲乩	习买乃乨	习乵义乨	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	157243
+e	engine-t9	0	50	1
+=		lve ni men a	0	0	1	1	0	14	0	1		45	0	-1	0	0	-1	0	0
+c	乡乲乨一	乡乲乨丅	乡乲乨七	乡乲乨世	乡乲乨丑	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	157552
+e	engine-t9	0	52	1
+=		lve ni men ai	0	0	1	1	0	14	0	1		45	0	-1	0	0	-1	0	0
+c	乡乲乨丅	乡乲乨丢	乡乲乨万	乡乲乨丈	乡乲乨丆	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	14	0	1
+=		lve ni men ai	0	0	1	1	0	14	0	1		45	0	0	0	0	-1	0	0
+c	乡乲乨丅	乡乲乨丢	乡乲乨万	乡乲乨丈	乡乲乨丆	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	158348
+e	engine-t9	6	1	1
+=	乡乲乨丢		0	0	0	1	0	0	0	0		46	0	-1	0	0	-1	0	0
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		47	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+e	engine-t9	0	51	1
+=		le	0	0	0	1	0	4	0	1		48	0	-1	0	0	-1	0	0
+c	世	丒	乞	也
+y	le	ke	j	k	l
+e	engine-t9	0	53	1
+=		le l	0	0	1	1	0	9	0	1		48	0	-1	0	0	-1	0	0
+c	世世	世乓	世乑	世丒	世乛	世	丒
+y	le	ke	j	k	l
+@uptime	159093
+e	engine-t9	0	52	1
+=		le ji	0	0	1	1	0	9	0	1		48	0	-1	0	0	-1	0	0
+c	世乓	世乑	丒乓	世乎	丒乑	世	丒
+y	le	ke	j	k	l
+@uptime	159497
+e	engine-t9	0	50	1
+=		le jia	0	0	1	1	0	9	0	1		48	0	-1	0	0	-1	0	0
+c	世乎	世乌	丒乎	世乓	世乑	世	丒
+y	le	ke	j	k	l
+@uptime	159617
+e	engine-t9	0	54	1
+=		le jian	0	0	1	1	0	9	0	1		48	0	-1	0	0	-1	0	0
+c	世乓	世乑	丒乓	丒乑	世乔	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	52	1
+=		le jian h	0	0	1	1	0	9	0	1		48	0	-1	0	0	-1	0	0
+c	世乓义	世乓乂	世乑义	世乓丿	世乑乂	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	53	1
+=		le jian h j	0	0	1	1	0	9	0	1		48	0	-1	0	0	-1	0	0
+c	世乑之乘	世乌乲九	世乓义世	世乓之乘	世乓义乓	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	52	1
+=		le jian h ji	0	0	1	1	0	9	0	1		48	0	-1	0	0	-1	0	0
+c	世乓义乓	世乓义乑	世乑义乓	世乑义乑	世乓乀乓	世	丒
+y	le	ke	j	k	l
+@uptime	159740
+e	engine-t9	0	50	1
+=		le jian g jia	0	0	1	1	0	9	0	1		48	0	-1	0	0	-1	0	0
+c	世乓乀乎	世乓义乎	世乑乀乎	世乓义乌	世乑义乎	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	54	1
+=		le jian h jian	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
+c	世乓义乓	世乕乓	世乑义乓	世乓义乑	世乑义乑	丒乓义乓	世
+y	le	ke	j	k	l
+e	engine-t9	5	0	1
+=		le jian h jian	1	1	0	1	0	10	7	1		48	0	-1	0	0	-1	0	0
+c	丒	乞	也
+y	le	ke	j	k	l
+@uptime	160175
+e	engine-t9	6	0	1
+=	世乓义乓		0	0	0	1	1	2	0	1		49	0	-1	0	0	-1	0	0
+c	乣丑	之乘
+@uptime	161042
+e	engine-t9	18	0	1
+=			0	0	0	1	0	0	0	0		49	0	-1	0	0	-1	0	0
+e	engine-t9	0	53	0
+=		l	0	0	1	1	0	28	0	1		50	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+@uptime	161479
+e	engine-t9	0	51	0
+=		le	0	0	0	1	0	4	0	1		51	0	-1	0	0	-1	0	0
+c	世	丒	乞	也
+y	le	ke	j	k	l
+@uptime	161676
+e	engine-t9	1	0	1
+=		l	0	0	1	1	0	28	0	1		52	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+@uptime	161863
+e	engine-t9	0	51	0
+=		le	0	0	0	1	0	4	0	1		53	0	-1	0	0	-1	0	0
+c	世	丒	乞	也
+y	le	ke	j	k	l
+@uptime	162310
+e	engine-t9	0	53	0
+=		le l	0	0	1	1	0	9	0	1		53	0	-1	0	0	-1	0	0
+c	世世	世乓	世乑	世丒	世乛	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	52	0
+=		le ji	0	0	1	1	0	9	0	1		53	0	-1	0	0	-1	0	0
+c	世乓	世乑	丒乓	世乎	丒乑	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	50	0
+=		le jia	0	0	1	1	0	9	0	1		53	0	-1	0	0	-1	0	0
+c	世乎	世乌	丒乎	世乓	世乑	世	丒
+y	le	ke	j	k	l
+@uptime	162816
+e	engine-t9	0	54	0
+=		le jian	0	0	1	1	0	9	0	1		53	0	-1	0	0	-1	0	0
+c	世乓	世乑	丒乓	丒乑	世乔	世	丒
+y	le	ke	j	k	l
+@uptime	163130
+e	engine-t9	0	52	0
+=		le jian h	0	0	1	1	0	9	0	1		53	0	-1	0	0	-1	0	0
+c	世乓义	世乓乂	世乑义	世乓丿	世乓之	世	丒
+y	le	ke	j	k	l
+@uptime	163944
+e	engine-t9	0	53	0
+=		le jian h j	0	0	1	1	0	9	0	1		53	0	-1	0	0	-1	0	0
+c	世乑之乘	世乓义乓	世乌乲九	世乓义世	世乓之乘	世	丒
+y	le	ke	j	k	l
+e	engine-t9	0	52	0
+=		le jian h ji	0	0	1	1	0	9	0	1		53	0	-1	0	0	-1	0	0
+c	世乓义乓	世乓义乑	世乑义乓	世乑义乑	世乓乀乓	世	丒
+y	le	ke	j	k	l
+@uptime	164118
+e	engine-t9	0	50	0
+=		le jian g jia	0	0	1	1	0	10	0	1		53	0	-1	0	0	-1	0	0
+c	世乓乀乎	世乓义乓	世乓义乎	世乑乀乎	世乓义乌	世	丒
+y	le	ke	j	k	l
+@uptime	164161
+e	engine-t9	0	54	0
+=		le jian h jian	0	0	1	1	0	10	0	1		53	0	-1	0	0	-1	0	0
+c	世乓义乓	世乕乓	世乑义乓	世乓义乑	丒乓义乓	世乑义乑	世
+y	le	ke	j	k	l
+!page	pin	engine-t9	0	*
+L	Unavailable
+@uptime	164812
+e	engine-t9	6	0	1
+=	世乓义乓		0	0	0	1	1	2	0	1		54	0	-1	0	0	-1	0	0
+c	乣丑	之乘
+!overview
+L	Overview	7	0	1	1	0	1	0
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		55	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	165484
+e	engine-t9	0	56	1
+=		nv	0	0	1	1	0	15	0	1		56	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乹	乵	乭
+y	nv	ou	mu	nu	o	m	n
+@uptime	166173
+e	engine-t9	0	53	1
+=		nv l	0	0	1	1	0	21	0	1		56	0	-1	0	0	-1	0	0
+c	乴世	乴乓	乴乖	乴乑	乴丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	51	1
+=		nv le	0	0	1	1	0	20	0	1		56	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乵交世	乸世	乵交丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	14	1	1
+=		nv le	0	0	1	1	0	20	0	1		56	0	1	0	0	-1	0	0
+c	乴世	乴丒	乵交世	乸世	乵交丒	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	166790
+e	engine-t9	0	51	1
+=		o 38 le	0	0	1	1	0	12	0	1		57	0	3	0	0	-1	0	0
+c	乵38世	乵38丒	乭38世	乭38丒	乵3亦世	乵	乭
+y	o	me	ne	m	n
+@uptime	166856
+e	engine-t9	0	55	1
+=		o er t le	0	0	1	1	0	12	0	1		57	0	4	0	0	-1	0	0
+c	乵丼亦世	乵丼亦丒	乵主亦世	乵丸亦世	乵主亦丒	乵	乭
+y	o	me	ne	m	n
+@uptime	167769
+e	engine-t9	0	52	1
+=		o er 48 le	0	0	1	1	0	12	0	1		57	0	6	0	0	-1	0	0
+c	乵丼48世	乵丼48丒	乵丽48世	乵丸48世	乵主48世	乵	乭
+y	o	me	ne	m	n
+@uptime	168664
+e	engine-t9	0	51	1
+=		o er ge t le	0	0	1	1	0	12	0	1		57	0	7	0	0	-1	0	0
+c	乵丼乀亦世	乵丼丿亦世	乵丼乀亦丒	乵丼丿亦丒	乵丼之亦世	乵	乭
+y	o	me	ne	m	n
+@uptime	168714
+e	engine-t9	0	55	1
+=		o er ge qu le	0	0	1	1	0	12	0	1		57	0	9	0	0	-1	0	0
+c	乵丼丿乼世	乵丼丿乼丒	乵主丿乼世	乵丸丿乼世	乵丼乀乼世	乵	乭
+y	o	me	ne	m	n
+@uptime	169038
+e	engine-t9	0	56	1
+=		o er ge qu t le	0	0	1	1	0	12	0	1		57	0	10	0	0	-1	0	0
+c	乵丼丿乼亦世	乵丼丿乼亦丒	乵主丿乼亦世	乵丸丿乼亦世	乵丼乀乼亦世	乵	乭
+y	o	me	ne	m	n
+?cand	engine-t9	0	7
+Q	乵丼丿乼亦世		
+Q	乵丼丿乼亦丒		
+Q	乵主丿乼亦世		
+Q	乵丸丿乼亦世		
+Q	乵丼乀乼亦世		
+Q	乵		
+Q	乭		
+@uptime	169749
+e	engine-t9	2	0	1
+=	oergequtle		0	0	0	1	0	0	0	0		58	0	-1	0	0	-1	0	0
+e	engine-t9	18	0	1
+=			0	0	0	0	0	0	0	0		58	0	-1	0	0	-1	0	0
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		59	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	170432
+e	engine-t9	0	52	1
+=		n g	0	0	1	1	0	15	0	1		60	0	-1	0	0	-1	0	0
+c	买乃	乵丿	乵乂	乵义	乵之	乵	乭
+y	ni	mi	o	m	n
+e	engine-t9	6	0	1
+=	买乃		0	0	0	1	1	2	0	1		61	0	-1	0	0	-1	0	0
+c	亄乓亢	乣
+e	engine-t9	6	2	1
+=			0	0	0	1	1	2	0	1		61	0	-1	0	0	-1	0	0
+c	亄乓亢	乣
+e	engine-t9	0	57	0
+=		y	0	0	1	1	0	45	0	1		62	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶	亳	亭
+y	w	x	y	z
+@uptime	170968
+e	engine-t9	0	52	0
+=		yi	0	0	1	1	0	28	0	1		63	0	-1	0	0	-1	0	0
+c	丑	𠜎	亰	人	亸	仇	仈
+y	yi	zi	xi	w	x	y	z
+e	engine-t9	0	50	0
+=		xia	0	0	1	1	0	25	0	1		64	0	-1	0	0	-1	0	0
+c	亸	亶	亳丄	丐	亹	丑	𠜎
+y	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	54	0
+=		xian	0	0	1	1	0	25	0	1		65	0	-1	0	0	-1	0	0
+c	亶	亵	亸	丑下	丐	丑	𠜎
+y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	171576
+e	engine-t9	0	52	0
+=		xiang	0	0	1	1	0	25	0	1		66	0	-1	0	0	-1	0	0
+c	亸	丑丑	丐	亹	仅	丑	亶
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	50	0
+=		xiang a	0	0	1	1	0	30	0	1		66	0	-1	0	0	-1	0	0
+c	亸一	亸七	亸世	亸丑	丐一	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	52	0
+=		xiang ai	0	0	1	1	0	30	0	1		66	0	-1	0	0	-1	0	0
+c	亸丅	丐丅	亹丅	仅丅	仄丅	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	1	0	1
+=		xiang a	0	0	1	1	0	30	0	1		66	0	-1	0	0	-1	0	0
+c	亸一	亸七	亸世	亸丑	丐一	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	172472
+e	engine-t9	0	52	0
+=		xiang ai	0	0	1	1	0	30	0	1		66	0	-1	0	0	-1	0	0
+c	亸丅	丐丅	亹丅	仅丅	仄丅	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	173283
+e	engine-t9	0	50	0
+=		xiang ai a	0	0	1	1	0	30	0	1		66	0	-1	0	0	-1	0	0
+c	亸丅一	亸丅丑	亸丅七	亸丅世	亸丅丅	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+@uptime	173635
+e	engine-t9	0	54	0
+=		xiang ai an	0	0	1	1	0	30	0	1		66	0	-1	0	0	-1	0	0
+c	亸丅下	亸丅丑	亸丅丌	丐丅下	亹丅下	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	0	52	0
+=		xiang ai ang	0	0	1	1	0	30	0	1		66	0	-1	0	0	-1	0	0
+c	亸丅丑	亸丅丐	丐丅丑	亹丅丑	亸业	丑	亸
+y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
+e	engine-t9	3	0	1
+=			0	0	0	1	0	0	0	0		67	0	-1	0	0	-1	0	0
+e	engine-t9	0	50	1
+=		a	0	0	1	1	0	36	0	1		68	0	-1	0	0	-1	0	0
+c	一	七	😀	😁	世	丑	丅
+y	a	b	c
+e	engine-t9	0	54	1
+=		an	0	0	1	1	0	16	0	1		69	0	-1	0	0	-1	0	0
+c	下	丑	丌	三	一乯	一	七
+y	an	ao	bo	a	b	c
+e	engine-t9	5	0	1
+=		an	1	1	1	1	0	16	7	1		69	0	-1	0	0	-1	0	0
+c	上	丐	不	丏	丂	丁	与
+y	an	ao	bo	a	b	c
+@uptime	174342
+e	engine-t9	4	0	1
+=		an	0	0	1	1	0	16	0	1		69	0	-1	0	0	-1	0	0
+c	下	丑	丌	三	一乯	一	七
+y	an	ao	bo	a	b	c
+@uptime	175083
+e	engine-t9	6	4	1
+=	一乯		0	0	0	1	1	1	0	1		70	0	-1	0	0	-1	0	0
+c	丂
+@uptime	175123
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		71	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	175531
+e	engine-t9	0	56	1
+=		nv	0	0	1	1	0	16	0	1		72	0	-1	0	0	-1	0	0
+c	乴	乸	乷	乵交	乵亦	乵	乭
+y	nv	ou	mu	nu	o	m	n
+@uptime	176227
+e	engine-t9	0	57	1
+=		nv y	0	0	1	1	0	20	0	1		72	0	-1	0	0	-1	0	0
+c	乴丑	乴亸	乴仇	乴仈	乴亶	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	52	1
+=		nv yi	0	0	1	1	0	20	0	1		72	0	-1	0	0	-1	0	0
+c	乴丑	乸丑	乵交丑	乴𠜎	乵交今	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	54	1
+=		nv yi o	0	0	1	1	0	20	0	1		72	0	-1	0	0	-1	0	0
+c	乴丑乵	乴仇	乴亳乩	乴仈	乵交今乵	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	54	1
+=		nv zhon	0	0	1	1	0	20	0	1		72	0	-1	0	0	-1	0	0
+c	乴仇	乴仈	乴仆	乵交仇	乵交仈	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	52	1
+=		nv zhong	0	0	1	1	0	20	0	1		72	0	-1	0	0	-1	0	0
+c	乴仇	乴仈	乴仆	乵交仇	乵交仈	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	177034
+e	engine-t9	0	50	1
+=		nv zhong a	0	0	1	1	0	20	0	1		72	0	-1	0	0	-1	0	0
+c	乴仇一	乴仈一	乴仇七	乴仈七	乴仇世	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	52	1
+=		nv zhong ai	0	0	1	1	0	20	0	1		72	0	-1	0	0	-1	0	0
+c	乴仇丅	乴仈丅	乴仆丅	乵交仇丅	乸仇丅	乴	乵
+y	nv	ou	mu	nu	o	m	n
+@uptime	177212
+e	engine-t9	0	54	1
+=		nv zhong ai o	0	0	1	1	0	20	0	1		72	0	-1	0	0	-1	0	0
+c	乴仇丅乵	乴仇丅乴	乴仈丅乵	乴仆丅乵	乵交仇丅乵	乴	乵
+y	nv	ou	mu	nu	o	m	n
+e	engine-t9	0	56	1
+=		nv zhong ai nv	0	0	1	1	0	20	0	1		72	0	-1	0	0	-1	0	0
+c	乴仇丅乴	乴仇丅乸	乴仈丅乴	乴仇丅乷	乴仇丅乵交	乴	乵
+y	nv	ou	mu	nu	o	m	n
+?words	BLOCKED
+Q	丘	bu	0	-2147483648	-2147483648	0
+@uptime	177496
+e	engine-t9	0	32	1
+=	乴仇丅乴		0	0	0	1	1	1	0	1		73	0	-1	0	1	-1	0	0
+c	乌乿丞丅
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		74	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+e	engine-t9	0	56	1
+=		lv	0	0	0	1	0	7	0	1		75	0	-1	0	0	-1	0	0
+c	习	乗	乡	乙	不	乢	乘
+y	ju	ku	lu	lv	j	k	l
+@uptime	178196
+e	engine-t9	0	51	1
+=		lve	0	0	0	1	0	7	0	1		76	0	-1	0	0	-1	0	0
+c	习	乡	乙	不	乢	乗	乘
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve o	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	习乵	乘乵	乡乲	乡乵	乙乵	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	178676
+e	engine-t9	0	52	1
+=		lve ni	0	0	1	1	0	13	0	1		76	0	-1	0	0	-1	0	0
+c	乡乲	习买乃	习乵义	乘乵义	习乵乂	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve ni o	0	0	1	1	0	14	0	1		76	0	-1	0	0	-1	0	0
+c	乡乲乵	习乲乱	乡乲乴	乡乲乭	乡乲下	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	178907
+e	engine-t9	0	51	1
+=		lve ni me	0	0	1	1	0	14	0	1		76	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乵丯	乡乲乵丰	乡乲乵丶	乡乲乵丬	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	179759
+e	engine-t9	0	54	1
+=		lve ni men	0	0	1	1	0	14	0	1		76	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乪	乡乲乩	习买乃乨	习乵义乨	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	179839
+e	engine-t9	0	50	1
+=		lve ni men a	0	0	1	1	0	15	0	1		76	0	-1	0	0	-1	0	0
+c	乡乲乨一	乡乲乨丅	乡乲乨丢	乡乲乨七	乡乲乨世	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	180574
+e	engine-t9	0	52	1
+=		lve ni men ai	0	0	1	1	0	14	0	1		76	0	-1	0	0	-1	0	0
+c	乡乲乨丅	乡乲乨丢	乡乲乨万	乡乲乨丈	乡乲乨丆	习	乗
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	181102
+e	engine-t9	6	0	1
+=	乡乲乨丅		0	0	0	1	0	0	0	0		77	0	-1	0	0	-1	0	0
+e	engine-t9	6	0	1
+=			0	0	0	0	0	0	0	0		77	0	-1	0	0	-1	0	0
+@uptime	181197
+e	engine-t9	0	52	1
+=		h	0	0	1	1	0	15	0	1		78	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+@uptime	181503
+e	engine-t9	0	51	1
+=		ge	0	0	0	1	0	6	0	1		79	0	-1	0	0	-1	0	0
+c	丿	乀	之	举	乂	乁
+y	ge	he	g	h
+@uptime	182348
+e	engine-t9	6	0	1
+=	丿		0	0	0	1	0	0	0	0		80	0	-1	0	0	-1	0	0
+!unpin	engine-t9	4	*
+L	Unavailable
+@uptime	182757
+e	engine-t9	0	52	1
+=		h	0	0	1	1	0	15	0	1		81	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+@uptime	183286
+e	engine-t9	0	51	1
+=		ge	0	0	0	1	0	6	0	1		82	0	-1	0	0	-1	0	0
+c	丿	乀	之	举	乂	乁
+y	ge	he	g	h
+@uptime	183762
+e	engine-t9	5	0	1
+=		ge	0	0	0	1	0	6	0	1		82	0	-1	0	0	-1	0	0
+c	丿	乀	之	举	乂	乁
+y	ge	he	g	h
+@uptime	184544
+e	engine-t9	6	3	1
+=	举		0	0	0	1	0	0	0	0		83	0	-1	0	0	-1	0	0
+@uptime	185315
+e	engine-t9	6	1	1
+=			0	0	0	0	0	0	0	0		83	0	-1	0	0	-1	0	0
+e	engine-t9	0	57	1
+=		y	0	0	1	1	0	45	0	1		84	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶	亳	亭
+y	w	x	y	z
+@uptime	185833
+e	engine-t9	0	52	1
+=		yi	0	0	1	1	0	28	0	1		85	0	-1	0	0	-1	0	0
+c	丑	𠜎	亰	人	亸	仇	仈
+y	yi	zi	xi	w	x	y	z
+!nopredict	engine-t9	1	*
+L	Unavailable
+@uptime	186283
+e	engine-t9	6	0	1
+=	丑		0	0	0	1	1	2	0	1		86	0	-1	0	0	-1	0	0
+c	丿乓亖	丑
+@uptime	186993
+e	engine-t9	6	2	1
+=			0	0	0	1	1	2	0	1		86	0	-1	0	0	-1	0	0
+c	丿乓亖	丑
+@uptime	187214
+e	engine-t9	0	54	1
+=		o	0	0	1	1	0	25	0	1		87	0	-1	0	0	-1	0	0
+c	乵	乴	乭	下	乨	乸	乷
+y	o	m	n
+@uptime	188026
+e	engine-t9	0	52	1
+=		o h	0	0	1	1	0	15	0	1		88	0	-1	0	0	-1	0	0
+c	乵义	买乃	乵丿	乵乂	乵之	乵	乭
+y	o	ni	mi	m	n
+@uptime	188358
+e	engine-t9	6	0	1
+=	乵义		0	0	0	1	1	1	0	1		89	0	-1	0	0	-1	0	0
+c	什
+@uptime	188549
+e	engine-t9	6	1	1
+=			0	0	0	1	1	1	0	1		89	0	-1	0	0	-1	0	0
+c	什
+e	engine-t9	0	52	1
+=		h	0	0	1	1	0	15	0	1		90	0	-1	0	0	-1	0	0
+c	义	乂	之	丿	乀	乇	乄
+y	g	h
+@uptime	189387
+e	engine-t9	0	51	1
+=		ge	0	0	0	1	0	6	0	1		91	0	-1	0	0	-1	0	0
+c	丿	乀	举	之	乂	乁
+y	ge	he	g	h
+@uptime	189473
+e	engine-t9	0	57	1
+=		ge y	0	0	1	1	0	12	0	1		91	0	-1	0	0	-1	0	0
+c	乀丑	乀亸	乀仇	丿丑	丿亸	丿	乀
+y	ge	he	g	h
+@uptime	190386
+e	engine-t9	0	54	1
+=		ge wo	0	0	1	1	0	11	0	1		91	0	-1	0	0	-1	0	0
+c	乀亭	丿亭	之亭	乀京	丿京	丿	乀
+y	ge	he	g	h
+@uptime	190517
+e	engine-t9	0	52	1
+=		ge wo h	0	0	1	1	0	11	0	1		91	0	-1	0	0	-1	0	0
+c	乀亭义	乀亭乂	乀亭之	乀亭丿	乀亭乀	丿	乀
+y	ge	he	g	h
+e	engine-t9	0	51	1
+=		ge wo ge	0	0	1	1	0	11	0	1		91	0	-1	0	0	-1	0	0
+c	乀亭丿	乀亭乀	乀亭之	丿亭丿	丿亭乀	丿	乀
+y	ge	he	g	h
+e	engine-t9	0	57	1
+=		ge wo ge y	0	0	1	1	0	11	0	1		91	0	-1	0	0	-1	0	0
+c	乀亭乀丑	乀亭乀亸	乀亭乀仇	乀亭乀仈	乀亭丿丑	丿	乀
+y	ge	he	g	h
+e	engine-t9	0	52	1
+=		ge wo ge yi	0	0	1	1	0	11	0	1		91	0	-1	0	0	-1	0	0
+c	乀亭乀丑	乀亭丿丑	丿亭乀丑	乀亭举丑	丿亭丿丑	丿	乀
+y	ge	he	g	h
+@uptime	190615
+e	engine-t9	1	0	1
+=		ge wo ge y	0	0	1	1	0	11	0	1		91	0	-1	0	0	-1	0	0
+c	乀亭乀丑	乀亭乀亸	乀亭乀仇	乀亭乀仈	乀亭丿丑	丿	乀
+y	ge	he	g	h
+@uptime	191312
+e	engine-t9	0	52	1
+=		ge wo ge yi	0	0	1	1	0	11	0	1		91	0	-1	0	0	-1	0	0
+c	乀亭乀丑	乀亭丿丑	丿亭乀丑	乀亭举丑	丿亭丿丑	丿	乀
+y	ge	he	g	h
+e	engine-t9	6	0	1
+=	乀亭乀丑		0	0	0	1	1	2	0	1		92	0	-1	0	0	-1	0	0
+c	丿乓亖	丑
+@at	1765007320000
+@uptime	192050
+e	engine-t9	0	53	1
+=		l	0	0	1	1	0	28	0	1		93	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛	乗	习
+y	j	k	l
+e	engine-t9	0	56	1
+=		lv	0	0	0	1	0	7	0	1		94	0	-1	0	0	-1	0	0
+c	习	乗	乡	乙	不	乢	乘
+y	ju	ku	lu	lv	j	k	l
+@uptime	192510
+e	engine-t9	0	51	1
+=		lve	0	0	1	1	0	9	0	1		95	0	-1	0	0	-1	0	0
+c	习	乡	乙	乗丯	乗丰	乗	不
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	54	1
+=		lve o	0	0	1	1	0	12	0	1		95	0	-1	0	0	-1	0	0
+c	习乵	乘乵	乡乲	乡乵	习乴	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	192570
+e	engine-t9	0	52	1
+=		lve ni	0	0	1	1	0	13	0	1		95	0	-1	0	0	-1	0	0
+c	乡乲	习买乃	习乵义	乘乵义	习乵乂	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	192718
+e	engine-t9	0	54	1
+=		lve ni o	0	0	1	1	0	14	0	1		95	0	-1	0	0	-1	0	0
+c	乡乲乵	习乲乱	乡乲乴	乡乲乭	乡乲下	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	193473
+e	engine-t9	0	51	1
+=		lve ni me	0	0	1	1	0	14	0	1		95	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乵丯	乡乲乵丰	乡乲乵丶	乡乲乵丬	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	194114
+e	engine-t9	0	54	1
+=		lve ni men	0	0	1	1	0	14	0	1		95	0	-1	0	0	-1	0	0
+c	乡乲乨	乡乲乪	乡乲乩	习买乃乨	习乵义乨	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	50	1
+=		lve ni men a	0	0	1	1	0	15	0	1		95	0	-1	0	0	-1	0	0
+c	乡乲乨一	乡乲乨丅	乡乲乨丢	乡乲乨七	乡乲乨世	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+e	engine-t9	0	52	1
+=		lve ni men ai	0	0	1	1	0	14	0	1		95	0	-1	0	0	-1	0	0
+c	乡乲乨丅	乡乲乨丢	乡乲乨万	乡乲乨丈	乡乲乨丆	乗	习
+y	lve	jue	ju	ku	lu	lv	j	k	l
+@uptime	194480
+e	engine-t9	6	0	1
+=	乡乲乨丅		0	0	0	1	0	0	0	0		96	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		1	0	-1	0	0	-1	0	0
+c	丅	万	丈	乓	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ ㄞ	0	0	1	1	0	9	0	1		2	0	-1	0	0	-1	0	0
+c	丅丅	丈丅	丅万	丅丈	万丅	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄞ ㄐㄩ	0	0	1	1	0	9	0	1		2	0	-1	0	0	-1	0	0
+c	丅乗	万乗	丈乗	丆乗	丅乙	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984144	1
+=		ㄞ ㄐㄩ ㄚ	0	0	1	1	0	9	0	1		2	0	-1	0	0	-1	0	0
+c	丅乗一	丅乗七	丅乗丯	丅乗世	丅乗丰	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+@uptime	194722
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄞ ㄐㄩ ㄚ ㄡ	0	0	1	1	0	9	0	1		2	0	-1	0	0	-1	0	0
+c	丅乗一乸	丅乗一乷	丅乗一亸	丅乗一义	丅乗七乸	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄞ ㄐㄩ ㄚ ㄏㄠ	0	0	1	1	0	9	0	1		2	0	-1	0	0	-1	0	0
+c	丅乗一义	丅乗七义	丅乗一乇	丅乗七乇	万乗一义	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	6	0	1
+=	丅乗一义		0	0	0	1	1	1	0	1		3	0	-1	0	0	-1	0	0
+c	什
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
+c	丅	万	丈	乓	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	195287
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ	0	0	1	1	0	11	0	1		5	0	-1	0	0	-1	0	0
+c	丿	乀	举	乂	丅乴	丅	万
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	195692
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄍㄜ ㄤ	0	0	1	1	0	15	0	1		5	0	-1	0	0	-1	0	0
+c	乀丑	丿丑	乀于	乀二	举丑	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984147	1
+=		ㄍㄜ ㄨㄛ	0	0	1	1	0	15	0	1		5	0	-1	0	0	-1	0	0
+c	乀亭	乀丑乵	丿亭	丿丑乵	乀京	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	195884
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄍㄜ ㄨㄛ ㄡ	0	0	1	1	0	15	0	1		5	0	-1	0	0	-1	0	0
+c	乀亭乸	乀亭乷	乀亭亸	乀亭义	乀亭亶	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ	0	0	1	1	0	15	0	1		5	0	-1	0	0	-1	0	0
+c	乀亭之	乀丑乵之	丿丑乵之	丿亭之	乀京之	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ ㄢ	0	0	1	1	0	15	0	1		5	0	-1	0	0	-1	0	0
+c	乀亭之下	乀亭之丼	乀亭之丌	乀丑乵之下	乀亭之𠜎	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	5	0	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ ㄢ	1	1	1	1	0	15	7	1		5	0	-1	0	0	-1	0	0
+c	乀	举	万	丈	乂	丆	乁
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	4	0	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ ㄢ	0	0	1	1	0	15	0	1		5	0	-1	0	0	-1	0	0
+c	乀亭之下	乀亭之丼	乀亭之丌	乀丑乵之下	乀亭之𠜎	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	196107
+e	engine-pinyin#zhuyin9	6	2	1
+=	乀亭之丌		0	0	0	1	1	1	0	1		6	0	-1	0	0	-1	0	0
+c	丒业东両
+?counts
+Q	0	10	1
+@uptime	196993
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄌ	0	0	1	1	0	13	0	1		7	0	-1	0	0	-1	0	0
+c	世	丒	乛	习	乞	九	乡
+y	ㄈ	ㄌ
+@uptime	197783
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄌㄜ	0	0	0	1	0	4	0	1		8	0	-1	0	0	-1	0	0
+c	世	丒	乞	也
+y	ㄌㄜ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄌㄜ ㄞ	0	0	1	1	0	9	0	1		8	0	-1	0	0	-1	0	0
+c	世丅	丒丅	世万	世丈	世乓	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄌㄜ ㄞ ㄧ	0	0	1	1	0	9	0	1		8	0	-1	0	0	-1	0	0
+c	世丅丑	世乓	世乑	丒丅丑	世万亾	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+@uptime	197966
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄌㄜ ㄞ ㄔㄨ	0	0	1	1	0	9	0	1		8	0	-1	0	0	-1	0	0
+c	世丅丢	世丅丑丑	世丅专	丒丅丢	世丅丑于	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+@uptime	198172
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄌㄜ ㄞ ㄔㄨ ㄞ	0	0	1	1	0	9	0	1		8	0	-1	0	0	-1	0	0
+c	世丅丢丅	世丅专丅	丒丅丢丅	世丅丑二丅	丒丅专丅	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄌㄜ ㄞ ㄧ ㄕ ㄞ ㄧ	0	0	1	1	0	9	0	1		8	0	-1	0	0	-1	0	0
+c	世丅丑亊万亻	丒丅丑亊万亻	世丅丢丅丑	世丅专丅丑	世丈丑亊万亻	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+@uptime	198470
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄌㄜ ㄞ ㄔㄨ ㄐㄧㄢ	0	0	1	1	0	9	0	1		8	0	-1	0	0	-1	0	0
+c	世丅丢乓	世丅丢乑	世丅专乓	世丅专乑	丒丅丢乓	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+?offers	engine-pinyin#zhuyin9	1
+Q	PIN,BLOCK
+@uptime	198510
+e	engine-pinyin#zhuyin9	6	0	1
+=	世丅丢乓		0	0	0	1	1	3	0	1		9	0	-1	0	0	-1	0	0
+c	义	乣丑	之乘
+@uptime	198698
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄧ	0	0	1	1	0	17	0	1		10	0	-1	0	0	-1	0	0
+c	丑	人	亻	亽	亼	丢	专
+y	ㄧ	ㄣ	ㄔ	ㄘ
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄧㄡ	0	0	1	1	0	10	0	1		11	0	-1	0	0	-1	0	0
+c	亽	丆	丑乸	丑乷	东	丑	人
+y	ㄧㄡ	ㄘㄠ	ㄔㄠ	ㄔㄡ	ㄘㄡ	ㄧㄠ	ㄧ	ㄣ	ㄔ	ㄘ
+@uptime	198835
+e	engine-pinyin#zhuyin9	6	0	1
+=	亽		0	0	0	1	1	2	0	1		12	0	-1	0	0	-1	0	0
+c	仄	乆久丅乎
+@context	engine-pinyin#zhuyin9	on	丁亪京下	xy	-
+Q	0
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄌ	0	0	1	1	0	13	0	1		13	0	-1	0	0	-1	0	0
+c	世	丒	乛	习	乞	九	乡
+y	ㄈ	ㄌ
+@uptime	199302
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄌㄩ	0	0	0	1	0	4	0	1		14	0	-1	0	0	-1	0	0
+c	习	乡	不	乢
+y	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+@uptime	200166
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄌㄩㄝ	0	0	0	1	0	4	0	1		15	0	-1	0	0	-1	0	0
+c	习	乡	不	乢
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄌㄩㄝ ㄋ	0	0	1	1	0	9	0	1		15	0	-1	0	0	-1	0	0
+c	乡乲	习乴	习乭	习下	习乨	习	乡
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+@uptime	200333
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄌㄩㄝ ㄋㄧ	0	0	1	1	0	9	0	1		15	0	-1	0	0	-1	0	0
+c	乡乲	习乨	乡乨	不乨	习乭人	习	乡
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄌㄩㄝ ㄋㄧ ㄋ	0	0	1	1	0	10	0	1		15	0	-1	0	0	-1	0	0
+c	乡乲乴	乡乲乭	乡乲下	乡乲乨	习乨乴	习	乡乲
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄌㄩㄝ ㄋㄧ ㄇㄣ	0	0	1	1	0	10	0	1		15	0	-1	0	0	-1	0	0
+c	乡乲乨	习乨乨	乡乲乭人	乡乨乨	乡乲乪	习	乡乲
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄌㄩㄝ ㄋㄧ ㄇㄣ ㄞ	0	0	1	1	0	10	0	1		15	0	-1	0	0	-1	0	0
+c	乡乲乨丅	习乨乨丅	乡乲乨万	乡乲乨丈	乡乲乨乓	习	乡乲
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+@uptime	200520
+e	engine-pinyin#zhuyin9	6	0	1
+=	乡乲乨丅		0	0	0	1	0	0	0	0		16	0	-1	0	0	-1	0	0
+@uptime	200810
+e	engine-pinyin#zhuyin9	0	984150	0
+=		ㄋ	0	0	1	1	0	18	0	1		17	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984154	0
+=		ㄋㄩ	0	0	1	1	0	11	0	1		18	0	-1	0	0	-1	0	0
+c	乴	乳	乭乿	乭业	乭三	乭	买
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984146	0
+=		ㄋㄩ ㄢ	0	0	1	1	0	13	0	1		18	0	-1	0	0	-1	0	0
+c	乴下	乴丼	乴丌	乴𠜎	乴丽	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	201705
+e	engine-pinyin#zhuyin9	0	984152	0
+=		ㄋㄩ ㄓㄤ	0	0	1	1	0	13	0	1		18	0	-1	0	0	-1	0	0
+c	乴丐	乴仅	乴仄	乴仇	乴丼丑	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	201732
+e	engine-pinyin#zhuyin9	0	984154	0
+=		ㄋㄩ ㄓㄨㄥ	0	0	1	1	0	13	0	1		18	0	-1	0	0	-1	0	0
+c	乴仇	乴仈	乴仆	乴丗	乴丁	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984145	0
+=		ㄋㄩ ㄓㄨㄥ ㄞ	0	0	1	1	0	13	0	1		18	0	-1	0	0	-1	0	0
+c	乴仇丅	乴仈丅	乴仆丅	乴仇万	乴仇丈	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984150	0
+=		ㄋㄩ ㄓㄨㄥ ㄍㄜ	0	0	1	1	0	14	0	1		18	0	-1	0	0	-1	0	0
+c	乴仇丿	乴仇丅乴	乴仇乀	乴仈丿	乴仇举	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984154	0
+=		ㄋㄩ ㄓㄨㄥ ㄞ ㄋㄩ	0	0	1	1	0	13	0	1		18	0	-1	0	0	-1	0	0
+c	乴仇丅乴	乴仈丅乴	乴仆丅乴	乴仇丈乴	乴丗丅乴	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+?counts
+Q	0	10	1
+@uptime	202399
+e	engine-pinyin#zhuyin9	6	4	1
+=	乴丗丅乴		0	0	0	1	1	4	0	1		19	0	-1	0	0	-1	0	0
+c	仇丅乴	乌乿丞丅	世	仇
+?words	ADDED
+@uptime	203235
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		20	0	-1	0	0	-1	0	0
+c	丅	万	丈	乓	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ	0	0	1	1	0	11	0	1		21	0	-1	0	0	-1	0	0
+c	丿	乀	举	乂	丅乴	丅	万
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄍㄜ ㄤ	0	0	1	1	0	15	0	1		21	0	-1	0	0	-1	0	0
+c	乀丑	丿丑	乀于	乀二	丿于	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	204116
+e	engine-pinyin#zhuyin9	0	984147	1
+=		ㄍㄜ ㄨㄛ	0	0	1	1	0	15	0	1		21	0	-1	0	0	-1	0	0
+c	乀亭	乀丑乵	丿亭	丿丑乵	乀京	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄍㄜ ㄤ	0	0	1	1	0	15	0	1		21	0	-1	0	0	-1	0	0
+c	乀丑	丿丑	乀于	乀二	丿于	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	205025
+e	engine-pinyin#zhuyin9	0	984147	1
+=		ㄍㄜ ㄨㄛ	0	0	1	1	0	15	0	1		21	0	-1	0	0	-1	0	0
+c	乀亭	乀丑乵	丿亭	丿丑乵	乀京	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	205439
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄍㄜ ㄨㄛ ㄡ	0	0	1	1	0	15	0	1		21	0	-1	0	0	-1	0	0
+c	乀亭乸	乀亭乷	乀亭亸	乀亭义	乀亭亶	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ	0	0	1	1	0	15	0	1		21	0	-1	0	0	-1	0	0
+c	乀亭之	乀丑乵之	丿丑乵之	丿亭之	乀京之	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	205967
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ ㄢ	0	0	1	1	0	15	0	1		21	0	-1	0	0	-1	0	0
+c	乀亭之下	乀亭之丌	乀亭之丼	乀丑乵之下	乀亭之𠜎	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	6	2	1
+=	乀亭之丼		0	0	0	1	1	1	0	1		22	0	-1	0	0	-1	0	0
+c	书丸
+e	engine-pinyin#zhuyin9	6	2	1
+=			0	0	0	1	1	1	0	1		22	0	-1	0	0	-1	0	0
+c	书丸
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
+c	丅	万	丈	乓	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	206036
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ ㄞ	0	0	1	1	0	9	0	1		24	0	-1	0	0	-1	0	0
+c	丅丅	丈丅	丅万	丅丈	万丅	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄞ ㄐㄩ	0	0	1	1	0	9	0	1		24	0	-1	0	0	-1	0	0
+c	丅乗	万乗	丈乗	丆乗	丅乙	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+@uptime	206597
+e	engine-pinyin#zhuyin9	0	984144	1
+=		ㄞ ㄐㄩ ㄚ	0	0	1	1	0	9	0	1		24	0	-1	0	0	-1	0	0
+c	丅乗一	丅乗七	丅乗丯	丅乗世	丅乗丰	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+@uptime	206638
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄞ ㄐㄩ ㄚ ㄡ	0	0	1	1	0	9	0	1		24	0	-1	0	0	-1	0	0
+c	丅乗一乸	丅乗一义	丅乗一乷	丅乗一亸	丅乗七乸	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄞ ㄐㄩ ㄚ ㄏㄠ	0	0	1	1	0	9	0	1		24	0	-1	0	0	-1	0	0
+c	丅乗一义	丅乗七义	丅乗一乇	丅乗七乇	万乗一义	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+@uptime	206784
+e	engine-pinyin#zhuyin9	6	0	1
+=	丅乗一义		0	0	0	1	1	1	0	1		25	0	-1	0	0	-1	0	0
+c	什
+@uptime	207564
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄡ	0	0	1	1	0	22	0	1		26	0	-1	0	0	-1	0	0
+c	乸	乷	亸	义	亶	乹	之
+y	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄏㄠ	0	0	1	1	0	11	0	1		27	0	-1	0	0	-1	0	0
+c	义	乇	与	乸乸	么	乸	乷
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	207766
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄏㄠ ㄤ	0	0	1	1	0	15	0	1		27	0	-1	0	0	-1	0	0
+c	义丑	义于	义二	义些	义一	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄏㄠ ㄕㄤ	0	0	1	1	0	15	0	1		27	0	-1	0	0	-1	0	0
+c	义丅	义亃	义亅	义亄	义二丑	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	207886
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄏㄠ ㄕㄤ ㄤ	0	0	1	1	0	15	0	1		27	0	-1	0	0	-1	0	0
+c	义丅丑	义丅于	义丅二	义二亃	义丅些	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	208006
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄏㄠ ㄕㄤ ㄕㄤ	0	0	1	1	0	15	0	1		27	0	-1	0	0	-1	0	0
+c	义丅丅	义丅亃	义亃亃	义亃丅	义丅亅	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄏㄠ ㄕㄤ ㄕㄤ ㄞ	0	0	1	1	0	16	0	1		27	0	-1	0	0	-1	0	0
+c	义丅丅丅	义丅丅乗	义丅亃丅	义亃丅丅	义丅亅丅	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	208534
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄏㄠ ㄕㄤ ㄕㄤ ㄐㄩ	0	0	1	1	0	15	0	1		27	0	-1	0	0	-1	0	0
+c	义丅丅乗	义亃丅乗	义丅亃乗	义亅丅乗	义亄丅乗	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+?offers	engine-pinyin#zhuyin9	5
+Q	FORGET,PIN,BLOCK
+@uptime	209261
+e	engine-pinyin#zhuyin9	0	12290	1
+=	义丅丅乗		0	0	0	0	0	0	0	0		28	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄌ	0	0	1	1	0	13	0	1		29	0	-1	0	0	-1	0	0
+c	世	丒	乛	习	乞	九	乡
+y	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄌㄞ	0	0	0	1	0	5	0	1		30	0	-1	0	0	-1	0	0
+c	乛	九	丏	乚	乜
+y	ㄌㄞ	ㄈ	ㄌ
+@uptime	210054
+e	engine-pinyin#zhuyin9	6	0	1
+=	乛		0	0	0	1	1	2	0	1		31	0	-1	0	0	-1	0	0
+c	亊	京
+e	engine-pinyin#zhuyin9	6	0	1
+=	亊		0	0	0	1	1	4	0	1		31	0	-1	0	0	-1	0	0
+c	乎仂	乱乵乱	书	乍乤乣
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄕ	0	0	1	1	0	53	0	1		32	0	-1	0	0	-1	0	0
+c	于	丑	二	些	一	亚	亏
+y	ㄤ	ㄨ	ㄕ	ㄙ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄕㄤ	0	0	1	1	0	47	0	1		33	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丑丑	丑	于
+y	ㄕㄤ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
+@uptime	210734
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄕㄤ ㄧ	0	0	1	1	0	42	0	1		34	0	-1	0	0	-1	0	0
+c	丅丑	亃丑	亅丑	亄丑	丅人	丅	丑
+y	ㄕㄤ	ㄕㄨㄣ	ㄙㄨㄣ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄕㄤ ㄔㄨ	0	0	1	1	0	42	0	1		34	0	-1	0	0	-1	0	0
+c	丅丢	丅丑丑	丅专	亃丢	丅丑于	丅	丑
+y	ㄕㄤ	ㄕㄨㄣ	ㄙㄨㄣ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
+@uptime	211242
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄕㄤ ㄔㄨ ㄞ	0	0	1	1	0	42	0	1		34	0	-1	0	0	-1	0	0
+c	丅丢丅	丅专丅	亃丢丅	丅丢万	丅丑二丅	丅	丑
+y	ㄕㄤ	ㄕㄨㄣ	ㄙㄨㄣ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
+@uptime	211824
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄕㄤ ㄧ ㄕ ㄞ ㄧ	0	0	1	1	0	42	0	1		34	0	-1	0	0	-1	0	0
+c	丅丑亊万亻	丅丢丅丑	亃丑亊万亻	丅丢乓	亅丑亊万亻	丅	丑
+y	ㄕㄤ	ㄕㄨㄣ	ㄙㄨㄣ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄕㄤ ㄔㄨ ㄐㄧㄝ	0	0	1	1	0	42	0	1		34	0	-1	0	0	-1	0	0
+c	丅丢乖	丅专乖	亃丢乖	丅丑于乖	丅丑丑乖	丅	丑
+y	ㄕㄤ	ㄕㄨㄣ	ㄙㄨㄣ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
+@uptime	212132
+e	engine-pinyin#zhuyin9	0	12290	1
+=	丅丢乖		0	0	0	0	0	0	0	0		35	0	-1	0	0	-1	0	0
+@uptime	212451
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		36	0	-1	0	0	-1	0	0
+c	丅	万	丈	乓	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	212978
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ	0	0	1	1	0	11	0	1		37	0	-1	0	0	-1	0	0
+c	丿	乀	举	乂	丅乴	丅	万
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄍㄜ ㄤ	0	0	1	1	0	15	0	1		37	0	-1	0	0	-1	0	0
+c	乀丑	丿丑	乀于	乀二	举丑	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984147	1
+=		ㄍㄜ ㄨㄛ	0	0	1	1	0	15	0	1		37	0	-1	0	0	-1	0	0
+c	乀亭	乀丑乵	丿亭	丿丑乵	乀京	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄍㄜ ㄨㄛ ㄡ	0	0	1	1	0	15	0	1		37	0	-1	0	0	-1	0	0
+c	乀亭乸	乀亭乷	乀亭亸	乀亭义	乀亭亶	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	213390
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ	0	0	1	1	0	15	0	1		37	0	-1	0	0	-1	0	0
+c	乀亭之	乀丑乵之	丿丑乵之	丿亭之	乀京之	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ ㄢ	0	0	1	1	0	15	0	1		37	0	-1	0	0	-1	0	0
+c	乀亭之下	乀亭之丌	乀亭之丼	乀丑乵之下	乀亭之𠜎	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	7	1	1
+=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
+@context	engine-pinyin#zhuyin9	on	亁世亞	y	-
+Q	0
+@uptime	213675
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄡ	0	0	1	1	0	22	0	1		39	0	-1	0	0	-1	0	0
+c	乸	乷	亸	义	亶	乹	之
+y	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	214352
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄒㄧ	0	0	1	1	0	16	0	1		40	0	-1	0	0	-1	0	0
+c	亰	亸	亳	亶	亱	乸	乷
+y	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄒㄧㄤ	0	0	1	1	0	15	0	1		41	0	-1	0	0	-1	0	0
+c	亸	亹	亷	乸丢	亰丑	乸	乷
+y	ㄒㄧㄤ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	214557
+e	engine-pinyin#zhuyin9	0	984144	1
+=		ㄒㄧㄤ ㄚ	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
+c	亸一	亸七	亸丯	亸世	亸丰	亸	乸
+y	ㄒㄧㄤ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄒㄧㄤ ㄅㄨ	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
+c	亸丙	亹丙	亸丗	亸一丑	亸一于	亸	乸
+y	ㄒㄧㄤ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄒㄧㄤ ㄅㄨ ㄧ	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
+c	亸丙丑	亸丗丑	亸一二丑	亸一丑丑	亹丙丑	亸	乸
+y	ㄒㄧㄤ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄒㄧㄤ ㄅㄨ ㄧ ㄞ	0	0	1	1	0	18	0	1		41	0	-1	0	0	-1	0	0
+c	亸丙丑丅	亸丗丑丅	亸一二丑丅	亹丙丑丅	亸一丑丑丅	亸	乸
+y	ㄒㄧㄤ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	6	1	1
+=	亸丗丑丅		0	0	0	1	1	5	0	1		42	0	-1	0	0	-1	0	0
+c	乗一义	乗	丅	丑	乴
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄡ	0	0	1	1	0	22	0	1		43	0	-1	0	0	-1	0	0
+c	乸	乷	亸	义	亶	乹	之
+y	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	214595
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄏㄜ	0	0	1	1	0	10	0	1		44	0	-1	0	0	-1	0	0
+c	之	乸乴	乸乭	乸下	乸乨	乸	乷
+y	ㄏㄜ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	2	0	1
+=	ㄏㄜ		0	0	0	1	0	0	0	0		45	0	-1	0	0	-1	0	0
+@context	engine-pinyin#zhuyin9	off	亣习乴丐	c	-
+Q	0
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄌ	0	0	1	1	0	13	0	1		46	0	-1	0	0	-1	0	0
+c	世	丒	乛	习	乞	九	乡
+y	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄌㄜ	0	0	0	1	0	4	0	1		47	0	-1	0	0	-1	0	0
+c	世	丒	乞	也
+y	ㄌㄜ	ㄈ	ㄌ
+@uptime	214714
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄌㄜ ㄞ	0	0	1	1	0	9	0	1		47	0	-1	0	0	-1	0	0
+c	世丅	丒丅	世万	世丈	世乓	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+@uptime	215265
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄌㄜ ㄞ ㄧ	0	0	1	1	0	9	0	1		47	0	-1	0	0	-1	0	0
+c	世丅丑	世乓	世乑	丒丅丑	世万亾	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄌㄜ ㄞ ㄔㄨ	0	0	1	1	0	9	0	1		47	0	-1	0	0	-1	0	0
+c	世丅丢	丒丅丢	世丅丑丑	世丅专	世丅丑于	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄌㄜ ㄞ ㄔㄨ ㄞ	0	0	1	1	0	9	0	1		47	0	-1	0	0	-1	0	0
+c	世丅丢丅	丒丅丢丅	世丅专丅	世丅丑丑丅	世丅丢万	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄌㄜ ㄞ ㄧ ㄕ ㄞ ㄧ	0	0	1	1	0	9	0	1		47	0	-1	0	0	-1	0	0
+c	世丅丑亊万亻	世丅丢丅丑	丒丅丑亊万亻	世丅丢乓	世丅丢乑	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄌㄜ ㄞ ㄔㄨ ㄐㄧㄢ	0	0	1	1	0	9	0	1		47	0	-1	0	0	-1	0	0
+c	世丅丢乓	世丅丢乑	丒丅丢乓	丒丅丢乑	世丅专乓	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	6	4	1
+=	世丅专乓		0	0	0	1	1	3	0	1		48	0	-1	0	0	-1	0	0
+c	义	乣丑	之乘
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄡ	0	0	1	1	0	22	0	1		49	0	-1	0	0	-1	0	0
+c	乸	乷	亸	义	亶	乹	之
+y	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄏㄠ	0	0	1	1	0	11	0	1		50	0	-1	0	0	-1	0	0
+c	义	乇	与	乸乸	么	乸	乷
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄏㄠ ㄤ	0	0	1	1	0	15	0	1		50	0	-1	0	0	-1	0	0
+c	义丑	义于	义二	义些	义一	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄏㄠ ㄕㄤ	0	0	1	1	0	15	0	1		50	0	-1	0	0	-1	0	0
+c	义丅	义亃	义亅	义亄	义二丑	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄏㄠ ㄕㄤ ㄤ	0	0	1	1	0	15	0	1		50	0	-1	0	0	-1	0	0
+c	义丅丑	义丅于	义丅二	义二亃	义丅些	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄏㄠ ㄕㄤ ㄕㄤ	0	0	1	1	0	15	0	1		50	0	-1	0	0	-1	0	0
+c	义丅丅	义丅亃	义亃亃	义亃丅	义丅亅	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄏㄠ ㄕㄤ ㄕㄤ ㄞ	0	0	1	1	0	16	0	1		50	0	-1	0	0	-1	0	0
+c	义丅丅丅	义丅丅乗	义丅亃丅	义亃丅丅	义丅亅丅	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄏㄠ ㄕㄤ ㄕㄤ ㄐㄩ	0	0	1	1	0	15	0	1		50	0	-1	0	0	-1	0	0
+c	义丅丅乗	义亃丅乗	义丅亃乗	义亅丅乗	义亄丅乗	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+?offers	engine-pinyin#zhuyin9	5
+Q	FORGET,PIN,BLOCK
+@uptime	215757
+e	engine-pinyin#zhuyin9	6	0	1
+=	义丅丅乗		0	0	0	1	1	1	0	1		51	0	-1	0	0	-1	0	0
+c	井
+e	engine-pinyin#zhuyin9	6	1	1
+=			0	0	0	1	1	1	0	1		51	0	-1	0	0	-1	0	0
+c	井
+@uptime	216037
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		52	0	-1	0	0	-1	0	0
+c	丅	万	丈	乓	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	216838
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ	0	0	1	1	0	11	0	1		53	0	-1	0	0	-1	0	0
+c	丿	乀	举	乂	丅乴	丅	万
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	217747
+e	engine-pinyin#zhuyin9	6	3	1
+=	乂		0	0	0	1	1	3	0	1		54	0	-1	0	0	-1	0	0
+c	亁严	习亂乬乖	亪亞乞
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄌ	0	0	1	1	0	13	0	1		55	0	-1	0	0	-1	0	0
+c	世	丒	乛	习	乞	九	乡
+y	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄌㄩ	0	0	0	1	0	4	0	1		56	0	-1	0	0	-1	0	0
+c	习	乡	不	乢
+y	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄌㄩㄝ	0	0	0	1	0	4	0	1		57	0	-1	0	0	-1	0	0
+c	习	乡	不	乢
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+@uptime	218471
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄌㄩㄝ ㄋ	0	0	1	1	0	9	0	1		57	0	-1	0	0	-1	0	0
+c	乡乲	习乴	习乭	习下	习乨	习	乡
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄌㄩㄝ ㄋㄧ	0	0	1	1	0	9	0	1		57	0	-1	0	0	-1	0	0
+c	乡乲	习乨	乡乨	习乭人	不乨	习	乡
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄌㄩㄝ ㄋㄧ ㄋ	0	0	1	1	0	10	0	1		57	0	-1	0	0	-1	0	0
+c	乡乲乴	乡乲乭	乡乲下	乡乲乨	习乨乴	习	乡乲
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄌㄩㄝ ㄋㄧ ㄇㄣ	0	0	1	1	0	10	0	1		57	0	-1	0	0	-1	0	0
+c	乡乲乨	习乨乨	乡乲乭人	乡乲乪	乡乨乨	习	乡乲
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+@uptime	218852
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄌㄩㄝ ㄋㄧ ㄇㄣ ㄞ	0	0	1	1	0	10	0	1		57	0	-1	0	0	-1	0	0
+c	乡乲乨丅	乡乲乨万	习乨乨丅	乡乲乨丈	乡乲乨乓	习	乡乲
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+!delete	engine-pinyin#zhuyin9	0	*
+L	Done	2
+@uptime	218939
+e	engine-pinyin#zhuyin9	6	0	1
+=	乡乲乨丅		0	0	0	1	1	5	0	1		58	0	-1	0	0	-1	0	0
+c	乗一义	乗	丅	丑	乴
+@at	1765010920000
+@uptime	219833
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		59	0	-1	0	0	-1	0	0
+c	丅	万	丈	乓	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	220461
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ ㄞ	0	0	1	1	0	9	0	1		60	0	-1	0	0	-1	0	0
+c	丅丅	丅万	丅丈	丅乓	丅乑	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄞ ㄐㄩ	0	0	1	1	0	9	0	1		60	0	-1	0	0	-1	0	0
+c	丅乗	万乗	丈乗	丆乗	丅乙	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984144	1
+=		ㄞ ㄐㄩ ㄚ	0	0	1	1	0	9	0	1		60	0	-1	0	0	-1	0	0
+c	丅乗一	丅乗七	丅乗丯	丅乗世	丅乗丰	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄞ ㄐㄩ ㄚ ㄡ	0	0	1	1	0	9	0	1		60	0	-1	0	0	-1	0	0
+c	丅乗一乸	丅乗一义	丅乗一乷	丅乗一亸	丅乗七乸	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄞ ㄐㄩ ㄚ ㄏㄠ	0	0	1	1	0	9	0	1		60	0	-1	0	0	-1	0	0
+c	丅乗一义	丅乗七义	丅乗一乇	丅乗七乇	丅乗一与	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+@uptime	221032
+e	engine-pinyin#zhuyin9	6	0	1
+=	丅乗一义		0	0	0	1	1	1	0	1		61	0	-1	0	0	-1	0	0
+c	什
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		62	0	-1	0	0	-1	0	0
+c	丅	万	丈	乓	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	221755
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄞ ㄧ	0	0	1	1	0	19	0	1		63	0	-1	0	0	-1	0	0
+c	丅丑	乓	乑	万亾	丅人	丅	万
+y	ㄞ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄞ ㄔㄨ	0	0	1	1	0	11	0	1		64	0	-1	0	0	-1	0	0
+c	丅丢	丅丑丑	丅专	丅丑于	丅丑二	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	5	0	1
+=		ㄞ ㄔㄨ	1	1	0	1	0	11	7	1		64	0	-1	0	0	-1	0	0
+c	丈	丆	乕	丂
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	4	0	1
+=		ㄞ ㄔㄨ	0	0	1	1	0	11	0	1		64	0	-1	0	0	-1	0	0
+c	丅丢	丅丑丑	丅专	丅丑于	丅丑二	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	6	4	1
+=	丅丑二		0	0	0	1	0	0	0	0		65	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋ	0	0	1	1	0	18	0	1		66	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+@uptime	221911
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄋㄩ	0	0	1	1	0	11	0	1		67	0	-1	0	0	-1	0	0
+c	乴	乳	乭乿	乭业	乭三	乭	买
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	222276
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄋㄩ ㄢ	0	0	1	1	0	13	0	1		67	0	-1	0	0	-1	0	0
+c	乴下	乴丼	乴丌	乴𠜎	乴丽	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	222783
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄋㄩ ㄓㄤ	0	0	1	1	0	13	0	1		67	0	-1	0	0	-1	0	0
+c	乴丐	乴仅	乴仄	乴仇	乴丼于	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	223644
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄋㄩ ㄓㄨㄥ	0	0	1	1	0	13	0	1		67	0	-1	0	0	-1	0	0
+c	乴仇	乴仈	乴仆	乴丗	乴丁	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	223699
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄋㄩ ㄓㄨㄥ ㄞ	0	0	1	1	0	13	0	1		67	0	-1	0	0	-1	0	0
+c	乴仇丅	乴仈丅	乴仆丅	乴仇万	乴仇丈	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋㄩ ㄓㄨㄥ ㄍㄜ	0	0	1	1	0	14	0	1		67	0	-1	0	0	-1	0	0
+c	乴仇丿	乴仇丅乴	乴仇乀	乴仈丿	乴仇举	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	223878
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄋㄩ ㄓㄨㄥ ㄞ ㄋㄩ	0	0	1	1	0	13	0	1		67	0	-1	0	0	-1	0	0
+c	乴仇丅乴	乴丗丅乴	乴仈丅乴	乴仆丅乴	乴仇丈乴	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	224381
+e	engine-pinyin#zhuyin9	6	0	1
+=	乴仇丅乴		0	0	0	1	1	1	0	1		68	0	-1	0	0	-1	0	0
+c	乌乿丞丅
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		69	0	-1	0	0	-1	0	0
+c	丅	万	丈	乓	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ ㄞ	0	0	1	1	0	9	0	1		70	0	-1	0	0	-1	0	0
+c	丅丅	丅万	丅丈	丅乓	丈丅	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄞ ㄐㄩ	0	0	1	1	0	9	0	1		70	0	-1	0	0	-1	0	0
+c	丅乗	万乗	丈乗	丆乗	丅乙	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+@uptime	224843
+e	engine-pinyin#zhuyin9	0	984144	1
+=		ㄞ ㄐㄩ ㄚ	0	0	1	1	0	9	0	1		70	0	-1	0	0	-1	0	0
+c	丅乗一	丅乗七	丅乗丯	丅乗世	丅乗丰	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄞ ㄐㄩ	0	0	1	1	0	9	0	1		70	0	-1	0	0	-1	0	0
+c	丅乗	万乗	丈乗	丆乗	丅乙	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984144	1
+=		ㄞ ㄐㄩ ㄚ	0	0	1	1	0	9	0	1		70	0	-1	0	0	-1	0	0
+c	丅乗一	丅乗七	丅乗丯	丅乗世	丅乗丰	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+@uptime	225544
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄞ ㄐㄩ ㄚ ㄡ	0	0	1	1	0	9	0	1		70	0	-1	0	0	-1	0	0
+c	丅乗一乸	丅乗一义	丅乗一乷	丅乗一亸	丅乗七乸	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+@uptime	225810
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄞ ㄐㄩ ㄚ ㄏㄠ	0	0	1	1	0	9	0	1		70	0	-1	0	0	-1	0	0
+c	丅乗一义	丅乗七义	丅乗一乇	丅乗七乇	丅乗一与	丅	万
+y	ㄞ	ㄍㄞ	ㄍ	ㄐ
+?counts
+Q	0	9	1
+@uptime	226511
+e	engine-pinyin#zhuyin9	0	12290	1
+=	丅乗一义		0	0	0	0	0	0	0	0		71	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋ	0	0	1	1	0	18	0	1		72	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+@uptime	227344
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄋㄩ	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
+c	乴	乳	乭乿	乭业	乭三	乭	买
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄋㄩ ㄌ	0	0	1	1	0	14	0	1		74	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乴乛	乴习	乴乞	乴	乭
+y	ㄋㄩ	ㄋㄩㄝ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋㄩ ㄌㄜ	0	0	1	1	0	13	0	1		74	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乴乞	乴也	乳世	乴	乭
+y	ㄋㄩ	ㄋㄩㄝ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄋㄩ ㄌ	0	0	1	1	0	14	0	1		74	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乴乛	乴习	乴乞	乴	乭
+y	ㄋㄩ	ㄋㄩㄝ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	227654
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋㄩ ㄌㄜ	0	0	1	1	0	13	0	1		74	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乴乞	乴也	乳世	乴	乭
+y	ㄋㄩ	ㄋㄩㄝ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	6	0	1
+=	乴世		0	0	0	1	1	1	0	1		75	0	-1	0	0	-1	0	0
+c	乥
+@uptime	228402
+e	engine-pinyin#zhuyin9	18	0	1
+=			0	0	0	1	0	0	0	0		75	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984153	0
+=		ㄌ	0	0	1	1	0	13	0	1		76	0	-1	0	0	-1	0	0
+c	世	丒	乛	习	乞	九	乡
+y	ㄈ	ㄌ
+@uptime	228568
+e	engine-pinyin#zhuyin9	0	984150	0
+=		ㄌㄜ	0	0	0	1	0	4	0	1		77	0	-1	0	0	-1	0	0
+c	世	丒	乞	也
+y	ㄌㄜ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984145	0
+=		ㄌㄜ ㄞ	0	0	1	1	0	9	0	1		77	0	-1	0	0	-1	0	0
+c	世丅	丒丅	世万	世丈	世乓	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+@uptime	229310
+e	engine-pinyin#zhuyin9	0	984149	0
+=		ㄌㄜ ㄞ ㄧ	0	0	1	1	0	9	0	1		77	0	-1	0	0	-1	0	0
+c	世丅丑	世乓	丒丅丑	世乑	世万亾	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+@uptime	230085
+e	engine-pinyin#zhuyin9	0	984152	0
+=		ㄌㄜ ㄞ ㄔㄨ	0	0	1	1	0	9	0	1		77	0	-1	0	0	-1	0	0
+c	世丅丢	丒丅丢	世丅丑丑	世丅专	世丅丑于	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+@uptime	230356
+e	engine-pinyin#zhuyin9	0	984145	0
+=		ㄌㄜ ㄞ ㄔㄨ ㄞ	0	0	1	1	0	9	0	1		77	0	-1	0	0	-1	0	0
+c	世丅丢丅	丒丅丢丅	世丅专丅	世丅丑丑丅	世丅丢万	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+@uptime	230908
+e	engine-pinyin#zhuyin9	0	984149	0
+=		ㄌㄜ ㄞ ㄧ ㄕ ㄞ ㄧ	0	0	1	1	0	9	0	1		77	0	-1	0	0	-1	0	0
+c	世丅丑亊万亻	世丅丢丅丑	丒丅丑亊万亻	世丅丢乓	世丅丢乑	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984146	0
+=		ㄌㄜ ㄞ ㄔㄨ ㄐㄧㄢ	0	0	1	1	0	9	0	1		77	0	-1	0	0	-1	0	0
+c	世丅丢乓	世丅专乓	世丅丢乑	丒丅丢乓	丒丅丢乑	世	丒
+y	ㄌㄜ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	6	0	1
+=	世丅丢乓		0	0	0	1	1	2	0	1		78	0	-1	0	0	-1	0	0
+c	乣丑	之乘
+@uptime	231033
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		79	0	-1	0	0	-1	0	0
+c	丅	万	丈	乓	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ	0	0	1	1	0	11	0	1		80	0	-1	0	0	-1	0	0
+c	丿	乀	乂	举	丅乴	丅	万
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	231539
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄞ	0	0	1	1	0	28	0	1		81	0	-1	0	0	-1	0	0
+c	丅	万	丈	乓	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	231892
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ	0	0	1	1	0	11	0	1		82	0	-1	0	0	-1	0	0
+c	丿	乀	乂	举	丅乴	丅	万
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	232675
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄍㄜ ㄤ	0	0	1	1	0	15	0	1		82	0	-1	0	0	-1	0	0
+c	乀丑	丿丑	乀于	乀二	丿于	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984147	1
+=		ㄍㄜ ㄨㄛ	0	0	1	1	0	15	0	1		82	0	-1	0	0	-1	0	0
+c	乀亭	乀丑乵	丿亭	丿丑乵	乀京	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄍㄜ ㄨㄛ ㄡ	0	0	1	1	0	15	0	1		82	0	-1	0	0	-1	0	0
+c	乀亭乸	乀亭乷	乀亭亸	乀亭义	乀亭亶	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ	0	0	1	1	0	15	0	1		82	0	-1	0	0	-1	0	0
+c	乀亭之	乀丑乵之	丿丑乵之	丿亭之	乀京之	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	233002
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ ㄢ	0	0	1	1	0	15	0	1		82	0	-1	0	0	-1	0	0
+c	乀亭之下	乀亭之丌	乀亭之丼	乀丑乵之下	乀亭之𠜎	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	233608
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ	0	0	1	1	0	15	0	1		82	0	-1	0	0	-1	0	0
+c	乀亭之	乀丑乵之	丿丑乵之	丿亭之	乀京之	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	233885
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ ㄢ	0	0	1	1	0	15	0	1		82	0	-1	0	0	-1	0	0
+c	乀亭之下	乀亭之丌	乀亭之丼	乀丑乵之下	乀亭之𠜎	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	6	0	1
+=	乀亭之下		0	0	0	1	0	0	0	0		83	0	-1	0	0	-1	0	0
+@uptime	234657
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄡ	0	0	1	1	0	22	0	1		84	0	-1	0	0	-1	0	0
+c	乸	乷	亸	义	亶	乹	之
+y	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄒㄧ	0	0	1	1	0	16	0	1		85	0	-1	0	0	-1	0	0
+c	亰	亸	亳	亶	亱	乸	乷
+y	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄒㄧㄢ	0	0	1	1	0	16	0	1		86	0	-1	0	0	-1	0	0
+c	亶	亵	亰主	亴	亰下	乸	乷
+y	ㄒㄧㄢ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄒㄧ	0	0	1	1	0	16	0	1		87	0	-1	0	0	-1	0	0
+c	亰	亸	亳	亶	亱	乸	乷
+y	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	235459
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄒㄧㄢ	0	0	1	1	0	16	0	1		88	0	-1	0	0	-1	0	0
+c	亶	亵	亰主	亴	亰下	乸	乷
+y	ㄒㄧㄢ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	236139
+e	engine-pinyin#zhuyin9	6	4	1
+=	亰下		0	0	0	1	0	0	0	0		89	0	-1	0	0	-1	0	0
+@context	engine-pinyin#zhuyin9	on	乳丢主	x	-
+Q	0
+@uptime	236814
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		90	0	-1	0	0	-1	0	0
+c	丅	万	丈	乓	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	237612
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄞ ㄧ	0	0	1	1	0	18	0	1		91	0	-1	0	0	-1	0	0
+c	丅丑	乓	乑	万亾	乎	丅	万
+y	ㄞ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+@uptime	237641
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄐㄧㄝ	0	0	1	1	0	9	0	1		92	0	-1	0	0	-1	0	0
+c	乖	丅丑世	丅丑丒	丅丑乛	丅丑习	丅	万
+y	ㄐㄧㄝ	ㄍㄣ	ㄐㄧ	ㄞ	ㄍ	ㄐ
+@uptime	238395
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄞ ㄧ	0	0	1	1	0	18	0	1		93	0	-1	0	0	-1	0	0
+c	丅丑	乓	乑	万亾	乎	丅	万
+y	ㄞ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+@uptime	239186
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄞ	0	0	1	1	0	28	0	1		94	0	-1	0	0	-1	0	0
+c	丅	万	丈	乓	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	239488
+e	engine-pinyin#zhuyin9	1	0	1
+=			0	0	0	1	0	0	0	0		95	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	1	0	1
+=			0	0	0	0	0	0	0	0		95	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	1	0	1
+=			0	0	0	0	0	0	0	0		95	0	-1	0	0	-1	0	0
+@uptime	240019
+e	engine-pinyin#zhuyin9	1	0	1
+=			0	0	0	0	0	0	0	0		95	0	-1	0	0	-1	0	0
+@uptime	240114
+e	engine-pinyin#zhuyin9	1	0	1
+=			0	0	0	0	0	0	0	0		95	0	-1	0	0	-1	0	0
+@uptime	240368
+e	engine-pinyin#zhuyin9	1	0	1
+=			0	0	0	0	0	0	0	0		95	0	-1	0	0	-1	0	0
+@uptime	240897
+e	engine-pinyin#zhuyin9	18	0	1
+=			0	0	0	0	0	0	0	0		95	0	-1	0	0	-1	0	0
+@uptime	241528
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄌ	0	0	1	1	0	13	0	1		96	0	-1	0	0	-1	0	0
+c	世	丒	乛	习	乞	九	乡
+y	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	1	0	1
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@uptime	242299
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄌ	0	0	1	1	0	13	0	1		1	0	-1	0	0	-1	0	0
+c	世	丒	乛	习	乞	九	乡
+y	ㄈ	ㄌ
+@uptime	243033
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄌㄩ	0	0	0	1	0	4	0	1		2	0	-1	0	0	-1	0	0
+c	习	乡	不	乢
+y	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+@uptime	243489
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄌㄩㄝ	0	0	0	1	0	4	0	1		3	0	-1	0	0	-1	0	0
+c	习	乡	不	乢
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+@uptime	243717
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄌㄩㄝ ㄋ	0	0	1	1	0	9	0	1		3	0	-1	0	0	-1	0	0
+c	乡乲	习乴	习乭	习下	习乨	习	乡
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄌㄩㄝ ㄋㄧ	0	0	1	1	0	9	0	1		3	0	-1	0	0	-1	0	0
+c	乡乲	习乨	乡乨	不乨	习乭人	习	乡
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+@uptime	243847
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄌㄩㄝ ㄋㄧ ㄋ	0	0	1	1	0	10	0	1		3	0	-1	0	0	-1	0	0
+c	乡乲乴	乡乲乭	乡乲下	乡乲乨	习乨乴	习	乡乲
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄌㄩㄝ ㄋㄧ ㄇㄣ	0	0	1	1	0	10	0	1		3	0	-1	0	0	-1	0	0
+c	乡乲乨	习乨乨	乡乲乭人	乡乲乪	乡乨乨	习	乡乲
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄌㄩㄝ ㄋㄧ ㄇㄣ ㄞ	0	0	1	1	0	10	0	1		3	0	-1	0	0	-1	0	0
+c	乡乲乨丅	乡乲乨万	乡乲乨丈	乡乲乨乓	习乨乨丅	习	乡乲
+y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
+e	engine-pinyin#zhuyin9	6	3	1
+=	乡乲乨乓		0	0	0	1	1	3	0	1		4	0	-1	0	0	-1	0	0
+c	义	乣丑	之乘
+@uptime	244212
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄡ	0	0	1	1	0	22	0	1		5	0	-1	0	0	-1	0	0
+c	乸	乷	亸	义	亶	乹	之
+y	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	244852
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄏㄠ	0	0	1	1	0	11	0	1		6	0	-1	0	0	-1	0	0
+c	义	乇	与	乸乸	么	乸	乷
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	245647
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄏㄠ ㄤ	0	0	1	1	0	15	0	1		6	0	-1	0	0	-1	0	0
+c	义丑	义于	义二	义些	义一	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	246091
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄏㄠ ㄕㄤ	0	0	1	1	0	15	0	1		6	0	-1	0	0	-1	0	0
+c	义丅	义亃	义亅	义亄	义二丑	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	246790
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄏㄠ ㄕㄤ ㄤ	0	0	1	1	0	15	0	1		6	0	-1	0	0	-1	0	0
+c	义丅丑	义丅于	义丅二	义二亃	义丅些	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄏㄠ ㄕㄤ ㄕㄤ	0	0	1	1	0	15	0	1		6	0	-1	0	0	-1	0	0
+c	义丅丅	义丅亃	义亃亃	义亃丅	义丅亅	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄏㄠ ㄕㄤ ㄕㄤ ㄞ	0	0	1	1	0	16	0	1		6	0	-1	0	0	-1	0	0
+c	义丅丅丅	义丅丅乗	义丅亃丅	义亃丅丅	义丅亅丅	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄏㄠ ㄕㄤ ㄕㄤ ㄐㄩ	0	0	1	1	0	15	0	1		6	0	-1	0	0	-1	0	0
+c	义丅丅乗	义亃丅乗	义丅亃乗	义亅丅乗	义亄丅乗	义	乸
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	7	0	1
+=			0	0	0	0	0	0	0	0		7	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	6	1	1
+=			0	0	0	0	0	0	0	0		7	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄡ	0	0	1	1	0	22	0	1		8	0	-1	0	0	-1	0	0
+c	乸	乷	亸	义	亶	乹	之
+y	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄏㄜ	0	0	1	1	0	10	0	1		9	0	-1	0	0	-1	0	0
+c	之	乸乴	乸乭	乸下	乸乨	乸	乷
+y	ㄏㄜ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	14	0	1
+=		ㄏㄜ	0	0	1	1	0	10	0	1		9	0	0	0	0	-1	0	0
+c	之	乸乴	乸乭	乸下	乸乨	乸	乷
+y	ㄏㄜ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	247632
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄦ ㄏㄜ	0	0	1	1	0	20	0	1		10	0	1	0	0	-1	0	0
+c	丼之	丌之	下之	𠜎之	主之	下	丌
+y	ㄦ	ㄗㄠ	ㄓㄠ	ㄓㄡ	ㄗㄡ	ㄢ	ㄓ	ㄗ
+@uptime	248313
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄓㄤ ㄏㄜ	0	0	1	1	0	24	0	1		11	0	2	0	0	-1	0	0
+c	丐之	仅之	仄之	丼二之	丌二之	下	丌
+y	ㄓㄤ	ㄗㄤ	ㄓㄨ	ㄗㄨ	ㄢ	ㄦ	ㄓ	ㄗ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄓㄤ ㄧ ㄏㄜ	0	0	1	1	0	24	0	1		12	0	4	0	0	-1	0	0
+c	丐丑之	仅丑之	丼二丑之	仄丑之	丌二丑之	下	丌
+y	ㄓㄤ	ㄓㄨㄣ	ㄗㄨㄣ	ㄗㄤ	ㄓㄨ	ㄗㄨ	ㄢ	ㄦ	ㄓ	ㄗ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄓㄤ ㄔㄨ ㄏㄜ	0	0	1	1	0	24	0	1		12	0	5	0	0	-1	0	0
+c	丐丢之	仅丢之	丐专之	仄丢之	丼二丢之	下	丌
+y	ㄓㄤ	ㄓㄨㄣ	ㄗㄨㄣ	ㄗㄤ	ㄓㄨ	ㄗㄨ	ㄢ	ㄦ	ㄓ	ㄗ
+e	engine-pinyin#zhuyin9	6	5	1
+=		下ㄕ ㄔㄨ ㄏㄜ	0	0	1	1	0	36	0	1		13	0	5	0	0	-1	0	0
+c	二丢之	于丢之	二专之	丑丢之	些丢之	丑	于
+y	ㄙㄣ	ㄕㄣ	ㄨㄣ	ㄤ	ㄨ	ㄕ	ㄙ
+@uptime	248542
+e	engine-pinyin#zhuyin9	0	984146	1
+=		下ㄕ ㄔㄤ ㄦ ㄏㄜ	0	0	1	1	0	36	0	1		13	0	7	0	0	-1	0	0
+c	二业丽之	些业丽之	丑业丽之	于业丽之	一业丽之	丑	于
+y	ㄙㄣ	ㄕㄣ	ㄨㄣ	ㄤ	ㄨ	ㄕ	ㄙ
+@uptime	248638
+e	engine-pinyin#zhuyin9	0	984152	1
+=		下ㄕ ㄔㄨ ㄓㄤ ㄏㄜ	0	0	1	1	0	36	0	1		13	0	8	0	0	-1	0	0
+c	二丢丐之	于丢丐之	丑丢丐之	些丢丐之	二专丐之	丑	于
+y	ㄙㄣ	ㄕㄣ	ㄨㄣ	ㄤ	ㄨ	ㄕ	ㄙ
+@uptime	248839
+e	engine-pinyin#zhuyin9	0	984149	1
+=		下ㄕ ㄔㄨ ㄓㄤ ㄧ ㄏㄜ	0	0	1	1	0	36	0	1		13	0	10	0	0	-1	0	0
+c	二丢丐丑之	于丢丐丑之	丑丢丐丑之	些丢丐丑之	二专丐丑之	丑	于
+y	ㄙㄣ	ㄕㄣ	ㄨㄣ	ㄤ	ㄨ	ㄕ	ㄙ
+@uptime	249073
+e	engine-pinyin#zhuyin9	0	984152	1
+=		下ㄕ ㄔㄨ ㄓㄤ ㄔㄨ ㄏㄜ	0	0	1	1	0	36	0	1		13	0	11	0	0	-1	0	0
+c	二丢丐丢之	于丢丐丢之	二丢仅丢之	二丢丐专之	丑丢丐丢之	丑	于
+y	ㄙㄣ	ㄕㄣ	ㄨㄣ	ㄤ	ㄨ	ㄕ	ㄙ
+@uptime	249900
+e	engine-pinyin#zhuyin9	0	49	1
+=	下二丢丐丢之		0	0	0	0	0	0	0	0		14	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄧ	0	0	1	1	0	17	0	1		15	0	-1	0	0	-1	0	0
+c	丑	人	亻	亽	亼	丢	专
+y	ㄧ	ㄣ	ㄔ	ㄘ
+@uptime	250438
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄧ ㄧ	0	0	1	1	0	9	0	1		16	0	-1	0	0	-1	0	0
+c	丑丑	人丑	丑人	亼丑	亻丑	丑	人
+y	ㄧ	ㄘㄣ	ㄔㄣ	ㄧㄣ	ㄣ	ㄔ	ㄘ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄧ ㄧ ㄧ	0	0	1	1	0	9	0	1		16	0	-1	0	0	-1	0	0
+c	丑丑丑	人丑丑	丑人丑	亼丑丑	亻丑丑	丑	人
+y	ㄧ	ㄘㄣ	ㄔㄣ	ㄧㄣ	ㄣ	ㄔ	ㄘ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄧ ㄧ ㄔㄨ	0	0	1	1	0	9	0	1		16	0	-1	0	0	-1	0	0
+c	丑丑丢	丑丑丑丑	丑丑丑二	丑丑专	丑人丢	丑	人
+y	ㄧ	ㄘㄣ	ㄔㄣ	ㄧㄣ	ㄣ	ㄔ	ㄘ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄧ ㄧ ㄔㄨ ㄞ	0	0	1	1	0	9	0	1		16	0	-1	0	0	-1	0	0
+c	丑丑丢丅	丑丑丑二丅	丑丑丑丑丅	丑丑丢万	丑丑专丅	丑	人
+y	ㄧ	ㄘㄣ	ㄔㄣ	ㄧㄣ	ㄣ	ㄔ	ㄘ
+@uptime	250567
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄧ ㄧ ㄧ ㄤ ㄐㄩ	0	0	1	1	0	9	0	1		16	0	-1	0	0	-1	0	0
+c	丑丑丑丑乗	丑丑丢乗	丑丑丑二乗	丑丑专乗	人丑丑丑乗	丑	人
+y	ㄧ	ㄘㄣ	ㄔㄣ	ㄧㄣ	ㄣ	ㄔ	ㄘ
+@uptime	251039
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄧ ㄧ ㄔㄨ ㄐㄩㄝ	0	0	1	1	0	9	0	1		16	0	-1	0	0	-1	0	0
+c	丑丑丢乙	丑丑丑二乙	丑丑丑丑乗世	丑丑丑丑乗丒	丑丑丢乗世	丑	人
+y	ㄧ	ㄘㄣ	ㄔㄣ	ㄧㄣ	ㄣ	ㄔ	ㄘ
+!page	pin	engine-pinyin#zhuyin9	2	*
+L	Done	3
+e	engine-pinyin#zhuyin9	6	0	1
+=	丑丑丑丑乗世		0	0	0	1	1	4	0	1		17	0	-1	0	0	-1	0	0
+c	乓义乓	乓	丅	乥
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		18	0	-1	0	0	-1	0	0
+c	丅	乓	万	丈	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	251083
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄐㄩ	0	0	1	1	0	10	0	1		19	0	-1	0	0	-1	0	0
+c	乗	乙	丅乿	丅业	丅三	丅	万
+y	ㄐㄩ	ㄍㄥ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	14	1	1
+=		ㄐㄩ	0	0	1	1	0	10	0	1		19	0	1	0	0	-1	0	0
+c	乗	乙	丅乿	丅业	丅三	丅	万
+y	ㄐㄩ	ㄍㄥ	ㄞ	ㄍ	ㄐ
+@uptime	251283
+e	engine-pinyin#zhuyin9	6	0	1
+=	乗		0	0	0	1	1	3	0	1		20	0	-1	0	0	-1	0	0
+c	一	丅	井
+@uptime	251410
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		21	0	-1	0	0	-1	0	0
+c	丅	乓	万	丈	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	251532
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ	0	0	1	1	0	11	0	1		22	0	-1	0	0	-1	0	0
+c	丿	乀	乂	举	丅乴	丅	万
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	251872
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄍㄜ ㄤ	0	0	1	1	0	15	0	1		22	0	-1	0	0	-1	0	0
+c	乀丑	丿丑	乀于	乀二	丿于	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984147	1
+=		ㄍㄜ ㄨㄛ	0	0	1	1	0	15	0	1		22	0	-1	0	0	-1	0	0
+c	乀亭	丿亭	乀丑乵	丿丑乵	乀京	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	252086
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄍㄜ ㄨㄛ ㄡ	0	0	1	1	0	15	0	1		22	0	-1	0	0	-1	0	0
+c	乀亭乸	乀亭乷	乀亭亸	乀亭义	乀亭亶	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	252908
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ	0	0	1	1	0	15	0	1		22	0	-1	0	0	-1	0	0
+c	乀亭之	丿亭之	乂亭之	举亭之	乀丑乵之	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	253146
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ ㄢ	0	0	1	1	0	15	0	1		22	0	-1	0	0	-1	0	0
+c	乀亭之下	乀亭之丌	乀亭之丼	丿亭之下	乂亭之下	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+?cand	engine-pinyin#zhuyin9	2	6
+Q	乀亭之丼		
+Q	丿亭之下		
+Q	乂亭之下		
+Q	丅		
+Q	丿		
+Q	乀		
+@uptime	253733
+e	engine-pinyin#zhuyin9	6	3	1
+=	丿亭之下		0	0	0	1	0	0	0	0		23	0	-1	0	0	-1	0	0
+@uptime	254602
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		24	0	-1	0	0	-1	0	0
+c	丅	乓	万	丈	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	254842
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ	0	0	1	1	0	11	0	1		25	0	-1	0	0	-1	0	0
+c	丿	乀	乂	举	丅乴	丅	万
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	6	0	1
+=	丿		0	0	0	1	0	0	0	0		26	0	-1	0	0	-1	0	0
+@uptime	255566
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		27	0	-1	0	0	-1	0	0
+c	丅	乓	万	丈	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ	0	0	1	1	0	11	0	1		28	0	-1	0	0	-1	0	0
+c	丿	乀	乂	举	丅乴	丅	万
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄍㄜ ㄤ	0	0	1	1	0	15	0	1		28	0	-1	0	0	-1	0	0
+c	举丑	举于	乀丑	举二	丿丑	举	丅
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984147	1
+=		ㄍㄜ ㄨㄛ	0	0	1	1	0	15	0	1		28	0	-1	0	0	-1	0	0
+c	乀亭	丿亭	举亭	举丑乵	举京	举	丅
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	256367
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄍㄜ ㄨㄛ ㄡ	0	0	1	1	0	15	0	1		28	0	-1	0	0	-1	0	0
+c	乀亭乸	丿亭乸	举亭乸	乀亭乷	举丑乵乸	举	丅
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ	0	0	1	1	0	15	0	1		28	0	-1	0	0	-1	0	0
+c	乀亭之	丿亭之	举亭之	乂亭之	举丑乵之	举	丅
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ ㄢ	0	0	1	1	0	16	0	1		28	0	-1	0	0	-1	0	0
+c	乀亭之下	乀亭之丌	乀亭之丼	丿亭之下	举亭之下	乂亭之下	举
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	6	0	1
+=	乀亭之下		0	0	0	1	0	0	0	0		29	0	-1	0	0	-1	0	0
+@uptime	256502
+e	engine-pinyin#zhuyin9	0	984150	0
+=		ㄋ	0	0	1	1	0	18	0	1		30	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+@uptime	257163
+e	engine-pinyin#zhuyin9	0	984149	0
+=		ㄇㄣ	0	0	1	1	0	14	0	1		31	0	-1	0	0	-1	0	0
+c	乨	乭人	乪	乩	乭丑	乭	买
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	5	0	1
+=		ㄇㄣ	1	1	0	1	0	14	7	1		31	0	-1	0	0	-1	0	0
+c	乮	乫	乲	乣	乯	乬	乣亾
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+@uptime	257788
+e	engine-pinyin#zhuyin9	4	0	1
+=		ㄇㄣ	0	0	1	1	0	14	0	1		31	0	-1	0	0	-1	0	0
+c	乨	乭人	乪	乩	乭丑	乭	买
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	6	2	1
+=	乪		0	0	0	1	0	0	0	0		32	0	-1	0	0	-1	0	0
+@uptime	257825
+e	engine-pinyin#zhuyin9	18	0	1
+=			0	0	0	0	0	0	0	0		32	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋ	0	0	1	1	0	18	0	1		33	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄇㄣ	0	0	1	1	0	14	0	1		34	0	-1	0	0	-1	0	0
+c	乨	乪	乭人	乩	乭丑	乭	买
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+@uptime	257983
+e	engine-pinyin#zhuyin9	6	0	1
+=	乨		0	0	0	1	1	1	0	1		35	0	-1	0	0	-1	0	0
+c	丅
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		36	0	-1	0	0	-1	0	0
+c	丅	乓	万	丈	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	258791
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄞ ㄧ	0	0	1	1	0	19	0	1		37	0	-1	0	0	-1	0	0
+c	丅丑	乓	乑	万亾	丅人	丅	万
+y	ㄞ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄞ ㄔㄨ	0	0	1	1	0	11	0	1		38	0	-1	0	0	-1	0	0
+c	丅丢	丅丑二	丅丑丑	丅专	丅丑于	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+@uptime	259414
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄞ ㄔㄨ ㄢ	0	0	1	1	0	12	0	1		38	0	-1	0	0	-1	0	0
+c	丅丢下	丅丢丼	丅丢丌	丅丢𠜎	丅专下	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄞ ㄔㄨ	0	0	1	1	0	11	0	1		38	0	-1	0	0	-1	0	0
+c	丅丢	丅丑二	丅丑丑	丅专	丅丑于	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+@uptime	260295
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄞ ㄔㄨ ㄢ	0	0	1	1	0	12	0	1		38	0	-1	0	0	-1	0	0
+c	丅丢下	丅丢丼	丅丢丌	丅丢𠜎	丅专下	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+@uptime	260918
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄞ ㄔㄨ ㄓㄤ	0	0	1	1	0	12	0	1		38	0	-1	0	0	-1	0	0
+c	丅丢丐	丅丢仅	丅丢仄	丅丢仇	丅丢下二	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+@uptime	261120
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄞ ㄔㄨ ㄓㄨㄥ	0	0	1	1	0	12	0	1		38	0	-1	0	0	-1	0	0
+c	丅丢仇	丅丢仈	丅丢仆	丅专仇	丅丑二仇	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+@uptime	261273
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄞ ㄔㄨ ㄓㄤ	0	0	1	1	0	12	0	1		38	0	-1	0	0	-1	0	0
+c	丅丢丐	丅丢仅	丅丢仄	丅丢仇	丅丢下二	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄞ ㄔㄨ ㄓㄨㄥ	0	0	1	1	0	12	0	1		38	0	-1	0	0	-1	0	0
+c	丅丢仇	丅丢仈	丅丢仆	丅专仇	丅丑二仇	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984144	1
+=		ㄞ ㄔㄨ ㄓㄨㄥ ㄚ	0	0	1	1	0	12	0	1		38	0	-1	0	0	-1	0	0
+c	丅丢仈一	丅丢仇一	丅丢仈七	丅丢仇七	丅丢仆一	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+@uptime	261729
+e	engine-pinyin#zhuyin9	0	984144	1
+=		ㄞ ㄔㄨ ㄓㄨㄥ ㄅㄚ	0	0	1	1	0	12	0	1		38	0	-1	0	0	-1	0	0
+c	丅丢仈世	丅丢仇世	丅丢仈丒	丅丢仆世	丅丢仇丒	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄞ ㄔㄨ ㄓㄨㄥ ㄅㄚ ㄢ	0	0	1	1	0	12	0	1		38	0	-1	0	0	-1	0	0
+c	丅丢仈世下	丅丢仇世下	丅丢仈世丼	丅丢仆世下	丅丢仇世丼	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+@uptime	262356
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ ㄔㄨ ㄓㄨㄥ ㄅㄚ ㄦ ㄞ	0	0	1	1	0	12	0	1		38	0	-1	0	0	-1	0	0
+c	丅丢仈世丼万	丅丢仈世什	丅丢仇世丼万	丅丢仈世丼丅	丅丢仈世下丅	丅	万
+y	ㄞ	ㄐㄧㄤ	ㄍㄣ	ㄐㄧ	ㄍ	ㄐ
+@uptime	263202
+e	engine-pinyin#zhuyin9	6	0	1
+=	丅丢仈世丼万		0	0	0	1	0	0	0	0		39	0	-1	0	0	-1	0	0
+@uptime	263665
+e	engine-pinyin#zhuyin9	6	2	1
+=			0	0	0	0	0	0	0	0		39	0	-1	0	0	-1	0	0
+@uptime	264513
+e	engine-pinyin#zhuyin9	0	984150	0
+=		ㄋ	0	0	1	1	0	18	0	1		40	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+@uptime	264724
+e	engine-pinyin#zhuyin9	0	984149	0
+=		ㄇㄣ	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
+c	乨	乪	乭人	乩	乭丑	乭	买
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+?counts
+Q	0	11	1
+!undo	engine-pinyin#zhuyin9
+L	Unavailable
+e	engine-pinyin#zhuyin9	6	0	1
+=	乨		0	0	0	1	1	1	0	1		42	0	-1	0	0	-1	0	0
+c	丅
+e	engine-pinyin#zhuyin9	18	0	1
+=			0	0	0	1	0	0	0	0		42	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋ	0	0	1	1	0	18	0	1		43	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	1	0	1
+=			0	0	0	1	0	0	0	0		44	0	-1	0	0	-1	0	0
+@uptime	264790
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋ	0	0	1	1	0	18	0	1		45	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄇㄣ	0	0	1	1	0	14	0	1		46	0	-1	0	0	-1	0	0
+c	乨	乪	乭人	乩	乭丑	乭	买
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+?words	LEARNED
+Q	丅乗一义	ai ju a hao	0	20428	0	9
+Q	义丅丅乗	hao shang shang ju	0	20428	0	1
+Q	乴世	nv le	0	20428	0	2
+Q	乴仇丅乴	nv zhong ai nv	0	20428	0	4
+Q	乡乲乨丢	lve ni men chu	0	20428	0	5
+Q	世乓义乓	le jian hao jian	0	20428	0	6
+Q	亸丅丑	xiang ai ang	0	20428	0	3
+Q	乵义	o hao	0	20428	0	7
+Q	乀亭乀丑	ge wo ge yi	0	20428	0	8
+Q	世丅丢乓	le ai chu jian	0	20428	0	10
+Q	乀亭之下	ge wo he an	0	20428	0	11
+e	engine-pinyin#zhuyin9	6	0	1
+=	乨		0	0	0	1	1	1	0	1		47	0	-1	0	0	-1	0	0
+c	丅
+@uptime	264988
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋ	0	0	1	1	0	18	0	1		48	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+@uptime	265275
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄇㄣ	0	0	1	1	0	14	0	1		49	0	-1	0	0	-1	0	0
+c	乨	乪	乭人	乩	乭丑	乭	买
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+@uptime	266178
+e	engine-pinyin#zhuyin9	0	32	1
+=	乨		0	0	0	1	1	1	0	1		50	0	-1	0	1	-1	0	0
+c	丅
+@uptime	266621
+e	engine-pinyin#zhuyin9	18	0	1
+=			0	0	0	1	0	0	0	0		50	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄕ	0	0	1	1	0	53	0	1		51	0	-1	0	0	-1	0	0
+c	于	二	丑	些	一	亚	亏
+y	ㄤ	ㄨ	ㄕ	ㄙ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄕㄤ	0	0	1	1	0	47	0	1		52	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丑丑	丑	二
+y	ㄕㄤ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄕㄤ ㄞ	0	0	1	1	0	43	0	1		53	0	-1	0	0	-1	0	0
+c	丅丅	亃丅	亅丅	亄丅	丅万	丅	亃
+y	ㄕㄤ	ㄕㄨㄞ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
+@uptime	267527
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄕㄤ ㄞ ㄧ	0	0	1	1	0	43	0	1		53	0	-1	0	0	-1	0	0
+c	丅丅丑	二亊万亻	些亊万亻	于亊万亻	丑亊万亻	丅	亃
+y	ㄕㄤ	ㄕㄨㄞ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
+@uptime	268335
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄕㄤ ㄐㄧㄢ	0	0	1	1	0	42	0	1		53	0	-1	0	0	-1	0	0
+c	丅乓	丅乑	亃乓	亃乑	亅乓	丅	亃
+y	ㄕㄤ	ㄕㄨㄞ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
+@uptime	269167
+e	engine-pinyin#zhuyin9	0	49	1
+=	丅乓		0	0	0	0	0	0	0	0		54	0	-1	0	0	-1	0	0
+@uptime	270046
+e	engine-pinyin#zhuyin9	6	0	1
+=			0	0	0	0	0	0	0	0		54	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984148	1
+=		ㄑ	0	0	0	1	0	2	0	1		55	0	-1	0	0	-1	0	0
+c	乼	乻
+y	ㄟ	ㄎ	ㄑ
+@uptime	270477
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄑㄩ	0	0	0	1	0	2	0	1		56	0	-1	0	0	-1	0	0
+c	乼	乻
+y	ㄑㄩ	ㄎㄥ	ㄟ	ㄎ	ㄑ
+@uptime	270637
+e	engine-pinyin#zhuyin9	0	984147	1
+=		ㄑㄩ ㄛ	0	0	0	1	0	7	0	1		56	0	-1	0	0	-1	0	0
+c	乼乵	乼亦	乻乵	乼交	乼亨	乼	乻
+y	ㄑㄩ	ㄎㄥ	ㄟ	ㄎ	ㄑ
+@uptime	271134
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄑㄩ ㄛ ㄞ	0	0	0	1	0	7	0	1		56	0	-1	0	0	-1	0	0
+c	乼乵丅	乼乵万	乼乵丈	乼乵乓	乼乵乑	乼	乻
+y	ㄑㄩ	ㄎㄥ	ㄟ	ㄎ	ㄑ
+@uptime	271376
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄑㄩ ㄛ ㄐㄩ	0	0	0	1	0	7	0	1		56	0	-1	0	0	-1	0	0
+c	乼乵乗	乼乵乙	乻乵乗	乼乵丅乿	乼乵丅业	乼	乻
+y	ㄑㄩ	ㄎㄥ	ㄟ	ㄎ	ㄑ
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄑㄩ ㄛ ㄐㄩㄝ	0	0	0	1	0	7	0	1		56	0	-1	0	0	-1	0	0
+c	乼乵乙	乼乵乗世	乼乵乗丒	乼乵乘	乼乵乗乛	乼	乻
+y	ㄑㄩ	ㄎㄥ	ㄟ	ㄎ	ㄑ
+@uptime	271654
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄑㄩ ㄛ ㄐㄩ ㄌㄞ	0	0	0	1	0	7	0	1		56	0	-1	0	0	-1	0	0
+c	乼乵乗乛	乼乵乙丅	乼乵乗九	乼乵乗丏	乼乵乗乚	乼	乻
+y	ㄑㄩ	ㄎㄥ	ㄟ	ㄎ	ㄑ
+@uptime	271711
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄑㄩ ㄛ ㄐㄩㄝ	0	0	0	1	0	7	0	1		56	0	-1	0	0	-1	0	0
+c	乼乵乙	乼乵乗世	乼乵乗丒	乼乵乘	乼乵乗乛	乼	乻
+y	ㄑㄩ	ㄎㄥ	ㄟ	ㄎ	ㄑ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄑㄩ ㄛ ㄐㄩ ㄌㄞ	0	0	0	1	0	7	0	1		56	0	-1	0	0	-1	0	0
+c	乼乵乗乛	乼乵乙丅	乼乵乗九	乼乵乗丏	乼乵乗乚	乼	乻
+y	ㄑㄩ	ㄎㄥ	ㄟ	ㄎ	ㄑ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄑㄩ ㄛ ㄐㄩㄝ ㄍㄜ	0	0	0	1	0	7	0	1		56	0	-1	0	0	-1	0	0
+c	乼乵乙丿	乼乵乙乀	乼乵乗乛乲	乼乵乙举	乼乵乙乂	乼	乻
+y	ㄑㄩ	ㄎㄥ	ㄟ	ㄎ	ㄑ
+@uptime	272051
+e	engine-pinyin#zhuyin9	6	0	1
+=	乼乵乙丿		0	0	0	1	0	0	0	0		57	0	-1	0	0	-1	0	0
+@at	1765097320000
+@uptime	272377
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		58	0	-1	0	0	-1	0	0
+c	丅	乓	万	丈	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+@uptime	273217
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ	0	0	1	1	0	11	0	1		59	0	-1	0	0	-1	0	0
+c	丿	乀	乂	举	丅乴	丅	万
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄍㄜ ㄤ	0	0	1	1	0	15	0	1		59	0	-1	0	0	-1	0	0
+c	乀丑	举丑	乀于	乀二	举于	乀	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	273932
+e	engine-pinyin#zhuyin9	0	984147	1
+=		ㄍㄜ ㄨㄛ	0	0	1	1	0	15	0	1		59	0	-1	0	0	-1	0	0
+c	乀亭	丿亭	举亭	乀丑乵	举丑乵	乀	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄍㄜ ㄤ	0	0	1	1	0	15	0	1		59	0	-1	0	0	-1	0	0
+c	乀丑	举丑	乀于	乀二	举于	乀	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	274473
+e	engine-pinyin#zhuyin9	0	984147	1
+=		ㄍㄜ ㄨㄛ	0	0	1	1	0	15	0	1		59	0	-1	0	0	-1	0	0
+c	乀亭	丿亭	举亭	乀丑乵	举丑乵	乀	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	274972
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄍㄜ ㄨㄛ ㄡ	0	0	1	1	0	15	0	1		59	0	-1	0	0	-1	0	0
+c	乀亭乸	乀亭乷	乀亭亸	乀亭义	乀亭亶	乀	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	275840
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ	0	0	1	1	0	15	0	1		59	0	-1	0	0	-1	0	0
+c	乀亭之	丿亭之	举亭之	乂亭之	乀丑乵之	乀	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	276741
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ ㄢ	0	0	1	1	0	15	0	1		59	0	-1	0	0	-1	0	0
+c	乀亭之下	乀亭之丌	乀亭之丼	丿亭之下	举亭之下	乀	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	277650
+e	engine-pinyin#zhuyin9	5	0	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ ㄢ	1	1	1	1	0	15	7	1		59	0	-1	0	0	-1	0	0
+c	丅	乂	举	万	丈	丆	乁
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	4	0	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ ㄢ	0	0	1	1	0	15	0	1		59	0	-1	0	0	-1	0	0
+c	乀亭之下	乀亭之丌	乀亭之丼	丿亭之下	举亭之下	乀	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	6	4	1
+=	举亭之下		0	0	0	1	0	0	0	0		60	0	-1	0	0	-1	0	0
+@uptime	278188
+e	engine-pinyin#zhuyin9	6	0	1
+=			0	0	0	0	0	0	0	0		60	0	-1	0	0	-1	0	0
+@uptime	278680
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄡ	0	0	1	1	0	22	0	1		61	0	-1	0	0	-1	0	0
+c	乸	乷	亸	义	亶	乹	之
+y	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄒㄧ	0	0	1	1	0	16	0	1		62	0	-1	0	0	-1	0	0
+c	亰	亸	亳	亶	亱	乸	乷
+y	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	278767
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄒㄧㄤ	0	0	1	1	0	15	0	1		63	0	-1	0	0	-1	0	0
+c	亸	亹	亷	乸丢	亰丑	乸	乷
+y	ㄒㄧㄤ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄒㄧㄤ ㄢ	0	0	1	1	0	18	0	1		63	0	-1	0	0	-1	0	0
+c	亸下	亸丼	亸丌	亸𠜎	亹下	亸	乸
+y	ㄒㄧㄤ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄒㄧㄤ ㄦ ㄞ	0	0	1	1	0	18	0	1		63	0	-1	0	0	-1	0	0
+c	亸丼万	亸什	亸下丅	亸丼丅	亸丝	亸	乸
+y	ㄒㄧㄤ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	279409
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄒㄧㄤ ㄢ ㄐㄩ	0	0	1	1	0	18	0	1		63	0	-1	0	0	-1	0	0
+c	亸下乗	亸丼乗	亸丌乗	亸𠜎乗	亸丽乗	亸	乸
+y	ㄒㄧㄤ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	280160
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄒㄧㄤ ㄢ ㄐㄩ ㄢ	0	0	1	1	0	18	0	1		63	0	-1	0	0	-1	0	0
+c	亸下乗下	亸丼乗下	亸丌乗下	亸𠜎乗下	亸下乗丼	亸	乸
+y	ㄒㄧㄤ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄒㄧㄤ ㄢ ㄐㄩ ㄓㄤ	0	0	1	1	0	18	0	1		63	0	-1	0	0	-1	0	0
+c	亸下乗丐	亸丼乗丐	亸丌乗丐	亸下乗仅	亸下乗下二	亸	乸
+y	ㄒㄧㄤ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄒㄧㄤ ㄢ ㄐㄩ ㄓㄨㄥ	0	0	1	1	0	18	0	1		63	0	-1	0	0	-1	0	0
+c	亸下乗仇	亸丼乗仇	亸下乗仈	亸丼乗仈	亸丌乗仇	亸	乸
+y	ㄒㄧㄤ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
+?cand	engine-pinyin#zhuyin9	1	6
+Q	亸丼乗仇		
+Q	亸下乗仈		
+Q	亸丼乗仈		
+Q	亸丌乗仇		
+Q	亸		
+Q	乸		
+@uptime	280354
+e	engine-pinyin#zhuyin9	6	0	1
+=	亸下乗仇		0	0	0	1	1	2	0	1		64	0	-1	0	0	-1	0	0
+c	乲乢乄	丅
+e	engine-pinyin#zhuyin9	18	0	1
+=			0	0	0	1	0	0	0	0		64	0	-1	0	0	-1	0	0
+@uptime	281223
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋ	0	0	1	1	0	18	0	1		65	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+@uptime	281467
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄇㄣ	0	0	1	1	0	14	0	1		66	0	-1	0	0	-1	0	0
+c	乨	乪	乭人	乩	乭丑	乭	买
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+@uptime	282193
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄇㄣ ㄞ	0	0	1	1	0	17	0	1		66	0	-1	0	0	-1	0	0
+c	乨丅	乪丅	乨万	乨丈	乨乓	乨	乪
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+@uptime	282412
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄇㄣ	0	0	1	1	0	14	0	1		66	0	-1	0	0	-1	0	0
+c	乨	乪	乭人	乩	乭丑	乭	买
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+@uptime	282658
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄇㄣ ㄞ	0	0	1	1	0	17	0	1		66	0	-1	0	0	-1	0	0
+c	乨丅	乪丅	乨万	乨丈	乨乓	乨	乪
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+@uptime	283056
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄇㄣ ㄞ ㄧ	0	0	1	1	0	17	0	1		66	0	-1	0	0	-1	0	0
+c	乨丅丑	乨乓	乨乑	乨万亾	乨丅人	乨	乪
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄇㄣ ㄞ ㄔㄨ	0	0	1	1	0	17	0	1		66	0	-1	0	0	-1	0	0
+c	乨丅丢	乨丅丑丑	乨丅专	乨丅丑二	乨丅丑于	乨	乪
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄇㄣ ㄞ ㄔㄤ ㄏ	0	0	1	1	0	17	0	1		66	0	-1	0	0	-1	0	0
+c	乨丅东乊	乨丅丢乸	乨丅丢乷	乨丅丢亸	乨丅丢义	乨	乪
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄇㄣ ㄞ ㄔㄤ ㄏㄠ	0	0	1	1	0	17	0	1		66	0	-1	0	0	-1	0	0
+c	乨丅东乊	乨丅丢义	乪丅东乊	乨丅丢乇	乨丅丑丑义	乨	乪
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	2	0	1
+=	ㄇㄣㄞㄔㄤㄏㄠ		0	0	0	1	0	0	0	0		67	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	6	2	1
+=			0	0	0	0	0	0	0	0		67	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋ	0	0	1	1	0	18	0	1		68	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄇㄣ	0	0	1	1	0	14	0	1		69	0	-1	0	0	-1	0	0
+c	乨	乪	乭人	乩	乭丑	乭	买
+y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
+!report	engine-pinyin#zhuyin9	4	*
+L	Text	youmo learning report 1\nim engine-pinyin#zhuyin9\ncode zy:nine ㄇㄋㄜ ㄔㄘㄣㄧ\n1 乨 USED 7\n2 乪 USED 1\n3 乭人 DICTIONARY 0\n4 乩 DICTIONARY 0\n5 乭丑 DICTIONARY 0\n6 乭 ? 0\n7 买 ? 0\n8 乮 ? 0\n9 乫 DICTIONARY 0\n10 乲 DICTIONARY 0\n11 乣 ? 0\n12 乯 ? 0\n13 乬 ? 0\n14 乣亾 DICTIONARY 0\n
+e	engine-pinyin#zhuyin9	6	0	1
+=	乨		0	0	0	1	1	1	0	1		70	0	-1	0	0	-1	0	0
+c	丅
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋ	0	0	1	1	0	18	0	1		71	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+@uptime	283464
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄋㄩ	0	0	1	1	0	11	0	1		72	0	-1	0	0	-1	0	0
+c	乴	乳	乭乿	乭业	乭三	乭	买
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	284230
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄋㄩ ㄌ	0	0	1	1	0	14	0	1		73	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乴乛	乴习	乴乞	乴	乭
+y	ㄋㄩ	ㄋㄩㄝ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	284712
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋㄩ ㄌㄜ	0	0	1	1	0	13	0	1		73	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乴乞	乴也	乳世	乴	乭
+y	ㄋㄩ	ㄋㄩㄝ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	284820
+e	engine-pinyin#zhuyin9	6	1	1
+=	乴丒		0	0	0	1	1	1	0	1		74	0	-1	0	0	-1	0	0
+c	人
+@uptime	284928
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄖ	0	0	0	1	0	7	0	1		75	0	-1	0	0	-1	0	0
+c	乿	业	三	亁	亀	乽	乾
+y	ㄥ	ㄩ	ㄖ
+@uptime	285636
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄖㄣ	0	0	0	1	0	7	0	1		76	0	-1	0	0	-1	0	0
+c	乿	业	三	亁	亀	乽	乾
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄖㄣ ㄞ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿丅	乿万	乿丈	业丅	乿乓	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄖㄣ ㄞ ㄧ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿丅丑	乿乓	乿乑	乿万亾	业丅丑	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+@uptime	286410
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄖㄣ ㄐㄧㄢ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿乓	乿乑	业乓	三乓	亁乓	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+@uptime	286857
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄖㄣ ㄐㄧㄢ ㄢ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿乓下	乿乑下	乿乓丼	乿乓丌	乿乑丼	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄖㄣ ㄐㄧㄢ ㄦ ㄞ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿乑丼万	乿乓丼万	乿乑什	乿乓下丅	乿乓什	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+@uptime	286969
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄖㄣ ㄐㄧㄢ ㄢ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿乓下	乿乑下	乿乓丼	乿乓丌	乿乑丼	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+@uptime	287108
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄖㄣ ㄐㄧㄢ ㄦ ㄞ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿乑丼万	乿乓丼万	乿乑什	乿乓下丅	乿乓什	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+@uptime	287219
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄖㄣ ㄐㄧㄢ ㄢ ㄍㄜ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿乓下丿	乿乑下丿	乿乓丼丿	乿乓下乀	乿乓丌丿	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+@uptime	287440
+e	engine-pinyin#zhuyin9	0	984144	1
+=		ㄖㄣ ㄐㄧㄢ ㄦ ㄞ ㄇㄚ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿乑丼万下	乿乓丼万下	乿乑什下	乿乓下丅下	乿乓什下	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+@uptime	288207
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄖㄣ ㄐㄧㄢ ㄢ ㄍㄜ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿乓下丿	乿乑下丿	乿乓丼丿	乿乓下乀	乿乓丌丿	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+@uptime	288285
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄖㄣ ㄐㄧㄢ ㄦ ㄞ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿乑丼万	乿乓丼万	乿乑什	乿乓下丅	乿乓什	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+@uptime	288950
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄖㄣ ㄐㄧㄢ ㄢ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿乓下	乿乑下	乿乓丼	乿乓丌	乿乑丼	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄖㄣ ㄐㄧㄢ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿乓	乿乑	业乓	三乓	亁乓	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+@uptime	289030
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄖㄣ ㄞ ㄧ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿丅丑	乿乓	乿乑	乿万亾	业丅丑	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄖㄣ ㄞ	0	0	1	1	0	12	0	1		76	0	-1	0	0	-1	0	0
+c	乿丅	乿万	乿丈	业丅	乿乓	乿	业
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+@uptime	289627
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄖㄣ	0	0	0	1	0	7	0	1		76	0	-1	0	0	-1	0	0
+c	乿	业	三	亁	亀	乽	乾
+y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄖ	0	0	0	1	0	7	0	1		77	0	-1	0	0	-1	0	0
+c	乿	业	三	亁	亀	乽	乾
+y	ㄥ	ㄩ	ㄖ
+!unpin	engine-pinyin#zhuyin9	2	*
+L	Unavailable
+e	engine-pinyin#zhuyin9	0	984145	0
+=		ㄖ ㄞ	0	0	1	1	0	12	0	1		77	0	-1	0	0	-1	0	0
+c	乿丅	业丅	三丅	亁丅	乿万	乿	业
+y	ㄥ	ㄩ	ㄖ
+@uptime	289718
+e	engine-pinyin#zhuyin9	0	984149	0
+=		ㄖ ㄞ ㄧ	0	0	1	1	0	12	0	1		77	0	-1	0	0	-1	0	0
+c	乿丅丑	乿乓	业丅丑	乿乑	三丅丑	乿	业
+y	ㄥ	ㄩ	ㄖ
+e	engine-pinyin#zhuyin9	0	984153	0
+=		ㄖ ㄐㄧㄝ	0	0	1	1	0	12	0	1		77	0	-1	0	0	-1	0	0
+c	乿乖	业乖	三乖	亁乖	亀乖	乿	业
+y	ㄥ	ㄩ	ㄖ
+e	engine-pinyin#zhuyin9	0	984146	0
+=		ㄖ ㄐㄧㄝ ㄢ	0	0	1	1	0	12	0	1		77	0	-1	0	0	-1	0	0
+c	乿乖下	业乖下	三乖下	乿乖丼	业乖丼	乿	业
+y	ㄥ	ㄩ	ㄖ
+@uptime	289913
+e	engine-pinyin#zhuyin9	0	984152	0
+=		ㄖ ㄐㄧㄝ ㄓㄤ	0	0	1	1	0	12	0	1		77	0	-1	0	0	-1	0	0
+c	乿乖丐	业乖丐	三乖丐	乿乖仅	业乖仅	乿	业
+y	ㄥ	ㄩ	ㄖ
+e	engine-pinyin#zhuyin9	6	5	1
+=		乿ㄐㄧㄝ ㄓㄤ	0	0	1	1	0	10	0	1		78	0	-1	0	0	-1	0	0
+c	乖丐	乖仅	乖仄	乖下二	乖仇	丅	乖
+y	ㄐㄧㄝ	ㄍㄣ	ㄐㄧ	ㄞ	ㄍ	ㄐ
+!unpin	engine-pinyin#zhuyin9	2	*
+L	Unavailable
+e	engine-pinyin#zhuyin9	0	984153	0
+=		乿ㄐㄧㄝ ㄓㄤ ㄌ	0	0	1	1	0	10	0	1		78	0	-1	0	0	-1	0	0
+c	乖丐世	乖丐丒	乖下二世	乖丐乛	乖丼二世	丅	乖
+y	ㄐㄧㄝ	ㄍㄣ	ㄐㄧ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984150	0
+=		乿ㄐㄧㄝ ㄓㄤ ㄌㄜ	0	0	1	1	0	10	0	1		78	0	-1	0	0	-1	0	0
+c	乖丐世	乖丐丒	乖下二世	乖仅世	乖丼二世	丅	乖
+y	ㄐㄧㄝ	ㄍㄣ	ㄐㄧ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984146	0
+=		乿ㄐㄧㄝ ㄓㄤ ㄌㄜ ㄢ	0	0	1	1	0	10	0	1		78	0	-1	0	0	-1	0	0
+c	乖丐世下	乖丐世丼	乖丐世丌	乖下二世下	乖丐丒下	丅	乖
+y	ㄐㄧㄝ	ㄍㄣ	ㄐㄧ	ㄞ	ㄍ	ㄐ
+?words	ADDED
+@uptime	290007
+e	engine-pinyin#zhuyin9	6	0	1
+=	乿乖丐世下		0	0	0	1	0	0	0	0		79	0	-1	0	0	-1	0	0
+?counts
+Q	0	12	1
+@uptime	290689
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄡ	0	0	1	1	0	22	0	1		80	0	-1	0	0	-1	0	0
+c	乸	乷	亸	义	亶	乹	之
+y	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	290735
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄏㄜ	0	0	1	1	0	10	0	1		81	0	-1	0	0	-1	0	0
+c	之	乸乴	乸乭	乸下	乸乨	乸	乷
+y	ㄏㄜ	ㄡ	ㄠ	ㄏ	ㄒ
+!page	menu	engine-pinyin#zhuyin9	0	*
+L	Menu	之	DICTIONARY	DELETE,BLOCK,PIN,WHY	EVERYWHERE
+W	USED	7	zy:nine			0	0
+e	engine-pinyin#zhuyin9	6	0	1
+=	之		0	0	0	1	1	1	0	1		82	0	-1	0	0	-1	0	0
+c	下
+@uptime	291415
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋ	0	0	1	1	0	18	0	1		83	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+@uptime	291831
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄋㄩ	0	0	1	1	0	11	0	1		84	0	-1	0	0	-1	0	0
+c	乴	乳	乭乿	乭业	乭三	乭	买
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984153	1
+=		ㄋㄩ ㄌ	0	0	1	1	0	14	0	1		85	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乴乛	乴习	乴乞	乴	乭
+y	ㄋㄩ	ㄋㄩㄝ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋㄩ ㄌㄜ	0	0	1	1	0	13	0	1		85	0	-1	0	0	-1	0	0
+c	乴世	乴丒	乴乞	乴也	乳世	乴	乭
+y	ㄋㄩ	ㄋㄩㄝ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	6	0	1
+=	乴世		0	0	0	1	1	1	0	1		86	0	-1	0	0	-1	0	0
+c	乥
+e	engine-pinyin#zhuyin9	6	1	1
+=			0	0	0	1	1	1	0	1		86	0	-1	0	0	-1	0	0
+c	乥
+@uptime	292094
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄞ	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
+c	丅	乓	万	丈	乑	丆	丿
+y	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ	0	0	1	1	0	11	0	1		88	0	-1	0	0	-1	0	0
+c	丿	乀	乂	举	丅乴	丅	万
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+@uptime	292777
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄍㄜ ㄤ	0	0	1	1	0	15	0	1		88	0	-1	0	0	-1	0	0
+c	乀丑	丿丑	乀于	乀二	丿于	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984147	1
+=		ㄍㄜ ㄨㄛ	0	0	1	1	0	15	0	1		88	0	-1	0	0	-1	0	0
+c	乀亭	丿亭	举亭	乀丑乵	乀京	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄍㄜ ㄨㄛ ㄡ	0	0	1	1	0	15	0	1		88	0	-1	0	0	-1	0	0
+c	乀亭乸	丿亭乸	乀亭乷	丿亭乷	乀亭亸	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ	0	0	1	1	0	15	0	1		88	0	-1	0	0	-1	0	0
+c	乀亭之	丿亭之	举亭之	乂亭之	乀京之	丅	丿
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄍㄜ ㄨㄛ ㄏㄜ ㄢ	0	0	1	1	0	16	0	1		88	0	-1	0	0	-1	0	0
+c	乀亭之下	乀亭之丌	乀亭之丼	丿亭之下	举亭之下	丿亭之丼	丅
+y	ㄍㄜ	ㄞ	ㄍ	ㄐ
+e	engine-pinyin#zhuyin9	6	0	1
+=	乀亭之下		0	0	0	1	0	0	0	0		89	0	-1	0	0	-1	0	0
+@uptime	293260
+e	engine-pinyin#zhuyin9	18	0	1
+=			0	0	0	0	0	0	0	0		89	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄡ	0	0	1	1	0	22	0	1		90	0	-1	0	0	-1	0	0
+c	乸	乷	亸	义	亶	乹	之
+y	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	293586
+e	engine-pinyin#zhuyin9	0	984151	1
+=		ㄏㄠ	0	0	1	1	0	11	0	1		91	0	-1	0	0	-1	0	0
+c	义	乇	与	乸乸	么	乸	乷
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+e	engine-pinyin#zhuyin9	5	0	1
+=		ㄏㄠ	1	1	0	1	0	11	7	1		91	0	-1	0	0	-1	0	0
+c	乹	乶	乺	乊
+y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
+@uptime	294200
+e	engine-pinyin#zhuyin9	6	3	1
+=	乸乸		0	0	0	1	1	2	0	1		92	0	-1	0	0	-1	0	0
+c	仁亲	丛亲
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄢ	0	0	1	1	0	30	0	1		93	0	-1	0	0	-1	0	0
+c	下	丌	丼	𠜎	丽	仇	丸
+y	ㄢ	ㄦ	ㄓ	ㄗ
+@uptime	295095
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄓㄤ	0	0	1	1	0	28	0	1		94	0	-1	0	0	-1	0	0
+c	丐	下二	仅	丼丑	丼于	下	丌
+y	ㄓㄤ	ㄗㄤ	ㄓㄨ	ㄗㄨ	ㄢ	ㄦ	ㄓ	ㄗ
+e	engine-pinyin#zhuyin9	0	984149	1
+=		ㄓㄤ ㄧ	0	0	1	1	0	24	0	1		95	0	-1	0	0	-1	0	0
+c	丐丑	下二丑	丼丑丑	下丑丑	丼二丑	下	丐
+y	ㄓㄤ	ㄓㄨㄣ	ㄗㄨㄣ	ㄗㄤ	ㄓㄨ	ㄗㄨ	ㄢ	ㄦ	ㄓ	ㄗ
+@uptime	295374
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄓㄤ ㄔㄨ	0	0	1	1	0	24	0	1		95	0	-1	0	0	-1	0	0
+c	丐丢	下二丢	丐丑丑	丼二丢	丐专	下	丐
+y	ㄓㄤ	ㄓㄨㄣ	ㄗㄨㄣ	ㄗㄤ	ㄓㄨ	ㄗㄨ	ㄢ	ㄦ	ㄓ	ㄗ
+@uptime	296222
+e	engine-pinyin#zhuyin9	6	0	1
+=	丐丢		0	0	0	1	0	0	0	0		96	0	-1	0	0	-1	0	0
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋ	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+@uptime	296808
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄋㄩ	0	0	1	1	0	11	0	1		1	0	-1	0	0	-1	0	0
+c	乴	乳	乭乿	乭业	乭三	乭	买
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	1	0	1
+=		ㄋ	0	0	1	1	0	18	0	1		2	0	-1	0	0	-1	0	0
+c	乴	乭	下	乨	买	书	乮
+y	ㄜ	ㄇ	ㄋ
+@uptime	297052
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄋㄩ	0	0	1	1	0	11	0	1		3	0	-1	0	0	-1	0	0
+c	乴	乳	乭乿	乭业	乭三	乭	买
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984146	1
+=		ㄋㄩ ㄢ	0	0	1	1	0	13	0	1		3	0	-1	0	0	-1	0	0
+c	乴下	乴丼	乴丌	乴𠜎	乴丽	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄋㄩ ㄓㄤ	0	0	1	1	0	13	0	1		3	0	-1	0	0	-1	0	0
+c	乴丐	乴仅	乴仄	乴仇	乴下二	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	297965
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄋㄩ ㄓㄨㄥ	0	0	1	1	0	13	0	1		3	0	-1	0	0	-1	0	0
+c	乴仇	乴仈	乴仆	乴丗	乴丁	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	298852
+e	engine-pinyin#zhuyin9	0	984145	1
+=		ㄋㄩ ㄓㄨㄥ ㄞ	0	0	1	1	0	13	0	1		3	0	-1	0	0	-1	0	0
+c	乴仇丅	乴仈丅	乴仆丅	乴仇万	乴仇丈	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+e	engine-pinyin#zhuyin9	0	984150	1
+=		ㄋㄩ ㄓㄨㄥ ㄍㄜ	0	0	1	1	0	14	0	1		3	0	-1	0	0	-1	0	0
+c	乴仇丿	乴仇丅乴	乴仇乀	乴仈丿	乴仈乀	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+@uptime	299360
+e	engine-pinyin#zhuyin9	0	984154	1
+=		ㄋㄩ ㄓㄨㄥ ㄞ ㄋㄩ	0	0	1	1	0	13	0	1		3	0	-1	0	0	-1	0	0
+c	乴仇丅乴	乴丗丅乴	乴仈丅乴	乴仆丅乴	乴仇丈乴	乴	乭
+y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
+?cand	engine-pinyin#zhuyin9	0	5
+Q	乴仇丅乴		
+Q	乴丗丅乴		
+Q	乴仈丅乴		
+Q	乴仆丅乴		
+Q	乴仇丈乴		
+@uptime	299791
+e	engine-pinyin#zhuyin9	6	0	1
+=	乴仇丅乴		0	0	0	1	1	1	0	1		4	0	-1	0	0	-1	0	0
+c	乌乿丞丅
+e	engine-pinyin#zhuyin9	0	984144	1
+=		ㄚ	0	0	1	1	0	36	0	1		5	0	-1	0	0	-1	0	0
+c	一	七	😀	😁	丯	世	丰
+y	ㄚ	ㄅ	ㄉ
+@uptime	300627
+e	engine-pinyin#zhuyin9	0	984144	1
+=		ㄅㄚ	0	0	1	1	0	15	0	1		6	0	-1	0	0	-1	0	0
+c	世	丒	专	丘	一一	一	七
+y	ㄅㄚ	ㄉㄚ	ㄚ	ㄅ	ㄉ
+@uptime	301354
+e	engine-pinyin#zhuyin9	0	984152	1
+=		ㄅㄚ ㄕ	0	0	1	1	0	20	0	1		6	0	-1	0	0	-1	0	0
+c	世于	世丑	世二	世些	世一	世	丒
+y	ㄅㄚ	ㄉㄚ	ㄚ	ㄅ	ㄉ
+e	engine-pinyin#zhuyin9	0	984147	1
+=		ㄅㄚ ㄨㄛ	0	0	1	1	0	19	0	1		6	0	-1	0	0	-1	0	0
+c	世亭	世京	世七	世丑乵	世二乵	世	丒
+y	ㄅㄚ	ㄉㄚ	ㄚ	ㄅ	ㄉ
+@uptime	301864
+e	engine-pinyin#zhuyin9	6	0	1
+=	世亭		0	0	0	1	1	2	0	1		7	0	-1	0	0	-1	0	0
+c	之	乿
+@at	1765183720000

@@ -9,7 +9,8 @@ use super::engines::{EngineHost, Engines};
 use super::factory::NoSeams;
 use super::settings::EngineSettings;
 use super::{UserWord, UserWordKind};
-use crate::data::{PinyinData, WordIndex};
+use crate::data::{CodeTable, PinyinData, WordIndex};
+use crate::english::EnglishData;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::learning_control::Span;
 use crate::learn::control::learning_op::{
@@ -20,6 +21,8 @@ use crate::reading::ReadingStyle;
 use crate::session::dump::write;
 use crate::session::script::{action, esc, unesc};
 use crate::session::{Clock, Context};
+use crate::stroke::Strokes;
+use crate::stroke::dump::char_score;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -28,7 +31,17 @@ use std::sync::atomic::{AtomicI64, Ordering};
 pub fn run<'d>(data: &'d PinyinData<'d>, blobs: &'d dyn Blobs, script: &str, out: &mut String) {
     let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let latin = LatinWords::of(&data.dictionary);
-    let assets = EngineAssets::new(data, &index, &latin, blobs, Box::new(|_| {}));
+    // English's data when the files hold it, as the Kotlin assets read it
+    let english_buf = blobs.load(super::assets::files::ENGLISH_DATA).ok();
+    let english = english_buf.as_deref().and_then(|b| EnglishData::open(b, false).ok());
+    let stroke_buf = blobs.load(super::assets::files::STROKE_DATA).ok();
+    let strokes = stroke_buf
+        .as_deref()
+        .and_then(|b| CodeTable::open(b, false).ok())
+        .and_then(|t| Strokes::new(t, char_score(data, &index)).ok());
+    let assets = EngineAssets::new(data, &index, &latin, blobs, Box::new(|_| {}))
+        .with_english(english.as_ref())
+        .with_strokes(strokes.as_ref());
     let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000)));
     let clock = Clock::shared();
     let engines =

@@ -4,6 +4,7 @@
 //! The learning record and the habits switch (`LearningFacade.kt`): sole holder of `learn.log`, opened at first use
 //! since opening writes; the user's acts on it ([LearningControl]) and what its changes tell the user's words.
 
+use crate::english::EnglishUser;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::LearningControl;
 use crate::learn::control::learning_control::SharedLog;
@@ -13,6 +14,7 @@ use crate::platform::UserFiles;
 use crate::text::Text;
 use crate::user::UserModel;
 use std::io;
+use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 /// Where errors go: told, never thrown.
@@ -30,6 +32,7 @@ pub struct Learner {
     pub use_habits: bool,
     /// Texts a record forgot, for the lexicon to take off the added words (`changed`'s `unAdd`).
     forgotten: Arc<Mutex<Vec<Text>>>,
+    english: Option<Rc<EnglishUser>>,
 }
 
 pub(super) fn locked<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -47,7 +50,18 @@ impl Learner {
             control: None,
             use_habits: true,
             forgotten: Arc::default(),
+            english: None,
         }
+    }
+
+    /// `EnglishLexicon.user`: English's words in the record, made at first need.
+    pub fn english_user(&mut self) -> Rc<EnglishUser> {
+        if let Some(u) = &self.english {
+            return u.clone();
+        }
+        let user = Rc::new(EnglishUser::new(Some(self.log())));
+        self.english = Some(user.clone());
+        user
     }
 
     /// `learnLog`: opened at first use, its acts' recording attached.

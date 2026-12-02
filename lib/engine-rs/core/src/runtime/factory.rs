@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Each input method's session from the settings and the user's habits (`SessionFactory.kt`). The pinyin family is
-//! made here; tables, English, 笔画, glides, handwriting and stroke lookup are other parts' sessions, reached
-//! through [Seams] until those are ported, and a [Unported] session stands in where no seam answers.
+//! Each input method's session from the settings and the user's habits (`SessionFactory.kt`). The pinyin family,
+//! 笔画查字 over full pinyin and 双拼, and English are made here; tables and 笔画 are reached through [Seams], and an
+//! [Unported] session stands in where no seam answers. Glide and handwriting over the keys are not put round them
+//! yet: [Typing] answers a stroke filter and ending input as they would with nothing to act on.
 
 use super::assets::EngineAssets;
 use super::keyboard_pair::letters_of;
@@ -11,13 +12,14 @@ use super::learner::Learner;
 use super::lexicon::{Home, Lexicon};
 use super::settings::EngineSettings;
 use super::{EngineSession, im};
+use crate::english::{EnglishParts, EnglishPhrases, EnglishSession, EnglishUser};
 use crate::lattice::CoarseWords;
 use crate::learn::Commit;
-use crate::learn::LearnTo;
-use crate::learn::record::kinds;
-use crate::phrase::{CommonWordBook, KeyedParts, PartsLookup, ShuangpinParts, Spelling};
+use crate::learn::record::{Code, kinds};
+use crate::learn::{Habits, LearnTo};
+use crate::phrase::{CommonWordBook, KeyedParts, Now, PartsLookup, ShuangpinParts, Spelling};
 use crate::pinyin::{
-    CHAIZI, GroupedShuangpinSegmenter, LatinSource, NineKeyLetters, PinyinSegmenter, ShuangpinScheme,
+    CAPITAL_U, CHAIZI, GroupedShuangpinSegmenter, LatinSource, NineKeyLetters, PinyinSegmenter, ShuangpinScheme,
     ShuangpinSegmenter, T9Segmenter, ZhuyinKeys, syllables,
 };
 use crate::reading::ReadingTable;
@@ -26,6 +28,7 @@ use crate::session::{
     Action, BlockScope, Choice, Clock, HandedBack, Keys, NoParts, Offers, PinyinParts, PinyinSession, Session,
     Snapshot, Why,
 };
+use crate::stroke::lookup::{self, StrokeLookup};
 use crate::text::{Text, u16s};
 use crate::user::Entry;
 use crate::user::UserModel;
@@ -47,11 +50,6 @@ pub struct Parts<'d> {
 pub trait Seams<'d> {
     /// A table's session (`table(im, s)`): its dictionary, options from [settings], the shared language.
     fn table(&self, _im: &str, _settings: &EngineSettings, _parts: &Parts<'d>) -> Option<Box<dyn EngineSession + 'd>> {
-        None
-    }
-
-    /// English's (`EnglishSession(data, pageSize, user, nineKeys, phrases, blocks)`).
-    fn english(&self, _settings: &EngineSettings, _parts: &Parts<'d>) -> Option<Box<dyn EngineSession + 'd>> {
         None
     }
 
@@ -83,11 +81,81 @@ pub fn coarse_list() -> &'static [String] {
 pub fn make<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>, seams: &dyn Seams<'d>) -> Box<dyn EngineSession + 'd> {
     let made: Option<Box<dyn EngineSession + 'd>> = match im {
         im::STROKE => seams.stroke(s, parts),
-        im::ENGLISH => seams.english(s, parts),
+        im::ENGLISH => Some(Box::new(english(s, parts))),
         _ if im::is_table(im) => seams.table(im, s, parts),
-        _ => pinyin_family(im, s, parts).map(|p| Box::new(p) as Box<dyn EngineSession + 'd>),
+        _ => pinyin_family(im, s, parts).map(|p| over_pinyin(im, p, s, parts)),
     };
     made.unwrap_or_else(|| Box::new(Unported { im: im.to_string(), learning: true }))
+}
+
+// `ENGLISH ->`: the record's English words while habits are on, the phrases' wall time from the clock
+fn english<'d>(s: &EngineSettings, parts: &Parts<'d>) -> EnglishSession<'d> {
+    let mut learner = parts.learner.borrow_mut();
+    let habits = learner.use_habits;
+    let user = if habits { learner.english_user() } else { Rc::new(EnglishUser::off()) };
+    let mut lexicon = parts.lexicon.borrow_mut();
+    let mut p = EnglishParts::new(user);
+    p.page_size = s.page_size;
+    p.coarse_words = coarse_list().to_vec();
+    p.nine_keys = s.nine_keys.clone();
+    let clock = parts.clock.clone();
+    let now = Box::new(move || {
+        let [y, mo, d, h, mi, sec] = clock.now.get();
+        Now::new(y, mo, d, h, mi, sec)
+    });
+    p.phrases = EnglishPhrases::new(lexicon.phrases(habits), now);
+    p.blocks = Some(lexicon.english_blocks());
+    EnglishSession::new(parts.assets.english(), p)
+}
+
+impl EngineSession for EnglishSession<'_> {
+    fn is_english(&self) -> bool {
+        true
+    }
+}
+
+// `strokeLookup` where Kotlin puts one: full pinyin's u; full 双拼's capital U, but 乱序17's screen has no p
+fn over_pinyin<'d>(im: &str, typing: Typing<'d>, s: &EngineSettings, parts: &Parts<'d>) -> Box<dyn EngineSession + 'd> {
+    let key = match im {
+        im::PINYIN => lookup::KEY,
+        im::SHUANGPIN if s.chaizi && s.scheme_name() != "LUAN17" => CAPITAL_U,
+        _ => return Box::new(typing),
+    };
+    Box::new(stroke_lookup(typing, key, s, parts))
+}
+
+/// `strokeLookup(pinyin, key)`: 笔画查字 over a pinyin session, its blocks filed under the strokes' own table.
+fn stroke_lookup<'d>(
+    typing: Typing<'d>,
+    key: u16,
+    s: &EngineSettings,
+    parts: &Parts<'d>,
+) -> StrokeLookup<'d, Typing<'d>> {
+    let mut l = StrokeLookup::new(typing, parts.assets.strokes(), s.page_size as usize);
+    let assets = parts.assets.clone();
+    l.reading = Box::new(move |c| u16s(&assets.char_reading(&String::from_utf16_lossy(c))));
+    let lexicon = parts.lexicon.clone();
+    l.blocked = Box::new(move |t| lexicon.borrow_mut().withheld(t));
+    l.follow = Box::new(|t: &mut Typing<'d>, text: &[u16]| t.lent(|p| p.follow(text)));
+    l.retype = Box::new(|t: &mut Typing<'d>, keys: &[u16]| t.lent(|p| p.type_all(keys)));
+    let learner = parts.learner.clone();
+    l.blocked_under = Box::new(move |strokes| learner.borrow_mut().habits().blocked_under(&stroke_code(strokes)));
+    let learner = parts.learner.clone();
+    l.block_under = Some(Box::new(move |strokes, text| {
+        learner.borrow_mut().habits().block_under(&stroke_code(strokes), text, true)
+    }));
+    l.key = key;
+    l
+}
+
+fn stroke_code(strokes: &[u16]) -> Code {
+    Code::new(kinds::table(&u16s(lookup::BLOCK_TABLE)), strokes.to_vec())
+}
+
+impl EngineSession for StrokeLookup<'_, Typing<'_>> {
+    fn end_input(&mut self) -> Option<Snapshot> {
+        self.pinyin.writes_on_keys.then(|| self.apply(&Action::Reset))
+    }
 }
 
 // the pinyin family's keyboards, None for any other name

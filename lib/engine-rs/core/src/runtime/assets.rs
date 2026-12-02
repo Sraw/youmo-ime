@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The read-only data the input methods share (`EngineAssets.kt`): pinyin's data, word index and latin words, which
-//! the owner makes and hands in since the segmenters borrow them for as long, and the optional files read through [Blobs] at first need, each falling back to none with the
-//! error told once.
+//! The read-only data the input methods share (`EngineAssets.kt`): pinyin's data, word index and latin words, English's
+//! data and the strokes, which the owner makes and hands in since the sessions borrow them for as long, and the
+//! optional files read through [Blobs] at first need, each falling back to none with the error told once.
 
 use crate::data::{PinyinData, PinyinDictionary, WordIndex};
+use crate::english::EnglishData;
 use crate::phrase::{Chaizi, EmojiData, KeyedParts};
 use crate::pinyin::{LatinWords, NineKeyLetters, ShuangpinScheme, syllables};
 use crate::reading::CandidateReadings;
+use crate::stroke::Strokes;
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 use std::io;
@@ -68,6 +70,8 @@ pub struct EngineAssets<'d> {
     emoji_shows: Box<dyn Fn(&str) -> bool>,
     text_shows: Box<dyn Fn(&str) -> bool>,
     latin: &'d LatinWords<'d, 'd>,
+    english: Option<&'d EnglishData<'d>>,
+    strokes: Option<&'d Strokes<'d>>,
     emoji: OnceCell<EmojiData>,
     chaizi: OnceCell<Chaizi>,
     char_readings: OnceCell<HashMap<String, String>>,
@@ -89,6 +93,8 @@ impl<'d> EngineAssets<'d> {
             pinyin,
             index,
             latin,
+            english: None,
+            strokes: None,
             blobs,
             on_error,
             emoji_shows: Box::new(|_| true),
@@ -108,6 +114,26 @@ impl<'d> EngineAssets<'d> {
         self.emoji_shows = emoji;
         self.text_shows = text;
         self
+    }
+
+    /// `englishData`: opened by the owner (English's data outlives the engine); None: English offers what is typed.
+    pub fn with_english(mut self, english: Option<&'d EnglishData<'d>>) -> Self {
+        self.english = english;
+        self
+    }
+
+    pub fn english(&self) -> Option<&'d EnglishData<'d>> {
+        self.english
+    }
+
+    /// `strokes()`: `stroke.data` opened by the owner, characters scored by the word model; None: no 笔画查字.
+    pub fn with_strokes(mut self, strokes: Option<&'d Strokes<'d>>) -> Self {
+        self.strokes = strokes;
+        self
+    }
+
+    pub fn strokes(&self) -> Option<&'d Strokes<'d>> {
+        self.strokes
     }
 
     pub fn dictionary(&self) -> &'d PinyinDictionary<'d> {
