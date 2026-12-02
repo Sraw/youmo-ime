@@ -1,87 +1,82 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::graph::{Kind, SEPARATOR, SyllableGraph, skip_separators};
-use super::spelling_index::SpellingIndex;
+use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph};
+use super::keys::{SlipCost, Slips, Touch, key_neighbours};
+use super::latin::{LatinSource, letter_matches, marked};
+use super::spelling_index::{SpellingIndex, SyllableMatches};
+use super::{Fuzzy, syllables};
 
 const VOWELS: &[u16] = &[b'a' as u16, b'e' as u16, b'i' as u16, b'o' as u16, b'u' as u16, b'v' as u16];
 
-/// Full pinyin's segmenter (`engine/pinyin/PinyinSegmenter.kt`) without fuzzy pairs, slips onto neighbour keys or
-/// Latin words: every syllable, initial and syllable still being typed from each reachable position.
-pub struct PinyinSegmenter {
+/// The loosest floor that turns no on-target sentence wrong; over -2 `deo` read 得.
+pub const SLIP: SlipCost = SlipCost { sigma_dp: 10.0, floor: -1.75, legal: -2.0, fixed: -2.0 };
+
+/// Full pinyin's segmenter (`engine/pinyin/PinyinSegmenter.kt`): per position an edge for every syllable spelt
+/// there; with neighbours, syllables spelt with one letter slipped; an initial alone (简拼); syllables still being
+/// typed at the end or before a separator; failing all, one unit as typed. With Latin words, their letters also
+/// get [Kind::Letter] edges.
+pub struct PinyinSegmenter<'l> {
     index: SpellingIndex,
+    latin: Vec<&'l dyn LatinSource>,
+    slip_cost: SlipCost,
 }
 
-impl Default for PinyinSegmenter {
+impl Default for PinyinSegmenter<'_> {
     fn default() -> Self {
         Self::new()
     }
 }
 
-struct Edges<'g> {
-    input: &'g [u16],
-    to: Vec<u32>,
-    kind: Vec<Kind>,
-    matches: Vec<u32>,
-}
-
-impl Edges<'_> {
-    fn add(&mut self, at: usize, length: usize, kind: Kind, m: u32) {
-        self.to.push(skip_separators(self.input, at + length) as u32);
-        self.kind.push(kind);
-        self.matches.push(m);
-    }
-}
-
-impl PinyinSegmenter {
+impl<'l> PinyinSegmenter<'l> {
     /// `PinyinSegmenter()`: typos read (zhagn as zhang).
     pub fn new() -> Self {
-        Self::with_typos(true)
+        Self::with(&[], true, false)
     }
 
     pub fn with_typos(typos: bool) -> Self {
-        PinyinSegmenter { index: SpellingIndex::new(typos) }
+        Self::with(&[], typos, false)
     }
 
-    pub fn segment(&self, input: &str) -> SyllableGraph<'_> {
-        self.segment_utf16(&input.encode_utf16().collect::<Vec<_>>())
+    pub fn with(fuzzy: &[Fuzzy], typos: bool, neighbours: bool) -> Self {
+        PinyinSegmenter { index: SpellingIndex::new(fuzzy, typos, neighbours), latin: Vec::new(), slip_cost: SLIP }
     }
 
-    /// `GraphEdges.build`: where no edge starts at a reachable position, one unit is kept as typed.
-    pub fn segment_utf16(&self, input: &[u16]) -> SyllableGraph<'_> {
-        let n = input.len();
-        let mut edges = Edges { input, to: Vec::new(), kind: Vec::new(), matches: Vec::new() };
-        let mut first_edge = vec![0u32; n + 2];
-        let start = skip_separators(input, 0);
-        let mut reachable = vec![false; n + 1];
-        reachable[start] = true;
-        for at in 0..=n {
-            first_edge[at] = edges.to.len() as u32;
-            if at == n || !reachable[at] {
-                continue;
-            }
-            let before = edges.to.len();
-            self.walk(input, at, &mut edges);
-            if edges.to.len() == before {
-                edges.add(at, 1, Kind::Raw, 0);
-            }
-            for e in before..edges.to.len() {
-                reachable[edges.to[e] as usize] = true;
-            }
-        }
-        first_edge[n + 1] = edges.to.len() as u32;
-        SyllableGraph {
-            input: input.to_vec(),
-            start,
-            first_edge,
-            edge_to: edges.to,
-            edge_kind: edges.kind,
-            edge_matches: edges.matches,
-            arena: &self.index.arena,
-        }
+    /// Latin words found typed also read as their letters: the dictionary's, the user's.
+    pub fn with_latin(mut self, latin: Vec<&'l dyn LatinSource>) -> Self {
+        self.latin = latin;
+        self
     }
 
-    fn walk(&self, input: &[u16], at: usize, edges: &mut Edges) {
+    pub fn with_slip_cost(mut self, cost: SlipCost) -> Self {
+        self.slip_cost = cost;
+        self
+    }
+
+    pub fn index(&self) -> &SpellingIndex {
+        &self.index
+    }
+
+    pub fn segment(&self, input: &str) -> SyllableGraph {
+        self.segment_utf16(&input.encode_utf16().collect::<Vec<_>>(), None)
+    }
+
+    /// [touches]: each place's tapped key and neighbours, for reading slips.
+    pub fn segment_utf16(&self, input: &[u16], touches: Option<&[Option<Touch>]>) -> SyllableGraph {
+        // read as slips, 简拼 turns into anything: 我喜欢你 into 网讯
+        let slips = input.iter().any(|c| VOWELS.contains(c));
+        let letters = if self.latin.is_empty() { None } else { marked(input, &self.latin) };
+        GraphEdges::build(input, &self.index.arena, true, |at, edges| {
+            self.walk(input, at, edges, slips, touches);
+            if let Some(l) = &letters
+                && l[at]
+            {
+                edges.add(at, 1, Kind::Letter, Matches::Static(letter_matches(input[at])));
+            }
+        })
+    }
+
+    fn walk(&self, input: &[u16], at: usize, edges: &mut GraphEdges, slips: bool, touches: Option<&[Option<Touch>]>) {
         let index = &self.index;
         let mut node = SpellingIndex::ROOT;
         let mut longest_syllable = 0;
@@ -99,11 +94,19 @@ impl PinyinSegmenter {
             length += 1;
             let full = index.matches(node);
             if full != 0 {
-                edges.add(at, length, Kind::Syllable, full);
+                edges.add(at, length, Kind::Syllable, Matches::Shared(full));
                 longest_syllable = length;
             }
             let alone = index.initial(node);
             let more = index.extensions(node);
+            // no syllable for the rules below: an initial's reading goes beside a slip; nor where the text may
+            // still become one (`zho` toward zhong is no zhi)
+            if slips && !self.growing(input, at + length, node, alone != 0 || more != 0) {
+                let slip = index.slip(node);
+                if slip != 0 {
+                    self.slipped(input, at, length, index.of(slip), full, touches, edges);
+                }
+            }
             if alone != 0 {
                 shorter = initial_matches;
                 shorter_length = initial;
@@ -111,16 +114,119 @@ impl PinyinSegmenter {
                 initial_matches = alone;
             } else if more != 0 && may_go_on(input, at + length, full == 0) {
                 let kind = if full != 0 && index.of(full).any_whole() { Kind::Extended } else { Kind::Partial };
-                edges.add(at, length, kind, more);
+                edges.add(at, length, kind, Matches::Shared(more));
             }
         }
         if initial_matches != 0 && (longest_syllable <= initial || before_consonant(input, at, initial)) {
-            edges.add(at, initial, Kind::Initial, initial_matches);
+            edges.add(at, initial, Kind::Initial, Matches::Shared(initial_matches));
             if shorter != 0 && longest_syllable <= initial && !starts_syllable(input, at + initial) {
-                edges.add(at, shorter_length, Kind::Initial, shorter);
+                edges.add(at, shorter_length, Kind::Initial, Matches::Shared(shorter));
             }
         }
     }
+
+    /// Adds an edge of [m]'s syllables the keys at [at] spell with one slipped that [full] lacks, priced by tap
+    /// place; without a place, only QWERTY neighbours of keys that spell nothing.
+    #[allow(clippy::too_many_arguments)]
+    fn slipped(
+        &self,
+        input: &[u16],
+        at: usize,
+        length: usize,
+        m: &SyllableMatches,
+        full: u32,
+        touches: Option<&[Option<Touch>]>,
+        edges: &mut GraphEdges,
+    ) {
+        let full = (full != 0).then(|| self.index.of(full));
+        let legal = full.is_some() || !(at..at + length).any(|i| VOWELS.contains(&input[i]));
+        let mut out = SyllableMatches::default();
+        let mut slips = Slips::default();
+        for i in 0..m.len() {
+            let s = m.syllables[i];
+            if full.is_some_and(|f| f.index_of(s) >= 0)
+                || !self.slip(input, at, length, syllables().spelling(s).as_bytes(), legal, touches, &mut slips)
+            {
+                continue;
+            }
+            out.syllables.push(s);
+            out.flags.push(m.flags[i]);
+        }
+        if out.is_empty() {
+            return;
+        }
+        edges.add_with(at, length, Kind::Syllable, Matches::Own(out), None, Some(slips));
+    }
+
+    // the likeliest slip of the keys at [at] onto [spelling], added to [slips]; false if none
+    #[allow(clippy::too_many_arguments)]
+    fn slip(
+        &self,
+        input: &[u16],
+        at: usize,
+        length: usize,
+        spelling: &[u8],
+        legal: bool,
+        touches: Option<&[Option<Touch>]>,
+        slips: &mut Slips,
+    ) -> bool {
+        let mut best = f32::NAN;
+        let mut best_at = 0;
+        let mut best_meant = 0u16;
+        // lüe is spelt lve and lue alike
+        let ways: &[bool] = if spelling.ends_with(b"ve") { &[false, true] } else { &[false] };
+        for &ue in ways {
+            let Some(k) = one_off(input, at, length, spelling, ue) else { continue };
+            let meant = if ue && k == length - 2 { b'u' as u16 } else { spelling[k] as u16 };
+            let touch = touches.and_then(|t| t.get(at + k)).and_then(Option::as_ref);
+            let c = match touch {
+                Some(t) => t.near(meant).map_or(f32::NAN, |n| self.slip_cost.of(t, n, legal)),
+                None if legal || !key_neighbours(input[at + k]).contains(&(meant as u8)) => f32::NAN,
+                None => self.slip_cost.fixed,
+            };
+            if !c.is_nan() && (best.is_nan() || c > best) {
+                best = c;
+                best_at = k;
+                best_meant = meant;
+            }
+        }
+        if !best.is_nan() {
+            slips.add(best, best_at, best_meant);
+        }
+        !best.is_nan()
+    }
+
+    fn growing(&self, input: &[u16], end: usize, node: i32, spells: bool) -> bool {
+        if !spells {
+            return false;
+        }
+        if may_go_on(input, end, true) {
+            return true;
+        }
+        let c = input[end];
+        let next = if c < 0x80 { self.index.child(node, c as u8) } else { -1 };
+        next >= 0
+            && (self.index.matches(next) != 0 || self.index.initial(next) != 0 || self.index.extensions(next) != 0)
+    }
+}
+
+/// The one place where the keys at [at] differ from [spelling] (ve as ue where [ue]); None if none or more.
+fn one_off(input: &[u16], at: usize, length: usize, spelling: &[u8], ue: bool) -> Option<usize> {
+    if spelling.len() != length {
+        return None;
+    }
+    let mut diff = None;
+    for k in 0..length {
+        let want = if ue && k == length - 2 { b'u' } else { spelling[k] };
+        if input[at + k] == want as u16 {
+            continue;
+        }
+        if diff.is_some() {
+            return None;
+        }
+        diff = Some(k);
+    }
+    diff
 }
 
 /// What precedes a vowel starts a syllable, not an initial alone.
@@ -166,5 +272,15 @@ mod tests {
         let g = s.segment("i1");
         assert_eq!(edges(&g, 0), ["Raw>1:-+0"]);
         assert_eq!(g.text(0, 1), [b'i' as u16]);
+    }
+
+    #[test]
+    fn reads_slips_onto_neighbours() {
+        let s = PinyinSegmenter::with(&[], true, true);
+        let g = s.segment("nihap");
+        let slipped: Vec<usize> = (0..g.edge_count()).filter(|&e| g.is_slip(e)).collect();
+        assert!(slipped.iter().any(|&e| g.from(e) == 2 && g.matches(e).syllables.contains(&syllables().id("hao"))));
+        assert!(g.has_slips());
+        assert!(!g.without_slips().has_slips());
     }
 }

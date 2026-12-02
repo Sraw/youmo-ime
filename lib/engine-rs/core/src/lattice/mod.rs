@@ -1,14 +1,42 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Readings into words (`engine/lattice`): the lattice of every dictionary word over the syllable graph, the
-//! beam search over it with the language model, and the decoder's sentences and first words.
-//!
-//! Ported so far: one decode from scratch with `Penalties()`. Not yet: user words, tones, the coarse list,
-//! layer priors, reuse of the last decode across keys, and the other keyboards' readings.
+//! The decoder (`engine/lattice`): every dictionary, user and merged word along every path of a
+//! [`SyllableGraph`](crate::pinyin::SyllableGraph) as a lattice arc, a beam search over them, the sentences and
+//! the first words. Each decode builds on the last one's where the input only grew or changed at its end.
 
 mod arcs;
+mod builder;
+mod coarse;
 mod decoder;
+mod path;
 mod penalties;
+mod search;
+mod user;
 
-pub use decoder::{Candidate, Decoder, Decoding};
+pub use coarse::CoarseWords;
+pub use decoder::{
+    AsTyped, Candidate, DEFAULT_BEAM, DEFAULT_SENTENCES, DEFAULT_WORDS, DEFAULT_WORDS_PER_READING, Decoder,
+    DecoderParts, Decoding, ToneAllows, Work,
+};
+pub use penalties::Penalties;
+pub use user::{StartWords, UserWords};
+
+use crate::data::Trigrams;
+
+/// log10 P(word | prev2 prev) over vocabulary ids (`WordScorer`); either context may be NO_WORD. Scores are log
+/// probabilities, never above 0: the decoder prunes on that.
+pub trait WordScorer {
+    /// (prev2, prev) prepared for [score_after](Self::score_after).
+    fn context(&self, prev2: i32, prev: i32) -> i64 {
+        ((prev2 as i64) << 32) | (prev as i64 & 0xffff_ffff)
+    }
+
+    /// What [score_after](Self::score_after) looks up of [context] per word, once per context.
+    fn trigrams(&self, _context: i64) -> Trigrams {
+        Trigrams(0, 0)
+    }
+
+    /// The score of [word] after a [context] this scorer made, [trigrams] its own of it.
+    fn score_after(&self, context: i64, trigrams: Trigrams, word: i32) -> f32;
+}

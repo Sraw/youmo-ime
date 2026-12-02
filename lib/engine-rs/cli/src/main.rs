@@ -10,8 +10,9 @@
 use std::io::{BufWriter, Write};
 use std::process::ExitCode;
 use std::time::Instant;
-use youmo_engine::data::NO_WORD;
-use youmo_engine::{Decoder, PinyinData, PinyinSegmenter};
+use youmo_engine::data::{ModelScorer, NO_WORD};
+use youmo_engine::lattice::{Decoder, DecoderParts};
+use youmo_engine::{PinyinData, PinyinSegmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
@@ -53,19 +54,15 @@ fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     let opened = started.elapsed();
     let typos = !args.iter().skip(4).any(|a| a == "--no-typos");
     let segmenter = PinyinSegmenter::with_typos(typos);
-    let mut decoder = Decoder::new(&data);
+    let scorer = ModelScorer(&data.model);
+    let mut decoder = Decoder::new(DecoderParts::new(&data.dictionary, &data.vocabulary, &scorer));
     let mut out = BufWriter::new(std::io::stdout().lock());
     match mode.as_str() {
         "dump" => {
-            for input in &inputs {
-                let mut lines = String::new();
-                youmo_engine::dump::write(
-                    &mut lines,
-                    input,
-                    &decoder.decode(&segmenter.segment(input), NO_WORD, NO_WORD),
-                );
-                out.write_all(lines.as_bytes())?;
-            }
+            let inputs: Vec<&str> = inputs.iter().map(String::as_str).collect();
+            let mut lines = String::new();
+            youmo_engine::dump::run(&data, &inputs, typos, &mut lines);
+            out.write_all(lines.as_bytes())?;
         }
         "bench" => {
             let rounds: usize = args.get(4).map(|r| r.parse()).transpose()?.unwrap_or(5);

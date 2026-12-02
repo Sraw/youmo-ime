@@ -15,7 +15,7 @@ mod pinyin_data;
 
 pub use bits::{BitPacked, EliasFano};
 pub use file::DataFile;
-pub use ngram::{NgramModel, Trigrams, WordScorer};
+pub use ngram::{ModelScorer, NgramModel, Trigrams, java_min0};
 pub use pinyin_data::{PinyinData, PinyinDictionary, Vocabulary, decode_table};
 
 use std::fmt;

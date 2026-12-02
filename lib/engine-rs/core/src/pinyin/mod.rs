@@ -1,19 +1,22 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Keys into syllables (`engine/pinyin`): the syllable table, the spelling index, and full pinyin's
-//! segmenter, which cuts what is typed into a [`SyllableGraph`] of every reading.
-//!
-//! Ported so far: full pinyin with typos on or off. Not yet: fuzzy pairs, slips onto neighbour keys, Latin
-//! words, 双拼, the nine keys and the grouped keyboards.
+//! Keys into syllables (`engine/pinyin`): the syllable table, the spelling index, and the segmenters, which
+//! cut what is typed into a [`SyllableGraph`] of every reading.
 
+mod fuzzy;
 mod graph;
+mod keys;
+mod latin;
 mod segmenter;
 mod spelling_index;
 mod syllables;
 
-pub use graph::{Kind, SEPARATOR, SyllableGraph};
-pub use segmenter::PinyinSegmenter;
+pub use fuzzy::Fuzzy;
+pub use graph::{Kind, SEPARATOR, SyllableGraph, is_separator, tone_of};
+pub use keys::{Near, SlipCost, Slips, Touch, key_neighbours};
+pub use latin::{LatinSource, LatinWords, UserLatinWords, is_letter, letter_syllable};
+pub use segmenter::{PinyinSegmenter, SLIP};
 pub use spelling_index::{SpellingIndex, SyllableMatches};
 pub use syllables::{Syllables, syllables};
 
