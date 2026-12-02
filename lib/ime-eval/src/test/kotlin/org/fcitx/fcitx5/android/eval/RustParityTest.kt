@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.eval
 
 import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
+import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -27,7 +28,8 @@ class RustParityTest {
         val data = PinyinData.load(ByteBuffer.wrap(File(dir, DATA).readBytes()))
         for ((name, typos) in DUMPS) {
             val expected = File(dir, name).readText()
-            val inputs = expected.lineSequence().filter { it.startsWith('#') }.map { it.substring(1) }
+            // the script back: inputs and the settings between them
+            val inputs = expected.lineSequence().filter { it.startsWith('#') || it.startsWith('@') }.map { if (it[0] == '#') it.substring(1) else it }
             val actual = StringBuilder().also { DecodeDump.run(data, inputs, typos, it) }.toString()
             // the first line that differs, not the whole file
             val (e, a) = expected.lines() to actual.lines()
@@ -42,7 +44,8 @@ class RustParityTest {
         File(dir, DATA).writeBytes(made.data())
         val data = PinyinData.load(ByteBuffer.wrap(File(dir, DATA).readBytes()))
         for ((name, typos) in DUMPS) {
-            File(dir, name).bufferedWriter().use { DecodeDump.run(data, made.inputs(typos).asSequence(), typos, it) }
+            val script = if (name == FEATURES) made.features() else made.inputs(typos)
+            File(dir, name).bufferedWriter().use { DecodeDump.run(data, script.asSequence(), typos, it) }
         }
     }
 
@@ -111,11 +114,127 @@ class RustParityTest {
             out += listOf("'", "''nihao", "ni''", "i", "u1", "ni2hao", "AB", "xian", "xi'an", "lve", "lue", "zhagn", "zhon", "jv", "ng", "nmng")
             return out.toList()
         }
+
+        /** A script of the rest of a decode: building on the last key, fuzzy pairs, slips and touches, Latin letters, coarse words, whole-input scores, tones, user words and contexts. */
+        fun features(): List<String> {
+            val out = ArrayList<String>()
+            val multi = words.filter { it.second.size > 1 }
+            fun spelt(n: Int) = List(n) { multi.random(random).second }.flatten()
+            fun context() = "${random.nextInt(1, modelled.size)},${random.nextInt(1, modelled.size)}"
+            // typing on, backspaces, and another ending; every few keys in a new context
+            out += "@incremental on"
+            repeat(10) {
+                val s = spelt(2 + random.nextInt(3)).joinToString("")
+                val t = s.substring(0, s.length / 2) + spelt(1 + random.nextInt(2)).joinToString("")
+                val ctx = if (random.nextBoolean()) "" else context()
+                (1..s.length).forEach { out += s.substring(0, it) + "\t" + ctx }
+                (s.length - 1 downTo s.length / 2).forEach { out += s.substring(0, it) + "\t" + ctx }
+                (s.length / 2 + 1..t.length).forEach { out += t.substring(0, it) }
+            }
+            // jumps: a whole input after a short one and back, as a paste or a cleared input gives them
+            repeat(6) {
+                val s = spelt(3 + random.nextInt(3)).joinToString("")
+                out += s.substring(0, 1 + random.nextInt(3))
+                out += s
+                out += s.substring(0, s.length / 2)
+                out += s + spelt(1).joinToString("")
+            }
+            out += "@incremental off"
+            out += "@fuzzy ${Fuzzy.entries.joinToString(",")}"
+            repeat(30) {
+                out += spelt(1 + random.nextInt(3)).joinToString("") {
+                    it.replace("zh", "z").replace("ang", "an").replace("eng", "en").replace("ing", "in").replace("n", "l")
+                }
+            }
+            out += "@incremental on"
+            repeat(3) { spelt(3).joinToString("").let { s -> (1..s.length).forEach { out += s.substring(0, it) } } }
+            out += "@incremental off"
+            out += "@fuzzy -"
+            out += "@neighbours on"
+            repeat(30) {
+                val s = spelt(1 + random.nextInt(3)).joinToString("")
+                val i = random.nextInt(s.length)
+                val slipped = NEIGHBOURS[s[i]]?.random(random)?.let { s.substring(0, i) + it + s.substring(i + 1) } ?: s
+                out += slipped
+                out += slipped + "\t\t" + slipped.map { touch(it) }.joinToString(" ")
+            }
+            out += "@incremental on"
+            repeat(3) {
+                val s = spelt(2).joinToString("")
+                val touches = s.map { touch(it) }
+                (1..s.length).forEach { out += s.substring(0, it) + "\t\t" + touches.take(it).joinToString(" ") }
+            }
+            out += "@incremental off"
+            out += "@neighbours off"
+            out += "@latin on"
+            out += listOf("ab", "nihaoab", "abni", "a", "ba", "abab")
+            out += "@latin off"
+            out += "@coarse ${words.shuffled(random).take(40).map { it.first }.distinct().joinToString(",")}"
+            repeat(20) { out += spelt(1 + random.nextInt(2)).joinToString("") }
+            out += "@coarse -"
+            out += "@whole on"
+            repeat(20) {
+                val reading = spelt(1 + random.nextInt(2))
+                out += reading.joinToString("")
+                out += reading.joinToString("") { it.take(1) }
+            }
+            out += "@whole off"
+            out += "@tones on"
+            repeat(20) { out += spelt(1 + random.nextInt(2)).joinToString("") { it + (1 + random.nextInt(5)) } }
+            out += "@incremental on"
+            spelt(3).joinToString("") { it + (1 + random.nextInt(5)) }.let { s -> (1..s.length).forEach { out += s.substring(0, it) } }
+            out += "@incremental off"
+            out += "@tones off"
+            var nextChar = 0x9000
+            fun text(n: Int) = String(CharArray(n) { (nextChar++).toChar() })
+            val readings = List(12) { spelt(1) }
+            readings.forEachIndexed { i, r ->
+                val flags = listOf("-", "c", "b", "s", "m", "mc", "-", "s", "m", "-", "c", "-")[i]
+                out += "@user ${text(r.size)} ${r.joinToString("'")} ${random.nextInt(0, 5)}.5 $flags"
+            }
+            repeat(5) { out += "@count ${random.nextInt(1, modelled.size)} 2.0" }
+            out += "@chosen ${random.nextInt(1, modelled.size)}"
+            out += "@block ${random.nextInt(1, modelled.size)}"
+            readings.forEach { r ->
+                out += r.joinToString("")
+                out += r.joinToString("") { it.take(1) } + "\t" + context()
+            }
+            out += "@incremental on"
+            readings.take(4).forEach { r -> r.joinToString("").let { s -> (1..s.length).forEach { out += s.substring(0, it) } } }
+            out += "@incremental off"
+            out += "@user -"
+            // asks of the same decode, as the session makes them
+            repeat(10) {
+                val s = spelt(1 + random.nextInt(3)).joinToString("")
+                out += "$s\t\t\tw80 m16 a0,${1 + random.nextInt(s.length)} s${1 + random.nextInt(s.length)}"
+            }
+            return out
+        }
+
+        private fun touch(c: Char): String {
+            fun place() = random.nextInt(-50, 51) / 100f
+            val near = NEIGHBOURS[c].orEmpty().toList().joinToString("") { "|$it,${random.nextInt(-1, 2)}.0,${random.nextInt(-1, 2)}.0,1.0,1.0" }
+            return "${place()},${place()},36.0,48.0$near"
+        }
     }
 
     private companion object {
         const val SEED = 20261202
         const val DATA = "fixture.data"
-        val DUMPS = listOf("typos.tsv" to true, "no-typos.tsv" to false)
+        const val FEATURES = "features.tsv"
+        val DUMPS = listOf("typos.tsv" to true, "no-typos.tsv" to false, FEATURES to true)
+
+        // each key's neighbours on a QWERTY layout, as KeyNeighbours has them
+        val NEIGHBOURS: Map<Char, String> = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm").let { rows ->
+            val offset = floatArrayOf(0f, 0.5f, 1.5f)
+            rows.flatMapIndexed { r, row ->
+                row.mapIndexed { i, c ->
+                    val x = offset[r] + i
+                    c to rows.flatMapIndexed { r2, row2 ->
+                        row2.filterIndexed { j, d -> d != c && kotlin.math.abs(r2 - r) <= 1 && kotlin.math.abs(offset[r2] + j - x) <= 1f }.toList()
+                    }.joinToString("")
+                }
+            }.toMap()
+        }
     }
 }

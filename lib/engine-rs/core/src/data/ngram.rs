@@ -181,28 +181,28 @@ impl<'a> NgramModel<'a> {
 
 /// `WordScorer.of(model)`: the model's scores held to at most 0, as a log probability is.
 #[derive(Clone, Copy)]
-pub struct WordScorer<'m, 'a>(pub &'m NgramModel<'a>);
+pub struct ModelScorer<'m, 'a>(pub &'m NgramModel<'a>);
 
-impl WordScorer<'_, '_> {
+impl crate::lattice::WordScorer for ModelScorer<'_, '_> {
     #[inline]
-    pub fn context(&self, prev2: i32, prev: i32) -> i64 {
+    fn context(&self, prev2: i32, prev: i32) -> i64 {
         self.0.context(prev2, prev)
     }
 
     #[inline]
-    pub fn trigrams(&self, context: i64) -> Trigrams {
+    fn trigrams(&self, context: i64) -> Trigrams {
         self.0.trigrams(context)
     }
 
     #[inline]
-    pub fn score_after(&self, context: i64, trigrams: Trigrams, word: i32) -> f32 {
+    fn score_after(&self, context: i64, trigrams: Trigrams, word: i32) -> f32 {
         java_min0(self.0.score_after(context, trigrams, word))
     }
 }
 
 /// Kotlin's `minOf(0f, x)`, which is Java's Math.min: NaN stays NaN, and -0 is below +0.
 #[inline(always)]
-fn java_min0(x: f32) -> f32 {
+pub fn java_min0(x: f32) -> f32 {
     if x.is_nan() || x < 0.0 || (x == 0.0 && x.is_sign_negative()) { x } else { 0.0 }
 }
 

@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::flags::{COMPLETION, TYPO};
+use super::Fuzzy;
+use super::flags::{COMPLETION, FUZZY, NEIGHBOUR, TYPO};
 use super::syllables;
 use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
 
 /// Syllables a spelling reaches, by id ascending, each with its [flags](super::flags).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -29,6 +31,23 @@ impl SyllableMatches {
     pub fn any_whole(&self) -> bool {
         self.flags.iter().any(|f| f & TYPO == 0)
     }
+
+    /// The index of [syllable], or -1.
+    pub fn index_of(&self, syllable: i32) -> i32 {
+        self.syllables.binary_search(&syllable).map_or(-1, |i| i as i32)
+    }
+
+    /// Every flag with [flag] added.
+    pub fn with(&self, flag: i32) -> Self {
+        SyllableMatches { syllables: self.syllables.clone(), flags: self.flags.iter().map(|f| f | flag).collect() }
+    }
+
+    /// Exact ones first: by flags, ties in syllable order.
+    pub fn by_flags(&self) -> Vec<usize> {
+        let mut order: Vec<usize> = (0..self.len()).collect();
+        order.sort_by_key(|&i| self.flags[i]);
+        order
+    }
 }
 
 /// A trie of every spelling (`engine/pinyin/SpellingIndex.kt`): per node the syllables spelt exactly there, an
@@ -41,7 +60,9 @@ pub struct SpellingIndex {
     matches: Vec<u32>,
     extensions: Vec<u32>,
     initials: Vec<u32>,
-    pub arena: Vec<SyllableMatches>,
+    slips: Vec<u32>,
+    /// The match sets, named by index (0 for none); shared with the graphs made from it.
+    pub arena: Arc<[SyllableMatches]>,
 }
 
 const INITIALS: [&str; 23] = [
@@ -49,7 +70,7 @@ const INITIALS: [&str; 23] = [
     "sh",
 ];
 // whose u is ü, so typed v too
-const U_IS_V: [&str; 4] = ["j", "q", "x", "y"];
+pub(crate) const U_IS_V: [&str; 4] = ["j", "q", "x", "y"];
 
 /// Initial (empty for a, ai, er) and final; None if not initial plus final (m, ng, Latin letters).
 pub(crate) fn split(spelling: &str) -> Option<(&str, &str)> {
@@ -88,22 +109,63 @@ fn typos(init: &str, fin: &str) -> Vec<String> {
 struct BuildNode {
     children: BTreeMap<u8, usize>,
     matches: BTreeMap<i32, i32>,
+    slips: BTreeMap<i32, i32>,
+}
+
+fn build_node() -> BuildNode {
+    BuildNode { children: BTreeMap::new(), matches: BTreeMap::new(), slips: BTreeMap::new() }
+}
+
+/// [part] itself, then its partner under each rule, flagged fuzzy (`SpellingIndex.variants`).
+fn variants(part: &str, rules: &[Fuzzy]) -> Vec<(String, i32)> {
+    let mut out = vec![(part.to_string(), 0)];
+    out.extend(rules.iter().filter_map(|r| r.partner(part)).map(|p| (p.to_string(), FUZZY)));
+    out
+}
+
+/// Also `lue` for `lve`: both standard.
+fn finals(fin: &str, rules: &[Fuzzy]) -> Vec<(String, i32)> {
+    let mut out = variants(fin, rules);
+    if fin == "ve" {
+        out.push(("ue".to_string(), 0));
+    }
+    out
+}
+
+/// One-letter substitutions of [spelling], two letters or more (`SpellingIndex.slips`).
+fn slips_of(spelling: &str) -> Vec<String> {
+    let b = spelling.as_bytes();
+    if b.len() < 2 {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for at in 0..b.len() {
+        for c in b'a'..=b'z' {
+            if c != b[at] {
+                let mut v = b.to_vec();
+                v[at] = c;
+                out.push(String::from_utf8(v).unwrap());
+            }
+        }
+    }
+    out
 }
 
 impl SpellingIndex {
     pub const ROOT: i32 = 0;
 
-    /// No fuzzy pairs, no neighbours: `SpellingIndex.of(emptySet(), typos, false)`.
-    pub fn new(typos_on: bool) -> Self {
+    /// `SpellingIndex(fuzzy, typos, neighbours)`: every syllable's spellings, fuzzy partners, with [typos] common
+    /// slips, with [neighbours] one-letter substitutions as [slip](Self::slip)s.
+    pub fn new(fuzzy: &[Fuzzy], typos_on: bool, neighbours: bool) -> Self {
         let syl = syllables();
-        let mut nodes = vec![BuildNode { children: BTreeMap::new(), matches: BTreeMap::new() }];
+        let mut nodes = vec![build_node()];
         fn node(nodes: &mut Vec<BuildNode>, key: &str) -> usize {
             let mut n = 0;
             for c in key.bytes() {
                 n = match nodes[n].children.get(&c) {
                     Some(&x) => x,
                     None => {
-                        nodes.push(BuildNode { children: BTreeMap::new(), matches: BTreeMap::new() });
+                        nodes.push(build_node());
                         let x = nodes.len() - 1;
                         nodes[n].children.insert(c, x);
                         x
@@ -112,6 +174,7 @@ impl SpellingIndex {
             }
             n
         }
+        let on_initial: Vec<Fuzzy> = fuzzy.iter().copied().filter(|f| f.on_initial()).collect();
         let mut by_initial: HashMap<String, BTreeMap<i32, i32>> = HashMap::new();
         for id in 0..syl.count() as i32 {
             let spelling = syl.spelling(id);
@@ -120,26 +183,39 @@ impl SpellingIndex {
                 keep_best(&mut nodes[n].matches, id, 0);
                 continue;
             };
-            let key = if init.is_empty() { spelling[..1].to_string() } else { init.to_string() };
-            keep_best(by_initial.entry(key).or_default(), id, COMPLETION);
-            if init.len() == 2 && init.as_bytes()[1] == b'h' {
-                keep_best(by_initial.entry(init[..1].to_string()).or_default(), id, COMPLETION);
-            }
-            // lüe is spelt lve and lue alike
-            let mut finals = vec![fin.to_string()];
-            if fin == "ve" {
-                finals.push("ue".to_string());
-            }
-            for f in finals {
-                if init.is_empty() && syl.id(&f) < 0 {
-                    continue;
+            let final_rules: Vec<Fuzzy> =
+                fuzzy.iter().copied().filter(|f| !f.on_initial() && f.applies_after(init)).collect();
+            for (i, i_flags) in variants(init, &on_initial) {
+                let key = if i.is_empty() { spelling[..1].to_string() } else { i.clone() };
+                keep_best(by_initial.entry(key).or_default(), id, i_flags | COMPLETION);
+                // as an initial, z also stands for zh (zg 中国)
+                if i.len() == 2 && i.as_bytes()[1] == b'h' {
+                    keep_best(by_initial.entry(i[..1].to_string()).or_default(), id, i_flags | COMPLETION);
                 }
-                let n = node(&mut nodes, &format!("{init}{f}"));
-                keep_best(&mut nodes[n].matches, id, 0);
-                if typos_on {
-                    for t in typos(init, &f) {
-                        let n = node(&mut nodes, &t);
-                        keep_best(&mut nodes[n].matches, id, TYPO);
+                // with no initial ou's partner u is none
+                for (f, f_flags) in finals(fin, &final_rules) {
+                    if i.is_empty() && syl.id(&f) < 0 {
+                        continue;
+                    }
+                    let flags = i_flags | f_flags;
+                    let n = node(&mut nodes, &format!("{i}{f}"));
+                    keep_best(&mut nodes[n].matches, id, flags);
+                    if typos_on {
+                        for t in typos(&i, &f) {
+                            let n = node(&mut nodes, &t);
+                            keep_best(&mut nodes[n].matches, id, flags | TYPO);
+                        }
+                    }
+                }
+            }
+        }
+        if neighbours {
+            for id in 0..syl.count() as i32 {
+                let Some((init, fin)) = split(syl.spelling(id)) else { continue };
+                for (f, _) in finals(fin, &[]) {
+                    for key in slips_of(&format!("{init}{f}")) {
+                        let n = node(&mut nodes, &key);
+                        keep_best(&mut nodes[n].slips, id, NEIGHBOUR);
                     }
                 }
             }
@@ -208,7 +284,8 @@ impl SpellingIndex {
             matches,
             extensions,
             initials: vec![0; order.len()],
-            arena: Vec::new(),
+            slips: Vec::new(),
+            arena: Arc::from(Vec::new()),
         };
         let mut initials = vec![0u32; order.len()];
         // each key is a node of its own, so the map's order does not matter
@@ -222,7 +299,8 @@ impl SpellingIndex {
             }
         }
         idx.initials = initials;
-        idx.arena = arena;
+        idx.slips = order.iter().map(|&n| if nodes[n].slips.is_empty() { 0 } else { put(&nodes[n].slips) }).collect();
+        idx.arena = Arc::from(arena);
         idx
     }
 
@@ -256,6 +334,13 @@ impl SpellingIndex {
         self.extensions[node as usize]
     }
 
+    /// Syllables spelt with one letter substituted ([NEIGHBOUR]); may include the key's own (lve/lue), which the
+    /// segmenter drops. Never a completion.
+    #[inline]
+    pub fn slip(&self, node: i32) -> u32 {
+        self.slips[node as usize]
+    }
+
     pub fn of(&self, matches: u32) -> &SyllableMatches {
         &self.arena[matches as usize]
     }
@@ -283,15 +368,28 @@ mod tests {
 
     #[test]
     fn spells_syllables_and_typos() {
-        let on = SpellingIndex::new(true);
+        let on = SpellingIndex::new(&[], true, false);
         assert_eq!(spelt(&on, "zhong"), ["zhong"]);
         assert_eq!(spelt(&on, "zhagn"), ["zhang~"]);
         assert_eq!(spelt(&on, "lue"), ["lve"]);
         assert_eq!(spelt(&on, "lve"), ["lve"]);
-        let off = SpellingIndex::new(false);
+        let off = SpellingIndex::new(&[], false, false);
         assert!(spelt(&off, "zhagn").is_empty());
         assert_eq!(split("zhuang"), Some(("zh", "uang")));
         assert_eq!(split("er"), Some(("", "er")));
         assert_eq!(split("ng"), None);
+    }
+
+    #[test]
+    fn reads_fuzzy_pairs_and_slips() {
+        let f = SpellingIndex::new(&[Fuzzy::ZZh, Fuzzy::AnAng, Fuzzy::UOu], true, true);
+        assert_eq!(spelt(&f, "zan"), ["zan", "zang~", "zhan~", "zhang~"]);
+        assert_eq!(spelt(&f, "jou"), Vec::<String>::new());
+        assert_eq!(spelt(&f, "dou"), ["dou", "du~"]);
+        let mut n = SpellingIndex::ROOT;
+        for c in b"hap" {
+            n = f.child(n, *c);
+        }
+        assert!(f.of(f.slip(n)).syllables.contains(&syllables().id("hao")));
     }
 }
