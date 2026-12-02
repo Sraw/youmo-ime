@@ -33,6 +33,15 @@ What stays on each platform:
   turns out cheaper.
 - **Recognizers**: sherpa-onnx, Fun-ASR, onnxruntime handwriting stay native libraries the platform
   loads; their results reach the engine as a payload, as `EngineHost` takes them today.
+- **The rest of `input/voice`**: what `Engines` reaches of it moved (`VoiceEdits`, `VoiceHomophones`' table,
+  candidates and pick, `VoiceRerank`; the crate's `voice`). The rest drives a recognizer and the microphone, so
+  it stays with them: the talk and its stretches (`VoiceChoice`, `VoiceTalk`, `VoiceSegments`, `VoiceEnd`,
+  `VoiceCaptureEnd`), the sound (`VoiceGain`, `VoiceHighPass`, `VoiceQuiet`, `VoiceOnset`), hot words and Fun-ASR's
+  prompt (`VoiceHotwords`, `HotwordSpelling`, `funasr`, and `VoiceHomophones`' `promptWords`, `alwaysOnly`,
+  `withBonus` and `writtenIn`, which only the recognizers and the voice eval read), the written form
+  (`VoicePolish`, `VoiceWriting`, `VoiceMarks`, `ChineseNumbers`, `VoicePost`), and the UI's state (`VoiceCommit`,
+  `VoiceCardStatus`, `VoiceTap`, `VoiceHold` and the rest). What of them reads the user's words or the model asks
+  `Engines` (`voiceHomophones`, `voicePick`, `voiceAlike`, `logProbs`).
 
 ## The boundary
 
@@ -233,6 +242,23 @@ into the Kotlin user words on every lookup, and go once the user words move.
    Rust `Engines` to them, every line. Where the shape differs: an automatic backup is looked for after each call,
    not in each commit's listener (a call commits once at most); 生僻字屏蔽's grid takes the tables' characters beyond
    the BMP from its caller, until the tables are behind `Engines`; the grid and the held texts are not cached.
+   Voice through `Engines` (`parity/engine-ops/voice-*.tsv`, `VoiceOpsParityTest`, `EngineDumpMore`'s voice lines):
+   `fixture.data` has no characters' readings, so these run over a `voice.data` of their own, characters read
+   alike with their tones from two sources and words of them (names among them, some not common). Seven
+   scripts: voice text deleted with Backspace at the end and typed again, the cursor moved by the context, a
+   stretch cut, a selection typed over, one character typed again (the once-only hint, and not again once told),
+   two and three characters with one changed; another tone asked unjudged, the same tone judged on its clause
+   and on the stretches voice kept (each of `Takes`); what ends the window (a commit not typed or not Chinese, 联想,
+   English, the report or the field not as followed, learning off, cleared, `voiceEditsEnd`, the habits off,
+   清掉最近 and 清空学到的); the nine keys and 双拼 as typed; 记住 plain, always, again at the same place (the
+   earlier word taken off) and 撤销, of a word added before and of a blocked one; the user's words (added, always,
+   learned past the count and not) offered in texts and put in, blocked words aside; n-best lists reranked before
+   and after, marks, spaces and Latin text among them; same-sounding writings with and without 生僻字屏蔽's levels.
+   `core/tests/voice_parity.rs` holds the Rust `Engines` to them, every line. Where the shape differs: Kotlin's
+   `Engines.onEvent` tells a session's record from the one it showed before the event by identity (`!==`); the
+   port compares them, whose sequence numbers make equal ones the same record. The character classes voice reads
+   (Unicode punctuation, the marks and joiners a Backspace does not take alone, Han) are the JVM's, written by
+   `tools/VoiceChars.java`; ART's ICU may differ on characters newer than the JVM's tables.
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -304,6 +330,14 @@ imported, dropped and restored, 4 × 12 typing days at each sentence-model level
 with automatic backups, every backup op, removals, a stash and English; one making 生僻字屏蔽's choices over 90 typed
 words, its grid over the real dictionary's characters (no `charlevels.data` in the pack: the fixed ranges). 33,536
 lines, all identical; the six cases above give the same 56,689 of 56,695 with 中英混输's user words synced.
+Voice through `Engines`, on the same pack (`engine-dump` in both; no recorded segments here, so the scripts come
+from ime-eval's `voice-words/cases.tsv`, a word heard as another, set among pinyin-chat's texts): the 945 cases'
+same-sounding writings (2,835 texts), their n-best lists reranked (heard, meant, with marks), then each case's
+heard word deleted in the field and its pinyin typed again (9,061 events; 945 reports and reads; in the first
+run 529 asks, 31 of them 「总是换」), then the 648 words of `words-wanted.tsv` and `words-unwanted.tsv` added, one
+in seven always put in, and the texts' places offered (1,787), put in (541 changed) and the lists reranked again
+(473 picks changed). Run twice, the second with 记住 after each ask and 撤销 after some: 58,202 and 59,769 lines,
+identical.
 
 ### Running the checks
 
@@ -356,7 +390,9 @@ per line.
   over it and English; tables and 笔画 through seams, glide and handwriting not yet round the sessions),
   `Learner` (`LearningFacade`), `Lexicon` (`UserLexicon`, `UserAdditions`, the 生僻字屏蔽 gate), `learning_ops`
   (`LearningOps`, `UserWord`), `queries` (`LexiconFacade`'s and `EnglishLexicon`'s asks: the dictionary's
-  readings, held texts and the grid, English's list), `word_import` (`WordImport`, `ImportLayer`), `upkeep`
+  readings, held texts and the grid, English's list), `voice` (`VoiceEditsGlue`, fed each event's commit and the
+  context, and `EngineAssets`' voice asks: the user's words read alike, put in, and same-sounding writings),
+  `word_import` (`WordImport`, `ImportLayer`), `upkeep`
   (backups through the management door, `StashIntake`, the install id), `latin_sync` (`LatinSync`, the user's
   Latin words handed in as `UserLatin`), `background` (`Queued`); the sentence models handed in at start
   (`EngineAssets::with_models`, `picker`); `dump` and `dump_more`, the doors driven by script), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
@@ -373,6 +409,9 @@ per line.
   `Engines` adds it); time as
   values in a `Clock` the owner sets; `script` and `dump`, the session parity format every session's dump shares),
   `stand_in` (the plain input method under the wrapping sessions' dumps, and the questions they answer),
+  `voice` (ime-core's `input/voice` the engine reaches: `VoiceEdits`, 语音先问再记's following of voice text in the
+  field; `VoiceHomophones`, the user's words read alike and put in; `VoiceRerank`; the JVM's character classes
+  they read, from `tools/VoiceChars.java`),
   `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
   it, Java's `isLetter` and `isDigit`, from `tools/Letters.java` and `tools/Digits.java`, Kotlin's `isWhitespace`, `isIdeographic`;
   `charset`: UTF-8, GB18030 and UTF-16 decoded as the JVM decodes them, malformed input and a reader's buffers

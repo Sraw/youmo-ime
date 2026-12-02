@@ -20,6 +20,7 @@ pub mod lexicon;
 pub mod queries;
 pub mod settings;
 pub mod upkeep;
+pub mod voice;
 pub mod word_import;
 
 pub use engines::{EngineHost, Engines};

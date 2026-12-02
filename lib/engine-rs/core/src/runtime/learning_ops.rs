@@ -49,6 +49,10 @@ const ALIKE_SCAN: i32 = 200;
 impl<'d> Engines<'d> {
     /// `Engines.learning` with the host showing texts as the engine has them: [op] in [im] (None: the settings).
     pub fn apply(&mut self, im: Option<&str>, op: &LearningOp) -> LearningResult {
+        // what was said is learning data too: a clear forgets it
+        if matches!(op, LearningOp::ClearRecent(_) | LearningOp::ClearLearned(_)) {
+            self.voice.end();
+        }
         let out = self.op(im, op);
         self.forgotten();
         out

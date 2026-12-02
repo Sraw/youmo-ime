@@ -13,6 +13,8 @@ use crate::learn::control::backup_ops::{BackupOp, BackupResult};
 use crate::learn::control::learning_op::LearningOp;
 use crate::session::script::{esc, unesc};
 use crate::text::{Text, code_points, lossy, u16s};
+use crate::voice::edits::Ask;
+use crate::voice::rerank::{self, Hypothesis};
 use std::collections::HashSet;
 use std::path::PathBuf;
 
@@ -30,6 +32,10 @@ pub struct More {
     rare: String,
     slots: Vec<Vec<u8>>,
     kept: Vec<String>,
+    // the last ask confirmed, for 记住 and its 撤销
+    ask: Option<Ask>,
+    // the last commit an event answered, for `^` in the voice lines
+    commit: Text,
 }
 
 fn q(out: &mut String, fields: &[String]) {
@@ -81,6 +87,22 @@ pub fn model(name: &str) -> ModelLevel {
 }
 
 impl More {
+    /// An event's commit, kept for `^` in the voice lines.
+    pub fn committed(&mut self, commit: &[u16]) {
+        if !commit.is_empty() {
+            self.commit = commit.to_vec();
+        }
+    }
+
+    // `^` in a voice line: the last commit
+    fn filled(&self, t: Text) -> Text {
+        let mut out = Vec::with_capacity(t.len());
+        for c in t {
+            if c == u16::from(b'^') { out.extend_from_slice(&self.commit) } else { out.push(c) }
+        }
+        out
+    }
+
     fn user_dir(&self) -> Option<PathBuf> {
         self.root.as_ref().map(|r| r.join("user"))
     }
@@ -126,6 +148,11 @@ impl More {
                 q(out, &[n.map_or("-".into(), |n| n.to_string())]);
             }
             "restoreimport" => q(out, &[b(e.restore_import(f[1].parse().expect("a batch")))]),
+            "voicesaid" => e.voice_said(&unesc(f[1]), read(f[2]).as_deref(), f[3] == "1"),
+            "voicestretches" => e.voice_stretches(&texts(f)),
+            "voiceend" => e.voice_edits_end(),
+            "voiceremember" => q(out, &[b(e.voice_remember(self.ask.as_ref().expect("an ask")))]),
+            "voiceforget" => e.voice_forget(self.ask.as_ref().expect("an ask")),
             _ => return None,
         }
         Some(None)
@@ -215,6 +242,57 @@ impl More {
                     q(out, &[esc(&w.text), esc(&w.pinyin), w.batch.to_string()]);
                 }
             }
+            "?voiceputin" => {
+                let r = e.voice_put_in(&self.filled(unesc(f[1])));
+                q(out, &[b(r.open)]);
+                ask(r.ask.as_ref(), out);
+            }
+            "?voiceconfirm" => {
+                let (before, after) = (read(f[1]).map(|t| self.filled(t)), read(f[2]).map(|t| self.filled(t)));
+                let a = e.voice_confirm(before.as_deref(), after.as_deref());
+                ask(a.as_ref(), out);
+                if a.is_some() {
+                    self.ask = a;
+                }
+            }
+            "?voicecands" => {
+                let words = e.all_user_words();
+                let h = e.voice_homophones(&words);
+                for s in h.candidates(&unesc(f[1])) {
+                    let w = h.word(&s);
+                    let readings: Vec<String> = w.readings.iter().map(|r| joined(r, ",")).collect();
+                    let bonus = (w.bonus.to_bits() as i32).to_string();
+                    q(
+                        out,
+                        &[
+                            (s.at + s.start).to_string(),
+                            (s.at + s.end).to_string(),
+                            esc(&w.text),
+                            readings.join(";"),
+                            bonus,
+                        ],
+                    );
+                }
+            }
+            "?voicepick" => {
+                let words = e.all_user_words();
+                let h = e.voice_homophones(&words);
+                q(out, &[esc(&e.voice_pick(&h, &unesc(f[2]), &unesc(f[1]), &texts(&f[2..])))]);
+            }
+            "?voicererank" => {
+                let nbest: Vec<Hypothesis> = f[2..]
+                    .chunks(2)
+                    .map(|h| Hypothesis { text: unesc(h[0]), score: h[1].parse().expect("a score") })
+                    .collect();
+                rerank(e, &unesc(f[1]), &nbest, out);
+            }
+            "?voicealike" => {
+                for t in texts(f) {
+                    let mut fields = vec![esc(&t)];
+                    fields.extend(e.voice_alike(&t).iter().map(|a| esc(a)));
+                    q(out, &fields);
+                }
+            }
             _ => return false,
         }
         true
@@ -276,6 +354,37 @@ impl More {
             let _ = std::fs::remove_dir_all(root);
         }
     }
+}
+
+// `-` for a text not read
+fn read(s: &str) -> Option<Text> {
+    (s != "-").then(|| unesc(s))
+}
+
+fn joined(v: &[i32], by: &str) -> String {
+    v.iter().map(i32::to_string).collect::<Vec<_>>().join(by)
+}
+
+fn ask(a: Option<&Ask>, out: &mut String) {
+    let Some(a) = a else { return q(out, &["-".into()]) };
+    let replaces = a.replaces.as_ref().map_or("-".into(), |r| esc(r));
+    let fields = [esc(&a.word), esc(&a.pinyin), esc(&a.heard), replaces, b(a.hint), b(a.always), b(a.added)];
+    line(out, "A", &fields);
+}
+
+// as VoiceChoice.choose reranks a stretch's n-best, then puts the user's words in after [before]
+fn rerank(e: &mut Engines, before: &[u16], nbest: &[Hypothesis], out: &mut String) {
+    let hypotheses = rerank::distinct(nbest);
+    let candidates = rerank::candidates(&hypotheses);
+    let bare: Vec<Text> = candidates.iter().map(|c| rerank::bare(&c.text)).collect();
+    let log_probs = e.log_probs(&bare);
+    for (c, p) in candidates.iter().zip(&log_probs) {
+        q(out, &[esc(&c.text), (p.to_bits() as i32).to_string()]);
+    }
+    let best = if candidates.len() < 2 { &hypotheses[0] } else { rerank::best(&candidates, Some(&log_probs)) };
+    let words = e.all_user_words();
+    let h = e.voice_homophones(&words);
+    q(out, &[esc(&best.text), esc(&e.voice_pick(&h, &best.text, before, &[]))]);
 }
 
 fn head(h: &BackupHead) -> Vec<String> {
