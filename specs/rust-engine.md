@@ -118,7 +118,12 @@ into the Kotlin user words on every lookup, and go once the user words move.
    (`parity/english/`, `EnglishParityTest`): a made-up `english.data` and a script of keys, text before, touches
    and asks (autocorrection, as a name, predictions) under `@` settings, typed, on the nine keys and glided; each
    suggestion's word, id, and score and cost as float bits. `youmo-engine english-dump` and ime-eval's
-   `english-dump` read the same script on the real data. The sentence reranker (`parity/rerank/`,
+   `english-dump` read the same script on the real data. The English session (`parity/english-session/`,
+   `EnglishSessionParityTest`): scripts over the same data in the session format (`EnglishSessionDump`): the
+   corrections' rules one at a time, taken back by Backspace or from the context, the session's own space moved by
+   punctuation and quotes, addresses, capitals, pages, picks and the cursor; random typists under each setting; the
+   nine keys on two layouts; glides; and the user's words learned, added, restored, forgotten and blocked over days,
+   with every snapshot and answer. The sentence reranker (`parity/rerank/`,
    `RerankParityTest`): two made-up models (int8 and float matrices, odd vocabularies), `expF`, `logF`, `geluF`,
    `logSumF` and `quantize` on edge and random values, files that do not load with the reason the reader gives,
    and a script of scorers (rooms, kept-step limits, reading ahead), rerankers and gated pickers with each score's
@@ -169,7 +174,9 @@ another nine-key split, 14 and 18 keys, one of the user's, 注音 nine keys and 
 themselves, bar-taken syllables, tap places, slips, fuzzy pairs and Latin words; 112,638 inputs of 双拼 on
 the 18 keys and the nine keys under three schemes; 5,541 under layer priors. English at P2, on the same pack's `english.data`: 187,437 inputs (every key prefix of
 `english.txt`'s 19,669 words in their sentences, slipped and tapped, both nine-key layouts, glides on both
-keyboards), 2,258,583 identical lines.
+keyboards), 2,258,583 identical lines. The English session at P3 (`english-session-dump` on both sides, same data):
+`english.txt`'s 1,500 sentences typed key by key (slips, Backspaces, picks, pages and questions; 122,343 actions),
+600 on the nine keys (46,644) and 400 glided word by word (6,439), 521,160 identical lines.
 The reranker, on the same pack's two sentence models (`youmo-engine rerank-dump` against a Kotlin dump of the
 same lines): 9,887 decodes of key prefixes of the three sets, each one's sentences with the previous sentence
 as context, give identical scores (absolute and relative), picks and gated picks (3,453 escalations to the
@@ -209,7 +216,9 @@ per line.
   `EmojiData`, `EmojiCandidates`, `AsideCandidates`), `reading` (`ReadingTable`, `ToneMark` with the few
   compositions pinyin needs in place of Java's `Normalizer`, `Zhuyin`, `CharReadings`, `CandidateReadings`,
   `CharCard`, `WordCard`, `CandidateCard`), `english` (`EnglishData`, `EnglishDecoder`, `Autocorrect`,
-  `Corrections`, `TypedKeys`, `NineKeyWords`, `GlideDecoder`; the user's words come in through a scorer trait),
+  `Corrections`, `TypedKeys`, `NineKeyWords`, `GlideDecoder`; the session, `EnglishSession`, with `EnglishUser` (the
+  user's words in `learn.log`), `EnglishBlocks` (which `user::backup_lists` reads by), `EnglishPhrases`, and
+  `session_dump`; the decoders take the user's words through a scorer trait),
   `glide` (`GlideLayout`, `GlidePath`), `handwriting` (`HandwritingDecoder` over the recognizers' readings, the user's
   readings through `UserWords::reading`; `features`, `InkFeatures`' raster, planes and path, with fdlibm's `atan2` and
   `hypot` ported, as the JVM's `Math` computes them; whether bionic's agree is not yet measured), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
@@ -237,7 +246,7 @@ per line.
   only library calls are `sqrt` and `floor` (exact in IEEE), no fused multiply-add on either side, and the int8
   products are exact integers. The Kotlin one's read ahead on another thread is a call here (`Scorer::read_next`).
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `table-dump`, `stroke-dump`,
-  `english-dump`, `phrase-dump`, `reading-dump` and `session-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
+  `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump` and `session-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
   sentence model; `user-dump` (a log and a
   script, in UserParityTest's lines) and `dict-compile` (libime sources into a `.ymd`).
 - `parity`: the golden files.

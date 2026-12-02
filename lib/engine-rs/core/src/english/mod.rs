@@ -4,10 +4,12 @@
 //! English typed a word at a time (`engine/english`): `english.data` read in place ([`EnglishData`]), the
 //! words keys spell, start or spell with a slip ([`EnglishDecoder`]), the nine keys ([`NineKeyWords`]), glides
 //! ([`GlideDecoder`]), the word space puts in place of the one typed ([`Autocorrect`]), and the text before as
-//! the model reads it ([`text`]). The user's own words stay with the session: decoders take their scores
+//! the model reads it ([`text`]), and the session over them ([`EnglishSession`]) with the user's words
+//! ([`EnglishUser`]), blocks ([`EnglishBlocks`]) and phrases ([`EnglishPhrases`]): decoders take the user's scores
 //! through [`EnglishScorer`].
 
 mod autocorrect;
+pub mod blocks;
 pub(crate) mod chars;
 mod corrections;
 mod data;
@@ -16,10 +18,15 @@ pub mod dump;
 mod glide_decoder;
 mod misspellings;
 mod nine_key_words;
+mod phrases;
+mod session;
+pub mod session_dump;
 pub mod text;
 mod typed_keys;
+mod user;
 
 pub use autocorrect::{Autocorrect, KNOWN_MARGIN, MAX_CORRECTION, MIN_CORRECTED, NAME_CORRECTION};
+pub use blocks::EnglishBlocks;
 pub use corrections::{Corrections, Found, Made};
 pub use data::{EnglishData, key};
 pub use decoder::{
@@ -29,7 +36,10 @@ pub use decoder::{
 pub use glide_decoder::{GlideDecoder, GlideSuggestion};
 pub use misspellings::misspellings;
 pub use nine_key_words::{NineFound, NineKeyWords};
+pub use phrases::EnglishPhrases;
+pub use session::{DEFAULT_PAGE_SIZE, EnglishParts, EnglishSession, SUGGESTED};
 pub use typed_keys::TypedKeys;
+pub use user::{ADDED_COUNT, EnglishUser};
 
 use std::cmp::Ordering;
 
