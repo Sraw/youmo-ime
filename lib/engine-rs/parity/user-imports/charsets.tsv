@@ -1,0 +1,841 @@
+S	UTF-8	one	256	128	f14f72ef	da6b4817
+S	UTF-8	two	65536	47232	8d54a1a8	cb70aad8
+S	UTF-8	three	313600	289319	64595b67	d8e1553e
+S	UTF-8	four	1500625	1463763	797a2849	5b84236b
+S	UTF-8	random	20000	18758	cac08f5c	9f3ed9b6
+D	UTF-8	3ae741dc12	003a fffd 0041 fffd 0012	!
+D	UTF-8	c23ad2	fffd 003a fffd	!
+D	UTF-8	847fdc7f3a81419f	fffd 007f fffd 007f 003a fffd 0041 fffd	!
+D	UTF-8	df3ac2dc6d8fd88181	fffd 003a fffd fffd 006d fffd 0601 fffd	!
+D	UTF-8	8f0d80f0d3	fffd 000d fffd fffd fffd	!
+D	UTF-8	9bd8ef99	fffd fffd fffd	!
+D	UTF-8	6ca939800def7d4efe5f8fdf	006c fffd 0039 fffd 000d fffd 007d 004e fffd 005f fffd fffd	!
+D	UTF-8	80f5e27ed47f	fffd fffd fffd 007e fffd 007f	!
+D	UTF-8	7e2e39dfe784f4abf0fe65e3	007e 002e 0039 fffd fffd fffd fffd fffd fffd 0065 fffd	!
+D	UTF-8	f4dcc039e09f90c5c8c035	fffd fffd fffd 0039 fffd fffd fffd fffd fffd fffd 0035	!
+D	UTF-8	b6bb84bf8fc233fe	fffd fffd fffd fffd fffd fffd 0033 fffd	!
+D	UTF-8	7e4d7e	007e 004d 007e	007e 004d 007e
+D	UTF-8	683aede0a43949	0068 003a fffd fffd 0039 0049	!
+D	UTF-8	97e0b1c50f3ae0e4840a8513	fffd fffd fffd 000f 003a fffd fffd 000a fffd 0013	!
+D	UTF-8	df0da03af032d8b5bf0a81d9	fffd 000d fffd 003a fffd 0032 0635 fffd 000a fffd fffd	!
+D	UTF-8	85fef041850a	fffd fffd fffd 0041 fffd 000a	!
+D	UTF-8	24df40af3030	0024 fffd 0040 fffd 0030 0030	!
+D	UTF-8	ffff30adf590f48d	fffd fffd 0030 fffd fffd fffd fffd	!
+D	UTF-8	0d7e0affc68f4e7f2f00ed	000d 007e 000a fffd 018f 004e 007f 002f 0000 fffd	!
+D	UTF-8	90d85bbfa2ff6bc0	fffd fffd 005b fffd fffd fffd 006b fffd	!
+D	UTF-8	fefebfdf3971d8d83a85d8d8	fffd fffd fffd fffd 0039 0071 fffd fffd 003a fffd fffd fffd	!
+D	UTF-8	f4a0	fffd fffd	!
+D	UTF-8	dcefd2f0b7c0840e	fffd fffd fffd fffd fffd fffd 000e	!
+D	UTF-8	809080f44090	fffd fffd fffd fffd 0040 fffd	!
+D	UTF-8	85bf394138f5c2	fffd fffd 0039 0041 0038 fffd fffd	!
+D	UTF-8	f5f50df06401e4d8c23a34	fffd fffd 000d fffd 0064 0001 fffd fffd fffd 003a 0034	!
+D	UTF-8	400aff	0040 000a fffd	!
+D	UTF-8	8f9f94bfdff08580473aebff	fffd fffd fffd fffd fffd fffd fffd fffd 0047 003a fffd fffd	!
+D	UTF-8	7fedbf85	007f fffd	!
+D	UTF-8	85bf1601779f7f40	fffd fffd 0016 0001 0077 fffd 007f 0040	!
+D	UTF-8	c063	fffd 0063	!
+D	UTF-8	0bf5d6ef95	000b fffd fffd fffd	!
+D	UTF-8	0abf810ded39f5eb0d7f	000a fffd fffd 000d fffd 0039 fffd fffd 000d 007f	!
+D	UTF-8	c25ef54084	fffd 005e fffd 0040 fffd	!
+D	UTF-8	41efb49f	0041 fd1f	0041 fd1f
+D	UTF-8	7ee277e19fd1db	007e fffd 0077 fffd fffd fffd	!
+D	UTF-8	dcff3a41c0dfb6f5d94b85c6	fffd fffd 003a 0041 fffd 07f6 fffd fffd 004b fffd fffd	!
+D	UTF-8	dce1d88890	fffd fffd 0608 fffd	!
+D	UTF-8	cfc0	fffd fffd	!
+D	UTF-8	300ad83980	0030 000a fffd 0039 fffd	!
+D	UTF-8	f02ffff4ed90b8	fffd 002f fffd fffd d438	!
+D	UTF-8	7e597341dc849bc22930	007e 0059 0073 0041 0704 fffd fffd 0029 0030	!
+D	UTF-8	eddf9f7e146be38481a3ef	fffd 07df 007e 0014 006b 3101 fffd fffd	!
+D	UTF-8	362ffedc90dc0a	0036 002f fffd 0710 fffd 000a	!
+D	UTF-8	840aa07a5228f0ff	fffd 000a fffd 007a 0052 0028 fffd fffd	!
+D	UTF-8	41fee328	0041 fffd fffd 0028	!
+D	UTF-8	fcd9402f	fffd fffd 0040 002f	!
+D	UTF-8	30830d23d80d00bfbc	0030 fffd 000d 0023 fffd 000d 0000 fffd fffd	!
+D	UTF-8	e09f84f53a	fffd fffd fffd fffd 003a	!
+D	UTF-8	70df400a	0070 fffd 0040 000a	!
+D	UTF-8	df3e0d0ba2457f	fffd 003e 000d 000b fffd 0045 007f	!
+D	UTF-8	c2e0	fffd fffd	!
+D	UTF-8	56	0056	0056
+D	UTF-8	08f4f0b1fe76bc39	0008 fffd fffd fffd 0076 fffd 0039	!
+D	UTF-8	0081dfc08f70cd81288590dc	0000 fffd fffd fffd fffd 0070 0341 0028 fffd fffd fffd	!
+D	UTF-8	c08fe4	fffd fffd fffd	!
+D	UTF-8	2fef	002f fffd	!
+D	UTF-8	df811fc59f300ddcff68	07c1 001f 015f 0030 000d fffd fffd 0068	!
+D	UTF-8	e4ed	fffd fffd	!
+D	UTF-8	3dcca0a2d8302480df419f	003d 0320 fffd fffd 0030 0024 fffd fffd 0041 fffd	!
+D	UTF-8	e8	fffd	!
+D	UTF-8	3973f664	0039 0073 fffd 0064	!
+D	UTF-8	8fc313d8818f28	fffd fffd 0013 0601 fffd 0028	!
+D	UTF-8	85e309	fffd fffd 0009	!
+D	UTF-8	efedf52f23d88181	fffd fffd fffd 002f 0023 0601 fffd	!
+D	UTF-8	41f4efdfa0	0041 fffd fffd 07e0	!
+D	UTF-8	a43945fef1d1c2f1	fffd 0039 0045 fffd fffd fffd fffd fffd	!
+D	UTF-8	e0fef4	fffd fffd fffd	!
+D	UTF-8	f5	fffd	!
+D	UTF-8	e3da39307f90	fffd fffd 0039 0030 007f fffd	!
+D	UTF-8	c28414a0feef41f49fb93a	0084 0014 fffd fffd fffd 0041 fffd fffd fffd 003a	!
+D	UTF-8	9fc2f52f	fffd fffd fffd 002f	!
+D	UTF-8	f040d85e9f41d49148	fffd 0040 fffd 005e fffd 0041 0511 0048	!
+D	UTF-8	28a081	0028 fffd fffd	!
+D	UTF-8	3018069c	0030 0018 0006 fffd	!
+D	UTF-8	2f39e4bfed40ea23	002f 0039 fffd fffd 0040 fffd 0023	!
+D	UTF-8	7fe0e30abf0d	007f fffd fffd 000a fffd 000d	!
+D	UTF-8	80e4f5dd	fffd fffd fffd fffd	!
+D	UTF-8	13f5	0013 fffd	!
+D	UTF-8	90517fec	fffd 0051 007f fffd	!
+D	UTF-8	d8fe	fffd fffd	!
+D	UTF-8	f0e33a	fffd fffd 003a	!
+D	UTF-8	7ef4f0	007e fffd fffd	!
+D	UTF-8	4e08d82fbf41cc7e	004e 0008 fffd 002f fffd 0041 fffd 007e	!
+D	UTF-8	2fdfc0701fe4a0d874	002f fffd fffd 0070 001f fffd fffd 0074	!
+D	UTF-8	90e486d881ba41	fffd fffd 0601 fffd 0041	!
+D	UTF-8	41958b81ed417f4a	0041 fffd fffd fffd fffd 0041 007f 004a	!
+D	UTF-8	bf7f400a	fffd 007f 0040 000a	!
+D	UTF-8	110d84df	0011 000d fffd fffd	!
+D	UTF-8	f0f0bf0000	fffd fffd 0000 0000	!
+D	UTF-8	c62f	fffd 002f	!
+D	UTF-8	840df041000a6b	fffd 000d fffd 0041 0000 000a 006b	!
+D	UTF-8	afe04fa00a80df80f11708c0	fffd fffd 004f fffd 000a fffd 07c0 fffd 0017 0008 fffd	!
+D	UTF-8	4c85a52fff9085fe39ccae80	004c fffd fffd 002f fffd fffd fffd fffd 0039 032e fffd	!
+D	UTF-8	6933dc3ae4	0069 0033 fffd 003a fffd	!
+D	UTF-8	7e0a	007e 000a	007e 000a
+D	UTF-8	487f884a407f9fbfdf98	0048 007f fffd 004a 0040 007f fffd fffd 07d8	!
+D	UTF-8	e039ed7ee0	fffd 0039 fffd 007e fffd	!
+D	UTF-8	5773	0057 0073	0057 0073
+D	UTF-8	553a658690f090f0cc	0055 003a 0065 fffd fffd fffd fffd fffd	!
+D	UTF-8	c0	fffd	!
+D	UTF-8	392f	0039 002f	0039 002f
+D	UTF-8	dcc03a	fffd fffd 003a	!
+D	UTF-8	d8f4	fffd fffd	!
+D	UTF-8	c217	fffd 0017	!
+D	UTF-8	df2ee3e3101900	fffd 002e fffd fffd 0010 0019 0000	!
+D	UTF-8	9fdf35	fffd fffd 0035	!
+D	UTF-8	e98f0af5244fc0	fffd 000a fffd 0024 004f fffd	!
+D	UTF-8	557fbfe00a90401ba3e0	0055 007f fffd fffd 000a fffd 0040 001b fffd fffd	!
+D	UTF-8	806a5a7fa22ac957a07e7030	fffd 006a 005a 007f fffd 002a fffd 0057 fffd 007e 0070 0030	!
+D	UTF-8	efd8	fffd fffd	!
+D	UTF-8	c2de5befdc3900efff	fffd fffd 005b fffd fffd 0039 0000 fffd fffd	!
+D	UTF-8	80f400	fffd fffd 0000	!
+D	UTF-8	da80847626	0680 fffd 0076 0026	!
+D	UTF-8	f40681c7fea85a95ed	fffd 0006 fffd fffd fffd fffd 005a fffd fffd	!
+D	UTF-8	f4805a3990af	fffd 005a 0039 fffd fffd	!
+D	UTF-8	dfc041e06c0039400d	fffd fffd 0041 fffd 006c 0000 0039 0040 000d	!
+D	UTF-8	cbc280df0ac277	fffd 0080 fffd 000a fffd 0077	!
+D	UTF-8	4184bd0dc9f0	0041 fffd fffd 000d fffd fffd	!
+D	UTF-8	f59090d73ae3c20582	fffd fffd fffd fffd 003a fffd fffd 0005 fffd	!
+D	UTF-8	7ee4edf45c9fe83446a05d	007e fffd fffd fffd 005c fffd fffd 0034 0046 fffd 005d	!
+D	UTF-8	7e39	007e 0039	007e 0039
+D	UTF-8	62	0062	0062
+D	UTF-8	39398ff0401980c2ed	0039 0039 fffd fffd 0040 0019 fffd fffd fffd	!
+D	UTF-8	df1ce3bf0d30ef8090f5	fffd 001c fffd 000d 0030 f010 fffd	!
+D	UTF-8	c266f8f4c285b9380ad7e3d8	fffd 0066 fffd fffd 0085 fffd 0038 000a fffd fffd fffd	!
+D	UTF-8	9ffe613ac0e485c0b2	fffd fffd 0061 003a fffd fffd fffd fffd	!
+D	UTF-8	8ff0928180df667f7e9ff80a	fffd d808 dc40 fffd 0066 007f 007e fffd fffd 000a	!
+D	UTF-8	bf8fa039	fffd fffd fffd 0039	!
+D	UTF-8	3a05007e802f6100c2dc37	003a 0005 0000 007e fffd 002f 0061 0000 fffd fffd 0037	!
+D	UTF-8	0ac2c2fcc0d8	000a fffd fffd fffd fffd fffd	!
+D	UTF-8	807f7feded9fe3f58fdff0	fffd 007f 007f fffd fffd fffd fffd fffd fffd fffd	!
+D	UTF-8	6de03af4c280	006d fffd 003a fffd 0080	!
+D	UTF-8	1890dc4f0a2287ba9879803a	0018 fffd fffd 004f 000a 0022 fffd fffd fffd 0079 fffd 003a	!
+D	UTF-8	e05270d84141ff25a0843a90	fffd 0052 0070 fffd 0041 0041 fffd 0025 fffd fffd 003a fffd	!
+D	UTF-8	007f39dc7181	0000 007f 0039 fffd 0071 fffd	!
+D	UTF-8	8466b7e039	fffd 0066 fffd fffd 0039	!
+D	UTF-8	8f8d0deddf5e9e	fffd fffd 000d fffd fffd 005e fffd	!
+D	UTF-8	80bf41000a34	fffd fffd 0041 0000 000a 0034	!
+D	UTF-8	e38135397f	fffd 0035 0039 007f	!
+D	UTF-8	7fede044cd	007f fffd fffd 0044 fffd	!
+D	UTF-8	ed0aff7e03bb4284f42fed42	fffd 000a fffd 007e 0003 fffd 0042 fffd fffd 002f fffd 0042	!
+D	UTF-8	75ddf0413a45	0075 fffd fffd 0041 003a 0045	!
+D	UTF-8	e4772fef9f2f81a06f2c	fffd 0077 002f fffd 002f fffd fffd 006f 002c	!
+D	UTF-8	e09e81bf19847310c090	fffd fffd fffd fffd 0019 fffd 0073 0010 fffd fffd	!
+D	UTF-8	f5d8bfef81f4d8012f005940	fffd 063f fffd fffd fffd 0001 002f 0000 0059 0040	!
+D	UTF-8	ef	fffd	!
+D	UTF-8	0b304d8fd89fd9edf0	000b 0030 004d fffd 061f fffd fffd fffd	!
+D	UTF-8	7f80e0f5f5fff4df	007f fffd fffd fffd fffd fffd fffd fffd	!
+D	UTF-8	d8	fffd	!
+S	GB18030	one	256	128	f14f72ef	da6b4817
+S	GB18030	two	65536	25212	802f5cd9	9d9b7adc
+S	GB18030	three	313600	188860	c694b55c	eb81d609
+S	GB18030	four	1500625	950108	cbb56d37	53fe6c6
+S	GB18030	gb-four	1587600	499604	89545139	a3cc4c83
+S	GB18030	random	20000	14326	60b99b9b	26ae6f1
+D	GB18030	a02a7e9f3ac2d632a184a2	fffd 002a 007e fffd 8f6e 0032 e509 fffd	!
+D	GB18030	eff53964c0dfc281e3ff	79d5 0039 0064 808b 805b fffd	!
+D	GB18030	dc4168d85c8f3021f0ffa068	8e75 0068 8c5b fffd fffd 7203	!
+D	GB18030	c08081a3bfaa	7eae 4eef 5f00	7eae 4eef 5f00
+D	GB18030	d83ca0c201	fffd 7285 0001	!
+D	GB18030	3984	0039 fffd	!
+D	GB18030	cb	fffd	!
+D	GB18030	088fa05abbdca0a0cb30	0008 5f54 005a 5349 724b fffd	!
+D	GB18030	39c040ecd5a4e4	0039 7e5e 717a 3084	0039 7e5e 717a 3084
+D	GB18030	3929	0039 0029	0039 0029
+D	GB18030	c22a	fffd 002a	!
+D	GB18030	90bfecef	60ea 795c	60ea 795c
+D	GB18030	2c00c0be347ef1dc85eff4	002c 0000 8c30 0034 007e 8934 5483 fffd	!
+D	GB18030	84d8a050e43a79d0272f	52dc 71e9 fffd 0079 fffd 0027 002f	!
+D	GB18030	000a8f6d7ee4	0000 000a 5f07 007e fffd	!
+D	GB18030	e300f4	fffd 0000 fffd	!
+D	GB18030	407e4039e4ffffe3ff41f4	0040 007e 0040 0039 fffd fffd fffd 0041 fffd	!
+D	GB18030	e3a081e084	92a7 4f6e fffd	!
+D	GB18030	8ced84e00dbf699f1216	5c89 52e6 000d 7e24 fffd 0012 0016	!
+D	GB18030	7e7effdcfe	007e 007e fffd 8365	!
+D	GB18030	18fef5	0018 e4bc	0018 e4bc
+D	GB18030	edfe458f4fff8b429fb25e00	7768 0045 5edc fffd 5a64 7175 005e 0000	!
+D	GB18030	bf	fffd	!
+D	GB18030	8fe0	5fc7	5fc7
+D	GB18030	f4407e81bf0a1ad1843a22	9b07 007e 4f29 000a 001a 890e 003a 0022	9b07 007e 4f29 000a 001a 890e 003a 0022
+D	GB18030	90ef	6136	6136
+D	GB18030	00ff0ad9	0000 fffd 000a fffd	!
+D	GB18030	bff0030df5007d841a	7b50 0003 000d fffd 0000 007d fffd 001a	!
+D	GB18030	a985bf84ef840d4077feef58	fe68 7e3f 98eb 000d 0040 0077 e4b6 0058	fe68 7e3f 98eb 000d 0040 0077 e4b6 0058
+D	GB18030	dc3d303a3ee356855be0	fffd 0030 003a 003e 925c 5338 fffd	!
+D	GB18030	216430ed80f4adbffefe6aba	0021 0064 0030 97e4 8221 5080 3ce0 fffd	!
+D	GB18030	bfff85c0dfe33a3a7e	fffd 541a 54a9 003a 003a 007e	!
+D	GB18030	3090	0030 fffd	!
+D	GB18030	e4ffcf823040908139f3a03a	fffd 87fc 0030 0040 6082 0039 9b06 003a	!
+D	GB18030	bb3d	fffd	!
+D	GB18030	44dcd8a00aef7f7f99	0044 8307 fffd 000a fffd 007f fffd	!
+D	GB18030	c2d880f4805d4ce3c05a8f	4ed1 fffd 9b5b 005d 004c 61b7 005a fffd	!
+D	GB18030	8126e3e4c02f3a3a857e	fffd 0026 6c85 fffd 002f 003a 003a 538f	!
+D	GB18030	ac81e4e058fef5	744f 6ea7 0058 e4bc	744f 6ea7 0058 e4bc
+D	GB18030	7e2f0039	007e 002f 0000 0039	007e 002f 0000 0039
+D	GB18030	3069a7ff4ed8e0	0030 0069 fffd 004e 525c	!
+D	GB18030	ac0d30d8387f853ac041fe	fffd 000d 0030 fffd fffd 7e5f fffd	!
+D	GB18030	0d85	000d fffd	!
+D	GB18030	ef8f80fafe77c0ff84	98f6 fffd e34d 0077 fffd fffd	!
+D	GB18030	84e31b813284d82f80	52e9 001b fffd 002f fffd	!
+D	GB18030	0a7feda6e0f4eff43051	000a 007f 6059 5704 96c9 0030 0051	000a 007f 6059 5704 96c9 0030 0051
+D	GB18030	ef40ff303041	986f fffd 0030 0030 0041	!
+D	GB18030	8fe3c2f5	5fcb 8fc8	5fcb 8fc8
+D	GB18030	e3303f7eed	fffd 007e fffd	!
+D	GB18030	1a0d1cb5e3	001a 000d 001c 70b9	001a 000d 001c 70b9
+D	GB18030	f3fea0a0c2f0ed397d2c8016	7c0b 724b 5417 fffd 002c fffd 0016	!
+D	GB18030	9dc82f	6fa3 002f	6fa3 002f
+D	GB18030	850080f49f2b	fffd 0000 fffd 9b7a 002b	!
+D	GB18030	7fbf7f5b849f	007f fffd 005b 5285	!
+D	GB18030	dcdf	82d3	82d3
+D	GB18030	f5f79bd884dcfed8	8c85 6d81 52e1 e49f	8c85 6d81 52e1 e49f
+D	GB18030	fe8f22f8df	49b6 0022 e272	49b6 0022 e272
+D	GB18030	ee98	9866	9866
+D	GB18030	fef50d	e4bc 000d	e4bc 000d
+D	GB18030	dc00	fffd 0000	!
+D	GB18030	df6abef5300d46f50d	9064 89c9 0030 000d 0046 fffd 000d	!
+D	GB18030	ede0	78ec	78ec
+D	GB18030	dcf51ddf7fed802f90fe	8343 001d fffd 97e4 002f 6146	!
+D	GB18030	d830f0ffdcc07e	fffd 82be 007e	!
+D	GB18030	df6cc27e7e4141e3807fdc7f	9067 8057 007e 0041 0041 9286 007f fffd	!
+D	GB18030	0d3a	000d 003a	000d 003a
+D	GB18030	f4	fffd	!
+D	GB18030	3d7ec2fbdf4f9fb6f000	003d 007e 8513 9034 717b fffd 0000	!
+D	GB18030	5aaff584fff034c0	005a e22a fffd fffd	!
+D	GB18030	ff	fffd	!
+D	GB18030	818a8f398b0984	4eb0 fffd fffd	!
+D	GB18030	e439848284d8902f7f	fffd 52dc fffd 002f 007f	!
+D	GB18030	f590503a	9bcb 0050 003a	9bcb 0050 003a
+D	GB18030	a07ef02220bfdff481	721a fffd 0022 0020 7a9f 9b5c	!
+D	GB18030	5d5e80402de464f0	005d 005e fffd 0040 002d 92ce fffd	!
+D	GB18030	84	fffd	!
+D	GB18030	df9fffd97239e4b8	90bf fffd 8ce0 0039 6d93	!
+D	GB18030	3a7e390bedc05dfec0e04030	003a 007e 0039 000b 781d 005d e487 90c2 0030	003a 007e 0039 000b 781d 005d e487 90c2 0030
+D	GB18030	64dcd184e480e3a784005866	0064 82ce 52ea fffd 6083 fffd 0000 0058 0066	!
+D	GB18030	e354	925a	925a
+D	GB18030	40905d7eef6a	0040 603e 007e 98c6	0040 603e 007e 98c6
+D	GB18030	ef0af4e30da0ee403b7e	fffd 000a 7fe5 000d 72c0 0040 003b 007e	!
+D	GB18030	a03a003c5885	fffd 0000 003c 0058 fffd	!
+D	GB18030	83e3db347eb30b30ff4390b7	51a6 fffd fffd 000b 0030 fffd 0043 60d9	!
+D	GB18030	7ff055eee030dff6	007f 991f 94b9 0030 558f	007f 991f 94b9 0030 558f
+D	GB18030	ff0016a0b8afb4	fffd 0000 0016 7273 e1e9	!
+D	GB18030	81	fffd	!
+D	GB18030	8f8c84df9fe0ef2f9f	5f3b 52e5 71b0 fffd 002f fffd	!
+D	GB18030	00bfe4e40d7cf0efbfcffe	0000 5938 fffd 000d 007c 75eb 80af fffd	!
+D	GB18030	800dc217	fffd 000d fffd 0017	!
+D	GB18030	f0e53000fe	75b1 0030 0000 fffd	!
+D	GB18030	f07e	9949	9949
+D	GB18030	fd398107e43ac0efe9ff6790	fffd fffd 91cc fffd 0067 fffd	!
+D	GB18030	fffec0cbdcef8f	fffd e487 5851 98f6	!
+D	GB18030	39138f9f90c09f0d	0039 0013 5f51 60f1 fffd 000d	!
+D	GB18030	1a40f03ae0574b7faa0ac8	001a 0040 fffd 90ec 004b 007f fffd 000a fffd	!
+D	GB18030	00e4c030c0a0bf90	0000 6dc5 0030 7f53 7e4d	0000 6dc5 0030 7f53 7e4d
+D	GB18030	e0c4e3a0e0feefef7ff5dd3a	55c4 92a7 5e3c 9572 007f 8e3a 003a	55c4 92a7 5e3c 9572 007f 8e3a 003a
+D	GB18030	84c0ff56817585848b3a41	52ba fffd 0056 4e7d 5394 fffd 0041	!
+D	GB18030	9ff5dc9002e0e08ff5ed6f8f	71c9 8ed4 0002 565c 5ff0 97d4 fffd	!
+D	GB18030	317edf00d93940d7a0fd3a41	0031 007e fffd 0000 fffd 8c1e fffd 0041	!
+D	GB18030	e48fdfefff05ef8581f4409f	92f8 5522 fffd 0005 98ec 4f93 0040 fffd	!
+D	GB18030	9f9041a0908541c3c018	7147 0041 722f 5312 7f8e 0018	7147 0041 722f 5312 7f8e 0018
+D	GB18030	7f	007f	007f
+D	GB18030	4c9fe4	004c 71b6	004c 71b6
+D	GB18030	bb7b	7c84	7c84
+D	GB18030	f084	994e	994e
+D	GB18030	c0	fffd	!
+D	GB18030	00c23a9f07	0000 fffd fffd 0007	!
+D	GB18030	c54196ef	81d5 6835	81d5 6835
+D	GB18030	37dce4f5dcd87f419e30d879	0037 8315 8e2f fffd 0041 fffd	!
+D	GB18030	602f9fec7f	0060 002f 71bf 007f	0060 002f 71bf 007f
+D	GB18030	8f2af00dd89e	fffd 002a fffd 000d 8cab	!
+D	GB18030	7f40e351ed505a902d	007f 0040 9257 97b5 005a fffd 002d	!
+D	GB18030	4e89ac	004e 58c3	004e 58c3
+D	GB18030	d87d	8c86	8c86
+D	GB18030	bf40c22ffe008c	7dfb fffd 002f fffd 0000 fffd	!
+D	GB18030	81c62f2f	4f37 002f 002f	4f37 002f 002f
+D	GB18030	8030faed8f0de4a2	fffd 0030 e33c fffd 000d 6d27	!
+D	GB18030	e080fe0df8e37ec2	911d fffd 000d e276 007e fffd	!
+D	GB18030	907e8190d8e3e7407f	6080 4eb9 5282 93ce 007f	6080 4eb9 5282 93ce 007f
+D	GB18030	39	0039	0039
+D	GB18030	8bf40a94	5b3c 000a fffd	!
+D	GB18030	402f39b90defa88162d2	0040 002f 0039 fffd 000d 94f7 4e65 fffd	!
+D	GB18030	80d33a	fffd fffd	!
+D	GB18030	dfb0a6f5582f3a2f5521df	7519 fe34 0058 002f 003a 002f 0055 0021 fffd	!
+D	GB18030	eb3a2f	fffd 002f	!
+D	GB18030	2f7f90	002f 007f fffd	!
+D	GB18030	8fed	5fe2	5fe2
+D	GB18030	78e4d2	0078 6e5f	0078 6e5f
+D	GB18030	d3f78f	55bb fffd	!
+D	GB18030	a00ddfff0085ef948b	fffd 000d fffd 0000 5483 6531	!
+D	GB18030	40dc4ef57f808f40d8dfff	0040 8e88 fffd fffd 5ec6 5261 fffd	!
+D	GB18030	f508f0fef5c0a03af0e07e	fffd 0008 7619 8db5 fffd 75a3 007e	!
+D	GB18030	3a85dc63bf	003a 5460 0063 fffd	!
+D	GB18030	41c23afe300a0dd3f4	0041 fffd fffd 000d 90c1	!
+D	GB18030	d8d82f9f0d90b9df	520e 002f fffd 000d 60de fffd	!
+D	GB18030	e3c9	95f5	95f5
+D	GB18030	fe0de484953ecbffc8eff5	fffd 000d 92ed fffd fffd 854a fffd	!
+D	GB18030	39ef	0039 fffd	!
+D	GB18030	fc90f5f03a24	9f1d 8e94 003a 0024	9f1d 8e94 003a 0024
+D	GB18030	000a84	0000 000a fffd	!
+D	GB18030	4090e44eb7	0040 612a 004e fffd	!
+D	GB18030	efbf2d73c32f98ab410d	951f 002d 0073 fffd 002f 69f4 0041 000d	!
+D	GB18030	30bae40d32e43a80f630f4fe	0030 8f70 000d 0032 fffd fffd fffd	!
+D	GB18030	81c0dc284f3ae42d0d	4f2c fffd 0028 004f 003a fffd 002d 000d	!
+D	GB18030	fee48b0eac8ec2847ef4c080	e4ab fffd 000e 7464 805e 007e 887e fffd	!
+D	GB18030	57d264f67f	0057 8960 fffd	!
+D	GB18030	72f47ec2e3e0f5f0e344dc	0072 9b5a 88f8 570a 75b8 0044 fffd	!
+D	GB18030	14c23dc557f5	0014 fffd 81f0 fffd	!
+S	UTF-16LE	one	256	256	9fc1b378	102c3f13
+S	UTF-16LE	two	65536	2048	8955d3f	48caacdc
+S	UTF-16LE	three	313600	313600	4d203540	5fa89f3c
+S	UTF-16LE	four	1500625	243775	f0238b2	9fa22707
+S	UTF-16LE	random	20000	12155	3fe9f3fe	5f20efca
+D	UTF-16LE	e3	fffd	!
+D	UTF-16LE	dc7e8f81e7e07fdfef	7edc 818f e0e7 fffd fffd	!
+D	UTF-16LE	3ad881413f7836ede3	fffd 783f ed36 fffd	!
+D	UTF-16LE	fe0d0d6ee01adc2f0a7f	0dfe 6e0d 1ae0 2fdc 7f0a	0dfe 6e0d 1ae0 2fdc 7f0a
+D	UTF-16LE	90	fffd	!
+D	UTF-16LE	4f2fe02f905e7c	2f4f 2fe0 5e90 fffd	!
+D	UTF-16LE	f0f07efc	f0f0 fc7e	f0f0 fc7e
+D	UTF-16LE	bfff2fbd3f	ffbf bd2f fffd	!
+D	UTF-16LE	90f5c2d82f	f590 fffd	!
+D	UTF-16LE	e0	fffd	!
+D	UTF-16LE	0c7f	7f0c	7f0c
+D	UTF-16LE	c288ed17900dc0	88c2 17ed 0d90 fffd	!
+D	UTF-16LE	ed9f3941a00fed0a	9fed 4139 0fa0 0aed	9fed 4139 0fa0 0aed
+D	UTF-16LE	8fa024f597e0806f	a08f f524 e097 6f80	a08f f524 e097 6f80
+D	UTF-16LE	f9ed850d8010df7605dfff	edf9 0d85 1080 76df fffd fffd	!
+D	UTF-16LE	ed	fffd	!
+D	UTF-16LE	f9403ae3efe3dce00d371d	40f9 e33a e3ef e0dc 370d fffd	!
+D	UTF-16LE	470da030dedc900d6c43	0d47 30a0 fffd 0d90 436c	!
+D	UTF-16LE	e453c0e484f00ae988bf41a0	53e4 e4c0 f084 e90a bf88 a041	53e4 e4c0 f084 e90a bf88 a041
+D	UTF-16LE	ba	fffd	!
+D	UTF-16LE	2b24f47f41f0	242b 7ff4 f041	242b 7ff4 f041
+D	UTF-16LE	df74c2300a	74df 30c2 fffd	!
+D	UTF-16LE	2416e3bf8580bf792f7f89	1624 bfe3 8085 79bf 7f2f fffd	!
+D	UTF-16LE	2c783c9e6475ffa09f85ed	782c 9e3c 7564 a0ff 859f fffd	!
+D	UTF-16LE	3adf7f6fe3cfdfbf49d8c2	fffd 6f7f cfe3 bfdf fffd	!
+D	UTF-16LE	39c0847d4090dfe3	c039 7d84 9040 e3df	c039 7d84 9040 e3df
+D	UTF-16LE	40d82fbfb4e0	fffd e0b4	!
+D	UTF-16LE	4080	8040	8040
+D	UTF-16LE	f08fed009090337fedfe0d80	8ff0 00ed 9090 7f33 feed 800d	8ff0 00ed 9090 7f33 feed 800d
+D	UTF-16LE	8584300a7f8f004c	8485 0a30 8f7f 4c00	8485 0a30 8f7f 4c00
+D	UTF-16LE	41e5bf	e541 fffd	!
+D	UTF-16LE	3a4df51ced2f2a7edcfe27	4d3a 1cf5 2fed 7e2a fedc fffd	!
+D	UTF-16LE	410aed70488f800ae3	0a41 70ed 8f48 0a80 fffd	!
+D	UTF-16LE	17	fffd	!
+D	UTF-16LE	07	fffd	!
+D	UTF-16LE	e080d5d3bf9e4b41	80e0 d3d5 9ebf 414b	80e0 d3d5 9ebf 414b
+D	UTF-16LE	33feffd1a05249cddc30	fe33 d1ff 52a0 cd49 30dc	fe33 d1ff 52a0 cd49 30dc
+D	UTF-16LE	81	fffd	!
+D	UTF-16LE	e43a41	3ae4 fffd	!
+D	UTF-16LE	ac2fbf3797bac0	2fac 37bf ba97 fffd	!
+D	UTF-16LE	31fe	fe31	fe31
+D	UTF-16LE	8fbf	bf8f	bf8f
+D	UTF-16LE	96a05e	a096 fffd	!
+D	UTF-16LE	a9edb30df4bce081	eda9 0db3 bcf4 81e0	eda9 0db3 bcf4 81e0
+D	UTF-16LE	9f85c73a47ff	859f 3ac7 ff47	859f 3ac7 ff47
+D	UTF-16LE	442c41	2c44 fffd	!
+D	UTF-16LE	fe00	00fe	00fe
+D	UTF-16LE	60fe8f8fe3a6	fe60 8f8f a6e3	fe60 8f8f a6e3
+D	UTF-16LE	2ff5a04b39e0008a3a	f52f 4ba0 e039 8a00 fffd	!
+D	UTF-16LE	80ffa0	ff80 fffd	!
+D	UTF-16LE	6b0de3e0	0d6b e0e3	0d6b e0e3
+D	UTF-16LE	c22fb98f2f304067fe	2fc2 8fb9 302f 6740 fffd	!
+D	UTF-16LE	dfbf300000440ddf8f418f	bfdf 0030 4400 fffd 418f fffd	!
+D	UTF-16LE	b6fedc	feb6 fffd	!
+D	UTF-16LE	f0815b0dce9f9f0040	81f0 0d5b 9fce 009f fffd	!
+D	UTF-16LE	eff5e4c6ef810a39ed6a	f5ef c6e4 81ef 390a 6aed	f5ef c6e4 81ef 390a 6aed
+D	UTF-16LE	fe84e4edf4fe4f38ed0ade	84fe ede4 fef4 384f 0aed fffd	!
+D	UTF-16LE	415837d1ed3c90bf85	5841 d137 3ced bf90 fffd	!
+D	UTF-16LE	8f	fffd	!
+D	UTF-16LE	7db18f	b17d fffd	!
+D	UTF-16LE	a0762f57a97fc2a080edae	76a0 572f 7fa9 a0c2 ed80 fffd	!
+D	UTF-16LE	ff0df4e00a1940df8fc0	0dff e0f4 190a fffd c08f	!
+D	UTF-16LE	efe19f0dae812f81	e1ef 0d9f 81ae 812f	e1ef 0d9f 81ae 812f
+D	UTF-16LE	b97f2274f4	7fb9 7422 fffd	!
+D	UTF-16LE	d7d839f0d5c023ad	fffd c0d5 ad23	!
+D	UTF-16LE	c2	fffd	!
+D	UTF-16LE	edef	efed	efed
+D	UTF-16LE	40	fffd	!
+D	UTF-16LE	9f90dc4180e440	909f 41dc e480 fffd	!
+D	UTF-16LE	000ad62ff4edc5fafeed40	0a00 2fd6 edf4 fac5 edfe fffd	!
+D	UTF-16LE	4035bdd830f5846041	3540 fffd 6084 fffd	!
+D	UTF-16LE	7e0085d8	007e fffd	!
+D	UTF-16LE	39dc81307ac7a7c2f30ad66c	fffd 3081 c77a c2a7 0af3 6cd6	!
+D	UTF-16LE	6a7fd14dfe003b7ff0	7f6a 4dd1 00fe 7f3b fffd	!
+D	UTF-16LE	ef38fed030f0d8dc	38ef d0fe f030 fffd	!
+D	UTF-16LE	d8c92e9fe04d	c9d8 9f2e 4de0	c9d8 9f2e 4de0
+D	UTF-16LE	ed8424dc73d3034d	84ed fffd d373 4d03	!
+D	UTF-16LE	36ede329d8c0df1d2df0bd	ed36 29e3 c0d8 1ddf f02d fffd	!
+D	UTF-16LE	848f	8f84	8f84
+D	UTF-16LE	2f	fffd	!
+D	UTF-16LE	81009b903f	0081 909b fffd	!
+D	UTF-16LE	8000e0	0080 fffd	!
+D	UTF-16LE	63	fffd	!
+D	UTF-16LE	7e9bf580	9b7e 80f5	9b7e 80f5
+D	UTF-16LE	c54071f5412f00	40c5 f571 2f41 fffd	!
+D	UTF-16LE	c0f56700	f5c0 0067	f5c0 0067
+D	UTF-16LE	6f54ef	546f fffd	!
+D	UTF-16LE	0a90edf6817281c2fb	900a f6ed 7281 c281 fffd	!
+D	UTF-16LE	c00fdf40857e	0fc0 40df 7e85	0fc0 40df 7e85
+D	UTF-16LE	c004	04c0	04c0
+D	UTF-16LE	f04081df2fed5fdcdf7f	40f0 fffd ed2f fffd 7fdf	!
+D	UTF-16LE	fe41e030800adf0d80	41fe 30e0 0a80 0ddf fffd	!
+D	UTF-16LE	c0d8417f9f25b71300f5	fffd 259f 13b7 f500	!
+D	UTF-16LE	dc9e	9edc	9edc
+D	UTF-16LE	407fe37e	7f40 7ee3	7f40 7ee3
+D	UTF-16LE	99dc	fffd	!
+D	UTF-16LE	49bfdc7f4cc2ffd87b41d8d8	bf49 7fdc c24c fffd fffd	!
+D	UTF-16LE	8000c2f42e3a9ff4	0080 f4c2 3a2e f49f	0080 f4c2 3a2e f49f
+D	UTF-16LE	749f	9f74	9f74
+D	UTF-16LE	f07e9e11c02f9ddc4076b10d	7ef0 119e 2fc0 fffd 7640 0db1	!
+D	UTF-16LE	400edffece	0e40 fedf fffd	!
+D	UTF-16LE	40e0fe8000edede3	e040 80fe ed00 e3ed	e040 80fe ed00 e3ed
+D	UTF-16LE	85f5e6eff412cb	f585 efe6 12f4 fffd	!
+D	UTF-16LE	00f5d8396c3a	f500 39d8 3a6c	f500 39d8 3a6c
+D	UTF-16LE	ffdcb4dc0dbfed3d90df	fffd fffd bf0d 3ded fffd	!
+D	UTF-16LE	dc858530d8	85dc 3085 fffd	!
+D	UTF-16LE	417f5dc22f53002f7f904b	7f41 c25d 532f 2f00 907f fffd	!
+D	UTF-16LE	9f522f7e0ae0680de3e47f	529f 7e2f e00a 0d68 e4e3 fffd	!
+D	UTF-16LE	f48481	84f4 fffd	!
+D	UTF-16LE	7fef51dc4181bf	ef7f fffd 8141 fffd	!
+D	UTF-16LE	e381c08e0009a99f5d0ae03a	81e3 8ec0 0900 9fa9 0a5d 3ae0	81e3 8ec0 0900 9fa9 0a5d 3ae0
+D	UTF-16LE	dfdcbf84e8f5d80d30c09f	fffd 84bf f5e8 0dd8 c030 fffd	!
+D	UTF-16LE	3936ff2f4a1416df	3639 2fff 144a fffd	!
+D	UTF-16LE	40ddb8e3508500f4	fffd e3b8 8550 f400	!
+D	UTF-16LE	66f0	f066	f066
+D	UTF-16LE	f585c0dcdf813e0de085	85f5 fffd 81df 0d3e 85e0	!
+D	UTF-16LE	ff85efb4c23a8f88	85ff b4ef 3ac2 888f	85ff b4ef 3ac2 888f
+D	UTF-16LE	7f9059dcf88523df	907f fffd 85f8 fffd	!
+D	UTF-16LE	803a5edc392b7fabf4f0	3a80 fffd 2b39 ab7f f0f4	!
+D	UTF-16LE	edff7edbff0d9f2f259b65	ffed fffd 2f9f 9b25 fffd	!
+D	UTF-16LE	84a05ee169dd80ed40d807	a084 e15e fffd ed80 fffd	!
+D	UTF-16LE	e0f4c2bd	f4e0 bdc2	f4e0 bdc2
+D	UTF-16LE	9fa06485e3bf8fae	a09f 8564 bfe3 ae8f	a09f 8564 bfe3 ae8f
+D	UTF-16LE	0030df11ecc08edae3	3000 11df c0ec fffd	!
+D	UTF-16LE	bf0a80ed0a9f0d40	0abf ed80 9f0a 400d	0abf ed80 9f0a 400d
+D	UTF-16LE	80e030ae41ef3a	e080 ae30 ef41 fffd	!
+D	UTF-16LE	14e030f416fe28d880ef	e014 f430 fe16 fffd	!
+D	UTF-16LE	8f0a00e49f5d8fed94fff5	0a8f e400 5d9f ed8f ff94 fffd	!
+D	UTF-16LE	84e38f8944df400aef85	e384 898f fffd 0a40 85ef	!
+D	UTF-16LE	8fed807e41c0908585	ed8f 7e80 c041 8590 fffd	!
+D	UTF-16LE	9f9faf	9f9f fffd	!
+D	UTF-16LE	00c29f	c200 fffd	!
+D	UTF-16LE	3e3afe2bc057	3a3e 2bfe 57c0	3a3e 2bfe 57c0
+D	UTF-16LE	80e3933adc2fdcf6	e380 3a93 2fdc f6dc	e380 3a93 2fdc f6dc
+D	UTF-16LE	bf	fffd	!
+D	UTF-16LE	feeffff08600eea0dc	effe f0ff 0086 a0ee fffd	!
+D	UTF-16LE	bd	fffd	!
+D	UTF-16LE	e3301030390a240df57f	30e3 3010 0a39 0d24 7ff5	30e3 3010 0a39 0d24 7ff5
+D	UTF-16LE	55e0ef40d2bf007e	e055 40ef bfd2 7e00	e055 40ef bfd2 7e00
+D	UTF-16LE	39c09d	c039 fffd	!
+D	UTF-16LE	a4c04890a7397edca00af0	c0a4 9048 39a7 fffd 0aa0 fffd	!
+D	UTF-16LE	87bf81	bf87 fffd	!
+D	UTF-16LE	404e9039bf	4e40 3990 fffd	!
+D	UTF-16LE	81dc0a817bdc51e4	fffd 810a fffd e451	!
+D	UTF-16LE	84e3d9fe	e384 fed9	e384 fed9
+D	UTF-16LE	da3cdfeff5	3cda efdf fffd	!
+D	UTF-16LE	0d	fffd	!
+D	UTF-16LE	c0d14c81ed00dc7f	d1c0 814c 00ed 7fdc	d1c0 814c 00ed 7fdc
+D	UTF-16LE	310d414790edefdf813541	0d31 4741 ed90 fffd 3581 fffd	!
+D	UTF-16LE	3985ca	8539 fffd	!
+S	UTF-16BE	one	256	256	9fc1b378	102c3f13
+S	UTF-16BE	two	65536	2048	75b10cc6	8b9054b7
+S	UTF-16BE	three	313600	313600	692b10e0	5fa89f3c
+S	UTF-16BE	four	1500625	243775	9d164fba	9bc395bd
+S	UTF-16BE	random	20000	12070	46804cc2	5e4c7f02
+D	UTF-16BE	f1df9373007edcef	f1df 9373 007e fffd	!
+D	UTF-16BE	7e5540	7e55 fffd	!
+D	UTF-16BE	308e7084b39f0ceb80	308e 7084 b39f 0ceb fffd	!
+D	UTF-16BE	40480d37e4dcc0b10a303b	4048 0d37 e4dc c0b1 0a30 fffd	!
+D	UTF-16BE	efefe4a09039e3aedbedef	efef e4a0 9039 e3ae fffd	!
+D	UTF-16BE	f4	fffd	!
+D	UTF-16BE	d885	fffd	!
+D	UTF-16BE	fea041e041f4	fea0 41e0 41f4	fea0 41e0 41f4
+D	UTF-16BE	8407	8407	8407
+D	UTF-16BE	7eed30fee090415490dbdf4f	7eed 30fe e090 4154 90db fffd	!
+D	UTF-16BE	c6d11c80	c6d1 1c80	c6d1 1c80
+D	UTF-16BE	96d873817f7290	96d8 7381 7f72 fffd	!
+D	UTF-16BE	dc18	fffd	!
+D	UTF-16BE	40	fffd	!
+D	UTF-16BE	000a8080493a90eff00aa0	000a 8080 493a 90ef f00a fffd	!
+D	UTF-16BE	25dfadfff2f49990e439bf	25df adff f2f4 9990 e439 fffd	!
+D	UTF-16BE	7d7fef9f9bfff500cefe	7d7f ef9f 9bff f500 cefe	7d7f ef9f 9bff f500 cefe
+D	UTF-16BE	1590e33a9041	1590 e33a 9041	1590 e33a 9041
+D	UTF-16BE	0df0	0df0	0df0
+D	UTF-16BE	e4c0bfff	e4c0 bfff	e4c0 bfff
+D	UTF-16BE	fff4e00a783981	fff4 e00a 7839 fffd	!
+D	UTF-16BE	e4f4e0bfd7	e4f4 e0bf fffd	!
+D	UTF-16BE	f5fec21190e080	f5fe c211 90e0 fffd	!
+D	UTF-16BE	8040df0d7f840040	8040 fffd 7f84 0040	!
+D	UTF-16BE	e494e03984816439	e494 e039 8481 6439	e494 e039 8481 6439
+D	UTF-16BE	3ae0f0f0a0	3ae0 f0f0 fffd	!
+D	UTF-16BE	907ffc32b37f7d2fb20df4	907f fc32 b37f 7d2f b20d fffd	!
+D	UTF-16BE	f50a3941ef9f13f1	f50a 3941 ef9f 13f1	f50a 3941 ef9f 13f1
+D	UTF-16BE	8a3a0da0	8a3a 0da0	8a3a 0da0
+D	UTF-16BE	08958fa07f8085	0895 8fa0 7f80 fffd	!
+D	UTF-16BE	fef0c2e04880	fef0 c2e0 4880	fef0 c2e0 4880
+D	UTF-16BE	e4f540e3d60040fef4	e4f5 40e3 d600 40fe fffd	!
+D	UTF-16BE	7e	fffd	!
+D	UTF-16BE	ff38	ff38	ff38
+D	UTF-16BE	4090dc	4090 fffd	!
+D	UTF-16BE	98dc84	98dc fffd	!
+D	UTF-16BE	c2803aa012dfd7	c280 3aa0 12df fffd	!
+D	UTF-16BE	d98ba0442ff598e0eddfe685	fffd 2ff5 98e0 eddf e685	!
+D	UTF-16BE	eb3aa07ee3db0080f8dfd6	eb3a a07e e3db 0080 f8df fffd	!
+D	UTF-16BE	0a8c3096803978	0a8c 3096 8039 fffd	!
+D	UTF-16BE	ee39d8f4ff3039	ee39 fffd fffd	!
+D	UTF-16BE	7e	fffd	!
+D	UTF-16BE	fff5a0c059ce39	fff5 a0c0 59ce fffd	!
+D	UTF-16BE	d80def2f8480ed30bb39dbb6	fffd 8480 ed30 bb39 fffd	!
+D	UTF-16BE	8ea0e3c24007d8effa65	8ea0 e3c2 4007 fffd	!
+D	UTF-16BE	5c311ae00a90df	5c31 1ae0 0a90 fffd	!
+D	UTF-16BE	bff48580	bff4 8580	bff4 8580
+D	UTF-16BE	84	fffd	!
+D	UTF-16BE	41efe3dc	41ef e3dc	41ef e3dc
+D	UTF-16BE	40e7	40e7	40e7
+D	UTF-16BE	1740c9e4ffe0bf3a2f7181	1740 c9e4 ffe0 bf3a 2f71 fffd	!
+D	UTF-16BE	c2e7	c2e7	c2e7
+D	UTF-16BE	2fc07e2f1c0de0ced8	2fc0 7e2f 1c0d e0ce fffd	!
+D	UTF-16BE	dc4150ff39bf90e3597f8aff	fffd 50ff 39bf 90e3 597f 8aff	!
+D	UTF-16BE	0d8ff5	0d8f fffd	!
+D	UTF-16BE	908f7effa0df7ec0997c9f	908f 7eff a0df 7ec0 997c fffd	!
+D	UTF-16BE	b4ce9b7e81f0	b4ce 9b7e 81f0	b4ce 9b7e 81f0
+D	UTF-16BE	e4e440e3ba7f22e07fe0	e4e4 40e3 ba7f 22e0 7fe0	e4e4 40e3 ba7f 22e0 7fe0
+D	UTF-16BE	dfdfa02fefe34103	fffd a02f efe3 4103	!
+D	UTF-16BE	d80af0	fffd	!
+D	UTF-16BE	008fd88fbbc2232f6e	008f fffd 232f fffd	!
+D	UTF-16BE	e44039	e440 fffd	!
+D	UTF-16BE	f5d817bfe39f41	f5d8 17bf e39f fffd	!
+D	UTF-16BE	8430	8430	8430
+D	UTF-16BE	e680e4ecc2ff45	e680 e4ec c2ff fffd	!
+D	UTF-16BE	84dc6a3b30909000ed9fbf2f	84dc 6a3b 3090 9000 ed9f bf2f	84dc 6a3b 3090 9000 ed9f bf2f
+D	UTF-16BE	f440	f440	f440
+D	UTF-16BE	ffbc30ff	ffbc 30ff	ffbc 30ff
+D	UTF-16BE	8f3a	8f3a	8f3a
+D	UTF-16BE	ff	fffd	!
+D	UTF-16BE	81e4f48abf40d339f0c21c2f	81e4 f48a bf40 d339 f0c2 1c2f	81e4 f48a bf40 d339 f0c2 1c2f
+D	UTF-16BE	62a4ffa6c041	62a4 ffa6 c041	62a4 ffa6 c041
+D	UTF-16BE	c07ebf808100ff85	c07e bf80 8100 ff85	c07e bf80 8100 ff85
+D	UTF-16BE	a0ef8139	a0ef 8139	a0ef 8139
+D	UTF-16BE	8ded92e39ac081e0907d30	8ded 92e3 9ac0 81e0 907d fffd	!
+D	UTF-16BE	f29f30d42d00a0e3f42771	f29f 30d4 2d00 a0e3 f427 fffd	!
+D	UTF-16BE	0d9bd781	0d9b d781	0d9b d781
+D	UTF-16BE	d8397f6684	fffd fffd	!
+D	UTF-16BE	e7b6963a44ffc0047411	e7b6 963a 44ff c004 7411	e7b6 963a 44ff c004 7411
+D	UTF-16BE	a0097ef4de8f99	a009 7ef4 fffd fffd	!
+D	UTF-16BE	cfa00debef2185	cfa0 0deb ef21 fffd	!
+D	UTF-16BE	84f5df7e81f0417f68	84f5 fffd 81f0 417f fffd	!
+D	UTF-16BE	df65e081	fffd e081	!
+D	UTF-16BE	81d8	81d8	81d8
+D	UTF-16BE	df7fc0907e	fffd c090 fffd	!
+D	UTF-16BE	41	fffd	!
+D	UTF-16BE	4084400a0385f4c2	4084 400a 0385 f4c2	4084 400a 0385 f4c2
+D	UTF-16BE	38df80fe178181fe3930	38df 80fe 1781 81fe 3930	38df 80fe 1781 81fe 3930
+D	UTF-16BE	85e439d88f9fc1	85e4 39d8 8f9f fffd	!
+D	UTF-16BE	5122a00d	5122 a00d	5122 a00d
+D	UTF-16BE	2f7e008b847450f67f419ffa	2f7e 008b 8474 50f6 7f41 9ffa	2f7e 008b 8474 50f6 7f41 9ffa
+D	UTF-16BE	81dc2f854a81cc852feff0df	81dc 2f85 4a81 cc85 2fef f0df	81dc 2f85 4a81 cc85 2fef f0df
+D	UTF-16BE	ff	fffd	!
+D	UTF-16BE	a0723a4023569c8490ff0ae0	a072 3a40 2356 9c84 90ff 0ae0	a072 3a40 2356 9c84 90ff 0ae0
+D	UTF-16BE	7eed7fc08fdc04e0	7eed 7fc0 8fdc 04e0	7eed 7fc0 8fdc 04e0
+D	UTF-16BE	fb80aa5be38e	fb80 aa5b e38e	fb80 aa5b e38e
+D	UTF-16BE	d859810a4040	fffd 4040	!
+D	UTF-16BE	804180f5dfff008f7e	8041 80f5 fffd 008f fffd	!
+D	UTF-16BE	4177ed486023	4177 ed48 6023	4177 ed48 6023
+D	UTF-16BE	f02fb32fd80a	f02f b32f fffd	!
+D	UTF-16BE	708fdf6bd1	708f fffd fffd	!
+D	UTF-16BE	3a2fff	3a2f fffd	!
+D	UTF-16BE	3a002fed	3a00 2fed	3a00 2fed
+D	UTF-16BE	b5dcc0f5	b5dc c0f5	b5dc c0f5
+D	UTF-16BE	fe80c2e3a0f4a68e85800a	fe80 c2e3 a0f4 a68e 8580 fffd	!
+D	UTF-16BE	fe7efed87f	fe7e fed8 fffd	!
+D	UTF-16BE	f5e684840aed84	f5e6 8484 0aed fffd	!
+D	UTF-16BE	e0e4e041d741b9	e0e4 e041 d741 fffd	!
+D	UTF-16BE	a0b9c984ebc29f2ac21590	a0b9 c984 ebc2 9f2a c215 fffd	!
+D	UTF-16BE	f0ca	f0ca	f0ca
+D	UTF-16BE	7f0dc7c400	7f0d c7c4 fffd	!
+D	UTF-16BE	ff965489dcdf90418484bf84	ff96 5489 fffd 9041 8484 bf84	!
+D	UTF-16BE	005d90f6d0ffdff090	005d 90f6 d0ff fffd fffd	!
+D	UTF-16BE	c08fdcc27f5e	c08f fffd 7f5e	!
+D	UTF-16BE	9081df9f7ebff0c028	9081 fffd 7ebf f0c0 fffd	!
+D	UTF-16BE	3aed95dfef	3aed 95df fffd	!
+D	UTF-16BE	401e64c2bff43a	401e 64c2 bff4 fffd	!
+D	UTF-16BE	79	fffd	!
+D	UTF-16BE	8fc059bfff	8fc0 59bf fffd	!
+D	UTF-16BE	d822c28039fe	fffd 39fe	!
+D	UTF-16BE	44ed1be0850a77f8bfc234ef	44ed 1be0 850a 77f8 bfc2 34ef	44ed 1be0 850a 77f8 bfc2 34ef
+D	UTF-16BE	6d7ae3	6d7a fffd	!
+D	UTF-16BE	e4ff5d7a402f80c04130dfac	e4ff 5d7a 402f 80c0 4130 fffd	!
+D	UTF-16BE	9f400d0a	9f40 0d0a	9f40 0d0a
+D	UTF-16BE	1657c27fc4840a50ed59	1657 c27f c484 0a50 ed59	1657 c27f c484 0a50 ed59
+D	UTF-16BE	e49681032a	e496 8103 fffd	!
+D	UTF-16BE	c0c0412be3f49f3afe7f7e	c0c0 412b e3f4 9f3a fe7f fffd	!
+D	UTF-16BE	9ae3dc	9ae3 fffd	!
+D	UTF-16BE	a080fef4	a080 fef4	a080 fef4
+D	UTF-16BE	8fd8ede42dc0dd	8fd8 ede4 2dc0 fffd	!
+D	UTF-16BE	c0edc03ac5cb0092	c0ed c03a c5cb 0092	c0ed c03a c5cb 0092
+D	UTF-16BE	e484d89f857f	e484 fffd	!
+D	UTF-16BE	39efe0	39ef fffd	!
+D	UTF-16BE	c085ff	c085 fffd	!
+D	UTF-16BE	8fef61fe81699f854e71	8fef 61fe 8169 9f85 4e71	8fef 61fe 8169 9f85 4e71
+D	UTF-16BE	0090f4	0090 fffd	!
+D	UTF-16BE	e20a249fe4ce46ffdc80	e20a 249f e4ce 46ff fffd	!
+D	UTF-16BE	81e450ff	81e4 50ff	81e4 50ff
+D	UTF-16BE	00f430	00f4 fffd	!
+D	UTF-16BE	ce9e0633a0c2	ce9e 0633 a0c2	ce9e 0633 a0c2
+D	UTF-16BE	5ebfdfff0a9f940a9f5c97	5ebf fffd 0a9f 940a 9f5c fffd	!
+D	UTF-16BE	fc	fffd	!
+D	UTF-16BE	9f84fe	9f84 fffd	!
+D	UTF-16BE	f40d	f40d	f40d
+D	UTF-16BE	2f12078545c2	2f12 0785 45c2	2f12 0785 45c2
+D	UTF-16BE	3a7f6a9f	3a7f 6a9f	3a7f 6a9f
+D	UTF-16BE	ef810da05a11e42edce4eded	ef81 0da0 5a11 e42e fffd eded	!
+D	UTF-16BE	30	fffd	!
+D	UTF-16BE	f50abf8f90	f50a bf8f fffd	!
+D	UTF-16BE	8ff07befcff4813ae4	8ff0 7bef cff4 813a fffd	!
+W	UTF-8	61,61	5	65534	ff	error@0
+W	UTF-8	61	5	65535	ff	error@0
+W	UTF-8	61,61,61	5	65536	ff	binary@1
+W	UTF-8	f09f9880,e4b8ad,c3a9	5	65537	ff	error@2
+W	UTF-8	e4b8ad	70000	131071	ff	error@1638
+W	UTF-8	f09f9880	70000	131072	ff	binary@1
+W	UTF-8	61,f09f9880	70002	131073	ff	error@3276
+W	UTF-8	61	5	65534	c341	error@0
+W	UTF-8	e4b8ad,c3a9	5	65535	c341	error@0
+W	UTF-8	e4b8ad,f09f9880	5	65536	c341	error@1638
+W	UTF-8	f09f9880	5	65537	c341	error@0
+W	UTF-8	61,e4b8ad,61	70002	131071	c341	error@1638
+W	UTF-8	e4b8ad,e4b8ad,61	70002	131072	c341	binary@1751
+W	UTF-8	61	70000	131073	c341	binary@1751
+W	UTF-8	c3a9,f09f9880	5	65534	e441	error@0
+W	UTF-8	c3a9,f09f9880,f09f9880	5	65535	e441	error@0
+W	UTF-8	61,c3a9	5	65536	e441	error@0
+W	UTF-8	c3a9,c3a9	5	65537	e441	binary@1
+W	UTF-8	c3a9,c3a9,c3a9	70000	131071	e441	error@1638
+W	UTF-8	61	70000	131072	e441	binary@1751
+W	UTF-8	61	70000	131073	e441	binary@1751
+W	UTF-8	61,e4b8ad,f09f9880	5	65534	e4b841	error@0
+W	UTF-8	61	5	65535	e4b841	error@0
+W	UTF-8	61	5	65536	e4b841	binary@1
+W	UTF-8	f09f9880,61,e4b8ad	5	65537	e4b841	error@2
+W	UTF-8	61,f09f9880,c3a9	70001	131071	e4b841	binary@2
+W	UTF-8	61,61	70002	131072	e4b841	binary@1751
+W	UTF-8	e4b8ad	70002	131073	e4b841	binary@1751
+W	UTF-8	f09f9880,c3a9,e4b8ad	5	65534	f041	error@0
+W	UTF-8	e4b8ad	5	65535	f041	error@0
+W	UTF-8	61,c3a9	5	65536	f041	error@0
+W	UTF-8	c3a9	5	65537	f041	binary@1
+W	UTF-8	e4b8ad,f09f9880,e4b8ad	70002	131071	f041	error@1
+W	UTF-8	f09f9880,c3a9	70001	131072	f041	error@3276
+W	UTF-8	f09f9880,f09f9880,c3a9	70000	131073	f041	binary@2
+W	UTF-8	61,c3a9,61	5	65534	f09f9841	error@0
+W	UTF-8	e4b8ad	5	65535	f09f9841	binary@1
+W	UTF-8	c3a9,c3a9	5	65536	f09f9841	binary@1
+W	UTF-8	e4b8ad	5	65537	f09f9841	binary@1
+W	UTF-8	f09f9880,61	70002	131071	f09f9841	binary@1751
+W	UTF-8	e4b8ad	70002	131072	f09f9841	binary@1751
+W	UTF-8	61,e4b8ad,61	70000	131073	f09f9841	binary@1751
+W	UTF-8	e4b8ad	5	65534	eda080	error@0
+W	UTF-8	c3a9	5	65535	eda080	error@0
+W	UTF-8	f09f9880,61	5	65536	eda080	binary@1
+W	UTF-8	f09f9880	5	65537	eda080	error@0
+W	UTF-8	61,e4b8ad	70001	131071	eda080	error@1638
+W	UTF-8	c3a9,61,e4b8ad	70002	131072	eda080	binary@1751
+W	UTF-8	e4b8ad	70000	131073	eda080	binary@1751
+W	UTF-8	61	5	65534	e4b8	error@0
+W	UTF-8	c3a9,f09f9880	5	65535	e4b8	error@0
+W	UTF-8	f09f9880,61	5	65536	e4b8	binary@1
+W	UTF-8	61,e4b8ad,f09f9880	5	65537	e4b8	binary@1
+W	UTF-8	e4b8ad,c3a9	70002	131071	e4b8	error@1638
+W	UTF-8	c3a9	70000	131072	e4b8	binary@1751
+W	UTF-8	61,f09f9880	70000	131073	e4b8	binary@1751
+W	UTF-8	c3a9	47073	82383	c341	binary@1177
+W	UTF-8	61	126062	85327	eda080	error@1638
+W	UTF-8	61	100708	111553	e441	error@1638
+W	UTF-8	e4b8ad	132790	169998	e4b8	error@3276
+W	UTF-8	e4b8ad	110468	51153	f041	error@0
+W	UTF-8	61	107216	40044	eda080	error@0
+W	UTF-8	61	35315	143467	eda080	binary@883
+W	UTF-8	e4b8ad	43134	154831	e441	binary@1079
+W	UTF-8	e4b8ad	51588	70194	e4b8	binary@1290
+W	UTF-8	c3a9	157157	47674	f041	error@0
+W	UTF-8	61	47335	31650	f041	error@0
+W	UTF-8	c3a9	136970	33379	eda080	error@0
+W	UTF-8	61	300000	200000		clean@5001
+W	GB18030	8130a830,61,b0a1	5	65534	80	error@0
+W	GB18030	b0a1,8130a830,9030b032	5	65535	80	error@0
+W	GB18030	61,8130a830,b0a1	5	65536	80	error@0
+W	GB18030	9030b032,b0a1	5	65537	80	binary@1
+W	GB18030	b0a1	70000	131071	80	error@1638
+W	GB18030	b0a1,8130a830,9030b032	70001	131072	80	error@0
+W	GB18030	9030b032,9030b032	70002	131073	80	binary@1
+W	GB18030	61,9030b032,b0a1	5	65534	817f	error@0
+W	GB18030	8130a830	5	65535	817f	error@0
+W	GB18030	b0a1	5	65536	817f	error@0
+W	GB18030	9030b032,8130a830,9030b032	5	65537	817f	binary@1
+W	GB18030	9030b032,9030b032	70001	131071	817f	error@0
+W	GB18030	61,b0a1	70000	131072	817f	error@1638
+W	GB18030	b0a1	70000	131073	817f	binary@1751
+W	GB18030	9030b032,8130a830	5	65534	8100	error@0
+W	GB18030	8130a830	5	65535	8100	error@0
+W	GB18030	9030b032	5	65536	8100	error@0
+W	GB18030	61,8130a830,8130a830	5	65537	8100	binary@1
+W	GB18030	8130a830,b0a1	70001	131071	8100	error@1638
+W	GB18030	8130a830,b0a1,8130a830	70001	131072	8100	error@1638
+W	GB18030	61,61,8130a830	70002	131073	8100	binary@1751
+W	GB18030	61,61,9030b032	5	65534	8130414141	error@0
+W	GB18030	9030b032,61	5	65535	8130414141	error@0
+W	GB18030	9030b032,8130a830,8130a830	5	65536	8130414141	error@0
+W	GB18030	61	5	65537	8130414141	binary@1
+W	GB18030	8130a830,61,61	70000	131071	8130414141	error@1638
+W	GB18030	61,9030b032,b0a1	70002	131072	8130414141	error@1
+W	GB18030	8130a830,8130a830,61	70000	131073	8130414141	binary@1751
+W	GB18030	b0a1	5	65534	85308130	error@0
+W	GB18030	b0a1	5	65535	85308130	error@0
+W	GB18030	b0a1,8130a830,9030b032	5	65536	85308130	binary@1
+W	GB18030	8130a830,9030b032,9030b032	5	65537	85308130	binary@1
+W	GB18030	9030b032	70000	131071	85308130	binary@1
+W	GB18030	9030b032,61,b0a1	70000	131072	85308130	binary@3
+W	GB18030	9030b032	70000	131073	85308130	binary@1
+W	GB18030	61,61,61	5	65534	e3339a30	error@0
+W	GB18030	61,9030b032,8130a830	5	65535	e3339a30	error@0
+W	GB18030	b0a1	5	65536	e3339a30	binary@1
+W	GB18030	b0a1	5	65537	e3339a30	binary@1
+W	GB18030	8130a830,9030b032,b0a1	70002	131071	e3339a30	binary@2
+W	GB18030	9030b032,61	70002	131072	e3339a30	binary@1751
+W	GB18030	8130a830	70000	131073	e3339a30	binary@1751
+W	GB18030	8130a830,9030b032,8130a830	5	65534	813a	error@0
+W	GB18030	8130a830,61,b0a1	5	65535	813a	error@0
+W	GB18030	b0a1	5	65536	813a	error@0
+W	GB18030	b0a1,b0a1	5	65537	813a	binary@1
+W	GB18030	b0a1	70002	131071	813a	error@1638
+W	GB18030	61,b0a1	70001	131072	813a	error@1638
+W	GB18030	9030b032,b0a1	70001	131073	813a	error@3276
+W	GB18030	9030b032,8130a830	5	65534	81	binary@1
+W	GB18030	61,8130a830,b0a1	5	65535	81	binary@1
+W	GB18030	b0a1,8130a830,8130a830	5	65536	81	binary@1
+W	GB18030	8130a830	5	65537	81	binary@1
+W	GB18030	61	70001	131071	81	binary@1751
+W	GB18030	8130a830,9030b032	70001	131072	81	binary@1751
+W	GB18030	61,9030b032	70000	131073	81	binary@1751
+W	GB18030	9030b032	109264	61724	81	clean@1
+W	GB18030	b0a1	109827	66621	e3339a30	error@1638
+W	GB18030	61	58422	35933	85308130	error@0
+W	GB18030	61	117503	38590	85308130	error@0
+W	GB18030	8130a830	151594	147258	813a	error@3276
+W	GB18030	8130a830	47150	178659	85308130	binary@1179
+W	GB18030	61	151940	190350	81	binary@3799
+W	GB18030	9030b032	157700	84880	813a	error@0
+W	GB18030	b0a1	20205	27841	80	error@0
+W	GB18030	b0a1	162070	15800	817f	error@0
+W	GB18030	9030b032	79399	41443	e3339a30	error@0
+W	GB18030	8130a830	100652	194534	813a	binary@2517
+W	GB18030	61	300000	200000		clean@5001
+W	UTF-16LE	6100	5	65534	00dc	error@0
+W	UTF-16LE	6100	5	65535	00dc	error@0
+W	UTF-16LE	2d4e	5	65536	00dc	binary@1
+W	UTF-16LE	3dd800de,3dd800de,6100	5	65537	00dc	error@0
+W	UTF-16LE	3dd800de,3dd800de,3dd800de	70002	131071	00dc	binary@1
+W	UTF-16LE	3dd800de,2d4e	70001	131072	00dc	error@3276
+W	UTF-16LE	6100,3dd800de,2d4e	70002	131073	00dc	binary@2
+W	UTF-16LE	6100,3dd800de	5	65534	00d84100	error@0
+W	UTF-16LE	6100,3dd800de	5	65535	00d84100	error@0
+W	UTF-16LE	2d4e,3dd800de	5	65536	00d84100	error@0
+W	UTF-16LE	2d4e	5	65537	00d84100	binary@1
+W	UTF-16LE	2d4e,3dd800de,6100	70000	131071	00d84100	binary@2
+W	UTF-16LE	6100	70002	131072	00d84100	binary@1751
+W	UTF-16LE	3dd800de,2d4e,6100	70001	131073	00d84100	binary@3
+W	UTF-16LE	6100,2d4e,3dd800de	5	65534	00d800d8	error@0
+W	UTF-16LE	2d4e,3dd800de,2d4e	5	65535	00d800d8	error@0
+W	UTF-16LE	2d4e	5	65536	00d800d8	binary@1
+W	UTF-16LE	3dd800de	5	65537	00d800d8	error@0
+W	UTF-16LE	6100,6100,3dd800de	70002	131071	00d800d8	binary@1
+W	UTF-16LE	6100,6100,3dd800de	70000	131072	00d800d8	binary@1
+W	UTF-16LE	2d4e	70001	131073	00d800d8	binary@1751
+W	UTF-16LE	6100,3dd800de	5	65534	41	error@1638
+W	UTF-16LE	3dd800de,2d4e	5	65535	41	binary@1
+W	UTF-16LE	3dd800de,3dd800de	5	65536	41	error@0
+W	UTF-16LE	3dd800de,2d4e	5	65537	41	binary@1
+W	UTF-16LE	3dd800de	70000	131071	41	binary@1
+W	UTF-16LE	3dd800de	70000	131072	41	binary@1
+W	UTF-16LE	2d4e,3dd800de,2d4e	70000	131073	41	binary@2
+W	UTF-16LE	3dd800de	53133	168187	00d84100	error@0
+W	UTF-16LE	6100	183708	67035	00d800d8	error@1638
+W	UTF-16LE	3dd800de	19079	79257	00d84100	error@0
+W	UTF-16LE	2d4e	180915	183716	41	binary@4523
+W	UTF-16LE	6100	45416	100550	41	binary@1136
+W	UTF-16LE	3dd800de	138048	169576	00dc	error@0
+W	UTF-16LE	6100	71748	107482	00dc	error@1638
+W	UTF-16LE	2d4e	131060	12658	41	error@316
+W	UTF-16LE	3dd800de	178566	152660	41	error@0
+W	UTF-16LE	2d4e	20736	81689	00d84100	binary@519
+W	UTF-16LE	6100	25749	58850	00d84100	error@0
+W	UTF-16LE	6100	2579	65934	41	binary@65
+W	UTF-16LE	6100	300000	200000		clean@5001
+W	UTF-16BE	d83dde00	5	65534	dc00	error@0
+W	UTF-16BE	d83dde00,0061	5	65535	dc00	error@0
+W	UTF-16BE	0061,0061	5	65536	dc00	binary@1
+W	UTF-16BE	4e2d,4e2d,0061	5	65537	dc00	binary@1
+W	UTF-16BE	d83dde00,0061	70002	131071	dc00	error@1638
+W	UTF-16BE	4e2d,4e2d	70001	131072	dc00	binary@1751
+W	UTF-16BE	4e2d	70001	131073	dc00	binary@1751
+W	UTF-16BE	4e2d	5	65534	d8000041	error@0
+W	UTF-16BE	0061,d83dde00,d83dde00	5	65535	d8000041	error@0
+W	UTF-16BE	d83dde00	5	65536	d8000041	error@0
+W	UTF-16BE	0061,d83dde00,0061	5	65537	d8000041	error@0
+W	UTF-16BE	4e2d,0061,4e2d	70001	131071	d8000041	error@1638
+W	UTF-16BE	0061,d83dde00,0061	70002	131072	d8000041	binary@2
+W	UTF-16BE	d83dde00	70001	131073	d8000041	error@0
+W	UTF-16BE	4e2d,0061	5	65534	d800d800	error@0
+W	UTF-16BE	4e2d	5	65535	d800d800	error@0
+W	UTF-16BE	4e2d,d83dde00,0061	5	65536	d800d800	error@0
+W	UTF-16BE	4e2d,4e2d	5	65537	d800d800	binary@1
+W	UTF-16BE	4e2d	70000	131071	d800d800	error@1638
+W	UTF-16BE	0061,0061	70001	131072	d800d800	binary@1751
+W	UTF-16BE	0061	70002	131073	d800d800	binary@1751
+W	UTF-16BE	d83dde00,0061,d83dde00	5	65534	41	binary@1
+W	UTF-16BE	0061,0061	5	65535	41	binary@1
+W	UTF-16BE	4e2d,0061	5	65536	41	binary@1
+W	UTF-16BE	0061,4e2d	5	65537	41	binary@1
+W	UTF-16BE	d83dde00	70000	131071	41	binary@1
+W	UTF-16BE	d83dde00	70000	131072	41	binary@1
+W	UTF-16BE	0061,d83dde00,d83dde00	70000	131073	41	binary@1
+W	UTF-16BE	0061	28430	88908	dc00	binary@711
+W	UTF-16BE	0061	104071	178817	dc00	binary@2602
+W	UTF-16BE	0061	76668	103815	d8000041	error@1638
+W	UTF-16BE	0061	120288	164459	41	binary@3008
+W	UTF-16BE	d83dde00	118988	51731	d8000041	error@0
+W	UTF-16BE	4e2d	70156	176979	dc00	binary@1754
+W	UTF-16BE	4e2d	168202	67667	d8000041	error@1638
+W	UTF-16BE	0061	27682	37829	dc00	error@0
+W	UTF-16BE	d83dde00	92980	70209	d8000041	error@0
+W	UTF-16BE	0061	94860	146300	d8000041	binary@2372
+W	UTF-16BE	0061	147518	136440	d8000041	error@3276
+W	UTF-16BE	d83dde00	81878	104819	d800d800	error@0
+W	UTF-16BE	0061	300000	200000		clean@5001

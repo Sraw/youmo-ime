@@ -4,7 +4,9 @@
 //! Text as the Kotlin engine holds it: UTF-16 units, lone surrogates and all (a field can hand one over), compared
 //! unit by unit as `String.compareTo` does; and the few `java.lang.Character` questions the engine asks.
 
+pub mod charset;
 mod digits;
+mod gb18030;
 mod letters;
 
 /// A Kotlin `String`: `Vec<u16>`'s order is `String.compareTo`'s.
