@@ -3,19 +3,16 @@
 
 //! The word lists as the learning's backups read them, through the user model's own decoders.
 
-use super::source_text::trim;
 use super::{word_list_files, word_lists};
-use crate::english::text::is_word;
+use crate::english::blocks;
 use crate::learn::backup::{ListedWord, StashLists, WordListText};
 use crate::phrase::kt_lines;
 use crate::platform::UserFiles;
-use crate::text::charset::{Charset, java_lines};
 use crate::text::{Text, u16s};
-use crate::util::LinkedMap;
 use std::io;
 
 /// `EnglishBlocks.FILE`.
-pub const ENGLISH_BLOCKED: &str = "words.en.blocked";
+pub const ENGLISH_BLOCKED: &str = blocks::FILE;
 
 /// `WordListFiles.isUserExport` and `WordLists.decode(..).lineSequence()`; `WordLists(dir)` and
 /// `EnglishBlocks(dir).blocked` as `RestoreStash` reads a stash.
@@ -53,23 +50,7 @@ impl StashLists for BackupLists {
 
 /// `EnglishBlocks(dir).blocked`: trimmed words a line, first of each kept; a line not a word is left out.
 pub fn english_blocked(dir: &dyn UserFiles, on_error: &dyn Fn(io::Error)) -> Vec<Text> {
-    let mut out: LinkedMap<Text, ()> = LinkedMap::new();
-    let file = dir.file(ENGLISH_BLOCKED);
-    if !file.taken() {
-        return Vec::new();
-    }
-    match file.read() {
-        Ok(bytes) => {
-            for line in java_lines(&Charset::Utf8.decode(&bytes)) {
-                let t = u16s(trim(&String::from_utf16_lossy(line)));
-                if is_word(&t) {
-                    out.insert(t, ());
-                }
-            }
-        }
-        Err(e) => on_error(e),
-    }
-    out.keys().cloned().collect()
+    blocks::read(Some(dir), on_error).words.keys().cloned().collect()
 }
 
 #[cfg(test)]

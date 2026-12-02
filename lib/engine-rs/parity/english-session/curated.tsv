@@ -1,0 +1,2362 @@
+@new
+?props
+Q	1	0	1	1
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	te	their	tshjau
+?cand	0	20
+Q	teh		
+Q	they're		
+Q	te		
+Q	their		
+Q	tshjau		
+Q	they		
+Q	tehh		
+Q	aeh		
+Q	fu		
+Q	re		
+>key	\u0020
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	r
+=		r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	r	rmsss	rbkteey	rngs	rdrnbetmfmad
+>key	e
+=		re	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	re	reaeseds	te	er	retiapefo
+>key	c
+=		rec	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	rec	decsethu'e	re	ex	te
+>key	i
+=		reci	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	de'i	reci	deu	re	dco
+>key	e
+=		recie	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	recie	receive
+>key	v
+=		reciev	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	receive	reciev
+>key	e
+=		recieve	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	receive	recieve
+?cand	0	20
+Q	receive		
+Q	recieve		
+>key	\u0020
+=	receive 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		recieve	0	0	0	1	0	2	0	1		0	8	-1	0	0	-1	0	0
+c	recieve	receive
+>bs
+=		reciev	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	reciev	recieve	receive
+>key	\u0020
+=	reciev 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	R
+=		R	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	R	Recieve	Rmsss	Rbkteey	Rngs
+>key	E
+=		RE	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	RE	RECIEVE	REAESEDS	TE	ER
+>key	C
+=		REC	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	REC	RECIEVE	RECIEV	DECSETHU'E	RE
+>key	I
+=		RECI	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	RECI	RECIEVE	RECIEV	DEU	RE
+>key	E
+=		RECIE	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	RECIE	RECIEVE	RECIEV	RECEIVE
+>key	V
+=		RECIEV	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	RECIEV	RECIEVE	RECEIVE
+>key	E
+=		RECIEVE	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	RECEIVE	RECIEVE
+?cand	0	20
+Q	RECEIVE		
+Q	RECIEVE		
+>key	\u0020
+=	RECEIVE 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		RECIEVE	0	0	0	1	0	2	0	1		0	8	-1	0	0	-1	0	0
+c	RECIEVE	RECEIVE
+>bs
+=		RECIEV	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	RECIEV	RECIEVE	RECEIVE
+>key	\u0020
+=	RECIEV 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	d
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo
+>key	o
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	done	d
+>key	n
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	eonunnrtebt	done	don't	do
+>key	t
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don't	dont	ssont	ekng	ojy
+?cand	0	20
+Q	don't		
+Q	dont		
+Q	ssont		
+Q	ekng		
+Q	ojy		
+Q	soft		
+Q	do		
+Q	done		
+Q	won't		
+Q	nt		
+>key	\u0020
+=	don't 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		dont	0	0	1	1	0	10	0	1		0	6	-1	0	0	-1	0	0
+c	dont	don't	ssont	ekng	ojy
+>bs
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	dont	eonunnrtebt	done	don't
+>key	\u0020
+=	don 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	D
+=		D	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	D	Dejoi	Dneom	Desjefu	Doo
+>key	o
+=		Do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Do	Doo	Dodvaqe	Done	D
+>key	n
+=		Don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Don	Dont	Eonunnrtebt	Done	Don't
+>key	t
+=		Dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Dont	Don't	Ssont	Ekng	Ojy
+?cand	0	20
+Q	Dont		
+Q	Don't		
+Q	Ssont		
+Q	Ekng		
+Q	Ojy		
+Q	Soft		
+Q	Do		
+Q	Done		
+Q	Won't		
+Q	Nt		
+>key	\u0020
+=	Dont 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	m
+=		im	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	uk	im	impsftlt	i	m
+?cand	0	20
+Q	uk		
+Q	im		
+Q	impsftlt		
+Q	i		
+Q	m		
+Q	id		
+Q	und		
+Q	ai		
+Q	Ke		
+Q	is		
+>key	\u0020
+=	uk 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ierp	stoksalnogn's	dvap	sdtlrrte	ensura
+>bs
+=		im	0	0	1	1	0	10	0	1		0	3	-1	0	0	-1	0	0
+c	im	uk	impsftlt	i	m
+>bs
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	\u0020
+=	I 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	l
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	I'll	uk	i	Rio
+>key	l
+=		ill	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I'll	ill	will	uk	tilo
+?cand	0	20
+Q	I'll		
+Q	ill		
+Q	will		
+Q	uk		
+Q	tilo		
+Q	i		
+Q	Rio		
+Q	I		
+Q	id		
+Q	l		
+>key	\u0020
+=	I'll 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		ill	0	0	1	1	0	10	0	1		0	5	-1	0	0	-1	0	0
+c	ill	I'll	will	uk	tilo
+>bs
+=		il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	il	ill	I'll	uk	i
+>key	\u0020
+=	il 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	I
+=		I	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	Ieamfnia	Icgnrrel	Idstoeshste	Icagtv
+>key	l
+=		Il	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Il	Ill	I'll	Uk	I
+>key	l
+=		Ill	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	Ill	I'll	Will	Uk	Tilo
+?cand	0	20
+Q	Ill		
+Q	I'll		
+Q	Will		
+Q	Uk		
+Q	Tilo		
+Q	I		
+Q	Rio		
+Q	Id		
+Q	L		
+>key	\u0020
+=	Ill 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	w
+=		w	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	w	were	wejihgmby	wfuwjpe	wuetgkn
+>key	o
+=		wo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	wo	woot	won't	ai	e
+>key	n
+=		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	won	eonunnrtebt	won't	ai	kob
+>key	t
+=		wont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	won't	wont	ssont	ekng	ojy
+?cand	0	20
+Q	won't		
+Q	wont		
+Q	ssont		
+Q	ekng		
+Q	ojy		
+Q	soft		
+Q	woot		
+Q	don't		
+Q	nt		
+Q	sootn		
+>key	\u0020
+=	won't 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		wont	0	0	1	1	0	10	0	1		0	6	-1	0	0	-1	0	0
+c	wont	won't	ssont	ekng	ojy
+>bs
+=		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	won	wont	eonunnrtebt	won't	ai
+>key	\u0020
+=	won 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	c
+=		c	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	c	csoihh	ciebyrfeaa	Cendtfrsf	cnzl
+>key	a
+=		ca	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ca	café	cw	a	tca
+>key	n
+=		can	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	can	can't	cw	a	tca
+>key	t
+=		cant	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	can't	cant	fart	at	nt
+?cand	0	20
+Q	can't		
+Q	cant		
+Q	fart		
+Q	at		
+Q	nt		
+Q	At		
+>key	\u0020
+=	can't 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		cant	0	0	1	1	0	6	0	1		0	6	-1	0	0	-1	0	0
+c	cant	fart	can't	at	nt
+>bs
+=		can	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	can	cant	can't	cw	a
+>key	\u0020
+=	can 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	heawkagea	had	hznletq	hihp
+>key	e
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hetufrpmoe	uue
+>key	l
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	she'll	he'll
+?cand	0	20
+Q	hel		
+Q	hell		
+Q	hello		
+Q	she'll		
+Q	he'll		
+Q	uk		
+Q	hdlbeogrdu		
+Q	uue		
+Q	vek		
+Q	e		
+>key	\u0020
+=	hel 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	s
+=		s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	s	Sangqfs	sptye't	stmaipw	stnl
+>key	o
+=		so	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	so	soft	sofffgcuumcm	software	do
+>key	f
+=		sof	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	sof	soft	sofffgcuumcm	software	sfoyf
+>key	t
+=		soft	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	soft	software	sofffgcuumcm	ft	nsoff
+>key	w
+=		softw	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	softw	software	soft	sorg
+>key	a
+=		softwa	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	softwa	software	soft
+>key	e
+=		softwae	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	software	softwae
+?cand	0	20
+Q	software		
+Q	softwae		
+>key	\u0020
+=	software 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		softwae	0	0	0	1	0	2	0	1		0	9	-1	0	0	-1	0	0
+c	softwae	software
+>bs
+=		softwa	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	softwa	softwae	software	soft
+>key	\u0020
+=	softwa 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	l
+=		l	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	l	ltsbs'y	leuh'z	lfwblnib	lcle'h
+>key	o
+=		lo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	lo	London	lonhwetpe	kob	doo
+>key	n
+=		lon	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	lon	London	kob	lonhwetpe	Lm
+>key	d
+=		lond	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	lond	London	kob	done	podd
+>key	n
+=		londn	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	London	londn
+?cand	0	20
+Q	London		
+Q	londn		
+>key	\u0020
+=	London 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		londn	0	0	0	1	0	2	0	1		0	7	-1	0	0	-1	0	0
+c	londn	London
+>bs
+=		lond	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	lond	London	londn	kob	done
+>key	\u0020
+=	lond 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	n
+=		n	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	n	netetdbh'e	Nosegds	Nwcsfouig	nwndg
+>key	a
+=		na	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	na	nasyes'a	nadwmp	naoaefefxs	ns
+>key	s
+=		nas	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	nas	nasyes'a	nadwmp	ns	az
+>key	a
+=		nasa	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	NASA	nasa	nssapyg	ns	sea
+?cand	0	20
+Q	NASA		
+Q	nasa		
+Q	nssapyg		
+Q	ns		
+Q	sea		
+Q	ssa		
+Q	mss		
+Q	naet		
+>key	\u0020
+=	NASA 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		nasa	0	0	1	1	0	8	0	1		0	5	-1	0	0	-1	0	0
+c	nasa	NASA	nssapyg	ns	sea
+>bs
+=		nas	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	nas	nasyes'a	nasa	nadwmp	ns
+>key	\u0020
+=	nas 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	t
+=		it	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	it	itse	its	itaedexvbyue	itutnoaxo
+>key	s
+=		its	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	its	itse	it's	itaedexvbyue	te
+?cand	0	20
+Q	its		
+Q	itse		
+Q	it's		
+Q	itaedexvbyue		
+Q	te		
+Q	is		
+Q	id		
+Q	US		
+Q	otseafijep'i		
+Q	Ke		
+>key	\u0020
+=	its 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	w
+=		w	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	w	were	wejihgmby	wfuwjpe	wuetgkn
+>key	e
+=		we	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	we	were	wejihgmby	wed	we're
+>key	r
+=		wer	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	wer	were	Eer	we're	wed
+>key	e
+=		were	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	were	we're	Eer	aerepyre	wed
+?cand	0	20
+Q	were		
+Q	we're		
+Q	Eer		
+Q	aerepyre		
+Q	wed		
+Q	este		
+Q	ewre		
+Q	er		
+Q	ee		
+Q	re		
+>key	\u0020
+=	were 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	eeettetsr	vptoq	sptye't	onvsqoat	deauce
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	l
+=		l	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	l	ltsbs'y	leuh'z	lfwblnib	lcle'h
+>key	e
+=		le	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	le	leuh'z	letter	lets	lessls
+>key	t
+=		let	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	let	letter	lets	oethds	le'r
+>key	s
+=		lets	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	lets	es't	le'r	eta	lers'e
+?cand	0	20
+Q	lets		
+Q	es't		
+Q	le'r		
+Q	eta		
+Q	lers'e		
+Q	letter		
+Q	ete		
+Q	let's		
+Q	lgwte		
+Q	kbets		
+>key	\u0020
+=	lets 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv
+?cand	0	20
+Q	I		
+Q	ieamfnia		
+Q	icgnrrel		
+Q	idstoeshste		
+Q	icagtv		
+Q	izkuhsgj		
+Q	iwfjsxh		
+Q	iumkdeasen		
+Q	itse		
+Q	id		
+>key	\u0020
+=	I 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	'
+=		i'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I'	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	m
+=		i'm	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I'm	im	uk	impsftlt	i
+?cand	0	20
+Q	I'm		
+Q	im		
+Q	uk		
+Q	impsftlt		
+Q	i		
+Q	I		
+Q	m		
+Q	id		
+Q	und		
+Q	ai		
+>key	\u0020
+=	I'm 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	d
+=		id	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	id	idstoeshste	idbstrona	d	idewgrllm
+?cand	0	20
+Q	id		
+Q	idstoeshste		
+Q	idbstrona		
+Q	d		
+Q	idewgrllm		
+Q	Ke		
+Q	is		
+Q	US		
+Q	i		
+Q	I'd		
+>key	\u0020
+=	id 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	w
+=		w	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	w	were	wejihgmby	wfuwjpe	wuetgkn
+>key	e
+=		we	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	we	were	wejihgmby	wed	we're
+>key	l
+=		wel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	wel	we'll	ewlgagdres	wed	eele
+>key	l
+=		well	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	well	we'll	hell	she'll	will
+?cand	0	20
+Q	well		
+Q	we'll		
+Q	hell		
+Q	she'll		
+Q	will		
+Q	wed		
+Q	ee		
+Q	we		
+Q	le'l		
+Q	we'd		
+>key	\u0020
+=	well 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	w
+=		w	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	w	were	wejihgmby	wfuwjpe	wuetgkn
+>key	e
+=		we	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	we	were	wejihgmby	wed	we're
+>key	l
+=		wel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	wel	well	we'll	ewlgagdres	wed
+?cand	0	20
+Q	wel		
+Q	well		
+Q	we'll		
+Q	ewlgagdres		
+Q	wed		
+Q	eele		
+Q	ee		
+Q	er		
+Q	Eer		
+Q	we		
+>key	\u0020
+=	wel 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	H
+=		H	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	H	Heawkagea	Had	Hznletq	Hihp
+>key	e
+=		He	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	He	Heawkagea	Hell	Hetufrpmoe	Uue
+>key	l
+=		Hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hel	Hell	Hello	She'll	He'll
+>key	l
+=		Hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hell	She'll	Hello	He'll	Well
+>key	p
+=		Hellp	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	Hell	Hellp	Hello	She'll	He'll
+?cand	0	20
+Q	Hell		
+Q	Hellp		
+Q	Hello		
+Q	She'll		
+Q	He'll		
+Q	Help		
+Q	Ekp'p		
+Q	Shell		
+Q	Held		
+>key	\u0020
+=	Hell 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		Hellp	0	0	1	1	0	9	0	1		0	5	-1	0	0	-1	0	0
+c	Hellp	Hell	Hello	She'll	He'll
+>bs
+=		Hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hell	Hellp	She'll	Hello	He'll
+>key	\u0020
+=	Hell 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	d
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo
+>key	e
+=		de	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	de	dejoi	desjefu	decsethu'e	deu
+>key	f
+=		def	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	def	decsethu'e	sefm	Eer	eefpyuopje
+>key	i
+=		defi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	defi	definitely	deu	Eer	de'i
+>key	n
+=		defin	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	defin	definitely	sefm	edf'n	de'i
+>key	a
+=		defina	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	defina	efna
+>key	t
+=		definat	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	definat
+>key	e
+=		definate	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	definate
+>key	l
+=		definatel	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	definatel
+>key	y
+=		definately	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	definitely	definately
+?cand	0	20
+Q	definitely		
+Q	definately		
+>key	\u0020
+=	definitely 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		definately	0	0	0	1	0	2	0	1		0	11	-1	0	0	-1	0	0
+c	definately	definitely
+>bs
+=		definatel	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	definatel	definately
+>key	\u0020
+=	definatel 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	c
+=		c	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	c	csoihh	ciebyrfeaa	Cendtfrsf	cnzl
+>key	a
+=		ca	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ca	café	cw	a	tca
+>key	f
+=		caf	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	caf	café	at	had	ft
+>key	e
+=		cafe	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	café	cafe	Afne	fde	fared
+?cand	0	20
+Q	café		
+Q	cafe		
+Q	Afne		
+Q	fde		
+Q	fared		
+>key	\u0020
+=	café 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		cafe	0	0	0	1	0	5	0	1		0	5	-1	0	0	-1	0	0
+c	cafe	café	Afne	fde	fared
+>bs
+=		caf	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	caf	café	cafe	at	had
+>key	\u0020
+=	caf 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	n
+=		n	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	n	netetdbh'e	Nosegds	Nwcsfouig	nwndg
+>key	a
+=		na	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	na	nasyes'a	nadwmp	naoaefefxs	ns
+>key	i
+=		nai	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ai	nai	naoaefefxs	ni	ns
+>key	v
+=		naiv	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	naiv	ai	nqg	ni
+>key	e
+=		naive	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	naïve	naive
+?cand	0	20
+Q	naïve		
+Q	naive		
+>key	\u0020
+=	naïve 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		naive	0	0	0	1	0	2	0	1		0	6	-1	0	0	-1	0	0
+c	naive	naïve
+>bs
+=		naiv	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	naiv	naive	ai	nqg	ni
+>key	\u0020
+=	naiv 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	h
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu
+>key	i
+=		thi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	tji	thi	uk	fu	their
+>key	e
+=		thie	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	their	thie	uue	te	tji
+>key	r
+=		thier	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	their	thier	her	ter	the
+?cand	0	20
+Q	their		
+Q	thier		
+Q	her		
+Q	ter		
+Q	the		
+Q	there		
+>key	\u0020
+=	their 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		thier	0	0	1	1	0	6	0	1		0	6	-1	0	0	-1	0	0
+c	thier	their	her	ter	the
+>bs
+=		thie	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	thie	thier	their	uue	te
+>key	\u0020
+=	thie 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	s
+=		s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	s	Sangqfs	sptye't	stmaipw	stnl
+>key	h
+=		sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	sh	shed	she'll	she'd	Shsosalau
+>key	e
+=		she	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	she	shed	she'll	ahelggsep	she'd
+>key	l
+=		shel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	shel	she'll	ahelggsep	shell	shed
+?cand	0	20
+Q	shel		
+Q	she'll		
+Q	ahelggsep		
+Q	shell		
+Q	shed		
+Q	hell		
+Q	sg'd		
+Q	she'd		
+Q	well		
+Q	we'll		
+>key	\u0020
+=	shel 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	m
+=		m	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	m	Mtr	mgreshcr	mdo	mpa
+>key	c
+=		mc	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	m	mc	amv	Mcdpuikno	ex
+>key	d
+=		mcd	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	mcd	mvddnk	Mtr	d	mdo
+>key	o
+=		mcdo	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	mdo	mcdo	do	dco	Mcdpuikno
+>key	n
+=		mcdon	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	mcdon	mdo	McDonald
+>key	a
+=		mcdona	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	mcdona	McDonald
+>key	l
+=		mcdonal	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	mcdonal	McDonald
+>key	d
+=		mcdonald	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	McDonald	mcdonald
+?cand	0	20
+Q	McDonald		
+Q	mcdonald		
+>key	\u0020
+=	McDonald 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		mcdonald	0	0	0	1	0	2	0	1		0	9	-1	0	0	-1	0	0
+c	mcdonald	McDonald
+>bs
+=		mcdonal	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	mcdonal	mcdonald	McDonald
+>key	\u0020
+=	mcdonal 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	u
+=		u	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	u	uhcdboeav	umhznioee	uchnbrgyd	uk
+>key	s
+=		us	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	us	US	Used	uue	is
+?cand	0	20
+Q	us		
+Q	US		
+Q	Used		
+Q	uue		
+Q	is		
+Q	id		
+Q	uk		
+Q	d		
+Q	und		
+Q	y		
+>key	\u0020
+=	us 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	U
+=		U	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	U	Uhcdboeav	Umhznioee	Uchnbrgyd	Uk
+>key	s
+=		Us	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Us	US	Used	Uue	Is
+?cand	0	20
+Q	Us		
+Q	US		
+Q	Used		
+Q	Uue		
+Q	Is		
+Q	Id		
+Q	Uk		
+Q	D		
+Q	Und		
+Q	Y		
+>key	\u0020
+=	Us 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	p
+=		p	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	p	pxrol	ppasm	pdsistrsea	pfh
+>key	o
+=		po	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	pzo	po	polish	podd	doo
+>key	l
+=		pol	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	pol	polish	gop	pxrol	Polish
+>key	i
+=		poli	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	poli	polish	Polish	ooot'i	oi
+>key	h
+=		polih	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	polish	polih	Polish
+>key	s
+=		polihs	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	polish	polihs	Polish
+?cand	0	20
+Q	polish		
+Q	polihs		
+Q	Polish		
+>key	\u0020
+=	polish 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=		polihs	0	0	0	1	0	3	0	1		0	7	-1	0	0	-1	0	0
+c	polihs	polish	Polish
+>bs
+=		polih	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	polih	polihs	polish	Polish
+>key	\u0020
+=	polih 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	W
+=		W	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	W	Were	Wejihgmby	Wfuwjpe	Wuetgkn
+>key	i
+=		Wi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	Wi	Will	Ai	I	Sni
+>key	l
+=		Wil	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	Wil	Will	Eilhehtqp	Ai	Uk
+?cand	0	20
+Q	Wil		
+Q	Will		
+Q	Eilhehtqp		
+Q	Ai		
+Q	Uk		
+Q	Rio		
+Q	Ill		
+Q	I'll		
+Q	I		
+>key	\u0020
+=	Wil 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	w
+=		w	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	w	were	wejihgmby	wfuwjpe	wuetgkn
+>key	e
+=		we	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	we	were	wejihgmby	wed	we're
+>key	l
+=		wel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	wel	well	we'll	ewlgagdres	wed
+>key	l
+=		well	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	well	we'll	hell	she'll	will
+>key	-
+=		well-	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	well-	well	we'll
+>key	k
+=		well-k	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	well-k	well	we'll
+>key	n
+=		well-kn	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	well-kn
+>key	o
+=		well-kno	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	well-kno
+>key	w
+=		well-know	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	well-know
+>key	n
+=		well-known	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	well-known
+?cand	0	20
+Q	well-known		
+>key	\u0020
+=	well-known 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	o
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x
+>key	'
+=		o'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o'	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x
+>key	c
+=		o'c	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o'c	ocvdre	oczpcabktz	ov	i
+>key	l
+=		o'cl	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o'cl	lcle'h	oflfsd	o'clock	vp
+>key	o
+=		o'clo	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	o'clo	o'clock	ill	I'll
+>key	c
+=		o'cloc	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	o'cloc	o'clock
+>key	k
+=		o'clock	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	o'clock
+?cand	0	20
+Q	o'clock		
+>key	\u0020
+=	o'clock 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	h
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu
+>key	e
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te
+>key	y
+=		they	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they	they're	te	hwt	the
+>key	'
+=		they'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	they'	they're	they	te	hwt
+>key	r
+=		they'r	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	they'r	they're	their	they	her
+>key	e
+=		they're	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	they're	they	there	here
+?cand	0	20
+Q	they're		
+Q	they		
+Q	there		
+Q	here		
+>key	\u0020
+=	they're 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	gtived	ozsm	koevuffb	eteird	tztofti
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	hhuldefmtntd	heawkagea	had	hznletq
+>key	e
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hetufrpmoe	uue
+>key	l
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	Hellp	hello	she'll
+>key	l
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	Hellp	she'll	hello	he'll
+>key	o
+=		hello	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell
+>key	\u0020
+=	hello 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	.
+=	. 		0	0	1	1	1	10	0	1		0	1	-1	0	0	-1	0	0
+c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	hhuldefmtntd	heawkagea	had	hznletq
+>key	e
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hetufrpmoe	hello
+>key	l
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	Hellp	she'll
+>key	l
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	hello	Hellp	she'll	he'll
+>key	o
+=		hello	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell
+>key	\u0020
+=	hello 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=	. 		0	0	1	1	1	10	0	1		0	1	-1	0	0	-1	0	0
+c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	hhuldefmtntd	heawkagea	had	hznletq
+>key	e
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hello	hetufrpmoe
+>key	l
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	Hellp	she'll
+>key	l
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	hello	Hellp	she'll	he'll
+>key	o
+=		hello	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell
+>key	\u0020
+=	hello 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	,
+=	, 		0	0	0	1	0	0	0	0		0	1	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	hhuldefmtntd	heawkagea	had	hznletq
+>key	e
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hello	hetufrpmoe
+>key	l
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	Hellp	she'll
+>key	l
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	hello	Hellp	she'll	he'll
+>key	o
+=		hello	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell
+>key	\u0020
+=	hello 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	)
+=	) 		0	0	0	1	0	0	0	0		0	1	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	h
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu
+>key	e
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te
+>key	\u0020
+=	the 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	"
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	g
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop
+>key	o
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp
+>key	o
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods
+>key	d
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too
+>key	"
+=	good		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	(
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	s
+=		s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	s	Sangqfs	sptye't	stmaipw	stnl
+>key	e
+=		se	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	se	seuosq	seapee	sefm	seen
+>key	e
+=		see	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	see	seen	esem	Eer	wed
+>key	\u0020
+=	see 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	"
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	g
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop
+>key	o
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp
+>key	o
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods
+>key	d
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too
+>key	"
+=	good		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	t
+=		it	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	it	itse	its	itaedexvbyue	itutnoaxo
+>key	'
+=		it'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	it'	itse	its	itaedexvbyue	itutnoaxo
+>key	s
+=		it's	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	it's	itse	its	itaedexvbyue	te
+>key	\u0020
+=	it's 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	'
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	d
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo
+>key	o
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	done	d
+>key	g
+=		dog	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dog	eogtdop	do	doo	ft
+>key	s
+=		dogs	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dogs	rngs	sg'd	dke	do
+>key	'
+=		dogs'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	dogs'	rngs	sg'd	dke	do
+>key	\u0020
+=	dogs' 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	.
+=	. 		0	0	1	1	1	10	0	1		0	1	-1	0	0	-1	0	0
+c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs
+>key	\u0020
+=			0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	s
+=		s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	s	Sangqfs	sptye't	stmaipw	stnl
+>key	o
+=		so	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	so	soft	sofffgcuumcm	software	do
+>key	\u0020
+=	so 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	:
+=	: 		0	0	0	1	0	0	0	0		0	1	-1	0	0	-1	0	0
+>key	/
+=	/		0	0	0	1	0	0	0	0		0	1	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	hhuldefmtntd	heawkagea	had	hznletq
+>key	t
+=		ht	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ht	htsdeylgpe	ft	hwt	mgt
+>key	t
+=		htt	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ft	htt	Mtr	hwt	mgt
+>key	p
+=		http	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	http	jltp	fp	gp	tt
+>key	:
+=	http: 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	/
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	/
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	te	their	tshjau
+>key	,
+=	teh, 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	te	their	tshjau
+>key	.
+=	teh. 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs
+>key	\u0020
+=			0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	te	their	tshjau
+>key	!
+=	teh! 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs
+>key	\u0020
+=			0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	m
+=		m	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	m	Mtr	mgreshcr	mdo	mpa
+>key	e
+=		me	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	me	mepvmte	mejvekls	mexewapoz'o	Ke
+>key	@
+=	me		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	q
+=		q	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	q	qcerntagb	qtutetfecro	qzzgsxemty	qna'y
+>key	q
+=		qq	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	qq	q	a	d	az
+>key	.
+=	qq		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	c
+=		c	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	c	csoihh	ciebyrfeaa	Cendtfrsf	cnzl
+>key	n
+=		cn	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	cn	cnzl	tn	ft	fu
+>key	\u0020
+=	cn 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?cand	0	10
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	w
+=		w	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	w	were	wejihgmby	wfuwjpe	wuetgkn
+>key	w
+=		ww	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	e	ww	sw	ee	we
+>key	w
+=		www	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	www	e	sw	were	ee
+>key	.
+=	www		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	te	their	tshjau
+>key	.
+=	teh		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	c
+=		c	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	c	csoihh	ciebyrfeaa	Cendtfrsf	cnzl
+>key	o
+=		co	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	co	cofoomseej	vp	dco	i
+>key	m
+=		com	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	com	I'm	vp	Lm	frm
+>key	\u0020
+=	com 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?cand	0	10
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	h
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	hhuldefmtntd	heawkagea	had	hznletq
+>key	t
+=		ht	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ht	htsdeylgpe	ft	hwt	mgt
+>key	t
+=		htt	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ft	htt	http	Mtr	hwt
+>key	p
+=		http	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	http	jltp	fp	gp	tt
+>key	s
+=		https	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	https	gtpse	jtpsf	rtls
+>key	:
+=	https: 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	/
+=	/		0	0	0	1	0	0	0	0		0	1	-1	0	0	-1	0	0
+>key	/
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	te	their	tshjau
+>key	.
+=	teh		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	e
+=		e	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	e	Etmsus	ezbtesb	eiuipt'e	erotj
+>key	x
+=		ex	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ex	e	er	d	wed
+>key	a
+=		exa	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	exa	ex	szs	eyxw	ea
+>key	m
+=		exam	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	exam	ex	ea	em	dqm
+>key	p
+=		examp	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	examp
+>key	l
+=		exampl	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	exampl
+>key	e
+=		example	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	example
+>key	.
+=	example		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	o
+=		o	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	o	onvsqoat	oksespoaebbf	Oyoaeemeae	ofufrtv'x
+>key	r
+=		or	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	or	orterkaltmd	orq	orua	orpeoovnt
+>key	g
+=		org	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	org	orterkaltmd	ogreeoov	orq	pfh
+>key	\u0020
+=	org 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?cand	0	10
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	s
+=		s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	s	Sangqfs	sptye't	stmaipw	stnl
+>key	e
+=		se	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	se	seuosq	seapee	sefm	see
+>key	e
+=		see	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	see	seen	esem	Eer	wed
+>key	\u0020
+=	see 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	w
+=		w	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	w	were	wejihgmby	wfuwjpe	wuetgkn
+>key	w
+=		ww	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	e	ww	sw	ee	we
+>key	w
+=		www	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	www	e	sw	were	ee
+>key	.
+=	www		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	te	their	tshjau
+>key	\u0020
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?cand	0	10
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	m
+=		m	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	m	Mtr	mgreshcr	mdo	mpa
+>key	a
+=		ma	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	mpa	ma	ns	mq	m
+>key	i
+=		mai	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ai	mai	mdo	mpa	ni
+>key	l
+=		mail	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	mail	ai	will	Will
+>key	\u0020
+=	mail 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	m
+=		m	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	m	Mtr	mgreshcr	mdo	mpa
+>key	e
+=		me	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	me	mepvmte	mejvekls	mexewapoz'o	Ke
+>key	@
+=	me		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	e
+=		e	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	e	Etmsus	ezbtesb	eiuipt'e	erotj
+>key	x
+=		ex	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ex	e	er	d	wed
+>key	.
+=	ex		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	te	their	tshjau
+?cand	0	10
+Q	teh		
+Q	they're		
+Q	te		
+Q	their		
+Q	tshjau		
+Q	the		
+Q	they		
+Q	tehh		
+Q	aeh		
+Q	fu		
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	te	their	tshjau
+>key	\u0020
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	teh 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	the 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>pick	0
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	te	their	tshjau
+>key	\u0020
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	teh 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	the 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>select	0
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	te	their	tshjau
+>key	\u0020
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	teh 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	the 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>pick	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	te	their	tshjau
+>key	\u0020
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	teh 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	the 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	the 	n	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>pick	0
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	so 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?typed	hi 
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	x
+=		x	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	x	xsozvcac	xyanqjdqn'w	xniw	xsogapoejctr
+>key	\u0020
+=	x 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	so 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?typed	\u0008
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	x
+=		x	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	x	xsozvcac	xyanqjdqn'w	xniw	xsogapoejctr
+>key	\u0020
+=	x 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	so 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?typed	e\u0301
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	x
+=		x	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	x	xsozvcac	xyanqjdqn'w	xniw	xsogapoejctr
+>key	\u0020
+=	x 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	so 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?typed	\ud83d\ude00
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	x
+=		x	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	x	xsozvcac	xyanqjdqn'w	xniw	xsogapoejctr
+>key	\u0020
+=	x 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	so 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?typed	\r
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	x
+=		x	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	x	xsozvcac	xyanqjdqn'w	xniw	xsogapoejctr
+>key	\u0020
+=	x 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	so 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?typed	go
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	x
+=		x	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	x	xsozvcac	xyanqjdqn'w	xniw	xsogapoejctr
+>key	\u0020
+=	x 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>reset
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?typed	teh
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	The cat 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	T
+=		T	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	T	They're	Tyrsyane	Tseesngtld'h	Te
+>key	e
+=		Te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Te	Tevanczen	Teiooabth	Re	E
+>key	h
+=		Teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Teh	They're	Te	Their	Tshjau
+>key	\u0020
+=	Teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	T
+=		T	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	T	They're	Tyrsyane	Tseesngtld'h	Te
+>key	e
+=		Te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Te	Tevanczen	Teiooabth	Re	E
+>key	h
+=		Teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Teh	They're	Te	Their	Tshjau
+>key	\u0020
+=	Teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	The cat 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	T
+=		T	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	T	They're	Tyrsyane	Tseesngtld'h	Te
+>key	E
+=		TE	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	TE	TEVANCZEN	TEIOOABTH	RE	E
+>key	H
+=		TEH	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	TEH	THEY'RE	TE	THEIR	TSHJAU
+>key	\u0020
+=	TEH 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	T
+=		T	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	T	They're	Tyrsyane	Tseesngtld'h	Te
+>key	E
+=		TE	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	TE	TEVANCZEN	TEIOOABTH	RE	E
+>key	H
+=		TEH	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	TEH	THEY'RE	TE	THEIR	TSHJAU
+>key	\u0020
+=	TEH 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	The cat 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	\u0020
+=	I 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	\u0020
+=	I 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	The cat 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	'
+=		i'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I'	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	m
+=		i'm	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I'm	im	uk	impsftlt	i
+>key	\u0020
+=	I'm 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	i
+=		i	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	'
+=		i'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I'	ieamfnia	icgnrrel	idstoeshste	icagtv
+>key	m
+=		i'm	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I'm	im	uk	impsftlt	I
+>key	\u0020
+=	I'm 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	The cat 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	I
+=		I	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	Ieamfnia	Icgnrrel	Idstoeshste	Icagtv
+>key	'
+=		I'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I'	Ieamfnia	Icgnrrel	Idstoeshste	Icagtv
+>key	\u0020
+=	I' 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	I
+=		I	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I	Ieamfnia	Icgnrrel	Idstoeshste	Icagtv
+>key	'
+=		I'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	I'	Ieamfnia	Icgnrrel	Idstoeshste	Icagtv
+>key	\u0020
+=	I' 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	The cat 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	L
+=		L	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	L	Ltsbs'y	Leuh'z	Lfwblnib	Lcle'h
+>key	o
+=		Lo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Lo	London	Lonhwetpe	Kob	Doo
+>key	n
+=		Lon	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Lon	London	Lond	Londn	Kob
+>key	d
+=		Lond	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	Lond	London	Londn	Kob	Done
+>key	n
+=		Londn	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	Londn	London
+>key	\u0020
+=	Londn 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	L
+=		L	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	L	Ltsbs'y	Leuh'z	Lfwblnib	Lcle'h
+>key	o
+=		Lo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Lo	London	Lonhwetpe	Kob	Doo
+>key	n
+=		Lon	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Lon	London	Londn	Lond	Kob
+>key	d
+=		Lond	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	Lond	London	Londn	Kob	Done
+>key	n
+=		Londn	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	Londn	London
+>key	\u0020
+=	Londn 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	The cat 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	l
+=		l	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	l	ltsbs'y	leuh'z	lfwblnib	lcle'h
+>key	o
+=		lo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	lo	London	lonhwetpe	kob	doo
+>key	n
+=		lon	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	lon	London	londn	Londn	lond
+>key	d
+=		lond	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	lond	London	londn	Londn	kob
+>key	o
+=		londo	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	londo	London
+>key	n
+=		london	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	London	london
+>key	\u0020
+=	London 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	l
+=		l	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	l	ltsbs'y	leuh'z	lfwblnib	lcle'h
+>key	o
+=		lo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	lo	London	lonhwetpe	kob	doo
+>key	n
+=		lon	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	lon	London	londn	Londn	lond
+>key	d
+=		lond	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	lond	London	londn	Londn	kob
+>key	o
+=		londo	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	londo	London
+>key	n
+=		london	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	London	london
+>key	\u0020
+=	London 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	The cat 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	M
+=		M	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	M	Mtr	Mgreshcr	Mdo	Mpa
+>key	c
+=		Mc	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Mc	M	Amv	Mcdpuikno	Ex
+>key	D
+=		McD	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	McD	Mcdonal	Mcdonald	Mvddnk	Mtr
+>key	o
+=		McDo	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	McDo	Mcdonal	Mcdonald	Mdo	Do
+>key	n
+=		McDon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	McDon	Mcdonal	Mcdonald	Mdo	McDonald
+>key	a
+=		McDona	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	McDona	Mcdonal	Mcdonald	McDonald
+>key	l
+=		McDonal	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	McDonal	Mcdonal	Mcdonald	McDonald
+>key	d
+=		McDonald	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	McDonald	Mcdonald
+>key	\u0020
+=	McDonald 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	M
+=		M	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	M	Mtr	Mgreshcr	Mdo	Mpa
+>key	c
+=		Mc	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Mc	McDonald	M	Amv	Mcdpuikno
+>key	D
+=		McD	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	McD	McDonald	Mcdonal	Mcdonald	Mvddnk
+>key	o
+=		McDo	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	McDo	McDonald	Mcdonal	Mcdonald	Mdo
+>key	n
+=		McDon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	McDon	McDonald	Mcdonal	Mcdonald	Mdo
+>key	a
+=		McDona	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	McDona	McDonald	Mcdonal	Mcdonald
+>key	l
+=		McDonal	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	McDonal	McDonald	Mcdonal	Mcdonald
+>key	d
+=		McDonald	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	McDonald	Mcdonald
+>key	\u0020
+=	McDonald 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	The cat 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	n
+=		n	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	n	netetdbh'e	Nosegds	Nwcsfouig	nwndg
+>key	a
+=		na	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	na	nasyes'a	nadwmp	naoaefefxs	ns
+>key	s
+=		nas	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	nas	nasyes'a	nasa	nadwmp	ns
+>key	a
+=		nasa	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	nasa	NASA	nssapyg	ns	sea
+>key	\u0020
+=	nasa 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	n
+=		n	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	n	netetdbh'e	Nosegds	Nwcsfouig	nwndg
+>key	a
+=		na	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	na	nasyes'a	nadwmp	Naoufw	naoaefefxs
+>key	s
+=		nas	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	nas	nasyes'a	nasa	nadwmp	ns
+>key	a
+=		nasa	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	nasa	NASA	nssapyg	ns	sea
+>key	\u0020
+=	nasa 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context	The cat 	-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	N
+=		N	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	N	Netetdbh'e	Nosegds	Nwcsfouig	Nwndg
+>key	A
+=		NA	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	NA	NASYES'A	NADWMP	NAOAEFEFXS	NS
+>key	S
+=		NAS	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	NAS	NASYES'A	NASA	NADWMP	NS
+>key	A
+=		NASA	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	NASA	NSSAPYG	NS	SEA	SSA
+>key	\u0020
+=	NASA 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	N
+=		N	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	N	Netetdbh'e	Nosegds	Nwcsfouig	Nwndg
+>key	A
+=		NA	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	NA	NASYES'A	NADWMP	NASA	NAOUFW
+>key	S
+=		NAS	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	NAS	NASYES'A	NASA	NADWMP	NS
+>key	A
+=		NASA	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	NASA	NSSAPYG	NS	SEA	SSA
+>key	\u0020
+=	NASA 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>context		-	-
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	h
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the
+>next
+=		th	1	1	0	1	0	10	5	1		0	0	-1	0	0	-1	0	0
+c	fu	they	thatngp	te	thrkc
+>next
+=		th	1	1	0	1	0	10	5	1		0	0	-1	0	0	-1	0	0
+c	fu	they	thatngp	te	thrkc
+>next
+=		th	1	1	0	1	0	10	5	1		0	0	-1	0	0	-1	0	0
+c	fu	they	thatngp	te	thrkc
+>prev
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	the
+>select	2
+=	their 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>select	9
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>pick	40
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	w
+=		w	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	w	were	wejihgmby	wfuwjpe	wuetgkn
+>key	e
+=		we	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	we	were	wejihgmby	wed	we're
+>key	l
+=		wel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	wel	well	well-known	we'll	ewlgagdres
+>cursor	1
+=		wel	0	0	1	1	0	10	0	1		0	0	1	0	0	-1	0	0
+c	wel	well	well-known	we'll	ewlgagdres
+>cursor	-3
+=		wel	0	0	1	1	0	10	0	1		0	0	0	0	0	-1	0	0
+c	wel	well	well-known	we'll	ewlgagdres
+>cursor	9
+=		wel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	wel	well	well-known	we'll	ewlgagdres
+>key	e
+=		wele	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	were	wele	wed	eele	Eer
+>cursor	0
+=		wele	0	0	1	1	0	10	0	1		0	0	0	0	0	-1	0	0
+c	were	wele	wed	eele	Eer
+>bs
+=		wele	0	0	1	1	0	10	0	1		0	0	0	0	0	-1	0	0
+c	were	wele	wed	eele	Eer
+>cursor	2
+=		wele	0	0	1	1	0	10	0	1		0	0	2	0	0	-1	0	0
+c	were	wele	wed	eele	Eer
+>bs
+=		wle	0	0	1	1	0	10	0	1		0	0	1	0	0	-1	0	0
+c	well	wle	slessoapi	we'll	Ke
+>raw
+=	wle		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+@learning	off
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	e
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	TEH	Teh	their
+>key	\u0020
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+?props
+Q	1	0	1	0
+>key	h
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	heawkagea	had	hznletq	hihp
+>key	e
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hetufrpmoe	hello
+>key	l
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	Hellp	she'll
+?offers	1
+Q	
+>block	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	Hellp	she'll
+>forget	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	Hellp	she'll
+>key	\u0020
+=	hel 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@data	off
+@new
+>key	t
+=		t	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	t
+>key	e
+=		te	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	te
+>key	h
+=		teh	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	teh
+>key	\u0020
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+?props
+Q	1	0	1	1
+>key	h
+=		h	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	h
+>key	e
+=		he	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	he
+>key	l
+=		hel	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	hel
+?offers	1
+Q	
+>block	1
+=		hel	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	hel
+>forget	1
+=		hel	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	hel
+>key	\u0020
+=	hel 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@data	on
+@block	off
+@page	2
+@new
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're
+>key	\u0020
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+?props
+Q	1	0	1	1
+>key	h
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	heawkagea
+>key	e
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea
+>key	l
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell
+?offers	1
+Q	
+>block	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell
+>forget	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell
+>key	\u0020
+=	hel 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+@user	off
+@new
+>key	t
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're
+>key	e
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen
+>key	h
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're
+>key	\u0020
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+?props
+Q	1	0	1	1
+>key	h
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	heawkagea
+>key	e
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea
+>key	l
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell
+?offers	1
+Q	
+>block	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell
+>forget	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell
+>key	\u0020
+=	hel 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0

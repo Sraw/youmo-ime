@@ -575,7 +575,8 @@ class EnglishSession(
             if (id != NgramModel.NO_WORD) ids += id else if (data.id(word.replaceFirstChar(Char::lowercaseChar)) == NgramModel.NO_WORD) only += word
         }
         userIds = ids.toIntArray().apply { sort() }
-        userOnly = only
+        // sorted: user.words is a hash set, and its order would rank equal scores differently in each engine
+        userOnly = only.sorted()
     }
 
     private var scoredPrev: String? = null

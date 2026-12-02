@@ -16,6 +16,8 @@
 //!   ime-eval's `table-dump`; the pinyin data's model weighs them where the script turns it on.
 //! - `english-dump <english.data> <script>`: an English script read, in the format of ime-eval's `english-dump`.
 //! - `english-bench <english.data> <script> [rounds]`: the same script's reads timed.
+//! - `english-session-dump <english.data> <script>`: an English session driven by a script, in the format of
+//!   ime-eval's `english-session-dump`.
 //! - `rerank-dump <model.safetensors> <large.safetensors|-> <inputs>`: the sentence reranker's scores and picks
 //!   ([`rerank_dump`]).
 //! - `phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]`: the phrase lookups' answers
@@ -25,6 +27,13 @@
 //!   and tones for a script, in the format of ime-eval's `reading-dump`.
 //! - `session-dump <pinyin.data> <script>`: a pinyin session driven by a script, each step's snapshot and answers,
 //!   in the format of ime-eval's `session-dump`; the time to run it on stderr.
+//! - `stroke-session-dump <pinyin.data> <stroke.data> <script> [--charinfo <charinfo.data>]`: the 笔画 sessions
+//!   driven by a script, in the format of ime-eval's `stroke-session-dump`; the times to make and run on stderr.
+//! - `table-session-dump <table.data> <pinyin.data> <script>`: a table session driven by a script, the pinyin data
+//!   its word model and lookup, in the format of ime-eval's `table-session-dump`; the time to run it on stderr.
+//! - `glide-session-dump <pinyin.data> <script> [--table <table.data> --name <kind>]` and
+//!   `handwriting-session-dump <pinyin.data> <script>`: glides on a stand-in input method, and handwriting alone or
+//!   under an InkOver, in the formats of ime-eval's commands of those names.
 
 mod rerank_dump;
 
@@ -37,14 +46,15 @@ use youmo_engine::lattice::{Decoder, DecoderParts, ModelScores, TextWords};
 use youmo_engine::phrase::dump::{PhraseData, PhraseDump, PhraseTexts};
 use youmo_engine::reading::dump::ReadingDump;
 use youmo_engine::stroke::dump::{StrokeDump, StrokeParts, char_score};
-use youmo_engine::stroke::{StrokeWords, Strokes};
+use youmo_engine::stroke::session_dump::StrokeSessionData;
+use youmo_engine::stroke::{Mainland, StrokeIndex, StrokeWords, Strokes};
 use youmo_engine::table::TableDictionary;
 use youmo_engine::user::{DictionaryFile, dictionary_compiler};
 use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]\n       youmo-engine dict-compile <pinyin.data> <out.ymd> <source>...\n       youmo-engine phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]\n       youmo-engine reading-dump <pinyin.data> <charinfo.data> <inputs> [--strokes <stroke.data>]"
+        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine english-session-dump <english.data> <script>\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]\n       youmo-engine dict-compile <pinyin.data> <out.ymd> <source>...\n       youmo-engine phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]\n       youmo-engine reading-dump <pinyin.data> <charinfo.data> <inputs> [--strokes <stroke.data>]\n       youmo-engine session-dump <pinyin.data> <script>\n       youmo-engine stroke-session-dump <pinyin.data> <stroke.data> <script> [--charinfo <charinfo.data>]\n       youmo-engine table-session-dump <table.data> <pinyin.data> <script>\n       youmo-engine glide-session-dump <pinyin.data> <script> [--table <table.data> --name <kind>]\n       youmo-engine handwriting-session-dump <pinyin.data> <script>"
     );
     ExitCode::from(2)
 }
@@ -79,6 +89,29 @@ fn session_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     let started = Instant::now();
     let mut lines = String::new();
     youmo_engine::session::dump::run(&data, &script, &mut lines);
+    eprintln!("run_ms\t{:.1}", started.elapsed().as_secs_f64() * 1000.0);
+    std::io::stdout().lock().write_all(lines.as_bytes())?;
+    Ok(())
+}
+
+/// `glide-session-dump <pinyin.data> <script> [--table <table.data> --name <kind>]` and
+/// `handwriting-session-dump <pinyin.data> <script>`.
+fn wrapping_session_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let option = |name: &str| args.iter().position(|a| a == name).and_then(|at| args.get(at + 1));
+    let data_map = map(&args[2])?;
+    let data = PinyinData::open(&data_map, false)?;
+    let script = std::fs::read_to_string(&args[3])?;
+    let started = Instant::now();
+    let mut lines = String::new();
+    if args[1] == "glide-session-dump" {
+        let table_map = option("--table").map(|p| map(p)).transpose()?;
+        let table =
+            table_map.as_ref().map(|m| CodeTable::open(m, false)).transpose()?.map(TableDictionary::new).transpose()?;
+        let name = option("--name").map_or("", String::as_str);
+        youmo_engine::glide::dump::run(&data, table.as_ref(), name, &script, &mut lines);
+    } else {
+        youmo_engine::handwriting::session_dump::run(&data, &script, &mut lines);
+    }
     eprintln!("run_ms\t{:.1}", started.elapsed().as_secs_f64() * 1000.0);
     std::io::stdout().lock().write_all(lines.as_bytes())?;
     Ok(())
@@ -147,6 +180,61 @@ fn stroke_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         words.places(),
         ran.as_secs_f64() * 1e3
     );
+    Ok(())
+}
+
+fn stroke_session_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let (data_map, table_map) = (map(&args[2])?, map(&args[3])?);
+    let script = std::fs::read_to_string(&args[4])?;
+    let info_map = match args.iter().position(|a| a == "--charinfo") {
+        Some(at) => Some(map(args.get(at + 1).ok_or("--charinfo needs a file")?)?),
+        None => None,
+    };
+    let started = Instant::now();
+    let data = PinyinData::open(&data_map, false)?;
+    let char_info = info_map.as_ref().map(|m| CharInfo::open(m, false)).transpose()?;
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+    let strokes = Strokes::new(CodeTable::open(&table_map, false)?, char_score(&data, &index))?;
+    let words = StrokeWords::of(&strokes, &data, &index);
+    let text_words = TextWords::new(&data.model, &index, ModelScores(&data.model));
+    let orders: &dyn Mainland = match char_info.as_ref() {
+        Some(c) => c,
+        None => &(),
+    };
+    let (with_mainland, without) = (StrokeIndex::new(&strokes, orders), StrokeIndex::new(&strokes, &()));
+    let d = StrokeSessionData {
+        data: &data,
+        index: &index,
+        strokes: &strokes,
+        words: &words,
+        text_words: &text_words,
+        with_mainland: &with_mainland,
+        without: &without,
+        char_info: char_info.as_ref(),
+    };
+    let made = started.elapsed();
+    let ran = Instant::now();
+    let mut lines = String::new();
+    youmo_engine::stroke::session_dump::run(&d, &script, &mut lines);
+    let ran = ran.elapsed();
+    let mut out = BufWriter::new(std::io::stdout().lock());
+    out.write_all(lines.as_bytes())?;
+    out.flush()?;
+    eprintln!("made in {:.0} ms; script in {:.0} ms", made.as_secs_f64() * 1e3, ran.as_secs_f64() * 1e3);
+    Ok(())
+}
+
+fn table_session_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let table_map = map(&args[2])?;
+    let table = TableDictionary::new(CodeTable::open(&table_map, false)?)?;
+    let data_map = map(&args[3])?;
+    let data = PinyinData::open(&data_map, false)?;
+    let script = std::fs::read_to_string(args.get(4).ok_or("a script")?)?;
+    let started = Instant::now();
+    let mut lines = String::new();
+    youmo_engine::table_session_dump::run(&table, &data, &script, &mut lines);
+    eprintln!("run_ms\t{:.1}", started.elapsed().as_secs_f64() * 1000.0);
+    std::io::stdout().lock().write_all(lines.as_bytes())?;
     Ok(())
 }
 
@@ -225,6 +313,13 @@ fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     if args[1] == "phrase-dump" {
         return if args.len() < 4 { Err("phrase-dump <dir> <inputs>".into()) } else { phrase_dump(args) };
     }
+    if args[1] == "stroke-session-dump" {
+        return if args.len() < 5 {
+            Err("stroke-session-dump <pinyin.data> <stroke.data> <script>".into())
+        } else {
+            stroke_session_dump(args)
+        };
+    }
     if args[1] == "stroke-dump" {
         return if args.len() < 5 {
             Err("stroke-dump <pinyin.data> <stroke.data> <inputs>".into())
@@ -241,6 +336,12 @@ fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     }
     if mode == "session-dump" {
         return session_dump(args);
+    }
+    if mode == "table-session-dump" {
+        return table_session_dump(args);
+    }
+    if mode == "glide-session-dump" || mode == "handwriting-session-dump" {
+        return wrapping_session_dump(args);
     }
     if mode == "table-dump" {
         return table_dump(args);
@@ -315,6 +416,11 @@ fn english(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         "english-dump" => {
             let mut text = String::new();
             youmo_engine::english::dump::run(&data, &lines, &mut text);
+            out.write_all(text.as_bytes())?;
+        }
+        "english-session-dump" => {
+            let mut text = String::new();
+            youmo_engine::english::session_dump::run(&data, &script, &mut text);
             out.write_all(text.as_bytes())?;
         }
         "english-bench" => {

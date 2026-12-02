@@ -1,0 +1,893 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! `StrokeSession`: 笔画 as an input method, keys to snapshots.
+
+use super::finder::{Found, StrokeFinder, StrokeUser};
+use super::words::MAX_LENGTH;
+use super::{StrokeIndex, StrokeKeys, StrokeWords, Strokes, TextSink, TextTo, java_compare};
+use crate::data::{NO_WORD, PinyinData, WordIndex};
+use crate::lattice::{CharReadings, CoarseWords, PREDICTOR_USER_WEIGHT, Predictor, char_readings_of};
+use crate::learn::keyed_rows::{self, Pick};
+use crate::learn::{Code, Commit, Habits, Row, Word};
+use crate::session::field_journal::Record;
+use crate::session::predictions::{ModelWords, Parts, Predictions};
+use crate::session::table_habit_order::{self, Ranks};
+use crate::session::table_word_offers::TableWordOffers;
+use crate::session::{
+    Action, Choice, Clock, FieldJournal, Offer, Offers, Pager, Session, Snapshot, UserSide, Why, offer_rules,
+};
+use crate::text::{Text, code_point_count, u16s};
+use crate::user::{Entry, UserModel};
+use std::cell::{OnceCell, RefCell};
+use std::collections::HashSet;
+use std::rc::Rc;
+use std::sync::Arc;
+
+/// `StrokeSession.IDLE_SPLIT`: what an idle 分词 puts in, its face then.
+pub const IDLE_SPLIT: u16 = 0x3001;
+/// `StrokeSession.SHOWN_WILDCARD`.
+pub const SHOWN_WILDCARD: u16 = 0xFF0A;
+// the first ones the text before reorders, the rest as the frequencies have them
+const RERANKED: usize = 64;
+const SPACE_PICK_AFTER_MS: i64 = 300;
+
+/// `StrokeSession.Options`.
+#[derive(Clone, Copy, Debug)]
+pub struct StrokeOptions {
+    pub page_size: usize,
+    /// 调频: the strokes' candidates by use, as a table's 重码.
+    pub order_by_use: bool,
+    /// 记住逐字打出的词.
+    pub offer_words: bool,
+    pub space_picks_prediction: bool,
+}
+
+impl Default for StrokeOptions {
+    fn default() -> Self {
+        StrokeOptions { page_size: 5, order_by_use: true, offer_words: true, space_picks_prediction: false }
+    }
+}
+
+/// Keeps a word the user blocked (`TableLanguage.block`).
+pub type BlockWith<'d> = Box<dyn FnMut(&mut UserModel<'d>, &Entry) + 'd>;
+/// The texts a code shows no more (`TableLanguage.blockedUnder`).
+pub type CodeBlocks<'d> = Box<dyn Fn(&Code) -> HashSet<Text> + 'd>;
+
+/// What a [StrokeSession] reads: the session's parameters and its `TableLanguage` as the app makes it for 笔画
+/// (`SessionFactory.tableLanguage`): words weighed by [words], read and predicted by a predictor over [data].
+pub struct StrokeParts<'d> {
+    pub data: &'d PinyinData<'d>,
+    pub index: &'d WordIndex<'d, 'd>,
+    pub words: &'d ModelWords<'d>,
+    /// None without the strokes' data: nothing found.
+    pub strokes: Option<(&'d StrokeIndex<'d, 'd>, &'d StrokeWords<'d, 'd>)>,
+    pub options: StrokeOptions,
+    /// 联想: none without.
+    pub prediction: bool,
+    pub coarse: CoarseWords,
+    pub habits: Arc<dyn Habits>,
+    pub kind: Text,
+    pub block: Option<BlockWith<'d>>,
+    /// Told a forgotten prediction's text.
+    pub forgotten: TextSink<'d>,
+    /// The texts a code shows no more; None: the habits'.
+    pub blocked_under: Option<CodeBlocks<'d>>,
+    /// 生僻字屏蔽 holds it back.
+    pub held: TextTo<'d, bool>,
+    pub simplify: TextTo<'d, Text>,
+    /// A word's likeliest pinyin (zhong'guo), None if none: a remembered word's reading.
+    pub reading_of: TextTo<'d, Option<Text>>,
+    pub clock: Rc<Clock>,
+}
+
+// the user's words of each length, sorted at the model's changes
+#[derive(Default)]
+struct OwnWords {
+    at: i32,
+    by: [Option<Vec<Text>>; MAX_LENGTH + 1],
+}
+
+/// `StrokeSession`: a character typed by its strokes' kinds ([StrokeKeys]), `*` for one not known; with `'` (分词)
+/// a word of 2 to 4, a character's first strokes each. Candidates are the likeliest after the text before first; a
+/// pick is learned under the strokes as typed, as a table's code. Remembering a run of characters as a word is the
+/// host's to save; the session only puts the word in whole.
+pub struct StrokeSession<'d> {
+    p: StrokeParts<'d>,
+    pub user: Option<UserSide<'d>>,
+    char_readings: OnceCell<CharReadings>,
+    predictor_after: Text,
+    pattern: Text,
+    found: Vec<Found>,
+    ranks: Ranks,
+    pager: Pager,
+    learning: bool,
+    predictions: Predictions,
+    journal: FieldJournal,
+    offers: TableWordOffers,
+    // when the 联想 shown came, and whether a space just took one: 空格上屏联想词 as a table has it
+    predictions_at: i64,
+    space_picked: bool,
+    own: RefCell<OwnWords>,
+}
+
+impl<'d> StrokeSession<'d> {
+    pub fn new(p: StrokeParts<'d>, user: Option<UserSide<'d>>) -> Self {
+        let pager = Pager::new(p.options.page_size as i32);
+        StrokeSession {
+            p,
+            user,
+            char_readings: OnceCell::new(),
+            predictor_after: Text::new(),
+            pattern: Text::new(),
+            found: Vec::new(),
+            ranks: Ranks::new(),
+            pager,
+            learning: true,
+            predictions: Predictions::default(),
+            journal: FieldJournal::default(),
+            offers: TableWordOffers::new(),
+            predictions_at: 0,
+            space_picked: false,
+            own: RefCell::new(OwnWords::default()),
+        }
+    }
+
+    fn model(&self) -> Option<&UserModel<'d>> {
+        self.user.as_ref().map(|u| &u.model)
+    }
+
+    // what learning wrote reaches the user's model, as the Kotlin log's listener applies it at once
+    fn sync(&mut self) {
+        if let Some(u) = self.user.as_mut() {
+            u.sync();
+        }
+    }
+
+    fn composing(&self) -> bool {
+        !self.pattern.is_empty()
+    }
+
+    fn now(&self) -> i64 {
+        self.p.clock.uptime.get()
+    }
+
+    fn habits(&self) -> &dyn Habits {
+        self.p.habits.as_ref()
+    }
+
+    fn code(&self) -> Code {
+        Code::new(self.p.kind.clone(), self.pattern.clone())
+    }
+
+    fn wild(&self) -> bool {
+        self.pattern.contains(&StrokeKeys::WILDCARD)
+    }
+
+    /// [f] with the predictions and their parts as they are now.
+    fn predicting<T>(&mut self, f: impl FnOnce(&mut Predictions, &mut Parts) -> T) -> T {
+        let StrokeSession { p, user, char_readings, predictor_after, predictions, learning, .. } = self;
+        let model = user.as_ref().map(|u| &u.model);
+        let readings = char_readings.get_or_init(|| char_readings_of(&p.data.dictionary, &p.data.vocabulary));
+        let mut pr = predictor(p, model, readings, predictor_after.clone());
+        let out = {
+            let mut parts = Parts {
+                predictor: if p.prediction { Some(&mut pr) } else { None },
+                words: Some(p.words),
+                user: model,
+                habits: p.habits.as_ref(),
+                simplify: &*p.simplify,
+                learning: *learning,
+            };
+            f(predictions, &mut parts)
+        };
+        *predictor_after = pr.after;
+        out
+    }
+
+    fn record<T>(&mut self, f: impl FnOnce(&mut FieldJournal, &Record) -> T) -> T {
+        let r = Record { habits: self.p.habits.as_ref(), simplify: &*self.p.simplify };
+        f(&mut self.journal, &r)
+    }
+
+    // `TableLanguage.entryOf`: the word [text] is learned as, by its reading
+    fn entry_of(&self, text: &[u16]) -> Option<Entry> {
+        let id = self.p.index.find(text);
+        if id == NO_WORD {
+            return None;
+        }
+        let readings =
+            self.char_readings.get_or_init(|| char_readings_of(&self.p.data.dictionary, &self.p.data.vocabulary));
+        let pr = predictor(&self.p, self.model(), readings, Text::new());
+        pr.reading(id).and_then(|r| Entry::try_new(text.to_vec(), r))
+    }
+
+    fn offered_texts(&self) -> Vec<Text> {
+        self.predictions.offered.iter().map(|c| u16s(&c.text)).collect()
+    }
+
+    fn act(&mut self, action: &Action) -> Snapshot {
+        match action {
+            Action::Key { char, .. } => self.key(*char),
+            Action::Backspace => self.backspace(),
+            Action::Select(i) => self.select(*i),
+            Action::Pick(i) => self.pick(*i, true),
+            Action::NextPage => self.turn(self.pager.page() + 1),
+            Action::PreviousPage => self.turn(self.pager.page() - 1),
+            Action::CommitRaw => self.commit_raw(),
+            Action::Context(c) => self.context(c),
+            Action::Reset => self.reset(),
+            Action::DropPredictions => self.unoffer(true),
+            Action::Forget(i) => self.pressed(*i, Offer::Forget),
+            Action::Block(i) => self.pressed(*i, Offer::Block),
+            Action::Pin(i) => self.pin(*i, true),
+            Action::Unpin(i) => self.pin(*i, false),
+            Action::Cursor(_) | Action::Step(_) => self.snapshot(Text::new(), self.composing()),
+            _ => self.snapshot(Text::new(), true),
+        }
+    }
+
+    fn backspace(&mut self) -> Snapshot {
+        if self.composing() {
+            self.pattern.pop();
+            return self.update();
+        }
+        self.record(|j, r| j.backspace(r));
+        self.predictions.deleted();
+        self.unoffer(false)
+    }
+
+    fn select(&mut self, index: i32) -> Snapshot {
+        let at = self.pager.at(index);
+        if at >= 0 { self.pick(at, true) } else { self.snapshot(Text::new(), self.composing()) }
+    }
+
+    // the strokes as shown (一丨): what Enter puts in, as a table's code
+    fn commit_raw(&mut self) -> Snapshot {
+        if !self.composing() {
+            return self.unoffer(false);
+        }
+        let shown = self.shown_pattern();
+        self.clear();
+        self.snapshot(shown, true)
+    }
+
+    fn context(&mut self, c: &crate::session::Context) -> Snapshot {
+        let learning = self.learning;
+        self.predictions.learn_from(c.cleared);
+        self.predictions.go_on_from(&c.before, learning);
+        self.predictions.last_entry = None;
+        self.clear();
+        self.predictions.unoffer();
+        self.snapshot(Text::new(), true)
+    }
+
+    fn reset(&mut self) -> Snapshot {
+        if !self.composing() {
+            self.predictions.forget_before();
+        }
+        self.clear();
+        self.predictions.unoffer();
+        self.snapshot(Text::new(), true)
+    }
+
+    fn key(&mut self, c: u16) -> Snapshot {
+        if c == StrokeKeys::CLEAR {
+            return if self.composing() { self.act(&Action::Reset) } else { self.snapshot(Text::new(), true) };
+        }
+        let typed = if StrokeKeys::is_screen_key(c) {
+            StrokeKeys::pattern_char(c)
+        } else if Strokes::KEYS.contains(&c)
+            || self.composing() && (c == StrokeKeys::WILDCARD || c == StrokeKeys::SEPARATOR)
+        {
+            Some(c)
+        } else {
+            None
+        };
+        let Some(typed) = typed else { return self.ended(c) };
+        if !self.composing() && typed == StrokeKeys::WILDCARD {
+            return self.idle_commit(&[b'*' as u16]);
+        }
+        if !self.composing() && typed == StrokeKeys::SEPARATOR {
+            return self.idle_commit(&[IDLE_SPLIT]);
+        }
+        // a second 分词 in a row, or a fifth character: nothing to split
+        if typed == StrokeKeys::SEPARATOR
+            && (self.pattern.last() == Some(&StrokeKeys::SEPARATOR) || self.parts() >= MAX_LENGTH)
+        {
+            return self.snapshot(Text::new(), true);
+        }
+        self.predictions.unoffer();
+        self.pattern.push(typed);
+        self.update()
+    }
+
+    fn parts(&self) -> usize {
+        self.pattern.iter().filter(|&&c| c == StrokeKeys::SEPARATOR).count() + 1
+    }
+
+    // 、 and * where nothing is typed: the keys' faces then, put in as any punctuation
+    fn idle_commit(&mut self, text: &[u16]) -> Snapshot {
+        let learning = self.learning;
+        self.predictions.unoffer();
+        self.predictions.wrote(text, None, learning);
+        self.record(|j, r| j.committed(r, text, None, learning, None));
+        self.pager.reset();
+        self.snapshot(text.to_vec(), true)
+    }
+
+    // a key no stroke: the first candidate goes in before it, as a table's code; each part's after a partial pick,
+    // and strokes that find nothing dropped, or the key would land before them
+    fn ended(&mut self, c: u16) -> Snapshot {
+        let put = if !self.composing() {
+            self.unoffer(true)
+        } else {
+            let mut commit = Text::new();
+            while self.composing() && !self.found.is_empty() {
+                commit.extend(self.pick(0, false).commit);
+            }
+            if self.composing() {
+                self.clear();
+            }
+            self.snapshot(commit, true)
+        };
+        self.journal.unverify();
+        let learning = self.learning;
+        self.predictions.wrote(&[c], None, learning);
+        Snapshot { handled: false, ..put }
+    }
+
+    fn update(&mut self) -> Snapshot {
+        self.pager.reset();
+        self.ranks = Ranks::new();
+        self.found = if self.composing() { self.find() } else { Vec::new() };
+        self.snapshot(Text::new(), true)
+    }
+
+    // `charsFound` and `wordsFound`, as the finder ranks them with the user's habits
+    fn find(&mut self) -> Vec<Found> {
+        let Some((index, words)) = self.p.strokes else { return Vec::new() };
+        let before = self.predictions.context(self.learning);
+        let habits = self.p.habits.as_ref();
+        let by_habits = |c: &Code| habits.blocked_under(c);
+        let learned = Learned {
+            habits,
+            kind: &self.p.kind,
+            order_by_use: self.p.options.order_by_use,
+            blocked_under: self.p.blocked_under.as_deref().unwrap_or(&by_habits),
+            held: &*self.p.held,
+            user: self.user.as_ref().map(|u| &u.model),
+            own: &self.own,
+            blocked: RefCell::new(None),
+            ranks: RefCell::new(None),
+        };
+        let found = StrokeFinder::new(index, words, self.p.words, &learned).found(&self.pattern, &before);
+        if let Some(r) = learned.ranks.into_inner() {
+            self.ranks = r;
+        }
+        found
+    }
+
+    fn shown_pattern(&self) -> Text {
+        self.pattern
+            .iter()
+            .map(|&c| match c {
+                StrokeKeys::WILDCARD => SHOWN_WILDCARD,
+                StrokeKeys::SEPARATOR => StrokeKeys::SEPARATOR,
+                _ => Strokes::SHOWN[Strokes::KEYS.iter().position(|&k| k == c).expect("a stroke")] as u16,
+            })
+            .collect()
+    }
+
+    fn pick(&mut self, i: i32, predict: bool) -> Snapshot {
+        if !self.composing() {
+            return self.pick_prediction(i);
+        }
+        let Some(item) = usize::try_from(i).ok().and_then(|i| self.found.get(i)).cloned() else {
+            return self.snapshot(Text::new(), true);
+        };
+        let typed = self.pattern.clone();
+        let first = self.found[0].text.clone();
+        // a first part's character is not learned under its strokes: its place here, after the words, is not its place there
+        let how = if i == 0 { Row::HOW_FIRST } else { Row::HOW_PICKED };
+        let commit = self.learn(&item.text, (!item.partial).then_some(&typed[..]), how, &first);
+        let entry = self.entry_of(&item.text);
+        let learning = self.learning;
+        self.record(|j, r| j.committed(r, &item.text, commit, learning, None));
+        self.predictions.wrote(&item.text, entry, learning);
+        // a character of the first part, its rest left typed; none left (p' and its 人): a pick as any other
+        let cut = typed.iter().position(|&c| c == StrokeKeys::SEPARATOR);
+        if item.partial && cut.is_some_and(|cut| cut < typed.len() - 1) {
+            self.pattern.drain(..=cut.expect("a separator"));
+            self.update();
+            return self.snapshot(item.text, true);
+        }
+        self.clear();
+        if predict {
+            self.predicting(|pr, p| pr.predict(p));
+        }
+        self.snapshot(item.text, true)
+    }
+
+    fn learn(&mut self, text: &[u16], keys: Option<&[u16]>, how: u16, first: &[u16]) -> Option<Commit> {
+        if !self.learning || !self.habits().learns() {
+            return None;
+        }
+        let picks: Vec<Pick> = match keys {
+            Some(k) if !k.contains(&StrokeKeys::WILDCARD) => {
+                vec![Pick { keys: k.to_vec(), text: text.to_vec(), how, shown: first.to_vec(), own: false }]
+            }
+            _ => Vec::new(),
+        };
+        let prev = self.predicting(|pr, p| pr.word_before(p));
+        let whole = [Word::new((self.p.simplify)(text), Text::new())];
+        let rows = keyed_rows::of(&self.p.kind, &picks, &whole, &prev, Row::DICTIONARY);
+        let c = self.habits().record(rows, &[]);
+        self.sync();
+        c
+    }
+
+    // `Predictions.pick`, the record reaching the user's model before the next 联想 reads it
+    fn pick_prediction(&mut self, i: i32) -> Snapshot {
+        let Some(c) = usize::try_from(i).ok().and_then(|i| self.predictions.offered.get(i)).cloned() else {
+            let handled = !self.predictions.offered.is_empty();
+            return self.snapshot(Text::new(), handled);
+        };
+        let text = u16s(&c.text);
+        self.predicting(|pr, p| {
+            let entry = pr.entry(p.predictor.as_deref(), i);
+            let first = pr.offered.first().map(|f| u16s(&f.text)).unwrap_or_default();
+            pr.picked = if pr.after.is_empty() {
+                None
+            } else {
+                let after = pr.after.clone();
+                match pr.phrase_of(&c).map(|f| f.whole.clone()) {
+                    None => {
+                        let code = crate::session::prediction_order::code(&after);
+                        let words = crate::session::prediction_order::words(&text).list;
+                        pr.record(p, code, words, b'D' as u16, &first, after)
+                    }
+                    Some(_) if !p.learning || !p.habits.learns() => None,
+                    Some(whole) => p
+                        .habits
+                        .record_continued(vec![crate::session::prediction_order::row(&text, &after, &first)], &whole),
+                }
+            };
+            pr.wrote(&text, entry, p.learning);
+        });
+        self.sync();
+        self.predicting(|pr, p| pr.predict(p));
+        let picked = self.predictions.picked.clone();
+        let learning = self.learning;
+        self.record(|j, r| j.committed(r, &text, picked, learning, None));
+        self.pager.reset();
+        self.snapshot(text, true)
+    }
+
+    fn pressed(&mut self, i: i32, offer: Offer) -> Snapshot {
+        if !self.composing() {
+            if self.press_prediction(i, offer) {
+                self.pager.reset();
+            }
+            return self.snapshot(Text::new(), true);
+        }
+        let Some(item) = usize::try_from(i).ok().and_then(|i| self.found.get(i)).cloned() else {
+            return self.snapshot(Text::new(), true);
+        };
+        if !self.offers(i).has(offer) {
+            return self.snapshot(Text::new(), true);
+        }
+        let code = self.code();
+        let h = self.p.habits.clone();
+        if offer == Offer::Forget {
+            h.forget_under(&code, &item.text);
+        } else {
+            // the block wins: a pin of it would show it all the same
+            if h.pinned(&code).is_some_and(|p| p.text == item.text) {
+                h.pin(&code, &item.text, &[], false);
+            }
+            h.block_under(&code, &item.text, true);
+        }
+        self.sync();
+        self.kept_page()
+    }
+
+    // `Predictions.press`, the user's model blocked in place before the 联想 are made anew
+    fn press_prediction(&mut self, i: i32, offer: Offer) -> bool {
+        let Some(c) = usize::try_from(i).ok().and_then(|i| self.predictions.offered.get(i)).cloned() else {
+            return false;
+        };
+        let blocks = self.p.block.is_some();
+        if !self.predicting(|pr, p| pr.offers(p, i, blocks, &|_| true)).has(offer) {
+            return false;
+        }
+        let text = u16s(&c.text);
+        if let Some(f) = self.predictions.phrase_of(&c) {
+            // a whole phrase: its count alone, here and in the tables
+            let whole = f.whole.clone();
+            self.habits().forget_phrase(&whole);
+        } else if offer == Offer::Forget {
+            (self.p.forgotten)(&text);
+        } else if let Some(e) = self.predicting(|pr, p| pr.entry(p.predictor.as_deref(), i)) {
+            if let (Some(b), Some(u)) = (self.p.block.as_mut(), self.user.as_mut()) {
+                b(&mut u.model, &e);
+            }
+        }
+        self.sync();
+        // or the next pick would learn it again, as the word before it
+        if self.predictions.last_entry.as_ref().is_some_and(|e| e.text == text) {
+            self.predictions.last_entry = None;
+        }
+        self.predicting(|pr, p| pr.predict(p));
+        true
+    }
+
+    fn pin(&mut self, i: i32, on: bool) -> Snapshot {
+        let item = usize::try_from(i).ok().and_then(|i| self.found.get(i)).cloned();
+        let wanted = if on { Offer::Pin } else { Offer::Unpin };
+        let Some(item) = item.filter(|_| self.composing() && self.offers(i).has(wanted)) else {
+            return self.snapshot(Text::new(), true);
+        };
+        let code = self.code();
+        self.p.habits.pin(&code, &item.text, &[], on);
+        self.sync();
+        self.update()
+    }
+
+    fn kept_page(&mut self) -> Snapshot {
+        let page = self.pager.page();
+        self.update();
+        self.pager.keep(page, self.found.len() as i32);
+        self.snapshot(Text::new(), true)
+    }
+
+    // the run's words offered under their pinyin, which a user word needs; none the dictionary or the user has
+    fn offered_reading(&self, text: &[u16]) -> Option<Text> {
+        let user = self.model();
+        // a blocked word too: saving it would unblock it
+        if self.p.words.id(text) != NO_WORD || user.is_some_and(|u| u.has_text(text) || u.blocks_text(text)) {
+            return None;
+        }
+        (self.p.reading_of)(text)
+    }
+
+    fn word_offer(&mut self) -> Option<crate::session::WordOffer> {
+        let mut offers = std::mem::take(&mut self.offers);
+        let words = self.p.words;
+        let split = |t: &[u16]| words.boundaries(t);
+        let made = offers.offer(Some(&split), &mut |t| self.offered_reading(t));
+        self.offers = offers;
+        made
+    }
+
+    // the offer's word tapped: the characters typed for it taken back and it put in whole; saved by the host. No
+    // 联想 after, as the sessions are made anew for the word
+    fn remember(&mut self, id: i32, index: i32, before: &[u16]) -> Snapshot {
+        let word = self
+            .offers
+            .offer
+            .as_ref()
+            .filter(|o| o.id == id)
+            .and_then(|o| usize::try_from(index).ok().and_then(|i| o.words.get(i)))
+            .cloned();
+        self.offers.end();
+        let Some(word) = word.filter(|_| self.learning && !self.composing()) else {
+            return self.snapshot(Text::new(), true);
+        };
+        let n = code_point_count(&word.text);
+        let simplified = (self.p.simplify)(&word.text);
+        let last = self.record(|j, r| j.last_whole(r, n)).map(|l| l.concat());
+        if last.as_ref() != Some(&simplified) || !before.ends_with(&word.text) {
+            return self.snapshot(Text::new(), true);
+        }
+        // nothing recorded for it: the host saves the word and its 撤销 takes that back alone
+        self.record(|j, r| j.merge(r, n, &word.text, None));
+        self.sync();
+        self.predictions.unoffer();
+        self.pager.reset();
+        let s = self.snapshot(word.text.clone(), true);
+        Snapshot { delete_before: n as i32, remembered: Some(word), ..s }
+    }
+
+    fn space_takes(&self) -> bool {
+        self.p.options.space_picks_prediction
+            && !self.composing()
+            && !self.predictions.offered.is_empty()
+            && !self.space_picked
+    }
+
+    fn space_picks(&self, action: &Action) -> bool {
+        matches!(action, Action::Key { char: 0x20, .. })
+            && self.space_takes()
+            && self.now() - self.predictions_at >= SPACE_PICK_AFTER_MS
+    }
+
+    // the bar draws as first what a space takes; in its first moments a space is still a space
+    fn marked(&self, s: Snapshot) -> Snapshot {
+        if !self.p.options.space_picks_prediction || self.composing() || self.predictions.offered.is_empty() {
+            return s;
+        }
+        let takes = self.space_takes();
+        Snapshot {
+            space_picks: if takes { 0 } else { -1 },
+            space_marks: true,
+            space_picks_in: if takes { (self.predictions_at + SPACE_PICK_AFTER_MS - self.now()).max(0) } else { 0 },
+            ..s
+        }
+    }
+
+    fn unoffer(&mut self, handled: bool) -> Snapshot {
+        self.predictions.unoffer();
+        self.pager.reset();
+        self.snapshot(Text::new(), handled)
+    }
+
+    fn clear(&mut self) {
+        self.pattern.clear();
+        self.found.clear();
+        self.ranks = Ranks::new();
+        self.pager.reset();
+    }
+
+    fn turn(&mut self, to: i32) -> Snapshot {
+        let n = self.shown().len() as i32;
+        if self.pager.turn(to, n) {
+            self.snapshot(Text::new(), true)
+        } else {
+            self.snapshot(Text::new(), self.composing())
+        }
+    }
+
+    fn shown(&self) -> Vec<Text> {
+        if self.composing() { self.found.iter().map(|f| f.text.clone()).collect() } else { self.offered_texts() }
+    }
+
+    fn snapshot(&self, commit: Text, handled: bool) -> Snapshot {
+        let all = self.shown();
+        let predicting = !self.composing() && !self.predictions.offered.is_empty();
+        let mut s = Snapshot::new(
+            commit,
+            self.shown_pattern(),
+            self.pager.of(&all).to_vec(),
+            self.pager.page(),
+            self.pager.has_previous(),
+            self.pager.has_next(all.len() as i32),
+            handled,
+            predicting,
+        );
+        s.actionable = predicting || self.composing();
+        s.total = all.len() as i32;
+        s.first = self.pager.from();
+        s
+    }
+}
+
+/// The predictor over [p] and [user] (`Predictor(data.model, data.vocabulary, data.dictionary, user, coarse)`).
+fn predictor<'a, 'd>(
+    p: &'a StrokeParts<'d>,
+    user: Option<&'a UserModel<'d>>,
+    char_readings: &'a CharReadings,
+    after: Text,
+) -> Predictor<'a, 'd> {
+    Predictor {
+        model: &p.data.model,
+        vocabulary: &p.data.vocabulary,
+        dictionary: Some(&p.data.dictionary),
+        user,
+        user_weight: PREDICTOR_USER_WEIGHT,
+        coarse: Some(&p.coarse),
+        char_readings,
+        after,
+    }
+}
+
+impl Session for StrokeSession<'_> {
+    fn apply(&mut self, action: &Action) -> Snapshot {
+        self.sync();
+        match action {
+            Action::OfferShown(id) => {
+                self.offers.shown(*id);
+                let s = self.marked(self.snapshot(Text::new(), true));
+                return Snapshot { word_offer: self.offers.offer.clone(), ..s };
+            }
+            Action::Remember { id, index, before } => {
+                let s = self.remember(*id, *index, before);
+                return self.marked(s);
+            }
+            Action::Unremember { .. } => return self.marked(self.snapshot(Text::new(), true)),
+            _ => {}
+        }
+        let was = self.offered_texts();
+        let verified = self.journal.journal.verified();
+        let learning = self.learning;
+        let s = if self.space_picks(action) {
+            self.record(|j, r| j.before(r, action, learning));
+            let s = self.pick_prediction(0);
+            self.space_picked = true;
+            s
+        } else {
+            self.space_picked = false;
+            self.record(|j, r| j.before(r, action, learning));
+            self.act(action)
+        };
+        self.sync();
+        if self.p.options.space_picks_prediction && !self.predictions.offered.is_empty() && self.offered_texts() != was
+        {
+            self.predictions_at = self.now();
+        }
+        let composing = self.composing();
+        self.offers.followed(action, &s, verified, composing);
+        let due = !s.commit.is_empty()
+            && !composing
+            && s.handled
+            && self.p.options.offer_words
+            && self.learning
+            && self.habits().learns();
+        let s = if due { Snapshot { word_offer: self.word_offer(), ..s } } else { s };
+        self.marked(s)
+    }
+
+    fn reads(&self, c: u16) -> bool {
+        StrokeKeys::is_screen_key(c)
+            || Strokes::KEYS.contains(&c)
+            || self.composing() && (c == StrokeKeys::WILDCARD || c == StrokeKeys::SEPARATOR)
+            || c == b' ' as u16 && self.space_takes()
+    }
+
+    fn learning(&self) -> bool {
+        self.learning
+    }
+
+    fn set_learning(&mut self, on: bool) {
+        self.learning = on;
+    }
+
+    fn candidates(&mut self, from: i32, count: i32) -> Vec<Choice> {
+        let all = self.shown();
+        let from = (from.max(0) as usize).min(all.len());
+        let to = (from as i64 + count.max(0) as i64).min(all.len() as i64) as usize;
+        all[from..to.max(from)].iter().map(|t| Choice { text: t.clone(), ..Choice::default() }).collect()
+    }
+
+    fn offers(&mut self, index: i32) -> Offers {
+        if !self.composing() {
+            let blocks = self.p.block.is_some();
+            return self.predicting(|pr, p| pr.offers(p, index, blocks, &|_| true));
+        }
+        let Some(item) = usize::try_from(index).ok().and_then(|i| self.found.get(i)) else { return Offers::NONE };
+        let h = self.habits();
+        let keeps = h.learns() && !self.wild() && !item.partial;
+        offer_rules::offers(
+            self.learning,
+            || self.ranks.get(&item.text).is_some_and(|r| r.uses > 0),
+            || keeps,
+            || h.pinned(&self.code()).is_some_and(|p| p.text == item.text),
+            || keeps,
+            false,
+        )
+    }
+
+    fn why(&mut self, index: i32) -> Option<Why> {
+        if !self.composing() {
+            return self.predictions.why(self.p.prediction, index);
+        }
+        let item = usize::try_from(index).ok().and_then(|i| self.found.get(i)).filter(|f| !f.partial)?;
+        if self.wild() {
+            return None;
+        }
+        table_habit_order::why(self.habits(), &self.code(), &item.text, self.ranks.get(&item.text), false)
+    }
+
+    fn passed_on(&mut self) {
+        let r = Record { habits: self.p.habits.as_ref(), simplify: &*self.p.simplify };
+        self.journal.passed_on(&r);
+        self.sync();
+        self.predictions.forget_before();
+    }
+
+    fn rereads(&self) -> bool {
+        true
+    }
+
+    fn reread(&mut self) -> Option<Snapshot> {
+        self.sync();
+        if self.composing() {
+            self.update();
+        } else {
+            let mut pager = self.pager.clone();
+            self.predicting(|pr, p| pr.reread(p, &mut pager));
+            self.pager = pager;
+        }
+        Some(self.snapshot(Text::new(), true))
+    }
+}
+
+/// What the session's user has learned, as the finder reads it (`allowed`, `ownWords`, `byHabit`); the 调频 ranks
+/// made kept for the long press.
+struct Learned<'a, 'd> {
+    habits: &'a dyn Habits,
+    kind: &'a [u16],
+    order_by_use: bool,
+    blocked_under: &'a dyn Fn(&Code) -> HashSet<Text>,
+    held: &'a dyn Fn(&[u16]) -> bool,
+    user: Option<&'a UserModel<'d>>,
+    own: &'a RefCell<OwnWords>,
+    // the pattern's blocks, read once a list
+    blocked: RefCell<Option<(Text, HashSet<Text>)>>,
+    ranks: RefCell<Option<Ranks>>,
+}
+
+impl Learned<'_, '_> {
+    fn code(&self, pattern: &[u16]) -> Code {
+        Code::new(self.kind.to_vec(), pattern.to_vec())
+    }
+}
+
+impl StrokeUser for Learned<'_, '_> {
+    fn blocked_under(&self, pattern: &[u16], text: &[u16]) -> bool {
+        let mut b = self.blocked.borrow_mut();
+        if b.as_ref().is_none_or(|(p, _)| p != pattern) {
+            *b = Some((pattern.to_vec(), (self.blocked_under)(&self.code(pattern))));
+        }
+        b.as_ref().is_some_and(|(_, set)| set.contains(text))
+    }
+
+    fn held(&self, text: &[u16]) -> bool {
+        (self.held)(text)
+    }
+
+    fn blocks_text(&self, text: &[u16]) -> bool {
+        self.user.is_some_and(|u| u.blocks_text(text))
+    }
+
+    // most typed first: sorted as the model's words change, a length at its first use; a count alone moving doesn't
+    // bump the model's changes, so the order may lag the counts till then
+    fn own_words(&self, n: usize) -> Vec<Text> {
+        let Some(user) = self.user else { return Vec::new() };
+        let mut own = self.own.borrow_mut();
+        if own.at != user.changes {
+            own.at = user.changes;
+            own.by = Default::default();
+        }
+        if let Some(words) = own.by.get(n).and_then(Option::as_ref) {
+            return words.clone();
+        }
+        // strokes are of the BMP's characters alone: a word of another plane is none here
+        let mut words: Vec<(Entry, f32)> = user
+            .own_words()
+            .into_iter()
+            .filter(|(e, _)| e.text.len() == n && !e.text.iter().any(|&c| (0xD800..0xE000).contains(&c)))
+            .collect();
+        words.sort_by(|a, b| java_compare(b.1, a.1));
+        let mut seen = HashSet::new();
+        let texts: Vec<Text> = words.into_iter().map(|(e, _)| e.text).filter(|t| seen.insert(t.clone())).collect();
+        if let Some(slot) = own.by.get_mut(n) {
+            *slot = Some(texts.clone());
+        }
+        texts
+    }
+
+    fn used(&self, pattern: &[u16]) -> Vec<Text> {
+        let code = self.code(pattern);
+        let mut texts: Vec<Text> = self.habits.used(&code).into_iter().map(|w| w.text).collect();
+        texts.extend(self.habits.pinned(&code).map(|w| w.text));
+        texts
+    }
+
+    // 调频 and pins under the strokes as typed
+    fn by_habit(&self, pattern: &[u16], texts: Vec<Text>) -> Vec<Text> {
+        let code = self.code(pattern);
+        let mut order: Vec<usize> = (0..texts.len()).collect();
+        let text = |i: usize| texts[i].clone();
+        if self.order_by_use
+            && let Some((placed, r)) =
+                table_habit_order::order(self.habits, true, &code, &order, texts.len().min(RERANKED), &|_| true, &text)
+        {
+            order = placed;
+            *self.ranks.borrow_mut() = Some(r);
+        }
+        let pinned = self.habits.pinned(&code).map(|w| w.text);
+        let order = table_habit_order::pinned_first(order, pinned.as_deref(), &text);
+        order.into_iter().map(|i| texts[i].clone()).collect()
+    }
+}
