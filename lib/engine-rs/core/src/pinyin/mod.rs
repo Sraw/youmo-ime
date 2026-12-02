@@ -9,6 +9,7 @@ mod graph;
 mod keys;
 mod latin;
 mod segmenter;
+mod shuangpin;
 mod spelling_index;
 mod syllables;
 
@@ -17,8 +18,45 @@ pub use graph::{Kind, SEPARATOR, SyllableGraph, is_separator, tone_of};
 pub use keys::{Near, SlipCost, Slips, Touch, key_neighbours};
 pub use latin::{LatinSource, LatinWords, UserLatinWords, is_letter, letter_syllable};
 pub use segmenter::{PinyinSegmenter, SLIP};
+pub use shuangpin::{CAPITAL_U, SHUANGPIN_SLIP, ShuangpinScheme, ShuangpinSegmenter};
 pub use spelling_index::{SpellingIndex, SyllableMatches};
 pub use syllables::{Syllables, syllables};
+
+/// Turns typed input into the syllables it may stand for, for every pinyin input style (`Segmenter.kt`).
+pub trait Segmenter {
+    /// [taps]: where across its key each place was tapped (NaN none), weighed on two-letter grouped keys;
+    /// [touches]: each place's tapped key and neighbours, for reading slips.
+    fn segment_touched(&self, input: &[u16], taps: Option<&[f32]>, touches: Option<&[Option<Touch>]>) -> SyllableGraph;
+
+    fn segment(&self, input: &str) -> SyllableGraph {
+        self.segment_touched(&input.encode_utf16().collect::<Vec<_>>(), None, None)
+    }
+
+    /// What a keyboard hands to the engine for this style.
+    fn reads(&self, c: u16) -> bool {
+        (b'a' as u16..=b'z' as u16).contains(&c)
+    }
+
+    /// False where [c] can only be punctuation after [before] (双拼's `;` final with no initial).
+    fn reads_after(&self, _before: &[u16], _c: u16) -> bool {
+        true
+    }
+
+    /// False for grouped keys, whose input is codes with syllables taken off a bar.
+    fn types_letters(&self) -> bool {
+        true
+    }
+
+    /// False in 双拼, where built-in phrase keys (`sj`, `xq`) spell syllables whose words they would push down.
+    fn spells_full_pinyin(&self) -> bool {
+        true
+    }
+
+    /// How [syllable] is typed in letters, for common-word keys: pinyin, or 双拼's taught keys; None if it cannot be.
+    fn typed_as(&self, syllable: i32) -> Option<String> {
+        Some(syllables().spelling(syllable).to_string())
+    }
+}
 
 /// [SyllableMatches] flags: how a syllable is reached.
 pub mod flags {

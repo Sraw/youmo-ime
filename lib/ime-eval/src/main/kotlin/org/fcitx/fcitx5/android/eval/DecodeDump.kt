@@ -17,18 +17,22 @@ import org.fcitx.fcitx5.android.engine.lattice.WordScorer
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.LatinWords
 import org.fcitx.fcitx5.android.engine.pinyin.PinyinSegmenter
+import org.fcitx.fcitx5.android.engine.pinyin.Segmenter
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinSegmenter
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 
 /**
- * Full pinyin's candidates for each input of a script, in the lines lib/engine-rs's `youmo-engine dump` writes:
+ * Candidates for each input of a script, in the lines lib/engine-rs's `youmo-engine dump` writes:
  * the Rust engine is held to this byte for byte (specs/rust-engine.md). Scores as their float bits.
  *
  * A line is an input: `input`, then optionally a tab and the words before (`prev2,prev` as ids), a tab and a
  * touch per key ([Touch.text], `-` for none, space-separated), a tab and further asks of the same decode (`w<n>`
  * more words, `m<n>` more sentences, `a<from>,<to>` words between, `s<to>` start words). A line starting with
  * `@` sets how what follows is decoded, and is echoed: `@typos`, `@neighbours`, `@latin`, `@incremental`,
- * `@whole`, `@tones` with `on` or `off`; `@fuzzy` and `@coarse` with a comma-separated list or `-`;
+ * `@whole`, `@tones`, `@abbreviations` with `on` or `off`; `@fuzzy` and `@coarse` with a comma-separated list or
+ * `-`; `@shuangpin` with a scheme's name or `-` for full pinyin;
  * `@user <text> <syllables joined by '> <count> <flags>` (flags `c` chosen, `b` blocked, `s` start only, `m`
  * merged, `-` none), `@count <id> <count>`, `@chosen <id>`, `@block <id>` and `@user -` to clear them all.
  */
@@ -72,6 +76,8 @@ internal object DecodeDump {
         val incremental: Boolean = false,
         val whole: Boolean = false,
         val tones: Boolean = false,
+        val abbreviations: Boolean = true,
+        val shuangpin: String? = null,
         val fuzzy: Set<Fuzzy> = emptySet(),
         val coarse: List<String> = emptyList(),
         val users: List<Entry> = emptyList(),
@@ -91,6 +97,8 @@ internal object DecodeDump {
                 "incremental" -> copy(incremental = on)
                 "whole" -> copy(whole = on)
                 "tones" -> copy(tones = on)
+                "abbreviations" -> copy(abbreviations = on)
+                "shuangpin" -> copy(shuangpin = args.firstOrNull()?.takeIf { it != "-" })
                 "fuzzy" -> copy(fuzzy = list().map(Fuzzy::valueOf).toSet())
                 "coarse" -> copy(coarse = list())
                 "user" -> if (args.firstOrNull() == "-") {
@@ -115,17 +123,32 @@ internal object DecodeDump {
         override fun scoreAfter(context: Long, trigrams: NgramModel.Trigrams, word: Int) = minOf(0f, base.scoreAfter(context, trigrams, word) + by)
     }
 
+    private fun scheme(name: String) = when (name) {
+        "ZIRANMA" -> ShuangpinScheme.ZIRANMA
+        "MICROSOFT" -> ShuangpinScheme.MICROSOFT
+        "XIAOHE" -> ShuangpinScheme.XIAOHE
+        "SHOUDAO" -> ShuangpinScheme.SHOUDAO
+        "LUAN17" -> ShuangpinScheme.LUAN17
+        else -> error("no 双拼 scheme $name")
+    }
+
     // a made-up rule both engines' dumps share, as the zhuyin keyboards' readings would answer
     private fun toneAllows(codePoint: Int, syllable: Int, tone: Int) = (codePoint.toLong() + syllable + tone) % 3 != 0L
 
     private fun decode(data: PinyinData, config: Config, inputs: List<String>, out: Appendable) {
         if (inputs.isEmpty()) return
-        val segmenter = PinyinSegmenter(
-            fuzzy = config.fuzzy,
-            typos = config.typos,
-            neighbours = config.neighbours,
-            latin = if (config.latin) LatinWords.of(data.dictionary) else null,
-        )
+        val latin = if (config.latin) LatinWords.of(data.dictionary) else null
+        val segmenter: Segmenter = when (val name = config.shuangpin) {
+            null -> PinyinSegmenter(fuzzy = config.fuzzy, typos = config.typos, neighbours = config.neighbours, latin = latin)
+            else -> ShuangpinSegmenter(
+                scheme(name),
+                fuzzy = config.fuzzy,
+                typos = config.typos,
+                abbreviations = config.abbreviations,
+                neighbours = config.neighbours,
+                latin = latin,
+            )
+        }
         val scorer = WordScorer.of(data.model)
         val vocabulary = data.vocabulary
         val user = ListUserWords(config, vocabulary.size)

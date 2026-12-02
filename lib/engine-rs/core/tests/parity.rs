@@ -42,3 +42,8 @@ fn decodes_as_kotlin_without_typos() {
 fn decodes_as_kotlin_on_every_feature() {
     check("features.tsv", true);
 }
+
+#[test]
+fn decodes_as_kotlin_in_every_shuangpin_scheme() {
+    check("shuangpin.tsv", true);
+}

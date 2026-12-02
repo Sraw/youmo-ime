@@ -8,14 +8,17 @@
 //! before (`prev2,prev` as ids), a tab and a touch per key (`Touch` text, `-` for none, space-separated), a tab
 //! and further asks of the same decode (`w<n>` more words, `m<n>` more sentences, `a<from>,<to>` words between,
 //! `s<to>` start words). A line starting with `@` sets how what follows is decoded, and is echoed:
-//! `@typos`, `@neighbours`, `@latin`, `@incremental`, `@whole`, `@tones` with `on` or `off`; `@fuzzy` and
-//! `@coarse` with a comma-separated list or `-`; `@user <text> <syllables joined by '> <count> <flags>` (flags
+//! `@typos`, `@neighbours`, `@latin`, `@incremental`, `@whole`, `@tones`, `@abbreviations` with `on` or `off`;
+//! `@fuzzy` and `@coarse` with a comma-separated list or `-`; `@shuangpin` with a scheme's name or `-` for full
+//! pinyin; `@user <text> <syllables joined by '> <count> <flags>` (flags
 //! `c` chosen, `b` blocked, `s` start only, `m` merged, `-` none), `@count <id> <count>`, `@chosen <id>`,
 //! `@block <id>` and `@user -` to clear them all.
 
 use crate::data::{ModelScorer, NO_WORD, PinyinData, Trigrams, Vocabulary, java_min0};
 use crate::lattice::{CoarseWords, Decoder, DecoderParts, Decoding, StartWords, UserWords, WordScorer};
-use crate::pinyin::{Fuzzy, LatinSource, LatinWords, PinyinSegmenter, Touch, syllables};
+use crate::pinyin::{
+    Fuzzy, LatinSource, LatinWords, PinyinSegmenter, Segmenter, ShuangpinScheme, ShuangpinSegmenter, Touch, syllables,
+};
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 
@@ -65,6 +68,9 @@ struct Config {
     incremental: bool,
     whole: bool,
     tones: bool,
+    // 双拼's lone keys read as initials mid-input: on unless set off
+    no_abbreviations: bool,
+    shuangpin: Option<String>,
     fuzzy: Vec<Fuzzy>,
     coarse: Vec<String>,
     users: Vec<Entry>,
@@ -100,6 +106,8 @@ impl Config {
             "incremental" => self.incremental = on,
             "whole" => self.whole = on,
             "tones" => self.tones = on,
+            "abbreviations" => self.no_abbreviations = !on,
+            "shuangpin" => self.shuangpin = args.first().filter(|s| **s != "-").map(|s| s.to_string()),
             "fuzzy" => {
                 self.fuzzy = list(args.first()).iter().map(|f| Fuzzy::of_name(f).expect("a fuzzy pair")).collect()
             }
@@ -165,7 +173,19 @@ fn decode(data: &PinyinData, config: &Config, inputs: &[&str], out: &mut String)
     }
     let latin_words = LatinWords::of(&data.dictionary);
     let latin: Vec<&dyn LatinSource> = if config.latin { vec![&latin_words] } else { Vec::new() };
-    let segmenter = PinyinSegmenter::with(&config.fuzzy, config.typos, config.neighbours).with_latin(latin);
+    let segmenter: Box<dyn Segmenter> = match &config.shuangpin {
+        Some(name) => Box::new(
+            ShuangpinSegmenter::new(
+                ShuangpinScheme::named(name).expect("a 双拼 scheme"),
+                &config.fuzzy,
+                config.typos,
+                !config.no_abbreviations,
+            )
+            .with_neighbours(config.neighbours)
+            .with_latin(latin),
+        ),
+        None => Box::new(PinyinSegmenter::with(&config.fuzzy, config.typos, config.neighbours).with_latin(latin)),
+    };
     let scorer = ModelScorer(&data.model);
     let whole = Shifted { base: &scorer, by: -0.25 };
     let uncounted = Shifted { base: &scorer, by: -0.5 };
@@ -209,7 +229,7 @@ fn decode(data: &PinyinData, config: &Config, inputs: &[&str], out: &mut String)
         if !config.incremental {
             decoder.reset();
         }
-        let graph = segmenter.segment_utf16(&typed, touches.as_deref());
+        let graph = segmenter.segment_touched(&typed, None, touches.as_deref());
         let decoding = decoder.decode(&graph, prev2, prev);
         write(out, line, &decoding);
         if config.incremental {
