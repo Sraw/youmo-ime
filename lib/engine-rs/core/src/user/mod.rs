@@ -5,6 +5,7 @@
 //! lattice's [UserWords](crate::lattice::UserWords)), the counts learning gives it ([HabitCounts]) and the scores they
 //! make ([UserScorer]).
 
+pub mod backup_lists;
 mod bits;
 pub mod char_gate;
 pub mod continuations;

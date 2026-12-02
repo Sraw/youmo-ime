@@ -16,8 +16,7 @@ use std::sync::{Arc, Mutex};
 use youmo_engine::learn::LearnLog;
 use youmo_engine::learn::LearnRecord;
 use youmo_engine::learn::backup::{
-    AddressData, BackupControl, BackupHead, Backups, LearningBackups, ListedWord, StashLists, WordListText, backups,
-    restore_stash,
+    AddressData, BackupControl, BackupHead, Backups, LearningBackups, ListedWord, backups, restore_stash,
 };
 use youmo_engine::learn::clock::LearnClock;
 use youmo_engine::learn::control::learning_control::SharedLog;
@@ -32,6 +31,7 @@ use youmo_engine::platform::{LogFile, StdFile, StdFiles, UserFiles};
 use youmo_engine::runtime::{UserWord, UserWordKind};
 use youmo_engine::store::crc32;
 use youmo_engine::text::{Text, is_whitespace, lossy, u16s};
+use youmo_engine::user::backup_lists::BackupLists;
 
 const COMPACT_AT: u64 = 4000;
 const INSTALL: i64 = 4_242_424_242;
@@ -222,101 +222,6 @@ fn trim(s: &[u16]) -> &[u16] {
     &s[start..end]
 }
 
-// Kotlin's lineSequence: \r\n, \n or \r ends a line
-fn lines(s: &str) -> Vec<Text> {
-    s.split("\r\n").flat_map(|l| l.split(['\n', '\r'])).map(u16s).collect()
-}
-
-/// The word list text the harness's files hold: UTF-8 (`WordLists.decode`'s other charsets are not written here).
-struct Words;
-
-const EXPORT_MARK: &str = "# youmo-words 1";
-const OLD_HEADERS: [&str; 3] = [
-    "# Youmo IME user dictionary: a word a line, its pinyin after it; a ! before a word blocks it",
-    "# 幽默输入法用户词库：一行一个词，词后面是拼音；! 开头的是屏蔽的词",
-    "# 幽默輸入法使用者詞庫：一行一個詞，詞後面是拼音；! 開頭的是封鎖的詞",
-];
-
-impl WordListText for Words {
-    fn is_user_export(&self, head: &[u8]) -> bool {
-        let end = head.iter().rposition(|&b| b == b'\n').map_or(0, |e| e + 1);
-        let all = lines(&String::from_utf8_lossy(if end > 0 { &head[..end] } else { head }));
-        let unmarked = |l: &Text| -> Text { l.strip_prefix(&[0xFEFF][..]).unwrap_or(l).to_vec() };
-        let header = all.iter().find_map(|l| {
-            let t = trim(&unmarked(l)).to_vec();
-            (!t.is_empty()).then_some(t)
-        });
-        let own = header.is_some_and(|h| {
-            let h = lossy(&h);
-            h == EXPORT_MARK || OLD_HEADERS.contains(&h.as_str())
-        });
-        own || all.iter().any(|l| {
-            let u = unmarked(l);
-            let start = u.iter().position(|&c| !is_whitespace(c)).unwrap_or(u.len());
-            u[start..].starts_with(&[u16::from(b'!')])
-        })
-    }
-
-    fn decode_lines(&self, bytes: &[u8]) -> Vec<Text> {
-        lines(&String::from_utf8_lossy(bytes))
-    }
-}
-
-/// The stash's word lists as `WordLists` and `EnglishBlocks` read the harness's files: `text pin'yin` lines.
-struct Stashed;
-
-fn read_lines(dir: &dyn UserFiles, name: &str) -> Vec<Text> {
-    let file = dir.file(name);
-    if !file.exists() {
-        return Vec::new();
-    }
-    lines(&String::from_utf8_lossy(&file.read().unwrap()))
-}
-
-fn entries(dir: &dyn UserFiles, name: &str) -> Vec<ListedWord> {
-    let mut out: Vec<ListedWord> = Vec::new();
-    for line in read_lines(dir, name) {
-        let fields: Vec<&[u16]> = line.split(|&c| is_whitespace(c)).filter(|f| !f.is_empty()).collect();
-        if fields.len() == 2 {
-            let w = ListedWord::new(fields[0].to_vec(), fields[1].to_vec());
-            if !out.contains(&w) {
-                out.push(w);
-            }
-        }
-    }
-    out
-}
-
-fn texts(dir: &dyn UserFiles, name: &str) -> Vec<Text> {
-    let mut out: Vec<Text> = Vec::new();
-    for line in read_lines(dir, name) {
-        let t = trim(&line).to_vec();
-        if !t.is_empty() && !out.contains(&t) {
-            out.push(t);
-        }
-    }
-    out
-}
-
-impl StashLists for Stashed {
-    fn word_lists(&self, dir: &dyn UserFiles, _: &dyn Fn(io::Error)) -> (Vec<ListedWord>, Vec<ListedWord>, Vec<Text>) {
-        let added = entries(dir, "words.added");
-        let blocked = entries(dir, "words.blocked");
-        let marked = texts(dir, "words.voice-always");
-        let kept: Vec<Text> = marked.iter().filter(|t| added.iter().any(|w| &w.text == *t)).cloned().collect();
-        // WordLists writes back a voice list it pruned
-        if kept.len() != marked.len() {
-            let body: String = kept.iter().map(|t| format!("{}\n", lossy(t))).collect();
-            std::fs::write(Path::new(&dir.path()).join("words.voice-always"), body).unwrap();
-        }
-        (added, blocked, kept)
-    }
-
-    fn english_blocked(&self, dir: &dyn UserFiles, _: &dyn Fn(io::Error)) -> Vec<Text> {
-        texts(dir, "words.en.blocked")
-    }
-}
-
 fn open(path: &Path, clock: &Arc<Clock>, errors: &Arc<AtomicUsize>) -> SharedLog {
     let e = errors.clone();
     let mut log = LearnLog::new(
@@ -495,7 +400,7 @@ impl Runner {
                 l.blocked.retain(|w| !b.contains(w));
             },
             move |lines| import(&l4, lines),
-            Words,
+            BackupLists,
         );
         if session % 2 == 0 {
             let path = user.join("learn.log");
@@ -823,7 +728,7 @@ impl Runner {
         let mut done = Vec::new();
         let on_error = counter(&self.errors);
         for (dir, time) in restore_stash::pending(&*root) {
-            let backup = match restore_stash::read(&*dir, &Stashed, &on_error) {
+            let backup = match restore_stash::read(&*dir, &BackupLists, &on_error) {
                 Ok(b) => b,
                 Err(_) => {
                     self.errors.fetch_add(1, Ordering::SeqCst);
