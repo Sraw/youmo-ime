@@ -219,26 +219,7 @@ internal object SessionDump {
             set(now[0], now[1] - 1, now[2], now[3], now[4], now[5])
         }
 
-        private fun write(s: Snapshot) {
-            val fields = listOf(
-                esc(s.commit), esc(s.preedit), s.page, b(s.hasPreviousPage), b(s.hasNextPage), b(s.handled), b(s.predicting),
-                s.total, s.first, b(s.actionable), esc(s.labels), s.syllablesId, s.deleteBefore, s.cursor, b(s.lookingUp),
-                b(s.picked), s.spacePicks, b(s.spaceMarks), s.spacePicksIn,
-            )
-            out.append('=').append('\t').append(fields.joinToString("\t")).append('\n')
-            list("c", s.candidates)
-            list("h", s.hints)
-            list("y", s.syllables)
-            list("ys", s.syllablesSaid)
-            for (r in s.readings) out.append("r").append(r.joinToString("") { "\t" + esc(it) }).append('\n')
-            s.wordOffer?.let { o -> out.append("wo\t").append(o.id.toString()).append(o.words.joinToString("") { "\t" + esc(it.text) + "\t" + esc(it.code) }).append('\n') }
-            s.remembered?.let { out.append("rm\t").append(esc(it.text)).append('\t').append(esc(it.code)).append('\n') }
-        }
-
-        private fun list(tag: String, items: List<String>) {
-            if (items.isEmpty()) return
-            out.append(tag).append(items.joinToString("") { "\t" + esc(it) }).append('\n')
-        }
+        private fun write(s: Snapshot) = write(s, out)
 
         private fun q(vararg fields: Any?) {
             out.append("Q").append(fields.joinToString("") { "\t" + it }).append('\n')
@@ -271,6 +252,28 @@ internal object SessionDump {
                 else -> error("no question ${f[0]}")
             }
         }
+    }
+
+    /** A snapshot's every field, as the engine's dump writes them too ([EngineDump]). */
+    fun write(s: Snapshot, out: Appendable) {
+        val fields = listOf(
+            esc(s.commit), esc(s.preedit), s.page, b(s.hasPreviousPage), b(s.hasNextPage), b(s.handled), b(s.predicting),
+            s.total, s.first, b(s.actionable), esc(s.labels), s.syllablesId, s.deleteBefore, s.cursor, b(s.lookingUp),
+            b(s.picked), s.spacePicks, b(s.spaceMarks), s.spacePicksIn,
+        )
+        out.append('=').append('\t').append(fields.joinToString("\t")).append('\n')
+        list(out, "c", s.candidates)
+        list(out, "h", s.hints)
+        list(out, "y", s.syllables)
+        list(out, "ys", s.syllablesSaid)
+        for (r in s.readings) out.append("r").append(r.joinToString("") { "\t" + esc(it) }).append('\n')
+        s.wordOffer?.let { o -> out.append("wo\t").append(o.id.toString()).append(o.words.joinToString("") { "\t" + esc(it.text) + "\t" + esc(it.code) }).append('\n') }
+        s.remembered?.let { out.append("rm\t").append(esc(it.text)).append('\t').append(esc(it.code)).append('\n') }
+    }
+
+    private fun list(out: Appendable, tag: String, items: List<String>) {
+        if (items.isEmpty()) return
+        out.append(tag).append(items.joinToString("") { "\t" + esc(it) }).append('\n')
     }
 
     fun action(f: List<String>): Action {
