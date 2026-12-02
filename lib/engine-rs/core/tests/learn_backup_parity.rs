@@ -348,7 +348,7 @@ struct Runner {
     installs: usize,
     log: Arc<Mutex<SharedLog>>,
     control: LearningControl,
-    backups: BackupControl,
+    backups: BackupControl<'static>,
 }
 
 fn held(log: &Arc<Mutex<SharedLog>>) -> SharedLog {

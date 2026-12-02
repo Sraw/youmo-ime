@@ -9,13 +9,15 @@ use super::assets::EngineAssets;
 use super::learner::{Learner, prediction_off};
 use super::{UserWord, UserWordKind};
 use crate::english::EnglishBlocks;
+use crate::learn::LearnRecord;
 use crate::phrase::{CommonWordBook, CommonWords, CustomPhrases, PhraseBook};
 use crate::platform::UserFiles;
 use crate::session::UserSide;
-use crate::text::{Text, u16s};
-use crate::user::{Entry, UserModel, WordLists, word_lists};
+use crate::text::{Text, lossy, u16s};
+use crate::user::imports::word_text;
+use crate::user::{CharGate, Entry, HeldWords, RareChoice, UserModel, WordLists, word_list_files, word_lists};
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -45,6 +47,12 @@ pub struct Lexicon<'d> {
     blocked_texts: Option<HashSet<Text>>,
     files: Option<Arc<dyn UserFiles>>,
     english_blocks: Option<Rc<RefCell<EnglishBlocks>>>,
+    // 生僻字屏蔽's held words and the choice they were made of
+    held: Option<(RareChoice, Arc<HeldWords>)>,
+    // models made so far: which one English's Latin words are listed in
+    made: u64,
+    latin: Vec<Entry>,
+    latin_in: Option<u64>,
 }
 
 impl<'d> Lexicon<'d> {
@@ -60,6 +68,10 @@ impl<'d> Lexicon<'d> {
             fresh: Rc::default(),
             fresh_made: false,
             blocked_texts: None,
+            held: None,
+            made: 0,
+            latin: Vec::new(),
+            latin_in: None,
         }
     }
 
@@ -86,6 +98,13 @@ impl<'d> Lexicon<'d> {
             learner.chain_listener();
             *self.main.borrow_mut() = Some(side);
             self.main_made = true;
+            self.made += 1;
+        }
+        let held = self.held();
+        if let Some(side) = self.main.borrow_mut().as_mut() {
+            // read as Kotlin's, whose listener changes it at once
+            side.sync();
+            side.model.set_held(held);
         }
         self.main.clone()
     }
@@ -100,10 +119,17 @@ impl<'d> Lexicon<'d> {
             *self.fresh.borrow_mut() = Some(UserSide::plain(model));
             self.fresh_made = true;
         }
+        let held = self.held();
         if let Some(side) = self.fresh.borrow_mut().as_mut() {
             side.model.set_predictions_off(prediction_off(learner.log()));
+            side.model.set_held(held);
         }
         self.fresh.clone()
+    }
+
+    /// Models made so far: a new one is another model.
+    pub fn made(&self) -> u64 {
+        self.made
     }
 
     pub fn main_made(&self) -> bool {
@@ -137,14 +163,40 @@ impl<'d> Lexicon<'d> {
         self.blocked_texts.get_or_insert_with(|| lists.blocked_words().into_iter().map(|e| e.text).collect())
     }
 
+    /// `isBlockedWord`: a word blocked, for a table; not a single character, which blocked under one reading would
+    /// vanish from tables under all.
+    pub fn is_blocked_word(&mut self, text: &[u16]) -> bool {
+        crate::text::code_point_count(text) >= 2 && word_lists::is_wordly(&lossy(text)) && self.is_blocked(text)
+    }
+
     /// `isBlocked`: any reading.
     pub fn is_blocked(&mut self, text: &[u16]) -> bool {
         self.blocked_texts().contains(text)
     }
 
-    /// `withheld`: blocked, or (生僻字屏蔽, not yet ported) held back.
+    /// `withheld`: blocked, or with a character 生僻字屏蔽 holds back.
     pub fn withheld(&mut self, text: &[u16]) -> bool {
-        self.is_blocked(text)
+        self.is_blocked(text) || self.gate().holds(text)
+    }
+
+    /// `held`: the dictionary words 生僻字屏蔽 holds back as chosen; remade only when the choice changes.
+    pub fn held(&mut self) -> Arc<HeldWords> {
+        let choice = RareChoice::parse(self.additions.as_ref().map_or("", |a| a.rare_chars.as_str()));
+        if let Some((c, held)) = &self.held
+            && *c == choice
+        {
+            return held.clone();
+        }
+        let gate =
+            if choice.on && !choice.newer { choice.gate(self.assets.char_levels().as_ref()) } else { CharGate::none() };
+        let held = if gate.none { HeldWords::none() } else { HeldWords::of(gate, &self.assets.pinyin.vocabulary) };
+        self.held = Some((choice, held.clone()));
+        held
+    }
+
+    /// `gate`: for texts without a word id.
+    pub fn gate(&mut self) -> CharGate {
+        self.held().gate.clone()
     }
 
     /// The lists' part of `blockAll`: how many were new; the models are the caller's.
@@ -277,13 +329,20 @@ impl<'d> Lexicon<'d> {
                 let home = self.user(learner);
                 let mut own = home.borrow().as_ref().map(|s| s.model.own_words()).unwrap_or_default();
                 own.sort_by(|a, b| crate::phrase::java_compare(b.1, a.1));
-                own.iter()
+                let mut words: Vec<UserWord> = own
+                    .iter()
                     .map(|(e, count)| {
                         let mut w = word(e, kind);
                         w.count = *count;
                         w
                     })
-                    .collect()
+                    .collect();
+                words.extend(table_words(learner).into_iter().map(|(im, code, text)| {
+                    let mut w = UserWord::new(text, code, kind);
+                    w.table = im;
+                    w
+                }));
+                words
             }
             UserWordKind::Blocked => {
                 let mut words: Vec<UserWord> = self.lists.blocked_words().iter().map(|e| word(e, kind)).collect();
@@ -296,7 +355,9 @@ impl<'d> Lexicon<'d> {
 
     /// `userWordCounts`.
     pub fn user_word_counts(&mut self, learner: &mut Learner) -> HashMap<UserWordKind, usize> {
-        let learned = self.user_words(UserWordKind::Learned, learner).len();
+        let home = self.user(learner);
+        let own = home.borrow().as_ref().map_or(0, |s| s.model.own_words().len());
+        let learned = own + table_words(learner).len();
         HashMap::from([
             (UserWordKind::Added, self.lists.added_words().len()),
             (UserWordKind::Learned, learned),
@@ -322,6 +383,7 @@ impl<'d> Lexicon<'d> {
     /// `clearLists`: 「全部清空」.
     pub fn clear_lists(&mut self) {
         self.lists.clear();
+        self.english_blocks().borrow_mut().clear();
         self.blocked_texts = None;
         self.drop_user();
     }
@@ -336,5 +398,232 @@ impl<'d> Lexicon<'d> {
     pub fn common_words(&self) -> CommonWordBook {
         let text = self.additions.as_ref().map_or("", |a| a.common_words.as_str());
         CommonWordBook::new(CommonWords::parse(text, &|_| HashMap::new()).words, Box::new(|_| Ok(())))
+    }
+}
+
+impl<'d> Lexicon<'d> {
+    /// `removeWords`: an added word becomes untypeable, a learned one forgotten (a table's under its code alone), a
+    /// blocked one offered again; sessions are the caller's to drop.
+    pub fn remove_words(&mut self, words: &[UserWord], learner: &mut Learner) {
+        let of = |kind: UserWordKind| -> Vec<Entry> {
+            words.iter().filter(|w| w.kind == kind).filter_map(entry_of).collect()
+        };
+        if words.iter().any(|w| w.kind == UserWordKind::Added) {
+            self.remove_added(&of(UserWordKind::Added), learner);
+        }
+        let learned: Vec<Text> = words
+            .iter()
+            .filter(|w| w.kind == UserWordKind::Learned && w.table.is_empty())
+            .map(|w| w.text.clone())
+            .collect();
+        forgotten(&learned, learner);
+        let tables: HashSet<(Text, Text, Text)> = words
+            .iter()
+            .filter(|w| w.kind == UserWordKind::Learned && !w.table.is_empty())
+            .map(|w| (w.table.clone(), w.pinyin.clone(), w.text.clone()))
+            .collect();
+        if !tables.is_empty() {
+            let rows: Vec<LearnRecord> = table_rows(learner).into_iter().filter(|r| row_in(r, &tables)).collect();
+            super::learner::locked(&learner.log()).drop_table_words(&rows);
+        }
+        if words.iter().any(|w| w.kind == UserWordKind::Blocked) {
+            self.unblock(&of(UserWordKind::Blocked));
+        }
+        let english: Vec<Text> = words
+            .iter()
+            .filter(|w| w.kind == UserWordKind::Blocked && w.pinyin.is_empty())
+            .map(|w| w.text.clone())
+            .collect();
+        self.english_blocks().borrow_mut().unblock(&english);
+    }
+
+    /// `removeAdded`: off the added words, untypeable once the model is remade; one no dictionary has is forgotten
+    /// first, as it would return from the record as the user's own word.
+    fn remove_added(&mut self, entries: &[Entry], learner: &mut Learner) {
+        let listed_them = self.main_made;
+        let removed = self.lists.remove_all(entries);
+        if removed.is_empty() {
+            return;
+        }
+        if let Some(side) = self.main.borrow_mut().as_mut() {
+            for e in &removed {
+                side.model.unlist_by_hand(e);
+            }
+        }
+        let (back, texts) = self.self_made(&removed);
+        let mut gone: Vec<Text> = Vec::new();
+        for e in back {
+            if texts.contains(&e.text) && !gone.contains(&e.text) {
+                gone.push(e.text);
+            }
+        }
+        forgotten(&gone, learner);
+        if listed_them {
+            self.drop_user();
+        }
+    }
+
+    /// `selfMade`: of [removed], those the base dictionary lacks, and the texts no reading anywhere has.
+    fn self_made(&self, removed: &[Entry]) -> (Vec<Entry>, HashSet<Text>) {
+        let data = self.assets.pinyin;
+        let base = UserModel::new(&data.dictionary, &data.vocabulary, None, None, false);
+        let left: HashSet<&Entry> = removed.iter().filter(|e| !base.knows(e)).collect();
+        if left.is_empty() {
+            return (Vec::new(), HashSet::new());
+        }
+        let asked: BTreeSet<Text> = left.iter().map(|e| e.text.clone()).collect();
+        let read = word_text::readings(&data.dictionary, &data.vocabulary, &asked, true);
+        let mut texts: HashSet<Text> = asked.into_iter().filter(|t| !read.contains_key(t)).collect();
+        for e in self.lists.added_words() {
+            texts.remove(&e.text);
+        }
+        (removed.iter().filter(|e| left.contains(e)).cloned().collect(), texts)
+    }
+
+    /// `reBlock`: undoes an unblock.
+    pub fn re_block(&mut self, entries: &[Entry], learner: &mut Learner) {
+        if !entries.is_empty() {
+            self.block_all(entries, learner);
+        }
+    }
+
+    /// `addListed`: adds and blocks (text, pinyin) at once, as a restore merges them; English's have no pinyin.
+    pub fn add_listed(&mut self, added: &[(String, String)], blocked: &[(String, String)], learner: &mut Learner) {
+        let add: Vec<Entry> = added.iter().filter_map(|(t, p)| word_lists::entry(t, p)).collect();
+        let block: Vec<Entry> = blocked.iter().filter_map(|(t, p)| word_lists::blocked_entry(t, p)).collect();
+        let english: Vec<Text> = blocked.iter().filter(|(_, p)| p.is_empty()).map(|(t, _)| u16s(t)).collect();
+        self.english_blocks().borrow_mut().block(&english);
+        if !add.is_empty() {
+            self.add(&add);
+        }
+        if !block.is_empty() {
+            self.block_all(&block, learner);
+        }
+    }
+
+    /// `listLatin`: English's learned [texts] listed spelt by letters for 中英混输, those no longer given unlisted; a
+    /// remade model lists all again. [texts] in the order given, as the model numbers what it lists.
+    pub fn list_latin(&mut self, texts: &[Text], learner: &mut Learner) {
+        let home = self.user(learner);
+        let mut home = home.borrow_mut();
+        let Some(side) = home.as_mut() else { return };
+        let was = if self.latin_in == Some(self.made) { std::mem::take(&mut self.latin) } else { Vec::new() };
+        let entries: Vec<Entry> = texts.iter().map(|t| latin_entry(t)).collect();
+        for e in &was {
+            if !entries.contains(e) {
+                side.model.unlist(e);
+            }
+        }
+        let mut latin = Vec::new();
+        for e in entries {
+            if was.contains(&e) || !side.model.knows(&e) {
+                if !was.contains(&e) {
+                    side.model.list_latin(&e);
+                }
+                latin.push(e);
+            }
+        }
+        self.latin = latin;
+        self.latin_in = Some(self.made);
+    }
+
+    /// `exportWords`: the user's words as an import reads them back.
+    pub fn export_words(&mut self, learner: &mut Learner) -> Vec<String> {
+        let mut out = Vec::new();
+        for kind in [UserWordKind::Added, UserWordKind::Learned, UserWordKind::Blocked] {
+            for w in self.user_words(kind, learner) {
+                let line = format!("{} {}", lossy(&w.text), lossy(&apostrophed(&w.pinyin)));
+                out.push(match kind {
+                    // English's, no reading: marked so, since letters alone would read as pinyin
+                    UserWordKind::Blocked if w.pinyin.is_empty() => {
+                        format!("{}{}", word_list_files::ENGLISH_BLOCK_MARK, lossy(&w.text))
+                    }
+                    UserWordKind::Blocked => format!("!{line}"),
+                    UserWordKind::Learned => format!(
+                        "{} {line} {}",
+                        word_list_files::LEARNED_MARK,
+                        crate::user::source_text::java_float_string(w.count)
+                    ),
+                    UserWordKind::Added => line,
+                });
+            }
+        }
+        out
+    }
+
+    /// The lists themselves, for an import.
+    pub fn lists(&mut self) -> &mut WordLists {
+        &mut self.lists
+    }
+
+    pub fn assets(&self) -> &Rc<EngineAssets<'d>> {
+        &self.assets
+    }
+}
+
+/// `entryOf`: as its list keeps it, one syllable a space read back as it was.
+pub fn entry_of(w: &UserWord) -> Option<Entry> {
+    let (text, pinyin) = (lossy(&w.text), lossy(&apostrophed(&w.pinyin)));
+    if w.kind == UserWordKind::Blocked {
+        word_lists::blocked_entry(&text, &pinyin)
+    } else {
+        word_text::entry(&text, &pinyin)
+    }
+}
+
+/// `Syllables.apostrophed`.
+pub fn apostrophed(spaced: &[u16]) -> Text {
+    spaced.iter().map(|&c| if c == b' ' as u16 { b'\'' as u16 } else { c }).collect()
+}
+
+/// `Syllables.spaced`.
+pub fn spaced(apostrophed: &[u16]) -> Text {
+    apostrophed.iter().map(|&c| if c == b'\'' as u16 { b' ' as u16 } else { c }).collect()
+}
+
+// a Latin word as 中英混输 lists it: a syllable a letter
+fn latin_entry(text: &[u16]) -> Entry {
+    let lower = |c: u16| if (b'A' as u16..=b'Z' as u16).contains(&c) { c + 32 } else { c };
+    let syllables = text.iter().map(|&c| crate::pinyin::letter_syllable(lower(c))).collect();
+    Entry { text: text.to_vec(), syllables }
+}
+
+// `forgotten`: forgotten in the record, which takes each out of the model
+fn forgotten(texts: &[Text], learner: &mut Learner) {
+    if texts.is_empty() {
+        return;
+    }
+    let habits = learner.habits();
+    for t in texts {
+        crate::learn::Habits::forget(&*habits, t);
+    }
+}
+
+// `tableWords`: the words tables remembered, as (im, code, text)
+fn table_words(learner: &mut Learner) -> Vec<(Text, Text, Text)> {
+    let log = learner.log();
+    let l = super::learner::locked(&log);
+    l.state().table_words.iter().map(|(k, _)| k.clone()).collect()
+}
+
+fn table_rows(learner: &mut Learner) -> Vec<LearnRecord> {
+    let log = learner.log();
+    let l = super::learner::locked(&log);
+    l.state()
+        .table_words
+        .iter()
+        .map(|((im, code, text), since)| LearnRecord::TableWordRow {
+            im: im.clone(),
+            code: code.clone(),
+            text: text.clone(),
+            since: *since,
+        })
+        .collect()
+}
+
+fn row_in(row: &LearnRecord, keys: &HashSet<(Text, Text, Text)>) -> bool {
+    match row {
+        LearnRecord::TableWordRow { im, code, text, .. } => keys.contains(&(im.clone(), code.clone(), text.clone())),
+        _ => false,
     }
 }

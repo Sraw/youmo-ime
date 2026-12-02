@@ -643,7 +643,7 @@ impl<'w> Output<'w> {
 }
 
 // Math.round(float): the nearest int, halves up
-fn java_round(x: f32) -> i32 {
+pub(crate) fn java_round(x: f32) -> i32 {
     if x.is_nan() {
         return 0;
     }

@@ -3,8 +3,7 @@
 
 //! The management door (`LearningOps.kt`): the user's controls over learning on the shown session, the user's words
 //! and the record, made undoable by [LearningControl]. A candidate act goes through the keyboard's long-press event
-//! as the host would send it. Backups, tables' order, English's corrections and removing words from the lexicon page
-//! are other parts' and answer [LearningResult::Unavailable] here.
+//! as the host would send it; backups go to [Engines::backup].
 
 use super::engines::Engines;
 use super::im;
@@ -33,6 +32,13 @@ pub enum Inverse {
     },
     /// Words a block listed, unlisted.
     Unblock(Vec<Entry>),
+    /// Words the lexicon page removed, back: added where they were, blocked again, English's blocked again.
+    Removed {
+        added: Vec<(usize, Entry)>,
+        always: Vec<String>,
+        blocked: Vec<Entry>,
+        english: Vec<Text>,
+    },
 }
 
 // a page or two: enough to see where the word went
@@ -61,7 +67,7 @@ impl<'d> Engines<'d> {
                 LearningResult::Done(NO_UNDO)
             }
             LearningOp::ClearRecent(span) => {
-                self.cleared(|c| Ok(c.clear_recent(*span, &mut |_| {})?.map(LearningResult::Cleared)))
+                self.cleared(|c, invalidate| Ok(c.clear_recent(*span, invalidate)?.map(LearningResult::Cleared)))
             }
             LearningOp::ClearLearned(all) => self.clear_learned(*all),
             LearningOp::Overview => self.overview(),
@@ -77,10 +83,17 @@ impl<'d> Engines<'d> {
                 self.parts.lexicon.borrow_mut().set_voice_always(&lossy(text), *on);
                 LearningResult::Done(NO_UNDO)
             }
-            LearningOp::RemoveWords(_)
-            | LearningOp::RestoreCorrection(_)
-            | LearningOp::ResetTableOrder(_)
-            | LearningOp::Backup(_) => LearningResult::Unavailable,
+            LearningOp::ResetTableOrder(im) => {
+                self.parts.learner.borrow_mut().reset_table_order(&lossy(im));
+                self.drop_sessions();
+                LearningResult::Done(NO_UNDO)
+            }
+            LearningOp::RemoveWords(words) => self.remove_words_op(words),
+            LearningOp::RestoreCorrection(texts) => {
+                self.restore_english_correction(texts);
+                LearningResult::Done(NO_UNDO)
+            }
+            LearningOp::Backup(b) => LearningResult::Backup(self.backup(b)),
         }
     }
 
@@ -98,27 +111,32 @@ impl<'d> Engines<'d> {
         out
     }
 
-    // `cleared`: sessions remade after a clear, done or failed
+    // `cleared`: sessions remade after a clear, done or failed; backups holding what is forgotten go before the
+    // rewrite and a fresh one after, even if the rewrite failed
     fn cleared(
         &mut self,
-        clear: impl FnOnce(&mut LearningControl) -> io::Result<Option<LearningResult>>,
+        clear: impl FnOnce(&mut LearningControl, &mut dyn FnMut(i32)) -> io::Result<Option<LearningResult>>,
     ) -> LearningResult {
-        let result = self.with_control(|_, c| match clear(c) {
-            Ok(r) => r,
-            Err(e) => {
-                (c.on_error)(e);
-                Some(LearningResult::Failed)
+        let result = self.with_control(|e, c| {
+            let mut invalidate = |m: i32| e.backups_invalidate(m);
+            match clear(c, &mut invalidate) {
+                Ok(r) => r,
+                Err(err) => {
+                    (c.on_error)(err);
+                    Some(LearningResult::Failed)
+                }
             }
         });
         let Some(result) = result else { return LearningResult::Unavailable };
         self.drop_sessions();
+        self.backups_save_if_on();
         result
     }
 
     fn clear_learned(&mut self, all: bool) -> LearningResult {
         let lexicon = self.parts.lexicon.clone();
-        self.cleared(|c| {
-            if !c.clear_learned(all, &mut |_| {})? {
+        self.cleared(|c, invalidate| {
+            if !c.clear_learned(all, invalidate)? {
                 return Ok(None);
             }
             // the lists only once the record is cleared: a failed clear forgets nothing
@@ -157,7 +175,40 @@ impl<'d> Engines<'d> {
                 lexicon.put_voice_always(&always, true);
             }
             Inverse::Unblock(entries) => lexicon.unblock(&entries),
+            Inverse::Removed { added, always, blocked, english } => {
+                lexicon.re_add(&added);
+                lexicon.put_voice_always(&always, true);
+                lexicon.re_block(&blocked, &mut self.parts.learner.borrow_mut());
+                lexicon.english_blocks().borrow_mut().block(&english);
+                drop(lexicon);
+                self.drop_sessions();
+            }
         }
+    }
+
+    // `removeWords`: undoable, voice's 总是换 going with a deleted word and back with it; English's blocked now
+    // blocked again on undo, as written ("The" is not listed where "the" is)
+    fn remove_words_op(&mut self, words: &[super::UserWord]) -> LearningResult {
+        use super::UserWordKind::{Added, Blocked};
+        let inverse = {
+            let mut lexicon = self.parts.lexicon.borrow_mut();
+            let added = lexicon.added_places(&super::queries::entries_of(words, Added));
+            let always: Vec<String> = lexicon
+                .voice_always()
+                .into_iter()
+                .filter(|t| words.iter().any(|w| w.kind == Added && w.text == u16s(t)))
+                .collect();
+            let now = lexicon.english_blocks().borrow().blocked();
+            let english = words
+                .iter()
+                .filter(|w| w.kind == Blocked && w.pinyin.is_empty() && now.contains(&w.text))
+                .map(|w| w.text.clone())
+                .collect();
+            Inverse::Removed { added, always, blocked: super::queries::entries_of(words, Blocked), english }
+        };
+        let token = self.with_control(|e, c| c.undoable(|| {}, || e.remove_words(words)));
+        self.undo = Some((token, inverse));
+        LearningResult::Done(token)
     }
 
     /// `acted`: [act] made undoable, its token or None where the host did nothing; if not done but [wrote], taken
