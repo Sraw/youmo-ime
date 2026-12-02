@@ -21,7 +21,7 @@ object WordText {
      * A stray at the first depth costs some hundred times the walk, so it is only taken with [strayFirst] (imports and
      * one-off actions), never on the input thread.
      */
-    internal fun readings(
+    fun readings(
         dictionary: PinyinDictionary,
         vocabulary: Vocabulary,
         texts: Set<String>,

@@ -12,14 +12,18 @@ mod counts;
 pub mod dictionary_file;
 pub mod dump;
 pub mod habit_counts;
+pub mod history_lines;
 mod import_trie;
+pub mod imports;
 pub mod learning_use;
 pub mod long_completions;
 pub mod long_words;
 pub mod model;
 pub mod scorer;
+pub mod source_text;
 mod syllable_trie;
 mod typed_nodes;
+pub mod word_pack;
 
 pub use bits::BitSet;
 pub use char_gate::{CharGate, HeldWords};
@@ -29,6 +33,7 @@ pub use habit_counts::HabitCounts;
 pub use learning_use::LearningUse;
 pub use model::UserModel;
 pub use scorer::UserScorer;
+pub use word_pack::{SourceError, WordPack};
 
 use crate::pinyin::syllables;
 use crate::text::Text;
