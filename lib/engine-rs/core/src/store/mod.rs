@@ -5,11 +5,17 @@
 //! byte as the Kotlin engine does, so a phone's log carries over.
 
 mod java_io;
+mod record_store;
 
 pub use java_io::{DataIn, DataOut, IoError, IoResult};
+pub use record_store::{
+    Background, Counts, DEFAULT_COMPACT_AT, EMPTIED, Executor, Fold, KeptAside, OnError, OpenAppend, RecordStore,
+    Replay, Unsaved, is_aside, replace_file,
+};
 
 /// A log's record framing (`RecordFormat`): a four-letter magic and a version, then records of length, type,
 /// fields and a CRC32; reading stops at a record cut short or garbled.
+#[derive(Clone, Copy, Debug)]
 pub struct RecordFormat {
     magic: [u8; 4],
     pub version: i32,

@@ -11,9 +11,8 @@ use super::long_completions::{Completion, LongCompletions};
 use super::long_words;
 use super::syllable_trie::SyllableTrie;
 use super::typed_nodes::{Marking, TypedNodes};
-use super::word_index::WordIndex;
 use super::{Entry, first, key, second};
-use crate::data::{NO_WORD, PinyinDictionary, Vocabulary};
+use crate::data::{NO_WORD, PinyinDictionary, Vocabulary, WordIndex};
 use crate::lattice::{PackLayers, StartWords, UserWords};
 use crate::learn::{ImportedWords, Row};
 use crate::pinyin::SyllableGraph;
@@ -140,7 +139,7 @@ pub struct UserModel<'d> {
     dictionary: &'d PinyinDictionary<'d>,
     vocabulary: &'d Vocabulary<'d>,
     vocabulary_size: i32,
-    index: Option<&'d WordIndex>,
+    index: Option<&'d WordIndex<'d, 'd>>,
     merged: Option<&'d DictionaryFile<'d>>,
     // compiled against another base: each of its words checked against this one
     merged_stale: bool,
@@ -208,7 +207,7 @@ impl<'d> UserModel<'d> {
     pub fn new(
         dictionary: &'d PinyinDictionary<'d>,
         vocabulary: &'d Vocabulary<'d>,
-        index: Option<&'d WordIndex>,
+        index: Option<&'d WordIndex<'d, 'd>>,
         merged: Option<&'d DictionaryFile<'d>>,
         merged_stale: bool,
     ) -> Self {

@@ -1,0 +1,313 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+use super::index::ALT_PENALTY;
+use super::words::{MAX_LENGTH, MIN_LENGTH};
+use super::{ModelWords, StrokeIndex, StrokeKeys, StrokeWords, java_compare};
+use crate::data::NO_WORD;
+use crate::lattice::{TextWordsScratch, previous};
+use std::cell::RefCell;
+use std::collections::HashSet;
+
+/// What the user has learned, as the 笔画 session reads it (`TableLanguage`, its `Habits` and `UserModel`); a
+/// pattern stands for its code (`Code(kind, pattern)`). Every default is the user who has learned nothing.
+pub trait StrokeUser {
+    /// `TableLanguage.blockedUnder(code)`: [text] blocked under [pattern].
+    fn blocked_under(&self, _pattern: &[u16], _text: &[u16]) -> bool {
+        false
+    }
+
+    /// `TableLanguage.held`: a character 生僻字屏蔽 holds back.
+    fn held(&self, _text: &[u16]) -> bool {
+        false
+    }
+
+    /// `UserModel.blocksText`: a word blocked in pinyin.
+    fn blocks_text(&self, _text: &[u16]) -> bool {
+        false
+    }
+
+    /// `StrokeSession.ownWords`: the user's words of [n] characters, most typed first.
+    fn own_words(&self, _n: usize) -> Vec<Vec<u16>> {
+        Vec::new()
+    }
+
+    /// `Habits.used(code)`, then `Habits.pinned(code)`: what was picked or pinned under [pattern].
+    fn used(&self, _pattern: &[u16]) -> Vec<Vec<u16>> {
+        Vec::new()
+    }
+
+    /// `StrokeSession.byHabit` past its wildcard check: [texts] in 调频's order, a pin first.
+    fn by_habit(&self, _pattern: &[u16], texts: Vec<Vec<u16>>) -> Vec<Vec<u16>> {
+        texts
+    }
+}
+
+/// The user who has learned nothing.
+pub struct NoUser;
+
+impl StrokeUser for NoUser {}
+
+/// A candidate the 笔画 session lists: `StrokeSession.Found`. [partial]: a character of the first part alone,
+/// the rest still typed after it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Found {
+    pub text: Vec<u16>,
+    pub partial: bool,
+}
+
+// how many candidates a pattern gathers: pages past these are seldom turned to
+const MAX_FOUND: usize = 300;
+// the first ones the text before reorders, the rest as the frequencies have them
+const RERANKED: usize = 64;
+// the characters a pattern looks through
+const MAX_LOOKED: usize = 3000;
+const OWN_FIRST: usize = 2;
+// a word made of two: the first part's likeliest few, each with the rest's likeliest many, at most so many kept
+const COMPOSED_LEFT: usize = 8;
+const COMPOSED_RIGHT: usize = 64;
+const COMPOSED_MAX: usize = 10;
+const COMPOSED_LOOKED: usize = 5_000;
+// where a character of just the strokes typed goes, if not already above
+const WHOLE_PLACES: [usize; 2] = [1, 2];
+// PinyinSession's RECENT: the text before a session keeps
+const RECENT: usize = 128;
+
+/// What the 笔画 session (`StrokeSession`) lists for a pattern after the text before: its `update`, which is
+/// `charsFound` for one character's strokes and `wordsFound` for a 分词 pattern. The session itself (keys,
+/// picks, 联想, learning) is not ported; this is its ranking, the user's part through [`StrokeUser`].
+pub struct StrokeFinder<'f, 's, 'a> {
+    pub index: &'f StrokeIndex<'s, 'a>,
+    pub words: &'f StrokeWords<'s, 'a>,
+    pub text_words: &'f ModelWords<'f, 'a>,
+    pub user: &'f dyn StrokeUser,
+    scratch: RefCell<TextWordsScratch>,
+}
+
+// a LinkedHashSet of texts
+#[derive(Default)]
+struct Listed {
+    texts: Vec<Vec<u16>>,
+    has: HashSet<Vec<u16>>,
+}
+
+impl Listed {
+    fn add(&mut self, t: &[u16]) {
+        if self.has.insert(t.to_vec()) {
+            self.texts.push(t.to_vec());
+        }
+    }
+
+    fn contains(&self, t: &[u16]) -> bool {
+        self.has.contains(t)
+    }
+}
+
+impl<'f, 's, 'a> StrokeFinder<'f, 's, 'a> {
+    pub fn new(
+        index: &'f StrokeIndex<'s, 'a>,
+        words: &'f StrokeWords<'s, 'a>,
+        text_words: &'f ModelWords<'f, 'a>,
+        user: &'f dyn StrokeUser,
+    ) -> Self {
+        StrokeFinder { index, words, text_words, user, scratch: RefCell::new(TextWordsScratch::default()) }
+    }
+
+    /// The session's list for [pattern] typed after [before] (`Predictions.context`: the text before, as kept).
+    pub fn found(&self, pattern: &[u16], before: &[u16]) -> Vec<Found> {
+        if pattern.is_empty() {
+            return Vec::new();
+        }
+        let previous = previous(&self.text_words.last_two(recent_tail(before)));
+        if pattern.contains(&StrokeKeys::SEPARATOR) {
+            self.words_found(pattern, previous)
+        } else {
+            self.chars_found(pattern, pattern, previous, true)
+                .into_iter()
+                .map(|text| Found { text, partial: false })
+                .collect()
+        }
+    }
+
+    // `allowed(code())`: the whole pattern's blocks, whichever part is looked up
+    fn allowed(&self, pattern: &[u16], text: &[u16]) -> bool {
+        !self.user.blocked_under(pattern, text) && !self.user.held(text)
+    }
+
+    fn log_prob(&self, text: &[u16], (prev2, prev): (i32, i32)) -> f32 {
+        self.text_words.log_prob_in(text, prev2, prev, &mut self.scratch.borrow_mut())
+    }
+
+    // `charsFound`: [ordered] false after words, whose ranks these would replace
+    fn chars_found(&self, pattern: &[u16], p: &[u16], previous: (i32, i32), ordered: bool) -> Vec<Vec<u16>> {
+        let ok = |t: &[u16]| self.allowed(pattern, t);
+        let all: Vec<Vec<u16>> = self.index.chars(p).take(MAX_LOOKED).filter(|t| ok(t)).take(MAX_FOUND).collect();
+        let head = &all[..all.len().min(RERANKED)];
+        let top = if previous == (NO_WORD, NO_WORD) {
+            head.to_vec()
+        } else {
+            // held back as the index holds them, or the text before undoes it
+            by_score(head, |t| self.log_prob(t, previous) - if self.index.held_back(t, p) { ALT_PENALTY } else { 0.0 })
+        };
+        let mut texts = top;
+        texts.extend_from_slice(&all[head.len()..]);
+        let whole: Vec<Vec<u16>> = self.index.whole(p, WHOLE_PLACES.len() + 1).into_iter().filter(|t| ok(t)).collect();
+        let listed = with_whole(&texts, &whole);
+        if ordered { self.by_habit(pattern, listed) } else { listed }
+    }
+
+    // `byHabit`: none under a wildcard, no code of the character
+    fn by_habit(&self, pattern: &[u16], texts: Vec<Vec<u16>>) -> Vec<Vec<u16>> {
+        if pattern.contains(&StrokeKeys::WILDCARD) || texts.is_empty() {
+            return texts;
+        }
+        self.user.by_habit(pattern, texts)
+    }
+
+    // `wordsFound`
+    fn words_found(&self, pattern: &[u16], previous: (i32, i32)) -> Vec<Found> {
+        let parts: Vec<Vec<u16>> = pattern.split(|&c| c == StrokeKeys::SEPARATOR).map(<[u16]>::to_vec).collect();
+        // a word blocked in pinyin is no word here either, as a table has the dictionary's
+        let ok = |t: &[u16]| self.allowed(pattern, t) && !self.user.blocks_text(t);
+        let mut listed = Vec::new();
+        if parts.len() >= MIN_LENGTH {
+            // the user's typed most first, a few ahead of the dictionary's
+            let mine: Vec<Vec<u16>> = self
+                .user
+                .own_words(parts.len())
+                .into_iter()
+                .filter(|t| self.words.matches(t, &parts) && ok(t))
+                .collect();
+            let dictionary: Vec<Vec<u16>> =
+                self.words.find(&parts, super::words::MAX_LOOKED).filter(|t| ok(t)).take(MAX_FOUND).collect();
+            let head = &dictionary[..dictionary.len().min(RERANKED)];
+            let top = if previous == (NO_WORD, NO_WORD) {
+                head.to_vec()
+            } else {
+                by_score(head, |t| self.log_prob(t, previous))
+            };
+            let mut texts = Listed::default();
+            mine.iter().take(OWN_FIRST).for_each(|t| texts.add(t));
+            top.iter().for_each(|t| texts.add(t));
+            mine.iter().skip(OWN_FIRST).for_each(|t| texts.add(t));
+            dictionary[head.len()..].iter().for_each(|t| texts.add(t));
+            // past a full list they would never be turned to
+            if dictionary.len() < MAX_FOUND {
+                for t in self.composed(&parts, &texts, previous, &ok) {
+                    texts.add(&t);
+                }
+            }
+            // one pinned or picked here stays, wherever the sentence model now puts it
+            let kept: Vec<Vec<u16>> = self
+                .user
+                .used(pattern)
+                .into_iter()
+                .filter(|t| !texts.contains(t) && self.words.matches(t, &parts) && ok(t))
+                .collect();
+            kept.iter().for_each(|t| texts.add(t));
+            listed =
+                self.by_habit(pattern, texts.texts).into_iter().map(|text| Found { text, partial: false }).collect();
+        }
+        // then the first character alone, the rest still typed after it
+        let first = &parts[0];
+        if !first.is_empty() {
+            let ordered = listed.is_empty();
+            listed.extend(
+                self.chars_found(pattern, first, previous, ordered)
+                    .into_iter()
+                    .map(|text| Found { text, partial: true }),
+            );
+        }
+        listed
+    }
+
+    // `composed`: what the dictionary has not whole (能不能), as the sentence model likes it after the text before
+    fn composed(
+        &self,
+        parts: &[Vec<u16>],
+        have: &Listed,
+        previous: (i32, i32),
+        ok: &dyn Fn(&[u16]) -> bool,
+    ) -> Vec<Vec<u16>> {
+        if parts.iter().any(|p| p.first().is_none_or(|&f| f == StrokeKeys::WILDCARD)) {
+            return Vec::new();
+        }
+        let side = |p: &[Vec<u16>], n: usize| -> Vec<Vec<u16>> {
+            let found: Box<dyn Iterator<Item = Vec<u16>>> = if p.len() == 1 {
+                Box::new(self.index.chars(&p[0]).take(COMPOSED_LOOKED))
+            } else {
+                Box::new(self.words.find(p, COMPOSED_LOOKED))
+            };
+            found.filter(|t| !self.user.held(t) && !self.user.blocks_text(t)).take(n).collect()
+        };
+        // first found first among equals, as the sort is stable
+        let mut scored = Listed::default();
+        let mut scores = Vec::new();
+        for at in 1..parts.len() {
+            let right = side(&parts[at..], COMPOSED_RIGHT);
+            if right.is_empty() {
+                continue;
+            }
+            for l in side(&parts[..at], COMPOSED_LEFT) {
+                for r in &right {
+                    let text = [l.as_slice(), r.as_slice()].concat();
+                    if !have.contains(&text) && !scored.contains(&text) && ok(&text) {
+                        scores.push(self.log_prob(&text, previous));
+                        scored.add(&text);
+                    }
+                }
+            }
+        }
+        let mut at: Vec<usize> = (0..scored.texts.len()).collect();
+        at.sort_by(|&a, &b| java_compare(scores[b], scores[a]));
+        at.into_iter().take(COMPOSED_MAX).map(|i| scored.texts[i].clone()).collect()
+    }
+}
+
+// `byScore`: each score worked out once, then a stable sort, likeliest first
+fn by_score(texts: &[Vec<u16>], mut score: impl FnMut(&[u16]) -> f32) -> Vec<Vec<u16>> {
+    let scores: Vec<f32> = texts.iter().map(|t| score(t)).collect();
+    let mut at: Vec<usize> = (0..texts.len()).collect();
+    at.sort_by(|&a, &b| java_compare(scores[b], scores[a]));
+    at.into_iter().map(|i| texts[i].clone()).collect()
+}
+
+// `withWhole`: a character of just these strokes into the first free of WHOLE_PLACES, one already in the
+// first places kept where it is
+fn with_whole(texts: &[Vec<u16>], whole: &[Vec<u16>]) -> Vec<Vec<u16>> {
+    let mut head: [Option<Vec<u16>>; WHOLE_PLACES[1] + 1] = Default::default();
+    for w in whole {
+        if let Some(at) = texts.iter().position(|t| t == w).filter(|&at| at < head.len()) {
+            head[at] = Some(w.clone());
+        }
+    }
+    let in_head = |head: &[Option<Vec<u16>>], t: &[u16]| head.iter().any(|h| h.as_deref() == Some(t));
+    let lifted: Vec<Vec<u16>> = whole.iter().filter(|w| !in_head(&head, w)).cloned().collect();
+    let mut lifted = lifted.into_iter();
+    for at in WHOLE_PLACES {
+        if head[at].is_none() {
+            if let Some(w) = lifted.next() {
+                head[at] = Some(w);
+            }
+        }
+    }
+    let rest: Vec<Vec<u16>> = texts.iter().filter(|t| !in_head(&head, t)).cloned().collect();
+    let mut rest = rest.into_iter();
+    for h in head.iter_mut() {
+        if h.is_none() {
+            *h = rest.next();
+        }
+    }
+    head.into_iter().flatten().chain(rest).collect()
+}
+
+// `recentTail`: the last RECENT units of [text], not starting inside a pair
+fn recent_tail(text: &[u16]) -> &[u16] {
+    if text.len() <= RECENT {
+        return text;
+    }
+    let from = text.len() - RECENT;
+    &text[if (0xDC00..0xE000).contains(&text[from]) { from + 1 } else { from }..]
+}
+
+const _: () = assert!(MAX_LENGTH == 4);

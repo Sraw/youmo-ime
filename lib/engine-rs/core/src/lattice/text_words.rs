@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+use super::WordScorer;
+use crate::data::{NO_WORD, NgramModel, Trigrams, WordIndex, java_max};
+
+/// The longest word looked for (`TextWords.MAX_WORD`): the model's are shorter, but for a few names.
+pub const MAX_WORD: usize = 8;
+const WINDOW: usize = 3 * MAX_WORD;
+// logProb's states at an offset: a word ending there per length, or the word before
+const STATES: usize = MAX_WORD + 1;
+
+/// `TextWords`' default scorer, `{ prev2, prev, word -> model.score(prev2, prev, word) }`: the model unclamped,
+/// its context packed and looked up at each word.
+#[derive(Clone, Copy)]
+pub struct ModelScores<'m, 'a>(pub &'m NgramModel<'a>);
+
+impl WordScorer for ModelScores<'_, '_> {
+    fn score_after(&self, context: i64, _trigrams: Trigrams, word: i32) -> f32 {
+        let m = self.0;
+        let c = m.context((context >> 32) as i32, context as i32);
+        m.score_after(c, m.trigrams(c), word)
+    }
+}
+
+/// `TextWords.Scratch`: [`TextWords::log_prob_in`]'s working arrays, kept by a caller scoring many texts.
+#[derive(Default)]
+pub struct TextWordsScratch {
+    score: Vec<f32>,
+    last: Vec<i32>,
+    before: Vec<i32>,
+}
+
+/// Words of text by the model (`lattice/TextWords.kt`), for text the engine did not decode (tables, 笔画):
+/// [log_prob](Self::log_prob) weighs a text split to be likeliest after the words before it,
+/// [last_two](Self::last_two) reads those words off the text before.
+pub struct TextWords<'d, 'a, S: WordScorer> {
+    model: &'d NgramModel<'a>,
+    index: &'d WordIndex<'d, 'a>,
+    scorer: S,
+}
+
+impl<'d, 'a, S: WordScorer> TextWords<'d, 'a, S> {
+    pub fn new(model: &'d NgramModel<'a>, index: &'d WordIndex<'d, 'a>, scorer: S) -> Self {
+        TextWords { model, index, scorer }
+    }
+
+    /// `id`: [`NO_WORD`] for none.
+    pub fn id(&self, text: &[u16]) -> i32 {
+        self.index.find(text)
+    }
+
+    /// `lastTwo`: the last two words [text] ends with, last last; fewer if it has fewer; none if it ends with a
+    /// char no model word covers. [`NO_WORD`] for a non-word first.
+    pub fn last_two(&self, text: &[u16]) -> Vec<i32> {
+        let from = text.len().saturating_sub(WINDOW);
+        let n = text.len() - from;
+        if n == 0 {
+            return Vec::new();
+        }
+        let (word, start) = self.split(&text[from..], MAX_WORD);
+        let last = word[n];
+        if last == NO_WORD {
+            return Vec::new();
+        }
+        let begin = start[n];
+        if begin == 0 { vec![last] } else { vec![word[begin], last] }
+    }
+
+    /// `logProb(text, prev2, prev)`: log10 P of [text] after [prev2] and [prev], split to be likeliest; an
+    /// uncovered char is `<unk>`.
+    pub fn log_prob(&self, text: &[u16], prev2: i32, prev: i32) -> f32 {
+        self.log_prob_in(text, prev2, prev, &mut TextWordsScratch::default())
+    }
+
+    /// [log_prob](Self::log_prob) in [scratch]'s arrays.
+    pub fn log_prob_in(&self, text: &[u16], prev2: i32, prev: i32, scratch: &mut TextWordsScratch) -> f32 {
+        let n = text.len();
+        if n == 0 {
+            return 0.0;
+        }
+        let size = (n + 1) * STATES;
+        if scratch.score.len() < size {
+            scratch.score = vec![0.0; size];
+            scratch.last = vec![0; size];
+            scratch.before = vec![0; size];
+        }
+        let TextWordsScratch { score, last, before } = scratch;
+        score[..size].fill(f32::NEG_INFINITY);
+        score[0] = 0.0;
+        last[0] = prev;
+        before[0] = prev2;
+        let mut ids = [NO_WORD; MAX_WORD + 1];
+        for begin in 0..n {
+            let longest = MAX_WORD.min(n - begin);
+            for length in 1..=longest {
+                ids[length] = self.index.find(&text[begin..begin + length]);
+            }
+            for s in begin * STATES..(begin + 1) * STATES {
+                if score[s] == f32::NEG_INFINITY {
+                    continue;
+                }
+                let context = self.scorer.context(before[s], last[s]);
+                let trigrams = self.scorer.trigrams(context);
+                for (length, &id) in ids.iter().enumerate().take(longest + 1).skip(1) {
+                    if id == NO_WORD && length > 1 {
+                        continue;
+                    }
+                    let to = (begin + length) * STATES + length;
+                    let next = score[s] + self.scorer.score_after(context, trigrams, id);
+                    if next > score[to] {
+                        score[to] = next;
+                        last[to] = id;
+                        before[to] = last[s];
+                    }
+                }
+            }
+        }
+        score[n * STATES..size].iter().fold(f32::NEG_INFINITY, |best, &s| java_max(best, s))
+    }
+
+    /// `logProb(text, before)`.
+    pub fn log_prob_after(&self, text: &[u16], before: &[u16]) -> f32 {
+        let (prev2, prev) = previous(&self.last_two(before));
+        self.log_prob(text, prev2, prev)
+    }
+
+    // the likeliest split: the word ending at each offset and its start
+    fn split(&self, text: &[u16], longest: usize) -> (Vec<i32>, Vec<usize>) {
+        let n = text.len();
+        let mut best = vec![f32::NEG_INFINITY; n + 1];
+        let mut word = vec![NO_WORD; n + 1];
+        let mut start = vec![0usize; n + 1];
+        best[0] = 0.0;
+        let unknown = self.model.score1(NO_WORD);
+        for end in 1..=n {
+            for length in 1..=longest.min(end) {
+                let begin = end - length;
+                let id = self.index.find(&text[begin..end]);
+                let score = if id != NO_WORD {
+                    self.model.score1(id)
+                } else if length == 1 {
+                    unknown
+                } else {
+                    continue;
+                };
+                if best[begin] + score > best[end] {
+                    best[end] = best[begin] + score;
+                    word[end] = id;
+                    start[end] = begin;
+                }
+            }
+        }
+        (word, start)
+    }
+}
+
+/// `TextWords.previous`: the last two of [words] as the decoder takes them, second-last first: [`NO_WORD`] for
+/// each missing, and before a non-word last.
+pub fn previous(words: &[i32]) -> (i32, i32) {
+    let n = words.len();
+    let prev = if n >= 1 { words[n - 1] } else { NO_WORD };
+    let prev2 = if n >= 2 && prev != NO_WORD { words[n - 2] } else { NO_WORD };
+    (prev2, prev)
+}

@@ -131,16 +131,17 @@ pub struct LearnState {
     pub next_seq: i64,
     pub restored_minute: i32,
     stat_map: HashMap<StatKey, Stat>,
-    stats_by_code: HashMap<Code, HashSet<StatKey>>,
-    stats_by_word: HashMap<(Text, Text), HashSet<StatKey>>,
-    spelled_by_first: HashMap<(Text, u16), HashSet<StatKey>>,
+    // in insertion order, as Kotlin's LinkedHashMaps: their order reaches what sessions inject
+    stats_by_code: HashMap<Code, LinkedMap<StatKey, ()>>,
+    stats_by_word: HashMap<(Text, Text), LinkedMap<StatKey, ()>>,
+    spelled_by_first: HashMap<(Text, u16), LinkedMap<StatKey, ()>>,
     pub word_uses: HashMap<Text, HashMap<Text, DayCounts>>,
-    pub firsts: HashMap<FirstKey, First>,
+    pub firsts: LinkedMap<FirstKey, First>,
     pub pending: HashMap<Text, Pending>,
     pub mine: HashMap<Text, Mine>,
     pub pairs: HashMap<PairKey, Counted>,
     pub phrases: HashMap<Text, Counted>,
-    pub pins: HashMap<Code, Words>,
+    pub pins: LinkedMap<Code, Words>,
     pub bars: HashMap<Take, Counted>,
     pub en_words: HashMap<Text, EnWord>,
     pub en_pairs: HashMap<(Text, Text), Counted>,
@@ -184,12 +185,12 @@ impl LearnState {
             stats_by_word: HashMap::new(),
             spelled_by_first: HashMap::new(),
             word_uses: HashMap::new(),
-            firsts: HashMap::new(),
+            firsts: LinkedMap::new(),
             pending: HashMap::new(),
             mine: HashMap::new(),
             pairs: HashMap::new(),
             phrases: HashMap::new(),
-            pins: HashMap::new(),
+            pins: LinkedMap::new(),
             bars: HashMap::new(),
             en_words: HashMap::new(),
             en_pairs: HashMap::new(),
@@ -227,8 +228,8 @@ impl LearnState {
         self.indexed(self.spelled_by_first.get(&(keyboard.to_vec(), first)))
     }
 
-    fn indexed(&self, keys: Option<&HashSet<StatKey>>) -> Vec<(&StatKey, &Stat)> {
-        keys.map(|ks| ks.iter().map(|k| self.stat_map.get_key_value(k).unwrap()).collect()).unwrap_or_default()
+    fn indexed(&self, keys: Option<&LinkedMap<StatKey, ()>>) -> Vec<(&StatKey, &Stat)> {
+        keys.map(|ks| ks.keys().map(|k| self.stat_map.get_key_value(k).unwrap()).collect()).unwrap_or_default()
     }
 
     /// Makes [was]'s imported words this state's, keeping their places.
@@ -626,10 +627,10 @@ impl LearnState {
 
     fn put_stat(&mut self, key: StatKey, stat: Stat) {
         self.stat_map.insert(key.clone(), stat);
-        self.stats_by_code.entry(key.code.clone()).or_default().insert(key.clone());
+        self.stats_by_code.entry(key.code.clone()).or_default().insert(key.clone(), ());
         let Some(spelled) = spelled_key(&key) else { return };
-        self.stats_by_word.entry((key.text.clone(), key.reading.clone())).or_default().insert(key.clone());
-        self.spelled_by_first.entry(spelled).or_default().insert(key);
+        self.stats_by_word.entry((key.text.clone(), key.reading.clone())).or_default().insert(key.clone(), ());
+        self.spelled_by_first.entry(spelled).or_default().insert(key, ());
     }
 
     fn remove_stat(&mut self, key: &StatKey) {
@@ -786,7 +787,7 @@ impl LearnState {
                 self.firsts.remove(&key);
                 continue;
             }
-            let f = &self.firsts[&key];
+            let f = self.firsts.get(&key).unwrap();
             let first = f.first.clone().filter(|w| w.text != text);
             let set: Vec<Words> = f.set.iter().filter(|w| w.text != text).cloned().collect();
             if first != f.first || set.len() != f.set.len() {
@@ -869,7 +870,7 @@ impl LearnState {
         self.remove_stats_if(|k, _| &k.code == code && k.text == text);
         let keys: Vec<FirstKey> = self.firsts.keys().filter(|k| &k.code == code).cloned().collect();
         for key in keys {
-            let f = &self.firsts[&key];
+            let f = self.firsts.get(&key).unwrap();
             let first = f.first.clone().filter(|w| w.text != text);
             let set: Vec<Words> = f.set.iter().filter(|w| w.text != text).cloned().collect();
             if first != f.first || set.len() != f.set.len() {
@@ -943,7 +944,7 @@ impl LearnState {
                 first_seq: s.first_seq,
             });
         }
-        for (k, f) in sorted(&self.firsts) {
+        for (k, f) in sorted(self.firsts.iter()) {
             out.push(FirstRow { code: k.code.clone(), prev: k.prev.clone(), value: f.clone() });
         }
         for (t, p) in sorted(&self.pending) {
@@ -964,7 +965,7 @@ impl LearnState {
         for (t, c) in sorted(&self.phrases) {
             out.push(PhraseRow { text: t.clone(), count: c.count, last_day: c.last_day });
         }
-        for (code, w) in sorted(&self.pins) {
+        for (code, w) in sorted(self.pins.iter()) {
             out.push(PinRow { code: code.clone(), text: w.text.clone(), reading: w.reading.clone() });
         }
         for (t, c) in sorted(&self.bars) {
@@ -1006,13 +1007,13 @@ impl LearnState {
     }
 }
 
-fn sorted<K: Ord, V>(m: &HashMap<K, V>) -> Vec<(&K, &V)> {
-    let mut v: Vec<_> = m.iter().collect();
+fn sorted<'m, K: Ord + 'm, V: 'm>(m: impl IntoIterator<Item = (&'m K, &'m V)>) -> Vec<(&'m K, &'m V)> {
+    let mut v: Vec<_> = m.into_iter().collect();
     v.sort_by(|a, b| a.0.cmp(b.0));
     v
 }
 
-fn drop_from<K: std::hash::Hash + Eq>(index: &mut HashMap<K, HashSet<StatKey>>, at: &K, key: &StatKey) {
+fn drop_from<K: std::hash::Hash + Eq>(index: &mut HashMap<K, LinkedMap<StatKey, ()>>, at: &K, key: &StatKey) {
     let Some(of) = index.get_mut(at) else { return };
     of.remove(key);
     if of.is_empty() {

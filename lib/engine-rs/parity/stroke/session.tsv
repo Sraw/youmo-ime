@@ -1,0 +1,5355 @@
+@before -
+@keys letters
+@mainland on
+@limit 12
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hs
+C	0	嘾
+C	1	嚣
+C	2	值
+C	3	塺
+C	4	卶
+C	5	咍
+C	6	垉
+C	7	娠
+C	8	嬏
+C	9	圍
+C	10	嚃
+C	11	冷
+N	300
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+C	3	劗
+C	4	伾
+C	5	助
+C	6	垰
+C	7	嗱
+C	8	奧
+C	9	僎
+C	10	倖
+C	11	儍
+N	300
+#hzp
+C	0	劗
+C	1	匧
+C	2	呚
+C	3	娂
+C	4	嫌
+C	5	偸
+C	6	啊
+C	7	囅
+C	8	反
+C	9	仺
+C	10	励
+C	11	嫘
+N	127
+#hzpz
+C	0	偸
+C	1	媴
+C	2	噇
+C	3	囅
+C	4	励
+C	5	尖
+C	6	刨
+C	7	噔
+C	8	侂
+C	9	嶐
+C	10	儒
+C	11	侢
+N	17
+#hzpzz
+C	0	囅
+C	1	励
+C	2	儈
+N	3
+#hzpzzp
+C	0	囅
+N	1
+#hzpzzpn
+C	0	囅
+N	1
+#hzpzzpnn
+C	0	囅
+N	1
+#hzpzzpnnn
+C	0	囅
+N	1
+#hzpzzpnnnz
+C	0	囅
+N	1
+#hzpzzpnnnzs
+C	0	囅
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hn
+C	0	寧
+C	1	伮
+C	2	嗭
+C	3	孝
+C	4	堸
+C	5	坟
+C	6	屵
+C	7	墳
+C	8	垪
+C	9	帩
+C	10	傅
+C	11	岾
+N	300
+#hnn
+C	0	坙
+C	1	呑
+C	2	僿
+C	3	嫻
+C	4	妠
+C	5	嵔
+C	6	仗
+C	7	姰
+C	8	勭
+C	9	嫦
+C	10	剦
+C	11	剿
+N	116
+#hnnh
+C	0	勭
+C	1	剦
+C	2	嚺
+C	3	嗷
+C	4	夂
+C	5	媌
+C	6	噎
+C	7	嬙
+C	8	儞
+C	9	岠
+C	10	儻
+C	11	吝
+N	19
+#hnnhp
+C	0	嗷
+C	1	垚
+C	2	嬙
+C	3	儞
+C	4	噎
+C	5	儻
+C	6	喘
+C	7	媸
+N	8
+#hnnhpp
+C	0	嬙
+C	1	噎
+N	2
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hp
+C	0	尣
+C	1	妎
+C	2	婋
+C	3	堶
+C	4	夷
+C	5	崿
+C	6	墭
+C	7	娘
+C	8	偼
+C	9	噹
+C	10	义
+C	11	凡
+N	300
+#hps
+C	0	墭
+C	1	僵
+C	2	埄
+C	3	喴
+C	4	就
+C	5	偎
+C	6	峬
+C	7	增
+C	8	凹
+C	9	丅
+C	10	卸
+C	11	壸
+N	107
+#hpsn
+C	0	俤
+C	1	呋
+C	2	噉
+C	3	崝
+C	4	儩
+C	5	乚
+C	6	崶
+C	7	岦
+C	8	侐
+C	9	勦
+C	10	堕
+C	11	婙
+N	15
+#hpsnp
+C	0	儩
+C	1	乚
+C	2	崶
+C	3	侐
+C	4	堕
+C	5	厎
+N	6
+#hpsnps
+C	0	堕
+N	1
+#hpsnpsp
+C	0	堕
+N	1
+#hpsnpsph
+C	0	堕
+N	1
+#hpsnpsphh
+C	0	堕
+N	1
+#hpsnpsphhz
+C	0	堕
+N	1
+#hpsnpsphhzn
+C	0	堕
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+C	3	劗
+C	4	伾
+C	5	助
+C	6	垰
+C	7	嗱
+C	8	奧
+C	9	僎
+C	10	倖
+C	11	儍
+N	300
+#hzs
+C	0	伾
+C	1	呌
+C	2	僧
+C	3	奧
+C	4	哺
+C	5	屆
+C	6	勝
+C	7	兣
+C	8	圜
+C	9	呺
+C	10	娕
+C	11	卖
+N	118
+#hzsz
+C	0	哺
+C	1	圜
+C	2	堎
+C	3	咲
+C	4	兓
+C	5	哨
+C	6	兲
+C	7	实
+C	8	佈
+C	9	厭
+C	10	勑
+C	11	几
+N	20
+#hzszz
+C	0	堎
+C	1	兓
+C	2	实
+C	3	啸
+C	4	嗓
+N	5
+#hzszzn
+C	0	兓
+N	1
+#hzszznh
+C	0	兓
+N	1
+#hzszznhz
+C	0	兓
+N	1
+#hzszznhzp
+C	0	兓
+N	1
+#hzszznhzpz
+C	0	兓
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+C	3	劗
+C	4	伾
+C	5	助
+C	6	垰
+C	7	嗱
+C	8	奧
+C	9	僎
+C	10	倖
+C	11	儍
+N	300
+#hzn
+C	0	嗱
+C	1	剓
+C	2	屭
+C	3	倖
+C	4	塝
+C	5	墈
+C	6	丝
+C	7	倥
+C	8	厏
+C	9	勭
+C	10	卄
+C	11	咻
+N	123
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+C	3	俰
+C	4	墲
+C	5	倡
+C	6	啷
+C	7	内
+C	8	嘊
+C	9	幄
+C	10	奘
+C	11	帯
+N	300
+#hhn
+C	0	圉
+C	1	勡
+C	2	嶾
+C	3	冚
+C	4	僮
+C	5	帍
+C	6	奈
+C	7	墐
+C	8	吻
+C	9	埥
+C	10	坚
+C	11	允
+N	121
+#hhnp
+C	0	埥
+C	1	冭
+C	2	奒
+C	3	帝
+C	4	壐
+C	5	媋
+C	6	帖
+C	7	八
+C	8	寓
+C	9	媜
+C	10	垴
+C	11	嫕
+N	22
+#hhnpn
+C	0	埥
+C	1	帝
+C	2	囆
+N	3
+#hhnpnh
+C	0	帝
+N	1
+#hhnpnhz
+C	0	帝
+N	1
+#hhnpnhzp
+C	0	帝
+N	1
+#hhnpnhzpp
+C	0	帝
+N	1
+#hhnpnhzppz
+C	0	帝
+N	1
+#hhnpnhzppzp
+C	0	帝
+N	1
+#hhnpnhzppzps
+C	0	帝
+N	1
+#hhnpnhzppzpsh
+C	0	帝
+N	1
+#n
+C	0	奆
+C	1	寚
+C	2	嵯
+C	3	凛
+C	4	娷
+C	5	国
+C	6	夕
+C	7	尡
+C	8	嚍
+C	9	圊
+C	10	僻
+C	11	唡
+N	263
+#nh
+C	0	嚍
+C	1	岏
+C	2	巐
+C	3	伬
+C	4	偗
+C	5	仔
+C	6	呠
+C	7	偌
+C	8	大
+C	9	娶
+C	10	娴
+C	11	兊
+N	50
+#nhh
+C	0	仔
+C	1	儑
+C	2	孱
+C	3	姱
+C	4	乯
+C	5	嵑
+C	6	卬
+C	7	山
+C	8	呆
+C	9	呃
+N	10
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+C	3	俰
+C	4	墲
+C	5	倡
+C	6	啷
+C	7	内
+C	8	嘊
+C	9	幄
+C	10	奘
+C	11	帯
+N	300
+#hhn
+C	0	圉
+C	1	勡
+C	2	嶾
+C	3	冚
+C	4	僮
+C	5	帍
+C	6	奈
+C	7	墐
+C	8	吻
+C	9	埥
+C	10	坚
+C	11	允
+N	121
+#hhnn
+C	0	冚
+C	1	儧
+C	2	允
+C	3	変
+C	4	姡
+C	5	伵
+C	6	判
+C	7	倛
+C	8	幙
+C	9	嶩
+C	10	嘼
+C	11	倭
+N	23
+#hhnns
+C	0	倛
+C	1	唾
+C	2	帨
+C	3	崙
+C	4	叽
+N	5
+#hhnnsn
+N	0
+#hhnnsnz
+N	0
+#hhnnsnzs
+N	0
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hn
+C	0	寧
+C	1	伮
+C	2	嗭
+C	3	孝
+C	4	堸
+C	5	坟
+C	6	屵
+C	7	墳
+C	8	垪
+C	9	帩
+C	10	傅
+C	11	岾
+N	300
+#hns
+C	0	堸
+C	1	岪
+C	2	勱
+C	3	帩
+C	4	傅
+C	5	嚎
+C	6	媥
+C	7	卼
+C	8	嚙
+C	9	囵
+C	10	倾
+C	11	厸
+N	151
+#hnsn
+C	0	囵
+C	1	叇
+C	2	埏
+C	3	匭
+C	4	圁
+C	5	哣
+C	6	亙
+C	7	妈
+C	8	唃
+C	9	嫳
+C	10	垘
+C	11	嶘
+N	33
+#hnsnh
+C	0	嶘
+C	1	妪
+C	2	喏
+C	3	寂
+C	4	光
+C	5	塋
+C	6	嵶
+C	7	吏
+C	8	倶
+N	9
+#hnsnhh
+C	0	嶘
+C	1	光
+C	2	嵶
+C	3	倶
+N	4
+#hnsnhhz
+C	0	嶘
+N	1
+#hnsnhhzz
+C	0	嶘
+N	1
+#hnsnhhzzp
+C	0	嶘
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hp
+C	0	尣
+C	1	妎
+C	2	婋
+C	3	堶
+C	4	夷
+C	5	崿
+C	6	墭
+C	7	娘
+C	8	偼
+C	9	噹
+C	10	义
+C	11	凡
+N	300
+#hph
+C	0	凡
+C	1	巬
+C	2	僇
+C	3	况
+C	4	崆
+C	5	嘂
+C	6	坭
+C	7	傜
+C	8	坠
+C	9	墓
+C	10	囏
+C	11	噏
+N	107
+#hphs
+C	0	坠
+C	1	吶
+C	2	佒
+C	3	噏
+C	4	俿
+C	5	寮
+C	6	口
+C	7	嗑
+C	8	匃
+C	9	傻
+C	10	嗡
+C	11	娙
+N	16
+#hphsh
+C	0	坠
+C	1	寮
+C	2	口
+C	3	娙
+N	4
+#hphshz
+C	0	寮
+N	1
+#hphshzp
+C	0	寮
+N	1
+#hphshzpp
+C	0	寮
+N	1
+#hphshzpps
+C	0	寮
+N	1
+#hphshzppsn
+C	0	寮
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+C	3	劗
+C	4	伾
+C	5	助
+C	6	垰
+C	7	嗱
+C	8	奧
+C	9	僎
+C	10	倖
+C	11	儍
+N	300
+#hzp
+C	0	劗
+C	1	匧
+C	2	呚
+C	3	娂
+C	4	嫌
+C	5	偸
+C	6	啊
+C	7	囅
+C	8	反
+C	9	仺
+C	10	励
+C	11	嫘
+N	127
+#hzph
+C	0	啊
+C	1	嫘
+C	2	咢
+C	3	亱
+C	4	妃
+C	5	仆
+C	6	南
+C	7	唐
+C	8	娆
+C	9	叭
+C	10	啫
+C	11	哇
+N	25
+#hzphh
+C	0	亱
+C	1	圝
+C	2	南
+C	3	叭
+C	4	哇
+C	5	労
+C	6	婗
+N	7
+#h**n*
+C	0	俰
+C	1	助
+C	2	嫻
+C	3	垰
+C	4	圚
+C	5	倡
+C	6	啷
+C	7	内
+C	8	嬏
+C	9	圍
+C	10	僎
+C	11	嘊
+N	300
+#zs**npn
+N	0
+#hnnp*nh*hhpssp
+C	0	巄
+N	1
+#sz*hz*zp*hhs
+C	0	厅
+N	1
+#h*h**
+C	0	垰
+C	1	哭
+C	2	屌
+C	3	墲
+C	4	啷
+C	5	僎
+C	6	屵
+C	7	儍
+C	8	嵤
+C	9	凡
+C	10	况
+C	11	岾
+N	300
+#hhsnnphnhpzn*
+C	0	倉
+N	1
+#hhh*n
+C	0	叢
+C	1	匛
+C	2	垈
+C	3	全
+C	4	乼
+C	5	唻
+C	6	侸
+C	7	席
+C	8	屮
+C	9	姟
+C	10	埱
+C	11	佱
+N	14
+#h*
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	嘾
+C	4	嚣
+C	5	娣
+C	6	孝
+C	7	堸
+C	8	尣
+C	9	堶
+C	10	夷
+C	11	崿
+N	300
+#hn*pppzzhzhzn*
+C	0	僓
+N	1
+#h*z*h*zhsnssh*h
+C	0	壖
+N	1
+#hnhs*hzsp*
+C	0	巻
+N	1
+#h*zpszzsn
+C	0	奃
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+C	3	俰
+C	4	墲
+C	5	倡
+C	6	啷
+C	7	内
+C	8	嘊
+C	9	幄
+C	10	奘
+C	11	帯
+N	300
+#s
+C	0	噙
+C	1	刵
+C	2	乭
+C	3	佯
+C	4	婤
+C	5	傣
+C	6	寞
+C	7	仂
+C	8	卤
+C	9	呐
+C	10	媷
+C	11	嘴
+N	283
+#z
+C	0	埘
+C	1	妜
+C	2	巭
+C	3	呦
+C	4	垡
+C	5	囌
+C	6	囩
+C	7	兇
+C	8	匣
+C	9	峩
+C	10	偛
+C	11	圔
+N	261
+#h*
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	嘾
+C	4	嚣
+C	5	娣
+C	6	孝
+C	7	堸
+C	8	尣
+C	9	堶
+C	10	夷
+C	11	崿
+N	300
+#h**
+C	0	孝
+C	1	塺
+C	2	卶
+C	3	堸
+C	4	尣
+C	5	堶
+C	6	夷
+C	7	崿
+C	8	劗
+C	9	伾
+C	10	坟
+C	11	咍
+N	300
+#h***
+C	0	坟
+C	1	咍
+C	2	力
+C	3	俰
+C	4	墭
+C	5	助
+C	6	垰
+C	7	墲
+C	8	圚
+C	9	倡
+C	10	垉
+C	11	娠
+N	300
+#h****
+C	0	俰
+C	1	墭
+C	2	助
+C	3	垰
+C	4	墲
+C	5	圚
+C	6	倡
+C	7	垉
+C	8	娠
+C	9	嗱
+C	10	奧
+C	11	啷
+N	300
+#hz*
+C	0	劗
+C	1	伾
+C	2	冟
+C	3	助
+C	4	垰
+C	5	嗱
+C	6	奧
+C	7	僎
+C	8	倖
+C	9	儍
+C	10	哺
+C	11	嵤
+N	300
+@before -
+@keys screen
+@mainland on
+@limit 3
+#z
+C	0	埘
+C	1	妜
+C	2	巭
+N	261
+#zz
+C	0	囩
+C	1	儱
+C	2	吇
+N	50
+#zzn
+C	0	囩
+C	1	嗚
+C	2	厹
+N	10
+#zzns
+C	0	士
+N	1
+#zznss
+C	0	士
+N	1
+#zznssp
+C	0	士
+N	1
+#zznsspn
+C	0	士
+N	1
+#zznsspnz
+C	0	士
+N	1
+#zznsspnzn
+C	0	士
+N	1
+#zznsspnzns
+C	0	士
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+N	300
+#hn
+C	0	寧
+C	1	伮
+C	2	嗭
+N	300
+#hns
+C	0	堸
+C	1	岪
+C	2	勱
+N	151
+#hnsh
+C	0	嚎
+C	1	伿
+C	2	刎
+N	30
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+N	300
+#hp
+C	0	尣
+C	1	妎
+C	2	婋
+N	300
+#hpn
+C	0	尣
+C	1	哓
+C	2	嬃
+N	103
+#hpnh
+C	0	宏
+C	1	夨
+C	2	墤
+N	20
+#hpnhp
+C	0	屁
+C	1	偔
+C	2	墊
+N	4
+#hpnhpn
+C	0	墊
+C	1	囪
+N	2
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+N	300
+#hp
+C	0	尣
+C	1	妎
+C	2	婋
+N	300
+#hpz
+C	0	夷
+C	1	崿
+C	2	僵
+N	128
+#hpzp
+C	0	噹
+C	1	宭
+C	2	侓
+N	29
+#hpzpz
+C	0	前
+C	1	元
+C	2	倇
+N	4
+#hpzpzh
+C	0	元
+C	1	寁
+N	2
+#hpzpzhz
+C	0	元
+N	1
+#hpzpzhzp
+C	0	元
+N	1
+#hpzpzhzph
+C	0	元
+N	1
+#hpzpzhzphz
+C	0	元
+N	1
+#hpzpzhzphzh
+C	0	元
+N	1
+#hpzpzhzphzhp
+C	0	元
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+N	300
+#hp
+C	0	尣
+C	1	妎
+C	2	婋
+N	300
+#hpz
+C	0	夷
+C	1	崿
+C	2	僵
+N	128
+#hpzh
+C	0	哻
+C	1	墣
+C	2	嗋
+N	20
+#hpzhp
+C	0	媖
+C	1	嶎
+C	2	傸
+N	6
+#hpzhpn
+C	0	媖
+C	1	啾
+N	2
+#hpzhpnh
+C	0	啾
+N	1
+#hpzhpnhh
+C	0	啾
+N	1
+#hpzhpnhhn
+C	0	啾
+N	1
+#hpzhpnhhnz
+C	0	啾
+N	1
+#hpzhpnhhnzn
+C	0	啾
+N	1
+#hpzhpnhhnznh
+C	0	啾
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+N	300
+#hzn
+C	0	嗱
+C	1	剓
+C	2	屭
+N	123
+#hznn
+C	0	墈
+C	1	倊
+C	2	專
+N	21
+#hznns
+C	0	叵
+C	1	冨
+C	2	供
+N	7
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+N	300
+#hhh
+C	0	墲
+C	1	尗
+C	2	刏
+N	114
+#hhhp
+C	0	少
+C	1	倕
+C	2	噿
+N	21
+#hhhpz
+C	0	少
+C	1	厁
+C	2	妙
+N	4
+#hhhpzn
+C	0	少
+C	1	嚲
+N	2
+#hhhpznn
+C	0	少
+N	1
+#hhhpznnz
+C	0	少
+N	1
+#hhhpznnzh
+C	0	少
+N	1
+#hhhpznnzhs
+C	0	少
+N	1
+#hhhpznnzhss
+C	0	少
+N	1
+#hhhpznnzhssz
+C	0	少
+N	1
+#hhhpznnzhsszn
+C	0	少
+N	1
+#hhhpznnzhssznn
+C	0	少
+N	1
+#hhhpznnzhssznns
+C	0	少
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+N	300
+#hp
+C	0	尣
+C	1	妎
+C	2	婋
+N	300
+#hpz
+C	0	夷
+C	1	崿
+C	2	僵
+N	128
+#hpzp
+C	0	噹
+C	1	宭
+C	2	侓
+N	29
+#hpzph
+C	0	噹
+C	1	媻
+C	2	厞
+N	4
+#hpzphp
+C	0	媻
+C	1	厞
+C	2	嘟
+N	3
+#hpzphpn
+C	0	嘟
+N	1
+#s
+C	0	噙
+C	1	刵
+C	2	乭
+N	283
+#ss
+C	0	呐
+C	1	媷
+C	2	包
+N	56
+#ssp
+C	0	呐
+C	1	塀
+C	2	冼
+N	10
+#sspz
+C	0	呍
+C	1	倀
+C	2	夐
+N	3
+#sspzh
+C	0	呍
+C	1	倀
+N	2
+#sspzhs
+C	0	呍
+C	1	倀
+N	2
+#sspzhsz
+C	0	倀
+N	1
+#sspzhszz
+C	0	倀
+N	1
+#sspzhszzs
+C	0	倀
+N	1
+#sspzhszzsn
+C	0	倀
+N	1
+#sspzhszzsnn
+C	0	倀
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+N	300
+#hp
+C	0	尣
+C	1	妎
+C	2	婋
+N	300
+#hpp
+C	0	堶
+C	1	偺
+C	2	叉
+N	129
+#hpps
+C	0	坄
+C	1	嘻
+C	2	妏
+N	16
+#hppsh
+C	0	侶
+C	1	厚
+C	2	儎
+N	6
+#hppshn
+C	0	卂
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+N	300
+#hs
+C	0	嘾
+C	1	嚣
+C	2	值
+N	300
+#hsh
+C	0	塺
+C	1	妉
+C	2	咼
+N	128
+#hshz
+C	0	嫒
+C	1	伶
+C	2	壨
+N	21
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+N	300
+#phsnhhp*s**
+C	0	夅
+N	1
+#hhss*spsn*s**
+C	0	嗙
+N	1
+#hph**hssp*z
+C	0	娙
+N	1
+#zzzss*n*pps*z*
+N	0
+#hpphhsnhh*s*zn
+C	0	勐
+N	1
+#hz*n***z*
+C	0	克
+C	1	夗
+C	2	岴
+N	14
+#h**
+C	0	孝
+C	1	塺
+C	2	卶
+N	300
+#hnh*sn
+C	0	凱
+C	1	厠
+C	2	宾
+N	3
+#h**zs
+C	0	営
+C	1	墹
+C	2	対
+N	88
+#h**h
+C	0	墭
+C	1	墁
+C	2	墐
+N	300
+#hznhsz*sph*zz
+N	0
+#hsn***
+C	0	嬏
+C	1	巉
+C	2	峉
+N	94
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+N	300
+#s
+C	0	噙
+C	1	刵
+C	2	乭
+N	283
+#z
+C	0	埘
+C	1	妜
+C	2	巭
+N	261
+#h*
+C	0	唲
+C	1	坒
+C	2	寧
+N	300
+#h**
+C	0	孝
+C	1	塺
+C	2	卶
+N	300
+#h***
+C	0	坟
+C	1	咍
+C	2	力
+N	300
+#h****
+C	0	俰
+C	1	墭
+C	2	助
+N	300
+#hz*
+C	0	劗
+C	1	伾
+C	2	冟
+N	300
+@before 倃
+@keys letters
+@mainland on
+@limit 12
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+C	3	劗
+C	4	伾
+C	5	助
+C	6	垰
+C	7	嗱
+C	8	奧
+C	9	僎
+C	10	倖
+C	11	儍
+N	300
+#hzs
+C	0	伾
+C	1	呌
+C	2	僧
+C	3	奧
+C	4	哺
+C	5	屆
+C	6	勝
+C	7	兣
+C	8	圜
+C	9	呺
+C	10	娕
+C	11	卖
+N	118
+#hzsh
+C	0	奧
+C	1	乏
+C	2	勝
+C	3	叭
+C	4	倄
+C	5	巵
+C	6	妞
+C	7	娡
+C	8	佊
+C	9	体
+C	10	喩
+C	11	塹
+N	17
+#hzshn
+C	0	乏
+C	1	妞
+C	2	娡
+C	3	孴
+N	4
+#hzshnn
+C	0	乏
+C	1	妞
+C	2	孴
+N	3
+#hzshnns
+C	0	妞
+N	1
+#hzshnnss
+C	0	妞
+N	1
+#hzshnnssp
+C	0	妞
+N	1
+#hzshnnssph
+C	0	妞
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hs
+C	0	嘾
+C	1	嚣
+C	2	值
+C	3	塺
+C	4	卶
+C	5	咍
+C	6	垉
+C	7	娠
+C	8	嬏
+C	9	圍
+C	10	嚃
+C	11	冷
+N	300
+#z
+C	0	埘
+C	1	妜
+C	2	巭
+C	3	呦
+C	4	垡
+C	5	囌
+C	6	囩
+C	7	兇
+C	8	匣
+C	9	峩
+C	10	偛
+C	11	圔
+N	261
+#zz
+C	0	囩
+C	1	儱
+C	2	吇
+C	3	劖
+C	4	垦
+C	5	嗃
+C	6	堄
+C	7	厹
+C	8	嚬
+C	9	倖
+C	10	圔
+C	11	境
+N	50
+#zzs
+C	0	垦
+C	1	嵃
+C	2	伲
+C	3	偢
+C	4	帷
+C	5	俹
+C	6	割
+C	7	傯
+N	8
+#zzsn
+C	0	垦
+C	1	傯
+N	2
+#zzsnp
+N	0
+#n
+C	0	奆
+C	1	寚
+C	2	嵯
+C	3	凛
+C	4	娷
+C	5	国
+C	6	夕
+C	7	尡
+C	8	嚍
+C	9	圊
+C	10	僻
+C	11	唡
+N	263
+#nn
+C	0	僻
+C	1	佢
+C	2	刟
+C	3	嘃
+C	4	岊
+C	5	坼
+C	6	堸
+C	7	刁
+C	8	套
+C	9	佦
+C	10	哬
+C	11	妺
+N	51
+#nnp
+C	0	坼
+C	1	刁
+C	2	佦
+C	3	妺
+C	4	云
+C	5	媮
+C	6	叴
+C	7	六
+C	8	寰
+C	9	及
+C	10	岭
+N	11
+#nnph
+C	0	刁
+C	1	云
+C	2	及
+N	3
+#nnphn
+C	0	及
+N	1
+#nnphnn
+C	0	及
+N	1
+#nnphnnz
+C	0	及
+N	1
+#nnphnnzh
+C	0	及
+N	1
+#nnphnnzhp
+C	0	及
+N	1
+#nnphnnzhpz
+C	0	及
+N	1
+#nnphnnzhpzz
+C	0	及
+N	1
+#nnphnnzhpzzh
+C	0	及
+N	1
+#nnphnnzhpzzhh
+C	0	及
+N	1
+#nnphnnzhpzzhhn
+C	0	及
+N	1
+#nnphnnzhpzzhhnh
+C	0	及
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+C	3	俰
+C	4	墲
+C	5	倡
+C	6	啷
+C	7	内
+C	8	嘊
+C	9	幄
+C	10	奘
+C	11	帯
+N	300
+#hhp
+C	0	倡
+C	1	呉
+C	2	則
+C	3	幄
+C	4	奘
+C	5	仢
+C	6	孬
+C	7	壷
+C	8	帠
+C	9	乴
+C	10	岥
+C	11	亂
+N	143
+#hhph
+C	0	幄
+C	1	團
+C	2	壷
+C	3	乴
+C	4	岥
+C	5	刓
+C	6	屡
+C	7	孬
+C	8	届
+C	9	兤
+C	10	岗
+C	11	圱
+N	29
+#hhphn
+C	0	岥
+C	1	刓
+C	2	圱
+C	3	儋
+N	4
+#hhphnz
+C	0	刓
+N	1
+#hhphnzz
+C	0	刓
+N	1
+#hhphnzzp
+C	0	刓
+N	1
+#hhphnzzpp
+C	0	刓
+N	1
+#hhphnzzppn
+C	0	刓
+N	1
+#hhphnzzppnn
+C	0	刓
+N	1
+#hhphnzzppnnh
+C	0	刓
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+C	3	劗
+C	4	伾
+C	5	助
+C	6	垰
+C	7	嗱
+C	8	奧
+C	9	僎
+C	10	倖
+C	11	儍
+N	300
+#hzp
+C	0	劗
+C	1	匧
+C	2	呚
+C	3	娂
+C	4	嫌
+C	5	偸
+C	6	啊
+C	7	囅
+C	8	反
+C	9	仺
+C	10	励
+C	11	嫘
+N	127
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+C	3	劗
+C	4	伾
+C	5	助
+C	6	垰
+C	7	嗱
+C	8	奧
+C	9	僎
+C	10	倖
+C	11	儍
+N	300
+#hzs
+C	0	伾
+C	1	呌
+C	2	僧
+C	3	奧
+C	4	哺
+C	5	屆
+C	6	勝
+C	7	兣
+C	8	圜
+C	9	呺
+C	10	娕
+C	11	卖
+N	118
+#hzsp
+C	0	凃
+C	1	僶
+C	2	帉
+C	3	宮
+C	4	呏
+C	5	咝
+C	6	匠
+C	7	岮
+C	8	傋
+C	9	厛
+C	10	婿
+C	11	佂
+N	19
+#hzsph
+C	0	宮
+C	1	匠
+C	2	婿
+C	3	兗
+N	4
+#hzsphs
+C	0	宮
+N	1
+#hzsphsh
+C	0	宮
+N	1
+#hzsphshp
+C	0	宮
+N	1
+#n
+C	0	奆
+C	1	寚
+C	2	嵯
+C	3	凛
+C	4	娷
+C	5	国
+C	6	夕
+C	7	尡
+C	8	嚍
+C	9	圊
+C	10	僻
+C	11	唡
+N	263
+#nh
+C	0	嚍
+C	1	岏
+C	2	巐
+C	3	伬
+C	4	偗
+C	5	仔
+C	6	呠
+C	7	偌
+C	8	大
+C	9	娶
+C	10	娴
+C	11	兊
+N	50
+#nhh
+C	0	仔
+C	1	儑
+C	2	孱
+C	3	姱
+C	4	乯
+C	5	嵑
+C	6	卬
+C	7	山
+C	8	呆
+C	9	呃
+N	10
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hs
+C	0	嘾
+C	1	嚣
+C	2	值
+C	3	塺
+C	4	卶
+C	5	咍
+C	6	垉
+C	7	娠
+C	8	嬏
+C	9	圍
+C	10	嚃
+C	11	冷
+N	300
+#hsn
+C	0	嬏
+C	1	岤
+C	2	匎
+C	3	囑
+C	4	嫵
+C	5	巉
+C	6	嫱
+C	7	孈
+C	8	崩
+C	9	娍
+C	10	剟
+C	11	屚
+N	135
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+C	3	劗
+C	4	伾
+C	5	助
+C	6	垰
+C	7	嗱
+C	8	奧
+C	9	僎
+C	10	倖
+C	11	儍
+N	300
+#hzp
+C	0	劗
+C	1	匧
+C	2	呚
+C	3	娂
+C	4	嫌
+C	5	偸
+C	6	啊
+C	7	囅
+C	8	反
+C	9	仺
+C	10	励
+C	11	嫘
+N	127
+#hzph
+C	0	啊
+C	1	嫘
+C	2	咢
+C	3	亱
+C	4	妃
+C	5	仆
+C	6	南
+C	7	唐
+C	8	娆
+C	9	叭
+C	10	啫
+C	11	哇
+N	25
+#hzphh
+C	0	亱
+C	1	圝
+C	2	南
+C	3	叭
+C	4	哇
+C	5	労
+C	6	婗
+N	7
+#hzphhz
+C	0	南
+N	1
+#hzphhzh
+C	0	南
+N	1
+#hzphhzhs
+C	0	南
+N	1
+#hzphhzhsh
+C	0	南
+N	1
+#hzphhzhshn
+C	0	南
+N	1
+#hzphhzhshnn
+C	0	南
+N	1
+#hzphhzhshnns
+C	0	南
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hn
+C	0	寧
+C	1	伮
+C	2	嗭
+C	3	孝
+C	4	堸
+C	5	坟
+C	6	屵
+C	7	墳
+C	8	垪
+C	9	帩
+C	10	傅
+C	11	岾
+N	300
+#hnp
+C	0	孝
+C	1	囙
+C	2	孒
+C	3	压
+C	4	僭
+C	5	岀
+C	6	夶
+C	7	孧
+C	8	寵
+C	9	俷
+C	10	嘅
+C	11	嬱
+N	133
+#hnph
+C	0	岀
+C	1	嬠
+C	2	嶻
+C	3	峒
+C	4	嬟
+C	5	奱
+C	6	乙
+C	7	嗄
+C	8	冦
+C	9	凵
+C	10	侙
+C	11	善
+N	24
+#hnphn
+C	0	岀
+C	1	乙
+C	2	冦
+C	3	凵
+C	4	坉
+C	5	巺
+N	6
+#hnphnz
+C	0	乙
+C	1	冦
+C	2	凵
+N	3
+#hnphnzn
+C	0	冦
+N	1
+#hnphnznp
+C	0	冦
+N	1
+#hnphnznpz
+C	0	冦
+N	1
+#hnphnznpzz
+C	0	冦
+N	1
+#hnphnznpzzh
+C	0	冦
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+C	3	劗
+C	4	伾
+C	5	助
+C	6	垰
+C	7	嗱
+C	8	奧
+C	9	僎
+C	10	倖
+C	11	儍
+N	300
+#hzs
+C	0	伾
+C	1	呌
+C	2	僧
+C	3	奧
+C	4	哺
+C	5	屆
+C	6	勝
+C	7	兣
+C	8	圜
+C	9	呺
+C	10	娕
+C	11	卖
+N	118
+#hzsz
+C	0	哺
+C	1	圜
+C	2	堎
+C	3	咲
+C	4	兓
+C	5	哨
+C	6	兲
+C	7	实
+C	8	佈
+C	9	厭
+C	10	勑
+C	11	几
+N	20
+#hzszz
+C	0	堎
+C	1	兓
+C	2	实
+C	3	啸
+C	4	嗓
+N	5
+#hzszzh
+C	0	堎
+C	1	实
+C	2	啸
+N	3
+#hzszzhp
+C	0	啸
+N	1
+#hzszzhpn
+C	0	啸
+N	1
+#hzszzhpnn
+C	0	啸
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hpnn*
+C	0	僘
+C	1	塠
+C	2	品
+C	3	婦
+C	4	寙
+C	5	倸
+C	6	予
+C	7	兠
+C	8	匯
+C	9	岦
+C	10	埨
+C	11	婍
+N	14
+#h**
+C	0	孝
+C	1	塺
+C	2	卶
+C	3	堸
+C	4	尣
+C	5	堶
+C	6	夷
+C	7	崿
+C	8	劗
+C	9	伾
+C	10	坟
+C	11	咍
+N	300
+#hs*nzhnsp**hhsz
+C	0	峔
+N	1
+#hzzhsnspnp*
+C	0	娏
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#h*ppppszh
+C	0	媨
+N	1
+#ppp***
+C	0	勬
+C	1	啹
+C	2	寯
+C	3	劕
+C	4	夞
+C	5	啒
+C	6	兺
+N	7
+#hhp*z*ns
+N	0
+#zn*p**p
+C	0	咎
+N	1
+#hzp**hsznsnsh**
+N	0
+#h*
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	嘾
+C	4	嚣
+C	5	娣
+C	6	孝
+C	7	堸
+C	8	尣
+C	9	堶
+C	10	夷
+C	11	崿
+N	300
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+C	3	俰
+C	4	墲
+C	5	倡
+C	6	啷
+C	7	内
+C	8	嘊
+C	9	幄
+C	10	奘
+C	11	帯
+N	300
+#s
+C	0	噙
+C	1	刵
+C	2	乭
+C	3	佯
+C	4	婤
+C	5	傣
+C	6	寞
+C	7	仂
+C	8	卤
+C	9	呐
+C	10	媷
+C	11	嘴
+N	283
+#z
+C	0	埘
+C	1	妜
+C	2	巭
+C	3	呦
+C	4	垡
+C	5	囌
+C	6	囩
+C	7	兇
+C	8	匣
+C	9	峩
+C	10	偛
+C	11	圔
+N	261
+#h*
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	嘾
+C	4	嚣
+C	5	娣
+C	6	孝
+C	7	堸
+C	8	尣
+C	9	堶
+C	10	夷
+C	11	崿
+N	300
+#h**
+C	0	孝
+C	1	塺
+C	2	卶
+C	3	堸
+C	4	尣
+C	5	堶
+C	6	夷
+C	7	崿
+C	8	劗
+C	9	伾
+C	10	坟
+C	11	咍
+N	300
+#h***
+C	0	坟
+C	1	咍
+C	2	力
+C	3	俰
+C	4	墭
+C	5	助
+C	6	垰
+C	7	墲
+C	8	圚
+C	9	倡
+C	10	垉
+C	11	娠
+N	300
+#h****
+C	0	俰
+C	1	墭
+C	2	助
+C	3	垰
+C	4	墲
+C	5	圚
+C	6	倡
+C	7	垉
+C	8	娠
+C	9	嗱
+C	10	奧
+C	11	啷
+N	300
+#hz*
+C	0	劗
+C	1	伾
+C	2	冟
+C	3	助
+C	4	垰
+C	5	嗱
+C	6	奧
+C	7	僎
+C	8	倖
+C	9	儍
+C	10	哺
+C	11	嵤
+N	300
+@before 報堢
+@keys screen
+@mainland off
+@limit 12
+#h
+C	0	唪
+C	1	堫
+C	2	奆
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	凛
+C	7	冃
+C	8	嘾
+C	9	嚣
+C	10	娣
+C	11	幔
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	幔
+C	4	协
+C	5	俰
+C	6	垰
+C	7	墲
+C	8	圚
+C	9	倡
+C	10	啷
+C	11	内
+N	300
+#hhz
+C	0	俰
+C	1	均
+C	2	崄
+C	3	内
+C	4	嘊
+C	5	嬾
+C	6	味
+C	7	哯
+C	8	埯
+C	9	俗
+C	10	任
+C	11	喖
+N	130
+#hhzh
+C	0	内
+C	1	峈
+C	2	垿
+C	3	厺
+C	4	姅
+C	5	工
+C	6	墎
+C	7	俋
+C	8	埵
+C	9	囶
+C	10	傍
+C	11	可
+N	24
+#hhzhn
+C	0	墎
+C	1	吆
+C	2	俋
+C	3	埵
+C	4	側
+N	5
+#hhzhnn
+C	0	墎
+C	1	側
+N	2
+#hhzhnnp
+C	0	側
+N	1
+#n
+C	0	奆
+C	1	寚
+C	2	嵯
+C	3	凛
+C	4	娷
+C	5	堸
+C	6	呈
+C	7	国
+C	8	夕
+C	9	尡
+C	10	嚍
+C	11	娶
+N	263
+#z
+C	0	埘
+C	1	妜
+C	2	寚
+C	3	呦
+C	4	垡
+C	5	囌
+C	6	嚬
+C	7	倖
+C	8	囩
+C	9	兇
+C	10	匣
+C	11	峩
+N	261
+#zh
+C	0	埘
+C	1	剄
+C	2	咰
+C	3	墥
+C	4	喤
+C	5	儅
+C	6	匙
+C	7	岍
+C	8	匛
+C	9	堤
+C	10	哧
+C	11	匾
+N	58
+#zhs
+C	0	匙
+C	1	匾
+C	2	剜
+C	3	啴
+C	4	存
+C	5	娑
+C	6	咡
+C	7	啵
+C	8	夙
+C	9	姛
+N	10
+#zhsp
+C	0	匙
+C	1	啴
+N	2
+#zhspp
+N	0
+#zhsppp
+N	0
+#zhsppph
+N	0
+#zhsppphn
+N	0
+#zhsppphnh
+N	0
+#zhsppphnhh
+N	0
+#zhsppphnhhn
+N	0
+#zhsppphnhhnh
+N	0
+#zhsppphnhhnhz
+N	0
+#zhsppphnhhnhzs
+N	0
+#zhsppphnhhnhzss
+N	0
+#h
+C	0	唪
+C	1	堫
+C	2	奆
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	凛
+C	7	冃
+C	8	嘾
+C	9	嚣
+C	10	娣
+C	11	幔
+N	300
+#hs
+C	0	冃
+C	1	嘾
+C	2	嚣
+C	3	塺
+C	4	卶
+C	5	咍
+C	6	垉
+C	7	娠
+C	8	嬏
+C	9	圍
+C	10	嚃
+C	11	冷
+N	300
+#hsp
+C	0	垉
+C	1	匧
+C	2	仜
+C	3	娠
+C	4	圍
+C	5	奁
+C	6	娳
+C	7	余
+C	8	劀
+C	9	堍
+C	10	唟
+C	11	崯
+N	124
+#hspn
+C	0	圍
+C	1	媰
+C	2	埲
+C	3	余
+C	4	峳
+C	5	幢
+C	6	巂
+C	7	墍
+C	8	岄
+C	9	伇
+C	10	婑
+C	11	匿
+N	21
+#hspns
+C	0	圍
+C	1	余
+C	2	亰
+N	3
+#hspnsn
+C	0	圍
+C	1	余
+N	2
+#hspnsnn
+C	0	圍
+C	1	余
+N	2
+#n
+C	0	奆
+C	1	寚
+C	2	嵯
+C	3	凛
+C	4	娷
+C	5	堸
+C	6	呈
+C	7	国
+C	8	夕
+C	9	尡
+C	10	嚍
+C	11	娶
+N	263
+#np
+C	0	凛
+C	1	尡
+C	2	寠
+C	3	圊
+C	4	堚
+C	5	勧
+C	6	姷
+C	7	久
+C	8	岰
+C	9	凕
+C	10	埾
+C	11	峱
+N	39
+#npz
+C	0	久
+C	1	嶗
+C	2	元
+C	3	宠
+C	4	嗿
+C	5	圂
+N	6
+#npzn
+C	0	宠
+N	1
+#npznp
+N	0
+#npznph
+N	0
+#npznphh
+N	0
+#npznphhz
+N	0
+#n
+C	0	奆
+C	1	寚
+C	2	嵯
+C	3	凛
+C	4	娷
+C	5	堸
+C	6	呈
+C	7	国
+C	8	夕
+C	9	尡
+C	10	嚍
+C	11	娶
+N	263
+#nh
+C	0	嚍
+C	1	刈
+C	2	俎
+C	3	娶
+C	4	伬
+C	5	偗
+C	6	仔
+C	7	呠
+C	8	偌
+C	9	大
+C	10	娴
+C	11	岏
+N	50
+#nhp
+C	0	兊
+C	1	娱
+C	2	崏
+C	3	塲
+C	4	啦
+C	5	崜
+N	6
+#nhpn
+C	0	啦
+N	1
+#nhpns
+C	0	啦
+N	1
+#nhpnsn
+C	0	啦
+N	1
+#nhpnsnp
+C	0	啦
+N	1
+#nhpnsnph
+C	0	啦
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	奆
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	凛
+C	7	冃
+C	8	嘾
+C	9	嚣
+C	10	娣
+C	11	幔
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	幔
+C	4	协
+C	5	俰
+C	6	垰
+C	7	墲
+C	8	圚
+C	9	倡
+C	10	啷
+C	11	内
+N	300
+#hhp
+C	0	协
+C	1	呉
+C	2	則
+C	3	圚
+C	4	倡
+C	5	幄
+C	6	奘
+C	7	仢
+C	8	孬
+C	9	壷
+C	10	帠
+C	11	乴
+N	143
+#hhps
+C	0	帠
+C	1	坄
+C	2	佤
+C	3	喤
+C	4	嚘
+C	5	届
+C	6	嚴
+C	7	嘳
+C	8	偞
+C	9	岗
+C	10	伎
+C	11	嵐
+N	28
+#hhpsh
+C	0	喤
+C	1	嚘
+C	2	偞
+C	3	伎
+C	4	勷
+C	5	劆
+C	6	卂
+C	7	兀
+C	8	嫮
+N	9
+#hhpshh
+C	0	偞
+N	1
+#hhpshhn
+C	0	偞
+N	1
+#hhpshhns
+C	0	偞
+N	1
+#hhpshhnsz
+C	0	偞
+N	1
+#hhpshhnszp
+C	0	偞
+N	1
+#hhpshhnszph
+C	0	偞
+N	1
+#hhpshhnszphh
+C	0	偞
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	奆
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	凛
+C	7	冃
+C	8	嘾
+C	9	嚣
+C	10	娣
+C	11	幔
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+C	3	劗
+C	4	伾
+C	5	剺
+C	6	助
+C	7	垰
+C	8	嗱
+C	9	奧
+C	10	僎
+C	11	倖
+N	300
+#hzs
+C	0	伾
+C	1	壙
+C	2	呌
+C	3	奧
+C	4	哺
+C	5	屆
+C	6	勝
+C	7	兣
+C	8	圜
+C	9	三
+C	10	呺
+C	11	娕
+N	118
+#hzsn
+C	0	屆
+C	1	壉
+C	2	娕
+C	3	兣
+C	4	卖
+C	5	姁
+C	6	岴
+C	7	嚾
+C	8	壯
+C	9	嵸
+C	10	嵌
+C	11	幕
+N	27
+#h
+C	0	唪
+C	1	堫
+C	2	奆
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	凛
+C	7	冃
+C	8	嘾
+C	9	嚣
+C	10	娣
+C	11	幔
+N	300
+#hn
+C	0	寧
+C	1	僤
+C	2	伮
+C	3	侎
+C	4	孝
+C	5	堸
+C	6	坟
+C	7	帛
+C	8	屵
+C	9	墳
+C	10	垪
+C	11	帩
+N	300
+#hnz
+C	0	孝
+C	1	囙
+C	2	夌
+C	3	坟
+C	4	帛
+C	5	墳
+C	6	垪
+C	7	尥
+C	8	孞
+C	9	巯
+C	10	堡
+C	11	家
+N	130
+#hnzp
+C	0	凬
+C	1	冣
+C	2	儷
+C	3	嵱
+C	4	姒
+C	5	峄
+C	6	嶏
+C	7	丠
+C	8	屬
+C	9	埣
+C	10	僓
+C	11	僱
+N	28
+#hnzps
+C	0	凬
+C	1	中
+C	2	埣
+C	3	十
+C	4	嬸
+C	5	倈
+C	6	卝
+N	7
+#hnzpsh
+C	0	倈
+C	1	卝
+N	2
+#hnzpshs
+C	0	倈
+C	1	卝
+N	2
+#hnzpshss
+C	0	卝
+N	1
+#hnzpshssp
+C	0	卝
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	奆
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	凛
+C	7	冃
+C	8	嘾
+C	9	嚣
+C	10	娣
+C	11	幔
+N	300
+#hn
+C	0	寧
+C	1	僤
+C	2	伮
+C	3	侎
+C	4	孝
+C	5	堸
+C	6	坟
+C	7	帛
+C	8	屵
+C	9	墳
+C	10	垪
+C	11	帩
+N	300
+#hnn
+C	0	侎
+C	1	坙
+C	2	呑
+C	3	嫻
+C	4	妠
+C	5	嵔
+C	6	仗
+C	7	姰
+C	8	勭
+C	9	嫦
+C	10	剦
+C	11	儞
+N	116
+#hnnp
+C	0	妠
+C	1	叾
+C	2	兙
+C	3	伯
+C	4	巄
+C	5	冺
+C	6	伖
+C	7	咖
+C	8	寣
+C	9	媬
+C	10	伉
+C	11	崼
+N	19
+#hnnph
+C	0	妠
+N	1
+#hnnphp
+C	0	妠
+N	1
+#hnnphpp
+C	0	妠
+N	1
+#hnnphpph
+C	0	妠
+N	1
+#hnnphpphs
+C	0	妠
+N	1
+#hnnphpphsn
+C	0	妠
+N	1
+#hnnphpphsnh
+C	0	妠
+N	1
+#hnnphpphsnhs
+C	0	妠
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	奆
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	凛
+C	7	冃
+C	8	嘾
+C	9	嚣
+C	10	娣
+C	11	幔
+N	300
+#hn
+C	0	寧
+C	1	僤
+C	2	伮
+C	3	侎
+C	4	孝
+C	5	堸
+C	6	坟
+C	7	帛
+C	8	屵
+C	9	墳
+C	10	垪
+C	11	帩
+N	300
+#hnp
+C	0	孝
+C	1	囙
+C	2	孒
+C	3	压
+C	4	堀
+C	5	僭
+C	6	岀
+C	7	夶
+C	8	孧
+C	9	寵
+C	10	俷
+C	11	嘅
+N	133
+#hnpp
+C	0	僭
+C	1	寵
+C	2	兂
+C	3	埕
+C	4	党
+C	5	了
+C	6	儦
+C	7	娻
+C	8	屴
+C	9	吵
+C	10	屖
+C	11	匂
+N	17
+#hnppp
+C	0	僭
+C	1	埕
+C	2	娻
+C	3	哫
+N	4
+#hnpppn
+C	0	僭
+C	1	娻
+N	2
+#hnpppnh
+C	0	娻
+N	1
+#hnpppnhh
+C	0	娻
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	奆
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	凛
+C	7	冃
+C	8	嘾
+C	9	嚣
+C	10	娣
+C	11	幔
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	幔
+C	4	协
+C	5	俰
+C	6	垰
+C	7	墲
+C	8	圚
+C	9	倡
+C	10	啷
+C	11	内
+N	300
+#hhz
+C	0	俰
+C	1	均
+C	2	崄
+C	3	内
+C	4	嘊
+C	5	嬾
+C	6	味
+C	7	哯
+C	8	埯
+C	9	俗
+C	10	任
+C	11	喖
+N	130
+#hhzz
+C	0	屌
+C	1	兄
+C	2	宕
+C	3	帚
+C	4	嬍
+C	5	墎
+C	6	嘪
+C	7	嚨
+C	8	屨
+C	9	佲
+C	10	劭
+C	11	巨
+N	20
+#hhzzp
+C	0	屌
+C	1	屨
+C	2	侯
+C	3	出
+N	4
+#hhzzpp
+C	0	侯
+N	1
+#hhzzppn
+C	0	侯
+N	1
+#hhzzppnh
+C	0	侯
+N	1
+#hhzzppnhz
+C	0	侯
+N	1
+#hhzzppnhzs
+C	0	侯
+N	1
+#hhzzppnhzss
+C	0	侯
+N	1
+#hhzzppnhzssz
+C	0	侯
+N	1
+#hhzzppnhzsszz
+C	0	侯
+N	1
+#hhzzppnhzsszzp
+C	0	侯
+N	1
+#hhzzppnhzsszzps
+C	0	侯
+N	1
+#h*
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	凛
+C	4	冃
+C	5	嘾
+C	6	嚣
+C	7	娣
+C	8	幔
+C	9	协
+C	10	侎
+C	11	孝
+N	300
+#h*
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	凛
+C	4	冃
+C	5	嘾
+C	6	嚣
+C	7	娣
+C	8	幔
+C	9	协
+C	10	侎
+C	11	孝
+N	300
+#h**
+C	0	幔
+C	1	协
+C	2	塺
+C	3	侎
+C	4	孝
+C	5	堸
+C	6	尣
+C	7	堶
+C	8	夷
+C	9	崿
+C	10	卶
+C	11	劗
+N	300
+#hnshphshzpzsn*
+C	0	嵨
+N	1
+#hpzsh*n*zpnz
+C	0	峖
+N	1
+#pns*znphhnn
+C	0	姕
+N	1
+#h**n
+C	0	咍
+C	1	力
+C	2	娕
+C	3	俰
+C	4	助
+C	5	垰
+C	6	圚
+C	7	倡
+C	8	啷
+C	9	内
+C	10	帛
+C	11	嬏
+N	300
+#hspzzsssp*h
+C	0	劀
+N	1
+#hpn*zzps*pz
+C	0	劒
+N	1
+#ph**n*p*n
+C	0	囐
+N	1
+#hnzzhshs*hspzzp
+N	0
+#hn**hz
+C	0	嘔
+C	1	剒
+C	2	塗
+C	3	兆
+C	4	僐
+C	5	姦
+C	6	叙
+C	7	垎
+C	8	叩
+C	9	婢
+C	10	孛
+C	11	哿
+N	18
+#h
+C	0	唪
+C	1	堫
+C	2	奆
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	凛
+C	7	冃
+C	8	嘾
+C	9	嚣
+C	10	娣
+C	11	幔
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	幔
+C	4	协
+C	5	俰
+C	6	垰
+C	7	墲
+C	8	圚
+C	9	倡
+C	10	啷
+C	11	内
+N	300
+#s
+C	0	噙
+C	1	刵
+C	2	乭
+C	3	佯
+C	4	嚁
+C	5	婤
+C	6	傣
+C	7	寞
+C	8	仂
+C	9	卤
+C	10	呐
+C	11	図
+N	283
+#z
+C	0	埘
+C	1	妜
+C	2	寚
+C	3	呦
+C	4	垡
+C	5	囌
+C	6	嚬
+C	7	倖
+C	8	囩
+C	9	兇
+C	10	匣
+C	11	峩
+N	261
+#h*
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	凛
+C	4	冃
+C	5	嘾
+C	6	嚣
+C	7	娣
+C	8	幔
+C	9	协
+C	10	侎
+C	11	孝
+N	300
+#h**
+C	0	幔
+C	1	协
+C	2	塺
+C	3	侎
+C	4	孝
+C	5	堸
+C	6	尣
+C	7	堶
+C	8	夷
+C	9	崿
+C	10	卶
+C	11	劗
+N	300
+#h***
+C	0	坟
+C	1	咍
+C	2	力
+C	3	俰
+C	4	墭
+C	5	助
+C	6	垰
+C	7	墲
+C	8	圚
+C	9	倡
+C	10	垉
+C	11	娠
+N	300
+#h****
+C	0	俰
+C	1	墭
+C	2	助
+C	3	垰
+C	4	墲
+C	5	圚
+C	6	倡
+C	7	垉
+C	8	娠
+C	9	嗱
+C	10	奧
+C	11	啷
+N	300
+#hz*
+C	0	劗
+C	1	伾
+C	2	剺
+C	3	助
+C	4	垰
+C	5	嗱
+C	6	奧
+C	7	僎
+C	8	倖
+C	9	儍
+C	10	哺
+C	11	嵤
+N	300
+@before ab
+@keys letters
+@mainland on
+@limit 12
+#n
+C	0	奆
+C	1	寚
+C	2	嵯
+C	3	凛
+C	4	娷
+C	5	国
+C	6	夕
+C	7	尡
+C	8	嚍
+C	9	圊
+C	10	僻
+C	11	唡
+N	263
+#nz
+C	0	国
+C	1	媶
+C	2	吀
+C	3	夕
+C	4	唛
+C	5	墩
+C	6	侒
+C	7	丢
+C	8	娷
+C	9	呈
+C	10	哕
+C	11	堝
+N	49
+#nzz
+C	0	夕
+C	1	帮
+C	2	侒
+C	3	呈
+C	4	哕
+C	5	佭
+C	6	咦
+C	7	侩
+C	8	勖
+C	9	吤
+N	10
+#nzzp
+C	0	勖
+C	1	吤
+N	2
+#nzzpn
+C	0	吤
+N	1
+#nzzpnn
+C	0	吤
+N	1
+#nzzpnnh
+C	0	吤
+N	1
+#nzzpnnhz
+C	0	吤
+N	1
+#nzzpnnhzz
+C	0	吤
+N	1
+#nzzpnnhzzp
+C	0	吤
+N	1
+#nzzpnnhzzpp
+C	0	吤
+N	1
+#nzzpnnhzzpph
+C	0	吤
+N	1
+#nzzpnnhzzpphz
+C	0	吤
+N	1
+#nzzpnnhzzpphzp
+C	0	吤
+N	1
+#nzzpnnhzzpphzpn
+C	0	吤
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+C	3	劗
+C	4	伾
+C	5	助
+C	6	垰
+C	7	嗱
+C	8	奧
+C	9	僎
+C	10	倖
+C	11	儍
+N	300
+#hzp
+C	0	劗
+C	1	匧
+C	2	呚
+C	3	娂
+C	4	嫌
+C	5	偸
+C	6	啊
+C	7	囅
+C	8	反
+C	9	仺
+C	10	励
+C	11	嫘
+N	127
+#hzpn
+C	0	反
+C	1	匕
+C	2	嬕
+C	3	姲
+C	4	夎
+C	5	壯
+C	6	崂
+C	7	助
+C	8	佟
+C	9	垞
+C	10	媹
+C	11	丟
+N	26
+#hzpnh
+C	0	崂
+C	1	垞
+C	2	媹
+C	3	偤
+C	4	啀
+C	5	厂
+N	6
+#hzpnhs
+C	0	媹
+C	1	偤
+C	2	厂
+N	3
+#hzpnhsz
+C	0	偤
+N	1
+#hzpnhszz
+C	0	偤
+N	1
+#hzpnhszzp
+C	0	偤
+N	1
+#hzpnhszzpz
+C	0	偤
+N	1
+#n
+C	0	奆
+C	1	寚
+C	2	嵯
+C	3	凛
+C	4	娷
+C	5	国
+C	6	夕
+C	7	尡
+C	8	嚍
+C	9	圊
+C	10	僻
+C	11	唡
+N	263
+#nz
+C	0	国
+C	1	媶
+C	2	吀
+C	3	夕
+C	4	唛
+C	5	墩
+C	6	侒
+C	7	丢
+C	8	娷
+C	9	呈
+C	10	哕
+C	11	堝
+N	49
+#nzh
+C	0	丢
+C	1	媾
+C	2	夳
+C	3	俽
+C	4	嚽
+C	5	俸
+C	6	巁
+C	7	崖
+C	8	媛
+C	9	喧
+C	10	寏
+N	11
+#nzhz
+C	0	俸
+C	1	媛
+N	2
+#nzhzn
+C	0	俸
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hp
+C	0	尣
+C	1	妎
+C	2	婋
+C	3	堶
+C	4	夷
+C	5	崿
+C	6	墭
+C	7	娘
+C	8	偼
+C	9	噹
+C	10	义
+C	11	凡
+N	300
+#hps
+C	0	墭
+C	1	僵
+C	2	埄
+C	3	喴
+C	4	就
+C	5	偎
+C	6	峬
+C	7	增
+C	8	凹
+C	9	丅
+C	10	卸
+C	11	壸
+N	107
+#hpsn
+C	0	俤
+C	1	呋
+C	2	噉
+C	3	崝
+C	4	儩
+C	5	乚
+C	6	崶
+C	7	岦
+C	8	侐
+C	9	勦
+C	10	堕
+C	11	婙
+N	15
+#hpsnz
+C	0	噉
+C	1	勦
+C	2	婙
+N	3
+#hpsnzp
+C	0	勦
+N	1
+#z
+C	0	埘
+C	1	妜
+C	2	巭
+C	3	呦
+C	4	垡
+C	5	囌
+C	6	囩
+C	7	兇
+C	8	匣
+C	9	峩
+C	10	偛
+C	11	圔
+N	261
+#zp
+C	0	匣
+C	1	勜
+C	2	堳
+C	3	峩
+C	4	峭
+C	5	嘓
+C	6	习
+C	7	嫁
+C	8	娮
+C	9	囌
+C	10	冽
+C	11	圔
+N	59
+#zph
+C	0	峩
+C	1	埂
+C	2	宯
+C	3	习
+C	4	冽
+C	5	圔
+C	6	万
+C	7	埬
+C	8	嚞
+C	9	兌
+C	10	唿
+C	11	囘
+N	13
+#zphz
+C	0	嚞
+N	1
+#zphzz
+N	0
+#zphzzp
+N	0
+#zphzzps
+N	0
+#zphzzpsz
+N	0
+#zphzzpszp
+N	0
+#zphzzpszpp
+N	0
+#zphzzpszppn
+N	0
+#zphzzpszppnn
+N	0
+#zphzzpszppnnh
+N	0
+#zphzzpszppnnhh
+N	0
+#zphzzpszppnnhhn
+N	0
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+C	3	劗
+C	4	伾
+C	5	助
+C	6	垰
+C	7	嗱
+C	8	奧
+C	9	僎
+C	10	倖
+C	11	儍
+N	300
+#hzs
+C	0	伾
+C	1	呌
+C	2	僧
+C	3	奧
+C	4	哺
+C	5	屆
+C	6	勝
+C	7	兣
+C	8	圜
+C	9	呺
+C	10	娕
+C	11	卖
+N	118
+#hzsz
+C	0	哺
+C	1	圜
+C	2	堎
+C	3	咲
+C	4	兓
+C	5	哨
+C	6	兲
+C	7	实
+C	8	佈
+C	9	厭
+C	10	勑
+C	11	几
+N	20
+#hzszn
+C	0	咲
+C	1	佈
+C	2	凴
+C	3	凐
+N	4
+#hzsznh
+C	0	凴
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hn
+C	0	寧
+C	1	伮
+C	2	嗭
+C	3	孝
+C	4	堸
+C	5	坟
+C	6	屵
+C	7	墳
+C	8	垪
+C	9	帩
+C	10	傅
+C	11	岾
+N	300
+#hnp
+C	0	孝
+C	1	囙
+C	2	孒
+C	3	压
+C	4	僭
+C	5	岀
+C	6	夶
+C	7	孧
+C	8	寵
+C	9	俷
+C	10	嘅
+C	11	嬱
+N	133
+#hnpn
+C	0	压
+C	1	寵
+C	2	俷
+C	3	堀
+C	4	啄
+C	5	叙
+C	6	峳
+C	7	夏
+C	8	実
+C	9	奣
+C	10	噡
+C	11	僙
+N	21
+#hnpnh
+C	0	寵
+C	1	奣
+C	2	啄
+C	3	叙
+C	4	俌
+N	5
+#hnpnhp
+C	0	寵
+N	1
+#s
+C	0	噙
+C	1	刵
+C	2	乭
+C	3	佯
+C	4	婤
+C	5	傣
+C	6	寞
+C	7	仂
+C	8	卤
+C	9	呐
+C	10	媷
+C	11	嘴
+N	283
+#sz
+C	0	嘴
+C	1	仳
+C	2	崭
+C	3	傄
+C	4	妒
+C	5	尶
+C	6	偕
+C	7	丐
+C	8	堮
+C	9	份
+C	10	剴
+C	11	介
+N	60
+#s
+C	0	噙
+C	1	刵
+C	2	乭
+C	3	佯
+C	4	婤
+C	5	傣
+C	6	寞
+C	7	仂
+C	8	卤
+C	9	呐
+C	10	媷
+C	11	嘴
+N	283
+#sp
+C	0	噙
+C	1	包
+C	2	嚻
+C	3	仂
+C	4	卤
+C	5	卽
+C	6	佥
+C	7	垲
+C	8	唔
+C	9	串
+C	10	俱
+C	11	屽
+N	59
+#s
+C	0	噙
+C	1	刵
+C	2	乭
+C	3	佯
+C	4	婤
+C	5	傣
+C	6	寞
+C	7	仂
+C	8	卤
+C	9	呐
+C	10	媷
+C	11	嘴
+N	283
+#ss
+C	0	呐
+C	1	媷
+C	2	包
+C	3	咼
+C	4	埌
+C	5	处
+C	6	啰
+C	7	嗽
+C	8	埜
+C	9	塀
+C	10	塂
+C	11	匆
+N	56
+#ssp
+C	0	呐
+C	1	塀
+C	2	冼
+C	3	喭
+C	4	仜
+C	5	垹
+C	6	呍
+C	7	叱
+C	8	倀
+C	9	夐
+N	10
+#sspn
+C	0	呐
+C	1	冼
+C	2	喭
+N	3
+#sspnz
+C	0	呐
+N	1
+#sspnzh
+C	0	呐
+N	1
+#sspnzhn
+C	0	呐
+N	1
+#sspnzhnp
+C	0	呐
+N	1
+#sspnzhnpz
+C	0	呐
+N	1
+#sspnzhnpzh
+C	0	呐
+N	1
+#sspnzhnpzhh
+C	0	呐
+N	1
+#sspnzhnpzhhn
+C	0	呐
+N	1
+#sspnzhnpzhhnn
+C	0	呐
+N	1
+#sspnzhnpzhhnns
+C	0	呐
+N	1
+#sspnzhnpzhhnnss
+C	0	呐
+N	1
+#s
+C	0	噙
+C	1	刵
+C	2	乭
+C	3	佯
+C	4	婤
+C	5	傣
+C	6	寞
+C	7	仂
+C	8	卤
+C	9	呐
+C	10	媷
+C	11	嘴
+N	283
+#sn
+C	0	佯
+C	1	呛
+C	2	偦
+C	3	傣
+C	4	偛
+C	5	孇
+C	6	呟
+C	7	嬴
+C	8	嗬
+C	9	屾
+C	10	嚁
+C	11	侅
+N	56
+#sns
+C	0	孇
+C	1	咙
+C	2	呟
+C	3	嬚
+C	4	劄
+C	5	圴
+C	6	匳
+C	7	垵
+N	8
+#snsp
+C	0	孇
+C	1	圴
+N	2
+#s
+C	0	噙
+C	1	刵
+C	2	乭
+C	3	佯
+C	4	婤
+C	5	傣
+C	6	寞
+C	7	仂
+C	8	卤
+C	9	呐
+C	10	媷
+C	11	嘴
+N	283
+#sp
+C	0	噙
+C	1	包
+C	2	嚻
+C	3	仂
+C	4	卤
+C	5	卽
+C	6	佥
+C	7	垲
+C	8	唔
+C	9	串
+C	10	俱
+C	11	屽
+N	59
+#spn
+C	0	仂
+C	1	卽
+C	2	垲
+C	3	圙
+C	4	单
+C	5	嬌
+C	6	嘀
+C	7	嫣
+C	8	嘕
+C	9	准
+C	10	吳
+C	11	剝
+N	13
+#spnp
+C	0	嬌
+N	1
+#spnpz
+C	0	嬌
+N	1
+#spnpzp
+C	0	嬌
+N	1
+#spnpzpp
+C	0	嬌
+N	1
+#spnpzppz
+C	0	嬌
+N	1
+#hh*
+C	0	俰
+C	1	刏
+C	2	均
+C	3	墲
+C	4	倡
+C	5	啷
+C	6	内
+C	7	嘊
+C	8	幄
+C	9	奘
+C	10	帯
+C	11	嬾
+N	300
+#hhph*zzn*zhn
+C	0	宬
+N	1
+#hzhp*psss*sn
+C	0	呁
+N	1
+#hhz*szssz*
+C	0	娢
+N	1
+#sph*nhphsz*sss*
+C	0	串
+N	1
+#h*nppnz*hzhnppz
+C	0	囇
+N	1
+#s*p
+C	0	噙
+C	1	塀
+C	2	卡
+C	3	佯
+C	4	呐
+C	5	囚
+C	6	屽
+C	7	喱
+C	8	岥
+C	9	冊
+C	10	左
+C	11	冼
+N	43
+#hh*zn**h*
+C	0	尜
+C	1	仝
+C	2	寶
+N	3
+#h*nhpphzh
+N	0
+#h**
+C	0	孝
+C	1	塺
+C	2	卶
+C	3	堸
+C	4	尣
+C	5	堶
+C	6	夷
+C	7	崿
+C	8	劗
+C	9	伾
+C	10	坟
+C	11	咍
+N	300
+#hs*
+C	0	塺
+C	1	卶
+C	2	咼
+C	3	咍
+C	4	垉
+C	5	娠
+C	6	嬏
+C	7	圍
+C	8	嚃
+C	9	冷
+C	10	偆
+C	11	傘
+N	300
+#n**h*s*
+C	0	堚
+C	1	巣
+C	2	云
+C	3	劺
+C	4	堠
+C	5	僳
+C	6	嗖
+N	7
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+C	3	俰
+C	4	墲
+C	5	倡
+C	6	啷
+C	7	内
+C	8	嘊
+C	9	幄
+C	10	奘
+C	11	帯
+N	300
+#s
+C	0	噙
+C	1	刵
+C	2	乭
+C	3	佯
+C	4	婤
+C	5	傣
+C	6	寞
+C	7	仂
+C	8	卤
+C	9	呐
+C	10	媷
+C	11	嘴
+N	283
+#z
+C	0	埘
+C	1	妜
+C	2	巭
+C	3	呦
+C	4	垡
+C	5	囌
+C	6	囩
+C	7	兇
+C	8	匣
+C	9	峩
+C	10	偛
+C	11	圔
+N	261
+#h*
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	嘾
+C	4	嚣
+C	5	娣
+C	6	孝
+C	7	堸
+C	8	尣
+C	9	堶
+C	10	夷
+C	11	崿
+N	300
+#h**
+C	0	孝
+C	1	塺
+C	2	卶
+C	3	堸
+C	4	尣
+C	5	堶
+C	6	夷
+C	7	崿
+C	8	劗
+C	9	伾
+C	10	坟
+C	11	咍
+N	300
+#h***
+C	0	坟
+C	1	咍
+C	2	力
+C	3	俰
+C	4	墭
+C	5	助
+C	6	垰
+C	7	墲
+C	8	圚
+C	9	倡
+C	10	垉
+C	11	娠
+N	300
+#h****
+C	0	俰
+C	1	墭
+C	2	助
+C	3	垰
+C	4	墲
+C	5	圚
+C	6	倡
+C	7	垉
+C	8	娠
+C	9	嗱
+C	10	奧
+C	11	啷
+N	300
+#hz*
+C	0	劗
+C	1	伾
+C	2	冟
+C	3	助
+C	4	垰
+C	5	嗱
+C	6	奧
+C	7	僎
+C	8	倖
+C	9	儍
+C	10	哺
+C	11	嵤
+N	300
+@before 巐坜x
+@keys screen
+@mainland on
+@limit 12
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hs
+C	0	嘾
+C	1	嚣
+C	2	值
+C	3	塺
+C	4	卶
+C	5	咍
+C	6	垉
+C	7	娠
+C	8	嬏
+C	9	圍
+C	10	嚃
+C	11	冷
+N	300
+#hsn
+C	0	嬏
+C	1	岤
+C	2	匎
+C	3	囑
+C	4	嫵
+C	5	巉
+C	6	嫱
+C	7	孈
+C	8	崩
+C	9	娍
+C	10	剟
+C	11	屚
+N	135
+#hsnh
+C	0	嫵
+C	1	叔
+C	2	嫱
+C	3	娍
+C	4	垮
+C	5	姘
+C	6	吮
+C	7	喂
+C	8	圉
+C	9	嚸
+C	10	倪
+C	11	偰
+N	28
+#hsnhz
+C	0	嫱
+C	1	噖
+C	2	丄
+C	3	似
+N	4
+#hsnhzn
+C	0	噖
+N	1
+#hsnhznz
+C	0	噖
+N	1
+#hsnhznzs
+C	0	噖
+N	1
+#hsnhznzss
+C	0	噖
+N	1
+#hsnhznzssz
+C	0	噖
+N	1
+#hsnhznzsszz
+C	0	噖
+N	1
+#hsnhznzsszzs
+C	0	噖
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+C	3	俰
+C	4	墲
+C	5	倡
+C	6	啷
+C	7	内
+C	8	嘊
+C	9	幄
+C	10	奘
+C	11	帯
+N	300
+#hhz
+C	0	俰
+C	1	均
+C	2	崄
+C	3	内
+C	4	嘊
+C	5	嬾
+C	6	味
+C	7	哯
+C	8	埯
+C	9	俗
+C	10	任
+C	11	喖
+N	130
+#hhzp
+C	0	嬾
+C	1	味
+C	2	埯
+C	3	俗
+C	4	屉
+C	5	吩
+C	6	劢
+C	7	吞
+C	8	噟
+C	9	崉
+C	10	娪
+C	11	壖
+N	25
+#hhzph
+C	0	嬾
+C	1	壖
+C	2	佨
+C	3	崮
+N	4
+#hhzphh
+C	0	崮
+N	1
+#hhzphhz
+C	0	崮
+N	1
+#hhzphhzh
+C	0	崮
+N	1
+#hhzphhzhz
+C	0	崮
+N	1
+#hhzphhzhzz
+C	0	崮
+N	1
+#hhzphhzhzzz
+C	0	崮
+N	1
+#hhzphhzhzzzp
+C	0	崮
+N	1
+#hhzphhzhzzzph
+C	0	崮
+N	1
+#hhzphhzhzzzphp
+C	0	崮
+N	1
+#n
+C	0	奆
+C	1	寚
+C	2	嵯
+C	3	凛
+C	4	娷
+C	5	国
+C	6	夕
+C	7	尡
+C	8	嚍
+C	9	圊
+C	10	僻
+C	11	唡
+N	263
+#nh
+C	0	嚍
+C	1	岏
+C	2	巐
+C	3	伬
+C	4	偗
+C	5	仔
+C	6	呠
+C	7	偌
+C	8	大
+C	9	娶
+C	10	娴
+C	11	兊
+N	50
+#nhs
+C	0	嚍
+C	1	偗
+C	2	呠
+C	3	巃
+C	4	夠
+C	5	吥
+C	6	儡
+C	7	嘌
+C	8	劏
+N	9
+#nhsp
+C	0	巃
+N	1
+#nhsph
+C	0	巃
+N	1
+#nhsphp
+C	0	巃
+N	1
+#nhsphpp
+C	0	巃
+N	1
+#nhsphppp
+C	0	巃
+N	1
+#nhsphpppp
+C	0	巃
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hn
+C	0	寧
+C	1	伮
+C	2	嗭
+C	3	孝
+C	4	堸
+C	5	坟
+C	6	屵
+C	7	墳
+C	8	垪
+C	9	帩
+C	10	傅
+C	11	岾
+N	300
+#hnn
+C	0	坙
+C	1	呑
+C	2	僿
+C	3	嫻
+C	4	妠
+C	5	嵔
+C	6	仗
+C	7	姰
+C	8	勭
+C	9	嫦
+C	10	剦
+C	11	剿
+N	116
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+C	3	俰
+C	4	墲
+C	5	倡
+C	6	啷
+C	7	内
+C	8	嘊
+C	9	幄
+C	10	奘
+C	11	帯
+N	300
+#hhz
+C	0	俰
+C	1	均
+C	2	崄
+C	3	内
+C	4	嘊
+C	5	嬾
+C	6	味
+C	7	哯
+C	8	埯
+C	9	俗
+C	10	任
+C	11	喖
+N	130
+#hhzp
+C	0	嬾
+C	1	味
+C	2	埯
+C	3	俗
+C	4	屉
+C	5	吩
+C	6	劢
+C	7	吞
+C	8	噟
+C	9	崉
+C	10	娪
+C	11	壖
+N	25
+#hhzph
+C	0	嬾
+C	1	壖
+C	2	佨
+C	3	崮
+N	4
+#hhzphp
+C	0	壖
+N	1
+#hhzphpz
+C	0	壖
+N	1
+#hhzphpzh
+C	0	壖
+N	1
+#hhzphpzhs
+C	0	壖
+N	1
+#hhzphpzhsn
+C	0	壖
+N	1
+#hhzphpzhsns
+C	0	壖
+N	1
+#hhzphpzhsnss
+C	0	壖
+N	1
+#hhzphpzhsnssh
+C	0	壖
+N	1
+#hhzphpzhsnsshn
+C	0	壖
+N	1
+#hhzphpzhsnsshnh
+C	0	壖
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hn
+C	0	寧
+C	1	伮
+C	2	嗭
+C	3	孝
+C	4	堸
+C	5	坟
+C	6	屵
+C	7	墳
+C	8	垪
+C	9	帩
+C	10	傅
+C	11	岾
+N	300
+#hnh
+C	0	屵
+C	1	匦
+C	2	孅
+C	3	岾
+C	4	峛
+C	5	帧
+C	6	宰
+C	7	尺
+C	8	仌
+C	9	坢
+C	10	嘭
+C	11	妧
+N	135
+#hnhp
+C	0	岾
+C	1	嶇
+C	2	寕
+C	3	宰
+C	4	嘭
+C	5	孟
+C	6	凱
+C	7	咱
+C	8	劝
+C	9	妮
+C	10	喇
+C	11	備
+N	25
+#hnhph
+C	0	孛
+C	1	巫
+C	2	代
+C	3	亡
+N	4
+#hnhphz
+C	0	孛
+C	1	巫
+C	2	亡
+N	3
+#hnhphzh
+C	0	巫
+N	1
+#hnhphzhz
+C	0	巫
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+C	3	俰
+C	4	墲
+C	5	倡
+C	6	啷
+C	7	内
+C	8	嘊
+C	9	幄
+C	10	奘
+C	11	帯
+N	300
+#hhn
+C	0	圉
+C	1	勡
+C	2	嶾
+C	3	冚
+C	4	僮
+C	5	帍
+C	6	奈
+C	7	墐
+C	8	吻
+C	9	埥
+C	10	坚
+C	11	允
+N	121
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hz
+C	0	娣
+C	1	伧
+C	2	仰
+C	3	劗
+C	4	伾
+C	5	助
+C	6	垰
+C	7	嗱
+C	8	奧
+C	9	僎
+C	10	倖
+C	11	儍
+N	300
+#hzn
+C	0	嗱
+C	1	剓
+C	2	屭
+C	3	倖
+C	4	塝
+C	5	墈
+C	6	丝
+C	7	倥
+C	8	厏
+C	9	勭
+C	10	卄
+C	11	咻
+N	123
+#hznh
+C	0	倖
+C	1	峥
+C	2	孠
+C	3	勭
+C	4	亚
+C	5	囷
+C	6	劻
+C	7	室
+C	8	孕
+C	9	嚯
+C	10	仐
+C	11	偰
+N	18
+#hznhs
+C	0	峃
+C	1	匡
+C	2	幌
+N	3
+#hznhsn
+C	0	峃
+N	1
+#hznhsnp
+N	0
+#hznhsnpp
+N	0
+#hznhsnppp
+N	0
+#hznhsnppps
+N	0
+#hznhsnpppss
+N	0
+#hznhsnpppssp
+N	0
+#hznhsnpppsspn
+N	0
+#hznhsnpppsspnp
+N	0
+#z
+C	0	埘
+C	1	妜
+C	2	巭
+C	3	呦
+C	4	垡
+C	5	囌
+C	6	囩
+C	7	兇
+C	8	匣
+C	9	峩
+C	10	偛
+C	11	圔
+N	261
+#zp
+C	0	匣
+C	1	勜
+C	2	堳
+C	3	峩
+C	4	峭
+C	5	嘓
+C	6	习
+C	7	嫁
+C	8	娮
+C	9	囌
+C	10	冽
+C	11	圔
+N	59
+#n
+C	0	奆
+C	1	寚
+C	2	嵯
+C	3	凛
+C	4	娷
+C	5	国
+C	6	夕
+C	7	尡
+C	8	嚍
+C	9	圊
+C	10	僻
+C	11	唡
+N	263
+#nz
+C	0	国
+C	1	媶
+C	2	吀
+C	3	夕
+C	4	唛
+C	5	墩
+C	6	侒
+C	7	丢
+C	8	娷
+C	9	呈
+C	10	哕
+C	11	堝
+N	49
+#nzp
+C	0	唛
+C	1	墩
+C	2	巪
+C	3	嵫
+C	4	吡
+C	5	媅
+C	6	勘
+C	7	巅
+C	8	巣
+C	9	寊
+C	10	嵿
+N	11
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+C	3	俰
+C	4	墲
+C	5	倡
+C	6	啷
+C	7	内
+C	8	嘊
+C	9	幄
+C	10	奘
+C	11	帯
+N	300
+#hhs
+C	0	帯
+C	1	刣
+C	2	勒
+C	3	営
+C	4	剃
+C	5	喕
+C	6	嫞
+C	7	匫
+C	8	呣
+C	9	圎
+C	10	婩
+C	11	峨
+N	142
+#hhss
+C	0	匫
+C	1	姛
+C	2	呣
+C	3	峨
+C	4	低
+C	5	匐
+C	6	布
+C	7	嗼
+C	8	兕
+C	9	嶣
+C	10	嗙
+C	11	媵
+N	29
+#hhsss
+C	0	低
+C	1	奦
+C	2	布
+C	3	嗼
+C	4	垖
+N	5
+#hhssss
+C	0	低
+C	1	嗼
+N	2
+#hhssssp
+C	0	嗼
+N	1
+#hhsssspn
+C	0	嗼
+N	1
+#hhsssspnz
+C	0	嗼
+N	1
+#hhsssspnzz
+C	0	嗼
+N	1
+#hhsssspnzzh
+C	0	嗼
+N	1
+#hhsssspnzzhh
+C	0	嗼
+N	1
+#hhsssspnzzhhn
+C	0	嗼
+N	1
+#hhsssspnzzhhnn
+C	0	嗼
+N	1
+#hhsssspnzzhhnnn
+C	0	嗼
+N	1
+#n
+C	0	奆
+C	1	寚
+C	2	嵯
+C	3	凛
+C	4	娷
+C	5	国
+C	6	夕
+C	7	尡
+C	8	嚍
+C	9	圊
+C	10	僻
+C	11	唡
+N	263
+#nn
+C	0	僻
+C	1	佢
+C	2	刟
+C	3	嘃
+C	4	岊
+C	5	坼
+C	6	堸
+C	7	刁
+C	8	套
+C	9	佦
+C	10	哬
+C	11	妺
+N	51
+#nns
+C	0	僻
+C	1	嬜
+C	2	嘃
+C	3	堸
+C	4	套
+C	5	傚
+C	6	噄
+C	7	吨
+C	8	囸
+C	9	圹
+C	10	僨
+N	11
+#hnhzss**
+N	0
+#hznz*znzzz**sz
+C	0	倦
+N	1
+#h*pnz*n*
+C	0	佟
+C	1	去
+C	2	啠
+N	3
+#hhsn**p**z
+C	0	囹
+N	1
+#hnsz*z*hs**hnn*
+C	0	厀
+N	1
+#h*
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	嘾
+C	4	嚣
+C	5	娣
+C	6	孝
+C	7	堸
+C	8	尣
+C	9	堶
+C	10	夷
+C	11	崿
+N	300
+#p*h*s
+C	0	佔
+C	1	像
+C	2	俭
+C	3	咀
+C	4	崐
+C	5	垨
+C	6	丙
+C	7	嗲
+N	8
+#s*pss*sn**ps
+C	0	咵
+N	1
+#shszpsnzz*
+C	0	咺
+N	1
+#ns*nn**n*
+C	0	唸
+N	1
+#shszp*n**n
+C	0	咺
+N	1
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#h
+C	0	唪
+C	1	堫
+C	2	匄
+C	3	唲
+C	4	坒
+C	5	寧
+C	6	嘾
+C	7	嚣
+C	8	娣
+C	9	孝
+C	10	堸
+C	11	尣
+N	300
+#hh
+C	0	唲
+C	1	坒
+C	2	巽
+C	3	俰
+C	4	墲
+C	5	倡
+C	6	啷
+C	7	内
+C	8	嘊
+C	9	幄
+C	10	奘
+C	11	帯
+N	300
+#s
+C	0	噙
+C	1	刵
+C	2	乭
+C	3	佯
+C	4	婤
+C	5	傣
+C	6	寞
+C	7	仂
+C	8	卤
+C	9	呐
+C	10	媷
+C	11	嘴
+N	283
+#z
+C	0	埘
+C	1	妜
+C	2	巭
+C	3	呦
+C	4	垡
+C	5	囌
+C	6	囩
+C	7	兇
+C	8	匣
+C	9	峩
+C	10	偛
+C	11	圔
+N	261
+#h*
+C	0	唲
+C	1	坒
+C	2	寧
+C	3	嘾
+C	4	嚣
+C	5	娣
+C	6	孝
+C	7	堸
+C	8	尣
+C	9	堶
+C	10	夷
+C	11	崿
+N	300
+#h**
+C	0	孝
+C	1	塺
+C	2	卶
+C	3	堸
+C	4	尣
+C	5	堶
+C	6	夷
+C	7	崿
+C	8	劗
+C	9	伾
+C	10	坟
+C	11	咍
+N	300
+#h***
+C	0	坟
+C	1	咍
+C	2	力
+C	3	俰
+C	4	墭
+C	5	助
+C	6	垰
+C	7	墲
+C	8	圚
+C	9	倡
+C	10	垉
+C	11	娠
+N	300
+#h****
+C	0	俰
+C	1	墭
+C	2	助
+C	3	垰
+C	4	墲
+C	5	圚
+C	6	倡
+C	7	垉
+C	8	娠
+C	9	嗱
+C	10	奧
+C	11	啷
+N	300
+#hz*
+C	0	劗
+C	1	伾
+C	2	冟
+C	3	助
+C	4	垰
+C	5	嗱
+C	6	奧
+C	7	僎
+C	8	倖
+C	9	儍
+C	10	哺
+C	11	嵤
+N	300

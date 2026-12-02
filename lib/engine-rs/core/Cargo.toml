@@ -7,7 +7,7 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-# no dependencies: the core reads bytes it is handed and touches no file, thread or clock of its own
+# no dependencies: files and clocks are reached through `platform`, whose std implementations a binding may replace
 [dependencies]
 
 [lints]

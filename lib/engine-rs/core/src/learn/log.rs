@@ -1,0 +1,757 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+use super::clock::{self, LearnClock};
+use super::record::{Before, Code, Commit, EnCommit, LearnRecord, Row, Take};
+use super::records::{ABSORBED_ROWS, FORMAT, Reader, SnapshotWriter, try_encode};
+use super::state::{Changes, LearnState};
+use crate::platform::LogFile;
+use crate::store::{DEFAULT_COMPACT_AT, EMPTIED, Executor, Fold, OnError, OpenAppend, RecordFormat, RecordStore};
+use crate::text::Text;
+use crate::util::LinkedMap;
+use std::collections::HashMap;
+use std::io::{self, BufWriter, Write};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
+
+/// In the engine's user directory.
+pub const FILE: &str = "learn.log";
+const MAX_TAKES: usize = 255;
+/// How many of the last commits may be taken back.
+pub const UNDOABLE: usize = 16;
+/// How long a commit may be taken back (or else the same calendar day): the tail.
+pub const TAIL_MINUTES: i32 = 60;
+
+// [rewrites] source: one per log and rewrite in this process
+static GENERATIONS: AtomicI64 = AtomicI64::new(0);
+
+/// What a [LearnLog] is given besides its file and clock.
+pub struct LogOptions {
+    pub on_error: OnError,
+    pub background: Option<Arc<dyn Executor>>,
+    pub compact_at: u64,
+    /// A seam for tests: folded only as it grows, not each calendar day and start.
+    pub fold_daily: bool,
+    /// Told once, at the first applied record that did not reach disk.
+    pub unkept: Box<dyn FnMut() + Send>,
+    /// A seam for tests: a disk that refuses a write.
+    pub open_append: Option<OpenAppend>,
+}
+
+impl Default for LogOptions {
+    fn default() -> Self {
+        LogOptions {
+            on_error: Arc::new(|_| {}),
+            background: None,
+            compact_at: DEFAULT_COMPACT_AT,
+            fold_daily: true,
+            unkept: Box::new(|| {}),
+            open_append: None,
+        }
+    }
+}
+
+/// A commit the user may still take back: it and what it changed, as it was.
+struct Undoable {
+    commit: LearnRecord,
+    befores: Vec<Before>,
+}
+
+#[derive(PartialEq)]
+enum Put {
+    TooLong,
+    InMemory,
+    OnDisk,
+}
+
+/// Hears what each record applied changed that the user model keeps apart.
+pub type Listener = Box<dyn FnMut(&Changes) + Send>;
+/// Hears each record appended, as written, and whether the file took it.
+pub type Appended = Box<dyn FnMut(&LearnRecord, bool) + Send>;
+
+/// The learning record (`LearnLog`): `learn.log` of learning records, replayed into [state](Self::state) at
+/// [open](Self::open), each commit or user act appended as one write and applied as written. Folded in the
+/// background from the file's own bytes: what is older than the cut becomes a snapshot, newer stays as written so it
+/// can still be cleared. Without a file (no user directory, a test) it learns in memory alone.
+pub struct LearnLog {
+    file: Option<Arc<dyn LogFile>>,
+    clock: Arc<dyn LearnClock>,
+    on_error: OnError,
+    background: Option<Arc<dyn Executor>>,
+    compact_at: u64,
+    fold_daily: bool,
+    unkept: Box<dyn FnMut() + Send>,
+    open_append: Option<OpenAppend>,
+    state: LearnState,
+    pub listener: Option<Listener>,
+    pub appended: Option<Appended>,
+    store: Option<RecordStore>,
+    undoable: LinkedMap<i64, Undoable>,
+    rewrites: i64,
+    told_unkept: bool,
+    unwritten: usize,
+}
+
+impl LearnLog {
+    pub fn new(file: Option<Arc<dyn LogFile>>, clock: Arc<dyn LearnClock>, options: LogOptions) -> Self {
+        LearnLog {
+            file,
+            clock,
+            on_error: options.on_error,
+            background: options.background,
+            compact_at: options.compact_at,
+            fold_daily: options.fold_daily,
+            unkept: options.unkept,
+            open_append: options.open_append,
+            state: LearnState::new(),
+            listener: None,
+            appended: None,
+            store: None,
+            undoable: LinkedMap::new(),
+            rewrites: GENERATIONS.fetch_add(1, Ordering::SeqCst) + 1,
+            told_unkept: false,
+            unwritten: 0,
+        }
+    }
+
+    pub fn state(&self) -> &LearnState {
+        &self.state
+    }
+
+    /// Which writing of the record this is: changes on every rewrite and differs from any other log's.
+    pub fn rewrites(&self) -> i64 {
+        self.rewrites
+    }
+
+    /// No commit before is taken back any more, nor a session's kept.
+    pub fn rewritten(&mut self) {
+        self.undoable.clear();
+        self.rewrites = GENERATIONS.fetch_add(1, Ordering::SeqCst) + 1;
+    }
+
+    /// Replays the log, then appends; once only. If it does not open, learns in memory this time.
+    pub fn open(&mut self) {
+        let Some(file) = self.file.clone() else { return };
+        let Some(oldest_tail) = self.open_store(file) else { return };
+        if self.fold_daily
+            && oldest_tail < clock::cut(&*self.clock)
+            && let Some(s) = self.store.as_mut()
+        {
+            s.compact_soon();
+        }
+        self.state.take_changes();
+    }
+
+    // the store on [file]: its tail's oldest minute, or None if it did not open (in memory this time)
+    fn open_store(&mut self, file: Arc<dyn LogFile>) -> Option<i32> {
+        let mut reader = Reader::new();
+        let mut in_tail = true;
+        let mut oldest_tail = i32::MAX;
+        let clock = self.clock.clone();
+        let fold: Arc<Fold> = Arc::new(move |log: &[u8], to: &mut dyn Write| fold(log, clock::cut(&*clock), to));
+        let on_error = self.on_error.clone();
+        let mut store = match self.open_append.take() {
+            Some(open_append) => RecordStore::with_append(
+                file,
+                FORMAT,
+                self.compact_at,
+                on_error,
+                open_append,
+                self.background.clone(),
+                Some(fold),
+            ),
+            None => RecordStore::new(file, FORMAT, self.compact_at, on_error, self.background.clone(), Some(fold)),
+        };
+        let state = &mut self.state;
+        let opened = store.open(
+            &mut |kind, fields| {
+                if let Some(record) = reader.decode(kind, fields) {
+                    state.apply(&record);
+                    match record {
+                        LearnRecord::Head(_) => in_tail = false,
+                        LearnRecord::Cut => in_tail = true,
+                        _ => {}
+                    }
+                    if let Some(m) = record.minute()
+                        && in_tail
+                        && m < oldest_tail
+                    {
+                        oldest_tail = m;
+                    }
+                }
+                Ok(())
+            },
+            // never asked: a store given a fold compacts with it
+            Box::new(|_| {}),
+            None,
+        );
+        if let Err(e) = opened {
+            (self.on_error)(e);
+            // learned in memory this time
+            self.state = LearnState::new();
+            return None;
+        }
+        self.store = Some(store);
+        Some(oldest_tail)
+    }
+
+    fn stamp(&self, commit: bool) -> clock::Stamp {
+        clock::stamp(&*self.clock, &self.state, commit)
+    }
+
+    /// Appends and applies a commit of [rows] (and nine-key [takes]), stamped now; one too long for a record drops
+    /// its level-3 rows first, then itself. None if not kept.
+    pub fn record(&mut self, rows: Vec<Row>, takes: &[Take], continued: &[u16]) -> Option<Commit> {
+        if rows.is_empty() {
+            return None;
+        }
+        let stamp = self.stamp(true);
+        let n = rows.len();
+        let mut commit = Commit {
+            seq: self.state.next_seq,
+            minute: stamp.minute,
+            day: stamp.day,
+            local_day: stamp.local_day,
+            flags: 0,
+            rows,
+            takes: takes.iter().take(MAX_TAKES).cloned().collect(),
+            continued: continued.to_vec(),
+        };
+        let mut bytes = encoded(&LearnRecord::Commit(commit.clone()));
+        if bytes.is_none() {
+            commit.rows.retain(|r| r.flags & (Row::PICK | Row::WHOLE) != 0);
+            bytes = encoded(&LearnRecord::Commit(commit.clone()));
+        }
+        let Some(bytes) = bytes else {
+            (self.on_error)(io::Error::other(format!("a commit of {n} rows is too long to keep")));
+            return None;
+        };
+        let new_day = self.new_day(commit.local_day);
+        let kept = self.store.as_mut().is_some_and(|s| s.append(&bytes));
+        self.tell_if_unkept(kept, 1);
+        let record = LearnRecord::Commit(commit.clone());
+        let befores = self.state.apply(&record);
+        if let Some(a) = self.appended.as_mut() {
+            a(&record, kept);
+        }
+        self.changed();
+        self.remember(commit.seq, record, befores, new_day);
+        Some(commit)
+    }
+
+    fn new_day(&self, local_day: i32) -> bool {
+        self.state.local_day != i32::MIN && local_day > self.state.local_day
+    }
+
+    // one of the last few to take back; the first commit of a calendar day lets yesterday's records be folded
+    fn remember(&mut self, seq: i64, commit: LearnRecord, befores: Vec<Before>, new_day: bool) {
+        self.undoable.insert(seq, Undoable { commit, befores });
+        while self.undoable.len() > UNDOABLE {
+            let first = *self.undoable.keys().next().unwrap();
+            self.undoable.remove(&first);
+        }
+        if new_day
+            && self.fold_daily
+            && let Some(s) = self.store.as_mut()
+        {
+            s.compact_soon();
+        }
+    }
+
+    /// If one of the last few; whether it was.
+    pub fn undo(&mut self, seq: i64) -> bool {
+        let Some(u) = self.undoable.get(&seq) else { return false };
+        let stamp = self.stamp(false);
+        let undo = LearnRecord::Undo {
+            undone_seq: seq,
+            minute: stamp.minute,
+            day: stamp.day,
+            local_day: self.state.local_day,
+            undone: Box::new(u.commit.clone()),
+            befores: u.befores.clone(),
+        };
+        // taken off the list once written: an Undo too long for a record says so, not silently nothing
+        if !self.write(undo) {
+            return false;
+        }
+        self.undoable.remove(&seq);
+        true
+    }
+
+    /// [undo](Self::undo) for a commit deleted right after writing: only one in the tail (the last hour or the same
+    /// calendar day).
+    pub fn undo_recent(&mut self, seq: i64, commit: Option<&LearnRecord>) -> bool {
+        let c = self.undoable.get(&seq).map(|u| &u.commit);
+        // the commit kept, not another with its seq: a rolled-back record reissues seqs
+        if commit.is_some() && c != commit {
+            return false;
+        }
+        let (minute, local_day) = match c {
+            Some(LearnRecord::Commit(c)) => (c.minute, c.local_day),
+            Some(LearnRecord::EnCommit(c)) => (c.minute, c.local_day),
+            _ => return false,
+        };
+        let now = self.stamp(false).minute;
+        if now.wrapping_sub(minute) > TAIL_MINUTES && local_day != clock::local_day(&*self.clock, now) {
+            return false;
+        }
+        self.undo(seq)
+    }
+
+    /// Pins [text] first under [code], or unpins it.
+    pub fn pin(&mut self, code: &Code, text: &[u16], reading: &[u16], on: bool) {
+        let stamp = self.stamp(false);
+        // another pin there is unpinned first in its own record, so an act's undo (the opposites) pins it again
+        let was = self.state.pins.get(code).filter(|w| on && (w.text != text || w.reading != reading)).cloned();
+        if let Some(w) = was {
+            self.write(LearnRecord::Pin {
+                minute: stamp.minute,
+                day: stamp.day,
+                code: code.clone(),
+                text: w.text,
+                reading: w.reading,
+                on: false,
+            });
+        }
+        self.write(LearnRecord::Pin {
+            minute: stamp.minute,
+            day: stamp.day,
+            code: code.clone(),
+            text: text.to_vec(),
+            reading: reading.to_vec(),
+            on,
+        });
+    }
+
+    /// Takes in [rows] the log lacks, stamped now: an export's words, a table's saved phrases. Whether all reached
+    /// the disk.
+    pub fn absorb(&mut self, rows: &[LearnRecord]) -> bool {
+        if rows.is_empty() {
+            return true;
+        }
+        let minute = self.stamp(false).minute;
+        let mut all = true;
+        for chunk in rows.chunks(ABSORBED_ROWS) {
+            all &= self.absorbed(minute, chunk);
+        }
+        all
+    }
+
+    // long rows can push a record past 64 KB: halved till they fit, not dropped whole
+    fn absorbed(&mut self, minute: i32, rows: &[LearnRecord]) -> bool {
+        let record = LearnRecord::Absorbed { minute, added: rows.to_vec(), removed: Vec::new(), remembered: false };
+        // a row too long for any record is reported once, by writing it alone
+        if rows.len() == 1 || encoded(&record).is_some() {
+            return self.put(record) == Put::OnDisk;
+        }
+        let half = rows.len() / 2;
+        let first = self.absorbed(minute, &rows[..half]);
+        self.absorbed(minute, &rows[half..]) && first
+    }
+
+    /// A word [im]'s table remembers under [code], from today.
+    pub fn remember_table_word(&mut self, im: &[u16], code: &[u16], text: &[u16]) {
+        let stamp = self.stamp(false);
+        let row =
+            LearnRecord::TableWordRow { im: im.to_vec(), code: code.to_vec(), text: text.to_vec(), since: stamp.day };
+        self.write(LearnRecord::Absorbed {
+            minute: stamp.minute,
+            added: vec![row],
+            removed: Vec::new(),
+            remembered: true,
+        });
+    }
+
+    /// Removes words a table remembered, stamped now.
+    pub fn drop_table_words(&mut self, rows: &[LearnRecord]) {
+        if rows.is_empty() {
+            return;
+        }
+        let minute = self.stamp(false).minute;
+        for chunk in rows.chunks(ABSORBED_ROWS) {
+            self.write(LearnRecord::Absorbed { minute, added: Vec::new(), removed: chunk.to_vec(), remembered: false });
+        }
+    }
+
+    /// 不再联想: turns [text] off as a prediction after [prev], or on again.
+    pub fn no_predict(&mut self, prev: &[u16], text: &[u16], on: bool) {
+        let minute = self.stamp(false).minute;
+        self.write(LearnRecord::NoPredict { minute, prev: prev.to_vec(), text: text.to_vec(), on });
+    }
+
+    pub fn forget(&mut self, text: &[u16]) {
+        let stamp = self.stamp(false);
+        self.write(LearnRecord::Forget { minute: stamp.minute, day: stamp.day, text: text.to_vec(), older: false });
+    }
+
+    /// Forgets only the whole phrase [text]'s count.
+    pub fn forget_phrase(&mut self, text: &[u16]) {
+        let minute = self.stamp(false).minute;
+        self.write(LearnRecord::PhraseForget { minute, text: text.to_vec() });
+    }
+
+    /// Appends and applies an English [word] committed after [prev], [typed] as keyed, stamped now: it makes a
+    /// typing day and [undo](Self::undo) can take it back. None if too long to keep.
+    pub fn record_english(&mut self, prev: &[u16], word: &[u16], typed: &[u16], how: i32) -> Option<EnCommit> {
+        let stamp = self.stamp(true);
+        let commit = EnCommit {
+            seq: self.state.next_seq,
+            minute: stamp.minute,
+            day: stamp.day,
+            local_day: stamp.local_day,
+            flags: 0,
+            prev: prev.to_vec(),
+            word: word.to_vec(),
+            typed: typed.to_vec(),
+            how,
+        };
+        let new_day = self.new_day(commit.local_day);
+        if !self.write(LearnRecord::EnCommit(commit.clone())) {
+            return None;
+        }
+        self.remember(commit.seq, LearnRecord::EnCommit(commit.clone()), Vec::new(), new_day);
+        Some(commit)
+    }
+
+    /// Adds the English [word] by hand, or takes that back.
+    pub fn add_english(&mut self, word: &[u16], on: bool) {
+        let minute = self.stamp(false).minute;
+        self.write(LearnRecord::EnAdd { minute, word: word.to_vec(), on });
+    }
+
+    /// Lets the English [word] be corrected again, keeping its uses and pairs.
+    pub fn correct_english(&mut self, word: &[u16]) {
+        let minute = self.stamp(false).minute;
+        self.write(LearnRecord::EnCorrect { minute, word: word.to_vec() });
+    }
+
+    /// Forgets the English [word]: uses, pairs, and whether it was added or never corrected.
+    pub fn forget_english(&mut self, word: &[u16]) {
+        let minute = self.stamp(false).minute;
+        self.write(LearnRecord::EnForget { minute, word: word.to_vec() });
+    }
+
+    /// Writes an import's [records], each applied as written, the listener told once at the end. One too long to
+    /// keep is left out and reported.
+    pub fn imports(&mut self, records: Vec<LearnRecord>) {
+        assert!(
+            records.iter().all(|r| matches!(
+                r,
+                LearnRecord::ImportBatch { .. } | LearnRecord::Imported { .. } | LearnRecord::ImportUndo { .. }
+            )),
+            "not an import's"
+        );
+        let mut kept = Vec::with_capacity(records.len());
+        let mut bytes = Vec::with_capacity(records.len());
+        for record in records {
+            let Some(b) = encoded(&record) else {
+                (self.on_error)(io::Error::other(format!("a record too long to keep: {record:?}")));
+                continue;
+            };
+            kept.push(record);
+            bytes.push(b);
+        }
+        // one write for all: a write per word took over a second for 100 000 words
+        let written = bytes.is_empty() || self.store.as_mut().is_some_and(|s| s.append_all(&bytes));
+        self.tell_if_unkept(written, kept.len());
+        for record in &kept {
+            self.state.apply(record);
+            if let Some(a) = self.appended.as_mut() {
+                a(record, written);
+            }
+        }
+        self.changed();
+    }
+
+    /// Appends and applies the record [make] builds for the current minute and typing day, for events no method
+    /// here writes (a table's order reset, per-code blocks). Whether kept.
+    pub fn event(&mut self, make: impl FnOnce(i32, i32) -> LearnRecord) -> bool {
+        let stamp = self.stamp(false);
+        let record = make(stamp.minute, stamp.day);
+        self.write(record)
+    }
+
+    fn write(&mut self, record: LearnRecord) -> bool {
+        self.put(record) != Put::TooLong
+    }
+
+    // [record] applied unless too long to keep; on disk or in the state alone
+    fn put(&mut self, record: LearnRecord) -> Put {
+        let Some(bytes) = encoded(&record) else {
+            (self.on_error)(io::Error::other(format!("a record too long to keep: {record:?}")));
+            return Put::TooLong;
+        };
+        let kept = self.store.as_mut().is_some_and(|s| s.append(&bytes));
+        self.tell_if_unkept(kept, 1);
+        self.state.apply(&record);
+        if let Some(a) = self.appended.as_mut() {
+            a(&record, kept);
+        }
+        self.changed();
+        if kept { Put::OnDisk } else { Put::InMemory }
+    }
+
+    /// Records the open store did not take, in the state alone, since it last matched the file.
+    pub fn unwritten(&self) -> usize {
+        self.unwritten
+    }
+
+    // [records] about to be applied, [written] or not: the first not written is reported
+    fn tell_if_unkept(&mut self, written: bool, records: usize) {
+        if !written && self.store.is_some() {
+            self.unwritten += records;
+        }
+        if written || self.told_unkept {
+            return;
+        }
+        self.told_unkept = true;
+        (self.unkept)();
+    }
+
+    /// Rewrites the whole log (clears, an act taken back) with [transform]; the state becomes what the written
+    /// bytes replay to, the listener told what that changed, and no earlier commit may be taken back. False if
+    /// nothing was written; an error if the disk failed or the file stopped taking writes.
+    pub fn rewrite(&mut self, transform: &mut dyn FnMut(&[u8], &mut Vec<u8>) -> bool) -> io::Result<bool> {
+        self.rewrite_with(true, transform)
+    }
+
+    /// Fails as [rewrite](Self::rewrite) would for a file that stopped taking writes, before anything is read or
+    /// written. Nothing for an in-memory or unopened log.
+    pub fn check_rewrites(&mut self) -> io::Result<()> {
+        match self.store.as_mut() {
+            Some(s) => s.check_rewrites(),
+            None => Ok(()),
+        }
+    }
+
+    /// [end_undo] false: a rewrite the user did not make (the conversion landing) keeps an import's 撤销.
+    pub fn rewrite_with(
+        &mut self,
+        end_undo: bool,
+        transform: &mut dyn FnMut(&[u8], &mut Vec<u8>) -> bool,
+    ) -> io::Result<bool> {
+        // a record that did not open learns in memory, where a rewrite would not last: not done
+        if self.store.is_none() && self.file.is_some() {
+            return Ok(false);
+        }
+        let bytes = match self.store.as_mut() {
+            Some(s) => s.rewrite(transform)?,
+            None => self.in_memory(transform),
+        };
+        let Some(bytes) = bytes else { return Ok(false) };
+        // written: what was read of it before is gone, whatever rereading does
+        self.rewritten();
+        self.read(&bytes, end_undo);
+        Ok(true)
+    }
+
+    /// Makes the state what the file says where the disk refused records. Whether there was any; then no earlier
+    /// commit may be taken back. An error if the file did not read: the state as it was.
+    pub fn drop_unwritten(&mut self) -> io::Result<bool> {
+        let Some(file) = self.file.clone().filter(|_| self.store.is_some() && self.unwritten > 0) else {
+            return Ok(false);
+        };
+        let bytes = file.read()?;
+        self.rewritten();
+        self.read(&bytes, true);
+        Ok(true)
+    }
+
+    // the state made what [bytes] replay to, the listener told what that changed of the user's words
+    fn read(&mut self, bytes: &[u8], end_undo: bool) {
+        let mut now = replay(bytes);
+        // replaying is no change of the user's: [Changes::between] reports that
+        now.take_changes();
+        let mut was = std::mem::replace(&mut self.state, now);
+        // imported words keep their places, so a model over them and a typing session go on
+        self.state.keep_imports_of(&mut was, end_undo);
+        self.unwritten = 0;
+        if let Some(l) = self.listener.as_mut() {
+            l(&Changes::between(&was, &self.state));
+        }
+    }
+
+    /// Whether writes last: a file, opened.
+    pub fn on_disk(&self) -> bool {
+        self.store.is_some()
+    }
+
+    /// Whether learning reaches disk now: [on_disk](Self::on_disk), with writes not stopped by a failure.
+    pub fn saving(&self) -> bool {
+        self.store.as_ref().is_some_and(RecordStore::writing)
+    }
+
+    /// False once the file stopped taking writes this run, and for a file that did not open; true for an
+    /// in-memory log.
+    pub fn takes_rewrites(&self) -> bool {
+        match &self.store {
+            Some(s) => s.takes_rewrites(),
+            None => self.file.is_none(),
+        }
+    }
+
+    // in memory (no user directory yet): the log the state would fold to, rewritten as a disk one would be
+    fn in_memory(&self, transform: &mut dyn FnMut(&[u8], &mut Vec<u8>) -> bool) -> Option<Vec<u8>> {
+        let mut log = FORMAT.header();
+        write_snapshot(&self.state, clock::cut(&*self.clock), &mut |b| log.extend(b), &HashMap::new(), &|_| true);
+        let mut written = Vec::new();
+        transform(&log, &mut written).then_some(written)
+    }
+
+    fn changed(&mut self) {
+        let changes = self.state.take_changes();
+        if !changes.is_empty()
+            && let Some(l) = self.listener.as_mut()
+        {
+            l(&changes);
+        }
+    }
+
+    /// Folds now, as the background would: for tests.
+    pub fn fold(&mut self) {
+        if let Some(s) = self.store.as_mut() {
+            s.compact();
+        }
+    }
+
+    pub fn close(&mut self) {
+        if let Some(mut s) = self.store.take() {
+            s.close();
+        }
+    }
+}
+
+// None for a record too long to keep or unwritable (a field past 64 KB as UTF-8): reported by the caller once
+fn encoded(record: &LearnRecord) -> Option<Vec<u8>> {
+    try_encode(record).filter(|r| r.len() <= 4 + RecordFormat::MAX_RECORD + 4)
+}
+
+/// [state] as a snapshot cut at [cut], each record handed to [write]; only those it [keeps].
+pub fn write_snapshot(
+    state: &LearnState,
+    cut: i32,
+    write: &mut dyn FnMut(Vec<u8>),
+    kinds: &HashMap<i32, Text>,
+    keeps: &dyn Fn(&LearnRecord) -> bool,
+) {
+    let mut writer = SnapshotWriter::new(write, kinds);
+    for r in state.snapshot(cut) {
+        if keeps(&r) {
+            writer.write(&r);
+        }
+    }
+}
+
+/// The state log [bytes] (header and records) replay to: what a start reads.
+pub fn replay(bytes: &[u8]) -> LearnState {
+    let mut state = LearnState::new();
+    let mut reader = Reader::new();
+    FORMAT.read(bytes, &mut |_| {}, None, &mut |kind, fields| {
+        if kind != EMPTIED
+            && let Some(r) = reader.decode(kind, fields)
+        {
+            state.apply(&r);
+        }
+        Ok(())
+    });
+    state
+}
+
+fn is_import(r: &LearnRecord) -> bool {
+    matches!(r, LearnRecord::ImportBatch { .. } | LearnRecord::Imported { .. } | LearnRecord::ImportUndo { .. })
+}
+
+/// Folds [log] (header and records) at [cut]: the snapshot and the records up to the last one older than the cut,
+/// replayed, become a snapshot; later records stay as written. False, nothing written, if no tail record is older
+/// than the cut.
+pub fn fold(log: &[u8], cut: i32, to: &mut dyn Write) -> io::Result<bool> {
+    let walk = Walk::new(log);
+    // after the last tail record older than the cut; one with no minute goes with those before it, but an import's
+    // is as old as the record before it: a tail of imports alone folds with no commit after it
+    let mut last: isize = -1;
+    let mut before = i32::MIN;
+    for (i, r) in walk.records.iter().enumerate() {
+        let minute = match r {
+            Some(r) => r.minute().unwrap_or(if is_import(r) { before } else { i32::MAX }),
+            None => i32::MAX,
+        };
+        if let Some(m) = r.as_ref().and_then(LearnRecord::minute) {
+            before = m;
+        }
+        if minute < cut {
+            last = i as isize;
+        }
+    }
+    if last < walk.tail as isize {
+        return Ok(false);
+    }
+    let split = (last + 1) as usize;
+    let mut out = BufWriter::new(to);
+    out.write_all(&FORMAT.header())?;
+    let mut failed = None;
+    write_snapshot(
+        &walk.state(split),
+        cut,
+        &mut |b| {
+            if failed.is_none()
+                && let Err(e) = out.write_all(&b)
+            {
+                failed = Some(e);
+            }
+        },
+        walk.reader.kinds(),
+        &|_| true,
+    );
+    if let Some(e) = failed {
+        return Err(e);
+    }
+    walk.write_from(split, &mut out)?;
+    out.flush()?;
+    Ok(true)
+}
+
+// a log's records except emptied ones: one walk for [fold] and a backup's merge, which must agree where the tail
+// starts
+struct Walk<'a> {
+    log: &'a [u8],
+    spans: Vec<(usize, usize)>,
+    reader: Reader,
+    records: Vec<Option<LearnRecord>>,
+    /// The first record after the snapshot's Cut.
+    tail: usize,
+}
+
+impl<'a> Walk<'a> {
+    fn new(log: &'a [u8]) -> Self {
+        let mut spans = Vec::new();
+        FORMAT.spans(log, &mut |start, end| {
+            if log[start + 4] as i8 != EMPTIED {
+                spans.push((start, end));
+            }
+        });
+        let mut reader = Reader::new();
+        // one that does not read is kept as it is
+        let records: Vec<Option<LearnRecord>> =
+            spans.iter().map(|&(start, end)| reader.decode(log[start + 4] as i8, &log[start + 5..end - 4])).collect();
+        let tail = records.iter().position(|r| matches!(r, Some(LearnRecord::Cut))).map_or(0, |i| i + 1);
+        Walk { log, spans, reader, records, tail }
+    }
+
+    /// The records before [until], replayed afresh.
+    fn state(&self, until: usize) -> LearnState {
+        let mut s = LearnState::new();
+        for r in self.records[..until].iter().flatten() {
+            s.apply(r);
+        }
+        s
+    }
+
+    /// The records from [from] on, as written.
+    fn write_from(&self, from: usize, out: &mut dyn Write) -> io::Result<()> {
+        if from >= self.spans.len() {
+            return Ok(());
+        }
+        let start = self.spans[from].0;
+        out.write_all(&self.log[start..self.spans.last().unwrap().1])
+    }
+}
