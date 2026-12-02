@@ -2,11 +2,10 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::dictionary::TableDictionary;
+pub use super::merged::Coded;
+use super::merged::{Found, GROUP_SHIFT, Item, LENGTH_SHIFT, MAX_LENGTH, MergedOrder, OUTSIDE_SHIFT};
 use super::options::TableOptions;
 use std::collections::HashSet;
-
-/// A pair of code and text, as the Kotlin side's `Pair<String, String>`.
-pub type Coded = (Vec<u16>, Vec<u16>);
 
 /// What the ranking reads of the user (`TableSession`'s collaborators): the words the table remembered
 /// (`SavedPhrases`), what one lexicon shares with it (`SharedWords`), and what a code hides (blocked under it,
@@ -73,140 +72,6 @@ pub struct Weighing<'l> {
 /// `SentencePicker.pick` over a code's 重码, likeliest first, and their weights: the one to put first.
 pub type Pick<'l> = &'l dyn Fn(&[Vec<u16>], &[f32]) -> Option<usize>;
 
-/// A candidate (`TableSession.Item`): a table entry ([index]) or an outside word; a [pinyin] entry's [code] is its
-/// pinyin without the marker.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Item {
-    pub code: Vec<u16>,
-    pub text: Vec<u16>,
-    pub index: Option<usize>,
-    pub pinyin: bool,
-}
-
-impl Item {
-    fn outside((code, text): Coded) -> Self {
-        Item { code, text, index: None, pinyin: false }
-    }
-
-    pub fn in_table(&self) -> bool {
-        self.index.is_some()
-    }
-}
-
-// a ranking key: group, code length, from outside the table, position
-const GROUP_SHIFT: u32 = 62;
-const LENGTH_SHIFT: u32 = 54;
-const OUTSIDE_SHIFT: u32 = 32;
-const MAX_LENGTH: i64 = 0xff;
-const POSITION_MASK: i64 = 0xffff_ffff;
-
-/// A code's candidates as ranking positions (`table/Found.kt`): saved phrases, the table's entries (first [coded]
-/// by code, the rest by pinyin), the shared words, then what the merged order added.
-struct Found {
-    saved: Vec<Item>,
-    entries: Vec<usize>,
-    coded: usize,
-    others: Vec<Item>,
-    tail: Vec<Item>,
-}
-
-impl Found {
-    fn shared_from(&self) -> usize {
-        self.saved.len() + self.entries.len()
-    }
-
-    fn size(&self) -> usize {
-        self.shared_from() + self.others.len()
-    }
-
-    fn add_tail(&mut self, item: Item) -> usize {
-        self.tail.push(item);
-        self.size() + self.tail.len() - 1
-    }
-
-    fn item(&self, at: usize) -> Option<&Item> {
-        if at < self.saved.len() {
-            Some(&self.saved[at])
-        } else if at >= self.size() {
-            Some(&self.tail[at - self.size()])
-        } else if at >= self.shared_from() {
-            Some(&self.others[at - self.shared_from()])
-        } else {
-            None
-        }
-    }
-
-    fn spelt(&self, at: usize) -> bool {
-        (self.saved.len() + self.coded..self.shared_from()).contains(&at)
-    }
-
-    fn entry(&self, at: usize) -> usize {
-        self.entries[at - self.saved.len()]
-    }
-}
-
-/// The table's candidates in sorted order with the merged dictionaries' longer-code words merged in lazily
-/// (`table/MergedOrder.kt`).
-struct MergedOrder<'s> {
-    sorted: Vec<usize>,
-    keys: Vec<i64>,
-    tail: Box<dyn Iterator<Item = Item> + 's>,
-    sort_by_code_length: bool,
-    positions: Vec<usize>,
-    sorted_at: usize,
-    pending: Option<Item>,
-}
-
-impl MergedOrder<'_> {
-    fn get(&mut self, k: usize, found: &mut Found) -> Option<usize> {
-        while self.positions.len() <= k && self.step(found) {}
-        self.positions.get(k).copied()
-    }
-
-    fn prefix(&mut self, count: usize, found: &mut Found) -> Vec<usize> {
-        if count > 0 {
-            self.get(count - 1, found);
-        }
-        self.positions[..count.min(self.positions.len())].to_vec()
-    }
-
-    fn index_of_first(&mut self, found: &mut Found, predicate: impl Fn(&Found, usize) -> bool) -> usize {
-        let mut k = 0;
-        loop {
-            match self.get(k, found) {
-                None => return k,
-                Some(at) if predicate(found, at) => return k,
-                _ => k += 1,
-            }
-        }
-    }
-
-    // a sorted key goes after a merged word whose code is shorter than its own
-    fn before(&self, key: i64, item: &Item) -> bool {
-        self.sort_by_code_length
-            && (key >> GROUP_SHIFT) & 1 == 1
-            && ((key >> LENGTH_SHIFT) & MAX_LENGTH) > (item.code.len() as i64).min(MAX_LENGTH)
-    }
-
-    fn step(&mut self, found: &mut Found) -> bool {
-        if self.pending.is_none() {
-            self.pending = self.tail.next();
-        }
-        let at = match &self.pending {
-            t if self.sorted_at < self.sorted.len()
-                && t.as_ref().is_none_or(|t| !self.before(self.keys[self.sorted_at], t)) =>
-            {
-                self.sorted_at += 1;
-                self.sorted[self.sorted_at - 1]
-            }
-            Some(_) => found.add_tail(self.pending.take().unwrap()),
-            None => return false,
-        };
-        self.positions.push(at);
-        true
-    }
-}
-
 /// A code's candidates ranked lazily, each text once (`TableSession.Ranking`), blocked ones out. Emoji and custom
 /// phrases, which the session places among them, are not here.
 pub struct Ranking<'s> {
@@ -252,10 +117,7 @@ impl<'s> Ranking<'s> {
 
     // `Longer.item`
     fn item(&self, at: usize) -> Item {
-        match self.found.item(at) {
-            Some(item) => item.clone(),
-            None => entry_item(self.table, self.found.entry(at)),
-        }
+        self.found.candidate(at, self.table)
     }
 
     fn step(&mut self) {
@@ -268,15 +130,6 @@ impl<'s> Ranking<'s> {
         if !blocked && self.seen.insert(item.text.clone()) {
             self.items.push(item);
         }
-    }
-}
-
-fn entry_item(table: &TableDictionary, index: usize) -> Item {
-    let code = table.code(index);
-    if table.is_pinyin(index) {
-        Item { code: code[1..].to_vec(), text: table.text(index), index: Some(index), pinyin: true }
-    } else {
-        Item { code, text: table.text(index), index: Some(index), pinyin: false }
     }
 }
 
@@ -384,7 +237,7 @@ impl<'d, 'a> TableLookup<'d, 'a> {
         let shared = if alone { user.mine(code) } else { user.words(code) };
         let others: Vec<Item> = shared.into_iter().filter(|(c, t)| !user.is_saved(c, t)).map(Item::outside).collect();
         let no_sort = (code.len() as i64).min(o.no_sort_input_length as i64);
-        let mut found = Found { saved: saved_here, entries, coded: coded.len(), others, tail: Vec::new() };
+        let mut found = Found::new(saved_here, entries, coded.len(), others);
         let mut keys: Vec<i64> = (0..found.size())
             .map(|at| match found.item(at) {
                 Some(extra) => self.key(at, extra.code.len(), no_sort, false, true),
@@ -401,15 +254,7 @@ impl<'d, 'a> TableLookup<'d, 'a> {
         } else {
             Box::new(user.longer(code, o.sort_by_code_length).filter(|(c, t)| !user.is_saved(c, t)).map(Item::outside))
         };
-        let mut order = MergedOrder {
-            sorted: keys.iter().map(|k| (k & POSITION_MASK) as usize).collect(),
-            keys: keys.clone(),
-            tail: words,
-            sort_by_code_length: o.sort_by_code_length,
-            positions: Vec::new(),
-            sorted_at: 0,
-            pending: None,
-        };
+        let mut order = MergedOrder::new(keys.clone(), words, o.sort_by_code_length);
         // the 重码: whole-code candidates past those kept in order; none after the first longer code
         let longer = keys.iter().position(|&k| ((k >> LENGTH_SHIFT) & MAX_LENGTH) > code.len() as i64);
         let reach = if code.len() as i64 <= no_sort { 0 } else { longer.unwrap_or(keys.len()) };
@@ -488,7 +333,7 @@ impl<'d, 'a> TableLookup<'d, 'a> {
 }
 
 /// `ownFirst`: a code's own candidate first, if it has one (libime's rule), before what pinyin spelt.
-fn own_first(order: &mut [usize], spelt: impl Fn(usize) -> bool) {
+pub(crate) fn own_first(order: &mut [usize], spelt: impl Fn(usize) -> bool) {
     if order.is_empty() || !spelt(order[0]) {
         return;
     }

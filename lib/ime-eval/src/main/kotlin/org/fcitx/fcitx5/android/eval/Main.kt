@@ -419,6 +419,12 @@ internal val COMMANDS = listOf(
         File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { TableDump.run(table, words, it, w) } }
         0
     },
+    Command("table-session-dump", "<table.data> <pinyin.data> <script.txt> <out.tsv>", 4..4) { args, _, _ ->
+        val (tablePath, dataPath, scriptPath, outPath) = args.operands
+        val table = TableDictionary(CodeTable.load(mapFile(tablePath), verify = false))
+        File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { TableSessionDump.run(table, loadData(dataPath), it, w) } }
+        0
+    },
     Command("english-dump", "<english.data> <inputs.txt> <out.tsv>", 3..3) { args, _, _ ->
         val (dataPath, inputsPath, outPath) = args.operands
         File(outPath).bufferedWriter().use { w ->

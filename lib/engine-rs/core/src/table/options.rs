@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
+use super::roots::{KeyLabels, TableRoots};
+use crate::text::Text;
+
 /// A table input method's behaviour beyond its data (`table/TableOptions.kt`), fcitx's table `.conf` options as
-/// libime reads them: the settings ranking and slips read. A length limit of -1 holds at any length, 0 turns its
-/// rule off. Keys are UTF-16 units. What only the session or the keyboard reads (page size, roots, key labels,
-/// the 拼 key, word offers, 空格上屏联想词) is not here.
+/// libime reads them. A length limit of -1 holds at any length, 0 turns its rule off. Keys are UTF-16 units.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TableOptions {
     pub auto_select: bool,
@@ -18,6 +19,15 @@ pub struct TableOptions {
     pub hint: bool,
     pub end_keys: Vec<u16>,
     pub selection_keys: Vec<u16>,
+    pub page_size: usize,
+    pub roots: Option<&'static TableRoots>,
+    pub key_labels: KeyLabels,
+    /// Whether 拼 (`Action::LookUp`) turns pinyin lookup on: the keyboard has the key.
+    pub look_up_key: bool,
+    /// 逐字打出后给出组词: characters typed one at a time are offered as a word to remember.
+    pub offer_words: bool,
+    /// 空格上屏联想词.
+    pub space_picks_prediction: bool,
 }
 
 impl Default for TableOptions {
@@ -34,6 +44,12 @@ impl Default for TableOptions {
             hint: true,
             end_keys: Vec::new(),
             selection_keys: Vec::new(),
+            page_size: 5,
+            roots: None,
+            key_labels: KeyLabels::None,
+            look_up_key: true,
+            offer_words: true,
+            space_picks_prediction: false,
         }
     }
 }
@@ -50,6 +66,9 @@ impl TableOptions {
             order_by_use: true,
             matching_key: key(b'z'),
             pinyin_key: key(b'z'),
+            roots: Some(TableRoots::wubi86()),
+            // z looks one word up; the key's place is ⇧
+            look_up_key: false,
             ..Self::default()
         }
     }
@@ -61,7 +80,14 @@ impl TableOptions {
 
     /// `TableOptions.CANGJIE`.
     pub fn cangjie() -> Self {
-        TableOptions { no_match_auto_select_length: 0, matching_key: key(b'*'), hint: false, ..Self::default() }
+        TableOptions {
+            no_match_auto_select_length: 0,
+            matching_key: key(b'*'),
+            hint: false,
+            roots: Some(TableRoots::cangjie()),
+            key_labels: KeyLabels::Names,
+            ..Self::default()
+        }
     }
 
     /// `TableOptions.ZIRANMA`.
@@ -92,6 +118,14 @@ impl TableOptions {
             "DEFAULT" => Self::default(),
             _ => return None,
         })
+    }
+
+    /// `shown`: [code] as the preedit shows it: in roots where the keys are labelled and the roots go there.
+    pub fn shown(&self, code: &[u16]) -> Text {
+        match self.roots {
+            Some(r) if self.key_labels != KeyLabels::None => r.spell(code),
+            _ => code.to_vec(),
+        }
     }
 
     /// `reaches`: whether [length] typed keys reach [limit].
