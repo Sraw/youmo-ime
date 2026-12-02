@@ -245,7 +245,7 @@ internal object DecodeDump {
     }
 
     /** A trie laid out breadth first, children in syllable order and together, as the app's tries are. */
-    private class ListTrie(entries: List<Pair<IntArray, Int>>) : StartWords {
+    internal class ListTrie(entries: List<Pair<IntArray, Int>>) : StartWords {
         val syllables = ArrayList<Int>()
         val firstChildren = ArrayList<Int>()
         val childCounts = ArrayList<Int>()
