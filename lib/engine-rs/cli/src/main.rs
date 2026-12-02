@@ -12,7 +12,7 @@ use std::process::ExitCode;
 use std::time::Instant;
 use youmo_engine::data::{ModelScorer, NO_WORD};
 use youmo_engine::lattice::{Decoder, DecoderParts};
-use youmo_engine::{PinyinData, PinyinSegmenter};
+use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(

@@ -15,4 +15,4 @@ pub mod pinyin;
 
 pub use data::{DataError, PinyinData};
 pub use lattice::{Candidate, Decoder, DecoderParts, Decoding};
-pub use pinyin::{PinyinSegmenter, SyllableGraph};
+pub use pinyin::{PinyinSegmenter, Segmenter, ShuangpinScheme, ShuangpinSegmenter, SyllableGraph};

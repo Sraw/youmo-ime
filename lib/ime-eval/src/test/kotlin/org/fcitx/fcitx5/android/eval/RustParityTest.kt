@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.eval
 import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -44,7 +45,11 @@ class RustParityTest {
         File(dir, DATA).writeBytes(made.data())
         val data = PinyinData.load(ByteBuffer.wrap(File(dir, DATA).readBytes()))
         for ((name, typos) in DUMPS) {
-            val script = if (name == FEATURES) made.features() else made.inputs(typos)
+            val script = when (name) {
+                FEATURES -> made.features()
+                SHUANGPIN -> made.shuangpin()
+                else -> made.inputs(typos)
+            }
             File(dir, name).bufferedWriter().use { DecodeDump.run(data, script.asSequence(), typos, it) }
         }
     }
@@ -211,6 +216,64 @@ class RustParityTest {
             return out
         }
 
+        /** Each 双拼 scheme: typing on, whole readings, initials alone, half typed, random keys, slips, fuzzy pairs, Latin letters. */
+        fun shuangpin(): List<String> {
+            val out = ArrayList<String>()
+            val schemes = listOf(
+                "ZIRANMA" to ShuangpinScheme.ZIRANMA, "MICROSOFT" to ShuangpinScheme.MICROSOFT, "XIAOHE" to ShuangpinScheme.XIAOHE,
+                "SHOUDAO" to ShuangpinScheme.SHOUDAO, "LUAN17" to ShuangpinScheme.LUAN17,
+            )
+            for ((name, scheme) in schemes) {
+                fun code(s: String) = scheme.encode(Syllables.id(s))
+                val typed = words.filter { w -> w.second.size > 1 && w.second.all { code(it) != null } }
+                fun spelt(n: Int) = List(n) { typed.random(random).second }.flatten()
+                fun keys(reading: List<String>) = reading.joinToString("") { code(it)!! }
+                val keys = ('a'..'z').toList() + ';'
+                out += "@shuangpin $name"
+                out += "@incremental on"
+                repeat(3) {
+                    val s = keys(spelt(2 + random.nextInt(2)))
+                    (1..s.length).forEach { out += s.substring(0, it) }
+                    (s.length - 1 downTo s.length / 2).forEach { out += s.substring(0, it) }
+                }
+                out += "@incremental off"
+                repeat(25) {
+                    val reading = spelt(1 + random.nextInt(3))
+                    val k = keys(reading)
+                    out += k
+                    out += reading.joinToString("") { code(it)!!.take(1) }
+                    out += k.dropLast(1)
+                    out += k.substring(0, 2) + reading.drop(1).joinToString("") { code(it)!!.take(1) }
+                }
+                repeat(25) { out += String(CharArray(1 + random.nextInt(6)) { keys.random(random) }) }
+                out += listOf("jv", "qv", "a", "e", "o", "aa", "ee", "oo", ";", "y;", "AB", "niAB", "Ua", "ni'hao")
+                out += "@abbreviations off"
+                repeat(6) { spelt(2).let { r -> out += code(r[0])!!.take(1) + keys(r.drop(1)) } }
+                out += "@abbreviations on"
+                out += "@neighbours on"
+                repeat(12) {
+                    val s = keys(spelt(1 + random.nextInt(2)))
+                    val i = random.nextInt(s.length)
+                    val slipped = NEIGHBOURS[s[i]]?.random(random)?.let { s.substring(0, i) + it + s.substring(i + 1) } ?: s
+                    out += slipped
+                    out += slipped + "\t\t" + slipped.map { touch(it) }.joinToString(" ")
+                }
+                out += "@neighbours off"
+                out += "@fuzzy ${Fuzzy.entries.joinToString(",")}"
+                repeat(8) { out += keys(spelt(1 + random.nextInt(2))) }
+                out += "@fuzzy -"
+                out += "@latin on"
+                out += listOf("ab", "abab", "ni" + "ab")
+                out += "@latin off"
+                repeat(3) {
+                    val s = keys(spelt(2))
+                    out += "$s\t\t\tw40 m8 a0,${1 + random.nextInt(s.length)} s${1 + random.nextInt(s.length)}"
+                }
+            }
+            out += "@shuangpin -"
+            return out
+        }
+
         private fun touch(c: Char): String {
             fun place() = random.nextInt(-50, 51) / 100f
             val near = NEIGHBOURS[c].orEmpty().toList().joinToString("") { "|$it,${random.nextInt(-1, 2)}.0,${random.nextInt(-1, 2)}.0,1.0,1.0" }
@@ -222,7 +285,8 @@ class RustParityTest {
         const val SEED = 20261202
         const val DATA = "fixture.data"
         const val FEATURES = "features.tsv"
-        val DUMPS = listOf("typos.tsv" to true, "no-typos.tsv" to false, FEATURES to true)
+        const val SHUANGPIN = "shuangpin.tsv"
+        val DUMPS = listOf("typos.tsv" to true, "no-typos.tsv" to false, FEATURES to true, SHUANGPIN to true)
 
         // each key's neighbours on a QWERTY layout, as KeyNeighbours has them
         val NEIGHBOURS: Map<Char, String> = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm").let { rows ->

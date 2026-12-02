@@ -15,7 +15,7 @@ pub struct SyllableMatches {
 }
 
 impl SyllableMatches {
-    fn of(m: &BTreeMap<i32, i32>) -> Self {
+    pub(crate) fn of(m: &BTreeMap<i32, i32>) -> Self {
         SyllableMatches { syllables: m.keys().copied().collect(), flags: m.values().copied().collect() }
     }
 
@@ -65,7 +65,7 @@ pub struct SpellingIndex {
     pub arena: Arc<[SyllableMatches]>,
 }
 
-const INITIALS: [&str; 23] = [
+pub(crate) const INITIALS: [&str; 23] = [
     "b", "p", "m", "f", "d", "t", "n", "l", "g", "k", "h", "j", "q", "x", "r", "z", "c", "s", "y", "w", "zh", "ch",
     "sh",
 ];
@@ -82,7 +82,8 @@ pub(crate) fn split(spelling: &str) -> Option<(&str, &str)> {
     Some((init, &spelling[init.len()..]))
 }
 
-fn keep_best(into: &mut BTreeMap<i32, i32>, syllable: i32, flags: i32) {
+/// Fewer flags win: an exact spelling beats a fuzzy one beats a typo.
+pub(crate) fn keep_best(into: &mut BTreeMap<i32, i32>, syllable: i32, flags: i32) {
     match into.get(&syllable) {
         Some(&old) if flags >= old => {}
         _ => {
@@ -117,18 +118,25 @@ fn build_node() -> BuildNode {
 }
 
 /// [part] itself, then its partner under each rule, flagged fuzzy (`SpellingIndex.variants`).
-fn variants(part: &str, rules: &[Fuzzy]) -> Vec<(String, i32)> {
+pub(crate) fn variants(part: &str, rules: &[Fuzzy]) -> Vec<(String, i32)> {
     let mut out = vec![(part.to_string(), 0)];
     out.extend(rules.iter().filter_map(|r| r.partner(part)).map(|p| (p.to_string(), FUZZY)));
     out
 }
 
 /// Also `lue` for `lve`: both standard.
-fn finals(fin: &str, rules: &[Fuzzy]) -> Vec<(String, i32)> {
+pub(crate) fn finals(fin: &str, rules: &[Fuzzy]) -> Vec<(String, i32)> {
     let mut out = variants(fin, rules);
     if fin == "ve" {
         out.push(("ue".to_string(), 0));
     }
+    out
+}
+
+/// With no initial the final is the syllable, so a partner that is no syllable (ou's u) spells nothing.
+pub(crate) fn finals_after(init: &str, fin: &str, rules: &[Fuzzy]) -> Vec<(String, i32)> {
+    let mut out = finals(fin, rules);
+    out.retain(|(f, _)| !init.is_empty() || syllables().id(f) >= 0);
     out
 }
 

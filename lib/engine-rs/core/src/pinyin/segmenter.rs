@@ -5,7 +5,7 @@ use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph};
 use super::keys::{SlipCost, Slips, Touch, key_neighbours};
 use super::latin::{LatinSource, letter_matches, marked};
 use super::spelling_index::{SpellingIndex, SyllableMatches};
-use super::{Fuzzy, syllables};
+use super::{Fuzzy, Segmenter, syllables};
 
 const VOWELS: &[u16] = &[b'a' as u16, b'e' as u16, b'i' as u16, b'o' as u16, b'u' as u16, b'v' as u16];
 
@@ -55,10 +55,6 @@ impl<'l> PinyinSegmenter<'l> {
 
     pub fn index(&self) -> &SpellingIndex {
         &self.index
-    }
-
-    pub fn segment(&self, input: &str) -> SyllableGraph {
-        self.segment_utf16(&input.encode_utf16().collect::<Vec<_>>(), None)
     }
 
     /// [touches]: each place's tapped key and neighbours, for reading slips.
@@ -207,6 +203,17 @@ impl<'l> PinyinSegmenter<'l> {
         let next = if c < 0x80 { self.index.child(node, c as u8) } else { -1 };
         next >= 0
             && (self.index.matches(next) != 0 || self.index.initial(next) != 0 || self.index.extensions(next) != 0)
+    }
+}
+
+impl Segmenter for PinyinSegmenter<'_> {
+    fn segment_touched(
+        &self,
+        input: &[u16],
+        _taps: Option<&[f32]>,
+        touches: Option<&[Option<Touch>]>,
+    ) -> SyllableGraph {
+        self.segment_utf16(input, touches)
     }
 }
 
