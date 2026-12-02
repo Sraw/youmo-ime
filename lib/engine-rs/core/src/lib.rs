@@ -11,7 +11,11 @@
 pub mod data;
 pub mod dump;
 pub mod lattice;
+pub mod learn;
 pub mod pinyin;
+pub mod store;
+pub mod text;
+pub(crate) mod util;
 
 pub use data::{DataError, PinyinData};
 pub use lattice::{Candidate, Decoder, DecoderParts, Decoding};
