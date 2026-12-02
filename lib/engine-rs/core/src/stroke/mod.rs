@@ -8,21 +8,29 @@
 //! [`StrokeFilter`] keeps another input method's candidates by strokes drawn (笔画筛选) and [`lookup_found`] is
 //! pinyin's lookup by strokes (笔画查字). Text is UTF-16, as the Kotlin engine's `Char`s.
 //!
-//! What the user has learned (调频, pins, blocks, their own words) comes in through [`StrokeUser`]; the
-//! sessions themselves are not ported.
+//! What the user has learned (调频, pins, blocks, their own words) comes in through [`StrokeUser`]. The sessions:
+//! [`StrokeSession`] (笔画 as an input method), [`StrokeLookup`] (笔画查字 over pinyin's) and
+//! [`StrokeFilterSession`] (笔画筛选 over another's).
 
 pub mod dump;
 mod filter;
+mod filter_session;
 mod finder;
 mod index;
+pub mod lookup;
+mod session;
+pub mod session_dump;
 mod shape;
 mod strokes;
 mod unicode;
 mod words;
 
 pub use filter::{CandidateSource, StrokeFilter};
+pub use filter_session::StrokeFilterSession;
 pub use finder::{Found, NoUser, StrokeFinder, StrokeUser};
 pub use index::StrokeIndex;
+pub use lookup::StrokeLookup;
+pub use session::{BlockWith, CodeBlocks, IDLE_SPLIT, SHOWN_WILDCARD, StrokeOptions, StrokeParts, StrokeSession};
 pub use shape::StrokeShape;
 pub use strokes::{CharScore, Strokes, lookup_found};
 pub use words::StrokeWords;
@@ -31,6 +39,12 @@ use crate::lattice::{ModelScores, TextWords};
 
 /// The model's words as 笔画 weighs them: [`TextWords`] with its default scorer.
 pub type ModelWords<'m, 'a> = TextWords<'m, 'a, ModelScores<'m, 'a>>;
+
+/// What the sessions ask of a text, given as a closure: a reading, whether it is held, the blocks under strokes.
+pub type TextTo<'d, T> = Box<dyn Fn(&[u16]) -> T + 'd>;
+
+/// Told a text (a forgotten prediction's).
+pub type TextSink<'d> = Box<dyn FnMut(&[u16]) + 'd>;
 
 /// 笔画's screen keys as its session reads them, `StrokeKeys` of `engine/stroke/StrokeKeys.kt`: private use, so a
 /// hardware `h` or `'` stays apart from the screen's.
