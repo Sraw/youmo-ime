@@ -16,6 +16,8 @@
 //!   ime-eval's `table-dump`; the pinyin data's model weighs them where the script turns it on.
 //! - `english-dump <english.data> <script>`: an English script read, in the format of ime-eval's `english-dump`.
 //! - `english-bench <english.data> <script> [rounds]`: the same script's reads timed.
+//! - `english-session-dump <english.data> <script>`: an English session driven by a script, in the format of
+//!   ime-eval's `english-session-dump`.
 //! - `rerank-dump <model.safetensors> <large.safetensors|-> <inputs>`: the sentence reranker's scores and picks
 //!   ([`rerank_dump`]).
 //! - `phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]`: the phrase lookups' answers
@@ -47,7 +49,7 @@ use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]\n       youmo-engine dict-compile <pinyin.data> <out.ymd> <source>...\n       youmo-engine phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]\n       youmo-engine reading-dump <pinyin.data> <charinfo.data> <inputs> [--strokes <stroke.data>]\n       youmo-engine session-dump <pinyin.data> <script>\n       youmo-engine stroke-session-dump <pinyin.data> <stroke.data> <script> [--charinfo <charinfo.data>]"
+        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine english-session-dump <english.data> <script>\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]\n       youmo-engine dict-compile <pinyin.data> <out.ymd> <source>...\n       youmo-engine phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]\n       youmo-engine reading-dump <pinyin.data> <charinfo.data> <inputs> [--strokes <stroke.data>]\n       youmo-engine session-dump <pinyin.data> <script>\n       youmo-engine stroke-session-dump <pinyin.data> <stroke.data> <script> [--charinfo <charinfo.data>]"
     );
     ExitCode::from(2)
 }
@@ -366,6 +368,11 @@ fn english(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         "english-dump" => {
             let mut text = String::new();
             youmo_engine::english::dump::run(&data, &lines, &mut text);
+            out.write_all(text.as_bytes())?;
+        }
+        "english-session-dump" => {
+            let mut text = String::new();
+            youmo_engine::english::session_dump::run(&data, &script, &mut text);
             out.write_all(text.as_bytes())?;
         }
         "english-bench" => {
