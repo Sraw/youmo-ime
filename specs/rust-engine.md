@@ -72,8 +72,8 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
 |---|---|---|
 | P0 | `pinyin.data`'s vocabulary, dictionary and model; full pinyin's segmenter (typos on or off); one decode from scratch: lattice, beam search, sentences and first words; the parity checks and CI | done |
 | P1 | the rest of a pinyin decode: user words, fuzzy pairs, slips and touches, tones, the coarse list, layer priors, building on the last key's decode; 双拼, nine keys and the grouped keyboards (注音 and 双拼 on them included) | done |
-| P2 | the other input methods' decoding: tables, English, strokes, then phrases, readings, glide, the handwriting decoder, rerank | done: tables' lookup, 笔画's and English's decoding (typed, nine keys, glide, autocorrection), the phrase lookups, the readings, the sentence reranker and the handwriting decoder; pinyin's and tables' glide readings (`PinyinGlide`, `TableGlide`) and the sessions' keys, pages and learning come with P3 |
-| P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost`, held to the Kotlin one over the UAT cases | user words, learning, its controls and backups done; sessions: the boundary (`Session`, `Action`, `Snapshot`), the helpers they share and `PinyinSession` (full pinyin, 双拼, the nine keys, grouped keyboards and 注音) held to Kotlin's, with the session dump the other sessions share; the other sessions, `Engines` and `EngineHost` to come |
+| P2 | the other input methods' decoding: tables, English, strokes, then phrases, readings, glide, the handwriting decoder, rerank | done: tables' lookup, 笔画's and English's decoding (typed, nine keys, glide, autocorrection), the phrase lookups, the readings, the sentence reranker and the handwriting decoder; pinyin's and tables' glide readings (`PinyinGlide`, `TableGlide`) came with P3's `GlideSession` |
+| P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost`, held to the Kotlin one over the UAT cases | user words, learning, its controls and backups done; sessions: the boundary (`Session`, `Action`, `Snapshot`), the helpers they share, `PinyinSession` (full pinyin, 双拼, the nine keys, grouped keyboards and 注音), the 笔画, table, English, glide and handwriting sessions held to Kotlin's, with the session dump they share; `Engines` and `EngineHost` to come |
 | P4 | Android binds at that door (a `.so` per ABI from cargo-ndk), behind a setting, measured on phones; then the other platforms | |
 | P5 | the Kotlin engine goes | |
 
@@ -181,6 +181,18 @@ into the Kotlin user words on every lookup, and go once the user words move.
    other input methods' files (`UserImportParityTest`): ime-core's zstd frames and libime's 电报码 table, libime
    pinyin dictionaries (the fixtures and generated tries in `tries.bin`) and uat's Sogou `.scel` files, each whole,
    cut and with bytes set, as what they unpack to or the error's message, and list lines' counts.
+   Glide on a Chinese input method (`parity/glide-session/`, `GlideSessionParityTest`): `GlideSession` over a
+   stand-in input method both engines have (`StandInSession`, `stand_in`), so the session is held alone; glides
+   simulated as `GlideRun` draws them over the fixture's words in full pinyin and 自然码 and over the 五笔 and 仓颉
+   golden tables' codes, read by the real `PinyinGlide` and `TableGlide` over the user's model, or carrying made-up
+   readings; then picks (of the other readings' words too), the space, pages, keys and letters, taking back,
+   blocking another reading, held-back words, every setting, and picks learned, undone and blocked between glides,
+   each glide's readings with score bits. Handwriting (`parity/handwriting-session/`,
+   `HandwritingSessionParityTest`): `HandwritingSession` alone and under an `InkOver` over the stand-in, on the
+   handwriting goldens' `pinyin.data`, the recognizer's readings made up: pieces written in turn, rewritten, taken
+   back, held and read late, picks, keys, the host's field with its end deleted (retyping), contexts, predictions,
+   forgets, blocks and pins, undos and unblocks, a sentence picker, held and coarse characters, every setting.
+   What the stand-in and the hooks were told follows each step.
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -225,6 +237,11 @@ over thirty scripts `TableSessionParityTest`'s typist drove on that data (six se
 differ after a remembered word took back the characters typed for it: `UserSide` applies a step's log changes
 together against the state after them, Kotlin's `HabitCounts` each against the state it made. With the
 Kotlin runner applying them as `UserSide` does, that script is identical too.
+The glide and handwriting sessions: the golden tests' scripts made over v0.7.0's `pinyin.data` and its 五笔, 仓颉,
+二笔 and 自然码 tables (`glide-session-dump`, `handwriting-session-dump` against ime-eval's): 26 glide scripts, 21,474
+actions (glides drawn by `GlideRun` and read by the real decoders over the user's model), 74,699 lines; 12
+handwriting scripts, alone and under an `InkOver`, the readings made up around the data's characters, 28,496
+actions, 89,390 lines; all identical.
 
 ### Running the checks
 
@@ -261,8 +278,11 @@ per line.
   `Corrections`, `TypedKeys`, `NineKeyWords`, `GlideDecoder`; the session, `EnglishSession`, with `EnglishUser` (the
   user's words in `learn.log`), `EnglishBlocks` (which `user::backup_lists` reads by), `EnglishPhrases`, and
   `session_dump`; the decoders take the user's words through a scorer trait),
-  `glide` (`GlideLayout`, `GlidePath`), `handwriting` (`HandwritingDecoder` over the recognizers' readings, the user's
-  readings through `UserWords::reading`; `features`, `InkFeatures`' raster, planes and path, with fdlibm's `atan2` and
+  `glide` (`GlideLayout`, `GlidePath`; `PinyinGlide` and `TableGlide`, the readings of a glide in pinyin, 双拼 and
+  the tables; `GlideSession`, glide over a Chinese input method's session; `dump`), `handwriting`
+  (`HandwritingDecoder` over the recognizers' readings, the user's readings through `UserWords::reading`;
+  `HandwritingSession`, the readings coming in as the Ink action's, and `InkOver`, handwriting over another
+  session's keys; `session_dump`; `features`, `InkFeatures`' raster, planes and path, with fdlibm's `atan2` and
   `hypot` ported, as the JVM's `Math` computes them; whether bionic's agree is not yet measured), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
   fold; the habits sessions read and learn by: `LogHabits`, `HabitRanker`, `CommitRows`, `KeyedRows`, `LastWord`,
   `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl`, `LogRewrites`, `LearningOp`, `LearningMenu`,
@@ -278,6 +298,7 @@ per line.
   `Enforced`, `NineKeys`, `PressedKeys`, `Retype`, `Reading`, `PreeditPlaces`, `LongPlacing`, `CoarseCandidates`,
   `OfferRules`, `AsideBlocks`, `TableHabitOrder`, `TableWordOffers`; `PinyinSession` for full pinyin, 双拼, the nine keys and grouped keyboards; time as
   values in a `Clock` the owner sets; `script` and `dump`, the session parity format every session's dump shares),
+  `stand_in` (the plain input method under the wrapping sessions' dumps, and the questions they answer),
   `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
   it, Java's `isLetter` and `isDigit`, from `tools/Letters.java` and `tools/Digits.java`, Kotlin's `isWhitespace`, `isIdeographic`;
   `charset`: UTF-8, GB18030 and UTF-16 decoded as the JVM decodes them, malformed input and a reader's buffers
@@ -288,7 +309,8 @@ per line.
   only library calls are `sqrt` and `floor` (exact in IEEE), no fused multiply-add on either side, and the int8
   products are exact integers. The Kotlin one's read ahead on another thread is a call here (`Scorer::read_next`).
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `table-dump`, `stroke-dump`,
-  `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump`, `session-dump`, `stroke-session-dump` and `table-session-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
+  `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump`, `session-dump`, `stroke-session-dump`,
+  `table-session-dump`, `glide-session-dump` and `handwriting-session-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
   sentence model; `user-dump` (a log and a
   script, in UserParityTest's lines) and `dict-compile` (libime sources into a `.ymd`).
 - `parity`: the golden files.
