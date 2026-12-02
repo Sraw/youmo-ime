@@ -104,7 +104,13 @@ into the Kotlin user words on every lookup, and go once the user words move.
    sources, and what the reader reads in them). The table input methods' lookup (`parity/table/`,
    `TableParityTest`): four made-up tables laid out as 五笔, 仓颉, 二笔 and 自然码, and over every code and its
    prefixes the candidates as a table session ranks them (wildcards, pinyin entries, 组词规则, 调频 by the model,
-   keys read as their neighbours). 笔画 (`parity/stroke/`, `StrokeParityTest`): the stroke index, the words by
+   keys read as their neighbours). The table session itself (`parity/table-session/`, `TableSessionParityTest`
+   through ime-eval's `TableSessionDump`): on the same four tables, with the decoder's fixture as word model and
+   pinyin, a typist driving a live session through scenes of settings (auto-commit and empty codes, wildcards,
+   end and label keys, pages of three, space picks, habits off and on, 调频 by use, the 拼 key and the lookup,
+   offers to remember words, shared and merged words, held characters, slips, the sentence picker), and after
+   every step the snapshot, with asks of candidates, offers, why, readings, rereads, hand-backs and the
+   remembered words and the log's state between scenes. 笔画 (`parity/stroke/`, `StrokeParityTest`): the stroke index, the words by
    strokes, the lookup's and `StrokeFilter`'s lists, and the ranking after the text before. The 笔画 sessions
    (`parity/stroke-session/`, `StrokeSessionParityTest`, over `parity/stroke/`'s data): scripts typed into
    `StrokeSession`, `StrokeFilter` over it and `StrokeLookup` over a stand-in pinyin, each step chosen from
@@ -212,7 +218,13 @@ space and the second candidate, committed raw, 联想 picked or put away, learni
 The 笔画 sessions: `stroke-session-dump` on the same pack's `pinyin.data` and `stroke.data`, with a
 `charinfo.data` of lexicon/stroke-order.tsv's mainland orders, over nine scripts `StrokeSessionScript` typed on that
 data (`--make <seed>`; the 3,000 likeliest characters and words): 64,778 actions and 7,440 questions, 4,308
-commits, 1,713 snapshots of 联想 and 153 word offers, 198,992 identical lines.
+commits, 1,713 snapshots of 联想 and 153 word offers, 198,992 identical lines. The table session:
+`table-session-dump` on the same pack's 五笔 (`wbx`), 仓颉, 二笔, 自然码 and 五笔拼音 tables with its `pinyin.data`,
+over thirty scripts `TableSessionParityTest`'s typist drove on that data (six seeds a table): 69,918 actions and
+11,102 questions, 332,082 lines; 29 scripts identical. In the thirtieth, one 二笔 lookup's pinyin candidates
+differ after a remembered word took back the characters typed for it: `UserSide` applies a step's log changes
+together against the state after them, Kotlin's `HabitCounts` each against the state it made. With the
+Kotlin runner applying them as `UserSide` does, that script is identical too.
 
 ### Running the checks
 
@@ -238,7 +250,8 @@ per line.
   `PinyinData` with its `WordLayers` and `ToneTable`, `NgramModel`, `CodeTable`, `WordIndex`, `CharInfo`, `CharLevels`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
   the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,
   `GroupedShuangpinSegmenter`; Latin words on keys), `lattice` (`Decoder`, `LayerPrior`, user and coarse
-  words, `TextWords`), `table` (`TableDictionary`, `TableLookup`, `TableSlips`), `stroke` (`Strokes`, `StrokeIndex`,
+  words, `TextWords`), `table` (`TableDictionary`, `TableLookup`, `TableSlips`; `TableSession` with its pinyin
+  lookup `PinyinLookUp`, remembered words `SavedPhrases` and the offers to remember them `TableWordOffers`), `stroke` (`Strokes`, `StrokeIndex`,
   `StrokeWords`, `StrokeFinder`, `StrokeFilter`; the sessions `StrokeSession`, `StrokeLookup` over another
   session and `StrokeFilterSession`, the Kotlin `StrokeFilter` as a session; `session_dump`), `phrase` (`Chaizi`, `ShuangpinParts`, `KeyedParts`,
   `CustomPhrases`, `PhraseBook`, `TextVariables` with the clock passed in, `CommonWords`, `CommonWordBook`,
@@ -275,7 +288,7 @@ per line.
   only library calls are `sqrt` and `floor` (exact in IEEE), no fused multiply-add on either side, and the int8
   products are exact integers. The Kotlin one's read ahead on another thread is a call here (`Scorer::read_next`).
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `table-dump`, `stroke-dump`,
-  `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump`, `session-dump` and `stroke-session-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
+  `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump`, `session-dump`, `stroke-session-dump` and `table-session-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
   sentence model; `user-dump` (a log and a
   script, in UserParityTest's lines) and `dict-compile` (libime sources into a `.ymd`).
 - `parity`: the golden files.

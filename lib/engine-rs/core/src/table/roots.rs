@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+use crate::text::{Text, u16s};
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
+/// A table's roots (字根) per letter key (`table/TableRoots.kt`): their [names] and [all] of them; [in_preedit]: the
+/// code shows as roots too (仓颉's one root a key); 五笔's keys hold many, so its code stays letters.
+#[derive(Debug, PartialEq)]
+pub struct TableRoots {
+    pub names: HashMap<u16, Text>,
+    pub all: HashMap<u16, Vec<Text>>,
+    pub in_preedit: bool,
+}
+
+/// `KeyLabels`: what of the roots the keys show.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum KeyLabels {
+    None,
+    Names,
+    Roots,
+}
+
+impl KeyLabels {
+    /// By its Kotlin name.
+    pub fn named(name: &str) -> Option<KeyLabels> {
+        match name {
+            "NONE" => Some(KeyLabels::None),
+            "NAMES" => Some(KeyLabels::Names),
+            "ROOTS" => Some(KeyLabels::Roots),
+            _ => None,
+        }
+    }
+}
+
+// `roots`: "a日 b月" as key to name
+fn roots(pairs: &str) -> HashMap<u16, Text> {
+    pairs
+        .split(' ')
+        .map(|p| {
+            let u = u16s(p);
+            (u[0], u[1..].to_vec())
+        })
+        .collect()
+}
+
+const CANGJIE: &str =
+    "a日 b月 c金 d木 e水 f火 g土 h竹 i戈 j十 k大 l中 m一 n弓 o人 p心 q手 r口 s尸 t廿 u山 v女 w田 x難 y卜 z重";
+
+const WUBI86_NAMES: &str =
+    "g王 f土 d大 s木 a工 h目 j日 k口 l田 m山 t禾 r白 e月 w人 q金 y言 u立 i水 o火 p之 n已 b子 v女 c又 x纟";
+
+const WUBI86_ALL: [(char, &str); 25] = [
+    ('g', "王 龶 戋 五 一"),
+    ('f', "土 士 二 干 十 寸 雨"),
+    ('d', "大 犬 三 古 石 厂 丆 ナ 镸"),
+    ('s', "木 丁 西 覀"),
+    ('a', "工 戈 艹 廾 廿 匚 七 弋"),
+    ('h', "目 上 止 卜 ⺊ 虍 丨"),
+    ('j', "日 曰 早 刂 虫"),
+    ('k', "口 川"),
+    ('l', "田 甲 囗 四 罒 皿 车 力"),
+    ('m', "山 由 贝 冂 几"),
+    ('t', "禾 竹 ⺮ 丿 彳 攵 夂"),
+    ('r', "白 手 扌 龵 斤"),
+    ('e', "月 彡 乃 用 豕 爫"),
+    ('w', "人 亻 八 癶"),
+    ('q', "金 钅 勹 ⺈ 乂 儿 夕"),
+    ('y', "言 讠 文 方 广 亠 丶"),
+    ('u', "立 辛 六 门 疒 丬 冫 丷"),
+    ('i', "水 氵 氺 小 ⺌"),
+    ('o', "火 灬 米"),
+    ('p', "之 辶 廴 冖 宀 礻 衤"),
+    ('n', "已 巳 己 尸 心 忄 羽 乙"),
+    ('b', "子 孑 耳 了 也 卩 阝 凵"),
+    ('v', "女 刀 九 臼 彐 巛"),
+    ('c', "又 巴 马 厶"),
+    ('x', "纟 弓 匕 幺"),
+];
+
+impl TableRoots {
+    /// `TableRoots.CANGJIE`: roots on the keys and in the preedit (日月, not ab).
+    pub fn cangjie() -> &'static TableRoots {
+        static ROOTS: OnceLock<TableRoots> = OnceLock::new();
+        ROOTS.get_or_init(|| {
+            let names = roots(CANGJIE);
+            let all = names.iter().map(|(k, v)| (*k, vec![v.clone()])).collect();
+            TableRoots { names, all, in_preedit: true }
+        })
+    }
+
+    /// `TableRoots.WUBI86`: 王码五笔 86's 键名 and roots per key; its code stays letters.
+    pub fn wubi86() -> &'static TableRoots {
+        static ROOTS: OnceLock<TableRoots> = OnceLock::new();
+        ROOTS.get_or_init(|| TableRoots {
+            names: roots(WUBI86_NAMES),
+            all: WUBI86_ALL.iter().map(|(k, v)| (*k as u16, v.split(' ').map(u16s).collect())).collect(),
+            in_preedit: false,
+        })
+    }
+
+    /// `spell`: [code] in roots, one character per letter (so the cursor counts the same), the rest as typed.
+    pub fn spell(&self, code: &[u16]) -> Text {
+        if !self.in_preedit {
+            return code.to_vec();
+        }
+        code.iter()
+            .map(|c| match self.names.get(c) {
+                Some(n) if n.len() == 1 => n[0],
+                _ => *c,
+            })
+            .collect()
+    }
+}
