@@ -275,6 +275,15 @@ impl NineKeyLetters {
         against_rows(index, x, if y.is_nan() { HALF } else { y }, &cells)
     }
 
+    /// `sameKey`: whether [c] is on the key [key] stands for: a code's letters, or the group of a letter typed as itself.
+    pub fn same_key(&self, key: u16, c: u16) -> bool {
+        if self.is_code(key) {
+            return self.letters(key).contains(&c);
+        }
+        let lower = if (b'A' as u16..=b'Z' as u16).contains(&key) { key + 32 } else { key };
+        self.keys.iter().any(|k| k.contains(&c) && k.contains(&lower))
+    }
+
     pub fn is_code(&self, c: u16) -> bool {
         self.codes.contains(&c)
     }

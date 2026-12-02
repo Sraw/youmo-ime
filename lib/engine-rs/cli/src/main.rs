@@ -23,6 +23,8 @@
 //!   ime-eval's `phrase-dump`.
 //! - `reading-dump <pinyin.data> <charinfo.data> <inputs> [--strokes <stroke.data>]`: candidates' readings, cards
 //!   and tones for a script, in the format of ime-eval's `reading-dump`.
+//! - `session-dump <pinyin.data> <script>`: a pinyin session driven by a script, each step's snapshot and answers,
+//!   in the format of ime-eval's `session-dump`; the time to run it on stderr.
 
 mod rerank_dump;
 
@@ -68,6 +70,18 @@ fn map(path: &str) -> std::io::Result<memmap2::Mmap> {
     let file = std::fs::File::open(path)?;
     // SAFETY: the file is read only, and nothing here writes it while it is mapped.
     unsafe { memmap2::Mmap::map(&file) }
+}
+
+fn session_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let data_map = map(&args[2])?;
+    let data = PinyinData::open(&data_map, false)?;
+    let script = std::fs::read_to_string(&args[3])?;
+    let started = Instant::now();
+    let mut lines = String::new();
+    youmo_engine::session::dump::run(&data, &script, &mut lines);
+    eprintln!("run_ms\t{:.1}", started.elapsed().as_secs_f64() * 1000.0);
+    std::io::stdout().lock().write_all(lines.as_bytes())?;
+    Ok(())
 }
 
 fn user_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
@@ -224,6 +238,9 @@ fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     }
     if mode == "user-dump" {
         return user_dump(args);
+    }
+    if mode == "session-dump" {
+        return session_dump(args);
     }
     if mode == "table-dump" {
         return table_dump(args);

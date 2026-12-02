@@ -13,7 +13,7 @@ use crate::pinyin::{Kind, SyllableGraph, SyllableMatches, syllables};
 use std::sync::OnceLock;
 
 // children walked, not searched, up to this many per match
-const WALKED_PER_MATCH: usize = 2;
+pub(crate) const WALKED_PER_MATCH: usize = 2;
 // words at a node a longer word is looked for, and taken per longer reading
 const LOOK_AHEAD_WORDS: i32 = 16;
 const EXTENSIONS_PER_READING: i32 = 4;

@@ -5,6 +5,7 @@
 
 use super::flags::{ABBREV, COMPLETION, FUZZY, NEIGHBOUR};
 use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph};
+use super::keyed::Keyed;
 use super::keys::{SlipCost, Slips, Touch};
 use super::latin::{LatinSource, letter_syllable, marked_on_keys};
 use super::nine_keys::NineKeyLetters;
@@ -58,6 +59,7 @@ pub struct GroupedShuangpinSegmenter<'l> {
     picked_initial: Option<HashMap<Vec<u16>, u32>>,
     // each key's a–z as letter syllables, for Latin words (the nine keys' `;` has none)
     key_letters: HashMap<u16, u32>,
+    codes_of: HashMap<i32, Vec<String>>,
 }
 
 impl<'l> GroupedShuangpinSegmenter<'l> {
@@ -76,14 +78,21 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
             let keys: Vec<u16> = code.encode_utf16().map(|c| letters.key(c)).collect();
             keys.iter().all(|&k| letters.is_code(k)).then_some(keys)
         };
+        // each syllable's codes in letters, fuzzy ones too, in the order found: what keys_shown picks from
+        let mut codes_of: HashMap<i32, Vec<String>> = HashMap::new();
         let keep = |table: &mut HashMap<Vec<u16>, BTreeMap<i32, i32>>,
                     final_ids: &mut HashMap<Vec<u16>, BTreeMap<i32, i32>>,
+                    codes_of: &mut HashMap<i32, Vec<String>>,
                     code: &str,
                     id: i32,
                     flags: i32,
                     init: &str| {
             let Some(keys) = grouped(code) else { return };
             keep_best(table.entry(keys.clone()).or_default(), id, flags);
+            let known = codes_of.entry(id).or_default();
+            if !known.iter().any(|c| c == code) {
+                known.push(code.to_string());
+            }
             if !init.is_empty() {
                 let mut k = utf16(init);
                 k.push(keys[1]);
@@ -111,7 +120,7 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
                         if f != fin && f_flags == 0 {
                             aliased.push((code, id, flags, i.clone()));
                         } else {
-                            keep(&mut table, &mut final_ids, &code, id, flags, &i);
+                            keep(&mut table, &mut final_ids, &mut codes_of, &code, id, flags, &i);
                         }
                     }
                     if i.is_empty() && f.len() == 2 {
@@ -125,13 +134,17 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
             table.iter().filter(|(_, m)| m.values().any(|&f| f == 0)).map(|(k, _)| k.clone()).collect();
         for (code, id, flags, i) in &aliased {
             if grouped(code).is_some_and(|k| !taken.contains(&k)) {
-                keep(&mut table, &mut final_ids, code, *id, *flags, i);
+                keep(&mut table, &mut final_ids, &mut codes_of, code, *id, *flags, i);
             }
         }
         for (code, id, flags) in &spelt {
             let Some(keys) = grouped(code) else { continue };
             if scheme.lead_vowel || !taken.contains(&keys) {
                 keep_best(table.entry(keys).or_default(), *id, *flags);
+                let known = codes_of.entry(*id).or_default();
+                if !known.iter().any(|c| c == code) {
+                    known.push(code.clone());
+                }
             }
         }
         let mut arena = vec![SyllableMatches::default()];
@@ -219,6 +232,7 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
             picked,
             picked_initial,
             key_letters,
+            codes_of,
         }
     }
 
@@ -397,6 +411,107 @@ impl Segmenter for GroupedShuangpinSegmenter<'_> {
 
     fn as_typed(&self, text: &[u16]) -> Vec<u16> {
         self.letters.as_typed(text)
+    }
+}
+
+impl Keyed for GroupedShuangpinSegmenter<'_> {
+    fn letters(&self) -> &NineKeyLetters {
+        &self.letters
+    }
+
+    fn is_key(&self, c: u16) -> bool {
+        self.letters.is_code(c)
+    }
+
+    fn initials_of(&self, code: u16) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        for &l in self.letters.letters(code) {
+            let Some(key) = char::from_u32(l as u32) else { continue };
+            for i in self.scheme.initials_on(key) {
+                if !out.iter().any(|o| o == i) {
+                    out.push(i.to_string());
+                }
+            }
+        }
+        out.retain(|i| self.by_initial.contains_key(&utf16(i)));
+        out
+    }
+
+    fn started(&self, syllable: i32, _keys: usize) -> Vec<u16> {
+        let spelling = syllables().spelling(syllable);
+        match split(spelling) {
+            Some((init, _)) if !init.is_empty() => utf16(init),
+            _ => spelling.encode_utf16().take(1).collect(),
+        }
+    }
+
+    // as a phrase key on 26 keys: an initial as its key, a syllable each way the scheme types it
+    fn taken_as(&self, spelling: &str) -> Vec<String> {
+        if self.by_initial.contains_key(&utf16(spelling)) {
+            return self.scheme.initial_keys(spelling).chars().map(String::from).collect();
+        }
+        let id = syllables().id(spelling);
+        if id < 0 {
+            return Vec::new();
+        }
+        let Some((init, fin)) = split(spelling) else { return Vec::new() };
+        let mut out: Vec<String> = Vec::new();
+        for c in self.scheme.codes(init, fin).into_iter().chain(self.scheme.encode(id)) {
+            if !out.contains(&c) {
+                out.push(c);
+            }
+        }
+        out
+    }
+
+    // what the code row shows once taken (an initial its taught key), so the bar and the row agree
+    fn keys_offered(&self, offered: &[u16]) -> Option<Vec<u16>> {
+        if self.by_initial.contains_key(offered) {
+            let s = String::from_utf16_lossy(offered);
+            return self.scheme.initial_keys(&s).chars().next().map(|c| utf16(&c.to_string()));
+        }
+        let id = syllables().id(&String::from_utf16_lossy(offered));
+        if id >= 0 { self.keys_shown(offered, id) } else { None }
+    }
+
+    /// `keysShown`: the scheme's letters that read [syllable] off [text], as many as were pressed.
+    fn keys_shown(&self, text: &[u16], syllable: i32) -> Option<Vec<u16>> {
+        let codes = self.codes_of.get(&syllable)?;
+        let mut taken = 0;
+        while taken < text.len() && is_lower(text[taken]) {
+            taken += 1;
+        }
+        let initial = &text[..taken];
+        if taken > 0 && !self.by_initial.contains_key(initial) {
+            let id = syllables().id(&String::from_utf16_lossy(initial));
+            let code = self.scheme.encode(if id >= 0 { id } else { syllable }).unwrap_or_else(|| codes[0].clone());
+            return Some(utf16(&code));
+        }
+        // what each place may be: a taken initial's keys, then each key's letters
+        let mut places: Vec<Vec<u16>> = Vec::new();
+        if !initial.is_empty() {
+            places.push(utf16(&self.scheme.initial_keys(&String::from_utf16_lossy(initial))));
+        }
+        for &c in text.iter().filter(|&&c| self.letters.is_code(c)) {
+            places.push(self.letters.letters(c).to_vec());
+        }
+        let fit =
+            |code: &Vec<u16>| (0..places.len()).filter(|&j| j < code.len() && places[j].contains(&code[j])).count();
+        // the first of the most fitting, as maxBy
+        let mut best: Option<(Vec<u16>, usize)> = None;
+        for code in codes.iter().map(|c| utf16(c)) {
+            let f = fit(&code);
+            if best.as_ref().is_none_or(|(_, b)| f > *b) {
+                best = Some((code, f));
+            }
+        }
+        let mut best = best.expect("a code").0;
+        best.truncate(places.len());
+        Some(best)
+    }
+
+    fn ends_syllable_after(&self, lead: &[u16], final_key: u16) -> bool {
+        self.ends_syllable(lead, final_key)
     }
 }
 
