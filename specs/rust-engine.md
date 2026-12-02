@@ -72,13 +72,14 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
 |---|---|---|
 | P0 | `pinyin.data`'s vocabulary, dictionary and model; full pinyin's segmenter (typos on or off); one decode from scratch: lattice, beam search, sentences and first words; the parity checks and CI | done |
 | P1 | the rest of a pinyin decode: user words, fuzzy pairs, slips and touches, tones, the coarse list, layer priors, building on the last key's decode; 双拼, nine keys and the grouped keyboards (注音 and 双拼 on them included) | done |
-| P2 | Android calls the Rust decoder behind a setting, at the decoder's level; measured on phones | |
-| P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost` | |
-| P4 | tables, English, strokes, phrases, glide, the handwriting decoder, rerank | |
-| P5 | the Kotlin engine goes; other platforms bind | |
+| P2 | the other input methods' decoding: tables, English, strokes, then phrases, readings, glide, the handwriting decoder, rerank | |
+| P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost`, held to the Kotlin one over the UAT cases | |
+| P4 | Android binds at that door (a `.so` per ABI from cargo-ndk), behind a setting, measured on phones; then the other platforms | |
+| P5 | the Kotlin engine goes | |
 
 Each phase lands with its parity checks; the app switches a part over only once its checks hold on the
-release's data.
+release's data. Android binds once, at `EngineHost`'s door: a binding at the decoder's level would call back
+into the Kotlin user words on every lookup, and go once the user words move.
 
 ## Holding the port to the Kotlin engine
 
@@ -94,7 +95,7 @@ release's data.
    `@shuangpin XIAOHE`, `@fuzzy …`, `@prior new=0.4`; `DecodeDump`'s comment lists them all), so one list
    covers a keyboard or a feature.
 3. Later: ime-core's engine tests run through `EngineHost` against the Rust engine (P3), the UAT replay
-   (`:lib:ime-eval:uatTest`), and timings on phones (P2).
+   (`:lib:ime-eval:uatTest`), and timings on phones (P4).
 
 At P0, on v0.7.0's text pack: 46,902 inputs (every key prefix of the three sets) give identical output,
 typos on and off. At P1, on the same data, identical too: those prefixes with every decoding feature on;
