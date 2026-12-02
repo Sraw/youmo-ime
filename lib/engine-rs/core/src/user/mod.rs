@@ -9,6 +9,7 @@ mod bits;
 pub mod char_gate;
 pub mod continuations;
 mod counts;
+pub mod dictionary_compiler;
 pub mod dictionary_file;
 pub mod dump;
 pub mod habit_counts;
