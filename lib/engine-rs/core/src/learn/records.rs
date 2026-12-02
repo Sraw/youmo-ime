@@ -55,18 +55,23 @@ pub const TABLE_BLOCK_ROW: i8 = 65;
 pub const DATE_ROW: i8 = 80;
 
 /// [record] as one log record; an event, or a row that names no kind. Panics for a row naming a kind, as Kotlin's
-/// `error`.
+/// `error`, and for a text too long to write.
 pub fn encode(record: &LearnRecord) -> Vec<u8> {
+    try_encode(record).expect("a text too long for a record")
+}
+
+/// [encode], or None for a record with a text past 64 KB as UTF-8, where Kotlin's `writeUTF` throws.
+pub fn try_encode(record: &LearnRecord) -> Option<Vec<u8>> {
     encode_with(record, &mut |_| panic!("a snapshot row needs its kinds"))
 }
 
-fn encode_with(record: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i32) -> Vec<u8> {
+fn encode_with(record: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i32) -> Option<Vec<u8>> {
     if let LearnRecord::Unknown { kind: t, fields } = record {
-        return FORMAT.record(*t, fields);
+        return Some(FORMAT.record(*t, fields));
     }
     let mut out = DataOut::new();
     fields(&mut out, record, kind);
-    FORMAT.record(type_of(record), &out.bytes)
+    (!out.too_long).then(|| FORMAT.record(type_of(record), &out.bytes))
 }
 
 fn type_of(record: &LearnRecord) -> i8 {
@@ -744,7 +749,8 @@ impl<'w> SnapshotWriter<'w> {
             kinds.insert(tag.clone(), id);
             rows.push(kind_row(id, tag));
             id
-        });
+        })
+        .expect("a text too long for a record");
         for r in rows {
             (self.write)(r);
         }

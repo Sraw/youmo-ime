@@ -28,11 +28,13 @@ fn eof<T>() -> IoResult<T> {
 #[derive(Default)]
 pub struct DataOut {
     pub bytes: Vec<u8>,
+    /// A text was past what `writeUTF` takes and left out, where Java throws.
+    pub too_long: bool,
 }
 
 impl DataOut {
     pub fn new() -> Self {
-        DataOut { bytes: Vec::new() }
+        DataOut { bytes: Vec::new(), too_long: false }
     }
 
     pub fn byte(&mut self, v: i32) {
@@ -59,10 +61,13 @@ impl DataOut {
         self.bytes.extend_from_slice(b);
     }
 
-    /// `writeUTF`: a text past 65 535 encoded bytes is the writer's bug, as Java throws.
+    /// `writeUTF`: a text past 65 535 encoded bytes is left out and marked [too_long](Self::too_long).
     pub fn utf(&mut self, s: &[u16]) {
         let len: usize = s.iter().map(|&c| utf_len(c)).sum();
-        assert!(len <= 0xFFFF, "encoded string too long: {len} bytes");
+        if len > 0xFFFF {
+            self.too_long = true;
+            return;
+        }
         self.short(len as i32);
         for &c in s {
             match utf_len(c) {
