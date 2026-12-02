@@ -27,8 +27,8 @@ pub struct SavedPhrases<'d> {
     table: &'d TableDictionary<'d>,
     im: Text,
     log: Option<Arc<Mutex<LearnLog>>>,
-    /// The last [Tapped]: the notice's 撤销 may reach it.
-    pub tapped: Option<Tapped>,
+    // the last [Tapped]: the notice's 撤销 may reach it, from any session of the table
+    tapped: RefCell<Option<Tapped>>,
     // by the record's id and table words' version
     read: RefCell<(u64, i64, Rc<ByCode>)>,
 }
@@ -39,7 +39,16 @@ fn lock(log: &Mutex<LearnLog>) -> std::sync::MutexGuard<'_, LearnLog> {
 
 impl<'d> SavedPhrases<'d> {
     pub fn new(table: &'d TableDictionary<'d>, im: Text, log: Option<Arc<Mutex<LearnLog>>>) -> Self {
-        SavedPhrases { table, im, log, tapped: None, read: RefCell::new((u64::MAX, -1, Rc::default())) }
+        SavedPhrases { table, im, log, tapped: RefCell::new(None), read: RefCell::new((u64::MAX, -1, Rc::default())) }
+    }
+
+    /// The last [Tapped].
+    pub fn tapped(&self) -> Option<Tapped> {
+        self.tapped.borrow().clone()
+    }
+
+    pub fn set_tapped(&self, tapped: Option<Tapped>) {
+        *self.tapped.borrow_mut() = tapped;
     }
 
     /// `saved()`: the map as the record now has it.

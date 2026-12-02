@@ -55,12 +55,15 @@ pub fn run<'d>(data: &'d PinyinData<'d>, blobs: &'d dyn Blobs, script: &str, out
     let small = small_buf.as_deref().and_then(|b| SentenceModel::load(b, false).ok());
     let large = large_buf.as_deref().and_then(|b| SentenceModel::load(b, false).ok());
     let user_latin = UserLatin::default();
+    let tables = super::shelf::TableFiles::new(blobs);
+    let shelf = super::shelf::Shelf::new(data, &index, &tables, strokes.as_ref(), char_info.as_ref());
     let assets = EngineAssets::new(data, &index, &latin, blobs, Box::new(|_| {}))
         .with_english(english.as_ref())
         .with_strokes(strokes.as_ref())
         .with_char_info(char_info.as_ref())
         .with_models(small.as_ref(), large.as_ref())
-        .with_user_latin(&user_latin);
+        .with_user_latin(&user_latin)
+        .with_shelf(Some(&shelf));
     let assets = Rc::new(assets);
     let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000)));
     let clock = Clock::shared();
@@ -441,6 +444,23 @@ fn set_setting(s: &mut EngineSettings, name: &str, arg: &str) {
                 "ZHUYIN" => ReadingStyle::Zhuyin,
                 other => panic!("no reading style {other}"),
             }
+        }
+        "table" if arg == "-" => s.tables.clear(),
+        "table" => {
+            let (group, rest) = arg.split_once(':').expect("Group:settings");
+            let mut t = super::settings::TableSettings::default();
+            for kv in rest.split(',').filter(|kv| !kv.is_empty()) {
+                let (k, v) = kv.split_once('=').expect("key=value");
+                match k {
+                    "auto" => t.auto_select = Some(on(v)),
+                    "hint" => t.hint = Some(on(v)),
+                    "order" => t.order_by_use = Some(on(v)),
+                    "labels" => t.key_labels = Some(v.to_string()),
+                    "offer" => t.offer_words = Some(on(v)),
+                    other => panic!("no table setting {other}"),
+                }
+            }
+            s.tables.insert(group.to_string(), t);
         }
         other => panic!("no setting @{other}"),
     }

@@ -47,6 +47,16 @@ impl<'d, 'a, S: WordScorer> TextWords<'d, 'a, S> {
         TextWords { model, index, scorer }
     }
 
+    /// The same words weighed by [scorer]: `TextWords(model, index, scorer)` over the same data.
+    pub fn with_scorer<T: WordScorer>(&self, scorer: T) -> TextWords<'d, 'a, T> {
+        TextWords { model: self.model, index: self.index, scorer }
+    }
+
+    /// The model the words are weighed by.
+    pub fn model(&self) -> &'d NgramModel<'a> {
+        self.model
+    }
+
     /// `id`: [`NO_WORD`] for none.
     pub fn id(&self, text: &[u16]) -> i32 {
         self.index.find(text)

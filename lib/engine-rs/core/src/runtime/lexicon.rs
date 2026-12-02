@@ -56,6 +56,8 @@ pub struct Lexicon<'d> {
     made: u64,
     latin: Vec<Entry>,
     latin_in: Option<u64>,
+    // texts add() listed since the model was made, in order: each table codes them alone
+    listed_since: Vec<Text>,
 }
 
 impl<'d> Lexicon<'d> {
@@ -77,6 +79,7 @@ impl<'d> Lexicon<'d> {
             made: 0,
             latin: Vec::new(),
             latin_in: None,
+            listed_since: Vec::new(),
         }
     }
 
@@ -96,6 +99,7 @@ impl<'d> Lexicon<'d> {
     /// `user`: the installed model, made from the lists and the record at first need; its home.
     pub fn user(&mut self, learner: &mut Learner) -> Home<'d> {
         if !self.main_made {
+            self.listed_since.clear();
             let mut model = self.model();
             self.lists.apply_to(&mut model);
             learner.attach(&mut model);
@@ -150,6 +154,16 @@ impl<'d> Lexicon<'d> {
         // a session still holding one keeps it till it is dropped, as Kotlin's would
         self.main = Rc::default();
         self.fresh = Rc::default();
+    }
+
+    /// `listedSince`: tables index into it, so only add() and user() change it.
+    pub fn listed_since(&self) -> &[Text] {
+        &self.listed_since
+    }
+
+    /// `addedChanges`.
+    pub fn added_changes(&self) -> i32 {
+        self.lists.added_changes
     }
 
     /// `addedTexts`: hand-added words' texts in list order.
@@ -228,13 +242,24 @@ impl<'d> Lexicon<'d> {
         true
     }
 
+    /// `addNewWord`: as [Lexicon::add_word], Some(true) only where [text] as [pinyin] was not added already: what an
+    /// undo may take off. None where it does not read so, nothing added.
+    pub fn add_new_word(&mut self, text: &[u16], pinyin: &[u16]) -> Option<bool> {
+        word_lists::entry(&lossy(text), &lossy(pinyin)).map(|e| self.add(&[e]) > 0)
+    }
+
     /// `add`: how many were new; unblocked first, as the user asks for them.
     pub fn add(&mut self, entries: &[Entry]) -> usize {
         self.unblock(entries);
         let new = self.lists.add_all(entries);
         if let Some(side) = self.main.borrow_mut().as_mut() {
             for e in &new {
+                let listings = side.model.listings;
                 side.model.list_by_hand(e);
+                // listed now: the tables code it alone
+                if side.model.listings > listings {
+                    self.listed_since.push(e.text.clone());
+                }
             }
         }
         new.len()

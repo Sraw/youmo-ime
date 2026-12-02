@@ -3,9 +3,9 @@
 
 use super::index::ALT_PENALTY;
 use super::words::{MAX_LENGTH, MIN_LENGTH};
-use super::{ModelWords, StrokeIndex, StrokeKeys, StrokeWords, java_compare};
+use super::{StrokeIndex, StrokeKeys, StrokeWords, java_compare};
 use crate::data::NO_WORD;
-use crate::lattice::{TextWordsScratch, previous};
+use crate::lattice::{ModelScores, TextWords, TextWordsScratch, WordScorer, previous};
 use std::cell::RefCell;
 use std::collections::HashSet;
 
@@ -76,10 +76,10 @@ const RECENT: usize = 128;
 /// What the 笔画 session (`StrokeSession`) lists for a pattern after the text before: its `update`, which is
 /// `charsFound` for one character's strokes and `wordsFound` for a 分词 pattern. The session itself (keys,
 /// picks, 联想, learning) is not ported; this is its ranking, the user's part through [`StrokeUser`].
-pub struct StrokeFinder<'f, 's, 'a> {
+pub struct StrokeFinder<'f, 's, 'a, S: WordScorer = ModelScores<'f, 'a>> {
     pub index: &'f StrokeIndex<'s, 'a>,
     pub words: &'f StrokeWords<'s, 'a>,
-    pub text_words: &'f ModelWords<'f, 'a>,
+    pub text_words: &'f TextWords<'f, 'a, S>,
     pub user: &'f dyn StrokeUser,
     scratch: RefCell<TextWordsScratch>,
 }
@@ -103,11 +103,11 @@ impl Listed {
     }
 }
 
-impl<'f, 's, 'a> StrokeFinder<'f, 's, 'a> {
+impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
     pub fn new(
         index: &'f StrokeIndex<'s, 'a>,
         words: &'f StrokeWords<'s, 'a>,
-        text_words: &'f ModelWords<'f, 'a>,
+        text_words: &'f TextWords<'f, 'a, S>,
         user: &'f dyn StrokeUser,
     ) -> Self {
         StrokeFinder { index, words, text_words, user, scratch: RefCell::new(TextWordsScratch::default()) }

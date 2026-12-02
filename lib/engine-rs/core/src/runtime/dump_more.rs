@@ -176,7 +176,7 @@ impl More {
                 let shown: Vec<String> = t.iter().filter(|x| held.contains(*x)).map(|x| esc(x)).collect();
                 q(out, &shown);
             }
-            "?raregrid" => match e.rare_grid(&|_| {}) {
+            "?raregrid" => match e.rare_grid() {
                 None => q(out, &["-".into()]),
                 Some(g) => {
                     let mut hash: i32 = 0;
@@ -190,6 +190,31 @@ impl More {
                     let first: Vec<String> =
                         (0..g.size().min(5)).map(|i| format!("{}:{}", g.chars[i], g.spelling(i))).collect();
                     q(out, &[g.size().to_string(), unread.join(","), hash.to_string(), first.join(",")]);
+                }
+            },
+            "?samecodes" => {
+                let ims: Vec<&str> = f[1].split(',').collect();
+                for (text, words) in e.same_codes(&texts(&f[1..]), &ims) {
+                    let words: Vec<String> = words.iter().map(|(im, w)| format!("{im}:{}", esc(w))).collect();
+                    q(out, &[esc(&text), words.join(",")]);
+                }
+            }
+            "?tablekeys" => {
+                let keys: Vec<String> = e.table_keys(f[1]).iter().map(u16::to_string).collect();
+                q(out, &[keys.join(",")]);
+            }
+            "?tablekeyboard" => match e.table_keyboard(f[1]) {
+                None => q(out, &["-".into()]),
+                Some(k) => {
+                    let keys: Vec<String> = k.keys.iter().map(u16::to_string).collect();
+                    let labels = match k.labels {
+                        crate::table::KeyLabels::None => "NONE",
+                        crate::table::KeyLabels::Names => "NAMES",
+                        crate::table::KeyLabels::Roots => "ROOTS",
+                    };
+                    let fields =
+                        [keys.join(","), b(k.looking_up), labels.into(), b(k.roots.is_some()), b(k.look_up_key)];
+                    q(out, &fields);
                 }
             },
             "?english" => {
