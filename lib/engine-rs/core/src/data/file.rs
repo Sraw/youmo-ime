@@ -18,6 +18,7 @@ pub struct DataFile<'a> {
 impl<'a> DataFile<'a> {
     pub const VERSION: u32 = 2;
     pub const KIND_PINYIN: u32 = 1;
+    pub const KIND_ENGLISH: u32 = 3;
 
     const MAGIC: &'static [u8; 8] = b"FCITXIME";
     const HEADER_BYTES: usize = 24;

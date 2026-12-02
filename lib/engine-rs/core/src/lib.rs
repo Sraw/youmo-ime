@@ -12,6 +12,8 @@
 
 pub mod data;
 pub mod dump;
+pub mod english;
+pub mod glide;
 pub mod lattice;
 pub mod learn;
 pub mod pinyin;
