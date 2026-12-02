@@ -72,7 +72,7 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
 |---|---|---|
 | P0 | `pinyin.data`'s vocabulary, dictionary and model; full pinyin's segmenter (typos on or off); one decode from scratch: lattice, beam search, sentences and first words; the parity checks and CI | done |
 | P1 | the rest of a pinyin decode: user words, fuzzy pairs, slips and touches, tones, the coarse list, layer priors, building on the last key's decode; 双拼, nine keys and the grouped keyboards (注音 and 双拼 on them included) | done |
-| P2 | the other input methods' decoding: tables, English, strokes, then phrases, readings, glide, the handwriting decoder, rerank | tables' lookup and 笔画's done; their sessions' keys, pages and learning come with P3 |
+| P2 | the other input methods' decoding: tables, English, strokes, then phrases, readings, glide, the handwriting decoder, rerank | tables' lookup, 笔画's and English's decoding (typed, nine keys, glide, autocorrection) done; their sessions' keys, pages and learning come with P3 |
 | P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost`, held to the Kotlin one over the UAT cases | |
 | P4 | Android binds at that door (a `.so` per ABI from cargo-ndk), behind a setting, measured on phones; then the other platforms | |
 | P5 | the Kotlin engine goes | |
@@ -100,7 +100,11 @@ into the Kotlin user words on every lookup, and go once the user words move.
    `TableParityTest`): four made-up tables laid out as 五笔, 仓颉, 二笔 and 自然码, and over every code and its
    prefixes the candidates as a table session ranks them (wildcards, pinyin entries, 组词规则, 调频 by the model,
    keys read as their neighbours). 笔画 (`parity/stroke/`, `StrokeParityTest`): the stroke index, the words by
-   strokes, the lookup's and `StrokeFilter`'s lists, and the ranking after the text before.
+   strokes, the lookup's and `StrokeFilter`'s lists, and the ranking after the text before. English
+   (`parity/english/`, `EnglishParityTest`): a made-up `english.data` and a script of keys, text before, touches
+   and asks (autocorrection, as a name, predictions) under `@` settings, typed, on the nine keys and glided; each
+   suggestion's word, id, and score and cost as float bits. `youmo-engine english-dump` and ime-eval's
+   `english-dump` read the same script on the real data.
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -115,7 +119,9 @@ typos on and off. At P1, on the same data, identical too: those prefixes with ev
 every key of 1,500 sentences in each 双拼 scheme; 130,265 inputs over the seven grouped keyboards (nine keys,
 another nine-key split, 14 and 18 keys, one of the user's, 注音 nine keys and 大千), with letters typed as
 themselves, bar-taken syllables, tap places, slips, fuzzy pairs and Latin words; 112,638 inputs of 双拼 on
-the 18 keys and the nine keys under three schemes; 5,541 under layer priors.
+the 18 keys and the nine keys under three schemes; 5,541 under layer priors. English at P2, on the same pack's `english.data`: 187,437 inputs (every key prefix of
+`english.txt`'s 19,669 words in their sentences, slipped and tapped, both nine-key layouts, glides on both
+keyboards), 2,258,583 identical lines.
 
 ### Running the checks
 
@@ -140,10 +146,12 @@ per line.
   the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,
   `GroupedShuangpinSegmenter`; Latin words on keys), `lattice` (`Decoder`, `LayerPrior`, user and coarse
   words, `TextWords`), `table` (`TableDictionary`, `TableLookup`, `TableSlips`), `stroke` (`Strokes`, `StrokeIndex`,
-  `StrokeWords`, `StrokeFinder`, `StrokeFilter`), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock`, `LearnLog` with its
+  `StrokeWords`, `StrokeFinder`, `StrokeFilter`), `english` (`EnglishData`, `EnglishDecoder`, `Autocorrect`,
+  `Corrections`, `TypedKeys`, `NineKeyWords`, `GlideDecoder`; the user's words come in through a scorer trait),
+  `glide` (`GlideLayout`, `GlidePath`), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock`, `LearnLog` with its
   fold), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
   `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
   it, Java's `isLetter`, from `tools/Letters.java`), `dump` (the parity format).
-- `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `table-dump` and `stroke-dump`, in the
-  formats of ime-eval's commands of those names.
+- `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `table-dump`, `stroke-dump` and
+  `english-dump`, in the formats of ime-eval's commands of those names; `english-bench`.
 - `parity`: the golden files.

@@ -24,7 +24,7 @@ pub use code_table::{CodeTable, StringTable};
 pub use file::DataFile;
 pub use ngram::{ModelScorer, NgramModel, Trigrams, java_max, java_min0};
 pub use pinyin_data::{PinyinData, PinyinDictionary, Vocabulary, WordLayers, decode_table};
-pub use word_index::WordIndex;
+pub use word_index::{WordIndex, WordSlots};
 
 use std::fmt;
 
