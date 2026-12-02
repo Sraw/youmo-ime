@@ -33,6 +33,13 @@ pub struct Match {
     pub goes_on: bool,
 }
 
+/// `Retype.Keyed`: what [Retype::match_keyed] typed again, and how many pick rows of the next deleted were typed.
+#[derive(Clone, Debug, Default)]
+pub struct Keyed {
+    pub matched: Match,
+    pub skip: usize,
+}
+
 /// `Retype`.
 pub struct Retype;
 
@@ -70,6 +77,57 @@ impl Retype {
             matched += 1;
         }
         Match { rows: out, typed_again: matched, goes_on: false }
+    }
+
+    /// `matchKeyed`: a handwriting commit's [units] typed again for [deleted], each pick row's character taken where
+    /// [in_candidates] has it among its ink's readings, the run ending at the first it does not; a unit run ending
+    /// inside a deleted commit leaves its rest for the next ([Keyed::skip]). [written]: a deleted commit's own
+    /// characters, the pick rows after are its corrections of an earlier commit.
+    pub fn match_keyed(
+        deleted: &[Commit],
+        skip: usize,
+        units: &[Text],
+        rows: &[Row],
+        in_candidates: &dyn Fn(&Commit, usize, &[u16]) -> bool,
+        written: &dyn Fn(&Commit) -> usize,
+    ) -> Keyed {
+        let mut out = Vec::new();
+        let mut at = 0;
+        let mut matched = 0;
+        let mut from = skip;
+        for k in deleted {
+            let picks: Vec<&Row> =
+                k.rows.iter().filter(|r| r.flags & Row::PICK != 0 && !r.whole()).take(written(k)).collect();
+            if picks.is_empty() {
+                break;
+            }
+            for (i, p) in picks.iter().enumerate().skip(from) {
+                if at == units.len() {
+                    return Keyed { matched: Match { rows: out, typed_again: matched, goes_on: true }, skip: i };
+                }
+                let text = &units[at];
+                if !in_candidates(k, i, text) {
+                    return Keyed { matched: Match { rows: out, typed_again: matched, goes_on: false }, skip: 0 };
+                }
+                let own = rows.iter().any(|r| r.code == p.code && !r.whole() && &r.words.text == text);
+                if !own {
+                    let corrected = if *text != p.shown { Row::CORRECTED } else { 0 };
+                    out.push(Row {
+                        flags: Row::PICK | corrected,
+                        code: p.code.clone(),
+                        prev: Text::new(),
+                        words: Words::of(text.clone(), Text::new()),
+                        how: Row::HOW_PICKED,
+                        origin: Row::DICTIONARY,
+                        shown: p.shown.clone(),
+                    });
+                }
+                at += 1;
+            }
+            from = 0;
+            matched += 1;
+        }
+        Keyed { matched: Match { rows: out, typed_again: matched, goes_on: at == units.len() }, skip: 0 }
     }
 
     /// `byReading`: pinyin's matcher over the deleted commit's keys; whole syllables not read by 简拼 in the middle
