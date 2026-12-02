@@ -16,6 +16,7 @@ mod code_table;
 mod file;
 mod ngram;
 mod pinyin_data;
+mod tone_table;
 mod word_index;
 
 pub use bits::{BitPacked, EliasFano};
@@ -24,6 +25,7 @@ pub use code_table::{CodeTable, StringTable};
 pub use file::DataFile;
 pub use ngram::{ModelScorer, NgramModel, Trigrams, java_max, java_min0};
 pub use pinyin_data::{PinyinData, PinyinDictionary, Vocabulary, WordLayers, decode_table};
+pub use tone_table::ToneTable;
 pub use word_index::WordIndex;
 
 use std::fmt;

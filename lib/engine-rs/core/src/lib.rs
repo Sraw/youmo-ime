@@ -17,6 +17,7 @@ pub mod learn;
 pub mod phrase;
 pub mod pinyin;
 pub mod platform;
+pub mod reading;
 pub mod store;
 pub mod stroke;
 pub mod table;
