@@ -4,7 +4,9 @@
 //! Text as the Kotlin engine holds it: UTF-16 units, lone surrogates and all (a field can hand one over), compared
 //! unit by unit as `String.compareTo` does; and the few `java.lang.Character` questions the engine asks.
 
+pub mod charset;
 mod digits;
+mod gb18030;
 mod letters;
 pub mod marks;
 
@@ -18,6 +20,11 @@ pub fn u16s(s: &str) -> Text {
 /// For messages and dumps: lone surrogates as U+FFFD.
 pub fn lossy(s: &[u16]) -> String {
     String::from_utf16_lossy(s)
+}
+
+/// As `String.toByteArray()` writes [s] once decoded: a lone surrogate as `?`.
+pub fn java_encoded(s: &[u16]) -> String {
+    char::decode_utf16(s.iter().copied()).map(|c| c.unwrap_or('?')).collect()
 }
 
 /// `String.codePointAt` over the whole text: a lone surrogate is a code point of its own.

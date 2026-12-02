@@ -4,16 +4,14 @@
 //! `AsideBlocks`: blocks for what pinyin lists beside its readings, by text in a reading: a parts character in its
 //! own (its hint, toned), an emoji in its word's.
 
-use crate::phrase::word_lists_entry;
 use crate::text::{marks, u16s};
+use crate::user::word_lists;
 use crate::user::{Entry, UserModel};
 
 /// `entry`: None where no reading is known.
 pub fn entry(text: &[u16], hint: &str, stands_for: impl FnOnce() -> Option<Vec<Entry>>) -> Option<Entry> {
     if !hint.is_empty() {
-        let text = String::from_utf16_lossy(text);
-        let word = crate::phrase::kt_trim(&text);
-        return word_lists_entry(&text, &toneless(hint)).map(|s| Entry::new(u16s(word), s));
+        return word_lists::entry(&String::from_utf16_lossy(text), &toneless(hint));
     }
     stands_for().map(|words| Entry::of(text.to_vec(), &words))
 }

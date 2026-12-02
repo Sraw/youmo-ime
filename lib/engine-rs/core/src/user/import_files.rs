@@ -1,0 +1,266 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! Other input methods' word lists as the user dictionary imports them: text lines, and Sogou .scel read to such
+//! lines (`ImportFiles`).
+
+use super::source_text::{java_double, trim};
+use crate::phrase::regex_space;
+use crate::text::{Text, java_encoded};
+use std::io;
+
+/// `ImportFiles.frequency`: a list line's count, its last number (never the first field: `520 wu'er'ling` is a
+/// word).
+pub fn frequency(line: &str) -> Option<f64> {
+    let fields: Vec<&str> = trim(line).split(regex_space).filter(|f| !f.is_empty()).collect();
+    let last = fields.iter().skip(1).rev().find(|f| is_number(f))?;
+    java_double(last)
+}
+
+// as WordLists.line reads numbers (`-?\d+(\.\d+)?`): 3D and NaN are words
+fn is_number(s: &str) -> bool {
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    let s = s.strip_prefix('-').unwrap_or(s);
+    match s.split_once('.') {
+        Some((a, b)) => digits(a) && digits(b),
+        None => digits(s),
+    }
+}
+
+/// `ImportFiles.Word`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Word {
+    pub text: Text,
+    pub pinyin: Text,
+    pub frequency: Option<i32>,
+}
+
+impl Word {
+    /// `line`: `text pin'yin` and the count if any, as Java writes a lone surrogate.
+    pub fn line(&self) -> String {
+        let (text, pinyin) = (java_encoded(&self.text), java_encoded(&self.pinyin));
+        match self.frequency {
+            Some(f) => format!("{text} {pinyin} {f}"),
+            None => format!("{text} {pinyin}"),
+        }
+    }
+}
+
+/// `ImportFiles.Scel`: Sogou's .scel, as fcitx's scel2org5 reads it: a syllable table (Sogou's default if empty),
+/// then word groups per reading with counts. The deleted words' table is not read; unknown syllables are left out.
+pub mod scel {
+    use super::*;
+
+    const HEADERS: [[u8; 12]; 3] = [
+        [0x40, 0x15, 0, 0, 0x44, 0x43, 0x53, 0x01, 0x01, 0, 0, 0],
+        [0x40, 0x15, 0, 0, 0x45, 0x43, 0x53, 0x01, 0x01, 0, 0, 0],
+        [0x40, 0x15, 0, 0, 0xd2, 0x6d, 0x53, 0x01, 0x01, 0, 0, 0],
+    ];
+    const PHRASE_OFFSET: i32 = 0x5C;
+    const ENTRY_OFFSET: i32 = 0x120;
+    const PINYIN_OFFSET: i32 = 0x1540;
+    const PHRASE_INFO: i32 = 17;
+
+    /// `MAX_WORDS`: Sogou's biggest have some hundred thousand; past this it is no cell dictionary.
+    pub const MAX_WORDS: i32 = 1_000_000;
+
+    const MAX_SYLLABLES: i64 = 4096;
+
+    /// `isScel`.
+    pub fn is_scel(head: &[u8]) -> bool {
+        HEADERS.iter().any(|h| head.starts_with(h))
+    }
+
+    /// `read`: the words of a whole .scel file, in its order, to [each]; an error if it is no cell dictionary, cut
+    /// short, over [MAX_WORDS] words or 4096 syllables, or as [each] fails.
+    pub fn read(bytes: &[u8], each: &mut dyn FnMut(Word) -> io::Result<()>) -> io::Result<()> {
+        if !is_scel(bytes) {
+            return Err(io::Error::other("not a .scel file"));
+        }
+        let mut buffer = Buffer { bytes, pos: 0 };
+        match read_words(&mut buffer, each) {
+            Ok(()) => Ok(()),
+            Err(Fail::Io(e)) => Err(e),
+            Err(Fail::Underflow) => Err(io::Error::other("a .scel file cut short")),
+        }
+    }
+
+    /// `writeTextDictionary`: [bytes] as `scel2org5 -o` writes it: `词\tpin'yin\t0` per word, into [out].
+    pub fn write_text_dictionary(bytes: &[u8], out: &mut dyn io::Write) -> io::Result<()> {
+        read(bytes, &mut |w| {
+            out.write_all(format!("{}\t{}\t0\n", java_encoded(&w.text), java_encoded(&w.pinyin)).as_bytes())
+        })
+    }
+
+    enum Fail {
+        Io(io::Error),
+        Underflow,
+    }
+
+    // a ByteBuffer, little-endian: every read is relative or checked, so a file cut short underflows
+    struct Buffer<'a> {
+        bytes: &'a [u8],
+        pos: i32,
+    }
+
+    impl Buffer<'_> {
+        fn seek(&mut self, at: i32) -> Result<(), Fail> {
+            if at < 0 || at as usize > self.bytes.len() {
+                return Err(Fail::Underflow);
+            }
+            self.pos = at;
+            Ok(())
+        }
+
+        fn skip(&mut self, n: i32) -> Result<(), Fail> {
+            self.seek(self.pos.wrapping_add(n))
+        }
+
+        fn get(&mut self, n: usize) -> Result<&[u8], Fail> {
+            let at = self.pos as usize;
+            if self.bytes.len() - at < n {
+                return Err(Fail::Underflow);
+            }
+            self.pos += n as i32;
+            Ok(&self.bytes[at..at + n])
+        }
+
+        fn u16(&mut self) -> Result<i32, Fail> {
+            let b = self.get(2)?;
+            Ok(i32::from(u16::from_le_bytes([b[0], b[1]])))
+        }
+
+        fn int(&mut self) -> Result<i32, Fail> {
+            let b = self.get(4)?;
+            Ok(i32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+        }
+
+        fn u32(&mut self) -> Result<i64, Fail> {
+            Ok(i64::from(self.int()?) & 0xffffffff)
+        }
+
+        fn indices(&mut self) -> Result<Vec<i32>, Fail> {
+            let size = self.u16()?;
+            if size % 2 != 0 {
+                return Err(Fail::Underflow);
+            }
+            (0..size / 2).map(|_| self.u16()).collect()
+        }
+
+        fn string(&mut self) -> Result<Text, Fail> {
+            let units = self.indices()?;
+            let end = units.iter().position(|&u| u == 0).unwrap_or(units.len());
+            Ok(units[..end].iter().map(|&u| u as u16).collect())
+        }
+    }
+
+    fn read_words(buffer: &mut Buffer, sink: &mut dyn FnMut(Word) -> io::Result<()>) -> Result<(), Fail> {
+        buffer.seek(PHRASE_OFFSET)?;
+        // unsigned: 2^31 or more is a file cut short, not one of no words
+        let phrases = buffer.u32()?;
+        let phrase_offset = buffer.int()?;
+        buffer.seek(ENTRY_OFFSET)?;
+        let entries = buffer.u32()?;
+        buffer.seek(PINYIN_OFFSET)?;
+        let syllables = syllables(buffer)?;
+        let mut taken = 0;
+        let mut each = |word: Word| -> Result<(), Fail> {
+            taken += 1;
+            if taken > MAX_WORDS {
+                return Err(Fail::Io(io::Error::other(format!("more than {MAX_WORDS} words: no cell dictionary"))));
+            }
+            sink(word).map_err(Fail::Io)
+        };
+        for _ in 0..entries {
+            let words = buffer.u16()?;
+            let indices = buffer.indices()?;
+            let reading = pinyin(&indices, &syllables);
+            for _ in 0..words {
+                let text = buffer.string()?;
+                let extra = buffer.u16()?;
+                let after = buffer.pos + extra;
+                let frequency = if extra >= 2 { Some(buffer.u16()?) } else { None };
+                buffer.seek(after)?;
+                if let Some(reading) = &reading
+                    && !text.is_empty()
+                {
+                    each(Word { text, pinyin: reading.clone(), frequency })?;
+                }
+            }
+        }
+        if phrases > 0 {
+            buffer.seek(phrase_offset)?;
+        }
+        for _ in 0..phrases {
+            let info = buffer.get(PHRASE_INFO as usize)?;
+            if info[2] == 1 {
+                let indices = buffer.indices()?;
+                let reading = pinyin(&indices, &syllables);
+                let text = buffer.string()?;
+                if let Some(reading) = reading
+                    && !text.is_empty()
+                {
+                    each(Word { text, pinyin: reading, frequency: None })?;
+                }
+            } else {
+                let n = buffer.u16()?;
+                buffer.skip(n)?;
+                let n = buffer.u16()?;
+                buffer.skip(n)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn syllables(buffer: &mut Buffer) -> Result<Vec<Text>, Fail> {
+        let count = buffer.u32()?;
+        if count > MAX_SYLLABLES {
+            return Err(Fail::Io(io::Error::other(format!("{count} syllables: no cell dictionary"))));
+        }
+        let mut out = Vec::new();
+        for _ in 0..count {
+            buffer.u16()?;
+            let s = buffer.string()?;
+            let ue = |l: u8| s.len() == 3 && s[0] == u16::from(l) && s[1] == u16::from(b'u') && s[2] == u16::from(b'e');
+            out.push(if ue(b'l') || ue(b'n') { vec![s[0], u16::from(b'v'), u16::from(b'e')] } else { s });
+        }
+        if out.is_empty() {
+            out = DEFAULT_SYLLABLES.split(' ').map(|s| s.encode_utf16().collect()).collect();
+        }
+        Ok(out)
+    }
+
+    fn pinyin(indices: &[i32], syllables: &[Text]) -> Option<Text> {
+        if indices.is_empty() || indices.iter().any(|&i| i < 0 || i as usize >= syllables.len()) {
+            return None;
+        }
+        let mut out = Vec::new();
+        for (n, &i) in indices.iter().enumerate() {
+            if n != 0 {
+                out.push(u16::from(b'\''));
+            }
+            out.extend_from_slice(&syllables[i as usize]);
+        }
+        Some(out)
+    }
+
+    // Sogou's syllables by index, for a file whose table is empty: scel2org5's guess
+    const DEFAULT_SYLLABLES: &str = concat!(
+        "a ai an ang ao ba bai ban bang bao bei ben beng bi bian biao bie bin bing bo bu ca cai can cang cao ce cen ceng cha ",
+        "chai chan chang chao che chen cheng chi chong chou chu chua chuai chuan chuang chui chun chuo ci cong cou cu cuan ",
+        "cui cun cuo da dai dan dang dao de dei den deng di dia dian diao die ding diu dong dou du duan dui dun duo e ei en ",
+        "eng er fa fan fang fei fen feng fiao fo fou fu ga gai gan gang gao ge gei gen geng gong gou gu gua guai guan guang ",
+        "gui gun guo ha hai han hang hao he hei hen heng hong hou hu hua huai huan huang hui hun huo ji jia jian jiang jiao ",
+        "jie jin jing jiong jiu ju juan jue jun ka kai kan kang kao ke kei ken keng kong kou ku kua kuai kuan kuang kui kun ",
+        "kuo la lai lan lang lao le lei leng li lia lian liang liao lie lin ling liu lo long lou lu luan lve lun luo lv ma ",
+        "mai man mang mao me mei men meng mi mian miao mie min ming miu mo mou mu na nai nan nang nao ne nei nen neng ni ",
+        "nian niang niao nie nin ning niu nong nou nu nuan nve nun nuo nv o ou pa pai pan pang pao pei pen peng pi pian ",
+        "piao pie pin ping po pou pu qi qia qian qiang qiao qie qin qing qiong qiu qu quan que qun ran rang rao re ren reng ",
+        "ri rong rou ru rua ruan rui run ruo sa sai san sang sao se sen seng sha shai shan shang shao she shei shen sheng ",
+        "shi shou shu shua shuai shuan shuang shui shun shuo si song sou su suan sui sun suo ta tai tan tang tao te tei teng ",
+        "ti tian tiao tie ting tong tou tu tuan tui tun tuo wa wai wan wang wei wen weng wo wu xi xia xian xiang xiao xie xin ",
+        "xing xiong xiu xu xuan xue xun ya yan yang yao ye yi yin ying yo yong you yu yuan yue yun za zai zan zang zao ze zei ",
+        "zen zeng zha zhai zhan zhang zhao zhe zhei zhen zheng zhi zhong zhou zhu zhua zhuai zhuan zhuang zhui zhun zhuo zi ",
+        "zong zou zu zuan zui zun zuo A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9",
+    );
+}

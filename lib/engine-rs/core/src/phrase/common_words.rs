@@ -285,7 +285,7 @@ impl CommonWords {
     /// `syllables`: [pinyin] (`chong'qing`, `chong qing`, `chongqing`) as syllables, as `WordLists.entry` reads it;
     /// None if it does not read.
     pub fn syllables(text: &str, pinyin: &str) -> Option<Vec<i32>> {
-        word_lists_entry(text, pinyin)
+        crate::user::word_lists::entry(text, pinyin).map(|e| e.syllables)
     }
 
     /// `parse`: the file or a user's edit of it: a word per line with blank-separated replacements; `#` comments.
@@ -545,93 +545,4 @@ fn comments(text: &str) -> Vec<(usize, String)> {
             (t.starts_with('#') && header_version(t).is_none()).then(|| (i + 1, t.to_string()))
         })
         .collect()
-}
-
-// `WordLists.entry`: [text] read as [pinyin] as a user types it: syllables apart by spaces or `'`, or run together
-// where it splits one way; ü as v or ü
-pub(crate) fn word_lists_entry(text: &str, pinyin: &str) -> Option<Vec<i32>> {
-    let word = kt_trim(text);
-    let chars: Vec<char> = word.chars().collect();
-    // as spelled first: a letter is a syllable of its own (A股 A'gu)
-    let given = pieces(pinyin);
-    // only where the word has that letter: 啊 A is the syllable a
-    let letters = given.len() == chars.len()
-        && !word.is_empty()
-        && given
-            .iter()
-            .enumerate()
-            .all(|(i, part)| !part.chars().any(char::is_uppercase) || *part == chars[i].to_string());
-    if letters && let Some(s) = word_text_entry(word, &given.join("'")) {
-        return Some(s);
-    }
-    let parts = pieces(&pinyin.to_lowercase());
-    if word.is_empty() || parts.is_empty() {
-        return None;
-    }
-    let spelt = if parts.len() == chars.len() { parts } else { split_pinyin(&parts.concat(), chars.len())? };
-    word_text_entry(word, &spelt.join("'"))
-}
-
-fn pieces(pinyin: &str) -> Vec<String> {
-    kt_trim(pinyin)
-        .replace('ü', "v")
-        .split(|c: char| regex_space(c) || c == '\'')
-        .filter(|p| !p.is_empty())
-        .map(str::to_string)
-        .collect()
-}
-
-// `WordText.spelling`: libime writes lü and nüe with the ü, and reads lue as lüe
-fn word_text_spelling(s: &str) -> String {
-    match s {
-        "lue" => "lve".to_string(),
-        "nue" => "nve".to_string(),
-        _ => s.replace('ü', "v"),
-    }
-}
-
-// `WordText.entry`
-fn word_text_entry(text: &str, code: &str) -> Option<Vec<i32>> {
-    if text.is_empty() {
-        return None;
-    }
-    let ids: Vec<i32> = code.split('\'').map(|s| syllables().id(&word_text_spelling(s))).collect();
-    (!ids.iter().any(|&s| s < 0) && ids.len() == text.chars().count()).then_some(ids)
-}
-
-// `WordLists.split`: [spelling] into [count] syllables where it splits one way only
-fn split_pinyin(spelling: &str, count: usize) -> Option<Vec<String>> {
-    const MAX_SPELLING: usize = 6;
-    const MAX_SPLIT: usize = 32;
-    let s: Vec<u16> = spelling.encode_utf16().collect();
-    // the tables below are (n+1)×(count+1): a line of an imported file can be any length
-    if count > MAX_SPLIT || s.len() > count * MAX_SPELLING {
-        return None;
-    }
-    let n = s.len();
-    let mut ways = vec![vec![0u8; count + 1]; n + 1];
-    let mut next = vec![vec![usize::MAX; count + 1]; n + 1];
-    ways[n][0] = 1;
-    for i in (0..n).rev() {
-        for k in 1..=count {
-            for j in i + 1..=n.min(i + MAX_SPELLING) {
-                if ways[j][k - 1] == 0 || syllables().id(&word_text_spelling(&String::from_utf16_lossy(&s[i..j]))) < 0 {
-                    continue;
-                }
-                ways[i][k] = 2.min(ways[i][k] + ways[j][k - 1]);
-                next[i][k] = j;
-            }
-        }
-    }
-    if ways[0][count] != 1 {
-        return None;
-    }
-    let mut out = Vec::with_capacity(count);
-    let mut i = 0;
-    for k in (1..=count).rev() {
-        let j = next[i][k];
-        out.push(String::from_utf16_lossy(&s[i..j]));
-        i = j;
-    }
-    Some(out)
 }
