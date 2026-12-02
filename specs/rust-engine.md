@@ -144,6 +144,17 @@ into the Kotlin user words on every lookup, and go once the user words move.
    backups, every `BackupOp`, restores of this and other installs' backups (an older build's, a later build's, a bare
    log, an export, garbled and torn ones), 退回恢复前, clears, restore stashes taken or resumed, install ids and the
    lexicon page's lists; after each act the log's length and CRC, the state, the lists and every file with its CRC.
+   Sessions (`parity/session/`, `SessionParityTest`): scripts of `Action`s in `SessionDump`'s format over
+   `fixture.data`, learning into an in-memory log under a made-up clock, with the session's own clock set by the
+   script: sentences typed key by key and picked by digit, space and tap, pages, backspaces, the cursor moved,
+   raw commits, contexts, 联想 picked, put away and taken by space (空格上屏联想词), pins taken back, forgets and
+   blocks reread, slips with touches, fuzzy pairs, Latin, coarse and added words, custom phrases, built-ins, 拆字,
+   common words and emoji, learning off and no user; the five 双拼 schemes, the nine keys (taken syllables,
+   letters, the separator), the 14 and 18 keys, a custom grouping, 双拼 on the 18 and nine keys, and 注音's nine
+   keys and 大千 with tones. After each action every field of the `Snapshot`; asked between them, candidates by
+   range, offers, why, readings, looked-up text, block scope, the last commit's record bytes, rereads, hand-backs
+   and the rest of `Session`. A case's file holds its script (`@`, `?` and `>` lines), so the other sessions'
+   dumps share the format.
    生僻字屏蔽 (`parity/user/rare*`, `UserRareParityTest`): a made-up `pinyin.data` and character levels, the grid's
    rows and the choice's changes over scripts of levels and picks. Word lists (`parity/user-imports/`): the JVM's
    charsets as word lists read them (`CharsetParityTest`: UTF-8, GB18030, UTF-16 leniently and strictly over every
