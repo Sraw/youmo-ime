@@ -15,7 +15,7 @@ pub trait CandidateSource {
 /// first character starts so (the mainland order where [mainland] knows it, else [`Strokes::starts_with`]), in
 /// the source's order; an emoji or mark goes as the candidate before it went. The first [look_ahead] are looked
 /// through, asked a chunk at a time. The first kept stays first and the first [singles] lone characters come
-/// right after it. This is the filter's list; the session around it (keys, pages, picks) is not ported.
+/// right after it. This is the filter's list; [`StrokeFilterSession`](super::StrokeFilterSession) is the session around it.
 pub struct StrokeFilter<'s, 'a> {
     strokes: &'s Strokes<'a>,
     mainland: &'s dyn Mainland,
@@ -79,6 +79,21 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     pub fn end(&mut self) {
         self.drawn.clear();
         self.clear_kept();
+    }
+
+    /// `refilter`'s part here: the list made anew for the strokes drawn, the source asked again.
+    pub fn refilter(&mut self) {
+        self.clear_kept();
+    }
+
+    /// How many of the source's candidates were looked through (`scanned`).
+    pub fn scanned(&self) -> usize {
+        self.scanned
+    }
+
+    /// The strokes drawn.
+    pub fn drawn(&self) -> &[u16] {
+        &self.drawn
     }
 
     fn clear_kept(&mut self) {

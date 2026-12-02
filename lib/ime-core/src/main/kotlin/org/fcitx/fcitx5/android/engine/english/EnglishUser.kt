@@ -89,7 +89,8 @@ class EnglishUser(private val log: (() -> LearnLog)? = inMemory()) {
 
     val words: Set<String> get() = known().counts.keys
 
-    fun followers(prev: String): Set<String> = known().pairs[prev]?.keys.orEmpty()
+    // sorted, so equal scores rank alike whatever the hash order
+    fun followers(prev: String): Set<String> = known().pairs[prev]?.keys.orEmpty().toSortedSet()
 
     /** Returns the commit's number for [undo], or null if nothing learned. */
     fun commit(prev: String?, word: String, typed: String = word, how: Int = EnCommit.TYPED): Long? =

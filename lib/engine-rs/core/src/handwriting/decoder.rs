@@ -89,6 +89,34 @@ impl State {
 
 type Beam = Rc<Vec<Rc<State>>>;
 
+/// A [HandwritingDecoder]'s searches between decodes, apart from the parts it borrows.
+pub struct Memory {
+    kept_to: i32,
+    searched_beams: Vec<Option<Beam>>,
+    beams_of: Vec<Rc<InkReading>>,
+    beams_prev2: i32,
+    beams_prev: i32,
+    known: Vec<Rc<InkReading>>,
+    known_from: Vec<Rc<Vec<Rc<HwArc>>>>,
+    likeliest: HashMap<i32, i32>,
+}
+
+impl Default for Memory {
+    /// A new decoder's: nothing searched.
+    fn default() -> Self {
+        Memory {
+            kept_to: -1,
+            searched_beams: Vec::new(),
+            beams_of: Vec::new(),
+            beams_prev2: NO_WORD,
+            beams_prev: NO_WORD,
+            known: Vec::new(),
+            known_from: Vec::new(),
+            likeliest: HashMap::new(),
+        }
+    }
+}
+
 /// Whether a text is held back (生僻字屏蔽): the decoder's `held`.
 pub type Held<'d> = Box<dyn Fn(&[u16]) -> bool + 'd>;
 
@@ -165,6 +193,33 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
         self.alternatives = alternatives;
         self.beam = beam;
         Some(self)
+    }
+
+    /// The decoder with [memory]'s searches: a session keeps them while its parts are borrowed anew for each call.
+    pub fn with_memory(mut self, memory: Memory) -> Self {
+        self.kept_to = memory.kept_to;
+        self.searched_beams = memory.searched_beams;
+        self.beams_of = memory.beams_of;
+        self.beams_prev2 = memory.beams_prev2;
+        self.beams_prev = memory.beams_prev;
+        self.known = memory.known;
+        self.known_from = memory.known_from;
+        self.likeliest = memory.likeliest;
+        self
+    }
+
+    /// What [with_memory](Self::with_memory) takes back.
+    pub fn into_memory(self) -> Memory {
+        Memory {
+            kept_to: self.kept_to,
+            searched_beams: self.searched_beams,
+            beams_of: self.beams_of,
+            beams_prev2: self.beams_prev2,
+            beams_prev: self.beams_prev,
+            known: self.known,
+            known_from: self.known_from,
+            likeliest: self.likeliest,
+        }
     }
 
     /// `keptTo`: where the last decode started anew, -1 before any.
