@@ -408,12 +408,40 @@ internal val COMMANDS = listOf(
         File(outPath).bufferedWriter().use { w -> SessionKeys.write(loadData(dataPath), keyboard, sets, w) }
         0
     },
+    Command("glide-session-dump", "<pinyin.data> <script.txt> <out.tsv> [--table <table.data> --name <kind>]", 3..3, "table", "name") { args, _, _ ->
+        val (dataPath, scriptPath, outPath) = args.operands
+        val table = args.options["table"]?.let { TableDictionary(CodeTable.load(mapFile(it), verify = false)) }
+        File(outPath).bufferedWriter().use { w ->
+            File(scriptPath).useLines { GlideSessionDump.run(loadData(dataPath), table, args.options["name"].orEmpty(), it, w) }
+        }
+        0
+    },
+    Command("handwriting-session-dump", "<pinyin.data> <script.txt> <out.tsv>", 3..3) { args, _, _ ->
+        val (dataPath, scriptPath, outPath) = args.operands
+        File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { HandwritingSessionDump.run(loadData(dataPath), it, w) } }
+        0
+    },
     Command("stroke-dump", "<pinyin.data> <stroke.data> <inputs.txt> <out.tsv> [--charinfo <charinfo.data>]", 4..4, "charinfo") { args, out, _ ->
         val (dataPath, strokePath, inputsPath, outPath) = args.operands
         val charInfo = args.options["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) }
         val dump = StrokeDump(loadData(dataPath), CodeTable.load(mapFile(strokePath), verify = false), charInfo)
         val from = System.nanoTime()
         File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { dump.run(it, w) } }
+        out.appendLine("script in %.0f ms".format(Locale.ROOT, (System.nanoTime() - from) / 1e6))
+        0
+    },
+    Command("stroke-session-dump", "<pinyin.data> <stroke.data> <script.txt> <out.tsv> [--charinfo <charinfo.data>] [--make <seed>]", 4..4, "charinfo", "make") { args, out, _ ->
+        val (dataPath, strokePath, scriptPath, outPath) = args.operands
+        val charInfo = args.options["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) }
+        val data = loadData(dataPath)
+        val table = CodeTable.load(mapFile(strokePath), verify = false)
+        // a script made by typing into a dump of its own, then run from scratch as any other
+        args.options["make"]?.let { seed ->
+            File(scriptPath).writeText(StrokeSessionScript.all(StrokeSessionDump(data, table, charInfo), data, seed.toInt()).joinToString("\n", postfix = "\n"))
+        }
+        val dump = StrokeSessionDump(data, table, charInfo)
+        val from = System.nanoTime()
+        File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { dump.run(it, w) } }
         out.appendLine("script in %.0f ms".format(Locale.ROOT, (System.nanoTime() - from) / 1e6))
         0
     },
@@ -424,10 +452,23 @@ internal val COMMANDS = listOf(
         File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { TableDump.run(table, words, it, w) } }
         0
     },
+    Command("table-session-dump", "<table.data> <pinyin.data> <script.txt> <out.tsv>", 4..4) { args, _, _ ->
+        val (tablePath, dataPath, scriptPath, outPath) = args.operands
+        val table = TableDictionary(CodeTable.load(mapFile(tablePath), verify = false))
+        File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { TableSessionDump.run(table, loadData(dataPath), it, w) } }
+        0
+    },
     Command("english-dump", "<english.data> <inputs.txt> <out.tsv>", 3..3) { args, _, _ ->
         val (dataPath, inputsPath, outPath) = args.operands
         File(outPath).bufferedWriter().use { w ->
             File(inputsPath).useLines { EnglishDump.run(EnglishData.load(mapFile(dataPath)), it, w) }
+        }
+        0
+    },
+    Command("english-session-dump", "<english.data> <script.txt> <out.tsv>", 3..3) { args, _, _ ->
+        val (dataPath, scriptPath, outPath) = args.operands
+        File(outPath).bufferedWriter().use { w ->
+            File(scriptPath).useLines { EnglishSessionDump.run(EnglishData.load(mapFile(dataPath)), it, w) }
         }
         0
     },

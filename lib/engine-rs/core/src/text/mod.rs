@@ -48,6 +48,36 @@ pub fn code_point_count(s: &[u16]) -> usize {
     code_points(s).count()
 }
 
+/// `String.offsetByCodePoints(index, n)`: [n] code points on from [index], a lone surrogate one of its own.
+pub fn offset_by_code_points(s: &[u16], index: usize, n: usize) -> usize {
+    let mut i = index;
+    for _ in 0..n {
+        let high = (0xD800..0xDC00).contains(&s[i]);
+        i += 1;
+        if high && i < s.len() && (0xDC00..0xE000).contains(&s[i]) {
+            i += 1;
+        }
+    }
+    i
+}
+
+/// `String.offsetByCodePoints(index, -n)`: [n] code points back from [index].
+pub fn offset_back_by_code_points(s: &[u16], index: usize, n: usize) -> usize {
+    let mut i = index;
+    for _ in 0..n {
+        i -= 1;
+        if (0xDC00..0xE000).contains(&s[i]) && i > 0 && (0xD800..0xDC00).contains(&s[i - 1]) {
+            i -= 1;
+        }
+    }
+    i
+}
+
+/// `takeLast(n)`: the last [n] units.
+pub fn take_last(s: &[u16], n: usize) -> Text {
+    s[s.len().saturating_sub(n)..].to_vec()
+}
+
 /// `Character.isLetter`.
 pub fn is_letter(c: u32) -> bool {
     in_ranges(&letters::LETTERS, c)
