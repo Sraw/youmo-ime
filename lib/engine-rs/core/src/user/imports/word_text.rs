@@ -181,8 +181,8 @@ pub fn entry(text: &str, code: &str) -> Option<Entry> {
     Some(Entry::new(u16s(text), ids))
 }
 
-// libime writes lü and nüe with the ü, and reads lue as lüe
-fn spelling(s: &str) -> String {
+/// `WordText.spelling`: libime writes lü and nüe with the ü, and reads lue as lüe.
+pub(crate) fn spelling(s: &str) -> String {
     match s {
         "lue" => "lve".into(),
         "nue" => "nve".into(),

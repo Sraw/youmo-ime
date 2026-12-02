@@ -3,4 +3,7 @@
 
 //! Words from other input methods' files (`engine/user/imports`).
 
+pub mod libime_files;
+pub mod libime_trie;
 pub mod word_text;
+pub mod zstd;
