@@ -1,0 +1,479 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! Learning backups in the app's own directory (`Backups`): automatic ones every [EVERY] typing days (the [KEEP]
+//! newest of this install stay), ones copied from elsewhere (kept till deleted), and the pre-restore copy
+//! ([BEFORE_RESTORE]). The install's id is kept in the no-backup directory, so a copied-in backup is another
+//! install's.
+
+use super::learn_backup::{self, BackupHead, EXTENSION};
+use crate::learn::clock::{LearnClock, MINUTE};
+use crate::platform::{self, LogFile, UserFiles};
+use crate::store::{Executor, OnError, replace_file};
+use std::io;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard};
+
+pub const EVERY: i32 = 7;
+pub const KEEP: usize = 2;
+pub const DIR: &str = "backups";
+pub const BEFORE_RESTORE: &str = "before-restore.fxlb";
+const AUTO_PREFIX: &str = "auto-";
+
+/// A backup kept (`BackupInfo`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BackupInfo {
+    pub name: String,
+    pub head: BackupHead,
+    pub own: bool,
+    pub size: i64,
+}
+
+/// What an automatic backup is made of: its bytes, None if there is nothing to back up yet.
+pub type Make = Box<dyn FnOnce() -> io::Result<Option<Vec<u8>>> + Send>;
+
+fn locked<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+// what a background write needs, shared with it
+struct Dir {
+    dir: Option<Arc<dyn UserFiles>>,
+    install_id: i64,
+    on_error: OnError,
+    clock: Arc<dyn LearnClock>,
+    // asked on every commit; None: unknown, Some(i32::MIN): none made
+    last_auto: Mutex<Option<i32>>,
+}
+
+const NONE: i32 = i32::MIN;
+
+impl Dir {
+    fn list(&self) -> Vec<BackupInfo> {
+        let Some(dir) = &self.dir else { return Vec::new() };
+        let mut infos: Vec<BackupInfo> = dir
+            .files()
+            .into_iter()
+            .filter(|n| n.ends_with(EXTENSION) && n != BEFORE_RESTORE)
+            .filter_map(|n| self.info(&*dir.file(&n)))
+            .collect();
+        // stable, as sortedByDescending
+        infos.sort_by_key(|b| std::cmp::Reverse(b.head.time));
+        infos
+    }
+
+    fn info(&self, file: &dyn LogFile) -> Option<BackupInfo> {
+        match learn_backup::head(&|n| file.read_prefix(n)) {
+            Ok(head) => head.map(|h| BackupInfo {
+                name: file.name(),
+                own: h.install_id == self.install_id,
+                head: h,
+                size: file.length() as i64,
+            }),
+            Err(e) => {
+                (self.on_error)(io::Error::other(format!("{} does not read as a backup: {e}", file.path())));
+                None
+            }
+        }
+    }
+
+    fn not_written(&self, e: io::Error) {
+        *locked(&self.last_auto) = None;
+        (self.on_error)(e);
+    }
+
+    fn save(&self, dir: &dyn UserFiles, make: Make) {
+        let bytes = match make() {
+            Ok(Some(b)) => b,
+            // nothing to back up yet: due again
+            Ok(None) => {
+                *locked(&self.last_auto) = None;
+                return;
+            }
+            Err(e) => return self.not_written(e),
+        };
+        let time = match learn_backup::head_of(&bytes) {
+            Ok(Some(h)) => h.time,
+            Ok(None) => self.clock.now(),
+            Err(e) => return self.not_written(e),
+        };
+        let name = format!("{AUTO_PREFIX}{time}{EXTENSION}");
+        if let Err(e) = write(&*dir.file(&name), &bytes) {
+            return self.not_written(e);
+        }
+        // keep the new one and the newest of the others by typing day: neither a clock set back nor a restarted log
+        // may make it the one dropped
+        let mut others: Vec<BackupInfo> =
+            self.list().into_iter().filter(|b| b.own && b.head.kind == BackupHead::AUTO && b.name != name).collect();
+        others.sort_by(|a, b| b.head.day.cmp(&a.head.day).then(b.head.time.cmp(&a.head.time)));
+        for b in others.into_iter().skip(KEEP - 1) {
+            dir.file(&b.name).delete();
+        }
+    }
+}
+
+// an automatic backup's write (`FutureTask`): run once, here if no thread has started it
+struct Task {
+    job: Mutex<Option<Box<dyn FnOnce() + Send>>>,
+    done: Mutex<bool>,
+    finished: Condvar,
+}
+
+impl Task {
+    fn run(&self) {
+        let Some(job) = locked(&self.job).take() else { return };
+        job();
+        *locked(&self.done) = true;
+        self.finished.notify_all();
+    }
+
+    fn is_done(&self) -> bool {
+        *locked(&self.done)
+    }
+
+    fn wait(&self) {
+        self.run();
+        let mut done = locked(&self.done);
+        while !*done {
+            done = self.finished.wait(done).unwrap_or_else(|e| e.into_inner());
+        }
+    }
+}
+
+/// The learning backups in [dir] (`Backups`); [background] writes due ones so the key does not wait on disk (None:
+/// inline).
+pub struct Backups {
+    shared: Arc<Dir>,
+    background: Option<Arc<dyn Executor>>,
+    auto: AtomicBool,
+    // what invalidate waits for
+    writing: Mutex<Vec<Arc<Task>>>,
+}
+
+impl Backups {
+    pub fn new(
+        dir: Option<Arc<dyn UserFiles>>,
+        install_id: i64,
+        on_error: OnError,
+        background: Option<Arc<dyn Executor>>,
+        clock: Arc<dyn LearnClock>,
+    ) -> Self {
+        Backups {
+            shared: Arc::new(Dir { dir, install_id, on_error, clock, last_auto: Mutex::new(None) }),
+            background,
+            auto: AtomicBool::new(true),
+            writing: Mutex::new(Vec::new()),
+        }
+    }
+
+    pub fn install_id(&self) -> i64 {
+        self.shared.install_id
+    }
+
+    pub fn auto(&self) -> bool {
+        self.auto.load(Ordering::SeqCst)
+    }
+
+    pub fn set_auto(&self, on: bool) {
+        self.auto.store(on, Ordering::SeqCst);
+    }
+
+    /// Newest first; the pre-restore copy apart ([before_restore](Self::before_restore)).
+    pub fn list(&self) -> Vec<BackupInfo> {
+        self.shared.list()
+    }
+
+    pub fn read(&self, name: &str) -> io::Result<Option<Vec<u8>>> {
+        match self.file(name) {
+            Some(f) if f.exists() => f.read().map(Some),
+            _ => Ok(None),
+        }
+    }
+
+    pub fn delete(&self, name: &str) -> bool {
+        let gone = self.file(name).is_some_and(|f| f.delete());
+        if gone {
+            *locked(&self.shared.last_auto) = None;
+        }
+        gone
+    }
+
+    // a listed name only: never a path out of the directory, nor the pre-restore copy
+    fn file(&self, name: &str) -> Option<Arc<dyn LogFile>> {
+        let dir = self.shared.dir.as_ref()?;
+        (!name.contains('/') && name != BEFORE_RESTORE && name.ends_with(EXTENSION)).then(|| dir.file(name))
+    }
+
+    /// On the first typing day, then every [EVERY]; never for an install without an id.
+    pub fn due(&self, day: i32) -> bool {
+        if !self.auto() || self.shared.dir.is_none() {
+            return false;
+        }
+        if self.shared.install_id == 0 || day < 1 {
+            return false;
+        }
+        let known = *locked(&self.shared.last_auto);
+        let last = match known {
+            Some(l) => l,
+            None => {
+                // the newest not after [day]: a backup from before the log went back would make every earlier day due
+                let l = self
+                    .list()
+                    .iter()
+                    .filter(|b| b.own && b.head.kind == BackupHead::AUTO && b.head.day <= day)
+                    .map(|b| b.head.day)
+                    .max()
+                    .unwrap_or(NONE);
+                *locked(&self.shared.last_auto) = Some(l);
+                l
+            }
+        };
+        last == NONE || day.wrapping_sub(last) >= EVERY || day < last
+    }
+
+    /// Saves the automatic backup [make] builds and drops this install's older ones past [KEEP]; in the background
+    /// if any.
+    pub fn save_auto(&self, day: i32, make: Make) {
+        let Some(dir) = self.shared.dir.clone() else { return };
+        *locked(&self.shared.last_auto) = Some(day);
+        let shared = self.shared.clone();
+        let job: Box<dyn FnOnce() + Send> = Box::new(move || {
+            let saved = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| shared.save(&*dir, make)));
+            if saved.is_err() {
+                // report; never let the thread die unseen
+                shared.not_written(io::Error::other("an automatic backup not made"));
+            }
+        });
+        let task = Arc::new(Task { job: Mutex::new(Some(job)), done: Mutex::new(false), finished: Condvar::new() });
+        {
+            let mut w = locked(&self.writing);
+            w.retain(|t| !t.is_done());
+            w.push(task.clone());
+        }
+        let run = task.clone();
+        match &self.background {
+            Some(b) => {
+                if let Err(refused) = b.execute(Box::new(move || run.run())) {
+                    refused();
+                }
+            }
+            None => task.run(),
+        }
+    }
+
+    pub fn save_before_restore(&self, bytes: &[u8]) -> io::Result<()> {
+        let dir = self.shared.dir.as_ref().ok_or_else(|| io::Error::other("no directory for backups"))?;
+        write(&*dir.file(BEFORE_RESTORE), bytes)
+    }
+
+    pub fn before_restore(&self) -> io::Result<Option<Vec<u8>>> {
+        match &self.shared.dir {
+            Some(d) => {
+                let f = d.file(BEFORE_RESTORE);
+                if f.exists() { f.read().map(Some) } else { Ok(None) }
+            }
+            None => Ok(None),
+        }
+    }
+
+    /// Without reading it (it may be megabytes).
+    pub fn has_before_restore(&self) -> bool {
+        self.shared.dir.as_ref().is_some_and(|d| d.file(BEFORE_RESTORE).exists())
+    }
+
+    pub fn before_restore_time(&self) -> Option<i64> {
+        let f = self.shared.dir.as_ref()?.file(BEFORE_RESTORE);
+        if !f.exists() {
+            return None;
+        }
+        self.shared.info(&*f).map(|i| i.head.time)
+    }
+
+    pub fn drop_before_restore(&self) {
+        if let Some(d) = &self.shared.dir {
+            d.file(BEFORE_RESTORE).delete();
+        }
+    }
+
+    /// Before a clear's rewrite: finishes pending automatic backups, then deletes this install's made at or after
+    /// [from_minute] and the pre-restore copy, so none brings back what is cleared.
+    pub fn invalidate(&self, from_minute: i32) {
+        let pending: Vec<Arc<Task>> = std::mem::take(&mut *locked(&self.writing));
+        for t in pending {
+            t.wait();
+        }
+        let from = if from_minute == i32::MIN { i64::MIN } else { from_minute as i64 * MINUTE };
+        for b in self.list() {
+            if b.own && b.head.kind == BackupHead::AUTO && b.head.time >= from {
+                self.delete(&b.name);
+            }
+        }
+        self.drop_before_restore();
+        *locked(&self.shared.last_auto) = None;
+    }
+}
+
+fn write(file: &dyn LogFile, bytes: &[u8]) -> io::Result<()> {
+    file.mkdirs();
+    replace_file(file, &*file.beside(".new"), |t| platform::write(t, bytes))
+}
+
+/// The install's id from [file], made the first time; random without a file (`installId`). 0 if unreadable and
+/// unwritable, never a fresh one each start, which would make this install's backups another's.
+pub fn install_id(file: Option<&dyn LogFile>, on_error: &dyn Fn(io::Error)) -> i64 {
+    let Some(file) = file else { return random() };
+    let kept = if file.exists() {
+        match file.read() {
+            Ok(b) => Some(String::from_utf8_lossy(&b).into_owned()),
+            Err(e) => {
+                on_error(io::Error::other(format!("no install id: backups not made: {e}")));
+                return 0;
+            }
+        }
+    } else {
+        None
+    };
+    if let Some(id) = kept.as_deref().and_then(|k| to_long(trim(k))) {
+        return id;
+    }
+    let id = random();
+    // garbled: this install's backups become another's from here on
+    if kept.is_some() {
+        on_error(io::Error::other(format!("{} does not read as an install id: a new one made", file.path())));
+    }
+    file.mkdirs();
+    match replace_file(file, &*file.beside(".new"), |t| platform::write(t, id.to_string().as_bytes())) {
+        Ok(()) => id,
+        Err(e) => {
+            on_error(io::Error::other(format!("no install id: backups not made: {e}")));
+            0
+        }
+    }
+}
+
+// Kotlin's trim: its whitespace, by UTF-16 unit
+fn trim(s: &str) -> &str {
+    s.trim_matches(|c: char| (c as u32) < 0x10000 && crate::text::is_whitespace(c as u16))
+}
+
+// Kotlin's toLongOrNull for what the file holds: a sign, then decimal digits
+fn to_long(s: &str) -> Option<i64> {
+    let digits = s.strip_prefix(['+', '-']).unwrap_or(s);
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    s.parse().ok()
+}
+
+// never 0, which means no known install
+fn random() -> i64 {
+    use std::hash::{BuildHasher, Hasher};
+    loop {
+        let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+        h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos()));
+        let id = h.finish() as i64;
+        if id != 0 {
+            return id;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::learn::state::LearnState;
+    use crate::platform::StdFiles;
+    use crate::store::Background;
+    use crate::text::u16s;
+
+    struct Fixed;
+
+    impl LearnClock for Fixed {
+        fn now(&self) -> i64 {
+            1_765_000_000_000
+        }
+
+        fn offset(&self, _: i64) -> i32 {
+            0
+        }
+    }
+
+    // holds the writes it is given, run by a thread or never
+    struct Held(Mutex<Vec<Background>>, bool);
+
+    impl Executor for Held {
+        fn execute(&self, task: Background) -> Result<(), Background> {
+            if self.1 {
+                std::thread::spawn(task);
+            } else {
+                locked(&self.0).push(task);
+            }
+            Ok(())
+        }
+    }
+
+    fn made(dir: &std::path::Path, background: Arc<Held>) -> Backups {
+        let files: Arc<dyn UserFiles> = Arc::new(StdFiles::new(dir));
+        Backups::new(Some(files.dir(DIR)), 7, Arc::new(|_| {}), Some(background), Arc::new(Fixed))
+    }
+
+    fn backup(day: i32) -> Make {
+        let time = 1_765_000_000_000 + day as i64 * MINUTE;
+        let head = BackupHead { time, day, install_id: 7, kind: BackupHead::AUTO, version: u16s("t") };
+        Box::new(move || learn_backup::bytes(&head, &LearnState::new(), &[], &[], None, &[]).map(Some))
+    }
+
+    #[test]
+    fn invalidate_finishes_a_write_no_thread_took() {
+        let dir = std::env::temp_dir().join(format!("youmo-backups-held-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let held = Arc::new(Held(Mutex::new(Vec::new()), false));
+        let backups = made(&dir, held.clone());
+        backups.save_auto(1, backup(1));
+        assert!(backups.list().is_empty());
+        // later than the backup: kept, so seen written
+        backups.invalidate(i32::MAX);
+        assert_eq!(backups.list().len(), 1);
+        // the executor's copy runs nothing again
+        for t in std::mem::take(&mut *locked(&held.0)) {
+            t();
+        }
+        assert_eq!(backups.list().len(), 1);
+        backups.invalidate(i32::MIN);
+        assert!(backups.list().is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn invalidate_waits_for_a_write_under_way() {
+        let dir = std::env::temp_dir().join(format!("youmo-backups-thread-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let backups = made(&dir, Arc::new(Held(Mutex::new(Vec::new()), true)));
+        backups.save_auto(1, backup(1));
+        backups.save_auto(8, backup(8));
+        backups.invalidate(i32::MAX);
+        assert_eq!(backups.list().len(), 2);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn install_ids_kept_made_and_garbled() {
+        let dir = std::env::temp_dir().join(format!("youmo-backups-install-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let errors = std::sync::atomic::AtomicUsize::new(0);
+        let told = |_| {
+            errors.fetch_add(1, Ordering::SeqCst);
+        };
+        let file = platform::StdFile::new(dir.join("id"));
+        std::fs::write(dir.join("id"), " +42\n").unwrap();
+        assert_eq!(install_id(Some(&file), &told), 42);
+        std::fs::write(dir.join("id"), "4x").unwrap();
+        let made = install_id(Some(&file), &told);
+        assert_ne!(made, 0);
+        assert_eq!(errors.load(Ordering::SeqCst), 1);
+        assert_eq!(install_id(Some(&file), &told), made);
+        assert_ne!(install_id(None, &told), 0);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
