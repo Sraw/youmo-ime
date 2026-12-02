@@ -234,7 +234,13 @@ The pinyin session, at P3 on v0.7.0's `pinyin.data` (`session-dump` in both): th
 pinyin-long and pinyin-chat sets typed key by key in one session each, half after their context, picked by
 space and the second candidate, committed raw, 联想 picked or put away, learning all along: 77,374 actions and
 4,172 questions each in full pinyin, on the nine keys, and with 空格上屏联想词, fuzzy pairs and neighbours on;
-1,029,172 lines, identical. 双拼 and the grouped keyboards are held by the golden files alone so far.
+1,029,172 lines, identical. The same sentences on other keyboards (ime-eval's `session-keys` types each one's
+pinyin on a keyboard; the 2,718 双拼 can type, 2,711 on the others): each of the five 双拼 schemes (53,908 actions,
+3,856 questions each), the 14 and 18 keys (70,913 actions each), 注音's nine keys and 大千 with 候选词注音 in
+zhuyin and, apart, with tones typed (56,438 and 75,593 actions each); full pinyin with the pack's small sentence
+model, a layer prior and 候选词注音 in pinyin, and the nine keys with the small and large models gated (77,374
+actions each); the data's 142 often-misread words typed by their misreadings, hints drawn above, shown and with no
+readings: 4,728,316 lines, identical.
 The 笔画 sessions: `stroke-session-dump` on the same pack's `pinyin.data` and `stroke.data`, with a
 `charinfo.data` of lexicon/stroke-order.tsv's mainland orders, over nine scripts `StrokeSessionScript` typed on that
 data (`--make <seed>`; the 3,000 likeliest characters and words): 64,778 actions and 7,440 questions, 4,308
@@ -259,6 +265,7 @@ cmp rust.tsv kotlin.tsv
 ./target/release/youmo-engine bench <pinyin.data> <inputs.txt> [rounds]
 ./target/release/youmo-engine session-dump <pinyin.data> <script.txt> > rust.tsv
 ./gradlew :lib:ime-eval:run --args="session-dump <pinyin.data> <script.txt> kotlin.tsv"
+./gradlew :lib:ime-eval:run --args="session-keys <pinyin.data> sp:xiaohe <set.tsv>,... keys.tsv"  # g14, g18, zhuyin[+tones], dachen[+tones], misread
 ```
 
 `pinyin.data` is the text pack's `engine/pinyin.data` (unzip the `.youmopack`); an input list is one input
