@@ -10,9 +10,12 @@ import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.glide.GlideReading
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.lattice.CoarseWords
+import org.fcitx.fcitx5.android.engine.lattice.LayerPrior
+import org.fcitx.fcitx5.android.engine.lattice.Predictor
 import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.LearnClock
 import org.fcitx.fcitx5.android.engine.learn.LearnLog
+import org.fcitx.fcitx5.android.engine.learn.LearnRecord
 import org.fcitx.fcitx5.android.engine.learn.LearnRecords
 import org.fcitx.fcitx5.android.engine.learn.LearnTo
 import org.fcitx.fcitx5.android.engine.learn.LogHabits
@@ -34,11 +37,20 @@ import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.pinyin.T9Segmenter
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
+import org.fcitx.fcitx5.android.engine.reading.CandidateReadings
+import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.rerank.GatedPicker
+import org.fcitx.fcitx5.android.engine.rerank.LargeHandle
+import org.fcitx.fcitx5.android.engine.rerank.Reranker
+import org.fcitx.fcitx5.android.engine.rerank.SentenceModel
+import org.fcitx.fcitx5.android.engine.rerank.SentencePicker
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.PinyinSession
 import org.fcitx.fcitx5.android.engine.session.Snapshot
 import org.fcitx.fcitx5.android.engine.user.HabitCounts
 import org.fcitx.fcitx5.android.engine.user.UserModel
+import java.io.File
+import java.nio.ByteBuffer
 import java.util.Calendar
 import java.util.TimeZone
 
@@ -49,13 +61,17 @@ import java.util.TimeZone
  *
  * A script line is tab-separated; texts escape `\\`, tab, newline and `\uXXXX`. A line starting with `@` sets what
  * the next `@new` session is made with, and is echoed: `@keys` (`-`, `nine`, `g14`, `g18`, `ninesp`, `zhuyin`,
- * `dachen`, `nine:<groups>`, `custom:<groups>`), `@shuangpin` a scheme or `-`, `@fuzzy` a list or `-`, `@typos`,
+ * `dachen`, `nine:<groups>`, `custom:<groups>`), `@shuangpin` a scheme or `-`, `@fuzzy` a list or `-`, `@prior`
+ * `layer=value,...` or `-` (a [LayerPrior] over the data's layers), `@rerank` a sentence model's file (a second: the
+ * large one behind the gate) or `-`, files relative to the run's base, `@readings` `off`, `pinyin` or `zhuyin` (候选词注音,
+ * each snapshot's readings and hints as Engines annotates them) or `-` for none, `@typos`,
  * `@neighbours`, `@abbreviations`, `@latin`, `@tones`, `@spell`, `@keysshown`, `@prediction`, `@spacepicks`,
  * `@builtins`, `@long`, `@block`, `@user` with `on`/`off`, `@page` a number, `@coarse` and `@added` comma lists or
  * `-`, `@phrases`, `@common` and `@chaizi` their files' text, `@emoji` `word=e,e;word=e` or `-`; `@new` makes the
  * session (over the same user model and learning record); `@learning on|off` sets the session's learning;
  * `@uptime` the session clock's milliseconds, `@now y,m,d,h,mi,s` its calendar, `@at` the learning clock's
- * milliseconds.
+ * milliseconds; `@mark i` keeps candidate i's text and reading, `@import batch` writes the kept ones to the learning
+ * record as an import batch, `@unimport batch` takes one back.
  *
  * Any other line is an action, echoed with `>` and followed by the snapshot: `=` its fields, then `c` candidates,
  * `h` hints, `y` syllables, `ys` said, `r` a reading list each, `wo` a word offer, `rm` remembered, the empty ones
@@ -70,8 +86,8 @@ import java.util.TimeZone
  * `?typed text`, `?props`.
  */
 internal object SessionDump {
-    fun run(data: PinyinData, script: Sequence<String>, out: Appendable) {
-        val r = Runner(data, out)
+    fun run(data: PinyinData, script: Sequence<String>, out: Appendable, base: File = File(".")) {
+        val r = Runner(data, out, base)
         for (line in script) r.line(line)
     }
 
@@ -90,6 +106,9 @@ internal object SessionDump {
         var common = ""
         var chaizi = ""
         var emoji: Map<String, List<String>> = emptyMap()
+        var prior: String? = null
+        var rerank: List<String> = emptyList()
+        var readings: ReadingStyle? = null
 
         fun on(name: String) = flags.getValue(name)
 
@@ -101,6 +120,9 @@ internal object SessionDump {
                 "shuangpin" -> shuangpin = arg.takeIf { it != "-" }
                 "fuzzy" -> fuzzy = list().map(Fuzzy::valueOf).toSet()
                 "page" -> page = arg.toInt()
+                "prior" -> prior = arg.takeIf { it != "-" }
+                "rerank" -> rerank = if (arg == "-") emptyList() else args
+                "readings" -> readings = if (arg == "-") null else ReadingStyle.valueOf(arg.uppercase())
                 "coarse" -> coarse = list()
                 "added" -> added = list()
                 "phrases" -> phrases = unesc(arg)
@@ -123,7 +145,7 @@ internal object SessionDump {
         override fun offset(at: Long) = 8 * 3_600_000
     }
 
-    private class Runner(private val data: PinyinData, private val out: Appendable) {
+    private class Runner(private val data: PinyinData, private val out: Appendable, private val base: File) {
         private val config = Config()
         private val clock = Clock()
         private val model = UserModel(data.dictionary, data.vocabulary, index = data.wordIndex)
@@ -133,6 +155,9 @@ internal object SessionDump {
         private var uptime = 0L
         private var now = intArrayOf(2026, 1, 1, 0, 0, 0)
         private var session: PinyinSession? = null
+        private val marked = ArrayList<Pair<String, String>>()
+        private val models = HashMap<String, SentenceModel>()
+        private val readings by lazy { CandidateReadings(data, data.tones) { Predictor.charReadingsOf(data.dictionary, data.vocabulary) } }
 
         init {
             log.listener = { counts.apply(log.state, it) }
@@ -151,6 +176,13 @@ internal object SessionDump {
                         "uptime" -> uptime = f[1].toLong()
                         "now" -> now = f[1].split(',').map(String::toInt).toIntArray()
                         "at" -> clock.at = f[1].toLong()
+                        "mark" -> mark(f[1].toInt())
+                        "import" -> {
+                            val batch = f[1].toInt()
+                            log.imports(listOf(LearnRecord.ImportBatch(batch, "dump", IMPORT_DAY, marked.size)) + marked.mapIndexed { i, (t, r) -> LearnRecord.Imported(batch, i, t, r) })
+                            marked.clear()
+                        }
+                        "unimport" -> log.imports(listOf(LearnRecord.ImportUndo(f[1].toInt())))
                         else -> config.set(name, f.drop(1))
                     }
                 }
@@ -160,9 +192,15 @@ internal object SessionDump {
                 }
                 else -> {
                     out.append('>').append(raw).append('\n')
-                    write(session!!.apply(action(f)))
+                    write(annotated(session!!.apply(action(f))))
                 }
             }
+        }
+
+        // a candidate's words as one, at their syllables (spelt, a space apart)
+        private fun mark(index: Int) {
+            val words = session!!.readingOf(index) ?: return
+            marked += words.joinToString("") { it.text } to words.flatMap { w -> w.syllables.map(Syllables::spelling) }.joinToString(" ")
         }
 
         private fun segmenter(keys: NineKeyLetters?, latin: LatinWords?): Segmenter {
@@ -189,6 +227,7 @@ internal object SessionDump {
             }
             val chaizi = Chaizi.read(c.chaizi)
             val user = model.takeIf { c.on("user") }
+            val prior = c.prior?.let { LayerPrior.parse(data.layers, it, extra = user ?: LayerPrior.PackLayers { -1 }) }
             val added = c.added
             val emoji = c.emoji
             return PinyinSession(
@@ -211,7 +250,45 @@ internal object SessionDump {
                 addedWords = { added.toCollection(LinkedHashSet()) },
                 coarse = CoarseWords.of({ data.wordIndex.find(it) }, c.coarse),
                 learnTo = LearnTo(habits, kind),
+                prior = prior,
+                reranker = picker(keys != null),
             )
+        }
+
+        // as ime-eval's Models: the small model alone, or the gate before the large one, each session its own
+        private fun picker(nineKeys: Boolean): SentencePicker? {
+            val names = config.rerank.takeIf { it.isNotEmpty() } ?: return null
+            val small = Reranker(model(names[0]))
+            val large = names.getOrNull(1)?.let(::model) ?: return small
+            return GatedPicker.of(small, object : LargeHandle {
+                private val picker by lazy(LazyThreadSafetyMode.NONE) { Reranker(large) }
+                override fun get() = picker
+                override fun loaded() = picker
+            }, nineKeys)
+        }
+
+        private fun model(path: String) = models.getOrPut(path) {
+            val file = File(path).takeIf { it.isAbsolute } ?: File(base, path)
+            SentenceModel.load(ByteBuffer.wrap(file.readBytes()))
+        }
+
+        /** [s] with 候选词注音's readings and the hints drawn above, as Engines.annotated has them for pinyin. */
+        private fun annotated(s: Snapshot): Snapshot {
+            val style = config.readings ?: return s
+            val off = style == ReadingStyle.OFF
+            if (off && s.hints.none { it.isNotEmpty() } || s.candidates.isEmpty()) return s
+            val both = s.candidates.mapIndexed { i, text -> readingAndHint(s.first + i, text, s.hints.getOrElse(i) { "" }, style) }
+            val hints = s.hints.mapIndexed { i, h -> both.getOrNull(i)?.second ?: h }
+            return s.copy(readings = both.map { it.first }, hints = if (!off && hints.all { it.isEmpty() }) emptyList() else hints)
+        }
+
+        private fun readingAndHint(index: Int, text: String, hint: String, style: ReadingStyle): Pair<List<String>, String> {
+            val s = session!!
+            // a several-readings hint is drawn as it reads after what was put before it
+            val before = if (CandidateReadings.SEPARATOR in hint) s.lookedUp(index).orEmpty() else ""
+            val above = if (hint.isEmpty()) emptyList() else readings.ofHint(text, hint, if (style == ReadingStyle.OFF) ReadingStyle.PINYIN else style, before)
+            if (above.isNotEmpty()) return above to ""
+            return (if (style == ReadingStyle.OFF) emptyList() else readings.of(text, style, s.readingOf(index))) to hint
         }
 
         private fun calendar(): Calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
@@ -259,10 +336,10 @@ internal object SessionDump {
                 "?lookedup" -> q(s.lookedUp(i(1))?.let(::esc) ?: "-")
                 "?scope" -> q(s.blockScope(i(1))?.name ?: "-")
                 "?last" -> q(s.lastCommit?.let { hex(LearnRecords.encode(it)) } ?: "-")
-                "?reread" -> s.reread().let { if (it == null) q("-") else write(it) }
+                "?reread" -> s.reread().let { if (it == null) q("-") else write(annotated(it)) }
                 "?handback" -> s.handBack().let { h -> q(esc(h.picked), esc(h.keys), h.record?.let { hex(LearnRecords.encode(it)) } ?: "-") }
-                "?follow" -> write(s.follow(unesc(f[1])))
-                "?typeall" -> write(s.typeAll(unesc(f[1])))
+                "?follow" -> write(annotated(s.follow(unesc(f[1]))))
+                "?typeall" -> write(annotated(s.typeAll(unesc(f[1]))))
                 "?passedon" -> s.passedOn()
                 "?reads" -> q(b(s.reads(unesc(f[1])[0])))
                 "?ends" -> q(b(s.endsInput(unesc(f[1])[0])))
@@ -349,6 +426,8 @@ internal object SessionDump {
     private fun toneAllows(codePoint: Int, syllable: Int, tone: Int) = (codePoint.toLong() + syllable + tone) % 3 != 0L
 
     private fun b(v: Boolean) = if (v) "1" else "0"
+
+    private const val IMPORT_DAY = 20_428
 
     private fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it) }
 

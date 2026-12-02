@@ -71,8 +71,8 @@ impl LongCompletions {
             return;
         }
         // by id, then reading: the order the Kotlin model takes them in
-        let mut taken: Vec<(&Entry, i32)> = model
-            .entry_ids()
+        let ids = model.entry_ids();
+        let mut taken: Vec<(&Entry, i32)> = ids
             .iter()
             .filter(|(e, id)| e.syllables.len() >= long_words::MIN && model.mine(**id, e))
             .map(|(e, &id)| (e, id))
