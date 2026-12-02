@@ -87,7 +87,10 @@ into the Kotlin user words on every lookup, and go once the user words move.
    candidates over it: full pinyin with typos on and off, each decoding feature (`features.tsv`), the five
    双拼 schemes, the grouped keyboards and 注音 (`keyed.tsv`), and 双拼 on grouped keys. `:lib:ime-eval`'s `RustParityTest` holds the Kotlin decoder
    to them and `cargo test` the Rust one, so a change to either fails in CI. A deliberate change to
-   decoding: `./gradlew :lib:ime-eval:test -Pparity.record=true`, then `cargo test`.
+   decoding: `./gradlew :lib:ime-eval:test -Pparity.record=true`, then `cargo test`. Learning likewise
+   (`parity/learn/`, `LearnParityTest`): made-up `learn.log`s of every record (a snapshot first in half of
+   them, a later build's records among them) and, after each record replayed, the state's snapshot bytes,
+   what changed, the rows an undo restores and the versions.
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -126,6 +129,8 @@ per line.
   `PinyinData` with its `WordLayers`, `NgramModel`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
   the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,
   `GroupedShuangpinSegmenter`; Latin words on keys), `lattice` (`Decoder`, `LayerPrior`, user and coarse
-  words), `dump` (the parity format).
+  words), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`), `store` (the record
+  format, Java's `DataOutputStream` and modified UTF-8), `text` (UTF-16 text as Kotlin's `String` compares
+  it, Java's `isLetter`, from `tools/Letters.java`), `dump` (the parity format).
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file.
 - `parity`: the golden files.

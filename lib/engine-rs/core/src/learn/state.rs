@@ -1,0 +1,1097 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+use super::DayCounts;
+use super::imported::ImportedWords;
+use super::phrases;
+use super::record::{
+    Before, Code, Commit, EnCommit, First, LearnRecord, Mine, Pending, Row, Take, Word, Words, en_word, kinds,
+};
+use super::spelled_form::SpelledForm;
+use crate::text::{Text, all_han, code_point_count};
+use crate::util::LinkedMap;
+use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+/// 最近: in typing days.
+pub const WINDOW: i32 = 30;
+/// A commit longer than this is not made a word.
+pub const MAX_FORMED: usize = 4;
+/// A first's last change by a forget: no undo restores it.
+pub const FORGOTTEN: i64 = -1;
+
+/// (code, words) used in commits, by typing day (`LearnState.Stat`).
+#[derive(Clone, Debug)]
+pub struct Stat {
+    pub words: Words,
+    pub uses: DayCounts,
+    pub corrections: DayCounts,
+    pub older: i32,
+    pub first_seq: i64,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct StatKey {
+    pub code: Code,
+    pub text: Text,
+    pub reading: Text,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct FirstKey {
+    pub code: Code,
+    pub prev: Text,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct PairKey {
+    pub prev: Text,
+    pub next: Text,
+    pub next_reading: Text,
+}
+
+/// A count and the typing day it last went up.
+#[derive(Clone, Debug)]
+pub struct Counted {
+    pub count: i32,
+    pub last_day: i32,
+}
+
+#[derive(Clone, Debug)]
+pub struct EnWord {
+    pub flags: i32,
+    pub uses: DayCounts,
+}
+
+pub type TableWordKey = (Text, Text, Text);
+
+/// What applying records changed that the user model keeps apart (`LearnState.Changes`).
+#[derive(Default, Debug)]
+pub struct Changes {
+    pub formed: LinkedMap<Text, Text>,
+    pub removed: LinkedMap<Text, Text>,
+    pub forgotten: Vec<Text>,
+    pub recount: bool,
+    pub window: bool,
+    pub commits: Vec<Commit>,
+    pub imports: bool,
+    pub pins: bool,
+}
+
+impl Changes {
+    pub fn is_empty(&self) -> bool {
+        self.formed.is_empty()
+            && self.removed.is_empty()
+            && self.forgotten.is_empty()
+            && !self.recount
+            && !self.window
+            && self.commits.is_empty()
+            && !self.imports
+            && !self.pins
+    }
+
+    /// From [was] to [now], a state rebuilt: user words that came and went, every count anew.
+    pub fn between(was: &LearnState, now: &LearnState) -> Changes {
+        let mut c = Changes::default();
+        let mut was_mine: Vec<_> = was.mine.iter().collect();
+        was_mine.sort_by(|a, b| a.0.cmp(b.0));
+        for (text, m) in was_mine {
+            if now.mine.get(text).map(|n| &n.reading) != Some(&m.reading) {
+                c.removed.insert(text.clone(), m.reading.clone());
+            }
+        }
+        let mut now_mine: Vec<_> = now.mine.iter().collect();
+        now_mine.sort_by(|a, b| a.0.cmp(b.0));
+        for (text, m) in now_mine {
+            if was.mine.get(text).map(|w| &w.reading) != Some(&m.reading) {
+                c.formed.insert(text.clone(), m.reading.clone());
+            }
+        }
+        c.recount = true;
+        c.imports = true;
+        c
+    }
+}
+
+#[derive(Clone, PartialEq, Eq, Hash)]
+enum BeforeKey {
+    First(FirstKey),
+    Mine(Text),
+    Pending(Text),
+}
+
+static IDS: AtomicU64 = AtomicU64::new(0);
+
+/// What the learning record says (`LearnState`): built only by [apply](Self::apply), record after record.
+pub struct LearnState {
+    pub cut: i32,
+    pub last_minute: i32,
+    pub day: i32,
+    pub local_day: i32,
+    pub next_seq: i64,
+    pub restored_minute: i32,
+    stat_map: HashMap<StatKey, Stat>,
+    stats_by_code: HashMap<Code, HashSet<StatKey>>,
+    stats_by_word: HashMap<(Text, Text), HashSet<StatKey>>,
+    spelled_by_first: HashMap<(Text, u16), HashSet<StatKey>>,
+    pub word_uses: HashMap<Text, HashMap<Text, DayCounts>>,
+    pub firsts: HashMap<FirstKey, First>,
+    pub pending: HashMap<Text, Pending>,
+    pub mine: HashMap<Text, Mine>,
+    pub pairs: HashMap<PairKey, Counted>,
+    pub phrases: HashMap<Text, Counted>,
+    pub pins: HashMap<Code, Words>,
+    pub bars: HashMap<Take, Counted>,
+    pub en_words: HashMap<Text, EnWord>,
+    pub en_pairs: HashMap<(Text, Text), Counted>,
+    /// In save order, which a table offers them in under one code.
+    pub table_words: LinkedMap<TableWordKey, i32>,
+    pub no_predict: HashSet<(Text, Text)>,
+    pub dates: HashMap<i32, i32>,
+    pub imports: ImportedWords,
+    pub table_blocks: HashMap<(Text, Text), HashSet<Text>>,
+    /// Records of a type this build does not know, kept as they are.
+    pub kept: Vec<LearnRecord>,
+    changes: Changes,
+    pub version: i64,
+    pub english_version: i64,
+    pub table_blocks_version: i64,
+    pub table_words_version: i64,
+    pub id: u64,
+}
+
+impl Default for LearnState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+fn old(last_day: i32, today: i32) -> bool {
+    last_day == i32::MIN || today.wrapping_sub(last_day) >= WINDOW
+}
+
+impl LearnState {
+    pub fn new() -> Self {
+        LearnState {
+            cut: -1,
+            last_minute: i32::MIN,
+            day: 0,
+            local_day: i32::MIN,
+            next_seq: 1,
+            restored_minute: -1,
+            stat_map: HashMap::new(),
+            stats_by_code: HashMap::new(),
+            stats_by_word: HashMap::new(),
+            spelled_by_first: HashMap::new(),
+            word_uses: HashMap::new(),
+            firsts: HashMap::new(),
+            pending: HashMap::new(),
+            mine: HashMap::new(),
+            pairs: HashMap::new(),
+            phrases: HashMap::new(),
+            pins: HashMap::new(),
+            bars: HashMap::new(),
+            en_words: HashMap::new(),
+            en_pairs: HashMap::new(),
+            table_words: LinkedMap::new(),
+            no_predict: HashSet::new(),
+            dates: HashMap::new(),
+            imports: ImportedWords::new(),
+            table_blocks: HashMap::new(),
+            kept: Vec::new(),
+            changes: Changes::default(),
+            version: 0,
+            english_version: 0,
+            table_blocks_version: 0,
+            table_words_version: 0,
+            id: IDS.fetch_add(1, Ordering::Relaxed) + 1,
+        }
+    }
+
+    pub fn stats(&self) -> &HashMap<StatKey, Stat> {
+        &self.stat_map
+    }
+
+    /// The rows of what was used under [code].
+    pub fn stats_of(&self, code: &Code) -> Vec<(&StatKey, &Stat)> {
+        self.indexed(self.stats_by_code.get(code))
+    }
+
+    /// Rows of [text] read [reading] under codes spelling it in full or by 简拼, on any keyboard.
+    pub fn stats_of_word(&self, text: &[u16], reading: &[u16]) -> Vec<(&StatKey, &Stat)> {
+        self.indexed(self.stats_by_word.get(&(text.to_vec(), reading.to_vec())))
+    }
+
+    /// Rows spelling their words in full or by 简拼 on [keyboard], filed under [first].
+    pub fn spelled_from(&self, keyboard: &[u16], first: u16) -> Vec<(&StatKey, &Stat)> {
+        self.indexed(self.spelled_by_first.get(&(keyboard.to_vec(), first)))
+    }
+
+    fn indexed(&self, keys: Option<&HashSet<StatKey>>) -> Vec<(&StatKey, &Stat)> {
+        keys.map(|ks| ks.iter().map(|k| self.stat_map.get_key_value(k).unwrap()).collect()).unwrap_or_default()
+    }
+
+    /// Makes [was]'s imported words this state's, keeping their places.
+    pub fn keep_imports_of(&mut self, was: &mut LearnState, end_undo: bool) {
+        let mut imports = std::mem::take(&mut was.imports);
+        imports.take_from(&self.imports, end_undo);
+        self.imports = imports.clone();
+        was.imports = imports;
+    }
+
+    /// What changed since last taken.
+    pub fn take_changes(&mut self) -> Changes {
+        std::mem::take(&mut self.changes)
+    }
+
+    pub fn changes(&self) -> &Changes {
+        &self.changes
+    }
+
+    /// Nothing learned.
+    pub fn is_empty(&self) -> bool {
+        self.stat_map.is_empty()
+            && self.word_uses.is_empty()
+            && self.firsts.is_empty()
+            && self.pending.is_empty()
+            && self.mine.is_empty()
+            && self.pairs.is_empty()
+            && self.phrases.is_empty()
+            && self.pins.is_empty()
+            && self.bars.is_empty()
+            && self.en_words.is_empty()
+            && self.en_pairs.is_empty()
+            && self.table_words.is_empty()
+            && self.no_predict.is_empty()
+            && self.table_blocks.is_empty()
+            && self.imports.is_empty()
+            && self.kept.is_empty()
+    }
+
+    /// Returns the rows it changed as they were, for an undo to restore.
+    pub fn apply(&mut self, record: &LearnRecord) -> Vec<Before> {
+        use LearnRecord::*;
+        self.version += 1;
+        if matches!(
+            record,
+            EnCommit(_) | EnForget { .. } | EnAdd { .. } | EnCorrect { .. } | Undo { .. } | Absorbed { .. }
+        ) || matches!(record, EnWordRow { .. } | EnPairRow { .. })
+        {
+            self.english_version += 1;
+        }
+        if let Some(m) = record.minute() {
+            self.last_minute = m;
+        }
+        match record {
+            Commit(c) => return self.commit(c),
+            Undo { undone_seq, undone, befores, .. } => self.undo(*undone_seq, undone, befores),
+            Pin { code, text, reading, on, .. } => {
+                if *on {
+                    self.pins.insert(code.clone(), Words::of(text.clone(), reading.clone()));
+                } else if self.pins.get(code).is_some_and(|w| &w.text == text) {
+                    self.pins.remove(code);
+                }
+                self.changes.pins = true;
+            }
+            Forget { text, older, .. } => {
+                if *older {
+                    let before = self.table_words.len();
+                    self.table_words.retain(|k, _| &k.2 != text);
+                    if self.table_words.len() != before {
+                        self.table_words_version += 1;
+                    }
+                }
+                self.forget(text);
+            }
+            PhraseForget { text, .. } => {
+                self.changes.recount = true;
+                self.phrases.remove(text);
+            }
+            NoPredict { prev, text, on, .. } => {
+                let key = (prev.clone(), text.clone());
+                if *on {
+                    self.no_predict.insert(key);
+                } else {
+                    self.no_predict.remove(&key);
+                }
+            }
+            TableOrderReset { im, .. } => self.table_order_reset(im),
+            TableForget { im, code, text, .. } => self.forget_under(&Code::new(kinds::table(im), code.clone()), text),
+            TableBlock { im, code, text, on, .. } => self.table_block(im, code, text, *on),
+            EnCommit(c) => self.en_commit(c),
+            EnForget { word, .. } => {
+                self.en_words.remove(word);
+                self.en_pairs.retain(|k, _| &k.0 != word && &k.1 != word);
+            }
+            EnAdd { word, on, .. } => self.en_add(word, *on),
+            EnCorrect { word, .. } => self.en_correct(word),
+            Restored { minute } => self.restored_minute = *minute,
+            Absorbed { minute, added, removed, .. } => self.absorb(*minute, added, removed),
+            ImportBatch { .. } | Imported { .. } | ImportUndo { .. } => {
+                let changed = self.imports.apply(record);
+                self.note_imports(changed);
+            }
+            _ => self.row(record),
+        }
+        Vec::new()
+    }
+
+    // a snapshot's row, or a record kept as it is
+    fn row(&mut self, record: &LearnRecord) {
+        use LearnRecord::*;
+        match record {
+            Head(h) => {
+                self.cut = h.cut;
+                self.last_minute = h.last_minute;
+                self.day = h.day;
+                self.local_day = h.local_day;
+                self.next_seq = h.next_seq;
+                self.restored_minute = h.restored_minute;
+            }
+            StatRow { code, words, uses, corrections, older, first_seq } => {
+                let key = StatKey { code: code.clone(), text: words.text.clone(), reading: words.reading.clone() };
+                let stat = Stat {
+                    words: words.clone(),
+                    uses: uses.clone(),
+                    corrections: corrections.clone(),
+                    older: *older,
+                    first_seq: *first_seq,
+                };
+                self.put_stat(key, stat);
+            }
+            FirstRow { code, prev, value } => {
+                self.firsts.insert(FirstKey { code: code.clone(), prev: prev.clone() }, value.clone());
+            }
+            PendingRow { text, value } => {
+                self.pending.insert(text.clone(), value.clone());
+            }
+            MineRow { text, value } => self.set_mine(text, value.clone()),
+            PairRow { prev, next, next_reading, count, last_day } => {
+                let key = PairKey { prev: prev.clone(), next: next.clone(), next_reading: next_reading.clone() };
+                self.pairs.insert(key, Counted { count: *count, last_day: *last_day });
+            }
+            PinRow { code, text, reading } => {
+                self.pins.insert(code.clone(), Words::of(text.clone(), reading.clone()));
+            }
+            BarRow { take, count, last_day } => {
+                self.bars.insert(take.clone(), Counted { count: *count, last_day: *last_day });
+            }
+            PhraseRow { text, count, last_day } => {
+                self.phrases.insert(text.clone(), Counted { count: *count, last_day: *last_day });
+            }
+            EnWordRow { word, flags, uses } => {
+                self.en_words.insert(word.clone(), EnWord { flags: *flags, uses: uses.clone() });
+            }
+            EnPairRow { prev, word, count, last_day } => {
+                self.en_pairs.insert((prev.clone(), word.clone()), Counted { count: *count, last_day: *last_day });
+            }
+            TableWordRow { im, code, text, since } => {
+                self.table_words.insert((im.clone(), code.clone(), text.clone()), *since);
+                self.table_words_version += 1;
+            }
+            NoPredictRow { prev, text } => {
+                self.no_predict.insert((prev.clone(), text.clone()));
+            }
+            TableBlockRow { im, code, text } => self.table_block(im, code, text, true),
+            WordUseRow { text, reading, uses } => {
+                self.word_uses.entry(text.clone()).or_default().insert(reading.clone(), uses.clone());
+            }
+            DateRow { day, local_day } => {
+                self.dates.insert(*day, *local_day);
+            }
+            BatchRow { .. } | ImportedRow { .. } => {
+                let changed = self.imports.apply(record);
+                self.note_imports(changed);
+            }
+            Cut => {}
+            _ => self.kept.push(record.clone()),
+        }
+    }
+
+    /// Moves the typing day to [to], first sweeping what has gone unused for [WINDOW] days by then.
+    fn advance(&mut self, to: i32) {
+        if to <= self.day {
+            return;
+        }
+        if self.day > 0 {
+            self.sweep(to);
+        }
+        self.day = to;
+        self.english_version += 1;
+        self.changes.window = true;
+    }
+
+    /// The day's sweep up to typing day [today], without moving the day.
+    pub fn sweep_to(&mut self, today: i32) {
+        self.version += 1;
+        self.english_version += 1;
+        self.sweep(today);
+    }
+
+    fn sweep(&mut self, today: i32) {
+        let from = today.wrapping_sub(WINDOW).wrapping_add(1);
+        self.remove_stats_if(|_, s| old(s.uses.last_day(), today));
+        for s in self.stat_map.values_mut() {
+            s.uses.drop_before(from);
+            s.older = s.older.wrapping_add(s.corrections.drop_before(from));
+        }
+        self.word_uses.retain(|_, readings| {
+            readings.retain(|_, uses| {
+                uses.drop_before(from);
+                !uses.is_empty()
+            });
+            !readings.is_empty()
+        });
+        self.firsts.retain(|_, f| !old(f.last_day, today));
+        self.dates.retain(|&d, _| d >= from);
+        self.pending.retain(|_, p| !old(p.first_day, today));
+        self.pairs.retain(|_, c| !old(c.last_day, today));
+        self.phrases.retain(|_, c| !old(c.last_day, today));
+        self.bars.retain(|_, c| !old(c.last_day, today));
+        self.en_pairs.retain(|_, c| !old(c.last_day, today));
+        self.en_words.retain(|_, w| {
+            w.uses.drop_before(from);
+            !(w.uses.is_empty() && w.flags == 0)
+        });
+    }
+
+    fn commit(&mut self, c: &Commit) -> Vec<Before> {
+        self.advance(c.day);
+        self.local_day = c.local_day;
+        self.next_seq = self.next_seq.max(c.seq.wrapping_add(1));
+        self.dates.entry(c.day).or_insert(c.local_day);
+        let mut befores: LinkedMap<BeforeKey, Before> = LinkedMap::new();
+        self.changes.commits.push(c.clone());
+        for row in &c.rows {
+            if !keyed(row) {
+                continue;
+            }
+            let key =
+                StatKey { code: row.code.clone(), text: row.words.text.clone(), reading: row.words.reading.clone() };
+            if !self.stat_map.contains_key(&key) {
+                let stat = Stat {
+                    words: row.words.clone(),
+                    uses: DayCounts::new(),
+                    corrections: DayCounts::new(),
+                    older: 0,
+                    first_seq: c.seq,
+                };
+                self.put_stat(key.clone(), stat);
+            }
+            let stat = self.stat_map.get_mut(&key).unwrap();
+            stat.words = row.words.clone();
+            stat.uses.add(c.day, 1);
+            if row.corrected() {
+                stat.corrections.add(c.day, 1);
+            }
+            self.first(row, c, &mut befores);
+            if let Some(m) = self.mine.get_mut(&row.words.text)
+                && m.reading == row.words.reading
+            {
+                m.last_used_day = c.day;
+                m.last_used_local_day = c.local_day;
+            }
+        }
+        for row in &c.rows {
+            if !row.whole() {
+                continue;
+            }
+            // formed first: the commit that makes it the user's word counts it as one, as its undo does
+            self.form(row, c, &mut befores);
+            for w in self.counted_words_of(row, c) {
+                self.word_uses.entry(w.text).or_default().entry(w.reading).or_default().add(c.day, 1);
+            }
+            for key in pairs_of(row) {
+                let p = self.pairs.entry(key).or_insert(Counted { count: 0, last_day: c.day });
+                p.count += 1;
+                p.last_day = c.day;
+            }
+        }
+        for text in phrases_of(c) {
+            let p = self.phrases.entry(text).or_insert(Counted { count: 0, last_day: c.day });
+            p.count += 1;
+            p.last_day = c.day;
+        }
+        for take in &c.takes {
+            let b = self.bars.entry(take.clone()).or_insert(Counted { count: 0, last_day: c.day });
+            b.count += 1;
+            b.last_day = c.day;
+        }
+        befores.values().cloned().collect()
+    }
+
+    /// 「连着纠正两次」: a word corrected to, then picked again with no use of the original first between, becomes
+    /// the first (see the Kotlin `first`).
+    fn first(&mut self, row: &Row, c: &Commit, befores: &mut LinkedMap<BeforeKey, Before>) {
+        let key = FirstKey { code: row.code.clone(), prev: row.prev.clone() };
+        let old = self.firsts.get(&key).cloned();
+        if old.is_none() && !row.corrected() {
+            return;
+        }
+        let mut first = old.as_ref().and_then(|o| o.first.clone());
+        let mut set = old.as_ref().map(|o| o.set.clone()).unwrap_or_default();
+        if Some(&row.words) == first.as_ref() {
+            set = Vec::new();
+        } else if set.contains(&row.words) {
+            first = Some(row.words.clone());
+            set = Vec::new();
+        } else if row.own_first() {
+            set = vec![row.words.clone()];
+        } else if !row.corrected() {
+            set = Vec::new();
+        } else {
+            set.push(row.words.clone());
+        }
+        let changed = old.as_ref().is_none_or(|o| first != o.first || set != o.set);
+        if changed {
+            befores.entry_or(BeforeKey::First(key.clone()), || Before::OfFirst {
+                code: key.code.clone(),
+                prev: key.prev.clone(),
+                value: old.clone(),
+            });
+        }
+        let last_by = if changed { c.seq } else { old.unwrap().last_by };
+        self.firsts.insert(key, First { first, set, last_day: c.day, last_by });
+    }
+
+    /// Text in no dictionary (2 to 4 Han) or imported, committed twice within [WINDOW] typing days, becomes the user's.
+    fn form(&mut self, row: &Row, c: &Commit, befores: &mut LinkedMap<BeforeKey, Before>) {
+        let text = &row.words.text;
+        if !formable(row) || row.words.reading.is_empty() || self.mine.contains_key(text) {
+            return;
+        }
+        let was = self.pending.get(text).cloned();
+        if was.as_ref().is_some_and(|w| c.day.wrapping_sub(w.first_day) < WINDOW) {
+            befores.entry_or(BeforeKey::Mine(text.clone()), || Before::OfMine { text: text.clone(), value: None });
+            let how = if row.origin == Row::IMPORTED { Mine::FORMED_FROM_IMPORT } else { Mine::FORMED };
+            let mine = Mine {
+                reading: row.words.reading.clone(),
+                how,
+                since: c.day,
+                since_seq: c.seq,
+                last_used_day: c.day,
+                last_used_local_day: c.local_day,
+                last_by: c.seq,
+            };
+            self.set_mine(text, mine);
+        } else {
+            befores.entry_or(BeforeKey::Pending(text.clone()), || Before::OfPending { text: text.clone(), value: was });
+            self.pending
+                .insert(text.clone(), Pending { reading: row.words.reading.clone(), first_day: c.day, last_by: c.seq });
+        }
+    }
+
+    /// [row]'s words the decoder counts: its text as one word if [c] read it as the user's word (or made it so).
+    pub fn counted_words_of(&self, row: &Row, c: &Commit) -> Vec<Word> {
+        let is_word =
+            self.mine.get(&row.words.text).is_some_and(|m| m.reading == row.words.reading && m.since_seq <= c.seq);
+        counted_words(row, is_word)
+    }
+
+    fn set_mine(&mut self, text: &[u16], value: Mine) {
+        let reading = value.reading.clone();
+        let was = self.mine.insert(text.to_vec(), value);
+        if was.as_ref().is_none_or(|w| w.reading != reading) {
+            if let Some(w) = was {
+                self.note_removed(text, &w.reading);
+            }
+            if self.changes.removed.get(&text.to_vec()) == Some(&reading) {
+                self.changes.removed.remove(&text.to_vec());
+            } else {
+                self.changes.formed.insert(text.to_vec(), reading);
+            }
+        }
+    }
+
+    fn drop_mine(&mut self, text: &[u16]) {
+        if let Some(m) = self.mine.remove(text) {
+            self.note_removed(text, &m.reading);
+        }
+    }
+
+    fn note_imports(&mut self, changed: bool) {
+        if changed {
+            self.changes.imports = true;
+        }
+    }
+
+    fn note_removed(&mut self, text: &[u16], reading: &[u16]) {
+        let key = text.to_vec();
+        if self.changes.formed.get(&key).map(Vec::as_slice) == Some(reading) {
+            self.changes.formed.remove(&key);
+        } else {
+            self.changes.removed.insert(key, reading.to_vec());
+        }
+    }
+
+    fn put_stat(&mut self, key: StatKey, stat: Stat) {
+        self.stat_map.insert(key.clone(), stat);
+        self.stats_by_code.entry(key.code.clone()).or_default().insert(key.clone());
+        let Some(spelled) = spelled_key(&key) else { return };
+        self.stats_by_word.entry((key.text.clone(), key.reading.clone())).or_default().insert(key.clone());
+        self.spelled_by_first.entry(spelled).or_default().insert(key);
+    }
+
+    fn remove_stat(&mut self, key: &StatKey) {
+        if self.stat_map.remove(key).is_none() {
+            return;
+        }
+        drop_from(&mut self.stats_by_code, &key.code, key);
+        let Some(spelled) = spelled_key(key) else { return };
+        drop_from(&mut self.stats_by_word, &(key.text.clone(), key.reading.clone()), key);
+        drop_from(&mut self.spelled_by_first, &spelled, key);
+    }
+
+    fn remove_stats_if(&mut self, drop: impl Fn(&StatKey, &Stat) -> bool) {
+        let gone: Vec<StatKey> = self.stat_map.iter().filter(|(k, s)| drop(k, s)).map(|(k, _)| k.clone()).collect();
+        for k in &gone {
+            self.remove_stat(k);
+        }
+    }
+
+    fn undo(&mut self, undone_seq: i64, undone: &LearnRecord, befores: &[Before]) {
+        self.changes.recount = true;
+        match undone {
+            LearnRecord::Commit(c) => self.uncount(c),
+            LearnRecord::EnCommit(c) => {
+                // a word left with no use and no flag goes, as a taken-back EN_ADD leaves it
+                if let Some(w) = self.en_words.get_mut(&c.word) {
+                    w.uses.add(c.day, -1);
+                    if w.flags == 0 && w.uses.is_empty() {
+                        self.en_words.remove(&c.word);
+                    }
+                }
+                if !c.prev.is_empty() {
+                    let key = (c.prev.clone(), c.word.clone());
+                    if let Some(p) = self.en_pairs.get_mut(&key) {
+                        p.count -= 1;
+                        if p.count <= 0 {
+                            self.en_pairs.remove(&key);
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+        for b in befores {
+            self.restore(b, undone_seq);
+        }
+    }
+
+    fn unuse(&mut self, w: &Word, day: i32) {
+        let Some(readings) = self.word_uses.get_mut(&w.text) else { return };
+        if let Some(uses) = readings.get_mut(&w.reading) {
+            uses.add(day, -1);
+            if uses.is_empty() {
+                readings.remove(&w.reading);
+            }
+        }
+        if readings.is_empty() {
+            self.word_uses.remove(&w.text);
+        }
+    }
+
+    fn uncount(&mut self, c: &Commit) {
+        for row in &c.rows {
+            let key =
+                StatKey { code: row.code.clone(), text: row.words.text.clone(), reading: row.words.reading.clone() };
+            if !keyed(row) {
+                continue;
+            }
+            let Some(stat) = self.stat_map.get_mut(&key) else { continue };
+            stat.uses.add(c.day, -1);
+            if row.corrected() {
+                stat.corrections.add(c.day, -1);
+            }
+            if stat.uses.is_empty() && stat.corrections.is_empty() && stat.older == 0 {
+                self.remove_stat(&key);
+            }
+        }
+        for row in &c.rows {
+            if !row.whole() {
+                continue;
+            }
+            for w in self.counted_words_of(row, c) {
+                self.unuse(&w, c.day);
+            }
+            for key in pairs_of(row) {
+                if let Some(p) = self.pairs.get_mut(&key) {
+                    p.count -= 1;
+                    if p.count <= 0 {
+                        self.pairs.remove(&key);
+                    }
+                }
+            }
+        }
+        for text in phrases_of(c) {
+            if let Some(p) = self.phrases.get_mut(&text) {
+                p.count -= 1;
+                if p.count <= 0 {
+                    self.phrases.remove(&text);
+                }
+            }
+        }
+        for take in &c.takes {
+            if let Some(b) = self.bars.get_mut(take) {
+                b.count -= 1;
+                if b.count <= 0 {
+                    self.bars.remove(take);
+                }
+            }
+        }
+    }
+
+    fn restore(&mut self, b: &Before, seq: i64) {
+        match b {
+            Before::OfFirst { code, prev, value } => {
+                let key = FirstKey { code: code.clone(), prev: prev.clone() };
+                if self.firsts.get(&key).map(|f| f.last_by) != Some(seq) {
+                    return;
+                }
+                match value {
+                    None => self.firsts.remove(&key),
+                    Some(v) => self.firsts.insert(key, v.clone()),
+                };
+            }
+            Before::OfPending { text, value } => {
+                if self.pending.get(text).map(|p| p.last_by) != Some(seq) {
+                    return;
+                }
+                match value {
+                    None => self.pending.remove(text),
+                    Some(v) => self.pending.insert(text.clone(), v.clone()),
+                };
+            }
+            Before::OfMine { text, value } => {
+                if self.mine.get(text).map(|m| m.last_by) != Some(seq) {
+                    return;
+                }
+                match value {
+                    None => self.drop_mine(text),
+                    Some(v) => self.set_mine(text, v.clone()),
+                }
+            }
+        }
+    }
+
+    /// Forgets [text] under every code and after every word; no undo restores its firsts.
+    fn forget(&mut self, text: &[u16]) {
+        self.changes.recount = true;
+        self.changes.forgotten.push(text.to_vec());
+        self.remove_stats_if(|k, _| k.text == text);
+        self.word_uses.remove(text);
+        let keys: Vec<FirstKey> = self.firsts.keys().cloned().collect();
+        for key in keys {
+            if key.prev == text {
+                self.firsts.remove(&key);
+                continue;
+            }
+            let f = &self.firsts[&key];
+            let first = f.first.clone().filter(|w| w.text != text);
+            let set: Vec<Words> = f.set.iter().filter(|w| w.text != text).cloned().collect();
+            if first != f.first || set.len() != f.set.len() {
+                let last_day = f.last_day;
+                self.firsts.insert(key, First { first, set, last_day, last_by: FORGOTTEN });
+            }
+        }
+        self.pending.remove(text);
+        self.drop_mine(text);
+        self.pairs.retain(|k, _| k.prev != text && k.next != text);
+        let changed = self.imports.forget(text);
+        self.note_imports(changed);
+    }
+
+    fn absorb(&mut self, minute: i32, added: &[LearnRecord], removed: &[LearnRecord]) {
+        use LearnRecord::*;
+        self.changes.recount = true;
+        for r in removed {
+            match r {
+                MineRow { text, .. } => self.forget(text),
+                TableWordRow { im, code, text, .. } => {
+                    if self.table_words.remove(&(im.clone(), code.clone(), text.clone())).is_some() {
+                        self.table_words_version += 1;
+                    }
+                }
+                EnWordRow { word, .. } => {
+                    self.apply(&EnForget { minute, word: word.clone() });
+                }
+                _ => {}
+            }
+        }
+        for r in added {
+            match r {
+                MineRow { text, value } => {
+                    if !self.mine.contains_key(text) {
+                        self.set_mine(text, value.clone());
+                    }
+                    // its sequence taken: no later commit shares it
+                    self.next_seq = self.next_seq.max(value.since_seq.wrapping_add(1));
+                }
+                WordUseRow { text, reading, uses } => {
+                    let readings = self.word_uses.entry(text.clone()).or_default();
+                    readings.entry(reading.clone()).or_insert_with(|| uses.clone());
+                }
+                TableWordRow { im, code, text, since } => {
+                    let key = (im.clone(), code.clone(), text.clone());
+                    if !self.table_words.contains_key(&key) {
+                        self.table_words.insert(key, *since);
+                        self.table_words_version += 1;
+                    }
+                }
+                EnWordRow { word, flags, .. } => {
+                    let w = self
+                        .en_words
+                        .entry(word.clone())
+                        .or_insert_with(|| EnWord { flags: 0, uses: DayCounts::new() });
+                    w.flags |= flags;
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn table_block(&mut self, im: &[u16], code: &[u16], text: &[u16], on: bool) {
+        let key = (im.to_vec(), code.to_vec());
+        self.table_blocks_version += 1;
+        if on {
+            self.table_blocks.entry(key).or_default().insert(text.to_vec());
+        } else {
+            let Some(texts) = self.table_blocks.get_mut(&key) else { return };
+            texts.remove(text);
+            if texts.is_empty() {
+                self.table_blocks.remove(&key);
+            }
+        }
+    }
+
+    // a table's 忘掉学到的: the text's uses and firsts under one code, nothing of it elsewhere
+    fn forget_under(&mut self, code: &Code, text: &[u16]) {
+        self.remove_stats_if(|k, _| &k.code == code && k.text == text);
+        let keys: Vec<FirstKey> = self.firsts.keys().filter(|k| &k.code == code).cloned().collect();
+        for key in keys {
+            let f = &self.firsts[&key];
+            let first = f.first.clone().filter(|w| w.text != text);
+            let set: Vec<Words> = f.set.iter().filter(|w| w.text != text).cloned().collect();
+            if first != f.first || set.len() != f.set.len() {
+                let last_day = f.last_day;
+                self.firsts.insert(key, First { first, set, last_day, last_by: FORGOTTEN });
+            }
+        }
+    }
+
+    fn table_order_reset(&mut self, im: &[u16]) {
+        let kind = kinds::table(im);
+        self.remove_stats_if(|k, _| k.code.kind == kind);
+        self.firsts.retain(|k, _| k.code.kind != kind);
+    }
+
+    fn en_commit(&mut self, c: &EnCommit) {
+        self.advance(c.day);
+        self.local_day = c.local_day;
+        self.next_seq = self.next_seq.max(c.seq.wrapping_add(1));
+        self.dates.entry(c.day).or_insert(c.local_day);
+        let w = self.en_words.entry(c.word.clone()).or_insert_with(|| EnWord { flags: 0, uses: DayCounts::new() });
+        w.uses.add(c.day, 1);
+        if c.how == EnCommit::REVERTED {
+            w.flags |= en_word::NEVER_CORRECT;
+        }
+        if !c.prev.is_empty() {
+            let p =
+                self.en_pairs.entry((c.prev.clone(), c.word.clone())).or_insert(Counted { count: 0, last_day: c.day });
+            p.count += 1;
+            p.last_day = c.day;
+        }
+    }
+
+    fn en_correct(&mut self, word: &[u16]) {
+        let Some(w) = self.en_words.get_mut(word) else { return };
+        w.flags &= !(en_word::NEVER_CORRECT | en_word::ADDED);
+        if w.flags == 0 && w.uses.is_empty() {
+            self.en_words.remove(word);
+        }
+    }
+
+    fn en_add(&mut self, word: &[u16], on: bool) {
+        let w = self.en_words.entry(word.to_vec()).or_insert_with(|| EnWord { flags: 0, uses: DayCounts::new() });
+        w.flags = if on { w.flags | en_word::ADDED } else { w.flags & !en_word::ADDED };
+        if w.flags == 0 && w.uses.is_empty() {
+            self.en_words.remove(word);
+        }
+    }
+
+    /// The state as snapshot rows cut at [cut], each kind in canonical order but the tables' saved phrases (save
+    /// order), then [kept], then the cut.
+    pub fn snapshot(&self, cut: i32) -> Vec<LearnRecord> {
+        use LearnRecord::*;
+        let mut out = vec![Head(super::record::Head {
+            cut,
+            last_minute: self.last_minute,
+            day: self.day,
+            local_day: self.local_day,
+            next_seq: self.next_seq,
+            converted_day: -1,
+            restored_minute: self.restored_minute,
+            converted_tables: Text::new(),
+        })];
+        for (k, s) in sorted(&self.stat_map) {
+            out.push(StatRow {
+                code: k.code.clone(),
+                words: s.words.clone(),
+                uses: s.uses.clone(),
+                corrections: s.corrections.clone(),
+                older: s.older,
+                first_seq: s.first_seq,
+            });
+        }
+        for (k, f) in sorted(&self.firsts) {
+            out.push(FirstRow { code: k.code.clone(), prev: k.prev.clone(), value: f.clone() });
+        }
+        for (t, p) in sorted(&self.pending) {
+            out.push(PendingRow { text: t.clone(), value: p.clone() });
+        }
+        for (t, m) in sorted(&self.mine) {
+            out.push(MineRow { text: t.clone(), value: m.clone() });
+        }
+        for (k, c) in sorted(&self.pairs) {
+            out.push(PairRow {
+                prev: k.prev.clone(),
+                next: k.next.clone(),
+                next_reading: k.next_reading.clone(),
+                count: c.count,
+                last_day: c.last_day,
+            });
+        }
+        for (t, c) in sorted(&self.phrases) {
+            out.push(PhraseRow { text: t.clone(), count: c.count, last_day: c.last_day });
+        }
+        for (code, w) in sorted(&self.pins) {
+            out.push(PinRow { code: code.clone(), text: w.text.clone(), reading: w.reading.clone() });
+        }
+        for (t, c) in sorted(&self.bars) {
+            out.push(BarRow { take: t.clone(), count: c.count, last_day: c.last_day });
+        }
+        for (word, w) in sorted(&self.en_words) {
+            out.push(EnWordRow { word: word.clone(), flags: w.flags, uses: w.uses.clone() });
+        }
+        for (k, c) in sorted(&self.en_pairs) {
+            out.push(EnPairRow { prev: k.0.clone(), word: k.1.clone(), count: c.count, last_day: c.last_day });
+        }
+        for (k, &since) in self.table_words.iter() {
+            out.push(TableWordRow { im: k.0.clone(), code: k.1.clone(), text: k.2.clone(), since });
+        }
+        let mut no_predict: Vec<_> = self.no_predict.iter().collect();
+        no_predict.sort();
+        for (prev, text) in no_predict {
+            out.push(NoPredictRow { prev: prev.clone(), text: text.clone() });
+        }
+        for (k, texts) in sorted(&self.table_blocks) {
+            let mut texts: Vec<_> = texts.iter().collect();
+            texts.sort();
+            for text in texts {
+                out.push(TableBlockRow { im: k.0.clone(), code: k.1.clone(), text: text.clone() });
+            }
+        }
+        for (text, readings) in sorted(&self.word_uses) {
+            for (reading, uses) in sorted(readings) {
+                out.push(WordUseRow { text: text.clone(), reading: reading.clone(), uses: uses.clone() });
+            }
+        }
+        for (&d, &local) in sorted(&self.dates) {
+            out.push(DateRow { day: d, local_day: local });
+        }
+        out.extend(self.imports.rows());
+        out.extend(self.kept.iter().cloned());
+        out.push(Cut);
+        out
+    }
+}
+
+fn sorted<K: Ord, V>(m: &HashMap<K, V>) -> Vec<(&K, &V)> {
+    let mut v: Vec<_> = m.iter().collect();
+    v.sort_by(|a, b| a.0.cmp(b.0));
+    v
+}
+
+fn drop_from<K: std::hash::Hash + Eq>(index: &mut HashMap<K, HashSet<StatKey>>, at: &K, key: &StatKey) {
+    let Some(of) = index.get_mut(at) else { return };
+    of.remove(key);
+    if of.is_empty() {
+        index.remove(at);
+    }
+}
+
+fn spelled_key(key: &StatKey) -> Option<(Text, u16)> {
+    let form = SpelledForm::of(&key.code.kind, &key.code.keys, &key.reading)?;
+    if form != SpelledForm::Full && form != SpelledForm::Initials {
+        return None;
+    }
+    let kind = kinds::keyboard(&key.code.kind);
+    let first = SpelledForm::filed_under(&kind, &key.code.keys, &key.reading)?;
+    Some((kind, first))
+}
+
+// a table's or handwriting's whole commit, under no keys: its words' uses and pairs only, for 联想
+fn keyed(row: &Row) -> bool {
+    !row.code.keys.is_empty() || !kinds::by_text(&row.code.kind)
+}
+
+// the pairs a commit's words make, after the word before them
+fn pairs_of(row: &Row) -> Vec<PairKey> {
+    let mut out = Vec::new();
+    let mut prev = row.prev.clone();
+    for w in heard(row) {
+        if !prev.is_empty() {
+            out.push(PairKey { prev: prev.clone(), next: w.text.clone(), next_reading: w.reading.clone() });
+        }
+        prev = w.text;
+    }
+    out
+}
+
+/// Whole phrases [c] used: its whole rows' texts and the phrase a 联想 pick continued with.
+fn phrases_of(c: &Commit) -> Vec<Text> {
+    let mut out = Vec::new();
+    for row in &c.rows {
+        if !row.whole() || row.flags & Row::RETYPED != 0 || kinds::is(&row.code.kind, kinds::PREDICTION) {
+            continue;
+        }
+        if phrases::learnable(&row.words.text) {
+            out.push(row.words.text.clone());
+        }
+    }
+    if phrases::learnable(&c.continued) {
+        out.push(c.continued.clone());
+    }
+    out
+}
+
+/// [row]'s words as they count (`heard`): a table's, handwriting's or 联想's by text alone.
+pub fn heard(row: &Row) -> Vec<Word> {
+    if kinds::by_text(&row.code.kind) {
+        row.words
+            .list
+            .iter()
+            .map(|w| if w.reading.is_empty() { w.clone() } else { Word::new(w.text.clone(), Text::new()) })
+            .collect()
+    } else {
+        row.words.list.clone()
+    }
+}
+
+/// Whether [row]'s text can form a user word: in no dictionary and 2 to 4 Han characters, or imported.
+pub fn formable(row: &Row) -> bool {
+    let text = &row.words.text;
+    row.origin == Row::IMPORTED
+        || (row.origin == Row::NONE && (2..=MAX_FORMED).contains(&code_point_count(text)) && all_han(text))
+}
+
+/// A whole row's words the decoder counts (`countedWords`), once per occurrence.
+pub fn counted_words(row: &Row, is_word: bool) -> Vec<Word> {
+    let list = heard(row);
+    let one = (row.corrected() && formable(row)) || is_word;
+    if one && list.len() > 1 && list.iter().all(|w| !w.reading.is_empty()) {
+        return vec![Word::new(row.words.text.clone(), row.words.reading.clone())];
+    }
+    let by_text = kinds::by_text(&row.code.kind);
+    list.into_iter().filter(|w| !w.text.is_empty() && (!w.reading.is_empty() || by_text)).collect()
+}
