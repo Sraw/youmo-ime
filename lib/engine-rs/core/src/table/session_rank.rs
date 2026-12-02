@@ -3,7 +3,6 @@
 
 //! How a [TableSession] ranks a code (`TableSession.rank` and its helpers).
 
-use super::habit_order;
 use super::lookup::{java_compare, own_first};
 use super::merged::{Found, GROUP_SHIFT, Item, LENGTH_SHIFT, MAX_LENGTH, MergedOrder, OUTSIDE_SHIFT};
 use super::ranking::{Ranking, Source};
@@ -11,6 +10,7 @@ use super::saved::{ByCode, is_saved};
 use super::session::TableSession;
 use crate::lattice::previous;
 use crate::learn::Code;
+use crate::session::table_habit_order as habit_order;
 use crate::text::{Text, lossy, u16s};
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -47,7 +47,7 @@ impl<'d> TableSession<'d> {
         let table = self.table;
         let text = |at: usize| found.text(at, table);
         let by_habit = self.by_habit(code, placed, ranks, |at| found.item(at).is_none() && !found.spelt(at), text);
-        let shown = habit_order::pinned_first(by_habit, pinned.as_deref(), |at| found.text(at, table));
+        let shown = habit_order::pinned_first(by_habit, pinned.as_deref(), &|at| found.text(at, table));
         // one pinned past what is shown put first, its later place skipped
         let front = pinned.filter(|p| !shown.iter().any(|&at| found.text(at, table) == *p)).and_then(|p| {
             let word = self.word(code, &p, &saved);
@@ -253,7 +253,7 @@ impl<'d> TableSession<'d> {
             None
         } else {
             let h = self.habits();
-            habit_order::order(&*h, self.options.order_by_use, &self.keyed(code), &original, reach, own, text)
+            habit_order::order(&*h, self.options.order_by_use, &self.keyed(code), &original, reach, &own, &text)
         };
         match ordered {
             Some((placed, ranked)) => {

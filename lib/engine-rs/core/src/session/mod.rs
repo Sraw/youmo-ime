@@ -25,6 +25,8 @@ pub mod pressed_keys;
 pub mod reading;
 pub mod retype;
 pub mod script;
+pub mod table_habit_order;
+pub mod table_word_offers;
 
 pub use commit_journal::CommitJournal;
 pub use field_journal::FieldJournal;
