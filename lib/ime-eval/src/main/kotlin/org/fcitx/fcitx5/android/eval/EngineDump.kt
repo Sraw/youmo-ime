@@ -106,7 +106,9 @@ internal object EngineDump {
         private fun event(f: List<String>) {
             require(f[0] == "e") { "no line ${f[0]}" }
             val payload = if (f.size > 5) SessionDump.action(f.drop(5)) else null
-            write(engines.onEvent(f[1], f[2].toInt(), f[3].toInt(), f[4] == "1", payload))
+            val s = engines.onEvent(f[1], f[2].toInt(), f[3].toInt(), f[4] == "1", payload)
+            more.committed(s.commit)
+            write(s)
         }
 
         private fun set(f: List<String>) {
