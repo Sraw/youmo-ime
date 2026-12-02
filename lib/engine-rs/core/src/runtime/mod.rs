@@ -6,9 +6,17 @@
 //! hands in the data and the user's files at start and the clocks as values.
 
 pub mod assets;
+pub mod dump;
+pub mod engines;
+pub mod factory;
 pub mod keyboard;
 pub mod keyboard_pair;
+pub mod learner;
+pub mod learning_ops;
+pub mod lexicon;
 pub mod settings;
+
+pub use engines::{EngineHost, Engines};
 
 use crate::session::{Session, Snapshot};
 use crate::text::Text;

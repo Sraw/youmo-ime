@@ -1,0 +1,429 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! The engine driven through its doors by a script, each answer written as lines (ime-eval's `EngineDump`, whose
+//! doc gives the format): the Kotlin `Engines`' answers are held to these byte for byte.
+
+use super::assets::{Blobs, EngineAssets};
+use super::engines::{EngineHost, Engines};
+use super::factory::NoSeams;
+use super::settings::EngineSettings;
+use super::{UserWord, UserWordKind};
+use crate::data::{PinyinData, WordIndex};
+use crate::learn::clock::LearnClock;
+use crate::learn::control::learning_control::Span;
+use crate::learn::control::learning_op::{
+    BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, OnCandidate, Why, WordKind,
+};
+use crate::pinyin::{Fuzzy, LatinWords, NineKeyLetters};
+use crate::reading::ReadingStyle;
+use crate::session::dump::write;
+use crate::session::script::{action, esc, unesc};
+use crate::session::{Clock, Context};
+use std::rc::Rc;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
+
+/// Runs [script] on an engine over [data] and [blobs], the lines into [out] (`EngineDump.run`).
+pub fn run<'d>(data: &'d PinyinData<'d>, blobs: &'d dyn Blobs, script: &str, out: &mut String) {
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+    let latin = LatinWords::of(&data.dictionary);
+    let assets = EngineAssets::new(data, &index, &latin, blobs, Box::new(|_| {}));
+    let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000)));
+    let clock = Clock::shared();
+    let engines =
+        Engines::new(Rc::new(assets), None, None, learn_at.clone(), clock.clone(), Arc::new(|_| {}), Box::new(NoSeams));
+    let mut r = Runner { engines, settings: dump_settings(), learn_at, clock, last_undo: 0 };
+    r.at(1_765_000_000_000);
+    for line in script.lines() {
+        r.line(line, out);
+    }
+}
+
+/// The dumps' optional files: under a directory laid out as the text pack, or none (pinyin's data the caller maps).
+pub struct DumpBlobs(pub Option<std::path::PathBuf>);
+
+impl Blobs for DumpBlobs {
+    fn load(&self, name: &str) -> std::io::Result<Vec<u8>> {
+        match &self.0 {
+            Some(dir) => std::fs::read(dir.join(name)),
+            None => Err(std::io::Error::new(std::io::ErrorKind::NotFound, name.to_string())),
+        }
+    }
+}
+
+/// The settings a dump starts from: the default, with no sentence model (none is ported to run here).
+pub fn dump_settings() -> EngineSettings {
+    EngineSettings { model_level: super::settings::ModelLevel::Low, ..EngineSettings::default() }
+}
+
+/// `EngineDump.Clock`'s learning half.
+struct LearnAt(AtomicI64);
+
+impl LearnClock for LearnAt {
+    fn now(&self) -> i64 {
+        self.0.load(Ordering::SeqCst)
+    }
+
+    fn offset(&self, _at: i64) -> i32 {
+        8 * 3_600_000
+    }
+}
+
+struct Runner<'d> {
+    engines: Engines<'d>,
+    settings: EngineSettings,
+    learn_at: Arc<LearnAt>,
+    clock: Rc<Clock>,
+    // the last undo a Done answered, for `!undo`
+    last_undo: i64,
+}
+
+fn b(v: bool) -> &'static str {
+    if v { "1" } else { "0" }
+}
+
+fn on(arg: &str) -> bool {
+    arg == "on" || arg == "1"
+}
+
+fn q(out: &mut String, fields: &[String]) {
+    out.push('Q');
+    for f in fields {
+        out.push('\t');
+        out.push_str(f);
+    }
+    out.push('\n');
+}
+
+impl Runner<'_> {
+    // the learning clock, and the phrases' wall time read off it as Kotlin's `LearnClock.calendar` does
+    fn at(&mut self, ms: i64) {
+        self.learn_at.0.store(ms, Ordering::SeqCst);
+        self.clock.now.set(calendar(ms + i64::from(self.learn_at.offset(ms))));
+    }
+
+    fn line(&mut self, raw: &str, out: &mut String) {
+        if raw.trim().is_empty() {
+            return;
+        }
+        let f: Vec<&str> = raw.split('\t').collect();
+        out.push_str(raw);
+        out.push('\n');
+        match f[0].chars().next() {
+            Some('@') => self.set(&f, out),
+            Some('?') => self.ask(&f, out),
+            Some('!') => self.op(&f, out),
+            _ => self.event(&f, out),
+        }
+    }
+
+    // `e im event arg learning [action...]`
+    fn event(&mut self, f: &[&str], out: &mut String) {
+        assert_eq!(f[0], "e", "no line {}", f[0]);
+        let int = |k: usize| -> i32 { f[k].parse().expect("a number") };
+        let payload = (f.len() > 5).then(|| action(&f[5..]));
+        let s = self.engines.event(f[1], int(2), int(3), f[4] == "1", payload.as_ref());
+        write(&s, out);
+    }
+
+    fn set(&mut self, f: &[&str], out: &mut String) {
+        let arg = f.get(1).copied().unwrap_or("");
+        match &f[0][1..] {
+            "settings" => self.engines.set_settings(self.settings.clone()),
+            "uptime" => self.clock.uptime.set(arg.parse().expect("milliseconds")),
+            "at" => self.at(arg.parse().expect("milliseconds")),
+            "context" => {
+                let offers = self.engines.context(f[1], &context(f), on(f[2]));
+                q(out, &[b(offers).into()]);
+            }
+            "addword" => q(out, &[b(self.engines.add_word(f[1], f[2])).into()]),
+            "blockword" => q(out, &[b(self.engines.block_word(f[1], f[2])).into()]),
+            "make" => self.engines.make(arg),
+            name => set_setting(&mut self.settings, name, arg),
+        }
+    }
+
+    fn ask(&mut self, f: &[&str], out: &mut String) {
+        let int = |k: usize| -> i32 { f[k].parse().expect("a number") };
+        match f[0] {
+            "?cand" => {
+                for c in self.engines.candidates(f[1], int(2), int(3)) {
+                    let readings: Vec<String> = c.readings.iter().map(|r| esc(r)).collect();
+                    q(out, &[esc(&c.text), esc(&c.hint), readings.join(",")]);
+                }
+            }
+            "?offers" => {
+                let names: Vec<&str> = self.engines.offers(f[1], int(2)).iter().map(|o| o.name()).collect();
+                q(out, &[names.join(",")]);
+            }
+            "?words" => {
+                let kind = word_kind(f[1]);
+                for w in self.engines.user_words(kind) {
+                    q(out, &word(&w));
+                }
+            }
+            "?counts" => {
+                let c = self.engines.user_word_counts();
+                let n = |k| c.get(&k).copied().unwrap_or(0).to_string();
+                q(out, &[n(UserWordKind::Added), n(UserWordKind::Learned), n(UserWordKind::Blocked)]);
+            }
+            other => panic!("no question {other}"),
+        }
+    }
+
+    fn op(&mut self, f: &[&str], out: &mut String) {
+        let im = |k: usize| -> Option<&str> { f.get(k).copied().filter(|i| *i != "-") };
+        let (target, op) = match f[0] {
+            "!page" => (im(2), LearningOp::OnPage(self.candidate(act(f[1]), f[2], &f[3..]))),
+            "!undo" => (im(1), LearningOp::Undo(self.last_undo)),
+            "!habits" => (None, LearningOp::UseHabits(on(f[1]))),
+            "!clearrecent" => (None, LearningOp::ClearRecent(span(f[1]))),
+            "!clearlearned" => (None, LearningOp::ClearLearned(on(f[1]))),
+            "!overview" => (None, LearningOp::Overview),
+            "!saving" => (None, LearningOp::Saving),
+            "!list" => (None, LearningOp::ListItems(listed(f[1]))),
+            "!removeitems" => {
+                let what = listed(f[1]);
+                let items = match self.engines.learning(None, &LearningOp::ListItems(what)) {
+                    LearningResult::Listed(items) => items,
+                    _ => Vec::new(),
+                };
+                (None, LearningOp::RemoveItems(items))
+            }
+            "!voicealways" => (None, LearningOp::VoiceAlways { text: unesc(f[1]), on: on(f[2]) }),
+            other => (im(1), LearningOp::OnCandidate(self.candidate(act(&other[1..]), f[1], &f[2..]))),
+        };
+        let result = self.engines.learning(target, &op);
+        if let LearningResult::Done(token) = result
+            && token != 0
+        {
+            self.last_undo = token;
+        }
+        answer(&result, out);
+    }
+
+    // `index text`; `*`: the engine's own text at index, as the host would have shown it
+    fn candidate(&mut self, act: CandidateAct, im: &str, f: &[&str]) -> OnCandidate {
+        let index = f[0].parse().expect("an index");
+        let text = match f.get(1).copied().unwrap_or("") {
+            "*" => self.engines.candidates(im, index, 1).into_iter().next().map(|c| c.text).unwrap_or_default(),
+            arg => unesc(arg),
+        };
+        OnCandidate::new(act, index, text)
+    }
+}
+
+/// Year, month, day, hour, minute, second of epoch milliseconds [ms] (proleptic Gregorian, as `Calendar`).
+pub fn calendar(ms: i64) -> [i32; 6] {
+    let (days, rem) = (ms.div_euclid(86_400_000), ms.rem_euclid(86_400_000) / 1000);
+    // days to civil, after Howard Hinnant's algorithm
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    [year as i32, month as i32, day as i32, (rem / 3600) as i32, (rem / 60 % 60) as i32, (rem % 60) as i32]
+}
+
+fn act(name: &str) -> CandidateAct {
+    match name {
+        "menu" => CandidateAct::Menu,
+        "delete" => CandidateAct::Delete,
+        "block" => CandidateAct::Block,
+        "pin" => CandidateAct::Pin,
+        "unpin" => CandidateAct::Unpin,
+        "nopredict" => CandidateAct::NoPredict,
+        "report" => CandidateAct::Report,
+        other => panic!("no learning op {other}"),
+    }
+}
+
+fn span(name: &str) -> Span {
+    match name {
+        "TEN_MINUTES" => Span::TenMinutes,
+        "HOUR" => Span::Hour,
+        "TODAY" => Span::Today,
+        other => panic!("no span {other}"),
+    }
+}
+
+fn listed(name: &str) -> Listed {
+    match name {
+        "PINS" => Listed::Pins,
+        "NO_PREDICT" => Listed::NoPredict,
+        "TABLE_BLOCKS" => Listed::TableBlocks,
+        other => panic!("no list {other}"),
+    }
+}
+
+fn word_kind(name: &str) -> UserWordKind {
+    match name {
+        "ADDED" => UserWordKind::Added,
+        "LEARNED" => UserWordKind::Learned,
+        "BLOCKED" => UserWordKind::Blocked,
+        other => panic!("no word kind {other}"),
+    }
+}
+
+// `@context im learning before flags|- after|-`: flags `c` cleared, `s` started, `x` selected, `y` said
+fn context(f: &[&str]) -> Context {
+    let flags = f.get(4).copied().filter(|x| *x != "-").unwrap_or("");
+    let mut c = Context::of(unesc(f.get(3).copied().unwrap_or("")));
+    c.cleared = flags.contains('c');
+    c.started = flags.contains('s');
+    c.selected = flags.contains('x');
+    c.said = flags.contains('y');
+    c.after = f.get(5).copied().filter(|x| *x != "-").map(unesc);
+    c
+}
+
+// one setting by its dump name; read at the next `@settings`
+fn set_setting(s: &mut EngineSettings, name: &str, arg: &str) {
+    let list = || -> Vec<String> {
+        if arg == "-" || arg.is_empty() { Vec::new() } else { arg.split(',').map(str::to_string).collect() }
+    };
+    match name {
+        "shuangpin" => s.shuangpin = arg.to_string(),
+        "keysshown" => s.shuangpin_keys_shown = on(arg),
+        "fuzzy" => {
+            let mut all: Vec<Fuzzy> = list().iter().map(|f| Fuzzy::of_name(f).expect("a fuzzy pair")).collect();
+            all.dedup();
+            s.fuzzy = all;
+        }
+        "typos" => s.typos = on(arg),
+        "prediction" => s.prediction = on(arg),
+        "spacepicks" => s.space_picks_prediction = on(arg),
+        "emoji" => s.emoji = on(arg),
+        "chaizi" => s.chaizi = on(arg),
+        "builtins" => s.built_in_phrases = on(arg),
+        "page" => s.page_size = arg.parse().expect("a page size"),
+        "latin" => s.latin_words = on(arg),
+        "nine" => {
+            s.nine_keys = if arg == "-" { NineKeyLetters::standard().clone() } else { crate::dump::keyboard(arg) }
+        }
+        "own" => s.own_keys = (arg != "-").then(|| list().iter().map(|g| g.replace('_', " ")).collect()),
+        "reading" => {
+            s.candidate_reading = match arg {
+                "OFF" => ReadingStyle::Off,
+                "PINYIN" => ReadingStyle::Pinyin,
+                "ZHUYIN" => ReadingStyle::Zhuyin,
+                other => panic!("no reading style {other}"),
+            }
+        }
+        other => panic!("no setting @{other}"),
+    }
+}
+
+fn word(w: &UserWord) -> Vec<String> {
+    vec![
+        esc(&w.text),
+        esc(&w.pinyin),
+        b(w.voice_always).into(),
+        w.last_used.to_string(),
+        w.idle.to_string(),
+        w.order.to_string(),
+    ]
+}
+
+fn kind_name(k: WordKind) -> &'static str {
+    match k {
+        WordKind::Dictionary => "DICTIONARY",
+        WordKind::Mine => "MINE",
+        WordKind::Added => "ADDED",
+        WordKind::Imported => "IMPORTED",
+    }
+}
+
+fn item_name(m: MenuItem) -> &'static str {
+    match m {
+        MenuItem::Delete => "DELETE",
+        MenuItem::Block => "BLOCK",
+        MenuItem::Pin => "PIN",
+        MenuItem::Unpin => "UNPIN",
+        MenuItem::DeletePhrase => "DELETE_PHRASE",
+        MenuItem::DeleteCommonWord => "DELETE_COMMON_WORD",
+        MenuItem::NoPredict => "NO_PREDICT",
+        MenuItem::Why => "WHY",
+    }
+}
+
+fn why(w: &Option<Why>) -> Vec<String> {
+    let Some(w) = w else { return vec!["-".into()] };
+    vec![
+        w.tier.map_or("-", |t| t.name()).into(),
+        w.uses.to_string(),
+        w.code.as_ref().map_or("-".into(), |c| esc(&c.kind)),
+        w.code.as_ref().map_or("-".into(), |c| esc(&c.keys)),
+        esc(&w.whole),
+        b(w.remembered).into(),
+        b(w.long).into(),
+    ]
+}
+
+fn line(out: &mut String, tag: &str, fields: &[String]) {
+    out.push_str(tag);
+    for f in fields {
+        out.push('\t');
+        out.push_str(f);
+    }
+    out.push('\n');
+}
+
+fn item(i: &ListedItem) -> Vec<String> {
+    vec![
+        i.code.as_ref().map_or("-".into(), |c| esc(&c.kind)),
+        i.code.as_ref().map_or("-".into(), |c| esc(&c.keys)),
+        esc(&i.prev),
+        esc(&i.text),
+        esc(&i.reading),
+        b(i.blocked).into(),
+    ]
+}
+
+/// `EngineDump.answer`: an op's result as `L` lines, a menu's reason `W`, a list's items `I`.
+fn answer(r: &LearningResult, out: &mut String) {
+    let s = |v: &str| v.to_string();
+    match r {
+        LearningResult::Unavailable => line(out, "L", &[s("Unavailable")]),
+        LearningResult::Done(t) => line(out, "L", &[s("Done"), t.to_string()]),
+        LearningResult::Failed => line(out, "L", &[s("Failed")]),
+        LearningResult::Cleared(m) => line(out, "L", &[s("Cleared"), m.to_string()]),
+        LearningResult::Text(t) => line(out, "L", &[s("Text"), esc(t)]),
+        LearningResult::Menu(m) => {
+            let items: Vec<&str> = m.items.iter().map(|i| item_name(*i)).collect();
+            let scope = match m.scope {
+                BlockScope::Everywhere => "EVERYWHERE",
+                BlockScope::UnderCode => "UNDER_CODE",
+            };
+            line(out, "L", &[s("Menu"), esc(&m.text), s(kind_name(m.kind)), items.join(","), s(scope)]);
+            line(out, "W", &why(&m.why));
+        }
+        LearningResult::Overview(o) => line(
+            out,
+            "L",
+            &[
+                s("Overview"),
+                o.mine.to_string(),
+                o.added.to_string(),
+                o.pinned.to_string(),
+                o.blocked.to_string(),
+                o.no_predict.to_string(),
+                s(b(o.habits)),
+                s(b(o.saving)),
+            ],
+        ),
+        LearningResult::Saving { saving, rewrites } => line(out, "L", &[s("Saving"), s(b(*saving)), s(b(*rewrites))]),
+        LearningResult::Listed(items) => {
+            line(out, "L", &[s("Listed"), items.len().to_string()]);
+            for i in items {
+                line(out, "I", &item(i));
+            }
+        }
+        LearningResult::Backup(_) => line(out, "L", &[s("Backup")]),
+    }
+}
