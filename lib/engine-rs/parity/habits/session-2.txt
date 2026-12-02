@@ -1,0 +1,487 @@
+bar abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 7
+bar abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 486
+prevs ~ 我 你好 中国 是
+code sp:ziranma goxoqi 国笑其 guo\u0020xiao\u0020qi 过小气 guo\u0020xiao\u0020qi
+code sp:ziranma gxq 国笑其 guo\u0020xiao\u0020qi 过小气 guo\u0020xiao\u0020qi
+code sp:ziranma goxq 过小气 guo\u0020xiao\u0020qi 国笑其 guo\u0020xiao\u0020qi
+code qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz  过小气 guo\u0020xiao\u0020qi 国笑其 guo\u0020xiao\u0020qi
+code qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz  国笑其 guo\u0020xiao\u0020qi 过小气 guo\u0020xiao\u0020qi
+code qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz  过小气 guo\u0020xiao\u0020qi 国笑其 guo\u0020xiao\u0020qi
+code qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz  子气人 zi\u0020qi\u0020ren 子起人 zi\u0020qi\u0020ren
+code qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz  子气人 zi\u0020qi\u0020ren 子起人 zi\u0020qi\u0020ren
+code qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz  子气人 zi\u0020qi\u0020ren 子起人 zi\u0020qi\u0020ren
+code qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm  子起人 zi\u0020qi\u0020ren 子气人 zi\u0020qi\u0020ren
+code qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm  子气人 zi\u0020qi\u0020ren 子起人 zi\u0020qi\u0020ren
+code qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm  子起人 zi\u0020qi\u0020ren 子气人 zi\u0020qi\u0020ren
+code qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm  号泥 hao\u0020ni 号你 hao\u0020ni
+code qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm  号你 hao\u0020ni 号泥 hao\u0020ni
+code qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm  号你 hao\u0020ni 号泥 hao\u0020ni
+code sp:ziranma honi 号泥 hao\u0020ni 号你 hao\u0020ni
+code sp:ziranma hn 号你 hao\u0020ni 号泥 hao\u0020ni
+code sp:ziranma hon 号泥 hao\u0020ni 号你 hao\u0020ni
+code sp:ziranma sirn 事任 shi\u0020ren 是人 shi\u0020ren
+code sp:ziranma sr 事任 shi\u0020ren 是任 shi\u0020ren
+code sp:ziranma sir 事任 shi\u0020ren 是任 shi\u0020ren 是人 shi\u0020ren
+code qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz  是人 shi\u0020ren 是任 shi\u0020ren 事任 shi\u0020ren
+code qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz  事任 shi\u0020ren 是人 shi\u0020ren
+code qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz  事任 shi\u0020ren 是人 shi\u0020ren
+code sp:ziranma xoni 笑泥 xiao\u0020ni 小你 xiao\u0020ni
+code sp:ziranma xn 笑你 xiao\u0020ni 小泥 xiao\u0020ni 小你 xiao\u0020ni
+code sp:ziranma xon 笑泥 xiao\u0020ni 笑你 xiao\u0020ni 小泥 xiao\u0020ni
+code qp xiao'ni 笑你 xiao\u0020ni 笑泥 xiao\u0020ni 小泥 xiao\u0020ni
+code qp xn 小你 xiao\u0020ni 笑泥 xiao\u0020ni
+code qp xiao'n 笑泥 xiao\u0020ni 小泥 xiao\u0020ni
+code t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 74464 事泥 shi\u0020ni 市你 shi\u0020ni
+code t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 76 市你 shi\u0020ni 事泥 shi\u0020ni
+code t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 7446 事泥 shi\u0020ni 市你 shi\u0020ni
+code sp:ziranma sini 市你 shi\u0020ni 事泥 shi\u0020ni
+code sp:ziranma sn 市你 shi\u0020ni 事泥 shi\u0020ni
+code sp:ziranma sin 事泥 shi\u0020ni 市你 shi\u0020ni
+code t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 48674744 果起是 guo\u0020qi\u0020shi 国其是 guo\u0020qi\u0020shi
+code t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 477 果起是 guo\u0020qi\u0020shi 国其是 guo\u0020qi\u0020shi
+code t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 48677 果起是 guo\u0020qi\u0020shi 过气事 guo\u0020qi\u0020shi
+code sp:ziranma goqisi 果起是 guo\u0020qi\u0020shi 国其是 guo\u0020qi\u0020shi
+code sp:ziranma gqs 国其是 guo\u0020qi\u0020shi 过气事 guo\u0020qi\u0020shi
+code sp:ziranma goqs 国其是 guo\u0020qi\u0020shi 果起是 guo\u0020qi\u0020shi 过气事 guo\u0020qi\u0020shi
+code spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz si 市 shi 事 shi
+code t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz shi 市 shi 事 shi
+code t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz zi 字 zi
+code spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz zi 字 zi
+code tb:wbx a 地方 ~ 地 ~ 在家 ~
+code tb:wbx ab 在家 ~ 要 ~ 在 ~
+code tb:wbx abc 工作 ~ 工 ~ 地 ~
+code tb:wbx g 式 ~ 工作 ~ 工 ~
+code tb:wbx gg 式 ~ 工 ~ 地 ~
+code tb:wbx wq 式 ~ 要 ~ 地 ~
+code hw 地大明 在家 ~ 式 ~
+code hw 国在地 地 ~ 工作 ~
+from sp:ziranma g
+from qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 
+from qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 
+from qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm 
+from qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm 
+from sp:ziranma h
+from sp:ziranma s
+from qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 
+from sp:ziranma x
+from qp x
+from t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 7
+from t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 4
+from spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz s
+from t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz s
+from t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz z
+from spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz z
+kind qp
+kind sp:ziranma
+kind t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz
+kind t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz
+kind qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm
+kind qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz
+kind spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz
+kind zy:nine
+kind tb:wbx
+kind hw
+rank 46 中国 false false true true true | 地方 ~ 001001 | 式 shi 100110 | 事泥 shi\u0020ni 010010 | 地 ~ 100000 | 在家 ~ 010011 | 国笑其 guo\u0020xiao\u0020qi 001010 | 地 ~ 001000 | 工作 ~ 000000
+undo 2
+pin 2 国笑其 ~ true
+clock 86400000
+undo 2
+undo 3
+keyed tb:wbx 我 0 | pick wq 式 B 式 true | pick wq 地 B 式 true | whole 式 ~ 地 ~
+pin 40 国其是 guo\u0020qi\u0020shi true
+rank 20 ~ true false true true true | 事泥 shi\u0020ni 010100 | 号你 hao\u0020ni 000001 | 事任 shi\u0020ren 010000 | 是人 shi\u0020ren 011000 | 是任 shi\u0020ren 001000 | 子气人 zi\u0020qi\u0020ren 001000
+pin 5 过小气 ~ true
+forget_under 51 在家
+clock 33120000
+undo 3
+undo 3
+undo 2
+imports 1 市你 shi\u0020ni
+rank 50 是 true true true false true | 式 ~ 110000 | 子起人 zi\u0020qi\u0020ren 001001 | 是人 shi\u0020ren 000000 | 工 ~ 100011 | 地 ~ 100000
+clock 172800000
+undo 1
+forget_phrase 子气人
+forget_under 47 地方
+commit 是 477 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A ~ false 国其是 guo\u0020qi\u0020shi 3
+forget_phrase 市你
+clock 1036800000
+commit 我 xoni sp:ziranma ~ | pick 0 B 小你 false 小你 xiao\u0020ni 4 | shown 0 大 2 字中 4
+clock 120000
+commit 是 7676 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | take abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 7 shi | pick 0 A 市你 false 市 shi 1 你 ni 2 | pick 2 B 市你 false 市 shi 3 你 ni 4
+commit 是 477 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A ~ false 国其是 guo\u0020qi\u0020shi 3
+commit 你好  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 号泥 false 号泥 hao\u0020ni 4 | pick 4 A ~ false 号你 hao\u0020ni 8 | pick 8 B ~ false 号 hao 11 泥 ni 13 | shown 8 家要 11 家 13
+rank 31 是 false false true true false | 国笑其 guo\u0020xiao\u0020qi 000000 | 市你 shi\u0020ni 000000 | 笑泥 xiao\u0020ni 000000 | 事泥 shi\u0020ni 000100 | 号你 hao\u0020ni 000000 | 国笑其 guo\u0020xiao\u0020qi 000000
+undo 3
+commit 我 486774867748674744 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | take abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 486 guo | pick 0 H 果起是 false 果 guo 3 起 qi 4 是 shi 5 | shown 0 工 5 式是 18 | pick 5 B ~ true 过气事 guo\u0020qi\u0020shi 10 | shown 5 好 8 国 18 | pick 10 B 果起是 false 果起是 guo\u0020qi\u0020shi 18
+undo 2
+clock 172800000
+commit ~  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 A ~ false 是人 shi\u0020ren 4 | pick 4 B 子起人 false 子起人 zi\u0020qi\u0020ren 7 | shown 4 式 11 | pick 7 H 是人 false 是 shi 10 人 ren 11 | shown 7 大 11
+clock 30660000
+rank 37 是 true true true true false | 号泥 hao\u0020ni 000010 | 国其是 guo\u0020qi\u0020shi 000000 | 市 shi 100001 | 果起是 guo\u0020qi\u0020shi 000010 | 国其是 guo\u0020qi\u0020shi 000000
+rank 52 你好 true true true true true | 子起人 zi\u0020qi\u0020ren 000010 | 子气人 zi\u0020qi\u0020ren 000110 | 国笑其 guo\u0020xiao\u0020qi 000111 | 式 ~ 100001 | 式 ~ 100000 | 小 shi 100000 | 在家 ~ 001000
+clock 172800000
+block 50 在 false
+rank 38 我 true false true true true | 市你 shi\u0020ni 000010 | 在家 ~ 000000 | 果起是 guo\u0020qi\u0020shi 000001 | 过气事 guo\u0020qi\u0020shi 000000
+pin 16 号你 hao\u0020ni true
+clock 13320000
+pin 43 事 shi false
+commit 我 xoni sp:ziranma ~ | pick 0 B 小你 false 小你 xiao\u0020ni 4 | shown 0 大 2 字中 4
+forget 地
+clock 172800000
+commit 你好 srsrxon sp:ziranma ~ | pick 0 B ~ false 是任 shi\u0020ren 2 | shown 0 中气 7 | pick 2 A 是任 false 是 shi 3 任 ren 4 | pick 4 B 笑泥 false 小 xiao 6 泥 ni 7 | shown 4 天国 7
+block 47 工 true
+imports 2 市你 shi\u0020ni 是人 shi\u0020ren 过小气 guo\u0020xiao\u0020qi 在家 ~
+reset wbx
+commit 是  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 子气人 false 子 zi 1 气 qi 2 人 ren 3
+rank 2 是 false true true true true | 过小气 guo\u0020xiao\u0020qi 000000 | 过小气 guo\u0020xiao\u0020qi 010010 | 国笑其 guo\u0020xiao\u0020qi 100000 | 国笑其 guo\u0020xiao\u0020qi 000000 | 事泥 shi\u0020ni 001010
+clock 9120000
+clock 172800000
+reset wbx
+clock 172800000
+imports 3 国笑其 guo\u0020xiao\u0020qi 笑你 xiao\u0020ni 工作 ~ 果起是 guo\u0020qi\u0020shi
+keyed tb:wbx ~ 0
+rank 24 我 false false true true false | 式 ~ 100010 | 地 ~ 100100 | 果起是 guo\u0020qi\u0020shi 000010 | 小你 xiao\u0020ni 000010 | 子起人 zi\u0020qi\u0020ren 000000 | 笑泥 xiao\u0020ni 010100
+rank 27 你好 true true false true true | 子气人 zi\u0020qi\u0020ren 000010 | 笑你 xiao\u0020ni 000000 | 事泥 shi\u0020ni 000010 | 笑泥 xiao\u0020ni 000001 | 小泥 xiao\u0020ni 001000 | 小 shi 100001
+rank 11 我 false false false true true | 子气人 zi\u0020qi\u0020ren 010010 | 小你 xiao\u0020ni 000010 | 子起人 zi\u0020qi\u0020ren 000010 | 过小气 guo\u0020xiao\u0020qi 000000
+commit 中国  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 号你 false 号你 hao\u0020ni 5 | pick 5 B 号泥 false 号 hao 8 泥 ni 9 | shown 5 号 8 国 9
+clock 33540000
+commit 中国  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 号你 false 号你 hao\u0020ni 5 | pick 5 B 号泥 false 号 hao 8 泥 ni 9 | shown 5 号 8 国 9
+clock 1036800000
+keyed tb:wbx 我 1
+pin 3 国笑其 guo\u0020xiao\u0020qi true
+pin 52 式 ~ false
+rank 13 中国 false true false false true | 号你 hao\u0020ni 000010 | 是任 shi\u0020ren 000000 | 笑你 xiao\u0020ni 001010 | 式 ~ 100011 | 号泥 hao\u0020ni 000010 | 国其是 guo\u0020qi\u0020shi 000010
+commit 你好 srsrxon sp:ziranma ~ | pick 0 B ~ false 是任 shi\u0020ren 2 | shown 0 中气 7 | pick 2 A 是任 false 是 shi 3 任 ren 4 | pick 4 B 笑泥 false 小 xiao 6 泥 ni 7 | shown 4 天国 7
+imports 4 笑泥 xiao\u0020ni 小你 xiao\u0020ni 号你 hao\u0020ni 子气人 zi\u0020qi\u0020ren
+commit 中国  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 号你 false 号你 hao\u0020ni 5 | pick 5 B 号泥 false 号 hao 8 泥 ni 9 | shown 5 号 8 国 9
+clock 27180000
+commit 是 xnxnsirn sp:ziranma ~ | pick 0 A ~ false 小泥 xiao\u0020ni 2 | shown 0 你 1 明 8 | pick 2 A 小泥 true 小 xiao 3 泥 ni 4 | shown 2 明式 8 | pick 4 B 事任 false 事任 shi\u0020ren 8 | shown 4 人 6 家在 8
+rank 33 你好 false true true true false | 过小气 guo\u0020xiao\u0020qi 000001 | 明 shi 101000 | 式 ~ 001000 | 市你 shi\u0020ni 100010 | 事泥 shi\u0020ni 001000
+imports 5 字 zi 笑你 xiao\u0020ni
+commit ~ si spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 事 false 市 shi 2
+pin 52 式 ~ true
+undo 3
+commit 中国 zi spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B ~ false 字 zi 2 | shown 0 字 2
+pin 36 果起是 guo\u0020qi\u0020shi false
+forget_under 51 在
+commit 你好 srsrxon sp:ziranma ~ | pick 0 B ~ false 是任 shi\u0020ren 2 | shown 0 中气 7 | pick 2 A 是任 false 是 shi 3 任 ren 4 | pick 4 B 笑泥 false 小 xiao 6 泥 ni 7 | shown 4 天国 7
+commit 中国  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 号你 false 号你 hao\u0020ni 5 | pick 5 B 号泥 false 号 hao 8 泥 ni 9 | shown 5 号 8 国 9
+commit 我 486777446476 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | take abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 486 guo | pick 0 B ~ false 果 guo 3 起 qi 4 是 shi 5 | pick 5 A 事泥 false 事泥 shi\u0020ni 10 | pick 10 A 市你 false 市 shi 11 你 ni 12
+clock 14100000
+commit 中国 xoni sp:ziranma 你好中国 | pick 0 A 笑泥 false 小你 xiao\u0020ni 4 | shown 0 明地 2 天 4
+keyed tb:wbx ~ 1 | pick wq 地 B ~ false | whole 地 ~
+commit 我 486777446476 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | take abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 486 guo | pick 0 B ~ false 果 guo 3 起 qi 4 是 shi 5 | pick 5 A 事泥 false 事泥 shi\u0020ni 10 | pick 10 A 市你 false 市 shi 11 你 ni 12
+forget_under 50 在家
+block 51 要 true
+commit 是 xnxnsirn sp:ziranma ~ | pick 0 A ~ false 小泥 xiao\u0020ni 2 | shown 0 你 1 明 8 | pick 2 A 小泥 true 小 xiao 3 泥 ni 4 | shown 2 明式 8 | pick 4 B 事任 false 事任 shi\u0020ren 8 | shown 4 人 6 家在 8
+commit 中国 xn sp:ziranma 你好中国 | pick 0 B 小你 false 小你 xiao\u0020ni 2 | shown 0 地 1 大 2
+commit ~ sinixongoqisi sp:ziranma 你好中国 | pick 0 H 事泥 false 事 shi 2 泥 ni 4 | shown 0 事 2 大明 13 | pick 4 B 小泥 false 小 xiao 6 泥 ni 7 | pick 7 B ~ false 国 guo 9 其 qi 11 是 shi 13 | shown 7 在 13
+rank 38 我 true false true true true | 过气事 guo\u0020qi\u0020shi 000000 | 市你 shi\u0020ni 000001 | 果起是 guo\u0020qi\u0020shi 000000 | 事泥 shi\u0020ni 001100 | 国其是 guo\u0020qi\u0020shi 000010 | 国其是 guo\u0020qi\u0020shi 000000
+pin 23 事任 shi\u0020ren true
+commit ~ goqsgqs sp:ziranma ~ | pick 0 A ~ false 国 guo 2 其 qi 3 是 shi 4 | shown 0 是明 3 大家 7 | pick 4 B 过气事 false 过 guo 5 气 qi 6 事 shi 7 | shown 4 过 5 国 7
+rank 41 ~ true false false true true | 果起是 guo\u0020qi\u0020shi 000000 | 事任 shi\u0020ren 000010 | 国其是 guo\u0020qi\u0020shi 000001 | 工 ~ 100110 | 过气事 guo\u0020qi\u0020shi 000000 | 果起是 guo\u0020qi\u0020shi 000011 | 明 shi 100101
+pin 39 果起是 guo\u0020qi\u0020shi true
+commit 中国 zi spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B ~ false 字 zi 2 | shown 0 字 2
+pin 23 是人 shi\u0020ren true
+commit ~ sinixongoqisi sp:ziranma 你好中国 | pick 0 H 事泥 false 事 shi 2 泥 ni 4 | shown 0 事 2 大明 13 | pick 4 B 小泥 false 小 xiao 6 泥 ni 7 | pick 7 B ~ false 国 guo 9 其 qi 11 是 shi 13 | shown 7 在 13
+rank 25 中国 false true true true false | 在 shi 100001 | 小你 xiao\u0020ni 010000 | 事泥 shi\u0020ni 000000 | 笑你 xiao\u0020ni 100010 | 是任 shi\u0020ren 000101 | 小泥 xiao\u0020ni 000000
+imports 6 子起人 zi\u0020qi\u0020ren 是人 shi\u0020ren
+clock 172800000
+clock 24060000
+rank 14 你好 false true true true true | 国笑其 guo\u0020xiao\u0020qi 000000 | 号你 hao\u0020ni 000000 | 家 shi 100001 | 式 ~ 100000 | 子气人 zi\u0020qi\u0020ren 000001 | 果起是 guo\u0020qi\u0020shi 000101 | 号泥 hao\u0020ni 000000
+rank 42 ~ true false true false true | 国笑其 guo\u0020xiao\u0020qi 000100 | 果起是 guo\u0020qi\u0020shi 000000 | 国其是 guo\u0020qi\u0020shi 001010 | 是人 shi\u0020ren 001001 | 市 shi 100001 | 事 shi 100000
+keyed tb:wbx 中国 1 | pick gg 工 B 工 false | whole 工 ~
+imports 7 工作 ~ 市 shi
+keyed tb:wbx 你好 0 | pick wq 式 A 式 true | whole 式 ~
+commit 中国  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 子起人 false 子 zi 2 起 qi 3 人 ren 4
+commit 中国 xn sp:ziranma 你好中国 | pick 0 B 小你 false 小你 xiao\u0020ni 2 | shown 0 地 1 大 2
+clock 86400000
+keyed tb:wbx 是 1 | pick gg 地 B ~ false | whole 地 ~
+commit 我  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 过小气 false 过小气 guo\u0020xiao\u0020qi 5 | shown 0 字 4 在人 17 | pick 5 B ~ true 子起人 zi\u0020qi\u0020ren 12 | shown 5 你 9 字 12 你字 17 | pick 12 A 过小气 false 过 guo 15 小 xiao 16 气 qi 17
+rank 0 你好 true false true true true | 中 shi 101000 | 国笑其 guo\u0020xiao\u0020qi 000011 | 过小气 guo\u0020xiao\u0020qi 000000 | 笑泥 xiao\u0020ni 000000 | 子气人 zi\u0020qi\u0020ren 000000
+commit ~ sinixongoqisi sp:ziranma 你好中国 | pick 0 H 事泥 false 事 shi 2 泥 ni 4 | shown 0 事 2 大明 13 | pick 4 B 小泥 false 小 xiao 6 泥 ni 7 | pick 7 B ~ false 国 guo 9 其 qi 11 是 shi 13 | shown 7 在 13
+commit 是  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B ~ false 子 zi 1 气 qi 2 人 ren 3 | shown 0 子 1 地字 3
+pin 27 笑泥 xiao\u0020ni false
+keyed tb:wbx ~ 2 | pick gg 式 B ~ true | pick abc 地 A 地 false
+commit 我 honi sp:ziranma ~ | pick 0 B 号泥 false 号泥 hao\u0020ni 4 | shown 0 家 2 地小 4
+clock 172800000
+clock 86400000
+forget_under 48 工作
+commit ~ sisi spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 市 false 事 shi 2 | pick 2 B 市 false 市 shi 4
+keyed tb:wbx 我 2
+commit 我 honi sp:ziranma ~ | pick 0 B 号泥 false 号泥 hao\u0020ni 4 | shown 0 家 2 地小 4
+pin 17 号泥 hao\u0020ni true
+undo 2
+pin 41 过气事 guo\u0020qi\u0020shi true
+clock 172800000
+clock 86400000
+forget_under 47 地方
+commit 是 gxqgxq sp:ziranma ~ | pick 0 B 过小气 false 过 guo 1 小 xiao 2 气 qi 3 | pick 3 B ~ false 国笑其 guo\u0020xiao\u0020qi 6 | shown 3 在国 4 人 5 人你 6
+rank 46 ~ true true true true true | 过气事 guo\u0020qi\u0020shi 000001 | 在家 ~ 000001 | 地 ~ 000011 | 气 shi 100000 | 国笑其 guo\u0020xiao\u0020qi 100010 | 地方 ~ 000010
+commit 你好 xonixoni sp:ziranma ~ | pick 0 H 小你 false 小 xiao 2 你 ni 4 | pick 4 B 小你 false 小你 xiao\u0020ni 8 | shown 4 是 8
+commit 是 zi t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 字 false 字 zi 2 | shown 0 字 2
+commit 你好 xonixoni sp:ziranma ~ | pick 0 H 小你 false 小 xiao 2 你 ni 4 | pick 4 B 小你 false 小你 xiao\u0020ni 8 | shown 4 是 8
+imports 8 式 ~ 式 ~ 事任 shi\u0020ren 事任 shi\u0020ren
+commit 你好 honhonsini sp:ziranma ~ | pick 0 B 号你 false 号 hao 2 你 ni 3 | pick 3 A 号你 false 号 hao 5 泥 ni 6 | shown 3 小人 5 中 10 | pick 6 A 市你 true 市你 shi\u0020ni 10
+commit 我  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 子气人 true 子 zi 2 气 qi 3 人 ren 4 | shown 0 气 3 在 7 | pick 4 A ~ false 子 zi 5 起 qi 6 人 ren 7 | shown 4 大家 7
+commit 中国  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 是人 false 是 shi 1 人 ren 2 | shown 0 明 9 | pick 2 H 子起人 false 子 zi 4 起 qi 6 人 ren 9 | shown 2 天 6 人 9
+rank 15 我 true true true true true | 号你 hao\u0020ni 000010 | 式 ~ 100110 | 号泥 hao\u0020ni 000010 | 地 ~ 100010 | 国其是 guo\u0020qi\u0020shi 000010
+block 47 要 false
+clock 31740000
+rank 11 我 true true true false true | 子起人 zi\u0020qi\u0020ren 000000 | 笑你 xiao\u0020ni 000010 | 地 ~ 100010 | 小你 xiao\u0020ni 000110 | 号你 hao\u0020ni 000000 | 子气人 zi\u0020qi\u0020ren 000000
+commit 我  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 子气人 false 子起人 zi\u0020qi\u0020ren 3 | shown 0 气你 1 是 2 家是 3
+commit 我  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 子气人 false 子起人 zi\u0020qi\u0020ren 3 | shown 0 气你 1 是 2 家是 3
+imports 9 字 zi 号泥 hao\u0020ni 市你 shi\u0020ni
+rank 33 ~ false true true true true | 号你 hao\u0020ni 000000 | 工 shi 100011 | 事泥 shi\u0020ni 000000 | 果起是 guo\u0020qi\u0020shi 000000 | 子起人 zi\u0020qi\u0020ren 000000 | 市你 shi\u0020ni 000000 | 号你 hao\u0020ni 000011
+imports 10 号泥 hao\u0020ni
+commit 我  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 子气人 false 子起人 zi\u0020qi\u0020ren 3 | shown 0 气你 1 是 2 家是 3
+commit 是 xiao'ni qp ~ | pick 0 A 笑你 false 小 xiao 5 泥 ni 7 | shown 0 小 5 泥 7
+keyed hw ~ 2 | pick 地大明 式 B 式 false | pick 地大明 在家 A ~ true | whole 式 ~ 在家 ~
+rank 52 ~ false false true true false | 地 ~ 000000 | 式 ~ 100010 | 国笑其 guo\u0020xiao\u0020qi 000001 | 在家 ~ 000000
+rank 42 ~ false true false true false | 果起是 guo\u0020qi\u0020shi 000010 | 笑你 xiao\u0020ni 000010 | 市 shi 101010 | 事 shi 101001 | 小 shi 110010 | 过小气 guo\u0020xiao\u0020qi 001000
+rank 33 中国 false false true true true | 子起人 zi\u0020qi\u0020ren 001001 | 市你 shi\u0020ni 000010 | 事任 shi\u0020ren 000000 | 事泥 shi\u0020ni 001010
+block 47 在 true
+rank 49 中国 false true false true true | 工 ~ 100011 | 工作 ~ 000110 | 笑泥 xiao\u0020ni 000010 | 要 ~ 100010 | 式 ~ 100011 | 过小气 guo\u0020xiao\u0020qi 100000
+commit 我  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm 你好中国 | pick 0 A 子气人 false 子 zi 1 气 qi 2 人 ren 3 | pick 3 B 子起人 false 子 zi 4 起 qi 5 人 ren 6 | shown 3 子 4 起 5 明 9 | pick 6 A 子气人 false 子 zi 7 气 qi 8 人 ren 9
+rank 17 你好 true false true true true | 过小气 guo\u0020xiao\u0020qi 000000 | 国笑其 guo\u0020xiao\u0020qi 000000 | 号你 hao\u0020ni 000000 | 市你 shi\u0020ni 000010 | 号泥 hao\u0020ni 000010
+clock 172800000
+commit 中国  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 过小气 false 过 guo 1 小 xiao 2 气 qi 3
+commit 是  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 是人 false 是人 shi\u0020ren 4 | shown 0 国地 4
+keyed tb:wbx 你好 0 | pick abc 地 A ~ false | whole 地 ~
+keyed hw 是 2 | pick 国在地 工作 A ~ true | pick 国在地 地 A 地 false
+rank 44 是 false false true false true | 国 shi 101001 | 字 zi 101010 | 工 ~ 100010 | 过气事 guo\u0020qi\u0020shi 000011
+keyed hw ~ 2 | pick 地大明 式 A ~ false | pick 地大明 在家 A ~ true | pick 国在地 地 B 地 true | whole 式 ~ 在家 ~ 地 ~
+block 48 在家 true
+commit 是  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 是人 false 是人 shi\u0020ren 4 | shown 0 国地 4
+undo 2
+commit 我 hn sp:ziranma ~ | pick 0 A 号你 false 号泥 hao\u0020ni 2 | shown 0 人气 2
+rank 25 是 false true true true true | 号泥 hao\u0020ni 000010 | 小泥 xiao\u0020ni 000010 | 小你 xiao\u0020ni 001010 | 国其是 guo\u0020qi\u0020shi 000000 | 笑你 xiao\u0020ni 000110
+rank 23 是 false false true false false | 是任 shi\u0020ren 000100 | 是人 shi\u0020ren 000001 | 国其是 guo\u0020qi\u0020shi 000001 | 事任 shi\u0020ren 011000 | 过小气 guo\u0020xiao\u0020qi 100000
+pin 6 子起人 ~ true
+commit ~ 74464 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 事泥 false 事 shi 3 泥 ni 5 | shown 0 事 3 泥 5
+rank 23 是 true true true true false | 是人 shi\u0020ren 001000 | 号泥 hao\u0020ni 010001 | 地方 ~ 000111 | 人 shi 100010 | 事任 shi\u0020ren 000000 | 号你 hao\u0020ni 000101 | 事任 shi\u0020ren 000010
+imports 11 工 ~ 式 ~
+clock 26340000
+keyed tb:wbx ~ 2 | pick gg 式 B 式 true | pick wq 要 A ~ true | pick abc 工 A 工 true | whole 式 ~ 要 ~ 工 ~
+pin 28 小你 ~ false
+commit 你好 486774867776 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | take abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 486 guo | pick 0 B 过气事 true 过气事 guo\u0020qi\u0020shi 5 | shown 0 过气事 5 好国 12 | pick 5 A 过气事 false 过气事 guo\u0020qi\u0020shi 10 | shown 5 家 9 中 10 天明 12 | pick 10 H ~ false 事泥 shi\u0020ni 12 | shown 10 好 11 家工 12
+rank 3 ~ true false false true true | 过小气 guo\u0020xiao\u0020qi 000000 | 国笑其 guo\u0020xiao\u0020qi 000100 | 是人 shi\u0020ren 010000 | 家 shi 101000 | 是任 shi\u0020ren 000000
+keyed hw 是 0 | pick 国在地 地 B ~ false
+zone -32400000
+commit 是  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 事任 false 事任 shi\u0020ren 2 | shown 0 事任 2
+forget_phrase 事泥
+rank 10 我 true false false true true | 子气人 zi\u0020qi\u0020ren 000000 | 事泥 shi\u0020ni 000001 | 子起人 zi\u0020qi\u0020ren 001000 | 子起人 zi\u0020qi\u0020ren 001010
+commit 我 sinsin sp:ziranma ~ | pick 0 B 事泥 true 事 shi 2 泥 ni 3 | pick 3 B 事泥 false 事 shi 5 泥 ni 6
+rank 35 我 false true true false false | 事泥 shi\u0020ni 000010 | 事泥 shi\u0020ni 000000 | 市你 shi\u0020ni 100001 | 子起人 zi\u0020qi\u0020ren 000000 | 小 shi 100010
+commit 我 hn sp:ziranma ~ | pick 0 A 号你 false 号泥 hao\u0020ni 2 | shown 0 人气 2
+block 48 在家 false
+commit 是  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 事任 false 事任 shi\u0020ren 2 | shown 0 事任 2
+pin 15 号你 hao\u0020ni false
+reset wbx
+keyed tb:wbx 我 2 | pick gg 工 B 工 false | pick a 地方 B 地方 true | pick gg 式 A ~ true | whole 工 ~ 地方 ~ 式 ~
+clock 1380000
+rank 50 你好 true false true true true | 工 ~ 100000 | 果起是 guo\u0020qi\u0020shi 000001 | 地 ~ 100000 | 式 ~ 100000 | 小 shi 100010 | 工 ~ 100010
+commit 是  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 是人 false 是人 shi\u0020ren 4 | shown 0 国地 4
+imports 12 市 shi 号你 hao\u0020ni 式 ~
+forget_phrase 过气事
+rank 22 是 true true false true true | 是人 shi\u0020ren 000010 | 国 shi 100000 | 式 ~ 100010 | 事任 shi\u0020ren 000011 | 小你 xiao\u0020ni 001010
+rank 38 你好 true true true true true | 果起是 guo\u0020qi\u0020shi 000010 | 果起是 guo\u0020qi\u0020shi 000011 | 过气事 guo\u0020qi\u0020shi 100001 | 子起人 zi\u0020qi\u0020ren 000000 | 号你 hao\u0020ni 000000 | 字 zi 100000
+commit 中国 hnsirnhn sp:ziranma ~ | pick 0 B 号泥 true 号泥 hao\u0020ni 2 | shown 0 明 1 好 8 | pick 2 B 事任 false 事任 shi\u0020ren 6 | shown 2 在工 8 | pick 6 B 号泥 false 号泥 hao\u0020ni 8 | shown 6 人 8
+commit ~  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 A 是任 false 是任 shi\u0020ren 6 | shown 0 你是 6 好 10 | pick 6 A 事任 false 事任 shi\u0020ren 10 | shown 6 事任 10
+commit ~ 74464 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 事泥 false 事 shi 3 泥 ni 5 | shown 0 事 3 泥 5
+commit 你好  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B ~ false 子起人 zi\u0020qi\u0020ren 4 | shown 0 天 2 天 3 字 4
+zone 7200000
+commit 你好 honihnhoni sp:ziranma ~ | pick 0 B 号泥 false 号泥 hao\u0020ni 4 | shown 0 中大 10 | pick 4 H 号你 true 号你 hao\u0020ni 6 | shown 4 在 10 | pick 6 B 号你 false 号 hao 8 你 ni 10 | shown 6 在天 10
+commit 我 gxqgxq sp:ziranma ~ | pick 0 H 过小气 false 过小气 guo\u0020xiao\u0020qi 3 | pick 3 B 过小气 false 过 guo 4 小 xiao 5 气 qi 6 | shown 3 字你 5 气 6
+pin 22 是人 shi\u0020ren true
+forget_phrase 子起人
+rank 41 中国 false true true true true | 过气事 guo\u0020qi\u0020shi 000010 | 国其是 guo\u0020qi\u0020shi 000001 | 小 shi 100000 | 过小气 guo\u0020xiao\u0020qi 000001 | 过小气 guo\u0020xiao\u0020qi 000000 | 过小气 guo\u0020xiao\u0020qi 000000 | 果起是 guo\u0020qi\u0020shi 000111
+imports 13 果起是 guo\u0020qi\u0020shi 子起人 zi\u0020qi\u0020ren 号你 hao\u0020ni
+forget 号你
+commit 中国 76 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | take abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 7 shi | pick 0 B 事泥 false 事 shi 1 泥 ni 2 | shown 0 式 2
+rank 22 是 true false false true true | 在家 ~ 000000 | 地 ~ 001100 | 号你 hao\u0020ni 000000 | 是人 shi\u0020ren 000010 | 式 ~ 100000 | 事任 shi\u0020ren 100000
+commit 是  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 子气人 false 子气人 zi\u0020qi\u0020ren 3 | shown 0 地 2 天明 3
+pin 45 字 zi true
+rank 10 是 false true false true true | 是任 shi\u0020ren 110000 | 字 zi 100000 | 市你 shi\u0020ni 000000 | 子起人 zi\u0020qi\u0020ren 000000 | 子气人 zi\u0020qi\u0020ren 000001 | 号你 hao\u0020ni 000000
+pin 12 号泥 hao\u0020ni false
+commit 我  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 国笑其 true 国 guo 1 笑 xiao 2 其 qi 3
+commit 你好  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 国笑其 false 国笑其 guo\u0020xiao\u0020qi 9 | shown 0 大好 3 工 9
+commit 我  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 国笑其 true 过 guo 3 小 xiao 4 气 qi 5 | pick 5 B 是人 false 是人 shi\u0020ren 7 | shown 5 在 6 小人 7
+pin 41 国其是 guo\u0020qi\u0020shi true
+clock 1036800000
+pin 17 号泥 hao\u0020ni true
+commit 是 gxq sp:ziranma ~ | pick 0 A 过小气 false 过 guo 1 小 xiao 2 气 qi 3 | shown 0 在天 2 气 3
+undo 1
+clock 6960000
+imports 14 事泥 shi\u0020ni 过气事 guo\u0020qi\u0020shi
+rank 36 ~ false true true true true | 地 ~ 100000 | 国其是 guo\u0020qi\u0020shi 000111 | 果起是 guo\u0020qi\u0020shi 110010 | 小你 xiao\u0020ni 000101 | 地 shi 100001 | 子气人 zi\u0020qi\u0020ren 000000
+rank 38 ~ true false true true true | 地 ~ 100100 | 过气事 guo\u0020qi\u0020shi 000000 | 果起是 guo\u0020qi\u0020shi 000000 | 果起是 guo\u0020qi\u0020shi 000000 | 地 ~ 101000 | 地 ~ 100010
+commit 你好 76 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 事泥 false 事 shi 1 泥 ni 2 | shown 0 中国 2
+rank 18 ~ true false true true true | 地方 ~ 000011 | 子气人 zi\u0020qi\u0020ren 000010 | 是人 shi\u0020ren 000000 | 事 shi 100000 | 国其是 guo\u0020qi\u0020shi 000100 | 事任 shi\u0020ren 000010
+rank 20 ~ false false true true true | 号泥 hao\u0020ni 000000 | 是任 shi\u0020ren 000000 | 式 ~ 100000 | 小泥 xiao\u0020ni 000000 | 是人 shi\u0020ren 000011 | 小泥 xiao\u0020ni 000110 | 事任 shi\u0020ren 000000
+imports 15 笑泥 xiao\u0020ni 字 zi 地 ~ 过小气 guo\u0020xiao\u0020qi
+pin 25 小泥 xiao\u0020ni false
+commit 中国  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 子气人 false 子 zi 1 气 qi 2 人 ren 3
+block 48 在家 true
+commit 你好  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 国笑其 false 国笑其 guo\u0020xiao\u0020qi 9 | shown 0 大好 3 工 9
+commit 中国  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 子气人 false 子 zi 1 气 qi 2 人 ren 3
+rank 10 中国 false false true true true | 子起人 zi\u0020qi\u0020ren 010000 | 地 ~ 100000 | 事任 shi\u0020ren 000010 | 子气人 zi\u0020qi\u0020ren 000110
+rank 1 我 false false true true true | 国笑其 guo\u0020xiao\u0020qi 000010 | 国笑其 guo\u0020xiao\u0020qi 001010 | 地 ~ 101100 | 果起是 guo\u0020qi\u0020shi 001001 | 过小气 guo\u0020xiao\u0020qi 000100
+rank 25 ~ true true true true true | 子起人 zi\u0020qi\u0020ren 110010 | 笑你 xiao\u0020ni 000001 | 小你 xiao\u0020ni 000000 | 小你 xiao\u0020ni 100010 | 小泥 xiao\u0020ni 000000 | 笑你 xiao\u0020ni 000000
+commit 我 shi t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 市 false 市 shi 3 | shown 0 市 3
+clock -172800000
+commit 我  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 号你 true 号 hao 3 泥 ni 5 | shown 0 明国 5 字 14 | pick 5 B 号你 true 号你 hao\u0020ni 9 | shown 5 是 8 天 14 | pick 9 H 号泥 false 号 hao 12 泥 ni 14 | shown 9 大中 14
+rank 35 我 true true true false true | 市你 shi\u0020ni 000011 | 号泥 hao\u0020ni 000000 | 字 shi 100000 | 事泥 shi\u0020ni 001011 | 国笑其 guo\u0020xiao\u0020qi 000000
+keyed tb:wbx 中国 1 | pick gg 地 B 地 true
+keyed tb:wbx 中国 0 | pick a 地 A 在家 true | pick ab 要 B ~ false | pick g 式 A 工 true
+commit 我  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 号你 true 号 hao 3 泥 ni 5 | shown 0 明国 5 字 14 | pick 5 B 号你 true 号你 hao\u0020ni 9 | shown 5 是 8 天 14 | pick 9 H 号泥 false 号 hao 12 泥 ni 14 | shown 9 大中 14
+clock 9480000
+clock -86400000
+keyed tb:wbx 我 2 | pick gg 式 B ~ true | pick ab 在 B ~ true | whole 式 ~ 在 ~
+commit 中国  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 子气人 false 子 zi 1 气 qi 2 人 ren 3
+commit 我 gxqgxq sp:ziranma 你好中国 | pick 0 B 过小气 false 国笑其 guo\u0020xiao\u0020qi 3 | pick 3 B 过小气 false 过小气 guo\u0020xiao\u0020qi 6
+commit 你好  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A ~ true 子 zi 2 气 qi 4 人 ren 7 | shown 0 子 2 字 4 人 7
+keyed hw 你好 1 | pick 国在地 工作 B 工作 true | whole 工作 ~
+commit ~ xonxon sp:ziranma ~ | pick 0 B 笑你 true 笑 xiao 2 你 ni 3 | shown 0 你 6 | pick 3 H ~ true 笑你 xiao\u0020ni 6
+undo 3
+commit 我 shi t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 市 false 市 shi 3 | shown 0 市 3
+rank 6 你好 false true true true false | 是任 shi\u0020ren 000010 | 子起人 zi\u0020qi\u0020ren 000000 | 子气人 zi\u0020qi\u0020ren 000000 | 是任 shi\u0020ren 000010 | 子气人 zi\u0020qi\u0020ren 010010
+keyed hw 你好 0 | pick 地大明 在家 B 在家 true | whole 在家 ~
+rank 34 你好 true true true true true | 事泥 shi\u0020ni 000010 | 国其是 guo\u0020qi\u0020shi 000001 | 气 shi 100001 | 号你 hao\u0020ni 000000 | 市你 shi\u0020ni 000010 | 国笑其 guo\u0020xiao\u0020qi 000001
+commit 是  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 A 号你 true 号 hao 1 你 ni 2
+commit ~  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 子气人 false 子气人 zi\u0020qi\u0020ren 7 | shown 0 在字 18 | pick 7 B 子气人 true 子 zi 9 起 qi 10 人 ren 11 | shown 7 式明 10 人 11 要地 18 | pick 11 B 子气人 false 子气人 zi\u0020qi\u0020ren 18
+commit 我 gxq sp:ziranma ~ | pick 0 H 过小气 false 过小气 guo\u0020xiao\u0020qi 3 | shown 0 人 1 大 2 字大 3
+rank 43 我 false false true true false | 市 shi 100001 | 事 shi 101100 | 要 ~ 100100 | 子气人 zi\u0020qi\u0020ren 101010 | 过气事 guo\u0020qi\u0020shi 000010 | 字 zi 110011 | 天 shi 110010
+rank 47 中国 true true true true false | 在家 ~ 000010 | 工作 ~ 000000 | 是人 shi\u0020ren 000110 | 字 shi 100000 | 子气人 zi\u0020qi\u0020ren 000001 | 子气人 zi\u0020qi\u0020ren 000010 | 在 ~ 101110 | 要 ~ 100001
+imports 16 过小气 guo\u0020xiao\u0020qi 事泥 shi\u0020ni 子起人 zi\u0020qi\u0020ren 过小气 guo\u0020xiao\u0020qi
+rank 1 我 true false false false true | 事任 shi\u0020ren 000011 | 过小气 guo\u0020xiao\u0020qi 000010 | 好 shi 100100 | 国笑其 guo\u0020xiao\u0020qi 000010 | 过小气 guo\u0020xiao\u0020qi 000000 | 子起人 zi\u0020qi\u0020ren 000001 | 子气人 zi\u0020qi\u0020ren 001011
+commit 是  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 A 号你 true 号 hao 1 你 ni 2
+commit ~  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 子气人 false 子气人 zi\u0020qi\u0020ren 7 | shown 0 在字 18 | pick 7 B 子气人 true 子 zi 9 起 qi 10 人 ren 11 | shown 7 式明 10 人 11 要地 18 | pick 11 B 子气人 false 子气人 zi\u0020qi\u0020ren 18
+forget_phrase 小你
+rank 30 ~ false true true false false | 市你 shi\u0020ni 000000 | 字 zi 000010 | 事泥 shi\u0020ni 000001 | 气 shi 111000 | 市你 shi\u0020ni 000000
+rank 6 你好 true false true true true | 小泥 xiao\u0020ni 000000 | 子起人 zi\u0020qi\u0020ren 001010 | 是任 shi\u0020ren 000000 | 子气人 zi\u0020qi\u0020ren 000011
+rank 13 是 true false true true false | 是 shi 100001 | 事任 shi\u0020ren 000010 | 号泥 hao\u0020ni 000110 | 子气人 zi\u0020qi\u0020ren 001010 | 号你 hao\u0020ni 000010 | 事泥 shi\u0020ni 000011
+commit 我 477 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 H 国其是 false 国其是 guo\u0020qi\u0020shi 3 | shown 0 是 1 工 3
+forget_phrase 笑你
+clock 5400000
+commit 你好  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 国笑其 true 国笑其 guo\u0020xiao\u0020qi 5 | shown 0 工字 3 是 5 在在 16 | pick 5 H ~ false 过 guo 8 小 xiao 9 气 qi 10 | shown 5 过 8 小 9 国国 16 | pick 10 A 是人 true 是人 shi\u0020ren 16
+keyed tb:wbx 你好 1
+rank 9 ~ true true true true true | 国笑其 guo\u0020xiao\u0020qi 000000 | 国其是 guo\u0020qi\u0020shi 010010 | 地 ~ 100010 | 子气人 zi\u0020qi\u0020ren 001000 | 子起人 zi\u0020qi\u0020ren 000000 | 过小气 guo\u0020xiao\u0020qi 101000
+commit 我 767446477 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A ~ false 事 shi 1 泥 ni 2 | pick 2 A 市你 false 市 shi 5 你 ni 6 | shown 2 小人 5 家 9 | pick 6 B 国其是 false 国 guo 7 其 qi 8 是 shi 9
+commit 是 goxoqigoxoqigoqs sp:ziranma ~ | pick 0 B 国笑其 false 国 guo 2 笑 xiao 4 其 qi 6 | pick 6 H 国笑其 false 国笑其 guo\u0020xiao\u0020qi 12 | pick 12 B 果起是 false 果起是 guo\u0020qi\u0020shi 16 | shown 12 工 14 天国 16
+block 47 要 true
+rank 50 是 false true true true true | 事泥 shi\u0020ni 000010 | 气 shi 100000 | 工 ~ 100000 | 地 ~ 100101 | 式 ~ 101001 | 是任 shi\u0020ren 010010
+commit 中国 gxq sp:ziranma ~ | pick 0 B 过小气 false 过小气 guo\u0020xiao\u0020qi 3 | shown 0 天 2 是气 3
+rank 1 我 false true true true true | 国笑其 guo\u0020xiao\u0020qi 001010 | 地 shi 100100 | 过小气 guo\u0020xiao\u0020qi 000010 | 事任 shi\u0020ren 000000 | 国笑其 guo\u0020xiao\u0020qi 000010
+commit 我 gqsgqs sp:ziranma ~ | pick 0 B ~ false 国其是 guo\u0020qi\u0020shi 3 | shown 0 天 1 你家 2 人式 3 小人 6 | pick 3 A ~ false 国其是 guo\u0020qi\u0020shi 6
+commit 我 gqsgqs sp:ziranma ~ | pick 0 B ~ false 国其是 guo\u0020qi\u0020shi 3 | shown 0 天 1 你家 2 人式 3 小人 6 | pick 3 A ~ false 国其是 guo\u0020qi\u0020shi 6
+undo 1
+rank 5 你好 false true true true true | 过小气 guo\u0020xiao\u0020qi 000010 | 事泥 shi\u0020ni 000010 | 地 ~ 100000 | 国笑其 guo\u0020xiao\u0020qi 000010 | 地 shi 100001
+commit 我 477 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 H 国其是 false 国其是 guo\u0020qi\u0020shi 3 | shown 0 是 1 工 3
+pin 37 果起是 guo\u0020qi\u0020shi true
+clock 172800000
+block 47 工作 true
+rank 5 你好 true false true false false | 国其是 guo\u0020qi\u0020shi 000100 | 国笑其 guo\u0020xiao\u0020qi 000000 | 市你 shi\u0020ni 000010 | 国笑其 guo\u0020xiao\u0020qi 000010 | 国其是 guo\u0020qi\u0020shi 000001 | 过小气 guo\u0020xiao\u0020qi 010010
+rank 30 是 false false true true false | 市你 shi\u0020ni 000001 | 市你 shi\u0020ni 000010 | 事泥 shi\u0020ni 000000 | 小你 xiao\u0020ni 101010 | 要 ~ 100010
+commit 你好  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 国笑其 true 国笑其 guo\u0020xiao\u0020qi 5 | shown 0 工字 3 是 5 在在 16 | pick 5 H ~ false 过 guo 8 小 xiao 9 气 qi 10 | shown 5 过 8 小 9 国国 16 | pick 10 A 是人 true 是人 shi\u0020ren 16
+commit 中国  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 A 子气人 false 子起人 zi\u0020qi\u0020ren 7 | shown 0 子起人 7 要 15 | pick 7 B 子起人 false 子起人 zi\u0020qi\u0020ren 11 | shown 7 是 9 地是 11 人要 15 | pick 11 A ~ true 子起人 zi\u0020qi\u0020ren 15
+rank 9 中国 false true true true true | 号你 hao\u0020ni 000010 | 大 shi 100010 | 子气人 zi\u0020qi\u0020ren 101000 | 子起人 zi\u0020qi\u0020ren 000001 | 国其是 guo\u0020qi\u0020shi 000110
+commit 是 sin sp:ziranma ~ | pick 0 B 事泥 false 市你 shi\u0020ni 3
+commit 是 sin sp:ziranma ~ | pick 0 B 事泥 false 市你 shi\u0020ni 3
+commit 你好  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 子气人 true 子气人 zi\u0020qi\u0020ren 3 | shown 0 在好 1 式 2 天 6 | pick 3 A 过小气 false 过小气 guo\u0020xiao\u0020qi 6
+clock 22260000
+forget_phrase 国笑其
+clock 13680000
+clock 23460000
+pin 15 号泥 hao\u0020ni true
+keyed hw 中国 1 | pick 国在地 地 A 工作 false | pick 地大明 式 A ~ true
+pin 24 小你 xiao\u0020ni true
+pin 47 在 ~ false
+commit 是 xnxnxiao'n qp ~ | pick 0 A ~ false 小 xiao 1 你 ni 2 | shown 0 字 2 在家 10 | pick 2 A 小你 false 小 xiao 3 你 ni 4 | shown 2 气式 10 | pick 4 B 笑泥 false 笑 xiao 9 泥 ni 10
+keyed hw 是 1 | pick 地大明 在家 B 在家 false | whole 在家 ~
+imports 17 号泥 hao\u0020ni 要 ~ 事任 shi\u0020ren
+rank 37 中国 true true false true true | 国其是 guo\u0020qi\u0020shi 000001 | 事泥 shi\u0020ni 000010 | 字 zi 110000 | 号泥 hao\u0020ni 000001 | 国其是 guo\u0020qi\u0020shi 000001 | 果起是 guo\u0020qi\u0020shi 000011
+rank 35 是 true false false true true | 笑泥 xiao\u0020ni 000001 | 市你 shi\u0020ni 001010 | 号泥 hao\u0020ni 000000 | 小泥 xiao\u0020ni 100001 | 事泥 shi\u0020ni 001011 | 号你 hao\u0020ni 000010
+pin 8 子气人 zi\u0020qi\u0020ren true
+commit ~ goxoqi sp:ziranma ~ | pick 0 B ~ false 过小气 guo\u0020xiao\u0020qi 6
+fail
+pin 51 式 ~ false
+clock 23160000
+commit ~  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 过小气 false 过小气 guo\u0020xiao\u0020qi 5 | pick 5 A 子气人 true 子 zi 6 气 qi 7 人 ren 8 | shown 5 家是 6 明 13 | pick 8 A 国笑其 false 过小气 guo\u0020xiao\u0020qi 13 | shown 8 大 12 你家 13
+keyed tb:wbx 我 0
+rank 28 你好 false true true true true | 市 shi 100000 | 国笑其 guo\u0020xiao\u0020qi 000010 | 事任 shi\u0020ren 000010 | 小你 xiao\u0020ni 000011 | 是人 shi\u0020ren 000010 | 笑泥 xiao\u0020ni 000010
+rank 46 ~ true true true true true | 市你 shi\u0020ni 000010 | 笑泥 xiao\u0020ni 001001 | 地方 ~ 000000 | 在家 ~ 000000 | 地 ~ 100010
+rank 5 ~ true true true true false | 过小气 guo\u0020xiao\u0020qi 000110 | 是人 shi\u0020ren 000000 | 号你 hao\u0020ni 000000 | 子起人 zi\u0020qi\u0020ren 000000 | 国笑其 guo\u0020xiao\u0020qi 000010
+rank 9 中国 true true true false false | 市 shi 101000 | 子起人 zi\u0020qi\u0020ren 000100 | 事任 shi\u0020ren 000001 | 子气人 zi\u0020qi\u0020ren 000000 | 小泥 xiao\u0020ni 000000
+keyed tb:wbx ~ 2 | pick g 工作 B ~ false | pick abc 地 A ~ false | pick a 地方 A 地方 false | whole 工作 ~ 地 ~ 地方 ~
+commit 我 xiao'nixiao'ni qp ~ | pick 0 B 小泥 true 小泥 xiao\u0020ni 7 | shown 0 人你 5 式 14 | pick 7 B 小泥 false 小泥 xiao\u0020ni 14
+reset wbx
+rank 5 ~ true false true true true | 事任 shi\u0020ren 000010 | 国笑其 guo\u0020xiao\u0020qi 000010 | 过小气 guo\u0020xiao\u0020qi 000001 | 事泥 shi\u0020ni 000010
+commit 中国 xn sp:ziranma ~ | pick 0 A 笑你 false 小泥 xiao\u0020ni 2
+pin 3 国笑其 guo\u0020xiao\u0020qi false
+rank 27 我 false true true true false | 笑泥 xiao\u0020ni 000000 | 小泥 xiao\u0020ni 000110 | 明 shi 100000 | 小泥 xiao\u0020ni 000000 | 事 shi 100001 | 笑你 xiao\u0020ni 000000
+forget_under 47 要
+undo 1
+commit 中国 gxq sp:ziranma 你好中国 | pick 0 B 过小气 false 过小气 guo\u0020xiao\u0020qi 3 | shown 0 明中 1 天式 2 中天 3
+rank 5 ~ false true true false true | 事任 shi\u0020ren 000010 | 过小气 guo\u0020xiao\u0020qi 000010 | 国笑其 guo\u0020xiao\u0020qi 001000 | 事任 shi\u0020ren 001100 | 在家 ~ 000010
+pin 24 笑泥 xiao\u0020ni false
+commit 我 goqisi sp:ziranma ~ | pick 0 H ~ false 国其是 guo\u0020qi\u0020shi 6 | shown 0 式 4 字人 6
+rank 27 我 false true true true true | 过小气 guo\u0020xiao\u0020qi 000000 | 果起是 guo\u0020qi\u0020shi 000000 | 小泥 xiao\u0020ni 001010 | 笑你 xiao\u0020ni 000010 | 在家 ~ 000000 | 笑泥 xiao\u0020ni 010111
+imports 18 事泥 shi\u0020ni 工作 ~
+imports 19 地 ~
+commit 是 honi sp:ziranma ~ | pick 0 B 号你 false 号 hao 2 你 ni 4
+commit 我 goqisi sp:ziranma ~ | pick 0 H ~ false 国其是 guo\u0020qi\u0020shi 6 | shown 0 式 4 字人 6
+commit 中国  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 H 是人 true 是 shi 3 人 ren 4 | shown 0 是 3 人 4
+pin 16 号你 hao\u0020ni true
+clock 86400000
+forget_phrase 事任
+keyed tb:wbx ~ 2 | pick g 工作 A 工作 true | whole 工作 ~
+keyed hw 中国 2 | pick 国在地 工作 B ~ true | pick 国在地 工作 A ~ false | pick 国在地 工作 A ~ true | whole 工作 ~ 工作 ~ 工作 ~
+block 47 在家 true
+rank 33 是 false true true true true | 市你 shi\u0020ni 010000 | 子气人 zi\u0020qi\u0020ren 000011 | 在家 ~ 000001 | 事泥 shi\u0020ni 000100 | 小你 xiao\u0020ni 000000
+undo 1
+rank 0 ~ false true true true true | 式 ~ 101010 | 过小气 guo\u0020xiao\u0020qi 000100 | 工 shi 101000 | 式 ~ 100010 | 国笑其 guo\u0020xiao\u0020qi 000010
+clock -172800000
+keyed tb:wbx 是 2 | pick ab 要 B 要 true | pick gg 地 A 地 false | pick abc 地 A 地 false | whole 要 ~ 地 ~ 地 ~
+forget_under 49 工
+commit 我 goqisi sp:ziranma ~ | pick 0 H ~ false 国其是 guo\u0020qi\u0020shi 6 | shown 0 式 4 字人 6
+forget_phrase 笑泥
+reset wbx
+rank 15 是 true false true true false | 号泥 hao\u0020ni 000000 | 小你 xiao\u0020ni 001000 | 号你 hao\u0020ni 000010 | 字 zi 100010 | 要 shi 001000 | 工 ~ 100010
+rank 23 中国 false false false false true | 你 shi 100010 | 事任 shi\u0020ren 000000 | 是人 shi\u0020ren 000001 | 在家 ~ 100011 | 字 zi 000010
+keyed tb:wbx 中国 0 | pick a 在家 A 在家 false | pick gg 式 B ~ false | pick gg 式 B 式 true | whole 在家 ~ 式 ~ 式 ~
+commit 我 xiao'nixiao'ni qp ~ | pick 0 B 小泥 true 小泥 xiao\u0020ni 7 | shown 0 人你 5 式 14 | pick 7 B 小泥 false 小泥 xiao\u0020ni 14
+commit 中国 gxq sp:ziranma 你好中国 | pick 0 B 过小气 false 过小气 guo\u0020xiao\u0020qi 3 | shown 0 明中 1 天式 2 中天 3
+keyed hw 中国 2 | pick 国在地 工作 A 工作 true | pick 国在地 工作 B ~ true | pick 地大明 在家 B 在家 true | whole 工作 ~ 工作 ~ 在家 ~
+rank 24 我 true false true true false | 子起人 zi\u0020qi\u0020ren 000010 | 子起人 zi\u0020qi\u0020ren 000001 | 笑泥 xiao\u0020ni 000001 | 小你 xiao\u0020ni 001010 | 小泥 xiao\u0020ni 010001
+clock 172800000
+commit 中国 gxq sp:ziranma 你好中国 | pick 0 B 过小气 false 过小气 guo\u0020xiao\u0020qi 3 | shown 0 明中 1 天式 2 中天 3
+commit 中国 76 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 市你 false 市你 shi\u0020ni 2 | shown 0 工 1 你 2
+commit 中国 gxq sp:ziranma 你好中国 | pick 0 B 过小气 false 过小气 guo\u0020xiao\u0020qi 3 | shown 0 明中 1 天式 2 中天 3
+reset wbx
+commit 中国 zi t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B ~ true 字 zi 2 | shown 0 字 2
+imports 20 号你 hao\u0020ni 子起人 zi\u0020qi\u0020ren 事 shi 子气人 zi\u0020qi\u0020ren
+commit 中国 zi t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B ~ true 字 zi 2 | shown 0 字 2
+commit 是 honi sp:ziranma ~ | pick 0 B 号你 false 号 hao 2 你 ni 4
+imports 21 子起人 zi\u0020qi\u0020ren 地 ~ 过气事 guo\u0020qi\u0020shi
+pin 48 工作 ~ true
+commit ~ goqs sp:ziranma ~ | pick 0 H 过气事 true 过气事 guo\u0020qi\u0020shi 4 | shown 0 你 3 小 4
+forget 是任
+keyed hw ~ 2 | pick 地大明 在家 A 在家 false | pick 地大明 式 B ~ false | pick 国在地 工作 A 地 true | whole 在家 ~ 式 ~ 工作 ~
+undo 2
+pin 6 子气人 zi\u0020qi\u0020ren false
+clock 23100000
+commit 是  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm 你好中国 | pick 0 H 号泥 false 号泥 hao\u0020ni 2 | shown 0 国中 1 式 6 | pick 2 B 号你 false 号 hao 3 你 ni 4 | shown 2 号 3 要 6 | pick 4 A 号泥 false 号 hao 5 泥 ni 6 | shown 4 气 6
+commit ~ sisisi spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 市 false 市 shi 2 | pick 2 A 市 true 事 shi 4 | shown 2 家天 6 | pick 4 A ~ false 市 shi 6 | shown 4 小地 6
+commit 你好 486747444867474448674744 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | take abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 486 guo | pick 0 B 国其是 false 国 guo 3 其 qi 5 是 shi 8 | shown 0 国 3 天在 24 | pick 8 H 国其是 true 国 guo 11 其 qi 13 是 shi 16 | shown 8 大工 13 中要 24 | pick 16 H ~ false 果 guo 19 起 qi 21 是 shi 24 | shown 16 明 19 小人 21 中 24
+commit 你好 486747444867474448674744 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | take abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 486 guo | pick 0 B 国其是 false 国 guo 3 其 qi 5 是 shi 8 | shown 0 国 3 天在 24 | pick 8 H 国其是 true 国 guo 11 其 qi 13 是 shi 16 | shown 8 大工 13 中要 24 | pick 16 H ~ false 果 guo 19 起 qi 21 是 shi 24 | shown 16 明 19 小人 21 中 24
+forget 式
+forget 市你
+reset wbx
+commit 是 goqisi sp:ziranma 你好中国 | pick 0 B 国其是 true 国其是 guo\u0020qi\u0020shi 6 | shown 0 你天 2 气 4 你 6
+commit 你好 486747444867474448674744 t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | take abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 486 guo | pick 0 B 国其是 false 国 guo 3 其 qi 5 是 shi 8 | shown 0 国 3 天在 24 | pick 8 H 国其是 true 国 guo 11 其 qi 13 是 shi 16 | shown 8 大工 13 中要 24 | pick 16 H ~ false 果 guo 19 起 qi 21 是 shi 24 | shown 16 明 19 小人 21 中 24
+reset wbx
+block 50 在家 false
+undo 3
+clock 2880000
+commit 是 goxqsin sp:ziranma ~ | pick 0 B ~ false 过 guo 2 小 xiao 3 气 qi 4 | pick 4 A 市你 false 事 shi 6 泥 ni 7

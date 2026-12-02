@@ -104,7 +104,13 @@ into the Kotlin user words on every lookup, and go once the user words move.
    (`parity/english/`, `EnglishParityTest`): a made-up `english.data` and a script of keys, text before, touches
    and asks (autocorrection, as a name, predictions) under `@` settings, typed, on the nine keys and glided; each
    suggestion's word, id, and score and cost as float bits. `youmo-engine english-dump` and ime-eval's
-   `english-dump` read the same script on the real data.
+   `english-dump` read the same script on the real data. Habits (`parity/habits/`, `HabitsParityTest`): sessions of
+   acts through a `LogHabits` over an in-memory log (commits whose rows `CommitRows` and `KeyedRows` make from
+   generated picks, pins, forgets, per-code blocks, undos, imports, the clock and zone moved, learning failed), and
+   after each act every query over a sample of codes and words, `HabitRanker`'s `rank` and `rest` under every flag,
+   and the calendar; `LastWord` over made-up texts (Han runs, letters, URLs, mails, domains, spaces, surrogates; split,
+   own words and simplified or not); `Simplifier` over the app's OpenCC tables, each of their characters, mixed
+   texts and `withTraditional`.
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -148,10 +154,11 @@ per line.
   words, `TextWords`), `table` (`TableDictionary`, `TableLookup`, `TableSlips`), `stroke` (`Strokes`, `StrokeIndex`,
   `StrokeWords`, `StrokeFinder`, `StrokeFilter`), `english` (`EnglishData`, `EnglishDecoder`, `Autocorrect`,
   `Corrections`, `TypedKeys`, `NineKeyWords`, `GlideDecoder`; the user's words come in through a scorer trait),
-  `glide` (`GlideLayout`, `GlidePath`), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock`, `LearnLog` with its
-  fold), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
+  `glide` (`GlideLayout`, `GlidePath`), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
+  fold; the habits sessions read and learn by: `LogHabits`, `HabitRanker`, `CommitRows`, `KeyedRows`, `LastWord`,
+  `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
   `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
-  it, Java's `isLetter`, from `tools/Letters.java`), `dump` (the parity format).
+  it, Java's `isLetter` and `isDigit`, from `tools/Letters.java` and `tools/Digits.java`, Kotlin's `isWhitespace`), `dump` (the parity format).
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `table-dump`, `stroke-dump` and
   `english-dump`, in the formats of ime-eval's commands of those names; `english-bench`.
 - `parity`: the golden files.
