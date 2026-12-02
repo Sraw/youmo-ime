@@ -1,0 +1,420 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+use super::{Now, PhraseKeys, TextVariables, kt_lines, len16};
+use crate::util::LinkedMap;
+use std::cell::OnceCell;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+
+/// `CustomPhrases.Phrase`: [order] is 1-based; negative means turned off.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Phrase {
+    pub key: String,
+    pub order: i32,
+    pub value: String,
+}
+
+impl Phrase {
+    pub fn enabled(&self) -> bool {
+        self.order > 0
+    }
+
+    /// Filled in when offered ([`TextVariables`]).
+    pub fn dynamic(&self) -> bool {
+        self.value.starts_with('#')
+    }
+}
+
+impl std::fmt::Display for Phrase {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{},{}={}", self.key, self.order, self.value)
+    }
+}
+
+/// `CustomPhrases.Offered`: [index] is the 0-based place the phrase asks for.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Offered {
+    pub index: i32,
+    pub text: String,
+    pub phrase: Phrase,
+}
+
+/// libime's `customphrase` file, read as fcitx5-chinese-addons does, so users' phrases carry over
+/// (`CustomPhrases.kt`). Unlike libime, a phrase's order is its place among the shown candidates (`1=A`, `2=B` over
+/// `x y`: `A B x y` here, `A x B y` there). Lines are `key,order=value`; a negative order disables it; an empty
+/// value takes the following lines; a value starting with `#` is filled in when offered ([`TextVariables`]).
+#[derive(Clone, Debug, Default)]
+pub struct CustomPhrases {
+    phrases: LinkedMap<String, Vec<Phrase>>,
+    // asked every key on grouped keys and tables: indexed once
+    keys_by_length: OnceCell<HashMap<usize, Vec<String>>>,
+    keys_on: OnceCell<BTreeSet<String>>,
+}
+
+const BUILT_IN: &str = "rq,2=#$year年$month月$day日
+rq,3=#$year-$month_mm-$day_dd
+rq,4=#$year_cn年$month_cn月$day_cn日
+sj,2=#$fullhour:$minute
+sj,3=#$fullhour时$minute分
+xq,2=#星期$weekday_cn
+xq,3=#周$weekday_cn";
+
+fn is_ascii_letter(c: char) -> bool {
+    c.is_ascii_alphabetic()
+}
+
+// fcitx-utils/stringutils.cpp's escapes, both ways
+const ESCAPES: [(char, char); 7] =
+    [('\\', '\\'), ('"', '"'), ('\n', 'n'), ('\u{c}', 'f'), ('\r', 'r'), ('\t', 't'), ('\u{b}', 'v')];
+
+/// `escapeValue` (`FcitxUtils.escapeForValue`): quoted, with escapes, if it has a blank, quote or backslash.
+pub(crate) fn escape_value(s: &str) -> String {
+    if !s.contains(['\u{c}', '\r', '\t', '\u{b}', ' ', '"', '\\', '\n']) {
+        return s.to_string();
+    }
+    let mut out = String::from('"');
+    for c in s.chars() {
+        match ESCAPES.iter().find(|(from, _)| *from == c) {
+            Some((_, to)) => {
+                out.push('\\');
+                out.push(*to);
+            }
+            None => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// `unescapeValue` (`FcitxUtils.unescapeForValue`): a whole quoted value unescaped; anything else as it is.
+pub(crate) fn unescape_value(s: &str) -> String {
+    if len16(s) < 2 || !s.starts_with('"') || !s.ends_with('"') {
+        return s.to_string();
+    }
+    let mut out = String::new();
+    let mut chars = s.char_indices().skip(1);
+    while let Some((i, c)) = chars.next() {
+        if c == '"' {
+            // closed before the end: not one value
+            return if i + 1 == s.len() { out } else { s.to_string() };
+        }
+        if c == '\\'
+            && let Some((_, e)) = chars.next()
+        {
+            out.push(ESCAPES.iter().find(|(_, to)| *to == e).map_or(e, |(from, _)| *from));
+        } else {
+            out.push(c);
+        }
+    }
+    s.to_string()
+}
+
+impl CustomPhrases {
+    fn new(phrases: LinkedMap<String, Vec<Phrase>>) -> Self {
+        CustomPhrases { phrases, keys_by_length: OnceCell::new(), keys_on: OnceCell::new() }
+    }
+
+    pub fn empty() -> Self {
+        Self::default()
+    }
+
+    /// `BUILT_IN`: date, time and weekday under `rq`, `sj`, `xq`, after the first candidate (as Sogou). Offered where
+    /// the user has no phrase of that key; deleting one turns it off in the user's file so it stays gone.
+    pub fn built_in() -> Self {
+        Self::parse(BUILT_IN)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.phrases.is_empty()
+    }
+
+    pub fn contains(&self, key: &str) -> bool {
+        self.phrases.contains_key(&key.to_string())
+    }
+
+    /// `all`: every phrase, turned off too, by key then order: as the settings list them.
+    pub fn all(&self) -> Vec<Phrase> {
+        let mut keys: Vec<&String> = self.phrases.keys().collect();
+        keys.sort();
+        keys.into_iter().flat_map(|k| self.phrases.get(k).expect("a key").iter().cloned()).collect()
+    }
+
+    fn of(&self, key: &str) -> &[Phrase] {
+        self.phrases.get(&key.to_string()).map_or(&[], Vec::as_slice)
+    }
+
+    /// `offered`: turned-on phrases under [keys], each text once: by order, ties by [keys]' order then the file's.
+    pub fn offered(&self, keys: &[String], now: &Now) -> Vec<Offered> {
+        let mut found: Vec<&Phrase> = keys.iter().flat_map(|k| self.of(k)).filter(|p| p.enabled()).collect();
+        // stable: one key's are in order already
+        if keys.len() > 1 {
+            found.sort_by_key(|p| p.order);
+        }
+        let mut seen = HashSet::new();
+        found
+            .into_iter()
+            .filter_map(|p| {
+                let text = if p.dynamic() { Self::evaluate(&p.value[1..], now) } else { p.value.clone() };
+                (!text.is_empty() && seen.insert(text.clone())).then(|| Offered {
+                    index: p.order - 1,
+                    text,
+                    phrase: p.clone(),
+                })
+            })
+            .collect()
+    }
+
+    pub fn offered_one(&self, key: &str, now: &Now) -> Vec<Offered> {
+        self.offered(&[key.to_string()], now)
+    }
+
+    /// `keysRead`: the keys [typed] reads.
+    pub fn keys_read(&self, typed: &PhraseKeys) -> Vec<String> {
+        let by_length = self.keys_by_length.get_or_init(|| {
+            let mut m: HashMap<usize, Vec<String>> = HashMap::new();
+            for k in self.phrases.keys() {
+                m.entry(len16(k)).or_default().push(k.clone());
+            }
+            m.values_mut().for_each(|v| v.sort());
+            m
+        });
+        let mut out: Vec<String> = typed
+            .lengths()
+            .flat_map(|n| by_length.get(&n).into_iter().flatten())
+            .filter(|k| typed.reads(k))
+            .cloned()
+            .collect();
+        if typed.lengths().start() != typed.lengths().end() {
+            out.sort();
+        }
+        out
+    }
+
+    /// `leadsTo`: a table's code leading somewhere.
+    pub fn leads_to(&self, prefix: &str) -> bool {
+        let on = self.keys_on.get_or_init(|| {
+            self.phrases.iter().filter(|(_, l)| l.iter().any(Phrase::enabled)).map(|(k, _)| k.clone()).collect()
+        });
+        on.range(prefix.to_string()..).next().is_some_and(|k| k.starts_with(prefix))
+    }
+
+    /// `lookup`: each offered phrase's place and text.
+    pub fn lookup(&self, key: &str, now: &Now) -> Vec<(i32, String)> {
+        self.offered_one(key, now).into_iter().map(|o| (o.index, o.text)).collect()
+    }
+
+    /// `pinned`: [value] first under [key], as fcitx5-chinese-addons pins: duplicates of it there go, the rest keep
+    /// order. Panics on a key that is not one ([`is_key`](Self::is_key)), as Kotlin's `require`.
+    pub fn pinned(&self, key: &str, value: &str) -> CustomPhrases {
+        assert!(Self::is_key(key), "not a key: {key}");
+        let mut list = vec![Phrase { key: key.to_string(), order: 1, value: value.to_string() }];
+        list.extend(self.of(key).iter().filter(|p| p.value != value).cloned());
+        // stable: the pinned one stays ahead of any other of order 1
+        list.sort_by_key(|p| p.order);
+        let mut phrases = self.phrases.clone();
+        phrases.insert(key.to_string(), list);
+        Self::new(phrases)
+    }
+
+    /// `over`: plus [built_in]'s under keys these have none of.
+    pub fn over(&self, built_in: &CustomPhrases) -> CustomPhrases {
+        if built_in.is_empty() {
+            return self.clone();
+        }
+        let mut phrases = LinkedMap::new();
+        for (k, v) in built_in.phrases.iter().filter(|(k, _)| !self.phrases.contains_key(k)) {
+            phrases.insert(k.clone(), v.clone());
+        }
+        for (k, v) in self.phrases.iter() {
+            phrases.insert(k.clone(), v.clone());
+        }
+        Self::new(phrases)
+    }
+
+    pub fn adopting(&self, key: &str, built_in: &CustomPhrases) -> CustomPhrases {
+        let k = key.to_string();
+        match built_in.phrases.get(&k) {
+            Some(adopted) if !self.phrases.contains_key(&k) => {
+                let mut phrases = self.phrases.clone();
+                phrases.insert(k, adopted.clone());
+                Self::new(phrases)
+            }
+            _ => self.clone(),
+        }
+    }
+
+    /// `turnedOff`: kept, so the settings can turn it on again.
+    pub fn turned_off(&self, key: &str, value: &str) -> CustomPhrases {
+        let k = key.to_string();
+        let Some(list) = self.phrases.get(&k) else { return self.clone() };
+        let list = list
+            .iter()
+            .map(|p| if p.value == value && p.enabled() { Phrase { order: -p.order, ..p.clone() } } else { p.clone() })
+            .collect();
+        let mut phrases = self.phrases.clone();
+        phrases.insert(k, list);
+        Self::new(phrases)
+    }
+
+    pub fn without(&self, key: &str, value: &str) -> CustomPhrases {
+        let k = key.to_string();
+        let Some(list) = self.phrases.get(&k) else { return self.clone() };
+        let left: Vec<Phrase> = list.iter().filter(|p| p.value != value).cloned().collect();
+        let mut phrases = self.phrases.clone();
+        if left.is_empty() {
+            phrases.remove(&k);
+        } else {
+            phrases.insert(k, left);
+        }
+        Self::new(phrases)
+    }
+
+    /// `place`: [candidates] with [keys]' phrases placed (text, not learned), none before candidate [from]
+    /// (English: the word space commits stays first). A candidate of the same text reading [all] the input ranked
+    /// before its phrase stays there (to be picked and learned) and the phrase is not repeated; ranked after, the
+    /// phrase stands for it. Partial readings of the same text are dropped.
+    #[allow(clippy::too_many_arguments)]
+    pub fn place<T>(
+        &self,
+        keys: &[String],
+        now: impl FnOnce() -> Now,
+        candidates: Vec<T>,
+        text: impl Fn(&T) -> &str,
+        all: impl Fn(&T) -> bool,
+        from: usize,
+        make: impl Fn(&str) -> T,
+    ) -> Vec<T> {
+        if !keys.iter().any(|k| self.contains(k)) {
+            return candidates;
+        }
+        let found: Vec<(i32, String)> = self.offered(keys, &now()).into_iter().map(|o| (o.index, o.text)).collect();
+        if found.is_empty() {
+            return candidates;
+        }
+        let texts: HashSet<&str> = found.iter().map(|(_, t)| t.as_str()).collect();
+        let mut out: Vec<T> = candidates.into_iter().filter(|c| !texts.contains(text(c)) || all(c)).collect();
+        let mut last: i64 = -1;
+        for (order, phrase) in &found {
+            // found is in order: one of the same order goes after the one before
+            let at = (*order as i64).max(last + 1).max(from as i64).min(out.len() as i64) as usize;
+            // the same text before it stands for it: nothing added, so later phrases do not shift
+            if out[..at].iter().any(|c| text(c) == phrase) {
+                last = at as i64 - 1;
+                continue;
+            }
+            out.insert(at, make(phrase));
+            last = at as i64;
+            // it stands for a same-text one after it: removed before placing the next
+            let mut i = out.len() - 1;
+            while i > at {
+                if text(&out[i]) == phrase {
+                    out.remove(i);
+                }
+                i -= 1;
+            }
+        }
+        out
+    }
+
+    /// `parse`.
+    pub fn parse(text: &str) -> CustomPhrases {
+        let mut phrases: LinkedMap<String, Vec<Phrase>> = LinkedMap::new();
+        // the phrase taking the following lines, and them so far
+        let mut open: Option<Phrase> = None;
+        let mut lines = String::new();
+        fn close(open: &mut Option<Phrase>, lines: &mut String, phrases: &mut LinkedMap<String, Vec<Phrase>>) {
+            let Some(p) = open.take() else { return };
+            if !lines.is_empty() {
+                lines.pop();
+            }
+            phrases.entry_or(p.key.clone(), Vec::new).push(Phrase { value: std::mem::take(lines), ..p });
+        }
+        // as getline: a final newline ends the last line rather than starting another
+        let body = text.strip_suffix('\n').unwrap_or(text);
+        let body = body.strip_suffix('\r').unwrap_or(body);
+        for line in kt_lines(body) {
+            if open.is_none() && (line.starts_with(';') || line.starts_with('#')) {
+                continue;
+            }
+            match Self::line(line) {
+                Some(p) => {
+                    close(&mut open, &mut lines, &mut phrases);
+                    // `""` is an empty phrase, not the following lines
+                    if p.value.is_empty() && line.ends_with('=') {
+                        open = Some(p);
+                    } else {
+                        phrases.entry_or(p.key.clone(), Vec::new).push(p);
+                    }
+                }
+                None if open.is_some() => {
+                    lines.push_str(line);
+                    lines.push('\n');
+                }
+                None => {}
+            }
+        }
+        close(&mut open, &mut lines, &mut phrases);
+        // stable: file order among phrases of one order
+        let keys: Vec<String> = phrases.keys().cloned().collect();
+        for k in keys {
+            phrases.entry_or(k, Vec::new).sort_by_key(|p| p.order);
+        }
+        Self::new(phrases)
+    }
+
+    /// `format`: as fcitx5-chinese-addons saves them, quoting values it would escape; an empty value is `""`, else
+    /// it would take the following lines.
+    pub fn format(phrases: &[Phrase]) -> String {
+        let mut by_key: BTreeMap<&str, Vec<&Phrase>> = BTreeMap::new();
+        for p in phrases {
+            by_key.entry(&p.key).or_default().push(p);
+        }
+        let mut out = String::new();
+        for (key, list) in by_key {
+            for p in list {
+                out.push_str(&format!("{key},{}=", p.order));
+                out.push_str(&if p.value.is_empty() { "\"\"".to_string() } else { escape_value(&p.value) });
+                out.push('\n');
+            }
+        }
+        out
+    }
+
+    /// `isKey`: letters only: `'` or `;` would end it.
+    pub fn is_key(key: &str) -> bool {
+        !key.is_empty() && key.chars().all(is_ascii_letter)
+    }
+
+    fn line(line: &str) -> Option<Phrase> {
+        let b = line.as_bytes();
+        let mut i = 0;
+        while i < b.len() && b[i].is_ascii_alphabetic() {
+            i += 1;
+        }
+        if i == 0 || i >= b.len() || b[i] != b',' {
+            return None;
+        }
+        // matched in either case (English) or by keys (nine keys): one case kept
+        let key = line[..i].to_ascii_lowercase();
+        i += 1;
+        let negative = i < b.len() && b[i] == b'-';
+        if negative {
+            i += 1;
+        }
+        let digits = i;
+        while i < b.len() && b[i].is_ascii_digit() {
+            i += 1;
+        }
+        if i == digits || i >= b.len() || b[i] != b'=' {
+            return None;
+        }
+        // non-int is 0 as libime reads it, and 0 is no order
+        let order = line[digits..i].parse::<i32>().ok().filter(|&o| o != 0)?;
+        Some(Phrase { key, order: if negative { -order } else { order }, value: unescape_value(&line[i + 1..]) })
+    }
+
+    /// `evaluate`: fills in `$name` / `${name}` at [now] ([`TextVariables::expand`]); unknown ones dropped, `$$` a `$`.
+    pub fn evaluate(content: &str, now: &Now) -> String {
+        TextVariables::expand(content, now)
+    }
+}

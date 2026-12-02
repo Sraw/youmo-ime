@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::{BitPacked, DataError, DataFile, NgramModel, Result, ensure, rdf32};
+use super::{BitPacked, DataError, DataFile, NgramModel, Result, ToneTable, ensure, rdf32};
 use crate::pinyin::syllables;
+use crate::reading::CharReadings;
 
 /// 256 floats a byte picks from: `Quantizer.decodeTable`.
 pub fn decode_table(b: &[u8]) -> Result<[f32; 256]> {
@@ -187,6 +188,18 @@ mod section {
     pub const DICT_WEIGHT: i32 = 20;
     pub const DICT_WEIGHT_CODEBOOK: i32 = 21;
     pub const WORD_LAYER: i32 = 22;
+    pub const TONE_CHAR_KEYS: i32 = 23;
+    pub const TONE_CHAR: i32 = 24;
+    pub const TONE_WORDS: i32 = 25;
+    pub const TONE_WORD_START: i32 = 26;
+    pub const TONE_SYLLABLES: i32 = 27;
+    pub const TONE_TONES: i32 = 28;
+    pub const READING_CHARS: i32 = 29;
+    pub const READING_START: i32 = 30;
+    pub const READING_SYLLABLES: i32 = 31;
+    pub const READING_TONES: i32 = 32;
+    pub const READING_EXAMPLE_START: i32 = 33;
+    pub const READING_EXAMPLES: i32 = 34;
 }
 
 /// The dictionary's layers by [names] and each word's, for [`LayerPrior`](crate::lattice::LayerPrior). A word in
@@ -231,6 +244,8 @@ pub struct PinyinData<'a> {
     pub dictionary: PinyinDictionary<'a>,
     pub model: NgramModel<'a>,
     pub layers: WordLayers<'a>,
+    pub tones: ToneTable<'a>,
+    pub char_readings: CharReadings<'a>,
 }
 
 impl<'a> PinyinData<'a> {
@@ -271,6 +286,23 @@ impl<'a> PinyinData<'a> {
         // asked for, not has(): a damaged section table loses a section and still passes its checksums
         let packed = if names.len() > 1 { Some(file.bit_packed(WORD_LAYER)?) } else { None };
         let layers = WordLayers::new(names, packed, vocabulary.size())?;
-        Ok(PinyinData { vocabulary, dictionary, model, layers })
+        let tones = ToneTable::new(
+            file.bit_packed(TONE_CHAR_KEYS)?,
+            file.section(TONE_CHAR)?,
+            file.bit_packed(TONE_WORDS)?,
+            file.bit_packed(TONE_WORD_START)?,
+            file.bit_packed(TONE_SYLLABLES)?,
+            file.section(TONE_TONES)?,
+        )?;
+        let char_readings = CharReadings::new(
+            file.bit_packed(READING_CHARS)?,
+            file.bit_packed(READING_START)?,
+            file.bit_packed(READING_SYLLABLES)?,
+            file.section(READING_TONES)?,
+            file.bit_packed(READING_EXAMPLE_START)?,
+            file.bit_packed(READING_EXAMPLES)?,
+            vocabulary.size(),
+        )?;
+        Ok(PinyinData { vocabulary, dictionary, model, layers, tones, char_readings })
     }
 }

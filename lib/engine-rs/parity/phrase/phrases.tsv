@@ -1,0 +1,330 @@
+@mode phrases
+@now 2026-03-07 09:04:05
+#O	rq
+O	0	0	今天	rq,1=今天
+#O	sj
+O	0	1	09:04	sj,2=#$fullhour:$minute
+O	1	2	09时04分	sj,3=#$fullhour时$minute分
+#O	xq
+O	0	4	周$weekday	xq,5=周$weekday
+#O	hi
+O	0	0	你好	hi,1=你好
+O	1	1	2026年	hi,2=#$year年
+O	2	2	 and 3	hi,3=#$yaer and ${month}
+#O	hi,rq
+O	0	0	你好	hi,1=你好
+O	1	0	今天	rq,1=今天
+O	2	1	2026年	hi,2=#$year年
+O	3	2	 and 3	hi,3=#$yaer and ${month}
+#O	ab
+O	0	2	a\nb	ab,3=a\nb
+#O	multi
+O	0	0	line one\nline two	multi,1=line one\nline two
+#O	none
+#O	xq,sj,rq
+O	0	0	今天	rq,1=今天
+O	1	1	09:04	sj,2=#$fullhour:$minute
+O	2	2	09时04分	sj,3=#$fullhour时$minute分
+O	3	4	周$weekday	xq,5=周$weekday
+#O	nihao
+O	0	0	你好呀	nihao,1=你好呀
+#L	r
+L	1
+#L	n
+L	1
+#L	nih
+L	1
+#L	z
+L	0
+#L
+L	1
+#L	mult
+L	1
+#L	multii
+L	0
+#K	rq
+K	0	rq
+N	1
+#K	hi
+K	0	hi
+N	1
+#K	none
+N	0
+#K	nihao
+K	0	nihao
+N	1
+#P	rq	0	日 人^ 如~
+P	0	今天	1
+P	1	日	0
+P	2	人	0
+P	3	如	0
+#P	hi	1	你好 嗨 你好~
+P	0	你好	0
+P	1	2026年	1
+P	2	 and 3	1
+P	3	嗨	0
+#P	hi,rq	0	今天 你好^ 好
+P	0	你好	1
+P	1	今天	1
+P	2	2026年	1
+P	3	 and 3	1
+P	4	好	0
+#P	none	0	a b
+P	0	a	0
+P	1	b	0
+#P	nh	2	你 你好 呢~ 你好^
+P	0	你	0
+P	1	你好	0
+P	2	呢	1
+P	3	你好	0
+#P	rq	5	日
+P	0	日	0
+P	1	今天	1
+#A
+A	ab,1=
+A	ab,2=
+A	ab,3=a\nb
+A	hi,1=你好
+A	hi,2=#$year年
+A	hi,3=#$yaer and ${month}
+A	multi,1=line one\nline two
+A	nh,1=你好
+A	nh,1=呢
+A	nihao,1=你好呀
+A	rq,1=今天
+A	sj,2=#$fullhour:$minute
+A	sj,3=#$fullhour时$minute分
+A	xq,5=周$weekday
+U	ab,1=
+U	ab,2=
+U	ab,3=a\nb
+U	hi,1=你好
+U	hi,2=#$year年
+U	hi,3=#$yaer and ${month}
+U	multi,1=line one\nline two
+U	nh,1=你好
+U	nh,1=呢
+U	nihao,1=你好呀
+U	rq,1=今天
+U	xq,5=周$weekday
+#F
+F	ab,1=""
+F	ab,2=""
+F	ab,3="a\nb"
+F	hi,1=你好
+F	hi,2=#$year年
+F	hi,3="#$yaer and ${month}"
+F	multi,1="line one\nline two"
+F	nh,1=你好
+F	nh,1=呢
+F	nihao,1=你好呀
+F	rq,1=今天
+F	sj,2=#$fullhour:$minute
+F	sj,3=#$fullhour时$minute分
+F	xq,5=周$weekday
+#B	日期
+N	0
+#B	时间
+B	0	09:04
+B	1	09时04分
+N	2
+#B	星期
+N	0
+#B	其他
+N	0
+#X	$year-$month_mm-$day_dd
+X	2026-03-07
+Y	1
+#X	${year}年${month}月
+X	2026年3月
+Y	1
+#X	$$ and $
+X	$ and $
+Q	$	0
+Y	1
+#X	$5 $ ${
+X	$5 $ ${
+Q	$5	0
+Q	$ 	0
+Q	${	0
+Y	0
+#X	${lua:x} $yaer
+X	 
+Q	${lua:x}	1
+Q	$yaer	1
+Y	1
+#X	$weekday_cn $weekday
+X	六 6
+Y	1
+#X	$fullhour:$minute:$second $halfhour $ampm $ampm_cn
+X	09:04:05 09 AM 上午
+Y	1
+#X	$year_yy $year_cn $year_yy_cn $month_cn $day_cn
+X	26 二〇二六 二六 三 七
+Y	1
+#X	$fullhour_cn $halfhour_cn $minute_cn $second_cn
+X	九 九 零四 零五
+Y	1
+#X	plain
+X	plain
+Y	0
+#X
+X	
+Y	0
+#X	$_x $a1b2
+X	 
+Q	$_x	1
+Q	$a1b2	1
+Y	1
+#X	价$$100
+X	价$100
+Y	1
+#X	${}
+X	
+Q	${}	1
+Y	1
+#X	${day
+X	${day
+Q	${day	0
+Y	0
+#X	$年
+X	$年
+Q	$年	0
+Y	0
+#R	a,1=x\nb,2=y
+R	a,1=x
+R	b,2=y
+#R	a,1=\nl1\nl2\nb,1=z
+R	a,1=l1\nl2
+R	b,1=z
+#R	a,1="q\\n"
+R	a,1="q\
+#R	;c\n#d\nk,3=v\nk,1=w
+R	k,1=w
+R	k,3=v
+#R	k,x=1
+#R	=v\n,1=v
+#R	a,1=x\r\nb,1=y\n\n
+R	a,1=x\r
+R	b,1=y
+@letters nine
+#K	74
+N	0
+#K	44
+K	0	hi
+N	1
+#K	64426
+K	0	nihao
+N	1
+#K	7
+N	0
+@letters g14
+#K	
+K	0	rq
+N	1
+@letters zhuyin
+#K	74
+N	0
+@letters -
+@builtins off
+#K	rq
+K	0	rq
+N	1
+@builtins on
+@now 2027-12-31 23:59:58
+#O	rq,sj,xq
+O	0	0	今天	rq,1=今天
+O	1	1	23:59	sj,2=#$fullhour:$minute
+O	2	2	23时59分	sj,3=#$fullhour时$minute分
+O	3	4	周$weekday	xq,5=周$weekday
+#B	日期
+N	0
+@now 2024-02-29 00:00:00
+#O	xq,rq
+O	0	0	今天	rq,1=今天
+O	1	4	周$weekday	xq,5=周$weekday
+#pin	rq	新的
+#O	rq
+O	0	0	新的	rq,1=新的
+O	1	0	今天	rq,1=今天
+#remove	rq	#$year-$month_mm-$day_dd
+#O	rq
+O	0	0	新的	rq,1=新的
+O	1	0	今天	rq,1=今天
+#A
+A	ab,1=
+A	ab,2=
+A	ab,3=a\nb
+A	hi,1=你好
+A	hi,2=#$year年
+A	hi,3=#$yaer and ${month}
+A	multi,1=line one\nline two
+A	nh,1=你好
+A	nh,1=呢
+A	nihao,1=你好呀
+A	rq,1=新的
+A	rq,1=今天
+A	sj,2=#$fullhour:$minute
+A	sj,3=#$fullhour时$minute分
+A	xq,5=周$weekday
+U	ab,1=
+U	ab,2=
+U	ab,3=a\nb
+U	hi,1=你好
+U	hi,2=#$year年
+U	hi,3=#$yaer and ${month}
+U	multi,1=line one\nline two
+U	nh,1=你好
+U	nh,1=呢
+U	nihao,1=你好呀
+U	rq,1=新的
+U	rq,1=今天
+U	xq,5=周$weekday
+#F
+F	ab,1=""
+F	ab,2=""
+F	ab,3="a\nb"
+F	hi,1=你好
+F	hi,2=#$year年
+F	hi,3="#$yaer and ${month}"
+F	multi,1="line one\nline two"
+F	nh,1=你好
+F	nh,1=呢
+F	nihao,1=你好呀
+F	rq,1=新的
+F	rq,1=今天
+F	sj,2=#$fullhour:$minute
+F	sj,3=#$fullhour时$minute分
+F	xq,5=周$weekday
+#remove	hi	你好
+#pin	zz	在
+#O	zz
+O	0	0	在	zz,1=在
+#B	日期
+N	0
+@refuse on
+#pin	sj	不存
+#O	sj
+O	0	1	00:00	sj,2=#$fullhour:$minute
+O	1	2	00时00分	sj,3=#$fullhour时$minute分
+#remove	zz	在
+#O	zz
+O	0	0	在	zz,1=在
+@refuse off
+#remove	zz	在
+#O	zz
+#F
+F	ab,1=""
+F	ab,2=""
+F	ab,3="a\nb"
+F	hi,2=#$year年
+F	hi,3="#$yaer and ${month}"
+F	multi,1="line one\nline two"
+F	nh,1=你好
+F	nh,1=呢
+F	nihao,1=你好呀
+F	rq,1=新的
+F	rq,1=今天
+F	sj,2=#$fullhour:$minute
+F	sj,3=#$fullhour时$minute分
+F	xq,5=周$weekday

@@ -18,6 +18,11 @@
 //! - `english-bench <english.data> <script> [rounds]`: the same script's reads timed.
 //! - `rerank-dump <model.safetensors> <large.safetensors|-> <inputs>`: the sentence reranker's scores and picks
 //!   ([`rerank_dump`]).
+//! - `phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]`: the phrase lookups' answers
+//!   for a script over the dir's chaizi.txt, emoji.txt, phrases.txt, common.txt and guesses.tsv, in the format of
+//!   ime-eval's `phrase-dump`.
+//! - `reading-dump <pinyin.data> <charinfo.data> <inputs> [--strokes <stroke.data>]`: candidates' readings, cards
+//!   and tones for a script, in the format of ime-eval's `reading-dump`.
 
 mod rerank_dump;
 
@@ -27,6 +32,8 @@ use std::time::Instant;
 use youmo_engine::data::{CharInfo, CodeTable, ModelScorer, NO_WORD, WordIndex};
 use youmo_engine::english::EnglishData;
 use youmo_engine::lattice::{Decoder, DecoderParts, ModelScores, TextWords};
+use youmo_engine::phrase::dump::{PhraseData, PhraseDump, PhraseTexts};
+use youmo_engine::reading::dump::ReadingDump;
 use youmo_engine::stroke::dump::{StrokeDump, StrokeParts, char_score};
 use youmo_engine::stroke::{StrokeWords, Strokes};
 use youmo_engine::table::TableDictionary;
@@ -35,7 +42,7 @@ use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]\n       youmo-engine dict-compile <pinyin.data> <out.ymd> <source>..."
+        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]\n       youmo-engine dict-compile <pinyin.data> <out.ymd> <source>...\n       youmo-engine phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]\n       youmo-engine reading-dump <pinyin.data> <charinfo.data> <inputs> [--strokes <stroke.data>]"
     );
     ExitCode::from(2)
 }
@@ -146,7 +153,64 @@ fn table_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+fn phrase_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let option = |name: &str| args.iter().position(|a| a == name).and_then(|at| args.get(at + 1));
+    let dir = std::path::Path::new(&args[2]);
+    let text = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap_or_default();
+    let texts = PhraseTexts {
+        chaizi: text("chaizi.txt"),
+        emoji: text("emoji.txt"),
+        phrases: text("phrases.txt"),
+        common: text("common.txt"),
+        guesses: text("guesses.tsv"),
+    };
+    let script = std::fs::read_to_string(&args[3])?;
+    let info_map = option("--charinfo").map(|p| map(p)).transpose()?;
+    let char_info = info_map.as_ref().map(|m| CharInfo::open(m, false)).transpose()?;
+    let pinyin_map = option("--words").map(|p| map(p)).transpose()?;
+    let data = pinyin_map.as_ref().map(|m| PinyinData::open(m, false)).transpose()?;
+    let phrase_data = PhraseData::read(&texts);
+    let mut lines = String::new();
+    PhraseDump::new(&phrase_data, char_info.as_ref(), data.as_ref()).run(&script, &mut lines);
+    let mut out = BufWriter::new(std::io::stdout().lock());
+    out.write_all(lines.as_bytes())?;
+    out.flush()?;
+    Ok(())
+}
+
+fn reading_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let (data_map, info_map) = (map(&args[2])?, map(&args[3])?);
+    let script = std::fs::read_to_string(&args[4])?;
+    let stroke_map = match args.iter().position(|a| a == "--strokes") {
+        Some(at) => Some(map(args.get(at + 1).ok_or("--strokes needs a file")?)?),
+        None => None,
+    };
+    let data = PinyinData::open(&data_map, false)?;
+    let info = CharInfo::open(&info_map, false)?;
+    let strokes = match &stroke_map {
+        Some(m) => Some(Strokes::new(CodeTable::open(m, false)?, Box::new(|_| 0.0))?),
+        None => None,
+    };
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+    let mut lines = String::new();
+    ReadingDump::new(&data, &index, &info, strokes.as_ref()).run(&script, &mut lines);
+    let mut out = BufWriter::new(std::io::stdout().lock());
+    out.write_all(lines.as_bytes())?;
+    out.flush()?;
+    Ok(())
+}
+
 fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    if args[1] == "reading-dump" {
+        return if args.len() < 5 {
+            Err("reading-dump <pinyin.data> <charinfo.data> <inputs>".into())
+        } else {
+            reading_dump(args)
+        };
+    }
+    if args[1] == "phrase-dump" {
+        return if args.len() < 4 { Err("phrase-dump <dir> <inputs>".into()) } else { phrase_dump(args) };
+    }
     if args[1] == "stroke-dump" {
         return if args.len() < 5 {
             Err("stroke-dump <pinyin.data> <stroke.data> <inputs>".into())

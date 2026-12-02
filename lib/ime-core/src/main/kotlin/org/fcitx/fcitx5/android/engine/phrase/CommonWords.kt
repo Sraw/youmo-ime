@@ -121,8 +121,8 @@ class CommonWords private constructor(
 
         operator fun contains(key: String) = key in byKey
 
-        // asked on every grouped-keys key: keys by length, once
-        private val keysByLength by lazy { byKey.keys.groupBy { it.length } }
+        // asked on every grouped-keys key: keys by length, once; sorted, as the hash map's order is no order
+        private val keysByLength by lazy { byKey.keys.groupBy { it.length }.mapValues { (_, keys) -> keys.sorted() } }
 
         fun keysRead(typed: PhraseKeys): List<String> = typed.lengths.flatMap { keysByLength[it].orEmpty() }.filter(typed::reads)
 
@@ -141,7 +141,8 @@ class CommonWords private constructor(
 
         private fun ofHits(hits: List<Hit>): List<Found> {
             val byText = LinkedHashMap<String, MutableList<String>>()
-            for (h in hits.distinctBy { it.word }.sortedWith(compareBy({ it.kind }, { it.word }))) {
+            // sorted first: a word under several keys counts at its best kind, whichever key came first
+            for (h in hits.sortedWith(compareBy({ it.kind }, { it.word })).distinctBy { it.word }) {
                 val w = of.words[h.word]
                 for (r in w.replacements) byText.getOrPut(r) { ArrayList(1) }.add(w.text)
             }

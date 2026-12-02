@@ -72,7 +72,7 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
 |---|---|---|
 | P0 | `pinyin.data`'s vocabulary, dictionary and model; full pinyin's segmenter (typos on or off); one decode from scratch: lattice, beam search, sentences and first words; the parity checks and CI | done |
 | P1 | the rest of a pinyin decode: user words, fuzzy pairs, slips and touches, tones, the coarse list, layer priors, building on the last key's decode; 双拼, nine keys and the grouped keyboards (注音 and 双拼 on them included) | done |
-| P2 | the other input methods' decoding: tables, English, strokes, then phrases, readings, glide, the handwriting decoder, rerank | tables' lookup, 笔画's and English's decoding (typed, nine keys, glide, autocorrection) and the sentence reranker done; their sessions' keys, pages and learning come with P3 |
+| P2 | the other input methods' decoding: tables, English, strokes, then phrases, readings, glide, the handwriting decoder, rerank | tables' lookup, 笔画's and English's decoding (typed, nine keys, glide, autocorrection), the phrase lookups, the readings and the sentence reranker done; their sessions' keys, pages and learning come with P3 |
 | P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost`, held to the Kotlin one over the UAT cases | |
 | P4 | Android binds at that door (a `.so` per ABI from cargo-ndk), behind a setting, measured on phones; then the other platforms | |
 | P5 | the Kotlin engine goes | |
@@ -105,7 +105,16 @@ into the Kotlin user words on every lookup, and go once the user words move.
    `TableParityTest`): four made-up tables laid out as 五笔, 仓颉, 二笔 and 自然码, and over every code and its
    prefixes the candidates as a table session ranks them (wildcards, pinyin entries, 组词规则, 调频 by the model,
    keys read as their neighbours). 笔画 (`parity/stroke/`, `StrokeParityTest`): the stroke index, the words by
-   strokes, the lookup's and `StrokeFilter`'s lists, and the ranking after the text before. English
+   strokes, the lookup's and `StrokeFilter`'s lists, and the ranking after the text before. Phrases
+   (`parity/phrase/`, `PhraseParityTest`): made-up 拆字, emoji, custom phrases, common words and
+   `charinfo.data`, and each lookup's answers: characters' entries, 拆字 on letters, in each 双拼 scheme and on
+   grouped keys (`KeyedParts`, weighed by a made-up `pinyin.data`), custom phrases offered, placed, pinned and
+   removed with their variables at set clocks, common words typed, keyed and read, emoji searched and placed
+   beside candidates with the characters spelled by parts. Readings (`parity/reading/`, `ReadingParityTest`): a
+   made-up `pinyin.data` with tones and each source's readings, `charinfo.data` and `stroke.data`, and
+   candidates' readings in pinyin and zhuyin (by text, by the session's words, a character's all, a held one's
+   line, hints), a character's readings ordered by the text before it, the character and word cards, tone
+   marks parsed and written, and the tone table's and examples' answers. English
    (`parity/english/`, `EnglishParityTest`): a made-up `english.data` and a script of keys, text before, touches
    and asks (autocorrection, as a name, predictions) under `@` settings, typed, on the nine keys and glided; each
    suggestion's word, id, and score and cost as float bits. `youmo-engine english-dump` and ime-eval's
@@ -144,6 +153,12 @@ The reranker, on the same pack's two sentence models (`youmo-engine rerank-dump`
 same lines): 9,887 decodes of key prefixes of the three sets, each one's sentences with the previous sentence
 as context, give identical scores (absolute and relative), picks and gated picks (3,453 escalations to the
 large model in full pinyin, 211 on the nine keys).
+The phrase lookups: the pack has
+no 拆字, emoji or character info, so `phrase-dump` ran on the golden files' made-up ones with v0.7.0's
+`pinyin.data` weighing 拆字's characters: 55,953 inputs over every mode, identical. The readings:
+`reading-dump` on v0.7.0's `pinyin.data` and `stroke.data` (with the golden files' `charinfo.data`, the pack
+having none) over the pinyin-chat set's texts and `readings/chat.tsv`'s words: 33,105 inputs over every verb,
+identical.
 
 ### Running the checks
 
@@ -164,11 +179,15 @@ per line.
 `lib/engine-rs` is a Cargo workspace, outside Gradle:
 
 - `core` (`youmo-engine`): no dependencies. `data` (the container, bit-packed and Elias-Fano arrays,
-  `PinyinData` with its `WordLayers`, `NgramModel`, `CodeTable`, `WordIndex`, `CharInfo`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
+  `PinyinData` with its `WordLayers` and `ToneTable`, `NgramModel`, `CodeTable`, `WordIndex`, `CharInfo`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
   the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,
   `GroupedShuangpinSegmenter`; Latin words on keys), `lattice` (`Decoder`, `LayerPrior`, user and coarse
   words, `TextWords`), `table` (`TableDictionary`, `TableLookup`, `TableSlips`), `stroke` (`Strokes`, `StrokeIndex`,
-  `StrokeWords`, `StrokeFinder`, `StrokeFilter`), `english` (`EnglishData`, `EnglishDecoder`, `Autocorrect`,
+  `StrokeWords`, `StrokeFinder`, `StrokeFilter`), `phrase` (`Chaizi`, `ShuangpinParts`, `KeyedParts`,
+  `CustomPhrases`, `PhraseBook`, `TextVariables` with the clock passed in, `CommonWords`, `CommonWordBook`,
+  `EmojiData`, `EmojiCandidates`, `AsideCandidates`), `reading` (`ReadingTable`, `ToneMark` with the few
+  compositions pinyin needs in place of Java's `Normalizer`, `Zhuyin`, `CharReadings`, `CandidateReadings`,
+  `CharCard`, `WordCard`, `CandidateCard`), `english` (`EnglishData`, `EnglishDecoder`, `Autocorrect`,
   `Corrections`, `TypedKeys`, `NineKeyWords`, `GlideDecoder`; the user's words come in through a scorer trait),
   `glide` (`GlideLayout`, `GlidePath`), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
   fold; the habits sessions read and learn by: `LogHabits`, `HabitRanker`, `CommitRows`, `KeyedRows`, `LastWord`,
@@ -176,14 +195,14 @@ per line.
   `user` (`UserModel`, `HabitCounts`, `UserScorer`, `LearningUse`, `DictionaryFile` and `DictionaryCompiler`,
   `WordText`, `WordPack`, `HistoryLines`; fcitx's quoted values and the JVM's float text in `source_text`),
   `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
-  it, Java's `isLetter` and `isDigit`, from `tools/Letters.java` and `tools/Digits.java`, Kotlin's `isWhitespace`), `dump` (the parity format), `rerank` (the sentence
+  it, Java's `isLetter` and `isDigit`, from `tools/Letters.java` and `tools/Digits.java`, Kotlin's `isWhitespace`, `isIdeographic`), `dump` (the parity format), `rerank` (the sentence
   reranker: the safetensors file and its JSON header, read as the JVM decodes it; int8 and float matrices; the
   transformer `SentenceModel` and its `Scorer`; `Reranker` and `GatedPicker`). The reranker's floats need no
   libm: the Kotlin kernel's exp and log are Cephes formulas in plain float operations, ported as they are, its
   only library calls are `sqrt` and `floor` (exact in IEEE), no fused multiply-add on either side, and the int8
   products are exact integers. The Kotlin one's read ahead on another thread is a call here (`Scorer::read_next`).
-- `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `table-dump`, `stroke-dump` and
-  `english-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
+- `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `table-dump`, `stroke-dump`,
+  `english-dump`, `phrase-dump` and `reading-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
   sentence model; `user-dump` (a log and a
   script, in UserParityTest's lines) and `dict-compile` (libime sources into a `.ymd`).
 - `parity`: the golden files.

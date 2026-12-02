@@ -25,6 +25,7 @@ pub use latin::{LatinSource, LatinWords, UserLatinWords, is_letter, letter_sylla
 pub use nine_keys::{CHAIZI, NineKeyLetters};
 pub use segmenter::{PinyinSegmenter, SLIP};
 pub use shuangpin::{CAPITAL_U, SHUANGPIN_SLIP, ShuangpinScheme, ShuangpinSegmenter};
+pub(crate) use spelling_index::split;
 pub use spelling_index::{SpellingIndex, SyllableMatches};
 pub use syllables::{Syllables, syllables};
 pub use t9::{KeySpelling, T9Segmenter};
