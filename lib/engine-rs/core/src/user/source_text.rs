@@ -127,6 +127,19 @@ pub fn escape_value(value: &str) -> String {
 /// `String.toFloatOrNull()` on the JVM: Java's float grammar (`NaN`, `Infinity`, a type suffix, hex) around ASCII
 /// control characters and spaces, correctly rounded.
 pub fn java_float(s: &str) -> Option<f32> {
+    java_real(s, |d| d.parse::<f32>().ok(), |m, sticky, e| round_binary(m, sticky, e, 23, -149, 127) as f32)
+}
+
+/// `String.toDoubleOrNull()` on the JVM, as [java_float].
+pub fn java_double(s: &str) -> Option<f64> {
+    java_real(s, |d| d.parse::<f64>().ok(), |m, sticky, e| round_binary(m, sticky, e, 52, -1074, 1023))
+}
+
+fn java_real<T: std::ops::Neg<Output = T> + From<f32>>(
+    s: &str,
+    decimal: impl Fn(&str) -> Option<T>,
+    binary: impl Fn(u128, bool, i64) -> T,
+) -> Option<T> {
     let s = s.trim_matches(|c: char| c <= ' ');
     let (negative, body) = match s.as_bytes().first() {
         Some(b'-') => (true, &s[1..]),
@@ -134,20 +147,24 @@ pub fn java_float(s: &str) -> Option<f32> {
         _ => (false, s),
     };
     let value = match body {
-        "NaN" => f32::NAN,
-        "Infinity" => f32::INFINITY,
+        "NaN" => T::from(f32::NAN),
+        "Infinity" => T::from(f32::INFINITY),
         _ => {
             let body = body.strip_suffix(['f', 'F', 'd', 'D']).unwrap_or(body);
             match body.get(..2) {
-                Some("0x" | "0X") => hex_float(&body[2..])?,
-                _ => decimal_float(body)?,
+                Some("0x" | "0X") => {
+                    let (m, sticky, e) = hex_parts(&body[2..])?;
+                    binary(m, sticky, e)
+                }
+                _ => decimal_checked(body).and_then(&decimal)?,
             }
         }
     };
     Some(if negative { -value } else { value })
 }
 
-fn decimal_float(s: &str) -> Option<f32> {
+// Java's decimal grammar; the digits then read by Rust's correctly rounded parse
+fn decimal_checked(s: &str) -> Option<&str> {
     let (mantissa, exponent) = match s.find(['e', 'E']) {
         Some(at) => (&s[..at], Some(&s[at + 1..])),
         None => (s, None),
@@ -163,11 +180,11 @@ fn decimal_float(s: &str) -> Option<f32> {
             return None;
         }
     }
-    s.parse::<f32>().ok()
+    Some(s)
 }
 
-// Java's HexFloatingPointLiteral without its 0x: hex digits, maybe a point, then a binary exponent
-fn hex_float(s: &str) -> Option<f32> {
+// Java's HexFloatingPointLiteral without its 0x: hex digits, maybe a point, then a binary exponent; as m × 2^e
+fn hex_parts(s: &str) -> Option<(u128, bool, i64)> {
     let at = s.find(['p', 'P'])?;
     let (mantissa, exponent) = (&s[..at], &s[at + 1..]);
     let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
@@ -199,19 +216,25 @@ fn hex_float(s: &str) -> Option<f32> {
             }
         }
     }
-    Some(round_binary(m, sticky, e.saturating_add(scale)))
+    Some((m, sticky, e.saturating_add(scale)))
 }
 
-// m × 2^e (plus a sticky bit below m) rounded to the nearest float, ties to even
-fn round_binary(m: u128, sticky: bool, e: i64) -> f32 {
+// 2^e for a normal double's exponent
+fn pow2(e: i64) -> f64 {
+    f64::from_bits(((e + 1023) as u64) << 52)
+}
+
+// m × 2^e (plus a sticky bit below m) rounded to the nearest value of [bits] fraction bits, [min] the least
+// subnormal's exponent and [max] the greatest exponent, ties to even; exact in a double
+fn round_binary(m: u128, sticky: bool, e: i64, bits: i64, min: i64, max: i64) -> f64 {
     if m == 0 {
         return 0.0;
     }
     let top = 127 - m.leading_zeros() as i64 + e;
-    if top > 127 {
-        return f32::INFINITY;
+    if top > max {
+        return f64::INFINITY;
     }
-    let lowest = (top - 23).max(-149);
+    let lowest = (top - bits).max(min);
     let shift = lowest - e;
     let q = if shift <= 0 {
         m << (-shift)
@@ -224,19 +247,61 @@ fn round_binary(m: u128, sticky: bool, e: i64) -> f32 {
         let up = rest > half || rest == half && (sticky || kept & 1 == 1);
         kept + up as u128
     };
-    (q as f64 * 2f64.powi(lowest as i32)) as f32
+    // in two steps below the normal doubles, each exact
+    if lowest < -1022 { q as f64 * pow2(lowest + 60) * pow2(-60) } else { q as f64 * pow2(lowest) }
 }
+
+/// A float or double as Java prints it.
+trait JavaReal: Copy + PartialEq + PartialOrd + std::str::FromStr + std::fmt::LowerExp {
+    const ZERO: Self;
+    fn abs(self) -> Self;
+    fn is_nan(self) -> bool;
+    fn is_infinite(self) -> bool;
+    fn is_sign_negative(self) -> bool;
+}
+
+macro_rules! java_real {
+    ($t:ty) => {
+        impl JavaReal for $t {
+            const ZERO: Self = 0.0;
+            fn abs(self) -> Self {
+                <$t>::abs(self)
+            }
+            fn is_nan(self) -> bool {
+                <$t>::is_nan(self)
+            }
+            fn is_infinite(self) -> bool {
+                <$t>::is_infinite(self)
+            }
+            fn is_sign_negative(self) -> bool {
+                <$t>::is_sign_negative(self)
+            }
+        }
+    };
+}
+
+java_real!(f32);
+java_real!(f64);
 
 /// `Float.toString()` on the JVM (19 and later): the shortest decimal that reads back as [v], two digits where
 /// one would do and two are closer, in plain notation from 10^-3 to 10^7 and computerized scientific outside it.
 pub fn java_float_string(v: f32) -> String {
+    java_string(v)
+}
+
+/// `Double.toString()` on the JVM (19 and later), as [java_float_string].
+pub fn java_double_string(v: f64) -> String {
+    java_string(v)
+}
+
+fn java_string<T: JavaReal>(v: T) -> String {
     if v.is_nan() {
         return "NaN".into();
     }
     if v.is_infinite() {
-        return if v > 0.0 { "Infinity" } else { "-Infinity" }.into();
+        return if v > T::ZERO { "Infinity" } else { "-Infinity" }.into();
     }
-    if v == 0.0 {
+    if v == T::ZERO {
         return if v.is_sign_negative() { "-0.0" } else { "0.0" }.into();
     }
     let mut sci = format!("{:e}", v.abs());
@@ -248,7 +313,7 @@ pub fn java_float_string(v: f32) -> String {
     } else {
         // of the shortest, the closest (Rust's may be the other of a tie, Java's has the even digit)
         let closest = format!("{:.*e}", length - 1, v.abs());
-        if closest.parse::<f32>().ok() == Some(v.abs()) {
+        if closest.parse::<T>().ok() == Some(v.abs()) {
             sci = closest;
         }
     }
@@ -258,7 +323,7 @@ pub fn java_float_string(v: f32) -> String {
     let digits = digits.trim_end_matches('0');
     let digits = if digits.is_empty() { "0" } else { digits };
     let mut out = String::new();
-    if v < 0.0 {
+    if v < T::ZERO {
         out.push('-');
     }
     if (-3..7).contains(&exponent) {
@@ -289,9 +354,9 @@ pub fn java_float_string(v: f32) -> String {
 }
 
 // the two-digit decimal closest to [v] that reads back as it: the nearest, else the nearest on v's other side
-fn two_digits(v: f32) -> Option<String> {
+fn two_digits<T: JavaReal>(v: T) -> Option<String> {
     let nearest = format!("{:.1e}", v);
-    let near = nearest.parse::<f32>().ok()?;
+    let near = nearest.parse::<T>().ok()?;
     if near == v {
         return Some(nearest);
     }
@@ -303,7 +368,7 @@ fn two_digits(v: f32) -> Option<String> {
         n => (n, e),
     };
     let other = format!("{}.{}e{}", n / 10, n % 10, e);
-    (other.parse::<f32>().ok()? == v).then_some(other)
+    (other.parse::<T>().ok()? == v).then_some(other)
 }
 
 #[cfg(test)]
@@ -346,6 +411,29 @@ mod tests {
         ];
         for (v, s) in cases {
             assert_eq!(java_float_string(v), s);
+        }
+    }
+
+    #[test]
+    fn doubles_read_and_print_as_javas() {
+        assert_eq!(java_double("3.398253139827843e-05"), Some(3.398253139827843e-05));
+        assert_eq!(java_double("0x1p-1074"), Some(f64::from_bits(1)));
+        assert_eq!(java_double("0x1.fffffffffffff8p1023"), Some(f64::INFINITY));
+        assert_eq!(java_double("1d"), Some(1.0));
+        assert_eq!(java_double("1e"), None);
+        let cases = [
+            (3.398253139827843e-05, "3.398253139827843E-5"),
+            (120.0, "120.0"),
+            (-2.5, "-2.5"),
+            (1e7, "1.0E7"),
+            (0.001, "0.001"),
+            (f64::from_bits(1), "4.9E-324"),
+            (f64::MAX, "1.7976931348623157E308"),
+            (2e-3, "0.002"),
+            (1.0e23, "1.0E23"),
+        ];
+        for (v, s) in cases {
+            assert_eq!(java_double_string(v), s);
         }
     }
 }
