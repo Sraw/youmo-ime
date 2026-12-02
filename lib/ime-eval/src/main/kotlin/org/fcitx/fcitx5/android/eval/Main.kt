@@ -421,6 +421,13 @@ internal val COMMANDS = listOf(
         File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { dump.run(it, w) } }
         0
     },
+    Command("reading-dump", "<pinyin.data> <charinfo.data> <inputs.txt> <out.tsv> [--strokes <stroke.data>]", 4..4, "strokes") { args, _, _ ->
+        val (dataPath, infoPath, inputsPath, outPath) = args.operands
+        val strokes = args.options["strokes"]?.let { Strokes(CodeTable.load(mapFile(it), verify = false)) { 0f } }
+        val dump = ReadingDump(loadData(dataPath), CharInfo.load(mapFile(infoPath), verify = false), strokes)
+        File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { dump.run(it, w) } }
+        0
+    },
     Command("chars", "<pinyin.data>", 1..1) { args, out, _ ->
         CharRanks.report(CharRanks(loadData(args.operands[0])).measure(), out)
         0

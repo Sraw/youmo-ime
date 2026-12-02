@@ -1,0 +1,2711 @@
+#E	行
+E	xing2 hang2 heng2 hang4
+e	xing2	进行 行走
+e	hang2	银行
+e	heng2	道行
+e	hang4	树行子
+#V	行	nv
+V	0	1111111
+#E	和
+E	he2 he4 hu2 huo2 huo4
+e	he2	和平
+e	he4	
+e	hu2	
+e	huo2	
+e	huo4	
+e	huo5	
+#V	和	huo
+V	5	0010110
+#E	子
+E	zi3
+e	zi3	
+#V	子	hang
+V	0	1111111
+#E	了
+E	le5 liao3 liao4
+e	le5	好了
+e	liao3	了解
+e	liao4	
+#V	了	n
+V	0	1111111
+#E	能
+E	neng2 nai4
+e	neng2	
+e	nai4	
+#V	能	men
+V	0	1111111
+#E	好
+E	hao3 hao4
+e	hao3	好了
+e	hao4	爱好
+#V	好	r
+V	0	1111111
+#E	的
+E	de5 di4 di2 di1
+e	de5	
+e	di4	
+e	di2	
+e	di1	
+#V	的	a
+V	0	1111111
+#E	一
+E	yi1
+e	yi1	
+#V	一	heng
+V	0	1111111
+#E	头
+E	tou2
+e	tou2	
+e	tou5	
+#V	头	ai
+V	0	1111111
+#E	还
+E	hai2 huan2
+e	hai2	还是
+e	huan2	
+#V	还	hu
+V	0	1111111
+#E	们
+E	men5 men2
+e	men5	
+e	men2	
+#V	们	e
+V	0	1111111
+#E	乾
+E	gan1 qian2
+e	gan1	
+e	qian2	
+#V	乾	e
+V	0	1111111
+#E	长
+E	zhang3 chang2
+e	zhang3	
+e	chang2	
+#V	长	wang
+V	0	1111111
+#E	银
+E	yin2
+e	yin2	
+#V	银	ri
+V	0	1111111
+#E	江
+E	jiang1
+e	jiang1	
+#V	江	a
+V	0	1111111
+#E	工
+E	gong1
+e	gong1	
+#V	工	hu
+V	0	1111111
+#E	亻
+E	ren2
+e	ren2	
+#V	亻	de
+V	0	1111111
+#E	氵
+E	shui3
+e	shui3	
+#V	氵	de
+V	0	1111111
+#E	彳
+E	chi4
+e	chi4	
+#V	彳	jiong
+V	0	1111111
+#E	儿
+E	er2 r5
+e	er2	女儿
+e	r5	哪儿
+#V	儿	di
+V	0	1111111
+#E	還
+E	
+#V	還	de
+V	0	1111111
+#E	長
+E	
+#V	長	zhuang
+V	0	1111111
+#E	銀
+E	
+#V	銀	he
+V	0	1111111
+#E	們
+E	
+#V	們	de
+V	0	1111111
+#E	麼
+E	
+#V	麼	jiong
+V	0	1111111
+#E	說
+E	
+#V	說	he
+V	0	1111111
+#E	龍
+E	
+#V	龍	zi
+V	0	1111111
+#E	勀
+E	hao4
+e	hao4	
+#V	勀	hao
+V	4	0000100
+#V	勀	m
+V	0	1111111
+#E	劒
+E	he5
+e	he5	
+#V	劒	he
+V	5	0000010
+#V	劒	ng
+V	0	1111111
+#E	勤
+E	
+#V	勤	liao
+V	0	1111111
+#V	勤	ai
+V	0	1111111
+#V	勤	ai
+V	0	1111111
+#V	勤	m
+V	0	1111111
+#E	勄
+E	zhuang4
+e	zhuang4	
+#V	勄	zhuang
+V	4	0000100
+#V	勄	men
+V	0	1111111
+#E	剰
+E	di5
+e	di5	
+#V	剰	di
+V	5	0000010
+#V	剰	men
+V	3	0001000
+#V	剰	men
+V	3	0001000
+#E	別
+E	ai1 le3
+e	ai1	
+e	le3	別刦
+#V	別	ai
+V	1	0100000
+#V	別	le
+V	3	0001000
+#V	別	ri
+V	0	1111111
+#E	分
+E	
+#V	分	hang
+V	0	1111111
+#V	分	ou
+V	0	1111111
+#E	剝
+E	m1 a5
+e	m1	勘剝
+e	a5	剝勭 勆剝
+#V	剝	a
+V	5	0000010
+#V	剝	m
+V	1	0100000
+#V	剝	yi
+V	0	1111111
+#E	勏
+E	huo5 ri2
+e	huo5	刧勚剡勏
+e	ri2	
+#V	勏	huo
+V	5	0000010
+#V	勏	r
+V	2	0010000
+#V	勏	ri
+V	2	0010000
+#V	勏	ri
+V	2	0010000
+#E	剓
+E	o2
+e	o2	
+#V	剓	o
+V	2	0010000
+#V	剓	zhuang
+V	0	1111111
+#E	刘
+E	zi3
+e	zi3	
+#V	刘	zi
+V	3	0001000
+#V	刘	he
+V	0	1111111
+#E	刢
+E	xing2
+e	xing2	
+#V	刢	xing
+V	2	0010000
+#V	刢	hao
+V	0	1111111
+#E	剴
+E	
+#V	剴	e
+V	0	1111111
+#V	剴	lv
+V	0	1111111
+#V	剴	xing
+V	1	0100000
+#V	剴	wang
+V	0	1111111
+#E	劓
+E	zi4 e1
+e	zi4	劓劻判 劓劸劑
+e	e1	
+#V	劓	e
+V	1	0100000
+#V	劓	zi
+V	4	0000100
+#V	劓	e
+V	1	0100000
+#E	剾
+E	le1 shi1
+e	le1	
+e	shi1	
+#V	剾	ri
+V	5	0000010
+#V	剾	le
+V	1	0100000
+#V	剾	shi
+V	1	0100000
+#V	剾	chun
+V	0	1111111
+#E	勣
+E	lv5
+e	lv5	
+#V	勣	hao
+V	5	0000010
+#V	勣	lv
+V	5	0000010
+#V	勣	e
+V	0	1111111
+#E	刦
+E	
+#V	刦	shi
+V	1	0100000
+#V	刦	de
+V	4	0000100
+#V	刦	huo
+V	0	1111111
+#E	刔
+E	lv2
+e	lv2	
+#V	刔	lv
+V	2	0010000
+#V	刔	le
+V	0	1111111
+#E	刅
+E	lve2
+e	lve2	
+#V	刅	lv
+V	1	0100000
+#V	刅	lve
+V	2	0010000
+#V	刅	liao
+V	0	1111111
+#E	劘
+E	ri1
+e	ri1	
+#V	劘	ri
+V	1	0100000
+#V	劘	xing
+V	0	1111111
+#E	勌
+E	a3
+e	a3	
+#V	勌	a
+V	3	0001000
+#V	勌	nv
+V	0	1111111
+#E	劙
+E	er4 ai4
+e	er4	删励劙
+e	ai4	刻剑劙刵
+#V	劙	er
+V	4	0000100
+#V	劙	ri
+V	4	0000100
+#V	劙	ai
+V	4	0000100
+#V	劙	lve
+V	0	1111111
+#E	刓
+E	jiong3
+e	jiong3	
+#V	刓	ai
+V	1	0100000
+#V	刓	de
+V	3	0001000
+#V	刓	jiong
+V	3	0001000
+#V	刓	men
+V	0	1111111
+#E	券
+E	he2
+e	he2	
+#V	券	he
+V	2	0010000
+#V	券	wang
+V	0	1111111
+#E	刯
+E	ai2
+e	ai2	
+#V	刯	ai
+V	2	0010000
+#V	刯	hao
+V	2	0010000
+#V	刯	m
+V	3	0001000
+#V	刯	he
+V	0	1111111
+#E	剃
+E	n5 ou5
+e	n5	
+e	ou5	剃到
+#V	剃	heng
+V	4	0000100
+#V	剃	n
+V	5	0000010
+#V	剃	ou
+V	5	0000010
+#V	剃	zi
+V	0	1111111
+#E	劋
+E	he2
+e	he2	
+#V	劋	ng
+V	4	0000100
+#V	劋	nv
+V	1	0100000
+#V	劋	he
+V	2	0010000
+#V	劋	ri
+V	0	1111111
+#E	劌
+E	xing1
+e	xing1	
+#V	劌	chun
+V	1	0100000
+#V	劌	xing
+V	1	0100000
+#V	劌	zi
+V	0	1111111
+#E	刁
+E	zi1 a4
+e	zi1	
+e	a4	
+#V	刁	a
+V	4	0000100
+#V	刁	zi
+V	1	0100000
+#V	刁	n
+V	1	0100000
+#V	刁	m
+V	0	1111111
+#E	剋
+E	
+#V	剋	heng
+V	2	0010000
+#V	剋	huo
+V	0	1111111
+#E	勦
+E	
+#V	勦	hao
+V	5	0000010
+#V	勦	huo
+V	0	1111111
+#E	劃
+E	nv5
+e	nv5	
+#V	劃	nv
+V	5	0000010
+#V	劃	er
+V	0	1111111
+#E	劔
+E	e2
+e	e2	
+#V	劔	e
+V	2	0010000
+#V	劔	hao
+V	0	1111111
+#E	剸
+E	
+#V	剸	he
+V	3	0001000
+#V	剸	zi
+V	0	1111111
+#E	劥
+E	n3
+e	n3	
+#V	劥	n
+V	3	0001000
+#V	劥	hang
+V	2	0010000
+#V	劥	e
+V	0	1111111
+#E	劎
+E	jiong1
+e	jiong1	
+#V	劎	jiong
+V	1	0100000
+#V	劎	zhuang
+V	0	1111111
+#E	劏
+E	hao5 o1
+e	hao5	
+e	o1	
+#V	劏	xing
+V	4	0000100
+#V	劏	hao
+V	5	0000010
+#V	劏	o
+V	1	0100000
+#V	劏	m
+V	0	1111111
+#E	前
+E	
+#V	前	huo
+V	5	0000010
+#V	前	ri
+V	0	1111111
+#E	励
+E	
+#V	励	hang
+V	4	0000100
+#V	励	m
+V	0	1111111
+#V	励	ng
+V	0	1111111
+#E	剛
+E	
+#V	剛	hao
+V	5	0000010
+#V	剛	hao
+V	5	0000010
+#E	刨
+E	zhuang1 lv4
+e	zhuang1	
+e	lv4	
+#V	刨	zhuang
+V	1	0100000
+#V	刨	lv
+V	4	0000100
+#V	刨	wang
+V	4	0000100
+#V	刨	nv
+V	0	1111111
+#E	剢
+E	de3 ou2
+e	de3	劃剢劝
+e	ou2	刱剨剢 刦劾剢
+#V	剢	zi
+V	4	0000100
+#V	剢	de
+V	3	0001000
+#V	剢	ou
+V	2	0010000
+#V	剢	zi
+V	4	0000100
+#E	勞
+E	heng5
+e	heng5	
+#V	勞	heng
+V	5	0000010
+#V	勞	lv
+V	5	0000010
+#V	勞	lv
+V	5	0000010
+#E	剨
+E	zi1 ng2
+e	zi1	努労勏剨
+e	ng2	劥劑刐剨
+#V	剨	ng
+V	2	0010000
+#V	剨	zi
+V	1	0100000
+#V	剨	hu
+V	1	0110000
+#V	剨	m
+V	0	1111111
+#E	剿
+E	liao2
+e	liao2	
+#V	剿	di
+V	4	0000100
+#V	剿	liao
+V	2	0010000
+#V	剿	de
+V	1	0100000
+#V	剿	n
+V	0	1111111
+#E	刿
+E	hao4
+e	hao4	
+#V	刿	hao
+V	4	0000100
+#V	刿	shi
+V	0	1111111
+#E	刚
+E	n3 r2
+e	n3	
+e	r2	刚剜勯剀 刚劑剈
+#V	刚	r
+V	2	0010000
+#V	刚	n
+V	3	0001000
+#V	刚	e
+V	0	1111111
+#E	労
+E	hu4 di4 hang2
+e	hu4	勞労募
+e	di4	努労勏剨 划労劺劗
+e	hang2	
+#V	労	hang
+V	2	0010000
+#V	労	hu
+V	4	0000100
+#V	労	di
+V	4	0000100
+#V	労	zi
+V	0	1111111
+#E	勨
+E	he1
+e	he1	
+#V	勨	r
+V	4	0000100
+#V	勨	he
+V	1	0100000
+#V	勨	ng
+V	0	1111111
+#E	剘
+E	de5
+e	de5	
+#V	剘	de
+V	5	0000010
+#V	剘	shi
+V	0	1111111
+#E	刟
+E	he2
+e	he2	
+#V	刟	he
+V	2	0010000
+#V	刟	a
+V	5	0000010
+#V	刟	jiong
+V	0	1111111
+#E	動
+E	nv4
+e	nv4	
+#V	動	nv
+V	4	0000100
+#V	動	shi
+V	0	1111111
+#E	劲
+E	
+#V	劲	lv
+V	5	0000010
+#V	劲	m
+V	0	1111111
+#E	勜
+E	
+#V	勜	xing
+V	1	0100000
+#V	勜	xing
+V	1	0100000
+#E	刏
+E	e3
+e	e3	
+#V	刏	e
+V	3	0001000
+#V	刏	shi
+V	0	1111111
+#E	劑
+E	
+#V	劑	xing
+V	4	0000100
+#V	劑	ng
+V	0	1111111
+#E	剱
+E	huo1
+e	huo1	
+#V	剱	di
+V	4	0000100
+#V	剱	lv
+V	4	0000100
+#V	剱	huo
+V	1	0100000
+#V	剱	heng
+V	0	1111111
+#E	初
+E	hang5
+e	hang5	
+#V	初	men
+V	2	0010000
+#V	初	hang
+V	5	0000010
+#V	初	de
+V	1	0100000
+#V	初	ou
+V	0	1111111
+#E	刬
+E	hang3
+e	hang3	
+#V	刬	hang
+V	3	0001000
+#V	刬	lve
+V	0	1111111
+#E	劄
+E	chun2 zhuang1
+e	chun2	
+e	zhuang1	
+#V	劄	ou
+V	2	0010000
+#V	劄	chun
+V	2	0010000
+#V	劄	zhuang
+V	1	0100000
+#V	劄	e
+V	0	1111111
+#E	𠀀
+E	he1
+e	he1	
+#V	𠀀	zhuang
+V	0	1111111
+#E	a
+E	
+#V	a	yi
+V	0	1111111
+#E	😀
+E	
+#V	😀	ri
+V	0	1111111
+#V	行	xing
+V	2	0010100
+#V	行	hang
+V	2	0010100
+#V	和	xing
+V	0	1111111
+#V	和	hang
+V	0	1111111
+#V	子	xing
+V	0	1111111
+#V	子	hang
+V	0	1111111
+#V	了	xing
+V	0	1111111
+#V	了	hang
+V	0	1111111
+#V	能	xing
+V	0	1111111
+#V	能	hang
+V	0	1111111
+#V	好	xing
+V	0	1111111
+#V	好	hang
+V	0	1111111
+#V	的	xing
+V	0	1111111
+#V	的	hang
+V	0	1111111
+#V	一	xing
+V	0	1111111
+#V	一	hang
+V	0	1111111
+#V	头	xing
+V	0	1111111
+#V	头	hang
+V	0	1111111
+#V	还	xing
+V	0	1111111
+#V	还	hang
+V	0	1111111
+#V	们	xing
+V	0	1111111
+#V	们	hang
+V	0	1111111
+#V	乾	xing
+V	0	1111111
+#V	乾	hang
+V	0	1111111
+#V	长	xing
+V	0	1111111
+#V	长	hang
+V	0	1111111
+#V	银	xing
+V	0	1111111
+#V	银	hang
+V	0	1111111
+#V	江	xing
+V	0	1111111
+#V	江	hang
+V	0	1111111
+#V	工	xing
+V	0	1111111
+#V	工	hang
+V	0	1111111
+#V	亻	xing
+V	0	1111111
+#V	亻	hang
+V	0	1111111
+#V	氵	xing
+V	0	1111111
+#V	氵	hang
+V	0	1111111
+#V	彳	xing
+V	0	1111111
+#V	彳	hang
+V	0	1111111
+#V	儿	xing
+V	0	1111111
+#V	儿	hang
+V	0	1111111
+#U	刹務勜	yi.lv.xing
+U	2 3 1
+#U	刹務勜	yi.lv.xing	word
+U	2 3 1
+#U	刹務勜	lv.xing
+U	-
+#U	刘勛割勄	zi.chun.ng.zhuang
+U	3 5 0 4
+#U	刘勛割勄	zi.chun.ng.zhuang	word
+U	3 5 0 4
+#U	刘勛割勄	chun.ng.zhuang
+U	-
+#U	劓劸劑	zi.ri.xing
+U	4 1 4
+#U	劓劸劑	zi.ri.xing	word
+U	4 1 4
+#U	劓劸劑	ri.xing
+U	-
+#U	副劣副判	ou.o.ou.yi
+U	5 5 5 1
+#U	副劣副判	ou.o.ou.yi	word
+U	5 5 5 1
+#U	副劣副判	o.ou.yi
+U	-
+#U	劏勩	hao.le
+U	5 3
+#U	劏勩	hao.le	word
+U	5 3
+#U	劏勩	le
+U	-
+#U	募剈劜	heng.heng.e
+U	4 2 0
+#U	募剈劜	heng.heng.e	word
+U	4 2 0
+#U	募剈劜	heng.e
+U	-
+#U	刱刏劏劜	huo.e.o.liao
+U	1 3 1 0
+#U	刱刏劏劜	huo.e.o.liao	word
+U	1 3 1 0
+#U	刱刏劏劜	e.o.liao
+U	-
+#U	勘剝	yi.m
+U	3 1
+#U	勘剝	yi.m	word
+U	3 1
+#U	勘剝	m
+U	-
+#U	刎劙勆剎	men.ai.liao.a
+U	0 4 2 2
+#U	刎劙勆剎	men.ai.liao.a	word
+U	0 4 2 2
+#U	刎劙勆剎	ai.liao.a
+U	-
+#U	勒剆	heng.huo
+U	3 4
+#U	勒剆	heng.huo	word
+U	3 4
+#U	勒剆	huo
+U	-
+#U	勃刞労	nv.de.di
+U	3 3 4
+#U	勃刞労	nv.de.di	word
+U	3 3 4
+#U	勃刞労	de.di
+U	-
+#U	创剮刻	n.xing.lv
+U	1 3 5
+#U	创剮刻	n.xing.lv	word
+U	1 3 5
+#U	创剮刻	xing.lv
+U	-
+#U	劒創	he.n
+U	5 2
+#U	劒創	he.n	word
+U	5 2
+#U	劒創	n
+U	-
+#U	剘勊勋勣	hao.xing.le.hao
+U	2 5 5 5
+#U	剘勊勋勣	hao.xing.le.hao	word
+U	2 5 5 5
+#U	剘勊勋勣	xing.le.hao
+U	-
+#U	劇劮	yi.n
+U	2 1
+#U	劇劮	yi.n	word
+U	2 1
+#U	劇劮	n
+U	-
+#U	刷剳	r.e
+U	5 3
+#U	刷剳	r.e	word
+U	5 3
+#U	刷剳	e
+U	-
+#U	刘加	zi.n
+U	3 0
+#U	刘加	zi.n	word
+U	3 0
+#U	刘加	n
+U	-
+#U	劝勒	ai.nv
+U	3 1
+#U	劝勒	ai.nv	word
+U	3 1
+#U	劝勒	nv
+U	-
+#U	剋劑剜	heng.xing.hao
+U	2 4 3
+#U	剋劑剜	heng.xing.hao	word
+U	2 4 3
+#U	剋劑剜	xing.hao
+U	-
+#U	募勑	hao.ou
+U	0 0
+#U	募勑	hao.ou	word
+U	0 0
+#U	募勑	ou
+U	-
+#U	剱功劲	huo.men.lv
+U	1 1 5
+#U	剱功劲	huo.men.lv	word
+U	1 1 5
+#U	剱功劲	men.lv
+U	-
+#U	券剆勛勉	he.huo.chun.hao
+U	2 4 5 5
+#U	券剆勛勉	he.huo.chun.hao	word
+U	2 4 5 5
+#U	券剆勛勉	huo.chun.hao
+U	-
+#U	勞劆刟剫	heng.a.he.ri
+U	5 3 2 5
+#U	勞劆刟剫	heng.a.he.ri	word
+U	5 3 2 5
+#U	勞劆刟剫	a.he.ri
+U	-
+#U	勚励刪	er.m.hang
+U	2 0 3
+#U	勚励刪	er.m.hang	word
+U	2 0 3
+#U	勚励刪	m.hang
+U	-
+#U	劓功劝刖	e.er.ai.nv
+U	1 5 3 1
+#U	劓功劝刖	e.er.ai.nv	word
+U	1 5 3 1
+#U	劓功劝刖	er.ai.nv
+U	-
+#U	勗劬到	e.hao.shi
+U	5 2 5
+#U	勗劬到	e.hao.shi	word
+U	5 2 5
+#U	勗劬到	hao.shi
+U	-
+#U	劸勋劣勦	zhuang.le.hang.hao
+U	3 5 1 5
+#U	劸勋劣勦	zhuang.le.hang.hao	word
+U	3 5 1 5
+#U	劸勋劣勦	le.hang.hao
+U	-
+#U	勓剃劙刌	o.heng.ri.shi
+U	1 4 4 5
+#U	勓剃劙刌	o.heng.ri.shi	word
+U	1 4 4 5
+#U	勓剃劙刌	heng.ri.shi
+U	-
+#U	劔初剧到	e.hang.zhuang.e
+U	2 5 2 5
+#U	劔初剧到	e.hang.zhuang.e	word
+U	2 5 2 5
+#U	劔初剧到	hang.zhuang.e
+U	-
+#U	勗勚刁	e.huo.a
+U	5 0 4
+#U	勗勚刁	e.huo.a	word
+U	5 0 4
+#U	勗勚刁	huo.a
+U	-
+#U	勥加則刡	huo.huo.jiong.de
+U	1 0 0 3
+#U	勥加則刡	huo.huo.jiong.de	word
+U	1 0 0 3
+#U	勥加則刡	huo.jiong.de
+U	-
+#U	劤剗勀	le.lve.hao
+U	1 1 4
+#U	劤剗勀	le.lve.hao	word
+U	1 1 4
+#U	劤剗勀	lve.hao
+U	-
+#U	勓勣創刲	o.lv.hu.hu
+U	1 5 5 5
+#U	勓勣創刲	o.lv.hu.hu	word
+U	1 5 5 5
+#U	勓勣創刲	lv.hu.hu
+U	-
+#U	刢勯剫	xing.le.ri
+U	2 5 5
+#U	刢勯剫	xing.le.ri	word
+U	2 5 5
+#U	刢勯剫	le.ri
+U	-
+#U	割剾	ou.ri
+U	0 5
+#U	割剾	ou.ri	word
+U	0 5
+#U	割剾	ri
+U	-
+#U	刄刃劯	ri.er.huo
+U	5 5 1
+#U	刄刃劯	ri.er.huo	word
+U	5 5 1
+#U	刄刃劯	er.huo
+U	-
+#U	募勞勔劀	heng.heng.he.lv
+U	4 5 3 2
+#U	募勞勔劀	heng.heng.he.lv	word
+U	4 5 3 2
+#U	募勞勔劀	heng.he.lv
+U	-
+#U	剫刯	ri.ai
+U	5 2
+#U	剫刯	ri.ai	word
+U	5 2
+#U	剫刯	ai
+U	-
+#U	勖制	de.huo
+U	5 1
+#U	勖制	de.huo	word
+U	5 1
+#U	勖制	huo
+U	-
+#U	刱勜剏	ng.xing.men
+U	3 1 4
+#U	刱勜剏	ng.xing.men	word
+U	3 1 4
+#U	刱勜剏	xing.men
+U	-
+#U	剖制利	e.huo.n
+U	4 1 1
+#U	剖制利	e.huo.n	word
+U	4 1 1
+#U	剖制利	huo.n
+U	-
+#U	勦刓	hao.ai
+U	5 1
+#U	勦刓	hao.ai	word
+U	5 1
+#U	勦刓	ai
+U	-
+#U	剐劽動	yi.m.nv
+U	3 3 4
+#U	剐劽動	yi.m.nv	word
+U	3 3 4
+#U	剐劽動	m.nv
+U	-
+#U	募削	heng.de
+U	4 4
+#U	募削	heng.de	word
+U	4 4
+#U	募削	de
+U	-
+#U	剝勭	a.heng
+U	5 4
+#U	剝勭	a.heng	word
+U	5 4
+#U	剝勭	heng
+U	-
+#U	刎劫劰劲	men.xing.m.lv
+U	0 1 0 5
+#U	刎劫劰劲	men.xing.m.lv	word
+U	0 1 0 5
+#U	刎劫劰劲	xing.m.lv
+U	-
+#U	剦剶	le.hu
+U	1 2
+#U	剦剶	le.hu	word
+U	1 2
+#U	剦剶	hu
+U	-
+#U	務刈	lv.de
+U	3 4
+#U	務刈	lv.de	word
+U	3 4
+#U	務刈	de
+U	-
+#U	劙剜刷	ri.hao.yi
+U	4 3 4
+#U	劙剜刷	ri.hao.yi	word
+U	4 3 4
+#U	劙剜刷	hao.yi
+U	-
+#U	勈剿刻勩	shi.di.lv.le
+U	1 4 5 3
+#U	勈剿刻勩	shi.di.lv.le	word
+U	1 4 5 3
+#U	勈剿刻勩	di.lv.le
+U	-
+#U	剟务劭列	de.de.de.shi
+U	4 3 5 2
+#U	剟务劭列	de.de.de.shi	word
+U	4 3 5 2
+#U	剟务劭列	de.de.shi
+U	-
+#U	劚劤剢勆	ai.e.zi.liao
+U	0 0 4 2
+#U	劚劤剢勆	ai.e.zi.liao	word
+U	0 0 4 2
+#U	劚劤剢勆	e.zi.liao
+U	-
+#U	勝刎劃剡	nv.men.nv.he
+U	1 0 5 3
+#U	勝刎劃剡	nv.men.nv.he	word
+U	1 0 5 3
+#U	勝刎劃剡	men.nv.he
+U	-
+#U	勪剦	heng.m
+U	5 2
+#U	勪剦	heng.m	word
+U	5 2
+#U	勪剦	m
+U	-
+#U	删励劙	zhuang.hang.er
+U	2 4 4
+#U	删励劙	zhuang.hang.er	word
+U	2 4 4
+#U	删励劙	hang.er
+U	-
+#U	剗勗	chun.r
+U	2 5
+#U	剗勗	chun.r	word
+U	2 5
+#U	剗勗	r
+U	-
+#U	剬勞剹劒	nv.heng.yi.he
+U	2 5 1 5
+#U	剬勞剹劒	nv.heng.yi.he	word
+U	2 5 1 5
+#U	剬勞剹劒	heng.yi.he
+U	-
+#U	刻剑劙刵	lv.o.ai.he
+U	5 4 4 2
+#U	刻剑劙刵	lv.o.ai.he	word
+U	5 4 4 2
+#U	刻剑劙刵	o.ai.he
+U	-
+#U	勁刽劣剒	yi.n.o.men
+U	4 2 5 3
+#U	勁刽劣剒	yi.n.o.men	word
+U	4 2 5 3
+#U	勁刽劣剒	n.o.men
+U	-
+#U	剼刈	de.lv
+U	5 3
+#U	剼刈	de.lv	word
+U	5 3
+#U	剼刈	lv
+U	-
+#U	刲剕勬勜	hu.chun.ai.xing
+U	5 3 3 1
+#U	刲剕勬勜	hu.chun.ai.xing	word
+U	5 3 3 1
+#U	刲剕勬勜	chun.ai.xing
+U	-
+#U	刘劾	zi.n
+U	3 5
+#U	刘劾	zi.n	word
+U	3 5
+#U	刘劾	n
+U	-
+#U	努刂剸	hang.xing.he
+U	0 3 3
+#U	努刂剸	hang.xing.he	word
+U	0 3 3
+#U	努刂剸	xing.he
+U	-
+#U	劦勅勔剀	nv.hao.zi.huo
+U	5 4 3 2
+#U	劦勅勔剀	nv.hao.zi.huo	word
+U	5 4 3 2
+#U	劦勅勔剀	hao.zi.huo
+U	-
+#U	勔剕	he.chun
+U	3 3
+#U	勔剕	he.chun	word
+U	3 3
+#U	勔剕	chun
+U	-
+#U	剚剋	heng.heng
+U	1 2
+#U	剚剋	heng.heng	word
+U	1 2
+#U	剚剋	heng
+U	-
+#U	剧刅劁勊	zhuang.lv.hu.xing
+U	2 1 2 5
+#U	剧刅劁勊	zhuang.lv.hu.xing	word
+U	2 1 2 5
+#U	剧刅劁勊	lv.hu.xing
+U	-
+#U	劈剃刂劃	liao.e.xing.nv
+U	2 2 3 5
+#U	劈剃刂劃	liao.e.xing.nv	word
+U	2 2 3 5
+#U	劈剃刂劃	e.xing.nv
+U	-
+#U	剰勡劕剙	di.lve.r.hu
+U	5 1 3 3
+#U	剰勡劕剙	di.lve.r.hu	word
+U	5 1 3 3
+#U	剰勡劕剙	lve.r.hu
+U	-
+#U	劌剂勧	xing.ri.liao
+U	1 5 1
+#U	劌剂勧	xing.ri.liao	word
+U	1 5 1
+#U	劌剂勧	ri.liao
+U	-
+#U	列刖刞劈	chun.shi.de.liao
+U	4 1 3 2
+#U	列刖刞劈	chun.shi.de.liao	word
+U	4 1 3 2
+#U	列刖刞劈	shi.de.liao
+U	-
+#U	劁劾	heng.liao
+U	4 5
+#U	劁劾	heng.liao	word
+U	4 5
+#U	劁劾	liao
+U	-
+#U	勅劔	hao.de
+U	4 0
+#U	勅劔	hao.de	word
+U	4 0
+#U	勅劔	de
+U	-
+#U	刹刁	yi.zi
+U	2 1
+#U	刹刁	yi.zi	word
+U	2 1
+#U	刹刁	zi
+U	-
+#U	勠劭	yi.r
+U	3 3
+#U	勠劭	yi.r	word
+U	3 3
+#U	勠劭	r
+U	-
+#U	刑劦列刲	men.huo.shi.ng
+U	1 3 2 3
+#U	刑劦列刲	men.huo.shi.ng	word
+U	1 3 2 3
+#U	刑劦列刲	huo.shi.ng
+U	-
+#U	劥劑刐剨	hang.xing.zi.ng
+U	2 4 4 2
+#U	劥劑刐剨	hang.xing.zi.ng	word
+U	2 4 4 2
+#U	劥劑刐剨	xing.zi.ng
+U	-
+#U	劌劼劲删	shi.heng.lv.zhuang
+U	0 1 5 2
+#U	劌劼劲删	shi.heng.lv.zhuang	word
+U	0 1 5 2
+#U	劌劼劲删	heng.lv.zhuang
+U	-
+#U	剹分劎刴	yi.hang.jiong.chun
+U	1 0 1 1
+#U	剹分劎刴	yi.hang.jiong.chun	word
+U	1 0 1 1
+#U	剹分劎刴	hang.jiong.chun
+U	-
+#U	勅劢剌	hao.ai.jiong
+U	4 5 5
+#U	勅劢剌	hao.ai.jiong	word
+U	4 5 5
+#U	勅劢剌	ai.jiong
+U	-
+#U	勅勏刟募	hao.r.he.heng
+U	4 2 2 4
+#U	勅勏刟募	hao.r.he.heng	word
+U	4 2 2 4
+#U	勅勏刟募	r.he.heng
+U	-
+#U	剺剕助	lv.chun.zhuang
+U	2 3 2
+#U	剺剕助	lv.chun.zhuang	word
+U	2 3 2
+#U	剺剕助	chun.zhuang
+U	-
+#U	刮劬刟削	de.ou.a.lve
+U	3 5 5 3
+#U	刮劬刟削	de.ou.a.lve	word
+U	3 5 5 3
+#U	刮劬刟削	ou.a.lve
+U	-
+#U	勅剞劖	hao.ou.yi
+U	4 1 5
+#U	勅剞劖	hao.ou.yi	word
+U	4 1 5
+#U	勅剞劖	ou.yi
+U	-
+#U	劫割	hu.ou
+U	1 0
+#U	劫割	hu.ou	word
+U	1 0
+#U	劫割	ou
+U	-
+#U	判勒	ri.e
+U	2 1
+#U	判勒	ri.e	word
+U	2 1
+#U	判勒	e
+U	-
+#U	劎劣則	jiong.o.jiong
+U	1 5 0
+#U	劎劣則	jiong.o.jiong	word
+U	1 5 0
+#U	劎劣則	o.jiong
+U	-
+#U	刺剸勞剽	xing.he.heng.er
+U	4 3 5 5
+#U	刺剸勞剽	xing.he.heng.er	word
+U	4 3 5 2
+#U	刺剸勞剽	he.heng.er
+U	-
+#U	剈劌别劖	wang.xing.n.yi
+U	3 1 5 5
+#U	剈劌别劖	wang.xing.n.yi	word
+U	3 1 5 5
+#U	剈劌别劖	xing.n.yi
+U	-
+#U	刹剗刴	yi.chun.chun
+U	2 2 1
+#U	刹剗刴	yi.chun.chun	word
+U	2 2 1
+#U	刹剗刴	chun.chun
+U	-
+#U	劘刍	ri.m
+U	1 3
+#U	劘刍	ri.m	word
+U	1 3
+#U	劘刍	m
+U	-
+#U	劦剻劈	huo.o.liao
+U	3 5 2
+#U	劦剻劈	huo.o.liao	word
+U	3 5 2
+#U	劦剻劈	o.liao
+U	-
+#U	剁割	xing.he
+U	1 2
+#U	剁割	xing.he	word
+U	1 2
+#U	剁割	he
+U	-
+#U	剦划勛劲	le.le.chun.lv
+U	1 1 5 5
+#U	剦划勛劲	le.le.chun.lv	word
+U	1 1 5 5
+#U	剦划勛劲	le.chun.lv
+U	-
+#U	剉劈	o.liao
+U	5 2
+#U	剉劈	o.liao	word
+U	5 2
+#U	剉劈	liao
+U	-
+#U	刱剨剢	ng.hu.ou
+U	3 1 2
+#U	刱剨剢	ng.hu.ou	word
+U	3 2 2
+#U	刱剨剢	hu.ou
+U	-
+#U	剟券刱	n.he.huo
+U	1 2 1
+#U	剟券刱	n.he.huo	word
+U	1 2 1
+#U	剟券刱	he.huo
+U	-
+#U	勔刦剠励	lve.shi.hang.hang
+U	5 1 2 4
+#U	勔刦剠励	lve.shi.hang.hang	word
+U	5 1 2 4
+#U	勔刦剠励	shi.hang.hang
+U	-
+#U	刿剧剫効	hao.zhuang.ri.di
+U	4 2 5 2
+#U	刿剧剫効	hao.zhuang.ri.di	word
+U	4 2 5 2
+#U	刿剧剫効	zhuang.ri.di
+U	-
+#U	剡前	er.huo
+U	1 5
+#U	剡前	er.huo	word
+U	1 5
+#U	剡前	huo
+U	-
+#U	剻劁刞	hang.hu.de
+U	2 2 3
+#U	剻劁刞	hang.hu.de	word
+U	2 2 3
+#U	剻劁刞	hu.de
+U	-
+#U	剱劢劮	huo.ai.liao
+U	1 5 2
+#U	剱劢劮	huo.ai.liao	word
+U	1 5 2
+#U	剱劢劮	ai.liao
+U	-
+#U	劍勒刋	ai.e.xing
+U	5 1 4
+#U	劍勒刋	ai.e.xing	word
+U	5 1 4
+#U	劍勒刋	e.xing
+U	-
+#U	剄勚	hu.heng
+U	4 3
+#U	剄勚	hu.heng	word
+U	4 3
+#U	剄勚	heng
+U	-
+#U	別刦	le.shi
+U	3 1
+#U	別刦	le.shi	word
+U	3 1
+#U	別刦	shi
+U	-
+#U	别劉劰勤	r.n.di.nv
+U	5 1 2 3
+#U	别劉劰勤	r.n.di.nv	word
+U	5 1 2 3
+#U	别劉劰勤	n.di.nv
+U	-
+#U	剣剫刅	a.ri.lve
+U	4 5 2
+#U	剣剫刅	a.ri.lve	word
+U	4 5 2
+#U	剣剫刅	ri.lve
+U	-
+#U	劒剫剖	he.ri.e
+U	5 5 4
+#U	劒剫剖	he.ri.e	word
+U	5 5 4
+#U	劒剫剖	ri.e
+U	-
+#U	剱剁	huo.jiong
+U	1 4
+#U	剱剁	huo.jiong	word
+U	1 4
+#U	剱剁	jiong
+U	-
+#U	剁剆刿	xing.chun.hao
+U	1 0 4
+#U	剁剆刿	xing.chun.hao	word
+U	1 0 4
+#U	剁剆刿	chun.hao
+U	-
+#U	劥勨剂	n.he.jiong
+U	3 1 4
+#U	劥勨剂	n.he.jiong	word
+U	3 1 4
+#U	劥勨剂	he.jiong
+U	-
+#U	勋刧	ai.hao
+U	0 1
+#U	勋刧	ai.hao	word
+U	0 1
+#U	勋刧	hao
+U	-
+#U	刘剖刟	zi.e.he
+U	3 4 2
+#U	刘剖刟	zi.e.he	word
+U	3 4 2
+#U	刘剖刟	e.he
+U	-
+#U	刼划剜劫	nv.nv.hao.zi
+U	3 5 3 3
+#U	刼划剜劫	nv.nv.hao.zi	word
+U	3 5 3 3
+#U	刼划剜劫	nv.hao.zi
+U	-
+#U	劺剡	de.er
+U	5 1
+#U	劺剡	de.er	word
+U	5 1
+#U	劺剡	er
+U	-
+#U	刳劝勅	huo.ai.hao
+U	5 3 4
+#U	刳劝勅	huo.ai.hao	word
+U	5 3 4
+#U	刳劝勅	ai.hao
+U	-
+#U	勥剳勗	wang.e.e
+U	4 3 5
+#U	勥剳勗	wang.e.e	word
+U	4 3 5
+#U	勥剳勗	e.e
+U	-
+#U	剤刚	a.ou
+U	4 3
+#U	剤刚	a.ou	word
+U	4 3
+#U	剤刚	ou
+U	-
+#U	劚刯	yi.hao
+U	3 2
+#U	劚刯	yi.hao	word
+U	3 2
+#U	劚刯	hao
+U	-
+#U	前剈	huo.wang
+U	5 3
+#U	前剈	huo.wang	word
+U	5 3
+#U	前剈	wang
+U	-
+#U	刕劤剄	yi.m.ai
+U	2 0 0
+#U	刕劤剄	yi.m.ai	word
+U	2 0 0
+#U	刕劤剄	m.ai
+U	-
+#U	勗刻	liao.lv
+U	4 5
+#U	勗刻	liao.lv	word
+U	4 5
+#U	勗刻	lv
+U	-
+#U	剳动劯	ri.lv.huo
+U	5 5 1
+#U	剳动劯	ri.lv.huo	word
+U	5 5 1
+#U	剳动劯	lv.huo
+U	-
+#U	功劶劘刂	men.hao.ng.xing
+U	1 5 4 3
+#U	功劶劘刂	men.hao.ng.xing	word
+U	1 5 4 4
+#U	功劶劘刂	hao.ng.xing
+U	-
+#U	刡勢	de.ou
+U	3 3
+#U	刡勢	de.ou	word
+U	3 3
+#U	刡勢	ou
+U	-
+#U	劻剥	xing.huo
+U	2 4
+#U	劻剥	xing.huo	word
+U	2 4
+#U	劻剥	huo
+U	-
+#U	剳刿刬刐	le.hao.hang.zi
+U	5 4 3 4
+#U	剳刿刬刐	le.hao.hang.zi	word
+U	5 4 3 4
+#U	剳刿刬刐	hao.hang.zi
+U	-
+#U	剒勦	hao.hao
+U	0 5
+#U	剒勦	hao.hao	word
+U	0 5
+#U	剒勦	hao
+U	-
+#U	剉勩劷	zi.le.chun
+U	3 3 0
+#U	剉勩劷	zi.le.chun	word
+U	3 3 0
+#U	剉勩劷	le.chun
+U	-
+#U	势剋剶刌	lve.heng.m.o
+U	5 2 2 4
+#U	势剋剶刌	lve.heng.m.o	word
+U	5 2 2 4
+#U	势剋剶刌	heng.m.o
+U	-
+#U	刢勋刮劵	xing.le.o.hu
+U	2 5 5 2
+#U	刢勋刮劵	xing.le.o.hu	word
+U	2 5 5 2
+#U	刢勋刮劵	le.o.hu
+U	-
+#U	制勍募剭	huo.nv.heng.xing
+U	1 4 4 5
+#U	制勍募剭	huo.nv.heng.xing	word
+U	1 4 4 5
+#U	制勍募剭	nv.heng.xing
+U	-
+#U	劚刎勮剼	ri.m.o.he
+U	2 0 4 5
+#U	劚刎勮剼	ri.m.o.he	word
+U	2 0 4 5
+#U	劚刎勮剼	m.o.he
+U	-
+#U	剔勪	ri.e
+U	3 3
+#U	剔勪	ri.e	word
+U	3 3
+#U	剔勪	e
+U	-
+#U	刢刔	xing.lv
+U	2 2
+#U	刢刔	xing.lv	word
+U	2 2
+#U	刢刔	lv
+U	-
+#U	劝勓刘	ai.nv.m
+U	3 4 0
+#U	劝勓刘	ai.nv.m	word
+U	3 4 0
+#U	劝勓刘	nv.m
+U	-
+#U	剶办劾剉	ou.hang.n.zi
+U	1 3 5 3
+#U	剶办劾剉	ou.hang.n.zi	word
+U	1 3 5 3
+#U	剶办劾剉	hang.n.zi
+U	-
+#U	勡劌劤刾	lve.xing.huo.zi
+U	1 1 3 3
+#U	勡劌劤刾	lve.xing.huo.zi	word
+U	1 1 3 3
+#U	勡劌劤刾	xing.huo.zi
+U	-
+#U	划労劺劗	le.di.de.xing
+U	1 4 5 4
+#U	划労劺劗	le.di.de.xing	word
+U	1 4 5 4
+#U	划労劺劗	di.de.xing
+U	-
+#U	勗劈剶	liao.liao.hu
+U	4 2 2
+#U	勗劈剶	liao.liao.hu	word
+U	4 2 2
+#U	勗劈剶	liao.hu
+U	-
+#U	勐勇勠劕	huo.jiong.yi.m
+U	1 1 3 1
+#U	勐勇勠劕	huo.jiong.yi.m	word
+U	1 1 3 1
+#U	勐勇勠劕	jiong.yi.m
+U	-
+#U	刐初勑剒	lv.men.de.n
+U	4 2 1 3
+#U	刐初勑剒	lv.men.de.n	word
+U	4 2 1 3
+#U	刐初勑剒	men.de.n
+U	-
+#U	削勎劑刐	lve.a.xing.xing
+U	3 4 4 4
+#U	削勎劑刐	lve.a.xing.xing	word
+U	3 4 4 4
+#U	削勎劑刐	a.xing.xing
+U	-
+#U	剸劊	shi.men
+U	1 2
+#U	剸劊	shi.men	word
+U	1 2
+#U	剸劊	men
+U	-
+#U	劶则劤劰	hao.de.le.hang
+U	5 0 1 3
+#U	劶则劤劰	hao.de.le.hang	word
+U	5 0 1 3
+#U	劶则劤劰	de.le.hang
+U	-
+#U	努労勏剨	a.di.r.zi
+U	3 4 2 1
+#U	努労勏剨	a.di.r.zi	word
+U	3 4 2 1
+#U	努労勏剨	di.r.zi
+U	-
+#U	刣制	zi.hu
+U	3 1
+#U	刣制	zi.hu	word
+U	3 1
+#U	刣制	hu
+U	-
+#U	剧刱勡	r.huo.lve
+U	5 1 1
+#U	剧刱勡	r.huo.lve	word
+U	5 1 1
+#U	剧刱勡	huo.lve
+U	-
+#U	劍刱	ri.ng
+U	2 3
+#U	劍刱	ri.ng	word
+U	2 3
+#U	劍刱	ng
+U	-
+#U	勍勐初勠	nv.er.hang.yi
+U	4 1 5 3
+#U	勍勐初勠	nv.er.hang.yi	word
+U	4 1 5 3
+#U	勍勐初勠	er.hang.yi
+U	-
+#U	剈务剗剪	heng.de.chun.r
+U	2 3 2 5
+#U	剈务剗剪	heng.de.chun.r	word
+U	2 3 2 5
+#U	剈务剗剪	de.chun.r
+U	-
+#U	刳刾刱劾	huo.liao.ng.liao
+U	5 2 3 5
+#U	刳刾刱劾	huo.liao.ng.liao	word
+U	5 2 3 5
+#U	刳刾刱劾	liao.ng.liao
+U	-
+#U	劓劻判	zi.xing.di
+U	4 2 3
+#U	劓劻判	zi.xing.di	word
+U	4 2 3
+#U	劓劻判	xing.di
+U	-
+#U	刱剞初助	huo.ou.heng.zhuang
+U	1 1 0 2
+#U	刱剞初助	huo.ou.heng.zhuang	word
+U	1 1 0 2
+#U	刱剞初助	ou.heng.zhuang
+U	-
+#U	割劌勏	zi.chun.zi
+U	3 1 5
+#U	割劌勏	zi.chun.zi	word
+U	3 1 5
+#U	割劌勏	chun.zi
+U	-
+#U	剗刂	ai.wang
+U	4 5
+#U	剗刂	ai.wang	word
+U	4 5
+#U	剗刂	wang
+U	-
+#U	剈勜刪	heng.n.ai
+U	2 0 5
+#U	剈勜刪	heng.n.ai	word
+U	2 0 5
+#U	剈勜刪	n.ai
+U	-
+#U	剑刴判	o.chun.hu
+U	4 1 4
+#U	剑刴判	o.chun.hu	word
+U	4 1 4
+#U	剑刴判	chun.hu
+U	-
+#U	刉劕剀	heng.r.le
+U	3 3 1
+#U	刉劕剀	heng.r.le	word
+U	3 3 1
+#U	刉劕剀	r.le
+U	-
+#U	劅刔劮刏	wang.lv.n.e
+U	2 2 1 3
+#U	劅刔劮刏	wang.lv.n.e	word
+U	2 2 1 3
+#U	劅刔劮刏	lv.n.e
+U	-
+#U	刢劷刄券	xing.huo.ri.he
+U	2 4 5 2
+#U	刢劷刄券	xing.huo.ri.he	word
+U	2 4 5 2
+#U	刢劷刄券	huo.ri.he
+U	-
+#U	勌剙	a.ai
+U	3 3
+#U	勌剙	a.ai	word
+U	3 3
+#U	勌剙	ai
+U	-
+#U	劒刳刊劭	he.huo.r.r
+U	5 5 1 3
+#U	劒刳刊劭	he.huo.r.r	word
+U	5 5 1 3
+#U	劒刳刊劭	huo.r.r
+U	-
+#U	劚刍	ri.m
+U	2 3
+#U	劚刍	ri.m	word
+U	2 3
+#U	劚刍	m
+U	-
+#U	劭勞勡剒	r.lv.lve.men
+U	3 5 1 3
+#U	劭勞勡剒	r.lv.lve.men	word
+U	3 5 1 3
+#U	劭勞勡剒	lv.lve.men
+U	-
+#U	勞労募	lv.hu.heng
+U	5 4 4
+#U	勞労募	lv.hu.heng	word
+U	5 4 4
+#U	勞労募	hu.heng
+U	-
+#U	勫劾劧	lv.n.xing
+U	2 5 4
+#U	勫劾劧	lv.n.xing	word
+U	2 5 4
+#U	勫劾劧	n.xing
+U	-
+#U	務剽剁	lv.liao.chun
+U	3 4 3
+#U	務剽剁	lv.liao.chun	word
+U	3 4 3
+#U	務剽剁	liao.chun
+U	-
+#U	前利劐劘	huo.men.he.shi
+U	5 4 3 0
+#U	前利劐劘	huo.men.he.shi	word
+U	5 4 3 0
+#U	前利劐劘	men.he.shi
+U	-
+#U	刺功勍劸	xing.men.nv.ri
+U	4 1 4 1
+#U	刺功勍劸	xing.men.nv.ri	word
+U	4 1 4 1
+#U	刺功勍劸	men.nv.ri
+U	-
+#U	利勬剰	n.heng.men
+U	1 4 3
+#U	利勬剰	n.heng.men	word
+U	1 4 3
+#U	利勬剰	heng.men
+U	-
+#U	勐剗	er.chun
+U	1 2
+#U	勐剗	er.chun	word
+U	1 2
+#U	勐剗	chun
+U	-
+#U	勆剝	ri.a
+U	4 5
+#U	勆剝	ri.a	word
+U	4 5
+#U	勆剝	a
+U	-
+#U	刅動	lve.nv
+U	2 4
+#U	刅動	lve.nv	word
+U	2 4
+#U	刅動	nv
+U	-
+#U	劘剰	ri.men
+U	1 3
+#U	劘剰	ri.men	word
+U	1 3
+#U	劘剰	men
+U	-
+#U	劤刊券	huo.hu.ou
+U	3 1 1
+#U	劤刊券	huo.hu.ou	word
+U	3 1 1
+#U	劤刊券	hu.ou
+U	-
+#U	勁刉勠	lv.er.yi
+U	2 0 3
+#U	勁刉勠	lv.er.yi	word
+U	2 0 3
+#U	勁刉勠	er.yi
+U	-
+#U	剙劦剽劒	o.huo.er.he
+U	3 3 5 5
+#U	剙劦剽劒	o.huo.er.he	word
+U	3 3 2 5
+#U	剙劦剽劒	huo.er.he
+U	-
+#U	剟剕	hao.chun
+U	0 3
+#U	剟剕	hao.chun	word
+U	0 3
+#U	剟剕	chun
+U	-
+#U	募劥	heng.hang
+U	4 2
+#U	募劥	heng.hang	word
+U	4 2
+#U	募劥	hang
+U	-
+#U	刬判判勎	hang.ri.ou.hao
+U	3 2 0 5
+#U	刬判判勎	hang.ri.ou.hao	word
+U	3 2 0 5
+#U	刬判判勎	ri.ou.hao
+U	-
+#U	刄劥剖	ri.o.shi
+U	5 0 1
+#U	刄劥剖	ri.o.shi	word
+U	5 0 1
+#U	刄劥剖	o.shi
+U	-
+#U	劽劜	zi.e
+U	0 0
+#U	劽劜	zi.e	word
+U	0 0
+#U	劽劜	e
+U	-
+#U	刍创刊	m.he.hu
+U	3 3 1
+#U	刍创刊	m.he.hu	word
+U	3 3 1
+#U	刍创刊	he.hu
+U	-
+#U	别劌办刾	chun.xing.hang.zi
+U	2 1 3 3
+#U	别劌办刾	chun.xing.hang.zi	word
+U	2 1 3 3
+#U	别劌办刾	xing.hang.zi
+U	-
+#U	勢劆	he.a
+U	4 3
+#U	勢劆	he.a	word
+U	4 3
+#U	勢劆	a
+U	-
+#U	副劯刜	ou.huo.nv
+U	5 1 3
+#U	副劯刜	ou.huo.nv	word
+U	5 1 3
+#U	副劯刜	huo.nv
+U	-
+#U	刍劷	m.lv
+U	3 1
+#U	刍劷	m.lv	word
+U	3 1
+#U	刍劷	lv
+U	-
+#U	勀勫功剳	hao.jiong.men.e
+U	4 3 1 3
+#U	勀勫功剳	hao.jiong.men.e	word
+U	4 3 1 3
+#U	勀勫功剳	jiong.men.e
+U	-
+#U	制勀前	zi.hao.huo
+U	4 4 5
+#U	制勀前	zi.hao.huo	word
+U	4 4 5
+#U	制勀前	hao.huo
+U	-
+#U	劺劳	de.men
+U	5 2
+#U	劺劳	de.men	word
+U	5 2
+#U	劺劳	men
+U	-
+#U	刧刋	hao.xing
+U	1 4
+#U	刧刋	hao.xing	word
+U	1 4
+#U	刧刋	xing
+U	-
+#U	务刎勥勏	de.men.ri.ri
+U	3 0 3 2
+#U	务刎勥勏	de.men.ri.ri	word
+U	3 0 3 2
+#U	务刎勥勏	men.ri.ri
+U	-
+#U	刚劑剈	r.xing.wang
+U	2 4 3
+#U	刚劑剈	r.xing.wang	word
+U	2 4 3
+#U	刚劑剈	xing.wang
+U	-
+#U	别勛	n.chun
+U	5 5
+#U	别勛	n.chun	word
+U	5 5
+#U	别勛	chun
+U	-
+#U	劦势勧	huo.de.liao
+U	3 1 1
+#U	劦势勧	huo.de.liao	word
+U	3 1 1
+#U	劦势勧	de.liao
+U	-
+#U	劓刦励	e.de.hang
+U	1 4 4
+#U	劓刦励	e.de.hang	word
+U	1 4 4
+#U	劓刦励	de.hang
+U	-
+#U	初势刋	de.de.xing
+U	1 1 4
+#U	初势刋	de.de.xing	word
+U	1 1 4
+#U	初势刋	de.xing
+U	-
+#U	刱剶剘	huo.m.de
+U	1 2 5
+#U	刱剶剘	huo.m.de	word
+U	1 2 5
+#U	刱剶剘	m.de
+U	-
+#U	剙劒	hu.he
+U	3 5
+#U	剙劒	hu.he	word
+U	3 5
+#U	剙劒	he
+U	-
+#U	劝劥削	ai.n.huo
+U	3 3 3
+#U	劝劥削	ai.n.huo	word
+U	3 3 3
+#U	劝劥削	n.huo
+U	-
+#U	勎剿勛	hu.di.chun
+U	3 4 5
+#U	勎剿勛	hu.di.chun	word
+U	3 4 5
+#U	勎剿勛	di.chun
+U	-
+#U	劃剢劝	nv.de.ai
+U	5 3 3
+#U	劃剢劝	nv.de.ai	word
+U	5 3 3
+#U	劃剢劝	de.ai
+U	-
+#U	剹募刀	yi.heng.nv
+U	1 4 0
+#U	剹募刀	yi.heng.nv	word
+U	1 4 0
+#U	剹募刀	heng.nv
+U	-
+#U	到刳剸	e.huo.a
+U	5 5 2
+#U	到刳剸	e.huo.a	word
+U	5 5 2
+#U	到刳剸	huo.a
+U	-
+#U	剃到	ou.shi
+U	5 5
+#U	剃到	ou.shi	word
+U	5 5
+#U	剃到	shi
+U	-
+#U	刷劦劈勠	r.huo.liao.le
+U	5 3 2 3
+#U	刷劦劈勠	r.huo.liao.le	word
+U	5 3 2 3
+#U	刷劦劈勠	huo.liao.le
+U	-
+#U	刪刷	hang.r
+U	3 5
+#U	刪刷	hang.r	word
+U	3 5
+#U	刪刷	r
+U	-
+#U	创剕勥	he.chun.wang
+U	3 3 4
+#U	创剕勥	he.chun.wang	word
+U	3 3 4
+#U	创剕勥	chun.wang
+U	-
+#U	剑刁	o.zi
+U	4 1
+#U	剑刁	o.zi	word
+U	4 1
+#U	剑刁	zi
+U	-
+#U	剆刵劇剹	liao.e.lve.hao
+U	3 4 0 0
+#U	剆刵劇剹	liao.e.lve.hao	word
+U	3 4 0 0
+#U	剆刵劇剹	e.lve.hao
+U	-
+#U	剘刺	jiong.xing
+U	0 4
+#U	剘刺	jiong.xing	word
+U	0 4
+#U	剘刺	xing
+U	-
+#U	剛剽动勞	hao.liao.ou.heng
+U	5 4 3 5
+#U	剛剽动勞	hao.liao.ou.heng	word
+U	5 4 3 5
+#U	剛剽动勞	liao.ou.heng
+U	-
+#U	刖剭剻	nv.di.o
+U	1 0 5
+#U	刖剭剻	nv.di.o	word
+U	1 0 5
+#U	刖剭剻	di.o
+U	-
+#U	剃剘削劻	n.de.huo.xing
+U	5 5 3 2
+#U	剃剘削劻	n.de.huo.xing	word
+U	5 5 3 2
+#U	剃剘削劻	de.huo.xing
+U	-
+#U	刡剏劝劈	de.r.ai.liao
+U	3 5 3 2
+#U	刡剏劝劈	de.r.ai.liao	word
+U	3 5 3 2
+#U	刡剏劝劈	r.ai.liao
+U	-
+#U	剃刴勣刼	heng.chun.heng.nv
+U	4 1 1 3
+#U	剃刴勣刼	heng.chun.heng.nv	word
+U	4 1 1 3
+#U	剃刴勣刼	chun.heng.nv
+U	-
+#U	创励勪	he.hang.e
+U	3 4 3
+#U	创励勪	he.hang.e	word
+U	3 4 3
+#U	创励勪	hang.e
+U	-
+#U	刋劉刼刱	xing.n.nv.zhuang
+U	4 1 3 0
+#U	刋劉刼刱	xing.n.nv.zhuang	word
+U	4 1 3 0
+#U	刋劉刼刱	n.nv.zhuang
+U	-
+#U	剌刅劳劽	jiong.lv.men.r
+U	5 1 2 4
+#U	剌刅劳劽	jiong.lv.men.r	word
+U	5 1 2 4
+#U	剌刅劳劽	lv.men.r
+U	-
+#U	剸剓刟	he.o.a
+U	3 2 5
+#U	剸剓刟	he.o.a	word
+U	3 2 5
+#U	剸剓刟	o.a
+U	-
+#U	劁勛効剪	huo.chun.huo.men
+U	1 5 3 4
+#U	劁勛効剪	huo.chun.huo.men	word
+U	1 5 3 4
+#U	劁勛効剪	chun.huo.men
+U	-
+#U	勩剶列勂	le.m.jiong.zi
+U	3 2 1 2
+#U	勩剶列勂	le.m.jiong.zi	word
+U	3 2 1 2
+#U	勩剶列勂	m.jiong.zi
+U	-
+#U	勡副勑剈	zi.ou.di.heng
+U	0 5 4 2
+#U	勡副勑剈	zi.ou.di.heng	word
+U	0 5 4 2
+#U	勡副勑剈	ou.di.heng
+U	-
+#U	剝剖努	m.shi.hang
+U	1 1 0
+#U	剝剖努	m.shi.hang	word
+U	1 1 0
+#U	剝剖努	shi.hang
+U	-
+#U	势剨募	de.ng.heng
+U	1 2 4
+#U	势剨募	de.ng.heng	word
+U	1 2 4
+#U	势剨募	ng.heng
+U	-
+#U	剋剒	heng.n
+U	2 3
+#U	剋剒	heng.n	word
+U	2 3
+#U	剋剒	n
+U	-
+#U	剉剉	o.o
+U	5 5
+#U	剉剉	o.o	word
+U	5 5
+#U	剉剉	o
+U	-
+#U	剅劰	r.xing
+U	2 0
+#U	剅劰	r.xing	word
+U	2 0
+#U	剅劰	xing
+U	-
+#U	刐劖	xing.yi
+U	4 5
+#U	刐劖	xing.yi	word
+U	4 5
+#U	刐劖	yi
+U	-
+#U	刯勝剥劼	m.nv.liao.hao
+U	3 1 3 5
+#U	刯勝剥劼	m.nv.liao.hao	word
+U	3 1 3 5
+#U	刯勝剥劼	nv.liao.hao
+U	-
+#U	剦剴剈刂	m.xing.yi.xing
+U	2 1 2 3
+#U	剦剴剈刂	m.xing.yi.xing	word
+U	2 1 2 3
+#U	剦剴剈刂	xing.yi.xing
+U	-
+#U	剑勪剘	o.e.de
+U	4 3 5
+#U	剑勪剘	o.e.de	word
+U	4 3 5
+#U	剑勪剘	e.de
+U	-
+#U	剸刕	he.e
+U	3 2
+#U	剸刕	he.e	word
+U	3 2
+#U	剸刕	e
+U	-
+#U	刧勚剡勏	he.heng.er.huo
+U	3 3 1 5
+#U	刧勚剡勏	he.heng.er.huo	word
+U	3 3 1 5
+#U	刧勚剡勏	heng.er.huo
+U	-
+#U	劔剸劺劵	e.he.de.a
+U	2 3 5 4
+#U	劔剸劺劵	e.he.de.a	word
+U	2 3 5 4
+#U	劔剸劺劵	he.de.a
+U	-
+#U	動務	nv.lv
+U	4 3
+#U	動務	nv.lv	word
+U	4 3
+#U	動務	lv
+U	-
+#U	劆剞	a.ou
+U	3 1
+#U	劆剞	a.ou	word
+U	3 1
+#U	劆剞	ou
+U	-
+#U	剻剿劝	o.de.ai
+U	5 1 3
+#U	剻剿劝	o.de.ai	word
+U	5 1 3
+#U	剻剿劝	de.ai
+U	-
+#U	割劓勀	he.e.liao
+U	2 1 0
+#U	割劓勀	he.e.liao	word
+U	2 1 0
+#U	割劓勀	e.liao
+U	-
+#U	勦勜刟	hao.xing.he
+U	5 1 2
+#U	勦勜刟	hao.xing.he	word
+U	5 1 2
+#U	勦勜刟	xing.he
+U	-
+#U	剤剋勗	ng.heng.lv
+U	5 2 3
+#U	剤剋勗	ng.heng.lv	word
+U	5 2 3
+#U	剤剋勗	heng.lv
+U	-
+#U	剋勨別勧	heng.r.ai.liao
+U	2 4 1 1
+#U	剋勨別勧	heng.r.ai.liao	word
+U	2 4 1 1
+#U	剋勨別勧	r.ai.liao
+U	-
+#U	勡则	lve.he
+U	1 2
+#U	勡则	lve.he	word
+U	1 2
+#U	勡则	he
+U	-
+#U	剠劑刕	ng.xing.e
+U	1 4 2
+#U	剠劑刕	ng.xing.e	word
+U	1 4 2
+#U	剠劑刕	xing.e
+U	-
+#U	办刼剷刼	hang.di.huo.nv
+U	3 2 4 3
+#U	办刼剷刼	hang.di.huo.nv	word
+U	3 2 4 3
+#U	办刼剷刼	di.huo.nv
+U	-
+#U	刼刻	di.lv
+U	2 5
+#U	刼刻	di.lv	word
+U	2 5
+#U	刼刻	lv
+U	-
+#U	剤劣	ai.o
+U	4 5
+#U	剤劣	ai.o	word
+U	4 5
+#U	剤劣	o
+U	-
+#U	勬刑刘剳	ai.m.zi.e
+U	3 2 3 3
+#U	勬刑刘剳	ai.m.zi.e	word
+U	3 2 3 3
+#U	勬刑刘剳	m.zi.e
+U	-
+#U	勣刔勣	hao.a.hao
+U	5 0 5
+#U	勣刔勣	hao.a.hao	word
+U	5 0 5
+#U	勣刔勣	a.hao
+U	-
+#U	刌劁刪刅	hao.heng.a.lv
+U	2 4 5 1
+#U	刌劁刪刅	hao.heng.a.lv	word
+U	2 4 5 1
+#U	刌劁刪刅	heng.a.lv
+U	-
+#U	剒刟劫剈	men.he.zi.ng
+U	3 2 3 3
+#U	剒刟劫剈	men.he.zi.ng	word
+U	3 2 3 3
+#U	剒刟劫剈	he.zi.ng
+U	-
+#U	刋剗剈剤	xing.chun.yi.nv
+U	4 2 2 5
+#U	刋剗剈剤	xing.chun.yi.nv	word
+U	4 2 2 5
+#U	刋剗剈剤	chun.yi.nv
+U	-
+#U	刨劼	zhuang.hao
+U	1 5
+#U	刨劼	zhuang.hao	word
+U	1 5
+#U	刨劼	hao
+U	-
+#U	别勬勫劌	di.ai.lv.xing
+U	4 3 2 1
+#U	别勬勫劌	di.ai.lv.xing	word
+U	4 3 2 1
+#U	别勬勫劌	ai.lv.xing
+U	-
+#U	刦劾剢	de.ou.ou
+U	4 5 2
+#U	刦劾剢	de.ou.ou	word
+U	4 5 2
+#U	刦劾剢	ou.ou
+U	-
+#U	刞剙劸	de.o.ri
+U	3 3 1
+#U	刞剙劸	de.o.ri	word
+U	3 3 1
+#U	刞剙劸	o.ri
+U	-
+#U	刨刅劗	zhuang.lve.xing
+U	1 2 4
+#U	刨刅劗	zhuang.lve.xing	word
+U	1 2 4
+#U	刨刅劗	lve.xing
+U	-
+#U	刬势	hang.huo
+U	3 0
+#U	刬势	hang.huo	word
+U	3 0
+#U	刬势	huo
+U	-
+#U	劼利	hao.zhuang
+U	5 4
+#U	劼利	hao.zhuang	word
+U	5 4
+#U	劼利	zhuang
+U	-
+#U	刓刳剋勀	jiong.huo.heng.hao
+U	3 5 2 4
+#U	刓刳剋勀	jiong.huo.heng.hao	word
+U	3 5 2 4
+#U	刓刳剋勀	huo.heng.hao
+U	-
+#U	剛剁刔劏	hao.jiong.lv.xing
+U	5 4 2 4
+#U	剛剁刔劏	hao.jiong.lv.xing	word
+U	5 4 2 4
+#U	剛剁刔劏	jiong.lv.xing
+U	-
+#U	刷劥刯	r.n.hao
+U	5 3 2
+#U	刷劥刯	r.n.hao	word
+U	5 3 2
+#U	刷劥刯	n.hao
+U	-
+#U	劼劮剞勉	shi.n.ou.hao
+U	2 1 1 5
+#U	劼劮剞勉	shi.n.ou.hao	word
+U	2 1 1 5
+#U	劼劮剞勉	n.ou.hao
+U	-
+#U	剀判	men.ri
+U	4 2
+#U	剀判	men.ri	word
+U	4 2
+#U	剀判	ri
+U	-
+#U	剖划	shi.ng
+U	1 5
+#U	剖划	shi.ng	word
+U	1 5
+#U	剖划	ng
+U	-
+#U	勊勒劜刭	ri.heng.liao.heng
+U	2 3 0 3
+#U	勊勒劜刭	ri.heng.liao.heng	word
+U	2 3 0 3
+#U	勊勒劜刭	heng.liao.heng
+U	-
+#U	劭刘刋剽	r.zi.xing.er
+U	3 3 4 5
+#U	劭刘刋剽	r.zi.xing.er	word
+U	3 3 4 5
+#U	劭刘刋剽	zi.xing.er
+U	-
+#U	劔剟剶动	e.n.hu.ou
+U	2 1 2 3
+#U	劔剟剶动	e.n.hu.ou	word
+U	2 1 2 3
+#U	劔剟剶动	n.hu.ou
+U	-
+#U	剽勞勎	er.lv.hao
+U	5 5 5
+#U	剽勞勎	er.lv.hao	word
+U	5 5 5
+#U	剽勞勎	lv.hao
+U	-
+#U	劑刪	xing.r
+U	4 1
+#U	劑刪	xing.r	word
+U	4 1
+#U	劑刪	r
+U	-
+#U	勩剚剷劦	le.heng.huo.huo
+U	3 1 4 3
+#U	勩剚剷劦	le.heng.huo.huo	word
+U	3 1 4 3
+#U	勩剚剷劦	heng.huo.huo
+U	-
+#U	勔勗劶	he.r.hao
+U	3 5 5
+#U	勔勗劶	he.r.hao	word
+U	3 5 5
+#U	勔勗劶	r.hao
+U	-
+#U	别务	de.de
+U	3 3
+#U	别务	de.de	word
+U	3 3
+#U	别务	de
+U	-
+#U	刽加	n.n
+U	2 0
+#U	刽加	n.n	word
+U	2 0
+#U	刽加	n
+U	-
+#U	刪剿	le.lve
+U	0 0
+#U	刪剿	le.lve	word
+U	0 0
+#U	刪剿	lve
+U	-
+#U	刅剨	lve.ri
+U	2 2
+#U	刅剨	lve.ri	word
+U	2 2
+#U	刅剨	ri
+U	-
+#U	刁剒勚	n.men.m
+U	1 3 1
+#U	刁剒勚	n.men.m	word
+U	1 3 1
+#U	刁剒勚	men.m
+U	-
+#U	剣劝剉剉	a.he.men.men
+U	4 0 2 2
+#U	剣劝剉剉	a.he.men.men	word
+U	4 0 2 2
+#U	剣劝剉剉	he.men.men
+U	-
+#U	劸劎勌	zhuang.jiong.a
+U	3 1 3
+#U	劸劎勌	zhuang.jiong.a	word
+U	3 1 3
+#U	劸劎勌	jiong.a
+U	-
+#U	勣剳勚	hao.le.m
+U	5 5 1
+#U	勣剳勚	hao.le.m	word
+U	5 5 1
+#U	勣剳勚	le.m
+U	-
+#U	初办劐剚	hang.hang.he.heng
+U	5 3 3 1
+#U	初办劐剚	hang.hang.he.heng	word
+U	5 3 3 1
+#U	初办劐剚	hang.he.heng
+U	-
+#U	勊勢劮	ri.ou.liao
+U	2 3 2
+#U	勊勢劮	ri.ou.liao	word
+U	2 3 2
+#U	勊勢劮	ou.liao
+U	-
+#U	勪劸	e.zhuang
+U	3 3
+#U	勪劸	e.zhuang	word
+U	3 3
+#U	勪劸	zhuang
+U	-
+#U	劃勔劌勫	nv.he.chun.jiong
+U	5 3 1 3
+#U	劃勔劌勫	nv.he.chun.jiong	word
+U	5 3 1 3
+#U	劃勔劌勫	he.chun.jiong
+U	-
+#U	刷劄	r.chun
+U	5 2
+#U	刷劄	r.chun	word
+U	5 2
+#U	刷劄	chun
+U	-
+#U	削務剜刎	de.lv.hao.men
+U	4 3 3 0
+#U	削務剜刎	de.lv.hao.men	word
+U	4 3 3 0
+#U	削務剜刎	lv.hao.men
+U	-
+#U	刚剜勯剀	r.hao.ai.men
+U	2 3 3 4
+#U	刚剜勯剀	r.hao.ai.men	word
+U	2 3 3 4
+#U	刚剜勯剀	hao.ai.men
+U	-
+#U	刜刬劷剆	nv.hang.lv.liao
+U	3 3 1 3
+#U	刜刬劷剆	nv.hang.lv.liao	word
+U	3 3 1 3
+#U	刜刬劷剆	hang.lv.liao
+U	-
+#U	劶努	hao.hang
+U	5 0
+#U	劶努	hao.hang	word
+U	5 0
+#U	劶努	hang
+U	-
+#U	制劂剳劮	huo.men.ri.n
+U	1 2 5 1
+#U	制劂剳劮	huo.men.ri.n	word
+U	1 2 5 1
+#U	制劂剳劮	men.ri.n
+U	-
+#U	勛効剝劋	chun.huo.m.nv
+U	5 3 1 1
+#U	勛効剝劋	chun.huo.m.nv	word
+U	5 3 1 1
+#U	勛効剝劋	huo.m.nv
+U	-
+#U	劚剑効劾	ri.o.di.liao
+U	2 4 2 5
+#U	劚剑効劾	ri.o.di.liao	word
+U	2 4 2 5
+#U	劚剑効劾	o.di.liao
+U	-
+#U	刟剿判	he.liao.ai
+U	2 2 0
+#U	刟剿判	he.liao.ai	word
+U	2 2 0
+#U	刟剿判	liao.ai
+U	-
+#U	剱剁剮剧	di.xing.xing.zhuang
+U	4 1 3 2
+#U	剱剁剮剧	di.xing.xing.zhuang	word
+U	4 1 3 2
+#U	剱剁剮剧	xing.xing.zhuang
+U	-
+#U	剒剑	men.o
+U	3 4
+#U	剒剑	men.o	word
+U	3 4
+#U	剒剑	o
+U	-
+#U	助勑勆	zhuang.di.ri
+U	2 4 4
+#U	助勑勆	zhuang.di.ri	word
+U	2 4 4
+#U	助勑勆	di.ri
+U	-
+#U	劼剥剮劝	heng.le.xing.ng
+U	1 4 3 1
+#U	劼剥剮劝	heng.le.xing.ng	word
+U	1 4 3 1
+#U	劼剥剮劝	le.xing.ng
+U	-
+#U	刃剝剁	er.m.a
+U	5 1 2
+#U	刃剝剁	er.m.a	word
+U	5 1 2
+#U	刃剝剁	m.a
+U	-
+#U	勜剰劉	xing.men.yi
+U	1 3 0
+#U	勜剰劉	xing.men.yi	word
+U	1 3 0
+#U	勜剰劉	men.yi
+U	-
+#U	进行	jin.xing
+U	4 2
+#U	进行	jin.xing	word
+U	4 2
+#U	进行	xing
+U	-
+#U	银行	yin.hang
+U	2 2
+#U	银行	yin.hang	word
+U	2 2
+#U	银行	hang
+U	-
+#U	行走	xing.zou
+U	2 3
+#U	行走	xing.zou	word
+U	2 3
+#U	行走	zou
+U	-
+#U	道行	dao.heng
+U	4 2
+#U	道行	dao.heng	word
+U	4 2
+#U	道行	heng
+U	-
+#U	树行子	shu.hang.zi
+U	4 2 3
+#U	树行子	shu.hang.zi	word
+U	4 4 3
+#U	树行子	hang.zi
+U	-
+#U	爱好	ai.hao
+U	4 3
+#U	爱好	ai.hao	word
+U	4 4
+#U	爱好	hao
+U	-
+#U	好人	hao.ren
+U	3 2
+#U	好人	hao.ren	word
+U	3 2
+#U	好人	ren
+U	-
+#U	和平	he.ping
+U	2 2
+#U	和平	he.ping	word
+U	2 2
+#U	和平	ping
+U	-
+#U	行	xing
+U	2
+#U	行	xing	word
+U	2
+#U	行
+U	-
+#U	和	he
+U	2
+#U	和	he	word
+U	2
+#U	和
+U	-
+#U	银	yin
+U	2
+#U	银	yin	word
+U	2
+#U	银
+U	-
+#U	江	jiang
+U	1
+#U	江	jiang	word
+U	1
+#U	江
+U	-
+#U	还是	hai.shi
+U	2 4
+#U	还是	hai.shi	word
+U	2 4
+#U	还是	shi
+U	-
+#U	荣和	rong.he
+U	2 2
+#U	荣和	rong.he	word
+U	2 2
+#U	荣和	he
+U	-
+#U	好了	hao.le
+U	3 5
+#U	好了	hao.le	word
+U	3 5
+#U	好了	le
+U	-
+#U	了解	liao.jie
+U	3 3
+#U	了解	liao.jie	word
+U	3 3
+#U	了解	jie
+U	-
+#U	了	le
+U	5
+#U	了	le	word
+U	5
+#U	了
+U	-
+#U	能	neng
+U	2
+#U	能	neng	word
+U	2
+#U	能
+U	-
+#U	长大	zhang.da
+U	3 4
+#U	长大	zhang.da	word
+U	3 4
+#U	长大	da
+U	-
+#U	哪儿	na.r
+U	3 5
+#U	哪儿	na.r	word
+U	3 5
+#U	哪儿	r
+U	-
+#U	女儿	nv.er
+U	3 2
+#U	女儿	nv.er	word
+U	3 2
+#U	女儿	er
+U	-
+#U	儿	er
+U	2
+#U	儿	er	word
+U	2
+#U	儿
+U	-
+#U	行a	xing.a
+U	2 0
+#U	𠀀	he
+U	1
+#U	银行	yin.xing	word
+U	2 2
+#U	银行	yin.hang	word
+U	2 2
+#U	道行	dao.xing	word
+U	4 2
