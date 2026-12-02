@@ -166,7 +166,7 @@ impl WordScorer for Shifted<'_> {
     }
 }
 
-fn keyboard(name: &str) -> NineKeyLetters {
+pub(crate) fn keyboard(name: &str) -> NineKeyLetters {
     let groups = |list: &str| -> Vec<String> { list.split(',').map(|g| g.replace('_', " ")).collect() };
     match name {
         "nine" => NineKeyLetters::standard().clone(),

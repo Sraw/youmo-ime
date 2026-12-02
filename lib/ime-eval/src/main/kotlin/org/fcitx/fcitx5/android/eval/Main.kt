@@ -421,6 +421,20 @@ internal val COMMANDS = listOf(
         }
         0
     },
+    Command("phrase-dump", "<dir> <inputs.txt> <out.tsv> [--charinfo <charinfo.data>] [--words <pinyin.data>]", 3..3, "charinfo", "words") { args, _, _ ->
+        val (dir, inputsPath, outPath) = args.operands
+        val charInfo = args.options["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) }
+        val dump = PhraseDump(PhraseFiles.texts(File(dir), charInfo, args.options["words"]?.let { loadData(it) }))
+        File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { dump.run(it, w) } }
+        0
+    },
+    Command("reading-dump", "<pinyin.data> <charinfo.data> <inputs.txt> <out.tsv> [--strokes <stroke.data>]", 4..4, "strokes") { args, _, _ ->
+        val (dataPath, infoPath, inputsPath, outPath) = args.operands
+        val strokes = args.options["strokes"]?.let { Strokes(CodeTable.load(mapFile(it), verify = false)) { 0f } }
+        val dump = ReadingDump(loadData(dataPath), CharInfo.load(mapFile(infoPath), verify = false), strokes)
+        File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { dump.run(it, w) } }
+        0
+    },
     Command("chars", "<pinyin.data>", 1..1) { args, out, _ ->
         CharRanks.report(CharRanks(loadData(args.operands[0])).measure(), out)
         0
