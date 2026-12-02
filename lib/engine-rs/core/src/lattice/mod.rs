@@ -18,6 +18,7 @@ mod text_words;
 mod user;
 
 pub(crate) use builder::WALKED_PER_MATCH;
+pub use builder::{Extensions, ExtensionsSource};
 pub use coarse::CoarseWords;
 pub use decoder::{
     AsTyped, Candidate, DEFAULT_BEAM, DEFAULT_SENTENCES, DEFAULT_WORDS, DEFAULT_WORDS_PER_READING, Decoder,

@@ -7,6 +7,7 @@
 //! yet: [Typing] answers a stroke filter and ending input as they would with nothing to act on.
 
 use super::assets::EngineAssets;
+use super::extensions::DecoderExtensions;
 use super::keyboard_pair::letters_of;
 use super::learner::Learner;
 use super::lexicon::{Home, Lexicon};
@@ -43,6 +44,7 @@ pub struct Parts<'d> {
     pub lexicon: Rc<RefCell<Lexicon<'d>>>,
     pub learner: Rc<RefCell<Learner>>,
     pub clock: Rc<Clock>,
+    pub extensions: Rc<DecoderExtensions<'d>>,
 }
 
 /// The construction seams for the input methods whose sessions other parts port (`SessionFactory.table`,
@@ -286,6 +288,7 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     let index = assets.index;
     p.coarse = CoarseWords::of(&words, |w| index.find(&u16s(w)));
     p.learn_to = LearnTo { habits: learner.habits_now(), kind: spec.kind, ..LearnTo::default() };
+    p.extensions = Some(parts.extensions.for_session(home.clone()));
     drop(lexicon);
     drop(learner);
     Typing::new(im, PinyinSession::new(p, None), home)

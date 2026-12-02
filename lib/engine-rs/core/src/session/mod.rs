@@ -31,7 +31,9 @@ pub mod table_word_offers;
 pub use commit_journal::CommitJournal;
 pub use field_journal::FieldJournal;
 pub use pager::Pager;
-pub use pinyin_session::{DEFAULT_PAGE_SIZE, Keys, NINE_KEYS_SEPARATOR, NoParts, PinyinParts, PinyinSession, UserSide};
+pub use pinyin_session::{
+    DEFAULT_PAGE_SIZE, Keys, NINE_KEYS_SEPARATOR, NoParts, PinyinParts, PinyinSession, SharedExtensions, UserSide,
+};
 pub use pressed_keys::PressedKeys;
 pub use retype::Retype;
 

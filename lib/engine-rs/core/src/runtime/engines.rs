@@ -6,6 +6,7 @@
 //! owns it: it holds `Rc`s, so the compiler keeps it where it was made, which Kotlin's `HostThread` checks at run time.
 
 use super::assets::EngineAssets;
+use super::extensions::DecoderExtensions;
 use super::factory::{self, Parts, Seams};
 use super::keyboard::{CUSTOM_BLOCK, Keyboard, PLACES, event};
 use super::keyboard_pair::{Boards, KeyboardPair};
@@ -114,8 +115,9 @@ impl<'d> Engines<'d> {
     ) -> Self {
         let learner = Learner::new(files.clone(), learn_clock, on_error);
         let lexicon = Lexicon::new(assets.clone(), files, additions);
-        let parts =
-            Parts { assets, lexicon: Rc::new(RefCell::new(lexicon)), learner: Rc::new(RefCell::new(learner)), clock };
+        let extensions = Rc::new(DecoderExtensions::new(assets.pinyin.dictionary.node_count()));
+        let lexicon = Rc::new(RefCell::new(lexicon));
+        let parts = Parts { assets, lexicon, learner: Rc::new(RefCell::new(learner)), clock, extensions };
         Engines {
             parts,
             seams,
@@ -148,11 +150,19 @@ impl<'d> Engines<'d> {
         if own_keys_only {
             return self.drop_own_keys();
         }
-        self.drop_sessions();
+        self.remake_sessions();
+        self.parts.extensions.drop_if_learned();
     }
 
-    /// `dropSessions`: every session remade at next use, input dropped.
+    /// `invalidate`: every session and what they share remade at next use, input dropped; for changed user words,
+    /// model or habits.
     pub fn drop_sessions(&mut self) {
+        self.remake_sessions();
+        self.parts.extensions.drop_all();
+    }
+
+    // `dropSessions`: every session remade at next use
+    fn remake_sessions(&mut self) {
         self.desk.keyboards.clear();
         self.pinyin.drop_all();
         self.shuangpin.drop_all();

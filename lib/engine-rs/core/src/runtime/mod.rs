@@ -8,6 +8,7 @@
 pub mod assets;
 pub mod dump;
 pub mod engines;
+pub mod extensions;
 pub mod factory;
 pub mod keyboard;
 pub mod keyboard_pair;
