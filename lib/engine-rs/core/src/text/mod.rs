@@ -4,6 +4,7 @@
 //! Text as the Kotlin engine holds it: UTF-16 units, lone surrogates and all (a field can hand one over), compared
 //! unit by unit as `String.compareTo` does; and the few `java.lang.Character` questions the engine asks.
 
+mod digits;
 mod letters;
 
 /// A Kotlin `String`: `Vec<u16>`'s order is `String.compareTo`'s.
@@ -41,7 +42,11 @@ pub fn code_point_count(s: &[u16]) -> usize {
 
 /// `Character.isLetter`.
 pub fn is_letter(c: u32) -> bool {
-    letters::LETTERS
+    in_ranges(&letters::LETTERS, c)
+}
+
+fn in_ranges(ranges: &[(u32, u32)], c: u32) -> bool {
+    ranges
         .binary_search_by(|&(from, to)| {
             if to < c {
                 std::cmp::Ordering::Less
@@ -52,6 +57,21 @@ pub fn is_letter(c: u32) -> bool {
             }
         })
         .is_ok()
+}
+
+/// `Character.isDigit`.
+pub fn is_digit(c: u32) -> bool {
+    in_ranges(&digits::DIGITS, c)
+}
+
+/// `Character.isLetterOrDigit`.
+pub fn is_letter_or_digit(c: u32) -> bool {
+    is_letter(c) || is_digit(c)
+}
+
+/// Kotlin's `Char.isWhitespace`: Java's `isWhitespace` or `isSpaceChar`, so the no-break spaces too.
+pub fn is_whitespace(c: u16) -> bool {
+    matches!(c, 0x09..=0x0D | 0x1C..=0x20 | 0xA0 | 0x1680 | 0x2000..=0x200A | 0x2028 | 0x2029 | 0x202F | 0x205F | 0x3000)
 }
 
 /// Han characters by code point (`Han`): unified ideographs, extension A, the supplementary planes' and the

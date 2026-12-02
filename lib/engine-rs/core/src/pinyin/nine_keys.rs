@@ -335,6 +335,42 @@ impl NineKeyLetters {
             .clone()
             .unwrap_or_else(|| self.keys.iter().map(|k| String::from_utf16_lossy(k)).collect::<Vec<_>>().join(","))
     }
+
+    /// The grouped keyboard a `qk:` record [tag] was typed on (`filedAs`): the 14 or 18 keys, or one of its own on
+    /// the custom codes, groups as written; None for none. Reordered 14 or 18 keys are their own too.
+    pub fn filed_as(tag: &[u16]) -> Option<NineKeyLetters> {
+        if let Some(k) = [Self::g14(), Self::g18()].into_iter().find(|k| utf16(&k.tag()) == tag) {
+            return Some(k.clone());
+        }
+        let groups: Vec<Vec<u16>> = tag.split(|&c| c == b',' as u16).map(<[u16]>::to_vec).collect();
+        if !shape_fits(&groups) {
+            return None;
+        }
+        let codes = (0..groups.len()).map(|i| FIRST_CUSTOM_CODE + i as u16).collect();
+        Some(Self::new(groups, codes, None))
+    }
+}
+
+/// Whether [groups] make a keyboard of their own (`Groups.shape` finds nothing): 1 to 30 keys, each 1 to 5 of a–z
+/// and `;`, rows apart by one space, no letter twice.
+fn shape_fits(groups: &[Vec<u16>]) -> bool {
+    const MAX: usize = 5;
+    const CUSTOM_MAX: usize = 30;
+    let space = b' ' as u16;
+    if groups.is_empty() || groups.len() > CUSTOM_MAX {
+        return false;
+    }
+    groups.iter().all(|g| {
+        let letters: Vec<u16> = g.iter().copied().filter(|&c| c != space).collect();
+        let mut seen = letters.clone();
+        seen.sort_unstable();
+        seen.dedup();
+        !letters.is_empty()
+            && letters.len() <= MAX
+            && letters.iter().all(|&c| (b'a' as u16..=b'z' as u16).contains(&c) || c == b';' as u16)
+            && !g.split(|&c| c == space).any(<[u16]>::is_empty)
+            && seen.len() == letters.len()
+    })
 }
 
 /// Kotlin's `c.toString().lowercase()` of one unit.

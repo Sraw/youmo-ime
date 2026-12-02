@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::record::kinds;
+use crate::pinyin::NineKeyLetters;
+use crate::text::Text;
 
 /// How a code spells a word of its keyboard (`SpelledForm`), told by key count alone.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -44,6 +46,59 @@ impl SpelledForm {
             reading.first().copied()
         } else {
             keys.iter().copied().find(|&c| c != b'\'' as u16)
+        }
+    }
+
+    /// Whether [keys] on [keyboard] can start each syllable of [reading] in turn (fengh, feng'h, 33644 for feng
+    /// hua): a cheap check before walking a word into a level. 双拼 is not checked.
+    pub fn spells(keyboard: &[u16], keys: &[u16], reading: &[u16]) -> bool {
+        if kinds::is_shuangpin(keyboard) {
+            return true;
+        }
+        let typed: Text = keys.iter().copied().filter(|&c| c != b'\'' as u16).collect();
+        let letters: Vec<Text> = typed.iter().map(|&c| Self::nine_key_letters(keyboard, c)).collect();
+        let syllables: Vec<&[u16]> = reading.split(|&c| c == b' ' as u16).collect();
+        Self::spells_typed(&typed, &letters, &syllables)
+    }
+
+    /// [spells](Self::spells) off 双拼, parts precomputed: [typed] keys without separator, [letters] each one's
+    /// nine-key letters (empty off them), [syllables] the reading's.
+    pub fn spells_typed(typed: &[u16], letters: &[Text], syllables: &[&[u16]]) -> bool {
+        fn from(typed: &[u16], letters: &[Text], syllables: &[&[u16]], i: usize, j: usize) -> bool {
+            if j == syllables.len() {
+                return i == typed.len();
+            }
+            let syl = syllables[j];
+            let same = |i: usize, c: u16| typed[i] == c || letters[i].contains(&c);
+            let mut k = 0;
+            while k < syl.len() && i + k < typed.len() && same(i + k, syl[k]) {
+                k += 1;
+                if from(typed, letters, syllables, i + k, j + 1) {
+                    return true;
+                }
+            }
+            false
+        }
+        from(typed, letters, syllables, 0, 0)
+    }
+
+    /// The letters [code] types on [keyboard]'s nine keys or grouped keys; not grouped 双拼, whose rows are filed by
+    /// the code itself.
+    pub fn nine_key_letters(keyboard: &[u16], code: u16) -> Text {
+        if kinds::is_grouped(keyboard) {
+            kinds::keys_tag(keyboard)
+                .and_then(|tag| NineKeyLetters::filed_as(&tag))
+                .map(|k| k.letters(code).to_vec())
+                .unwrap_or_default()
+        } else if !kinds::is_nine_keys(keyboard) || !(b'2' as u16..=b'9' as u16).contains(&code) {
+            Vec::new()
+        } else {
+            let layout = &keyboard[kinds::nine_keys(&[]).len()..];
+            layout
+                .split(|&c| c == b',' as u16)
+                .nth((code - b'2' as u16) as usize)
+                .map(<[u16]>::to_vec)
+                .unwrap_or_default()
         }
     }
 }
