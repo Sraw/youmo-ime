@@ -36,6 +36,8 @@ class EngineParityTest {
             File(files, "engine").mkdirs()
             File(files, InputMethodCatalog.EMOJI_DATA).writeText(EMOJI)
             File(files, InputMethodCatalog.CHAIZI_DATA).writeText(CHAIZI)
+            File(parity, "english/fixture.data").copyTo(File(files, InputMethodCatalog.ENGLISH_DATA), overwrite = true)
+            File(parity, "stroke/stroke.data").copyTo(File(files, InputMethodCatalog.STROKE_DATA), overwrite = true)
             for (n in CASES.indices) {
                 val script = Script(Random(SEED + n)).also { CASES[n](it) }.lines
                 File(dir, "case-$n.tsv").bufferedWriter().use { EngineDump.run(data, files, script.asSequence(), it) }
@@ -60,9 +62,16 @@ class EngineParityTest {
         /** Each syllable's keys as event codes, empty where the keyboard cannot type it. */
         var keys: (String) -> List<Int> = { s -> s.map { it.code } }
         var event = EngineEvent.CHAR
-        private val pool = List(10) { sentence() }
+        private var vocabulary = SYLLABLES
+        private var pool = List(10) { sentence() }
 
-        private fun sentence() = List(1 + random.nextInt(4)) { SYLLABLES.random(random) }
+        private fun sentence() = List(1 + random.nextInt(4)) { vocabulary.random(random) }
+
+        /** Typing words of [list] from now on. */
+        fun words(list: List<String>) {
+            vocabulary = list
+            pool = List(10) { sentence() }
+        }
 
         fun r(n: Int) = random.nextInt(n)
 
@@ -196,13 +205,19 @@ class EngineParityTest {
         const val SEED = 20261203
 
         // the fixture's syllables (SessionParityTest's)
+        // 笔画查字's key and strokes (h s p n z), looked up where nothing is typed
+        val STROKED = listOf("uh", "us", "up", "un", "uz", "uhs", "uhh", "ush", "uhsp", "upn", "uzh", "uhspn")
+
         val SYLLABLES = listOf(
             "a", "ai", "an", "ang", "ba", "bu", "chang", "chu", "da", "de", "er", "ge", "guo", "hao", "he", "jia", "jian",
             "jiang", "jie", "ju", "jue", "lai", "le", "lve", "ma", "men", "ni", "nv", "o", "ou", "qu",
             "ren", "shang", "shi", "shuo", "ta", "wo", "xi", "xian", "xiang", "yi", "you", "zai", "zhang", "zhong", "zi",
         )
 
-        val EMOJI = "一\t😀 😁\n丁\t👍\n七\t🔥\n"
+        // words of the English fixture (lib/engine-rs/parity/english), some slipped
+        val ENGLISH = listOf("the", "they're", "their", "im", "ill", "hello", "in", "good", "a", "teh", "dont", "te", "ob")
+
+        val EMOJI ="一\t😀 😁\n丁\t👍\n七\t🔥\n"
         val CHAIZI = "yiyi\t一 丁 七\ndade\t三 上\nshi\t丄 丅\n"
 
         val OWN = listOf("qwe", "rty", "uio", "p", "asd", "fgh", "jkl", "zxc", "vbn", "m")
@@ -293,6 +308,35 @@ class EngineParityTest {
                 s.im = InputMethodCatalog.ZHUYIN_NINE
                 s.keys = { syl -> zhuyinNine(syl).orEmpty() }
                 s.typing(60)
+            },
+            // English on the fixture's words, a space after each, then pinyin and back
+            { s ->
+                s.set("settings")
+                s.letters(InputMethodCatalog.ENGLISH)
+                s.words(ENGLISH.map { "$it " })
+                s.lines += "@context\t${s.im}\ton\t\ts\t-"
+                s.typing(80)
+                s.letters(InputMethodCatalog.PINYIN)
+                s.words(SYLLABLES)
+                s.typing(20)
+                s.letters(InputMethodCatalog.ENGLISH)
+                s.words(ENGLISH)
+                s.set("prediction\toff", "page\t4", "settings")
+                s.typing(40)
+            },
+            // 笔画查字 by full pinyin's u and full 双拼's capital U, between syllables
+            { s ->
+                s.set("settings")
+                s.letters(InputMethodCatalog.PINYIN)
+                s.words(SYLLABLES + STROKED)
+                s.typing(80)
+                val scheme = EngineSettings.SCHEMES.getValue("Ziranma")
+                s.set("shuangpin\tZiranma", "settings")
+                s.im = InputMethodCatalog.SHUANGPIN
+                s.keys = { w ->
+                    if (w in STROKED) ("U" + w.drop(1)).map { it.code } else scheme.encode(Syllables.id(w))?.map { it.code }.orEmpty()
+                }
+                s.typing(50)
             },
         )
 

@@ -193,6 +193,18 @@ into the Kotlin user words on every lookup, and go once the user words move.
    back, held and read late, picks, keys, the host's field with its end deleted (retyping), contexts, predictions,
    forgets, blocks and pins, undos and unblocks, a sentence picker, held and coarse characters, every setting.
    What the stand-in and the hooks were told follows each step.
+   The engine behind its doors (`parity/engine/`, `EngineParityTest` through ime-eval's `EngineDump`): `Engines`
+   on `fixture.data` with made-up emoji and 拆字 files, the English fixture and the 笔画 goldens' `stroke.data`,
+   learning into a log under a script's clocks, driven as the host drives it: `EngineHost.event` with the addon's
+   event numbers and the private-use codes of the grouped keyboards (through `KeyboardPair`), settings and field
+   contexts, `candidates` and `offers`; the management door's `LearningOp`s on what is shown (long-press menus,
+   pins, deletes, blocks, 不联想, reports, undo, overview and lists, removals, 清掉最近, 清空学到的, the habits switch)
+   and the user's words added, blocked and listed with their counts. Six cases: full pinyin with 拆字, 候选词注音,
+   fuzzy pairs and habits off and on; the 14, 18 and nine keys, a layout's own and 注音's nine through the pair;
+   three 双拼 schemes as hardware keys and on the 18 keys; the nine keys alone and 注音; English and back; 笔画查字 by
+   full pinyin's u and 双拼's capital U. After each event the snapshot, the first page's candidates and their
+   readings; each answer of the management door. `core/tests/engine_parity.rs` holds the Rust `Engines` to them;
+   five lines of one case are listed there as known to differ (below).
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -200,7 +212,11 @@ into the Kotlin user words on every lookup, and go once the user words move.
    `@shuangpin XIAOHE`, `@fuzzy …`, `@prior new=0.4`; `DecodeDump`'s comment lists them all), so one list
    covers a keyboard or a feature.
 3. Later: ime-core's engine tests run through `EngineHost` against the Rust engine (P3), the UAT replay
-   (`:lib:ime-eval:uatTest`), and timings on phones (P4).
+   (`:lib:ime-eval:uatTest`), and timings on phones (P4). The UAT replay's `EngineReplay` reaches `Engines`
+   through an `EngineHost` and a few direct calls (context, learning ops, glides, ink); with no JVM binding yet,
+   the way to hold it is a recording `EngineHost` writing those calls as `EngineDump`'s script lines while a UAT
+   case runs, then `youmo-engine engine-dump` over the script on the same pack, compared line by line. Glides and
+   ink need the payloads in the script first.
 
 At P0, on v0.7.0's text pack: 46,902 inputs (every key prefix of the three sets) give identical output,
 typos on and off. At P1, on the same data, identical too: those prefixes with every decoding feature on;
@@ -242,6 +258,14 @@ The glide and handwriting sessions: the golden tests' scripts made over v0.7.0's
 actions (glides drawn by `GlideRun` and read by the real decoders over the user's model), 74,699 lines; 12
 handwriting scripts, alone and under an `InkOver`, the readings made up around the data's characters, 28,496
 actions, 89,390 lines; all identical.
+The engine behind its doors (`engine-dump` in both, with the pack's `pinyin.data`, `english.data` and
+`stroke.data`; the pack has no 拆字 or emoji): the six golden cases' scripts, 12,329 events and 674 questions and
+management acts, a `*` taking whatever the real data shows at that index: 56,695 lines, 56,689 identical. The six
+that differ, five in the grouped keyboards' case and one in 双拼's, are one candidate order each, as in the golden
+files' known lines: after a pick on one keyboard, a session made later on another orders a character it learned
+differently (亩 last for `t` where Kotlin keeps its place, on the made-up data). Not yet found; `UserSide` applying
+a step's log changes together is the first suspect (as in the table session above). The sentence models make no
+difference here: the Kotlin run gives the same lines without them.
 
 ### Running the checks
 
@@ -287,7 +311,12 @@ per line.
   fold; the habits sessions read and learn by: `LogHabits`, `HabitRanker`, `CommitRows`, `KeyedRows`, `LastWord`,
   `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl`, `LogRewrites`, `LearningOp`, `LearningMenu`,
   `LexiconView`, `BackupOps`; `backup`: `LearnBackup`, `BackupMerge`, `Backups`, `BackupControl`, `RestoreStash`, the
-  word lists they read coming in through traits, which `user::backup_lists` implements, and SHA-256 by hand), `runtime` (`UserWord`), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
+  word lists they read coming in through traits, which `user::backup_lists` implements, and SHA-256 by hand), `runtime` (`Engines` behind
+  `EngineHost`'s typing door and `LearningOp`'s management door, `EngineAssets` with the files handed in at start,
+  `EngineSettings`, `Keyboard`, `KeyboardPair`, the field's context, `SessionFactory` (the pinyin family, 笔画查字
+  over it and English; tables and 笔画 through seams, glide and handwriting not yet round the sessions),
+  `Learner` (`LearningFacade`), `Lexicon` (`UserLexicon`, `UserAdditions`), `learning_ops` (`LearningOps`,
+  `UserWord`); `dump`, the doors driven by script), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
   `user` (`UserModel`, `HabitCounts`, `UserScorer`, `LearningUse`, `DictionaryFile` and `DictionaryCompiler`,
   `WordText`, `WordPack`, `HistoryLines`, `RareGrid`, `RareChoice`; word lists: `WordLists`, `WordListFiles`,
   `DictionaryFormat`; other input methods' files: `ImportFiles` with Sogou's `.scel`, and `imports`' `LibimeFiles`,
@@ -310,7 +339,7 @@ per line.
   products are exact integers. The Kotlin one's read ahead on another thread is a call here (`Scorer::read_next`).
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `table-dump`, `stroke-dump`,
   `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump`, `session-dump`, `stroke-session-dump`,
-  `table-session-dump`, `glide-session-dump` and `handwriting-session-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
+  `table-session-dump`, `glide-session-dump`, `handwriting-session-dump` and `engine-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
   sentence model; `user-dump` (a log and a
   script, in UserParityTest's lines) and `dict-compile` (libime sources into a `.ymd`).
 - `parity`: the golden files.

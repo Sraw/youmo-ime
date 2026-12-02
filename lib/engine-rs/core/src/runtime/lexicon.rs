@@ -8,6 +8,7 @@
 use super::assets::EngineAssets;
 use super::learner::{Learner, prediction_off};
 use super::{UserWord, UserWordKind};
+use crate::english::EnglishBlocks;
 use crate::phrase::{CommonWordBook, CommonWords, CustomPhrases, PhraseBook};
 use crate::platform::UserFiles;
 use crate::session::UserSide;
@@ -42,12 +43,16 @@ pub struct Lexicon<'d> {
     pub fresh: Home<'d>,
     fresh_made: bool,
     blocked_texts: Option<HashSet<Text>>,
+    files: Option<Arc<dyn UserFiles>>,
+    english_blocks: Option<Rc<RefCell<EnglishBlocks>>>,
 }
 
 impl<'d> Lexicon<'d> {
     pub fn new(assets: Rc<EngineAssets<'d>>, files: Option<Arc<dyn UserFiles>>, additions: Option<Additions>) -> Self {
         Lexicon {
             assets,
+            files: files.clone(),
+            english_blocks: None,
             lists: WordLists::new(files, Arc::new(|_| {})),
             additions,
             main: Rc::default(),
@@ -56,6 +61,14 @@ impl<'d> Lexicon<'d> {
             fresh_made: false,
             blocked_texts: None,
         }
+    }
+
+    /// `englishBlocks`: English's blocked words, read at first need.
+    pub fn english_blocks(&mut self) -> Rc<RefCell<EnglishBlocks>> {
+        let files = self.files.clone();
+        self.english_blocks
+            .get_or_insert_with(|| Rc::new(RefCell::new(EnglishBlocks::new(files, Arc::new(|_| {})))))
+            .clone()
     }
 
     fn model(&self) -> UserModel<'d> {
@@ -272,7 +285,12 @@ impl<'d> Lexicon<'d> {
                     })
                     .collect()
             }
-            UserWordKind::Blocked => self.lists.blocked_words().iter().map(|e| word(e, kind)).collect(),
+            UserWordKind::Blocked => {
+                let mut words: Vec<UserWord> = self.lists.blocked_words().iter().map(|e| word(e, kind)).collect();
+                let english = self.english_blocks().borrow().blocked();
+                words.extend(english.into_iter().map(|t| UserWord::new(t, Text::new(), kind)));
+                words
+            }
         }
     }
 
@@ -282,7 +300,7 @@ impl<'d> Lexicon<'d> {
         HashMap::from([
             (UserWordKind::Added, self.lists.added_words().len()),
             (UserWordKind::Learned, learned),
-            (UserWordKind::Blocked, self.lists.blocked_words().len()),
+            (UserWordKind::Blocked, self.lists.blocked_words().len() + self.english_blocks().borrow().blocked().len()),
         ])
     }
 
