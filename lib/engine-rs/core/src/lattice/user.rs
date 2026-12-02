@@ -65,6 +65,12 @@ pub trait UserWords {
         false
     }
 
+    /// [word]'s syllables as the user typed it while still their choice (typed or added); None if never,
+    /// imported-only, or forgotten.
+    fn reading(&self, _word: i32) -> Option<Vec<i32>> {
+        None
+    }
+
     /// 0 for never typed.
     fn count(&self, _word: i32) -> f32 {
         0.0
