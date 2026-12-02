@@ -403,6 +403,11 @@ internal val COMMANDS = listOf(
         File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { SessionDump.run(loadData(dataPath), it, w) } }
         0
     },
+    Command("session-keys", "<pinyin.data> <keyboard> <set.tsv>[,<set.tsv>...] <out.tsv>", 4..4) { args, _, _ ->
+        val (dataPath, keyboard, sets, outPath) = args.operands
+        File(outPath).bufferedWriter().use { w -> SessionKeys.write(loadData(dataPath), keyboard, sets, w) }
+        0
+    },
     Command("stroke-dump", "<pinyin.data> <stroke.data> <inputs.txt> <out.tsv> [--charinfo <charinfo.data>]", 4..4, "charinfo") { args, out, _ ->
         val (dataPath, strokePath, inputsPath, outPath) = args.operands
         val charInfo = args.options["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) }

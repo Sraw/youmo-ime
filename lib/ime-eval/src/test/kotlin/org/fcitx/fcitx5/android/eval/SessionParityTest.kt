@@ -33,12 +33,12 @@ class SessionParityTest {
             dir.mkdirs()
             for (n in CASES.indices) {
                 val script = Script(Random(SEED + n)).also { CASES[n](it) }.lines
-                File(dir, "case-$n.tsv").bufferedWriter().use { SessionDump.run(data, script.asSequence(), it) }
+                File(dir, "case-$n.tsv").bufferedWriter().use { SessionDump.run(data, script.asSequence(), it, parity) }
             }
         }
         for (n in CASES.indices) {
             val expected = File(dir, "case-$n.tsv").readText()
-            val actual = StringBuilder().also { SessionDump.run(data, scriptOf(expected), it) }.toString()
+            val actual = StringBuilder().also { SessionDump.run(data, scriptOf(expected), it, parity) }.toString()
             // the first line that differs, not the whole file
             val (e, a) = expected.lines() to actual.lines()
             val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
@@ -59,6 +59,7 @@ class SessionParityTest {
         private var touches = false
         private var full = false
         private val pool = List(10) { sentence() }
+        private var batch = 0
 
         private fun sentence() = List(1 + random.nextInt(4)) { SYLLABLES.random(random) }
 
@@ -276,6 +277,98 @@ class SessionParityTest {
             }
         }
 
+        /** Commits in runs, then what writes several records in one call: deletions taken back at the next act, a pin over a pin, the host's other text; each read after. */
+        fun learning(steps: Int) {
+            repeat(steps) {
+                repeat(1 + r(3)) {
+                    type(pool.random(random))
+                    act(if (r(4) == 0) "select\t1" else "select\t0")
+                    repeat(2) { act("select\t0") }
+                }
+                when (r(8)) {
+                    0, 1 -> {
+                        repeat(1 + r(8)) { act("bs") }
+                        act("?why\t0")
+                        type(pool.random(random))
+                        listOf("?cand\t0\t8", "?reread", "?why\t0", "select\t0").forEach(::act)
+                    }
+                    2 -> {
+                        type(pool.random(random))
+                        listOf("pin\t1", "?why\t0", "?reread", "pin\t2", "?why\t0", "?cand\t0\t6", "?reread", "?offers\t0", "select\t0").forEach(::act)
+                    }
+                    3 -> {
+                        act("context\t${text()}\th\t-")
+                        listOf("?last", "?handback").forEach(::act)
+                        type(pool.random(random))
+                        listOf("?cand\t0\t5", "select\t0").forEach(::act)
+                    }
+                    4 -> {
+                        type(pool.random(random))
+                        listOf("forget\t0", "?reread", "?why\t0", "?cand\t0\t5", "select\t0").forEach(::act)
+                    }
+                    5 -> {
+                        act("bs")
+                        act("context\t${text()}\th${if (r(2) == 0) "c" else ""}\t-")
+                        type(pool.random(random))
+                        end()
+                    }
+                    6 -> {
+                        at += listOf(3_600_000L, 86_400_000L, 3 * 86_400_000L).random(random)
+                        lines += "@at\t$at"
+                        type(pool.random(random))
+                        listOf("?why\t0", "?cand\t0\t5").forEach(::act)
+                        end()
+                    }
+                    else -> {
+                        type(pool.random(random))
+                        end()
+                    }
+                }
+                after()
+            }
+        }
+
+        /** Words imported from a candidate's reading: one blocked or pinned before it was a word, one forgotten, a batch undone. */
+        fun imports(steps: Int) {
+            repeat(steps) {
+                val p = pool.random(random)
+                type(p)
+                when (r(6)) {
+                    0, 1 -> {
+                        lines += "@mark\t0"
+                        listOf("pin\t0", "block\t0", "?cand\t0\t6", "raw").forEach(::act)
+                        lines += "@import\t${++batch}"
+                        type(p)
+                        listOf("?cand\t0\t8", "?why\t0", "?offers\t0").forEach(::act)
+                        end()
+                    }
+                    2 -> {
+                        lines += "@mark\t0"
+                        lines += "@mark\t1"
+                        act("raw")
+                        lines += "@import\t${++batch}"
+                        type(p)
+                        listOf("?cand\t0\t8", "block\t0", "?reread", "?cand\t0\t8", "select\t0").forEach(::act)
+                    }
+                    3 -> {
+                        lines += "@unimport\t${1 + r(maxOf(1, batch))}"
+                        listOf("?reread", "?cand\t0\t8").forEach(::act)
+                        end()
+                    }
+                    4 -> {
+                        lines += "@mark\t${r(3)}"
+                        act("select\t0")
+                        lines += "@import\t${++batch}"
+                        type(p)
+                        listOf("?cand\t0\t8", "forget\t0", "?reread", "?why\t0").forEach(::act)
+                        end()
+                    }
+                    else -> end()
+                }
+                after()
+            }
+        }
+
         fun typing(steps: Int) {
             repeat(steps) { step ->
                 if (step == 0 || step == steps / 2) specials()
@@ -398,6 +491,43 @@ class SessionParityTest {
                 s.zhuyin(ZhuyinKeys.DACHEN)
                 s.set("keys\tdachen", "new")
                 s.typing(110)
+            },
+            // the layer prior, the sentence models (the small alone, then gated) and 候选词注音 on each keyboard
+            { s ->
+                fixtures(s)
+                s.full()
+                s.set("prior\tnew=0.8,pop=-0.6", "rerank\trerank/model-a.safetensors", "readings\tpinyin", "new")
+                s.typing(60)
+                s.set("prior\tbase=-0.3,new=1.5", "rerank\trerank/model-a.safetensors\trerank/model-b.safetensors", "readings\tzhuyin", "new")
+                s.typing(40)
+                s.set("user\toff", "prior\tpop=0.4", "readings\toff", "new")
+                s.typing(20)
+                s.keyed(NineKeyLetters.STANDARD)
+                s.set("user\ton", "keys\tnine", "spell\ton", "rerank\trerank/model-b.safetensors\trerank/model-a.safetensors", "readings\tpinyin", "new")
+                s.typing(40)
+                s.keyed(NineKeyLetters.G18, ShuangpinScheme.ZIRANMA)
+                s.set("keys\tg18", "shuangpin\tZIRANMA", "rerank\t-", "prior\t-", "readings\tzhuyin", "new")
+                s.typing(20)
+            },
+            // learning that writes several records in one call, read right after
+            { s ->
+                fixtures(s)
+                s.full()
+                s.set("new")
+                s.learning(70)
+                s.keyed(NineKeyLetters.STANDARD)
+                s.set("keys\tnine", "new")
+                s.learning(30)
+            },
+            // imported words, blocked or pinned before they were words
+            { s ->
+                fixtures(s)
+                s.full()
+                s.set("new")
+                s.imports(80)
+                s.keyed(NineKeyLetters.G14)
+                s.set("keys\tg14", "new")
+                s.imports(40)
             },
         )
 

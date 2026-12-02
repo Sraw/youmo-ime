@@ -146,7 +146,8 @@ pub struct UserModel<'d> {
     new_words: Vec<Entry>,
     new_by_text: HashMap<Text, Vec<i32>>,
     same_text: Vec<i32>,
-    ids: HashMap<Entry, i32>,
+    // filled by readers too (known_id), as Kotlin's known fills it
+    ids: RefCell<HashMap<Entry, i32>>,
     // to write each entry out again: a dictionary word as last typed
     entries: HashMap<i32, Entry>,
     listed: HashSet<i32>,
@@ -179,7 +180,7 @@ pub struct UserModel<'d> {
     // by reading, so a word made later is blocked as it is made; also by node and id as the decoder asks, with counts
     blocked_entries: HashSet<Entry>,
     blocked_readings: HashSet<i64>,
-    blocked_ids: Counts,
+    blocked_ids: RefCell<Counts>,
     pub total: f32,
     /// Goes up as a count, pair or total the decoders score with may change.
     pub counts_version: i32,
@@ -224,7 +225,7 @@ impl<'d> UserModel<'d> {
             new_words: Vec::new(),
             new_by_text: HashMap::new(),
             same_text: Vec::new(),
-            ids: HashMap::new(),
+            ids: RefCell::new(HashMap::new()),
             entries: HashMap::new(),
             listed: HashSet::new(),
             latin_listed: HashSet::new(),
@@ -251,7 +252,7 @@ impl<'d> UserModel<'d> {
             typed_texts: HashSet::new(),
             blocked_entries: HashSet::new(),
             blocked_readings: HashSet::new(),
-            blocked_ids: Counts::new(),
+            blocked_ids: RefCell::new(Counts::new()),
             total: 0.0,
             counts_version: 0,
             changes: 0,
@@ -379,7 +380,7 @@ impl<'d> UserModel<'d> {
 
     /// [entry] the user's no more: out of the trie unless their dictionaries or hand list have it.
     pub fn disown(&mut self, entry: &Entry) {
-        let Some(&id) = self.ids.get(entry) else { return };
+        let Some(&id) = self.ids.borrow().get(entry) else { return };
         if !self.owned.remove(&id) {
             return;
         }
@@ -465,8 +466,8 @@ impl<'d> UserModel<'d> {
         (l.walked, l.made)
     }
 
-    pub fn entry_ids(&self) -> &HashMap<Entry, i32> {
-        &self.ids
+    pub fn entry_ids(&self) -> std::cell::Ref<'_, HashMap<Entry, i32>> {
+        self.ids.borrow()
     }
 
     pub fn imported_words(&self) -> Option<&ImportedWords> {
@@ -489,7 +490,7 @@ impl<'d> UserModel<'d> {
 
     /// An import the dictionary or the user's has as another word is that word.
     pub fn import_is_another(&self, entry: &Entry, id: i32) -> bool {
-        self.ids.get(entry).is_some_and(|&i| i != id)
+        self.ids.borrow().get(entry).is_some_and(|&i| i != id)
             || self.in_dictionary(entry) != NO_WORD
             || self.merged_id(entry) != NO_WORD
     }
@@ -581,7 +582,7 @@ impl<'d> UserModel<'d> {
 
     /// Made, merged or imported, without making one.
     pub fn id_of(&self, entry: &Entry) -> Option<i32> {
-        if let Some(&id) = self.ids.get(entry) {
+        if let Some(&id) = self.ids.borrow().get(entry) {
             return Some(id);
         }
         let merged = self.merged_id(entry);
@@ -749,7 +750,7 @@ impl<'d> UserModel<'d> {
             self.owned_changed(id);
         }
         self.trie.remove(&word.syllables, id);
-        self.ids.remove(word);
+        self.ids.borrow_mut().remove(word);
         self.entries.remove(&id);
     }
 
@@ -845,7 +846,7 @@ impl<'d> UserModel<'d> {
     }
 
     pub fn id(&mut self, entry: &Entry) -> i32 {
-        if let Some(&id) = self.ids.get(entry) {
+        if let Some(&id) = self.ids.borrow().get(entry) {
             return id;
         }
         let mut id = self.in_dictionary(entry);
@@ -866,7 +867,7 @@ impl<'d> UserModel<'d> {
             self.trie.add(&entry.syllables, id);
             self.entries.insert(id, entry.clone());
         }
-        self.ids.insert(entry.clone(), id);
+        self.ids.borrow_mut().insert(entry.clone(), id);
         if self.blocked_entries.contains(entry) && id >= self.vocabulary_size {
             self.resolve_block(entry, id, true);
         }
@@ -924,7 +925,7 @@ impl<'d> UserModel<'d> {
 
     /// [entry] no longer added by hand: listed till the next start, but scored as unknown unless owned.
     pub fn unlist_by_hand(&mut self, entry: &Entry) {
-        let Some(&id) = self.ids.get(entry) else { return };
+        let Some(&id) = self.ids.borrow().get(entry) else { return };
         self.long_changed(entry);
         match self.kind_of(id) {
             Kind::Import => {
@@ -944,7 +945,7 @@ impl<'d> UserModel<'d> {
 
     /// [entry], added by hand, deleted at once: unlisted and out of the trie unless owned.
     pub fn unlist(&mut self, entry: &Entry) {
-        let Some(&id) = self.ids.get(entry) else { return };
+        let Some(&id) = self.ids.borrow().get(entry) else { return };
         self.unlist_by_hand(entry);
         if !self.listed.remove(&id) {
             return;
@@ -1017,25 +1018,32 @@ impl<'d> UserModel<'d> {
         id >= self.vocabulary_size && !self.is_listed(id) && !self.is_import(id)
     }
 
-    /// What [known](Self::known) returns, without filling the id cache: for a reader while the decoder holds the
-    /// model. A blocked entry's id is not resolved here as `id` resolves it.
+    /// `known`, for a reader while the decoder holds the model: the id cache filled and a blocked entry's id
+    /// resolved as `id` does them, through the cells, since what a later read sees hangs on them.
     pub fn known_id(&self, entry: &Entry) -> i32 {
         if !self.knows(entry) {
             return NO_WORD;
         }
-        if let Some(&id) = self.ids.get(entry) {
+        if let Some(&id) = self.ids.borrow().get(entry) {
             return id;
         }
-        let d = self.in_dictionary(entry);
-        if d != NO_WORD {
-            return d;
+        let mut id = self.in_dictionary(entry);
+        if id == NO_WORD {
+            id = self.merged_id(entry);
         }
-        let m = self.merged_id(entry);
-        if m != NO_WORD { m } else { self.import_id_of(entry).unwrap_or(NO_WORD) }
+        if id == NO_WORD {
+            id = self.import_id_of(entry).unwrap_or(NO_WORD);
+        }
+        self.ids.borrow_mut().insert(entry.clone(), id);
+        // resolve_block's for an id past the dictionary, which touches no reading
+        if self.blocked_entries.contains(entry) && id >= self.vocabulary_size {
+            self.blocked_ids.borrow_mut().add(id as i64, 1.0);
+        }
+        id
     }
 
     pub fn known(&mut self, entry: &Entry) -> i32 {
-        if self.knows(entry) { self.id(entry) } else { NO_WORD }
+        self.known_id(entry)
     }
 
     /// The ids of [text], user's and dictionary's: those a pair after it goes on from.
@@ -1049,7 +1057,7 @@ impl<'d> UserModel<'d> {
         }
         if let Some(ids) = self.new_by_text.get(text) {
             for &id in ids {
-                if self.entries.get(&id).is_some_and(|e| self.ids.contains_key(e)) && !out.contains(&id) {
+                if self.entries.get(&id).is_some_and(|e| self.ids.borrow().contains_key(e)) && !out.contains(&id) {
                     out.push(id);
                 }
             }
@@ -1149,18 +1157,20 @@ impl<'d> UserModel<'d> {
                 self.blocked_readings.remove(&reading);
             }
         }
-        self.blocked_ids.add(id as i64, if add { 1.0 } else { -1.0 });
+        self.blocked_ids.borrow_mut().add(id as i64, if add { 1.0 } else { -1.0 });
     }
 
     pub fn blocked_at(&self, word: i32, node: i32) -> bool {
         self.is_held(word)
-            || (self.blocked_ids.get(word as i64) > 0.0
+            || (self.blocked_ids.borrow().get(word as i64) > 0.0
                 && (word >= self.vocabulary_size || self.blocked_readings.contains(&key(node, word))))
             || (self.merged_stale && self.in_stale_base(word))
     }
 
     pub fn blocked_any(&self, word: i32) -> bool {
-        self.is_held(word) || self.blocked_ids.get(word as i64) > 0.0 || (self.merged_stale && self.in_stale_base(word))
+        self.is_held(word)
+            || self.blocked_ids.borrow().get(word as i64) > 0.0
+            || (self.merged_stale && self.in_stale_base(word))
     }
 
     pub fn held(&self) -> &Arc<HeldWords> {
@@ -1286,7 +1296,7 @@ impl<'d> UserModel<'d> {
 
     /// By reading.
     pub fn entries_of(&self, text: &[u16]) -> Vec<Entry> {
-        let mut out: Vec<Entry> = self.ids.keys().filter(|e| e.text == text).cloned().collect();
+        let mut out: Vec<Entry> = self.ids.borrow().keys().filter(|e| e.text == text).cloned().collect();
         out.sort();
         out
     }
@@ -1296,7 +1306,7 @@ impl<'d> UserModel<'d> {
         let mut best: Option<(&Entry, f32)> = None;
         for &id in self.new_by_text.get(text).map(Vec::as_slice).unwrap_or(&[]) {
             let e = &self.new_words[(id - self.vocabulary_size) as usize];
-            let Some(&known) = self.ids.get(e) else { continue };
+            let Some(&known) = self.ids.borrow().get(e) else { continue };
             let c = self.counts.get(key(NO_WORD, known));
             if best.is_none_or(|(_, b)| c > b) {
                 best = Some((e, c));
@@ -1322,11 +1332,11 @@ impl<'d> UserModel<'d> {
     }
 
     pub fn has_text(&self, text: &[u16]) -> bool {
-        self.ids.keys().any(|e| e.text == text)
+        self.ids.borrow().keys().any(|e| e.text == text)
     }
 
     pub fn knows(&self, entry: &Entry) -> bool {
-        self.ids.get(entry).is_some_and(|&id| !self.gone(id))
+        self.ids.borrow().get(entry).is_some_and(|&id| !self.gone(id))
             || self.in_dictionary(entry) != NO_WORD
             || self.merged_id(entry) != NO_WORD
             || self.import_id_of(entry).is_some()
@@ -1471,7 +1481,7 @@ impl UserWords for UserModel<'_> {
             ImportTrie::new(imports, self.import_base, &|place| {
                 let entry =
                     Entry::new(imports.text(place as usize).to_vec(), imports.syllables(place as usize).to_vec());
-                self.ids.get(&entry).is_some_and(|&i| i != self.import_base + place)
+                self.ids.borrow().get(&entry).is_some_and(|&i| i != self.import_base + place)
                     || self.in_dictionary(&entry) != NO_WORD
                     || self.merged_id(&entry) != NO_WORD
             })
