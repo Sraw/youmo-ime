@@ -391,6 +391,13 @@ internal val COMMANDS = listOf(
         args.options["misses"]?.let { path -> File(path).printWriter().use { w -> r.misses.forEach(w::println) } }
         if ("gate" in args.options && r.accuracy < ReadingsRun.GATE) 1 else 0
     },
+    Command("decode-dump", "<pinyin.data> <inputs.txt> <out.tsv> [--no-typos]", 3..3, "no-typos") { args, _, _ ->
+        val (dataPath, inputsPath, outPath) = args.operands
+        File(outPath).bufferedWriter().use { w ->
+            File(inputsPath).useLines { DecodeDump.run(loadData(dataPath), it, typos = "no-typos" !in args.options, w) }
+        }
+        0
+    },
     Command("chars", "<pinyin.data>", 1..1) { args, out, _ ->
         CharRanks.report(CharRanks(loadData(args.operands[0])).measure(), out)
         0
@@ -456,7 +463,7 @@ internal class Command(
     val options = options.toSet()
 }
 
-private val FLAGS = setOf("gate", "stale", "jvm", "first-char", "typed", "split")
+private val FLAGS = setOf("gate", "stale", "jvm", "first-char", "typed", "split", "no-typos")
 
 /** Positional arguments and `--name value` options; a [FLAGS] one has an empty value. */
 internal class Arguments(args: Array<String>) {

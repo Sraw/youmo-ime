@@ -1,0 +1,20 @@
+[package]
+name = "youmo-engine-cli"
+description = "The Rust engine on the command line: decodes dumped for the parity checks, and timed"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "youmo-engine"
+path = "src/main.rs"
+
+[dependencies]
+youmo-engine = { path = "../core" }
+memmap2 = "0.9"
+
+[lints.rust]
+# mapping a file is unsafe in Rust's terms (another process may change it); the core stays without
+unsafe_code = "allow"
