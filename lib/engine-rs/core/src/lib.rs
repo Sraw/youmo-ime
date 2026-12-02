@@ -18,6 +18,7 @@ pub mod lattice;
 pub mod learn;
 pub mod pinyin;
 pub mod platform;
+pub mod rerank;
 pub mod store;
 pub mod stroke;
 pub mod table;
