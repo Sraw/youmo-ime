@@ -74,8 +74,9 @@ class LearnState {
     var restoredMinute = -1
 
     private val statMap = HashMap<StatKey, Stat>()
-    // statMap by code, for a code's used words: kept in step with statMap, as only this class changes it
-    private val statsByCode = HashMap<Code, HashMap<StatKey, Stat>>()
+    // statMap by code, for a code's used words: kept in step with statMap, as only this class changes it. Linked here
+    // and below, as their order reaches what sessions inject: a hash order would be the JVM's, no other engine's
+    private val statsByCode = HashMap<Code, LinkedHashMap<StatKey, Stat>>()
     val stats: Map<StatKey, Stat> get() = statMap
 
     /** The rows of what was used under [code]. */
@@ -83,8 +84,8 @@ class LearnState {
 
     // rows spelling their words in full or by 简拼, by word and by keyboard and first key
     // ([SpelledForm.filedUnder]): counts at a key with no pass over every row after each commit; kept in step with statMap
-    private val statsByWord = HashMap<Pair<String, String>, HashMap<StatKey, Stat>>()
-    private val spelledByFirst = HashMap<Pair<String, Char>, HashMap<StatKey, Stat>>()
+    private val statsByWord = HashMap<Pair<String, String>, LinkedHashMap<StatKey, Stat>>()
+    private val spelledByFirst = HashMap<Pair<String, Char>, LinkedHashMap<StatKey, Stat>>()
 
     /** Rows of [text] read [reading] under codes spelling it in full or by 简拼 ([SpelledForm]), on any keyboard. */
     fun statsOf(text: String, reading: String): Map<StatKey, Stat> = statsByWord[text to reading].orEmpty()
@@ -94,13 +95,13 @@ class LearnState {
 
     /** Words of whole commits by text, then reading: when each was used ([WordUseRow]). */
     val wordUses = HashMap<String, HashMap<String, DayCounts>>()
-    val firsts = HashMap<FirstKey, First>()
+    val firsts = LinkedHashMap<FirstKey, First>()
     val pending = HashMap<String, Pending>()
     val mine = HashMap<String, Mine>()
     val pairs = HashMap<PairKey, Counted>()
     /** Whole commits of [Phrases] by text, and the 联想 picks continued with one. */
     val phrases = HashMap<String, Counted>()
-    val pins = HashMap<Code, Words>()
+    val pins = LinkedHashMap<Code, Words>()
     val bars = HashMap<Take, Counted>()
     val enWords = HashMap<String, EnWord>()
     val enPairs = HashMap<Pair<String, String>, Counted>()
@@ -436,11 +437,11 @@ class LearnState {
 
     private fun putStat(key: StatKey, stat: Stat) {
         statMap[key] = stat
-        statsByCode.getOrPut(key.code) { HashMap() }[key] = stat
+        statsByCode.getOrPut(key.code) { LinkedHashMap() }[key] = stat
         // only rows the cross-spelling counts use: words of two+ syllables spelt in full or by 简拼
         val spelled = spelledKey(key) ?: return
-        statsByWord.getOrPut(key.text to key.reading) { HashMap(2) }[key] = stat
-        spelledByFirst.getOrPut(spelled) { HashMap() }[key] = stat
+        statsByWord.getOrPut(key.text to key.reading) { LinkedHashMap(2) }[key] = stat
+        spelledByFirst.getOrPut(spelled) { LinkedHashMap() }[key] = stat
     }
 
     private fun spelledKey(key: StatKey): Pair<String, Char>? {
@@ -450,7 +451,7 @@ class LearnState {
         return SpelledForm.filedUnder(kind, key.code.keys, key.reading)?.let { kind to it }
     }
 
-    private fun <K> HashMap<K, HashMap<StatKey, Stat>>.drop(at: K, key: StatKey) {
+    private fun <K> HashMap<K, LinkedHashMap<StatKey, Stat>>.drop(at: K, key: StatKey) {
         val of = this[at] ?: return
         of.remove(key)
         if (of.isEmpty()) remove(at)
