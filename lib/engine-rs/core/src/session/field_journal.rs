@@ -14,7 +14,7 @@ pub struct Record<'a> {
 
 /// `FieldJournal`: a session's [CommitJournal] tied to the learning record, dropped once the record was rewritten
 /// or learning stopped. The Kotlin one's `undone` hook is [undone] while [tells]: a table drains it after each
-/// call that settles; its `cleared` hook, handwriting's, is not here yet.
+/// call that settles; its `cleared` hook, handwriting's, is [clears].
 #[derive(Default)]
 pub struct FieldJournal {
     pub journal: CommitJournal,
@@ -24,6 +24,8 @@ pub struct FieldJournal {
     pub tells: bool,
     /// `undone`: the commits taken back as their text was deleted, oldest first.
     pub undone: Vec<Commit>,
+    /// How many times it dropped all: the Kotlin one's `cleared` hook, which handwriting reads by count.
+    pub clears: u64,
 }
 
 impl FieldJournal {
@@ -38,6 +40,7 @@ impl FieldJournal {
 
     pub fn clear(&mut self) {
         self.journal.clear();
+        self.clears += 1;
     }
 
     pub fn pending(&mut self, r: &Record) -> Vec<Commit> {

@@ -29,6 +29,7 @@ pub use autocorrect::{Autocorrect, KNOWN_MARGIN, MAX_CORRECTION, MIN_CORRECTED, 
 pub use blocks::EnglishBlocks;
 pub use corrections::{Corrections, Found, Made};
 pub use data::{EnglishData, key};
+pub(crate) use decoder::run_end;
 pub use decoder::{
     EnglishDecoder, EnglishScorer, KeyCost, LIKE_CONTRACTIONS, MAX_KEYS, NINE_KEY_COSTS, Suggestion, TapCost,
     TypingCosts, nine_key_cost, nine_key_tap,

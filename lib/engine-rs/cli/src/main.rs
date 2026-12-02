@@ -31,6 +31,9 @@
 //!   driven by a script, in the format of ime-eval's `stroke-session-dump`; the times to make and run on stderr.
 //! - `table-session-dump <table.data> <pinyin.data> <script>`: a table session driven by a script, the pinyin data
 //!   its word model and lookup, in the format of ime-eval's `table-session-dump`; the time to run it on stderr.
+//! - `glide-session-dump <pinyin.data> <script> [--table <table.data> --name <kind>]` and
+//!   `handwriting-session-dump <pinyin.data> <script>`: glides on a stand-in input method, and handwriting alone or
+//!   under an InkOver, in the formats of ime-eval's commands of those names.
 
 mod rerank_dump;
 
@@ -51,7 +54,7 @@ use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine english-session-dump <english.data> <script>\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]\n       youmo-engine dict-compile <pinyin.data> <out.ymd> <source>...\n       youmo-engine phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]\n       youmo-engine reading-dump <pinyin.data> <charinfo.data> <inputs> [--strokes <stroke.data>]\n       youmo-engine session-dump <pinyin.data> <script>\n       youmo-engine stroke-session-dump <pinyin.data> <stroke.data> <script> [--charinfo <charinfo.data>]\n       youmo-engine table-session-dump <table.data> <pinyin.data> <script>"
+        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine english-session-dump <english.data> <script>\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]\n       youmo-engine dict-compile <pinyin.data> <out.ymd> <source>...\n       youmo-engine phrase-dump <dir> <inputs> [--charinfo <charinfo.data>] [--words <pinyin.data>]\n       youmo-engine reading-dump <pinyin.data> <charinfo.data> <inputs> [--strokes <stroke.data>]\n       youmo-engine session-dump <pinyin.data> <script>\n       youmo-engine stroke-session-dump <pinyin.data> <stroke.data> <script> [--charinfo <charinfo.data>]\n       youmo-engine table-session-dump <table.data> <pinyin.data> <script>\n       youmo-engine glide-session-dump <pinyin.data> <script> [--table <table.data> --name <kind>]\n       youmo-engine handwriting-session-dump <pinyin.data> <script>"
     );
     ExitCode::from(2)
 }
@@ -86,6 +89,29 @@ fn session_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     let started = Instant::now();
     let mut lines = String::new();
     youmo_engine::session::dump::run(&data, &script, &mut lines);
+    eprintln!("run_ms\t{:.1}", started.elapsed().as_secs_f64() * 1000.0);
+    std::io::stdout().lock().write_all(lines.as_bytes())?;
+    Ok(())
+}
+
+/// `glide-session-dump <pinyin.data> <script> [--table <table.data> --name <kind>]` and
+/// `handwriting-session-dump <pinyin.data> <script>`.
+fn wrapping_session_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let option = |name: &str| args.iter().position(|a| a == name).and_then(|at| args.get(at + 1));
+    let data_map = map(&args[2])?;
+    let data = PinyinData::open(&data_map, false)?;
+    let script = std::fs::read_to_string(&args[3])?;
+    let started = Instant::now();
+    let mut lines = String::new();
+    if args[1] == "glide-session-dump" {
+        let table_map = option("--table").map(|p| map(p)).transpose()?;
+        let table =
+            table_map.as_ref().map(|m| CodeTable::open(m, false)).transpose()?.map(TableDictionary::new).transpose()?;
+        let name = option("--name").map_or("", String::as_str);
+        youmo_engine::glide::dump::run(&data, table.as_ref(), name, &script, &mut lines);
+    } else {
+        youmo_engine::handwriting::session_dump::run(&data, &script, &mut lines);
+    }
     eprintln!("run_ms\t{:.1}", started.elapsed().as_secs_f64() * 1000.0);
     std::io::stdout().lock().write_all(lines.as_bytes())?;
     Ok(())
@@ -313,6 +339,9 @@ fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     }
     if mode == "table-session-dump" {
         return table_session_dump(args);
+    }
+    if mode == "glide-session-dump" || mode == "handwriting-session-dump" {
+        return wrapping_session_dump(args);
     }
     if mode == "table-dump" {
         return table_dump(args);
