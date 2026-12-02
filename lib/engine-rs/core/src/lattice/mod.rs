@@ -43,4 +43,10 @@ pub trait WordScorer {
 
     /// The score of [word] after a [context] this scorer made, [trigrams] its own of it.
     fn score_after(&self, context: i64, trigrams: Trigrams, word: i32) -> f32;
+
+    /// `score(prev2, prev, word)`: one word's score, its context looked up for it alone.
+    fn score(&self, prev2: i32, prev: i32, word: i32) -> f32 {
+        let context = self.context(prev2, prev);
+        self.score_after(context, self.trigrams(context), word)
+    }
 }

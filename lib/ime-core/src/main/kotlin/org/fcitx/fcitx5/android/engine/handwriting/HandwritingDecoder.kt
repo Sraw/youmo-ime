@@ -103,7 +103,8 @@ class HandwritingDecoder(
 
     fun reads(position: InkReading): Boolean = position.texts.any { !held(it) }
 
-    internal var keptTo = -1
+    // public for the Rust port's parity dump (ime-eval), which holds the reuse of searches to it
+    var keptTo = -1
         private set
 
     private var searchedBeams: Array<List<State>?> = emptyArray()

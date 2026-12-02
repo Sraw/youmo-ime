@@ -317,15 +317,15 @@ fn decode(data: &PinyinData, config: &Config, inputs: &[&str], out: &mut String)
 
 /// A trie laid out breadth first, children in syllable order and together, as the app's tries are.
 #[derive(Default)]
-struct ListTrie {
-    syllable: Vec<i32>,
-    first_child: Vec<i32>,
-    child_count: Vec<i32>,
-    words: Vec<Vec<i32>>,
+pub(crate) struct ListTrie {
+    pub(crate) syllable: Vec<i32>,
+    pub(crate) first_child: Vec<i32>,
+    pub(crate) child_count: Vec<i32>,
+    pub(crate) words: Vec<Vec<i32>>,
 }
 
 impl ListTrie {
-    fn of(entries: &[(&[i32], i32)]) -> Self {
+    pub(crate) fn of(entries: &[(&[i32], i32)]) -> Self {
         // the paths each node stands for, built level by level
         let mut t = ListTrie::default();
         let mut level: Vec<Vec<i32>> = vec![Vec::new()];
@@ -370,7 +370,7 @@ impl ListTrie {
         t
     }
 
-    fn child(&self, node: i32, syllable: i32) -> i32 {
+    pub(crate) fn child(&self, node: i32, syllable: i32) -> i32 {
         let first = self.first_child[node as usize];
         (first..first + self.child_count[node as usize]).find(|&c| self.syllable[c as usize] == syllable).unwrap_or(-1)
     }
