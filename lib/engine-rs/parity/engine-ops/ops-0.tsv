@@ -1,0 +1,433 @@
+@settings
+?pinyinof	上下	中国	你好	大家	一	上	中	了	a	上下文	
+Q	上下	an an
+Q	中国	-
+Q	你好	-
+Q	大家	-
+Q	一	a
+Q	上	an
+Q	中	de
+Q	了	shi
+Q	a	-
+Q	上下文	-
+Q		-
+?bounds	上下	中国	你好	大家	一	上	中	了	a	上下文	
+Q	上下	0,1,2
+Q	中国	0,1,2
+Q	你好	0,1,2
+Q	大家	0,1,2
+Q	一	0,1
+Q	上	0,1
+Q	中	0,1
+Q	了	0,1
+Q	a	0,1
+Q	上下文	0,1,2,3
+Q		0
+?logprobs	上下	中国	你好	大家	一	上	中	了	a	上下文	
+Q	上下	-1060363684
+Q	中国	-1052189392
+Q	你好	-1050673152
+Q	大家	-1050673152
+Q	一	-1071703696
+Q	上	-1064130785
+Q	中	-1063699777
+Q	了	-1060457636
+Q	a	-1059061760
+Q	上下文	-1050210126
+Q		0
+?charsyl	一	上	中	了	行	a	𠀀
+Q	一	0,308
+Q	上	2,3
+Q	中	63
+Q	了	308
+Q	行	-
+Q	a	-
+Q	𠀀	-
+?charreading	一	上	中	了	行	a
+Q	一	a/shi
+Q	上	an/ang
+Q	中	de
+Q	了	shi
+Q	行	
+Q	a	
+@addword	上下	shang'xia
+Q	1
+@addword	中国	zhong'guo
+Q	1
+@addword	大家	da'jia
+Q	1
+@blockword	一	yi
+Q	1
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	6	0	1
+=	上下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	122	1
+=		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	𠜎	丐	仁	仅
+e	engine-pinyin	0	104	1
+=		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丐	仅	仄	丗
+e	engine-pinyin	0	111	1
+=		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	仈乵	丁	丐
+e	engine-pinyin	0	110	1
+=		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	丗	丁
+e	engine-pinyin	0	103	1
+=		zhong	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	仇	中国	仈	仆	丗	仈乂	丁
+e	engine-pinyin	0	103	1
+=		zhong g	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	中国	仇	仈	仆	丗	丁
+e	engine-pinyin	0	117	1
+=		zhong gu	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	中国	仇	仈	仆	丗	丁
+e	engine-pinyin	0	111	1
+=		zhong guo	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	中国	仇	仈	仆	丗	丁
+e	engine-pinyin	6	0	1
+=	中国		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	110	1
+=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	乴	乲	乭	买	乮	乯	乳
+e	engine-pinyin	0	105	1
+=		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	乲	乭i	买i	乮i	乯i	乭	买
+e	engine-pinyin	0	104	1
+=		ni h	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲之	乲乇	乲与	乲么	乭	买
+e	engine-pinyin	0	97	1
+=		ni ha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	乭	买
+e	engine-pinyin	0	111	1
+=		ni hao	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	乲义	乲乇	乲与	乲么	乲乊	乭	买
+e	engine-pinyin	6	0	1
+=	乲义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	什
+e	engine-pinyin	0	100	1
+=		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
+c	丯	丰	丵	丶	丬	丫	临
+e	engine-pinyin	0	97	1
+=		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	丘	严	两	丣
+e	engine-pinyin	0	106	1
+=		da j	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	大家	丘	严	两	丣
+e	engine-pinyin	0	105	1
+=		da ji	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	大家	丘	严	两	丣
+e	engine-pinyin	0	97	1
+=		da jia	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	大家	丘	严	两	丣
+e	engine-pinyin	6	0	1
+=	大家		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	105	1
+=		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
+c	于	二	些	一	亚	亏	五
+e	engine-pinyin	6	0	1
+=	于		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丳于
+e	engine-pinyin	0	116	1
+=		t	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亦	交	亩	亥	产	亨
+e	engine-pinyin	0	97	1
+=		ta	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亦	交	亨	亩	亥	产
+e	engine-pinyin	6	0	1
+=	亦		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	仇乣产乁	亄	乫	丙亴亞
+e	engine-pinyin	0	119	1
+=		w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	享	亪	亮	亯
+e	engine-pinyin	0	111	1
+=		wo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亭	京	七	亪	享	亮	亯
+e	engine-pinyin	0	109	1
+=		wo m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭下	亭乨	亭乧	京下	京乨	亭	京
+e	engine-pinyin	0	101	1
+=		wo me	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	0	110	1
+=		wo men	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+e	engine-pinyin	6	0	1
+=	亭乨		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	115	1
+=		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	104	1
+=		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
+c	亃	于	二	丅	予	亟	些
+e	engine-pinyin	0	97	1
+=		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	110	1
+=		shan	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	103	1
+=		shang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	120	1
+=		shang x	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	105	1
+=		shang xi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	0	97	1
+=		shang xia	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	上下	亃	丅	亅	亄	丈	亂
+e	engine-pinyin	6	0	1
+=	上下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?words	ADDED
+Q	上下	shang xia	0	20428	0	0
+Q	中国	zhong guo	0	20428	0	1
+Q	大家	da jia	0	20428	0	2
+?words	LEARNED
+?words	BLOCKED
+Q	一	yi	0	-2147483648	-2147483648	0
+?counts
+Q	3	0	1
+!removewords	ADDED	0,2
+L	Done	1
+?words	ADDED
+Q	中国	zhong guo	0	20428	0	0
+?words	LEARNED
+?words	BLOCKED
+Q	一	yi	0	-2147483648	-2147483648	0
+?counts
+Q	1	0	1
+!undo	-
+L	Unavailable
+?words	ADDED
+Q	中国	zhong guo	0	20428	0	0
+?words	LEARNED
+?words	BLOCKED
+Q	一	yi	0	-2147483648	-2147483648	0
+?counts
+Q	1	0	1
+!removewords	LEARNED	all
+L	Done	2
+!removewords	BLOCKED	all
+L	Done	3
+?words	ADDED
+Q	中国	zhong guo	0	20428	0	0
+?words	LEARNED
+?words	BLOCKED
+?counts
+Q	1	0	0
+!undo	-
+L	Done	0
+?words	ADDED
+Q	中国	zhong guo	0	20428	0	0
+?words	LEARNED
+?words	BLOCKED
+Q	一	yi	0	-2147483648	-2147483648	0
+?counts
+Q	1	0	1
+?export
+Q	中国 zhong'guo
+Q	!一 yi
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	104	1
+=		th	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	th	they're	their	thmoatgknz	fu	they	thatngp
+e	keyboard-us	0	101	1
+=		the	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	the	they're	their	they	te	tgeea	tgeirrdu
+e	keyboard-us	0	32	1
+=	the 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	116	1
+=		t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	t	they're	tyrsyane	tseesngtld'h	te	tjcocfnls	tilo
+e	keyboard-us	0	101	1
+=		te	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	te	Tevanczen	teiooabth	re	the	e	teeeersgsa
+e	keyboard-us	0	104	1
+=		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	teh	they're	the	te	their	tshjau	they
+e	keyboard-us	0	32	1
+=	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	104	1
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	heawkagea	had	hznletq	hihp	Hood	hsffsp
+e	keyboard-us	0	101	1
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hell	hetufrpmoe	uue	her	e
+e	keyboard-us	0	108	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hell	hello	she'll	he'll	uk	hdlbeogrdu
+e	keyboard-us	0	108	1
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	she'll	hello	he'll	we'll	le'l	shell
+e	keyboard-us	0	111	1
+=		hello	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell	help	held
+e	keyboard-us	0	32	1
+=	hello 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	100	1
+=		d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	d	dejoi	Dneom	desjefu	doo	dke	decsethu'e
+e	keyboard-us	0	111	1
+=		do	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	do	doo	dodvaqe	done	d	mdo	don't
+e	keyboard-us	0	110	1
+=		don	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don	eonunnrtebt	done	don't	do	doo	d
+e	keyboard-us	0	116	1
+=		dont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	don't	dont	ssont	ekng	ojy	soft	do
+e	keyboard-us	0	32	1
+=	don't 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	omimwxoqu	dejoi	Xnebo	ssa	ejnfbjtemna'd
+e	keyboard-us	0	104	1
+=		h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	h	heawkagea	Hood	had	hznletq	hihp	hsffsp
+e	keyboard-us	0	101	1
+=		he	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	he	heawkagea	hello	hell	hetufrpmoe	uue	the
+e	keyboard-us	0	108	1
+=		hel	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hel	hello	hell	she'll	he'll	uk	hdlbeogrdu
+e	keyboard-us	0	108	1
+=		hell	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	hell	hello	she'll	he'll	we'll	le'l	shell
+e	keyboard-us	0	111	1
+=		hello	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	hello	hell	she'll	he'll	shell	help	held
+e	keyboard-us	0	32	1
+=	hello 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	don't
+e	keyboard-us	0	103	1
+=		g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	g	gvksdotsaj	gqfzufxebbin	gpde	gop	gnwsvzpsia	gsehvdiesz
+e	keyboard-us	0	111	1
+=		go	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	go	gop	gowbl	gololsft	vp	goods	too
+e	keyboard-us	0	111	1
+=		goo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	gop	goo	Hood	too	goods	doo	vp
+e	keyboard-us	0	100	1
+=		good	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Hood	good	goods	gop	too	gpde	fod
+e	keyboard-us	0	32	1
+=	Hood 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
+c	ttlsswh	loeeoe	hello	omimwxoqu	dejoi	Xnebo	ssa
+e	keyboard-us	0	122	1
+=		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx	zdkaurt	zgmntcsij
+e	keyboard-us	0	101	1
+=		ze	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ze	zediaattri	e	zezotaneuk	d	te	Ke
+e	keyboard-us	0	98	1
+=		zeb	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	zeb	ezbtesb	e	seen	aeh	B	sze
+e	keyboard-us	0	114	1
+=		zebr	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	zebr	er	xdrbr	see
+e	keyboard-us	0	97	1
+=		zebra	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	zebra
+e	keyboard-us	0	32	1
+=	zebra 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	keyboard-us	0	122	1
+=		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx	zdkaurt	zgmntcsij
+e	keyboard-us	0	101	1
+=		ze	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ze	zediaattri	e	zezotaneuk	d	te	Ke
+e	keyboard-us	0	98	1
+=		zeb	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	zeb	ezbtesb	zebra	e	seen	aeh	B
+e	keyboard-us	0	114	1
+=		zebr	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	zebr	zebra	er	xdrbr	see
+e	keyboard-us	0	97	1
+=		zebra	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	zebra
+e	keyboard-us	0	32	1
+=	zebra 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	zebra
+?english
+Q	Hood	LEARNED	1073741824	0
+Q	hello	LEARNED	1073741824	0
+Q	zebra	LEARNED	1073741824	0
+Q	don't	LEARNED	1065353216	0
+Q	teh	LEARNED	1065353216	0
+Q	the	LEARNED	1065353216	0
+@addenglish	Youmo
+Q	1
+@addenglish	the
+Q	1
+@addenglish	two words
+Q	0
+?english
+Q	Hood	LEARNED	1073741824	0
+Q	Youmo	ADDED	1073741824	1
+Q	hello	LEARNED	1073741824	0
+Q	the	ADDED	1073741824	1
+Q	zebra	LEARNED	1073741824	0
+Q	don't	LEARNED	1065353216	0
+Q	teh	LEARNED	1065353216	0
+@forgetenglish	Youmo	zebra
+!restorecorrection	teh	dont
+L	Done	0
+?english
+Q	Hood	LEARNED	1073741824	0
+Q	hello	LEARNED	1073741824	0
+Q	the	ADDED	1073741824	1
+Q	don't	LEARNED	1065353216	0
+Q	teh	LEARNED	1065353216	0
+?export
+Q	中国 zhong'guo
+Q	!一 yi
+!resettableorder	engine-wubi
+L	Done	0
+!resettableorder	engine-pinyin
+L	Done	0

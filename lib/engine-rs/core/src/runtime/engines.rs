@@ -101,12 +101,27 @@ pub struct Engines<'d> {
     pub(super) undo: Option<(i64, super::learning_ops::Inverse)>,
     // the latest handwriting piece ended by a dropped session, so the replacement does not let a late reading in
     ink_ended_before: i32,
+    pub(super) upkeep: super::upkeep::Upkeep<'d>,
 }
 
 impl<'d> Engines<'d> {
     /// [files]: where the user's data lives (memory only if None); [learn_clock] the record's time; [clock] the
-    /// sessions' uptime and wall time, both set by the owner.
+    /// sessions' uptime and wall time, both set by the owner. Started as [Engines::started] with no install file.
     pub fn new(
+        assets: Rc<EngineAssets<'d>>,
+        files: Option<Arc<dyn UserFiles>>,
+        additions: Option<Additions>,
+        learn_clock: Arc<dyn LearnClock>,
+        clock: Rc<Clock>,
+        on_error: OnError,
+        seams: Box<dyn Seams<'d> + 'd>,
+    ) -> Self {
+        Self::unstarted(assets, files, additions, learn_clock, clock, on_error, seams)
+            .started(super::upkeep::Start::default())
+    }
+
+    /// As [Engines::new], for [Engines::started] to start.
+    pub fn unstarted(
         assets: Rc<EngineAssets<'d>>,
         files: Option<Arc<dyn UserFiles>>,
         additions: Option<Additions>,
@@ -128,6 +143,7 @@ impl<'d> Engines<'d> {
             shuangpin: KeyboardPair::shuangpin(),
             undo: None,
             ink_ended_before: NO_PIECE,
+            upkeep: Default::default(),
         }
     }
 
@@ -206,6 +222,9 @@ impl<'d> Engines<'d> {
 
     /// `onEvent`: nothing picked is learned unless [learning]; [payload] what the host's key carries.
     pub fn on_event(&mut self, im: &str, event: i32, arg: i32, learning: bool, payload: Option<&Action>) -> Snapshot {
+        if im::LATIN_IMS.contains(&im) {
+            self.sync_latin();
+        }
         if !self.own_keys && event == event::CHAR && is_own_keys_code(arg) {
             return self.swallowed(im);
         }
@@ -293,6 +312,7 @@ impl<'d> Engines<'d> {
         for t in texts {
             self.parts.lexicon.borrow_mut().un_add(&t);
         }
+        self.backup_if_due();
     }
 
     /// `pressShown`: false with no keyboard made, where a pair would make one just to take it.

@@ -46,6 +46,12 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
 - **Platform ports**: none across the boundary. The platform hands over directories at start
   (`engine/`, `user/`); the engine reads with mmap and writes with `std::fs`, keeps its own clock and its
   own worker threads.
+- **Work off the keys** (`BackgroundWork`, `InBackground`: log compactions, automatic backups): the owner drives
+  it. `Engines` takes a `store::Executor`; `runtime::background::Queued` is one that queues the work and runs it
+  when the owner calls `run()`, on whatever thread it picks, `busy()` being UAT's idle signal; with none the work
+  runs in place, as the dumps do. Kotlin starts threads of its own, so what a call answers can hang on their
+  timing; here no answer does, and the parity scripts see each step's files as they are. `WarmUp` (paging data
+  in ahead of the first key) changes no answer and is not ported: the binding maps the files and may touch them.
 - **Errors**: a data file that does not fit is a `Result` (the Kotlin engine's `require`), shown as
   today. A panic is a bug: caught at the boundary (`catch_unwind`), logged, the key answered empty.
 - **Bindings**: UniFFI for Kotlin (Android) and Swift (iOS), measured against a hand-written `jni`
@@ -215,6 +221,20 @@ into the Kotlin user words on every lookup, and go once the user words move.
    The pinyin decoders over one user model share their look-ahead (`DecoderExtensions`, Kotlin's
    `decoderExtensions`): made by the first decoder to look ahead, with the scores then, kept for sessions made later
    and dropped when the user's words change, or with a setting once something was learned.
+   The management beyond typing (`parity/engine-ops/`, `EngineOpsParityTest`, the same dump with
+   `EngineDumpMore`'s lines): hand-written scripts over `fixture.data`, `parity/rerank/`'s two models as the
+   sentence models and `parity/user/`'s character levels. In memory: the dictionary's readings of texts
+   (`pinyinsOf`, word ends, log probabilities, characters' syllables and readings), the user's words removed by
+   kind and the removal undone, the export, English's list with words added, forgotten and corrected again,
+   `ResetTableOrder`. Over a user directory and an install id: word lists imported (comments, blocks, English
+   blocks, counts, an export with its learned words), batches listed, dropped and restored, every `BackupOp`
+   with automatic backups over 24 typing days (the oldest dropped), a backup and an export restored and
+   reverted, a restore's stash taken in at reopening. 生僻字屏蔽's choices made, its held texts and grid; each
+   sentence-model level on full pinyin and the nine keys; English's learned words typed in 中英混输 (two
+   spellings of one word, forgotten, with it and the habits off). `core/tests/engine_ops_parity.rs` holds the
+   Rust `Engines` to them, every line. Where the shape differs: an automatic backup is looked for after each call,
+   not in each commit's listener (a call commits once at most); 生僻字屏蔽's grid takes the tables' characters beyond
+   the BMP from its caller, until the tables are behind `Engines`; the grid and the held texts are not cached.
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -274,6 +294,13 @@ actions, 89,390 lines; all identical.
 The engine behind its doors (`engine-dump` in both, with the pack's `pinyin.data`, `english.data` and
 `stroke.data`; the pack has no 拆字 or emoji): the six golden cases' scripts, 12,329 events and 674 questions and
 management acts, a `*` taking whatever the real data shows at that index: 56,695 lines, all identical.
+The management beyond typing, on the same pack with its two sentence models (`engine-dump` in both, `EngineDumpMore`'s
+lines): the four ops goldens' scripts, and two over the eval sets' words (`realgen.py`'s, not kept): one over a user
+directory, the dictionary's readings of 304 texts and their characters, two word lists of 1,500 and 400 lines
+imported, dropped and restored, 4 × 12 typing days at each sentence-model level on full pinyin and the nine keys
+with automatic backups, every backup op, removals, a stash and English; one making 生僻字屏蔽's choices over 90 typed
+words, its grid over the real dictionary's characters (no `charlevels.data` in the pack: the fixed ranges). 33,536
+lines, all identical; the six cases above give the same 56,695 with 中英混输's user words synced.
 
 ### Running the checks
 
@@ -324,8 +351,12 @@ per line.
   `EngineHost`'s typing door and `LearningOp`'s management door, `EngineAssets` with the files handed in at start,
   `EngineSettings`, `Keyboard`, `KeyboardPair`, the field's context, `SessionFactory` (the pinyin family, 笔画查字
   over it and English; tables and 笔画 through seams, glide and handwriting not yet round the sessions),
-  `Learner` (`LearningFacade`), `Lexicon` (`UserLexicon`, `UserAdditions`), `learning_ops` (`LearningOps`,
-  `UserWord`); `dump`, the doors driven by script), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
+  `Learner` (`LearningFacade`), `Lexicon` (`UserLexicon`, `UserAdditions`, the 生僻字屏蔽 gate), `learning_ops`
+  (`LearningOps`, `UserWord`), `queries` (`LexiconFacade`'s and `EnglishLexicon`'s asks: the dictionary's
+  readings, held texts and the grid, English's list), `word_import` (`WordImport`, `ImportLayer`), `upkeep`
+  (backups through the management door, `StashIntake`, the install id), `latin_sync` (`LatinSync`, the user's
+  Latin words handed in as `UserLatin`), `background` (`Queued`); the sentence models handed in at start
+  (`EngineAssets::with_models`, `picker`); `dump` and `dump_more`, the doors driven by script), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
   `user` (`UserModel`, `HabitCounts`, `UserScorer`, `LearningUse`, `DictionaryFile` and `DictionaryCompiler`,
   `WordText`, `WordPack`, `HistoryLines`, `RareGrid`, `RareChoice`; word lists: `WordLists`, `WordListFiles`,
   `DictionaryFormat`; other input methods' files: `ImportFiles` with Sogou's `.scel`, and `imports`' `LibimeFiles`,

@@ -39,10 +39,11 @@ internal class LatinSync(private val englishHas: (String) -> Boolean) {
         this.at = at
         this.state = state
         this.model = model
-        val listed = user.words.filter { w -> isLatin(w) && (w in user.addedWords || lacks.getOrPut(w) { !englishHas(w) }) }
+        // sorted, not in hash order: which spelling wins a tie and the order listed are then the same each run
+        val listed = user.words.sorted().filter { w -> isLatin(w) && (w in user.addedWords || lacks.getOrPut(w) { !englishHas(w) }) }
             // one spelling of a word learned two ways (github, GitHub): the added one, else the more used
             .groupBy { it.lowercase() }.values
-            .mapTo(HashSet()) { same -> same.maxWith(compareBy({ it in user.addedWords }, { user.count(it) })) }
+            .mapTo(LinkedHashSet()) { same -> same.maxWith(compareBy({ it in user.addedWords }, { user.count(it) })) }
         lexicon.listLatin(listed)
         words.set(listed.mapTo(HashSet()) { it.lowercase() })
     }

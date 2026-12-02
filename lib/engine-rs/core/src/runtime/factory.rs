@@ -11,7 +11,7 @@ use super::extensions::DecoderExtensions;
 use super::keyboard_pair::letters_of;
 use super::learner::Learner;
 use super::lexicon::{Home, Lexicon};
-use super::settings::EngineSettings;
+use super::settings::{EngineSettings, ModelLevel};
 use super::{EngineSession, im};
 use crate::data::NO_WORD;
 use crate::english::{EnglishParts, EnglishPhrases, EnglishSession, EnglishUser};
@@ -194,6 +194,9 @@ fn handwriting_session<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Handwriting
     p.coarse = parts.coarse();
     p.page_size = s.page_size as usize;
     p.prediction = s.prediction;
+    let gate = parts.lexicon.borrow_mut().gate();
+    p.held = Rc::new(move |t| gate.holds(t));
+    p.reranker = assets.picker(s.model_level.min(ModelLevel::Medium), false);
     let (lexicon, learner) = (parts.lexicon.clone(), parts.learner.clone());
     p.block = Some(Box::new(move |m: Option<&mut UserModel<'d>>, e: &Entry| {
         let entries = [e.clone()];
@@ -435,11 +438,13 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
         }
         _ => return None,
     };
-    Some(pinyin_session(typing, s, parts))
+    Some(pinyin_session(im, typing, s, parts))
 }
 
 fn with_latin<'d>(assets: &Rc<EngineAssets<'d>>) -> Vec<&'d dyn LatinSource> {
-    vec![assets.latin_words() as &dyn LatinSource]
+    let mut latin = vec![assets.latin_words() as &dyn LatinSource];
+    latin.extend(assets.user_latin().map(|u| u as &dyn LatinSource));
+    latin
 }
 
 /// What a pinyin-family session differs in (`pinyinSession`'s arguments).
@@ -460,7 +465,7 @@ impl<'d> Spec<'d> {
 }
 
 // `pinyinSession`: built-in phrases only on full pinyin's keyboards; the model as the habits switch says
-fn pinyin_session<'d>(spec: Spec<'d>, s: &EngineSettings, parts: &Parts<'d>) -> Typing<'d> {
+fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Parts<'d>) -> Typing<'d> {
     let mut learner = parts.learner.borrow_mut();
     let habits = learner.use_habits;
     let mut lexicon = parts.lexicon.borrow_mut();
@@ -499,6 +504,7 @@ fn pinyin_session<'d>(spec: Spec<'d>, s: &EngineSettings, parts: &Parts<'d>) -> 
     p.coarse = CoarseWords::of(&words, |w| index.find(&u16s(w)));
     p.learn_to = LearnTo { habits: learner.habits_now(), kind: spec.kind, ..LearnTo::default() };
     p.extensions = Some(parts.extensions.for_session(home.clone()));
+    p.reranker = assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
     drop(lexicon);
     drop(learner);
     Typing::new(PinyinSession::new(p, None), home)
