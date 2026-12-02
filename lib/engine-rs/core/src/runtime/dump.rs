@@ -7,10 +7,12 @@
 use super::assets::{Blobs, EngineAssets};
 use super::engines::{EngineHost, Engines};
 use super::factory::NoSeams;
+use super::keyboard;
 use super::settings::EngineSettings;
 use super::{UserWord, UserWordKind};
-use crate::data::{CodeTable, PinyinData, WordIndex};
+use crate::data::{CharInfo, CodeTable, PinyinData, WordIndex};
 use crate::english::EnglishData;
+use crate::glide::ROW_HEIGHT;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::learning_control::Span;
 use crate::learn::control::learning_op::{
@@ -20,7 +22,7 @@ use crate::pinyin::{Fuzzy, LatinWords, NineKeyLetters};
 use crate::reading::ReadingStyle;
 use crate::session::dump::write;
 use crate::session::script::{action, esc, unesc};
-use crate::session::{Clock, Context};
+use crate::session::{Action, Clock, Context};
 use crate::stroke::Strokes;
 use crate::stroke::dump::char_score;
 use std::rc::Rc;
@@ -39,9 +41,12 @@ pub fn run<'d>(data: &'d PinyinData<'d>, blobs: &'d dyn Blobs, script: &str, out
         .as_deref()
         .and_then(|b| CodeTable::open(b, false).ok())
         .and_then(|t| Strokes::new(t, char_score(data, &index)).ok());
+    let info_buf = blobs.load(super::assets::files::CHAR_INFO_DATA).ok();
+    let char_info = info_buf.as_deref().and_then(|b| CharInfo::open(b, false).ok());
     let assets = EngineAssets::new(data, &index, &latin, blobs, Box::new(|_| {}))
         .with_english(english.as_ref())
-        .with_strokes(strokes.as_ref());
+        .with_strokes(strokes.as_ref())
+        .with_char_info(char_info.as_ref());
     let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000)));
     let clock = Clock::shared();
     let engines =
@@ -127,6 +132,8 @@ impl Runner<'_> {
             Some('@') => self.set(&f, out),
             Some('?') => self.ask(&f, out),
             Some('!') => self.op(&f, out),
+            Some('g') => self.glide(&f, out),
+            Some('i') => self.ink(&f, out),
             _ => self.event(&f, out),
         }
     }
@@ -138,6 +145,49 @@ impl Runner<'_> {
         let payload = (f.len() > 5).then(|| action(&f[5..]));
         let s = self.engines.event(f[1], int(2), int(3), f[4] == "1", payload.as_ref());
         write(&s, out);
+    }
+
+    // `g im path keys shift caps`: read as the host asks before its key, answered `Q readings`, then sent with it
+    fn glide(&mut self, f: &[&str], out: &mut String) {
+        let keys = match f[3] {
+            "@" => Some(crate::glide::dump::qwerty()),
+            "#" => Some(nine_keys()),
+            _ => None,
+        };
+        let a = ["glide", f[2], if keys.is_some() { "a:0,0" } else { f[3] }, f[4], f[5]];
+        let Action::Glide { glide: Some(mut g), .. } = action(&a) else { panic!("a glide") };
+        if let Some(k) = keys {
+            g.keys = k;
+        }
+        let Some(read) = self.engines.glide(f[1], &g) else {
+            q(out, &["none".into()]);
+            return;
+        };
+        let readings = match &read {
+            Action::Glide { readings: Some(r), .. } => r
+                .iter()
+                .map(|r| format!("{}|{}|{}|{}", esc(&r.keys), esc(&r.word), r.score.to_bits() as i32, esc(&r.pinyin)))
+                .collect::<Vec<_>>()
+                .join(";"),
+            _ => "-".into(),
+        };
+        q(out, &[readings]);
+        let s = self.engines.event(f[1], keyboard::event::CHAR, keyboard::GLIDE, true, Some(&read));
+        write(&s, out);
+    }
+
+    // `i im shown piece [text score]...`: told the engine, and sent with its key if shown
+    fn ink(&mut self, f: &[&str], out: &mut String) {
+        let mut a = vec!["ink"];
+        a.extend_from_slice(&f[3..]);
+        let ink = action(&a);
+        let shown = on(f[2]);
+        self.engines.ink(&ink, shown, f[1]);
+        if shown {
+            let s = self.engines.event(f[1], keyboard::event::CHAR, keyboard::INK, true, Some(&ink));
+            write(&s, out);
+            self.engines.ink_sent(&ink, f[1]);
+        }
     }
 
     fn set(&mut self, f: &[&str], out: &mut String) {
@@ -176,6 +226,7 @@ impl Runner<'_> {
                     q(out, &word(&w));
                 }
             }
+            "?inkended" => q(out, &[self.engines.ink_ended().to_string()]),
             "?counts" => {
                 let c = self.engines.user_word_counts();
                 let n = |k| c.get(&k).copied().unwrap_or(0).to_string();
@@ -225,6 +276,19 @@ impl Runner<'_> {
         };
         OnCandidate::new(act, index, text)
     }
+}
+
+// `GlideLayout.nineKeys()`'s letters, as a glide's keys
+fn nine_keys() -> Vec<(u16, (f32, f32))> {
+    let letters = NineKeyLetters::standard();
+    let mut keys = Vec::new();
+    for d in b'2'..=b'9' {
+        let k = i32::from(d - b'1');
+        for &c in letters.letters(u16::from(d)) {
+            keys.push((c, ((k % 3) as f32 + 0.5, ROW_HEIGHT * ((k / 3) as f32 + 0.5))));
+        }
+    }
+    keys
 }
 
 /// Year, month, day, hour, minute, second of epoch milliseconds [ms] (proleptic Gregorian, as `Calendar`).

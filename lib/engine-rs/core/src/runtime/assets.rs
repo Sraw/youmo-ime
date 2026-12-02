@@ -5,7 +5,7 @@
 //! data and the strokes, which the owner makes and hands in since the sessions borrow them for as long, and the
 //! optional files read through [Blobs] at first need, each falling back to none with the error told once.
 
-use crate::data::{PinyinData, PinyinDictionary, WordIndex};
+use crate::data::{CharInfo, PinyinData, PinyinDictionary, WordIndex};
 use crate::english::EnglishData;
 use crate::phrase::{Chaizi, EmojiData, KeyedParts};
 use crate::pinyin::{LatinWords, NineKeyLetters, ShuangpinScheme, syllables};
@@ -72,6 +72,7 @@ pub struct EngineAssets<'d> {
     latin: &'d LatinWords<'d, 'd>,
     english: Option<&'d EnglishData<'d>>,
     strokes: Option<&'d Strokes<'d>>,
+    char_info: Option<&'d CharInfo<'d>>,
     emoji: OnceCell<EmojiData>,
     chaizi: OnceCell<Chaizi>,
     char_readings: OnceCell<HashMap<String, String>>,
@@ -95,6 +96,7 @@ impl<'d> EngineAssets<'d> {
             latin,
             english: None,
             strokes: None,
+            char_info: None,
             blobs,
             on_error,
             emoji_shows: Box::new(|_| true),
@@ -134,6 +136,16 @@ impl<'d> EngineAssets<'d> {
 
     pub fn strokes(&self) -> Option<&'d Strokes<'d>> {
         self.strokes
+    }
+
+    /// `charInfo`: `charinfo.data` opened by the owner; None: no mainland stroke orders known.
+    pub fn with_char_info(mut self, char_info: Option<&'d CharInfo<'d>>) -> Self {
+        self.char_info = char_info;
+        self
+    }
+
+    pub fn char_info(&self) -> Option<&'d CharInfo<'d>> {
+        self.char_info
     }
 
     pub fn dictionary(&self) -> &'d PinyinDictionary<'d> {

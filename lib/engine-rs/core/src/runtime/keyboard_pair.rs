@@ -8,8 +8,9 @@
 use super::im;
 use super::keyboard::{self, CHAIZI_U, LETTERS, PINYIN_18, PINYIN_NINE, PLACES, SHUANGPIN_14, SYLLABLES, event};
 use super::keyboard::{CUSTOM_BLOCK, TAPS, TAPS_18, ZHUYIN_FULL, ZHUYIN_NINE};
+use crate::glide::GlideLayout;
 use crate::pinyin::NineKeyLetters;
-use crate::session::{Action, Context, Snapshot};
+use crate::session::{Action, Context, GlidePath, Snapshot};
 use crate::text::Text;
 
 /// The keyboards a pair routes to, kept by the engine under their session names; one asked for is made.
@@ -166,8 +167,10 @@ impl KeyboardPair {
         }
         let glide = char && arg == keyboard::GLIDE;
         let letter = char && !syllable && (is_letter(arg) || glide);
-        // GlidePath carries no layout, so whether its keys are shared is the host's to say: full's till then
-        let glided = if glide { payload.and_then(|_| self.glided_by(false)) } else { None };
+        let glided = match payload {
+            Some(Action::Glide { glide: Some(g), .. }) if glide => self.glided_by(shares_keys(g)),
+            _ => None,
+        };
         let target: Option<String> = match keyed.or(glided) {
             Some(k) => Some(k.to_string()),
             None if to_full || letter => None,
@@ -219,6 +222,11 @@ impl KeyboardPair {
             Some(l) => merged(&l, next),
             None => next,
         }
+    }
+
+    /// `glidedBy(layout)` for [g]'s.
+    pub fn glided_by_path(&self, g: &GlidePath) -> Option<&'static str> {
+        self.glided_by(shares_keys(g))
     }
 
     /// `glidedBy`: the nine keys' session for a glide over a layout sharing keys.
@@ -313,6 +321,11 @@ pub fn is_letter(c: i32) -> bool {
 /// `pinyinsChaizi`.
 pub fn pinyins_chaizi(c: i32) -> bool {
     keyboard::chaizi_im(c) == im::PINYIN
+}
+
+// `GlideLayout.sharesKeys` of the layout [g] was drawn over
+fn shares_keys(g: &GlidePath) -> bool {
+    GlideLayout::new(&g.keys).shares_keys
 }
 
 /// `pinyinKeyed`: None for none.

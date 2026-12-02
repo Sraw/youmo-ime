@@ -5,6 +5,8 @@
 package org.fcitx.fcitx5.android.eval
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.glide.Glide
+import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.learn.control.ListedItem
@@ -14,8 +16,11 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.platform.Blobs
 import org.fcitx.fcitx5.android.engine.platform.Clock
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Engines
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Snapshot
@@ -39,7 +44,12 @@ import java.util.concurrent.Executor
  * `Q offers`; `@addword text pinyin` and `@blockword text pinyin` answered `Q 1|0`; `@make im`.
  *
  * `e im event arg 1|0 [action...]` sends a key ([SessionDump.action] as its payload), answered by the snapshot as
- * [SessionDump] writes one. `?cand im from count`, `?offers im i`, `?words ADDED|LEARNED|BLOCKED`, `?counts` ask,
+ * [SessionDump] writes one. `g im path keys shift caps` (as [SessionDump]'s `glide`, keys `@` QWERTY's and `#` the
+ * nine keys') asks [Engines.glide], answered
+ * `Q` with its readings (`keys|word|score bits|pinyin` by `;`, `-` for none read, `none` where it does not glide),
+ * then sends it with [Keyboard.GLIDE]. `i im 1|0 piece [text score]...` tells [Engines.ink] the recognizer's reading,
+ * and if shown sends it with [Keyboard.INK] and tells [Engines.inkSent]. `?inkended` asks [Engines.inkEnded].
+ * `?cand im from count`, `?offers im i`, `?words ADDED|LEARNED|BLOCKED`, `?counts` ask,
  * answered by `Q` lines. `!` lines go through the management door: `!menu|delete|block|pin|unpin|nopredict|report
  * im i text`, `!page <act> im i text`, `!undo im|-` (the last undo answered), `!habits on|off`, `!clearrecent
  * TEN_MINUTES|HOUR|TODAY`, `!clearlearned 0|1`, `!overview`, `!saving`, `!list PINS|NO_PREDICT|TABLE_BLOCKS`,
@@ -87,7 +97,34 @@ internal object EngineDump {
                 '@' -> set(f)
                 '?' -> ask(f)
                 '!' -> op(f)
+                'g' -> glide(f)
+                'i' -> ink(f)
                 else -> event(f)
+            }
+        }
+
+        // `g im path keys shift caps`: read as the host asks before its key, answered `Q readings`, then sent with it
+        private fun glide(f: List<String>) {
+            val layout = when (f[3]) {
+                "@" -> GlideLayout.QWERTY
+                "#" -> GlideLayout.nineKeys()
+                else -> null
+            }
+            val parsed = (SessionDump.action(listOf("glide", f[2], if (layout != null) "a:0,0" else f[3], f[4], f[5])) as Action.Glide).glide as Glide
+            val g = if (layout == null) parsed else Glide(parsed.path, layout, parsed.shift, parsed.capsLock)
+            val read = engines.glide(f[1], g) ?: return q("none")
+            q(read.readings?.joinToString(";") { "${esc(it.keys)}|${esc(it.word)}|${it.score.toRawBits()}|${esc(it.pinyin)}" } ?: "-")
+            write(engines.onEvent(f[1], EngineEvent.CHAR, Keyboard.GLIDE, true, read))
+        }
+
+        // `i im shown piece [text score]...`: told the engine, and sent with its key if shown
+        private fun ink(f: List<String>) {
+            val ink = SessionDump.action(listOf("ink") + f.drop(3)) as Action.Ink
+            val shown = on(f[2])
+            engines.ink(ink, shown, f[1])
+            if (shown) {
+                write(engines.onEvent(f[1], EngineEvent.CHAR, Keyboard.INK, true, ink))
+                engines.inkSent(ink, f[1])
             }
         }
 
@@ -125,6 +162,7 @@ internal object EngineDump {
                 "?words" -> engines.userWords(UserWord.Kind.valueOf(f[1])).forEach { w ->
                     q(esc(w.text), esc(w.pinyin), b(w.voiceAlways), w.lastUsed, w.idle, w.order)
                 }
+                "?inkended" -> q(engines.inkEnded)
                 "?counts" -> engines.userWordCounts().let { c -> q(c[UserWord.Kind.ADDED] ?: 0, c[UserWord.Kind.LEARNED] ?: 0, c[UserWord.Kind.BLOCKED] ?: 0) }
                 else -> error("no question ${f[0]}")
             }
