@@ -13,6 +13,7 @@ pub mod dump;
 pub mod lattice;
 pub mod learn;
 pub mod pinyin;
+pub mod rerank;
 pub mod store;
 pub mod text;
 pub(crate) mod util;

@@ -90,7 +90,11 @@ into the Kotlin user words on every lookup, and go once the user words move.
    decoding: `./gradlew :lib:ime-eval:test -Pparity.record=true`, then `cargo test`. Learning likewise
    (`parity/learn/`, `LearnParityTest`): made-up `learn.log`s of every record (a snapshot first in half of
    them, a later build's records among them) and, after each record replayed, the state's snapshot bytes,
-   what changed, the rows an undo restores and the versions.
+   what changed, the rows an undo restores and the versions. The sentence reranker likewise (`parity/rerank/`,
+   `RerankParityTest`): two made-up models (int8 and float matrices, odd vocabularies), `expF`, `logF`, `geluF`,
+   `logSumF` and `quantize` on edge and random values, files that do not load with the reason the reader gives,
+   and a script of scorers (rooms, kept-step limits, reading ahead), rerankers and gated pickers with each score's
+   bits and each pick.
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -105,7 +109,11 @@ typos on and off. At P1, on the same data, identical too: those prefixes with ev
 every key of 1,500 sentences in each 双拼 scheme; 130,265 inputs over the seven grouped keyboards (nine keys,
 another nine-key split, 14 and 18 keys, one of the user's, 注音 nine keys and 大千), with letters typed as
 themselves, bar-taken syllables, tap places, slips, fuzzy pairs and Latin words; 112,638 inputs of 双拼 on
-the 18 keys and the nine keys under three schemes; 5,541 under layer priors.
+the 18 keys and the nine keys under three schemes; 5,541 under layer priors. The reranker, on the same pack's two
+sentence models (`youmo-engine rerank-dump` against a Kotlin dump of the same lines): 9,887 decodes of key
+prefixes of the three sets, each one's sentences with the previous sentence as context, give identical
+scores (absolute and relative), picks and gated picks (3,453 escalations to the large model in full pinyin,
+211 on the nine keys).
 
 ### Running the checks
 
@@ -131,6 +139,11 @@ per line.
   `GroupedShuangpinSegmenter`; Latin words on keys), `lattice` (`Decoder`, `LayerPrior`, user and coarse
   words), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`), `store` (the record
   format, Java's `DataOutputStream` and modified UTF-8), `text` (UTF-16 text as Kotlin's `String` compares
-  it, Java's `isLetter`, from `tools/Letters.java`), `dump` (the parity format).
-- `cli` (`youmo-engine`): `dump` and `bench` over a real data file.
+  it, Java's `isLetter`, from `tools/Letters.java`), `dump` (the parity format), `rerank` (the sentence
+  reranker: the safetensors file and its JSON header, read as the JVM decodes it; int8 and float matrices; the
+  transformer `SentenceModel` and its `Scorer`; `Reranker` and `GatedPicker`). The reranker's floats need no
+  libm: the Kotlin kernel's exp and log are Cephes formulas in plain float operations, ported as they are, its
+  only library calls are `sqrt` and `floor` (exact in IEEE), no fused multiply-add on either side, and the int8
+  products are exact integers. The Kotlin one's read ahead on another thread is a call here (`Scorer::read_next`).
+- `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `rerank-dump` over a real sentence model.
 - `parity`: the golden files.

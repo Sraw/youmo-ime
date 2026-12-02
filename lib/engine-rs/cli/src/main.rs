@@ -6,6 +6,10 @@
 //! - `dump <pinyin.data> <inputs> [--no-typos]`: each input line decoded from scratch, in the format of
 //!   ime-eval's `decode-dump`, so the two outputs compare byte for byte.
 //! - `bench <pinyin.data> <inputs> [rounds]`: decode times, whole inputs and every key prefix.
+//! - `rerank-dump <model.safetensors> <large.safetensors|-> <inputs>`: the sentence reranker's scores and picks
+//!   ([`rerank_dump`]).
+
+mod rerank_dump;
 
 use std::io::{BufWriter, Write};
 use std::process::ExitCode;
@@ -16,7 +20,7 @@ use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]"
+        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>"
     );
     ExitCode::from(2)
 }
@@ -98,7 +102,15 @@ fn main() -> ExitCode {
     if args.len() < 4 {
         return usage();
     }
-    match run(&args) {
+    let done = if args[1] == "rerank-dump" {
+        if args.len() < 5 {
+            return usage();
+        }
+        rerank_dump::run(&args, &mut BufWriter::new(std::io::stdout().lock()))
+    } else {
+        run(&args)
+    };
+    match done {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("youmo-engine: {e}");
