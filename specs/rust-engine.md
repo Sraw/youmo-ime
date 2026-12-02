@@ -168,10 +168,18 @@ into the Kotlin user words on every lookup, and go once the user words move.
    blocks reread, slips with touches, fuzzy pairs, Latin, coarse and added words, custom phrases, built-ins, 拆字,
    common words and emoji, learning off and no user; the five 双拼 schemes, the nine keys (taken syllables,
    letters, the separator), the 14 and 18 keys, a custom grouping, 双拼 on the 18 and nine keys, and 注音's nine
-   keys and 大千 with tones. After each action every field of the `Snapshot`; asked between them, candidates by
+   keys and 大千 with tones; a layer prior, `parity/rerank/`'s sentence models (the small alone, and gated with a
+   large one on keyed input) and 候选词注音 in pinyin and zhuyin; acts that write several records in one call (a
+   pin over a pin, deletions taken back, the host's text) asked about right after; words imported from a
+   candidate's reading after they were pinned or blocked, forgotten, and batches undone. After each action every
+   field of the `Snapshot`; asked between them, candidates by
    range, offers, why, readings, looked-up text, block scope, the last commit's record bytes, rereads, hand-backs
    and the rest of `Session`. A case's file holds its script (`@`, `?` and `>` lines), so the other sessions'
-   dumps share the format.
+   dumps share the format. The log's changes reach the Rust session's model at its next read (`UserSide::sync`)
+   where Kotlin's listener applies each as it is written: each is applied in turn against the state it left (the
+   log's `changing` hook keeps that state when another record follows before the sync), and every Rust read syncs
+   first, so no read sees what Kotlin's would not. `core/tests/user_side.rs` holds a step of several records (commits
+   taken back and committed again, pins, forgets) to the same records synced one by one.
    生僻字屏蔽 (`parity/user/rare*`, `UserRareParityTest`): a made-up `pinyin.data` and character levels, the grid's
    rows and the choice's changes over scripts of levels and picks. Word lists (`parity/user-imports/`): the JVM's
    charsets as word lists read them (`CharsetParityTest`: UTF-8, GB18030, UTF-16 leniently and strictly over every
@@ -233,10 +241,7 @@ data (`--make <seed>`; the 3,000 likeliest characters and words): 64,778 actions
 commits, 1,713 snapshots of 联想 and 153 word offers, 198,992 identical lines. The table session:
 `table-session-dump` on the same pack's 五笔 (`wbx`), 仓颉, 二笔, 自然码 and 五笔拼音 tables with its `pinyin.data`,
 over thirty scripts `TableSessionParityTest`'s typist drove on that data (six seeds a table): 69,918 actions and
-11,102 questions, 332,082 lines; 29 scripts identical. In the thirtieth, one 二笔 lookup's pinyin candidates
-differ after a remembered word took back the characters typed for it: `UserSide` applies a step's log changes
-together against the state after them, Kotlin's `HabitCounts` each against the state it made. With the
-Kotlin runner applying them as `UserSide` does, that script is identical too.
+11,102 questions, 332,082 lines, all identical.
 The glide and handwriting sessions: the golden tests' scripts made over v0.7.0's `pinyin.data` and its 五笔, 仓颉,
 二笔 and 自然码 tables (`glide-session-dump`, `handwriting-session-dump` against ime-eval's): 26 glide scripts, 21,474
 actions (glides drawn by `GlideRun` and read by the real decoders over the user's model), 74,699 lines; 12
@@ -296,7 +301,9 @@ per line.
   `session` (the `Session` trait, `Action`, `Snapshot` and the rest of the sessions' boundary; the helpers they
   share: `Pager`, `Predictions`, `PredictionOrder`, `HabitOrder`, `CommitJournal`, `CommitRecorder`, `FieldJournal`,
   `Enforced`, `NineKeys`, `PressedKeys`, `Retype`, `Reading`, `PreeditPlaces`, `LongPlacing`, `CoarseCandidates`,
-  `OfferRules`, `AsideBlocks`, `TableHabitOrder`, `TableWordOffers`; `PinyinSession` for full pinyin, 双拼, the nine keys and grouped keyboards; time as
+  `OfferRules`, `AsideBlocks`, `TableHabitOrder`, `TableWordOffers`; `PinyinSession` for full pinyin, 双拼, the nine
+  keys, grouped keyboards and 注音, with the layer prior and the sentence reranker (候选词注音 is the dump's, as
+  `Engines` adds it); time as
   values in a `Clock` the owner sets; `script` and `dump`, the session parity format every session's dump shares),
   `stand_in` (the plain input method under the wrapping sessions' dumps, and the questions they answer),
   `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
