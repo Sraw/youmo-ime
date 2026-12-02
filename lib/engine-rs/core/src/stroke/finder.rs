@@ -3,8 +3,9 @@
 
 use super::index::ALT_PENALTY;
 use super::words::{MAX_LENGTH, MIN_LENGTH};
-use super::{StrokeIndex, StrokeKeys, StrokeWords, TextWords, TextWordsScratch, java_compare};
+use super::{ModelWords, StrokeIndex, StrokeKeys, StrokeWords, java_compare};
 use crate::data::NO_WORD;
+use crate::lattice::{TextWordsScratch, previous};
 use std::cell::RefCell;
 use std::collections::HashSet;
 
@@ -78,7 +79,7 @@ const RECENT: usize = 128;
 pub struct StrokeFinder<'f, 's, 'a> {
     pub index: &'f StrokeIndex<'s, 'a>,
     pub words: &'f StrokeWords<'s, 'a>,
-    pub text_words: &'f TextWords<'f, 'a>,
+    pub text_words: &'f ModelWords<'f, 'a>,
     pub user: &'f dyn StrokeUser,
     scratch: RefCell<TextWordsScratch>,
 }
@@ -106,7 +107,7 @@ impl<'f, 's, 'a> StrokeFinder<'f, 's, 'a> {
     pub fn new(
         index: &'f StrokeIndex<'s, 'a>,
         words: &'f StrokeWords<'s, 'a>,
-        text_words: &'f TextWords<'f, 'a>,
+        text_words: &'f ModelWords<'f, 'a>,
         user: &'f dyn StrokeUser,
     ) -> Self {
         StrokeFinder { index, words, text_words, user, scratch: RefCell::new(TextWordsScratch::default()) }
@@ -117,7 +118,7 @@ impl<'f, 's, 'a> StrokeFinder<'f, 's, 'a> {
         if pattern.is_empty() {
             return Vec::new();
         }
-        let previous = TextWords::previous(&self.text_words.last_two(recent_tail(before)));
+        let previous = previous(&self.text_words.last_two(recent_tail(before)));
         if pattern.contains(&StrokeKeys::SEPARATOR) {
             self.words_found(pattern, previous)
         } else {
@@ -134,7 +135,7 @@ impl<'f, 's, 'a> StrokeFinder<'f, 's, 'a> {
     }
 
     fn log_prob(&self, text: &[u16], (prev2, prev): (i32, i32)) -> f32 {
-        self.text_words.log_prob(text, prev2, prev, &mut self.scratch.borrow_mut())
+        self.text_words.log_prob_in(text, prev2, prev, &mut self.scratch.borrow_mut())
     }
 
     // `charsFound`: [ordered] false after words, whose ranks these would replace

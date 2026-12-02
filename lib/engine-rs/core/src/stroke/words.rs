@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::{StrokeKeys, Strokes, TextWords, TextWordsScratch, float_to_int_bits, java_compare, java_max};
-use crate::data::{NO_WORD, PinyinData, Vocabulary, WordIndex};
+use super::{ModelWords, StrokeKeys, Strokes, float_to_int_bits, java_compare};
+use crate::data::{NO_WORD, PinyinData, Vocabulary, WordIndex, java_max};
+use crate::lattice::{ModelScores, TextWords, TextWordsScratch};
 use std::collections::HashSet;
 use std::ops::Range;
 
@@ -113,7 +114,7 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
 
     /// `StrokeWords.of`: [data]'s words by [`split_score`], as 笔画 ranks them.
     pub fn of(strokes: &'s Strokes<'a>, data: &'s PinyinData<'a>, index: &WordIndex) -> Self {
-        let words = TextWords { model: &data.model, index };
+        let words = TextWords::new(&data.model, index, ModelScores(&data.model));
         let mut scratch = TextWordsScratch::default();
         Self::new(strokes, &data.vocabulary, data.vocabulary.size(), |id| split_score(&words, data, id, &mut scratch))
     }
@@ -258,9 +259,9 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
 
 /// `StrokeWords.splitScore`: a word the model mostly splits (是不是) scores low whole, so it scores as split if
 /// likelier; whole too, as a word past the model's scores `<unk>` whole and may split worse.
-pub fn split_score(words: &TextWords, data: &PinyinData, id: usize, scratch: &mut TextWordsScratch) -> f32 {
+pub fn split_score(words: &ModelWords, data: &PinyinData, id: usize, scratch: &mut TextWordsScratch) -> f32 {
     let text = data.vocabulary.utf16(id);
-    java_max(data.model.score1(id as i32), words.log_prob(&text, NO_WORD, NO_WORD, scratch))
+    java_max(data.model.score1(id as i32), words.log_prob_in(&text, NO_WORD, NO_WORD, scratch))
 }
 
 fn lowest(ids: &[i32], past: impl Fn(usize) -> bool) -> usize {

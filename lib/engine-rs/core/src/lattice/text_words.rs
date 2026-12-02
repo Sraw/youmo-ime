@@ -1,33 +1,50 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::java_max;
-use crate::data::{NO_WORD, NgramModel, WordIndex};
+use super::WordScorer;
+use crate::data::{NO_WORD, NgramModel, Trigrams, WordIndex, java_max};
 
-/// The model's words at the end of text the engine did not commit, and text scored as the model splits it:
-/// `TextWords` of `engine/lattice/TextWords.kt` with its default scorer (the model's scores as they are, not
-/// held to 0). Here for 笔画, its first user; its home is `lattice` once the sessions move.
-pub struct TextWords<'m, 'a> {
-    pub model: &'m NgramModel<'a>,
-    pub index: &'m WordIndex<'m, 'a>,
+/// The longest word looked for (`TextWords.MAX_WORD`): the model's are shorter, but for a few names.
+pub const MAX_WORD: usize = 8;
+const WINDOW: usize = 3 * MAX_WORD;
+// logProb's states at an offset: a word ending there per length, or the word before
+const STATES: usize = MAX_WORD + 1;
+
+/// `TextWords`' default scorer, `{ prev2, prev, word -> model.score(prev2, prev, word) }`: the model unclamped,
+/// its context packed and looked up at each word.
+#[derive(Clone, Copy)]
+pub struct ModelScores<'m, 'a>(pub &'m NgramModel<'a>);
+
+impl WordScorer for ModelScores<'_, '_> {
+    fn score_after(&self, context: i64, _trigrams: Trigrams, word: i32) -> f32 {
+        let m = self.0;
+        let c = m.context((context >> 32) as i32, context as i32);
+        m.score_after(c, m.trigrams(c), word)
+    }
 }
 
-/// `TextWords.Scratch`: [`TextWords::log_prob`]'s working arrays, kept by a caller scoring many texts.
+/// `TextWords.Scratch`: [`TextWords::log_prob_in`]'s working arrays, kept by a caller scoring many texts.
 #[derive(Default)]
 pub struct TextWordsScratch {
     score: Vec<f32>,
     last: Vec<i32>,
     before: Vec<i32>,
-    ids: [i32; MAX_WORD + 1],
 }
 
-/// The longest word looked for: the model's are shorter, but for a few names.
-pub const MAX_WORD: usize = 8;
-const WINDOW: usize = 3 * MAX_WORD;
-// log_prob's states at an offset: a word ending there per length, or the word before
-const STATES: usize = MAX_WORD + 1;
+/// Words of text by the model (`lattice/TextWords.kt`), for text the engine did not decode (tables, 笔画):
+/// [log_prob](Self::log_prob) weighs a text split to be likeliest after the words before it,
+/// [last_two](Self::last_two) reads those words off the text before.
+pub struct TextWords<'d, 'a, S: WordScorer> {
+    model: &'d NgramModel<'a>,
+    index: &'d WordIndex<'d, 'a>,
+    scorer: S,
+}
 
-impl<'m, 'a> TextWords<'m, 'a> {
+impl<'d, 'a, S: WordScorer> TextWords<'d, 'a, S> {
+    pub fn new(model: &'d NgramModel<'a>, index: &'d WordIndex<'d, 'a>, scorer: S) -> Self {
+        TextWords { model, index, scorer }
+    }
+
     /// `id`: [`NO_WORD`] for none.
     pub fn id(&self, text: &[u16]) -> i32 {
         self.index.find(text)
@@ -50,25 +67,14 @@ impl<'m, 'a> TextWords<'m, 'a> {
         if begin == 0 { vec![last] } else { vec![word[begin], last] }
     }
 
-    /// `previous`: the last two of [words] as the decoder takes them, second-last first: [`NO_WORD`] for each
-    /// missing, and before a non-word last.
-    pub fn previous(words: &[i32]) -> (i32, i32) {
-        let n = words.len();
-        let prev = if n >= 1 { words[n - 1] } else { NO_WORD };
-        let prev2 = if n >= 2 && prev != NO_WORD { words[n - 2] } else { NO_WORD };
-        (prev2, prev)
+    /// `logProb(text, prev2, prev)`: log10 P of [text] after [prev2] and [prev], split to be likeliest; an
+    /// uncovered char is `<unk>`.
+    pub fn log_prob(&self, text: &[u16], prev2: i32, prev: i32) -> f32 {
+        self.log_prob_in(text, prev2, prev, &mut TextWordsScratch::default())
     }
 
-    // the default WordScorer's score: the model's, through its context and trigrams as `score(prev2, prev, word)`
-    #[inline]
-    fn score(&self, prev2: i32, prev: i32, word: i32) -> f32 {
-        let context = self.model.context(prev2, prev);
-        self.model.score_after(context, self.model.trigrams(context), word)
-    }
-
-    /// `logProb(text, prev2, prev, scratch)`: log10 P of [text] split to be likeliest, each word after the two
-    /// before it; an uncovered char is `<unk>`.
-    pub fn log_prob(&self, text: &[u16], prev2: i32, prev: i32, scratch: &mut TextWordsScratch) -> f32 {
+    /// [log_prob](Self::log_prob) in [scratch]'s arrays.
+    pub fn log_prob_in(&self, text: &[u16], prev2: i32, prev: i32, scratch: &mut TextWordsScratch) -> f32 {
         let n = text.len();
         if n == 0 {
             return 0.0;
@@ -79,11 +85,12 @@ impl<'m, 'a> TextWords<'m, 'a> {
             scratch.last = vec![0; size];
             scratch.before = vec![0; size];
         }
-        let TextWordsScratch { score, last, before, ids } = scratch;
+        let TextWordsScratch { score, last, before } = scratch;
         score[..size].fill(f32::NEG_INFINITY);
         score[0] = 0.0;
         last[0] = prev;
         before[0] = prev2;
+        let mut ids = [NO_WORD; MAX_WORD + 1];
         for begin in 0..n {
             let longest = MAX_WORD.min(n - begin);
             for length in 1..=longest {
@@ -93,14 +100,14 @@ impl<'m, 'a> TextWords<'m, 'a> {
                 if score[s] == f32::NEG_INFINITY {
                     continue;
                 }
-                // the default scorer packs the words and looks nothing up ahead: each score looks its context up
-                let (p2, p) = (before[s], last[s]);
+                let context = self.scorer.context(before[s], last[s]);
+                let trigrams = self.scorer.trigrams(context);
                 for (length, &id) in ids.iter().enumerate().take(longest + 1).skip(1) {
                     if id == NO_WORD && length > 1 {
                         continue;
                     }
                     let to = (begin + length) * STATES + length;
-                    let next = score[s] + self.score(p2, p, id);
+                    let next = score[s] + self.scorer.score_after(context, trigrams, id);
                     if next > score[to] {
                         score[to] = next;
                         last[to] = id;
@@ -109,19 +116,21 @@ impl<'m, 'a> TextWords<'m, 'a> {
                 }
             }
         }
-        let mut best = f32::NEG_INFINITY;
-        for &s in &score[n * STATES..(n + 1) * STATES] {
-            best = java_max(best, s);
-        }
-        best
+        score[n * STATES..size].iter().fold(f32::NEG_INFINITY, |best, &s| java_max(best, s))
     }
 
-    // the likeliest split of [text]: the word ending at each offset and its start
+    /// `logProb(text, before)`.
+    pub fn log_prob_after(&self, text: &[u16], before: &[u16]) -> f32 {
+        let (prev2, prev) = previous(&self.last_two(before));
+        self.log_prob(text, prev2, prev)
+    }
+
+    // the likeliest split: the word ending at each offset and its start
     fn split(&self, text: &[u16], longest: usize) -> (Vec<i32>, Vec<usize>) {
         let n = text.len();
         let mut best = vec![f32::NEG_INFINITY; n + 1];
         let mut word = vec![NO_WORD; n + 1];
-        let mut start = vec![0; n + 1];
+        let mut start = vec![0usize; n + 1];
         best[0] = 0.0;
         let unknown = self.model.score1(NO_WORD);
         for end in 1..=n {
@@ -144,4 +153,13 @@ impl<'m, 'a> TextWords<'m, 'a> {
         }
         (word, start)
     }
+}
+
+/// `TextWords.previous`: the last two of [words] as the decoder takes them, second-last first: [`NO_WORD`] for
+/// each missing, and before a non-word last.
+pub fn previous(words: &[i32]) -> (i32, i32) {
+    let n = words.len();
+    let prev = if n >= 1 { words[n - 1] } else { NO_WORD };
+    let prev2 = if n >= 2 && prev != NO_WORD { words[n - 2] } else { NO_WORD };
+    (prev2, prev)
 }

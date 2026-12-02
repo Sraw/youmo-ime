@@ -17,7 +17,6 @@ mod finder;
 mod index;
 mod shape;
 mod strokes;
-mod text_words;
 mod unicode;
 mod words;
 
@@ -26,8 +25,12 @@ pub use finder::{Found, NoUser, StrokeFinder, StrokeUser};
 pub use index::StrokeIndex;
 pub use shape::StrokeShape;
 pub use strokes::{CharScore, Strokes, lookup_found};
-pub use text_words::{TextWords, TextWordsScratch};
 pub use words::StrokeWords;
+
+use crate::lattice::{ModelScores, TextWords};
+
+/// The model's words as 笔画 weighs them: [`TextWords`] with its default scorer.
+pub type ModelWords<'m, 'a> = TextWords<'m, 'a, ModelScores<'m, 'a>>;
 
 /// 笔画's screen keys as its session reads them, `StrokeKeys` of `engine/stroke/StrokeKeys.kt`: private use, so a
 /// hardware `h` or `'` stays apart from the screen's.
@@ -88,20 +91,6 @@ impl Mainland for () {
     }
 }
 
-/// Java's `Math.max(a, b)` for floats, Kotlin's `maxOf`: NaN wins, and +0 is above -0.
-#[inline]
-pub(crate) fn java_max(a: f32, b: f32) -> f32 {
-    if a.is_nan() {
-        a
-    } else if a == 0.0 && b == 0.0 && a.is_sign_negative() {
-        b
-    } else if a >= b {
-        a
-    } else {
-        b
-    }
-}
-
 /// Java's `Float.compare`, which Kotlin's `Float.compareTo` and its sorts use: -0 below +0, NaN above all.
 #[inline]
 pub(crate) fn java_compare(a: f32, b: f32) -> std::cmp::Ordering {
@@ -131,10 +120,6 @@ mod tests {
 
     #[test]
     fn floats_compare_as_javas() {
-        assert!(!java_max(-0.0, 0.0).is_sign_negative());
-        assert!(!java_max(0.0, -0.0).is_sign_negative());
-        assert!(java_max(f32::NAN, 1.0).is_nan());
-        assert!(java_max(1.0, f32::NAN).is_nan());
         assert!(java_compare(-0.0, 0.0).is_lt());
         assert!(java_compare(f32::NAN, f32::INFINITY).is_gt());
         assert!(java_compare(f32::NEG_INFINITY, -1.0).is_lt());

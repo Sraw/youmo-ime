@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::{float_to_int_bits, java_max};
-use crate::data::CodeTable;
+use super::float_to_int_bits;
+use crate::data::{CodeTable, java_max};
 use std::collections::HashSet;
 
 /// A character's score by its text, as `EngineAssets.strokes` hands it: the model's unigram, -inf for none.
