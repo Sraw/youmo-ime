@@ -73,7 +73,7 @@ pub(crate) const INITIALS: [&str; 23] = [
 pub(crate) const U_IS_V: [&str; 4] = ["j", "q", "x", "y"];
 
 /// Initial (empty for a, ai, er) and final; None if not initial plus final (m, ng, Latin letters).
-pub(crate) fn split(spelling: &str) -> Option<(&str, &str)> {
+pub fn split(spelling: &str) -> Option<(&str, &str)> {
     if matches!(spelling, "m" | "n" | "ng" | "r") || spelling.as_bytes()[0].is_ascii_uppercase() {
         return None;
     }

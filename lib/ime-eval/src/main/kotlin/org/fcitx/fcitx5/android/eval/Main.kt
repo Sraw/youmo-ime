@@ -398,6 +398,11 @@ internal val COMMANDS = listOf(
         }
         0
     },
+    Command("session-dump", "<pinyin.data> <script.txt> <out.tsv>", 3..3) { args, _, _ ->
+        val (dataPath, scriptPath, outPath) = args.operands
+        File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { SessionDump.run(loadData(dataPath), it, w) } }
+        0
+    },
     Command("stroke-dump", "<pinyin.data> <stroke.data> <inputs.txt> <out.tsv> [--charinfo <charinfo.data>]", 4..4, "charinfo") { args, out, _ ->
         val (dataPath, strokePath, inputsPath, outPath) = args.operands
         val charInfo = args.options["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) }

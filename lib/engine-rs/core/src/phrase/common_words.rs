@@ -549,7 +549,7 @@ fn comments(text: &str) -> Vec<(usize, String)> {
 
 // `WordLists.entry`: [text] read as [pinyin] as a user types it: syllables apart by spaces or `'`, or run together
 // where it splits one way; ü as v or ü
-fn word_lists_entry(text: &str, pinyin: &str) -> Option<Vec<i32>> {
+pub(crate) fn word_lists_entry(text: &str, pinyin: &str) -> Option<Vec<i32>> {
     let word = kt_trim(text);
     let chars: Vec<char> = word.chars().collect();
     // as spelled first: a letter is a syllable of its own (A股 A'gu)
