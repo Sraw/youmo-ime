@@ -1,0 +1,444 @@
+prevs ~ 我 你好 中国 是
+code sp:ziranma tnmg 田明 tian\u0020ming 天名 tian\u0020ming 田名 tian\u0020ming
+code sp:ziranma tm 天名 tian\u0020ming 田明 tian\u0020ming
+code sp:ziranma tnm 天名 tian\u0020ming 田名 tian\u0020ming 田明 tian\u0020ming
+code qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm  田名 tian\u0020ming 天名 tian\u0020ming
+code qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm  田明 tian\u0020ming 田名 tian\u0020ming 天名 tian\u0020ming
+code qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm  田名 tian\u0020ming 田明 tian\u0020ming
+code t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz shishi 市事 shi\u0020shi 事是 shi\u0020shi 是市 shi\u0020shi
+code t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ss 市事 shi\u0020shi 是市 shi\u0020shi
+code t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz shis 市事 shi\u0020shi 是市 shi\u0020shi
+code qp shishi 事是 shi\u0020shi 市事 shi\u0020shi
+code qp ss 是市 shi\u0020shi 市事 shi\u0020shi
+code qp shis 是市 shi\u0020shi 事是 shi\u0020shi
+code qp daren 打任 da\u0020ren 打人 da\u0020ren
+code qp dr 打任 da\u0020ren 打人 da\u0020ren
+code qp dar 打人 da\u0020ren 打任 da\u0020ren
+code spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz darn 打任 da\u0020ren 打人 da\u0020ren
+code spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz dr 打任 da\u0020ren 打人 da\u0020ren
+code spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz dar 打任 da\u0020ren 打人 da\u0020ren
+code qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz  打小你 da\u0020xiao\u0020ni 大小泥 da\u0020xiao\u0020ni 大笑泥 da\u0020xiao\u0020ni
+code qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz  大笑泥 da\u0020xiao\u0020ni 大小泥 da\u0020xiao\u0020ni
+code qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz  大笑泥 da\u0020xiao\u0020ni 打小你 da\u0020xiao\u0020ni
+code t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz daxiaoni 大小泥 da\u0020xiao\u0020ni 大笑泥 da\u0020xiao\u0020ni
+code t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz dxn 大笑泥 da\u0020xiao\u0020ni 打小你 da\u0020xiao\u0020ni 大小泥 da\u0020xiao\u0020ni
+code t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz daxn 大笑泥 da\u0020xiao\u0020ni 打小你 da\u0020xiao\u0020ni 大小泥 da\u0020xiao\u0020ni
+code zy:nine jiani 价你 jia\u0020ni 家泥 jia\u0020ni 加你 jia\u0020ni
+code zy:nine jn 家你 jia\u0020ni 价你 jia\u0020ni 加你 jia\u0020ni
+code zy:nine jian 家泥 jia\u0020ni 加你 jia\u0020ni 家你 jia\u0020ni
+code qp jia'ni 加你 jia\u0020ni 家泥 jia\u0020ni 价你 jia\u0020ni
+code qp jn 加你 jia\u0020ni 家泥 jia\u0020ni
+code qp jian 价你 jia\u0020ni 加你 jia\u0020ni
+code qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm  价笑 jia\u0020xiao 家笑 jia\u0020xiao
+code qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm  家笑 jia\u0020xiao 价笑 jia\u0020xiao
+code qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm  价笑 jia\u0020xiao 家笑 jia\u0020xiao
+code qp jiaxiao 家笑 jia\u0020xiao 价笑 jia\u0020xiao
+code qp jx 家笑 jia\u0020xiao 价笑 jia\u0020xiao
+code qp jiax 家笑 jia\u0020xiao 价笑 jia\u0020xiao
+code spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz zgzg 钟中 zhong\u0020zhong 种钟 zhong\u0020zhong 中中 zhong\u0020zhong
+code spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz zz 种钟 zhong\u0020zhong 中中 zhong\u0020zhong
+code spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz zgz 种钟 zhong\u0020zhong 中种 zhong\u0020zhong
+code t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz zhongzhong 种钟 zhong\u0020zhong 中中 zhong\u0020zhong 中种 zhong\u0020zhong
+code t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz zz 中中 zhong\u0020zhong 钟中 zhong\u0020zhong 种钟 zhong\u0020zhong
+code t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz zhongz 种钟 zhong\u0020zhong 中中 zhong\u0020zhong
+code qp shi 是 shi
+code zy:nine shi 是 shi
+code zy:nine zi 字 zi 子 zi \ud841\udf0e zi
+code sp:ziranma zi \ud841\udf0e zi 子 zi 字 zi
+code tb:wbx a 工 ~ 要 ~ 地 ~
+code tb:wbx ab 在家 ~ 式 ~ 工作 ~
+code tb:wbx abc 工 ~ 要 ~ 在家 ~
+code tb:wbx g 地方 ~ 在 ~ 要 ~
+code tb:wbx gg 在家 ~ 要 ~ 地 ~
+code tb:wbx wq 在 ~ 工 ~ 式 ~
+code hw 中人明 工 ~ 要 ~
+code hw 中人小 地方 ~ 工作 ~
+from sp:ziranma t
+from qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm 
+from t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz s
+from qp s
+from qp d
+from spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz d
+from qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 
+from t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz d
+from zy:nine j
+from qp j
+from qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm 
+from spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz z
+from t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz z
+from zy:nine s
+from zy:nine z
+from sp:ziranma z
+kind qp
+kind sp:ziranma
+kind t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz
+kind t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz
+kind qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm
+kind qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz
+kind spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz
+kind zy:nine
+kind tb:wbx
+kind hw
+clock 172800000
+commit 是 tnmg sp:ziranma ~ | pick 0 B ~ false 天 tian 2 名 ming 4 | shown 0 气式 4
+rank 47 ~ true true false true true | 在家 ~ 011010 | 打任 da\u0020ren 000001 | 在家 ~ 000011 | 是 shi 100010 | 式 ~ 111010 | 工作 ~ 001010 | 好 shi 100010 | 家笑 jia\u0020xiao 010000
+forget_under 51 工作
+keyed tb:wbx ~ 0
+commit 你好 darn spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 打人 false 打人 da\u0020ren 4 | shown 0 要中 2 地大 4
+commit ~ ssss t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B ~ false 是市 shi\u0020shi 2 | pick 2 B 市事 false 市事 shi\u0020shi 4 | shown 2 人 4
+imports 1 打任 da\u0020ren 打人 da\u0020ren
+rank 12 你好 true true false true false | 价笑 jia\u0020xiao 000000 | 要 ~ 100000 | 中种 zhong\u0020zhong 000000 | 打任 da\u0020ren 100000 | 事是 shi\u0020shi 001011 | 打人 da\u0020ren 011000
+commit 中国 daxn t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 大小泥 true 打小你 da\u0020xiao\u0020ni 4
+commit 是 tnmg sp:ziranma ~ | pick 0 B ~ false 天 tian 2 名 ming 4 | shown 0 气式 4
+pin 42 是 shi false
+forget 价笑
+rank 0 是 false true true true true | 田名 tian\u0020ming 000000 | 家笑 jia\u0020xiao 001001 | 你 shi 100000 | 打任 da\u0020ren 000001 | 天名 tian\u0020ming 000000 | 大笑泥 da\u0020xiao\u0020ni 010000 | 田明 tian\u0020ming 010110
+commit 你好 daxiaoni t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 大小泥 false 大小泥 da\u0020xiao\u0020ni 8 | shown 0 大小泥 8
+undo 3
+rank 27 中国 true true true true true | 家泥 jia\u0020ni 000111 | 事是 shi\u0020shi 000100 | 家 shi 101000 | 加你 jia\u0020ni 000100 | 打任 da\u0020ren 001000 | 价你 jia\u0020ni 000000 | 子 zi 001000
+pin 38 种钟 zhong\u0020zhong true
+commit 是 tnmg sp:ziranma ~ | pick 0 B ~ false 天 tian 2 名 ming 4 | shown 0 气式 4
+commit ~ ssss t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B ~ false 是市 shi\u0020shi 2 | pick 2 B 市事 false 市事 shi\u0020shi 4 | shown 2 人 4
+rank 31 是 false false true true false | 价笑 jia\u0020xiao 010000 | 田明 tian\u0020ming 000010 | 家笑 jia\u0020xiao 000000 | 是市 shi\u0020shi 000011 | 家笑 jia\u0020xiao 000010
+rank 22 中国 false true true true true | 价你 jia\u0020ni 000001 | 价你 jia\u0020ni 000000 | 大小泥 da\u0020xiao\u0020ni 000010 | 地 shi 000110 | 打小你 da\u0020xiao\u0020ni 000010 | 大笑泥 da\u0020xiao\u0020ni 000000
+commit 是  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 A 田明 false 田名 tian\u0020ming 5 | shown 0 式 4 是 5
+reset wbx
+commit ~ zgzg spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 中中 true 中中 zhong\u0020zhong 4 | shown 0 中气 4
+commit 是  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 A 田明 false 田名 tian\u0020ming 5 | shown 0 式 4 是 5
+clock 172800000
+forget_phrase 打人
+forget 在
+forget_phrase 价笑
+rank 7 ~ true false false true true | 在 ~ 000010 | 大笑泥 da\u0020xiao\u0020ni 000000 | 市事 shi\u0020shi 000010 | 天名 tian\u0020ming 000011 | 是市 shi\u0020shi 001110 | 天 shi 100010 | 大小泥 da\u0020xiao\u0020ni 000100
+clock 172800000
+commit 你好 zhongz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 中中 true 中中 zhong\u0020zhong 6
+commit 我 tnm sp:ziranma ~ | pick 0 B ~ false 天 tian 2 名 ming 3 | shown 0 天 2 名 3
+commit ~  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B ~ false 价 jia 3 笑 xiao 4 | shown 0 国 4
+rank 5 是 true false true true true | 是 shi 100011 | 是 shi 100001 | 价笑 jia\u0020xiao 000011 | 大笑泥 da\u0020xiao\u0020ni 000111 | 田名 tian\u0020ming 000000 | 大小泥 da\u0020xiao\u0020ni 000000 | 田明 tian\u0020ming 010011
+block 48 在家 true
+rank 25 你好 true false true false true | 你 shi 100001 | 天名 tian\u0020ming 000011 | 是市 shi\u0020shi 000000 | 加你 jia\u0020ni 000010 | 家你 jia\u0020ni 000000 | 大笑泥 da\u0020xiao\u0020ni 011010 | 价你 jia\u0020ni 010000 | 事是 shi\u0020shi 101000
+rank 24 是 true false true false true | 市事 shi\u0020shi 000010 | 加你 jia\u0020ni 000010 | 价你 jia\u0020ni 000000 | 田明 tian\u0020ming 000010 | 家泥 jia\u0020ni 000001
+rank 19 是 false true false true false | 大小泥 da\u0020xiao\u0020ni 000001 | 种钟 zhong\u0020zhong 000000 | 打任 da\u0020ren 001010 | 大笑泥 da\u0020xiao\u0020ni 000000 | 打任 da\u0020ren 011000 | 是 shi 101011
+commit 你好 zhongz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 中中 true 中中 zhong\u0020zhong 6
+rank 36 ~ false true false false true | 家泥 jia\u0020ni 000000 | 市事 shi\u0020shi 000010 | 种钟 zhong\u0020zhong 000110 | 钟中 zhong\u0020zhong 000001 | 中中 zhong\u0020zhong 000010
+commit 我 tnm sp:ziranma ~ | pick 0 B ~ false 天 tian 2 名 ming 3 | shown 0 天 2 名 3
+rank 3 ~ true true true false false | 天名 tian\u0020ming 000010 | 田名 tian\u0020ming 000000 | 打人 da\u0020ren 000001 | 家泥 jia\u0020ni 000000 | 地方 ~ 000000 | 式 ~ 100001
+reset wbx
+rank 23 中国 true false false true true | 是市 shi\u0020shi 000010 | 大小泥 da\u0020xiao\u0020ni 000010 | 大笑泥 da\u0020xiao\u0020ni 000000 | 打任 da\u0020ren 000000 | 打小你 da\u0020xiao\u0020ni 000010
+commit 是  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 A 田明 false 田名 tian\u0020ming 5 | shown 0 式 4 是 5
+rank 32 ~ true false true true true | 价笑 jia\u0020xiao 000100 | 家笑 jia\u0020xiao 000010 | 字 zi 100000 | 田名 tian\u0020ming 101010 | 田名 tian\u0020ming 000000 | 天 shi 100000
+commit 中国  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 大小泥 true 大 da 1 小 xiao 2 泥 ni 3 | shown 0 大 1 小 2 明家 3
+commit ~ dxn t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 大小泥 false 大小泥 da\u0020xiao\u0020ni 3
+pin 34 家笑 ~ true
+undo 3
+keyed tb:wbx 是 0 | pick a 工 A 地 true | pick ab 式 B 式 true | pick wq 式 A ~ false
+rank 32 ~ true false true true true | 价笑 jia\u0020xiao 000000 | \ud841\udf0e zi 000000 | 打人 da\u0020ren 000000 | 家笑 jia\u0020xiao 000010 | 家笑 jia\u0020xiao 000000 | 打人 da\u0020ren 100001
+commit 中国  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 大小泥 true 大 da 1 小 xiao 2 泥 ni 3 | shown 0 大 1 小 2 明家 3
+pin 2 田明 tian\u0020ming true
+commit 中国  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 大小泥 true 大 da 1 小 xiao 2 泥 ni 3 | shown 0 大 1 小 2 明家 3
+keyed tb:wbx 是 1
+commit 中国  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 大小泥 true 大 da 1 小 xiao 2 泥 ni 3 | shown 0 大 1 小 2 明家 3
+reset wbx
+commit 中国 daren qp ~ | pick 0 H 打人 false 打 da 2 人 ren 5 | shown 0 打 2 人 5
+keyed tb:wbx 中国 0 | pick gg 地 B 在家 false | pick a 要 A ~ true | whole 地 ~ 要 ~
+keyed tb:wbx 我 2 | pick ab 式 B 式 true | whole 式 ~
+keyed tb:wbx 中国 0 | pick a 要 A ~ false | pick gg 地 B ~ true
+pin 28 家泥 ~ false
+undo 1
+imports 2 田名 tian\u0020ming
+commit 你好 zhongz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 中中 true 中中 zhong\u0020zhong 6
+block 51 地 false
+pin 35 价笑 jia\u0020xiao true
+pin 50 要 ~ true
+rank 22 我 false true true true true | 大笑泥 da\u0020xiao\u0020ni 000000 | 大小泥 da\u0020xiao\u0020ni 000010 | 明 shi 101010 | 打小你 da\u0020xiao\u0020ni 100000 | 是 shi 101001 | 种钟 zhong\u0020zhong 100000
+commit 你好 jia'ni qp ~ | pick 0 H 家泥 false 家 jia 4 泥 ni 6 | shown 0 大中 4 泥 6
+commit 是  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 A 价笑 false 家笑 jia\u0020xiao 2 | shown 0 家笑 2
+commit 中国 jnss qp ~ | pick 0 B 加你 false 加 jia 1 你 ni 2 | pick 2 B 是市 false 是市 shi\u0020shi 4 | shown 2 大 4
+pin 8 是市 shi\u0020shi true
+clock 1440000
+rank 2 我 false true true false true | 田明 tian\u0020ming 010000 | 打人 da\u0020ren 000010 | 地 shi 101000 | 田名 tian\u0020ming 000010 | 天名 tian\u0020ming 000000 | 加你 jia\u0020ni 000000 | 天名 tian\u0020ming 001111
+commit 你好 jia'ni qp ~ | pick 0 H 家泥 false 家 jia 4 泥 ni 6 | shown 0 大中 4 泥 6
+block 51 要 true
+zone 28800000
+rank 32 ~ false false true true true | 价笑 jia\u0020xiao 000000 | 中中 zhong\u0020zhong 001000 | 好 shi 110000 | 打人 da\u0020ren 000000 | 要 ~ 100010 | 家笑 jia\u0020xiao 000000
+commit ~ jiaxjxjiax qp 你好中国 | pick 0 A 家笑 false 家 jia 3 笑 xiao 4 | shown 0 地 3 你气 4 式 10 | pick 4 H 价笑 false 价笑 jia\u0020xiao 6 | shown 4 人人 5 大中 10 | pick 6 B 家笑 false 家 jia 9 笑 xiao 10 | shown 6 是中 10
+clock 9060000
+undo 2
+keyed tb:wbx 是 1 | pick g 在 B 地方 true | pick ab 在家 A ~ false | pick g 地方 B 地方 true | whole 在 ~ 在家 ~ 地方 ~
+rank 35 ~ true false true true true | 家笑 jia\u0020xiao 011110 | 价笑 jia\u0020xiao 000010 | 价你 jia\u0020ni 000000 | 字 zi 110011 | 是 shi 100000
+undo 1
+commit 是  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 A 价笑 false 家笑 jia\u0020xiao 2 | shown 0 家笑 2
+commit 中国 shi qp ~ | pick 0 A 是 false 是 shi 3 | shown 0 天家 3
+clock 13680000
+rank 15 中国 true true true false true | 种钟 zhong\u0020zhong 000100 | 打人 da\u0020ren 010010 | 打任 da\u0020ren 001001 | 田明 tian\u0020ming 000000 | 家笑 jia\u0020xiao 010010
+undo 3
+rank 18 你好 true false true true true | 打小你 da\u0020xiao\u0020ni 000000 | 地方 ~ 000100 | 打小你 da\u0020xiao\u0020ni 011110 | 在 ~ 100001 | 大小泥 da\u0020xiao\u0020ni 000000 | 打人 da\u0020ren 000000 | 大笑泥 da\u0020xiao\u0020ni 010010
+commit 你好 zgzgzgzg spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 种钟 false 种钟 zhong\u0020zhong 4 | shown 0 式明 2 要 4 你字 8 | pick 4 B 种钟 true 种钟 zhong\u0020zhong 8 | shown 4 式 6 工 8
+keyed tb:wbx 你好 1
+imports 3 大笑泥 da\u0020xiao\u0020ni 打人 da\u0020ren 打任 da\u0020ren
+rank 36 我 false true true true true | 种钟 zhong\u0020zhong 000000 | 在家 ~ 000010 | 大笑泥 da\u0020xiao\u0020ni 000000 | 在 ~ 100011 | 中中 zhong\u0020zhong 000000 | 钟中 zhong\u0020zhong 010000
+clock 6060000
+keyed hw ~ 0 | pick 中人小 工作 A ~ false | pick 中人明 工 A ~ true | whole 工作 ~ 工 ~
+rank 31 是 true false true false false | 工 ~ 100000 | 要 shi 100010 | 家笑 jia\u0020xiao 000000 | 打小你 da\u0020xiao\u0020ni 000011 | 价笑 jia\u0020xiao 100001
+keyed hw 你好 2 | pick 中人小 工作 B 地方 false | pick 中人小 地方 A 地方 true | pick 中人小 地方 B 地方 true | whole 工作 ~ 地方 ~ 地方 ~
+commit 是 shishi t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 是市 false 市事 shi\u0020shi 6
+commit 是 shishi t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 是市 false 市事 shi\u0020shi 6
+imports 4 家泥 jia\u0020ni
+pin 20 打小你 da\u0020xiao\u0020ni true
+forget_phrase 家笑
+commit 中国 jnss qp ~ | pick 0 B 加你 false 加 jia 1 你 ni 2 | pick 2 B 是市 false 是市 shi\u0020shi 4 | shown 2 大 4
+clock 172800000
+rank 26 ~ true true true false false | 加你 jia\u0020ni 000010 | 是市 shi\u0020shi 000000 | 天名 tian\u0020ming 000010 | 种钟 zhong\u0020zhong 000100 | 家泥 jia\u0020ni 000000 | 天 shi 100000 | 家你 jia\u0020ni 000000
+commit 是  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 A 价笑 false 家笑 jia\u0020xiao 2 | shown 0 家笑 2
+rank 3 你好 false false true true true | 字 zi 100010 | 种钟 zhong\u0020zhong 000010 | 字 zi 100010 | 人 shi 100010 | 价笑 jia\u0020xiao 000010 | 田名 tian\u0020ming 001010 | 家笑 jia\u0020xiao 000001 | 天名 tian\u0020ming 001000
+imports 5 市事 shi\u0020shi 家笑 jia\u0020xiao 打人 da\u0020ren
+keyed tb:wbx 是 1 | pick a 地 A ~ false | whole 地 ~
+clock 86400000
+rank 6 是 true false true true true | 是市 shi\u0020shi 010000 | 在 shi 001000 | 式 ~ 100111 | 地方 ~ 100000 | 事是 shi\u0020shi 001111 | 市事 shi\u0020shi 000001
+rank 35 ~ false true true true true | 价笑 jia\u0020xiao 100010 | 天名 tian\u0020ming 001000 | 市事 shi\u0020shi 000011 | 是 shi 000000 | 家笑 jia\u0020xiao 000000 | 天名 tian\u0020ming 000001
+commit 中国 zhongzhong t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 A ~ false 种 zhong 5 钟 zhong 10 | shown 0 地天 10
+forget_under 48 工作
+clock 86400000
+clock 86400000
+commit 你好  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 大笑泥 true 大 da 2 笑 xiao 3 泥 ni 4
+forget_under 46 地
+rank 36 你好 false false true true true | 种钟 zhong\u0020zhong 001000 | 钟中 zhong\u0020zhong 000000 | 天名 tian\u0020ming 000010 | 家你 jia\u0020ni 100011 | 中中 zhong\u0020zhong 000011 | 天名 tian\u0020ming 001011 | 价笑 jia\u0020xiao 000000
+commit 中国 shi qp ~ | pick 0 A 是 false 是 shi 3 | shown 0 天家 3
+keyed tb:wbx 中国 2 | pick g 地方 A ~ true | pick gg 地 A ~ true | whole 地方 ~ 地 ~
+rank 6 是 true false false true true | 事是 shi\u0020shi 010000 | 工 ~ 100011 | 要 ~ 100011 | 是市 shi\u0020shi 000111 | 市事 shi\u0020shi 011010
+rank 31 是 true false true false true | 字 zi 100010 | 中中 zhong\u0020zhong 000010 | 价笑 jia\u0020xiao 000111 | 家笑 jia\u0020xiao 000000
+rank 42 中国 true true true true true | 人 shi 100110 | 在家 ~ 001000 | 打人 da\u0020ren 000110 | 家笑 jia\u0020xiao 000001 | 是 shi 100000
+imports 6 加你 jia\u0020ni 工 ~ 价笑 jia\u0020xiao
+commit ~ jiaxjxjiax qp 你好中国 | pick 0 A 家笑 false 家 jia 3 笑 xiao 4 | shown 0 地 3 你气 4 式 10 | pick 4 H 价笑 false 价笑 jia\u0020xiao 6 | shown 4 人人 5 大中 10 | pick 6 B 家笑 false 家 jia 9 笑 xiao 10 | shown 6 是中 10
+rank 35 ~ true false true true true | 要 shi 100000 | 价笑 jia\u0020xiao 000100 | 价笑 jia\u0020xiao 000000 | 家笑 jia\u0020xiao 000000 | 市事 shi\u0020shi 000010
+reset wbx
+commit 你好 dr spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 B ~ false 打人 da\u0020ren 2 | shown 0 天 1 气 2
+rank 6 是 false false false true true | 事是 shi\u0020shi 000000 | 市事 shi\u0020shi 000011 | 市事 shi\u0020shi 000001 | 地 ~ 100010 | 市事 shi\u0020shi 000000 | 钟中 zhong\u0020zhong 000010 | 是市 shi\u0020shi 000000
+block 50 地方 true
+clock 36000000
+forget_under 49 要
+commit 中国 zhongzhong t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 A ~ false 种 zhong 5 钟 zhong 10 | shown 0 地天 10
+pin 40 钟中 zhong\u0020zhong true
+commit 我 tnmgtnmgtnmg sp:ziranma ~ | pick 0 A 天名 false 天名 tian\u0020ming 4 | pick 4 B ~ false 田 tian 6 明 ming 8 | pick 8 B 天名 false 天名 tian\u0020ming 12 | shown 8 小 12
+keyed tb:wbx ~ 1 | pick a 工 B ~ true | whole 工 ~
+clock 11400000
+rank 26 是 true false true true true | 打任 da\u0020ren 101001 | 加你 jia\u0020ni 000000 | 打小你 da\u0020xiao\u0020ni 000011 | 家泥 jia\u0020ni 000000 | 中中 zhong\u0020zhong 000010 | 中 shi 100001 | 家你 jia\u0020ni 100011
+commit 是 darendarendaren qp ~ | pick 0 H 打人 false 打人 da\u0020ren 5 | shown 0 国 2 天 15 | pick 5 H 打人 true 打人 da\u0020ren 10 | pick 10 H 打人 false 打任 da\u0020ren 15
+imports 7 要 ~ 打人 da\u0020ren
+commit 中国 zhongzhong t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 A ~ false 种 zhong 5 钟 zhong 10 | shown 0 地天 10
+rank 36 你好 false false true false false | 打人 da\u0020ren 000000 | 中中 zhong\u0020zhong 001010 | 要 ~ 100010 | 打小你 da\u0020xiao\u0020ni 000010 | 钟中 zhong\u0020zhong 000000 | 种钟 zhong\u0020zhong 000010
+forget 田明
+commit 是 darendarendaren qp ~ | pick 0 H 打人 false 打人 da\u0020ren 5 | shown 0 国 2 天 15 | pick 5 H 打人 true 打人 da\u0020ren 10 | pick 10 H 打人 false 打任 da\u0020ren 15
+pin 27 加你 jia\u0020ni true
+keyed hw ~ 1 | pick 中人小 工作 B 工作 true | whole 工作 ~
+reset wbx
+imports 8 要 ~ 字 zi 是市 shi\u0020shi
+commit 是 daxiaoni t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 H 大笑泥 true 大笑泥 da\u0020xiao\u0020ni 8 | shown 0 大笑泥 8
+pin 33 价笑 jia\u0020xiao false
+commit 中国 shishi qp ~ | pick 0 B 市事 true 市 shi 3 事 shi 6 | shown 0 中 6
+pin 4 天名 tian\u0020ming true
+pin 4 田明 tian\u0020ming true
+commit 中国 jiaxiao qp 你好中国 | pick 0 B ~ true 价 jia 3 笑 xiao 7
+commit 你好 zgzzgzzgz spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 中种 false 种 zhong 2 钟 zhong 3 | shown 0 种 2 工家 3 要家 9 | pick 3 B 中种 false 中种 zhong\u0020zhong 6 | pick 6 B 中种 true 种钟 zhong\u0020zhong 9 | shown 6 种钟 9
+clock 86400000
+clock 86400000
+commit 中国 jiaxiao qp 你好中国 | pick 0 B ~ true 价 jia 3 笑 xiao 7
+rank 5 ~ true false false true true | 打任 da\u0020ren 000011 | 田名 tian\u0020ming 000011 | 打人 da\u0020ren 000010 | 田明 tian\u0020ming 001001 | 你 shi 110101
+commit 你好 zgzzgzzgz spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 中种 false 种 zhong 2 钟 zhong 3 | shown 0 种 2 工家 3 要家 9 | pick 3 B 中种 false 中种 zhong\u0020zhong 6 | pick 6 B 中种 true 种钟 zhong\u0020zhong 9 | shown 6 种钟 9
+rank 6 是 false true true true false | 事是 shi\u0020shi 000000 | 家泥 jia\u0020ni 000010 | 大小泥 da\u0020xiao\u0020ni 010001 | 家泥 jia\u0020ni 011000 | 是市 shi\u0020shi 000000 | 市事 shi\u0020shi 010000 | 好 shi 100000
+keyed tb:wbx 你好 1 | pick ab 在家 B 式 true | whole 在家 ~
+commit 中国 shishi qp ~ | pick 0 B 市事 true 市 shi 3 事 shi 6 | shown 0 中 6
+keyed tb:wbx 我 1 | pick ab 工作 B 工作 false | whole 工作 ~
+keyed tb:wbx 是 2
+commit 你好  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 A 田明 false 田 tian 1 明 ming 2 | shown 0 地工 2
+commit 我 jxss qp ~ | pick 0 B 价笑 true 价 jia 1 笑 xiao 2 | shown 0 人小 4 | pick 2 H ~ false 是 shi 3 市 shi 4 | shown 2 是 3 地大 4
+commit 我  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 大小泥 true 打小你 da\u0020xiao\u0020ni 8 | shown 0 要好 2 地中 8
+undo 1
+undo 2
+rank 18 我 false true true false false | 在家 ~ 000110 | 中种 zhong\u0020zhong 000011 | 打小你 da\u0020xiao\u0020ni 000000 | 在家 ~ 001011 | 大笑泥 da\u0020xiao\u0020ni 000000 | 大小泥 da\u0020xiao\u0020ni 000111
+keyed tb:wbx 中国 2
+commit 我  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 大小泥 true 打小你 da\u0020xiao\u0020ni 8 | shown 0 要好 2 地中 8
+rank 18 我 true true true true true | 大小泥 da\u0020xiao\u0020ni 000000 | 田明 tian\u0020ming 000000 | 地方 ~ 000010 | 种钟 zhong\u0020zhong 000010 | 打小你 da\u0020xiao\u0020ni 000010 | 地方 ~ 000110 | 明 shi 100000 | 大笑泥 da\u0020xiao\u0020ni 000010
+undo 3
+commit 你好 jx qp 你好中国 | pick 0 A 家笑 false 家笑 jia\u0020xiao 2 | shown 0 式天 1 好 2
+reset wbx
+pin 21 大笑泥 da\u0020xiao\u0020ni true
+reset wbx
+rank 38 ~ false false true true true | 中种 zhong\u0020zhong 000010 | 家笑 jia\u0020xiao 000010 | 种钟 zhong\u0020zhong 000000 | 打任 da\u0020ren 000001 | 家泥 jia\u0020ni 001000 | 田明 tian\u0020ming 000000 | 小 shi 100010
+pin 52 工 ~ true
+rank 29 中国 false true true true true | 打人 da\u0020ren 000000 | 打人 da\u0020ren 001001 | 价笑 jia\u0020xiao 000000 | 价笑 jia\u0020xiao 000000 | 字 zi 100000 | 加你 jia\u0020ni 000010 | 人 shi 100010 | 价你 jia\u0020ni 000010
+commit 我  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 大小泥 true 打小你 da\u0020xiao\u0020ni 8 | shown 0 要好 2 地中 8
+commit 我  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 大小泥 true 打小你 da\u0020xiao\u0020ni 8 | shown 0 要好 2 地中 8
+commit 你好 zgzzgzzgz spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 中种 false 种 zhong 2 钟 zhong 3 | shown 0 种 2 工家 3 要家 9 | pick 3 B 中种 false 中种 zhong\u0020zhong 6 | pick 6 B 中种 true 种钟 zhong\u0020zhong 9 | shown 6 种钟 9
+forget 是
+rank 29 你好 true true true true true | 加你 jia\u0020ni 000000 | 打小你 da\u0020xiao\u0020ni 010000 | 中中 zhong\u0020zhong 000100 | 价你 jia\u0020ni 000000
+undo 3
+clock 1036800000
+block 50 式 false
+clock 86400000
+rank 12 你好 true true true false true | 是 shi 100000 | 市事 shi\u0020shi 000001 | 大笑泥 da\u0020xiao\u0020ni 001000 | 打任 da\u0020ren 000000 | 工 shi 100010 | 打人 da\u0020ren 011000
+commit 中国  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A ~ false 打小你 da\u0020xiao\u0020ni 4 | shown 0 你要 2 气 16 | pick 4 H ~ false 打 da 6 小 xiao 7 你 ni 8 | shown 4 打 6 是是 16 | pick 8 A 大小泥 false 大小泥 da\u0020xiao\u0020ni 16 | shown 8 大小泥 16
+forget_phrase 工作
+pin 0 田明 tian\u0020ming false
+commit 你好 dxn t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 大笑泥 false 大笑泥 da\u0020xiao\u0020ni 3 | shown 0 大笑泥 3
+commit 我 zz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 种钟 true 种 zhong 1 钟 zhong 2 | shown 0 家 2
+rank 22 你好 false true true true false | 天名 tian\u0020ming 000000 | 要 ~ 100010 | 打小你 da\u0020xiao\u0020ni 000100 | 大笑泥 da\u0020xiao\u0020ni 000000 | 大小泥 da\u0020xiao\u0020ni 001011
+commit 中国 zi sp:ziranma ~ | pick 0 B ~ false 子 zi 2 | shown 0 子 2
+commit 你好 jx qp 你好中国 | pick 0 A 家笑 false 家笑 jia\u0020xiao 2 | shown 0 式天 1 好 2
+pin 32 家笑 ~ true
+pin 43 是 shi true
+forget 是市
+clock 19920000
+undo 3
+zone 3600000
+keyed tb:wbx 我 0 | pick g 要 A 要 false | pick ab 工作 A 工作 true | pick g 要 B 要 true | whole 要 ~ 工作 ~ 要 ~
+imports 9 中种 zhong\u0020zhong
+commit 是 jia'ni qp ~ | pick 0 B ~ false 价你 jia\u0020ni 6 | shown 0 价你 6
+commit ~  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm 你好中国 | pick 0 A 价笑 false 价笑 jia\u0020xiao 7 | pick 7 A ~ true 价笑 jia\u0020xiao 14 | shown 7 是大 10 大 14 字大 16 | pick 14 B ~ false 价笑 jia\u0020xiao 16 | shown 14 要 15 字 16
+rank 40 我 false true false true true | 大笑泥 da\u0020xiao\u0020ni 000000 | 中中 zhong\u0020zhong 000000 | 是 shi 101000 | 钟中 zhong\u0020zhong 000010 | 种钟 zhong\u0020zhong 000001
+rank 34 你好 true true true true false | 价你 jia\u0020ni 000100 | 家笑 jia\u0020xiao 000010 | 要 ~ 100000 | 家笑 jia\u0020xiao 000000 | 价笑 jia\u0020xiao 001001
+rank 20 中国 true false true true true | 打小你 da\u0020xiao\u0020ni 000010 | 价你 jia\u0020ni 000100 | 大笑泥 da\u0020xiao\u0020ni 000111 | 打小你 da\u0020xiao\u0020ni 000001 | 小 shi 110000
+commit 是  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 价笑 false 价笑 jia\u0020xiao 2
+imports 10 大笑泥 da\u0020xiao\u0020ni 加你 jia\u0020ni 家笑 jia\u0020xiao
+rank 31 是 true true true true false | 工 ~ 100000 | 家笑 jia\u0020xiao 001000 | 价笑 jia\u0020xiao 000000 | 价你 jia\u0020ni 000000
+commit 我 shis t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 H 市事 false 市 shi 3 事 shi 4 | shown 0 大 4
+commit 你好  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B ~ true 家笑 jia\u0020xiao 7 | shown 0 气 3 工天 7
+keyed tb:wbx 中国 2 | pick gg 在家 B 在家 false | pick ab 工作 A 在家 true | whole 在家 ~ 工作 ~
+forget 事是
+pin 1 田明 tian\u0020ming true
+commit 我 shi qp ~ | pick 0 B 是 false 是 shi 3 | shown 0 是 3
+commit ~ shijn qp ~ | pick 0 H 是 false 是 shi 3 | pick 3 A 加你 false 家泥 jia\u0020ni 5 | shown 3 式天 5
+commit ~  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm 你好中国 | pick 0 A 价笑 false 价笑 jia\u0020xiao 7 | pick 7 A ~ true 价笑 jia\u0020xiao 14 | shown 7 是大 10 大 14 字大 16 | pick 14 B ~ false 价笑 jia\u0020xiao 16 | shown 14 要 15 字 16
+commit 中国  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 B 田名 false 田 tian 4 名 ming 5 | shown 0 字家 5
+undo 1
+commit 你好 zhongzhongzhongzhongss t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 中中 true 中中 zhong\u0020zhong 10 | shown 0 中中 10 是明 22 | pick 10 H ~ true 中种 zhong\u0020zhong 20 | shown 10 是天 22 | pick 20 A 市事 false 市事 shi\u0020shi 22 | shown 20 明 21 气字 22
+rank 5 我 true false true true true | 价笑 jia\u0020xiao 000010 | 要 shi 100010 | 田明 tian\u0020ming 000000 | 是市 shi\u0020shi 010000 | 是 shi 100000 | 田名 tian\u0020ming 000010 | 打小你 da\u0020xiao\u0020ni 000010
+commit ~ shijn qp ~ | pick 0 H 是 false 是 shi 3 | pick 3 A 加你 false 家泥 jia\u0020ni 5 | shown 3 式天 5
+commit 中国 tm sp:ziranma ~ | pick 0 B 天名 false 天 tian 1 名 ming 2 | shown 0 明 2
+commit 我 zz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 中中 false 中中 zhong\u0020zhong 2
+pin 33 价笑 jia\u0020xiao false
+commit ~ ss t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 是市 false 是市 shi\u0020shi 2 | shown 0 是市 2
+commit 我 zgzg spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 钟中 true 钟 zhong 2 中 zhong 4
+rank 13 ~ false false true false true | 打任 da\u0020ren 001000 | 中中 zhong\u0020zhong 010000 | 中种 zhong\u0020zhong 000000 | 要 shi 100011 | 打人 da\u0020ren 000011
+commit ~ zz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 A 钟中 false 钟中 zhong\u0020zhong 2
+keyed hw ~ 2 | pick 中人明 工 A ~ false | whole 工 ~
+keyed tb:wbx 是 2 | pick gg 要 A 要 false | whole 要 ~
+keyed tb:wbx 中国 0
+rank 40 我 true false true false false | 田名 tian\u0020ming 000010 | 大小泥 da\u0020xiao\u0020ni 000000 | 事是 shi\u0020shi 000010 | 中中 zhong\u0020zhong 000011 | 种钟 zhong\u0020zhong 010000 | 明 shi 100011 | 打小你 da\u0020xiao\u0020ni 001000 | 钟中 zhong\u0020zhong 000010
+commit ~ zz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 A 钟中 false 钟中 zhong\u0020zhong 2
+commit 我 zgzg spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 钟中 true 钟 zhong 2 中 zhong 4
+rank 31 你好 false true false true true | 打任 da\u0020ren 010000 | 田名 tian\u0020ming 000001 | 中中 zhong\u0020zhong 001010 | 家笑 jia\u0020xiao 000011 | 价笑 jia\u0020xiao 001000 | 气 shi 100001
+rank 5 中国 true false true true false | 天名 tian\u0020ming 011000 | 田明 tian\u0020ming 000100 | 田明 tian\u0020ming 000000 | 市事 shi\u0020shi 001001 | 家笑 jia\u0020xiao 000001 | 田名 tian\u0020ming 000010
+rank 5 中国 false false true true true | 打人 da\u0020ren 001010 | 田明 tian\u0020ming 000001 | 地 shi 100101 | 田明 tian\u0020ming 010000 | 田名 tian\u0020ming 000010 | 市事 shi\u0020shi 000011 | 钟中 zhong\u0020zhong 000010
+forget 价你
+commit ~ ss t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 是市 false 是市 shi\u0020shi 2 | shown 0 是市 2
+rank 35 你好 true false false true true | 价笑 jia\u0020xiao 000000 | 加你 jia\u0020ni 000010 | 家笑 jia\u0020xiao 000000 | 种钟 zhong\u0020zhong 000010
+keyed tb:wbx 我 2 | pick g 要 B ~ true | pick a 工 A 工 true
+keyed tb:wbx 你好 1 | pick abc 要 A ~ true | pick a 工 A ~ false | whole 要 ~ 工 ~
+forget_phrase 要
+rank 40 ~ true false true true false | 事是 shi\u0020shi 000000 | 大小泥 da\u0020xiao\u0020ni 001000 | 中中 zhong\u0020zhong 100010 | 气 shi 100000 | 事是 shi\u0020shi 000000 | 钟中 zhong\u0020zhong 000010 | 种钟 zhong\u0020zhong 100101
+forget_under 46 式
+commit ~  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 A 天名 false 天 tian 1 名 ming 2
+rank 5 中国 true false true true true | 子 zi 001000 | \ud841\udf0e zi 100010 | 田明 tian\u0020ming 000110 | 种钟 zhong\u0020zhong 000100 | 国 shi 101010 | 田名 tian\u0020ming 000000 | 种钟 zhong\u0020zhong 000000
+commit 中国 zhongz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 种钟 false 中中 zhong\u0020zhong 6 | shown 0 中中 6
+rank 23 中国 false false false true true | 打小你 da\u0020xiao\u0020ni 001000 | 大笑泥 da\u0020xiao\u0020ni 000011 | 家泥 jia\u0020ni 001000 | 大小泥 da\u0020xiao\u0020ni 000000 | 天名 tian\u0020ming 000001 | 大笑泥 da\u0020xiao\u0020ni 000000
+imports 11 种钟 zhong\u0020zhong
+commit 中国 jiaxjx qp ~ | pick 0 A 价笑 true 价 jia 3 笑 xiao 4 | shown 0 明是 4 式 6 | pick 4 A 价笑 false 价 jia 5 笑 xiao 6 | shown 4 好 6
+forget_under 51 在
+rank 30 是 false false true true false | 种钟 zhong\u0020zhong 000010 | 价笑 jia\u0020xiao 000000 | \ud841\udf0e zi 100010 | 市事 shi\u0020shi 001111 | 家笑 jia\u0020xiao 000110
+commit ~ darn spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B ~ false 打任 da\u0020ren 4 | shown 0 打任 4
+undo 1
+imports 12 家笑 jia\u0020xiao 市事 shi\u0020shi 大小泥 da\u0020xiao\u0020ni 中种 zhong\u0020zhong
+block 51 式 true
+rank 4 我 false true true false true | 钟中 zhong\u0020zhong 000000 | 天名 tian\u0020ming 000011 | 田明 tian\u0020ming 000000 | 打人 da\u0020ren 000000 | 大小泥 da\u0020xiao\u0020ni 000010 | 田名 tian\u0020ming 000001 | 打人 da\u0020ren 000000
+commit 是 dar spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 打人 true 打人 da\u0020ren 3 | shown 0 要 2 中 3
+commit ~ darn spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B ~ false 打任 da\u0020ren 4 | shown 0 打任 4
+rank 4 我 true true true true true | 好 shi 100011 | 市事 shi\u0020shi 000001 | 田明 tian\u0020ming 000010 | 中中 zhong\u0020zhong 000000 | 天名 tian\u0020ming 000000 | 打人 da\u0020ren 000000 | 田名 tian\u0020ming 000000
+pin 22 打小你 da\u0020xiao\u0020ni false
+block 48 在家 true
+commit ~ zz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 A 钟中 false 钟中 zhong\u0020zhong 2
+undo 2
+commit 是 jn zy:nine ~ | pick 0 A 加你 false 加你 jia\u0020ni 2 | shown 0 要在 1 是 2
+commit 是 dar spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 打人 true 打人 da\u0020ren 3 | shown 0 要 2 中 3
+commit 中国 zhongz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 H 种钟 false 中中 zhong\u0020zhong 6 | shown 0 中中 6
+rank 40 ~ false false true true true | 大小泥 da\u0020xiao\u0020ni 000000 | 事是 shi\u0020shi 000010 | 大小泥 da\u0020xiao\u0020ni 011001 | 钟中 zhong\u0020zhong 000010 | 中中 zhong\u0020zhong 000000 | 种钟 zhong\u0020zhong 000000
+commit 中国  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 打小你 false 大笑泥 da\u0020xiao\u0020ni 4 | shown 0 式 3 气 4
+undo 3
+rank 35 中国 false false true false true | 田明 tian\u0020ming 001000 | 家笑 jia\u0020xiao 000001 | 加你 jia\u0020ni 000100 | 价笑 jia\u0020xiao 000000 | 家你 jia\u0020ni 000011 | 田明 tian\u0020ming 000010 | 家笑 jia\u0020xiao 000100
+forget_phrase 打小你
+commit 中国 jiaxjx qp ~ | pick 0 A 价笑 true 价 jia 3 笑 xiao 4 | shown 0 明是 4 式 6 | pick 4 A 价笑 false 价 jia 5 笑 xiao 6 | shown 4 好 6
+clock 86400000
+commit ~  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 A 田明 true 田 tian 1 明 ming 2 | pick 2 B 家笑 false 家 jia 5 笑 xiao 9 | pick 9 A 田名 false 田 tian 10 名 ming 11 | shown 9 工大 11
+commit 是 zgz spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 中种 false 种钟 zhong\u0020zhong 3 | shown 0 是 2 你人 3
+commit 我 zhongzhongzhongzhong t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 种钟 false 种钟 zhong\u0020zhong 10 | shown 0 你中 5 式是 10 地 20 | pick 10 B ~ false 中 zhong 15 种 zhong 20 | shown 10 中大 15 天 20
+commit 是 shi zy:nine ~ | pick 0 A 是 false 是 shi 3 | shown 0 小 3
+forget_under 46 式
+rank 30 ~ true false true false true | 工 ~ 100000 | 是 shi 101111 | 式 ~ 100010 | 家笑 jia\u0020xiao 010000 | 价笑 jia\u0020xiao 000000
+commit 是 zgz spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 中种 false 种钟 zhong\u0020zhong 3 | shown 0 是 2 你人 3
+clock 172800000
+undo 1
+rank 4 ~ false true true true true | 打小你 da\u0020xiao\u0020ni 010000 | 田名 tian\u0020ming 000000 | 明 shi 000001 | 中种 zhong\u0020zhong 100011 | 天名 tian\u0020ming 000000 | 田明 tian\u0020ming 000010 | 在 ~ 100000
+rank 38 是 false false false true true | 种钟 zhong\u0020zhong 000010 | 中种 zhong\u0020zhong 000110 | 是市 shi\u0020shi 000001 | 大笑泥 da\u0020xiao\u0020ni 000100 | 中中 zhong\u0020zhong 000000 | 事是 shi\u0020shi 010000
+keyed tb:wbx ~ 2 | pick abc 工 A 要 false | whole 工 ~
+rank 4 ~ true true true true true | 田名 tian\u0020ming 001000 | 种钟 zhong\u0020zhong 000000 | 打任 da\u0020ren 000000 | 田明 tian\u0020ming 000100 | 天名 tian\u0020ming 000000 | 田名 tian\u0020ming 000000 | 田名 tian\u0020ming 000100
+commit 是 shi zy:nine ~ | pick 0 A 是 false 是 shi 3 | shown 0 小 3
+commit 是 zz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B 钟中 true 种钟 zhong\u0020zhong 2
+rank 39 我 true false true false false | 天名 tian\u0020ming 000000 | 种钟 zhong\u0020zhong 101000 | 家 shi 100011 | 加你 jia\u0020ni 000001 | 中中 zhong\u0020zhong 000000 | 中种 zhong\u0020zhong 000001 | 中中 zhong\u0020zhong 000011
+rank 38 中国 true true false true true | 中种 zhong\u0020zhong 010010 | 中种 zhong\u0020zhong 000011 | 种钟 zhong\u0020zhong 000111 | 田名 tian\u0020ming 000110 | 田名 tian\u0020ming 101011 | 天 shi 100110 | 家笑 jia\u0020xiao 001001
+imports 13 在家 ~
+forget_under 49 在
+block 46 地方 true
+commit 是 shi zy:nine ~ | pick 0 A 是 false 是 shi 3 | shown 0 小 3
+rank 27 是 true false true true true | 加你 jia\u0020ni 000100 | 加你 jia\u0020ni 000000 | 家泥 jia\u0020ni 000000 | 种钟 zhong\u0020zhong 000001 | 价你 jia\u0020ni 000000
+rank 4 ~ false false true true true | 价笑 jia\u0020xiao 001010 | 田明 tian\u0020ming 001010 | 要 ~ 100010 | 田明 tian\u0020ming 000100 | 工 ~ 100000 | 天名 tian\u0020ming 000011 | 田名 tian\u0020ming 000001 | 中 shi 110000
+imports 14 中中 zhong\u0020zhong 加你 jia\u0020ni 打小你 da\u0020xiao\u0020ni
+commit ~  qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm ~ | pick 0 A 田明 true 田 tian 1 明 ming 2 | pick 2 B 家笑 false 家 jia 5 笑 xiao 9 | pick 9 A 田名 false 田 tian 10 名 ming 11 | shown 9 工大 11
+block 49 在家 true
+forget 种钟
+commit 中国 zhongz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 种钟 false 种 zhong 5 钟 zhong 6 | shown 0 种 5 国 6
+commit ~ jia'nijia'ni qp ~ | pick 0 B 家泥 false 家 jia 4 泥 ni 6 | pick 6 B ~ false 加你 jia\u0020ni 12 | shown 6 明 10 天天 12
+commit 是 shi zy:nine ~ | pick 0 A 是 false 是 shi 3 | shown 0 小 3
+commit 是 zz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 中中 false 中中 zhong\u0020zhong 2 | shown 0 中中 2
+keyed tb:wbx ~ 2 | pick ab 工作 B 在家 false
+forget_under 47 工
+rank 4 ~ false true false true true | 田名 tian\u0020ming 000000 | 天名 tian\u0020ming 001010 | 加你 jia\u0020ni 000011 | 打人 da\u0020ren 000010 | 工 ~ 100001 | 田明 tian\u0020ming 000010
+keyed tb:wbx 是 0 | pick ab 式 B 式 false | whole 式 ~
+undo 3
+commit 中国 shis t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A ~ false 是 shi 3 市 shi 4 | shown 0 人式 4
+commit 是 zz t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 中中 false 中中 zhong\u0020zhong 2 | shown 0 中中 2
+undo 1
+commit 我 daxiaoni t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A ~ false 大 da 2 笑 xiao 6 泥 ni 8
+pin 45 子 zi true
+imports 15 在家 ~
+commit 中国 daxiaoni t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 大笑泥 false 大 da 2 笑 xiao 6 泥 ni 8 | shown 0 气气 8
+commit 中国 shis t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A ~ false 是 shi 3 市 shi 4 | shown 0 人式 4
+commit 你好 jian zy:nine ~ | pick 0 B ~ false 加 jia 3 你 ni 4 | shown 0 你工 3 你 4
+undo 2
+rank 11 你好 true false false true true | 市事 shi\u0020shi 000001 | 打任 da\u0020ren 000001 | 是市 shi\u0020shi 001001 | 种钟 zhong\u0020zhong 000010 | 事是 shi\u0020shi 000000 | 好 shi 100011 | 是市 shi\u0020shi 010010
+pin 35 家笑 jia\u0020xiao false
+commit 中国 daxiaoni t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 A 大笑泥 false 大 da 2 笑 xiao 6 泥 ni 8 | shown 0 气气 8
+pin 29 加你 jia\u0020ni true
+commit ~ jiani zy:nine ~ | pick 0 B 加你 false 加你 jia\u0020ni 5 | shown 0 字 3 中 5
+commit 中国 zi sp:ziranma 你好中国 | pick 0 A 字 true 子 zi 2
+commit 中国 zitnm sp:ziranma ~ | pick 0 B 子 false 子 zi 2 | shown 0 地工 2 你 5 | pick 2 B ~ false 田 tian 4 名 ming 5 | shown 2 式 5
+commit ~  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz 你好中国 | pick 0 A 打小你 false 大 da 2 笑 xiao 3 泥 ni 4 | shown 0 地 16 | pick 4 A 大笑泥 true 大 da 6 笑 xiao 7 泥 ni 8 | shown 4 式工 7 气 16 | pick 8 H 大笑泥 false 大小泥 da\u0020xiao\u0020ni 16
+commit 是 zizijn zy:nine ~ | pick 0 B 字 false 字 zi 2 | shown 0 好要 6 | pick 2 A 字 false \ud841\udf0e zi 4 | pick 4 B 加你 false 加 jia 5 你 ni 6 | shown 4 加 5 你 6
+rank 26 你好 false false true true true | 家你 jia\u0020ni 100000 | 家你 jia\u0020ni 010001 | 田明 tian\u0020ming 000000 | 大 shi 110000 | 家泥 jia\u0020ni 000001 | 田名 tian\u0020ming 000010 | \ud841\udf0e zi 100000 | 加你 jia\u0020ni 000000
+commit 是 zizijn zy:nine ~ | pick 0 B 字 false 字 zi 2 | shown 0 好要 6 | pick 2 A 字 false \ud841\udf0e zi 4 | pick 4 B 加你 false 加 jia 5 你 ni 6 | shown 4 加 5 你 6
+commit 你好 jn zy:nine 你好中国 | pick 0 B ~ false 加你 jia\u0020ni 2
+pin 43 是 shi true
+forget 家你
+imports 16 地方 ~ 打任 da\u0020ren 田名 tian\u0020ming 种钟 zhong\u0020zhong
+commit ~ shi zy:nine ~ | pick 0 B ~ true 是 shi 3
+pin 17 打人 da\u0020ren true
+clock -172800000
+commit 我 tnmgtnmzi sp:ziranma ~ | pick 0 B ~ false 天 tian 2 名 ming 4 | shown 0 天在 9 | pick 4 B ~ true 田 tian 6 明 ming 7 | shown 4 工小 6 在是 7 中式 9 | pick 7 B 子 false 子 zi 9 | shown 7 子 9
+rank 12 你好 true true true true true | 市事 shi\u0020shi 000011 | 打任 da\u0020ren 000001 | 家笑 jia\u0020xiao 000111 | 打人 da\u0020ren 000000 | 大 shi 100000 | 打任 da\u0020ren 000000
+undo 3
+reset wbx
+commit 我  qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz ~ | pick 0 B ~ false 大 da 1 笑 xiao 2 泥 ni 3 | shown 0 好 2 国 3 人 10 | pick 3 A 大小泥 true 大小泥 da\u0020xiao\u0020ni 6 | shown 3 气明 6 人式 10 | pick 6 B ~ false 大笑泥 da\u0020xiao\u0020ni 10 | shown 6 你 9 字式 10
+commit ~ shisjiax qp ~ | pick 0 B ~ false 是市 shi\u0020shi 4 | shown 0 你 4 国中 8 | pick 4 A 家笑 false 家 jia 7 笑 xiao 8 | shown 4 在 8
+keyed tb:wbx 我 0 | pick abc 要 A 工 false
+clock 21600000
+commit 你好 jn zy:nine 你好中国 | pick 0 B ~ false 加你 jia\u0020ni 2
+forget 种钟

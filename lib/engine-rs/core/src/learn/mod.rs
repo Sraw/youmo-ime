@@ -5,17 +5,28 @@
 //! bytes, the state they build, the imported words.
 
 pub mod clock;
+pub mod commit_rows;
+pub mod control;
 mod day_counts;
+mod gb2312;
+pub mod habit_ranker;
+pub mod habits;
 pub mod imported;
+pub mod keyed_rows;
+pub mod last_word;
 pub mod log;
 pub mod phrases;
 pub mod record;
 pub mod records;
+pub mod simplifier;
 pub mod spelled_form;
 pub mod state;
 
 pub use day_counts::DayCounts;
+pub use habits::{Habits, LearnTo, LogHabits, Off};
 pub use imported::ImportedWords;
+pub use last_word::LastWord;
 pub use log::{LearnLog, LogOptions};
 pub use record::{Before, Code, Commit, EnCommit, First, Head, LearnRecord, Mine, Pending, Row, Take, Word, Words};
+pub use simplifier::Simplifier;
 pub use state::{Changes, LearnState};

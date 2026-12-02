@@ -108,7 +108,16 @@ into the Kotlin user words on every lookup, and go once the user words move.
    `RerankParityTest`): two made-up models (int8 and float matrices, odd vocabularies), `expF`, `logF`, `geluF`,
    `logSumF` and `quantize` on edge and random values, files that do not load with the reason the reader gives,
    and a script of scorers (rooms, kept-step limits, reading ahead), rerankers and gated pickers with each score's
-   bits and each pick.
+   bits and each pick. Habits (`parity/habits/`, `HabitsParityTest`): sessions of
+   acts through a `LogHabits` over an in-memory log (commits whose rows `CommitRows` and `KeyedRows` make from
+   generated picks, pins, forgets, per-code blocks, undos, imports, the clock and zone moved, learning failed), and
+   after each act every query over a sample of codes and words, `HabitRanker`'s `rank` and `rest` under every flag,
+   and the calendar; `LastWord` over made-up texts (Han runs, letters, URLs, mails, domains, spaces, surrogates; split,
+   own words and simplified or not); `Simplifier` over the app's OpenCC tables, each of their characters, mixed
+   texts and `withTraditional`. The user's controls (`parity/learn-control/`, `LearnControlParityTest`): typing on a
+   log file with a `LearningControl` attached, long-press acts made undoable and taken back, 清掉最近 over each span,
+   清空学到的 in part and whole, the older builds' files made, set aside by a killed clear and dropped; after each act
+   the file's length and CRC, the state and which files are there.
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -156,10 +165,11 @@ per line.
   words, `TextWords`), `table` (`TableDictionary`, `TableLookup`, `TableSlips`), `stroke` (`Strokes`, `StrokeIndex`,
   `StrokeWords`, `StrokeFinder`, `StrokeFilter`), `english` (`EnglishData`, `EnglishDecoder`, `Autocorrect`,
   `Corrections`, `TypedKeys`, `NineKeyWords`, `GlideDecoder`; the user's words come in through a scorer trait),
-  `glide` (`GlideLayout`, `GlidePath`), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock`, `LearnLog` with its
-  fold), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
+  `glide` (`GlideLayout`, `GlidePath`), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
+  fold; the habits sessions read and learn by: `LogHabits`, `HabitRanker`, `CommitRows`, `KeyedRows`, `LastWord`,
+  `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl` and `LogRewrites`), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
   `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
-  it, Java's `isLetter`, from `tools/Letters.java`), `dump` (the parity format), `rerank` (the sentence
+  it, Java's `isLetter` and `isDigit`, from `tools/Letters.java` and `tools/Digits.java`, Kotlin's `isWhitespace`), `dump` (the parity format), `rerank` (the sentence
   reranker: the safetensors file and its JSON header, read as the JVM decodes it; int8 and float matrices; the
   transformer `SentenceModel` and its `Scorer`; `Reranker` and `GatedPicker`). The reranker's floats need no
   libm: the Kotlin kernel's exp and log are Cephes formulas in plain float operations, ported as they are, its
