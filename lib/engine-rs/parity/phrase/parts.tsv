@@ -1,0 +1,5377 @@
+@mode chaizi
+#muren
+C	0	伷
+C	1	仛
+C	2	佫
+C	3	债
+C	4	伶
+C	5	侼
+C	6	伶
+C	7	俽
+N	8
+#erjiong
+C	0	乶
+C	1	下
+C	2	乮
+C	3	丳
+C	4	业
+C	5	偃
+C	6	乭
+C	7	仄
+N	8
+#muzhuang
+C	0	体
+C	1	佰
+C	2	上
+C	3	仌
+N	4
+#shuishuimen
+C	0	俙
+C	1	佺
+C	2	俼
+C	3	倒
+C	4	倎
+N	5
+#eni
+C	0	佴
+C	1	俥
+C	2	佗
+C	3	俫
+C	4	亝
+C	5	今
+C	6	乮
+C	7	丠
+N	8
+#airen
+C	0	仫
+N	1
+#kouchongwang
+C	0	伍
+C	1	仑
+C	2	亢
+C	3	丿
+C	4	亄
+C	5	乄
+C	6	亮
+C	7	亣
+N	8
+#xianqing
+C	0	侥
+C	1	丱
+C	2	俺
+N	3
+#okouzhuang
+C	0	仵
+C	1	与
+C	2	乏
+C	3	侶
+C	4	之
+C	5	侪
+C	6	俣
+C	7	偆
+N	8
+#nixian
+C	0	伣
+C	1	佑
+C	2	亁
+C	3	佬
+C	4	乚
+C	5	仱
+C	6	也
+C	7	倔
+N	8
+#niwang
+C	0	一
+C	1	义
+C	2	偅
+C	3	仇
+C	4	仳
+C	5	亪
+C	6	佽
+C	7	俄
+N	8
+#lvang
+C	0	両
+C	1	丵
+C	2	侏
+C	3	侦
+N	4
+#erouzhang
+C	0	倁
+C	1	偊
+C	2	仿
+C	3	俊
+C	4	习
+C	5	佺
+C	6	俬
+C	7	侫
+N	8
+#ano
+C	0	乼
+N	1
+#angjiongan
+C	0	伇
+C	1	仇
+C	2	倯
+C	3	侓
+C	4	佉
+C	5	侧
+C	6	仚
+C	7	仓
+N	8
+#wangshuangzhuang
+C	0	佸
+C	1	佂
+C	2	令
+C	3	亁
+C	4	佧
+C	5	仗
+C	6	倉
+C	7	伥
+N	8
+#zhuangera
+C	0	亝
+N	1
+#menxian
+C	0	俔
+N	1
+#kougong
+C	0	侚
+C	1	侗
+C	2	亭
+C	3	会
+C	4	仁
+C	5	侢
+C	6	倞
+N	7
+#lvemuhao
+C	0	假
+C	1	丶
+C	2	仼
+C	3	仠
+N	4
+#kouhao
+C	0	乳
+N	1
+#haoqingshuang
+C	0	丱
+C	1	俲
+C	2	係
+C	3	偌
+C	4	侠
+C	5	亱
+C	6	伩
+C	7	丁
+N	8
+#xiwang
+C	0	佛
+C	1	从
+C	2	丙
+C	3	佤
+C	4	丽
+C	5	亱
+C	6	侧
+C	7	倶
+N	8
+#nixian
+C	0	伣
+C	1	佑
+C	2	亁
+C	3	佬
+C	4	乚
+C	5	仱
+C	6	也
+C	7	倔
+N	8
+#kouano
+C	0	俵
+C	1	亱
+C	2	伊
+C	3	争
+C	4	乮
+C	5	佟
+C	6	侓
+C	7	仧
+N	8
+#zhangrihao
+C	0	侸
+C	1	俭
+C	2	丠
+C	3	丙
+C	4	仟
+C	5	倎
+C	6	中
+C	7	偃
+N	8
+#niehao
+C	0	乞
+C	1	倬
+C	2	亥
+C	3	俚
+C	4	佮
+N	5
+#kouhaolve
+C	0	伉
+C	1	倱
+C	2	侣
+C	3	俌
+C	4	也
+C	5	上
+C	6	习
+C	7	伳
+N	8
+#angangnv
+C	0	乃
+C	1	佪
+C	2	亃
+C	3	丈
+N	4
+#riahao
+C	0	众
+C	1	亝
+N	2
+#qingainv
+C	0	仃
+C	1	並
+C	2	侾
+C	3	乺
+C	4	丱
+C	5	伩
+C	6	俺
+N	7
+#ananai
+C	0	侖
+C	1	价
+C	2	仁
+C	3	仆
+C	4	倐
+C	5	俚
+C	6	俎
+N	7
+#renlvean
+C	0	俷
+C	1	互
+C	2	侞
+C	3	仪
+C	4	佗
+C	5	伺
+N	6
+#nvchong
+C	0	仫
+C	1	俫
+C	2	亷
+C	3	乧
+C	4	偋
+N	5
+#chongwangyue
+C	0	一
+C	1	俁
+C	2	份
+C	3	侓
+C	4	侳
+C	5	係
+C	6	佈
+C	7	便
+N	8
+#reno
+C	0	倀
+C	1	佨
+C	2	佴
+C	3	乜
+C	4	亼
+C	5	亿
+C	6	仃
+C	7	偖
+N	8
+#gongwang
+C	0	倔
+C	1	倚
+C	2	俕
+C	3	乳
+C	4	也
+C	5	侜
+C	6	伞
+C	7	俉
+N	8
+#alvemen
+C	0	倨
+C	1	仌
+C	2	丧
+C	3	伭
+C	4	候
+N	5
+#shuiemu
+C	0	倰
+C	1	丣
+C	2	佚
+C	3	亏
+N	4
+#chongerni
+C	0	乒
+C	1	不
+C	2	倊
+N	3
+#qingainv
+C	0	仃
+C	1	並
+C	2	侾
+C	3	乺
+C	4	丱
+C	5	伩
+C	6	俺
+N	7
+#shuiriren
+C	0	侊
+C	1	丶
+C	2	丢
+C	3	仐
+C	4	仩
+C	5	会
+C	6	侞
+C	7	佌
+N	8
+#qinggonglv
+C	0	侮
+C	1	伳
+N	2
+#nihaozhuang
+C	0	东
+C	1	亨
+C	2	作
+C	3	俢
+C	4	传
+N	5
+#jiongmushui
+C	0	侯
+C	1	伓
+C	2	偒
+C	3	亩
+C	4	乭
+N	5
+#wangshuangzhuang
+C	0	佸
+C	1	佂
+C	2	令
+C	3	亁
+C	4	佧
+C	5	仗
+C	6	倉
+C	7	伥
+N	8
+#menoa
+C	0	侹
+C	1	偆
+C	2	侺
+C	3	俖
+C	4	仦
+C	5	侯
+C	6	倇
+C	7	乶
+N	8
+#nvai
+C	0	侩
+C	1	伖
+C	2	今
+C	3	修
+C	4	俉
+C	5	俰
+C	6	侈
+C	7	伝
+N	8
+#menayue
+C	0	以
+C	1	云
+C	2	亇
+C	3	佫
+C	4	佴
+C	5	倩
+C	6	倮
+C	7	企
+N	8
+#rener
+C	0	亝
+C	1	伱
+C	2	乍
+C	3	亡
+C	4	俸
+C	5	伐
+C	6	伸
+C	7	丈
+N	8
+#nixian
+C	0	伣
+C	1	佑
+C	2	亁
+C	3	佬
+C	4	乚
+C	5	仱
+C	6	也
+C	7	倔
+N	8
+#gongkoujiong
+C	0	佖
+C	1	倷
+C	2	偁
+C	3	伴
+C	4	乤
+C	5	仉
+N	6
+#kouxiqing
+C	0	使
+C	1	丗
+C	2	偓
+C	3	們
+C	4	佔
+C	5	乏
+N	6
+#shuangjionger
+C	0	伝
+C	1	伬
+C	2	优
+C	3	乛
+C	4	佈
+C	5	仍
+N	6
+#nvri
+C	0	倂
+C	1	信
+C	2	亦
+C	3	倢
+C	4	丢
+C	5	倏
+C	6	倃
+N	7
+#shuanggonggong
+C	0	传
+C	1	伡
+C	2	伾
+C	3	仠
+C	4	丩
+C	5	从
+N	6
+#wangwangchong
+C	0	亿
+C	1	丂
+C	2	亸
+C	3	假
+C	4	丂
+C	5	乳
+C	6	假
+N	7
+#oulveo
+C	0	优
+C	1	丮
+C	2	両
+C	3	倵
+N	4
+#haoangai
+C	0	佰
+C	1	伴
+C	2	侠
+C	3	义
+C	4	仵
+C	5	侸
+C	6	佸
+C	7	俽
+N	8
+#angangnv
+C	0	乃
+C	1	佪
+C	2	亃
+C	3	丈
+N	4
+#zzz
+N	0
+#a
+N	0
+#shuishui
+N	0
+@mode sp ZIRANMA
+#hkisan
+C	0	丒	haochongan
+C	1	來	haochongan
+C	2	俾	haochongan
+C	3	债	haochongan
+N	4
+S	-
+P	-
+#haochongan
+C	0	丒	haochongan
+C	1	來	haochongan
+C	2	俾	haochongan
+C	3	债	haochongan
+N	4
+S	hao chong an
+P	hao:3 chong:8 an:10
+#hkisa
+N	0
+S	-
+P	-
+#ooud
+C	0	丝	oshuang
+C	1	倍	oshuang
+C	2	佴	oshuang
+N	3
+S	-
+P	-
+#oshuang
+C	0	丝	oshuang
+C	1	倍	oshuang
+C	2	佴	oshuang
+N	3
+S	o shuang
+P	o:1 shuang:7
+#oou
+N	0
+S	-
+P	-
+#xigsvh
+C	0	会	xigongzhang
+C	1	伿	xigongzhang
+C	2	亸	xigongzhang
+C	3	佅	xigongzhang
+N	4
+S	-
+P	-
+#xigongzhang
+C	0	会	xigongzhang
+C	1	伿	xigongzhang
+C	2	亸	xigongzhang
+C	3	佅	xigongzhang
+N	4
+S	xi gong zhang
+P	xi:2 gong:6 zhang:11
+#xigsv
+N	0
+S	-
+P	-
+#mukbgs
+C	0	仔	mukougong
+C	1	从	mukougong
+N	2
+S	-
+P	-
+#mukougong
+C	0	仔	mukougong
+C	1	从	mukougong
+N	2
+S	mu kou gong
+P	mu:2 kou:5 gong:9
+#mukbg
+N	0
+S	-
+P	-
+#mfxmlt
+C	0	乾	menxianlve
+C	1	亘	menxianlve
+N	2
+S	-
+P	-
+#menxianlve
+C	0	乾	menxianlve
+C	1	亘	menxianlve
+N	2
+S	men xian lve
+P	men:3 xian:7 lve:10
+#mfxml
+N	0
+S	-
+P	-
+#anmu
+C	0	侴	anmu
+C	1	一	anmu
+C	2	佒	anmu
+C	3	佱	anmu
+C	4	他	anmu
+N	5
+S	-
+P	-
+#anmu
+C	0	侴	anmu
+C	1	一	anmu
+C	2	佒	anmu
+C	3	佱	anmu
+C	4	他	anmu
+N	5
+S	-
+P	-
+#anm
+N	0
+S	-
+P	-
+#whaaou
+C	0	亘	wangaou
+C	1	丙	wangaou
+C	2	侞	wangaou
+C	3	众	wangaou
+C	4	丠	wangaou
+C	5	不	wangaou
+C	6	仉	wangaou
+N	7
+S	-
+P	-
+#wangaou
+C	0	亘	wangaou
+C	1	丙	wangaou
+C	2	侞	wangaou
+C	3	众	wangaou
+C	4	丠	wangaou
+C	5	不	wangaou
+C	6	仉	wangaou
+N	7
+S	wang a ou
+P	wang:4 a:5 ou:7
+#whaao
+N	0
+S	-
+P	-
+#kbahan
+C	0	仅	kouangan
+C	1	侒	kouangan
+C	2	佭	kouangan
+C	3	依	kouangan
+N	4
+S	-
+P	-
+#kouangan
+C	0	仅	kouangan
+C	1	侒	kouangan
+C	2	佭	kouangan
+C	3	依	kouangan
+N	4
+S	kou ang an
+P	kou:3 ang:6 an:8
+#kbaha
+N	0
+S	-
+P	-
+#vdxi
+C	0	侥	zhuangxi
+C	1	倇	zhuangxi
+C	2	丟	zhuangxi
+C	3	亪	zhuangxi
+C	4	侕	zhuangxi
+C	5	丿	zhuangxi
+C	6	丮	zhuangxi
+C	7	乚	zhuangxi
+N	8
+S	-
+P	-
+#zhuangxi
+C	0	侥	zhuangxi
+C	1	倇	zhuangxi
+C	2	丟	zhuangxi
+C	3	亪	zhuangxi
+C	4	侕	zhuangxi
+C	5	丿	zhuangxi
+C	6	丮	zhuangxi
+C	7	乚	zhuangxi
+N	8
+S	zhuang xi
+P	zhuang:6 xi:8
+#vdx
+N	0
+S	-
+P	-
+#ahjsan
+C	0	伇	angjiongan
+C	1	仇	angjiongan
+C	2	倯	angjiongan
+C	3	侓	angjiongan
+C	4	佉	angjiongan
+C	5	侧	angjiongan
+C	6	仚	angjiongan
+C	7	仓	angjiongan
+N	8
+S	-
+P	-
+#angjiongan
+C	0	伇	angjiongan
+C	1	仇	angjiongan
+C	2	倯	angjiongan
+C	3	侓	angjiongan
+C	4	佉	angjiongan
+C	5	侧	angjiongan
+C	6	仚	angjiongan
+C	7	仓	angjiongan
+N	8
+S	ang jiong an
+P	ang:3 jiong:8 an:10
+#ahjsa
+N	0
+S	-
+P	-
+#vdannv
+C	0	仂	zhuangannv
+C	1	乬	zhuangannv
+C	2	俄	zhuangannv
+C	3	俧	zhuangannv
+C	4	上	zhuangannv
+C	5	伎	zhuangannv
+C	6	俳	zhuangannv
+C	7	俭	zhuangannv
+N	8
+S	-
+P	-
+#zhuangannv
+C	0	仂	zhuangannv
+C	1	乬	zhuangannv
+C	2	俄	zhuangannv
+C	3	俧	zhuangannv
+C	4	上	zhuangannv
+C	5	伎	zhuangannv
+C	6	俳	zhuangannv
+C	7	俭	zhuangannv
+N	8
+S	zhuang an nv
+P	zhuang:6 an:8 nv:10
+#vdann
+N	0
+S	-
+P	-
+#aiwhuv
+C	0	丄	aiwangshui
+C	1	佫	aiwangshui
+C	2	倗	aiwangshui
+C	3	伻	aiwangshui
+C	4	习	aiwangshui
+C	5	伐	aiwangshui
+C	6	侒	aiwangshui
+N	7
+S	-
+P	-
+#aiwangshui
+C	0	丄	aiwangshui
+C	1	佫	aiwangshui
+C	2	倗	aiwangshui
+C	3	伻	aiwangshui
+C	4	习	aiwangshui
+C	5	伐	aiwangshui
+C	6	侒	aiwangshui
+N	7
+S	ai wang shui
+P	ai:2 wang:6 shui:10
+#aiwhu
+N	0
+S	-
+P	-
+#aixmlv
+C	0	俢	aixianlv
+C	1	仒	aixianlv
+C	2	伺	aixianlv
+C	3	侘	aixianlv
+C	4	倦	aixianlv
+C	5	佈	aixianlv
+C	6	俁	aixianlv
+C	7	丱	aixianlv
+N	8
+S	-
+P	-
+#aixianlv
+C	0	俢	aixianlv
+C	1	仒	aixianlv
+C	2	伺	aixianlv
+C	3	侘	aixianlv
+C	4	倦	aixianlv
+C	5	佈	aixianlv
+C	6	俁	aixianlv
+C	7	丱	aixianlv
+N	8
+S	-
+P	-
+#aixml
+N	0
+S	-
+P	-
+#eeuv
+C	0	乥	eshui
+C	1	买	eshui
+N	2
+S	-
+P	-
+#eshui
+C	0	乥	eshui
+C	1	买	eshui
+N	2
+S	e shui
+P	e:1 shui:5
+#eeu
+N	0
+S	-
+P	-
+#hkjsud
+C	0	乵	haojiongshuang
+C	1	个	haojiongshuang
+C	2	偐	haojiongshuang
+C	3	偉	haojiongshuang
+C	4	伡	haojiongshuang
+N	5
+S	-
+P	-
+#haojiongshuang
+C	0	乵	haojiongshuang
+C	1	个	haojiongshuang
+C	2	偐	haojiongshuang
+C	3	偉	haojiongshuang
+C	4	伡	haojiongshuang
+N	5
+S	hao jiong shuang
+P	hao:3 jiong:8 shuang:14
+#hkjsu
+N	0
+S	-
+P	-
+#qyrivh
+C	0	佩	qingrizhang
+C	1	件	qingrizhang
+N	2
+S	-
+P	-
+#qingrizhang
+C	0	佩	qingrizhang
+C	1	件	qingrizhang
+N	2
+S	qing ri zhang
+P	qing:4 ri:6 zhang:11
+#qyriv
+N	0
+S	-
+P	-
+#nvqy
+C	0	乡	nvqing
+C	1	伴	nvqing
+C	2	侤	nvqing
+C	3	伜	nvqing
+C	4	之	nvqing
+C	5	俶	nvqing
+C	6	伣	nvqing
+C	7	伕	nvqing
+N	8
+S	-
+P	-
+#nvqing
+C	0	乡	nvqing
+C	1	伴	nvqing
+C	2	侤	nvqing
+C	3	伜	nvqing
+C	4	之	nvqing
+C	5	俶	nvqing
+C	6	伣	nvqing
+C	7	伕	nvqing
+N	8
+S	nv qing
+P	nv:2 qing:6
+#nvq
+N	0
+S	-
+P	-
+#anmu
+C	0	侴	anmu
+C	1	一	anmu
+C	2	佒	anmu
+C	3	佱	anmu
+C	4	他	anmu
+N	5
+S	-
+P	-
+#anmu
+C	0	侴	anmu
+C	1	一	anmu
+C	2	佒	anmu
+C	3	佱	anmu
+C	4	他	anmu
+N	5
+S	-
+P	-
+#anm
+N	0
+S	-
+P	-
+#gskbjs
+C	0	佖	gongkoujiong
+C	1	倷	gongkoujiong
+C	2	偁	gongkoujiong
+C	3	伴	gongkoujiong
+C	4	乤	gongkoujiong
+C	5	仉	gongkoujiong
+N	6
+S	-
+P	-
+#gongkoujiong
+C	0	佖	gongkoujiong
+C	1	倷	gongkoujiong
+C	2	偁	gongkoujiong
+C	3	伴	gongkoujiong
+C	4	乤	gongkoujiong
+C	5	仉	gongkoujiong
+N	6
+S	gong kou jiong
+P	gong:4 kou:7 jiong:12
+#gskbj
+N	0
+S	-
+P	-
+#niwh
+C	0	一	niwang
+C	1	义	niwang
+C	2	偅	niwang
+C	3	仇	niwang
+C	4	仳	niwang
+C	5	亪	niwang
+C	6	佽	niwang
+C	7	俄	niwang
+N	8
+S	-
+P	-
+#niwang
+C	0	一	niwang
+C	1	义	niwang
+C	2	偅	niwang
+C	3	仇	niwang
+C	4	仳	niwang
+C	5	亪	niwang
+C	6	佽	niwang
+C	7	俄	niwang
+N	8
+S	ni wang
+P	ni:2 wang:6
+#niw
+N	0
+S	-
+P	-
+#aais
+C	0	侍	achong
+C	1	倜	achong
+C	2	侓	achong
+C	3	乪	achong
+C	4	亽	achong
+N	5
+S	-
+P	-
+#achong
+C	0	侍	achong
+C	1	倜	achong
+C	2	侓	achong
+C	3	乪	achong
+C	4	亽	achong
+N	5
+S	a chong
+P	a:1 chong:6
+#aai
+N	0
+S	-
+P	-
+#qyxm
+C	0	併	qingxian
+C	1	侀	qingxian
+C	2	亖	qingxian
+C	3	些	qingxian
+N	4
+S	-
+P	-
+#qingxian
+C	0	併	qingxian
+C	1	侀	qingxian
+C	2	亖	qingxian
+C	3	些	qingxian
+N	4
+S	qing xian
+P	qing:4 xian:8
+#qyx
+N	0
+S	-
+P	-
+#kbahan
+C	0	仅	kouangan
+C	1	侒	kouangan
+C	2	佭	kouangan
+C	3	依	kouangan
+N	4
+S	-
+P	-
+#kouangan
+C	0	仅	kouangan
+C	1	侒	kouangan
+C	2	佭	kouangan
+C	3	依	kouangan
+N	4
+S	kou ang an
+P	kou:3 ang:6 an:8
+#kbaha
+N	0
+S	-
+P	-
+#ytud
+C	0	俊	yueshuang
+C	1	丰	yueshuang
+C	2	俎	yueshuang
+C	3	伇	yueshuang
+C	4	伈	yueshuang
+C	5	偃	yueshuang
+C	6	佢	yueshuang
+N	7
+S	-
+P	-
+#yueshuang
+C	0	俊	yueshuang
+C	1	丰	yueshuang
+C	2	俎	yueshuang
+C	3	伇	yueshuang
+C	4	伈	yueshuang
+C	5	偃	yueshuang
+C	6	佢	yueshuang
+N	7
+S	yue shuang
+P	yue:3 shuang:9
+#ytu
+N	0
+S	-
+P	-
+#nvaioo
+C	0	且	nvaio
+N	1
+S	-
+P	-
+#nvaio
+C	0	且	nvaio
+N	1
+S	-
+P	-
+#nvaio
+C	0	且	nvaio
+N	1
+S	-
+P	-
+#ltlt
+C	0	伾	lvelve
+C	1	佥	lvelve
+C	2	仢	lvelve
+C	3	倥	lvelve
+C	4	丕	lvelve
+C	5	們	lvelve
+C	6	侤	lvelve
+C	7	伪	lvelve
+N	8
+S	-
+P	-
+#lvelve
+C	0	伾	lvelve
+C	1	佥	lvelve
+C	2	仢	lvelve
+C	3	倥	lvelve
+C	4	丕	lvelve
+C	5	們	lvelve
+C	6	侤	lvelve
+C	7	伪	lvelve
+N	8
+S	-
+P	-
+#ltl
+N	0
+S	-
+P	-
+#ooud
+C	0	丝	oshuang
+C	1	倍	oshuang
+C	2	佴	oshuang
+N	3
+S	-
+P	-
+#oshuang
+C	0	丝	oshuang
+C	1	倍	oshuang
+C	2	佴	oshuang
+N	3
+S	o shuang
+P	o:1 shuang:7
+#oou
+N	0
+S	-
+P	-
+#udqygs
+C	0	伟	shuangqinggong
+C	1	仙	shuangqinggong
+C	2	佾	shuangqinggong
+C	3	俀	shuangqinggong
+C	4	侩	shuangqinggong
+C	5	俰	shuangqinggong
+C	6	佴	shuangqinggong
+C	7	依	shuangqinggong
+N	8
+S	-
+P	-
+#shuangqinggong
+C	0	伟	shuangqinggong
+C	1	仙	shuangqinggong
+C	2	佾	shuangqinggong
+C	3	俀	shuangqinggong
+C	4	侩	shuangqinggong
+C	5	俰	shuangqinggong
+C	6	佴	shuangqinggong
+C	7	依	shuangqinggong
+N	8
+S	shuang qing gong
+P	shuang:6 qing:10 gong:14
+#udqyg
+N	0
+S	-
+P	-
+#nvmu
+C	0	亦	nvmu
+C	1	倐	nvmu
+C	2	促	nvmu
+N	3
+S	-
+P	-
+#nvmu
+C	0	亦	nvmu
+C	1	倐	nvmu
+C	2	促	nvmu
+N	3
+S	-
+P	-
+#nvm
+N	0
+S	-
+P	-
+#qyxm
+C	0	併	qingxian
+C	1	侀	qingxian
+C	2	亖	qingxian
+C	3	些	qingxian
+N	4
+S	-
+P	-
+#qingxian
+C	0	併	qingxian
+C	1	侀	qingxian
+C	2	亖	qingxian
+C	3	些	qingxian
+N	4
+S	qing xian
+P	qing:4 xian:8
+#qyx
+N	0
+S	-
+P	-
+#vdannv
+C	0	仂	zhuangannv
+C	1	乬	zhuangannv
+C	2	俄	zhuangannv
+C	3	俧	zhuangannv
+C	4	上	zhuangannv
+C	5	伎	zhuangannv
+C	6	俳	zhuangannv
+C	7	俭	zhuangannv
+N	8
+S	-
+P	-
+#zhuangannv
+C	0	仂	zhuangannv
+C	1	乬	zhuangannv
+C	2	俄	zhuangannv
+C	3	俧	zhuangannv
+C	4	上	zhuangannv
+C	5	伎	zhuangannv
+C	6	俳	zhuangannv
+C	7	俭	zhuangannv
+N	8
+S	zhuang an nv
+P	zhuang:6 an:8 nv:10
+#vdann
+N	0
+S	-
+P	-
+#aner
+C	0	佴	aner
+C	1	债	aner
+C	2	偃	aner
+C	3	倡	aner
+C	4	仚	aner
+C	5	倎	aner
+C	6	乁	aner
+C	7	互	aner
+N	8
+S	-
+P	-
+#aner
+C	0	佴	aner
+C	1	债	aner
+C	2	偃	aner
+C	3	倡	aner
+C	4	仚	aner
+C	5	倎	aner
+C	6	乁	aner
+C	7	互	aner
+N	8
+S	-
+P	-
+#ane
+N	0
+S	-
+P	-
+#lvah
+C	0	両	lvang
+C	1	丵	lvang
+C	2	侏	lvang
+C	3	侦	lvang
+N	4
+S	-
+P	-
+#lvang
+C	0	両	lvang
+C	1	丵	lvang
+C	2	侏	lvang
+C	3	侦	lvang
+N	4
+S	lv ang
+P	lv:2 ang:5
+#lva
+N	0
+S	-
+P	-
+#lvaikb
+C	0	倵	lvaikou
+C	1	侐	lvaikou
+C	2	也	lvaikou
+C	3	偍	lvaikou
+C	4	么	lvaikou
+C	5	乫	lvaikou
+C	6	侗	lvaikou
+C	7	修	lvaikou
+N	8
+S	-
+P	-
+#lvaikou
+C	0	倵	lvaikou
+C	1	侐	lvaikou
+C	2	也	lvaikou
+C	3	偍	lvaikou
+C	4	么	lvaikou
+C	5	乫	lvaikou
+C	6	侗	lvaikou
+C	7	修	lvaikou
+N	8
+S	lv ai kou
+P	lv:2 ai:4 kou:7
+#lvaik
+N	0
+S	-
+P	-
+#riaa
+C	0	俩	ria
+C	1	伊	ria
+C	2	倓	ria
+C	3	侄	ria
+N	4
+S	-
+P	-
+#ria
+C	0	俩	ria
+C	1	伊	ria
+C	2	倓	ria
+C	3	侄	ria
+N	4
+S	-
+P	-
+#ria
+C	0	俩	ria
+C	1	伊	ria
+C	2	倓	ria
+C	3	侄	ria
+N	4
+S	-
+P	-
+#rfri
+C	0	串	renri
+C	1	亳	renri
+C	2	伏	renri
+C	3	俧	renri
+C	4	偒	renri
+C	5	伄	renri
+C	6	伒	renri
+C	7	倥	renri
+N	8
+S	-
+P	-
+#renri
+C	0	串	renri
+C	1	亳	renri
+C	2	伏	renri
+C	3	俧	renri
+C	4	偒	renri
+C	5	伄	renri
+C	6	伒	renri
+C	7	倥	renri
+N	8
+S	ren ri
+P	ren:3 ri:5
+#rfr
+N	0
+S	-
+P	-
+#whltxm
+C	0	代	wanglvexian
+C	1	乆	wanglvexian
+C	2	俔	wanglvexian
+C	3	伻	wanglvexian
+C	4	倽	wanglvexian
+C	5	乡	wanglvexian
+C	6	伽	wanglvexian
+C	7	亜	wanglvexian
+N	8
+S	-
+P	-
+#wanglvexian
+C	0	代	wanglvexian
+C	1	乆	wanglvexian
+C	2	俔	wanglvexian
+C	3	伻	wanglvexian
+C	4	倽	wanglvexian
+C	5	乡	wanglvexian
+C	6	伽	wanglvexian
+C	7	亜	wanglvexian
+N	8
+S	wang lve xian
+P	wang:4 lve:7 xian:11
+#whltx
+N	0
+S	-
+P	-
+#aimf
+C	0	丌	aimen
+C	1	俐	aimen
+C	2	些	aimen
+C	3	串	aimen
+C	4	仪	aimen
+N	5
+S	-
+P	-
+#aimen
+C	0	丌	aimen
+C	1	俐	aimen
+C	2	些	aimen
+C	3	串	aimen
+C	4	仪	aimen
+N	5
+S	ai men
+P	ai:2 men:5
+#aim
+N	0
+S	-
+P	-
+#jshkqy
+C	0	俩	jionghaoqing
+C	1	享	jionghaoqing
+C	2	仟	jionghaoqing
+C	3	亥	jionghaoqing
+C	4	伓	jionghaoqing
+C	5	佂	jionghaoqing
+C	6	乡	jionghaoqing
+N	7
+S	-
+P	-
+#jionghaoqing
+C	0	俩	jionghaoqing
+C	1	享	jionghaoqing
+C	2	仟	jionghaoqing
+C	3	亥	jionghaoqing
+C	4	伓	jionghaoqing
+C	5	佂	jionghaoqing
+C	6	乡	jionghaoqing
+N	7
+S	jiong hao qing
+P	jiong:5 hao:8 qing:12
+#jshkq
+N	0
+S	-
+P	-
+#nioulv
+C	0	俣	nioulv
+C	1	丶	nioulv
+C	2	侈	nioulv
+C	3	九	nioulv
+C	4	伒	nioulv
+C	5	偖	nioulv
+C	6	乥	nioulv
+C	7	俉	nioulv
+N	8
+S	-
+P	-
+#nioulv
+C	0	俣	nioulv
+C	1	丶	nioulv
+C	2	侈	nioulv
+C	3	九	nioulv
+C	4	伒	nioulv
+C	5	偖	nioulv
+C	6	乥	nioulv
+C	7	俉	nioulv
+N	8
+S	-
+P	-
+#nioul
+N	0
+S	-
+P	-
+#vubcy
+N	0
+S	-
+P	-
+#j;ftb
+N	0
+S	-
+P	-
+#rov
+N	0
+S	-
+P	-
+#eumb
+N	0
+S	-
+P	-
+#ywii
+N	0
+S	-
+P	-
+#h;
+N	0
+S	-
+P	-
+#yh
+N	0
+S	-
+P	-
+#ynof
+N	0
+S	-
+P	-
+#qb
+N	0
+S	-
+P	-
+#j;u
+N	0
+S	-
+P	-
+@mode sp MICROSOFT
+#q;js
+C	0	倧	qingjiong
+C	1	何	qingjiong
+C	2	中	qingjiong
+C	3	亮	qingjiong
+C	4	亰	qingjiong
+C	5	亏	qingjiong
+C	6	伳	qingjiong
+N	7
+S	-
+P	-
+#qingjiong
+C	0	倧	qingjiong
+C	1	何	qingjiong
+C	2	中	qingjiong
+C	3	亮	qingjiong
+C	4	亰	qingjiong
+C	5	亏	qingjiong
+C	6	伳	qingjiong
+N	7
+S	qing jiong
+P	qing:4 jiong:9
+#q;j
+N	0
+S	-
+P	-
+#nivh
+C	0	侦	nizhang
+C	1	伸	nizhang
+C	2	倉	nizhang
+C	3	便	nizhang
+C	4	仢	nizhang
+C	5	伴	nizhang
+N	6
+S	-
+P	-
+#nizhang
+C	0	侦	nizhang
+C	1	伸	nizhang
+C	2	倉	nizhang
+C	3	便	nizhang
+C	4	仢	nizhang
+C	5	伴	nizhang
+N	6
+S	ni zhang
+P	ni:2 zhang:7
+#niv
+N	0
+S	-
+P	-
+#xmolxi
+C	0	亜	xianaixi
+N	1
+S	-
+P	-
+#xianaixi
+C	0	亜	xianaixi
+N	1
+S	-
+P	-
+#xmolx
+N	0
+S	-
+P	-
+#kbxm
+C	0	侏	kouxian
+N	1
+S	-
+P	-
+#kouxian
+C	0	侏	kouxian
+N	1
+S	kou xian
+P	kou:3 xian:7
+#kbx
+N	0
+S	-
+P	-
+#kbojoo
+C	0	俵	kouano
+C	1	亱	kouano
+C	2	伊	kouano
+C	3	争	kouano
+C	4	乮	kouano
+C	5	佟	kouano
+C	6	侓	kouano
+C	7	仧	kouano
+N	8
+S	-
+P	-
+#kouano
+C	0	俵	kouano
+C	1	亱	kouano
+C	2	伊	kouano
+C	3	争	kouano
+C	4	乮	kouano
+C	5	佟	kouano
+C	6	侓	kouano
+C	7	仧	kouano
+N	8
+S	kou an o
+P	kou:3 an:5 o:6
+#kbojo
+C	0	俵	kouano
+C	1	亱	kouano
+C	2	伊	kouano
+C	3	争	kouano
+C	4	乮	kouano
+C	5	佟	kouano
+C	6	侓	kouano
+C	7	仧	kouano
+N	8
+S	-
+P	-
+#kbhk
+C	0	乳	kouhao
+N	1
+S	-
+P	-
+#kouhao
+C	0	乳	kouhao
+N	1
+S	kou hao
+P	kou:3 hao:6
+#kbh
+N	0
+S	-
+P	-
+#hkoo
+C	0	伊	haoo
+C	1	侜	haoo
+C	2	仱	haoo
+C	3	亽	haoo
+C	4	仄	haoo
+C	5	乇	haoo
+C	6	业	haoo
+C	7	俒	haoo
+N	8
+S	-
+P	-
+#haoo
+C	0	伊	haoo
+C	1	侜	haoo
+C	2	仱	haoo
+C	3	亽	haoo
+C	4	仄	haoo
+C	5	乇	haoo
+C	6	业	haoo
+C	7	俒	haoo
+N	8
+S	hao o
+P	hao:3 o:4
+#hko
+C	0	伊	haoo
+C	1	侜	haoo
+C	2	仱	haoo
+C	3	亽	haoo
+C	4	仄	haoo
+C	5	乇	haoo
+C	6	业	haoo
+C	7	俒	haoo
+N	8
+S	-
+P	-
+#hkoo
+C	0	伊	haoo
+C	1	侜	haoo
+C	2	仱	haoo
+C	3	亽	haoo
+C	4	仄	haoo
+C	5	乇	haoo
+C	6	业	haoo
+C	7	俒	haoo
+N	8
+S	-
+P	-
+#haoo
+C	0	伊	haoo
+C	1	侜	haoo
+C	2	仱	haoo
+C	3	亽	haoo
+C	4	仄	haoo
+C	5	乇	haoo
+C	6	业	haoo
+C	7	俒	haoo
+N	8
+S	hao o
+P	hao:3 o:4
+#hko
+C	0	伊	haoo
+C	1	侜	haoo
+C	2	仱	haoo
+C	3	亽	haoo
+C	4	仄	haoo
+C	5	乇	haoo
+C	6	业	haoo
+C	7	俒	haoo
+N	8
+S	-
+P	-
+#uvnyyt
+C	0	俅	shuinvyue
+C	1	佥	shuinvyue
+C	2	侱	shuinvyue
+C	3	佾	shuinvyue
+C	4	伳	shuinvyue
+C	5	佌	shuinvyue
+C	6	亶	shuinvyue
+C	7	修	shuinvyue
+N	8
+S	-
+P	-
+#shuinvyue
+C	0	俅	shuinvyue
+C	1	佥	shuinvyue
+C	2	侱	shuinvyue
+C	3	佾	shuinvyue
+C	4	伳	shuinvyue
+C	5	佌	shuinvyue
+C	6	亶	shuinvyue
+C	7	修	shuinvyue
+N	8
+S	shui nv yue
+P	shui:4 nv:6 yue:9
+#uvnyy
+N	0
+S	-
+P	-
+#lvvd
+C	0	侗	lvezhuang
+N	1
+S	-
+P	-
+#lvezhuang
+C	0	侗	lvezhuang
+N	1
+S	lve zhuang
+P	lve:3 zhuang:9
+#lvv
+N	0
+S	-
+P	-
+#udrf
+C	0	仹	shuangren
+C	1	乆	shuangren
+C	2	乱	shuangren
+C	3	佁	shuangren
+N	4
+S	-
+P	-
+#shuangren
+C	0	仹	shuangren
+C	1	乆	shuangren
+C	2	乱	shuangren
+C	3	佁	shuangren
+N	4
+S	shuang ren
+P	shuang:6 ren:9
+#udr
+N	0
+S	-
+P	-
+#vdxi
+C	0	侥	zhuangxi
+C	1	倇	zhuangxi
+C	2	丟	zhuangxi
+C	3	亪	zhuangxi
+C	4	侕	zhuangxi
+C	5	丿	zhuangxi
+C	6	丮	zhuangxi
+C	7	乚	zhuangxi
+N	8
+S	-
+P	-
+#zhuangxi
+C	0	侥	zhuangxi
+C	1	倇	zhuangxi
+C	2	丟	zhuangxi
+C	3	亪	zhuangxi
+C	4	侕	zhuangxi
+C	5	丿	zhuangxi
+C	6	丮	zhuangxi
+C	7	乚	zhuangxi
+N	8
+S	zhuang xi
+P	zhuang:6 xi:8
+#vdx
+N	0
+S	-
+P	-
+#ohjsoj
+C	0	伇	angjiongan
+C	1	仇	angjiongan
+C	2	倯	angjiongan
+C	3	侓	angjiongan
+C	4	佉	angjiongan
+C	5	侧	angjiongan
+C	6	仚	angjiongan
+C	7	仓	angjiongan
+N	8
+S	-
+P	-
+#angjiongan
+C	0	伇	angjiongan
+C	1	仇	angjiongan
+C	2	倯	angjiongan
+C	3	侓	angjiongan
+C	4	佉	angjiongan
+C	5	侧	angjiongan
+C	6	仚	angjiongan
+C	7	仓	angjiongan
+N	8
+S	ang jiong an
+P	ang:3 jiong:8 an:10
+#ohjso
+N	0
+S	-
+P	-
+#kbiswh
+C	0	伍	kouchongwang
+C	1	仑	kouchongwang
+C	2	亢	kouchongwang
+C	3	丿	kouchongwang
+C	4	亄	kouchongwang
+C	5	乄	kouchongwang
+C	6	亮	kouchongwang
+C	7	亣	kouchongwang
+N	8
+S	-
+P	-
+#kouchongwang
+C	0	伍	kouchongwang
+C	1	仑	kouchongwang
+C	2	亢	kouchongwang
+C	3	丿	kouchongwang
+C	4	亄	kouchongwang
+C	5	乄	kouchongwang
+C	6	亮	kouchongwang
+C	7	亣	kouchongwang
+N	8
+S	kou chong wang
+P	kou:3 chong:8 wang:12
+#kbisw
+N	0
+S	-
+P	-
+#uvobni
+C	0	亻	shuiouni
+C	1	丷	shuiouni
+N	2
+S	-
+P	-
+#shuiouni
+C	0	亻	shuiouni
+C	1	丷	shuiouni
+N	2
+S	shui ou ni
+P	shui:4 ou:6 ni:8
+#uvobn
+N	0
+S	-
+P	-
+#islv
+C	0	佉	chonglve
+C	1	仕	chonglve
+C	2	丬	chonglve
+C	3	仚	chonglve
+C	4	仙	chonglve
+C	5	倃	chonglve
+C	6	乴	chonglve
+C	7	亞	chonglve
+N	8
+S	-
+P	-
+#chonglve
+C	0	佉	chonglve
+C	1	仕	chonglve
+C	2	丬	chonglve
+C	3	仚	chonglve
+C	4	仙	chonglve
+C	5	倃	chonglve
+C	6	乴	chonglve
+C	7	亞	chonglve
+N	8
+S	chong lve
+P	chong:5 lve:8
+#isl
+N	0
+S	-
+P	-
+#nilvjs
+C	0	仞	nilvejiong
+C	1	俌	nilvejiong
+C	2	伢	nilvejiong
+C	3	倨	nilvejiong
+C	4	乣	nilvejiong
+N	5
+S	-
+P	-
+#nilvejiong
+C	0	仞	nilvejiong
+C	1	俌	nilvejiong
+C	2	伢	nilvejiong
+C	3	倨	nilvejiong
+C	4	乣	nilvejiong
+N	5
+S	ni lve jiong
+P	ni:2 lve:5 jiong:10
+#nilvj
+N	0
+S	-
+P	-
+#xmoony
+C	0	乶	xianonv
+C	1	乧	xianonv
+C	2	乇	xianonv
+C	3	仲	xianonv
+C	4	亏	xianonv
+C	5	俳	xianonv
+C	6	丠	xianonv
+C	7	亳	xianonv
+N	8
+S	-
+P	-
+#xianonv
+C	0	乶	xianonv
+C	1	乧	xianonv
+C	2	乇	xianonv
+C	3	仲	xianonv
+C	4	亏	xianonv
+C	5	俳	xianonv
+C	6	丠	xianonv
+C	7	亳	xianonv
+N	8
+S	xian o nv
+P	xian:4 o:5 nv:7
+#xmoon
+N	0
+S	-
+P	-
+#vhgs
+C	0	侶	zhanggong
+C	1	位	zhanggong
+C	2	倱	zhanggong
+C	3	佧	zhanggong
+C	4	俒	zhanggong
+C	5	仅	zhanggong
+C	6	伋	zhanggong
+N	7
+S	-
+P	-
+#zhanggong
+C	0	侶	zhanggong
+C	1	位	zhanggong
+C	2	倱	zhanggong
+C	3	佧	zhanggong
+C	4	俒	zhanggong
+C	5	仅	zhanggong
+C	6	伋	zhanggong
+N	7
+S	zhang gong
+P	zhang:5 gong:9
+#vhg
+N	0
+S	-
+P	-
+#whwh
+C	0	倁	wangwang
+C	1	倸	wangwang
+C	2	倦	wangwang
+N	3
+S	-
+P	-
+#wangwang
+C	0	倁	wangwang
+C	1	倸	wangwang
+C	2	倦	wangwang
+N	3
+S	wang wang
+P	wang:4 wang:8
+#whw
+N	0
+S	-
+P	-
+#jsq;or
+C	0	仰	jiongqinger
+C	1	俫	jiongqinger
+C	2	乛	jiongqinger
+C	3	代	jiongqinger
+C	4	佥	jiongqinger
+C	5	倒	jiongqinger
+C	6	侺	jiongqinger
+C	7	偑	jiongqinger
+N	8
+S	-
+P	-
+#jiongqinger
+C	0	仰	jiongqinger
+C	1	俫	jiongqinger
+C	2	乛	jiongqinger
+C	3	代	jiongqinger
+C	4	佥	jiongqinger
+C	5	倒	jiongqinger
+C	6	侺	jiongqinger
+C	7	偑	jiongqinger
+N	8
+S	jiong qing er
+P	jiong:5 qing:9 er:11
+#jsq;o
+N	0
+S	-
+P	-
+#orol
+C	0	侧	erai
+C	1	伢	erai
+N	2
+S	-
+P	-
+#erai
+C	0	侧	erai
+C	1	伢	erai
+N	2
+S	-
+P	-
+#oro
+N	0
+S	-
+P	-
+#q;gsly
+C	0	侮	qinggonglv
+C	1	伳	qinggonglv
+N	2
+S	-
+P	-
+#qinggonglv
+C	0	侮	qinggonglv
+C	1	伳	qinggonglv
+N	2
+S	qing gong lv
+P	qing:4 gong:8 lv:10
+#q;gsl
+N	0
+S	-
+P	-
+#ojwhwh
+C	0	佄	anwangwang
+C	1	佸	anwangwang
+C	2	侂	anwangwang
+N	3
+S	-
+P	-
+#anwangwang
+C	0	佄	anwangwang
+C	1	佸	anwangwang
+C	2	侂	anwangwang
+N	3
+S	an wang wang
+P	an:2 wang:6 wang:10
+#ojwhw
+N	0
+S	-
+P	-
+#ojol
+C	0	且	anai
+C	1	伦	anai
+C	2	亇	anai
+C	3	伧	anai
+C	4	侰	anai
+C	5	仁	anai
+C	6	佪	anai
+C	7	仂	anai
+N	8
+S	-
+P	-
+#anai
+C	0	且	anai
+C	1	伦	anai
+C	2	亇	anai
+C	3	伧	anai
+C	4	侰	anai
+C	5	仁	anai
+C	6	佪	anai
+C	7	仂	anai
+N	8
+S	-
+P	-
+#ojo
+C	0	乼	ano
+N	1
+S	-
+P	-
+#oeuv
+C	0	乥	eshui
+C	1	买	eshui
+N	2
+S	-
+P	-
+#eshui
+C	0	乥	eshui
+C	1	买	eshui
+N	2
+S	e shui
+P	e:1 shui:5
+#oeu
+N	0
+S	-
+P	-
+#lvoe
+C	0	伔	lvee
+C	1	偐	lvee
+C	2	亪	lvee
+C	3	伷	lvee
+C	4	俁	lvee
+C	5	佘	lvee
+C	6	丯	lvee
+N	7
+S	-
+P	-
+#lvee
+C	0	伔	lvee
+C	1	偐	lvee
+C	2	亪	lvee
+C	3	伷	lvee
+C	4	俁	lvee
+C	5	佘	lvee
+C	6	丯	lvee
+N	7
+S	lve e
+P	lve:3 e:4
+#lvo
+N	0
+S	-
+P	-
+#ookbvd
+C	0	仵	okouzhuang
+C	1	与	okouzhuang
+C	2	乏	okouzhuang
+C	3	侶	okouzhuang
+C	4	之	okouzhuang
+C	5	侪	okouzhuang
+C	6	俣	okouzhuang
+C	7	偆	okouzhuang
+N	8
+S	-
+P	-
+#okouzhuang
+C	0	仵	okouzhuang
+C	1	与	okouzhuang
+C	2	乏	okouzhuang
+C	3	侶	okouzhuang
+C	4	之	okouzhuang
+C	5	侪	okouzhuang
+C	6	俣	okouzhuang
+C	7	偆	okouzhuang
+N	8
+S	o kou zhuang
+P	o:1 kou:4 zhuang:10
+#ookbv
+N	0
+S	-
+P	-
+#jshkoj
+C	0	倀	jionghaoan
+C	1	俊	jionghaoan
+C	2	侽	jionghaoan
+C	3	亙	jionghaoan
+C	4	仧	jionghaoan
+C	5	业	jionghaoan
+C	6	偕	jionghaoan
+C	7	伩	jionghaoan
+N	8
+S	-
+P	-
+#jionghaoan
+C	0	倀	jionghaoan
+C	1	俊	jionghaoan
+C	2	侽	jionghaoan
+C	3	亙	jionghaoan
+C	4	仧	jionghaoan
+C	5	业	jionghaoan
+C	6	偕	jionghaoan
+C	7	伩	jionghaoan
+N	8
+S	jiong hao an
+P	jiong:5 hao:8 an:10
+#jshko
+N	0
+S	-
+P	-
+#uvoroo
+C	0	俲	shuiero
+N	1
+S	-
+P	-
+#shuiero
+C	0	俲	shuiero
+N	1
+S	shui er o
+P	shui:4 er:6 o:7
+#uvoro
+C	0	俲	shuiero
+N	1
+S	-
+P	-
+#uvq;
+C	0	倹	shuiqing
+C	1	倇	shuiqing
+C	2	丸	shuiqing
+N	3
+S	-
+P	-
+#shuiqing
+C	0	倹	shuiqing
+C	1	倇	shuiqing
+C	2	丸	shuiqing
+N	3
+S	shui qing
+P	shui:4 qing:8
+#uvq
+N	0
+S	-
+P	-
+#uvudmf
+C	0	俯	shuishuangmen
+C	1	仅	shuishuangmen
+N	2
+S	-
+P	-
+#shuishuangmen
+C	0	俯	shuishuangmen
+C	1	仅	shuishuangmen
+N	2
+S	shui shuang men
+P	shui:4 shuang:10 men:13
+#uvudm
+N	0
+S	-
+P	-
+#rixm
+C	0	俇	rixian
+C	1	侌	rixian
+C	2	偃	rixian
+C	3	倖	rixian
+C	4	倮	rixian
+C	5	仌	rixian
+C	6	伫	rixian
+N	7
+S	-
+P	-
+#rixian
+C	0	俇	rixian
+C	1	侌	rixian
+C	2	偃	rixian
+C	3	倖	rixian
+C	4	倮	rixian
+C	5	仌	rixian
+C	6	伫	rixian
+N	7
+S	-
+P	-
+#rix
+N	0
+S	-
+P	-
+#hkisoj
+C	0	丒	haochongan
+C	1	來	haochongan
+C	2	俾	haochongan
+C	3	债	haochongan
+N	4
+S	-
+P	-
+#haochongan
+C	0	丒	haochongan
+C	1	來	haochongan
+C	2	俾	haochongan
+C	3	债	haochongan
+N	4
+S	hao chong an
+P	hao:3 chong:8 an:10
+#hkiso
+N	0
+S	-
+P	-
+#orud
+C	0	值	ershuang
+C	1	併	ershuang
+C	2	乣	ershuang
+C	3	佻	ershuang
+C	4	但	ershuang
+C	5	倰	ershuang
+C	6	倲	ershuang
+C	7	仟	ershuang
+N	8
+S	-
+P	-
+#ershuang
+C	0	值	ershuang
+C	1	併	ershuang
+C	2	乣	ershuang
+C	3	佻	ershuang
+C	4	但	ershuang
+C	5	倰	ershuang
+C	6	倲	ershuang
+C	7	仟	ershuang
+N	8
+S	er shuang
+P	er:2 shuang:8
+#oru
+N	0
+S	-
+P	-
+#lylv
+C	0	中	lvlve
+C	1	伕	lvlve
+C	2	偏	lvlve
+C	3	倮	lvlve
+C	4	侴	lvlve
+C	5	侚	lvlve
+C	6	专	lvlve
+C	7	俇	lvlve
+N	8
+S	-
+P	-
+#lvlve
+C	0	中	lvlve
+C	1	伕	lvlve
+C	2	偏	lvlve
+C	3	倮	lvlve
+C	4	侴	lvlve
+C	5	侚	lvlve
+C	6	专	lvlve
+C	7	俇	lvlve
+N	8
+S	lv lve
+P	lv:2 lve:5
+#lyl
+N	0
+S	-
+P	-
+#gsoroe
+C	0	侫	gongere
+C	1	並	gongere
+C	2	伊	gongere
+C	3	偆	gongere
+C	4	仾	gongere
+C	5	俿	gongere
+N	6
+S	-
+P	-
+#gongere
+C	0	侫	gongere
+C	1	並	gongere
+C	2	伊	gongere
+C	3	偆	gongere
+C	4	仾	gongere
+C	5	俿	gongere
+N	6
+S	gong er e
+P	gong:4 er:6 e:7
+#gsoro
+N	0
+S	-
+P	-
+#rixm
+C	0	俇	rixian
+C	1	侌	rixian
+C	2	偃	rixian
+C	3	倖	rixian
+C	4	倮	rixian
+C	5	仌	rixian
+C	6	伫	rixian
+N	7
+S	-
+P	-
+#rixian
+C	0	俇	rixian
+C	1	侌	rixian
+C	2	偃	rixian
+C	3	倖	rixian
+C	4	倮	rixian
+C	5	仌	rixian
+C	6	伫	rixian
+N	7
+S	-
+P	-
+#rix
+N	0
+S	-
+P	-
+#iswhyt
+C	0	一	chongwangyue
+C	1	俁	chongwangyue
+C	2	份	chongwangyue
+C	3	侓	chongwangyue
+C	4	侳	chongwangyue
+C	5	係	chongwangyue
+C	6	佈	chongwangyue
+C	7	便	chongwangyue
+N	8
+S	-
+P	-
+#chongwangyue
+C	0	一	chongwangyue
+C	1	俁	chongwangyue
+C	2	份	chongwangyue
+C	3	侓	chongwangyue
+C	4	侳	chongwangyue
+C	5	係	chongwangyue
+C	6	佈	chongwangyue
+C	7	便	chongwangyue
+N	8
+S	chong wang yue
+P	chong:5 wang:9 yue:12
+#iswhy
+N	0
+S	-
+P	-
+#hkny
+C	0	伆	haonv
+C	1	亖	haonv
+C	2	俰	haonv
+C	3	亾	haonv
+C	4	亱	haonv
+C	5	倽	haonv
+C	6	倁	haonv
+C	7	佼	haonv
+N	8
+S	-
+P	-
+#haonv
+C	0	伆	haonv
+C	1	亖	haonv
+C	2	俰	haonv
+C	3	亾	haonv
+C	4	亱	haonv
+C	5	倽	haonv
+C	6	倁	haonv
+C	7	佼	haonv
+N	8
+S	hao nv
+P	hao:3 nv:5
+#hkn
+N	0
+S	-
+P	-
+#hbt
+N	0
+S	-
+P	-
+#gfeph
+N	0
+S	-
+P	-
+#li
+N	0
+S	-
+P	-
+#xcgyyu
+N	0
+S	-
+P	-
+#rdcbh
+N	0
+S	-
+P	-
+#dd
+N	0
+S	-
+P	-
+#ojfmvd
+N	0
+S	-
+P	-
+#nxdpfv
+N	0
+S	-
+P	-
+#pzkjhs
+N	0
+S	-
+P	-
+#ng
+N	0
+S	-
+P	-
+@mode sp XIAOHE
+#xmahhc
+C	0	倕	xiananghao
+C	1	仗	xiananghao
+C	2	佼	xiananghao
+C	3	倄	xiananghao
+C	4	侶	xiananghao
+C	5	仮	xiananghao
+C	6	俙	xiananghao
+C	7	倇	xiananghao
+N	8
+S	-
+P	-
+#xiananghao
+C	0	倕	xiananghao
+C	1	仗	xiananghao
+C	2	佼	xiananghao
+C	3	倄	xiananghao
+C	4	侶	xiananghao
+C	5	仮	xiananghao
+C	6	俙	xiananghao
+C	7	倇	xiananghao
+N	8
+S	xian ang hao
+P	xian:4 ang:7 hao:10
+#xmahh
+N	0
+S	-
+P	-
+#xmahhc
+C	0	倕	xiananghao
+C	1	仗	xiananghao
+C	2	佼	xiananghao
+C	3	倄	xiananghao
+C	4	侶	xiananghao
+C	5	仮	xiananghao
+C	6	俙	xiananghao
+C	7	倇	xiananghao
+N	8
+S	-
+P	-
+#xiananghao
+C	0	倕	xiananghao
+C	1	仗	xiananghao
+C	2	佼	xiananghao
+C	3	倄	xiananghao
+C	4	侶	xiananghao
+C	5	仮	xiananghao
+C	6	俙	xiananghao
+C	7	倇	xiananghao
+N	8
+S	xian ang hao
+P	xian:4 ang:7 hao:10
+#xmahh
+N	0
+S	-
+P	-
+#anmu
+C	0	侴	anmu
+C	1	一	anmu
+C	2	佒	anmu
+C	3	佱	anmu
+C	4	他	anmu
+N	5
+S	-
+P	-
+#anmu
+C	0	侴	anmu
+C	1	一	anmu
+C	2	佒	anmu
+C	3	佱	anmu
+C	4	他	anmu
+N	5
+S	-
+P	-
+#anm
+N	0
+S	-
+P	-
+#ooqkvl
+C	0	俥	oqingzhuang
+C	1	仟	oqingzhuang
+C	2	佱	oqingzhuang
+C	3	今	oqingzhuang
+C	4	主	oqingzhuang
+C	5	侻	oqingzhuang
+C	6	仗	oqingzhuang
+N	7
+S	-
+P	-
+#oqingzhuang
+C	0	俥	oqingzhuang
+C	1	仟	oqingzhuang
+C	2	佱	oqingzhuang
+C	3	今	oqingzhuang
+C	4	主	oqingzhuang
+C	5	侻	oqingzhuang
+C	6	仗	oqingzhuang
+N	7
+S	o qing zhuang
+P	o:1 qing:5 zhuang:11
+#ooqkv
+N	0
+S	-
+P	-
+#aais
+C	0	侍	achong
+C	1	倜	achong
+C	2	侓	achong
+C	3	乪	achong
+C	4	亽	achong
+N	5
+S	-
+P	-
+#achong
+C	0	侍	achong
+C	1	倜	achong
+C	2	侓	achong
+C	3	乪	achong
+C	4	亽	achong
+N	5
+S	a chong
+P	a:1 chong:6
+#aai
+N	0
+S	-
+P	-
+#kzxiqk
+C	0	使	kouxiqing
+C	1	丗	kouxiqing
+C	2	偓	kouxiqing
+C	3	們	kouxiqing
+C	4	佔	kouxiqing
+C	5	乏	kouxiqing
+N	6
+S	-
+P	-
+#kouxiqing
+C	0	使	kouxiqing
+C	1	丗	kouxiqing
+C	2	偓	kouxiqing
+C	3	們	kouxiqing
+C	4	佔	kouxiqing
+C	5	乏	kouxiqing
+N	6
+S	kou xi qing
+P	kou:3 xi:5 qing:9
+#kzxiq
+N	0
+S	-
+P	-
+#murf
+C	0	伷	muren
+C	1	仛	muren
+C	2	佫	muren
+C	3	债	muren
+C	4	伶	muren
+C	5	侼	muren
+C	6	俽	muren
+N	7
+S	-
+P	-
+#muren
+C	0	伷	muren
+C	1	仛	muren
+C	2	佫	muren
+C	3	债	muren
+C	4	伶	muren
+C	5	侼	muren
+C	6	俽	muren
+N	7
+S	mu ren
+P	mu:2 ren:5
+#mur
+N	0
+S	-
+P	-
+#mujsni
+C	0	位	mujiongni
+C	1	倍	mujiongni
+C	2	仍	mujiongni
+C	3	俩	mujiongni
+C	4	井	mujiongni
+C	5	乀	mujiongni
+C	6	三	mujiongni
+C	7	九	mujiongni
+N	8
+S	-
+P	-
+#mujiongni
+C	0	位	mujiongni
+C	1	倍	mujiongni
+C	2	仍	mujiongni
+C	3	俩	mujiongni
+C	4	井	mujiongni
+C	5	乀	mujiongni
+C	6	三	mujiongni
+C	7	九	mujiongni
+N	8
+S	mu jiong ni
+P	mu:2 jiong:7 ni:9
+#mujsn
+N	0
+S	-
+P	-
+#mujsni
+C	0	位	mujiongni
+C	1	倍	mujiongni
+C	2	仍	mujiongni
+C	3	俩	mujiongni
+C	4	井	mujiongni
+C	5	乀	mujiongni
+C	6	三	mujiongni
+C	7	九	mujiongni
+N	8
+S	-
+P	-
+#mujiongni
+C	0	位	mujiongni
+C	1	倍	mujiongni
+C	2	仍	mujiongni
+C	3	俩	mujiongni
+C	4	井	mujiongni
+C	5	乀	mujiongni
+C	6	三	mujiongni
+C	7	九	mujiongni
+N	8
+S	mu jiong ni
+P	mu:2 jiong:7 ni:9
+#mujsn
+N	0
+S	-
+P	-
+#uvnv
+C	0	乆	shuinv
+C	1	乣	shuinv
+C	2	佁	shuinv
+C	3	佥	shuinv
+N	4
+S	-
+P	-
+#shuinv
+C	0	乆	shuinv
+C	1	乣	shuinv
+C	2	佁	shuinv
+C	3	佥	shuinv
+N	4
+S	shui nv
+P	shui:4 nv:6
+#uvn
+N	0
+S	-
+P	-
+#ytul
+C	0	俊	yueshuang
+C	1	丰	yueshuang
+C	2	俎	yueshuang
+C	3	伇	yueshuang
+C	4	伈	yueshuang
+C	5	偃	yueshuang
+C	6	佢	yueshuang
+N	7
+S	-
+P	-
+#yueshuang
+C	0	俊	yueshuang
+C	1	丰	yueshuang
+C	2	俎	yueshuang
+C	3	伇	yueshuang
+C	4	伈	yueshuang
+C	5	偃	yueshuang
+C	6	佢	yueshuang
+N	7
+S	yue shuang
+P	yue:3 shuang:9
+#ytu
+N	0
+S	-
+P	-
+#lvaikz
+C	0	倵	lvaikou
+C	1	侐	lvaikou
+C	2	也	lvaikou
+C	3	偍	lvaikou
+C	4	么	lvaikou
+C	5	乫	lvaikou
+C	6	侗	lvaikou
+C	7	修	lvaikou
+N	8
+S	-
+P	-
+#lvaikou
+C	0	倵	lvaikou
+C	1	侐	lvaikou
+C	2	也	lvaikou
+C	3	偍	lvaikou
+C	4	么	lvaikou
+C	5	乫	lvaikou
+C	6	侗	lvaikou
+C	7	修	lvaikou
+N	8
+S	lv ai kou
+P	lv:2 ai:4 kou:7
+#lvaik
+N	0
+S	-
+P	-
+#muxp
+C	0	之	muxie
+C	1	侑	muxie
+C	2	俎	muxie
+C	3	俷	muxie
+C	4	佰	muxie
+C	5	亁	muxie
+C	6	侤	muxie
+C	7	仦	muxie
+N	8
+S	-
+P	-
+#muxie
+C	0	之	muxie
+C	1	侑	muxie
+C	2	俎	muxie
+C	3	俷	muxie
+C	4	佰	muxie
+C	5	亁	muxie
+C	6	侤	muxie
+C	7	仦	muxie
+N	8
+S	-
+P	-
+#mux
+N	0
+S	-
+P	-
+#ltvl
+C	0	侗	lvezhuang
+N	1
+S	-
+P	-
+#lvezhuang
+C	0	侗	lvezhuang
+N	1
+S	lve zhuang
+P	lve:3 zhuang:9
+#ltv
+N	0
+S	-
+P	-
+#hcahai
+C	0	佰	haoangai
+C	1	伴	haoangai
+C	2	侠	haoangai
+C	3	义	haoangai
+C	4	仵	haoangai
+C	5	侸	haoangai
+C	6	佸	haoangai
+C	7	俽	haoangai
+N	8
+S	-
+P	-
+#haoangai
+C	0	佰	haoangai
+C	1	伴	haoangai
+C	2	侠	haoangai
+C	3	义	haoangai
+C	4	仵	haoangai
+C	5	侸	haoangai
+C	6	佸	haoangai
+C	7	俽	haoangai
+N	8
+S	hao ang ai
+P	hao:3 ang:6 ai:8
+#hcaha
+N	0
+S	-
+P	-
+#kzxi
+C	0	七	kouxi
+C	1	个	kouxi
+C	2	亩	kouxi
+N	3
+S	-
+P	-
+#kouxi
+C	0	七	kouxi
+C	1	个	kouxi
+C	2	亩	kouxi
+N	3
+S	kou xi
+P	kou:3 xi:5
+#kzx
+N	0
+S	-
+P	-
+#xixp
+C	0	佥	xixie
+C	1	仔	xixie
+C	2	乎	xixie
+C	3	侊	xixie
+C	4	佼	xixie
+C	5	佌	xixie
+C	6	亽	xixie
+N	7
+S	-
+P	-
+#xixie
+C	0	佥	xixie
+C	1	仔	xixie
+C	2	乎	xixie
+C	3	侊	xixie
+C	4	佼	xixie
+C	5	佌	xixie
+C	6	亽	xixie
+N	7
+S	-
+P	-
+#xix
+N	0
+S	-
+P	-
+#islvai
+C	0	举	chonglvai
+C	1	仅	chonglvai
+C	2	乜	chonglvai
+C	3	伞	chonglvai
+C	4	侓	chonglvai
+N	5
+S	-
+P	-
+#chonglvai
+C	0	举	chonglvai
+C	1	仅	chonglvai
+C	2	乜	chonglvai
+C	3	伞	chonglvai
+C	4	侓	chonglvai
+N	5
+S	chong lv ai
+P	chong:5 lv:7 ai:9
+#islva
+N	0
+S	-
+P	-
+#eryt
+C	0	久	eryue
+C	1	伌	eryue
+C	2	佒	eryue
+N	3
+S	-
+P	-
+#eryue
+C	0	久	eryue
+C	1	伌	eryue
+C	2	佒	eryue
+N	3
+S	-
+P	-
+#ery
+N	0
+S	-
+P	-
+#rfer
+C	0	亝	rener
+C	1	伱	rener
+C	2	乍	rener
+C	3	亡	rener
+C	4	俸	rener
+C	5	伐	rener
+C	6	伸	rener
+C	7	丈	rener
+N	8
+S	-
+P	-
+#rener
+C	0	亝	rener
+C	1	伱	rener
+C	2	乍	rener
+C	3	亡	rener
+C	4	俸	rener
+C	5	伐	rener
+C	6	伸	rener
+C	7	丈	rener
+N	8
+S	ren er
+P	ren:3 er:5
+#rfe
+C	0	丰	rene
+C	1	业	rene
+C	2	仒	rene
+C	3	仾	rene
+C	4	倉	rene
+N	5
+S	-
+P	-
+#uvqk
+C	0	倹	shuiqing
+C	1	倇	shuiqing
+C	2	丸	shuiqing
+N	3
+S	-
+P	-
+#shuiqing
+C	0	倹	shuiqing
+C	1	倇	shuiqing
+C	2	丸	shuiqing
+N	3
+S	shui qing
+P	shui:4 qing:8
+#uvq
+N	0
+S	-
+P	-
+#lvgs
+C	0	俀	lvgong
+C	1	侂	lvgong
+C	2	伥	lvgong
+C	3	侃	lvgong
+C	4	俲	lvgong
+N	5
+S	-
+P	-
+#lvgong
+C	0	俀	lvgong
+C	1	侂	lvgong
+C	2	伥	lvgong
+C	3	侃	lvgong
+C	4	俲	lvgong
+N	5
+S	lv gong
+P	lv:2 gong:6
+#lvg
+N	0
+S	-
+P	-
+#anwhwh
+C	0	佄	anwangwang
+C	1	佸	anwangwang
+C	2	侂	anwangwang
+N	3
+S	-
+P	-
+#anwangwang
+C	0	佄	anwangwang
+C	1	佸	anwangwang
+C	2	侂	anwangwang
+N	3
+S	an wang wang
+P	an:2 wang:6 wang:10
+#anwhw
+N	0
+S	-
+P	-
+#uvrirf
+C	0	侊	shuiriren
+C	1	丶	shuiriren
+C	2	丢	shuiriren
+C	3	仐	shuiriren
+C	4	仩	shuiriren
+C	5	会	shuiriren
+C	6	侞	shuiriren
+C	7	佌	shuiriren
+N	8
+S	-
+P	-
+#shuiriren
+C	0	侊	shuiriren
+C	1	丶	shuiriren
+C	2	丢	shuiriren
+C	3	仐	shuiriren
+C	4	仩	shuiriren
+C	5	会	shuiriren
+C	6	侞	shuiriren
+C	7	佌	shuiriren
+N	8
+S	shui ri ren
+P	shui:4 ri:6 ren:9
+#uvrir
+N	0
+S	-
+P	-
+#oumf
+C	0	亼	oumen
+C	1	令	oumen
+C	2	丽	oumen
+C	3	侩	oumen
+C	4	亾	oumen
+N	5
+S	-
+P	-
+#oumen
+C	0	亼	oumen
+C	1	令	oumen
+C	2	丽	oumen
+C	3	侩	oumen
+C	4	亾	oumen
+N	5
+S	ou men
+P	ou:2 men:5
+#oum
+N	0
+S	-
+P	-
+#mfxmlt
+C	0	乾	menxianlve
+C	1	亘	menxianlve
+N	2
+S	-
+P	-
+#menxianlve
+C	0	乾	menxianlve
+C	1	亘	menxianlve
+N	2
+S	men xian lve
+P	men:3 xian:7 lve:10
+#mfxml
+N	0
+S	-
+P	-
+#mukzgs
+C	0	仔	mukougong
+C	1	从	mukougong
+N	2
+S	-
+P	-
+#mukougong
+C	0	仔	mukougong
+C	1	从	mukougong
+N	2
+S	mu kou gong
+P	mu:2 kou:5 gong:9
+#mukzg
+N	0
+S	-
+P	-
+#whltxm
+C	0	代	wanglvexian
+C	1	乆	wanglvexian
+C	2	俔	wanglvexian
+C	3	伻	wanglvexian
+C	4	倽	wanglvexian
+C	5	乡	wanglvexian
+C	6	伽	wanglvexian
+C	7	亜	wanglvexian
+N	8
+S	-
+P	-
+#wanglvexian
+C	0	代	wanglvexian
+C	1	乆	wanglvexian
+C	2	俔	wanglvexian
+C	3	伻	wanglvexian
+C	4	倽	wanglvexian
+C	5	乡	wanglvexian
+C	6	伽	wanglvexian
+C	7	亜	wanglvexian
+N	8
+S	wang lve xian
+P	wang:4 lve:7 xian:11
+#whltx
+N	0
+S	-
+P	-
+#ytul
+C	0	俊	yueshuang
+C	1	丰	yueshuang
+C	2	俎	yueshuang
+C	3	伇	yueshuang
+C	4	伈	yueshuang
+C	5	偃	yueshuang
+C	6	佢	yueshuang
+N	7
+S	-
+P	-
+#yueshuang
+C	0	俊	yueshuang
+C	1	丰	yueshuang
+C	2	俎	yueshuang
+C	3	伇	yueshuang
+C	4	伈	yueshuang
+C	5	偃	yueshuang
+C	6	佢	yueshuang
+N	7
+S	yue shuang
+P	yue:3 shuang:9
+#ytu
+N	0
+S	-
+P	-
+#ahmf
+C	0	伅	angmen
+C	1	举	angmen
+C	2	倏	angmen
+C	3	亮	angmen
+C	4	乽	angmen
+C	5	伴	angmen
+C	6	佡	angmen
+C	7	伳	angmen
+N	8
+S	-
+P	-
+#angmen
+C	0	伅	angmen
+C	1	举	angmen
+C	2	倏	angmen
+C	3	亮	angmen
+C	4	乽	angmen
+C	5	伴	angmen
+C	6	佡	angmen
+C	7	伳	angmen
+N	8
+S	ang men
+P	ang:3 men:6
+#ahm
+N	0
+S	-
+P	-
+#niooxi
+C	0	佮	nioxi
+C	1	亇	nioxi
+C	2	俄	nioxi
+C	3	二	nioxi
+C	4	亼	nioxi
+C	5	为	nioxi
+C	6	亘	nioxi
+C	7	俌	nioxi
+N	8
+S	-
+P	-
+#nioxi
+C	0	佮	nioxi
+C	1	亇	nioxi
+C	2	俄	nioxi
+C	3	二	nioxi
+C	4	亼	nioxi
+C	5	为	nioxi
+C	6	亘	nioxi
+C	7	俌	nioxi
+N	8
+S	-
+P	-
+#nioox
+N	0
+S	-
+P	-
+#ahahnv
+C	0	乃	angangnv
+C	1	佪	angangnv
+C	2	亃	angangnv
+C	3	丈	angangnv
+N	4
+S	-
+P	-
+#angangnv
+C	0	乃	angangnv
+C	1	佪	angangnv
+C	2	亃	angangnv
+C	3	丈	angangnv
+N	4
+S	ang ang nv
+P	ang:3 ang:6 nv:8
+#ahahn
+N	0
+S	-
+P	-
+#aamuer
+C	0	亱	amuer
+C	1	伃	amuer
+C	2	侙	amuer
+C	3	仭	amuer
+C	4	佌	amuer
+C	5	乕	amuer
+C	6	伜	amuer
+C	7	京	amuer
+N	8
+S	-
+P	-
+#amuer
+C	0	亱	amuer
+C	1	伃	amuer
+C	2	侙	amuer
+C	3	仭	amuer
+C	4	佌	amuer
+C	5	乕	amuer
+C	6	伜	amuer
+C	7	京	amuer
+N	8
+S	-
+P	-
+#aamue
+N	0
+S	-
+P	-
+#uvuvmf
+C	0	俙	shuishuimen
+C	1	佺	shuishuimen
+C	2	俼	shuishuimen
+C	3	倒	shuishuimen
+C	4	倎	shuishuimen
+N	5
+S	-
+P	-
+#shuishuimen
+C	0	俙	shuishuimen
+C	1	佺	shuishuimen
+C	2	俼	shuishuimen
+C	3	倒	shuishuimen
+C	4	倎	shuishuimen
+N	5
+S	shui shui men
+P	shui:4 shui:8 men:11
+#uvuvm
+N	0
+S	-
+P	-
+#qkxmmu
+C	0	伜	qingxianmu
+C	1	侊	qingxianmu
+C	2	伱	qingxianmu
+C	3	偉	qingxianmu
+N	4
+S	-
+P	-
+#qingxianmu
+C	0	伜	qingxianmu
+C	1	侊	qingxianmu
+C	2	伱	qingxianmu
+C	3	偉	qingxianmu
+N	4
+S	qing xian mu
+P	qing:4 xian:8 mu:10
+#qkxmm
+N	0
+S	-
+P	-
+#mujsni
+C	0	位	mujiongni
+C	1	倍	mujiongni
+C	2	仍	mujiongni
+C	3	俩	mujiongni
+C	4	井	mujiongni
+C	5	乀	mujiongni
+C	6	三	mujiongni
+C	7	九	mujiongni
+N	8
+S	-
+P	-
+#mujiongni
+C	0	位	mujiongni
+C	1	倍	mujiongni
+C	2	仍	mujiongni
+C	3	俩	mujiongni
+C	4	井	mujiongni
+C	5	乀	mujiongni
+C	6	三	mujiongni
+C	7	九	mujiongni
+N	8
+S	mu jiong ni
+P	mu:2 jiong:7 ni:9
+#mujsn
+N	0
+S	-
+P	-
+#nixp
+N	0
+S	-
+P	-
+#nixier
+C	0	俓	nixier
+C	1	佷	nixier
+C	2	伾	nixier
+C	3	丨	nixier
+C	4	九	nixier
+C	5	乐	nixier
+C	6	俞	nixier
+C	7	侣	nixier
+N	8
+S	-
+P	-
+#nix
+N	0
+S	-
+P	-
+#oumf
+C	0	亼	oumen
+C	1	令	oumen
+C	2	丽	oumen
+C	3	侩	oumen
+C	4	亾	oumen
+N	5
+S	-
+P	-
+#oumen
+C	0	亼	oumen
+C	1	令	oumen
+C	2	丽	oumen
+C	3	侩	oumen
+C	4	亾	oumen
+N	5
+S	ou men
+P	ou:2 men:5
+#oum
+N	0
+S	-
+P	-
+#uljser
+C	0	伝	shuangjionger
+C	1	伬	shuangjionger
+C	2	优	shuangjionger
+C	3	乛	shuangjionger
+C	4	佈	shuangjionger
+C	5	仍	shuangjionger
+N	6
+S	-
+P	-
+#shuangjionger
+C	0	伝	shuangjionger
+C	1	伬	shuangjionger
+C	2	优	shuangjionger
+C	3	乛	shuangjionger
+C	4	佈	shuangjionger
+C	5	仍	shuangjionger
+N	6
+S	shuang jiong er
+P	shuang:6 jiong:11 er:13
+#uljse
+N	0
+S	-
+P	-
+#lvaikz
+C	0	倵	lvaikou
+C	1	侐	lvaikou
+C	2	也	lvaikou
+C	3	偍	lvaikou
+C	4	么	lvaikou
+C	5	乫	lvaikou
+C	6	侗	lvaikou
+C	7	修	lvaikou
+N	8
+S	-
+P	-
+#lvaikou
+C	0	倵	lvaikou
+C	1	侐	lvaikou
+C	2	也	lvaikou
+C	3	偍	lvaikou
+C	4	么	lvaikou
+C	5	乫	lvaikou
+C	6	侗	lvaikou
+C	7	修	lvaikou
+N	8
+S	lv ai kou
+P	lv:2 ai:4 kou:7
+#lvaik
+N	0
+S	-
+P	-
+#ti
+N	0
+S	-
+P	-
+#nvhil
+N	0
+S	-
+P	-
+#td
+N	0
+S	-
+P	-
+#wur
+N	0
+S	-
+P	-
+#aqn
+N	0
+S	-
+P	-
+#cncjc
+N	0
+S	-
+P	-
+#rm
+N	0
+S	-
+P	-
+#bkhms
+N	0
+S	-
+P	-
+#wejsh
+N	0
+S	-
+P	-
+#dzj
+N	0
+S	-
+P	-
+@mode sp SHOUDAO
+#aiwyev
+C	0	丄	aiwangshui
+C	1	佫	aiwangshui
+C	2	倗	aiwangshui
+C	3	伻	aiwangshui
+C	4	习	aiwangshui
+C	5	伐	aiwangshui
+C	6	侒	aiwangshui
+N	7
+S	-
+P	-
+#aiwangshui
+C	0	丄	aiwangshui
+C	1	佫	aiwangshui
+C	2	倗	aiwangshui
+C	3	伻	aiwangshui
+C	4	习	aiwangshui
+C	5	伐	aiwangshui
+C	6	侒	aiwangshui
+N	7
+S	ai wang shui
+P	ai:2 wang:6 shui:10
+#aiwye
+N	0
+S	-
+P	-
+#hdyl
+C	0	伉	haoyue
+C	1	倃	haoyue
+C	2	倄	haoyue
+C	3	倡	haoyue
+C	4	俈	haoyue
+C	5	侠	haoyue
+N	6
+S	-
+P	-
+#haoyue
+C	0	伉	haoyue
+C	1	倃	haoyue
+C	2	倄	haoyue
+C	3	倡	haoyue
+C	4	俈	haoyue
+C	5	侠	haoyue
+N	6
+S	hao yue
+P	hao:3 yue:6
+#hdy
+N	0
+S	-
+P	-
+#jhmuev
+C	0	侯	jiongmushui
+C	1	伓	jiongmushui
+C	2	偒	jiongmushui
+C	3	亩	jiongmushui
+C	4	乭	jiongmushui
+N	5
+S	-
+P	-
+#jiongmushui
+C	0	侯	jiongmushui
+C	1	伓	jiongmushui
+C	2	偒	jiongmushui
+C	3	亩	jiongmushui
+C	4	乭	jiongmushui
+N	5
+S	jiong mu shui
+P	jiong:5 mu:7 shui:11
+#jhmue
+N	0
+S	-
+P	-
+#nvai
+C	0	侩	nvai
+C	1	伖	nvai
+C	2	今	nvai
+C	3	修	nvai
+C	4	俉	nvai
+C	5	俰	nvai
+C	6	侈	nvai
+C	7	伝	nvai
+N	8
+S	-
+P	-
+#nvai
+C	0	侩	nvai
+C	1	伖	nvai
+C	2	今	nvai
+C	3	修	nvai
+C	4	俉	nvai
+C	5	俰	nvai
+C	6	侈	nvai
+C	7	伝	nvai
+N	8
+S	-
+P	-
+#nva
+N	0
+S	-
+P	-
+#nixr
+N	0
+S	-
+P	-
+#nixier
+C	0	俓	nixier
+C	1	佷	nixier
+C	2	伾	nixier
+C	3	丨	nixier
+C	4	九	nixier
+C	5	乐	nixier
+C	6	俞	nixier
+C	7	侣	nixier
+N	8
+S	-
+P	-
+#nix
+N	0
+S	-
+P	-
+#xx
+C	0	伺	xiang
+C	1	侶	xiang
+C	2	何	xiang
+C	3	偆	xiang
+C	4	俲	xiang
+C	5	仛	xiang
+C	6	侢	xiang
+C	7	俋	xiang
+N	8
+S	-
+P	-
+#xiang
+C	0	伺	xiang
+C	1	侶	xiang
+C	2	何	xiang
+C	3	偆	xiang
+C	4	俲	xiang
+C	5	仛	xiang
+C	6	侢	xiang
+C	7	俋	xiang
+N	8
+S	xiang
+P	xiang:5
+#x
+N	0
+S	-
+P	-
+#lbue
+C	0	伔	lvee
+C	1	偐	lvee
+C	2	亪	lvee
+C	3	伷	lvee
+C	4	俁	lvee
+C	5	佘	lvee
+C	6	丯	lvee
+N	7
+S	-
+P	-
+#lvee
+C	0	伔	lvee
+C	1	偐	lvee
+C	2	亪	lvee
+C	3	伷	lvee
+C	4	俁	lvee
+C	5	佘	lvee
+C	6	丯	lvee
+N	7
+S	lve e
+P	lve:3 e:4
+#lbu
+N	0
+S	-
+P	-
+#nvouev
+C	0	仅	nvoushui
+C	1	仐	nvoushui
+C	2	偃	nvoushui
+C	3	乫	nvoushui
+C	4	佭	nvoushui
+C	5	伊	nvoushui
+C	6	俌	nvoushui
+C	7	乲	nvoushui
+N	8
+S	-
+P	-
+#nvoushui
+C	0	仅	nvoushui
+C	1	仐	nvoushui
+C	2	偃	nvoushui
+C	3	乫	nvoushui
+C	4	佭	nvoushui
+C	5	伊	nvoushui
+C	6	俌	nvoushui
+C	7	乲	nvoushui
+N	8
+S	nv ou shui
+P	nv:2 ou:4 shui:8
+#nvoue
+N	0
+S	-
+P	-
+#ervxri
+C	0	俤	erzhuangri
+C	1	仃	erzhuangri
+N	2
+S	-
+P	-
+#erzhuangri
+C	0	俤	erzhuangri
+C	1	仃	erzhuangri
+N	2
+S	er zhuang ri
+P	er:2 zhuang:8 ri:10
+#ervxr
+N	0
+S	-
+P	-
+#nvai
+C	0	侩	nvai
+C	1	伖	nvai
+C	2	今	nvai
+C	3	修	nvai
+C	4	俉	nvai
+C	5	俰	nvai
+C	6	侈	nvai
+C	7	伝	nvai
+N	8
+S	-
+P	-
+#nvai
+C	0	侩	nvai
+C	1	伖	nvai
+C	2	今	nvai
+C	3	修	nvai
+C	4	俉	nvai
+C	5	俰	nvai
+C	6	侈	nvai
+C	7	伝	nvai
+N	8
+S	-
+P	-
+#nva
+N	0
+S	-
+P	-
+#nvqg
+C	0	乡	nvqing
+C	1	伴	nvqing
+C	2	侤	nvqing
+C	3	伜	nvqing
+C	4	之	nvqing
+C	5	俶	nvqing
+C	6	伣	nvqing
+C	7	伕	nvqing
+N	8
+S	-
+P	-
+#nvqing
+C	0	乡	nvqing
+C	1	伴	nvqing
+C	2	侤	nvqing
+C	3	伜	nvqing
+C	4	之	nvqing
+C	5	俶	nvqing
+C	6	伣	nvqing
+C	7	伕	nvqing
+N	8
+S	nv qing
+P	nv:2 qing:6
+#nvq
+N	0
+S	-
+P	-
+#aavyih
+C	0	侸	azhangchong
+C	1	乖	azhangchong
+C	2	偔	azhangchong
+C	3	侖	azhangchong
+C	4	丩	azhangchong
+C	5	佗	azhangchong
+C	6	俇	azhangchong
+N	7
+S	-
+P	-
+#azhangchong
+C	0	侸	azhangchong
+C	1	乖	azhangchong
+C	2	偔	azhangchong
+C	3	侖	azhangchong
+C	4	丩	azhangchong
+C	5	佗	azhangchong
+C	6	俇	azhangchong
+N	7
+S	a zhang chong
+P	a:1 zhang:6 chong:11
+#aavyi
+N	0
+S	-
+P	-
+#xnayhd
+C	0	倕	xiananghao
+C	1	仗	xiananghao
+C	2	佼	xiananghao
+C	3	倄	xiananghao
+C	4	侶	xiananghao
+C	5	仮	xiananghao
+C	6	俙	xiananghao
+C	7	倇	xiananghao
+N	8
+S	-
+P	-
+#xiananghao
+C	0	倕	xiananghao
+C	1	仗	xiananghao
+C	2	佼	xiananghao
+C	3	倄	xiananghao
+C	4	侶	xiananghao
+C	5	仮	xiananghao
+C	6	俙	xiananghao
+C	7	倇	xiananghao
+N	8
+S	xian ang hao
+P	xian:4 ang:7 hao:10
+#xnayh
+N	0
+S	-
+P	-
+#ihev
+C	0	倰	chongshui
+N	1
+S	-
+P	-
+#chongshui
+C	0	倰	chongshui
+N	1
+S	chong shui
+P	chong:5 shui:9
+#ihe
+N	0
+S	-
+P	-
+#ooex
+C	0	丝	oshuang
+C	1	倍	oshuang
+C	2	佴	oshuang
+N	3
+S	-
+P	-
+#oshuang
+C	0	丝	oshuang
+C	1	倍	oshuang
+C	2	佴	oshuang
+N	3
+S	o shuang
+P	o:1 shuang:7
+#ooe
+N	0
+S	-
+P	-
+#xxooev
+N	0
+S	-
+P	-
+#xiangongshui
+C	0	俽	xiangongshui
+C	1	乻	xiangongshui
+C	2	供	xiangongshui
+C	3	俙	xiangongshui
+C	4	亚	xiangongshui
+C	5	伜	xiangongshui
+C	6	俊	xiangongshui
+C	7	仆	xiangongshui
+N	8
+S	xiang o ng shui
+P	xiang:5 o:6 ng:8 shui:12
+#xxooe
+N	0
+S	-
+P	-
+#hdyl
+C	0	伉	haoyue
+C	1	倃	haoyue
+C	2	倄	haoyue
+C	3	倡	haoyue
+C	4	俈	haoyue
+C	5	侠	haoyue
+N	6
+S	-
+P	-
+#haoyue
+C	0	伉	haoyue
+C	1	倃	haoyue
+C	2	倄	haoyue
+C	3	倡	haoyue
+C	4	俈	haoyue
+C	5	侠	haoyue
+N	6
+S	hao yue
+P	hao:3 yue:6
+#hdy
+N	0
+S	-
+P	-
+#vxvx
+C	0	偂	zhuangzhuang
+N	1
+S	-
+P	-
+#zhuangzhuang
+C	0	偂	zhuangzhuang
+N	1
+S	zhuang zhuang
+P	zhuang:6 zhuang:12
+#vxv
+N	0
+S	-
+P	-
+#qgan
+C	0	亯	qingan
+N	1
+S	-
+P	-
+#qingan
+C	0	亯	qingan
+N	1
+S	qing an
+P	qing:4 an:6
+#qga
+N	0
+S	-
+P	-
+#ayooyl
+N	0
+S	-
+P	-
+#angongyue
+C	0	俸	angongyue
+N	1
+S	ang o ng yue
+P	ang:3 o:4 ng:6 yue:9
+#ayooy
+N	0
+S	-
+P	-
+#lvgh
+C	0	俀	lvgong
+C	1	侂	lvgong
+C	2	伥	lvgong
+C	3	侃	lvgong
+C	4	俲	lvgong
+N	5
+S	-
+P	-
+#lvgong
+C	0	俀	lvgong
+C	1	侂	lvgong
+C	2	伥	lvgong
+C	3	侃	lvgong
+C	4	俲	lvgong
+N	5
+S	lv gong
+P	lv:2 gong:6
+#lvg
+N	0
+S	-
+P	-
+#wywyih
+C	0	亿	wangwangchong
+C	1	丂	wangwangchong
+C	2	亸	wangwangchong
+C	3	假	wangwangchong
+C	4	乳	wangwangchong
+N	5
+S	-
+P	-
+#wangwangchong
+C	0	亿	wangwangchong
+C	1	丂	wangwangchong
+C	2	亸	wangwangchong
+C	3	假	wangwangchong
+C	4	乳	wangwangchong
+N	5
+S	wang wang chong
+P	wang:4 wang:8 chong:13
+#wywyi
+N	0
+S	-
+P	-
+#ksxn
+C	0	侏	kouxian
+N	1
+S	-
+P	-
+#kouxian
+C	0	侏	kouxian
+N	1
+S	kou xian
+P	kou:3 xian:7
+#ksx
+N	0
+S	-
+P	-
+#exermu
+C	0	俋	shuangermu
+C	1	伌	shuangermu
+C	2	乽	shuangermu
+C	3	俿	shuangermu
+C	4	伇	shuangermu
+C	5	亀	shuangermu
+C	6	佟	shuangermu
+C	7	丏	shuangermu
+N	8
+S	-
+P	-
+#shuangermu
+C	0	俋	shuangermu
+C	1	伌	shuangermu
+C	2	乽	shuangermu
+C	3	俿	shuangermu
+C	4	伇	shuangermu
+C	5	亀	shuangermu
+C	6	佟	shuangermu
+C	7	丏	shuangermu
+N	8
+S	shuang er mu
+P	shuang:6 er:8 mu:10
+#exerm
+N	0
+S	-
+P	-
+#nrhd
+C	0	乞	niehao
+C	1	倬	niehao
+C	2	亥	niehao
+C	3	俚	niehao
+C	4	佮	niehao
+N	5
+S	-
+P	-
+#niehao
+C	0	乞	niehao
+C	1	倬	niehao
+C	2	亥	niehao
+C	3	俚	niehao
+C	4	佮	niehao
+N	5
+S	nie hao
+P	nie:3 hao:6
+#nrh
+N	0
+S	-
+P	-
+#jhaygh
+C	0	倲	jionganggong
+C	1	倂	jionganggong
+C	2	伲	jionganggong
+C	3	乔	jionganggong
+N	4
+S	-
+P	-
+#jionganggong
+C	0	倲	jionganggong
+C	1	倂	jionganggong
+C	2	伲	jionganggong
+C	3	乔	jionganggong
+N	4
+S	jiong ang gong
+P	jiong:5 ang:8 gong:12
+#jhayg
+N	0
+S	-
+P	-
+#ooih
+C	0	侶	ochong
+C	1	佣	ochong
+C	2	今	ochong
+C	3	俓	ochong
+C	4	侩	ochong
+C	5	倇	ochong
+C	6	乒	ochong
+C	7	侭	ochong
+N	8
+S	-
+P	-
+#ochong
+C	0	侶	ochong
+C	1	佣	ochong
+C	2	今	ochong
+C	3	俓	ochong
+C	4	侩	ochong
+C	5	倇	ochong
+C	6	乒	ochong
+C	7	侭	ochong
+N	8
+S	o chong
+P	o:1 chong:6
+#ooi
+N	0
+S	-
+P	-
+#ouaa
+C	0	丟	oua
+C	1	侏	oua
+C	2	伢	oua
+C	3	倀	oua
+C	4	侎	oua
+C	5	俆	oua
+C	6	亽	oua
+C	7	乗	oua
+N	8
+S	-
+P	-
+#oua
+C	0	丟	oua
+C	1	侏	oua
+C	2	伢	oua
+C	3	倀	oua
+C	4	侎	oua
+C	5	俆	oua
+C	6	亽	oua
+C	7	乗	oua
+N	8
+S	-
+P	-
+#oua
+C	0	丟	oua
+C	1	侏	oua
+C	2	伢	oua
+C	3	倀	oua
+C	4	侎	oua
+C	5	俆	oua
+C	6	亽	oua
+C	7	乗	oua
+N	8
+S	-
+P	-
+#ksgh
+C	0	侚	kougong
+C	1	侗	kougong
+C	2	亭	kougong
+C	3	会	kougong
+C	4	仁	kougong
+C	5	侢	kougong
+C	6	倞	kougong
+N	7
+S	-
+P	-
+#kougong
+C	0	侚	kougong
+C	1	侗	kougong
+C	2	亭	kougong
+C	3	会	kougong
+C	4	仁	kougong
+C	5	侢	kougong
+C	6	倞	kougong
+N	7
+S	kou gong
+P	kou:3 gong:7
+#ksg
+N	0
+S	-
+P	-
+#xiainv
+C	0	倐	xiainv
+C	1	仵	xiainv
+C	2	偆	xiainv
+C	3	侵	xiainv
+C	4	佟	xiainv
+C	5	佞	xiainv
+C	6	佻	xiainv
+C	7	倉	xiainv
+N	8
+S	-
+P	-
+#xiainv
+C	0	倐	xiainv
+C	1	仵	xiainv
+C	2	偆	xiainv
+C	3	侵	xiainv
+C	4	佟	xiainv
+C	5	佞	xiainv
+C	6	佻	xiainv
+C	7	倉	xiainv
+N	8
+S	-
+P	-
+#xiain
+N	0
+S	-
+P	-
+#qgjh
+C	0	倧	qingjiong
+C	1	何	qingjiong
+C	2	中	qingjiong
+C	3	亮	qingjiong
+C	4	亰	qingjiong
+C	5	亏	qingjiong
+C	6	伳	qingjiong
+N	7
+S	-
+P	-
+#qingjiong
+C	0	倧	qingjiong
+C	1	何	qingjiong
+C	2	中	qingjiong
+C	3	亮	qingjiong
+C	4	亰	qingjiong
+C	5	亏	qingjiong
+C	6	伳	qingjiong
+N	7
+S	qing jiong
+P	qing:4 jiong:9
+#qgj
+N	0
+S	-
+P	-
+#exqggh
+C	0	伟	shuangqinggong
+C	1	仙	shuangqinggong
+C	2	佾	shuangqinggong
+C	3	俀	shuangqinggong
+C	4	侩	shuangqinggong
+C	5	俰	shuangqinggong
+C	6	佴	shuangqinggong
+C	7	依	shuangqinggong
+N	8
+S	-
+P	-
+#shuangqinggong
+C	0	伟	shuangqinggong
+C	1	仙	shuangqinggong
+C	2	佾	shuangqinggong
+C	3	俀	shuangqinggong
+C	4	侩	shuangqinggong
+C	5	俰	shuangqinggong
+C	6	佴	shuangqinggong
+C	7	依	shuangqinggong
+N	8
+S	shuang qing gong
+P	shuang:6 qing:10 gong:14
+#exqgg
+N	0
+S	-
+P	-
+#hdjhex
+C	0	乵	haojiongshuang
+C	1	个	haojiongshuang
+C	2	偐	haojiongshuang
+C	3	偉	haojiongshuang
+C	4	伡	haojiongshuang
+N	5
+S	-
+P	-
+#haojiongshuang
+C	0	乵	haojiongshuang
+C	1	个	haojiongshuang
+C	2	偐	haojiongshuang
+C	3	偉	haojiongshuang
+C	4	伡	haojiongshuang
+N	5
+S	hao jiong shuang
+P	hao:3 jiong:8 shuang:14
+#hdjhe
+N	0
+S	-
+P	-
+#aioo
+C	0	例	aio
+C	1	仆	aio
+C	2	住	aio
+C	3	今	aio
+C	4	俾	aio
+C	5	伦	aio
+C	6	伅	aio
+C	7	丢	aio
+N	8
+S	-
+P	-
+#aio
+C	0	例	aio
+C	1	仆	aio
+C	2	住	aio
+C	3	今	aio
+C	4	俾	aio
+C	5	伦	aio
+C	6	伅	aio
+C	7	丢	aio
+N	8
+S	-
+P	-
+#aio
+C	0	例	aio
+C	1	仆	aio
+C	2	住	aio
+C	3	今	aio
+C	4	俾	aio
+C	5	伦	aio
+C	6	伅	aio
+C	7	丢	aio
+N	8
+S	-
+P	-
+#aalbmk
+C	0	倨	alvemen
+C	1	仌	alvemen
+C	2	丧	alvemen
+C	3	伭	alvemen
+C	4	候	alvemen
+N	5
+S	-
+P	-
+#alvemen
+C	0	倨	alvemen
+C	1	仌	alvemen
+C	2	丧	alvemen
+C	3	伭	alvemen
+C	4	候	alvemen
+N	5
+S	a lve men
+P	a:1 lve:4 men:7
+#aalbm
+N	0
+S	-
+P	-
+#ylnv
+C	0	假	yuenv
+C	1	倉	yuenv
+N	2
+S	-
+P	-
+#yuenv
+C	0	假	yuenv
+C	1	倉	yuenv
+N	2
+S	yue nv
+P	yue:3 nv:5
+#yln
+N	0
+S	-
+P	-
+#vylvih
+C	0	乖	zhanglvchong
+C	1	云	zhanglvchong
+C	2	伀	zhanglvchong
+C	3	伙	zhanglvchong
+C	4	偅	zhanglvchong
+C	5	偗	zhanglvchong
+C	6	侽	zhanglvchong
+C	7	俅	zhanglvchong
+N	8
+S	-
+P	-
+#zhanglvchong
+C	0	乖	zhanglvchong
+C	1	云	zhanglvchong
+C	2	伀	zhanglvchong
+C	3	伙	zhanglvchong
+C	4	偅	zhanglvchong
+C	5	偗	zhanglvchong
+C	6	侽	zhanglvchong
+C	7	俅	zhanglvchong
+N	8
+S	zhang lv chong
+P	zhang:5 lv:7 chong:12
+#vylvi
+N	0
+S	-
+P	-
+#ayooyl
+N	0
+S	-
+P	-
+#angongyue
+C	0	俸	angongyue
+N	1
+S	ang o ng yue
+P	ang:3 o:4 ng:6 yue:9
+#ayooy
+N	0
+S	-
+P	-
+#mknixi
+C	0	俍	mennixi
+C	1	侖	mennixi
+C	2	亼	mennixi
+C	3	偒	mennixi
+C	4	乡	mennixi
+C	5	倣	mennixi
+C	6	佥	mennixi
+C	7	乊	mennixi
+N	8
+S	-
+P	-
+#mennixi
+C	0	俍	mennixi
+C	1	侖	mennixi
+C	2	亼	mennixi
+C	3	偒	mennixi
+C	4	乡	mennixi
+C	5	倣	mennixi
+C	6	佥	mennixi
+C	7	乊	mennixi
+N	8
+S	men ni xi
+P	men:3 ni:5 xi:7
+#mknix
+N	0
+S	-
+P	-
+#ghksyl
+C	0	侻	gongkouyue
+C	1	倇	gongkouyue
+C	2	伬	gongkouyue
+C	3	俖	gongkouyue
+C	4	倢	gongkouyue
+C	5	仝	gongkouyue
+C	6	並	gongkouyue
+C	7	仫	gongkouyue
+N	8
+S	-
+P	-
+#gongkouyue
+C	0	侻	gongkouyue
+C	1	倇	gongkouyue
+C	2	伬	gongkouyue
+C	3	俖	gongkouyue
+C	4	倢	gongkouyue
+C	5	仝	gongkouyue
+C	6	並	gongkouyue
+C	7	仫	gongkouyue
+N	8
+S	gong kou yue
+P	gong:4 kou:7 yue:10
+#ghksy
+N	0
+S	-
+P	-
+#ubws;
+N	0
+S	-
+P	-
+#gahvin
+N	0
+S	-
+P	-
+#tds
+N	0
+S	-
+P	-
+#zho;b
+N	0
+S	-
+P	-
+#ngi;ld
+N	0
+S	-
+P	-
+#bmggoq
+N	0
+S	-
+P	-
+#kr
+N	0
+S	-
+P	-
+#ln
+N	0
+S	-
+P	-
+#c;
+N	0
+S	-
+P	-
+#pzngq;
+N	0
+S	-
+P	-
+@mode sp LUAN17
+#msqhyl
+C	0	以	menayue
+C	1	云	menayue
+C	2	亇	menayue
+C	3	佫	menayue
+C	4	佴	menayue
+C	5	倩	menayue
+C	6	倮	menayue
+C	7	企	menayue
+N	8
+S	-
+P	-
+#menayue
+C	0	以	menayue
+C	1	云	menayue
+C	2	亇	menayue
+C	3	佫	menayue
+C	4	佴	menayue
+C	5	倩	menayue
+C	6	倮	menayue
+C	7	企	menayue
+N	8
+S	men a yue
+P	men:3 a:4 yue:7
+#msqhy
+N	0
+S	-
+P	-
+#hbjbsq
+C	0	乵	haojiongshuang
+C	1	个	haojiongshuang
+C	2	偐	haojiongshuang
+C	3	偉	haojiongshuang
+C	4	伡	haojiongshuang
+N	5
+S	-
+P	-
+#haojiongshuang
+C	0	乵	haojiongshuang
+C	1	个	haojiongshuang
+C	2	偐	haojiongshuang
+C	3	偉	haojiongshuang
+C	4	伡	haojiongshuang
+N	5
+S	hao jiong shuang
+P	hao:3 jiong:8 shuang:14
+#hbjbs
+N	0
+S	-
+P	-
+#qygtlx
+C	0	侮	qinggonglv
+C	1	伳	qinggonglv
+N	2
+S	-
+P	-
+#qinggonglv
+C	0	侮	qinggonglv
+C	1	伳	qinggonglv
+N	2
+S	qing gong lv
+P	qing:4 gong:8 lv:10
+#qygtl
+N	0
+S	-
+P	-
+#qnnxns
+C	0	侮	annvren
+C	1	俺	annvren
+C	2	九	annvren
+C	3	亞	annvren
+C	4	亢	annvren
+N	5
+S	-
+P	-
+#annvren
+C	0	侮	annvren
+C	1	俺	annvren
+C	2	九	annvren
+C	3	亞	annvren
+C	4	亢	annvren
+N	5
+S	an nv ren
+P	an:2 nv:4 ren:7
+#qnnxn
+N	0
+S	-
+P	-
+#qlns
+C	0	仫	airen
+N	1
+S	-
+P	-
+#airen
+C	0	仫	airen
+N	1
+S	ai ren
+P	ai:2 ren:5
+#qln
+N	0
+S	-
+P	-
+#jbsc
+C	0	佦	jiongshui
+C	1	乘	jiongshui
+C	2	併	jiongshui
+C	3	佡	jiongshui
+C	4	丸	jiongshui
+C	5	习	jiongshui
+C	6	优	jiongshui
+C	7	亹	jiongshui
+N	8
+S	-
+P	-
+#jiongshui
+C	0	佦	jiongshui
+C	1	乘	jiongshui
+C	2	併	jiongshui
+C	3	佡	jiongshui
+C	4	丸	jiongshui
+C	5	习	jiongshui
+C	6	优	jiongshui
+C	7	亹	jiongshui
+N	8
+S	jiong shui
+P	jiong:5 shui:9
+#jbs
+N	0
+S	-
+P	-
+#scqtqx
+C	0	俲	shuiero
+N	1
+S	-
+P	-
+#shuiero
+C	0	俲	shuiero
+N	1
+S	shui er o
+P	shui:4 er:6 o:7
+#scqtq
+N	0
+S	-
+P	-
+#jfnj
+C	0	侂	kouri
+C	1	亾	kouri
+C	2	倶	kouri
+C	3	仆	kouri
+C	4	伬	kouri
+C	5	乂	kouri
+C	6	你	kouri
+N	7
+S	-
+P	-
+#kouri
+C	0	侂	kouri
+C	1	亾	kouri
+C	2	倶	kouri
+C	3	仆	kouri
+C	4	伬	kouri
+C	5	乂	kouri
+C	6	你	kouri
+N	7
+S	kou ri
+P	kou:3 ri:5
+#jfn
+N	0
+S	-
+P	-
+#zzms
+C	0	倚	zhangmen
+N	1
+S	-
+P	-
+#zhangmen
+C	0	倚	zhangmen
+N	1
+S	zhang men
+P	zhang:5 men:8
+#zzm
+N	0
+S	-
+P	-
+#sqct
+C	0	伱	shuangchong
+N	1
+S	-
+P	-
+#shuangchong
+C	0	伱	shuangchong
+N	1
+S	shuang chong
+P	shuang:6 chong:11
+#sqc
+N	0
+S	-
+P	-
+#ctjb
+C	0	倆	chongjiong
+C	1	似	chongjiong
+C	2	侵	chongjiong
+C	3	亡	chongjiong
+C	4	企	chongjiong
+C	5	仳	chongjiong
+C	6	倛	chongjiong
+C	7	乱	chongjiong
+N	8
+S	-
+P	-
+#chongjiong
+C	0	倆	chongjiong
+C	1	似	chongjiong
+C	2	侵	chongjiong
+C	3	亡	chongjiong
+C	4	企	chongjiong
+C	5	仳	chongjiong
+C	6	倛	chongjiong
+C	7	乱	chongjiong
+N	8
+S	chong jiong
+P	chong:5 jiong:10
+#ctj
+N	0
+S	-
+P	-
+#zqzq
+C	0	偂	zhuangzhuang
+N	1
+S	-
+P	-
+#zhuangzhuang
+C	0	偂	zhuangzhuang
+N	1
+S	zhuang zhuang
+P	zhuang:6 zhuang:12
+#zqz
+N	0
+S	-
+P	-
+#nxqfsc
+C	0	仅	nvoushui
+C	1	仐	nvoushui
+C	2	偃	nvoushui
+C	3	乫	nvoushui
+C	4	佭	nvoushui
+C	5	伊	nvoushui
+C	6	俌	nvoushui
+C	7	乲	nvoushui
+N	8
+S	-
+P	-
+#nvoushui
+C	0	仅	nvoushui
+C	1	仐	nvoushui
+C	2	偃	nvoushui
+C	3	乫	nvoushui
+C	4	佭	nvoushui
+C	5	伊	nvoushui
+C	6	俌	nvoushui
+C	7	乲	nvoushui
+N	8
+S	nv ou shui
+P	nv:2 ou:4 shui:8
+#nxqfs
+N	0
+S	-
+P	-
+#scscms
+C	0	俙	shuishuimen
+C	1	佺	shuishuimen
+C	2	俼	shuishuimen
+C	3	倒	shuishuimen
+C	4	倎	shuishuimen
+N	5
+S	-
+P	-
+#shuishuimen
+C	0	俙	shuishuimen
+C	1	佺	shuishuimen
+C	2	俼	shuishuimen
+C	3	倒	shuishuimen
+C	4	倎	shuishuimen
+N	5
+S	shui shui men
+P	shui:4 shui:8 men:11
+#scscm
+N	0
+S	-
+P	-
+#xqqlxj
+C	0	亜	xianaixi
+N	1
+S	-
+P	-
+#xianaixi
+C	0	亜	xianaixi
+N	1
+S	xian ai xi
+P	xian:4 ai:6 xi:8
+#xqqlx
+N	0
+S	-
+P	-
+#msxqll
+C	0	乾	menxianlve
+C	1	亘	menxianlve
+N	2
+S	-
+P	-
+#menxianlve
+C	0	乾	menxianlve
+C	1	亘	menxianlve
+N	2
+S	men xian lve
+P	men:3 xian:7 lve:10
+#msxql
+N	0
+S	-
+P	-
+#nsjf
+C	0	倢	renkou
+C	1	中	renkou
+C	2	伬	renkou
+C	3	伵	renkou
+C	4	侢	renkou
+C	5	偅	renkou
+C	6	侊	renkou
+C	7	倳	renkou
+N	8
+S	-
+P	-
+#renkou
+C	0	倢	renkou
+C	1	中	renkou
+C	2	伬	renkou
+C	3	伵	renkou
+C	4	侢	renkou
+C	5	偅	renkou
+C	6	侊	renkou
+C	7	倳	renkou
+N	8
+S	ren kou
+P	ren:3 kou:6
+#nsj
+N	0
+S	-
+P	-
+#llqw
+C	0	伔	lvee
+C	1	偐	lvee
+C	2	亪	lvee
+C	3	伷	lvee
+C	4	俁	lvee
+C	5	佘	lvee
+C	6	丯	lvee
+N	7
+S	-
+P	-
+#lvee
+C	0	伔	lvee
+C	1	偐	lvee
+C	2	亪	lvee
+C	3	伷	lvee
+C	4	俁	lvee
+C	5	佘	lvee
+C	6	丯	lvee
+N	7
+S	lve e
+P	lve:3 e:4
+#llq
+N	0
+S	-
+P	-
+#zzgt
+C	0	侶	zhanggong
+C	1	位	zhanggong
+C	2	倱	zhanggong
+C	3	佧	zhanggong
+C	4	俒	zhanggong
+C	5	仅	zhanggong
+C	6	伋	zhanggong
+N	7
+S	-
+P	-
+#zhanggong
+C	0	侶	zhanggong
+C	1	位	zhanggong
+C	2	倱	zhanggong
+C	3	佧	zhanggong
+C	4	俒	zhanggong
+C	5	仅	zhanggong
+C	6	伋	zhanggong
+N	7
+S	zhang gong
+P	zhang:5 gong:9
+#zzg
+N	0
+S	-
+P	-
+#ylsq
+C	0	俊	yueshuang
+C	1	丰	yueshuang
+C	2	俎	yueshuang
+C	3	伇	yueshuang
+C	4	伈	yueshuang
+C	5	偃	yueshuang
+C	6	佢	yueshuang
+N	7
+S	-
+P	-
+#yueshuang
+C	0	俊	yueshuang
+C	1	丰	yueshuang
+C	2	俎	yueshuang
+C	3	伇	yueshuang
+C	4	伈	yueshuang
+C	5	偃	yueshuang
+C	6	佢	yueshuang
+N	7
+S	yue shuang
+P	yue:3 shuang:9
+#yls
+N	0
+S	-
+P	-
+#xqqxnx
+C	0	乶	xianonv
+C	1	乧	xianonv
+C	2	乇	xianonv
+C	3	仲	xianonv
+C	4	亏	xianonv
+C	5	俳	xianonv
+C	6	丠	xianonv
+C	7	亳	xianonv
+N	8
+S	-
+P	-
+#xianonv
+C	0	乶	xianonv
+C	1	乧	xianonv
+C	2	乇	xianonv
+C	3	仲	xianonv
+C	4	亏	xianonv
+C	5	俳	xianonv
+C	6	丠	xianonv
+C	7	亳	xianonv
+N	8
+S	xian o nv
+P	xian:4 o:5 nv:7
+#xqqxn
+N	0
+S	-
+P	-
+#qfqh
+C	0	丟	oua
+C	1	侏	oua
+C	2	伢	oua
+C	3	倀	oua
+C	4	侎	oua
+C	5	俆	oua
+C	6	亽	oua
+C	7	乗	oua
+N	8
+S	-
+P	-
+#oua
+C	0	丟	oua
+C	1	侏	oua
+C	2	伢	oua
+C	3	倀	oua
+C	4	侎	oua
+C	5	俆	oua
+C	6	亽	oua
+C	7	乗	oua
+N	8
+S	ou a
+P	ou:2 a:3
+#qfq
+N	0
+S	-
+P	-
+#qtqz
+C	0	侬	erang
+C	1	偄	erang
+C	2	倿	erang
+C	3	丨	erang
+C	4	乸	erang
+C	5	伐	erang
+C	6	亟	erang
+N	7
+S	-
+P	-
+#erang
+C	0	侬	erang
+C	1	偄	erang
+C	2	倿	erang
+C	3	丨	erang
+C	4	乸	erang
+C	5	伐	erang
+C	6	亟	erang
+N	7
+S	er ang
+P	er:2 ang:5
+#qtq
+N	0
+S	-
+P	-
+#jbqzgt
+C	0	倲	jionganggong
+C	1	倂	jionganggong
+C	2	伲	jionganggong
+C	3	乔	jionganggong
+N	4
+S	-
+P	-
+#jionganggong
+C	0	倲	jionganggong
+C	1	倂	jionganggong
+C	2	伲	jionganggong
+C	3	乔	jionganggong
+N	4
+S	jiong ang gong
+P	jiong:5 ang:8 gong:12
+#jbqzg
+N	0
+S	-
+P	-
+#qwwzwz
+C	0	伀	ewangwang
+C	1	优	ewangwang
+C	2	倻	ewangwang
+C	3	佀	ewangwang
+C	4	侲	ewangwang
+N	5
+S	-
+P	-
+#ewangwang
+C	0	伀	ewangwang
+C	1	优	ewangwang
+C	2	倻	ewangwang
+C	3	佀	ewangwang
+C	4	侲	ewangwang
+N	5
+S	e wang wang
+P	e:1 wang:5 wang:9
+#qwwzw
+N	0
+S	-
+P	-
+#qlmszz
+C	0	侦	aimenzhang
+C	1	亲	aimenzhang
+N	2
+S	-
+P	-
+#aimenzhang
+C	0	侦	aimenzhang
+C	1	亲	aimenzhang
+N	2
+S	ai men zhang
+P	ai:2 men:5 zhang:10
+#qlmsz
+N	0
+S	-
+P	-
+#sqqygt
+C	0	伟	shuangqinggong
+C	1	仙	shuangqinggong
+C	2	佾	shuangqinggong
+C	3	俀	shuangqinggong
+C	4	侩	shuangqinggong
+C	5	俰	shuangqinggong
+C	6	佴	shuangqinggong
+C	7	依	shuangqinggong
+N	8
+S	-
+P	-
+#shuangqinggong
+C	0	伟	shuangqinggong
+C	1	仙	shuangqinggong
+C	2	佾	shuangqinggong
+C	3	俀	shuangqinggong
+C	4	侩	shuangqinggong
+C	5	俰	shuangqinggong
+C	6	佴	shuangqinggong
+C	7	依	shuangqinggong
+N	8
+S	shuang qing gong
+P	shuang:6 qing:10 gong:14
+#sqqyg
+N	0
+S	-
+P	-
+#jbsc
+C	0	佦	jiongshui
+C	1	乘	jiongshui
+C	2	併	jiongshui
+C	3	佡	jiongshui
+C	4	丸	jiongshui
+C	5	习	jiongshui
+C	6	优	jiongshui
+C	7	亹	jiongshui
+N	8
+S	-
+P	-
+#jiongshui
+C	0	佦	jiongshui
+C	1	乘	jiongshui
+C	2	併	jiongshui
+C	3	佡	jiongshui
+C	4	丸	jiongshui
+C	5	习	jiongshui
+C	6	优	jiongshui
+C	7	亹	jiongshui
+N	8
+S	jiong shui
+P	jiong:5 shui:9
+#jbs
+N	0
+S	-
+P	-
+#wzzzwz
+C	0	丛	wangzhangwang
+C	1	亿	wangzhangwang
+C	2	併	wangzhangwang
+C	3	亯	wangzhangwang
+C	4	乿	wangzhangwang
+C	5	乻	wangzhangwang
+C	6	伻	wangzhangwang
+C	7	侶	wangzhangwang
+N	8
+S	-
+P	-
+#wangzhangwang
+C	0	丛	wangzhangwang
+C	1	亿	wangzhangwang
+C	2	併	wangzhangwang
+C	3	亯	wangzhangwang
+C	4	乿	wangzhangwang
+C	5	乻	wangzhangwang
+C	6	伻	wangzhangwang
+C	7	侶	wangzhangwang
+N	8
+S	wang zhang wang
+P	wang:4 zhang:9 wang:13
+#wzzzw
+N	0
+S	-
+P	-
+#xqqzqx
+C	0	亮	xianango
+C	1	亥	xianango
+C	2	亊	xianango
+C	3	佅	xianango
+N	4
+S	-
+P	-
+#xianango
+C	0	亮	xianango
+C	1	亥	xianango
+C	2	亊	xianango
+C	3	佅	xianango
+N	4
+S	xian ang o
+P	xian:4 ang:7 o:8
+#xqqzq
+N	0
+S	-
+P	-
+#nsqt
+C	0	亝	rener
+C	1	伱	rener
+C	2	乍	rener
+C	3	亡	rener
+C	4	俸	rener
+C	5	伐	rener
+C	6	伸	rener
+C	7	丈	rener
+N	8
+S	-
+P	-
+#rener
+C	0	亝	rener
+C	1	伱	rener
+C	2	乍	rener
+C	3	亡	rener
+C	4	俸	rener
+C	5	伐	rener
+C	6	伸	rener
+C	7	丈	rener
+N	8
+S	ren er
+P	ren:3 er:5
+#nsq
+N	0
+S	-
+P	-
+#scsqms
+C	0	俯	shuishuangmen
+C	1	仅	shuishuangmen
+N	2
+S	-
+P	-
+#shuishuangmen
+C	0	俯	shuishuangmen
+C	1	仅	shuishuangmen
+N	2
+S	shui shuang men
+P	shui:4 shuang:10 men:13
+#scsqm
+N	0
+S	-
+P	-
+#qfqh
+C	0	丟	oua
+C	1	侏	oua
+C	2	伢	oua
+C	3	倀	oua
+C	4	侎	oua
+C	5	俆	oua
+C	6	亽	oua
+C	7	乗	oua
+N	8
+S	-
+P	-
+#oua
+C	0	丟	oua
+C	1	侏	oua
+C	2	伢	oua
+C	3	倀	oua
+C	4	侎	oua
+C	5	俆	oua
+C	6	亽	oua
+C	7	乗	oua
+N	8
+S	ou a
+P	ou:2 a:3
+#qfq
+N	0
+S	-
+P	-
+#qznjzq
+C	0	丐	angrizhuang
+C	1	侇	angrizhuang
+C	2	伽	angrizhuang
+C	3	举	angrizhuang
+C	4	丌	angrizhuang
+C	5	久	angrizhuang
+C	6	乌	angrizhuang
+C	7	伩	angrizhuang
+N	8
+S	-
+P	-
+#angrizhuang
+C	0	丐	angrizhuang
+C	1	侇	angrizhuang
+C	2	伽	angrizhuang
+C	3	举	angrizhuang
+C	4	丌	angrizhuang
+C	5	久	angrizhuang
+C	6	乌	angrizhuang
+C	7	伩	angrizhuang
+N	8
+S	ang ri zhuang
+P	ang:3 ri:5 zhuang:11
+#qznjz
+N	0
+S	-
+P	-
+#xqqzhb
+C	0	倕	xiananghao
+C	1	仗	xiananghao
+C	2	佼	xiananghao
+C	3	倄	xiananghao
+C	4	侶	xiananghao
+C	5	仮	xiananghao
+C	6	俙	xiananghao
+C	7	倇	xiananghao
+N	8
+S	-
+P	-
+#xiananghao
+C	0	倕	xiananghao
+C	1	仗	xiananghao
+C	2	佼	xiananghao
+C	3	倄	xiananghao
+C	4	侶	xiananghao
+C	5	仮	xiananghao
+C	6	俙	xiananghao
+C	7	倇	xiananghao
+N	8
+S	xian ang hao
+P	xian:4 ang:7 hao:10
+#xqqzh
+N	0
+S	-
+P	-
+#qfgt
+C	0	乁	ougong
+C	1	伬	ougong
+C	2	侦	ougong
+C	3	亥	ougong
+C	4	佻	ougong
+C	5	伐	ougong
+N	6
+S	-
+P	-
+#ougong
+C	0	乁	ougong
+C	1	伬	ougong
+C	2	侦	ougong
+C	3	亥	ougong
+C	4	佻	ougong
+C	5	伐	ougong
+N	6
+S	ou gong
+P	ou:2 gong:6
+#qfg
+N	0
+S	-
+P	-
+#msjb
+C	0	仦	menjiong
+C	1	侷	menjiong
+C	2	伈	menjiong
+C	3	倸	menjiong
+C	4	下	menjiong
+C	5	伕	menjiong
+C	6	亜	menjiong
+N	7
+S	-
+P	-
+#menjiong
+C	0	仦	menjiong
+C	1	侷	menjiong
+C	2	伈	menjiong
+C	3	倸	menjiong
+C	4	下	menjiong
+C	5	伕	menjiong
+C	6	亜	menjiong
+N	7
+S	men jiong
+P	men:3 jiong:8
+#msj
+N	0
+S	-
+P	-
+#qyqlnx
+C	0	仃	qingainv
+C	1	並	qingainv
+C	2	侾	qingainv
+C	3	乺	qingainv
+C	4	丱	qingainv
+C	5	伩	qingainv
+C	6	俺	qingainv
+N	7
+S	-
+P	-
+#qingainv
+C	0	仃	qingainv
+C	1	並	qingainv
+C	2	侾	qingainv
+C	3	乺	qingainv
+C	4	丱	qingainv
+C	5	伩	qingainv
+C	6	俺	qingainv
+N	7
+S	qing ai nv
+P	qing:4 ai:6 nv:8
+#qyqln
+N	0
+S	-
+P	-
+#nssq
+C	0	侟	renshuang
+C	1	仳	renshuang
+C	2	倗	renshuang
+C	3	乳	renshuang
+C	4	侻	renshuang
+N	5
+S	-
+P	-
+#renshuang
+C	0	侟	renshuang
+C	1	仳	renshuang
+C	2	倗	renshuang
+C	3	乳	renshuang
+C	4	侻	renshuang
+N	5
+S	ren shuang
+P	ren:3 shuang:9
+#nss
+N	0
+S	-
+P	-
+#qfms
+C	0	亼	oumen
+C	1	令	oumen
+C	2	丽	oumen
+C	3	侩	oumen
+C	4	亾	oumen
+N	5
+S	-
+P	-
+#oumen
+C	0	亼	oumen
+C	1	令	oumen
+C	2	丽	oumen
+C	3	侩	oumen
+C	4	亾	oumen
+N	5
+S	ou men
+P	ou:2 men:5
+#qfm
+N	0
+S	-
+P	-
+#jty
+N	0
+S	-
+P	-
+#olkods
+N	0
+S	-
+P	-
+#dh
+N	0
+S	-
+P	-
+#jrl
+N	0
+S	-
+P	-
+#lv
+N	0
+S	-
+P	-
+#ne
+N	0
+S	-
+P	-
+#hxky
+N	0
+S	-
+P	-
+#xw
+N	0
+S	-
+P	-
+#faxhtj
+N	0
+S	-
+P	-
+#hdpzd
+N	0
+S	-
+P	-
