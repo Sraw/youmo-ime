@@ -2,8 +2,9 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! The learning record (`learn.log`) and what it says (`engine/learn` of ime-core): its records and their
-//! bytes, the state they build, the imported words.
+//! bytes, the state they build, the imported words; the user's controls and the backups.
 
+pub mod backup;
 pub mod clock;
 pub mod commit_rows;
 pub mod control;
