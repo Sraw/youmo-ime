@@ -6,15 +6,21 @@
 //! hands in the data and the user's files at start and the clocks as values.
 
 pub mod assets;
+pub mod background;
 pub mod dump;
+pub mod dump_more;
 pub mod engines;
 pub mod factory;
 pub mod keyboard;
 pub mod keyboard_pair;
+pub mod latin_sync;
 pub mod learner;
 pub mod learning_ops;
 pub mod lexicon;
+pub mod queries;
 pub mod settings;
+pub mod upkeep;
+pub mod word_import;
 
 pub use engines::{EngineHost, Engines};
 
@@ -60,6 +66,9 @@ pub mod im {
     ];
     /// `FieldContext.LATIN_IMS`: typing 中英混输's Latin words.
     pub const LATIN_IMS: [&str; 2] = [PINYIN, SHUANGPIN];
+
+    /// Those typing on a T9 segmenter: the sentence models' nine keys' gate.
+    pub const NINE_KEYS: [&str; 6] = [PINYIN_KEYS, PINYIN_KEYS18, PINYIN_KEYS_OWN, T9, ZHUYIN_NINE, ZHUYIN];
 
     pub fn is_table(name: &str) -> bool {
         TABLES.contains(&name)

@@ -38,50 +38,51 @@ pub trait WordListText: Send + Sync {
 }
 
 /// Hands the learning's state to a reader (`state`).
-pub type StateFn = dyn Fn(&mut dyn FnMut(&LearnState)) + Send + Sync;
+pub type StateFn<'a> = dyn Fn(&mut dyn FnMut(&LearnState)) + 'a;
 /// The learning rewritten whole as a transform makes it from the log's bytes (`rewrite`): false, nothing written.
-pub type RewriteFn = dyn Fn(&mut dyn FnMut(&[u8], &mut Vec<u8>) -> bool) -> io::Result<bool> + Send + Sync;
+pub type RewriteFn<'a> = dyn Fn(&mut dyn FnMut(&[u8], &mut Vec<u8>) -> bool) -> io::Result<bool> + 'a;
 /// The added and the blocked words.
-pub type ListsFn = dyn Fn() -> (Vec<ListedWord>, Vec<ListedWord>) + Send + Sync;
-pub type PutListsFn = dyn Fn(&[ListedWord], &[ListedWord]) + Send + Sync;
+pub type ListsFn<'a> = dyn Fn() -> (Vec<ListedWord>, Vec<ListedWord>) + 'a;
+pub type PutListsFn<'a> = dyn Fn(&[ListedWord], &[ListedWord]) + 'a;
 /// The log as on disk, read off the keyboard thread; None if there is none.
 pub type LogBytesFn = dyn Fn() -> io::Result<Option<Vec<u8>>> + Send + Sync;
 /// Address data or texts put in, merged (true) or as the only ones (false).
-pub type PutFn<T> = dyn Fn(&T, bool) + Send + Sync;
+pub type PutFn<'a, T> = dyn Fn(&T, bool) + 'a;
 
-/// Restores and makes learning backups (`BackupControl`).
-pub struct BackupControl {
+/// Restores and makes learning backups (`BackupControl`); its callbacks run on the owner's thread, only the log's
+/// read goes to the background.
+pub struct BackupControl<'a> {
     pub backups: Backups,
     clock: Arc<dyn LearnClock>,
     version: Text,
-    state: Box<StateFn>,
-    lists: Box<ListsFn>,
-    rewrite: Box<RewriteFn>,
-    add_lists: Box<PutListsFn>,
-    remove_lists: Box<PutListsFn>,
-    import_lines: Box<dyn Fn(Vec<Text>) -> io::Result<()> + Send + Sync>,
+    state: Box<StateFn<'a>>,
+    lists: Box<ListsFn<'a>>,
+    rewrite: Box<RewriteFn<'a>>,
+    add_lists: Box<PutListsFn<'a>>,
+    remove_lists: Box<PutListsFn<'a>>,
+    import_lines: Box<dyn Fn(Vec<Text>) -> io::Result<()> + 'a>,
     words: Box<dyn WordListText>,
     log_bytes: Option<Arc<LogBytesFn>>,
-    addresses: Box<dyn Fn() -> Option<AddressData> + Send + Sync>,
+    addresses: Box<dyn Fn() -> Option<AddressData> + 'a>,
     /// Merge (true) or replace (false, 退回恢复前) the app's address book.
-    put_addresses: Box<PutFn<AddressData>>,
+    put_addresses: Box<PutFn<'a, AddressData>>,
     /// The added words voice always puts in, in their order.
-    voice_always: Box<dyn Fn() -> Vec<Text> + Send + Sync>,
+    voice_always: Box<dyn Fn() -> Vec<Text> + 'a>,
     /// Marked on top (true) or as the only ones (false, 退回恢复前).
-    put_voice_always: Box<PutFn<[Text]>>,
+    put_voice_always: Box<PutFn<'a, [Text]>>,
 }
 
-impl BackupControl {
+impl<'a> BackupControl<'a> {
     pub fn new(
         backups: Backups,
         clock: Arc<dyn LearnClock>,
         version: Text,
-        state: impl Fn(&mut dyn FnMut(&LearnState)) + Send + Sync + 'static,
-        lists: impl Fn() -> (Vec<ListedWord>, Vec<ListedWord>) + Send + Sync + 'static,
-        rewrite: impl Fn(&mut dyn FnMut(&[u8], &mut Vec<u8>) -> bool) -> io::Result<bool> + Send + Sync + 'static,
-        add_lists: impl Fn(&[ListedWord], &[ListedWord]) + Send + Sync + 'static,
-        remove_lists: impl Fn(&[ListedWord], &[ListedWord]) + Send + Sync + 'static,
-        import_lines: impl Fn(Vec<Text>) -> io::Result<()> + Send + Sync + 'static,
+        state: impl Fn(&mut dyn FnMut(&LearnState)) + 'a,
+        lists: impl Fn() -> (Vec<ListedWord>, Vec<ListedWord>) + 'a,
+        rewrite: impl Fn(&mut dyn FnMut(&[u8], &mut Vec<u8>) -> bool) -> io::Result<bool> + 'a,
+        add_lists: impl Fn(&[ListedWord], &[ListedWord]) + 'a,
+        remove_lists: impl Fn(&[ListedWord], &[ListedWord]) + 'a,
+        import_lines: impl Fn(Vec<Text>) -> io::Result<()> + 'a,
         words: impl WordListText + 'static,
     ) -> Self {
         BackupControl {
@@ -111,19 +112,15 @@ impl BackupControl {
 
     pub fn addresses(
         mut self,
-        get: impl Fn() -> Option<AddressData> + Send + Sync + 'static,
-        put: impl Fn(&AddressData, bool) + Send + Sync + 'static,
+        get: impl Fn() -> Option<AddressData> + 'a,
+        put: impl Fn(&AddressData, bool) + 'a,
     ) -> Self {
         self.addresses = Box::new(get);
         self.put_addresses = Box::new(put);
         self
     }
 
-    pub fn voice_always(
-        mut self,
-        get: impl Fn() -> Vec<Text> + Send + Sync + 'static,
-        put: impl Fn(&[Text], bool) + Send + Sync + 'static,
-    ) -> Self {
+    pub fn voice_always(mut self, get: impl Fn() -> Vec<Text> + 'a, put: impl Fn(&[Text], bool) + 'a) -> Self {
         self.voice_always = Box::new(get);
         self.put_voice_always = Box::new(put);
         self
@@ -398,7 +395,7 @@ impl BackupControl {
     }
 }
 
-impl LearningBackups for BackupControl {
+impl LearningBackups for BackupControl<'_> {
     /// Before a clear's rewrite: finishes pending automatic backups, then deletes this install's made at or after
     /// [from_minute] and the pre-restore copy.
     fn invalidate(&self, from_minute: i32) {

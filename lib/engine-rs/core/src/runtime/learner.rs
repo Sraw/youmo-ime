@@ -4,21 +4,33 @@
 //! The learning record and the habits switch (`LearningFacade.kt`): sole holder of `learn.log`, opened at first use
 //! since opening writes; the user's acts on it ([LearningControl]) and what its changes tell the user's words.
 
+use super::im;
 use crate::english::EnglishUser;
+use crate::learn::DayCounts;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::LearningControl;
-use crate::learn::control::learning_control::SharedLog;
+use crate::learn::control::learning_control::{self, CLEARED, Files, SharedLog};
 use crate::learn::log::{self, LearnLog, LogOptions};
+use crate::learn::record::{LearnRecord, Mine};
 use crate::learn::{Changes, Habits, LogHabits, Off};
-use crate::platform::UserFiles;
+use crate::platform::{LogFile, UserFiles};
+use crate::store::{Executor, is_aside};
 use crate::text::Text;
-use crate::user::UserModel;
+use crate::user::{Entry, UserModel};
+use std::collections::HashSet;
 use std::io;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 /// Where errors go: told, never thrown.
 pub type OnError = Arc<dyn Fn(io::Error) + Send + Sync>;
+
+/// `Engines.TABLE_LOGS_READ`: marks the old table logs read into the record; the clears and backups go by it.
+pub const TABLE_LOGS_READ: &str = "learn.table-logs-read";
+
+/// Told the record as it first opens, before anything is learned in it (`backups.claim`).
+pub type OnOpen = Box<dyn FnMut(&mut LearnLog)>;
 
 /// `LearningFacade`: the record, its habits and controls; on the engine's thread.
 pub struct Learner {
@@ -32,7 +44,15 @@ pub struct Learner {
     pub use_habits: bool,
     /// Texts a record forgot, for the lexicon to take off the added words (`changed`'s `unAdd`).
     forgotten: Arc<Mutex<Vec<Text>>>,
+    // a commit since last asked: an automatic backup may be due (`changed`'s `afterCommit`)
+    committed: Arc<AtomicBool>,
     english: Option<Rc<EnglishUser>>,
+    /// Where compactions run (`compactions`); in place without.
+    pub background: Option<Arc<dyn Executor>>,
+    /// libime's own learning files, an older build's: deleted with what the clears clear (`legacyFiles`).
+    pub legacy_files: Files,
+    /// Told the record as it opens.
+    pub on_open: Option<OnOpen>,
 }
 
 pub(super) fn locked<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -50,8 +70,24 @@ impl Learner {
             control: None,
             use_habits: true,
             forgotten: Arc::default(),
+            committed: Arc::default(),
             english: None,
+            background: None,
+            legacy_files: Vec::new(),
+            on_open: None,
         }
+    }
+
+    pub fn files(&self) -> Option<&Arc<dyn UserFiles>> {
+        self.files.as_ref()
+    }
+
+    pub fn clock(&self) -> &Arc<dyn LearnClock> {
+        &self.clock
+    }
+
+    pub fn on_error(&self) -> &OnError {
+        &self.on_error
     }
 
     /// `EnglishLexicon.user`: English's words in the record, made at first need.
@@ -70,24 +106,59 @@ impl Learner {
             return l.clone();
         }
         let file = self.files.as_ref().map(|d| d.file(log::FILE));
-        let options = LogOptions { on_error: self.on_error.clone(), ..LogOptions::default() };
+        let options = LogOptions {
+            on_error: self.on_error.clone(),
+            background: self.background.clone(),
+            ..LogOptions::default()
+        };
         let shared = Arc::new(Mutex::new(LearnLog::new(file, self.clock.clone(), options)));
-        let for_control = shared.clone();
-        let on_error = self.on_error.clone();
-        let control =
-            LearningControl::new(move || for_control.clone(), self.clock.clone()).on_error(move |e| on_error(e));
+        let control = self.control_of(shared.clone());
         {
             let mut l = locked(&shared);
             if control.resume_drop() {
                 control.finish_drop();
             }
             l.open();
+            l.listener = Some(self.recorder(None));
             control.attach(&mut l);
+            if let Some(f) = self.on_open.as_mut() {
+                f(&mut l);
+            }
         }
         self.habits = Some(Arc::new(LogHabits::new(shared.clone(), self.on_error.clone())));
         self.control = Some(control);
         self.log = Some(shared.clone());
         shared
+    }
+
+    // `control`: the user's acts, the older builds' files and the record's set-aside copies cleared with it
+    fn control_of(&self, shared: SharedLog) -> LearningControl {
+        let on_error = self.on_error.clone();
+        let mut control =
+            LearningControl::new(move || shared.clone(), self.clock.clone()).on_error(move |e| on_error(e));
+        let legacy = self.legacy_files.clone();
+        match self.files.clone() {
+            Some(dir) => {
+                let aside = dir.clone();
+                control = control.legacy(move |all| retired(&*dir, all, &legacy)).copies(move || kept_aside(&*aside));
+            }
+            None => control = control.legacy(move |_| legacy.clone()),
+        }
+        control
+    }
+
+    // what every change tells beside the model's own listener: forgotten texts, commits
+    fn recorder(&self, mut inner: Option<log::Listener>) -> log::Listener {
+        let (queue, committed) = (self.forgotten.clone(), self.committed.clone());
+        Box::new(move |c: &Changes| {
+            if let Some(f) = inner.as_mut() {
+                f(c);
+            }
+            locked(&queue).extend(c.forgotten.iter().cloned());
+            if !c.commits.is_empty() {
+                committed.store(true, Ordering::SeqCst);
+            }
+        })
     }
 
     /// `openHabits`: the record's, opened first.
@@ -127,19 +198,18 @@ impl Learner {
     pub fn chain_listener(&mut self) {
         let log = self.log();
         let mut l = locked(&log);
-        let mut inner = l.listener.take();
-        let queue = self.forgotten.clone();
-        l.listener = Some(Box::new(move |c: &Changes| {
-            if let Some(f) = inner.as_mut() {
-                f(c);
-            }
-            locked(&queue).extend(c.forgotten.iter().cloned());
-        }));
+        let inner = l.listener.take();
+        l.listener = Some(self.recorder(inner));
     }
 
     /// The texts forgotten since last asked.
     pub fn take_forgotten(&self) -> Vec<Text> {
         std::mem::take(&mut *locked(&self.forgotten))
+    }
+
+    /// Whether anything was committed since last asked.
+    pub fn take_committed(&self) -> bool {
+        self.committed.swap(false, Ordering::SeqCst)
     }
 
     /// `unpinEverywhere`: blocked texts unpinned under every code, the block wins.
@@ -164,6 +234,58 @@ impl Learner {
     pub fn is_open(&self) -> bool {
         self.log.is_some()
     }
+
+    /// `own`: makes words the user's own where not yet, an export's count as today's uses where none: how many were
+    /// new.
+    pub fn own(&mut self, words: &[(Entry, f32)]) -> usize {
+        let log = self.log();
+        let mut l = locked(&log);
+        let state = l.state();
+        let mut rows = Vec::new();
+        let mut owned = 0;
+        let mut seen: HashSet<&Text> = HashSet::new();
+        for (e, count) in words {
+            if !seen.insert(&e.text) || state.mine.contains_key(&e.text) {
+                continue;
+            }
+            let reading = e.spelled();
+            let value = Mine {
+                reading: reading.clone(),
+                how: Mine::TAKEN_IN,
+                since: state.day,
+                since_seq: state.next_seq + owned as i64,
+                last_used_day: state.day,
+                last_used_local_day: state.local_day,
+                last_by: 0,
+            };
+            owned += 1;
+            rows.push(LearnRecord::MineRow { text: e.text.clone(), value });
+            let used = state.word_uses.get(&e.text).and_then(|r| r.get(&reading)).is_some();
+            if *count > 0.0 && !used {
+                let uses = DayCounts::of(&[(state.day, crate::user::dictionary_compiler::java_round(*count).max(1))]);
+                rows.push(LearnRecord::WordUseRow { text: e.text.clone(), reading, uses });
+            }
+        }
+        l.absorb(&rows);
+        owned
+    }
+
+    /// `resetTableOrder`: 恢复码表顺序 forgets table [name]'s learned order, keeping pins and blocks.
+    pub fn reset_table_order(&mut self, name: &str) {
+        if im::is_table(name) {
+            self.habits().reset_table_order(&crate::text::u16s(name));
+        }
+    }
+
+    /// `close`: reopened at its next use.
+    pub fn close(&mut self) {
+        if let Some(l) = self.log.take() {
+            locked(&l).close();
+        }
+        self.habits = None;
+        self.control = None;
+        self.english = None;
+    }
 }
 
 /// `predictionOff`: whether the user turned predictions off after [prev], as the record says now.
@@ -171,4 +293,28 @@ pub fn prediction_off(log: SharedLog) -> crate::user::model::PredictionsOff {
     Box::new(move |prev: &[u16], next: &[u16]| {
         locked(&log).state().no_predict.contains(&(prev.to_vec(), next.to_vec()))
     })
+}
+
+// `retired`: a table's 0.4 log only with a clear of everything or once read into the record
+fn retired(dir: &dyn UserFiles, all: bool, legacy: &Files) -> Files {
+    let tables: Vec<Arc<dyn LogFile>> = if all || dir.file(TABLE_LOGS_READ).taken() {
+        im::TABLES.iter().map(|t| dir.file(&format!("{}.user", t.trim_start_matches("engine-")))).collect()
+    } else {
+        Vec::new()
+    };
+    let mut files = learning_control::retired(dir, &tables);
+    files.extend(legacy.iter().cloned());
+    files
+}
+
+// `keptAside`: the record's whole set-aside copies, by the name a clear renames from
+fn kept_aside(dir: &dyn UserFiles) -> Files {
+    let mut names: Vec<String> = Vec::new();
+    for f in dir.files() {
+        let name = f.strip_suffix(CLEARED).unwrap_or(&f).to_string();
+        if !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    names.into_iter().filter(|n| is_aside(log::FILE, n)).map(|n| dir.file(&n)).collect()
 }

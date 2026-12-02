@@ -227,7 +227,9 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
 }
 
 fn with_latin<'d>(assets: &Rc<EngineAssets<'d>>) -> Vec<&'d dyn LatinSource> {
-    vec![assets.latin_words() as &dyn LatinSource]
+    let mut latin = vec![assets.latin_words() as &dyn LatinSource];
+    latin.extend(assets.user_latin().map(|u| u as &dyn LatinSource));
+    latin
 }
 
 /// What a pinyin-family session differs in (`pinyinSession`'s arguments).
@@ -286,6 +288,7 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     let index = assets.index;
     p.coarse = CoarseWords::of(&words, |w| index.find(&u16s(w)));
     p.learn_to = LearnTo { habits: learner.habits_now(), kind: spec.kind, ..LearnTo::default() };
+    p.reranker = assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
     drop(lexicon);
     drop(learner);
     Typing::new(im, PinyinSession::new(p, None), home)
