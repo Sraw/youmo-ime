@@ -1,0 +1,317 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! A learning backup's file (`LearnBackup`): `learn.log` records under their own header (`FXLB` 1): [HEAD], the
+//! learning snapshot, the [ADDED] and [BLOCKED] word lists, [VOICE_ALWAYS], the address bar's data, and last exactly
+//! one [END] holding the file's length, so a truncated or spliced file does not read. Evolves like the log.
+
+use super::backup_merge::ORIGIN;
+use super::sha256::Sha256;
+use crate::learn::log::{replay as replay_log, write_snapshot};
+use crate::learn::record::LearnRecord;
+use crate::learn::records::{self, Reader};
+use crate::learn::state::LearnState;
+use crate::store::{DataIn, DataOut, EMPTIED, IoResult, RecordFormat};
+use crate::text::Text;
+use std::collections::HashMap;
+use std::io;
+
+pub static FORMAT: RecordFormat = RecordFormat::new(b"FXLB", 1);
+
+// record types 70–79
+pub const HEAD: i8 = 70;
+pub const ADDED: i8 = 71;
+pub const BLOCKED: i8 = 72;
+pub const ADDRESS_COUNTS: i8 = 75;
+pub const ADDRESSES: i8 = 76;
+/// An added word voice always puts in: its text. An older build drops it as a later build's type.
+pub const VOICE_ALWAYS: i8 = 77;
+/// The last record: the file's length in bytes (an Int), this record included.
+pub const END: i8 = 74;
+pub const END_SIZE: usize = 4 + 1 + 4 + 4;
+const LAST: i8 = 79;
+
+pub const EXTENSION: &str = ".fxlb";
+
+/// A whole phrase used fewer times is left out of a backup.
+pub const MIN_PHRASE_USES: i32 = 2;
+
+/// A backup's first record: where and when it came from (`BackupHead`). [install_id] 0 if unknown (a bare
+/// `learn.log`, an older build's files); [day] the typing day reached, what another install's days are shifted by.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BackupHead {
+    pub time: i64,
+    pub day: i32,
+    pub install_id: i64,
+    pub kind: i32,
+    pub version: Text,
+}
+
+impl BackupHead {
+    pub const AUTO: i32 = 0;
+    /// Saved by the user, or into the settings zip.
+    pub const SAVED: i32 = 1;
+    pub const BEFORE_RESTORE: i32 = 2;
+}
+
+/// A word of a list (`ListedWord`); [code]: syllables joined by `'`, as `words.added` has it.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct ListedWord {
+    pub text: Text,
+    pub code: Text,
+}
+
+impl ListedWord {
+    pub fn new(text: Text, code: Text) -> Self {
+        ListedWord { text, code }
+    }
+
+    /// `line`: `text code`, `!` first if [blocked].
+    pub fn line(&self, blocked: bool) -> Text {
+        let mut out = if blocked { vec![b'!' as u16] } else { Vec::new() };
+        out.extend_from_slice(&self.text);
+        out.push(b' ' as u16);
+        out.extend_from_slice(&self.code);
+        out
+    }
+}
+
+/// The address bar's learned data, carried opaquely (`AddressData`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AddressData {
+    pub counts: Text,
+    pub addresses: Text,
+}
+
+/// What a backup holds (`Backup`): [origin] the install its days belong to (the head's, else derived from the
+/// bytes); [addresses] None in older backups; [voice_always] the added words voice always puts in.
+pub struct Backup {
+    pub head: Option<BackupHead>,
+    pub state: LearnState,
+    pub added: Vec<ListedWord>,
+    pub blocked: Vec<ListedWord>,
+    pub origin: i64,
+    pub addresses: Option<AddressData>,
+    pub voice_always: Vec<Text>,
+}
+
+impl Backup {
+    /// With [origin] the head's install, as Kotlin's default.
+    pub fn new(head: Option<BackupHead>, state: LearnState, added: Vec<ListedWord>, blocked: Vec<ListedWord>) -> Self {
+        let origin = head.as_ref().map_or(0, |h| h.install_id);
+        Backup { head, state, added, blocked, origin, addresses: None, voice_always: Vec::new() }
+    }
+}
+
+fn record(kind: i8, write: impl FnOnce(&mut DataOut)) -> io::Result<Vec<u8>> {
+    let mut out = DataOut::new();
+    write(&mut out);
+    if out.too_long {
+        return Err(io::Error::other("encoded string too long"));
+    }
+    Ok(FORMAT.record(kind, &out.bytes))
+}
+
+/// [state], lists and [addresses] as a backup headed by [head]; the pre-restore copy ([BackupHead::BEFORE_RESTORE])
+/// takes every row, others only [backed_up] ones (`LearnBackup.bytes`). An error for a text past what `writeUTF`
+/// takes, as Java throws; addresses that long are left out instead.
+pub fn bytes(
+    head: &BackupHead,
+    state: &LearnState,
+    added: &[ListedWord],
+    blocked: &[ListedWord],
+    addresses: Option<&AddressData>,
+    voice_always: &[Text],
+) -> io::Result<Vec<u8>> {
+    let mut out = FORMAT.header();
+    out.extend(record(HEAD, |o| {
+        o.long(head.time);
+        o.int(head.day);
+        o.long(head.install_id);
+        o.byte(head.kind);
+        o.utf(&head.version);
+    })?);
+    // a later build's row of this file's range is dropped (ORIGIN aside): END must be the only 74, and last
+    let every = |_: &LearnRecord| true;
+    let keeps: &dyn Fn(&LearnRecord) -> bool =
+        if head.kind == BackupHead::BEFORE_RESTORE { &every } else { &backed_up };
+    write_snapshot(
+        state,
+        state.cut,
+        &mut |r: Vec<u8>| {
+            let kind = r[4] as i8;
+            if !(HEAD..=LAST).contains(&kind) || kind == ORIGIN {
+                out.extend_from_slice(&r);
+            }
+        },
+        &HashMap::new(),
+        keeps,
+    );
+    for w in added {
+        out.extend(word(ADDED, w)?);
+    }
+    for w in blocked {
+        out.extend(word(BLOCKED, w)?);
+    }
+    for t in voice_always {
+        out.extend(record(VOICE_ALWAYS, |o| o.utf(t))?);
+    }
+    if let Some(a) = addresses {
+        // past writeUTF's 64 KB they are left out, not the whole backup
+        if let (Ok(counts), Ok(list)) =
+            (record(ADDRESS_COUNTS, |o| o.utf(&a.counts)), record(ADDRESSES, |o| o.utf(&a.addresses)))
+        {
+            out.extend(counts);
+            out.extend(list);
+        }
+    }
+    let size = (out.len() + END_SIZE) as i32;
+    out.extend(FORMAT.record(END, &size.to_be_bytes()));
+    Ok(out)
+}
+
+/// A whole phrase used once is left out (most never recur, and the file is handed around); the phone still counts
+/// it (`backedUp`).
+pub fn backed_up(r: &LearnRecord) -> bool {
+    !matches!(r, LearnRecord::PhraseRow { count, .. } if *count < MIN_PHRASE_USES)
+}
+
+fn word(kind: i8, w: &ListedWord) -> io::Result<Vec<u8>> {
+    record(kind, |o| {
+        o.utf(&w.text);
+        o.utf(&w.code);
+    })
+}
+
+/// A backup's or a bare `learn.log`'s header (`isBackup`).
+pub fn is_backup(bytes: &[u8]) -> bool {
+    FORMAT.has_header(bytes) || records::FORMAT.has_header(bytes)
+}
+
+fn read_head(i: &mut DataIn) -> IoResult<BackupHead> {
+    Ok(BackupHead {
+        time: i.long()?,
+        day: i.int()?,
+        install_id: i.long()?,
+        kind: i.unsigned_byte()?,
+        version: i.utf()?,
+    })
+}
+
+/// The backup [bytes] hold, or a bare `learn.log` (no head, no lists) (`read`). The last record read is noted
+/// before parsing and the length starts at -1, as reading skips unparsable records: an unreadable END is none. An
+/// error if they are neither, or a backup is not whole or does not end in [END].
+pub fn read(bytes: &[u8]) -> io::Result<Backup> {
+    if records::FORMAT.has_header(bytes) {
+        let mut b = Backup::new(None, replay_log(bytes), Vec::new(), Vec::new());
+        b.origin = origin(&[bytes]);
+        return Ok(b);
+    }
+    if !FORMAT.has_header(bytes) {
+        return Err(io::Error::other("not a learning backup"));
+    }
+    let mut head = None;
+    let (mut added, mut blocked, mut always) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut counts, mut addresses) = (None, None);
+    let mut state = LearnState::new();
+    let mut reader = Reader::new();
+    // a backup is written whole: one ending early was cut, never merged in part
+    let mut last_kind = 0i8;
+    let mut ended = -1;
+    let whole = FORMAT.read(bytes, &mut |_| {}, None, &mut |kind, fields| {
+        last_kind = kind;
+        let mut i = DataIn::new(fields);
+        match kind {
+            HEAD => head = Some(read_head(&mut i)?),
+            ADDED | BLOCKED => {
+                let w = ListedWord::new(i.utf()?, i.utf()?);
+                if kind == ADDED { &mut added } else { &mut blocked }.push(w);
+            }
+            VOICE_ALWAYS => always.push(i.utf()?),
+            ADDRESS_COUNTS => counts = Some(i.utf()?),
+            ADDRESSES => addresses = Some(i.utf()?),
+            END => ended = i.int()?,
+            // this file's range: a later build's type, except ORIGIN, kept as the log keeps unknown types
+            HEAD..=LAST if kind != ORIGIN => {}
+            _ => {
+                if let Some(r) = reader.decode(kind, fields) {
+                    state.apply(&r);
+                }
+            }
+        }
+        Ok(())
+    });
+    let ends = last_kind == END && ended as i64 == bytes.len() as i64;
+    if whole != bytes.len() || head.is_none() || !ends {
+        return Err(io::Error::other(format!(
+            "a learning backup not whole: {} bytes, whole to {whole}, end {ended}, head {}",
+            bytes.len(),
+            head.is_some()
+        )));
+    }
+    let book = (counts.is_some() || addresses.is_some())
+        .then(|| AddressData { counts: counts.unwrap_or_default(), addresses: addresses.unwrap_or_default() });
+    let mut b = Backup::new(head, state, added, blocked);
+    b.addresses = book;
+    b.voice_always = always;
+    Ok(b)
+}
+
+/// Reads only the first record from [prefix], which gives a file's first bytes or fails as `readFully` does past
+/// its end (`head`); None without a head.
+pub fn head(prefix: &dyn Fn(usize) -> io::Result<Vec<u8>>) -> io::Result<Option<BackupHead>> {
+    let start = prefix(RecordFormat::HEADER_SIZE + 4)?;
+    if !FORMAT.has_header(&start) {
+        return Ok(None);
+    }
+    let length = i32::from_be_bytes(start[RecordFormat::HEADER_SIZE..].try_into().unwrap());
+    if !(1..=RecordFormat::MAX_RECORD as i32).contains(&length) {
+        return Ok(None);
+    }
+    let all = prefix(RecordFormat::HEADER_SIZE + 4 + length as usize + 4)?;
+    let mut found = None;
+    FORMAT.read(&all, &mut |_| {}, None, &mut |kind, fields| {
+        if kind == HEAD {
+            found = Some(read_head(&mut DataIn::new(fields))?);
+        }
+        Ok(())
+    });
+    Ok(found)
+}
+
+/// [head] of bytes in memory.
+pub fn head_of(bytes: &[u8]) -> io::Result<Option<BackupHead>> {
+    head(&|n| bytes.get(..n).map(<[u8]>::to_vec).ok_or_else(|| io::ErrorKind::UnexpectedEof.into()))
+}
+
+/// [state] written as a whole log, [kinds] named as [replay] read them (`writeLog`).
+pub fn write_log(out: &mut Vec<u8>, state: &LearnState, kinds: &HashMap<i32, Text>) {
+    out.extend_from_slice(&records::FORMAT.header());
+    write_snapshot(state, state.cut, &mut |b| out.extend_from_slice(&b), kinds, &|_| true);
+}
+
+/// As the log's replay, plus the kinds its snapshot named, for [write_log] to keep (`replay`).
+pub fn replay(bytes: &[u8]) -> (LearnState, HashMap<i32, Text>) {
+    let mut state = LearnState::new();
+    let mut reader = Reader::new();
+    records::FORMAT.read(bytes, &mut |_| {}, None, &mut |kind, fields| {
+        if kind != EMPTIED
+            && let Some(r) = reader.decode(kind, fields)
+        {
+            state.apply(&r);
+        }
+        Ok(())
+    });
+    let kinds = reader.kinds().clone();
+    (state, kinds)
+}
+
+/// An install id derived from [parts] for a headless file: stable, never 0 nor negative (`origin`).
+pub fn origin(parts: &[&[u8]]) -> i64 {
+    let mut digest = Sha256::new();
+    for p in parts {
+        digest.update(p);
+    }
+    let first = i64::from_be_bytes(digest.digest()[..8].try_into().unwrap()) & i64::MAX;
+    if first != 0 { first } else { 1 }
+}

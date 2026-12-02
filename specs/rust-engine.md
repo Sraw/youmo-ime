@@ -139,7 +139,11 @@ into the Kotlin user words on every lookup, and go once the user words move.
    user's words (their readings and counts, blocked, imported only, merged, coarse), blocks met before and after
    the search is forgotten; each sentence's text, score bits and words with their readings, and where the decode
    started anew. `ink.tsv` holds `InkFeatures` to it: rasters, images and paths of made-up ink, thinning, planes,
-   resampling, and `Math.atan2` and `Math.hypot` on edge and random values.
+   resampling, and `Math.atan2` and `Math.hypot` on edge and random values. Learning's backups (`parity/learn-backup/`,
+   `LearnBackupParityTest`): long-press menus' rows, ops and reasons over every tier, then typing with automatic
+   backups, every `BackupOp`, restores of this and other installs' backups (an older build's, a later build's, a bare
+   log, an export, garbled and torn ones), 退回恢复前, clears, restore stashes taken or resumed, install ids and the
+   lexicon page's lists; after each act the log's length and CRC, the state, the lists and every file with its CRC.
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -201,7 +205,9 @@ per line.
   readings through `UserWords::reading`; `features`, `InkFeatures`' raster, planes and path, with fdlibm's `atan2` and
   `hypot` ported, as the JVM's `Math` computes them; whether bionic's agree is not yet measured), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
   fold; the habits sessions read and learn by: `LogHabits`, `HabitRanker`, `CommitRows`, `KeyedRows`, `LastWord`,
-  `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl` and `LogRewrites`), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
+  `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl`, `LogRewrites`, `LearningOp`, `LearningMenu`,
+  `LexiconView`, `BackupOps`; `backup`: `LearnBackup`, `BackupMerge`, `Backups`, `BackupControl`, `RestoreStash`, the
+  word lists they read coming in through traits, and SHA-256 by hand), `runtime` (`UserWord`), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
   `user` (`UserModel`, `HabitCounts`, `UserScorer`, `LearningUse`, `DictionaryFile` and `DictionaryCompiler`,
   `WordText`, `WordPack`, `HistoryLines`; fcitx's quoted values and the JVM's float text in `source_text`),
   `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
