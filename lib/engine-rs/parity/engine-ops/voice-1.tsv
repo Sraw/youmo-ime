@@ -1,0 +1,228 @@
+@settings
+@voicesaid	明天和许静开会	明天和许静开会	0
+@context	engine-pinyin	on	明天和许静	-	开会
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	120	1
+=		x	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
+c	新	行	徐	心	星	许	欣
+e	engine-pinyin	0	117	1
+=		xu	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	徐	许	须	序	续	旭
+e	engine-pinyin	0	106	1
+=		xu j	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐家	徐见	徐静	许家	徐佳	许婧	徐
+e	engine-pinyin	0	105	1
+=		xu ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐家	徐见	徐静	许家	徐佳	许婧	徐
+e	engine-pinyin	0	110	1
+=		xu jin	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	许静	徐敬	须静	许敬	许婧	徐
+e	engine-pinyin	0	103	1
+=		xu jing	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	许静	徐敬	须静	许敬	许婧	徐
+e	engine-pinyin	6	0	1
+=	徐静		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A	徐静	xu jing	许静	-	0	0	0
+?voiceconfirm	明天和^	开会
+A	徐静	xu jing	许静	-	0	0	0
+@context	engine-pinyin	on	明天	-	徐静开会
+Q	0
+e	engine-pinyin	0	104	1
+=		h	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
+c	涵	好	和	候	华	会	寒
+e	engine-pinyin	0	101	1
+=		he	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	和	河	喝	合	何	贺
+e	engine-pinyin	6	2	1
+=	喝		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A				-	1	0	0
+?voiceconfirm	明天^	徐静开会
+A				-	1	0	0
+@voicesaid	我和张薇说话	我和张薇说话	0
+@context	engine-pinyin	on	我和	x	说话
+Q	0
+e	engine-pinyin	0	122	1
+=		z	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
+c	在	张	中	子	再	章	种
+e	engine-pinyin	0	104	1
+=		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	张	中	章	种	长	重	涨
+e	engine-pinyin	0	97	1
+=		zha	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	张	章	长	涨
+e	engine-pinyin	0	110	1
+=		zhan	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	张	章	长	涨
+e	engine-pinyin	0	103	1
+=		zhang	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	张	章	长	涨
+e	engine-pinyin	0	119	1
+=		zhang w	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	张伟	张我	章伟	张为	章我	张薇	张
+e	engine-pinyin	0	101	1
+=		zhang we	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	张伟	章伟	张为	张薇	长伟	张	章
+e	engine-pinyin	0	105	1
+=		zhang wei	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	张伟	章伟	张为	张薇	长伟	张	章
+e	engine-pinyin	6	0	1
+=	张伟		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A	张伟	zhang wei	张薇	-	0	0	0
+?voiceconfirm	我和^	说话
+A	张伟	zhang wei	张薇	-	0	0	0
+@voicesaid	李明来了	李明来了	0
+@context	engine-pinyin	on	李明	-	来了
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	109	1
+=		m	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	们	明	门	名	鸣	铭
+e	engine-pinyin	0	105	1
+=		mi	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	明	名	鸣	铭
+e	engine-pinyin	0	110	1
+=		min	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	明	名	鸣	铭
+e	engine-pinyin	0	103	1
+=		ming	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	明	名	鸣	铭
+e	engine-pinyin	6	3	1
+=	铭		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A				-	1	0	0
+?voiceconfirm	李^	来了
+A				-	1	0	0
+@voicesaid	李明回来	李明回来	1
+@context	engine-pinyin	on	李明	-	回来
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	109	1
+=		m	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	们	明	门	名	鸣	铭
+e	engine-pinyin	0	105	1
+=		mi	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	明	名	鸣	铭
+e	engine-pinyin	0	110	1
+=		min	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	明	名	鸣	铭
+e	engine-pinyin	0	103	1
+=		ming	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	明	铭	名	鸣
+e	engine-pinyin	6	3	1
+=	鸣		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+Q	-
+?voiceconfirm	李^	回来
+Q	-
+@voicesaid	子涵和欣怡	子涵和欣怡	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	120	1
+=		x	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
+c	新	行	徐	心	星	许	欣
+e	engine-pinyin	0	105	1
+=		xi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	新	行	心	星	欣	兴	信
+e	engine-pinyin	0	110	1
+=		xin	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	新	心	欣	信	鑫	行	星
+e	engine-pinyin	0	121	1
+=		xing	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	行	星	心意	兴	姓	新意	欣怡
+e	engine-pinyin	0	105	1
+=		xin yi	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
+c	心意	新意	新一	心一	新已	欣怡	新
+e	engine-pinyin	6	2	1
+=	新一		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A	新一	xin yi	欣怡	-	0	0	0
+?voiceconfirm	子涵和^	-
+A	新一	xin yi	欣怡	-	0	0	0
+@voicesaid	子涵和欣怡	子涵和欣怡	0
+@context	engine-pinyin	on	子涵	-	和欣怡
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	122	1
+=		z	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
+c	在	张	中	子	再	章	种
+e	engine-pinyin	0	105	1
+=		zi	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	子	字	自	紫	梓
+e	engine-pinyin	0	104	1
+=		zi h	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	子涵	子好	子和	子候	子华	梓涵	紫涵
+e	engine-pinyin	0	97	1
+=		zi ha	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	子涵	子好	字涵	子寒	字好	梓涵	紫涵
+e	engine-pinyin	0	110	1
+=		zi han	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	子涵	字涵	子寒	梓涵	自涵	紫涵	子
+e	engine-pinyin	6	1	1
+=	字涵		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A	字涵	zi han	子涵	-	0	0	0
+?voiceconfirm	^	和欣怡
+A	字涵	zi han	子涵	-	0	0	0
+@context	engine-pinyin	on	字涵和欣怡	-	-
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	104	1
+=		h	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
+c	涵	好	和	候	华	会	寒
+e	engine-pinyin	0	101	1
+=		he	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	和	喝	河	合	何	贺
+e	engine-pinyin	6	0	1
+=	和		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	徐静
+e	engine-pinyin	0	120	1
+=		x	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
+c	新	行	徐	心	星	许	欣
+e	engine-pinyin	0	105	1
+=		xi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	新	行	心	星	欣	兴	信
+e	engine-pinyin	0	110	1
+=		xin	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	新	心	欣	信	鑫	行	星
+e	engine-pinyin	0	121	1
+=		xing	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	行	星	心意	兴	姓	新意	欣怡
+e	engine-pinyin	0	105	1
+=		xin yi	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
+c	心意	新一	新意	心一	新已	欣怡	新
+e	engine-pinyin	6	1	1
+=	新一		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	和
+Q	1
+Q	-
+?voiceputin	^
+Q	1
+A	新一	xin yi	欣怡	-	0	0	0
+?voiceconfirm	字涵和^	-
+A	新一	xin yi	欣怡	-	0	0	0

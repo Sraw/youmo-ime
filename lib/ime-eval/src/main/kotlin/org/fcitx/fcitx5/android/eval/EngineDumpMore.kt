@@ -15,6 +15,8 @@ import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
+import org.fcitx.fcitx5.android.input.voice.VoiceEdits
+import org.fcitx.fcitx5.android.input.voice.VoiceRerank
 import java.io.File
 import java.nio.file.Files
 
@@ -32,6 +34,15 @@ import java.nio.file.Files
  * `?imported batch|-`. `!removewords KIND i,i|all`, `!restorecorrection text...`, `!resettableorder im`, `!backup
  * KEPT|DELETE i|PEEK slot|RESTORE slot|RESTORE_KEPT i|REVERT|COPY|AUTO on|off`: a backup answers `L Backup ok
  * canRevert own bytes error`, its head `H`, each backup kept `B`.
+ *
+ * Voice (`-` for a text not read; `^` in `?voiceputin` and `?voiceconfirm`: the last commit an event answered):
+ * `@voicesaid text before|- hinted`; `@voicestretches text...`; `@voiceend`; `?voiceputin text` answers `Q open` and
+ * the ask; `?voiceconfirm before|- after|-` the ask or `Q -`, kept for `@voiceremember` (`Q 1|0`) and
+ * `@voiceforget`; an ask is `A word pinyin heard replaces|- hint always added`. `?voicecands text` each place one
+ * of the user's words may go in, `Q from to word readings bonus` (as voice's homophones read them); `?voicepick
+ * before text blocked...` the text with them put in; `?voicererank before text score...` the n-best reranked:
+ * `Q text logProb` for each candidate, then `Q best picked` (picked: with the user's words put in); `?voicealike
+ * text...` `Q text alike...`.
  */
 internal class EngineDumpMore(private val host: Host) {
     interface Host {
@@ -89,6 +100,11 @@ internal class EngineDumpMore(private val host: Host) {
             "forgetenglish" -> e.forgetEnglishWords(texts(f))
             "dropimport" -> q(e.dropImport(f[1].toInt()) ?: "-")
             "restoreimport" -> q(b(e.restoreImport(f[1].toInt())))
+            "voicesaid" -> e.voiceSaid(SessionDump.unesc(f[1]), read(f[2]), f[3] == "1")
+            "voicestretches" -> e.voiceStretches(texts(f))
+            "voiceend" -> e.voiceEditsEnd()
+            "voiceremember" -> q(b(e.voiceRemember(ask!!)))
+            "voiceforget" -> e.voiceForget(ask!!)
             else -> return false
         }
         return true
@@ -115,9 +131,55 @@ internal class EngineDumpMore(private val host: Host) {
             "?export" -> e.exportWords().forEach { q(esc(it)) }
             "?batches" -> e.importBatches().forEach { q(it.id, esc(it.file), it.localDay, it.count, it.left) }
             "?imported" -> e.importedWords(f[1].takeIf { it != "-" }?.toInt()).forEach { q(esc(it.text), esc(it.pinyin), it.batch) }
+            "?voiceputin" -> e.voicePutIn(filled(SessionDump.unesc(f[1]))).let { r ->
+                q(b(r.open))
+                ask(r.ask)
+            }
+            "?voiceconfirm" -> e.voiceConfirm(read(f[1])?.let(::filled), read(f[2])?.let(::filled)).let { a ->
+                if (a != null) ask = a
+                ask(a)
+            }
+            "?voicecands" -> e.voiceHomophones(e.userWords()).candidates(SessionDump.unesc(f[1])).forEach {
+                val w = it.word
+                q(it.at + it.start, it.at + it.end, esc(w.text), w.readings.joinToString(";") { r -> r.joinToString(",") }, java.lang.Float.floatToRawIntBits(w.bonus))
+            }
+            "?voicepick" -> q(esc(e.voicePick(e.voiceHomophones(e.userWords()), SessionDump.unesc(f[2]), SessionDump.unesc(f[1]), texts(f.drop(2)))))
+            "?voicererank" -> rerank(SessionDump.unesc(f[1]), f.drop(2).chunked(2).map { VoiceRerank.Hypothesis(SessionDump.unesc(it[0]), it[1].toFloat()) })
+            "?voicealike" -> texts(f).forEach { t -> q(esc(t), *e.voiceAlike(t).map(::esc).toTypedArray()) }
             else -> return false
         }
         return true
+    }
+
+    // the last ask confirmed, for 记住 and its 撤销
+    private var ask: VoiceEdits.Ask? = null
+
+    // the last commit an event answered, for `^` in the voice lines
+    private var commit = ""
+
+    /** An event's commit, kept for `^` in the voice lines. */
+    fun committed(text: String) {
+        if (text.isNotEmpty()) commit = text
+    }
+
+    private fun filled(t: String) = t.replace("^", commit)
+
+    private fun read(s: String) = if (s == "-") null else SessionDump.unesc(s)
+
+    private fun ask(a: VoiceEdits.Ask?) {
+        if (a == null) return q("-")
+        host.line("A", listOf(esc(a.word), esc(a.pinyin), esc(a.heard), a.replaces?.let(::esc) ?: "-", b(a.hint), b(a.always), b(a.added)))
+    }
+
+    // as VoiceChoice.choose reranks a stretch's n-best, then puts the user's words in after [before]
+    private fun rerank(before: String, nbest: List<VoiceRerank.Hypothesis>) {
+        val e = host.engines
+        val hypotheses = VoiceRerank.distinct(nbest)
+        val candidates = VoiceRerank.candidates(hypotheses)
+        val logProbs = e.logProbs(candidates.map { VoiceRerank.bare(it.text) })
+        candidates.forEachIndexed { i, c -> q(esc(c.text), java.lang.Float.floatToRawIntBits(logProbs[i])) }
+        val best = if (candidates.size < 2) hypotheses[0] else VoiceRerank.best(candidates, logProbs)
+        q(esc(best.text), esc(e.voicePick(e.voiceHomophones(e.userWords()), best.text, before, emptyList())))
     }
 
     /** A management-door op of these lines, or null. */

@@ -1,0 +1,30 @@
+@settings
+?voicealike	精华	心意	子涵	李	静	一起	中国	明天见	a		行	了	长	𠀀
+Q	精华	京华
+Q	心意	新意
+Q	子涵	梓涵	紫涵
+Q	李
+Q	静	敬
+Q	一起
+Q	中国
+Q	明天见
+Q	a
+Q	
+Q	行
+Q	了
+Q	长	涨
+Q	𠀀
+@addword	徐静	xu'jing
+Q	1
+@blockword	许婧	xu'jing
+Q	1
+?voicealike	徐静	许婧	京华	晴天
+Q	徐静
+Q	许婧
+Q	京华	精华
+Q	晴天
+?voicecands	许静和许婧
+?voicererank		许静和许婧	-1.0	徐静和许婧	-1.5
+Q	许静和许婧	-1048208998
+Q	徐静和许婧	-1048471142
+Q	许静和许婧	许静和许婧
