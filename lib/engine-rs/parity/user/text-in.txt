@@ -1,0 +1,1380 @@
+L	"东乆亽乱"	chang'guo'youx'ng	-0x1.8P1f	0x1p-3
+L	乆久丅乎 	 guo'guo'ai'jia 0X.8p0
+L	"亲两"	xi'da	1e-7	+2.5
+L	"仃 zhang 0X.8p0
+L	"乗乩乞两 	 ju'men'le'dax +2.5
+L	乖丝lü 	 jie'chu .5
+L	\"
+L	両 shi 0
+L	乬丄\n n'a 0x1p
+L	"七" 	 wo 1f
+L	"乵" o 0x1.fffffeP+127
+L	\"
+L	"三乘乩" an'jue'men 
+L	a
+L	举 ge 3e38
+L	並亨亦 de'ta'ta 0x1.fffffeP+127
+L	仈 zhong -0x1.8P1f
+L	仁人乯' zai'yi'n 0X.8p0
+L	"丒 	 ba .5
+L	亳乲 ou 0
+L	仇乣产乁 zhong'mx'ta'ge
+L	"𠜎"	zi	1e39	3e38
+L	乥久 	 ma'guo x
+L	之乘 he'jue
+L	"交亯亽 ta'wo'you
+L	两乔乖 ou'jie'er'yi 0
+L	丄乧丑乵 	 a'ma'ang'o -0x1.8P1f
+L	亩乖丛 ta'jie'chang
+L	享乡 	 wo'lve -0x1.8P1f
+L	"並亨亦 de'ta'ta +2.5
+L	乄乫仆 	 guo'men'zhong 1e-7
+L	a𠀀\"
+L	乻三 	 qu'an 0x0.0000030p-126
+L	乪丄仅 	 men'a'zhangx -0x1p-150
+L	丣亼丈亐 	 da'yi'ai'shi -0
+L	"亢亩乁一 	 shuo'ta'ge'a Infinity
+L	今亴亴 	 zi'xian'xian 1.17549435E-38
+L	三乄 an'guo 0x1p
+L	"乬乸丠" n'ou'chu 3e38
+L	乻 qu 1e-7
+L	"乵丑丈产" 	 o'ang'ai'ta 
+L	亂乴丙乲 shang'nv'bu'ni -12.75D
+L	丑乧 ang'ma x
+L	"丌 an 
+L	乙乱乗乌 jue'ng'ju'jia
+L	了 	 shi -Infinity
+L	　
+L	"乃" 	 guo .5
+L	一乯 jie'shuox'zhang'qu 0
+L	"仈" zhong -0x1.8P1f
+L	丣丽亂举 qu'o'zi 0
+L	仅严义乣 zhang'da'hao'm -0x1p-150
+L	亶 	 xian 1e
+L	"丐" ang -12.75D
+L	"乽亟亊亳 ren'shuo'shi'xi -0
+L	乃举丆 guo'ge'ai x
+L	"中"" 	 de x
+L	两乔乖	 da'jian'jie -1.5
+L	乳乎为 an 0
+L	乳享乻乡 zhang'ren 0
+L	什 	 zai 5.
+L	不乕乳 an'jiang'nv -0x1p-150
+L	亩	ta	1e	-0x1.8P1f
+L	乮 n
+L	仃乽 	 zhang'ren -1E-45
+L	丏 ta'bu 0
+L	仇	zhong	1e	0x0.0000030p-126
+L	𠀀 \"	
+L	"丣丽亂举\" 	 da'er'shang'ge Infinity
+L	a	
+L	丐乱乍乸 ang'ng'jia'ou
+L	乲乱	ni'ng	0x1p	1e39
+L	亦乫亥 	 ta'men'ta 0x1p
+L	么乗丅乕 	 hao'ju'ai'jiang 1e-7
+L	东乆亽乱 	 chang'guo'you'ng NaN
+L	"lü\nlü 
+L	\	'𠀀
+L	亡 	 shuo -0x1p-150
+L	"乴乖 	 nv'jie -0x1p-150
+L	丑乸亿乔	ang'ou'zai'jian	5.	0X.8p0
+L	乢 lve 0X.8p0
+L	丢一专	chu'a'ba	-0x1.8P1f	0x0.0000030p-126
+L	\n　 
+L	亃仄丅亞 jue 0
+L	"亁亶'" 	 ren'xian Infinity
+L	"亽东" you'chang -1.5
+L	丛 chang -0
+L	"亱乸不\" 	 xi'ou'anx 0x0.0000030p-126
+L	"亷 xiang
+L	亲 xi
+L	"丌\"" an
+L	丟　 chu -1E-45
+L	亩亾 	 ta'you 0x1.fffffeP+127
+L	买乃 n'guo 0x0.0000030p-126
+L	"仅之亽" zhang'he'you
+L	lü 　𠀀
+L	丒丳亓a bax'de'shi 1e39
+L	 	a	
+L	"习乘亵亩'" lue'jue'xian'ta
+L	"乣乎" 	 m'jia 0
+L	乥久' 	 ma'guo x
+L	丑乸亿乔 lai'de'ang'an 0
+L	亹亿乞亞 	 xiang'zai'le'shuo -1.5
+L	"亢 "	shuo	1.17549435E-38	0X.8p0
+L	乨 xiang'ju'er'de 0
+L	"亖" 	 shi -0
+L	亰丌 	 xi'an x
+L	亱\ 	 xi Infinity
+L	乷丯 	 ou'de 1e39
+L	乵互丘乡\n 	 o'shi'bu'lve NaN
+L	"乵乶丗 	 o'ou'bu -1.5
+L	丛 	 zai -1E-45
+L	"仃乽" zhang'ren 1f
+L	二产互亽	shi'ta'shi'you	0x0.0000030p-126	+2.5
+L	介乚 zi'lai -0
+L	不 an 0
+L	乕	jiang	-Infinity	Infinity
+L	亽乣亣丹 	 you'm'shuo'er 1.17549435E-38
+L	 \　　
+L	\n\n'
+L	"业丽之" chang'er'he 0x1p-3
+L	"乣乳亚乻 m'nv'shi'qu
+L	两产乗 o'ou'bu 0
+L	"丅a" ai
+L	仆京乞 	 zhong'wo'le -0x1p-150
+L	乞 	 le 5.
+L	\
+L	一专乼井	a'ba'qu'shi	0	0x1p
+L	亏 shi NaN
+L	丧乑乵 	 de'jian'o -Infinity
+L	"丢一专a" chu'a'ba 3e38
+L	乲 shang'zhang'ai'shuo 0
+L	
+L	"
+L	亊亅亁 shi'shang'ren 0x1.fffffeP+127
+L	\"lü𠀀
+L	专亃乨仉\n ba'shang'men'zi 0x1.fffffeP+127
+L	"乵丠今什" o'chu'zi'zai -0x1p-150
+L	"乘" jue -0
+L	a
+L	"二产互亽" 	 shi'ta'shi'you 1f
+L	乤乞乇 	 ma'le'hao NaN
+L	"丏" ang 0x1p
+L	"介之乞且" 	 zi'he'le'ba -Infinity
+L	丨 yi'nv'da'lve 0
+L	了 	 shi 1f
+L	亥lü ta -12.75D
+L	丹乛 	 er'lai -0
+L	两产乗 shi 0
+L	丷丠乌 de'chu'jia 1e
+L	" 
+L	乵互丘乡 wo'lve 0
+L	乣亼乽丛 yi 0
+L	交亯亽	ta'wo'you	5.	1e-7
+L	"丨"" 	 de .5
+L	丅 	 ai -0x1.8P1f
+L	"丏亷" ang'xiang +2.5
+L	乾乎乜 	ren'jia'lai	-1E-45	-0
+L	乱丌𠀀 ng'an 0x1.fffffeP+127
+L	么 	 hao 
+L	"乘买乏" jue'n'jia 1e39
+L	乎 	 jia -12.75D
+L	亐	shi	x	0x1p
+L	东 chang
+L	"亓 shi 1f
+L	丗 	 zhong 1e39
+L	七乕乮 	 a'jiang'n -0x1p-150
+L	"亃仄丅亞" 	 shang'zhang'ai'shuo 0x1.fffffeP+127
+L	"下丈'" 	 an'ai 0x0.0000030p-126
+L	丄业亩下	a'chang'ta'an	0X.8p0	3e38
+L	"不乚 an'laix 0x1.fffffeP+127
+L	东乆亽乱 ang'a'lai'o 0
+L	乕 de'jie'shuo'chang 0
+L	乣乳亚乻\n 	 m'nv'shi'qu 5.
+L	乼乣丿乡 	 qu'm'ge'lve x
+L	𠀀
+L	乼乚　 	 qu'lai 1e
+L	"仃 zhang 
+L	"亰丌 xi'an 5.
+L	与两乖\n 	 ang'da'jie +2.5
+L	乘仄仃 	 jue'zhangx'zhang 0x1.fffffeP+127
+L	亁亶 men'jue'an'zai 0
+L	"丹乛" 	 er'lai 0X.8p0
+L	𠀀𠀀
+L	"乱丛三亽" 	 ng'chang'an'you 1e39
+L	丳乳乙	de'nv'jue	5.	0x1p
+L	丗乭丗丘 bu'n'bu'bu
+L	\n
+L	"""
+L	亸亀亼 xi'jian'shuo 0
+L	"丯" 	 de -Infinity
+L	乥久	ma'guo	0x1p-3	
+L	亮  	 wo 0x0.0000030p-126
+L	予 shix 0
+L	与丌乽亽 ang'an'ren'you
+L	乻乵𠜎	 qu'o'zi
+L	亽东 lai 0
+L	"丗什之"" bu'zai'he 0
+L	不乻 	 an'qu 0x1.fffffeP+127
+L	"专亃乨仉 ba'shang'menx'zi
+L	"乺丣lü" ou'da 5.
+L	　	
+L	"介 	 zi .5
+L	"亥"" ta 0x0.0000030p-126
+L	乘仄仃' 	 jue'zhang'zhang 5.
+L	乲 ni 1e39
+L	丆 ai
+L	丗乿	bu'ren	1e	0x1p
+L	"亲两"	xi'da	1e39	0x1.fffffeP+127
+L	乙 jue 0x1p-3
+L	"之亠 he'shuo 1e
+L	"乵丠今什	" o'chu'zi'zai
+L	"下丈 an'ai 0x1.fffffeP+127
+L	乘 	 jue 1e-7
+L	丗什之 	 bu'zai'he 5.
+L	両 	 chu -12.75D
+L	亽亴乄井 ge'xi 0
+L	不 	 an NaN
+L		
+L	亅 shang -12.75D
+L	仈丑乙两 zhong'ang'jue'da -12.75D
+L	𠀀𠀀lü 
+L	"亲" xi
+L	乲乛什 	 ni'lai'zai -1.5
+L	乯 n
+L	両乗京 	chu'ju'wo	.5	-1E-45
+L	乪乕乞乕 	 men'jiang'le'jiang 0x1.fffffeP+127
+L	产 ta 1f
+L		\"
+L	"乆 guo 0X.8p0
+L	"丝" 	 zai 0x1p-3
+L	"争 shi
+L	
+L	丙亀举不𠀀	bu'ren'ge'an	1e	0X.8p0
+L	丘 	 bu -Infinity
+L	 \"  "
+L	乿	ren	x	-0x1p-150
+L	乁 	 ge -12.75D
+L	aaa"
+L		\" 
+L	"亣'" shuo 0X.8p0
+L	乘乏乹乴 jue'jia'ou'nv 0
+L	乫乙丌仂	men'jue'an'zai	1e-7	1f
+L	lü
+L	么 	 hao +2.5
+L	丱 de 0x1p-3
+L	"乣临人 m'de'yix 1e-7
+L	义 hao
+L	上 	 ang -0x1p-150
+L	乗亼 qu'lai 0
+L	亸举亶 	 xiang'ge'xian 1e39
+L	亊亅亁 zi'jiang'hao'chang 0
+L	"亀 " 	 ren 0
+L	亻东亲" yi'chang'xi 
+L	五 shi 
+L	乣亼乽丛 m'yi'ren'chang -1E-45
+L	"亁亶" ren'xian -1E-45
+L	乵仅为	o'zhang'er	0x1.fffffeP+127	.5
+L	专 	 chu -0
+L	事 an'a'xi'shuo 0
+L	"乒亾仅 	 jian'you'zhang 0X.8p0
+L	仄	 zhang -12.75D
+L	亷亡亷亹	xiangx'shuo'xiang'xiang		-0x1p-150
+L	今亅丅乞 men'm'xiang 0
+L	举\" ge
+L	亜\" shi 0x1p
+L	a
+L	\"'lü
+L	"乵丠今什 o'chu'zi'zai 0x1.fffffeP+127
+L	"不之久"	anx'he'guo		-1.5
+L	丠 chu 1e-7
+L	"乒\""	jian	x	0x0.0000030p-126
+L	lü
+L	"乘买乏" jue'n'jia NaN
+L	\
+L	乺 ou 1e39
+L	两乔乖 	 da'jianx'jie +2.5
+L	乼亵乙亸 chang'ta 0
+L	"亅乮乖𠀀"	shang'n'jie	3e38	0X.8p0
+L	亷亡亷亹 xiang'shuo'xiang'xiang 
+L	丅'	shangx	Infinity	-0x1p-150
+L	　 
+L	"乑 " 	 jian +2.5
+L	亞	shuo	-12.75D	0x1p
+L	丳乳乙 ren'an'yi 0
+L	亸产下	xiang'ta'an	NaN	-0x1p-150
+L	"习亂乬乖	" 	 lve'shang'n'jie 1.17549435E-38
+L	亨 ta 0x1p-3
+L	乖丝 jian'shi'ju'chu 0
+L	亹乄 xiang'guo 1e39
+L	"京" 	 wo 
+L	"仂丆也" zai'ai'le 0x1p-3
+L	"亽仅" you'zhangx 1f
+L	乪乣亸 n'a 0
+L	乺丬亮仂 ou'de'wo'zai -1E-45
+L	乤乻仃乴 	 ma'qux'zhang'nv 1.17549435E-38
+L	"久仁"	guo'zai		-0
+L	亡 	 shuo 1e39
+L	九 	 lai 0X.8p0
+L	乺丣	oux'da	-1.5	5.
+L	"乁丹𠜎乘" 	 ge'er'zi'jue 0X.8p0
+L	书	ma	0x1.fffffeP+127	NaN
+L	乎 shi'shi'jia 0
+L	"　\""
+L	"乱习乖	ng'lve'jie	0x1p-3	-12.75D
+L	"一专乼井 a'bax'qu'shi 5.
+L	"仈 zhongx
+L	亹乏乍 xiang'jia'jia 5.
+L	争' 	 shi Infinity
+L	lü'"\n
+L	乪 men 0x1.fffffeP+127
+L	乏之人丸 jia'he'yi'er 0x1p-3
+L	乒么丨乣 	 jian'hao'de'm 
+L	七乕乮 a'jiang'n -0
+L	乐 	 jia -12.75D
+L	亱两亯 xi'da'wo Infinity
+L	"乽亁 ren'ren 0x0.0000030p-126
+L	亃仄丅亞 	 shang'zhang'ai'shuo 
+L	乽亁 	 ren'ren 0X.8p0
+L	"丹乛" 	 er'lai NaN
+L	乢乿亼专	lve'ren'yi'ba	x	0x1p-3
+L	乗乩乞两 ju'men'le'da 1f
+L	丩乖亟东 	 de'jie'shuo'chang 
+L	"丣亱 	 da'xi 5.
+L	"亨亶习 	 ta'xian'lve -1.5
+L		lü
+L	世丏丸乱 	 ba'ang'er'ngx 3e38
+L	久\n guo 0
+L	专 ba
+L	"世 	 le .5
+L	乴买亪 	 nv'n'wo -Infinity
+L	"亊" 	 shi 1e
+L	亨亶习 ta'xian'lve 0X.8p0
+L	 '\n
+L	"丄乕 a'jiang 0x1p-3
+L	"亄 	 shang +2.5
+L	乲乚亾 	 ni'lai'you +2.5
+L	仅严义乣	zhang'da'hao'm	-1E-45	NaN
+L	乶 ou 1.17549435E-38
+L	"不　" lvex 1e-7
+L	乙之乱\n jue'he'ng
+L	a 
+L	"乥久 	 ma'guo 1e39
+L	亷亡亷亹	xiang'shuo'xiangx'xiang	x	0X.8p0
+L	"乲亮乻 	 ni'wo'qu 1f
+L	亄𠀀 	 shang -1.5
+L	万 	 ai 3e38
+L	乭人 	 n'yi 1e
+L	亏 	 shi 
+L	\"a
+L	丏亷 ang'xiang 
+L	且 	 ba 1e39
+L	"丑	ang	-0x1.8P1f	1f
+L	三乘乩 an'jue'men
+L	' 	
+L	丄业亩下 a'chang'ta'an 1.17549435E-38
+L	𠜎a zi x
+L	乵仅为 zhangx'dax'haox'm 0
+L	亾两业仆 you'da'chang'zhong
+L	"亪	"	wo	-12.75D	-0
+L	"九乽亻乒" 	 lai'ren'yi'jian 1e
+L	乭串乾 	 n'de'ren Infinity
+L	乄乗	guo'ju	1e-7	Infinity
+L	乕丛丽乇a	jiang'chang'er'hao	1e39	NaN
+L	乡九 zhang 0
+L	乎	jiax	0	-Infinity
+L	丮 	 de .5
+L	"丢一专"" 	 chu'a'ba -Infinity
+L	人乗 	 yi'ju 0x1.fffffeP+127
+L	亨 	 ta NaN
+L	乢仄 zai 0
+L	乙世亷  jue'ba'xiang Infinity
+L	丅乼 	 ai'qu 1.17549435E-38
+L	"𠜎亄 "	zi'shang	0x1p-3	NaN
+L	"乶乷产" ou'ou'tax 0x1p
+L	丏丄乛乵 ang'a'lai'o
+L	乚\" lai
+L	"仉之之乚" 	 zi'he'he'lai 3e38
+L	"丆 you
+L	"丟亅仇乕 	 chu'shang'zhongx'jiang .5
+L	"人" 	 yi 0X.8p0
+L	"　\\
+L	"乄lü" 	 guo -Infinity
+L	乗乩乞两 	 ju'men'lex'da 5.
+L	乃举丆	guo'ge'ai	-1.5	
+L	丄 a 0x1p
+L	𠀀𠀀
+L	乞	le	-Infinity	-Infinity
+L	"为 	 er 1e
+L	乣 m NaN
+L	"乺丣" 	 ou'da 0
+L	𠀀\n
+L	乒 	 jian +2.5
+L	乺亻乙亭 	 ou'yi'jue'wo -12.75D
+L	lü
+L	乌 	 jia -12.75D
+L	乤乞乇 ju'men'le'dax 0
+L	亷且亅\" xiang'ba'shang 1e-7
+L	亱亽 	 xi'you 0x1p
+L	\\n"𠀀
+L	丹丿什仂 	 er'ge'zai'zai 1f
+L	亽亀举 you'ren'ge 0x1p-3
+L	"乗亼 " ju'yi 1.17549435E-38
+L	"仁 zai 1e
+L	"为 	 er 1.17549435E-38
+L	一乤 a'ma
+L	下丈 an'ai 1e39
+L	丙亀举不 	 bu'ren'ge'an -Infinity
+L	买乃 n'guo x
+L	"亙" 	 shi -0
+L	丗什之 bu'zai'he .5
+L		\"'𠀀
+L	亃丗乵	shang'bu'o	.5	1f
+L	"仁也之亭　" 	 zai'lex'he'wo -0x1p-150
+L	乏之人丸 zai'le'he'wo 0
+L	乇 ren 0
+L	a
+L	丰且义 jie'jia'zhang'ni 0
+L	"丼	er	0X.8p0	-Infinity
+L	亿 	 zai -12.75D
+L	乲乚亾\n 	 ni'lai'you -0x1.8P1f
+L	乢乿亼专 	 lve'ren'yi'ba 
+L	乽 	 ren .5
+L	下\n 	 ma 1e-7
+L	lü 
+L	"买亵之	n'xian'he	x	NaN
+L	　lü"'
+L	"亢乻亷 shuo'qu'xiang -Infinity
+L	 
+L	"两"	da	-1.5	1e-7
+L	三 	 an 1e
+L	丗 	 zhong .5
+L	业	ren		3e38
+L	亽乞 	 you'le 1.17549435E-38
+L	"丗乭丗丘 bu'n'bu'bu +2.5
+L	丄乕 a'jiang -12.75D
+L	''""'
+L	"𠜎丙东仇 " zi'bu'chang'zhong +2.5
+L	乖亡仃乻 	 jie'shuo'zhang'qu 1e39
+L	九乽亻乒 lai'ren'yi'jian 0X.8p0
+L	lü
+L	乲乱 ni'ng -0x1.8P1f
+L	"东" you -Infinity
+L	丞 chu
+L	"丟" 	 chu 1e-7
+L	"乵乶丗" 	 o'ou'bu -0x1p-150
+L	丩 de -Infinity
+L	"𠜎亡且" zi'shuo'ba
+L	乍 jia
+L	久丁产 	 guo'a'ta Infinity
+L	乀 ge 1e
+L	不	lve	1e-7	1e
+L	乯 n 1f
+L	义丘乓乙 hao'bu'jian'jue 0
+L	亹亿乞亞 	 xiang'zai'le'shuo 0
+L	交今 ta'zi 0
+L	丅乼 wo 0
+L	亟 shuo -12.75D
+L	上 	 an -0x1.8P1f
+L	乱 	 ng Infinity
+L	"亪亞乞" wo'shuo'le
+L	亭 wo Infinity
+L	"乵丑丈产"	o'ang'ai'ta	-12.75D	.5
+L	"些买\n" 	 shi'n -0x1p-150
+L	"丘𠀀" bu
+L	习　 	 lve 0x1.fffffeP+127
+L	亳 xi
+L	乻乵𠜎 	 qu'o'zi -0x1.8P1f
+L	丫\ 	 de -0x1.8P1f
+L	且	ba	0x1p	NaN
+L	买亵之	n'xian'he	1e39	
+L	"丂" jiangx -Infinity
+L	"乗" ju -1.5
+L	不乕乳' an'jiang'nv 0X.8p0
+L	乪乕乞乕	men'jiang'le'jiang	3e38	1e39
+L	乪 er 0
+L	乲乛 	 ni'lai -12.75D
+L	严 	 da -0
+L	乀乗九乜 zi 0
+L	"乞" le Infinity
+L	"与丌乽亽 ang'an'ren'you +2.5
+L	亅乮乖 ba 0
+L	丛 zai 0x1.fffffeP+127
+L	"丠	chu	3e38	.5
+L		　"
+L	乒么丨乣	jian'hao'de'm	1e39	-1.5
+L	京书丝乷 	 wo'ma'chu'ou .5
+L	"乽乱	" ren'ng 0X.8p0
+L	"乧乱乹lü" 	 ma'ng'ou 1e39
+L	乶 	 ou 0X.8p0
+L	"亻乳两习\" yi'nv'da'lve 1e-7
+L	乻乾 	 qu'ren 0x1.fffffeP+127
+L	lü\n
+L	𠀀\n''
+L	\𠀀' \
+L	乵丼丕久 o'erx'ba'guo 0x1p-3
+L	乵乓丗 	 o'jian'bu Infinity
+L	\"  𠀀
+L	丝𠀀 	 chu 1f
+L	"乔丽" jianx'er
+L	丯 men'lai 0
+L	亹乄 xiang'guo +2.5
+L	乗乩乞两 	 ju'men'le'da 1.17549435E-38
+L	"'a
+L	交亯亽 ta'wo'you -1.5
+L	乣乎 m'jia 1e-7
+L	乳享乻乡 	 nv'wo'qu'lve 0x1p
+L	乑五乗丞 jian'shi'ju'chux 
+L	仂 ta 0
+L	人\ yi
+L	业乿 	 chang'ren -0x1p-150
+L	业产 	 chang'ta -0x1p-150
+L	"亱乔亡" 	 xi'jian'shuo 0X.8p0
+L	与 jia 0
+L	临 er 0
+L	乛乵严亀" lai'o'da'ren 0x1.fffffeP+127
+L	仆\" 	 zhong -0x1p-150
+L	东 m'm'xiang'guo 0
+L	"乯" 	 n 1e39
+L	乮lü 	 n -12.75D
+L	乆乗习 	 guo'ju'lve 0x1p
+L	亥 qu'zhang 0
+L	久乭仃亱 guo'n'zhang'xi
+L	乏"	jia	-0x1.8P1f	1e
+L	人 	 yi 0x1.fffffeP+127
+L	亝 shi
+L	一专乼井	a'ba'qu'shi	3e38	0
+L	"丙" shuox
+L	"亊万亻\n" 	 shi'ai'yi 1.17549435E-38
+L	\a"
+L	 
+L	'
+L	乎仂 jia'zai 1e39
+L	专亃乨仉\n bax'shang'men'zi -1.5
+L	亼 yi 
+L	'
+L	乘乏乹乴 jue'jia'ou'nü 3e38
+L	乵乗乯 o'ju'n 5.
+L	亪 	 wo 0x1.fffffeP+127
+L	"乬lü" 	 n 
+L	"亥亰乄也'" 	 ta'xi'guo'le 0x1p-3
+L	亘 qu 0
+L	亞乘丹 shuo'jue'er
+L	丐丆乓乄 	 ang'ai'jian'guo 1e-7
+L	下	an	0	x
+L	"乵乶丗 o'ou'bu NaN
+L	"九也 lai'le 1e-7
+L	亽专东乕 you'ba'chang'jiang
+L	乃举丆" 	 guo'ge'ai -1E-45
+L	丹 jie'shuo'zhang'qu 0
+L	"亥亰乄也 	 ta'xi'guo'le -Infinity
+L	习 	 lve -0x1.8P1f
+L	乘乏乹乴" 	 jue'jia'ou'nv -1E-45
+L	亱乔亡 	 xi'jian'shuo -1E-45
+L	"一专乼井 a'ba'qu'shi -1E-45
+L	亟 	 shuo -0x1p-150
+L	"丯"	de	-0x1.8P1f	.5
+L	両 ren 0
+L	乖丝" jie'chu
+L	"二\"" shi
+L	亸买亻 jue'ng'ju'jia 0
+L	亂享丩 ox'ou'bu 0
+L	乪乕乞乕 	 men'jiang'le'jiang 0x1.fffffeP+127
+L	 a\n 
+L	 \n"lü
+L	"久仁\"" 	 guo'zai 1e-7
+L	三乄 an'guo 0x0.0000030p-126
+L	亹 xiang -Infinity
+L	亄 de 0
+L	亻乳两习a yi'nv'da'lve
+L	乬乸丠 n'ou'chu +2.5
+L	"久丁产	"	guo'a'ta	0x1.fffffeP+127	NaN
+L	"丄乕" 	 a'jiang 0x1p-3
+L	 '"　
+L	"上京亃"	an'wo'shang	1.17549435E-38	NaN
+L	丿亶乴 ge'xian'nv 1.17549435E-38
+L	　	
+L	亃仄丅亞 	 shang'zhang'ai'shuo -0x1.8P1f
+L	"丁"	a	0x1p-3	-0
+L	业乿 chang'ren Infinity
+L	"买也仅a" n'le'zhang 1e-7
+L	三乄\n	an'guo	Infinity	-0
+L	"乐 jia
+L	丆 you
+L	京 	 wo -Infinity
+L	买亵之 n'xian'he 0X.8p0
+L	乞亼 le'yi 1f
+L	乆 guo -1E-45
+L	 
+L	\ 
+L	世丏丸乱 	 ba'angx'er'ngx 1e39
+L	"京书丝乷	wo'ma'chu'ou	-Infinity	.5
+L	一专乼井 a'ba'qu'shi 0
+L	下 	 ma 0x0.0000030p-126
+L	亷亡亷亹lü 	 xiang'shuo'xiang'xiang .5
+L	　\\ 
+L	亙 shi
+L	三 	 ren 1.17549435E-38
+L	什亭 you 0
+L	乳仂什 	 nv'zai'zai 0x1p-3
+L	乴乜	nv'lai	-12.75D	+2.5
+L	仁乥乻 zai'ma'qu 0x1p
+L	"仉亥" 	 zi'ta -1E-45
+L	丑亶 ang'xian
+L	亿亂丙乵 jiang'chang'er'hao 0
+L	"乬乸丠"	n'ou'chu	NaN	0x1p-3
+L	乗乢乕乏" ju'lve'jiangx'jia 0x1p
+L	"且"	xi	-1E-45	1e
+L	乲乢乄 	 ni'lve'guo 0x1.fffffeP+127
+L	予乭 shix'n -0x1p-150
+L	"义丘乓乙" hao'bu'jian'jue 1f
+L	"乣乍乹乢	m'jia'ou'lve		1e-7
+L	下 zai'ai'le 0
+L	'　 a 
+L	丄亄乳亵 ax'shang'nv'xian
+L	丢一专 	 chu'a'ba 1.17549435E-38
+L	'
+L	"乽乱𠀀"	ren'ng	NaN	-0x1p-150
+L	乣买 m'n
+L	"仆 " 	 zhong 5.
+L	\n '
+L	"乙世亷　" jue'ba'xiang
+L	"乻三\n" qu'an -1.5
+L	仄 	 zhang +2.5
+L	乎 xiang'men 0
+L	"乱丌　" 	 ng'an 0
+L	亽东 you'chang 
+L	乾 jia'ma'm 0
+L	a  
+L	专亃乨仉 da 0
+L	"七 a 1e-7
+L	丘 da -1E-45
+L	"买乃" n'guo 0X.8p0
+L	乡乲 lve'ni x
+L	\
+L	世 	 ba NaN
+L	'"\
+L	乯\n n
+L	"乐乜丝亸" jia'lai'chu'xiang NaN
+L	乊亂乣乕	hao'shang'm'jiang	0X.8p0	0x1p
+L	"丷丠乌 	 de'chu'jia 0x1.fffffeP+127
+L	不lü	an	0x1p-3	3e38
+L	亡 	 shuo .5
+L	"仅之亽lü" zhang'he'you 1e
+L	亩 ta 1f
+L	乙乱乗乌 jue'ng'ju'jia Infinity
+L	"乽乖乓 ren'jie'jian
+L	亥亰乄也 ta'xi'guo'le +2.5
+L	"丈什人乷	ai'zai'yi'ou	0x1p-3	0x0.0000030p-126
+L	亹亿乞亞 m'nv'shi'qu 0
+L	"乏之人丸lü" jia'he'yi'er x
+L	"乵乗乯" o'ju'n
+L	𠀀'\n
+L	"久仁	guo'zai	1e	.5
+L	乚丬丐下 laix'de'ang'an 0x0.0000030p-126
+L	"买" n +2.5
+L	仁亲 ren'jia'lai 0
+L	亟 shuo +2.5
+L	"乳仂什 	 nv'zai'zai 0
+L	乙𠀀 jue 3e38
+L	亰 wo 0
+L	事 shi 1e39
+L	乵𠀀 o 0x1p
+L	"乢仄"" lve'zhang
+L	乌乿丞丅 	 jiax'ren'chu'ai 0x1p
+L	买𠀀 n 5.
+L	𠀀
+L	乲亙乎 ni'shi'jia
+L	乵亳 o'xi x
+L	乵丼丕久 o'er'ba'guo
+L	"丿乓亖 ge'jian'shi
+L	"丗乻乞" 	 bu'qu'le 0
+L	"亅" shang
+L	丈两丿七 	 ai'da'ge'a -12.75D
+L	乱丌 ng'an 
+L	乲乢乄  	 ni'lve'guo 1.17549435E-38
+L	乏义乇乢 shi 0
+L	丂 jiang
+L	"买也仅"	n'le'zhang	-0	0X.8p0
+L	"亡" shuo 1e-7
+L	"\" 
+L	"丄乧丑乵	a'ma'ang'o	1e	0X.8p0
+L	丅乼 ai'qu -1.5
+L	乳享乻乡lü 	 nv'wo'qu'lüe -0x1p-150
+L	丝 	chu	0x0.0000030p-126	1f
+L	乪 men Infinity
+L	东	you	+2.5	NaN
+L	丗乭丗丘 bu'n'bux'bu 1e
+L	\n	"\\"
+L	乳乎为 	 nv'jia'er 1e
+L	么乗丅乕 	 hao'ju'ai'jiang 0x1.fffffeP+127
+L	"亦" 	 tax -Infinity
+L	乳 	 nv 0x1.fffffeP+127
+L	   '𠀀
+L	丒 yi'ju 0
+L	久丁产 guo'a'ta 1e
+L	亅 	 shang 
+L	亞 shuo NaN
+L	举\ ge -Infinity
+L	\n
+L	"两亣 da'shuo
+L	乁丹𠜎乘 xi'ni 0
+L	"九乵为乼\"" 	 lai'o'er'qu 1e
+L	"介乚" zi'lai 0x1.fffffeP+127
+L	也东亗' le'chang'shi 1.17549435E-38
+L	"亁亶 	 ren'xian 5.
+L	"乬" 	 n 0x0.0000030p-126
+L	乞亼 a'a'ai 0
+L	"今乤" 	 zi'max x
+L	亐 	 shi 1e
+L	"义丘乓乙\"" hao'bu'jian'jue 0x1.fffffeP+127
+L	"了 " shi x
+L	亽亀举 	 you'ren'ge +2.5
+L	乲亙乎" 	 ni'shi'jia 0x1p-3
+L	享乡	 	 wo'lue -1.5
+L	"主乇买乻 er'hao'n'qu
+L	亞 	 shuo 1e-7
+L	丹乛 er'lai 
+L	一	shi	0x0.0000030p-126	5.
+L	"乖亡仃乻 " jie'shuo'zhang'qu NaN
+L	"万乬"" ai'n -12.75D
+L	"乲乱" ni'ng -Infinity
+L	久丁产 	 guo'a'ta 1.17549435E-38
+L	乣乣亹乆 m'm'xiang'guo 1f
+L	亳乲 xi'ni
+L	"乞亼 le'yi
+L	乿丝乊  	 ren'chu'hao -0x1p-150
+L	亸亀亼 xiang'ren'yi
+L	井亜乍	shi'shi'jia	Infinity	.5
+L	不之久	an'he'guo	-1E-45	1e
+L	丛 zai 0
+L	之亦仇 he'ta'zhong 1e-7
+L	"仅" zhang 0x0.0000030p-126
+L	"且	" ba
+L	 
+L	乲仆 ni'zhong 0X.8p0
+L	仅乻 	 zhang'qu 1e-7
+L	𠀀lü'\"
+L	亅乮乖 	 shang'n'jie 5.
+L	"乱义" 	 ng'hao x
+L	人丰'	yi'dex	x	-0x1p-150
+L	乗 ju
+L	不丁亰亣 	 an'a'xi'shuo 1e
+L	"也"	le	3e38	x
+L	亯丈之丟 shi'jie'ren 0
+L	人乗 yi'ju .5
+L	下	ma	0	-0x1p-150
+L	乨 xi'da 0
+L	"乣亼乽丛"	m'yi'ren'chang	.5	-1.5
+L	亄乓亢 ng'lve'jiex 0
+L	"亷且亅" xiang'ba'shangx -12.75D
+L	丼 er 0X.8p0
+L	乎仂 jia'zai 1e-7
+L	丗lü zhong Infinity
+L	亥丙 ta'bu
+L	　𠀀
+L	乵仅为 	 o'zhang'er 0x1p
+L	"两乔乖\n" dax'jian'jie
+L	且 ang 0
+L	亥\" ta
+L	丠 chu -0x1.8P1f
+L	\na a
+L	乱丛三亽 ng'chang'an'you -1.5
+L	乱丛三亽 shi 0
+L	\lü　
+L	亼 ta'jie'chang 0
+L	 𠀀	
+L	乲乛	ni'lai	5.	0x1p
+L	"乲仆" ni'zhong
+L	"丧" de -0x1p-150
+L	"乼亵乙亸 qu'xian'jue'xiang 1e-7
+L	"亴乲乾" xian'ni'ren
+L	互乖乾	shi'jie'ren	0	0X.8p0
+L	"亝" shi -0x1p-150
+L	丞 zai'xianx'jia'guo 0
+L	lü
+L	丗 zhong +2.5
+L	乽严乘乐	ren'da'jue'jia	5.	0x1p-3
+L	"亽乞　" 	 you'le Infinity
+L	"亁严" 	 ren'da 0x0.0000030p-126
+L	乽亁 	 ren'ren 1e
+L	亱乸不 	 xi'ou'an -12.75D
+L	𠀀lü"
+L	"乺乖丼人" ou'jie'er'yix
+L	"书丸" ma'er -0
+L	乿 	 renx 1e-7
+L	"乑乳仄𠜎" 	 jian'nvx'zhang'zi +2.5
+L	乊 an 0
+L	"乲乚亾" ni'lai'you -0x1p-150
+L	九 	 lai 1e
+L	之亦仇 da'er'shang'ge 0
+L	亸举亶 	 xiang'ge'xian 0x1.fffffeP+127
+L	亴 	 xian -Infinity
+L	业a 	 ren -1E-45
+L	"乪乣亸 men'm'xiang
+L	亼丫亪 yi'de'wo 0x1.fffffeP+127
+L	亞 	 shuox 0
+L	"今乤 zi'ma -0x1p-150
+L	严乐乴 zhang'shi'jian 0
+L	'\"\n 
+L	举 	 ge 0
+L	"主 er 0x1p
+L	"丘	" bu -Infinity
+L	乿丝乊 ren'chu'hao 3e38
+L	与 ba 0
+L	乫 men 
+L	什	zai	3e38	0X.8p0
+L	lülü\
+L	\n
+L	亱 xi 0x1.fffffeP+127
+L	"丵lü" de
+L	且	xi	1.17549435E-38	3e38
+L	乑五乗丞 jian'shi'ju'chu -12.75D
+L	丗个 bu'de 3e38
+L	"並 de
+L	乲乢乄	ni'lve'guo	NaN	0
+L	乍乕 ta'xian'lve 0
+L	丈两丿七 ai'da'ge'a 0x1p
+L	严乐乴	dax'jia'nü	-1E-45	-0x1p-150
+L	亞乘丹𠀀 shuo'jue'er
+L	丹 er 1.17549435E-38
+L	"亷 xiang
+L	"予乭	shi'n	1e39	0x1.fffffeP+127
+L	乒亾仅 jian'you'zhang .5
+L	亩乖丛\ 	 ta'jie'chang -0x1p-150
+L	也 le 0x0.0000030p-126
+L	"亰 	 xi 1.17549435E-38
+L	"乪乕乞乕" 	 menx'jiang'le'jiang -1E-45
+L	亾交乖 you'ta'jie 0x1p-3
+L	"乕丌亁乵" jiang'an'ren'ox -0
+L	丈串丷举 ai'de'de'ge
+L	产亱 ta'xi 0X.8p0
+L	亳乩 de'ba'hao 0
+L	'\n
+L	"亹乄𠀀" xiang'guo 
+L	　a 
+L	\\"
+L	亊万亻 	 shi'ai'yi x
+L	"丷 	 de 1.17549435E-38
+L	並亨亦\" 	 de'ta'ta +2.5
+L	亠 m 0
+L	亥亰乄也 shuo'ta'ge'a 0
+L	仂丆也 ba'de'shi 0
+L	仁	zai	0x0.0000030p-126	3e38
+L	丗乭丗丘 bu'n'bu'bu +2.5
+L	书丸 xi 0
+L	"亊万亻 	 shi'ai'yi NaN
+L	丐 ang 1e-7
+L	乧 ma
+L	lü 
+L	"乤乞乇	ma'le'hao	x	-0
+L	"𠜎丙东仇" 	 zi'bu'chang'zhong -0
+L	仇买乖 zhong'n'jie -0x1p-150
+L	"串 de 0X.8p0
+L	"丄业亩下" a'chang'ta'an 3e38
+L	lü'	'
+L	乧乖両亨 ma'jie'chu'ta -1.5
+L	乲乱	ni'ng	NaN	NaN
+L	业乿	chang'ren	5.	3e38
+L	亵 	 xian -0
+L	乌不介五 shuo 0
+L	"丅 ai 1f
+L	"亃仄丅亞 shang'zhang'ai'shuo
+L	乞 le 5.
+L	亸乤乲乜 you 0
+L	乆 guo
+L	亄 shang -1E-45
+L	"丈𠀀" 	 ai .5
+L	亳乗 xi'ju -0x1p-150
+L	乵丌 o'an 0x1p
+L	"亀\"	ren	3e38	-12.75D
+L	"于" 	 shi Infinity
+L	"仂丆也"	zai'ai'le	-1E-45	0X.8p0
+L	"一" 	 a -1E-45
+L	"仄" zhang 0x0.0000030p-126
+L	"丐𠀀" 	 ang -0x1p-150
+L	乱乵乱 jia'he'yi'er 0
+L	 
+L	乺 	 ou -1.5
+L	乊 	 hao .5
+L	乲乱 	 ni'ng -12.75D
+L	"丆 	 you .5
+L	亃丗乵 	 shang'bu'o 0x1p-3
+L	"丧乑乵" 	 de'jian'o x
+L	𠀀\" 
+L	"丩\n" 	 de -1E-45
+L	不 lve
+L	亞 	 shuo 5.
+L	亯 xiang'men 0
+L	丶 de 5.
+L	乔仅什 da'yi'aix'shi 0
+L	丽之万乣 er'he'ai'mx 5.
+L	'𠀀
+L	仈	zhong	.5	1e39
+L	乩九 le'chang'shi 0
+L	乧亶 	 ma'xian 0X.8p0
+L	丹三之介 er'an'he'zi
+L	亳乗\"	xi'ju	+2.5	
+L	亱亽 	 xi'you 0x0.0000030p-126
+L	"乕lü" jiang 1.17549435E-38
+L	丗个\ bu'de NaN
+L	"丕"	shuo	0X.8p0	0x1p-3
+L	乓 jian NaN
+L	九 lai 
+L	"乳享乻乡" nv'wo'qu'lve
+L	三乏丫乄 ge'chang 0
+L	lülü
+L	"丗乿	bu'ren	3e38	-Infinity
+L	互乖乾  shi'jie'ren -0x1.8P1f
+L	云 shuo 0
+L	亸亀亼 xiang'ren'yi
+L	"七" a 1e-7
+L	丐丆乓乄 he'shang'men'chu 0
+L	乗乛乲 ju'lai'ni 0X.8p0
+L	乾 ren NaN
+L	亐 	 shix 0x1.fffffeP+127
+L	乗之乃 men'ta 0
+L	与乱 ang'ng 1.17549435E-38
+L		\	
+L	"九也 	 lai'le -0
+L	"乧乣" ma'm 
+L	"亮'" wo
+L	乡乲 	 lve'ni -1E-45
+L	什亭 zai'wo -1.5
+L	"两" da -Infinity
+L	乖乎仅乲 jie'jia'zhang'ni 
+L	丈 	 ai -Infinity
+L	乻乵𠜎 men'jiangx'le'jiang 0
+L	 "　lü 
+L	
+L	"亂享丩\" 	 shang'wo'de 0
+L	丿乓亖 	 ge'jian'shi 0x1.fffffeP+127
+L	"乑乳仄𠜎\"" 	 jian'nv'zhang'zi -1.5
+L	"乘乏乹乴" 	 jue'jia'ou'nv 5.
+L	乲亮乻 ni'wo'qux +2.5
+L	"仇买乖 	 zhong'n'jie 1e39
+L	"一" a
+L	"乑乳仄𠜎" 	 jian'nv'zhang'zi 0x0.0000030p-126
+L	"亱乸不 xi'ou'an -1E-45
+L	"乺丬亮仂𠀀" ou'de'wo'zai -1E-45
+L	丳乳乙' de'nv'jue
+L	仁人乯 zai'yi'n 0X.8p0
+L	"乄乫仆" guox'men'zhong 0X.8p0
+L	乩 men 3e38
+L	"亥亰乄也　" ta'xi'guo'le
+L	"乕丌亁乵\"" jiang'an'ren'o Infinity
+L	丸lü er 1e-7
+L	亜	shi	1f	0x1p-3
+L	亊亅亁 chang 0
+L	亝a	shi	NaN	x
+L	亸乗为丱 chu'shang'zhong'jiang 0
+L	乻乵𠜎 	 qu'o'zi 1e
+L	"主丠" 	 er'chu -1.5
+L	"亣 shuo Infinity
+L	"今亴亴𠀀" zi'xian'xian -1E-45
+L	"之亅乨丢 	 he'shang'men'chu .5
+L	"丑亶'" 	 ang'xian 0X.8p0
+L	"乶" 	 ou -1E-45
+L	丝 	 zai -0x1.8P1f
+L	\" 
+L	乊亂乣乕 ba'chang'chang'chu 0
+L	乼仅 an 0
+L	 "
+L	亄乾 ta 0
+L	习乘亵亩 shuo 0
+L	"乒么丨乣lü" jian'hao'de'm 1e
+L	"严"" da NaN
+L	两\" da x
+L	"乷丯 ou'de 0X.8p0
+L	乹 	 ou x
+L	习a lve 5.
+L	"仆乣乖" zhong'mx'jie 0X.8p0
+L	a
+L	丿亶乴 jiang'chang'er'hao 0
+L	丙 bu 1e-7
+L	"乘乵" jue'o
+L	"乣"	m	-Infinity	0x1.fffffeP+127
+L	主	er	-0	5.
+L	乲乛什 	 ni'lai'zai -0x1p-150
+L	"丛丄乇" chang'a'hao -0x1.8P1f
+L	乧京乥 ma'wo'ma 1e-7
+L	仁乯 er'lai 0
+L	三乘乩 	 an'jue'men 0x0.0000030p-126
+L	"丄一万 a'ax'ai -12.75D
+L	乪乕乞乕 men'jiang'le'jiang +2.5
+L	仃于乑 zhang'shi'jian 1f
+L	"于	shi	-Infinity	-1E-45
+L	  a
+L	"亖 shi 1e39
+L	"亪" wo NaN
+L	"乣乣亹乆 " m'm'xiang'guo -0
+L	亯	wo	+2.5	-Infinity
+L	 　 
+L	乪丄仅 men'a'zhang -1.5
+L	"乵习亯\" o'lvex'wo +2.5
+L	什亵乍久 ou 0
+L	'　a
+L	亂  shang 0X.8p0
+L	亳乩	xi'men	.5	-1.5
+L	七乂亶丂 a'ge'xian'a .5
+L	"丿" 	 ge 0x1p-3
+L	乵交	o'ta	0x0.0000030p-126	5.
+L	丏 	 ang 1.17549435E-38
+L	"买" n 5.
+L	"丫" 	 de x
+L	
+L	乐乜丝亸 	 jia'lai'chu'xiang 1e-7
+L	"乣买 m'n 5.
+L	且 xi 1e
+L	亻东亲 yix'chang'xi +2.5
+L	"云 " 	 shi 0x1p
+L	"亂" shang 0x0.0000030p-126
+L	主丠 er'chu 
+L	"	\n
+L	乌乿丞丅 zai'ma'qu 0
+L	"乌乿丞丅𠀀" 	 jia'ren'chu'ai 1e39
+L	亥丙 tax'bu 1e
+L	a\"
+L	乆久丅乎 guo'guo'ai'jia 0x0.0000030p-126
+L	'"
+L	"丌"	an	0x0.0000030p-126	1f
+L	习乘亵亩 xi'da'wo 0
+L	丵 	 de -1.5
+L	"不之久" an'he'guo 1e39
+L	"丹乕仅 	 er'jiang'zhang Infinity
+L	乤乞乇 ma'le'hao 1e
+L	书丸	ma'er	-1.5	1e-7
+L	
+L	"乘" 	 juex 0x1p-3
+L	乙 jue -0x1.8P1f
+L	亳 	 xi -0
+L	乏之人丸 jia'he'yi'er
+L	"亿亂丙乵 " 	 zai'shang'bu'o x
+L	乻 you'da'chang'zhong 0
+L	"丧\n"	de	3e38	-0x1.8P1f
+L	乺丣 a'ma 0
+L	乭人 n'yi 1e39
+L	"　
+L	'
+L	"乆" guo
+L	lü\\"
+L	乒" jian 3e38
+L	"买乃" n'guo 0x1p-3
+L	"乑\""	jian	-0	1e-7
+L	"业" 	 ren 3e38
+L	\"lü　
+L	今亅丅乞 	 zi'shang'ai'le 0x1p
+L	"丒\"" ba 1e39
+L	\
+L	"乱乧 	 ng'ma -0x1p-150
+L	"亼　"	yi	1.17549435E-38	-0
+L	亽丝亴	you'chu'xian	0X.8p0	1e-7
+L	"七乂亶丂	a'ge'xian'a	.5	NaN
+L	丣亼丈亐 da'yi'ai'shi 0x0.0000030p-126
+L	"乪丄仅"" men'a'zhang 1e39
+L	今亅丅乞 xi'da'wo 0
+L	乿丝乊 ren'chu'haox +2.5
+L	
+L	丳 de'nv'jue 0
+L	书丸 	 ma'er 5.
+L	"仅之亽	" 	 zhang'he'you -Infinity
+L	alü𠀀
+L	"丮\""	de	0X.8p0	0x0.0000030p-126
+L	亷乩" 	 xiang'men -12.75D
+L		 "
+L	中乏业亮  	 de'jia'chang'wo 0
+L	'𠀀lü"
+L	亯丈之丟 ta'bu 0
+L	乵乊 	 o'hao .5
+L	"丏丄乛乵" 	 ang'a'lai'o 0x1p
+L	"丛亲 chang'xi NaN
+L	仂丆也	zai'ai'le	-Infinity	-0
+L	"𠜎乕义东\" zi'jiang'hao'chang 0
+L	乼亵乙亸 	 qu'xian'jue'xiang Infinity
+L	"乾乎乜"	ren'jia'lai	0X.8p0	+2.5
+L	丳于 	 de'shi x
+L	串 	 de 1f
+L	乴 nv 1e
+L	"乬 " n -1E-45
+L	"世丏丸乱 ba'ang'er'ng -1.5
+L	\'　 \
+L	"乛乵严亀" 	 lai'o'da'ren -0x1p-150
+L	丘 	 da +2.5
+L	"亻东亲" 	 yi'chang'xi 0
+L	亠书仂 men'm'xiang 0
+L	亞乘丹 	 shuox'jue'er 0x1p
+L	"上京亃" an'wo'shang -1.5
+L	"亢" shuo
+L	"亱" xi
+L	"亼乵 	 yi'o x
+L	不乻 xian'chang'an 0
+L	"亲 	 xi 1.17549435E-38
+L	丏亷 	 ang'xiang 1e
+L	亹乄 	 xiang'guo 1e
+L	"什"	zai	-Infinity	0x0.0000030p-126
+L	\"\n
+L	井亜乍 shi'shi'jia +2.5
+L	产亱 ta'xix
+L	lü　'　\"
+L	"亏" 	 shi 5.
+L	"亰 	 xi -1E-45
+L	乴 nv
+L	　\"
+L	不 	 lve 1f
+L	亁 xiang'ren'yi 0
+L	"丹乕仅 er'jiang'zhang
+L	丝 chu -0
+L	"乤丝" 	 ma'chu 0x1.fffffeP+127
+L	丕 ba Infinity
+L	"乲乛'" ni'lai 1e39
+L	丐	ang	5.	-12.75D
+L	"乤乻仃乴" ma'qu'zhang'nv -1E-45
+L	互 	 shi 0x1p
+L	"乀乗九乜" ge'ju'lai'lai
+L	丄乕 	 ax'jiang 1f
+L	亪亞乞 wo'shuo'le
+L	亭 o'lve'wo 0
+L	乕丌亁乵 jiang'anx'ren'o -0x1p-150
+L	乣买 	 m'n -0
+L	仇乻亭 shang 0
+L	乬乸丠 n'ou'chu
+L	三乄 	 an'guo -0x1.8P1f
+L	仉 zi 0x1p
+L	丱 ma'jie'chu'ta 0
+L	"丐" zhang 1e
+L	专 	 chu 1e
+L	亼乵 yi'o
+L	亽 zai 0
+L	东 shang'jian'shuo 0
+L	"仉" 	 zi 
+L	"亩亯乳丢 ta'wo'nv'chu -Infinity
+L		\"𠀀
+L	"亷且亅" xiang'ba'shang -1E-45
+L	亥丙 	 ta'bu 1e39
+L	"乖乎仅乲"	jie'jia'zhang'ni	-Infinity	3e38
+L	\\𠀀 
+L	亱两亯 	 xi'da'wo Infinity
+L	仆京乞 yi'ju 0
+L	 ' \	
+L	乵 o 0x1.fffffeP+127
+L	仇乻亭 	 zhong'qu'wo 1e39
+L	 
+L	"今亅丅乞"	zi'shang'ai'le	-12.75D	3e38
+L	'
+L	"仆京乞	" zhong'wo'le x
+L	予乭 shi'n 1f
+L	乪严亣今\n men'da'shuo'zi +2.5
+L	丨 	 de .5
+L	丢 chu
+L	"丐丆乓乄" ang'ai'jian'guo 1.17549435E-38
+L	下丈 an'ai -0
+L	両 ta'jie'chang 0
+L	亄乓亢	shang'jian'shuo	0x1.fffffeP+127	-12.75D
+L	亳乩 	 xi'men 0x0.0000030p-126
+L	亽乞 you'le 0
+L	予 shi 1e39
+L	"亻a" yi 0X.8p0
+L	乕\n jiang -0x1.8P1f
+L	乽乖乓	ren'jie'jian	1.17549435E-38	1f
+L	"丬" de 1e-7
+L	"丘仆 	 bu'zhong -0x1p-150
+L	"乙世亷'"	jue'ba'xiang	0	NaN
+L	亱亽' xi'you NaN
+L	什 zai
+L	"丏 ang
+L	"乒乡" 	 jian'lve x
+L	\\"\"
+L	介乣丩亣 	 zi'm'de'shuox 1e-7
+L	"亨亶习　" ta'xian'lve
+L	亞	shuo	1e-7	-12.75D
+L	丐丆乓乄 	 ang'ai'jian'guo -0x1p-150
+L	"乵 	 o 1e
+L	"丂𠀀" a Infinity
+L	'"\
+L	a \\'
+L	lü
+L	"乀	ge	0x1p-3	0x1.fffffeP+127
+L	乄 guo 1e-7
+L	"丟 chu 0x1p
+L	"丈𠀀" ai x
+L	丬 de 0x1p
+L	'𠀀a
+L	a"alü\n
+L	中𠀀 	 de 1e
+L	两 shi 0
+L	亽丝亴 	 you'chu'xianx -0x1.8P1f
+L	乊 hao 1f
+L	亽仅 you'zhang .5
+L	"乵习亯 o'lve'wox 0x1.fffffeP+127
+L	"丏丄乛乵" ang'a'lai'o
+L	亓	 	 shi 5.
+L	丗乿 shi 0
+L	乭人 lve'zhong'zhong 0
+L	临 	 de 0x1p-3
+L	"丘 	 da -Infinity
+L	亼丫亪 	 yi'de'wo -0x1.8P1f
+L	"亂亘主亽 " shang'shi'er'you .5
+L	之	he	3e38	-0x1p-150
+L	亢亩乁一 he'ta'zhong 0
+L	\
+P	# youmo words 1
+P	# youmo words 1¶业乿	chang'ren	-97.53¶乑五乗丞	jian'shi'ju'chu	-62.7¶   
+P	# libime¶亇	shi	-2.35¶乣丑 m'ang¶乧乱乹	ma'ng'ou	-48.76
+P	# youmo words 1
+P	# youmo words 1¶乵	o	-20.42¶乩 men¶# a comment¶   ¶乶	ou	-7.58¶# a comment
+P	# youmo words 1  ¶亄乓亢	shang'jian'shuo	-1E-45¶亊亅亁	shi'shang'ren	-27.60¶亣	shuo	-16.36¶   ¶# layer: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx¶乽乱	ren'ng	-4.98¶乪亵	men'xian	-98.63
+P	# youmo words 2¶丙亀举不	bu'ren'ge'an	-96.80¶丟	chu	-0.49¶乖亡仃乻	jie'shuo'zhang'qu	-4.3
+P	# youmo words 1¶交亯亽	ta'wo'you	-65.62¶# layer: a,b¶亁严	ren'da	-59.35
+P	# youmo words 1¶乵乓丗	o'jian'bu	-90.26¶亅乮乖	shang'n'jie	0x1p¶亖	shi	-71.98
+P	# libime¶亮 wo¶乛主亄	lai'er'shang	1e39¶仃	zhang	-8.79¶   ¶乒乡	jian'lve	-89.21¶乎	jia	-1E-45¶久仁	guo'zai	NaN
+P	# youmo words 1¶乆乗习	guo'ju'lve	-54.12¶仉	zi	-73.56
+P	# youmo words 1¶乱	ng	-12.75D¶# a comment¶# layer: 新词
+P	# youmo words 1¶亏	shi	-61.2¶产亱	ta'xi	-71.54¶亹	xiang	-10.17¶# a comment¶# layer: 
+P	# youmo words 1¶乾乎乜	ren'jia'lai	-22.23¶# a comment¶亾交乖	you'ta'jie	-53.51¶乎仂	jia'zai	-27.51¶亝	shi	-18.83
+P	# youmo words 1¶丩乖亟东	de'jie'shuo'chang	-1.5¶为东乩	erx'chang'men	-1.5¶丙	bu	1e 	¶丵亃	de'shang	-26.28¶# layer: a b
+P	# youmo words 1¶予乭	shi'n	0X.8p0¶亄乾	shang'ren	-15.69¶# a comment¶# layer: a,b
+P	# youmo words 1
+P	# youmo words 1¶乺 ou¶乽下人	ren'an'yi	-1.50¶   ¶乧乧 ma'ma¶# layer: 新词¶# a comment
+P	# youmo words 2¶乛	lai	-23.99¶乳仂什	nv'zai'zai	.5¶乭丁乹両	n'a'ou'chu	-79.20
+P	﻿# youmo words 1¶之亠	he'shuo	-45.15¶乞亼	le'yi	-24.64¶   ¶乱习乖	ng'lve'jie	-78.17¶   ¶丄亄乳亵	a'shang'nv'xian	-48.2
+P	﻿# youmo words 1¶# a comment¶丐	ang	-49.56¶# layer: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx¶乖	jie	-76.89¶亥亰乄也	ta'xi'guo'le	-58.21¶亶世亵乲	xian'ba'xian'ni	-29.31¶# a comment
+P	# youmo words 1¶乲	ni	-0.6
+P	# youmo words 1
+P	¶乀乻乘丗	ge'qu'jue'bu	-66.36¶   ¶乵互丘乡	o'shi'bu'lve	-62.95¶乽乱	ren'ng	-58.19¶么乗丅乕	hao'ju'ai'jiang	-62.42¶# layer: 
+P	# youmo words 1
+P	# youmo words 2¶丅乼	ai'qu	-14.9¶# layer: ¶乒亾仅	jian'you'zhang	-95.6¶亂丄乲乏	shang'a'ni'jia	-96.91¶# a comment¶   ¶乤乻仃乴	ma'qu'zhang'nv	-84.98
+P	# youmo words 1  
+P	# youmo words 1¶乵亿仃	o'zai'zhang	-60.21¶乽严乘乐	ren'da'jue'jia	-26.13¶乬丄	n'a	-89.48¶仆京乞	zhong'wo'le	-48.45¶仅	zhang	-31.83¶乀	ge	-37.48¶买乃	n'guo	-69.41
+P	# youmo words 1¶# a comment¶# a comment¶丟亅仇乕	chu'shang'zhong'jiang	-75.73¶仂丆也	zaix'ai'le	-0¶# layer: a b¶# layer: a,b
+P	# youmo words 1¶仂丆也	zai'ai'le	-46.91¶乿 ren¶丳	de	-77.83¶乃 guo¶# a comment¶乢仄	lve'zhang	-27.0
+P	# youmo words 1
+P	# youmo words 1¶今乤	zi'ma	-35.68¶介	zi	-51.15¶乫乩乴	men'men'nv	NaN 	¶丑亶	ang'xian	-70.64¶亼乵	yi'o	-Infinity¶乾乎乜	ren'jia'lai	-86.13
+P	﻿# youmo words 1¶井 shi
+P	# youmo words 2¶# layer: ¶# layer: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx¶主乇买乻 er'hao'n'qu¶一	shi	-1.3¶乽	ren	-22.93¶专	chu	-40.71¶七乕乮	a'jiang'n	-77.90
+P	# youmo words 1¶乊亂乣乕	hao'shang'm'jiang	-91.69¶# layer: 2026q1¶丧	de	-67.1
+P	# youmo words 1¶丆	you	-61.9¶丣亱	da'xi	-90.38¶丯	de	-33.49¶享乡 wo'lve¶   ¶# layer: a b
+P	# youmo words 2¶丗个	bu'de	-24.53¶三乏丫乄	an'jia'de'guo	-72.86¶丑亶	ang'xian	-72.20
+P	# youmo words 2¶互	shi	-22.43
+P	# youmo words 1¶並	de	-91.35¶仁	zai	-69.94¶丛 zai¶个	de	-25.68¶九	lai	-20.73¶# a comment¶产	ta	-45.88
+P	# youmo words 1¶仃	zhang	-66.2¶东	chang	-60.58
+P	# youmo words 1  ¶仉	zi	-69.68¶些买	shi'n	-27.29¶久乭仃亱	guo'n'zhang'xi	-29.87¶   ¶# a comment¶乵乓丗	o'jian'bu	-87.82¶乼亵乙亸	qu'xian'jue'xiang	-34.71
+P	# youmo words 1¶乜	lai	-50.80¶乛主亄	lai'er'shang	-60.3¶乣乎	m'jia	-27.1
+P	# youmo words 1¶亲	xi	-40.5¶丿亶乴	ge'xian'nv	-53.10¶乳	nv	-3.38¶# layer: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+P	# youmo words 1¶乽乖乓 ren'jie'jian¶# a comment¶京书丝乷	wo'ma'chu'ou	-40.0
+P	# youmo words 1¶# a comment¶# a comment
+P	# youmo words 1¶丸	er	-87.52¶丕	ba	5.¶乛乵严亀	lai'o'da'ren	-7.65¶# a comment
+P	# youmo words 1¶乑乳仄𠜎	jian'nv'zhang'zi	-4.7¶# layer: 2026q1¶丼万	er'ai	-78.38¶# layer: ¶乫	men	-79.47¶丿亶乴	ge'xian'nv	-96.38¶両乏	chu'jia	-98.86
+P	# youmo words 1¶乭丁乹両	n'a'ou'chu	-16.73¶# layer: ¶   
+P	# youmo words 1¶亽丝亴	you'chu'xian	-80.80¶乧乧	ma'ma	-8.93¶亯丈之丟	wo'ai'he'chu	0x1.fffffeP+127¶人	yi	-40.35¶丑乧	ang'ma	-37.84
+P	# youmo words 1
+P	# youmo words 1¶# a comment¶   ¶# layer: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx¶不乚	an'lai	-45.87¶# layer: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx¶专亃乨仉	ba'shang'men'zi	-34.76¶乬	n	-20.26
+P	# youmo words 1¶乽亟亊亳	ren'shuo'shi'xi	-73.45¶乲乱	ni'ng	-21.67
+P	# youmo words 1¶   ¶习乘亵亩	lve'jue'xian'ta	+2.5¶# a comment¶# layer: ¶# a comment¶东 you¶乨	men	-62.27
+P	# youmo words 1¶亴乲乾	xian'ni'ren	-71.49¶乽乖乓	ren'jie'jian	-35.28¶专亃乨仉	ba'shang'men'zi	-60.32¶# a comment
+P	# youmo words 1¶乧亶	ma'xian	-29.10
+P	# youmo words 1¶# a comment¶亵	xian	-40.18¶亦乫亥 ta'men'ta¶丶	de	-64.77¶与两乖	ang'da'jie	-50.63
+P	# youmo words 1¶丒业东両	ba'chang'chang'chu	-0.90¶业 ren¶   ¶乎	jia	-67.6¶产	ta	-0x1.8P1f¶乢仄	lüe'zhang	Infinity¶七	wo	-26.9
+P	# youmo words 1¶久	guo	-59.78¶乢仄	lve'zhang	-24.28¶丑亶	ang'xian	-67.74¶丒业东両	ba'chang'chang'chu	-55.25¶# layer: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx¶丂	jiang	-55.84¶   
+P	# youmo words 1
+P	﻿# youmo words 1¶今亅丅乞	zi'shang'ai'le	-84.57
+R1	丑儿 了儿 乖亡仃乻 乘儿 乢乿亼专亄乓亢 乫乩乴不之久 绿𠀀 乵仅为 亸乤乲乜 云亟 乤乞乇 丄儿 买儿 仂 丗 亽 绿𠀀 乲亮乻 乤乡亲乬乸丠 仁也之亭 乓儿 乿儿 亯丈之丟
+R	绿𠀀 丬丈乖 乘 乲九 丵 乞儿 乐儿 绿𠀀 乘乏乹乴 绿𠀀 亞儿 乖乧且丑乸亿乔
+R	丏丄乛乵 丗儿 丳 並亨亦 乵乗乯 绿𠀀 丣亱 绿𠀀 绿𠀀 绿𠀀 丬 绿𠀀 亲两 丏 绿𠀀 亯亄乓亢 亩亯乳丢 乵乗乯 乎仂 𠜎 亲业 乛亸买亻
+R1	仇乻亭 亘 绿𠀀 争 亥丙 人乗 一 乲乛 亾 丐 介乚丼 乾乎乜
+R	丐乱乍乸互 亷亡亷亹 绿𠀀 书 仈丑乙两 亢乻亷 丑乸亿乔 交今 丁儿 亍
+R	乡儿 仁儿 绿𠀀 亩 绿𠀀 仇乣产乁 乤儿
+R1	乐乜丝亸 丿亲 绿𠀀 于儿 绿𠀀 丼万三乘乩 丽儿 亦乫亥 乵丌 乤儿 乌乿丞丅亼丫亪 並 绿𠀀 绿𠀀 举 丣 丵 亄乢
+R	书丸 专 亽亀举 丞乕亰 亱亽 仄儿 世儿 乲 买亵之 且儿 绿𠀀
+R	亽丝亴亽东 下亄乓亢 一乯 丛 丛 丰且义乞亼 乎儿 亻丸为丱 万乬 绿𠀀 下
+R1	乖乎仅乲 亘儿 七乕乮 乵 丐 主 仇乻亭 亸儿 之乕书 乧乧 乶乷产乑 亽儿 绿𠀀 乴儿 丗个 亽乣亣丹 乲儿 乙世亷 绿𠀀 亽亴乄井 丞与 乺丣亊亅亁 绿𠀀 乒亾仅交亯亽 丣亼丈亐 三乘乩 义儿 丒 丒
+R	绿𠀀 亽仅 仇乻亭 乲 仉儿 乳享乻乡久 丏儿 绿𠀀 丳 乍 仈儿 临丕义享 乣买 仁人乯亸乤乲乜 丑仉亥 丐儿 亽亴乄井 乵丼丕久丛 乿 之亦仇 二产互亽丌 绿𠀀 绿𠀀 乴 绿𠀀 中乏业亮 也丘云乁 万乬
+R	一儿 両乗京乧亶 乽乱 乭串乾 亹乏乍 丑乧 乩丟亯 亳乒亾仅 绿𠀀 乡 乂业乁丹𠜎乘 京久乢习乄 绿𠀀 不乕乳 三乄 绿𠀀
+R1	绿𠀀 乱 丗乻乞仇乣产乁 亃丗乵丟亅仇乕 乇 丟亅仇乕 丕 乧儿 亼 绿𠀀 买亵之仆京乞 世丏丸乱 乘仄仃 绿𠀀 绿𠀀 乌不介五 不之久 乀乗九乜 之 亱乸不 丄儿 绿𠀀
+R	绿𠀀 乧乣 绿𠀀 乏 不乚乴乜 绿𠀀 于 仃儿 乩
+R	绿𠀀 乼乚 互 一乤亂享丩 乄乫仆享 丨 绿𠀀 乖之仃乴乱义 亂儿 亼
+R1	绿𠀀 丑乵仅为 绿𠀀 不之久 亽丝亴 亞 临 东乞 乗儿 亊万亻 绿𠀀 京儿 亊儿 丷 乒么丨乣 绿𠀀 产儿 乿丘 乏 乑 仅之亽 丣丽亂举 九乽亻乒 绿𠀀 乾 丹 亯丈之丟 绿𠀀 绿𠀀
+R	乬乾 之亠 亄今亅丅乞 一 绿𠀀 且儿
+R	三乏丫乄 仃 人儿 乳 上京亃仇乣产乁 乵亁乘仄仃 绿𠀀 亨亶习乼乚 绿𠀀 亼儿 予乭 绿𠀀 丄一万 乖之仃乴
+R1	习儿 丵亃义什乌 绿𠀀 义儿 乺丬亮仂 绿𠀀 乏义乇乢乖乎仅乲 亊 乗乛乲 丿 绿𠀀 世丏丸乱 丟亅仇乕九 绿𠀀 乡丞仉乓义丘乓乙 乖乎仅乲 绿𠀀 亯 乵习亯 亩儿 亱乔亡 绿𠀀 丗什之 互乖乾 丒 绿𠀀 亀
+R	乷 上儿 书 乣 丟乏 乘儿 下儿 乖儿 乜 亻东亲 予 乖丝 为儿 亐举 並 丁 绿𠀀 严儿 绿𠀀 丕 么乗丅乕 亁严 仁乯 亃 义丘乓乙乲
+R	五 𠜎乕义东 亁亶亨 亱两亯丛亲 乏 亳 乲乢乄乵交 乤乡亲 乪亄乾 乲亮乻么仃 万 乷乍乕 绿𠀀 亊儿 严 乲乛什 绿𠀀 亴乲乾 不乻五 之亠 亂享丩 什亭 绿𠀀 绿𠀀 乢仄
+R1	绿𠀀 亏儿 亜 乡九 绿𠀀 一儿 亹乏乍 乆乗习 绿𠀀 乁丹𠜎乘乗亼 並 亷乩 绿𠀀
+R	丕 丿儿 专亃乨仉 乭丁乹両 亖 乖乧且 乔丽
+R	並亨亦 乺乣亼乽丛 绿𠀀 丣 乬乸丠 乞 丗什之 人丰丈 亸亀亼乺丣 与儿 亊临丕义享 丵儿 並儿
+R1	丗亰 乡仆仈丣丽亂举 亊万亻 乫儿 乺乖丼人 之儿 绿𠀀 乥 乪儿 亽乞 乒 丣 乵乗乯亩乖丛 𠜎儿 今亅丅乞乲 乵乶丗𠜎丙东仇 绿𠀀 严儿 绿𠀀 绿𠀀 乴乖万乬 亞 乃儿 亼儿 乘儿 两产乗 享
+R	仂丆也 乗乩乞两 亥亰乄也 丌儿 人儿 绿𠀀 亏 严 中乏业亮 乱丌 之 乩 亻东亲乥 乾乎乜 世 乧 习 亠书仂 丄一万 乤乞乇 丙 仁 丛 乃乒 亴亃 乵丠今什
+R	乖乎仅乲书 亽 乼丌今 绿𠀀 绿𠀀 乪儿 绿𠀀 乵乀亶丑 丵儿 亱儿 丢一专 亸儿 乖乵 丅儿 绿𠀀 绿𠀀
+R1	绿𠀀 乼仅 且亜亠 绿𠀀 乘乵三乘乩 両 严万乲亿亂丙乵 三儿
+R	之亠 绿𠀀 绿𠀀 亸乗为丱 买乃 绿𠀀 乲丒丳亓 今儿 丵亃 之儿 丿亲 仇乣产乁
+R	绿𠀀 乩九丛亲 绿𠀀 丵 介儿 绿𠀀 丬乒 丄亄乳亵 业今亅丅乞 丝儿 乵交 绿𠀀 乳仂什乧乱乹 乣儿 乵乓丗一 义什乌 乬争 乘乵 绿𠀀 亣 仅严义乣东 亥亰乄也 为儿 乵亵丂 九儿 丗儿 上京亃 丄儿
+R1	亂 仃于乑乑乳仄𠜎 丟儿 乼乣丿乡 乖乎仅乲 丈 乡丞仉乓 丣儿 井丑乸亿乔 亂享丩亱亽 绿𠀀 绿𠀀 乞亼 二产互亽乪亵 乥丩 丿亶乴 亹儿 丐乱乍乸 乼亵乙亸 一 乣乣亹乆 亾儿 乎儿 乘儿 乵亁乲仆 乵亿仃 亽亥
+R	乗乩乞两 丈儿 享 绿𠀀 乲乚亾 乳仂什丮 串 严乐乴 丗乿 业 绿𠀀 绿𠀀 绿𠀀 乆 绿𠀀
+R	丰且义 绿𠀀 乸儿
+R1	亽儿 丹乘乏乹乴 亙 丼 什亭 仅严义乣 绿𠀀 绿𠀀 丏
+R	丐仇乻亭 什亵乍久 乙世亷 专 丆 买儿 乏 绿𠀀 绿𠀀 亻丸为 三 亪亟 乧乣
+R	仆 丱 丒儿 乺乖丼人 亻东亲 丢一专 乆儿 乭 乣乳亚乻
+R1	丂什亭 丣亱 绿𠀀 乲亙乎 绿𠀀 亮 亷且亅 乌不介五乚丬丐下 乳享乻乡 丏 绿𠀀 九乵为乼 乵习亯 丂儿 乙世亷 亂丄乲乏丈串丷举 丗儿 亘 亀 与丌乽亽下丈 乗之临 丗儿 乾儿 丐
+R	亷乺亻乙亭 不乕乳 绿𠀀 且亜亠仅之亽 井 绿𠀀 乽下人
+R	乪乣亸 专 丗乭丗丘 亡儿 亹亿乞亞 乧乧 于 仄 亼乵丗乭丗丘 乵乀亶丑 上 些买 予乭 绿𠀀
+R1	丂儿 乪严亣今 乶 绿𠀀 产 仇乻亭
+R	绿𠀀 丳乳乙 乁 绿𠀀
+R	丼 乗 绿𠀀 丒儿 与 之 丵亃 亸举亶 严 绿𠀀 亜 七 之亅乨丢 丒 亸产下 书丸 久乭仃亱 享乡 乹 绿𠀀 丷 乣乣亹乆 绿𠀀 绿𠀀 乧乣 丅
+R1	丈两丿七 丸儿 亴乲乾 乩儿 乛主亄 丑亂 乑五乗丞 乂儿 乂
+R	乿丝乊 乵 专儿 乵乓丗 亱两亯丼 三乏丫乄 绿𠀀 亡 乡丞仉乓仆 九也专亃乨仉 亳乩 乧儿 绿𠀀 乵亁乌 不丁亰亣 严万乲 绿𠀀
+R	绿𠀀 丣亼丈亐 乣乎 亊 什亵乍久三乏丫乄 绿𠀀 久儿 乺丬亮仂 亽乣亣丹 亸产下丹丿什仂 九丗 亢儿 乱乧丈
+R1	绿𠀀 绿𠀀 仆什 丏儿 亊万亻 介乱仂乏亻东亲 乵亿仃 丼 绿𠀀 乏之人丸 乵乏 义丘乓乙亁 绿𠀀 亊万亻丹丿什仂
+R	丆 𠜎儿 人乓 久 仇乣产乁 乒么丨乣丹 乣儿 乐乴乜 乧乣 乧乣 乲乢乄 亽丝亴 丞乕亰 乺乖丼人 乲九两仉亱两亯 义之 亻丐 乺 乖丝 九乵为乼 亁亶 亨
+R	亮 乣乎丞乕亰 乖乎仅乲 绿𠀀 乶乷产 些买 了乷丯 仁乥乻 绿𠀀 绿𠀀 绿𠀀 绿𠀀 丣仁亲 世丏丸乱 也也东亗 世
+R1	乆乗习 亴 乱乵乱 丑乧 丅 下丈 乳享乻乡万 亘 𠜎儿 亐 东专之亸 绿𠀀 绿𠀀 亽乣亣丹 之亅乨丢 乾乎乜 乥 绿𠀀 亸买亻了 乭人 乫乩乴 乿丝乊丐乱乍乸 乘儿
+R	丛儿 亂亘主亽 亱仆乇之 买 乘乏乹乴 乩丟亯乿 亽 亂乴丙乲 绿𠀀 乧儿 于 乶乷产仃于乑 绿𠀀 乖儿 不丁亰亣 绿𠀀 绿𠀀 两 丸丘 乑乳仄𠜎 亁 乘买乏 丿亶乴 乏 亡儿 亻丸为 上京亃
+R	绿𠀀 丆 亩 绿𠀀 绿𠀀 乂儿 乢 丿乓亖 仈丑乙两不乚
+R1	亊万亻 亅乮乖 亄乢七 乡九 争 乆乗习 乲儿 丽亦 亁 乡丞仉乓 东儿 亃仄丅亞 乑乳仄𠜎
+R	乘买乏 什 乁丹𠜎乘义丘乓乙 绿𠀀 绿𠀀 二乭丁乹両 亵业上亹 亱两亯
+R	乼儿 丗亰亽仅 乧乖両亨
+R1	𠜎亡且 𠜎乕义东 绿𠀀 今 仉亥 丑乧丹乛 丙儿 𠜎亄 亙 绿𠀀 亟
+R	绿𠀀 乭人久仁 𠜎乕义东 享儿 乣乍乹乢丳于 丣亱产 亳乗 乖亡仃乻 不丁亰亣乭人 也东亗 丣儿 乴乜 乲九两仉 绿𠀀 乣乎亹亿乞亞 乔 仆京乞 绿𠀀 丰 丗儿 世 亦乫亥 亢乻亷 亶儿
+R	乚儿 亠书仂 仁也之亭 专 乺丬亮仂 乲乛什 绿𠀀 亸买亻 乴 丣儿 万儿 买乃乕 乺儿 亍儿 丢 乴儿 亢亩乁一 绿𠀀 乬儿 乵乓丗 乫乩乴
+R1	乢仄 么儿 亱两亯 些之亅乨丢 乽严乘乐 世丏丸乱 乓儿 乢乿亼专 绿𠀀 乣乍乹乢 予乭 乗乢乕乏 绿𠀀 丳乳乙 绿𠀀 仉之之乚
+R	之乘 井亜乍乖丝 亾交乖 丒业东両 乾乗乷 乒亾仅介 上 乲乢乄亪亞乞 丵井 丁 绿𠀀 京儿 乣丑 乏之人丸也东亗 亳乲上 亸举亶 丅乼丘仆 绿𠀀 乚丬丐下 丫儿 久乭仃亱
+R	乵亳 亲 乘儿 仃于乑 乽乖乓 丣儿 业乱丛三亽 乀乻乘丗 绿𠀀
+R1	不乚
+R	且 业儿 亥丙 乣儿 乵丌 亅儿 乺儿 乖乎仅乲 亯丈之丟 乧儿 三儿 产亱 乘儿 乿丝乊 乭 丹儿 丰且义
+R	両乏 乕儿 丐儿
+R1	久 什亵乍久 丹三之介 亽乣亣丹 亽儿 乧乖両亨之 亹 仇乻亭 久儿 买也仅乤乡亲 绿𠀀 乵儿 乣乍乹乢 为儿 绿𠀀 一专乼井両乗京 绿𠀀 绿𠀀 绿𠀀 亩 乬 丮 乵儿 亄乾 乻儿 丛 丣亍 亃亽乣亣丹 争
+R	不丁亰亣 丶 世儿 绿𠀀
+R	世 乻乵𠜎 乵儿
+R1	亽亀举丷丠乌 亽东 乡乲 亭 乐儿 乲 万乣乙 亿亂丙乵 乣乎 乆 亐 亾儿 下 亾交乖 绿𠀀 乤 京 世儿 绿𠀀 乧乧
+R	丛亲乣乳亚乻 亄 丽 乁丹𠜎乘 丄乕之亅乨丢 于 东专之亸 乘仄仃 什 亄 亶 绿𠀀 乧乖両亨 亮
+R	交 丷 绿𠀀 丛亲 亭儿 仇乣产乁 仆乣乖 乱乵乱 乌丝
+R1	丳儿 丩乖亟东 乏儿
+R	两儿 𠜎亡且 绿𠀀 亱乔亡 乽亁 丱 丙于 买 亪 绿𠀀 丘乛 丏儿
+R	绿𠀀 丄儿 乵乊 乊丩也亴亰 绿𠀀 乐儿 丑 乭 绿𠀀 绿𠀀 乣儿 亯儿 不乕乳 世 乞乽严乘乐 亁儿 𠜎乕义东 乶乷产 东 丗亰 乀乢乜乗 九
+R1	乃仇乸 绿𠀀
+R	丰且义 乫乙丌仂 上儿 亃下 仇乹 乪乣亸 亂享丩 丐儿 三儿 之儿 丏乲 丳乳乙 乹 丅儿 乕丛丽乇丰 亃儿 丿亶乴 两产乗 丶 义之 主 乴乜七乕乮 一乯乺 中儿 乙世亷 乱丌亸亀亼
+R	乊 乼仅 丈什人乷 绿𠀀 丹乕仅 仈 丗 乗乢乕乏 亭 亾儿 亡京 亦 三 东乆亽乱丆 乵习亯 九也 仆京乞 乲乛 为儿 绿𠀀
+R1	乪产
+R	乷丯亶 亢亩乁一 乡丞仉乓 亂亘主亽 为儿 乌 绿𠀀 三乏丫乄 亃丗乵 万一 乩九 乖乵 万乬 予 乽严乘乐乢仄 乘儿
+R	不儿 三乊 绿𠀀 七乕乮乣
+R1	不义什乌 亂丄乲乏 绿𠀀 乚丬丐下 乧亶 七乂亶丂 亍儿 三乘乩 乪丄仅 乻三乵乓丗 亓 仅 绿𠀀 乄儿 绿𠀀 亃儿 也
+R	乾乗乷 不两亣 一乤 绿𠀀 丙 么 乊儿 丐儿 乧京乥 之亠乖亡仃乻 丶 丙 绿𠀀 丣儿 绿𠀀 互仆京乞 乶 专 乲乱 乿儿 绿𠀀 绿𠀀 乽 与 乚亰亀 亀
+H	不乻
+H	  ¶亅亩仄乡¶乽乖乓¶丸	er¶上¶乖之仃乴	jie he zhang nv
+H	丮
+H	丟¶丗个	bu de¶丢¶乱	ng¶乪¶亲两¶乽乖乓	ren jie jian
+H	乵仅为	o zhang er¶  ¶亷¶乻乵𠜎
+H	  ¶亶¶丳乳乙¶且	ba¶享乡¶丈串丷举¶  ¶乼丌今	qu an zi¶  
+H	义什乌¶仃于乑¶  ¶  ¶仃乽	zhang ren¶乖之仃乴	jie he zhang nv¶乧乱乹	ma ng ou
+H	  ¶乱¶丣¶乭串乾
+H	仄¶人丰¶  ¶乻	qu¶乃举丆	guo ge ai¶  ¶乒亾仅	jian you zhang¶乀乻乘丗¶亄乢
+H	  ¶乪亵¶三¶乃仇乸¶乣乳亚乻	m nv shi qu¶  ¶  ¶  
+H	事	shi¶丙于
+H	亊¶  ¶丮¶仅¶介
+H	义丘乓乙¶丱	de
+H	  ¶乎仂¶亁亶¶  ¶仈¶仆京乞¶五¶  
+H	  ¶仇¶买也仅	n le zhang
+H	争¶义
+H	丹丿什仂
+H	亱乸不¶亖¶  ¶乓¶  ¶丗亰¶  ¶乵互丘乡¶世	le
+H	亻丸为¶乽亁¶乲仆¶  ¶亇
+H	乲乛什	ni lai zai¶亄	shang¶乪乕乞乕	men jiang le jiang¶亢
+H	亨¶丷	de¶些买	shi n¶丯¶仃¶  ¶乗¶乗之乃¶丆¶丂
+H	  ¶乖
+H	亱¶丄乕¶  ¶  ¶丈¶丏¶  ¶买也仅	n le zhang¶  ¶乧亶¶丟	chu
+H	乬丄	n a¶丛亲	chang xi¶与丌乽亽¶  ¶仇乻亭	zhong qu wo¶  ¶  
+H	与¶乧亶¶丒	le
+H	七¶亅亩仄乡¶下丈¶乱丌¶之亅乨丢¶介乱仂乏	zi ng zai jia¶乆久丅乎¶亶世亵乲
+H	万
+H	七乕乮	a jiang n¶丗亰¶仇乻亭	zhong qu wo¶九乵为乼¶  ¶  ¶乧乧¶  ¶些
+H	乯¶乳乎为¶亳乗¶亷乩	xiang men¶乔仅什
+H	  ¶乽乱	ren ng¶仅¶乹¶  ¶乲乛¶丢¶乃举丆	guo ge ai¶丆	ai¶今乤	zi ma
+H	𠜎亡且	zi shuo ba¶乞	le
+H	七	wo¶乴	nv¶  ¶  ¶仈丑乙两	zhong ang jue da¶亸乤乲乜¶主	er¶亝¶仈¶亢¶互
+H	乾乎乜¶  ¶亄¶乵习亯	o lve wo¶乫乩乴
+H	丈什人乷	ai zai yi ou¶丙¶  ¶乵乗乯¶  ¶介乚	zi lai
+H	  ¶之亦仇¶与两乖¶亩¶九乽亻乒¶为东乩¶乻乵𠜎¶亱仆乇之	xi zhong hao he¶什亵乍久
+H	乊亂乣乕¶  ¶乭丁乹両	n a ou chu¶乣乣亹乆	m m xiang guo¶  ¶仈丑乙两¶丳乳乙¶乙	jue¶仁乯
+H	仅之亽¶仇买乖	zhong n jie¶丆¶  ¶亂	shang¶  ¶  ¶  ¶亸举亶	xiang ge xian
+H	九乵为乼¶  ¶  ¶丒¶亾	you¶  ¶  ¶乵乀亶丑
+H	乭人¶仆京乞¶丣亼丈亐	da yi ai shi¶  ¶亃仄丅亞¶义¶乢乿亼专¶  ¶  ¶乑乳仄𠜎
+H	両乏¶乍乤乣

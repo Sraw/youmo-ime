@@ -270,7 +270,7 @@ class UserParityTest {
         }
     }
 
-    private companion object {
+    internal companion object {
         const val SEED = 20261202
         const val DATA = "fixture.data"
         const val MERGED = "merged.ymd"
