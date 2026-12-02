@@ -19,7 +19,7 @@ pub const LUAN17: &str = "Luan17";
 /// `EngineSettings.STROKE_GROUP`: 笔画's table settings.
 pub const STROKE_GROUP: &str = "Stroke";
 /// `StrokeFilter.SINGLES`.
-pub const STROKE_SINGLES: i32 = 3;
+pub const STROKE_SINGLES: i32 = crate::stroke::FILTER_SINGLES as i32;
 
 /// `EngineSettings.SCHEMES`: libime's config names to the schemes' own, in that order.
 pub const SCHEMES: [(&str, &str); 5] =

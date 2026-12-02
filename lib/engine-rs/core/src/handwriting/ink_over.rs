@@ -10,6 +10,26 @@ use crate::text::{Text, code_point_count, offset_by_code_points, take_last};
 /// `InkOver.MAX_PICKS`.
 const MAX_PICKS: usize = 16;
 
+/// Lends the handwriting what it reads by for one call (true) and takes it back (false): an engine whose sessions
+/// share one user model hands it to whichever session is called.
+pub type Lend<'d> = Box<dyn FnMut(&mut HandwritingSession<'d>, bool) + 'd>;
+
+// [f] on [h], with what [lend] lends it for the call
+fn lent<'d, T>(
+    lend: &mut Option<Lend<'d>>,
+    h: &mut HandwritingSession<'d>,
+    f: impl FnOnce(&mut HandwritingSession<'d>) -> T,
+) -> T {
+    if let Some(l) = lend.as_mut() {
+        l(h, true);
+    }
+    let out = f(h);
+    if let Some(l) = lend.as_mut() {
+        l(h, false);
+    }
+    out
+}
+
 /// `InkOver`: a Chinese input method's [session](Self::session) written on over its keys (the toolbar's 手写): an
 /// Ink action goes to its own [HandwritingSession], which takes every action while it shows anything. A letter puts
 /// its best sentence in and types into the session; a first stroke while the session has input puts that in first,
@@ -18,6 +38,7 @@ pub struct InkOver<'d, S: Session> {
     pub session: S,
     make: Box<dyn FnMut() -> HandwritingSession<'d> + 'd>,
     made: Option<HandwritingSession<'d>>,
+    lend: Option<Lend<'d>>,
     inner: Option<Snapshot>,
     inked: Option<Snapshot>,
     written: Text,
@@ -32,6 +53,7 @@ impl<'d, S: Session> InkOver<'d, S> {
             session,
             make,
             made: None,
+            lend: None,
             inner: None,
             inked: None,
             written: Text::new(),
@@ -40,15 +62,34 @@ impl<'d, S: Session> InkOver<'d, S> {
         }
     }
 
+    /// What the handwriting reads by, lent for each of its calls.
+    pub fn with_lend(mut self, lend: Lend<'d>) -> Self {
+        self.lend = Some(lend);
+        self
+    }
+
     /// `handwriting`: the handwriting session, made at first need with the session's learning and the text before.
     pub fn handwriting(&mut self) -> &mut HandwritingSession<'d> {
         if self.made.is_none() {
             let mut h = (self.make)();
             h.set_learning(self.session.learning());
-            h.apply(&Action::Context(Context::of(self.written.clone())));
+            let c = Action::Context(Context::of(self.written.clone()));
+            lent(&mut self.lend, &mut h, |h| h.apply(&c));
             self.made = Some(h);
         }
         self.made.as_mut().expect("made")
+    }
+
+    // [action] to the handwriting if made
+    fn made_apply(&mut self, action: &Action) -> Option<Snapshot> {
+        let h = self.made.as_mut()?;
+        Some(lent(&mut self.lend, h, |h| h.apply(action)))
+    }
+
+    // [action] to the handwriting, made at first need
+    fn hw_apply(&mut self, action: &Action) -> Snapshot {
+        self.handwriting();
+        self.made_apply(action).expect("made")
     }
 
     /// `handwritingMade`.
@@ -79,9 +120,7 @@ impl<'d, S: Session> InkOver<'d, S> {
             Action::Context(c) => take_last(&c.before, Context::HOST_CHARS),
             _ => Text::new(),
         };
-        if let Some(h) = self.made.as_mut() {
-            h.apply(action);
-        }
+        self.made_apply(action);
         self.inked = None;
         let s = self.inner_apply(action);
         self.inner_wrote = false;
@@ -102,7 +141,7 @@ impl<'d, S: Session> InkOver<'d, S> {
         // a reading of a piece already ended (the pad's word came late) is dropped: the session keeps its input, else
         // 中's late reading would put a hardware n's first candidate in
         if !self.inking() && piece != NO_PIECE && piece <= self.handwriting().ended() {
-            let dropped = self.handwriting().apply(action);
+            let dropped = self.hw_apply(action);
             return self.still(dropped);
         }
         let put = self.typing().then(|| self.put_typed());
@@ -113,9 +152,7 @@ impl<'d, S: Session> InkOver<'d, S> {
             }
             if self.inner_wrote {
                 let c = self.context();
-                if let Some(h) = self.made.as_mut() {
-                    h.apply(&c);
-                }
+                self.made_apply(&c);
             }
             self.inner_wrote = false;
         }
@@ -178,21 +215,22 @@ impl<'d, S: Session> InkOver<'d, S> {
         // tell the handwriting at once, so its journal knows the text after its sentence is not its own
         if !s.commit.is_empty() {
             let c = self.context();
-            if let Some(h) = self.made.as_mut() {
-                self.inked = Some(h.apply(&c));
+            if let Some(i) = self.made_apply(&c) {
+                self.inked = Some(i);
             }
         }
         // the handwriting hears an app backspace too, to take back a sentence it put in (FieldJournal)
-        if *action == Action::Backspace && !s.handled {
-            if let Some(h) = self.made.as_mut() {
-                self.inked = Some(h.apply(action));
-            }
+        if *action == Action::Backspace
+            && !s.handled
+            && let Some(i) = self.made_apply(action)
+        {
+            self.inked = Some(i);
         }
         s
     }
 
     fn ink_apply(&mut self, action: &Action) -> Snapshot {
-        let s = self.handwriting().apply(action);
+        let s = self.hw_apply(action);
         self.inked = Some(s.clone());
         self.last_ink = true;
         self.wrote(&s);
@@ -214,13 +252,14 @@ impl<'d, S: Session> InkOver<'d, S> {
         self.written = take_last(&all, Context::HOST_CHARS);
     }
 
-    fn shown(&mut self) -> &mut dyn Session {
+    // [f] on what is shown: the handwriting while it shows anything
+    fn shown<T>(&mut self, f: impl FnOnce(&mut dyn Session) -> T) -> T {
         if self.inking()
             && let Some(h) = self.made.as_mut()
         {
-            return h;
+            return lent(&mut self.lend, h, |h| f(h));
         }
-        &mut self.session
+        f(&mut self.session)
     }
 }
 
@@ -273,34 +312,35 @@ impl<S: Session> Session for InkOver<'_, S> {
     }
 
     fn candidates(&mut self, from: i32, count: i32) -> Vec<Choice> {
-        self.shown().candidates(from, count)
+        self.shown(|s| s.candidates(from, count))
     }
 
     fn offers(&mut self, index: i32) -> Offers {
-        self.shown().offers(index)
+        self.shown(|s| s.offers(index))
     }
 
     fn why(&mut self, index: i32) -> Option<Why> {
-        self.shown().why(index)
+        self.shown(|s| s.why(index))
     }
 
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {
-        self.shown().reading_of(index)
+        self.shown(|s| s.reading_of(index))
     }
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
-        self.shown().looked_up(index)
+        self.shown(|s| s.looked_up(index))
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
-        self.shown().block_scope(index)
+        self.shown(|s| s.block_scope(index))
     }
 
     fn reread(&mut self) -> Option<Snapshot> {
         if !(self.inking() || self.last_ink) {
             return self.session.reread();
         }
-        let s = self.made.as_mut()?.reread();
+        let h = self.made.as_mut()?;
+        let s = lent(&mut self.lend, h, |h| h.reread());
         if let Some(s) = &s {
             self.inked = Some(s.clone());
         }
@@ -316,7 +356,7 @@ impl<S: Session> Session for InkOver<'_, S> {
             self.session.passed_on();
         }
         if let Some(h) = self.made.as_mut() {
-            h.passed_on();
+            lent(&mut self.lend, h, |h| h.passed_on());
         }
     }
 

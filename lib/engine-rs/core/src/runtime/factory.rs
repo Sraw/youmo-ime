@@ -2,9 +2,9 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! Each input method's session from the settings and the user's habits (`SessionFactory.kt`). The pinyin family,
-//! 笔画查字 over full pinyin and 双拼, and English are made here; tables and 笔画 are reached through [Seams], and an
-//! [Unported] session stands in where no seam answers. Glide and handwriting over the keys are not put round them
-//! yet: [Typing] answers a stroke filter and ending input as they would with nothing to act on.
+//! 笔画查字 over full pinyin and 双拼, glide over them, and English are made here; tables and 笔画 are reached
+//! through [Seams], and an [Unported] session stands in where no seam answers. 笔画筛选 and handwriting over the
+//! keys go round them as Kotlin's `make` puts them.
 
 use super::assets::EngineAssets;
 use super::extensions::DecoderExtensions;
@@ -13,8 +13,16 @@ use super::learner::Learner;
 use super::lexicon::{Home, Lexicon};
 use super::settings::EngineSettings;
 use super::{EngineSession, im};
+use crate::data::NO_WORD;
 use crate::english::{EnglishParts, EnglishPhrases, EnglishSession, EnglishUser};
+use crate::glide::pinyin_glide::{SEPARATOR, WEIGHTS};
+use crate::glide::session::{BlockOther, NINE_KEYS_READINGS, Read, Withheld, glided_key};
+use crate::glide::{GlideLayout, GlideSession, GlideUser, PinyinGlide, Spelling as GlideSpelling};
+use crate::handwriting::session::NO_PIECE;
+use crate::handwriting::{HandwritingParts, HandwritingSession, InkOver};
 use crate::lattice::CoarseWords;
+use crate::lattice::UserWords;
+use crate::lattice::{Penalties, WordScorer};
 use crate::learn::Commit;
 use crate::learn::record::{Code, kinds};
 use crate::learn::{Habits, LearnTo};
@@ -26,14 +34,16 @@ use crate::pinyin::{
 use crate::reading::ReadingTable;
 use crate::reading::WordReading;
 use crate::session::{
-    Action, BlockScope, Choice, Clock, HandedBack, Keys, NoParts, Offers, PinyinParts, PinyinSession, Session,
-    Snapshot, Why,
+    Action, BlockScope, Choice, Clock, GlidePath, GlideReading, HandedBack, Keys, NoParts, Offers, PinyinParts,
+    PinyinSession, Session, Snapshot, Why,
 };
 use crate::stroke::lookup::{self, StrokeLookup};
-use crate::text::{Text, u16s};
-use crate::user::Entry;
-use crate::user::UserModel;
-use std::cell::RefCell;
+use crate::stroke::{FILTER_LOOK_AHEAD, Mainland, StrokeFilter, StrokeFilterSession};
+use crate::text::{Text, lossy, u16s};
+use crate::user::scorer::DEFAULT_WEIGHT;
+use crate::user::{Entry, UserModel, UserScorer, word_lists};
+use std::cell::{Cell, RefCell};
+use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::OnceLock;
 
@@ -45,6 +55,46 @@ pub struct Parts<'d> {
     pub learner: Rc<RefCell<Learner>>,
     pub clock: Rc<Clock>,
     pub extensions: Rc<DecoderExtensions<'d>>,
+    /// `pinyinGlide`: read when first glided, one for every session.
+    pub pinyin_glide: Rc<RefCell<Option<PinyinGlide<'d>>>>,
+    /// `inkEndedBefore()`: the latest handwriting piece of any session, as of the last call through a door.
+    pub latest_piece: Rc<Cell<i32>>,
+}
+
+impl<'d> Parts<'d> {
+    /// The parts of a new engine.
+    pub fn new(assets: Rc<EngineAssets<'d>>, lexicon: Lexicon<'d>, learner: Learner, clock: Rc<Clock>) -> Self {
+        let extensions = Rc::new(DecoderExtensions::new(assets.pinyin.dictionary.node_count()));
+        Parts {
+            assets,
+            lexicon: Rc::new(RefCell::new(lexicon)),
+            learner: Rc::new(RefCell::new(learner)),
+            clock,
+            extensions,
+            pinyin_glide: Rc::default(),
+            latest_piece: Rc::new(Cell::new(NO_PIECE)),
+        }
+    }
+
+    // `sessionUser`: as installed, or the habits-off model while habits are off
+    fn session_user(&self) -> Home<'d> {
+        let mut learner = self.learner.borrow_mut();
+        let mut lexicon = self.lexicon.borrow_mut();
+        if learner.use_habits { lexicon.user(&mut learner) } else { lexicon.fresh_user(&mut learner) }
+    }
+
+    // `addedNow`: none while habits are off
+    fn added_now(&self) -> Vec<Text> {
+        if self.learner.borrow().use_habits { self.lexicon.borrow().added_texts() } else { Vec::new() }
+    }
+
+    // `coarse()`: coarse words minus the added words
+    fn coarse(&self) -> CoarseWords {
+        let added = self.added_now();
+        let words: Vec<String> = coarse_list().iter().filter(|w| !added.contains(&u16s(w))).cloned().collect();
+        let index = self.assets.index;
+        CoarseWords::of(&words, |w| index.find(&u16s(w)))
+    }
 }
 
 /// The construction seams for the input methods whose sessions other parts port (`SessionFactory.table`,
@@ -79,7 +129,8 @@ pub fn coarse_list() -> &'static [String] {
     })
 }
 
-/// `SessionFactory.make`: [im]'s session; an [Unported] one where neither this port nor a seam makes it.
+/// `SessionFactory.make`: [im]'s session, 笔画筛选 round it where it filters by strokes and handwriting over its
+/// keys outermost; an [Unported] one where neither this port nor a seam makes it.
 pub fn make<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>, seams: &dyn Seams<'d>) -> Box<dyn EngineSession + 'd> {
     let made: Option<Box<dyn EngineSession + 'd>> = match im {
         im::STROKE => seams.stroke(s, parts),
@@ -87,7 +138,77 @@ pub fn make<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>, seams: &dyn Sea
         _ if im::is_table(im) => seams.table(im, s, parts),
         _ => pinyin_family(im, s, parts).map(|p| over_pinyin(im, p, s, parts)),
     };
-    made.unwrap_or_else(|| Box::new(Unported { im: im.to_string(), learning: true }))
+    let made = made.unwrap_or_else(|| Box::new(Unported { im: im.to_string(), learning: true }));
+    let made: Box<dyn EngineSession + 'd> =
+        if im::filters_by_strokes(im) { Box::new(stroke_filter(made, s, parts)) } else { made };
+    if im::writes_on_keys(im) { Box::new(ink_over(made, s, parts)) } else { made }
+}
+
+// `StrokeFilter(it, assets::strokes, pageSize, singles) { charInfo.orderStartsWith }`
+fn stroke_filter<'d>(
+    made: Box<dyn EngineSession + 'd>,
+    s: &EngineSettings,
+    parts: &Parts<'d>,
+) -> StrokeFilterSession<'d, 'd, Box<dyn EngineSession + 'd>> {
+    let assets = &parts.assets;
+    let mainland: &'d dyn Mainland = match assets.char_info() {
+        Some(c) => c,
+        None => &(),
+    };
+    let singles = s.stroke_singles.max(0) as usize;
+    let filter = assets.strokes().map(|st| StrokeFilter::new(st, mainland, FILTER_LOOK_AHEAD, singles));
+    StrokeFilterSession::new(made, filter, s.page_size as usize)
+}
+
+// `InkOver(it, ::handwritingSession)`: the user's model lent to the handwriting for each of its calls
+fn ink_over<'d>(
+    made: Box<dyn EngineSession + 'd>,
+    s: &EngineSettings,
+    parts: &Parts<'d>,
+) -> InkOver<'d, Box<dyn EngineSession + 'd>> {
+    let (p, settings) = (parts.clone(), s.clone());
+    let home: Rc<RefCell<Option<Home<'d>>>> = Rc::default();
+    let made_home = home.clone();
+    let make = Box::new(move || {
+        let user = p.session_user();
+        *made_home.borrow_mut() = Some(user);
+        handwriting_session(&settings, &p)
+    });
+    let lend = Box::new(move |h: &mut HandwritingSession<'d>, lending: bool| {
+        let home = home.borrow();
+        let Some(home) = home.as_ref() else { return };
+        if lending {
+            h.user = home.borrow_mut().take();
+        } else if let Some(mut side) = h.user.take() {
+            side.sync();
+            *home.borrow_mut() = Some(side);
+        }
+    });
+    InkOver::new(made, make).with_lend(lend)
+}
+
+/// `handwritingSession`: read as pinyin reads a sentence, its words, the user's among them, and their counts.
+fn handwriting_session<'d>(s: &EngineSettings, parts: &Parts<'d>) -> HandwritingSession<'d> {
+    let assets = &parts.assets;
+    let mut p = HandwritingParts::new(assets.pinyin, assets.index);
+    p.coarse = parts.coarse();
+    p.page_size = s.page_size as usize;
+    p.prediction = s.prediction;
+    let (lexicon, learner) = (parts.lexicon.clone(), parts.learner.clone());
+    p.block = Some(Box::new(move |m: Option<&mut UserModel<'d>>, e: &Entry| {
+        let entries = [e.clone()];
+        lexicon.borrow_mut().list_blocked(&entries);
+        if let Some(m) = m {
+            m.block(e);
+        }
+        lexicon.borrow().block_homes(&entries);
+        learner.borrow_mut().unpin_everywhere(std::slice::from_ref(&e.text));
+    }));
+    let learner = parts.learner.clone();
+    p.forgotten = Box::new(move |t| learner.borrow_mut().habits().forget(t));
+    p.ended = parts.latest_piece.get();
+    p.habits = parts.learner.borrow_mut().habits_now();
+    HandwritingSession::new(p, None)
 }
 
 // `ENGLISH ->`: the record's English words while habits are on, the phrases' wall time from the clock
@@ -114,16 +235,105 @@ impl EngineSession for EnglishSession<'_> {
     fn is_english(&self) -> bool {
         true
     }
+
+    // read by the session itself as the key comes
+    fn glide(&mut self, g: GlidePath) -> Option<Action> {
+        Some(Action::Glide { glide: Some(g), readings: None })
+    }
 }
 
-// `strokeLookup` where Kotlin puts one: full pinyin's u; full 双拼's capital U, but 乱序17's screen has no p
+// `strokeLookup` where Kotlin puts one: full pinyin's u; full 双拼's capital U, but 乱序17's screen has no p; glide
+// round full pinyin, the nine keys and full 双拼
 fn over_pinyin<'d>(im: &str, typing: Typing<'d>, s: &EngineSettings, parts: &Parts<'d>) -> Box<dyn EngineSession + 'd> {
+    let home = typing.home.clone();
     let key = match im {
-        im::PINYIN => lookup::KEY,
-        im::SHUANGPIN if s.chaizi && s.scheme_name() != "LUAN17" => CAPITAL_U,
-        _ => return Box::new(typing),
+        im::PINYIN => Some(lookup::KEY),
+        im::SHUANGPIN if s.chaizi && s.scheme_name() != "LUAN17" => Some(CAPITAL_U),
+        _ => None,
     };
-    Box::new(stroke_lookup(typing, key, s, parts))
+    let inner: Box<dyn EngineSession + 'd> = match key {
+        Some(key) => Box::new(stroke_lookup(typing, key, s, parts)),
+        None => Box::new(typing),
+    };
+    let spelling = match im {
+        im::PINYIN | im::T9 => GlideSpelling::full(),
+        im::SHUANGPIN => GlideSpelling::shuangpin(s.scheme()),
+        _ => return inner,
+    };
+    let between = Action::Key { char: SEPARATOR, glided: false, at: f32::NAN, touch: None, caps_lock: false };
+    let read = pinyin_read(parts, home, spelling);
+    let mut g = GlideSession::new(inner, between, read)
+        .blocked(glide_held_back(parts))
+        .held_back(Box::new(held_back))
+        .block_other(block_other_reading(parts));
+    if im == im::T9 {
+        g = g.typed(Box::new(|c| {
+            if c == SEPARATOR { glided_key(c) } else { Action::Letter { letter: c, again: false, glided: true } }
+        }));
+        g = g.readings(NINE_KEYS_READINGS);
+    }
+    Box::new(g)
+}
+
+// `pinyinGlide.decode(g.path, g.layout, n, spelling)` with `glideUser()`: the session's model, scored as it scores
+fn pinyin_read<'d>(parts: &Parts<'d>, home: Home<'d>, spelling: GlideSpelling) -> Read<'d> {
+    let (glide, assets) = (parts.pinyin_glide.clone(), parts.assets.clone());
+    Box::new(move |g: &GlidePath, n| {
+        let layout = GlideLayout::new(&g.keys);
+        let mut glide = glide.borrow_mut();
+        let glide =
+            glide.get_or_insert_with(|| PinyinGlide::new(assets.pinyin, assets.index, WEIGHTS, Penalties::default()));
+        let mut home_side = home.borrow_mut();
+        let Some(side) = home_side.as_mut() else {
+            return glide.decode(&g.path, &layout, n, &spelling, &GlideUser::none());
+        };
+        side.sync();
+        let model = &side.model;
+        let scorer = UserScorer::new(&assets.pinyin.model, model, DEFAULT_WEIGHT);
+        let context = scorer.context(NO_WORD, NO_WORD);
+        let trigrams = scorer.trigrams(context);
+        let unigram = |w: i32| scorer.score_after(context, trigrams, w);
+        let learned = |w: i32| model.count(w) > 0.0;
+        let blocked = |w: i32, node: i32| model.blocked_at(w, node);
+        // `user to user.changes`: the model by identity, as its home
+        let user = GlideUser {
+            version: Some(vec![Rc::as_ptr(&home) as usize as i64, i64::from(model.changes)]),
+            unigram: Some(&unigram),
+            words: Some(model as &dyn UserWords),
+            learned: Some(&learned),
+            blocked: &blocked,
+        };
+        glide.decode(&g.path, &layout, n, &spelling, &user)
+    })
+}
+
+// `glideHeldBack()`: blocked words and coarse ones not added by the user, as the decoders leave out
+fn glide_held_back<'d>(parts: &Parts<'d>) -> Withheld<'d> {
+    let added = parts.added_now();
+    let coarse: HashSet<Text> = coarse_list().iter().map(|w| u16s(w)).filter(|w| !added.contains(w)).collect();
+    let lexicon = parts.lexicon.clone();
+    Box::new(move |w| lexicon.borrow_mut().withheld(w) || coarse.contains(w))
+}
+
+// `heldBack(pinyin)`: a glide's word the session held back, committed anyway, learned as a pick over the first
+fn held_back(s: &mut Box<dyn EngineSession + '_>, r: &GlideReading) {
+    if !s.learning() || r.pinyin.is_empty() {
+        return;
+    }
+    let first = s.candidates(0, 1).into_iter().next().map(|c| c.text).unwrap_or_default();
+    s.held_back(&r.word, &r.pinyin, first);
+}
+
+// `blockOtherReading`: a glide's other reading blocked as a long press would; none where it does not read so
+fn block_other_reading<'d>(parts: &Parts<'d>) -> BlockOther<'d> {
+    let (lexicon, learner) = (parts.lexicon.clone(), parts.learner.clone());
+    Box::new(move |r: &GlideReading, act| {
+        let Some(e) = word_lists::entry(&lossy(&r.word), &lossy(&r.pinyin)) else { return false };
+        if act {
+            lexicon.borrow_mut().block_all(&[e], &mut learner.borrow_mut());
+        }
+        true
+    })
 }
 
 /// `strokeLookup(pinyin, key)`: 笔画查字 over a pinyin session, its blocks filed under the strokes' own table.
@@ -155,8 +365,8 @@ fn stroke_code(strokes: &[u16]) -> Code {
 }
 
 impl EngineSession for StrokeLookup<'_, Typing<'_>> {
-    fn end_input(&mut self) -> Option<Snapshot> {
-        self.pinyin.writes_on_keys.then(|| self.apply(&Action::Reset))
+    fn held_back(&mut self, word: &[u16], reading: &[u16], first: Text) {
+        self.pinyin.held_back(word, reading, first);
     }
 }
 
@@ -225,7 +435,7 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
         }
         _ => return None,
     };
-    Some(pinyin_session(im, typing, s, parts))
+    Some(pinyin_session(typing, s, parts))
 }
 
 fn with_latin<'d>(assets: &Rc<EngineAssets<'d>>) -> Vec<&'d dyn LatinSource> {
@@ -250,7 +460,7 @@ impl<'d> Spec<'d> {
 }
 
 // `pinyinSession`: built-in phrases only on full pinyin's keyboards; the model as the habits switch says
-fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Parts<'d>) -> Typing<'d> {
+fn pinyin_session<'d>(spec: Spec<'d>, s: &EngineSettings, parts: &Parts<'d>) -> Typing<'d> {
     let mut learner = parts.learner.borrow_mut();
     let habits = learner.use_habits;
     let mut lexicon = parts.lexicon.borrow_mut();
@@ -291,7 +501,7 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     p.extensions = Some(parts.extensions.for_session(home.clone()));
     drop(lexicon);
     drop(learner);
-    Typing::new(im, PinyinSession::new(p, None), home)
+    Typing::new(PinyinSession::new(p, None), home)
 }
 
 // the session's `block`, as PinyinSession takes it
@@ -395,26 +605,15 @@ fn keyed_chaizi<'d>(
     Box::new(KeyedChaizi { parts: parts.clone(), letters: letters.clone(), scheme, table: RefCell::new(None) })
 }
 
-/// A pinyin-family session as the engine holds it: its user model lent from [Home] for each call; over it, the
-/// wrappers Kotlin puts round it (StrokeFilter, InkOver) as far as they act without their ported parts: a stroke
-/// with no stroke data shows what was shown, and ending input is a reset with nothing written over the keys.
+/// A pinyin-family session as the engine holds it: its user model lent from [Home] for each call.
 pub struct Typing<'d> {
     session: PinyinSession<'d>,
-    home: Home<'d>,
-    filters: bool,
-    writes_on_keys: bool,
-    under: Option<Snapshot>,
+    pub(super) home: Home<'d>,
 }
 
 impl<'d> Typing<'d> {
-    fn new(im: &str, session: PinyinSession<'d>, home: Home<'d>) -> Self {
-        Typing {
-            session,
-            home,
-            filters: im::filters_by_strokes(im),
-            writes_on_keys: im::writes_on_keys(im),
-            under: None,
-        }
+    fn new(session: PinyinSession<'d>, home: Home<'d>) -> Self {
+        Typing { session, home }
     }
 
     // the model lent for one call, its learning applied as it comes home
@@ -436,18 +635,7 @@ impl<'d> Typing<'d> {
 
 impl Session for Typing<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
-        if self.filters && matches!(action, Action::Stroke(_)) {
-            // StrokeFilter.unchanged: no stroke data, nothing to filter by
-            return match &self.under {
-                Some(u) => Snapshot { commit: Text::new(), delete_before: 0, handled: true, ..u.clone() },
-                None => super::keyboard_pair::nothing(),
-            };
-        }
-        let out = self.lent(|s| s.apply(action));
-        if self.filters {
-            self.under = Some(out.clone());
-        }
-        out
+        self.lent(|s| s.apply(action))
     }
 
     fn reads(&self, c: u16) -> bool {
@@ -524,8 +712,8 @@ impl Session for Typing<'_> {
 }
 
 impl EngineSession for Typing<'_> {
-    fn end_input(&mut self) -> Option<Snapshot> {
-        self.writes_on_keys.then(|| self.apply(&Action::Reset))
+    fn held_back(&mut self, word: &[u16], reading: &[u16], first: Text) {
+        self.lent(|p| p.held_back(word, reading, || first));
     }
 }
 

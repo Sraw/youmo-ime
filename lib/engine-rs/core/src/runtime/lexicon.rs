@@ -45,6 +45,9 @@ pub struct Lexicon<'d> {
     blocked_texts: Option<HashSet<Text>>,
     files: Option<Arc<dyn UserFiles>>,
     english_blocks: Option<Rc<RefCell<EnglishBlocks>>>,
+    // the one book every session shares while habits are on, read at first need
+    phrases: RefCell<Option<PhraseBook>>,
+    common_words: RefCell<Option<CommonWordBook>>,
 }
 
 impl<'d> Lexicon<'d> {
@@ -60,6 +63,8 @@ impl<'d> Lexicon<'d> {
             fresh: Rc::default(),
             fresh_made: false,
             blocked_texts: None,
+            phrases: RefCell::default(),
+            common_words: RefCell::default(),
         }
     }
 
@@ -326,15 +331,22 @@ impl<'d> Lexicon<'d> {
         self.drop_user();
     }
 
-    /// `phrases`: the user's custom phrases over the built-ins; built-ins alone while habits are off.
+    /// `phraseBook`: the user's custom phrases over the built-ins, one book for every session, so a phrase
+    /// deleted in one is gone from all; while habits are off a fresh one each, built-ins alone.
     pub fn phrases(&self, habits: bool) -> PhraseBook {
-        let text = if habits { self.additions.as_ref().map_or("", |a| a.phrases.as_str()) } else { "" };
-        PhraseBook::new(CustomPhrases::parse(text), CustomPhrases::built_in(), Box::new(|_| Ok(())))
+        let book =
+            |text: &str| PhraseBook::new(CustomPhrases::parse(text), CustomPhrases::built_in(), Box::new(|_| Ok(())));
+        if !habits {
+            return book("");
+        }
+        let text = self.additions.as_ref().map_or("", |a| a.phrases.as_str());
+        self.phrases.borrow_mut().get_or_insert_with(|| book(text)).clone()
     }
 
-    /// `commonWords`: read as the phrases are.
+    /// `commonWords`: read once, one book for every session, as the phrases are.
     pub fn common_words(&self) -> CommonWordBook {
         let text = self.additions.as_ref().map_or("", |a| a.common_words.as_str());
-        CommonWordBook::new(CommonWords::parse(text, &|_| HashMap::new()).words, Box::new(|_| Ok(())))
+        let read = || CommonWordBook::new(CommonWords::parse(text, &|_| HashMap::new()).words, Box::new(|_| Ok(())));
+        self.common_words.borrow_mut().get_or_insert_with(read).clone()
     }
 }
