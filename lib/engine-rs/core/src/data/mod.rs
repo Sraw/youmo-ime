@@ -12,6 +12,7 @@
 
 mod bits;
 mod char_info;
+mod char_levels;
 mod code_table;
 mod file;
 mod ngram;
@@ -21,6 +22,7 @@ mod word_index;
 
 pub use bits::{BitPacked, EliasFano};
 pub use char_info::{CharEntry, CharInfo};
+pub use char_levels::{CharLevels, Level};
 pub use code_table::{CodeTable, StringTable};
 pub use file::DataFile;
 pub use ngram::{ModelScorer, NgramModel, Trigrams, java_max, java_min0};
