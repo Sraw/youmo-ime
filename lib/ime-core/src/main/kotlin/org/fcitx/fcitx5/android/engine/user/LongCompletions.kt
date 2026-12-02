@@ -12,7 +12,7 @@ import org.fcitx.fcitx5.android.engine.user.UserModel.Entry
  * The entries of [LongWords.MIN] syllables or more of [model] offered whole where the input reads their start:
  * the user's in one tree, the imported-only in another, so tens of thousands of imports never crowd theirs out.
  */
-internal class LongCompletions(private val model: UserModel) {
+class LongCompletions internal constructor(private val model: UserModel) {
 
     /** A sentence of the user's dictionary whose start the input reads: [mine] if added or owned, else only imported. */
     class Completion(val id: Int, val entry: Entry, val mine: Boolean, val count: Float)
@@ -37,19 +37,20 @@ internal class LongCompletions(private val model: UserModel) {
     var made = 0
         private set
 
-    fun changed() {
+    internal fun changed() {
         changes++
     }
 
-    fun mineLong(): LongWords {
+    internal fun mineLong(): LongWords {
         mine?.takeIf { mineOf == changes }?.let { return it }
         val ids = ArrayList<Int>()
         val entries = ArrayList<Entry>()
-        for ((entry, id) in model.entryIds()) {
-            if (entry.syllables.size >= LongWords.MIN && model.mine(id, entry)) {
-                ids += id
-                entries += entry
-            }
+        // by id, then reading: equal starts must not come in a hash map's order
+        val taken = model.entryIds().entries.filter { (entry, id) -> entry.syllables.size >= LongWords.MIN && model.mine(id, entry) }
+            .sortedWith { a, b -> if (a.value != b.value) a.value.compareTo(b.value) else compareSyllables(a.key.syllables, b.key.syllables) }
+        for ((entry, id) in taken) {
+            ids += id
+            entries += entry
         }
         made++
         mineIds = ids.toIntArray()
@@ -66,7 +67,7 @@ internal class LongCompletions(private val model: UserModel) {
     }
 
     /** The imported long ones by place: those come since merged in, those gone let go. */
-    fun importLong(): LongWords? {
+    internal fun importLong(): LongWords? {
         val imports = model.importedWords() ?: return null
         val was = imported
         if (was != null && imports === importedFrom && importedOf == imports.version) return was
@@ -113,7 +114,8 @@ internal class LongCompletions(private val model: UserModel) {
             }
             walked += imported.walked
         }
-        return found.values.sortedWith(compareBy<Completion>({ !it.mine }, { -it.count }, { it.entry.syllables.size }, { it.entry.text }))
+        // then by reading: which of a text's readings stays must not hang on a hash map's order
+        return found.values.sortedWith(compareBy<Completion>({ !it.mine }, { -it.count }, { it.entry.syllables.size }, { it.entry.text }).thenComparator { a, b -> compareSyllables(a.entry.syllables, b.entry.syllables) })
             .distinctBy { it.entry.text }.take(max)
     }
 
@@ -121,5 +123,10 @@ internal class LongCompletions(private val model: UserModel) {
         if (entry in found || model.mine(id, entry) != mine || model.blockedEntry(id, entry)) return false
         found[entry] = Completion(id, entry, mine, model.count(id))
         return true
+    }
+
+    private fun compareSyllables(a: IntArray, b: IntArray): Int {
+        for (i in 0 until minOf(a.size, b.size)) if (a[i] != b[i]) return a[i].compareTo(b[i])
+        return a.size.compareTo(b.size)
     }
 }

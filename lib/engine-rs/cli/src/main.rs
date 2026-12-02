@@ -6,17 +6,20 @@
 //! - `dump <pinyin.data> <inputs> [--no-typos]`: each input line decoded from scratch, in the format of
 //!   ime-eval's `decode-dump`, so the two outputs compare byte for byte.
 //! - `bench <pinyin.data> <inputs> [rounds]`: decode times, whole inputs and every key prefix.
+//! - `user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]`: a user model made from the log as the script
+//!   says, and the decoder over it, in the lines of ime-eval's UserDump.
 
 use std::io::{BufWriter, Write};
 use std::process::ExitCode;
 use std::time::Instant;
 use youmo_engine::data::{ModelScorer, NO_WORD};
 use youmo_engine::lattice::{Decoder, DecoderParts};
+use youmo_engine::user::{DictionaryFile, WordIndex};
 use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]"
+        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]"
     );
     ExitCode::from(2)
 }
@@ -38,8 +41,33 @@ fn stats(out: &mut impl Write, name: &str, ns: &mut [u64]) -> std::io::Result<()
     )
 }
 
+fn map(path: &str) -> std::io::Result<memmap2::Mmap> {
+    let file = std::fs::File::open(path)?;
+    // SAFETY: the file is read only, and nothing here writes it while it is mapped.
+    unsafe { memmap2::Mmap::map(&file) }
+}
+
+fn user_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let data_map = map(&args[2])?;
+    let data = PinyinData::open(&data_map, false)?;
+    let index = WordIndex::of(&data);
+    let script = std::fs::read_to_string(&args[3])?;
+    let script: Vec<&str> = script.lines().filter(|l| l.starts_with('#') || l.starts_with('@')).collect();
+    let log = std::fs::read(args.get(4).ok_or("a learn.fxlr")?)?;
+    let merged_map = args.get(5).map(|p| map(p)).transpose()?;
+    let merged = merged_map.as_ref().map(|m| DictionaryFile::open(m, true)).transpose()?;
+    let lines = youmo_engine::user::dump::run(&data, &index, merged.as_ref(), &log, &script);
+    let mut out = BufWriter::new(std::io::stdout().lock());
+    out.write_all(lines.as_bytes())?;
+    out.flush()?;
+    Ok(())
+}
+
 fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     let (mode, data_path, inputs_path) = (&args[1], &args[2], &args[3]);
+    if mode == "user-dump" {
+        return user_dump(args);
+    }
     let inputs: Vec<String> = std::fs::read_to_string(inputs_path)?
         .lines()
         .map(str::trim)
@@ -47,9 +75,7 @@ fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         .map(String::from)
         .collect();
     let started = Instant::now();
-    let file = std::fs::File::open(data_path)?;
-    // SAFETY: the file is read only, and nothing here writes it while it is mapped.
-    let map = unsafe { memmap2::Mmap::map(&file)? };
+    let map = map(data_path)?;
     let data = PinyinData::open(&map, false)?;
     let opened = started.elapsed();
     let typos = !args.iter().skip(4).any(|a| a == "--no-typos");
