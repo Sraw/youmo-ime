@@ -1,0 +1,776 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! How [PinyinSession] reads its input: the decoder's reading placed among phrases, emoji, common words and the
+//! user's habits (`PinyinSession.read`, `decode`, `place`, `Shows`, `Owned`).
+
+use super::coarse_candidates::{CoarseCandidates, word_text};
+use super::habit_order::{Ctx, Level};
+use super::long_placing;
+use super::pinyin_session::{NINE_KEYS_SEPARATOR, PinyinSession, with_decoder};
+use super::prediction_order::Rank;
+use super::preedit_places::{PlacesBuilder, PreeditPlaces};
+use super::reading::{Reading, reading};
+use super::{ById, Cand, aside_blocks, cand, holds};
+use crate::data::{NO_WORD, PinyinData};
+use crate::lattice::{Candidate, DEFAULT_WORDS, UserWords};
+use crate::learn::habit_ranker::Tier;
+use crate::phrase::PartsLookup;
+use crate::phrase::{AsideCandidates, CommonWordBook, Found, Now, Phrase};
+use crate::pinyin::{CHAIZI, Keyed, Kind, NineKeyLetters, SEPARATOR, SyllableGraph, ZhuyinKeys, syllables};
+use crate::text::{Text, code_point_count, code_points, is_ideographic, lossy, u16s};
+use crate::user::UserModel;
+use crate::user::long_completions::Completion;
+use std::collections::{BTreeMap, HashMap};
+use std::rc::Rc;
+
+// a kept reading's end and start, 16 bits each, beside its word: a longer input's readings are not kept
+const TO_SHIFT: u32 = 48;
+const KEPT_PLACES: usize = 1 << (64 - TO_SHIFT);
+
+/// `Decoded`: the decoder's reading of the input after the pieces: sentences placed then words, [more] read lazily;
+/// [first] before reranking; [levels] how habits rank it.
+#[derive(Clone)]
+pub(super) struct Decoded {
+    pub graph: Rc<SyllableGraph>,
+    pub sentences: Vec<Cand>,
+    pub words: Vec<Cand>,
+    pub more: bool,
+    pub levels: Vec<Level>,
+    pub long: Vec<Completion>,
+}
+
+/// `Read`: the input after the pieces as read last, or the predictions: replaced whole.
+#[derive(Default)]
+pub(super) struct Read {
+    pub candidates: Vec<Cand>,
+    pub decoded: Option<Rc<Decoded>>,
+    // when the phrases were filled in: the same as more words are read
+    pub time: Option<Now>,
+    pub placed: HashMap<String, Phrase>,
+    pub common: HashMap<String, Found>,
+    pub preedit: Text,
+    pub rest_shown: Text,
+    pub places: PreeditPlaces,
+    // a coarse candidate waits past a first page the list does not fill yet
+    pub unsettled: bool,
+    // the emoji and Chaizi characters among the candidates, by text, each with its hint
+    pub aside: HashMap<String, String>,
+    pub ranks: HashMap<ById, Rank>,
+}
+
+impl Default for PreeditPlaces {
+    fn default() -> Self {
+        PreeditPlaces::none()
+    }
+}
+
+impl Read {
+    pub fn more_words(&self) -> bool {
+        self.decoded.as_ref().is_some_and(|d| d.more)
+    }
+
+    /// `shownAside`: a phrase is its own candidate; one of the decoder's of the same text is a word.
+    pub fn shown_aside(&self, c: &Cand) -> bool {
+        self.aside.contains_key(&c.text)
+            || c.words.contains(&NO_WORD) && (self.placed.contains_key(&c.text) || self.common.contains_key(&c.text))
+    }
+}
+
+/// `Shows`: readings kept key to key. A dictionary word's reading is the graph before its end and the session's
+/// fixed settings only, so a key, changing the graph near its end, keeps the rest.
+pub struct Shows {
+    kept_graph: Option<SyllableGraph>,
+    kept: HashMap<u64, Option<Reading>>,
+    /// Words walked, not kept from an earlier key (for tests).
+    pub walked: usize,
+    /// Off, every reading is walked anew (for tests).
+    pub keeps: bool,
+}
+
+impl Default for Shows {
+    fn default() -> Self {
+        Shows { kept_graph: None, kept: HashMap::new(), walked: 0, keeps: true }
+    }
+}
+
+impl Shows {
+    pub fn clear(&mut self) {
+        self.kept_graph = None;
+        self.kept.clear();
+    }
+}
+
+/// `Owned`: the replacements found per reading, as a later page places it again.
+#[derive(Default)]
+pub(super) struct Owned {
+    found_of: Option<u64>,
+    found_for: Text,
+    found_in: u64,
+    found: Vec<Found>,
+    /// Bumped when the common words change.
+    pub generation: u64,
+}
+
+/// A note for the nine keys of a word's syllables as the preedit shows them.
+type Note = (usize, Vec<usize>, Vec<i32>);
+
+impl<'d> PinyinSession<'d> {
+    pub(super) fn read(&mut self) {
+        self.predicting = false;
+        self.pager.reset();
+        self.cursor = self.cursor.clamp(self.read_from(), self.input.len());
+        if self.input.is_empty() {
+            self.last_read = Read::default();
+            if let Some(n) = self.nine_keys.as_mut() {
+                n.clear();
+            }
+            return;
+        }
+        let decoded = Rc::new(self.decode());
+        self.place(decoded.clone(), None);
+        // a phrase goes where its order says only in a list that long: read that far, or it would move as more are read
+        if let Some(order) = self.last_read.placed.values().map(|p| p.order).max() {
+            self.read_until((order as i64 + self.last_read.placed.len() as i64 + 1).max(0) as usize);
+        }
+        while self.last_read.unsettled && self.last_read.more_words() {
+            self.read_until(self.last_read.candidates.len() + 1);
+        }
+        // offered here only: placing again would drop a tap on the list shown
+        self.offer_syllables(&decoded.graph);
+    }
+
+    fn offer_syllables(&mut self, graph: &SyllableGraph) {
+        let learns = self.learning() && self.recorder.learns();
+        let from = self.read_from();
+        let (Some(n), Some(k)) = (self.nine_keys.as_mut(), self.p.segmenter.keyed()) else { return };
+        let habits = self.recorder.habits.clone();
+        let layout = self.recorder.take_layout.clone();
+        let bar = |digits: &[u16]| if learns { habits.bar(&layout, digits) } else { HashMap::new() };
+        n.offer(&self.input, from, graph, &self.recorder.pressed, k, &bar, self.p.data);
+    }
+
+    fn learning(&self) -> bool {
+        super::Session::learning(self)
+    }
+
+    /// `readUntil`: reads the decoder's words until there are [count] candidates, or no more.
+    pub(super) fn read_until(&mut self, count: usize) {
+        while self.last_read.more_words() && self.last_read.candidates.len() < count {
+            let Some(decoded) = self.last_read.decoded.clone() else { return };
+            let time = self.last_read.time;
+            let (prev2, prev) = self.prev_pair();
+            let have = decoded.words.len();
+            let asked = (have * 2).max(have + count - self.last_read.candidates.len());
+            let graph = decoded.graph.clone();
+            let p = &self.p;
+            let user = self.user.as_ref().map(|u| &u.model);
+            let words: Vec<Cand> = with_decoder(p, user, &mut self.decoder, |d| d.words(&graph, prev2, prev, asked))
+                .into_iter()
+                .map(Rc::new)
+                .collect();
+            let more = words.len() >= asked;
+            let next = Decoded { words, more, ..(*decoded).clone() };
+            self.place(Rc::new(next), time);
+        }
+    }
+
+    fn decode(&mut self) -> Decoded {
+        let from = self.read_from();
+        let len = self.input.len();
+        // tap places as the input stands: the 14 keys' letters weighed by them and neighbour keys corrected
+        let grouped = self.keyed().is_some_and(|k| k.letters().is_grouped);
+        let taps = if grouped { self.recorder.pressed.taps(from, len) } else { None };
+        let touches = self.recorder.pressed.touches(from, len);
+        let graph = self.p.segmenter.segment(&self.input[from..], taps.as_deref(), touches.as_deref());
+        let (prev2, prev) = self.prev_pair();
+        let after = self.ranked_after();
+        let p = &self.p;
+        let user = self.user.as_ref().map(|u| &u.model);
+        let recorder = &self.recorder;
+        let ho = &self.habit_order;
+        let (sentences, words, levels) = with_decoder(p, user, &mut self.decoder, |d| {
+            let decoding = d.decode(&graph, prev2, prev);
+            let sentences: Vec<Cand> = decoding.sentences.into_iter().map(Rc::new).collect();
+            let words: Vec<Cand> = decoding.words.into_iter().map(Rc::new).collect();
+            let cx = Ctx {
+                data: p.data,
+                index: p.index,
+                user,
+                recorder,
+                tone_allows: p.tone_allows.as_deref(),
+                added: &*p.added_words,
+            };
+            let text = |w: i32| word_text(p.data, user, w);
+            let mut ho = ho.borrow_mut();
+            let enforced = ho.enforce(&cx, d, &graph, from, after.as_deref(), &sentences, &text);
+            let first = sentences.first().or(words.first()).cloned();
+            let mut read = enforced.clone();
+            read.extend(words.iter().cloned());
+            let levels = ho.levels(&cx, d, &graph, from, after.as_deref(), first.as_ref(), &read);
+            (enforced, words, levels)
+        });
+        if let Some(n) = self.nine_keys.as_mut() {
+            n.forget_best();
+        }
+        let more = words.len() >= DEFAULT_WORDS;
+        // the user's own sentences are no one else's business: none where nothing is learned
+        let long = if !self.learning() || !self.p.long_phrases || self.recorder.pressed.glided(from, len) {
+            Vec::new()
+        } else {
+            let imports = long_placing::imports_typed(self.keyed().map(|k| k.letters()));
+            self.model().map(|u| u.completions(&graph, long_placing::SHOWN, imports)).unwrap_or_default()
+        };
+        let sentences = self.rerank(sentences);
+        Decoded { graph: Rc::new(graph), sentences, words, more, levels, long }
+    }
+
+    fn now(&self) -> Now {
+        let [y, mo, d, h, mi, s] = self.p.clock.now.get();
+        Now::new(y, mo, d, h, mi, s)
+    }
+
+    fn place(&mut self, decoded: Rc<Decoded>, time: Option<Now>) {
+        let from = self.read_from();
+        let rest = self.input.len() - from;
+        let key = lossy(&self.input[from..]);
+        let graph = decoded.graph.clone();
+        let keyed = self.p.segmenter.keyed();
+        let letters = keyed.map(|k| k.letters());
+        let ways = |c: u16| keyed.and_then(|k| k.phrase_ways(c));
+        let taken = |s: &str| keyed.map(|k| k.taken_as(s)).unwrap_or_default();
+        // built-ins under their keys only on full pinyin: 双拼's sj, xq spell syllables
+        let built_ins = self.p.segmenter.spells_full_pinyin() && self.p.built_in_phrases;
+        let (phrases, keys) = self.p.phrase_book.typed(&self.input[from..], built_ins, letters, &ways, &taken);
+        // asked once, so what is shown and what is kept agree
+        let time = time.or_else(|| (!keys.is_empty()).then(|| self.now()));
+        let placed: HashMap<String, Phrase> = match &time {
+            None => HashMap::new(),
+            Some(t) => phrases.offered(&keys, t).into_iter().map(|o| (o.text, o.phrase)).collect(),
+        };
+        // phrases, emoji and Chaizi characters are text, no word
+        let as_text = |text: &str| cand(text.to_string(), rest, 0.0, vec![NO_WORD], vec![rest]);
+        let user = self.model();
+        // a sentence blocked whole is left out of what habits put in too
+        let sentence_blocked = |c: &Cand| {
+            c.words.len() > 1
+                && user.is_some_and(|u| u.blocks_sentence(&u16s(&c.text), || self.entries(c, Some(&graph))))
+        };
+        let mut all: Vec<Cand> = decoded.sentences.clone();
+        all.extend(decoded.words.iter().cloned());
+        let mut seen = std::collections::HashSet::new();
+        let read_all: Vec<Cand> =
+            all.into_iter().filter(|c| seen.insert(c.text.clone())).filter(|c| !sentence_blocked(c)).collect();
+        let levels: Vec<Level> = decoded
+            .levels
+            .iter()
+            .map(|l| Level {
+                injected: l.injected.iter().filter(|c| !sentence_blocked(c)).cloned().collect(),
+                ..l.clone()
+            })
+            .collect();
+        let ordered = {
+            let cx = self.ctx();
+            self.habit_order.borrow().order(&cx, &graph, &read_all, &decoded.sentences, &levels, self.p.page_size)
+        };
+        // before the phrases, which keep the places their orders say
+        let read = self.with_long(&ordered, &decoded, rest);
+        let pinned = ordered.pinned();
+        // a phrase of order k a place down where a pin leads: the pin stays first
+        let with_phrases = |list: &[Cand]| -> Vec<Cand> {
+            let pin = pinned.filter(|p| list.first().is_some_and(|f| Rc::ptr_eq(f, p)));
+            let unpinned = if pin.is_none() { list.to_vec() } else { list[1..].to_vec() };
+            let placed =
+                phrases.place(&keys, || time.expect("a time"), unpinned, |c| &c.text, |c| c.end == rest, 0, as_text);
+            let mut out: Vec<Cand> = pin.into_iter().cloned().collect();
+            match pin {
+                None => out.extend(placed),
+                Some(p) => out.extend(placed.into_iter().filter(|c| c.text != p.text)),
+            }
+            out
+        };
+        // what a habit put first or used, and own words, are never held back as coarse
+        let kept = |c: &Cand| ordered.tier(c).is_some_and(|t| t <= Tier::Mine);
+        let coarse = CoarseCandidates { coarse: &self.p.coarse, data: self.p.data, index: self.p.index, user };
+        let page = self.p.page_size;
+        let read_placed = with_phrases(&read);
+        let read_held = coarse.held(&read_placed, page, &kept);
+        // the emoji go with the reading shown first; built-ins of a word only where the input is not their key
+        let now = || time.unwrap_or_else(|| self.now());
+        let word_phrases = |word: &str| {
+            if self.p.built_in_phrases && placed.is_empty() {
+                self.p.phrase_book.built_ins_of(word, now)
+            } else {
+                Vec::new()
+            }
+        };
+        let emoji = &self.p.emoji;
+        let emoji_of = |word: &str| {
+            aside_blocks::emoji(&**emoji, user, word, || {
+                read.iter().find(|c| c.text == word).and_then(|c| self.entries(c, Some(&graph)))
+            })
+        };
+        let first_shown = coarse.order(&read_placed, page, &read_held).first().cloned();
+        let with_aside = AsideCandidates::place(
+            &read,
+            &key,
+            &emoji_of,
+            Some(self.p.chaizi.as_ref()),
+            |c: &Cand| c.text.as_str(),
+            |c: &Cand| c.end == rest,
+            as_text,
+            &word_phrases,
+            Some(first_shown.as_ref()),
+            |c: &Cand| ordered.tier(c) == Some(Tier::Lifted),
+        );
+        let same = with_aside.aside.is_empty();
+        let listed = if same { read_placed } else { with_phrases(&with_aside.candidates) };
+        let held = if same { read_held } else { coarse.held(&listed, page, &kept) };
+        let aside: HashMap<String, String> = with_aside.aside.into_iter().collect();
+        // the common words' replacements first, a pin after them
+        let ordered_list = coarse.order(&listed, page, &held);
+        let (shown_order, shown_common) = self.common_first(&graph, &key, ordered_list, as_text);
+        // the first reading of all the input shown: preedit, offered syllables and Enter's text go by it
+        let best = ordered.list.iter().find(|c| c.end == rest && !holds(&held, c)).cloned().or_else(|| {
+            shown_order
+                .iter()
+                .find(|c| !shown_common.contains_key(&c.text))
+                .filter(|_| !decoded.sentences.is_empty())
+                .map(|c| through_end(c, graph.end()))
+        });
+        let aside_first = shown_order.first().map(|c| c.text.clone()).filter(|t| aside.contains_key(t));
+        let ranks = ordered.ranks.clone();
+        let mut notes = Vec::new();
+        let shown = self.preedit(&graph, best.as_ref(), &key, aside_first.as_deref(), &mut notes);
+        // Enter puts in the keys as read without 拆字: the parts' spelling is no reading of them
+        let enter = aside_first.is_some().then(|| self.preedit(&graph, best.as_ref(), &key, None, &mut notes).text);
+        let picked = self.picked_text();
+        let len = self.input.len();
+        let (rest_shown, places) = shown.places(picked.len(), len);
+        let mut preedit = picked;
+        preedit.extend_from_slice(&rest_shown);
+        let unsettled = !held.is_empty() && listed.len() - held.len() < page;
+        self.last_read = Read {
+            candidates: shown_order,
+            decoded: Some(decoded),
+            time,
+            placed,
+            common: shown_common,
+            preedit,
+            rest_shown: enter.unwrap_or(rest_shown),
+            places,
+            unsettled,
+            aside,
+            ranks,
+        };
+        if let Some(n) = self.nine_keys.as_mut() {
+            for (from, ends, syllables) in notes {
+                n.note(from, &ends, &syllables);
+            }
+        }
+    }
+
+    pub(super) fn ctx(&self) -> Ctx<'_, 'd> {
+        Ctx {
+            data: self.p.data,
+            index: self.p.index,
+            user: self.model(),
+            recorder: &self.recorder,
+            tone_allows: self.p.tone_allows.as_deref(),
+            added: &*self.p.added_words,
+        }
+    }
+
+    fn preedit(
+        &self,
+        graph: &SyllableGraph,
+        best: Option<&Cand>,
+        key: &str,
+        first_aside: Option<&str>,
+        notes: &mut Vec<Note>,
+    ) -> PlacesBuilder {
+        let from = self.read_from();
+        if let Some(b) = parts_spelt(self.p.chaizi.as_ref(), key, first_aside, from) {
+            return b;
+        }
+        match best {
+            None => {
+                let mut b = PlacesBuilder::default();
+                b.add(&self.p.segmenter.typed_or_self(&graph.input), from, self.input.len(), false);
+                b
+            }
+            Some(best) => self.preedit_of(graph, best, notes),
+        }
+    }
+
+    // the user's sentences shown last, by candidate: their readings are longer than the input, so no walk finds them
+    fn with_long(&self, ordered: &super::habit_order::Ordered, decoded: &Decoded, rest: usize) -> Vec<Cand> {
+        let level = decoded.levels.iter().find(|l| l.end == rest).filter(|_| !decoded.long.is_empty());
+        let habits = self.recorder.habits.clone();
+        let pinned = level.and_then(|l| habits.pinned(&l.code)).map(|w| lossy(&w.text));
+        let first_here = level.and_then(|l| habits.first(&l.code, &l.prev)).map(|w| lossy(&w.text));
+        let (list, shown) = long_placing::place(
+            &ordered.list,
+            ordered.pinned().is_some(),
+            &decoded.long,
+            rest,
+            pinned.as_deref(),
+            first_here.as_deref(),
+        );
+        *self.longs.borrow_mut() = shown;
+        list
+    }
+
+    // [list] with the replacements whose key is what is left of the input first, those by their text; none for a
+    // glide, whose letters are no key typed
+    fn common_first(
+        &mut self,
+        graph: &SyllableGraph,
+        key: &str,
+        list: Vec<Cand>,
+        as_text: impl Fn(&str) -> Cand,
+    ) -> (Vec<Cand>, HashMap<String, Found>) {
+        let key16 = u16s(key);
+        let o = &self.owned;
+        if o.found_of != Some(graph.id()) || o.found_for != key16 || o.found_in != o.generation {
+            let found = if self.recorder.pressed.glided(self.read_from(), self.input.len()) {
+                Vec::new()
+            } else {
+                let keyed = self.p.segmenter.keyed();
+                let seg = &self.p.segmenter;
+                let spell = |s: i32| seg.typed_as(s);
+                let ways = |c: u16| keyed.and_then(|k| k.phrase_ways(c));
+                let taken = |s: &str| keyed.map(|k| k.taken_as(s)).unwrap_or_default();
+                let letters = keyed.map(|k| k.letters());
+                self.p.common_words.typed(&key16, &self.p.spelling, &spell, letters, &ways, &taken)
+            };
+            let o = &mut self.owned;
+            o.found_of = Some(graph.id());
+            o.found_for = key16;
+            o.found_in = o.generation;
+            o.found = found;
+        }
+        let found = &self.owned.found;
+        let by_text = found.iter().map(|f| (f.text.clone(), f.clone())).collect();
+        (CommonWordBook::first(found, list, |c| c.text.as_str(), as_text), by_text)
+    }
+
+    /// `Shows.readings`: each word of [c] read along [graph]; None if one is raw text.
+    pub(super) fn readings(&self, c: &Cand, graph: &SyllableGraph) -> Option<Vec<Reading>> {
+        let mut from = graph.start;
+        let mut out = Vec::with_capacity(c.words.len());
+        for (i, &word) in c.words.iter().enumerate() {
+            if word == NO_WORD {
+                return None;
+            }
+            out.push(self.reading(graph, from, c.ends[i], word)?);
+            from = c.ends[i];
+        }
+        Some(out)
+    }
+
+    /// `Shows.slips`: the keys of [c] read as their neighbours, each place to the key meant: learned so.
+    pub(super) fn slips(&self, graph: &SyllableGraph, readings: Option<&[Reading]>) -> BTreeMap<usize, u16> {
+        let mut out = BTreeMap::new();
+        if !graph.has_other_readings() {
+            return out;
+        }
+        let from = self.read_from();
+        for r in readings.unwrap_or_default() {
+            for (&at, &key) in &r.slips {
+                out.insert(from + at, key);
+            }
+        }
+        out
+    }
+
+    // the rest of the preedit for [best], with each place's input position: syllables spaced, or `'` where typed
+    fn preedit_of(&self, graph: &SyllableGraph, best: &Cand, notes: &mut Vec<Note>) -> PlacesBuilder {
+        let base = self.read_from();
+        let mut parts: Vec<Text> = Vec::new();
+        let mut ends: Vec<usize> = Vec::new();
+        let mut from = graph.start;
+        let mut raw = false;
+        let seg = &self.p.segmenter;
+        for (i, &word) in best.words.iter().enumerate() {
+            let to = best.ends[i];
+            let r = if word == NO_WORD { None } else { self.reading(graph, from, to, word) };
+            match r {
+                Some(r) if r.syllables.len() > 1 && r.syllables.iter().all(|&s| crate::pinyin::is_letter(s)) => {
+                    parts.push(r.shown.concat());
+                    ends.push(*r.ends.last().expect("a syllable"));
+                    raw = false;
+                }
+                Some(r) => {
+                    parts.extend(r.shown.iter().cloned());
+                    ends.extend_from_slice(&r.ends);
+                    notes.push((base + from, r.ends.iter().map(|e| base + e).collect(), r.syllables.clone()));
+                    raw = false;
+                }
+                None if raw => {
+                    parts.last_mut().expect("a part").extend(seg.typed_or_self(graph.text(from, to)));
+                    *ends.last_mut().expect("an end") = to;
+                }
+                None => {
+                    parts.push(seg.typed_or_self(graph.text(from, to)));
+                    ends.push(to);
+                    raw = true;
+                }
+            }
+            from = to;
+        }
+        // a taken syllable or initial shown as its keys is fewer letters than it has: one piece, unless an edit left
+        // the cursor inside it, which must show where it is
+        let at = self.cursor as i64 - base as i64;
+        let keys_shown = self.p.keys_shown && self.keyed().is_some();
+        joined(graph, &parts, &ends, base, &|start, end, shown| {
+            keys_shown
+                && (b'a' as u16..=b'z' as u16).contains(&graph.input[start])
+                && shown.len() < end - start
+                && !(start as i64 + 1..end as i64).contains(&at)
+        })
+    }
+
+    fn shown(&self, graph: &SyllableGraph, edge: usize, syllable: i32) -> Text {
+        let kind = graph.kind(edge);
+        let spelling = || u16s(syllables().spelling(syllable));
+        // a Latin word's letter in lower case, as typed on the full keyboard
+        if kind == Kind::Letter {
+            return u16s(&syllables().spelling(syllable).to_lowercase());
+        }
+        if self.p.keys_shown {
+            return self.keys_of(graph, edge, syllable);
+        }
+        // digits say nothing: the syllable read, and of one still being typed as many letters as were typed
+        if let Some(k) = self.keyed() {
+            return if kind == Kind::Syllable {
+                k.spelt(syllable)
+            } else {
+                k.started(syllable, graph.edge_text(edge).len())
+            };
+        }
+        if self.p.spell && kind == Kind::Syllable {
+            return spelling();
+        }
+        // a slipped key shows as meant: `nihap` as ni hao
+        if graph.is_slip(edge) {
+            return spelling();
+        }
+        graph.edge_text(edge).to_vec()
+    }
+
+    fn keys_of(&self, graph: &SyllableGraph, edge: usize, syllable: i32) -> Text {
+        let text = graph.edge_text(edge);
+        let slip = graph.slips(edge);
+        let i = slip.and_then(|_| graph.matches(edge).syllables.iter().position(|&s| s == syllable));
+        let meant: Text = match (slip, i) {
+            (Some(s), Some(i)) => {
+                let mut m = text.to_vec();
+                m[s.at(i)] = s.meant(i);
+                m
+            }
+            _ => text.to_vec(),
+        };
+        let keyed = self.keyed();
+        keyed.and_then(|k| k.keys_shown(&meant, syllable)).unwrap_or_else(|| self.p.segmenter.typed_or_self(&meant))
+    }
+
+    /// `Shows.reading`: kept per graph start while the graph is the same before its end.
+    pub(super) fn reading(&self, graph: &SyllableGraph, from: usize, to: usize, word: i32) -> Option<Reading> {
+        let keeps = self.shows.borrow().keeps;
+        if !keeps || word >= self.p.data.vocabulary.size() as i32 || to >= KEPT_PLACES {
+            return self.walk(graph, from, to, word);
+        }
+        {
+            let mut s = self.shows.borrow_mut();
+            if s.kept_graph.as_ref().map(|g| g.id()) != Some(graph.id()) {
+                let same =
+                    s.kept_graph.as_ref().filter(|g| g.start == graph.start).map_or(-1, |g| graph.same_until(g) as i64);
+                s.kept.retain(|&k, _| ((k >> TO_SHIFT) as i64) <= same);
+                s.kept_graph = Some(graph.clone());
+            }
+        }
+        let key = ((to as u64) << TO_SHIFT) | ((from as u64) << 32) | word as u32 as u64;
+        if let Some(r) = self.shows.borrow().kept.get(&key) {
+            return r.clone();
+        }
+        let r = self.walk(graph, from, to, word);
+        self.shows.borrow_mut().kept.insert(key, r.clone());
+        r
+    }
+
+    fn walk(&self, graph: &SyllableGraph, from: usize, to: usize, word: i32) -> Option<Reading> {
+        self.shows.borrow_mut().walked += 1;
+        let own = self.model().filter(|_| word >= self.p.data.vocabulary.size() as i32).map(|u| u as &dyn UserWords);
+        reading(graph, from, to, word, &self.p.data.dictionary, own, &mut |e, s| self.shown(graph, e, s))
+    }
+}
+
+/// `misreading`: a word often misread typed by a misreading: the true reading with tones, else "". Syllables may be
+/// typed by their start, the last ones not at all, but the typing must not fit the true reading too.
+pub(super) fn misreading(data: &PinyinData, text: &str, typed: &str) -> String {
+    let Some(word) = data.misreadings.get(text) else { return String::new() };
+    if typed.is_empty() || fits(&aside_blocks::toneless(&word.reading), typed) {
+        return String::new();
+    }
+    if word.misread.iter().any(|m| fits(m, typed)) { word.reading.clone() } else { String::new() }
+}
+
+// whether [typed] is [spelling]'s syllables in order, each by a non-empty start; later ones may be untyped
+fn fits(spelling: &str, typed: &str) -> bool {
+    let typed: Vec<u16> = typed.encode_utf16().collect();
+    let n = typed.len();
+    let mut reached = vec![false; n + 1];
+    reached[0] = true;
+    for syllable in spelling.split('\'') {
+        if reached[n] {
+            return true;
+        }
+        let syllable: Vec<u16> = syllable.encode_utf16().collect();
+        let mut next = vec![false; n + 1];
+        for i in 0..n {
+            if !reached[i] {
+                continue;
+            }
+            let mut k = 0;
+            while k < syllable.len() && i + k < n && typed[i + k] == syllable[k] {
+                k += 1;
+                next[i + k] = true;
+            }
+        }
+        reached = next;
+    }
+    reached[n]
+}
+
+/// `uAlone`: 拆字's U alone, not the plain u.
+pub(super) fn u_alone(chaizi: &dyn PartsLookup, input: &[u16]) -> bool {
+    input.len() == 1 && input[0] == chaizi.key() && chaizi.key() != crate::phrase::Chaizi::KEY
+}
+
+// parts first offered by their full pinyin alone show spelt so, not as 双拼 cuts the keys: U niu niu niu; on grouped
+// keys always, several letters a key being unreadable
+fn parts_spelt(chaizi: &dyn PartsLookup, key: &str, first: Option<&str>, from: usize) -> Option<PlacesBuilder> {
+    let first = first?;
+    let key16 = u16s(key);
+    if key16.len() < 2 || key16[0] != chaizi.key() {
+        return None;
+    }
+    let syllables = chaizi.spelt(&lossy(&key16[1..]), first)?;
+    let mut shown = PlacesBuilder::default();
+    let lead: Text = if key16[0] == CHAIZI { vec![b'U' as u16] } else { key16[..1].to_vec() };
+    shown.add(&lead, from, from + 1, false);
+    let mut at = from + 1;
+    for (s, end) in syllables {
+        shown.add(&[b' ' as u16], at, at, false).add(&u16s(&s), at, from + 1 + end, false);
+        at = from + 1 + end;
+    }
+    Some(shown)
+}
+
+fn through_end(c: &Cand, end: usize) -> Cand {
+    if c.end >= end {
+        return c.clone();
+    }
+    let mut words = c.words.clone();
+    words.push(NO_WORD);
+    let mut ends = c.ends.clone();
+    ends.push(end);
+    Rc::new(Candidate { text: c.text.clone(), end, score: c.score, words, ends })
+}
+
+/// `joined`: [parts] of [graph]'s input joined for the preedit; [base] where the graph's input starts in the
+/// session's.
+fn joined(
+    graph: &SyllableGraph,
+    parts: &[Text],
+    ends: &[usize],
+    base: usize,
+    whole: &dyn Fn(usize, usize, &[u16]) -> bool,
+) -> PlacesBuilder {
+    let mut out = PlacesBuilder::default();
+    out.add(&graph.input[..graph.start], base, base + graph.start, false);
+    for k in 0..parts.len() {
+        let start = if k == 0 { graph.start } else { ends[k - 1] };
+        if k > 0 && graph.input[start - 1] == SEPARATOR {
+            out.add(&[SEPARATOR], base + start - 1, base + start, false);
+        } else if k > 0 {
+            out.add(&[b' ' as u16], base + start, base + start, false);
+        }
+        // a separator ending the part shows as the next joiner, or, last, not at all; a zhuyin tone as its mark
+        let last = graph.input[ends[k] - 1];
+        let end = if last == SEPARATOR { ends[k] - 1 } else { ends[k] };
+        let tone = ZhuyinKeys::tone_of(last);
+        let mut shown = parts[k].clone();
+        if tone > 0 {
+            shown.push(ZhuyinKeys::mark(tone));
+        }
+        let w = whole(start, end, &parts[k]);
+        out.add(&shown, base + start, base + end, w);
+    }
+    out
+}
+
+/// `ownWord`: the user's own word [learned] that the decoder's last word [decoded] ends, made of several:
+/// 联想 goes on from it. NO_WORD where the decoder's is it.
+pub(super) fn own_word(user: Option<&UserModel>, decoded: &[u16], learned: &[u16]) -> i32 {
+    if learned.len() <= decoded.len() || !learned.ends_with(decoded) {
+        return NO_WORD;
+    }
+    user.and_then(|u| u.ids_of_text(learned).first().copied()).unwrap_or(NO_WORD)
+}
+
+pub(super) fn is_one_han(text: &[u16]) -> bool {
+    code_point_count(text) == 1 && code_points(text).next().is_some_and(is_ideographic)
+}
+
+pub(super) fn separates(c: u16, nine_keys_separate: bool) -> bool {
+    c == SEPARATOR || c == NINE_KEYS_SEPARATOR && nine_keys_separate
+}
+
+/// `semicolonRead`: what [c] types at [cursor] on [keyed]: 九键双拼's 1 sends 微软's `;` as a final where the key
+/// before makes a syllable with it, else the separator (nothing with no key before); any other key itself.
+pub(super) fn semicolon_read(
+    c: u16,
+    keyed: Option<&dyn Keyed>,
+    input: &[u16],
+    from: usize,
+    cursor: usize,
+) -> Option<u16> {
+    let nine_sp = NineKeyLetters::nine_sp();
+    let Some(k) = keyed.filter(|k| c == nine_sp.key(b';' as u16) && k.letters() == nine_sp) else { return Some(c) };
+    let lead = lead_of(input, from, cursor, &|x| k.is_key(x));
+    match lead {
+        Some(l) if k.ends_syllable_after(&l, c) => Some(c),
+        _ if cursor == from => None,
+        _ => Some(SEPARATOR),
+    }
+}
+
+/// The key before [cursor] that the next key would end a syllable with, or a taken initial; None where an initial
+/// goes.
+fn lead_of(input: &[u16], from: usize, cursor: usize, is_key: &dyn Fn(u16) -> bool) -> Option<Text> {
+    let lower = |c: u16| (b'a' as u16..=b'z' as u16).contains(&c);
+    let mut i = cursor;
+    while i > from && is_key(input[i - 1]) {
+        i -= 1;
+    }
+    let mut start = i as i64 - 1;
+    if start > from as i64 && input[start as usize] == SEPARATOR && lower(input[start as usize - 1]) {
+        while start > from as i64 && lower(input[start as usize - 1]) {
+            start -= 1;
+        }
+    }
+    let taken: Option<Text> = (start < i as i64 - 1).then(|| input[start as usize..i - 1].to_vec()).filter(|t| {
+        let s = lossy(t);
+        syllables().id(&s) < 0 || crate::pinyin::split_spelling(&s).is_none()
+    });
+    let keys = cursor - i + usize::from(taken.is_some());
+    if keys % 2 == 0 {
+        None
+    } else if cursor > i {
+        Some(vec![input[cursor - 1]])
+    } else {
+        taken
+    }
+}

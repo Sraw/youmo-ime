@@ -1017,6 +1017,23 @@ impl<'d> UserModel<'d> {
         id >= self.vocabulary_size && !self.is_listed(id) && !self.is_import(id)
     }
 
+    /// What [known](Self::known) returns, without filling the id cache: for a reader while the decoder holds the
+    /// model. A blocked entry's id is not resolved here as `id` resolves it.
+    pub fn known_id(&self, entry: &Entry) -> i32 {
+        if !self.knows(entry) {
+            return NO_WORD;
+        }
+        if let Some(&id) = self.ids.get(entry) {
+            return id;
+        }
+        let d = self.in_dictionary(entry);
+        if d != NO_WORD {
+            return d;
+        }
+        let m = self.merged_id(entry);
+        if m != NO_WORD { m } else { self.import_id_of(entry).unwrap_or(NO_WORD) }
+    }
+
     pub fn known(&mut self, entry: &Entry) -> i32 {
         if self.knows(entry) { self.id(entry) } else { NO_WORD }
     }

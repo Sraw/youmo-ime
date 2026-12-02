@@ -11,17 +11,22 @@ mod coarse;
 mod decoder;
 mod path;
 mod penalties;
+mod predictor;
 mod prior;
 mod search;
 mod text_words;
 mod user;
 
+pub(crate) use builder::WALKED_PER_MATCH;
 pub use coarse::CoarseWords;
 pub use decoder::{
     AsTyped, Candidate, DEFAULT_BEAM, DEFAULT_SENTENCES, DEFAULT_WORDS, DEFAULT_WORDS_PER_READING, Decoder,
-    DecoderParts, Decoding, ToneAllows, Work,
+    DecoderParts, DecoderState, Decoding, ToneAllows, Work,
 };
 pub use penalties::Penalties;
+pub use predictor::{
+    CharReadings, DEFAULT_LIMIT as PREDICTOR_LIMIT, Predictor, USER_WEIGHT as PREDICTOR_USER_WEIGHT, char_readings_of,
+};
 pub use prior::{LayerPrior, PackLayers, PriorScorer};
 pub use text_words::{MAX_WORD, ModelScores, TextWords, TextWordsScratch, previous};
 pub use user::{StartWords, UserWords};

@@ -79,18 +79,22 @@ class Predictor(
 
     // what the user put in right after prev often enough, at userWeight times its share of prev's followers,
     // PRIOR added: 3 times after prev and nothing else is not certainty
-    private fun learned(prev: Int): HashMap<Int, Float> {
-        val typed = HashMap<Int, Float>()
+    private fun learned(prev: Int): LinkedHashMap<Int, Float> {
+        val typed = LinkedHashMap<Int, Float>()
         val user = user ?: return typed
+        // in word order, not the hash's: the sum's bits and the order of equal scores reach the offer
+        val counts = ArrayList<Pair<Int, Float>>()
+        user.forEachPredicted(prev) { word, count -> counts += word to count }
+        counts.sortBy { it.first }
         var total = 0f
-        user.forEachPredicted(prev) { _, count -> total += count }
+        for ((_, count) in counts) total += count
         // an imported-only word is not predicted till the user's, however often put in after prev
-        if (total > 0f) user.forEachPredicted(prev) { word, count -> if (count >= PAIRS && !user.startOnly(word)) typed[word] = userWeight * count / (total + PRIOR) }
+        if (total > 0f) for ((word, count) in counts) if (count >= PAIRS && !user.startOnly(word)) typed[word] = userWeight * count / (total + PRIOR)
         return typed
     }
 
     // the model's followers of context, each with the user's typing of it there; whether any is offerable
-    private fun offerFollowers(context: Long, typed: HashMap<Int, Float>, best: Best): Boolean {
+    private fun offerFollowers(context: Long, typed: LinkedHashMap<Int, Float>, best: Best): Boolean {
         var any = false
         model.forEachAfter(context) { word, modelScore ->
             // mostly empty, and a common word has tens of thousands of followers to box

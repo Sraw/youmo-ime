@@ -4,6 +4,7 @@
 use super::{BitPacked, DataError, DataFile, NgramModel, Result, ToneTable, ensure, rdf32};
 use crate::pinyin::syllables;
 use crate::reading::CharReadings;
+use std::collections::HashMap;
 
 /// 256 floats a byte picks from: `Quantizer.decodeTable`.
 pub fn decode_table(b: &[u8]) -> Result<[f32; 256]> {
@@ -246,6 +247,32 @@ pub struct PinyinData<'a> {
     pub layers: WordLayers<'a>,
     pub tones: ToneTable<'a>,
     pub char_readings: CharReadings<'a>,
+    /// `misreadings`: words often misread, by text (meta `misread.<word>`).
+    pub misreadings: HashMap<String, Misreading>,
+}
+
+/// `Misreadings`: a word often misread, its true [reading] (toned, syllables apart by spaces) and the toneless
+/// [misread] ones it may be typed by.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Misreading {
+    pub word: String,
+    pub reading: String,
+    pub misread: Vec<String>,
+}
+
+impl Misreading {
+    pub const META_PREFIX: &'static str = "misread.";
+
+    /// `Misreadings.fromMeta`.
+    pub fn from_meta(word: &str, value: &str) -> Option<Misreading> {
+        let parts: Vec<&str> = value.split('\t').collect();
+        let [reading, misread] = parts[..] else { return None };
+        Some(Misreading {
+            word: word.to_string(),
+            reading: reading.to_string(),
+            misread: misread.split(',').map(str::to_string).collect(),
+        })
+    }
 }
 
 impl<'a> PinyinData<'a> {
@@ -303,6 +330,13 @@ impl<'a> PinyinData<'a> {
             file.bit_packed(READING_EXAMPLES)?,
             vocabulary.size(),
         )?;
-        Ok(PinyinData { vocabulary, dictionary, model, layers, tones, char_readings })
+        let misreadings = meta
+            .iter()
+            .filter_map(|(key, value)| {
+                let word = key.strip_prefix(Misreading::META_PREFIX)?;
+                Some((word.to_string(), Misreading::from_meta(word, value)?))
+            })
+            .collect();
+        Ok(PinyinData { vocabulary, dictionary, model, layers, tones, char_readings, misreadings })
     }
 }

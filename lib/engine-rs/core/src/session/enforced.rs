@@ -1,0 +1,162 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! `Enforced`: what the user's sentences keep (pins, firsts after the word before, sole hand-added words over a
+//! stretch replace the decoder's words there); scores stay the decoder's.
+
+use super::{Cand, cand};
+use crate::data::NO_WORD;
+use crate::text::{Text, lossy, u16s};
+use crate::util::LinkedMap;
+use std::collections::{HashMap, HashSet};
+
+/// `Enforced.Kind`, in the order that wins for the same stretch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Kind {
+    Pin,
+    First,
+    Added,
+}
+
+/// `Enforced.Item`: [words] over the graph from [from] to [to]; a first after [prev], or anywhere (None).
+#[derive(Clone, Debug)]
+pub struct Item {
+    pub from: usize,
+    pub to: usize,
+    pub words: Vec<i32>,
+    pub ends: Vec<usize>,
+    pub text: Text,
+    pub prev: Option<Text>,
+    pub kind: Kind,
+}
+
+type TextOf<'a> = &'a dyn Fn(i32) -> Text;
+
+/// `apply`: [sentences] with [items] put in where both ends are word boundaries, texts deduplicated.
+pub fn apply(sentences: &[Cand], items: &[Item], prev: &[u16], text: TextOf, start: usize) -> Vec<Cand> {
+    if items.is_empty() {
+        return sentences.to_vec();
+    }
+    let mut seen = HashSet::new();
+    let mut out = Vec::new();
+    for s in sentences {
+        let mut c = s.clone();
+        for item in applying(s, items, prev, text, start) {
+            c = put(&c, &item, text, start);
+        }
+        if seen.insert(c.text.clone()) {
+            out.push(c);
+        }
+    }
+    out
+}
+
+fn word_text(word: i32, text: TextOf) -> Option<Text> {
+    if word == NO_WORD { None } else { Some(text(word)) }
+}
+
+// the items applying to [s], left to right, settled among those alone
+fn applying(s: &Cand, items: &[Item], prev: &[u16], text: TextOf, start: usize) -> Vec<Item> {
+    let bounded: Vec<&Item> =
+        items.iter().filter(|it| (it.from == start || s.ends.contains(&it.from)) && s.ends.contains(&it.to)).collect();
+    // the word before each place: the sentence's, or the last of an item ending there
+    let mut before: HashMap<usize, HashSet<Text>> = HashMap::new();
+    let mut saw = |at: usize, word: Option<Text>| {
+        if let Some(w) = word {
+            before.entry(at).or_default().insert(w);
+        }
+    };
+    saw(start, Some(prev.to_vec()));
+    for i in 0..s.ends.len() {
+        saw(s.ends[i], word_text(s.words[i], text));
+    }
+    // a first after a pin or added word: only one that stands
+    let anywhere = settle(bounded.iter().filter(|it| it.prev.is_none()).map(|it| (*it).clone()).collect());
+    for item in &anywhere {
+        saw(item.to, word_text(*item.words.last().expect("a word"), text));
+    }
+    let mut all = anywhere;
+    for it in &bounded {
+        if let Some(p) = &it.prev
+            && before.get(&it.from).is_some_and(|b| b.contains(p))
+        {
+            all.push((*it).clone());
+        }
+    }
+    let mut out = settle(all);
+    out.sort_by_key(|it| it.from);
+    out
+}
+
+/// `settle`: overlapping stretches drop both; one stretch keeps the stronger kind.
+pub fn settle(items: Vec<Item>) -> Vec<Item> {
+    if items.len() < 2 {
+        return items;
+    }
+    let mut by_span: LinkedMap<(usize, usize), Vec<Item>> = LinkedMap::new();
+    for it in items {
+        by_span.entry_or((it.from, it.to), Vec::new).push(it);
+    }
+    let spans: Vec<(usize, usize)> = by_span.keys().copied().collect();
+    let mut out = Vec::new();
+    for (span, here) in by_span.iter() {
+        if spans.iter().any(|it| it != span && it.0 < span.1 && span.0 < it.1) {
+            continue;
+        }
+        let best = here.iter().map(|it| it.kind).min().expect("an item");
+        out.push(here.iter().find(|it| it.kind == best).expect("the best").clone());
+    }
+    out
+}
+
+// [item] in place of [c]'s words over its stretch, if both ends are boundaries and, for a first, its prev matches
+fn put(c: &Cand, item: &Item, text: TextOf, start: usize) -> Cand {
+    let i = if item.from == start { 0 } else { c.ends.iter().position(|&e| e == item.from).map_or(0, |p| p + 1) };
+    let j = c.ends.iter().position(|&e| e == item.to).map_or(-1, |p| p as i64);
+    if i == 0 && item.from != start || j < i as i64 {
+        return c.clone();
+    }
+    let j = j as usize;
+    if let Some(p) = &item.prev
+        && i > 0
+        && Some(p) != word_text(c.words[i - 1], text).as_ref()
+    {
+        return c.clone();
+    }
+    if c.words[i..=j] == item.words[..] {
+        return c.clone();
+    }
+    let ctext = u16s(&c.text);
+    let Some(text_start) = text_offset(c, &ctext, i, text) else { return c.clone() };
+    let Some(text_end) = text_offset(c, &ctext, j + 1, text) else { return c.clone() };
+    let mut t = ctext[..text_start].to_vec();
+    t.extend_from_slice(&item.text);
+    t.extend_from_slice(&ctext[text_end..]);
+    let mut words = c.words[..i].to_vec();
+    words.extend_from_slice(&item.words);
+    words.extend_from_slice(&c.words[j + 1..]);
+    let mut ends = c.ends[..i].to_vec();
+    ends.extend_from_slice(&item.ends);
+    ends.extend_from_slice(&c.ends[j + 1..]);
+    cand(lossy(&t), c.end, c.score, words, ends)
+}
+
+// where [c]'s word [k] starts in its text, counted from whichever side has no as-typed text
+fn text_offset(c: &Cand, ctext: &[u16], k: usize, text: TextOf) -> Option<usize> {
+    let mut before = 0;
+    for w in 0..k {
+        match word_text(c.words[w], text) {
+            Some(t) => before += t.len(),
+            None => return from_end(c, ctext, k, text),
+        }
+    }
+    Some(before)
+}
+
+fn from_end(c: &Cand, ctext: &[u16], k: usize, text: TextOf) -> Option<usize> {
+    let mut after = 0;
+    for w in k..c.words.len() {
+        after += word_text(c.words[w], text)?.len();
+    }
+    Some(ctext.len() - after)
+}

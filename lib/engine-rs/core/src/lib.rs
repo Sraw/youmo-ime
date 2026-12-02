@@ -24,6 +24,7 @@ pub mod platform;
 pub mod reading;
 pub mod rerank;
 pub mod runtime;
+pub mod session;
 pub mod store;
 pub mod stroke;
 pub mod table;

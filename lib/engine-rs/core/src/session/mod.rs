@@ -1,0 +1,425 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! An input method as its host sees it (`engine/session` of ime-core): [`Action`]s in, a [`Snapshot`] out, and
+//! the pinyin session with the helpers it is made of. Time comes in as values ([`Clock`]), never read here.
+
+pub mod aside_blocks;
+pub mod coarse_candidates;
+pub mod commit_journal;
+pub mod commit_recorder;
+pub mod dump;
+pub mod enforced;
+pub mod field_journal;
+pub mod habit_order;
+pub mod long_placing;
+pub mod nine_keys;
+pub mod offer_rules;
+pub mod pager;
+mod pinyin_read;
+mod pinyin_session;
+pub mod prediction_order;
+pub mod predictions;
+pub mod preedit_places;
+pub mod pressed_keys;
+pub mod reading;
+pub mod retype;
+pub mod script;
+
+pub use commit_journal::CommitJournal;
+pub use field_journal::FieldJournal;
+pub use pager::Pager;
+pub use pinyin_session::{DEFAULT_PAGE_SIZE, Keys, NINE_KEYS_SEPARATOR, NoParts, PinyinParts, PinyinSession, UserSide};
+pub use pressed_keys::PressedKeys;
+pub use retype::Retype;
+
+pub use crate::handwriting::InkReading;
+use crate::lattice::Candidate;
+use crate::learn::Commit;
+pub use crate::learn::control::learning_op::{BlockScope, Why};
+use crate::pinyin::Touch;
+use crate::reading::WordReading;
+use crate::text::Text;
+use std::cell::Cell;
+use std::hash::{Hash, Hasher};
+use std::rc::Rc;
+
+/// A candidate as the Kotlin sessions hold one: by identity, as `Candidate` has no equality of its own.
+pub type Cand = Rc<Candidate>;
+
+/// A [Cand] as a map key, by identity.
+#[derive(Clone, Debug)]
+pub struct ById(pub Cand);
+
+impl PartialEq for ById {
+    fn eq(&self, other: &Self) -> bool {
+        Rc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+impl Eq for ById {}
+
+impl Hash for ById {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        (Rc::as_ptr(&self.0) as usize).hash(state);
+    }
+}
+
+/// Whether [list] holds [c] itself (`c in list` of candidates).
+pub fn holds(list: &[Cand], c: &Cand) -> bool {
+    list.iter().any(|x| Rc::ptr_eq(x, c))
+}
+
+/// `Candidate(...)` made anew.
+pub fn cand(text: String, end: usize, score: f32, words: Vec<i32>, ends: Vec<usize>) -> Cand {
+    Rc::new(Candidate { text, end, score, words, ends })
+}
+
+/// The clock a session reads (`uptime` and `now` of the Kotlin sessions), set by its owner: the parity scripts set
+/// it so both engines see the same time.
+#[derive(Debug, Default)]
+pub struct Clock {
+    /// `SystemClock.uptimeMillis()`.
+    pub uptime: Cell<i64>,
+    /// The wall clock for the phrases' variables: year, month, day, hour, minute, second.
+    pub now: Cell<[i32; 6]>,
+}
+
+impl Clock {
+    pub fn shared() -> Rc<Clock> {
+        Rc::new(Clock { uptime: Cell::new(0), now: Cell::new([2026, 1, 1, 0, 0, 0]) })
+    }
+}
+
+/// `Session`: an input method engine as its host sees it.
+pub trait Session {
+    fn apply(&mut self, action: &Action) -> Snapshot;
+
+    /// `reads`: whether [c] goes into the input now.
+    fn reads(&self, c: u16) -> bool;
+
+    /// `endsInput`.
+    fn ends_input(&self, c: u16) -> bool {
+        !self.reads(c)
+    }
+
+    fn takes_every_character(&self) -> bool {
+        false
+    }
+
+    fn picks_by_digit(&self) -> bool {
+        false
+    }
+
+    fn learning(&self) -> bool;
+
+    fn set_learning(&mut self, on: bool);
+
+    fn candidates(&mut self, from: i32, count: i32) -> Vec<Choice>;
+
+    fn offers(&mut self, index: i32) -> Offers;
+
+    fn why(&mut self, _index: i32) -> Option<Why> {
+        None
+    }
+
+    fn reading_of(&mut self, _index: i32) -> Option<Vec<WordReading>> {
+        None
+    }
+
+    fn looked_up(&mut self, _index: i32) -> Option<Text> {
+        None
+    }
+
+    fn block_scope(&mut self, _index: i32) -> Option<BlockScope> {
+        None
+    }
+
+    fn reread(&mut self) -> Option<Snapshot> {
+        None
+    }
+
+    fn rereads(&self) -> bool {
+        false
+    }
+
+    fn passed_on(&mut self) {}
+
+    fn last_commit(&self) -> Option<Commit> {
+        None
+    }
+
+    fn typed(&mut self, _text: &[u16]) {}
+
+    /// `handBack`: what is typed ended with nothing learned of what was not picked.
+    fn hand_back(&mut self) -> HandedBack {
+        let was = self.learning();
+        self.set_learning(false);
+        let keys = self.apply(&Action::CommitRaw).commit;
+        self.set_learning(was);
+        HandedBack { picked: Text::new(), record: None, keys }
+    }
+}
+
+/// `Session.ERASED`: what the app typed for a Backspace it did itself.
+pub const ERASED: u16 = 0x08;
+
+/// `HandedBack`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct HandedBack {
+    pub picked: Text,
+    pub record: Option<Commit>,
+    pub keys: Text,
+}
+
+/// `Offer`: what a long press may offer, by its bit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Offer {
+    Forget = 1,
+    Pin = 2,
+    Unpin = 4,
+    Block = 8,
+    DeletePhrase = 16,
+    DeleteCommonWord = 32,
+}
+
+impl Offer {
+    pub const ALL: [Offer; 6] =
+        [Offer::Forget, Offer::Pin, Offer::Unpin, Offer::Block, Offer::DeletePhrase, Offer::DeleteCommonWord];
+
+    /// Kotlin's enum name.
+    pub fn name(self) -> &'static str {
+        match self {
+            Offer::Forget => "FORGET",
+            Offer::Pin => "PIN",
+            Offer::Unpin => "UNPIN",
+            Offer::Block => "BLOCK",
+            Offer::DeletePhrase => "DELETE_PHRASE",
+            Offer::DeleteCommonWord => "DELETE_COMMON_WORD",
+        }
+    }
+}
+
+/// A `Set<Offer>`, as the bits the addon reads.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Offers(pub u32);
+
+impl Offers {
+    pub const NONE: Offers = Offers(0);
+
+    pub fn of(offer: Offer) -> Offers {
+        Offers(offer as u32)
+    }
+
+    pub fn add(&mut self, offer: Offer) {
+        self.0 |= offer as u32;
+    }
+
+    pub fn has(self, offer: Offer) -> bool {
+        self.0 & offer as u32 != 0
+    }
+
+    pub fn is_empty(self) -> bool {
+        self.0 == 0
+    }
+
+    pub fn iter(self) -> impl Iterator<Item = Offer> {
+        Offer::ALL.into_iter().filter(move |o| self.has(*o))
+    }
+}
+
+/// `Choice`.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Choice {
+    pub text: Text,
+    pub hint: Text,
+    pub readings: Vec<Text>,
+}
+
+/// `glide.Glide`: a glide's path over its layout's keys, as data.
+#[derive(Clone, Debug, PartialEq)]
+pub struct GlidePath {
+    pub path: Vec<f32>,
+    pub keys: Vec<(u16, (f32, f32))>,
+    pub shift: bool,
+    pub caps_lock: bool,
+}
+
+/// `GlideReading`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct GlideReading {
+    pub keys: Text,
+    pub word: Text,
+    pub score: f32,
+    pub pinyin: Text,
+}
+
+/// `Action`.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Action {
+    Key { char: u16, glided: bool, at: f32, touch: Option<Touch>, caps_lock: bool },
+    Backspace,
+    Select(i32),
+    Pick(i32),
+    Forget(i32),
+    Pin(i32),
+    Unpin(i32),
+    Block(i32),
+    NextPage,
+    PreviousPage,
+    Syllable { index: i32, of: i32 },
+    Letter { letter: u16, again: bool, glided: bool },
+    NineKey { digit: u16, upper: bool, touch: Option<Touch> },
+    CommitRaw,
+    Ink { piece: i32, reading: Option<InkReading> },
+    Glide { glide: Option<GlidePath>, readings: Option<Vec<GlideReading>> },
+    Stroke(u16),
+    Cursor(i32),
+    Step(i32),
+    LookUp,
+    Reset,
+    Remember { id: i32, index: i32, before: Text },
+    Unremember { text: Text, code: Text },
+    OfferShown(i32),
+    DropPredictions,
+    Context(Context),
+}
+
+/// `Action.Context`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Context {
+    pub before: Text,
+    pub cleared: bool,
+    pub host: bool,
+    pub started: bool,
+    pub after: Option<Text>,
+    pub selected: bool,
+    pub offers: bool,
+    pub said: bool,
+}
+
+impl Context {
+    /// `HOST_CHARS`.
+    pub const HOST_CHARS: usize = 64;
+
+    pub fn of(before: Text) -> Self {
+        Context {
+            before,
+            cleared: false,
+            host: false,
+            started: false,
+            after: None,
+            selected: false,
+            offers: true,
+            said: false,
+        }
+    }
+}
+
+impl Action {
+    /// `Syllable.ANY`.
+    pub const ANY: i32 = -1;
+    /// `Syllable.IDS`.
+    pub const SYLLABLE_IDS: i32 = 97;
+    /// `Syllable.MAX`.
+    pub const SYLLABLE_MAX: usize = 64;
+
+    /// `Action.Key(c)`.
+    pub fn key(c: u16) -> Action {
+        Action::Key { char: c, glided: false, at: f32::NAN, touch: None, caps_lock: false }
+    }
+
+    /// `Step.applyTo`.
+    pub fn step_to(by: i32, cursor: usize, length: usize) -> usize {
+        (cursor as i64 + by as i64).clamp(0, length as i64) as usize
+    }
+}
+
+/// `Snapshot`: the engine's state after an action.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Snapshot {
+    pub commit: Text,
+    pub preedit: Text,
+    pub candidates: Vec<Text>,
+    pub page: i32,
+    pub has_previous_page: bool,
+    pub has_next_page: bool,
+    pub handled: bool,
+    pub predicting: bool,
+    pub hints: Vec<Text>,
+    pub total: i32,
+    pub first: i32,
+    pub actionable: bool,
+    pub labels: Text,
+    pub syllables: Vec<Text>,
+    pub syllables_id: i32,
+    pub syllables_said: Vec<Text>,
+    pub delete_before: i32,
+    pub cursor: i32,
+    pub looking_up: bool,
+    pub readings: Vec<Vec<Text>>,
+    pub picked: bool,
+    pub word_offer: Option<WordOffer>,
+    pub space_picks: i32,
+    pub space_marks: bool,
+    pub space_picks_in: i64,
+    pub remembered: Option<OfferedWord>,
+}
+
+impl Snapshot {
+    /// The constructor's required fields, the rest their defaults.
+    pub fn new(
+        commit: Text,
+        preedit: Text,
+        candidates: Vec<Text>,
+        page: i32,
+        has_previous_page: bool,
+        has_next_page: bool,
+        handled: bool,
+        predicting: bool,
+    ) -> Self {
+        let total = candidates.len() as i32;
+        Snapshot {
+            commit,
+            preedit,
+            candidates,
+            page,
+            has_previous_page,
+            has_next_page,
+            handled,
+            predicting,
+            hints: Vec::new(),
+            total,
+            first: 0,
+            actionable: false,
+            labels: Text::new(),
+            syllables: Vec::new(),
+            syllables_id: 0,
+            syllables_said: Vec::new(),
+            delete_before: 0,
+            cursor: -1,
+            looking_up: false,
+            readings: Vec::new(),
+            picked: false,
+            word_offer: None,
+            space_picks: -1,
+            space_marks: false,
+            space_picks_in: 0,
+            remembered: None,
+        }
+    }
+}
+
+/// `WordOffer`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct WordOffer {
+    pub id: i32,
+    pub words: Vec<OfferedWord>,
+}
+
+/// `OfferedWord`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct OfferedWord {
+    pub text: Text,
+    pub code: Text,
+}

@@ -210,6 +210,11 @@ per line.
   word lists they read coming in through traits, and SHA-256 by hand), `runtime` (`UserWord`), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
   `user` (`UserModel`, `HabitCounts`, `UserScorer`, `LearningUse`, `DictionaryFile` and `DictionaryCompiler`,
   `WordText`, `WordPack`, `HistoryLines`; fcitx's quoted values and the JVM's float text in `source_text`),
+  `session` (the `Session` trait, `Action`, `Snapshot` and the rest of the sessions' boundary; the helpers they
+  share: `Pager`, `Predictions`, `PredictionOrder`, `HabitOrder`, `CommitJournal`, `CommitRecorder`, `FieldJournal`,
+  `Enforced`, `NineKeys`, `PressedKeys`, `Retype`, `Reading`, `PreeditPlaces`, `LongPlacing`, `CoarseCandidates`,
+  `OfferRules`, `AsideBlocks`; `PinyinSession` for full pinyin, 双拼, the nine keys and grouped keyboards; time as
+  values in a `Clock` the owner sets; `script` and `dump`, the session parity format every session's dump shares),
   `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
   it, Java's `isLetter` and `isDigit`, from `tools/Letters.java` and `tools/Digits.java`, Kotlin's `isWhitespace`, `isIdeographic`), `dump` (the parity format), `rerank` (the sentence
   reranker: the safetensors file and its JSON header, read as the JVM decodes it; int8 and float matrices; the
@@ -218,7 +223,7 @@ per line.
   only library calls are `sqrt` and `floor` (exact in IEEE), no fused multiply-add on either side, and the int8
   products are exact integers. The Kotlin one's read ahead on another thread is a call here (`Scorer::read_next`).
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `table-dump`, `stroke-dump`,
-  `english-dump`, `phrase-dump` and `reading-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
+  `english-dump`, `phrase-dump`, `reading-dump` and `session-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
   sentence model; `user-dump` (a log and a
   script, in UserParityTest's lines) and `dict-compile` (libime sources into a `.ymd`).
 - `parity`: the golden files.
