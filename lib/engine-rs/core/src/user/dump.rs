@@ -5,10 +5,8 @@
 //! UserParityTest, which says the lines): `parity/user` holds this to the Kotlin model, and `youmo-engine user-dump`
 //! to it over real data.
 
-use super::{
-    CharGate, DictionaryFile, Entry, HabitCounts, HeldWords, LearningUse, UserModel, UserScorer, WordIndex, long_words,
-};
-use crate::data::{NO_WORD, PinyinData, Vocabulary};
+use super::{CharGate, DictionaryFile, Entry, HabitCounts, HeldWords, LearningUse, UserModel, UserScorer, long_words};
+use crate::data::{NO_WORD, PinyinData, Vocabulary, WordIndex};
 use crate::dump;
 use crate::lattice::{Decoder, DecoderParts, LayerPrior, PackLayers, UserWords, WordScorer};
 use crate::learn::records::{FORMAT, Reader};
@@ -21,7 +19,7 @@ use std::sync::Arc;
 
 struct Session<'d> {
     data: &'d PinyinData<'d>,
-    index: &'d WordIndex,
+    index: &'d WordIndex<'d, 'd>,
     merged: Option<&'d DictionaryFile<'d>>,
     records: Vec<LearnRecord>,
     next: usize,
@@ -35,7 +33,11 @@ struct Session<'d> {
 }
 
 impl<'d> Session<'d> {
-    fn model(data: &'d PinyinData<'d>, index: &'d WordIndex, merged: Option<&'d DictionaryFile<'d>>) -> UserModel<'d> {
+    fn model(
+        data: &'d PinyinData<'d>,
+        index: &'d WordIndex<'d, 'd>,
+        merged: Option<&'d DictionaryFile<'d>>,
+    ) -> UserModel<'d> {
         UserModel::new(&data.dictionary, &data.vocabulary, Some(index), merged, false)
     }
 

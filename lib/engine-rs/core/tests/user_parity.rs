@@ -6,7 +6,8 @@
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
-use youmo_engine::user::{DictionaryFile, WordIndex, dump};
+use youmo_engine::data::WordIndex;
+use youmo_engine::user::{DictionaryFile, dump};
 
 const CASES: usize = 6;
 
@@ -18,7 +19,7 @@ fn parity(name: &str) -> PathBuf {
 fn rust_uses_learning_as_kotlin_does() {
     let buf = std::fs::read(parity("fixture.data")).expect("parity/fixture.data");
     let data = PinyinData::open(&buf, true).expect("the fixture opens");
-    let index = WordIndex::of(&data);
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let merged_bytes = std::fs::read(parity("user/merged.ymd")).expect("parity/user/merged.ymd");
     let merged = DictionaryFile::open(&merged_bytes, true).expect("the merged dictionary opens");
     for n in 0..CASES {

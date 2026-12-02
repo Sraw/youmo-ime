@@ -1,0 +1,232 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+use super::{BitPacked, DataError, DataFile, Result, ensure};
+
+/// Strings as one run of UTF-16 units cut by offsets, read in place (`engine/data/StringTable.kt`).
+#[derive(Clone, Copy)]
+pub struct StringTable<'a> {
+    offsets: BitPacked<'a>,
+    chars: &'a [u8],
+}
+
+impl<'a> StringTable<'a> {
+    pub fn new(offsets: BitPacked<'a>, chars: &'a [u8]) -> Result<Self> {
+        ensure!(chars.len() % 2 == 0, "string table of {} bytes", chars.len());
+        offsets.check_runs("string offsets", 0, (chars.len() / 2) as i32)?;
+        Ok(StringTable { offsets, chars })
+    }
+
+    pub fn size(&self) -> usize {
+        self.offsets.size - 1
+    }
+
+    #[inline]
+    pub fn length(&self, i: usize) -> usize {
+        (self.offsets.get(i + 1) - self.offsets.get(i)) as usize
+    }
+
+    #[inline]
+    pub fn char(&self, i: usize, at: usize) -> u16 {
+        let o = (self.offsets.get(i) as usize + at) * 2;
+        u16::from_le_bytes([self.chars[o], self.chars[o + 1]])
+    }
+
+    pub fn get(&self, i: usize) -> Vec<u16> {
+        let (start, end) = (self.offsets.get(i) as usize, self.offsets.get(i + 1) as usize);
+        self.chars[start * 2..end * 2].chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect()
+    }
+
+    /// `compare`: by UTF-16 unit, then length, as Kotlin's `String.compareTo`.
+    pub fn compare(&self, i: usize, key: &[u16]) -> std::cmp::Ordering {
+        let n = self.length(i);
+        for (k, &c) in key.iter().enumerate().take(n) {
+            let d = self.char(i, k).cmp(&c);
+            if d.is_ne() {
+                return d;
+            }
+        }
+        n.cmp(&key.len())
+    }
+
+    pub fn starts_with(&self, i: usize, prefix: &[u16]) -> bool {
+        self.length(i) >= prefix.len() && prefix.iter().enumerate().all(|(k, &c)| self.char(i, k) == c)
+    }
+}
+
+/// A compiled code table (五笔, 仓颉, ...), `engine/data/CodeTable.kt`: entries sorted by code, ties in source order.
+pub struct CodeTable<'a> {
+    /// In the meta section's order, as the Kotlin map keeps it: the 组词规则's order decides which applies.
+    pub header: Vec<(String, String)>,
+    pub rules: Vec<(String, String)>,
+    codes: StringTable<'a>,
+    texts: StringTable<'a>,
+}
+
+mod section {
+    pub const META: i32 = 1;
+    pub const CODE_OFFSETS: i32 = 2;
+    pub const CODE_CHARS: i32 = 3;
+    pub const TEXT_OFFSETS: i32 = 4;
+    pub const TEXT_CHARS: i32 = 5;
+}
+
+const HEADER: &str = "header.";
+const RULE: &str = "rule.";
+const MAX_META_BYTES: usize = 64 * 1024;
+
+impl<'a> CodeTable<'a> {
+    /// `CodeTable.VERSION`.
+    pub const VERSION: u32 = 1;
+    /// `DataFile.KIND_TABLE`.
+    pub const KIND: u32 = 2;
+
+    /// `CodeTable.load`.
+    pub fn open(buf: &'a [u8], verify: bool) -> Result<Self> {
+        use section::*;
+        let file = DataFile::open(buf, Self::KIND, Self::VERSION, verify)?;
+        let codes = StringTable::new(file.bit_packed(CODE_OFFSETS)?, file.section(CODE_CHARS)?)?;
+        let texts = StringTable::new(file.bit_packed(TEXT_OFFSETS)?, file.section(TEXT_CHARS)?)?;
+        let meta = ordered_meta(file.section(META)?)?;
+        let part = |prefix: &str| -> Vec<(String, String)> {
+            meta.iter().filter_map(|(k, v)| k.strip_prefix(prefix).map(|k| (k.to_string(), v.clone()))).collect()
+        };
+        let (header, rules) = (part(HEADER), part(RULE));
+        ensure!(codes.size() == texts.size(), "{} codes for {} texts", codes.size(), texts.size());
+        Ok(CodeTable { header, rules, codes, texts })
+    }
+
+    pub fn header(&self, key: &str) -> Option<&str> {
+        self.header.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+    }
+
+    pub fn size(&self) -> usize {
+        self.codes.size()
+    }
+
+    pub fn code(&self, i: usize) -> Vec<u16> {
+        self.codes.get(i)
+    }
+
+    pub fn text(&self, i: usize) -> Vec<u16> {
+        self.texts.get(i)
+    }
+
+    pub fn text_length(&self, i: usize) -> usize {
+        self.texts.length(i)
+    }
+
+    pub fn text_char(&self, i: usize, at: usize) -> u16 {
+        self.texts.char(i, at)
+    }
+
+    pub fn code_length(&self, i: usize) -> usize {
+        self.codes.length(i)
+    }
+
+    pub fn code_key(&self, i: usize, at: usize) -> u16 {
+        self.codes.char(i, at)
+    }
+
+    /// Whether entry [i]'s text is [text], without making it.
+    pub fn text_is(&self, i: usize, text: &[u16]) -> bool {
+        self.texts.length(i) == text.len() && self.texts.starts_with(i, text)
+    }
+
+    /// `prefixRange`: the entries whose code starts with [prefix], as `[start, end)`.
+    pub fn prefix_range(&self, prefix: &[u16]) -> std::ops::Range<usize> {
+        let from = self.lower_bound(prefix);
+        let (mut lo, mut hi) = (from, self.size());
+        while lo < hi {
+            let mid = (lo + hi) >> 1;
+            if self.codes.starts_with(mid, prefix) { lo = mid + 1 } else { hi = mid }
+        }
+        from..lo
+    }
+
+    /// `exactRange`.
+    pub fn exact_range(&self, code: &[u16]) -> std::ops::Range<usize> {
+        let range = self.prefix_range(code);
+        let mut end = range.start;
+        while end < range.end && self.codes.length(end) == code.len() {
+            end += 1;
+        }
+        range.start..end
+    }
+
+    fn lower_bound(&self, key: &[u16]) -> usize {
+        let (mut lo, mut hi) = (0, self.size());
+        while lo < hi {
+            let mid = (lo + hi) >> 1;
+            if self.codes.compare(mid, key).is_lt() { lo = mid + 1 } else { hi = mid }
+        }
+        lo
+    }
+}
+
+/// `DataFile.meta` in its lines' order: a key listed twice keeps its first place and its last value, as Kotlin's
+/// `associate` does; bytes that are not UTF-8 read as U+FFFD, as `String(bytes, UTF_8)`.
+fn ordered_meta(s: &[u8]) -> Result<Vec<(String, String)>> {
+    ensure!(s.len() <= MAX_META_BYTES, "meta section of {} bytes", s.len());
+    let text = String::from_utf8_lossy(s);
+    let mut out: Vec<(String, String)> = Vec::new();
+    for line in text.split('\n').filter(|l| !l.is_empty()) {
+        let Some(eq) = line.find('=') else {
+            return Err(DataError(format!("bad meta line \"{line}\"")));
+        };
+        let (k, v) = (&line[..eq], &line[eq + 1..]);
+        match out.iter_mut().find(|(key, _)| key == k) {
+            Some(e) => e.1 = v.to_string(),
+            None => out.push((k.to_string(), v.to_string())),
+        }
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::*;
+    use crate::data::bits::tests::packed;
+    use crate::data::file::tests::container;
+
+    pub(crate) fn utf16(s: &str) -> Vec<u16> {
+        s.encode_utf16().collect()
+    }
+
+    /// `CodeTable.Builder.build`'s bytes: entries sorted by code (stably), the meta in order.
+    pub(crate) fn table(meta: &str, entries: &[(&str, &str)]) -> Vec<u8> {
+        let mut sorted: Vec<(Vec<u16>, Vec<u16>)> = entries.iter().map(|(c, t)| (utf16(c), utf16(t))).collect();
+        sorted.sort_by(|a, b| a.0.cmp(&b.0));
+        let strings = |texts: bool| {
+            let mut offsets = vec![0u32];
+            let mut chars = Vec::new();
+            for e in &sorted {
+                let s = if texts { &e.1 } else { &e.0 };
+                s.iter().for_each(|c| chars.extend_from_slice(&c.to_le_bytes()));
+                offsets.push(offsets.last().unwrap() + s.len() as u32);
+            }
+            let width = 32 - offsets.last().unwrap().leading_zeros().min(31);
+            (packed(width.max(1), &offsets), chars)
+        };
+        let (co, cc) = strings(false);
+        let (to, tc) = strings(true);
+        container(2, 1, &[(1, meta.as_bytes().to_vec()), (2, co), (3, cc), (4, to), (5, tc)])
+    }
+
+    #[test]
+    fn reads_codes_in_order() {
+        let buf = table(
+            "header.键码=abc\nrule.e2=p11+p21\nheader.码长=3\n",
+            &[("ab", "甲"), ("a", "乙"), ("abc", "丙"), ("ab", "丁"), ("b", "戊")],
+        );
+        let t = CodeTable::open(&buf, true).unwrap();
+        assert_eq!(t.header, vec![("键码".into(), "abc".into()), ("码长".into(), "3".into())]);
+        assert_eq!(t.rules, vec![("e2".into(), "p11+p21".into())]);
+        assert_eq!(t.size(), 5);
+        assert_eq!(t.prefix_range(&utf16("ab")), 1..4);
+        assert_eq!(t.exact_range(&utf16("ab")), 1..3);
+        assert_eq!(t.text(1), utf16("甲"));
+        assert_eq!(t.text(2), utf16("丁"));
+        assert!(t.prefix_range(&utf16("c")).is_empty());
+    }
+}

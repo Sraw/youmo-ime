@@ -20,7 +20,6 @@ pub mod model;
 pub mod scorer;
 mod syllable_trie;
 mod typed_nodes;
-pub mod word_index;
 
 pub use bits::BitSet;
 pub use char_gate::{CharGate, HeldWords};
@@ -30,7 +29,6 @@ pub use habit_counts::HabitCounts;
 pub use learning_use::LearningUse;
 pub use model::UserModel;
 pub use scorer::UserScorer;
-pub use word_index::WordIndex;
 
 use crate::pinyin::syllables;
 use crate::text::Text;

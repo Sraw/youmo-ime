@@ -8,18 +8,28 @@
 //! - `bench <pinyin.data> <inputs> [rounds]`: decode times, whole inputs and every key prefix.
 //! - `user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]`: a user model made from the log as the script
 //!   says, and the decoder over it, in the lines of ime-eval's UserDump.
+//! - `stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]`: 笔画's lists for a script, in
+//!   the format of ime-eval's `stroke-dump`; the time to make the index and to run the script on stderr.
+//! - `table-dump <table.data> <inputs> [<pinyin.data>]`: each code's candidates in a table, in the format of
+//!   ime-eval's `table-dump`; the pinyin data's model weighs them where the script turns it on.
+//! - `english-dump <english.data> <script>`: an English script read, in the format of ime-eval's `english-dump`.
+//! - `english-bench <english.data> <script> [rounds]`: the same script's reads timed.
 
 use std::io::{BufWriter, Write};
 use std::process::ExitCode;
 use std::time::Instant;
-use youmo_engine::data::{ModelScorer, NO_WORD};
-use youmo_engine::lattice::{Decoder, DecoderParts};
-use youmo_engine::user::{DictionaryFile, WordIndex};
+use youmo_engine::data::{CharInfo, CodeTable, ModelScorer, NO_WORD, WordIndex};
+use youmo_engine::english::EnglishData;
+use youmo_engine::lattice::{Decoder, DecoderParts, ModelScores, TextWords};
+use youmo_engine::stroke::dump::{StrokeDump, StrokeParts, char_score};
+use youmo_engine::stroke::{StrokeWords, Strokes};
+use youmo_engine::table::TableDictionary;
+use youmo_engine::user::DictionaryFile;
 use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]"
+        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]"
     );
     ExitCode::from(2)
 }
@@ -50,7 +60,7 @@ fn map(path: &str) -> std::io::Result<memmap2::Mmap> {
 fn user_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     let data_map = map(&args[2])?;
     let data = PinyinData::open(&data_map, false)?;
-    let index = WordIndex::of(&data);
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let script = std::fs::read_to_string(&args[3])?;
     let script: Vec<&str> = script.lines().filter(|l| l.starts_with('#') || l.starts_with('@')).collect();
     let log = std::fs::read(args.get(4).ok_or("a learn.fxlr")?)?;
@@ -63,10 +73,74 @@ fn user_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+fn stroke_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let (data_map, table_map) = (map(&args[2])?, map(&args[3])?);
+    let script = std::fs::read_to_string(&args[4])?;
+    let info_map = match args.iter().position(|a| a == "--charinfo") {
+        Some(at) => Some(map(args.get(at + 1).ok_or("--charinfo needs a file")?)?),
+        None => None,
+    };
+    let started = Instant::now();
+    let data = PinyinData::open(&data_map, false)?;
+    let char_info = info_map.as_ref().map(|m| CharInfo::open(m, false)).transpose()?;
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+    let strokes = Strokes::new(CodeTable::open(&table_map, false)?, char_score(&data, &index))?;
+    let words = StrokeWords::of(&strokes, &data, &index);
+    let parts =
+        StrokeParts { data: &data, index: &index, strokes: &strokes, words: &words, char_info: char_info.as_ref() };
+    let mut dump = StrokeDump::new(&parts);
+    let made = started.elapsed();
+    let (mut lines, mut out) = (String::new(), BufWriter::new(std::io::stdout().lock()));
+    let ran = Instant::now();
+    for line in script.lines() {
+        dump.line(line, &mut lines)?;
+    }
+    let ran = ran.elapsed();
+    out.write_all(lines.as_bytes())?;
+    out.flush()?;
+    eprintln!(
+        "made in {:.0} ms ({} word places); script in {:.0} ms",
+        made.as_secs_f64() * 1e3,
+        words.places(),
+        ran.as_secs_f64() * 1e3
+    );
+    Ok(())
+}
+
+fn table_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let table_map = map(&args[2])?;
+    let script = std::fs::read_to_string(&args[3])?;
+    let script: Vec<&str> = script.lines().collect();
+    let table = TableDictionary::new(CodeTable::open(&table_map, false)?)?;
+    let pinyin_map = args.get(4).map(|p| map(p)).transpose()?;
+    let data = pinyin_map.as_ref().map(|m| PinyinData::open(m, false)).transpose()?;
+    let index = data.as_ref().map(|d| WordIndex::new(&d.vocabulary, d.model.vocabulary_size as usize));
+    let words = data.as_ref().zip(index.as_ref()).map(|(d, i)| TextWords::new(&d.model, i, ModelScores(&d.model)));
+    let mut lines = String::new();
+    youmo_engine::table_dump::run(&table, words.as_ref(), &script, &mut lines);
+    let mut out = BufWriter::new(std::io::stdout().lock());
+    out.write_all(lines.as_bytes())?;
+    out.flush()?;
+    Ok(())
+}
+
 fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    if args[1] == "stroke-dump" {
+        return if args.len() < 5 {
+            Err("stroke-dump <pinyin.data> <stroke.data> <inputs>".into())
+        } else {
+            stroke_dump(args)
+        };
+    }
     let (mode, data_path, inputs_path) = (&args[1], &args[2], &args[3]);
     if mode == "user-dump" {
         return user_dump(args);
+    }
+    if mode == "table-dump" {
+        return table_dump(args);
+    }
+    if mode.starts_with("english-") {
+        return english(args);
     }
     let inputs: Vec<String> = std::fs::read_to_string(inputs_path)?
         .lines()
@@ -112,6 +186,43 @@ fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
             }
             stats(&mut out, "whole", &mut whole)?;
             stats(&mut out, "keys", &mut keys)?;
+        }
+        _ => return Err(format!("no mode {mode}").into()),
+    }
+    out.flush()?;
+    Ok(())
+}
+
+// a script's lines as they are: a trailing space in the text before a word is part of it
+fn english(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let (mode, data_path, script_path) = (&args[1], &args[2], &args[3]);
+    let script = std::fs::read_to_string(script_path)?;
+    let lines: Vec<&str> = script.lines().collect();
+    let started = Instant::now();
+    let file = std::fs::File::open(data_path)?;
+    // SAFETY: the file is read only, and nothing here writes it while it is mapped.
+    let map = unsafe { memmap2::Mmap::map(&file)? };
+    let data = EnglishData::open(&map, false)?;
+    let opened = started.elapsed();
+    let mut out = BufWriter::new(std::io::stdout().lock());
+    match mode.as_str() {
+        "english-dump" => {
+            let mut text = String::new();
+            youmo_engine::english::dump::run(&data, &lines, &mut text);
+            out.write_all(text.as_bytes())?;
+        }
+        "english-bench" => {
+            let rounds: usize = args.get(4).map(|r| r.parse()).transpose()?.unwrap_or(5);
+            writeln!(out, "open_ms\t{:.1}", opened.as_secs_f64() * 1000.0)?;
+            let mut ns = Vec::new();
+            for round in 0..=rounds {
+                let a = Instant::now();
+                youmo_engine::english::dump::run(&data, &lines, &mut String::new());
+                if round > 0 {
+                    ns.push(a.elapsed().as_nanos() as u64);
+                }
+            }
+            stats(&mut out, "script", &mut ns)?;
         }
         _ => return Err(format!("no mode {mode}").into()),
     }
