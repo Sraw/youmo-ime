@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! youmo-ime's input method engine, in Rust: the same data files and the same answers as the Kotlin engine
+//! of `lib/ime-core` (`engine/`), which it replaces part by part (specs/rust-engine.md).
+//!
+//! What is here: the data container and `pinyin.data` read in place ([`data`]), full pinyin cut into
+//! syllables ([`pinyin`]), and the decoder that reads them as words and sentences ([`lattice`]). Every score
+//! is the Kotlin engine's to the bit, which the parity checks hold it to.
+
+pub mod data;
+pub mod dump;
+pub mod lattice;
+pub mod pinyin;
+
+pub use data::{DataError, PinyinData};
+pub use lattice::{Candidate, Decoder, Decoding};
+pub use pinyin::{PinyinSegmenter, SyllableGraph};

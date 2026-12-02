@@ -1,0 +1,121 @@
+# The engine in Rust
+
+The input engine (`lib/ime-core`'s `engine/`) is being ported to Rust, so that one engine serves every
+platform the keyboard goes to: Android now, then iOS, HarmonyOS, fcitx5 on Linux, Windows and macOS. This
+page says what moves and what stays, where the boundary is, the order of the work, and how the port is
+held to the Kotlin engine. The port lives in [`lib/engine-rs`](../lib/engine-rs); until a phase below
+says otherwise the app runs the Kotlin engine, and the Kotlin engine is the reference.
+
+## What moves, what stays
+
+What moves is what decides text: the same on every platform, heavy on the CPU, and today 43k lines of
+Kotlin that only a JVM can run.
+
+| Part (`engine/…`) | Lines | Goes to Rust | Note |
+|---|---|---|---|
+| `data` | 2.6k | yes | the container and every `*.data` reader, mmapped in place |
+| `pinyin`, `lattice`, `reading` | 6.2k | yes | segmenters, the lattice and beam search, readings |
+| `user`, `learn`, `store` | 12.1k | yes | user words, learning, `learn.log`: the same file formats, so a phone keeps what it learned |
+| `session`, `runtime` | 9.6k | yes | sessions and `Engines`: the boundary moves to their door ([below](#the-boundary)) |
+| `table`, `english`, `stroke`, `phrase`, `glide` | 9.6k | yes | the other input methods |
+| `handwriting` | 1.4k | the decoder | the recognizer stays where it runs (onnxruntime); its scores come in as input |
+| `rerank` | 1.4k | yes | with `MatrixKernel` (youmo-matrix's C++ today) as Rust SIMD |
+| `platform` | 0.3k | replaced | files, clock, threads become Rust's own; paths are handed in at start |
+
+What stays on each platform:
+
+- **The UI and the input method service**: `app` on Android; each platform its own (an iOS keyboard
+  extension, an ArkTS input method, an fcitx5 addon, a TSF text service).
+- **`host/`**, the fcitx host ported to Kotlin: Android's key pipeline. Desktop fcitx5 has its own; the
+  others need little of it. Whether it moves is decided once the engine has.
+- **`input/`** (keyboard decisions: gestures, key policy) and **`lib/keyboard-scene`** (drawing): touch
+  keyboards only, already Kotlin Multiplatform. Kotlin/Native for iOS is the default; Rust only if it
+  turns out cheaper.
+- **Recognizers**: sherpa-onnx, Fun-ASR, onnxruntime handwriting stay native libraries the platform
+  loads; their results reach the engine as a payload, as `EngineHost` takes them today.
+
+## The boundary
+
+Coarse calls, data passed by value, the engine on one thread, as `HostThread` keeps the Kotlin engine.
+
+- **Typing door**: `EngineHost`'s calls, `event(im, event, arg, learning, payload) → Snapshot`,
+  `candidates`, `offers`, `settings`. One call per key, a snapshot back; no callbacks into the platform
+  in the middle of a key.
+- **Management door**: `LearningOp` → `LearningResult`, the command pattern the app's settings already
+  use (word lists, blocking, importing a dictionary), plus a few queries.
+- **Platform ports**: none across the boundary. The platform hands over directories at start
+  (`engine/`, `user/`); the engine reads with mmap and writes with `std::fs`, keeps its own clock and its
+  own worker threads.
+- **Errors**: a data file that does not fit is a `Result` (the Kotlin engine's `require`), shown as
+  today. A panic is a bug: caught at the boundary (`catch_unwind`), logged, the key answered empty.
+- **Bindings**: UniFFI for Kotlin (Android) and Swift (iOS), measured against a hand-written `jni`
+  layer before it ships; a C ABI from cbindgen for the fcitx5 addon and the Windows DLL; napi-ohos for
+  HarmonyOS (rustc's ohos targets). Android gets `.so`s for arm64-v8a and x86_64 from cargo-ndk.
+- **Mapped data**: the core borrows `&[u8]` (`PinyinData<'a>`); the binding crate owns the mmap and the
+  data together (self_cell), so the core has no `unsafe`.
+
+## Rules for the port
+
+- **The same answers to the bit.** Same data files, same float operations in the same order (Java's
+  `Math.min` included, see `java_min0`), same tie-breaks. A difference is a bug on one side until shown
+  otherwise; an improvement goes into both engines, or waits for the Kotlin one to go.
+- **The same files.** Data files keep their versions and layouts; files the engine writes (`learn.log`,
+  user dictionaries) are read by the port as they are on phones today.
+- **Safe Rust in `core`** (`unsafe_code = "forbid"`): bounds are checked as data opens, then reads index
+  slices. The CLI and the binding crates may map files.
+- **Kotlin names, Rust style.** Each Rust item names the Kotlin one it ports, so a change to one is
+  found in the other.
+
+## Order
+
+| Phase | What | State |
+|---|---|---|
+| P0 | `pinyin.data`'s vocabulary, dictionary and model; full pinyin's segmenter (typos on or off); one decode from scratch: lattice, beam search, sentences and first words; the parity checks and CI | done |
+| P1 | the rest of a pinyin decode: user words, fuzzy pairs, slips and touches, tones, the coarse list, layer priors, building on the last key's decode; 双拼, nine keys and the grouped keyboards | |
+| P2 | Android calls the Rust decoder behind a setting, at the decoder's level; measured on phones | |
+| P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost` | |
+| P4 | tables, English, strokes, phrases, glide, the handwriting decoder, rerank | |
+| P5 | the Kotlin engine goes; other platforms bind | |
+
+Each phase lands with its parity checks; the app switches a part over only once its checks hold on the
+release's data.
+
+## Holding the port to the Kotlin engine
+
+1. **Golden files** (`lib/engine-rs/parity/`): a small made-up `pinyin.data` and the Kotlin decoder's
+   candidates over it, with typos on and off. `:lib:ime-eval`'s `RustParityTest` holds the Kotlin decoder
+   to them and `cargo test` the Rust one, so a change to either fails in CI. A deliberate change to
+   decoding: `./gradlew :lib:ime-eval:test -Pparity.record=true`, then `cargo test`.
+2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
+   candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
+   every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
+   ([Running the checks](#running-the-checks)).
+3. Later: ime-core's engine tests run through `EngineHost` against the Rust engine (P3), the UAT replay
+   (`:lib:ime-eval:uatTest`), and timings on phones (P2).
+
+At P0, on v0.7.0's text pack: 46,902 inputs (every key prefix of the three sets) give identical output,
+typos on and off.
+
+### Running the checks
+
+```
+cd lib/engine-rs && cargo test                       # unit tests and the golden files
+cargo build --release
+./target/release/youmo-engine dump <pinyin.data> <inputs.txt> [--no-typos] > rust.tsv
+./gradlew :lib:ime-eval:run --args="decode-dump <pinyin.data> <inputs.txt> kotlin.tsv [--no-typos]"
+cmp rust.tsv kotlin.tsv
+./target/release/youmo-engine bench <pinyin.data> <inputs.txt> [rounds]
+```
+
+`pinyin.data` is the text pack's `engine/pinyin.data` (unzip the `.youmopack`); an input list is one input
+per line.
+
+## The crate
+
+`lib/engine-rs` is a Cargo workspace, outside Gradle:
+
+- `core` (`youmo-engine`): no dependencies. `data` (the container, bit-packed and Elias-Fano arrays,
+  `PinyinData`, `NgramModel`), `pinyin` (syllables, `SpellingIndex`, `PinyinSegmenter`, `SyllableGraph`),
+  `lattice` (`Decoder`), `dump` (the parity format).
+- `cli` (`youmo-engine`): `dump` and `bench` over a real data file.
+- `parity`: the golden files.

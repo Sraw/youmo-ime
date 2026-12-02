@@ -1,0 +1,22 @@
+# The engine in Rust (specs/rust-engine.md): the core library and its command line, which the parity checks run.
+[workspace]
+members = ["core", "cli"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "LGPL-2.1-or-later"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# the engine mirrors the Kotlin one call for call; long argument lists come with that
+too_many_arguments = "allow"
+
+[profile.release]
+lto = true
+codegen-units = 1

@@ -13,6 +13,7 @@ user, and every setting, is in [`docs/`](../docs/README.md).
 | [data-and-build.md](data-and-build.md) | touching `build-logic`, a data release, `lexicon/`, native code, versions, CI |
 | [testing.md](testing.md) | finishing any change: which tests, the evaluation, trying it on a device |
 | [conventions.md](conventions.md) | writing code, comments, commits; adding a setting; product rules that are decided |
+| [rust-engine.md](rust-engine.md) | touching `lib/engine-rs`, or decoding in `engine/` (the Rust port is held to it): what moves to Rust, the boundary, the order, the parity checks |
 | [host.md](host.md) | touching `lib/ime-core/.../host` or `KotlinHost`, the fcitx host in Kotlin: the key pipeline and its extension points, which input method a field is on |
 | [pitfalls.md](pitfalls.md) | debugging something odd; before building an APK to ship or test |
 

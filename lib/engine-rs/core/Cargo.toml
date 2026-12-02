@@ -1,0 +1,14 @@
+[package]
+name = "youmo-engine"
+description = "youmo-ime's input method engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# no dependencies: the core reads bytes it is handed and touches no file, thread or clock of its own
+[dependencies]
+
+[lints]
+workspace = true

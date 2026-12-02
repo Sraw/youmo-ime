@@ -1,7 +1,8 @@
 name: Unit Tests
 
 # JVM unit tests, the lexicon tools' Python tests, and the C++ tests of our sherpa-onnx changes and of
-# the Fun-ASR runtime, built with the host's compiler (lib/sherpa-onnx/host-test.sh, lib/funasr/host-test.sh).
+# the Fun-ASR runtime, built with the host's compiler (lib/sherpa-onnx/host-test.sh, lib/funasr/host-test.sh), and
+# the Rust engine's (lib/engine-rs).
 # Deliberately separate from the build workflow:
 #   - no NDK (the task graph for `:app:testDebugUnitTest` contains no native tasks)
 #   - single OS
@@ -91,6 +92,17 @@ jobs:
       - name: Run Fun-ASR runtime host tests
         if: success() || failure()
         run: lib/funasr/host-test.sh
+
+      # lib/engine-rs, the engine's port to Rust (specs/rust-engine.md), with the runner's stable Rust: its
+      # tests, among them the Rust decoder held to the golden files that :lib:ime-eval's RustParityTest
+      # (in verifyCore above) holds the Kotlin one to; rustfmt and clippy
+      - name: Run the Rust engine's tests
+        if: success() || failure()
+        working-directory: lib/engine-rs
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
 
       # uat.py's record keeping (attempts, flakes, the JVM cases' run file), no device
       - name: Run UAT tool tests

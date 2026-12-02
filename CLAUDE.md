@@ -24,6 +24,9 @@ any change to behaviour or settings.
   `data/pack/`) read them. Without the text pack the keyboard is `PackGateView`; without the voice pack
   the microphone says so. `RECORD_AUDIO` is asked for on first voice use. JVM tests get packs from
   `TestShelves` (KeyboardHarness installs both); devices through the debug build's `PackImportProvider`.
+- `lib/engine-rs` — the engine's port to Rust, for other platforms (specs/rust-engine.md): a Cargo
+  workspace outside Gradle, part by part, held to the Kotlin engine's answers bit for bit. The app still
+  runs the Kotlin engine; a change to decoding there re-records the golden files (`-Pparity.record=true`).
 - Pattern to follow (see `PendingInputPolicy`, `LayoutSwitchPolicy`, `BackspaceSwipeBehavior`):
   pure class, preferences passed in as arguments, no `AppPrefs`, no `Context`.
 - Deliberately **not** done (measured, see `dev/archive/PLAN.md` P6 if present): an `ImeHost` interface
@@ -44,6 +47,9 @@ any change to behaviour or settings.
 | The enhanced voice pack (Fun-ASR-Nano; `youmo.voiceFunModelDir` in ~/.gradle/gradle.properties, like the voice pack's) | `./gradlew :app:packVoiceFunPack` → `app/build/packs/youmo-voice-fun-v<N>.youmopack` |
 | The Fun-ASR runtime's C++ unit tests on this machine (no model; CI runs it; `host-golden.sh` against funasr-cli needs the model) | `lib/funasr/host-test.sh` |
 | Import the built packs into a debug build on an emulator (`--no-voice`: the text pack only; `--voice-fun`: the enhanced voice pack for the voice one; installs the debug APK first; a phone imports in Settings → 资源包) | `uat/tools/uat.py packs --port <port>` |
+| The Rust engine's tests, golden files included (in `lib/engine-rs`; CI also runs `cargo fmt --check` and clippy) | `cargo test` |
+| The golden files anew after a deliberate change to decoding (then `cargo test`) | `./gradlew :lib:ime-eval:test -Pparity.record=true` |
+| Rust and Kotlin decoders on the same inputs and real data, to compare byte for byte (`--no-typos` on both) | `youmo-engine dump <pinyin.data> <inputs.txt> > rust.tsv`; `ime-eval decode-dump <pinyin.data> <inputs.txt> kotlin.tsv` |
 | Static analysis (syntax rules only; type resolution doesn't work here) | `./gradlew detekt` |
 | Accept current findings after a deliberate batch (run alone, not with `detekt`; `:<module>:detektBaseline` for one module, bare `detektBaseline` rewrites every module) | `./gradlew :<module>:detektBaseline` |
 | The testbed app (every kind of field and app behaviour, for emulator and phone tests; uat/TESTBED.md) | `./gradlew :testbed:installDebug` |
