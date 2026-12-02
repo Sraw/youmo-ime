@@ -144,6 +144,15 @@ into the Kotlin user words on every lookup, and go once the user words move.
    backups, every `BackupOp`, restores of this and other installs' backups (an older build's, a later build's, a bare
    log, an export, garbled and torn ones), 退回恢复前, clears, restore stashes taken or resumed, install ids and the
    lexicon page's lists; after each act the log's length and CRC, the state, the lists and every file with its CRC.
+   生僻字屏蔽 (`parity/user/rare*`, `UserRareParityTest`): a made-up `pinyin.data` and character levels, the grid's
+   rows and the choice's changes over scripts of levels and picks. Word lists (`parity/user-imports/`): the JVM's
+   charsets as word lists read them (`CharsetParityTest`: UTF-8, GB18030, UTF-16 leniently and strictly over every
+   one- and two-byte sequence and telling longer ones, a strict reader's lines about its buffers); made-up files of
+   every layout, charset and flaw through `DictionaryFormat`'s analysis (with its guesses and progress),
+   `WordListFiles` and `WordLists`' line readers, and the lists' files changed op by op (`UserWordListParityTest`);
+   other input methods' files (`UserImportParityTest`): ime-core's zstd frames and libime's 电报码 table, libime
+   pinyin dictionaries (the fixtures and generated tries in `tries.bin`) and uat's Sogou `.scel` files, each whole,
+   cut and with bytes set, as what they unpack to or the error's message, and list lines' counts.
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -191,7 +200,7 @@ per line.
 `lib/engine-rs` is a Cargo workspace, outside Gradle:
 
 - `core` (`youmo-engine`): no dependencies. `data` (the container, bit-packed and Elias-Fano arrays,
-  `PinyinData` with its `WordLayers` and `ToneTable`, `NgramModel`, `CodeTable`, `WordIndex`, `CharInfo`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
+  `PinyinData` with its `WordLayers` and `ToneTable`, `NgramModel`, `CodeTable`, `WordIndex`, `CharInfo`, `CharLevels`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
   the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,
   `GroupedShuangpinSegmenter`; Latin words on keys), `lattice` (`Decoder`, `LayerPrior`, user and coarse
   words, `TextWords`), `table` (`TableDictionary`, `TableLookup`, `TableSlips`), `stroke` (`Strokes`, `StrokeIndex`,
@@ -207,11 +216,16 @@ per line.
   fold; the habits sessions read and learn by: `LogHabits`, `HabitRanker`, `CommitRows`, `KeyedRows`, `LastWord`,
   `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl`, `LogRewrites`, `LearningOp`, `LearningMenu`,
   `LexiconView`, `BackupOps`; `backup`: `LearnBackup`, `BackupMerge`, `Backups`, `BackupControl`, `RestoreStash`, the
-  word lists they read coming in through traits, and SHA-256 by hand), `runtime` (`UserWord`), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
+  word lists they read coming in through traits, which `user::backup_lists` implements, and SHA-256 by hand), `runtime` (`UserWord`), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
   `user` (`UserModel`, `HabitCounts`, `UserScorer`, `LearningUse`, `DictionaryFile` and `DictionaryCompiler`,
-  `WordText`, `WordPack`, `HistoryLines`; fcitx's quoted values and the JVM's float text in `source_text`),
+  `WordText`, `WordPack`, `HistoryLines`, `RareGrid`, `RareChoice`; word lists: `WordLists`, `WordListFiles`,
+  `DictionaryFormat`; other input methods' files: `ImportFiles` with Sogou's `.scel`, and `imports`' `LibimeFiles`,
+  `LibimeTrie` and Kotlin's own `Zstd` decoder, ported as it is; fcitx's quoted values and the JVM's float and
+  double text in `source_text`),
   `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
-  it, Java's `isLetter` and `isDigit`, from `tools/Letters.java` and `tools/Digits.java`, Kotlin's `isWhitespace`, `isIdeographic`), `dump` (the parity format), `rerank` (the sentence
+  it, Java's `isLetter` and `isDigit`, from `tools/Letters.java` and `tools/Digits.java`, Kotlin's `isWhitespace`, `isIdeographic`;
+  `charset`: UTF-8, GB18030 and UTF-16 decoded as the JVM decodes them, malformed input and a reader's buffers
+  included, GB18030's table written by `tools/Gb18030.java` from the JVM's), `dump` (the parity format), `rerank` (the sentence
   reranker: the safetensors file and its JSON header, read as the JVM decodes it; int8 and float matrices; the
   transformer `SentenceModel` and its `Scorer`; `Reranker` and `GatedPicker`). The reranker's floats need no
   libm: the Kotlin kernel's exp and log are Cephes formulas in plain float operations, ported as they are, its
