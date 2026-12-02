@@ -24,9 +24,10 @@ use super::filter::{LOOK_AHEAD, SINGLES};
 use super::words::MAX_LOOKED;
 use super::{
     CandidateSource, Mainland, NoUser, StrokeFilter, StrokeFinder, StrokeIndex, StrokeKeys, StrokeWords, Strokes,
-    TextWords, lookup_found, utf16,
+    lookup_found, utf16,
 };
 use crate::data::{CharInfo, PinyinData, WordIndex};
+use crate::lattice::{ModelScores, TextWords};
 use std::fmt::Write;
 
 /// What a dump reads: the data and what is made of it once.
@@ -160,7 +161,7 @@ impl<'p, 'a> StrokeDump<'p, 'a> {
                 None => c,
             })
             .collect();
-        let text_words = TextWords { model: &self.parts.data.model, index: self.parts.index };
+        let text_words = TextWords::new(&self.parts.data.model, self.parts.index, ModelScores(&self.parts.data.model));
         let finder = StrokeFinder::new(self.index(), self.parts.words, &text_words, &NoUser);
         let found = finder.found(&typed, &self.before);
         write_list(out, found.iter().map(|f| f.text.as_slice()), self.limit);

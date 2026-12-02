@@ -13,6 +13,7 @@ mod path;
 mod penalties;
 mod prior;
 mod search;
+mod text_words;
 mod user;
 
 pub use coarse::CoarseWords;
@@ -22,6 +23,7 @@ pub use decoder::{
 };
 pub use penalties::Penalties;
 pub use prior::{LayerPrior, PackLayers, PriorScorer};
+pub use text_words::{MAX_WORD, ModelScores, TextWords, TextWordsScratch, previous};
 pub use user::{StartWords, UserWords};
 
 use crate::data::Trigrams;

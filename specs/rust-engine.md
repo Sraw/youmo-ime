@@ -72,7 +72,7 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
 |---|---|---|
 | P0 | `pinyin.data`'s vocabulary, dictionary and model; full pinyin's segmenter (typos on or off); one decode from scratch: lattice, beam search, sentences and first words; the parity checks and CI | done |
 | P1 | the rest of a pinyin decode: user words, fuzzy pairs, slips and touches, tones, the coarse list, layer priors, building on the last key's decode; 双拼, nine keys and the grouped keyboards (注音 and 双拼 on them included) | done |
-| P2 | the other input methods' decoding: tables, English, strokes, then phrases, readings, glide, the handwriting decoder, rerank | |
+| P2 | the other input methods' decoding: tables, English, strokes, then phrases, readings, glide, the handwriting decoder, rerank | tables' lookup and 笔画's done; their sessions' keys, pages and learning come with P3 |
 | P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost`, held to the Kotlin one over the UAT cases | |
 | P4 | Android binds at that door (a `.so` per ABI from cargo-ndk), behind a setting, measured on phones; then the other platforms | |
 | P5 | the Kotlin engine goes | |
@@ -96,7 +96,11 @@ into the Kotlin user words on every lookup, and go once the user words move.
    each act's arguments carried as a record's bytes, and after each act the file's length and CRC, the state
    and its versions; the daily and size folds happen as on a phone, then folds of the last file at a range of
    cuts. `core/tests/record_store.rs` ports RecordStoreTest's cases (torn and garbled logs, files kept aside,
-   compactions in the background, a full disk).
+   compactions in the background, a full disk). The table input methods' lookup (`parity/table/`,
+   `TableParityTest`): four made-up tables laid out as 五笔, 仓颉, 二笔 and 自然码, and over every code and its
+   prefixes the candidates as a table session ranks them (wildcards, pinyin entries, 组词规则, 调频 by the model,
+   keys read as their neighbours). 笔画 (`parity/stroke/`, `StrokeParityTest`): the stroke index, the words by
+   strokes, the lookup's and `StrokeFilter`'s lists, and the ranking after the text before.
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -132,12 +136,14 @@ per line.
 `lib/engine-rs` is a Cargo workspace, outside Gradle:
 
 - `core` (`youmo-engine`): no dependencies. `data` (the container, bit-packed and Elias-Fano arrays,
-  `PinyinData` with its `WordLayers`, `NgramModel`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
+  `PinyinData` with its `WordLayers`, `NgramModel`, `CodeTable`, `WordIndex`, `CharInfo`), `pinyin` (syllables, `SpellingIndex`, `SyllableGraph`;
   the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,
   `GroupedShuangpinSegmenter`; Latin words on keys), `lattice` (`Decoder`, `LayerPrior`, user and coarse
-  words), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock`, `LearnLog` with its
+  words, `TextWords`), `table` (`TableDictionary`, `TableLookup`, `TableSlips`), `stroke` (`Strokes`, `StrokeIndex`,
+  `StrokeWords`, `StrokeFinder`, `StrokeFilter`), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock`, `LearnLog` with its
   fold), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
   `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
   it, Java's `isLetter`, from `tools/Letters.java`), `dump` (the parity format).
-- `cli` (`youmo-engine`): `dump` and `bench` over a real data file.
+- `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `table-dump` and `stroke-dump`, in the
+  formats of ime-eval's commands of those names.
 - `parity`: the golden files.

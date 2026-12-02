@@ -3,9 +3,9 @@
 
 //! The engine's compiled data as the Kotlin engine reads it (`engine/data`): the container ([`DataFile`]), its
 //! packed arrays ([`BitPacked`], [`EliasFano`]), codebooks, and `pinyin.data`'s vocabulary, dictionary,
-//! language model and word layers ([`PinyinData`]); code tables ([`CodeTable`], 笔画's `stroke.data`), the model's
-//! words by text ([`WordIndex`]) and `charinfo.data`'s stroke orders ([`CharInfo`]). Little-endian and read in
-//! place, so a mapped file costs no heap.
+//! language model and word layers ([`PinyinData`]); code tables ([`CodeTable`] over [`StringTable`]s: the tables'
+//! and 笔画's `stroke.data`), the model's words by text ([`WordIndex`]) and `charinfo.data`'s stroke orders
+//! ([`CharInfo`]). Little-endian and read in place, so a mapped file costs no heap.
 //!
 //! Every size is checked as a file is opened, as the Kotlin constructors check it: a damaged or hostile file
 //! is a [`DataError`], never a read out of bounds. A read past what was checked panics, which is a bug.
@@ -20,9 +20,9 @@ mod word_index;
 
 pub use bits::{BitPacked, EliasFano};
 pub use char_info::CharInfo;
-pub use code_table::CodeTable;
+pub use code_table::{CodeTable, StringTable};
 pub use file::DataFile;
-pub use ngram::{ModelScorer, NgramModel, Trigrams, java_min0};
+pub use ngram::{ModelScorer, NgramModel, Trigrams, java_max, java_min0};
 pub use pinyin_data::{PinyinData, PinyinDictionary, Vocabulary, WordLayers, decode_table};
 pub use word_index::WordIndex;
 

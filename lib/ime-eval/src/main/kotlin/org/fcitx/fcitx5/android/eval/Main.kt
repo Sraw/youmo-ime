@@ -407,6 +407,13 @@ internal val COMMANDS = listOf(
         out.appendLine("script in %.0f ms".format(Locale.ROOT, (System.nanoTime() - from) / 1e6))
         0
     },
+    Command("table-dump", "<table.data> <inputs.txt> <out.tsv> [--words <pinyin.data>]", 3..3, "words") { args, _, _ ->
+        val (tablePath, inputsPath, outPath) = args.operands
+        val words = args.options["words"]?.let { loadData(it) }?.let { TextWords(it.model, it.wordIndex) }
+        val table = TableDictionary(CodeTable.load(mapFile(tablePath), verify = false))
+        File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { TableDump.run(table, words, it, w) } }
+        0
+    },
     Command("chars", "<pinyin.data>", 1..1) { args, out, _ ->
         CharRanks.report(CharRanks(loadData(args.operands[0])).measure(), out)
         0
