@@ -21,6 +21,11 @@ pub fn lossy(s: &[u16]) -> String {
     String::from_utf16_lossy(s)
 }
 
+/// As `String.toByteArray()` writes [s] once decoded: a lone surrogate as `?`.
+pub fn java_encoded(s: &[u16]) -> String {
+    char::decode_utf16(s.iter().copied()).map(|c| c.unwrap_or('?')).collect()
+}
+
 /// `String.codePointAt` over the whole text: a lone surrogate is a code point of its own.
 pub fn code_points(s: &[u16]) -> impl Iterator<Item = u32> + '_ {
     let mut i = 0;

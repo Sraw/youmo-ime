@@ -1,0 +1,470 @@
+N	script-0
+dir	words.added
+open
+putBack	2:A股|A'gu
+clear
+putBack	3:绿|lv,0:A股|A'gu,2:吗|ma,5:你好|ni'hao
+add	吗|ma
+putBack	1:你|ni,5:攻势|gong'shi
+clear
+putVoice	true	你,A股,A股
+remove	你好|ni'hao,👍|hao,幽默|you'mo
+add	吗|ma
+block	好|hao,幽默|you'mo,测试|ce'shi
+add	攻势|gong'shi,你好|ni'hao,拟|ni
+add	A股|A'gu
+remove	攻势|gong'shi,测试|ce'shi,吗|ma,拟|ni
+open
+N	script-1
+pre	words.blocked	👍🏻 hao\u000a你好 ni'hao 1.5\u000a吗 ma x\u000a!? x\u000a
+open
+open
+add	绿|lv,吗|ma
+add	hello|H'E'L'L'O
+add	绿|lv,拟|ni
+open
+open
+add	测试|ce'shi,"你 好"|ni'hao,吗|ma
+add	拟|ni
+open
+putVoice	false	攻势,绿
+setVoice	绿	true
+open
+putBack	5:吗|ma
+putVoice	false	你好
+remove	你好|ni'hao,"你 好"|ni'hao
+putVoice	true	绿,你,测试
+open
+N	script-2
+pre	words.voice-always	  你好 \u000a幽默\u000a\u000a别的\u000a
+open
+setVoice	幽默	false
+open
+putBack	5:"你 好"|ni'hao,0:hello|H'E'L'L'O,0:hello|H'E'L'L'O
+add	你|ni,好|hao,A股|A'gu
+setVoice	hello	false
+open
+add	吗|ma
+add	攻势|gong'shi,幽默|you'mo,攻势|gong'shi
+clear
+add	绿|lv
+block	"你 好"|ni'hao,吗|ma,拟|ni,好|hao
+block	你|ni
+putBack	0:你好|ni'hao,3:幽默|you'mo,2:你|ni,2:好|hao
+remove	"你 好"|ni'hao,"你 好"|ni'hao,拟|ni,好|hao
+block	测试|ce'shi,攻势|gong'shi,你|ni
+open
+add	绿|lv
+open
+N	script-3
+pre	words.added	你好 ni'hao\u000a未知 的 行\u000a\u000a幽默 you'mo 3\u000a你好 ni'hao\u000a
+open
+putBack	3:你|ni,5:吗|ma
+add	hello|H'E'L'L'O,攻势|gong'shi,"你 好"|ni'hao,幽默|you'mo
+block	👍|hao,幽默|you'mo
+putVoice	true	A股,hello,绿,你好
+remove	幽默|you'mo,好|hao,好|hao
+add	拟|ni
+setVoice	拟	false
+unblock	A股|A'gu,绿|lv
+clear
+clear
+add	幽默|you'mo,你|ni,A股|A'gu,绿|lv
+add	测试|ce'shi
+remove	"你 好"|ni'hao,拟|ni,拟|ni,👍|hao
+putVoice	true	你好,绿,吗,攻势
+putVoice	true	拟
+open
+N	script-4
+pre	words.blocked	👍🏻 hao\u000a你好 ni'hao 1.5\u000a吗 ma x\u000a!? x\u000a
+open
+clear
+add	攻势|gong'shi,你|ni
+add	"你 好"|ni'hao,幽默|you'mo,绿|lv
+setVoice	攻势	false
+clear
+setVoice	幽默	false
+open
+N	script-5
+dir	words.voice-always
+open
+putVoice	false	好
+setVoice	测试	true
+unblock	幽默|you'mo,👍|hao
+unblock	👍|hao,幽默|you'mo,吗|ma,好|hao
+setVoice	A股	true
+putVoice	true	好,幽默,你好
+add	测试|ce'shi,测试|ce'shi
+unblock	绿|lv,"你 好"|ni'hao,A股|A'gu
+add	hello|H'E'L'L'O,你好|ni'hao,吗|ma
+open
+add	你好|ni'hao,你好|ni'hao,A股|A'gu,"你 好"|ni'hao
+block	👍|hao,幽默|you'mo,A股|A'gu
+clear
+open
+N	script-6
+pre	words.blocked	👍🏻 hao\u000a你好 ni'hao 1.5\u000a吗 ma x\u000a!? x\u000a
+open
+setVoice	测试	true
+add	👍|hao
+putVoice	false	A股,你,绿
+add	A股|A'gu,你好|ni'hao
+block	幽默|you'mo,吗|ma,绿|lv
+add	测试|ce'shi,幽默|you'mo,测试|ce'shi,吗|ma
+add	绿|lv,你|ni,测试|ce'shi,吗|ma
+add	绿|lv
+open
+open
+add	A股|A'gu,测试|ce'shi,绿|lv
+add	拟|ni,拟|ni
+add	吗|ma
+open
+block	绿|lv,拟|ni
+open
+N	script-7
+pre	words.added	你好 ni'hao\u000a未知 的 行\u000a\u000a幽默 you'mo 3\u000a你好 ni'hao\u000a
+open
+add	好|hao,拟|ni,攻势|gong'shi,你好|ni'hao
+setVoice	你好	false
+putBack	5:幽默|you'mo,2:hello|H'E'L'L'O
+putVoice	true	幽默
+add	你|ni,A股|A'gu,你好|ni'hao
+putVoice	true	拟
+add	"你 好"|ni'hao,攻势|gong'shi
+putBack	5:你好|ni'hao
+add	A股|A'gu
+putBack	4:攻势|gong'shi,5:你好|ni'hao
+clear
+open
+add	幽默|you'mo,幽默|you'mo
+open
+N	script-8
+dir	words.added
+open
+add	拟|ni,幽默|you'mo
+add	幽默|you'mo,👍|hao
+putBack	5:拟|ni,2:A股|A'gu,5:"你 好"|ni'hao
+add	"你 好"|ni'hao,吗|ma,👍|hao
+add	绿|lv,测试|ce'shi
+block	攻势|gong'shi,吗|ma
+open
+N	script-9
+pre	words.blocked	👍🏻 hao\u000a你好 ni'hao 1.5\u000a吗 ma x\u000a!? x\u000a
+open
+putBack	1:👍|hao
+clear
+remove	"你 好"|ni'hao,你|ni,好|hao
+add	测试|ce'shi,测试|ce'shi,hello|H'E'L'L'O
+clear
+putBack	5:绿|lv,5:👍|hao,4:幽默|you'mo,3:攻势|gong'shi
+open
+open
+N	script-10
+pre	words.voice-always	  你好 \u000a幽默\u000a\u000a别的\u000a
+open
+add	绿|lv
+add	测试|ce'shi
+unblock	好|hao,拟|ni
+setVoice	你	false
+clear
+open
+add	A股|A'gu
+putVoice	false	👍,A股,幽默,你
+add	好|hao
+clear
+putBack	5:好|hao
+open
+N	script-11
+dir	words.voice-always
+open
+block	吗|ma,A股|A'gu
+putBack	1:A股|A'gu,5:A股|A'gu,3:你|ni,0:你好|ni'hao
+add	拟|ni,你|ni
+remove	你|ni,"你 好"|ni'hao,👍|hao,攻势|gong'shi
+add	hello|H'E'L'L'O
+open
+add	幽默|you'mo,绿|lv
+setVoice	"你 好"	true
+unblock	幽默|you'mo,攻势|gong'shi
+remove	幽默|you'mo,好|hao,测试|ce'shi,吗|ma
+add	攻势|gong'shi,hello|H'E'L'L'O,hello|H'E'L'L'O,测试|ce'shi
+block	👍|hao,A股|A'gu,"你 好"|ni'hao,吗|ma
+add	吗|ma,拟|ni
+open
+N	script-12
+dir	words.voice-always
+open
+add	拟|ni
+putBack	5:拟|ni,4:👍|hao,5:你|ni
+add	绿|lv,攻势|gong'shi,你|ni,吗|ma
+block	"你 好"|ni'hao,好|hao,绿|lv,hello|H'E'L'L'O
+putVoice	false	👍,你好,你
+add	测试|ce'shi,好|hao,幽默|you'mo,绿|lv
+open
+add	绿|lv,测试|ce'shi
+add	攻势|gong'shi,hello|H'E'L'L'O,攻势|gong'shi,你好|ni'hao
+clear
+setVoice	hello	true
+setVoice	吗	false
+remove	吗|ma
+open
+open
+block	A股|A'gu,拟|ni,hello|H'E'L'L'O
+open
+N	script-13
+dir	words.added
+open
+add	hello|H'E'L'L'O,hello|H'E'L'L'O
+add	吗|ma,A股|A'gu,"你 好"|ni'hao
+putVoice	false	A股
+add	你好|ni'hao
+clear
+clear
+putBack	0:好|hao,3:拟|ni,3:幽默|you'mo,5:👍|hao
+block	hello|H'E'L'L'O,hello|H'E'L'L'O,hello|H'E'L'L'O
+add	hello|H'E'L'L'O,👍|hao,好|hao
+putBack	0:好|hao,2:测试|ce'shi,3:A股|A'gu
+clear
+add	绿|lv,"你 好"|ni'hao
+open
+N	script-14
+pre	words.voice-always	  你好 \u000a幽默\u000a\u000a别的\u000a
+open
+add	测试|ce'shi,A股|A'gu
+open
+add	好|hao
+block	拟|ni,A股|A'gu,好|hao,吗|ma
+setVoice	hello	true
+add	攻势|gong'shi
+clear
+clear
+block	测试|ce'shi,吗|ma,👍|hao
+add	A股|A'gu,A股|A'gu,hello|H'E'L'L'O
+add	👍|hao,hello|H'E'L'L'O,hello|H'E'L'L'O
+putVoice	true	你好,你好,hello,好
+block	测试|ce'shi,测试|ce'shi
+add	攻势|gong'shi
+remove	绿|lv,吗|ma,绿|lv
+unblock	好|hao,hello|H'E'L'L'O
+block	"你 好"|ni'hao,测试|ce'shi
+open
+N	script-15
+dir	words.voice-always
+open
+open
+add	绿|lv
+putVoice	false	好
+putVoice	false	测试,测试
+add	攻势|gong'shi,A股|A'gu
+unblock	幽默|you'mo
+open
+add	测试|ce'shi,hello|H'E'L'L'O,绿|lv,你|ni
+clear
+remove	幽默|you'mo
+add	👍|hao,好|hao,你好|ni'hao
+unblock	绿|lv,hello|H'E'L'L'O
+remove	幽默|you'mo
+clear
+remove	测试|ce'shi,hello|H'E'L'L'O,hello|H'E'L'L'O
+open
+open
+N	script-16
+dir	words.voice-always
+open
+block	吗|ma,攻势|gong'shi,吗|ma,吗|ma
+add	攻势|gong'shi
+remove	攻势|gong'shi
+clear
+add	绿|lv,👍|hao,A股|A'gu,攻势|gong'shi
+open
+clear
+block	你好|ni'hao
+add	拟|ni,测试|ce'shi,"你 好"|ni'hao,拟|ni
+open
+N	script-17
+open
+open
+clear
+remove	好|hao,"你 好"|ni'hao,"你 好"|ni'hao
+putBack	1:👍|hao,5:绿|lv,4:绿|lv
+setVoice	绿	true
+unblock	绿|lv,你好|ni'hao,拟|ni,好|hao
+add	测试|ce'shi,好|hao
+add	"你 好"|ni'hao,绿|lv
+open
+N	script-18
+dir	words.added
+open
+unblock	幽默|you'mo,你|ni
+putVoice	false	幽默,好,👍,绿
+setVoice	拟	true
+clear
+remove	👍|hao
+clear
+remove	好|hao
+add	你好|ni'hao,你|ni,👍|hao,hello|H'E'L'L'O
+add	你|ni
+open
+add	你好|ni'hao
+remove	你好|ni'hao,hello|H'E'L'L'O,拟|ni,你好|ni'hao
+remove	绿|lv
+open
+N	script-19
+dir	words.added
+open
+unblock	"你 好"|ni'hao
+clear
+putVoice	true	"你 好"
+remove	hello|H'E'L'L'O,好|hao,攻势|gong'shi,攻势|gong'shi
+add	拟|ni
+block	好|hao,A股|A'gu,测试|ce'shi,你好|ni'hao
+remove	拟|ni,好|hao,拟|ni,你|ni
+clear
+open
+add	"你 好"|ni'hao
+setVoice	你好	true
+add	hello|H'E'L'L'O,绿|lv,吗|ma
+setVoice	拟	false
+add	测试|ce'shi,好|hao,好|hao,测试|ce'shi
+open
+N	script-20
+pre	words.added	你好 ni'hao\u000a未知 的 行\u000a\u000a幽默 you'mo 3\u000a你好 ni'hao\u000a
+open
+add	攻势|gong'shi,测试|ce'shi,"你 好"|ni'hao,"你 好"|ni'hao
+block	幽默|you'mo
+open
+add	拟|ni,幽默|you'mo,吗|ma
+open
+clear
+add	绿|lv,A股|A'gu,好|hao,hello|H'E'L'L'O
+open
+N	script-21
+pre	words.added	你好 ni'hao\u000a未知 的 行\u000a\u000a幽默 you'mo 3\u000a你好 ni'hao\u000a
+open
+add	绿|lv,测试|ce'shi
+setVoice	hello	false
+clear
+add	测试|ce'shi,👍|hao
+add	攻势|gong'shi
+putBack	1:拟|ni,5:攻势|gong'shi,3:A股|A'gu
+unblock	👍|hao,好|hao
+open
+N	script-22
+dir	words.added
+open
+remove	吗|ma,hello|H'E'L'L'O,幽默|you'mo,hello|H'E'L'L'O
+setVoice	你好	true
+add	绿|lv,A股|A'gu,测试|ce'shi,测试|ce'shi
+putBack	3:👍|hao,4:绿|lv,5:绿|lv,2:A股|A'gu
+putVoice	false	测试
+unblock	拟|ni,👍|hao
+open
+N	script-23
+dir	words.added
+open
+remove	你好|ni'hao,你好|ni'hao
+open
+block	吗|ma,吗|ma,好|hao,幽默|you'mo
+block	绿|lv,拟|ni
+add	拟|ni
+putVoice	true	吗,你好,好
+open
+clear
+setVoice	攻势	true
+open
+N	script-24
+pre	words.blocked	👍🏻 hao\u000a你好 ni'hao 1.5\u000a吗 ma x\u000a!? x\u000a
+open
+putVoice	true	你好,绿
+putBack	1:绿|lv,5:"你 好"|ni'hao,3:hello|H'E'L'L'O,1:你好|ni'hao
+clear
+add	攻势|gong'shi,hello|H'E'L'L'O,hello|H'E'L'L'O,绿|lv
+add	幽默|you'mo
+unblock	攻势|gong'shi,👍|hao,好|hao,hello|H'E'L'L'O
+putBack	1:测试|ce'shi,5:绿|lv,4:你|ni,4:吗|ma
+open
+N	script-25
+dir	words.added
+open
+add	测试|ce'shi,A股|A'gu,吗|ma
+add	hello|H'E'L'L'O,👍|hao,测试|ce'shi,测试|ce'shi
+clear
+add	"你 好"|ni'hao,A股|A'gu,绿|lv
+open
+remove	测试|ce'shi,攻势|gong'shi,幽默|you'mo,绿|lv
+putBack	0:👍|hao,1:吗|ma,3:测试|ce'shi,4:👍|hao
+putBack	5:吗|ma
+add	好|hao,A股|A'gu
+clear
+open
+N	script-26
+pre	words.blocked	👍🏻 hao\u000a你好 ni'hao 1.5\u000a吗 ma x\u000a!? x\u000a
+open
+block	幽默|you'mo
+putBack	4:你|ni,4:好|hao
+clear
+remove	好|hao,拟|ni,测试|ce'shi
+add	你好|ni'hao
+block	A股|A'gu,你|ni
+clear
+add	攻势|gong'shi
+add	hello|H'E'L'L'O,A股|A'gu
+unblock	幽默|you'mo,👍|hao,幽默|you'mo,拟|ni
+unblock	你|ni,攻势|gong'shi,测试|ce'shi
+open
+clear
+add	hello|H'E'L'L'O,hello|H'E'L'L'O
+block	幽默|you'mo,你好|ni'hao,你|ni,A股|A'gu
+remove	你好|ni'hao
+add	你好|ni'hao,幽默|you'mo,你好|ni'hao,"你 好"|ni'hao
+open
+N	script-27
+pre	words.blocked	👍🏻 hao\u000a你好 ni'hao 1.5\u000a吗 ma x\u000a!? x\u000a
+open
+block	吗|ma,幽默|you'mo,绿|lv,幽默|you'mo
+open
+add	吗|ma,👍|hao,"你 好"|ni'hao
+unblock	吗|ma,"你 好"|ni'hao
+open
+remove	幽默|you'mo,吗|ma,👍|hao
+open
+add	👍|hao,👍|hao
+unblock	吗|ma,👍|hao,你好|ni'hao,幽默|you'mo
+setVoice	测试	true
+block	绿|lv
+putBack	1:绿|lv,0:幽默|you'mo,2:绿|lv,0:吗|ma
+unblock	攻势|gong'shi,绿|lv,你|ni,"你 好"|ni'hao
+unblock	hello|H'E'L'L'O,攻势|gong'shi,你|ni,拟|ni
+putVoice	false	A股
+open
+N	script-28
+pre	words.added	你好 ni'hao\u000a未知 的 行\u000a\u000a幽默 you'mo 3\u000a你好 ni'hao\u000a
+open
+add	拟|ni,hello|H'E'L'L'O
+setVoice	A股	false
+add	👍|hao,幽默|you'mo,测试|ce'shi
+open
+setVoice	拟	true
+open
+open
+putVoice	true	👍,攻势,攻势,好
+block	拟|ni,好|hao,hello|H'E'L'L'O,拟|ni
+remove	好|hao
+putVoice	false	👍
+add	幽默|you'mo
+block	好|hao,吗|ma,你好|ni'hao
+clear
+unblock	你好|ni'hao,hello|H'E'L'L'O
+add	拟|ni,好|hao,攻势|gong'shi,你|ni
+open
+N	script-29
+open
+add	你好|ni'hao,攻势|gong'shi,测试|ce'shi
+add	A股|A'gu,👍|hao,你|ni,攻势|gong'shi
+remove	👍|hao,你好|ni'hao,攻势|gong'shi,"你 好"|ni'hao
+add	测试|ce'shi
+setVoice	hello	true
+open
+block	吗|ma
+add	好|hao,幽默|you'mo,"你 好"|ni'hao
+open

@@ -86,6 +86,11 @@ impl Charset {
         out
     }
 
+    /// [decode](Self::decode) as a String: it never leaves a lone surrogate.
+    pub fn string(self, bytes: &[u8]) -> String {
+        String::from_utf16_lossy(&self.decode(bytes))
+    }
+
     /// A decoder that reports malformed input: None for any.
     pub fn decode_strict(self, bytes: &[u8]) -> Option<Text> {
         let mut out = Vec::with_capacity(bytes.len());
@@ -276,7 +281,7 @@ pub struct StrictReader<'r> {
     done: bool,
     eof: bool,
     /// Bytes taken from the input, a call at a time, for progress (the counting stream's `read`).
-    pub on_read: Option<&'r mut dyn FnMut(usize)>,
+    pub on_read: Option<&'r mut dyn FnMut(usize) -> io::Result<()>>,
 }
 
 impl<'r> StrictReader<'r> {
@@ -332,7 +337,7 @@ impl<'r> StrictReader<'r> {
             return Ok(false);
         }
         if let Some(f) = self.on_read.as_mut() {
-            f(got.len());
+            f(got.len())?;
         }
         self.bb.extend_from_slice(&got);
         Ok(true)

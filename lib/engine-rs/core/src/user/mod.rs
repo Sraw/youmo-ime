@@ -11,6 +11,7 @@ pub mod continuations;
 mod counts;
 pub mod dictionary_compiler;
 pub mod dictionary_file;
+pub mod dictionary_format;
 pub mod dump;
 pub mod habit_counts;
 pub mod history_lines;
@@ -26,6 +27,8 @@ pub mod scorer;
 pub mod source_text;
 mod syllable_trie;
 mod typed_nodes;
+pub mod word_list_files;
+pub mod word_lists;
 pub mod word_pack;
 
 pub use bits::BitSet;
@@ -38,6 +41,7 @@ pub use model::UserModel;
 pub use rare_choice::RareChoice;
 pub use rare_grid::RareGrid;
 pub use scorer::UserScorer;
+pub use word_lists::WordLists;
 pub use word_pack::{SourceError, WordPack};
 
 use crate::pinyin::syllables;

@@ -116,7 +116,8 @@ object DictionaryFormat {
         var shown = 0f
         val scan = scanned(open, size) { progress(maxOf(shown, it / 2).also { s -> shown = s }) } ?: return Refused(Reason.ENCODING)
         if (scan.binary) return Refused(Reason.BINARY)
-        val sample = HashMap<Layout, Int>()
+        // linked: a tie between layouts goes to the one met first, not to a hash order that varies by run
+        val sample = LinkedHashMap<Layout, Int>()
         for (line in scan.sample) classify(line)?.let { sample.merge(it.layout(), 1, Int::plus) }
         val sampled = sample.values.sum()
         if (sampled == 0) return Refused(Reason.NO_WORDS)
