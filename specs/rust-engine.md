@@ -96,7 +96,12 @@ into the Kotlin user words on every lookup, and go once the user words move.
    each act's arguments carried as a record's bytes, and after each act the file's length and CRC, the state
    and its versions; the daily and size folds happen as on a phone, then folds of the last file at a range of
    cuts. `core/tests/record_store.rs` ports RecordStoreTest's cases (torn and garbled logs, files kept aside,
-   compactions in the background, a full disk). The table input methods' lookup (`parity/table/`,
+   compactions in the background, a full disk). The user model (`parity/user/`, `UserParityTest`): made-up
+   `learn.log`s and scripts of what the app does between their records (counts applied, the model attached anew,
+   words listed, blocked and held, priors, 双拼), with the model's state and the decoder's candidates and
+   completions over it; words as text (`UserTextParityTest`: libime lines, word packs, likeliest readings, a typed
+   history's rows); merged dictionaries both ways (`UserDictionaryParityTest`: the compiler's bytes of made-up
+   sources, and what the reader reads in them). The table input methods' lookup (`parity/table/`,
    `TableParityTest`): four made-up tables laid out as 五笔, 仓颉, 二笔 and 自然码, and over every code and its
    prefixes the candidates as a table session ranks them (wildcards, pinyin entries, 组词规则, 调频 by the model,
    keys read as their neighbours). 笔画 (`parity/stroke/`, `StrokeParityTest`): the stroke index, the words by
@@ -168,6 +173,8 @@ per line.
   `glide` (`GlideLayout`, `GlidePath`), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
   fold; the habits sessions read and learn by: `LogHabits`, `HabitRanker`, `CommitRows`, `KeyedRows`, `LastWord`,
   `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl` and `LogRewrites`), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
+  `user` (`UserModel`, `HabitCounts`, `UserScorer`, `LearningUse`, `DictionaryFile` and `DictionaryCompiler`,
+  `WordText`, `WordPack`, `HistoryLines`; fcitx's quoted values and the JVM's float text in `source_text`),
   `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
   it, Java's `isLetter` and `isDigit`, from `tools/Letters.java` and `tools/Digits.java`, Kotlin's `isWhitespace`), `dump` (the parity format), `rerank` (the sentence
   reranker: the safetensors file and its JSON header, read as the JVM decodes it; int8 and float matrices; the
@@ -177,5 +184,6 @@ per line.
   products are exact integers. The Kotlin one's read ahead on another thread is a call here (`Scorer::read_next`).
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `table-dump`, `stroke-dump` and
   `english-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
-  sentence model.
+  sentence model; `user-dump` (a log and a
+  script, in UserParityTest's lines) and `dict-compile` (libime sources into a `.ymd`).
 - `parity`: the golden files.

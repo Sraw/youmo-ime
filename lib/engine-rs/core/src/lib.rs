@@ -24,6 +24,7 @@ pub mod stroke;
 pub mod table;
 pub mod table_dump;
 pub mod text;
+pub mod user;
 pub(crate) mod util;
 
 pub use data::{DataError, PinyinData};

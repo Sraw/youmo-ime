@@ -215,7 +215,7 @@ class UserModel(
     }
 
     /** [LongCompletions.completions]. */
-    internal fun completions(graph: SyllableGraph, max: Int, importsTyped: Int = LongWords.TYPED) = longs.completions(graph, max, importsTyped)
+    fun completions(graph: SyllableGraph, max: Int, importsTyped: Int = LongWords.TYPED) = longs.completions(graph, max, importsTyped)
 
     internal fun entryIds(): Map<Entry, Int> = ids
 

@@ -6,6 +6,10 @@
 //! - `dump <pinyin.data> <inputs> [--no-typos]`: each input line decoded from scratch, in the format of
 //!   ime-eval's `decode-dump`, so the two outputs compare byte for byte.
 //! - `bench <pinyin.data> <inputs> [rounds]`: decode times, whole inputs and every key prefix.
+//! - `user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]`: a user model made from the log as the script
+//!   says, and the decoder over it, in the lines of ime-eval's UserDump.
+//! - `dict-compile <pinyin.data> <out.ymd> <source>...`: libime text dictionaries merged into a user dictionary, as
+//!   DictionaryCompiler makes it over the same base; the counts and time on stderr.
 //! - `stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]`: 笔画's lists for a script, in
 //!   the format of ime-eval's `stroke-dump`; the time to make the index and to run the script on stderr.
 //! - `table-dump <table.data> <inputs> [<pinyin.data>]`: each code's candidates in a table, in the format of
@@ -26,11 +30,12 @@ use youmo_engine::lattice::{Decoder, DecoderParts, ModelScores, TextWords};
 use youmo_engine::stroke::dump::{StrokeDump, StrokeParts, char_score};
 use youmo_engine::stroke::{StrokeWords, Strokes};
 use youmo_engine::table::TableDictionary;
+use youmo_engine::user::{DictionaryFile, dictionary_compiler};
 use youmo_engine::{PinyinData, PinyinSegmenter, Segmenter};
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>"
+        "usage: youmo-engine dump <pinyin.data> <inputs> [--no-typos]\n       youmo-engine bench <pinyin.data> <inputs> [rounds]\n       youmo-engine stroke-dump <pinyin.data> <stroke.data> <inputs> [--charinfo <charinfo.data>]\n       youmo-engine table-dump <table.data> <inputs> [<pinyin.data>]\n       youmo-engine english-dump <english.data> <script>\n       youmo-engine english-bench <english.data> <script> [rounds]\n       youmo-engine rerank-dump <model.safetensors> <large.safetensors|-> <inputs>\n       youmo-engine user-dump <pinyin.data> <script> <learn.fxlr> [<merged.ymd>]\n       youmo-engine dict-compile <pinyin.data> <out.ymd> <source>..."
     );
     ExitCode::from(2)
 }
@@ -56,6 +61,38 @@ fn map(path: &str) -> std::io::Result<memmap2::Mmap> {
     let file = std::fs::File::open(path)?;
     // SAFETY: the file is read only, and nothing here writes it while it is mapped.
     unsafe { memmap2::Mmap::map(&file) }
+}
+
+fn user_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let data_map = map(&args[2])?;
+    let data = PinyinData::open(&data_map, false)?;
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+    let script = std::fs::read_to_string(&args[3])?;
+    let script: Vec<&str> = script.lines().filter(|l| l.starts_with('#') || l.starts_with('@')).collect();
+    let log = std::fs::read(args.get(4).ok_or("a learn.fxlr")?)?;
+    let merged_map = args.get(5).map(|p| map(p)).transpose()?;
+    let merged = merged_map.as_ref().map(|m| DictionaryFile::open(m, true)).transpose()?;
+    let lines = youmo_engine::user::dump::run(&data, &index, merged.as_ref(), &log, &script);
+    let mut out = BufWriter::new(std::io::stdout().lock());
+    out.write_all(lines.as_bytes())?;
+    out.flush()?;
+    Ok(())
+}
+
+fn dict_compile(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let data_map = map(&args[2])?;
+    let data = PinyinData::open(&data_map, false)?;
+    let texts = args[4..].iter().map(std::fs::read_to_string).collect::<Result<Vec<_>, _>>()?;
+    let lines: Vec<Vec<&str>> = texts.iter().map(|t| t.lines().collect()).collect();
+    let sources: Vec<&[&str]> = lines.iter().map(Vec::as_slice).collect();
+    let names: Vec<&str> = args[4..].iter().map(|p| p.rsplit('/').next().unwrap_or(p)).collect();
+    let started = Instant::now();
+    let made = dictionary_compiler::compile(&sources, "cli", "", &dictionary_compiler::in_base(&data), &names)?;
+    let took = started.elapsed();
+    std::fs::write(&args[3], &made.bytes)?;
+    let (words, base, unread) = (made.words, made.in_base, made.unread);
+    eprintln!("{words} words, {base} in the base, {unread} unread; {:.0} ms", took.as_secs_f64() * 1e3);
+    Ok(())
 }
 
 fn stroke_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
@@ -118,6 +155,12 @@ fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         };
     }
     let (mode, data_path, inputs_path) = (&args[1], &args[2], &args[3]);
+    if mode == "dict-compile" {
+        return dict_compile(args);
+    }
+    if mode == "user-dump" {
+        return user_dump(args);
+    }
     if mode == "table-dump" {
         return table_dump(args);
     }
