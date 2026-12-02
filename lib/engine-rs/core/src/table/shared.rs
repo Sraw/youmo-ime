@@ -14,8 +14,9 @@ pub trait SharedWords {
         Vec::new()
     }
 
-    /// `longer`: the merged dictionaries' words under codes longer than [prefix], lazily.
-    fn longer<'s>(&'s self, _prefix: &[u16], _by_length: bool) -> Box<dyn Iterator<Item = Coded> + 's> {
+    /// `longer`: the merged dictionaries' words under codes longer than [prefix], lazily; holding nothing of
+    /// these words, so a ranking may keep it.
+    fn longer(&self, _prefix: &[u16], _by_length: bool) -> Box<dyn Iterator<Item = Coded>> {
         Box::new(std::iter::empty())
     }
 

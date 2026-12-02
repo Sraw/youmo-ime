@@ -24,6 +24,11 @@ impl CharSet {
     pub fn contains(&self, c: u16) -> bool {
         self.0[c as usize >> 6] & (1 << (c & 63)) != 0
     }
+
+    /// The units in it, ascending.
+    pub fn chars(&self) -> impl Iterator<Item = u16> + '_ {
+        (0..=u16::MAX).filter(|&c| self.contains(c))
+    }
 }
 
 struct Reverse {

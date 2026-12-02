@@ -21,6 +21,8 @@ import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.runtime.TableSettings
+import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
@@ -39,7 +41,8 @@ import java.util.concurrent.Executor
  * A script line is tab-separated, texts escaped as [SessionDump.esc], and echoed as is. `@` lines: a setting for the
  * next `@settings` (`@shuangpin` a config name, `@keysshown`, `@typos`, `@prediction`, `@spacepicks`, `@emoji`,
  * `@chaizi`, `@builtins`, `@latin` `on`/`off`, `@fuzzy` a list or `-`, `@page` a number, `@nine` `-` or
- * `nine:<groups>`, `@own` groups (`_` for a space) or `-`, `@reading` `OFF`/`PINYIN`/`ZHUYIN`); `@settings` hands
+ * `nine:<groups>`, `@own` groups (`_` for a space) or `-`, `@reading` `OFF`/`PINYIN`/`ZHUYIN`, `@table
+ * Group:auto=1,hint=0,order=1,labels=Names,offer=0` (any of them) or `-` for none); `@settings` hands
  * them over; `@uptime` the sessions' milliseconds, `@at` the learning clock's (the phrases' wall time too);
  * `@context im on|off before flags|- after|-` (flags `c` cleared, `s` started, `x` selected, `y` said) answered
  * `Q offers`; `@addword text pinyin` and `@blockword text pinyin` answered `Q 1|0`; `@make im`.
@@ -279,8 +282,27 @@ internal object EngineDump {
             "nine" -> s.copy(nineKeys = if (arg == "-") NineKeyLetters.STANDARD else NineKeyLetters.of(arg.removePrefix("nine:").split(',')))
             "own" -> s.copy(ownKeys = if (arg == "-") null else list().map { it.replace('_', ' ') })
             "reading" -> s.copy(candidateReading = ReadingStyle.valueOf(arg))
+            "table" -> if (arg == "-") s.copy(tables = emptyMap()) else s.copy(tables = s.tables + table(arg))
             else -> error("no setting @$name")
         }
+    }
+
+    // `Group:auto=1,hint=0,order=1,labels=Names,offer=0`, any of them
+    private fun table(arg: String): Pair<String, TableSettings> {
+        val (group, rest) = arg.split(':', limit = 2)
+        var t = TableSettings()
+        for (kv in rest.split(',').filter { it.isNotEmpty() }) {
+            val (k, v) = kv.split('=', limit = 2)
+            t = when (k) {
+                "auto" -> t.copy(autoSelect = on(v))
+                "hint" -> t.copy(hint = on(v))
+                "order" -> t.copy(orderByUse = on(v))
+                "labels" -> t.copy(keyLabels = KeyLabels.of(v))
+                "offer" -> t.copy(offerWords = on(v))
+                else -> error("no table setting $k")
+            }
+        }
+        return group to t
     }
 
     private fun on(arg: String) = arg == "on" || arg == "1"
