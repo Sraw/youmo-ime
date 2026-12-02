@@ -10,6 +10,8 @@ use super::{StartWords, UserWords, WordScorer};
 use crate::data::NO_WORD;
 use crate::pinyin::flags::ABBREV;
 use crate::pinyin::{Kind, SyllableGraph, SyllableMatches, syllables};
+use std::cell::RefCell;
+use std::rc::Rc;
 use std::sync::OnceLock;
 
 // children walked, not searched, up to this many per match
@@ -26,13 +28,22 @@ fn nasals() -> &'static [i32; 3] {
     })
 }
 
+/// Per dictionary node, the longer words its first words look ahead to; None till asked.
+pub type Extensions = Vec<Option<Box<[i32]>>>;
+
+/// Where decoders sharing them keep their [Extensions] (`extensions`, Kotlin's `decoderExtensions`): asked at the
+/// first look-ahead; a builder without keeps its own.
+pub trait ExtensionsSource {
+    fn extensions(&self) -> Rc<RefCell<Extensions>>;
+}
+
 /// The decoder's lattice (`LatticeBuilder`): every dictionary, user and merged word along every path of a graph
 /// as an arc, built on the last graph's where the new one starts the same.
 pub(super) struct LatticeBuilder {
     pub arcs: Lattice,
     pub last_arcs: Lattice,
     // look-ahead extensions per dictionary node, kept across decodes and score changes
-    extensions: Vec<Option<Box<[i32]>>>,
+    extensions: Extensions,
     // the graph [arcs] came from, with how far collecting from a position read edges and how far they went
     built_from: Option<SyllableGraph>,
     reach_read: usize,
@@ -552,10 +563,12 @@ impl LatticeBuilder {
         if kind != Kind::Initial && kind != Kind::Partial || dict.child_count(node) == 0 {
             return;
         }
-        let longer = match self.extensions[node as usize].take() {
-            Some(e) => e,
-            None => extensions_of(p, node),
+        let shared = p.extensions.map(|e| e.extensions());
+        let held = match &shared {
+            Some(s) => s.borrow_mut()[node as usize].take(),
+            None => self.extensions[node as usize].take(),
         };
+        let longer = held.unwrap_or_else(|| extensions_of(p, node));
         for w in 0..(words as usize).min(longer.len()) {
             let word = dict.word(node, w as i32);
             if longer[w] != NO_WORD && !p.user.is_some_and(|u| u.blocked(word, node)) {
@@ -563,7 +576,10 @@ impl LatticeBuilder {
                 self.arcs.add(to, word, c, longer[w], short, false);
             }
         }
-        self.extensions[node as usize] = Some(longer);
+        match shared {
+            Some(s) => s.borrow_mut()[node as usize] = Some(longer),
+            None => self.extensions[node as usize] = Some(longer),
+        }
     }
 }
 

@@ -19,9 +19,8 @@ fn script_of(dump: &str) -> String {
     lines.join("\n")
 }
 
-/// Lines known to differ, by case: after a pick of 亩 on the nine keys, a full-pinyin session made later shows it
-/// last for `t` where Kotlin keeps its place. Listed so any other difference fails, and a fixed one too.
-const KNOWN: &[(usize, &[usize])] = &[(1, &[9788, 9899, 10120, 10126, 10528])];
+/// Lines known to differ, by case: listed so any other difference fails, and a fixed one too.
+const KNOWN: &[(usize, &[usize])] = &[];
 
 #[test]
 fn engines_answer_as_kotlin() {

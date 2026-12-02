@@ -211,8 +211,10 @@ into the Kotlin user words on every lookup, and go once the user words move.
    fuzzy pairs and habits off and on; the 14, 18 and nine keys, a layout's own and 注音's nine through the pair;
    three 双拼 schemes as hardware keys and on the 18 keys; the nine keys alone and 注音; English and back; 笔画查字 by
    full pinyin's u and 双拼's capital U. After each event the snapshot, the first page's candidates and their
-   readings; each answer of the management door. `core/tests/engine_parity.rs` holds the Rust `Engines` to them;
-   five lines of one case are listed there as known to differ (below).
+   readings; each answer of the management door. `core/tests/engine_parity.rs` holds the Rust `Engines` to them.
+   The pinyin decoders over one user model share their look-ahead (`DecoderExtensions`, Kotlin's
+   `decoderExtensions`): made by the first decoder to look ahead, with the scores then, kept for sessions made later
+   and dropped when the user's words change, or with a setting once something was learned.
 2. **The release's data**: ime-eval's `decode-dump` and `youmo-engine dump` write the same lines (each
    candidate's text, words, ends and score bits) for an input list; the outputs must be identical. Run on
    every key prefix of the pinyin, pinyin-long and pinyin-chat sets before a phase lands
@@ -271,12 +273,7 @@ handwriting scripts, alone and under an `InkOver`, the readings made up around t
 actions, 89,390 lines; all identical.
 The engine behind its doors (`engine-dump` in both, with the pack's `pinyin.data`, `english.data` and
 `stroke.data`; the pack has no 拆字 or emoji): the six golden cases' scripts, 12,329 events and 674 questions and
-management acts, a `*` taking whatever the real data shows at that index: 56,695 lines, 56,689 identical. The six
-that differ, five in the grouped keyboards' case and one in 双拼's, are one candidate order each, as in the golden
-files' known lines: after a pick on one keyboard, a session made later on another orders a character it learned
-differently (亩 last for `t` where Kotlin keeps its place, on the made-up data). Not yet found; `UserSide` applying
-a step's log changes together is the first suspect (as in the table session above). The sentence models make no
-difference here: the Kotlin run gives the same lines without them.
+management acts, a `*` taking whatever the real data shows at that index: 56,695 lines, all identical.
 
 ### Running the checks
 

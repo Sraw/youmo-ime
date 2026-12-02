@@ -17,8 +17,8 @@ use super::{
 };
 use crate::data::{ModelScorer, NO_WORD, NgramModel, PinyinData, WordIndex};
 use crate::lattice::{
-    CharReadings, CoarseWords, Decoder, DecoderParts, DecoderState, LayerPrior, ModelScores, PackLayers, Penalties,
-    Predictor, TextWords, WordScorer, char_readings_of, previous,
+    CharReadings, CoarseWords, Decoder, DecoderParts, DecoderState, Extensions, ExtensionsSource, LayerPrior,
+    ModelScores, PackLayers, Penalties, Predictor, TextWords, WordScorer, char_readings_of, previous,
 };
 use crate::learn::commit_rows::{self, Pick};
 use crate::learn::{Changes, Commit, LearnLog, LearnState, LearnTo, Word};
@@ -193,6 +193,24 @@ pub struct PinyinParts<'d> {
     pub use_: LearningUse,
     pub learn_to: LearnTo,
     pub reranker: Option<Box<dyn SentencePicker + 'd>>,
+    /// The look-ahead the engine's decoders share (`extensions`), asked with the user's counts version; None: the
+    /// decoder's own.
+    pub extensions: Option<SharedExtensions<'d>>,
+}
+
+/// `extensions = { assets.decoderExtensions(user) }`: given the user model's counts version.
+pub type SharedExtensions<'d> = Box<dyn Fn(i32) -> Rc<RefCell<Extensions>> + 'd>;
+
+// the session's [SharedExtensions] as its decoder asks for them, the counts read as the model is now
+struct Asked<'a, 'd> {
+    get: &'a SharedExtensions<'d>,
+    counts: i32,
+}
+
+impl ExtensionsSource for Asked<'_, '_> {
+    fn extensions(&self) -> Rc<RefCell<Extensions>> {
+        (self.get)(self.counts)
+    }
 }
 
 impl<'d> PinyinParts<'d> {
@@ -224,6 +242,7 @@ impl<'d> PinyinParts<'d> {
             use_: LearningUse::DEFAULT,
             learn_to: LearnTo::default(),
             reranker: None,
+            extensions: None,
         }
     }
 }
@@ -336,6 +355,8 @@ pub(super) fn with_decoder<'d, T>(
     parts.whole = p.use_.whole(user.is_some()).and(zero);
     parts.uncounted = p.use_.uncounted(user.is_some()).and(zero);
     parts.tone_allows = p.tone_allows.as_deref();
+    let asked = p.extensions.as_ref().map(|get| Asked { get, counts: user.map_or(0, |u| u.counts_version) });
+    parts.extensions = asked.as_ref().map(|a| a as &dyn ExtensionsSource);
     let mut decoder = match state.take() {
         Some(s) => Decoder::with_state(parts, s),
         None => Decoder::new(parts),
