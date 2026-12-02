@@ -412,6 +412,21 @@ internal val COMMANDS = listOf(
         out.appendLine("script in %.0f ms".format(Locale.ROOT, (System.nanoTime() - from) / 1e6))
         0
     },
+    Command("stroke-session-dump", "<pinyin.data> <stroke.data> <script.txt> <out.tsv> [--charinfo <charinfo.data>] [--make <seed>]", 4..4, "charinfo", "make") { args, out, _ ->
+        val (dataPath, strokePath, scriptPath, outPath) = args.operands
+        val charInfo = args.options["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) }
+        val data = loadData(dataPath)
+        val table = CodeTable.load(mapFile(strokePath), verify = false)
+        // a script made by typing into a dump of its own, then run from scratch as any other
+        args.options["make"]?.let { seed ->
+            File(scriptPath).writeText(StrokeSessionScript.all(StrokeSessionDump(data, table, charInfo), data, seed.toInt()).joinToString("\n", postfix = "\n"))
+        }
+        val dump = StrokeSessionDump(data, table, charInfo)
+        val from = System.nanoTime()
+        File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { dump.run(it, w) } }
+        out.appendLine("script in %.0f ms".format(Locale.ROOT, (System.nanoTime() - from) / 1e6))
+        0
+    },
     Command("table-dump", "<table.data> <inputs.txt> <out.tsv> [--words <pinyin.data>]", 3..3, "words") { args, _, _ ->
         val (tablePath, inputsPath, outPath) = args.operands
         val words = args.options["words"]?.let { loadData(it) }?.let { TextWords(it.model, it.wordIndex) }

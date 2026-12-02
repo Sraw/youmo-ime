@@ -2,16 +2,15 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::dictionary::TableDictionary;
-use super::habit_order::{self, Rank};
 use super::language::TableLanguage;
 use super::look_up::{Looked, PinyinLookUp};
 use super::merged::Item;
+use super::offer_code::table_code;
 use super::options::TableOptions;
 use super::ranking::{Env, Ranking};
 use super::saved::{SavedPhrases, Tapped};
 use super::shared::SharedWords;
 use super::slips::{SlipCosts, SlipHooks, TableSlips};
-use super::word_offers::{Boundaries, TableWordOffers, table_code};
 use crate::learn::keyed_rows::{self, Pick};
 use crate::learn::{Code, Commit, Habits, Off, Row, Word};
 use crate::phrase::{EmojiCandidates, Now, PhraseBook};
@@ -20,13 +19,14 @@ use crate::reading::WordReading;
 use crate::session::field_journal::Record;
 use crate::session::predictions::Parts;
 use crate::session::predictions::Predictions;
+use crate::session::table_habit_order::{self as habit_order, Ranks};
+use crate::session::table_word_offers::{Boundaries, TableWordOffers};
 use crate::session::{
     Action, BlockScope, Choice, Clock, Context, FieldJournal, Offer, Offers, Pager, Session, Snapshot, Why, offer_rules,
 };
 use crate::text::{Text, code_point_count, lossy, u16s};
 use crate::user::Entry;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -82,7 +82,7 @@ pub struct TableSession<'d> {
     space_taken: bool,
     predictions_at: i64,
     space_picked: bool,
-    pub(super) ranked: HashMap<Text, Rank>,
+    pub(super) ranked: Ranks,
     self_emoji: Vec<Text>,
     self_committed: Text,
 }
@@ -120,13 +120,13 @@ impl<'d> TableSession<'d> {
             predictions: Predictions::default(),
             predictor_after: Text::new(),
             journal,
-            words: TableWordOffers::default(),
+            words: TableWordOffers::new(),
             remembered: None,
             reads_field: true,
             space_taken: false,
             predictions_at: 0,
             space_picked: false,
-            ranked: HashMap::new(),
+            ranked: Ranks::new(),
             self_emoji: Vec::new(),
             self_committed: Text::new(),
         }
@@ -309,7 +309,7 @@ impl<'d> TableSession<'d> {
         let code_of = |text: &[u16]| table_code(table, options, saved, &blocked, text);
         let boundaries = language.map(|l| move |t: &[u16]| l.words.boundaries(t));
         let b: Option<Boundaries> = boundaries.as_ref().map(|f| f as Boundaries);
-        self.words.make_offer(&code_of, b)
+        self.words.offer(b, &mut |t| code_of(t))
     }
 
     // the offer's word tapped: the characters it was typed as are taken back and it is committed whole
@@ -1386,7 +1386,7 @@ impl Session for TableSession<'_> {
         let item = self.at(index).filter(|i| i.phrase.is_none())?;
         let here = self.keyed(&self.input);
         let remembered = self.saved.is_saved(&self.input, &item.text);
-        habit_order::why(&*self.habits(), &here, &item.text, self.ranked.get(&item.text).copied(), remembered)
+        habit_order::why(&*self.habits(), &here, &item.text, self.ranked.get(&item.text), remembered)
     }
 
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {

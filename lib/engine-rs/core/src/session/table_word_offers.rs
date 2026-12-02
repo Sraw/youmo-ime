@@ -1,17 +1,14 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::dictionary::TableDictionary;
-use super::options::TableOptions;
-use super::saved::SavedPhrases;
-use crate::session::{Action, OfferedWord, Snapshot, WordOffer};
+//! `TableWordOffers`: words offered to remember after characters typed one at a time, never learned untapped.
+//! The table's own constructor (a word's code in the table) is the table session's; this is the one by closures.
+
+use super::{Action, OfferedWord, Snapshot, WordOffer};
 use crate::text::{Text, code_point_count, code_points};
 use std::collections::HashSet;
 
-/// Where a text splits into words, for an offer to remember it.
-pub type Boundaries<'a> = &'a dyn Fn(&[u16]) -> Vec<usize>;
-
-/// `TableWordOffers.MAX_WORDS`.
+/// `MAX_WORDS`.
 pub const MAX_WORDS: usize = 2;
 /// `MAX_WHOLE`: a whole run is offered up to this long; longer ones are mostly half sentences.
 pub const MAX_WHOLE: usize = 4;
@@ -24,9 +21,12 @@ const NO_START: &str = "的地得了着过是在我你他她它和与跟就也�
 const NO_END_MORE: &str = "说要会能去来有啦嘛嘞滴";
 const NUMERALS: &str = "一二三四五六七八九十百千万两零";
 
-/// Characters typed one at a time offered as a word to remember (`table/TableWordOffers.kt`): offered, never learned
-/// untapped, and not under a code where adding it would change what a shorter code types.
-#[derive(Debug)]
+/// Word starts of a text, 0 and its length included.
+pub type Boundaries<'a> = &'a dyn Fn(&[u16]) -> Vec<usize>;
+
+/// `TableWordOffers`: offered, never learned untapped; [code_of] the code a run's text is offered under (None:
+/// not offered), [boundaries] None without a sentence model.
+#[derive(Default)]
 pub struct TableWordOffers {
     // the run's last characters, each one code point
     chars: Vec<Text>,
@@ -34,29 +34,62 @@ pub struct TableWordOffers {
     count: usize,
     /// What is offered now; None once withdrawn.
     pub offer: Option<WordOffer>,
+    // told by the app once up long enough to read
     seen: bool,
+    // the code being typed has a glided key: its commit is a glide's, which ends a run
     glided: bool,
     next_id: i32,
     // seen and left: never again in this field
     given: HashSet<Text>,
 }
 
-impl Default for TableWordOffers {
-    fn default() -> Self {
-        TableWordOffers {
-            chars: Vec::new(),
-            count: 0,
-            offer: None,
-            seen: false,
-            glided: false,
-            next_id: 1,
-            given: HashSet::new(),
-        }
-    }
+fn in_set(set: &str, text: &[u16]) -> bool {
+    text.len() == 1 && set.encode_utf16().any(|c| c == text[0])
+}
+
+fn no_end(text: &[u16]) -> bool {
+    in_set(FUNCTION_WORDS, text) || in_set(NO_END_MORE, text)
+}
+
+/// `Character.UnicodeScript.of(c) == HAN`, as Java 21 has it.
+pub fn is_han_script(c: u32) -> bool {
+    const RANGES: [(u32, u32); 21] = [
+        (0x2E80, 0x2E99),
+        (0x2E9B, 0x2EF3),
+        (0x2F00, 0x2FD5),
+        (0x3005, 0x3005),
+        (0x3007, 0x3007),
+        (0x3021, 0x3029),
+        (0x3038, 0x303B),
+        (0x3400, 0x4DBF),
+        (0x4E00, 0x9FFF),
+        (0xF900, 0xFA6D),
+        (0xFA70, 0xFAD9),
+        (0x16FE2, 0x16FE3),
+        (0x16FF0, 0x16FF1),
+        (0x20000, 0x2A6DF),
+        (0x2A700, 0x2B739),
+        (0x2B740, 0x2B81D),
+        (0x2B820, 0x2CEA1),
+        (0x2CEB0, 0x2EBE0),
+        (0x2F800, 0x2FA1D),
+        (0x30000, 0x3134A),
+        (0x31350, 0x323AF),
+    ];
+    RANGES.iter().any(|&(a, b)| (a..=b).contains(&c))
+}
+
+// `isHan`: one code point of the Han script
+fn is_han(text: &[u16]) -> bool {
+    code_point_count(text) == 1 && code_points(text).next().is_some_and(is_han_script)
 }
 
 impl TableWordOffers {
-    /// `followed`: the run as [action] made [s]; whether it wrote.
+    pub fn new() -> Self {
+        TableWordOffers { next_id: 1, ..TableWordOffers::default() }
+    }
+
+    /// `followed`: what [action] did ([s]) to the run; whether it wrote.
     pub fn followed(&mut self, action: &Action, s: &Snapshot, verified: bool, composing: bool) -> bool {
         let glide = matches!(action, Action::Key { glided: true, .. });
         // a glided key starting the next code (顶字) commits a code it is no part of
@@ -125,7 +158,7 @@ impl TableWordOffers {
         self.count = 0;
     }
 
-    /// `newField`.
+    /// `newField`: what was left there may be offered here.
     pub fn new_field(&mut self) {
         self.end();
         self.given.clear();
@@ -146,12 +179,13 @@ impl TableWordOffers {
     }
 
     /// `offer`: the words to offer after the last commit, made the [offer]; None for none.
-    pub fn make_offer(
+    pub fn offer(
         &mut self,
-        code_of: &dyn Fn(&[u16]) -> Option<Text>,
-        boundaries: Option<Boundaries>,
+        boundaries: Option<Boundaries<'_>>,
+        code_of: &mut dyn FnMut(&[u16]) -> Option<Text>,
     ) -> Option<WordOffer> {
-        let words: Vec<OfferedWord> = self.picks(code_of, boundaries).into_iter().take(MAX_WORDS).collect();
+        let mut words = self.picks(boundaries, code_of);
+        words.truncate(MAX_WORDS);
         if words.is_empty() {
             return None;
         }
@@ -162,7 +196,11 @@ impl TableWordOffers {
         Some(o)
     }
 
-    fn picks(&self, code_of: &dyn Fn(&[u16]) -> Option<Text>, boundaries: Option<Boundaries>) -> Vec<OfferedWord> {
+    fn picks(
+        &self,
+        boundaries: Option<Boundaries<'_>>,
+        code_of: &mut dyn FnMut(&[u16]) -> Option<Text>,
+    ) -> Vec<OfferedWord> {
         if self.count < 2 {
             return Vec::new();
         }
@@ -171,15 +209,17 @@ impl TableWordOffers {
         if self.count <= MAX_WHOLE {
             lengths.push(self.count);
         }
-        if self.count >= 3 {
+        if self.count >= 3 && !lengths.contains(&3) {
             lengths.push(3);
         }
-        lengths.push(2);
-        lengths.dedup();
+        if !lengths.contains(&2) {
+            lengths.push(2);
+        }
+        lengths.retain(|&n| n <= self.chars.len());
         let kept: Text = self.chars.concat();
         let starts: Option<HashSet<usize>> = boundaries.map(|b| b(&kept).into_iter().collect());
         let mut out = Vec::new();
-        for n in lengths.into_iter().filter(|&n| n <= self.chars.len()) {
+        for n in lengths {
             let part = &self.chars[self.chars.len() - n..];
             let text: Text = part.concat();
             // a start inside the model's word (结束也's 束也) is half a word
@@ -197,12 +237,7 @@ impl TableWordOffers {
     }
 }
 
-fn in_set(set: &str, c: &[u16]) -> bool {
-    set.encode_utf16().any(|u| c.len() == 1 && c[0] == u)
-}
-
 fn word_like(part: &[Text]) -> bool {
-    let no_end = |c: &[u16]| in_set(FUNCTION_WORDS, c) || in_set(NO_END_MORE, c);
     if part.iter().all(|c| in_set(FUNCTION_WORDS, c)) {
         return false;
     }
@@ -215,89 +250,28 @@ fn word_like(part: &[Text]) -> bool {
     !part.iter().all(|c| in_set(NUMERALS, c))
 }
 
-/// `tableCode`: the whole code of [table] that [text] is offered under: none if a shorter code or the table has
-/// it, it is saved, or [blocked] under the code or everywhere.
-pub fn table_code(
-    table: &TableDictionary,
-    options: &TableOptions,
-    saved: &SavedPhrases,
-    blocked: &dyn Fn(&[u16], &[u16]) -> bool,
-    text: &[u16],
-) -> Option<Text> {
-    if table.rules.is_empty() {
-        return None;
-    }
-    let code = table.encode(text).filter(|c| c.len() == table.max_length)?;
-    if in_table(table, &code, text) || saved.has_text(text) || blocked(&code, text) {
-        return None;
-    }
-    keeps_prefixes(table, options, &code).then_some(code)
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::text::u16s;
 
-// under its code or a shorter one of it (a 简码)
-fn in_table(table: &TableDictionary, code: &[u16], text: &[u16]) -> bool {
-    (1..=code.len()).any(|n| table.contains(&code[..n], text))
-}
+    #[test]
+    fn han_is_the_script_not_the_block() {
+        assert!(is_han(&u16s("〇")) && is_han(&u16s("々")) && is_han(&u16s("⺀")));
+        assert!(!is_han(&u16s("〆")) && !is_han(&u16s("中文")) && !is_han(&u16s("a")));
+    }
 
-// no shorter code of it is a lone one that commits itself first
-fn keeps_prefixes(table: &TableDictionary, options: &TableOptions, code: &[u16]) -> bool {
-    for n in 1..code.len() {
-        let under = table.prefix_range(&code[..n]);
-        // the table's code entries only: 五笔拼音's pinyin spellings lead elsewhere
-        let longer = under.clone().any(|i| table.code_length(i) > n && !table.is_pinyin(i));
-        if !longer && commits_alone(options, n) && one_text(table, under) {
-            return false;
+    #[test]
+    fn a_run_of_characters_offers_its_words() {
+        let mut o = TableWordOffers::new();
+        for c in ["中", "国", "人", "民"] {
+            o.committed(&u16s(c));
         }
+        let made = o.offer(None, &mut |t| Some(t.to_vec())).expect("an offer");
+        let texts: Vec<String> = made.words.iter().map(|w| String::from_utf16_lossy(&w.text)).collect();
+        assert_eq!(texts, ["中国人民", "国人民"]);
+        o.shown(made.id);
+        o.end();
+        assert!(o.offer(None, &mut |t| Some(t.to_vec())).is_none());
     }
-    true
 }
-
-fn one_text(table: &TableDictionary, under: std::ops::Range<usize>) -> bool {
-    let mut first: Option<Text> = None;
-    for i in under {
-        let t = table.text(i);
-        match &first {
-            None => first = Some(t),
-            Some(f) if *f != t => return false,
-            _ => {}
-        }
-    }
-    first.is_some()
-}
-
-fn commits_alone(options: &TableOptions, length: usize) -> bool {
-    let l = options.auto_select_length;
-    options.auto_select && (l < 0 || (1..=length as i32).contains(&l))
-}
-
-/// `isHan`: one code point of the Han script (`Character.UnicodeScript.HAN`).
-pub fn is_han(text: &[u16]) -> bool {
-    if code_point_count(text) != 1 {
-        return false;
-    }
-    let c = code_points(text).next().unwrap_or(0);
-    HAN.iter().any(|&(a, b)| (a..=b).contains(&c))
-}
-
-// Java 17's UnicodeScript.HAN ranges
-const HAN: [(u32, u32); 19] = [
-    (0x2E80, 0x2E99),
-    (0x2E9B, 0x2EF3),
-    (0x2F00, 0x2FD5),
-    (0x3005, 0x3005),
-    (0x3007, 0x3007),
-    (0x3021, 0x3029),
-    (0x3038, 0x303B),
-    (0x3400, 0x4DBF),
-    (0x4E00, 0x9FFC),
-    (0xF900, 0xFA6D),
-    (0xFA70, 0xFAD9),
-    (0x16FF0, 0x16FF1),
-    (0x20000, 0x2A6DD),
-    (0x2A700, 0x2B734),
-    (0x2B740, 0x2B81D),
-    (0x2B820, 0x2CEA1),
-    (0x2CEB0, 0x2EBE0),
-    (0x2F800, 0x2FA1D),
-    (0x30000, 0x3134A),
-];
