@@ -13,12 +13,19 @@ pub struct Record<'a> {
 }
 
 /// `FieldJournal`: a session's [CommitJournal] tied to the learning record, dropped once the record was rewritten
-/// or learning stopped. The Kotlin one's `undone` and `cleared` hooks are a table's and handwriting's, not here yet.
+/// or learning stopped. The Kotlin one's `undone` hook is [undone] while [tells]: a table drains it after each
+/// call that settles; its `cleared` hook, handwriting's, is [clears].
 #[derive(Default)]
 pub struct FieldJournal {
     pub journal: CommitJournal,
     // the record writing the journal goes with: another means its entries may no longer be the record's
     rewrites: i64,
+    /// Whether commits taken back as their text was deleted are kept in [undone].
+    pub tells: bool,
+    /// `undone`: the commits taken back as their text was deleted, oldest first.
+    pub undone: Vec<Commit>,
+    /// How many times it dropped all: the Kotlin one's `cleared` hook, which handwriting reads by count.
+    pub clears: u64,
 }
 
 impl FieldJournal {
@@ -33,6 +40,7 @@ impl FieldJournal {
 
     pub fn clear(&mut self) {
         self.journal.clear();
+        self.clears += 1;
     }
 
     pub fn pending(&mut self, r: &Record) -> Vec<Commit> {
@@ -41,7 +49,16 @@ impl FieldJournal {
 
     pub fn settle(&mut self, r: &Record) {
         let habits = r.habits;
-        self.now(r).settle(&mut |c| undo(habits, c));
+        let tells = self.tells;
+        let mut undone = Vec::new();
+        self.now(r).settle(&mut |c| {
+            let done = undo(habits, c);
+            if done && tells {
+                undone.push(c.clone());
+            }
+            done
+        });
+        self.undone.extend(undone);
     }
 
     /// `before`: a context checks the field; anything else settles deletions, a Reset leaving the field unknown.

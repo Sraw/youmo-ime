@@ -254,7 +254,7 @@ internal object SessionDump {
         }
     }
 
-    /** A snapshot's every field, as the engine's dump writes them too ([EngineDump]). */
+    /** A snapshot's every field, as each session's dump writes it. */
     fun write(s: Snapshot, out: Appendable) {
         val fields = listOf(
             esc(s.commit), esc(s.preedit), s.page, b(s.hasPreviousPage), b(s.hasNextPage), b(s.handled), b(s.predicting),
@@ -327,7 +327,7 @@ internal object SessionDump {
         return Glide(path, GlideLayout(keys), f[3] == "1", f[4] == "1")
     }
 
-    private fun scheme(name: String) = when (name) {
+    fun scheme(name: String) = when (name) {
         "ZIRANMA" -> ShuangpinScheme.ZIRANMA
         "MICROSOFT" -> ShuangpinScheme.MICROSOFT
         "XIAOHE" -> ShuangpinScheme.XIAOHE
@@ -351,9 +351,9 @@ internal object SessionDump {
     // the decode dump's made-up rule, as the zhuyin keyboards' readings would answer
     private fun toneAllows(codePoint: Int, syllable: Int, tone: Int) = (codePoint.toLong() + syllable + tone) % 3 != 0L
 
-    private fun b(v: Boolean) = if (v) "1" else "0"
+    fun b(v: Boolean) = if (v) "1" else "0"
 
-    private fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it) }
+    fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it) }
 
     fun esc(s: String): String = buildString {
         var i = 0

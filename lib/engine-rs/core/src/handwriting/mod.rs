@@ -9,8 +9,13 @@ mod decoder;
 pub mod dump;
 pub mod fdlibm;
 pub mod features;
+pub mod ink_over;
+pub mod session;
+pub mod session_dump;
 
-pub use decoder::{ALTERNATIVES, BEAM, BEST, Decoding, HandwritingDecoder, Held, INK_WEIGHT, Sentence};
+pub use decoder::{ALTERNATIVES, BEAM, BEST, Decoding, HandwritingDecoder, Held, INK_WEIGHT, Memory, Sentence};
+pub use ink_over::InkOver;
+pub use session::{HandwritingParts, HandwritingSession};
 
 use crate::data::{PinyinDictionary, Vocabulary};
 use crate::text::Text;
