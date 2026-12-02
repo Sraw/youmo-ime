@@ -123,6 +123,8 @@ enum BeforeKey {
 static IDS: AtomicU64 = AtomicU64::new(0);
 
 /// What the learning record says (`LearnState`): built only by [apply](Self::apply), record after record.
+/// Cloned for a learner that hears a change after the next record (`UserSide`).
+#[derive(Clone)]
 pub struct LearnState {
     pub cut: i32,
     pub last_minute: i32,

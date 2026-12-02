@@ -21,7 +21,7 @@ use crate::lattice::{
     Predictor, TextWords, WordScorer, char_readings_of, previous,
 };
 use crate::learn::commit_rows::{self, Pick};
-use crate::learn::{Changes, Commit, LearnLog, LearnTo, Word};
+use crate::learn::{Changes, Commit, LearnLog, LearnState, LearnTo, Word};
 use crate::phrase::{CommonWordBook, CustomPhrases, PartsLookup, PhraseBook, Spelling};
 use crate::pinyin::{CHAIZI, Keyed, NineKeyLetters, SEPARATOR, Segmenter, SyllableGraph, Touch, ZhuyinKeys};
 use crate::reading::WordReading;
@@ -157,7 +157,9 @@ pub type EmojiOf<'d> = Box<dyn Fn(&str) -> Vec<String> + 'd>;
 pub type BlockWith<'d> = Box<dyn FnMut(&mut UserModel<'d>, &Entry) + 'd>;
 
 // the counts learning goes into, the log, and the changes heard and not yet applied
-type Learned = (HabitCounts, Arc<Mutex<LearnLog>>, Arc<Mutex<Vec<Changes>>>);
+/// Each change heard, with the state it left when a later record has changed that since.
+type Heard = Vec<(Changes, Option<LearnState>)>;
+type Learned = (HabitCounts, Arc<Mutex<LearnLog>>, Arc<Mutex<Heard>>);
 
 /// What a [PinyinSession] reads and with what settings: `PinyinSession`'s parameters, with the segmenter's
 /// `typing` and `toneAllows`, which the Rust traits do not carry.
@@ -242,26 +244,33 @@ impl<'d> UserSide<'d> {
     /// A model learning from [log]: its counts attached to the log's state, the log's listener set.
     pub fn learning(mut model: UserModel<'d>, log: Arc<Mutex<LearnLog>>) -> Self {
         let mut counts = HabitCounts::new();
-        let changes: Arc<Mutex<Vec<Changes>>> = Arc::default();
+        let changes: Arc<Mutex<Heard>> = Arc::default();
         {
             let mut l = log.lock().expect("the log");
             counts.attach(&mut model, l.state());
             let to = changes.clone();
-            l.listener = Some(Box::new(move |c: &Changes| to.lock().expect("changes").push(c.clone())));
+            l.listener = Some(Box::new(move |c: &Changes| to.lock().expect("changes").push((c.clone(), None))));
+            // Kotlin's listener counts each change against the state as it left it, not as later records do
+            let at = changes.clone();
+            l.changing = Some(Box::new(move |state: &LearnState| {
+                if let Some((_, left @ None)) = at.lock().expect("changes").last_mut() {
+                    *left = Some(state.clone());
+                }
+            }));
         }
         UserSide { model, learned: Some((counts, log, changes)) }
     }
 
-    /// The changes heard since, applied.
+    /// The changes heard since, applied in turn, each against the state it left.
     pub fn sync(&mut self) {
         let Some((counts, log, changes)) = self.learned.as_mut() else { return };
-        let pending: Vec<Changes> = std::mem::take(&mut *changes.lock().expect("changes"));
+        let pending: Heard = std::mem::take(&mut *changes.lock().expect("changes"));
         if pending.is_empty() {
             return;
         }
         let l = log.lock().expect("the log");
-        for c in &pending {
-            counts.apply(&mut self.model, l.state(), c);
+        for (c, left) in &pending {
+            counts.apply(&mut self.model, left.as_ref().unwrap_or(l.state()), c);
         }
     }
 }

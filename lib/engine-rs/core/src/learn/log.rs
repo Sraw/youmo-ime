@@ -66,6 +66,8 @@ enum Put {
 
 /// Hears what each record applied changed that the user model keeps apart.
 pub type Listener = Box<dyn FnMut(&Changes) + Send>;
+/// Sees the state just before a record changes it: what the last change heard left.
+pub type Changing = Box<dyn FnMut(&LearnState) + Send>;
 /// Hears each record appended, as written, and whether the file took it.
 pub type Appended = Box<dyn FnMut(&LearnRecord, bool) + Send>;
 
@@ -84,6 +86,7 @@ pub struct LearnLog {
     open_append: Option<OpenAppend>,
     state: LearnState,
     pub listener: Option<Listener>,
+    pub changing: Option<Changing>,
     pub appended: Option<Appended>,
     store: Option<RecordStore>,
     undoable: LinkedMap<i64, Undoable>,
@@ -105,6 +108,7 @@ impl LearnLog {
             open_append: options.open_append,
             state: LearnState::new(),
             listener: None,
+            changing: None,
             appended: None,
             store: None,
             undoable: LinkedMap::new(),
@@ -230,6 +234,7 @@ impl LearnLog {
         let kept = self.store.as_mut().is_some_and(|s| s.append(&bytes));
         self.tell_if_unkept(kept, 1);
         let record = LearnRecord::Commit(commit.clone());
+        self.changing();
         let befores = self.state.apply(&record);
         if let Some(a) = self.appended.as_mut() {
             a(&record, kept);
@@ -454,6 +459,7 @@ impl LearnLog {
         // one write for all: a write per word took over a second for 100 000 words
         let written = bytes.is_empty() || self.store.as_mut().is_some_and(|s| s.append_all(&bytes));
         self.tell_if_unkept(written, kept.len());
+        self.changing();
         for record in &kept {
             self.state.apply(record);
             if let Some(a) = self.appended.as_mut() {
@@ -483,6 +489,7 @@ impl LearnLog {
         };
         let kept = self.store.as_mut().is_some_and(|s| s.append(&bytes));
         self.tell_if_unkept(kept, 1);
+        self.changing();
         self.state.apply(&record);
         if let Some(a) = self.appended.as_mut() {
             a(&record, kept);
@@ -562,6 +569,7 @@ impl LearnLog {
         let mut now = replay(bytes);
         // replaying is no change of the user's: [Changes::between] reports that
         now.take_changes();
+        self.changing();
         let mut was = std::mem::replace(&mut self.state, now);
         // imported words keep their places, so a model over them and a typing session go on
         self.state.keep_imports_of(&mut was, end_undo);
@@ -596,6 +604,12 @@ impl LearnLog {
         write_snapshot(&self.state, clock::cut(&*self.clock), &mut |b| log.extend(b), &HashMap::new(), &|_| true);
         let mut written = Vec::new();
         transform(&log, &mut written).then_some(written)
+    }
+
+    fn changing(&mut self) {
+        if let Some(c) = self.changing.as_mut() {
+            c(&self.state);
+        }
     }
 
     fn changed(&mut self) {
