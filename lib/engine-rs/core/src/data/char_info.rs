@@ -5,11 +5,16 @@ use super::{BitPacked, DataFile, Result, ensure};
 use crate::stroke::{StrokeKeys, StrokeShape, Strokes};
 
 /// A character's radical, strokes, parts and stroke order (`engine/charinfo.data`), `CharInfo` of
-/// `engine/phrase/CharInfo.kt`. Read here for its mainland stroke orders, which 笔画 ranks by; the card's
-/// entry (`CharInfo.of`) is not ported yet.
+/// `engine/phrase/CharInfo.kt`: its card's [entry](Self::of), and the mainland stroke orders 笔画 ranks by. The
+/// writer (`CharInfoBuilder`) stays Kotlin: the pack is built on the JVM.
 pub struct CharInfo<'a> {
     chars: BitPacked<'a>,
+    radicals: BitPacked<'a>,
+    radical: BitPacked<'a>,
+    strokes: BitPacked<'a>,
     part_chars: BitPacked<'a>,
+    part_start: BitPacked<'a>,
+    parts: BitPacked<'a>,
     order_chars: BitPacked<'a>,
     order_start: BitPacked<'a>,
     orders: BitPacked<'a>,
@@ -26,6 +31,21 @@ mod section {
     pub const ORDER_CHARS: i32 = 8;
     pub const ORDER_START: i32 = 9;
     pub const ORDERS: i32 = 10;
+}
+
+/// `CharInfo.Entry`: [radical] as the mainland writes it (江 氵); [strokes] 0 if unknown; [parts] None if not
+/// decomposed; [order] stroke shapes, None if unknown.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CharEntry {
+    pub radical: String,
+    pub strokes: i32,
+    pub parts: Option<Vec<String>>,
+    pub order: Option<Vec<StrokeShape>>,
+}
+
+// `String(Character.toChars(cp))`; a surrogate or a number past Unicode, which no file built has, as U+FFFD
+fn char_string(cp: i32) -> String {
+    char::from_u32(cp as u32).unwrap_or(char::REPLACEMENT_CHARACTER).to_string()
 }
 
 impl<'a> CharInfo<'a> {
@@ -58,12 +78,42 @@ impl<'a> CharInfo<'a> {
         ensure!(order_start.size == order_chars.size + 1, "stroke orders disagree with their characters");
         order_start.check_runs("stroke orders", 0, orders.size as i32)?;
         orders.check_below("strokes", StrokeShape::ALL.len() as i32)?;
-        Ok(CharInfo { chars, part_chars, order_chars, order_start, orders })
+        Ok(CharInfo {
+            chars,
+            radicals,
+            radical,
+            strokes,
+            part_chars,
+            part_start,
+            parts,
+            order_chars,
+            order_start,
+            orders,
+        })
     }
 
     fn find(table: &BitPacked, code_point: i32) -> Option<usize> {
         let i = table.lower_bound(0, table.size, code_point);
         (i < table.size && table.get(i) == code_point).then_some(i)
+    }
+
+    /// `of`: None for one without a Unihan radical (not Han).
+    pub fn of(&self, code_point: i32) -> Option<CharEntry> {
+        let i = Self::find(&self.chars, code_point)?;
+        let parts = Self::find(&self.part_chars, code_point).map(|p| {
+            (self.part_start.get(p) as usize..self.part_start.get(p + 1) as usize)
+                .map(|at| char_string(self.parts.get(at)))
+                .collect()
+        });
+        let order = self
+            .order(code_point)
+            .map(|(from, to)| (from..to).map(|at| StrokeShape::ALL[self.orders.get(at) as usize]).collect());
+        Some(CharEntry {
+            radical: char_string(self.radicals.get(self.radical.get(i) as usize)),
+            strokes: self.strokes.get(i),
+            parts,
+            order,
+        })
     }
 
     // a stroke's [Strokes::KEYS] letter

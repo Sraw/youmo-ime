@@ -1,0 +1,19 @@
+; a comment
+# another
+rq,1=今天
+rq,0=关了
+hi,1=你好
+hi,2=#$year年
+hi,3=#$yaer and ${month}
+ab,1=
+ab,2=""
+ab,3="a\nb"
+multi,1=
+line one
+line two
+xq,5=周$weekday
+nihao,1=你好呀
+nh,1=你好
+nh,1=呢
+Bad key,1=x
+zz

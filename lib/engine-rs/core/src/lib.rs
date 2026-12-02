@@ -14,6 +14,7 @@ pub mod data;
 pub mod dump;
 pub mod lattice;
 pub mod learn;
+pub mod phrase;
 pub mod pinyin;
 pub mod platform;
 pub mod store;

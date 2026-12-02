@@ -63,6 +63,33 @@ pub fn is_han(c: u32) -> bool {
         || (0xF900..=0xFAFF).contains(&c)
 }
 
+/// `Character.isIdeographic`, as Java 21 has it: Han, 〆〇, Hangzhou numerals, Tangut, Khitan, Nüshu.
+pub fn is_ideographic(c: u32) -> bool {
+    const RANGES: [(u32, u32); 20] = [
+        (0x3006, 0x3007),
+        (0x3021, 0x3029),
+        (0x3038, 0x303A),
+        (0x3400, 0x4DBF),
+        (0x4E00, 0x9FFF),
+        (0xF900, 0xFA6D),
+        (0xFA70, 0xFAD9),
+        (0x16FE4, 0x16FE4),
+        (0x17000, 0x187F7),
+        (0x18800, 0x18CD5),
+        (0x18D00, 0x18D08),
+        (0x1B170, 0x1B2FB),
+        (0x20000, 0x2A6DF),
+        (0x2A700, 0x2B739),
+        (0x2B740, 0x2B81D),
+        (0x2B820, 0x2CEA1),
+        (0x2CEB0, 0x2EBE0),
+        (0x2F800, 0x2FA1D),
+        (0x30000, 0x3134A),
+        (0x31350, 0x323AF),
+    ];
+    RANGES.iter().any(|&(from, to)| (from..=to).contains(&c))
+}
+
 /// `Han.all`: false for empty text.
 pub fn all_han(s: &[u16]) -> bool {
     !s.is_empty() && code_points(s).all(is_han)

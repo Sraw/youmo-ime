@@ -19,7 +19,7 @@ mod pinyin_data;
 mod word_index;
 
 pub use bits::{BitPacked, EliasFano};
-pub use char_info::CharInfo;
+pub use char_info::{CharEntry, CharInfo};
 pub use code_table::{CodeTable, StringTable};
 pub use file::DataFile;
 pub use ngram::{ModelScorer, NgramModel, Trigrams, java_max, java_min0};
