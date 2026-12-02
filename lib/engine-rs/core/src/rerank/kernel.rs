@@ -1,0 +1,267 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! `MatrixKernel.kt`: the matrix products and the float formulas of the sentence model. Every one is a fixed
+//! sequence of IEEE single (or double) operations with no fused multiply-add and no libm, so the Kotlin
+//! engine's JVM kernel, its C++ one and these give the same bits.
+
+const Q8: f32 = 127.0;
+const LANES: usize = 8;
+
+/// Java's `Math.max(float, float)`, Kotlin's `maxOf`: NaN wins, and +0 is above -0.
+#[inline(always)]
+pub fn java_max(a: f32, b: f32) -> f32 {
+    if a.is_nan() {
+        return a;
+    }
+    if a == 0.0 && b == 0.0 && a.is_sign_negative() {
+        return b;
+    }
+    if a >= b { a } else { b }
+}
+
+/// Kotlin's `Float.coerceIn`: NaN passes through.
+#[inline(always)]
+fn coerce_in(x: f32, min: f32, max: f32) -> f32 {
+    if x < min {
+        min
+    } else if x > max {
+        max
+    } else {
+        x
+    }
+}
+
+/// `quantize`: `x` as int8 into `out`, scaled by its largest magnitude; returns the scale back.
+pub fn quantize(x: &[f32], out: &mut [i8]) -> f32 {
+    let mut max = 0f32;
+    for &v in x {
+        max = java_max(max, v.abs());
+    }
+    let out = &mut out[..x.len()];
+    if max == 0.0 {
+        out.fill(0);
+        return 0.0;
+    }
+    let inv = Q8 / max;
+    for (o, &v) in out.iter_mut().zip(x) {
+        // f64 to i32 saturates and takes NaN to 0, as Java's conversion does
+        *o = (((v * inv + 0.5) as f64).floor() as i32).clamp(-127, 127) as i8;
+    }
+    max / Q8
+}
+
+/// The integer dot product of an int8 row and an int8-rounded vector: exact in any order, wrapping as Java's `Int`.
+#[inline]
+fn dot_i8(row: &[u8], x: &[i8]) -> i32 {
+    row.iter().zip(x).fold(0i32, |s, (&a, &b)| s.wrapping_add(a as i8 as i32 * b as i32))
+}
+
+/// `MatrixKernel.timesManyQ8`: `m` vectors of `x`, each rounded to int8, times the int8 rows of `q` and their
+/// `scales`, into `y`. A row is read once for all vectors; the sums are integers, so the order changes no bit.
+pub fn times_many_q8(q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
+    let mut xq = vec![0i8; m * columns];
+    let mut sx = vec![0f32; m];
+    for v in 0..m {
+        sx[v] = quantize(&x[v * columns..(v + 1) * columns], &mut xq[v * columns..(v + 1) * columns]);
+    }
+    for r in 0..rows {
+        let row = &q[r * columns..(r + 1) * columns];
+        for v in 0..m {
+            let s = dot_i8(row, &xq[v * columns..(v + 1) * columns]);
+            y[v * rows + r] = s as f32 * scales[r] * sx[v];
+        }
+    }
+}
+
+/// `Matrix.Quantized.dot`: one row's logit, the same sum as that row in [`times_many_q8`].
+pub fn dot_q8(q: &[u8], scales: &[f32], columns: usize, x: &[f32], r: usize) -> f32 {
+    let mut xq = vec![0i8; columns];
+    let sx = quantize(&x[..columns], &mut xq);
+    dot_i8(&q[r * columns..(r + 1) * columns], &xq) as f32 * scales[r] * sx
+}
+
+/// Eight sums, added as `((s0 + s1) + (s2 + s3)) + ((s4 + s5) + (s6 + s7))`, then the tail one by one.
+#[inline(always)]
+fn lanes(columns: usize, term: impl Fn(usize) -> f32) -> f32 {
+    let mut s = [0f32; LANES];
+    let end = columns - columns % LANES;
+    let mut i = 0;
+    while i < end {
+        for (k, lane) in s.iter_mut().enumerate() {
+            *lane += term(i + k);
+        }
+        i += LANES;
+    }
+    let mut sum = (s[0] + s[1]) + (s[2] + s[3]) + ((s[4] + s[5]) + (s[6] + s[7]));
+    while i < columns {
+        sum += term(i);
+        i += 1;
+    }
+    sum
+}
+
+/// `dotQ`: row `r` of int8 `q` times float `x`, in float, times its scale (the `MatrixKernel.JVM`'s `times`).
+pub fn dot_q(q: &[u8], scales: &[f32], columns: usize, x: &[f32], r: usize) -> f32 {
+    let base = r * columns;
+    lanes(columns, |i| x[i] * (q[base + i] as i8 as f32)) * scales[r]
+}
+
+/// `dotF`: row `r` of row-major `w` times `x`.
+pub fn dot_f(w: &[f32], columns: usize, x: &[f32], r: usize) -> f32 {
+    let base = r * columns;
+    lanes(columns, |i| x[i] * w[base + i])
+}
+
+/// `expF`: e^x in floats, Cephes' expf; within 2 ulp of e^x on [-87, 88].
+#[allow(clippy::approx_constant)]
+pub fn exp_f(x0: f32) -> f32 {
+    let x1 = coerce_in(x0, -87.3, 88.3);
+    let fx = ((x1 * 1.442695 + 0.5) as f64).floor() as f32;
+    let mut x = x1 - fx * 0.6933594;
+    x -= fx * -2.1219444e-4;
+    let z = x * x;
+    let mut y = 1.9875691e-4f32;
+    y = y * x + 1.3981999e-3;
+    y = y * x + 8.333452e-3;
+    y = y * x + 4.1665796e-2;
+    y = y * x + 0.16666666;
+    y = y * x + 0.5;
+    y = y * z + x + 1.0;
+    y * f32::from_bits(((fx as i32).wrapping_add(127) << 23) as u32)
+}
+
+/// `geluF`: GELU with Abramowitz–Stegun 7.1.26's erf on [`exp_f`].
+pub fn gelu_f(x: f32) -> f32 {
+    let z = (x * 0.70710677).abs();
+    let t = 1.0 / (1.0 + 0.3275911 * z);
+    let mut p = 1.0614054f32;
+    p = p * t + -1.4531521;
+    p = p * t + 1.4214138;
+    p = p * t + -0.28449672;
+    p = p * t + 0.2548296;
+    let e = 1.0 - p * t * exp_f(-(z * z));
+    let erf = if x >= 0.0 { e } else { -e };
+    0.5 * x * (1.0 + erf)
+}
+
+/// `logF`: ln x in floats, Cephes' logf.
+pub fn log_f(x0: f32) -> f32 {
+    if x0.is_nan() || x0 < 0.0 {
+        return f32::NAN;
+    }
+    if x0 == 0.0 {
+        return f32::NEG_INFINITY;
+    }
+    if x0 == f32::INFINITY {
+        return x0;
+    }
+    let mut bits = x0.to_bits() as i32;
+    let mut e = -126;
+    if bits < MIN_NORMAL_BITS {
+        bits = (x0 * 8388608.0).to_bits() as i32;
+        e -= 23;
+    }
+    e += ((bits as u32) >> 23) as i32;
+    // the mantissa in [0.5, 1), as frexpf gives it
+    let mut x = f32::from_bits(((bits & 0x007f_ffff) | 0x3f00_0000) as u32);
+    if x < 0.70710677 {
+        e -= 1;
+        x = x + x - 1.0;
+    } else {
+        x -= 1.0;
+    }
+    let z = x * x;
+    let mut y = 0.070376836f32;
+    y = y * x + -0.1151461;
+    y = y * x + 0.116769984;
+    y = y * x + -0.12420141;
+    y = y * x + 0.14249323;
+    y = y * x + -0.16668057;
+    y = y * x + 0.20000714;
+    y = y * x + -0.24999994;
+    y = y * x + 0.3333333;
+    y = y * x * z;
+    let fe = e as f32;
+    y += -2.1219444e-4 * fe;
+    y += -0.5 * z;
+    x += y;
+    x += 0.6933594 * fe;
+    x
+}
+
+const MIN_NORMAL_BITS: i32 = 0x0080_0000;
+
+/// `logSumF`: log Σ e^l over `logits`, the max plus [`log_f`] of the sum in doubles of [`exp_f`] terms.
+pub fn log_sum_f(logits: &[f32]) -> f32 {
+    let mut max = f32::NEG_INFINITY;
+    for &l in logits {
+        if l > max {
+            max = l;
+        }
+    }
+    let mut sum = 0f64;
+    for &l in logits {
+        sum += exp_f(l - max) as f64;
+    }
+    max + log_f(sum as f32)
+}
+
+/// `MatrixKernel.geluF` over a run of floats in place.
+pub fn gelu_all(x: &mut [f32]) {
+    for v in x {
+        *v = gelu_f(*v);
+    }
+}
+
+/// `MatrixKernel.logSumsF`: each of `m` rows of `vocab` logits' [`log_sum_f`].
+pub fn log_sums_f(logits: &[f32], m: usize, vocab: usize, out: &mut [f32]) {
+    for v in 0..m {
+        out[v] = log_sum_f(&logits[v * vocab..(v + 1) * vocab]);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn max_is_javas() {
+        assert!(java_max(0.0, f32::NAN).is_nan());
+        assert!(java_max(f32::NAN, 1.0).is_nan());
+        assert!(java_max(-0.0, 0.0).is_sign_positive());
+        assert!(java_max(0.0, -0.0).is_sign_positive());
+    }
+
+    #[test]
+    fn formulas_are_close_to_libm() {
+        for i in -400..400 {
+            let x = i as f32 / 10.0;
+            let e = exp_f(x);
+            assert!(((e as f64 - (x as f64).exp()) / (x as f64).exp()).abs() < 1e-6, "{x}");
+            if x > 0.0 {
+                assert!((log_f(x) as f64 - (x as f64).ln()).abs() < 1e-6, "{x}");
+            }
+        }
+        assert_eq!(log_f(0.0), f32::NEG_INFINITY);
+        assert!(log_f(-1.0).is_nan());
+        assert!((log_sum_f(&[0.0, 0.0]) - 2f32.ln()).abs() < 1e-6);
+    }
+
+    #[test]
+    fn rows_agree_with_the_batch() {
+        let q: Vec<u8> = (0..3 * 10).map(|i| (i * 37 % 255) as u8).collect();
+        let scales = [0.5, 0.25, 2.0];
+        let x: Vec<f32> = (0..20).map(|i| (i as f32 - 7.5) / 3.0).collect();
+        let mut y = [0f32; 6];
+        times_many_q8(&q, &scales, 3, 10, &x, 2, &mut y);
+        for v in 0..2 {
+            for r in 0..3 {
+                assert_eq!(y[v * 3 + r].to_bits(), dot_q8(&q, &scales, 10, &x[v * 10..], r).to_bits());
+            }
+        }
+        let mut z = [1i8; 4];
+        assert_eq!(quantize(&[0.0; 4], &mut z), 0.0);
+        assert_eq!(z, [0; 4]);
+    }
+}
