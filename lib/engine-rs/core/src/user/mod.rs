@@ -16,6 +16,7 @@ pub mod dictionary_format;
 pub mod dump;
 pub mod habit_counts;
 pub mod history_lines;
+pub mod import_files;
 mod import_trie;
 pub mod imports;
 pub mod learning_use;
