@@ -97,7 +97,7 @@ class NumberColumnTest {
             KeyAction.SymAction(org.fcitx.fcitx5.android.core.KeySym(FcitxKeyMapping.FcitxKey_KP_Add), NumLockState),
             ScrollColumn.typed(ScrollDefaults.NUMBER, ScrollItem.Text("+"), english = false, marks = emptyMap()),
         )
-        assertEquals(KeyAction.CommitAction("#"), ScrollColumn.typed(ScrollDefaults.PHONE, ScrollItem.Text("#"), english = false, marks = emptyMap()))
+        assertEquals(KeyAction.CommitAction("#"), ScrollColumn.typed(ScrollDefaults.NUMBER, ScrollItem.Text("#"), english = false, marks = emptyMap()))
         // a mark of the nine keys' as the input method types it
         assertEquals(KeyAction.CommitAction("？", punctuation = true), ScrollColumn.typed(ScrollDefaults.NINE, ScrollItem.Text("?"), english = false, marks = mapOf("?" to "？")))
         assertEquals(KeyAction.CommitAction("?"), ScrollColumn.typed(ScrollDefaults.NINE, ScrollItem.Text("?", asIs = true), english = false, marks = mapOf("?" to "？")))

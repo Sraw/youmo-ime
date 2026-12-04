@@ -153,15 +153,6 @@ abstract class BaseKeyboard(
 
     protected open fun onAddressChanged() {}
 
-    /** The field's pad (`phone`, `datetime`) or null, for the scroll lists on every keyboard (NumberPad.fieldOf). */
-    var fieldPad: String? = null
-        set(value) {
-            if (field == value) return
-            field = value
-            canvas?.invalidateScene()
-            columns.update()
-        }
-
     /** A panel lock's state (`panel-lock`, tapped or held): the symbol panel's, and the number pad's (返回 held). */
     var locked = false
         set(value) {
@@ -595,9 +586,8 @@ abstract class BaseKeyboard(
         columns.toFront()
     }
 
-    // every keyboard's, over what its own env says: the lock and the field's pad
+    // every keyboard's, over what its own env says: the lock
     private fun sharedEnv(env: Env): Env = env.copy(
-        input = env.input.copy(fieldPad = fieldPad),
         states = if (locked) env.states + ("lock" to env.states["lock"].orEmpty() + SceneKeyState.Locked) else env.states,
     )
 

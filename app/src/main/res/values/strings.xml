@@ -933,8 +933,6 @@
     <string name="scroll_list_nine">Nine keys</string>
     <string name="scroll_list_nine_english">Nine keys, English</string>
     <string name="scroll_list_number">Number pad</string>
-    <string name="scroll_list_phone">Phone</string>
-    <string name="scroll_list_datetime">Date and time</string>
     <string name="scroll_list_url">Web address</string>
     <string name="scroll_list_email">Email</string>
     <string name="scroll_list_editor_hint">Tap an item to choose it; hold it to drag it elsewhere.</string>
@@ -1712,15 +1710,13 @@
     <string name="layout_updated_in_use">Updated %1$s: %2$s still use it</string>
     <string name="layout_used_for">Can be used for: %1$s</string>
     <string name="layout_for_ims">the %1$s keyboards</string>
-    <string name="layout_for_pads">number keyboard: %1$s</string>
+    <string name="layout_for_number">number keyboard</string>
     <string name="layout_for_symbols">the symbols panel</string>
     <string name="layout_im_pinyin">Pinyin</string>
     <string name="layout_im_shuangpin">Shuangpin</string>
     <string name="layout_im_english">English</string>
     <string name="layout_im_table">Wubi and other tables</string>
     <string name="layout_pad_full">123</string>
-    <string name="layout_pad_phone">phone</string>
-    <string name="layout_pad_datetime">date and time</string>
     <string name="layout_info_description">Description: %1$s</string>
     <string name="layout_info_commits">Keys that type written text: %1$s</string>
     <string name="layout_quoted">“%1$s”</string>
@@ -1809,7 +1805,6 @@
     <string name="layout_board_number_row">Number row</string>
     <string name="layout_finding_gap_look">look= and class= of a gap do nothing</string>
     <string name="layout_finding_backspace_top">backspace-top holds only in the expanded candidates\' side column: on this board it is always off</string>
-    <string name="layout_finding_pad_lacks">The number keyboard %1$s lacks %2$s: it cannot be typed in such fields</string>
     <string name="layout_finding_full_lacks">The number keyboard lacks %1$s: number fields cannot take it (an amount\'s minus, a decimal point)</string>
     <string name="layout_finding_bottom_left">The bottom left is usually %1$s (as in the app’s)</string>
     <string name="layout_finding_split_scaled">Split, this row has %1$s keys in %2$s, not 9 or 10: it cannot be halved and is scaled instead</string>
