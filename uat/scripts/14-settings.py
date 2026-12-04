@@ -2830,7 +2830,7 @@ def st170(d):
     push_layout(d, "uat-number-1.0")
     import_layout(d, "uat-number-1.0")
     d.wait_text("导入布局 UAT 数字？", timeout=8, where="all")
-    check(d.screen().find(contains="数字键盘：123、电话", where="all"), f"确认框没写数字键盘：123、电话：{d.screen().texts('all')[:16]}")
+    check(d.screen().find(contains="能用在：数字键盘", where="all"), f"确认框没写能用在：数字键盘：{d.screen().texts('all')[:16]}")
     d.tap_text("导入", where="all", scroll=False, after=3.0)
     check(d.wait_text("现在就用作数字键盘吗？", timeout=6, where="all"), f"导入后没问现在就用作数字键盘：{d.screen().texts('all')[:10]}")
     check(not d.screen().find(contains="现在就用在", where="all"), "数字键盘布局还问了用在哪些输入法")
@@ -2838,7 +2838,7 @@ def st170(d):
     check(layout_card(d, "UAT 数字"), "导入后列表里没有 UAT 数字")
     check(d.wait_text("用在：数字键盘", timeout=5, where="all"), f"卡片下没写「用在：数字键盘」：{d.screen().texts()[:20]}")
     d.shot("app", "导入数字键盘布局后用上：卡片下写「用在：数字键盘」")
-    d.step("123、数字框、电话框用它，日期框用自带的")
+    d.step("123、数字框、电话框、日期框都用它")
     check(number_ones(d) == ["壹"], f"123 的数字键盘不是导入的：{number_ones(d)}")
     d.shot("ime", "123 的数字键盘：1 键写「壹」")
     d.tap(d.keys(refresh=True)["壹"], 1.0)
@@ -2847,8 +2847,8 @@ def st170(d):
     check("1" in typed, f"点「壹」打出的不是 1：{typed!r}")
     check(number_ones(d, "tel") == ["壹"], "电话框的数字键盘不是导入的")
     check(number_ones(d, "number") == ["壹"], "数字框的数字键盘不是导入的")
-    check(number_ones(d, "date", testbed=True) == ["1"], "日期框的数字键盘不是自带的")
-    return "确认框写数字键盘：123、电话；问现在就用作数字键盘；卡片写用在：数字键盘；123、数字框和电话框 1 键写壹（打出 1），日期框是自带的"
+    check(number_ones(d, "date", testbed=True) == ["壹"], "日期框的数字键盘不是导入的")
+    return "确认框写能用在：数字键盘；问现在就用作数字键盘；卡片写用在：数字键盘；123、数字框、电话框和日期框 1 键写壹（打出 1）"
 
 
 @case("ST-171", base="B0-设置", mutates=True)
@@ -3111,8 +3111,7 @@ def st179(d):
     import_layout(d, "big-number")
     check(d.wait_text("导入布局 大按键数字键盘？", timeout=8, where="all"), f"没出导入确认：{d.screen().texts('all')[:10]}")
     s = d.screen()
-    check(s.find(contains="数字键盘：123", where="all") and not s.find(contains="数字键盘：123、", where="all"),
-          f"确认框没写只管 123：{s.texts('all')[:16]}")
+    check(s.find(contains="能用在：数字键盘", where="all"), f"确认框没写能用在：数字键盘：{s.texts('all')[:16]}")
     d.tap_text("导入", where="all", scroll=False, after=3.0)
     check(d.wait_text("现在就用作数字键盘吗？", timeout=6, where="all"), f"没问现在就用作数字键盘：{d.screen().texts('all')[:10]}")
     d.tap_text("用", where="all", scroll=False, after=2.0)
@@ -3135,16 +3134,16 @@ def st179(d):
     typed = d.field_text() or ""
     d.clear()
     check(typed == "15", f"1 2 ⌫ 5 打出的不是 15：{typed!r}")
-    d.step("小数框用它，电话框用自带的")
+    d.step("小数框、电话框都用它")
     d.open_page("decimal")
     keys = scene_keys(d)
     check("." in keys and "-" in keys and "=" not in keys and "space" in keys, f"小数框的数字键盘不是大按键的：{sorted(keys)}")
     d.open_page("tel")
     keys = scene_keys(d)
-    # the app's phone pad: enter one row tall
-    check("enter" in keys and "1" in keys and keys["enter"][3] - keys["enter"][1] < 1.5 * (keys["1"][3] - keys["1"][1]),
-          f"电话框的数字键盘不是自带的：{sorted(keys)}")
-    return "确认框写数字键盘：123；卡片写用在：数字键盘；123 一行四个、回车跨两行、1 2 ⌫ 5 打出 15；小数框是它（有 . -），电话框是自带的"
+    # the big one: enter two rows tall
+    check("enter" in keys and "1" in keys and keys["enter"][3] - keys["enter"][1] > 1.8 * (keys["1"][3] - keys["1"][1]),
+          f"电话框的数字键盘不是大按键的：{sorted(keys)}")
+    return "确认框写能用在：数字键盘；卡片写用在：数字键盘；123 一行四个、回车跨两行、1 2 ⌫ 5 打出 15；小数框、电话框都是它"
 
 
 @case("ST-180", base="B0-设置", mutates=True)
@@ -3430,7 +3429,7 @@ def st220(d):
     scroll_list_add(d, ".io")
     d.shot("app", "网址那一类改成 / .io")
     dialog_ok(d)
-    scroll_list_edit(d, "电话")
+    scroll_list_edit(d, "数字键盘")
     scroll_list_add(d, ";")
     dialog_ok(d)
     d.open_page("url")
@@ -3444,10 +3443,10 @@ def st220(d):
     plain = p.column_all(d)
     d.open_page("tel")
     tel = p.column_all(d)
-    d.shot("kb", "电话框的列：最后是 ;")
+    d.shot("kb", "电话框的列：数字键盘那一类，最后是 ;")
     check(on_url == ["/", ".io"], f"网址框里的列是 {on_url}")
-    check(plain == ["+", "-", "*", "/", "%", ",", ":", "(", ")", "#"], f"普通框数字键盘的列是 {plain}")
-    check(tel and tel[-1] == ";" and ";" not in plain + on_url, f"电话框的列是 {tel}")
+    check(plain == ["+", "-", "*", "/", "%", ",", ":", "(", ")", "#", ";"], f"普通框数字键盘的列是 {plain}")
+    check(tel == plain, f"电话框的列是 {tel}，不是数字键盘那一类")
     return f"网址框 {on_url}；普通框 {plain}；电话框 {tel}"
 
 
@@ -3486,8 +3485,8 @@ def st221(d):
     p.key(d, "back")
     check(p.wait_board(d, "字母") == "字母", f"电话框返回后是{p.board(d)}")
     tel = p.column_all(d)
-    d.shot("kb", "电话框里点返回到 26 键：列是电话那一类")
-    check(tel == ["+", "*", "#", "-", "(", ")", ","], f"电话框 26 键上的列是 {tel}")
+    d.shot("kb", "电话框里点返回到 26 键：列是它自己的九键那一类，和普通框一样")
+    check(tel == every, f"电话框 26 键上的列是 {tel}，普通框是 {every}")
     return f"确认框照常；列 {every}，点打出「{t}」；网址 {url[:4]}…；电话 {tel}"
 
 

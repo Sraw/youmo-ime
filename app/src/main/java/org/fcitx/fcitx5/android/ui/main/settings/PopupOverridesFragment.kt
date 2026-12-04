@@ -1135,8 +1135,6 @@ private class ScrollListsCard(
             ScrollDefaults.NINE -> R.string.scroll_list_nine
             ScrollDefaults.NINE_ENGLISH -> R.string.scroll_list_nine_english
             ScrollDefaults.NUMBER -> R.string.scroll_list_number
-            ScrollDefaults.PHONE -> R.string.scroll_list_phone
-            ScrollDefaults.DATETIME -> R.string.scroll_list_datetime
             ScrollDefaults.URL -> R.string.scroll_list_url
             ScrollDefaults.EMAIL -> R.string.scroll_list_email
             else -> error("no name for the scroll list $id")

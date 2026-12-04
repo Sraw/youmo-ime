@@ -1302,15 +1302,15 @@ class PopupOverridesFragmentTest {
         @Test
         fun aListEmptiedThenTypedCanBeKept() {
             open()
-            editorOf(ScrollDefaults.DATETIME).apply {
+            editorOf(ScrollDefaults.EMAIL).apply {
                 tapItem("-")
-                repeat(ScrollDefaults.of(ScrollDefaults.DATETIME)!!.size) { button(R.string.delete) }
+                repeat(ScrollDefaults.of(ScrollDefaults.EMAIL)!!.size) { button(R.string.delete) }
                 assertFalse(getButton(AlertDialog.BUTTON_POSITIVE).isEnabled)
                 field().setText("+")
                 assertTrue(getButton(AlertDialog.BUTTON_POSITIVE).isEnabled)
                 ok()
             }
-            assertEquals(listOf(ScrollItem.Text("+")), store()[ScrollDefaults.DATETIME])
+            assertEquals(listOf(ScrollItem.Text("+")), store()[ScrollDefaults.EMAIL])
         }
 
         // a fixed cell broke `.com` inside the word, showing `.co`

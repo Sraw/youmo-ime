@@ -107,9 +107,9 @@ object Shots {
             Shot("symbols-locked", "symbols", on("symbols") { it.copy(states = mapOf("lock" to setOf(KeyState.Locked))) }),
             Shot("number-locked", "number", on("number") { it.copy(states = mapOf("lock" to setOf(KeyState.Locked))) }),
             Shot("expanded-side-backspace-top", "expanded-side", on("expanded-side") { it.copy(input = it.input.copy(underBackspaceOnTop = true)) }),
-        ) + PADS.map { pad -> Shot("number-pad-$pad", "number", on("number") { it.copy(input = it.input.copy(pad = pad)) }) } +
-            // the columns' items as the app passes them: drawn, each pad's own list
-            (listOf("full") + PADS).map { pad -> Shot("number-items-$pad", "number", on("number") { it.copy(input = it.input.copy(pad = pad), scrollItems = scrollDefaults) }) } +
+        ) +
+            // the columns' items as the app passes them: drawn
+            Shot("number-items-full", "number", on("number") { it.copy(input = it.input.copy(pad = "full"), scrollItems = scrollDefaults) }) +
             Shot("nine-items", "nine", on("nine") { it.copy(scrollItems = scrollDefaults) })
     }
 
@@ -203,8 +203,6 @@ object Shots {
     private val BAR = BarSample.Metrics(width = 1080.0, height = 110.0, density = 2.75, textSize = 55.0, paddingDp = 9.0, minWidthDp = 32.0)
 
     private fun styled(vararg styles: String, fonts: String = "") = ThemeSource("material-light.xml", styles.toList(), fonts)
-
-    private val PADS = listOf("phone", "datetime")
 }
 
 /** The JVM writes them (-Psnapshots.record=true) and both targets compare with what is committed, so the JVM and JS agree. */

@@ -17,7 +17,6 @@ import org.fcitx.fcitx5.android.scene.skin.assertRows
 import org.fcitx.fcitx5.android.scene.theme.Argb
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -35,17 +34,15 @@ class NumberPadsTest {
 
     private fun key(s: Scene, id: String) = s.keys.single { it.id == id }
 
-    // the key right of 9 on a pad that has one there; the other pads' place is blank
+    // the key right of 9
     private val corners = mapOf("full" to "=")
 
     // a key's right edge as placed, the last key's a sum of widths
     private val eps = 1e-6
 
-    // every pad, each with what it is: the rows of the tests below, each in every form
+    // the one pad, 123's and every number field's (a phone's, a date's too): the rows of the tests below, in every form
     private val pads = listOf(
-        "full" to "the 123 key's pad, = right of 9",
-        "phone" to "a dialler's, blank right of 9",
-        "datetime" to "a date's or time's",
+        "full" to "the 123 key's pad and every number field's, = right of 9",
     ).flatMap { (pad, why) -> Forms.all.keys.map { form -> Triple(pad, form, why) } }
 
     // what ⌫'s place on the nine keys' frame (everyPadSitsOnTheNineKeysFrame pins it there, in the row of 1 2 3) leaves
@@ -103,7 +100,7 @@ class NumberPadsTest {
             assertEquals(key(s, above).bounds.left, key(s, id).bounds.left, eps, "$id's left under $above")
             assertEquals(key(s, above).bounds.right, key(s, id).bounds.right, eps, "$id's right under $above")
         }
-        if (pad != "phone") assertEquals(key(s, "9").bounds.right, key(s, ".").bounds.right, eps, ". under 9")
+        assertEquals(key(s, "9").bounds.right, key(s, ".").bounds.right, eps, ". under 9")
     }
 
     // 符 as the letter boards' 符 (its words, its function face: drawn the same), the way back saying 返回 as the panels' does
@@ -164,33 +161,33 @@ class NumberPadsTest {
         assertEquals("返回", Forms.block.texts.back, "the test's words are the app's Chinese")
     }
 
-    // nothing drawn at a blank place: the date pad's ground (Scene.base) is the full pad's, which has no blank, in each form;
-    // and a finger there presses nothing
+    // a phone's and a date's field have the full pad, so no place of it is left blank
     @Test
-    fun aBlankPlaceDrawsNothingAndTakesNoTouch() = assertRows(
-        // its other blanks are two of the bottom row: the place right of 9 is the one probed
-        listOf("phone" to "a dialler's", "datetime" to "a date's or time's").flatMap { (pad, why) -> Forms.all.keys.map { form -> Triple(pad, form, why) } },
-        { (pad, form, why) -> "$pad $form: $why" },
-    ) { (pad, form, _) ->
-        val s = scene(pad, form)
-        assertEquals(scene("full", form).base, s.base, "the keyboard's fill alone, as the full pad's")
-        val nine = key(s, "9").bounds
-        val back = key(s, "backspace").bounds
-        assertNull(s.keyAt((back.left + back.right) / 2, (nine.top + nine.bottom) / 2), "right of 9, ⌫'s old place, presses nothing")
+    fun noPlaceIsBlank() {
+        assertTrue("<gap" !in testData("number.xml"), "number.xml has no gap")
+        assertRows(Forms.all.keys.toList(), { it }) { form ->
+            val s = scene("full", form)
+            for (id in listOf("9", "0")) {
+                val digit = key(s, id).bounds
+                val right = s.keyAt(digit.right + digit.width / 4, (digit.top + digit.bottom) / 2)
+                assertEquals(if (id == "9") "=" else ".", right?.id, "right of $id")
+            }
+        }
     }
 
-    // a board copied from the app's when a PIN's, a decimal's and a signed field's pads were their own: their keys and
-    // blanks (when="pad=digits|…") never shown, each pad it is for laid out as 0.6.2's app's was
+    // a board copied from the app's when a PIN's, a decimal's and a signed field's pads were their own, or a phone's and a
+    // date's: their keys and blanks (when="pad=digits|…", "pad=phone|datetime") never shown, laid out as the app's of then
     @Test
-    fun anOlderCopyWithTheMergedPadsConditionsIsLaidOutAsTheAppsPads() = assertRows(
-        listOf("full" to "123's and every number field's", "phone" to "a dialler's", "datetime" to "a date's, not its but drawn all the same"),
-        { (pad, why) -> "$pad: $why" },
-    ) { (pad, _) ->
-        val old = LayoutReader.layout(testData("../../../../../uat/fixtures/layouts/uat-number-1.0.layout")).ok()
-        val e = Forms.env("number", Forms.block).let { it.copy(input = it.input.copy(pad = pad)) }
-        val mine = SceneBuilder(Fixtures.materialLight, e, FakeMeasurer).build(old, Forms.fragments).ok()
-        val app = SceneBuilder(Fixtures.materialLight, e, FakeMeasurer).build(LayoutReader.layout(testData("layout-check/number-062.xml")).ok(), Forms.fragments).ok()
-        assertEquals(app.keys.map { it.id to it.bounds }, mine.keys.map { it.id to it.bounds })
+    fun anOlderCopyWithTheMergedPadsConditionsIsLaidOutAsTheAppsPad() = assertRows(
+        listOf(
+            "../../../../../uat/fixtures/layouts/uat-number-1.0.layout" to "layout-check/number-062.xml",
+            "layout-check/number-070.xml" to "number.xml",
+        ),
+        { (old, _) -> old.substringAfterLast('/') },
+    ) { (old, app) ->
+        val e = Forms.env("number", Forms.block).let { it.copy(input = it.input.copy(pad = "full")) }
+        fun scene(file: String) = SceneBuilder(Fixtures.materialLight, e, FakeMeasurer).build(LayoutReader.layout(testData(file)).ok(), Forms.fragments).ok()
+        assertEquals(scene(app).keys.map { it.id to it.bounds }, scene(old).keys.map { it.id to it.bounds })
     }
 
     // a pack's number.xml of 0.6.0, its blanks written with a look: still read, drawn nothing all the same (one rule for
@@ -205,7 +202,7 @@ class NumberPadsTest {
         assertEquals(listOf("1", "2"), s.keys.map { it.id })
     }
 
-    // the marks are the scroll column's, left of 1 4 7 down the top three rows; = right of 9 on 123's pad alone; the lock on every pad
+    // the marks are the scroll column's, left of 1 4 7 down the top three rows; = right of 9; the lock
     @Test
     fun theMarksAreAScrollColumnAndHolding返回LocksOnEveryPad() = assertRows(pads, { (pad, form, why) -> "$pad $form: $why" }) { (pad, form, _) ->
         val s = scene(pad, form)
@@ -214,8 +211,7 @@ class NumberPadsTest {
         assertEquals(key(s, "1").bounds.top, side.bounds.top, eps, "from the row of 1")
         assertEquals(key(s, "7").bounds.bottom, side.bounds.bottom, eps, "to the row of 7")
         assertEquals(key(s, "4").bounds.left, side.bounds.right, eps, "left of 4")
-        assertEquals(pad == "full", s.keys.any { it.id == "=" }, "= on 123's pad alone")
-        assertEquals(pad != "phone", s.keys.any { it.id == "." }, ". but on the dialler's")
+        assertTrue(s.keys.any { it.id == "=" } && s.keys.any { it.id == "." }, "= and .")
         assertEquals("panel-lock", key(s, "back").actions["long-press"], "held, 返回 locks")
         assertTrue(s.keys.none { it.id == "lock" }, "no lock key of its own")
         for (id in listOf("+", "-", "*", "/", ",", "#", "(", ")", ":")) assertTrue(s.keys.none { it.id == id }, "$id is the column's")

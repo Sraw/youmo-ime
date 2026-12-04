@@ -4,24 +4,19 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
-import org.fcitx.fcitx5.android.input.editing.EditorTraits
 import org.fcitx.fcitx5.android.input.editing.NumberKind
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
 
 /**
- * The number keyboard by field: [FULL] from the 123 key and for every number field, as what a field declares often
- * is not what it takes (an amount declared decimal that takes a minus) and a field drops what it refuses; a phone's
- * and a date's their own ([of]). [list]: the scroll list its column shows, the signs beside the digits.
+ * The number keyboard: [FULL] from the 123 key and for every number field, a phone's and a date's too, as what a
+ * field declares often is not what it takes (an amount declared decimal that takes a minus) and a field drops what it
+ * refuses. [list]: the scroll list its column shows, the signs beside the digits.
  */
 enum class NumberPad(val list: String) {
     FULL(ScrollDefaults.NUMBER),
-
-    PHONE(ScrollDefaults.PHONE),
-
-    DATETIME(ScrollDefaults.DATETIME),
     ;
 
-    val layout: String get() = if (this == FULL) FULL_LAYOUT else "$FULL_LAYOUT.$name"
+    val layout: String get() = FULL_LAYOUT
 
     /** As number.xml's `pad=` and a layout's `pads=` name it. */
     val id: String get() = name.lowercase().replace('_', '-')
@@ -31,15 +26,7 @@ enum class NumberPad(val list: String) {
         const val FULL_LAYOUT = "Number"
 
         /** Null for the letters. */
-        fun of(kind: NumberKind?): NumberPad? = when (kind) {
-            null -> null
-            NumberKind.NUMBER -> FULL
-            NumberKind.PHONE -> PHONE
-            NumberKind.DATETIME -> DATETIME
-        }
-
-        /** The scene's `fieldPad`: a phone's or a date's field, on whichever keyboard shows; null for the rest. */
-        fun fieldOf(traits: EditorTraits): String? = of(traits.number)?.takeIf { it != FULL }?.id
+        fun of(kind: NumberKind?): NumberPad? = kind?.let { FULL }
 
         val layouts: Set<String> = entries.mapTo(LinkedHashSet()) { it.layout }
 
@@ -48,7 +35,7 @@ enum class NumberPad(val list: String) {
     }
 }
 
-/** The switching knows the number keyboard as [NumberPad.FULL] alone: the field's pad is shown in its place, so a pad is never remembered. */
+/** The number keyboard a field opens with, the user's own board where it serves the pad. */
 class FieldPad {
 
     var field: NumberPad? = null
@@ -58,7 +45,7 @@ class FieldPad {
 
     fun known(current: String): String = if (NumberPad.shownBy(current) != null) NumberPad.FULL_LAYOUT else current
 
-    /** The field's pad for the number keyboard, even where the switching saw it shown already (another pad, or the full one). */
+    /** The number keyboard as drawn now (the app's or the user's board), even where the switching saw it shown already. */
     fun shown(target: LayoutSwitchPolicy.Target, current: String): LayoutSwitchPolicy.Target {
         val name = when (target) {
             is LayoutSwitchPolicy.Target.Keyboard -> target.name

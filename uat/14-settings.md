@@ -1014,17 +1014,17 @@
 - **预期**：手机上的键样式、角标、长按候选是全键盘（`qwerty`）的，和网页预览一致，不是 18 键的；只有跟键形有关的默认（分组键的键角、18 键 L 键的 `:`）按 18 键（它自己那一族）；确认框和网页检查里「… 是…的键，这里写的长按、角标、滑动不起作用」写的是全键盘；卡片预览和键盘画的一样。手机画不出它时退回 18 键（它自己那一族的底稿），不画带死分组键的全键盘。
 - **JVM**：`CustomKeyboardTest.oneBasedOnABoardOfAnotherFamilyFallsBackToItsOwnFamilys`（样式和角标取 qwerty 的，键形默认（键角、18 键 L 的 `:`）取 k18 的，画不出时退回 k18）、`LayoutListFragmentTest.aCardBasedOnAnotherFamilysBoardIsPreviewedAsTheKeyboardDrawsIt`（卡片预览）、keyboard-scene `LayoutCheckTest.aGroupedLayoutOnTheTwentySixKeysIsHeldToTheEighteenButToldOfItsOwnBase`（「是全键盘的键」）；网页那半是 keyboard-scene jsTest `YoumoEngineLayoutTest.aGroupedLayoutOnTheTwentySixKeysIsDrawnAsItsOwnBasedOns`（不在 `uat.py jvm` 读的结果里）；设备上不跑。
 
-### ST-170 [P1] 导入数字键盘布局并用上：只管它写的那几种
-- **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-number-1.0.layout`（1 键上写「壹」，打出的仍是 1；`pads="full phone"`）。
+### ST-170 [P1] 导入数字键盘布局并用上：各种数字框都用它
+- **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-number-1.0.layout`（1 键上写「壹」，打出的仍是 1；`pads="full phone"`，0.7.0 的写法，`phone` 算作 `full`）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，看确认框，点 **导入**；问「现在就用作数字键盘吗？」时点 **用**；看卡片；到测试页普通框点 **123**，点「壹」；再到电话框、数字框，输入测试台的日期框看数字键盘。
-- **预期**：确认框写「数字键盘：123、电话」。导入后问「现在就用作数字键盘吗？」（不问用在哪些输入法），点 **用** 后提示「数字键盘现在用「UAT 数字」」，「UAT 数字」卡片在数字键盘段，下写「用在：数字键盘」。普通框点 123 出的数字键盘 1 键写「壹」，点了打出 1；电话框、数字框（各种数字框都用 123 那块）的数字键盘也是它；日期框（不是它写的那种）还是 App 自带的，1 键写 1。
-- **JVM**：`CustomPanelTest.aNumberBoardIsDrawnForThePadsItIsForTheAppsForTheRest`、`CustomPanelTest.aNumberBoardNamingNoPadsIs123sAlone`、`CustomPanelTest.aNumberBoardForTwoPadsIsMadeOnceForEach`、`CustomPanelTest.aBoardImportedForTheMergedPadsIsTheFullOnes`、keyboard-scene `NumberPadsTest.anOlderCopyWithTheMergedPadsConditionsIsLaidOutAsTheAppsPads`、`KeyboardNamesTest`、`LayoutImportTest.theUatsPanelLayoutsAreTakenWithNoWarning`、`PanelLayoutsTest`。
+- **预期**：确认框写「能用在：数字键盘」。导入后问「现在就用作数字键盘吗？」（不问用在哪些输入法），点 **用** 后提示「数字键盘现在用「UAT 数字」」，「UAT 数字」卡片在数字键盘段，下写「用在：数字键盘」。普通框点 123 出的数字键盘 1 键写「壹」，点了打出 1；电话框、数字框、日期框（各种数字框都用 123 那块，0.7.1 起电话、日期框也是）的数字键盘也是它，1 键写「壹」。
+- **JVM**：`CustomPanelTest.aNumberBoardIsDrawnInEveryNumberField`、`CustomPanelTest.aNumberBoardIsMadeOnceForEveryField`、`CustomPanelTest.aBoardImportedForTheMergedPadsIsTheFullOnes`、keyboard-scene `NumberPadsTest.anOlderCopyWithTheMergedPadsConditionsIsLaidOutAsTheAppsPad`、`KeyboardNamesTest`、`LayoutImportTest.theUatsPanelLayoutsAreTakenWithNoWarning`、`PanelLayoutsTest`。
 
 ### ST-171 [P1] 点卡片「数字键盘用这个」：换回内置的、再换上
 - **前提**：B0-设置；导入了 `uat-number-1.0.layout`，导入后点了 **先不用**。
 - **操作**：**外观 → 布局** 点数字键盘段的「UAT 数字」卡片，点提示条的 **数字键盘用这个**；到测试页点 **123** 看 1 键；回来点 App 自带的「数字」卡片，点 **数字键盘用这个**；再点 **123** 看 1 键。
 - **预期**：没用上时卡片下没有「用在：」，App 自带的「数字」卡片下写「用在：数字键盘」。点「UAT 数字」后提示条写它的名字，带 **数字键盘用这个**；点了提示「数字键盘现在用「UAT 数字」」，它下面写「用在：数字键盘」，自带的那张不再写；123 的 1 键写「壹」。点自带的那张换回后 123 的 1 键写 1，「用在：数字键盘」回到自带的卡片下。
-- **JVM**：`CustomPanelTest.aNumberBoardIsDrawnForThePadsItIsForTheAppsForTheRest`、`PanelLayoutsTest.aPanelDrawsTheUsersOfItsFamilyWhereItIsDrawnTheAppsElse`。
+- **JVM**：`CustomPanelTest.aNumberBoardIsDrawnInEveryNumberField`、`PanelLayoutsTest.aPanelDrawsTheUsersOfItsFamilyWhereItIsDrawnTheAppsElse`。
 
 ### ST-172 [P1] 符号面板用自己的布局
 - **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-symbols-1.0.layout`（返回键写「回去」，分类栏在右边、符号格子在左边）。
@@ -1081,11 +1081,11 @@
 - **预期**：「现在就用在」列出拼音、双拼、英文、五笔等码表。键盘第一行从左是 A Z E R T Y U I O P，第二行 Q S D F G H J K L M，第三行 W X C V B N 后面一个 **'**。拼音点 N、I 有中文候选，空格上屏汉字；英文打出 `az'`。
 - **JVM**：`ExampleLayoutsTest.eachChecksCleanWhereItSaysItIsUsed`（拼音、双拼、英文、码表都能用，没有警告）、`ExampleLayoutsTest.eachDrawnInEveryFormAsHeld`（分体时第三行分成两半不缩小）；网页：`test/layout-maker.test.mjs`（AZERTY 的行，双拼、码表时出 `;` `*`）。
 
-### ST-179 [P1] 网页示例「大按键数字键盘」：123 和小数框用它，电话框照旧
+### ST-179 [P1] 网页示例「大按键数字键盘」：123、小数框、电话框都用它
 - **前提**：B0-设置，没导入过布局；「下载」里有 `web/theme-maker/examples/layouts/big-number.layout`（不写 `pads=`：123 和各种数字框）。
 - **操作**：导入它，看确认框，问「现在就用作数字键盘吗？」时点 **用**；到测试页普通框点 **123**，看键盘，点 1、2、⌫、5；再到小数框（`#decimal`）、电话框看数字键盘。
-- **预期**：确认框写「数字键盘：123」。卡片下写「用在：数字键盘」。123 打开的是它：一行四个键（1 2 3 ⌫），回车竖着占两行，左下是 **符**、**返回**，没有 `=`、`,`；点 1、2、⌫、5 打出 15。小数框也是它，6 右边是 `.` 和 `-`；电话框还是 App 自带的数字键盘。
-- **JVM**：`ExampleLayoutsTest.eachChecksCleanWhereItSaysItIsUsed`、`ExampleLayoutsTest.eachDrawnInEveryFormAsHeld`（每种输入框各画一次）、`CustomPanelTest.aNumberBoardIsDrawnForThePadsItIsForTheAppsForTheRest`；网页：`test/layout-maker.test.mjs`（大按键数字键盘的几何和 pads）。
+- **预期**：确认框写「能用在：数字键盘」。卡片下写「用在：数字键盘」。123 打开的是它：一行四个键（1 2 3 ⌫），回车竖着占两行，左下是 **符**、**返回**，没有 `=`、`,`；点 1、2、⌫、5 打出 15。小数框也是它，6 右边是 `.` 和 `-`；电话框也是它（0.7.1 起，回车占两行）。
+- **JVM**：`ExampleLayoutsTest.eachChecksCleanWhereItSaysItIsUsed`、`ExampleLayoutsTest.eachDrawnInEveryFormAsHeld`（每种输入框各画一次）、`CustomPanelTest.aNumberBoardIsDrawnInEveryNumberField`；网页：`test/layout-maker.test.mjs`（大按键数字键盘的几何和 pads）。
 
 ### ST-180 [P2] 导入分体时分不成两半的布局：确认框警告这一行会整行缩小
 - **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-split-1.0.layout`（26 键，`on-split="split"`，第一行 Q、W 写 `split="after"`，`split="halves"` 的这一行只剩 8 个键可分）。
@@ -1338,7 +1338,7 @@
 <!-- dev/design/063-number-pad-t9 -->
 - **前提**：B0-设置，拼音九键，开着中文标点。
 - **操作**：**按键字符和快捷键**，看卡片的顺序，点 **滑动列**；点「九键」那一行，勾输入框旁的 **不转中文标点**，加 `#`，长按 `#` 拖到第 2 位，确定；在测试 App 里九键没打字时滑左列点 `#`。回来点「九键」那一行，点 **恢复默认**。再点「数字键盘」那一行，看有没有 **不转中文标点** 和 **使用变量**，把项删光；最后打开 14 键的 QW，长按一项。
-- **预期**：**滑动列** 卡片在 **功能键** 前面，大卡片一类一行（九键、九键英文、数字键盘、电话、日期时间、网址、邮箱），每行写名字和前六项；改过九键后那一行描边，卡片右上角写 1（读屏念「改过 1 类」）；键盘上 `#` 在第 2 位，键帽下边写「原样」，中文标点下打出 `#`。恢复默认后描边和角上的数没了，键盘上是 `, . ? ! … 、 : ~ @`。数字键盘那一类没有 **不转中文标点**、**使用变量**，也没有 **设为首选**；删光时 **确定** 是灰的，写「至少留一项」。长按列表（QW）里的项只点不拖。⋮ 的 **全部恢复默认** 连滑动列一起恢复，提示上的 **撤销** 连滑动列一起撤回；多选时滑动列卡片没有勾选条；↶ 不撤滑动列。
+- **预期**：**滑动列** 卡片在 **功能键** 前面，大卡片一类一行（九键、九键英文、数字键盘、网址、邮箱，0.7.1 起没有电话、日期时间），每行写名字和前六项；改过九键后那一行描边，卡片右上角写 1（读屏念「改过 1 类」）；键盘上 `#` 在第 2 位，键帽下边写「原样」，中文标点下打出 `#`。恢复默认后描边和角上的数没了，键盘上是 `, . ? ! … 、 : ~ @`。数字键盘那一类没有 **不转中文标点**、**使用变量**，也没有 **设为首选**；删光时 **确定** 是灰的，写「至少留一项」。长按列表（QW）里的项只点不拖。⋮ 的 **全部恢复默认** 连滑动列一起恢复，提示上的 **撤销** 连滑动列一起撤回；多选时滑动列卡片没有勾选条；↶ 不撤滑动列。
 - **JVM**：`PopupOverridesFragmentTest$ScrollLists.theScrollListsAreACardBeforeTheFunctionKeysARowEach`、`.onlyTheNineKeysListsOfferNotConvertingAndNoneLeftCannotBeKept`、`.aLongPressEditorsItemsAreNotHeld`、`.aListIsPutBackAloneOrWithEverythingByResetAll`、`.undoAfterResetAllBringsTheScrollListsBackToo`；拖动本身（`View.startDragAndDrop`）Robolectric 发不出，排序规则见 ime-core `PopupEditorTest.aDraggedItemGoesWhereItIsDropped`；键盘上打出的样子在设备上看。
 
 ### ST-219 [P1] 数字键盘列加命令「复制」和文字 `copy`
@@ -1348,18 +1348,18 @@
 - **预期**：编辑框和大卡片里命令画的是复制的图标（读屏念「复制」），文字 `copy` 是另一项，两项都在；键盘上点图标复制了选中的字，在密码框里不执行；点 `copy` 打出 `copy`。
 - **JVM**：`PopupOverridesFragmentTest$ScrollLists.aListsItemsAreAddedDeletedAndACommandAdded`（加命令、加文字、删一项、存下、卡片写改过 1 类、↶ 不可用）；键盘上点了执行、密码框里不执行在设备上看。
 
-### ST-220 [P1] 改网址那一类，只在网址框里生效；电话同理
-<!-- dev/design/063-number-pad-t9 -->
+### ST-220 [P1] 改网址那一类，只在网址框里生效；电话框用数字键盘那一类
+<!-- dev/design/063-number-pad-t9；0.7.1 起没有电话那一类（071-plan M4） -->
 - **前提**：B0-设置。
-- **操作**：**滑动列** 里把「网址」那一类改成只有 `/` `.io`，「电话」那一类加 `;`；在测试 App 的网址框、普通文字框里点 123（网址框里九键或数字键盘的列）看列；在电话框里看列。
-- **预期**：网址框里的列是 `/ .io`，普通框的数字键盘列还是 `+ - * / % , : ( ) #`；电话框里列的最后是 `;`，别的框里没有。
-- **JVM**：`ScrollColumnMenuTest.aPhoneFieldsColumnOnTheNineKeysIsThePhones`（电话框里返回到九键，左列是电话那一类的默认）；设置这边见 ST-218、ST-219；改过的类别在设备上跑。
+- **操作**：**滑动列** 里把「网址」那一类改成只有 `/` `.io`，「数字键盘」那一类加 `;`；在测试 App 的网址框、普通文字框里点 123（网址框里九键或数字键盘的列）看列；在电话框里看列。
+- **预期**：网址框里的列是 `/ .io`；普通框的数字键盘列是 `+ - * / % , : ( ) # ;`；电话框里的列和普通框的一样（最后是 `;`）。
+- **JVM**：`ScrollColumnMenuTest.aPhoneFieldsColumnOnTheNineKeysIsTheNineKeysOwn`（电话框里返回到九键，左列是九键自己那一类，和普通框一样）；设置这边见 ST-218、ST-219；改过的类别在设备上跑。
 
 ### ST-221 [P1] 布局里的横向滑动列
 <!-- dev/design/063-number-pad-t9 -->
 - **前提**：B0-设置，`uat/fixtures/layouts/uat-qwerty-scroll.layout`（26 键底排上面一条横的 `scroll list="nine"`，`show="6"`）。
 - **操作**：**外观 → 布局** 导入它，看确认框；选用；左右滑那一条，点一项；在网址框、电话框里看（电话框里点 返回 到 26 键）；空格上滑动。
-- **预期**：确认框照常（不列 `min-app`；文件写 0.6.3，只有更旧的版本会拒收），能导入；那一条能左右滑，点了照中英文标点打出；网址框里换成网址那一类，电话框里换成电话那一类；空格滑动照常。
+- **预期**：确认框照常（不列 `min-app`；文件写 0.6.3，只有更旧的版本会拒收），能导入；那一条能左右滑，点了照中英文标点打出；网址框里换成网址那一类，电话框里还是它自己的九键那一类（0.7.1 起没有电话那一类）；空格滑动照常。
 - **JVM**：没有（布局和键盘在 A、B）；集成分支上在模拟器上跑。
 
 ### ST-222 [P2] 备份、恢复后改过的滑动列还在；在 0.6.2 上恢复，键盘照旧
@@ -1377,15 +1377,15 @@
 
 ### ST-224 [P1] 键盘布局网页：滑动列页加一列，导入 App 后画出来
 - **前提**：同 ST-189（电脑浏览器打开键盘布局页；手机上 B0-设置）。
-- **操作**：**新建键盘布局**，**从内置键盘开始** 选 18 键，id 填 `my-k18-scroll`；在预览里点第一行的 `Q`，到 **滑动列** 页点 **加一列**，**类别** 选电话、**方向** 选横、**显示几项** 填 5；看预览；**文件 › 保存 .layout**，用文本编辑器看文件里的 `<meta>`；照 ST-189 导入手机，「现在就用在」点 **拼音**，到测试页看键盘，左右滑那一列、点一项。再新建一块，从 26 键开始，点第一行的 `Q`，看 **滑动列** 页。
-- **预期**：18 键 `Q` 的左边多了一列，横着露出 5 项电话那一类（`+ * # - (`），能左右滑；保存的文件写 `min-app="0.6.3"`；App 收下它，拼音打字时那一列在 `Q` 左边、横着露出 5 项，点一项打出它。26 键第一行分成两半，**加一列** 是灰的，并写着放不了的原因。
+- **操作**：**新建键盘布局**，**从内置键盘开始** 选 18 键，id 填 `my-k18-scroll`；在预览里点第一行的 `Q`，到 **滑动列** 页点 **加一列**，**类别** 选数字、**方向** 选横、**显示几项** 填 5；看预览；**文件 › 保存 .layout**，用文本编辑器看文件里的 `<meta>`；照 ST-189 导入手机，「现在就用在」点 **拼音**，到测试页看键盘，左右滑那一列、点一项。再新建一块，从 26 键开始，点第一行的 `Q`，看 **滑动列** 页。
+- **预期**：18 键 `Q` 的左边多了一列，横着露出 5 项数字那一类（`+ - * / %`），能左右滑；保存的文件写 `min-app="0.6.3"`；App 收下它，拼音打字时那一列在 `Q` 左边、横着露出 5 项，点一项打出它。26 键第一行分成两半，**加一列** 是灰的，并写着放不了的原因。
 - **JVM**：web/theme-maker 的 `layout-maker.test.mjs`（`滑动列: added where it can go, its options written, saved with min-app 0.6.3; 加一列 off where the app has none`）；App 一侧 `CustomKeyboardTest.aLetterLayoutsHorizontalColumnShowsTheFieldsListAndTypesIt`；网页到 App 的整条路在电脑浏览器和设备上手工跑。
 
 ### ST-225 [P2] 数字键盘布局的滑动列是别的类别：完整的数字键盘缺 `-` 时提醒
 <!-- dev/design/063-number-pad-t9 -->
-- **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-number-nine-column.layout`（App 的数字键盘，`pads="full phone datetime"`，左边的滑动列写 `list="nine"`）。
+- **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-number-nine-column.layout`（App 的数字键盘，`pads="full phone datetime"`（0.7.0 的写法，都算作 `full`），左边的滑动列写 `list="nine"`）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，看确认框。
-- **预期**：确认框只有一条提醒「数字键盘缺 -：数字框里打不出来（比如金额的负号、小数点）」（九键那一类没有 `-`，`.` 有键）；电话框、日期框的数字键盘不提醒（那两种框里列换成电话、日期那一类）；照样能导入。
+- **预期**：确认框只有一条提醒「数字键盘缺 -：数字框里打不出来（比如金额的负号、小数点）」（九键那一类没有 `-`，`.` 有键）；`pads=` 里的 `phone`、`datetime` 不提醒（App 当作 `full` 读，只有网页编辑器提示一句）；照样能导入。
 - **JVM**：ime-core `LayoutImportTest.theUatsNumberBoardWithANineColumnIsToldItsFullPadLacksTheMinus`；规则见 keyboard-scene `ScrollCheckTest.aScrollColumnHoldsWhatAPadLacks`；设备上不跑。
 
 ### ST-226 [P1] 升级到 0.6.3：每个输入法的键盘选单只留下正在用的导入布局

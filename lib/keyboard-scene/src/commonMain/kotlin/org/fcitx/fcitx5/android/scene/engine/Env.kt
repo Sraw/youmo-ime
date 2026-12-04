@@ -130,8 +130,6 @@ data class Input(
     val composing: Boolean = false,
     val lookingUp: Boolean = false,
     val pad: String? = null,
-    /** The field's own pad (`phone`, `datetime`) on whichever keyboard is shown; [field] stays `number` there for `when=` and themes. */
-    val fieldPad: String? = null,
     /** The keyboard 展开候选 opens over has ⌫ in its top row ([org.fcitx.fcitx5.android.scene.Scene.backspaceOnTop]). */
     val underBackspaceOnTop: Boolean = false,
 )

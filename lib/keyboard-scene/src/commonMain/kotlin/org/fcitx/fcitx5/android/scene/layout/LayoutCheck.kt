@@ -714,16 +714,11 @@ object LayoutCheck {
     // the lowest compact landscape keyboard gives the built-in columns about 25 dp an item
     private const val SCROLL_ITEM_DP = 20.0
 
-    // a phone's `+ * #`, a date's `- / :`, the full pad's `-` and `.`, as every number field has it; [column]: what the
-    // scroll columns show there by default, which the user may change
+    // the full pad's `-` and `.`, as every number field has it; [column]: what the scroll columns show there by default,
+    // which the user may change
     private fun padLacks(pad: String, keys: List<ExpandedKey>, column: List<String>): Finding? {
         val types = keys.mapNotNull { typed(it.attrs.actions["send"]) }.toSet() + column
-        val told = when (pad) {
-            "phone" -> listOf("+", "*", "#")
-            "datetime" -> listOf("-", "/", ":")
-            "full" -> listOf("-", ".")
-            else -> emptyList()
-        }.filter { it !in types }
+        val told = (if (pad == "full") listOf("-", ".") else emptyList()).filter { it !in types }
         return told.takeIf { it.isNotEmpty() }?.let { Finding(0, "pad-lacks", listOf(pad, it.joinToString(" "))) }
     }
 
