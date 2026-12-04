@@ -181,6 +181,9 @@ abstract class BaseKeyboard(
     /** Whether the keys take handwriting now. */
     val writes: Boolean get() = keyWriting?.now == true
 
+    /** Told as [writes] changes. */
+    var writesChanged: (() -> Unit)? = null
+
     private var letterArea: LetterArea? = null
 
     open val strokesDrawn: Boolean get() = false
@@ -216,7 +219,7 @@ abstract class BaseKeyboard(
             deliver = { reading, piece -> inkSink?.invoke(reading, piece) },
         ).also { keyInk = it }
         val area = LetterArea(letters, writesAlso).also { letterArea = it }
-        keyWriting = KeyWriting(this, ink, area, prefs.internal.handwritingOpen, { canvas }, { keysIm }, { inPasswordField }, { tempMode })
+        keyWriting = KeyWriting(this, ink, area, prefs.internal.handwritingOpen, { canvas }, { keysIm }, { inPasswordField }, { tempMode }) { writesChanged?.invoke() }
         return GlideInput(
             this, theme,
             enabled = { keyDrawing.getValue() == KeyDrawing.Glide && !inPasswordField && address == AddressKeys.NONE && enabled() },

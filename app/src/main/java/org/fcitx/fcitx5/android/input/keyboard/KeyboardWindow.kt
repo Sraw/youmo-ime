@@ -128,6 +128,10 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     fun backspaceOnTop(): Boolean = keyboards[currentKeyboardName]?.backspaceOnTop == true
 
     fun writes(): Boolean = keyboards[currentKeyboardName]?.writes == true
+
+    /** Told as [writes] may have changed: the keyboard shown took handwriting or stopped, or another is shown. */
+    var writesChanged: (() -> Unit)? = null
+
     private var lastSymbolType: String by AppPrefs.getInstance().internal.lastSymbolLayout
 
     private val service by manager.inputMethodService()
@@ -246,12 +250,14 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             keyboardView.removeView(it)
             it.keyActionListener = null
             it.popupActionListener = null
+            it.writesChanged = null
         }
     }
 
     private fun attachLayout(target: String) {
         currentKeyboardName = target
         currentKeyboard?.let {
+            it.writesChanged = { writesChanged?.invoke() }
             it.keyActionListener = keyActionListener
             it.popupActionListener = popupActionListener
             it.say = { message, undo -> service.say(message, undo) }
@@ -274,6 +280,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
                 it.onPunctuationUpdate(punctuation.mapping)
             }
         }
+        writesChanged?.invoke()
     }
 
     private var stripOwned = false
