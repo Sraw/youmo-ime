@@ -437,12 +437,12 @@ class VoiceListener(
             )
             var acceptMax = 0L
             for (window in audio) {
-                if (closed) return null
+                if (closed) return closedWith(segment)
                 val t = if (timed) SystemClock.uptimeMillis() else 0L
                 segment.accept(window.samples)
                 if (timed) acceptMax = maxOf(acceptMax, SystemClock.uptimeMillis() - t)
             }
-            if (closed) return null
+            if (closed) return closedWith(segment)
             talk.stop()
             val drained = SystemClock.uptimeMillis()
             segment.finish(FloatArray(VoiceEngine.TAIL_PADDING))
@@ -455,6 +455,13 @@ class VoiceListener(
         } finally {
             stream.release()
         }
+    }
+
+    // a tap ends its talk closed: the talk line still says how it was cut
+    private fun closedWith(segment: VoiceSegments<*>): Recognized? {
+        segmentsKept = segment.kept
+        segmentsDropped = segment.dropped
+        return null
     }
 
     /**
