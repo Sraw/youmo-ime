@@ -1556,7 +1556,6 @@
     <string name="letter_case_upper">总是大写</string>
     <string name="slot_first">长按首选</string>
     <string name="slot_empty">空</string>
-    <string name="slot_stroke_drawn">在键上划选了笔画筛选时，打着拼音滑这个键按画出的形状算，不发这一笔</string>
     <string name="swipe_slots_hint">点一个键，改它长按弹出的字符，和上滑、下滑做什么。</string>
     <string name="swipe_slots_hint_page">点一个键，改它上滑、下滑做什么，和长按弹出的字符。</string>
     <string name="swipe_slots_hint_function">点一个键，改它上滑、下滑做什么。</string>

@@ -1592,7 +1592,6 @@
     <string name="letter_case_upper">Always uppercase</string>
     <string name="slot_first">First of long press</string>
     <string name="slot_empty">Nothing</string>
-    <string name="slot_stroke_drawn">"While Drawing on keys is Stroke filter, a short swipe while pinyin is typed is read as the stroke drawn, not this one"</string>
     <string name="swipe_slots_hint">Tap a key to change its long press characters and what swiping it up and down does.</string>
     <string name="swipe_slots_hint_page">Tap a key to change what swiping it up and down does, and its long press characters.</string>
     <string name="swipe_slots_hint_function">Tap a key to change what swiping it up and down does.</string>

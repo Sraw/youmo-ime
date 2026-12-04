@@ -136,6 +136,10 @@ internal class KeySwipes(
     // both off no swipe on any key
     private val ways: KeySwipe.Ways get() = swipeWays()
 
+    /** [KeySwipe.ownWays] of [def]'s key: the ways a stroke drawn on it gives way to. */
+    fun ownWays(def: KeyDef?): KeySwipe.Ways =
+        def?.shortcut?.let { KeySwipe.ownWays(SwipeSlotsCache.current, KeyId.of(it).name, ways) } ?: KeySwipe.Ways.None
+
     fun preview(key: KeyHandle, def: KeyDef, totalY: Int, popup: KeyDef.Popup.AltPreview, content: String = popup.content): PopupAction.PreviewUpdateAction =
         when (val preview = if (selecting == key.ref) SWIPE_SELECT else KeySwipe.preview(reach(key.ref, def).key, ways, totalY, keyboard.inPasswordField, KeyClock::calendar)) {
             KeySwipe.Preview.Symbol -> reach(key.ref, def).first.let {

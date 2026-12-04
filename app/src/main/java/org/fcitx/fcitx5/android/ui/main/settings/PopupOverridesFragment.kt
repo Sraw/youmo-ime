@@ -63,7 +63,6 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
-import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
@@ -740,14 +739,8 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         }
     }
 
-    private fun section(ctx: Context, slotKey: String, up: Boolean): SwipeSlotSection {
-        val strokesDrawn = prefs.keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter && startsStroke(slotKey)
-        return SwipeSlotSection(ctx, !wayOn(up), slots.resolve(slotKey, up), strokesDrawn)
-    }
-
-    // where a stroke can start (GlideInput.down): not 注音, numbers or function keys
-    private fun startsStroke(slotKey: String): Boolean =
-        listOf(KeyShortcutPages.Full, KeyShortcutPages.Nine, KeyShortcutPages.Grouped14, KeyShortcutPages.Grouped18).any { slotKey in it.names }
+    private fun section(ctx: Context, slotKey: String, up: Boolean): SwipeSlotSection =
+        SwipeSlotSection(ctx, !wayOn(up), slots.resolve(slotKey, up))
 
 
     private fun longPressViews(

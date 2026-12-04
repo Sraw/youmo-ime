@@ -238,6 +238,7 @@ abstract class BaseKeyboard(
             tapKey = { x, y -> sceneKeys.touch?.find(x, y)?.takeIf { it.enabled }?.let { it.key.tap(it.cell, x, y) } },
             // the keys drawn: not a scene remade for a change not drawn yet
             strokeKeys = { canvas?.shownKeys.orEmpty().filter { it.role != SHIFT_ROLE && writesAlso(it) }.map { scenePlace(it.id, it.copy == 1) } },
+            ownWays = { x, y -> swipes.ownWays(sceneKeys.touch?.find(x, y)?.key?.def) },
             ink = ink,
             writes = { keyWriting?.now == true },
             writingArea = { x, y -> letterArea?.at(canvas, x, y) == true },
@@ -286,9 +287,7 @@ abstract class BaseKeyboard(
         override fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float) = this@BaseKeyboard.onPopupChangeFocus(key, x, y)
         override fun onPopupTrigger(key: KeyRef, cancelled: Boolean) = this@BaseKeyboard.onPopupTrigger(key, cancelled)
         override fun lines(steps: Int) = this@BaseKeyboard.lines(steps)
-        override fun marksChanged() {
-            canvas?.invalidateScene()
-        }
+        override fun marksChanged() = canvas?.invalidateScene() ?: Unit
     })
 
     protected val showLangSwitchKey = prefs.keyboard.showLangSwitchKey
