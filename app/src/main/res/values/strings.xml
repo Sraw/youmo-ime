@@ -408,6 +408,8 @@
     <string name="toolbar_divider">Below: always on the bar\'s right</string>
     <string name="toolbar_reset">Reset to default</string>
     <string name="toolbar_trad_simp">Simplified / Traditional</string>
+    <string name="toolbar_punctuation">Chinese / English punctuation</string>
+    <string name="toolbar_number_row">Number row</string>
     <string name="toolbar_word_hint_summary">English: word suggestions, or each letter typed as it is</string>
     <string name="word_hint_on">Word suggestions: on</string>
     <string name="word_hint_off">Word suggestions: off</string>
