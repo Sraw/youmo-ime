@@ -28,7 +28,6 @@ import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InlineSuggestionsRequest
 import android.view.inputmethod.InlineSuggestionsResponse
 import android.view.inputmethod.InputConnection
-import android.view.inputmethod.InputMethodSubtype
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.annotation.Keep
@@ -118,7 +117,6 @@ import org.fcitx.fcitx5.android.input.voice.VoiceCommit
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.scene.engine.section
-import org.fcitx.fcitx5.android.utils.InputMethodUtil
 import org.fcitx.fcitx5.android.utils.alpha
 import org.fcitx.fcitx5.android.utils.forceShowSelf
 import org.fcitx.fcitx5.android.utils.inputMethodManager
@@ -624,8 +622,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         prefs.candidates.registerOnChangeListener(recreateCandidatesViewListener)
         ThemeManager.addOnChangedListener(onThemeChangeListener)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            fcitx.runIfReady {
-                SubtypeManager.syncWith(enabledIme(), this@FcitxInputMethodService)
+            lifecycleScope.launch(Dispatchers.Default) {
+                if (SubtypeManager.clearAdded(inputMethodManager)) Timber.i("an older version's subtypes cleared")
             }
         }
         super.onCreate()
@@ -698,12 +696,6 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 if (fieldPolicy.inputMethodChanged(im)) {
                     clearedText.edited()
                     tellContext(started = true)
-                }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    val subtype = SubtypeManager.subtypeOf(im)
-                    val had = inputMethodManager.currentInputMethodSubtype?.let(SubtypeManager::inputMethodOf)
-                    // [^1]: notify system that input method subtype has changed
-                    if (subtype != null && subtypeEchoes.shouldTell(im, had)) tellSubtype(im, subtype)
                 }
                 if (inputDeviceMgr.evaluateOnInputMethodActivate()) {
                     showStatusIcon(StatusIconMapping.fromEntry(event.entry))
@@ -1311,8 +1303,6 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         inputDeviceMgr.evaluateOnUpdateEditorToolType(toolType, this)
     }
 
-    private var firstBindInput = true
-
     override fun onBindInput() {
         val uid = currentInputBinding.uid
         val pkgName = pkgNameCache.forUid(uid)
@@ -1320,55 +1310,6 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         postFcitxJob {
             // ensure InputContext has been created before focusing it
             activate(uid, pkgName)
-        }
-        if (firstBindInput) {
-            firstBindInput = false
-            // only use input method from subtype for the first `onBindInput`, because
-            // 1. fcitx has `ShareInputState` option, thus reading input method from subtype
-            //    everytime would ruin `ShareInputState=Program`
-            // 2. im from subtype should be read once, when user changes input method from other
-            //    app to a subtype of ours via system input method picker (on 34+)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                val subtype = inputMethodManager.currentInputMethodSubtype ?: return
-                val im = SubtypeManager.inputMethodOf(subtype) ?: return
-                postFcitxJob {
-                    activateIme(im)
-                }
-            }
-        }
-    }
-
-    /**
-     * An input method change made inside fcitx is told to the system (see [^1]) and the echoing
-     * [onCurrentInputMethodSubtypeChanged] ignored: only the system picker changes the input method.
-     */
-    private val subtypeEchoes = SubtypeEchoes()
-
-    /**
-     * The system refuses the switch after it disabled this keyboard (its settings, a test restoring the
-     * device's): logged, not thrown on the main looper, and the awaited echo forgotten.
-     */
-    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    private fun tellSubtype(im: String, subtype: InputMethodSubtype) {
-        try {
-            switchInputMethod(InputMethodUtil.componentName, subtype)
-        } catch (expected: RuntimeException) {
-            // a plain RuntimeException; named `expected` as detekt's TooGenericExceptionCaught allows
-            Timber.w(expected, "IMChangeEvent: the system refused the switch to im=$im")
-            subtypeEchoes.refused(im)
-        }
-    }
-
-    override fun onCurrentInputMethodSubtypeChanged(newSubtype: InputMethodSubtype) {
-        super.onCurrentInputMethodSubtypeChanged(newSubtype)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val im = SubtypeManager.inputMethodOf(newSubtype) ?: return
-            val echo = subtypeEchoes.isEcho(im)
-            Timber.d("onCurrentInputMethodSubtypeChanged: im=$im, echo=$echo")
-            if (echo) return
-            postFcitxJob {
-                activateIme(im)
-            }
         }
     }
 
@@ -1464,9 +1405,6 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (localeResources?.pickedChanged() == true) {
             rebuilding(ViewRebuild.LANGUAGE)
             replaceInputViews(ThemeManager.activeTheme)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                postFcitxJob { SubtypeManager.syncWith(enabledIme(), this@FcitxInputMethodService) }
-            }
         }
         postFcitxJob { focus(true) }
         inputViewStarted = false

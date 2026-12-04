@@ -224,6 +224,20 @@ class NineKeysTapUatTest {
     }
 
     @Test
+    @Uat("EN-36")
+    fun aSearchOrCompletingFieldSpellsEnglishWords() {
+        // SearchView's AUTO_COMPLETE + NO_SUGGESTIONS, AutoCompleteTextView's AUTO_COMPLETE: ordinary fields
+        for (type in listOf(0x90001, 0x30001)) {
+            h?.close()
+            val k = harness(type)
+            k.english()
+            k.presses("4663", FAST)
+            assertEquals(type.toString(16), "4663".map { (UNICODE + Keyboard.nineKey(it, upper = false)).toString() }, k.sentKeys())
+            assertEquals("", k.text)
+        }
+    }
+
+    @Test
     @Uat("T9-49")
     fun shiftEndsARunTheNextPressANewCapital() {
         val h = harness(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)

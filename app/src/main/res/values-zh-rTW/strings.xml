@@ -1795,6 +1795,7 @@
     <string name="guide_enabled">已啟用</string>
     <string name="guide_selected">已選好</string>
     <string name="guide_enable_first">先啟用%1$s</string>
+    <string name="guide_ime_settings">打開系統的輸入法設定</string>
     <string name="guide_enable_go">去啟用</string>
     <string name="guide_select_title">選為預設輸入法</string>
     <string name="guide_pack_title">匯入文字包</string>

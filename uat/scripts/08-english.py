@@ -181,3 +181,28 @@ def en35(d):
     t = d.field_text()
     check(t == "me@qq.com hi. ", f"框里「{t}」")
     return f"框里「{t}」"
+
+
+@case("EN-36", base="B0-英文", mutates="learn")
+def en36(d):
+    from uat import TESTBED
+    d.sh(f"am force-stop {TESTBED}")
+    d.testbed("search")
+    seen = []
+    for name in ("autocomplete", "search_framework", "search_appcompat"):
+        n = d.wait(lambda s: next((x for x in s.app() if x.rid == name and x.pkg == TESTBED), None), 15,
+                   what=f"测试台的 {name} 框")
+        d.tap(n.c, 1.5)
+        d.page = None
+        d.host = None
+        d._keys = None
+        d.switch_im("英文")
+        d.type("teh")
+        c = d.cands()
+        d.space()
+        time.sleep(0.5)
+        t = d.testbed_state()[name]["text"]
+        seen.append(f"{name}: 候选 {c[:3]}，框里「{t}」")
+        check("the" in c[:3], f"{name} 候选 {c[:4]}")
+        check(t == "the ", f"{name} 框里「{t}」")
+    return "；".join(seen)
