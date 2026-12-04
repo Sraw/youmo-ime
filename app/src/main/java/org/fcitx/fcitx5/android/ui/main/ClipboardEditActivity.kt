@@ -79,13 +79,7 @@ class ClipboardEditActivity : Activity() {
 
     private fun processIntent(intent: Intent) {
         scope.launch {
-            intent.run {
-                if (getBooleanExtra(LAST_ENTRY, false)) {
-                    ClipboardManager.lastEntry
-                } else {
-                    ClipboardManager.get(getIntExtra(ENTRY_ID, -1))
-                }
-            }?.let { setEntry(it) }
+            ClipboardManager.get(intent.getIntExtra(ENTRY_ID, -1))?.let { setEntry(it) }
         }
     }
 
@@ -101,7 +95,6 @@ class ClipboardEditActivity : Activity() {
 
     companion object {
         const val ENTRY_ID = "id"
-        const val LAST_ENTRY = "last_entry"
     }
 }
 
