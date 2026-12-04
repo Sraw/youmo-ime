@@ -38,7 +38,7 @@ import splitties.views.dsl.core.wrapContent
 import java.util.Calendar
 
 /** The text field sits under the last choice so the others never move. [off]: the way is switched off, its choice kept. */
-class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlot, private val strokesDrawn: Boolean = false) {
+class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlot) {
 
     private var command = (initial as? SwipeSlot.Command)?.command ?: KeyCommand.SelectAll
 
@@ -117,11 +117,6 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
         visibility = View.GONE
     }
 
-    private val strokeView = small().apply {
-        setText(R.string.slot_stroke_drawn)
-        visibility = View.GONE
-    }
-
     val view: LinearLayout = ctx.verticalLayout {
         if (off) add(small().apply { setText(R.string.slot_card_off_note) }, lParams(matchParent) { bottomMargin = ctx.dp(4) })
         add(first, lParams(matchParent))
@@ -142,8 +137,7 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
         add(textLabel.row, lParams(matchParent) { marginStart = ctx.dp(32) })
         add(variables, lParams(matchParent) { marginStart = ctx.dp(32) })
         add(help.view, lParams(matchParent) { marginStart = ctx.dp(32) })
-        // notes that come and go at the foot: only the card's foot moves
-        add(strokeView, lParams(matchParent) { topMargin = ctx.dp(4) })
+        // a note that comes and goes at the foot: only the card's foot moves
         add(noteView, lParams(matchParent) { topMargin = ctx.dp(4) })
     }
 
@@ -178,7 +172,6 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
         if (!labelled) commandLabel.field.letGoOfFocusedField()
         listOf(commandLabel.field, commandLabel.caption).forEach { it.isEnabled = labelled }
         help.view.isVisible = textButton.isChecked && help.on
-        strokeView.visibility = if (strokesDrawn && commandButton.isChecked && command.stroke != null) View.VISIBLE else View.GONE
         onChange?.invoke()
     }
 

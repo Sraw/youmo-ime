@@ -58,7 +58,7 @@ test("the engine says what the page offers: the app's version, families, bases, 
   assert.equal(FORMAT.version, '0.7.0');
   assert.deepEqual([...FORMAT.families], ['letters', 'grouped', 'nine', 'number', 'symbols']);
   assert.deepEqual([...FORMAT.bases], ['qwerty', 'k14', 'k18', 'nine', 'number', 'symbols']);
-  assert.deepEqual([...FORMAT.pads], ['full', 'phone', 'datetime']);
+  assert.deepEqual([...FORMAT.pads], ['full']);
   assert.deepEqual([...FORMAT.prefixes], ['full', 'luan17', 'g14', 'g18', 't9', 'zy9', 'zyfull', 'num', 'stroke', 'fn']);
   assert.deepEqual({ ...FORMAT.limits }, { bytes: 65536, id: 32, name: 24 });
   // the ids the checker's id-built-in refuses: the app's boards and the fragments they include
@@ -81,7 +81,6 @@ test('each finding is said in Chinese with what it names; one the table lacks as
   assert.equal(LM.words({ key: 'gap-look', args: [] }), '空位（gap）的 look=、class= 不起作用');
   // the full pad is every number field's: said as no kind of field, as the app says it
   assert.equal(LM.words({ key: 'pad-lacks', args: ['full', '- .'] }), '数字键盘缺 - .：数字框里打不出来（比如金额的负号、小数点）');
-  assert.equal(LM.words({ key: 'pad-lacks', args: ['phone', '#'] }), '数字键盘「电话」缺 #：这种输入框里打不出来');
   assert.equal(LM.words({ key: 'held', args: ['g18/h', 'k18'] }), 'g18/h 是 18 键的键，这里写的长按、角标、滑动不起作用');
   assert.equal(LM.words({ key: 'held', args: ['fn/x', 'number-row'] }), 'fn/x 是数字行的键，这里写的长按、角标、滑动不起作用');
   assert.equal(LM.words({ key: 'held-letters', args: ['g18/h', 'k18'] }), 'g18/h 是 18 键的键，长按跟它走，不按这里写的字母；要用这些字母，给它起个自己的键名');
@@ -101,8 +100,8 @@ test('what a board lacks is said with what it costs; a pad named only where the 
   assert.equal(lacks('lang-no-space'), '没有地球键：换输入法要把长按空格设成切换输入法；也没有空格，空格长按也用不了');
   assert.equal(lacks('digits', '0'), '没有数字键 0');
   assert.equal(lacks('pad-digits', '0'), '数字输入框里键盘直接是这块，打不出 0');
-  assert.equal(lacks('pad-digits', '5', 'phone'), '数字键盘「电话」打不出 5：这种输入框里键盘直接是这块');
-  assert.equal(lacks('back', '', 'phone datetime'), '没有返回键：回字母键盘要收起键盘再点输入框；数字输入框里一直是这块（数字键盘「电话、日期时间」）');
+  assert.equal(lacks('pad-digits', '5', 'full'), '数字键盘「123」打不出 5：这种输入框里键盘直接是这块');
+  assert.equal(lacks('back', '', 'full'), '没有返回键：回字母键盘要收起键盘再点输入框；数字输入框里一直是这块（数字键盘「123」）');
   assert.equal(lacks('letters', 'q x'), '没有字母 q x（密码框里也用这块键盘）');
   assert.equal(lacks('hyper'), '少了键：hyper');
 });
@@ -325,30 +324,30 @@ test("the environment as the engine's: the form, the input method and its scheme
   for (const [form, key, value] of [['compact', 'compact', true], ['floating', 'floating', 1], ['left', 'oneHanded', 'left'], ['right', 'oneHanded', 'right']]) {
     assert.equal(LM.envJson(E, { ...LM.ENV, form }, 'letters', null)[key], value, form);
   }
-  // a number board: the field a number's, its pad the environment's, whatever field is chosen
-  assert.deepEqual(LM.envJson(E, { ...LM.ENV, field: 'url', pad: 'phone' }, 'number', null).input, { ime: 'pinyin', field: 'number', pad: 'phone' });
-  // every choice the bar offers draws: each input method, form, pad and place of the marks
+  // a number board: the field a number's, its one pad, whatever field is chosen (a draft's older pad too)
+  assert.deepEqual(LM.envJson(E, { ...LM.ENV, field: 'url', pad: 'phone' }, 'number', null).input, { ime: 'pinyin', field: 'number', pad: 'full' });
+  // every choice the bar offers draws: each input method, form, field and place of the marks
   const qwerty = fresh('qwerty');
   const number = fresh('number');
   for (const ime of LM.IMES) assert.ok(LM.check(E, qwerty, { ...LM.ENV, ime: ime.id }, material, fixed, FORMAT.version).scene, ime.id);
   for (const [form] of LM.FORMS) assert.ok(LM.check(E, qwerty, { ...LM.ENV, form }, material, fixed, FORMAT.version).scene, form);
   for (const [at] of LM.AT) assert.ok(LM.check(E, qwerty, { ...LM.ENV, upAt: at, downAt: at }, material, fixed, FORMAT.version).scene, at);
-  for (const pad of FORMAT.pads) assert.ok(LM.check(E, number, { ...LM.ENV, pad }, material, fixed, FORMAT.version).scene, pad);
-  // the phone pad is the phone's keys, not the full pad's
-  const phone = LM.check(E, number, { ...LM.ENV, pad: 'phone' }, material, fixed, FORMAT.version).scene.text();
-  assert.notEqual(phone, LM.check(E, number, { ...LM.ENV, pad: 'full' }, material, fixed, FORMAT.version).scene.text());
+  for (const [field] of LM.FIELDS) assert.ok(LM.check(E, qwerty, { ...LM.ENV, field }, material, fixed, FORMAT.version).scene, field);
+  assert.ok(LM.check(E, number, LM.ENV, material, fixed, FORMAT.version).scene);
   // the marks' places reach the drawing
   const top = LM.check(E, qwerty, { ...LM.ENV, upAt: 'top' }, material, fixed, FORMAT.version).scene.text();
   assert.notEqual(top, LM.check(E, qwerty, LM.ENV, material, fixed, FORMAT.version).scene.text());
 });
 
-test("a draft's environment is taken only as the bar offers it: another device, theme or pad the default's", () => {
+test("a draft's environment is taken only as the bar offers it: another device, theme or field the default's", () => {
   const tablet = M.DEVICES.find((d) => d.id === 'tablet');
-  const kept = { device: 'tablet', w: 1, h: 1, density: 9, turned: true, form: 'split', ime: 'english', shift: 'lock', field: 'url', pad: 'phone', upAt: 'top', downAt: 'none', theme: 'nord', dark: true };
-  assert.deepEqual(LM.restoreEnv(kept, [...E.themes()], [...FORMAT.pads]), { ...kept, w: tablet.w, h: tablet.h, density: tablet.density });
+  const kept = { device: 'tablet', w: 1, h: 1, density: 9, turned: true, form: 'split', ime: 'english', shift: 'lock', field: 'url', upAt: 'top', downAt: 'none', theme: 'nord', dark: true };
+  assert.deepEqual(LM.restoreEnv(kept, [...E.themes()]), { ...kept, w: tablet.w, h: tablet.h, density: tablet.density });
+  // 0.7.0's pad and a phone's field: no choice now
+  assert.deepEqual(LM.restoreEnv({ ...kept, pad: 'phone', field: 'phone' }, [...E.themes()]), { ...kept, w: tablet.w, h: tablet.h, density: tablet.density, field: 'text' });
   const odd = { device: 'gone', turned: 'yes', form: 'x', ime: 'x', shift: 'x', field: 'x', pad: 'x', upAt: 'x', downAt: 'x', theme: 'gone', dark: 1 };
-  assert.deepEqual(LM.restoreEnv(odd, [...E.themes()], [...FORMAT.pads]), LM.ENV);
-  assert.deepEqual(LM.restoreEnv(null, [...E.themes()], [...FORMAT.pads]), LM.ENV);
+  assert.deepEqual(LM.restoreEnv(odd, [...E.themes()]), LM.ENV);
+  assert.deepEqual(LM.restoreEnv(null, [...E.themes()]), LM.ENV);
   for (const [v] of LM.SHIFTS) assert.equal(LM.restoreEnv({ shift: v }, [], []).shift, v);
 });
 
@@ -421,7 +420,7 @@ test("a theme pack's boards are offered made layouts of the user's, as the app's
 // just above its size, so it grows only on purpose
 test('the layout maker built is no bigger than its budget', () => {
   const page = assemble(LAYOUT_SRC, ENGINE);
-  assert.ok(Buffer.byteLength(page) <= 2_713_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
+  assert.ok(Buffer.byteLength(page) <= 2_716_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
   assert.ok(statSync(ENGINE).size < Buffer.byteLength(page));
 });
 
@@ -724,7 +723,9 @@ test('a key the scene shows found where it is written: once, twice (each its whe
     .replace('id="number"', 'id="my-number" based-on="number"');
   const drawn = (pad) => (t) => {
     const r = E.readOwnLayout(t);
-    const s = E.buildScene(r.layout, material, LM.envJson(E, { ...LM.ENV, pad }, 'number', r.layout), fixed);
+    // an old pad named straight to the engine: the page offers the one pad alone
+    const env = LM.envJson(E, LM.ENV, 'number', r.layout);
+    const s = E.buildScene(r.layout, material, { ...env, input: { ...env.input, pad } }, fixed);
     return [...s.scene.json().keys].map((k) => k.id);
   };
   const full = LE.locate(xml, '*', drawn('full'));
@@ -882,11 +883,12 @@ test('滑动列: added where it can go, its options written, saved with min-app 
   assert.ok(LM.SLOT_LABEL.scroll);
 });
 
-// the phone's and the date's fields: a number field naming its pad, as the app sets it
-test('输入框 电话、日期: field=number and its fieldPad', () => {
+// the phone's and the date's fields are number fields, as the app reads them: no field of their own
+test('输入框 数字 stands for a phone\'s and a date\'s', () => {
   for (const pad of ['phone', 'datetime']) {
-    assert.ok(LM.FIELDS.some(([f]) => f === pad), pad);
-    assert.deepEqual(LM.envJson(E, { ...LM.ENV, field: pad }, 'nine', null).input, { ime: 'pinyin', field: 'number', fieldPad: pad });
-    assert.deepEqual(M.envJson(E, { ...M.ENV, field: pad }).input, { field: 'number', ime: 'pinyin', fieldPad: pad });
+    assert.ok(!LM.FIELDS.some(([f]) => f === pad), pad);
+    assert.ok(!M.FIELDS.includes(pad), pad);
   }
+  assert.deepEqual(LM.envJson(E, { ...LM.ENV, field: 'number' }, 'nine', null).input, { ime: 'pinyin', field: 'number' });
+  assert.deepEqual(M.envJson(E, { ...M.ENV, field: 'number' }).input, { field: 'number', ime: 'pinyin' });
 });

@@ -153,6 +153,27 @@ object InputMethodCatalog {
         WUBI_PINYIN to TableMethod("wbpy.data", "WubiPinyin", TableOptions.WUBI_PINYIN, "wbpy"),
     )
 
+    /** 五笔 98's tables, typed by [WUBI]'s and [WUBI_PINYIN]'s sessions where 98 is chosen ([tableOf]): never listed nor a host's input method, so what is learned under them stays apart from 86's. */
+    const val WUBI98 = "engine-wubi98"
+    const val WUBI_PINYIN98 = "engine-wubipinyin98"
+
+    /** The tables listed input methods type with instead, in their settings groups (98's settings are 86's). */
+    val VERSIONS: Map<String, TableMethod> = mapOf(
+        WUBI98 to TableMethod("wbx98.data", "Wubi", TableOptions.WUBI98, "wubi98"),
+        WUBI_PINYIN98 to TableMethod("wbpy98.data", "WubiPinyin", TableOptions.WUBI_PINYIN98, "wubi98-pinyin"),
+    )
+
+    private val NINETY_EIGHT = mapOf(WUBI to WUBI98, WUBI_PINYIN to WUBI_PINYIN98)
+
+    /** The table [im] types with: its 98 one where [wubi98]. */
+    fun tableOf(im: String, wubi98: Boolean): String = if (wubi98) NINETY_EIGHT[im] ?: im else im
+
+    /** A listed table or a [VERSIONS] one by its id. */
+    fun tableMethod(id: String): TableMethod? = TABLES[id] ?: VERSIONS[id]
+
+    /** Whether a text pack of these [paths] (its manifest's) has 98's tables: a v1 pack has not. */
+    fun hasWubi98(paths: Collection<String>): Boolean = VERSIONS.values.all { "$TABLE_DIR/${it.file}" in paths }
+
     /** Upstream Fcitx5's names for the input methods this replaces, as its backups have them (unknown names are dropped). */
     private val UPSTREAM: Map<String, String> =
         mapOf("pinyin" to PINYIN, "shuangpin" to SHUANGPIN) + TABLES.entries.associate { (im, method) -> method.libime to im }

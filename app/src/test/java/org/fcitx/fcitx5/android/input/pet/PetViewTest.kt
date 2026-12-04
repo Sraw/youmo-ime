@@ -9,6 +9,7 @@ import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Rect
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -144,6 +145,43 @@ class PetViewTest {
         assertEquals(Color.WHITE, out.getPixel(50, 50))
         assertEquals(Color.WHITE, out.getPixel(89, 50))
         assertEquals(Color.TRANSPARENT, out.getPixel(90, 50))
+    }
+
+    // an opaque frame of [w] × [h] px as [place]'s pet in a box [size] px square, its drawn rows and columns
+    private fun opaque(w: Int, h: Int, size: Int, place: Pet.Place, cellPx: Int = 0): Pair<PetView, Rect> {
+        val sheet = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLACK) }
+        val file = File(folder.root, "pet-idle.png").apply { writeBytes(ByteArrayOutputStream().also { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()) }
+        val pet = Pet(place, Pet.Align.TOP_END, 40.0, 0.0, 0.0, mapOf(Name.IDLE to PetState(file.path, 1, 1, 4, PetLimits.resting(Name.IDLE))))
+        val v = shown(PetView(activity, pet, size, PetFrames.BUDGET_BYTES, cellPx))
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { v.draw(Canvas(it)) }
+        val rows = (0 until size).filter { y -> (0 until size).any { x -> Color.alpha(out.getPixel(x, y)) > 0 } }
+        val columns = (0 until size).filter { x -> (0 until size).any { y -> Color.alpha(out.getPixel(x, y)) > 0 } }
+        return v to Rect(columns.first(), rows.first(), columns.last() + 1, rows.last() + 1)
+    }
+
+    // the user's report: 28 px frames five times in a 154 px box left the feet 7 px over the keyboard's top
+    @Test
+    fun standingAboveItsLowestDrawnRowIsTheBoxBottom() {
+        assertEquals("standing: on the bottom, across at the middle", Rect(7, 14, 147, 154), opaque(28, 28, 154, Pet.Place.ABOVE).second)
+        assertEquals("at a corner: at the middle as before", Rect(7, 7, 147, 147), opaque(28, 28, 154, Pet.Place.KEYBOARD).second)
+    }
+
+    @Test
+    fun aFrameNotSquareStandsOnTheBoxBottomToo() {
+        assertEquals("a whole number of times", Rect(0, 50, 100, 100), opaque(20, 10, 100, Pet.Place.ABOVE).second)
+        assertEquals(Rect(0, 25, 100, 75), opaque(20, 10, 100, Pet.Place.BAR_END).second)
+        // shrunk by its long side, smoothed
+        assertEquals(154, opaque(200, 100, 154, Pet.Place.ABOVE).second.bottom)
+        assertEquals("taller than wide", 100, opaque(10, 20, 100, Pet.Place.ABOVE).second.bottom)
+    }
+
+    @Test
+    fun theCellsItTakesFollowItsFeet() {
+        // drawn rows 14–153 standing, 7–146 at a corner: in 10 px cells, 1–15 and 0–14
+        val (above, _) = opaque(28, 28, 154, Pet.Place.ABOVE, cellPx = 10)
+        assertEquals(1 to 16, above.hit.minOf { it.top } to above.hit.maxOf { it.bottom })
+        val (corner, _) = opaque(28, 28, 154, Pet.Place.KEYBOARD, cellPx = 10)
+        assertEquals(0 to 15, corner.hit.minOf { it.top } to corner.hit.maxOf { it.bottom })
     }
 
     @Test

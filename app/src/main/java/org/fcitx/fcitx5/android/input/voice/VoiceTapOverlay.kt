@@ -174,6 +174,7 @@ class VoiceTapOverlay(
     private fun press(press: Press) {
         when (tap.press(press)) {
             Act.NONE -> {}
+            Act.TYPE_SHOWN -> session.typeShown(SystemClock.uptimeMillis())
             Act.STOP -> session.finish(SystemClock.uptimeMillis())
             Act.STOP_NOW -> session.stopNow(SystemClock.uptimeMillis())
             Act.CUT -> session.cut()

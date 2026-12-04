@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.content.Intent
-import android.text.InputType
 import android.view.View
 import android.widget.CheckBox
 import android.widget.EditText
@@ -19,7 +18,6 @@ import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.host.HostEvent
-import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
@@ -527,22 +525,6 @@ class ToolbarUatTest {
         assertFalse(has(R.string.hide_candidates_list))
     }
 
-    @Test
-    @Uat("PR-05")
-    fun aPasswordsBarIsTheDigitsRow() {
-        h.start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-        // androidengine switches a password to English
-        h.emit(HostEvent.InputMethodChanged(KeyboardHarness.ENGLISH))
-        fun row() = h.keys(KeyboardHarness.find<org.fcitx.fcitx5.android.input.bar.ui.idle.NumberRow>(h.bar)!!)
-        assertEquals(listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"), row().map { it.label })
-        assertFalse(has(R.string.expand_toolbar))
-        h.api.calls.clear()
-        for (d in listOf("1", "2", "3")) h.tap(row().first { it.label == d })
-        val sent = h.api.calls.filter { it.startsWith("sendKey") && "up=false" in it }
-            .map { Regex("sym=(\\d+)").find(it)?.groupValues?.get(1)?.toInt() }
-        assertEquals(h.api.calls.toString(), listOf(49, 50, 51), sent)
-    }
-
     private fun barButtons(): List<String> {
         val names = ToolbarButton.entries.map { s(ToolbarButtonLooks.of(it).label) }.toSet() +
             listOf(R.string.status_simplified, R.string.status_traditional, R.string.learning_habits_on).map(::s)
@@ -565,8 +547,10 @@ class ToolbarUatTest {
         return KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<RecyclerView>().first().adapter as DynamicListAdapter<ToolbarConfig.Item>
     }
 
+    // the whole list on the screen at once, none scrolled out of reach
     @Test
     @Uat("TB-42", "TB-68")
+    @Config(qualifiers = "+h2000dp")
     fun theToolbarButtonsPageSetsTheBar() {
         prefs.set(toolbarButtons, "")
         SettingsHarness().use { st ->
@@ -629,40 +613,6 @@ class ToolbarUatTest {
             assertEquals("", toolbarButtons.getValue())
             assertEquals(ToolbarConfig.DEFAULT.items, adapter.entries)
         }
-    }
-
-    @Test
-    @Uat("TB-43")
-    fun thePanelsTogglesOnTheBar() {
-        prefs.set(toolbarButtons, "habits,one_handed,trad_simp,|,emoji,hide")
-        prefs.setStyleDefault()
-        prefs.set(AppPrefs.getInstance().internal.useHabits, true)
-        h.start()
-        expand()
-        assertEquals(listOf(R.string.learning_habits_off, R.string.one_handed, R.string.status_area, R.string.a11y_key_emoji, R.string.hide_keyboard).map(::s), barButtons())
-        val chttrans = listOf(StatusEntry(7, "chttrans", "fcitx-chttrans-inactive", "", false))
-        h.api.statusAreaCached = chttrans
-        h.emit(HostEvent.StatusArea(chttrans, KeyboardHarness.PINYIN))
-        h.relayout()
-        assertTrue(barButtons().toString(), s(R.string.status_simplified) in barButtons())
-        assertFalse(lit(R.string.status_simplified))
-        h.api.calls.clear()
-        h.tap(h.described(s(R.string.status_simplified)))
-        h.idle()
-        assertTrue(h.api.calls.toString(), "activateAction(7)" in h.api.calls)
-        val traditional = listOf(StatusEntry(7, "chttrans", "fcitx-chttrans-active", "", true))
-        h.emit(HostEvent.StatusArea(traditional, KeyboardHarness.PINYIN))
-        assertTrue(lit(R.string.status_traditional))
-        assertFalse(lit(R.string.one_handed))
-        h.tap(h.described(s(R.string.one_handed)))
-        assertEquals(KeyboardStyle.ONE_HANDED, TestStyles.stored(landscape = false))
-        assertTrue(lit(R.string.one_handed))
-        TestStyles.clear()
-        h.idle()
-        assertFalse(lit(R.string.one_handed))
-        h.tap(h.described(s(R.string.learning_habits_off)))
-        assertFalse(AppPrefs.getInstance().internal.useHabits.getValue())
-        assertTrue(lit(R.string.learning_habits_on))
     }
 
     @Test

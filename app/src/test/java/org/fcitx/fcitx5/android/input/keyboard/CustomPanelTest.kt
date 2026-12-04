@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.picker.PickerLayout
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
@@ -78,18 +79,15 @@ class CustomPanelTest {
 
     private fun shownOnes(type: Int): List<String> = h.start(type).texts().filter { it == "1" || it == "壹" }
 
+    // every number field has the one pad, so the user's board in each: a phone's and a date's too
     @Test
-    fun aNumberBoardIsDrawnForThePadsItIsForTheAppsForTheRest() {
-        val mine = numbers(" pads=\"full phone\"")!!
+    fun aNumberBoardIsDrawnInEveryNumberField() {
+        val mine = numbers()!!
         assertTrue(mine.drawn)
-        assertEquals(listOf("full", "phone"), mine.pads)
+        assertEquals(listOf("full"), mine.pads)
         assertEquals(listOf("1"), shownOnes(InputType.TYPE_CLASS_NUMBER))
         prefs.numberKeyboardLayout.setValue(mine.id)
-        assertEquals(listOf("壹"), shownOnes(InputType.TYPE_CLASS_NUMBER))
-        assertEquals(listOf("壹"), shownOnes(InputType.TYPE_CLASS_PHONE))
-        // a decimal field has the full pad, so the board for it; a date's is not the board's
-        assertEquals(listOf("壹"), shownOnes(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL))
-        assertEquals(listOf("1"), shownOnes(InputType.TYPE_CLASS_DATETIME))
+        for (type in FIELDS) assertEquals("$type", listOf("壹"), shownOnes(type))
         h.start()
         h.tap(h.key("123"))
         assertTrue(h.texts().toString(), "壹" in h.texts())
@@ -100,42 +98,30 @@ class CustomPanelTest {
         assertEquals(listOf("1"), shownOnes(InputType.TYPE_CLASS_NUMBER))
     }
 
-    // made once for each pad, not again at each field of the other
+    // made once, not again at each field
     @Test
-    fun aNumberBoardForTwoPadsIsMadeOnceForEach() {
-        prefs.numberKeyboardLayout.setValue(numbers(" pads=\"full phone\"")!!.id)
+    fun aNumberBoardIsMadeOnceForEveryField() {
+        prefs.numberKeyboardLayout.setValue(numbers()!!.id)
         fun shown(type: Int): NumberKeyboard {
             h.start(type)
             return KeyboardHarness.find<NumberKeyboard>(h.inputView)!!.also { assertTrue(h.texts().toString(), "壹" in h.texts()) }
         }
         val number = shown(InputType.TYPE_CLASS_NUMBER)
-        val phone = shown(InputType.TYPE_CLASS_PHONE)
-        assertTrue(number !== phone)
-        repeat(2) {
-            assertSame(number, shown(InputType.TYPE_CLASS_NUMBER))
-            assertSame(phone, shown(InputType.TYPE_CLASS_PHONE))
-        }
+        repeat(2) { for (type in FIELDS) assertSame("$type", number, shown(type)) }
     }
 
+    // their fields have the full pad now: 0.6.3's merged pads, and 0.7.1's phone and date ones
     @Test
-    fun aNumberBoardNamingNoPadsIs123sAlone() {
-        val mine = numbers()!!
-        assertEquals(listOf("full"), mine.pads)
-        prefs.numberKeyboardLayout.setValue(mine.id)
-        assertEquals(listOf("壹"), shownOnes(InputType.TYPE_CLASS_NUMBER))
-        assertEquals(listOf("1"), shownOnes(InputType.TYPE_CLASS_PHONE))
-    }
-
-    // their fields have the full pad now
-    @Test
-    fun aBoardImportedForTheMergedPadsIsTheFullOnes() {
-        val mine = numbers(" pads=\"digits decimal\"")!!
+    fun aBoardImportedForTheMergedPadsIsTheFullOnes() = assertRows(
+        listOf(" pads=\"digits decimal\"", " pads=\"phone\"", " pads=\"full phone datetime\""),
+        { it },
+    ) { pads ->
+        val mine = numbers(pads)!!
         assertTrue(mine.drawn)
         assertEquals(listOf("full"), mine.pads)
         prefs.numberKeyboardLayout.setValue(mine.id)
-        assertEquals(listOf("壹"), shownOnes(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD))
-        assertEquals(listOf("壹"), shownOnes(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED))
-        assertEquals(listOf("1"), shownOnes(InputType.TYPE_CLASS_PHONE))
+        for (type in FIELDS) assertEquals("$type", listOf("壹"), shownOnes(type))
+        prefs.numberKeyboardLayout.setValue("")
     }
 
     @Test
@@ -248,6 +234,14 @@ class CustomPanelTest {
     }
 
     private companion object {
+        // a plain number's, a decimal's, a PIN's, a phone's, a date's
+        val FIELDS = listOf(
+            InputType.TYPE_CLASS_NUMBER,
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL,
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD,
+            InputType.TYPE_CLASS_PHONE,
+            InputType.TYPE_CLASS_DATETIME,
+        )
         const val OWN_BACK = """width="22" label="{back}" text-size="16" text-style="bold" send="layout:Text"
          long-press="panel-lock"/>"""
         const val OLD_BACK_AND_LOCK = """width="12" label="{back}" text-size="16" text-style="bold" send="layout:Text"/>

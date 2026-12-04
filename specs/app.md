@@ -8,9 +8,9 @@ an ime-core class with a test.
 
 | Package | Holds |
 |---|---|
-| `core/` | The host's Android side: `KotlinHost` (the `HostApi` over ime-core's `HostCore`, its lifecycle and config files, [host.md](host.md#the-apps-side-kotlinhost)), `HostDispatcher` (the host thread and clock), `HostResources` (`AppHostStrings`, the host's texts from app resources), `HostApi` (suspend calls into the host; its `eventFlow`, the host's own `HostEvent`s out of it), `EngineBridge` (ime-core's `Engines` with their Android side: assets, user dir, saves; the host's `EngineHost`), `SubtypeManager`, `InputMethodNames`, `NativeMatrixKernel` (also the `CpuNative`), `CpuProbe` and `ThisDevice`; the Android-free DTOs of the same package (`KeySym`, `KeyStates`, `CandidateWord`, `InputMethodEntry`, `FormattedText`) are in ime-core, their `KeyEvent` conversions here (`KeySymEvents.kt`, `KeyStateEvents.kt`) |
+| `core/` | The host's Android side: `KotlinHost` (the `HostApi` over ime-core's `HostCore`, its lifecycle and config files, [host.md](host.md#the-apps-side-kotlinhost)), `HostDispatcher` (the host thread and clock), `HostResources` (`AppHostStrings`, the host's texts from app resources), `HostApi` (suspend calls into the host; its `eventFlow`, the host's own `HostEvent`s out of it), `EngineBridge` (ime-core's `Engines` with their Android side: assets, user dir, saves; the host's `EngineHost`), `SubtypeManager` (the system lists the keyboard once, by input_method.xml's one subtype; on Android 14+ the service's start clears the subtype an input method each that 0.7.0 and before added, which the system keeps), `InputMethodNames`, `NativeMatrixKernel` (also the `CpuNative`), `CpuProbe` and `ThisDevice`; the Android-free DTOs of the same package (`KeySym`, `KeyStates`, `CandidateWord`, `InputMethodEntry`, `FormattedText`) are in ime-core, their `KeyEvent` conversions here (`KeySymEvents.kt`, `KeyStateEvents.kt`) |
 | `daemon/` | `HostDaemon`: the one fcitx instance, shared by connections (`HostConnection`) |
-| `input/` | The `InputMethodService` (`FcitxInputMethodService`), `InputView`, and what the keyboard shows: `bar/` (the candidate bar / toolbar, `KawaiiBarComponent`), `candidates/` (horizontal bar, expanded grid, floating window for physical keyboards), `keyboard/` (`TextKeyboard`, `T9Keyboard`, `NumberKeyboard`, `KeyDef`/`SceneKeyDef`, `KeyGesture`, `CommonKeyActionListener`, `canvas/`: the scene drawing), `picker/` (symbols, emoji), `popup/` (key previews, long-press keyboards), `clipboard/` (the panel's two pages, 最近 and 收藏, picked and laid out by ime-core's `ClipboardPages` (the page it opens on: the remembered one unless `ClipboardManager.copies`, a count in memory, grew since it was left; each entry's menu; the empty favourites' hint; whether a paste goes back to the keys, from the list, the search or 切词 (`ClipboardWindow.returnsAfterPaste`): not while the bar's lock is on, a flag in memory `InputView.finishInput` clears, so hidden keys or another field find it open); the search (`ClipboardSearchUi` over the lists, as the emoji's: `EmojiSearchUi.Keyboard`'s letters into `EmojiSearchQuery`) matches with ime-core's `ClipboardSearch`, Latin letters as written and a Han character by any reading in full or its start (`HostApi.charSyllables`, the engine's shared map), over both pages read whole (`ClipboardManager.entries`; the page it opened on first, 最近 only with the history on, dotted ones left out) on `Dispatchers.Default`; a favourite is a copy, a row with `pinned=1` (`ClipboardEntry.favorite`), ordered by its `timestamp`, untouched by the limit, the trash and a paste; a copy looks for its text among the recent alone; unfavouriting one with no recent copy moves it to 最近 first, untrimmed till the next copy (最近 may show one over its limit meanwhile: a trim would take what the undo gives back) (with the history off or a limit of 0, which keep none, it is marked deleted instead, the undo's to give back); 「切词」, `ClipboardChunksWindow`, shows ime-core's `ClipboardChunks` pieces, picked by tap or by a sideways sweep (ime-core's `SwipePick`), Chinese split by `HostApi.wordBoundaries`; the history at scale measured by `ClipboardScale`, JVM and device: on redroid at 10 000 entries opening ~30 ms, clearing ~0.2 s, a backup ~0.2 s; at 100 000 opening ~0.1 s, a page half way down ~0.35 s, clearing ~1.5 s, a backup ~2 s), `editing/` (text editing panel, `InputConnectionEditor`), `status/` (the "more" panel), `preedit/`, `broadcast/`, `wm/` (`InputWindowManager`), `handwriting/`, `floating/` (the floating keyboard), `dialog/`, `editorinfo/` (the `EditorInfo` inspector), `learning/` (a candidate's long-press menu worded by the app from the engine's `LearningResult.Menu`, `CandidateLearningMenu`; its head, `BaseInputView.showCandidateActionMenu`, the engine's `CandidateCard` stepped through by ime-core's `CardNav`: the reading line `CompactLineView`, `WordCardView`, `CharCardView` (`candidates/`), each a view tapped on its own in the list's first row, one column in the floating candidates window; the undo chip, `UndoChip`, the keyboard's one notice: see [Notices](#notices)) |
+| `input/` | The `InputMethodService` (`FcitxInputMethodService`), `InputView`, and what the keyboard shows: `bar/` (the candidate bar / toolbar, `KawaiiBarComponent`), `candidates/` (horizontal bar, expanded grid, floating window for physical keyboards), `keyboard/` (`TextKeyboard`, `T9Keyboard`, `NumberKeyboard`, `KeyDef`/`SceneKeyDef`, `KeyGesture`, `CommonKeyActionListener`, `canvas/`: the scene drawing), `picker/` (symbols, emoji), `popup/` (key previews, long-press keyboards), `clipboard/` (the panel's two pages, 最近 and 收藏, picked and laid out by ime-core's `ClipboardPages` (the page it opens on: the remembered one unless `ClipboardManager.copies`, a count in memory, grew since it was left; each entry's menu; the empty favourites' hint; whether a paste goes back to the keys, from the list, the search or 切词 (`ClipboardWindow.returnsAfterPaste`): not while the bar's lock is on, a flag in memory `InputView.finishInput` clears, so hidden keys or another field find it open); a paste moves a recent entry first (`ClipboardManager.used`) unless 点过的条目移到最前 (`clipboardMoveUsedFirst`) is off: the panel's when it closes (moved under the finger, another would be tapped), the bar's suggestion's and 切词's at once; the search (`ClipboardSearchUi` over the lists, as the emoji's: `EmojiSearchUi.Keyboard`'s letters into `EmojiSearchQuery`) matches with ime-core's `ClipboardSearch`, Latin letters as written and a Han character by any reading in full or its start (`HostApi.charSyllables`, the engine's shared map), over both pages read whole (`ClipboardManager.entries`; the page it opened on first, 最近 only with the history on, dotted ones left out) on `Dispatchers.Default`; a favourite is a copy, a row with `pinned=1` (`ClipboardEntry.favorite`), ordered by its `timestamp`, untouched by the limit, the trash and a paste; a copy looks for its text among the recent alone; unfavouriting one with no recent copy moves it to 最近 first, untrimmed till the next copy (最近 may show one over its limit meanwhile: a trim would take what the undo gives back) (with the history off or a limit of 0, which keep none, it is marked deleted instead, the undo's to give back); 「切词」, `ClipboardChunksWindow`, from an entry's menu (back to its page) or the bar's suggestion held (`ClipboardSuggestionUi.offerSplit`; back to the keys; not offered on a dotted one), shows ime-core's `ClipboardChunks` pieces, picked by tap or by a sideways sweep (ime-core's `SwipePick`), Chinese split by `HostApi.wordBoundaries`; the history at scale measured by `ClipboardScale`, JVM and device: on redroid at 10 000 entries opening ~30 ms, clearing ~0.2 s, a backup ~0.2 s; at 100 000 opening ~0.1 s, a page half way down ~0.35 s, clearing ~1.5 s, a backup ~2 s), `editing/` (text editing panel, `InputConnectionEditor`), `status/` (the "more" panel), `preedit/`, `broadcast/`, `wm/` (`InputWindowManager`), `handwriting/`, `floating/` (the floating keyboard), `dialog/`, `editorinfo/` (the `EditorInfo` inspector), `learning/` (a candidate's long-press menu worded by the app from the engine's `LearningResult.Menu`, `CandidateLearningMenu`; its head, `BaseInputView.showCandidateActionMenu`, the engine's `CandidateCard` stepped through by ime-core's `CardNav`: the reading line `CompactLineView`, `WordCardView`, `CharCardView` (`candidates/`), each a view tapped on its own in the list's first row, one column in the floating candidates window; the undo chip, `UndoChip`, the keyboard's one notice: see [Notices](#notices)) |
 | `data/` | File-backed managers: `pack/` (the resource packs: `PackStore` the installed shelf and its state, `PackImports` an import from the picker in the app's scope with its progress and results, `AppData` every data file's door, a pack's file or the APK's asset; data-and-build.md#resource-packs), `prefs/` (`AppPrefs`, the managed preference framework), `theme/`, `clipboard/` (Room), `pinyin/` (imported dictionaries, custom phrases; sources are `<name>.txt.gz[.disable]`, named through `SourceNames`; `MergedDictionary` compiles the dictionaries turned on into `merged.ymd` on one `dictionary-compile` thread, keyed by a stamp of the sources, the base data and a compiler revision; the engine maps the file, uses a stale one until the new one is made, and is reloaded through `made`. An older build's plain `.txt` is work by itself (`SourceNames.unconverted`: `current()`, `pending()`, `mergedWords` count it): the next compile gzips it first (`Step.CONVERT`, the progress's first share, 正在转换 on the 词库 page, the idle bar's 正在升级词库格式) through `<name>.txt.gz.convert.tmp`, and is an upgrade (UPGRADE) only by what it finds: a text converted or not, a v1 `merged.ymd` dropped, or `.merged.upgrading` (written before the first conversion or the drop, deleted when a non-import compile ends, so a kill in between is still an upgrade at the next start); never by files' times. A text that cannot be read, or a `.gz` that is not gzip or is cut short, is skipped and listed in `.merged.unreadable` (the page: 读不了 / 文件损坏，可能不全, delete and import again; a damaged `.gz` keeps what was read before the damage); a text whose gzip cannot be written (the disk full) stays as it is, listed in `.merged.unwritten` (the page: 没转换成, free space and reopen). A text converted whose delete is refused is listed in `.merged.left`: not converted again while its `.gz` of the same state is there (its words are in it); each compile tries its delete again (no reconversion, no UPGRADE) and drops the entry once it is gone, or once that `.gz` is (deleted outside the page, or a restore left only the other state), the text then converted like any other. The entry is the text's name on, length and mtime (`leftKey`), so a turn keeps it. Listed files are skipped at each start and reload till they change; only a `.merged.left` text leaves `pending()` false, an unreadable or unwritten one keeps it true (its words are owed). Opening the 词库 page (`retry`) clears `.merged.unwritten` and `.merged.unreadable` (but a damaged `.gz`'s entry), never `.merged.left`. Imported words are missing until it ends. `turn`/`delete` resolve a dictionary by name under the sources lock, never the `File` the page listed, and act on all its files together: `turn` renames a text and its `.gz` both (the text turned back if the `.gz`'s rename is refused), `delete` deletes the text first and keeps the `.gz` if that is refused, so the two never split), `punctuation/`, `quickphrase/` (`QuickPhraseManager`: the user's quick input, `mine.mb` (entries with notes, and folders) and `mine.used` read, changed and written whole under one lock, the settings page and the keyboard both writing; files of before read converted and written as version 2 at the next change, host.md `QuickPhraseFiles`; backups take `data/quickphrase.d` as a followed directory, an old backup restored read the same way), `layout/` (`CustomLayouts`: the user's own layouts, `files/layouts/<id>.xml`, written through `<uuid>.saving` and a rename under the lock the list clears a kill's `.saving` under (one over a minute old: a save of another process is younger), listed parsed once a file (path, mtime, size; its text not kept, a throw reading one makes it 读不出), names shown without `LayoutCheck.hidden` characters, the `.converted` record of theme packs' layouts turned into custom ones; the rules, ime-core `input/layout/`: `CustomLayoutFiles` names and limits, `LayoutImport` an import's verdict, `LayoutThumbnail` a card's keys; 061-custom-layout §4), `UserDataManager` (backup/restore; `layouts/` goes in a backup, a restore lays the backup's over the phone's by id, each held to `CustomLayoutFiles.restorable` (the non-strict check, a family of the list, no app id or key-name prefix) and the phone kept within 100, its own first; `.converted` merged; best effort: a failure is logged, the restore goes on) |
 | `ui/` | Settings: `main/` (`MainActivity`, `MainFragment` = the home page, `settings/` pages and `SettingsRoute` (外观 is `theme/ThemeFragment`: the preview over three tabs, 主题, 大小与样式 and 布局, `layout/LayoutListFragment`, whose card tapped shows in the preview till the tab is left), `settings/search/`), `setup/` (the first-run wizard), `common/` |
 | `utils/` | Small helpers (`AppUtil`, `Const`, extensions) |
@@ -24,7 +24,11 @@ an ime-core class with a test.
 in the keyboard area: `KeyboardWindow` (the layouts), `PickerWindow` (symbols / emoji),
 `ClipboardWindow`, `TextEditingWindow`, `StatusAreaWindow`, and `EditorInfoWindow` (debug, `internal.editorInfoInspector`). Voice has no window: its two ways in (the space held, the bar's microphone tapped) put an overlay over the keys as the keyboard view's own child (`InputView.overKeys`: `VoiceHoldOverlay` over all of it, `VoiceTapOverlay` from under the bar to the keys' bottom), so it moves and scales with a floating keyboard; the window under it left as it was.
 The bar above is `KawaiiBarComponent`: idle (toolbar, number row, the result of a sum just written, clipboard suggestion, inline
-autofill (shown, it takes the right's pinned buttons' room but the end one's, `IdleUi.sizeCells`, so ⌄ stays put), decided by `IdleUiPolicy`; the sum is read off the field when what the service commits
+autofill (shown, it takes the right's pinned buttons' room but the end one's, `IdleUi.sizeCells`, so ⌄ stays put), decided by `IdleUiPolicy`
+(a password field's bar is its toolbar, open unless the menu key folded it in that field, `Inputs.isToolbarShut`; the number row is
+shown only when asked for, by the toolbar's first button there, `ToolbarButton.NumberRow` (`Situation.numberRow`, `IdleUiPolicy.offersNumberRow`:
+a password field on a keyboard without digits; never stored nor on the buttons page; first so the narrowest bar has its slot, else ⋯'s panel), or ⌄ swiped
+sideways, and goes as the row is swiped right, `NumberRow.checkGesture`; till 0.7.0 the row stood over the toolbar there by default); the sum is read off the field when what the service commits
 ends with `=`, worked out by `Calculation` in ime-core, and dropped as the cursor leaves the `=`) or candidates (`KawaiiBarStateMachine`,
 `ExpandButtonStateMachine` in ime-core; with 联想's words, `HostEvent.Candidates.predicting` from the engine's list's
 `CandidateList.predicting`, a ×, `CandidateUi.dropPredictionsButton`, left of the ⌄ (and of 手写 while on), so neither moves as it comes: tapped,
@@ -32,7 +36,7 @@ ends with `=`, worked out by `Calculation` in ime-core, and dropped as the curso
 shown is still 联想's: `Action.DropPredictions`, the list alone put away, the session's context, own space and correction's undo
 kept; Escape's reset lost them, and the context told again after it had English offer a correction's typed word; 0.6.1). Its buttons besides the menu key are the user's
 (`internal.toolbarButtons`, one string): `ToolbarConfig` in ime-core parses it (empty is the v0.4
-bar) and, given the situation (not a password, chttrans offered, one-handed
+bar) and, given the situation (not a password, chttrans, fullwidth, punctuation offered (the engine's status area has the action), one-handed
 offered, the input method with keyboards to pick from: `KeyboardPicker` through `PanelActions.chooseKeyboard`, the ⋯ panel's 键盘 too), says which go on the opened toolbar (⋯ fixed at its end)
 and which at the right, every one of those however narrow the bar, 手写 where it is not written (English, a password field)
 kept in its place greyed (`Layout.unavailable`, `ToolButton.available`; its tap says why), so nothing moves as 中/英 switch;
@@ -41,7 +45,7 @@ changes: as many as fit at about a bar button's own width, never fewer than the 
 menu key in the first, the right's in the last, open or shut alike, so they never move; open, the toolbar's in the slots
 between, ⋯ last, none scrolled (`ButtonsBarUi`); the ones with no slot (`Slots.overflow`) are entries first in the ⋯ panel
 (`StatusAreaEntry.Bar`, tapped through `KawaiiBarComponent.press`, the panel's own entries not again; 手写 lit and greyed there
-as on the bar, `KawaiiBarComponent.lit`/`available`); icons shrink in a slot too narrow for them. A landscape bar's slots
+as on the bar, `KawaiiBarComponent.lit`/`available`; a two-picture button's picture by its state from `BarIcons.of(button, on)`, the one rule for the bar's button and its cell); icons shrink in a slot too narrow for them. A landscape bar's slots
 past ⋯ stay empty, the toolbar at the left and the right's at the right (the user's call). With nothing of the toolbar's to
 show (`Layout.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,
 read 「更多」), a tap opening the panel, the toolbar never opened (`evalIdleUiState` passes no expansion).
@@ -49,7 +53,8 @@ A bar arranged before 手写 was on the list (0.6.0's, `ToolbarConfig.handwritin
 `StatusAreaWindow` and the bar's buttons alike. A new panel entry that should be a button too is a
 `ToolbarButton`, its `ToolbarButtonLooks`, its icon in `BarIcons.of` (a name a theme may replace; `Icons.TOOLBAR` if new), its action in `PanelActions`, and a branch in
 `KawaiiBarComponent.tap` (the bar's button and its row in ⋯'s panel press the same).
-单词提示 (`ToolbarButton.WordHint`, not on the bar by default) is English's `EngineSettings.ENGLISH_SUGGEST` flipped from the bar: ime-core's `WordHint` says where it is offered (`Situation.wordHint`: English, not where `Capability.NO_WORD_HINTS` keeps English from suggesting anyway, the mask `KeyRouter` reads) and what a tap writes; the tap commits a half-typed word as typed (`commitAndReset`, the engines' sessions being made anew) and sets the English page through `HostApi.setImOptions`, the settings page's own switch. Its state, icon (`word-hint`/`word-hint-off`) and lit are `EngineState.englishSuggests`, a flow the bar collects (set from the settings page with the keyboard up too); the toolbar buttons page shows its summary under its name (`DynamicListUi`'s `describe`).
+简繁, 全角 and 中英文标点 (`TradSimp`, `FullWidth`, `Punctuation`, unticked by default) activate the engine's status action of their name and are drawn by its state (`lit`, `BarIcons.of(button, on)`, the same pictures as the panel's engine cells); being the panel's own (`PanelActions.OWN`) they are never added to it as overflow.
+单词提示 (`ToolbarButton.WordHint`, not on the bar by default) is English's `EngineSettings.ENGLISH_SUGGEST` flipped from the bar: ime-core's `WordHint` says where it is offered (`Situation.wordHint`: English, not where `Capability.NO_WORD_HINTS` keeps English from suggesting anyway, the mask `KeyRouter` reads; `CapabilityFlags.fromEditorInfo` sets NoSpellCheck for `TYPE_TEXT_FLAG_NO_SUGGESTIONS` only without `TYPE_TEXT_FLAG_AUTO_COMPLETE`: AutoCompleteTextView's `0x30001` and SearchView's `0x90001`, both forced by the widget, are ordinary fields) and what a tap writes; the tap commits a half-typed word as typed (`commitAndReset`, the engines' sessions being made anew) and sets the English page through `HostApi.setImOptions`, the settings page's own switch. Its state, icon (`word-hint`/`word-hint-off`) and lit are `EngineState.englishSuggests`, a flow the bar collects (set from the settings page with the keyboard up too); the toolbar buttons page shows its summary under its name (`DynamicListUi`'s `describe`).
 The toolbar's 手写 (061-handwriting-toolbar) is such a button, pinned by default (`ToolbarConfig.DEFAULT`: 表情, 手写,
 语音, 收起; `withHandwritingPinned` for a bar arranged before, `AppPrefs.pinHandwriting`), offered where
 `HandwritingMode.offered` (not English, not a password). Its state is `Internal.handwritingOpen`, kept across
@@ -213,11 +218,15 @@ floating code strip) it is still. `AnimatedPictureTest`.
 
 A theme's `<pet>` (063, `input/pet/`, docs/theme-pet.md): `PetHost` puts a `PetView` of its own box over a corner of the keys or at the bar's end (the bar given the room by a margin), told each key through `CommonKeyActionListener.pet` (`PetTriggers`); `PetFrames` decodes the sheets once off the main thread within 6 MB (3 MB on `LowMemory`), `PetMachine` (keyboard-scene) picks each frame, and it stands still with `KeyMotionSwitch` off, hidden over other windows, with the keyboard (the window visibility told, pitfalls.md "A hidden keyboard is told GONE by hand") and as input finishes (not between fields), and till the next start: a keys' window remade with the keyboard down (a setting changed) leaves it hidden. No `<pet>`, nothing made.
 
-A pet with `place="above"` (070) stands on the keyboard's top edge over the app. `PetHost` adds its view to `InputView`
+A pet with `place="above"` (070) stands on the keyboard's top edge over the app. `PetHost` is the component (lifecycle,
+the cursor fade, the screen reader's node); `PetPlacer` places it and `PetTouch` turns its touches into what ime-core's
+`PetTouchOwner` and `PetTouchGate` decide. `PetHost` adds its view to `InputView`
 itself (between the keys and the code strip), placed in the same pre-draw pass as the strip (`codeStripPlacer`:
 `abovePet?.placeAbove` before `placeCodeStrip`, redone only when what it reads changed) by ime-core's `PetPlacement`: the
 theme's end and offsets or the user's dragged spot (`PetSpotStore`, in `AppPrefs.internal.petSpots`, one per
-portrait/landscape × docked/floating). Sunk into the bar, only at an end, it stands just inside the end slot's button
+portrait/landscape × docked/floating). Its frames stand on its box's bottom (`PetFrames.fit(stands)`, the drawing and the
+hit cells alike), so the feet are on the keyboard's top edge whatever whole-number scale leaves over; elsewhere a pet's frames
+are at its box's middle. Sunk into the bar, only at an end, it stands just inside the end slot's button
 (`PetPlacement.Dock`, the slot `KawaiiBarComponent.endSlotPx`), wherever its offset or drop put it: ⌄ and the menu key never
 move, the words end before it (`CandidateUi.petRoom`, a spacer before ⌄) and the idle middle gives it whole slots
 (`IdleUi.petRoom`, `ToolbarConfig.Layout.slots(reserved)`). Where the room above is short of `ROOM_TIMES` × its height it is
@@ -226,19 +235,20 @@ end, the bar given the room by a margin). `contentTopInsets` stay the keyboard's
 pet's drawn cells only (`PetHitShape`, 4 dp cells of every frame, found as `PetFrames` decodes, for every place), none while it is faded.
 While it stands above and shows, `PetHost.followsCursor` has the service ask for the insertion marker only
 (`monitorCursorAnchor(insertionOnly)`, no character bounds) and `FcitxInputMethodService.petCursor` fades it to 35% while
-the marker is under it; it stops asking when the pet goes to the bar's end, hides or the board is a panel. Touches go through `PetTouchGate`
-(ime-core): a tap, double tap or swipe runs the `KeyCommand` the user set in `PetActionStore` (`petActions`, the 宠物
+the marker is under it; it stops asking when the pet goes to the bar's end, hides or the board is a panel. Touches go through `PetTouchOwner`
+(ime-core: whose a finger is, where it takes touches, its drawn cells) and its `PetTouchGate` (the gestures): a tap, double tap or swipe runs the `KeyCommand` the user set in `PetActionStore` (`petActions`, the 宠物
 card of 按键字符和快捷键, `PetActionsCard`, greyed only for a theme with no pet) as a keyboard shortcut, not within 300 ms
 of a key or of any finger going down or up that the pet did not take (`InputView.dispatchTouchEvent` tells
-`PetHost.handedOn` after the board had the event: ink, glide and stroke paths, bar touches), nor with another finger down;
+`PetTouchOwner.handedOn` after the board had the event: ink, glide and stroke paths, bar touches), nor with another finger down;
 a second finger landing on it cancels the touch (the finger it went down with is read by pointer id). The tap it plays on
 any gesture it takes; standing above, a long press lifts it to be dragged (12 dp snaps, haptics) and the
 drop is saved. At a corner or the bar's end (a bar-end pet's, or one above sent there) it takes the same gestures on its
 drawn cells, its view's `onTouchEvent` declining a down where `PetActionStore.isEmpty`, while the keys take handwriting
 (`KeyboardWindow.writes`), off its cells or brushed by typing, so the key or bar under it gets it; a long press there is
 nothing (`PetTouchGate.held(lifts = false)`), and its `drag` state is dropped as it is made. A tap waiting out the double
-tap is dropped as another window attaches or the view detaches, and runs at once as a key or a finger the pet did not take goes down (`PetHost.tapNow`): no second tap can follow, and its command comes before theirs. `PetAccessibility` gives the screen reader the set gestures
-as custom actions wherever it takes touches, the moves only standing above, set again as `petActions` changes; the node is
+tap is dropped as another window attaches or the view detaches, and runs at once as a key or a finger the pet did not take goes down (`PetTouch.tapNow`): no second tap can follow, and its command comes before theirs. `PetAccessibility` gives the screen reader the set gestures
+as custom actions wherever it takes touches, the moves only standing above, set again as `petActions`, its place (above,
+sunk, the bar's end), its fade, the keyboard shown or the keys' writing (`KeyboardWindow.writesChanged`) change; the node is
 the pet's whole box, so TalkBack exploring over a corner pet's see-through part finds the pet, not the key. A corner or
 bar-end pet decodes its `tap` sheet and cells with no gesture set too, the gestures being settable with the keyboard up;
 `tap` is the first state dropped under the frame budget after `drag`.
@@ -315,7 +325,7 @@ encrypted storage, where before the first unlock the cache migrates the old keys
 starts a key from the resolver (`SceneBoard.resolver` with the variant given: `semicolon = true`, the user's 按键字母,
 so 18 键's L shows its `:`), every item moved, deleted and made the first alike, and saves the whole list through
 `KeyLists.with`. The symbol picker's cells keep a built-in long press (`PickerLongPress`), outside the model.
-The scroll lists (the nine keys' and the number pads' left column, seven categories of keyboard-scene's `ScrollDefaults`: `nine`, `nine-english`, `number`, `phone`, `datetime`, `url`, `email`) are the user's in `scroll_lists`, read and written by ime-core's `ScrollListStore`: `@1`, then a line a category, `id\t<t|r|c>|item\t…` (`t` a text, `r` one 不转中文标点, `c` a `KeyCommand`'s key), at most 24 items, a text 16 code points, a command whole; a category equal to its default, empty or unreadable is no line (the default), an unknown command kept as it is and written back, a later head (`@2`) read as no lists and never written over (the editor read only). Kept out of `key_lists`: a layout may name a key `scroll/x`, an older version rewrites all of `key_lists` (16 items) on any long press edit, and a `UserList`'s items are bare texts, a command and a text of its name one item. Like `key_lists` a plain `string`, not `hidden`, so a backup brings it; 0.6.2 never reads it. Its editor is 按键字符和快捷键's 滑动列 card (`ScrollListsCard`, before 功能键; not a page of `KeyShortcutPages`, so presets, flip, multi-select and undo never reach it), the same `chars()` and `PopupEditor` with no first, items dragged (`View.startDragAndDrop`; a long press's are never), commands added and drawn as their icons (an editor item `\u0000`+key, `ScrollListStore.editorItem`), 不转中文标点 on `nine` and `nine-english` alone, no 使用变量; saved by itself, no undo step; 全部恢复默认 resets it too, and that step alone records it (`Snapshot.scroll`), so its undo brings the lists back (voided once they change after). In `syncToDeviceEncryptedStorage`'s list and followed there on every change (`AppPrefs.followScrollListsInDeviceEncryptedStorage`, the keyboard's menu writing it with no settings page to stop): before the first unlock the column reads that copy and its menu is all disabled, a write there being lost to the next sync. `SettingsRoute.ScrollList(id)` opens a category's editor, a launch route for the seven ids alone (`AppUtil.isLaunchRoute`, `launchMainToScrollList`). Every key has two slots, up and down
+The scroll lists (the nine keys' and the number pads' left column, five categories of keyboard-scene's `ScrollDefaults`: `nine`, `nine-english`, `number`, `url`, `email`; 0.7.0's `phone` and `datetime`, merged into `number` in 0.7.1 (071-plan M4), are dropped as read, a backup's too: `ScrollDefaults.MERGED`) are the user's in `scroll_lists`, read and written by ime-core's `ScrollListStore`: `@1`, then a line a category, `id\t<t|r|c>|item\t…` (`t` a text, `r` one 不转中文标点, `c` a `KeyCommand`'s key), at most 24 items, a text 16 code points, a command whole; a category equal to its default, empty or unreadable is no line (the default), an unknown command kept as it is and written back, a later head (`@2`) read as no lists and never written over (the editor read only). Kept out of `key_lists`: a layout may name a key `scroll/x`, an older version rewrites all of `key_lists` (16 items) on any long press edit, and a `UserList`'s items are bare texts, a command and a text of its name one item. Like `key_lists` a plain `string`, not `hidden`, so a backup brings it; 0.6.2 never reads it. Its editor is 按键字符和快捷键's 滑动列 card (`ScrollListsCard`, before 功能键; not a page of `KeyShortcutPages`, so presets, flip, multi-select and undo never reach it), the same `chars()` and `PopupEditor` with no first, items dragged (`View.startDragAndDrop`; a long press's are never), commands added and drawn as their icons (an editor item `\u0000`+key, `ScrollListStore.editorItem`), 不转中文标点 on `nine` and `nine-english` alone, no 使用变量; saved by itself, no undo step; 全部恢复默认 resets it too, and that step alone records it (`Snapshot.scroll`), so its undo brings the lists back (voided once they change after). In `syncToDeviceEncryptedStorage`'s list and followed there on every change (`AppPrefs.followScrollListsInDeviceEncryptedStorage`, the keyboard's menu writing it with no settings page to stop): before the first unlock the column reads that copy and its menu is all disabled, a write there being lost to the next sync. `SettingsRoute.ScrollList(id)` opens a category's editor, a launch route for the seven ids alone (`AppUtil.isLaunchRoute`, `launchMainToScrollList`). Every key has two slots, up and down
 (060-swipe-slots; `SwipeSlots` in ime-core, `KeyDef.shortcut` naming the key, `fn/<name>` a function
 key; stored in `key_swipes` as `@1\t<first-up|first-down>` then a line a slot over `SwipeSlotPreset`'s),
 each the long press's first, a command, a text or nothing; 上滑 and 下滑 (`swipe_up`, `swipe_down`)
@@ -535,7 +545,10 @@ The navigation bar under a docked keyboard is the theme's `navbar { color }` whe
 (T7a; `follow`, the default: the colour under the keys). The keyboard is always drawn behind the bar (the
 导航栏背景 setting went in 0.6.3, 063-slim RU1: as its 全部), a strip in the bar's room under the keys having it
 (`InputView.navbarStrip`), and `NavigationBarManager` makes the bar's buttons black or white, whichever stands out
-more on it (`SceneWindow.darkButtonsOn`; a mid grey's luminance is 0.22, yet black on it stands out more); floating,
+more on it (`SceneWindow.darkButtonsOn`; a mid grey's luminance is 0.22, yet black on it stands out more). Where the
+system paints the bar itself (ime-core `NavbarTint.systemPaints`: One UI 7, or the bar shown while the window has no
+room under it, as the window's insets say) the bar is given the theme's colour, else under a picture the
+picture's bottom row as the base shows it (`PictureHost.bottom`, read as it is placed), else the board's; floating,
 the bar is the system's over the app. The hardware keyboard's bar (its candidates alone) is the window's bar colour,
 the theme's whatever the floating setting says.
 
@@ -726,7 +739,10 @@ the two old keys dropped. The page's row is an `AppChoice` whose summary is the 
 `GroupedKeyboard`, the 14 and 18 keys, which have no glide). `GlideGesture` starts it far sooner than
 a glide (`strokeDistance`, 12dp in any direction, `GlideInput.STROKE_START_DP`, before the long press): a
 竖 from the bottom row or a short 点 must be one before the key's swipe (36dp) is, so while pinyin
-is typed a key's swipe is a stroke. At the lift `GlideTouch` (`liftDistance`) looks at the farthest the finger went from its down:
+is typed a key's swipe is a stroke, except along a way of the key's own: one the user set to a text or a command
+(`KeySwipe.ownWays` of `SwipeSlotsCache.current` and the ways on, asked at the down through `GlideInput.ownWays`; not 长按首选,
+empty or a preset), where a start nearer up or down than across (`KeySwipe.Ways.along`) leaves the touch to the key
+(`GlideTouch.move` returns `KEYS`, never `CANCEL_KEYS`) and its swipe runs at 36dp. At the lift `GlideTouch` (`liftDistance`) looks at the farthest the finger went from its down:
 short of 笔画筛选灵敏度 (`AppPrefs.keyboard.strokeLift`, `StrokeLift` 高 20 / 中 24 / 低 28dp, read at each down;
 design 061-swipe-eval) it is `Route.TAP_KEY` and `GlideInput.tapKey` taps the key under the down point
 (the `tapKey` lambda `BaseKeyboard` hands `GlideInput`: `SceneTouch.find`, then `SceneKey.tap`), off its edge or not; the trail is drawn only past it (`GlideTouch.shown`).
@@ -1118,12 +1134,13 @@ character, wherever down the key. A key of one letter a–z (`NineKeyLetters.wei
 layout's own) sends its place too where any group of the layout leans: it weighs nothing of its own, but a slip from it
 onto a key of two has that key's letters weighed by where the tap lies on it (T9Segmenter, 061-neighbour-18key S1).
 
-The number keyboard (S4b) is one layout, `number.xml`, for its three pads: `NumberKeyboard` gives its
-`NumberPad` as `Input.pad` (`full`, `phone`, `datetime`) and the keys beside the digits are chosen by
-`when="pad=…"`. Every number field has the full pad (`NumberPad.of`): what a field declares (decimal, signed, a PIN)
-is often not what it takes, and a field drops what it refuses. A user's board naming the older pads (`digits`,
-`signed`, `decimal`, `signed-decimal`) in `pads=` is read as for `full` (`LayoutReader`, with a reader warning); a key
-`when="pad=…"` of them never holds (a reader warning too); a board whose full pad lacks `-` or `.` is warned of (`pad-lacks`). The board has one
+The number keyboard (S4b) is one layout, `number.xml`, for its one pad: `NumberKeyboard` gives `Input.pad` `full`.
+Every number field has it (`NumberPad.of`), a phone's and a date's too since 0.7.1 (071-plan M4; 0.7.0 had a pad each
+with its own column and gaps): what a field declares (decimal, signed, a PIN, a phone) is often not what it takes, the
+one column holds the phone's and the date's signs, and a field drops what it refuses. A user's board naming the older
+pads (0.6.2's `digits`, `signed`, `decimal`, `signed-decimal`, 0.7.0's `phone`, `datetime`) in `pads=` is read as for
+`full` (`LayoutReader.MERGED_PADS`, with a reader warning); a key `when="pad=…"` of them never holds (a reader warning
+too), so an older copy of number.xml lays out as its full pad did; a board lacking `-` or `.` is warned of (`pad-lacks`). The board has one
 id, `number`, as the theme names the board (P3 styles `number/<key>`), each pad's
 own `NumberKeyboard` drawing it. Its digits, `=` and `.` are `sym:KP_…`: the `action:` table sends
 every `KP_` keysym with NumLock (`NumLockState`), as `NumPadKey` did (`keypad:`, a typing keyboard's
@@ -1132,8 +1149,8 @@ corner digit, stays Virtual). The board's `preview="off" popups="off"` are appli
 keeps the resolver's list, the user's data (`KeyResolving.opens` does not read the board: the emoji panel's ，。, the pad's
 space and digits); a menu written on a key pops up, so
 Return offers Emoji as on every other keyboard (the views swallowed it: rules C 疑问 8, fixed on the
-canvas alone, `NumberSceneGesturesTest`). ⌫ is right of 3 on every pad, as on the nine keys (0.6.1); right of 9 the
-full pad's `=` (`kind="letter" class="alt-text"`), a gap on the others. A place a pad has no key for is a `<gap>`:
+canvas alone, `NumberSceneGesturesTest`). ⌫ is right of 3, as on the nine keys (0.6.1); right of 9 `=` (`kind="letter" class="alt-text"`),
+right of 0 `.`; number.xml has no gap since 0.7.1. A place a layout has no key for is a `<gap>`:
 drawn nothing, the keyboard's fill showing (0.6.1, user 2026-11-13: 0.6.0 drew a faded key's face there, which
 the 按键样式's spacing left bigger than the keys), no touch, no node. A 0.6.0 layout's `<gap look=…>` still reads
 and is drawn nothing all the same, a theme pack's number.xml too (`NumberPadsTest`). The space is still `button_mini_space` to TalkBack (`KeyNames.BOARD_RESOURCES`, read by board).
@@ -1141,7 +1158,7 @@ Since 0.6.1 (user 2026-11-14, dev/design/061-layout-survey.md Q1-A, Q3-1) the pa
 columns 16 / 22 / 22 / 22 / 18, and the bottom row's first two places are the letter boards': `符` first (the
 nine keys' key: `kind="function"`, its look and words), then the way back where the letters have 123 (`返回`,
 `label="{back}"`, `Texts.back` = `picker_back`, as the panels'); since 0.6.3 `符 16 | 返回 22 | 0 22 | . 22 | ⏎ 18`,
-返回 under 1, 0 under 8, `.` under 9 (the phone's a gap); the lock is 返回 held, `long-press="panel-lock"` (`StickyNumbers`,
+返回 under 1, 0 under 8, `.` under 9; the lock is 返回 held, `long-press="panel-lock"` (`StickyNumbers`,
 below): such a key takes the lock's states (`SceneBuilder.statesOf`), so locked it is `:locked`, draws a small lock in its
 top right corner, or its top left where another mark (a swipe's icon) has the top right; with both top corners
 taken it goes top left and that mark is not drawn (`Content.lockMark`, part `badge`, the look's `key:locked badge` in the accent) and is said 已锁定 with its
@@ -1155,9 +1172,9 @@ pad's signs no keys of their own: one native view for every scroll slot and the 
 (a `ScrollView`, a `HorizontalScrollView` for `direction="horizontal"`; `show` items in view, 16 dp, `altKeyTextColor`, a
 command its `KeyShortcutLooks` icon), over the slot whose face the scene draws. `ScrollColumns`, one per keyboard on
 `BaseKeyboard`, makes a column per slot by place, lays them out in the canvas's pass (`KeyboardCanvasView.slots`) and
-reads what each shows from keyboard-scene's `ScrollLists.shown(kind, list, field, fieldPad, pad, ime, composing)`: an
-address field's `url`/`email`, else a phone or date field's (`BaseKeyboard.fieldPad`, `NumberPad.fieldOf`) or pad's
-`phone`/`datetime`, on every keyboard, else the slot's `list=` (`nine-side`: `nine` or `nine-english`, pinyin's
+reads what each shows from keyboard-scene's `ScrollLists.shown(kind, list, field, ime, composing)`: an
+address field's `url`/`email` on every keyboard, else the slot's `list=` (a phone's or a date's field no longer
+changes it, 0.7.1; a layout's `list="phone"|"datetime"` reads as `number` with a reader warning) (`nine-side`: `nine` or `nine-english`, pinyin's
 syllables while typing); the items the user's (`ScrollListStore`, `scroll_lists`, above), read again as it changes.
 A tap types `ScrollLists.typed`: the pads' `+ - * / , . =` the keypad keys they were (`KP_…` with NumLock, so the engine
 commits a candidate first and no input method makes them full-width), the nine keys' marks as the punctuation keys
@@ -1315,9 +1332,8 @@ reads `Generic.kl`/`Generic.kcm`) and `sendevent` to its `/dev/input/eventN` as 
 `uinput` command: there the script registers the same keyboard with `/system/bin/hid` (uhid, a boot keyboard's
 report descriptor), whose event node takes the same `sendevent`; `up` fails if no keyboard appears.
 
-A number's, a phone's or a date's field opens a number pad of its own (`NumberPad.of(EditorTraits.number)`:
-every number field's, a PIN's too, the whole pad (`FULL`); a phone's and a date's their column's category (`NumberPad.list`)
-for the signs, and where they take no `=` or `.` a `<gap>` of number.xml: no press, drawn nothing, no node, nothing for TalkBack); `FieldPad` in `KeyboardWindow` maps the 123 key and
+A number's, a phone's or a date's field opens the number pad (`NumberPad.of(EditorTraits.number)`:
+every number field's, a PIN's, a phone's and a date's, the one pad `FULL`, its column `number`); `FieldPad` in `KeyboardWindow` maps the 123 key and
 `Unchanged` to that pad within the field; a pad is never remembered, so the next text field gets its letters unless `StickyNumbers` keeps the number pad, below).
 
 Whether the number pad stays for the next field is `StickyNumbers` (ime-core), one instance held by the service,
@@ -1445,9 +1461,9 @@ The number keyboard's and the symbol panel's layout of the user's (061-custom-la
 each, for every input method (`number_keyboard_layout`, `symbols_panel_layout`, "" the app's; `panelLayout(Panel)`,
 `panelLayouts()`). ime-core's `PanelLayouts` decides: `drawn(panel, choice)` takes a `CustomChoice` of the panel's
 family that is `drawn`, else the app's, the pref left as it is (`unread`: 读不出，暂用内置的); a number board is for
-the pads its `pads=` names (`CustomChoice.pads`, `full` alone where it names none; `draws`). `AppPrefs.drawnPanelLayout`
+the pad `full` (`CustomChoice.pads`, `full` where it names none or only merged pads, 0.7.0's `phone`/`datetime` among them; `draws`). `AppPrefs.drawnPanelLayout`
 reads it through `CustomKeyboards.choice` (a stat while unchanged). `KeyboardWindow.onStartInput` gives it to
-`FieldPad.numbers`, and `FieldPad.shown` names the pad's keyboard `Number.PHONE|<id>@<stamp>` (`KeyboardNames`, moved
+`FieldPad.numbers`, and `FieldPad.shown` names the pad's keyboard `Number|<id>@<stamp>` (`KeyboardNames`, moved
 to ime-core) where it draws it, the plain name else: one maker per pad (`NumberPad.layout`), given the `id@stamp`,
 `NumberKeyboard` drawing `customLayout` in place of number.xml; a file replaced is a new stamp, so a new keyboard (the
 older stamp's dropped, `KeyboardNames.stale`; the other pads' of the same stamp kept). The
@@ -1668,7 +1684,7 @@ What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本
   the list); picks not touched follow, touched ones are kept in the `SavedStateHandle`. 下一步 writes only what changed
   (`ImPicks.after`), after `HostConfigDir` says the config is writable; nothing ticked writes nothing. 下一步 waits while the
   list is read and the bar while it is written. A write the engine has not answered in 10 s is said not saved but is finished
-  when it answers (subtypes, the keyboard), and the next 下一步 waits for that one instead of writing again, then writes what was picked since; no read is started while it lands. What is then the
+  when it answers (the keyboard), and the next 下一步 waits for that one instead of writing again, then writes what was picked since; no read is started while it lands. What is then the
   user's is the list as the engine kept it. Read again with a keyboard layout of the user's come or gone, the keyboard choices
   are built anew. A guide resumed on a feature page lands on it once the list is read.
 - **Images**: `uat/tools/intro_shots.py` makes `intro_<id>.webp` in `drawable-nodpi` and `drawable-night-nodpi` from an
@@ -2338,11 +2354,15 @@ resets it and ends the engine's window.
   takes it away, in the same field only. A preedit of fcitx's in the field meanwhile (another finger) stops typing as
   it is said till it is gone (`voiceOwnsComposing`): the engine's text is never finished in place by voice.
 - One talk is a `VoiceSession` (app `input/voice/`), whatever starts and stops it: the listener, what is composed and
-  typed, the 15 s give-up, the end mark, `finish` (stopped: the tail, then the rest typed through fcitx), `cut`,
+  typed, the 15 s give-up, the end mark, `finish` (stopped: the tail, then the rest typed through fcitx), `typeShown`
+  (tapped to end: `VoiceTalk.restShown`, what shows with a stop where it has none, typed through fcitx at once and the
+  listener closed, so nothing recognized later is typed; no tail, no last recognition, no end polish), `cut`,
   `drop`, `typeNow`. `VoiceHoldSession` adds the held finger (`VoiceHold`'s cancel zone, the lift);
   `VoiceTapOverlay` adds the tap's: what each press does is `VoiceTap` (ime-core): the microphone, the mask or a
-  press off it (the bar's other buttons, the candidates) stop it (no ×: the user's decision 2026-11-07, what is
-  not wanted is deleted after), a press after the stop cuts the tail,
+  press off it (the bar's other buttons, the candidates) end it with what shows (`TYPE_SHOWN`; no ×: the user's
+  decision 2026-11-07, what is not wanted is deleted after; no last recognition: 2026-12-04, 071-plan M5, what the
+  last recognition would have added is lost, measured in `dev/design/071-work/voice.md`), a press after another
+  stop (the quiet minute, an interruption) cuts the tail,
   another field (`inputEnded(LEFT)`, the overlay detached; `STARTED` in another field) types now, the keyboard
   hidden (`HIDDEN`, stopped or not) stops it as a tap does, the tail taken away now and what is left typed straight
   into the field once recognized (`VoiceSession.hidden`, `commitVoice`, the connection still there); another field
@@ -2550,10 +2570,11 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   Why: lifting 300 ms before the speech ends lost the last character 57.7% of the time, at the end
   10.7%; with the tail, lifting 300 ms early lost it 10.7% of the time, as lifting at the end did
   (`~/workspace/voice-eval/tailquiet`, table 1 of `dev/design/voice-tail-and-quiet.md`). Lifting in the cancel
-  zone, `drop()` and `inputEnded()` close at once, as before. Tapped, the stop (the microphone, the mask, a
-  press off the mask, the keyboard hidden, the quiet minute) is `finish(now)`: the same tail from the tap.
+  zone, `drop()` and `inputEnded()` close at once, as before. Tapped, a press (the microphone, the mask, a press
+  off the mask) types what shows with no tail (`typeShown`); the keyboard hidden and the quiet minute are
+  `finish(now)`: the same tail from then.
   A new press after the lift (`ACTION_DOWN`/`POINTER_DOWN` anywhere on the input view for the space
-  card; the microphone, the mask or a press off it once tapped to stop) calls `Listening.cut()`: the tail ends,
+  card; the microphone, the mask or a press off it once the tap's talk stopped otherwise) calls `Listening.cut()`: the tail ends,
   what was heard is still typed. On the card (it covers the keys only) the press counts for nothing; a press on the toolbar or the candidates ends the tail the same way and then acts as usual (design N2). The UI does not change (识别中… at once).
   The space card covers the keys, so there any
   press only ends the tail and counts for nothing (VO-25, unchanged by owner decision 2026-10-26).
@@ -2575,7 +2596,8 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   ends; envPeak, peakGainDb and vadWindows as above; `VoiceQuiet.summary` (windows, with sound, voiced, the floor, the
   3rd loudest, the segments judged and each one's last `VoiceQuiet.Why`: voiced, soft, blind kept; unvoiced, latin,
   no_level dropped); and whether anything was typed. A tester's log tells a VAD that heard nothing from a gate that
-  dropped what it heard.
+  dropped what it heard. The line is written by `VoiceTalkLine` (ime-core); uat/scripts/12-voice.py's `fun_talk` reads
+  it as name=value pairs, and `VoiceTalkLineTest` holds the two to each other with the script's own pattern.
 - **Quiet**: `VoiceQuiet` (ime-core) decides per recognizer segment whether it is typed (and shown).
   `VoiceSegments` (ime-core) cuts the talk into those segments and asks it; `VoiceRecognition` is
   its seam to the recognizer (sherpa-onnx in VoiceListener, a script in VoiceSegmentsTest); the one

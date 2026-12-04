@@ -39,6 +39,8 @@ internal class LearningOps(
     private val backup: (BackupOp) -> LearningResult = { LearningResult.Unavailable },
     private val restoreCorrection: (List<String>) -> Unit = {},
     private val resetTableOrder: (String) -> Unit = {},
+    // the table a listed input method types with now: its remembered words are filed under it
+    private val tableOf: (String) -> String = { it },
 ) {
     /** The backups' part in a clear: [invalidate] those saved at or after a minute ([LearningResult.ALL]: all of this install's) before the rewrite, [saveIfOn] a fresh one after. */
     interface Backups {
@@ -307,7 +309,7 @@ internal class LearningOps(
         lexicon.addedOf(text).isNotEmpty() -> WordKind.ADDED
         text in log().state.mine -> WordKind.MINE
         // a word the table remembered is the user's: deleted, not forgotten
-        log().state.tableWords.keys.any { it.first == im && it.third == text } -> WordKind.MINE
+        log().state.tableWords.keys.any { it.first == tableOf(im) && it.third == text } -> WordKind.MINE
         log().state.imports.placesOf(text).isNotEmpty() -> WordKind.IMPORTED
         else -> WordKind.DICTIONARY
     }

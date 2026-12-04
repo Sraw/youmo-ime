@@ -19,8 +19,8 @@ class ServiceLocaleResources(private val service: Context) {
 
     private class Localized(val locales: LocaleListCompat?, val resources: Resources?)
 
-    // one value for both, swapped whole: read off the main thread too, by a fcitx job's SubtypeManager.syncWith, a pick
-    // landing while that one builds must not have the old language's resources kept after it
+    // one value for both, swapped whole: a pick landing while another reader builds must not have the old language's
+    // resources kept after it
     private val localized = AtomicReference(Localized(null, null))
 
     private var localesReadWith: Pair<LocaleListCompat, LocaleListCompat>? = null

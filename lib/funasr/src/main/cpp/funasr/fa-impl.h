@@ -155,8 +155,43 @@ size_t draft_next(const std::vector<llama_token> &draft, size_t at, const std::v
    each batch, the longest run the model would have picked itself taken: the same tokens as with no draft, fewer steps. */
 Gen generate(Lm &lm, const std::vector<llama_token> &suffix, const std::vector<llama_token> &draft, int k, int lim);
 
+/* fa-part.cpp: what fa_tick and the block decodes make of a part's tokens around the model's call, apart from llama's
+   vocab and the encoder so the host tests can give them fakes */
+struct Vocab {
+    virtual ~Vocab() = default;
+    /* no special tokens */
+    virtual std::vector<llama_token> tokenize(const std::string &s) const = 0;
+    virtual std::string piece(llama_token t) const = 0;
+    /* the pieces one after another */
+    std::string text(const std::vector<llama_token> &t) const;
+};
+
+/* fa.cpp's run as the part calls it: the prefix (its first tokens left out to fit where trim), the draft, k, the cap
+   lim; 0, else FA_ABORTED / FA_ERROR */
+using Call = std::function<int32_t(std::vector<llama_token> &prefix, bool trim, const std::vector<llama_token> &draft,
+                                   int k, int lim, Gen &gen)>;
+
+struct Out {
+    int32_t code = 0;
+    std::string text;
+    bool loop_cut = false;
+};
+
+/* gen's tokens cut back as loop_keep says after pfx; whether any went */
+bool cut_loop(const Vocab &v, const std::string &pfx, Gen &gen);
+
+/* fa_tick's: shown's tokens but the last keep the prefix, those keep the draft; shown then the prefix and the new
+   tokens (none once final_), unless the call failed. heard: audio enough for a frame, else what showed is the text. */
+Out tick(const Vocab &v, std::vector<llama_token> &shown, bool heard, int keep, int max_tokens, bool final_, int k,
+         const Call &call);
+
+/* fa_decode_whole's and fa_decode_seam's: the typed prefix forced (its end only, should the call trim it), the draft
+   unless banned phrases are set; the text is what follows the prefix. */
+Out block(const Vocab &v, bool heard, const std::string &prefix, const char *draft, bool banned, int max_tokens, int k,
+          const Call &call);
+
 /* fa-decoder.cpp */
-struct Llm final : Lm {
+struct Llm final : Lm, Vocab {
     llama_model *model = nullptr;
     llama_context *ctx = nullptr;
     const llama_vocab *vocab = nullptr;
@@ -171,8 +206,8 @@ struct Llm final : Lm {
     bool load(const char *path, bool repack, int n_threads, ggml_threadpool_t tp, std::string &err);
     ~Llm() override;
     std::vector<llama_token> tokenize(const std::string &s, bool special) const;
-    std::string piece(llama_token t) const;
-    std::string text(const std::vector<llama_token> &t) const;
+    std::vector<llama_token> tokenize(const std::string &s) const override { return tokenize(s, false); }
+    std::string piece(llama_token t) const override;
     /* the prompt (the fixed one, or with hot's words) and the audio decoded, the KV of the prompt's part the last
        one shared kept; llama_decode's code */
     int prompt(const float *embd, int n_aud, int dim);

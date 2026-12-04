@@ -105,8 +105,13 @@ data class Selector(
                 "key" -> PARTS
                 else -> PANEL_PARTS[head.widget] ?: emptySet()
             }
-            val part = rest.getOrNull(1)?.let { it.plain()?.takeIf(parts::contains) ?: return null }
-            return head.copy(scenes = scenes.toSet(), part = part)
+            val word = rest.getOrNull(1)?.let { it.plain() ?: return null }.orEmpty()
+            val part = word.substringBefore(':').takeIf(String::isNotEmpty)
+            if (word.isNotEmpty() && part !in parts) return null
+            // `picker categories:selected` is `picker:selected categories`: a state, never a class, after the part
+            val states = word.drop(part?.length ?: 0)
+            val sel = if (states.isEmpty()) head else qualifiers(head, states)?.takeIf { it.classes == head.classes && it.roles == head.roles } ?: return null
+            return sel.copy(scenes = scenes.toSet(), part = part)
         }
 
         private fun typed(scene: String): Boolean {

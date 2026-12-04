@@ -160,6 +160,8 @@ object LookTheme {
         s.add(of("popup", state = "selected"), "fill" to solid(ref("genericActiveBackground")), "color" to color("genericActiveForeground"))
         s.add(of("menu"), "fill" to solid(ref("popupBackground")), "color" to color("popupText"), "icon-color" to color("popupText"), "radius" to Value.OfRadius(Radius(List(CORNERS) { 0.0 }, half = true)))
         s.add(of("menu", state = "selected"), "fill" to solid(ACCENT_KEY), "color" to color("accentKeyText"), "icon-color" to color("accentKeyText"))
+        // the keyboard's colour on the bar's, the default, is next to no difference in most palettes
+        s.add(of("picker", state = "selected", part = "categories"), "fill" to solid(ACCENT_KEY), "color" to color("accentKeyText"))
         // no rounder than a radius is read (else no theme is made and no keyboard drawn)
         fun floating(flat: Boolean, h: Int, v: Int) =
             if (keys.radiusDp == 0) 0 else minOf((if (flat) 0 else keys.radiusDp) + minOf(h, v), Keys.MAX_RADIUS_DP)

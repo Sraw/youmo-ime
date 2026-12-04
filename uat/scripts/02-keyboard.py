@@ -834,6 +834,26 @@ def kb115(d):
     return f"编辑菜单往下走 {len(on)} 格还在、滑回收起；下滑菜单 {cells}：松开 {first}，往下走仍 {drift}，右挪 {side}，滑回不变"
 
 
+
+@case("KB-145", mutates=True, visual=True)
+def kb145(d):
+    d.open_page("text")
+    d.hold(d.keys(refresh=True)["globe"], 900)
+    time.sleep(1.0)
+    s = d.screen()
+    check(s.find(text="选择输入法", where="all"), f"长按地球键后屏幕上 {s.texts('all')[:10]}")
+    ours, sys_ = s.find(text="输入法", where="all"), s.find(text="系统输入法设置", where="all")
+    d.shot("full", "长按地球键：框下面 输入法 和 系统输入法设置")
+    check(ours and sys_, f"框下面的按钮：{s.texts('all')[-6:]}")
+    d.tap(sys_.c, 1.5)
+    top = d.top_activity()
+    d.shot("full", "点 系统输入法设置：系统的输入法设置页")
+    check("settings" in top.lower(), f"点了以后是 {top}，不是系统设置")
+    d.back(1.5)
+    d.open_page("text")
+    check("globe" in d.keys(refresh=True), "回来后键盘没弹出")
+    return f"框下面 输入法、系统输入法设置；点了打开 {top}"
+
 @case("KB-116", mutates=True, visual=True)
 def kb116(d):
     listed = q_up_command(d, "选中至文首", "命令列表：光标到结尾后面是选中至文首、选中至文尾", way="下滑")
@@ -1343,14 +1363,7 @@ def kb140(d):
 
 def as_text(d, st, key):
     """[key]'s 下滑 (its preset command) set 显示成文字 in its dialog"""
-    st.key_dialog(d, key)
-    st.dialog_card(d, "下滑")
-    box = d.screen().find(text="显示成文字")
-    if not box:
-        st.dialog_scroll(d)
-        box = d.screen().find(text="显示成文字")
-    if not box:
-        raise Blocked(f"{key} 的下滑卡片里没有「显示成文字」")
+    _, box = st.as_text_box(d, key)
     # a run again finds it ticked: a tap would untick it
     if not box.checked:
         d.tap(box.c, 0.4)
@@ -1404,18 +1417,12 @@ def alias(d, field, words=(), english=None):
 def labelled(d, st, key, words=(), english=None, text=None):
     """[key]'s 下滑 set 显示成文字 (or to the text [text], a (pinyin, word)) and its 显示为 typed as alias() does
     (nothing given: left empty)"""
-    st.key_dialog(d, key)
     if text:
+        st.key_dialog(d, key)
         st.dialog_text(d, "下滑", *text)
         field = d.wait(lambda s: s.find(rid="swipe_slot_text_label"), 5, what="文字的显示为")
     else:
-        st.dialog_card(d, "下滑")
-        box = d.screen().find(text="显示成文字")
-        if not box:
-            st.dialog_scroll(d)
-            box = d.screen().find(text="显示成文字")
-        if not box:
-            raise Blocked(f"{key} 的下滑卡片里没有「显示成文字」")
+        _, box = st.as_text_box(d, key)
         if not box.checked:
             d.tap(box.c, 0.4)
         field = d.wait(lambda s: s.find(rid="swipe_slot_label"), 5, what="显示为")

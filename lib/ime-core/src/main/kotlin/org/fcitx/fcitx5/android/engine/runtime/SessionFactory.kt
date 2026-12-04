@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.STROKE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.T9
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.filtersByStrokes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.writesOnKeys
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
 import org.fcitx.fcitx5.android.engine.TableMethod
 import org.fcitx.fcitx5.android.engine.data.NgramModel.Companion.NO_WORD
@@ -249,8 +250,11 @@ internal class SessionFactory(
         )
     }
 
-    private fun table(im: String, s: EngineSettings): Session {
-        val method = TABLES[im] ?: throw IllegalArgumentException("no input method $im")
+    // [listed]'s session over the table it types with now ([EngineSettings.tableOf]), whose id files what it learns
+    private fun table(listed: String, s: EngineSettings): Session {
+        if (listed !in TABLES) throw IllegalArgumentException("no input method $listed")
+        val im = s.tableOf(listed)
+        val method = InputMethodCatalog.tableMethod(im) ?: throw IllegalArgumentException("no table $im")
         val table = tables.table(im)
         // nothing offered to remember where nothing is learned
         val options = tableOptions(method, s).let { o ->

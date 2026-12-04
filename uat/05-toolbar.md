@@ -62,6 +62,12 @@
 - **预期**：先是工具栏上显示「散步」；复制超过 30 秒后提示消失。
 - **JVM**：`ToolbarUatTest.justCopiedGoneAfterThirtySeconds`（刚复制的提示 30 秒后从候选栏消失）；设备上不跑。
 
+### TB-09a [P1] 剪贴板提示：长按打开切词，返回和上屏都回到键盘
+- **前提**：B0，设备是 Android 13 或更新（看打点的那一步）；在「长文本」里复制「发到 li@x.com 看看」。
+- **操作**：30 秒内点「普通文本」框，长按栏上的「发到 li@x.com…」；点左上角的返回；再复制一次同样的字，回框里长按栏上的提示，点「li」再点栏上的 **上屏**。再按 PR-08 的前提把标为敏感的「mima1234」放上剪贴板，回框里长按栏上那串点，按住一会儿再松手。开读屏，再复制一次「发到 li@x.com 看看」，摸栏上的提示看它的操作。
+- **预期**：长按打开这一条的切词（和面板里长按 → 切词一样），栏上提示收起；左上角返回读「返回键盘」，点了回到键盘（不是剪贴板列表），提示不再出来；上屏的是 `li`，回到键盘。打点的那条长按不打开切词（切开就能看到密码），按住再松手和点一下一样粘贴。读屏时提示的长按操作叫「切词」，打点的那条没有这个操作。
+- **JVM**：`ClipboardSplitUatTest.theBarsSuggestionHeldIsSplitAndGoesBackToTheKeys`（长按开切词、提示收起、返回读「返回键盘」并回到键盘、上屏回到键盘、读屏动作名「切词」）、`ClipboardSplitUatTest.theBarsSuggestionOfDotsIsNotSplit`（打点的不能长按、没有「切词」操作）；设备上不跑。
+
 ### TB-10 [P1] 收藏的条目不被自动清掉
 - **前提**：B0-设置，**剪贴板与表情 → 剪贴板历史记录上限** 设为 3（或最小值）；回到测试页打开 `fields.html#clips`（「短词1」到「短词5」五个预先填好的框：公园、今天、天气、我们、一起），在「短词1」里用文本编辑面板的 **全选**、**复制** 复制「公园」。
 - **操作**：打开剪贴板面板，长按「公园」选 **收藏**；再依次在「短词2」到「短词5」里用文本编辑面板 **全选**、**复制**；打开剪贴板面板，看最近和收藏两页。
@@ -189,7 +195,7 @@
 ### TB-30 [P2] 复制、剪切后有提示
 - **前提**：B0，点「长文本」框。
 - **操作**：展开工具栏，点光标图标；点 **全选**，点 **复制**；再点 **全选**，点 **剪切**；框空了、没有选区时再点 **复制**。
-- **预期**：复制后键盘上方短暂出现「已复制」，剪切后出现「已剪切」。（仅说明行为，手上做不出：点 全选 后编辑器还没报告选区时，面板上还是 全选、没有 剪切；这时点复制也提示「已复制」，选区按编辑器的留着。）最后没选中任何字时点复制提示「没有内容可以复制」，剪贴板不变（没有选区时面板上没有剪切）。（提示在键盘里，不是系统的 Toast：没开通知权限时系统不显示输入法的 Toast。隐藏字的密码框不在这里测：那里工具栏换成数字行，打不开文本编辑面板，不提示由单元测试 copyIsSaid 管；显示字的密码框测试页做不出来。）
+- **预期**：复制后键盘上方短暂出现「已复制」，剪切后出现「已剪切」。（仅说明行为，手上做不出：点 全选 后编辑器还没报告选区时，面板上还是 全选、没有 剪切；这时点复制也提示「已复制」，选区按编辑器的留着。）最后没选中任何字时点复制提示「没有内容可以复制」，剪贴板不变（没有选区时面板上没有剪切）。（提示在键盘里，不是系统的 Toast：没开通知权限时系统不显示输入法的 Toast。隐藏字的密码框不在这里测，那里不提示由单元测试 copyIsSaid 管；显示字的密码框测试页做不出来。）
 - **JVM**：`ToolbarUatTest.copyAndCutSaidNothingToCopySaid`（复制、剪切有提示，没东西可复制时说没有）、`EditingLagUatTest.copyWithTheSelectionReportLagging`（选区还没报告时复制照样提示、没有剪切）；设备上不跑。
 
 ### TB-31 [P1] 关掉"粘贴后回到键盘"：粘贴后留在剪贴板面板
@@ -234,6 +240,12 @@
 - **预期**：贴着工具栏那一窄条按下去划，键盘不动（贴着工具栏这一窄条不从这里开始拖，两头的按钮照常：在两头按钮的下沿点，放回底部、调大小照样管用）；点一下键盘不动；拖动时挪一丁点（系统的防抖距离以内）键盘不动，再拖出去键盘跟着手指走（按下的地方一直在手指底下），往左、往上都拖得动。拖动条在下面时整条照旧都能拖。
 - **JVM**：`FloatingHandleTest.onlyADragPastTheSlopMovesItAndOnTopTheBarsEdgeIsLeftAlone`（点一下、防抖距离以内不拖；过了以后从按下处跟着走；在上面时贴工具栏的一窄条按下不拖，两头按钮的下沿照样放回底部、调大小，其余照拖，横着也拖；在下面时下沿照拖；停靠在上面时贴工具栏的一窄条按住不放出键盘，拖动条其余地方照常）；设备上不跑。
 
+### TB-92 [P1] 工具栏放上全角、中英文标点，图跟着开关变
+- **前提**：B0；**设置 → 按键 → 工具栏按钮** 里有 **全角**、**中英文标点** 两行、默认不勾；勾上两个。
+- **操作**：在「普通文本」框用拼音展开工具栏（截图）；点 **全角**（半角时的那个图），打 1 2 3；点 **中英文标点**，打 `,`；再打开 **⋯** 面板看全角、中文标点两格（截图）；切到英文再展开工具栏。
+- **预期**：拼音里两个按钮在展开的工具栏里，半角时是半角的图、读屏念「半角」，中文标点时是中文标点的图、念「中文标点」；点了全角后按钮换成全角的图、亮起、念「全角」，打出全角的１２３；点了中英文标点后换成英文标点的图、念「英文标点」，打出的是半角逗号 `,`。⋯ 面板里两格和栏上的按钮一样的图、一样的状态，面板里不多出两格。英文里没有这两个按钮（英文没有这两个开关），栏上别的按钮照常。
+- **JVM**：`ToolbarSituationsUatTest.fullWidthAndPunctuationOnTheBarFollowTheEngine`（没有开关时不在栏上；读法、亮不亮、点了发引擎的开关、开关变了按钮跟着变）、`ToolbarConfigTest.fullWidthAndPunctuationComeUntickedAndShowWhereTheEngineHasThem`（新装和升级的都不勾、在分隔线上面；只在有开关时显示）、`BarIconsTest.aButtonsStatesAreTheEnginesIconsOfThem`（栏上和面板里同一张图）；设备上手工跑（还没写成脚本）。
+
 ### TB-37 [P2] 悬浮键盘开着时，外观设置里的预览字母照常大小
 - **前提**：B0-设置，按 TB-22 开着悬浮键盘。
 - **操作**：打开 **设置 → 外观**，看页顶的键盘预览（截图）；关掉悬浮键盘，再看一次（截图）。
@@ -264,7 +276,7 @@
 - **前提**：B0，按 TB-42 在工具栏按钮里勾上 **不用我的输入习惯**、**单手模式**、**简繁切换**。
 - **操作**：在拼音下展开工具栏，点 **简体**（简繁）、**单手模式**、**不用我的输入习惯**（截图）；再把 **主题**、**输入法设置**、**清掉最近**、**悬浮键盘**、**键盘** 放上来各点一下（**键盘** 在拼音下点，再换到五笔看）；悬浮时把十来个按钮都放到右边。
 - **预期**：简繁只在输入法有简繁切换时出现，点了和 ⋯ 里点一样切到繁体；单手模式打开；输入习惯关掉（按钮亮起，和面板里一样）。悬浮时没有单手模式按钮（分体时有）。主题、输入法设置打开对应设置页，清掉最近弹出时间段，悬浮键盘切成悬浮且按钮亮起。**键盘** 弹出和 ⋯ → 键盘 一样的列表（拼音的四种键盘，用着的打勾），选一个就换；五笔没有键盘可选，按钮不出现。没改过工具栏按钮的、0.5 以前存的工具栏，**键盘** 在工具栏这一半、不勾。右边的按钮一个不少，太多时一起变窄，不盖住菜单键，… 照样在。
-- **JVM**：`ToolbarUatTest.thePanelsTogglesOnTheBar`（简繁出现条件和动作、亮起；单手、输入习惯的开关、亮起、读屏名）、`thePanelsOthersOnTheBar`、`floatingTheBarFitsAndHasNoOneHanded`、`KeyboardPickerUatTest.theKeyboardButtonOnTheBarIsThePanelsPicker`（工具栏上的键盘按钮弹出同一个选择器，选了就换；五笔下没有这个按钮）；旧配置不勾见 `ToolbarConfigTest`；设备上不跑。
+- **JVM**：`ToolbarSituationsUatTest.thePanelsTogglesOnTheBar`（简繁出现条件和动作、亮起；单手、输入习惯的开关、亮起、读屏名）、`ToolbarUatTest.thePanelsOthersOnTheBar`、`ToolbarUatTest.floatingTheBarFitsAndHasNoOneHanded`、`KeyboardPickerUatTest.theKeyboardButtonOnTheBarIsThePanelsPicker`（工具栏上的键盘按钮弹出同一个选择器，选了就换；五笔下没有这个按钮）；旧配置不勾见 `ToolbarConfigTest`；设备上不跑。
 
 ### TB-44 [P1] 剪贴板条目切词，点一块选中，上屏只上这一块
 - **前提**：B0，在「长文本」里复制「发到 li@x.com 看看」。
@@ -314,6 +326,12 @@
 - **操作**：打开剪贴板面板，依次点「甲」「乙」；看面板；点 **收藏** 标签点「钉」；回到键盘，再打开面板。
 - **预期**：上屏 甲乙钉；面板开着时最近的顺序不变（丙、乙、甲、钉）；再打开时最近是 乙、甲、丙、钉；收藏里点了「钉」不挪。
 - **JVM**：`ClipboardOrderUatTest.entriesPastedFromThePanelMoveFirstWhenItCloses`；`ClipboardDaoTest.aRecentEntryUsedComesFirstOfTheRecentAFavouriteStays`（收藏的不动，上限按最久没用过的清）；设备上不跑。
+
+### TB-50a [P1] 关掉「点过的条目移到最前」后点了不挪，只按复制的先后排
+- **前提**：B0，关掉「粘贴后回到键盘」，**剪贴板与表情** 里关掉"点过的条目移到最前"；依次复制「甲」「乙」「丙」。
+- **操作**：打开剪贴板面板，点「甲」；回到键盘，再打开面板；长按「乙」选 **切词**，点「乙」再点 **上屏**；回到键盘，复制「丁」，点栏上的剪贴板提示；打开面板。再把开关打开，同样点「甲」、关掉面板再打开。
+- **预期**：开关关着时，最近一直按复制的先后排（丙、乙、甲，复制丁后 丁、丙、乙、甲），点过的、切词上屏的、栏上提示粘贴的都不挪；打开后点过的「甲」在面板关掉后移到最前。
+- **JVM**：`ClipboardOrderUatTest.withTheSwitchOffNothingPastedMoves`（面板、切词、栏上提示都不挪）、`ClipboardOrderUatTest.theBarsSuggestionAndTheSplitsCommitMoveFirstToo`（开着时栏上提示、切词上屏也算点过）；设备上不跑。
 
 ### TB-51 [P1] 展开候选右侧一列（设备）
 - **前提**：B0（右侧一列由引擎画，060-render-p2 S6）。
@@ -452,8 +470,8 @@
 
 ### TB-75 [P1] 关掉记录剪贴板历史：收藏照常
 - **前提**：B0，复制「公园」并收藏；**剪贴板与表情** 里关掉「记录剪贴板历史」。
-- **操作**：看「粘贴后回到键盘」「隐藏敏感信息」能不能改；回测试页打开剪贴板面板，看最近页，点 **收藏** 标签，点「公园」。再清空剪贴板数据库（ST-196）看收藏页；打开记录，面板开着时在设置里把上限设为 0，回来看收藏页。上限改回 10，复制「北京」并收藏，在最近里删掉「北京」；关掉记录，在收藏页取消收藏「北京」，点 **撤销**。
-- **预期**：两个设置都能改；最近页是开启记录的提示；收藏页照常列出，点了粘贴；收藏空着、记录关着时写「还没有收藏」和打开记录那句；上限是 0 时写上限是 0 那句；记录关着时取消收藏「北京」提示「已取消收藏并删除：「最近」不保留」，它不进最近，撤销后回到收藏。
+- **操作**：看「粘贴后回到键盘」「隐藏敏感信息」「点过的条目移到最前」能不能改；回测试页打开剪贴板面板，看最近页，点 **收藏** 标签，点「公园」。再清空剪贴板数据库（ST-196）看收藏页；打开记录，面板开着时在设置里把上限设为 0，回来看收藏页。上限改回 10，复制「北京」并收藏，在最近里删掉「北京」；关掉记录，在收藏页取消收藏「北京」，点 **撤销**。
+- **预期**：前两个设置都能改，「点过的条目移到最前」灰着（它只管最近）；最近页是开启记录的提示；收藏页照常列出，点了粘贴；收藏空着、记录关着时写「还没有收藏」和打开记录那句；上限是 0 时写上限是 0 那句；记录关着时取消收藏「北京」提示「已取消收藏并删除：「最近」不保留」，它不进最近，撤销后回到收藏。
 - **JVM**：`ClipboardFavoritesUatTest.withTheHistoryOffTheFavouritesStillPaste`、`ClipboardFavoritesUatTest.withTheHistoryOffUnfavouritingTheOnlyCopyDeletesItSaidAndUndone`、`ClipboardFavoritesTest.unfavouritingTheOnlyCopyWithTheHistoryOffOrALimitOf0DeletesItAndItsUndoBringsItBack`、`ClipboardFavoritesUatTest.theEmptyFavouritesSayHowToGetOneWithTheHistoryOffOrALimitOf0`（图）、`ClipboardFavoritesUatTest.theEmptyFavouritesHintFollowsALimitChangedWhileOpen`、`AppPrefsTest.withTheHistoryOffWhatAlsoRulesTheFavouritesStaysSettable`、`ClipboardPagesTest.eachPageShowsItsListItsEmptyHintOrTheHistoryPrompt`、`ClipboardPagesTest.theEmptyFavouritesSayHowToGetOne`（ime-core）；设备上不跑。
 
 ### TB-76 [P1] 从 0.6.2 升级：置顶的在收藏里

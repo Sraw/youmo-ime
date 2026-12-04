@@ -54,9 +54,9 @@ class BaiduClassicTest {
     fun aSkinWithoutTheNewSettingsIsWrittenAsBefore() {
         assertEquals(ONE_VERSION, convert(baidu()).themeXml)
         val two = convert(baidu(listOf("light/", "dark/"))).themeXml
-        assertEquals(8281 to 0x7aef7d19d80a559buL, two.encodeToByteArray().size to fnv(two))
+        assertEquals(8511 to 0xd66f65408dc8b049uL, two.encodeToByteArray().size to fnv(two))
         val ios = convert(baidu(ios = true)).themeXml
-        assertEquals(4375 to 0x930fb47f923e1c17uL, ios.encodeToByteArray().size to fnv(ios))
+        assertEquals(4487 to 0x564daec449de481cuL, ios.encodeToByteArray().size to fnv(ios))
     }
 
     @Test
@@ -416,6 +416,7 @@ class BaiduClassicTest {
   <style select="menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
   <style select="clipboard" fill="@clipboardEntry" color="@keyText"/>
   <style select="picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
   <style select="editing" fill="@altKey"/>
   <style select="voice mic" fill="@first" icon-color="@genericActiveForeground"/>
   <sounds>

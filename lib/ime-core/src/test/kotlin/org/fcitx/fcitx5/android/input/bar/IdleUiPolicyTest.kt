@@ -7,20 +7,20 @@ package org.fcitx.fcitx5.android.input.bar
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.bar.IdleUiPolicy.Display
 import org.fcitx.fcitx5.android.input.bar.IdleUiPolicy.Inputs
-import org.fcitx.fcitx5.android.input.bar.IdleUiPolicy.NumberRowMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class IdleUiPolicyTest {
 
     private val quiet = Inputs(
-        numberRowMode = NumberRowMode.Auto,
+        isNumberRowAsked = false,
         isClipboardFresh = false,
         isInlineSuggestionPresent = false,
         isPasswordField = false,
         isNumberLayout = false,
         isToolbarManuallyToggled = false,
         isCalculationPresent = false,
+        isToolbarShut = false,
     )
 
     private fun decide(change: Inputs.() -> Inputs) = IdleUiPolicy.decide(quiet.change())
@@ -29,21 +29,33 @@ class IdleUiPolicyTest {
     fun whatTheIdleBarShows() = assertRows(
         "with nothing going on the toolbar is closed" to { assertEquals(Display.Empty, IdleUiPolicy.decide(quiet)) },
         "the toolbar opened shows" to { assertEquals(Display.Toolbar, decide { copy(isToolbarManuallyToggled = true) }) },
-        "a forced number row beats everything else" to {
-            assertEquals(Display.NumberRow, decide { copy(isClipboardFresh = true, isInlineSuggestionPresent = true, isPasswordField = true, numberRowMode = NumberRowMode.ForceShow) })
+        "a number row asked for beats everything else" to {
+            assertEquals(Display.NumberRow, decide { copy(isClipboardFresh = true, isInlineSuggestionPresent = true, isPasswordField = true, isNumberRowAsked = true) })
         },
-        "a forced number row shows even on a numeric layout" to { assertEquals(Display.NumberRow, decide { copy(numberRowMode = NumberRowMode.ForceShow, isNumberLayout = true) }) },
-        "a number row asked for comes before a sum's result" to { assertEquals(Display.NumberRow, decide { copy(isCalculationPresent = true, numberRowMode = NumberRowMode.ForceShow) }) },
+        "a number row asked for shows even on a numeric layout" to { assertEquals(Display.NumberRow, decide { copy(isNumberRowAsked = true, isNumberLayout = true) }) },
+        "a number row asked for comes before a sum's result" to { assertEquals(Display.NumberRow, decide { copy(isCalculationPresent = true, isNumberRowAsked = true) }) },
         "a sum's result comes before the clipboard" to { assertEquals(Display.Calculation, decide { copy(isCalculationPresent = true, isClipboardFresh = true) }) },
-        "a sum's result comes before the password number row" to { assertEquals(Display.Calculation, decide { copy(isCalculationPresent = true, isPasswordField = true) }) },
+        "a sum's result comes before a password's toolbar" to { assertEquals(Display.Calculation, decide { copy(isCalculationPresent = true, isPasswordField = true) }) },
         "a fresh clipboard beats an inline suggestion" to { assertEquals(Display.Clipboard, decide { copy(isClipboardFresh = true, isInlineSuggestionPresent = true) }) },
-        "hiding the number row does not hide a clipboard suggestion" to { assertEquals(Display.Clipboard, decide { copy(numberRowMode = NumberRowMode.ForceHide, isClipboardFresh = true) }) },
-        "an inline suggestion beats the password number row" to { assertEquals(Display.InlineSuggestion, decide { copy(isInlineSuggestionPresent = true, isPasswordField = true) }) },
-        "a password field gets the number row" to { assertEquals(Display.NumberRow, decide { copy(isPasswordField = true) }) },
-        "the number row is skipped when the layout is numeric already" to { assertEquals(Display.Empty, decide { copy(isPasswordField = true, isNumberLayout = true) }) },
-        "the number row is skipped when the user hid it" to { assertEquals(Display.Empty, decide { copy(isPasswordField = true, numberRowMode = NumberRowMode.ForceHide) }) },
-        "a password field on a numeric layout falls through to the toolbar rule" to {
+        "an inline suggestion beats a password's toolbar" to { assertEquals(Display.InlineSuggestion, decide { copy(isInlineSuggestionPresent = true, isPasswordField = true) }) },
+        // the number row is a button there, no longer over the toolbar
+        "a password field opens the toolbar, not the number row" to { assertEquals(Display.Toolbar, decide { copy(isPasswordField = true) }) },
+        "a password's toolbar folded there stays folded" to { assertEquals(Display.Empty, decide { copy(isPasswordField = true, isToolbarShut = true) }) },
+        "folded in a password field, opened again it shows" to {
+            assertEquals(Display.Toolbar, decide { copy(isPasswordField = true, isToolbarShut = true, isToolbarManuallyToggled = true) })
+        },
+        "a numeric password keeps the user's toolbar rule" to { assertEquals(Display.Empty, decide { copy(isPasswordField = true, isNumberLayout = true) }) },
+        "a numeric password's toolbar opened shows" to {
             assertEquals(Display.Toolbar, decide { copy(isPasswordField = true, isNumberLayout = true, isToolbarManuallyToggled = true) })
         },
+        "folding elsewhere changes nothing" to { assertEquals(Display.Empty, decide { copy(isToolbarShut = true) }) },
+        "the number row swiped away leaves the password's toolbar" to { assertEquals(Display.Toolbar, decide { copy(isPasswordField = true, isNumberRowAsked = false) }) },
     )
+
+    @Test
+    fun theNumberRowIsOfferedInAPasswordFieldWithoutDigitKeys() {
+        assertEquals(true, IdleUiPolicy.offersNumberRow(isPasswordField = true, isNumberLayout = false))
+        assertEquals(false, IdleUiPolicy.offersNumberRow(isPasswordField = true, isNumberLayout = true))
+        assertEquals(false, IdleUiPolicy.offersNumberRow(isPasswordField = false, isNumberLayout = false))
+    }
 }

@@ -1001,7 +1001,7 @@ into a lookup (one with a wildcard or `;` stays a code), a lookup it started bac
 as typed, up to the longest, nothing of them committed or learned).
 The mode (`TableSession.LookUpMode`) is held per input method by the `SessionFactory`, so it outlives
 sessions made anew; `Snapshot.lookingUp` marks any lookup and `KeyRouter` puts 拼 (`LOOKING_UP`)
-before its preedit. A table's roots (`TableRoots`: 仓颉's one a key, 王码五笔 86's 键名 and roots) show
+before its preedit. A table's roots (`TableRoots`: 仓颉's one a key, 王码五笔 86's 键名 and roots, 98's 码元 by its own 字根图) show
 on its keys as `TableOptions.keyLabels` (`KeyLabels`, the group's `KeyLabels` option, defaulting to the
 preset's in a group an older config already has); 仓颉's preedit and hints are spelt in them
 (`TableOptions.shown`, one character a letter, so cursors are unchanged). What the keyboard needs of
@@ -1111,7 +1111,16 @@ the 重码 typed first after the text before, codes too short to be sorted left 
 order by use (wubi, ziranma, erbi, wubipinyin): a table in its own order is not weighed by the text
 before, so 仓颉 and plain, which 调频 can turn on in the app, are not measured.
 On pinyin.tsv (2026-10-16), the table's order → the word model (low): 五笔 76.4% → 93.3%, 二笔
-63.0% → 91.9%, 自然码 75.1% → 93.1%, 五笔拼音 79.9% → 95.0%.
+63.0% → 91.9%, 自然码 75.1% → 93.1%, 五笔拼音 79.9% → 95.0%. On the same set (2026-12-04) 五笔 98 (`wubi98`, wbx98.data) 74.5% → 94.2%, 五笔拼音 98 (`wubipinyin98`) 79.8% → 95.4%;
+`table-slips` (s0.2) recovers 3.6% of 98's slips (19.4% of the empty codes) and breaks none, 86's 3.4% (16.8%).
+
+五笔 98 is not an input method of its own: `WubiVersion` (86/98, top-level in `androidengine.conf`, one for
+五笔 and 五笔拼音) makes `EngineSettings.tableOf` resolve `engine-wubi` / `engine-wubipinyin` to the tables
+`engine-wubi98` / `engine-wubipinyin98` (`InputMethodCatalog.VERSIONS`). Sessions are made under the resolved
+id, so all a table learns under a code (its `tb:` kind, remembered words, blocks, the order reset, the merged
+order file) is each version's; the listed id, settings group and keyboard stay 86's. The app sets 98 only
+where the text pack lists both tables (`EngineBridge.configure`); a missing 98 table is no error to the
+rare-character grid (`TableRegistry.beyondBasic`).
 
 ## 笔画 (the stroke input method)
 

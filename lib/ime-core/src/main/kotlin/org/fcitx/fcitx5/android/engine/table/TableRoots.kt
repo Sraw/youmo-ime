@@ -53,6 +53,42 @@ class TableRoots(val names: Map<Char, String>, val all: Map<Char, List<String>>,
             inPreedit = false,
         )
 
+        /**
+         * 98 五笔's 键名 and 码元 per key, as 98wubi-tables' 字根图 (透明码元图) draws them; only those that are characters, and
+         * of those only ones the table codes under their key (豕 is gei, 牛 tgk: drawn without a stroke).
+         */
+        val WUBI98: TableRoots = TableRoots(
+            roots("g王 f土 d大 s木 a工 h目 j日 k口 l田 m山 t禾 r白 e月 w人 q金 y言 u立 i水 o火 p之 n已 b子 v女 c又 x幺"),
+            mapOf(
+                'g' to "王 一 五 夫 龶",
+                'f' to "土 士 干 二 十 寸 甘 雨 未",
+                'd' to "大 犬 戊 三 古 石 厂 丆 ナ 镸",
+                's' to "木 丁 西 覀",
+                'a' to "工 匚 戈 弋 七 艹 廾 廿",
+                'h' to "目 丨 上 卜 ⺊ 止 虍",
+                'j' to "日 曰 早 刂 虫",
+                'k' to "口 川",
+                'l' to "田 甲 囗 四 罒 皿 车",
+                'm' to "山 由 贝 冂",
+                't' to "禾 丿 竹 ⺮ 彳 攵 夂",
+                'r' to "白 斤 丘 气 乂 手 扌 龵",
+                'e' to "月 彡 用 力 豸 毛 臼 爫",
+                'w' to "人 亻 八 几 癶",
+                'q' to "金 钅 勹 夕 ⺈ 鸟 儿 犭",
+                'y' to "言 讠 丶 文 方 亠",
+                'u' to "立 辛 六 门 疒 丬 冫 丷 羊 䒑",
+                'i' to "水 氵 氺 小 ⺌",
+                'o' to "火 灬 业 广 米",
+                'p' to "之 辶 廴 冖 宀 礻 衤",
+                'n' to "已 巳 己 乙 尸 心 忄 羽",
+                'b' to "子 孑 了 耳 卩 阝 也 乃 凵 皮",
+                'v' to "女 刀 九 艮 彐 巛",
+                'c' to "又 厶 巴 马",
+                'x' to "幺 弓 匕 母",
+            ).mapValues { it.value.split(' ') },
+            inPreedit = false,
+        )
+
         private fun roots(pairs: String): Map<Char, String> = pairs.split(' ').associate { it[0] to it.substring(1) }
     }
 }

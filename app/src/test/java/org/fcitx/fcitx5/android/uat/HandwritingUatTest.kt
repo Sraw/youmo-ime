@@ -41,7 +41,6 @@ import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
-import org.fcitx.fcitx5.android.input.bar.ui.idle.NumberRow
 import org.fcitx.fcitx5.android.input.candidates.CharCardView
 import org.fcitx.fcitx5.android.input.handwriting.AssetRecognizer
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingPause
@@ -437,7 +436,6 @@ class HandwritingUatTest {
     @Uat("HW-16")
     fun aPasswordIsTypedOnAndHandwritingComesBackAfter() {
         start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-        KeyboardHarness.find<NumberRow>(h.bar)!!.onCollapseListener!!.invoke()
         h.idle()
         h.assertHandwritingGreyed("in the password field")
         assertFalse(KeyboardHarness.find<TextKeyboard>(h.keyboard)!!.keyInkForTest?.writtenOn == true)

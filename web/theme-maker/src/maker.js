@@ -44,7 +44,8 @@
   function fromBuiltin(E, id) {
     const xml = E.themeSource(id);
     if (xml == null) throw new Error('no built-in theme ' + id);
-    return doc(withName(xml, id + '-mine'));
+    // the state after the part (0.7.1) is refused by 0.7.0's reader, the whole theme with it: written before it
+    return doc(withName(xml.replace(/select="picker categories:selected"/g, 'select="picker:selected categories"'), id + '-mine'));
   }
 
 
@@ -249,7 +250,7 @@
       if (!/^\s*</.test(text)) throw new L.ThemeError('not-theme', 'not a theme file');
       // the picker offers every file, so a layout picked here is told where it opens rather than drawn as a broken theme
       if (!F.elements(text, 'theme').length) {
-        if (F.elements(text, 'keyboard').length) throw new Error('这是布局文件，不是主题：在 环境 › 键盘 › 打开 .layout… 里打开');
+        if (F.elements(text, 'keyboard').length) throw new Error('这是布局文件，不是主题：点预览上方的「打开 .layout…」打开');
         throw new L.ThemeError('not-theme', 'no <theme>');
       }
       return { doc: doc(text), notes: [] };
@@ -490,7 +491,7 @@
     return { landscape, width, height: Math.round(dp * e.density) };
   }
   const FORMS = ['normal', 'compact', 'floating', 'left', 'right', 'split', 'flat'];
-  const BOARDS = ['qwerty', 'nine', 'k14', 'k18', 'zhuyin', 'zhuyin-nine', 'stroke', 'number', 'symbols'];
+  const BOARDS = ['qwerty', 'nine', 'k14', 'k18', 'luan17', 'zhuyin', 'zhuyin-nine', 'stroke', 'number', 'symbols'];
 
   const ENV = {
     device: 'oneplus-6t', w: 1080, h: 2340, density: 2.625, landscape: false, board: 'qwerty', form: 'normal', dark: false, shift: 'none',
@@ -512,8 +513,8 @@
     }
     return e;
   }
-  const FIELDS = ['text', 'password', 'url', 'number', 'email', 'phone', 'datetime'];
-  const FIELD_PADS = ['phone', 'datetime'];
+  // a phone's and a date's field are number fields, as the app reads them
+  const FIELDS = ['text', 'password', 'url', 'number', 'email'];
   const IMES = ['pinyin', 'shuangpin', 'english', 'wubi', 'cangjie', 'stroke'];
 
   /** As the app ships it (`punc.mb.zh_CN`): the test holds it to the app's file. */
@@ -530,8 +531,6 @@
     if (e.dark) out.dark = true;
     if (e.shift && e.shift !== 'none') out.shift = e.shift;
     if ((e.field && e.field !== 'text') || (e.ime && e.ime !== 'pinyin')) out.input = { field: e.field || 'text', ime: e.ime || 'pinyin' };
-    // a phone's or a date's field is a number field the app names its pad of, as it does
-    if (FIELD_PADS.includes(e.field)) Object.assign(out.input, { field: 'number', fieldPad: e.field });
     if (e.form === 'compact') out.compact = true;
     else if (e.form === 'floating') out.floating = 1;
     else if (e.form === 'left' || e.form === 'right') out.oneHanded = e.form;
@@ -571,7 +570,7 @@
   }
 
   /**
-   * A `.layout` file's [bytes] as 环境 › 键盘 draws the theme on it (061-custom-layout §10): `{id, name, layout}`, the
+   * A `.layout` file's [bytes] as 打开 .layout… over the preview draws the theme on it (061-custom-layout §10): `{id, name, layout}`, the
    * layout as the engine's readOwnLayout reads it, `oldFaces` its group keys' faces of a page before L8 drawn as now
    * (oldGroupFaces: the file itself the app still refuses); throws with what the page says otherwise (a zip, past the
    * app's size, not UTF-8, one that does not read: its first problem; one of a built-in board's id). A layout the
@@ -614,7 +613,7 @@
     add('error', r.problems);
     add('warning', r.warnings);
     if (!r.ok) return { problems, theme: null, scene: null };
-    // a layout of the user's (环境 › 键盘 › 打开 .layout, 061-custom-layout §10) drawn as it is: the pack's own boards only replace the app's
+    // a layout of the user's (打开 .layout… over the preview, 061-custom-layout §10) drawn as it is: the pack's own boards only replace the app's
     const layout = typeof board === 'string' ? layoutOf(E, d, board, (list) => add('warning', list)) : board;
     const marks = env.marks ? null : defaultMarksOf(E, layout, env);
     // the scroll columns' items: the app draws them itself, a preview has the lists a new install has
@@ -644,6 +643,18 @@
     }
     if (!byMap.has(punctuation)) byMap.set(punctuation, typeof layout === 'string' && !E.layout(layout) ? null : E.defaultMarks(layout, punctuation));
     return byMap.get(punctuation);
+  }
+
+  /**
+   * The keys of [board] (an id or a user's layout) as [d] draws it in [env], by the classes its layout writes
+   * (`{class: [key ids]}`, the layout's order): 按键's 一组键, written `<board>/*.<class>`.
+   */
+  function groups(E, d, board, theme, env) {
+    const layout = typeof board === 'string' ? layoutOf(E, d, board, () => {}) : board;
+    const r = E.keyClasses(layout, theme, env);
+    const out = {};
+    if (r.ok) for (const [id, cs] of Object.entries(r.classes)) for (const c of cs) (out[c] ??= []).push(id);
+    return out;
   }
 
   /**
@@ -885,7 +896,7 @@
   const SKIN_NOTES_HEAD = '从别的输入法的皮肤转换而来。以下没有转过来：';
 
   // LayoutTexts.lacks, as the layout page's (a test holds the two alike): [what, items, pads]
-  const PAD_LABEL = { full: '完整', phone: '电话', datetime: '日期时间' };
+  const PAD_LABEL = { full: '123' };
   const LACKS = {
     backspace: '没有 ⌫：删不了字，打拼音时打错的字母去不掉（不在打字时可以用工具栏的文本编辑面板删）',
     enter: '没有回车：换不了行，也按不了发送、搜索',
@@ -1052,7 +1063,7 @@
 
   root.YoumoMaker = {
     THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, envJson, restoreEnv, check, layoutText, oldGroupFaces, openLayout, layoutOf, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, envJson, restoreEnv, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

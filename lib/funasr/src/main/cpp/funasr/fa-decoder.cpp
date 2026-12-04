@@ -63,12 +63,6 @@ std::string Llm::piece(llama_token t) const {
     return k > 0 ? std::string(buf, k) : std::string();
 }
 
-std::string Llm::text(const std::vector<llama_token> &t) const {
-    std::string s;
-    for (auto x : t) s += piece(x);
-    return s;
-}
-
 namespace {
 
 int decode_at(llama_context *ctx, int n, llama_token *tok, float *embd, int &n_past, int first_logits) {

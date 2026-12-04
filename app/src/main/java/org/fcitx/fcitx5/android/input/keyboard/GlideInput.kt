@@ -44,6 +44,8 @@ class GlideInput(
     private val tapKey: (x: Float, y: Float) -> Unit = { _, _ -> },
     // besides the letters (九键's 1), by their cells: the gap between one and a letter goes as between two letters
     private val strokeKeys: () -> List<KeyPlace> = { emptyList() },
+    // the user's own swipe ways of the key at a stroke's down (KeySwipe.ownWays), which a stroke along gives way to
+    private val ownWays: (x: Float, y: Float) -> KeySwipe.Ways = { _, _ -> KeySwipe.Ways.None },
     private val ink: KeyInk? = null,
     private val writes: () -> Boolean = { false },
     // the letters' hit areas and Shift's
@@ -163,6 +165,7 @@ class GlideInput(
             event.getPointerId(0), event.x, event.y, event.eventTime, onLetter,
             keyWidth, keyHeight, longPressMillis(), stroke = stroking, inGap = inGap, writes = inking != null,
             strokeDistance = strokeStart, liftDistance = if (stroking) keyboard.dp(strokeLift()) else 0f,
+            ownWays = { ownWays(downX, downY) },
         )
         if (inking == null || !touch.gliding) return GlideTouch.Route.KEYS
         feed()

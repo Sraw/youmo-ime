@@ -352,6 +352,10 @@ class SceneBuilder(
         return Expand.rows(layout, fragments, expanding, splitSide)
     }
 
+    /** The maker's 一组键: each key's own `class=` names (not its kind) as [env] shows [layout]; a key of none left out. */
+    internal fun keyClasses(layout: Layout, fragments: Map<String, Fragment>): Map<String, List<String>> =
+        expandedKeys(layout, fragments).filter { !it.attrs.classes.isNullOrEmpty() }.associate { it.key.id to it.attrs.classes.orEmpty() }
+
     /** The maker's cascade check; empty where the key is not on [layout]. */
     internal fun sources(layout: Layout, fragments: Map<String, Fragment>, id: String, part: String?, states: Set<String>): Map<String, Style> {
         val key = expandedKeys(layout, fragments).firstOrNull { it.key.id == id } ?: return emptyMap()
@@ -599,7 +603,7 @@ class SceneBuilder(
 internal fun Env.scrollCategory(kind: String, list: String?): String? {
     if (kind != LayoutReader.SCROLL && kind != ScrollLists.NINE_SIDE) return null
     val i = input
-    return (ScrollLists.shown(kind, list, i.field, i.fieldPad, i.pad, i.ime, i.composing) as? ScrollLists.Shown.Category)?.id
+    return (ScrollLists.shown(kind, list, i.field, i.ime, i.composing) as? ScrollLists.Shown.Category)?.id
 }
 
 /** [id]'s items as the app passed them, else its defaults. */

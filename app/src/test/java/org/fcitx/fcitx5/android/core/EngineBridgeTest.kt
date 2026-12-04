@@ -768,6 +768,23 @@ class EngineBridgeTest {
             }
         }
 
+        // 98 chosen reaches the engine only with a text pack that has its tables (a v1 pack: 86's are typed)
+        @Test
+        fun wubi98ReachesTheEngineOnlyWithItsTables() {
+            try {
+                bridge.hasWubi98 = { false }
+                bridge.configure(EngineSettings(wubi98 = true))
+                assertFalse(bridge.engines.settings.wubi98)
+                bridge.hasWubi98 = { true }
+                bridge.configure(EngineSettings(wubi98 = true))
+                assertTrue(bridge.engines.settings.wubi98)
+                bridge.configure(EngineSettings(wubi98 = false))
+                assertFalse(bridge.engines.settings.wubi98)
+            } finally {
+                bridge.close()
+            }
+        }
+
         // the keyboard draws the user's letters: the engine must read the keys by them
         @Test
         fun theEngineTakesTheNineKeysLettersOnConfigureAndAgainOnReload() {

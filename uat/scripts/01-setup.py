@@ -109,11 +109,12 @@ def set09(d):
     s = d.screen()
     t = s.texts(where="all")
     check(any("选择输入法" in x for x in t), f"长按后屏幕上 {t[:10]}")
-    # Android 14's picker lists each enabled input method's subtypes: ours as 拼音, 英文
+    # ours once: not a line an input method (拼音, 英文) as the system's added subtypes gave from Android 14 on
     i = next(i for i, x in enumerate(t) if "选择输入法" in x)
-    items = t[i + 1:i + 6]
+    items = t[i + 1:i + 8]
     # the other: AOSP's keyboard on redroid, Gboard on the emulator's google_apis image
-    check("拼音" in items and any("Android" in x or "键盘" in x or "Gboard" in x for x in items), f"选择框里 {items}")
+    check(any("幽默" in x for x in items) and not any(x in ("拼音", "英文", "双拼") for x in items)
+          and any("Android" in x or "键盘" in x or "Gboard" in x for x in items), f"选择框里 {items}")
     d.back(0.8)
     return f"系统选择输入法框：{items[:4]}"
 

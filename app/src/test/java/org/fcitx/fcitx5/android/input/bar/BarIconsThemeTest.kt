@@ -29,7 +29,6 @@ import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.bar.ui.idle.ClipboardSuggestionUi
-import org.fcitx.fcitx5.android.input.bar.ui.idle.NumberRow
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.candidates.floating.PaginationUi
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardUi
@@ -498,9 +497,7 @@ class BarIconsThemeTest {
             harness?.close()
             val h = shown(theme)
             h.start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-            // a password's bar is the number row, put away by a swipe right: the ▾ then turns to bring it back
-            val row = KeyboardHarness.find<NumberRow>(h.bar)!!
-            h.swipe(row, h.box(row).height() * 2f, 0f)
+            // a password's bar is its toolbar: the ▾ turns to bring the number row
             h.relayout()
             val hide = h.button(R.string.hide_keyboard)
             val box = h.box(hide)

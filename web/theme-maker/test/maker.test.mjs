@@ -39,6 +39,9 @@ test('a built-in theme starts a document named apart from it, which the engine r
     const d = M.fromBuiltin(E, id);
     assert.equal(M.themeName(d.xml), id + '-mine');
     assert.ok(E.readTheme(d.xml, null, null).ok, id);
+    // the built-in writes picker categories:selected, which 0.7.0 refuses; the document the old form, read the same
+    assert.ok(!d.xml.includes('categories:selected'), id);
+    if (E.themeSource(id).includes('picker categories:selected')) assert.ok(d.xml.includes('select="picker:selected categories"'), id);
   }
   assert.throws(() => M.fromBuiltin(E, 'none'), /no built-in theme/);
 });
@@ -469,6 +472,38 @@ test("a pack's own layout of a board is the one the preview draws; one that does
   const r = M.check(E, bad, 'zhuyin', M.envJson(E, M.ENV), null);
   assert.ok(r.problems.some((p) => p.level === 'warning' && p.message.startsWith('layouts/zhuyin.xml')), JSON.stringify(r.problems));
   assert.deepEqual(keys(bad), keys(d));
+});
+
+// 按键's 一组键: the classes the drawn board's layout writes (the pack's own where it replaces the app's), and the select=
+// the panel writes for one takes exactly those keys
+test('a board\'s keys by class are its drawn layout\'s, and <board>/*.<class> styles those keys', () => {
+  const d = M.fromBuiltin(E, 'material');
+  const env = M.envJson(E, M.ENV);
+  const theme = M.check(E, d, 'qwerty', env, null).theme;
+  assert.ok((M.groups(E, d, 'qwerty', theme, env)['alt-text'] || []).includes('lang'));
+  // the app's 注音 comes grouped: 21 initials, 3 medials, 13 finals, 4 tones
+  const builtin = M.groups(E, d, 'zhuyin', theme, env);
+  assert.deepEqual(['initial', 'medial', 'final', 'tone'].map((c) => (builtin[c] || []).length), [21, 3, 13, 4]);
+  // a pack's own zhuyin.xml: its classes, not the app's
+  const classed = E.layoutSource('zhuyin').replace(/ class="[^"]*"/g, '').replace(/<key id="q"/, '<key id="q" class="initial"').replace(/<key id="w"/, '<key id="w" class="initial"')
+    .replace(/<key id="3"/, '<key id="3" class="tone"');
+  const xml = F.setProp(d.xml, F.selector({ range: 'class', board: 'zhuyin', group: 'initial' }), 'fill', '#ff0000');
+  const doc = M.doc(xml, d.files, { 'zhuyin.xml': classed });
+  const g = M.groups(E, doc, 'zhuyin', theme, env);
+  assert.deepEqual(g.initial, ['q', 'w']);
+  assert.deepEqual(g.tone, ['3']);
+  const r = M.check(E, doc, 'zhuyin', env, null);
+  const layout = M.layoutOf(E, doc, 'zhuyin', () => {});
+  const fillOf = (key) => E.sources(layout, r.theme, env, { widget: 'key', key }).sources.find((s) => s.property === 'fill');
+  assert.equal(F.styles(xml)[fillOf('q').order].select, 'zhuyin/*.initial');
+  assert.notEqual(F.styles(xml)[fillOf('e').order].select, 'zhuyin/*.initial');
+  // several keys picked: each of them, no other
+  const picked = F.setProp(d.xml, F.selector({ range: 'picked', board: 'zhuyin', key: 'e', keys: ['q', 'e'] }), 'fill', '#00ff00');
+  const r2 = M.check(E, M.doc(picked, d.files), 'zhuyin', env, null);
+  const select = (key) => F.styles(picked)[E.sources('zhuyin', r2.theme, env, { widget: 'key', key }).sources.find((s) => s.property === 'fill').order].select;
+  assert.equal(select('q'), 'zhuyin/q, zhuyin/e');
+  assert.equal(select('e'), 'zhuyin/q, zhuyin/e');
+  assert.notEqual(select('w'), 'zhuyin/q, zhuyin/e');
 });
 
 // the app reads a pack's fragments only where its board includes them; read as fragments, its other boards failed

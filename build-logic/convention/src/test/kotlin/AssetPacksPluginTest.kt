@@ -62,7 +62,7 @@ class AssetPacksPluginTest {
         task.releaseKeys.set(keys.resolve("release.pub"))
         task.outputDir.set(out)
         task.pack()
-        return out.resolve("youmo-$id-v$version.youmopack")
+        return out.resolve("${AssetPacksPlugin.filePrefix(id)}$version.youmopack")
     }
 
     private fun manifestOf(pack: File): Map<*, *> = ZipFile(pack).use { zip ->
@@ -95,14 +95,18 @@ class AssetPacksPluginTest {
         val enhanced = pack(listOf(sources("voice/llm.gguf" to "y")), out, keys = keys, id = "voice-fun", version = 1, format = 2)
         val manifest = manifestOf(enhanced)
         assertEquals(listOf("voice", 1, 2, "fun"), listOf(manifest["pack"], manifest["version"], manifest["format"], manifest["engine"]))
-        val listing = AssetPacksPlugin.Listing.read(out.resolve("youmo-voice-fun-v1.json"))
+        val listing = AssetPacksPlugin.Listing.read(out.resolve("youmo-voice-enhanced-v1.json"))
         assertEquals(listOf("voice-fun", 2), listOf(listing.id, listing.format))
         // the basic pack names no engine, as every pack before engines
         assertEquals(listOf("voice", null), manifestOf(basic).let { listOf(it["pack"], it["engine"]) })
-        // a new voice pack deletes its old version's files only, not the enhanced pack's
+        // a new voice pack deletes its old version's files only (under its old name too), not the enhanced pack's
+        for (old in listOf("youmo-voice-v2.youmopack", "youmo-voice-v2.json", "youmo-voice-fun-v0.json")) out.resolve(old).writeText("")
         pack(listOf(sources("voice/encoder.ort" to "z")), out, keys = keys, id = "voice", version = 3)
         assertEquals(
-            setOf("youmo-voice-v3.youmopack", "youmo-voice-v3.json", "youmo-voice-fun-v1.youmopack", "youmo-voice-fun-v1.json"),
+            setOf(
+                "youmo-voice-basic-v3.youmopack", "youmo-voice-basic-v3.json", "youmo-voice-enhanced-v1.youmopack", "youmo-voice-enhanced-v1.json",
+                "youmo-voice-fun-v0.json",
+            ),
             out.list()!!.toSet(),
         )
         assertTrue(AssetPacksPlugin.verifies(raw, ZipFile(enhanced).use { it.getInputStream(it.getEntry("manifest.json")).readBytes() },

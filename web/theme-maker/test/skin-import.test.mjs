@@ -184,8 +184,8 @@ test('a file picked that is neither a theme nor a skin is refused in words the t
   assert.equal(await words('照片.png', photo), '这不是主题文件（.theme 或 theme.xml）');
   assert.equal(await words('x.bin', Uint8Array.of(0, 1, 2, 250)), '这不是主题文件（.theme 或 theme.xml）');
   assert.equal(await words('notes.xml', enc('<?xml version="1.0"?><notes/>')), '这不是主题文件（.theme 或 theme.xml）');
-  assert.equal(await words('k17.layout', layout), '这是布局文件，不是主题：在 环境 › 键盘 › 打开 .layout… 里打开');
-  // 环境 › 键盘 › 打开 .layout… and the layout page's 打开文件…
+  assert.equal(await words('k17.layout', layout), '这是布局文件，不是主题：点预览上方的「打开 .layout…」打开');
+  // 打开 .layout… over the preview and the layout page's 打开文件…
   const theme = L.writeZip([['theme.xml', enc('<theme name="x"/>')]]);
   for (const [bytes, said] of [[photo, '不是 UTF-8 文本'], [theme, '这是主题包（.theme），不是 .layout 布局文件'], [enc('hello'), '不是布局文件：没有 <keyboard>']]) {
     assert.throws(() => M.openLayout(E, bytes), { message: said });

@@ -185,6 +185,16 @@ test('the 按键 panel: its range, scene and state make the select= the line on 
   assert.equal(F.selector({ range: 'board', board: 'nine', scene: 'field=password' }), '@field=password nine/*');
   assert.equal(F.selector({ range: 'enter', part: 'label' }), 'key.enter label');
   assert.equal(F.selector({ range: 'picked', board: null, key: null }), null);
+  // several keys picked: one selector each, the scene, state and part on every one
+  assert.equal(F.selector({ range: 'picked', board: 'zhuyin', key: '2', keys: ['1', ',', '2'], scene: 'dark', state: 'pressed', part: 'label' }),
+    '@dark zhuyin/1:pressed label, @dark zhuyin/\\,:pressed label, @dark zhuyin/2:pressed label');
+  assert.equal(F.selector({ range: 'class', board: 'zhuyin', group: 'initial' }), 'zhuyin/*.initial');
+  assert.equal(F.selector({ range: 'class', board: 'zhuyin-nine', group: 'tone', state: 'pressed' }), 'zhuyin-nine/*.tone:pressed');
+  assert.equal(F.selector({ range: 'class', board: 'zhuyin', group: '' }), null);
+  for (const sel of ['@dark zhuyin/1:pressed label, @dark zhuyin/\\,:pressed label', 'zhuyin/*.initial', 'zhuyin-nine/*.tone:pressed']) {
+    const r = read(F.setProp(nord, sel, 'fill', '#ff0000'));
+    assert.deepEqual(r.warnings, [], sel);
+  }
   for (const sel of ['key.letter:pressed', '@compact key', 'qwerty/q:pressed', 'number/\\*', '@field=password nine/*', 'key.enter label', '@dark key.space:locked']) {
     read(F.setProp(nord, sel, 'radius', '6dp'));
   }

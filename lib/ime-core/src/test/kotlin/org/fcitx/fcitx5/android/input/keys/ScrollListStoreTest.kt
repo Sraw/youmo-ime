@@ -84,17 +84,26 @@ class ScrollListStoreTest {
 
     @Test
     fun theDefaultsOrNoneAreNoSetting() {
-        val s = ScrollListStore.Empty.with("phone", listOf(Text("#")))
-        assertEquals("@1", s.with("phone", ScrollDefaults.of("phone")!!).serialize())
-        assertEquals("@1", s.with("phone", emptyList()).serialize())
-        assertEquals("@1", s.without(listOf("phone")).serialize())
+        val s = ScrollListStore.Empty.with("url", listOf(Text("#")))
+        assertEquals("@1", s.with("url", ScrollDefaults.of("url")!!).serialize())
+        assertEquals("@1", s.with("url", emptyList()).serialize())
+        assertEquals("@1", s.without(listOf("url")).serialize())
     }
 
     @Test
     fun theMenusRemoveAndToFront() {
-        val s = ScrollListStore.Empty.removed("datetime", 1)
-        assertEquals(listOf(Text("-"), Text(":")), s["datetime"])
-        assertEquals(listOf(Text(":"), Text("-")), s.toFront("datetime", 1)["datetime"])
+        val s = ScrollListStore.Empty.removed("email", 1)
+        assertEquals(listOf(Text("@"), Text(".com")), s["email"].take(2))
+        assertEquals(listOf(Text(".com"), Text("@")), s.toFront("email", 1)["email"].take(2))
+    }
+
+    // 0.7.0's phone and date lists, whose fields have the number pad's now: a change to them, stored or in a backup, is dropped
+    @Test
+    fun theListsMergedAwayAreDropped() {
+        val s = ScrollListStore.parse("@1\nphone\tt|#\ndatetime\tt|.\nnumber\tt|=")
+        assertFalse(s.isSet("phone") || s.isSet("datetime"))
+        assertEquals(listOf(Text("=")), s["number"])
+        assertEquals("@1\nnumber\tt|=", s.serialize())
     }
 
     @Test

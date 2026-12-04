@@ -83,6 +83,10 @@ class EngineBridge {
         return true
     }
 
+    /** Whether the text pack has 98's tables; a test's says. */
+    @VisibleForTesting
+    internal var hasWubi98: () -> Boolean = PackStore::hasWubi98
+
     /** A test's may throw. */
     @VisibleForTesting
     internal var makeOnKeys: (String) -> Unit = { engines.make(it) }
@@ -454,7 +458,8 @@ class EngineBridge {
      * while others are typed on ([turnAt] waiting): their remade session would drop what was typed. On the fcitx thread too.
      */
     fun configure(settings: EngineSettings) {
-        engines.settings = settings.copy(nineKeys = nineKeys(), ownKeys = inUseOf ?: EngineState.ownKeys)
+        // 98 chosen with a text pack without its tables (restored from another phone): 五笔 types 86's
+        engines.settings = settings.copy(nineKeys = nineKeys(), ownKeys = inUseOf ?: EngineState.ownKeys, wubi98 = settings.wubi98 && hasWubi98())
         EngineState.shuangpinScheme = engines.settings.scheme
         EngineState.englishSuggestsState.value = engines.settings.englishSuggest
         EngineState.candidateReadingState.value = engines.settings.candidateReading
@@ -550,6 +555,9 @@ class EngineBridge {
 
     /** None while the engine is not made; it is not made to answer: the keyboard waits. */
     fun tableKeys(im: String): Set<Char> = made?.tableKeys(im).orEmpty()
+
+    /** [Engines.withheld]; none before the engines are made, as no text of theirs is shown yet. */
+    fun withheld(text: String): Boolean = made?.withheld(text) ?: false
 
     companion object {
         // one latch whichever input method is written on: the recognizer's readings are pinyin's data

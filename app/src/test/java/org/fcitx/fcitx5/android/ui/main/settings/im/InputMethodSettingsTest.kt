@@ -138,7 +138,7 @@ class InputMethodSettingsTest {
             InputMethodCatalog.STROKE to listOf(TableSettings.ORDER_POLICY, TableSettings.OFFER_WORDS),
         ) + InputMethodCatalog.TABLES.mapValues { (_, method) ->
             TableSettings.KEYS.toList() + InputMethodSettings.RESET_TABLE_ORDER + AppPrefs.TABLE_KEYBOARD_LAYOUT + listOfNotNull(TableSettings.KEY_LABELS.takeIf { method.options.roots != null })
-        }
+        }.mapValues { (im, keys) -> if (im == InputMethodCatalog.WUBI || im == InputMethodCatalog.WUBI_PINYIN) keys + EngineSettings.WUBI_VERSION else keys }
         assertEquals(appInputMethods.toSet(), own.keys)
         appInputMethods.forEach { page ->
             val keys = keys(page)
@@ -191,7 +191,27 @@ class InputMethodSettingsTest {
         val fuzzy = InputMethodSettings.SHARED.flat().filterIsInstance<Flags>().single()
         assertEquals(EngineSettings.FUZZY, fuzzy.path)
         assertEquals(Fuzzy.entries.map { it.name }.sorted(), fuzzy.flags.map { it.first }.sorted())
-        assertEquals((TableSettings.KEYS + TableSettings.KEY_LABELS).sorted(), keys("engine-wubi").filter { it !in listOf(InputMethodSettings.SHARED_LINK, InputMethodSettings.RESET_TABLE_ORDER, AppPrefs.TABLE_KEYBOARD_LAYOUT) }.sorted())
+        assertEquals((TableSettings.KEYS + TableSettings.KEY_LABELS + EngineSettings.WUBI_VERSION).sorted(), keys("engine-wubi").filter { it !in listOf(InputMethodSettings.SHARED_LINK, InputMethodSettings.RESET_TABLE_ORDER, AppPrefs.TABLE_KEYBOARD_LAYOUT) }.sorted())
+    }
+
+    // one choice on both 五笔 pages; 98 refused while the text pack lacks its tables
+    @Test
+    fun wubisVersionIsOneChoiceAnd98NeedsTheTextPacksTables() {
+        val version = item(InputMethodCatalog.WUBI, EngineSettings.WUBI_VERSION) as Choice
+        assertSame(version, item(InputMethodCatalog.WUBI_PINYIN, EngineSettings.WUBI_VERSION))
+        assertEquals(listOf("86", "98"), version.values)
+        assertEquals("86", version.nearest(""))
+        val was = InputMethodSettings.wubi98Here
+        try {
+            InputMethodSettings.wubi98Here = { false }
+            assertNotNull(version.refused("98"))
+            assertNull(version.refused("86"))
+            InputMethodSettings.wubi98Here = { true }
+            assertNull(version.refused("98"))
+        } finally {
+            InputMethodSettings.wubi98Here = was
+        }
+        assertFalse(EngineSettings.WUBI_VERSION in keys(InputMethodCatalog.CANGJIE))
     }
 
     @Test
