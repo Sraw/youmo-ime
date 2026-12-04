@@ -20,6 +20,7 @@ import android.widget.inline.InlineContentView
 import androidx.annotation.Keep
 import androidx.annotation.RequiresApi
 import androidx.annotation.VisibleForTesting
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -60,6 +61,7 @@ import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.candidates.expanded.window.GridExpandedCandidateWindow
 import org.fcitx.fcitx5.android.input.candidates.horizontal.HorizontalCandidateComponent
+import org.fcitx.fcitx5.android.input.clipboard.ClipboardChunksWindow
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.fcitx.fcitx5.android.input.dependency.UniqueViewComponent
 import org.fcitx.fcitx5.android.input.dependency.context
@@ -85,7 +87,6 @@ import org.fcitx.fcitx5.android.input.status.StatusAreaWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.scene.engine.section
-import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.appContext
 import org.mechdancer.dependency.DynamicScope
 import org.mechdancer.dependency.manager.must
@@ -142,6 +143,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     private val clipboardSuggestion = prefs.clipboard.clipboardSuggestion
     private val clipboardMaskSensitive by prefs.clipboard.clipboardMaskSensitive
+    private val clipboardMoveUsedFirst by prefs.clipboard.clipboardMoveUsedFirst
     private val calculationReplacesSum by prefs.keyboard.calculationReplacesSum
 
     private var clipboardTimeoutJob: Job? = null
@@ -171,11 +173,14 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 if (it.text.isEmpty()) {
                     isClipboardFresh = false
                 } else {
-                    idleUi.clipboardUi.text.text = if (it.sensitive && clipboardMaskSensitive) {
+                    val masked = it.sensitive && clipboardMaskSensitive
+                    idleUi.clipboardUi.text.text = if (masked) {
                         ClipboardEntry.BULLET.repeat(min(42, it.text.length))
                     } else {
                         clipboardPreview(it.text)
                     }
+                    // its pieces would show what the dots hide
+                    idleUi.clipboardUi.offerSplit(!masked)
                     isClipboardFresh = true
                     launchClipboardTimeoutJob()
                 }
@@ -359,19 +364,22 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 showToggle(button, made)
             }
             clipboardUi.suggestionView.apply {
-                setOnClickListener {
-                    shownEntry?.let {
-                        service.commitOverEngine(it.text)
-                    }
+                fun dropSuggestion() {
                     clipboardTimeoutJob?.cancel()
                     clipboardTimeoutJob = null
                     isClipboardFresh = false
                     evalIdleUiState()
                 }
-                setOnLongClickListener {
+                setOnClickListener {
                     shownEntry?.let {
-                        AppUtil.launchClipboardEdit(context, it.id, lastEntry = it.id == ClipboardManager.lastEntry?.id)
+                        service.commitOverEngine(it.text)
+                        if (clipboardMoveUsedFirst) service.lifecycleScope.launch { ClipboardManager.used(listOf(it.id)) }
                     }
+                    dropSuggestion()
+                }
+                setOnLongClickListener {
+                    shownEntry?.let { windowManager.attachWindow(ClipboardChunksWindow(it.text, it.id, page = null)) }
+                    dropSuggestion()
                     true
                 }
             }

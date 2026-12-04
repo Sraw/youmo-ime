@@ -9,6 +9,7 @@ import android.content.ClipDescription
 import android.os.PersistableBundle
 import android.view.View
 import android.widget.TextView
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -117,6 +118,61 @@ class ClipboardSplitUatTest {
         assertEquals(listOf("1", "2", "3"), listOf("li", "@", "x.com").map(::place))
         h.tap(h.entry(s(R.string.clipboard_split_commit))!!)
         assertEquals("li@x.com", h.field.text.toString())
+    }
+
+    private fun suggestion(prefix: String): View {
+        val t = KeyboardHarness.all(h.inputView).firstOrNull { h.shown(it) && it is TextView && it.text.startsWith(prefix) }
+            ?: error("no $prefix in ${h.texts(h.inputView)}")
+        return generateSequence(t) { it.parent as? View }.first { it.hasOnClickListeners() }
+    }
+
+    private fun longClickLabel(v: View): String? = AccessibilityNodeInfoCompat.wrap(v.createAccessibilityNodeInfo()).actionList
+        .firstOrNull { it.id == AccessibilityNodeInfoCompat.ACTION_LONG_CLICK }?.label?.toString()
+
+    @Test
+    @Uat("TB-09a")
+    fun theBarsSuggestionHeldIsSplitAndGoesBackToTheKeys() {
+        h.start()
+        h.copied("发到 li@x.com 看看")
+        h.start()
+        assertEquals(s(R.string.clipboard_split), longClickLabel(suggestion("发到")))
+        held(suggestion("发到"))
+        h.waitFor("the pieces shown") { h.entry("x.com") != null }
+        // back to the keys, not the clipboard's list
+        h.tap(h.described(s(R.string.back_to_keyboard)))
+        h.waitFor("the keys back") { h.entry("x.com") == null }
+        assertTrue(h.texts().toString(), h.texts(h.inputView).none { it.startsWith("发到") })
+        assertTrue("no list", h.entry(s(R.string.clipboard_recent)) == null)
+        h.copied("发到 li@x.com 看看")
+        h.start()
+        held(suggestion("发到"))
+        h.waitFor("the pieces shown") { h.entry("x.com") != null }
+        h.tap(piece("li"))
+        h.tap(h.entry(s(R.string.clipboard_split_commit))!!)
+        assertEquals("li", h.field.text.toString())
+        h.waitFor("the keys back") { h.entry("x.com") == null }
+        assertTrue(h.texts(h.inputView).none { it.startsWith("发到") })
+    }
+
+    @Test
+    @Uat("TB-09a")
+    fun theBarsSuggestionOfDotsIsNotSplit() {
+        h.start()
+        ClipboardManager.lastClipTimestamp = -1L
+        ClipboardManager.lastEntry = null
+        val clip = ClipData.newPlainText("", "mima1234").apply {
+            description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
+        }
+        h.service.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(clip)
+        h.waitFor("stored") { ClipboardManager.lastEntry?.text == "mima1234" }
+        h.start()
+        val dots = suggestion("•")
+        assertFalse("not held", dots.isLongClickable)
+        assertEquals(null, longClickLabel(dots))
+        // a press held long and let go pastes, as a tap
+        h.longPress(dots)
+        assertEquals("mima1234", h.field.text.toString())
+        assertTrue("no pieces", h.entry(s(R.string.clipboard_split_commit)) == null)
     }
 
     // the panel's lock holds for its 切词 too: 上屏 stays on the pieces for the next

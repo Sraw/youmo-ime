@@ -305,6 +305,8 @@
     <string name="clipboard_mask_sensitive">Mask sensitive data (such as passwords)</string>
     <string name="clipboard_clear_urls">Remove tracking parameters from links</string>
     <string name="clipboard_clear_urls_summary">Clean copied links with ClearURLs rules before they enter clipboard history. The system clipboard is left unchanged.</string>
+    <string name="clipboard_move_used_first">Move pasted entries to the top</string>
+    <string name="clipboard_move_used_first_summary">Entries pasted from Recent (also from the bar\'s suggestion and Split into words) go to the top. Off: ordered by when they were copied.</string>
     <string name="auto_pairs">Type brackets and quotes in pairs</string>
     <string name="calculation_replaces_sum">Tapping a sum\'s result replaces the sum</string>
     <string name="space_swipe_move_cursor">Swipe space to move the cursor</string>
