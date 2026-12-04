@@ -2578,7 +2578,8 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   ends; envPeak, peakGainDb and vadWindows as above; `VoiceQuiet.summary` (windows, with sound, voiced, the floor, the
   3rd loudest, the segments judged and each one's last `VoiceQuiet.Why`: voiced, soft, blind kept; unvoiced, latin,
   no_level dropped); and whether anything was typed. A tester's log tells a VAD that heard nothing from a gate that
-  dropped what it heard.
+  dropped what it heard. The line is written by `VoiceTalkLine` (ime-core); uat/scripts/12-voice.py's `fun_talk` reads
+  it as name=value pairs, and `VoiceTalkLineTest` holds the two to each other with the script's own pattern.
 - **Quiet**: `VoiceQuiet` (ime-core) decides per recognizer segment whether it is typed (and shown).
   `VoiceSegments` (ime-core) cuts the talk into those segments and asks it; `VoiceRecognition` is
   its seam to the recognizer (sherpa-onnx in VoiceListener, a script in VoiceSegmentsTest); the one
