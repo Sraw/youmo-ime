@@ -18,8 +18,6 @@ object ScrollDefaults {
     const val NINE = "nine"
     const val NINE_ENGLISH = "nine-english"
     const val NUMBER = "number"
-    const val PHONE = "phone"
-    const val DATETIME = "datetime"
     const val URL = "url"
     const val EMAIL = "email"
 
@@ -30,14 +28,15 @@ object ScrollDefaults {
         NINE to texts(",", ".", "?", "!", "…", "、", ":", "~", "@"),
         NINE_ENGLISH to texts(",", ".", "?", "!", "'", "-", ":", ";", "@"),
         NUMBER to texts("+", "-", "*", "/", "%", ",", ":", "(", ")", "#"),
-        PHONE to texts("+", "*", "#", "-", "(", ")", ","),
-        DATETIME to texts("-", "/", ":"),
         URL to texts("/", ".", ".com", ":", "-", "_", "?", "=", "&", "#", ".cn", ".net", ".org"),
         EMAIL to texts("@", ".", ".com", "-", "_", "+", ".cn", ".net", ".org"),
     )
 
     /** In the order settings list them. */
     val IDS: List<String> = LISTS.keys.toList()
+
+    /** 0.7.0's phone and date-time lists, whose fields have the number pad's now: a layout's `list=` of them is [NUMBER]'s, a change stored to them dropped. */
+    val MERGED: Set<String> = setOf("phone", "datetime")
 
     /** Null for an id not among [IDS]. */
     fun of(id: String): List<ScrollItem>? = LISTS[id]

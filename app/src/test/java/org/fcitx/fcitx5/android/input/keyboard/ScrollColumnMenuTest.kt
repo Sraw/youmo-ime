@@ -503,9 +503,12 @@ class ScrollColumnMenuTest {
 
     @Test
     @Uat("ST-220")
-    fun aPhoneFieldsColumnOnTheNineKeysIsThePhones() {
+    fun aPhoneFieldsColumnOnTheNineKeysIsTheNineKeysOwn() {
+        start()
+        val nine = column().map { it.text.toString() }
+        h.close()
         start(inputType = InputType.TYPE_CLASS_PHONE)
         h.tap(h.key(s(R.string.picker_back)))
-        assertEquals(listOf("+", "*", "#", "-", "(", ")", ","), column().map { it.text.toString() })
+        assertEquals(nine, column().map { it.text.toString() })
     }
 }

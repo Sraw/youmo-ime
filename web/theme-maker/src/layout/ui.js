@@ -183,7 +183,6 @@
     $('env-shape').textContent = s.widthDp + ' dp 宽，按' + (s.landscape ? '横屏' : '竖屏') + '排';
     const number = family === 'number';
     $('env-field-label').hidden = number;
-    $('env-pad-label').hidden = !number;
   }
 
   function fillEnv() {
@@ -193,7 +192,6 @@
     $('env-ime').value = env.ime;
     $('env-shift').value = env.shift;
     $('env-field').value = env.field;
-    $('env-pad').value = env.pad;
     $('env-up').value = env.upAt;
     $('env-down').value = env.downAt;
     $('env-theme').value = env.theme;
@@ -205,7 +203,7 @@
     const dev = M.DEVICES.find((x) => x.id === $('env-device').value) || M.DEVICES[0];
     Object.assign(env, {
       device: dev.id, w: dev.w, h: dev.h, density: dev.density, turned: $('env-turned').value === 'turned', form: $('env-form').value,
-      ime: $('env-ime').value, shift: $('env-shift').value, field: $('env-field').value, pad: $('env-pad').value,
+      ime: $('env-ime').value, shift: $('env-shift').value, field: $('env-field').value,
       upAt: $('env-up').value, downAt: $('env-down').value, theme: $('env-theme').value,
     });
     keep();
@@ -860,18 +858,6 @@
       line('列数', field(a.columns, (v) => setK('columns', v), { type: 'number', min: 1, max: 100, step: 1, placeholder: '10', 'aria-label': '列数' })),
       line('分体时', choice([['', '默认（放在一边）'], ['split', '分成两半'], ['side', '放在一边'], ['none', '不分']], a['on-split'] || '', (v) => setK('on-split', v), { 'aria-label': '分体方式' })),
     ];
-    if (a.family === 'number') {
-      // an older pad's name is read as the full pad's, as the engine reads it; another unknown one is the engine's error
-      const merged = ['digits', 'signed', 'decimal', 'signed-decimal'];
-      const pads = (x) => new Set((keyboardAttrs(x).pads || '').split(' ').filter(Boolean).map((p) => (merged.includes(p) ? 'full' : p)));
-      const on = pads(xml);
-      out.push(line('数字键盘', ...FORMAT.pads.map((pad) => h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: on.has(pad), onchange: (e) => {
-        // a box kept over a change does not have the set it was drawn with
-        const now = pads(xmlNow());
-        if (e.target.checked) now.add(pad); else now.delete(pad);
-        setK('pads', FORMAT.pads.filter((x) => now.has(x)).join(' '));
-      } }), LM.PAD_LABEL[pad] || pad))));
-    }
     if (a.family === 'grouped') out.push(h('h3', {}, '分组字母'), groupBar());
     return out;
   }
@@ -1105,7 +1091,6 @@
     options($('env-ime'), LM.IMES.map((x) => [x.id, x.label]));
     options($('env-shift'), LM.SHIFTS);
     options($('env-field'), LM.FIELDS);
-    options($('env-pad'), FORMAT.pads.map((p) => [p, LM.PAD_LABEL[p] || p]));
     options($('env-up'), LM.AT);
     options($('env-down'), LM.AT);
     options($('env-theme'), E.themes().map((t) => [t, THEME_LABEL[t] || t]));
@@ -1221,7 +1206,7 @@
       if (answer === 'restore') {
         try {
           if (!LM.info(kept.doc.xml)) throw new Error('没有 <keyboard>');
-          env = LM.restoreEnv(kept.env, [...E.themes()], [...FORMAT.pads]);
+          env = LM.restoreEnv(kept.env, [...E.themes()]);
           fillEnv();
           const restored = M.oldGroupFaces(kept.doc.xml);
           history = new M.History(M.doc(restored.xml));

@@ -241,7 +241,9 @@ object LayoutReader {
         val a = Attributes(el, p)
         val kind = a.oneOf("kind", SLOT_KINDS) ?: a.required("kind")
         val scroll = kind == SCROLL
-        val list = a.oneOf("list", ScrollDefaults.IDS)
+        val list = a.string("list")?.takeIf { it in ScrollDefaults.MERGED }
+            ?.let { ScrollDefaults.NUMBER.also { _ -> a.warn("list=: \"$it\" is the number pad's list now: such a field has that pad") } }
+            ?: a.oneOf("list", ScrollDefaults.IDS)
         val direction = a.value("direction", "vertical|horizontal") { raw -> Direction.entries.firstOrNull { it.xml == raw } }
         val show = a.value("show", "1–$MAX_SHOW") { raw -> raw.toIntOrNull()?.takeIf { it in 1..MAX_SHOW && raw == it.toString() } }
         if (scroll && list == null && a.string("list") == null) a.problem("list= is required on a scroll slot")
@@ -439,10 +441,10 @@ object LayoutReader {
     private const val DEFAULT_COLUMNS = 10.0
     private val IDENT = Regex("[a-z0-9]+(-[a-z0-9]+)*")
 
-    val PADS = listOf("full", "phone", "datetime")
+    val PADS = listOf("full")
 
     /** Older pads whose fields have the full one: a board naming them is for it, a key's `when="pad=…"` of them never holds. */
-    private val MERGED_PADS = setOf("digits", "signed", "decimal", "signed-decimal")
+    private val MERGED_PADS = setOf("digits", "signed", "decimal", "signed-decimal", "phone", "datetime")
     private val PAD_LIST = Regex("[a-z-]+( [a-z-]+)*")
     private const val MAX_META = 64
     private const val MAX_DESCRIPTION = 200

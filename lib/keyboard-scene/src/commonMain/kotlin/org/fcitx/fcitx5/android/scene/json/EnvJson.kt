@@ -102,7 +102,6 @@ object EnvJson {
             lookingUp = m.bool("lookingUp", d.lookingUp),
             tableLookUp = m.bool("tableLookUp", d.tableLookUp),
             pad = m.nullableString("pad", d.pad),
-            fieldPad = m.nullableString("fieldPad", d.fieldPad),
             underBackspaceOnTop = m.bool("underBackspaceOnTop", d.underBackspaceOnTop),
         ).also { m.done() }
     }

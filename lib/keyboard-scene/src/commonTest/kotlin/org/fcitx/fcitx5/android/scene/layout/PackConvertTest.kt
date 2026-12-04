@@ -195,31 +195,21 @@ class PackConvertTest {
         assertTrue(held.problems.any { it.key == "held" && it.args.first() == "g18/q" }, held.problems.toString())
     }
 
-    // 0.6.0's number board stood for every pad: one without pads= is made for each it serves
+    // 0.6.0's number board stood for every pad: one without pads= is made for the one there is, lacking keys or not
     @Test
-    fun aNumberBoardWithoutPadsIsMadeForEachPadItServes() {
+    fun aNumberBoardWithoutPadsIsMadeForTheFullPad() {
         val number = testData("number.xml")
         val all = LayoutReader.layout(done(convert(number, id = "number")).text).ok()
         assertEquals(LayoutReader.PADS, all.pads)
-        // a 5 only where the phone's and the full pad are drawn: no date pad made
-        val noDateFive = number.replace(Regex("<key [^>]*send=\"sym:KP_5\"[^>]*/>")) { it.value.replace("/>", " when=\"pad=full|phone\"/><gap when=\"pad=datetime\"/>") }
-        assertTrue(noDateFive != number)
-        assertEquals(listOf("full", "phone"), LayoutReader.layout(done(convert(noDateFive, id = "number")).text).ok().pads)
-        val declared = noDateFive.replaceFirst("family=\"number\"", "family=\"number\" pads=\"full datetime\"")
-        assertTrue(declared != noDateFive)
-        // pads written lacking keys: made as written and told, as a user's own
-        val lacking = done(convert(declared, id = "number"))
-        assertEquals(listOf("full", "datetime"), LayoutReader.layout(lacking.text).ok().pads)
-        assertTrue(lacking.problems.any { it.key == "lacks" || it.key == "pad-lacks" }, lacking.problems.toString())
-        done(convert(declared.replace("pads=\"full datetime\"", "pads=\"full\""), id = "number"))
-        // one no pad is served by: the full one, what it lacks told
+        // lacking a key: the full one all the same, what it lacks told
         val noBackspace = number.replace(Regex("<key id=\"backspace\"[^>]*/>"), "")
         assertTrue(noBackspace != number)
         val full = done(convert(noBackspace, id = "number"))
         assertEquals(listOf("full"), LayoutReader.layout(full.text).ok().pads)
         assertEquals(listOf(listOf("backspace")), full.problems.filter { it.key == "lacks" }.map { it.args })
+        // a pad merged since (a phone's) written: the full one
         val written = done(convert(noBackspace.replaceFirst("family=\"number\"", "family=\"number\" pads=\"full phone\""), id = "number"))
-        assertEquals(listOf("full", "phone"), LayoutReader.layout(written.text).ok().pads)
+        assertEquals(listOf("full"), LayoutReader.layout(written.text).ok().pads)
         assertEquals(listOf(listOf("backspace")), written.problems.filter { it.key == "lacks" }.map { it.args })
     }
 
