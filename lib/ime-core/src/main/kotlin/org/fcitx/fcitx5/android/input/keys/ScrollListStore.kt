@@ -98,8 +98,8 @@ class ScrollListStore private constructor(
                 val parts = line.trimEnd('\r').split('\t')
                 val id = KeyShortcuts.unescape(parts[0])
                 val items = cleaned(parts.drop(1).mapNotNull(::itemOf))
-                // a later line of the same category wins, as key_lists' does
-                if (id.isNotEmpty() && items.isNotEmpty()) t[id] = items
+                // a later line of the same category wins, as key_lists' does; a category merged away is dropped
+                if (id.isNotEmpty() && items.isNotEmpty() && id !in ScrollDefaults.MERGED) t[id] = items
             }
             return ScrollListStore(t, newer = false)
         }

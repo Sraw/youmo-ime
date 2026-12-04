@@ -4,8 +4,6 @@
  */
 package org.fcitx.fcitx5.android.uat
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Rect
 import android.text.InputType
 import android.view.ViewGroup
@@ -45,60 +43,24 @@ class FieldPadUatTest {
 
     private fun letters() = "q" in h.texts() && "m" in h.texts()
 
+    // the full pad: its list has a date's - / : and a dialler's + * # ( ) , already; no place blank
     @Test
-    @Uat("PAN-16")
-    fun dateAndTimeFieldsGetTheirSeparators() {
-        for (variation in listOf(InputType.TYPE_DATETIME_VARIATION_DATE, InputType.TYPE_DATETIME_VARIATION_TIME, InputType.TYPE_DATETIME_VARIATION_NORMAL)) {
-            val keys = keys(InputType.TYPE_CLASS_DATETIME or variation)
-            assertTrue("$variation: $keys", keys.containsAll(digits + listOf("-", "/", ":", ".")) && "q" !in keys)
-            assertTrue("$variation: $keys", listOf("+", "*", "=").none { it in keys })
-            assertEquals(listOf("-", "/", ":"), column())
-        }
-        // the blank places take no press, type nothing, have nothing for TalkBack
+    @Uat("PAN-16", "PAN-17")
+    fun phoneDateAndTimeFieldsGetTheFullPad() = assertRows(
+        listOf(
+            "a date" to (InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_DATE),
+            "a time" to (InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_TIME),
+            "a date and time" to (InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_NORMAL),
+            "a phone" to InputType.TYPE_CLASS_PHONE,
+        ),
+        { it.first },
+    ) { (_, type) ->
+        val keys = keys(type)
+        assertTrue(keys.toString(), keys.containsAll(full) && "q" !in keys)
+        assertEquals(listOf("+", "-", "*", "/", "%", ",", ":", "(", ")", "#"), column())
         val shown = h.keys()
-        assertTrue(shown.toString(), shown.none { !it.enabled && (it.label.isNotEmpty() || it.description != null) })
-        val blanks = blanks(shown, listOf(RIGHT))
-        // drawn nothing: each place's middle the keyboard's fill (a key's face is inset from its corner)
-        val at = IntArray(2).also(h.keyboard::getLocationInWindow)
-        val board = Bitmap.createBitmap(h.keyboard.width, h.keyboard.height, Bitmap.Config.ARGB_8888).also { h.keyboard.draw(Canvas(it)) }
-        for (r in blanks) {
-            val ground = board.getPixel(r.left - at[0] + 1, r.top - at[1] + 1)
-            assertEquals("$r drawn on", Integer.toHexString(ground), Integer.toHexString(board.getPixel(r.centerX() - at[0], r.centerY() - at[1])))
-        }
-        pressedNothing(shown, blanks)
-    }
-
-    private fun blanks(shown: List<ShownKey>, wide: List<Float>): List<Rect> {
-        val blanks = blankPlaces(shown)
-        val width = h.keyboard.width
-        assertEquals(blanks.toString(), wide.size, blanks.size)
-        val shares = blanks.map { it.width().toFloat() / width }.sorted()
-        for ((want, got) in wide.sorted().zip(shares)) assertEquals("$blanks", want, got, 2f / width)
-        return blanks
-    }
-
-    private fun pressedNothing(shown: List<ShownKey>, blanks: List<Rect>) {
-        h.api.calls.clear()
-        val before = h.field.text.toString()
-        for (at in blanks) {
-            h.press(object : ShownKey by shown.first() {
-                override val bounds get() = at
-            })
-            h.release()
-            assertEquals("$at", emptyList<String>(), h.api.calls.filter { it.startsWith("sendKey") || it.startsWith("commit") })
-            assertEquals("$at", before, h.field.text.toString())
-        }
-    }
-
-    @Test
-    @Uat("PAN-17")
-    fun phoneFieldsGetPlusStarAndHash() {
-        val keys = keys(InputType.TYPE_CLASS_PHONE)
-        assertTrue(keys.toString(), keys.containsAll(digits) && "q" !in keys)
-        assertEquals(listOf("+", "*", "#", "-", "(", ")", ","), column())
-        assertTrue(keys.toString(), listOf("/", "=", ".").none { it in keys })
-        val shown = h.keys()
-        pressedNothing(shown, blanks(shown, listOf(RIGHT, DOT)))
+        assertTrue(shown.toString(), shown.all { it.enabled })
+        assertEquals(emptyList<Rect>(), blankPlaces(shown))
     }
 
     private fun columnView() = KeyboardHarness.all(h.keyboard).filterIsInstance<ScrollView>().first { h.shown(it) }
@@ -163,15 +125,12 @@ class FieldPadUatTest {
         h.start()
         assertTrue(h.texts().toString(), letters())
         h.start(InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_DATE)
-        assertTrue(h.texts().toString(), "/" in h.texts())
+        assertTrue(h.texts().toString(), "=" in h.texts() && !letters())
         h.start()
         assertTrue(h.texts().toString(), letters())
         h.start(InputType.TYPE_CLASS_PHONE)
         h.tap(h.key(h.service.getString(R.string.picker_back)))
         assertTrue(h.texts().toString(), letters())
-        h.tap(h.key("123"))
-        assertTrue(h.texts().toString(), "#" in h.texts() && "%" !in h.texts())
-        h.start()
         h.tap(h.key("123"))
         assertTrue(h.texts().toString(), "=" in h.texts() && "%" in h.texts())
     }
@@ -179,9 +138,5 @@ class FieldPadUatTest {
     private companion object {
         // a stretch this share of the width at least is a place, not the gap between two keys
         const val BLANK_AT_LEAST = 20
-
-        // number.xml's widths: = and . (in 9's column)
-        const val RIGHT = 0.18f
-        const val DOT = 0.22f
     }
 }

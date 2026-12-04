@@ -24,11 +24,11 @@ cd youmo-ime
 ```
 
 `:app:packs` 也做语音包，要在 `~/.gradle/gradle.properties` 里写 `youmo.voiceModelDir`（本机放语音模型的目录，绝对路径或 `~/` 开头）；没有它就只做文字包：`./gradlew :app:packTextPack`（导入时用 `uat.py packs --no-voice`）。
-增强语音包（Fun-ASR-Nano，`youmo-voice-fun-v<N>.youmopack`，约 590 MB，导入后替换语音包）另用 `./gradlew :app:packVoiceFunPack`，要 `youmo.voiceFunModelDir`（同样写在 `~/.gradle/gradle.properties` 或用 `-P` 给）；`:app:packs` 不做它，`:app:releaseBundles` 要它。增强语音的运行库只编进 arm64 的安装包。
+增强语音包（Fun-ASR-Nano，`youmo-voice-enhanced-v<N>.youmopack`，约 590 MB，导入后替换语音包）另用 `./gradlew :app:packVoiceFunPack`，要 `youmo.voiceFunModelDir`（同样写在 `~/.gradle/gradle.properties` 或用 `-P` 给）；`:app:packs` 不做它，`:app:releaseBundles` 要它。增强语音的运行库只编进 arm64 的安装包。
 
 只有一个安装包，不申请网络权限，录音权限在第一次用语音输入时才问。词典和模型不在安装包里（只有两种语音共用的 silero VAD 随安装包），而在两个**资源包**里：
 `app/build/packs/` 下的 `youmo-text-v<N>.youmopack`（文字包：拼音、英文、形码、笔画、句子模型、手写）和
-`youmo-voice-v<N>.youmopack`（语音包，可选：语音识别模型），装好应用后在 **设置 → 资源包** 里导入（只在模拟器上也可以用
+`youmo-voice-basic-v<N>.youmopack`（语音包，可选：语音识别模型；0.7.0 和更早的构建叫 `youmo-voice-v<N>`，增强包叫 `youmo-voice-fun-v<N>`，照样能导入），装好应用后在 **设置 → 资源包** 里导入（只在模拟器上也可以用
 `uat/tools/uat.py packs --port <端口>` 从电脑导入，它会先装上 debug 包；真机在设置里导入）。资源包用 Ed25519 签名：local.properties 里写了 `youmo.packKey`（正式私钥的路径）
 就用它签，否则用仓库里的测试密钥签；正式版只认正式公钥（`app/pack-keys/release.pub`），debug 和 benchmark 包两种都认；所以自己打正式版时，要把自己的公钥放进 `app/pack-keys/release.pub` 并设好 `youmo.packKey`，否则它不认自己做出的资源包。
 `./gradlew :app:assembleRelease` 打正式版。默认只编 arm64-v8a（发布的安装包就是它），其他 ABI 用 `-PbuildABI` 指定（逗号分隔可以编几种）：
@@ -128,11 +128,11 @@ cd youmo-ime
 ```
 
 `:app:packs` also makes the voice pack and needs `youmo.voiceModelDir` (the local directory of the voice models, absolute or starting `~/`) in `~/.gradle/gradle.properties`; without it, make the text pack alone: `./gradlew :app:packTextPack` (and import with `uat.py packs --no-voice`).
-The enhanced voice pack (Fun-ASR-Nano, `youmo-voice-fun-v<N>.youmopack`, about 590 MB, replacing the voice pack when imported) is `./gradlew :app:packVoiceFunPack` and needs `youmo.voiceFunModelDir` (in `~/.gradle/gradle.properties` too, or as `-P`); `:app:packs` leaves it out, `:app:releaseBundles` needs it. Its runtime is built into arm64 APKs only.
+The enhanced voice pack (Fun-ASR-Nano, `youmo-voice-enhanced-v<N>.youmopack`, about 590 MB, replacing the voice pack when imported) is `./gradlew :app:packVoiceFunPack` and needs `youmo.voiceFunModelDir` (in `~/.gradle/gradle.properties` too, or as `-P`); `:app:packs` leaves it out, `:app:releaseBundles` needs it. Its runtime is built into arm64 APKs only.
 
 There is one APK, with no network permission; the microphone is asked for on first voice use. The dictionaries and models, but for the silero VAD both voices use, are not in
 it but in two **resource packs** under `app/build/packs/`: `youmo-text-v<N>.youmopack` (pinyin, English, shape codes, strokes, sentence
-models, handwriting) and the optional `youmo-voice-v<N>.youmopack` (the speech recognizer), imported under **Settings → Resource packs**
+models, handwriting) and the optional `youmo-voice-basic-v<N>.youmopack` (the speech recognizer; builds up to 0.7.0 named it `youmo-voice-v<N>`, the enhanced one `youmo-voice-fun-v<N>`, imported all the same), imported under **Settings → Resource packs**
 (on an emulator only, also from the computer: `uat/tools/uat.py packs --port <port>`, which installs the debug APK first; on a phone, in Settings). Packs are Ed25519-signed: with the release
 key's path as `youmo.packKey` in local.properties, by it, else by the repository's test key; a release build trusts the release
 key alone (`app/pack-keys/release.pub`), a debug or benchmark build both; so a release build of your own needs your public key in `app/pack-keys/release.pub` and `youmo.packKey` set, else it refuses the packs it builds. `./gradlew :app:assembleRelease` makes the release APK. Only arm64-v8a is built by default (phones, as the released APKs are built, and an arm64 emulator on Apple silicon); another ABI is

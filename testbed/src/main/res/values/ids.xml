@@ -2,6 +2,7 @@
 <!-- the fields' resource ids (PageBuilder.idOf): stable names for uat.py -->
 <resources>
     <item name="auto_correct" type="id" />
+    <item name="autocomplete" type="id" />
     <item name="bottom" type="id" />
     <item name="cap_chars" type="id" />
     <item name="cap_sentences" type="id" />
@@ -62,6 +63,8 @@
     <item name="pw_visible" type="id" />
     <item name="pw_web" type="id" />
     <item name="restart_target" type="id" />
+    <item name="search_appcompat" type="id" />
+    <item name="search_framework" type="id" />
     <item name="settext_echo" type="id" />
     <item name="shared" type="id" />
     <item name="sheet_field" type="id" />

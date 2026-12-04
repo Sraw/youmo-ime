@@ -2886,6 +2886,8 @@ def install(d, voice=True, packs=True, voice_fun=False):
 
 PACKS = os.path.join(REPO, "app/build/packs")   # :app:packs (AssetPacksPlugin)
 PACK_URI = f"content://{PKG}.uat.packs"
+# AssetPacksPlugin.FILE_NAMES: what a listing id's files are called; a build before it named them by the id
+PACK_FILE_NAMES = {"voice": "voice-basic", "voice-fun": "voice-enhanced"}
 
 
 def pack_files(voice=True, voice_fun=False):
@@ -2895,8 +2897,9 @@ def pack_files(voice=True, voice_fun=False):
     ids = ["text"] + (["voice-fun"] if voice_fun else ["voice"] if voice else [])
     for pid in ids:
         # `youmo-voice-v`, not `youmo-voice-`: that would take the voice-fun pack's listing for the voice pack's
+        prefixes = (f"youmo-{PACK_FILE_NAMES.get(pid, pid)}-v", f"youmo-{pid}-v")
         listings = sorted((f for f in (os.listdir(PACKS) if os.path.isdir(PACKS) else [])
-                           if f.startswith(f"youmo-{pid}-v") and f.endswith(".json")),
+                           if f.startswith(prefixes) and f.endswith(".json")),
                           key=lambda f: os.path.getmtime(os.path.join(PACKS, f)))
         if not listings:
             task = "packVoiceFunPack -Pyoumo.voiceFunModelDir=<dir>" if pid == "voice-fun" else "packs"

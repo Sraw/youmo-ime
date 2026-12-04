@@ -461,11 +461,11 @@
   }
   let checked = null;
 
-  // a pad named, as the app shows it: a phone's or a date's field's own, else the full one from 123; avoids the engine's no-pad warning
+  // the pad named, as the app does; avoids the engine's no-pad warning
   function ownEnv(board) {
     const e = M.envJson(E, env);
     if (board === 'number' || (typeof board === 'object' && board.family === 'number')) {
-      e.input = Object.assign({ field: 'number', ime: 'pinyin' }, e.input, { pad: (e.input && e.input.fieldPad) || 'full' });
+      e.input = Object.assign({ field: 'number', ime: 'pinyin' }, e.input, { pad: 'full' });
     }
     return e;
   }

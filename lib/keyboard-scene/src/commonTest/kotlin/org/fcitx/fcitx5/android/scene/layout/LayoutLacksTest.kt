@@ -59,7 +59,6 @@ class LayoutLacksTest {
         val k18 = own("k18")
         val symbols = own("symbols")
         val number = own("number")
-        val numberPads = number.replaceFirst("family=\"number\"", "family=\"number\" pads=\"full phone\"")
         assertRows(
             listOf(
                 Lacking("26 keys, no ⌫: deleting is the toolbar's then", dropKey(qwerty, "backspace"), listOf(listOf("backspace"))),
@@ -89,12 +88,6 @@ class LayoutLacksTest {
                 Lacking("symbols, no grid", symbols.replace(Regex("<slot [^>]*kind=\"symbol-grid\"[^>]*/>"), ""), listOf(listOf("symbol-grid"))),
                 Lacking("number, no 返回: its one pad, no pad named", dropKey(number, "back"), listOf(listOf("back")), listOf("full")),
                 Lacking("number, no 5: by what it types", dropKey(number, "5"), listOf(listOf("pad-digits", "5")), listOf("full")),
-                Lacking(
-                    "number, 返回 on the full pad only: the phone pad named",
-                    numberPads.replace("long-press=\"panel-lock\"/>", "long-press=\"panel-lock\" when=\"pad=full\"/>"),
-                    listOf(listOf("back", "", "phone")),
-                    listOf("phone"),
-                ),
                 Lacking("number, no ⌫: its base's and its pad's told once", dropKey(number, "backspace"), listOf(listOf("backspace")), listOf("full")),
             ),
             { it.why },

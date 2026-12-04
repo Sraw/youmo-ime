@@ -298,6 +298,8 @@
     <string name="clipboard_mask_sensitive">隱藏敏感訊息（如密碼）</string>
     <string name="clipboard_clear_urls">移除連結中的追蹤參數</string>
     <string name="clipboard_clear_urls_summary">複製的連結存入剪貼簿紀錄前，依 ClearURLs 規則清理。不變更系統剪貼簿。</string>
+    <string name="clipboard_move_used_first">點過的項目移到最前</string>
+    <string name="clipboard_move_used_first_summary">在「最近」裡點了貼上的項目（列上的剪貼簿建議、切詞上屏也算）排到最前。關閉後只按複製的先後排。</string>
     <string name="auto_pairs">括號和引號成對輸入，游標停在中間</string>
     <string name="calculation_replaces_sum">點算式結果時取代整個算式</string>
     <string name="space_swipe_move_cursor">滑動空格移動游標</string>
@@ -395,6 +397,8 @@
     <string name="toolbar_divider">以下一直顯示在列的右邊</string>
     <string name="toolbar_reset">恢復預設</string>
     <string name="toolbar_trad_simp">簡繁切換</string>
+    <string name="toolbar_punctuation">中英文標點</string>
+    <string name="toolbar_number_row">數字列</string>
     <string name="toolbar_word_hint_summary">英文：切換單詞提示和逐個字母上屏</string>
     <string name="word_hint_on">單詞提示：開</string>
     <string name="word_hint_off">單詞提示：關</string>
@@ -914,8 +918,6 @@
     <string name="scroll_list_nine">九鍵</string>
     <string name="scroll_list_nine_english">九鍵英文</string>
     <string name="scroll_list_number">數字鍵盤</string>
-    <string name="scroll_list_phone">電話</string>
-    <string name="scroll_list_datetime">日期時間</string>
     <string name="scroll_list_url">網址</string>
     <string name="scroll_list_email">電子郵件</string>
     <string name="scroll_list_editor_hint">點一項選取；長按一項拖到別處。</string>
@@ -1565,7 +1567,6 @@
     <string name="letter_case_upper">總是大寫</string>
     <string name="slot_first">長按首選</string>
     <string name="slot_empty">空</string>
-    <string name="slot_stroke_drawn">在鍵上劃選了筆畫篩選時，打著拼音滑這個鍵按畫出的形狀算，不發這一筆</string>
     <string name="swipe_slots_hint">點一個鍵，改它長按彈出的字元，和上滑、下滑做什麼。</string>
     <string name="swipe_slots_hint_page">點一個鍵，改它上滑、下滑做什麼，和長按彈出的字元。</string>
     <string name="swipe_slots_hint_function">點一個鍵，改它上滑、下滑做什麼。</string>
@@ -1685,15 +1686,13 @@
     <string name="layout_updated_in_use">已更新 %1$s，%2$s 照常使用它</string>
     <string name="layout_used_for">能用在：%1$s</string>
     <string name="layout_for_ims">%1$s的鍵盤</string>
-    <string name="layout_for_pads">數字鍵盤：%1$s</string>
+    <string name="layout_for_number">數字鍵盤</string>
     <string name="layout_for_symbols">符號面板</string>
     <string name="layout_im_pinyin">拼音</string>
     <string name="layout_im_shuangpin">雙拼</string>
     <string name="layout_im_english">英文</string>
     <string name="layout_im_table">五筆等碼表</string>
     <string name="layout_pad_full">123</string>
-    <string name="layout_pad_phone">電話</string>
-    <string name="layout_pad_datetime">日期時間</string>
     <string name="layout_info_description">說明：%1$s</string>
     <string name="layout_info_commits">直接打出寫好的文字的鍵：%1$s</string>
     <string name="layout_quoted">「%1$s」</string>
@@ -1782,7 +1781,6 @@
     <string name="layout_board_number_row">數字列</string>
     <string name="layout_finding_gap_look">空位（gap）的 look=、class= 不起作用</string>
     <string name="layout_finding_backspace_top">backspace-top 只在展開候選右邊那一列成立，這塊鍵盤上一直不成立</string>
-    <string name="layout_finding_pad_lacks">數字鍵盤「%1$s」缺 %2$s：這種輸入框裡打不出來</string>
     <string name="layout_finding_full_lacks">數字鍵盤缺 %1$s：數字框裡打不出來（比如金額的負號、小數點）</string>
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 內建的一樣）</string>
     <string name="layout_finding_split_scaled">分體時這一行在「%2$s」有 %1$s 個鍵，不是 9 或 10 個，分不成左右兩半，只能整行縮小</string>
@@ -1808,6 +1806,7 @@
     <string name="guide_enabled">已啟用</string>
     <string name="guide_selected">已選好</string>
     <string name="guide_enable_first">先啟用%1$s</string>
+    <string name="guide_ime_settings">打開系統的輸入法設定</string>
     <string name="guide_enable_go">去啟用</string>
     <string name="guide_select_title">選為預設輸入法</string>
     <string name="guide_pack_title">匯入文字包</string>

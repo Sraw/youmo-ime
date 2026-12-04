@@ -30,8 +30,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * On each of the three pads: every key's gestures, ⌫ held, a tap on each blank place, held to the committed record
- * ([GestureSnapshot]); no key pops a bubble, a blank sends nothing; Return's long press offers Emoji.
+ * The one pad in a number field, a phone's and a date's alike: every key's gestures, ⌫ held, held to the committed
+ * record ([GestureSnapshot]); no key pops a bubble; Return's long press offers Emoji.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -64,41 +64,18 @@ class NumberSceneGesturesTest {
         h.recordGestures(out, ids.sortedBy { it == "backspace" }, held = { it != "backspace" && it != "enter" }) {
             assertFalse("$it pressed shows a popup", h.poppedUp())
         }
-        for ((name, at) in blanks(h)) {
-            h.press(at)
-            h.release()
-            assertTrue("blank $name: ${h.api.calls}", h.api.calls.none { it.startsWith("sendKey") || it.startsWith("commit") })
-            h.sent(out, "blank $name tap")
-        }
         h.backspaceHeld(out, HOLD_MS, MIN_REPEATS)
         out
     }
 
-    // where the pad has no key, by the keys around (the full pad has none)
-    private fun blanks(h: KeyboardHarness): List<Pair<String, android.graphics.Rect>> {
-        val keys = h.keys()
-        fun of(id: String) = h.keyNamed(id).bounds
-        fun covered(x: Int, y: Int) = keys.any { it.enabled && it.bounds.contains(x, y) }
-        // the left of 1–7 is the scroll column's, no blank
-        val places = listOf(
-            "right 9" to of("9").let { b -> android.graphics.Rect(b.right, b.top, of("space").right, b.bottom) },
-            // as wide as number.xml's: 0 30 | . 12
-            "right 0" to of("0").let { b -> android.graphics.Rect(b.right, b.top, b.right + b.width() * 12 / 30, b.bottom) },
-        )
-        return places.filter { (_, r) -> r.width() > 0 && !covered(r.centerX(), r.centerY()) }
-    }
-
-    private fun KeyboardHarness.press(at: android.graphics.Rect) = press(object : org.fcitx.fcitx5.android.input.ShownKey by keyNamed("1") {
-        override val bounds get() = at
-    })
-
+    // a record per field: one pad, but a number field drops a space typed and a phone's or a date's keeps it
     @Test
-    fun everyPadsKeysDoWhatTheyDid() = assertRows(FIELDS.entries, { (pad, _) -> "$pad" }) { (pad, inputType) ->
-        GestureSnapshot.check("number-$pad", gestures(inputType))
+    fun everyFieldsKeysDoWhatTheyDid() = assertRows(FIELDS.entries, { (field, _) -> field }) { (field, inputType) ->
+        GestureSnapshot.check(if (field == "number") "number-FULL" else "number-FULL-$field", gestures(inputType))
     }
 
     @Test
-    fun theSwitchingKeysSwitch() = assertRows(FIELDS.entries, { (pad, _) -> "$pad" }) { (_, inputType) ->
+    fun theSwitchingKeysSwitch() = assertRows(FIELDS.entries, { (field, _) -> field }) { (_, inputType) ->
         for (id in listOf("back", "symbols")) {
             harness(inputType).use { h ->
                 h.tap(h.keyNamed(id))
@@ -161,9 +138,9 @@ class NumberSceneGesturesTest {
         val SWITCHING = setOf("back", "symbols")
 
         val FIELDS = mapOf(
-            NumberPad.FULL to InputType.TYPE_CLASS_NUMBER,
-            NumberPad.PHONE to InputType.TYPE_CLASS_PHONE,
-            NumberPad.DATETIME to (InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_NORMAL),
+            "number" to InputType.TYPE_CLASS_NUMBER,
+            "phone" to InputType.TYPE_CLASS_PHONE,
+            "datetime" to (InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_NORMAL),
         )
 
         const val MOST_KEYS_AT_LEAST = 13

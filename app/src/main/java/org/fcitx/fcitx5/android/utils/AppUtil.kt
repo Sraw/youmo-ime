@@ -81,11 +81,10 @@ object AppUtil {
         return true
     }
 
-    fun launchClipboardEdit(context: Context, id: Int, lastEntry: Boolean = false) {
+    fun launchClipboardEdit(context: Context, id: Int) {
         context.startActivity<ClipboardEditActivity> {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             putExtra(ClipboardEditActivity.ENTRY_ID, id)
-            putExtra(ClipboardEditActivity.LAST_ENTRY, lastEntry)
         }
     }
 

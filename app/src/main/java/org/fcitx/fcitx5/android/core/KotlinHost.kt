@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.core
 
 import android.content.Context
-import android.os.Build
 import androidx.annotation.Keep
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
@@ -537,19 +536,7 @@ class KotlinHost(
         val punctuationProfile = punctuationProfile()
         step("punctuation table")
         val quickPhraseTable = quickPhrasesLater()
-        val chinese = ChineseModules(
-            ModuleInputs(
-                punctuationProfile = punctuationProfile,
-                punctuationConfig = ModuleConfigs.punctuation(confTexts[ModuleConfigs.PUNCTUATION]),
-                chttransEnabled = ModuleConfigs.chttrans(confTexts[ModuleConfigs.CHTTRANS]),
-                converter = ::converter,
-                quickPhrases = quickPhraseTable,
-                quickPhraseHooks = quickPhraseHooks,
-                charSelectData = ::charSelectData,
-                clipboard = { clipboardText },
-            ),
-            strings,
-        )
+        val chinese = ChineseModules(moduleInputs(punctuationProfile, quickPhraseTable), strings)
         modules = chinese
         step("ChineseModules")
         val wasFirstRun = firstRun
@@ -570,9 +557,6 @@ class KotlinHost(
         punctuationCached = made.punctuationKeys()
         made.keepStartKeys()
         emit(HostEvent.Ready)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            lifecycle.launchWhenReady { SubtypeManager.syncWith(enabledIme()) }
-        }
     }
 
     // fcitx's reloadConfig, as one event: the status sent once at the end
@@ -643,6 +627,18 @@ class KotlinHost(
     private fun Punctuation.setConfigQuietly(config: PunctuationConfig) {
         if (config != this.config) setConfig(config)
     }
+
+    private fun moduleInputs(punctuationProfile: PunctuationProfile, quickPhrases: () -> QuickPhraseBook) = ModuleInputs(
+        punctuationProfile = punctuationProfile,
+        punctuationConfig = ModuleConfigs.punctuation(confTexts[ModuleConfigs.PUNCTUATION]),
+        chttransEnabled = ModuleConfigs.chttrans(confTexts[ModuleConfigs.CHTTRANS]),
+        converter = ::converter,
+        withheld = bridge::withheld,
+        quickPhrases = quickPhrases,
+        quickPhraseHooks = quickPhraseHooks,
+        charSelectData = ::charSelectData,
+        clipboard = { clipboardText },
+    )
 
     private fun punctuationProfile(): PunctuationProfile =
         PunctuationProfile.fromEntries(punctuationMaps.load(ZH_CN).map { PunctuationEntry(it.key, it.mapping, it.altMapping) })

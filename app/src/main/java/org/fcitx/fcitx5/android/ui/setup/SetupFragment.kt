@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.databinding.FragmentSetupBinding
 import org.fcitx.fcitx5.android.ui.main.settings.LearningRestore
+import org.fcitx.fcitx5.android.utils.InputMethodUtil
 import org.fcitx.fcitx5.android.utils.serializable
 
 class SetupFragment : Fragment() {
@@ -76,6 +77,8 @@ class SetupFragment : Fragment() {
             doneText.visibility = if (done) View.VISIBLE else View.GONE
             restoreText.visibility = if (page == SetupPage.Enable) View.VISIBLE else View.GONE
             restoreText.setOnClickListener { pickBackup.launch(arrayOf("*/*")) }
+            imeSettingsText.visibility = if (page == SetupPage.Select) View.VISIBLE else View.GONE
+            imeSettingsText.setOnClickListener { InputMethodUtil.startSettingsActivity(ctx) }
         }
     }
 

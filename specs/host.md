@@ -129,6 +129,9 @@ the panel again through `updatePanel`.
   its full-width form and is accepted, not filtered; the commit filter converts above space only.
 - **`Chttrans`**: per input method (`EnabledIM`); converts when the IM's language is zh_CN, it is
   listed and the toggle is in the status area. No traditional-to-simplified (no zh_TW/zh_HK IM exists).
+  A form the user withholds (`ModuleInputs.withheld` = `Engines.withheld`: blocked, or held by 生僻字屏蔽) is
+  not written: `ChineseConverter.convert` puts its source back (台 for a withheld 臺; a match of another length
+  keeps its whole key). The same call converts candidates and commits, so the two agree.
 - **`ChineseConverter`** is OpenCC 1.2.0 `s2tw` (segmentation on STPhrases, each segment converted on
   its own, group STPhrases→STCharacters taking the first dictionary with a match, then TWVariants; a NUL
   ends the text). Its data is `engine/opencc-s2tw.data` (`OpenCCData`), compiled by

@@ -52,7 +52,6 @@ class LayoutTextsTest {
         assertEquals("第 30 行：g18/h 是 18 键的键，长按跟它走，不按这里写的字母；要用这些字母，给它起个自己的键名", LayoutTexts.finding(zh(), LayoutCheck.Finding(30, "held-letters", listOf("g18/h", "k18"))))
         assertEquals("这里写的 popups= 不起作用，跟 18 键一样", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "held-popups", listOf("k18"))))
         assertEquals("这里写的 popups= 不起作用，跟乱序17 一样", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "held-popups", listOf("luan17"))))
-        assertEquals("数字键盘「电话」缺 + *：这种输入框里打不出来", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "pad-lacks", listOf("phone", "+ *"))))
         // the full pad is no kind of field: every number field has it
         assertEquals("数字键盘缺 - .：数字框里打不出来（比如金额的负号、小数点）", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "pad-lacks", listOf("full", "- ."))))
         assertEquals("第 9 行：键「k1」打出的是字母：数字输入框多半不收字母", LayoutTexts.finding(zh(), LayoutCheck.Finding(9, "pad-letters", listOf("k1"))))
@@ -71,8 +70,8 @@ class LayoutTextsTest {
         assertEquals("没有地球键：换输入法要把长按空格设成切换输入法；也没有空格，空格长按也用不了", lacks("lang-no-space"))
         assertEquals("没有数字键 0", lacks("digits", "0"))
         assertEquals("数字输入框里键盘直接是这块，打不出 0", lacks("pad-digits", "0"))
-        assertEquals("数字键盘「电话」打不出 5：这种输入框里键盘直接是这块", lacks("pad-digits", "5", "phone"))
-        assertEquals("没有返回键：回字母键盘要收起键盘再点输入框；数字输入框里一直是这块（数字键盘「电话、日期时间」）", lacks("back", "", "phone datetime"))
+        assertEquals("数字键盘「123」打不出 5：这种输入框里键盘直接是这块", lacks("pad-digits", "5", "full"))
+        assertEquals("没有返回键：回字母键盘要收起键盘再点输入框；数字输入框里一直是这块（数字键盘「123」）", lacks("back", "", "full"))
         assertEquals("没有字母 q x（密码框里也用这块键盘）", lacks("letters", "q x"))
         assertEquals("没有符号格子的位置：没有符号可选", lacks("symbol-grid"))
         // one of a newer check's: its words, never a blank line
@@ -108,7 +107,7 @@ class LayoutTextsTest {
         fun report(family: String, ims: List<String> = emptyList(), pads: List<String> = emptyList()) =
             LayoutCheck.Report(emptyList(), emptyList(), family, ims, pads, emptyList(), "0.6.1")
         assertEquals("能用在：拼音、双拼的键盘", LayoutTexts.usedFor(zh(), report("grouped", listOf("pinyin", "shuangpin"))))
-        assertEquals("能用在：数字键盘：123、电话", LayoutTexts.usedFor(zh(), report("number", pads = listOf("full", "phone"))))
+        assertEquals("能用在：数字键盘", LayoutTexts.usedFor(zh(), report("number", pads = listOf("full"))))
         assertEquals("能用在：符号面板", LayoutTexts.usedFor(zh(), report("symbols")))
         assertTrue(LayoutTexts.usedFor(appContext, report("letters", listOf("english"))).contains("English"))
     }

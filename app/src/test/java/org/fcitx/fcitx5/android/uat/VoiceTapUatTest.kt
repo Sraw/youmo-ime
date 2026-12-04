@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.input.voice.VoicePolishStream
 import org.fcitx.fcitx5.android.input.voice.VoicePolishTags
+import org.fcitx.fcitx5.android.input.voice.VoiceTap
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting
 import org.fcitx.fcitx5.android.input.voice.funasr.FunNotice
 import org.junit.Assert.assertEquals
@@ -49,15 +50,15 @@ class VoiceTapUatTest : VoiceTapUat() {
         assertNotNullMask()
         assertTrue(h.shown(mic()))
         assertEquals(1, voice.opened)
-        voice.said += "我们走吧"
+        voice.hearing("我们走吧")
         tapMic()
         assertEquals("我们走吧", text())
-        assertEquals(1, voice.finishes)
+        assertEquals(0, voice.finishes)
         assertFalse(talking)
         h.advance(1000)
         assertNull(mask())
         tapMic()
-        voice.said += "你好"
+        voice.hearing("你好")
         tapMic()
         assertEquals(2, voice.opened)
         assertEquals("我们走吧你好", text())
@@ -72,7 +73,7 @@ class VoiceTapUatTest : VoiceTapUat() {
         allowMicrophone()
         h.start()
         tapMic()
-        voice.said += "我们走吧"
+        voice.hearing("我们走吧")
         h.tap(mask()!!)
         h.advance(100)
         assertEquals("我们走吧", text())
@@ -82,15 +83,54 @@ class VoiceTapUatTest : VoiceTapUat() {
         assertEquals(1, voice.closes)
     }
 
+    // what the last recognition would add (吧) is not waited for, nor typed if it comes after all
     @Test
-    @Uat("VO-04")
-    fun theMicrophoneTappedInTheTailEndsIt() {
+    @Uat("VO-78")
+    fun aTapTypesWhatShowsWithNoTailNorLastRecognition() {
+        allowMicrophone()
+        h.start(MULTI_LINE)
+        tapMic()
+        voice.held = true
+        voice.hearing("今天天气很好我们走")
+        voice.said += "今天天气很好我们走吧"
+        tapMic()
+        assertEquals("今天天气很好我们走。", text())
+        assertEquals(-1 to -1, composing())
+        assertEquals(0, voice.finishes)
+        assertEquals(0, voice.cuts)
+        assertFalse(talking)
+        assertEquals(1, voice.closes)
+        voice.release()
+        voice.hearing("今天天气很好我们走吧")
+        h.advance(1000)
+        assertEquals("今天天气很好我们走。", text())
+        assertNull(mask())
+    }
+
+    @Test
+    @Uat("VO-78")
+    fun aTapBeforeAnythingShowsSaysNothingWasHeard() {
+        allowMicrophone()
+        h.start(MULTI_LINE)
+        tapMic()
+        voice.said += "好的"
+        tapMic()
+        assertEquals("", text())
+        assertEquals(0, voice.finishes)
+        assertTrue(shown().toString(), string(R.string.voice_hold_nothing) in shown())
+        assertEquals(1, voice.closes)
+    }
+
+    // stopped by the minute's quiet, the tail and the last recognition run on; a tap then only ends the tail
+    @Test
+    @Uat("VO-31")
+    fun aTapAfterTheQuietStoppedItEndsTheTail() {
         allowMicrophone()
         h.start()
         tapMic()
         voice.held = true
         voice.said += "我们走吧"
-        tapMic()
+        h.advance(VoiceTap.QUIET_MS + 100)
         assertEquals(1, voice.finishes)
         assertEquals(0, voice.cuts)
         tapMic()
@@ -117,7 +157,7 @@ class VoiceTapUatTest : VoiceTapUat() {
         assertFalse(shown().toString(), string(R.string.voice_polish_failed) in shown())
         h.start(MULTI_LINE)
         tapMic()
-        voice.said += "再见"
+        voice.hearing("再见")
         tapMic()
         assertTrue(shown().toString(), string(R.string.voice_polish_failed) in shown())
     }
@@ -141,7 +181,7 @@ class VoiceTapUatTest : VoiceTapUat() {
         h.advance(100)
         assertEquals("今天天气，很好，我们", text())
         assertEquals(5 to 10, composing())
-        voice.said += "我们走吧。"
+        voice.hearing("我们走吧")
         tapMic()
         assertEquals("今天天气，很好，我们走吧。", text())
         assertEquals(-1 to -1, composing())
@@ -156,7 +196,7 @@ class VoiceTapUatTest : VoiceTapUat() {
         tapMic()
         val mask = mask()!!
         assertEquals(emptyList<String>(), KeyboardHarness.all(mask).mapNotNull { it.contentDescription?.toString() }.toList())
-        voice.said += "我们走吧"
+        voice.hearing("我们走吧")
         h.tap(mask)
         h.advance(1000)
         assertEquals("我们走吧", text())
@@ -184,9 +224,9 @@ class VoiceTapUatTest : VoiceTapUat() {
         voice.hearing("我们")
         h.advance(100)
         assertEquals("很好，我们今天天气，", text())
-        voice.said += "我们走吧"
+        voice.hearing("我们走吧")
         tapMic()
-        assertEquals("很好，我们走吧今天天气，", text())
+        assertEquals("很好，我们走吧。今天天气，", text())
         assertEquals(-1 to -1, composing())
         assertEquals(1, voice.closes)
     }
@@ -225,9 +265,9 @@ class VoiceTapUatTest : VoiceTapUat() {
         h.field.setSelection(2)
         h.idle()
         assertEquals("好的", text())
-        voice.said += "我们走吧"
+        voice.hearing("我们走吧")
         tapMic()
-        assertEquals("好的我们走吧", text())
+        assertEquals("好的我们走吧。", text())
         assertEquals(1, voice.closes)
     }
 
@@ -246,9 +286,9 @@ class VoiceTapUatTest : VoiceTapUat() {
         voice.heard("我们走吧")
         h.advance(100)
         assertEquals("我们走吧", text())
-        voice.said += "明天见"
+        voice.hearing("明天见")
         tapMic()
-        assertEquals("我们走吧明天见", text())
+        assertEquals("我们走吧明天见。", text())
         assertEquals(1, voice.closes)
     }
 
@@ -268,9 +308,8 @@ class VoiceTapUatTest : VoiceTapUat() {
         voice.hearing("我到了吗好的")
         h.advance(100)
         assertEquals("好的", text())
-        voice.said += "我到了吗好的"
         tapMic()
-        assertEquals("好的", text())
+        assertEquals("好的。", text())
         assertEquals(1, voice.closes)
     }
 
@@ -293,9 +332,9 @@ class VoiceTapUatTest : VoiceTapUat() {
         voice.hearing("我们")
         h.advance(100)
         assertEquals("很好我们", text())
-        voice.said += "我们走吧"
+        voice.hearing("我们走吧")
         tapMic()
-        assertEquals("很好我们走吧", text())
+        assertEquals("很好我们走吧。", text())
         assertEquals(1, voice.closes)
     }
 
@@ -337,7 +376,7 @@ class VoiceTapUatTest : VoiceTapUat() {
         assertEquals("我到了。马上走", text())
         assertEquals(4 to 7, composing())
         tapMic()
-        assertEquals("我到了。马上走", text())
+        assertEquals("我到了。马上走。", text())
         assertEquals(-1 to -1, composing())
         assertEquals(1, voice.closes)
     }
@@ -353,7 +392,8 @@ class VoiceTapUatTest : VoiceTapUat() {
         h.advance(100)
         assertEquals("我到了。马上走", text())
         voice.finishRaw = true
-        tapMic()
+        // the minute's quiet: the last recognition still runs
+        h.advance(VoiceTap.QUIET_MS + 100)
         assertEquals("我到了。马上走", text())
         assertEquals(-1 to -1, composing())
         assertEquals(1, voice.closes)
@@ -374,7 +414,7 @@ class VoiceTapUatTest : VoiceTapUat() {
         voice.heard("世界，")
         h.advance(100)
         assertEquals("你好，世界，", text())
-        voice.said += "走吧。"
+        voice.hearing("走吧。")
         tapMic()
         assertEquals("你好，世界，走吧。", text())
         assertEquals(-1 to -1, composing())
@@ -422,7 +462,7 @@ class VoiceTapUatTest : VoiceTapUat() {
         assertTrue("$seen over $bar", seen.top >= bar.bottom - 1)
         val key = h.keyNamed("space").bounds
         assertTrue("$key not under $seen", seen.contains(key))
-        voice.said += "你好"
+        voice.hearing("你好")
         tapMic()
         assertEquals("你好", text())
         assertEquals(1, voice.closes)
@@ -451,7 +491,7 @@ class VoiceTapUatTest : VoiceTapUat() {
         h.advance(100)
         assertTrue(talking)
         assertEquals(0, voice.finishes)
-        voice.said += "你好"
+        voice.hearing("你好")
         tapMic()
         assertEquals("你好", text())
         assertEquals(1, voice.closes)
@@ -465,16 +505,14 @@ class VoiceTapUatTest : VoiceTapUat() {
         VoiceFeature.tap(h.inputView) { h.service.commitText(it) }
         h.advance(100)
         assertTrue(talking)
-        voice.held = true
-        voice.said += "我们走吧"
-        // a real touch: stops it, the tail not cut by the touch's going down
+        voice.hearing("我们走吧")
+        // a real touch: ends it once, its going down not taken for a press off the mask first
         val mic = mic()
         h.touch(mic, h.at(mic))
         h.advance(100)
-        assertEquals(1, voice.finishes)
+        assertEquals(0, voice.finishes)
         assertEquals(0, voice.cuts)
-        voice.release()
-        h.advance(100)
+        assertFalse(talking)
         assertEquals("我们走吧", text())
         assertEquals(1, voice.closes)
     }
@@ -509,7 +547,7 @@ class VoiceTapUatTest : VoiceTapUat() {
         voice.on()
         h.advance(100)
         assertTrue(shown().toString(), string(R.string.voice_hold_listening) in shown())
-        voice.said += "你好"
+        voice.hearing("你好")
         tapMic()
         assertEquals("你好", text())
         assertFalse(talking)
@@ -547,7 +585,7 @@ class VoiceTapUatTest : VoiceTapUat() {
         tapMic()
         h.advance(16)
         voice.events.loaded(VoiceWriting(false, listOf(VoiceWriting.Rule("微信", "WeChat"))))
-        voice.said += "发微信"
+        voice.hearing("发微信")
         tapMic()
         assertEquals("发WeChat", text())
     }

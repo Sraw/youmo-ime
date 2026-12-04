@@ -77,6 +77,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
     private val clipboardEnabledPref = prefs.clipboardListening
     private val clipboardReturnAfterPaste by prefs.clipboardReturnAfterPaste
     private val clipboardMaskSensitive by prefs.clipboardMaskSensitive
+    private val clipboardMoveUsedFirst by prefs.clipboardMoveUsedFirst
 
     @Keep
     private val clipboardEnabledListener = ManagedPreference.OnChangeListener<Boolean> { _, _ -> showPage() }
@@ -156,7 +157,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
             }
 
             override fun onSplit(entry: ClipboardEntry) {
-                windowManager.attachWindow(ClipboardChunksWindow(entry.text, page))
+                windowManager.attachWindow(ClipboardChunksWindow(entry.text, entry.id, page))
             }
 
             override fun onShare(entry: ClipboardEntry) {
@@ -184,7 +185,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
     private fun paste(entry: ClipboardEntry) {
         service.commitOverEngine(entry.text)
         // moved first when the panel closes: moved now, another entry would be under the finger
-        pasted += entry.id
+        if (clipboardMoveUsedFirst) pasted += entry.id
         if (returnsAfterPaste(clipboardReturnAfterPaste)) windowManager.attachWindow(KeyboardWindow)
     }
 
