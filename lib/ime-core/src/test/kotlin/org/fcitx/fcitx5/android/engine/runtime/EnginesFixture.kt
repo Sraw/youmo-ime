@@ -70,6 +70,20 @@ open class EnginesFixture {
         .build()
         .toByteArray()
 
+    // 98's: codes 86 has not (年 tgj, 我 trny) and 86's 重码 kkkk, whose learning is each version's
+    protected var wubi98Data: ByteArray? = CodeTable.Builder()
+        .header("键码", "abcdefghijklmnopqrstuvwxy")
+        .header("码长", "4")
+        .rule("e2", "p11+p12+p21+p22")
+        .entry("tgj", "年")
+        .entry("trny", "我")
+        // the test's own code for 你, so a lookup's hint tells which table gave it
+        .entry("wqi", "你")
+        .entry("kkkk", "叫")
+        .entry("kkkk", "员")
+        .build()
+        .toByteArray()
+
     protected var english: ByteArray = englishWith()
 
     // English's data of the two words, and [more]
@@ -123,6 +137,7 @@ open class EnginesFixture {
         val bytes = when (path) {
             InputMethodCatalog.PINYIN_DATA -> pinyin
             "${InputMethodCatalog.TABLE_DIR}/wbx.data" -> wubiData
+            "${InputMethodCatalog.TABLE_DIR}/wbx98.data" -> wubi98Data
             InputMethodCatalog.SENTENCE_MODEL -> model
             InputMethodCatalog.LARGE_MODEL -> large
             InputMethodCatalog.STROKE_DATA -> strokes
