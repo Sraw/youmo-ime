@@ -1,0 +1,384 @@
+@settings
+@voicesaid	我们和许婧回家	我们和许婧回家	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	120	1
+=		x	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
+c	新	行	徐	心	星	许	欣
+e	engine-pinyin	0	117	1
+=		xu	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	徐	许	须	序	续	旭
+e	engine-pinyin	0	106	1
+=		xu j	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐家	徐见	徐静	许家	徐佳	许婧	徐
+e	engine-pinyin	0	105	1
+=		xu ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐家	徐见	徐静	许家	徐佳	许婧	徐
+e	engine-pinyin	0	110	1
+=		xu jin	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	许静	徐敬	须静	许敬	许婧	徐
+e	engine-pinyin	0	103	1
+=		xu jing	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	许静	徐敬	须静	许敬	许婧	徐
+e	engine-pinyin	6	0	1
+=	徐静		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	104	1
+=		h	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
+c	涵	好	和	候	华	会	寒
+e	engine-pinyin	0	117	1
+=		hu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	华	会	花	回	话	慧	画
+e	engine-pinyin	0	105	1
+=		hui	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	会	回	慧	惠	辉
+e	engine-pinyin	0	106	1
+=		hui j	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	回家	会家	会见	会静	会佳	会	回
+e	engine-pinyin	0	105	1
+=		hui ji	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	回家	会家	会见	会静	会佳	会	回
+e	engine-pinyin	0	97	1
+=		hui jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	回家	会家	会佳	慧家	回佳	会	回
+e	engine-pinyin	6	0	1
+=	回家		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	徐静
+Q	1
+Q	-
+?voiceputin	^
+Q	1
+A	徐静	xu jing	许婧	-	0	0	0
+?voiceconfirm	我们和徐静^	-
+A	徐静	xu jing	许婧	-	0	0	0
+@voicesaid	我们和许婧回家	我们和许婧回家	0
+@context	engine-pinyin	on	我们和许婧	-	回家
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	120	1
+=		x	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
+c	新	行	徐	心	星	许	欣
+e	engine-pinyin	0	117	1
+=		xu	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	徐	许	须	序	续	旭
+e	engine-pinyin	0	106	1
+=		xu j	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	徐家	徐见	徐佳	徐间	许婧	徐
+e	engine-pinyin	0	105	1
+=		xu ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	徐家	徐见	徐佳	徐间	许婧	徐
+e	engine-pinyin	0	110	1
+=		xu jin	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	徐敬	徐镜	许静	徐婧	许婧	徐
+e	engine-pinyin	0	103	1
+=		xu jing	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	许静	徐敬	须静	徐镜	许婧	徐
+e	engine-pinyin	6	1	1
+=	许静		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A	许静	xu jing	许婧	-	0	0	0
+?voiceconfirm	我们和^	回家
+A	许静	xu jing	许婧	-	0	0	0
+@voiceremember
+Q	1
+@context	engine-pinyin	on	我们和许静	-	回家
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	120	1
+=		x	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
+c	新	行	徐	心	星	许	欣
+e	engine-pinyin	0	117	1
+=		xu	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	徐	许	须	序	续	旭
+e	engine-pinyin	0	106	1
+=		xu j	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	徐家	许静	徐见	徐静	徐佳	徐间	许婧
+e	engine-pinyin	0	105	1
+=		xu ji	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	徐家	许静	徐见	徐静	徐佳	徐间	许婧
+e	engine-pinyin	0	110	1
+=		xu jin	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	许静	徐敬	徐镜	徐婧	许婧	徐
+e	engine-pinyin	0	103	1
+=		xu jing	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	许静	徐敬	须静	徐镜	许婧	徐
+e	engine-pinyin	6	0	1
+=	徐静		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A	徐静	xu jing	许婧	许静	0	0	0
+?voiceconfirm	我们和^	回家
+A	徐静	xu jing	许婧	许静	0	0	0
+@voiceremember
+Q	1
+?words	ADDED
+Q	徐静	xu jing	0	20428	0	0
+?words	LEARNED
+?words	BLOCKED
+@voiceforget
+?words	ADDED
+?words	LEARNED
+?words	BLOCKED
+@addword	李铭	li'ming
+Q	1
+@voicesaid	李明来了	李明来了	0
+@context	engine-pinyin	on	李明	-	来了
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	108	1
+=		l	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	来	了	李	赖	乐	理	料
+e	engine-pinyin	0	105	1
+=		li	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	李	理	里	力	丽	了	立
+e	engine-pinyin	0	109	1
+=		li m	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	黎明	李铭	李明	李们	理们	李门	李
+e	engine-pinyin	0	105	1
+=		li mi	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	黎明	李铭	李明	理明	李名	里明	李
+e	engine-pinyin	0	110	1
+=		li min	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	黎明	李铭	李明	理明	李名	里明	李
+e	engine-pinyin	0	103	1
+=		li ming	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	黎明	李铭	李明	理明	李名	里明	李
+e	engine-pinyin	6	1	1
+=	李铭		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A	李铭	li ming	李明	-	0	1	1
+?voiceconfirm	^	来了
+A	李铭	li ming	李明	-	0	1	1
+@voiceremember
+Q	1
+@voiceforget
+!voicealways	李铭	on
+L	Done	0
+@voicesaid	李明来了	李明来了	0
+@context	engine-pinyin	on	李明	-	来了
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	108	1
+=		l	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	来	了	李	赖	乐	理	料
+e	engine-pinyin	0	105	1
+=		li	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	李	理	里	力	丽	了	立
+e	engine-pinyin	0	109	1
+=		li m	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	黎明	李铭	李明	李们	理们	李门	李
+e	engine-pinyin	0	105	1
+=		li mi	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	黎明	李铭	李明	理明	李名	里明	李
+e	engine-pinyin	0	110	1
+=		li min	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	黎明	李铭	李明	理明	李名	里明	李
+e	engine-pinyin	0	103	1
+=		li ming	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	黎明	李铭	李明	理明	李名	里明	李
+e	engine-pinyin	6	1	1
+=	李铭		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+Q	-
+?voiceconfirm	^	来了
+Q	-
+!voicealways	李铭	off
+L	Done	0
+@blockword	伟	wei
+Q	1
+@voicesaid	我和张薇说话	我和张薇说话	0
+@context	engine-pinyin	on	我和张薇	-	说话
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	122	1
+=		z	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
+c	在	张	中	子	再	章	种
+e	engine-pinyin	0	104	1
+=		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	张	中	章	种	长	重	涨
+e	engine-pinyin	0	97	1
+=		zha	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	张	章	长	涨
+e	engine-pinyin	0	110	1
+=		zhan	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	张	章	长	涨
+e	engine-pinyin	0	103	1
+=		zhang	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	张	章	长	涨
+e	engine-pinyin	0	119	1
+=		zhang w	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	张伟	张我	张为	章我	张薇	张	章
+e	engine-pinyin	0	101	1
+=		zhang we	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	张伟	张为	张薇	章为	张未	张	章
+e	engine-pinyin	0	105	1
+=		zhang wei	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	张伟	张为	张薇	章为	张未	张	章
+e	engine-pinyin	6	0	1
+=	张伟		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+Q	-
+?voiceconfirm	我和^	说话
+Q	-
+e	engine-pinyin	0	106	1
+=		j	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	105	1
+=		ji	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	97	1
+=		jia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	家	佳	嘉	加	甲	见	间
+e	engine-pinyin	0	113	1
+=		jia q	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	家气	家情	家去	佳气	家起	佳琪	嘉琪
+e	engine-pinyin	0	105	1
+=		jia qi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	家气	佳气	家起	佳琪	嘉气	嘉琪	家
+e	engine-pinyin	6	1	1
+=	佳气		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	106	1
+=		j	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	105	1
+=		ji	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	97	1
+=		jia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	家	佳	嘉	加	甲	见	间
+e	engine-pinyin	0	113	1
+=		jia q	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	家气	家情	家去	佳气	家起	佳琪	嘉琪
+e	engine-pinyin	0	105	1
+=		jia qi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	家气	佳气	家起	佳琪	嘉气	嘉琪	家
+e	engine-pinyin	6	1	1
+=	佳气		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	106	1
+=		j	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	105	1
+=		ji	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	97	1
+=		jia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	家	佳	嘉	加	甲	见	间
+e	engine-pinyin	0	113	1
+=		jia q	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	家气	佳气	家情	家去	家起	佳琪	嘉琪
+e	engine-pinyin	0	105	1
+=		jia qi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	佳气	家气	家起	佳琪	嘉气	嘉琪	家
+e	engine-pinyin	6	1	1
+=	家气		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	106	1
+=		j	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	105	1
+=		ji	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	97	1
+=		jia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	家	佳	嘉	加	甲	见	间
+e	engine-pinyin	0	113	1
+=		jia q	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	家气	佳气	家情	家去	家起	佳琪	嘉琪
+e	engine-pinyin	0	105	1
+=		jia qi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	佳气	家气	家起	佳琪	嘉气	嘉琪	家
+e	engine-pinyin	6	1	1
+=	家气		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	106	1
+=		j	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	105	1
+=		ji	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	97	1
+=		jia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	家	佳	嘉	加	甲	见	间
+e	engine-pinyin	0	113	1
+=		jia q	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	家气	佳气	家情	家去	家起	佳琪	嘉琪
+e	engine-pinyin	0	105	1
+=		jia qi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	家气	佳气	家起	佳琪	嘉气	嘉琪	家
+e	engine-pinyin	6	1	1
+=	佳气		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	106	1
+=		j	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	105	1
+=		ji	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	97	1
+=		jia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	家	佳	嘉	加	甲	见	间
+e	engine-pinyin	0	113	1
+=		jia q	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	家气	佳气	家情	家去	家起	佳琪	嘉琪
+e	engine-pinyin	0	105	1
+=		jia qi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	佳气	家气	家起	佳琪	嘉气	嘉琪	家
+e	engine-pinyin	6	1	1
+=	家气		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?words	ADDED
+Q	李铭	li ming	0	20428	0	0
+?words	LEARNED
+Q	佳气	jia qi	0	20428	0	1
+Q	家气	jia qi	0	20428	0	2
+?words	BLOCKED
+Q	伟	wei	0	-2147483648	-2147483648	0
+@voicesaid	家气来了	家气来了	0
+@context	engine-pinyin	on	家	-	气来了
+Q	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	106	1
+=		j	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	105	1
+=		ji	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	家	见	静	佳	间	敬	嘉
+e	engine-pinyin	0	97	1
+=		jia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	家	佳	嘉	加	甲	见	间
+e	engine-pinyin	6	1	1
+=	佳		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	气
+?voiceputin	^
+Q	1
+A				-	1	0	0
+?voiceconfirm	^	气来了
+A				-	1	0	0
+?words	ADDED
+Q	李铭	li ming	0	20428	0	0
+?words	LEARNED
+Q	佳气	jia qi	0	20428	0	1
+Q	家气	jia qi	0	20428	0	2
+?words	BLOCKED
+Q	伟	wei	0	-2147483648	-2147483648	0
