@@ -290,6 +290,12 @@ class KeyRouter(
         emptyList()
     }
 
+    /** Where the engine has [text] now: [index] if still there, else its first place up to a chunk past it, -1 if gone. */
+    internal fun now(im: String, index: Int, text: String): Int {
+        if (fetch(im, index, 1).firstOrNull()?.text == text) return index
+        return fetch(im, 0, index + CHUNK).indexOfFirst { it.text == text }
+    }
+
     @Suppress("TooGenericExceptionCaught")
     internal fun offers(im: String, index: Int): Set<Offer> = try {
         host.offers(im, index)
@@ -423,8 +429,10 @@ class KeyRouter(
         override val readings: List<String> = emptyList(),
     ) :
         PanelCandidate {
+        // the engine may have read on since this list was fetched: the word shown is picked where it is now
         override fun select(ic: InputContext) {
-            send(ic, im, EngineEvent.PICK, index)
+            val at = now(im, index, text)
+            if (at >= 0) send(ic, im, EngineEvent.PICK, at, Action.Shown(text))
         }
     }
 
@@ -511,8 +519,10 @@ class KeyRouter(
             val offer = OFFER_ACTIONS.filter { it.second == id }.map { it.first }.toSet()
             // only what the session still offers, on the candidate this list offered it for
             if (!actionable || word !is EngineWord || word !== asked || offer.isEmpty() || offers(im, word.index).none { it in offer }) return
+            // the offers were asked of this index: acted on only while it still holds the word
+            if (now(im, word.index, word.text) != word.index) return
             // the snapshot that comes back replaces this list: nothing of it is touched after
-            send(ic, im, id, word.index)
+            send(ic, im, id, word.index, Action.Shown(word.text))
         }
     }
 

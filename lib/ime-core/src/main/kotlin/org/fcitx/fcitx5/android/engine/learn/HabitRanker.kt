@@ -19,7 +19,8 @@ package org.fcitx.fcitx5.android.engine.learn
  *
  * Then (rule 4): words used under the code (by uses, ties by first use there, then decoder order), the
  * user's own words not used there (by when they became theirs), the rest in decoder order, and imported
- * words after the last of those whose keys are exactly the code's (after all if none), in import order.
+ * words after the last of those whose keys are exactly the code's among the first [IMPORTS_AFTER] (after those if
+ * none), in import order.
  * Finally the code's pin, if among the items, goes in front; the rest keep order and tiers.
  *
  * Across the keyboard's spellings ([SpelledForm]): a word used [FULL_USES]+ times spelt in full, not used
@@ -53,6 +54,9 @@ object HabitRanker {
 
     /** The lowest place (from 0) of a word corrected to under its 简拼, spelt in full or in part: second. */
     const val FLOOR = 1
+
+    /** Imported words go after the last of this many of the dictionary's words spelt as the code, at most. */
+    const val IMPORTS_AFTER = 16
 
     /** The most lone-key typed words ([Item.alone]) put up front under a code. */
     const val ALONE_WORDS = 3
@@ -231,8 +235,9 @@ object HabitRanker {
         val dictionary = items.indices.filter { tiers[it] == Tier.DICTIONARY }
         val imported = items.indices.filter { tiers[it] == Tier.IMPORTED }.map { it to view.importOrder(items[it].words.text) }
             .sortedWith(compareBy<Pair<Int, Long>> { it.second }.thenBy { it.first }).map { it.first }
-        // none spelt as the code: after them all, never before the dictionary's words
-        val at = dictionary.indexOfLast { items[it].exact }.let { if (it < 0) dictionary.size else it + 1 }
+        // among the first IMPORTS_AFTER, so their place is the same however many were read; none spelt as the code: after those
+        val span = minOf(dictionary.size, IMPORTS_AFTER)
+        val at = dictionary.subList(0, span).indexOfLast { items[it].exact }.let { if (it < 0) span else it + 1 }
         return used + mine + dictionary.subList(0, at) + imported + dictionary.subList(at, dictionary.size)
     }
 

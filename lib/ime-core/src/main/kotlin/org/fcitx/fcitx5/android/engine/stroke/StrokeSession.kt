@@ -139,7 +139,7 @@ class StrokeSession(
         is Action.Unpin -> pin(action.index, on = false)
         is Action.Cursor, is Action.Step -> snapshot(handled = composing)
         is Action.Ink, is Action.Glide, is Action.Stroke, is Action.Syllable, is Action.Letter, is Action.NineKey, Action.LookUp,
-        is Action.Remember, is Action.Unremember, is Action.OfferShown -> snapshot()
+        is Action.Remember, is Action.Unremember, is Action.OfferShown, is Action.Shown -> snapshot()
     }
 
     private fun backspace(): Snapshot = if (composing) {
