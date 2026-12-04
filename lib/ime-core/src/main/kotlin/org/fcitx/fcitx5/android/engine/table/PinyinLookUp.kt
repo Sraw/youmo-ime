@@ -87,7 +87,7 @@ internal class PinyinLookUp(
             end()
             ends.left(action)
         }
-        is Action.Pin, is Action.Unpin -> lookedUp ?: idle()
+        is Action.Pin, is Action.Unpin, is Action.Demote -> lookedUp ?: idle()
         is Action.Cursor, is Action.Step -> if (keys.isNotEmpty()) fromPinyin(pinyin.apply(action)) else idle()
         // the key alone: nothing to pick, and space drops it
         is Action.Select -> if (keys.isNotEmpty()) fromPinyin(pinyin.apply(action)) else {

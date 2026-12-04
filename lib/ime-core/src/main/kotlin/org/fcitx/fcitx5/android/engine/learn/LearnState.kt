@@ -10,6 +10,8 @@ import org.fcitx.fcitx5.android.engine.learn.LearnRecord.BatchRow
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Cut
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.DateRow
+import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Demote
+import org.fcitx.fcitx5.android.engine.learn.LearnRecord.DemoteRow
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnAdd
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnCorrect
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnCommit
@@ -101,6 +103,13 @@ class LearnState {
     /** Whole commits of [Phrases] by text, and the 联想 picks continued with one. */
     val phrases = HashMap<String, Counted>()
     val pins = HashMap<Code, Words>()
+
+    /** 往后排: words put past the first page under each code. */
+    val demoted = HashMap<Code, MutableSet<Words>>()
+
+    // a demotion a commit's pick lifted, by the commit's seq: its undo puts it back. Only the tail's commits can be
+    // undone and the tail is replayed at each open, so this needs no row
+    private val liftedBy = HashMap<Pair<Code, Words>, Long>()
     val bars = HashMap<Take, Counted>()
     val enWords = HashMap<String, EnWord>()
     val enPairs = HashMap<Pair<String, String>, Counted>()
@@ -162,7 +171,7 @@ class LearnState {
     fun takeChanges(): Changes = changes.also { changes = Changes() }
 
     /** Nothing learned: a log holding an empty snapshot, as a first start leaves it, counts as empty. */
-    fun isEmpty() = stats.isEmpty() && wordUses.isEmpty() && firsts.isEmpty() && pending.isEmpty() && mine.isEmpty() && pairs.isEmpty() && phrases.isEmpty() && pins.isEmpty() &&
+    fun isEmpty() = stats.isEmpty() && wordUses.isEmpty() && firsts.isEmpty() && pending.isEmpty() && mine.isEmpty() && pairs.isEmpty() && phrases.isEmpty() && pins.isEmpty() && demoted.isEmpty() &&
         bars.isEmpty() && enWords.isEmpty() && enPairs.isEmpty() && tableWords.isEmpty() && noPredict.isEmpty() && tableBlocks.isEmpty() &&
         imports.isEmpty() && kept.isEmpty()
 
@@ -197,6 +206,7 @@ class LearnState {
             is Commit -> return commit(record)
             is Undo -> undo(record)
             is Pin -> pin(record)
+            is Demote -> demote(record.code, Words.of(record.text, record.reading), record.on)
             is Forget, is PhraseForget -> forgotten(record)
             is NoPredict -> if (record.on) noPredict += record.prev to record.text else noPredict -= record.prev to record.text
             is TableOrderReset, is TableForget, is TableBlock -> table(record)
@@ -238,6 +248,27 @@ class LearnState {
         changes.pins = true
     }
 
+    private fun demote(code: Code, words: Words, on: Boolean) {
+        if (on) {
+            demoted.getOrPut(code) { LinkedHashSet(2) } += words
+        } else {
+            val set = demoted[code] ?: return
+            set -= words
+            if (set.isEmpty()) demoted.remove(code)
+        }
+        liftedBy.remove(code to words)
+    }
+
+    // a word picked where it was demoted is wanted there again; only a pick, not a sentence or word holding it
+    private fun lift(row: Row, seq: Long) {
+        if (row.flags and Row.PICK == 0) return
+        val set = demoted[row.code] ?: return
+        for (w in set.filter { HabitRanker.matches(row.words, it) }) {
+            demote(row.code, w, on = false)
+            liftedBy[row.code to w] = seq
+        }
+    }
+
     // a snapshot's row, or a record kept as it is
     private fun row(record: LearnRecord) {
         when (record) {
@@ -262,8 +293,13 @@ class LearnState {
             is DateRow -> dates[record.day] = record.localDay
             is BatchRow, is ImportedRow -> noteImports(imports.apply(record))
             is Cut -> Unit
-            else -> kept += record
+            else -> laterRow(record)
         }
+    }
+
+    // rows added since the first format, and a later build's, kept as they are
+    private fun laterRow(record: LearnRecord) {
+        if (record is DemoteRow) demote(record.code, Words.of(record.text, record.reading), on = true) else kept += record
     }
 
     private fun head(h: Head) {
@@ -330,6 +366,7 @@ class LearnState {
         dates.getOrPut(c.day) { c.localDay }
         val befores = LinkedHashMap<Any, Before>()
         changes.commits += c
+        for (row in c.rows) lift(row, c.seq)
         for (row in c.rows) {
             if (!keyed(row)) continue
             val key = StatKey(row.code, row.words.text, row.words.reading)
@@ -505,6 +542,7 @@ class LearnState {
             else -> Unit
         }
         for (b in u.befores) restore(b, u.undoneSeq)
+        for ((key, _) in liftedBy.entries.filter { it.value == u.undoneSeq }) demote(key.first, key.second, on = true)
     }
 
     // a use of [w] on [day] taken back
@@ -685,6 +723,9 @@ class LearnState {
         }
         for ((t, c) in phrases.entries.sortedBy { it.key }) add(PhraseRow(t, c.count, c.lastDay))
         for ((code, w) in pins.entries.sortedWith(compareBy({ it.key.kind }, { it.key.keys }))) add(PinRow(code, w.text, w.reading))
+        for ((code, set) in demoted.entries.sortedWith(compareBy({ it.key.kind }, { it.key.keys }))) {
+            for (w in set.sortedWith(compareBy({ it.text }, { it.reading }))) add(DemoteRow(code, w.text, w.reading))
+        }
         for ((t, c) in bars.entries.sortedWith(compareBy({ it.key.layout }, { it.key.digits }, { it.key.syllable }))) add(BarRow(t, c.count, c.lastDay))
         for ((word, w) in enWords.entries.sortedBy { it.key }) add(EnWordRow(word, w.flags, w.uses))
         for ((k, c) in enPairs.entries.sortedWith(compareBy({ it.key.first }, { it.key.second }))) add(EnPairRow(k.first, k.second, c.count, c.lastDay))

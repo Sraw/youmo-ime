@@ -69,6 +69,7 @@ class StrokeFilter(
             is Action.Forget -> pressed(action.index) { action.copy(index = it) }
             is Action.Pin -> pressed(action.index) { action.copy(index = it) }
             is Action.Unpin -> pressed(action.index) { action.copy(index = it) }
+            is Action.Demote -> pressed(action.index) { action.copy(index = it) }
             is Action.Block -> pressed(action.index) { action.copy(index = it) }
             Action.NextPage -> turn(pager.page + 1)
             Action.PreviousPage -> turn(pager.page - 1)

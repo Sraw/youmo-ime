@@ -323,6 +323,12 @@ adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/wor
 - **预期**：C 不在列表里了；shi 的第一个是原来的第一个。
 - **JVM**：`LexiconUatTest.aPinUndoneInOneStep`（:lib:ime-eval:uatTest，真数据）（固定的词列出 C，取消后 shi 第一是原来的）；设备上不跑。
 
+### WD-70 [P1] 往后排的词：列出、取消；清掉最近、清空学到的留着，全部清空没了
+- **前提**：B0，点 s h i，长按第一个候选 A 选 **往后排**。
+- **操作**：打开 **用户词库**，看「往后排的词」一行；点进去看 A 这条，点 A，在确认框里点 **取消往后排**；回测试页点 s h i。再把 A 往后排一次，**清掉最近 → 最近 10 分钟**，点 s h i；**清空学到的**（不勾全部清空），点 s h i；**清空学到的** 勾上全部清空，点 s h i。
+- **预期**：「固定的词」下面一行是「往后排的词」，写着 1 个；A 这条写着「在 shi 下排到第一页后面 · 全拼」；取消后列表空了，shi 第一个是 A。清掉最近、清空学到的以后 A 仍在第一页后面（往后排是你主动做的）；全部清空后 A 回到第一个。
+- **JVM**：app `SettingsPagesUatTest.aDemotedWordIsCountedListedAndTakenBack`（行的位置、条目写法、取消）；ime-core `EnginesLearningTest.aDemotionIsMadeFromTheMenuListedAndTakenOff`（列出、个数、取消）、`DemoteControlTest.clearingWhatWasLearnedKeepsItTillAllIsCleared`、`DemoteControlTest.clearingRecentKeepsItAndUndoesThePickThatLiftedIt`；设备上不跑。
+
 ### WD-25 [P1] 清空学到的：不勾全部清空留下你的词，勾上回到刚装好
 <!-- learning: U-86 D17 F3108 -->
 - **前提**：B0，按 PY-54 在「他」后面连着选两次「点了」，按 PY-34 让「汪小明」成为你的词，点 s h i，长按第五个候选 C 选 **固定首位**，按 PY-29 屏蔽「是」；另外按 TBL-36 在五笔的 fghy 下屏蔽「寸」。

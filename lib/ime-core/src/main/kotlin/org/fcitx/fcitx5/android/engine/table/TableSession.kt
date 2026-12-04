@@ -92,6 +92,7 @@ class TableSession(
     // a code with a key read as its neighbour never commits itself as typed, only on a key that cannot go on ([waits])
     private val slipReader = slips?.let { TableSlips(it, options, table, language, ::isCode, ::leadsAnywhere, ::topped) }
     private var ranking = Ranking.NONE
+    private val demotes = Demotes()
     private val pager = Pager(options.pageSize)
 
     // on while the lookup has the keys; the code here is empty then
@@ -332,7 +333,7 @@ class TableSession(
                 is Action.Ink, is Action.Glide, is Action.Stroke -> return snapshot()
                 is Action.Forget -> return if (action.index < n) snapshot() else pressed(action.index - n, Offer.FORGET)
                 is Action.Block -> return if (action.index < n) snapshot() else pressed(action.index - n, Offer.BLOCK)
-                is Action.Pin, is Action.Unpin -> return snapshot()
+                is Action.Pin, is Action.Unpin, is Action.Demote -> return snapshot()
                 else -> {
                     predictions.unoffer()
                     selfEmoji = emptyList()
@@ -366,6 +367,7 @@ class TableSession(
         is Action.Block -> block(action.index)
         is Action.Pin -> pin(action.index, on = true)
         is Action.Unpin -> pin(action.index, on = false)
+        is Action.Demote -> demotes.act(action.index, action.on)
         Action.NextPage -> turn(pager.page + 1)
         Action.PreviousPage -> turn(pager.page - 1)
         Action.CommitRaw -> {
@@ -399,7 +401,7 @@ class TableSession(
         lookingUp -> lookUp!!.why(index)
         offering() -> predictions.why(index - selfEmoji.size)
         else -> ranking[index]?.takeIf { it.phrase == null }?.let {
-            TableHabitOrder.why(habits, keyed(input.toString()), it.text, ranked[it.text], saved.isSaved(input.toString(), it.text))
+            TableHabitOrder.why(habits, keyed(input.toString()), it.text, ranked[it.text], saved.isSaved(input.toString(), it.text), demotes.demoted(it))
         }
     }
 
@@ -426,13 +428,13 @@ class TableSession(
         offering() -> if (index < selfEmoji.size) emptySet() else predictions.offers(index - selfEmoji.size)
         lookingUp -> lookUp!!.offers(index)
         ranking[index]?.asText == true -> emptySet()
-        ranking[index] != null -> offersOf(ranking[index]!!)
+        ranking[index] != null -> offersOf(ranking[index]!!, index < options.pageSize)
         else -> emptySet()
     }
 
     // forget only where something was learned (not the table's own while it keeps its order); pin and block under
     // the code typed, never under a wildcard
-    private fun offersOf(item: Item): Set<Offer> {
+    private fun offersOf(item: Item, firstPage: Boolean = false): Set<Offer> {
         val learned = when {
             item.inTable -> options.orderByUse && habits.knowsUnder(keyed(input.toString()), item.text)
             // pinyin's own words are deleted in pinyin; a table deletes what it remembered
@@ -445,6 +447,8 @@ class TableSession(
             pins = { keeps },
             pinned = { habits.pinned(keyed(input.toString()))?.text == item.text },
             blocks = { keeps },
+            firstPage = firstPage,
+            demoted = { demotes.demoted(item) },
         )
     }
 
@@ -816,12 +820,13 @@ class TableSession(
         val custom = if (alone) emptyList() else phrasesUnder(code)
         // the table's own first before reranking: picked over another shown first is a use of it
         val own = (order.asSequence() + tail.order.from(order.size)).map(tail::item).firstOrNull { !blocked(it) }?.text.orEmpty()
+        val demoted = demotes.under(code, pinned)
         val made = { placed: IntArray ->
             val shown = TableHabitOrder.pinnedFirst(byHabit(code, placed, ranks, { found.item(it) == null && !found.spelt(it) }) { found.text(it, table) }, pinned) {
                 found.text(it, table)
             }
             val read = tail.read(shown, pinned, next = order.size)
-            Ranking(blocked, emojiOf, phrasesOf, own, custom) { if (read.hasNext()) tail.item(read.next()) else null }
+            Ranking(blocked, emojiOf, phrasesOf, own, custom, demoted, options.pageSize) { if (read.hasNext()) tail.item(read.next()) else null }
         }
         if (ranks == 0) return made(toRank)
         return weighed(code, toRank, ranks, { k -> kind(code, found, toRank[k]) }, hidden, made)
@@ -943,10 +948,33 @@ class TableSession(
         return n > 1 && (n >= options.autoSelectLength || n > table.maxLength || n >= options.noMatchAutoSelectLength)
     }
 
+    /** 往后排 under the code as typed, by the text a pick's row has (simplified, so the pick lifts it); never under a wildcard, as pins. */
+    private inner class Demotes {
+        private fun text(text: String) = language?.simplify?.invoke(text) ?: text
+
+        private fun here(code: String): Set<String> = if (wild()) emptySet() else habits.demoted(keyed(code)).mapTo(HashSet()) { it.text }
+
+        fun demoted(item: Item) = !item.asText && text(item.text) in here(input.toString())
+
+        // a pin is never demoted under its code
+        fun under(code: String, pinned: String?): (Item) -> Boolean {
+            val here = here(code)
+            return { item -> here.isNotEmpty() && !item.asText && item.text != pinned && text(item.text) in here }
+        }
+
+        fun act(index: Int, on: Boolean): Snapshot {
+            if (!learning) return snapshot()
+            val item = ranking[index] ?: return snapshot(handled = input.isNotEmpty())
+            if (item.asText || (if (on) Offer.DEMOTE else Offer.UNDEMOTE) !in offersOf(item, index < options.pageSize)) return snapshot()
+            habits.demote(keyed(input.toString()), text(item.text), "", on)
+            return rankedAgain()
+        }
+    }
+
     /**
      * Ranked candidates made lazily, each text once at its shortest code (unsorted, the first stays; no preset is
      * unsorted), [blocked] ones out, [emoji] after the first [EmojiCandidates.AFTER], custom phrases at their order
-     * but never first (CustomPhrases.place).
+     * but never first (CustomPhrases.place), [demoted] ones read before the first [page] is full put after it.
      */
     private class Ranking(
         private val blocked: (Item) -> Boolean = { false },
@@ -954,6 +982,8 @@ class TableSession(
         private val phrases: (String) -> List<String> = { emptyList() },
         val own: String = "",
         private val custom: List<Pair<Int, Item>> = emptyList(),
+        private val demoted: (Item) -> Boolean = { false },
+        private val page: Int = 0,
         private val source: (Int) -> Item?,
     ) {
         private val items = ArrayList<Item>()
@@ -966,6 +996,8 @@ class TableSession(
         private var entries = 0
         private var nextCustom = 0
         private var lastCustom = -1
+        // demoted ones held till the first page is full: placed as read, so nothing handed out moves
+        private val later = ArrayDeque<Item>()
 
         operator fun get(i: Int): Item? {
             while (items.size <= i && !done) step()
@@ -978,15 +1010,24 @@ class TableSession(
                 placeEmoji()
                 return
             }
+            if (later.isNotEmpty() && items.size >= page) {
+                add(later.removeFirst())
+                return
+            }
             val item = source(next++)
             if (item == null) {
                 done = true
+                while (later.isNotEmpty()) add(later.removeFirst())
                 if (!emojiPlaced) placeEmoji()
                 while (placeCustom(atEnd = false) || placeAside() || placeCustom(atEnd = true)) continue
             } else if (!blocked(item) && seen.add(item.text)) {
-                items += item
-                entries++
+                if (items.size < page && demoted(item)) later += item else add(item)
             }
+        }
+
+        private fun add(item: Item) {
+            items += item
+            entries++
         }
 
         private fun placeAside(): Boolean = aside.removeFirstOrNull()?.let { items += it } != null

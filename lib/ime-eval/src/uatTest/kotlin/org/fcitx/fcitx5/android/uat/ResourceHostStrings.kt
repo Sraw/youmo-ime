@@ -47,6 +47,8 @@ class ResourceHostStrings(res: File, qualifier: String) : HostStrings {
             Offer.UNPIN, Offer.DELETE_PHRASE -> "host_offer_delete_phrase"
             Offer.DELETE_COMMON_WORD -> "host_offer_delete_common_word"
             Offer.BLOCK -> "host_offer_block"
+            Offer.DEMOTE -> "host_offer_demote"
+            Offer.UNDEMOTE -> "host_offer_undemote"
         },
     )
 

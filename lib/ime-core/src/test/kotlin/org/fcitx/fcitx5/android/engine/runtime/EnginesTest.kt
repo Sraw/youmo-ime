@@ -311,7 +311,7 @@ class EnginesTest : EnginesFixture() {
         assertEquals(emptySet<Offer>(), engines.offers(InputMethodCatalog.PINYIN, 0))
         val shown = engines.type(InputMethodCatalog.PINYIN, "ni")
         assertTrue(shown.actionable)
-        assertEquals(setOf(Offer.PIN, Offer.BLOCK), engines.offers(InputMethodCatalog.PINYIN, 1))
+        assertEquals(setOf(Offer.PIN, Offer.DEMOTE, Offer.BLOCK), engines.offers(InputMethodCatalog.PINYIN, 1))
         assertEquals(listOf("拟", "你"), engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.PIN, 1).candidates)
         assertTrue(saved.isEmpty())
         // n is read alone for typed words only, which the pinned one is and 你 is not

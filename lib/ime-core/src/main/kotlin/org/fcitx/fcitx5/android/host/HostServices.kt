@@ -95,6 +95,8 @@ interface HostStrings {
                 Offer.UNPIN, Offer.DELETE_PHRASE -> "Delete from custom phrase"
                 Offer.DELETE_COMMON_WORD -> "Delete from common words"
                 Offer.BLOCK -> "Never show this word"
+                Offer.DEMOTE -> "Move past the first page"
+                Offer.UNDEMOTE -> "Stop moving past the first page"
             }
         }
     }

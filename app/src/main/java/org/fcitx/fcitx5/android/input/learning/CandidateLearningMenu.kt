@@ -80,6 +80,8 @@ class CandidateLearningMenu(
             Row.BLOCK -> R.string.learning_block
             Row.PIN -> R.string.learning_pin
             Row.UNPIN -> R.string.learning_unpin
+            Row.DEMOTE -> R.string.learning_demote
+            Row.UNDEMOTE -> R.string.learning_undemote
             Row.DELETE_PHRASE -> R.string.learning_delete_phrase
             Row.DELETE_COMMON_WORD -> R.string.learning_delete_common_word
             Row.NO_PREDICT -> R.string.learning_no_predict
@@ -94,6 +96,8 @@ class CandidateLearningMenu(
             Row.BLOCK -> R.string.learning_done_block
             Row.PIN -> R.string.learning_done_pin
             Row.UNPIN -> R.string.learning_done_unpin
+            Row.DEMOTE -> R.string.learning_done_demote
+            Row.UNDEMOTE -> R.string.learning_done_undemote
             Row.DELETE_PHRASE -> R.string.learning_done_delete_phrase
             Row.DELETE_COMMON_WORD -> R.string.learning_done_delete_common_word
             Row.NO_PREDICT -> R.string.learning_done_no_predict
@@ -142,6 +146,7 @@ class CandidateLearningMenu(
     // the reasons said alike for every word; every reason named, so a new one is not said "unknown" unnoticed
     private fun plainReason(reason: Reason) = when (reason) {
         Reason.PINNED -> R.string.learning_why_pinned
+        Reason.DEMOTED -> R.string.learning_why_demoted
         Reason.FIRST_HERE -> R.string.learning_why_first_here
         Reason.ACROSS -> R.string.learning_why_across
         Reason.ALONE -> R.string.learning_why_alone

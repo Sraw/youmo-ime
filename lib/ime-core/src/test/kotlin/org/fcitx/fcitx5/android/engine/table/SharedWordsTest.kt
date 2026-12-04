@@ -47,7 +47,7 @@ class SharedWordsTest {
         val session = TableSession(wubi, TableOptions.WUBI.copy(autoSelect = false), shared = shared, language = learning())
         assertEquals(listOf("你们", "你门"), session.type("wqwu").second.candidates)
         // deleted in pinyin, not here: here it is blocked
-        assertEquals(setOf(Offer.PIN, Offer.BLOCK), session.offers(1))
+        assertEquals(setOf(Offer.PIN, Offer.DEMOTE, Offer.BLOCK), session.offers(1))
         assertEquals(listOf("你们"), session.apply(Block(1)).candidates)
         // under that code alone: still the other input methods' word, under the start of its code too
         assertEquals(emptyList<String>(), shared.forgotten)

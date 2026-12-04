@@ -566,6 +566,8 @@ class KeyRouter(
             Offer.PIN to EngineEvent.PIN,
             Offer.UNPIN to EngineEvent.UNPIN,
             Offer.BLOCK to EngineEvent.BLOCK,
+            Offer.DEMOTE to EngineEvent.DEMOTE,
+            Offer.UNDEMOTE to EngineEvent.UNDEMOTE,
             // a custom phrase (a built-in date too) goes by the unpin's event
             Offer.DELETE_PHRASE to EngineEvent.UNPIN,
             Offer.DELETE_COMMON_WORD to EngineEvent.UNPIN,

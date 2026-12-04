@@ -419,6 +419,8 @@
     <string name="learning_block">封鎖</string>
     <string name="learning_pin">固定首位</string>
     <string name="learning_unpin">取消固定</string>
+    <string name="learning_demote">往後排</string>
+    <string name="learning_undemote">取消往後排</string>
     <string name="learning_delete_phrase">從自訂詞組中刪除</string>
     <string name="learning_no_predict">不再聯想</string>
     <string name="learning_why">為什麼排在這</string>
@@ -426,6 +428,7 @@
     <string name="learning_block_under_code">打這串碼不再出現「%1$s」；別的編碼、別的輸入法照舊。</string>
     <string name="learning_block_confirm">確定封鎖</string>
     <string name="learning_why_pinned">固定了：在這串鍵下總排第一</string>
+    <string name="learning_why_demoted">你讓它在這串鍵下往後排了，選它一次就恢復</string>
     <string name="learning_why_first_here">在這個前文後面連著選過兩次</string>
     <string name="learning_why_across">你常改選它、最近用得多</string>
     <string name="learning_why_alone">你打過的詞，按聲母讀出</string>
@@ -445,6 +448,8 @@
     <string name="learning_done_block">已封鎖「%1$s」</string>
     <string name="learning_done_pin">已固定「%1$s」</string>
     <string name="learning_done_unpin">已取消固定「%1$s」</string>
+    <string name="learning_done_demote">已把「%1$s」往後排</string>
+    <string name="learning_done_undemote">已取消往後排「%1$s」</string>
     <string name="learning_done_delete_phrase">已從自訂詞組中刪除「%1$s」</string>
     <string name="learning_done_no_predict">不再聯想「%1$s」</string>
     <string name="learning_undo_gone">已經復原不了了</string>
@@ -472,9 +477,11 @@
     <string name="learning_use_habits">用我的輸入習慣</string>
     <string name="learning_use_habits_summary">關掉時鍵盤像剛裝好：不學，也不用你的任何記錄，只有封鎖照常。借手機時用；和 ⋯ 裡的是同一個開關</string>
     <string name="my_words_pinned">固定的詞</string>
+    <string name="my_words_demoted">往後排的詞</string>
     <string name="cut_short_by">%1$s：打不出，前面幾碼就上屏了 %2$s</string>
     <string name="my_words_no_predict">不再聯想的搭配</string>
     <string name="learning_pinned_detail">在 %1$s 下第一 · %2$s</string>
+    <string name="learning_demoted_detail">在 %1$s 下排到第一頁後面 · %2$s</string>
     <string name="learning_pinned_old_detail">舊記錄，已不起作用 · %1$s · %2$s</string>
     <string name="learning_no_predict_detail">不再跟在「%1$s」後面聯想</string>
     <string name="learning_no_predict_phrase_detail">整段：哪裡都不再聯想</string>
@@ -489,9 +496,9 @@
     <string name="learning_kind_strokes">筆畫查字</string>
     <string name="learning_clear_learned">清空學到的</string>
     <string name="learning_clear_learned_summary">學到的順序和次數；你的詞、固定、封鎖都留下</string>
-    <string name="learning_clear_learned_message">清掉：\n· 各處學到的順序、改選和使用次數，只上屏過一次的記錄\n· 前後搭配和學到的聯想\n· 英文的次數和排序\n· 表情和符號面板的「最近」\n\n留下：\n· 手動加的詞、固定、封鎖、不再聯想、英文裡不再自動改的詞\n· 你的詞（次數清零，仍是你的詞）\n· 匯入的詞（回到沒用過的樣子）\n· 碼表調頻學到的順序（到碼表設定裡恢復）\n\n自訂短語、常用詞、快速輸入不在這裡清，到它們自己的頁裡刪。這次安裝存的自動備份一併刪掉，清空以後不能再「退回還原前」；以前裝的、拷來的備份不動，還原它們會帶回清掉的。</string>
+    <string name="learning_clear_learned_message">清掉：\n· 各處學到的順序、改選和使用次數，只上屏過一次的記錄\n· 前後搭配和學到的聯想\n· 英文的次數和排序\n· 表情和符號面板的「最近」\n\n留下：\n· 手動加的詞、固定、往後排、封鎖、不再聯想、英文裡不再自動改的詞\n· 你的詞（次數清零，仍是你的詞）\n· 匯入的詞（回到沒用過的樣子）\n· 碼表調頻學到的順序（到碼表設定裡恢復）\n\n自訂短語、常用詞、快速輸入不在這裡清，到它們自己的頁裡刪。這次安裝存的自動備份一併刪掉，清空以後不能再「退回還原前」；以前裝的、拷來的備份不動，還原它們會帶回清掉的。</string>
     <string name="learning_clear_all">全部清空（回到剛裝好）</string>
-    <string name="learning_clear_all_message">回到剛裝好，清掉：\n· 各處學到的順序、改選和次數，前後搭配和學到的聯想\n· 英文的次數和排序，表情和符號面板的「最近」\n· 你的詞、手動加的詞、匯入的詞\n· 固定、封鎖、不再聯想、英文裡不再自動改的詞\n· 碼表調頻學到的順序\n\n留下：\n· 自訂短語（到「自訂短語」裡刪）\n· 常用詞（到「常用詞」裡刪）\n· 快速輸入的條目和順序（到「快速輸入」裡刪）\n\n這次安裝存的自動備份一併刪掉，清空以後不能再「退回還原前」；以前裝的、拷來的備份不動，還原它們會帶回清掉的。</string>
+    <string name="learning_clear_all_message">回到剛裝好，清掉：\n· 各處學到的順序、改選和次數，前後搭配和學到的聯想\n· 英文的次數和排序，表情和符號面板的「最近」\n· 你的詞、手動加的詞、匯入的詞\n· 固定、往後排、封鎖、不再聯想、英文裡不再自動改的詞\n· 碼表調頻學到的順序\n\n留下：\n· 自訂短語（到「自訂短語」裡刪）\n· 常用詞（到「常用詞」裡刪）\n· 快速輸入的條目和順序（到「快速輸入」裡刪）\n\n這次安裝存的自動備份一併刪掉，清空以後不能再「退回還原前」；以前裝的、拷來的備份不動，還原它們會帶回清掉的。</string>
     <string name="learning_clear_do">清空</string>
     <string name="learning_sort_recent">最近學到的在前</string>
     <string name="learning_filter_unused">只看很久沒用的</string>
@@ -1219,6 +1226,8 @@
     <string name="host_offer_pin">作為自訂字詞置頂</string>
     <string name="host_offer_delete_phrase">從自訂字詞中刪除</string>
     <string name="host_offer_block">不再顯示這個詞</string>
+    <string name="host_offer_demote">往後排</string>
+    <string name="host_offer_undemote">取消往後排</string>
     <string name="host_tip_punctuation_enabled">標點: 全形標點已啟用。</string>
     <string name="host_tip_punctuation_disabled">標點: 全形標點已停用。</string>
     <string name="host_tip_traditional">切換至繁體中文: 已啟用繁體中文。</string>

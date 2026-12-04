@@ -439,6 +439,36 @@ class SettingsPagesUatTest {
     }
 
     @Test
+    @Uat("WD-70")
+    fun aDemotedWordIsCountedListedAndTakenBack() {
+        var listed = listOf(ListedItem(Code(Kinds.FULL, "shi"), "", "是", "shi", demoted = true))
+        api.learned = { op ->
+            when (op) {
+                LearningOp.Overview -> LearningResult.Overview(0, 0, 0, 0, 0, true, demoted = listed.size)
+                is LearningOp.ListItems -> LearningResult.Listed(if (op.what == LearningOp.Listed.DEMOTED) listed else emptyList())
+                is LearningOp.RemoveItems -> {
+                    listed = listed - op.items.toSet()
+                    LearningResult.Done()
+                }
+                else -> LearningResult.Done()
+            }
+        }
+        open(SettingsRoute.UserWords)
+        val titles = st.titles()
+        assertEquals(titles.toString(), titles.indexOf(s(R.string.my_words_pinned)) + 1, titles.indexOf(s(R.string.my_words_demoted)))
+        open(SettingsRoute.LearnedItems(LearningOp.Listed.DEMOTED.name))
+        until("listed") { "是" in st.titles() }
+        assertEquals(s(R.string.learning_demoted_detail, "shi", s(R.string.learning_kind_full)), said("是"))
+        st.pref("是").performClick()
+        idle()
+        val undo = dialog().getButton(AlertDialog.BUTTON_POSITIVE)
+        assertEquals(s(R.string.learning_undemote), undo.text.toString())
+        undo.performClick()
+        until("taken back") { "是" !in st.titles() }
+        assertTrue(api.calls.toString(), api.calls.any { it.startsWith("learning(RemoveItems") && "是" in it })
+    }
+
+    @Test
     @Uat("PY-72")
     fun aPredictionTurnedOffListedUnderBlockedAndTakenBack() {
         var listed = listOf(ListedItem(null, "你好", "啊"))

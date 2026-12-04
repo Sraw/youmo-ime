@@ -430,6 +430,8 @@
     <string name="learning_block">Block</string>
     <string name="learning_pin">Pin first</string>
     <string name="learning_unpin">Unpin</string>
+    <string name="learning_demote">Move down</string>
+    <string name="learning_undemote">Stop moving down</string>
     <string name="learning_delete_phrase">Delete from custom phrase</string>
     <string name="learning_no_predict">Don\'t suggest after this word</string>
     <string name="learning_why">Why is it here?</string>
@@ -437,6 +439,7 @@
     <string name="learning_block_under_code">“%1$s” will no longer show under the code typed; other codes and other input methods keep it.</string>
     <string name="learning_block_confirm">Block it</string>
     <string name="learning_why_pinned">Pinned first under these keys</string>
+    <string name="learning_why_demoted">Moved down under these keys by you: pick it once and it ranks as before</string>
     <string name="learning_why_first_here">Picked twice in a row after the word before it</string>
     <string name="learning_why_across">You often pick it over the first, and used it a lot lately</string>
     <string name="learning_why_alone">A word you typed, read by its initials</string>
@@ -456,6 +459,8 @@
     <string name="learning_done_block">Blocked “%1$s”</string>
     <string name="learning_done_pin">Pinned “%1$s”</string>
     <string name="learning_done_unpin">Unpinned “%1$s”</string>
+    <string name="learning_done_demote">Moved “%1$s” down</string>
+    <string name="learning_done_undemote">“%1$s” no longer moved down</string>
     <string name="learning_done_delete_phrase">Deleted “%1$s” from custom phrases</string>
     <string name="learning_done_no_predict">“%1$s” no longer suggested here</string>
     <string name="learning_undo_gone">Too late to undo</string>
@@ -483,9 +488,11 @@
     <string name="learning_use_habits">Use my typing habits</string>
     <string name="learning_use_habits_summary">Off, the keyboard is as just installed: it learns nothing and uses nothing of yours but the blocks. For lending the phone; the same switch as in ⋯</string>
     <string name="my_words_pinned">Pinned words</string>
+    <string name="my_words_demoted">Moved-down words</string>
     <string name="cut_short_by">%1$s: cannot be typed, %2$s commits on a shorter code</string>
     <string name="my_words_no_predict">Suggestions turned off</string>
     <string name="learning_pinned_detail">first under %1$s · %2$s</string>
+    <string name="learning_demoted_detail">after the first page under %1$s · %2$s</string>
     <string name="learning_pinned_old_detail">old record, no longer in effect · %1$s · %2$s</string>
     <string name="learning_no_predict_detail">not suggested after “%1$s”</string>
     <string name="learning_no_predict_phrase_detail">Whole phrase: not suggested anywhere</string>
@@ -500,9 +507,9 @@
     <string name="learning_kind_strokes">Strokes</string>
     <string name="learning_clear_learned">Clear what was learned</string>
     <string name="learning_clear_learned_summary">The orders and counts learned as you typed; your words, pins and blocks stay</string>
-    <string name="learning_clear_learned_message">Cleared:\n· the orders, corrections and counts learned everywhere, and what was typed once\n· the pairs and the suggestions learned\n· English\'s counts and order\n· the emoji and symbol panels\' recent\n\nKept:\n· words you added, pins, blocks, suggestions turned off, English words never corrected\n· your words (their counts back to 0)\n· imported words (as if never used here)\n· the order a table learned (reset it in the table\'s settings)\n\nCustom phrases, common words and quick input are not cleared here. This install\'s auto backups are deleted too, and you can no longer go back to before a restore; backups of other installs or copied in are kept, and restoring them brings back what was cleared.</string>
+    <string name="learning_clear_learned_message">Cleared:\n· the orders, corrections and counts learned everywhere, and what was typed once\n· the pairs and the suggestions learned\n· English\'s counts and order\n· the emoji and symbol panels\' recent\n\nKept:\n· words you added, pins, words moved down, blocks, suggestions turned off, English words never corrected\n· your words (their counts back to 0)\n· imported words (as if never used here)\n· the order a table learned (reset it in the table\'s settings)\n\nCustom phrases, common words and quick input are not cleared here. This install\'s auto backups are deleted too, and you can no longer go back to before a restore; backups of other installs or copied in are kept, and restoring them brings back what was cleared.</string>
     <string name="learning_clear_all">Clear everything, as just installed</string>
-    <string name="learning_clear_all_message">Back to a fresh install. Cleared:\n· the orders, corrections and counts learned everywhere, the pairs and the suggestions learned\n· English\'s counts and order, the emoji and symbol panels\' recent\n· your words, words you added, imported words\n· pins, blocks, suggestions turned off, English words never corrected\n· the order a table learned\n\nKept:\n· custom phrases (delete them under Custom phrases)\n· common words (delete them under Common words)\n· quick input, its entries and their order (delete them under Quick input)\n\nThis install\'s auto backups are deleted too, and you can no longer go back to before a restore; backups of other installs or copied in are kept, and restoring them brings back what was cleared.</string>
+    <string name="learning_clear_all_message">Back to a fresh install. Cleared:\n· the orders, corrections and counts learned everywhere, the pairs and the suggestions learned\n· English\'s counts and order, the emoji and symbol panels\' recent\n· your words, words you added, imported words\n· pins, words moved down, blocks, suggestions turned off, English words never corrected\n· the order a table learned\n\nKept:\n· custom phrases (delete them under Custom phrases)\n· common words (delete them under Common words)\n· quick input, its entries and their order (delete them under Quick input)\n\nThis install\'s auto backups are deleted too, and you can no longer go back to before a restore; backups of other installs or copied in are kept, and restoring them brings back what was cleared.</string>
     <string name="learning_clear_do">Clear</string>
     <string name="learning_sort_recent">Recently learned first</string>
     <string name="learning_filter_unused">Only those not used for long</string>
@@ -1253,6 +1260,8 @@
     <string name="host_offer_pin">Pin to top as custom phrase</string>
     <string name="host_offer_delete_phrase">Delete from custom phrase</string>
     <string name="host_offer_block">Never show this word</string>
+    <string name="host_offer_demote">Move past the first page</string>
+    <string name="host_offer_undemote">Stop moving past the first page</string>
     <string name="host_tip_punctuation_enabled">Punctuation: Full width punctuation is enabled.</string>
     <string name="host_tip_punctuation_disabled">Punctuation: Full width punctuation is disabled.</string>
     <string name="host_tip_traditional">Switch to Traditional Chinese: Traditional Chinese is enabled.</string>
