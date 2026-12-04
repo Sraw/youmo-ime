@@ -4,7 +4,6 @@
  */
 package org.fcitx.fcitx5.android.ui.setup
 
-import android.os.Build
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -21,7 +20,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.core.HostConfigDir
-import org.fcitx.fcitx5.android.core.SubtypeManager
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -107,7 +105,7 @@ class GuideModel(private val saved: SavedStateHandle) : ViewModel() {
         return writing {
             // a config directory not written to is still handed out, closed: asked before, as writing tells nothing
             val writable = withContext(Dispatchers.IO) { runCatching { configWritable() }.getOrDefault(false) }
-            // not cancelled by the wait's end: what the engine was handed is followed by the subtypes and the keyboard
+            // not cancelled by the wait's end: what the engine was handed is followed by the keyboard
             if (!writable) failed(Failure.UNWRITABLE) else awaited(viewModelScope.async { land(now, change) }.also { landing = it })
         }
     }
@@ -138,10 +136,6 @@ class GuideModel(private val saved: SavedStateHandle) : ViewModel() {
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             Timber.w(e, "guide: input methods not written")
             return failed(Failure.UNREACHED)
-        }
-        // names each subtype from resources: off the main thread, as the input method list's change does
-        if (change.enabled != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            withContext(Dispatchers.Default) { SubtypeManager.syncWith(wrote) }
         }
         change.keyboard?.let { AppPrefs.getInstance().keyboard.setImKeyboard(InputMethodCatalog.PINYIN, it) }
         // what is now the user's, as the engine kept it (it drops one it does not have): the same picks again write nothing

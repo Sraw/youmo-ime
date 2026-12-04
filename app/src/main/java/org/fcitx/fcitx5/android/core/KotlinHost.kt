@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.core
 
 import android.content.Context
-import android.os.Build
 import androidx.annotation.Keep
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
@@ -570,9 +569,6 @@ class KotlinHost(
         punctuationCached = made.punctuationKeys()
         made.keepStartKeys()
         emit(HostEvent.Ready)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            lifecycle.launchWhenReady { SubtypeManager.syncWith(enabledIme()) }
-        }
     }
 
     // fcitx's reloadConfig, as one event: the status sent once at the end
