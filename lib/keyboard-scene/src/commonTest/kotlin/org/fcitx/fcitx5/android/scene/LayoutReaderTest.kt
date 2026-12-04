@@ -242,11 +242,11 @@ class LayoutReaderTest {
 
     @Test
     fun anIdTwiceIsFineWhereEachHasACondition() {
-        val ok = board("<row><key id=\"a\" label=\"a\" when=\"pad=datetime\"/></row>\n<row><key id=\"a\" label=\"b\" when=\"pad=phone\"/></row>")
+        val ok = board("<row><key id=\"a\" label=\"a\" when=\"field=url\"/></row>\n<row><key id=\"a\" label=\"b\" when=\"field=email\"/></row>")
         assertEquals(emptyList(), problems(ok))
-        val half = board("<row><key id=\"a\" label=\"a\" when=\"pad=datetime\"/></row>\n<row><key id=\"a\" label=\"b\"/></row>")
+        val half = board("<row><key id=\"a\" label=\"a\" when=\"field=url\"/></row>\n<row><key id=\"a\" label=\"b\"/></row>")
         assertTrue(problems(half).single().contains("used twice"))
-        val rows = board("<row when=\"pad=datetime\"><key id=\"a\" label=\"a\"/></row>\n<row when=\"pad=phone\"><key id=\"a\" label=\"b\"/></row>")
+        val rows = board("<row when=\"field=url\"><key id=\"a\" label=\"a\"/></row>\n<row when=\"field=email\"><key id=\"a\" label=\"b\"/></row>")
         assertEquals(emptyList(), problems(rows))
     }
 
@@ -268,16 +268,19 @@ class LayoutReaderTest {
         assertTrue(problems(board("<meta><x/></meta>\n$row")).single().contains("not allowed"))
         assertTrue(problems(board(row, " based-on=\"Qwerty\"")).single().contains("based-on"))
         val number = { pads: String -> board(row, " pads=\"$pads\"").replace("family=\"symbols\"", "family=\"number\"") }
-        assertEquals(listOf("full", "phone"), LayoutReader.layout(number("full phone")).ok().pads)
-        // the fields of the pads merged have the full one: a board for them is for it, with a warning
-        val merged = LayoutReader.layout(number("full digits decimal phone"))
-        assertEquals(listOf("full", "phone"), merged.ok().pads)
-        assertEquals(listOf("digits", "decimal"), merged.warnings().map { Regex("\"(.*?)\"").find(it.message)!!.groupValues[1] })
+        assertEquals(listOf("full"), LayoutReader.layout(number("full")).ok().pads)
+        // the fields of the pads merged (0.6.3's digits…, 0.7.1's phone and datetime) have the full one: a board for them is for it, with a warning
+        val merged = LayoutReader.layout(number("full digits decimal phone datetime"))
+        assertEquals(listOf("full"), merged.ok().pads)
+        assertEquals(listOf("digits", "decimal", "phone", "datetime"), merged.warnings().map { Regex("\"(.*?)\"").find(it.message)!!.groupValues[1] })
         assertEquals(listOf("full"), LayoutReader.layout(number("signed signed-decimal")).ok().pads)
+        assertEquals(listOf("full"), LayoutReader.layout(number("phone")).ok().pads)
         // a key only for a pad merged shows nowhere now: told, still read
         val old = LayoutReader.layout(number("full").replace("<key ", "<key when=\"pad=full|digits, !pad=decimal\" "))
         assertEquals(listOf("pad=digits", "pad=decimal"), old.warnings().map { Regex("pad=[a-z-]+").find(it.message)!!.value })
-        assertEquals(emptyList(), LayoutReader.layout(number("full").replace("<key ", "<key when=\"pad=full|phone\" ")).warnings())
+        val phone = LayoutReader.layout(number("full").replace("<key ", "<key when=\"pad=full|phone, !pad=datetime\" "))
+        assertEquals(listOf("pad=phone", "pad=datetime"), phone.warnings().map { Regex("pad=[a-z-]+").find(it.message)!!.value })
+        assertEquals(emptyList(), LayoutReader.layout(number("full").replace("<key ", "<key when=\"pad=full\" ")).warnings())
         assertTrue(problems(number("full abacus")).single().contains("abacus"))
         assertTrue(problems(number("full full")).single().contains("twice"))
         assertTrue(problems(board(row, " pads=\"full\"")).single().contains("number board"))
@@ -386,6 +389,14 @@ class LayoutReaderTest {
         val own = assertIs<Slot>(LayoutReader.layout(scrollBoard("<slot kind=\"scroll\" list=\"nine\" look=\"letter\" face=\"default\"/>")).ok().parts.filterIsInstance<Row>().single().cells[0])
         assertEquals("letter" to Face.Default, own.look to own.face)
         assertRows(LayoutReader.SCROLL_FAMILIES.toList(), { "on $it" }) { assertEquals(emptyList(), problems(scrollBoard("<slot kind=\"scroll\" list=\"nine\"/>", it))) }
+    }
+
+    // 0.7.0's phone and date lists: their fields have the number pad's now, so a column of them is read as it, told
+    @Test
+    fun aScrollSlotOfAListMergedIsTheNumberPadsWithAWarning() = assertRows(listOf("phone", "datetime"), { it }) { list ->
+        val read = LayoutReader.layout(scrollBoard("<slot kind=\"scroll\" list=\"$list\"/>"))
+        assertEquals("number", assertIs<Slot>(read.ok().parts.filterIsInstance<Row>().single().cells[0]).list)
+        assertTrue(read.warnings().single().message.contains("\"$list\" is the number pad's list now"), read.warnings().toString())
     }
 
     @Test

@@ -57,7 +57,7 @@ object LayoutTexts {
         "held-popups" to R.string.layout_finding_held_popups,
         "gap-look" to R.string.layout_finding_gap_look,
         "backspace-top" to R.string.layout_finding_backspace_top,
-        "pad-lacks" to R.string.layout_finding_pad_lacks,
+        "pad-lacks" to R.string.layout_finding_full_lacks,
         "pad-letters" to R.string.layout_finding_pad_letters,
         "bottom-left" to R.string.layout_finding_bottom_left,
         "split-scaled" to R.string.layout_finding_split_scaled,
@@ -74,20 +74,14 @@ object LayoutTexts {
             // an app key and its board by the name its key page has
             "held", "held-letters" -> ctx.getString(STRINGS.getValue(f.key), a.getOrElse(0) { "" }, a.getOrNull(1)?.let { spaced(ctx, appBoard(ctx, it)) } ?: "")
             "held-popups" -> ctx.getString(R.string.layout_finding_held_popups, a.getOrNull(0)?.let { spaced(ctx, appBoard(ctx, it)) } ?: "")
-            "pad-lacks" -> padLacks(ctx, a)
+            // [pad, items]: the one pad, every number field's
+            "pad-lacks" -> ctx.getString(R.string.layout_finding_full_lacks, a.getOrElse(1) { "" })
             "lacks" -> lacks(ctx, a)
             "base" -> ctx.getString(R.string.layout_finding_base, appBoard(ctx, a.getOrElse(0) { "" }))
             "bottom-left" -> ctx.getString(R.string.layout_finding_bottom_left, a.getOrElse(0) { "" }.split(' ').filter { it.isNotEmpty() }.joinToString(sep) { role(ctx, it) })
             else -> string(f.key)?.let { ctx.getString(it, *Array(ARGS) { i -> a.getOrElse(i) { "" } }) }
                 ?: (f.key + a.joinToString("") { " $it" })
         }
-    }
-
-    // [pad, digits]; the full pad is every number field's, not one kind of field
-    private fun padLacks(ctx: Context, a: List<String>): String {
-        val items = a.getOrElse(1) { "" }
-        return if (a.getOrNull(0) == "full") ctx.getString(R.string.layout_finding_full_lacks, items)
-        else ctx.getString(R.string.layout_finding_pad_lacks, a.getOrNull(0)?.let { pad(ctx, it) } ?: "", items)
     }
 
     // [what, items, pads]: what the board does without it, pads named only where the others have it
@@ -160,8 +154,6 @@ object LayoutTexts {
 
     fun pad(ctx: Context, p: String): String = when (p) {
         "full" -> ctx.getString(R.string.layout_pad_full)
-        "phone" -> ctx.getString(R.string.layout_pad_phone)
-        "datetime" -> ctx.getString(R.string.layout_pad_datetime)
         else -> p
     }
 
@@ -173,11 +165,11 @@ object LayoutTexts {
         else -> im
     }
 
-    /** Its input methods' keyboards, its pads, the symbols panel. */
+    /** Its input methods' keyboards, the number keyboard, the symbols panel. */
     fun usedFor(ctx: Context, report: LayoutCheck.Report): String {
         val sep = ctx.getString(R.string.list_separator)
         val what = when {
-            report.family == "number" -> ctx.getString(R.string.layout_for_pads, report.pads.joinToString(sep) { pad(ctx, it) })
+            report.family == "number" -> ctx.getString(R.string.layout_for_number)
             report.family == "symbols" -> ctx.getString(R.string.layout_for_symbols)
             else -> ctx.getString(R.string.layout_for_ims, report.ims.joinToString(sep) { im(ctx, it) })
         }

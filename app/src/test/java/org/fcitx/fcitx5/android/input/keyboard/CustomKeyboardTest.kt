@@ -184,11 +184,11 @@ class CustomKeyboardTest {
             assertEquals(texts(ScrollDefaults.URL), items().map { it.text.toString() })
             h.tap(items().first { it.text.toString() == ".com" })
             assertEquals(".com", h.field.text.toString())
-            // a phone field's list on the letters 返回 leads to: the field decides, whichever keyboard
+            // a phone field changes no list: the letters 返回 leads to show the layout's own
             h.start(InputType.TYPE_CLASS_PHONE)
             h.tap(h.keyNamed("back"))
             assertTrue(h.texts().toString(), "q" in h.texts())
-            assertEquals(texts(ScrollDefaults.PHONE), items().map { it.text.toString() })
+            assertEquals(texts(ScrollDefaults.NINE), items().map { it.text.toString() })
         } finally {
             h.close()
         }
