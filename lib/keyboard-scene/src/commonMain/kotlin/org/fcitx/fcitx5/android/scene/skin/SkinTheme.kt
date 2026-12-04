@@ -437,6 +437,8 @@ class SkinTheme(
         st("menu:selected", "fill" to "@genericActiveBackground", "color" to "@genericActiveForeground", "icon-color" to "@genericActiveForeground")
         st("clipboard", "fill" to "@clipboardEntry", "color" to "@keyText")
         st("picker categories", "fill" to "@altKey", "color" to "@altKeyText")
+        // else the one shown inherits the line above and looks as the others; written as 0.7.0 reads it too
+        st("picker:selected categories", "fill" to "@genericActiveBackground", "color" to "@genericActiveForeground")
         st("editing", "fill" to "@altKey")
         st("voice mic", "fill" to "@first", "icon-color" to "@genericActiveForeground")
         if (look.font != null && scene.isEmpty()) st("key", "font" to "skin")
