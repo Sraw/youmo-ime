@@ -93,7 +93,7 @@ object BarIcons {
 
     val BACKSPACE = Icon("backspace", Fallback.Backspace)
 
-    /** [TradSimp][ToolbarButton.TradSimp]'s simplified, as made before its state is known; [tradSimp] and [wordHint] have both. */
+    /** As made before its state is known: [TradSimp][ToolbarButton.TradSimp]'s simplified, 单词提示's on. */
     fun of(button: ToolbarButton): Icon = when (button) {
         ToolbarButton.Undo -> UNDO
         ToolbarButton.Redo -> REDO
@@ -116,9 +116,12 @@ object BarIcons {
         ToolbarButton.WordHint -> WORD_HINT
     }
 
-    fun tradSimp(traditional: Boolean): Icon = if (traditional) TRAD_SIMP else TRAD_SIMP_OFF
-
-    fun wordHint(on: Boolean): Icon = if (on) WORD_HINT else WORD_HINT_OFF
+    /** Its picture [on] or off: the bar's button and its cell in ⋯'s panel both draw this one. */
+    fun of(button: ToolbarButton, on: Boolean): Icon = when (button) {
+        ToolbarButton.TradSimp -> if (on) TRAD_SIMP else TRAD_SIMP_OFF
+        ToolbarButton.WordHint -> if (on) WORD_HINT else WORD_HINT_OFF
+        else -> of(button)
+    }
 
     fun menu(open: Boolean): Icon = if (open) TOOLBAR_COLLAPSE else TOOLBAR_EXPAND
 
@@ -143,7 +146,8 @@ object BarIcons {
     /** Read ahead when a theme is picked (the bar is made at once). */
     val BAR: List<Icon> = (
         listOf(TOOLBAR_EXPAND, TOOLBAR_COLLAPSE) + ToolbarButton.entries.map(::of) +
-            listOf(TRAD_SIMP, WORD_HINT_OFF, CANDIDATES_EXPAND, CANDIDATES_COLLAPSE, PREDICTIONS_CLOSE, HANDWRITING, CLIPBOARD, FLOATING_DOCK, FLOATING_RESIZE) +
+            ToolbarButton.entries.flatMap { listOf(of(it, true), of(it, false)) } +
+            listOf(CANDIDATES_EXPAND, CANDIDATES_COLLAPSE, PREDICTIONS_CLOSE, HANDWRITING, CLIPBOARD, FLOATING_DOCK, FLOATING_RESIZE) +
             listOf(ONE_HANDED_EXIT, TOUCH_KEYBOARD, CANDIDATES_PREV, CANDIDATES_NEXT)
         ).distinct()
 

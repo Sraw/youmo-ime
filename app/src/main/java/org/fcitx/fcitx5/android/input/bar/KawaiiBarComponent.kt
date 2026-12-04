@@ -605,6 +605,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     fun lit(button: ToolbarButton) = when (button) {
         ToolbarButton.Handwriting -> handwritingOffered() && handwritingOpen.getValue()
         ToolbarButton.WordHint -> EngineState.englishSuggests.value
+        ToolbarButton.TradSimp -> tradSimpEntry()?.active == true
         else -> false
     }
 
@@ -680,13 +681,13 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                     context.getString(if (panelActions.habitsOn) R.string.learning_habits_off else R.string.learning_habits_on)
             }
             ToolbarButton.TradSimp -> {
-                val traditional = tradSimpEntry()?.active == true
-                view.setOn(traditional, BarIcons.tradSimp(traditional), checkable = false)
+                val traditional = lit(button)
+                view.setOn(traditional, BarIcons.of(button, traditional), checkable = false)
                 view.contentDescription = context.getString(if (traditional) R.string.status_traditional else R.string.status_simplified)
             }
             ToolbarButton.WordHint -> {
-                val on = EngineState.englishSuggests.value
-                view.setOn(on, BarIcons.wordHint(on), checkable = false)
+                val on = lit(button)
+                view.setOn(on, BarIcons.of(button, on), checkable = false)
                 view.contentDescription = context.getString(if (on) R.string.word_hint_on else R.string.word_hint_off)
             }
             else -> {}
