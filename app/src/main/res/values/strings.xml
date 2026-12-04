@@ -1836,6 +1836,7 @@
     <string name="guide_enabled">Enabled</string>
     <string name="guide_selected">Selected</string>
     <string name="guide_enable_first">Enable %1$s first</string>
+    <string name="guide_ime_settings">Open the system\'s keyboard settings</string>
     <string name="guide_enable_go">Turn it on</string>
     <string name="guide_select_title">Set as default</string>
     <string name="guide_pack_title">Import the text pack</string>
