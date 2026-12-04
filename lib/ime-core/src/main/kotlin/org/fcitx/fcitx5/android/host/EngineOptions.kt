@@ -63,6 +63,7 @@ class EngineOptions {
     private val builtInPhrases = Option(EngineSettings.BUILT_IN_PHRASES, Flag, TRUE)
     private val modelLevel = Option(EngineSettings.MODEL_LEVEL, Names(ModelChoice.entries.map { it.key }), ModelChoice.AUTO.key)
     private val latinWords = Option(EngineSettings.LATIN_WORDS, Flag, TRUE)
+    private val abbreviations = Option(EngineSettings.ABBREVIATIONS, Flag, TRUE)
     private val englishSuggest = Option(EngineSettings.ENGLISH_SUGGEST, Flag, TRUE)
     private val candidateReading = Option(EngineSettings.CANDIDATE_READING, Names(ReadingStyle.entries.map { it.key }), ReadingStyle.OFF.key)
     private val strokeSingles = Option(EngineSettings.STROKE_SINGLES, Number(StrokeFilter.SINGLES_RANGE), StrokeFilter.SINGLES.toString())
@@ -91,7 +92,7 @@ class EngineOptions {
     /** In order; the two `ExternalOption`s are never saved. */
     private val entries: List<Any> = listOf(
         shuangpin, pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, fuzzy, englishSuggest, candidateReading,
-        strokeSingles, shuangpinKeysShown,
+        strokeSingles, shuangpinKeysShown, abbreviations,
     ) + tables.values
 
     private val values = HashMap<String, String>()
@@ -198,6 +199,7 @@ class EngineOptions {
             pageSize = pageSizeValue,
             modelLevel = ModelChoice.of(values.getValue(modelLevel.key)).level ?: auto,
             latinWords = flag(latinWords.key),
+            abbreviations = flag(abbreviations.key),
             tables = tables.values.associate { group ->
                 group.key to TableSettings(
                     autoSelect = values["${group.key}/${autoSelect.key}"]?.let { it == TRUE },
@@ -256,7 +258,7 @@ class EngineOptions {
 
     // EnginePinyinPage and the others
     private fun pageOf(im: String): List<Any>? = when (im) {
-        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, candidateReading, strokeSingles, fuzzy)
+        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, fuzzy)
         InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, modelLevel, shuangpinKeysShown, fuzzy)
         InputMethodCatalog.ENGLISH -> listOf(englishSuggest)
         in tables -> listOf(pageSize, prediction, spacePicks, emoji, modelLevel)

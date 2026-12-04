@@ -43,6 +43,7 @@ class T9Segmenter(
         letters.isGrouped -> SlipCost()
         else -> SlipCost(floor = -3f)
     },
+    override val initialsAlone: Boolean = true,
 ) : KeyedSegmenter {
 
     // tables built once per shaping settings, shared across sessions (SettingsMemo)
@@ -348,6 +349,8 @@ class T9Segmenter(
             // no syllable goes on from here: nor from a longer one
             if (keys !in starts) break
         }
+        // 简拼 off: none, each short of the end
+        if (!initialsAlone) return
         for ((n, m, against) in initialEdges) {
             // at the end a syllable's start is read already, as PARTIAL
             if (endsAt(input, at + n)) continue

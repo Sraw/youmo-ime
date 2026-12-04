@@ -273,6 +273,7 @@ object InputMethodSettings {
                 Toggle("${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", text(R.string.im_typos), R.string.im_typos_summary),
                 Toggle(EngineSettings.LATIN_WORDS, text(R.string.im_latin_words), R.string.im_latin_words_summary, notFor = zhuyin),
                 Toggle(EngineSettings.CHAIZI, text(R.string.im_chaizi), R.string.im_chaizi_summary, notFor = zhuyin),
+                Toggle(EngineSettings.ABBREVIATIONS, text(R.string.im_abbreviations), R.string.im_abbreviations_summary),
                 // u and v share pinyin's nine-key 8; zhuyin keeps ㄨ and ㄩ apart
                 Flags(EngineSettings.FUZZY, R.string.im_fuzzy, R.string.im_fuzzy_none, FUZZY, notFor = mapOf(Fuzzy.V_U.name to listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE))),
             )

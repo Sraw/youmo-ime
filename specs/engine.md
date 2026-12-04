@@ -160,6 +160,11 @@ its learning still its own), and handwriting and the tables keep the text before
    either (`spellings` leaves a word read alone where it is); such a word takes a slot of the order though
    `ranksHere` fails (its reading has no slip); `HabitOrder.level` puts the three in at the first read (the user's own
    first, then the decoder's score), else one past the decoder's first 64 words came only as the list was read on. The review's M3 (no word typed under a code read whole) is gone.
+   With the settings' 简拼 off (`EngineSettings.abbreviations`, `Segmenter.initialsAlone` false) no segmenter reads a
+   key as an initial alone short of the input's end (a separator's end counts as the end), the `ABBREV` keys included;
+   a key taken off the bar still reads as taken. The last key alone still reads (`zhongg`), so no word shapes as
+   `Shape.ALONE` (`HabitOrder.aloneShape` says so outright too), 长句联想 reads no initials but the last, and a
+   common word's `INITIALS` key goes unread (`CommonWords.Index.found`); 码表's 拼 lookup keeps its own.
    `GroupedShuangpinSegmenter` reads the keys alone too (§3.1), `T9Segmenter` (digits; with 连按
    on, off by default, a key pressed again soon is its next letter and nothing else, `MultiTap`: the
    session puts it in as a letter typed as itself, upper case, in place of the digit, so `4 4` fast

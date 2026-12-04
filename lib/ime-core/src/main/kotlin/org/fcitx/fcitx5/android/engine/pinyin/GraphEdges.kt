@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.engine.pinyin
 import org.fcitx.fcitx5.android.engine.data.IntList
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph.Kind
 
-internal class GraphEdges private constructor(private val input: String) {
+internal class GraphEdges private constructor(private val input: String, private val initialsAlone: Boolean) {
     private val firstEdge = IntArray(input.length + 2)
     private val from = IntList()
     private val to = IntList()
@@ -18,8 +18,11 @@ internal class GraphEdges private constructor(private val input: String) {
 
     /** An edge over [length] characters at [at], past any following separators; [taps] per match as [SyllableGraph.against]; [slip] for keys read as neighbours. */
     fun add(at: Int, length: Int, kind: Kind, m: SyllableMatches, taps: FloatArray? = null, slip: Slips? = null) {
+        val end = skipSeparators(input, at + length)
+        // 简拼 off: an initial alone only as the last syllable begun
+        if (!initialsAlone && kind == Kind.INITIAL && end < input.length) return
         from += at
-        to += skipSeparators(input, at + length)
+        to += end
         kinds += kind
         matches += m
         against += taps
@@ -27,10 +30,10 @@ internal class GraphEdges private constructor(private val input: String) {
     }
 
     companion object {
-        /** Where [walk] adds no edge, one character is kept as typed, so every path goes on. */
-        fun build(input: String, lettersTyped: Boolean = true, walk: (at: Int, edges: GraphEdges) -> Unit): SyllableGraph {
+        /** Where [walk] adds no edge, one character is kept as typed, so every path goes on; [initialsAlone] as [Segmenter.initialsAlone]. */
+        fun build(input: String, lettersTyped: Boolean = true, initialsAlone: Boolean = true, walk: (at: Int, edges: GraphEdges) -> Unit): SyllableGraph {
             val n = input.length
-            val edges = GraphEdges(input)
+            val edges = GraphEdges(input, initialsAlone)
             val start = skipSeparators(input, 0)
             val reachable = BooleanArray(n + 1).also { it[start] = true }
             for (at in 0..n) {

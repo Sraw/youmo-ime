@@ -31,6 +31,7 @@ class GroupedShuangpinSegmenter(
     private val abbreviations: Boolean = true,
     private val latin: LatinWords? = null,
     private val userLatin: UserLatinWords? = null,
+    override val initialsAlone: Boolean = true,
 ) : KeyedSegmenter {
 
     override val spellsFullPinyin: Boolean get() = false
@@ -114,7 +115,7 @@ class GroupedShuangpinSegmenter(
         }
         byLead.forEach { (key, syllables) ->
             leads[key] = toMatches(syllables)
-            if (abbreviations) abbrevs[key] = toMatches(TreeMap(syllables.mapValues { it.value or SyllableMatches.ABBREV }))
+            if (abbreviations && initialsAlone) abbrevs[key] = toMatches(TreeMap(syllables.mapValues { it.value or SyllableMatches.ABBREV }))
         }
         for (vowel in "aeo") {
             for (key in scheme.finalKeys(vowel.toString())) {
@@ -223,7 +224,7 @@ class GroupedShuangpinSegmenter(
             abbrevs[key]?.let { edges.add(at, 1, Kind.INITIAL, it) }
             return
         }
-        leads[key]?.let { edges.add(at, 1, if (at + 1 == input.length) Kind.PARTIAL else Kind.INITIAL, it) }
+        leads[key]?.takeIf { initialsAlone || at + 1 == input.length }?.let { edges.add(at, 1, if (at + 1 == input.length) Kind.PARTIAL else Kind.INITIAL, it) }
         vowels[key]?.let { edges.add(at, 1, Kind.SYLLABLE, it) }
     }
 

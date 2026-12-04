@@ -696,6 +696,8 @@
     <string name="im_page_size">Candidates per page</string>
     <string name="im_prediction">Suggest the next word</string>
     <string name="im_prediction_summary">After a word is typed, offer the words likely to follow it</string>
+    <string name="im_abbreviations">Initials alone</string>
+    <string name="im_abbreviations_summary">Words by their initials: zg for 中国, wsm for 为什么. Off, only whole syllables and the last one still being typed; in Shuangpin, on the 9 keys and in Zhuyin too</string>
     <string name="im_chaizi">Characters by their parts</string>
     <string name="im_chaizi_summary">A long press of a key with U, then U (on the full keyboard: u in full pinyin, ⇧U in Shuangpin), then the pinyin of a character\'s parts: U niu niu niu 犇. Off, Shuangpin\'s strokes after U are off too</string>
     <string name="im_built_in_phrases">Built-in date and time</string>

@@ -142,7 +142,7 @@ class PinyinSession(
     private val nineKeys = keyed?.let { k ->
         NineKeys(data, k.letters, recorder.pressed, k::isKey, k::initialsOf, k::keyOf, k::shownOffered) { digits -> if (learning && recorder.learns) recorder.habits.bar(recorder.takeLayout, digits) else emptyMap() }
     }
-    private val habitOrder: HabitOrder = HabitOrder(data, user, recorder, decoder, addedWords, (segmenter as? KeyedSegmenter)?.toneAllows)
+    private val habitOrder: HabitOrder = HabitOrder(data, user, recorder, decoder, addedWords, (segmenter as? KeyedSegmenter)?.toneAllows, segmenter.initialsAlone)
     private val predictions = Predictions(predictor, textWords, user, habits = recorder.habits, learning = { learning })
     private val pager = Pager(pageSize)
     private var predicting = false
@@ -845,7 +845,7 @@ class PinyinSession(
                 found = if (recorder.pressed.glided(readFrom(), input.length)) {
                     emptyList()
                 } else {
-                    commonWords.typed(key, segmenter.typing, segmenter::typedAs, keyed?.letters, { keyed?.phraseWays(it) }) { keyed?.takenAs(it).orEmpty() }
+                    commonWords.typed(key, segmenter.typing, segmenter::typedAs, keyed?.letters, { keyed?.phraseWays(it) }, segmenter.initialsAlone) { keyed?.takenAs(it).orEmpty() }
                 }
             }
             return CommonWordBook.first(found, list, { it.text }, asText) to found.associateBy { it.text }
