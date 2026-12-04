@@ -670,6 +670,8 @@
     <string name="im_page_size">每頁候選數</string>
     <string name="im_prediction">聯想下一個詞</string>
     <string name="im_prediction_summary">打完一個詞，接著給出可能要打的下一個詞</string>
+    <string name="im_abbreviations">簡拼</string>
+    <string name="im_abbreviations_summary">只打聲母出詞：zg 中國、wsm 為什麼。關掉後只按完整拼音和最後沒打完的拼音出詞，雙拼、九鍵、注音也一樣</string>
     <string name="im_chaizi">拆字</string>
     <string name="im_chaizi_summary">不會讀的字按它的幾個部分打：長按帶 U 的鍵選 U（全鍵盤全拼直接打 u，雙拼按 ⇧U），再打各部分的拼音：U niu niu niu 犇。關掉後雙拼 U 後的筆畫查字也關</string>
     <string name="im_built_in_phrases">內建的日期時間</string>

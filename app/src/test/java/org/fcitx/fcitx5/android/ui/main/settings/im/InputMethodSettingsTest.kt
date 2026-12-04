@@ -114,7 +114,7 @@ class InputMethodSettingsTest {
         val shared = listOf(
             AppPrefs.KEY_DRAWING, AppPrefs.STROKE_LIFT, EngineSettings.STROKE_SINGLES, AppPrefs.AUTO_PAIRS, AppPrefs.CALCULATION_REPLACES_SUM, InputMethodSettings.ADDRESSES, AppPrefs.HANDWRITING_PAUSE,
             EngineSettings.PREDICTION, EngineSettings.SPACE_PICKS_PREDICTION, EngineSettings.EMOJI, EngineSettings.BUILT_IN_PHRASES, EngineSettings.MODEL_LEVEL, EngineSettings.CANDIDATE_READING,
-            "${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.FUZZY,
+            "${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.ABBREVIATIONS, EngineSettings.FUZZY,
         )
         assertEquals(shared, sharedKeys())
         appInputMethods.forEach { page ->

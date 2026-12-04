@@ -31,20 +31,21 @@ class CommonWordBook(
 
     private val indexes = HashMap<Pair<Any, Boolean>, CommonWords.Index>()
 
-    /** Replacements [typed] is a key of: as typed on letter keys, `'` only at the word's syllable ends; with [letters], each grouped key any of its letters ([PhraseKeys]). */
+    /** Replacements [typed] is a key of: as typed on letter keys, `'` only at the word's syllable ends; with [letters], each grouped key any of its letters ([PhraseKeys]); [initials] off (简拼), none by initials. */
     fun typed(
         typed: CharSequence,
         spelling: Any,
         spell: (Int) -> String?,
         letters: NineKeyLetters?,
         ways: (Char) -> List<String>? = { null },
+        initials: Boolean = true,
         taken: (String) -> List<String> = { listOf(it) },
     ): List<CommonWords.Found> {
         if (words.isEmpty) return emptyList()
         val index = indexFor(spelling, spell, lettered = letters != null)
-        if (letters == null) return index.foundTyped(typed.toString())
+        if (letters == null) return index.foundTyped(typed.toString(), initials)
         val keys = PhraseKeys.of(typed, letters, ways, taken)?.let(index::keysRead).orEmpty()
-        return if (keys.isEmpty()) emptyList() else index.found(keys)
+        return if (keys.isEmpty()) emptyList() else index.found(keys, initials)
     }
 
     /** 从常用词中删除. */

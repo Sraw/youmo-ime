@@ -45,6 +45,8 @@ internal class HabitOrder(
     private val added: () -> Collection<String>,
     /** Whether a character read as a syllable may take a typed tone (zhuyin, [PinyinDecoder]'s); null where no tone is typed. */
     private val toneAllows: ((codePoint: Int, syllable: Int, tone: Int) -> Boolean)? = null,
+    /** 简拼 on ([Segmenter.initialsAlone][org.fcitx.fcitx5.android.engine.pinyin.Segmenter.initialsAlone]): off, no word ranks as read by lone keys. */
+    private val initials: Boolean = true,
 ) {
     private val habits get() = recorder.habits
 
@@ -468,7 +470,7 @@ internal class HabitOrder(
             }
         }
         return when {
-            alone >= 2 -> Shape.ALONE
+            alone >= 2 -> if (initials) Shape.ALONE else Shape.NONE
             alone == 1 -> Shape.HALF_TYPED
             else -> Shape.NONE
         }

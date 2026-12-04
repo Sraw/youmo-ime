@@ -434,6 +434,12 @@
 - **预期**：点音节后只留下这一段是这个音节的字；回车上屏 `U` 加不选 U 时这串键回车会上屏的拼音（不是编码行上部件的全拼），不出乱码；⌫ 删到只剩 `U`，再按一下编码行清空、退出拆字；U 后直接打数字，U 和数字一起上屏（`U17`）；打字中途选 U，先上屏首选「你好」再打出 U。拆出的字和「U」加普通拼音拼出的不学进词库，U 后选的词典词（U盘）照学，学习记录里没有拆字标志；屏蔽过的字不出；自定义长按项里的拆字标志字符不进拆字。
 - **JVM**：ime-core `EnginesChaiziAllKeyboardsTest.aSyllableTakenOffTheBarKeepsThePartsSpeltWithIt`、`.enterPutsInUAndWhatItWouldOtherwiseNeverTheMarker`、`.backspaceTakesTheKeysThenTheUAndLeaves`、`.aSpaceOrDigitRightAfterUGoesInAfterIt`、`.aUWhileTypingEndsTheInputAndGoesInAfterIt`、`.noSplitOutCharacterNorFallbackIsLearnedAndABlockedCharacterIsNotOffered`、`EnginesChaiziGroupedEnterTest.enterPutsInUThenWhatItPutsInForTheSameKeysWithoutIt`、`.aDictionaryWordAfterUIsLearnedWhatTheFallbackPutTogetherIsNotNorTheMarker`、`.theMarkerTypedAsItselfIsNoChaizi`、`KeyedPartsTest.aLetterTypedAsItselfKeepsOnlySpellingsWithItThere`、`.aSyllableTakenOffTheBarKeepsOnlySpellingsWithItThere`、`.aSpellingsSyllablesShowWhereEachEndsInTheInput`；设备上不跑（PY-176 截图已覆盖进拆字）。
 
+### PY-179 [P1] 关掉简拼：只打声母不出词，最后一个音节没打完照旧
+- **前提**：B0；**通用输入 → 拼音（全拼、双拼、九键）** 里关掉 **简拼**。
+- **操作**：全拼打 `zg`，看候选；清空，打 `zhongg`；清空，打 `cmd`（先在 **常用词** 里加「苍茫的 → 沧海」）；换双拼乱序17，打一次「相反」（x c f n）上屏，再打 x f，看候选；换回全拼打 `zhongguo`。最后打开 **简拼** 再打 `zg`。
+- **预期**：关着时 `zg` 的候选里没有「中国」；`zhongg` 第一个是「中国」；`cmd` 不出「沧海」；乱序17 的 x f 不出「相反」；`zhongguo` 和开着时一样。打开后 `zg` 第一页有「中国」。旧备份恢复后这一项是开着的。
+- **JVM**：ime-core `PinyinSessionAbbreviationsTest`（全拼、常用词、双拼打过的词）、`PinyinSessionLongTest.withAbbreviationsOffOnlyTheLastMayBeAnInitial`、`SegmenterInitialsTest`（各种分词）、`EngineOptionsTest.abbreviationsAreOnTillSetAndSavedOff`；ime-eval `AbbreviationsUatTest.offNoKeyboardOffersAWordByItsInitials`（:lib:ime-eval:uatTest，真数据，全拼、九键、18 键、自然码、小鹤 18 键和九键、乱序17）；设备上不跑。
+
 ### PY-46 [P1] 表情候选
 - **前提**：B0。
 - **操作**：点 d i a n z a n，看候选；点「👍」。

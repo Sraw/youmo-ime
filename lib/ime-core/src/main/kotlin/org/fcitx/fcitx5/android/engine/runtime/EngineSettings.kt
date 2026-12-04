@@ -33,6 +33,8 @@ data class EngineSettings(
     val modelLevel: ModelLevel = ModelLevel.HIGH,
     /** iphone for iPhone. */
     val latinWords: Boolean = true,
+    /** 简拼: `zg` for 中国; off, a key reads as an initial alone only at the end, as a syllable still being typed. */
+    val abbreviations: Boolean = true,
     /** By config group (`Wubi`). */
     val tables: Map<String, TableSettings> = emptyMap(),
     /** Set by the keyboard, not the addon's config. */
@@ -63,6 +65,7 @@ data class EngineSettings(
         const val FUZZY = "Fuzzy"
         const val MODEL_LEVEL = "ModelLevel"
         const val LATIN_WORDS = "LatinWords"
+        const val ABBREVIATIONS = "Abbreviations"
         const val CANDIDATE_READING = "CandidateReading"
         const val STROKE_SINGLES = "StrokeSingles"
 

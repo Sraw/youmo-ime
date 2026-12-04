@@ -126,22 +126,22 @@ class CommonWords private constructor(
 
         fun keysRead(typed: PhraseKeys): List<String> = typed.lengths.flatMap { keysByLength[it].orEmpty() }.filter(typed::reads)
 
-        /** Replacements under [keys], each text once: by [Kind], then word order, then each word's own order. */
-        fun found(keys: List<String>): List<Found> = ofHits(keys.flatMap { byKey[it].orEmpty() })
+        /** Replacements under [keys], each text once: by [Kind], then word order, then each word's own order; [initials] off, none by [Kind.INITIALS]. */
+        fun found(keys: List<String>, initials: Boolean = true): List<Found> = ofHits(keys.flatMap { byKey[it].orEmpty() }, initials)
 
         /** As [found], typed in letters with any `'` at the word's syllable ends (`xi'an` 西安, not 先). */
-        fun foundTyped(typed: String): List<Found> {
+        fun foundTyped(typed: String, initials: Boolean = true): List<Found> {
             val key = typed.filter { it != SEPARATOR }
             val hits = byKey[key] ?: return emptyList()
             var at = 0
             val apart = ArrayList<Int>()
             for (c in typed) if (c == SEPARATOR) apart += at else at++
-            return ofHits(hits.filter { h -> apart.all { it == 0 || it == key.length || it in h.ends } })
+            return ofHits(hits.filter { h -> apart.all { it == 0 || it == key.length || it in h.ends } }, initials)
         }
 
-        private fun ofHits(hits: List<Hit>): List<Found> {
+        private fun ofHits(hits: List<Hit>, initials: Boolean): List<Found> {
             val byText = LinkedHashMap<String, MutableList<String>>()
-            for (h in hits.distinctBy { it.word }.sortedWith(compareBy({ it.kind }, { it.word }))) {
+            for (h in hits.filter { initials || it.kind != Kind.INITIALS }.distinctBy { it.word }.sortedWith(compareBy({ it.kind }, { it.word }))) {
                 val w = of.words[h.word]
                 for (r in w.replacements) byText.getOrPut(r) { ArrayList(1) }.add(w.text)
             }
