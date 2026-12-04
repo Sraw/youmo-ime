@@ -253,6 +253,8 @@ class SmallBoardsSceneGesturesTest {
         val out = run {
             KeyboardHarness().use { h ->
                 password(h)
+                h.tap(h.described(h.service.getString(R.string.toolbar_number_row)))
+                h.after(500)
                 val row = KeyboardHarness.find<NumberRow>(h.inputView)!!
                 assertTrue(drawnByScene(row))
                 val keys = h.keys(row)

@@ -24,7 +24,11 @@ an ime-core class with a test.
 in the keyboard area: `KeyboardWindow` (the layouts), `PickerWindow` (symbols / emoji),
 `ClipboardWindow`, `TextEditingWindow`, `StatusAreaWindow`, and `EditorInfoWindow` (debug, `internal.editorInfoInspector`). Voice has no window: its two ways in (the space held, the bar's microphone tapped) put an overlay over the keys as the keyboard view's own child (`InputView.overKeys`: `VoiceHoldOverlay` over all of it, `VoiceTapOverlay` from under the bar to the keys' bottom), so it moves and scales with a floating keyboard; the window under it left as it was.
 The bar above is `KawaiiBarComponent`: idle (toolbar, number row, the result of a sum just written, clipboard suggestion, inline
-autofill (shown, it takes the right's pinned buttons' room but the end one's, `IdleUi.sizeCells`, so ⌄ stays put), decided by `IdleUiPolicy`; the sum is read off the field when what the service commits
+autofill (shown, it takes the right's pinned buttons' room but the end one's, `IdleUi.sizeCells`, so ⌄ stays put), decided by `IdleUiPolicy`
+(a password field's bar is its toolbar, open unless the menu key folded it in that field, `Inputs.isToolbarShut`; the number row is
+shown only when asked for, by the toolbar's first button there, `ToolbarButton.NumberRow` (`Situation.numberRow`, `IdleUiPolicy.offersNumberRow`:
+a password field on a keyboard without digits; never stored nor on the buttons page; first so the narrowest bar has its slot, else ⋯'s panel), or ⌄ swiped
+sideways, and goes as the row is swiped right, `NumberRow.checkGesture`; till 0.7.0 the row stood over the toolbar there by default); the sum is read off the field when what the service commits
 ends with `=`, worked out by `Calculation` in ime-core, and dropped as the cursor leaves the `=`) or candidates (`KawaiiBarStateMachine`,
 `ExpandButtonStateMachine` in ime-core; with 联想's words, `HostEvent.Candidates.predicting` from the engine's list's
 `CandidateList.predicting`, a ×, `CandidateUi.dropPredictionsButton`, left of the ⌄ (and of 手写 while on), so neither moves as it comes: tapped,
@@ -32,7 +36,7 @@ ends with `=`, worked out by `Calculation` in ime-core, and dropped as the curso
 shown is still 联想's: `Action.DropPredictions`, the list alone put away, the session's context, own space and correction's undo
 kept; Escape's reset lost them, and the context told again after it had English offer a correction's typed word; 0.6.1). Its buttons besides the menu key are the user's
 (`internal.toolbarButtons`, one string): `ToolbarConfig` in ime-core parses it (empty is the v0.4
-bar) and, given the situation (not a password, chttrans offered, one-handed
+bar) and, given the situation (not a password, chttrans, fullwidth, punctuation offered (the engine's status area has the action), one-handed
 offered, the input method with keyboards to pick from: `KeyboardPicker` through `PanelActions.chooseKeyboard`, the ⋯ panel's 键盘 too), says which go on the opened toolbar (⋯ fixed at its end)
 and which at the right, every one of those however narrow the bar, 手写 where it is not written (English, a password field)
 kept in its place greyed (`Layout.unavailable`, `ToolButton.available`; its tap says why), so nothing moves as 中/英 switch;
@@ -41,7 +45,7 @@ changes: as many as fit at about a bar button's own width, never fewer than the 
 menu key in the first, the right's in the last, open or shut alike, so they never move; open, the toolbar's in the slots
 between, ⋯ last, none scrolled (`ButtonsBarUi`); the ones with no slot (`Slots.overflow`) are entries first in the ⋯ panel
 (`StatusAreaEntry.Bar`, tapped through `KawaiiBarComponent.press`, the panel's own entries not again; 手写 lit and greyed there
-as on the bar, `KawaiiBarComponent.lit`/`available`); icons shrink in a slot too narrow for them. A landscape bar's slots
+as on the bar, `KawaiiBarComponent.lit`/`available`; a two-picture button's picture by its state from `BarIcons.of(button, on)`, the one rule for the bar's button and its cell); icons shrink in a slot too narrow for them. A landscape bar's slots
 past ⋯ stay empty, the toolbar at the left and the right's at the right (the user's call). With nothing of the toolbar's to
 show (`Layout.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,
 read 「更多」), a tap opening the panel, the toolbar never opened (`evalIdleUiState` passes no expansion).
@@ -49,6 +53,7 @@ A bar arranged before 手写 was on the list (0.6.0's, `ToolbarConfig.handwritin
 `StatusAreaWindow` and the bar's buttons alike. A new panel entry that should be a button too is a
 `ToolbarButton`, its `ToolbarButtonLooks`, its icon in `BarIcons.of` (a name a theme may replace; `Icons.TOOLBAR` if new), its action in `PanelActions`, and a branch in
 `KawaiiBarComponent.tap` (the bar's button and its row in ⋯'s panel press the same).
+简繁, 全角 and 中英文标点 (`TradSimp`, `FullWidth`, `Punctuation`, unticked by default) activate the engine's status action of their name and are drawn by its state (`lit`, `BarIcons.of(button, on)`, the same pictures as the panel's engine cells); being the panel's own (`PanelActions.OWN`) they are never added to it as overflow.
 单词提示 (`ToolbarButton.WordHint`, not on the bar by default) is English's `EngineSettings.ENGLISH_SUGGEST` flipped from the bar: ime-core's `WordHint` says where it is offered (`Situation.wordHint`: English, not where `Capability.NO_WORD_HINTS` keeps English from suggesting anyway, the mask `KeyRouter` reads; `CapabilityFlags.fromEditorInfo` sets NoSpellCheck for `TYPE_TEXT_FLAG_NO_SUGGESTIONS` only without `TYPE_TEXT_FLAG_AUTO_COMPLETE`: AutoCompleteTextView's `0x30001` and SearchView's `0x90001`, both forced by the widget, are ordinary fields) and what a tap writes; the tap commits a half-typed word as typed (`commitAndReset`, the engines' sessions being made anew) and sets the English page through `HostApi.setImOptions`, the settings page's own switch. Its state, icon (`word-hint`/`word-hint-off`) and lit are `EngineState.englishSuggests`, a flow the bar collects (set from the settings page with the keyboard up too); the toolbar buttons page shows its summary under its name (`DynamicListUi`'s `describe`).
 The toolbar's 手写 (061-handwriting-toolbar) is such a button, pinned by default (`ToolbarConfig.DEFAULT`: 表情, 手写,
 语音, 收起; `withHandwritingPinned` for a bar arranged before, `AppPrefs.pinHandwriting`), offered where

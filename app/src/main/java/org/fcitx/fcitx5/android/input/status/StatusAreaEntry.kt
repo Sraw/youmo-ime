@@ -38,13 +38,9 @@ sealed class StatusAreaEntry(
         }
     }
 
-    class Bar(
-        val button: ToolbarButton,
-        label: String,
-        active: Boolean,
-        available: Boolean,
-        icon: BarIcons.Icon = ToolbarButtonLooks.of(button).icon,
-    ) : StatusAreaEntry(label, ToolbarButtonLooks.drawable(icon.fallback), active, icon, available)
+    /** Drawn [active] or not as the bar's button is ([BarIcons.of]). */
+    class Bar(val button: ToolbarButton, label: String, active: Boolean, available: Boolean) :
+        StatusAreaEntry(label, ToolbarButtonLooks.drawable(BarIcons.of(button, active).fallback), active, BarIcons.of(button, active), available)
 
     class Host(val action: StatusEntry, label: String, icon: Int, active: Boolean) :
         StatusAreaEntry(label, icon, active, BarIcons.engine(action.icon))

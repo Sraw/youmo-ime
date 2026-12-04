@@ -70,6 +70,6 @@ class WordHintTest {
     @Test
     fun itsStoredKeyAndIconNamesStay() {
         assertEquals("word_hint", WordHintButton.key)
-        assertEquals(listOf("word-hint", "word-hint-off"), listOf(BarIcons.wordHint(true).name, BarIcons.wordHint(false).name))
+        assertEquals(listOf("word-hint", "word-hint-off"), listOf(BarIcons.of(ToolbarButton.WordHint, true).name, BarIcons.of(ToolbarButton.WordHint, false).name))
     }
 }

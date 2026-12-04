@@ -161,9 +161,17 @@ class PanelActions(
     companion object {
         const val TRAD_SIMP = "chttrans"
 
+        /** The engine's status action a bar button flips, by fcitx's name. */
+        fun action(button: ToolbarButton): String? = when (button) {
+            ToolbarButton.TradSimp -> TRAD_SIMP
+            ToolbarButton.FullWidth -> "fullwidth"
+            ToolbarButton.Punctuation -> "punctuation"
+            else -> null
+        }
+
         /** One with no slot on the bar is there already */
         val OWN = setOf(
-            ToolbarButton.TradSimp, ToolbarButton.Floating, ToolbarButton.OneHanded, ToolbarButton.Habits, ToolbarButton.ClearRecent,
+            ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.Floating, ToolbarButton.OneHanded, ToolbarButton.Habits, ToolbarButton.ClearRecent,
             ToolbarButton.Theme, ToolbarButton.InputMethodSettings, ToolbarButton.Keyboard,
         )
     }
