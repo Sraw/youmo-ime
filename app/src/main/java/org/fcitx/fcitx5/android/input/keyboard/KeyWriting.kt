@@ -32,6 +32,8 @@ internal class KeyWriting(
     private val im: () -> String,
     private val password: () -> Boolean,
     private val tempMode: () -> Boolean,
+    /** Told as [now] changes. */
+    private val changed: () -> Unit = {},
 ) {
 
     var now = false
@@ -82,11 +84,13 @@ internal class KeyWriting(
     }
 
     fun update() {
+        val was = now
         val would = open.getValue() &&
             HandwritingMode.writes(true, im(), password(), tempMode(), recognizerLoadable = true, touchExploring = exploring)
         now = would && PackStore.ready(PackKind.TEXT) && ink.loadable
         // the recognizer given up: the switch off, what failed told where it did
         if (would && !now && PackStore.ready(PackKind.TEXT)) open.setValue(false)
         area.fade(now, canvas())
+        if (now != was) changed()
     }
 }

@@ -200,9 +200,9 @@
   点透明处、按完字母马上点、点完候选栏马上点、手写开着时点，都不全选（按到的是下面的键或笔画）；按住约 1 秒松手什么都不做（不全选、不打出键、宠物不拿起来）；
   设了双击时点一下后马上按逗号：框里只剩一个「，」（先全选，逗号再把它换掉；要是先打出逗号再全选，框里是全选着的「hello，」）；
   点一下后马上点剪贴板：也是先全选了框里的字，剪贴板随后打开（点一下后马上换主题、等单击的那一下就丢掉，靠 JVM 测：设备上切深色赶不进双击等待的 300 ms）。候选栏右边的宠物点了也全选，手势都没设时点它就是点候选栏。
-- **JVM**：`PetUatTest.aCornersPetTakesTheGesturesSetOnItsDrawnCellsOnly`（画出来的格子、透明处、刚按过键、长按、读屏双击）、`withNoGestureSetEveryPetIsDecorationOverTheKeys`、`theBarsEndPetTakesATouchOnlyWithAGestureSet`、`whileTheKeysTakeHandwritingACornersPetTakesNoTouch`、`rightAfterATouchThatTypedNothingThePetTakesNone`、`aSecondFingerOnThePetRunsNothing`、
+- **JVM**：`PetUatTest.aCornersPetTakesTheGesturesSetOnItsDrawnCellsOnly`（画出来的格子、透明处、刚按过键、长按、读屏双击）、`withNoGestureSetEveryPetIsDecorationOverTheKeys`、`theBarsEndPetTakesATouchOnlyWithAGestureSet`、`whileTheKeysTakeHandwritingACornersPetTakesNoTouch`、`aScreenReaderFindsTheCornersPetOnABoardThatWritesNothing`（读屏节点跟着显示的键盘写不写字变）、`rightAfterATouchThatTypedNothingThePetTakesNone`、`aSecondFingerOnThePetRunsNothing`、
   `aTapWaitingForASecondIsDroppedWithTheKeysItWasMadeOn`、`aTapWaitingForASecondRunsBeforeTheKeyTypedMeanwhile`、`PetAboveUatTest.shortOfRoomOrTurnedOffItSitsAtTheBarsEnd`、
-  `PetTouchGateTest.heldWhereItIsNeverLiftedItIsNothing`、`typingThatBrushesThePetIsNothing`；设备上不跑。
+  `PetTouchGateTest.heldWhereItIsNeverLiftedItIsNothing`、`typingThatBrushesThePetIsNothing`、`PetTouchOwnerTest`（哪些触摸归宠物：画出来的格子、接不接、扫到的、别的手指）；设备上不跑。
 
 ### MN-42 [P1] 角上的宠物：两根手指和读屏（真机或手工）
 - **前提**：同 MN-41（`uat-pet-corner-half.theme`：在这台设备上跑过并通过 MN-40 后 下载 里有），轻点设成「全选」、划一下设成「撤销」。
