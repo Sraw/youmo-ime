@@ -153,15 +153,6 @@ abstract class BaseKeyboard(
 
     protected open fun onAddressChanged() {}
 
-    /** The field's pad (`phone`, `datetime`) or null, for the scroll lists on every keyboard (NumberPad.fieldOf). */
-    var fieldPad: String? = null
-        set(value) {
-            if (field == value) return
-            field = value
-            canvas?.invalidateScene()
-            columns.update()
-        }
-
     /** A panel lock's state (`panel-lock`, tapped or held): the symbol panel's, and the number pad's (返回 held). */
     var locked = false
         set(value) {
@@ -189,6 +180,9 @@ abstract class BaseKeyboard(
 
     /** Whether the keys take handwriting now. */
     val writes: Boolean get() = keyWriting?.now == true
+
+    /** Told as [writes] changes. */
+    var writesChanged: (() -> Unit)? = null
 
     private var letterArea: LetterArea? = null
 
@@ -225,7 +219,7 @@ abstract class BaseKeyboard(
             deliver = { reading, piece -> inkSink?.invoke(reading, piece) },
         ).also { keyInk = it }
         val area = LetterArea(letters, writesAlso).also { letterArea = it }
-        keyWriting = KeyWriting(this, ink, area, prefs.internal.handwritingOpen, { canvas }, { keysIm }, { inPasswordField }, { tempMode })
+        keyWriting = KeyWriting(this, ink, area, prefs.internal.handwritingOpen, { canvas }, { keysIm }, { inPasswordField }, { tempMode }) { writesChanged?.invoke() }
         return GlideInput(
             this, theme,
             enabled = { keyDrawing.getValue() == KeyDrawing.Glide && !inPasswordField && address == AddressKeys.NONE && enabled() },
@@ -238,6 +232,7 @@ abstract class BaseKeyboard(
             tapKey = { x, y -> sceneKeys.touch?.find(x, y)?.takeIf { it.enabled }?.let { it.key.tap(it.cell, x, y) } },
             // the keys drawn: not a scene remade for a change not drawn yet
             strokeKeys = { canvas?.shownKeys.orEmpty().filter { it.role != SHIFT_ROLE && writesAlso(it) }.map { scenePlace(it.id, it.copy == 1) } },
+            ownWays = { x, y -> swipes.ownWays(sceneKeys.touch?.find(x, y)?.key?.def) },
             ink = ink,
             writes = { keyWriting?.now == true },
             writingArea = { x, y -> letterArea?.at(canvas, x, y) == true },
@@ -286,9 +281,7 @@ abstract class BaseKeyboard(
         override fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float) = this@BaseKeyboard.onPopupChangeFocus(key, x, y)
         override fun onPopupTrigger(key: KeyRef, cancelled: Boolean) = this@BaseKeyboard.onPopupTrigger(key, cancelled)
         override fun lines(steps: Int) = this@BaseKeyboard.lines(steps)
-        override fun marksChanged() {
-            canvas?.invalidateScene()
-        }
+        override fun marksChanged() = canvas?.invalidateScene() ?: Unit
     })
 
     protected val showLangSwitchKey = prefs.keyboard.showLangSwitchKey
@@ -595,9 +588,8 @@ abstract class BaseKeyboard(
         columns.toFront()
     }
 
-    // every keyboard's, over what its own env says: the lock and the field's pad
+    // every keyboard's, over what its own env says: the lock
     private fun sharedEnv(env: Env): Env = env.copy(
-        input = env.input.copy(fieldPad = fieldPad),
         states = if (locked) env.states + ("lock" to env.states["lock"].orEmpty() + SceneKeyState.Locked) else env.states,
     )
 

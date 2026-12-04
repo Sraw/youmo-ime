@@ -126,6 +126,21 @@ class RareCharsUatTest {
     }
 
     @Test
+    @Uat("WD-68")
+    fun underTraditionalAHeldFormLeavesItsSourceShownAndTyped() = with(HostReplay()) {
+        toggle("chttrans")
+        type("taiwan")
+        space()
+        expectText("臺灣")
+        UatEngines.rareChars = "# youmo-rare-chars 1\non\t1\ngroups\tEXT\nallow\t\nblock\t臺\n"
+        engines.reload()
+        type("taiwan")
+        assertTrue("臺 still shown: $page", page.none { "臺" in it })
+        space()
+        expectText("臺灣台灣")
+    }
+
+    @Test
     @Uat("WD-54")
     fun handwritingStrokesPartsAndGlideOfferNoneHeld() = with(EngineReplay()) {
         choose(groups = "OUT EXT")

@@ -20,6 +20,10 @@ enum class ToolbarButton(val key: String) {
     Hide("hide"),
 
     TradSimp("trad_simp"),
+
+    /** 全角 and 中英文标点: the engine's toggles, where its status area has them as 简繁. */
+    FullWidth("full_width"),
+    Punctuation("punctuation"),
     Floating("floating"),
 
     /** Not where the keyboard floats; split, it goes one-handed over the split. */
@@ -37,12 +41,15 @@ enum class ToolbarButton(val key: String) {
     Handwriting("handwriting"),
 
     /** English's alone, and not where it never suggests ([WordHint.offered]). */
-    WordHint("word_hint");
+    WordHint("word_hint"),
+
+    /** A password field's own, the toolbar's first ([IdleUiPolicy.offersNumberRow]); never in [ToolbarConfig.items]. */
+    NumberRow("number_row");
 
     companion object {
         fun ofKey(key: String) = entries.firstOrNull { it.key == key }
 
-        val settable get() = entries.filter { it != More }
+        val settable get() = entries.filter { it != More && it != NumberRow }
     }
 }
 
@@ -62,14 +69,17 @@ data class ToolbarConfig(val items: List<Item>) {
         }
     }
 
-    /** Every one after the divider shows however narrow the bar; an unavailable 手写 keeps its place so nothing moves on 中/英. */
+    /**
+     * Every one after the divider shows however narrow the bar; an unavailable 手写 keeps its place so nothing moves on 中/英.
+     * A password's 数字行 first, so the narrowest toolbar still has it.
+     */
     fun layout(situation: Situation): Layout {
         val divider = items.indexOf(Item.Divider).takeIf { it >= 0 } ?: items.size
         fun shown(range: List<Item>) = range.filterIsInstance<Item.Button>()
-            .filter { it.shown && it.button != ToolbarButton.More && (it.button == ToolbarButton.Handwriting || situation.offers(it.button)) }
+            .filter { it.shown && it.button in ToolbarButton.settable && (it.button == ToolbarButton.Handwriting || situation.offers(it.button)) }
             .map { it.button }
         return Layout(
-            shown(items.subList(0, divider)) + ToolbarButton.More,
+            listOfNotNull(ToolbarButton.NumberRow.takeIf { situation.numberRow }) + shown(items.subList(0, divider)) + ToolbarButton.More,
             shown(items.subList(minOf(divider + 1, items.size), items.size)),
             if (situation.handwriting) emptySet() else setOf(ToolbarButton.Handwriting),
         )
@@ -83,6 +93,9 @@ data class ToolbarConfig(val items: List<Item>) {
         /** Not a password field nor English (HandwritingMode.offered); else greyed in its place. */
         val handwriting: Boolean = true,
         val wordHint: Boolean = false,
+        val fullWidth: Boolean = false,
+        val punctuation: Boolean = false,
+        val numberRow: Boolean = false,
     ) {
         fun offers(button: ToolbarButton) = when (button) {
             ToolbarButton.Voice -> voice
@@ -91,6 +104,9 @@ data class ToolbarConfig(val items: List<Item>) {
             ToolbarButton.OneHanded -> oneHanded
             ToolbarButton.Keyboard -> keyboards
             ToolbarButton.WordHint -> wordHint
+            ToolbarButton.FullWidth -> fullWidth
+            ToolbarButton.Punctuation -> punctuation
+            ToolbarButton.NumberRow -> numberRow
             else -> true
         }
     }
@@ -153,21 +169,21 @@ data class ToolbarConfig(val items: List<Item>) {
             listOf(ToolbarButton.Undo, ToolbarButton.Redo, ToolbarButton.CursorMove, ToolbarButton.Clipboard)
                 .map { Item.Button(it, true) } +
                 listOf(
-                    ToolbarButton.QuickPhrase, ToolbarButton.TradSimp, ToolbarButton.Floating, ToolbarButton.OneHanded, ToolbarButton.Habits,
+                    ToolbarButton.QuickPhrase, ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.Floating, ToolbarButton.OneHanded, ToolbarButton.Habits,
                     ToolbarButton.ClearRecent, ToolbarButton.Theme, ToolbarButton.InputMethodSettings, ToolbarButton.Keyboard, ToolbarButton.WordHint,
                 ).map { Item.Button(it, false) } +
                 Item.Divider +
                 listOf(ToolbarButton.Emoji, ToolbarButton.Handwriting, ToolbarButton.Voice, ToolbarButton.Hide).map { Item.Button(it, true) }
         )
 
-        /** Empty is [DEFAULT]; an unknown or repeated key, and ⋯, dropped; a missing button put in hidden before the divider. */
+        /** Empty is [DEFAULT]; an unknown or repeated key, and ⋯ and 数字行, dropped; a missing button put in hidden before the divider. */
         fun parse(raw: String): ToolbarConfig {
             if (raw.isEmpty()) return DEFAULT
             val items = mutableListOf<Item>()
             for (token in raw.split(',')) {
                 val item = if (token == DIVIDER) Item.Divider else {
                     val hidden = token.startsWith(HIDDEN)
-                    ToolbarButton.ofKey(token.removePrefix(HIDDEN))?.takeIf { it != ToolbarButton.More }?.let { Item.Button(it, !hidden) }
+                    ToolbarButton.ofKey(token.removePrefix(HIDDEN))?.takeIf { it in ToolbarButton.settable }?.let { Item.Button(it, !hidden) }
                 }
                 if (item != null && items.none { it.sameAs(item) }) items += item
             }

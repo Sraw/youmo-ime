@@ -528,6 +528,13 @@ class ThemeTest {
         for (w in Selector.RESERVED_WIDGETS) assertEquals(w, s(w).reserved)
         for (w in Selector.WINDOW_WIDGETS + Selector.PANEL_WIDGETS + Selector.BAR_WIDGETS) assertNull(s(w).reserved, w)
         assertEquals("categories", s("picker:selected categories").part)
+        // the state after the part, as the format documents it, is the same selector
+        assertEquals(s("picker:selected categories"), s("picker categories:selected"))
+        assertEquals(s("@dark key.letter:pressed label"), s("@dark key.letter label:pressed"))
+        assertNull(Selector.parse("picker categories.big"), "a class after the part")
+        assertNull(Selector.parse("picker categories:bogus"))
+        assertNull(Selector.parse("picker :selected"), "a state with no part")
+        assertNull(Selector.parse("picker categories:first"), ":first is a candidate's")
         assertEquals("mic", s("@dark voice mic").part)
         assertNull(Selector.parse("picker mic"), "a voice mask's part")
         assertNull(Selector.parse("clipboard label"), "a key's part")

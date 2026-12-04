@@ -256,6 +256,12 @@
 - **预期**：划的时候画出手指走过的线，抬手后编码行末尾依次多出 一 丨 丿 丶 乛，候选跟着筛，没有打出字母，也没有滑行出词。往上划不算一笔，编码行不变。短的那三下也各是一笔（竖、点、横），不打出角标（短过灵敏度的距离是点按，见 KB-101）；点一下 q 照常打出 q。14 键、九键上一样能画（14 键上竖、九键上点）。分体时从中间空白处起笔也是一笔（竖），点一下空白处什么也不发生。
 - **JVM**：`StrokeUatTest.aStrokeDrawnWhilePinyinIsTypedIsSentAsOneTheKeysNone`（26 键短的、长的五种笔画都只发笔画键，没有滑行，向上不发，点按照旧；门槛见 `GlideGestureTest`）、`StrokeUatTest.theNineAndFourteenKeysSendAStrokeToo`（拼音九键、14 键、18 键和双拼九键各发一笔，不发别的键）、`StrokeUatTest.aStrokeStartsInTheSplitGapTooATapOrAGlideThereDoNothing`（横屏分体，从中间空白起笔发一笔，点空白不发键，开滑行输入时从空白划不滑行；空白怎么认见 `SplitGapTest`）、`aSecondFingerOnALetterWhileOneRestsInTheGapTypesIt`（一指停在空白、另一指点字母照常打字母）、`aStrokeFromTheGapCancelledSendsNothingAndLeavesNoTrail`（划到一半被取消不发、线消失）、`noOtherLayoutHasAGap` 和 `theSweepFindsTheSplitGap`（不分体的全键盘、单手、14 键、18 键、九键、注音都没有空白，分体的有）；筛候选见 `StrokeFilterUatTest`；设备上不跑。
 
+### KB-144 [P1] 笔画筛选开着，键上自己设了下滑「笔画：横」：打着拼音往下滑发横，不画竖（GitHub #14）
+- **前提**：B0；**通用输入** 的 **在键上划** 选「笔画筛选」；**按键 → 按键字符和快捷键 → 全键盘**，点 q，**下滑** 选命令「笔画：横」，确定（q 的上滑不动）。
+- **操作**：回「普通文本」框打 wo；在 q 上往下滑一行；按退格；在 w 上往下滑一行；按退格；在 q 上往上滑一行；在 q 上往右划过两个键。
+- **预期**：q 下滑后编码行末尾多一个 一（横），不是 丨（竖），候选按横筛；w 下滑（没设）多一个 丨（竖）；q 上滑（没设，默认长按首选）照样当成画笔画，往上划不算一笔，编码行不变；q 往右划是画出的横。都不打出 q、w 的字母或角标。把 **在键上划** 改回「关」后 q 下滑照样发横（ST-120）。
+- **JVM**：`SwipeSlotsUatTest.underStrokeFilterAKeysOwnWayWinsItsOtherWaysAndOtherKeysStillDraw`（全键盘：q 下滑发横、w 下滑画竖、q 上滑不发）、ime-core `GlideTouchTest.aStrokeAlongAWayTheKeySetIsTheKeysOtherWaysStillDrawn`（偏上下才归键，偏横、没设的方向照样是笔画）、`KeySwipeTest.theWaysAKeysOwnSwipeWinsAreTheOnesTheUserSetToATextOrACommand`（只算用户设的命令和文字，长按首选、空、预设和关掉的方向不算）；设备上不跑。
+
 ### KB-43 [P1] 没打字、选了滑行输入、快速输入、英文和码表里划，都不是笔画
 - **前提**：笔画开。
 - **操作**：什么都没打时从 w 往右划过三个键；在 **通用输入** 的 **在键上划** 里选 **滑行输入**，打 hao 后同样划一次；再改选 **笔画筛选**，长按「符」进快速输入打 ab 后划一次；换到英文打 hel 后划一次；换到五笔打 wq 后划一次。
@@ -424,6 +430,12 @@
 - **操作**：先把 q 的下滑设成 **编辑菜单**，下滑后接着往下走，看菜单；再下滑，一下滑回 q 上。再把 q 的下滑设成 **选输入法**：q 下滑不松手，直接松开；切回拼音再下滑，手指接着往下走到键盘下面再松开；切回拼音再下滑，右挪一格松开；再下滑，一下滑回 q 上松开。
 - **预期**：直接松开换到英文；接着往下走菜单一直在，松开照样换到英文；右挪一格换到双拼（和上滑一样按挪了多远算）；滑回 q 上菜单收起，松开不换、不打出 q。编辑菜单也一样：往下走不收起，滑回键上收起。上滑弹出的菜单照旧（KB-114）。
 - **JVM**：`InputMethodCommandsHostTest.aMenuOpenedByASwipeDownCancelsBackUpOnTheKeyNotGoingOnDown`、`PopupMenuUiTest.aFixedMenuOpenedDownCancelsBackUpOnTheKeyNotGoingOnDown`、ime-core `PopupFocusTest.aMenuOpenedDownCancelsBackUpOnTheKeyAndNeverGoingOnDown`。设备截图见报告。
+
+### KB-145 [P1] 长按地球键的选择输入法框：去系统输入法设置
+- **前提**：B0，输入法里启用拼音和英文。
+- **操作**：长按地球键；看框下面的按钮；点 **系统输入法设置**；按返回。
+- **预期**：框的标题是「选择输入法」，下面左边是 **输入法**，右边是 **系统输入法设置**（深色、浅色系统下都和 **输入法** 同一个样子；读屏念「系统输入法设置」）。点它框收起，打开系统的输入法设置页（屏幕键盘 / 管理键盘那一页，各家手机叫法不同）；按返回回到原来的 App，键盘照常能弹。
+- **JVM**：`InputMethodCommandsHostTest.theGlobesPickerOpensTheSystemsKeyboardSettings`（按钮在、点了发出 `Settings.ACTION_INPUT_METHOD_SETTINGS`，带 NEW_TASK，框收起）。设备截图见报告。
 
 ### KB-116 [P1] 快捷键「选中至文首」「选中至文尾」：从光标选到整个框的开头、结尾
 - **前提**：B0，**按键字符和快捷键** 里把 Q 的 **下滑** 设成命令 **选中至文首**，W 的 **下滑** 设成 **选中至文尾**。

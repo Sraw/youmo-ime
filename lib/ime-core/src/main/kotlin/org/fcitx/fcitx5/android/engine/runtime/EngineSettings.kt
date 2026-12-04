@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
@@ -47,7 +48,12 @@ data class EngineSettings(
     val candidateReading: ReadingStyle = ReadingStyle.OFF,
     /** 首页单字: how many single characters a stroke moves right after the first candidate (StrokeFilter), 0 none. */
     val strokeSingles: Int = StrokeFilter.SINGLES,
+    /** 五笔 and 五笔拼音 type with 98's tables: the config's [WUBI_VERSION], and the text pack having them (the app's to tell). */
+    val wubi98: Boolean = false,
 ) {
+    /** The table [im] types with now ([InputMethodCatalog.tableOf]): what it learns is filed under this. */
+    fun tableOf(im: String): String = InputMethodCatalog.tableOf(im, wubi98)
+
     val scheme: ShuangpinScheme get() = SCHEMES[shuangpin] ?: ShuangpinScheme.ZIRANMA
 
     /** Null for none, groups that make none, or the built-in 14/18 keys' groups (typed by their own session). */
@@ -68,6 +74,11 @@ data class EngineSettings(
         const val ABBREVIATIONS = "Abbreviations"
         const val CANDIDATE_READING = "CandidateReading"
         const val STROKE_SINGLES = "StrokeSingles"
+
+        /** 五笔's version, `86` or `98`, one for 五笔 and 五笔拼音. */
+        const val WUBI_VERSION = "WubiVersion"
+        const val WUBI_86 = "86"
+        const val WUBI_98 = "98"
 
         /** 笔画's group: a table's [TableSettings.ORDER_POLICY] and [TableSettings.OFFER_WORDS]. */
         const val STROKE_GROUP = "Stroke"

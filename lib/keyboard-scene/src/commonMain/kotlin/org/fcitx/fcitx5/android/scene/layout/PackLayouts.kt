@@ -115,14 +115,9 @@ object PackLayouts {
 
     private data class Made(val text: String, val report: LayoutCheck.Report)
 
-    // the pads written, lacking keys or not, as a user's own; 0.6.0's (none written) those it serves, else the full one
-    private fun forPads(family: String, declared: List<String>?, made: (List<String>?) -> Made): Made {
-        if (family != NUMBER || declared != null) return made(declared)
-        val all = made(LayoutReader.PADS)
-        val lacking = all.report.padsLacking
-        if (lacking.isEmpty()) return all
-        return made(LayoutReader.PADS.filter { it !in lacking }.ifEmpty { listOf(LayoutReader.PADS.first()) })
-    }
+    // the pads written, lacking keys or not, as a user's own; 0.6.0's (none written) the one there is
+    private fun forPads(family: String, declared: List<String>?, made: (List<String>?) -> Made): Made =
+        made(if (family != NUMBER || declared != null) declared else LayoutReader.PADS)
 
     fun idOf(theme: String, id: String): String = "t" + hash(theme) + "-" + id
 

@@ -11,21 +11,19 @@
 
   const BASE_LABEL = { qwerty: '26 键', k14: '14 键', k18: '18 键', nine: '九键', number: '数字键盘', symbols: '符号面板' };
   const FAMILY_LABEL = { letters: '字母', grouped: '字母分组', nine: '九键', number: '数字', symbols: '符号' };
-  const PAD_LABEL = {
-    full: '完整', phone: '电话', datetime: '日期时间',
-  };
+  const PAD_LABEL = { full: '123' };
   const ROLE_LABEL = { symbols: '符', back: '返回', numbers: '123' };
   const SLOT_LABEL = {
     'handwriting-pad': '手写区', 'nine-side': '九键左边的符号列', 'handwriting-candidates': '手写候选栏', 'symbol-categories': '符号面板的分类栏', 'symbol-grid': '符号面板的符号格子',
     scroll: '滑动列',
   };
   /** The scroll columns' categories (ScrollDefaults.IDS) as the settings name them. */
-  const SCROLL_LABEL = { nine: '九键', 'nine-english': '九键英文', url: '网址', email: '邮箱', number: '数字', phone: '电话', datetime: '日期时间' };
+  const SCROLL_LABEL = { nine: '九键', 'nine-english': '九键英文', url: '网址', email: '邮箱', number: '数字' };
   const DIRECTIONS = [['vertical', '竖'], ['horizontal', '横']];
   const KEY_LABEL = { backspace: '删除', enter: '回车', lang: '地球键' };
   const BOARD_LABEL = { Number: '数字键盘', Symbol: '符号面板' };
   const APP_BOARD_LABEL = {
-    qwerty: '全键盘', k14: '14 键', k18: '18 键', nine: '九键', zhuyin: '注音全键盘', 'zhuyin-nine': '注音九键', stroke: '笔画', number: '数字键盘', symbols: '符号面板',
+    qwerty: '全键盘', k14: '14 键', k18: '18 键', luan17: '乱序17', nine: '九键', zhuyin: '注音全键盘', 'zhuyin-nine': '注音九键', stroke: '笔画', number: '数字键盘', symbols: '符号面板',
     emoji: '表情', emoticon: '颜文字', 'emoji-search': '表情搜索', 'expanded-side': '展开候选', 'number-row': '数字行',
   };
 
@@ -95,10 +93,8 @@
     'held-popups': ([board]) => '这里写的 popups= 不起作用，跟' + boardName(board) + '一样',
     'gap-look': () => '空位（gap）的 look=、class= 不起作用',
     'backspace-top': () => 'backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立',
-    // the full pad is every number field's, not one kind of field
-    'pad-lacks': ([pad, keys]) => (pad === 'full'
-      ? '数字键盘缺 ' + keys + '：数字框里打不出来（比如金额的负号、小数点）'
-      : '数字键盘「' + (PAD_LABEL[pad] || pad) + '」缺 ' + keys + '：这种输入框里打不出来'),
+    // the one pad, every number field's
+    'pad-lacks': ([, keys]) => '数字键盘缺 ' + keys + '：数字框里打不出来（比如金额的负号、小数点）',
     'pad-letters': ([key]) => '键' + q(key) + '打出的是字母：数字输入框多半不收字母',
     'bottom-left': ([want]) => '左下角通常是 ' + want.split(' ').map((r) => ROLE_LABEL[r] || r).join('、') + '（和 App 自带的一样）',
     'split-scaled': ([n, where]) => '分体时这一行在「' + where + '」有 ' + n + ' 个键，不是 9 或 10 个，分不成左右两半，只能整行缩小',
@@ -283,10 +279,8 @@
     { id: 'shuangpin-ms', label: '双拼（微软）', input: { ime: 'shuangpin', scheme: 'MS', schemeTypes: ['semicolon'] } },
     { id: 'english', label: '英文', input: { ime: 'english' } },
   ];
-  /** The fields a letters board is previewed in (LayoutCheck's); a number board's are its pads. */
-  const FIELDS = [['text', '普通'], ['url', '网址'], ['email', '邮箱'], ['phone', '电话'], ['datetime', '日期']];
-  // a phone's or a date's field is a number field the app names its pad of
-  const FIELD_PADS = ['phone', 'datetime'];
+  /** The fields a letters board is previewed in (LayoutCheck's and a number field's, a phone's and a date's alike); a number board's is the number field. */
+  const FIELDS = [['text', '普通'], ['url', '网址'], ['email', '邮箱'], ['number', '数字（含电话、日期）']];
   const SHIFTS = [['none', '关'], ['once', '一次'], ['lock', '锁定']];
   const FORMS = [['normal', '普通'], ['compact', '紧凑'], ['floating', '悬浮'], ['left', '单手（左）'], ['right', '单手（右）'], ['split', '分体']];
   /** Where the up and down swipes' marks go (EnvJson.AT): '' the app's default. */
@@ -294,15 +288,15 @@
 
   const ENV = {
     device: 'oneplus-6t', w: 1080, h: 2340, density: 2.625, turned: false, form: 'normal', ime: 'pinyin', shift: 'none',
-    field: 'text', pad: 'full', upAt: '', downAt: '', theme: 'material', dark: false,
+    field: 'text', upAt: '', downAt: '', theme: 'material', dark: false,
   };
 
   /**
    * A draft's environment [kept] as the bar offers it: each choice one of the bar's (the device's size its own, the
-   * theme one of [themes], the pad one of [pads]), else the default's: a draft of another page, or another app's
+   * theme one of [themes]), else the default's: a draft of another page, or another app's
    * themes, still draws.
    */
-  function restoreEnv(kept, themes, pads) {
+  function restoreEnv(kept, themes) {
     const k = kept && typeof kept === 'object' ? kept : {};
     const e = Object.assign({}, ENV);
     const dev = M.DEVICES.find((d) => d.id === k.device);
@@ -313,7 +307,6 @@
     one('ime', IMES.map((x) => x.id));
     one('shift', first(SHIFTS));
     one('field', first(FIELDS));
-    one('pad', pads);
     one('upAt', first(AT));
     one('downAt', first(AT));
     one('theme', themes);
@@ -332,7 +325,7 @@
 
   /**
    * [e] as the engine's EnvJson for a layout of [family] ([layout]: what readOwnLayout gave, for its default marks):
-   * the window's shape, the form, the input method and field (a number board: the field a number's, its pad [e]'s),
+   * the window's shape, the form, the input method and field (a number board: the field a number's, its one pad),
    * Chinese punctuation but for English (as on a new install), the marks a new install has with [e]'s places for them.
    */
   function envJson(E, e, family, layout) {
@@ -347,8 +340,7 @@
     else if (e.form === 'split') out.split = true;
     const ime = (IMES.find((x) => x.id === e.ime) || IMES[0]).input;
     const input = Object.assign({}, ime);
-    if (family === 'number') Object.assign(input, { field: 'number', pad: e.pad || 'full' });
-    else if (FIELD_PADS.includes(e.field)) Object.assign(input, { field: 'number', fieldPad: e.field });
+    if (family === 'number') Object.assign(input, { field: 'number', pad: 'full' });
     else if (e.field && e.field !== 'text') input.field = e.field;
     out.input = input;
     const punctuation = ime.ime === 'english' ? null : M.ZH_PUNCTUATION;

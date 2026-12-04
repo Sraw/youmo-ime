@@ -47,7 +47,7 @@ class VoiceAskFieldTest : VoiceTapUat() {
 
     private fun talk(said: String) {
         tapMic()
-        voice.said += said
+        voice.hearing(said)
         tapMic()
         h.idle()
     }

@@ -201,7 +201,7 @@ class CandidatesReadOnUatTest {
 
     /** 全拼 and 简拼 with imported words: they stay where the bar showed them, and come within the first chunks. */
     @Test
-    @Uat("WD-68")
+    @Uat("WD-69")
     fun importedWordsStayWhereTheBarShowedThemAndATapTakesThem() {
         val moved = ArrayList<String>()
         val late = ArrayList<String>()

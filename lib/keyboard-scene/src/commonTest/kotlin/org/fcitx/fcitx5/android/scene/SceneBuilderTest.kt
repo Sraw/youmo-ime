@@ -65,6 +65,20 @@ class SceneBuilderTest {
         assertEquals(emptyMap(), b.sources(Fixtures.qwerty, emptyMap(), "none", null, emptySet()))
     }
 
+    // the maker's 一组键: the classes a layout writes on its keys, by key, a kind not among them
+    @Test
+    fun keyClassesAreTheLayoutsOwn() {
+        val b = SceneBuilder(Fixtures.materialLight, Fixtures.portrait, FakeMeasurer)
+        assertEquals(mapOf("lang" to listOf("alt-text")), b.keyClasses(Fixtures.qwerty, emptyMap()))
+        val grouped = Fixtures.qwertySource
+            .replace("send=\"q\" shortcut=\"full/q\"", "send=\"q\" shortcut=\"full/q\" class=\"initial\"")
+            .replace("send=\"w\" shortcut=\"full/w\"", "send=\"w\" shortcut=\"full/w\" class=\"initial tone\"")
+        assertEquals(
+            mapOf("q" to listOf("initial"), "w" to listOf("initial", "tone"), "lang" to listOf("alt-text")),
+            b.keyClasses(LayoutReader.layout(grouped).ok(), emptyMap()),
+        )
+    }
+
     // a theme's cascades kept from scene to scene (TextKeyboard's) make each scene as a fresh one does:
     // every snapshot's scene, in turn, through one theme's cascades, the same text as made alone
     @Test
@@ -86,14 +100,14 @@ class SceneBuilderTest {
     fun aNumberPadWithNoPadIsTheFullOne() {
         val pads = board(
             "number",
-            "<row><key id=\"=\" label=\"=\" send=\"commit:=\" when=\"pad=full\"/><key id=\"-\" label=\"-\" send=\"commit:-\" when=\"pad=phone\"/></row>",
+            "<row><key id=\"=\" label=\"=\" send=\"commit:=\" when=\"pad=full\"/><key id=\"-\" label=\"-\" send=\"commit:-\" when=\"!pad=full\"/></row>",
         )
         val scene = Fixtures.scene(Fixtures.portrait, pads)
         assertEquals(listOf("="), scene.keys.map { it.id })
         assertTrue(scene.warnings.single().message.contains("no pad="), "${scene.warnings}")
-        val phone = Fixtures.scene(Fixtures.portrait.copy(input = Fixtures.portrait.input.copy(pad = "phone")), pads)
-        assertEquals(listOf("-"), phone.keys.map { it.id })
-        assertTrue(phone.warnings.isEmpty())
+        val full = Fixtures.scene(Fixtures.portrait.copy(input = Fixtures.portrait.input.copy(pad = "full")), pads)
+        assertEquals(listOf("="), full.keys.map { it.id })
+        assertTrue(full.warnings.isEmpty())
     }
 
     // split-side is the side a board docks to while the letters split, nothing otherwise

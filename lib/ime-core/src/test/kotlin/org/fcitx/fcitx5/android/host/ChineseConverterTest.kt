@@ -20,6 +20,17 @@ class ChineseConverterTest {
     }
 
     @Test
+    fun `a withheld form is not written - its source is, and a value of another length keeps its whole key`() {
+        val held = setOf("臺", "颱", "B")
+        val c = converter(phrases = mapOf("台风" to "颱風", "ab" to "ABC"), characters = mapOf("台" to "臺", "风" to "風"), variants = mapOf("x" to "B"))
+        assertEquals("台", c.convert("台", held::contains))
+        assertEquals("only the held one goes back", "台風", c.convert("台风", held::contains))
+        assertEquals("ab", c.convert("ab", held::contains))
+        assertEquals("the variants step as well", "x", c.convert("x", held::contains))
+        assertEquals("nothing held: as before", "臺颱風ABCB", c.convert("台台风abx"))
+    }
+
+    @Test
     fun `each segment converts on its own - no match crosses a segment's end (Conversion cpp, MaxMatchSegmentation cpp)`() {
         val c = converter(phrases = mapOf("bc" to "BC"), characters = mapOf("ab" to "X", "cd" to "Y"))
         // segments a | bc | d: neither ab nor cd is inside one

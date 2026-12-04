@@ -4,7 +4,9 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.VERSIONS
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLE_DIR
 import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
@@ -20,6 +22,7 @@ import org.fcitx.fcitx5.android.engine.table.TableDictionary
 import org.fcitx.fcitx5.android.engine.table.TableOptions
 import org.fcitx.fcitx5.android.engine.user.DictionaryFile
 import org.fcitx.fcitx5.android.engine.user.UserModel
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.nio.Buffer
 import java.nio.ByteBuffer
@@ -256,23 +259,27 @@ internal class TableRegistry(
     private val tables = HashMap<String, Table>()
 
     fun table(im: String): Table = tables.getOrPut(im) {
-        val data = blobs.load("$TABLE_DIR/${TABLES.getValue(im).file}")
+        val method = requireNotNull(InputMethodCatalog.tableMethod(im)) { "no table $im" }
+        val data = blobs.load("$TABLE_DIR/${method.file}")
         val dictionary = TableDictionary(CodeTable.load(data.duplicate(), verify = false))
         Table(dictionary, SavedPhrases(dictionary, im, state, dropSaved) { code, text -> remember(im, code, text) }, data)
     }
 
-    /** Adds to [into] the beyond-BMP characters of every [TABLES] entry, each table read and let go; unreadable ones told and skipped. */
+    /** Adds to [into] the beyond-BMP characters of every [TABLES] and [VERSIONS] entry, each table read and let go; unreadable ones told and skipped, a missing version (a v1 text pack) quietly. */
     fun beyondBasic(into: MutableSet<Int>) {
-        for (method in TABLES.values) {
-            val table = readAlone(method.file) ?: continue
+        for (method in TABLES.values + VERSIONS.values) {
+            val table = readAlone(method.file, optional = method in VERSIONS.values) ?: continue
             for (i in 0 until table.size) beyondBasic(table.textLength(i), { table.textChar(i, it) }, into)
         }
     }
 
     // null, told, if it cannot be read (as EngineAssets.readOr)
-    private fun readAlone(file: String): CodeTable? {
+    private fun readAlone(file: String, optional: Boolean): CodeTable? {
         val failed = try {
             return CodeTable.load(blobs.load("$TABLE_DIR/$file"), verify = false)
+        } catch (e: FileNotFoundException) {
+            if (optional) return null
+            e
         } catch (e: IOException) {
             e
         } catch (e: DataFormatException) {

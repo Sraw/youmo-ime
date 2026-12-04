@@ -376,7 +376,7 @@ internal class ScrollColumns(
         if (added || reading() != read) update()
     }
 
-    // what [update] reads that a scene remade may change; the rest tells it itself (address, fieldPad, marks, the lists)
+    // what [update] reads that a scene remade may change; the rest tells it itself (address, marks, the lists)
     private data class Read(val input: Input, val side: Input, val lists: List<String?>, val readOnly: Boolean)
 
     private var read: Read? = null
@@ -432,8 +432,6 @@ internal class ScrollColumns(
                 kind = c.kind,
                 list = c.slot?.list,
                 field = field,
-                fieldPad = keyboard.fieldPad,
-                pad = columnInput.pad,
                 ime = columnInput.ime,
                 composing = columnInput.composing,
             )

@@ -8,7 +8,9 @@ import org.fcitx.fcitx5.android.engine.phrase.TextVariables
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import java.util.Calendar
+import kotlin.math.abs
 
 /**
  * The lift after a vertical swipe on a key: each key has an up and a down slot, 上滑 and 下滑 each on or off. A
@@ -36,9 +38,22 @@ object KeySwipe {
     data class Ways(val up: Boolean, val down: Boolean) {
         val allOff: Boolean get() = !up && !down
 
+        /** A move by [dx], [dy] (y down) nearer up or down than across, a way of these. */
+        fun along(dx: Float, dy: Float): Boolean = abs(dy) >= abs(dx) && if (dy < 0f) up else dy > 0f && down
+
         companion object {
             val Both = Ways(up = true, down = true)
+            val None = Ways(up = false, down = false)
         }
+    }
+
+    /**
+     * The ways of [key] the user set to a text or a command, of [ways] on: swiped so, the key's own wins over
+     * 笔画筛选's stroke. Presets (长按首选, the key's shortcut) and empty slots leave the stroke drawn.
+     */
+    fun ownWays(slots: SwipeSlots, key: String, ways: Ways): Ways {
+        fun own(up: Boolean) = slots.isSet(key, up) && slots.resolve(key, up).let { it is SwipeSlot.Text || it is SwipeSlot.Command }
+        return Ways(ways.up && own(true), ways.down && own(false))
     }
 
     sealed interface Outcome {

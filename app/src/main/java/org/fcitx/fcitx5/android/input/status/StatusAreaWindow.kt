@@ -170,10 +170,7 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
             val available = bar.available(it)
             // greyed and said so, as on the bar
             val said = if (available || it != ToolbarButton.Handwriting) label else context.getString(R.string.handwriting_unavailable, label)
-            val lit = bar.lit(it)
-            // its two states two pictures, as on the bar
-            if (it == ToolbarButton.WordHint) StatusAreaEntry.Bar(it, said, lit, available, BarIcons.wordHint(lit))
-            else StatusAreaEntry.Bar(it, said, active = lit, available = available)
+            StatusAreaEntry.Bar(it, said, active = bar.lit(it), available = available)
         }
         adapter.entries = arrayOf(
             *overflow.toTypedArray(),

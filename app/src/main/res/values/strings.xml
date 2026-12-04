@@ -249,6 +249,7 @@
     <string name="theme_migrated">Theme has been migrated to the current version</string>
     <string name="theme_imported_renamed">“%1$s” is the name of another theme: saved as “%2$s”</string>
     <string name="choose_input_method">Choose input method</string>
+    <string name="system_input_method_settings">System keyboard settings</string>
     <string name="edit_clipboard">Edit clipboard</string>
     <string name="clipboard_edit_text_hint">Clipboard content</string>
     <string name="clipboard_copy_too_large">Too large to copy to the clipboard</string>
@@ -305,6 +306,8 @@
     <string name="clipboard_mask_sensitive">Mask sensitive data (such as passwords)</string>
     <string name="clipboard_clear_urls">Remove tracking parameters from links</string>
     <string name="clipboard_clear_urls_summary">Clean copied links with ClearURLs rules before they enter clipboard history. The system clipboard is left unchanged.</string>
+    <string name="clipboard_move_used_first">Move pasted entries to the top</string>
+    <string name="clipboard_move_used_first_summary">Entries pasted from Recent (also from the bar\'s suggestion and Split into words) go to the top. Off: ordered by when they were copied.</string>
     <string name="auto_pairs">Type brackets and quotes in pairs</string>
     <string name="calculation_replaces_sum">Tapping a sum\'s result replaces the sum</string>
     <string name="space_swipe_move_cursor">Swipe space to move the cursor</string>
@@ -406,6 +409,8 @@
     <string name="toolbar_divider">Below: always on the bar\'s right</string>
     <string name="toolbar_reset">Reset to default</string>
     <string name="toolbar_trad_simp">Simplified / Traditional</string>
+    <string name="toolbar_punctuation">Chinese / English punctuation</string>
+    <string name="toolbar_number_row">Number row</string>
     <string name="toolbar_word_hint_summary">English: word suggestions, or each letter typed as it is</string>
     <string name="word_hint_on">Word suggestions: on</string>
     <string name="word_hint_off">Word suggestions: off</string>
@@ -679,6 +684,8 @@
     <string name="im_ziranma">Ziranma</string>
     <string name="im_erbi">Erbi</string>
     <string name="im_wubipinyin">Wubi + Pinyin</string>
+    <string name="im_wubi98">Wubi 98</string>
+    <string name="im_wubipinyin98">Wubi + Pinyin 98</string>
     <string name="im_english">English</string>
     <string name="im_section_scheme">Scheme</string>
     <string name="im_shuangpin_scheme">Shuangpin scheme</string>
@@ -847,6 +854,7 @@
     <string name="engine_data_fineweb">Web text the language model, the English words and handwriting\'s character frequencies are counted from, and the voice polish\'s speech-like text made of: FineWeb-2</string>
     <string name="engine_data_handwriting">Handwriting recognizers: trained by this project on Make Me a Hanzi\'s strokes (from Arphic\'s fonts) and open handwriting fonts</string>
     <string name="engine_data_stroke">Stroke table: rime-stroke</string>
+    <string name="engine_data_wubi98">Wubi 98 table: 98wubi-tables</string>
     <string name="engine_data_emoji">Emoji list and keywords: Unicode\'s emoji-test.txt and CLDR</string>
     <string name="engine_data_unihan">Readings and tones, radicals and strokes of characters: Unicode\'s Unihan database (kMandarin, kHanyuPinlu, kXHC1983, kTGHZ2013, kHanyuPinyin, kRSUnicode, kTotalStrokes) and CJKRadicals</string>
     <string name="engine_data_pinyin_data">Unihan\'s readings as mozillazg/pinyin-data lists them</string>
@@ -859,8 +867,14 @@
     <string name="im_hint_summary">Next to each candidate, the rest of its code</string>
     <string name="im_cangjie_roots">Roots on the keys</string>
     <string name="im_cangjie_roots_summary">日月金… on the letters and in what is typed, the letter in the corner</string>
+    <string name="im_wubi_version">Version</string>
+    <string name="im_wubi_version_summary">Shared by Wubi and Wubi + Pinyin. What each version learns (remembered words, order by use, blocks under a code) is kept apart and is still there when you switch back</string>
+    <string name="im_wubi_version_86">Wubi 86</string>
+    <string name="im_wubi_version_98">Wubi 98</string>
+    <string name="im_wubi_version_98_needs_pack">Wubi 98 (needs text pack v2)</string>
+    <string name="im_wubi_version_needs_pack">Wubi 98 needs text pack v2</string>
     <string name="im_wubi_key_labels">What the keys show</string>
-    <string name="im_wubi_key_labels_summary">The Wubi 86 key names or all of a key\'s roots; with all roots, hold a key to see them large</string>
+    <string name="im_wubi_key_labels_summary">The key names or all of a key\'s roots, of the version chosen; with all roots, hold a key to see them large</string>
     <string name="im_wubi_key_labels_none">Letters</string>
     <string name="im_wubi_key_labels_names">Key names (王土大木工…)</string>
     <string name="im_wubi_key_labels_roots">All roots (key names at the Compact keyboard height)</string>
@@ -935,8 +949,6 @@
     <string name="scroll_list_nine">Nine keys</string>
     <string name="scroll_list_nine_english">Nine keys, English</string>
     <string name="scroll_list_number">Number pad</string>
-    <string name="scroll_list_phone">Phone</string>
-    <string name="scroll_list_datetime">Date and time</string>
     <string name="scroll_list_url">Web address</string>
     <string name="scroll_list_email">Email</string>
     <string name="scroll_list_editor_hint">Tap an item to choose it; hold it to drag it elsewhere.</string>
@@ -1594,7 +1606,6 @@
     <string name="letter_case_upper">Always uppercase</string>
     <string name="slot_first">First of long press</string>
     <string name="slot_empty">Nothing</string>
-    <string name="slot_stroke_drawn">"While Drawing on keys is Stroke filter, a short swipe while pinyin is typed is read as the stroke drawn, not this one"</string>
     <string name="swipe_slots_hint">Tap a key to change its long press characters and what swiping it up and down does.</string>
     <string name="swipe_slots_hint_page">Tap a key to change what swiping it up and down does, and its long press characters.</string>
     <string name="swipe_slots_hint_function">Tap a key to change what swiping it up and down does.</string>
@@ -1714,15 +1725,13 @@
     <string name="layout_updated_in_use">Updated %1$s: %2$s still use it</string>
     <string name="layout_used_for">Can be used for: %1$s</string>
     <string name="layout_for_ims">the %1$s keyboards</string>
-    <string name="layout_for_pads">number keyboard: %1$s</string>
+    <string name="layout_for_number">number keyboard</string>
     <string name="layout_for_symbols">the symbols panel</string>
     <string name="layout_im_pinyin">Pinyin</string>
     <string name="layout_im_shuangpin">Shuangpin</string>
     <string name="layout_im_english">English</string>
     <string name="layout_im_table">Wubi and other tables</string>
     <string name="layout_pad_full">123</string>
-    <string name="layout_pad_phone">phone</string>
-    <string name="layout_pad_datetime">date and time</string>
     <string name="layout_info_description">Description: %1$s</string>
     <string name="layout_info_commits">Keys that type written text: %1$s</string>
     <string name="layout_quoted">“%1$s”</string>
@@ -1811,7 +1820,6 @@
     <string name="layout_board_number_row">Number row</string>
     <string name="layout_finding_gap_look">look= and class= of a gap do nothing</string>
     <string name="layout_finding_backspace_top">backspace-top holds only in the expanded candidates\' side column: on this board it is always off</string>
-    <string name="layout_finding_pad_lacks">The number keyboard %1$s lacks %2$s: it cannot be typed in such fields</string>
     <string name="layout_finding_full_lacks">The number keyboard lacks %1$s: number fields cannot take it (an amount\'s minus, a decimal point)</string>
     <string name="layout_finding_bottom_left">The bottom left is usually %1$s (as in the app’s)</string>
     <string name="layout_finding_split_scaled">Split, this row has %1$s keys in %2$s, not 9 or 10: it cannot be halved and is scaled instead</string>
@@ -1838,6 +1846,7 @@
     <string name="guide_enabled">Enabled</string>
     <string name="guide_selected">Selected</string>
     <string name="guide_enable_first">Enable %1$s first</string>
+    <string name="guide_ime_settings">Open the system\'s keyboard settings</string>
     <string name="guide_enable_go">Turn it on</string>
     <string name="guide_select_title">Set as default</string>
     <string name="guide_pack_title">Import the text pack</string>
@@ -1856,7 +1865,7 @@
     <string name="guide_ims_ticked">Ticked, number %1$d</string>
     <string name="guide_desc_pinyin">Full pinyin; initials alone work too</string>
     <string name="guide_desc_shuangpin">Two keys a character</string>
-    <string name="guide_desc_wubi">Wubi 86: typed by roots, at most four keys a character</string>
+    <string name="guide_desc_wubi">Wubi 86, or 98 in its settings: typed by roots, at most four keys a character</string>
     <string name="guide_desc_cangjie">Typed by roots such as 日月金木水火土; single characters only</string>
     <string name="guide_desc_erbi">Codes from strokes and components, at most four keys a character</string>
     <string name="guide_desc_wubi_pinyin">Wubi and pinyin mixed, no switching</string>

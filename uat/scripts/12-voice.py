@@ -277,6 +277,24 @@ def mask_gone(d, timeout=15):
     return d.field_text() or ""
 
 
+def shown_in_field(d, want=None, timeout=20, quiet=3.0):
+    """the field (what composes too) once it shows [want], marks aside, or else once it has text unchanged for [quiet] s:
+    a tap ends the talk with what shows, nothing recognized after it. Never so is blocked: a slow host"""
+    end = time.time() + timeout
+    last, since = None, time.time()
+    while time.time() < end:
+        text = d.field_text() or ""
+        flat = re.sub(r"[，,。.！!？? ]", "", text)
+        if want is not None and want in flat:
+            return text
+        if text != last:
+            last, since = text, time.time()
+        elif want is None and text and time.time() - since >= quiet:
+            return text
+        time.sleep(0.2)
+    raise Blocked(f"说完 {timeout} s 框里还没显示出{f'「{want}」' if want else '定下来的字'}（「{last}」）")
+
+
 def settled_text(d, timeout=20, quiet=1.0):
     """the field once nothing more comes to it: the same for [quiet] s with nothing composing (fields.html's
     组字中, as a WebView's span is not read) and the input method idle. On a loaded host the mask goes before the
@@ -304,7 +322,7 @@ def vo04(d):
     s = d.screen()
     check(not anywhere(s, "松开"), "点麦克风后出现了长按的语音卡片")
     d.say("zouba")
-    time.sleep(1.0)
+    shown_in_field(d, "我们走吧")
     voice = d.screen().find(desc="语音输入", where="ime")
     check(voice, "说着时工具栏上没有麦克风（盖层盖住了工具栏？）")
     d.tap(voice.c, 0.1)
@@ -312,7 +330,7 @@ def vo04(d):
     check(plain(t1) == "我们走吧", f"点麦克风说「我们走吧」再点麦克风，框里「{t1}」")
     hint = tap_mic(d)
     d.say("nihao")
-    time.sleep(1.0)
+    shown_in_field(d, "我们走吧你好")
     d.tap(hint.c, 0.1)
     t2 = mask_gone(d)
     check(t2.startswith(t1) and plain(t2[len(t1):]).lstrip("，,。. ") == "你好", f"再点麦克风说「你好」点盖层，框里「{t2}」")
@@ -881,8 +899,8 @@ def vo28(d):
     check(len(enters) == 1, f"点麦克风后有 {len(enters)} 个回车（盖层上不该有）")
     enter = enters[0]
     d.say("zouba")
-    time.sleep(0.3)
-    # stopped on the mask (its hint), then the tail and the rest recognized, the mask gone
+    shown_in_field(d, "我们走吧")
+    # stopped on the mask (its hint): what shows typed at once, the mask gone
     d.tap(hint.c, 0.1)
     mask_gone(d)   # Enter tapped while the mask is up lands on the mask
     settled_text(d)
@@ -962,7 +980,8 @@ def vo61(d):
     clips = ["jintian", 1500, "zouba", 1500, "shifen", 1500, "xujing", 1500, "nihao"]
     tap_mic(d)
     d.say(clips)
-    time.sleep(1.5)
+    # a tap types what shows: the last part's text first
+    shown_in_field(d, "你好", timeout=30)
     voice = d.screen().find(desc="语音输入", where="ime")
     check(voice, "说完时工具栏上没有麦克风")
     d.tap(voice.c, 0.1)
@@ -1029,8 +1048,8 @@ def tapped(d, clips):
             time.sleep(0.2)
     finally:
         p.kill()
-    # the last part's text, as VO-61 waits for it
-    time.sleep(1.5)
+    # the last part's text, as VO-61 waits for it: a tap types what shows
+    shown_in_field(d)
     shown += [n.text for n in d.screen().nodes if n.text and n.text not in shown]
     d.tap(hint.c, 0.1)
     return shown, mask_gone(d, timeout=20)
@@ -1103,10 +1122,10 @@ def vo73(d):
     t = mask_gone(d, timeout=20)
     vad_ran(capture_log(d))
     check(plain(t) == "", f"点麦克风后播清嗓子的声音（-30 dBFS），框里「{t}」")
-    line = fun_timing(d)
-    check(line, "logcat 里没有 voice timing: engine=fun（不是增强包在识别？）")
-    blocks = re.search(r"blocks=(\d+) wholes=(\d+)", line)
-    return f"清嗓子：不上屏；{blocks.group(0) if blocks else line[:80]}"
+    # a tap ends it with no last recognition, so no timing line: the talk's own line says which pack and its blocks
+    talk = fun_talk(d)
+    check(talk and talk.get("engine") == "fun", f"logcat 里没有 engine=fun 的 voice talk: 一行（不是增强包在识别？）：{talk}")
+    return f"清嗓子：不上屏；blocks={talk.get('blocks')}"
 
 
 def fun_talk(d):

@@ -131,6 +131,7 @@ class HostReplay(
             punctuationProfile = PunctuationProfile.parse(PUNCTUATION),
             punctuationConfig = PunctuationConfig(halfWidthAfterLatinOrNumber = false),
             converter = { CONVERTER },
+            withheld = engines::withheld,
             quickPhraseTable = QUICK_PHRASES,
             charSelectData = { CHAR_SELECT },
         ),

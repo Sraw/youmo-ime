@@ -71,7 +71,7 @@ class CustomLayoutChoicesTest {
                 Row("letters without q", "qwerty", own("qwerty").replace(Regex("<key id=\"q\"[^>]*>[\\s\\S]*?</key>"), "")),
                 Row("nine without 0", "nine", own("nine").replace(Regex("<key id=\"0\"[^>]*/>"), "<gap width=\"18\"/>")),
                 Row("grouped without w and e", "k18", own("k18").replace(Regex("<key id=\"r1c2\"[^>]*/>"), "<gap/>")),
-                Row("the phone pad without 5", "number", own("number").replaceFirst("based-on=\"number\"", "based-on=\"number\" pads=\"phone\"").replace("send=\"sym:KP_5\"", "send=\"commit:x\"")),
+                Row("the number pad without 5", "number", own("number").replace("send=\"sym:KP_5\"", "send=\"commit:x\"")),
                 Row("symbols without the grid", "symbols", own("symbols").replace(Regex("<slot id=\"grid\"[^>]*/>"), "<gap width=\"82\"/>")),
             ),
             { it.why },
@@ -96,8 +96,9 @@ class CustomLayoutChoicesTest {
         assertTrue(full.drawn)
         assertEquals("number", full.family)
         assertEquals(listOf("full"), full.pads)
+        // 0.7.0's phone pad named: the full one, whose fields it had
         val two = read(own("number").replaceFirst("based-on=\"number\"", "based-on=\"number\" pads=\"full phone\"")).choice
-        assertEquals(listOf("full", "phone"), two.pads)
+        assertEquals(listOf("full"), two.pads)
         assertTrue(two.drawn)
         // the symbols' none
         val symbols = read(own("symbols")).choice

@@ -51,23 +51,27 @@ class AbbreviationsUatTest {
     @Test
     @Uat("PY-179")
     fun offNoKeyboardOffersAWordByItsInitials() {
-        val wrong = ArrayList<String>()
-        for (b in boards) for (on in listOf(true, false)) {
-            with(HostReplay(engines = settings(EngineSettings(shuangpin = b.shuangpin, abbreviations = on)), im = b.im)) {
-                send(b.typed("xiang fan"))
-                pick("相反")
-                space()
-                backspace(text.length)
-                send(b.initials("xiang fan"))
-                val shown = texts(30)
-                if (on && b.readsInitials && "相反" !in shown) wrong += "${b.name} on: no 相反 in $shown"
-                if (!on && "相反" in shown) wrong += "${b.name} off: 相反 in $shown"
-                backspace(10)
-                send(b.typed("zhong") + b.initials("guo"))
-                texts(7).let { if ("中国" !in it) wrong += "${b.name} ${if (on) "on" else "off"}: zhong g gave $it" }
-                backspace(10)
-            }
-        }
+        val wrong = boards.flatMap { b -> listOf(true, false).flatMap { on -> b.wrongWith(on) } }
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    // what 简拼 [on] got wrong on this keyboard
+    private fun Board.wrongWith(on: Boolean): List<String> {
+        val wrong = ArrayList<String>()
+        with(HostReplay(engines = settings(EngineSettings(shuangpin = shuangpin, abbreviations = on)), im = im)) {
+            send(typed("xiang fan"))
+            pick("相反")
+            space()
+            backspace(text.length)
+            send(initials("xiang fan"))
+            val shown = texts(30)
+            if (on && readsInitials && "相反" !in shown) wrong += "$name on: no 相反 in $shown"
+            if (!on && "相反" in shown) wrong += "$name off: 相反 in $shown"
+            backspace(10)
+            send(typed("zhong") + initials("guo"))
+            texts(7).let { if ("中国" !in it) wrong += "$name ${if (on) "on" else "off"}: zhong g gave $it" }
+            backspace(10)
+        }
+        return wrong
     }
 }

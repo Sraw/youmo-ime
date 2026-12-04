@@ -163,39 +163,23 @@ int32_t run(fa_ctx *c, const float *pcm, int32_t n, std::vector<llama_token> &pr
     return r == 0 ? 0 : FA_ERROR;
 }
 
-bool cut_loop(fa_ctx *c, const std::string &pfx, fa::Gen &gen) {
-    std::vector<std::string> pieces;
-    for (auto t : gen.tokens) pieces.push_back(c->llm.piece(t));
-    size_t keep = fa::loop_keep(pfx, pieces, gen.hit_cap);
-    if (keep == gen.tokens.size()) return false;
-    gen.tokens.resize(keep);
-    return true;
-}
-
 // fa_decode_whole's and fa_decode_seam's: the part's prefix and draft (c->shown) never read nor written
 int32_t block(fa_ctx *c, const float *pcm, int32_t n, const std::string &prefix, const char *draft,
               const char *const *banned, int32_t n_banned, const char *const *hotwords, int32_t n_hotwords,
               int32_t max_tokens, char *out, int32_t out_cap, fa_stats *st) {
     fa_stats s{};
-    std::vector<llama_token> dr;
     std::vector<std::string> phrases, words;
     for (int i = 0; banned && i < n_banned; i++) phrases.emplace_back(banned[i] ? banned[i] : "");
     for (int i = 0; hotwords && i < n_hotwords; i++) words.emplace_back(hotwords[i] ? hotwords[i] : "");
     c->llm.banned = fa::banned_starts(phrases, [c](const std::string &s) { return c->llm.tokenize(s, false); });
-    if (draft && c->llm.banned.empty()) dr = c->llm.tokenize(draft, false);
-    std::vector<llama_token> forced = prefix.empty() ? std::vector<llama_token>() : c->llm.tokenize(prefix, false);
-    fa::Gen gen;
-    int32_t r = 0;
-    if (n >= fa::kWinLen) {
-        // counted from the audio's start as a tick's: a seam from far back writes only the end after its prefix
-        r = run(c, pcm, n, forced, true, dr, c->whole_k, fa::tick_cap(max_tokens, (int)forced.size()), gen, s, words);
-        // the prefix's text as the tokens spell it, so the cut is measured where they end
-        if (r == 0) s.loop_cut = cut_loop(c, c->llm.text(forced), gen);
-    }
+    fa::Out o = fa::block(c->llm, n >= fa::kWinLen, prefix, draft, !c->llm.banned.empty(), max_tokens, c->whole_k,
+                          [&](std::vector<llama_token> &forced, bool trim, const std::vector<llama_token> &dr, int k, int lim,
+                              fa::Gen &gen) { return run(c, pcm, n, forced, trim, dr, k, lim, gen, s, words); });
+    s.loop_cut = o.loop_cut;
     c->llm.banned.clear();
     c->llm.hot.clear();
     fill(st, s);
-    return r < 0 ? r : put(c->llm.text(gen.tokens), out, out_cap);
+    return o.code < 0 ? o.code : put(o.text, out, out_cap);
 }
 
 }  // namespace
@@ -312,31 +296,12 @@ void fa_close(fa_ctx *ctx) {
 int32_t fa_tick(fa_ctx *c, const float *pcm, int32_t n, int32_t keep, int32_t max_tokens, int32_t final_, char *out,
                 int32_t out_cap, fa_stats *st) {
     fa_stats s{};
-    keep = std::max(0, keep);
-    std::vector<llama_token> prefix, draft;
-    if ((int)c->shown.size() > keep) prefix.assign(c->shown.begin(), c->shown.end() - keep);
-    draft.assign(c->shown.begin() + prefix.size(), c->shown.end());
-    const std::string pfx = c->llm.text(prefix);
-    fa::Gen gen;
-    // too short to hear anything new: what showed stands, its last keep tokens too
-    if (n < fa::kWinLen) {
-        std::string text = c->llm.text(c->shown);
-        if (final_) c->shown.clear();
-        fill(st, s);
-        return put(text, out, out_cap);
-    }
-    int32_t r = run(c, pcm, n, prefix, false, draft, c->tick_k, fa::tick_cap(max_tokens, (int)prefix.size()), gen, s);
-    if (r < 0) {
-        fill(st, s);
-        return r;
-    }
-    s.loop_cut = cut_loop(c, pfx, gen);
-    c->shown = prefix;
-    c->shown.insert(c->shown.end(), gen.tokens.begin(), gen.tokens.end());
-    std::string text = pfx + c->llm.text(gen.tokens);
-    if (final_) c->shown.clear();
+    fa::Out o = fa::tick(c->llm, c->shown, n >= fa::kWinLen, keep, max_tokens, final_ != 0, c->tick_k,
+                         [&](std::vector<llama_token> &prefix, bool trim, const std::vector<llama_token> &draft, int k, int lim,
+                             fa::Gen &gen) { return run(c, pcm, n, prefix, trim, draft, k, lim, gen, s); });
+    s.loop_cut = o.loop_cut;
     fill(st, s);
-    return put(text, out, out_cap);
+    return o.code < 0 ? o.code : put(o.text, out, out_cap);
 }
 
 void fa_part_end(fa_ctx *c) { c->shown.clear(); }

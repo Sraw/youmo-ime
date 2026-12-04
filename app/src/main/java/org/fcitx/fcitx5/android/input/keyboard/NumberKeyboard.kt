@@ -21,7 +21,6 @@ import org.fcitx.fcitx5.android.scene.look.ThemeLook
 class NumberKeyboard(
     context: Context,
     theme: Theme,
-    private val pad: NumberPad = NumberPad.FULL,
     /** `id@stamp`; null for the app's pad. */
     private val custom: String? = null,
 ) : BaseKeyboard(context, theme, themeBoard = KeyNames.NUMBER) {
@@ -37,7 +36,7 @@ class NumberKeyboard(
             alts = keyReadings(layout),
             back = context.getString(R.string.picker_back),
         ).withReturn()
-        return SceneEnvs.of(this, look, theme.isDark, width, height, Input(pad = pad.id), texts = texts, marks = keyMarks(layout))
+        return SceneEnvs.of(this, look, theme.isDark, width, height, Input(pad = NumberPad.FULL.id), texts = texts, marks = keyMarks(layout))
     }
 
     // the panel's words (选完符号后停留) say nothing of a pad kept across fields
@@ -47,7 +46,7 @@ class NumberKeyboard(
         else -> super.sceneString(name)
     }
 
-    // last: the scene reads the pad. The user's board where it reads and is taken, the app's where it is not
+    // last: the user's board where it reads and is taken, the app's where it is not
     init {
         drawKeysWithScene(custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, LAYOUT))
     }
