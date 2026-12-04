@@ -40,6 +40,7 @@ add_library(funasr-core STATIC
   ${FA_DIR}/fa-fbank.cpp
   ${FA_DIR}/fa-load.cpp
   ${FA_DIR}/fa-loop.cpp
+  ${FA_DIR}/fa-part.cpp
   ${FA_DIR}/fa-text.cpp
 )
 target_include_directories(funasr-core PUBLIC ${FA_DIR})

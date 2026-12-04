@@ -344,13 +344,13 @@ class KeyDataTest {
     fun aLayoutOfItsOwnKeepsWhatItIsBasedOnItsMetaAndPadsThroughKeyData() {
         val text = testData("number.xml").replaceFirst(
             "<keyboard ",
-            "<keyboard based-on=\"number\" pads=\"full phone\" ",
+            "<keyboard based-on=\"number\" pads=\"full\" ",
         ).replaceFirst(Regex("(<keyboard [^>]*>)"), "$1<meta author=\"me\" version=\"2\" min-app=\"0.6.1\"/>")
         val l = read(text)
         assertEquals(listOf("number", "me", "0.6.1"), listOf(l.basedOn, l.meta?.author, l.meta?.minApp))
         val r = KeyData.of("t1-number", l, emptyMap(), KeyData.Mode.Own)
         assertEquals(listOf(l.basedOn, l.meta, l.pads), listOf(r.layout.basedOn, r.layout.meta, r.layout.pads))
-        assertEquals(listOf("full", "phone"), r.layout.pads)
+        assertEquals(listOf("full"), r.layout.pads)
     }
 
     @Test

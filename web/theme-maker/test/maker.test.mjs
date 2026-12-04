@@ -39,6 +39,9 @@ test('a built-in theme starts a document named apart from it, which the engine r
     const d = M.fromBuiltin(E, id);
     assert.equal(M.themeName(d.xml), id + '-mine');
     assert.ok(E.readTheme(d.xml, null, null).ok, id);
+    // the built-in writes picker categories:selected, which 0.7.0 refuses; the document the old form, read the same
+    assert.ok(!d.xml.includes('categories:selected'), id);
+    if (E.themeSource(id).includes('picker categories:selected')) assert.ok(d.xml.includes('select="picker:selected categories"'), id);
   }
   assert.throws(() => M.fromBuiltin(E, 'none'), /no built-in theme/);
 });
@@ -478,7 +481,11 @@ test('a board\'s keys by class are its drawn layout\'s, and <board>/*.<class> st
   const env = M.envJson(E, M.ENV);
   const theme = M.check(E, d, 'qwerty', env, null).theme;
   assert.ok((M.groups(E, d, 'qwerty', theme, env)['alt-text'] || []).includes('lang'));
-  const classed = E.layoutSource('zhuyin').replace(/<key id="q"/, '<key id="q" class="initial"').replace(/<key id="w"/, '<key id="w" class="initial"')
+  // the app's 注音 comes grouped: 21 initials, 3 medials, 13 finals, 4 tones
+  const builtin = M.groups(E, d, 'zhuyin', theme, env);
+  assert.deepEqual(['initial', 'medial', 'final', 'tone'].map((c) => (builtin[c] || []).length), [21, 3, 13, 4]);
+  // a pack's own zhuyin.xml: its classes, not the app's
+  const classed = E.layoutSource('zhuyin').replace(/ class="[^"]*"/g, '').replace(/<key id="q"/, '<key id="q" class="initial"').replace(/<key id="w"/, '<key id="w" class="initial"')
     .replace(/<key id="3"/, '<key id="3" class="tone"');
   const xml = F.setProp(d.xml, F.selector({ range: 'class', board: 'zhuyin', group: 'initial' }), 'fill', '#ff0000');
   const doc = M.doc(xml, d.files, { 'zhuyin.xml': classed });

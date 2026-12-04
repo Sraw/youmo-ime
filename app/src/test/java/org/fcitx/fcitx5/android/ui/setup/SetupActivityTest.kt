@@ -416,8 +416,16 @@ class SetupActivityTest : SetupActivityFixture() {
         a.box(InputMethodCatalog.WUBI).performClick()
         settle(a)
         val next = a.findViewById<Button>(R.id.next_button)
+        // held: the storage check off the main thread can end before the click returns, and the write with it
+        val gate = CompletableDeferred<Unit>()
+        held = gate
         next.performClick()
         assertFalse(next.isEnabled)
+        settle(a)
+        assertFalse(next.isEnabled)
+        assertEquals(GuidePolicy.IMS, a.at())
+        gate.complete(Unit)
+        held = null
         until(a, "written") { a.at() != GuidePolicy.IMS }
         assertTrue(writes().isNotEmpty())
     }

@@ -132,8 +132,7 @@ internal class FunListening(
         /** The talk line's enhanced part; [of] null: the talk failed before its recognizing was made. */
         fun line(of: FunListening?, oddsSpeech: Int): String {
             val t = of?.timing
-            return "fun oddsSpeech=$oddsSpeech blocks=${t?.blocks ?: of?.talk?.blocksSoFar ?: -1} wholes=${t?.wholes ?: -1} " +
-                "partEnds=${t?.partEnds ?: -1} cpu=[${FunEngine.cpu}]"
+            return VoiceTalkLine.enhanced(oddsSpeech, t?.blocks ?: of?.talk?.blocksSoFar ?: -1, t?.wholes ?: -1, t?.partEnds ?: -1, FunEngine.cpu)
         }
     }
 }

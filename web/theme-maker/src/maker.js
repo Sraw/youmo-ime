@@ -44,7 +44,8 @@
   function fromBuiltin(E, id) {
     const xml = E.themeSource(id);
     if (xml == null) throw new Error('no built-in theme ' + id);
-    return doc(withName(xml, id + '-mine'));
+    // the state after the part (0.7.1) is refused by 0.7.0's reader, the whole theme with it: written before it
+    return doc(withName(xml.replace(/select="picker categories:selected"/g, 'select="picker:selected categories"'), id + '-mine'));
   }
 
 
@@ -512,8 +513,8 @@
     }
     return e;
   }
-  const FIELDS = ['text', 'password', 'url', 'number', 'email', 'phone', 'datetime'];
-  const FIELD_PADS = ['phone', 'datetime'];
+  // a phone's and a date's field are number fields, as the app reads them
+  const FIELDS = ['text', 'password', 'url', 'number', 'email'];
   const IMES = ['pinyin', 'shuangpin', 'english', 'wubi', 'cangjie', 'stroke'];
 
   /** As the app ships it (`punc.mb.zh_CN`): the test holds it to the app's file. */
@@ -530,8 +531,6 @@
     if (e.dark) out.dark = true;
     if (e.shift && e.shift !== 'none') out.shift = e.shift;
     if ((e.field && e.field !== 'text') || (e.ime && e.ime !== 'pinyin')) out.input = { field: e.field || 'text', ime: e.ime || 'pinyin' };
-    // a phone's or a date's field is a number field the app names its pad of, as it does
-    if (FIELD_PADS.includes(e.field)) Object.assign(out.input, { field: 'number', fieldPad: e.field });
     if (e.form === 'compact') out.compact = true;
     else if (e.form === 'floating') out.floating = 1;
     else if (e.form === 'left' || e.form === 'right') out.oneHanded = e.form;
@@ -897,7 +896,7 @@
   const SKIN_NOTES_HEAD = '从别的输入法的皮肤转换而来。以下没有转过来：';
 
   // LayoutTexts.lacks, as the layout page's (a test holds the two alike): [what, items, pads]
-  const PAD_LABEL = { full: '完整', phone: '电话', datetime: '日期时间' };
+  const PAD_LABEL = { full: '123' };
   const LACKS = {
     backspace: '没有 ⌫：删不了字，打拼音时打错的字母去不掉（不在打字时可以用工具栏的文本编辑面板删）',
     enter: '没有回车：换不了行，也按不了发送、搜索',

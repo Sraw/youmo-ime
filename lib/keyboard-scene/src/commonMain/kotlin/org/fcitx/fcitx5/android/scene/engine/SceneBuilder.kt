@@ -603,7 +603,7 @@ class SceneBuilder(
 internal fun Env.scrollCategory(kind: String, list: String?): String? {
     if (kind != LayoutReader.SCROLL && kind != ScrollLists.NINE_SIDE) return null
     val i = input
-    return (ScrollLists.shown(kind, list, i.field, i.fieldPad, i.pad, i.ime, i.composing) as? ScrollLists.Shown.Category)?.id
+    return (ScrollLists.shown(kind, list, i.field, i.ime, i.composing) as? ScrollLists.Shown.Category)?.id
 }
 
 /** [id]'s items as the app passed them, else its defaults. */

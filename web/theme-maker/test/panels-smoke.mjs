@@ -352,13 +352,13 @@ async function main() {
     await js(`document.getElementById('add-pick').click()`);
     const chips = await js(`[...document.querySelectorAll('#boards button')].map((b) => b.textContent).join(' ')`);
     check(/注音 /.test(chips) && /乱序17/.test(chips), 'the keyboards over the preview, 注音 and 乱序17 among them: ' + chips);
-    // the number board in a phone's field: the phone pad, as the app shows it there, not the full one by default
+    // the number board in a number field: its pad given, as the app gives it
     const setEnv = (id, v) => js(`(() => { const s = document.getElementById('${id}'); s.value = '${v}'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await js(`document.querySelector('#boards [data-board="number"]').click()`);
-    await setEnv('env-field', 'phone');
+    await setEnv('env-field', 'number');
     await wait(500);
     const padSaid = await js(`document.getElementById('problems').textContent`);
-    check(!/pad/.test(padSaid), '数字键盘 in a phone field: its pad given: ' + padSaid);
+    check(!/pad/.test(padSaid), '数字键盘 in a number field: its pad given: ' + padSaid);
     await setEnv('env-field', 'text');
     await js(`document.querySelector('#boards [data-board="qwerty"]').click()`);
     await wait(500);

@@ -32,8 +32,7 @@ class NumberKeyboardTest {
     @get:Rule
     val prefs = PrefsRule()
 
-    private fun keyboard(pad: NumberPad = NumberPad.FULL) =
-        NumberKeyboard(PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark, pad).laidOut()
+    private fun keyboard() = NumberKeyboard(PlaceholderStrings(RuntimeEnvironment.getApplication()), TestThemes.PixelDark).laidOut()
 
     // found by its view's name (uat.py, TalkBack's node: KeyNames.BOARD_RESOURCES)
     @Test
@@ -43,29 +42,25 @@ class NumberKeyboardTest {
         assertEquals("space", k.shownKeyWithId(R.id.button_mini_space)?.id)
     }
 
-    // a blank takes no press
+    // no blank place: a phone's and a date's field have this pad too
     @Test
-    fun eachPadShowsItsKeysNamedReadAndSized() {
-        for (pad in NumberPad.entries) {
-            val keys = keyboard(pad).shownKeys().filter { it.enabled }
-            assertTrue("$pad", keys.isNotEmpty())
-            keys.forEach { assertTrue("$pad ${it.id}", it.id != null && (it.description ?: it.label).isNotEmpty() && !it.bounds.isEmpty) }
-        }
+    fun thePadShowsItsKeysNamedReadAndSized() {
+        val keys = keyboard().shownKeys().filter { it.enabled }
+        assertTrue(keys.isNotEmpty())
+        keys.forEach { assertTrue("${it.id}", it.id != null && (it.description ?: it.label).isNotEmpty() && !it.bounds.isEmpty) }
     }
 
     // no bubble nor long press keys (preview="off" popups="off"), Return's Emoji menu alone
     @Test
     fun eachKeyIsWiredAsCommitted() {
-        for (pad in NumberPad.entries) {
-            val k = keyboard(pad)
-            val scene = KeyboardHarness.all(k).filterIsInstance<KeyboardCanvasView>().single().scene!!
-            val lines = scene.keys.map { node ->
-                val now = SceneKeyDef.of(SceneKeyDef.onBoard(SceneBehavior.of(node), scene), node, object : SceneKeyDef.Table {})
-                val popups = now.popup.orEmpty().map { p -> (p as? KeyDef.Popup.Menu)?.items?.map { it.action }?.let { "menu $it" } ?: "$p" }.toSet()
-                WiringSnapshot.line(node.id, now.shortcut, now.swipesBothWays, actions(now), popups, WiringSnapshot.layoutSound(now.systemSound), now.isSpace, now.isBackspace, k.sceneKey(node)!!.keyEnabled)
-            }
-            WiringSnapshot.check("number-${pad.name.lowercase()}", lines)
+        val k = keyboard()
+        val scene = KeyboardHarness.all(k).filterIsInstance<KeyboardCanvasView>().single().scene!!
+        val lines = scene.keys.map { node ->
+            val now = SceneKeyDef.of(SceneKeyDef.onBoard(SceneBehavior.of(node), scene), node, object : SceneKeyDef.Table {})
+            val popups = now.popup.orEmpty().map { p -> (p as? KeyDef.Popup.Menu)?.items?.map { it.action }?.let { "menu $it" } ?: "$p" }.toSet()
+            WiringSnapshot.line(node.id, now.shortcut, now.swipesBothWays, actions(now), popups, WiringSnapshot.layoutSound(now.systemSound), now.isSpace, now.isBackspace, k.sceneKey(node)!!.keyEnabled)
         }
+        WiringSnapshot.check("number-full", lines)
     }
 
     private fun actions(def: KeyDef) = def.behaviors.map {

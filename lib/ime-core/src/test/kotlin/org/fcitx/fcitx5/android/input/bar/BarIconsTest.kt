@@ -23,13 +23,27 @@ class BarIconsTest {
         for (b in ToolbarButton.entries) assertTrue("$b: ${BarIcons.of(b).name}", BarIcons.of(b).name in Icons.ALL)
         for (open in listOf(true, false)) assertTrue(BarIcons.menu(open).name in Icons.ALL)
         assertEquals(listOf("toolbar-collapse", "toolbar-expand"), listOf(BarIcons.menu(true).name, BarIcons.menu(false).name))
-        assertEquals(listOf("trad-simp", "trad-simp-off"), listOf(BarIcons.tradSimp(true).name, BarIcons.tradSimp(false).name))
+        assertEquals(listOf("trad-simp", "trad-simp-off"), listOf(BarIcons.of(ToolbarButton.TradSimp, true).name, BarIcons.of(ToolbarButton.TradSimp, false).name))
         for (i in all) assertTrue(i.name, i.name in Icons.ALL)
         assertTrue(BarIcons.BAR.containsAll(ToolbarButton.entries.map(BarIcons::of)))
+        // both states read ahead, the bar's button and its cell in ⋯'s panel drawing the same
+        assertTrue(BarIcons.BAR.containsAll(ToolbarButton.entries.flatMap { listOf(BarIcons.of(it, true), BarIcons.of(it, false)) }))
         // the buttons beside the keys too: read ahead with the bar
         assertTrue(BarIcons.BAR.containsAll(listOf(BarIcons.ONE_HANDED_EXIT, BarIcons.TOUCH_KEYBOARD, BarIcons.CANDIDATES_PREV, BarIcons.CANDIDATES_NEXT)))
         assertEquals(listOf("one-handed-exit", "touch-keyboard", "candidates-prev", "candidates-next"),
             listOf(BarIcons.ONE_HANDED_EXIT, BarIcons.TOUCH_KEYBOARD, BarIcons.CANDIDATES_PREV, BarIcons.CANDIDATES_NEXT).map { it.name })
+    }
+
+    // the engine's toggle on the bar and in the panel is one picture a state
+    @Test
+    fun aButtonsStatesAreTheEnginesIconsOfThem() {
+        assertEquals(BarIcons.engine("fcitx-chttrans-active"), BarIcons.of(ToolbarButton.TradSimp, true))
+        assertEquals(BarIcons.engine("fcitx-chttrans-inactive"), BarIcons.of(ToolbarButton.TradSimp, false))
+        assertEquals(BarIcons.engine("fcitx-fullwidth-active"), BarIcons.of(ToolbarButton.FullWidth, true))
+        assertEquals(BarIcons.engine("fcitx-fullwidth-inactive"), BarIcons.of(ToolbarButton.FullWidth, false))
+        assertEquals(BarIcons.engine("fcitx-punc-active"), BarIcons.of(ToolbarButton.Punctuation, true))
+        assertEquals(BarIcons.engine("fcitx-punc-inactive"), BarIcons.of(ToolbarButton.Punctuation, false))
+        assertEquals(BarIcons.of(ToolbarButton.Undo), BarIcons.of(ToolbarButton.Undo, true))
     }
 
     // not the preference's key made into a name: the stored values are never renamed, the names are a theme's

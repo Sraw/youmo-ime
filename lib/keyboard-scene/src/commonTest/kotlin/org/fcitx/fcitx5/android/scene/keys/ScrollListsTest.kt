@@ -18,19 +18,21 @@ class ScrollListsTest {
     // (T9Keyboard, AddressKeys, NumberPad, which this module cannot see), the number pad's with % : ( ) # added
     @Test
     fun eachCategorysDefaultIs062sOrAsChosen() {
-        assertEquals(listOf("nine", "nine-english", "number", "phone", "datetime", "url", "email"), ScrollDefaults.IDS)
+        assertEquals(listOf("nine", "nine-english", "number", "url", "email"), ScrollDefaults.IDS)
         assertEquals(listOf(",", ".", "?", "!", "…", "、", ":", "~", "@"), texts(ScrollDefaults.of("nine")))
         assertEquals(listOf(",", ".", "?", "!", "'", "-", ":", ";", "@"), texts(ScrollDefaults.of("nine-english")))
         assertEquals(listOf("+", "-", "*", "/", "%", ",", ":", "(", ")", "#"), texts(ScrollDefaults.of("number")))
-        assertEquals(listOf("+", "*", "#", "-", "(", ")", ","), texts(ScrollDefaults.of("phone")))
-        assertEquals(listOf("-", "/", ":"), texts(ScrollDefaults.of("datetime")))
         assertEquals(listOf("/", ".", ".com", ":", "-", "_", "?", "=", "&", "#", ".cn", ".net", ".org"), texts(ScrollDefaults.of("url")))
         assertEquals(listOf("@", ".", ".com", "-", "_", "+", ".cn", ".net", ".org"), texts(ScrollDefaults.of("email")))
         assertNull(ScrollDefaults.of("symbols"))
+        // 0.7.0's phone and date lists: their fields have the number pad and its list now
+        assertNull(ScrollDefaults.of("phone"))
+        assertNull(ScrollDefaults.of("datetime"))
+        assertEquals(setOf("phone", "datetime"), ScrollDefaults.MERGED)
     }
 
-    private fun shown(kind: String = "scroll", list: String? = "number", field: String? = "text", fieldPad: String? = null, pad: String? = null, ime: String? = "pinyin", composing: Boolean = false) =
-        ScrollLists.shown(kind, list, field, fieldPad, pad, ime, composing)
+    private fun shown(kind: String = "scroll", list: String? = "number", field: String? = "text", ime: String? = "pinyin", composing: Boolean = false) =
+        ScrollLists.shown(kind, list, field, ime, composing)
 
     @Test
     fun theFieldDecidesOverTheLayoutThenTheLayoutsList() {
@@ -42,12 +44,10 @@ class ScrollListsTest {
         assertEquals(Shown.Category("nine"), shown(list = "nine", composing = true))
         assertEquals(Shown.Category("url"), shown(field = "url"))
         assertEquals(Shown.Category("email"), shown(kind = "nine-side", list = null, field = "email", composing = false))
-        // a phone field's field is `number`; a 26-key board's list there too
-        assertEquals(Shown.Category("phone"), shown(list = "nine", field = "number", fieldPad = "phone"))
-        assertEquals(Shown.Category("datetime"), shown(field = "number", fieldPad = "datetime"))
-        // the cards know the pad alone
-        assertEquals(Shown.Category("phone"), shown(field = null, pad = "phone"))
-        assertEquals(Shown.Category("number"), shown(pad = "full"))
+        // a number field (a phone's, a date's) changes no list: the layout's, the nine keys' own
+        assertEquals(Shown.Category("nine"), shown(list = "nine", field = "number"))
+        assertEquals(Shown.Category("number"), shown(field = "number"))
+        assertEquals(Shown.Category("nine"), shown(kind = "nine-side", list = null, field = "number"))
         assertEquals(Shown.Category("nine"), shown(kind = "nine-side", list = null))
         assertEquals(Shown.Category("nine-english"), shown(list = "nine-english"))
     }
@@ -58,7 +58,7 @@ class ScrollListsTest {
     private class Tap(val why: String, val category: String, val item: ScrollItem, val ime: String, val typed: Typed)
 
     private val nines = listOf("nine", "nine-english")
-    private val pads = listOf("number", "phone", "datetime")
+    private val pads = listOf("number")
     private val imes = listOf("english", "pinyin")
 
     // a category × the input method, each cell; 0.6.2's own pairs typed as there (T9Keyboard.pick, the number pad's keys)

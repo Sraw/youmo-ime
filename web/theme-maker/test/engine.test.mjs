@@ -88,7 +88,7 @@ test("a scroll column's category, direction and show, and the app's lists a page
   const side = s.json().slots.find((x) => x.kind === 'scroll');
   assert.deepEqual([side.id, side.list, side.direction, side.show], ['side', 'number', 'vertical', 4]);
   const d = E.scrollDefaults();
-  assert.deepEqual(Object.keys(d), ['nine', 'nine-english', 'number', 'phone', 'datetime', 'url', 'email']);
+  assert.deepEqual(Object.keys(d), ['nine', 'nine-english', 'number', 'url', 'email']);
   assert.deepEqual(d.number.slice(0, 2), [{ text: '+', asIs: false }, { text: '-', asIs: false }]);
   assert.ok(Object.values(d).every((items) => items.length > 0 && items.every((i) => typeof i.text === 'string' || typeof i.command === 'string')));
   // the lists passed back in: drawn in the column, none passed: nothing there
@@ -106,9 +106,9 @@ test("a column's category and items as the app shows them in the env's field and
   const full = column('number', { pad: 'full' });
   assert.equal(full.shown, 'number');
   assert.deepEqual(full.items.slice(0, 3).map((i) => i.label), ['+', '-', '*']);
-  const phone = column('number', { field: 'number', pad: 'phone' });
-  assert.equal(phone.shown, 'phone');
-  assert.deepEqual(phone.items.slice(0, 3).map((i) => i.label), ['+', '*', '#']);
+  // a phone's or a date's field is a number field: its column the number pad's, the nine keys' their own
+  assert.equal(column('number', { field: 'number', pad: 'full' }).shown, 'number');
+  assert.equal(column('nine', { ime: 'pinyin', field: 'number' }).shown, 'nine');
   // the nine keys' marks to the env's Chinese punctuation, a url field's own list; syllables while typing: none here
   assert.deepEqual(column('nine', { ime: 'pinyin' }).items.slice(0, 2).map((i) => i.label), ['，', '。']);
   assert.equal(column('nine', { ime: 'pinyin', field: 'url' }).shown, 'url');

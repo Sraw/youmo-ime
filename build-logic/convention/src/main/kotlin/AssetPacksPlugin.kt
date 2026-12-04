@@ -77,10 +77,20 @@ class AssetPacksPlugin : Plugin<Project> {
         /** `PACK_VOICE_FUN_…`: a Java identifier. */
         fun fieldPrefix(id: String) = "PACK_" + id.uppercase().replace('-', '_')
 
-        /** [id]'s listing in [dir]: `youmo-voice-v` is not a prefix of `youmo-voice-fun-v`, `youmo-voice-` is. */
+        /** The name a listing id's files carry, where it is not the id: what a user downloads says which voice pack it is. */
+        private val FILE_NAMES = mapOf("voice" to "voice-basic", "voice-fun" to "voice-enhanced")
+
+        /** `youmo-voice-basic-v`: [id]'s files start so, then the version; not a prefix of another id's. */
+        fun filePrefix(id: String) = "youmo-${FILE_NAMES[id] ?: id}-v"
+
+        /** The prefix [id]'s files had before [FILE_NAMES] (0.7.0's build): `youmo-voice-v` is not a prefix of `youmo-voice-fun-v`. */
+        fun oldFilePrefix(id: String) = "youmo-$id-v"
+
+        /** [id]'s listing in [dir], under its name or its old one. */
         fun listingIn(dir: File, id: String): File =
-            dir.listFiles().orEmpty().singleOrNull { it.name.startsWith("youmo-$id-v") && it.name.endsWith(".json") }
-                ?: throw GradleException("no single listing of the $id pack in $dir")
+            dir.listFiles().orEmpty().singleOrNull {
+                (it.name.startsWith(filePrefix(id)) || it.name.startsWith(oldFilePrefix(id))) && it.name.endsWith(".json")
+            } ?: throw GradleException("no single listing of the $id pack in $dir")
 
         /** The tasks whose outputs make each pack. A data task added to the text pack goes into EngineDataPlugin's DATA_CONFIGURATION too. */
         private val SOURCES = mapOf(
@@ -442,9 +452,9 @@ class AssetPacksPlugin : Plugin<Project> {
 
             val out = outputDir.get().asFile
             out.mkdirs()
-            val name = "youmo-$id-v${version.get()}"
-            // `youmo-voice-` would take the voice-fun pack's files with it
-            out.listFiles()?.filter { it.name.startsWith("youmo-$id-v") }?.forEach { it.delete() }
+            val name = "${filePrefix(id)}${version.get()}"
+            // `youmo-voice-` would take the voice-fun pack's files with it; an old-named leftover would be found beside the new
+            out.listFiles()?.filter { it.name.startsWith(filePrefix(id)) || it.name.startsWith(oldFilePrefix(id)) }?.forEach { it.delete() }
             val pack = out.resolve("$name.youmopack")
             ZipOutputStream(pack.outputStream().buffered(1 shl 16)).use { zip ->
                 storedBytes(zip, "manifest.json", manifest)
@@ -558,7 +568,7 @@ private val README_VOICE = """
     幽默输入法 语音版
 
     1. 安装 APK。
-    2. 打开幽默输入法的设置 → 资源包 → 导入，同时选这个压缩包解开后的 youmo-text-*.youmopack 和 youmo-voice-*.youmopack（可以多选）。
+    2. 打开幽默输入法的设置 → 资源包 → 导入，同时选这个压缩包解开后的 youmo-text-*.youmopack 和 youmo-voice-basic-*.youmopack（可以多选）。
     3. 导入完成后，那两个 .youmopack 文件可以删掉。第一次用语音输入时，系统会问是否允许录音。
 
     以后升级：大多数时候只需要下载新的 APK 覆盖安装；资源包有新版本时，发布说明会写明。

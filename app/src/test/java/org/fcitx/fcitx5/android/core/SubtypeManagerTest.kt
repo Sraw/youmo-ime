@@ -6,25 +6,15 @@ package org.fcitx.fcitx5.android.core
 
 import android.view.inputmethod.InputMethodSubtype.InputMethodSubtypeBuilder
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class SubtypeManagerTest {
-
-    private fun entry(uniqueName: String) =
-        InputMethodEntry(uniqueName, uniqueName, "", "", "")
-
-    @Test
-    fun theKeyboardIsRegisteredLastAndTheRestKeepTheirOrder() {
-        val enabled = arrayOf(entry("keyboard-us"), entry("engine-pinyin"), entry("engine-shuangpin"))
-        assertEquals(
-            listOf("engine-pinyin", "engine-shuangpin", "keyboard-us"),
-            SubtypeManager.registrationOrder(enabled).map { it.uniqueName }
-        )
-    }
 
     @Test
     fun aSubtypeOfOursReadsAsItsInputMethod() {
@@ -35,5 +25,14 @@ class SubtypeManagerTest {
     @Test
     fun theSystemsSubtypeReadsAsNoInputMethodNotTheKeyboard() {
         assertNull(SubtypeManager.inputMethodOf(InputMethodSubtypeBuilder().build()))
+    }
+
+    @Test
+    fun anOlderVersionsSubtypeIsClearedTheManifestsOneAloneIsNot() {
+        val manifests = InputMethodSubtypeBuilder().setSubtypeMode("keyboard").build()
+        val older = InputMethodSubtypeBuilder().setSubtypeExtraValue("engine-pinyin").setSubtypeMode("keyboard").build()
+        assertFalse(SubtypeManager.addedBefore(listOf(manifests)))
+        assertTrue(SubtypeManager.addedBefore(listOf(manifests, older)))
+        assertFalse(SubtypeManager.addedBefore(emptyList()))
     }
 }

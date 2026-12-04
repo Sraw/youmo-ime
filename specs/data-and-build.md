@@ -195,7 +195,7 @@ The `voice` slot takes either of two packs, told apart by the manifest's `engine
 Fun-ASR-Nano's encoder `funasr-encoder-q8_0.gguf` and LLM `qwen3-0.6b-q4_k_m-trim20k.gguf`, with the same polish tagger
 and a silero v4 the app does not read (the APK's v6.3 in its place); no hotwords; about 590 MB). `app/packs.properties` has `voice-fun.version`, `.format`, `.minVersion`;
 its files come from `youmo.voiceFunModelDir` (as `youmo.voiceModelDir`, in ~/.gradle/gradle.properties), made by
-`:app:packVoiceFunPack` into `app/build/packs/youmo-voice-fun-v<N>.youmopack`. An APK before format 2 refuses it before
+`:app:packVoiceFunPack` into `app/build/packs/youmo-voice-enhanced-v<N>.youmopack` (the basic one: `youmo-voice-basic-v<N>`; the file names are not the ids, `AssetPacksPlugin.filePrefix`; builds up to 0.7.0 named them by the id, and uat.py and `releaseBundles` still find those). An APK before format 2 refuses it before
 anything is replaced; across engines the import asks to replace, within one the versions are compared as before.
 `VoiceEngine.load` reads the installed pack's engine and loads `Models.Xasr` (sherpa-onnx) or `Models.Fun` (`FunAsr`).
 

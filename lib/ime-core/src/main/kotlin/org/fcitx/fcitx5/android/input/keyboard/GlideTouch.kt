@@ -25,6 +25,8 @@ class GlideTouch(private val downKeys: Float = GlideGesture.DOWN) {
     // a stroke lifted short of this (px from its down, the farthest it went) was a tap; 0 for none
     private var lift = 0f
     private var onLetterDown = false
+    // a stroke's key's own ways (KeySwipe.ownWays), asked once as it starts: started along one, the touch is the key's
+    private var owned: () -> KeySwipe.Ways = NO_WAYS
     private var x0 = 0f
     private var y0 = 0f
     private var far = 0f
@@ -76,15 +78,18 @@ class GlideTouch(private val downKeys: Float = GlideGesture.DOWN) {
      * The first finger down: it may glide if [onLetter]. A stroke may start [inGap] of a split keyboard (no key to
      * tap). Handwriting on ([writes]): a stroke from its down, [gliding] at once, so the caller presses no key.
      * A stroke starts [strokeDistance] px off, cancelling its keys; lifted never [liftDistance] away, it was a tap ([Route.TAP_KEY]).
+     * One that starts along [ownWays] is no stroke: the key's own swipe that way wins.
      */
     fun down(
         pointerId: Int, x: Float, y: Float, time: Long, onLetter: Boolean, keyWidth: Float, keyHeight: Float, longPressMillis: Long,
         stroke: Boolean = false, inGap: Boolean = false, writes: Boolean = false, strokeDistance: Float = 0f, liftDistance: Float = 0f,
+        ownWays: () -> KeySwipe.Ways = NO_WAYS,
     ) {
         reset()
         glided = null
         writeAgain = false
         onLetterDown = onLetter
+        owned = if (stroke && !writes) ownWays else NO_WAYS
         val starts = onLetter || (stroke || writes) && inGap
         if (!starts || keyWidth <= 0f || keyHeight <= 0f) return
         writing = writes
@@ -148,6 +153,10 @@ class GlideTouch(private val downKeys: Float = GlideGesture.DOWN) {
         return when {
             !g.move(x, y, time) -> Route.KEYS
             was -> Route.GLIDE
+            owned().along(x - x0, y - y0) -> {
+                reset()
+                Route.KEYS
+            }
             else -> Route.CANCEL_KEYS
         }
     }
@@ -205,6 +214,7 @@ class GlideTouch(private val downKeys: Float = GlideGesture.DOWN) {
     companion object {
         /** MotionEvent.INVALID_POINTER_ID's value. */
         const val NO_POINTER = -1
+        private val NO_WAYS = { KeySwipe.Ways.None }
         private const val INITIAL_POINTS = 256
 
         /** Rows of the height the decoder's radii are for, whatever the keys' shape (wide and short in landscape). */

@@ -263,6 +263,9 @@ class Engines(
 
     fun rareGrid(): RareGrid? = checked { words.rareGrid() }
 
+    /** [text] blocked or held back by 生僻字屏蔽: what traditional output does not write ([org.fcitx.fcitx5.android.host.Chttrans]). */
+    fun withheld(text: String): Boolean = checked { lexicon.withheld(text) }
+
     /** [VoiceHomophones.pick] on [text] after [before], the stretches the dictionary allows: one call for both. */
     fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>): String =
         checked { words.voicePick(homophones, text, before, blocked) }
