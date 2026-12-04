@@ -42,7 +42,7 @@ class VoiceAskUatTest : VoiceTapUat() {
 
     private fun talk(said: String) {
         tapMic()
-        voice.said += said
+        voice.hearing(said)
         tapMic()
         h.idle()
     }
@@ -173,7 +173,7 @@ class VoiceAskUatTest : VoiceTapUat() {
                 assertEquals(emptyList<String>(), h.noticeTexts())
             },
             "the talk over: its text told" to {
-                voice.said += "了"
+                voice.hearing("了")
                 tapMic()
                 h.idle()
                 assertTrue(h.api.calls.toString(), h.api.calls.any { it.startsWith("voiceSaid(了, ") })

@@ -2338,11 +2338,15 @@ resets it and ends the engine's window.
   takes it away, in the same field only. A preedit of fcitx's in the field meanwhile (another finger) stops typing as
   it is said till it is gone (`voiceOwnsComposing`): the engine's text is never finished in place by voice.
 - One talk is a `VoiceSession` (app `input/voice/`), whatever starts and stops it: the listener, what is composed and
-  typed, the 15 s give-up, the end mark, `finish` (stopped: the tail, then the rest typed through fcitx), `cut`,
+  typed, the 15 s give-up, the end mark, `finish` (stopped: the tail, then the rest typed through fcitx), `typeShown`
+  (tapped to end: `VoiceTalk.restShown`, what shows with a stop where it has none, typed through fcitx at once and the
+  listener closed, so nothing recognized later is typed; no tail, no last recognition, no end polish), `cut`,
   `drop`, `typeNow`. `VoiceHoldSession` adds the held finger (`VoiceHold`'s cancel zone, the lift);
   `VoiceTapOverlay` adds the tap's: what each press does is `VoiceTap` (ime-core): the microphone, the mask or a
-  press off it (the bar's other buttons, the candidates) stop it (no ×: the user's decision 2026-11-07, what is
-  not wanted is deleted after), a press after the stop cuts the tail,
+  press off it (the bar's other buttons, the candidates) end it with what shows (`TYPE_SHOWN`; no ×: the user's
+  decision 2026-11-07, what is not wanted is deleted after; no last recognition: 2026-12-04, 071-plan M5, what the
+  last recognition would have added is lost, measured in `dev/design/071-work/voice.md`), a press after another
+  stop (the quiet minute, an interruption) cuts the tail,
   another field (`inputEnded(LEFT)`, the overlay detached; `STARTED` in another field) types now, the keyboard
   hidden (`HIDDEN`, stopped or not) stops it as a tap does, the tail taken away now and what is left typed straight
   into the field once recognized (`VoiceSession.hidden`, `commitVoice`, the connection still there); another field
@@ -2550,10 +2554,11 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   Why: lifting 300 ms before the speech ends lost the last character 57.7% of the time, at the end
   10.7%; with the tail, lifting 300 ms early lost it 10.7% of the time, as lifting at the end did
   (`~/workspace/voice-eval/tailquiet`, table 1 of `dev/design/voice-tail-and-quiet.md`). Lifting in the cancel
-  zone, `drop()` and `inputEnded()` close at once, as before. Tapped, the stop (the microphone, the mask, a
-  press off the mask, the keyboard hidden, the quiet minute) is `finish(now)`: the same tail from the tap.
+  zone, `drop()` and `inputEnded()` close at once, as before. Tapped, a press (the microphone, the mask, a press
+  off the mask) types what shows with no tail (`typeShown`); the keyboard hidden and the quiet minute are
+  `finish(now)`: the same tail from then.
   A new press after the lift (`ACTION_DOWN`/`POINTER_DOWN` anywhere on the input view for the space
-  card; the microphone, the mask or a press off it once tapped to stop) calls `Listening.cut()`: the tail ends,
+  card; the microphone, the mask or a press off it once the tap's talk stopped otherwise) calls `Listening.cut()`: the tail ends,
   what was heard is still typed. On the card (it covers the keys only) the press counts for nothing; a press on the toolbar or the candidates ends the tail the same way and then acts as usual (design N2). The UI does not change (识别中… at once).
   The space card covers the keys, so there any
   press only ends the tail and counts for nothing (VO-25, unchanged by owner decision 2026-10-26).

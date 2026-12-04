@@ -111,7 +111,8 @@ class VoiceTapFieldUatTest : VoiceTapUat() {
         h.advance(100)
         voice.held = true
         voice.said += "我们走吧"
-        tapMic()
+        // stopped by the minute's quiet: a tap would have typed what showed at once
+        h.advance(VoiceTap.QUIET_MS + 100)
         assertEquals(1, voice.finishes)
         h.hide()
         h.advance(100)
@@ -166,9 +167,9 @@ class VoiceTapFieldUatTest : VoiceTapUat() {
         voice.hearing("我们")
         h.advance(100)
         assertEquals("今天天气，很好，我们", text())
-        voice.said += "我们走吧"
+        voice.hearing("我们走吧")
         tapMic()
-        assertEquals("今天天气，很好，我们走吧", text())
+        assertEquals("今天天气，很好，我们走吧。", text())
         assertEquals(1, voice.opened)
         assertEquals(1, voice.closes)
     }
@@ -184,7 +185,8 @@ class VoiceTapFieldUatTest : VoiceTapUat() {
         h.advance(100)
         voice.held = true
         voice.stuck = true
-        tapMic()
+        // stopped by the minute's quiet (a tap types what shows at once), then a tap ends the tail
+        h.advance(VoiceTap.QUIET_MS + 100)
         tapMic()
         h.advance(15_100)
         assertEquals("今天天气，很好，", text())
@@ -203,7 +205,8 @@ class VoiceTapFieldUatTest : VoiceTapUat() {
         voice.held = true
         voice.stuck = true
         voice.said += "我们走吧"
-        tapMic()
+        // stopped by the minute's quiet (a tap types what shows at once), then a tap ends the tail
+        h.advance(VoiceTap.QUIET_MS + 100)
         tapMic()
         h.advance(15_100)
         assertTrue(shown().toString(), string(R.string.voice_hold_nothing) in shown())
@@ -222,7 +225,8 @@ class VoiceTapFieldUatTest : VoiceTapUat() {
         h.advance(100)
         voice.held = true
         voice.stuck = true
-        tapMic()
+        // stopped by the minute's quiet (a tap types what shows at once), then a tap ends the tail
+        h.advance(VoiceTap.QUIET_MS + 100)
         tapMic()
         h.advance(15_100)
         assertEquals("我们走吧", text())
