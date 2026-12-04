@@ -140,6 +140,18 @@ class VoiceTalk(private val asItGoes: Boolean, private val writing: VoiceWriting
     /** The talk ended before the recognizer was done. */
     fun restNow(): String? = rest(last, lastRaw)
 
+    /**
+     * Tapped to end: what shows, the recognizer not waited for. Its tail never had the end's polish, so it ends with a
+     * stop where it has none ("." after English alone), or in place of a pause's mark, as that polish would end it.
+     */
+    fun restShown(): String? {
+        val rest = restNow() ?: return null
+        val end = rest.trimEnd().trimEnd { it in PAUSE_ENDS }
+        if (end.isEmpty() || end.last() in ENDED) return rest
+        val english = end.last().code < ASCII && end.last().isLetterOrDigit() && last.none { Character.isIdeographic(it.code) }
+        return end + if (english) "." else "。"
+    }
+
     private fun pointInNumber(raw: String, at: Int) = raw[at] == '点' && raw.getOrNull(at + 1)?.let { it in SAID_DIGITS } == true
 
     private fun inSaidNumber(raw: String, at: Int, unitWritten: Boolean) = raw[at] in SAID_DIGITS || pointInNumber(raw, at) ||
@@ -155,5 +167,10 @@ class VoiceTalk(private val asItGoes: Boolean, private val writing: VoiceWriting
         const val PERCENT = "百分之"
 
         const val UNITS = "万亿"
+
+        // a pause's mark left at the end goes for the stop; a colon, a question's or an exclamation's was meant
+        const val PAUSE_ENDS = "，,、；;"
+        const val ENDED = "。.？?！!…：:”\""
+        const val ASCII = 0x80
     }
 }
