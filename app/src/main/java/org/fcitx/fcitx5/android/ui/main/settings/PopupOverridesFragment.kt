@@ -79,6 +79,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPreset
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
+import org.fcitx.fcitx5.android.input.shortcut.PageRowPlaces
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
@@ -92,7 +93,6 @@ import org.fcitx.fcitx5.android.ui.cards.CardColumns
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.settings.BoardPlaces.Companion.centredRow
 import org.fcitx.fcitx5.android.ui.main.settings.BoardPlaces.Companion.placedRow
-import org.fcitx.fcitx5.android.ui.main.settings.BoardPlaces.Companion.placedRows
 import org.fcitx.fcitx5.android.ui.main.settings.cards.AccordionLayout
 import org.fcitx.fcitx5.android.ui.main.settings.cards.CardGrid
 import org.fcitx.fcitx5.android.ui.main.settings.cards.ChoiceCard
@@ -493,7 +493,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             val keyless = keyless(p)
             val rows = keyless?.let { k -> List(k.glyphRows) { 1 } } ?: p.rows.map { it.size }
             val bars = p.form == KeyShortcuts.FUNCTION
-            val placed = if (keyless != null || bars) null else placedRows(p, boardPlaces.of(ctx, boardOf(p), p.names.first())).rows
+            val placed = if (keyless != null || bars) null else PageRowPlaces.of(p, boardPlaces.of(ctx, boardOf(p), p.names.first())).rows
             val glyph = KeyboardGlyphView(ctx, rows, bars = bars, places = placed)
             val card = ChoiceCard(ctx, names[i], glyph).apply {
                 cell.tag = BOARD + p.form
@@ -545,7 +545,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     /** Each key in its place on the board, a column the row lacks (笔画's fifth) a gap; a row that can't be placed centred by width. */
     private fun slotPage(ctx: Context, box: LinearLayout, page: KeyShortcutPages.Page, stored: SwipeSlots, user: KeyLists) {
         val places = boardPlaces.of(ctx, boardOf(page), page.names.first())
-        val placed = placedRows(page, places)
+        val placed = PageRowPlaces.of(page, places)
         val minWidth = page.rows.flatten().mapNotNull { places[KeyId.of(it.name).name] }.minOfOrNull { it.endInclusive - it.start } ?: 1.0
         fun width(name: String) = (places[KeyId.of(name).name]?.let { it.endInclusive - it.start } ?: minWidth).toFloat()
         // a centred row in the placed rows' units, never wider than the card

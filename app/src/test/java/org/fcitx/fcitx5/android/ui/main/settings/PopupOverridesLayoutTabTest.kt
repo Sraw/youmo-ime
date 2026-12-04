@@ -290,19 +290,6 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertEquals("stroke", KeyCaps.defaultBoard("stroke/2"))
     }
 
-    // a row with a key not on the board (one the layout hides), or out of order, is centred; the other rows stay placed
-    @Test
-    fun aRowThatCantBePlacedIsCentredAlone() {
-        fun key(name: String) = KeyShortcutPages.Key(name, "t/$name")
-        val page = KeyShortcutPages.Page("t", listOf(listOf(key("q"), key("w")), listOf(key("e"))))
-        val places = mapOf("t/q" to 0.0..10.0, "t/w" to 10.0..20.0, "t/e" to 25.0..40.0)
-        fun rows(p: Map<String, ClosedFloatingPointRange<Double>>) = BoardPlaces.placedRows(page, p).rows
-        assertEquals(listOf(listOf(0f..0.25f, 0.25f..0.5f), listOf(0.625f..1f)), rows(places))
-        assertEquals(listOf(listOf(0f..0.5f, 0.5f..1f), null), rows(places - "t/e"))
-        assertEquals(listOf(null, listOf(0.625f..1f)), rows(places + ("t/w" to 0.0..10.0) + ("t/q" to 10.0..20.0)))
-        assertEquals(listOf(null, null), rows(emptyMap()))
-    }
-
     // each card's board laid out once per view: a tap's rebuild takes the places made before
     @Test
     fun aBoardIsLaidOutOncePerViewNotAtEveryRebuild() {

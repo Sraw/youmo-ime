@@ -315,6 +315,192 @@ TEST(Seam, ARepeatInThePrefixIsNeverCut) {
     EXPECT_EQ(kept(pfx, chars(repeat("对，", 20)), true), pfx);
 }
 
+// A vocabulary of one character a token: the seeded ones first, a character tokenize meets for the first time added.
+struct FakeVocab : Vocab {
+    mutable std::vector<std::string> pieces;
+    FakeVocab() : pieces(chars("·一二三四五六七八九十百千万甲乙丙丁戊己庚辛")) {}
+    std::vector<llama_token> tokenize(const std::string &s) const override {
+        std::vector<llama_token> t;
+        for (const auto &c : chars(s)) {
+            auto at = std::find(pieces.begin(), pieces.end(), c);
+            if (at == pieces.end()) at = pieces.insert(pieces.end(), c);
+            t.push_back((llama_token)(at - pieces.begin()));
+        }
+        return t;
+    }
+    std::string piece(llama_token t) const override { return pieces.at(t); }
+};
+
+// What the part handed the call, and the call: FakeLm's greedy text after the suffix and the prefix, or a set result.
+struct FakeCall {
+    std::vector<llama_token> prefix, draft;
+    bool trim = false;
+    int k = -1, lim = -1, calls = 0;
+    int32_t code = 0;
+    int trim_by = 0;  // the prefix's first tokens left out, as run's prefix_over would
+    std::vector<llama_token> set;  // non-empty: the tokens generated, the cap hit, instead of FakeLm's
+    Call call() {
+        return [this](std::vector<llama_token> &p, bool tr, const std::vector<llama_token> &d, int k_, int lim_, Gen &gen) {
+            calls++;
+            if (tr) p.erase(p.begin(), p.begin() + std::min<size_t>(trim_by, p.size()));
+            prefix = p, draft = d, trim = tr, k = k_, lim = lim_;
+            if (code != 0) return code;
+            if (!set.empty()) {
+                gen.tokens = set;
+                gen.hit_cap = true;
+                return 0;
+            }
+            std::vector<llama_token> suffix = {100};
+            suffix.insert(suffix.end(), p.begin(), p.end());
+            FakeLm lm(16);
+            gen = generate(lm, suffix, d, k_, lim_);
+            return 0;
+        };
+    }
+};
+
+// fa_tick: the tokens shown but the last keep are the prefix, those keep the draft; the text the prefix's and the new
+TEST(Part, ATickSplitsWhatShowedIntoPrefixAndDraft) {
+    FakeVocab v;
+    FakeCall f;
+    std::vector<llama_token> shown = {10, 11, 12, 13, 14};
+    Out o = tick(v, shown, true, 2, 40, false, 6, f.call());
+    EXPECT_EQ(o.code, 0);
+    EXPECT_EQ(f.prefix, (std::vector<llama_token>{10, 11, 12}));
+    EXPECT_EQ(f.draft, (std::vector<llama_token>{13, 14}));
+    EXPECT_FALSE(f.trim);
+    EXPECT_EQ(f.k, 6);
+    EXPECT_EQ(f.lim, tick_cap(40, 3));
+    ASSERT_GT(shown.size(), 3u);
+    // shown is now the prefix and the new tokens: the next tick's prefix grows from it
+    EXPECT_EQ(std::vector<llama_token>(shown.begin(), shown.begin() + 3), f.prefix);
+    std::vector<llama_token> fresh(shown.begin() + 3, shown.end());
+    EXPECT_EQ(o.text, "十百千" + v.text(fresh));
+    EXPECT_FALSE(o.loop_cut);
+}
+
+TEST(Part, AKeepPastWhatShowedIsAllDraftANegativeOneNone) {
+    FakeVocab v;
+    FakeCall f;
+    std::vector<llama_token> shown = {10, 11};
+    tick(v, shown, true, 5, 40, false, 6, f.call());
+    EXPECT_TRUE(f.prefix.empty());
+    EXPECT_EQ(f.draft, (std::vector<llama_token>{10, 11}));
+    shown = {10, 11};
+    tick(v, shown, true, -3, 40, false, 6, f.call());
+    EXPECT_EQ(f.prefix, (std::vector<llama_token>{10, 11}));
+    EXPECT_TRUE(f.draft.empty());
+    // the prefix takes its share of the part's cap, never below 4
+    EXPECT_EQ(f.lim, tick_cap(40, 2));
+    shown = std::vector<llama_token>(50, 10);
+    tick(v, shown, true, 0, 40, false, 6, f.call());
+    EXPECT_EQ(f.lim, 4);
+}
+
+// FA_ABORTED and FA_ERROR leave the prefix and draft as they were, final or not
+TEST(Part, AFailedTickLeavesWhatShowed) {
+    FakeVocab v;
+    for (int32_t code : {(int32_t)FA_ABORTED, (int32_t)FA_ERROR}) {
+        FakeCall f;
+        f.code = code;
+        std::vector<llama_token> shown = {10, 11, 12};
+        Out o = tick(v, shown, true, 1, 40, true, 6, f.call());
+        EXPECT_EQ(o.code, code);
+        EXPECT_EQ(shown, (std::vector<llama_token>{10, 11, 12}));
+        EXPECT_TRUE(o.text.empty());
+    }
+}
+
+// too little audio for a frame: no call, what showed is the text, its draft too; final ends the part
+TEST(Part, ATickWithoutAFrameShowsWhatShowed) {
+    FakeVocab v;
+    FakeCall f;
+    std::vector<llama_token> shown = {10, 11, 12};
+    Out o = tick(v, shown, false, 2, 40, false, 6, f.call());
+    EXPECT_EQ(f.calls, 0);
+    EXPECT_EQ(o.text, "十百千");
+    EXPECT_EQ(shown.size(), 3u);
+    o = tick(v, shown, false, 2, 40, true, 6, f.call());
+    EXPECT_EQ(o.text, "十百千");
+    EXPECT_TRUE(shown.empty());
+    // and a final tick that heard ends it too, its text kept
+    FakeCall g;
+    shown = {10, 11, 12};
+    o = tick(v, shown, true, 1, 40, true, 6, g.call());
+    EXPECT_TRUE(shown.empty());
+    EXPECT_EQ(o.text.substr(0, std::string("十百").size()), "十百");
+}
+
+// a runaway at the cap is cut after the prefix, measured on the prefix's own text: never into it
+TEST(Part, ATicksLoopIsCutAfterThePrefix) {
+    FakeVocab v;
+    FakeCall f;
+    std::vector<llama_token> shown = v.tokenize("好的" + repeat("对，", 6) + "嗯");
+    f.set = v.tokenize(repeat("对，", 20));
+    Out o = tick(v, shown, true, 1, 200, false, 6, f.call());
+    EXPECT_TRUE(o.loop_cut);
+    std::string pfx = "好的" + repeat("对，", 6);
+    EXPECT_EQ(o.text, pfx);
+    EXPECT_EQ(v.text(shown), pfx);
+    // speech after a repeat stays whole
+    FakeCall g;
+    shown = v.tokenize("好的" + repeat("对，", 6) + "嗯");
+    g.set = v.tokenize("那就这样定了。");
+    o = tick(v, shown, true, 1, 200, false, 6, g.call());
+    EXPECT_FALSE(o.loop_cut);
+    EXPECT_EQ(o.text, pfx + "那就这样定了。");
+}
+
+// fa_decode_seam: the typed text forced and trimmable, the draft checked, only what follows the prefix returned
+TEST(Part, ABlockForcesThePrefixAndReturnsWhatFollows) {
+    FakeVocab v;
+    FakeCall f;
+    Out o = block(v, true, "一二三", "四五", false, 40, 8, f.call());
+    EXPECT_EQ(o.code, 0);
+    EXPECT_TRUE(f.trim);
+    EXPECT_EQ(f.prefix, (std::vector<llama_token>{1, 2, 3}));
+    EXPECT_EQ(f.draft, (std::vector<llama_token>{4, 5}));
+    EXPECT_EQ(f.k, 8);
+    EXPECT_EQ(f.lim, tick_cap(40, 3));
+    // FakeLm's text after the suffix and the prefix, as the call made it: no prefix in front
+    std::vector<llama_token> suffix = {100, 1, 2, 3};
+    FakeLm lm(16);
+    EXPECT_EQ(o.text, v.text(generate(lm, suffix, {4, 5}, 8, tick_cap(40, 3)).tokens));
+    // a whole block has no prefix; banned phrases take the draft away (it would steer to them); no draft, none
+    block(v, true, "", "四五", true, 40, 8, f.call());
+    EXPECT_TRUE(f.prefix.empty());
+    EXPECT_TRUE(f.draft.empty());
+    block(v, true, "", nullptr, false, 40, 8, f.call());
+    EXPECT_TRUE(f.draft.empty());
+}
+
+// the cap counts the prefix as typed; a runaway after what the trim left of it is cut back to its end
+TEST(Part, ATrimmedBlockIsCappedByThePrefixAsTypedAndCutAfterIt) {
+    FakeVocab v;
+    FakeCall f;
+    f.trim_by = 2;
+    f.set = v.tokenize(repeat("对，", 20));
+    Out o = block(v, true, "好的" + repeat("对，", 6), nullptr, false, 200, 8, f.call());
+    EXPECT_EQ(f.lim, tick_cap(200, 14));
+    EXPECT_EQ(v.text(f.prefix), repeat("对，", 6));
+    EXPECT_TRUE(o.loop_cut);
+    EXPECT_EQ(o.text, "");
+}
+
+TEST(Part, ABlockWithoutAFrameOrThatFailedSaysNothing) {
+    FakeVocab v;
+    FakeCall f;
+    Out o = block(v, false, "一二", "三", false, 40, 8, f.call());
+    EXPECT_EQ(f.calls, 0);
+    EXPECT_EQ(o.code, 0);
+    EXPECT_TRUE(o.text.empty());
+    f.code = FA_ABORTED;
+    o = block(v, true, "一二", "三", false, 40, 8, f.call());
+    EXPECT_EQ(o.code, FA_ABORTED);
+    EXPECT_TRUE(o.text.empty());
+    EXPECT_FALSE(o.loop_cut);
+}
+
 TEST(Load, EveryIndexOnceOnAnyNumberOfThreads) {
     for (int nth : {1, 4}) {
         std::vector<std::atomic<int>> done(1000);
