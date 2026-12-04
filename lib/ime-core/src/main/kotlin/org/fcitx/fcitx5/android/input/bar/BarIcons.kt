@@ -45,6 +45,13 @@ object BarIcons {
 
     /** 简繁, simplified. */
     val TRAD_SIMP_OFF = Icon("trad-simp-off", Fallback.ChttransSimp)
+    /** 中英文标点, Chinese. */
+    val PUNCTUATION = Icon("punctuation", Fallback.PuncActive)
+    val PUNCTUATION_OFF = Icon("punctuation-off", Fallback.PuncInactive)
+
+    /** 全角, on. */
+    val FULL_WIDTH = Icon("full-width", Fallback.FullwidthActive)
+    val FULL_WIDTH_OFF = Icon("full-width-off", Fallback.FullwidthInactive)
     val FLOATING = Icon("floating", Fallback.OpenWith)
     val ONE_HANDED = Icon("one-handed", Fallback.PanTool)
     val HABITS_OFF = Icon("habits-off", Fallback.ViewPrivate)
@@ -93,7 +100,8 @@ object BarIcons {
 
     val BACKSPACE = Icon("backspace", Fallback.Backspace)
 
-    /** As made before its state is known: [TradSimp][ToolbarButton.TradSimp]'s simplified, 单词提示's on. */
+    /** As made before its state is known: [TradSimp][ToolbarButton.TradSimp]'s simplified, the other two-picture ones' on. */
+    @Suppress("CyclomaticComplexMethod")
     fun of(button: ToolbarButton): Icon = when (button) {
         ToolbarButton.Undo -> UNDO
         ToolbarButton.Redo -> REDO
@@ -104,6 +112,8 @@ object BarIcons {
         ToolbarButton.Voice -> VOICE
         ToolbarButton.Hide -> HIDE_KEYBOARD
         ToolbarButton.TradSimp -> TRAD_SIMP_OFF
+        ToolbarButton.FullWidth -> FULL_WIDTH
+        ToolbarButton.Punctuation -> PUNCTUATION
         ToolbarButton.Floating -> FLOATING
         ToolbarButton.OneHanded -> ONE_HANDED
         ToolbarButton.Habits -> HABITS_OFF
@@ -120,6 +130,8 @@ object BarIcons {
     fun of(button: ToolbarButton, on: Boolean): Icon = when (button) {
         ToolbarButton.TradSimp -> if (on) TRAD_SIMP else TRAD_SIMP_OFF
         ToolbarButton.WordHint -> if (on) WORD_HINT else WORD_HINT_OFF
+        ToolbarButton.FullWidth -> if (on) FULL_WIDTH else FULL_WIDTH_OFF
+        ToolbarButton.Punctuation -> if (on) PUNCTUATION else PUNCTUATION_OFF
         else -> of(button)
     }
 
@@ -133,10 +145,10 @@ object BarIcons {
     private val ENGINE = mapOf(
         "fcitx-chttrans-active" to TRAD_SIMP,
         "fcitx-chttrans-inactive" to TRAD_SIMP_OFF,
-        "fcitx-punc-active" to Icon("punctuation", Fallback.PuncActive),
-        "fcitx-punc-inactive" to Icon("punctuation-off", Fallback.PuncInactive),
-        "fcitx-fullwidth-active" to Icon("full-width", Fallback.FullwidthActive),
-        "fcitx-fullwidth-inactive" to Icon("full-width-off", Fallback.FullwidthInactive),
+        "fcitx-punc-active" to PUNCTUATION,
+        "fcitx-punc-inactive" to PUNCTUATION_OFF,
+        "fcitx-fullwidth-active" to FULL_WIDTH,
+        "fcitx-fullwidth-inactive" to FULL_WIDTH_OFF,
         "fcitx-remind-active" to Icon("prediction", Fallback.PredictionActive),
         "fcitx-remind-inactive" to Icon("prediction-off", Fallback.PredictionInactive),
     )

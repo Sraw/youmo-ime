@@ -566,6 +566,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     override fun onFinishInput() = addressStrip.finish()
 
     // exhaustive, so a new button cannot go without one; the emoji's and the hide's are set as made (onButtonMade)
+    @Suppress("CyclomaticComplexMethod")
     private fun tap(button: ToolbarButton): (View) -> Unit = when (button) {
         ToolbarButton.Emoji -> { _ ->
             commonKeyActionListener.listener.onKeyAction(KeyAction.PickerSwitchAction(), KeyActionListener.Source.Keyboard)
@@ -580,7 +581,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ToolbarButton.CursorMove -> { _ -> windowManager.attachWindow(TextEditingWindow()) }
         ToolbarButton.Clipboard -> { _ -> windowManager.attachWindow(ClipboardWindow()) }
         ToolbarButton.More -> { _ -> windowManager.attachWindow(StatusAreaWindow()) }
-        ToolbarButton.TradSimp -> { _ -> tradSimpEntry()?.let(panelActions::activate) }
+        ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation -> { _ -> statusEntry(button)?.let(panelActions::activate) }
         ToolbarButton.Floating -> { _ -> panelActions.toggleFloating() }
         // resized where it is, not taken back to its letters
         ToolbarButton.OneHanded -> { _ -> panelActions.toggleOneHanded(fromBar = true) }
@@ -605,19 +606,18 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     fun lit(button: ToolbarButton) = when (button) {
         ToolbarButton.Handwriting -> handwritingOffered() && handwritingOpen.getValue()
         ToolbarButton.WordHint -> EngineState.englishSuggests.value
-        ToolbarButton.TradSimp -> tradSimpEntry()?.active == true
+        ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation -> statusEntry(button)?.active == true
         else -> false
     }
 
     /** [anchor]: the panel's cell. */
     fun press(button: ToolbarButton, anchor: View) = tap(button)(anchor)
 
-    private fun tradSimpEntry() = statusEntries.firstOrNull { it.name == PanelActions.TRAD_SIMP }
+    // the engine's toggle the button flips, where its status area has it
+    private fun statusEntry(button: ToolbarButton) = statusEntries.firstOrNull { it.name == PanelActions.action(button) }
 
     /** A key's shortcut (KeyShortcutRunner). */
-    fun tradSimp() {
-        tradSimpEntry()?.let(panelActions::activate)
-    }
+    fun tradSimp() = tap(ToolbarButton.TradSimp)(view)
 
     /** A key's shortcut (KeyShortcutRunner). */
     fun chooseKeyboard() = panelActions.chooseKeyboard(view)
@@ -630,11 +630,13 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         val situation = ToolbarConfig.Situation(
             // nothing said out loud goes into a password
             voice = !service.inPasswordField,
-            tradSimp = tradSimpEntry() != null,
+            tradSimp = statusEntry(ToolbarButton.TradSimp) != null,
             oneHanded = panelActions.oneHandedOffered,
             keyboards = panelActions.keyboardsOffered,
             handwriting = handwritingOffered(),
             wordHint = WordHint.offered(im(), capabilities),
+            fullWidth = statusEntry(ToolbarButton.FullWidth) != null,
+            punctuation = statusEntry(ToolbarButton.Punctuation) != null,
         )
         val stored = toolbarButtons.getValue()
         val config = parsed?.takeIf { it.first == stored }?.second
@@ -680,15 +682,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 view.contentDescription =
                     context.getString(if (panelActions.habitsOn) R.string.learning_habits_off else R.string.learning_habits_on)
             }
-            ToolbarButton.TradSimp -> {
-                val traditional = lit(button)
-                view.setOn(traditional, BarIcons.of(button, traditional), checkable = false)
-                view.contentDescription = context.getString(if (traditional) R.string.status_traditional else R.string.status_simplified)
-            }
-            ToolbarButton.WordHint -> {
+            ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.WordHint -> {
                 val on = lit(button)
                 view.setOn(on, BarIcons.of(button, on), checkable = false)
-                view.contentDescription = context.getString(if (on) R.string.word_hint_on else R.string.word_hint_off)
+                view.contentDescription = context.getString(ToolbarButtonLooks.said(button, on))
             }
             else -> {}
         }
