@@ -249,6 +249,7 @@
     <string name="theme_migrated">Theme has been migrated to the current version</string>
     <string name="theme_imported_renamed">“%1$s” is the name of another theme: saved as “%2$s”</string>
     <string name="choose_input_method">Choose input method</string>
+    <string name="system_input_method_settings">System keyboard settings</string>
     <string name="edit_clipboard">Edit clipboard</string>
     <string name="clipboard_edit_text_hint">Clipboard content</string>
     <string name="clipboard_copy_too_large">Too large to copy to the clipboard</string>
