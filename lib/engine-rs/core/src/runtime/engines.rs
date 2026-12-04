@@ -13,11 +13,12 @@ use super::learner::{Learner, OnError};
 use super::lexicon::{Additions, Lexicon};
 use super::settings::EngineSettings;
 use super::{EngineSession, UserWord, UserWordKind, im};
+use crate::handwriting::session::NO_PIECE;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::learning_op::{LearningOp, LearningResult};
 use crate::platform::UserFiles;
 use crate::reading::ReadingStyle;
-use crate::session::{Action, Choice, Clock, Context, Offers, Snapshot};
+use crate::session::{Action, Choice, Clock, Context, GlidePath, Offers, Snapshot};
 use crate::text::{Text, lossy, u16s};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
@@ -98,6 +99,10 @@ pub struct Engines<'d> {
     shuangpin: KeyboardPair,
     /// The undo of the last act the management door made undoable, run when the record takes it back.
     pub(super) undo: Option<(i64, super::learning_ops::Inverse)>,
+    // the latest handwriting piece ended by a dropped session, so the replacement does not let a late reading in
+    ink_ended_before: i32,
+    // 笔画's last remembered word, which its 撤销 may take off
+    stroke_remembered: Option<Text>,
     pub(super) upkeep: super::upkeep::Upkeep<'d>,
     // 语音先问再记 follows voice text as the user edits it; on Engines, not a session, since adding a word drops sessions
     pub(super) voice: super::voice::VoiceGlue<'d>,
@@ -131,8 +136,7 @@ impl<'d> Engines<'d> {
     ) -> Self {
         let learner = Learner::new(files.clone(), learn_clock, on_error);
         let lexicon = Lexicon::new(assets.clone(), files, additions);
-        let parts =
-            Parts { assets, lexicon: Rc::new(RefCell::new(lexicon)), learner: Rc::new(RefCell::new(learner)), clock };
+        let parts = Parts::new(assets, lexicon, learner, clock);
         Engines {
             parts,
             seams,
@@ -142,6 +146,8 @@ impl<'d> Engines<'d> {
             pinyin: KeyboardPair::pinyin(),
             shuangpin: KeyboardPair::shuangpin(),
             undo: None,
+            ink_ended_before: NO_PIECE,
+            stroke_remembered: None,
             upkeep: Default::default(),
             voice: Default::default(),
         }
@@ -167,11 +173,20 @@ impl<'d> Engines<'d> {
         if own_keys_only {
             return self.drop_own_keys();
         }
-        self.drop_sessions();
+        self.remake_sessions();
+        self.parts.extensions.drop_if_learned();
     }
 
-    /// `dropSessions`: every session remade at next use, input dropped.
+    /// `invalidate`: every session and what they share remade at next use, input dropped; for changed user words,
+    /// model or habits.
     pub fn drop_sessions(&mut self) {
+        self.remake_sessions();
+        self.parts.extensions.drop_all();
+    }
+
+    // `dropSessions`: every session remade at next use
+    fn remake_sessions(&mut self) {
+        self.ink_ended_before = self.latest_piece();
         self.desk.keyboards.clear();
         self.pinyin.drop_all();
         self.shuangpin.drop_all();
@@ -180,6 +195,8 @@ impl<'d> Engines<'d> {
 
     // the session typing on a layout's own groups alone, remade at its next code on the groups told now
     fn drop_own_keys(&mut self) {
+        // its handwriting pieces end with it, as in [remake_sessions]
+        self.ink_ended_before = self.latest_piece();
         self.pinyin.drop_keyed(im::PINYIN_KEYS_OWN);
         self.desk.keyboards.remove(im::PINYIN_KEYS_OWN);
         self.desk.sessions.remove(im::PINYIN_KEYS_OWN);
@@ -228,9 +245,32 @@ impl<'d> Engines<'d> {
                 board.event(im, sent, arg, learning, payload)
             }
         };
+        self.stroke_remembered(im, &s, payload);
         self.forgotten();
         self.voice_answered(im, event, &s, learning, voice);
         self.annotated(im, s)
+    }
+
+    // 笔画's remembered words are the user's, saved here after the event: adding one makes the sessions anew. Its 撤销
+    // may come once another input method is up
+    fn stroke_remembered(&mut self, im: &str, s: &Snapshot, payload: Option<&Action>) {
+        if im == im::STROKE
+            && let Some(w) = &s.remembered
+        {
+            let added = self.parts.lexicon.borrow_mut().add_new_word(&w.text, &w.code);
+            if added.is_some() {
+                self.drop_sessions();
+            }
+            if added == Some(true) {
+                self.stroke_remembered = Some(w.text.clone());
+            }
+        }
+        if let Some(Action::Unremember { text, .. }) = payload
+            && self.stroke_remembered.as_ref() == Some(text)
+        {
+            self.parts.lexicon.borrow_mut().un_add(text);
+            self.stroke_remembered = None;
+        }
     }
 
     /// `pairs[im]?.showing`: None for an input method of no pair.
@@ -253,8 +293,58 @@ impl<'d> Engines<'d> {
         self.annotated(im, s)
     }
 
+    // `inkMost`: no list made, the pad asks at every stroke
+    fn ink_most(&self, of: impl Fn((i32, i32)) -> i32) -> i32 {
+        self.desk.sessions.values().fold(self.ink_ended_before, |m, s| s.pieces().map_or(m, |p| m.max(of(p))))
+    }
+
+    // `latestPiece`: a new session starts with it ended, so the pad numbers pieces on across sessions
+    fn latest_piece(&self) -> i32 {
+        self.ink_most(|(_, latest)| latest)
+    }
+
+    /// `inkEnded`: the latest handwriting piece ended over the keys, for the pad to wipe.
+    pub fn ink_ended(&self) -> i32 {
+        self.ink_most(|(ended, _)| ended)
+    }
+
+    /// `ink`: handwriting's session for [ink] (an Ink action), shown if a [keyboard::INK] carried it ([shown]),
+    /// else held for the next; [im] is written over.
+    pub fn ink(&mut self, ink: &Action, shown: bool, im: &str) {
+        let name = self.shown_session(im);
+        let (_, board) = self.split(im);
+        board.desk.session(&name, &board.maker).ink(ink, shown);
+        self.pieces_told();
+    }
+
+    /// `inkSent`: after a [keyboard::INK] was sent, ink the session never got is held for the next.
+    pub fn ink_sent(&mut self, ink: &Action, im: &str) {
+        let name = self.shown_session(im);
+        if let Some(s) = self.desk.sessions.get_mut(&name) {
+            s.ink_sent(ink);
+        }
+        self.pieces_told();
+    }
+
+    /// `glide`: [im]'s reading of a glide for the [keyboard::GLIDE] sent with it; the nine keys' session for one
+    /// over them. None if it does not glide.
+    pub fn glide(&mut self, im: &str, g: &GlidePath) -> Option<Action> {
+        if !im::glides(im) {
+            return None;
+        }
+        let name = self.pair(im).and_then(|p| p.glided_by_path(g)).unwrap_or(im).to_string();
+        let (_, board) = self.split(im);
+        board.desk.session(&name, &board.maker).glide(g.clone())
+    }
+
+    // what a handwriting session made next starts from (`inkEndedBefore`)
+    fn pieces_told(&self) {
+        self.parts.latest_piece.set(self.latest_piece());
+    }
+
     // texts the record forgot, off the added words (`changed`'s `unAdd`), once the call that forgot them is done
     pub(super) fn forgotten(&mut self) {
+        self.pieces_told();
         let texts = self.parts.learner.borrow().take_forgotten();
         for t in texts {
             self.parts.lexicon.borrow_mut().un_add(&t);

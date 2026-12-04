@@ -10,6 +10,7 @@ pub mod background;
 pub mod dump;
 pub mod dump_more;
 pub mod engines;
+pub mod extensions;
 pub mod factory;
 pub mod keyboard;
 pub mod keyboard_pair;
@@ -19,13 +20,17 @@ pub mod learning_ops;
 pub mod lexicon;
 pub mod queries;
 pub mod settings;
+pub mod shelf;
+pub mod table_doors;
+pub mod tables;
 pub mod upkeep;
 pub mod voice;
 pub mod word_import;
+pub mod wrapped;
 
 pub use engines::{EngineHost, Engines};
 
-use crate::session::{Session, Snapshot};
+use crate::session::{Action, GlidePath, Session, Snapshot};
 use crate::text::Text;
 
 /// `InputMethodCatalog`'s input methods, by the names the addon lists.
@@ -111,6 +116,25 @@ pub trait EngineSession: Session {
     /// `is EnglishSession`.
     fn is_english(&self) -> bool {
         false
+    }
+
+    /// `Engines.glide` on the innermost session: [g] read before its key is sent; None where it does not glide.
+    fn glide(&mut self, _g: GlidePath) -> Option<Action> {
+        None
+    }
+
+    /// `PinyinSession.heldBack`, for a glide's word the pinyin session held back.
+    fn held_back(&mut self, _word: &[u16], _reading: &[u16], _first: Text) {}
+
+    /// `Engines.ink`: the handwriting over the keys made, [ink] held for the next unless [shown].
+    fn ink(&mut self, _ink: &Action, _shown: bool) {}
+
+    /// `Engines.inkSent`: [ink] the made handwriting never took held for the next.
+    fn ink_sent(&mut self, _ink: &Action) {}
+
+    /// The made handwriting's `ended` and `latestPiece`, None where none is made.
+    fn pieces(&self) -> Option<(i32, i32)> {
+        None
     }
 }
 

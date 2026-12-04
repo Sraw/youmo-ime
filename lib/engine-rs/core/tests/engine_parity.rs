@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! The Kotlin engine's answers behind its doors over scripts on the made-up `fixture.data`, the made-up emoji and
-//! 拆字 files, the English fixture and the 笔画 goldens' `stroke.data` (`parity/engine/`, recorded by ime-eval's
-//! EngineParityTest), held to the Rust `Engines`' byte for byte.
+//! 拆字 files, the English fixture, the 笔画 goldens' `stroke.data` and the table goldens' tables (`parity/engine/`,
+//! recorded by ime-eval's EngineParityTest), held to the Rust `Engines`' byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
@@ -15,13 +15,15 @@ fn parity(name: &str) -> PathBuf {
 
 /// A case's script back from its dump: the lines it echoed.
 fn script_of(dump: &str) -> String {
-    let lines: Vec<&str> = dump.lines().filter(|l| l.starts_with(['@', '?', '!']) || l.starts_with("e\t")).collect();
+    let lines: Vec<&str> = dump
+        .lines()
+        .filter(|l| l.starts_with(['@', '?', '!']) || ["e\t", "g\t", "i\t"].iter().any(|t| l.starts_with(t)))
+        .collect();
     lines.join("\n")
 }
 
-/// Lines known to differ, by case: after a pick of 亩 on the nine keys, a full-pinyin session made later shows it
-/// last for `t` where Kotlin keeps its place. Listed so any other difference fails, and a fixed one too.
-const KNOWN: &[(usize, &[usize])] = &[(1, &[9788, 9899, 10120, 10126, 10528])];
+/// Lines known to differ, by case: listed so any other difference fails, and a fixed one too.
+const KNOWN: &[(usize, &[usize])] = &[];
 
 #[test]
 fn engines_answer_as_kotlin() {
@@ -46,5 +48,5 @@ fn engines_answer_as_kotlin() {
         assert_eq!(differing, known, "case-{n}: the known differences");
         cases += 1;
     }
-    assert!(cases >= 6, "the engine cases: {cases}");
+    assert!(cases >= 9, "the engine cases: {cases}");
 }

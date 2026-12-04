@@ -31,7 +31,8 @@ import java.nio.file.Files
  * imported`; `@addenglish text` `Q 1|0`; `@forgetenglish text...`; `@dropimport batch` `Q count|-`; `@restoreimport
  * batch` `Q 1|0`. `?pinyinof`, `?bounds`, `?logprobs` (float bits), `?charsyl`, `?charreading` take texts and answer
  * a `Q` line each; `?rareheld text...` answers `Q` with those held; `?raregrid`, `?english`, `?export`, `?batches`,
- * `?imported batch|-`. `!removewords KIND i,i|all`, `!restorecorrection text...`, `!resettableorder im`, `!backup
+ * `?imported batch|-`; `?samecodes im,im text...` a `Q text im:word,...` line per text cut short; `?tablekeys im`
+ * the codes read, `?tablekeyboard im` `Q codes lookingUp labels roots lookUpKey` or `-`. `!removewords KIND i,i|all`, `!restorecorrection text...`, `!resettableorder im`, `!backup
  * KEPT|DELETE i|PEEK slot|RESTORE slot|RESTORE_KEPT i|REVERT|COPY|AUTO on|off`: a backup answers `L Backup ok
  * canRevert own bytes error`, its head `H`, each backup kept `B`.
  *
@@ -130,6 +131,13 @@ internal class EngineDumpMore(private val host: Host) {
             "?english" -> e.englishWords().forEach { q(esc(it.text), it.kind.name, java.lang.Float.floatToRawIntBits(it.count), b(it.neverCorrected)) }
             "?export" -> e.exportWords().forEach { q(esc(it)) }
             "?batches" -> e.importBatches().forEach { q(it.id, esc(it.file), it.localDay, it.count, it.left) }
+            "?samecodes" -> e.sameCodes(texts(f).drop(1), f[1].split(',')).forEach { (text, words) ->
+                q(esc(text), words.joinToString(",") { "${it.first}:${esc(it.second)}" })
+            }
+            "?tablekeys" -> q(e.tableKeys(f[1]).map { it.code }.sorted().joinToString(","))
+            "?tablekeyboard" -> e.tableKeyboard(f[1])?.let { k ->
+                q(k.keys.map { it.code }.sorted().joinToString(","), b(k.lookingUp), k.labels.name, b(k.roots != null), b(k.lookUpKey))
+            } ?: q("-")
             "?imported" -> e.importedWords(f[1].takeIf { it != "-" }?.toInt()).forEach { q(esc(it.text), esc(it.pinyin), it.batch) }
             "?voiceputin" -> e.voicePutIn(filled(SessionDump.unesc(f[1]))).let { r ->
                 q(b(r.open))

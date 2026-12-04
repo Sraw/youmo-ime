@@ -88,7 +88,7 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
 | P0 | `pinyin.data`'s vocabulary, dictionary and model; full pinyin's segmenter (typos on or off); one decode from scratch: lattice, beam search, sentences and first words; the parity checks and CI | done |
 | P1 | the rest of a pinyin decode: user words, fuzzy pairs, slips and touches, tones, the coarse list, layer priors, building on the last key's decode; 双拼, nine keys and the grouped keyboards (注音 and 双拼 on them included) | done |
 | P2 | the other input methods' decoding: tables, English, strokes, then phrases, readings, glide, the handwriting decoder, rerank | done: tables' lookup, 笔画's and English's decoding (typed, nine keys, glide, autocorrection), the phrase lookups, the readings, the sentence reranker and the handwriting decoder; pinyin's and tables' glide readings (`PinyinGlide`, `TableGlide`) came with P3's `GlideSession` |
-| P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost`, held to the Kotlin one over the UAT cases | user words, learning, its controls and backups done; sessions: the boundary (`Session`, `Action`, `Snapshot`), the helpers they share, `PinyinSession` (full pinyin, 双拼, the nine keys, grouped keyboards and 注音), the 笔画, table, English, glide and handwriting sessions held to Kotlin's, with the session dump they share; `Engines` and `EngineHost` to come |
+| P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost`, held to the Kotlin one over the UAT cases | user words, learning, its controls and backups done; sessions: the boundary (`Session`, `Action`, `Snapshot`), the helpers they share, `PinyinSession` (full pinyin, 双拼, the nine keys, grouped keyboards and 注音), the 笔画, table, English, glide and handwriting sessions held to Kotlin's, with the session dump they share; `Engines` behind `EngineHost` making every session Kotlin's factory makes (the tables, 笔画, glide, 笔画筛选 and handwriting round the keys among them), held by the engine goldens and real data; the UAT replay through it to come |
 | P4 | Android binds at that door (a `.so` per ABI from cargo-ndk), behind a setting, measured on phones; then the other platforms | |
 | P5 | the Kotlin engine goes | |
 
@@ -217,17 +217,25 @@ into the Kotlin user words on every lookup, and go once the user words move.
    forgets, blocks and pins, undos and unblocks, a sentence picker, held and coarse characters, every setting.
    What the stand-in and the hooks were told follows each step.
    The engine behind its doors (`parity/engine/`, `EngineParityTest` through ime-eval's `EngineDump`): `Engines`
-   on `fixture.data` with made-up emoji and 拆字 files, the English fixture and the 笔画 goldens' `stroke.data`,
+   on `fixture.data` with made-up emoji and 拆字 files, the English fixture, the 笔画 goldens' `stroke.data` and the
+   table goldens' four tables (五笔 twice, as 五笔 and 五笔拼音),
    learning into a log under a script's clocks, driven as the host drives it: `EngineHost.event` with the addon's
    event numbers and the private-use codes of the grouped keyboards (through `KeyboardPair`), settings and field
    contexts, `candidates` and `offers`; the management door's `LearningOp`s on what is shown (long-press menus,
    pins, deletes, blocks, 不联想, reports, undo, overview and lists, removals, 清掉最近, 清空学到的, the habits switch)
-   and the user's words added, blocked and listed with their counts. Six cases: full pinyin with 拆字, 候选词注音,
+   and the user's words added, blocked and listed with their counts; glides (`g`) and the handwriting pad's readings
+   (`i`) as the keyboard hands them in. Nine cases: full pinyin with 拆字, 候选词注音,
    fuzzy pairs and habits off and on; the 14, 18 and nine keys, a layout's own and 注音's nine through the pair;
    three 双拼 schemes as hardware keys and on the 18 keys; the nine keys alone and 注音; English and back; 笔画查字 by
-   full pinyin's u and 双拼's capital U. After each event the snapshot, the first page's candidates and their
-   readings; each answer of the management door. `core/tests/engine_parity.rs` holds the Rust `Engines` to them;
-   five lines of one case are listed there as known to differ (below).
+   full pinyin's u and 双拼's capital U; 笔画 on its keyboard (its order and offers off, habits off) and 笔画筛选's
+   strokes after pinyin, the nine keys and 五笔; the five tables with codes cut short, glided and looked up, their
+   offers to remember words acted on as the keyboard acts on them, their settings, `sameCodes` across them with
+   words added, `tableKeys` and `tableKeyboard`, their order reset; glides on full pinyin, the nine keys, 双拼,
+   English and 五笔, and the pad's readings over pinyin, the nine keys, English, 五笔 and 笔画. After each event the snapshot, the first page's candidates and their
+   readings; each answer of the management door. `core/tests/engine_parity.rs` holds the Rust `Engines` to them.
+   The pinyin decoders over one user model share their look-ahead (`DecoderExtensions`, Kotlin's
+   `decoderExtensions`): made by the first decoder to look ahead, with the scores then, kept for sessions made later
+   and dropped when the user's words change, or with a setting once something was learned.
    The management beyond typing (`parity/engine-ops/`, `EngineOpsParityTest`, the same dump with
    `EngineDumpMore`'s lines): hand-written scripts over `fixture.data`, `parity/rerank/`'s two models as the
    sentence models and `parity/user/`'s character levels. In memory: the dictionary's readings of texts
@@ -240,8 +248,7 @@ into the Kotlin user words on every lookup, and go once the user words move.
    sentence-model level on full pinyin and the nine keys; English's learned words typed in 中英混输 (two
    spellings of one word, forgotten, with it and the habits off). `core/tests/engine_ops_parity.rs` holds the
    Rust `Engines` to them, every line. Where the shape differs: an automatic backup is looked for after each call,
-   not in each commit's listener (a call commits once at most); 生僻字屏蔽's grid takes the tables' characters beyond
-   the BMP from its caller, until the tables are behind `Engines`; the grid and the held texts are not cached.
+   not in each commit's listener (a call commits once at most); the grid and the held texts are not cached.
    Voice through `Engines` (`parity/engine-ops/voice-*.tsv`, `VoiceOpsParityTest`, `EngineDumpMore`'s voice lines):
    `fixture.data` has no characters' readings, so these run over a `voice.data` of their own, characters read
    alike with their tones from two sources and words of them (names among them, some not common). Seven
@@ -317,19 +324,18 @@ handwriting scripts, alone and under an `InkOver`, the readings made up around t
 actions, 89,390 lines; all identical.
 The engine behind its doors (`engine-dump` in both, with the pack's `pinyin.data`, `english.data` and
 `stroke.data`; the pack has no 拆字 or emoji): the six golden cases' scripts, 12,329 events and 674 questions and
-management acts, a `*` taking whatever the real data shows at that index: 56,695 lines, 56,689 identical. The six
-that differ, five in the grouped keyboards' case and one in 双拼's, are one candidate order each, as in the golden
-files' known lines: after a pick on one keyboard, a session made later on another orders a character it learned
-differently (亩 last for `t` where Kotlin keeps its place, on the made-up data). Not yet found; `UserSide` applying
-a step's log changes together is the first suspect (as in the table session above). The sentence models make no
-difference here: the Kotlin run gives the same lines without them.
+management acts, a `*` taking whatever the real data shows at that index: 56,695 lines, all identical. With the
+pack's five tables too: the three cases of 笔画, the tables and glides and ink, 5,928 events and 320 asks and acts,
+22,286 lines; random table sessions on all five (keys, pages, picks, lookups, offers remembered, settings, habits,
+`sameCodes` over the tables' own characters), 6,350 lines; random 笔画 sessions (strokes, `*` and 分词, pages,
+picks, offers remembered), 4,793; glides and the pad's readings over pinyin, 五笔 and 笔画, 3,756. All identical.
 The management beyond typing, on the same pack with its two sentence models (`engine-dump` in both, `EngineDumpMore`'s
 lines): the four ops goldens' scripts, and two over the eval sets' words (`realgen.py`'s, not kept): one over a user
 directory, the dictionary's readings of 304 texts and their characters, two word lists of 1,500 and 400 lines
 imported, dropped and restored, 4 × 12 typing days at each sentence-model level on full pinyin and the nine keys
 with automatic backups, every backup op, removals, a stash and English; one making 生僻字屏蔽's choices over 90 typed
 words, its grid over the real dictionary's characters (no `charlevels.data` in the pack: the fixed ranges). 33,536
-lines, all identical; the six cases above give the same 56,689 of 56,695 with 中英混输's user words synced.
+lines, all identical; the six cases above give the same 56,695 with 中英混输's user words synced.
 Voice through `Engines`, on the same pack (`engine-dump` in both; no recorded segments here, so the scripts come
 from ime-eval's `voice-words/cases.tsv`, a word heard as another, set among pinyin-chat's texts): the 945 cases'
 same-sounding writings (2,835 texts), their n-best lists reranked (heard, meant, with marks), then each case's
@@ -387,7 +393,9 @@ per line.
   word lists they read coming in through traits, which `user::backup_lists` implements, and SHA-256 by hand), `runtime` (`Engines` behind
   `EngineHost`'s typing door and `LearningOp`'s management door, `EngineAssets` with the files handed in at start,
   `EngineSettings`, `Keyboard`, `KeyboardPair`, the field's context, `SessionFactory` (the pinyin family, 笔画查字
-  over it and English; tables and 笔画 through seams, glide and handwriting not yet round the sessions),
+  over it, English, the tables over the owner's shelf (`TableRegistry`, the table language, 五笔拼音's lookup) and
+  笔画, with glide, 笔画筛选 and handwriting round them as Kotlin's `make` puts them; `Seams` for an owner without
+  a shelf),
   `Learner` (`LearningFacade`), `Lexicon` (`UserLexicon`, `UserAdditions`, the 生僻字屏蔽 gate), `learning_ops`
   (`LearningOps`, `UserWord`), `queries` (`LexiconFacade`'s and `EnglishLexicon`'s asks: the dictionary's
   readings, held texts and the grid, English's list), `voice` (`VoiceEditsGlue`, fed each event's commit and the

@@ -47,12 +47,17 @@ pub struct Lexicon<'d> {
     blocked_texts: Option<HashSet<Text>>,
     files: Option<Arc<dyn UserFiles>>,
     english_blocks: Option<Rc<RefCell<EnglishBlocks>>>,
+    // the one book every session shares while habits are on, read at first need
+    phrases: RefCell<Option<PhraseBook>>,
+    common_words: RefCell<Option<CommonWordBook>>,
     // 生僻字屏蔽's held words and the choice they were made of
     held: Option<(RareChoice, Arc<HeldWords>)>,
     // models made so far: which one English's Latin words are listed in
     made: u64,
     latin: Vec<Entry>,
     latin_in: Option<u64>,
+    // texts add() listed since the model was made, in order: each table codes them alone
+    listed_since: Vec<Text>,
 }
 
 impl<'d> Lexicon<'d> {
@@ -68,10 +73,13 @@ impl<'d> Lexicon<'d> {
             fresh: Rc::default(),
             fresh_made: false,
             blocked_texts: None,
+            phrases: RefCell::default(),
+            common_words: RefCell::default(),
             held: None,
             made: 0,
             latin: Vec::new(),
             latin_in: None,
+            listed_since: Vec::new(),
         }
     }
 
@@ -91,6 +99,7 @@ impl<'d> Lexicon<'d> {
     /// `user`: the installed model, made from the lists and the record at first need; its home.
     pub fn user(&mut self, learner: &mut Learner) -> Home<'d> {
         if !self.main_made {
+            self.listed_since.clear();
             let mut model = self.model();
             self.lists.apply_to(&mut model);
             learner.attach(&mut model);
@@ -145,6 +154,16 @@ impl<'d> Lexicon<'d> {
         // a session still holding one keeps it till it is dropped, as Kotlin's would
         self.main = Rc::default();
         self.fresh = Rc::default();
+    }
+
+    /// `listedSince`: tables index into it, so only add() and user() change it.
+    pub fn listed_since(&self) -> &[Text] {
+        &self.listed_since
+    }
+
+    /// `addedChanges`.
+    pub fn added_changes(&self) -> i32 {
+        self.lists.added_changes
     }
 
     /// `addedTexts`: hand-added words' texts in list order.
@@ -223,13 +242,24 @@ impl<'d> Lexicon<'d> {
         true
     }
 
+    /// `addNewWord`: as [Lexicon::add_word], Some(true) only where [text] as [pinyin] was not added already: what an
+    /// undo may take off. None where it does not read so, nothing added.
+    pub fn add_new_word(&mut self, text: &[u16], pinyin: &[u16]) -> Option<bool> {
+        word_lists::entry(&lossy(text), &lossy(pinyin)).map(|e| self.add(&[e]) > 0)
+    }
+
     /// `add`: how many were new; unblocked first, as the user asks for them.
     pub fn add(&mut self, entries: &[Entry]) -> usize {
         self.unblock(entries);
         let new = self.lists.add_all(entries);
         if let Some(side) = self.main.borrow_mut().as_mut() {
             for e in &new {
+                let listings = side.model.listings;
                 side.model.list_by_hand(e);
+                // listed now: the tables code it alone
+                if side.model.listings > listings {
+                    self.listed_since.push(e.text.clone());
+                }
             }
         }
         new.len()
@@ -388,16 +418,23 @@ impl<'d> Lexicon<'d> {
         self.drop_user();
     }
 
-    /// `phrases`: the user's custom phrases over the built-ins; built-ins alone while habits are off.
+    /// `phraseBook`: the user's custom phrases over the built-ins, one book for every session, so a phrase
+    /// deleted in one is gone from all; while habits are off a fresh one each, built-ins alone.
     pub fn phrases(&self, habits: bool) -> PhraseBook {
-        let text = if habits { self.additions.as_ref().map_or("", |a| a.phrases.as_str()) } else { "" };
-        PhraseBook::new(CustomPhrases::parse(text), CustomPhrases::built_in(), Box::new(|_| Ok(())))
+        let book =
+            |text: &str| PhraseBook::new(CustomPhrases::parse(text), CustomPhrases::built_in(), Box::new(|_| Ok(())));
+        if !habits {
+            return book("");
+        }
+        let text = self.additions.as_ref().map_or("", |a| a.phrases.as_str());
+        self.phrases.borrow_mut().get_or_insert_with(|| book(text)).clone()
     }
 
-    /// `commonWords`: read as the phrases are.
+    /// `commonWords`: read once, one book for every session, as the phrases are.
     pub fn common_words(&self) -> CommonWordBook {
         let text = self.additions.as_ref().map_or("", |a| a.common_words.as_str());
-        CommonWordBook::new(CommonWords::parse(text, &|_| HashMap::new()).words, Box::new(|_| Ok(())))
+        let read = || CommonWordBook::new(CommonWords::parse(text, &|_| HashMap::new()).words, Box::new(|_| Ok(())));
+        self.common_words.borrow_mut().get_or_insert_with(read).clone()
     }
 }
 

@@ -106,7 +106,7 @@ fn text_words<'d>(assets: &EngineAssets<'d>) -> TextWords<'d, 'd, ModelScores<'d
 }
 
 // `beyondBasic`: the beyond-BMP code points of [text]
-fn beyond_basic(text: &[u16], into: &mut HashSet<i32>) {
+pub(super) fn beyond_basic(text: &[u16], into: &mut HashSet<i32>) {
     into.extend(code_points(text).filter(|&c| c >= 0x10000).map(|c| c as i32));
 }
 
@@ -154,9 +154,9 @@ impl<'d> Engines<'d> {
         texts.iter().filter(|t| gate.holds(t)).cloned().collect()
     }
 
-    /// `rareGrid`: 生僻字屏蔽's grid of characters the readings know, beyond-BMP ones only where dictionary, tables
-    /// ([table_chars]), parts or the user's words have them; None without levels.
-    pub fn rare_grid(&mut self, table_chars: &dyn Fn(&mut HashSet<i32>)) -> Option<RareGrid> {
+    /// `rareGrid`: 生僻字屏蔽's grid of characters the readings know, beyond-BMP ones only where dictionary, tables,
+    /// parts or the user's words have them; None without levels.
+    pub fn rare_grid(&mut self) -> Option<RareGrid> {
         let assets = self.parts.assets.clone();
         let levels = assets.char_levels()?;
         let home = {
@@ -174,7 +174,9 @@ impl<'d> Engines<'d> {
             }
             beyond_basic(&word, &mut typed);
         }
-        table_chars(&mut typed);
+        if let Some(shelf) = assets.shelf() {
+            shelf.beyond_basic(&mut typed);
+        }
         for c in assets.chaizi_chars() {
             beyond_basic(&u16s(&c), &mut typed);
         }

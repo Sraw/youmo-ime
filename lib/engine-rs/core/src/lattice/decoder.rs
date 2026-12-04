@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::arcs::{ALONE, Lattice, SLIPPED};
-use super::builder::LatticeBuilder;
+use super::builder::{ExtensionsSource, LatticeBuilder};
 use super::search::{BeamSearch, scoring};
 use super::{CoarseWords, Penalties, UserWords, WordScorer};
 use crate::data::{NO_WORD, PinyinDictionary, Vocabulary};
@@ -75,6 +75,8 @@ pub struct DecoderParts<'d> {
     pub tone_allows: Option<ToneAllows<'d>>,
     /// False: over keys alone each match is looked up as everywhere else (tests only).
     pub walks_typed: bool,
+    /// Look-ahead shared with other decoders; None: the decoder's own.
+    pub extensions: Option<&'d dyn ExtensionsSource>,
 }
 
 impl<'d> DecoderParts<'d> {
@@ -98,6 +100,7 @@ impl<'d> DecoderParts<'d> {
             uncounted: None,
             tone_allows: None,
             walks_typed: true,
+            extensions: None,
         }
     }
 }

@@ -383,6 +383,7 @@ impl<'d> Runner<'d> {
             data: d.data,
             index: d.index,
             words: d.text_words,
+            scored_by_user: false,
             strokes: self.on("strokes").then_some((index, d.words)),
             options: StrokeOptions {
                 page_size: self.page,

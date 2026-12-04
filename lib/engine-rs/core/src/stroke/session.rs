@@ -18,7 +18,8 @@ use crate::session::{
     Action, Choice, Clock, FieldJournal, Offer, Offers, Pager, Session, Snapshot, UserSide, Why, offer_rules,
 };
 use crate::text::{Text, code_point_count, u16s};
-use crate::user::{Entry, UserModel};
+use crate::user::scorer::DEFAULT_WEIGHT;
+use crate::user::{Entry, UserModel, UserScorer};
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -60,6 +61,8 @@ pub struct StrokeParts<'d> {
     pub data: &'d PinyinData<'d>,
     pub index: &'d WordIndex<'d, 'd>,
     pub words: &'d ModelWords<'d>,
+    /// [words] weighed with the user's words too, as the engine makes them (`TextWords` over pinyin's user scorer).
+    pub scored_by_user: bool,
     /// None without the strokes' data: nothing found.
     pub strokes: Option<(&'d StrokeIndex<'d, 'd>, &'d StrokeWords<'d, 'd>)>,
     pub options: StrokeOptions,
@@ -361,7 +364,14 @@ impl<'d> StrokeSession<'d> {
             blocked: RefCell::new(None),
             ranks: RefCell::new(None),
         };
-        let found = StrokeFinder::new(index, words, self.p.words, &learned).found(&self.pattern, &before);
+        let pattern = &self.pattern;
+        let found = match self.user.as_ref().filter(|_| self.p.scored_by_user) {
+            Some(u) => {
+                let scored = self.p.words.with_scorer(UserScorer::new(&self.p.data.model, &u.model, DEFAULT_WEIGHT));
+                StrokeFinder::new(index, words, &scored, &learned).found(pattern, &before)
+            }
+            None => StrokeFinder::new(index, words, self.p.words, &learned).found(pattern, &before),
+        };
         if let Some(r) = learned.ranks.into_inner() {
             self.ranks = r;
         }
