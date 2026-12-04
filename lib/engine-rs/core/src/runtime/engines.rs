@@ -104,6 +104,8 @@ pub struct Engines<'d> {
     // 笔画's last remembered word, which its 撤销 may take off
     stroke_remembered: Option<Text>,
     pub(super) upkeep: super::upkeep::Upkeep<'d>,
+    // 语音先问再记 follows voice text as the user edits it; on Engines, not a session, since adding a word drops sessions
+    pub(super) voice: super::voice::VoiceGlue<'d>,
 }
 
 impl<'d> Engines<'d> {
@@ -147,6 +149,7 @@ impl<'d> Engines<'d> {
             ink_ended_before: NO_PIECE,
             stroke_remembered: None,
             upkeep: Default::default(),
+            voice: Default::default(),
         }
     }
 
@@ -231,6 +234,7 @@ impl<'d> Engines<'d> {
         if !self.own_keys && event == event::CHAR && is_own_keys_code(arg) {
             return self.swallowed(im);
         }
+        let voice = self.voice_before(im);
         let own = if self.own_keys { self.settings.own_keyboard() } else { None };
         let full_types = (0..=0xFFFF).contains(&arg) && self.settings.scheme().types(arg as u16);
         let (pair, mut board) = self.split(im);
@@ -243,6 +247,7 @@ impl<'d> Engines<'d> {
         };
         self.stroke_remembered(im, &s, payload);
         self.forgotten();
+        self.voice_answered(im, event, &s, learning, voice);
         self.annotated(im, s)
     }
 
@@ -266,6 +271,12 @@ impl<'d> Engines<'d> {
             self.parts.lexicon.borrow_mut().un_add(text);
             self.stroke_remembered = None;
         }
+    }
+
+    /// `pairs[im]?.showing`: None for an input method of no pair.
+    pub(super) fn pair_showing(&mut self, im: &str) -> Option<Snapshot> {
+        let (pair, board) = self.split(im);
+        pair.map(|p| p.showing(&board))
     }
 
     // a layout's own-keyboard code with none told: swallowed, nothing changed, never handed back to be typed
@@ -471,6 +482,7 @@ impl<'d> Engines<'d> {
     /// `context`: the text before the cursor told to the keyboards ([c]'s offers and host are set here); [im] the
     /// field's starting input method. True where English now offers a word in place of the one before the cursor.
     pub fn context(&mut self, im: &str, c: &Context, learning: bool) -> bool {
+        self.voice_context(c, learning);
         // its session holds what is let go for another input method
         if im != im::STROKE && self.desk.sessions.remove(im::STROKE).is_some() {
             self.desk.keyboards.remove(im::STROKE);

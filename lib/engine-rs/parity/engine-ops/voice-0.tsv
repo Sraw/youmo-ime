@@ -1,0 +1,136 @@
+@settings
+@voicesaid	我们明天见许静	我们明天见许静	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	120	1
+=		x	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
+c	新	行	徐	心	星	许	欣
+e	engine-pinyin	0	117	1
+=		xu	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	徐	许	须	序	续	旭
+e	engine-pinyin	0	106	1
+=		xu j	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐家	徐见	徐静	许家	徐佳	许婧	徐
+e	engine-pinyin	0	105	1
+=		xu ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐家	徐见	徐静	许家	徐佳	许婧	徐
+e	engine-pinyin	0	110	1
+=		xu jin	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	许静	徐敬	须静	许敬	许婧	徐
+e	engine-pinyin	0	103	1
+=		xu jing	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	许静	徐敬	须静	许敬	许婧	徐
+e	engine-pinyin	6	0	1
+=	徐静		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A	徐静	xu jing	许静	-	0	0	0
+?voiceconfirm	我们明天见^	-
+A	徐静	xu jing	许静	-	0	0	0
+@voiceremember
+Q	1
+?words	ADDED
+Q	徐静	xu jing	0	20428	0	0
+?words	LEARNED
+?words	BLOCKED
+@voicesaid	和许婧	我们明天见徐静和许婧	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	120	1
+=		x	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
+c	新	行	徐	心	星	许	欣
+e	engine-pinyin	0	117	1
+=		xu	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	徐	许	须	序	续	旭
+e	engine-pinyin	0	106	1
+=		xu j	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐家	徐静	徐见	徐佳	徐间	许婧	徐
+e	engine-pinyin	0	105	1
+=		xu ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐家	徐静	徐见	徐佳	徐间	许婧	徐
+e	engine-pinyin	0	110	1
+=		xu jin	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	徐敬	徐镜	许静	徐婧	许婧	徐
+e	engine-pinyin	0	103	1
+=		xu jing	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	许静	徐敬	须静	徐镜	许婧	徐
+e	engine-pinyin	6	1	1
+=	许静		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A	许静	xu jing	许婧	-	0	0	0
+?voiceconfirm	我们明天见徐静和^	-
+A	许静	xu jing	许婧	-	0	0	0
+@voicesaid	。我说好的	我们明天见徐静和许静。我说好的	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	104	1
+=		h	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
+c	涵	好	和	候	华	会	寒
+e	engine-pinyin	0	97	1
+=		ha	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	涵	好	寒	号	韩	豪	汉
+e	engine-pinyin	0	111	1
+=		hao	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	好	号	豪
+e	engine-pinyin	0	100	1
+=		hao d	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	好的	号的	好得	豪的	号得	好	号
+e	engine-pinyin	0	101	1
+=		hao de	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	好的	号的	好得	豪的	号得	好	号
+e	engine-pinyin	6	0	1
+=	好的		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+Q	-
+?voiceconfirm	我们明天见徐静和许静。我说^	-
+Q	-
+@voicesaid	张薇来了	别的张薇来了	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	122	1
+=		z	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
+c	在	张	中	子	再	章	种
+e	engine-pinyin	0	104	1
+=		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	张	中	章	种	长	重	涨
+e	engine-pinyin	0	97	1
+=		zha	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	张	章	长	涨
+e	engine-pinyin	0	110	1
+=		zhan	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	张	章	长	涨
+e	engine-pinyin	0	103	1
+=		zhang	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	张	章	长	涨
+e	engine-pinyin	0	119	1
+=		zhang w	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	张伟	张我	章伟	张为	章我	张薇	张
+e	engine-pinyin	0	101	1
+=		zhang we	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	张伟	章伟	张为	张薇	长伟	张	章
+e	engine-pinyin	0	105	1
+=		zhang wei	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	张伟	章伟	张为	张薇	长伟	张	章
+e	engine-pinyin	6	0	1
+=	张伟		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+Q	-
+?voiceconfirm	别的^	-
+Q	-
+?words	ADDED
+Q	徐静	xu jing	0	20428	0	0
+?words	LEARNED
+?words	BLOCKED

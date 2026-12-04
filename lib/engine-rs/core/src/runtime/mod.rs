@@ -24,6 +24,7 @@ pub mod shelf;
 pub mod table_doors;
 pub mod tables;
 pub mod upkeep;
+pub mod voice;
 pub mod word_import;
 pub mod wrapped;
 

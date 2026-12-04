@@ -34,6 +34,7 @@ pub mod table_session_dump;
 pub mod text;
 pub mod user;
 pub(crate) mod util;
+pub mod voice;
 
 pub use data::{DataError, PinyinData};
 pub use lattice::{Candidate, Decoder, DecoderParts, Decoding};

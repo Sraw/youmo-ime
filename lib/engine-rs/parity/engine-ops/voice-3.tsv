@@ -1,0 +1,111 @@
+@settings
+@voicesaid	明天和许静	明天和许静	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-t9	0	57	1
+=		w	0	0	1	1	0	56	0	1		1	0	-1	0	0	-1	0	0
+c	伟	我	新	行	徐	一	英
+y	w	x	y	z
+e	engine-t9	0	56	1
+=		xu	0	0	1	1	0	12	0	1		2	0	-1	0	0	-1	0	0
+c	徐	雨	许	宇	须	语	序
+y	xu	yu	wu	zu	w	x	y	z
+e	engine-t9	0	53	1
+=		xu j	0	0	1	1	0	18	0	1		2	0	-1	0	0	-1	0	0
+c	徐家	雨家	徐见	雨见	徐静	徐	雨
+y	xu	yu	wu	zu	w	x	y	z
+e	engine-t9	0	52	1
+=		xu li	0	0	1	1	0	19	0	1		2	0	-1	0	0	-1	0	0
+c	徐李	雨李	许李	宇李	徐理	徐	雨
+y	xu	yu	wu	zu	w	x	y	z
+e	engine-t9	0	54	1
+=		xu jin	0	0	1	1	0	18	0	1		2	0	-1	0	0	-1	0	0
+c	徐静	雨静	许静	宇静	徐敬	徐	雨
+y	xu	yu	wu	zu	w	x	y	z
+e	engine-t9	0	52	1
+=		xu jing	0	0	1	1	0	18	0	1		2	0	-1	0	0	-1	0	0
+c	徐静	雨静	许静	宇静	徐敬	徐	雨
+y	xu	yu	wu	zu	w	x	y	z
+e	engine-t9	6	0	1
+=	徐静		0	0	0	1	0	0	0	0		3	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A	徐静	xu jing	许静	-	0	0	0
+?voiceconfirm	明天和^	-
+A	徐静	xu jing	许静	-	0	0	0
+@voicesaid	和许婧	明天和徐静和许婧	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-shuangpin	0	120	1
+=		x	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
+c	新	行	徐	心	星	许	欣
+e	engine-shuangpin	0	117	1
+=		xu	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	徐	许	须	序	续	旭
+e	engine-shuangpin	0	106	1
+=		xu j	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐家	徐见	徐静	徐佳	徐间	许婧	徐
+e	engine-shuangpin	0	121	1
+=		xu jing	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+c	徐静	许静	徐敬	须静	徐镜	许婧	徐
+e	engine-shuangpin	6	0	1
+=	徐静		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+Q	-
+?voiceconfirm	明天和徐静和^	-
+Q	-
+@voicesaid	和李明	明天和徐静和许婧和李明	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-shuangpin	0	108	1
+=		l	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	来	了	李	赖	乐	理	料
+e	engine-shuangpin	0	105	1
+=		li	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	李	理	里	力	丽	立	黎
+e	engine-shuangpin	0	109	1
+=		li m	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	黎明	李明	李们	理们	李门	李铭	李
+e	engine-shuangpin	0	121	1
+=		li ming	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	黎明	李明	理明	李名	里明	李铭	李
+e	engine-shuangpin	6	3	1
+=	李名		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	1
+A	李名	li ming	李明	-	0	0	0
+?voiceconfirm	明天和徐静和许婧和^	-
+A	李名	li ming	李明	-	0	0	0
+@prediction	on
+@settings
+@voicesaid	我们开心	我们开心	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	1	0	1
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+e	engine-pinyin	0	107	1
+=		k	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	开	可	凯	科	客
+e	engine-pinyin	0	97	1
+=		ka	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	开	凯
+e	engine-pinyin	0	105	1
+=		kai	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	开	凯
+e	engine-pinyin	6	0	1
+=	开		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	心	会
+e	engine-pinyin	6	0	1
+=	心		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+?voiceputin	^
+Q	0
+Q	-
+?voiceconfirm	我们开^	-
+Q	-
