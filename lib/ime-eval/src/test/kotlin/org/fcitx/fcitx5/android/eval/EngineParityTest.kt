@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.eval
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
@@ -12,17 +13,23 @@ import org.fcitx.fcitx5.android.engine.reading.Zhuyin
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
+import org.fcitx.fcitx5.android.engine.stroke.Strokes
+import org.fcitx.fcitx5.android.engine.table.TableDictionary
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
+import java.nio.ByteBuffer
+import java.util.Locale
 import kotlin.random.Random
 
 /**
  * The Rust engine's golden files for the engine behind its doors (lib/engine-rs/parity/engine): [EngineDump] scripts
  * over the made-up `fixture.data` with made-up emoji and 拆字 files (`engine/files`), learning into an in-memory
- * record under a made-up clock. Keys go to pinyin's and 双拼's pairs as the keyboards send them (letters, grouped
- * codes, nine-key digits, zhuyin), settings change between, fields start, and the management door acts on what is
- * shown. `-Pparity.record=true` writes them anew.
+ * record under a made-up clock, and the table goldens' tables (`engine/table`). Keys go to pinyin's and 双拼's pairs
+ * as the keyboards send them (letters, grouped codes, nine-key digits, zhuyin), to the tables, 笔画 and 笔画筛选,
+ * glides and the handwriting pad's readings; settings change between, fields start, and the management door acts
+ * on what is shown. `-Pparity.record=true` writes them anew.
  */
 class EngineParityTest {
 
@@ -38,9 +45,16 @@ class EngineParityTest {
             File(files, InputMethodCatalog.CHAIZI_DATA).writeText(CHAIZI)
             File(parity, "english/fixture.data").copyTo(File(files, InputMethodCatalog.ENGLISH_DATA), overwrite = true)
             File(parity, "stroke/stroke.data").copyTo(File(files, InputMethodCatalog.STROKE_DATA), overwrite = true)
+            // 五笔拼音 over the 五笔 fixture: its own options and lookup are what differ
+            for ((from, to) in listOf("wubi" to "wbx", "wubi" to "wbpy", "cangjie" to "cj", "zrm" to "zrm", "erbi" to "erbi")) {
+                File(parity, "table/$from.data").copyTo(File(files, "${InputMethodCatalog.TABLE_DIR}/$to.data"), overwrite = true)
+            }
             for (n in CASES.indices) {
-                val script = Script(Random(SEED + n)).also { CASES[n](it) }.lines
-                File(dir, "case-$n.tsv").bufferedWriter().use { EngineDump.run(data, files, script.asSequence(), it) }
+                val script = Script(Random(SEED + n), parity).also { CASES[n](it) }.lines
+                val out = StringBuilder()
+                val offers = Offers(Random(SEED + n))
+                EngineDump.run(data, files, script.asSequence().flatMap { offers.acted(out) + it }, out)
+                File(dir, "case-$n.tsv").writeText(out.toString())
             }
         }
         for (n in CASES.indices) {
@@ -52,8 +66,33 @@ class EngineParityTest {
         }
     }
 
+    /**
+     * At recording, a table's word offer acted on now and then as soon as one is shown, as its keyboard tells it: shown,
+     * one of its words remembered (the field ending with it, as the session wrote it), the word remembered undone.
+     */
+    private class Offers(private val random: Random) {
+        fun acted(out: CharSequence): List<String> {
+            val at = out.lastIndexOf("\n=\t")
+            if (at < 0) return emptyList()
+            val action = out.substring(out.lastIndexOf("\n", at - 1) + 1, at).split('\t')
+            if (action[0] != "e" && action[0] != "i") return emptyList()
+            val shown = out.substring(at + 1).lines()
+            val offer = shown.firstOrNull { it.startsWith("wo\t") }?.split('\t')
+            val remembered = shown.firstOrNull { it.startsWith("rm\t") }?.substring(3)
+            fun e(payload: String) = "e\t${action[1]}\t${EngineEvent.CHAR}\t${Keyboard.REMEMBER}\t1\t$payload"
+            return when {
+                remembered != null && random.nextInt(3) == 0 -> listOf(e("unremember\t$remembered"))
+                offer != null && random.nextInt(3) != 0 -> {
+                    val i = random.nextInt((offer.size - 2) / 2)
+                    listOfNotNull(e("shown\t${offer[1]}").takeIf { random.nextInt(4) != 0 }, e("remember\t${offer[1]}\t$i\t${offer[2 + 2 * i]}"))
+                }
+                else -> emptyList()
+            }
+        }
+    }
+
     /** A user on one input method's keyboards: syllables typed as each keyboard sends them, picked, long-pressed. */
-    private class Script(private val random: Random) {
+    private class Script(private val random: Random, private val parity: File) {
         val lines = ArrayList<String>()
         private var uptime = 1_000L
         private var at = 1_765_000_000_000L
@@ -177,8 +216,10 @@ class EngineParityTest {
 
         private fun text() = SessionDump.esc(List(r(5)) { Character.toString(0x4e00 + r(180)) }.joinToString(""))
 
-        fun typing(steps: Int) {
+        /** [steps] sentences typed and ended, [between] before each. */
+        fun typing(steps: Int, between: () -> Unit = {}) {
             repeat(steps) {
+                between()
                 type(if (r(10) < 7) pool.random(random) else sentence())
                 if (r(4) == 0) ask()
                 end()
@@ -199,6 +240,48 @@ class EngineParityTest {
             keys = { s -> s.map(code).takeIf { null !in it }?.filterNotNull().orEmpty() }
             event = EngineEvent.CHAR
         }
+
+        /** A glide through [word]'s keys on QWERTY or the nine keys, wobbling; none under two keys. */
+        fun glide(word: String, nine: Boolean = false) {
+            val at = word.mapNotNull { (if (nine) NINE_AT else QWERTY_AT)[it.lowercaseChar()] }
+            if (at.size < 2) return
+            val points = ArrayList<Pair<Double, Double>>()
+            for ((i, p) in at.withIndex()) {
+                if (i == 0) {
+                    points += p
+                    continue
+                }
+                val (px, py) = at[i - 1]
+                for (s in 1..4) points += (px + (p.first - px) * s / 4) to (py + (p.second - py) * s / 4)
+            }
+            fun wobble() = random.nextDouble(-0.15, 0.15)
+            val path = points.joinToString(",") { (x, y) -> String.format(Locale.ROOT, "%.2f,%.2f", x + wobble(), y + wobble()) }
+            tick()
+            lines += "g\t$im\t$path\t${if (nine) "#" else "@"}\t${if (r(6) == 0) 1 else 0}\t0"
+        }
+
+        private var piece = 0
+
+        /** The handwriting pad's reading of [chars], best first, shown or not; a new stroke group now and then. */
+        fun ink(chars: List<String>, shown: Boolean = r(8) != 0) {
+            if (r(3) == 0) piece++
+            val scores = chars.map { -r(17) / 4.0 }.sortedDescending()
+            tick()
+            lines += "i\t$im\t${if (shown) 1 else 0}\t$piece" + chars.zip(scores).joinToString("") { (c, s) -> "\t${SessionDump.esc(c)}\t$s" }
+        }
+
+        /** Pinyin typed into a table's lookup after [key] (its 拼 key or [Keyboard.LOOKUP]), then a pick. */
+        fun lookUp(key: Int) {
+            e(EngineEvent.CHAR, key)
+            for (c in List(1 + r(2)) { SYLLABLES[r(SYLLABLES.size)] }.joinToString("")) e(EngineEvent.CHAR, c.code)
+            e(EngineEvent.PICK, r(3))
+        }
+
+        /** Up to four characters of the fixture's, as the pad reads them. */
+        fun inkChars() = List(r(5)) { Character.toString(0x4e00 + r(180)) }
+
+        /** Table [name] of lib/engine-rs/parity/table. */
+        fun table(name: String) = TableDictionary(CodeTable.load(ByteBuffer.wrap(File(parity, "table/$name.data").readBytes())))
     }
 
     private companion object {
@@ -221,6 +304,33 @@ class EngineParityTest {
         val CHAIZI = "yiyi\t一 丁 七\ndade\t三 上\nshi\t丄 丅\n"
 
         val OWN = listOf("qwe", "rty", "uio", "p", "asd", "fgh", "jkl", "zxc", "vbn", "m")
+
+        // key centres in key widths, rows 1.4 high, as GlideLayout's QWERTY and nineKeys() place them
+        const val ROW = 1.4
+        val QWERTY_AT: Map<Char, Pair<Double, Double>> = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm").flatMapIndexed { r, row ->
+            row.mapIndexed { i, c -> c to (listOf(0.0, 0.5, 1.5)[r] + i + 0.5 to ROW * (r + 0.5)) }
+        }.toMap()
+        val NINE_AT: Map<Char, Pair<Double, Double>> = ('2'..'9').flatMap { d ->
+            val k = d - '1'
+            NineKeyLetters.STANDARD.letters(d).map { it to (k % 3 + 0.5 to ROW * (k / 3 + 0.5)) }
+        }.toMap()
+
+        // 笔画's patterns as typed: strokes (h s p n z), `*` any stroke, `'` the next character's
+        val STROKE_PATTERNS = listOf("h", "s", "p", "n", "z", "hs", "hh", "sp", "pn", "hz", "hsp", "hhs", "spn", "h*", "*s", "hs'h", "h'p", "hspnz")
+
+        fun strokeKey(c: Char): Int = when (c) {
+            StrokeKeys.WILDCARD -> StrokeKeys.ANY
+            StrokeKeys.SEPARATOR -> StrokeKeys.SPLIT
+            else -> StrokeKeys.CHARS[Strokes.KEYS.indexOf(c)]
+        }.code
+
+        // each table and its file among the goldens'
+        val TABLES = listOf(
+            InputMethodCatalog.WUBI to "wubi", InputMethodCatalog.CANGJIE to "cangjie", InputMethodCatalog.ZIRANMA to "zrm",
+            InputMethodCatalog.ERBI to "erbi", InputMethodCatalog.WUBI_PINYIN to "wubi",
+        )
+
+        val ADDS = listOf("佛系" to "fo'xi", "躺平" to "tang'ping", "打工人" to "da'gong'ren", "一丁" to "yi'ding", "上下" to "shang'xia")
 
         // each symbol's key on 注音九键 as the keyboard sends it
         fun zhuyinNine(s: String): List<Int>? {
@@ -338,9 +448,142 @@ class EngineParityTest {
                 }
                 s.typing(50)
             },
+            // 笔画 on its keyboard with offers, its own order and offers off, habits off; then 笔画筛选 while composing
+            { s ->
+                s.set("settings")
+                s.im = InputMethodCatalog.STROKE
+                s.keys = { w -> w.map(::strokeKey) }
+                s.words(STROKE_PATTERNS)
+                // a field started on 笔画 makes its word buckets in place; else a thread of their own races the keys
+                s.lines += "@context\t${s.im}\ton\t\ts\t-"
+                s.typing(50)
+                s.set("table\t${EngineSettings.STROKE_GROUP}:order=0,offer=0", "settings")
+                s.typing(25)
+                s.lines += "!habits\toff"
+                s.typing(20)
+                s.lines += "!habits\ton"
+                s.set("table\t-", "page\t4", "settings")
+                s.typing(15)
+                s.lines += "!list\tTABLE_BLOCKS"
+                fun filtered(keys: (String) -> List<Int>): (String) -> List<Int> =
+                    { w -> keys(w) + if (s.r(3) == 0) List(1 + s.r(3)) { Keyboard.STROKES.first + s.r(Strokes.KEYS.length) } else emptyList() }
+                s.letters(InputMethodCatalog.PINYIN)
+                s.words(SYLLABLES)
+                s.keys = filtered(s.keys)
+                s.typing(40)
+                s.grouped(InputMethodCatalog.T9) { c -> NineKeyLetters.STANDARD.key(c).code }
+                s.keys = filtered(s.keys)
+                s.typing(30)
+                val wubi = s.table("wubi")
+                s.letters(InputMethodCatalog.WUBI)
+                s.words((0 until wubi.size).map(wubi::code).filter { it.isNotEmpty() && it[0] in wubi.keys }.distinct())
+                s.keys = filtered(s.keys)
+                s.typing(25)
+            },
+            // the tables: their codes, cut short, glided and looked up, offers, settings, habits off; their doors
+            { s ->
+                s.set("settings")
+                val texts = ArrayList<String>()
+                for ((im, name) in TABLES) {
+                    val t = s.table(name)
+                    val codes = (0 until t.size).map(t::code).filter { it.isNotEmpty() && it[0] in t.keys }.distinct()
+                    texts += (0 until t.size).map(t::text)
+                    s.letters(im)
+                    s.words(codes.map { c -> if (s.r(4) == 0) c.take(1 + s.r(c.length)) else c })
+                    s.lines += "?tablekeyboard\t$im"
+                    s.typing(22) {
+                        when (s.r(8)) {
+                            0, 1 -> s.glide(codes[s.r(codes.size)] + codes[s.r(codes.size)])
+                            2 -> s.lookUp(if (im == InputMethodCatalog.WUBI) 'z'.code else Keyboard.LOOKUP)
+                            else -> Unit
+                        }
+                    }
+                    s.lines += "?tablekeys\t$im"
+                    s.lines += "?tablekeyboard\t$im"
+                }
+                val ims = TABLES.map { it.first }
+                // a table cuts short words of three or four of its characters more than of two
+                val chars = texts.filter { it.codePointCount(0, it.length) == 1 }.distinct()
+                fun sameCodes() {
+                    val asked = List(30) { if (s.r(8) == 0) ADDS[s.r(ADDS.size)].first else List(2 + s.r(3)) { chars[s.r(chars.size)] }.joinToString("") }
+                    val among = ims.shuffled(Random(s.r(1000))).take(1 + s.r(ims.size))
+                    s.lines += "?samecodes\t${among.joinToString(",")}\t" + asked.joinToString("\t") { SessionDump.esc(it) }
+                }
+                repeat(6) { sameCodes() }
+                for ((w, py) in ADDS) s.lines += "@addword\t$w\t$py"
+                repeat(6) { sameCodes() }
+                s.set(
+                    "table\tWubi:auto=0,hint=0,order=1,labels=Roots,offer=1", "table\tCangjie:labels=Names,order=1",
+                    "table\tErbi:offer=0,hint=1", "table\tZiranma:auto=1,order=0", "settings",
+                )
+                for ((im, name) in TABLES.take(4)) {
+                    val t = s.table(name)
+                    s.letters(im)
+                    s.words((0 until t.size).map(t::code).filter { it.isNotEmpty() && it[0] in t.keys }.distinct())
+                    s.lines += "?tablekeyboard\t$im"
+                    s.typing(12)
+                }
+                s.lines += "!habits\toff"
+                repeat(3) { sameCodes() }
+                s.letters(InputMethodCatalog.WUBI)
+                s.typing(10)
+                s.lines += "!habits\ton"
+                s.lines += "!list\tTABLE_BLOCKS"
+                s.lines += "!resettableorder\t${InputMethodCatalog.WUBI}"
+                s.set("table\t-", "settings")
+                for ((im, _) in TABLES) s.lines += "@make\t$im"
+                repeat(3) { sameCodes() }
+                s.typing(10)
+            },
+            // glides on pinyin, the nine keys, 双拼, English and a table; the handwriting pad's readings over them and 笔画
+            { s ->
+                s.set("settings")
+                fun syllables() = List(1 + s.r(3)) { SYLLABLES[s.r(SYLLABLES.size)] }.joinToString("")
+                fun pad() {
+                    if (s.r(5) == 0) s.lines += "?inkended" else s.ink(s.inkChars())
+                }
+                s.letters(InputMethodCatalog.PINYIN)
+                s.words(SYLLABLES)
+                s.typing(40) {
+                    when (s.r(4)) {
+                        0, 1 -> s.glide(syllables())
+                        2 -> pad()
+                        else -> Unit
+                    }
+                }
+                s.grouped(InputMethodCatalog.T9) { c -> NineKeyLetters.STANDARD.key(c).code }
+                s.typing(25) { if (s.r(2) == 0) s.glide(syllables(), nine = true) else if (s.r(3) == 0) pad() }
+                val scheme = EngineSettings.SCHEMES.getValue("Ziranma")
+                s.set("shuangpin\tZiranma", "settings")
+                s.im = InputMethodCatalog.SHUANGPIN
+                s.keys = { syl -> scheme.encode(Syllables.id(syl))?.map { it.code }.orEmpty() }
+                s.typing(20) {
+                    if (s.r(2) == 0) s.glide(List(1 + s.r(2)) { scheme.encode(Syllables.id(SYLLABLES[s.r(SYLLABLES.size)])).orEmpty() }.joinToString(""))
+                }
+                s.letters(InputMethodCatalog.ENGLISH)
+                s.words(ENGLISH.map { "$it " })
+                s.typing(30) { if (s.r(2) == 0) s.glide(ENGLISH[s.r(ENGLISH.size)]) else if (s.r(4) == 0) pad() }
+                val wubi = s.table("wubi")
+                val codes = (0 until wubi.size).map(wubi::code).filter { it.isNotEmpty() && it[0] in wubi.keys }.distinct()
+                s.letters(InputMethodCatalog.WUBI)
+                s.words(codes)
+                s.typing(20) { if (s.r(3) == 0) s.glide(codes[s.r(codes.size)]) else if (s.r(2) == 0) pad() }
+                s.im = InputMethodCatalog.STROKE
+                s.keys = { w -> w.map(::strokeKey) }
+                s.words(STROKE_PATTERNS)
+                // a field started on 笔画 makes its word buckets in place; else a thread of their own races the keys
+                s.lines += "@context\t${s.im}\ton\t\ts\t-"
+                s.typing(20) { if (s.r(2) == 0) pad() }
+                s.letters(InputMethodCatalog.PINYIN)
+                s.words(SYLLABLES)
+                s.lines += "!habits\toff"
+                s.typing(15) { if (s.r(2) == 0) pad() else s.glide(syllables()) }
+                s.lines += "!habits\ton"
+                s.lines += "?inkended"
+            },
         )
 
         /** A case's script back from its dump: the lines it echoed. */
-        fun scriptOf(dump: String) = dump.lineSequence().filter { it.isNotEmpty() && (it[0] in "@?!" || it.startsWith("e\t")) }
+        fun scriptOf(dump: String) = dump.lineSequence().filter { it.isNotEmpty() && (it[0] in "@?!" || it.length > 1 && it[0] in "egi" && it[1] == '\t') }
     }
 }

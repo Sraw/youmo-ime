@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Each input method's session from the settings and the user's habits (`SessionFactory.kt`). The pinyin family,
-//! 笔画查字 over full pinyin and 双拼, glide over them, and English are made here; tables and 笔画 are reached
-//! through [Seams], and an [Unported] session stands in where no seam answers. 笔画筛选 and handwriting over the
-//! keys go round them as Kotlin's `make` puts them.
+//! Each input method's session from the settings and the user's habits (`SessionFactory.kt`): the pinyin family
+//! with 笔画查字 over full pinyin and 双拼, English, and the tables and 笔画 over the owner's [Shelf]; glide, 笔画筛选
+//! and handwriting over the keys go round them as Kotlin's `make` puts them. With no shelf, the tables and 笔画 are
+//! asked of [Seams], and an [Unported] session stands in where none answers.
 
 use super::assets::EngineAssets;
 use super::extensions::DecoderExtensions;
@@ -112,8 +112,8 @@ impl<'d> Parts<'d> {
     }
 }
 
-/// The construction seams for the input methods whose sessions other parts port (`SessionFactory.table`,
-/// `EnglishSession(...)`, `stroke`): each gets the same parts the Kotlin factory passes; None where not ported yet.
+/// The tables' and 笔画's sessions for an owner that hands in no [Shelf] (`SessionFactory.table`, `stroke`): each gets
+/// the same parts the Kotlin factory passes; None for an [Unported] one.
 pub trait Seams<'d> {
     /// A table's session (`table(im, s)`): its dictionary, options from [settings], the shared language.
     fn table(&self, _im: &str, _settings: &EngineSettings, _parts: &Parts<'d>) -> Option<Box<dyn EngineSession + 'd>> {
