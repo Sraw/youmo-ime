@@ -59,5 +59,19 @@
             android:textColor="?attr/colorPrimary"
             android:textSize="16sp"
             android:visibility="gone" />
+
+        <!-- where the system's picker does not come up or lacks this keyboard, its settings choose the default too -->
+        <TextView
+            android:id="@+id/ime_settings_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:text="@string/guide_ime_settings"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="16sp"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

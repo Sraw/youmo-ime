@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.ui.setup
 
 import android.content.Context
 import android.os.Looper
+import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
@@ -121,6 +122,18 @@ class SetupPagesTest {
         assertTrue(a.shows(a.getString(R.string.learning_restore_onboarding)))
         val select = open(GuidePolicy.SELECT)
         assertTrue(select.texts().any { it.id == R.id.title_text && it.text.toString() == select.getString(R.string.guide_select_title) })
+    }
+
+    /** Where the system's picker does not come up or lacks this keyboard: its settings, from the select page alone. */
+    @Test
+    @Uat("GD-20")
+    fun theSelectPageOpensTheSystemsKeyboardSettings() {
+        val enable = open(GuidePolicy.ENABLE)
+        assertFalse(enable.shows(enable.getString(R.string.guide_ime_settings)))
+        val a = open(GuidePolicy.SELECT)
+        val line = a.texts().single { it.text.toString() == a.getString(R.string.guide_ime_settings) }
+        assertTrue(line.performClick())
+        assertEquals(Settings.ACTION_INPUT_METHOD_SETTINGS, shadowOf(a).nextStartedActivity?.action)
     }
 
     /** One heading on every page: the app's icon small, the title beside it. */

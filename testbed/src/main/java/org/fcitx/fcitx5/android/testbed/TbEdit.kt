@@ -239,6 +239,29 @@ class TbEdit(context: Context, val name: String, private val log: EventLog) : Ed
     }
 }
 
+/** A widget's own text field (AutoCompleteTextView, a SearchView's) in the state and the log under [name]: its inputType is the widget's. */
+class TbWatched(val name: String, private val view: TextView, private val log: EventLog) : Stateful {
+    init {
+        view.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable) = log.event(name, "text", state().put("detail", "「$s」"))
+        })
+        Fields.live.add(WeakReference(this))
+    }
+
+    override fun state(): JSONObject {
+        val t = view.editableText
+        return JSONObject().put("name", name).put("text", t.toString())
+            .put("selStart", view.selectionStart).put("selEnd", view.selectionEnd)
+            .put("compStart", BaseInputConnection.getComposingSpanStart(t))
+            .put("compEnd", BaseInputConnection.getComposingSpanEnd(t))
+            .put("focused", view.isFocused).put("batch", 0).put("inputType", "0x" + view.inputType.toString(16))
+            .put("hint", view.hint?.toString() ?: "")
+            .put("desc", view.contentDescription?.toString() ?: "")
+    }
+}
+
 /** A terminal-like view as Termux does it: TYPE_NULL to the IME, which then sends key events. */
 class TbTerminal(context: Context, val name: String, private val log: EventLog) : View(context), Stateful {
     private val buffer = StringBuilder()

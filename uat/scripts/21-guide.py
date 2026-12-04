@@ -124,7 +124,7 @@ def gd01(d):
     s = on(d, "启用输入法", "已启用", "以前用过？从备份恢复")
     check(not s.find(text="去启用"), "已启用还显示「去启用」")
     button(d, "下一步")
-    on(d, "选为默认输入法", "已选好")
+    on(d, "选为默认输入法", "已选好", "打开系统的输入法设置")
     button(d, "下一步")
     s = on(d, "已导入文字包 v", contains=True)
     said = [t for t in s.texts() if "已导入" in t]
@@ -155,6 +155,25 @@ def gd01(d):
     open_app(d)
     s = d.screen()
     check(d.at_home(s), f"再打开是 {s.texts()[:8]}")
+
+
+@case("GD-20", base="B0-设置", mutates=True)
+def gd20(d):
+    as_new(d)
+    open_app(d)
+    on(d, "开始")
+    button(d, "开始")
+    s = on(d, "启用输入法", "已启用")
+    check(not s.find(text="打开系统的输入法设置"), "启用页也有「打开系统的输入法设置」")
+    button(d, "下一步")
+    on(d, "选为默认输入法", "打开系统的输入法设置")
+    d.tap_text("打开系统的输入法设置", after=1.5)
+    s = d.screen()
+    pkgs = {n.pkg for n in s.app()}
+    check(PKG not in pkgs and any("settings" in p for p in pkgs), f"点了以后是 {sorted(pkgs)}：{s.texts()[:8]}")
+    d.back(1.0)
+    on(d, "选为默认输入法", "已选好")
+    return f"系统设置页：{s.texts()[:4]}"
 
 
 @case("GD-02", base="B0-设置", mutates=True)
