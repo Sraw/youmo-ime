@@ -514,3 +514,17 @@
 - **操作**：看 D 键的角标；长按 D 看弹出，选 U，点 N F N F N F（niu niu niu），看候选（截图），点「犇」；清空，长按 D 选 U，打 shui shui shui（S C S C S C），看候选（截图）；方案换回小鹤（全键盘），长按 d 看弹出。
 - **预期**：D 的角标和长按首选仍是 `+`，弹出是 `+ D ð U`；选 U 后编码行 `U`，niuniuniu 前三个里有「犇」，点了框里是「犇」；shuishuishui 有「淼」；U 后打 h、s 这些不进笔画查字。26 键的 d 弹出还是 `+ D ð`，没有 U。
 - **JVM**：ime-core `EnginesShuangpinChaiziTest.luan17sUReadsPartsButNoStrokes`、`ShuangpinPartsTest.luan17sTwoInitialKeysOfferEachSpellingsCommonestBeforeAnyRarer`、`KeyResolverTest.luan17sKeysAreItsOwnTheFullKeyboardsAsBuiltIn`（`luan17/d` 是 `+ D ð U`，`full/d` 不变）；`ChaiziAllKeyboardsUatTest.luan17sDTypesUThenItsPartsKeys`（:lib:ime-eval:uatTest，真数据）；设备上跑。
+
+## 往后看候选时点的就是看到的
+
+### SP-90 [P0] 乱序17：打过的词按声母读出来时，展开候选点的字就是上屏的字
+- **前提**：B0-双拼；**方案** 选"乱序17"；先打一次「相反」（X C F N，点「相反」，再删掉）。
+- **操作**：点 X、CF、T、Q（xiu tian），看候选栏；点展开，在展开页点「秀」；删掉，再打一遍，展开后收起，在候选栏上往右滑，点第 8 个候选。
+- **预期**：第一次出候选，栏上第 7 个就是「相反」（不是展开或往后滑以后才插进来）；展开页里没有出现两次的词；点「秀」后编码行是「秀tian」；栏上点第 8 个，编码行开头就是点的那个字。
+- **JVM**：`CandidatesReadOnUatTest.luan17sTapOnTheExpandedPanelPicksTheWordItShowed`（:lib:ime-eval:uatTest，真数据）、`CandidatesReadOnUatTest.noKeyboardMovesWhatTheBarFetchedForAWordTypedOnce`（全拼、九键、拼音 14/18 键、自然码、小鹤全键盘/14/18/九键、乱序17：打过 10 个词后按声母 + tian，栏上取过的 39 个在读到 150 个以后都不动）、ime-core `PinyinSessionReadOnTest`、`EngineListReadOnTest`（宿主：引擎在宿主取表后重排，点的仍是看到的词）；设备上不跑脚本，合入后在模拟器上手工照做一遍。
+
+### SP-91 [P1] 双拼 18 键：展开页和栏上第 7 个以后的词，点哪个上屏哪个
+- **前提**：B0-双拼；**方案** 选"小鹤"，键盘换成 18 键；先打一次「特别」（te bie，点「特别」，再删掉）。
+- **操作**：打 t、b（声母）和 tian，点展开，点第二行的一个单字；删掉，再打一遍，展开后收起，点栏上第 8 个候选。
+- **预期**：两次编码行开头都是点的那个字，不是它前面（左边、上一行）的那个。
+- **JVM**：`CandidatesReadOnUatTest.xiaohe18sPanelAndBarPastTheSixthPickTheWordShown`（:lib:ime-eval:uatTest，真数据）；`GridPickReadOnUatTest.aGridCellPutsInTheWordItShows`（App，Robolectric：真宿主、真栏和展开页，引擎在展开时重排，点「词20」上屏「词20」）；设备上不跑脚本，合入后在模拟器上手工照做一遍。

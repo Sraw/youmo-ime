@@ -121,6 +121,12 @@ sealed class Action {
     /** The candidate at [index] of all (a tap on the host's list). */
     data class Pick(val index: Int) : Action()
 
+    /**
+     * What a pick's or a long press's event carries as its payload: the candidate's [text] as the host showed it at the
+     * event's index. The engine acts where that text is now, or not at all; no session is given it.
+     */
+    data class Shown(val text: String) : Action()
+
     /** Forgets what was learned of the candidate at [index] of all, then rereads. */
     data class Forget(val index: Int) : Action()
 

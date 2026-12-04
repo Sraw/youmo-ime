@@ -107,7 +107,7 @@ class KeyboardTest {
                     predicting = false
                 }
                 Action.DropPredictions -> predicting = false
-                Action.NextPage, Action.PreviousPage, is Action.Forget, is Action.Pin, is Action.Unpin, is Action.Block, is Action.Ink, is Action.Glide, is Action.Stroke, is Action.Syllable, is Action.Letter, is Action.NineKey, is Action.Cursor, is Action.Step, Action.LookUp, is Action.Remember, is Action.Unremember, is Action.OfferShown -> {}
+                Action.NextPage, Action.PreviousPage, is Action.Forget, is Action.Pin, is Action.Unpin, is Action.Block, is Action.Ink, is Action.Glide, is Action.Stroke, is Action.Syllable, is Action.Letter, is Action.NineKey, is Action.Cursor, is Action.Step, Action.LookUp, is Action.Remember, is Action.Unremember, is Action.OfferShown, is Action.Shown -> {}
             }
             val shown = all()
             val remembered = (action as? Action.Remember)?.let { OfferedWord(it.before, "iije") }
@@ -451,6 +451,33 @@ class KeyboardTest {
         type("ab")
         assertEquals("a!", keyboard.onEvent(EngineEvent.PICK, 1).commit)
         assertEquals(Action.Pick(1), session.actions.last())
+    }
+
+    // the session read on since the host fetched its list: the word the host showed is the one taken
+    @Test
+    fun aPickCarryingItsTextTakesThatWordWhereItIsNow() {
+        type("ab")
+        assertEquals("a!", keyboard.onEvent(EngineEvent.PICK, 0, payload = Action.Shown("a!")).commit)
+        assertEquals(Action.Pick(1), session.actions.last())
+    }
+
+    @Test
+    fun aPickOfAWordNoLongerListedTakesNothing() {
+        type("ab")
+        val s = keyboard.onEvent(EngineEvent.PICK, 0, payload = Action.Shown("XY"))
+        assertEquals("", s.commit)
+        assertEquals("ab", s.preedit)
+        assertTrue(s.handled)
+        assertTrue(session.actions.none { it is Action.Pick })
+    }
+
+    @Test
+    fun aLongPressCarryingItsTextActsOnThatWordOrNone() {
+        type("ab")
+        keyboard.onEvent(EngineEvent.BLOCK, 0, payload = Action.Shown("a!"))
+        assertEquals(Action.Block(1), session.actions.last())
+        keyboard.onEvent(EngineEvent.PIN, 1, payload = Action.Shown("XY"))
+        assertEquals(Action.Block(1), session.actions.last())
     }
 
     @Test

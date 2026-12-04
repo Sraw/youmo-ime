@@ -15,6 +15,9 @@ internal class Pager(val size: Int) {
 
     val from: Int get() = page * size
 
+    /** The texts of the page as last shown, for a digit typed on it: the word it showed, though the list read on since. */
+    var shown: List<String> = emptyList()
+
     val hasPrevious: Boolean get() = page > 0
 
     fun reset() {

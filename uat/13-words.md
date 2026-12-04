@@ -69,6 +69,12 @@ adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/wor
 - **预期**：另存前提示用这台手机的人都能拷走这份文件；"下载"里多了 `youmo-learning-<年月日>.fxlb`；恢复后 **导入的词** 里仍是 `big-words.txt` 那一批，1001 个词，能整批撤掉。（用户词库的 **导出** 也是这样的 `.fxlb`，同样带着这一批，见 WD-10。）
 - **JVM**：`LexiconUatTest.aBackupKeepsTheImportedBatch`（:lib:ime-eval:uatTest，真数据）（另存的备份恢复后仍是 big-words.txt 那一批 1001 个，能整批撤掉（另存前的提示是界面））；设备上不跑。
 
+### WD-68 [P1] 导入的词：往后翻、展开以后点它，上屏的就是它；简拼下也在前几页
+- **前提**：B0；导入一批词库里没有的 shi jian 词（40 个，如「时剑」「石舰」，并入"用户词库"）。
+- **操作**：分别打 shijian、sj、shij、sjgl、shijianguanli，看候选在哪里出现导入的词；把候选往后滑、点展开，再点栏上或展开页里的一个导入的词。
+- **预期**：shijian、sj、shij 的前 40 个候选里就有导入的词（sjgl、shijianguanli 在整句后面，前 100 个里有）；往后滑、展开以后，已经看到的候选位置都不变；点的导入的词就是上屏（或编码行开头）的那个。
+- **JVM**：`CandidatesReadOnUatTest.importedWordsStayWhereTheBarShowedThemAndATapTakesThem`（:lib:ime-eval:uatTest，真数据）、`CandidatesReadOnUatTest.noHabitMovesWhatTheBarFetched`（全拼和小鹤，学过、加过、导入过词）、ime-core `HabitRankerTest.importsGoAfterTheLastSpeltAsTheCodeAmongTheFirstSixteenOnly`；设备上不跑。
+
 ## 导入词库
 
 ### WD-11 [P1] 导入 txt 词库并入"基础词库"

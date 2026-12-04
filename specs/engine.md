@@ -158,7 +158,8 @@ its learning still its own), and handwriting and the tables keep the text before
    first two); up to three, the pins and the first learned here before them, `FLOORED` still second (after the
    first of them, or before them all where the code reads whole), never `LIFTED`, and none past the three lifted
    either (`spellings` leaves a word read alone where it is); such a word takes a slot of the order though
-   `ranksHere` fails (its reading has no slip). The review's M3 (no word typed under a code read whole) is gone.
+   `ranksHere` fails (its reading has no slip); `HabitOrder.level` puts the three in at the first read (the user's own
+   first, then the decoder's score), else one past the decoder's first 64 words came only as the list was read on. The review's M3 (no word typed under a code read whole) is gone.
    `GroupedShuangpinSegmenter` reads the keys alone too (§3.1), `T9Segmenter` (digits; with 连按
    on, off by default, a key pressed again soon is its next letter and nothing else, `MultiTap`: the
    session puts it in as a letter typed as itself, upper case, in place of the digit, so `4 4` fast
@@ -521,7 +522,8 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
   `Penalties.imported` (-2) below. Owned, added by hand or listed it is a whole word in the trie
   (`UserModel.settle`) and out of `ImportTrie`; out again as that ends, never dropped while
   imported. `HabitRanker` puts the `IMPORTED` tier after the last dictionary word spelt exactly as
-  the code (`Reading.exact`: no fuzzy, typo or neighbour), after them all if none is, orders it by
+  the code (`Reading.exact`: no fuzzy, typo or neighbour) among the first `IMPORTS_AFTER` (16) of them, after
+  those if none is (so its place does not hang on how many were read: `sj` spells hundreds), orders it by
   batch and place (D24), and never takes one as the original first (D23); `HabitOrder` puts in a
   page of them a level. Committed twice it is the user's (`Mine.FORMED_FROM_IMPORT`) and leaves the
   tier. It is no voice hotword (`userWords` leaves it out) and not in the test-only text export (the user's export is the FXLB backup, which carries it and its
@@ -673,6 +675,8 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
 ### Long press on a candidate
 
 `Session.offers(index)` says what a long press may do (an op names its candidate by index and text, as shown: a list the host shows converted, 繁體 by chttrans, names it so, and `Engines.learning`'s `shown`, `HostCore.shownText` from `KotlinHost`, matches it to the engine's text for the menu (and the report); the menu answers with the engine's text, and an act must name that, else `Unavailable` (the list changed under the menu to another candidate shown alike). The simplified word is what is blocked, deleted or pinned, and a block or delete takes every candidate of the list shown alike too (国家 and a dictionary's own 國家, either pressed), the last first, each acted on by the host at its index of all with the engine's text, which `HostCore.actOnCandidate` checks against what it shows there (an act sends the list back to its first page: a page's index would name another candidate); undone together, only those done; a pin only the pressed one); `LearningOps.menu` turns that into the
+
+**Indexes stay put.** The host fetches a session's list a chunk at a time and acts on it by index (`PICK`, a long press's act, a page's digit), so a list read on with no key (the bar scrolled, the panel opened, a page's `hasNext`, `alike`'s 200) keeps every index it has handed out: `PinyinSession.readUntil` keeps what it read and puts only the words read past it after it, each text once (preedit, places and Enter's text as the first read had them); only `read()`'s own reads before any snapshot place all anew. The orders that would have moved a word in are taken at the first read instead (lone-key typed words, `HabitOrder.level`; imports among the first `IMPORTS_AFTER`), and what a later read places past them may differ from one read straight to that length. Both sides check too: `KeyRouter`'s `EngineWord.select` asks the engine's word at the index (`fetch(index, 1)`), else looks for the text among the first index + 32 and picks it there, else sends nothing; a long press's act goes only while the index still holds the word; each sends the text as `Action.Shown`, by which `Keyboard` takes the index where that text is now or does nothing; `PinyinSession.select` (a digit, space) takes the word the last snapshot's page showed.
 `LearningOp.MenuItem`s and `LearningMenu.rows` into the rows shown: `DELETE` (删除 on the user's or an
 imported word, 忘掉学到的 on a dictionary's: what was learned of its text, everywhere), `BLOCK` (屏蔽,
 its scope stated first: everywhere, or for a table under the code typed alone; into the block list,

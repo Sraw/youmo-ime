@@ -97,8 +97,7 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
             EngineEvent.ENTER, EngineEvent.PAGE_UP, EngineEvent.PAGE_DOWN, EngineEvent.CURSOR, EngineEvent.OTHER -> whileComposing(event, arg)
             // the nine keys' 重输 is Escape: with nothing typed it is not the app's
             EngineEvent.ESCAPE -> if (composing || shown.predicting) session.apply(Action.Reset) else if (nineKeys) IDLE.copy(handled = true) else passOn()
-            EngineEvent.PICK -> session.apply(Action.Pick(arg))
-            EngineEvent.FORGET, EngineEvent.PIN, EngineEvent.UNPIN, EngineEvent.BLOCK -> session.apply(pressed(event, arg))
+            EngineEvent.PICK, EngineEvent.FORGET, EngineEvent.PIN, EngineEvent.UNPIN, EngineEvent.BLOCK -> where(arg, payload)?.let { session.apply(pressed(event, it)) } ?: again(handled = true)
             EngineEvent.RESET -> reset(arg).copy(handled = false)
             EngineEvent.TYPED -> typed(arg)
             EngineEvent.DROP_PREDICTIONS -> if (shown.predicting) session.apply(Action.DropPredictions) else again(handled = false)
@@ -130,7 +129,15 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         return shown.candidates.isNotEmpty()
     }
 
+    // the index of the text the host showed at [index] ([Action.Shown]), if it moved since; null where it is gone
+    private fun where(index: Int, payload: Action?): Int? {
+        val text = (payload as? Action.Shown)?.text ?: return index
+        if (session.candidates(index, 1).firstOrNull()?.text == text) return index
+        return session.candidates(0, index + LOOK_AROUND).indexOfFirst { it.text == text }.takeIf { it >= 0 }
+    }
+
     private fun pressed(event: Int, index: Int) = when (event) {
+        EngineEvent.PICK -> Action.Pick(index)
         EngineEvent.FORGET -> Action.Forget(index)
         EngineEvent.PIN -> Action.Pin(index)
         EngineEvent.BLOCK -> Action.Block(index)
@@ -292,6 +299,9 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         private const val DIGITS = 10
         private const val ALPHABET = 26
         private const val REPLACEMENT = '\uFFFD'
+
+        // how far past a moved candidate's index its text is looked for: the host's fetch chunk
+        private const val LOOK_AROUND = 32
 
         // X keysyms, as androidengine passes non-character keys (EngineEvent.OTHER)
         private const val KEY_HOME = 0xff50

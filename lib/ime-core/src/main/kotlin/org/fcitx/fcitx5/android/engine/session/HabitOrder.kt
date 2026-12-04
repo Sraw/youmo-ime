@@ -32,8 +32,8 @@ import org.fcitx.fcitx5.android.engine.user.UserModel
  * - Level 1: readings of all the input; additions after the last sentence.
  * - Level 2: what ends where the decoder's first word ends; additions after the level's last place on the first page.
  *
- * Additions are the code's pin, first, used words, and every own or hand-added word the input reads there (and
- * imported ones after the dictionary's). Multi-word texts are walked along the input's syllables, never made;
+ * Additions are the code's pin, first, used words, every own or hand-added word the input reads there, 双拼's typed
+ * words read by lone keys that rank up front (and imported ones after the dictionary's). Multi-word texts are walked along the input's syllables, never made;
  * blocked or unreadable ones are not added.
  */
 internal class HabitOrder(
@@ -137,19 +137,24 @@ internal class HabitOrder(
         val recorded = all.filter { it.text !in toneOff }
         walkIn(graph, end, recorded, false, present, ::add)
         walkIn(graph, end, spelled, slips, present, ::add)
-        // own and added words the input reads here, under every code; imported ones in their slot
-        val user = user
-        if (user != null && !habitsOnly) {
-            // (an added name of the user's trie is [UserModel.chosen]); one pass over the start's arcs for both
-            fun own(id: Int) = user.chosen(id) || isAddedId(id)
-            val starts = decoder.startWords(graph, end, { own(it) || user.startOnly(it) }, slips)
-            starts.forEach { if (own(it.words[0])) add(it) }
-            // a page of them by import order, not each of the hundreds a short code reads; each order asked once
-            starts.filter { !own(it.words[0]) && it.text !in present }.map { it to habits.importOrder(it.text) }.sortedBy { it.second }
-                .take(IMPORTS_PER_LEVEL).forEach { add(it.first) }
-        }
-        val gate = gate(graph, code, end)
+        if (!habitsOnly) userWords(graph, end, slips, present).forEach(::add)
+        // 双拼's typed words read by lone keys rank up front (HabitRanker.alone): put in now, as the list read on keeps what it showed
+        val typedStarts = if (habitsOnly && readsWholeAsTyped(graph, graph.start, end)) emptyList() else typedStarts(graph, code, end)
+        if (!habitsOnly) alone(graph, typedStarts).forEach(::add)
+        val gate = gate(graph, end, typedStarts)
         return Level(end, code, prev, injected.map { Candidate(it.text, it.end, low, it.words, it.ends) }, habitsHere, recorded.mapTo(HashSet()) { it.text }, gate, toneOff)
+    }
+
+    // own and added words the input reads to [end], under every code; then a page of imported ones in their slot
+    private fun userWords(graph: SyllableGraph, end: Int, slips: Boolean, present: Set<String>): List<Candidate> {
+        val user = user ?: return emptyList()
+        // (an added name of the user's trie is [UserModel.chosen]); one pass over the start's arcs for both
+        fun own(id: Int) = user.chosen(id) || isAddedId(id)
+        val starts = decoder.startWords(graph, end, { own(it) || user.startOnly(it) }, slips)
+        val (mine, imported) = starts.partition { own(it.words[0]) }
+        // by import order, not each of the hundreds a short code reads; each order asked once
+        return mine + imported.filter { it.text !in present && mine.none { m -> m.text == it.text } }.map { it to habits.importOrder(it.text) }.sortedBy { it.second }
+            .take(IMPORTS_PER_LEVEL).map { it.first }
     }
 
     // texts of [words] the input reads to [end] yet not with the tones typed there
@@ -167,13 +172,27 @@ internal class HabitOrder(
         override fun corrections(code: Code, words: Words) = if (words.text in off) 0 else view.corrections(code, words)
     }
 
-    // 双拼's gate, by every word of the start the decoder read to [end], once per decode (by candidates alone it opened
-    // too late); where the code does not read whole it costs one more pass over the start's arcs
-    private fun gate(graph: SyllableGraph, code: Code, end: Int): Boolean {
-        val user = user ?: return false
-        if (!Kinds.isShuangpin(code.kind) || readsWholeAsTyped(graph, graph.start, end)) return false
+    // 双拼: the user's typed words of the start the decoder read to [end], one pass over the start's arcs; none elsewhere
+    private fun typedStarts(graph: SyllableGraph, code: Code, end: Int): List<Candidate> {
+        val user = user ?: return emptyList()
+        return if (Kinds.isShuangpin(code.kind)) decoder.startWords(graph, end, { user.typed(it) }) else emptyList()
+    }
+
+    // the lone-key typed words [HabitRanker] would put up front, its order among them: the user's own first, then the decoder's
+    private fun alone(graph: SyllableGraph, typed: List<Candidate>): List<Candidate> {
+        if (typed.isEmpty()) return emptyList()
         val readings = Readings()
-        return decoder.startWords(graph, end, { user.typed(it) }).any { aloneShape(graph, it, readings) == Shape.HALF_TYPED }
+        val mine = { c: Candidate -> view.mineOrder(c.text).takeIf { it >= 0 } ?: Long.MAX_VALUE }
+        return typed.filter { aloneShape(graph, it, readings) == Shape.ALONE }
+            .sortedWith(compareBy(mine).thenByDescending { it.score }).take(HabitRanker.ALONE_WORDS)
+    }
+
+    // 双拼's gate, by every word of the start the decoder read to [end], once per decode (by candidates alone it opened
+    // too late)
+    private fun gate(graph: SyllableGraph, end: Int, typed: List<Candidate>): Boolean {
+        if (typed.isEmpty() || readsWholeAsTyped(graph, graph.start, end)) return false
+        val readings = Readings()
+        return typed.any { aloneShape(graph, it, readings) == Shape.HALF_TYPED }
     }
 
     // adds each of [words] not [present] that the input reads to [end], over no slip where [slips]

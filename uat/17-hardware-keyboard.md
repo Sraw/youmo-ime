@@ -319,3 +319,11 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：双拼方案乱序17，实体键盘按 Shift+U，再按 hao hao 的乱序17 键；另开一次，Caps Lock 下按 U。
 - **预期**：Shift+U 后拆出「好」这类字，和屏幕上长按 D 选 U 一样（U 后不做笔画查字）；Caps Lock 下 U 交给应用，没有编码行。
 - **JVM**：ime-core `HostCoreShuangpinCapitalTest.luan17sHardwareShiftUStartsThePartsUnderCapsLockItIsTheApps`；设备上不跑。
+
+## 翻页后按数字键
+
+### HK-50 [P1] 翻到第 2 页，候选栏或展开页往后读过，按数字键上屏的是这页显示的那个
+- **前提**：无（JVM）。
+- **操作**：双拼方案乱序17，先打一次「相反」；按 x f t q，翻到第 2 页，记下第 1 个；把候选往后读到 200 个（展开页、长按看同形词都会这样），按 1。
+- **预期**：编码行是第 2 页第 1 个那个字接 tian。
+- **JVM**：`CandidatesReadOnUatTest.aDigitOnTheSecondPageTakesTheWordShown`（:lib:ime-eval:uatTest，真数据）、ime-core `PinyinSessionReadOnTest.aWordTypedOnceReadByItsInitialsIsInTheFirstReadAndNothingMoves`、`EngineListReadOnTest.theHardwareKeyboardsPageCommitsTheWordItShows`（悬浮窗点选）；设备上不跑。
