@@ -64,6 +64,7 @@ tasks.withType<Test>().configureEach {
     inputs.files(rootProject.file("uat/fixtures/layouts"), rootProject.file("uat/fixtures/scel")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("uatFixtures")
     inputs.dir(rootProject.file("app/src/main/assets/learn")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("learnAssets")
     inputs.file(rootProject.file("docs/words.md")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("wordsDoc")
+    inputs.file(rootProject.file("uat/scripts/12-voice.py")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("voiceScript")
     testLogging {
         events("failed")
     }

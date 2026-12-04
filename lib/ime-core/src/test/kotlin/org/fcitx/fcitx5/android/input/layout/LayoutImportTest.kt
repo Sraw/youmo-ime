@@ -117,7 +117,8 @@ class LayoutImportTest {
     fun theUatsPanelLayoutsAreTakenWithNoWarning() {
         fun fixture(name: String) = File("../../uat/fixtures/layouts/$name.layout").readText()
         val numbers = judge(fixture("uat-number-1.0")) as Verdict.Ok
-        assertEquals(listOf("full", "phone"), numbers.layout.pads)
+        // pads="full phone" of 0.7.0: the phone's field has the full pad now
+        assertEquals(listOf("full"), numbers.layout.pads)
         assertEquals(emptyList<LayoutCheck.Finding>(), numbers.report.warnings)
         val symbols = judge(fixture("uat-symbols-1.0")) as Verdict.Ok
         assertEquals("symbols", symbols.layout.family)

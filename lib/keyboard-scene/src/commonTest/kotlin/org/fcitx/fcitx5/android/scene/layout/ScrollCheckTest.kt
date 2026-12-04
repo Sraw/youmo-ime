@@ -37,17 +37,16 @@ class ScrollCheckTest {
         }
     }
 
-    // what a pad lacks, its keys and the column's list there by default counted: the full pad shows its list=, the dialler's
-    // and the date's their own
+    // what the pad lacks, its keys and the column's list there by default counted
     @Test
     fun aScrollColumnHoldsWhatAPadLacks() {
         assertTrue(check(every).warnings.none { it.key == "scroll-tight" || it.key == "bottom-left" || it.key == "narrow" }, check(every).warnings.toString())
         assertRows(
             listOf(
-                Triple("the app's column: each pad's marks in it", every, emptyList()),
-                Triple("no column: each pad lacks its marks", every.replace(Regex("<slot id=\"side\"[^>]*/>"), ""), listOf(listOf("full", "-"), listOf("phone", "+ * #"), listOf("datetime", "- / :"))),
+                Triple("the app's column: the marks in it", every, emptyList()),
+                Triple("no column: the pad lacks its marks", every.replace(Regex("<slot id=\"side\"[^>]*/>"), ""), listOf(listOf("full", "-"))),
                 Triple("a nine column: that list has no -", every.replace("kind=\"scroll\" list=\"number\"", "kind=\"scroll\" list=\"nine\""), listOf(listOf("full", "-"))),
-                Triple("the number column and no . key: that list has no .", every.replace(Regex("<key id=\"\\.\"[^>]*/>"), "<gap width=\"12\" when=\"pad=full|datetime\"/>"), listOf(listOf("full", "."))),
+                Triple("the number column and no . key: that list has no .", every.replace(Regex("<key id=\"\\.\"[^>]*/>"), "<gap width=\"12\"/>"), listOf(listOf("full", "."))),
                 Triple("ST-225's file: a nine column on every pad", testData("../../../../../uat/fixtures/layouts/uat-number-nine-column.layout"), listOf(listOf("full", "-"))),
             ),
             { it.first },

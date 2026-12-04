@@ -243,7 +243,7 @@ class PackLayoutRefusedTest {
     @Test
     @Uat("ST-115")
     fun aZhuyinKeyWhoseFaceChangedSendsTheSymbolItShows() {
-        val first = "<key id=\"1\" width=\"fill\" label=\"ㄅ\" send=\"action:zhuyin\" shortcut=\"zyfull/1\""
+        val first = "<key id=\"1\" width=\"fill\" class=\"initial\" label=\"ㄅ\" send=\"action:zhuyin\" shortcut=\"zyfull/1\""
         val app = BuiltInLayouts(context).text("zhuyin")!!
         assertTrue(first in app)
         packed = mapOf("zhuyin" to app.replace("$first/>", "$first><variant when=\"lang-key\" label=\"ㄆ\"/></key>"))

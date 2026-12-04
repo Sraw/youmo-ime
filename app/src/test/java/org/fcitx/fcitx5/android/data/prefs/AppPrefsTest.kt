@@ -428,6 +428,7 @@ class AppPrefsTest {
             "粘贴后回到键盘" to { assertEquals(true, enabled["clipboard_return_after_paste"]) },
             "隐藏敏感信息" to { assertEquals(true, enabled["clipboard_mask_sensitive"]) },
             "the limit: copies alone" to { assertEquals(false, enabled["clipboard_limit"]) },
+            "点过的条目移到最前: 最近's order alone" to { assertEquals(false, enabled["clipboard_move_used_first"]) },
         )
     }
 

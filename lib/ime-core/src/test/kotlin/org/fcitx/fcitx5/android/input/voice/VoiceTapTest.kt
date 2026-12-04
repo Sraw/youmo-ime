@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.voice
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.voice.VoiceTap.Act
 import org.fcitx.fcitx5.android.input.voice.VoiceTap.Press
@@ -18,18 +19,21 @@ class VoiceTapTest {
         val tap = VoiceTap()
         when (state) {
             State.LISTENING -> {}
-            State.STOPPING -> tap.press(Press.MIC)
+            State.STOPPING -> tap.press(Press.QUIET)
             State.OVER -> tap.ended()
         }
         assertEquals(state, tap.state)
         return tap.press(press) to tap.state
     }
 
+    // tapped: what shows typed at once, no tail and no last recognition; a minute's quiet still waits for the rest
     @Test
-    fun whileListeningEveryStopStops() {
-        for (press in listOf(Press.MIC, Press.MASK, Press.OUTSIDE, Press.QUIET)) {
-            assertEquals(press.name, Act.STOP to State.STOPPING, on(State.LISTENING, press))
+    @Uat("VO-78")
+    fun whileListeningATapTypesWhatShowsTheQuietStops() {
+        for (press in listOf(Press.MIC, Press.MASK, Press.OUTSIDE)) {
+            assertEquals(press.name, Act.TYPE_SHOWN to State.OVER, on(State.LISTENING, press))
         }
+        assertEquals(Act.STOP to State.STOPPING, on(State.LISTENING, Press.QUIET))
     }
 
     @Test

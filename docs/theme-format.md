@@ -175,10 +175,11 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
   | 回车（随输入框要的动作） | `enter`（换行）、`go`、`search`、`send`、`next`、`done`、`previous` |
   | 键 | `backspace`、`language`、`space`、`shift`、`shift-once`、`shift-locked`、`number-pad`、`lock`、`lock-open`（符号面板的锁；剪贴板条右边的锁也是这两个：锁着是 `lock`，没锁是 `lock-open`）、`emoji`、`voice`、`arrow-upward`、`arrow-downward`；自己设的下滑文字放不下时画的 `short-text`（两条横线，放不下就不画） |
   | 快捷键的命令（工具栏、面板里做同一件事的按钮也是这个名字） | `select-all`、`content-copy`、`content-cut`、`content-paste`、`undo`、`redo`、`delete-sweep`、`restore`、`field-start`、`field-end`、`select-to-start`、`select-to-end`、`cursor-move`、`clipboard`、`quick-input`、`emoji`、`voice`、`trad-simp`（繁体开着）、`choose-keyboard`、`language`（切输入法，和地球键同一个）、`choose-input-method`、`hide-keyboard`、`swipe-select`；笔画横竖撇点折是 `stroke-h`、`stroke-s`、`stroke-p`、`stroke-n`、`stroke-z` |
-  | 栏（候选栏、工具栏、剪贴板条、悬浮键盘的条，和键盘旁边的按钮） | 菜单键 `toolbar-expand`（收着）、`toolbar-collapse`（展开）；工具栏的 `trad-simp-off`（简体）、`more`、`floating`、`one-handed`、`habits-off`、`clear-recent`、`theme`、`input-method-settings`、`handwriting`、`word-hint`（单词提示开着）、`word-hint-off`（关着）；剪贴板条的搜索（放大镜）`clipboard-search`；候选栏的 `candidates-expand`、`candidates-collapse`、`predictions-close`；悬浮键盘回到底部的 `floating-dock`、调大小的 `floating-resize`（按往左下变大画，比如 ⤢；键盘往左上长时左右翻过来画）；单手模式旁边退出单手的 `one-handed-exit`；接实体键盘时浮动候选窗的 `touch-keyboard`（显示触屏键盘）和翻页的 `candidates-prev`、`candidates-next`（只露出中间 10dp 宽，和自带的箭头一样） |
-  | 状态面板 | `keyboard-settings`（虚拟键盘）、`app-settings`（右上角的齿轮）；输入法的开关各两个状态：`punctuation`、`punctuation-off`（中文标点）、`full-width`、`full-width-off`（全角）、`prediction`、`prediction-off`（联想） |
+  | 栏（候选栏、工具栏、剪贴板条、悬浮键盘的条，和键盘旁边的按钮） | 菜单键 `toolbar-expand`（收着）、`toolbar-collapse`（展开）；工具栏的 `trad-simp-off`（简体）、`more`、`floating`、`one-handed`、`habits-off`、`clear-recent`、`theme`、`input-method-settings`、`handwriting`、`word-hint`（单词提示开着）、`word-hint-off`（关着）、`number-row`（密码框里工具栏的 **数字行**）；剪贴板条的搜索（放大镜）`clipboard-search`；候选栏的 `candidates-expand`、`candidates-collapse`、`predictions-close`；悬浮键盘回到底部的 `floating-dock`、调大小的 `floating-resize`（按往左下变大画，比如 ⤢；键盘往左上长时左右翻过来画）；单手模式旁边退出单手的 `one-handed-exit`；接实体键盘时浮动候选窗的 `touch-keyboard`（显示触屏键盘）和翻页的 `candidates-prev`、`candidates-next`（只露出中间 10dp 宽，和自带的箭头一样） |
+  | 状态面板 | `keyboard-settings`（虚拟键盘）、`app-settings`（右上角的齿轮）；输入法的开关各两个状态：`punctuation`、`punctuation-off`（中文标点）、`full-width`、`full-width-off`（全角）、`prediction`、`prediction-off`（联想）；中文标点、全角放到工具栏上时栏上的按钮也用这两对名字 |
 
   菜单键：主题两个都没写时，自带的 ⌄ 像以前一样转着变；写了其中一个，就不转，两个状态之间淡入淡出（150 ms，「禁用动画」开着时直接换），没写的那个状态画自带的 ⌄（收着时朝右，展开时朝左；从右往左排的语言反过来）。图标画在各处自带图标的位置和大小上，着色用那里的颜色：工具栏按钮开着时用 `toolbar:selected` 的 `icon-color`。没有意义名字的不换：状态面板里别的输入法自带的开关（比如 unikey 的）、编辑面板的方向键和单手、分体时旁边空白里左右挪键盘的箭头（指方向，不是一件事的图标）、标题栏的返回、剪贴板的全部删除。栏和状态面板的名字在键上也能用（主题自带布局的 `icon=`、`icon(名字)`），没换时画的是它在栏上自带的图。
+- `number-row` 是 0.7.1 加的名字，更早的版本导入时警告「不会画」（那时密码框里没有这个按钮）。
 - `clipboard-search`、`word-hint`、`word-hint-off` 是 0.7.0 加的名字，更早的版本导入时警告「不会画」（剪贴板条照旧画自带的放大镜）；0.7.0 以前换了 `lock`、`lock-open` 的主题，升级后剪贴板条的锁也换成主题的图。
 - 用了栏和状态面板这些新名字的主题，0.6.0 也能导入，但不认识这些名字：导入时警告「不会画」，栏上照旧画自带的图。
 - 0.6.0 的主题如果换了 `undo`、`redo`、`clipboard`、`emoji`、`voice`、`cursor-move`、`quick-input`、`hide-keyboard`、`choose-keyboard`、`trad-simp`，升级后工具栏上做同一件事的按钮也换成主题的图。
@@ -253,10 +254,12 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
 | `*/enter` | 每个布局里角色是 enter 的键 |
 | `key.function` | 种类是 function 的键（种类：`letter`、`function`、`space`、`enter`；布局里自己写的 `class=`，如 `alt-text`，也能这样选） |
 | `key[role=shift]` | 角色是 shift 的键 |
+| `zhuyin/*.initial` | 注音全键盘的声母键。内置的注音全键盘按组给键写了 class：`initial`（声母 ㄅ … ㄙ）、`medial`（介音 ㄧ ㄨ ㄩ）、`final`（韵母）、`tone`（声调 ˇ ˋ ˊ ˙）；注音九键只有左边一列声调键是 `tone`（`zhuyin-nine/*.tone`），组键里声母、韵母混着，没有这几个 class。要 0.7.1 以上的输入法，旧版本里这几条规则选不中键 |
 
 **状态**：`:pressed`、`:locked`、`:shifted`、`:disabled`、`:selected`、`:on`、`:first`（按空格会上屏的那个候选，打字时是第一个；没在打字时（上屏后的联想）没有，开着空格上屏联想词时是空格会上屏的那个联想词，联想刚出来的 0.3 秒里空格还是空格，过了才有。`candidate:first` 和 `candidate` 都没设 `fill`、设置里打开了 **首选加底色**（默认关）时，App 给它垫一块主题色 `accentKey` 调淡（28%）的底，和后面的底色（候选栏半透明或透明时按透过来的键盘底色算）对比不到 1.2:1 时改用候选的字色（`candidate` 的 `color`）调淡（14%）；`:first` 的字在这块底上和底色的对比要不低于 3:1（字在候选栏上本来就不到 3:1 时，不低于原来的），不够就把这块底再调淡一些，怎么调都不够或调淡后看不出来就不垫。候选本来没圆角、没内缩时是 8dp 圆角、上下内缩 5dp、左右内缩 1dp 的一块；**首选加底色** 关着时不垫，网页主题制作的预览也不垫。写 `fill="transparent"` 就不画；实体键盘的浮动候选窗里它就是高亮的那个，画 `:first:selected`）。要 0.7.0 以上的输入法才垫这块底，以前的版本照旧不垫。
 
-**部位**：键的 `label`（主字）、`mark`、`shortcut`（快捷图标，功能键的滑动提示也按它着色；`hidden` 只藏字符键上的）、`root`（字根）、`icon`、`hint`（只用 `hidden`：藏起功能键的滑动提示，如空格的光标、⌫ 的清除）、`badge`；候选的 `label`（序号）、`comment`；`picker categories`（符号面板的分类栏）、`voice mic`（语音面板的话筒）。
+**部位**：键的 `label`（主字）、`mark`、`shortcut`（快捷图标，功能键的滑动提示也按它着色；`hidden` 只藏字符键上的）、`root`（字根）、`icon`、`hint`（只用 `hidden`：藏起功能键的滑动提示，如空格的光标、⌫ 的清除）、`badge`；候选的 `label`（序号）、`comment`；`picker categories`（符号、表情面板的分类栏）、`voice mic`（语音面板的话筒）。
+部位后面也能写状态，和写在部件后面一样：`picker categories:selected`（分类栏里选中的那个，`fill`、`color`）就是 `picker:selected categories`。没写 `:selected` 时选中的那个跟着 `picker categories`，只是字不调淡，所以写了 `picker categories` 的主题最好也写上 `:selected`；内置主题都给选中的一个垫了一块看得出的底色（多数是 `accentKey` 的颜色）。状态写在部位后面要 0.7.1 以上的输入法，0.7.0 读到会说选择器不对、整个主题不能用；想让旧版也能用就写 `picker:selected categories`。
 
 **场景**（写在最前，`@` 开头）：`@compact`、`@landscape`（横拿，以及宽 600 dp 以上的竖屏）、`@floating`、`@split`、`@one-handed`、`@dark`、`@flat`（平铺按键样式）；
 `@im=<输入方式>`（`pinyin`、`shuangpin`、`english`、`stroke`（笔画）、`table`，或码表名 `wubi`、`cangjie`、`ziranma`、`erbi`、`wubipinyin`）；
@@ -279,7 +282,7 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
 | `border` | `宽度 颜色`，宽度 0–3dp；或 `none` |
 | `shadow` | `x y 模糊 颜色`，x、y ±16dp，模糊 0–16dp；或 `none` |
 | `inset` | 键与格子边的距离，1、2 或 4 个 dp（上 右 下 左，同 CSS），每个最大 24dp |
-| `color` | 颜色：字的颜色。导航栏还可以写 `follow`（跟随键盘底色） |
+| `color` | 颜色：字的颜色。导航栏还可以写 `follow`（跟随键盘底色：键盘一直画到导航栏下面；有的手机（三星 One UI 7 等）不让输入法画到那里、由系统给导航栏上色，这时上的是键盘的底色，有背景图时是背景图最下面一行的平均色）。写了颜色就一直用这个颜色 |
 | `font` | `system` 或 `<font>` 的名字 |
 | `weight` | `300`、`400`、`700` |
 | `scale` | 字的缩放，85%–130% |

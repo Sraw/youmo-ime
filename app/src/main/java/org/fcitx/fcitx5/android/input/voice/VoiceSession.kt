@@ -7,9 +7,12 @@ package org.fcitx.fcitx5.android.input.voice
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
+import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.voice.VoiceWritingManager
@@ -18,13 +21,14 @@ import org.fcitx.fcitx5.android.input.editing.EditingSession
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
 import org.fcitx.fcitx5.android.input.voice.funasr.FunNotice
 import org.fcitx.fcitx5.android.utils.audioManager
+import timber.log.Timber
 import java.util.EnumSet
 
 /**
  * One talk, however started (space held, [VoiceHoldSession]; bar microphone tapped, [VoiceTapOverlay]):
- * what is heard composes in the field, and what was said is [commit]ted once it [finish]es, into the
- * field it was said for and never a password. [asItGoes]: the settled part is typed as said, only the
- * tail composes. Used from the main thread.
+ * what is heard composes in the field, and what was said is [commit]ted once it [finish]es (or, tapped to
+ * end, at once as it shows: [typeShown]), into the field it was said for and never a password. [asItGoes]:
+ * the settled part is typed as said, only the tail composes. Used from the main thread.
  *
  * Others may take what composes: the app sending or clearing it (not typed again), or the cursor
  * moved or input restarted (taken away; composes anew where the cursor is).
@@ -216,6 +220,19 @@ class VoiceSession(
                 end(if (talk.typedAny) polishHint() else R.string.voice_hold_nothing)
             }
         }
+    }
+
+    /**
+     * Tapped to end: what shows is typed now, nothing more recorded or recognized; closing the listener drops whatever
+     * it still had on its way. [at]: uptime ms of the tap.
+     */
+    fun typeShown(at: Long) {
+        if (over || stopped) return
+        stopped = true
+        val put = typed(talk.restShown())?.let(::put) == true
+        end(if (put || talk.typedAny) polishHint() else R.string.voice_hold_nothing)
+        // the device check's number: the tap to the text in and the layer closing
+        if (BuildConfig.DEBUG || CoreLog.verbose) Timber.d("voice timing: tapToTypedMs=%d typed=%d", SystemClock.uptimeMillis() - at, if (put) 1 else 0)
     }
 
     private var gaveUp = false
