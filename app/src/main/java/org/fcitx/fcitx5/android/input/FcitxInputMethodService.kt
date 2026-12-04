@@ -195,6 +195,11 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         window.window?.let { navbarMgr.place(it, placement) }
     }
 
+    /** The system may paint the bar under the keys itself (NavbarTint.systemPaints): told what they end on. */
+    fun navbarPicture(theme: Theme, bottom: Int?) {
+        window.window?.let { navbarMgr.picture(it, theme, bottom) }
+    }
+
     /**
      * Said above the keyboard, not as a toast: Android 13 drops an IME's toasts while its app may not
      * post notifications.

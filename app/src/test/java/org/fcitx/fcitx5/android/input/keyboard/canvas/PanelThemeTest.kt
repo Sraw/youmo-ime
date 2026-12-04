@@ -99,7 +99,8 @@ class PanelThemeTest {
     fun theCategoryShownIsTheKeysTextOpaque() {
         val light = TestThemes.PixelLight.look
         val faint = Theme.Custom("faint", false, light.copy(palette = light.palette.copy(keyTextColor = 0x80212121.toInt())))
-        assertEquals(Argb(0xff212121.toInt()), ScenePanels.picker(ctx, faint, side = true).selected.color)
+        // a 3.0 theme's says its own: Return's colours (LookTheme)
+        assertEquals(Argb(light.palette.accentKeyTextColor), ScenePanels.picker(ctx, faint, side = true).selected.color)
         SceneThemes.source = { _, _, _ -> "<theme/>" }
         assertEquals(Argb(0xff212121.toInt()), ScenePanels.picker(ctx, faint, side = true).selected.color)
         assertEquals(Argb(0xff212121.toInt()), ScenePanels.picker(ctx, faint, side = false).selected.color)
@@ -134,12 +135,14 @@ class PanelThemeTest {
         fun labels(t: PickerTabsUi) = (0 until t.root.childCount).map { ((t.root.getChildAt(it) as ViewGroup).getChildAt(0) as TextView) }
         val s = side()
         assertEquals(theme.barColor, (s.background as ColorDrawable).color)
-        val whole = ColorUtils.setAlphaComponent(theme.keyTextColor, 0xFF)
-        assertEquals(listOf(ColorUtils.setAlphaComponent(theme.keyTextColor, 153), whole), items(s).map { it.currentTextColor })
-        assertEquals(theme.keyboardColor, (items(s)[1].background as ColorDrawable).color)
+        // the one shown in Return's colours, LookTheme's for a 3.0 theme
+        val shown = theme.accentKeyTextColor
+        assertEquals(listOf(ColorUtils.setAlphaComponent(theme.keyTextColor, 153), shown), items(s).map { it.currentTextColor })
+        assertEquals(theme.accentKeyBackgroundColor, (items(s)[1].background as ColorDrawable).color)
         val t = tabs()
         assertNull(t.root.background)
-        assertEquals(listOf(ColorUtils.setAlphaComponent(theme.keyTextColor, 128), whole), labels(t).map { it.currentTextColor })
+        assertEquals(listOf(ColorUtils.setAlphaComponent(theme.keyTextColor, 128), shown), labels(t).map { it.currentTextColor })
+        assertEquals(theme.accentKeyBackgroundColor, (t.root.getChildAt(1).background as ColorDrawable).color)
         assertNull(ScenePanels.picker(ctx, theme, side = true).fill)
         everything()
         val themed = side()

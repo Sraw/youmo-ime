@@ -161,7 +161,7 @@
 
 ## 主题怎么画它
 
-布局只管键的位置和做什么，样子由主题定。主题里通用的选择器（`key`、`key.letter`、`[role=enter]`、`*/enter`、键的 `class=`）照样生效；按键盘写的（`k17/hjk`、`@keyboard=k17`）按布局的 id 写。
+布局只管键的位置和做什么，样子由主题定。主题里通用的选择器（`key`、`key.letter`、`[role=enter]`、`*/enter`、键的 `class=`）照样生效；按键盘写的（`k17/hjk`、`@keyboard=k17`）按布局的 id 写。App 自带的注音全键盘的键带着 `initial`、`medial`、`final`、`tone`（注音九键只有声调键带 `tone`），自己写注音布局时照样写上，主题的 `zhuyin/*.initial` 这类规则才选得中。
 
 ## 和主题包里的 `layouts/` 的区别
 
