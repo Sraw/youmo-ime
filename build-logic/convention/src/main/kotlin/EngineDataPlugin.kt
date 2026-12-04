@@ -103,6 +103,14 @@ class EngineDataPlugin : Plugin<Project> {
             "b3e93dce89c185f45c3d6e189b86b3a8626913352cc85e1094c786579a665791",
             "engine-data/stroke-$STROKES_COMMIT.dict.yaml",
         )
+        // 98五笔小组's 98 五笔 table with its words (Unlicense); the path is its own name, percent-encoded
+        private const val WUBI98_COMMIT = "6b8b6fb9d3c34e0d5e3b17211e1f1c100e7eb697"
+        private val WUBI98 = Download(
+            "https://raw.githubusercontent.com/yanhuacuo/98wubi-tables/$WUBI98_COMMIT/" +
+                "98%E4%BA%94%E7%AC%94%E5%90%AB%E8%AF%8D%E8%A1%A8-%E3%80%90%E5%8D%95%E4%B9%89%E3%80%91.txt",
+            "1b5a4c22eddae08d8e0e6aa8f926f92d45d6cdaa591e5cee0e8aad29271da1cc",
+            "engine-data/98wubi-tables-$WUBI98_COMMIT.txt",
+        )
         // the tones: Unihan via mozillazg/pinyin-data and phrase-pinyin-data (MIT); not large_pinyin.txt, which has share-alike and unlicensed data
         private const val UNIHAN_COMMIT = "fe29ad32bdf352b31a02b9936e537f575432e9a6"
         private val UNIHAN = listOf(
@@ -209,6 +217,7 @@ class EngineDataPlugin : Plugin<Project> {
         val lm = registerExtract(target, "extractEngineModel", lmDownload, sourcesDir.map { it.dir("lm_mixed") })
         val words = registerDownload(target, WORDS_TASK, WORDS, downloadsDir)
         val strokes = registerDownload(target, "downloadStrokes", STROKES, downloadsDir)
+        val wubi98Download = registerDownload(target, "downloadWubi98", WUBI98, downloadsDir)
         val unihan = UNIHAN.map { registerDownload(target, "downloadUnihan" + it.file.substringAfterLast("-k").substringBefore("."), it, downloadsDir) }
         val phrases = registerDownload(target, "downloadPhraseTones", PHRASES, downloadsDir)
         val englishDownload = registerDownload(target, "downloadEnglishModel", ENGLISH, downloadsDir)
@@ -306,11 +315,19 @@ class EngineDataPlugin : Plugin<Project> {
             dictionaries.from(listOf("STPhrases", "STCharacters", "TWVariants").map { dir.file("$it.txt") })
             outputDir.set(target.layout.buildDirectory.dir("generated/engine-opencc"))
         }
+        val wubi98 = target.tasks.register<ConvertWubi98>("convertWubi98") {
+            classpath.from(tool)
+            toolCode.set(fingerprint.flatMap { it.outputFile })
+            source.set(wubi98Download.flatMap { it.outputFile })
+            wbpy.set(table.flatMap { it.outputDir.file("wbpy.txt") })
+            outputDir.set(sourcesDir.map { it.dir("wubi98") })
+        }
         val tableRuns = target.gradle.sharedServices.registerIfAbsent("engineTableRuns", TableRuns::class.java)
         val compileTables = target.tasks.register<CompileTables>(TABLES_TASK) {
             classpath.from(tool)
             toolCode.set(fingerprint.flatMap { it.outputFile })
             tables.from(TABLE.files.map { name -> table.flatMap { it.outputDir.file(name) } })
+            tables.from(ConvertWubi98.FILES.map { name -> wubi98.flatMap { it.outputDir.file(name) } })
             this.words.set(words.flatMap { it.outputFile })
             this.strokes.set(strokes.flatMap { it.outputFile })
             pinyin.set(compile.flatMap { it.outputDir.file("engine/pinyin.data") })
@@ -487,6 +504,31 @@ class EngineDataPlugin : Plugin<Project> {
             val output = outputDir.get().asFile.resolve("engine/$name")
             output.parentFile.mkdirs()
             exec.javaexec { configureTool(this@ToolDataTask.classpath, heap, command(output.path)) }
+        }
+    }
+
+    /** 98 五笔's table as fcitx text, alone and with wbpy.txt's pinyin entries (98 五笔拼音), for [CompileTables]. */
+    @CacheableTask
+    abstract class ConvertWubi98 : ToolDataTask() {
+        @get:InputFile
+        @get:PathSensitive(PathSensitivity.NONE)
+        abstract val source: RegularFileProperty
+
+        @get:InputFile
+        @get:PathSensitive(PathSensitivity.NONE)
+        abstract val wbpy: RegularFileProperty
+
+        @TaskAction
+        fun convert() {
+            val dir = outputDir.get().asFile.apply { mkdirs() }
+            val (wbx, wbpy98) = FILES.map { dir.resolve(it).path }
+            exec.javaexec { configureTool(this@ConvertWubi98.classpath, "512m", listOf("wubi98", "-o", wbx, source.get().asFile.path)) }
+            exec.javaexec { configureTool(this@ConvertWubi98.classpath, "512m", listOf("wubi98", "-o", wbpy98, source.get().asFile.path, wbpy.get().asFile.path)) }
+        }
+
+        companion object {
+            /** Compiled to engine/table/ under the same names (InputMethodCatalog.VERSIONS). */
+            val FILES = listOf("wbx98.txt", "wbpy98.txt")
         }
     }
 
