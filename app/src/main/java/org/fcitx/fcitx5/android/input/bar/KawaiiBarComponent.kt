@@ -157,7 +157,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private var isKeyboardLayoutNumber: Boolean = false
     private var isToolbarManuallyToggled: Boolean = false
 
-    private var numberRowMode = IdleUiPolicy.NumberRowMode.Auto
+    // a password's toolbar open by default: folded by the menu key, kept so till the next field
+    private var isToolbarShut: Boolean = false
+
+    private var isNumberRowAsked = false
 
     // the global lastEntry may be set after the listeners are told, or be another's by then
     private var shownEntry: ClipboardEntry? = null
@@ -227,14 +230,11 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private fun evalIdleUiState(fromUser: Boolean = false) {
         val newState = IdleUiPolicy.decide(
             IdleUiPolicy.Inputs(
-                numberRowMode = numberRowMode,
-                isClipboardFresh = isClipboardFresh,
-                isInlineSuggestionPresent = isInlineSuggestionPresent,
-                isPasswordField = isCapabilityFlagsPassword,
-                isNumberLayout = isKeyboardLayoutNumber,
+                isNumberRowAsked = isNumberRowAsked, isClipboardFresh = isClipboardFresh, isInlineSuggestionPresent = isInlineSuggestionPresent,
+                isPasswordField = isCapabilityFlagsPassword, isNumberLayout = isKeyboardLayoutNumber,
                 // nothing of the toolbar's to show (ToolbarConfig.Layout.moreOnly)
                 isToolbarManuallyToggled = isToolbarManuallyToggled && !idleUi.moreOnly,
-                isCalculationPresent = calculation != null,
+                isCalculationPresent = calculation != null, isToolbarShut = isToolbarShut,
             )
         )
         if (newState == idleUi.currentState) return
@@ -256,8 +256,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     // hides the keyboard, any other shows the number row. Elsewhere a swipe mostly down hides it.
     private val swipeHideKeyboardCallback = CustomGestureView.OnGestureListener { v, e ->
         require(v is ToolButton)
-        val numberRowAvailable = isCapabilityFlagsPassword && !isKeyboardLayoutNumber
-        if (numberRowAvailable) {
+        if (IdleUiPolicy.offersNumberRow(isCapabilityFlagsPassword, isKeyboardLayoutNumber)) {
             val dir = if (context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_LTR) 1 else -1
             // `e.x` and `e.y` are relative to the view's top-left corner
             val centerX = e.x - v.width / 2f
@@ -283,8 +282,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                         }
                         !in -45f..45f if distance > v.swipeThresholdX -> {
                             if (!v.themed) v.iconRotation = 90f * dir
-                            numberRowMode = IdleUiPolicy.NumberRowMode.ForceShow
-                            evalIdleUiState(fromUser = true)
+                            askNumberRow(true)
                             true
                         }
                         else -> false
@@ -320,6 +318,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                     }
                     IdleUiPolicy.Display.Toolbar -> {
                         isToolbarManuallyToggled = false
+                        isToolbarShut = true
                         evalIdleUiState(fromUser = true)
                     }
                     else -> {
@@ -385,10 +384,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 }
                 dropCalculation()
             }
-            numberRowCollapsed = {
-                numberRowMode = IdleUiPolicy.NumberRowMode.ForceHide
-                evalIdleUiState(fromUser = true)
-            }
+            // back to a password's toolbar
+            numberRowCollapsed = { askNumberRow(false) }
         }
     }
 
@@ -553,7 +550,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         capabilities = capFlags.toLong()
         isInlineSuggestionPresent = false
         calculation = null
-        numberRowMode = IdleUiPolicy.NumberRowMode.Auto
+        isNumberRowAsked = false
+        isToolbarShut = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             inlineSuggestionsJob?.cancel()
             idleUi.inlineSuggestionsBar.clear()
@@ -595,6 +593,12 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             commonKeyActionListener.listener.onKeyAction(KeyAction.QuickPhraseAction, KeyActionListener.Source.Keyboard)
         }
         ToolbarButton.WordHint -> { _ -> panelActions.toggleWordHint() }
+        ToolbarButton.NumberRow -> { _ -> askNumberRow(true) }
+    }
+
+    private fun askNumberRow(asked: Boolean) {
+        isNumberRowAsked = asked
+        evalIdleUiState(fromUser = true)
     }
 
     /** ⋯'s panel offers them (StatusAreaWindow). */
@@ -637,6 +641,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             wordHint = WordHint.offered(im(), capabilities),
             fullWidth = statusEntry(ToolbarButton.FullWidth) != null,
             punctuation = statusEntry(ToolbarButton.Punctuation) != null,
+            numberRow = IdleUiPolicy.offersNumberRow(isCapabilityFlagsPassword, isKeyboardLayoutNumber),
         )
         val stored = toolbarButtons.getValue()
         val config = parsed?.takeIf { it.first == stored }?.second
@@ -850,6 +855,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     fun onKeyboardLayoutSwitched(isNumber: Boolean) {
         isKeyboardLayoutNumber = isNumber
+        // 数字行 only where the keyboard has no digits
+        arrangeButtons()
         evalIdleUiState()
     }
 

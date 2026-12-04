@@ -18,7 +18,7 @@ object BarIcons {
         ChttransTrad, ChttransSimp, OpenWith, PanTool, ViewPrivate, DeleteSweep, Palette, Language, Dialpad,
         Keyboard, QuickPhrase, Handwriting, Close, OpenInFull, PuncActive, PuncInactive, FullwidthActive,
         FullwidthInactive, PredictionActive, PredictionInactive, Settings, Backspace, ArrowPrev, ArrowNext, VerticalAlignBottom,
-        Search, Lock, LockOpen, WordHint, WordHintOff,
+        Search, Lock, LockOpen, WordHint, WordHintOff, NumberPad,
     }
 
     data class Icon(val name: String, val fallback: Fallback)
@@ -72,6 +72,9 @@ object BarIcons {
     /** 单词提示, off: letters go in one by one. */
     val WORD_HINT_OFF = Icon("word-hint-off", Fallback.WordHintOff)
 
+    /** A password field's: the number row over the bar. The number keyboard's key image, its own name. */
+    val NUMBER_ROW = Icon("number-row", Fallback.NumberPad)
+
     /** The toolbar's 手写 and the candidate bar's while it is on. */
     val HANDWRITING = Icon("handwriting", Fallback.Handwriting)
     val CANDIDATES_EXPAND = Icon("candidates-expand", Fallback.ExpandMore)
@@ -124,6 +127,7 @@ object BarIcons {
         ToolbarButton.QuickPhrase -> QUICK_INPUT
         ToolbarButton.Handwriting -> HANDWRITING
         ToolbarButton.WordHint -> WORD_HINT
+        ToolbarButton.NumberRow -> NUMBER_ROW
     }
 
     /** Its picture [on] or off: the bar's button and its cell in ⋯'s panel both draw this one. */
