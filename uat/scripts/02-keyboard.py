@@ -1343,14 +1343,7 @@ def kb140(d):
 
 def as_text(d, st, key):
     """[key]'s 下滑 (its preset command) set 显示成文字 in its dialog"""
-    st.key_dialog(d, key)
-    st.dialog_card(d, "下滑")
-    box = d.screen().find(text="显示成文字")
-    if not box:
-        st.dialog_scroll(d)
-        box = d.screen().find(text="显示成文字")
-    if not box:
-        raise Blocked(f"{key} 的下滑卡片里没有「显示成文字」")
+    _, box = st.as_text_box(d, key)
     # a run again finds it ticked: a tap would untick it
     if not box.checked:
         d.tap(box.c, 0.4)
@@ -1404,18 +1397,12 @@ def alias(d, field, words=(), english=None):
 def labelled(d, st, key, words=(), english=None, text=None):
     """[key]'s 下滑 set 显示成文字 (or to the text [text], a (pinyin, word)) and its 显示为 typed as alias() does
     (nothing given: left empty)"""
-    st.key_dialog(d, key)
     if text:
+        st.key_dialog(d, key)
         st.dialog_text(d, "下滑", *text)
         field = d.wait(lambda s: s.find(rid="swipe_slot_text_label"), 5, what="文字的显示为")
     else:
-        st.dialog_card(d, "下滑")
-        box = d.screen().find(text="显示成文字")
-        if not box:
-            st.dialog_scroll(d)
-            box = d.screen().find(text="显示成文字")
-        if not box:
-            raise Blocked(f"{key} 的下滑卡片里没有「显示成文字」")
+        _, box = st.as_text_box(d, key)
         if not box.checked:
             d.tap(box.c, 0.4)
         field = d.wait(lambda s: s.find(rid="swipe_slot_label"), 5, what="显示为")
