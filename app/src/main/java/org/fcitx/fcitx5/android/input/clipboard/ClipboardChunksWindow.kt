@@ -15,6 +15,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.flexbox.FlexWrap
 import com.google.android.flexbox.FlexboxLayoutManager
@@ -22,6 +23,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
@@ -47,8 +49,15 @@ import splitties.views.dsl.core.wrapContent
 import splitties.views.dsl.recyclerview.recyclerView
 import splitties.views.setPaddingDp
 
-/** 「上屏」 commits those picked in the order tapped or swept (a sweep's appended in text order). */
-class ClipboardChunksWindow(private val text: String, private val page: ClipboardPage = ClipboardPage.Recent) : InputWindow.ExtendedInputWindow<ClipboardChunksWindow>() {
+/**
+ * 「上屏」 commits those picked in the order tapped or swept (a sweep's appended in text order). [id]: the entry split,
+ * used as a paste uses it; [page]: the panel's page it was opened from, null from the bar's suggestion (back to the keys).
+ */
+class ClipboardChunksWindow(
+    private val text: String,
+    private val id: Int,
+    private val page: ClipboardPage?,
+) : InputWindow.ExtendedInputWindow<ClipboardChunksWindow>() {
 
     private val service: FcitxInputMethodService by manager.inputMethodService()
     private val windowManager: InputWindowManager by manager.must()
@@ -57,6 +66,7 @@ class ClipboardChunksWindow(private val text: String, private val page: Clipboar
     private val imeScope by manager.imeScope()
 
     private val returnAfterPaste by AppPrefs.getInstance().clipboard.clipboardReturnAfterPaste
+    private val moveUsedFirst by AppPrefs.getInstance().clipboard.clipboardMoveUsedFirst
 
     // the model's split runs on the engine's thread, which typing waits on
     private val shown = ClipboardChunks.cut(text, MAX_CHARS)
@@ -64,6 +74,8 @@ class ClipboardChunksWindow(private val text: String, private val page: Clipboar
     private val ui by lazy {
         ClipboardChunksUi(context, theme, ScenePanels.clipboard(context, theme), shown, cut = shown.length < text.length) {
             service.commitOverEngine(it)
+            // now, not when it closes as the panel's: no list here to shift under the finger
+            if (moveUsedFirst) service.lifecycleScope.launch { ClipboardManager.used(listOf(id)) }
             if (ClipboardWindow.returnsAfterPaste(returnAfterPaste)) windowManager.attachWindow(KeyboardWindow)
         }
     }
@@ -86,8 +98,8 @@ class ClipboardChunksWindow(private val text: String, private val page: Clipboar
 
     override val title: String by lazy { context.getString(R.string.clipboard_split) }
 
-    override val returnTo: () -> InputWindow = { ClipboardWindow(backFrom = page) }
-    override val returnLabel = R.string.back_to_clipboard
+    override val returnTo: (() -> InputWindow)? = page?.let { from -> { ClipboardWindow(backFrom = from) } }
+    override val returnLabel = if (page == null) R.string.back_to_keyboard else R.string.back_to_clipboard
 
     private val extension by lazy {
         context.horizontalLayout {

@@ -298,6 +298,8 @@
     <string name="clipboard_mask_sensitive">隐藏敏感信息（如密码）</string>
     <string name="clipboard_clear_urls">去除链接中的跟踪参数</string>
     <string name="clipboard_clear_urls_summary">复制的链接存入剪贴板历史前，按 ClearURLs 规则清理。不改动系统剪贴板。</string>
+    <string name="clipboard_move_used_first">点过的条目移到最前</string>
+    <string name="clipboard_move_used_first_summary">在「最近」里点了粘贴的条目（栏上的剪贴板提示、切词上屏也算）排到最前。关掉后只按复制的先后排。</string>
     <string name="auto_pairs">括号和引号成对输入，光标停在中间</string>
     <string name="calculation_replaces_sum">点算式结果时替换整个算式</string>
     <string name="space_swipe_move_cursor">滑动空格移动光标</string>
