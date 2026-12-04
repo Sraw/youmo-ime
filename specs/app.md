@@ -213,7 +213,9 @@ floating code strip) it is still. `AnimatedPictureTest`.
 
 A theme's `<pet>` (063, `input/pet/`, docs/theme-pet.md): `PetHost` puts a `PetView` of its own box over a corner of the keys or at the bar's end (the bar given the room by a margin), told each key through `CommonKeyActionListener.pet` (`PetTriggers`); `PetFrames` decodes the sheets once off the main thread within 6 MB (3 MB on `LowMemory`), `PetMachine` (keyboard-scene) picks each frame, and it stands still with `KeyMotionSwitch` off, hidden over other windows, with the keyboard (the window visibility told, pitfalls.md "A hidden keyboard is told GONE by hand") and as input finishes (not between fields), and till the next start: a keys' window remade with the keyboard down (a setting changed) leaves it hidden. No `<pet>`, nothing made.
 
-A pet with `place="above"` (070) stands on the keyboard's top edge over the app. `PetHost` adds its view to `InputView`
+A pet with `place="above"` (070) stands on the keyboard's top edge over the app. `PetHost` is the component (lifecycle,
+the cursor fade, the screen reader's node); `PetPlacer` places it and `PetTouch` turns its touches into what ime-core's
+`PetTouchOwner` and `PetTouchGate` decide. `PetHost` adds its view to `InputView`
 itself (between the keys and the code strip), placed in the same pre-draw pass as the strip (`codeStripPlacer`:
 `abovePet?.placeAbove` before `placeCodeStrip`, redone only when what it reads changed) by ime-core's `PetPlacement`: the
 theme's end and offsets or the user's dragged spot (`PetSpotStore`, in `AppPrefs.internal.petSpots`, one per
@@ -226,19 +228,20 @@ end, the bar given the room by a margin). `contentTopInsets` stay the keyboard's
 pet's drawn cells only (`PetHitShape`, 4 dp cells of every frame, found as `PetFrames` decodes, for every place), none while it is faded.
 While it stands above and shows, `PetHost.followsCursor` has the service ask for the insertion marker only
 (`monitorCursorAnchor(insertionOnly)`, no character bounds) and `FcitxInputMethodService.petCursor` fades it to 35% while
-the marker is under it; it stops asking when the pet goes to the bar's end, hides or the board is a panel. Touches go through `PetTouchGate`
-(ime-core): a tap, double tap or swipe runs the `KeyCommand` the user set in `PetActionStore` (`petActions`, the 宠物
+the marker is under it; it stops asking when the pet goes to the bar's end, hides or the board is a panel. Touches go through `PetTouchOwner`
+(ime-core: whose a finger is, where it takes touches, its drawn cells) and its `PetTouchGate` (the gestures): a tap, double tap or swipe runs the `KeyCommand` the user set in `PetActionStore` (`petActions`, the 宠物
 card of 按键字符和快捷键, `PetActionsCard`, greyed only for a theme with no pet) as a keyboard shortcut, not within 300 ms
 of a key or of any finger going down or up that the pet did not take (`InputView.dispatchTouchEvent` tells
-`PetHost.handedOn` after the board had the event: ink, glide and stroke paths, bar touches), nor with another finger down;
+`PetTouchOwner.handedOn` after the board had the event: ink, glide and stroke paths, bar touches), nor with another finger down;
 a second finger landing on it cancels the touch (the finger it went down with is read by pointer id). The tap it plays on
 any gesture it takes; standing above, a long press lifts it to be dragged (12 dp snaps, haptics) and the
 drop is saved. At a corner or the bar's end (a bar-end pet's, or one above sent there) it takes the same gestures on its
 drawn cells, its view's `onTouchEvent` declining a down where `PetActionStore.isEmpty`, while the keys take handwriting
 (`KeyboardWindow.writes`), off its cells or brushed by typing, so the key or bar under it gets it; a long press there is
 nothing (`PetTouchGate.held(lifts = false)`), and its `drag` state is dropped as it is made. A tap waiting out the double
-tap is dropped as another window attaches or the view detaches, and runs at once as a key or a finger the pet did not take goes down (`PetHost.tapNow`): no second tap can follow, and its command comes before theirs. `PetAccessibility` gives the screen reader the set gestures
-as custom actions wherever it takes touches, the moves only standing above, set again as `petActions` changes; the node is
+tap is dropped as another window attaches or the view detaches, and runs at once as a key or a finger the pet did not take goes down (`PetTouch.tapNow`): no second tap can follow, and its command comes before theirs. `PetAccessibility` gives the screen reader the set gestures
+as custom actions wherever it takes touches, the moves only standing above, set again as `petActions`, its place (above,
+sunk, the bar's end), its fade, the keyboard shown or the keys' writing (`KeyboardWindow.writesChanged`) change; the node is
 the pet's whole box, so TalkBack exploring over a corner pet's see-through part finds the pet, not the key. A corner or
 bar-end pet decodes its `tap` sheet and cells with no gesture set too, the gestures being settable with the keyboard up;
 `tap` is the first state dropped under the frame budget after `drag`.
