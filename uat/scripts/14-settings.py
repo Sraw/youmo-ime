@@ -1976,15 +1976,16 @@ def st120(d):
     d.swipe(three, (three[0], three[1] - 130), 150, after=0.8)
     filtered = d.preedit() + d.field_text()
     check(filtered == "", f"笔画筛选、什么都没打时上滑 3，打出了「{filtered}」")
-    # the dialog says the stroke is not reached while typing now
-    slots_tab(d, "九键")
-    key_dialog(d, "3")
-    note = "在键上划选了笔画筛选时，打着拼音滑这个键按画出的形状算，不发这一笔"
-    said = bool(dialog_note(d, "上滑", lambda t: t == note))
-    d.shot("app", "笔画筛选时 3 的对话框：上滑的命令下面说打字时滑不到")
-    check(said, "笔画筛选时 3 的对话框里没有说打着拼音时滑不到")
-    d.back(after=0.5)
-    return f"命令里有 {len(strokes)} 种笔画；wang 上滑 3：「{before}」→「{typed}」；没打字上滑：「{empty}」；笔画筛选没打字上滑：「{filtered}」；对话框说明：{said}"
+    # the key's own up wins over the stroke drawn (KB-144)
+    k = d.keys(refresh=True)
+    d.taps([k[c] for c in "9264"], gap=0.35, after=0.6)
+    drawn_before = d.preedit()
+    d.swipe(k["3"], (k["3"][0], k["3"][1] - 130), 150, after=0.8)
+    drawn = d.preedit()
+    d.shot("kb", "笔画筛选、打着 wang 上滑 3：编码行照样多一个丿")
+    check("丿" in drawn and "丿" not in drawn_before, f"笔画筛选、打着拼音上滑 3，编码行由「{drawn_before}」变成「{drawn}」，没多一个丿")
+    d.clear()
+    return f"命令里有 {len(strokes)} 种笔画；wang 上滑 3：「{before}」→「{typed}」；没打字上滑：「{empty}」；笔画筛选没打字上滑：「{filtered}」；笔画筛选 wang 上滑 3：「{drawn_before}」→「{drawn}」"
 
 
 case("ST-126", needs="manual:导出备份、恢复，覆盖装 0.6.0 再装回；JVM 见 DowngradeTo060Test")(lambda d: None)
