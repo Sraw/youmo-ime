@@ -12,6 +12,8 @@ class ModuleInputs(
     val punctuationConfig: PunctuationConfig = PunctuationConfig(),
     val chttransEnabled: Set<String> = emptySet(),
     val converter: () -> ChineseConverter? = { null },
+    /** A character the user blocked or 生僻字屏蔽 holds back: 简繁 leaves its source in place of it. */
+    val withheld: (String) -> Boolean = { false },
     val quickPhraseTable: QuickPhraseTable = QuickPhraseTable.EMPTY,
     /** [quickPhraseTable] alone, or one still loading elsewhere. */
     val quickPhrases: () -> QuickPhraseBook = QuickPhraseBook(quickPhraseTable).let { book -> { book } },
@@ -60,7 +62,9 @@ class ChineseModules(private val inputs: ModuleInputs, private val strings: Host
                 services.updatePanel(ic)
                 services.updatePreedit(ic)
             },
-        ) { services.persistConf(ModuleConfigs.CHTTRANS) }
+            { services.persistConf(ModuleConfigs.CHTTRANS) },
+            inputs.withheld,
+        )
         val temp = object : TempModeHost {
             override fun commit(ic: InputContext, text: String) = services.commit(ic, text)
             override fun commitAsIs(ic: InputContext, text: String) = services.commitAsIs(ic, text)

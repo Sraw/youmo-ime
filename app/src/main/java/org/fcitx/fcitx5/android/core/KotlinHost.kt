@@ -537,19 +537,7 @@ class KotlinHost(
         val punctuationProfile = punctuationProfile()
         step("punctuation table")
         val quickPhraseTable = quickPhrasesLater()
-        val chinese = ChineseModules(
-            ModuleInputs(
-                punctuationProfile = punctuationProfile,
-                punctuationConfig = ModuleConfigs.punctuation(confTexts[ModuleConfigs.PUNCTUATION]),
-                chttransEnabled = ModuleConfigs.chttrans(confTexts[ModuleConfigs.CHTTRANS]),
-                converter = ::converter,
-                quickPhrases = quickPhraseTable,
-                quickPhraseHooks = quickPhraseHooks,
-                charSelectData = ::charSelectData,
-                clipboard = { clipboardText },
-            ),
-            strings,
-        )
+        val chinese = ChineseModules(moduleInputs(punctuationProfile, quickPhraseTable), strings)
         modules = chinese
         step("ChineseModules")
         val wasFirstRun = firstRun
@@ -643,6 +631,18 @@ class KotlinHost(
     private fun Punctuation.setConfigQuietly(config: PunctuationConfig) {
         if (config != this.config) setConfig(config)
     }
+
+    private fun moduleInputs(punctuationProfile: PunctuationProfile, quickPhrases: () -> QuickPhraseBook) = ModuleInputs(
+        punctuationProfile = punctuationProfile,
+        punctuationConfig = ModuleConfigs.punctuation(confTexts[ModuleConfigs.PUNCTUATION]),
+        chttransEnabled = ModuleConfigs.chttrans(confTexts[ModuleConfigs.CHTTRANS]),
+        converter = ::converter,
+        withheld = bridge::withheld,
+        quickPhrases = quickPhrases,
+        quickPhraseHooks = quickPhraseHooks,
+        charSelectData = ::charSelectData,
+        clipboard = { clipboardText },
+    )
 
     private fun punctuationProfile(): PunctuationProfile =
         PunctuationProfile.fromEntries(punctuationMaps.load(ZH_CN).map { PunctuationEntry(it.key, it.mapping, it.altMapping) })

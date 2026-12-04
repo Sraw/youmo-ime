@@ -528,3 +528,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/wor
 - **操作**：在字母条上点一下中间的某个字母；在字母条上按住不动一会儿，松手；在字母条上按住往下拖一段；贴着右边沿从格子往字母条横着划一下。
 - **预期**：点一下列表跳到那个字母开头；按住不动时列表不跳，松手才跳到按的那个字母（就是点一下）；上下拖出防抖距离后列表跟着手指下的字母一路跳；横着划过字母条不跳。
 - **JVM**：`RareCharsTouchTest.theLettersJumpOnATapOrAnUpDownDragNotOnATouch`（按住、挪一丁点不跳，松手跳到那个字母；上下拖过防抖距离一个个跳；横着划不跳）；设备上不跑。
+
+### WD-68 [P1] 生僻字屏蔽：繁体输出时屏蔽了「臺」，打 tai 出「台」，不出「臺」
+- **前提**：B0-设置；**词库与短语 → 生僻字屏蔽** 打开开关，搜 tai（或粘贴「臺」），点「臺」那一格屏蔽它。
+- **操作**：回「普通文本」框，工具栏 ⋯ 里点 **简繁** 切到繁体；打 taiwan，看候选栏，点空格；再打 tai，看候选栏，点第一个候选。最后回这一页放行「臺」，再打 taiwan、空格。
+- **预期**：候选栏里没有「臺」，taiwan 第一个是「台灣」（只「臺」留成简体，「灣」照样转），空格上屏「台灣」；tai 的第一个是「台」，上屏的也是「台」（候选栏上看到的和上屏的一样）。放行后 taiwan 上屏「臺灣」。在「屏蔽的词」里加「臺」（拼音 tai）也一样。
+- **JVM**：ime-eval `RareCharsUatTest.underTraditionalAHeldFormLeavesItsSourceShownAndTyped`（真数据）、ime-core `HostCoreTraditionalHeldTest.繁体输出 + 屏蔽 臺，打 tai 上屏 台`（生僻字屏蔽和屏蔽的词两种，显示和上屏一致）、`ChineseConverterTest.a withheld form is not written - its source is, and a value of another length keeps its whole key`；设备上不跑。
