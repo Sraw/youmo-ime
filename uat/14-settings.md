@@ -1418,25 +1418,25 @@
 
 ### ST-230 [P1] 新应用装着基础语音包，导入增强语音包
 - **前提**：B0-设置，导入了文字包和基础语音包（v4）；手机或模拟器 arm64、有 dotprod，内存够。
-- **操作**：**资源包 → 导入资源包**，选 `youmo-voice-fun-v1.youmopack`；看确认框，点替换。导入完看资源包页、**语音输入** 页的 **语音包**；回测试页点麦克风和长按空格说话。
+- **操作**：**资源包 → 导入资源包**，选 `youmo-voice-enhanced-v1.youmopack`；看确认框，点替换。导入完看资源包页、**语音输入** 页的 **语音包**；回测试页点麦克风和长按空格说话。
 - **预期**：确认框写明会替换现在的基础语音包；装好后语音包那一行写「语音包（增强）」带版本和大小，**语音输入 → 语音包** 写「当前：增强语音（Fun-ASR-Nano）」；麦克风和长按空格都能说话上屏。**关于 → 第三方库许可证** 列 Fun-ASR-Nano-2512 和 Qwen3-0.6B（Apache-2.0，写明本项目改过），不再列 X-ASR 和 LibriSpeech。
 - **JVM**：`VoiceEngineSwitchTest.thePackRowSaysWhichVoiceAndForTheEnhancedOneHowThisPhoneKeepsUp`、`.theLicencesNameTheInstalledPacksModelsAndEitherWithoutOne`；确认框和卡片另有资源包页的测试。
 
 ### ST-231 [P1] 增强语音包换回基础语音包
 - **前提**：ST-230 之后（装着增强语音包）。
-- **操作**：导入基础语音包 `youmo-voice-v4.youmopack`，看确认框，点替换；看资源包页和 **语音输入 → 语音包**，说一句话。
+- **操作**：导入基础语音包 `youmo-voice-basic-v4.youmopack`，看确认框，点替换；看资源包页和 **语音输入 → 语音包**，说一句话。
 - **预期**：确认框写明会替换现在的增强语音包；装好后是「语音包（基础）」，**语音输入 → 语音包** 写「当前：基础语音（X-ASR）」；说话照常（X-ASR 的出字）。增强包占的空间释放。
 - **JVM**：`VoiceEngineSwitchTest.theReadyPacksEngineRunsAndAFormatOnePackIsXasrs`；导入和确认另有资源包页的测试。
 
 ### ST-232 [P1] 旧应用（0.6.x）导入增强语音包
 - **前提**：装 0.6.3 的正式包，导入了文字包和基础语音包。
-- **操作**：导入 `youmo-voice-fun-v1.youmopack`。
+- **操作**：导入 `youmo-voice-enhanced-v1.youmopack`。
 - **预期**：拒收，提示要更新应用；基础语音包不动，语音照常能用。
 - 发版时手工跑（要旧版正式包）。
 
 ### ST-233 [P1] 新应用导入 format 1 的基础语音包
 - **前提**：B0-设置，没有语音包。
-- **操作**：导入 `youmo-voice-v4.youmopack`（format 1，manifest 里没有 engine；0.6.x 发布的 v2、v3 也一样）。
+- **操作**：导入 `youmo-voice-basic-v4.youmopack`（format 1，manifest 里没有 engine；0.6.x 发布的 v2、v3 也一样）。
 - **预期**：当作基础语音包装上，「语音包（基础）」，**语音输入 → 语音包** 写「当前：基础语音（X-ASR）」，说话照常。
 - **JVM**：`VoiceEngineSwitchTest.theReadyPacksEngineRunsAndAFormatOnePackIsXasrs`；ime-core `PackShelfTest`。
 
@@ -1460,8 +1460,8 @@
 
 ### ST-246 [P1] 用不了增强语音的手机导入增强语音包：拒收，什么都不改
 - **前提**：装着基础语音包；一台 `hw.ramSize=4096` 的 arm64 模拟器（内存不到 6 GB）。
-- **操作**：**资源包 → 导入资源包**，选 `youmo-voice-fun-v1.youmopack`；看提示；看资源包页的语音包那一行，回测试页说一句话。
-- **预期**：拷贝之前就拒收，提示「youmo-voice-fun-v1.youmopack 是增强语音包：要 6 GB 或更大内存的手机才能用。没有改动任何包。」；语音包那一行还是「语音包（基础）」，版本不变，语音照常。另两种拒收要手工找设备：处理器缺 ARMv8.2 点积和半精度（「这台手机的处理器缺少它要的指令（ARMv8.2 点积和半精度），用不了。」），不是 arm64 的安装包（x86_64 模拟器：「这个安装包载入不了它的运行库（只有 arm64 版带），用不了。」），提示末尾一样是「没有改动任何包。」。
+- **操作**：**资源包 → 导入资源包**，选 `youmo-voice-enhanced-v1.youmopack`；看提示；看资源包页的语音包那一行，回测试页说一句话。
+- **预期**：拷贝之前就拒收，提示「youmo-voice-enhanced-v1.youmopack 是增强语音包：要 6 GB 或更大内存的手机才能用。没有改动任何包。」；语音包那一行还是「语音包（基础）」，版本不变，语音照常。另两种拒收要手工找设备：处理器缺 ARMv8.2 点积和半精度（「这台手机的处理器缺少它要的指令（ARMv8.2 点积和半精度），用不了。」），不是 arm64 的安装包（x86_64 模拟器：「这个安装包载入不了它的运行库（只有 arm64 版带），用不了。」），提示末尾一样是「没有改动任何包。」。
 - **JVM**：`DeviceEngineSupportTest.onlyTheEnhancedEngineAsksForTheCpuAndMemory`、`PackImportsTest.theBasicAndEnhancedVoicePacksAreSaidApartWithWhatIsReplaced`（三种拒收的提示）；设备上手工跑（要小内存的 AVD）。
 
 ### ST-237 [P1] 上滑、下滑卡片的「显示成文字」：只有选了快捷键时能勾，能撤销

@@ -20,7 +20,7 @@ class AssetPacksBundleTest {
     val folder = TemporaryFolder()
 
     private fun listing(id: String, version: Int = 1, content: String = "c-$id", releaseKey: Boolean = true, format: Int = 1): AssetPacksPlugin.Listing {
-        val file = folder.root.resolve("packs/youmo-$id-v$version.youmopack").apply { parentFile.mkdirs(); writeText(id) }
+        val file = folder.root.resolve("packs/${AssetPacksPlugin.filePrefix(id)}$version.youmopack").apply { parentFile.mkdirs(); writeText(id) }
         return AssetPacksPlugin.Listing(id, version, format, file, "s-$id", content, releaseKey)
     }
 
@@ -34,11 +34,11 @@ class AssetPacksBundleTest {
         AssetPacksPlugin.writeBundles(apk(), listing("text"), listing("voice"), "0.6.0", emptyMap(), out)
         assertEquals(listOf("安装说明.txt", "youmo-0.6.0.apk", "youmo-text-v1.youmopack"), names(out.resolve("youmo-0.6.0-text.zip")))
         assertEquals(
-            listOf("安装说明.txt", "youmo-0.6.0.apk", "youmo-text-v1.youmopack", "youmo-voice-v1.youmopack"),
+            listOf("安装说明.txt", "youmo-0.6.0.apk", "youmo-text-v1.youmopack", "youmo-voice-basic-v1.youmopack"),
             names(out.resolve("youmo-0.6.0-voice.zip")),
         )
         assertEquals(
-            setOf("youmo-0.6.0.apk", "youmo-0.6.0-text.zip", "youmo-0.6.0-voice.zip", "youmo-text-v1.youmopack", "youmo-voice-v1.youmopack", "release-packs.json"),
+            setOf("youmo-0.6.0.apk", "youmo-0.6.0-text.zip", "youmo-0.6.0-voice.zip", "youmo-text-v1.youmopack", "youmo-voice-basic-v1.youmopack", "release-packs.json"),
             out.list()!!.toSet(),
         )
     }
@@ -51,11 +51,11 @@ class AssetPacksBundleTest {
         val fun1 = listing("voice-fun", format = 2)
         AssetPacksPlugin.writeBundles(apk(), listing("text"), listing("voice", version = 2), "0.7.0", before, out, alone = listOf(fun1))
         assertEquals(
-            listOf("安装说明.txt", "youmo-0.7.0.apk", "youmo-text-v1.youmopack", "youmo-voice-v2.youmopack"),
+            listOf("安装说明.txt", "youmo-0.7.0.apk", "youmo-text-v1.youmopack", "youmo-voice-basic-v2.youmopack"),
             names(out.resolve("youmo-0.7.0-voice.zip")),
         )
         assertEquals(listOf("安装说明.txt", "youmo-0.7.0.apk", "youmo-text-v1.youmopack"), names(out.resolve("youmo-0.7.0-text.zip")))
-        assertTrue(out.resolve("youmo-voice-fun-v1.youmopack").isFile)
+        assertTrue(out.resolve("youmo-voice-enhanced-v1.youmopack").isFile)
         val json = groovy.json.JsonSlurper().parseText(out.resolve("release-packs.json").readText()) as Map<*, *>
         val changed = (json["packs"] as List<*>).associate { (it as Map<*, *>)["pack"] to it["changed"] }
         assertEquals(mapOf("text" to false, "voice" to false, "voice-fun" to true), changed)
@@ -72,15 +72,24 @@ class AssetPacksBundleTest {
     @Test
     fun eachPacksListingIsFoundBesideTheOther() {
         val dir = folder.newFolder("packs-dir")
-        for (name in listOf("youmo-voice-v2", "youmo-voice-fun-v1", "youmo-text-v1")) {
+        for (name in listOf("youmo-voice-basic-v2", "youmo-voice-enhanced-v1", "youmo-text-v1")) {
             dir.resolve("$name.json").writeText("{}")
             dir.resolve("$name.youmopack").writeText("")
         }
-        assertEquals("youmo-voice-v2.json", AssetPacksPlugin.listingIn(dir, "voice").name)
-        assertEquals("youmo-voice-fun-v1.json", AssetPacksPlugin.listingIn(dir, "voice-fun").name)
+        assertEquals("youmo-voice-basic-v2.json", AssetPacksPlugin.listingIn(dir, "voice").name)
+        assertEquals("youmo-voice-enhanced-v1.json", AssetPacksPlugin.listingIn(dir, "voice-fun").name)
         assertEquals("youmo-text-v1.json", AssetPacksPlugin.listingIn(dir, "text").name)
-        dir.resolve("youmo-voice-fun-v1.json").delete()
+        dir.resolve("youmo-voice-enhanced-v1.json").delete()
         assertThrows(GradleException::class.java) { AssetPacksPlugin.listingIn(dir, "voice-fun") }
+    }
+
+    // a build/packs that 0.7.0's build filled: its names are still each pack's
+    @Test
+    fun aListingUnderItsOldNameIsStillFound() {
+        val dir = folder.newFolder("old-packs")
+        for (name in listOf("youmo-voice-v4", "youmo-voice-fun-v1")) dir.resolve("$name.json").writeText("{}")
+        assertEquals("youmo-voice-v4.json", AssetPacksPlugin.listingIn(dir, "voice").name)
+        assertEquals("youmo-voice-fun-v1.json", AssetPacksPlugin.listingIn(dir, "voice-fun").name)
     }
 
     @Test
