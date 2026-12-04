@@ -942,6 +942,8 @@ case("ST-56", needs="manual:主题制作网页 0.6.0 起提供；在电脑浏览
 case("ST-76", needs="manual:主题制作网页；在电脑浏览器上手工跑（要手改包里的 theme.xml 和特效图片）")(lambda d: None)
 case("ST-25", needs="manual:Android 10–12 的中文手机或 youmo29 上应用选 English 后看语音输入页语音包那一行（其余在 JVM 上断言）")(lambda d: None)
 case("ST-252", needs="manual:主题制作网页；要安卓手机的 Chrome 看系统文件选择里 .theme 能不能选，规则由 node --test 查")(lambda d: None)
+case("ST-260", needs="manual:主题制作网页；预览上方的键盘一排在浏览器上看，能画哪些板由 node --test 查")(lambda d: None)
+case("ST-261", needs="manual:主题制作网页；多选和一组键的写法由 node --test 和 panels-smoke 查，导入 App 后的颜色在设备上看")(lambda d: None)
 case("ST-57", needs="manual:分屏下主题页预览和键盘同时要毛玻璃图")(lambda d: None)
 case("ST-58", needs="manual:要一个平铺大圆角主题文件（从 from-app.theme 改出来，见用例），键角、边框、间距、候选栏要人眼看")(lambda d: None)
 

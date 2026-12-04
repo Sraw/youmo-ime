@@ -249,7 +249,7 @@
       if (!/^\s*</.test(text)) throw new L.ThemeError('not-theme', 'not a theme file');
       // the picker offers every file, so a layout picked here is told where it opens rather than drawn as a broken theme
       if (!F.elements(text, 'theme').length) {
-        if (F.elements(text, 'keyboard').length) throw new Error('这是布局文件，不是主题：在 环境 › 键盘 › 打开 .layout… 里打开');
+        if (F.elements(text, 'keyboard').length) throw new Error('这是布局文件，不是主题：点预览上方的「打开 .layout…」打开');
         throw new L.ThemeError('not-theme', 'no <theme>');
       }
       return { doc: doc(text), notes: [] };
@@ -490,7 +490,7 @@
     return { landscape, width, height: Math.round(dp * e.density) };
   }
   const FORMS = ['normal', 'compact', 'floating', 'left', 'right', 'split', 'flat'];
-  const BOARDS = ['qwerty', 'nine', 'k14', 'k18', 'zhuyin', 'zhuyin-nine', 'stroke', 'number', 'symbols'];
+  const BOARDS = ['qwerty', 'nine', 'k14', 'k18', 'luan17', 'zhuyin', 'zhuyin-nine', 'stroke', 'number', 'symbols'];
 
   const ENV = {
     device: 'oneplus-6t', w: 1080, h: 2340, density: 2.625, landscape: false, board: 'qwerty', form: 'normal', dark: false, shift: 'none',
@@ -571,7 +571,7 @@
   }
 
   /**
-   * A `.layout` file's [bytes] as 环境 › 键盘 draws the theme on it (061-custom-layout §10): `{id, name, layout}`, the
+   * A `.layout` file's [bytes] as 打开 .layout… over the preview draws the theme on it (061-custom-layout §10): `{id, name, layout}`, the
    * layout as the engine's readOwnLayout reads it, `oldFaces` its group keys' faces of a page before L8 drawn as now
    * (oldGroupFaces: the file itself the app still refuses); throws with what the page says otherwise (a zip, past the
    * app's size, not UTF-8, one that does not read: its first problem; one of a built-in board's id). A layout the
@@ -614,7 +614,7 @@
     add('error', r.problems);
     add('warning', r.warnings);
     if (!r.ok) return { problems, theme: null, scene: null };
-    // a layout of the user's (环境 › 键盘 › 打开 .layout, 061-custom-layout §10) drawn as it is: the pack's own boards only replace the app's
+    // a layout of the user's (打开 .layout… over the preview, 061-custom-layout §10) drawn as it is: the pack's own boards only replace the app's
     const layout = typeof board === 'string' ? layoutOf(E, d, board, (list) => add('warning', list)) : board;
     const marks = env.marks ? null : defaultMarksOf(E, layout, env);
     // the scroll columns' items: the app draws them itself, a preview has the lists a new install has
@@ -644,6 +644,18 @@
     }
     if (!byMap.has(punctuation)) byMap.set(punctuation, typeof layout === 'string' && !E.layout(layout) ? null : E.defaultMarks(layout, punctuation));
     return byMap.get(punctuation);
+  }
+
+  /**
+   * The keys of [board] (an id or a user's layout) as [d] draws it in [env], by the classes its layout writes
+   * (`{class: [key ids]}`, the layout's order): 按键's 一组键, written `<board>/*.<class>`.
+   */
+  function groups(E, d, board, theme, env) {
+    const layout = typeof board === 'string' ? layoutOf(E, d, board, () => {}) : board;
+    const r = E.keyClasses(layout, theme, env);
+    const out = {};
+    if (r.ok) for (const [id, cs] of Object.entries(r.classes)) for (const c of cs) (out[c] ??= []).push(id);
+    return out;
   }
 
   /**
@@ -1052,7 +1064,7 @@
 
   root.YoumoMaker = {
     THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, envJson, restoreEnv, check, layoutText, oldGroupFaces, openLayout, layoutOf, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, envJson, restoreEnv, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

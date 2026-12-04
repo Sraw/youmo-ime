@@ -279,28 +279,20 @@ object YoumoEngine {
     }
 
     /** `{ok, problems, sources: [{property, line, order}]}`: each property's winning style; [target] `{widget: "key", key, part?, states?}`. */
-    fun sources(layout: dynamic, theme: dynamic, env: dynamic, target: dynamic): dynamic = checked {
+    fun sources(layout: dynamic, theme: dynamic, env: dynamic, target: dynamic): dynamic = onLayout(layout, theme, env) { b, l ->
         val widget = optionalText(member(target, "widget"), "widget") ?: "key"
-        if (widget != "key") return@checked failed(listOf(Problem(0, "sources of a $widget: only keys so far")))
-        val l: YoumoLayout = if (jsTypeOf(layout) == "string") {
-            YoumoEngine.layout(layout as String) ?: return@checked failed(listOf(Problem(0, "no built-in layout \"$layout\"")))
-        } else {
-            layout as? YoumoLayout ?: throw NotOfType("layout: not a layout")
-        }
-        val e = when (val read = env(env)) {
-            is Parsed.Failed -> return@checked failed(read.problems)
-            is Parsed.Ok -> read.value
-        }
+        if (widget != "key") return@onLayout failed(listOf(Problem(0, "sources of a $widget: only keys so far")))
         val given: dynamic = member(target, "states")
         val states = if (given == null) emptySet() else array(given, "states").mapTo(HashSet()) { text(it, "a state") }
         val key = text(member(target, "key"), "key")
-        val found = builder(theme, e, null).sources(l.layout, l.fragments, key, optionalText(member(target, "part"), "part"), states)
-        obj(
-            "ok" to true,
-            "problems" to emptyArray<dynamic>(),
-            "warnings" to emptyArray<dynamic>(),
-            "sources" to found.entries.sortedBy { it.key }.map { (p, s) -> obj("property" to p, "line" to s.line, "order" to s.order) }.toTypedArray(),
-        )
+        val found = b.sources(l.layout, l.fragments, key, optionalText(member(target, "part"), "part"), states)
+        val rows = found.entries.sortedBy { it.key }.map { (p, s) -> obj("property" to p, "line" to s.line, "order" to s.order) }.toTypedArray()
+        obj("ok" to true, "problems" to emptyArray<dynamic>(), "warnings" to emptyArray<dynamic>(), "sources" to rows)
+    }
+
+    /** `{ok, classes: {<key id>: [class…]}}`: each key's own `class=` names where [env] shows [layout] (the maker's 一组键). */
+    fun keyClasses(layout: dynamic, theme: dynamic, env: dynamic): dynamic = onLayout(layout, theme, env) { b, l ->
+        obj("ok" to true, "classes" to obj(*b.keyClasses(l.layout, l.fragments).map { (id, c) -> id to c.toTypedArray() }.toTypedArray()))
     }
 
     /** [bytes] as the theme sound [name]: `{ok, info: {format, channels, rate, ms}}` or `{ok: false, problems}`. */
@@ -735,6 +727,16 @@ object YoumoEngine {
         return when (val e = EnvJson.read(text)) {
             is Parsed.Ok -> e
             is Parsed.Failed -> Parsed.Failed(e.problems.map { Problem(it.line, "environment: ${it.message}") })
+        }
+    }
+
+    // [layout] a built-in's id or a layout, [env] read, for the maker's questions about a layout's keys
+    private inline fun onLayout(layout: dynamic, theme: dynamic, env: dynamic, answer: (SceneBuilder, YoumoLayout) -> dynamic): dynamic = checked {
+        val l = (if (jsTypeOf(layout) == "string") YoumoEngine.layout(layout as String) else (layout as? YoumoLayout ?: throw NotOfType("layout: not a layout")))
+            ?: return@checked failed(listOf(Problem(0, "no built-in layout \"$layout\"")))
+        when (val read = env(env)) {
+            is Parsed.Failed -> failed(read.problems)
+            is Parsed.Ok -> answer(builder(theme, read.value, null), l)
         }
     }
 
