@@ -5,12 +5,14 @@
 package org.fcitx.fcitx5.android.engine.learn.backup
 
 import org.fcitx.fcitx5.android.engine.learn.DayCounts
+import org.fcitx.fcitx5.android.engine.learn.HabitRanker
 import org.fcitx.fcitx5.android.engine.learn.LearnLog
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.BarRow
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.BatchRow
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Cut
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.DateRow
+import org.fcitx.fcitx5.android.engine.learn.LearnRecord.DemoteRow
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnPairRow
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnWordRow
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.FirstRow
@@ -46,13 +48,13 @@ object BackupMerge {
     /** Snapshot row: the day offset for install `i64 id`, `i32 offset`; kept as an unknown row so folds keep it. */
     const val ORIGIN: Byte = 73
 
-    /** [phone] and [backup] as one state restored at [minute]; pins of [blocked] texts are dropped, and new import batches are numbered past [lastBatch]. */
+    /** [phone] and [backup] as one state restored at [minute]; pins and demotions of [blocked] texts are dropped, and new import batches are numbered past [lastBatch]. */
     fun merge(phone: LearnState, backup: LearnState, from: Long, sameInstall: Boolean, minute: Int, blocked: Set<String> = emptySet(), lastBatch: Int = 0): LearnState {
         val origins = origins(phone)
         val shift = if (sameInstall) 0 else offset(phone, backup, origins[from])
         val today = maxOf(phone.day, backup.day + shift)
         // each side swept to its day first, so a day the phone swept is not counted again
-        val pinBlocked = { r: LearnRecord -> r is PinRow && r.text in blocked }
+        val pinBlocked = { r: LearnRecord -> (r is PinRow && r.text in blocked) || (r is DemoteRow && r.text in blocked) }
         val ours = swept(phone.snapshot(phone.cut), today).filterNot { isOrigin(it) || pinBlocked(it) }
         val theirs = swept(
             renumbered(ours, backup.snapshot(backup.cut).filterNot { isOrigin(it) || pinBlocked(it) }, maxOf(phone.imports.lastId, lastBatch))
@@ -76,6 +78,12 @@ object BackupMerge {
             LearnLog.applyOrKeep(merged, row)
         }
         merged.sweepTo(today)
+        // one side's pin of a word the other demoted there: the pin, as a pin ends a demotion
+        for ((code, pin) in merged.pins) {
+            val set = merged.demoted[code] ?: continue
+            set.removeAll { HabitRanker.matches(pin, it) }
+            if (set.isEmpty()) merged.demoted.remove(code)
+        }
         for ((id, offset) in origins + if (sameInstall) emptyMap() else mapOf(from to shift)) merged.kept += origin(id, offset)
         return merged
     }
@@ -166,9 +174,9 @@ object BackupMerge {
         is PinRow -> "pin" to r.code
         is DateRow -> "date" to r.day
         // equal rows kept once, others from both sides
-        is NoPredictRow, is TableBlockRow, is Unknown, is BatchRow, is ImportedRow, is Head, Cut -> null
+        is NoPredictRow, is TableBlockRow, is DemoteRow, is Unknown, is BatchRow, is ImportedRow, is Head, Cut -> null
         // events: never in a snapshot
-        is LearnRecord.Commit, is LearnRecord.Undo, is LearnRecord.Pin, is LearnRecord.Forget, is LearnRecord.PhraseForget, is LearnRecord.NoPredict,
+        is LearnRecord.Commit, is LearnRecord.Undo, is LearnRecord.Pin, is LearnRecord.Demote, is LearnRecord.Forget, is LearnRecord.PhraseForget, is LearnRecord.NoPredict,
         is LearnRecord.TableOrderReset, is LearnRecord.TableBlock, is LearnRecord.TableForget, is LearnRecord.EnCommit, is LearnRecord.EnForget,
         is LearnRecord.EnAdd, is LearnRecord.EnCorrect, is LearnRecord.Restored, is LearnRecord.ImportBatch,
         is LearnRecord.Imported, is LearnRecord.ImportUndo, is LearnRecord.Absorbed,
@@ -226,8 +234,8 @@ object BackupMerge {
         is TableWordRow -> TableWordRow(r.im, r.code, r.text, r.since + by)
         is DateRow -> DateRow(r.day + by, r.localDay)
         // no typing day (a batch's day is a calendar one), or unread
-        is Head, Cut, is PinRow, is NoPredictRow, is TableBlockRow, is BatchRow, is ImportedRow, is Unknown -> r
-        is LearnRecord.Commit, is LearnRecord.Undo, is LearnRecord.Pin, is LearnRecord.Forget, is LearnRecord.PhraseForget, is LearnRecord.NoPredict,
+        is Head, Cut, is PinRow, is DemoteRow, is NoPredictRow, is TableBlockRow, is BatchRow, is ImportedRow, is Unknown -> r
+        is LearnRecord.Commit, is LearnRecord.Undo, is LearnRecord.Pin, is LearnRecord.Demote, is LearnRecord.Forget, is LearnRecord.PhraseForget, is LearnRecord.NoPredict,
         is LearnRecord.TableOrderReset, is LearnRecord.TableBlock, is LearnRecord.TableForget, is LearnRecord.EnCommit, is LearnRecord.EnForget,
         is LearnRecord.EnAdd, is LearnRecord.EnCorrect, is LearnRecord.Restored, is LearnRecord.ImportBatch,
         is LearnRecord.Imported, is LearnRecord.ImportUndo, is LearnRecord.Absorbed,

@@ -64,6 +64,12 @@ object EngineEvent {
 
     /** The bar's ×: 联想 put away ([Action.DropPredictions]), the commit still the context; Escape would reset the session. */
     const val DROP_PREDICTIONS = 18
+
+    /** Argument: index among all candidates. */
+    const val DEMOTE = 19
+
+    /** Argument: index among all candidates. */
+    const val UNDEMOTE = 20
 }
 
 /**
@@ -97,7 +103,7 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
             EngineEvent.ENTER, EngineEvent.PAGE_UP, EngineEvent.PAGE_DOWN, EngineEvent.CURSOR, EngineEvent.OTHER -> whileComposing(event, arg)
             // the nine keys' 重输 is Escape: with nothing typed it is not the app's
             EngineEvent.ESCAPE -> if (composing || shown.predicting) session.apply(Action.Reset) else if (nineKeys) IDLE.copy(handled = true) else passOn()
-            EngineEvent.PICK, EngineEvent.FORGET, EngineEvent.PIN, EngineEvent.UNPIN, EngineEvent.BLOCK -> where(arg, payload)?.let { session.apply(pressed(event, it)) } ?: again(handled = true)
+            EngineEvent.PICK, EngineEvent.FORGET, EngineEvent.PIN, EngineEvent.UNPIN, EngineEvent.BLOCK, EngineEvent.DEMOTE, EngineEvent.UNDEMOTE -> where(arg, payload)?.let { session.apply(pressed(event, it)) } ?: again(handled = true)
             EngineEvent.RESET -> reset(arg).copy(handled = false)
             EngineEvent.TYPED -> typed(arg)
             EngineEvent.DROP_PREDICTIONS -> if (shown.predicting) session.apply(Action.DropPredictions) else again(handled = false)
@@ -141,6 +147,8 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         EngineEvent.FORGET -> Action.Forget(index)
         EngineEvent.PIN -> Action.Pin(index)
         EngineEvent.BLOCK -> Action.Block(index)
+        EngineEvent.DEMOTE -> Action.Demote(index)
+        EngineEvent.UNDEMOTE -> Action.Demote(index, on = false)
         else -> Action.Unpin(index)
     }
 

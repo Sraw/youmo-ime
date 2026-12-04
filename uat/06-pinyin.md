@@ -352,8 +352,20 @@
 <!-- learning: U-82 -->
 - **前提**：B0。
 - **操作**：点 s h i，长按一个从没选过的字，看菜单；点空白处关菜单，点这个字上屏；再点 s h i，长按同一个字。
-- **预期**：第一次菜单里有 **屏蔽**、**固定首位**、**为什么排在这**，没有 **忘掉学到的**（还没学到什么）、**删除**（只对你的词、导入的词）和 **取消固定**；第二次多了 **忘掉学到的**。
+- **预期**：第一次菜单里有 **屏蔽**、**固定首位**、**往后排**（它在第一页）、**为什么排在这**，没有 **忘掉学到的**（还没学到什么）、**删除**（只对你的词、导入的词）和 **取消固定**；第二次多了 **忘掉学到的**。
 - **JVM**：`KeyboardHalvesUatTest.theMenuListsOnlyWhatApplies`（uatTest，真数据：没选过的字菜单有屏蔽、固定首位、为什么排在这，没有忘掉学到的、删除、取消固定；选过一次后多了忘掉学到的）、`CandidateMenuUatTest.theMenuShowsTheRowsTheEngineGivesAndForgetOnceLearned`（菜单按引擎给的项写成这些字）；设备上不跑。
+
+### PY-180 [P1] 往后排：第一页的词排到第 8 个以后，展开能点到，点了恢复
+- **前提**：B0。
+- **操作**：点 s h i，长按第一个候选 A，看菜单，选 **往后排**；看候选栏；清空，再点 s h i，点展开，找 A；长按第 9 个以后的一个候选，看菜单；收起，点 A 上屏；清空，再点 s h i。
+- **预期**：菜单里有 **往后排**；选了以后第一屏（前 7 个）没有 A，原来第 2 到第 8 个往前补，A 在第 8 个，展开能看到；再打 shi 还是这样；第 9 个以后的候选菜单里没有 **往后排**；点 A 上屏的就是 A；之后打 shi，A 回到第一个。双拼、九键、14/18 键一样，只管这种键盘的这串键：`shide`、简拼 `s` 不受影响。
+- **JVM**：ime-core `PinyinSessionDemoteTest.aDemotedWordGoesPastTheFirstPageTillPicked`（排到第一页后面、再打一样、点了恢复）、`PinyinSessionDemoteTest.onlyTheFirstPageIsOfferedIt`（第一页以外没有这一项）；设备上看第 8 个是不是已滑出候选栏第一屏。
+
+### PY-181 [P1] 往后排的提示条能撤销，为什么排在这写明，取消往后排
+- **前提**：B0。
+- **操作**：点 s h i，长按第一个候选 A 选 **往后排**，提示条上点 **撤销**；再长按 A 选 **往后排**；展开找到 A，长按它，看菜单，点 **为什么排在这**；再长按 A 选 **取消往后排**。
+- **预期**：提示条写「已把「A」往后排」，撤销后 A 回到第一个；第二次往后排后 A 的菜单里有 **取消往后排**、没有 **往后排**，为什么排在这写「你让它在这串键下往后排了，选它一次就恢复」；取消往后排后提示「已取消往后排「A」」，A 回到第一个。固定了的词菜单里没有 **往后排**；固定一个往后排了的词，往后排取消。
+- **JVM**：ime-core `EnginesLearningTest.aDemotionIsMadeFromTheMenuListedAndTakenOff`（菜单项、撤销、为什么排在这、列表）、`DemoteControlTest.aPinsUndoDemotesTheWordAgain`；app `CandidateLearningMenuTest.aDemotionIsWordedDoneWithItsUndoAndSaidInWhy`（菜单和提示的字、不用确认）；设备上不跑。
 
 ## 学词
 

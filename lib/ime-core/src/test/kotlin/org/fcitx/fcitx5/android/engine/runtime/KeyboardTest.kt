@@ -107,7 +107,7 @@ class KeyboardTest {
                     predicting = false
                 }
                 Action.DropPredictions -> predicting = false
-                Action.NextPage, Action.PreviousPage, is Action.Forget, is Action.Pin, is Action.Unpin, is Action.Block, is Action.Ink, is Action.Glide, is Action.Stroke, is Action.Syllable, is Action.Letter, is Action.NineKey, is Action.Cursor, is Action.Step, Action.LookUp, is Action.Remember, is Action.Unremember, is Action.OfferShown, is Action.Shown -> {}
+                Action.NextPage, Action.PreviousPage, is Action.Forget, is Action.Pin, is Action.Unpin, is Action.Demote, is Action.Block, is Action.Ink, is Action.Glide, is Action.Stroke, is Action.Syllable, is Action.Letter, is Action.NineKey, is Action.Cursor, is Action.Step, Action.LookUp, is Action.Remember, is Action.Unremember, is Action.OfferShown, is Action.Shown -> {}
             }
             val shown = all()
             val remembered = (action as? Action.Remember)?.let { OfferedWord(it.before, "iije") }
@@ -498,6 +498,10 @@ class KeyboardTest {
         assertEquals(Action.Unpin(0), session.actions.last())
         keyboard.onEvent(EngineEvent.BLOCK, 2)
         assertEquals(Action.Block(2), session.actions.last())
+        keyboard.onEvent(EngineEvent.DEMOTE, 1)
+        assertEquals(Action.Demote(1), session.actions.last())
+        keyboard.onEvent(EngineEvent.UNDEMOTE, 3)
+        assertEquals(Action.Demote(3, on = false), session.actions.last())
     }
 
     @Test

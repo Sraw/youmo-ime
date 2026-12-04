@@ -25,6 +25,7 @@ class LearningMenuTest {
     fun theDeleteIsNamedByWhatTheWordIs() {
         val rows = mapOf(
             MenuItem.DELETE to Row.FORGET, MenuItem.BLOCK to Row.BLOCK, MenuItem.PIN to Row.PIN, MenuItem.UNPIN to Row.UNPIN,
+            MenuItem.DEMOTE to Row.DEMOTE, MenuItem.UNDEMOTE to Row.UNDEMOTE,
             MenuItem.DELETE_PHRASE to Row.DELETE_PHRASE, MenuItem.DELETE_COMMON_WORD to Row.DELETE_COMMON_WORD, MenuItem.NO_PREDICT to Row.NO_PREDICT,
             MenuItem.WHY to Row.WHY,
         )
@@ -41,6 +42,9 @@ class LearningMenuTest {
         assertEquals(LearningOp.Unpin(0, "a"), LearningMenu.op(Row.UNPIN, 0, "a", paged = false))
         assertEquals(LearningOp.Unpin(0, "a"), LearningMenu.op(Row.DELETE_PHRASE, 0, "a", paged = false))
         assertEquals(LearningOp.NoPredict(0, "a"), LearningMenu.op(Row.NO_PREDICT, 0, "a", paged = false))
+        assertEquals(LearningOp.Demote(0, "a"), LearningMenu.op(Row.DEMOTE, 0, "a", paged = false))
+        assertEquals(LearningOp.Demote(0, "a", on = false), LearningMenu.op(Row.UNDEMOTE, 0, "a", paged = false))
+        assertFalse(LearningMenu.confirms(Row.DEMOTE))
         assertNull(LearningMenu.op(Row.WHY, 0, "a", paged = false))
         assertTrue(LearningMenu.confirms(Row.BLOCK))
         assertFalse(LearningMenu.confirms(Row.FORGET))
@@ -72,6 +76,9 @@ class LearningMenuTest {
         assertEquals(Reason.LONG, LearningMenu.reason(Why(null, long = true)))
         assertEquals(Reason.PINNED, LearningMenu.reason(Why(Tier.PINNED, long = true)))
         assertEquals(Reason.FIRST_HERE, LearningMenu.reason(Why(Tier.FIRST_HERE, long = true)))
+        // put past the first page by the user: so, whatever its tier
+        assertEquals(Reason.DEMOTED, LearningMenu.reason(Why(Tier.USED, 3, Code(Kinds.FULL, "shi"), demoted = true)))
+        assertEquals(Reason.DEMOTED, LearningMenu.reason(Why(null, demoted = true)))
         // a 联想's, as the session gives it: EnginesLearningTest.aPredictionsWhyIsThatItFollowsTheWordBefore
         assertEquals(Reason.UNKNOWN, LearningMenu.reason(Why(null)))
         assertEquals(Reason.UNKNOWN, LearningMenu.reason(null))
@@ -81,8 +88,9 @@ class LearningMenuTest {
     fun anOpOnTheCandidateCanMoveToAnotherIndex() {
         val ops = listOf(
             LearningOp.Menu(0, "a"), LearningOp.Delete(0, "a"), LearningOp.Block(0, "a"), LearningOp.Pin(0, "a"),
-            LearningOp.Unpin(0, "a"), LearningOp.NoPredict(0, "a"), LearningOp.Report(0, "a"),
+            LearningOp.Unpin(0, "a"), LearningOp.NoPredict(0, "a"), LearningOp.Report(0, "a"), LearningOp.Demote(0, "a", on = false),
         )
         for (op in ops) assertEquals(5, op.at(5).index)
+        assertEquals(LearningOp.Demote(5, "b", on = false), LearningOp.Demote(0, "a", on = false).at(5, "b"))
     }
 }

@@ -492,7 +492,7 @@ class EngineBridge {
         is LearningOp.OnPage -> showsAnew(op.op)
         is LearningOp.Undo, is LearningOp.UseHabits, is LearningOp.ClearRecent, is LearningOp.ClearLearned,
         is LearningOp.NoPredict, is LearningOp.RemoveItems, is LearningOp.RemoveWords -> true
-        is LearningOp.Menu, is LearningOp.Delete, is LearningOp.Block, is LearningOp.Pin, is LearningOp.Unpin,
+        is LearningOp.Menu, is LearningOp.Delete, is LearningOp.Block, is LearningOp.Pin, is LearningOp.Unpin, is LearningOp.Demote,
         is LearningOp.Report, LearningOp.Overview, LearningOp.Saving, is LearningOp.ListItems, is LearningOp.RestoreCorrection,
         is LearningOp.ResetTableOrder, is LearningOp.VoiceAlways -> false
         is BackupOp.Restore, is BackupOp.RestoreKept, BackupOp.Revert -> true

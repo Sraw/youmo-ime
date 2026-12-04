@@ -55,6 +55,7 @@ class GlideSession(
             is Action.Forget -> pressed(action.index) { action.copy(index = it) }
             is Action.Pin -> pressed(action.index) { action.copy(index = it) }
             is Action.Unpin -> pressed(action.index) { action.copy(index = it) }
+            is Action.Demote -> pressed(action.index) { action.copy(index = it) }
             is Action.Block -> others(action.index)?.let(::blockOtherReading) ?: pressed(action.index) { action.copy(index = it) }
             else -> session.apply(action)
         }

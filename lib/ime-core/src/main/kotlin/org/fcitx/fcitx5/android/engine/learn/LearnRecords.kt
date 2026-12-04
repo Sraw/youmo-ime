@@ -10,6 +10,8 @@ import org.fcitx.fcitx5.android.engine.learn.LearnRecord.BatchRow
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Cut
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.DateRow
+import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Demote
+import org.fcitx.fcitx5.android.engine.learn.LearnRecord.DemoteRow
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnAdd
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnCorrect
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnCommit
@@ -55,12 +57,13 @@ import java.io.DataOutputStream
  * only while bytes remain ([intOr], [utfOr]): an older reader stops before them, as [RecordFormat.read]
  * does not require reading a record to its end. An appended field may be omitted when empty only while
  * it is the type's last: [Commit.continued] is written only when present, so the next field appended to
- * a commit needs it always written first, "" too. Types are never reused. Allocated: events 1–17 (17
- * [TABLE_FORGET]) and 28 ([EN_CORRECT]); events 18–27, 29–31 free (31 the last event type); rows 32–49
- * (49 [PHRASE_ROW]), 65 ([TABLE_BLOCK_ROW]) and 80 ([DATE_ROW]); 70–79 the backup file's
+ * a commit needs it always written first, "" too. Types are never reused. Allocated: events 1–18 (18
+ * [DEMOTE]) and 28 ([EN_CORRECT]); events 19–27, 29–31 free (31 the last event type); rows 32–50
+ * (50 [DEMOTE_ROW]), 65 ([TABLE_BLOCK_ROW]) and 80 ([DATE_ROW]); 70–79 the backup file's
  * ([backup.LearnBackup]; 73 [backup.BackupMerge.ORIGIN] the one a log may also hold, 74 its END, 75–79
- * reserved for the file), never a log's. Free rows: 50–64, 66–69, 81 on. Only snapshot rows name a kind
- * by id ([KIND], scoped to the snapshot); events, and rows an [Undo] restores, name it in full. A fold
+ * reserved for the file), never a log's. Free rows: 51–64, 66–69, 81 on. Only snapshot rows name a kind
+ * by id ([KIND], scoped to the snapshot), but [DEMOTE_ROW], which an older build keeps unread past its
+ * KIND rows; events, and rows an [Undo] restores, name it in full. A fold
  * keeps the ids of the snapshot it read ([SnapshotWriter]), so a later build's row naming a kind by id
  * still names the same one.
  *
@@ -97,7 +100,10 @@ object LearnRecords {
     /** [TableForget]. */
     const val TABLE_FORGET: Byte = 17
 
-    // 18–27 free (see the class's allocation)
+    /** [Demote]. */
+    const val DEMOTE: Byte = 18
+
+    // 19–27 free (see the class's allocation)
     const val EN_CORRECT: Byte = 28
 
     /** A snapshot's rows are of this type and after: its [HEAD] first, its [CUT] last. */
@@ -120,6 +126,9 @@ object LearnRecords {
     const val WORD_USE_ROW: Byte = 48
     /** [PhraseRow]. */
     const val PHRASE_ROW: Byte = 49
+
+    /** [DemoteRow]. */
+    const val DEMOTE_ROW: Byte = 50
     /** A table word the user blocked: added and removed by TableBlock (15) as they block and unblock it, kept by a snapshot. */
     const val TABLE_BLOCK_ROW: Byte = 65
     const val DATE_ROW: Byte = 80
@@ -174,11 +183,13 @@ object LearnRecords {
         else -> laterRowType(record)
     }
 
-    // rows added after the first format, and a later build's
+    // types added after the first format, and a later build's
     private fun laterRowType(record: LearnRecord): Byte = when (record) {
+        is Demote -> DEMOTE
         is DateRow -> DATE_ROW
         is TableBlockRow -> TABLE_BLOCK_ROW
         is PhraseRow -> PHRASE_ROW
+        is DemoteRow -> DEMOTE_ROW
         is Unknown -> record.type
         else -> error("not a row: $record")
     }
@@ -206,6 +217,14 @@ object LearnRecords {
                 r.befores.forEach { before(it) }
             }
             is Pin -> {
+                writeInt(r.minute)
+                writeInt(r.day)
+                code(r.code)
+                writeUTF(r.text)
+                writeUTF(r.reading)
+                writeBoolean(r.on)
+            }
+            is Demote -> {
                 writeInt(r.minute)
                 writeInt(r.day)
                 code(r.code)
@@ -384,6 +403,11 @@ object LearnRecords {
                 writeUTF(r.text)
                 writeInt(r.count)
                 writeInt(r.lastDay)
+            }
+            is DemoteRow -> {
+                code(r.code)
+                writeUTF(r.text)
+                writeUTF(r.reading)
             }
             is Unknown -> write(r.fields)
             else -> error("not a row: $r")
@@ -570,6 +594,7 @@ object LearnRecords {
                 PHRASE_FORGET -> PhraseForget(readInt(), readUTF())
                 TABLE_FORGET -> TableForget(readInt(), readUTF(), readUTF(), readUTF())
                 EN_CORRECT -> EnCorrect(readInt(), readUTF())
+                DEMOTE -> Demote(readInt(), readInt(), code(), readUTF(), readUTF(), readBoolean())
                 else -> Unknown(type, ByteArray(available()).also { readFully(it) })
             }
         }
@@ -613,6 +638,7 @@ object LearnRecords {
                 DATE_ROW -> DateRow(readInt(), readInt())
                 TABLE_BLOCK_ROW -> TableBlockRow(readUTF(), readUTF(), readUTF())
                 PHRASE_ROW -> PhraseRow(readUTF(), readInt(), readInt())
+                DEMOTE_ROW -> DemoteRow(code(), readUTF(), readUTF())
                 else -> Unknown(type, ByteArray(available()).also { readFully(it) })
             }
         }
