@@ -242,6 +242,7 @@
     <string name="theme_migrated">主題已遷移至目前版本</string>
     <string name="theme_imported_renamed">「%1$s」和別的主題重名，已存為「%2$s」</string>
     <string name="choose_input_method">選擇輸入法</string>
+    <string name="system_input_method_settings">系統輸入法設定</string>
     <string name="edit_clipboard">編輯剪貼簿</string>
     <string name="clipboard_edit_text_hint">剪貼簿內容</string>
     <string name="clipboard_copy_too_large">內容過大，無法複製到剪貼簿</string>

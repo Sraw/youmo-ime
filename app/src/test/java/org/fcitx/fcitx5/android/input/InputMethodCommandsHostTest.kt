@@ -4,6 +4,10 @@
  */
 package org.fcitx.fcitx5.android.input
 
+import android.app.AlertDialog
+import android.content.DialogInterface
+import android.content.Intent
+import android.provider.Settings
 import android.widget.TextView
 import java.io.File
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -27,6 +31,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
@@ -203,13 +209,33 @@ class InputMethodCommandsHostTest {
         // the swipe's preview lingers a moment after the lift: no popup lists the input methods
         val names = listOf(name(InputMethodCatalog.PINYIN), name(InputMethodCatalog.ENGLISH))
         assertTrue(shown().toString(), shown().none { it in names })
-        // built on the host's thread, so waited for; by its title, as the input method's own window may be shown after it
-        val title = h.service.getString(R.string.choose_input_method)
-        fun picker() = ShadowDialog.getShownDialogs().firstOrNull { p ->
-            p.isShowing && p.window?.decorView?.let { d -> KeyboardHarness.all(d).filterIsInstance<TextView>().any { it.text.toString() == title } } == true
-        }
         host.until("the picker shown") { picker() != null }
         picker()?.dismiss()
+    }
+
+    // built on the host's thread, so waited for; by its title, as the input method's own window may be shown after it
+    private fun picker(): AlertDialog? {
+        val title = h.service.getString(R.string.choose_input_method)
+        return ShadowDialog.getShownDialogs().filterIsInstance<AlertDialog>().firstOrNull { p ->
+            p.isShowing && p.window?.decorView?.let { d -> KeyboardHarness.all(d).filterIsInstance<TextView>().any { it.text.toString() == title } } == true
+        }
+    }
+
+    @Test
+    @Uat("KB-145")
+    fun theGlobesPickerOpensTheSystemsKeyboardSettings() {
+        start()
+        enable(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH)
+        h.longPress(globe)
+        host.until("the picker shown") { picker() != null }
+        val button = picker()!!.getButton(DialogInterface.BUTTON_POSITIVE)
+        assertEquals(h.service.getString(R.string.system_input_method_settings), button.text.toString())
+        button.performClick()
+        h.idle()
+        val started = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+        assertEquals(Settings.ACTION_INPUT_METHOD_SETTINGS, started?.action)
+        assertTrue(started!!.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
+        assertEquals(null, picker())
     }
 
     // a swipe down opens it as well: going on down keeps the pick, back up onto the key cancels
