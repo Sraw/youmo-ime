@@ -8,6 +8,7 @@ import android.content.Context
 import android.widget.ArrayAdapter
 import android.widget.ListView
 import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.ListPreference
 import androidx.preference.Preference
@@ -23,6 +24,7 @@ import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.ShuangpinNames
 import org.fcitx.fcitx5.android.core.ThisDevice
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
+import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.EnglishKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
@@ -99,6 +101,8 @@ object InputMethodSettings {
         override val notFor: List<String> = emptyList(),
         val shown: (Map<String, String>) -> Boolean = { true },
         override val via: String? = null,
+        /** Why a value cannot be picked now (told, the pick refused); null where it can. */
+        val refused: (String) -> Int? = { null },
     ) : Titled
 
     class Flags(
@@ -387,8 +391,26 @@ object InputMethodSettings {
         ),
     )
 
+    /** Whether the text pack has 98's tables (v2 on): 98 is offered then only. A test's says. */
+    @VisibleForTesting
+    internal var wubi98Here: () -> Boolean = PackStore::hasWubi98
+
     private val wubi = table(
         listOf(
+            Choice(
+                EngineSettings.WUBI_VERSION, R.string.im_wubi_version, listOf(EngineSettings.WUBI_86, EngineSettings.WUBI_98), R.string.im_wubi_version_summary,
+                label = { c, v ->
+                    c.getString(
+                        when {
+                            v != EngineSettings.WUBI_98 -> R.string.im_wubi_version_86
+                            wubi98Here() -> R.string.im_wubi_version_98
+                            else -> R.string.im_wubi_version_98_needs_pack
+                        },
+                    )
+                },
+                nearest = { v -> if (v == EngineSettings.WUBI_98) v else EngineSettings.WUBI_86 },
+                refused = { v -> R.string.im_wubi_version_needs_pack.takeIf { v == EngineSettings.WUBI_98 && !wubi98Here() } },
+            ),
             Choice(
                 TableSettings.KEY_LABELS, R.string.im_wubi_key_labels, KeyLabels.entries.map { it.key }, R.string.im_wubi_key_labels_summary,
                 label = { c, v ->
@@ -609,11 +631,9 @@ object InputMethodSettings {
                         value = item.nearest(slot.value)
                         // a dialog message would replace the list of choices
                         summaryProvider = choiceSummary(context, item)
-                        setOnPreferenceChangeListener { _, value ->
-                            slot.value = value as String
+                        onPreferenceChangeListener = choiceChange(context, item, slot) {
                             save()
                             changed()
-                            true
                         }
                     })
                 }
@@ -792,6 +812,18 @@ object InputMethodSettings {
             pref.setValue(value as Boolean)
             true
         }
+    }
+
+    // one refused is told and not taken
+    private fun choiceChange(context: Context, item: Choice, slot: Slot, saved: () -> Unit) = Preference.OnPreferenceChangeListener { _, value ->
+        val refused = item.refused(value as String)
+        if (refused != null) {
+            context.toast(refused)
+        } else {
+            slot.value = value
+            saved()
+        }
+        refused == null
     }
 
     private fun choiceSummary(context: Context, item: Choice): Preference.SummaryProvider<ListPreference> {

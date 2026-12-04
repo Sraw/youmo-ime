@@ -33,6 +33,9 @@ object InputMethodNames {
         "engine-ziranma" to R.string.im_ziranma,
         "engine-erbi" to R.string.im_erbi,
         "engine-wubipinyin" to R.string.im_wubipinyin,
+        // 98's tables: no input methods, but what is learned under them is listed by them
+        InputMethodCatalog.WUBI98 to R.string.im_wubi98,
+        InputMethodCatalog.WUBI_PINYIN98 to R.string.im_wubipinyin98,
         InputMethodCatalog.ENGLISH to R.string.im_english,
     )
 

@@ -81,6 +81,26 @@ private val COMMANDS = listOf(
         inputs = 1..1,
     ) { options, out -> table(options.output!!, options.inputs.single(), options.words, options.pinyin, out) },
     Command(
+        "wubi98 -o <out.txt> <98五笔含词表.txt> [<wbpy.txt>]",
+        """
+            98wubi-tables' table as the text table
+            `table` compiles; with libime's wbpy.txt,
+            its pinyin entries too (98 五笔拼音)
+        """,
+        inputs = 1..2,
+    ) { options, out ->
+        val source = options.inputs[0]
+        val pinyin = options.inputs.getOrNull(1)
+        val entries = File(options.output!!).bufferedWriter().use { writer ->
+            if (pinyin == null) {
+                Wubi98.convert(File(source).readBytes(), source, null, writer)
+            } else {
+                File(pinyin).useLines { Wubi98.convert(File(source).readBytes(), source, it, writer) }
+            }
+        }
+        out.appendLine("wrote ${options.output}: $entries entries${if (pinyin != null) " and $pinyin's pinyin entries" else ""}")
+    },
+    Command(
         "opencc -o <out> <STPhrases.txt> <STCharacters.txt> <TWVariants.txt>",
         """
             OpenCC 1.2.0's s2tw dictionaries as the

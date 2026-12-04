@@ -622,3 +622,6 @@ def tbl71(d):
     first = words(d.cands())[:4]
     check(first[0] == "是不是", f"丨乛一'一'丨乛一 的候选 {first}")
     return f"是不是的候选 {first}"
+
+
+case("TBL-81", needs="manual:要文字包 v1 和 v2、一份选着 98 版的备份；在真机或手工换包跑")(lambda d: None)
