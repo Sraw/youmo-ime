@@ -108,14 +108,12 @@ async function main() {
     await js(`document.querySelector('#file-menu [data-act=new]').click()`);
     await make('number', 'my-number');
     await wait(300);
-    const pads = await js(`[document.getElementById('env-pad-label').hidden, document.getElementById('env-field-label').hidden, document.getElementById('env-pad').options.length]`);
-    check(!pads[0] && pads[1] && pads[2] === 3, 'a number board: the 3 pads offered, not the fields');
-    const full = await js(`document.getElementById('preview').toDataURL()`);
-    await choose('env-pad', 'phone');
-    check((await js(`document.getElementById('preview').toDataURL()`)) !== full, 'the phone pad drawn apart from the full one');
-    // the column shows the phone's category, as the app's does, and a tap on it selects it
-    const phoneItems = await js(`[...document.querySelectorAll('#preview-columns .column span')].slice(0, 3).map((s) => s.textContent).join(' ')`);
-    check(phoneItems === '+ * #', 'the phone pad\'s column shows the phone list: ' + phoneItems);
+    const pads = await js(`[!!document.getElementById('env-pad'), document.getElementById('env-field-label').hidden]`);
+    check(!pads[0] && pads[1], 'a number board: one pad, no pad nor field offered');
+    await choose('env-shift', 'lock');
+    // the column shows the number pad's list, as the app's does in every number field, and a tap on it selects it
+    const items = await js(`[...document.querySelectorAll('#preview-columns .column span')].slice(0, 3).map((s) => s.textContent).join(' ')`);
+    check(items === '+ - *', 'the number pad\'s column shows its list: ' + items);
     await js(`document.querySelector('#preview-columns .column').click()`);
     await wait(300);
     const picked = await js(`[...document.querySelectorAll('#tab-key:not([hidden]) h3')].map((e) => e.textContent).join('|')`);
@@ -168,7 +166,7 @@ async function main() {
     await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
     await wait(500);
     check((await source()) === before, 'the draft restored as it was');
-    check((await js(`document.getElementById('env-pad').value`)) === 'phone', 'its environment restored: the phone pad');
+    check((await js(`document.getElementById('env-shift').value`)) === 'lock', 'its environment restored: Shift locked');
 
     await js(`window.YoumoMaker.keepDraft(window.YoumoMaker.idbStore(indexedDB, 'youmo-layout-maker'), window.YoumoMaker.doc('<x/>'), {})`);
     await b.send('Page.enable');
@@ -438,8 +436,8 @@ async function main() {
     await js(`document.getElementById('new-make').click()`);
     await until(`!document.getElementById('new-panel').open`, '新建 from 大按键数字键盘 did not close');
     await wait(500);
-    const bigPad = await js(`[document.getElementById('env-pad-label').hidden, document.getElementById('preview').width > 0, document.getElementById('count').textContent]`);
-    check(bigPad[0] === false && bigPad[1] && (/^0 个错误/.test(bigPad[2]) || bigPad[2] === '没有'), '大按键数字键盘: drawn on its pads, no errors: ' + bigPad);
+    const bigPad = await js(`[document.getElementById('preview').width > 0, document.getElementById('count').textContent]`);
+    check(bigPad[0] && (/^0 个错误/.test(bigPad[1]) || bigPad[1] === '没有'), '大按键数字键盘: drawn, no errors: ' + bigPad);
     // the nine keys' side column is drawn over too, a tap on it selecting its slot
     await js(`document.querySelector('#file-menu [data-act=new]').click()`);
     await make('nine', 'my-nine');
@@ -495,7 +493,6 @@ async function main() {
 
     await js(`document.querySelector('#file-menu [data-act=new]').click()`);
     await make('k18', 'my-k18');
-    await choose('env-pad', 'full');
     await wait(500);
     if (process.env.SHOT) {
       const shot = await b.send('Page.captureScreenshot', { format: 'png' });

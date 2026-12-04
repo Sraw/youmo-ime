@@ -556,6 +556,9 @@ class EngineBridge {
     /** None while the engine is not made; it is not made to answer: the keyboard waits. */
     fun tableKeys(im: String): Set<Char> = made?.tableKeys(im).orEmpty()
 
+    /** [Engines.withheld]; none before the engines are made, as no text of theirs is shown yet. */
+    fun withheld(text: String): Boolean = made?.withheld(text) ?: false
+
     companion object {
         // one latch whichever input method is written on: the recognizer's readings are pinyin's data
         private const val HANDWRITING = "handwriting"

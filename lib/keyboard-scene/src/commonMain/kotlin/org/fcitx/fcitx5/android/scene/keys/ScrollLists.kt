@@ -18,16 +18,12 @@ object ScrollLists {
     }
 
     private val FIELD_LISTS = setOf(ScrollDefaults.URL, ScrollDefaults.EMAIL)
-    private val PAD_LISTS = setOf(ScrollDefaults.PHONE, ScrollDefaults.DATETIME)
     private val SYLLABLE_IMES = setOf("pinyin", "shuangpin")
 
     /** Arguments as the scene's Input has them; the field decides over what the layout names, on every keyboard. */
-    @Suppress("LongParameterList")
-    fun shown(kind: String, list: String?, field: String?, fieldPad: String?, pad: String?, ime: String?, composing: Boolean): Shown {
+    fun shown(kind: String, list: String?, field: String?, ime: String?, composing: Boolean): Shown {
         if (kind == NINE_SIDE && composing && ime in SYLLABLE_IMES) return Shown.Syllables
         val id = field?.takeIf { it in FIELD_LISTS }
-            ?: fieldPad?.takeIf { it in PAD_LISTS }
-            ?: pad?.takeIf { it in PAD_LISTS }
             ?: when {
                 kind == NINE_SIDE -> if (ime == "english") ScrollDefaults.NINE_ENGLISH else ScrollDefaults.NINE
                 else -> list ?: ScrollDefaults.NINE
@@ -54,7 +50,6 @@ object ScrollLists {
 
     /** Whether [category]'s marks go to the input method's 中文标点, so an item may be kept as it is. */
     fun convertsMarks(category: String): Boolean = category in MARKED
-    private val PADS = setOf(ScrollDefaults.NUMBER, ScrollDefaults.PHONE, ScrollDefaults.DATETIME)
     private const val ENGLISH = "english"
 
     // the 0.6.2 number pad's keys typed these as keypad keys, which no input method turns full-width
@@ -70,7 +65,7 @@ object ScrollLists {
                 item.asIs -> Typed.Commit(item.text)
                 else -> Typed.Commit(marks[item.text] ?: item.text, punctuation = item.text.singleOrNull()?.code?.let(::isAsciiMark) == true)
             }
-            in PADS -> KEYPAD[item.text]?.let(Typed::Keypad) ?: Typed.Commit(item.text)
+            ScrollDefaults.NUMBER -> KEYPAD[item.text]?.let(Typed::Keypad) ?: Typed.Commit(item.text)
             else -> Typed.Commit(item.text)
         }
     }

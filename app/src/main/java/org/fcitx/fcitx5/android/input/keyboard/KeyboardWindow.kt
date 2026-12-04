@@ -128,6 +128,10 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     fun backspaceOnTop(): Boolean = keyboards[currentKeyboardName]?.backspaceOnTop == true
 
     fun writes(): Boolean = keyboards[currentKeyboardName]?.writes == true
+
+    /** Told as [writes] may have changed: the keyboard shown took handwriting or stopped, or another is shown. */
+    var writesChanged: (() -> Unit)? = null
+
     private var lastSymbolType: String by AppPrefs.getInstance().internal.lastSymbolLayout
 
     private val service by manager.inputMethodService()
@@ -167,8 +171,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         }
     }
 
-    // a user's layout is remade where its file has a new stamp, the older stamp's dropped; another name of
-    // the same stamp (a number board's other pads) kept
+    // a user's layout is remade where its file has a new stamp, the older stamp's dropped
     private val currentKeyboard: BaseKeyboard?
         get() {
             val name = currentKeyboardName
@@ -247,19 +250,20 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             keyboardView.removeView(it)
             it.keyActionListener = null
             it.popupActionListener = null
+            it.writesChanged = null
         }
     }
 
     private fun attachLayout(target: String) {
         currentKeyboardName = target
         currentKeyboard?.let {
+            it.writesChanged = { writesChanged?.invoke() }
             it.keyActionListener = keyActionListener
             it.popupActionListener = popupActionListener
             it.say = { message, undo -> service.say(message, undo) }
             it.inPasswordField = service.inPasswordField
             (it as? T9Keyboard)?.noSuggestions = noSuggestions
             it.address = address
-            it.fieldPad = fieldPad
             (it as? NumberKeyboard)?.locked = sticky.locked
             it.inMultiLineField = multiLine
             it.imTyping = composing && !tempMode
@@ -276,6 +280,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
                 it.onPunctuationUpdate(punctuation.mapping)
             }
         }
+        writesChanged?.invoke()
     }
 
     private var stripOwned = false
@@ -374,8 +379,6 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     private var address = AddressKeys.NONE
 
-    /** NumberPad.fieldOf's, which every keyboard's scroll lists read. */
-    private var fieldPad: String? = null
     private var multiLine = false
 
     private var noSuggestions = false
@@ -399,12 +402,10 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         if (kept) Timber.d("number keyboard kept: %s", was) else if (sticky.mode != was) Timber.d("number keyboard let go: %s", was)
         syncLock()
         address = AddressKeys.of(traits)
-        fieldPad = NumberPad.fieldOf(traits)
         multiLine = traits.showsLines
         typingField = SceneTyping.field(traits, service.inPasswordField)
         typingChanged()
         currentKeyboard?.address = address
-        currentKeyboard?.fieldPad = fieldPad
         currentKeyboard?.inMultiLineField = multiLine
         padSwitch.field = NumberPad.of(traits.number)
         padSwitch.numbers = keyboardPrefs.drawnPanelLayout(PanelLayouts.Panel.NUMBER)
@@ -524,7 +525,7 @@ internal fun keyboardMakers(contextOf: () -> Context, themeOf: () -> Theme): Map
         ZhuyinKeyboard.NameNine to { _: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = true) },
         ZhuyinKeyboard.NameFull to { _: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = false) },
         StrokeKeyboard.Name to { _: String? -> StrokeKeyboard(contextOf(), themeOf()) },
-        *NumberPad.entries.map { pad -> pad.layout to { c: String? -> NumberKeyboard(contextOf(), themeOf(), pad, c) } }.toTypedArray(),
+        NumberKeyboard.Name to { c: String? -> NumberKeyboard(contextOf(), themeOf(), c) },
     )
 }
 

@@ -5,65 +5,35 @@
 
 package org.fcitx.fcitx5.android.core
 
-import android.content.Context
 import android.os.Build
+import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.InputMethodSubtype
-import android.view.inputmethod.InputMethodSubtype.InputMethodSubtypeBuilder
 import androidx.annotation.RequiresApi
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
-import org.fcitx.fcitx5.android.utils.appContext
-import org.fcitx.fcitx5.android.utils.inputMethodManager
 
+/**
+ * The system lists this keyboard once, by input_method.xml's one subtype: a subtype an input method each made its
+ * picker list the keyboard two or three times. The system keeps those an older version added till told otherwise.
+ */
 object SubtypeManager {
 
-    private const val MODE_KEYBOARD = "keyboard"
-
-    private const val IM_KEYBOARD = InputMethodNames.KEYBOARD
-
-    // replaced whole, never changed in place: main reads it while another thread syncs
-    @Volatile
-    private var knownSubtypes: Map<String, InputMethodSubtype> = emptyMap()
-
-    fun subtypeOf(inputMethod: String): InputMethodSubtype? {
-        return knownSubtypes[inputMethod]
-    }
-
-    /** Null for a subtype without one (the system's, before [syncWith] on a fresh install): taking that for the keyboard opened every first field in English. */
+    /** The input method an older version's subtype named; null for input_method.xml's own. */
     fun inputMethodOf(subtype: InputMethodSubtype): String? {
         return subtype.extraValue.ifEmpty { null }
     }
 
-    /** The system takes the first as current until the user picks: the keyboard goes last, so a fresh install does not open in English. */
-    fun registrationOrder(enabled: Array<InputMethodEntry>): List<InputMethodEntry> =
-        enabled.sortedBy { it.uniqueName == IM_KEYBOARD }
+    fun addedBefore(subtypes: List<InputMethodSubtype>): Boolean = subtypes.any { inputMethodOf(it) != null }
 
+    /** Asks nothing of the system while none is left, so a start costs one read. */
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    @Synchronized
-    fun syncWith(enabled: Array<InputMethodEntry>, names: Context = appContext) {
-        val inputMethods = registrationOrder(enabled)
-        val size = inputMethods.size
-        val known = HashMap<String, InputMethodSubtype>(size)
-        val subtypes = arrayOfNulls<InputMethodSubtype>(size)
-        val hashCodes = IntArray(size)
-        inputMethods.forEachIndexed { i, im ->
-            val subtype = InputMethodSubtypeBuilder()
-                .setSubtypeId(im.uniqueName.hashCode())
-                .setSubtypeExtraValue(im.uniqueName)
-                .setSubtypeNameOverride(InputMethodNames.of(names, im))
-                .setSubtypeMode(MODE_KEYBOARD)
-                .setIsAsciiCapable(im.uniqueName == IM_KEYBOARD)
-                .build()
-            val hashCode = subtype.hashCode()
-            subtypes[i] = subtype
-            hashCodes[i] = hashCode
-            known[im.uniqueName] = subtype
-        }
-        knownSubtypes = known
-        val imm = appContext.inputMethodManager
-        val imiId = InputMethodUtil.componentName
-        // deprecated, but dynamic subtypes must be "registered" before they can be "enabled"
+    fun clearAdded(imm: InputMethodManager): Boolean {
+        val id = InputMethodUtil.componentName
+        val info = imm.inputMethodList.firstOrNull { it.id == id } ?: return false
+        if (!addedBefore(List(info.subtypeCount, info::getSubtypeAt))) return false
+        // deprecated, still the only way to drop added subtypes; an empty list is the system's default again
         @Suppress("DEPRECATION")
-        imm.setAdditionalInputMethodSubtypes(imiId, subtypes)
-        imm.setExplicitlyEnabledInputMethodSubtypes(imiId, hashCodes)
+        imm.setAdditionalInputMethodSubtypes(id, emptyArray())
+        imm.setExplicitlyEnabledInputMethodSubtypes(id, IntArray(0))
+        return true
     }
 }

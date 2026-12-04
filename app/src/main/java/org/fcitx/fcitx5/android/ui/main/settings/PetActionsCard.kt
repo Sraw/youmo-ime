@@ -48,7 +48,7 @@ internal class PetActionsCard(
 
     fun view(ctx: Context): View {
         val actions = load()
-        val on = PetHost.has(ThemeManager.activeOrNull)
+        val on = PetHost.hasPet(ThemeManager.activeOrNull)
         val box = ctx.verticalLayout {
             val pad = ctx.dp(PopupOverridesFragment.KEY_CARD_PAD_DP)
             setPadding(pad, pad, pad, pad)

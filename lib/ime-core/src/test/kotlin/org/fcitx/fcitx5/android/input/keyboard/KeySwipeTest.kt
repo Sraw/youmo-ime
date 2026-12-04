@@ -13,7 +13,10 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.shortcut.SwipeOrientation
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class KeySwipeTest {
@@ -140,5 +143,36 @@ class KeySwipeTest {
         assertEquals(Preview.Own, KeySwipe.preview(s, Ways.Both, 1, password = false, now = anyTime))
         assertEquals(Preview.Own, KeySwipe.preview(a, Ways.Both, 0, password = false, now = anyTime))
         assertEquals(Preview.Own, KeySwipe.preview(Key(true, SwipeSlot.of(copy), first), Ways.Both, -1, password = true, now = anyTime))
+    }
+
+    // the ways 笔画筛选's stroke gives way to: what the user set, not presets
+    @Test
+    @Uat("KB-144")
+    fun theWaysAKeysOwnSwipeWinsAreTheOnesTheUserSetToATextOrACommand() {
+        val heng = SwipeSlot.Command(KeyCommand.StrokeHeng)
+        val slots = SwipeSlots.Default
+            .with("full/q", up = false, heng)
+            .with("full/w", up = true, SwipeSlot.Text("w!"))
+            .with("full/e", up = false, SwipeSlot.Empty)
+            // 长按首选 moved down: set, but no command of the user's
+            .with("full/r", up = false, SwipeSlot.First)
+        assertEquals(Ways(up = false, down = true), KeySwipe.ownWays(slots, "full/q", Ways.Both))
+        assertEquals(Ways(up = true, down = false), KeySwipe.ownWays(slots, "full/w", Ways.Both))
+        assertEquals("an empty slot", Ways.None, KeySwipe.ownWays(slots, "full/e", Ways.Both))
+        assertEquals("长按首选 down", Ways.None, KeySwipe.ownWays(slots, "full/r", Ways.Both))
+        assertEquals("the presets: up 长按首选, down the key's shortcut", Ways.None, KeySwipe.ownWays(slots, "full/a", Ways.Both))
+        assertEquals("下滑 off: no swipe of the key's to win", Ways.None, KeySwipe.ownWays(slots, "full/q", Ways(up = true, down = false)))
+    }
+
+    @Test
+    fun aMoveIsAlongAWayNearerUpOrDownThanAcross() {
+        val down = Ways(up = false, down = true)
+        assertTrue(down.along(0f, 10f))
+        assertTrue("45 degrees", down.along(-10f, 10f))
+        assertFalse(down.along(-11f, 10f))
+        assertFalse("up", down.along(0f, -10f))
+        assertTrue(Ways(up = true, down = false).along(3f, -10f))
+        assertFalse("not moved", Ways.Both.along(0f, 0f))
+        assertFalse(Ways.None.along(0f, 10f))
     }
 }

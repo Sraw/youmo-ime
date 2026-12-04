@@ -9,10 +9,9 @@ object IdleUiPolicy {
 
     enum class Display { Empty, Toolbar, Clipboard, NumberRow, InlineSuggestion, Calculation }
 
-    enum class NumberRowMode { Auto, ForceShow, ForceHide }
-
     data class Inputs(
-        val numberRowMode: NumberRowMode,
+        /** Asked for (the toolbar's 数字行, ⌄ swiped sideways) and not swiped away since. */
+        val isNumberRowAsked: Boolean,
         val isClipboardFresh: Boolean,
         val isInlineSuggestionPresent: Boolean,
         val isPasswordField: Boolean,
@@ -21,17 +20,24 @@ object IdleUiPolicy {
         val isToolbarManuallyToggled: Boolean,
         /** Offered till the cursor moves. */
         val isCalculationPresent: Boolean,
+        /** Folded by the user in this field. */
+        val isToolbarShut: Boolean,
     )
 
-    /** A pinned number row, a sum's result, a fresh clip, an inline suggestion, a password field's number row (unless numeric or hidden), the user's toolbar, nothing. */
+    /**
+     * The number row asked for, a sum's result, a fresh clip, an inline suggestion, a password field's toolbar (open
+     * unless folded there, the number row a button on it; not on a numeric layout), the user's toolbar, nothing.
+     */
     fun decide(inputs: Inputs): Display = when {
-        inputs.numberRowMode == NumberRowMode.ForceShow -> Display.NumberRow
+        inputs.isNumberRowAsked -> Display.NumberRow
         inputs.isCalculationPresent -> Display.Calculation
         inputs.isClipboardFresh -> Display.Clipboard
         inputs.isInlineSuggestionPresent -> Display.InlineSuggestion
-        inputs.isPasswordField && !inputs.isNumberLayout && inputs.numberRowMode != NumberRowMode.ForceHide ->
-            Display.NumberRow
+        inputs.isPasswordField && !inputs.isNumberLayout && !inputs.isToolbarShut -> Display.Toolbar
         !inputs.isToolbarManuallyToggled -> Display.Empty
         else -> Display.Toolbar
     }
+
+    /** The toolbar's 数字行 button: in a password field, unless its keyboard has the digits already. */
+    fun offersNumberRow(isPasswordField: Boolean, isNumberLayout: Boolean) = isPasswordField && !isNumberLayout
 }

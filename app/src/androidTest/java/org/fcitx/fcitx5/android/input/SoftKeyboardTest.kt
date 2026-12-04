@@ -20,12 +20,6 @@ import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.fcitx.fcitx5.android.R
@@ -37,12 +31,13 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
+import org.fcitx.fcitx5.android.utils.InputMethodUtil
 import org.fcitx.fcitx5.android.utils.inputMethodManager
 import org.junit.After
 import org.junit.AfterClass
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -50,7 +45,6 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.Timeout
-import java.util.concurrent.CopyOnWriteArrayList
 
 /** End to end over a real `EditText`; selects this input method itself and puts the device's back afterwards. */
 class SoftKeyboardTest {
@@ -283,49 +277,33 @@ class SoftKeyboardTest {
         assertFieldBecomes("ca")
     }
 
-    /** On the emulator the startup switch and a test's switch ran 2 ms apart and the first's echo put the keyboard back. */
+    /** The system's picker lists this keyboard once: input_method.xml's subtype alone, whichever input method types. */
     @Test
-    fun switchesBackToBackLeaveTheKeyboardOnTheLast() {
-        assumeTrue("subtypes from Android 14 on", Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    fun theSystemKnowsOneSubtypeWhateverTheInputMethod() {
+        assumeTrue("added subtypes from Android 14 on", Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
         val switched = listOf(ENGLISH, PINYIN, SHUANGPIN)
         withFcitx {
             if (originalIms == null) originalIms = enabledIme().map { it.uniqueName }.toTypedArray()
             val missing = switched.filter { im -> enabledIme().none { it.uniqueName == im } }
             if (missing.isNotEmpty()) setEnabledIme((enabledIme().map { it.uniqueName } + missing).toTypedArray())
-            // without a subtype the service tells the system nothing and no echo comes; before the launch, so its switch is told
-            if (switched.any { SubtypeManager.subtypeOf(it) == null }) SubtypeManager.syncWith(enabledIme())
         }
         launch(inputMethod = ENGLISH)
-        // a service that never tells the system fails here, or at the end on Shuangpin
-        val deadline = SystemClock.uptimeMillis() + 5_000
-        while (systemIme() != ENGLISH && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50)
-        assertEquals("the system's subtype after the launch", ENGLISH, systemIme())
-        // back to back: all three events most likely reach the service before the first's echo
-        val changes = withFcitx {
-            val seen = CopyOnWriteArrayList<String>()
-            coroutineScope {
-                // in the emitting thread: eventFlow drops its oldest past 15 buffered
-                val collecting = launch(Dispatchers.Unconfined, CoroutineStart.UNDISPATCHED) {
-                    eventFlow.filterIsInstance<HostEvent.InputMethodChanged>().collect { seen += it.im }
-                }
-                activateIme(PINYIN)
-                activateIme(ENGLISH)
-                activateIme(SHUANGPIN)
-                val told = SystemClock.uptimeMillis() + 5_000
-                while (systemIme() != SHUANGPIN && SystemClock.uptimeMillis() < told) delay(50)
-                instrumentation.waitForIdleSync()
-                delay(1_000)
-                collecting.cancel()
-            }
-            seen.toList()
+        withFcitx {
+            activateIme(PINYIN)
+            activateIme(SHUANGPIN)
         }
-        // earlier echoes must not read as user picks; from the third switch on only sub-mode changes repeat it (KotlinHost.emit)
-        assertEquals("input methods from the third switch on, of $changes", listOf(SHUANGPIN), changes.dropWhile { it != SHUANGPIN }.distinct())
+        instrumentation.waitForIdleSync()
         assertEquals("the input method switched to last", SHUANGPIN, withFcitx { currentIme().uniqueName })
-        assertEquals("the system's subtype", SHUANGPIN, systemIme())
+        // an older build's subtypes are cleared off the main thread when the service starts
+        fun named(): List<String?> {
+            val info = context.inputMethodManager.inputMethodList.first { it.id == InputMethodUtil.componentName }
+            return List(info.subtypeCount, info::getSubtypeAt).map(SubtypeManager::inputMethodOf)
+        }
+        val deadline = SystemClock.uptimeMillis() + 5_000
+        while (named() != listOf(null) && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50)
+        assertEquals("the subtypes the system lists", listOf(null), named())
+        assertNull("the system's subtype", context.inputMethodManager.currentInputMethodSubtype?.let(SubtypeManager::inputMethodOf))
     }
-
-    private fun systemIme() = context.inputMethodManager.currentInputMethodSubtype?.let(SubtypeManager::inputMethodOf)
 
     /** The touch path ending in Up; the cancel path is the next test. */
     @Test
@@ -484,10 +462,7 @@ class SoftKeyboardTest {
                 // the device's input method is put back even if fcitx's list could not be
                 val restoreIms = runCatching {
                     originalIms?.let { ims ->
-                        withFcitx {
-                            setEnabledIme(ims)
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) SubtypeManager.syncWith(enabledIme())
-                        }
+                        withFcitx { setEnabledIme(ims) }
                     }
                 }
                 val original = originalDeviceIme
