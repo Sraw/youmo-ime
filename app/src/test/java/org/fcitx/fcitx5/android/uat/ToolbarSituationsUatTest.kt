@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.text.InputType
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -14,6 +15,7 @@ import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
+import org.fcitx.fcitx5.android.input.bar.ui.idle.NumberRow
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -124,5 +126,55 @@ class ToolbarSituationsUatTest {
         h.emit(HostEvent.StatusArea(entries(fullWidth = true, chinese = false), KeyboardHarness.PINYIN))
         assertTrue(lit(R.string.status_full_width))
         assertFalse(lit(R.string.status_punctuation_english))
+    }
+
+    @Test
+    @Uat("PR-05")
+    fun aPasswordsBarIsTheToolbarItsDigitsRowAButton() {
+        h.start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        // androidengine switches a password to English
+        h.emit(HostEvent.InputMethodChanged(KeyboardHarness.ENGLISH))
+        h.relayout()
+        val rowView = KeyboardHarness.find<NumberRow>(h.bar)!!
+        fun row() = h.keys(rowView)
+        // open, 数字行 its first, the toolbar's own after it
+        assertTrue(has(R.string.hide_toolbar))
+        assertFalse(h.shown(rowView))
+        assertEquals(listOf(R.string.toolbar_number_row, R.string.undo).map(::s), barButtons().take(2))
+        h.tap(h.described(s(R.string.toolbar_number_row)))
+        h.after(500)
+        h.relayout()
+        assertTrue(h.shown(rowView))
+        assertEquals(listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"), row().map { it.label })
+        h.api.calls.clear()
+        for (d in listOf("1", "2", "3")) h.tap(row().first { it.label == d })
+        val sent = h.api.calls.filter { it.startsWith("sendKey") && "up=false" in it }
+            .map { Regex("sym=(\\d+)").find(it)?.groupValues?.get(1)?.toInt() }
+        assertEquals(h.api.calls.toString(), listOf(49, 50, 51), sent)
+        // swiped away, the toolbar is back
+        rowView.onCollapseListener!!.invoke()
+        h.after(500)
+        h.relayout()
+        assertFalse(h.shown(rowView))
+        assertTrue(has(R.string.hide_toolbar))
+        // ⌄ swiped sideways brings the row as before
+        val hide = h.described(s(R.string.hide_keyboard))
+        h.swipe(hide, -h.box(hide).height() * 2f, 0f)
+        h.after(500)
+        assertTrue(h.shown(rowView))
+        rowView.onCollapseListener!!.invoke()
+        h.after(500)
+        h.relayout()
+        // folded by the menu key it stays folded; opened again it is back
+        h.tap(h.described(s(R.string.hide_toolbar)))
+        h.after(500)
+        assertTrue(has(R.string.expand_toolbar))
+        assertFalse(h.shown(rowView))
+        expand()
+        assertTrue(has(R.string.toolbar_number_row))
+        // a field not a password: no 数字行, the toolbar as the user left it
+        h.start()
+        h.relayout()
+        assertFalse(has(R.string.toolbar_number_row))
     }
 }

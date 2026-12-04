@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.content.Intent
-import android.text.InputType
 import android.view.View
 import android.widget.CheckBox
 import android.widget.EditText
@@ -19,7 +18,6 @@ import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.host.HostEvent
-import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
@@ -525,22 +523,6 @@ class ToolbarUatTest {
         h.longPress(h.described(s(R.string.expand_candidates_list)))
         assertEquals(asked.toString(), 2, asked.size)
         assertFalse(has(R.string.hide_candidates_list))
-    }
-
-    @Test
-    @Uat("PR-05")
-    fun aPasswordsBarIsTheDigitsRow() {
-        h.start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-        // androidengine switches a password to English
-        h.emit(HostEvent.InputMethodChanged(KeyboardHarness.ENGLISH))
-        fun row() = h.keys(KeyboardHarness.find<org.fcitx.fcitx5.android.input.bar.ui.idle.NumberRow>(h.bar)!!)
-        assertEquals(listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"), row().map { it.label })
-        assertFalse(has(R.string.expand_toolbar))
-        h.api.calls.clear()
-        for (d in listOf("1", "2", "3")) h.tap(row().first { it.label == d })
-        val sent = h.api.calls.filter { it.startsWith("sendKey") && "up=false" in it }
-            .map { Regex("sym=(\\d+)").find(it)?.groupValues?.get(1)?.toInt() }
-        assertEquals(h.api.calls.toString(), listOf(49, 50, 51), sent)
     }
 
     private fun barButtons(): List<String> {

@@ -183,6 +183,29 @@ class ToolbarConfigTest {
         assertEquals("full_width,punctuation", listOf(ToolbarButton.FullWidth, ToolbarButton.Punctuation).joinToString(",") { it.key })
     }
 
+    // a password field's own: first on the toolbar so it always has a slot, never stored nor on the settings page
+    @Test
+    @Uat("PR-05")
+    fun aPasswordsNumberRowIsTheToolbarsFirst() {
+        val password = everything.copy(numberRow = true)
+        assertEquals(listOf(ToolbarButton.NumberRow, Undo, Redo, CursorMove, Clipboard, More), ToolbarConfig.DEFAULT.layout(password).toolbar)
+        assertFalse(ToolbarButton.NumberRow in ToolbarConfig.DEFAULT.layout(everything).toolbar)
+        // nothing of the user's on the toolbar: it still opens, 数字行 on it
+        val none = ToolbarConfig.parse("|,emoji,hide")
+        assertTrue(none.layout(everything).moreOnly)
+        assertFalse(none.layout(password).moreOnly)
+        // the narrowest bar's one slot is its
+        val crowded = ToolbarConfig.parse("undo,redo,theme,|,emoji,handwriting,voice,hide")
+        val slots = crowded.layout(password).slots(rowPx = 700, preferredPx = 100)
+        assertEquals(ToolbarButton.NumberRow, slots.toolbar.first())
+        assertTrue(ToolbarButton.NumberRow !in slots.overflow)
+        // stored by nobody: dropped if found, never on the page's list
+        assertFalse(ToolbarButton.NumberRow in ToolbarButton.settable)
+        val stored = ToolbarConfig.parse("number_row,undo,|,hide")
+        assertTrue(stored.items.none { it is Item.Button && it.button == ToolbarButton.NumberRow })
+        assertEquals(listOf(Undo, More), stored.layout(everything).toolbar)
+    }
+
     @Test
     fun quickInputIsNotOnTheBarTillTickedNeverArrangedNorArranged() {
         // on neither build's bar by default, a bar never arranged nor one arranged before 0.5.1

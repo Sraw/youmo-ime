@@ -125,6 +125,10 @@ class KeyboardUatTest {
         val flags = Regex("setCapFlags\\((\\d+)\\)").find(h.api.calls.joinToString())!!.groupValues[1].toULong()
         assertTrue("flags $flags", flags and CapabilityFlag.Password.flag != 0UL)
         h.emit(HostEvent.InputMethodChanged(KeyboardHarness.ENGLISH))
+        // the bar the toolbar, the digits a tap of its 数字行 away
+        assertFalse(h.texts().take(10) == listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"))
+        h.tap(h.described(s(R.string.toolbar_number_row)))
+        h.after(500)
         val keys = h.texts()
         assertEquals(listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"), keys.take(10))
         assertTrue(keys.toString(), "English" in keys)
