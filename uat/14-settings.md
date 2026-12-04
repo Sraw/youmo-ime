@@ -1523,3 +1523,9 @@
   5. 马上提示「打不开这个文件：文件太大或文件太多，超过了 App 的限制」（不先把视频读进来，页面不卡），原来的主题不动。
   6. 主题制作页马上提示「打不开这个布局：文件 <字节数> 字节，布局最大 64 KB」，键盘还是原来那块；布局制作页马上提示「打不开 <文件名>：文件太大或文件太多，超过了 App 的限制」，原来的布局不动；两页都不卡。
 - **JVM**：没有；由 `node --test` 查：`skin-import.test.mjs` 的 `no picker filters by a suffix Android has no type for`、`a file picked that is neither a theme nor a skin is refused in words the toast shows`；`panels-smoke.mjs` 在无头 Chromium 里经 **打开文件…** 打开导出的 `.theme`、照片得提示，超过 64 MB 的视频和超过 32 MB 的字体不读就拒，**打开 .layout…** 选的大文件只读开头 64 KB 多一个字节就按大小拒；`layout-smoke.mjs` 在布局制作页 **打开文件…** 一个超过 64 MB 的 zip，不读就按大小拒；安卓的文件选择本身只能在手机上看，这一条在手机上手工跑。
+
+### ST-260 [P2] 主题按组给注音键上色：声母、介音、韵母、声调
+- **前提**：B0-注音全键盘；网页主题制作做一个主题，加上 `<style select="zhuyin/*.initial" fill="#e53935"/>`、`<style select="zhuyin/*.tone" fill="#1e88e5"/>`、`<style select="zhuyin-nine/*.tone" fill="#43a047"/>`，导出后在 **外观 → 主题** 里导入、选用。
+- **操作**：看注音全键盘；再换成 B0-注音九键看。
+- **预期**：全键盘上 21 个声母键（ㄅ … ㄙ）是红的，ˇ ˋ ˊ ˙ 四个声调键是蓝的，介音 ㄧ ㄨ ㄩ 和韵母键还是原来的颜色；注音九键左边一列 ˉ ˊ ˇ ˋ 是绿的，别的键不变。
+- **JVM**：keyboard-scene `ZhuyinGroupsTest`（全键盘每个 class 正好选中那一组的键，四组合起来 41 个键；九键只有声调键有 class；别的键盘没有这几个 class）；画出来的样子在设备上看。

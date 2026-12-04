@@ -6,6 +6,7 @@
   它就是 ，（fn/comma）：长按、上下滑、标记都是 ， 的，所有键盘一份（060-keys-unify §5.2）。
   声调 ˉ ˊ ˇ ˋ 发 action:tone-1…4，˙ 是 tone-5（ˉ 的长按与首个，zy9/tone-1）；声调和 ? ! ~ 有名字（zy9/tone-N、question、exclam、tilde），
   用户可以给它们设长按和滑动（060-keys-unify D2）。
+  声调键 class="tone"，主题 `zhuyin-nine/*.tone` 选一列；组键里声母、韵母混在一起，不给 initial/medial/final。
   组键：action:zhuyin 按键面的符号发这组的组码，长按 from="group" 是这组的各个符号（App 按键面拼，选中的符号转码）；
   不写 letters=：注音符号不是 a–z 的分组，组码是注音会话自己的（Keyboard.zhuyinNineKey），没有落点加权（060-render-p2 S4d）。
   气泡：声调和 ? ! ~ 是功能键也有（preview="on"，旧的 Preview），slot 是字母键却没有（preview="off"）。
@@ -14,7 +15,7 @@
 <keyboard xmlns="https://youmo-ime/layout/1" id="zhuyin-nine" name="注音九键" family="zhuyin-nine" columns="100">
   <defaults kind="letter" text-size="20" width="24" mark="false"/>
   <row>
-    <key id="r1c1" kind="function" width="14" label="ˉ" preview="on" send="action:tone-1" shortcut="zy9/tone-1">
+    <key id="r1c1" kind="function" width="14" class="tone" label="ˉ" preview="on" send="action:tone-1" shortcut="zy9/tone-1">
       <popup from="list">
         <item text="˙" send="action:tone-5"/>
       </popup>
@@ -32,7 +33,7 @@
          sound="delete" send="sym:BackSpace" repeat="true" swipe-axis="both" shortcut="backspace"/>
   </row>
   <row>
-    <key id="r2c1" kind="function" width="14" label="ˊ" preview="on" send="action:tone-2" shortcut="zy9/tone-2"/>
+    <key id="r2c1" kind="function" width="14" class="tone" label="ˊ" preview="on" send="action:tone-2" shortcut="zy9/tone-2"/>
     <key id="r2c2" label="ㄆㄊㄛ" text-size="18" send="action:zhuyin" shortcut="zy9/4">
       <popup from="group"/>
     </key>
@@ -45,7 +46,7 @@
     <key id="r2c5" kind="function" width="14" label="{punct:?}" text-size="23" preview="on" send="?" shortcut="zy9/question"/>
   </row>
   <row>
-    <key id="r3c1" kind="function" width="14" label="ˇ" preview="on" send="action:tone-3" shortcut="zy9/tone-3"/>
+    <key id="r3c1" kind="function" width="14" class="tone" label="ˇ" preview="on" send="action:tone-3" shortcut="zy9/tone-3"/>
     <key id="r3c2" label="ㄇㄋㄜ" text-size="18" send="action:zhuyin" shortcut="zy9/7">
       <popup from="group"/>
     </key>
@@ -58,7 +59,7 @@
     <key id="r3c5" kind="function" width="14" label="{punct:!}" text-size="23" preview="on" send="!" shortcut="zy9/exclam"/>
   </row>
   <row>
-    <key id="r4c1" kind="function" width="14" label="ˋ" preview="on" send="action:tone-4" shortcut="zy9/tone-4"/>
+    <key id="r4c1" kind="function" width="14" class="tone" label="ˋ" preview="on" send="action:tone-4" shortcut="zy9/tone-4"/>
     <key id="r4c2" label="ㄈㄌㄝ" text-size="18" send="action:zhuyin" shortcut="zy9/10">
       <popup from="group"/>
     </key>
