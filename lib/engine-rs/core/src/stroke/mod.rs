@@ -25,7 +25,7 @@ mod strokes;
 mod unicode;
 mod words;
 
-pub use filter::{CandidateSource, StrokeFilter};
+pub use filter::{CandidateSource, LOOK_AHEAD as FILTER_LOOK_AHEAD, SINGLES as FILTER_SINGLES, StrokeFilter};
 pub use filter_session::StrokeFilterSession;
 pub use finder::{Found, NoUser, StrokeFinder, StrokeUser};
 pub use index::StrokeIndex;

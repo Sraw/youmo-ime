@@ -25,7 +25,7 @@ use crate::session::{
     Action, BlockScope, Choice, Clock, Context, FieldJournal, Offer, Offers, Pager, Session, Snapshot, Why, offer_rules,
 };
 use crate::text::{Text, code_point_count, lossy, u16s};
-use crate::user::Entry;
+use crate::user::{Entry, UserModel};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -41,8 +41,9 @@ const SPACE_PICK_AFTER_MS: i64 = 300;
 pub struct TableParts<'d> {
     pub options: TableOptions,
     pub pinyin: Option<Box<dyn Session + 'd>>,
-    pub saved: SavedPhrases<'d>,
-    pub shared: &'d dyn SharedWords,
+    /// The table's, shared by its sessions.
+    pub saved: Rc<SavedPhrases<'d>>,
+    pub shared: Rc<dyn SharedWords + 'd>,
     pub language: Option<TableLanguage<'d>>,
     pub clock: Rc<Clock>,
     pub phrases: PhraseBook,
@@ -57,8 +58,8 @@ pub struct TableParts<'d> {
 pub struct TableSession<'d> {
     pub(super) table: &'d TableDictionary<'d>,
     pub(super) options: TableOptions,
-    pub(super) saved: SavedPhrases<'d>,
-    pub(super) shared: &'d dyn SharedWords,
+    pub(super) saved: Rc<SavedPhrases<'d>>,
+    pub(super) shared: Rc<dyn SharedWords + 'd>,
     pub(super) language: Option<TableLanguage<'d>>,
     clock: Rc<Clock>,
     pub(super) phrases: PhraseBook,
@@ -169,7 +170,7 @@ impl<'d> TableSession<'d> {
     }
 
     fn env(&self) -> Env<'_, 'd> {
-        Env { table: self.table, shared: self.shared, language: self.language.as_ref() }
+        Env { table: self.table, shared: &*self.shared, language: self.language.as_ref() }
     }
 
     // `ranking[i]`
@@ -204,27 +205,34 @@ impl<'d> TableSession<'d> {
     fn predicting<T>(&mut self, f: impl FnOnce(&mut Predictions, &mut Parts, &TableLanguageView) -> T) -> T {
         let h = self.habits();
         let lang = self.language.as_ref();
-        let mut pr = lang.and_then(|l| l.predictor.as_ref()).map(|p| p.make(self.predictor_after.clone()));
         let simplify: &dyn Fn(&[u16]) -> Text = match lang {
             Some(l) => &*l.simplify,
             None => &identity,
         };
-        let view = TableLanguageView { language: lang, shared: self.shared };
-        let out = {
-            let mut parts = Parts {
-                predictor: pr.as_mut(),
-                words: lang.map(|l| l.words),
-                user: lang.and_then(|l| l.user),
-                habits: &*h,
-                simplify,
-                learning: self.learning,
+        let view = TableLanguageView { language: lang, shared: &*self.shared };
+        let (predictions, after, learning) = (&mut self.predictions, &mut self.predictor_after, self.learning);
+        let with = |user: Option<&UserModel<'d>>| {
+            let mut pr = lang.and_then(|l| l.predictor.as_ref()).map(|p| p.make(after.clone(), user));
+            let out = {
+                let mut parts = Parts {
+                    predictor: pr.as_mut(),
+                    words: lang.map(|l| l.words),
+                    user,
+                    habits: &*h,
+                    simplify,
+                    learning,
+                };
+                f(predictions, &mut parts, &view)
             };
-            f(&mut self.predictions, &mut parts, &view)
+            if let Some(pr) = pr {
+                *after = pr.after;
+            }
+            out
         };
-        if let Some(pr) = pr {
-            self.predictor_after = pr.after;
+        match lang {
+            Some(l) => l.user.with(with),
+            None => with(None),
         }
-        out
     }
 
     fn word_before(&mut self) -> Text {
@@ -259,7 +267,7 @@ impl<'d> TableSession<'d> {
 /// What 联想 asks of the language and shared words beyond the predictor.
 pub(super) struct TableLanguageView<'v, 'd> {
     pub language: Option<&'v TableLanguage<'d>>,
-    pub shared: &'d dyn SharedWords,
+    pub shared: &'v dyn SharedWords,
 }
 
 impl TableLanguageView<'_, '_> {
@@ -299,7 +307,7 @@ impl<'d> TableSession<'d> {
     }
 
     fn make_offer(&mut self) -> Option<crate::session::WordOffer> {
-        let (table, options, saved, shared) = (self.table, &self.options, &self.saved, self.shared);
+        let (table, options, saved, shared) = (self.table, &self.options, &*self.saved, &*self.shared);
         let language = self.language.as_ref();
         let kind = self.kind();
         let blocked = |code: &[u16], text: &[u16]| {
@@ -356,7 +364,7 @@ impl<'d> TableSession<'d> {
         self.wrote_text(&word.text, entry);
         let tapped = Tapped { text: word.text.clone(), code: word.code.clone(), commit };
         self.remembered = Some(tapped.clone());
-        self.saved.tapped = Some(tapped);
+        self.saved.set_tapped(Some(tapped));
         self.predict();
         let s = self.snapshot(word.text.clone(), true);
         Snapshot { delete_before: n as i32, remembered: Some(word), ..s }
@@ -364,7 +372,7 @@ impl<'d> TableSession<'d> {
 
     // the notice's 撤销: the word unsaved and its commit taken back, its text left
     fn unremember(&mut self, text: &[u16], code: &[u16]) -> Snapshot {
-        let r = self.saved.tapped.clone().filter(|t| t.text == text && t.code == code);
+        let r = self.saved.tapped().filter(|t| t.text == text && t.code == code);
         self.saved.forget(code, text);
         if let Some(c) = r.as_ref().and_then(|r| r.commit.clone()) {
             self.journaled(|j, rec| j.take_back(rec, &c));
@@ -372,7 +380,7 @@ impl<'d> TableSession<'d> {
         if self.remembered == r {
             self.remembered = None;
         }
-        self.saved.tapped = None;
+        self.saved.set_tapped(None);
         if !self.input_empty() {
             self.update();
         }
@@ -383,8 +391,8 @@ impl<'d> TableSession<'d> {
     fn undone(&mut self, commit: &Commit) {
         let Some(r) = self.remembered.take_if(|r| r.commit.as_ref() == Some(commit)) else { return };
         self.saved.forget(&r.code, &r.text);
-        if self.saved.tapped.as_ref() == Some(&r) {
-            self.saved.tapped = None;
+        if self.saved.tapped().as_ref() == Some(&r) {
+            self.saved.set_tapped(None);
         }
     }
 
@@ -796,7 +804,7 @@ impl<'d> TableSession<'d> {
             let is_code = |k: u16| self.is_code(k);
             let leads = |p: &[u16]| self.leads_anywhere(p);
             let topped = || self.topped(marks);
-            let score = |t: &[u16]| self.language.as_ref().map_or(0.0, |l| l.words.log_prob_after(t, &[]));
+            let score = |t: &[u16]| self.language.as_ref().map_or(0.0, |l| l.log_prob_after(t, &[]));
             let hooks = SlipHooks {
                 is_code: &is_code,
                 leads_anywhere: &leads,
@@ -976,44 +984,35 @@ impl<'d> TableSession<'d> {
         self.snapshot(Text::new(), true)
     }
 
+    // `Predictions.press` a step at a time, the user's model let go between them: a block reaches it at home
     fn press(&mut self, index: i32, offer: Offer) -> bool {
-        let h = self.habits();
-        let Some(l) = self.language.as_ref() else {
-            let identity = |t: &[u16]| t.to_vec();
-            let mut parts = Parts {
-                predictor: None,
-                words: None,
-                user: None,
-                habits: &*h,
-                simplify: &identity,
-                learning: self.learning,
-            };
-            let shared = self.shared;
-            return self.predictions.press(&mut parts, index, offer, &|t| shared.blockable(t), &mut |_| {}, None);
+        let Some(c) = usize::try_from(index).ok().and_then(|i| self.predictions.offered.get(i)).cloned() else {
+            return false;
         };
-        let mut pr = l.predictor.as_ref().map(|p| p.make(self.predictor_after.clone()));
-        let pressed = {
-            let mut parts = Parts {
-                predictor: pr.as_mut(),
-                words: Some(l.words),
-                user: l.user,
-                habits: &*h,
-                simplify: &*l.simplify,
-                learning: self.learning,
-            };
-            let shared = self.shared;
-            let mut block = |e: &Entry| {
-                if let Some(b) = &l.block {
-                    b(e)
-                }
-            };
-            let block: Option<&mut dyn FnMut(&Entry)> = if l.block.is_some() { Some(&mut block) } else { None };
-            self.predictions.press(&mut parts, index, offer, &|t| shared.blockable(t), &mut |t| (l.forgotten)(t), block)
-        };
-        if let Some(pr) = pr {
-            self.predictor_after = pr.after;
+        let blocks = self.language.as_ref().is_some_and(|l| l.block.is_some());
+        if !self.predicting(|p, parts, view| p.offers(parts, index, blocks, &|t| view.blockable(t))).has(offer) {
+            return false;
         }
-        pressed
+        let text = u16s(&c.text);
+        if let Some(f) = self.predictions.phrase_of(&c) {
+            // a whole phrase: its count alone, here and in the tables
+            let whole = f.whole.clone();
+            self.habits().forget_phrase(&whole);
+        } else if offer == Offer::Forget {
+            if let Some(l) = &self.language {
+                (l.forgotten)(&text);
+            }
+        } else if let Some(e) = self.predicting(|p, parts, _| p.entry(parts.predictor.as_deref(), index))
+            && let Some(b) = self.language.as_ref().and_then(|l| l.block.as_ref())
+        {
+            b(&e);
+        }
+        // or the next pick would learn it again, as the word before it
+        if self.predictions.last_entry.as_ref().is_some_and(|e| e.text == text) {
+            self.predictions.last_entry = None;
+        }
+        self.predict_now();
+        true
     }
 
     fn turn_predictions(&mut self, to: i32) -> Snapshot {
@@ -1169,8 +1168,7 @@ impl<'d> TableSession<'d> {
                 let pending = h.pending_reading(&item.text);
                 self.language
                     .as_ref()
-                    .and_then(|l| l.user)
-                    .and_then(|u| u.imported_entry_of(&item.text, pending.as_deref()))
+                    .and_then(|l| l.user.with(|u| u.and_then(|u| u.imported_entry_of(&item.text, pending.as_deref()))))
             };
             let word = match &imported {
                 Some(e) => Word::new(item.text.clone(), e.spelled()),

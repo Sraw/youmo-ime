@@ -12,7 +12,7 @@ use std::collections::{HashSet, VecDeque};
 /// What a [Ranking] reads as it goes: the table, the shared words and the language (emoji, 生僻字屏蔽).
 pub(crate) struct Env<'r, 'd> {
     pub table: &'d TableDictionary<'d>,
-    pub shared: &'d dyn SharedWords,
+    pub shared: &'r dyn SharedWords,
     pub language: Option<&'r TableLanguage<'d>>,
 }
 

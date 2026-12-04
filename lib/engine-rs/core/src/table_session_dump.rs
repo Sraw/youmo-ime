@@ -26,7 +26,7 @@ use crate::session::{
 };
 use crate::table::{
     CodedWords, KeyLabels, SLIPS, SavedPhrases, SharedWords, SlipCosts, TableDictionary, TableLanguage, TableOptions,
-    TableParts, TablePredictor, TableSession, code_point_count,
+    TableParts, TablePredictor, TableSession, TableUser, code_point_count,
 };
 use crate::text::{Text, u16s};
 use crate::user::UserModel;
@@ -109,7 +109,7 @@ impl SharedWords for Shared {
         self.coded.words(code).into_iter().filter(|(c, t)| c == code && self.mine.contains(t)).collect()
     }
 
-    fn longer<'s>(&'s self, prefix: &[u16], by_length: bool) -> Box<dyn Iterator<Item = (Text, Text)> + 's> {
+    fn longer(&self, prefix: &[u16], by_length: bool) -> Box<dyn Iterator<Item = (Text, Text)>> {
         let mut under: Vec<(Text, Text)> =
             self.merged.iter().filter(|(c, _)| c.len() > prefix.len() && c.starts_with(prefix)).cloned().collect();
         if by_length {
@@ -437,7 +437,7 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
         let x = self.x;
         let language = c.on("language").then(|| self.language());
         let log = c.on("saved").then(|| self.log.clone());
-        let saved = SavedPhrases::new(x.table, c.im.clone(), log);
+        let saved = Rc::new(SavedPhrases::new(x.table, c.im.clone(), log));
         let pinyin: Option<Box<dyn Session + 'l>> = if c.on("lookup") {
             let p = Rc::new(RefCell::new(PinyinSession::new(self.pinyin_parts(), self.pinyin_user.take())));
             self.pinyin = Some(p.clone());
@@ -445,8 +445,7 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
         } else {
             None
         };
-        // the shared words live as long as the runner's lexicon: leaked per session, as a script makes few
-        let shared: &'l Shared = Box::leak(Box::new(Shared::new(x.table, &c.shared, &c.merged)));
+        let shared = Rc::new(Shared::new(x.table, &c.shared, &c.merged));
         let phrases = PhraseBook::new(CustomPhrases::parse(&c.phrases), CustomPhrases::empty(), Box::new(|_| Ok(())));
         let parts = TableParts {
             options: c.options.clone(),
@@ -468,7 +467,7 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
             model: &x.data.model,
             vocabulary: &x.data.vocabulary,
             dictionary: Some(&x.data.dictionary),
-            user: Some(x.model),
+            coarse: None,
             char_readings: x.readings,
         };
         let reading_predictor = predictor();
@@ -476,10 +475,10 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
         let (blocks, forgets) = (self.told.clone(), self.told.clone());
         let log_habits = self.habits.clone();
         let mut l = TableLanguage::of(x.words);
-        l.user = Some(x.model);
-        l.reading = Box::new(move |t: &[u16]| {
+        l.user = TableUser::Held(x.model);
+        l.reading = Box::new(move |t: &[u16], user| {
             let id = x.index.find(t);
-            if id == NO_WORD { None } else { reading_predictor.make(Text::new()).reading(id) }
+            if id == NO_WORD { None } else { reading_predictor.make(Text::new(), user).reading(id) }
         });
         l.predictor = c.on("predictor").then(predictor);
         if c.on("picker") {

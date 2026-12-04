@@ -71,7 +71,7 @@ impl<'d> TableSession<'d> {
         let saved_here: Vec<Item> =
             self.saved.saved(code).into_iter().filter(|(_, t)| !hidden(t)).map(Item::outside).collect();
         let alone = spelt.is_empty() && self.alone(&coded, &hidden);
-        let shared = self.shared;
+        let shared = &*self.shared;
         let others: Vec<Item> = (if alone { shared.mine(code) } else { shared.words(code) })
             .into_iter()
             .filter(|(c, t)| !is_saved(saved, c, t))
@@ -302,7 +302,7 @@ impl<'d> TableSession<'d> {
         let l = self.language.as_mut().expect("a language");
         let (prev2, prev) = previous(&l.words.last_two(&self.predictions.before));
         let texts: Vec<Text> = rankable.iter().map(|&k| table.text(kinds[k].expect("a kind"))).collect();
-        let scores: Vec<f32> = texts.iter().map(|t| l.words.log_prob(t, prev2, prev)).collect();
+        let scores = l.log_probs(&texts, prev2, prev);
         let mut by_score: Vec<usize> = (0..rankable.len()).collect();
         // stable, and Float.compareTo's order, as sortedByDescending
         by_score.sort_by(|&a, &b| java_compare(scores[b], scores[a]));

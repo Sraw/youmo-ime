@@ -391,7 +391,7 @@ impl<'a> PhraseDump<'a> {
                     }
                 }
             }
-            "F" => format_words(self.common.words(), out),
+            "F" => format_words(&self.common.words(), out),
             _ => self.read(&unescape(f.get(1).copied().unwrap_or("")), out),
         }
     }
@@ -403,7 +403,7 @@ impl<'a> PhraseDump<'a> {
         }
         format_words(&read.words, out);
         let texts = |w: &[super::Word]| w.iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ");
-        let merged = CommonWords::merged(&CommonWords::default(), self.common.words(), &read.words);
+        let merged = CommonWords::merged(&CommonWords::default(), &self.common.words(), &read.words);
         out.push_str(&format!("M\t{}\n", texts(&merged.words)));
         let imported = self.common.words().importing(&read.words);
         out.push_str(&format!(

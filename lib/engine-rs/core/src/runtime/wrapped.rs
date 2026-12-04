@@ -1,0 +1,175 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! What the engine asks of the wrappers `SessionFactory.make` puts round a session (`InkOver` outermost, then
+//! `StrokeFilter`, then `GlideSession`), each answered where Kotlin's `Engines` finds it by class, the rest passed in.
+
+use super::EngineSession;
+use crate::glide::GlideSession;
+use crate::handwriting::InkOver;
+use crate::learn::Commit;
+use crate::reading::WordReading;
+use crate::session::{Action, BlockScope, Choice, GlidePath, HandedBack, Offers, Session, Snapshot, Why};
+use crate::stroke::StrokeFilterSession;
+use crate::text::Text;
+
+impl Session for Box<dyn EngineSession + '_> {
+    fn apply(&mut self, action: &Action) -> Snapshot {
+        (**self).apply(action)
+    }
+
+    fn reads(&self, c: u16) -> bool {
+        (**self).reads(c)
+    }
+
+    fn ends_input(&self, c: u16) -> bool {
+        (**self).ends_input(c)
+    }
+
+    fn takes_every_character(&self) -> bool {
+        (**self).takes_every_character()
+    }
+
+    fn picks_by_digit(&self) -> bool {
+        (**self).picks_by_digit()
+    }
+
+    fn learning(&self) -> bool {
+        (**self).learning()
+    }
+
+    fn set_learning(&mut self, on: bool) {
+        (**self).set_learning(on);
+    }
+
+    fn candidates(&mut self, from: i32, count: i32) -> Vec<Choice> {
+        (**self).candidates(from, count)
+    }
+
+    fn offers(&mut self, index: i32) -> Offers {
+        (**self).offers(index)
+    }
+
+    fn why(&mut self, index: i32) -> Option<Why> {
+        (**self).why(index)
+    }
+
+    fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {
+        (**self).reading_of(index)
+    }
+
+    fn looked_up(&mut self, index: i32) -> Option<Text> {
+        (**self).looked_up(index)
+    }
+
+    fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
+        (**self).block_scope(index)
+    }
+
+    fn reread(&mut self) -> Option<Snapshot> {
+        (**self).reread()
+    }
+
+    fn rereads(&self) -> bool {
+        (**self).rereads()
+    }
+
+    fn passed_on(&mut self) {
+        (**self).passed_on();
+    }
+
+    fn last_commit(&self) -> Option<Commit> {
+        (**self).last_commit()
+    }
+
+    fn typed(&mut self, text: &[u16]) {
+        (**self).typed(text);
+    }
+
+    fn hand_back(&mut self) -> HandedBack {
+        (**self).hand_back()
+    }
+}
+
+impl EngineSession for Box<dyn EngineSession + '_> {
+    fn end_input(&mut self) -> Option<Snapshot> {
+        (**self).end_input()
+    }
+
+    fn inking(&self) -> bool {
+        (**self).inking()
+    }
+
+    fn is_english(&self) -> bool {
+        (**self).is_english()
+    }
+
+    fn glide(&mut self, g: GlidePath) -> Option<Action> {
+        (**self).glide(g)
+    }
+
+    fn held_back(&mut self, word: &[u16], reading: &[u16], first: Text) {
+        (**self).held_back(word, reading, first);
+    }
+
+    fn ink(&mut self, ink: &Action, shown: bool) {
+        (**self).ink(ink, shown);
+    }
+
+    fn ink_sent(&mut self, ink: &Action) {
+        (**self).ink_sent(ink);
+    }
+
+    fn pieces(&self) -> Option<(i32, i32)> {
+        (**self).pieces()
+    }
+}
+
+/// `innermost` sees through `InkOver`: a glide is its session's.
+impl<S: EngineSession> EngineSession for InkOver<'_, S> {
+    fn end_input(&mut self) -> Option<Snapshot> {
+        Some(InkOver::end_input(self))
+    }
+
+    fn inking(&self) -> bool {
+        InkOver::inking(self)
+    }
+
+    fn glide(&mut self, g: GlidePath) -> Option<Action> {
+        self.session.glide(g)
+    }
+
+    fn ink(&mut self, ink: &Action, shown: bool) {
+        let h = self.handwriting();
+        if !shown && let Action::Ink { piece, reading } = ink {
+            h.hold(*piece, reading.as_ref());
+        }
+    }
+
+    fn ink_sent(&mut self, ink: &Action) {
+        if let Some(h) = self.handwriting_made_mut()
+            && !h.took(ink)
+            && let Action::Ink { piece, reading } = ink
+        {
+            h.hold(*piece, reading.as_ref());
+        }
+    }
+
+    fn pieces(&self) -> Option<(i32, i32)> {
+        self.handwriting_made().map(|h| (h.ended(), h.latest_piece()))
+    }
+}
+
+/// `innermost` sees through `StrokeFilter` too.
+impl<S: EngineSession> EngineSession for StrokeFilterSession<'_, '_, S> {
+    fn glide(&mut self, g: GlidePath) -> Option<Action> {
+        self.session.glide(g)
+    }
+}
+
+/// `is GlideSession -> s.read(glide)`.
+impl<S: EngineSession> EngineSession for GlideSession<'_, S> {
+    fn glide(&mut self, g: GlidePath) -> Option<Action> {
+        Some(self.read_glide(g))
+    }
+}
