@@ -431,6 +431,12 @@
 - **预期**：直接松开换到英文；接着往下走菜单一直在，松开照样换到英文；右挪一格换到双拼（和上滑一样按挪了多远算）；滑回 q 上菜单收起，松开不换、不打出 q。编辑菜单也一样：往下走不收起，滑回键上收起。上滑弹出的菜单照旧（KB-114）。
 - **JVM**：`InputMethodCommandsHostTest.aMenuOpenedByASwipeDownCancelsBackUpOnTheKeyNotGoingOnDown`、`PopupMenuUiTest.aFixedMenuOpenedDownCancelsBackUpOnTheKeyNotGoingOnDown`、ime-core `PopupFocusTest.aMenuOpenedDownCancelsBackUpOnTheKeyAndNeverGoingOnDown`。设备截图见报告。
 
+### KB-145 [P1] 长按地球键的选择输入法框：去系统输入法设置
+- **前提**：B0，输入法里启用拼音和英文。
+- **操作**：长按地球键；看框下面的按钮；点 **系统输入法设置**；按返回。
+- **预期**：框的标题是「选择输入法」，下面左边是 **输入法**，右边是 **系统输入法设置**（深色、浅色系统下都和 **输入法** 同一个样子；读屏念「系统输入法设置」）。点它框收起，打开系统的输入法设置页（屏幕键盘 / 管理键盘那一页，各家手机叫法不同）；按返回回到原来的 App，键盘照常能弹。
+- **JVM**：`InputMethodCommandsHostTest.theGlobesPickerOpensTheSystemsKeyboardSettings`（按钮在、点了发出 `Settings.ACTION_INPUT_METHOD_SETTINGS`，带 NEW_TASK，框收起）。设备截图见报告。
+
 ### KB-116 [P1] 快捷键「选中至文首」「选中至文尾」：从光标选到整个框的开头、结尾
 - **前提**：B0，**按键字符和快捷键** 里把 Q 的 **下滑** 设成命令 **选中至文首**，W 的 **下滑** 设成 **选中至文尾**。
 - **操作**：看命令列表。在测试台「多行」框（`multiline`）里写两行 `hello`、`world`，光标放在 `wo` 后面；Q 下滑。接着（选区还在）W 下滑。光标放到末尾，打拼音 `nihao`（不选候选），Q 下滑。再到测试页（WebView）的文字框打 `hello`，光标放在 `hel` 后面，Q 下滑，接着 W 下滑，按退格。再到测试台「终端」框（`terminal`）打 `ls`，Q 下滑。

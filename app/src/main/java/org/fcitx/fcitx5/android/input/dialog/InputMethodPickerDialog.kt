@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.utils.AppUtil
+import org.fcitx.fcitx5.android.utils.InputMethodUtil
 import splitties.dimensions.dp
 import splitties.resources.styledDrawable
 import splitties.views.dsl.core.matchParent
@@ -53,6 +54,9 @@ object InputMethodPickerDialog {
             })
             .setNeutralButton(R.string.input_methods) { _, _ ->
                 AppUtil.launchMainToInputMethodList(context)
+            }
+            .setPositiveButton(R.string.system_input_method_settings) { _, _ ->
+                InputMethodUtil.startSettingsActivity(context)
             }
             .create()
         return dialog
