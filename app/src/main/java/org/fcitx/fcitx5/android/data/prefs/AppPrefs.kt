@@ -729,6 +729,12 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
                 CLIPBOARD_UNLIMITED, R.string.clipboard_unlimited, R.string.clipboard_unlimited_summary
             ),
         ) { clipboardListening.getValue() }
+        val clipboardMoveUsedFirst = switch(
+            R.string.clipboard_move_used_first,
+            "clipboard_move_used_first",
+            true,
+            R.string.clipboard_move_used_first_summary
+        ) { clipboardListening.getValue() }
         val clipboardSuggestion = switch(
             R.string.clipboard_suggestion, "clipboard_suggestion", true
         ) { clipboardListening.getValue() }

@@ -8,6 +8,9 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.input.bar.BarIconDrawables
 import org.fcitx.fcitx5.android.input.bar.BarIcons
@@ -74,6 +77,14 @@ class ClipboardSuggestionUi(override val ctx: Context, private val theme: Theme)
     val suggestionView = CustomGestureView(ctx).apply {
         add(layout, lParams(wrapContent, matchParent))
         background = rippleDrawable(theme.keyPressHighlightColor)
+    }
+
+    /** A long press opens 切词, said as such by a screen reader; off, it is not offered at all. */
+    fun offerSplit(on: Boolean) {
+        suggestionView.longPressEnabled = on
+        suggestionView.isLongClickable = on
+        val label = if (on) ctx.getString(R.string.clipboard_split) else null
+        ViewCompat.replaceAccessibilityAction(suggestionView, AccessibilityActionCompat.ACTION_LONG_CLICK, label, null)
     }
 
     override val root = constraintLayout {
