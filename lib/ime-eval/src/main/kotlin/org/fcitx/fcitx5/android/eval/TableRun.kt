@@ -259,6 +259,8 @@ class TableRun(private val table: CodeTable, private val options: TableOptions) 
             "ziranma" to TableOptions.ZIRANMA,
             "erbi" to TableOptions.ERBI,
             "wubipinyin" to TableOptions.WUBI_PINYIN,
+            "wubi98" to TableOptions.WUBI98,
+            "wubipinyin98" to TableOptions.WUBI_PINYIN98,
             "plain" to TableOptions(),
         )
 
