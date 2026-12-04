@@ -1130,8 +1130,8 @@
   1. 布局页从 26 键新建；把一个键显示的字改成 17 个字，点 **文件 › 保存 .layout**；把它改回来，在 **源码** 里删掉 `a` 键那一行，再把一个键的宽度改得很窄，再保存。
   2. 改一处后不保存，重新载入页面。
   3. **文件 › 打开 .layout 或 .theme…** 选薄荷的 `.theme`。
-  4. 主题制作页 **环境 › 键盘** 选 **打开 .layout…**，选 `uat-names.layout`；再把 `uat-names.layout` 的 id 改成 `qwerty` 另存，用同样的办法打开。
-  5. 布局页 **文件 › 打开 .layout 或 .theme…** 选 `uat-old-group.layout`；主题制作页 **环境 › 键盘 › 打开 .layout…** 也选它。
+  4. 主题制作页点预览上方的 **打开 .layout…**，选 `uat-names.layout`；再把 `uat-names.layout` 的 id 改成 `qwerty` 另存，用同样的办法打开。
+  5. 布局页 **文件 › 打开 .layout 或 .theme…** 选 `uat-old-group.layout`；主题制作页预览上方的 **打开 .layout…** 也选它。
   6. 两个页面的 **设备** 都选「平板 10"」，不转横（布局页 **方向** 选竖，主题制作页不勾 **横屏**），看预览。
   7. 主题制作页 **文件 › 打开** `uat-layouts.theme`，**键盘** 先后选 26 键、18 键，看预览和 **问题**；布局页打开同一个 `.theme`，看列出的键盘。
 - **预期**：
@@ -1142,7 +1142,7 @@
   5. 布局页打开后提示「已打开 uat-old-group.layout；1 个分组键显示的字改成了大写字母（旧版页面写的 {group:…} 超过两个字母，App 读不了）」，那个键写着 `HJK`，**问题** 里没有错误，再保存的文件 App 能导入；主题制作页打开后预览画在这块键盘上，提示「1 个分组键显示的字是旧版布局制作页写的 {group:…}（超过两个字母，App 读不了），这里按大写字母画；在布局制作页打开再保存一次，App 才能导入」，不报某一行读不出。打开后留下的草稿已经改成大写字母，重新载入恢复时不再提示；只有 L8 之前的布局页留下、还写着 `{group:…}` 的草稿，恢复时提示「草稿已恢复；1 个分组键显示的字改成了大写字母（旧版页面写的 {group:…} 超过两个字母，App 读不了）」（设备上做不出这样的草稿，不看）。
   6. 平板竖拿也按横屏排：布局页写「800 dp 宽，按横屏排」；主题制作页的预览是横屏的键盘高度，主题里横屏的样式（`@landscape`、尺寸的第二个值）也按横屏用，和 App 在平板上一样。
   7. 26 键、18 键都按包里的那块画，**问题** 里没有把另一块当片段读不出的行；布局页列出这两块可以从它开始，读不出的 `k14` 写着原因，原因是中文（如「读不出来」），没有英文。
-- **JVM**：web/theme-maker 的 `layout-maker.test.mjs`（`保存: errors keep it from being saved; …`、`a theme pack's boards are offered made layouts of the user's, …`、`the draft is the theme maker's, in the layout maker's own database`）、`layout-smoke.mjs`（保存、草稿找回、打开 .theme）、`maker.test.mjs`（`a .layout opened for the preview: …`，含 `qwerty` 等 App 自带 id 被拒；`the environment is the engine's: …`（平板竖拿按横屏）；`a pack's two boards the app still reads are each drawn as the pack's, its fragment where they include it`）、`layout-maker.test.mjs` 的 `group letters set: …`（旧版 `{group:hjk}` 打开、恢复时改写）和 `LM.refusal` 那几行（原因写成中文）、`layout-smoke.mjs`（平板竖拿「800 dp 宽，按横屏排」）、`panels-smoke.mjs`（环境 › 键盘 › 打开 .layout）；页面上的样子在电脑浏览器上手工看。
+- **JVM**：web/theme-maker 的 `layout-maker.test.mjs`（`保存: errors keep it from being saved; …`、`a theme pack's boards are offered made layouts of the user's, …`、`the draft is the theme maker's, in the layout maker's own database`）、`layout-smoke.mjs`（保存、草稿找回、打开 .theme）、`maker.test.mjs`（`a .layout opened for the preview: …`，含 `qwerty` 等 App 自带 id 被拒；`the environment is the engine's: …`（平板竖拿按横屏）；`a pack's two boards the app still reads are each drawn as the pack's, its fragment where they include it`）、`layout-maker.test.mjs` 的 `group letters set: …`（旧版 `{group:hjk}` 打开、恢复时改写）和 `LM.refusal` 那几行（原因写成中文）、`layout-smoke.mjs`（平板竖拿「800 dp 宽，按横屏排」）、`panels-smoke.mjs`（预览上方的 打开 .layout…）；页面上的样子在电脑浏览器上手工看。
 
 ### ST-200 [P1] 百度皮肤：字号、粗细、角标颜色、按下时图标变色
 <!-- dev/design/063-skin-import §1 -->
@@ -1511,10 +1511,10 @@
 - **操作**：
   1. **文件 › 打开文件…**，在系统的文件选择里找到那个 `.theme`，选它。
   2. 再 **文件 › 打开文件…**，选那张照片。
-  3. 到 **环境 › 键盘 › 打开 .layout…**，选那个 `.theme`；再打开布局制作页的 **打开文件…**，选那个 `.theme`。
+  3. 点预览上方的 **打开 .layout…**，选那个 `.theme`；再打开布局制作页的 **打开文件…**，选那个 `.theme`。
   4. 主题制作页 **字体** 的 **上传字体…**、**按键音** 的 **选文件…** 各选那张照片。
   5. 主题制作页 **文件 › 打开文件…**，选那段视频。
-  6. **环境 › 键盘 › 打开 .layout…** 选那段视频；再在布局制作页的 **打开文件…** 选那段视频。
+  6. 预览上方的 **打开 .layout…** 选那段视频；再在布局制作页的 **打开文件…** 选那段视频。
 - **预期**：
   1. 文件选择里 `.theme` 不是灰的，能选；选了打开成那个主题，预览和手机上一样。
   2. 照片也能选，选了提示「打不开这个文件：这不是主题文件（.theme 或 theme.xml）」，原来的主题不动。
@@ -1523,3 +1523,21 @@
   5. 马上提示「打不开这个文件：文件太大或文件太多，超过了 App 的限制」（不先把视频读进来，页面不卡），原来的主题不动。
   6. 主题制作页马上提示「打不开这个布局：文件 <字节数> 字节，布局最大 64 KB」，键盘还是原来那块；布局制作页马上提示「打不开 <文件名>：文件太大或文件太多，超过了 App 的限制」，原来的布局不动；两页都不卡。
 - **JVM**：没有；由 `node --test` 查：`skin-import.test.mjs` 的 `no picker filters by a suffix Android has no type for`、`a file picked that is neither a theme nor a skin is refused in words the toast shows`；`panels-smoke.mjs` 在无头 Chromium 里经 **打开文件…** 打开导出的 `.theme`、照片得提示，超过 64 MB 的视频和超过 32 MB 的字体不读就拒，**打开 .layout…** 选的大文件只读开头 64 KB 多一个字节就按大小拒；`layout-smoke.mjs` 在布局制作页 **打开文件…** 一个超过 64 MB 的 zip，不读就按大小拒；安卓的文件选择本身只能在手机上看，这一条在手机上手工跑。
+
+### ST-260 [P2] 主题制作网页：键盘在预览上方直接选，有乱序17
+- **前提**：电脑浏览器打开 `web/theme-maker/build/index.html`（`./gradlew :lib:keyboard-scene:youmoEngine` 后跑 `node web/theme-maker/tools/assemble.mjs --engine` 组装出来，或用 Pages 站点上的制作页），从 Material 新建；再在手机 Chrome（或把窗口调到 360 px 宽）里打开一次。
+- **操作**：看预览上方那一排；依次点 **注音**、**注音九键**、**乱序17**、**26 键**；点 **环境** 看对话框里有什么。
+- **预期**：预览上方一排是 26 键、九键、14 键、18 键、乱序17、注音、注音九键、笔画、数字、符号、打开 .layout…，点哪个预览就画哪块、那一项高亮（乱序17 画的是 3 行 6 键、键面 HP、Sh、Zh 的那块）；窄屏上这一排一行放不下时左右滑，页面本身不横向滚动；**环境** 对话框里不再有「键盘」。
+- **JVM**：没有；由 `node --test web/theme-maker/test/maker.test.mjs`（`the environment is the engine's: every board and form builds`，含乱序17）和 `panels-smoke.mjs`（`the keyboards over the preview, 注音 and 乱序17 among them`、360 px 下页面不超宽）查，这一条在浏览器上手工看样子。
+
+### ST-261 [P2] 主题制作网页：一次选几个键、选一组键上色
+- **前提**：同 ST-260 打开制作页，从 Material 新建；点预览上方的 **注音**，打开 **按键** 页。另备一个主题包：从制作页保存的 `.theme` 解开，放进 `layouts/zhuyin.xml`（App 的注音布局，给 ㄚ ㄞ ㄢ ㄦ 这些韵母键加 `class="final"`），重新打包；App 自带的注音布局已经分好组时（`initial`、`medial`、`final`、`tone`）不用另备。
+- **操作**：
+  1. 点 ㄅ，再按住 Shift 点 ㄉ、ㄆ；范围选 **选中的 3 个键**，填充选纯色红。
+  2. 点 **加选**（变成按下的样子），再点 ㄉ；再点 **加选** 关掉，点 ㄇ。
+  3. 打开备好的主题包（或用自带分好组的注音），范围选 **一组键**，**哪一组** 选 **韵母**，填充选纯色蓝。
+- **预期**：
+  1. 选中的三个键在预览上有虚线框，下面写「选中的键：1、2、q（注音，3 个）」；「这些改动写成」`zhuyin/1, zhuyin/2, zhuyin/q`，三个键都变红，别的键不变。
+  2. 加选开着时点 ㄉ 把它去掉（剩两个），关掉后点 ㄇ 只选中它一个。
+  3. 范围里有「一组键」，选了出现「哪一组」，列出 韵母（N 个键）等，韵母键都有虚线框；写成 `zhuyin/*.final`，这些键都变蓝；导入 App 后注音键盘上也是这些键蓝。没分组的键盘（如 26 键只有地球键的 `alt-text`）范围里只按布局写了的组列。
+- **JVM**：`node --test web/theme-maker/test/form.test.mjs`（`the 按键 panel: its range, scene and state make the select=`：几个键一项一个、`<board>/*.<class>`，引擎读得了）、`maker.test.mjs`（`a board's keys by class are its drawn layout's, and <board>/*.<class> styles those keys`）、keyboard-scene 的 `SceneBuilderTest.keyClassesAreTheLayoutsOwn`；`panels-smoke.mjs` 在无头 Chromium 里 Shift 点、加选去掉；导入 App 后的样子要在设备上看。

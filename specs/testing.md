@@ -478,7 +478,8 @@ op), convert a theme 3.0, write a theme, the built-in layouts and themes (`web/B
 `BuiltInFiles`, which the `builtInFiles` task writes of `src/commonMain/layouts` and `themes`), the
 browser's `TextMeasurer` (`web/CanvasMeasurer`, measureText's boxes), and where a key gets each
 property (`sources`: the line of the winning style, `Cascade.sources` laid over as `Cascade.of` is;
-the maker's cascade check)).
+the maker's cascade check), and each key's own `class=` names as the scene expands the layout (`keyClasses`, the
+maker's 一组键: `SceneBuilderTest`, `maker.test.mjs`)).
 `./gradlew :lib:keyboard-scene:youmoEngine` writes `build/youmo-engine/youmo-engine.js` (UMD, global
 `youmo-engine`; indents and the source map's line dropped, `<!--` and `</` escaped). The engine is not
 in git: the page assembled without `--engine` has `NO_ENGINE` (a comment) in its `youmo-engine` script. `node web/theme-maker/tools/assemble.mjs --engine [out]` writes
@@ -533,7 +534,7 @@ What holds the library to the app:
   with `app/build/w1-pixel/`: under 2% of pixels off by more than 48, under 0.2% in 5x5 areas off by
   more than 16 (the plain board against the app's with q pressed must fail it, and does).
 - `node web/theme-maker/test/panels-smoke.mjs` (CI's unit test job on every push and PR, with the runner's
-  Chrome, DECISIONS.md B13; locally the same Chromium as pixel-smoke) drives the maker's 字和图标 tab by mouse and by touch: a field edited, then the next field typed into or a box tapped, both kept (a value edit updates the controls in place, never draws the tab anew); after undo with a field focused every field shows the document; a colour row after undoing a rename edits the colour it names, and the crop shows a picture replaced by one of its size (a row of another name, a box of another data-key is put in whole). After 用这个裁切 replaces its box the focus stays in the tab; the tabs 栏, 弹出, 面板和窗口, 尺寸, 动效 and 信息 each draw, an 信息 edit keeps the next field focused, 试一下 plays, and the environment's typing bar grows the preview.
+  Chrome, DECISIONS.md B13; locally the same Chromium as pixel-smoke) drives the maker's 字和图标 tab by mouse and by touch: a field edited, then the next field typed into or a box tapped, both kept (a value edit updates the controls in place, never draws the tab anew); after undo with a field focused every field shows the document; a colour row after undoing a rename edits the colour it names, and the crop shows a picture replaced by one of its size (a row of another name, a box of another data-key is put in whole). After 用这个裁切 replaces its box the focus stays in the tab; the tabs 栏, 弹出, 面板和窗口, 尺寸, 动效 and 信息 each draw, an 信息 edit keeps the next field focused, 试一下 plays, and the environment's typing bar grows the preview; the keyboards are a row over the preview (注音 and 乱序17 among them, 打开 .layout… last), a Shift-click adds a key to the one picked (a selector each on 按键) and 加选 on makes a tap drop it again.
 - `web/theme-maker/test/skin-import.test.mjs` (node, needs the built engine; with the others): the skins of
   `tools/make-skin-fixtures.mjs`, made afresh each run (none in the repository: a Baidu `.bds`, a Sogou skin sealed
   with the public key, sealed in a ZIP and plain, an iFlytek `.it`, a Trime theme on its `__include`, a Finder ZIP,

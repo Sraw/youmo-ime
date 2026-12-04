@@ -30,8 +30,14 @@ button[aria-pressed="true"], button[aria-selected="true"] { background: var(--ac
 .menu button { border: 0; text-align: left; }
 /* the phone first (060-render-p3 §5.1): the preview the top 40 %, fixed; the editing under it, scrolling */
 #main { flex: 1; min-height: 0; display: grid; grid-template-rows: 40vh 1fr auto; }
-#preview-area { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; border-bottom: 1px solid var(--line); min-height: 0; }
-#preview { max-width: 100%; max-height: calc(40vh - 32px); touch-action: none; }
+#preview-area { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; border-bottom: 1px solid var(--line); min-height: 0; min-width: 0; }
+#preview { max-width: 100%; max-height: calc(40vh - 76px); touch-action: none; }
+/* the keyboards in one line over the preview, scrolled sideways where they do not fit */
+.boards { display: flex; gap: 4px; max-width: 100%; overflow-x: auto; flex-shrink: 0; padding-bottom: 4px; }
+.boards button { padding: 2px 8px; font-size: 13px; }
+.boards button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pick-row { display: flex; align-items: center; gap: 8px; min-height: 26px; font-size: 13px; }
+.pick-row button { padding: 1px 8px; font-size: 12px; }
 #edit { overflow: auto; padding: 8px; min-height: 0; }
 #tabs { display: flex; gap: 4px; margin-bottom: 6px; overflow-x: auto; }
 #source { width: 100%; min-height: 40vh; font: 12px/1.45 ui-monospace, Menlo, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px; white-space: pre; }
@@ -53,7 +59,7 @@ button[aria-pressed="true"], button[aria-selected="true"] { background: var(--ac
 @media (min-width: 900px) {
   #main { grid-template-columns: minmax(0, 1fr) minmax(360px, 1fr); grid-template-rows: 1fr auto; }
   #preview-area { grid-row: 1; grid-column: 1; border-bottom: 0; border-right: 1px solid var(--line); }
-  #preview { max-height: calc(100vh - 160px); }
+  #preview { max-height: calc(100vh - 210px); }
   #edit { grid-row: 1; grid-column: 2; }
   #problems-area { grid-row: 2; grid-column: 1 / 3; }
 }

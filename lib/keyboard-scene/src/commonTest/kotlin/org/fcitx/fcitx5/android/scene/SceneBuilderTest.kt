@@ -65,6 +65,20 @@ class SceneBuilderTest {
         assertEquals(emptyMap(), b.sources(Fixtures.qwerty, emptyMap(), "none", null, emptySet()))
     }
 
+    // the maker's 一组键: the classes a layout writes on its keys, by key, a kind not among them
+    @Test
+    fun keyClassesAreTheLayoutsOwn() {
+        val b = SceneBuilder(Fixtures.materialLight, Fixtures.portrait, FakeMeasurer)
+        assertEquals(mapOf("lang" to listOf("alt-text")), b.keyClasses(Fixtures.qwerty, emptyMap()))
+        val grouped = Fixtures.qwertySource
+            .replace("send=\"q\" shortcut=\"full/q\"", "send=\"q\" shortcut=\"full/q\" class=\"initial\"")
+            .replace("send=\"w\" shortcut=\"full/w\"", "send=\"w\" shortcut=\"full/w\" class=\"initial tone\"")
+        assertEquals(
+            mapOf("q" to listOf("initial"), "w" to listOf("initial", "tone"), "lang" to listOf("alt-text")),
+            b.keyClasses(LayoutReader.layout(grouped).ok(), emptyMap()),
+        )
+    }
+
     // a theme's cascades kept from scene to scene (TextKeyboard's) make each scene as a fresh one does:
     // every snapshot's scene, in turn, through one theme's cascades, the same text as made alone
     @Test

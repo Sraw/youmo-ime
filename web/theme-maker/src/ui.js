@@ -19,7 +19,7 @@
   const $ = (id) => document.getElementById(id);
 
   const THEME_LABEL = { material: 'Material', pixel: 'Pixel', nord: 'Nord', 'deep-blue': 'Deep Blue', monokai: 'Monokai', 'amoled-black': 'AMOLED', monet: '系统取色' };
-  const BOARD_LABEL = { qwerty: '26 键', nine: '九键', k14: '14 键', k18: '18 键', zhuyin: '注音', 'zhuyin-nine': '注音九键', stroke: '笔画', number: '数字', symbols: '符号' };
+  const BOARD_LABEL = { qwerty: '26 键', nine: '九键', k14: '14 键', k18: '18 键', luan17: '乱序17', zhuyin: '注音', 'zhuyin-nine': '注音九键', stroke: '笔画', number: '数字', symbols: '符号' };
   const FORM_LABEL = { normal: '普通', compact: '紧凑', floating: '悬浮', left: '单手（左）', right: '单手（右）', split: '分体', flat: '平铺' };
   const IMAGE = /\.(png|jpe?g|webp)$/i;
   const FONT = /\.(ttf|otf)$/i;
@@ -28,7 +28,8 @@
   let env = Object.assign({}, M.ENV);
   let scene = null;
   let pressed = null;
-  let picked = null; // the key tapped last: {board, key, layout} (layout: the one drawn, an id or own's)
+  let picked = null; // the key tapped last: {board, key, layout, keys} (layout: the one drawn, an id or own's; keys: all picked on it, in order)
+  let adding = false; // 加选: a tap adds or drops a key, as a Shift-click does
   let own = null;
   const OWN = '@own';
   const OPEN_LAYOUT = '@open';
@@ -469,6 +470,37 @@
     }
     return e;
   }
+  /** [was] with [key] of the board drawn tapped: alone, or with [more] added to or dropped from the keys picked on it. */
+  function pickKey(was, key, more) {
+    const on = { board: boardName(), layout: boardDrawn() };
+    if (!more || !was || was.board !== on.board) return was && !more && was.board === on.board && was.key === key && was.keys.length === 1 ? was : Object.assign(on, { key, keys: [key] });
+    if (!was.keys.includes(key)) return Object.assign(on, { key, keys: [...was.keys, key] });
+    const keys = was.keys.filter((k) => k !== key);
+    return keys.length ? Object.assign(on, { key: keys[keys.length - 1], keys }) : null;
+  }
+  function showPicked() {
+    const where = picked && (BOARD_LABEL[picked.board] || (own && own.id === picked.board ? own.name : picked.board));
+    $('picked').textContent = !picked ? '' : picked.keys.length > 1 ? '选中的键：' + picked.keys.join('、') + '（' + where + '，' + picked.keys.length + ' 个）' : '选中的键：' + picked.key + '（' + where + '）';
+  }
+  const appBoards = () => { const has = new Set(E.layouts()); return M.BOARDS.filter((b) => has.has(b)); };
+  /** The keyboards over the preview: the app's, a .layout opened, 打开 .layout…; the one drawn checked. */
+  function fillBoards() {
+    const list = appBoards().map((b) => [b, BOARD_LABEL[b] || b]);
+    if (own) list.push([OWN, own.name + '（' + own.id + '.layout）']);
+    list.push([OPEN_LAYOUT, '打开 .layout…']);
+    const el = $('boards');
+    if (el.children.length !== list.length || [...el.children].some((b, i) => b.dataset.board !== list[i][0] || b.textContent !== list[i][1])) {
+      el.textContent = '';
+      for (const [v, t] of list) {
+        const b = Object.assign(document.createElement('button'), { type: 'button', textContent: t });
+        b.dataset.board = v;
+        b.setAttribute('role', 'radio');
+        el.append(b);
+      }
+    }
+    for (const b of el.children) b.setAttribute('aria-checked', String(b.dataset.board === env.board));
+  }
+
   function preview() {
     const d = history.current;
     const canvas = $('preview');
@@ -506,6 +538,22 @@
       E.paint(scene, ctx, Object.assign({}, state, { pressed: null }));
       drawPanel(ctx, looks.looks, scene.width, scene.height);
     } else E.paint(scene, ctx, state);
+    // several keys picked, or a group, on 按键 and 字和图标: each outlined, so a missed or doubled tap shows
+    const keysPanel = PANELS.find((p) => p.id === 'keys');
+    const ranged = (tab === 'keys' || tab === 'text') && keysPanel ? keysPanel.outlined(api, boardName()) : null;
+    const lined = ranged || ((tab === 'keys' || tab === 'text') && picked && picked.keys.length > 1 && picked.board === boardName() ? picked.keys : null);
+    if (lined && lined.length) {
+      ctx.save();
+      ctx.lineWidth = Math.max(2, env.density);
+      ctx.setLineDash([4 * env.density, 3 * env.density]);
+      ctx.strokeStyle = env.dark ? '#ffd54f' : '#e65100';
+      for (const k of scene.json().keys) {
+        if (!lined.includes(k.id)) continue;
+        const [l, t, r, b] = k.bounds;
+        ctx.strokeRect(l + 1, t + 1, r - l - 2, b - t - 2);
+      }
+      ctx.restore();
+    }
     if (popup) {
       ctx.translate(popup.x, popup.y);
       E.paint(popup.scene, ctx, Object.assign({}, state, { picture: pictureAt(picture, popup.x, popup.y, popup.scene.width, popup.scene.height) }));
@@ -653,9 +701,6 @@
       return;
     }
     if (picked && picked.board === own.id) picked = null;
-    const sel = $('env-board');
-    for (const o of [...sel.options]) if (o.value === OWN) o.remove();
-    sel.add(new Option(own.name + '（' + own.id + '.layout）', OWN), sel.querySelector('option[value="' + OPEN_LAYOUT + '"]'));
     env.board = OWN;
     fillEnvForm();
     keep();
@@ -868,6 +913,9 @@
     envJson: (e = env) => M.envJson(E, e),
     theme: () => theme,
     picked: () => picked,
+    board: () => boardName(),
+    /** The drawn board's keys by class (`{class: [key ids]}`), the layout's own `class=` names. */
+    groups: () => (theme ? M.groups(E, history.current, boardDrawn(), theme, ownEnv(boardDrawn())) : {}),
     // says so instead of failing silently
     apply: (fn) => {
       if (!history) return;
@@ -881,6 +929,7 @@
       set(asDoc(next));
     },
     rerender: () => showTab(),
+    repaint: () => preview(),
     problems: () => problems,
     play,
     // PNG where it fits, else WebP at falling quality (a picture background's PNG is past the app's 512 KB)
@@ -1008,7 +1057,7 @@
     $('env-h').value = env.h;
     $('env-density').value = env.density;
     $('env-landscape').checked = env.landscape;
-    $('env-board').value = env.board;
+    fillBoards();
     $('env-form-kind').value = env.form;
     $('env-shift').value = env.shift;
     $('env-field').value = env.field;
@@ -1030,12 +1079,8 @@
       Object.assign(env, { w: num('env-w', env.w), h: num('env-h', env.h), density: num('env-density', env.density) });
       if (e && /env-(w|h|density)/.test(e.target.id)) env.device = 'custom';
     }
-    if ($('env-board').value === OPEN_LAYOUT) {
-      $('env-board').value = env.board;
-      openLayout();
-    }
     Object.assign(env, {
-      landscape: $('env-landscape').checked, board: $('env-board').value, form: $('env-form-kind').value, shift: $('env-shift').value,
+      landscape: $('env-landscape').checked, form: $('env-form-kind').value, shift: $('env-shift').value,
       field: $('env-field').value, ime: $('env-ime').value, show: $('env-show').value, bar: $('env-bar').value, panel: $('env-sheet').value,
     });
     fillEnvForm();
@@ -1050,9 +1095,16 @@
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && keeping) keepNow(); });
     for (const d of M.DEVICES) $('env-device').add(new Option(d.label + '（' + d.w + '×' + d.h + '）', d.id));
     $('env-device').add(new Option('自定义', 'custom'));
-    const boards = new Set(E.layouts());
-    for (const b of M.BOARDS) if (boards.has(b)) $('env-board').add(new Option(BOARD_LABEL[b] || b, b));
-    $('env-board').add(new Option('打开 .layout…', OPEN_LAYOUT));
+    $('boards').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.board === OPEN_LAYOUT) { openLayout(); return; }
+      env.board = b.dataset.board;
+      fillEnvForm();
+      keep();
+      if (history) { preview(); showTab(); }
+    });
+    $('add-pick').addEventListener('click', () => { adding = !adding; $('add-pick').setAttribute('aria-pressed', String(adding)); });
     for (const f of M.FORMS) $('env-form-kind').add(new Option(FORM_LABEL[f], f));
     $('env-form').addEventListener('change', readEnvForm);
     $('env').addEventListener('click', () => $('env-panel').showModal());
@@ -1100,7 +1152,7 @@
       el.className = 'tab';
       $('tab-source').before(el);
     }
-    $('tabs').addEventListener('click', (e) => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; showTab(); } });
+    $('tabs').addEventListener('click', (e) => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; showTab(); if (history) preview(); } });
     showTab();
     $('from-image').addEventListener('click', fromImage);
     $('from-file').addEventListener('click', openFile);
@@ -1158,10 +1210,10 @@
       if (!history) return;
       pressed = keyAt(e);
       const before = picked;
-      if (pressed) picked = { board: boardName(), key: pressed, layout: boardDrawn() };
-      $('picked').textContent = picked ? '选中的键：' + picked.key + '（' + (BOARD_LABEL[picked.board] || (own && own.id === picked.board ? own.name : picked.board)) + '）' : '';
+      if (pressed) picked = pickKey(picked, pressed, adding || e.shiftKey);
+      showPicked();
       preview();
-      if (picked !== before && (!before || before.key !== picked.key || before.board !== picked.board)) refreshTab();
+      if (picked !== before) refreshTab();
     });
     const up = () => { if (pressed && history) { pressed = null; preview(); } };
     canvas.addEventListener('pointerup', up);
@@ -1193,7 +1245,7 @@
           const offered = (id) => [...$(id).options].map((o) => o.value).filter((v) => v !== OWN && v !== OPEN_LAYOUT);
           if (kept.env) {
             env = M.restoreEnv(kept.env, {
-              device: offered('env-device'), board: offered('env-board'), form: offered('env-form-kind'), shift: offered('env-shift'),
+              device: offered('env-device'), board: appBoards(), form: offered('env-form-kind'), shift: offered('env-shift'),
               field: offered('env-field'), ime: offered('env-ime'), show: offered('env-show'), bar: offered('env-bar'), panel: offered('env-sheet'),
             });
           }

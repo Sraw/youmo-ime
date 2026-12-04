@@ -490,18 +490,23 @@
   const keyName = (id) => id.replace(/[\\,*:.[\]@\s/]/g, (c) => '\\' + c);
 
   const RANGES = [
-    ['all', '全部键'], ['letter', '字母'], ['function', '功能'], ['space', '空格'], ['enter', '回车'], ['picked', '选中的这个键'], ['board', '这块键盘的全部'],
+    ['all', '全部键'], ['letter', '字母'], ['function', '功能'], ['space', '空格'], ['enter', '回车'], ['picked', '选中的键'], ['class', '一组键'], ['board', '这块键盘的全部'],
   ];
   const SCENES = [['', '任何时候'], ['compact', '紧凑时'], ['landscape', '横屏时'], ['flat', '平铺时'], ['floating', '悬浮时'], ['split', '分体时'], ['one-handed', '单手时'], ['dark', '深色时'], ['field=password', '密码框里']];
   const STATES = [['', '普通'], ['pressed', '按下'], ['locked', '锁定'], ['shifted', 'Shift']];
 
-  function selector({ range, board, key, scene = '', state = '', part = '' }) {
-    let w;
-    if (range === 'all') w = 'key';
-    else if (range === 'picked') { if (!board || !key) return null; w = board + '/' + keyName(key); }
-    else if (range === 'board') { if (!board) return null; w = board + '/*'; }
-    else w = 'key.' + range;
-    return (scene ? '@' + scene + ' ' : '') + w + (state ? ':' + state : '') + (part ? ' ' + part : '');
+  /** [keys]: several picked keys, one selector each in a list; [group]: a class of [board]'s keys (range 'class'). */
+  function selector({ range, board, key, keys, group, scene = '', state = '', part = '' }) {
+    let ws;
+    if (range === 'all') ws = ['key'];
+    else if (range === 'picked') {
+      const all = keys && keys.length ? keys : key ? [key] : [];
+      if (!board || !all.length) return null;
+      ws = all.map((k) => board + '/' + keyName(k));
+    } else if (range === 'class') { if (!board || !group) return null; ws = [board + '/*.' + group]; }
+    else if (range === 'board') { if (!board) return null; ws = [board + '/*']; }
+    else ws = ['key.' + range];
+    return ws.map((w) => (scene ? '@' + scene + ' ' : '') + w + (state ? ':' + state : '') + (part ? ' ' + part : '')).join(', ');
   }
 
   root.YoumoForm = {

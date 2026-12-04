@@ -299,7 +299,7 @@ async function main() {
       Blob.prototype.arrayBuffer = function () { window.__readMost = Math.max(window.__readMost, this.size); return r.call(this); };
       const inp = document.getElementById('layout-input');
       inp.click = function () { const dt = new DataTransfer(); dt.items.add(new File([new Uint8Array((64 << 20) + 1)], 'video.mp4')); this.files = dt.files; this.onchange(); };
-      const s = document.getElementById('env-board'); s.value = '@open'; s.dispatchEvent(new Event('change', { bubbles: true }));
+      document.querySelector('#boards [data-board="@open"]').click();
     })()`);
     let bigLayout = '';
     for (let i = 0; i < 100 && !(bigLayout = await js(`document.getElementById('toast').textContent`)); i++) await wait(100);
@@ -311,11 +311,11 @@ async function main() {
       for (const id of ['env-bar', 'env-show', 'env-sheet']) { const s = document.getElementById(id); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); }
       const inp = document.getElementById('layout-input');
       inp.click = function () { const dt = new DataTransfer(); dt.items.add(new File([${JSON.stringify(k17)}], 'k17.layout')); this.files = dt.files; this.onchange(); };
-      const s = document.getElementById('env-board'); s.value = '@open'; s.dispatchEvent(new Event('change', { bubbles: true }));
+      document.querySelector('#boards [data-board="@open"]').click();
     })()`);
     await wait(1000);
-    const board = await js(`[document.getElementById('env-board').value, document.getElementById('env-board').selectedOptions[0].textContent]`);
-    check(board[0] === '@own' && /^17 键（k17\.layout）$/.test(board[1]), '环境 › 键盘 › 打开 .layout: 17 键 drawn: ' + board);
+    const board = await js(`(() => { const c = document.querySelector('#boards [aria-checked=true]'); return [c.dataset.board, c.textContent]; })()`);
+    check(board[0] === '@own' && /^17 键（k17\.layout）$/.test(board[1]), '键盘 › 打开 .layout: 17 键 drawn: ' + board);
     await js(`(() => {
       const c = document.getElementById('preview'); const r = c.getBoundingClientRect();
       const at = { clientX: r.left + r.width * 0.7, clientY: r.top + r.height * 0.375, bubbles: true, pointerId: 1 };
@@ -334,15 +334,33 @@ async function main() {
     const keysTab = await js(`[document.querySelector('#tab-keys .selector code') ? document.querySelector('#tab-keys .selector code').textContent : '', document.querySelectorAll('#tab-keys table.sources tr').length]`);
     check(String(keysTab[0]).includes('k17/hjk'), '按键: the key picked named by the layout\'s id: ' + keysTab);
     check(keysTab[1] > 0, '按键: the sources of hjk on it: ' + keysTab);
+    // a Shift-click adds a key, 加选 on a tap drops one again: the range one selector each
+    const tapAt = (x, y, shiftKey = false) => js(`(() => {
+      const c = document.getElementById('preview'); const r = c.getBoundingClientRect();
+      const at = { clientX: r.left + r.width * ${x}, clientY: r.top + r.height * ${y}, bubbles: true, pointerId: 1, shiftKey: ${shiftKey} };
+      c.dispatchEvent(new PointerEvent('pointerdown', at)); c.dispatchEvent(new PointerEvent('pointerup', at));
+    })()`);
+    await tapAt(0.3, 0.375, true);
+    await wait(500);
+    const two = await js(`[document.getElementById('picked').textContent, document.querySelector('#tab-keys .selector code').textContent, [...document.querySelectorAll('#tab-keys select')].find((s) => [...s.options].some((o) => o.value === 'picked')).selectedOptions[0].textContent]`);
+    check(/2 个）$/.test(two[0]) && /^k17\/hjk, k17\/\S+$/.test(two[1]) && /^选中的 2 个键/.test(two[2]), 'Shift-click: two keys picked, a selector each: ' + JSON.stringify(two));
+    await js(`document.getElementById('add-pick').click()`);
+    await tapAt(0.3, 0.375);
+    await wait(500);
+    const back = await js(`[document.getElementById('picked').textContent, document.querySelector('#tab-keys .selector code').textContent, document.getElementById('add-pick').getAttribute('aria-pressed')]`);
+    check(back[0] === '选中的键：hjk（17 键）' && back[1] === 'k17/hjk' && back[2] === 'true', '加选: a tap on a picked key drops it: ' + JSON.stringify(back));
+    await js(`document.getElementById('add-pick').click()`);
+    const chips = await js(`[...document.querySelectorAll('#boards button')].map((b) => b.textContent).join(' ')`);
+    check(/注音 /.test(chips) && /乱序17/.test(chips), 'the keyboards over the preview, 注音 and 乱序17 among them: ' + chips);
     // the number board in a phone's field: the phone pad, as the app shows it there, not the full one by default
     const setEnv = (id, v) => js(`(() => { const s = document.getElementById('${id}'); s.value = '${v}'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-    await setEnv('env-board', 'number');
+    await js(`document.querySelector('#boards [data-board="number"]').click()`);
     await setEnv('env-field', 'phone');
     await wait(500);
     const padSaid = await js(`document.getElementById('problems').textContent`);
     check(!/pad/.test(padSaid), '数字键盘 in a phone field: its pad given: ' + padSaid);
     await setEnv('env-field', 'text');
-    await js(`(() => { const s = document.getElementById('env-board'); s.value = 'qwerty'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await js(`document.querySelector('#boards [data-board="qwerty"]').click()`);
     await wait(500);
     await js(`(() => { window.__saved = 0; const u = URL.createObjectURL; URL.createObjectURL = (b) => { window.__saved++; return u(b); }; })()`);
     const edit = (f) => js(`(() => { const s = document.getElementById('source'); s.value = (${f})(s.value); s.dispatchEvent(new Event('input')); })()`);
@@ -503,7 +521,7 @@ async function main() {
       check(await offered(`document.getElementById('restore-panel').open`), board + ': the draft offered on the next visit');
       await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
       await wait(1500);
-      const got = await js(`[window.__asked || '', ...['env-board', 'env-form-kind', 'env-sheet', 'env-bar'].map((id) => document.getElementById(id).value)]`);
+      const got = await js(`[window.__asked || '', document.querySelector('#boards [aria-checked=true]').dataset.board, ...['env-form-kind', 'env-sheet', 'env-bar'].map((id) => document.getElementById(id).value)]`);
       check(got[0] === '' && got[1] === 'qwerty' && got[2] === 'split' && got[3] === 'voice' && got[4] === 'typing',
         board + ': the draft restored, 26 键 drawn, the rest of its environment kept: ' + JSON.stringify(got));
       const blank = await js(`(() => { const c = document.getElementById('preview'); const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; return c.width === 0 || c.toDataURL() === e.toDataURL(); })()`);
