@@ -163,3 +163,9 @@
 - **操作**：在「普通文本」框打 me@qq.com（同 EN-32），按空格，打 hi，按 **.**。
 - **预期**：框里是「me@qq.com hi. 」：空格之后是新的一串，不再算地址，句号后面照常自动加空格。
 - **JVM**：`EnglishAddressTest.theAddressEndsAtASpaceAnAtDeletedOrTheCursorMoved`（空格、删掉 `@`、光标移走、紧接着打的汉字都结束地址）；设备上照跑。
+
+### EN-36 [P1] 搜索框、带下拉补全的框里照常提示和改正
+- **前提**：B0-英文。
+- **操作**：打开输入测试台的「搜索框和自动补全」页（`search`，见 TESTBED.md），依次在「自动补全框」（AutoCompleteTextView）、「系统搜索框」（SearchView）、「appcompat 搜索框的写法」（和 appcompat SearchView 一样的 inputType）里点 t e h，看候选栏，点空格。
+- **预期**：三个框里候选栏都有「the」，空格后框里是「the 」（和普通输入框一样改正，不是「teh 」）。只有应用要求不提示的框（EN-14）不提示。
+- **JVM**：`CapabilityFlagsTest.aSearchOrCompletingFieldSuggestsOnlyAFieldAskingNoneAloneDoesNot`（`0x30001`、`0x90001` 不算不要提示，单词提示按钮照常出现；只有 NO_SUGGESTIONS 的照旧）+ `CapabilityFlagsWidgetsTest.completingAndSearchWidgetsAreOrdinaryFields`（四种控件实际给的 inputType）+ `NineKeysTapUatTest.aSearchOrCompletingFieldSpellsEnglishWords`（九键英文照常预测，不连按）；改正本身同 EN-02；设备上照跑（真控件、真引擎）。

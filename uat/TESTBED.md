@@ -158,6 +158,16 @@ Activity，再自动回来」（另一个 Activity 停 2 秒自己 finish）。
 | `login_user` | 用户名框，`autofillHints=username`：密码管理器（模拟器上用 autofill-dummy）在这里给出账号建议 |
 | `login_password` | 密码框（textPassword），`autofillHints=password` |
 
+### `search` 搜索框和自动补全：控件自己定的输入类型
+
+| id | 测什么 |
+|---|---|
+| `autocomplete` | AutoCompleteTextView（下拉补全 the、then、hello 等，打两个字母出）：控件自己加 AUTO_COMPLETE，inputType `0x30001` |
+| `search_framework` | 系统的 SearchView（`android.widget`）里的输入框（id 换成了这个）：控件定死 AUTO_COMPLETE + NO_SUGGESTIONS，`0x90001` |
+| `search_appcompat` | appcompat SearchView 的写法（`abc_search_view.xml` 的 `text\|textAutoComplete\|textNoSuggestions`、actionSearch）放在普通框上：测试台不带库 |
+
+前两个不是 `TbEdit`：状态读取里有 `text`、选区、composing、`focused`、`inputType`，`batch` 总是 0、没有 `connections`；事件记录只记文本变化。
+
 ### `VideoActivity` 横屏全屏视频和底部弹幕框（另一个 Activity，不在页面列表里）
 
 Android 11（API 30）起才有（藏系统栏、读 IME 高度用的 API；Android 10 上框不跟着键盘动）。像 B 站横屏全屏看视频发弹幕：固定横屏，状态栏和导航条藏起来，画进挖孔区；底部一条弹幕框 `video_input`

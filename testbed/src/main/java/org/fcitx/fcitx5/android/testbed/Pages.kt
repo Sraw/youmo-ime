@@ -27,6 +27,8 @@ import android.view.inputmethod.InputMethodManager
 import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
 import android.webkit.WebView
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -109,6 +111,7 @@ object Pages {
         Page("form", "表单：跨框保持数字键盘") { form() },
         Page("chat", "聊天：贴着键盘的输入框和「发送」") { chat() },
         Page("login", "登录：标了自动填充提示的用户名和密码") { login() },
+        Page("search", "搜索框和自动补全：控件自己定的输入类型") { search() },
     )
 
     private fun PageBuilder.types() {
@@ -180,6 +183,37 @@ object Pages {
         field("login_password", "密码（autofillHints=password）", TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD) {
             setAutofillHints(View.AUTOFILL_HINT_PASSWORD)
         }
+    }
+
+    // the widgets force their inputType: AutoCompleteTextView adds AUTO_COMPLETE, SearchView AUTO_COMPLETE + NO_SUGGESTIONS
+    private fun PageBuilder.search() {
+        val words = listOf("the", "then", "there", "hello", "help", "search", "seattle")
+        label("AutoCompleteTextView（下拉补全，打两个字母出）")
+        val auto = AutoCompleteTextView(activity).apply {
+            setAdapter(ArrayAdapter(activity, android.R.layout.simple_dropdown_item_1line, words))
+            threshold = 2
+        }
+        watch("autocomplete", "自动补全框（AutoCompleteTextView）", auto, auto)
+        label("系统的 SearchView（android.widget）")
+        val framework = android.widget.SearchView(activity).apply { setIconifiedByDefault(false) }
+        @SuppressLint("DiscouragedApi")
+        val inner = activity.resources.getIdentifier("search_src_text", "id", "android")
+        watch("search_framework", "系统搜索框（SearchView）", framework, framework.findViewById(inner))
+        // the testbed has no libraries: appcompat's abc_search_view.xml written out on a plain field
+        label("appcompat 的 SearchView 的写法（text|textAutoComplete|textNoSuggestions，actionSearch）")
+        field(
+            "search_appcompat", "appcompat 搜索框的写法",
+            TEXT or InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, EditorInfo.IME_ACTION_SEARCH,
+        )
+    }
+
+    /** [field], the text field inside [shown] (itself or a SearchView's), gets the id [name] for uat.py and is in the state */
+    private fun PageBuilder.watch(name: String, desc: String, shown: View, field: TextView) {
+        field.id = idOf(name)
+        field.hint = desc
+        field.contentDescription = "$name：$desc"
+        TbWatched(name, field, log)
+        add(shown)
     }
 
     private const val MAX_LENGTH = 10
