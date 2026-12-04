@@ -22,6 +22,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.daemon.HostDaemon
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
@@ -87,6 +88,10 @@ object PackStore {
     fun ready(kind: PackKind) = status(kind) is PackStatus.Ready
 
     fun dir(kind: PackKind): File? = shelf.dir(kind)
+
+    /** Whether the text pack has 五笔 98's tables (v2 on): by its file list, not its version. */
+    fun hasWubi98(): Boolean =
+        (status(PackKind.TEXT) as? PackStatus.Ready)?.manifest?.files?.let { files -> InputMethodCatalog.hasWubi98(files.map { it.path }) } == true
 
     fun warmUp() {
         mutableState.value

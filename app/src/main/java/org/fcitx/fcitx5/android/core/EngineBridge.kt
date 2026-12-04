@@ -83,6 +83,10 @@ class EngineBridge {
         return true
     }
 
+    /** Whether the text pack has 98's tables; a test's says. */
+    @VisibleForTesting
+    internal var hasWubi98: () -> Boolean = PackStore::hasWubi98
+
     /** A test's may throw. */
     @VisibleForTesting
     internal var makeOnKeys: (String) -> Unit = { engines.make(it) }
@@ -454,7 +458,8 @@ class EngineBridge {
      * while others are typed on ([turnAt] waiting): their remade session would drop what was typed. On the fcitx thread too.
      */
     fun configure(settings: EngineSettings) {
-        engines.settings = settings.copy(nineKeys = nineKeys(), ownKeys = inUseOf ?: EngineState.ownKeys)
+        // 98 chosen with a text pack without its tables (restored from another phone): 五笔 types 86's
+        engines.settings = settings.copy(nineKeys = nineKeys(), ownKeys = inUseOf ?: EngineState.ownKeys, wubi98 = settings.wubi98 && hasWubi98())
         EngineState.shuangpinScheme = engines.settings.scheme
         EngineState.englishSuggestsState.value = engines.settings.englishSuggest
         EngineState.candidateReadingState.value = engines.settings.candidateReading
