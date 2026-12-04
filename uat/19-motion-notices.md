@@ -147,8 +147,8 @@
 ### MN-34 [P1] 站在键盘上面的宠物：只挡画出来的地方
 - **前提**：B0-设置，导入 `uat-pet-above.theme`（`<pet place="above">`，`scripts/19-motion-notices.py` 现做，不在 fixtures 里）并选用，在「普通文本」框。
 - **操作**：看键盘上沿右头；点宠物旁边、它上面的 App 空白处。
-- **预期**：宠物的脚踩在键盘上沿、右边和按键对齐，身子在 App 上；App 的排版还是到键盘上沿为止；宠物透明的地方、旁边点的都是 App（输入框不失焦、键盘不收）。
-- **JVM**：`PetAboveUatTest.itStandsOnTheKeyboardsTopEdgeTakingOnlyItsDrawnPixels`（帧图只画下半截：下半截在可触摸区里，上半截、旁边不在；`contentTopInsets` 是键盘上沿）；设备上冒烟（键盘上沿右头是 idle 的颜色）。
+- **预期**：宠物的脚踩在键盘上沿（脚下和键盘之间没有空隙，帧按整数倍放大比框小时也一样）、右边和按键对齐，身子在 App 上；App 的排版还是到键盘上沿为止；宠物透明的地方、旁边点的都是 App（输入框不失焦、键盘不收）。
+- **JVM**：`PetAboveUatTest.itStandsOnTheKeyboardsTopEdgeTakingOnlyItsDrawnPixels`（帧图只画下半截：下半截在可触摸区里，上半截、旁边不在；`contentTopInsets` 是键盘上沿）、`PetViewTest.standingAboveItsLowestDrawnRowIsTheBoxBottom`、`aFrameNotSquareStandsOnTheBoxBottomToo`、`theCellsItTakesFollowItsFeet`（画出来的最下一行就是框底，点宠物的格子跟着）；设备上冒烟（键盘上沿右头是 idle 的颜色）。
 
 ### MN-35 [P1] 点宠物做 App 设置里定的事，刚按过键时不算
 - **前提**：同 MN-34；**按键 → 按键字符和快捷键 → 宠物** 里 **轻点** 设成「全选」。

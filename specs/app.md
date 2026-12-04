@@ -219,7 +219,9 @@ the cursor fade, the screen reader's node); `PetPlacer` places it and `PetTouch`
 itself (between the keys and the code strip), placed in the same pre-draw pass as the strip (`codeStripPlacer`:
 `abovePet?.placeAbove` before `placeCodeStrip`, redone only when what it reads changed) by ime-core's `PetPlacement`: the
 theme's end and offsets or the user's dragged spot (`PetSpotStore`, in `AppPrefs.internal.petSpots`, one per
-portrait/landscape × docked/floating). Sunk into the bar, only at an end, it stands just inside the end slot's button
+portrait/landscape × docked/floating). Its frames stand on its box's bottom (`PetFrames.fit(stands)`, the drawing and the
+hit cells alike), so the feet are on the keyboard's top edge whatever whole-number scale leaves over; elsewhere a pet's frames
+are at its box's middle. Sunk into the bar, only at an end, it stands just inside the end slot's button
 (`PetPlacement.Dock`, the slot `KawaiiBarComponent.endSlotPx`), wherever its offset or drop put it: ⌄ and the menu key never
 move, the words end before it (`CandidateUi.petRoom`, a spacer before ⌄) and the idle middle gives it whole slots
 (`IdleUi.petRoom`, `ToolbarConfig.Layout.slots(reserved)`). Where the room above is short of `ROOM_TIMES` × its height it is

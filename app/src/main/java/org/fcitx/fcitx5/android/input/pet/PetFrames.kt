@@ -44,7 +44,7 @@ class PetFrames private constructor(
 
     private fun mark(sheet: Sheet, boxPx: Int, cell: Int, n: Int, drawn: BooleanArray) {
         val dst = Rect()
-        fit(sheet, boxPx, dst)
+        fit(sheet, boxPx, dst, stands(pet))
         val sx = dst.width().toFloat() / sheet.frameWidth
         val sy = dst.height().toFloat() / sheet.frameHeight
         val columns = Array(sheet.frameWidth) { cellsOf(dst.left, it, sx, cell, n) }
@@ -89,17 +89,22 @@ class PetFrames private constructor(
 
         /**
          * Where [sheet]'s frame is drawn in a box of [boxPx], into [out]: its own shape, as large as the box allows, at its
-         * middle; twice or more a whole number of times, so pixel art stays sharp. True where it is to be smoothed.
+         * middle, or on its bottom where it [stands] on the keyboard's top edge; twice or more a whole number of times, so
+         * pixel art stays sharp. True where it is to be smoothed.
          */
-        fun fit(sheet: Sheet, boxPx: Int, out: Rect): Boolean {
+        fun fit(sheet: Sheet, boxPx: Int, out: Rect, stands: Boolean = false): Boolean {
             val fit = boxPx.toFloat() / maxOf(sheet.frameWidth, sheet.frameHeight)
             val scale = if (fit >= 2f) floor(fit) else fit
             val w = (sheet.frameWidth * scale).toInt()
             val h = (sheet.frameHeight * scale).toInt()
             val c = boxPx / 2
-            out.set(c - w / 2, c - h / 2, c - w / 2 + w, c - h / 2 + h)
+            val top = if (stands) boxPx - h else c - h / 2
+            out.set(c - w / 2, top, c - w / 2 + w, top + h)
             return fit < 2f
         }
+
+        /** Whether [pet]'s frames stand on its box's bottom: its feet on the keyboard's top edge. */
+        fun stands(pet: Pet): Boolean = pet.place == Pet.Place.ABOVE
 
         // the most a phone short of memory loses first, idle never
         private val DROPPED = listOf(
