@@ -20,6 +20,10 @@ enum class ToolbarButton(val key: String) {
     Hide("hide"),
 
     TradSimp("trad_simp"),
+
+    /** 全角 and 中英文标点: the engine's toggles, where its status area has them as 简繁. */
+    FullWidth("full_width"),
+    Punctuation("punctuation"),
     Floating("floating"),
 
     /** Not where the keyboard floats; split, it goes one-handed over the split. */
@@ -83,6 +87,8 @@ data class ToolbarConfig(val items: List<Item>) {
         /** Not a password field nor English (HandwritingMode.offered); else greyed in its place. */
         val handwriting: Boolean = true,
         val wordHint: Boolean = false,
+        val fullWidth: Boolean = false,
+        val punctuation: Boolean = false,
     ) {
         fun offers(button: ToolbarButton) = when (button) {
             ToolbarButton.Voice -> voice
@@ -91,6 +97,8 @@ data class ToolbarConfig(val items: List<Item>) {
             ToolbarButton.OneHanded -> oneHanded
             ToolbarButton.Keyboard -> keyboards
             ToolbarButton.WordHint -> wordHint
+            ToolbarButton.FullWidth -> fullWidth
+            ToolbarButton.Punctuation -> punctuation
             else -> true
         }
     }
@@ -153,7 +161,7 @@ data class ToolbarConfig(val items: List<Item>) {
             listOf(ToolbarButton.Undo, ToolbarButton.Redo, ToolbarButton.CursorMove, ToolbarButton.Clipboard)
                 .map { Item.Button(it, true) } +
                 listOf(
-                    ToolbarButton.QuickPhrase, ToolbarButton.TradSimp, ToolbarButton.Floating, ToolbarButton.OneHanded, ToolbarButton.Habits,
+                    ToolbarButton.QuickPhrase, ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.Floating, ToolbarButton.OneHanded, ToolbarButton.Habits,
                     ToolbarButton.ClearRecent, ToolbarButton.Theme, ToolbarButton.InputMethodSettings, ToolbarButton.Keyboard, ToolbarButton.WordHint,
                 ).map { Item.Button(it, false) } +
                 Item.Divider +

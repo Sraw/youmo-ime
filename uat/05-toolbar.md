@@ -234,6 +234,12 @@
 - **预期**：贴着工具栏那一窄条按下去划，键盘不动（贴着工具栏这一窄条不从这里开始拖，两头的按钮照常：在两头按钮的下沿点，放回底部、调大小照样管用）；点一下键盘不动；拖动时挪一丁点（系统的防抖距离以内）键盘不动，再拖出去键盘跟着手指走（按下的地方一直在手指底下），往左、往上都拖得动。拖动条在下面时整条照旧都能拖。
 - **JVM**：`FloatingHandleTest.onlyADragPastTheSlopMovesItAndOnTopTheBarsEdgeIsLeftAlone`（点一下、防抖距离以内不拖；过了以后从按下处跟着走；在上面时贴工具栏的一窄条按下不拖，两头按钮的下沿照样放回底部、调大小，其余照拖，横着也拖；在下面时下沿照拖；停靠在上面时贴工具栏的一窄条按住不放出键盘，拖动条其余地方照常）；设备上不跑。
 
+### TB-92 [P1] 工具栏放上全角、中英文标点，图跟着开关变
+- **前提**：B0；**设置 → 按键 → 工具栏按钮** 里有 **全角**、**中英文标点** 两行、默认不勾；勾上两个。
+- **操作**：在「普通文本」框用拼音展开工具栏（截图）；点 **全角**（半角时的那个图），打 1 2 3；点 **中英文标点**，打 `,`；再打开 **⋯** 面板看全角、中文标点两格（截图）；切到英文再展开工具栏。
+- **预期**：拼音里两个按钮在展开的工具栏里，半角时是半角的图、读屏念「半角」，中文标点时是中文标点的图、念「中文标点」；点了全角后按钮换成全角的图、亮起、念「全角」，打出全角的１２３；点了中英文标点后换成英文标点的图、念「英文标点」，打出的是半角逗号 `,`。⋯ 面板里两格和栏上的按钮一样的图、一样的状态，面板里不多出两格。英文里没有这两个按钮（英文没有这两个开关），栏上别的按钮照常。
+- **JVM**：`ToolbarSituationsUatTest.fullWidthAndPunctuationOnTheBarFollowTheEngine`（没有开关时不在栏上；读法、亮不亮、点了发引擎的开关、开关变了按钮跟着变）、`ToolbarConfigTest.fullWidthAndPunctuationComeUntickedAndShowWhereTheEngineHasThem`（新装和升级的都不勾、在分隔线上面；只在有开关时显示）、`BarIconsTest.aButtonsStatesAreTheEnginesIconsOfThem`（栏上和面板里同一张图）；设备上手工跑（还没写成脚本）。
+
 ### TB-37 [P2] 悬浮键盘开着时，外观设置里的预览字母照常大小
 - **前提**：B0-设置，按 TB-22 开着悬浮键盘。
 - **操作**：打开 **设置 → 外观**，看页顶的键盘预览（截图）；关掉悬浮键盘，再看一次（截图）。
@@ -264,7 +270,7 @@
 - **前提**：B0，按 TB-42 在工具栏按钮里勾上 **不用我的输入习惯**、**单手模式**、**简繁切换**。
 - **操作**：在拼音下展开工具栏，点 **简体**（简繁）、**单手模式**、**不用我的输入习惯**（截图）；再把 **主题**、**输入法设置**、**清掉最近**、**悬浮键盘**、**键盘** 放上来各点一下（**键盘** 在拼音下点，再换到五笔看）；悬浮时把十来个按钮都放到右边。
 - **预期**：简繁只在输入法有简繁切换时出现，点了和 ⋯ 里点一样切到繁体；单手模式打开；输入习惯关掉（按钮亮起，和面板里一样）。悬浮时没有单手模式按钮（分体时有）。主题、输入法设置打开对应设置页，清掉最近弹出时间段，悬浮键盘切成悬浮且按钮亮起。**键盘** 弹出和 ⋯ → 键盘 一样的列表（拼音的四种键盘，用着的打勾），选一个就换；五笔没有键盘可选，按钮不出现。没改过工具栏按钮的、0.5 以前存的工具栏，**键盘** 在工具栏这一半、不勾。右边的按钮一个不少，太多时一起变窄，不盖住菜单键，… 照样在。
-- **JVM**：`ToolbarUatTest.thePanelsTogglesOnTheBar`（简繁出现条件和动作、亮起；单手、输入习惯的开关、亮起、读屏名）、`thePanelsOthersOnTheBar`、`floatingTheBarFitsAndHasNoOneHanded`、`KeyboardPickerUatTest.theKeyboardButtonOnTheBarIsThePanelsPicker`（工具栏上的键盘按钮弹出同一个选择器，选了就换；五笔下没有这个按钮）；旧配置不勾见 `ToolbarConfigTest`；设备上不跑。
+- **JVM**：`ToolbarSituationsUatTest.thePanelsTogglesOnTheBar`（简繁出现条件和动作、亮起；单手、输入习惯的开关、亮起、读屏名）、`ToolbarUatTest.thePanelsOthersOnTheBar`、`ToolbarUatTest.floatingTheBarFitsAndHasNoOneHanded`、`KeyboardPickerUatTest.theKeyboardButtonOnTheBarIsThePanelsPicker`（工具栏上的键盘按钮弹出同一个选择器，选了就换；五笔下没有这个按钮）；旧配置不勾见 `ToolbarConfigTest`；设备上不跑。
 
 ### TB-44 [P1] 剪贴板条目切词，点一块选中，上屏只上这一块
 - **前提**：B0，在「长文本」里复制「发到 li@x.com 看看」。

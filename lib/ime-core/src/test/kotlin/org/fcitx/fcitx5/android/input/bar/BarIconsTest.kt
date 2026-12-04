@@ -39,6 +39,10 @@ class BarIconsTest {
     fun aButtonsStatesAreTheEnginesIconsOfThem() {
         assertEquals(BarIcons.engine("fcitx-chttrans-active"), BarIcons.of(ToolbarButton.TradSimp, true))
         assertEquals(BarIcons.engine("fcitx-chttrans-inactive"), BarIcons.of(ToolbarButton.TradSimp, false))
+        assertEquals(BarIcons.engine("fcitx-fullwidth-active"), BarIcons.of(ToolbarButton.FullWidth, true))
+        assertEquals(BarIcons.engine("fcitx-fullwidth-inactive"), BarIcons.of(ToolbarButton.FullWidth, false))
+        assertEquals(BarIcons.engine("fcitx-punc-active"), BarIcons.of(ToolbarButton.Punctuation, true))
+        assertEquals(BarIcons.engine("fcitx-punc-inactive"), BarIcons.of(ToolbarButton.Punctuation, false))
         assertEquals(BarIcons.of(ToolbarButton.Undo), BarIcons.of(ToolbarButton.Undo, true))
     }
 

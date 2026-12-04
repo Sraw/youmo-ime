@@ -12,6 +12,17 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
     companion object {
         fun of(button: ToolbarButton) = ToolbarButtonLooks(BarIcons.of(button), label(button))
 
+        /** Read in a state: the state's name for the engine's toggles (as their cells in ⋯'s panel), else its label. */
+        @StringRes
+        fun said(button: ToolbarButton, on: Boolean): Int = when (button) {
+            ToolbarButton.TradSimp -> if (on) R.string.status_traditional else R.string.status_simplified
+            ToolbarButton.FullWidth -> if (on) R.string.status_full_width else R.string.status_half_width
+            ToolbarButton.Punctuation -> if (on) R.string.status_punctuation_chinese else R.string.status_punctuation_english
+            ToolbarButton.WordHint -> if (on) R.string.word_hint_on else R.string.word_hint_off
+            else -> label(button)
+        }
+
+        @Suppress("CyclomaticComplexMethod")
         private fun label(button: ToolbarButton) = when (button) {
             ToolbarButton.Undo -> R.string.undo
             ToolbarButton.Redo -> R.string.redo
@@ -22,6 +33,8 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
             ToolbarButton.Voice -> R.string.voice_input
             ToolbarButton.Hide -> R.string.hide_keyboard
             ToolbarButton.TradSimp -> R.string.toolbar_trad_simp
+            ToolbarButton.FullWidth -> R.string.status_full_width
+            ToolbarButton.Punctuation -> R.string.toolbar_punctuation
             ToolbarButton.Floating -> R.string.floating_keyboard
             ToolbarButton.OneHanded -> R.string.one_handed
             ToolbarButton.Habits -> R.string.learning_habits_off

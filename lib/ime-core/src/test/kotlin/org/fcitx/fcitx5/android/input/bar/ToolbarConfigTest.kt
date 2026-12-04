@@ -166,6 +166,23 @@ class ToolbarConfigTest {
         assertEquals(Layout(listOf(Undo, More), listOf(Hide)), config.layout(everything.copy(keyboards = false)))
     }
 
+    // 全角 and 中英文标点: unticked in the default and in a bar arranged before; shown where the engine has the toggle
+    @Test
+    @Uat("TB-92")
+    fun fullWidthAndPunctuationComeUntickedAndShowWhereTheEngineHasThem() {
+        val two = listOf(ToolbarButton.FullWidth, ToolbarButton.Punctuation)
+        for (c in listOf(ToolbarConfig.DEFAULT, ToolbarConfig.parse("undo,|,emoji,voice,hide"))) {
+            val items = c.items.filterIsInstance<Item.Button>().filter { it.button in two }
+            assertEquals(two.map { Item.Button(it, false) }, items)
+            assertTrue(c.items.indexOf(items.last()) < c.items.indexOf(Item.Divider))
+        }
+        val ticked = ToolbarConfig.parse("full_width,punctuation,undo,|,hide")
+        assertEquals(listOf(Undo, More), ticked.layout(everything).toolbar)
+        assertEquals(listOf(ToolbarButton.FullWidth, ToolbarButton.Punctuation, Undo, More), ticked.layout(everything.copy(fullWidth = true, punctuation = true)).toolbar)
+        assertEquals(listOf(ToolbarButton.Punctuation, Undo, More), ticked.layout(everything.copy(punctuation = true)).toolbar)
+        assertEquals("full_width,punctuation", listOf(ToolbarButton.FullWidth, ToolbarButton.Punctuation).joinToString(",") { it.key })
+    }
+
     @Test
     fun quickInputIsNotOnTheBarTillTickedNeverArrangedNorArranged() {
         // on neither build's bar by default, a bar never arranged nor one arranged before 0.5.1

@@ -395,6 +395,7 @@
     <string name="toolbar_divider">以下一直显示在栏的右边</string>
     <string name="toolbar_reset">恢复默认</string>
     <string name="toolbar_trad_simp">简繁切换</string>
+    <string name="toolbar_punctuation">中英文标点</string>
     <string name="toolbar_word_hint_summary">英文：切换单词提示和逐个字母上屏</string>
     <string name="word_hint_on">单词提示：开</string>
     <string name="word_hint_off">单词提示：关</string>
