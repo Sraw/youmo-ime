@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The C++ unit tests of the runtime's own logic (loop cut, UTF-8, token caps and the context's budget, draft
-# verification against a fake model, the weights read on several threads), on this machine, no model needed:
+# verification against a fake model, a tick's and a block's tokens around the call against a fake vocabulary, the weights
+# read on several threads), on this machine, no model needed:
 # googletest 1.13.0 and llama.cpp's headers (the archive the build pins), SHA-256 checked, compiled with the host's
 # g++; then no-sve.cmake against its fixtures with the host's cmake (CMAKE=<path>, else PATH's, else the Android
 # SDK's). Usage: lib/funasr/host-test.sh
@@ -38,7 +39,7 @@ fetch https://github.com/ggml-org/llama.cpp/archive/8086439a4cea94c71a5dfb8fe4ad
   1984103666eb25bd45110a40cba22b9d4286116f26e51bbc76f6f41dc86bc7b5 $llama $llama/include $llama/ggml/include
 
 g++ -std=c++17 -O1 -I "$src" -I $llama/include -I $llama/ggml/include -I $gtest/googletest/include \
-  "$src/fa-test.cpp" "$src/fa-loop.cpp" "$src/fa-text.cpp" "$src/fa-draft.cpp" "$src/fa-load.cpp" \
+  "$src/fa-test.cpp" "$src/fa-loop.cpp" "$src/fa-text.cpp" "$src/fa-draft.cpp" "$src/fa-load.cpp" "$src/fa-part.cpp" \
   libgtest.a -lpthread -o fa-test
 ./fa-test
 

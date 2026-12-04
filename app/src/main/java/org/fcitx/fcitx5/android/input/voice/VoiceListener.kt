@@ -503,10 +503,10 @@ class VoiceListener(
      */
     private fun talkLine(models: VoiceEngine.Models, end: String, typed: Boolean): String {
         val engine = when (models) {
-            is VoiceEngine.Models.Xasr -> "base kept=$segmentsKept dropped=$segmentsDropped"
+            is VoiceEngine.Models.Xasr -> VoiceTalkLine.base(segmentsKept, segmentsDropped)
             is VoiceEngine.Models.Fun -> FunListening.line(funListening, talkOdds?.speech ?: -1)
         }
-        return "voice talk: end=$end engine=$engine $captureLine ${quiet.summary()} typed=${if (typed) 1 else 0}"
+        return VoiceTalkLine.of(end, engine, captureLine, quiet.summary(), typed)
     }
 
     private fun logTiming(models: VoiceEngine.Models, recognized: Recognized, polishedAt: Long) {
@@ -614,10 +614,7 @@ class VoiceListener(
             vadMostNs = maxOf(vadMostNs, ns)
         }
 
-        fun line() = String.format(
-            Locale.ROOT, "envPeak=%s peakGainDb=%.1f vadWindows=%d",
-            gain.envPeak?.let { String.format(Locale.ROOT, "%.1f", it) }, 20 * log10(gain.peakGain), vadWindows,
-        )
+        fun line() = VoiceTalkLine.capture(gain.envPeak, 20 * log10(gain.peakGain), vadWindows)
 
         // Locale.ROOT: uat/scripts/12-voice.py parses it, a decimal comma would not
         fun log() = Timber.d(
