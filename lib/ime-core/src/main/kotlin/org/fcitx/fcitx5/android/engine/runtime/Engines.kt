@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN_KEYS_OWN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.STROKE
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN_NINE
@@ -182,6 +183,7 @@ class Engines(
         putAddresses = putAddresses,
         unkept = unkept,
         openAppend = openAppend,
+        tableOf = { settings.tableOf(it) },
     )
 
     private val words: LexiconFacade = LexiconFacade(lexicon, english, assets, tables, learner) { settings }
@@ -624,22 +626,26 @@ class Engines(
      */
     fun tableKeys(im: String): Set<Char> {
         hostThread.check()
-        val options = TABLES[im]?.options ?: return emptySet()
+        if (im !in TABLES) return emptySet()
+        val table = settings.tableOf(im)
+        val options = InputMethodCatalog.tableMethod(table)?.options ?: return emptySet()
         val session = sessions[im] ?: return emptySet()
         // made with its session: read already
-        val keys = tables.table(im).dictionary.keys + listOfNotNull(options.matchingKey, options.pinyinKey, SyllableGraph.SEPARATOR) + options.selectionKeys.asIterable()
+        val keys = tables.table(table).dictionary.keys + listOfNotNull(options.matchingKey, options.pinyinKey, SyllableGraph.SEPARATOR) + options.selectionKeys.asIterable()
         return keys.filterTo(HashSet()) { !it.isLetter() && session.reads(it) }
     }
 
     /** What table [im]'s keyboard shows ([TableKeyboard]); null for other input methods. Code keys only once its session is made, so an unreadable table is not read outside the host's latch. Cached while nothing changes: asked on every key. */
     fun tableKeyboard(im: String): TableKeyboard? {
         hostThread.check()
-        val method = TABLES[im] ?: return null
+        if (im !in TABLES) return null
+        val table = settings.tableOf(im)
+        val method = InputMethodCatalog.tableMethod(table) ?: return null
         val session = sessions[im]
-        val on = factory.lookUpMode(im).on
+        val on = factory.lookUpMode(table).on
         lastTableKeyboard?.takeIf { it.isFor(im, session, settings, on) }?.let { return it.keyboard }
         val options = tableOptions(method, settings)
-        val keys = if (session == null) emptySet() else (tables.table(im).dictionary.keys + listOfNotNull(options.matchingKey)).filterTo(HashSet()) { !it.isLetter() }
+        val keys = if (session == null) emptySet() else (tables.table(table).dictionary.keys + listOfNotNull(options.matchingKey)).filterTo(HashSet()) { !it.isLetter() }
         return TableKeyboard(im, keys, on && options.lookUpKey, options.keyLabels, options.roots, options.lookUpKey).also { lastTableKeyboard = LastTableKeyboard(im, session, settings, it) }
     }
 

@@ -67,6 +67,7 @@ class EngineOptions {
     private val candidateReading = Option(EngineSettings.CANDIDATE_READING, Names(ReadingStyle.entries.map { it.key }), ReadingStyle.OFF.key)
     private val strokeSingles = Option(EngineSettings.STROKE_SINGLES, Number(StrokeFilter.SINGLES_RANGE), StrokeFilter.SINGLES.toString())
     private val shuangpinKeysShown = Option(EngineSettings.SHUANGPIN_KEYS_SHOWN, Flag, FALSE)
+    private val wubiVersion = Option(EngineSettings.WUBI_VERSION, Names(listOf(EngineSettings.WUBI_86, EngineSettings.WUBI_98)), EngineSettings.WUBI_86)
     private val fuzzy = Group(
         EngineSettings.FUZZY,
         listOf(Option(EngineSettings.TYPOS, Flag, TRUE)) + FUZZY_KEYS.map { Option(it, Flag, FALSE) },
@@ -91,7 +92,7 @@ class EngineOptions {
     /** In order; the two `ExternalOption`s are never saved. */
     private val entries: List<Any> = listOf(
         shuangpin, pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, fuzzy, englishSuggest, candidateReading,
-        strokeSingles, shuangpinKeysShown,
+        strokeSingles, shuangpinKeysShown, wubiVersion,
     ) + tables.values
 
     private val values = HashMap<String, String>()
@@ -210,6 +211,7 @@ class EngineOptions {
             englishSuggest = suggestsEnglish,
             candidateReading = ReadingStyle.of(values.getValue(candidateReading.key)),
             strokeSingles = values.getValue(strokeSingles.key).toInt(),
+            wubi98 = values.getValue(wubiVersion.key) == EngineSettings.WUBI_98,
         )
     }
 
@@ -259,6 +261,8 @@ class EngineOptions {
         InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, candidateReading, strokeSingles, fuzzy)
         InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, modelLevel, shuangpinKeysShown, fuzzy)
         InputMethodCatalog.ENGLISH -> listOf(englishSuggest)
+        // one version for both: 五笔拼音 98 is 五笔 98's table with pinyin
+        InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, modelLevel, wubiVersion)
         in tables -> listOf(pageSize, prediction, spacePicks, emoji, modelLevel)
         else -> null
     }
