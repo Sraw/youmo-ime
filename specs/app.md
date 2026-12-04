@@ -545,7 +545,10 @@ The navigation bar under a docked keyboard is the theme's `navbar { color }` whe
 (T7a; `follow`, the default: the colour under the keys). The keyboard is always drawn behind the bar (the
 导航栏背景 setting went in 0.6.3, 063-slim RU1: as its 全部), a strip in the bar's room under the keys having it
 (`InputView.navbarStrip`), and `NavigationBarManager` makes the bar's buttons black or white, whichever stands out
-more on it (`SceneWindow.darkButtonsOn`; a mid grey's luminance is 0.22, yet black on it stands out more); floating,
+more on it (`SceneWindow.darkButtonsOn`; a mid grey's luminance is 0.22, yet black on it stands out more). Where the
+system paints the bar itself (ime-core `NavbarTint.systemPaints`: One UI 7, or the bar shown while the window has no
+room under it, as the window's insets say) the bar is given the theme's colour, else under a picture the
+picture's bottom row as the base shows it (`PictureHost.bottom`, read as it is placed), else the board's; floating,
 the bar is the system's over the app. The hardware keyboard's bar (its candidates alone) is the window's bar colour,
 the theme's whatever the floating setting says.
 

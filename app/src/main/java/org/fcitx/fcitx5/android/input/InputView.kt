@@ -400,7 +400,7 @@ class InputView(
         val look = ThemeManager.shownLook(theme)
         customBackground.background = ThemePictureDrawable.board(look)
         val pictureHost = look.picture?.let {
-            PictureHost(look, customBackground, KeyboardArea.landscape(context))
+            PictureHost(look, customBackground, KeyboardArea.landscape(context)) { post { service.navbarPicture(theme, it) } }
         }
         // decoded off the main thread, the still picture till then; stopped as the keyboard hides
         val animated = look.picture?.takeIf { look.base == BoardBase.Picture }

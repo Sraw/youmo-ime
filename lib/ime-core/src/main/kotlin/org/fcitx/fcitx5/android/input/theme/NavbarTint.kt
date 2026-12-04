@@ -1,0 +1,61 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input.theme
+
+/** The navigation bar under a docked keyboard where the system, not the keyboard, paints it. */
+object NavbarTint {
+
+    private const val VANILLA_ICE_CREAM = 35
+
+    /**
+     * Whether the system paints the bar under the keys itself, so it is given their colour. One UI 7 does without
+     * saying so; another system shows it by the bar being there while the keyboard's window has no room under it.
+     */
+    fun systemPaints(sdk: Int, oneUi: Boolean, barShown: Boolean, barRoomUnderKeys: Boolean): Boolean =
+        sdk >= VANILLA_ICE_CREAM && oneUi || barShown && !barRoomUnderKeys
+
+    /**
+     * The colour given: the theme's own `navbar` wins; under a picture the picture's bottom row as shown (till it is
+     * read, the theme's dark of it, [background]); else the keyboard's [board] colour.
+     */
+    fun color(themeNavbar: Int?, picture: Boolean, pictureBottom: Int?, background: Int, board: Int): Int =
+        themeNavbar ?: if (picture) pictureBottom ?: background else board
+
+    /** The picture's pixels on the board's bottom edge, laid as [PictureWindow.centerCrop]: its row and its columns. */
+    fun bottomRow(picWidth: Int, picHeight: Int, boardWidth: Int, boardHeight: Int): Row {
+        val p = PictureWindow.centerCrop(picWidth, picHeight, boardWidth.toFloat(), boardHeight.toFloat())
+        val from = (-p.dx / p.scale).toInt().coerceIn(0, picWidth - 1)
+        val to = ((boardWidth - p.dx) / p.scale).toInt().coerceIn(from + 1, picWidth)
+        val y = ((boardHeight - p.dy) / p.scale).toInt() - 1
+        return Row(y.coerceIn(0, picHeight - 1), from, to - from)
+    }
+
+    data class Row(val y: Int, val x: Int, val width: Int)
+
+    /** Their mean, each as much as it is opaque, darkened as the picture is to [brightness]%; opaque. Null: none seen. */
+    fun average(pixels: IntArray, brightness: Int): Int? {
+        var r = 0L
+        var g = 0L
+        var b = 0L
+        var a = 0L
+        for (c in pixels) {
+            val alpha = (c ushr ALPHA).toLong()
+            r += (c shr RED and BYTE) * alpha
+            g += (c shr GREEN and BYTE) * alpha
+            b += (c and BYTE) * alpha
+            a += alpha
+        }
+        if (a == 0L) return null
+        val keep = brightness.coerceIn(0, PERCENT)
+        fun mean(sum: Long) = (sum / a * keep / PERCENT).toInt()
+        return (BYTE shl ALPHA) or (mean(r) shl RED) or (mean(g) shl GREEN) or mean(b)
+    }
+
+    private const val PERCENT = 100
+    private const val BYTE = 0xFF
+    private const val ALPHA = 24
+    private const val RED = 16
+    private const val GREEN = 8
+}

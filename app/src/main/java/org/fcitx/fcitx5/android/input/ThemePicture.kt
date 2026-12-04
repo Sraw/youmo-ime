@@ -20,6 +20,7 @@ import android.view.ViewGroup
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.ThemeAssets
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
+import org.fcitx.fcitx5.android.input.theme.NavbarTint
 import org.fcitx.fcitx5.android.input.theme.PictureWindow
 import org.fcitx.fcitx5.android.input.theme.ThemeColors
 import org.fcitx.fcitx5.android.scene.look.BoardBase
@@ -32,10 +33,18 @@ import java.lang.ref.WeakReference
  * theme maker draws it. [animated]: the base plays it, and a view showing it is see-through then, only
  * darkened to its brightness, never blurred.
  */
-class PictureHost(private val look: ThemeLook, val base: View, private val landscape: Boolean) {
+class PictureHost(
+    private val look: ThemeLook,
+    val base: View,
+    private val landscape: Boolean,
+    private val onBottom: (Int?) -> Unit = {},
+) {
 
     var animated: AnimatedBoardDrawable? = null
         private set
+
+    // the picture's bottom row as [base] shows it, read as it is placed there; [onBottom] told of a new one
+    private var bottom: Int? = null
 
     /** The keys' canvas is recorded again, on a layer of its own: the frames under it change, not the keys. */
     fun play(frames: AnimatedBoardDrawable) {
@@ -112,7 +121,18 @@ class PictureHost(private val look: ThemeLook, val base: View, private val lands
         decodingBlurs.remove(blurDp)
         val bitmap = got.bitmap
         val p = bitmap?.let { PictureWindow.centerCrop(it.width, it.height, w.toFloat(), h.toFloat()) }
+        if (view === base && bitmap != null) readBottom(bitmap, w, h)
         return Placed(bitmap, w, h, p?.scale ?: 1f, p?.dx ?: 0f, p?.dy ?: 0f, generation).also { placed.put(blurDp, it) }
+    }
+
+    // a bar the system paints under the keys gets the colour they end on (NavbarTint)
+    private fun readBottom(bitmap: Bitmap, w: Int, h: Int) {
+        val row = NavbarTint.bottomRow(bitmap.width, bitmap.height, w, h)
+        val pixels = IntArray(row.width).also { bitmap.getPixels(it, 0, row.width, row.x, row.y, row.width, 1) }
+        val read = NavbarTint.average(pixels, look.picture?.brightness ?: FULL)
+        if (read == bottom) return
+        bottom = read
+        onBottom(read)
     }
 
     private val offset = FloatArray(2)
@@ -147,6 +167,8 @@ class PictureHost(private val look: ThemeLook, val base: View, private val lands
     private fun View.plain() = scaleX == 1f && scaleY == 1f && rotation == 0f && rotationX == 0f && rotationY == 0f
 
     companion object {
+        private const val FULL = 100
+
         fun install(on: View, host: PictureHost?) = on.setTag(R.id.theme_picture_host, host)
 
         fun of(v: View): PictureHost? {
