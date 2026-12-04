@@ -256,7 +256,8 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
 
 **状态**：`:pressed`、`:locked`、`:shifted`、`:disabled`、`:selected`、`:on`、`:first`（按空格会上屏的那个候选，打字时是第一个；没在打字时（上屏后的联想）没有，开着空格上屏联想词时是空格会上屏的那个联想词，联想刚出来的 0.3 秒里空格还是空格，过了才有。`candidate:first` 和 `candidate` 都没设 `fill`、设置里打开了 **首选加底色**（默认关）时，App 给它垫一块主题色 `accentKey` 调淡（28%）的底，和后面的底色（候选栏半透明或透明时按透过来的键盘底色算）对比不到 1.2:1 时改用候选的字色（`candidate` 的 `color`）调淡（14%）；`:first` 的字在这块底上和底色的对比要不低于 3:1（字在候选栏上本来就不到 3:1 时，不低于原来的），不够就把这块底再调淡一些，怎么调都不够或调淡后看不出来就不垫。候选本来没圆角、没内缩时是 8dp 圆角、上下内缩 5dp、左右内缩 1dp 的一块；**首选加底色** 关着时不垫，网页主题制作的预览也不垫。写 `fill="transparent"` 就不画；实体键盘的浮动候选窗里它就是高亮的那个，画 `:first:selected`）。要 0.7.0 以上的输入法才垫这块底，以前的版本照旧不垫。
 
-**部位**：键的 `label`（主字）、`mark`、`shortcut`（快捷图标，功能键的滑动提示也按它着色；`hidden` 只藏字符键上的）、`root`（字根）、`icon`、`hint`（只用 `hidden`：藏起功能键的滑动提示，如空格的光标、⌫ 的清除）、`badge`；候选的 `label`（序号）、`comment`；`picker categories`（符号面板的分类栏）、`voice mic`（语音面板的话筒）。
+**部位**：键的 `label`（主字）、`mark`、`shortcut`（快捷图标，功能键的滑动提示也按它着色；`hidden` 只藏字符键上的）、`root`（字根）、`icon`、`hint`（只用 `hidden`：藏起功能键的滑动提示，如空格的光标、⌫ 的清除）、`badge`；候选的 `label`（序号）、`comment`；`picker categories`（符号、表情面板的分类栏）、`voice mic`（语音面板的话筒）。
+部位后面也能写状态，和写在部件后面一样：`picker categories:selected`（分类栏里选中的那个，`fill`、`color`）就是 `picker:selected categories`。没写 `:selected` 时选中的那个跟着 `picker categories`，只是字不调淡，所以写了 `picker categories` 的主题最好也写上 `:selected`；内置主题都给选中的一个垫了一块看得出的底色（多数是 `accentKey` 的颜色）。状态写在部位后面要 0.7.1 以上的输入法，0.7.0 读到会说选择器不对、整个主题不能用；想让旧版也能用就写 `picker:selected categories`。
 
 **场景**（写在最前，`@` 开头）：`@compact`、`@landscape`（横拿，以及宽 600 dp 以上的竖屏）、`@floating`、`@split`、`@one-handed`、`@dark`、`@flat`（平铺按键样式）；
 `@im=<输入方式>`（`pinyin`、`shuangpin`、`english`、`stroke`（笔画）、`table`，或码表名 `wubi`、`cangjie`、`ziranma`、`erbi`、`wubipinyin`）；

@@ -290,3 +290,9 @@
   - 第 2 步 `terminal` 是字母键盘，回到 `form_text` 又是数字键盘、锁着；
   - 第 3 步表情面板的返回回到字母键盘，`form_text2` 也是字母键盘：锁解开了。
 - **JVM**：ime-core `StickyNumbersTest.theLockKeepsThroughHidingAndLetterFields`（「locked, back」：表情面板那种返回解锁；「locked, an email field's letters, a plain field」：字母的框不解锁，回到普通框又是数字）；两种面板的返回各发什么在设备上看；设备上跑。
+
+### PAN-44 [P1] 符号面板、表情面板里选中的分类看得出
+- **前提**：B0；**主题** 依次换成内置的 Material（浅色、深色）、简蓝、墨灰、清新、素雅、机械键帽。
+- **操作**：点 **符**，在左边点「箭头」；再打开表情面板（工具栏的 **表情**），点上面的一个分类。
+- **预期**：符号面板左边亮着的「箭头」有一块和别的分类不一样的底色（主题色的块，或反色的块），一眼看得出；表情面板上面选中的分类同样有一块底色。主题写了 `picker categories:selected` 就照它画。
+- **JVM**：`PickerCategoryShownTest`（每个内置主题、每一版、两种分类栏：选中的底色和别的分类的底色对比不低于 1.5:1，上面的字和这块底不低于 1.8:1）、keyboard-scene `PanelLooksTest.thePickerATheme`（`picker categories:selected` 和 `picker:selected categories` 一样读）；画出来的样子在设备上看。

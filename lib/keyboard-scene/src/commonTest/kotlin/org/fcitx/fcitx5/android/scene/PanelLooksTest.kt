@@ -99,6 +99,10 @@ class PanelLooksTest {
         // the categories' alone set: the one shown as they are (a cascade), but what it sets of its own
         val plain = looks(theme(withStyle("<style select=\"picker categories\" fill=\"#303030\" color=\"#202020\"/>"))).picker(emptySet(), true)
         assertEquals(PanelLooks.Categories(argb(0xff303030), argb(0xff202020)), plain.selected)
+        // the state written after the part, as the format documents it
+        val after = looks(theme(withStyle("<style select=\"picker categories:selected\" fill=\"#404040\" color=\"#505050\"/>"))).picker(emptySet(), false)
+        assertEquals(PanelLooks.Categories(argb(0xff404040), argb(0xff505050)), after.selected)
+        assertEquals(listOf<String>(), warnings(withStyle("<style select=\"picker categories:selected\" fill=\"@key\" color=\"@keyText\"/>")))
     }
 
     @Test
