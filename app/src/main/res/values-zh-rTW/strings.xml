@@ -657,6 +657,8 @@
     <string name="im_ziranma">自然碼</string>
     <string name="im_erbi">二筆</string>
     <string name="im_wubipinyin">五筆拼音</string>
+    <string name="im_wubi98">五筆98</string>
+    <string name="im_wubipinyin98">五筆拼音98</string>
     <string name="im_english">英文</string>
     <string name="im_section_scheme">方案</string>
     <string name="im_shuangpin_scheme">雙拼方案</string>
@@ -821,6 +823,7 @@
     <string name="engine_data_fineweb">語言模型、英文詞表、手寫的字頻統計和語音整理的合成口語用的網頁文本：FineWeb-2</string>
     <string name="engine_data_handwriting">手寫辨識模型：本專案用 Make Me a Hanzi 的筆畫（來自文鼎字型）和開源手寫字型訓練</string>
     <string name="engine_data_stroke">筆畫表：rime-stroke</string>
+    <string name="engine_data_wubi98">五筆 98 碼表：98wubi-tables</string>
     <string name="engine_data_emoji">表情列表和關鍵詞：Unicode 的 emoji-test.txt 和 CLDR</string>
     <string name="engine_data_unihan">字的讀音和聲調、部首、筆畫：Unicode 的 Unihan 字庫（kMandarin、kHanyuPinlu、kXHC1983、kTGHZ2013、kHanyuPinyin、kRSUnicode、kTotalStrokes）和部首表 CJKRadicals</string>
     <string name="engine_data_pinyin_data">Unihan 讀音的整理：mozillazg/pinyin-data</string>
@@ -833,8 +836,14 @@
     <string name="im_hint_summary">在每個候選旁顯示還要按的鍵</string>
     <string name="im_cangjie_roots">字根鍵盤</string>
     <string name="im_cangjie_roots_summary">字母鍵和輸入的碼顯示字根（日月金…），字母在角上</string>
+    <string name="im_wubi_version">版本</string>
+    <string name="im_wubi_version_summary">五筆和五筆拼音共用。兩個版本學到的東西（記住的詞、調頻順序、按碼屏蔽）各記各的，換回來還在</string>
+    <string name="im_wubi_version_86">86 版</string>
+    <string name="im_wubi_version_98">98 版</string>
+    <string name="im_wubi_version_98_needs_pack">98 版（需要文字包 v2）</string>
+    <string name="im_wubi_version_needs_pack">98 版需要文字包 v2</string>
     <string name="im_wubi_key_labels">按鍵顯示</string>
-    <string name="im_wubi_key_labels_summary">顯示五筆 86 的鍵名或每個鍵的全部字根；顯示全部字根時，長按鍵看大圖</string>
+    <string name="im_wubi_key_labels_summary">顯示所選版本的鍵名或每個鍵的全部字根；顯示全部字根時，長按鍵看大圖</string>
     <string name="im_wubi_key_labels_none">字母</string>
     <string name="im_wubi_key_labels_names">鍵名（王土大木工…）</string>
     <string name="im_wubi_key_labels_roots">全部字根（鍵盤高度緊湊時顯示鍵名）</string>
@@ -1816,7 +1825,7 @@
     <string name="guide_ims_ticked">已選，第 %1$d 個</string>
     <string name="guide_desc_pinyin">全拼，也能打簡拼</string>
     <string name="guide_desc_shuangpin">一個字按兩下</string>
-    <string name="guide_desc_wubi">86 版五筆，按字根打，一個字最多四碼</string>
+    <string name="guide_desc_wubi">86 版五筆，設定裡可換 98 版；按字根打，一個字最多四碼</string>
     <string name="guide_desc_cangjie">按日月金木水火土等字根打，碼表只有單字</string>
     <string name="guide_desc_erbi">按筆畫和部件取碼，一個字最多四碼</string>
     <string name="guide_desc_wubi_pinyin">五筆和拼音混打，不用切換</string>

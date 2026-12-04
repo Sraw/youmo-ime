@@ -683,6 +683,8 @@
     <string name="im_ziranma">Ziranma</string>
     <string name="im_erbi">Erbi</string>
     <string name="im_wubipinyin">Wubi + Pinyin</string>
+    <string name="im_wubi98">Wubi 98</string>
+    <string name="im_wubipinyin98">Wubi + Pinyin 98</string>
     <string name="im_english">English</string>
     <string name="im_section_scheme">Scheme</string>
     <string name="im_shuangpin_scheme">Shuangpin scheme</string>
@@ -849,6 +851,7 @@
     <string name="engine_data_fineweb">Web text the language model, the English words and handwriting\'s character frequencies are counted from, and the voice polish\'s speech-like text made of: FineWeb-2</string>
     <string name="engine_data_handwriting">Handwriting recognizers: trained by this project on Make Me a Hanzi\'s strokes (from Arphic\'s fonts) and open handwriting fonts</string>
     <string name="engine_data_stroke">Stroke table: rime-stroke</string>
+    <string name="engine_data_wubi98">Wubi 98 table: 98wubi-tables</string>
     <string name="engine_data_emoji">Emoji list and keywords: Unicode\'s emoji-test.txt and CLDR</string>
     <string name="engine_data_unihan">Readings and tones, radicals and strokes of characters: Unicode\'s Unihan database (kMandarin, kHanyuPinlu, kXHC1983, kTGHZ2013, kHanyuPinyin, kRSUnicode, kTotalStrokes) and CJKRadicals</string>
     <string name="engine_data_pinyin_data">Unihan\'s readings as mozillazg/pinyin-data lists them</string>
@@ -861,8 +864,14 @@
     <string name="im_hint_summary">Next to each candidate, the rest of its code</string>
     <string name="im_cangjie_roots">Roots on the keys</string>
     <string name="im_cangjie_roots_summary">日月金… on the letters and in what is typed, the letter in the corner</string>
+    <string name="im_wubi_version">Version</string>
+    <string name="im_wubi_version_summary">Shared by Wubi and Wubi + Pinyin. What each version learns (remembered words, order by use, blocks under a code) is kept apart and is still there when you switch back</string>
+    <string name="im_wubi_version_86">Wubi 86</string>
+    <string name="im_wubi_version_98">Wubi 98</string>
+    <string name="im_wubi_version_98_needs_pack">Wubi 98 (needs text pack v2)</string>
+    <string name="im_wubi_version_needs_pack">Wubi 98 needs text pack v2</string>
     <string name="im_wubi_key_labels">What the keys show</string>
-    <string name="im_wubi_key_labels_summary">The Wubi 86 key names or all of a key\'s roots; with all roots, hold a key to see them large</string>
+    <string name="im_wubi_key_labels_summary">The key names or all of a key\'s roots, of the version chosen; with all roots, hold a key to see them large</string>
     <string name="im_wubi_key_labels_none">Letters</string>
     <string name="im_wubi_key_labels_names">Key names (王土大木工…)</string>
     <string name="im_wubi_key_labels_roots">All roots (key names at the Compact keyboard height)</string>
@@ -1853,7 +1862,7 @@
     <string name="guide_ims_ticked">Ticked, number %1$d</string>
     <string name="guide_desc_pinyin">Full pinyin; initials alone work too</string>
     <string name="guide_desc_shuangpin">Two keys a character</string>
-    <string name="guide_desc_wubi">Wubi 86: typed by roots, at most four keys a character</string>
+    <string name="guide_desc_wubi">Wubi 86, or 98 in its settings: typed by roots, at most four keys a character</string>
     <string name="guide_desc_cangjie">Typed by roots such as 日月金木水火土; single characters only</string>
     <string name="guide_desc_erbi">Codes from strokes and components, at most four keys a character</string>
     <string name="guide_desc_wubi_pinyin">Wubi and pinyin mixed, no switching</string>

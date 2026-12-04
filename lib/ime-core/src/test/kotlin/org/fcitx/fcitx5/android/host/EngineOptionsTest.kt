@@ -153,6 +153,21 @@ class EngineOptionsTest {
         assertNull(options.page("not-an-im"))
     }
 
+    // one version for 五笔 and 五笔拼音, on both pages; 86 till set, an unknown value 86
+    @Test
+    fun `wubi's version is 86 till set and one for both wubi pages`() {
+        assertFalse(EngineOptions().toSettings(ModelLevel.HIGH).wubi98)
+        assertTrue(settingsOf("WubiVersion=98\n").wubi98)
+        assertFalse(settingsOf("WubiVersion=99\n").wubi98)
+        val options = EngineOptions()
+        assertTrue(options.setPage("engine-wubipinyin", IniFile.read("WubiVersion=98\n")))
+        assertEquals("98", options.page("engine-wubi")?.find("WubiVersion")?.value)
+        assertNull(options.page("engine-cangjie")?.find("WubiVersion"))
+        assertTrue("WubiVersion=98" in options.text())
+        // the default is not written: an 86 user's file stays as it was
+        assertFalse("WubiVersion" in EngineOptions().text().lines().filterNot { it.startsWith("#") })
+    }
+
     @Test
     fun `an unknown key is gone at the next save`() {
         val text = EngineOptions().apply { load("Unknown=1\n[Wubi]\nAutoPhraseLength=4\n") }.text()
