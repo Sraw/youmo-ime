@@ -233,32 +233,39 @@ internal object GlideSessionDump {
 /** The questions every wrapping session's dump answers, as [SessionDump] answers them. */
 internal object SessionQuestions {
     fun ask(s: Session, f: List<String>, out: Appendable): Boolean {
-        fun q(vararg fields: Any?) {
-            out.append("Q").append(fields.joinToString("") { "\t" + it }).append('\n')
-        }
-        fun i(k: Int) = f[k].toInt()
-        val esc = SessionDump::esc
-        when (f[0]) {
-            "?cand" -> s.candidates(i(1), i(2)).forEach { q(esc(it.text), esc(it.hint), it.readings.joinToString(",", transform = esc)) }
-            "?offers" -> q(s.offers(i(1)).sortedBy { it.bit }.joinToString(",") { it.name })
-            "?why" -> s.why(i(1)).let { w ->
-                q(*SessionDump.whyFields(w).toTypedArray())
-            }
-            "?reading" -> s.readingOf(i(1)).let { r ->
-                if (r == null) q("-") else q(r.joinToString("\t") { w -> esc(w.text) + ":" + w.word + ":" + w.syllables.joinToString(" ") { Syllables.spelling(it) } })
-            }
-            "?lookedup" -> q(s.lookedUp(i(1))?.let(esc) ?: "-")
-            "?scope" -> q(s.blockScope(i(1))?.name ?: "-")
-            "?last" -> q(s.lastCommit?.let { SessionDump.hex(LearnRecords.encode(it)) } ?: "-")
-            "?reread" -> s.reread().let { if (it == null) q("-") else SessionDump.write(it, out) }
-            "?handback" -> s.handBack().let { h -> q(esc(h.picked), esc(h.keys), h.record?.let { SessionDump.hex(LearnRecords.encode(it)) } ?: "-") }
-            "?passedon" -> s.passedOn()
-            "?reads" -> q(SessionDump.b(s.reads(SessionDump.unesc(f[1])[0])))
-            "?ends" -> q(SessionDump.b(s.endsInput(SessionDump.unesc(f[1])[0])))
-            "?typed" -> s.typed(SessionDump.unesc(f.getOrElse(1) { "" }))
-            "?props" -> q(SessionDump.b(s.takesEveryCharacter), SessionDump.b(s.picksByDigit), SessionDump.b(s.rereads), SessionDump.b(s.learning))
-            else -> return false
-        }
+        val act = ASKS[f[0]] ?: return false
+        act(s, f, out)
         return true
     }
+
+    private fun q(out: Appendable, vararg fields: Any?) {
+        out.append("Q").append(fields.joinToString("") { "\t" + it }).append('\n')
+    }
+
+    private fun esc(s: String) = SessionDump.esc(s)
+
+    private val ASKS: Map<String, (Session, List<String>, Appendable) -> Unit> = mapOf(
+        "?cand" to { s, f, out -> s.candidates(f[1].toInt(), f[2].toInt()).forEach { q(out, esc(it.text), esc(it.hint), it.readings.joinToString(",", transform = ::esc)) } },
+        "?offers" to { s, f, out -> q(out, s.offers(f[1].toInt()).sortedBy { it.bit }.joinToString(",") { it.name }) },
+        "?why" to { s, f, out ->
+            s.why(f[1].toInt()).let { w ->
+                q(out, *SessionDump.whyFields(w).toTypedArray())
+            }
+        },
+        "?reading" to { s, f, out ->
+            s.readingOf(f[1].toInt()).let { r ->
+                if (r == null) q(out, "-") else q(out, r.joinToString("\t") { w -> esc(w.text) + ":" + w.word + ":" + w.syllables.joinToString(" ") { Syllables.spelling(it) } })
+            }
+        },
+        "?lookedup" to { s, f, out -> q(out, s.lookedUp(f[1].toInt())?.let(::esc) ?: "-") },
+        "?scope" to { s, f, out -> q(out, s.blockScope(f[1].toInt())?.name ?: "-") },
+        "?last" to { s, _, out -> q(out, s.lastCommit?.let { SessionDump.hex(LearnRecords.encode(it)) } ?: "-") },
+        "?reread" to { s, _, out -> s.reread().let { if (it == null) q(out, "-") else SessionDump.write(it, out) } },
+        "?handback" to { s, _, out -> s.handBack().let { h -> q(out, esc(h.picked), esc(h.keys), h.record?.let { SessionDump.hex(LearnRecords.encode(it)) } ?: "-") } },
+        "?passedon" to { s, _, _ -> s.passedOn() },
+        "?reads" to { s, f, out -> q(out, SessionDump.b(s.reads(SessionDump.unesc(f[1])[0]))) },
+        "?ends" to { s, f, out -> q(out, SessionDump.b(s.endsInput(SessionDump.unesc(f[1])[0]))) },
+        "?typed" to { s, f, _ -> s.typed(SessionDump.unesc(f.getOrElse(1) { "" })) },
+        "?props" to { s, _, out -> q(out, SessionDump.b(s.takesEveryCharacter), SessionDump.b(s.picksByDigit), SessionDump.b(s.rereads), SessionDump.b(s.learning)) },
+    )
 }

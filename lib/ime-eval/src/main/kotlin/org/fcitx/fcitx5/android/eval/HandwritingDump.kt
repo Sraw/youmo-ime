@@ -69,36 +69,41 @@ internal class HandwritingDump(private val data: PinyinData) {
     private fun set(directive: String) {
         val name = directive.substringBefore(' ')
         val arg = directive.substringAfter(' ', "")
-        fun id(text: String) = data.wordIndex.find(text)
         when (name) {
             "block" -> if (arg == "-") blocked.clear() else blocked += arg
             "forget" -> decoder.forgetSearch()
             else -> {
-                when (name) {
-                    "user" -> when (arg) {
-                        "-" -> users.clear()
-                        "off" -> userOn = false
-                        "on" -> userOn = true
-                        else -> {
-                            val p = arg.split(' ')
-                            users += UserEntry(p[0], syllables(p[1]), p[2].toFloat(), if (p[3] == "-") "" else p[3])
-                            userOn = true
-                        }
-                    }
-                    "reading" -> if (arg == "-") dictReadings.clear() else arg.split(' ').let { (t, s) -> dictReadings[id(t)] = syllables(s) }
-                    "count" -> if (arg == "-") counts.clear() else arg.split(' ').let { (t, c) -> counts[id(t)] = c.toFloat() }
-                    "coarse" -> coarse = list(arg)
-                    "held" -> held = list(arg).toSet()
-                    "ink" -> ink = arg.toDouble()
-                    "alternatives" -> alternatives = arg.toInt()
-                    "beam" -> beam = arg.toInt()
-                    "new" -> {}
-                    else -> error("no setting @$name")
-                }
+                (remakes[name] ?: error("no setting @$name"))(arg)
                 decoder = make()
             }
         }
     }
+
+    private fun id(text: String) = data.wordIndex.find(text)
+
+    // the settings the decoder is made anew after
+    private val remakes: Map<String, (String) -> Unit> = mapOf(
+        "user" to { arg ->
+            when (arg) {
+                "-" -> users.clear()
+                "off" -> userOn = false
+                "on" -> userOn = true
+                else -> {
+                    val p = arg.split(' ')
+                    users += UserEntry(p[0], syllables(p[1]), p[2].toFloat(), if (p[3] == "-") "" else p[3])
+                    userOn = true
+                }
+            }
+        },
+        "reading" to { arg -> if (arg == "-") dictReadings.clear() else arg.split(' ').let { (t, s) -> dictReadings[id(t)] = syllables(s) } },
+        "count" to { arg -> if (arg == "-") counts.clear() else arg.split(' ').let { (t, c) -> counts[id(t)] = c.toFloat() } },
+        "coarse" to { arg -> coarse = list(arg) },
+        "held" to { arg -> held = list(arg).toSet() },
+        "ink" to { arg -> ink = arg.toDouble() },
+        "alternatives" to { arg -> alternatives = arg.toInt() },
+        "beam" to { arg -> beam = arg.toInt() },
+        "new" to { _ -> },
+    )
 
     private fun list(arg: String) = if (arg == "-") emptyList() else arg.split(',')
 

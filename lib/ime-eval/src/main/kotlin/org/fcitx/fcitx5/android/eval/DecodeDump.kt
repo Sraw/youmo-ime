@@ -101,38 +101,40 @@ internal object DecodeDump {
     ) {
         fun set(directive: String): Config {
             val parts = directive.split(' ')
-            val args = parts.drop(1)
-            val on = args.firstOrNull() == "on"
-            fun list() = args.firstOrNull().let { if (it == null || it == "-") emptyList() else it.split(',') }
-            return when (parts[0]) {
-                "typos" -> copy(typos = on)
-                "neighbours" -> copy(neighbours = on)
-                "latin" -> copy(latin = on)
-                "incremental" -> copy(incremental = on)
-                "whole" -> copy(whole = on)
-                "tones" -> copy(tones = on)
-                "abbreviations" -> copy(abbreviations = on)
-                "initialsalone" -> copy(initialsAlone = on)
-                "unpairedslips" -> copy(unpairedSlips = on)
-                "shuangpin" -> copy(shuangpin = args.firstOrNull()?.takeIf { it != "-" })
-                "keys" -> copy(keys = args.firstOrNull()?.takeIf { it != "-" })
-                "prior" -> copy(prior = args.firstOrNull()?.takeIf { it != "-" })
-                "fuzzy" -> copy(fuzzy = list().map(Fuzzy::valueOf).toSet())
-                "coarse" -> copy(coarse = list())
-                "user", "count", "chosen", "block" -> setUser(parts[0], args)
-                else -> error("no setting @${parts[0]}")
-            }
+            return (SETS[parts[0]] ?: error("no setting @${parts[0]}"))(this, parts.drop(1))
         }
 
-        private fun setUser(name: String, args: List<String>): Config = when (name) {
-            "user" -> if (args.firstOrNull() == "-") {
-                copy(users = emptyList(), counts = emptyMap(), chosen = emptySet(), blocked = emptySet())
-            } else {
-                copy(users = users + Entry(args[0], args[1].split('\'').map(Syllables::id).toIntArray(), args[2].toFloat(), args[3]))
-            }
-            "count" -> copy(counts = counts + (args[0].toInt() to args[1].toFloat()))
-            "chosen" -> copy(chosen = chosen + args[0].toInt())
-            else -> copy(blocked = blocked + args[0].toInt())
+        companion object {
+            private fun on(args: List<String>) = args.firstOrNull() == "on"
+
+            private fun list(args: List<String>) = args.firstOrNull().let { if (it == null || it == "-") emptyList() else it.split(',') }
+
+            private val SETS: Map<String, Config.(List<String>) -> Config> = mapOf(
+                "typos" to { args -> copy(typos = on(args)) },
+                "neighbours" to { args -> copy(neighbours = on(args)) },
+                "latin" to { args -> copy(latin = on(args)) },
+                "incremental" to { args -> copy(incremental = on(args)) },
+                "whole" to { args -> copy(whole = on(args)) },
+                "tones" to { args -> copy(tones = on(args)) },
+                "abbreviations" to { args -> copy(abbreviations = on(args)) },
+                "initialsalone" to { args -> copy(initialsAlone = on(args)) },
+                "unpairedslips" to { args -> copy(unpairedSlips = on(args)) },
+                "shuangpin" to { args -> copy(shuangpin = args.firstOrNull()?.takeIf { it != "-" }) },
+                "keys" to { args -> copy(keys = args.firstOrNull()?.takeIf { it != "-" }) },
+                "prior" to { args -> copy(prior = args.firstOrNull()?.takeIf { it != "-" }) },
+                "fuzzy" to { args -> copy(fuzzy = list(args).map(Fuzzy::valueOf).toSet()) },
+                "coarse" to { args -> copy(coarse = list(args)) },
+                "user" to { args ->
+                    if (args.firstOrNull() == "-") {
+                        copy(users = emptyList(), counts = emptyMap(), chosen = emptySet(), blocked = emptySet())
+                    } else {
+                        copy(users = users + Entry(args[0], args[1].split('\'').map(Syllables::id).toIntArray(), args[2].toFloat(), args[3]))
+                    }
+                },
+                "count" to { args -> copy(counts = counts + (args[0].toInt() to args[1].toFloat())) },
+                "chosen" to { args -> copy(chosen = chosen + args[0].toInt()) },
+                "block" to { args -> copy(blocked = blocked + args[0].toInt()) },
+            )
         }
     }
 

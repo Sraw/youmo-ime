@@ -171,6 +171,8 @@ class TableSessionParityTest {
             }
         }
 
+        // one draw picks the step: the ranges are its odds, which split up would no longer read as one table
+        @Suppress("CyclomaticComplexMethod")
         private fun idle() {
             when (random.nextInt(40)) {
                 in 0..17 -> typeCode()
@@ -215,6 +217,8 @@ class TableSessionParityTest {
             }
         }
 
+        // one draw picks the step: the ranges are its odds, which split up would no longer read as one table
+        @Suppress("CyclomaticComplexMethod")
         private fun whileComposing() {
             val s = last ?: return
             val n = shown()

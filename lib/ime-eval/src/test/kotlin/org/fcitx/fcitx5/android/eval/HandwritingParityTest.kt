@@ -82,16 +82,18 @@ class HandwritingParityTest {
             return Triple(cs.joinToString(""), a, b)
         }
 
+        private fun char(b: PinyinDataBuilder, c: String) {
+            val r = random.nextInt(20)
+            val n = if (r < 14) 1 else if (r < 19) 2 else 3
+            readings[c] = syllables.shuffled(random).take(n)
+            if (random.nextInt(10) != 0) b.unigram(c, -(1 + random.nextInt(32) * 0.125f), -(random.nextInt(8) * 0.125f)).also { modelled += c }
+            // the likeliest reading not always the first by id
+            readings.getValue(c).forEach { s -> b.entry(c, intArrayOf(s), weight = listOf(0f, 0f, -1f, -0.5f, 0.5f).random(random)) }
+        }
+
         fun data(): ByteArray {
             val b = PinyinDataBuilder().unigram("<unk>", -7f, 0f)
-            for (c in chars) {
-                val r = random.nextInt(20)
-                val n = if (r < 14) 1 else if (r < 19) 2 else 3
-                readings[c] = syllables.shuffled(random).take(n)
-                if (random.nextInt(10) != 0) b.unigram(c, -(1 + random.nextInt(32) * 0.125f), -(random.nextInt(8) * 0.125f)).also { modelled += c }
-                // the likeliest reading not always the first by id
-                readings.getValue(c).forEach { s -> b.entry(c, intArrayOf(s), weight = listOf(0f, 0f, -1f, -0.5f, 0.5f).random(random)) }
-            }
+            for (c in chars) char(b, c)
             modelOnly.forEach { b.unigram(it, -5f, 0f) }
             val entries = HashSet<String>()
             fun add(text: String, reading: IntArray) {
@@ -270,6 +272,20 @@ class HandwritingParityTest {
                 out += "?${s[0]}"
             }
             out += "@block -"
+            blockedPositions(out, multi, ::near)
+            // coarse words, the user's (merged too) among them; counted ones are the user's
+            out += "@coarse ${(multi.shuffled(random).take(30).map { it.first } + own.shuffled(random).take(12) + chars.take(20)).distinct().joinToString(",")}"
+            repeat(25) { out += ownSentence().joinToString(" ") { position(it) } + context(size) }
+            out += "@user off"
+            repeat(15) { out += ownSentence().joinToString(" ") { position(it) } + context(size) }
+            out += "@coarse -"
+            out += "@user on"
+            out += "@user -"
+            repeat(10) { out += ownSentence().joinToString(" ") { position(it) } + context(size) }
+            return out
+        }
+
+        private fun blockedPositions(out: MutableList<String>, multi: List<Pair<String, IntArray>>, near: (String) -> String) {
             // every reading of a position blocked: its best still stands, alone and in words
             val narrow = multi.filter { it.first.length == it.first.codePointCount(0, it.first.length) }
             repeat(8) {
@@ -294,16 +310,6 @@ class HandwritingParityTest {
                 out += w.indices.joinToString(" ") { "=$it" }
                 out += "@block -"
             }
-            // coarse words, the user's (merged too) among them; counted ones are the user's
-            out += "@coarse ${(multi.shuffled(random).take(30).map { it.first } + own.shuffled(random).take(12) + chars.take(20)).distinct().joinToString(",")}"
-            repeat(25) { out += ownSentence().joinToString(" ") { position(it) } + context(size) }
-            out += "@user off"
-            repeat(15) { out += ownSentence().joinToString(" ") { position(it) } + context(size) }
-            out += "@coarse -"
-            out += "@user on"
-            out += "@user -"
-            repeat(10) { out += ownSentence().joinToString(" ") { position(it) } + context(size) }
-            return out
         }
 
         private fun f(v: Float) = v.toString().also { check(it.toFloat() == v) }

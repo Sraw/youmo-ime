@@ -405,9 +405,9 @@ class SessionParityTest {
             }
         }.toMap()
 
-        private val PHRASES = "ai,1=一个\nai,2=#\$year年\$month月\ndade,1=你好呀\nxq,1=周\$weekday\nta,3=他们\nzz,1=\"a\\nb\"\n"
-        private val COMMON = "# youmo-common-words 1\n一丁[a'ba] 乙 二\n七丄[shi'de] 丅\n万[wo] 丈 三\n"
-        private val CHAIZI = "yiyi\t一 丁 七\ndade\t三 上\nshi\t丄 丅\n"
+        private const val PHRASES = "ai,1=一个\nai,2=#\$year年\$month月\ndade,1=你好呀\nxq,1=周\$weekday\nta,3=他们\nzz,1=\"a\\nb\"\n"
+        private const val COMMON = "# youmo-common-words 1\n一丁[a'ba] 乙 二\n七丄[shi'de] 丅\n万[wo] 丈 三\n"
+        private const val CHAIZI = "yiyi\t一 丁 七\ndade\t三 上\nshi\t丄 丅\n"
 
         fun fixtures(s: Script) {
             s.set(

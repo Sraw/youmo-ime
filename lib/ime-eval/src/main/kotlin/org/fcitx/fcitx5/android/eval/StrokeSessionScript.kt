@@ -316,17 +316,7 @@ internal class StrokeSessionScript(private val dump: StrokeSessionDump, data: Pi
         key(k)
         pattern = charPattern().filter { it in Strokes.KEYS }.take(1 + random.nextInt(5))
         for (c in pattern) key(c)
-        repeat(random.nextInt(4)) {
-            when (random.nextInt(9)) {
-                0 -> act("next")
-                1 -> act("prev")
-                2 -> act("bs")
-                3 -> act(if (random.nextBoolean()) "step\t-1" else "cursor\t${random.nextInt(3)}")
-                4 -> act("block\t${pick()}")
-                5 -> line("?unblock\t${SessionDump.esc(pattern)}\t${SessionDump.esc(shown.firstOrNull() ?: "")}")
-                else -> ask()
-            }
-        }
+        repeat(random.nextInt(4)) { lookAround() }
         when (random.nextInt(9)) {
             in 0..2 -> act("select\t${random.nextInt(5)}")
             3 -> act("pick\t${pick()}")
@@ -338,6 +328,18 @@ internal class StrokeSessionScript(private val dump: StrokeSessionDump, data: Pi
         }
         if (random.nextInt(3) == 0) line("?handback")
         pattern = ""
+    }
+
+    private fun lookAround() {
+        when (random.nextInt(9)) {
+            0 -> act("next")
+            1 -> act("prev")
+            2 -> act("bs")
+            3 -> act(if (random.nextBoolean()) "step\t-1" else "cursor\t${random.nextInt(3)}")
+            4 -> act("block\t${pick()}")
+            5 -> line("?unblock\t${SessionDump.esc(pattern)}\t${SessionDump.esc(shown.firstOrNull() ?: "")}")
+            else -> ask()
+        }
     }
 
     companion object {

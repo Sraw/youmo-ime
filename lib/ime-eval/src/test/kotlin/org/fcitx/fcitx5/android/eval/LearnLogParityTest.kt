@@ -277,24 +277,26 @@ class LearnLogParityTest {
             else -> error("no act $name")
         }.let { if (it is Unit) null else it }
 
-        private fun recorded(name: String, records: List<LearnRecord>): Any? = when (name) {
-            "commit" -> (records[0] as Commit).let { c -> log.record(c.rows, c.takes, c.continued)?.seq?.also { seqs += it } }
-            "commit_long" -> (records[0] as Commit).let { c -> log.record(c.rows + LONG, c.takes, c.continued)?.seq?.also { seqs += it } }
-            "pin" -> (records[0] as Pin).let { log.pin(it.code, it.text, it.reading, it.on) }
-            "forget" -> log.forget((records[0] as Forget).text)
-            "forget_phrase" -> log.forgetPhrase((records[0] as PhraseForget).text)
-            "no_predict" -> (records[0] as NoPredict).let { log.noPredict(it.prev, it.text, it.on) }
-            "event" -> log.event { minute, _ -> stamped(records[0], minute) }
-            "table_word" -> (records[0] as TableWordRow).let { log.rememberTableWord(it.im, it.code, it.text) }
-            "drop_table_words" -> log.dropTableWords(records.map { it as TableWordRow })
-            "en" -> (records[0] as EnCommit).let { c -> log.recordEnglish(c.prev, c.word, c.typed, c.how)?.seq?.also { seqs += it } }
-            "en_add" -> (records[0] as EnAdd).let { log.addEnglish(it.word, it.on) }
-            "en_correct" -> log.correctEnglish((records[0] as EnCorrect).word)
-            "en_forget" -> log.forgetEnglish((records[0] as EnForget).word)
-            "imports" -> log.imports(records)
-            "absorb" -> log.absorb(records)
-            else -> error("no act $name")
-        }.let { if (it is Unit) null else it }
+        private fun recorded(name: String, records: List<LearnRecord>): Any? =
+            (recorders[name] ?: error("no act $name"))(records).let { if (it is Unit) null else it }
+
+        private val recorders: Map<String, (List<LearnRecord>) -> Any?> = mapOf(
+            "commit" to { records -> (records[0] as Commit).let { c -> log.record(c.rows, c.takes, c.continued)?.seq?.also { seqs += it } } },
+            "commit_long" to { records -> (records[0] as Commit).let { c -> log.record(c.rows + LONG, c.takes, c.continued)?.seq?.also { seqs += it } } },
+            "pin" to { records -> (records[0] as Pin).let { log.pin(it.code, it.text, it.reading, it.on) } },
+            "forget" to { records -> log.forget((records[0] as Forget).text) },
+            "forget_phrase" to { records -> log.forgetPhrase((records[0] as PhraseForget).text) },
+            "no_predict" to { records -> (records[0] as NoPredict).let { log.noPredict(it.prev, it.text, it.on) } },
+            "event" to { records -> log.event { minute, _ -> stamped(records[0], minute) } },
+            "table_word" to { records -> (records[0] as TableWordRow).let { log.rememberTableWord(it.im, it.code, it.text) } },
+            "drop_table_words" to { records -> log.dropTableWords(records.map { it as TableWordRow }) },
+            "en" to { records -> (records[0] as EnCommit).let { c -> log.recordEnglish(c.prev, c.word, c.typed, c.how)?.seq?.also { seqs += it } } },
+            "en_add" to { records -> (records[0] as EnAdd).let { log.addEnglish(it.word, it.on) } },
+            "en_correct" to { records -> log.correctEnglish((records[0] as EnCorrect).word) },
+            "en_forget" to { records -> log.forgetEnglish((records[0] as EnForget).word) },
+            "imports" to { records -> log.imports(records) },
+            "absorb" to { records -> log.absorb(records) },
+        )
 
         private fun stamped(r: LearnRecord, minute: Int) = when (r) {
             is TableBlock -> r.copy(minute = minute)
