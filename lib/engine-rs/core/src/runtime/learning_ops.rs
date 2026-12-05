@@ -67,7 +67,7 @@ impl<'d> Engines<'d> {
             }),
             LearningOp::Undo(token) => self.undo_op(im, *token),
             LearningOp::UseHabits(on) => {
-                self.set_use_habits(*on);
+                self.habits_to(*on);
                 LearningResult::Done(NO_UNDO)
             }
             LearningOp::ClearRecent(span) => {

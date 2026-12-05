@@ -88,7 +88,7 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
 | P0 | `pinyin.data`'s vocabulary, dictionary and model; full pinyin's segmenter (typos on or off); one decode from scratch: lattice, beam search, sentences and first words; the parity checks and CI | done |
 | P1 | the rest of a pinyin decode: user words, fuzzy pairs, slips and touches, tones, the coarse list, layer priors, building on the last key's decode; 双拼, nine keys and the grouped keyboards (注音 and 双拼 on them included) | done |
 | P2 | the other input methods' decoding: tables, English, strokes, then phrases, readings, glide, the handwriting decoder, rerank | done: tables' lookup, 笔画's and English's decoding (typed, nine keys, glide, autocorrection), the phrase lookups, the readings, the sentence reranker and the handwriting decoder; pinyin's and tables' glide readings (`PinyinGlide`, `TableGlide`) came with P3's `GlideSession` |
-| P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost`, held to the Kotlin one over the UAT cases | user words, learning, its controls and backups done; sessions: the boundary (`Session`, `Action`, `Snapshot`), the helpers they share, `PinyinSession` (full pinyin, 双拼, the nine keys, grouped keyboards and 注音), the 笔画, table, English, glide and handwriting sessions held to Kotlin's, with the session dump they share; `Engines` behind `EngineHost` making every session Kotlin's factory makes (the tables, 笔画, glide, 笔画筛选 and handwriting round the keys among them), held by the engine goldens and real data; the UAT replay through it to come |
+| P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost`, held to the Kotlin one over the UAT cases | done: user words, learning, its controls and backups; sessions: the boundary (`Session`, `Action`, `Snapshot`), the helpers they share, `PinyinSession` (full pinyin, 双拼, the nine keys, grouped keyboards and 注音), the 笔画, table, English, glide and handwriting sessions held to Kotlin's, with the session dump they share; `Engines` behind `EngineHost` making every session Kotlin's factory makes (the tables, 笔画, glide, 笔画筛选 and handwriting round the keys among them), held by the engine goldens and real data; the UAT replay through it (`:lib:ime-eval:uatRust`): every uatTest case that goes through `Engines`, identical |
 | P4 | Android binds at that door (a `.so` per ABI from cargo-ndk), behind a setting, measured on phones; then the other platforms | |
 | P5 | the Kotlin engine goes | |
 
@@ -272,12 +272,19 @@ into the Kotlin user words on every lookup, and go once the user words move.
    ([Running the checks](#running-the-checks)). A list may set how what follows is decoded (`@keys nine`,
    `@shuangpin XIAOHE`, `@fuzzy …`, `@prior new=0.4`; `DecodeDump`'s comment lists them all), so one list
    covers a keyboard or a feature.
-3. Later: ime-core's engine tests run through `EngineHost` against the Rust engine (P3), the UAT replay
-   (`:lib:ime-eval:uatTest`), and timings on phones (P4). The UAT replay's `EngineReplay` reaches `Engines`
-   through an `EngineHost` and a few direct calls (context, learning ops, glides, ink); with no JVM binding yet,
-   the way to hold it is a recording `EngineHost` writing those calls as `EngineDump`'s script lines while a UAT
-   case runs, then `youmo-engine engine-dump` over the script on the same pack, compared line by line. Glides and
-   ink need the payloads in the script first.
+3. **The UAT cases** (`:lib:ime-eval:uatRust`): `uatTest` replays uat/'s cases through the Kotlin `Engines` on the
+   app's data as before, and writes each case's calls into it as `EngineDump`'s script (`build/uat-rust/<case>.script`):
+   the cases reach `Engines` through `ScriptedEngines`, which writes every call the script can say (the host's
+   `EngineHost` calls, the field's context, settings, the management door, glides and ink with the key that carries
+   them, words added, imported and removed, voice, the additions reloaded) and the answers the case saw
+   (`<case>.live`: each event's snapshot, a glide's readings, candidates and offers asked, the context's answer). The
+   replay's clocks move only as its user waits, from the wall clock at each case's start, and the install's id is set,
+   so a script replays at the same times. `uatRust` runs each script through ime-eval's `EngineDump` and `youmo-engine
+   engine-dump` (a directory of scripts, the data read once) and fails on a Rust line unlike the Kotlin one; the Kotlin
+   replay is held to what the case saw, which tells a script that misses a call. A call the script cannot say ends the
+   case's script there (`<case>.stopped`), what came before still compared; `report.tsv` lists each case. Where the shape
+   differs: an op's own events (a long press the host sends) are the op's in the script, sent as `Engines.learning`
+   sends them by default. Later: timings on phones (P4).
 
 At P0, on v0.7.0's text pack: 46,902 inputs (every key prefix of the three sets) give identical output,
 typos on and off. At P1, on the same data, identical too: those prefixes with every decoding feature on;
@@ -345,6 +352,14 @@ in seven always put in, and the texts' places offered (1,787), put in (541 chang
 (473 picks changed). Run twice, the second with 记住 after each ask and 撤销 after some: 58,202 and 59,769 lines,
 identical.
 
+The UAT cases at P3, on this tree's app data (v0.7.0's text pack and the files the app builds beside it: 拆字, emoji,
+character info and levels, the tables, both sentence models at the high level): of uatTest's 376 cases, the 351 that go
+through `Engines` (the others drive decoders and sessions directly, or count their work): 16,865 events, 41 glides, 160
+ink pieces, 13,681 candidate asks, 2,698 field contexts, 988 settings handed over and 87 of the management door's acts,
+708,971 lines, all identical, and Kotlin's replays answer as the cases saw (33,445 answers kept). One case's script
+stops short: a merged dictionary reloaded (`PrivacyUatTest.notUsingHabitsTheBaseDictionaryStillTypes`), which no dump
+line says.
+
 ### Running the checks
 
 ```
@@ -357,7 +372,12 @@ cmp rust.tsv kotlin.tsv
 ./target/release/youmo-engine session-dump <pinyin.data> <script.txt> > rust.tsv
 ./gradlew :lib:ime-eval:run --args="session-dump <pinyin.data> <script.txt> kotlin.tsv"
 ./gradlew :lib:ime-eval:run --args="session-keys <pinyin.data> sp:xiaohe <set.tsv>,... keys.tsv"  # g14, g18, zhuyin[+tones], dachen[+tones], misread
+./gradlew :lib:ime-eval:uatRust [-Pcargo=<cargo>]    # uatTest, then its cases through both engines: lib/ime-eval/build/uat-rust/report.tsv
+./target/release/youmo-engine engine-dump <pinyin.data> <scripts dir> <data dir>[:<data dir>...]   # each <case>.script to <case>.rust
 ```
+
+`uatRust` builds `youmo-engine` (`cargoEngine`, `cargo build --release`; `-Pcargo` where cargo is not on the PATH, its
+toolchain's rustc found beside it). A case to read: its `.script`, and `.kotlin` and `.rust` side by side.
 
 `pinyin.data` is the text pack's `engine/pinyin.data` (unzip the `.youmopack`); an input list is one input
 per line.
@@ -429,7 +449,8 @@ per line.
   libm: the Kotlin kernel's exp and log are Cephes formulas in plain float operations, ported as they are, its
   only library calls are `sqrt` and `floor` (exact in IEEE), no fused multiply-add on either side, and the int8
   products are exact integers. The Kotlin one's read ahead on another thread is a call here (`Scorer::read_next`).
-- `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `table-dump`, `stroke-dump`,
+- `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `engine-dump` over a directory of scripts too (the
+  UAT cases'); `table-dump`, `stroke-dump`,
   `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump`, `session-dump`, `stroke-session-dump`,
   `table-session-dump`, `glide-session-dump`, `handwriting-session-dump` and `engine-dump`, in the formats of ime-eval's commands of those names; `english-bench`; `rerank-dump` over a real
   sentence model; `user-dump` (a log and a

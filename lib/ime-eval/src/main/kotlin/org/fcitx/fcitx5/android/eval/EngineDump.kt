@@ -40,10 +40,11 @@ import java.util.concurrent.Executor
  *
  * A script line is tab-separated, texts escaped as [SessionDump.esc], and echoed as is. `@` lines: a setting for the
  * next `@settings` (`@shuangpin` a config name, `@keysshown`, `@typos`, `@prediction`, `@spacepicks`, `@emoji`,
- * `@chaizi`, `@builtins`, `@latin` `on`/`off`, `@fuzzy` a list or `-`, `@page` a number, `@nine` `-` or
+ * `@chaizi`, `@builtins`, `@latin`, `@englishsuggest` `on`/`off`, `@fuzzy` a list or `-`, `@page` and `@singles` a number, `@nine` `-` or
  * `nine:<groups>`, `@own` groups (`_` for a space) or `-`, `@reading` `OFF`/`PINYIN`/`ZHUYIN`, `@table
  * Group:auto=1,hint=0,order=1,labels=Names,offer=0` (any of them) or `-` for none); `@settings` hands
- * them over; `@uptime` the sessions' milliseconds, `@at` the learning clock's (the phrases' wall time too);
+ * them over; `@uptime` the sessions' milliseconds, `@at` the learning clock's (the phrases' wall time too), `@zone` its
+ * offset in milliseconds (8 h unless set); `@habits on|off` sets [Engines.useHabits];
  * `@context im on|off before flags|- after|-` (flags `c` cleared, `s` started, `x` selected, `y` said) answered
  * `Q offers`; `@addword text pinyin` and `@blockword text pinyin` answered `Q 1|0`; `@make im`.
  *
@@ -62,43 +63,52 @@ import java.util.concurrent.Executor
  */
 internal object EngineDump {
     fun run(pinyin: File, dir: File?, script: Sequence<String>, out: Appendable) {
-        val r = Runner(pinyin, dir, out)
+        run(fileBlobs(pinyin, dir), script, out)
+    }
+
+    /** As [run], every file from [blobs] (pinyin's data as [InputMethodCatalog.PINYIN_DATA]). */
+    fun run(blobs: Blobs, script: Sequence<String>, out: Appendable) {
+        val r = Runner(blobs, out)
         try {
             for (line in script) r.line(line)
         } finally {
             r.engines.close()
+            r.clean()
         }
     }
 
     /** The settings a dump starts from: no sentence model, which the Rust engine does not run. */
     val SETTINGS = EngineSettings(modelLevel = ModelLevel.LOW)
 
+    private fun fileBlobs(pinyin: File, dir: File?) = Blobs { name ->
+        val file = if (name == InputMethodCatalog.PINYIN_DATA) pinyin else dir?.resolve(name)
+        if (file == null || !file.isFile) throw FileNotFoundException(name)
+        ByteBuffer.wrap(file.readBytes())
+    }
+
     private class DumpClock : Clock {
         var at = 1_765_000_000_000L
         var uptime = 0L
+        var zone = 8 * 3_600_000
         override fun now() = at
-        override fun offset(at: Long) = 8 * 3_600_000
+        override fun offset(at: Long) = zone
         override fun uptimeMillis() = uptime
     }
 
-    private class Runner(pinyin: File, dir: File?, private val out: Appendable) : EngineDumpMore.Host {
+    private class Runner(private val blobs: Blobs, private val out: Appendable) : EngineDumpMore.Host {
         private val clock = DumpClock()
-        private val blobs = Blobs { name ->
-            val file = if (name == InputMethodCatalog.PINYIN_DATA) pinyin else dir?.resolve(name)
-            if (file == null || !file.isFile) throw FileNotFoundException(name)
-            ByteBuffer.wrap(file.readBytes())
-        }
         private val inPlace = Executor { it.run() }
         override var engines = Engines(blobs, null, warmUps = inPlace, contextReads = inPlace, clock = clock, background = inPlace, offHostThread = null)
         private var settings = SETTINGS
         private var lastUndo = 0L
         private val more = EngineDumpMore(this)
 
-        override fun remake(userDir: File?, install: File?, rareChars: String) {
+        fun clean() = more.clean()
+
+        override fun remake(userDir: File?, install: File?, additions: () -> Engines.Additions) {
             engines.close()
-            val additions = EngineDumpMore.additions(rareChars)
             engines = Engines(
-                blobs, EngineDumpMore.files(userDir), additions = { additions }, warmUps = inPlace, contextReads = inPlace, clock = clock,
+                blobs, EngineDumpMore.files(userDir), additions = additions, warmUps = inPlace, contextReads = inPlace, clock = clock,
                 background = inPlace, offHostThread = null, installFile = EngineDumpMore.installFile(install), appVersion = "0.7.0",
             )
             engines.settings = settings
@@ -157,6 +167,8 @@ internal object EngineDump {
                 "settings" -> engines.settings = settings
                 "uptime" -> clock.uptime = arg.toLong()
                 "at" -> clock.at = arg.toLong()
+                "zone" -> clock.zone = arg.toInt()
+                "habits" -> engines.useHabits = on(arg)
                 "context" -> {
                     val flags = f.getOrNull(4)?.takeIf { it != "-" }.orEmpty()
                     val offers = engines.context(
@@ -267,7 +279,8 @@ internal object EngineDump {
         private fun write(s: Snapshot) = SessionDump.write(s, out)
     }
 
-    private fun setting(s: EngineSettings, name: String, arg: String): EngineSettings {
+    /** [s] with the `@` line [name]'s setting [arg]: the dump's settings, which the UAT replay writes as well. */
+    fun setting(s: EngineSettings, name: String, arg: String): EngineSettings {
         fun list() = if (arg == "-" || arg.isEmpty()) emptyList() else arg.split(',')
         return when (name) {
             "shuangpin" -> s.copy(shuangpin = arg)
@@ -284,6 +297,8 @@ internal object EngineDump {
             "nine" -> s.copy(nineKeys = if (arg == "-") NineKeyLetters.STANDARD else NineKeyLetters.of(arg.removePrefix("nine:").split(',')))
             "own" -> s.copy(ownKeys = if (arg == "-") null else list().map { it.replace('_', ' ') })
             "reading" -> s.copy(candidateReading = ReadingStyle.valueOf(arg))
+            "englishsuggest" -> s.copy(englishSuggest = on(arg))
+            "singles" -> s.copy(strokeSingles = arg.toInt())
             "table" -> if (arg == "-") s.copy(tables = emptyMap()) else s.copy(tables = s.tables + table(arg))
             else -> error("no setting @$name")
         }

@@ -10,7 +10,6 @@ use super::engines::{EngineHost, Engines};
 use super::factory::NoSeams;
 use super::keyboard;
 use super::latin_sync::UserLatin;
-use super::lexicon::Additions;
 use super::settings::EngineSettings;
 use super::upkeep::Start;
 use super::{UserWord, UserWordKind};
@@ -33,10 +32,21 @@ use crate::stroke::Strokes;
 use crate::stroke::dump::char_score;
 use std::rc::Rc;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::atomic::{AtomicI32, AtomicI64, Ordering};
 
 /// Runs [script] on an engine over [data] and [blobs], the lines into [out] (`EngineDump.run`).
 pub fn run<'d>(data: &'d PinyinData<'d>, blobs: &'d dyn Blobs, script: &str, out: &mut String) {
+    run_each(data, blobs, std::iter::once(script.to_string()), |_, lines| out.push_str(&lines));
+}
+
+/// [run] over each of [scripts] in turn, each on an engine of its own, the data read once; each one's lines to [done]
+/// with its place among them.
+pub fn run_each<'d>(
+    data: &'d PinyinData<'d>,
+    blobs: &'d dyn Blobs,
+    scripts: impl IntoIterator<Item = String>,
+    mut done: impl FnMut(usize, String),
+) {
     let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let latin = LatinWords::of(&data.dictionary);
     // English's data when the files hold it, as the Kotlin assets read it
@@ -54,28 +64,52 @@ pub fn run<'d>(data: &'d PinyinData<'d>, blobs: &'d dyn Blobs, script: &str, out
     let large_buf = blobs.load(super::assets::files::LARGE_MODEL).ok();
     let small = small_buf.as_deref().and_then(|b| SentenceModel::load(b, false).ok());
     let large = large_buf.as_deref().and_then(|b| SentenceModel::load(b, false).ok());
-    let user_latin = UserLatin::default();
-    let tables = super::shelf::TableFiles::new(blobs);
-    let shelf = super::shelf::Shelf::new(data, &index, &tables, strokes.as_ref(), char_info.as_ref());
-    let assets = EngineAssets::new(data, &index, &latin, blobs, Box::new(|_| {}))
-        .with_english(english.as_ref())
-        .with_strokes(strokes.as_ref())
-        .with_char_info(char_info.as_ref())
-        .with_models(small.as_ref(), large.as_ref())
-        .with_user_latin(&user_latin)
-        .with_shelf(Some(&shelf));
-    let assets = Rc::new(assets);
-    let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000)));
-    let clock = Clock::shared();
-    let engines =
-        Engines::new(assets.clone(), None, None, learn_at.clone(), clock.clone(), Arc::new(|_| {}), Box::new(NoSeams));
-    let mut r =
-        Runner { engines, settings: dump_settings(), learn_at, clock, last_undo: 0, assets, more: More::default() };
-    r.at(1_765_000_000_000);
-    for line in script.lines() {
-        r.line(line, out);
+    for (n, script) in scripts.into_iter().enumerate() {
+        let mut out = String::new();
+        // a panic ends this script's lines, marked, and the next script runs
+        let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let user_latin = UserLatin::default();
+            let tables = super::shelf::TableFiles::new(blobs);
+            let shelf = super::shelf::Shelf::new(data, &index, &tables, strokes.as_ref(), char_info.as_ref());
+            let assets = EngineAssets::new(data, &index, &latin, blobs, Box::new(|_| {}))
+                .with_english(english.as_ref())
+                .with_strokes(strokes.as_ref())
+                .with_char_info(char_info.as_ref())
+                .with_models(small.as_ref(), large.as_ref())
+                .with_user_latin(&user_latin)
+                .with_shelf(Some(&shelf));
+            let assets = Rc::new(assets);
+            let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000), AtomicI32::new(8 * 3_600_000)));
+            let clock = Clock::shared();
+            let engines = Engines::new(
+                assets.clone(),
+                None,
+                None,
+                learn_at.clone(),
+                clock.clone(),
+                Arc::new(|_| {}),
+                Box::new(NoSeams),
+            );
+            let mut r = Runner {
+                engines,
+                settings: dump_settings(),
+                learn_at,
+                clock,
+                last_undo: 0,
+                assets,
+                more: More::default(),
+            };
+            r.at(1_765_000_000_000);
+            for line in script.lines() {
+                r.line(line, &mut out);
+            }
+            r.more.clean();
+        }));
+        if ran.is_err() {
+            out.push_str("#panic\n");
+        }
+        done(n, out);
     }
-    r.more.clean();
 }
 
 /// The dumps' optional files: under a directory laid out as the text pack, or none (pinyin's data the caller maps).
@@ -95,8 +129,8 @@ pub fn dump_settings() -> EngineSettings {
     EngineSettings { model_level: super::settings::ModelLevel::Low, ..EngineSettings::default() }
 }
 
-/// `EngineDump.Clock`'s learning half.
-struct LearnAt(AtomicI64);
+/// `EngineDump.Clock`'s learning half: the time and the zone's offset.
+struct LearnAt(AtomicI64, AtomicI32);
 
 impl LearnClock for LearnAt {
     fn now(&self) -> i64 {
@@ -104,7 +138,7 @@ impl LearnClock for LearnAt {
     }
 
     fn offset(&self, _at: i64) -> i32 {
-        8 * 3_600_000
+        self.1.load(Ordering::SeqCst)
     }
 }
 
@@ -219,6 +253,11 @@ impl Runner<'_> {
             "settings" => self.engines.set_settings(self.settings.clone()),
             "uptime" => self.clock.uptime.set(arg.parse().expect("milliseconds")),
             "at" => self.at(arg.parse().expect("milliseconds")),
+            "zone" => {
+                self.learn_at.1.store(arg.parse().expect("milliseconds"), Ordering::SeqCst);
+                self.at(self.learn_at.0.load(Ordering::SeqCst));
+            }
+            "habits" => self.engines.set_use_habits(on(arg)),
             "context" => {
                 let offers = self.engines.context(f[1], &context(f), on(f[2]));
                 q(out, &[b(offers).into()]);
@@ -243,7 +282,7 @@ impl Runner<'_> {
             Arc::new(StdFiles::new(d)) as Arc<dyn UserFiles>
         });
         let install = r.install.map(|f| Arc::new(StdFile::new(f)) as Arc<dyn LogFile>);
-        let additions = Additions { rare_chars: r.rare_chars, ..Additions::default() };
+        let additions = r.additions;
         let (learn_at, clock) = (self.learn_at.clone(), self.clock.clone());
         let start = Start { install_file: install, app_version: "0.7.0".into(), ..Start::default() };
         let seams = Box::new(NoSeams);
@@ -438,6 +477,8 @@ fn set_setting(s: &mut EngineSettings, name: &str, arg: &str) {
             s.nine_keys = if arg == "-" { NineKeyLetters::standard().clone() } else { crate::dump::keyboard(arg) }
         }
         "own" => s.own_keys = (arg != "-").then(|| list().iter().map(|g| g.replace('_', " ")).collect()),
+        "englishsuggest" => s.english_suggest = on(arg),
+        "singles" => s.stroke_singles = arg.parse().expect("a count"),
         "reading" => {
             s.candidate_reading = match arg {
                 "OFF" => ReadingStyle::Off,

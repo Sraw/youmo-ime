@@ -11,7 +11,6 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Choice
@@ -35,7 +34,7 @@ import org.junit.Assert.assertTrue
 
 /** A uat/ case's 操作 replayed through [engines]: X keysyms in, [text], [preedit] and [candidates] out. */
 class EngineReplay(
-    engines: Engines = UatEngines.fresh(),
+    engines: ScriptedEngines = UatEngines.fresh(),
     im: String = InputMethodCatalog.PINYIN,
     field: Field = Field.TEXT,
 ) {
@@ -62,7 +61,7 @@ class EngineReplay(
         }
     }
 
-    var engines: Engines = engines
+    var engines: ScriptedEngines = engines
         private set
 
     var im: String = im

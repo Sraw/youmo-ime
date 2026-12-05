@@ -27,6 +27,10 @@ import java.nio.file.Files
  * `@userdir id` remakes the engine over a fresh user directory with an install file holding `id`; `@reopen` remakes it
  * over the same (restore stashes taken in); `@rare choice|-` remakes it with 生僻字屏蔽's choice; `@model
  * LOW|MEDIUM|HIGH` is a setting; `@stash time` leaves the last `!backup COPY` as a settings restore's stash;
+ * `@phrases text`, `@commonwords text` and `@rarechars text` set the additions' texts (custom phrases, common words,
+ * 生僻字屏蔽's choice) without a remake, and `@reload` has the engine read them again ([Engines.reload]); `@removewords
+ * KIND i,i|all` and `@restorecorrection text...` call [Engines.removeWords] and [Engines.restoreEnglishCorrection], as
+ * `!removewords` and `!restorecorrection` make the ops;
  * `@slotexport` keeps the export's lines as a slot; `@import file line...` answers `Q added blocked unread learned
  * imported`; `@addenglish text` `Q 1|0`; `@forgetenglish text...`; `@dropimport batch` `Q count|-`; `@restoreimport
  * batch` `Q 1|0`. `?pinyinof`, `?bounds`, `?logprobs` (float bits), `?charsyl`, `?charreading` take texts and answer
@@ -49,8 +53,8 @@ internal class EngineDumpMore(private val host: Host) {
     interface Host {
         val engines: Engines
 
-        /** Remakes the engine over [userDir] with [install] and [rareChars]; null: in memory. */
-        fun remake(userDir: File?, install: File?, rareChars: String)
+        /** Remakes the engine over [userDir] with [install] and [additions] as read then; null: in memory. */
+        fun remake(userDir: File?, install: File?, additions: () -> Engines.Additions)
 
         fun line(tag: String, fields: List<Any?>)
 
@@ -59,6 +63,13 @@ internal class EngineDumpMore(private val host: Host) {
 
     private var root: File? = null
     private var rare = ""
+
+    // `@phrases` and `@commonwords`: the additions' texts, read when the engine is remade or reloads
+    private var phrases = ""
+    private var common = ""
+
+    /** The additions as these lines set them, read by the engine at need. */
+    val additions: () -> Engines.Additions = { Engines.Additions(phrases, "", dictionary = { null }, commonWords = common, rareChars = rare) }
     private val slots = ArrayList<ByteArray>()
     private var kept: List<String> = emptyList()
 
@@ -75,19 +86,28 @@ internal class EngineDumpMore(private val host: Host) {
     private val install get() = root?.resolve("install")
 
     /** A setting-line answered here; false if not one of these. */
+    @Suppress("CyclomaticComplexMethod")
     fun set(name: String, f: List<String>): Boolean {
         val e = host.engines
         when (name) {
             "userdir" -> {
-                root = Files.createTempDirectory("engine-dump").toFile().also { it.deleteOnExit() }
+                val before = root
+                root = Files.createTempDirectory("engine-dump").toFile()
                 install!!.writeText(f[1])
-                host.remake(userDir, install, rare)
+                host.remake(userDir, install, additions)
+                before?.deleteRecursively()
             }
-            "reopen" -> host.remake(userDir, install, rare)
+            "reopen" -> host.remake(userDir, install, additions)
             "rare" -> {
                 rare = if (f[1] == "-") "" else SessionDump.unesc(f[1])
-                host.remake(userDir, install, rare)
+                host.remake(userDir, install, additions)
             }
+            "phrases" -> phrases = SessionDump.unesc(f[1])
+            "commonwords" -> common = SessionDump.unesc(f[1])
+            "rarechars" -> rare = SessionDump.unesc(f[1])
+            "reload" -> e.reload()
+            "removewords" -> e.removeWords(listed(f))
+            "restorecorrection" -> e.restoreEnglishCorrection(texts(f))
             "stash" -> {
                 val dir = userDir!!.resolve(RestoreStash.DIR).resolve(f[1])
                 dir.mkdirs()
@@ -109,6 +129,12 @@ internal class EngineDumpMore(private val host: Host) {
             else -> return false
         }
         return true
+    }
+
+    /** The user directories `@userdir` made, removed. */
+    fun clean() {
+        root?.deleteRecursively()
+        root = null
     }
 
     /** `@model`, as [EngineDump]'s settings take it. */
@@ -190,12 +216,15 @@ internal class EngineDumpMore(private val host: Host) {
         q(esc(best.text), esc(e.voicePick(e.voiceHomophones(e.userWords()), best.text, before, emptyList())))
     }
 
+    // `KIND i,i|all`: the user's words of a kind by place in their list
+    private fun listed(f: List<String>): List<UserWord> {
+        val all = host.engines.userWords(UserWord.Kind.valueOf(f[1]))
+        return if (f[2] == "all") all else f[2].split(',').map { all[it.toInt()] }
+    }
+
     /** A management-door op of these lines, or null. */
     fun op(f: List<String>): LearningOp? = when (f[0]) {
-        "!removewords" -> {
-            val all = host.engines.userWords(UserWord.Kind.valueOf(f[1]))
-            LearningOp.RemoveWords(if (f[2] == "all") all else f[2].split(',').map { all[it.toInt()] })
-        }
+        "!removewords" -> LearningOp.RemoveWords(listed(f))
         "!restorecorrection" -> LearningOp.RestoreCorrection(texts(f))
         "!resettableorder" -> LearningOp.ResetTableOrder(f[1])
         "!backup" -> when (f[1]) {
@@ -229,6 +258,5 @@ internal class EngineDumpMore(private val host: Host) {
 
         fun installFile(install: File?) = install?.let(::JvmFile)
 
-        fun additions(rareChars: String) = Engines.Additions("", "", dictionary = { null }, rareChars = rareChars)
     }
 }
