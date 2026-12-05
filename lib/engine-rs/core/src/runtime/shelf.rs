@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! What the sessions borrow for as long as the data, made at first need: the tables' files and dictionaries
-//! (`TableRegistry.table`), 笔画's index and words (`EngineAssets.strokeIndex`, `strokeWords`) and the model's
-//! words. The owner keeps [TableFiles] and [Shelf] as it keeps the data, so the sessions can borrow them.
+//! What the sessions borrow for as long as the data, made at first need: 笔画's index and words
+//! (`EngineAssets.strokeIndex`, `strokeWords`) and the model's words; and the tables, read anew for the registry to
+//! keep (`TableRegistry.table`). The owner keeps [Shelf] as it keeps the data, so the sessions can borrow it.
 
 use super::assets::Blobs;
 use crate::data::{CharInfo, CodeTable, PinyinData, WordIndex};
@@ -12,6 +12,7 @@ use crate::session::predictions::ModelWords;
 use crate::stroke::{Mainland, StrokeIndex, StrokeWords, Strokes};
 use crate::table::{TableDictionary, TableOptions};
 use std::cell::OnceCell;
+use std::io;
 
 /// `InputMethodCatalog.TABLE_DIR`.
 pub const TABLE_DIR: &str = "engine/table";
@@ -50,29 +51,11 @@ pub fn table_method(im: &str) -> Option<&'static TableMethod> {
     TABLES.iter().find(|m| m.im == im)
 }
 
-/// The tables' files, each read at its first need and kept.
-pub struct TableFiles<'d> {
-    blobs: &'d dyn Blobs,
-    read: [OnceCell<Option<Vec<u8>>>; 7],
-}
-
-impl<'d> TableFiles<'d> {
-    pub fn new(blobs: &'d dyn Blobs) -> Self {
-        TableFiles { blobs, read: Default::default() }
-    }
-
-    /// The [at]th table's file; None if it cannot be read.
-    fn bytes(&self, at: usize) -> Option<&[u8]> {
-        self.read[at].get_or_init(|| self.blobs.load(&format!("{TABLE_DIR}/{}", TABLES[at].file)).ok()).as_deref()
-    }
-}
-
-/// The tables' dictionaries, 笔画's index and words and the model's words, made at first need.
+/// 笔画's index and words and the model's words, made at first need; the tables, read at each ask.
 pub struct Shelf<'d> {
     data: &'d PinyinData<'d>,
     index: &'d WordIndex<'d, 'd>,
-    files: &'d TableFiles<'d>,
-    tables: [OnceCell<Option<TableDictionary<'d>>>; 7],
+    blobs: &'d dyn Blobs,
     strokes: Option<&'d Strokes<'d>>,
     mainland: &'d dyn Mainland,
     stroke_index: OnceCell<Option<StrokeIndex<'d, 'd>>>,
@@ -87,7 +70,7 @@ impl<'d> Shelf<'d> {
     pub fn new(
         data: &'d PinyinData<'d>,
         index: &'d WordIndex<'d, 'd>,
-        files: &'d TableFiles<'d>,
+        blobs: &'d dyn Blobs,
         strokes: Option<&'d Strokes<'d>>,
         char_info: Option<&'d CharInfo<'d>>,
     ) -> Self {
@@ -98,8 +81,7 @@ impl<'d> Shelf<'d> {
         Shelf {
             data,
             index,
-            files,
-            tables: Default::default(),
+            blobs,
             strokes,
             mainland,
             stroke_index: OnceCell::new(),
@@ -109,15 +91,11 @@ impl<'d> Shelf<'d> {
         }
     }
 
-    /// `tables.table(im).dictionary`: None for no table or one that cannot be read.
-    pub fn table(&'d self, im: &str) -> Option<&'d TableDictionary<'d>> {
-        let at = TABLES.iter().position(|m| m.im == im)?;
-        self.tables[at]
-            .get_or_init(|| {
-                let bytes = self.files.bytes(at)?;
-                TableDictionary::new(CodeTable::open(bytes, false).ok()?).ok()
-            })
-            .as_ref()
+    /// `TableRegistry.table`'s reading: [im]'s table read anew, owning its bytes, for the registry to keep and let go;
+    /// None for no table or one that cannot be read.
+    pub fn table(&self, im: &str) -> Option<TableDictionary<'static>> {
+        let bytes = self.blobs.load(&format!("{TABLE_DIR}/{}", table_method(im)?.file)).ok()?;
+        TableDictionary::new(CodeTable::owning(bytes, false).ok()?).ok()
     }
 
     /// `strokeIndex()`: None without the strokes.
@@ -139,13 +117,126 @@ impl<'d> Shelf<'d> {
         self.data
     }
 
-    /// The table files' characters beyond the BMP, each table read whether or not it is in use (`beyondBasic`).
-    pub fn beyond_basic(&'d self, into: &mut std::collections::HashSet<i32>) {
+    /// `beyondBasic`: the table files' characters beyond the BMP, each table read and let go whether or not it is in
+    /// use; unreadable ones told and skipped, a missing 98 one (an older text pack) quietly.
+    pub fn beyond_basic(&self, into: &mut std::collections::HashSet<i32>, on_error: &dyn Fn(io::Error)) {
         for m in &TABLES {
-            let Some(t) = self.table(m.im) else { continue };
+            let read = self.blobs.load(&format!("{TABLE_DIR}/{}", m.file)).and_then(|b| {
+                CodeTable::owning(b, false).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e.to_string()))
+            });
+            let t = match read {
+                Ok(t) => t,
+                Err(e) if e.kind() == io::ErrorKind::NotFound && !super::im::TABLES.contains(&m.im) => continue,
+                Err(e) => {
+                    let message = format!("cannot read {}: its characters not in 生僻字屏蔽's grid: {e}", m.file);
+                    on_error(io::Error::new(e.kind(), message));
+                    continue;
+                }
+            };
             for i in 0..t.size() {
                 super::queries::beyond_basic(&t.text(i), into);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::RefCell;
+    use std::path::PathBuf;
+
+    fn parity(name: &str) -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity").join(name)
+    }
+
+    // the engine goldens' files, each read counted; [also] serves another file's bytes under a name
+    struct Counted {
+        files: super::super::dump::DumpBlobs,
+        also: Vec<(&'static str, &'static str)>,
+        gone: Vec<&'static str>,
+        loaded: RefCell<Vec<String>>,
+    }
+
+    impl Counted {
+        fn new(also: Vec<(&'static str, &'static str)>, gone: Vec<&'static str>) -> Self {
+            let files = super::super::dump::DumpBlobs(Some(parity("engine/files")));
+            Counted { files, also, gone, loaded: RefCell::default() }
+        }
+
+        fn reads(&self, file: &str) -> usize {
+            self.loaded.borrow().iter().filter(|l| *l == &format!("{TABLE_DIR}/{file}")).count()
+        }
+    }
+
+    impl Blobs for Counted {
+        fn load(&self, name: &str) -> io::Result<Vec<u8>> {
+            self.loaded.borrow_mut().push(name.to_string());
+            if self.gone.iter().any(|g| name.ends_with(g)) {
+                return Err(io::Error::new(io::ErrorKind::NotFound, name.to_string()));
+            }
+            match self.also.iter().find(|(as_, _)| name.ends_with(as_)) {
+                Some((_, of)) => self.files.load(&format!("{TABLE_DIR}/{of}")),
+                None => self.files.load(name),
+            }
+        }
+    }
+
+    fn key_line(im: &str, keys: &str) -> String {
+        keys.chars().map(|c| format!("e\t{im}\t0\t{}\t1\n", c as u32)).collect()
+    }
+
+    // `EnginesWubi98Test.theVersionLeftIsLetGo`
+    #[test]
+    fn the_version_left_is_let_go() {
+        let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let blobs = Counted::new(vec![("wbx98.data", "wbx.data"), ("wbpy98.data", "wbpy.data")], vec![]);
+        let wubi = super::super::im::WUBI;
+        let typed = key_line(wubi, "tgj");
+        let switches =
+            format!("@wubi98\ton\n@settings\n{typed}@wubi98\toff\n@settings\n{typed}@wubi98\ton\n@settings\n{typed}");
+        let mut out = String::new();
+        super::super::dump::run(&data, &blobs, &switches, &mut out);
+        assert_eq!(blobs.reads("wbx98.data"), 2, "{:?}", blobs.loaded.borrow());
+        blobs.loaded.borrow_mut().clear();
+        let reset = super::super::keyboard::event::RESET;
+        let then = format!("{switches}e\t{wubi}\t{reset}\t0\t1\n@page\t4\n@settings\n{typed}");
+        super::super::dump::run(&data, &blobs, &then, &mut out);
+        // another setting changed: the table stays
+        assert_eq!(blobs.reads("wbx98.data"), 2, "{:?}", blobs.loaded.borrow());
+    }
+
+    #[test]
+    fn beyond_basic_reads_each_table_and_lets_go() {
+        let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+        let blobs = Counted::new(vec![("wbx98.data", "wbx.data"), ("wbpy98.data", "wbpy.data")], vec![]);
+        let shelf = Shelf::new(&data, &index, &blobs, None, None);
+        let told = RefCell::new(Vec::new());
+        let mut into = std::collections::HashSet::new();
+        shelf.beyond_basic(&mut into, &|e| told.borrow_mut().push(e.to_string()));
+        shelf.beyond_basic(&mut into, &|e| told.borrow_mut().push(e.to_string()));
+        for m in &TABLES {
+            assert_eq!(blobs.reads(m.file), 2, "{}", m.file);
+        }
+        assert!(told.borrow().is_empty(), "{:?}", told.borrow());
+    }
+
+    // `missing98TablesAreNoErrorForTheRareGrid`: a v1 text pack has no 98 tables
+    #[test]
+    fn missing_98_tables_are_no_error_for_the_rare_grid() {
+        let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+        let blobs = Counted::new(vec![], vec!["98.data", "cj.data"]);
+        let shelf = Shelf::new(&data, &index, &blobs, None, None);
+        let told = RefCell::new(Vec::new());
+        shelf.beyond_basic(&mut std::collections::HashSet::new(), &|e| told.borrow_mut().push(e.to_string()));
+        let told = told.into_inner();
+        assert!(told.iter().any(|t| t.contains("cj.data")), "{told:?}");
+        assert!(told.iter().all(|t| !t.contains("98")), "{told:?}");
+        assert_eq!(blobs.reads("wbx.data"), 1);
     }
 }

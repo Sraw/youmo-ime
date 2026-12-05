@@ -61,6 +61,23 @@ class DemoteLogTest {
         assertTrue(log.state.demoted.isEmpty())
     }
 
+    // undone, two lifted at once come back in the order they were lifted, as the Rust engine's do: 取消往后排 takes the
+    // first that matches
+    @Test
+    fun theLiftedComeBackInTheirOrder() {
+        val bare = Words.of("是", "")
+        for (order in listOf(listOf(shi2, bare), listOf(bare, shi2))) {
+            val log = open()
+            for (w in order) log.demote(shi, w.text, w.reading, on = true)
+            val c = log.commit(row("shi", "是", "shi"))
+            assertTrue(log.state.demoted.isEmpty())
+            assertTrue(log.undoRecent(c.seq, c))
+            assertEquals(order, log.state.demoted[shi]?.toList())
+            log.close()
+            dir.file(LearnLog.FILE).delete()
+        }
+    }
+
     @Test
     fun theLiftingCommitTakenBackDemotesItAgain() {
         val log = open()

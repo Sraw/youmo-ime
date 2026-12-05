@@ -1210,4 +1210,23 @@ mod tests {
         s.apply(&demote(false));
         assert!(s.demoted.is_empty() && s.is_empty());
     }
+
+    // `DemoteLogTest.theLiftedComeBackInTheirOrder`: 取消往后排 takes the first that matches
+    #[test]
+    fn the_lifted_come_back_in_their_order() {
+        for readings in [["shi", ""], ["", "shi"]] {
+            let mut s = LearnState::new();
+            for r in readings {
+                let (text, reading) = (u16s("是"), u16s(r));
+                s.apply(&LearnRecord::Demote { minute: 1, day: 1, code: code(), text, reading, on: true });
+            }
+            let commit = pick(7);
+            let befores = s.apply(&commit);
+            assert!(!s.demoted.contains_key(&code()));
+            let undone = Box::new(commit);
+            s.apply(&LearnRecord::Undo { undone_seq: 7, minute: 3, day: 1, local_day: 20000, undone, befores });
+            let back: Vec<Words> = readings.iter().map(|r| words("是", r)).collect();
+            assert_eq!(s.demoted.get(&code()), Some(&back));
+        }
+    }
 }

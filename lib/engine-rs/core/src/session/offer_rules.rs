@@ -54,3 +54,30 @@ pub fn offers_demoting(
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn offered(pinned: bool, first_page: bool, demoted: bool) -> Offers {
+        offers_demoting(true, || false, || true, || pinned, || false, false, first_page, || demoted)
+    }
+
+    // `OfferRulesTest`: 往后排 on the first page alone, 取消往后排 wherever it is, neither for a pinned word
+    #[test]
+    fn demoting_goes_with_pinning_on_the_first_page() {
+        let o = offered(false, true, false);
+        assert!(o.has(Offer::Pin) && o.has(Offer::Demote) && !o.has(Offer::Undemote));
+        let o = offered(false, false, false);
+        assert!(o.has(Offer::Pin) && !o.has(Offer::Demote) && !o.has(Offer::Undemote));
+        for first_page in [true, false] {
+            let o = offered(false, first_page, true);
+            assert!(o.has(Offer::Undemote) && !o.has(Offer::Demote));
+            let o = offers_demoting(true, || false, || true, || true, || false, false, first_page, || panic!("asked"));
+            assert!(o.has(Offer::Unpin) && !o.has(Offer::Demote) && !o.has(Offer::Undemote));
+        }
+        // not learning: nothing to demote
+        let o = offers_demoting(false, || false, || true, || false, || false, false, true, || false);
+        assert_eq!(o, Offers::NONE);
+    }
+}

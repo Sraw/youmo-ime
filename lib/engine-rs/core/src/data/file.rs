@@ -72,10 +72,15 @@ impl<'a> DataFile<'a> {
     }
 
     pub fn section(&self, id: i32) -> Result<&'a [u8]> {
+        Ok(&self.buf[self.span(id)?])
+    }
+
+    /// Where section [id] lies in the file.
+    pub fn span(&self, id: i32) -> Result<std::ops::Range<usize>> {
         let Some(&(offset, length)) = self.sections.get(&id) else {
             return Err(super::DataError(format!("missing section {id}")));
         };
-        Ok(&self.buf[offset..offset + length])
+        Ok(offset..offset + length)
     }
 
     pub fn bit_packed(&self, id: i32) -> Result<BitPacked<'a>> {

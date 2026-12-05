@@ -17,9 +17,10 @@ use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 
-/// `TableRegistry.Table`: a table's dictionary and remembered words, and its user's words as last coded.
+/// `TableRegistry.Table`: a table's dictionary and remembered words, and its user's words as last coded. The dictionary
+/// owns its file's bytes: letting go of the table frees them once its sessions are gone.
 pub struct Table<'d> {
-    pub dictionary: &'d TableDictionary<'d>,
+    pub dictionary: Rc<TableDictionary<'d>>,
     pub saved: Rc<SavedPhrases<'d>>,
     coded: RefCell<Coding>,
 }
@@ -80,8 +81,8 @@ impl<'d> TableRegistry<'d> {
         if let Some(t) = self.tables.borrow().get(im) {
             return Some(t.clone());
         }
-        let dictionary = shelf.table(im)?;
-        let saved = Rc::new(SavedPhrases::new(dictionary, crate::text::u16s(im), Some(learner.log())));
+        let dictionary: Rc<TableDictionary<'d>> = Rc::new(shelf.table(im)?);
+        let saved = Rc::new(SavedPhrases::new(dictionary.clone(), crate::text::u16s(im), Some(learner.log())));
         let t = Rc::new(Table { dictionary, saved, coded: RefCell::new(Coding::default()) });
         self.tables.borrow_mut().insert(im.to_string(), t.clone());
         Some(t)
@@ -156,7 +157,7 @@ impl<'d> Shared<'d> {
             Some(o) if c.own_at == model.changes => o.clone(),
             _ => {
                 let texts = model.own_texts();
-                let o = Rc::new(CodedWords::new(self.table.dictionary, texts.iter().map(Vec::as_slice)));
+                let o = Rc::new(CodedWords::new(&self.table.dictionary, texts.iter().map(Vec::as_slice)));
                 c.own = Some(o.clone());
                 c.own_at = model.changes;
                 o
@@ -165,7 +166,7 @@ impl<'d> Shared<'d> {
     }
 
     fn none(&self) -> Rc<CodedWords> {
-        Rc::new(CodedWords::new(self.table.dictionary, []))
+        Rc::new(CodedWords::new(&self.table.dictionary, []))
     }
 
     // own, listed and later, as the registry codes them for the model now
@@ -177,7 +178,7 @@ impl<'d> Shared<'d> {
     fn coded_in(&self, model: &UserModel<'d>, lexicon: &Lexicon<'d>, c: &mut Coding) -> [Rc<CodedWords>; 3] {
         let made = lexicon.made();
         let since = lexicon.listed_since();
-        let dictionary = self.table.dictionary;
+        let dictionary = &*self.table.dictionary;
         let own = self.own_in(model, c);
         // recoded only once words were listed other than by add()
         let unchanged = model.listings - c.listed_at == since.len() as i32 - c.listed_from as i32;
@@ -231,7 +232,7 @@ impl<'d> Shared<'d> {
             return a.clone();
         }
         let texts = lexicon.added_texts();
-        let a = Rc::new(CodedWords::new(self.table.dictionary, texts.iter().map(Vec::as_slice)));
+        let a = Rc::new(CodedWords::new(&self.table.dictionary, texts.iter().map(Vec::as_slice)));
         c.added = Some(a.clone());
         c.added_at = at;
         a
@@ -302,7 +303,7 @@ pub fn same_code(
     if !options.auto_select || options.auto_select_length == 0 {
         return Vec::new();
     }
-    let dictionary = table.dictionary;
+    let dictionary = &*table.dictionary;
     if dictionary.rules.is_empty() {
         return Vec::new();
     }

@@ -45,7 +45,8 @@ impl<'d> TableSession<'d> {
         let custom = if alone { Vec::new() } else { self.phrases_under(code) };
         let own = self.own(&mut head, &mut order, &mut found, &blocked_here);
         let placed = if ranks == 0 { to_rank } else { self.weighed(code, to_rank, ranks, &found, &blocked_here) };
-        let table = self.table;
+        // apart from [self], which placing by habit changes
+        let table = &*self.table.clone();
         let text = |at: usize| found.text(at, table);
         let by_habit = self.by_habit(code, placed, ranks, |at| found.item(at).is_none() && !found.spelt(at), text);
         let shown = habit_order::pinned_first(by_habit, pinned.as_deref(), &|at| found.text(at, table));
@@ -66,7 +67,7 @@ impl<'d> TableSession<'d> {
     }
 
     fn head(&self, code: &[u16], blocked_here: &HashSet<Text>, saved: &Rc<ByCode>, no_sort: i64) -> Head<'d> {
-        let (table, o) = (self.table, &self.options);
+        let (table, o) = (&*self.table, &self.options);
         let coded = table.matches(code, o.matching_key);
         let spelt = table.match_pinyin(code, self.pinyin_prefix(code));
         let hidden = |t: &[u16]| self.hidden(blocked_here, t);
@@ -166,14 +167,14 @@ impl<'d> TableSession<'d> {
             self.hidden(blocked_here, &item.text) || (!item.in_table() && self.shared.blocked(&item.text))
         };
         for &at in head.iter() {
-            let item = found.candidate(at, self.table);
+            let item = found.candidate(at, &self.table);
             if !blocked(&item) {
                 return item.text;
             }
         }
         let mut k = head.len();
         while let Some(at) = order.get(k, found) {
-            let item = found.candidate(at, self.table);
+            let item = found.candidate(at, &self.table);
             if !blocked(&item) {
                 return item.text;
             }
@@ -209,7 +210,7 @@ impl<'d> TableSession<'d> {
         if kept == 0 {
             return (order.to_vec(), reach);
         }
-        let table = self.table;
+        let table = &*self.table;
         let whole: HashSet<Text> = order[..kept].iter().map(|&at| found.text(at, table)).collect();
         let mut texts: Vec<Text> = Vec::new();
         for w in used {
@@ -285,7 +286,7 @@ impl<'d> TableSession<'d> {
         {
             return order;
         }
-        let table = self.table;
+        let table = &*self.table;
         // a whole-code table entry, else none
         let kind = |at: usize| -> Option<usize> {
             if found.spelt(at) || found.item(at).is_some() {

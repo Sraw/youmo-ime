@@ -57,7 +57,7 @@ pub struct TableParts<'d> {
 /// (顶字). The pinyin key, or every letter while 拼 is on, hands keys to a [PinyinLookUp]. 重码 are ordered by the
 /// models with 调频, then by habits; commits are learned under the keys alone.
 pub struct TableSession<'d> {
-    pub(super) table: &'d TableDictionary<'d>,
+    pub(super) table: Rc<TableDictionary<'d>>,
     pub(super) options: TableOptions,
     pub(super) saved: Rc<SavedPhrases<'d>>,
     pub(super) shared: Rc<dyn SharedWords + 'd>,
@@ -66,7 +66,7 @@ pub struct TableSession<'d> {
     pub(super) phrases: PhraseBook,
     look_up_mode: Rc<Cell<bool>>,
     look_up: Option<PinyinLookUp<'d>>,
-    slips: Option<TableSlips<'d, 'd>>,
+    slips: Option<TableSlips>,
     input: Text,
     // in a lookup the pinyin's
     cursor: usize,
@@ -98,14 +98,14 @@ fn identity(t: &[u16]) -> Text {
 }
 
 impl<'d> TableSession<'d> {
-    pub fn new(table: &'d TableDictionary<'d>, p: TableParts<'d>) -> Self {
+    pub fn new(table: Rc<TableDictionary<'d>>, p: TableParts<'d>) -> Self {
         let labels = p.options.selection_keys.clone();
         let mut journal = FieldJournal::default();
         journal.tells = true;
         TableSession {
             table,
             pager: Pager::new(p.options.page_size as i32),
-            slips: p.slips.map(|c| TableSlips::new(c, p.options.clone(), table)),
+            slips: p.slips.map(|c| TableSlips::new(c, p.options.clone())),
             look_up: p.pinyin.map(|s| PinyinLookUp::new(s, labels)),
             options: p.options,
             saved: p.saved,
@@ -171,7 +171,7 @@ impl<'d> TableSession<'d> {
     }
 
     fn env(&self) -> Env<'_, 'd> {
-        Env { table: self.table, shared: &*self.shared, language: self.language.as_ref() }
+        Env { table: &self.table, shared: &*self.shared, language: self.language.as_ref() }
     }
 
     // `ranking[i]`
@@ -308,7 +308,7 @@ impl<'d> TableSession<'d> {
     }
 
     fn make_offer(&mut self) -> Option<crate::session::WordOffer> {
-        let (table, options, saved, shared) = (self.table, &self.options, &*self.saved, &*self.shared);
+        let (table, options, saved, shared) = (&*self.table, &self.options, &*self.saved, &*self.shared);
         let language = self.language.as_ref();
         let kind = self.kind();
         let blocked = |code: &[u16], text: &[u16]| {
@@ -342,7 +342,7 @@ impl<'d> TableSession<'d> {
         }
         let learning = self.learning;
         self.predictions.go_on_from(&before[..before.len() - word.text.len()], learning);
-        let table = self.table;
+        let table = &*self.table;
         let first =
             table.matches(&word.code, None).into_iter().find(|&i| table.code(i) == word.code).map(|i| table.text(i));
         let h = self.habits();
@@ -582,7 +582,7 @@ impl<'d> TableSession<'d> {
 
     // a lookup's hint: the text's table code as shown
     fn code_of_fn(&self) -> impl Fn(&[u16]) -> Text + 'd {
-        let (table, options) = (self.table, self.options.clone());
+        let (table, options) = (self.table.clone(), self.options.clone());
         move |t: &[u16]| table.code_of(t).map(|c| options.shown(&c)).unwrap_or_default()
     }
 
@@ -815,7 +815,7 @@ impl<'d> TableSession<'d> {
                 topped: &topped,
                 score: self.language.as_ref().map(|_| &score as &dyn Fn(&[u16]) -> f32),
             };
-            slips.read(c, touch, &self.input, &hooks)
+            slips.read(&self.table, c, touch, &self.input, &hooks)
         };
         self.slips = Some(slips);
         read
@@ -1112,7 +1112,7 @@ impl<'d> TableSession<'d> {
 
     // 往后排 here, by simplified text (a pick's row has it so, and lifts it); never under a wildcard, as pins
     pub(super) fn demoted_here(&self, code: &[u16]) -> HashSet<Text> {
-        if self.wild() {
+        if self.wild() || !self.habits().demotes_any() {
             return HashSet::new();
         }
         self.habits().demoted(&self.keyed(code)).into_iter().map(|w| w.text).collect()

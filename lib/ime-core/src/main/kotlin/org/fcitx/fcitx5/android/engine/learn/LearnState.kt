@@ -110,7 +110,7 @@ class LearnState {
 
     // a demotion a commit's pick lifted, by the commit's seq: its undo puts it back. Only the tail's commits can be
     // undone and the tail is replayed at each open, so this needs no row
-    private val liftedBy = HashMap<Pair<Code, Words>, Long>()
+    private val liftedBy = LinkedHashMap<Pair<Code, Words>, Long>()
     val bars = HashMap<Take, Counted>()
     val enWords = HashMap<String, EnWord>()
     val enPairs = HashMap<Pair<String, String>, Counted>()

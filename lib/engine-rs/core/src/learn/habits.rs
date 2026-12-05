@@ -123,10 +123,12 @@ pub trait Habits: Send + Sync {
     fn reset_table_order(&self, im: &[u16]);
     /// 往后排: the words put past the first page under [code].
     fn demoted(&self, code: &Code) -> Vec<Words>;
-    /// Whether any word is put past the first page anywhere: false, no candidate's code need be asked.
-    fn demotes_any(&self) -> bool {
-        true
+    /// Whether [text] is among [demoted]'s words under [code], asked per candidate without copying them.
+    fn demotes(&self, code: &Code, text: &[u16]) -> bool {
+        self.demoted(code).iter().any(|w| w.text == text)
     }
+    /// Whether any word is put past the first page anywhere: false, no candidate's code need be asked.
+    fn demotes_any(&self) -> bool;
     /// Puts [text] read [reading] past the first page under [code], or ([on] false) back where it ranks.
     fn demote(&self, code: &Code, text: &[u16], reading: &[u16], on: bool);
     /// Whether [text] has an order learned under [code]: uses, or a first there.
@@ -558,6 +560,10 @@ impl Habits for LogHabits {
 
     fn demoted(&self, code: &Code) -> Vec<Words> {
         self.read(|s| s.demoted.get(code).cloned().unwrap_or_default())
+    }
+
+    fn demotes(&self, code: &Code, text: &[u16]) -> bool {
+        self.read(|s| s.demoted.get(code).is_some_and(|set| set.iter().any(|w| w.text == text)))
     }
 
     fn demotes_any(&self) -> bool {

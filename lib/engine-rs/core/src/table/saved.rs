@@ -24,7 +24,7 @@ pub type ByCode = BTreeMap<Text, Vec<Text>>;
 /// The words [im]'s table remembered, as the record keeps them (`table/SavedPhrases.kt`): those the table lacks, in
 /// saved order; reread as the record's table words change. Without a [log] (habits off) nothing is saved.
 pub struct SavedPhrases<'d> {
-    table: &'d TableDictionary<'d>,
+    table: Rc<TableDictionary<'d>>,
     im: Text,
     log: Option<Arc<Mutex<LearnLog>>>,
     // the last [Tapped]: the notice's 撤销 may reach it, from any session of the table
@@ -38,7 +38,7 @@ fn lock(log: &Mutex<LearnLog>) -> std::sync::MutexGuard<'_, LearnLog> {
 }
 
 impl<'d> SavedPhrases<'d> {
-    pub fn new(table: &'d TableDictionary<'d>, im: Text, log: Option<Arc<Mutex<LearnLog>>>) -> Self {
+    pub fn new(table: Rc<TableDictionary<'d>>, im: Text, log: Option<Arc<Mutex<LearnLog>>>) -> Self {
         SavedPhrases { table, im, log, tapped: RefCell::new(None), read: RefCell::new((u64::MAX, -1, Rc::default())) }
     }
 

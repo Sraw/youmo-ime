@@ -180,7 +180,7 @@ impl<'d> Engines<'d> {
             beyond_basic(&word, &mut typed);
         }
         if let Some(shelf) = assets.shelf() {
-            shelf.beyond_basic(&mut typed);
+            shelf.beyond_basic(&mut typed, &|e| assets.tell(e));
         }
         for c in assets.chaizi_chars() {
             beyond_basic(&u16s(&c), &mut typed);

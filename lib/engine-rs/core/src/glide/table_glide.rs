@@ -7,6 +7,7 @@ use crate::learn::imported::java_double_cmp;
 use crate::session::GlideReading;
 use crate::table::TableDictionary;
 use crate::text::Text;
+use std::rc::Rc;
 
 /// `TableGlide.MAX_KEYS`: 五笔's four, 仓颉's five, longer for some phrases.
 pub const MAX_KEYS: usize = 8;
@@ -29,7 +30,7 @@ pub trait TableGlideUser {
 /// Table glide typing (`TableGlide`, 五笔 etc.): a code per glide, walking the table's entries in code order as a
 /// trie. An uncounted entry whose likeliest split has a counted word keeps its score until the version changes.
 pub struct TableGlide<'t> {
-    dictionary: &'t TableDictionary<'t>,
+    dictionary: Rc<TableDictionary<'t>>,
     weights: Weights,
     // each entry's score as first asked, kept till the version changes; built at the first glide. Counted ones are
     // rescored each glide
@@ -41,7 +42,7 @@ pub struct TableGlide<'t> {
 }
 
 impl<'t> TableGlide<'t> {
-    pub fn new(dictionary: &'t TableDictionary<'t>, weights: Weights) -> Self {
+    pub fn new(dictionary: Rc<TableDictionary<'t>>, weights: Weights) -> Self {
         TableGlide { dictionary, weights, scores: None, counted: Vec::new(), scored_for: None, last_steps: 0 }
     }
 
@@ -71,7 +72,9 @@ impl<'t> TableGlide<'t> {
             Some(_) => {}
         }
         self.scored_for = now;
-        let mut search = Search { t: self, user, glide: &mut glide, found: Vec::new() };
+        // held apart from [self], which the search changes
+        let dictionary = self.dictionary.clone();
+        let mut search = Search { t: self, d: &dictionary, user, glide: &mut glide, found: Vec::new() };
         search.visit(0, 0, size);
         let mut found = search.found;
         self.last_steps = glide.steps;
@@ -84,6 +87,7 @@ impl<'t> TableGlide<'t> {
 /// `TableGlide.Search`.
 struct Search<'s, 't, 'l> {
     t: &'s mut TableGlide<'t>,
+    d: &'s TableDictionary<'t>,
     user: &'s dyn TableGlideUser,
     glide: &'s mut GlidePath<'l>,
     found: Vec<GlideReading>,
@@ -91,7 +95,7 @@ struct Search<'s, 't, 'l> {
 
 impl Search<'_, '_, '_> {
     fn visit(&mut self, depth: usize, from: usize, to: usize) {
-        let d = self.t.dictionary;
+        let d = self.d;
         let mut pos = from;
         while pos < to && d.code_length(pos) == depth {
             pos += 1;
@@ -128,14 +132,14 @@ impl Search<'_, '_, '_> {
         if best_score == f32::NEG_INFINITY {
             return;
         }
-        let d = self.t.dictionary;
+        let d = self.d;
         let reading =
             GlideReading { keys: d.code(best), word: d.text(best), score: best_score - cost, pinyin: Text::new() };
         self.found.push(reading);
     }
 
     fn scored(&mut self, i: usize) -> f32 {
-        let d = self.t.dictionary;
+        let d = self.d;
         let scores = self.t.scores.as_mut().expect("scores");
         let s = scores[i];
         if s.is_nan() {

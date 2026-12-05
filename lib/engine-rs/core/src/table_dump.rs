@@ -274,7 +274,7 @@ fn slips<S: WordScorer>(
     };
     let weighing = Weighing { log_prob: &weigh, pick: None };
     let score = |t: &[u16]| words.map_or(0.0, |w| w.log_prob_after(t, &[]));
-    let mut reader = TableSlips::new(c.slips, o.clone(), table);
+    let mut reader = TableSlips::new(c.slips, o.clone());
     let mut input: Vec<u16> = Vec::new();
     for (k, &key) in code.iter().enumerate() {
         let touch = touches.get(k).and_then(Option::as_ref);
@@ -299,7 +299,7 @@ fn slips<S: WordScorer>(
                     topped: &topped,
                     score: words.map(|_| &score as &dyn Fn(&[u16]) -> f32),
                 };
-                reader.read(key, t, &input, &hooks)
+                reader.read(table, key, t, &input, &hooks)
             }
             _ => key,
         };

@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.pinyin.TouchBoxes
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.reading.Zhuyin
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
@@ -46,14 +47,17 @@ class EngineParityTest {
             File(parity, "english/fixture.data").copyTo(File(files, InputMethodCatalog.ENGLISH_DATA), overwrite = true)
             File(parity, "stroke/stroke.data").copyTo(File(files, InputMethodCatalog.STROKE_DATA), overwrite = true)
             // 五笔拼音 over the 五笔 fixture: its own options and lookup are what differ
-            for ((from, to) in listOf("wubi" to "wbx", "wubi" to "wbpy", "cangjie" to "cj", "zrm" to "zrm", "erbi" to "erbi")) {
+            // 五笔 98's as its 86's: which table a word was learned in is what differs
+            val tables = listOf("wubi" to "wbx", "wubi" to "wbpy", "wubi" to "wbx98", "wubi" to "wbpy98", "cangjie" to "cj", "zrm" to "zrm", "erbi" to "erbi")
+            for ((from, to) in tables) {
                 File(parity, "table/$from.data").copyTo(File(files, "${InputMethodCatalog.TABLE_DIR}/$to.data"), overwrite = true)
             }
             for (n in CASES.indices) {
                 val script = Script(Random(SEED + n), parity).also { CASES[n](it) }.lines
                 val out = StringBuilder()
                 val offers = Offers(Random(SEED + n))
-                EngineDump.run(data, files, script.asSequence().flatMap { offers.acted(out) + it }, out)
+                val shown = Shown(Random(SEED + n))
+                EngineDump.run(data, files, script.asSequence().flatMap { offers.acted(out) + shown.named(it, out) }, out)
                 File(dir, "case-$n.tsv").writeText(out.toString())
             }
         }
@@ -91,8 +95,33 @@ class EngineParityTest {
         }
     }
 
+    /**
+     * At recording, a [Script.SHOWN] line made a key the host sends with the text it showed ([Action.Shown]): the last
+     * candidates' text at the index, the one beside it (moved since), or one no longer shown.
+     */
+    private class Shown(private val random: Random) {
+        fun named(line: String, out: CharSequence): String {
+            if (!line.startsWith(Script.SHOWN)) return line
+            val (_, im, event, index) = line.split('\t')
+            val at = out.lastIndexOf("\n=\t")
+            val shown = if (at < 0) emptyList() else out.substring(at + 1).lines().firstOrNull { it.startsWith("c\t") }?.split('\t')?.drop(1).orEmpty()
+            val i = index.toInt().coerceAtMost(maxOf(0, shown.size - 1))
+            val (arg, text) = when {
+                shown.isEmpty() || random.nextInt(6) == 0 -> i to "不"
+                random.nextInt(3) == 0 && shown.size > 1 -> (if (i == 0) 1 else i - 1) to shown[i]
+                else -> i to shown[i]
+            }
+            return "e\t$im\t$event\t$arg\t1\tshowntext\t$text"
+        }
+    }
+
     /** A user on one input method's keyboards: syllables typed as each keyboard sends them, picked, long-pressed. */
     private class Script(private val random: Random, private val parity: File) {
+        companion object {
+            /** A key with the text shown at its index, made by [Shown] at recording: `#shown im event index`. */
+            const val SHOWN = "#shown"
+        }
+
         val lines = ArrayList<String>()
         private var uptime = 1_000L
         private var at = 1_765_000_000_000L
@@ -101,6 +130,9 @@ class EngineParityTest {
         /** Each syllable's keys as event codes, empty where the keyboard cannot type it. */
         var keys: (String) -> List<Int> = { s -> s.map { it.code } }
         var event = EngineEvent.CHAR
+
+        /** What a key carries ([SessionDump.action]'s fields), if anything. */
+        var payload: (Int) -> String? = { null }
         private var vocabulary = SYLLABLES
         private var pool = List(10) { sentence() }
 
@@ -125,16 +157,16 @@ class EngineParityTest {
             }
         }
 
-        fun e(event: Int, arg: Int = 0, learning: Boolean = true) {
+        fun e(event: Int, arg: Int = 0, learning: Boolean = true, carried: String? = null) {
             tick()
-            lines += "e\t$im\t$event\t$arg\t${if (learning) 1 else 0}"
+            lines += "e\t$im\t$event\t$arg\t${if (learning) 1 else 0}" + carried?.let { "\t$it" }.orEmpty()
         }
 
         private fun type(sentence: List<String>) {
             val learning = r(15) != 0
             for (s in sentence) {
                 for (k in keys(s)) {
-                    e(event, k, learning)
+                    e(event, k, learning, payload(k))
                     if (r(30) == 0) {
                         e(EngineEvent.BACKSPACE)
                         e(event, k, learning)
@@ -216,11 +248,12 @@ class EngineParityTest {
 
         private fun text() = SessionDump.esc(List(r(5)) { Character.toString(0x4e00 + r(180)) }.joinToString(""))
 
-        /** [steps] sentences typed and ended, [between] before each. */
-        fun typing(steps: Int, between: () -> Unit = {}) {
+        /** [steps] sentences typed and ended, [between] before each (last, for a trailing lambda), [typed] once each is typed. */
+        fun typing(steps: Int, typed: () -> Unit = {}, between: () -> Unit = {}) {
             repeat(steps) {
                 between()
                 type(if (r(10) < 7) pool.random(random) else sentence())
+                typed()
                 if (r(4) == 0) ask()
                 end()
                 after()
@@ -275,6 +308,23 @@ class EngineParityTest {
             e(EngineEvent.CHAR, key)
             for (c in List(1 + r(2)) { SYLLABLES[r(SYLLABLES.size)] }.joinToString("")) e(EngineEvent.CHAR, c.code)
             e(EngineEvent.PICK, r(3))
+        }
+
+        /** 往后排 by the keyboard's long press or the door, or a key sent with the text it was shown ([SHOWN]). */
+        fun demoting() {
+            val i = r(5)
+            when (r(8)) {
+                0, 1 -> e(EngineEvent.DEMOTE, i)
+                2 -> e(EngineEvent.UNDEMOTE, i)
+                3 -> lines += "!demote\t$im\t$i\t*"
+                4 -> lines += "!undemote\t$im\t$i\t*"
+                5 -> lines += "?offers\t$im\t$i"
+                else -> {
+                    val event = listOf(EngineEvent.PICK, EngineEvent.DEMOTE, EngineEvent.UNDEMOTE, EngineEvent.PIN).random(random)
+                    tick()
+                    lines += "$SHOWN\t$im\t$event\t${r(8)}"
+                }
+            }
         }
 
         /** Up to four characters of the fixture's, as the pad reads them. */
@@ -580,6 +630,68 @@ class EngineParityTest {
                 s.typing(15) { if (s.r(2) == 0) pad() else s.glide(syllables()) }
                 s.lines += "!habits\ton"
                 s.lines += "?inkended"
+            },
+            // 往后排 and keys sent with the text shown: pinyin, the nine keys, 双拼 with taps placed (简拼 off and its
+            // unpaired slips, then each switch back), the tables with 五笔 98 on and off again, and 笔画
+            { s ->
+                s.set("page\t4", "settings")
+                s.letters(InputMethodCatalog.PINYIN)
+                s.typing(90, typed = s::demoting)
+                s.lines += "!list\tDEMOTED"
+                s.lines += "!overview"
+                s.grouped(InputMethodCatalog.T9) { c -> NineKeyLetters.STANDARD.key(c).code }
+                s.typing(30, typed = s::demoting)
+                val scheme = EngineSettings.SCHEMES.getValue("Xiaohe")
+                s.im = InputMethodCatalog.SHUANGPIN
+                // now and then a key beside the one meant, each tapped mid-key or off its middle
+                s.keys = { syl ->
+                    scheme.encode(Syllables.id(syl))?.map { c ->
+                        val near = TouchBoxes.QWERTY.touch(c, 0f, 0f)?.near.orEmpty()
+                        (if (near.isNotEmpty() && s.r(4) == 0) near[s.r(near.size)].char else c).code
+                    }.orEmpty()
+                }
+                s.payload = { k ->
+                    val dx = listOf(0f, 0.2f, -0.2f, 0.45f, -0.45f)[s.r(5)]
+                    TouchBoxes.QWERTY.touch(k.toChar(), 0f, 0f)?.copy(dx = dx)?.let { "key\t${k.toChar()}\t0\t-\t${it.text()}" }
+                }
+                s.set("shuangpin\tXiaohe", "abbrev\toff", "unpairedslips\ton", "settings")
+                s.typing(50, typed = s::demoting)
+                s.set("abbrev\ton", "settings")
+                s.typing(20)
+                s.set("abbrev\toff", "unpairedslips\toff", "settings")
+                s.typing(20)
+                s.payload = { null }
+                s.set("abbrev\ton", "settings")
+                val wubi = s.table("wubi")
+                val codes = (0 until wubi.size).map(wubi::code).filter { it.isNotEmpty() && it[0] in wubi.keys }.distinct()
+                s.words(codes)
+                for (im in listOf(InputMethodCatalog.WUBI, InputMethodCatalog.CANGJIE)) {
+                    s.letters(im)
+                    if (im == InputMethodCatalog.CANGJIE) {
+                        val t = s.table("cangjie")
+                        s.words((0 until t.size).map(t::code).filter { it.isNotEmpty() && it[0] in t.keys }.distinct())
+                    }
+                    s.typing(35, typed = s::demoting)
+                }
+                s.letters(InputMethodCatalog.WUBI)
+                s.words(codes)
+                s.set("wubi98\ton", "settings")
+                s.typing(35, typed = s::demoting)
+                s.letters(InputMethodCatalog.WUBI_PINYIN)
+                s.typing(15, typed = s::demoting)
+                s.lines += "!list\tDEMOTED"
+                s.set("wubi98\toff", "settings")
+                s.letters(InputMethodCatalog.WUBI)
+                s.typing(15, typed = s::demoting)
+                s.im = InputMethodCatalog.STROKE
+                s.keys = { w -> w.map(::strokeKey) }
+                s.words(STROKE_PATTERNS)
+                s.lines += "@context\t${s.im}\ton\t\ts\t-"
+                s.typing(40, typed = s::demoting)
+                s.lines += "!list\tDEMOTED"
+                s.lines += "!removeitems\tDEMOTED"
+                s.lines += "!overview"
+                s.typing(10, typed = s::demoting)
             },
         )
 

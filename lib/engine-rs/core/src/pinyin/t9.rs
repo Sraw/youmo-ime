@@ -1029,11 +1029,11 @@ impl Segmenter for T9Segmenter<'_> {
         })
     }
 
-    // bar-taken letters are the session's to put in; zhuyin symbols and tones are keys sent as codes
     fn initials_alone(&self) -> bool {
         self.initials_alone
     }
 
+    // bar-taken letters are the session's to put in; zhuyin symbols and tones are keys sent as codes
     fn reads(&self, c: u16) -> bool {
         self.letters.is_code(c) && !self.letters.letters(c).is_empty() || self.spelling.reads_own(c)
     }

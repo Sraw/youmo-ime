@@ -100,7 +100,8 @@ into the Kotlin user words on every lookup, and go once the user words move.
 
 1. **Golden files** (`lib/engine-rs/parity/`): a small made-up `pinyin.data` and the Kotlin decoder's
    candidates over it: full pinyin with typos on and off, each decoding feature (`features.tsv`), the five
-   双拼 schemes, the grouped keyboards and 注音 (`keyed.tsv`), and 双拼 on grouped keys. `:lib:ime-eval`'s `RustParityTest` holds the Kotlin decoder
+   双拼 schemes (with 简拼 off and the unpaired slips under each pair of switches, taps placed), the grouped
+   keyboards and 注音 (`keyed.tsv`), and 双拼 on grouped keys. `:lib:ime-eval`'s `RustParityTest` holds the Kotlin decoder
    to them and `cargo test` the Rust one, so a change to either fails in CI. A deliberate change to
    decoding: `./gradlew :lib:ime-eval:test -Pparity.record=true`, then `cargo test`. Learning likewise
    (`parity/learn/`, `LearnParityTest`): made-up `learn.log`s of every record (a snapshot first in half of
@@ -218,20 +219,22 @@ into the Kotlin user words on every lookup, and go once the user words move.
    What the stand-in and the hooks were told follows each step.
    The engine behind its doors (`parity/engine/`, `EngineParityTest` through ime-eval's `EngineDump`): `Engines`
    on `fixture.data` with made-up emoji and 拆字 files, the English fixture, the 笔画 goldens' `stroke.data` and the
-   table goldens' four tables (五笔 twice, as 五笔 and 五笔拼音),
+   table goldens' four tables (五笔 four times, as 五笔 and 五笔拼音, 86 and 98),
    learning into a log under a script's clocks, driven as the host drives it: `EngineHost.event` with the addon's
    event numbers and the private-use codes of the grouped keyboards (through `KeyboardPair`), settings and field
    contexts, `candidates` and `offers`; the management door's `LearningOp`s on what is shown (long-press menus,
    pins, deletes, blocks, 不联想, reports, undo, overview and lists, removals, 清掉最近, 清空学到的, the habits switch)
    and the user's words added, blocked and listed with their counts; glides (`g`) and the handwriting pad's readings
-   (`i`) as the keyboard hands them in. Nine cases: full pinyin with 拆字, 候选词注音,
+   (`i`) as the keyboard hands them in. Ten cases: full pinyin with 拆字, 候选词注音,
    fuzzy pairs and habits off and on; the 14, 18 and nine keys, a layout's own and 注音's nine through the pair;
    three 双拼 schemes as hardware keys and on the 18 keys; the nine keys alone and 注音; English and back; 笔画查字 by
    full pinyin's u and 双拼's capital U; 笔画 on its keyboard (its order and offers off, habits off) and 笔画筛选's
    strokes after pinyin, the nine keys and 五笔; the five tables with codes cut short, glided and looked up, their
    offers to remember words acted on as the keyboard acts on them, their settings, `sameCodes` across them with
    words added, `tableKeys` and `tableKeyboard`, their order reset; glides on full pinyin, the nine keys, 双拼,
-   English and 五笔, and the pad's readings over pinyin, the nine keys, English, 五笔 and 笔画. After each event the snapshot, the first page's candidates and their
+   English and 五笔, and the pad's readings over pinyin, the nine keys, English, 五笔 and 笔画; 往后排 from the
+   keyboard and the door with keys sent with the text shown, on pinyin, the nine keys, 双拼 with taps placed (简拼 off
+   and the unpaired slips), 五笔, 仓颉, 五笔 98 on and off and 笔画. After each event the snapshot, the first page's candidates and their
    readings; each answer of the management door. `core/tests/engine_parity.rs` holds the Rust `Engines` to them.
    The pinyin decoders over one user model share their look-ahead (`DecoderExtensions`, Kotlin's
    `decoderExtensions`): made by the first decoder to look ahead, with the scores then, kept for sessions made later

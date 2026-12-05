@@ -34,7 +34,7 @@ fn check(kind: &str) {
         .flat_map(|l| [l, "\n"])
         .collect();
     let mut actual = String::new();
-    table_session_dump::run(&table, &data, &script, &mut actual);
+    table_session_dump::run(std::rc::Rc::new(table), &data, &script, &mut actual);
     // the first line that differs, not the whole file
     for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
         assert_eq!(e, a, "{name} line {}", i + 1);

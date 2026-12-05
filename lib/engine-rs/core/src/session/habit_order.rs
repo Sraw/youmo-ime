@@ -412,11 +412,15 @@ impl HabitOrder {
             let m = view.mine_order(&u16s(&c.text));
             if m >= 0 { m } else { i64::MAX }
         };
-        let mut out: Vec<Cand> =
-            typed.iter().filter(|c| alone_shape(cx, graph, c, readings) == Shape::Alone).cloned().collect();
-        out.sort_by(|a, b| mine(a).cmp(&mine(b)).then(b.score.total_cmp(&a.score)));
+        // each word's own order asked once, not per comparison
+        let mut out: Vec<(i64, Cand)> = typed
+            .iter()
+            .filter(|c| alone_shape(cx, graph, c, readings) == Shape::Alone)
+            .map(|c| (mine(c), c.clone()))
+            .collect();
+        out.sort_by(|a, b| a.0.cmp(&b.0).then(b.1.score.total_cmp(&a.1.score)));
         out.truncate(habit_ranker::ALONE_WORDS);
-        out
+        out.into_iter().map(|(_, c)| c).collect()
     }
 
     /// `walk`: [words] as the model has them along [graph] to [end]; None if one is none, blocked, or unread there.
@@ -1059,4 +1063,28 @@ fn words_of(cx: &Ctx, graph: &SyllableGraph, c: &Cand, readings: &mut Readings) 
 // [word] read along [graph] from [from] to [to], each syllable spelt
 fn spelt(cx: &Ctx, graph: &SyllableGraph, from: usize, to: usize, word: i32) -> Option<Reading> {
     reading(graph, from, to, word, &cx.data.dictionary, cx.own_of(word), &mut |_, s| u16s(syllables().spelling(s)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pinyin::{Fuzzy, PinyinSegmenter, Segmenter};
+
+    fn spelled(input: &str, fuzzy: &[Fuzzy]) -> Option<String> {
+        let typed: Vec<u16> = input.encode_utf16().collect();
+        let graph = PinyinSegmenter::with(fuzzy, false, false).segment_touched(&typed, None, None);
+        spelled_whole(&graph, typed.len())
+    }
+
+    // `PinyinSessionGlideHabitTest`: a glide's code is the syllables it spells, one spelling whichever way it is cut
+    #[test]
+    fn a_glide_is_coded_by_the_syllables_it_spells_whichever_way() {
+        assert_eq!(spelled("xian", &[]).as_deref(), Some("xian"));
+        assert_eq!(spelled("xi'an", &[]).as_deref(), Some("xian"));
+        assert_eq!(spelled("nihao", &[]).as_deref(), Some("nihao"));
+        // read only by a fuzzy pair (fai as hai), or a lone initial: no spelling of its own
+        let fh = Fuzzy::of_name("F_H").unwrap();
+        assert_eq!(spelled("fai", &[fh]), None);
+        assert_eq!(spelled("nh", &[]), None);
+    }
 }
