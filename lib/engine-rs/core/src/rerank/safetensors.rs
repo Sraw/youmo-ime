@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::json::{self, Value};
+use super::kernel::MatrixKernel;
 use super::matrix::Matrix;
 use crate::data::{DataError, Result, ensure};
 use crate::text::{Text, lossy, u16s};
@@ -198,14 +199,21 @@ impl<'a> Safetensors<'a> {
         Ok(bytes.chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().unwrap())).collect())
     }
 
-    /// `matrix`: I8 with an F32 `.scale` per row, read in place; or F32.
-    pub fn matrix(&self, name: &str, rows: usize, columns: usize) -> Result<Matrix<'a>> {
+    /// `matrix`: I8 with an F32 `.scale` per row, read in place and multiplied by `kernel`; or F32.
+    pub fn matrix(
+        &self,
+        name: &str,
+        rows: usize,
+        columns: usize,
+        kernel: &'static dyn MatrixKernel,
+    ) -> Result<Matrix<'a>> {
         let e = self.entry(name)?;
         ensure!(e.shape == [rows, columns], "{name}: expected [{rows}, {columns}], got {}", shape_text(&e.shape));
         if e.dtype == u16s("F32") {
             return Ok(Matrix::Floats { rows, columns, w: self.floats(name, &[rows, columns])? });
         }
         let q = &self.bytes[self.data_start + e.from..self.data_start + e.to];
-        Ok(Matrix::Quantized { rows, columns, q, scales: self.floats(&format!("{name}.scale"), &[rows])? })
+        let scales = self.floats(&format!("{name}.scale"), &[rows])?;
+        Ok(Matrix::Quantized { rows, columns, q, scales, kernel })
     }
 }

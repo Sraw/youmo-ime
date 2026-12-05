@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::kernel::{dot_f, dot_q8, times_many_q8};
+use super::kernel::{MatrixKernel, dot_f, dot_q8};
 
 /// `Matrix.kt`: a row-major weight matrix, int8 with a scale per row read in place (multiplied on int8-rounded
-/// vectors), or floats (`Matrix.Floats`, whose column-major layout in Kotlin is for the JIT: each row sums in
+/// vectors by its kernel), or floats (`Matrix.Floats`, whose column-major layout in Kotlin is for the JIT: each row sums in
 /// [`dot_f`]'s order either way).
 pub enum Matrix<'a> {
-    Quantized { rows: usize, columns: usize, q: &'a [u8], scales: Vec<f32> },
+    Quantized { rows: usize, columns: usize, q: &'a [u8], scales: Vec<f32>, kernel: &'static dyn MatrixKernel },
     Floats { rows: usize, columns: usize, w: Vec<f32> },
 }
 
@@ -39,7 +39,9 @@ impl<'a> Matrix<'a> {
     /// `timesMany`: `m` vectors laid one after another in `x`, into `y` likewise.
     pub fn times_many(&self, x: &[f32], m: usize, y: &mut [f32]) {
         match self {
-            Matrix::Quantized { rows, columns, q, scales } => times_many_q8(q, scales, *rows, *columns, x, m, y),
+            Matrix::Quantized { rows, columns, q, scales, kernel } => {
+                kernel.times_many_q8(q, scales, *rows, *columns, x, m, y)
+            }
             Matrix::Floats { rows, columns, w } => {
                 for v in 0..m {
                     let xv = &x[v * columns..(v + 1) * columns];

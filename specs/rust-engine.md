@@ -77,7 +77,7 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
 - **The same files.** Data files keep their versions and layouts; files the engine writes (`learn.log`,
   user dictionaries) are read by the port as they are on phones today.
 - **Safe Rust in `core`** (`unsafe_code = "forbid"`): bounds are checked as data opens, then reads index
-  slices. The CLI and the binding crates may map files.
+  slices. The CLI and the binding crates may map files; SIMD lives in `kernel`.
 - **Kotlin names, Rust style.** Each Rust item names the Kotlin one it ports, so a change to one is
   found in the other.
 
@@ -452,6 +452,12 @@ per line.
   libm: the Kotlin kernel's exp and log are Cephes formulas in plain float operations, ported as they are, its
   only library calls are `sqrt` and `floor` (exact in IEEE), no fused multiply-add on either side, and the int8
   products are exact integers. The Kotlin one's read ahead on another thread is a call here (`Scorer::read_next`).
+  The int8 products go through `rerank::kernel::MatrixKernel` (Kotlin's `MatrixKernel`); `Scalar` is the reference,
+  and `SentenceModel::load_with` takes another.
+- `kernel` (`youmo-engine-kernel`): youmo-matrix's C++ kernel as that `MatrixKernel`, the one crate besides the
+  bindings with `unsafe`: SDOT where the CPU has dotprod (detected at run time) and the columns are 16s, NEON's
+  widening multiplies (MLAL) for several vectors, else the scalar loop; the scalar bits on each, held by its tests,
+  and `cargo bench -p youmo-engine-kernel` times them on the models' shapes.
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `engine-dump` over a directory of scripts too (the
   UAT cases'); `table-dump`, `stroke-dump`,
   `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump`, `session-dump`, `stroke-session-dump`,
