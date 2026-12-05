@@ -35,6 +35,15 @@ class EngineChoice<P>(
     var kept: Kind? = null
         private set
 
+    /** Why the Rust engine, though wanted, was last made as Kotlin's: its factory threw (its library did not load). */
+    @Volatile
+    var rustFailed: Throwable? = null
+        private set
+
+    /** Told of [rustFailed] as it happens, for the log. */
+    @Volatile
+    var onRustFailed: (Throwable) -> Unit = {}
+
     // closed with its writes still running
     @Volatile
     private var lingering: EngineDoors? = null
@@ -44,7 +53,22 @@ class EngineChoice<P>(
         lingering?.awaitWrites(lingerWaitMillis)
         lingering = null
         val rust = rust.takeIf { (kept ?: if (rustWanted()) Kind.RUST else Kind.KOTLIN) == Kind.RUST }
-        return (rust ?: kotlin)(parts).also { inUse = if (rust != null) Kind.RUST else Kind.KOTLIN }
+        if (rust != null) {
+            // a library that does not load is a build's fault, not the user's: typing goes on with Kotlin's
+            val failed = try {
+                return rust(parts).also {
+                    inUse = Kind.RUST
+                    rustFailed = null
+                }
+            } catch (e: LinkageError) {
+                e
+            } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
+                e
+            }
+            rustFailed = failed
+            onRustFailed(failed)
+        }
+        return kotlin(parts).also { inUse = Kind.KOTLIN }
     }
 
     /** Closes [engine], the one [make] made last, and waits for its writes; false if they outlast the wait. */

@@ -81,4 +81,25 @@ class EngineChoiceTest {
         assertEquals(KOTLIN, choice.made())
         assertEquals(listOf(5L, 30L), late.waits)
     }
+
+    // the library not loading (a build's fault) leaves typing to Kotlin's engine, told each time, and a later make tries again
+    @Test
+    fun aRustFactoryThatThrowsFallsBackToKotlins() {
+        var failure: Throwable? = UnsatisfiedLinkError("no libyoumo_engine_ffi.so")
+        val told = ArrayList<Throwable>()
+        val choice = choice(wanted = true).apply {
+            rust = { failure?.let { throw it } ?: Door(RUST) }
+            onRustFailed = { told += it }
+        }
+        assertEquals(KOTLIN, choice.made())
+        assertTrue(choice.rustFailed is UnsatisfiedLinkError)
+        failure = IllegalStateException("a conversion")
+        assertEquals(KOTLIN, choice.made())
+        assertTrue(choice.rustFailed is IllegalStateException)
+        assertNull("nothing kept: only a close that times out keeps", choice.kept)
+        failure = null
+        assertEquals(RUST, choice.made())
+        assertNull(choice.rustFailed)
+        assertEquals(2, told.size)
+    }
 }
