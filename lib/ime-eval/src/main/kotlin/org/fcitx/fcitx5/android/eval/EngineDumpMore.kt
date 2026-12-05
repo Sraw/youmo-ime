@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
+import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
@@ -34,7 +35,10 @@ import java.nio.file.Files
  * `@slotexport` keeps the export's lines as a slot; `@import file line...` answers `Q added blocked unread learned
  * imported`; `@addenglish text` `Q 1|0`; `@forgetenglish text...`; `@dropimport batch` `Q count|-`; `@restoreimport
  * batch` `Q 1|0`. `?pinyinof`, `?bounds`, `?logprobs` (float bits), `?charsyl`, `?charreading` take texts and answer
- * a `Q` line each; `?rareheld text...` answers `Q` with those held; `?raregrid`, `?english`, `?export`, `?batches`,
+ * a `Q` line each; `?rareheld text...` answers `Q` with those held; `?card im i text|*|+ [1]` the card of the candidate at i (`*`
+ * the engine's text there, `+` that as [shown] has it and the card asked through it; `1` i on the page shown): `Q -`, `Q Looked` or `Q Char line` then a
+ * character card's lines, `Q Word line` then a word card's (as [ReadingDump] writes them), `Q Line text line`;
+ * `?charcard char [reading]` a character card's lines (reading as `hang2`, `chun?`); `?raregrid`, `?english`, `?export`, `?batches`,
  * `?imported batch|-`; `?samecodes im,im text...` a `Q text im:word,...` line per text cut short; `?tablekeys im`
  * the codes read, `?tablekeyboard im` `Q codes lookingUp labels roots lookUpKey` or `-`. `!removewords KIND i,i|all`, `!restorecorrection text...`, `!resettableorder im`, `!backup
  * KEPT|DELETE i|PEEK slot|RESTORE slot|RESTORE_KEPT i|REVERT|COPY|AUTO on|off`: a backup answers `L Backup ok
@@ -50,6 +54,7 @@ import java.nio.file.Files
  * text...` `Q text alike...`.
  */
 internal class EngineDumpMore(private val host: Host) {
+
     interface Host {
         val engines: Engines
 
@@ -146,6 +151,8 @@ internal class EngineDumpMore(private val host: Host) {
             "?pinyinof" -> texts(f).let { t -> e.pinyinsOf(t).let { m -> t.forEach { q(esc(it), m[it]?.let(::esc) ?: "-") } } }
             "?bounds" -> texts(f).let { t -> e.wordBoundaries(t).let { m -> t.forEach { q(esc(it), m.getValue(it).joinToString(",")) } } }
             "?logprobs" -> texts(f).let { t -> e.logProbs(t).forEachIndexed { i, p -> q(esc(t[i]), java.lang.Float.floatToRawIntBits(p)) } }
+            "?card" -> card(f)
+            "?charcard" -> lines { ReadingDump.charLines(e.charCardOf(SessionDump.unesc(f[1]), f.getOrNull(2)?.let(ReadingDump::cardReading)), it) }
             "?charsyl" -> texts(f).forEach { c -> q(esc(c), e.charSyllables()[c.codePointAt(0)]?.joinToString(",") ?: "-") }
             "?charreading" -> texts(f).forEach { c -> q(esc(c), esc(e.charReading(c))) }
             "?rareheld" -> texts(f).let { t -> e.rareHeld(t).let { held -> q(*t.filter { it in held }.map(::esc).toTypedArray()) } }
@@ -199,6 +206,30 @@ internal class EngineDumpMore(private val host: Host) {
     private fun filled(t: String) = t.replace("^", commit)
 
     private fun read(s: String) = if (s == "-") null else SessionDump.unesc(s)
+
+    // `?card im i text|*|+ [1]`
+    private fun card(f: List<String>) {
+        val (im, i) = f[1] to f[2].toInt()
+        val own = { host.engines.candidates(im, i, 1).firstOrNull()?.text.orEmpty() }
+        val text = when (f[3]) {
+            "*" -> own()
+            "+" -> shown(own())
+            else -> SessionDump.unesc(f[3])
+        }
+        val through: (String) -> String = if (f[3] == "+") ::shown else { t -> t }
+        when (val c = host.engines.card(im, i, text, paged = f.getOrNull(4) == "1", shown = through)) {
+            null -> q("-")
+            is CandidateCard.Looked -> q("Looked").also { lines { ReadingDump.charLines(c.card, it) } }
+            is CandidateCard.Char -> q("Char", esc(c.line)).also { lines { ReadingDump.charLines(c.card, it) } }
+            is CandidateCard.Word -> q("Word", esc(c.line)).also { lines { ReadingDump.wordLines(c.card, it) } }
+            is CandidateCard.Line -> q("Line", esc(c.text), esc(c.line))
+        }
+    }
+
+    // lines [write] writes, each through the host
+    private fun lines(write: (Appendable) -> Unit) {
+        StringBuilder().also(write).lineSequence().filter(String::isNotEmpty).forEach { l -> l.split('\t').let { host.line(it[0], it.drop(1)) } }
+    }
 
     private fun ask(a: VoiceEdits.Ask?) {
         if (a == null) return q("-")
@@ -254,6 +285,11 @@ internal class EngineDumpMore(private val host: Host) {
 
     /** A remade engine's files: [Engines]' own over [userDir], the install's id and [rareChars]. */
     companion object {
+        // the app's shown form for `?card`: a few made-up traditional characters
+        private val TRADITIONAL = mapOf('东' to '東', '个' to '個', '书' to '書', '亚' to '亞', '业' to '業', '为' to '爲')
+
+        fun shown(text: String) = text.map { TRADITIONAL[it] ?: it }.joinToString("")
+
         fun files(userDir: File?) = userDir?.let { it.mkdirs(); JvmFiles(it) }
 
         fun installFile(install: File?) = install?.let(::JvmFile)

@@ -206,6 +206,11 @@ impl More {
                     q(out, &[esc(x), (p.to_bits() as i32).to_string()]);
                 }
             }
+            "?card" => card(e, f, out),
+            "?charcard" => {
+                let reading = f.get(2).map(|r| crate::reading::dump::card_reading(r));
+                crate::reading::dump::char_card_lines(e.char_card_of(&lossy(&unesc(f[1])), reading).as_ref(), out);
+            }
             "?charsyl" => {
                 let all = e.char_syllables();
                 for c in texts(f) {
@@ -410,6 +415,44 @@ fn read(s: &str) -> Option<Text> {
 
 fn joined(v: &[i32], by: &str) -> String {
     v.iter().map(i32::to_string).collect::<Vec<_>>().join(by)
+}
+
+// the app's shown form for `?card`: a few made-up traditional characters
+fn shown(text: &str) -> String {
+    const TRADITIONAL: [(char, char); 6] =
+        [('东', '東'), ('个', '個'), ('书', '書'), ('亚', '亞'), ('业', '業'), ('为', '爲')];
+    text.chars().map(|c| TRADITIONAL.iter().find(|t| t.0 == c).map_or(c, |t| t.1)).collect()
+}
+
+// `?card im i text|*|+ [1]`
+fn card(e: &mut Engines, f: &[&str], out: &mut String) {
+    use crate::reading::CandidateCard;
+    use crate::reading::dump::{char_card_lines, word_card_lines};
+    let (im, i) = (f[1], f[2].parse().expect("an index"));
+    let mut own = || e.candidates(im, i, 1).into_iter().next().map(|c| lossy(&c.text)).unwrap_or_default();
+    let text = match f[3] {
+        "*" => own(),
+        "+" => shown(&own()),
+        t => lossy(&unesc(t)),
+    };
+    let as_is = |t: &str| t.to_string();
+    let through: &dyn Fn(&str) -> String = if f[3] == "+" { &shown } else { &as_is };
+    match e.card(im, i, &text, f.get(4) == Some(&"1"), through) {
+        None => q(out, &["-".into()]),
+        Some(CandidateCard::Looked(c)) => {
+            q(out, &["Looked".into()]);
+            char_card_lines(Some(&c), out);
+        }
+        Some(CandidateCard::Char { line, card }) => {
+            q(out, &["Char".into(), esc(&u16s(&line))]);
+            char_card_lines(Some(&card), out);
+        }
+        Some(CandidateCard::Word { line, card }) => {
+            q(out, &["Word".into(), esc(&u16s(&line))]);
+            word_card_lines(&card, out);
+        }
+        Some(CandidateCard::Line { text, line }) => q(out, &["Line".into(), esc(&u16s(&text)), esc(&u16s(&line))]),
+    }
 }
 
 fn ask(a: Option<&Ask>, out: &mut String) {

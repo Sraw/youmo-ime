@@ -47,7 +47,8 @@ const SEPARATOR: char = '/';
 /// Between readings on a held candidate's compact line ([`CandidateReadings::line_of`]).
 const LINE_SEPARATOR: &str = " / ";
 /// After them when there are more than shown: hé/hè….
-const MORE: char = '…';
+/// `MORE`: what is left unread.
+pub const MORE: char = '…';
 const MAX_SHOWN: usize = 2;
 // the longest word looked for in a candidate's text, in UTF-16 units
 const MAX_WORD: usize = 8;

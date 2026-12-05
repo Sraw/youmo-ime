@@ -198,90 +198,26 @@ impl<'d> ReadingDump<'d> {
     }
 
     fn cards(&self, f: &[&str], out: &mut String) {
-        let strokes_named = |n: i32| format!("{n} 画");
-        let stroke_named = |s: StrokeShape| s.shown().to_string();
-        let words = Words {
-            readings: "读音 ".into(),
-            radical: "部首 ".into(),
-            parts: "拆字 ".into(),
-            order: "笔顺 ".into(),
-            between: "、".into(),
-            comma: "，".into(),
-            strokes: &strokes_named,
-            stroke: &stroke_named,
-        };
         let text = f.get(1).copied().unwrap_or("");
         if f[0] == "K" {
             let pinyin = self.readings.of(text, ReadingStyle::Pinyin, None);
             let zhuyin = self.readings.of(text, ReadingStyle::Zhuyin, None);
-            let c = WordCard::of(text, &pinyin, &zhuyin, self.info);
-            out.push_str(&format!(
-                "K\t{}\t{}\t{}\n",
-                c.line(ReadingStyle::Pinyin),
-                c.line(ReadingStyle::Zhuyin),
-                c.spoken(&words)
-            ));
-            for r in &c.rows {
-                out.push_str(&format!(
-                    "k\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
-                    r.text,
-                    r.pinyin,
-                    r.zhuyin,
-                    r.radical.as_deref().unwrap_or("-"),
-                    r.strokes.map_or("-".into(), |s| s.to_string()),
-                    r.reading.map_or("-".into(), |c| card(&c)),
-                    r.spoken(&words)
-                ));
-            }
+            word_card_lines(&WordCard::of(text, &pinyin, &zhuyin, Some(self.info)), out);
             return;
         }
-        let first = f.get(2).map(|s| {
-            let last = s.chars().last().expect("a reading");
-            let spelling = &s[..s.len() - last.len_utf8()];
-            CardReading { syllable: syllables().id(spelling), tone: last.to_digit(10).map(|t| t as i32) }
-        });
+        let first = f.get(2).map(|s| card_reading(s));
         let strokes = self.strokes;
-        let Some(c) = CharCard::of(
+        let c = CharCard::of(
             text,
             &self.before,
             &self.readings,
             &self.data.char_readings,
             &self.data.vocabulary,
-            self.info,
+            Some(self.info),
             || strokes,
             first,
-        ) else {
-            out.push_str("C\t-\n");
-            return;
-        };
-        let parts = c.parts.as_ref().map_or("-".into(), |p| {
-            p.iter().map(|p| format!("{}:{}", p.text, p.pinyin.as_deref().unwrap_or("-"))).collect::<Vec<_>>().join(" ")
-        });
-        let order = c
-            .stroke_order
-            .as_ref()
-            .map_or("-".into(), |o| o.iter().map(|&s| ordinal(s).to_string()).collect::<Vec<_>>().join(" "));
-        out.push_str(&format!(
-            "C\t{}\t{}\t{}\t{parts}\t{order}\n",
-            c.text,
-            c.radical.as_deref().unwrap_or("-"),
-            c.strokes.map_or("-".into(), |s| s.to_string())
-        ));
-        for (i, r) in c.readings.iter().enumerate() {
-            out.push_str(&format!(
-                "c\t{i}\t{}\t{}\t{}\t{}\n",
-                r.pinyin,
-                r.zhuyin,
-                r.examples.join(" "),
-                u8::from(r.in_word)
-            ));
-        }
-        out.push_str(&format!("s\t{}\n", c.spoken(&words)));
-        out.push_str(&format!(
-            "o\t{}\tp\t{}\n",
-            c.order_shown().unwrap_or_else(|| "-".into()),
-            c.parts_shown().unwrap_or_else(|| "-".into())
-        ));
+        );
+        char_card_lines(c.as_ref(), out);
     }
 
     // `word=syl.syl`, `!` first for a word without an id
@@ -298,4 +234,87 @@ impl<'d> ReadingDump<'d> {
             })
             .collect()
     }
+}
+
+/// `syl` and a tone digit (`hang2`), anything else for a tone not known (`chun?`).
+pub fn card_reading(s: &str) -> CardReading {
+    let last = s.chars().last().expect("a reading");
+    let spelling = &s[..s.len() - last.len_utf8()];
+    CardReading { syllable: syllables().id(spelling), tone: last.to_digit(10).map(|t| t as i32) }
+}
+
+fn spoken_words<R>(f: impl FnOnce(&Words) -> R) -> R {
+    let strokes_named = |n: i32| format!("{n} 画");
+    let stroke_named = |s: StrokeShape| s.shown().to_string();
+    f(&Words {
+        readings: "读音 ".into(),
+        radical: "部首 ".into(),
+        parts: "拆字 ".into(),
+        order: "笔顺 ".into(),
+        between: "、".into(),
+        comma: "，".into(),
+        strokes: &strokes_named,
+        stroke: &stroke_named,
+    })
+}
+
+/// A word card as the dumps write it: `K` its lines and spoken form, a `k` line per character.
+pub fn word_card_lines(c: &WordCard, out: &mut String) {
+    spoken_words(|words| {
+        out.push_str(&format!(
+            "K\t{}\t{}\t{}\n",
+            c.line(ReadingStyle::Pinyin),
+            c.line(ReadingStyle::Zhuyin),
+            c.spoken(words)
+        ));
+        for r in &c.rows {
+            out.push_str(&format!(
+                "k\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+                r.text,
+                r.pinyin,
+                r.zhuyin,
+                r.radical.as_deref().unwrap_or("-"),
+                r.strokes.map_or("-".into(), |s| s.to_string()),
+                r.reading.map_or("-".into(), |c| card(&c)),
+                r.spoken(words)
+            ));
+        }
+    });
+}
+
+/// A character card as the dumps write it: `C`, a `c` line per reading, `s` spoken, `o` order and parts; `C -` for
+/// none.
+pub fn char_card_lines(c: Option<&CharCard>, out: &mut String) {
+    let Some(c) = c else {
+        out.push_str("C\t-\n");
+        return;
+    };
+    let parts = c.parts.as_ref().map_or("-".into(), |p| {
+        p.iter().map(|p| format!("{}:{}", p.text, p.pinyin.as_deref().unwrap_or("-"))).collect::<Vec<_>>().join(" ")
+    });
+    let order = c
+        .stroke_order
+        .as_ref()
+        .map_or("-".into(), |o| o.iter().map(|&s| ordinal(s).to_string()).collect::<Vec<_>>().join(" "));
+    out.push_str(&format!(
+        "C\t{}\t{}\t{}\t{parts}\t{order}\n",
+        c.text,
+        c.radical.as_deref().unwrap_or("-"),
+        c.strokes.map_or("-".into(), |s| s.to_string())
+    ));
+    for (i, r) in c.readings.iter().enumerate() {
+        out.push_str(&format!(
+            "c\t{i}\t{}\t{}\t{}\t{}\n",
+            r.pinyin,
+            r.zhuyin,
+            r.examples.join(" "),
+            u8::from(r.in_word)
+        ));
+    }
+    spoken_words(|words| out.push_str(&format!("s\t{}\n", c.spoken(words))));
+    out.push_str(&format!(
+        "o\t{}\tp\t{}\n",
+        c.order_shown().unwrap_or_else(|| "-".into()),
+        c.parts_shown().unwrap_or_else(|| "-".into())
+    ));
 }

@@ -31,6 +31,7 @@ import org.fcitx.fcitx5.android.eval.SessionDump
 import org.fcitx.fcitx5.android.input.voice.VoiceEdits
 import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
+import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import java.io.File
 import java.io.Writer
@@ -244,11 +245,19 @@ class ScriptedEngines(val real: Engines) {
         return real.rareGrid()
     }
 
-    // what the dump has no line for asks without changing anything: left out of the script
-    fun card(im: String, index: Int, text: String, paged: Boolean = false, shown: (String) -> String = { it }): CandidateCard? =
-        real.card(im, index, text, paged, shown)
+    fun card(im: String, index: Int, text: String, paged: Boolean = false, shown: (String) -> String = AS_IS): CandidateCard? {
+        if (shown !== AS_IS || text in setOf("*", "+")) s.stop("card shown converted") else s.line("?card", im, index, esc(text), if (paged) "1" else "0")
+        return real.card(im, index, text, paged, shown)
+    }
 
-    fun charCardOf(char: String, reading: CardReading?): CharCard? = real.charCardOf(char, reading)
+    fun charCardOf(char: String, reading: CardReading?): CharCard? {
+        when {
+            reading == null -> s.line("?charcard", esc(char))
+            reading.syllable < 0 -> s.stop("charCardOf an unknown syllable")
+            else -> s.line("?charcard", esc(char), Syllables.spelling(reading.syllable) + (reading.tone ?: "?"))
+        }
+        return real.charCardOf(char, reading)
+    }
 
     fun voiceHomophones(words: List<UserWord>): VoiceHomophones = real.voiceHomophones(words)
 
@@ -344,6 +353,9 @@ class ScriptedEngines(val real: Engines) {
     fun close() = real.close()
 
     private companion object {
+        // the text as the app shows it, unconverted: what the dump's `?card` reads
+        val AS_IS: (String) -> String = { it }
+
         fun on(v: Boolean) = if (v) "on" else "off"
 
         fun b(v: Boolean) = if (v) "1" else "0"

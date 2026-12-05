@@ -99,26 +99,8 @@ internal class ReadingDump(private val data: PinyinData, private val info: CharI
 
     private fun cards(f: List<String>, out: Appendable) {
         val text = f.getOrElse(1) { "" }
-        if (f[0] == "K") {
-            val card = WordCard.of(text, readings.of(text, ReadingStyle.PINYIN), readings.of(text, ReadingStyle.ZHUYIN), info)
-            out.append("K\t${card.line(ReadingStyle.PINYIN)}\t${card.line(ReadingStyle.ZHUYIN)}\t${card.spoken(WORDS)}\n")
-            for (r in card.rows) out.append("k\t${r.text}\t${r.pinyin}\t${r.zhuyin}\t${r.radical ?: "-"}\t${r.strokes ?: "-"}\t${r.reading?.let(::card) ?: "-"}\t${r.spoken(WORDS)}\n")
-            return
-        }
-        val first = f.getOrNull(2)?.let { s ->
-            val tone = s.last().digitToIntOrNull()
-            CardReading(Syllables.id(s.dropLast(1)), tone)
-        }
-        val card = CharCard.of(text, before, readings, data.charReadings, info, { strokes }, first)
-        if (card == null) {
-            out.append("C\t-\n")
-            return
-        }
-        val parts = card.parts?.joinToString(" ") { "${it.text}:${it.pinyin ?: "-"}" } ?: "-"
-        out.append("C\t${card.text}\t${card.radical ?: "-"}\t${card.strokes ?: "-"}\t$parts\t${card.strokeOrder?.joinToString(" ") { it.ordinal.toString() } ?: "-"}\n")
-        card.readings.forEachIndexed { i, r -> out.append("c\t$i\t${r.pinyin}\t${r.zhuyin}\t${r.examples.joinToString(" ")}\t${if (r.inWord) 1 else 0}\n") }
-        out.append("s\t${card.spoken(WORDS)}\n")
-        out.append("o\t${card.orderShown() ?: "-"}\tp\t${card.partsShown() ?: "-"}\n")
+        if (f[0] == "K") return wordLines(WordCard.of(text, readings.of(text, ReadingStyle.PINYIN), readings.of(text, ReadingStyle.ZHUYIN), info), out)
+        charLines(CharCard.of(text, before, readings, data.charReadings, info, { strokes }, f.getOrNull(2)?.let(::cardReading)), out)
     }
 
     // `word=syl.syl`, `!` first for a word without an id
@@ -152,6 +134,28 @@ internal class ReadingDump(private val data: PinyinData, private val info: CharI
         fun spelt(r: Reading) = "${Syllables.spelling(r.syllable)}${r.tone}"
 
         fun card(r: CardReading) = "${Syllables.spelling(r.syllable)}:${r.tone ?: "?"}"
+
+        /** `syl` and a tone digit (`hang2`), anything else for a tone not known (`chun?`). */
+        fun cardReading(s: String) = CardReading(Syllables.id(s.dropLast(1)), s.last().digitToIntOrNull())
+
+        /** A word card as the dumps write it: `K` its lines and spoken form, a `k` line per character. */
+        fun wordLines(card: WordCard, out: Appendable) {
+            out.append("K\t${card.line(ReadingStyle.PINYIN)}\t${card.line(ReadingStyle.ZHUYIN)}\t${card.spoken(WORDS)}\n")
+            for (r in card.rows) out.append("k\t${r.text}\t${r.pinyin}\t${r.zhuyin}\t${r.radical ?: "-"}\t${r.strokes ?: "-"}\t${r.reading?.let(::card) ?: "-"}\t${r.spoken(WORDS)}\n")
+        }
+
+        /** A character card as the dumps write it: `C`, a `c` line per reading, `s` spoken, `o` order and parts; `C -` for none. */
+        fun charLines(card: CharCard?, out: Appendable) {
+            if (card == null) {
+                out.append("C\t-\n")
+                return
+            }
+            val parts = card.parts?.joinToString(" ") { "${it.text}:${it.pinyin ?: "-"}" } ?: "-"
+            out.append("C\t${card.text}\t${card.radical ?: "-"}\t${card.strokes ?: "-"}\t$parts\t${card.strokeOrder?.joinToString(" ") { it.ordinal.toString() } ?: "-"}\n")
+            card.readings.forEachIndexed { i, r -> out.append("c\t$i\t${r.pinyin}\t${r.zhuyin}\t${r.examples.joinToString(" ")}\t${if (r.inWord) 1 else 0}\n") }
+            out.append("s\t${card.spoken(WORDS)}\n")
+            out.append("o\t${card.orderShown() ?: "-"}\tp\t${card.partsShown() ?: "-"}\n")
+        }
 
         val WORDS = CharCard.Words("读音 ", "部首 ", "拆字 ", "笔顺 ", "、", "，", { "$it 画" }, { it.shown.toString() })
     }

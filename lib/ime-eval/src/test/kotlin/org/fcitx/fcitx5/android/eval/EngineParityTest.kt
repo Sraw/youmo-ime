@@ -313,6 +313,13 @@ class EngineParityTest {
             e(EngineEvent.PICK, r(3))
         }
 
+        /** A held candidate's card, as typed or turned to a page, and a word card's row tapped. */
+        fun cards() {
+            val text = listOf("*", "*", "+", "不").random(random)
+            lines += "?card\t$im\t${r(5)}\t$text\t${if (r(3) == 0) 1 else 0}"
+            if (r(3) == 0) lines += "?charcard\t" + listOf("东", "東", "一", "个", "不").random(random) + listOf("", "\tdong1", "\tyi2", "\tge?").random(random)
+        }
+
         /** 往后排 by the keyboard's long press or the door, or a key sent with the text it was shown ([SHOWN]). */
         fun demoting() {
             val i = r(5)
@@ -712,6 +719,30 @@ class EngineParityTest {
                     s.lines += "@context\t${s.im}\ton\t$before\ts\t-"
                     s.typing(8)
                 }
+            },
+            // held candidates' cards: pinyin with 候选词注音 off, pinyin and zhuyin, its stroke lookups; zhuyin's keyboard; 双拼
+            { s ->
+                s.set("settings")
+                s.letters(InputMethodCatalog.PINYIN)
+                s.typing(20, typed = s::cards)
+                for (w in listOf("uyiyi", "udade")) {
+                    w.forEach { s.e(EngineEvent.CHAR, it.code) }
+                    repeat(3) { s.cards() }
+                    s.e(EngineEvent.PICK, 0)
+                }
+                s.set("reading\tPINYIN", "settings")
+                s.typing(20, typed = s::cards)
+                s.set("reading\tZHUYIN", "settings")
+                s.typing(20, typed = s::cards)
+                s.set("reading\tOFF", "settings")
+                s.im = InputMethodCatalog.ZHUYIN_NINE
+                s.keys = { syl -> zhuyinNine(syl).orEmpty() }
+                s.typing(15, typed = s::cards)
+                val scheme = EngineSettings.SCHEMES.getValue("Ziranma")
+                s.set("shuangpin\tZiranma", "settings")
+                s.im = InputMethodCatalog.SHUANGPIN
+                s.keys = { syl -> scheme.encode(Syllables.id(syl))?.map { it.code }.orEmpty() }
+                s.typing(15, typed = s::cards)
             },
         )
 
