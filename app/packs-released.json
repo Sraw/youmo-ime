@@ -1,5 +1,5 @@
-{"app": "0.7.0", "packs": [
-  {"pack": "text", "version": 1, "format": 1, "file": "youmo-text-v1.youmopack", "size": 311318870, "sha256": "a4179b79e51aa5a0192ed2cccff75a496439b6ec9b31136d0f3f25e988920c77", "contentSha256": "8bf36ceaa9166b8f278da33fdc116a57503c692c89e161e3ec85ff97924cc958", "changed": false},
-  {"pack": "voice", "version": 4, "format": 1, "file": "youmo-voice-basic-v4.youmopack", "size": 184648891, "sha256": "ba820b8649287e49193fd82f73d733b515bdec1d35fab8308c153626150ad1f9", "contentSha256": "b28b2ddaa404a9957e2649dd7196d69407fe6b492b9d77db232e75fe69515651", "changed": true},
-  {"pack": "voice-fun", "version": 1, "format": 2, "file": "youmo-voice-enhanced-v1.youmopack", "size": 588120542, "sha256": "c6aac3ff36521610926b0d203822ddec08ff6cdd16db85c0079e61b85364b932", "contentSha256": "3276ee0921124c116560e03ef18f88c7b83038a80c965706f2149d6261f28ed5", "changed": true}
+{"app": "0.7.1", "packs": [
+  {"pack": "text", "version": 2, "format": 1, "file": "youmo-text-v2.youmopack", "size": 328155000, "sha256": "8d788c98dd2890272fec2ee71264fd083a44e922ab5fc1f3be73f287302bfdc9", "contentSha256": "f960c683bee461d1a6491afc7ce41c91a92f0a7a736d1cd55a8e5085b5d527a7", "changed": true},
+  {"pack": "voice", "version": 4, "format": 1, "file": "youmo-voice-basic-v4.youmopack", "size": 184648891, "sha256": "ba820b8649287e49193fd82f73d733b515bdec1d35fab8308c153626150ad1f9", "contentSha256": "b28b2ddaa404a9957e2649dd7196d69407fe6b492b9d77db232e75fe69515651", "changed": false},
+  {"pack": "voice-fun", "version": 1, "format": 2, "file": "youmo-voice-enhanced-v1.youmopack", "size": 588120542, "sha256": "c6aac3ff36521610926b0d203822ddec08ff6cdd16db85c0079e61b85364b932", "contentSha256": "3276ee0921124c116560e03ef18f88c7b83038a80c965706f2149d6261f28ed5", "changed": false}
 ]}
