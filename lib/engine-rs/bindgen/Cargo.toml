@@ -1,0 +1,18 @@
+[package]
+name = "youmo-uniffi-bindgen"
+description = "UniFFI's Kotlin generator for the engine's binding; apart, so Android builds never compile it"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.98"
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/main.rs"
+
+[dependencies]
+uniffi = { version = "0.33", features = ["cli"] }
+
+[lints]
+workspace = true
