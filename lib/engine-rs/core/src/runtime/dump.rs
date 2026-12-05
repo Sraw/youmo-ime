@@ -71,6 +71,7 @@ pub fn run_each<'d>(
                     learn_at,
                     clock,
                     last_undo: 0,
+                    simplifier: None,
                     assets,
                     more: More::default(),
                 };
@@ -170,6 +171,10 @@ fn read<R>(data: &PinyinData<'_>, blobs: &dyn Blobs, f: impl FnOnce(&Read<'_>) -
 }
 
 /// The dumps' optional files: under a directory laid out as the text pack, or none (pinyin's data the caller maps).
+// OpenCC's tables as the files lay them out (the app's assets' `learn/`)
+const TRADITIONAL: &str = "learn/TSCharacters.txt";
+const SIMPLIFIED: &str = "learn/STCharacters.txt";
+
 pub struct DumpBlobs(pub Option<std::path::PathBuf>);
 
 impl Blobs for DumpBlobs {
@@ -208,6 +213,8 @@ struct Runner<'d> {
     clock: Rc<Clock>,
     // the last undo a Done answered, for `!undo`
     last_undo: i64,
+    // `@simplifier opencc`: OpenCC's two tables, for the engines remade next
+    simplifier: Option<(super::assets::Bytes, super::assets::Bytes)>,
 }
 
 fn b(v: bool) -> &'static str {
@@ -322,6 +329,10 @@ impl Runner<'_> {
             "addword" => q(out, &[b(self.engines.add_word(f[1], f[2])).into()]),
             "blockword" => q(out, &[b(self.engines.block_word(f[1], f[2])).into()]),
             "make" => drop(self.engines.make(arg)),
+            "simplifier" => {
+                let load = |n: &str| self.assets.blobs().load(n).expect("OpenCC's table");
+                self.simplifier = (arg == "opencc").then(|| (load(TRADITIONAL), load(SIMPLIFIED)));
+            }
             "model" => self.settings.model_level = super::dump_more::model(arg),
             name => match self.more.set(&mut self.engines, name, f, out) {
                 Some(Some(remake)) => self.remake(remake),
@@ -341,7 +352,11 @@ impl Runner<'_> {
         let install = r.install.map(|f| Arc::new(StdFile::new(f)) as Arc<dyn LogFile>);
         let additions = r.additions;
         let (learn_at, clock) = (self.learn_at.clone(), self.clock.clone());
-        let start = Start { install_file: install, app_version: "0.7.0".into(), ..Start::default() };
+        let simplifier = self
+            .simplifier
+            .clone()
+            .map(|(t, s)| Box::new(move || crate::learn::Simplifier::read(&t, &s)) as super::factory::MakeSimplifier);
+        let start = Start { install_file: install, app_version: "0.7.0".into(), simplifier, ..Start::default() };
         let seams = Box::new(NoSeams);
         self.engines =
             Engines::unstarted(self.assets.clone(), files, Some(additions), learn_at, clock, Arc::new(|_| {}), seams)

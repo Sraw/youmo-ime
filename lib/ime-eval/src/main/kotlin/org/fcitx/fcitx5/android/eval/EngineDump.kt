@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.eval
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.learn.Simplifier
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
@@ -46,7 +47,8 @@ import java.util.concurrent.Executor
  * them over; `@uptime` the sessions' milliseconds, `@at` the learning clock's (the phrases' wall time too), `@zone` its
  * offset in milliseconds (8 h unless set); `@habits on|off` sets [Engines.useHabits];
  * `@context im on|off before flags|- after|-` (flags `c` cleared, `s` started, `x` selected, `y` said) answered
- * `Q offers`; `@addword text pinyin` and `@blockword text pinyin` answered `Q 1|0`; `@make im`.
+ * `Q offers`; `@addword text pinyin` and `@blockword text pinyin` answered `Q 1|0`; `@make im`;
+ * `@simplifier opencc|-` OpenCC's tables of the files (`learn/`, as the app's assets) for the engines remade next.
  *
  * `e im event arg 1|0 [action...]` sends a key ([SessionDump.action] as its payload), answered by the snapshot as
  * [SessionDump] writes one. `g im path keys shift caps` (as [SessionDump]'s `glide`, keys `@` QWERTY's and `#` the
@@ -62,6 +64,12 @@ import java.util.concurrent.Executor
  * a list's items `I`. Lines beyond these: [EngineDumpMore].
  */
 internal object EngineDump {
+    // OpenCC's tables as the app's assets lay them out
+    private const val TRADITIONAL = "learn/TSCharacters.txt"
+    private const val SIMPLIFIED = "learn/STCharacters.txt"
+
+    private fun bytes(b: ByteBuffer) = ByteArray(b.remaining()).also { b.duplicate().get(it) }
+
     fun run(pinyin: File, dir: File?, script: Sequence<String>, out: Appendable) {
         run(fileBlobs(pinyin, dir), script, out)
     }
@@ -101,15 +109,23 @@ internal object EngineDump {
         override var engines = Engines(blobs, null, warmUps = inPlace, contextReads = inPlace, clock = clock, background = inPlace, offHostThread = null)
         private var settings = SETTINGS
         private var lastUndo = 0L
+        private var simplifier: () -> Simplifier = { Simplifier.NONE }
         private val more = EngineDumpMore(this)
 
         fun clean() = more.clean()
+
+        private fun opencc(): () -> Simplifier {
+            val traditional = bytes(blobs.load(TRADITIONAL))
+            val simplified = bytes(blobs.load(SIMPLIFIED))
+            return { Simplifier.read(traditional, simplified) }
+        }
 
         override fun remake(userDir: File?, install: File?, additions: () -> Engines.Additions) {
             engines.close()
             engines = Engines(
                 blobs, EngineDumpMore.files(userDir), additions = additions, warmUps = inPlace, contextReads = inPlace, clock = clock,
                 background = inPlace, offHostThread = null, installFile = EngineDumpMore.installFile(install), appVersion = "0.7.0",
+                simplifier = simplifier,
             )
             engines.settings = settings
         }
@@ -180,6 +196,7 @@ internal object EngineDump {
                 "addword" -> q(b(engines.addWord(f[1], f[2])))
                 "blockword" -> q(b(engines.blockWord(f[1], f[2])))
                 "make" -> engines.make(arg)
+                "simplifier" -> simplifier = if (arg == "opencc") opencc() else ({ Simplifier.NONE })
                 "model" -> settings = settings.copy(modelLevel = more.model(arg))
                 else -> if (!more.set(name, f)) settings = setting(settings, name, arg)
             }

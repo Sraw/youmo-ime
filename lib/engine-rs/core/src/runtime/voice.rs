@@ -410,6 +410,11 @@ impl<'d> VoiceGlue<'d> {
         VoiceGlue { edits: VoiceEdits::new(simplifier), ..Self::default() }
     }
 
+    /// As [VoiceGlue::with_simplifier], read at first use.
+    pub fn simplified_by(simplify: crate::voice::edits::SimplifyText) -> Self {
+        VoiceGlue { edits: VoiceEdits::simplified_by(simplify), ..Self::default() }
+    }
+
     /// `stretches`: a talk's stretches as voice kept them; none kept where the field does not learn.
     pub fn stretches(&mut self, texts: &[Text]) {
         if !self.held.field_learns {

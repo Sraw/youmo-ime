@@ -58,7 +58,7 @@ use std::cell::OnceCell;
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 /// What every session is made of: the shared data, the user's words, the record, the clock.
 #[derive(Clone)]
@@ -76,6 +76,32 @@ pub struct Parts<'d> {
     pub tables: Rc<TableRegistry<'d>>,
 }
 
+/// A simplifier's making, asked once at first need (reading OpenCC's tables takes a while).
+pub type MakeSimplifier = Box<dyn FnOnce() -> crate::learn::Simplifier>;
+
+/// `simplified`: the engine's simplifier; none set, text as it is. Set again by each engine started over the assets.
+#[derive(Default)]
+pub struct Simplified {
+    make: RefCell<Option<MakeSimplifier>>,
+    made: RefCell<Option<Arc<crate::learn::Simplifier>>>,
+}
+
+impl Simplified {
+    pub fn set(&self, make: Option<MakeSimplifier>) {
+        *self.make.borrow_mut() = make;
+        *self.made.borrow_mut() = None;
+    }
+
+    pub fn get(&self) -> Arc<crate::learn::Simplifier> {
+        let made = self.made.borrow().clone();
+        made.unwrap_or_else(|| {
+            let s = Arc::new(self.make.borrow_mut().take().map_or_else(crate::learn::Simplifier::none, |m| m()));
+            *self.made.borrow_mut() = Some(s.clone());
+            s
+        })
+    }
+}
+
 impl<'d> Parts<'d> {
     /// The parts of a new engine.
     pub fn new(assets: Rc<EngineAssets<'d>>, lexicon: Lexicon<'d>, learner: Learner, clock: Rc<Clock>) -> Self {
@@ -90,6 +116,12 @@ impl<'d> Parts<'d> {
             latest_piece: Rc::new(Cell::new(NO_PIECE)),
             tables: Rc::default(),
         }
+    }
+
+    // `simplified::simplify`, for a record's text
+    fn simplify(&self) -> crate::learn::habits::Simplify {
+        let made = self.assets.simplified.get();
+        Arc::new(move |t| made.simplify(t))
     }
 
     // `sessionUser`: as installed, or the habits-off model while habits are off
@@ -355,6 +387,8 @@ fn table_language<'d>(
     let readings = predictor(parts.coarse());
     let index = assets.index;
     let mut l = TableLanguage::of(shelf.words);
+    let simplify = parts.simplify();
+    l.simplify = Box::new(move |t| simplify(t));
     l.user = TableUser::Lent(home);
     l.scored_by_user = true;
     l.reading = Box::new(move |t: &[u16], user| {
@@ -413,7 +447,7 @@ fn look_up<'d>(parts: &Parts<'d>) -> Typing<'d> {
     let lex = parts.lexicon.clone();
     p.added_words = if learner.use_habits { Box::new(move || lex.borrow().added_texts()) } else { Box::new(Vec::new) };
     p.coarse = coarse;
-    p.learn_to = LearnTo { habits: learner.habits_now(), kind: u16s(kinds::FULL), ..LearnTo::default() };
+    p.learn_to = LearnTo { habits: learner.habits_now(), kind: u16s(kinds::FULL), simplify: parts.simplify() };
     drop(learner);
     Typing::new(PinyinSession::new(p, None), home)
 }
@@ -558,7 +592,10 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
         // the record's own, not the session's habits: habits off keeps the blocks
         blocked_under: Some(Box::new(move |c| open.blocked_under(c))),
         held: Box::new(move |t| gate.holds(t)),
-        simplify: Box::new(<[u16]>::to_vec),
+        simplify: {
+            let simplify = parts.simplify();
+            Box::new(move |t| simplify(t))
+        },
         reading_of: Box::new(move |w| pinyin_of(&a, w).map(|r| super::lexicon::apostrophed(&r))),
         clock: parts.clock.clone(),
     };
@@ -638,6 +675,8 @@ fn handwriting_session<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Handwriting
     p.forgotten = Box::new(move |t| learner.borrow_mut().habits().forget(t));
     p.ended = parts.latest_piece.get();
     p.habits = parts.learner.borrow_mut().habits_now();
+    let simplify = parts.simplify();
+    p.simplify = Box::new(move |t| simplify(t));
     HandwritingSession::new(p, None)
 }
 
@@ -935,7 +974,7 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     let words: Vec<String> = coarse_list().iter().filter(|w| !added.contains(&u16s(w))).cloned().collect();
     let index = assets.index;
     p.coarse = CoarseWords::of(&words, |w| index.find(&u16s(w)));
-    p.learn_to = LearnTo { habits: learner.habits_now(), kind: spec.kind, ..LearnTo::default() };
+    p.learn_to = LearnTo { habits: learner.habits_now(), kind: spec.kind, simplify: parts.simplify() };
     p.extensions = Some(parts.extensions.for_session(home.clone()));
     p.reranker = assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
     drop(lexicon);

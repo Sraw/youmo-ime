@@ -50,11 +50,10 @@ impl std::fmt::Debug for Additions {
     }
 }
 
+type Written<T> = Box<dyn FnMut(&T) -> std::io::Result<()>>;
+
 // [save] told its refusal, then refusing too
-fn told<T: 'static>(
-    save: Option<Save<T>>,
-    on_error: super::learner::OnError,
-) -> Box<dyn FnMut(&T) -> std::io::Result<()>> {
+fn told<T: 'static>(save: Option<Save<T>>, on_error: super::learner::OnError) -> Written<T> {
     Box::new(move |t| match &save {
         Some(s) => s(t).inspect_err(|e| on_error(std::io::Error::new(e.kind(), e.to_string()))),
         None => Ok(()),
