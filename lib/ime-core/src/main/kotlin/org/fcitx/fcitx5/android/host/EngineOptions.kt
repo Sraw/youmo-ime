@@ -68,6 +68,7 @@ class EngineOptions {
     private val candidateReading = Option(EngineSettings.CANDIDATE_READING, Names(ReadingStyle.entries.map { it.key }), ReadingStyle.OFF.key)
     private val strokeSingles = Option(EngineSettings.STROKE_SINGLES, Number(StrokeFilter.SINGLES_RANGE), StrokeFilter.SINGLES.toString())
     private val shuangpinKeysShown = Option(EngineSettings.SHUANGPIN_KEYS_SHOWN, Flag, FALSE)
+    private val unpairedSlips = Option(EngineSettings.SHUANGPIN_UNPAIRED_SLIPS, Flag, FALSE)
     private val wubiVersion = Option(EngineSettings.WUBI_VERSION, Names(listOf(EngineSettings.WUBI_86, EngineSettings.WUBI_98)), EngineSettings.WUBI_86)
     private val fuzzy = Group(
         EngineSettings.FUZZY,
@@ -93,7 +94,7 @@ class EngineOptions {
     /** In order; the two `ExternalOption`s are never saved. */
     private val entries: List<Any> = listOf(
         shuangpin, pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, fuzzy, englishSuggest, candidateReading,
-        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion,
+        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips,
     ) + tables.values
 
     private val values = HashMap<String, String>()
@@ -190,6 +191,7 @@ class EngineOptions {
         return EngineSettings(
             shuangpin = values.getValue(shuangpin.key),
             shuangpinKeysShown = flag(shuangpinKeysShown.key),
+            shuangpinUnpairedSlips = flag(unpairedSlips.key),
             fuzzy = Fuzzy.entries.filterTo(HashSet()) { values["${fuzzy.key}/${it.name}"] == TRUE },
             typos = flag("${fuzzy.key}/${EngineSettings.TYPOS}"),
             prediction = flag(prediction.key),
@@ -261,7 +263,8 @@ class EngineOptions {
     // EnginePinyinPage and the others
     private fun pageOf(im: String): List<Any>? = when (im) {
         InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, fuzzy)
-        InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, modelLevel, shuangpinKeysShown, fuzzy)
+        // 简拼 read, not shown: it greys out unpaired slips
+        InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, modelLevel, shuangpinKeysShown, abbreviations, unpairedSlips, fuzzy)
         InputMethodCatalog.ENGLISH -> listOf(englishSuggest)
         // one version for both: 五笔拼音 98 is 五笔 98's table with pinyin
         InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, modelLevel, wubiVersion)

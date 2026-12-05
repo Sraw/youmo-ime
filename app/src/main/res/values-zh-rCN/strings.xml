@@ -829,6 +829,9 @@
     <string name="im_latin_words_summary">全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打</string>
     <string name="im_shuangpin_keys_shown">编码行显示双拼按键</string>
     <string name="im_shuangpin_keys_shown_summary">编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母</string>
+    <string name="im_shuangpin_unpaired_slips">按偏到键中间也纠</string>
+    <string name="im_shuangpin_unpaired_slips_summary">两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用</string>
+    <string name="im_shuangpin_unpaired_slips_off">先在 通用输入 → 拼音 里关掉简拼才能开：开着简拼时，这样的两个键按两个声母读</string>
     <string name="engine_data_libime">拼音词典和语言模型：libime</string>
     <string name="engine_data_fineweb">语言模型、英文词表、手写的字频统计和语音整理的合成口语用的网页文本：FineWeb-2</string>
     <string name="engine_data_handwriting">手写识别模型：本项目用 Make Me a Hanzi 的笔画（来自文鼎字体）和开源手写字体训练</string>

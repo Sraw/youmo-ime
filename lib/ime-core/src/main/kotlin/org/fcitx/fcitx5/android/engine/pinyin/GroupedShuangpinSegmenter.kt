@@ -19,7 +19,7 @@ import java.util.TreeMap
  * With [neighbours], a pair also reads with one key slipped to an adjacent group, priced by tap place
  * ([SlipCost]); the 18/14 keys read none past -5 and the nine keys none past -3 (accuracy vs work trade-off).
  * With [abbreviations], a lone key also reads as an initial ([SyllableMatches.ABBREV]), mid-input 简拼,
- * over which only user-typed words are read. With [latin] / [userLatin], keys typing a Latin word also get
+ * over which only user-typed words are read. [unpairedSlips] as on [ShuangpinSegmenter]. With [latin] / [userLatin], keys typing a Latin word also get
  * [Kind.LETTER] edges, as on [T9Segmenter].
  */
 class GroupedShuangpinSegmenter(
@@ -32,6 +32,7 @@ class GroupedShuangpinSegmenter(
     private val latin: LatinWords? = null,
     private val userLatin: UserLatinWords? = null,
     override val initialsAlone: Boolean = true,
+    unpairedSlips: Boolean = false,
 ) : KeyedSegmenter {
 
     override val spellsFullPinyin: Boolean get() = false
@@ -39,6 +40,8 @@ class GroupedShuangpinSegmenter(
     override fun typedAs(syllable: Int): String? = scheme.encode(syllable)
 
     override val typing: Any get() = scheme
+
+    private val unpairedSlips = unpairedSlips && !initialsAlone
 
     private val pairs = HashMap<String, SyllableMatches>()
     private val leads = HashMap<Char, SyllableMatches>()
@@ -230,7 +233,7 @@ class GroupedShuangpinSegmenter(
 
     /** Adds an edge of the syllables the two keys at [at] make with one slipped to a neighbouring group, those [pair] lacks, each at its cheapest slip. */
     private fun slipped(input: String, at: Int, pair: SyllableMatches?, touches: Array<Touch?>, edges: GraphEdges) {
-        val legal = pair != null || leads[input[at]] != null && leads[input[at + 1]] != null
+        val legal = pair != null || if (unpairedSlips) vowels[input[at]] != null else leads[input[at]] != null && leads[input[at + 1]] != null
         // made at the first slip read: none on most keys
         var best: TreeMap<Int, Slip>? = null
         for (j in 0..1) {

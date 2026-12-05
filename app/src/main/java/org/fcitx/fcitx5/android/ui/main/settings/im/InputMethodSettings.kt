@@ -42,6 +42,7 @@ import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.stroke.StrokeFilter
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
+import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.host.ModelChoice
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingPause
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
@@ -88,7 +89,13 @@ object InputMethodSettings {
         val read: (String) -> Boolean = { it == "True" },
         val write: (Boolean) -> String = { if (it) "True" else "False" },
         val notFor: List<String> = emptyList(),
+        val unless: Unless? = null,
     ) : Item
+
+    /** A toggle greyed and shown off, its value kept, while option [key] (another page's) is [value]; [why] said under it then. */
+    class Unless(val key: String, val value: String, @StringRes val why: Int) {
+        fun holds(options: Map<String, String>) = options[key] == value
+    }
 
     /** A stored value not among [values] shows as the one [nearest] to it. */
     class Choice(
@@ -340,6 +347,11 @@ object InputMethodSettings {
         Section(
             R.string.im_section_typing, listOf(
                 Toggle(EngineSettings.SHUANGPIN_KEYS_SHOWN, text(R.string.im_shuangpin_keys_shown), R.string.im_shuangpin_keys_shown_summary),
+                // with 简拼 two keys that make no syllable are two initials: the engine reads none mid-key then, whatever is stored
+                Toggle(
+                    EngineSettings.SHUANGPIN_UNPAIRED_SLIPS, text(R.string.im_shuangpin_unpaired_slips), R.string.im_shuangpin_unpaired_slips_summary,
+                    unless = Unless(EngineSettings.ABBREVIATIONS, EngineOptions.TRUE, R.string.im_shuangpin_unpaired_slips_off),
+                ),
             )
         ),
     )
@@ -487,6 +499,20 @@ object InputMethodSettings {
         else -> if (uniqueName.startsWith("engine-")) table else null
     }
 
+    /** Options of other pages these [items] grey by ([Unless]): read again when the page is come back to. */
+    fun readAgain(items: List<Item>): Set<String> {
+        val keys = HashSet<String>()
+        fun walk(item: Item) {
+            when (item) {
+                is Section -> item.items.forEach(::walk)
+                is Toggle -> item.unless?.let { keys += it.key }
+                else -> Unit
+            }
+        }
+        items.forEach(::walk)
+        return keys
+    }
+
     /** The host keeps what it is not given, so a page left open behind the shared one writes back nothing it read before. */
     fun only(items: List<Item>, options: Map<String, String>): Map<String, String> {
         val shown = LinkedHashMap<String, String>()
@@ -596,24 +622,7 @@ object InputMethodSettings {
                     into(category)
                     item.items.forEach { add(it, category::addPreference) }
                 }
-                is Toggle -> {
-                    val slot = slotOf(item.key)
-                    into(SwitchPreferenceCompat(context).apply {
-                        // the key a search result names it by; never stored
-                        key = item.key
-                        isPersistent = false
-                        isIconSpaceReserved = false
-                        isSingleLineTitle = false
-                        title = item.title(context)
-                        summary = summaryOf(context, item.summary, item.notFor)
-                        isChecked = item.read(slot.value)
-                        setOnPreferenceChangeListener { _, value ->
-                            slot.value = item.write(value as Boolean)
-                            save()
-                            true
-                        }
-                    })
-                }
+                is Toggle -> into(toggle(context, item, slotOf(item.key), options, save))
                 is Choice -> {
                     val slot = slotOf(item.key)
                     into(ListPreference(context).apply {
@@ -651,6 +660,24 @@ object InputMethodSettings {
             }
         }
         items.forEach { add(it, group::addPreference) }
+    }
+
+    private fun toggle(context: Context, item: Toggle, slot: Slot, options: Map<String, String>, save: () -> Unit) = SwitchPreferenceCompat(context).apply {
+        // the key a search result names it by; never stored
+        key = item.key
+        isPersistent = false
+        isIconSpaceReserved = false
+        isSingleLineTitle = false
+        title = item.title(context)
+        val why = item.unless?.takeIf { it.holds(options) }?.why
+        isEnabled = why == null
+        summary = summaryOf(context, why ?: item.summary, item.notFor)
+        isChecked = why == null && item.read(slot.value)
+        setOnPreferenceChangeListener { _, value ->
+            slot.value = item.write(value as Boolean)
+            save()
+            true
+        }
     }
 
     private fun flagsPreference(context: Context, item: Flags, slots: List<Slot>, save: () -> Unit): Preference =

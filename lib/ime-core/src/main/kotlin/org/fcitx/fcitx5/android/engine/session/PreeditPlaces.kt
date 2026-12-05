@@ -27,11 +27,16 @@ internal class PreeditPlaces private constructor(
 
         val rest get() = text.toString()
 
+        /** The pieces added [marked], by place in [rest]. */
+        val marks = ArrayList<IntRange>()
+
         /**
          * [shown] for keys [from]..[to]: a character a key, spread evenly (rounded down) where spelt out; a shown space is a
          * zero-width place. [whole]: every character at [from], so the cursor goes before or after the keys, never among them.
+         * [marked]: read other than as typed (a slip, a misspelling), drawn so.
          */
-        fun add(shown: String, from: Int, to: Int, whole: Boolean = false): Builder {
+        fun add(shown: String, from: Int, to: Int, whole: Boolean = false, marked: Boolean = false): Builder {
+            if (marked && shown.isNotEmpty()) marks += text.length until text.length + shown.length
             text.append(shown)
             for (j in shown.indices) put(if (whole) from else from + (to - from) * j / shown.length)
             return this

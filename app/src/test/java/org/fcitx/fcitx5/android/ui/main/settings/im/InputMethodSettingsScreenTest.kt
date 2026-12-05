@@ -471,4 +471,33 @@ class InputMethodSettingsScreenTest {
             dir.deleteRecursively()
         }
     }
+
+    // with 简拼 on the switch is greyed and shown off, its value kept; with it off the switch is the stored value and saves alone
+    @Test
+    @Uat("SP-92")
+    fun unpairedSlipsTurnOnOnlyWithInitialsAloneOff() {
+        val cfg = mutableMapOf(EngineSettings.ABBREVIATIONS to "True", EngineSettings.SHUANGPIN_UNPAIRED_SLIPS to "True")
+        val items = InputMethodSettings.of(InputMethodCatalog.SHUANGPIN)!!
+        assertEquals(setOf(EngineSettings.ABBREVIATIONS), InputMethodSettings.readAgain(items))
+        val greyed = screen(InputMethodCatalog.SHUANGPIN, cfg).findPreference<SwitchPreferenceCompat>(EngineSettings.SHUANGPIN_UNPAIRED_SLIPS)!!
+        assertFalse(greyed.isEnabled)
+        assertFalse(greyed.isChecked)
+        assertEquals(placeholder(R.string.im_shuangpin_unpaired_slips_off), greyed.summary?.toString())
+        assertEquals("True", cfg[EngineSettings.SHUANGPIN_UNPAIRED_SLIPS])
+        cfg[EngineSettings.ABBREVIATIONS] = "False"
+        var saves = 0
+        val open = screen(InputMethodCatalog.SHUANGPIN, cfg) { saves++ }.findPreference<SwitchPreferenceCompat>(EngineSettings.SHUANGPIN_UNPAIRED_SLIPS)!!
+        assertTrue(open.isEnabled)
+        assertTrue(open.isChecked)
+        assertEquals(placeholder(R.string.im_shuangpin_unpaired_slips_summary), open.summary?.toString())
+        open.callChangeListener(false)
+        assertEquals(1, saves)
+        assertEquals("False", cfg[EngineSettings.SHUANGPIN_UNPAIRED_SLIPS])
+        // 简拼 is the shared page's to save
+        val saved = InputMethodSettings.only(items, cfg)
+        assertEquals("False", saved[EngineSettings.SHUANGPIN_UNPAIRED_SLIPS])
+        assertNull(saved[EngineSettings.ABBREVIATIONS])
+        assertTrue(engineReads(InputMethodCatalog.SHUANGPIN, mapOf(EngineSettings.SHUANGPIN_UNPAIRED_SLIPS to "True")).shuangpinUnpairedSlips)
+        assertFalse(defaults.shuangpinUnpairedSlips)
+    }
 }

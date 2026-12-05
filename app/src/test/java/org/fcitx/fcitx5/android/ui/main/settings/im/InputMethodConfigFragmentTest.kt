@@ -9,7 +9,11 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.fragment.NavHostFragment
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import androidx.preference.SwitchPreferenceCompat
+import kotlinx.coroutines.runBlocking
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.uat.SettingsHarness
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.junit.Assert.assertFalse
@@ -49,6 +53,29 @@ class InputMethodConfigFragmentTest {
             val at = nav.navController.currentDestination!!
             assertFalse(at.hasRoute<SettingsRoute.SharedInput>())
             assertTrue(at.hasRoute<SettingsRoute.Index>())
+        }
+    }
+
+    // 简拼 turned off on the shared page, then back: the 双拼 page reads it again and lets the switch on
+    @Test
+    @Uat("SP-92")
+    fun theShuangpinPageReadsInitialsAloneAgainOnComingBack() {
+        SettingsHarness().use { st ->
+            fun set(abbreviations: String) = runBlocking {
+                st.api.setImOptions(
+                    InputMethodCatalog.SHUANGPIN,
+                    mapOf(EngineSettings.ABBREVIATIONS to abbreviations, EngineSettings.SHUANGPIN_UNPAIRED_SLIPS to "True"),
+                )
+            }
+            set("True")
+            st.open(SettingsRoute.InputMethodConfig("双拼", InputMethodCatalog.SHUANGPIN))
+            val title = st.s(R.string.im_shuangpin_unpaired_slips)
+            fun switch() = st.pref(title) as SwitchPreferenceCompat
+            assertFalse(switch().isEnabled)
+            assertFalse(switch().isChecked)
+            st.leaveAndReturn { set("False") }
+            assertTrue(switch().isEnabled)
+            assertTrue(switch().isChecked)
         }
     }
 
