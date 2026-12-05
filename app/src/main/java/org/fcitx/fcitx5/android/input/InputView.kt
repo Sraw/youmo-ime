@@ -672,11 +672,7 @@ class InputView(
         return insets
     }
 
-    private fun paintNavbar() {
-        val navbar = if (floating) null else SceneWindow.navbar(theme, windowScenes())
-        navbarStrip.isVisible = navbar != null
-        navbar?.let(navbarStrip::setBackgroundColor)
-    }
+    private fun paintNavbar() = SceneWindow.paintUnderKeys(theme, windowScenes().takeUnless { floating }, bottomPaddingSpace, navbarStrip)
 
     fun floatingRegion(out: Rect): Boolean = floatingController.region(out)
 
