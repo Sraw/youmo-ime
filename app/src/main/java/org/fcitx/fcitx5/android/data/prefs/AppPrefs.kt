@@ -79,6 +79,12 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val pid = int(PID, 0)
         val editorInfoInspector = bool("editor_info_inspector", false)
 
+        /** The developer page's Rust engine switch, in builds that carry it (EngineBridge.choice.rust); made so at the next engine. */
+        val rustEngine = bool("rust_engine", false)
+
+        /** The Rust engine's panics caught so far, for the developer page. */
+        val rustEnginePanics = int("rust_engine_panics", 0)
+
         /** [org.fcitx.fcitx5.android.ui.main.AppLanguage]'s tag, read where appcompat cannot know it yet */
         val appLanguage = string("app_language", "")
 

@@ -600,6 +600,14 @@
     <string name="voice_ask_failed">沒能加入使用者詞庫</string>
     <string name="voice_ask_hint">把整個詞刪掉重打，語音才能記住</string>
     <string name="voice_ask_counts">語音改字：問過 %1$d 次，記住 %2$d 次</string>
+    <string name="rust_engine">Rust 引擎（試驗）</string>
+    <string name="rust_engine_state">在用：%1$s；panic %2$d 次</string>
+    <string name="rust_engine_kept">切換推遲到程序重啟</string>
+    <string name="rust_engine_failed">Rust 引擎沒能載入：%s</string>
+    <string name="rust_engine_restore">從切換前的副本還原</string>
+    <string name="rust_engine_restore_summary">最近一次切到 Rust 引擎時複製的學習資料</string>
+    <string name="rust_engine_restore_confirm">用最近一次切到 Rust 引擎時複製的副本換掉現在的學習資料？之後學到的會丟掉。</string>
+    <string name="rust_engine_no_copy">沒有可還原的副本</string>
     <string name="learning_restore">從備份還原</string>
     <string name="learning_restore_summary">本輸入法的備份或匯出的詞表，和手機上現有的合併</string>
     <string name="learning_restore_confirm">把 %1$s 的備份（%2$s）和手機上學到的合併？次數取兩邊較大的；固定、封鎖、首選衝突時以手機上的為準。還原前會先另存一份現在的，後悔了可以退回。</string>

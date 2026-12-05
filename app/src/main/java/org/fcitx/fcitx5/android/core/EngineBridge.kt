@@ -163,7 +163,7 @@ class EngineBridge {
         // not backed up: a copied backup is another install's
         installFile = JvmFile(File(appContext.noBackupFilesDir, "learn.install")),
         appVersion = Const.versionName,
-        legacyFiles = listOf(File(pinyinDir(), LIBIME_DICTIONARY), File(pinyinDir(), LIBIME_HISTORY)).map(::JvmFile),
+        legacyFiles = legacyFiles().map(::JvmFile),
         // goes with the learning backups (LearnBackup.ADDRESSES)
         addresses = AddressStore::data,
         putAddresses = AddressStore::put,
@@ -171,6 +171,13 @@ class EngineBridge {
         offHostThread = if (BuildConfig.DEBUG) ({ Timber.e(IllegalStateException(it)) }) else null,
         unkept = ::learningUnkept,
     )
+
+    /** libime's own learning files, an older build's: deleted with what the clears clear. */
+    internal fun legacyFiles() = listOf(File(pinyinDir(), LIBIME_DICTIONARY), File(pinyinDir(), LIBIME_HISTORY))
+
+    /** Where the engine reads a commit's context between keys: the host's thread, after what is queued; set by the host. */
+    @Volatile
+    internal var between: Executor? = null
 
     // read from the APK's assets, never a copy on disk that could go stale or missing
     private fun simplifier(): Simplifier = try {
@@ -190,7 +197,7 @@ class EngineBridge {
     }
 
     /** Told once a process, whatever the cause: learning silently lost with the process is what this is for. */
-    private fun learningUnkept() {
+    internal fun learningUnkept() {
         Timber.w("what is learned is not kept on the disk this run")
         sayUnkept(FcitxApplication.getInstance().isDirectBootMode)
     }
@@ -287,6 +294,12 @@ class EngineBridge {
     // with none settled: an empty directory, nothing written
     private fun pinyinDir(data: HostConfig = data()) = File(data.dir ?: HostConfigDir.unsettled(ConfigHome.DATA), "pinyin")
 
+    /** [additions] as the engine reads them, and the directory of the merged dictionaries' file and the tables' indexes. */
+    internal fun additionsIn(): Pair<Engines.Additions, File> = data().let { data ->
+        val dir = pinyinDir(data)
+        additions(dir, data.writable) to File(dir, DICTIONARIES)
+    }
+
     /** The dictionaries are read from their compiled file ([MergedDictionary]); libime's are turned into text first. */
     internal fun additions(
         dir: File,
@@ -323,7 +336,7 @@ class EngineBridge {
             unreadable()
             ""
         }
-        val dictionaryDir = File(dir, "dictionaries")
+        val dictionaryDir = File(dir, DICTIONARIES)
         // not settled: nothing converted or compiled, read as it is
         if (writable) ImportedDictionaries.migrate(dictionaryDir)
         val refused = when {
@@ -582,6 +595,7 @@ class EngineBridge {
 
         private const val MS_PER_MINUTE = 60_000L
         private const val IDLE_SECONDS = 30L
+        private const val DICTIONARIES = "dictionaries"
         private const val LIBIME_DICTIONARY = "user.dict"
         private const val LIBIME_HISTORY = "user.history"
         // OpenCC 1.2.0's character tables: see simplifier()
