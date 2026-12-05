@@ -158,7 +158,13 @@ its learning still its own), and handwriting and the tables keep the text before
    first two); up to three, the pins and the first learned here before them, `FLOORED` still second (after the
    first of them, or before them all where the code reads whole), never `LIFTED`, and none past the three lifted
    either (`spellings` leaves a word read alone where it is); such a word takes a slot of the order though
-   `ranksHere` fails (its reading has no slip). The review's M3 (no word typed under a code read whole) is gone.
+   `ranksHere` fails (its reading has no slip); `HabitOrder.level` puts the three in at the first read (the user's own
+   first, then the decoder's score), else one past the decoder's first 64 words came only as the list was read on. The review's M3 (no word typed under a code read whole) is gone.
+   With the settings' 简拼 off (`EngineSettings.abbreviations`, `Segmenter.initialsAlone` false) no segmenter reads a
+   key as an initial alone short of the input's end (a separator's end counts as the end), the `ABBREV` keys included;
+   a key taken off the bar still reads as taken. The last key alone still reads (`zhongg`), so no word shapes as
+   `Shape.ALONE` (`HabitOrder.aloneShape` says so outright too), 长句联想 reads no initials but the last, and a
+   common word's `INITIALS` key goes unread (`CommonWords.Index.found`); 码表's 拼 lookup keeps its own.
    `GroupedShuangpinSegmenter` reads the keys alone too (§3.1), `T9Segmenter` (digits; with 连按
    on, off by default, a key pressed again soon is its next letter and nothing else, `MultiTap`: the
    session puts it in as a letter typed as itself, upper case, in place of the digit, so `4 4` fast
@@ -184,7 +190,9 @@ its learning still its own), and handwriting and the tables keep the text before
    place and `Segmenter.segment(input, taps, touches)` reads it. `SlipCost.of` scores reading a key as
    one around it: the log of how much likelier the tap is under a finger aimed at it than at the key
    hit (round Gaussians of σ 10 dp), never above 0, −2 more where the keys as typed spell a syllable
-   too (a legal slip, `ta` near `y`), none below a floor of each keyboard's. −3 on the nine keys' digits (pinyin's and
+   too (a legal slip, `ta` near `y`; on 双拼 any two keys are legal while 简拼 reads each key alone, so with the
+   user's opt-in `ShuangpinUnpairedSlips`, which reads only with 简拼 off, a pair that is no syllable and whose first
+   key is no a/e/o alone costs the tap alone: `xo` read as `xp` mid-key), none below a floor of each keyboard's. −3 on the nine keys' digits (pinyin's and
    双拼's): below it they cost the 6T more than 061-neighbour-correction §7.2 allows, below. The rest by the user's
    2026-11-16 rule, the loosest floor that turns no sentence typed in the keys' middle (σ 0.15, both halves × seeds
    1–3) wrong (061-neighbour-18key-impl-report §5): 全拼 −1.75 (`PinyinSegmenter.SLIP`) and 大千 −1.75, with tones or
@@ -209,7 +217,9 @@ its learning still its own), and handwriting and the tables keep the text before
    `startWords`), so `Lattice.same` sees it and a kept lattice is dropped where it changed; an arc over
    a slip is marked `SLIPPED`, apart from one over a key alone (`ALONE`; `Lattice.mark`: `Path.abbreviated` past
    `Path.alone`), and what reads a code read whole leaves out only the slips (`takes()` where `holdsSlips`, as
-   `withoutSlips` does in the graph: a key alone is the user's 简拼, 061-sp-abbrev §3.6); a code shows the syllable as meant (`Reading.slips`), and a word read
+   `withoutSlips` does in the graph: a key alone is the user's 简拼, 061-sp-abbrev §3.6); a code shows the syllable as meant (`Reading.slips`),
+   its places read through a slip or a misspelling (not a fuzzy sound) in `Snapshot.preeditMarks`, which the host
+   turns into `TextFormatFlag.Corrected` pieces and the bar's code draws in the candidates' comment colour; and a word read
    through a slip is learned under the keys meant (`CommitRecorder`, `PressedKeys.keys(…, slips)`),
    so what the keys typed read as typed is not raised by it (user's N1-A).
 2. **Decode.** `PinyinDecoder` puts every dictionary word along every path into a lattice (`LatticeBuilder`) and beam
@@ -299,7 +309,15 @@ its learning still its own), and handwriting and the tables keep the text before
    candidates are ranked by them (`HabitRanker`, through `session/HabitOrder`): the user's first
    under (code, word before) after two corrections, a word corrected to twice and used more than
    the decoder's first across the words before, then the words used there, the user's own words,
-   the decoder's; a pin in front. Text of none's (2–4 Han characters) committed twice within 30
+   the decoder's; a pin in front. A glided input (`PressedKeys.glided`) has no keys: its picks are filed under the
+   words' full pinyin (`CommitRecorder.code`), and its levels, pins and demotions under the full pinyin its letters
+   spell exactly (`HabitOrder.code`; 双拼's and the nine keys' glides too), so a glide ranks as tapping that 全拼
+   does; a fuzzy-read word picked there is filed under its own reading. A word demoted there (往后排, `LearnState.demoted`, event `Demote` 18, row
+   `DemoteRow` 50; pinyin's by text and reading under the keys pressed, a table's and the strokes' by the
+   simplified text alone) leaves the first page once, as a list is made (`session/Demotions`: what was handed
+   out never moves, a custom phrase at its order keeps its place), till a PICK row of it under that code
+   (`LearnState.commit`, `HabitRanker.matches`; undoing that commit demotes it again) or a pin of it there
+   lifts it; the first page alone offers it (`OfferRules`), English, handwriting and a glide's other readings never. Text of none's (2–4 Han characters) committed twice within 30
    typing days becomes the user's word (`Mine`, never expiring). The decoder's and 联想's counts
    are the words' uses in the last 30 typing days (`user/HabitCounts` fills `UserModel`: all anew
    on a new typing day, a forget or an undo; a commit's words and a word formed, with its pairs,
@@ -521,7 +539,8 @@ short pieces a line, not every piece of it (`EngineAssetsTest.aLongLinesPiecesAr
   `Penalties.imported` (-2) below. Owned, added by hand or listed it is a whole word in the trie
   (`UserModel.settle`) and out of `ImportTrie`; out again as that ends, never dropped while
   imported. `HabitRanker` puts the `IMPORTED` tier after the last dictionary word spelt exactly as
-  the code (`Reading.exact`: no fuzzy, typo or neighbour), after them all if none is, orders it by
+  the code (`Reading.exact`: no fuzzy, typo or neighbour) among the first `IMPORTS_AFTER` (16) of them, after
+  those if none is (so its place does not hang on how many were read: `sj` spells hundreds), orders it by
   batch and place (D24), and never takes one as the original first (D23); `HabitOrder` puts in a
   page of them a level. Committed twice it is the user's (`Mine.FORMED_FROM_IMPORT`) and leaves the
   tier. It is no voice hotword (`userWords` leaves it out) and not in the test-only text export (the user's export is the FXLB backup, which carries it and its
@@ -682,6 +701,8 @@ its own span, in the learning record; the custom phrases are untouched; not for 
 no undo), `DELETE_COMMON_WORD` (从常用词中删除, on a 常用词 replacement, the only row it has, learning or
 not: `CommonWordBook.remove` takes that replacement off its word, the word gone with its last; no undo), `NO_PREDICT` (不再联想, on a 联想), `WHY` (为什么排在这; not for English, nor a phrase alone). Each has conditions (`PinyinSession.forgettable/pinnable/blockable`), and none
 are offered where nothing is learned (a password field, `Session.learning` false).
+
+**Indexes stay put.** The host fetches a session's list a chunk at a time and acts on it by index (`PICK`, a long press's act, a page's digit), so a list read on with no key (the bar scrolled, the panel opened, a page's `hasNext`, `alike`'s 200) keeps every index it has handed out: `PinyinSession.readUntil` keeps what it read and puts only the words read past it after it, each text once (preedit, places and Enter's text as the first read had them); only `read()`'s own reads before any snapshot place all anew. The orders that would have moved a word in are taken at the first read instead (lone-key typed words, `HabitOrder.level`; imports among the first `IMPORTS_AFTER`), and what a later read places past them may differ from one read straight to that length. Both sides check too: `KeyRouter`'s `EngineWord.select` asks the engine's word at the index (`fetch(index, 1)`), else looks for the text among the first index + 32 and picks it there, else sends nothing; a long press's act goes only while the index still holds the word; each sends the text as `Action.Shown`, by which `Keyboard` takes the index where that text is now or does nothing; `PinyinSession.select` (a digit, space) takes the word the last snapshot's page showed.
 
 ### The 14 keys (grouped keys)
 
@@ -972,7 +993,8 @@ character first, then the next code's first key, typed so on purpose most often)
 `SLIPS.toppingFloor` (−1: the loosest that changes no word typed in the keys' middle, σ 0.15, five tables, both plans, seeds 1–3, both halves, where −1.5 changed one; a looser hand changes a few, 覅 → 要饭; −0.1 read a third as many slips) and for a key whose code's first table entry is another text the word model
 weighs at least as much (the table's first, not the order the session would show: that is weighed only for
 the code typed). Codes read toward pinyin entries alone (五笔拼音) are not read. A code with a key so read
-(`TableSlips.marks`, a bit per place, moved as keys are put in and deleted) never commits itself as it is
+(`TableSlips.marks`, a bit per place, moved as keys are put in and deleted; `TableSlips.places` gives them as
+`Snapshot.preeditMarks`, a key a place, as the roots spell a key a character, drawn as pinyin's are) never commits itself as it is
 typed; where its one candidate would have (`TableSession.waits`), the next key that cannot go on commits
 it through `autoCommit`, as a full code's next key does, so the space after it is the new code's (the
 user's call, DECISIONS「形码临键纠错：改读出的唯一码自动上屏」); else it waits for a space or a pick.
@@ -992,7 +1014,7 @@ into a lookup (one with a wildcard or `;` stays a code), a lookup it started bac
 as typed, up to the longest, nothing of them committed or learned).
 The mode (`TableSession.LookUpMode`) is held per input method by the `SessionFactory`, so it outlives
 sessions made anew; `Snapshot.lookingUp` marks any lookup and `KeyRouter` puts 拼 (`LOOKING_UP`)
-before its preedit. A table's roots (`TableRoots`: 仓颉's one a key, 王码五笔 86's 键名 and roots) show
+before its preedit. A table's roots (`TableRoots`: 仓颉's one a key, 王码五笔 86's 键名 and roots, 98's 码元 by its own 字根图) show
 on its keys as `TableOptions.keyLabels` (`KeyLabels`, the group's `KeyLabels` option, defaulting to the
 preset's in a group an older config already has); 仓颉's preedit and hints are spelt in them
 (`TableOptions.shown`, one character a letter, so cursors are unchanged). What the keyboard needs of
@@ -1102,7 +1124,16 @@ the 重码 typed first after the text before, codes too short to be sorted left 
 order by use (wubi, ziranma, erbi, wubipinyin): a table in its own order is not weighed by the text
 before, so 仓颉 and plain, which 调频 can turn on in the app, are not measured.
 On pinyin.tsv (2026-10-16), the table's order → the word model (low): 五笔 76.4% → 93.3%, 二笔
-63.0% → 91.9%, 自然码 75.1% → 93.1%, 五笔拼音 79.9% → 95.0%.
+63.0% → 91.9%, 自然码 75.1% → 93.1%, 五笔拼音 79.9% → 95.0%. On the same set (2026-12-04) 五笔 98 (`wubi98`, wbx98.data) 74.5% → 94.2%, 五笔拼音 98 (`wubipinyin98`) 79.8% → 95.4%;
+`table-slips` (s0.2) recovers 3.6% of 98's slips (19.4% of the empty codes) and breaks none, 86's 3.4% (16.8%).
+
+五笔 98 is not an input method of its own: `WubiVersion` (86/98, top-level in `androidengine.conf`, one for
+五笔 and 五笔拼音) makes `EngineSettings.tableOf` resolve `engine-wubi` / `engine-wubipinyin` to the tables
+`engine-wubi98` / `engine-wubipinyin98` (`InputMethodCatalog.VERSIONS`). Sessions are made under the resolved
+id, so all a table learns under a code (its `tb:` kind, remembered words, blocks, the order reset, the merged
+order file) is each version's; the listed id, settings group and keyboard stay 86's. The app sets 98 only
+where the text pack lists both tables (`EngineBridge.configure`); a missing 98 table is no error to the
+rare-character grid (`TableRegistry.beyondBasic`).
 
 ## 笔画 (the stroke input method)
 
@@ -1435,9 +1466,11 @@ place. Rules that keep old files and old users working:
   know.
 - **The learning record, `learn.log` (`engine/learn/`, PLAN §2.2, impl/design-1a.md).** FXLR
   version 1 for good: a change is a new record type or fields appended to a type's end. Type ids are
-  never reused; `LearnRecords`' class comment is the allocation: events 1–15 (`TABLE_BLOCK` 15) and 28
-  (`EN_CORRECT`), 16–27 and 29–31 free (next: 16); snapshot rows 32–48, 65 (`TABLE_BLOCK_ROW`) and 80
-  (`DATE_ROW`), 70–79 the backup file's (73 `ORIGIN` the one a log may also hold, 74 its END, 75–79 kept for the file: a backup drops every other row of 70–79 on write and read), never a log's; free rows 49–64, 66–69, 81 on (next: 49). One reducer,
+  never reused; `LearnRecords`' class comment is the allocation: events 1–18 (`DEMOTE` 18) and 28
+  (`EN_CORRECT`), 19–27 and 29–31 free (next: 19); snapshot rows 32–50 (`DEMOTE_ROW` 50), 65 (`TABLE_BLOCK_ROW`) and 80
+  (`DATE_ROW`), 70–79 the backup file's (73 `ORIGIN` the one a log may also hold, 74 its END, 75–79 kept for the file: a backup drops every other row of 70–79 on write and read), never a log's; free rows 51–64, 66–69, 81 on (next: 51).
+  `DEMOTE_ROW` alone of the snapshot rows names its kind in full, not by a `KIND` id: an older build keeps
+  it as an `Unknown` written after the snapshot's own rows and KIND ids, which a fold may renumber. One reducer,
   `LearnState.apply`, serves the start's replay, the fold and the live commit, so what a start reads
   is what was learned live. A record this build cannot read is kept as it is (`Unknown`,
   `LearnState.kept`) and written back after a fold's snapshot; one whose apply throws is reported and

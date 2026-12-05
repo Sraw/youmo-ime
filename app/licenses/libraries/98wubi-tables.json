@@ -1,0 +1,11 @@
+{
+    "uniqueId": "yanhuacuo/98wubi-tables",
+    "artifactVersion": "6b8b6fb9",
+    "description": "the 98 五笔 table with its words (98五笔含词表), from the 98 Wubi group",
+    "name": "yanhuacuo/98wubi-tables",
+    "website": "https://github.com/yanhuacuo/98wubi-tables",
+    "tag": "native",
+    "licenses": [
+        "Unlicense"
+    ]
+}

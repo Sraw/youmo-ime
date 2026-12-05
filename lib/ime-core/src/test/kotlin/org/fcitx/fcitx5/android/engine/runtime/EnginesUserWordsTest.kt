@@ -108,7 +108,7 @@ class EnginesUserWordsTest {
             val shown = engines.type(InputMethodCatalog.PINYIN, "nihao").candidates
             assertEquals("你好", shown.first())
             val menu = engines.learning(InputMethodCatalog.PINYIN, LearningOp.Menu(0, "你好")) as LearningResult.Menu
-            assertEquals(listOf(MenuItem.BLOCK, MenuItem.PIN, MenuItem.WHY), menu.items)
+            assertEquals(listOf(MenuItem.BLOCK, MenuItem.PIN, MenuItem.DEMOTE, MenuItem.WHY), menu.items)
             assertEquals(BlockScope.EVERYWHERE, menu.scope)
             // blocked, and the block taken back by its undo, then blocked again
             val done = engines.learning(InputMethodCatalog.PINYIN, LearningOp.Block(0, "你好")) as LearningResult.Done

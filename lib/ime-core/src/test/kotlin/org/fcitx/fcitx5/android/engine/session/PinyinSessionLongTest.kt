@@ -96,6 +96,14 @@ class PinyinSessionLongTest {
         s.page("cangmangd").let { assertEquals("$it", song.text, it[1]) }
     }
 
+    // 简拼 off: initials alone offer no sentence; the last syllable begun still does
+    @Test
+    fun withAbbreviationsOffOnlyTheLastMayBeAnInitial() {
+        val s = session(added(song), PinyinSegmenter(initialsAlone = false))
+        assertFalse(song.text in s.page("cmdt"))
+        s.page("cangmangd").let { assertEquals("$it", song.text, it[1]) }
+    }
+
     @Test
     fun whetherAnEntryAddedByHandIsOffered() = assertRows(
         "four characters are no sentence" to {

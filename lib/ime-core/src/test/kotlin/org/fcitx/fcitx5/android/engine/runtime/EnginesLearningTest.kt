@@ -69,7 +69,7 @@ class EnginesLearningTest : EnginesFixture() {
         engines.type(InputMethodCatalog.PINYIN, "ni")
         val menu = engines.op(LearningOp.Menu(0, "你")) as LearningResult.Menu
         assertEquals(WordKind.DICTIONARY, menu.kind)
-        assertEquals(listOf(MenuItem.BLOCK, MenuItem.PIN, MenuItem.WHY), menu.items)
+        assertEquals(listOf(MenuItem.BLOCK, MenuItem.PIN, MenuItem.DEMOTE, MenuItem.WHY), menu.items)
         assertEquals(BlockScope.EVERYWHERE, menu.scope)
         // the floating list's index, from the page shown: its first here
         assertEquals(menu, engines.op(LearningOp.OnPage(LearningOp.Menu(0, "你"))))

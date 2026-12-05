@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.english.EnglishDecoderTest
 import org.fcitx.fcitx5.android.engine.english.EnglishSession
@@ -107,7 +108,7 @@ class KeyboardTest {
                     predicting = false
                 }
                 Action.DropPredictions -> predicting = false
-                Action.NextPage, Action.PreviousPage, is Action.Forget, is Action.Pin, is Action.Unpin, is Action.Block, is Action.Ink, is Action.Glide, is Action.Stroke, is Action.Syllable, is Action.Letter, is Action.NineKey, is Action.Cursor, is Action.Step, Action.LookUp, is Action.Remember, is Action.Unremember, is Action.OfferShown -> {}
+                Action.NextPage, Action.PreviousPage, is Action.Forget, is Action.Pin, is Action.Unpin, is Action.Demote, is Action.Block, is Action.Ink, is Action.Glide, is Action.Stroke, is Action.Syllable, is Action.Letter, is Action.NineKey, is Action.Cursor, is Action.Step, Action.LookUp, is Action.Remember, is Action.Unremember, is Action.OfferShown, is Action.Shown -> {}
             }
             val shown = all()
             val remembered = (action as? Action.Remember)?.let { OfferedWord(it.before, "iije") }
@@ -453,6 +454,40 @@ class KeyboardTest {
         assertEquals(Action.Pick(1), session.actions.last())
     }
 
+    // the session read on since the host fetched its list: the word the host showed is the one taken, or none
+    @Test
+    fun anActCarryingItsTextActsOnThatWordWhereItIsNowOrNone() {
+        // each row its own session, "ab" typed: a! is at 1
+        fun typed(): Pair<FakeSession, Keyboard> {
+            val session = FakeSession()
+            val keyboard = Keyboard(session, nineKeys = false)
+            "ab".forEach { keyboard.onEvent(EngineEvent.CHAR, it.code) }
+            return session to keyboard
+        }
+        assertRows(
+            "a pick carrying its text takes that word where it is now" to {
+                val (session, keyboard) = typed()
+                assertEquals("a!", keyboard.onEvent(EngineEvent.PICK, 0, payload = Action.Shown("a!")).commit)
+                assertEquals(Action.Pick(1), session.actions.last())
+            },
+            "a pick of a word no longer listed takes nothing" to {
+                val (session, keyboard) = typed()
+                val s = keyboard.onEvent(EngineEvent.PICK, 0, payload = Action.Shown("XY"))
+                assertEquals("", s.commit)
+                assertEquals("ab", s.preedit)
+                assertTrue(s.handled)
+                assertTrue(session.actions.none { it is Action.Pick })
+            },
+            "a long press carrying its text acts on that word, or on none" to {
+                val (session, keyboard) = typed()
+                keyboard.onEvent(EngineEvent.BLOCK, 0, payload = Action.Shown("a!"))
+                assertEquals(Action.Block(1), session.actions.last())
+                keyboard.onEvent(EngineEvent.PIN, 1, payload = Action.Shown("XY"))
+                assertEquals(Action.Block(1), session.actions.last())
+            },
+        )
+    }
+
     @Test
     fun aForgetIsByIndexAmongAll() {
         type("ab")
@@ -471,6 +506,10 @@ class KeyboardTest {
         assertEquals(Action.Unpin(0), session.actions.last())
         keyboard.onEvent(EngineEvent.BLOCK, 2)
         assertEquals(Action.Block(2), session.actions.last())
+        keyboard.onEvent(EngineEvent.DEMOTE, 1)
+        assertEquals(Action.Demote(1), session.actions.last())
+        keyboard.onEvent(EngineEvent.UNDEMOTE, 3)
+        assertEquals(Action.Demote(3, on = false), session.actions.last())
     }
 
     @Test

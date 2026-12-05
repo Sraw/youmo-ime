@@ -290,6 +290,12 @@ class KeyRouter(
         emptyList()
     }
 
+    /** Where the engine has [text] now: [index] if still there, else its first place up to a chunk past it, -1 if gone. */
+    internal fun now(im: String, index: Int, text: String): Int {
+        if (fetch(im, index, 1).firstOrNull()?.text == text) return index
+        return fetch(im, 0, index + CHUNK).indexOfFirst { it.text == text }
+    }
+
     @Suppress("TooGenericExceptionCaught")
     internal fun offers(im: String, index: Int): Set<Offer> = try {
         host.offers(im, index)
@@ -331,7 +337,7 @@ class KeyRouter(
         if (s.deleteBefore > 0) services.deleteSurrounding(ic, s.deleteBefore, 0)
         if (s.commit.isNotEmpty()) services.commit(ic, s.commit)
         panel.reset()
-        if (s.preedit.isNotEmpty()) showPreedit(ic, s.preedit, s.cursor)
+        if (s.preedit.isNotEmpty()) showPreedit(ic, s.preedit, s.cursor, s.preeditMarks)
         // the code on the panel, not in the field: the app may write it there
         ic.panel.code = ic.panel.preedit.isNotEmpty()
         if (s.lookingUp) panel.auxUp = TempKeys.text(LOOKING_UP)
@@ -340,12 +346,35 @@ class KeyRouter(
         services.updatePanel(ic)
     }
 
-    /** `showPreedit`: [cursor] in UTF-16 units (-1 or past its end: the end); in the app where [composesText], else above the candidates. */
-    private fun showPreedit(ic: InputContext, text: String, cursor: Int = -1) {
+    /** `showPreedit`: [cursor] in UTF-16 units (-1 or past its end: the end); in the app where [composesText], else above the candidates; [marks] as [TextFormatFlag.Corrected] pieces. */
+    private fun showPreedit(ic: InputContext, text: String, cursor: Int = -1, marks: List<IntRange> = emptyList()) {
         val client = ic.has(Capability.PREEDIT)
         val at = if (cursor < 0 || cursor >= text.length) text.length else cursor
-        val preedit = FormattedText(arrayOf(text), intArrayOf(if (client) TextFormatFlag.Underline.flag else 0), at)
+        val flag = if (client) TextFormatFlag.Underline.flag else 0
+        val preedit = if (marks.isEmpty()) FormattedText(arrayOf(text), intArrayOf(flag), at) else marked(text, marks, flag, at)
         if (client) ic.panel.clientPreedit = preedit else ic.panel.preedit = preedit
+    }
+
+    // pieces in order; one out of order or past the text is dropped
+    private fun marked(text: String, marks: List<IntRange>, flag: Int, cursor: Int): FormattedText {
+        val strings = ArrayList<String>()
+        val flags = ArrayList<Int>()
+        var at = 0
+        for (m in marks) {
+            if (m.first < at || m.last >= text.length || m.isEmpty()) continue
+            if (m.first > at) {
+                strings += text.substring(at, m.first)
+                flags += flag
+            }
+            strings += text.substring(m.first, m.last + 1)
+            flags += flag or TextFormatFlag.Corrected.flag
+            at = m.last + 1
+        }
+        if (at < text.length) {
+            strings += text.substring(at)
+            flags += flag
+        }
+        return FormattedText(strings.toTypedArray(), flags.toIntArray(), cursor)
     }
 
     private fun clearPanel(ic: InputContext) {
@@ -423,8 +452,10 @@ class KeyRouter(
         override val readings: List<String> = emptyList(),
     ) :
         PanelCandidate {
+        // the engine may have read on since this list was fetched: the word shown is picked where it is now
         override fun select(ic: InputContext) {
-            send(ic, im, EngineEvent.PICK, index)
+            val at = now(im, index, text)
+            if (at >= 0) send(ic, im, EngineEvent.PICK, at, Action.Shown(text))
         }
     }
 
@@ -511,8 +542,10 @@ class KeyRouter(
             val offer = OFFER_ACTIONS.filter { it.second == id }.map { it.first }.toSet()
             // only what the session still offers, on the candidate this list offered it for
             if (!actionable || word !is EngineWord || word !== asked || offer.isEmpty() || offers(im, word.index).none { it in offer }) return
+            // the offers were asked of this index: acted on only while it still holds the word
+            if (now(im, word.index, word.text) != word.index) return
             // the snapshot that comes back replaces this list: nothing of it is touched after
-            send(ic, im, id, word.index)
+            send(ic, im, id, word.index, Action.Shown(word.text))
         }
     }
 
@@ -529,8 +562,7 @@ class KeyRouter(
             EngineEvent.CURSOR, EngineEvent.PAGE_UP, EngineEvent.PAGE_DOWN,
         )
 
-        // `EngineCandidateList::Chunk`
-        internal const val CHUNK = 32
+        internal const val CHUNK = Action.Shown.CHUNK
 
         private const val LABEL_KEYS = 10
         private const val SPACE = 0x20
@@ -556,6 +588,8 @@ class KeyRouter(
             Offer.PIN to EngineEvent.PIN,
             Offer.UNPIN to EngineEvent.UNPIN,
             Offer.BLOCK to EngineEvent.BLOCK,
+            Offer.DEMOTE to EngineEvent.DEMOTE,
+            Offer.UNDEMOTE to EngineEvent.UNDEMOTE,
             // a custom phrase (a built-in date too) goes by the unpin's event
             Offer.DELETE_PHRASE to EngineEvent.UNPIN,
             Offer.DELETE_COMMON_WORD to EngineEvent.UNPIN,

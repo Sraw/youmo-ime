@@ -68,7 +68,7 @@ internal class FieldContext(
         // 中英混输 looks up English words at the first key (LatinSync): index them before it
         if (im in LATIN_IMS && !englishWarmedUp && latinAsksEnglish()) warmUpEnglish()
         // code the user's words before the first key, which would otherwise start it
-        if (im in TABLES) tables.prepare(im)
+        if (im in TABLES) tables.prepare(settings().tableOf(im))
         var offers = false
         val pairs = pairs()
         // pinyin's and 双拼's through their pairs, below

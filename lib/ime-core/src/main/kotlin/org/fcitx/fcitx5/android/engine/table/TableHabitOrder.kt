@@ -50,11 +50,11 @@ internal object TableHabitOrder {
         return placed to all.associateBy { it.item.words.text }
     }
 
-    /** What 为什么排在这 says of [text]: the pin first, else its tier; nothing unranked unless [remembered] there. */
-    fun why(h: Habits, code: Code, text: String, r: HabitRanker.Ranked<Int>?, remembered: Boolean = false): Why? = when {
+    /** What 为什么排在这 says of [text]: the pin first, else its tier; nothing unranked unless [remembered] or [demoted] there. */
+    fun why(h: Habits, code: Code, text: String, r: HabitRanker.Ranked<Int>?, remembered: Boolean = false, demoted: Boolean = false): Why? = when {
         h.pinned(code)?.text == text -> Why(HabitRanker.Tier.PINNED, r?.uses ?: 0, code, remembered = remembered)
-        r != null -> Why(r.tier, r.uses, code, remembered = remembered)
-        remembered -> Why(null, h.uses(code, Words.of(text)), code, remembered = true)
+        r != null -> Why(r.tier, r.uses, code, remembered = remembered, demoted = demoted)
+        remembered || demoted -> Why(null, h.uses(code, Words.of(text)), code, remembered = remembered, demoted = demoted)
         else -> null
     }
 

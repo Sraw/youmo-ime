@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.TableMethod
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
@@ -17,6 +19,8 @@ data class EngineSettings(
     val shuangpin: String = ZIRANMA,
     /** 双拼's code shows the keys pressed, not the pinyin they read. */
     val shuangpinKeysShown: Boolean = false,
+    /** 双拼: two keys typed as no syllable read a slip tapped mid-key too; only while [abbreviations] is off (the segmenters see to it). */
+    val shuangpinUnpairedSlips: Boolean = false,
     val fuzzy: Set<Fuzzy> = emptySet(),
     /** Whether neighbour slips and common misspellings are read as meant. */
     val typos: Boolean = true,
@@ -33,6 +37,8 @@ data class EngineSettings(
     val modelLevel: ModelLevel = ModelLevel.HIGH,
     /** iphone for iPhone. */
     val latinWords: Boolean = true,
+    /** 简拼: `zg` for 中国; off, a key reads as an initial alone only at the end, as a syllable still being typed. */
+    val abbreviations: Boolean = true,
     /** By config group (`Wubi`). */
     val tables: Map<String, TableSettings> = emptyMap(),
     /** Set by the keyboard, not the addon's config. */
@@ -45,7 +51,19 @@ data class EngineSettings(
     val candidateReading: ReadingStyle = ReadingStyle.OFF,
     /** 首页单字: how many single characters a stroke moves right after the first candidate (StrokeFilter), 0 none. */
     val strokeSingles: Int = StrokeFilter.SINGLES,
+    /** 五笔 and 五笔拼音 type with 98's tables: the config's [WUBI_VERSION], and the text pack having them (the app's to tell). */
+    val wubi98: Boolean = false,
 ) {
+    /** The table [im] types with now ([InputMethodCatalog.tableOf]): what it learns is filed under this. */
+    fun tableOf(im: String): String = InputMethodCatalog.tableOf(im, wubi98)
+
+    /** Listed table [im]'s [tableOf] and its method; null for an input method that is no table. */
+    fun tableMethodOf(im: String): Pair<String, TableMethod>? {
+        if (im !in InputMethodCatalog.TABLES) return null
+        val table = tableOf(im)
+        return InputMethodCatalog.tableMethod(table)?.let { table to it }
+    }
+
     val scheme: ShuangpinScheme get() = SCHEMES[shuangpin] ?: ShuangpinScheme.ZIRANMA
 
     /** Null for none, groups that make none, or the built-in 14/18 keys' groups (typed by their own session). */
@@ -54,6 +72,7 @@ data class EngineSettings(
     companion object {
         const val SHUANGPIN_PROFILE = "ShuangpinProfile"
         const val SHUANGPIN_KEYS_SHOWN = "ShuangpinKeysShown"
+        const val SHUANGPIN_UNPAIRED_SLIPS = "ShuangpinUnpairedSlips"
         const val PAGE_SIZE = "PageSize"
         const val PREDICTION = "Prediction"
         const val SPACE_PICKS_PREDICTION = "SpacePicksPrediction"
@@ -63,8 +82,14 @@ data class EngineSettings(
         const val FUZZY = "Fuzzy"
         const val MODEL_LEVEL = "ModelLevel"
         const val LATIN_WORDS = "LatinWords"
+        const val ABBREVIATIONS = "Abbreviations"
         const val CANDIDATE_READING = "CandidateReading"
         const val STROKE_SINGLES = "StrokeSingles"
+
+        /** 五笔's version, `86` or `98`, one for 五笔 and 五笔拼音. */
+        const val WUBI_VERSION = "WubiVersion"
+        const val WUBI_86 = "86"
+        const val WUBI_98 = "98"
 
         /** 笔画's group: a table's [TableSettings.ORDER_POLICY] and [TableSettings.OFFER_WORDS]. */
         const val STROKE_GROUP = "Stroke"

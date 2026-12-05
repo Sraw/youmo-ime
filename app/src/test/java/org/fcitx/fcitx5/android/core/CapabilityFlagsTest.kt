@@ -7,6 +7,10 @@ package org.fcitx.fcitx5.android.core
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import org.fcitx.fcitx5.android.BuildConfig
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.assertRows
+import org.fcitx.fcitx5.android.input.bar.WordHint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -35,6 +39,26 @@ class CapabilityFlagsTest {
         // the debug build's test host: typed into as another app's field
         info.privateImeOptions = CapabilityFlags.TEST_HOST_FIELD
         assertEquals(!BuildConfig.DEBUG, CapabilityFlags.forField(info, "own").has(CapabilityFlag.Sensitive))
+    }
+
+    @Test
+    @Uat("EN-36")
+    fun aSearchOrCompletingFieldSuggestsOnlyAFieldAskingNoneAloneDoesNot() {
+        // AutoCompleteTextView's 0x30001 and SearchView's 0x90001, both forced by the widget
+        assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE or InputType.TYPE_TEXT_FLAG_MULTI_LINE, 0x30001)
+        assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 0x90001)
+        assertRows(
+            listOf(
+                Triple("an AutoCompleteTextView's suggests", 0x30001, true),
+                Triple("a SearchView's suggests", 0x90001, true),
+                Triple("one asking no suggestions alone does not", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, false),
+            ),
+            { it.first },
+        ) { (_, type, suggests) ->
+            val flags = CapabilityFlags.fromEditorInfo(EditorInfo().apply { inputType = type })
+            assertEquals(!suggests, flags.has(CapabilityFlag.NoSpellCheck))
+            assertEquals(suggests, WordHint.offered(InputMethodCatalog.ENGLISH, flags.toLong()))
+        }
     }
 
     @Test

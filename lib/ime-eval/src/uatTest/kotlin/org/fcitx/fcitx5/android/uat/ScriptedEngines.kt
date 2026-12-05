@@ -234,6 +234,11 @@ class ScriptedEngines(val real: Engines) {
         return real.rareHeld(texts, keep)
     }
 
+    fun withheld(text: String): Boolean {
+        s.line("?withheld", esc(text))
+        return real.withheld(text).also { w -> s.live { it.append("Q\t${if (w) "1" else "0"}\n") } }
+    }
+
     fun rareGrid(): RareGrid? {
         s.line("?raregrid")
         return real.rareGrid()
@@ -534,6 +539,7 @@ object EngineScript {
         is LearningOp.Block -> "block"
         is LearningOp.Pin -> "pin"
         is LearningOp.Unpin -> "unpin"
+        is LearningOp.Demote -> if (o.on) "demote" else "undemote"
         is LearningOp.NoPredict -> "nopredict"
         is LearningOp.Report -> "report"
     }
@@ -581,6 +587,7 @@ object EngineScript {
         is Action.Ink -> listOf("ink") + ink(p)
         is Action.Remember -> listOf("remember", p.id, p.index, SessionDump.esc(p.before))
         is Action.Unremember -> listOf("unremember", SessionDump.esc(p.text), SessionDump.esc(p.code))
+        is Action.Shown -> listOf("showntext", SessionDump.esc(p.text))
         else -> null
     }
 
@@ -633,6 +640,9 @@ object EngineScript {
         put("englishsuggest", from.englishSuggest, to.englishSuggest, flag(to.englishSuggest))
         put("reading", from.candidateReading, to.candidateReading, to.candidateReading.name)
         put("singles", from.strokeSingles, to.strokeSingles, to.strokeSingles.toString())
+        put("abbrev", from.abbreviations, to.abbreviations, flag(to.abbreviations))
+        put("unpairedslips", from.shuangpinUnpairedSlips, to.shuangpinUnpairedSlips, flag(to.shuangpinUnpairedSlips))
+        put("wubi98", from.wubi98, to.wubi98, flag(to.wubi98))
         if (from.tables != to.tables) {
             lines += "@table\t-"
             for ((group, t) in to.tables) {

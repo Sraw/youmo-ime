@@ -45,6 +45,8 @@ class AppHostStrings(context: Context) : HostStrings {
         Offer.DELETE_PHRASE to res.getString(R.string.host_offer_delete_phrase),
         Offer.DELETE_COMMON_WORD to res.getString(R.string.host_offer_delete_common_word),
         Offer.BLOCK to res.getString(R.string.host_offer_block),
+        Offer.DEMOTE to res.getString(R.string.host_offer_demote),
+        Offer.UNDEMOTE to res.getString(R.string.host_offer_undemote),
     )
 
     override fun offer(offer: Offer): String = offers.getValue(offer)

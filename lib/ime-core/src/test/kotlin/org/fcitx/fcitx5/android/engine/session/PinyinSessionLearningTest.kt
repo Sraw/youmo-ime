@@ -218,7 +218,7 @@ class PinyinSessionLearningTest {
         val before = session.type("nizai")
         assertEquals(listOf("拟再"), before.candidates)
         assertTrue(before.actionable)
-        assertEquals(setOf(Offer.FORGET, Offer.PIN), session.offers(0))
+        assertEquals(setOf(Offer.FORGET, Offer.PIN, Offer.DEMOTE), session.offers(0))
         assertEquals(1, user.size)
         session.apply(NextPage)
         val after = session.apply(Forget(session.candidates(0, 20).indexOfFirst { it.text == "拟再" }))
@@ -335,7 +335,7 @@ class PinyinSessionLearningTest {
         assertEquals(1f, user.total)
         assertEquals(emptyList<String>(), blocked)
         session.learning = true
-        assertEquals(setOf(Offer.FORGET, Offer.PIN, Offer.BLOCK), session.offers(0))
+        assertEquals(setOf(Offer.FORGET, Offer.PIN, Offer.DEMOTE, Offer.BLOCK), session.offers(0))
     }
 
     @Test

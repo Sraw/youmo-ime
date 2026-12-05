@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.scene.Shape
 import org.fcitx.fcitx5.android.scene.TextShadow
 import org.fcitx.fcitx5.android.scene.TextStroke
 import org.fcitx.fcitx5.android.scene.theme.Argb
+import org.fcitx.fcitx5.android.scene.theme.ColorExpr
 import org.fcitx.fcitx5.android.scene.theme.Fill
 import org.fcitx.fcitx5.android.scene.theme.KeyLook
 import org.fcitx.fcitx5.android.scene.theme.RasterIcon
@@ -27,7 +28,7 @@ internal class Paint(private val theme: Theme, private val density: Double) {
     fun fill(shape: Shape, fill: Fill?): Op? = when (fill) {
         null -> null
         is Fill.Solid -> theme.color(fill.color).takeUnless { it.transparent }?.let { Op.Fill(shape, it) }
-        is Fill.Linear -> fill.stops.map { (c, at) -> theme.color(c) to at }
+        is Fill.Linear -> stops(fill).map { (c, at) -> theme.color(c) to at }
             .takeUnless { stops -> stops.all { it.first.transparent } }?.let { Op.Gradient(shape, fill.angle, it) }
         is Fill.Image -> Op.NineSlice(shape, fill.file, fill.insets, fill.pxPerDp, fill.fallback?.let(theme::color)?.takeUnless { it.transparent })
         is Fill.Picture -> Op.Picture(shape, fill.blurDp, fill.brightness, fill.over?.let(theme::color)?.takeUnless { it.transparent })
@@ -107,6 +108,16 @@ internal class Paint(private val theme: Theme, private val density: Double) {
 
     companion object {
         private val NO_FILL = Argb(0)
+        private const val PERCENT = 100.0
+
+        /**
+         * [f]'s stops at 0..1, the painters' places (a theme writes percent), each no nearer than the one before it:
+         * CSS's rule, which Skia and a canvas would not keep alike for stops written out of order.
+         */
+        fun stops(f: Fill.Linear): List<Pair<ColorExpr, Double>> {
+            var last = 0.0
+            return f.stops.map { (c, at) -> c to (at / PERCENT).coerceIn(last, 1.0).also { last = it } }
+        }
 
         /** The only way one is made, so a raster icon and its mask are never drawn as an SVG. */
         fun icon(theme: Theme, name: String, box: Box, tint: Argb, rotation: Double = 0.0): Op.Icon {

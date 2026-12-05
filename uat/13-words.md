@@ -3,7 +3,7 @@
 区域代号 `WD`。要导入的文件先放到手机的"下载"目录：
 
 ```sh
-adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/words.csv uat/fixtures/extra.dict uat/fixtures/scel/extra.scel uat/fixtures/big-words.txt uat/fixtures/rime-words.dict.yaml uat/fixtures/mixed-words.txt uat/fixtures/initials-words.txt uat/fixtures/gbk-words.txt uat/fixtures/log-words.txt uat/fixtures/binary-words.bin uat/fixtures/pinyin-first.txt uat/fixtures/rime-percent.dict.yaml uat/fixtures/trad-words.txt uat/fixtures/trad-big5.txt uat/fixtures/no-pinyin-some.txt uat/fixtures/no-pinyin-most.txt /sdcard/Download/
+adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/dict-words.txt uat/fixtures/words.csv uat/fixtures/extra.dict uat/fixtures/scel/extra.scel uat/fixtures/big-words.txt uat/fixtures/rime-words.dict.yaml uat/fixtures/mixed-words.txt uat/fixtures/initials-words.txt uat/fixtures/gbk-words.txt uat/fixtures/log-words.txt uat/fixtures/binary-words.bin uat/fixtures/pinyin-first.txt uat/fixtures/rime-percent.dict.yaml uat/fixtures/trad-words.txt uat/fixtures/trad-big5.txt uat/fixtures/no-pinyin-some.txt uat/fixtures/no-pinyin-most.txt /sdcard/Download/
 ```
 
 ## 用户词库
@@ -68,6 +68,12 @@ adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/wor
 - **操作**：**用户词库 → 学习备份 → 另存一份到看得见的文件夹**，读提示，确定，存到"下载"；重置应用；**用户词库 → 学习备份 → 从备份恢复** 选刚存的文件，确定；再点 **词库与短语 → 导入的词**。
 - **预期**：另存前提示用这台手机的人都能拷走这份文件；"下载"里多了 `youmo-learning-<年月日>.fxlb`；恢复后 **导入的词** 里仍是 `big-words.txt` 那一批，1001 个词，能整批撤掉。（用户词库的 **导出** 也是这样的 `.fxlb`，同样带着这一批，见 WD-10。）
 - **JVM**：`LexiconUatTest.aBackupKeepsTheImportedBatch`（:lib:ime-eval:uatTest，真数据）（另存的备份恢复后仍是 big-words.txt 那一批 1001 个，能整批撤掉（另存前的提示是界面））；设备上不跑。
+
+### WD-69 [P1] 导入的词：往后翻、展开以后点它，上屏的就是它；简拼下也在前几页
+- **前提**：B0；导入一批词库里没有的 shi jian 词（`uat/fixtures/shijian-words.txt`，40 个，如「时剑」「石舰」，并入"用户词库"）。
+- **操作**：分别打 shijian、sj、shij、sjgl、shijianguanli，看候选在哪里出现导入的词；把候选往后滑、点展开，再点栏上或展开页里的一个导入的词。
+- **预期**：shijian、sj、shij 的前 40 个候选里就有导入的词（sjgl、shijianguanli 在整句后面，前 100 个里有）；往后滑、展开以后，已经看到的候选位置都不变；点的导入的词就是上屏（或编码行开头）的那个。
+- **JVM**：`CandidatesReadOnUatTest.importedWordsStayWhereTheBarShowedThemAndATapTakesThem`（:lib:ime-eval:uatTest，真数据）、`CandidatesReadOnUatTest.noHabitMovesWhatTheBarFetched`（全拼和小鹤，学过、加过、导入过词）、ime-core `HabitRankerTest.importsGoAfterTheLastSpeltAsTheCodeAmongTheFirstSixteenOnly`；设备上不跑。
 
 ## 导入词库
 
@@ -317,6 +323,12 @@ adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/wor
 - **预期**：C 不在列表里了；shi 的第一个是原来的第一个。
 - **JVM**：`LexiconUatTest.aPinUndoneInOneStep`（:lib:ime-eval:uatTest，真数据）（固定的词列出 C，取消后 shi 第一是原来的）；设备上不跑。
 
+### WD-70 [P1] 往后排的词：列出、取消；清掉最近、清空学到的留着，全部清空没了
+- **前提**：B0，点 s h i，长按第一个候选 A 选 **往后排**。
+- **操作**：打开 **用户词库**，看「往后排的词」一行；点进去看 A 这条，点 A，在确认框里点 **取消往后排**；回测试页点 s h i。再把 A 往后排一次，**清掉最近 → 最近 10 分钟**，读确认框，确认，点 s h i；**清空学到的**（不勾全部清空），点 s h i；**清空学到的** 勾上全部清空，点 s h i。
+- **预期**：「固定的词」下面一行是「往后排的词」，写着 1 个；A 这条写着「在 shi 下排到第一页后面 · 全拼」；取消后列表空了，shi 第一个是 A。清掉最近的确认框「你自己做的不撤：」里「固定」后面紧跟着「往后排」。清掉最近、清空学到的以后 A 仍在第一页后面（往后排是你主动做的）；全部清空后 A 回到第一个。
+- **JVM**：app `SettingsPagesUatTest.aDemotedWordIsCountedListedAndTakenBack`（行的位置、条目写法、取消）；ime-core `EnginesDemoteTest.aDemotionIsMadeFromTheMenuListedAndTakenOff`（列出、个数、取消）、`DemoteControlTest.clearingWhatWasLearnedKeepsItTillAllIsCleared`、`DemoteControlTest.clearingRecentKeepsItAndUndoesThePickThatLiftedIt`；设备上不跑。
+
 ### WD-25 [P1] 清空学到的：不勾全部清空留下你的词，勾上回到刚装好
 <!-- learning: U-86 D17 F3108 -->
 - **前提**：B0，按 PY-54 在「他」后面连着选两次「点了」，按 PY-34 让「汪小明」成为你的词，点 s h i，长按第五个候选 C 选 **固定首位**，按 PY-29 屏蔽「是」；另外按 TBL-36 在五笔的 fghy 下屏蔽「寸」。
@@ -371,7 +383,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/wor
 - **前提**：同 WD-39；双拼方案自然码。
 - **操作**：九键打 6 9 7；14 键按 m、z、p 所在的键；双拼 26 键打 m i z i p h。
 - **预期**：三种键盘上候选第一个都是「米」。
-- **JVM**：`LexiconUatTest.aCommonWordOnTheNineAnd14KeysAndInShuangpin`（:lib:ime-eval:uatTest，真数据）、ime-core `CommonWordsInSessionTest.onEveryPinyinKeyboardByItsKeysTheInitialsOfTwoOnFullPinyinAlone`（18 键、九键双拼也在内）；设备上不跑。
+- **JVM**：`LexiconUatTest.aCommonWordOnTheNineAnd14KeysAndInShuangpin`（:lib:ime-eval:uatTest，真数据）、ime-core `CommonWordsInSessionTest.onEveryPinyinKeyboardByItsKeysTheInitialsOfTwoOnFullPinyinAloneNoInitialsWithAbbreviationsOff`（18 键、九键双拼也在内）；设备上不跑。
 
 ### WD-41 [P1] 常用词：几条键相同、部分输入不出、固定压不过
 - **前提**：常用词只有「米字旁 → 米」「木字旁 → 木」；打 mzp，长按第三个候选选 **固定首位**。
@@ -528,3 +540,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/wor
 - **操作**：在字母条上点一下中间的某个字母；在字母条上按住不动一会儿，松手；在字母条上按住往下拖一段；贴着右边沿从格子往字母条横着划一下。
 - **预期**：点一下列表跳到那个字母开头；按住不动时列表不跳，松手才跳到按的那个字母（就是点一下）；上下拖出防抖距离后列表跟着手指下的字母一路跳；横着划过字母条不跳。
 - **JVM**：`RareCharsTouchTest.theLettersJumpOnATapOrAnUpDownDragNotOnATouch`（按住、挪一丁点不跳，松手跳到那个字母；上下拖过防抖距离一个个跳；横着划不跳）；设备上不跑。
+
+### WD-68 [P1] 生僻字屏蔽：繁体输出时屏蔽了「臺」，打 tai 出「台」，不出「臺」
+- **前提**：B0-设置；**词库与短语 → 生僻字屏蔽** 打开开关，搜 tai（或粘贴「臺」），点「臺」那一格屏蔽它。
+- **操作**：回「普通文本」框，工具栏 ⋯ 里点 **简繁** 切到繁体；打 taiwan，看候选栏，点空格；再打 tai，看候选栏，点「台」。最后回这一页放行「臺」，再打 taiwan、空格。
+- **预期**：候选栏里没有「臺」，taiwan 第一个是「台灣」（只「臺」留成简体，「灣」照样转），空格上屏「台灣」；tai 的候选里是「台」、没有「臺」，点「台」上屏的也是「台」（候选栏上看到的和上屏的一样）。放行后 taiwan 上屏「臺灣」。在「屏蔽的词」里加「臺」（拼音 tai）也一样。
+- **JVM**：ime-eval `RareCharsUatTest.underTraditionalAHeldFormLeavesItsSourceShownAndTyped`（真数据）、ime-core `HostCoreTraditionalHeldTest.繁体输出 + 屏蔽 臺，打 tai 上屏 台`（生僻字屏蔽和屏蔽的词两种，显示和上屏一致）、`ChineseConverterTest.a withheld form is not written - its source is, and a value of another length keeps its whole key`；设备上不跑。

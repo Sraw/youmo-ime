@@ -153,6 +153,21 @@ class EngineOptionsTest {
         assertNull(options.page("not-an-im"))
     }
 
+    // one version for 五笔 and 五笔拼音, on both pages; 86 till set, an unknown value 86
+    @Test
+    fun `wubi's version is 86 till set and one for both wubi pages`() {
+        assertFalse(EngineOptions().toSettings(ModelLevel.HIGH).wubi98)
+        assertTrue(settingsOf("WubiVersion=98\n").wubi98)
+        assertFalse(settingsOf("WubiVersion=99\n").wubi98)
+        val options = EngineOptions()
+        assertTrue(options.setPage("engine-wubipinyin", IniFile.read("WubiVersion=98\n")))
+        assertEquals("98", options.page("engine-wubi")?.find("WubiVersion")?.value)
+        assertNull(options.page("engine-cangjie")?.find("WubiVersion"))
+        assertTrue("WubiVersion=98" in options.text())
+        // the default is not written: an 86 user's file stays as it was
+        assertFalse("WubiVersion" in EngineOptions().text().lines().filterNot { it.startsWith("#") })
+    }
+
     @Test
     fun `an unknown key is gone at the next save`() {
         val text = EngineOptions().apply { load("Unknown=1\n[Wubi]\nAutoPhraseLength=4\n") }.text()
@@ -189,6 +204,20 @@ class EngineOptionsTest {
         assertTrue(options.setPage(InputMethodCatalog.SHUANGPIN, ConfigTree.of(mapOf(EngineSettings.SHUANGPIN_KEYS_SHOWN to "True"))))
         assertEquals(true, options.toSettings(ModelLevel.HIGH).shuangpinKeysShown)
         assertEquals("True", options.page(InputMethodCatalog.SHUANGPIN)!!.leaves()[EngineSettings.SHUANGPIN_KEYS_SHOWN])
+    }
+
+    // 简拼: on till set (an older file, a backup made before it, has no line), off as saved, on the pinyin page
+    @Test
+    fun abbreviationsAreOnTillSetAndSavedOff() {
+        assertEquals(true, EngineOptions().toSettings(ModelLevel.HIGH).abbreviations)
+        assertEquals(true, EngineOptions().apply { load("LatinWords=False\n") }.toSettings(ModelLevel.HIGH).abbreviations)
+        val off = EngineOptions().apply { load("Abbreviations=False\n") }
+        assertEquals(false, off.toSettings(ModelLevel.HIGH).abbreviations)
+        assertTrue(off.text(), "Abbreviations=False" in off.text())
+        assertEquals(false, EngineOptions().apply { load(off.text()) }.toSettings(ModelLevel.HIGH).abbreviations)
+        val options = EngineOptions()
+        assertTrue(options.setPage(InputMethodCatalog.PINYIN, ConfigTree.of(mapOf(EngineSettings.ABBREVIATIONS to "False"))))
+        assertEquals(false, options.toSettings(ModelLevel.HIGH).abbreviations)
     }
 
     // 拆字 is one switch for full pinyin and 双拼: the old 双拼 拆字 key is not read, and goes at the next save

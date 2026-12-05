@@ -4,7 +4,6 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.user.CharGate
@@ -39,12 +38,13 @@ internal class LexiconFacade(
         val out = LinkedHashMap<String, MutableList<Pair<String, String>>>()
         val blocks = learner.openHabits()
         val gate = lexicon.gate()
-        for (im in ims) {
-            val method = TABLES[im] ?: continue
+        // the version typed now: the other's codes are not what the user types
+        for (listed in ims) {
+            val (im, method) = settings().tableMethodOf(listed) ?: continue
             val options = tableOptions(method, settings())
             val kind = Kinds.table(im)
             val hidden = { code: String, text: String -> gate.holds(text) || text in blocks.blockedUnder(Code(kind, code)) }
-            for ((text, word) in tables.sameCode(im, options, texts, hidden)) out.getOrPut(text) { ArrayList(1) } += im to word
+            for ((text, word) in tables.sameCode(im, options, texts, hidden)) out.getOrPut(text) { ArrayList(1) } += listed to word
         }
         return out
     }

@@ -85,8 +85,10 @@ value class CapabilityFlags constructor(val flags: ULong) {
                     }
                     InputType.TYPE_CLASS_TEXT -> {
                         (it and InputType.TYPE_MASK_FLAGS).run {
-                            if (hasFlag(InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE) ||
-                                hasFlag(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+                            // AUTO_COMPLETE only says the app shows its own completions; with NO_SUGGESTIONS it is
+                            // SearchView's fixed inputType, an ordinary search box, not a field asking for none
+                            if (hasFlag(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) &&
+                                !hasFlag(InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE)
                             ) {
                                 flags += CapabilityFlag.NoSpellCheck
                             }

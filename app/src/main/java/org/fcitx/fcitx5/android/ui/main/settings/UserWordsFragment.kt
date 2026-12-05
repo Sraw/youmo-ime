@@ -143,6 +143,7 @@ class UserWordsFragment : PaddingPreferenceFragment() {
             if (kind == UserWord.Kind.BLOCKED) addListed(LearningOp.Listed.NO_PREDICT)
         }
         addListed(LearningOp.Listed.PINS)
+        addListed(LearningOp.Listed.DEMOTED)
         // the page the English settings open
         words.addPreference(R.string.english_words, key = ENGLISH_KEY) {
             navigateWithAnim(SettingsRoute.UserWordList(UserWord.Kind.LEARNED.name, english = true))
@@ -180,6 +181,7 @@ class UserWordsFragment : PaddingPreferenceFragment() {
             notSaving.isVisible = !overview.saving
             listed[LearningOp.Listed.PINS]?.summary = count(overview.pinned)
             listed[LearningOp.Listed.NO_PREDICT]?.summary = count(overview.noPredict)
+            listed[LearningOp.Listed.DEMOTED]?.summary = count(overview.demoted)
         }
     }
 
@@ -254,7 +256,7 @@ class UserWordsFragment : PaddingPreferenceFragment() {
                 row(R.string.learning_use_habits, HABITS_KEY, R.string.learning_use_habits_summary),
                 row(R.string.learning_auto_backup, AUTO_BACKUP_KEY, R.string.learning_auto_backup_summary),
             ) + UserWord.Kind.entries.map { row(title(it), listKey(it)) } +
-                listOf(LearningOp.Listed.NO_PREDICT, LearningOp.Listed.PINS).map { row(LearnedItemsFragment.title(it), listedKey(it)) } +
+                listOf(LearningOp.Listed.NO_PREDICT, LearningOp.Listed.PINS, LearningOp.Listed.DEMOTED).map { row(LearnedItemsFragment.title(it), listedKey(it)) } +
                 listOf(
                     row(R.string.english_words, ENGLISH_KEY),
                     row(R.string.learning_clear_learned, CLEAR_KEY, R.string.learning_clear_learned_summary),

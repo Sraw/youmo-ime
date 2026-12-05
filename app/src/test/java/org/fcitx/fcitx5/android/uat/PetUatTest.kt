@@ -402,6 +402,36 @@ class PetUatTest {
         }
     }
 
+    // what takes handwriting is the board shown, not only the switch: the screen reader's node follows the board
+    @Test
+    @Uat("MN-41")
+    fun aScreenReaderFindsTheCornersPetOnABoardThatWritesNothing() {
+        val shared = HandwritingRecognition.shared
+        val reader = shared.reader
+        shared.reader = object : HandwritingRecognition.Reader {
+            override val loadable = true
+            override fun load() = Unit
+            override fun read(strokes: List<FloatArray>) = InkReading(listOf("人"), doubleArrayOf(-1.0))
+        }
+        try {
+            setTap(KeyCommand.SelectAll)
+            prefs.set(AppPrefs.getInstance().internal.handwritingOpen, true)
+            start(halfDrawn("keyboard"))
+            h.after(1_000)
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, pet()!!.importantForAccessibility)
+            h.tap(h.key("123"))
+            h.idle()
+            assertTrue(h.texts().toString(), "5" in h.texts() && "q" !in h.texts())
+            assertEquals("the numbers write nothing", View.IMPORTANT_FOR_ACCESSIBILITY_YES, pet()!!.importantForAccessibility)
+            h.tap(h.keyNamed("back"))
+            h.idle()
+            assertTrue(h.texts().toString(), "q" in h.texts())
+            assertEquals("the letters write again", View.IMPORTANT_FOR_ACCESSIBILITY_NO, pet()!!.importantForAccessibility)
+        } finally {
+            shared.reader = reader
+        }
+    }
+
     // a finger that typed nothing (here on the bar) still keeps it off the next touch right after, as a key does
     @Test
     @Uat("MN-41")

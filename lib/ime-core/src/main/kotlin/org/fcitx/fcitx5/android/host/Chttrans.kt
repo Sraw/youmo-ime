@@ -8,7 +8,8 @@ package org.fcitx.fcitx5.android.host
  * fcitx's `Chttrans`, OpenCC backend only ([ChineseConverter], s2tw), per input method ([enabledIm], `EnabledIM`).
  * Every input method here is zh_CN and no traditional-to-simplified data ships, so a context converts when its input
  * method is listed and the toggle is in its status area. [outputFilter] covers preedit, aux and candidates, not tips.
- * A [converter] that would not load leaves text as is.
+ * A [converter] that would not load leaves text as is. A form the user blocked ([withheld]) stays simplified, so
+ * the candidates shown and what they commit agree.
  */
 @Suppress("LongParameterList")
 class Chttrans(
@@ -20,6 +21,7 @@ class Chttrans(
     private val tip: (Tip) -> Unit,
     private val panelChanged: (InputContext) -> Unit,
     private val save: (Set<String>) -> Unit = {},
+    private val withheld: (String) -> Boolean = { false },
 ) {
     private val converter by lazy(LazyThreadSafetyMode.NONE, converter)
 
@@ -58,7 +60,7 @@ class Chttrans(
     }
 
     /** `convert`. */
-    fun convert(text: String): String = converter?.convert(text) ?: text
+    fun convert(text: String): String = converter?.convert(text, withheld) ?: text
 
     val hotkey = PostKeyHook { ic, e ->
         if (e.release || e.key != HOTKEY) return@PostKeyHook

@@ -25,6 +25,7 @@ class PinyinSegmenter(
     private val latin: LatinWords? = null,
     private val userLatin: UserLatinWords? = null,
     private val slipCost: SlipCost = SLIP,
+    override val initialsAlone: Boolean = true,
 ) : Segmenter {
 
     // the settings' own, shared by sessions made with them (SettingsMemo)
@@ -39,7 +40,7 @@ class PinyinSegmenter(
         // read as slips, 简拼 turns into anything: 我喜欢你 into 网讯
         val slips = input.any { it in VOWELS }
         val letters = if (latin == null && userLatin == null) null else LatinWords.marked(input, latin, userLatin)
-        return GraphEdges.build(input) { at, edges ->
+        return GraphEdges.build(input, initialsAlone = initialsAlone) { at, edges ->
             walk(input, at, edges, slips, touches)
             if (letters != null && letters[at]) edges.add(at, 1, Kind.LETTER, LatinWords.MATCHES[input[at] - 'a'])
         }

@@ -10,23 +10,18 @@ import org.fcitx.fcitx5.android.scene.layout.LayoutCheck.Finding
 internal object LayoutLacks {
     /**
      * What [layout] lacks of its [base] and its family, each thing told once: a function key, a slot, the digits, the
-     * letters. A number board's digits are held by what they type, each pad's by its scenes ([padNeeds]); a pad is named
-     * only where not every pad of [pads] lacks it.
+     * letters. A number board's digits are held by what they type, each pad's by its scenes ([padNeeds]).
      */
     fun lacks(
         layout: Layout,
         fragments: Map<String, Fragment>,
         base: Layout,
         baseFragments: Map<String, Fragment>,
-        pads: List<String>,
         padNeeds: Map<String, List<String>>,
     ): List<Finding> {
         if (layout.family !in LayoutCheck.FAMILIES) return emptyList()
         val everywhere = everywhere(layout, fragments, LayoutCheck.cells(base, baseFragments))
-        val onPads = onPads(padNeeds, everywhere)
-        fun padsOf(lack: Lack): String =
-            onPads[lack]?.takeIf { lacking -> !lacking.containsAll(pads) }?.let { lacking -> pads.filter { it in lacking }.joinToString(" ") }.orEmpty()
-        return findings((everywhere + onPads.keys).toList(), ::padsOf)
+        return findings((everywhere + onPads(padNeeds, everywhere)).toList())
     }
 
     /** A thing lacked: a role, a slot's kind, a key the family wants; [item] one digit or letter of [what]. */
@@ -52,31 +47,25 @@ internal object LayoutLacks {
 
     private fun letters(missing: String): List<Lack> = missing.map { Lack(LETTERS, it.toString()) }
 
-    // each pad's needs not lacked everywhere, with the pads lacking them
-    private fun onPads(padNeeds: Map<String, List<String>>, everywhere: Set<Lack>): Map<Lack, Set<String>> {
-        val out = LinkedHashMap<Lack, MutableSet<String>>()
-        for ((pad, needs) in padNeeds) for (n in needs) {
-            val lack = if (LayoutCheck.DIGIT.matches(n)) Lack(PAD_DIGITS, n) else Lack(n)
-            if (lack !in everywhere) out.getOrPut(lack) { LinkedHashSet() } += pad
-        }
-        return out
-    }
+    // each pad's needs not lacked everywhere
+    private fun onPads(padNeeds: Map<String, List<String>>, everywhere: Set<Lack>): Set<Lack> =
+        padNeeds.values.flatten().map { n -> if (LayoutCheck.DIGIT.matches(n)) Lack(PAD_DIGITS, n) else Lack(n) }.filterTo(LinkedHashSet()) { it !in everywhere }
 
-    private fun findings(lacks: List<Lack>, padsOf: (Lack) -> String): List<Finding> {
+    private fun findings(lacks: List<Lack>): List<Finding> {
         // 地球键's way round (长按空格) needs the space bar: lacking both, one finding says both
-        val noSpace = Lack(LANG) in lacks && Lack(SPACE) in lacks && padsOf(Lack(SPACE)).isEmpty()
+        val noSpace = Lack(LANG) in lacks && Lack(SPACE) in lacks
         return lacks.filter { !noSpace || it != Lack(SPACE) }.groupBy { it.what }.toList().sortedBy { (what, _) -> order(what) }
-            .flatMap { (what, each) -> told(what, each, noSpace, padsOf) }
+            .flatMap { (what, each) -> told(what, each, noSpace) }
     }
 
-    // the digits and letters of one set of pads in one finding
-    private fun told(what: String, each: List<Lack>, noSpace: Boolean, padsOf: (Lack) -> String): List<Finding> = when (what) {
-        DIGITS, PAD_DIGITS, LETTERS -> each.groupBy(padsOf).map { (on, items) -> finding(what, items.mapNotNull { it.item }.sorted().joinToString(" "), on) }
-        LANG -> listOf(finding(if (noSpace) LANG_NO_SPACE else what, "", padsOf(Lack(LANG))))
-        else -> each.map { finding(what, "", padsOf(it)) }
+    // the digits and letters in one finding
+    private fun told(what: String, each: List<Lack>, noSpace: Boolean): List<Finding> = when (what) {
+        DIGITS, PAD_DIGITS, LETTERS -> listOf(finding(what, each.mapNotNull { it.item }.sorted().joinToString(" ")))
+        LANG -> listOf(finding(if (noSpace) LANG_NO_SPACE else what))
+        else -> each.map { finding(what) }
     }
 
-    private fun finding(what: String, items: String, on: String) = Finding(0, "lacks", listOf(what, items, on).dropLastWhile { it.isEmpty() })
+    private fun finding(what: String, items: String = "") = Finding(0, "lacks", listOf(what, items).dropLastWhile { it.isEmpty() })
 
     private fun order(what: String): Int = LACKS_ORDER.indexOf(what).let { if (it < 0) LACKS_ORDER.size else it }
 

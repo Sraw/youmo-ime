@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
+import { isDeepStrictEqual } from 'node:util';
 import { ENGINE, examplesJson, generated } from '../tools/assemble.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -15,6 +16,7 @@ const testdata = join(here, 'testdata');
 vm.runInThisContext(readFileSync(join(src, 'lib.js'), 'utf8'), { filename: 'lib.js' });
 vm.runInThisContext(readFileSync(join(src, 'form.js'), 'utf8'), { filename: 'form.js' });
 vm.runInThisContext(readFileSync(join(src, 'maker.js'), 'utf8'), { filename: 'maker.js' });
+vm.runInThisContext(readFileSync(join(src, 'ui.js'), 'utf8'), { filename: 'ui.js' });
 globalThis.YoumoPanels = [];
 for (const f of readdirSync(join(src, 'panels')).sort()) vm.runInThisContext(readFileSync(join(src, 'panels', f), 'utf8'), { filename: f });
 const F = globalThis.YoumoForm;
@@ -39,6 +41,9 @@ test('a built-in theme starts a document named apart from it, which the engine r
     const d = M.fromBuiltin(E, id);
     assert.equal(M.themeName(d.xml), id + '-mine');
     assert.ok(E.readTheme(d.xml, null, null).ok, id);
+    // the built-in writes picker categories:selected, which 0.7.0 refuses; the document the old form, read the same
+    assert.ok(!d.xml.includes('categories:selected'), id);
+    if (E.themeSource(id).includes('picker categories:selected')) assert.ok(d.xml.includes('select="picker:selected categories"'), id);
   }
   assert.throws(() => M.fromBuiltin(E, 'none'), /no built-in theme/);
 });
@@ -296,6 +301,24 @@ test('a draft\'s environment comes back as the page offers it now: a choice gone
   assert.equal(M.BOARDS.includes('handwriting'), false);
 });
 
+test('a key tapped is picked alone; with 加选 or Shift it is added or dropped, the last one staying picked', () => {
+  const { pickKey } = globalThis.YoumoUi;
+  const on = { board: 'qwerty', layout: 'qwerty' };
+  const q = { ...on, key: 'q', keys: ['q'] };
+  const qw = { ...on, key: 'w', keys: ['q', 'w'] };
+  const rows = [
+    ['a tap, none picked', null, 'q', false, on, q],
+    ['a tap on another key: it alone', qw, 'e', false, on, { ...on, key: 'e', keys: ['e'] }],
+    ['a tap on the one picked: kept as it is', q, 'q', false, on, q],
+    ['加选: one more, the last tapped the key', q, 'w', true, on, qw],
+    ['加选 on one of two: dropped, the other the key', qw, 'w', true, on, q],
+    ['加选 on the last one: still picked, the range not every key', q, 'q', true, on, q],
+    ['another board: picked anew there', qw, 'q', true, { board: 'nine', layout: 'nine' }, { board: 'nine', layout: 'nine', key: 'q', keys: ['q'] }],
+  ];
+  // every row run, the failing ones named together
+  assert.deepEqual(rows.filter(([, was, key, more, at, want]) => !isDeepStrictEqual(pickKey(was, key, more, at), want)).map(([why]) => why), []);
+});
+
 test('the environment is the engine\'s: every board and form builds, its size the device\'s keyboard', () => {
   const d = M.fromBuiltin(E, 'material');
   for (const board of M.BOARDS) {
@@ -469,6 +492,38 @@ test("a pack's own layout of a board is the one the preview draws; one that does
   const r = M.check(E, bad, 'zhuyin', M.envJson(E, M.ENV), null);
   assert.ok(r.problems.some((p) => p.level === 'warning' && p.message.startsWith('layouts/zhuyin.xml')), JSON.stringify(r.problems));
   assert.deepEqual(keys(bad), keys(d));
+});
+
+// 按键's 一组键: the classes the drawn board's layout writes (the pack's own where it replaces the app's), and the select=
+// the panel writes for one takes exactly those keys
+test('a board\'s keys by class are its drawn layout\'s, and <board>/*.<class> styles those keys', () => {
+  const d = M.fromBuiltin(E, 'material');
+  const env = M.envJson(E, M.ENV);
+  const theme = M.check(E, d, 'qwerty', env, null).theme;
+  assert.ok((M.groups(E, d, 'qwerty', theme, env)['alt-text'] || []).includes('lang'));
+  // the app's 注音 comes grouped: 21 initials, 3 medials, 13 finals, 4 tones
+  const builtin = M.groups(E, d, 'zhuyin', theme, env);
+  assert.deepEqual(['initial', 'medial', 'final', 'tone'].map((c) => (builtin[c] || []).length), [21, 3, 13, 4]);
+  // a pack's own zhuyin.xml: its classes, not the app's
+  const classed = E.layoutSource('zhuyin').replace(/ class="[^"]*"/g, '').replace(/<key id="q"/, '<key id="q" class="initial"').replace(/<key id="w"/, '<key id="w" class="initial"')
+    .replace(/<key id="3"/, '<key id="3" class="tone"');
+  const xml = F.setProp(d.xml, F.selector({ range: 'class', board: 'zhuyin', group: 'initial' }), 'fill', '#ff0000');
+  const doc = M.doc(xml, d.files, { 'zhuyin.xml': classed });
+  const g = M.groups(E, doc, 'zhuyin', theme, env);
+  assert.deepEqual(g.initial, ['q', 'w']);
+  assert.deepEqual(g.tone, ['3']);
+  const r = M.check(E, doc, 'zhuyin', env, null);
+  const layout = M.layoutOf(E, doc, 'zhuyin', () => {});
+  const fillOf = (key) => E.sources(layout, r.theme, env, { widget: 'key', key }).sources.find((s) => s.property === 'fill');
+  assert.equal(F.styles(xml)[fillOf('q').order].select, 'zhuyin/*.initial');
+  assert.notEqual(F.styles(xml)[fillOf('e').order].select, 'zhuyin/*.initial');
+  // several keys picked: each of them, no other
+  const picked = F.setProp(d.xml, F.selector({ range: 'picked', board: 'zhuyin', key: 'e', keys: ['q', 'e'] }), 'fill', '#00ff00');
+  const r2 = M.check(E, M.doc(picked, d.files), 'zhuyin', env, null);
+  const select = (key) => F.styles(picked)[E.sources('zhuyin', r2.theme, env, { widget: 'key', key }).sources.find((s) => s.property === 'fill').order].select;
+  assert.equal(select('q'), 'zhuyin/q, zhuyin/e');
+  assert.equal(select('e'), 'zhuyin/q, zhuyin/e');
+  assert.notEqual(select('w'), 'zhuyin/q, zhuyin/e');
 });
 
 // the app reads a pack's fragments only where its board includes them; read as fragments, its other boards failed
@@ -687,6 +742,14 @@ test('a pack of raster icons, stickers and a dark picture saves: each held to it
   const icons = M.iconsOf(E, { backspace: 'app', shift: 'app' }, dark, new WeakMap(), { 'icon-backspace.png': image });
   assert.equal(icons.backspace, image);
   assert.equal(icons.shift, 'app');
+});
+
+test('a state written after the part gets min-app 0.7.1 (0.7.0 refuses the whole theme for it); the 0.7.0 spelling nothing', () => {
+  const nord = M.fromBuiltin(E, 'nord');
+  const after = M.doc(nord.xml.replace('</theme>', '  <style select="@dark picker categories:selected" fill="#404040"/>\n</theme>'));
+  assert.equal(M.withMinApp(E, after).version, '0.7.1');
+  assert.ok(E.readTheme(M.withMinApp(E, after).doc.xml, null, null).warnings.every((w) => !/min-app/.test(w.message)), 'the reader asks the same');
+  assert.equal(M.withMinApp(E, M.doc(nord.xml.replace('</theme>', '  <style select="key:pressed, picker:selected categories" fill="#404040"/>\n</theme>'))), null);
 });
 
 test('a pack using what 0.6.3 added gets min-app= on opening and on saving, said once; one using nothing new is left as it was', async () => {

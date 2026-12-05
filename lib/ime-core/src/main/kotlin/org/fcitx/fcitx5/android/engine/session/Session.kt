@@ -99,6 +99,12 @@ enum class Offer(val bit: Int) {
 
     /** A common word's replacement taken off its word, by [Action.Unpin]. */
     DELETE_COMMON_WORD(1 shl 5),
+
+    /** 往后排, by [Action.Demote]; only on the first page. */
+    DEMOTE(1 shl 6),
+
+    /** 取消往后排, by [Action.Demote] off. */
+    UNDEMOTE(1 shl 7),
 }
 
 data class Choice(val text: String, val hint: String = "", val readings: List<String> = emptyList())
@@ -121,12 +127,26 @@ sealed class Action {
     /** The candidate at [index] of all (a tap on the host's list). */
     data class Pick(val index: Int) : Action()
 
+    /**
+     * What a pick's or a long press's event carries as its payload: the candidate's [text] as the host showed it at the
+     * event's index. The engine acts where that text is now, or not at all; no session is given it.
+     */
+    data class Shown(val text: String) : Action() {
+        companion object {
+            /** How far past an index the host fetches candidates (`EngineCandidateList::Chunk`): as far as a moved [text] is looked for. */
+            internal const val CHUNK = 32
+        }
+    }
+
     /** Forgets what was learned of the candidate at [index] of all, then rereads. */
     data class Forget(val index: Int) : Action()
 
     data class Pin(val index: Int) : Action()
 
     data class Unpin(val index: Int) : Action()
+
+    /** Puts the candidate at [index] past the first page under its keys from now on, or ([on] false) back. */
+    data class Demote(val index: Int, val on: Boolean = true) : Action()
 
     /** Never offers the candidate's word again (unblockable in the settings). */
     data class Block(val index: Int) : Action()
@@ -269,6 +289,8 @@ data class Snapshot(
     val spacePicksIn: Long = 0,
     /** The offered word a tap ([Action.Remember]) just committed and saved. */
     val remembered: OfferedWord? = null,
+    /** Places of [preedit] read other than as typed (a key read as the one beside it, a misspelling), drawn dimmer. */
+    val preeditMarks: List<IntRange> = emptyList(),
 )
 
 /** A table's words to remember, each [OfferedWord.text] under its [OfferedWord.code]; [id] tells one offer from the next. */

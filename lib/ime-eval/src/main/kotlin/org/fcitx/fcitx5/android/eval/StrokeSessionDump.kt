@@ -213,7 +213,7 @@ internal class StrokeSessionDump(private val data: PinyinData, table: CodeTable,
             "?cand" -> s.candidates(i(1), i(2)).forEach { q(out, esc(it.text), esc(it.hint), it.readings.joinToString(",", transform = ::esc)) }
             "?offers" -> q(out, s.offers(i(1)).sortedBy { it.bit }.joinToString(",") { it.name })
             "?why" -> s.why(i(1)).let { w ->
-                if (w == null) q(out, "-") else q(out, w.tier?.name ?: "-", w.uses, w.code?.let { esc(it.kind) } ?: "-", w.code?.let { esc(it.keys) } ?: "-", esc(w.whole), b(w.remembered), b(w.long))
+                q(out, *SessionDump.whyFields(w).toTypedArray())
             }
             "?reading" -> s.readingOf(i(1)).let { r ->
                 if (r == null) q(out, "-") else q(out, r.joinToString("\t") { w -> esc(w.text) + ":" + w.word + ":" + w.syllables.joinToString(" ") { Syllables.spelling(it) } })

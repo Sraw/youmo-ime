@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.engine.learn.LearnRecord
 import org.fcitx.fcitx5.android.engine.learn.LearnRecords
 import org.fcitx.fcitx5.android.engine.learn.LearnTo
 import org.fcitx.fcitx5.android.engine.learn.LogHabits
+import org.fcitx.fcitx5.android.engine.learn.control.Why
 import org.fcitx.fcitx5.android.engine.phrase.Chaizi
 import org.fcitx.fcitx5.android.engine.phrase.CommonWordBook
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
@@ -309,7 +310,7 @@ internal object SessionDump {
                 "?cand" -> s.candidates(i(1), i(2)).forEach { q(esc(it.text), esc(it.hint), it.readings.joinToString(",", transform = ::esc)) }
                 "?offers" -> q(s.offers(i(1)).sortedBy { it.bit }.joinToString(",") { it.name })
                 "?why" -> s.why(i(1)).let { w ->
-                    if (w == null) q("-") else q(w.tier?.name ?: "-", w.uses, w.code?.let { esc(it.kind) } ?: "-", w.code?.let { esc(it.keys) } ?: "-", esc(w.whole), b(w.remembered), b(w.long))
+                    q(*whyFields(w).toTypedArray())
                 }
                 "?reading" -> s.readingOf(i(1)).let { r ->
                     if (r == null) q("-") else q(r.joinToString("\t") { w -> esc(w.text) + ":" + w.word + ":" + w.syllables.joinToString(" ") { Syllables.spelling(it) } })
@@ -331,6 +332,11 @@ internal object SessionDump {
         }
     }
 
+    /** [w] as a `?why` answer's fields; demoted (往后排) only where it is, so older answers read alike. */
+    fun whyFields(w: Why?): List<Any?> = if (w == null) listOf("-") else
+        listOf(w.tier?.name ?: "-", w.uses, w.code?.let { esc(it.kind) } ?: "-", w.code?.let { esc(it.keys) } ?: "-", esc(w.whole), b(w.remembered), b(w.long)) +
+            if (w.demoted) listOf("demoted") else emptyList()
+
     /** A snapshot's every field, as each session's dump writes it. */
     fun write(s: Snapshot, out: Appendable) {
         val fields = listOf(
@@ -345,6 +351,8 @@ internal object SessionDump {
         list(out, "ys", s.syllablesSaid)
         for (r in s.readings) out.append("r").append(r.joinToString("") { "\t" + esc(it) }).append('\n')
         s.wordOffer?.let { o -> out.append("wo\t").append(o.id.toString()).append(o.words.joinToString("") { "\t" + esc(it.text) + "\t" + esc(it.code) }).append('\n') }
+        // the preedit's places read other than as typed, as `from-to`
+        if (s.preeditMarks.isNotEmpty()) out.append("pm").append(s.preeditMarks.joinToString("") { "\t${it.first}-${it.last}" }).append('\n')
         s.remembered?.let { out.append("rm\t").append(esc(it.text)).append('\t').append(esc(it.code)).append('\n') }
     }
 
@@ -366,6 +374,8 @@ internal object SessionDump {
             "forget" -> Action.Forget(i(1))
             "pin" -> Action.Pin(i(1))
             "unpin" -> Action.Unpin(i(1))
+            "demote" -> Action.Demote(i(1), f.getOrNull(2) != "0")
+            "showntext" -> Action.Shown(unesc(f[1]))
             "block" -> Action.Block(i(1))
             "next" -> Action.NextPage
             "prev" -> Action.PreviousPage

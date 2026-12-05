@@ -8,12 +8,14 @@ import org.fcitx.fcitx5.android.device.CorePin
 import org.fcitx.fcitx5.android.engine.data.NgramModel.Companion.NO_WORD
 import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.lattice.Candidate
+import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.CommitRows
 import org.fcitx.fcitx5.android.engine.learn.control.Why
 import org.fcitx.fcitx5.android.engine.learn.HabitRanker
 import org.fcitx.fcitx5.android.engine.learn.HabitRanker.Tier
 import org.fcitx.fcitx5.android.engine.learn.LearnTo
 import org.fcitx.fcitx5.android.engine.learn.Word
+import org.fcitx.fcitx5.android.engine.learn.Words
 import org.fcitx.fcitx5.android.engine.lattice.CoarseWords
 import org.fcitx.fcitx5.android.engine.lattice.LayerPrior
 import org.fcitx.fcitx5.android.engine.lattice.Penalties
@@ -36,6 +38,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph.Kind
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinSegmenter
+import org.fcitx.fcitx5.android.engine.pinyin.SyllableMatches
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmClock
@@ -112,35 +115,6 @@ class PinyinSession(
     /** Picked text, its words, where it ends in the input, its entries (null if some is no word). */
     private class Piece(val text: String, val words: IntArray, val end: Int, val entries: List<Entry>?, val learned: CommitRows.Pick?)
 
-    /** The decoder's reading of the input after the pieces: sentences placed then words, [more] read lazily; [first] before reranking; [levels] how habits rank it. */
-    private data class Decoded(
-        val graph: SyllableGraph,
-        val sentences: List<Candidate>,
-        val words: List<Candidate>,
-        val more: Boolean,
-        val first: Candidate?,
-        val levels: List<HabitOrder.Level> = emptyList(),
-        val long: List<LongCompletions.Completion> = emptyList(),
-    )
-
-    /** The input after the pieces as read last, or the predictions: replaced whole, so nothing of one reading leaks into the next. */
-    private class Read(
-        val candidates: List<Candidate> = emptyList(),
-        val decoded: Decoded? = null,
-        val time: Calendar? = null, // when the phrases were filled in: the same as more words are read
-        val placed: Map<String, Phrase> = emptyMap(),
-        val common: Map<String, CommonWords.Found> = emptyMap(),
-        val preedit: String = "",
-        val restShown: String = "",
-        val places: PreeditPlaces = PreeditPlaces.NONE,
-        val unsettled: Boolean = false, // a coarse candidate waits past a first page the list does not fill yet
-        // the emoji and Chaizi characters among the candidates, by text, each with its hint
-        val aside: Map<String, String> = emptyMap(),
-        val ranks: Map<Candidate, HabitRanker.Ranked<Candidate>> = emptyMap(),
-    ) {
-        val moreWords get() = decoded?.more == true
-    }
-
     private val coarseCandidates = CoarseCandidates(coarse, data, user)
 
     private val decoder = PinyinDecoder(
@@ -171,9 +145,11 @@ class PinyinSession(
     private val nineKeys = keyed?.let { k ->
         NineKeys(data, k.letters, recorder.pressed, k::isKey, k::initialsOf, k::keyOf, k::shownOffered) { digits -> if (learning && recorder.learns) recorder.habits.bar(recorder.takeLayout, digits) else emptyMap() }
     }
-    private val habitOrder: HabitOrder = HabitOrder(data, user, recorder, decoder, addedWords, (segmenter as? KeyedSegmenter)?.toneAllows)
+    private val habitOrder: HabitOrder = HabitOrder(data, user, recorder, decoder, addedWords, (segmenter as? KeyedSegmenter)?.toneAllows, segmenter.initialsAlone)
     private val predictions = Predictions(predictor, textWords, user, habits = recorder.habits, learning = { learning })
     private val pager = Pager(pageSize)
+
+    private val longPress = LongPress()
     private var predicting = false
 
     override var learning = true
@@ -220,14 +196,14 @@ class PinyinSession(
     }
 
     private fun act(action: Action): Snapshot = when (action) {
-        is Action.Ink, is Action.Glide, is Action.Stroke, is Action.NineKey, Action.LookUp, is Action.Remember, is Action.Unremember, is Action.OfferShown -> snapshot()
+        is Action.Ink, is Action.Glide, is Action.Stroke, is Action.NineKey, Action.LookUp, is Action.Remember, is Action.Unremember, is Action.OfferShown, is Action.Shown -> snapshot()
         is Action.Key -> type(action.char, action.glided, action.at, action.touch)
         is Action.Letter -> letter(action.letter, action.again, glided = action.glided)
         Action.Backspace -> backspace()
         is Action.Select -> select(action.index)
         is Action.Pick -> pick(action.index)
         is Action.Syllable -> takeSyllable(action.index, action.of)
-        is Action.Forget, is Action.Pin, is Action.Unpin, is Action.Block -> pressed(action)
+        is Action.Forget, is Action.Pin, is Action.Unpin, is Action.Block, is Action.Demote -> longPress.pressed(action)
         Action.NextPage -> turn(pager.page + 1)
         Action.PreviousPage -> turn(pager.page - 1)
         Action.CommitRaw -> commitRaw()
@@ -370,15 +346,22 @@ class PinyinSession(
         return candidates.subList(minOf(from, candidates.size), minOf(from + count, candidates.size)).map { Choice(it.text, hint(it)) }
     }
 
-    /** Reads the decoder's words until there are [count] candidates, or no more: those past the first few only as a list is shown that far. */
-    private fun readUntil(count: Int) {
+    /**
+     * Reads the decoder's words until there are [count] candidates, or no more: those past the first few only as a list
+     * is shown that far. [kept]: what was read stays where it is and the new ones go after it, since the host acts on
+     * indexes it fetched; else (within [read], nothing handed out yet) all are placed anew.
+     */
+    private fun readUntil(count: Int, kept: Boolean = true) {
         while (lastRead.moreWords && candidates.size < count) {
             val read = lastRead
+            val readLongs = longs.takeIf { kept }
             val decoded = read.decoded ?: return
             val (prev2, prev) = TextWords.previous(context + pieces.flatMap { it.words.asList() })
             val asked = maxOf(decoded.words.size * 2, decoded.words.size + count - candidates.size)
             val words = decoder.words(decoded.graph, prev2, prev, asked)
             place(decoded.copy(words = words, more = words.size >= asked), read.time)
+            // the long sentences shown by candidate: those it read past them too
+            if (readLongs != null) { lastRead = read.keptBefore(lastRead); longs = readLongs + longs.filterKeys(lastRead.candidates.toHashSet()::contains) }
         }
     }
 
@@ -414,22 +397,15 @@ class PinyinSession(
         return commit(text, pieces.flatMap { it.words.asList() }.toIntArray())
     }
 
-    private fun pressed(action: Action) = when (action) {
-        is Action.Forget -> forget(action.index)
-        is Action.Pin -> pin(action.index)
-        is Action.Unpin -> unpin(action.index)
-        is Action.Block -> block(action.index)
-        else -> error("not offered: $action")
-    }
-
     // a prediction's code; a candidate the habits ranked, its tier and uses under its level's code
     override fun why(index: Int): Why? {
         val c = candidates.getOrNull(index) ?: return null
         val r = lastRead.ranks[c]
         if (predicting) return predictions.why(index)
         longs[c]?.let { return Why(it.tier, code = lastRead.decoded?.levels?.firstOrNull { l -> l.end == c.end }?.code, long = true) }
-        r ?: return null
-        return Why(r.tier, r.uses, lastRead.decoded?.levels?.firstOrNull { it.end == c.end }?.code)
+        // the pin wins, as [LongPress.place] ranks it
+        val demoted = longPress.demoted(c) && pinnedHere(c) == null
+        return if (r == null && !demoted) null else Why(r?.tier, r?.uses ?: 0, lastRead.decoded?.levels?.firstOrNull { it.end == c.end }?.code, demoted = demoted)
     }
 
     // the decoder's lattice holds the user's counts as they were
@@ -454,6 +430,8 @@ class PinyinSession(
             pinned = { pinnedHere(c) != null },
             blocks = { blockable(c) },
             phrase = phrase != null,
+            firstPage = index < pageSize,
+            demoted = { longPress.demoted(c) },
         )
     }
 
@@ -475,15 +453,16 @@ class PinyinSession(
 
     // the keys [c] reads as its pin is filed; a slipped key under the key meant, so a pin of 呀 read off `ta` is not
     // ta's. [read] is passed by callers that want the entries too, so readings are walked once
-    private fun spanCode(c: Candidate, read: Pair<List<Entry>?, Map<Int, Char>> = entriesAndSlips(c)) = read.let { (entries, slips) -> recorder.code(readFrom(), readFrom() + c.end, entries?.let(CommitRecorder::words).orEmpty(), slips) }
+    private fun spanCode(c: Candidate, graph: SyllableGraph? = lastRead.decoded?.graph, read: Pair<List<Entry>?, Map<Int, Char>> = entriesAndSlips(c, graph)) = read.let { (entries, slips) -> habitOrder.code(graph, readFrom(), c.end, entries?.let(CommitRecorder::words).orEmpty(), slips) }
 
-    private fun pinnedHere(c: Candidate) = recorder.safely(null) { recorder.habits.pinned(spanCode(c))?.takeIf { it.text == c.text } }
+    // one lookup for the menu, why and [LongPress.place], which ranks a [graph] not yet [lastRead]'s
+    private fun pinnedHere(c: Candidate, graph: SyllableGraph? = lastRead.decoded?.graph) = recorder.safely(null) { recorder.habits.pinned(spanCode(c, graph))?.takeIf { it.text == c.text } }
 
     private fun pin(index: Int): Snapshot {
         val c = candidates.getOrNull(index)
         if (c == null || predicting || !pinnable(c)) return snapshot()
         // pins are the user's say, recorded wherever made
-        recorder.pin(c.text, on = true) { entriesAndSlips(c).let { read -> spanCode(c, read) to read.first } }
+        recorder.pin(c.text, on = true) { entriesAndSlips(c).let { read -> spanCode(c, read = read) to read.first } }
         // a pinned word is one typed: the decoder's collected words are read again, as unpin's and forget's
         decoder.reset()
         return again()
@@ -551,10 +530,10 @@ class PinyinSession(
     }
 
     // [entries] and slips off one walk: each walked them, a trie walk a word, at every pin and pick
-    private fun entriesAndSlips(c: Candidate): Pair<List<Entry>?, Map<Int, Char>> {
-        val graph = lastRead.decoded?.graph?.takeUnless { predicting } ?: return entries(c) to emptyMap()
+    private fun entriesAndSlips(c: Candidate, graph: SyllableGraph? = lastRead.decoded?.graph): Pair<List<Entry>?, Map<Int, Char>> {
+        val walked = graph?.takeUnless { predicting } ?: return entries(c, graph) to emptyMap()
         longs[c]?.let { return listOf(it.entry) to emptyMap() }
-        return shows.readings(c, graph).let { r -> r?.mapIndexed { i, reading -> Entry(text(c.words[i]), reading.syllables) } to shows.slips(graph, r) }
+        return shows.readings(c, walked).let { r -> r?.mapIndexed { i, reading -> Entry(text(c.words[i]), reading.syllables) } to shows.slips(walked, r) }
     }
 
     private fun text(word: Int) = wordText(data, user, word)
@@ -601,8 +580,9 @@ class PinyinSession(
     /** [word], committed by a glide though held back here: learned as picked over [first], asked only where learned. */
     fun heldBack(word: String, reading: String, first: () -> String) = if (learning && recorder.learns && reading.isNotEmpty()) recorder.heldBack(Word(word, reading), first()) else Unit
 
-    // nothing to pick past the page: the key (space, a digit) is the app's; 拆字's U alone a word's start (U17, U 盘), the key going in after it
-    private fun select(onPage: Int): Snapshot = if (uAlone(chaizi, input)) run { clear(); snapshot(commit = NineKeyLetters.CHAIZI_SHOWN, handled = false) } else pager.at(onPage).let { if (it >= 0) pick(it) else snapshot(handled = candidates.isNotEmpty()) }
+    // nothing to pick past the page: the key (space, a digit) is the app's; 拆字's U alone a word's start (U17, U 盘), the key going in after it.
+    // The word the last page showed at [onPage], where it is now: a digit takes what was drawn, or nothing
+    private fun select(onPage: Int): Snapshot = if (uAlone(chaizi, input)) run { clear(); snapshot(commit = NineKeyLetters.CHAIZI_SHOWN, handled = false) } else pager.at(onPage).let { if (it >= 0) pick(lastRead.shownAt(it, pager.shown.getOrNull(onPage))) else snapshot(handled = candidates.isNotEmpty()) }
 
     private fun turn(to: Int): Snapshot {
         readUntil((to + 1) * pageSize + 1)
@@ -721,8 +701,8 @@ class PinyinSession(
         val decoded = pin.run { decode() }
         place(decoded)
         // a phrase goes where its order says only in a list that long: read that far, or it would move as more are read
-        lastRead.placed.values.maxOfOrNull { it.order }?.let { readUntil(it + lastRead.placed.size + 1) }
-        while (lastRead.unsettled && lastRead.moreWords) readUntil(candidates.size + 1)
+        lastRead.placed.values.maxOfOrNull { it.order }?.let { readUntil(it + lastRead.placed.size + 1, kept = false) }
+        while (lastRead.unsettled && lastRead.moreWords) readUntil(candidates.size + 1, kept = false)
         // offered here only: placing again would drop a tap on the list shown
         nineKeys?.offer(input, readFrom(), decoded.graph)
     }
@@ -778,10 +758,11 @@ class PinyinSession(
         val listed = if (withAside.candidates === read) readPlaced else withPhrases(withAside.candidates)
         val held = if (withAside.candidates === read) readHeld else coarseCandidates.held(listed, pageSize, kept)
         // the common words' replacements first, a pin after them
-        val (shownOrder, shownCommon) = owned.first(decoded.graph, key, coarseCandidates.order(listed, pageSize, held), asText)
+        val (common, shownCommon) = owned.first(decoded.graph, key, coarseCandidates.order(listed, pageSize, held), asText)
+        val (shownOrder, demoted) = longPress.place(common, decoded.graph, placed)
         // the first reading of all the input shown: preedit, offered syllables and Enter's text go by it; with every one
         // held, the first candidate shown and the rest raw
-        val best = ordered.list.firstOrNull { it.end == rest && it !in held }
+        val best = longPress.first(ordered.list, demoted) { it.end == rest && it !in held }
             ?: shownOrder.firstOrNull { it.text !in shownCommon }?.takeIf { decoded.sentences.isNotEmpty() }?.let { throughEnd(it, decoded.graph.end) }
         val asideFirst = shownOrder.firstOrNull()?.text?.takeIf { it in withAside.aside }
         val shown = preedit(decoded, best, key, asideFirst)
@@ -797,7 +778,8 @@ class PinyinSession(
             // Enter puts in the keys as read without 拆字: the parts' spelling is no reading of them
             restShown = if (asideFirst == null) restShown else preedit(decoded, best, key, null).rest,
             places = shown.places(picked.length, input.length),
-            unsettled = held.isNotEmpty() && listed.size - held.size < pageSize,
+            marks = shown.marks.map { it.first + picked.length..it.last + picked.length },
+            unsettled = longPress.unsettled(held, listed.size, shownOrder, demoted),
             aside = withAside.aside,
             ranks = ordered.ranks,
         )
@@ -825,10 +807,11 @@ class PinyinSession(
     }
 
     private fun snapshot(commit: String = "", handled: Boolean = true): Snapshot {
-        val shown = pager.of(candidates)
+        val shown = pager.of(candidates).also { pager.shown = it.map { c -> c.text } }
         return Snapshot(
             commit = commit,
             preedit = lastRead.preedit,
+            preeditMarks = lastRead.marks,
             candidates = shown.map { it.text },
             page = pager.page,
             hasPreviousPage = pager.hasPrevious,
@@ -867,7 +850,7 @@ class PinyinSession(
                 found = if (recorder.pressed.glided(readFrom(), input.length)) {
                     emptyList()
                 } else {
-                    commonWords.typed(key, segmenter.typing, segmenter::typedAs, keyed?.letters, { keyed?.phraseWays(it) }) { keyed?.takenAs(it).orEmpty() }
+                    commonWords.typed(key, segmenter.typing, segmenter::typedAs, keyed?.letters, { keyed?.phraseWays(it) }, segmenter.initialsAlone) { keyed?.takenAs(it).orEmpty() }
                 }
             }
             return CommonWordBook.first(found, list, { it.text }, asText) to found.associateBy { it.text }
@@ -915,6 +898,7 @@ class PinyinSession(
         fun preedit(graph: SyllableGraph, best: Candidate): PreeditPlaces.Builder {
             val parts = ArrayList<String>()
             val ends = ArrayList<Int>()
+            val marked = ArrayList<Boolean>()
             var from = graph.start
             var raw = false
             for (i in best.words.indices) {
@@ -924,10 +908,12 @@ class PinyinSession(
                 if (reading != null && reading.syllables.size > 1 && reading.syllables.all(LatinWords::isLetter)) {
                     parts += reading.shown.joinToString("")
                     ends += reading.ends.last()
+                    marked += false
                     raw = false
                 } else if (reading != null) {
                     parts += reading.shown
                     ends += reading.ends
+                    reading.syllables.indices.mapTo(marked) { corrected(graph, reading.edges[it], reading.syllables[it]) }
                     nineKeys?.note(readFrom() + from, reading.ends.map { readFrom() + it }, reading.syllables)
                     raw = false
                 } else if (raw) {
@@ -936,6 +922,7 @@ class PinyinSession(
                 } else {
                     parts += keyed.typedOrSelf(graph.text(from, to))
                     ends += to
+                    marked += false
                     raw = true
                 }
                 from = to
@@ -943,9 +930,17 @@ class PinyinSession(
             // a taken syllable or initial (its letters in the input) shown as its keys is fewer letters than it has: one piece,
             // unless an edit left the cursor inside it, which must show where it is
             val at = cursor - readFrom()
-            return joined(graph, parts, ends, readFrom()) { start, end, shown ->
+            return joined(graph, parts, ends, readFrom(), marked) { start, end, shown ->
                 keysShown && keyed != null && graph.input[start] in 'a'..'z' && shown.length < end - start && at !in start + 1 until end
             }
+        }
+
+        // a slip or a misspelling, not a fuzzy sound: that one the user asked for
+        private fun corrected(graph: SyllableGraph, edge: Int, syllable: Int): Boolean {
+            if (graph.isSlip(edge)) return true
+            val m = graph.matches(edge)
+            val i = m.indexOf(syllable)
+            return i >= 0 && m.flags(i) and SyllableMatches.TYPO != 0
         }
 
         private fun shown(graph: SyllableGraph, edge: Int, syllable: Int): String = when {
@@ -995,6 +990,62 @@ class PinyinSession(
             walked++
             return reading(graph, from, to, word, data.dictionary, user?.takeIf { word >= data.vocabulary.size }) { e, syllable -> shown(graph, e, syllable) }
         }
+    }
+
+    /** A long press's acts; 往后排's under the keys pressed (as the levels rank pins), by text and reading. */
+    private inner class LongPress {
+        fun pressed(action: Action) = when (action) {
+            is Action.Forget -> forget(action.index)
+            is Action.Pin -> pin(action.index)
+            is Action.Unpin -> unpin(action.index)
+            is Action.Block -> block(action.index)
+            is Action.Demote -> demote(action.index, action.on)
+            else -> error("not offered: $action")
+        }
+
+        private fun code(c: Candidate, graph: SyllableGraph? = lastRead.decoded?.graph) = habitOrder.code(graph, readFrom(), c.end)
+
+        /** The demotion [c] is under; null for none. Its reading walked only where its keys hold one. */
+        private fun of(c: Candidate, graph: SyllableGraph? = lastRead.decoded?.graph, under: Code = code(c, graph)): Words? = recorder.safely(null) {
+            val set = recorder.habits.demoted(under)
+            if (set.isEmpty()) return@safely null
+            val words = entries(c, graph)?.let { Words(CommitRecorder.words(it)) } ?: return@safely null
+            set.firstOrNull { HabitRanker.matches(words, it) }
+        }
+
+        fun demoted(c: Candidate) = of(c) != null
+
+        private fun demote(index: Int, on: Boolean): Snapshot {
+            val c = candidates.getOrNull(index)?.takeIf { !predicting && pinnable(it) } ?: return snapshot()
+            if (on) {
+                // filed as a pin is, a slipped key under the key meant
+                if (pinnedHere(c) != null) return snapshot()
+                recorder.demote(c.text, on = true) { entriesAndSlips(c).let { read -> spanCode(c, read = read) to read.first } }
+            } else {
+                val words = of(c) ?: return snapshot()
+                recorder.safely(Unit) { recorder.habits.demote(code(c), words.text, words.reading, on = false) }
+            }
+            return again()
+        }
+
+        /** [list] with its first page's demoted ones past it, and those; a custom phrase ([placed]) keeps its place, a pin under its own code too. */
+        fun place(list: List<Candidate>, graph: SyllableGraph, placed: Map<String, Phrase>): Pair<List<Candidate>, Set<Candidate>> {
+            if (!recorder.safely(false) { recorder.habits.demotesAny() }) return list to emptySet()
+            // candidates ending alike share a code, each a walk for a glide
+            val codes = HashMap<Int, Code>()
+            // pinned and demoted at once (an undone pick demotes again): the pin wins, as in strokes and tables
+            val demoted = list.take(pageSize).filterTo(HashSet()) { c -> of(c, graph, codes.getOrPut(c.end) { code(c, graph) }) != null && pinnedHere(c, graph) == null }
+            if (demoted.isEmpty()) return list to demoted
+            return Demotions.place(list, 0, pageSize, { it in demoted }) { NO_WORD in it.words && it.text in placed } to demoted
+        }
+
+        /** The first of [list] that [fits], one not demoted if there is. */
+        fun first(list: List<Candidate>, demoted: Set<Candidate>, fits: (Candidate) -> Boolean): Candidate? =
+            list.firstOrNull { fits(it) && it !in demoted } ?: list.firstOrNull(fits)
+
+        // a coarse candidate held, or a demoted one, past a first page the list does not fill yet: it reads on
+        fun unsettled(held: List<Candidate>, listed: Int, shown: List<Candidate>, demoted: Set<Candidate>) =
+            held.isNotEmpty() && listed - held.size < pageSize || demoted.isNotEmpty() && shown.size - demoted.size < pageSize
     }
 
     companion object {
@@ -1086,7 +1137,10 @@ private fun first(sentences: List<Candidate>, picked: Int) =
     if (picked == 0) sentences else listOf(sentences[picked]) + sentences.filterIndexed { i, _ -> i != picked }
 
 /** [parts] of [graph]'s input joined for the preedit; [base] where the graph's input starts in the session's. */
-private fun joined(graph: SyllableGraph, parts: List<String>, ends: List<Int>, base: Int, whole: (start: Int, end: Int, shown: String) -> Boolean = { _, _, _ -> false }): PreeditPlaces.Builder {
+private fun joined(
+    graph: SyllableGraph, parts: List<String>, ends: List<Int>, base: Int, marked: List<Boolean>,
+    whole: (start: Int, end: Int, shown: String) -> Boolean = { _, _, _ -> false },
+): PreeditPlaces.Builder {
     val out = PreeditPlaces.Builder().add(graph.input.substring(0, graph.start), base, base + graph.start)
     for (k in parts.indices) {
         val start = if (k == 0) graph.start else ends[k - 1]
@@ -1099,7 +1153,7 @@ private fun joined(graph: SyllableGraph, parts: List<String>, ends: List<Int>, b
         val last = graph.input[ends[k] - 1]
         val end = if (last == SyllableGraph.SEPARATOR) ends[k] - 1 else ends[k]
         val tone = ZhuyinKeys.toneOf(last)
-        out.add(if (tone > 0) parts[k] + ZhuyinKeys.MARKS[tone - 1] else parts[k], base + start, base + end, whole(start, end, parts[k]))
+        out.add(if (tone > 0) parts[k] + ZhuyinKeys.MARKS[tone - 1] else parts[k], base + start, base + end, whole(start, end, parts[k]), marked[k])
     }
     return out
 }
@@ -1143,3 +1197,50 @@ private fun leadOf(input: CharSequence, from: Int, cursor: Int, isKey: (Char) ->
 
 // a grouped key's code never reaches the field
 private fun KeyedSegmenter?.typedOrSelf(text: String) = this?.asTyped(text) ?: text
+
+/** The decoder's reading of the input after the pieces: sentences placed then words, [more] read lazily; [first] before reranking; [levels] how habits rank it. */
+private data class Decoded(
+    val graph: SyllableGraph,
+    val sentences: List<Candidate>,
+    val words: List<Candidate>,
+    val more: Boolean,
+    val first: Candidate?,
+    val levels: List<HabitOrder.Level> = emptyList(),
+    val long: List<LongCompletions.Completion> = emptyList(),
+)
+
+/** The input after the pieces as read last, or the predictions: replaced whole, so nothing of one reading leaks into the next. */
+private class Read(
+    val candidates: List<Candidate> = emptyList(),
+    val decoded: Decoded? = null,
+    val time: Calendar? = null, // when the phrases were filled in: the same as more words are read
+    val placed: Map<String, Phrase> = emptyMap(),
+    val common: Map<String, CommonWords.Found> = emptyMap(),
+    val preedit: String = "",
+    val restShown: String = "",
+    val places: PreeditPlaces = PreeditPlaces.NONE,
+    val unsettled: Boolean = false, // a coarse or demoted candidate waits past a first page the list does not fill yet
+    // the emoji and Chaizi characters among the candidates, by text, each with its hint
+    val aside: Map<String, String> = emptyMap(),
+    val ranks: Map<Candidate, HabitRanker.Ranked<Candidate>> = emptyMap(),
+    // the preedit's places read other than as typed
+    val marks: List<IntRange> = emptyList(),
+) {
+    val moreWords get() = decoded?.more == true
+
+    // where [text] is now, shown at [index] when the page was drawn; -1 where gone
+    fun shownAt(index: Int, text: String?): Int =
+        if (text == null || candidates.getOrNull(index)?.text == text) index else candidates.indexOfFirst { it.text == text }
+
+    /** These candidates as they were, then those [now] read past them, each text once; the rest of [now] where it read on. */
+    fun keptBefore(now: Read): Read {
+        val texts = candidates.mapTo(HashSet()) { it.text }
+        val after = now.candidates.filter { texts.add(it.text) }
+        val added = after.toHashSet()
+        return Read(
+            candidates = candidates + after, decoded = now.decoded, time = time, placed = now.placed + placed, common = now.common + common,
+            preedit = preedit, restShown = restShown, places = places, unsettled = now.unsettled, aside = now.aside + aside,
+            ranks = ranks + now.ranks.filterKeys { it in added }, marks = marks,
+        )
+    }
+}

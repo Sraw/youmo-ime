@@ -109,13 +109,16 @@ def set09(d):
     s = d.screen()
     t = s.texts(where="all")
     check(any("选择输入法" in x for x in t), f"长按后屏幕上 {t[:10]}")
-    # Android 14's picker lists each enabled input method's subtypes: ours as 拼音, 英文
+    # ours lists each added input method, then the other keyboard apps
     i = next(i for i, x in enumerate(t) if "选择输入法" in x)
-    items = t[i + 1:i + 6]
+    items = t[i + 1:i + 8]
     # the other: AOSP's keyboard on redroid, Gboard on the emulator's google_apis image
-    check("拼音" in items and any("Android" in x or "键盘" in x or "Gboard" in x for x in items), f"选择框里 {items}")
+    check(any(x == "拼音" for x in items) and any(x == "英文" for x in items)
+          and any("Android" in x or "键盘" in x or "Gboard" in x for x in items)
+          and any("系统输入法设置" in x for x in t), f"选择框里 {items}")
     d.back(0.8)
-    return f"系统选择输入法框：{items[:4]}"
+    return f"选择输入法框：{items[:4]}"
 
 
 case("SET-11", needs="manual:要上游 Fcitx5 for Android 导出的备份")(lambda d: None)
+case("SET-16", needs="release:要 0.7.0 的正式包覆盖安装，Android 14 以上；发版时手动跑")(lambda d: None)
