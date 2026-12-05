@@ -123,9 +123,9 @@ fn engine_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
 struct Roots(Vec<std::path::PathBuf>);
 
 impl youmo_engine::runtime::assets::Blobs for Roots {
-    fn load(&self, name: &str) -> std::io::Result<Vec<u8>> {
+    fn load(&self, name: &str) -> std::io::Result<youmo_engine::runtime::assets::Bytes> {
         match self.0.iter().map(|d| d.join(name)).find(|p| p.is_file()) {
-            Some(p) => std::fs::read(p),
+            Some(p) => std::fs::read(p).map(Into::into),
             None => Err(std::io::Error::new(std::io::ErrorKind::NotFound, name.to_string())),
         }
     }

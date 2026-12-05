@@ -6,6 +6,7 @@
 //! optional files read through [Blobs] at first need, each falling back to none with the error told once.
 
 use super::latin_sync::UserLatin;
+pub use crate::data::Bytes;
 use crate::data::{CharInfo, PinyinData, PinyinDictionary, WordIndex};
 use crate::english::EnglishData;
 use crate::phrase::{Chaizi, EmojiData, KeyedParts};
@@ -33,15 +34,15 @@ pub mod files {
 
 /// `platform.Blobs`: the app's read-only files by name.
 pub trait Blobs {
-    fn load(&self, name: &str) -> io::Result<Vec<u8>>;
+    fn load(&self, name: &str) -> io::Result<Bytes>;
 }
 
 /// Files under a directory, by their names as paths below it: the unpacked text pack.
 pub struct DirBlobs(pub PathBuf);
 
 impl Blobs for DirBlobs {
-    fn load(&self, name: &str) -> io::Result<Vec<u8>> {
-        std::fs::read(self.0.join(name))
+    fn load(&self, name: &str) -> io::Result<Bytes> {
+        std::fs::read(self.0.join(name)).map(Bytes::from)
     }
 }
 
@@ -50,8 +51,12 @@ impl Blobs for DirBlobs {
 pub struct MemoryBlobs(pub HashMap<String, Vec<u8>>);
 
 impl Blobs for MemoryBlobs {
-    fn load(&self, name: &str) -> io::Result<Vec<u8>> {
-        self.0.get(name).cloned().ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, name.to_string()))
+    fn load(&self, name: &str) -> io::Result<Bytes> {
+        self.0
+            .get(name)
+            .cloned()
+            .map(Bytes::from)
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, name.to_string()))
     }
 }
 
@@ -82,7 +87,7 @@ pub struct EngineAssets<'d> {
     chaizi: OnceCell<Chaizi>,
     char_readings: OnceCell<HashMap<String, String>>,
     readings: OnceCell<CandidateReadings<'d>>,
-    char_levels: OnceCell<Option<Vec<u8>>>,
+    char_levels: OnceCell<Option<Bytes>>,
     models: Option<&'d crate::rerank::SentenceModel<'d>>,
     large: Option<&'d crate::rerank::SentenceModel<'d>>,
     emoji_shown: RefCell<HashMap<String, bool>>,

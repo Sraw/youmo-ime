@@ -6,6 +6,7 @@
 //! and handwriting over the keys go round them as Kotlin's `make` puts them. With no shelf, the tables and 笔画 are
 //! asked of [Seams], and an [Unported] session stands in where none answers.
 
+use super::LoadError;
 use super::assets::EngineAssets;
 use super::extensions::DecoderExtensions;
 use super::keyboard_pair::letters_of;
@@ -145,18 +146,48 @@ pub fn coarse_list() -> &'static [String] {
 }
 
 /// `SessionFactory.make`: [im]'s session, 笔画筛选 round it where it filters by strokes and handwriting over its
-/// keys outermost; an [Unported] one where neither this port nor a seam makes it.
-pub fn make<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>, seams: &dyn Seams<'d>) -> Box<dyn EngineSession + 'd> {
+/// keys outermost; an [Unported] one where neither this port nor a seam makes it; Err for a file it needs that cannot
+/// be read, as Kotlin's throws.
+pub fn make<'d>(
+    im: &str,
+    s: &EngineSettings,
+    parts: &Parts<'d>,
+    seams: &dyn Seams<'d>,
+) -> Result<Box<dyn EngineSession + 'd>, LoadError> {
+    made(im, s, parts, seams, true)
+}
+
+/// [make] with a file that cannot be read taken as none, for an owner that did not ask first.
+pub fn make_unchecked<'d>(
+    im: &str,
+    s: &EngineSettings,
+    parts: &Parts<'d>,
+    seams: &dyn Seams<'d>,
+) -> Box<dyn EngineSession + 'd> {
+    made(im, s, parts, seams, false).unwrap_or_else(|_| unreachable!("unchecked"))
+}
+
+fn made<'d>(
+    im: &str,
+    s: &EngineSettings,
+    parts: &Parts<'d>,
+    seams: &dyn Seams<'d>,
+    checked: bool,
+) -> Result<Box<dyn EngineSession + 'd>, LoadError> {
     let made: Option<Box<dyn EngineSession + 'd>> = match im {
         im::STROKE => stroke(s, parts).or_else(|| seams.stroke(s, parts)),
         im::ENGLISH => Some(Box::new(english(s, parts))),
-        _ if im::is_table(im) => table(im, s, parts).or_else(|| seams.table(im, s, parts)),
+        _ if im::is_table(im) => {
+            let read = table(im, s, parts);
+            let t = if checked { read? } else { read.unwrap_or(None) };
+            t.or_else(|| seams.table(im, s, parts))
+        }
         _ => pinyin_family(im, s, parts).map(|p| over_pinyin(im, p, s, parts)),
     };
     let made = made.unwrap_or_else(|| Box::new(Unported { im: im.to_string(), learning: true }));
     let made: Box<dyn EngineSession + 'd> =
         if im::filters_by_strokes(im) { Box::new(stroke_filter(made, s, parts)) } else { made };
-    if im::writes_on_keys(im) { Box::new(ink_over(made, s, parts)) } else { made }
+    Ok(if im::writes_on_keys(im) { Box::new(ink_over(made, s, parts)) } else { made })
 }
 
 /// `tableOptions(method, s)`: as [s] sets them; key labels only where the table has roots.
@@ -180,11 +211,16 @@ pub fn table_options(method: &TableMethod, s: &EngineSettings) -> TableOptions {
 }
 
 // `table(im, s)`: the table's session over its shared words, its lookup made on first use, glided as codes; None
-// without the owner's shelf or a readable table. Over the table [listed] types with now, whose id files what it learns
-fn table<'d>(listed: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSession + 'd>> {
-    let (im, method) = s.table_method_of(listed)?;
-    let shelf = parts.assets.shelf()?;
-    let t = parts.tables.table(im, shelf, &mut parts.learner.borrow_mut())?;
+// without the owner's shelf or the table, Err for one that cannot be read. Over the table [listed] types with now,
+// whose id files what it learns
+fn table<'d>(
+    listed: &str,
+    s: &EngineSettings,
+    parts: &Parts<'d>,
+) -> Result<Option<Box<dyn EngineSession + 'd>>, LoadError> {
+    let Some((im, method)) = s.table_method_of(listed) else { return Ok(None) };
+    let Some(shelf) = parts.assets.shelf() else { return Ok(None) };
+    let Some(t) = parts.tables.table(im, shelf, &mut parts.learner.borrow_mut())? else { return Ok(None) };
     let habits = parts.learner.borrow().use_habits;
     // nothing offered to remember where nothing is learned
     let mut options = table_options(method, s);
@@ -230,7 +266,7 @@ fn table<'d>(listed: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<
     });
     // a glide after a typed code picks its first candidate: the next code is the glide's
     let g = GlideSession::new(session, Action::Pick(0), read).blocked(coarse_held_back(parts)).block_other(block_other);
-    Some(Box::new(g))
+    Ok(Some(Box::new(g)))
 }
 
 // `glideHeldBack { false }`: coarse words not added by the user

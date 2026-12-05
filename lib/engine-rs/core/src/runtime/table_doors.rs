@@ -38,7 +38,9 @@ impl<'d> Engines<'d> {
         let Some((table, method)) = self.settings().table_method_of(im) else { return BTreeSet::new() };
         let options = (method.options)();
         let Some(session) = self.desk.sessions.get(im) else { return BTreeSet::new() };
-        let Some(t) = self.parts.assets.shelf().and_then(|s| s.table(table)) else { return BTreeSet::new() };
+        let Some(t) = self.parts.assets.shelf().and_then(|s| s.table(table).ok().flatten()) else {
+            return BTreeSet::new();
+        };
         let mut keys: Vec<u16> = t.keys.chars().collect();
         keys.extend(options.matching_key);
         keys.extend(options.pinyin_key);
@@ -55,7 +57,7 @@ impl<'d> Engines<'d> {
         let options = table_options(method, self.settings());
         let mut keys = BTreeSet::new();
         if self.desk.sessions.contains_key(im)
-            && let Some(t) = self.parts.assets.shelf().and_then(|s| s.table(table))
+            && let Some(t) = self.parts.assets.shelf().and_then(|s| s.table(table).ok().flatten())
         {
             keys.extend(t.keys.chars().chain(options.matching_key).filter(|&c| !is_letter(c)));
         }
@@ -81,7 +83,9 @@ impl<'d> Engines<'d> {
             let Some((im, method)) = self.settings().table_method_of(listed) else { continue };
             let options = table_options(method, self.settings());
             let kind = kinds::table(&u16s(im));
-            let Some(t) = self.parts.tables.table(im, shelf, &mut self.parts.learner.borrow_mut()) else { continue };
+            let Ok(Some(t)) = self.parts.tables.table(im, shelf, &mut self.parts.learner.borrow_mut()) else {
+                continue;
+            };
             let shared = Shared::new(t.clone(), self.parts.clone(), false);
             let hidden = |code: &[u16], text: &[u16]| {
                 gate.holds(text) || blocks.blocked_under(&Code::new(kind.clone(), code.to_vec())).contains(text)

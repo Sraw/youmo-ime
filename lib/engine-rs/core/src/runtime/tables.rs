@@ -76,16 +76,22 @@ pub struct TableRegistry<'d> {
 }
 
 impl<'d> TableRegistry<'d> {
-    /// `table(im)`: None where the shelf has no such table or it cannot be read.
-    pub fn table(&self, im: &str, shelf: &Shelf<'d>, learner: &mut Learner) -> Option<Rc<Table<'d>>> {
+    /// `table(im)`: None where the shelf has no such table, Err where it cannot be read.
+    pub fn table(
+        &self,
+        im: &str,
+        shelf: &Shelf<'d>,
+        learner: &mut Learner,
+    ) -> Result<Option<Rc<Table<'d>>>, super::LoadError> {
         if let Some(t) = self.tables.borrow().get(im) {
-            return Some(t.clone());
+            return Ok(Some(t.clone()));
         }
-        let dictionary: Rc<TableDictionary<'d>> = Rc::new(shelf.table(im)?);
+        let Some(read) = shelf.table(im)? else { return Ok(None) };
+        let dictionary: Rc<TableDictionary<'d>> = Rc::new(read);
         let saved = Rc::new(SavedPhrases::new(dictionary.clone(), crate::text::u16s(im), Some(learner.log())));
         let t = Rc::new(Table { dictionary, saved, coded: RefCell::new(Coding::default()) });
         self.tables.borrow_mut().insert(im.to_string(), t.clone());
-        Some(t)
+        Ok(Some(t))
     }
 
     /// `versionChosen`: lets go of the other 五笔 version's tables once [wubi98] chose: their coded user words are tens

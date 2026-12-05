@@ -18,6 +18,7 @@ pub mod latin_sync;
 pub mod learner;
 pub mod learning_ops;
 pub mod lexicon;
+pub mod load_error;
 pub mod queries;
 pub mod settings;
 pub mod shelf;
@@ -29,6 +30,7 @@ pub mod word_import;
 pub mod wrapped;
 
 pub use engines::{EngineHost, Engines};
+pub use load_error::LoadError;
 
 use crate::session::{Action, GlidePath, Session, Snapshot};
 use crate::text::Text;

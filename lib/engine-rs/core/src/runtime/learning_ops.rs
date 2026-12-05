@@ -46,24 +46,51 @@ const REPORTED: i32 = 20;
 // how far to look for look-alikes: past any page the menu is on
 const ALIKE_SCAN: i32 = 200;
 
+/// The host's long press for a candidate (`act`): the engine lent back, the event, the index and the engine's text;
+/// whether the host sent it.
+pub type Act<'h, 'd> = &'h mut dyn FnMut(&mut Engines<'d>, i32, i32, &[u16]) -> bool;
+
+// what the host does for a candidate act: how it shows a text, and its long press
+struct Host<'h, 'd> {
+    shown: &'h dyn Fn(&[u16]) -> Text,
+    act: Act<'h, 'd>,
+}
+
 impl<'d> Engines<'d> {
     /// `Engines.learning` with the host showing texts as the engine has them: [op] in [im] (None: the settings).
     pub fn apply(&mut self, im: Option<&str>, op: &LearningOp) -> LearningResult {
+        let pressed = im.map(str::to_string);
+        let mut act = |e: &mut Engines<'d>, event: i32, index: i32, _: &[u16]| {
+            pressed.as_deref().is_some_and(|im| e.press_shown(im, event, index))
+        };
+        self.learning_with(im, op, &|t: &[u16]| t.to_vec(), &mut act)
+    }
+
+    /// `Engines.learning`: [op] in [im] (None: the settings); [shown] the text as the host shows it (繁體), which
+    /// the op names; [act] has the host send a long press's event for a candidate, with this engine lent back, as
+    /// the host's answer to it comes through the doors again.
+    pub fn learning_with(
+        &mut self,
+        im: Option<&str>,
+        op: &LearningOp,
+        shown: &dyn Fn(&[u16]) -> Text,
+        act: Act<'_, 'd>,
+    ) -> LearningResult {
         // what was said is learning data too: a clear forgets it
         if matches!(op, LearningOp::ClearRecent(_) | LearningOp::ClearLearned(_)) {
             self.voice.end();
         }
-        let out = self.op(im, op);
+        let out = self.op(im, op, &mut Host { shown, act });
         self.forgotten();
         out
     }
 
-    fn op(&mut self, im: Option<&str>, op: &LearningOp) -> LearningResult {
+    fn op(&mut self, im: Option<&str>, op: &LearningOp, host: &mut Host<'_, 'd>) -> LearningResult {
         match op {
-            LearningOp::OnCandidate(o) => im.map_or(LearningResult::Unavailable, |im| self.on_candidate(im, o)),
+            LearningOp::OnCandidate(o) => im.map_or(LearningResult::Unavailable, |im| self.on_candidate(im, o, host)),
             LearningOp::OnPage(o) => im.map_or(LearningResult::Unavailable, |im| {
                 let first = self.desk.keyboards.get(&self.shown_session(im)).map_or(0, |k| k.first());
-                self.on_candidate(im, &o.at(first + o.index, None))
+                self.on_candidate(im, &o.at(first + o.index, None), host)
             }),
             LearningOp::Undo(token) => self.undo_op(im, *token),
             LearningOp::UseHabits(on) => {
@@ -108,12 +135,24 @@ impl<'d> Engines<'d> {
         f(&mut l)
     }
 
-    // the controls lent out for [f], which may reach the learner again through a session
+    // the controls lent out for [f], which may reach the learner again through a session; back even if [f] panics,
+    // so a host that catches it can go on
     fn with_control<T>(&mut self, f: impl FnOnce(&mut Self, &mut LearningControl) -> T) -> T {
-        let mut control = self.parts.learner.borrow_mut().take_control();
-        let out = f(self, &mut control);
-        self.parts.learner.borrow_mut().put_control(control);
-        out
+        struct Lent<'a, 'd> {
+            engines: &'a mut Engines<'d>,
+            control: Option<LearningControl>,
+        }
+        impl Drop for Lent<'_, '_> {
+            fn drop(&mut self) {
+                if let Some(c) = self.control.take() {
+                    self.engines.parts.learner.borrow_mut().put_control(c);
+                }
+            }
+        }
+        let control = self.parts.learner.borrow_mut().take_control();
+        let mut lent = Lent { engines: self, control: Some(control) };
+        let Lent { engines, control } = &mut lent;
+        f(engines, control.as_mut().expect("lent"))
     }
 
     // `cleared`: sessions remade after a clear, done or failed; backups holding what is forgotten go before the
@@ -239,8 +278,8 @@ impl<'d> Engines<'d> {
     }
 
     // the act of a long press: the host's event for the shown candidate
-    fn act(&mut self, im: &str, event: i32, index: i32) -> bool {
-        self.press_shown(im, event, index)
+    fn act(&mut self, host: &mut Host<'_, 'd>, event: i32, index: i32, text: &[u16]) -> bool {
+        (host.act)(self, event, index, text)
     }
 
     fn shown_candidate(&mut self, im: &str, index: i32) -> Option<Text> {
@@ -259,42 +298,43 @@ impl<'d> Engines<'d> {
         self.desk.sessions.get_mut(&name)?.why(index)
     }
 
-    fn on_candidate(&mut self, im: &str, as_shown: &OnCandidate) -> LearningResult {
+    fn on_candidate(&mut self, im: &str, as_shown: &OnCandidate, host: &mut Host<'_, 'd>) -> LearningResult {
         if !self.desk.sessions.contains_key(&self.shown_session(im)) {
             return LearningResult::Unavailable;
         }
-        // `engines`: the engine's text, which must match, not a look-alike
+        // `engines`: the engine's text, which must match, not a look-alike; menus are asked with the shown text
         let Some(text) = self.shown_candidate(im, as_shown.index) else { return LearningResult::Unavailable };
-        if text != as_shown.text {
+        let asked = matches!(as_shown.act, CandidateAct::Menu | CandidateAct::Report);
+        if text != as_shown.text && !(asked && (host.shown)(&text) == as_shown.text) {
             return LearningResult::Unavailable;
         }
         let op = as_shown.at(as_shown.index, Some(text));
         let offers = self.shown_offers(im, op.index);
         match op.act {
             CandidateAct::Menu => LearningResult::Menu(self.menu(im, &op)),
-            CandidateAct::Delete if offers.has(Offer::Forget) => self.delete_alike(im, &op),
-            CandidateAct::Block if offers.has(Offer::Block) => self.block_alike(im, &op),
+            CandidateAct::Delete if offers.has(Offer::Forget) => self.delete_alike(im, &op, host),
+            CandidateAct::Block if offers.has(Offer::Block) => self.block_alike(im, &op, host),
             CandidateAct::Delete | CandidateAct::Block => LearningResult::Unavailable,
-            CandidateAct::Pin => self.event_op(im, &op, offers.has(Offer::Pin), event::PIN),
+            CandidateAct::Pin => self.event_op(&op, offers.has(Offer::Pin), event::PIN, host),
             CandidateAct::Unpin if offers.has(Offer::DeletePhrase) || offers.has(Offer::DeleteCommonWord) => {
                 // a phrase file holds it, not the record: no undo
-                if self.act(im, event::UNPIN, op.index) {
+                if self.act(host, event::UNPIN, op.index, &op.text) {
                     LearningResult::Done(NO_UNDO)
                 } else {
                     LearningResult::Unavailable
                 }
             }
-            CandidateAct::Unpin => self.event_op(im, &op, offers.has(Offer::Unpin), event::UNPIN),
-            CandidateAct::Demote => self.event_op(im, &op, offers.has(Offer::Demote), event::DEMOTE),
-            CandidateAct::Undemote => self.event_op(im, &op, offers.has(Offer::Undemote), event::UNDEMOTE),
+            CandidateAct::Unpin => self.event_op(&op, offers.has(Offer::Unpin), event::UNPIN, host),
+            CandidateAct::Demote => self.event_op(&op, offers.has(Offer::Demote), event::DEMOTE, host),
+            CandidateAct::Undemote => self.event_op(&op, offers.has(Offer::Undemote), event::UNDEMOTE, host),
             CandidateAct::NoPredict => self.no_predict(im, &op),
             CandidateAct::Report => LearningResult::Text(u16s(&self.report(im))),
         }
     }
 
-    fn event_op(&mut self, im: &str, op: &OnCandidate, offered: bool, e: i32) -> LearningResult {
+    fn event_op(&mut self, op: &OnCandidate, offered: bool, e: i32, host: &mut Host<'_, 'd>) -> LearningResult {
         let index = op.index;
-        let token = self.acted(|s| (offered && s.act(im, e, index), ()), |_, _| Inverse::None, |_| false);
+        let token = self.acted(|s| (offered && s.act(host, e, index, &op.text), ()), |_, _| Inverse::None, |_| false);
         token.map_or(LearningResult::Unavailable, LearningResult::Done)
     }
 
@@ -323,17 +363,29 @@ impl<'d> Engines<'d> {
         (kinds::is(&code.kind, kinds::PREDICTION) && !code.keys.is_empty() && habits).then_some(code.keys)
     }
 
-    // `alike`: with texts shown as the engine has them, the pressed one alone; the list looked at as Kotlin does
-    fn alike(&mut self, im: &str, op: &OnCandidate) -> Vec<(i32, Text)> {
+    // `alike`: the shown list's candidates that look like the pressed one once shown (国家 and a dictionary's own
+    // 國家), so a block or delete removes it in every form; each at its index with the engine's text, pressed first
+    fn alike(&mut self, im: &str, op: &OnCandidate, shown: &dyn Fn(&[u16]) -> Text) -> Vec<(i32, Text)> {
+        let pressed = (op.index, op.text.clone());
         let name = self.shown_session(im);
-        if let Some(s) = self.desk.sessions.get_mut(&name) {
-            s.candidates(0, ALIKE_SCAN);
+        let list: Vec<Text> = match self.desk.sessions.get_mut(&name) {
+            Some(s) => s.candidates(0, ALIKE_SCAN).into_iter().map(|c| c.text).collect(),
+            None => Vec::new(),
+        };
+        let as_shown = shown(&op.text);
+        if as_shown == op.text && list.iter().all(|t| shown(t) == *t) {
+            return vec![pressed];
         }
-        vec![(op.index, op.text.clone())]
+        let others = list
+            .into_iter()
+            .enumerate()
+            .filter(|(i, t)| *i as i32 != op.index && *t != op.text && shown(t) == as_shown)
+            .map(|(i, t)| (i as i32, t));
+        std::iter::once(pressed).chain(others).collect()
     }
 
-    fn delete_alike(&mut self, im: &str, op: &OnCandidate) -> LearningResult {
-        let all = self.alike(im, op);
+    fn delete_alike(&mut self, im: &str, op: &OnCandidate, host: &mut Host<'_, 'd>) -> LearningResult {
+        let all = self.alike(im, op, host.shown);
         let whole = self.shown_why(im, op.index).map(|w| w.whole).unwrap_or_default();
         let texts: Vec<Text> = all.iter().map(|(_, t)| t.clone()).collect();
         // a whole phrase takes no word with it; look-alikes are words even when the pressed one is a phrase's rest
@@ -348,7 +400,7 @@ impl<'d> Engines<'d> {
         let first = texts[0].clone();
         let token = self.acted(
             |s| {
-                let done = s.act_on(im, &all, Offer::Forget, event::FORGET);
+                let done = s.act_on(im, &all, Offer::Forget, event::FORGET, host);
                 (done.contains(&first), done)
             },
             |_, done| Inverse::ReAdd {
@@ -360,8 +412,8 @@ impl<'d> Engines<'d> {
         token.map_or(LearningResult::Unavailable, LearningResult::Done)
     }
 
-    fn block_alike(&mut self, im: &str, op: &OnCandidate) -> LearningResult {
-        let all = self.alike(im, op);
+    fn block_alike(&mut self, im: &str, op: &OnCandidate, host: &mut Host<'_, 'd>) -> LearningResult {
+        let all = self.alike(im, op, host.shown);
         let texts: Vec<Text> = all.iter().map(|(_, t)| t.clone()).collect();
         let blocked_of = |e: &Self| -> Vec<Entry> {
             let lexicon = e.parts.lexicon.borrow();
@@ -371,7 +423,7 @@ impl<'d> Engines<'d> {
         let first = texts[0].clone();
         let token = self.acted(
             |s| {
-                let done = s.act_on(im, &all, Offer::Block, event::BLOCK);
+                let done = s.act_on(im, &all, Offer::Block, event::BLOCK, host);
                 (done.contains(&first), done)
             },
             |s, _| Inverse::Unblock(blocked_of(s).into_iter().filter(|e| !before.contains(e)).collect()),
@@ -381,7 +433,7 @@ impl<'d> Engines<'d> {
     }
 
     // `actOn`: [event] on each still where the list had it, last first; the texts done
-    fn act_on(&mut self, im: &str, words: &[(i32, Text)], offer: Offer, e: i32) -> Vec<Text> {
+    fn act_on(&mut self, im: &str, words: &[(i32, Text)], offer: Offer, e: i32, host: &mut Host<'_, 'd>) -> Vec<Text> {
         let mut sorted = words.to_vec();
         sorted.sort_by_key(|w| std::cmp::Reverse(w.0));
         let mut done = Vec::new();
@@ -391,7 +443,7 @@ impl<'d> Engines<'d> {
             }
             if self.shown_candidate(im, at).as_ref() == Some(&t)
                 && self.shown_offers(im, at).has(offer)
-                && self.act(im, e, at)
+                && self.act(host, e, at, &t)
             {
                 done.push(t);
             }
@@ -611,5 +663,120 @@ fn remove(l: &mut LearnLog, items: &[ListedItem]) {
             Some(code) if item.demoted => l.demote(code, &item.text, &item.reading, false),
             Some(code) => l.pin(code, &item.text, &item.reading, false),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::dump::{DumpBlobs, with_engines};
+    use super::*;
+    use crate::data::PinyinData;
+    use std::path::PathBuf;
+
+    fn fixture<R>(f: impl FnOnce(&mut Engines<'_>) -> R) -> R {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
+        let buf = std::fs::read(dir.join("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let blobs = DumpBlobs(Some(dir.join("engine/files")));
+        with_engines(&data, &blobs, f)
+    }
+
+    // typed till the pinyin session shows at least two candidates: their texts
+    fn typed(e: &mut Engines<'_>) -> Vec<Text> {
+        for c in "ni".chars() {
+            e.on_event(im::PINYIN, event::CHAR, c as i32, true, None);
+        }
+        let shown: Vec<Text> = e.candidates(im::PINYIN, 0, 10).into_iter().map(|c| c.text).collect();
+        assert!(shown.len() >= 2, "{shown:?}");
+        shown
+    }
+
+    // the first shown candidate the session offers to pin, and its text
+    fn pinnable(e: &mut Engines<'_>, shown: &[Text]) -> (i32, Text) {
+        let i = (0..shown.len() as i32).find(|&i| e.offers(im::PINYIN, i).has(Offer::Pin)).expect("one to pin");
+        (i, shown[i as usize].clone())
+    }
+
+    fn pin(index: i32, text: Text) -> LearningOp {
+        LearningOp::OnCandidate(OnCandidate::new(CandidateAct::Pin, index, text))
+    }
+
+    #[test]
+    fn the_act_reaches_the_doors_again_with_the_engine_lent() {
+        fixture(|e| {
+            let shown = typed(e);
+            let mut asked = Vec::new();
+            let mut act = |e: &mut Engines<'_>, event: i32, index: i32, text: &[u16]| {
+                // as the host answers a long press: the key through the typing door, then what follows reads
+                e.on_event(im::PINYIN, event, index, true, None);
+                asked.push((event, index, text.to_vec(), e.table_keyboard(im::PINYIN).is_none(), e.ink_ended()));
+                true
+            };
+            let (i, text) = pinnable(e, &shown);
+            let r = e.learning_with(Some(im::PINYIN), &pin(i, text.clone()), &|t: &[u16]| t.to_vec(), &mut act);
+            assert!(matches!(r, LearningResult::Done(t) if t != NO_UNDO), "{r:?}");
+            assert_eq!(asked.len(), 1);
+            assert_eq!((asked[0].0, asked[0].1, &asked[0].2), (event::PIN, i, &text));
+        });
+    }
+
+    #[test]
+    fn a_panic_in_the_act_gives_the_controls_back() {
+        fixture(|e| {
+            let shown = typed(e);
+            let (i, text) = pinnable(e, &shown);
+            let op = pin(i, text);
+            let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                e.learning_with(Some(im::PINYIN), &op, &|t: &[u16]| t.to_vec(), &mut |_, _, _, _| panic!("the host"))
+            }));
+            assert!(panicked.is_err());
+            // not "not lent twice": the controls are back and the next act goes through
+            let r = e.apply(Some(im::PINYIN), &op);
+            assert!(matches!(r, LearningResult::Done(_)), "{r:?}");
+            let typed = e.on_event(im::PINYIN, event::CHAR, 'n' as i32, true, None);
+            assert!(typed.handled);
+        });
+    }
+
+    #[test]
+    fn a_menu_is_asked_by_the_shown_text_an_act_by_the_engines() {
+        fixture(|e| {
+            let shown = typed(e);
+            let first = shown[0].clone();
+            let mut marked = first.clone();
+            marked.push(u16::from(b'*'));
+            let shows = |t: &[u16]| if *t == *first { marked.clone() } else { t.to_vec() };
+            let menu = LearningOp::OnCandidate(OnCandidate::new(CandidateAct::Menu, 0, marked.clone()));
+            let r = e.learning_with(Some(im::PINYIN), &menu, &shows, &mut |_, _, _, _| true);
+            assert!(matches!(&r, LearningResult::Menu(m) if m.text == first), "the engine's text: {r:?}");
+            let mut acted = Vec::new();
+            let r = e.learning_with(Some(im::PINYIN), &pin(0, marked.clone()), &shows, &mut |_, _, i, t| {
+                acted.push((i, t.to_vec()));
+                true
+            });
+            assert!(matches!(r, LearningResult::Unavailable), "an act names the engine's text: {r:?}");
+            assert!(acted.is_empty());
+        });
+    }
+
+    #[test]
+    fn a_block_takes_the_look_alikes_too() {
+        fixture(|e| {
+            let shown = typed(e);
+            // every candidate shown as one text: each is the pressed one's look-alike
+            let same = |_: &[u16]| u16s("同");
+            let mut acted = Vec::new();
+            let op = LearningOp::OnCandidate(OnCandidate::new(CandidateAct::Block, 0, shown[0].clone()));
+            e.learning_with(Some(im::PINYIN), &op, &same, &mut |_, event, i, t| {
+                acted.push((event, i, t.to_vec()));
+                false
+            });
+            let distinct: std::collections::HashSet<&Text> = shown.iter().filter(|t| **t != shown[0]).collect();
+            assert!(acted.len() > 1, "{acted:?}");
+            assert!(acted.iter().all(|a| a.0 == event::BLOCK));
+            // last first, so an act leaves earlier places as they were
+            assert!(acted.windows(2).all(|w| w[0].1 > w[1].1), "{acted:?}");
+            assert!(acted.iter().filter(|a| a.2 != shown[0]).count() <= distinct.len());
+        });
     }
 }

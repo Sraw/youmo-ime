@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::{BitPacked, DataError, DataFile, Result, ensure};
-use std::borrow::Cow;
+use super::{BitPacked, Bytes, DataError, DataFile, Result, ensure};
 use std::ops::Range;
 
 /// Strings as one run of UTF-16 units cut by offsets, read in place (`engine/data/StringTable.kt`).
@@ -62,7 +61,7 @@ pub struct CodeTable<'a> {
     pub header: Vec<(String, String)>,
     pub rules: Vec<(String, String)>,
     // owned where dropping the table must free its file: a table cannot lend its own bytes, so it keeps places
-    buf: Cow<'a, [u8]>,
+    buf: Held<'a>,
     codes: Place,
     texts: Place,
 }
@@ -107,10 +106,10 @@ impl<'a> CodeTable<'a> {
 
     /// `CodeTable.load`.
     pub fn open(buf: &'a [u8], verify: bool) -> Result<Self> {
-        Self::read(Cow::Borrowed(buf), verify)
+        Self::read(Held::Borrowed(buf), verify)
     }
 
-    fn read(buf: Cow<'a, [u8]>, verify: bool) -> Result<Self> {
+    fn read(buf: Held<'a>, verify: bool) -> Result<Self> {
         use section::*;
         let file = DataFile::open(&buf, Self::KIND, Self::VERSION, verify)?;
         let (codes, code_count) = Place::of(&file, CODE_OFFSETS, CODE_CHARS)?;
@@ -198,8 +197,25 @@ impl<'a> CodeTable<'a> {
 
 impl CodeTable<'static> {
     /// [CodeTable::open] over bytes it keeps: dropping the table frees them.
-    pub fn owning(buf: Vec<u8>, verify: bool) -> Result<Self> {
-        Self::read(Cow::Owned(buf), verify)
+    pub fn owning(buf: impl Into<Bytes>, verify: bool) -> Result<Self> {
+        Self::read(Held::Owned(buf.into()), verify)
+    }
+}
+
+// a table's bytes, lent or its own
+enum Held<'a> {
+    Borrowed(&'a [u8]),
+    Owned(Bytes),
+}
+
+impl std::ops::Deref for Held<'_> {
+    type Target = [u8];
+
+    fn deref(&self) -> &[u8] {
+        match self {
+            Held::Borrowed(b) => b,
+            Held::Owned(b) => b,
+        }
     }
 }
 

@@ -47,6 +47,96 @@ pub fn run_each<'d>(
     scripts: impl IntoIterator<Item = String>,
     mut done: impl FnMut(usize, String),
 ) {
+    read(data, blobs, |d| {
+        for (n, script) in scripts.into_iter().enumerate() {
+            let mut out = String::new();
+            // a panic ends this script's lines, marked, and the next script runs
+            let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let user_latin = UserLatin::default();
+                let assets = d.assets(&user_latin);
+                let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000), AtomicI32::new(8 * 3_600_000)));
+                let clock = Clock::shared();
+                let engines = Engines::new(
+                    assets.clone(),
+                    None,
+                    None,
+                    learn_at.clone(),
+                    clock.clone(),
+                    Arc::new(|_| {}),
+                    Box::new(NoSeams),
+                );
+                let mut r = Runner {
+                    engines,
+                    settings: dump_settings(),
+                    learn_at,
+                    clock,
+                    last_undo: 0,
+                    assets,
+                    more: More::default(),
+                };
+                r.at(1_765_000_000_000);
+                for line in script.lines() {
+                    r.line(line, &mut out);
+                }
+                r.more.clean();
+            }));
+            if ran.is_err() {
+                out.push_str("#panic\n");
+            }
+            done(n, out);
+        }
+    })
+}
+
+/// [f] on an engine as the dumps make one over [data] and [blobs], learning in memory, with the dumps' settings.
+pub fn with_engines<R>(data: &PinyinData<'_>, blobs: &dyn Blobs, f: impl FnOnce(&mut Engines<'_>) -> R) -> R {
+    read(data, blobs, |d| {
+        let user_latin = UserLatin::default();
+        let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000), AtomicI32::new(8 * 3_600_000)));
+        let mut engines = Engines::new(
+            d.assets(&user_latin),
+            None,
+            None,
+            learn_at,
+            Clock::shared(),
+            Arc::new(|_| {}),
+            Box::new(NoSeams),
+        );
+        engines.set_settings(dump_settings());
+        f(&mut engines)
+    })
+}
+
+/// What the dumps' engines are made over, read once.
+struct Read<'d> {
+    data: &'d PinyinData<'d>,
+    blobs: &'d dyn Blobs,
+    index: &'d WordIndex<'d, 'd>,
+    latin: &'d LatinWords<'d, 'd>,
+    words: &'d crate::session::predictions::ModelWords<'d>,
+    english: Option<&'d EnglishData<'d>>,
+    strokes: Option<&'d Strokes<'d>>,
+    char_info: Option<&'d CharInfo<'d>>,
+    small: Option<&'d SentenceModel<'d>>,
+    large: Option<&'d SentenceModel<'d>>,
+}
+
+impl<'d> Read<'d> {
+    fn assets(&self, user_latin: &'d UserLatin) -> Rc<EngineAssets<'d>> {
+        let shelf =
+            super::shelf::Shelf::new(self.data, self.index, self.blobs, self.strokes, self.char_info, self.words);
+        let assets = EngineAssets::new(self.data, self.index, self.latin, self.blobs, Box::new(|_| {}))
+            .with_english(self.english)
+            .with_strokes(self.strokes)
+            .with_char_info(self.char_info)
+            .with_models(self.small, self.large)
+            .with_user_latin(user_latin)
+            .with_shelf(Some(shelf));
+        Rc::new(assets)
+    }
+}
+
+fn read<R>(data: &PinyinData<'_>, blobs: &dyn Blobs, f: impl FnOnce(&Read<'_>) -> R) -> R {
     let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let latin = LatinWords::of(&data.dictionary);
     let words = super::shelf::Shelf::words_of(data, &index);
@@ -65,60 +155,27 @@ pub fn run_each<'d>(
     let large_buf = blobs.load(super::assets::files::LARGE_MODEL).ok();
     let small = small_buf.as_deref().and_then(|b| SentenceModel::load(b, false).ok());
     let large = large_buf.as_deref().and_then(|b| SentenceModel::load(b, false).ok());
-    for (n, script) in scripts.into_iter().enumerate() {
-        let mut out = String::new();
-        // a panic ends this script's lines, marked, and the next script runs
-        let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            let user_latin = UserLatin::default();
-            let shelf = super::shelf::Shelf::new(data, &index, blobs, strokes.as_ref(), char_info.as_ref(), &words);
-            let assets = EngineAssets::new(data, &index, &latin, blobs, Box::new(|_| {}))
-                .with_english(english.as_ref())
-                .with_strokes(strokes.as_ref())
-                .with_char_info(char_info.as_ref())
-                .with_models(small.as_ref(), large.as_ref())
-                .with_user_latin(&user_latin)
-                .with_shelf(Some(shelf));
-            let assets = Rc::new(assets);
-            let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000), AtomicI32::new(8 * 3_600_000)));
-            let clock = Clock::shared();
-            let engines = Engines::new(
-                assets.clone(),
-                None,
-                None,
-                learn_at.clone(),
-                clock.clone(),
-                Arc::new(|_| {}),
-                Box::new(NoSeams),
-            );
-            let mut r = Runner {
-                engines,
-                settings: dump_settings(),
-                learn_at,
-                clock,
-                last_undo: 0,
-                assets,
-                more: More::default(),
-            };
-            r.at(1_765_000_000_000);
-            for line in script.lines() {
-                r.line(line, &mut out);
-            }
-            r.more.clean();
-        }));
-        if ran.is_err() {
-            out.push_str("#panic\n");
-        }
-        done(n, out);
-    }
+    f(&Read {
+        data,
+        blobs,
+        index: &index,
+        latin: &latin,
+        words: &words,
+        english: english.as_ref(),
+        strokes: strokes.as_ref(),
+        char_info: char_info.as_ref(),
+        small: small.as_ref(),
+        large: large.as_ref(),
+    })
 }
 
 /// The dumps' optional files: under a directory laid out as the text pack, or none (pinyin's data the caller maps).
 pub struct DumpBlobs(pub Option<std::path::PathBuf>);
 
 impl Blobs for DumpBlobs {
-    fn load(&self, name: &str) -> std::io::Result<Vec<u8>> {
+    fn load(&self, name: &str) -> std::io::Result<super::assets::Bytes> {
         match &self.0 {
-            Some(dir) => std::fs::read(dir.join(name)),
+            Some(dir) => std::fs::read(dir.join(name)).map(Into::into),
             None => Err(std::io::Error::new(std::io::ErrorKind::NotFound, name.to_string())),
         }
     }
@@ -264,7 +321,7 @@ impl Runner<'_> {
             }
             "addword" => q(out, &[b(self.engines.add_word(f[1], f[2])).into()]),
             "blockword" => q(out, &[b(self.engines.block_word(f[1], f[2])).into()]),
-            "make" => self.engines.make(arg),
+            "make" => drop(self.engines.make(arg)),
             "model" => self.settings.model_level = super::dump_more::model(arg),
             name => match self.more.set(&mut self.engines, name, f, out) {
                 Some(Some(remake)) => self.remake(remake),
