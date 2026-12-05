@@ -16,6 +16,7 @@ object SearchKeywords {
         listOf("cmd:stroke") to R.array.kw_stroke_commands,
         listOf("pref:StrokeSingles") to R.array.kw_stroke_singles,
         listOf("pref:ShuangpinKeysShown") to R.array.kw_shuangpin_keys_shown,
+        listOf("pref:ShuangpinUnpairedSlips") to R.array.kw_shuangpin_unpaired_slips,
         listOf("pref:Chaizi") to R.array.kw_chaizi,
         listOf("value:key_drawing=Glide") to R.array.kw_glide,
         listOf("page:RareChars") to R.array.kw_rare_chars,

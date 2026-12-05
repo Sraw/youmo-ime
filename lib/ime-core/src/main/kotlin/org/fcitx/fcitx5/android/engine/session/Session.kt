@@ -284,6 +284,8 @@ data class Snapshot(
     val spacePicksIn: Long = 0,
     /** The offered word a tap ([Action.Remember]) just committed and saved. */
     val remembered: OfferedWord? = null,
+    /** Places of [preedit] read other than as typed (a key read as the one beside it, a misspelling), drawn dimmer. */
+    val preeditMarks: List<IntRange> = emptyList(),
 )
 
 /** A table's words to remember, each [OfferedWord.text] under its [OfferedWord.code]; [id] tells one offer from the next. */

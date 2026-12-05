@@ -337,7 +337,7 @@ class KeyRouter(
         if (s.deleteBefore > 0) services.deleteSurrounding(ic, s.deleteBefore, 0)
         if (s.commit.isNotEmpty()) services.commit(ic, s.commit)
         panel.reset()
-        if (s.preedit.isNotEmpty()) showPreedit(ic, s.preedit, s.cursor)
+        if (s.preedit.isNotEmpty()) showPreedit(ic, s.preedit, s.cursor, s.preeditMarks)
         // the code on the panel, not in the field: the app may write it there
         ic.panel.code = ic.panel.preedit.isNotEmpty()
         if (s.lookingUp) panel.auxUp = TempKeys.text(LOOKING_UP)
@@ -346,12 +346,35 @@ class KeyRouter(
         services.updatePanel(ic)
     }
 
-    /** `showPreedit`: [cursor] in UTF-16 units (-1 or past its end: the end); in the app where [composesText], else above the candidates. */
-    private fun showPreedit(ic: InputContext, text: String, cursor: Int = -1) {
+    /** `showPreedit`: [cursor] in UTF-16 units (-1 or past its end: the end); in the app where [composesText], else above the candidates; [marks] as [TextFormatFlag.Corrected] pieces. */
+    private fun showPreedit(ic: InputContext, text: String, cursor: Int = -1, marks: List<IntRange> = emptyList()) {
         val client = ic.has(Capability.PREEDIT)
         val at = if (cursor < 0 || cursor >= text.length) text.length else cursor
-        val preedit = FormattedText(arrayOf(text), intArrayOf(if (client) TextFormatFlag.Underline.flag else 0), at)
+        val flag = if (client) TextFormatFlag.Underline.flag else 0
+        val preedit = if (marks.isEmpty()) FormattedText(arrayOf(text), intArrayOf(flag), at) else marked(text, marks, flag, at)
         if (client) ic.panel.clientPreedit = preedit else ic.panel.preedit = preedit
+    }
+
+    // pieces in order; one out of order or past the text is dropped
+    private fun marked(text: String, marks: List<IntRange>, flag: Int, cursor: Int): FormattedText {
+        val strings = ArrayList<String>()
+        val flags = ArrayList<Int>()
+        var at = 0
+        for (m in marks) {
+            if (m.first < at || m.last >= text.length || m.isEmpty()) continue
+            if (m.first > at) {
+                strings += text.substring(at, m.first)
+                flags += flag
+            }
+            strings += text.substring(m.first, m.last + 1)
+            flags += flag or TextFormatFlag.Corrected.flag
+            at = m.last + 1
+        }
+        if (at < text.length) {
+            strings += text.substring(at)
+            flags += flag
+        }
+        return FormattedText(strings.toTypedArray(), flags.toIntArray(), cursor)
     }
 
     private fun clearPanel(ic: InputContext) {

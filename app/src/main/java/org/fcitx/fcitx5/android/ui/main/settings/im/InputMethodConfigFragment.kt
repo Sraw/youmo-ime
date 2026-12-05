@@ -23,6 +23,8 @@ class InputMethodConfigFragment : HostPreferenceFragment() {
 
     private val items by lazy { InputMethodSettings.of(args.uniqueName) }
 
+    override val readAgain: Set<String> get() = items?.let(InputMethodSettings::readAgain).orEmpty()
+
     override fun getPageTitle(): String = InputMethodNames.of(requireContext(), args.uniqueName, args.name)
 
     override fun createScreen(options: MutableMap<String, String>, save: () -> Unit): PreferenceScreen =

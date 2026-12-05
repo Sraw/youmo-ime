@@ -528,3 +528,9 @@
 - **操作**：打 t、b（声母）和 tian，点展开，点第二行的一个单字；删掉，再打一遍，展开后收起，点栏上第 8 个候选。
 - **预期**：两次编码行开头都是点的那个字，不是它前面（左边、上一行）的那个。
 - **JVM**：`CandidatesReadOnUatTest.xiaohe18sPanelAndBarPastTheSixthPickTheWordShown`（:lib:ime-eval:uatTest，真数据）；`GridPickReadOnUatTest.aGridCellPutsInTheWordItShows`（App，Robolectric：真宿主、真栏和展开页，引擎在展开时重排，点「词20」上屏「词20」）；设备上不跑脚本，合入后在模拟器上手工照做一遍。
+
+### SP-92 [P1] 按偏到键中间也纠：只在关掉简拼时能开，开了拼不成的两个键点在正中也纠
+- **前提**：B0-双拼；**方案** 选"小鹤"，全键盘；**通用输入 → 拼音** 里 **简拼** 开着。
+- **操作**：进双拼设置，看 **按偏到键中间也纠** 这一行；点 **通用输入设置**，关掉 **简拼**，返回双拼设置，打开这一行；回到输入框，点 x、o（点在 o 的正中）、x、p；清空，点 j、b、r（r 的正中）、m；清空，点 d、q（q 的正中）。再去通用输入里打开 **简拼**，回来看这一行，再打一遍 xoxp。
+- **预期**：简拼开着时这一行是灰的、显示关着，下面写着要先关简拼；关掉简拼返回后这一行能点开。打开后 `xoxp` 第一个是「谢谢」，编码行 `xie xie` 里第一个 xie 颜色淡一些；`jbrm` 第一个是「今天」；`dq` 仍是 diu（丢），不改成 dei。重新打开简拼后这一行又变灰、显示关着，`xoxp` 不再出「谢谢」。
+- **JVM**：ime-core `NeighbourSlipTest.unpairedKeysReadAMidKeySlipOnlyWithTheSwitchOnAndInitialsAloneOff`、`unpairedGroupsReadAMidKeySlipToo`、`PinyinSessionPreeditMarksTest.shuangpinsSlipAndUsTypoAreMarked`；App `InputMethodSettingsScreenTest.unpairedSlipsTurnOnOnlyWithInitialsAloneOff`、`InputMethodConfigFragmentTest.theShuangpinPageReadsInitialsAloneAgainOnComingBack`（Robolectric：从通用输入回来后变成能开）；设备上不跑脚本，合入后在模拟器上照做一遍（点在键正中）。

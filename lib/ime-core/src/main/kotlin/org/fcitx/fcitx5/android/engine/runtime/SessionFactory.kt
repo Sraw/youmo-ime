@@ -210,7 +210,8 @@ internal class SessionFactory(
             // learned under spk: (CommitRecorder)
             // Latin words on the nine keys too, though they cost each key there a quarter more (0.43 → 0.55 ms p50; the user's call, D78)
             SHUANGPIN_KEYS18, SHUANGPIN_KEYS14, SHUANGPIN_NINE -> pinyinSession(
-                GroupedShuangpinSegmenter(s.scheme, KeyboardPair.lettersOf(im), s.fuzzy, neighbours = s.typos, latin = latin, userLatin = userLatin, initialsAlone = s.abbreviations),
+                GroupedShuangpinSegmenter(s.scheme, KeyboardPair.lettersOf(im), s.fuzzy, neighbours = s.typos, latin = latin, userLatin = userLatin, initialsAlone = s.abbreviations,
+                    unpairedSlips = s.shuangpinUnpairedSlips),
                 spell = true, keysShown = s.shuangpinKeysShown, kind = Kinds.shuangpin(s.shuangpin), chaizi = keyedChaizi(s, KeyboardPair.lettersOf(im), s.scheme),
             )
             SHUANGPIN -> shuangpin(s, latin, userLatin)
@@ -222,7 +223,7 @@ internal class SessionFactory(
         val spelling = PinyinGlide.Spelling.shuangpin(s.scheme)
         // one 拆字 switch for full pinyin's u and full 双拼's capital U (乱序17's from D's key list)
         val capitalU = s.chaizi
-        val segmenter = ShuangpinSegmenter(s.scheme, s.fuzzy, s.typos, neighbours = s.typos, latin = latin, userLatin = userLatin, capitalU = capitalU, initialsAlone = s.abbreviations)
+        val segmenter = ShuangpinSegmenter(s.scheme, s.fuzzy, s.typos, neighbours = s.typos, latin = latin, userLatin = userLatin, capitalU = capitalU, initialsAlone = s.abbreviations, unpairedSlips = s.shuangpinUnpairedSlips)
         val parts = if (capitalU) ShuangpinParts(s.scheme, chaizi(on = true)) else chaizi(on = false)
         val pinyin = pinyinSession(segmenter, spell = true, keysShown = s.shuangpinKeysShown, chaizi = parts, kind = Kinds.shuangpin(s.shuangpin))
         return GlideSession(
