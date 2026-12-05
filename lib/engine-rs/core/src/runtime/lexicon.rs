@@ -24,17 +24,46 @@ use std::sync::Arc;
 /// Where a user model lives while no session holds it.
 pub type Home<'d> = Rc<RefCell<Option<UserSide<'d>>>>;
 
+/// Where an edit the keyboard made is written back (`savePhrases`, `saveCommonWords`); an Err refuses it, the book
+/// keeping no change, and is told.
+pub type Save<T> = Rc<dyn Fn(&T) -> std::io::Result<()>>;
+
 /// `Engines.Additions`: what the user added to pinyin as libime kept it, read at need.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Default)]
 pub struct Additions {
     pub phrases: String,
     pub dictionaries: String,
+    pub save_phrases: Option<Save<CustomPhrases>>,
     pub common_words: String,
+    pub save_common_words: Option<Save<CommonWords>>,
     pub rare_chars: String,
+}
+
+impl std::fmt::Debug for Additions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Additions")
+            .field("phrases", &self.phrases)
+            .field("dictionaries", &self.dictionaries)
+            .field("common_words", &self.common_words)
+            .field("rare_chars", &self.rare_chars)
+            .finish_non_exhaustive()
+    }
+}
+
+// [save] told its refusal, then refusing too
+fn told<T: 'static>(
+    save: Option<Save<T>>,
+    on_error: super::learner::OnError,
+) -> Box<dyn FnMut(&T) -> std::io::Result<()>> {
+    Box::new(move |t| match &save {
+        Some(s) => s(t).inspect_err(|e| on_error(std::io::Error::new(e.kind(), e.to_string()))),
+        None => Ok(()),
+    })
 }
 
 /// `UserLexicon`.
 pub struct Lexicon<'d> {
+    on_error: super::learner::OnError,
     assets: Rc<EngineAssets<'d>>,
     lists: WordLists,
     additions: Option<Additions>,
@@ -61,8 +90,15 @@ pub struct Lexicon<'d> {
 }
 
 impl<'d> Lexicon<'d> {
-    pub fn new(assets: Rc<EngineAssets<'d>>, files: Option<Arc<dyn UserFiles>>, additions: Option<Additions>) -> Self {
+    /// [on_error]: told an edit the additions' save refused.
+    pub fn new(
+        assets: Rc<EngineAssets<'d>>,
+        files: Option<Arc<dyn UserFiles>>,
+        additions: Option<Additions>,
+        on_error: super::learner::OnError,
+    ) -> Self {
         Lexicon {
+            on_error,
             assets,
             files: files.clone(),
             english_blocks: None,
@@ -429,19 +465,20 @@ impl<'d> Lexicon<'d> {
     /// `phraseBook`: the user's custom phrases over the built-ins, one book for every session, so a phrase
     /// deleted in one is gone from all; while habits are off a fresh one each, built-ins alone.
     pub fn phrases(&self, habits: bool) -> PhraseBook {
-        let book =
-            |text: &str| PhraseBook::new(CustomPhrases::parse(text), CustomPhrases::built_in(), Box::new(|_| Ok(())));
         if !habits {
-            return book("");
+            return PhraseBook::new(CustomPhrases::parse(""), CustomPhrases::built_in(), Box::new(|_| Ok(())));
         }
         let text = self.additions.as_ref().map_or("", |a| a.phrases.as_str());
-        self.phrases.borrow_mut().get_or_insert_with(|| book(text)).clone()
+        let save = told(self.additions.as_ref().and_then(|a| a.save_phrases.clone()), self.on_error.clone());
+        let book = || PhraseBook::new(CustomPhrases::parse(text), CustomPhrases::built_in(), save);
+        self.phrases.borrow_mut().get_or_insert_with(book).clone()
     }
 
     /// `commonWords`: read once, one book for every session, as the phrases are.
     pub fn common_words(&self) -> CommonWordBook {
         let text = self.additions.as_ref().map_or("", |a| a.common_words.as_str());
-        let read = || CommonWordBook::new(CommonWords::parse(text, &|_| HashMap::new()).words, Box::new(|_| Ok(())));
+        let save = told(self.additions.as_ref().and_then(|a| a.save_common_words.clone()), self.on_error.clone());
+        let read = || CommonWordBook::new(CommonWords::parse(text, &|_| HashMap::new()).words, save);
         self.common_words.borrow_mut().get_or_insert_with(read).clone()
     }
 }

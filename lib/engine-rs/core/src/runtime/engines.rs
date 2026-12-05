@@ -144,8 +144,8 @@ impl<'d> Engines<'d> {
         on_error: OnError,
         seams: Box<dyn Seams<'d> + 'd>,
     ) -> Self {
-        let learner = Learner::new(files.clone(), learn_clock, on_error);
-        let lexicon = Lexicon::new(assets.clone(), files, additions);
+        let learner = Learner::new(files.clone(), learn_clock, on_error.clone());
+        let lexicon = Lexicon::new(assets.clone(), files, additions, on_error);
         let parts = Parts::new(assets, lexicon, learner, clock);
         Engines {
             parts,
