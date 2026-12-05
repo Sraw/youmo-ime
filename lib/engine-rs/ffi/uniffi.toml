@@ -1,0 +1,13 @@
+[bindings.kotlin]
+package_name = "org.fcitx.fcitx5.android.engine.rs"
+cdylib_name = "youmo_engine_ffi"
+# the SystemCleaner is API 33; JNA's own cleaner serves, the app closing the engine itself
+android = false
+android_cleaner = false
+
+# the engine's UTF-16 units as their little-endian bytes: a String with any lone surrogate kept
+[bindings.kotlin.custom_types.Utf16]
+type_name = "String"
+imports = ["java.nio.ByteBuffer", "java.nio.ByteOrder"]
+lift = "ByteBuffer.wrap({}).order(ByteOrder.LITTLE_ENDIAN).asCharBuffer().toString()"
+lower = "ByteBuffer.allocate({}.length * 2).order(ByteOrder.LITTLE_ENDIAN).also { b -> b.asCharBuffer().put({}) }.array()"

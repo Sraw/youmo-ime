@@ -1,0 +1,751 @@
+//! The Rust engine bound for Android (and any JVM): one exported object, [RustEngine], whose methods are the app's
+//! doors (`EngineDoors`), each run on the thread that made it, a panic caught and answered as an error.
+
+mod background;
+mod bound;
+mod convert;
+mod error;
+mod listener;
+mod owner;
+mod text;
+
+#[cfg(test)]
+mod tests;
+
+pub use bound::{Door, ThreadBound};
+pub use convert::*;
+pub use error::EngineError;
+pub use listener::{AddressData, EngineListener, ErrorKind, Opened};
+pub use text::Utf16;
+
+use background::Background;
+use error::{caught, hook_panics};
+use listener::{DoorClock, Tells, Told, kind_of, tell};
+use owner::{Made, Mapped};
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::rc::Rc;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::time::{Duration, Instant};
+use youmo_engine::learn::Simplifier;
+use youmo_engine::learn::backup::learn_backup;
+use youmo_engine::phrase::{CommonWords, CustomPhrases};
+use youmo_engine::platform::{LogFile, StdFile, StdFiles, UserFiles};
+use youmo_engine::rerank::kernel::MatrixKernel;
+use youmo_engine::runtime::Engines;
+use youmo_engine::runtime::dump::calendar;
+use youmo_engine::runtime::learner::OnError;
+use youmo_engine::runtime::lexicon::{Additions, MergedRef};
+use youmo_engine::runtime::upkeep::Start;
+use youmo_engine::session::{Action, Clock};
+use youmo_engine::store::Executor;
+use youmo_engine::text::Text;
+use youmo_engine_kernel::{Kind, Neon};
+
+uniffi::setup_scaffolding!();
+
+/// What the app has added to pinyin (`Engines.Additions`), read by the app; the merged dictionaries' file by path
+/// and the stamp `MergedDictionary.current` read with it.
+#[derive(Clone, Debug, Default, uniffi::Record)]
+pub struct RsAdditions {
+    pub phrases: String,
+    pub dictionaries: String,
+    pub common_words: String,
+    pub rare_chars: String,
+    pub dictionary: Option<RsMergedRef>,
+    /// Where tables keep their index of the merged file's words.
+    pub indexes: Option<String>,
+    pub dictionary_stale: bool,
+    /// The additions did not read: which dictionaries the user has is unknown.
+    pub unread: bool,
+}
+
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct RsMergedRef {
+    pub path: String,
+    pub stamp: String,
+}
+
+/// What the engine starts with beyond the files the listener opens.
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct RsStart {
+    /// Where the user's data lives (`files/engine`); none: learning in memory alone.
+    pub user_dir: Option<String>,
+    /// Where this install's id lives, outside backups.
+    pub install_file: Option<String>,
+    pub app_version: String,
+    /// libime's own learning files, an older build's: deleted with what the clears clear.
+    pub legacy_files: Vec<String>,
+    pub additions: Option<RsAdditions>,
+    /// Compactions, backups and tables' indexes on threads of the engine's own; false: in place, as tests want.
+    pub background: bool,
+    /// A commit's prewarm left to [RustEngine::read_ahead] between keys, rather than holding the key.
+    pub reads_ahead: bool,
+    /// Traditional characters read as simplified by learning (OpenCC's tables, opened through the listener).
+    pub simplifier: bool,
+    /// The sentence model's kernel by `NativeMatrixKernel`'s names (PORTABLE, MLAL, SDOT; SDOT only where the CPU
+    /// reports it); none: the best this CPU has.
+    pub kernel: Option<String>,
+    pub time: Time,
+}
+
+/// The host's text as it shows the engine's (繁體), for a learning op or a card.
+#[uniffi::export(with_foreign)]
+pub trait TextShown: Send + Sync {
+    fn shown(&self, text: Utf16) -> Utf16;
+}
+
+/// The host sends a long press's event for a candidate (`learning`'s act): the engine is lent to the doors it calls.
+#[uniffi::export(with_foreign)]
+pub trait CandidateAct: Send + Sync {
+    fn act(&self, event: i32, index: i32, text: Utf16) -> bool;
+}
+
+const TRADITIONAL: &str = "learn/TSCharacters.txt";
+const SIMPLIFIED: &str = "learn/STCharacters.txt";
+
+// on the engine's thread alone
+struct Inner {
+    door: Door,
+    clock: Rc<Clock>,
+    // why the engine did not open, answered by every door
+    failed: Option<EngineError>,
+    voice_chars: std::cell::OnceCell<Arc<youmo_engine::voice::homophones::CharTable>>,
+}
+
+#[derive(uniffi::Object)]
+pub struct RustEngine {
+    inner: ThreadBound<Inner>,
+    listener: Arc<dyn EngineListener>,
+    learn_clock: Arc<DoorClock>,
+    tells: Tells,
+    bg: Option<Arc<Background>>,
+    warm: Option<Arc<Background>>,
+    panics: AtomicU32,
+    kernel: Kind,
+}
+
+fn kernel_of(name: Option<&str>) -> &'static Neon {
+    match name {
+        Some("PORTABLE") => Neon::of(Kind::Portable),
+        Some("MLAL") => Neon::of(Kind::Mlal),
+        _ => Neon::best(),
+    }
+}
+
+fn additions(a: RsAdditions, listener: &Arc<dyn EngineListener>) -> Additions {
+    let (l1, l2, l3, l4) = (listener.clone(), listener.clone(), listener.clone(), listener.clone());
+    let refused = || std::io::Error::other("the app did not save it");
+    Additions {
+        phrases: a.phrases,
+        dictionaries: a.dictionaries,
+        save_phrases: Some(Rc::new(move |p: &CustomPhrases| {
+            if l1.save_phrases(CustomPhrases::format(&p.all())) { Ok(()) } else { Err(refused()) }
+        })),
+        common_words: a.common_words,
+        save_common_words: Some(Rc::new(
+            move |w: &CommonWords| {
+                if l2.save_common_words(w.format()) { Ok(()) } else { Err(refused()) }
+            },
+        )),
+        rare_chars: a.rare_chars,
+        dictionary: a.dictionary.map(|d| MergedRef { path: d.path, stamp: d.stamp }),
+        indexes: a.indexes.map(|p| Arc::new(StdFiles::new(p)) as Arc<dyn UserFiles>),
+        dictionary_stale: a.dictionary_stale,
+        dictionary_pending: Some(Rc::new(move || l3.dictionary_pending())),
+        merged_unreadable: Some(Rc::new(move || l4.merged_unreadable())),
+        unread: a.unread,
+    }
+}
+
+fn address(d: AddressData) -> learn_backup::AddressData {
+    learn_backup::AddressData { counts: d.counts.0, addresses: d.addresses.0 }
+}
+
+impl RustEngine {
+    fn at(&self, inner: &Inner, t: &Time) {
+        self.learn_clock.now.store(t.now, Ordering::SeqCst);
+        inner.clock.uptime.set(t.uptime);
+        inner.clock.now.set(calendar(t.now + i64::from(t.offset)));
+    }
+
+    /// [f] through the door: on the engine's thread, the time set, a panic caught; what the engine told handed to
+    /// the listener once the outermost call ends.
+    fn call<R>(
+        &self,
+        time: Option<&Time>,
+        f: impl for<'a> FnOnce(&mut Engines<'a>, &Door) -> R,
+    ) -> Result<R, EngineError> {
+        let inner = self.inner.get()?;
+        if let Some(e) = &inner.failed {
+            return Err(e.clone());
+        }
+        if let Some(t) = time {
+            self.at(inner, t);
+        }
+        let door = &inner.door;
+        let out = match catch_unwind(AssertUnwindSafe(|| door.with(|e| f(e, door)))) {
+            Ok(r) => r,
+            Err(payload) => {
+                let (message, trace) = caught(&*payload);
+                self.panics.fetch_add(1, Ordering::SeqCst);
+                self.listener.log(3, format!("the engine panicked: {trace}"));
+                door.panicked_at();
+                Err(EngineError::Panic { message })
+            }
+        };
+        door.settle();
+        if door.depth() == 0 {
+            self.deliver();
+        }
+        out
+    }
+
+    fn deliver(&self) {
+        let told: Vec<Told> = std::mem::take(&mut *self.tells.lock().unwrap_or_else(|e| e.into_inner()));
+        for t in told {
+            match t {
+                Told::Error(kind, message) => self.listener.on_error(kind, message),
+                Told::Unkept => self.listener.unkept(),
+            }
+        }
+    }
+}
+
+fn shown_by(shown: &Option<Arc<dyn TextShown>>) -> impl Fn(&[u16]) -> Text + '_ {
+    move |t: &[u16]| match shown {
+        Some(s) => s.shown(Utf16(t.to_vec())).0,
+        None => t.to_vec(),
+    }
+}
+
+#[uniffi::export]
+impl RustEngine {
+    /// The engine over the files [listener] opens. If pinyin's data does not open, every door answers why.
+    #[uniffi::constructor]
+    pub fn open(listener: Arc<dyn EngineListener>, start: RsStart) -> Arc<RustEngine> {
+        hook_panics();
+        let tells: Tells = Arc::default();
+        let learn_clock = Arc::new(DoorClock {
+            now: start.time.now.into(),
+            owner: std::thread::current().id(),
+            listener: listener.clone(),
+        });
+        let clock = Clock::shared();
+        let (bg, warm) = if start.background {
+            (Some(Background::start("engine-bg")), Some(Background::start("engine-warm")))
+        } else {
+            (None, None)
+        };
+        let kernel = kernel_of(start.kernel.as_deref());
+        let made = catch_unwind(AssertUnwindSafe(|| -> Result<owner::L3, EngineError> {
+            let t = tells.clone();
+            let on_error: OnError =
+                Arc::new(move |e: std::io::Error| tell(&t, Told::Error(kind_of(&e), e.to_string())));
+            let mapped = Mapped::open(listener.clone(), kernel as &'static dyn MatrixKernel, &*on_error)?;
+            let t = tells.clone();
+            let (la, lp, ls) = (listener.clone(), listener.clone(), listener.clone());
+            let start_parts = Start {
+                simplifier: start.simplifier.then(|| {
+                    Box::new(move || {
+                        let read = |name: &str| owner::map(&*ls, name);
+                        match (read(TRADITIONAL), read(SIMPLIFIED)) {
+                            (Ok(t), Ok(s)) => Simplifier::read(&t, &s),
+                            _ => Simplifier::none(),
+                        }
+                    }) as youmo_engine::runtime::factory::MakeSimplifier
+                }),
+                addresses: Some(Box::new(move || la.addresses().map(address))),
+                put_addresses: Some(Box::new(move |d: &learn_backup::AddressData, merge: bool| {
+                    lp.put_addresses(
+                        AddressData { counts: d.counts.clone().into(), addresses: d.addresses.clone().into() },
+                        merge,
+                    )
+                })),
+                unkept: Some(Arc::new(move || tell(&t, Told::Unkept))),
+                install_file: start.install_file.clone().map(|f| Arc::new(StdFile::new(f)) as Arc<dyn LogFile>),
+                app_version: start.app_version.clone(),
+                legacy_files: start
+                    .legacy_files
+                    .iter()
+                    .map(|f| Arc::new(StdFile::new(f)) as Arc<dyn LogFile>)
+                    .collect(),
+                background: bg.clone().map(|b| b as Arc<dyn Executor>),
+                warm_ups: warm.clone().map(|b| b as Arc<dyn Executor>),
+            };
+            let files = start.user_dir.clone().map(|d| {
+                let _ = std::fs::create_dir_all(&d);
+                Arc::new(StdFiles::new(d)) as Arc<dyn UserFiles>
+            });
+            let (le, lt) = (listener.clone(), listener.clone());
+            owner::open(
+                mapped,
+                Made {
+                    files,
+                    additions: start.additions.clone().map(|a| additions(a, &listener)),
+                    learn_clock: learn_clock.clone(),
+                    clock: clock.clone(),
+                    on_error,
+                    start: start_parts,
+                    emoji_shows: Box::new(move |t| le.shows(t.to_string(), true)),
+                    text_shows: Box::new(move |t| lt.shows(t.to_string(), false)),
+                    reads_ahead: start.reads_ahead,
+                },
+            )
+        }));
+        let (l3, failed) = match made {
+            Ok(Ok(l3)) => (Some(l3), None),
+            Ok(Err(e)) => (None, Some(e)),
+            Err(payload) => (None, Some(EngineError::Panic { message: caught(&*payload).0 })),
+        };
+        let engine = RustEngine {
+            inner: ThreadBound::new(Inner { door: Door::new(l3), clock, failed, voice_chars: Default::default() }),
+            listener,
+            learn_clock,
+            tells,
+            bg,
+            warm,
+            panics: AtomicU32::new(0),
+            kernel: kernel.kind(),
+        };
+        if let Ok(inner) = engine.inner.get() {
+            engine.at(inner, &start.time);
+        }
+        engine.deliver();
+        Arc::new(engine)
+    }
+
+    pub fn on_event(
+        &self,
+        time: Time,
+        im: String,
+        event: i32,
+        arg: i32,
+        learning: bool,
+        payload: Option<RsAction>,
+    ) -> Result<RsSnapshot, EngineError> {
+        let payload: Option<Action> = payload.map(Into::into);
+        self.call(Some(&time), |e, _| {
+            e.make(&im)?;
+            Ok(e.on_event(&im, event, arg, learning, payload.as_ref()).into())
+        })?
+    }
+
+    pub fn candidates(&self, im: String, from: i32, count: i32) -> Result<Vec<RsChoice>, EngineError> {
+        self.call(None, |e, _| e.candidates(&im, from, count).into_iter().map(Into::into).collect())
+    }
+
+    /// `Offer`s as their bits (FORGET 1, PIN 2, UNPIN 4, BLOCK 8, DELETE_PHRASE 16, DELETE_COMMON_WORD 32, DEMOTE 64,
+    /// UNDEMOTE 128).
+    pub fn offers(&self, im: String, index: i32) -> Result<u32, EngineError> {
+        self.call(None, |e, _| e.offers(&im, index).0)
+    }
+
+    pub fn set_settings(&self, settings: RsSettings) -> Result<(), EngineError> {
+        let s = (&settings).into();
+        self.call(None, |e, _| e.set_settings(s))
+    }
+
+    pub fn use_habits(&self) -> Result<bool, EngineError> {
+        self.call(None, |e, _| e.use_habits())
+    }
+
+    pub fn set_use_habits(&self, time: Time, on: bool) -> Result<(), EngineError> {
+        self.call(Some(&time), |e, _| e.set_use_habits(on))
+    }
+
+    /// [op] in [im] (none: the settings); [shown] the host's text of the engine's, none as it is; [act] none: the
+    /// engine presses the candidate itself; given, the engine is lent to the doors it calls back.
+    pub fn learning(
+        &self,
+        time: Time,
+        im: Option<String>,
+        op: RsLearningOp,
+        shown: Option<Arc<dyn TextShown>>,
+        act: Option<Arc<dyn CandidateAct>>,
+    ) -> Result<RsLearningResult, EngineError> {
+        let op = op.into();
+        self.call(Some(&time), |e, door| {
+            let shown = shown_by(&shown);
+            let mut acted = |engines: &mut Engines<'_>, event: i32, index: i32, text: &[u16]| match &act {
+                Some(a) => door.lend(engines, || a.act(event, index, Utf16(text.to_vec()))),
+                None => im.as_deref().is_some_and(|im| engines.press_shown(im, event, index)),
+            };
+            e.learning_with(im.as_deref(), &op, &shown, &mut acted).into()
+        })
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn context(
+        &self,
+        time: Time,
+        im: String,
+        before: Utf16,
+        learning: bool,
+        cleared: bool,
+        started: bool,
+        after: Option<Utf16>,
+        selected: bool,
+        said: bool,
+    ) -> Result<bool, EngineError> {
+        let mut c = youmo_engine::session::Context::of(before.0);
+        c.cleared = cleared;
+        c.started = started;
+        c.after = after.map(|a| a.0);
+        c.selected = selected;
+        c.said = said;
+        self.call(Some(&time), |e, _| e.context(&im, &c, learning))
+    }
+
+    /// The input method's session made, or why its data does not open.
+    pub fn make(&self, time: Time, im: String) -> Result<(), EngineError> {
+        self.call(Some(&time), |e, _| e.make(&im).map_err(Into::into))?
+    }
+
+    /// [ink] an `Ink` action.
+    pub fn ink(&self, time: Time, ink: RsAction, shown: bool, im: String) -> Result<(), EngineError> {
+        let ink: Action = ink.into();
+        self.call(Some(&time), |e, _| {
+            e.make(&im)?;
+            e.ink(&ink, shown, &im);
+            Ok(())
+        })?
+    }
+
+    pub fn ink_sent(&self, time: Time, ink: RsAction, im: String) -> Result<(), EngineError> {
+        let ink: Action = ink.into();
+        self.call(Some(&time), |e, _| e.ink_sent(&ink, &im))
+    }
+
+    pub fn ink_ended(&self) -> Result<i32, EngineError> {
+        self.call(None, |e, _| e.ink_ended())
+    }
+
+    /// The glide's `Glide` action, read; none for none.
+    pub fn glide(&self, time: Time, im: String, glide: RsGlidePath) -> Result<Option<RsAction>, EngineError> {
+        let g = glide.into();
+        self.call(Some(&time), |e, _| {
+            e.make(&im)?;
+            Ok(e.glide(&im, &g).map(Into::into))
+        })?
+    }
+
+    pub fn table_keyboard(&self, im: String) -> Result<Option<RsTableKeyboard>, EngineError> {
+        self.call(None, |e, _| e.table_keyboard(&im).map(Into::into))
+    }
+
+    pub fn table_keys(&self, im: String) -> Result<Vec<u16>, EngineError> {
+        self.call(None, |e, _| e.table_keys(&im).into_iter().collect())
+    }
+
+    pub fn withheld(&self, text: Utf16) -> Result<bool, EngineError> {
+        self.call(None, |e, _| e.withheld(&text.0))
+    }
+
+    /// Of [kind]; none: added, learned and blocked (`userWords()`).
+    pub fn user_words(&self, kind: Option<RsUserWordKind>) -> Result<Vec<RsUserWord>, EngineError> {
+        self.call(None, |e, _| {
+            let words = match kind {
+                Some(k) => e.user_words(k.into()),
+                None => e.all_user_words(),
+            };
+            words.into_iter().map(Into::into).collect()
+        })
+    }
+
+    pub fn user_word_counts(&self) -> Result<Vec<RsWordCount>, EngineError> {
+        self.call(None, |e, _| {
+            let mut v: Vec<RsWordCount> = e
+                .user_word_counts()
+                .into_iter()
+                .map(|(k, n)| RsWordCount { kind: k.into(), count: n as u64 })
+                .collect();
+            v.sort_by_key(|c| c.kind as u8);
+            v
+        })
+    }
+
+    pub fn same_codes(&self, texts: Vec<Utf16>, ims: Vec<String>) -> Result<Vec<RsSameCodes>, EngineError> {
+        let texts = text::units(texts);
+        self.call(None, |e, _| {
+            let ims: Vec<&str> = ims.iter().map(String::as_str).collect();
+            e.same_codes(&texts, &ims)
+                .into_iter()
+                .map(|(text, codes)| RsSameCodes {
+                    text: text.into(),
+                    codes: codes.into_iter().map(|(im, code)| RsSameCode { im, code: code.into() }).collect(),
+                })
+                .collect()
+        })
+    }
+
+    pub fn add_word(&self, time: Time, text: String, pinyin: String) -> Result<bool, EngineError> {
+        self.call(Some(&time), |e, _| e.add_word(&text, &pinyin))
+    }
+
+    pub fn block_word(&self, time: Time, text: String, pinyin: String) -> Result<bool, EngineError> {
+        self.call(Some(&time), |e, _| e.block_word(&text, &pinyin))
+    }
+
+    pub fn remove_words(&self, time: Time, words: Vec<RsUserWord>) -> Result<(), EngineError> {
+        let words = convert::user_words(words);
+        self.call(Some(&time), |e, _| e.remove_words(&words))
+    }
+
+    pub fn pinyin_of(&self, text: Utf16) -> Result<Option<Utf16>, EngineError> {
+        self.call(None, |e, _| e.pinyin_of(&text.0).map(Into::into))
+    }
+
+    pub fn pinyins_of(&self, texts: Vec<Utf16>) -> Result<Vec<RsTextOf>, EngineError> {
+        let texts = text::units(texts);
+        self.call(None, |e, _| {
+            let mut v: Vec<RsTextOf> = e
+                .pinyins_of(&texts)
+                .into_iter()
+                .map(|(text, p)| RsTextOf { text: text.into(), value: p.map(Into::into) })
+                .collect();
+            v.sort_by(|a, b| a.text.0.cmp(&b.text.0));
+            v
+        })
+    }
+
+    pub fn char_syllables(&self) -> Result<Vec<RsCharSyllables>, EngineError> {
+        self.call(None, |e, _| {
+            let mut v: Vec<RsCharSyllables> =
+                e.char_syllables().into_iter().map(|(char, syllables)| RsCharSyllables { char, syllables }).collect();
+            v.sort_by_key(|c| c.char);
+            v
+        })
+    }
+
+    pub fn card(
+        &self,
+        im: String,
+        index: i32,
+        text: String,
+        paged: bool,
+        shown: Option<Arc<dyn TextShown>>,
+    ) -> Result<Option<RsCandidateCard>, EngineError> {
+        self.call(None, |e, _| {
+            let shown = |t: &str| match &shown {
+                Some(s) => s.shown(t.into()).lossy(),
+                None => t.to_string(),
+            };
+            e.card(&im, index, &text, paged, &shown).map(Into::into)
+        })
+    }
+
+    pub fn char_card_of(
+        &self,
+        char: String,
+        reading: Option<RsCardReading>,
+    ) -> Result<Option<RsCharCard>, EngineError> {
+        self.call(None, |e, _| e.char_card_of(&char, reading.map(Into::into)).map(Into::into))
+    }
+
+    pub fn word_boundaries(&self, texts: Vec<Utf16>) -> Result<Vec<RsBoundaries>, EngineError> {
+        let texts = text::units(texts);
+        self.call(None, |e, _| {
+            let mut v: Vec<RsBoundaries> = e
+                .word_boundaries(&texts)
+                .into_iter()
+                .map(|(text, ends)| RsBoundaries {
+                    text: text.into(),
+                    ends: ends.into_iter().map(|i| i as u32).collect(),
+                })
+                .collect();
+            v.sort_by(|a, b| a.text.0.cmp(&b.text.0));
+            v
+        })
+    }
+
+    pub fn log_probs(&self, texts: Vec<Utf16>) -> Result<Vec<f32>, EngineError> {
+        let texts = text::units(texts);
+        self.call(None, |e, _| e.log_probs(&texts))
+    }
+
+    pub fn voice_homophones(&self, words: Vec<RsUserWord>) -> Result<RsHomophones, EngineError> {
+        let words = convert::user_words(words);
+        self.call(None, |e, _| (&e.voice_homophones(&words)).into())
+    }
+
+    /// Each character's readings as voice's homophones pack them, copied once per engine for [RsHomophones]' users.
+    pub fn voice_chars(&self) -> Result<Vec<RsCharSyllables>, EngineError> {
+        let table = self.chars()?;
+        let mut v: Vec<RsCharSyllables> =
+            table.iter().map(|(&c, r)| RsCharSyllables { char: u32::from(c), syllables: r.clone() }).collect();
+        v.sort_by_key(|c| c.char);
+        Ok(v)
+    }
+
+    pub fn voice_pick(
+        &self,
+        homophones: RsHomophones,
+        text: Utf16,
+        before: Utf16,
+        blocked: Vec<Utf16>,
+    ) -> Result<Utf16, EngineError> {
+        let h = convert::homophones(homophones, Some(self.chars()?));
+        let blocked = text::units(blocked);
+        self.call(None, |e, _| e.voice_pick(&h, &text.0, &before.0, &blocked).into())
+    }
+
+    pub fn voice_stretches(&self, texts: Vec<Utf16>) -> Result<(), EngineError> {
+        let texts = text::units(texts);
+        self.call(None, |e, _| e.voice_stretches(&texts))
+    }
+
+    pub fn voice_alike(&self, text: Utf16) -> Result<Vec<Utf16>, EngineError> {
+        self.call(None, |e, _| text::texts(e.voice_alike(&text.0)))
+    }
+
+    pub fn voice_said(&self, time: Time, text: Utf16, before: Option<Utf16>, hinted: bool) -> Result<(), EngineError> {
+        self.call(Some(&time), |e, _| e.voice_said(&text.0, before.as_ref().map(|b| b.0.as_slice()), hinted))
+    }
+
+    pub fn voice_put_in(&self, time: Time, text: Utf16) -> Result<RsReply, EngineError> {
+        self.call(Some(&time), |e, _| e.voice_put_in(&text.0).into())
+    }
+
+    pub fn voice_confirm(
+        &self,
+        time: Time,
+        before: Option<Utf16>,
+        after: Option<Utf16>,
+    ) -> Result<Option<RsAsk>, EngineError> {
+        self.call(Some(&time), |e, _| {
+            e.voice_confirm(before.as_ref().map(|b| b.0.as_slice()), after.as_ref().map(|a| a.0.as_slice()))
+                .map(Into::into)
+        })
+    }
+
+    pub fn voice_edits_end(&self) -> Result<(), EngineError> {
+        self.call(None, |e, _| e.voice_edits_end())
+    }
+
+    pub fn voice_remember(&self, time: Time, ask: RsAsk) -> Result<bool, EngineError> {
+        let ask = ask.into();
+        self.call(Some(&time), |e, _| e.voice_remember(&ask))
+    }
+
+    pub fn voice_forget(&self, time: Time, ask: RsAsk) -> Result<(), EngineError> {
+        let ask = ask.into();
+        self.call(Some(&time), |e, _| e.voice_forget(&ask))
+    }
+
+    /// Of [texts], those 生僻字屏蔽 holds back (`rareHeld`; its cache by the list's identity is the app's).
+    pub fn rare_held(&self, texts: Vec<Utf16>) -> Result<Vec<Utf16>, EngineError> {
+        let texts = text::units(texts);
+        self.call(None, |e, _| text::texts(e.rare_held(&texts)))
+    }
+
+    pub fn rare_grid(&self) -> Result<Option<RsRareGrid>, EngineError> {
+        self.call(None, |e, _| e.rare_grid().map(Into::into))
+    }
+
+    pub fn english_words(&self) -> Result<Vec<RsUserWord>, EngineError> {
+        self.call(None, |e, _| e.english_words().into_iter().map(Into::into).collect())
+    }
+
+    pub fn add_english_word(&self, time: Time, text: Utf16) -> Result<bool, EngineError> {
+        self.call(Some(&time), |e, _| e.add_english_word(&text.0))
+    }
+
+    pub fn forget_english_words(&self, time: Time, texts: Vec<Utf16>) -> Result<(), EngineError> {
+        let texts = text::units(texts);
+        self.call(Some(&time), |e, _| e.forget_english_words(&texts))
+    }
+
+    pub fn import_words(&self, time: Time, lines: Vec<String>, file: String) -> Result<RsImported, EngineError> {
+        self.call(Some(&time), |e, _| e.import_words(&lines, &file).into())
+    }
+
+    pub fn import_batches(&self) -> Result<Vec<RsImportBatch>, EngineError> {
+        self.call(None, |e, _| e.import_batches().into_iter().map(Into::into).collect())
+    }
+
+    pub fn drop_import(&self, time: Time, batch: i32) -> Result<Option<u64>, EngineError> {
+        self.call(Some(&time), |e, _| e.drop_import(batch).map(|n| n as u64))
+    }
+
+    pub fn restore_import(&self, time: Time, batch: i32) -> Result<bool, EngineError> {
+        self.call(Some(&time), |e, _| e.restore_import(batch))
+    }
+
+    /// The additions read again (`reload`): none keeps no additions.
+    pub fn reload(&self, time: Time, additions: Option<RsAdditions>) -> Result<(), EngineError> {
+        let a = additions.map(|a| self::additions(a, &self.listener)).unwrap_or_default();
+        self.call(Some(&time), |e, _| e.reload(a))
+    }
+
+    /// Reads ahead a commit's context for up to [budget_micros]: true while more is left.
+    pub fn read_ahead(&self, budget_micros: u64) -> Result<bool, EngineError> {
+        let until = Instant::now() + Duration::from_micros(budget_micros);
+        self.call(None, |e, _| e.read_ahead(&mut || Instant::now() >= until))
+    }
+
+    /// Closes the engine (`close`): its files let go, no more background work taken; [await_writes] waits for what
+    /// runs. Every door answers Closed after.
+    pub fn close_engine(&self) -> Result<(), EngineError> {
+        let inner = self.inner.get()?;
+        let closed = self.call(None, |e, _| e.close());
+        if let Some(w) = &self.warm {
+            let _ = w.close(Duration::ZERO);
+        }
+        if let Some(b) = &self.bg {
+            let _ = b.queued.close(Duration::ZERO);
+        }
+        if inner.door.depth() == 0 {
+            inner.door.cell.borrow_mut().take();
+        }
+        match closed {
+            Err(EngineError::Closed) => Ok(()),
+            other => other,
+        }
+    }
+
+    /// After [close]: waits up to [timeout_ms] for this engine's writes still running (compactions, backups); false
+    /// if they outlast it.
+    pub fn await_writes(&self, timeout_ms: u64) -> bool {
+        self.bg.as_ref().is_none_or(|b| b.close(Duration::from_millis(timeout_ms)))
+    }
+
+    /// Work queued or running on the engine's own threads, zero when idle (UAT's idle signal).
+    pub fn busy(&self) -> u64 {
+        [&self.bg, &self.warm].iter().filter_map(|b| b.as_ref()).map(|b| b.busy() as u64).sum()
+    }
+
+    /// Panics caught at the doors and on the engine's threads.
+    pub fn panics(&self) -> u32 {
+        self.panics.load(Ordering::SeqCst)
+            + [&self.bg, &self.warm].iter().filter_map(|b| b.as_ref()).map(|b| b.panics() as u32).sum::<u32>()
+    }
+
+    /// The sentence model's kernel in use (PORTABLE, MLAL, SDOT).
+    pub fn kernel(&self) -> String {
+        match self.kernel {
+            Kind::Portable => "PORTABLE",
+            Kind::Mlal => "MLAL",
+            Kind::Sdot => "SDOT",
+        }
+        .to_string()
+    }
+
+    /// The optional files mapped so far, by name (emoji, 拆字, a table's...): the app's self-check.
+    pub fn mapped(&self) -> Result<Vec<String>, EngineError> {
+        let inner = self.inner.get()?;
+        let cell = inner.door.cell.try_borrow().map_err(|_| EngineError::Reentry)?;
+        Ok(cell.as_ref().map(|l3| l3.mapped().blobs.names()).unwrap_or_default())
+    }
+}
+
+impl RustEngine {
+    fn chars(&self) -> Result<Arc<youmo_engine::voice::homophones::CharTable>, EngineError> {
+        let inner = self.inner.get()?;
+        if let Some(c) = inner.voice_chars.get() {
+            return Ok(c.clone());
+        }
+        let table = self.call(None, |e, _| e.lexicon().borrow().assets().voice_chars())?;
+        Ok(inner.voice_chars.get_or_init(|| table).clone())
+    }
+}

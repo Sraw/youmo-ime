@@ -470,6 +470,13 @@ per line.
   bindings with `unsafe`: SDOT where the CPU has dotprod (detected at run time) and the columns are 16s, NEON's
   widening multiplies (MLAL) for several vectors, else the scalar loop; the scalar bits on each, held by its tests,
   and `cargo bench -p youmo-engine-kernel` times them on the models' shapes.
+- `ffi` (`youmo-engine-ffi`, a cdylib): the engine bound for Android and the JVM tests by UniFFI, one exported
+  `RustEngine` whose methods are `EngineDoors`' (texts cross as UTF-16, lone surrogates kept). It owns the mapped
+  files and the engine over them as layered self-cells (`owner`), maps what the app's `EngineListener` opens (a
+  descriptor and an offset, a pack's file or the APK's asset), keeps the engine on the thread that made it and lends
+  it to a candidate's act through one latch (`bound`), catches panics at every door, and runs compactions on an
+  `engine-bg` thread whose close waits for this engine's writes only. `bindgen` (`youmo-uniffi-bindgen`) is UniFFI's
+  Kotlin generator, a crate apart so Android builds never compile it.
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `engine-dump` over a directory of scripts too (the
   UAT cases'); `table-dump`, `stroke-dump`,
   `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump`, `session-dump`, `stroke-session-dump`,
