@@ -52,7 +52,7 @@ class GridPickReadOnUatTest {
         override fun data() = HostConfig(File(home, "data"), writable = true)
         override fun config() = HostConfig(File(home, "config"), writable = true)
         override fun start() = Unit
-        override fun close() = Unit
+        override fun close(waits: Boolean) = Unit
 
         private fun readUntil(n: Int) {
             if (n > read) read = n

@@ -7,6 +7,8 @@ package org.fcitx.fcitx5.android.engine.rs
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.learn.backup.AddressData as BackupAddresses
+import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
+import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
@@ -128,21 +130,42 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     }
 
     // an engine whose data did not open answers every door so; Kotlin's takes its settings all the same
-    private inline fun configure(call: () -> Unit) = try {
+    private inline fun configure(call: () -> Unit) = unopened({ parts.log(LOG_WARNING, "the engine's data did not open: ${it.message}") }, call)
+
+    // [otherwise] where the data did not open: a door Kotlin's engine answers without its data
+    private inline fun <T> unopened(otherwise: (EngineException) -> T, call: () -> T): T = try {
         call()
     } catch (e: EngineException) {
         if (!e.unopened) throw thrown(e, parts) { panics }
-        parts.log(LOG_WARNING, "the engine's data did not open: ${e.message}")
+        otherwise(e)
     }
 
-    /** Panics caught at the doors and on the engine's own threads. */
-    val panics: Int get() = rust.panics().toInt()
+    // the handle let go ([awaitWrites]): what is read on other threads after it is what was read last
+    @Volatile
+    private var freed = false
+
+    @Volatile
+    private var panicsRead = 0
+
+    /** Panics caught at the doors and on the engine's own threads; read on any thread, after the close too. */
+    val panics: Int get() = handle(panicsRead) { rust.panics().toInt().also { panicsRead = it } }
 
     /** The sentence model's kernel the engine runs (PORTABLE, MLAL, SDOT). */
-    val kernel: String get() = rust.kernel()
+    val kernel: String = rust.kernel()
 
-    /** Its background work queued or running; read on any thread. */
-    val busy: Long get() = rust.busy().toLong()
+    /** Its background work queued or running; read on any thread, after the close too. */
+    val busy: Long get() = handle(0L) { rust.busy().toLong() }
+
+    private inline fun <T> handle(freedValue: T, call: () -> T): T = if (freed) {
+        freedValue
+    } else {
+        try {
+            call()
+        } catch (_: IllegalStateException) {
+            // let go meanwhile on the engine's thread
+            freedValue
+        }
+    }
 
     // a commit's context read between keys, a slice a time ([between]); one queued at a time
     private var reading = false
@@ -198,13 +221,34 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         }
 
     init {
-        // the getter's default is what the engine types with till the host's settings come
-        configure { rust.setSettings(rsSettings(settings)) }
+        try {
+            // the getter's default is what the engine types with till the host's settings come
+            configure { rust.setSettings(rsSettings(settings)) }
+        } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
+            // no one holds a half-made engine: closed here, else its writes would go on beside the next one's
+            closeUnmade()
+            throw e
+        }
     }
 
+    private fun closeUnmade() {
+        try {
+            rust.closeEngine()
+        } catch (e: EngineException) {
+            parts.log(LOG_ERROR, "an engine not made closed: $e")
+        }
+        if (!awaitWrites(UNMADE_WAIT_MILLIS)) parts.log(LOG_ERROR, "an engine not made still writes")
+    }
+
+    // what the host set: Kotlin's engine answers it with no data, so this one does where its data did not open
+    private var habits = true
+
     override var useHabits: Boolean
-        get() = door { rust.useHabits() }
-        set(value) = configure { rust.setUseHabits(time(), value) }
+        get() = unopened({ habits }) { rust.useHabits() }
+        set(value) {
+            habits = value
+            configure { rust.setUseHabits(time(), value) }
+        }
 
     override fun learning(
         im: String?,
@@ -212,6 +256,8 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         shown: (String) -> String,
         act: ((event: Int, index: Int, text: String) -> Boolean)?,
     ): LearningResult {
+        // a setting, which Kotlin's engine takes with no data
+        if (op is BackupOp.SetAuto) return unopened({ BackupResult() }) { learningResultOf(rust.learning(time(), im, rsLearningOp(op), null, null)) }
         // a callback that throws into the binding would panic it: kept, and thrown here as Engines would
         var thrown: Exception? = null
         val shownBy = object : TextShown {
@@ -378,10 +424,17 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     override fun close() = configure { rust.closeEngine() }
 
-    // the handle goes once its writes have: on this thread, as the binding frees the engine only on the one that made it
+    // the handle goes once its writes have, on the caller's thread: the binding frees all of the engine only on the
+    // thread that made it, which a host restarted has ended (the rest, its core taken at the close, is little)
+    @Synchronized
     override fun awaitWrites(timeoutMillis: Long): Boolean {
+        if (freed) return true
         val done = rust.awaitWrites(timeoutMillis.coerceAtLeast(0).toULong())
-        if (done) (rust as? AutoCloseable)?.close()
+        if (done) {
+            panicsRead = rust.panics().toInt()
+            freed = true
+            (rust as? AutoCloseable)?.close()
+        }
         return done
     }
 
@@ -464,6 +517,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
             get() = this is EngineException.Data || this is EngineException.Io || this is EngineException.PackUnavailable
 
         const val READ_SLICE_MICROS = 2_000uL
+        const val UNMADE_WAIT_MILLIS = 5_000L
         const val LOG_WARNING = 2
         const val LOG_ERROR = 3
     }

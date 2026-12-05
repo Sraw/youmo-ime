@@ -34,7 +34,7 @@ class ScriptedEngine(private val home: File) : KotlinHost.EngineSide, EngineHost
     // an older build's tree of files reads in place
     override fun config() = HostConfig(File(home, "config"), writable = true)
     override fun start() = Unit
-    override fun close() = Unit
+    override fun close(waits: Boolean) = Unit
 
     override fun aside(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?) {
         asides += im to payload

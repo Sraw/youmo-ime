@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.core
 
 import android.content.Context
+import android.os.Looper
 import androidx.annotation.Keep
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
@@ -104,7 +105,9 @@ class KotlinHost(
         fun data(): HostConfig
         fun config(): HostConfig
         fun start()
-        fun close()
+
+        /** [waits] false: the caller is the main thread, which must not wait for the engine's writes. */
+        fun close(waits: Boolean)
 
         /** An event for [im], not the one shown, at any time: nothing it answers is shown. */
         fun aside(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?) {
@@ -129,7 +132,7 @@ class KotlinHost(
                 }
             }
 
-            override fun close() = bridge.close()
+            override fun close(waits: Boolean) = bridge.close(waits)
         }
     }
 
@@ -454,13 +457,15 @@ class KotlinHost(
         lifecycleRegistry.postEvent(HostLifecycle.Event.ON_STOP)
         Timber.i("KotlinHost stop()")
         ClipboardManager.removeOnUpdateListener(onClipboardUpdate)
+        // the main thread waits for the stop: an ANR if it also waited for the engine's writes
+        val waits = !Looper.getMainLooper().isCurrentThread
         try {
             dispatcher.stop {
                 // not before unlock: the writer is not writable then
                 writer?.flush()
                 core = null
                 modules = null
-                engine.close()
+                engine.close(waits)
             }.let { if (it.isNotEmpty()) Timber.w("${it.size} job(s) didn't get a chance to run!") }
         } finally {
             forgetCaches()

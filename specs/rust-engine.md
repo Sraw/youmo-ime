@@ -48,9 +48,10 @@ What stays on each platform:
 Coarse calls, data passed by value, the engine on one thread, as `HostThread` keeps the Kotlin engine.
 
 - **Typing door**: `EngineHost`'s calls, `event(im, event, arg, learning, payload) → Snapshot`,
-  `candidates`, `offers`, `settings`. One call per key, a snapshot back. The one callback in the middle of a key
-  is `shows(text, emoji)` (can the platform draw it), and only on a cache miss: a 拆字 card's parts or an emoji
-  the first time they are offered.
+  `candidates`, `offers`, `settings`. One call per key, a snapshot back. Callbacks in the middle of a key are the
+  platform ports below, each on a miss or an event: `shows(text, emoji)` (can the platform draw it: a 拆字 card's
+  parts or an emoji the first time they are offered), `open` (a code table's file at each ask, an emoji or 拆字
+  blob at its first use), `offset` as a commit is learned, `onError` when a write fails.
 - **Management door**: `LearningOp` → `LearningResult`, the command pattern the app's settings already
   use (word lists, blocking, importing a dictionary), plus a few queries. Its `act` and `shown` callbacks re-enter:
   the host acts on a candidate (`HostCore.actOnCandidate`) and any door may be called meanwhile, served from the
@@ -68,11 +69,13 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
   registered the Rust factory and its switch is on (a debug or benchmark build made with `-Pyoumo.rustEngine=true`:
   `RustEngineSwitch` in `app/src/debugRust`, switched on the developer page or by `adb shell content call --uri
   content://<package>.rust.engine --method set --arg on|off`). A factory that throws (the library not loading) is
-  logged and Kotlin's is made. Before the first Rust engine after Kotlin's, `files/engine` is copied
-  (`EngineBeforeRust`, once the writes are done), which the developer page puts back. Both engines read and write the same files, so closing one waits
+  logged and Kotlin's is made. Before a Rust engine opens `files/engine` that Kotlin's wrote last (told in
+  `files/engine-writer`, so across processes), it is copied (`EngineBeforeRust`, once the writes are done), which the
+  developer page puts back, keeping the copy; clearing what was learned deletes the copy. Both engines read and write the same files, so closing one waits
   (5 s) for its own writes of the user's data, log compactions and backups (`awaitWrites`), not warm-ups or reads
   ahead. Writes that outlast it keep that kind of engine till the process restarts, and the next one made waits for
-  them first (30 s), so two engines never write one file.
+  them first (30 s), so two engines never write one file. A close on the main thread leaves its 5 s to the next make
+  (specs/architecture.md, threads). A close that throws is waited for all the same, and the bridge drops the engine.
 - **Platform ports**: few and coarse, all on `EngineListener`, each caught on the platform's side and answered with
   an agreed value so no exception reaches the engine.
   - *Time* comes in through the door: every call that may learn carries `Time(now, uptime, offset)`; `offset(at)`
