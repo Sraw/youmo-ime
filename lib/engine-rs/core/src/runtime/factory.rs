@@ -246,7 +246,7 @@ fn table_read<'d>(
     s: &EngineSettings,
     parts: &Parts<'d>,
     home: Home<'d>,
-    shelf: &'d Shelf<'d>,
+    shelf: &Shelf<'d>,
     dictionary: Rc<TableDictionary<'d>>,
     kind: Text,
 ) -> Read<'d> {
@@ -304,7 +304,7 @@ fn table_language<'d>(
     s: &EngineSettings,
     parts: &Parts<'d>,
     home: Home<'d>,
-    shelf: &'d Shelf<'d>,
+    shelf: &Shelf<'d>,
 ) -> TableLanguage<'d> {
     let assets = &parts.assets;
     let data = assets.pinyin;
@@ -318,7 +318,7 @@ fn table_language<'d>(
     // a learned word's reading: as typed, else the dictionary's likeliest
     let readings = predictor(parts.coarse());
     let index = assets.index;
-    let mut l = TableLanguage::of(&shelf.words);
+    let mut l = TableLanguage::of(shelf.words);
     l.user = TableUser::Lent(home);
     l.scored_by_user = true;
     l.reading = Box::new(move |t: &[u16], user| {
@@ -509,7 +509,7 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
     let p = StrokeParts {
         data: assets.pinyin,
         index: assets.index,
-        words: &shelf.words,
+        words: shelf.words,
         scored_by_user: true,
         strokes: shelf.stroke_index().zip(shelf.stroke_words()),
         options,

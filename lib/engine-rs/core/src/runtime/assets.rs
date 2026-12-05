@@ -77,7 +77,7 @@ pub struct EngineAssets<'d> {
     user_latin: Option<&'d UserLatin>,
     strokes: Option<&'d Strokes<'d>>,
     char_info: Option<&'d CharInfo<'d>>,
-    shelf: Option<&'d super::shelf::Shelf<'d>>,
+    shelf: Option<super::shelf::Shelf<'d>>,
     emoji: OnceCell<EmojiData>,
     chaizi: OnceCell<Chaizi>,
     char_readings: OnceCell<HashMap<String, String>>,
@@ -194,13 +194,13 @@ impl<'d> EngineAssets<'d> {
     }
 
     /// The tables, 笔画's index and words and the model's words, kept by the owner; None: no table nor 笔画 session.
-    pub fn with_shelf(mut self, shelf: Option<&'d super::shelf::Shelf<'d>>) -> Self {
+    pub fn with_shelf(mut self, shelf: Option<super::shelf::Shelf<'d>>) -> Self {
         self.shelf = shelf;
         self
     }
 
-    pub fn shelf(&self) -> Option<&'d super::shelf::Shelf<'d>> {
-        self.shelf
+    pub fn shelf(&self) -> Option<&super::shelf::Shelf<'d>> {
+        self.shelf.as_ref()
     }
 
     pub fn dictionary(&self) -> &'d PinyinDictionary<'d> {

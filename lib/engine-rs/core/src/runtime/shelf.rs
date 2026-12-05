@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! What the sessions borrow for as long as the data, made at first need: 笔画's index and words
-//! (`EngineAssets.strokeIndex`, `strokeWords`) and the model's words; and the tables, read anew for the registry to
-//! keep (`TableRegistry.table`). The owner keeps [Shelf] as it keeps the data, so the sessions can borrow it.
+//! What the sessions share, made at first need: 笔画's index and words (`EngineAssets.strokeIndex`, `strokeWords`)
+//! and the characters' readings; and the tables, read anew for the registry to keep (`TableRegistry.table`). The
+//! assets own the [Shelf]; what it makes is shared, so an owner holding the data and the engine together can hold it.
 
 use super::assets::Blobs;
 use crate::data::{CharInfo, CodeTable, PinyinData, WordIndex};
@@ -13,6 +13,7 @@ use crate::stroke::{Mainland, StrokeIndex, StrokeWords, Strokes};
 use crate::table::{TableDictionary, TableOptions};
 use std::cell::OnceCell;
 use std::io;
+use std::rc::Rc;
 
 /// `InputMethodCatalog.TABLE_DIR`.
 pub const TABLE_DIR: &str = "engine/table";
@@ -58,21 +59,23 @@ pub struct Shelf<'d> {
     blobs: &'d dyn Blobs,
     strokes: Option<&'d Strokes<'d>>,
     mainland: &'d dyn Mainland,
-    stroke_index: OnceCell<Option<StrokeIndex<'d, 'd>>>,
-    stroke_words: OnceCell<Option<StrokeWords<'d, 'd>>>,
-    char_readings: OnceCell<CharReadings>,
+    stroke_index: OnceCell<Option<Rc<StrokeIndex<'d, 'd>>>>,
+    stroke_words: OnceCell<Option<Rc<StrokeWords<'d, 'd>>>>,
+    char_readings: OnceCell<Rc<CharReadings>>,
     /// The model's words of a text, as tables and 笔画 weigh them where no user is.
-    pub words: ModelWords<'d>,
+    pub words: &'d ModelWords<'d>,
 }
 
 impl<'d> Shelf<'d> {
-    /// [char_info]: the mainland's stroke orders 笔画's index puts first, where known.
+    /// [char_info]: the mainland's stroke orders 笔画's index puts first, where known; [words] made by
+    /// [Shelf::words_of].
     pub fn new(
         data: &'d PinyinData<'d>,
         index: &'d WordIndex<'d, 'd>,
         blobs: &'d dyn Blobs,
         strokes: Option<&'d Strokes<'d>>,
         char_info: Option<&'d CharInfo<'d>>,
+        words: &'d ModelWords<'d>,
     ) -> Self {
         let mainland: &'d dyn Mainland = match char_info {
             Some(c) => c,
@@ -87,8 +90,13 @@ impl<'d> Shelf<'d> {
             stroke_index: OnceCell::new(),
             stroke_words: OnceCell::new(),
             char_readings: OnceCell::new(),
-            words: TextWords::new(&data.model, index, ModelScores(&data.model)),
+            words,
         }
+    }
+
+    /// The model's words the shelf is made with, which the owner keeps beside the data.
+    pub fn words_of(data: &'d PinyinData<'d>, index: &'d WordIndex<'d, 'd>) -> ModelWords<'d> {
+        TextWords::new(&data.model, index, ModelScores(&data.model))
     }
 
     /// `TableRegistry.table`'s reading: [im]'s table read anew, owning its bytes, for the registry to keep and let go;
@@ -99,18 +107,22 @@ impl<'d> Shelf<'d> {
     }
 
     /// `strokeIndex()`: None without the strokes.
-    pub fn stroke_index(&'d self) -> Option<&'d StrokeIndex<'d, 'd>> {
-        self.stroke_index.get_or_init(|| self.strokes.map(|s| StrokeIndex::new(s, self.mainland))).as_ref()
+    pub fn stroke_index(&self) -> Option<Rc<StrokeIndex<'d, 'd>>> {
+        self.stroke_index.get_or_init(|| self.strokes.map(|s| Rc::new(StrokeIndex::new(s, self.mainland)))).clone()
     }
 
     /// `strokeWords()`: None without the strokes.
-    pub fn stroke_words(&'d self) -> Option<&'d StrokeWords<'d, 'd>> {
-        self.stroke_words.get_or_init(|| self.strokes.map(|s| StrokeWords::of(s, self.data, self.index))).as_ref()
+    pub fn stroke_words(&self) -> Option<Rc<StrokeWords<'d, 'd>>> {
+        self.stroke_words
+            .get_or_init(|| self.strokes.map(|s| Rc::new(StrokeWords::of(s, self.data, self.index))))
+            .clone()
     }
 
     /// `charSyllables`: each character's readings, as 联想 reads a learned word.
-    pub fn char_readings(&'d self) -> &'d CharReadings {
-        self.char_readings.get_or_init(|| char_readings_of(&self.data.dictionary, &self.data.vocabulary))
+    pub fn char_readings(&self) -> Rc<CharReadings> {
+        self.char_readings
+            .get_or_init(|| Rc::new(char_readings_of(&self.data.dictionary, &self.data.vocabulary)))
+            .clone()
     }
 
     pub fn data(&self) -> &'d PinyinData<'d> {
@@ -213,7 +225,8 @@ mod tests {
         let data = PinyinData::open(&buf, true).expect("the fixture opens");
         let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
         let blobs = Counted::new(vec![("wbx98.data", "wbx.data"), ("wbpy98.data", "wbpy.data")], vec![]);
-        let shelf = Shelf::new(&data, &index, &blobs, None, None);
+        let words = Shelf::words_of(&data, &index);
+        let shelf = Shelf::new(&data, &index, &blobs, None, None, &words);
         let told = RefCell::new(Vec::new());
         let mut into = std::collections::HashSet::new();
         shelf.beyond_basic(&mut into, &|e| told.borrow_mut().push(e.to_string()));
@@ -231,7 +244,8 @@ mod tests {
         let data = PinyinData::open(&buf, true).expect("the fixture opens");
         let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
         let blobs = Counted::new(vec![], vec!["98.data", "cj.data"]);
-        let shelf = Shelf::new(&data, &index, &blobs, None, None);
+        let words = Shelf::words_of(&data, &index);
+        let shelf = Shelf::new(&data, &index, &blobs, None, None, &words);
         let told = RefCell::new(Vec::new());
         shelf.beyond_basic(&mut std::collections::HashSet::new(), &|e| told.borrow_mut().push(e.to_string()));
         let told = told.into_inner();
