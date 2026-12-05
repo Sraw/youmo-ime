@@ -1671,6 +1671,7 @@ h	qfpr	qfgh	qfdd	qfpc	qfb'
 =		q ag	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
 c	乼丑	乼丏	乼丐	乼一乂	乼丅乂
 h	qfpr	qfb'	qfgd	qgpg	qdpg
+pm	2-3
 @uptime	230560
 >key	o
 =		q a g o	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
@@ -2273,6 +2274,7 @@ h	qdqf	ppqf	uqqf	pgqf	qqqf
 =		g qv	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	丿乼	乀乼	乄乼	乂乼	举乼
 h	ppqf	qdqf	uqqf	pgqf	dlqf
+pm	2-3
 @uptime	323600
 ?handback
 Q		gqv	-
@@ -2357,7 +2359,7 @@ h
 @uptime	344860
 @at	1766375821913
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	345760
 >block	1
 =		pfgr	0	0	0	1	0	1	0	1	;'	0	0	-1	0	0	-1	0	0
@@ -6731,7 +6733,7 @@ c	乲乱	乔仅什
 h		
 @uptime	1081460
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	1081710
 @at	1769023452509
 ?why	0
@@ -7808,7 +7810,7 @@ c	为	亡
 c	为	亡
 @uptime	1249250
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	1250450
 >key	s	0	-	-0.16,-0.52,36.0,48.0|w,-0.25,-1.0,1.0,1.0|e,0.75,-1.0,1.0,1.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|z,-0.5,1.0,1.0,1.0|x,0.5,1.0,1.0,1.0
 =		pbcps	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8060,7 +8062,7 @@ c	乲九
 @uptime	1296650
 @uptime	1296900
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	1298100
 >block	0
 =		pdul	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8484,7 +8486,7 @@ c	乲乛什	乵习亯	乘
 @uptime	1361090
 @at	1770225076343
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	1361340
 @at	1770253936387
 >prev
@@ -9487,7 +9489,7 @@ c	乴买亪	乘买乏	乗乩乞两
 h			
 @uptime	1555420
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	1555460
 >key	'
 =	乴买亪		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -10313,7 +10315,7 @@ c	为	亡
 h		
 @uptime	1665280
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	1665400
 ?ends	 
 Q	1
@@ -10413,7 +10415,7 @@ c	乸	亞	龉
 h			
 @uptime	1686050
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	1690050
 >key	 
 =	乸		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -10537,7 +10539,7 @@ c	乸	亞	龉
 h			
 @uptime	1712150
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	1713050
 >key	o
 =	乸		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0

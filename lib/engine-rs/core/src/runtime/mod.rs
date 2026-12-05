@@ -52,6 +52,9 @@ pub mod im {
     pub const ERBI: &str = "engine-erbi";
     pub const WUBI_PINYIN: &str = "engine-wubipinyin";
     pub const STROKE: &str = "engine-stroke";
+    /// 五笔 98's tables, typed by [WUBI]'s and [WUBI_PINYIN]'s sessions where 98 is chosen: never listed.
+    pub const WUBI98: &str = "engine-wubi98";
+    pub const WUBI_PINYIN98: &str = "engine-wubipinyin98";
     pub const ENGLISH: &str = "keyboard-us";
 
     /// `TABLES`' names.
@@ -78,6 +81,15 @@ pub mod im {
 
     pub fn is_table(name: &str) -> bool {
         TABLES.contains(&name)
+    }
+
+    /// `tableOf`: the table [name] types with, its 98 one where [wubi98].
+    pub fn table_of(name: &str, wubi98: bool) -> &str {
+        match name {
+            WUBI if wubi98 => WUBI98,
+            WUBI_PINYIN if wubi98 => WUBI_PINYIN98,
+            _ => name,
+        }
     }
 
     pub fn keyed(name: &str) -> bool {

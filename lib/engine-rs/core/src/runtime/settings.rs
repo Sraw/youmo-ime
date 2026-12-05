@@ -61,6 +61,8 @@ pub struct EngineSettings {
     pub shuangpin: String,
     /// 双拼's code shows the keys pressed, not the pinyin they read.
     pub shuangpin_keys_shown: bool,
+    /// 双拼: two keys typed as no syllable read a slip tapped mid-key too; only while [abbreviations] is off.
+    pub shuangpin_unpaired_slips: bool,
     pub fuzzy: Vec<Fuzzy>,
     /// Neighbour slips and common misspellings read as meant.
     pub typos: bool,
@@ -73,6 +75,8 @@ pub struct EngineSettings {
     pub page_size: i32,
     pub model_level: ModelLevel,
     pub latin_words: bool,
+    /// 简拼: `zg` for 中国; off, a key reads as an initial alone only at the end, as a syllable still being typed.
+    pub abbreviations: bool,
     /// By config group (`Wubi`).
     pub tables: BTreeMap<String, TableSettings>,
     /// Set by the keyboard, not the addon's config.
@@ -84,6 +88,8 @@ pub struct EngineSettings {
     pub candidate_reading: ReadingStyle,
     /// 首页单字.
     pub stroke_singles: i32,
+    /// 五笔 and 五笔拼音 type with 98's tables.
+    pub wubi98: bool,
 }
 
 impl Default for EngineSettings {
@@ -91,6 +97,7 @@ impl Default for EngineSettings {
         EngineSettings {
             shuangpin: ZIRANMA.to_string(),
             shuangpin_keys_shown: false,
+            shuangpin_unpaired_slips: false,
             fuzzy: Vec::new(),
             typos: true,
             prediction: true,
@@ -101,12 +108,14 @@ impl Default for EngineSettings {
             page_size: DEFAULT_PAGE_SIZE,
             model_level: ModelLevel::High,
             latin_words: true,
+            abbreviations: true,
             tables: BTreeMap::new(),
             nine_keys: NineKeyLetters::standard().clone(),
             own_keys: None,
             english_suggest: true,
             candidate_reading: ReadingStyle::Off,
             stroke_singles: STROKE_SINGLES,
+            wubi98: false,
         }
     }
 }
@@ -122,6 +131,7 @@ impl PartialEq for EngineSettings {
         };
         self.shuangpin == o.shuangpin
             && self.shuangpin_keys_shown == o.shuangpin_keys_shown
+            && self.shuangpin_unpaired_slips == o.shuangpin_unpaired_slips
             && set(&self.fuzzy) == set(&o.fuzzy)
             && self.typos == o.typos
             && self.prediction == o.prediction
@@ -132,12 +142,14 @@ impl PartialEq for EngineSettings {
             && self.page_size == o.page_size
             && self.model_level == o.model_level
             && self.latin_words == o.latin_words
+            && self.abbreviations == o.abbreviations
             && self.tables == o.tables
             && self.nine_keys == o.nine_keys
             && self.own_keys == o.own_keys
             && self.english_suggest == o.english_suggest
             && self.candidate_reading == o.candidate_reading
             && self.stroke_singles == o.stroke_singles
+            && self.wubi98 == o.wubi98
     }
 }
 
@@ -158,6 +170,20 @@ impl EngineSettings {
         let groups = self.own_keys.as_ref()?;
         let g: Vec<&str> = groups.iter().map(String::as_str).collect();
         own_of(&g)
+    }
+
+    /// `tableOf`: the table [im] types with now; what it learns is filed under this.
+    pub fn table_of<'a>(&self, im: &'a str) -> &'a str {
+        super::im::table_of(im, self.wubi98)
+    }
+
+    /// `tableMethodOf`: listed table [im]'s [table_of] and its method; None for an input method that is no table.
+    pub fn table_method_of(&self, im: &str) -> Option<(&'static str, &'static super::shelf::TableMethod)> {
+        if !super::im::is_table(im) {
+            return None;
+        }
+        let m = super::shelf::table_method(self.table_of(im))?;
+        Some((m.im, m))
     }
 
     /// As [Self::eq] but for [candidate_reading](Self::candidate_reading).

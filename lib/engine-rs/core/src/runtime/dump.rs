@@ -312,6 +312,10 @@ impl Runner<'_> {
                 }
             }
             "?inkended" => q(out, &[self.engines.ink_ended().to_string()]),
+            "?withheld" => {
+                let w = self.engines.withheld(&unesc(f[1]));
+                q(out, &[b(w).into()])
+            }
             "?counts" => {
                 let c = self.engines.user_word_counts();
                 let n = |k| c.get(&k).copied().unwrap_or(0).to_string();
@@ -407,6 +411,8 @@ fn act(name: &str) -> CandidateAct {
         "block" => CandidateAct::Block,
         "pin" => CandidateAct::Pin,
         "unpin" => CandidateAct::Unpin,
+        "demote" => CandidateAct::Demote,
+        "undemote" => CandidateAct::Undemote,
         "nopredict" => CandidateAct::NoPredict,
         "report" => CandidateAct::Report,
         other => panic!("no learning op {other}"),
@@ -427,6 +433,7 @@ fn listed(name: &str) -> Listed {
         "PINS" => Listed::Pins,
         "NO_PREDICT" => Listed::NoPredict,
         "TABLE_BLOCKS" => Listed::TableBlocks,
+        "DEMOTED" => Listed::Demoted,
         other => panic!("no list {other}"),
     }
 }
@@ -479,6 +486,9 @@ fn set_setting(s: &mut EngineSettings, name: &str, arg: &str) {
         "own" => s.own_keys = (arg != "-").then(|| list().iter().map(|g| g.replace('_', " ")).collect()),
         "englishsuggest" => s.english_suggest = on(arg),
         "singles" => s.stroke_singles = arg.parse().expect("a count"),
+        "abbrev" => s.abbreviations = on(arg),
+        "unpairedslips" => s.shuangpin_unpaired_slips = on(arg),
+        "wubi98" => s.wubi98 = on(arg),
         "reading" => {
             s.candidate_reading = match arg {
                 "OFF" => ReadingStyle::Off,
@@ -534,6 +544,8 @@ fn item_name(m: MenuItem) -> &'static str {
         MenuItem::Block => "BLOCK",
         MenuItem::Pin => "PIN",
         MenuItem::Unpin => "UNPIN",
+        MenuItem::Demote => "DEMOTE",
+        MenuItem::Undemote => "UNDEMOTE",
         MenuItem::DeletePhrase => "DELETE_PHRASE",
         MenuItem::DeleteCommonWord => "DELETE_COMMON_WORD",
         MenuItem::NoPredict => "NO_PREDICT",
@@ -542,16 +554,7 @@ fn item_name(m: MenuItem) -> &'static str {
 }
 
 fn why(w: &Option<Why>) -> Vec<String> {
-    let Some(w) = w else { return vec!["-".into()] };
-    vec![
-        w.tier.map_or("-", |t| t.name()).into(),
-        w.uses.to_string(),
-        w.code.as_ref().map_or("-".into(), |c| esc(&c.kind)),
-        w.code.as_ref().map_or("-".into(), |c| esc(&c.keys)),
-        esc(&w.whole),
-        b(w.remembered).into(),
-        b(w.long).into(),
-    ]
+    crate::session::script::why_fields(w.as_ref())
 }
 
 fn line(out: &mut String, tag: &str, fields: &[String]) {
@@ -564,14 +567,18 @@ fn line(out: &mut String, tag: &str, fields: &[String]) {
 }
 
 fn item(i: &ListedItem) -> Vec<String> {
-    vec![
+    let mut out = vec![
         i.code.as_ref().map_or("-".into(), |c| esc(&c.kind)),
         i.code.as_ref().map_or("-".into(), |c| esc(&c.keys)),
         esc(&i.prev),
         esc(&i.text),
         esc(&i.reading),
         b(i.blocked).into(),
-    ]
+    ];
+    if i.demoted {
+        out.push("demoted".into());
+    }
+    out
 }
 
 /// `EngineDump.answer`: an op's result as `L` lines, a menu's reason `W`, a list's items `I`.
@@ -604,7 +611,10 @@ fn answer(r: &LearningResult, out: &mut String) {
                 o.no_predict.to_string(),
                 s(b(o.habits)),
                 s(b(o.saving)),
-            ],
+            ]
+            .into_iter()
+            .chain((o.demoted > 0).then(|| o.demoted.to_string()))
+            .collect::<Vec<_>>(),
         ),
         LearningResult::Saving { saving, rewrites } => line(out, "L", &[s("Saving"), s(b(*saving)), s(b(*rewrites))]),
         LearningResult::Listed(items) => {

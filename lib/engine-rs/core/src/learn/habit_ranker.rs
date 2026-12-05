@@ -55,6 +55,9 @@ pub const FLOOR: usize = 1;
 /// The most lone-key typed words put up front under a code.
 pub const ALONE_WORDS: usize = 3;
 
+/// Imported words go after the last of this many of the dictionary's words spelt as the code, at most.
+pub const IMPORTS_AFTER: usize = 16;
+
 /// A candidate as ranking sees it (`HabitRanker.Item`): [single] one Han character; [letters] text kept as
 /// letters; [imported] only an import has it; [injected] the session added it; [exact] its keys spell out the code;
 /// [alone] under 双拼, a user-typed word read as whole syllables with two or more lone keys.
@@ -326,8 +329,9 @@ fn order<T>(items: &[Item<T>], code: &Code, view: &dyn View, uses: &[i32], tiers
     let mut imported: Vec<(usize, i64)> =
         of(Tier::Imported).map(|i| (i, view.import_order(&items[i].words.text))).collect();
     imported.sort_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(&b.0)));
-    // none spelt as the code: after them all, never before the dictionary's words
-    let at = dictionary.iter().rposition(|&i| items[i].exact).map_or(dictionary.len(), |i| i + 1);
+    // among the first IMPORTS_AFTER, so their place holds as more are read; none spelt as the code: after those
+    let span = dictionary.len().min(IMPORTS_AFTER);
+    let at = dictionary[..span].iter().rposition(|&i| items[i].exact).map_or(span, |i| i + 1);
     let mut out: Vec<usize> = used.into_iter().map(|p| p.0).collect();
     out.extend(mine.into_iter().map(|p| p.0));
     out.extend_from_slice(&dictionary[..at]);

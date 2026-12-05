@@ -31,6 +31,7 @@ c	乛乙丑	乛乙一	乛乙丅	丏乙丑	乛乙下
 >key	g
 =		lai jue ag	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乛乙丑	丏乙丑	乛乙丏	丏乙丏	九乙丑
+pm	8-9
 @uptime	2881
 >key	e
 =		lai jue a ge	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -176,6 +177,7 @@ c	丑丅仇	丑亃仇	丑丅仈	丑亃仈	丑亅仇
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑亃仇	丑丅仈	丑亃仈	丑亅仇
+pm	9-12
 @uptime	10990
 >key	g
 =		yi shang zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
@@ -567,6 +569,7 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 >key	g
 =		yi shang zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
@@ -609,7 +612,7 @@ c	丐乵	丐乸	丐乷	仅乵	仄乵
 =		zhang ou	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丐乸	丐乷	仅乸	仄乸	仃乸
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	38293
 ?why	1
 Q	DICTIONARY	0	qp	zhangou		0	0
@@ -779,6 +782,7 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 >key	g
 =		yi shang zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
@@ -827,6 +831,7 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 @uptime	51576
 >key	g
 =		yi shang zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
@@ -979,6 +984,7 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 >key	g
 =		yi shang zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
@@ -1298,6 +1304,7 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang'zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 >key	g
 =		yi shang'zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
@@ -1871,6 +1878,7 @@ c	乛乗丼万	乛乗丼丑	乛乗丼一	乛乗丼丅	乛乗丼下
 >key	g
 =		lai ju e ag	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乛乗丼丑	乛乗丼丏	乛乗丼万乂	乛乙丑	乛乗主丑
+pm	9-10
 >key	e
 =		lai ju e a ge	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乛乗丼万丿	乛乙一乀	乛乗丼万乀	乛乗丼一丿	乛乗丼丑丿
@@ -2009,6 +2017,7 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 @uptime	130046
 >key	g
 =		yi shang zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
@@ -2072,6 +2081,7 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang'zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 @uptime	134316
 >key	g
 =		yi shang'zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
@@ -2248,6 +2258,7 @@ c	乛乗丼万	乛乗丼丑	乛乗丼一	乛乗丼丅	乛乗丼下
 >key	g
 =		lai ju e ag	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乛乗丼丑	乛乗丼丏	乛乗丼万乂	乛乙丑	乛乗主丑
+pm	9-10
 @uptime	143836
 >key	e
 =		lai ju e a ge	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -2815,6 +2826,7 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang'zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 >key	g
 =		yi shang'zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑丅仇乂
@@ -2914,6 +2926,7 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 @uptime	194019
 >key	g
 =		yi shang zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
@@ -3521,6 +3534,7 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 @uptime	233943
 >key	g
 =		yi shang zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
@@ -4011,6 +4025,7 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 >key	g
 =		yi shang zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑丅仇乂	丑亃仇
@@ -4052,7 +4067,7 @@ c	乵业	乵丛	乵东	乸业	乷业
 c	乵丛	乵业	乵东	乸业	乷业
 @uptime	269888
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	0
 Q	ACROSS	6	qp	ochang		0	0
 >forget	0
@@ -4376,6 +4391,7 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi'shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 >key	g
 =		yi'shang zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仇乂	丑丅仆	丑丅仇丿
@@ -4391,6 +4407,7 @@ c	丑丅仈	丑丅仇	丑丅仇乂	丑丅仆	丑丅仇丿
 >pin	2
 =		yi'shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
+pm	9-12
 ?why	0
 Q	PINNED	0	qp	yishangzhong		0	0
 ?cand	0	6
@@ -4403,6 +4420,7 @@ Q	丑
 ?reread
 =		yi'shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
+pm	9-12
 ?offers	0
 Q	UNPIN,BLOCK
 @uptime	293976
@@ -4446,10 +4464,12 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 @uptime	296381
 >key	g
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+pm	9-12
 >select	0
 =	丑丅仇乂		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	亁严	习亂乬乖	亪亞乞
@@ -4869,9 +4889,11 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 >key	g
 =		yi shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+pm	9-12
 >select	0
 =	丑丅仇乂		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	亁严	习亂乬乖	亪亞乞
@@ -5149,16 +5171,20 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 @uptime	339585
 >key	g
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
+pm	9-12
 >forget	0
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
+pm	9-12
 ?reread
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
+pm	9-12
 @uptime	339975
 ?why	0
 Q	PINNED	0	qp	yishangzhong		0	0
@@ -5793,9 +5819,11 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 >key	g
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+pm	9-12
 ?cand	0	8
 Q	丑丅仇乂		
 Q	丑丅仇		
@@ -5809,6 +5837,7 @@ Q	亻
 ?reread
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+pm	9-12
 ?why	0
 Q	PINNED	1	qp	yishangzhong		0	0
 @uptime	378769
@@ -5946,10 +5975,12 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi'shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 @uptime	389536
 >key	g
 =		yi'shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+pm	9-12
 >select	0
 =	丑丅仇乂		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	亁严	习亂乬乖	亪亞乞
@@ -6413,9 +6444,11 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 >key	g
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
+pm	9-12
 ?why	0
 Q	PINNED	3	qp	yishangzhong		0	0
 ?cand	0	5
@@ -6427,19 +6460,24 @@ Q	丑丅仇丿
 >step	-1
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	13	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
+pm	9-12
 >step	min
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	0	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
+pm	9-12
 >key	l
 =		l yi shang zhon g	0	0	1	1	0	19	0	1		0	0	1	0	0	-1	0	0
 c	世丑丅仇乂	丒丑丅仇乂	习丑丅仇乂	乛丑丅仇乂	九丑丅仇乂
+pm	11-14
 @uptime	423244
 >key	e
 =		le yi shang zhon g	0	0	1	1	0	10	0	1		0	0	2	0	0	-1	0	0
 c	世丑丅仇乂	丒丑丅仇乂	乞亼丅仇	乞亼亃仇	乞亼丅仈
+pm	12-15
 >step	max
 =		le yi shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	世丑丅仇乂	丒丑丅仇乂	乞亼丅仇	乞亼亃仇	乞亼丅仈
+pm	12-15
 >select	0
 =	世丑丅仇乂		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	亁严	习亂乬乖	亪亞乞
@@ -7257,17 +7295,21 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 >key	g
 =		yi shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+pm	9-12
 @uptime	481278
 >forget	0
 =		yi shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+pm	9-12
 @uptime	481455
 ?reread
 =		yi shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+pm	9-12
 ?why	0
 Q	PINNED	0	qp	yishangzhong		0	0
 @uptime	481663
@@ -7589,10 +7631,12 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 @uptime	500367
 >key	g
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+pm	9-12
 @uptime	500733
 >select	4
 =	丑亃仇		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -7857,9 +7901,11 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 >key	g
 =		yi shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑亃仇	丑丅仆
+pm	9-12
 @uptime	520298
 >select	1
 =	丑丅仇		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
@@ -8651,10 +8697,12 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+pm	9-12
 @uptime	575418
 >key	g
 =		yi shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇乂	丑丅仇	丑丅仈	丑亃仇	丑丅仆
+pm	9-12
 >select	0
 =	丑丅仇乂		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	亁严	习亂乬乖	亪亞乞
@@ -10985,7 +11033,7 @@ c	乞亼义	世亰义	乞亼乇	世丑义	丒丑义
 y	le	ke	j	k	l
 @uptime	700162
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	700932
 ?why	1
 Q	USED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5394426		0	0

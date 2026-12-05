@@ -103,6 +103,8 @@ pub fn action(f: &[&str]) -> Action {
         "forget" => Action::Forget(int(f, 1)),
         "pin" => Action::Pin(int(f, 1)),
         "unpin" => Action::Unpin(int(f, 1)),
+        "demote" => Action::Demote { index: int(f, 1), on: f.get(2).copied() != Some("0") },
+        "showntext" => Action::Shown(unesc(f[1])),
         "block" => Action::Block(int(f, 1)),
         "next" => Action::NextPage,
         "prev" => Action::PreviousPage,
@@ -180,4 +182,23 @@ fn glide_readings(field: Option<&str>) -> Option<Vec<GlideReading>> {
             })
             .collect(),
     )
+}
+
+/// `SessionDump.whyFields`: a `?why` answer's fields; demoted (往后排) only where it is, so older answers read alike.
+pub fn why_fields(w: Option<&crate::learn::control::learning_op::Why>) -> Vec<String> {
+    let Some(w) = w else { return vec!["-".into()] };
+    let b = |v: bool| if v { "1" } else { "0" }.to_string();
+    let mut out = vec![
+        w.tier.map_or("-", |t| t.name()).into(),
+        w.uses.to_string(),
+        w.code.as_ref().map_or("-".into(), |c| esc(&c.kind)),
+        w.code.as_ref().map_or("-".into(), |c| esc(&c.keys)),
+        esc(&w.whole),
+        b(w.remembered),
+        b(w.long),
+    ];
+    if w.demoted {
+        out.push("demoted".into());
+    }
+    out
 }

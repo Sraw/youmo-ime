@@ -373,7 +373,7 @@ impl<'a> PhraseDump<'a> {
             "T" => {
                 let spelling = scheme.map_or(Spelling::FullPinyin, |(n, _)| Spelling::Scheme(n.to_string()));
                 let typed: Vec<u16> = f[1].encode_utf16().collect();
-                let found = self.common.typed(&typed, &spelling, &spell, self.letters.as_ref(), &ways, &taken);
+                let found = self.common.typed(&typed, &spelling, &spell, self.letters.as_ref(), &ways, &taken, true);
                 for (i, x) in found.iter().enumerate() {
                     out.push_str(&format!("T\t{i}\t{}\t{}\t{}\n", x.text, x.word, x.words.join(" ")));
                 }

@@ -60,6 +60,8 @@ pub struct GroupedShuangpinSegmenter<'l> {
     // each key's a–z as letter syllables, for Latin words (the nine keys' `;` has none)
     key_letters: HashMap<u16, u32>,
     codes_of: HashMap<i32, Vec<String>>,
+    initials_alone: bool,
+    unpaired_slips: bool,
 }
 
 impl<'l> GroupedShuangpinSegmenter<'l> {
@@ -233,7 +235,19 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
             picked_initial,
             key_letters,
             codes_of,
+            initials_alone: true,
+            unpaired_slips: false,
         }
+    }
+
+    /// 简拼 off and [unpaired_slips], as on [ShuangpinSegmenter](super::ShuangpinSegmenter).
+    pub fn with_initials_alone(mut self, on: bool, unpaired_slips: bool) -> Self {
+        self.initials_alone = on;
+        self.unpaired_slips = unpaired_slips && !on;
+        if !on {
+            self.abbrevs.clear();
+        }
+        self
     }
 
     /// Pairs also read with one key slipped onto a tapped neighbouring group.
@@ -311,7 +325,7 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
             }
             return;
         }
-        if let Some(&l) = self.leads.get(&key) {
+        if let Some(&l) = self.leads.get(&key).filter(|_| self.initials_alone || at + 1 == input.len()) {
             let kind = if at + 1 == input.len() { Kind::Partial } else { Kind::Initial };
             edges.add(at, 1, kind, Matches::Shared(l));
         }
@@ -323,7 +337,12 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
     /// Adds an edge of the syllables the two keys at [at] make with one slipped to a neighbouring group, those
     /// [pair] lacks, each at its cheapest slip.
     fn slipped(&self, input: &[u16], at: usize, pair: Option<u32>, touches: &[Option<Touch>], edges: &mut GraphEdges) {
-        let legal = pair.is_some() || self.leads.contains_key(&input[at]) && self.leads.contains_key(&input[at + 1]);
+        let legal = pair.is_some()
+            || if self.unpaired_slips {
+                self.vowels.contains_key(&input[at])
+            } else {
+                self.leads.contains_key(&input[at]) && self.leads.contains_key(&input[at + 1])
+            };
         let pair = pair.map(|p| &self.arena[p as usize]);
         let mut best: BTreeMap<i32, Slip> = BTreeMap::new();
         for j in 0..2 {
@@ -376,7 +395,7 @@ impl Segmenter for GroupedShuangpinSegmenter<'_> {
         // a bar-chosen syllable (lower case) is no key, so never a word's
         let words = if self.latin.is_empty() { None } else { marked_on_keys(input, &self.letters, &self.latin) };
         let touches = touches.filter(|_| self.neighbours);
-        GraphEdges::build(input, &self.arena, false, |at, edges| {
+        GraphEdges::build(input, &self.arena, false, true, |at, edges| {
             if added_chaizi(input, at, edges) {
                 return;
             }
@@ -391,6 +410,10 @@ impl Segmenter for GroupedShuangpinSegmenter<'_> {
                 }
             }
         })
+    }
+
+    fn initials_alone(&self) -> bool {
+        self.initials_alone
     }
 
     fn reads(&self, c: u16) -> bool {

@@ -2636,7 +2636,7 @@ e	engine-pinyin	0	983315	1
 =		zhang ba er 丶	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	仄世丼	仄
 ?offers	engine-pinyin	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-pinyin	12	1	1
 =		zhang ba er 丶	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	仄世丼	仄
@@ -2686,6 +2686,7 @@ c	丅丑仇	亃丑仇	丅丑仈	亃丑仈
 e	engine-pinyin	0	110	1
 =		shang ang zhon	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	丅丑仇	亃丑仇	丅丑仈	亃丑仈
+pm	10-13
 e	engine-pinyin	0	103	1
 =		shang ang zhong	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	丅丑仇	亃丑仇	丅丑仈	亃丑仈
@@ -2794,6 +2795,7 @@ c	一亳丄下乿乖仇	一亳丄下乿乖仈	一亰亣下乿乖仇	丅亳丄下
 e	engine-pinyin	0	110	1
 =		a xi shuo an ren jie zhon	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
 c	一亳丄下乿乖仇	一亳丄下乿乖仈	一亰亣下乿乖仇	丅亳丄下乿乖仇
+pm	21-24
 @uptime	220202
 e	engine-pinyin	0	103	1
 =		a xi shuo an ren jie zhong	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
@@ -3026,6 +3028,7 @@ c	仇	仈	仆	丗
 e	engine-pinyin	0	110	1
 =		zhon	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗
+pm	0-3
 e	engine-pinyin	0	103	1
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗
@@ -3187,6 +3190,7 @@ c	二乛乗	二丏乗	些乛乗	一乛乗
 e	engine-pinyin	0	115	1
 =		shi lai jue	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
 c	二乛乙	二丏乙	些乛乙	一乛乙
+pm	8-10
 e	engine-pinyin	0	104	1
 =		shi lai ju sh	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
 c	二乛乗亃	二乛乗于	二乛乗二	二丏乗亃
@@ -3252,6 +3256,7 @@ c	亃丐仇	亃丑仇	丅丑仇	亃丐仈
 e	engine-pinyin	0	110	1
 =		shang ang zhon	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	亃丐仇	亃丑仇	丅丑仇	亃丐仈
+pm	10-13
 e	engine-pinyin	0	103	1
 =		shang ang zhong	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	亃丐仇	亃丑仇	亃丑仈	亃丐仈
@@ -3363,6 +3368,7 @@ c	世亽丙亃丐仇	世亽丙亃丐仈	世亽丗亃丐仇	世亽丙亃丐仆
 e	engine-pinyin	0	110	1
 =		le you bu shang ang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	世亽丙亃丐仇	世亽丙亃丐仈	世亽丙亃丑仇	世亽丙丅丑仇
+pm	20-23
 e	engine-pinyin	0	103	1
 =		le you bu shang ang zhong	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	世亽丙亃丐仇	世亽丙亃丐仈	世亽丙亃丑仇	世亽丙丅丑仇
@@ -3446,6 +3452,7 @@ c	亃丐仇	亃丐仈	亃丐仆	丅丐仇
 e	engine-pinyin	0	110	0
 =		shang ang zhon	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	亃丐仇	亃丐仈	亃丑仇	亃丐仆
+pm	10-13
 @uptime	258705
 e	engine-pinyin	0	103	0
 =		shang ang zhong	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -3822,6 +3829,7 @@ c	亃丐仇	亃丐仈	亃丐仆	丅丐仇
 e	engine-pinyin	0	110	1
 =		shang ang zhon	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	亃丐仇	亃丐仈	亃丐仆	亃丑仇
+pm	10-13
 e	engine-pinyin	0	103	1
 =		shang ang zhong	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	亃丐仇	亃丑仇	亃丐仈	丅丑仇
@@ -3866,6 +3874,7 @@ c	亃丐仈习仇	亃丐仈习仈	亃丐仇习仇	亃丐仇习仈
 e	engine-pinyin	0	110	1
 =		shang ang zhong lve zhon	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	亃丐仈习仇	亃丐仈习仈	亃丐仇习仇	亃丐仇习仈
+pm	20-23
 e	engine-pinyin	0	103	1
 =		shang ang zhong lve zhong	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	亃丐仈习仇	亃丐仈习仈	亃丐仇习仇	亃丐仇习仈
@@ -4173,6 +4182,7 @@ c	仇	仈	仆	丗
 e	engine-pinyin	0	110	1
 =		zhon	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗
+pm	0-3
 @uptime	313302
 e	engine-pinyin	0	103	1
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -4326,7 +4336,7 @@ e	engine-t9	0	52	1
 c	乼丼乲亸	乼丼乲丐	乼丼买乃亸	乼丽乲亸
 y	qu	que	pu	ru	su	p	q	r	s
 ?offers	engine-t9	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	322926
 e	engine-t9	6	0	1
 =	乼丼乲亸		0	0	0	1	0	0	0	0		11	0	-1	0	0	-1	0	0
@@ -5311,7 +5321,7 @@ e	engine-t9	0	52	1
 c	亶丅	亶万	亵丅	亶丈
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 ?offers	engine-t9	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-t9	6	0	1
 =	亶丅		0	0	0	1	0	0	0	0		82	0	-1	0	0	-1	0	0
 e	engine-t9	0	55	1

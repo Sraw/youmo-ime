@@ -88,7 +88,8 @@ impl<'d> Engines<'d> {
                 LearningResult::Done(NO_UNDO)
             }
             LearningOp::ResetTableOrder(im) => {
-                self.parts.learner.borrow_mut().reset_table_order(&lossy(im));
+                let wubi98 = self.settings().wubi98;
+                self.parts.learner.borrow_mut().reset_table_order(&lossy(im), wubi98);
                 self.drop_sessions();
                 LearningResult::Done(NO_UNDO)
             }
@@ -284,6 +285,8 @@ impl<'d> Engines<'d> {
                 }
             }
             CandidateAct::Unpin => self.event_op(im, &op, offers.has(Offer::Unpin), event::UNPIN),
+            CandidateAct::Demote => self.event_op(im, &op, offers.has(Offer::Demote), event::DEMOTE),
+            CandidateAct::Undemote => self.event_op(im, &op, offers.has(Offer::Undemote), event::UNDEMOTE),
             CandidateAct::NoPredict => self.no_predict(im, &op),
             CandidateAct::Report => LearningResult::Text(u16s(&self.report(im))),
         }
@@ -404,6 +407,8 @@ impl<'d> Engines<'d> {
             (Offer::Block, MenuItem::Block),
             (Offer::Pin, MenuItem::Pin),
             (Offer::Unpin, MenuItem::Unpin),
+            (Offer::Demote, MenuItem::Demote),
+            (Offer::Undemote, MenuItem::Undemote),
             (Offer::DeletePhrase, MenuItem::DeletePhrase),
             (Offer::DeleteCommonWord, MenuItem::DeleteCommonWord),
         ]
@@ -430,7 +435,7 @@ impl<'d> Engines<'d> {
         if !self.parts.lexicon.borrow().added_of(text).is_empty() {
             return WordKind::Added;
         }
-        let im = u16s(im);
+        let im = u16s(self.settings().table_of(im));
         self.with_log(|l| {
             let state = l.state();
             if state.mine.contains_key(text) || state.table_words.keys().any(|k| k.0 == im && k.2 == text) {
@@ -485,6 +490,7 @@ impl<'d> Engines<'d> {
                 no_predict: state.no_predict.len() as i32,
                 habits,
                 saving: l.saving(),
+                demoted: state.demoted.values().map(|s| s.len() as i32).sum(),
             })
         })
     }
@@ -547,6 +553,7 @@ fn listed(l: &LearnLog, what: Listed) -> Vec<ListedItem> {
         text,
         reading,
         blocked,
+        demoted: false,
     };
     match what {
         Listed::Pins => {
@@ -574,6 +581,21 @@ fn listed(l: &LearnLog, what: Listed) -> Vec<ListedItem> {
                 })
                 .collect()
         }
+        Listed::Demoted => {
+            let mut codes: Vec<_> = state.demoted.iter().collect();
+            codes.sort_by(|a, b| a.0.cmp(b.0));
+            codes
+                .into_iter()
+                .flat_map(|(code, set)| {
+                    let mut set: Vec<_> = set.iter().collect();
+                    set.sort_by(|a, b| (&a.text, &a.reading).cmp(&(&b.text, &b.reading)));
+                    set.into_iter().map(move |w| ListedItem {
+                        demoted: true,
+                        ..item(Some(code.clone()), Text::new(), w.text.clone(), w.reading.clone(), false)
+                    })
+                })
+                .collect()
+        }
     }
 }
 
@@ -586,6 +608,7 @@ fn remove(l: &mut LearnLog, items: &[ListedItem]) {
                 let (im, keys, text) = (kinds::table_of(&code.kind), code.keys.clone(), item.text.clone());
                 l.event(|minute, _| LearnRecord::TableBlock { minute, im, code: keys, text, on: false });
             }
+            Some(code) if item.demoted => l.demote(code, &item.text, &item.reading, false),
             Some(code) => l.pin(code, &item.text, &item.reading, false),
         }
     }

@@ -38,6 +38,8 @@ pub struct Ctx<'c, 'd> {
     pub tone_allows: Option<ToneAllows<'c>>,
     /// Hand-added words in list order.
     pub added: &'c dyn Fn() -> Vec<Text>,
+    /// 简拼 on: off, no word ranks as read by lone keys.
+    pub initials: bool,
 }
 
 impl Ctx<'_, '_> {
@@ -217,7 +219,7 @@ impl HabitOrder {
     }
 
     /// `levels`: of [graph] from [from], with the decoder's [read] and [first] after [prev]; none where nothing
-    /// ranks ([prev] None) or the keys were glided.
+    /// ranks ([prev] None).
     pub fn levels(
         &mut self,
         cx: &Ctx,
@@ -271,12 +273,11 @@ impl HabitOrder {
         low: f32,
         habits_only: bool,
     ) -> Option<Level> {
-        let r = cx.recorder;
-        if r.pressed.glided(from, from + end) {
+        let habits = cx.habits();
+        let code = code(cx, Some(graph), from, end, &[], &BTreeMap::new());
+        if code.keys.is_empty() {
             return None;
         }
-        let habits = cx.habits();
-        let code = r.code(from, from + end, &[], &BTreeMap::new());
         let pinned = habits.pinned(&code);
         let first_here = habits.first(&code, prev);
         let used = habits.used(&code);
@@ -303,31 +304,33 @@ impl HabitOrder {
                 }
             }
         }
-        // own and added words the input reads here, under every code; imported ones in their slot
-        if let Some(user) = cx.user
-            && !habits_only
-        {
-            let own = |id: i32| UserWords::chosen(user, id) || self.is_added_id(id);
-            let starts = decoder.start_words(graph, end, &|w| own(w) || UserWords::start_only(user, w), slips);
-            for s in &starts {
-                if own(s.words[0]) && present.insert(u16s(&s.text)) {
-                    injected.push(std::rc::Rc::new(s.clone()));
-                }
-            }
-            // a page of them by import order, each order asked once
-            let mut imports: Vec<(&crate::lattice::Candidate, i64)> = starts
-                .iter()
-                .filter(|s| !own(s.words[0]) && !present.contains(&u16s(&s.text)))
-                .map(|s| (s, habits.import_order(&u16s(&s.text))))
-                .collect();
-            imports.sort_by_key(|&(_, o)| o);
-            for (s, _) in imports.into_iter().take(IMPORTS_PER_LEVEL) {
-                if present.insert(u16s(&s.text)) {
-                    injected.push(std::rc::Rc::new(s.clone()));
+        if !habits_only {
+            for c in self.user_words(cx, decoder, graph, end, slips, present) {
+                if present.insert(u16s(&c.text)) {
+                    injected.push(c);
                 }
             }
         }
-        let gate = self.gate(cx, decoder, graph, &code, end);
+        // 双拼's typed words read by lone keys rank up front: put in now, as the list read on keeps what it showed.
+        // Where the code reads whole as typed, only they need the walk: none without 简拼, nor at a habits-only level
+        let typed: Vec<Cand> = if !kinds::is_shuangpin(&code.kind)
+            || (habits_only || !cx.initials) && graph.reads_whole(graph.start, end)
+        {
+            Vec::new()
+        } else {
+            typed_starts(cx, decoder, graph, end)
+        };
+        let mut readings = Readings::default();
+        if !habits_only {
+            for c in self.alone(cx, graph, &typed, &mut readings) {
+                if present.insert(u16s(&c.text)) {
+                    injected.push(c);
+                }
+            }
+        }
+        let gate = !typed.is_empty()
+            && !graph.reads_whole(graph.start, end)
+            && typed.iter().any(|c| alone_shape(cx, graph, c, &mut readings) == Shape::HalfTyped);
         Some(Level {
             end,
             code,
@@ -368,15 +371,52 @@ impl HabitOrder {
             .collect()
     }
 
-    // 双拼's gate, by every word of the start the decoder read to [end], once per decode
-    fn gate(&self, cx: &Ctx, decoder: &mut Decoder, graph: &SyllableGraph, code: &Code, end: usize) -> bool {
-        let Some(user) = cx.user else { return false };
-        if !kinds::is_shuangpin(&code.kind) || graph.reads_whole(graph.start, end) {
-            return false;
+    // own and added words the input reads to [end], under every code; then a page of imported ones in their slot
+    fn user_words(
+        &self,
+        cx: &Ctx,
+        decoder: &mut Decoder,
+        graph: &SyllableGraph,
+        end: usize,
+        slips: bool,
+        present: &HashSet<Text>,
+    ) -> Vec<Cand> {
+        let Some(user) = cx.user else { return Vec::new() };
+        let own = |id: i32| UserWords::chosen(user, id) || self.is_added_id(id);
+        let starts = decoder.start_words(graph, end, &|w| own(w) || UserWords::start_only(user, w), slips);
+        let (mine, imported): (Vec<_>, Vec<_>) = starts.into_iter().partition(|s| own(s.words[0]));
+        // by import order, not each of the hundreds a short code reads; each order asked once
+        let mut imports: Vec<(crate::lattice::Candidate, i64)> = imported
+            .into_iter()
+            .filter(|s| !present.contains(&u16s(&s.text)) && mine.iter().all(|m| m.text != s.text))
+            .map(|s| {
+                let o = cx.habits().import_order(&u16s(&s.text));
+                (s, o)
+            })
+            .collect();
+        imports.sort_by_key(|&(_, o)| o);
+        mine.into_iter()
+            .chain(imports.into_iter().take(IMPORTS_PER_LEVEL).map(|(s, _)| s))
+            .map(std::rc::Rc::new)
+            .collect()
+    }
+
+    // the lone-key typed words the ranker would put up front, its order among them: the user's own first, then the
+    // decoder's
+    fn alone(&self, cx: &Ctx, graph: &SyllableGraph, typed: &[Cand], readings: &mut Readings) -> Vec<Cand> {
+        if typed.is_empty() {
+            return Vec::new();
         }
-        let mut readings = Readings::default();
-        let starts = decoder.start_words(graph, end, &|w| UserWords::typed(user, w), false);
-        starts.iter().any(|c| alone_shape(cx, graph, &std::rc::Rc::new(c.clone()), &mut readings) == Shape::HalfTyped)
+        let view = self.view(cx, None);
+        let mine = |c: &Cand| {
+            let m = view.mine_order(&u16s(&c.text));
+            if m >= 0 { m } else { i64::MAX }
+        };
+        let mut out: Vec<Cand> =
+            typed.iter().filter(|c| alone_shape(cx, graph, c, readings) == Shape::Alone).cloned().collect();
+        out.sort_by(|a, b| mine(a).cmp(&mine(b)).then(b.score.total_cmp(&a.score)));
+        out.truncate(habit_ranker::ALONE_WORDS);
+        out
     }
 
     /// `walk`: [words] as the model has them along [graph] to [end]; None if one is none, blocked, or unread there.
@@ -841,6 +881,62 @@ fn item(
     item
 }
 
+/// `code`: what [graph]'s input from [from] to [end] is ranked, pinned and demoted under: its keys, or a glide's as
+/// the full pinyin it spells whole (a glide's letters are no keys); failing that [words]' full pinyin.
+pub fn code(
+    cx: &Ctx,
+    graph: Option<&SyllableGraph>,
+    from: usize,
+    end: usize,
+    words: &[Word],
+    slips: &BTreeMap<usize, u16>,
+) -> Code {
+    let r = cx.recorder;
+    let Some(graph) = graph.filter(|_| r.pressed.glided(from, from + end)) else {
+        return r.code(from, from + end, words, slips);
+    };
+    match spelled_whole(graph, end) {
+        Some(s) => Code::new(u16s(kinds::FULL), u16s(&s)),
+        None => r.code(from, from + end, words, slips),
+    }
+}
+
+// the syllables [graph] reads exactly to [end], no fuzzy, slip or lone key: one spelling whichever way (xian, xi'an)
+fn spelled_whole(graph: &SyllableGraph, end: usize) -> Option<String> {
+    fn go(graph: &SyllableGraph, end: usize, at: usize, dead: &mut [bool]) -> Option<String> {
+        if at == end {
+            return Some(String::new());
+        }
+        if dead[at] {
+            return None;
+        }
+        for e in graph.edges(at) {
+            let Some(exact) = exact_syllable(graph, e, end) else { continue };
+            if let Some(rest) = go(graph, end, graph.to(e), dead) {
+                return Some(format!("{}{rest}", syllables().spelling(exact)));
+            }
+        }
+        dead[at] = true;
+        None
+    }
+    let mut dead = vec![false; end + 1];
+    go(graph, end, graph.start, &mut dead)
+}
+
+fn exact_syllable(graph: &SyllableGraph, e: usize, end: usize) -> Option<i32> {
+    if graph.kind(e) != Kind::Syllable || graph.reads_otherwise(e) || graph.to(e) > end {
+        return None;
+    }
+    let m = graph.matches(e);
+    (0..m.syllables.len()).find(|&i| m.flags[i] == 0).map(|i| m.syllables[i])
+}
+
+// the user's typed words of the start the decoder read to [end], one pass over the start's arcs
+fn typed_starts(cx: &Ctx, decoder: &mut Decoder, graph: &SyllableGraph, end: usize) -> Vec<Cand> {
+    let Some(user) = cx.user else { return Vec::new() };
+    decoder.start_words(graph, end, &|w| UserWords::typed(user, w), false).into_iter().map(std::rc::Rc::new).collect()
+}
+
 /// A typed word's shape over the code: two or more lone keys after whole syllables, or the last only.
 fn alone_shape(cx: &Ctx, graph: &SyllableGraph, c: &Cand, readings: &mut Readings) -> Shape {
     let [word] = c.words[..] else { return Shape::None };
@@ -863,7 +959,8 @@ fn alone_shape(cx: &Ctx, graph: &SyllableGraph, c: &Cand, readings: &mut Reading
     match alone {
         0 => Shape::None,
         1 => Shape::HalfTyped,
-        _ => Shape::Alone,
+        _ if cx.initials => Shape::Alone,
+        _ => Shape::None,
     }
 }
 

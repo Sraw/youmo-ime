@@ -490,21 +490,7 @@ impl<'d> Runner<'d> {
                 let names: Vec<&str> = s.offers(int(1)).iter().map(|o| o.name()).collect();
                 q(out, &[names.join(",")]);
             }
-            "?why" => match s.why(int(1)) {
-                None => q(out, &["-".into()]),
-                Some(w) => q(
-                    out,
-                    &[
-                        w.tier.map_or("-", |t| t.name()).into(),
-                        w.uses.to_string(),
-                        w.code.as_ref().map_or("-".into(), |c| esc(&c.kind)),
-                        w.code.as_ref().map_or("-".into(), |c| esc(&c.keys)),
-                        esc(&w.whole),
-                        b(w.remembered).into(),
-                        b(w.long).into(),
-                    ],
-                ),
-            },
+            "?why" => q(out, &crate::session::script::why_fields(s.why(int(1)).as_ref())),
             "?reading" => match s.reading_of(int(1)) {
                 None => q(out, &["-".into()]),
                 Some(r) => {
@@ -627,6 +613,14 @@ pub fn write(s: &Snapshot, out: &mut String) {
         out.push_str(&format!("wo\t{}", o.id));
         for w in &o.words {
             out.push_str(&format!("\t{}\t{}", esc(&w.text), esc(&w.code)));
+        }
+        out.push('\n');
+    }
+    // the preedit's places read other than as typed, as `from-to`
+    if !s.preedit_marks.is_empty() {
+        out.push_str("pm");
+        for (a, b) in &s.preedit_marks {
+            out.push_str(&format!("\t{a}-{b}"));
         }
         out.push('\n');
     }

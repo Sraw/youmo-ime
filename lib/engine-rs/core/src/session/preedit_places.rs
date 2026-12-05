@@ -36,11 +36,21 @@ impl PreeditPlaces {
 pub struct PlacesBuilder {
     pub text: Text,
     places: Vec<usize>,
+    /// The pieces added marked, first and last place in [text].
+    pub marks: Vec<(usize, usize)>,
 }
 
 impl PlacesBuilder {
     /// `add`: [shown] for keys [from]..[to], a character a key spread evenly; [whole] every character at [from].
     pub fn add(&mut self, shown: &[u16], from: usize, to: usize, whole: bool) -> &mut Self {
+        self.add_marked(shown, from, to, whole, false)
+    }
+
+    /// `add` with [marked]: read other than as typed (a slip, a misspelling), drawn so.
+    pub fn add_marked(&mut self, shown: &[u16], from: usize, to: usize, whole: bool, marked: bool) -> &mut Self {
+        if marked && !shown.is_empty() {
+            self.marks.push((self.text.len(), self.text.len() + shown.len() - 1));
+        }
         self.text.extend_from_slice(shown);
         for j in 0..shown.len() {
             self.places.push(if whole { from } else { from + (to - from) * j / shown.len() });

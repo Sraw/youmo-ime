@@ -75,14 +75,15 @@ impl CommonWordBook {
         letters: Option<&NineKeyLetters>,
         ways: Ways,
         taken: Taken,
+        initials: bool,
     ) -> Vec<Found> {
         if self.0.borrow().words.is_empty() {
             return Vec::new();
         }
         let index = self.index_for(spelling, spell, letters.is_some());
-        let Some(letters) = letters else { return index.found_typed(&String::from_utf16_lossy(typed)) };
+        let Some(letters) = letters else { return index.found_typed(&String::from_utf16_lossy(typed), initials) };
         let keys = PhraseKeys::of(typed, letters, ways, taken).map(|k| index.keys_read(&k)).unwrap_or_default();
-        if keys.is_empty() { Vec::new() } else { index.found(&keys) }
+        if keys.is_empty() { Vec::new() } else { index.found(&keys, initials) }
     }
 
     /// `remove`: from every word that offered it ([`Found::words`]).

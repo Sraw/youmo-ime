@@ -145,6 +145,11 @@ impl<'d> Engines<'d> {
         self.parts.assets.char_reading(c)
     }
 
+    /// `withheld`: [text] blocked or held back by 生僻字屏蔽, what traditional output does not write.
+    pub fn withheld(&mut self, text: &[u16]) -> bool {
+        self.parts.lexicon.borrow_mut().withheld(text)
+    }
+
     /// `rareHeld`: which of [texts] have a character 生僻字屏蔽 holds back now, in their order.
     pub fn rare_held(&mut self, texts: &[Text]) -> Vec<Text> {
         let gate = self.parts.lexicon.borrow_mut().gate();

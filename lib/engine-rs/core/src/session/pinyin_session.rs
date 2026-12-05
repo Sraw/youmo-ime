@@ -30,7 +30,7 @@ use crate::text::{Text, is_letter, lossy, u16s};
 use crate::user::{Entry, HabitCounts, LearningUse, UserModel, UserScorer};
 use crate::util::LinkedMap;
 use std::cell::{OnceCell, RefCell};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
@@ -126,6 +126,14 @@ impl<'d> Keys<'d> {
         match self {
             Keys::Plain(s) => s.typed_as(syllable),
             Keys::Keyed(k) => k.typed_as(syllable),
+        }
+    }
+
+    /// `initialsAlone`: 简拼 on.
+    pub(super) fn initials_alone(&self) -> bool {
+        match self {
+            Keys::Plain(s) => s.initials_alone(),
+            Keys::Keyed(k) => k.initials_alone(),
         }
     }
 
@@ -630,7 +638,8 @@ impl<'d> PinyinSession<'d> {
             | Action::LookUp
             | Action::Remember { .. }
             | Action::Unremember { .. }
-            | Action::OfferShown(_) => self.snapshot(Text::new(), true),
+            | Action::OfferShown(_)
+            | Action::Shown(_) => self.snapshot(Text::new(), true),
             Action::Key { char, glided, at, touch, .. } => self.type_key(*char, *glided, *at, touch.clone()),
             Action::Letter { letter, again, glided } => {
                 let from = self.read_from();
@@ -644,6 +653,7 @@ impl<'d> PinyinSession<'d> {
             Action::Pin(i) => self.pin(*i),
             Action::Unpin(i) => self.unpin(*i),
             Action::Block(i) => self.block(*i),
+            Action::Demote { index, on } => self.demote(*index, *on),
             Action::NextPage => self.turn(self.pager.page() + 1),
             Action::PreviousPage => self.turn(self.pager.page() - 1),
             Action::CommitRaw => self.commit_raw(false),
@@ -942,15 +952,114 @@ impl<'d> PinyinSession<'d> {
     }
 
     // the keys [c] reads as its pin is filed; a slipped key under the key meant
-    fn span_code(&self, c: &Cand, read: &(Option<Vec<Entry>>, BTreeMap<usize, u16>)) -> crate::learn::Code {
-        let from = self.read_from();
+    fn span_code(
+        &self,
+        c: &Cand,
+        graph: Option<&SyllableGraph>,
+        read: &(Option<Vec<Entry>>, BTreeMap<usize, u16>),
+    ) -> crate::learn::Code {
         let words = read.0.as_deref().map(commit_recorder::words).unwrap_or_default();
-        self.recorder.code(from, from + c.end, &words, &read.1)
+        super::habit_order::code(&self.ctx(), graph, self.read_from(), c.end, &words, &read.1)
     }
 
     fn pinned_here(&self, c: &Cand) -> Option<crate::learn::Words> {
-        let read = self.entries_and_slips(c);
-        self.recorder.habits.pinned(&self.span_code(c, &read)).filter(|w| lossy(&w.text) == c.text)
+        let decoded = self.last_read.decoded.clone();
+        self.pinned_on(c, decoded.as_ref().map(|d| d.graph.as_ref()))
+    }
+
+    // one lookup for the menu, why and [place_demoted], which ranks a [graph] not yet the last read's
+    fn pinned_on(&self, c: &Cand, graph: Option<&SyllableGraph>) -> Option<crate::learn::Words> {
+        if !self.recorder.learns() {
+            return None;
+        }
+        let read = self.entries_and_slips_on(c, graph);
+        self.recorder.habits.pinned(&self.span_code(c, graph, &read)).filter(|w| lossy(&w.text) == c.text)
+    }
+
+    // 往后排's code: the keys pressed, as the levels rank pins
+    fn demote_code(&self, c: &Cand, graph: Option<&SyllableGraph>) -> crate::learn::Code {
+        super::habit_order::code(&self.ctx(), graph, self.read_from(), c.end, &[], &BTreeMap::new())
+    }
+
+    /// The demotion [c] is under; None for none. Its reading walked only where its keys hold one.
+    fn demotion_of(
+        &self,
+        c: &Cand,
+        graph: Option<&SyllableGraph>,
+        under: &crate::learn::Code,
+    ) -> Option<crate::learn::Words> {
+        if !self.recorder.learns() {
+            return None;
+        }
+        let set = self.recorder.habits.demoted(under);
+        if set.is_empty() {
+            return None;
+        }
+        let words = crate::learn::Words::new(commit_recorder::words(&self.entries(c, graph)?));
+        set.into_iter().find(|w| crate::learn::habit_ranker::matches(&words, w))
+    }
+
+    fn demotion(&self, c: &Cand) -> Option<crate::learn::Words> {
+        let decoded = self.last_read.decoded.clone();
+        let graph = decoded.as_ref().map(|d| d.graph.as_ref());
+        self.demotion_of(c, graph, &self.demote_code(c, graph))
+    }
+
+    fn demote(&mut self, index: i32, on: bool) -> Snapshot {
+        let Some(c) = self.at(index).filter(|c| !self.predicting && self.pinnable(c)) else {
+            return self.snapshot(Text::new(), true);
+        };
+        if on {
+            // filed as a pin is, a slipped key under the key meant
+            if self.pinned_here(&c).is_some() {
+                return self.snapshot(Text::new(), true);
+            }
+            let read = self.entries_and_slips(&c);
+            let decoded = self.last_read.decoded.clone();
+            let code = self.span_code(&c, decoded.as_ref().map(|d| d.graph.as_ref()), &read);
+            self.recording(|r, _| r.demote(&u16s(&c.text), true, || (code, read.0)));
+        } else {
+            let Some(words) = self.demotion(&c) else { return self.snapshot(Text::new(), true) };
+            let decoded = self.last_read.decoded.clone();
+            let code = self.demote_code(&c, decoded.as_ref().map(|d| d.graph.as_ref()));
+            self.recording(|r, _| r.habits.demote(&code, &words.text, &words.reading, false));
+        }
+        self.again()
+    }
+
+    /// `LongPress.place`: [list] with its first page's demoted ones past it, and those; a custom phrase ([placed])
+    /// keeps its place, a pin under its own code too.
+    pub(super) fn place_demoted(
+        &self,
+        list: Vec<Cand>,
+        graph: &SyllableGraph,
+        placed: &HashMap<String, crate::phrase::Phrase>,
+    ) -> (Vec<Cand>, std::collections::HashSet<ById>) {
+        let mut demoted = std::collections::HashSet::new();
+        if !self.recorder.learns() || !self.recorder.habits.demotes_any() {
+            return (list, demoted);
+        }
+        // candidates ending alike share a code, each a walk for a glide
+        let mut codes: HashMap<usize, crate::learn::Code> = HashMap::new();
+        let page = self.p.page_size;
+        for c in list.iter().take(page) {
+            let code = codes.entry(c.end).or_insert_with(|| self.demote_code(c, Some(graph))).clone();
+            // pinned and demoted at once (an undone pick demotes again): the pin wins
+            if self.demotion_of(c, Some(graph), &code).is_some() && self.pinned_on(c, Some(graph)).is_none() {
+                demoted.insert(ById(c.clone()));
+            }
+        }
+        if demoted.is_empty() {
+            return (list, demoted);
+        }
+        let out = super::demotions::place(
+            &list,
+            0,
+            page,
+            |c| demoted.contains(&ById(c.clone())),
+            |c| c.words.contains(&NO_WORD) && placed.contains_key(&c.text),
+        );
+        (out, demoted)
     }
 
     fn pin(&mut self, index: i32) -> Snapshot {
@@ -959,7 +1068,8 @@ impl<'d> PinyinSession<'d> {
         };
         // pins are the user's say, recorded wherever made
         let read = self.entries_and_slips(&c);
-        let code = self.span_code(&c, &read);
+        let decoded = self.last_read.decoded.clone();
+        let code = self.span_code(&c, decoded.as_ref().map(|d| d.graph.as_ref()), &read);
         self.recording(|r, _| r.pin(&u16s(&c.text), true, || (code, read.0)));
         // a pinned word is one typed: the decoder's collected words are read again, as unpin's and forget's
         self.reset_decoder();
@@ -976,7 +1086,8 @@ impl<'d> PinyinSession<'d> {
         if self.predicting {
             return self.snapshot(Text::new(), true);
         }
-        let code = self.span_code(&c, &self.entries_and_slips(&c));
+        let decoded = self.last_read.decoded.clone();
+        let code = self.span_code(&c, decoded.as_ref().map(|d| d.graph.as_ref()), &self.entries_and_slips(&c));
         self.recording(|r, _| r.pin(&pinned.text, false, || (code, None)));
         self.reset_decoder();
         self.again()
@@ -1018,7 +1129,7 @@ impl<'d> PinyinSession<'d> {
         }
         let shown = self.pager.page();
         self.read();
-        self.read_until(((shown + 1) * self.p.page_size as i32 + 1) as usize);
+        self.read_until(((shown + 1) * self.p.page_size as i32 + 1) as usize, true);
         self.pager.keep(shown, self.last_read.candidates.len() as i32);
         self.snapshot(Text::new(), true)
     }
@@ -1087,12 +1198,19 @@ impl<'d> PinyinSession<'d> {
 
     // [entries] and slips off one walk: each walked them, a trie walk a word, at every pin and pick
     pub(super) fn entries_and_slips(&self, c: &Cand) -> (Option<Vec<Entry>>, BTreeMap<usize, u16>) {
-        let decoded = self.last_read.decoded.clone().filter(|_| !self.predicting);
-        let Some(decoded) = decoded else { return (self.entries(c, None), BTreeMap::new()) };
+        let decoded = self.last_read.decoded.clone();
+        self.entries_and_slips_on(c, decoded.as_ref().map(|d| d.graph.as_ref()))
+    }
+
+    pub(super) fn entries_and_slips_on(
+        &self,
+        c: &Cand,
+        graph: Option<&SyllableGraph>,
+    ) -> (Option<Vec<Entry>>, BTreeMap<usize, u16>) {
+        let Some(graph) = graph.filter(|_| !self.predicting) else { return (self.entries(c, graph), BTreeMap::new()) };
         if let Some(s) = self.longs.borrow().get(&ById(c.clone())) {
             return (Some(vec![s.entry.clone()]), BTreeMap::new());
         }
-        let graph = decoded.graph.as_ref();
         let r = self.readings(c, graph);
         let entries = r.as_ref().map(|r| {
             r.iter()
@@ -1200,14 +1318,16 @@ impl<'d> PinyinSession<'d> {
         }
         let at = self.pager.at(on_page);
         if at >= 0 {
-            return self.pick(at);
+            // the word the last page showed at [on_page], where it is now: a digit takes what was drawn, or nothing
+            let text = usize::try_from(on_page).ok().and_then(|i| self.pager.shown.borrow().get(i).cloned());
+            return self.pick(self.last_read.shown_at(at, text.as_deref()));
         }
         let handled = !self.last_read.candidates.is_empty();
         self.snapshot(Text::new(), handled)
     }
 
     fn turn(&mut self, to: i32) -> Snapshot {
-        self.read_until(((to + 1) * self.p.page_size as i32 + 1).max(0) as usize);
+        self.read_until(((to + 1) * self.p.page_size as i32 + 1).max(0) as usize, true);
         if self.pager.turn(to, self.last_read.candidates.len() as i32) {
             return self.snapshot(Text::new(), true);
         }
@@ -1401,6 +1521,7 @@ impl<'d> PinyinSession<'d> {
     pub(super) fn snapshot(&self, commit: Text, handled: bool) -> Snapshot {
         let all = &self.last_read.candidates;
         let shown = self.pager.of(all);
+        *self.pager.shown.borrow_mut() = shown.iter().map(|c| c.text.clone()).collect();
         let hints: Vec<String> = shown.iter().map(|c| self.hint(c)).collect();
         let keyed = self.keyed();
         let offered = self.nine_keys.as_ref().map(|n| n.offered.clone()).unwrap_or_default();
@@ -1433,6 +1554,7 @@ impl<'d> PinyinSession<'d> {
         s.syllables_id = self.nine_keys.as_ref().map_or(0, |n| n.id);
         s.cursor =
             if self.cursor >= self.input.len() { -1 } else { self.last_read.places.preedit_at(self.cursor) as i32 };
+        s.preedit_marks = self.last_read.marks.clone();
         s
     }
 
@@ -1528,7 +1650,7 @@ impl Session for PinyinSession<'_> {
 
     fn candidates(&mut self, from: i32, count: i32) -> Vec<Choice> {
         self.sync();
-        self.read_until((from + count).max(0) as usize);
+        self.read_until((from + count).max(0) as usize, true);
         let all = &self.last_read.candidates;
         let a = (from.max(0) as usize).min(all.len());
         let b = ((from + count).max(0) as usize).min(all.len());
@@ -1549,13 +1671,15 @@ impl Session for PinyinSession<'_> {
         }
         let phrase = c.words.contains(&NO_WORD) && self.last_read.placed.contains_key(&c.text);
         // a custom phrase is the settings', but deletable here too
-        offer_rules::offers(
+        offer_rules::offers_demoting(
             self.learning,
             || self.forgettable(&c),
             || self.pinnable(&c),
             || self.pinned_here(&c).is_some(),
             || self.blockable(&c),
             phrase,
+            (index as usize) < self.p.page_size,
+            || self.demotion(&c).is_some(),
         )
     }
 
@@ -1569,8 +1693,19 @@ impl Session for PinyinSession<'_> {
         if let Some(s) = self.longs.borrow().get(&ById(c.clone())) {
             return Some(Why { tier: s.tier, code: self.level_code(&c), long: true, ..Why::default() });
         }
-        let r = self.last_read.ranks.get(&ById(c.clone()))?;
-        Some(Why { tier: Some(r.tier), uses: r.uses, code: self.level_code(&c), ..Why::default() })
+        let r = self.last_read.ranks.get(&ById(c.clone())).cloned();
+        // the pin wins, as [place_demoted] ranks it
+        let demoted = self.demotion(&c).is_some() && self.pinned_here(&c).is_none();
+        if r.is_none() && !demoted {
+            return None;
+        }
+        Some(Why {
+            tier: r.as_ref().map(|r| r.tier),
+            uses: r.map_or(0, |r| r.uses),
+            code: self.level_code(&c),
+            demoted,
+            ..Why::default()
+        })
     }
 
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {

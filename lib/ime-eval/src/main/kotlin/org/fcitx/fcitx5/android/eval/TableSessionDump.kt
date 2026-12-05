@@ -293,6 +293,7 @@ internal object TableSessionDump {
             list("ys", s.syllablesSaid)
             for (r in s.readings) out.append("r").append(r.joinToString("") { "\t" + esc(it) }).append('\n')
             s.wordOffer?.let { o -> out.append("wo\t").append(o.id.toString()).append(o.words.joinToString("") { "\t" + esc(it.text) + "\t" + esc(it.code) }).append('\n') }
+            if (s.preeditMarks.isNotEmpty()) out.append("pm").append(s.preeditMarks.joinToString("") { "\t${it.first}-${it.last}" }).append('\n')
             s.remembered?.let { out.append("rm\t").append(esc(it.text)).append('\t').append(esc(it.code)).append('\n') }
         }
 

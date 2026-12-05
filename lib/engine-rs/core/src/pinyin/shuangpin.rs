@@ -244,6 +244,9 @@ pub struct ShuangpinSegmenter<'l> {
     abbrevs: Vec<u32>,
     vowels: Vec<u32>,
     upper: Vec<u32>,
+    initials_alone: bool,
+    // with 简拼 every key reads alone, so the keys as typed always read: the cost stays
+    unpaired_slips: bool,
 }
 
 struct Slip {
@@ -354,7 +357,20 @@ impl<'l> ShuangpinSegmenter<'l> {
             abbrevs,
             vowels,
             upper,
+            initials_alone: true,
+            unpaired_slips: false,
         }
+    }
+
+    /// 简拼 off: no key reads as an initial alone but the last; and [unpaired_slips], a pair the keys as typed read
+    /// nothing from (no syllable, nor a, e, o alone then the next) slips at the cost of the tap alone, so mid-key too.
+    pub fn with_initials_alone(mut self, on: bool, unpaired_slips: bool) -> Self {
+        self.initials_alone = on;
+        self.unpaired_slips = unpaired_slips && !on;
+        if !on {
+            self.abbrevs.iter_mut().for_each(|a| *a = 0);
+        }
+        self
     }
 
     /// Pairs also read with one key slipped onto a tapped neighbour.
@@ -408,7 +424,7 @@ impl<'l> ShuangpinSegmenter<'l> {
             }
             return;
         }
-        if self.leads[key] != 0 {
+        if self.leads[key] != 0 && (self.initials_alone || at + 1 == input.len()) {
             let kind = if at + 1 == input.len() { Kind::Partial } else { Kind::Initial };
             edges.add(at, 1, kind, Matches::Shared(self.leads[key]));
         }
@@ -420,7 +436,12 @@ impl<'l> ShuangpinSegmenter<'l> {
     /// Adds an edge of the syllables the two keys at [at] make with one slipped to a neighbour, those [pair] lacks,
     /// each at its cheapest; ü's typo is not slipped again.
     fn slipped(&self, input: &[u16], at: usize, pair: u32, touches: &[Option<Touch>], edges: &mut GraphEdges) {
-        let legal = pair != 0 || self.leads[input[at] as usize] != 0 && self.leads[input[at + 1] as usize] != 0;
+        let legal = pair != 0
+            || if self.unpaired_slips {
+                self.vowels[input[at] as usize] != 0
+            } else {
+                self.leads[input[at] as usize] != 0 && self.leads[input[at + 1] as usize] != 0
+            };
         let pair = (pair != 0).then(|| &self.arena[pair as usize]);
         let mut best: BTreeMap<i32, Slip> = BTreeMap::new();
         for j in 0..2 {
@@ -479,7 +500,7 @@ impl Segmenter for ShuangpinSegmenter<'_> {
     ) -> SyllableGraph {
         let letters = if self.latin.is_empty() { None } else { marked(input, &self.latin) };
         let touches = touches.filter(|_| self.neighbours);
-        GraphEdges::build(input, &self.arena, false, |at, edges| {
+        GraphEdges::build(input, &self.arena, false, true, |at, edges| {
             self.walk(input, at, edges, touches);
             if let Some(l) = &letters
                 && l[at]
@@ -491,6 +512,10 @@ impl Segmenter for ShuangpinSegmenter<'_> {
 
     fn reads(&self, c: u16) -> bool {
         self.scheme.types(c) || self.capital_u && c == CAPITAL_U
+    }
+
+    fn initials_alone(&self) -> bool {
+        self.initials_alone
     }
 
     // 微软 types ing on `;`: a final, read only as a syllable's second key; at a syllable start it is
@@ -559,6 +584,19 @@ mod tests {
         assert!(g.has_abbreviations());
         let g = s.segment_touched(&"nih".encode_utf16().collect::<Vec<_>>(), None, None);
         assert!(edges(&g, 2).iter().any(|e| e.starts_with("Partial:3:")));
+    }
+
+    #[test]
+    fn without_initials_alone_no_key_reads_alone_but_the_last() {
+        let scheme = ShuangpinScheme::named("XIAOHE").unwrap();
+        let s = ShuangpinSegmenter::new(scheme, &[], true, true).with_initials_alone(false, true);
+        assert!(!s.initials_alone());
+        let g = s.segment_touched(&"nihd".encode_utf16().collect::<Vec<_>>(), None, None);
+        assert!(!g.has_abbreviations());
+        // no syllable is spelt by `bh`: b reads alone only at the end
+        let g = s.segment_touched(&"bhb".encode_utf16().collect::<Vec<_>>(), None, None);
+        assert!(!edges(&g, 0).iter().any(|e| e.starts_with("Initial")), "{:?}", edges(&g, 0));
+        assert!(edges(&g, 2).iter().any(|e| e.starts_with("Partial:3:")), "{:?}", edges(&g, 2));
     }
 
     #[test]

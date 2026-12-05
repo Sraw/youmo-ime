@@ -2,7 +2,8 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::clock::{self, LearnClock};
-use super::record::{Before, Code, Commit, EnCommit, LearnRecord, Row, Take};
+use super::habit_ranker;
+use super::record::{Before, Code, Commit, EnCommit, LearnRecord, Row, Take, Words};
 use super::records::{ABSORBED_ROWS, FORMAT, Reader, SnapshotWriter, try_encode};
 use super::state::{Changes, LearnState};
 use crate::platform::LogFile;
@@ -318,7 +319,40 @@ impl LearnLog {
                 on: false,
             });
         }
+        // a pin of a demoted word ends the demotion the same way, so the act's undo demotes it again
+        if on {
+            let words = Words::of(text.to_vec(), reading.to_vec());
+            let lifted: Vec<Words> = self
+                .state
+                .demoted
+                .get(code)
+                .map(|set| set.iter().filter(|w| habit_ranker::matches(&words, w)).cloned().collect())
+                .unwrap_or_default();
+            for w in lifted {
+                self.write(LearnRecord::Demote {
+                    minute: stamp.minute,
+                    day: stamp.day,
+                    code: code.clone(),
+                    text: w.text,
+                    reading: w.reading,
+                    on: false,
+                });
+            }
+        }
         self.write(LearnRecord::Pin {
+            minute: stamp.minute,
+            day: stamp.day,
+            code: code.clone(),
+            text: text.to_vec(),
+            reading: reading.to_vec(),
+            on,
+        });
+    }
+
+    /// 往后排 [text] under [code], or puts it back.
+    pub fn demote(&mut self, code: &Code, text: &[u16], reading: &[u16], on: bool) {
+        let stamp = self.stamp(false);
+        self.write(LearnRecord::Demote {
             minute: stamp.minute,
             day: stamp.day,
             code: code.clone(),

@@ -8,6 +8,7 @@ pub mod aside_blocks;
 pub mod coarse_candidates;
 pub mod commit_journal;
 pub mod commit_recorder;
+pub mod demotions;
 pub mod dump;
 pub mod enforced;
 pub mod field_journal;
@@ -185,11 +186,23 @@ pub enum Offer {
     Block = 8,
     DeletePhrase = 16,
     DeleteCommonWord = 32,
+    /// 往后排, by [Action::Demote]; only on the first page.
+    Demote = 64,
+    /// 取消往后排, by [Action::Demote] off.
+    Undemote = 128,
 }
 
 impl Offer {
-    pub const ALL: [Offer; 6] =
-        [Offer::Forget, Offer::Pin, Offer::Unpin, Offer::Block, Offer::DeletePhrase, Offer::DeleteCommonWord];
+    pub const ALL: [Offer; 8] = [
+        Offer::Forget,
+        Offer::Pin,
+        Offer::Unpin,
+        Offer::Block,
+        Offer::DeletePhrase,
+        Offer::DeleteCommonWord,
+        Offer::Demote,
+        Offer::Undemote,
+    ];
 
     /// Kotlin's enum name.
     pub fn name(self) -> &'static str {
@@ -200,6 +213,8 @@ impl Offer {
             Offer::Block => "BLOCK",
             Offer::DeletePhrase => "DELETE_PHRASE",
             Offer::DeleteCommonWord => "DELETE_COMMON_WORD",
+            Offer::Demote => "DEMOTE",
+            Offer::Undemote => "UNDEMOTE",
         }
     }
 }
@@ -261,29 +276,67 @@ pub struct GlideReading {
 /// `Action`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
-    Key { char: u16, glided: bool, at: f32, touch: Option<Touch>, caps_lock: bool },
+    Key {
+        char: u16,
+        glided: bool,
+        at: f32,
+        touch: Option<Touch>,
+        caps_lock: bool,
+    },
     Backspace,
     Select(i32),
     Pick(i32),
     Forget(i32),
     Pin(i32),
     Unpin(i32),
+    /// Puts the candidate at the index past the first page under its keys from now on, or ([on] false) back.
+    Demote {
+        index: i32,
+        on: bool,
+    },
+    /// What a pick's or a long press's event carries: the candidate's text as the host showed it at the event's
+    /// index; the engine acts where that text is now, or not at all. No session is given it.
+    Shown(Text),
     Block(i32),
     NextPage,
     PreviousPage,
-    Syllable { index: i32, of: i32 },
-    Letter { letter: u16, again: bool, glided: bool },
-    NineKey { digit: u16, upper: bool, touch: Option<Touch> },
+    Syllable {
+        index: i32,
+        of: i32,
+    },
+    Letter {
+        letter: u16,
+        again: bool,
+        glided: bool,
+    },
+    NineKey {
+        digit: u16,
+        upper: bool,
+        touch: Option<Touch>,
+    },
     CommitRaw,
-    Ink { piece: i32, reading: Option<InkReading> },
-    Glide { glide: Option<GlidePath>, readings: Option<Vec<GlideReading>> },
+    Ink {
+        piece: i32,
+        reading: Option<InkReading>,
+    },
+    Glide {
+        glide: Option<GlidePath>,
+        readings: Option<Vec<GlideReading>>,
+    },
     Stroke(u16),
     Cursor(i32),
     Step(i32),
     LookUp,
     Reset,
-    Remember { id: i32, index: i32, before: Text },
-    Unremember { text: Text, code: Text },
+    Remember {
+        id: i32,
+        index: i32,
+        before: Text,
+    },
+    Unremember {
+        text: Text,
+        code: Text,
+    },
     OfferShown(i32),
     DropPredictions,
     Context(Context),
@@ -327,6 +380,8 @@ impl Action {
     pub const SYLLABLE_IDS: i32 = 97;
     /// `Syllable.MAX`.
     pub const SYLLABLE_MAX: usize = 64;
+    /// `Shown.CHUNK`: how far past an index the host fetches candidates, as far as a moved text is looked for.
+    pub const SHOWN_CHUNK: i32 = 32;
 
     /// `Action.Key(c)`.
     pub fn key(c: u16) -> Action {
@@ -368,6 +423,9 @@ pub struct Snapshot {
     pub space_marks: bool,
     pub space_picks_in: i64,
     pub remembered: Option<OfferedWord>,
+    /// Places of [preedit] read other than as typed (a key read as the one beside it, a misspelling), each
+    /// `(first, last)`, drawn dimmer.
+    pub preedit_marks: Vec<(i32, i32)>,
 }
 
 impl Snapshot {
@@ -410,6 +468,7 @@ impl Snapshot {
             space_marks: false,
             space_picks_in: 0,
             remembered: None,
+            preedit_marks: Vec::new(),
         }
     }
 }

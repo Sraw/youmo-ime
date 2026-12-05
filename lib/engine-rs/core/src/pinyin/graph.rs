@@ -96,6 +96,7 @@ pub(crate) struct GraphEdges {
     own: Vec<SyllableMatches>,
     against: Vec<Option<Box<[f32]>>>,
     slips: Vec<Option<Slips>>,
+    initials_alone: bool,
 }
 
 fn next_id() -> u64 {
@@ -104,11 +105,13 @@ fn next_id() -> u64 {
 }
 
 impl GraphEdges {
-    /// Where [walk] adds no edge, one unit is kept as typed, so every path goes on.
+    /// Where [walk] adds no edge, one unit is kept as typed, so every path goes on; [initials_alone] as
+    /// [Segmenter::initials_alone](super::Segmenter::initials_alone).
     pub fn build(
         input: &[u16],
         arena: &Arc<[SyllableMatches]>,
         letters_typed: bool,
+        initials_alone: bool,
         mut walk: impl FnMut(usize, &mut GraphEdges),
     ) -> SyllableGraph {
         let n = input.len();
@@ -123,6 +126,7 @@ impl GraphEdges {
             own: Vec::new(),
             against: Vec::new(),
             slips: Vec::new(),
+            initials_alone,
         };
         let start = skip_separators(input, 0);
         let mut reachable = vec![false; n + 1];
@@ -178,8 +182,13 @@ impl GraphEdges {
         taps: Option<Box<[f32]>>,
         slip: Option<Slips>,
     ) {
+        let end = skip_separators(&self.input, at + length);
+        // 简拼 off: an initial alone only as the last syllable begun
+        if !self.initials_alone && kind == Kind::Initial && end < self.input.len() {
+            return;
+        }
         self.from.push(at as u32);
-        self.to.push(skip_separators(&self.input, at + length) as u32);
+        self.to.push(end as u32);
         self.kind.push(kind);
         let index = match m {
             Matches::Shared(i) => i,

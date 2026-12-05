@@ -90,6 +90,11 @@ impl<'d, 'a> TableSlips<'d, 'a> {
         meant
     }
 
+    /// `places`: the places of a [length]-key code read as a neighbour, one range each: the code row draws them dimmer.
+    pub fn places(&self, length: usize) -> Vec<(i32, i32)> {
+        (0..length.min(64)).filter(|&i| self.at & (1 << i) != 0).map(|i| (i as i32, i as i32)).collect()
+    }
+
     /// `marks`: whether a key of the code was read as another.
     pub fn marks(&self) -> bool {
         self.at != 0

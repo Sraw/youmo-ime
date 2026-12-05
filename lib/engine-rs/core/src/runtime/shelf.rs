@@ -24,8 +24,8 @@ pub struct TableMethod {
     pub options: fn() -> TableOptions,
 }
 
-/// `InputMethodCatalog.TABLES`, in its order.
-pub const TABLES: [TableMethod; 5] = [
+/// `InputMethodCatalog.TABLES`, in its order, then its `VERSIONS` (五笔 98's, typed by 86's sessions).
+pub const TABLES: [TableMethod; 7] = [
     TableMethod { im: super::im::WUBI, file: "wbx.data", group: "Wubi", options: TableOptions::wubi },
     TableMethod { im: super::im::CANGJIE, file: "cj.data", group: "Cangjie", options: TableOptions::cangjie },
     TableMethod { im: super::im::ZIRANMA, file: "zrm.data", group: "Ziranma", options: TableOptions::ziranma },
@@ -36,9 +36,16 @@ pub const TABLES: [TableMethod; 5] = [
         group: "WubiPinyin",
         options: TableOptions::wubi_pinyin,
     },
+    TableMethod { im: super::im::WUBI98, file: "wbx98.data", group: "Wubi", options: TableOptions::wubi98 },
+    TableMethod {
+        im: super::im::WUBI_PINYIN98,
+        file: "wbpy98.data",
+        group: "WubiPinyin",
+        options: TableOptions::wubi_pinyin98,
+    },
 ];
 
-/// [im]'s table method, None for other input methods.
+/// `tableMethod`: a listed table's or a version's method by its id, None for other input methods.
 pub fn table_method(im: &str) -> Option<&'static TableMethod> {
     TABLES.iter().find(|m| m.im == im)
 }
@@ -46,7 +53,7 @@ pub fn table_method(im: &str) -> Option<&'static TableMethod> {
 /// The tables' files, each read at its first need and kept.
 pub struct TableFiles<'d> {
     blobs: &'d dyn Blobs,
-    read: [OnceCell<Option<Vec<u8>>>; 5],
+    read: [OnceCell<Option<Vec<u8>>>; 7],
 }
 
 impl<'d> TableFiles<'d> {
@@ -65,7 +72,7 @@ pub struct Shelf<'d> {
     data: &'d PinyinData<'d>,
     index: &'d WordIndex<'d, 'd>,
     files: &'d TableFiles<'d>,
-    tables: [OnceCell<Option<TableDictionary<'d>>>; 5],
+    tables: [OnceCell<Option<TableDictionary<'d>>>; 7],
     strokes: Option<&'d Strokes<'d>>,
     mainland: &'d dyn Mainland,
     stroke_index: OnceCell<Option<StrokeIndex<'d, 'd>>>,

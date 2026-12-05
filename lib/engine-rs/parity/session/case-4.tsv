@@ -308,7 +308,7 @@ c	乀乵亃	丿乵亃	乀乵丅	丿乵丅	之乵亃
 y	ge	he	g	h
 @uptime	15384
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	15452
 ?why	3
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
@@ -625,7 +625,7 @@ c	丑世二丘	丑世二严	丑世些丘	丑世二两	丑世于丘
 y	yi	yin	tun	yun	ti	tu	yu	t	y
 @uptime	33795
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	34260
 >pick	10
 =		yi ba shi da	0	0	1	1	0	9	0	1		42	0	-1	0	0	-1	0	0
@@ -709,14 +709,14 @@ y	le	l
 c	世乓义乓	世乓义乑	世乑义乓	世乑义乑	世乕乓
 y	le	l
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >pick	10
 =		le jian h jian	0	0	1	1	0	9	0	1		46	0	-1	0	0	-1	0	0
 c	世乓义乓	世乓义乑	世乑义乓	世乑义乑	世乕乓
 y	le	l
 @uptime	39436
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	39680
 >forget	0
 =		le jian h jian	0	0	1	1	0	9	0	1		46	0	-1	0	0	-1	0	0
@@ -932,7 +932,7 @@ y	chu	chuai	chua	chi	c
 c	丢丅𠜎	专丅𠜎	丢丅亰	丢丈今	丞丅𠜎
 y	chu	chuai	chua	chi	c
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	50943
 >step	-1
 =		chu ai zi	0	0	1	1	0	12	0	1		58	0	8	0	0	-1	0	0
@@ -1149,7 +1149,7 @@ y	ge	he	g	h
 c	丿亭乀𠜎	丿亭丿𠜎	乀亭乀𠜎	乀亭丿𠜎	之亭乀𠜎
 y	ge	he	g	h
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	60199
 ?why	0
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
@@ -1222,7 +1222,7 @@ c	丐业	仅业	仄业	仃业	丐丛
 y	zhang	zhan	zha	z	x
 @uptime	64506
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	64943
 ?why	0
 Q	USED	1	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
@@ -3477,7 +3477,7 @@ y	ai	si	su	a	s
 ?scope	1
 Q	-
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	4
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
 >unpin	4
@@ -3539,7 +3539,7 @@ c	乵世丢	乵世专	乵世丞	乵世丝	乵丒丢
 y	o	p
 @uptime	192117
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	192641
 ?why	4
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
@@ -3767,7 +3767,7 @@ c	乴仆丅乴	乴仆丈乴	乴仇丈乴	乴	乭
 y	nv	b	n
 @uptime	204882
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >pick	6
 =		买c zhong ai nv	0	0	0	1	0	5	0	1		60	0	-1	0	0	-1	0	0
 c	c仆丅乴	c仇丅乴	c仈丅乴	c仆丈乴	c仇丈乴
@@ -3936,7 +3936,7 @@ c	乙	乖	乘	乗丼	乗乿
 y	jue	jie	ju	ji	ku	j	k
 @uptime	218635
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	219043
 >next
 =		jue	1	1	0	1	0	6	5	1		75	0	-1	0	0	-1	0	0
@@ -4357,7 +4357,7 @@ y	zhang	zhan	zha	z	x
 c	丐业	仅业	仄业	仃业	丐丛
 y	zhang	zhan	zha	z	x
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	0
 Q	USED	2	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
 >unpin	0
@@ -4576,7 +4576,7 @@ y	nv	b	n
 c	乴仆丅乴	乴仆丈乴	乴仇丈乴	乴	乭
 y	nv	b	n
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	258106
 ?why	0
 Q	USED	1	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
@@ -5489,7 +5489,7 @@ y	an	a
 c	下亶乛乖	丌亶乛乖	下亶丏乖	下亵乛乖	丌亶丏乖
 y	an	a
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >step	-3
 =		亱an xian lai jie	0	0	1	1	0	16	0	1		34	0	12	0	0	-1	0	0
 c	下亶乛乖	丌亶乛乖	下亶丏乖	下亵乛乖	丌亶丏乖
@@ -5563,7 +5563,7 @@ c	乡乲乨丅	乡乲乨万	乡乲乨丈	乡乲乨一乵	乡乲乨丆
 y	lve	lv	l
 @uptime	313619
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	314042
 ?why	1
 Q	MINE	0	qk:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
@@ -5674,10 +5674,10 @@ c	乌丐	乎丐	乌仅	乌仄	乌仃
 y	jia	ji	j	k
 @uptime	318993
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	319298
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	320105
 ?why	4
 Q	DICTIONARY	0	qk:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
@@ -5894,7 +5894,7 @@ c	习乡乲乨万	乡乡乲乨万	不乡乲乨万	乢乡乲乨万	习
 y	lve	lv	l
 @uptime	331577
 ?offers	4
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	4
 Q	DICTIONARY	0	qk:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
 @uptime	332185
@@ -6832,7 +6832,7 @@ y	nv	b	n
 c	乴世	乴丒	乴乞	乴也	乳世
 y	nv	b	n
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	2
 Q	DICTIONARY	0	qk:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
 @uptime	382413
@@ -7063,7 +7063,7 @@ y	nv	b	n
 Q	USED	2	qk:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
 @uptime	393532
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?reading	0
 Q	乴:117:nv	仆:199:zhong	丅:6:ai	乴:117:nv
 >unpin	0
@@ -7383,7 +7383,7 @@ c	乡乲乨万	乡乲乨丅	乡乲乨丈	乡乲乨一乵	乡乲乨丆
 y	lve	lv	l
 @uptime	408266
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >select	1
 =	乡乲乨丅		0	0	0	1	0	0	0	0		73	0	-1	0	0	-1	0	0
 @uptime	409138
@@ -7787,7 +7787,7 @@ y	hao	hai	ha	h
 Q	0000003d01000000000000008e01c10a160000000300004fd40000010b0004707265640003e4bab00003e4bab000010003e4baa3000044000006e4b9a9e4b99d002a5006e6
 @uptime	428574
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	428886
 ?why	1
 Q	USED	1	qk:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
@@ -8307,7 +8307,7 @@ c	乡乲乨万	乡乲乨丅	乡乲乨丈	乡乲乨一乵	乡乲乨丆
 y	lve	lv	l
 @uptime	463264
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	463905
 >select	0
 =	乡乲乨万		0	0	0	1	0	0	0	0		30	0	-1	0	0	-1	0	0
@@ -8830,7 +8830,7 @@ c	义丅亃乗	义亅亃乗	义亃亃乗	义亄亃乗	乇丅亃乗
 y	hao	hai	ha	h
 @uptime	495107
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 >next
 =		hao shang shang ju	1	1	0	1	0	10	5	1		72	0	-1	0	0	-1	0	0
 c	义	乇	与	么	乊
@@ -9260,7 +9260,7 @@ y	nv	b	n
 ?why	0
 Q	USED	1	qk:qwe,rty,uio,p,asd,fgh,jkl,zxc,vbn,m			0	0
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?reading	0
 Q	乴:117:nv	仆:199:zhong	丅:6:ai	乴:117:nv
 >unpin	0
@@ -9458,7 +9458,7 @@ c	仇	仆	仈	丗	丢买乃
 y	zhong	chong	chun	zhun	chu	zhu	chi	zhi	z	x	c
 @uptime	527595
 ?offers	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	2
 Q	DICTIONARY	0	qk:qwe,rty,uio,p,asd,fgh,jkl,zxc,vbn,m			0	0
 @uptime	528465
@@ -9670,7 +9670,7 @@ c	丅亃乗	亃亃乗	丈亃乗	亅亃乗	亄亃乗
 y	shang	shan	sha	a	s	d
 @uptime	542245
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	542281
 >forget	0
 =		与shang shang ju	0	0	1	1	0	16	0	1		35	0	-1	0	0	-1	0	0
@@ -9793,7 +9793,7 @@ y	o
 Q	0000019c0100000000000000b001c137160000000500004fdc0000030d0026716b3a7177652c7274792c75696f2c702c6173642c6667682c6a6b6c2c7a78632c76626e2c6d0009efa185efa184efa1820003e4b98e00010003e4b88e000368616f43000003e4b989010026716b3a7177652c7274792c75696f2c702c6173642c6667682c6a6b6c2c7a78632c76626e2c6d0042efa184efa185efa184efa188efa185efa184efa185efa184efa188efa185efa186efa182efa187efa185efa184efa188efa185efa187efa185efa184efa188efa1850003e4b88e000100167368616e677368616e676a757a68616e676368616e670000460300000a0026716b3a7177652c7274792c75696f2c702c6173642c6667682c6a6b6c2c7a78632c76626e2c6d004befa185efa184efa182efa184efa185efa184efa188efa185efa184efa185efa184efa188efa185efa186efa182efa187efa185efa184efa188efa185efa187efa185efa184efa188efa1850003e4b98e00020003e4b88e000368616f00167368616e677368616e676a757a68616e676368616e670000430300000034deeaae
 @uptime	549412
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	0
 Q	DICTIONARY	0	qk:qwe,rty,uio,p,asd,fgh,jkl,zxc,vbn,m			0	0
 >pin	0
@@ -9831,7 +9831,7 @@ y	ge	he	f	g	h
 Q	0
 @uptime	551038
 ?offers	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	551069
 ?why	2
 Q	DICTIONARY	0	qk:qwe,rty,uio,p,asd,fgh,jkl,zxc,vbn,m			0	0
@@ -9936,7 +9936,7 @@ Q	乇丅亃乗
 Q	义亅亃乗		
 Q	义亄亃乗		
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	4
 Q	DICTIONARY	0	qk:qwe,rty,uio,p,asd,fgh,jkl,zxc,vbn,m			0	0
 >unpin	4
@@ -10154,7 +10154,7 @@ Q	亃
 Q	丅		
 Q	亅		
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	565309
 ?why	1
 Q	DICTIONARY	0	qk:qwe,rty,uio,p,asd,fgh,jkl,zxc,vbn,m			0	0
@@ -10362,7 +10362,7 @@ c	乳仆丅乳	乳仇丅乳	乳仈丅乳	乳仆丈乳	乳仇丈乳
 y	nv	b	n
 @uptime	572184
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	0
 Q	USED	2	qk:qwe,rty,uio,p,asd,fgh,jkl,zxc,vbn,m			0	0
 >forget	0
@@ -10404,7 +10404,7 @@ c	丿	乀	之	举	乂
 y	ge	he	f	g	h
 @uptime	574585
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	qk:qwe,rty,uio,p,asd,fgh,jkl,zxc,vbn,m			0	0
 >block	3
@@ -11309,7 +11309,7 @@ y	hao	gai	gao	hai	fa	ga	ha	f	g	h
 ?reading	1
 Q	义:74:hao	亃:132:shang	丅:6:shang	乗:88:ju
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	618867
 ?why	0
 Q	USED	1	qk:qwe,rty,uio,p,asd,fgh,jkl,zxc,vbn,m			0	0
@@ -11915,7 +11915,7 @@ y	guo	fou	gou	gui	hou	hui	huo	fo	fu	gu	hu	f	g	h
 c	乄乼亶	乄亭亶	乃乼亶	乄京亶	乃亭亶
 y	guo	fou	gou	gui	hou	hui	huo	fo	fu	gu	hu	f	g	h
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	652205
 ?why	4
 Q	DICTIONARY	0	qk:qwe,rty,uio,p,asd,fgh,jkl,zxc,vbn,m			0	0
@@ -12390,7 +12390,7 @@ y	ang	chang	ch
 c	丑二义乵	丑亟义乵	丑一义乵	丐二义乵	丐亟义乵
 y	ang	chang	ch
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	677873
 ?why	2
 Q	DICTIONARY	0	spk:ZIRANMA:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
@@ -13056,7 +13056,7 @@ c	乡乲乨丅	乡乲乨万	乡乲乨丈	乡乲乨丆	乡乲乪丅
 y	lve	luan	l
 @uptime	723027
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	723411
 ?why	0
 Q	USED	1	spk:ZIRANMA:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
@@ -13217,9 +13217,9 @@ c	乀亭之𠜎	丿亭之𠜎	乂亭之𠜎	乁亭之𠜎	乀京之𠜎
 y	ge	gua	f	g
 @uptime	734770
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	735135
 ?why	4
 Q	DICTIONARY	0	spk:ZIRANMA:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
@@ -13347,7 +13347,7 @@ c	亸亟	亸于	亸二	亸些	亸一
 y	xiang	cong	xiong	x	c
 @uptime	741396
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	741551
 ?why	1
 Q	DICTIONARY	0	spk:ZIRANMA:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
@@ -14287,7 +14287,7 @@ c	什	丝	丛	仁	仂
 y	zai	z
 @uptime	797806
 ?offers	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	797827
 ?why	2
 Q	DICTIONARY	0	spk:ZIRANMA:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
@@ -14360,7 +14360,7 @@ c	义丅亃乗	义亃亃乗	义亃丅乗	义丅丅乗	乇丅亃乗
 y	hao	han	h
 @uptime	801873
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	802511
 >select	3
 =	义丅丅乗		0	0	0	1	1	2	0	1		61	0	-1	0	0	-1	0	0
@@ -14779,7 +14779,7 @@ c	乞乕乓	世乕乓	乞乕乑	世乕乑	丒乕乓
 y	le	lia	l
 @uptime	821652
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	822110
 >pick	5
 =		世jiang jian	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
@@ -14978,9 +14978,9 @@ y	nv	b	n
 c	乳世	乴世	乴乞	乳丒	乳乞
 y	nv	b	n
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	spk:ZIRANMA:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
 @uptime	835300
@@ -15276,7 +15276,7 @@ y	nv	mu	nu	nt	ou	m	n
 ys	nv	mu	nu	nve	ou	m	n
 @uptime	844804
 ?offers	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	2
 Q	MINE	0	spk:XIAOHE:abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz			0	0
 @uptime	845517
@@ -15395,7 +15395,7 @@ y	vh	uh	ui	ug	th	tg	ti	vg	vi	t	u	v
 ys	zhang	shang	shi	sheng	tang	teng	ti	zheng	zhi	t	sh	zh
 @uptime	849686
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	849767
 ?why	3
 Q	DICTIONARY	0	spk:XIAOHE:abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz			0	0
@@ -16067,7 +16067,7 @@ y	ge	he	id	ie	if	gd	gf	hd	hf	g	h	i
 ys	ge	he	chai	che	chen	gai	gen	hai	hen	g	h	ch
 @uptime	881536
 ?offers	3
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 >next
 =		ge wo he zi	1	1	1	1	0	17	5	1		83	0	-1	0	0	-1	0	0
 c	丿	之	乀	乂	乁
@@ -16308,7 +16308,7 @@ ys	nv	ou	mu	nu	nve	m	n
 Q	-
 @uptime	894573
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	1
 Q	MINE	0	spk:XIAOHE:abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz			0	0
 @uptime	894619
@@ -16682,7 +16682,7 @@ c	丅乗一义	丅乗世义	丅乗一乇	丑乗一义	丅乗丒义
 y	ai	ah	bh	bg	bi	ch	cg	ci	b	c
 ys	ai	ang	bang	beng	bi	cang	ceng	ci	b	c
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	spk:XIAOHE:abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz			0	0
 @uptime	911180
@@ -16811,7 +16811,7 @@ ys	ou	mu	nu	nv	nve	m	n
 Q	ACROSS	3	spk:XIAOHE:abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz			0	0
 @uptime	915280
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	915961
 ?reading	0
 Q	乸:121:ou	仆:199:zhong	丈:9:ai	乳:116:nv
@@ -16926,7 +16926,7 @@ ys	ge	he	chai	che	chen	gai	gen	hai	hen	g	h	ch
 ?props
 Q	0	0	1	1
 ?offers	3
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	spk:XIAOHE:abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz			0	0
 @uptime	922254
@@ -17072,7 +17072,7 @@ c	乂	丿	之	乀	乁
 y	ge	he	id	ie	if	gd	gf	hd	hf	g	h	i
 ys	ge	he	chai	che	chen	gai	gen	hai	hen	g	h	ch
 ?offers	4
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	928198
 ?why	4
 Q	DICTIONARY	0	spk:XIAOHE:abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz			0	0
@@ -17205,7 +17205,7 @@ Q	世丑丅义
 Q	乞亼丅义		
 Q	乞亼一义		
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	0
 Q	DICTIONARY	0	spk:XIAOHE:abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz			0	0
 >unpin	0
@@ -18082,7 +18082,7 @@ c	丑乗一义	丅乗一义	丑乗世义	丅乗世义	丑乗一乇
 y	ah	ai	bh	bg	bi	ch	cg	ci	b	c
 ys	ang	ai	bang	beng	bi	cang	ceng	ci	b	c
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	971774
 ?why	1
 Q	DICTIONARY	0	spk:XIAOHE:abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz			0	0
@@ -18291,7 +18291,7 @@ y	iu	iv	gu	gv	hu	hv	g	h	i
 ys	chu	chui	gu	gui	hu	hui	g	h	ch
 @uptime	982663
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	983475
 ?why	2
 Q	DICTIONARY	0	spk:XIAOHE:abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz			0	0

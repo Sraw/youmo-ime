@@ -121,6 +121,14 @@ pub trait Habits: Send + Sync {
     fn block_under(&self, code: &Code, text: &[u16], on: bool);
     /// 恢复码表顺序: forgets table [im]'s learned order (uses, firsts); not its pins or blocks.
     fn reset_table_order(&self, im: &[u16]);
+    /// 往后排: the words put past the first page under [code].
+    fn demoted(&self, code: &Code) -> Vec<Words>;
+    /// Whether any word is put past the first page anywhere: false, no candidate's code need be asked.
+    fn demotes_any(&self) -> bool {
+        true
+    }
+    /// Puts [text] read [reading] past the first page under [code], or ([on] false) back where it ranks.
+    fn demote(&self, code: &Code, text: &[u16], reading: &[u16], on: bool);
     /// Whether [text] has an order learned under [code]: uses, or a first there.
     fn knows_under(&self, _code: &Code, _text: &[u16]) -> bool {
         false
@@ -183,6 +191,13 @@ impl Habits for Off {
     }
     fn block_under(&self, _: &Code, _: &[u16], _: bool) {}
     fn reset_table_order(&self, _: &[u16]) {}
+    fn demoted(&self, _: &Code) -> Vec<Words> {
+        Vec::new()
+    }
+    fn demotes_any(&self) -> bool {
+        false
+    }
+    fn demote(&self, _: &Code, _: &[u16], _: &[u16], _: bool) {}
 }
 
 /// These habits as `HabitRanker` reads them (`rankView`): without [pins] nothing is pinned (tables, handwriting);
@@ -539,6 +554,18 @@ impl Habits for LogHabits {
 
     fn pending_reading(&self, text: &[u16]) -> Option<Text> {
         self.read(|s| s.pending.get(text).map(|p| p.reading.clone()))
+    }
+
+    fn demoted(&self, code: &Code) -> Vec<Words> {
+        self.read(|s| s.demoted.get(code).cloned().unwrap_or_default())
+    }
+
+    fn demotes_any(&self) -> bool {
+        self.read(|s| !s.demoted.is_empty())
+    }
+
+    fn demote(&self, code: &Code, text: &[u16], reading: &[u16], on: bool) {
+        self.guarded((), |log| log.demote(code, text, reading, on))
     }
 
     fn blocked_under(&self, code: &Code) -> HashSet<Text> {

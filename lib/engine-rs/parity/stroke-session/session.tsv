@@ -6875,7 +6875,7 @@ c	峏	偐	听
 =		一乛一乛一丨	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	偐
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?habit	hzhzhs	偐
 Q	1	-	0	1
 >key	
@@ -9682,7 +9682,7 @@ c	囵	亨
 Q	囵		
 Q	亨		
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >next
 =		一丶丨丶丨丿一	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	囵	亨
@@ -11339,7 +11339,7 @@ c	叨帩	叨傅	娘嚎	娘媥	叨媥
 =		乛	0	0	1	1	0	261	0	1		0	0	-1	0	0	-1	0	0
 c	埘	妜	寚	呦	垡
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >bs
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	 
@@ -11523,7 +11523,7 @@ c	嫒	亲	壨	嫟
 =		一丨一乛一	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	嫒	亲	壨
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 >bs
 =		一丨一乛	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
 c	嫒	伶	媣	壨	乲
@@ -11747,7 +11747,7 @@ c	哺
 =		一乛丨乛一一丶乛	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	哺
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >next
 =		一乛丨乛一一丶乛	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	哺
@@ -13299,7 +13299,7 @@ c	亜卌	帯凛	呣凛	帯尡	帯圊
 =		一一丨'丶丿一	0	0	1	1	0	153	0	1		0	0	-1	0	0	-1	0	0
 c	亜卌	帯勧	呣勧	剃勧	喕勧
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >drop
 =		一一丨'丶丿一	0	0	1	1	0	153	0	1		0	0	-1	0	0	-1	0	0
 c	亜卌	帯勧	呣勧	剃勧	喕勧
@@ -15243,7 +15243,7 @@ c	唪	堫	寧	嚣	娣	孝	堸
 =		一	0	0	1	1	0	300	0	1		0	0	-1	0	0	-1	0	0
 c	唪	堫	寧	嚣	娣	孝	堸
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >select	1
 =	堫		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h
@@ -16097,7 +16097,7 @@ c	伆咨	亲埘	仦唣	侌壀	伾厹	嚢塻	幁嵟
 =		一'乛	1	1	1	1	0	358	7	1		0	0	-1	0	0	-1	0	0
 c	嶤习	佛噯	乿坸	妠埬	僽坪	倉嶉	嗶囌
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >select	0
 =	嶤习		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	h

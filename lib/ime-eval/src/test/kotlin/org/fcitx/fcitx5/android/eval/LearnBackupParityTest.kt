@@ -114,8 +114,8 @@ class LearnBackupParityTest {
         for (act in ACTS) out += "at $act ${random.nextInt(10)} ${TEXTS.random(random)} ${random.nextInt(-3, 20)} ${if (random.nextBoolean()) TEXTS.random(random) else "-"}"
         val tiers = listOf("-") + HabitRanker.Tier.entries.map { it.name }
         for (tier in tiers) for (whole in listOf("-", "你好")) for (remembered in listOf(false, true)) for (long in listOf(false, true)) {
-            for (code in listOf("-", "none", Kinds.FULL, Kinds.PREDICTION, Kinds.table("wbx"))) {
-                out += "why $tier ${random.nextInt(5)} $code $whole $remembered $long"
+            for (code in listOf("-", "none", Kinds.FULL, Kinds.PREDICTION, Kinds.table("wbx"))) for (demoted in listOf(false, true)) {
+                out += "why $tier ${random.nextInt(5)} $code $whole $remembered $long $demoted"
             }
         }
         return out
@@ -145,6 +145,7 @@ class LearnBackupParityTest {
                         Why(
                             if (p[1] == "-") null else HabitRanker.Tier.valueOf(p[1]), p[2].toInt(),
                             if (p[3] == "-") null else Code(p[3], "ab"), if (p[4] == "-") "" else p[4], p[5].toBoolean(), p[6].toBoolean(),
+                            p[7].toBoolean(),
                         )
                     }
                     LearningMenu.reason(why).name

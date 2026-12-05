@@ -40,6 +40,10 @@ pub mod event {
     pub const HARD_CHAR: i32 = 17;
     /// The bar's ×: 联想 put away.
     pub const DROP_PREDICTIONS: i32 = 18;
+    /// Argument: index among all candidates.
+    pub const DEMOTE: i32 = 19;
+    /// Argument: index among all candidates.
+    pub const UNDEMOTE: i32 = 20;
 }
 
 const DIGITS: i32 = 10;
@@ -297,11 +301,16 @@ impl Keyboard {
                     self.pass_on(s)
                 }
             }
-            event::PICK => s.apply(&Action::Pick(arg)),
-            event::FORGET => s.apply(&Action::Forget(arg)),
-            event::PIN => s.apply(&Action::Pin(arg)),
-            event::BLOCK => s.apply(&Action::Block(arg)),
-            event::UNPIN => s.apply(&Action::Unpin(arg)),
+            event::PICK
+            | event::FORGET
+            | event::PIN
+            | event::UNPIN
+            | event::BLOCK
+            | event::DEMOTE
+            | event::UNDEMOTE => match Self::at_shown(s, arg, payload) {
+                Some(at) => s.apply(&Self::pressed(event, at)),
+                None => self.again(true),
+            },
             event::RESET => Snapshot { handled: false, ..Self::reset(s, arg) },
             event::TYPED => self.typed(s, arg),
             event::DROP_PREDICTIONS => {
@@ -505,6 +514,31 @@ impl Keyboard {
         let text: Text = if c == 0 { Text::new() } else { vec![c as u16] };
         s.typed(&text);
         committed.unwrap_or_else(idle)
+    }
+
+    // the index of the text the host showed at [index] (`Action.Shown`), if it moved since; None where it is gone
+    fn at_shown(s: &mut dyn EngineSession, index: i32, payload: Option<&Action>) -> Option<i32> {
+        let Some(Action::Shown(text)) = payload else { return Some(index) };
+        if s.candidates(index, 1).first().is_some_and(|c| &c.text == text) {
+            return Some(index);
+        }
+        // as far past it as the host fetched
+        s.candidates(0, index.saturating_add(Action::SHOWN_CHUNK))
+            .iter()
+            .position(|c| &c.text == text)
+            .map(|i| i as i32)
+    }
+
+    fn pressed(event: i32, index: i32) -> Action {
+        match event {
+            event::PICK => Action::Pick(index),
+            event::FORGET => Action::Forget(index),
+            event::PIN => Action::Pin(index),
+            event::BLOCK => Action::Block(index),
+            event::DEMOTE => Action::Demote { index, on: true },
+            event::UNDEMOTE => Action::Demote { index, on: false },
+            _ => Action::Unpin(index),
+        }
     }
 
     // the last snapshot again with its commit and deletion done

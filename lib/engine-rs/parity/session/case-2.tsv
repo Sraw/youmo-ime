@@ -478,7 +478,7 @@ Q	亸
 Q	亹		
 Q	亷		
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	sp:ZIRANMA	xddejx		0	0
 >block	3
@@ -569,7 +569,7 @@ c	丐乌世二丢	丐乎世二丢	丐乌世于丢	仅乌世二丢	丐乎世于�
 Q	000000d701000000000000000e01c0dcda0000000100004fcc00000403000a73703a5a4952414e4d410006786464656a78000000030003e4bab800057869616e670003e4b8b0000264650003e4b99600036a696541030009e4bab8e4b8b0e4b99604000a73703a5a4952414e4d4100027864000000010003e4bab800057869616e6741000003e4bab804000a73703a5a4952414e4d41000264650003e4bab800010003e4b8b00002646541000003e4b8b004000a73703a5a4952414e4d4100026a780003e4b8b000010003e4b99600036a696541000003e4b99600430a05ee
 @uptime	36816
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	37207
 ?why	4
 Q	DICTIONARY	0	sp:ZIRANMA	vhjwleuiiu		0	0
@@ -892,7 +892,7 @@ c	丑	一	丅	下	丏
 c	下	丌	三	上	不
 @uptime	63489
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	2
 Q	DICTIONARY	0	sp:ZIRANMA	an		0	0
 >block	2
@@ -1012,7 +1012,7 @@ c	业丰乵亵	业丬乵亵	业丯乵亵	业丶乵亵	业临乵亵
 =		丛de oo xm	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
 c	丰乵亵	丬乵亵	丯乵亵	丶乵亵	临乵亵
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	71756
 >block	0
 =		丛de oo xm	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
@@ -1301,7 +1301,7 @@ c	亦	交	亩	亥	产
 c	亦	亥	他们	交	亨
 @uptime	93825
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	94502
 >select	0
 =	亦		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
@@ -1326,7 +1326,7 @@ Q	丠
 Q	丟		
 Q	両		
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	sp:ZIRANMA	iu		0	0
 @uptime	95641
@@ -1734,7 +1734,7 @@ c	丑下	丑乨	丑乧	丑乥	丑书
 =		yi ma	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑下	丑书	人下	丑乧	人书
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	4
 Q	DICTIONARY	0	sp:ZIRANMA	yima		0	0
 @uptime	128544
@@ -2362,7 +2362,7 @@ c	亦	交	他们	亨	亩
 ?scope	0
 Q	-
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	171299
 ?why	1
 Q	DICTIONARY	0	sp:MICROSOFT	ta		0	0
@@ -2632,9 +2632,9 @@ c	亸丰乖二乓	亸丰乖二乑	亸丰乖些乓	亸丰乖于乓	亸丰乖些�
 =		xd de jx ui jd	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	亸丰乖二乕	亸丰乖些乕	亸丰乖于乕	亸丰乖一乕	亸丰乖二丂
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	188683
 ?why	2
 Q	DICTIONARY	0	sp:MICROSOFT	xddejxuijd		0	0
@@ -2818,7 +2818,7 @@ c	丢	专	丞	丠	丟
 Q	0000004301000000000000005601c0dcdf0000000100004fcc00000107000c73703a4d4943524f534f4654000274610003e4b99500010003e4baa60002746141000003e4baa600af073562
 @uptime	201348
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	201965
 ?why	3
 Q	DICTIONARY	0	sp:MICROSOFT	iu		0	0
@@ -2988,7 +2988,7 @@ c	亦	交	他们	亨	亩
 Q	-
 @uptime	213603
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	214378
 ?why	1
 Q	USED	1	sp:MICROSOFT	ta		0	0
@@ -3038,7 +3038,7 @@ c	亽亃乀	亽丅丿	亽亃丿	亽丅乀	亽亅丿
 ?ends	U
 Q	1
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	2
 Q	DICTIONARY	0	sp:MICROSOFT	ybuhge		0	0
 @uptime	218574
@@ -3207,7 +3207,7 @@ c	亃亸	丅亸	亃亶	丅亶	亅亸
 =		uh xd	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
 c	亃亸	丅亸	亅亸	亄亸	亃亹
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	232140
 ?why	0
 Q	DICTIONARY	0	sp:MICROSOFT	uhxd		0	0
@@ -3376,7 +3376,7 @@ c	世二东	世二丢	世一东	世二专	世些东
 c	世二丢	世二丠	世	丒	乞
 @uptime	244536
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	245370
 >step	-3
 =		le ui iu	0	0	1	1	0	7	0	1		0	0	4	0	0	-1	0	0
@@ -3836,7 +3836,7 @@ c	乨亸世	乨亸丒	乨亸丘	乨亸丗	乨亹世
 =		mf xd ba	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	乨亸世	乩亸世	乨亸丒	乨亹世	乨亸专
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	2
 Q	DICTIONARY	0	sp:MICROSOFT	mfxdba		0	0
 >pin	2
@@ -4104,7 +4104,7 @@ c	世	丒	乛	习	乞
 c	乛	九	丏	乚	乜
 @uptime	295630
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	296343
 ?why	1
 Q	DICTIONARY	0	sp:MICROSOFT	ll		0	0
@@ -4372,7 +4372,7 @@ c	世二丢	世二丠	世	丒	乞
 ?why	0
 Q	USED	1	sp:XIAOHE	leuiiu		0	0
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	317216
 ?reading	0
 Q	世:23:le	二:141:shi	丢:35:chu
@@ -4512,7 +4512,7 @@ c	亃	于	二	丅	予
 c	于	二	些	一	亚
 @uptime	325886
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 >pick	7
 =	亍		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?passedon
@@ -5291,7 +5291,7 @@ c	乌东	乌丢	乌专	乎东	乌业
 c	乌丢	乎丢	乌专	乎丠	乌丠
 @uptime	389578
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	sp:XIAOHE	jxiu		0	0
 >block	3
@@ -5372,7 +5372,7 @@ c	世二丢	丒	世	乞	乛
 ?why	0
 Q	USED	3	sp:XIAOHE	leuiiu		0	0
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	393119
 ?reading	0
 Q	世:23:le	二:141:shi	丢:35:chu
@@ -5458,7 +5458,7 @@ c	世	乞	也	世丼	世丽
 Q	DICTIONARY	0	sp:XIAOHE	le		0	0
 @uptime	398524
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	398565
 ?why	1
 Q	DICTIONARY	0	sp:XIAOHE	le		0	0
@@ -5581,7 +5581,7 @@ c	于	二	亍	些	一
 Q	1
 @uptime	408198
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	1
 Q	USED	7	sp:XIAOHE	ui		0	0
 >unpin	1
@@ -5778,7 +5778,7 @@ c	乲乕丙乓	乲乕丙乑	乲乕丘乓	乲乕丘乑	乲乕丗乓
 c	乲乕丙乎	乲乕丙乌	乲乕丘乎	乲乕丘乌	乲乕丗乎
 @uptime	424315
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	1
 Q	DICTIONARY	0	sp:XIAOHE	nijlbujx		0	0
 >unpin	1
@@ -5815,7 +5815,7 @@ c	丢	丞	专	丠	丟
 Q	-
 @uptime	425205
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	1
 Q	USED	2	sp:XIAOHE	iu		0	0
 @uptime	425331
@@ -5875,7 +5875,7 @@ c	亦	亥	他们	交	亨
 Q	交:165:ta
 @uptime	429670
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	0
 Q	USED	1	sp:XIAOHE	ta		0	0
 @uptime	430313
@@ -5985,7 +5985,7 @@ c	乀乓	乀乑	丿乓	丿乑	乀乗
 =		ge jl	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	丿乕	乀乕	举乕	乂乕	乁乕
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	0
 Q	DICTIONARY	0	sp:XIAOHE	gejl		0	0
 @uptime	436831
@@ -6070,7 +6070,7 @@ c	世亳丄	世亰一	世亰丑	世亰丅	世亳一
 c	世亳丄	世亰一	世亳一	世亱一	世亰七
 @uptime	440148
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >select	0
 =	世亳丄		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	亱乸不
@@ -6161,7 +6161,7 @@ c	乽	亁	乿	业	三
 c	乿	亁	业	三	亀
 @uptime	447757
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	448577
 ?why	0
 Q	USED	2	sp:XIAOHE	rf		0	0
@@ -6277,7 +6277,7 @@ c	乂	丿	乀	乄	举
 c	丿	乀	举	乂	乁
 @uptime	458100
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	4
 Q	DICTIONARY	0	sp:XIAOHE	ge		0	0
 @uptime	458728
@@ -6384,7 +6384,7 @@ c	亸丰乖	亹丰乖	亸丯乖	亹丯乖	亸
 Q	0	0	1	1
 @uptime	466408
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	466904
 ?why	0
 Q	USED	3	sp:XIAOHE	xldejp		0	0
@@ -6468,7 +6468,7 @@ c	世二丢	世	乛	也	习
 ?why	0
 Q	USED	1	sp:SHOUDAO	leeiiu		0	0
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	473214
 ?reading	0
 Q	世:23:le	二:141:shi	丢:35:chu
@@ -6711,10 +6711,10 @@ c	下	乨	乧	乥	书
 =		ma	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	下	书	乧	乤	乥
 ?offers	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	488855
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	sp:SHOUDAO	ma		0	0
 @uptime	489439
@@ -6848,7 +6848,7 @@ c	亦	交	亩	产	亨
 =		ta	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	亦	交	他们	亨	亩
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	4
 Q	DICTIONARY	0	sp:SHOUDAO	ta		0	0
 >forget	4
@@ -7046,7 +7046,7 @@ c	乿	业	三	亁	亀
 Q	0
 @uptime	506624
 ?offers	4
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	4
 Q	DICTIONARY	0	sp:SHOUDAO	rk		0	0
 @uptime	507354
@@ -7167,7 +7167,7 @@ c	亦	交	亩	产	亨
 c	亦	交	他们	亨	亩
 @uptime	514734
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	515642
 ?handback
 Q		ta	-
@@ -7220,7 +7220,7 @@ Q	亶
 Q	亳		
 @uptime	522014
 ?offers	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	2
 Q	MINE	0	sp:SHOUDAO	xxdejr		0	0
 @uptime	522308
@@ -7476,7 +7476,7 @@ c	东	丢	专	业	丞
 =		iu	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丢	丠	专	丞	丟
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	539289
 >step	-2
 =		iu	0	0	1	1	0	9	0	1		0	0	0	0	0	-1	0	0
@@ -7685,7 +7685,7 @@ c	亦	交	亩	产	亨
 =		ta	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	亦	交	他们	亨	亩
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	552181
 ?why	4
 Q	DICTIONARY	0	sp:SHOUDAO	ta		0	0
@@ -7872,7 +7872,7 @@ c	亳乧亶亸	亰乧亶亸	亳乧亶亶	亰乧亶亶	亳乧亶亳
 =		xi ma xn xi	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	亳乧亶亳	亰乧亶亳	亳乧亶亰	亰乧亶亰	亳下亶亳
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	563541
 ?why	2
 Q	DICTIONARY	0	sp:SHOUDAO	ximaxnxi		0	0
@@ -7934,7 +7934,7 @@ c	丘乸仁	丘乸𠜎	丘乷𠜎	丘乷仁	两乸仁
 =		da ou zi	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	丘乸𠜎	丘乷𠜎	两乸𠜎	丘乶𠜎	丘乺𠜎
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	566779
 >step	-3
 =		da ou zi	0	0	1	1	0	12	0	1		0	0	4	0	0	-1	0	0
@@ -8023,7 +8023,7 @@ c	𠜎乓	𠜎乑	𠜎乗	𠜎乎	𠜎乌
 =		zi jl	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	𠜎乙	仉乙	介乙	𠜎乘	今乙
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	1
 Q	DICTIONARY	0	sp:SHOUDAO	zijl		0	0
 @uptime	570942
@@ -8424,7 +8424,7 @@ c	习乕亸	习乕亶	习乓亸	习乕亳	习乑亸
 c	习乕亸	乡乕亸	习乕亹	不乕亸	乢乕亸
 @uptime	597828
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	597932
 ?why	1
 Q	DICTIONARY	0	sp:SHOUDAO	lbjxxx		0	0
@@ -8483,7 +8483,7 @@ c	乛	习	乡
 c	二二丢	亃二丢	丅二丢	亟二丢	二于丢
 @uptime	599839
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >forget	0
 =		乡e ei iu	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
 c	二二丢	亃二丢	丅二丢	亟二丢	二于丢
@@ -9134,7 +9134,7 @@ c	于	二	些	一	亚
 Q	0	0	1	1
 @uptime	644046
 ?offers	4
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	644375
 ?why	4
 Q	DICTIONARY	0	sp:LUAN17	sj		0	0
@@ -9620,7 +9620,7 @@ c	乨乲义	乨乴乎	乨乴乌	乨乲之	乨乲乇
 c	乨乲之	乩乲之	乪乲之	乨乴乎仂	乫乲之
 @uptime	680432
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	681291
 ?why	2
 Q	DICTIONARY	0	sp:LUAN17	msnjhw		0	0
@@ -9666,7 +9666,7 @@ c	习乵丌	乡乵丌	乛乵丌	丏乵丌	乚乵丌
 ?scope	2
 Q	-
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	683649
 ?why	1
 Q	DICTIONARY	0	sp:LUAN17	llqxqn		0	0
@@ -9755,7 +9755,7 @@ c	也二丢	也些丢	也二专	也	乛
 Q	0
 @uptime	690123
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	0
 Q	USED	3	sp:LUAN17	lwsjcd		0	0
 >block	0
@@ -9868,7 +9868,7 @@ c	丅仈丑	亃仈丑	丅仇丑	亃仇丑	丅仈丅
 =		sz zt ql	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
 c	丅仈丅	亃仈丅	丅仇丅	亃仇丅	亅仈丅
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	697794
 ?why	4
 Q	DICTIONARY	0	sp:LUAN17	szztql		0	0
@@ -9930,10 +9930,10 @@ c	京乙乀亭	亭乙乀亭	京乙乀京	亭乙乀京	七乙乀亭
 c	京乙乀𠜎	亭乙乀𠜎	京乙丿𠜎	亭乙丿𠜎	七乙乀𠜎
 @uptime	701305
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	702093
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	sp:LUAN17	wxjlgwwj		0	0
 @uptime	702927
@@ -10012,7 +10012,7 @@ c	也些丢	也二专	也	乛	习
 Q	USED	3	sp:LUAN17	lwsjcd		0	0
 @uptime	708129
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	708725
 ?reading	0
 Q	也:96:le	些:156:shi	丢:35:chu
@@ -10142,7 +10142,7 @@ c	习亭	习京	乛京	习𠜎	乡亭
 c	习𠜎	乛𠜎	乡𠜎	乛仉	丏𠜎
 @uptime	716936
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	717208
 >select	0
 =	习𠜎		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -10264,7 +10264,7 @@ c	乨亸世	乨亸丒	乩亸世	乨亸丘	乨亸丗
 c	乨亸世	乩亸世	乨亸丒	乩亸丒	乨亸专
 @uptime	726953
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	727840
 ?why	4
 Q	DICTIONARY	0	sp:LUAN17	msxcbh		0	0
@@ -10635,7 +10635,7 @@ c	乄乸义	乄乷义	乃乸义	乄乸乇	乃乷义
 Q	乃:68:guo	乸:121:ou	义:74:hao
 @uptime	753679
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	1
 Q	DICTIONARY	0	sp:LUAN17	gmqfhb		0	0
 @uptime	753772
@@ -10875,7 +10875,7 @@ c	乨乄丘义	乨乄丘之	乪乄丘义	乩乄丘义	乪乄丘之
 =		ms gm dh hb	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	乨乄丘义	乪乄丘义	乩乄丘义	乨乄丘乇	乨乃丘义
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	2
 Q	DICTIONARY	0	sp:LUAN17	msgmdhhb		0	0
 @uptime	764424
@@ -10950,7 +10950,7 @@ c	亽乂	亽丿	亽乀	东乂	东丿
 =		yf gw	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	亽丿	亽乀	东丿	东乀	亽举
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	0
 Q	DICTIONARY	0	sp:LUAN17	yfgw		0	0
 >pin	0

@@ -237,7 +237,7 @@
 236	EnCommit	1bda26d7	-	f= r= g= c= 0100	237,15,3,0	-
 237	Commit	9a035dbc	a51e99a9	f= r= g= c=67 0000	238,15,3,0	-
 238	PhraseForget	d5d41357	-	f= r= g= c= 1000	239,15,3,0	-
-239	Pin	e0e2251c	-	f= r= g= c= 0001	240,15,3,0	-
+239	Demote	e0e2251c	-	f= r= g= c= 0000	240,15,3,0	-
 240	Commit	0a0e24ec	b82cc4f4	f= r= g= c=68 0100	241,16,3,0	-
 241	Absorbed	85779208	-	f= r= g= c= 1000	242,17,3,2	-
 242	Commit	3a594a5c	e30b389f	f= r= g= c=69 0000	243,17,3,2	-
@@ -325,7 +325,7 @@
 324	ImportUndo	bcc7c21e	-	f= r= g= c= 0000	326,62,4,3	-
 325	Commit	e717dc39	9e5e9a5d	f= r= g= c=120 0000	327,62,4,3	-
 326	Commit	9b95a053	e6e7576e	f= r= g= c=121 0100	328,63,4,3	-
-327	Pin	9f0ecc62	-	f= r= g= c= 0001	329,63,4,3	-
+327	Demote	9f0ecc62	-	f= r= g= c= 0000	329,63,4,3	-
 328	Commit	ed0a8e36	51ac79ba	f= r= g= c=122 0000	330,63,4,3	-
 329	TableForget	35f8e457	-	f= r= g= c= 0000	331,63,4,3	-
 330	ImportBatch	9447af23	-	f= r= g= c= 0000	332,63,4,3	-

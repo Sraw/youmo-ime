@@ -258,6 +258,16 @@ impl CommitRecorder {
         self.habits.pin(&code, text, &reading, on);
     }
 
+    /// 往后排 [text] under the code [at] computes, or puts it back, as [pin](Self::pin).
+    pub fn demote(&self, text: &[u16], on: bool, at: impl FnOnce() -> (Code, Option<Vec<Entry>>)) {
+        if !self.learns() {
+            return;
+        }
+        let (code, entries) = at();
+        let reading = Words::new(entries.map(|e| words(&e)).unwrap_or_default()).reading;
+        self.habits.demote(&code, text, &reading, on);
+    }
+
     /// `prediction`: a 联想 pick after [after]; [first] the one shown first, [continued] a whole phrase's rest.
     pub fn prediction(&mut self, text: &[u16], after: &[u16], first: &[u16], continued: &[u16]) {
         // after nothing, no whole phrase either

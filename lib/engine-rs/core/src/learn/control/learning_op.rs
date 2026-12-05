@@ -23,6 +23,10 @@ pub enum CandidateAct {
     Pin,
     /// 取消固定, also 从自定义词组中删除: the candidate's kind tells the engine which.
     Unpin,
+    /// 往后排 under the typed keys (`LearningOp.Demote`).
+    Demote,
+    /// 取消往后排 (`LearningOp.Demote` off).
+    Undemote,
     /// 不再联想.
     NoPredict,
     /// 复制给开发者: the candidates of these keys with tiers and uses, no preceding text.
@@ -38,6 +42,7 @@ impl CandidateAct {
             CandidateAct::Block => "Block",
             CandidateAct::Pin => "Pin",
             CandidateAct::Unpin => "Unpin",
+            CandidateAct::Demote | CandidateAct::Undemote => "Demote",
             CandidateAct::NoPredict => "NoPredict",
             CandidateAct::Report => "Report",
         }
@@ -70,6 +75,7 @@ pub enum Listed {
     Pins,
     NoPredict,
     TableBlocks,
+    Demoted,
 }
 
 /// What the user asks of the learning (`LearningOp`).
@@ -128,6 +134,9 @@ pub enum MenuItem {
     Block,
     Pin,
     Unpin,
+    /// 往后排, and its undoing.
+    Demote,
+    Undemote,
     DeletePhrase,
     DeleteCommonWord,
     NoPredict,
@@ -144,7 +153,8 @@ pub enum BlockScope {
 
 /// Why a candidate is where it is (`Why`): its [tier] (None: unknown), [uses] under [code] in the last 30 typing
 /// days; for a whole phrase's rest, [whole] and its whole commits; [remembered] a table's word the user had it
-/// remember under [code]; [long] a sentence of the user's dictionary the input reads the start of.
+/// remember under [code]; [long] a sentence of the user's dictionary the input reads the start of; [demoted] put past
+/// the first page there by the user (往后排).
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Why {
     pub tier: Option<Tier>,
@@ -153,9 +163,11 @@ pub struct Why {
     pub whole: Text,
     pub remembered: bool,
     pub long: bool,
+    pub demoted: bool,
 }
 
-/// A pin ([code], word), a word [blocked] under a table's [code], or a prediction off after [prev] (`ListedItem`).
+/// A pin ([code], word), a word [blocked] under a table's [code] or [demoted] under a [code], or a prediction off
+/// after [prev] (`ListedItem`).
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ListedItem {
     pub code: Option<Code>,
@@ -163,6 +175,7 @@ pub struct ListedItem {
     pub text: Text,
     pub reading: Text,
     pub blocked: bool,
+    pub demoted: bool,
 }
 
 /// A long-press menu (`LearningResult.Menu`): [kind] names the delete (删除 or 忘掉学到的), [items] in order, [why] the
@@ -186,6 +199,7 @@ pub struct Overview {
     pub no_predict: i32,
     pub habits: bool,
     pub saving: bool,
+    pub demoted: i32,
 }
 
 /// What an op did (`LearningResult`).

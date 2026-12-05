@@ -287,7 +287,7 @@ e	engine-t9	0	54	1
 c	丅乗丅下	丅乗一义	丅乗丅丌	丅乗丅丑	丅乗七义	丅	一
 y	ai	bi	ci	a	b	c
 ?offers	engine-t9	5
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	13236
 e	engine-t9	0	49	1
 =		ai ju ai an	0	0	1	1	0	14	0	1		23	0	-1	0	0	-1	0	0
@@ -1309,7 +1309,7 @@ e	engine-t9	0	51	1
 c	乴世	乴丒	乵交世	乸世	乵交丒	乴	乵
 y	nv	ou	mu	nu	o	m	n
 !page	menu	engine-t9	0	*
-L	Menu	乴世	MINE	DELETE,BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乴世	MINE	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	USED	2	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	6853		0	0
 e	engine-t9	6	0	1
 =	乴世		0	0	0	1	1	1	0	1		4	0	-1	0	0	-1	0	0
@@ -1632,7 +1632,7 @@ e	engine-t9	0	52	1
 c	乡乲乨丅	乡乲乨丢	乡乲乨万	乡乲乨丈	乡乲乨丆	乗	习
 y	lve	jue	ju	ku	lu	lv	j	k	l
 !menu	engine-t9	0	*
-L	Menu	乡乲乨丅	MINE	DELETE,BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乡乲乨丅	MINE	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	USED	3	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5836463624		0	0
 e	engine-t9	6	0	1
 =	乡乲乨丅		0	0	0	1	0	0	0	0		40	0	-1	0	0	-1	0	0
@@ -2697,7 +2697,7 @@ e	engine-t9	0	50	1
 c	乛乨丼亦	丏乨丼亦	九乨丼亦	乚乨丼亦	乛乨主亦	乛	九
 y	lai	kai	ka	la	j	k	l
 !menu	engine-t9	0	*
-L	Menu	乛乨丼亦	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乛乨丼亦	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5246363782		0	0
 @uptime	153744
 e	engine-t9	6	0	1
@@ -3432,7 +3432,7 @@ e	engine-pinyin#zhuyin9	0	984146	1
 c	世丅丢乓	世丅丢乑	世丅专乓	世丅专乑	丒丅丢乓	世	丒
 y	ㄌㄜ	ㄈ	ㄌ
 ?offers	engine-pinyin#zhuyin9	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	198510
 e	engine-pinyin#zhuyin9	6	0	1
 =	世丅丢乓		0	0	0	1	1	3	0	1		9	0	-1	0	0	-1	0	0
@@ -3648,7 +3648,7 @@ e	engine-pinyin#zhuyin9	0	984154	1
 c	义丅丅乗	义亃丅乗	义丅亃乗	义亅丅乗	义亄丅乗	义	乸
 y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
 ?offers	engine-pinyin#zhuyin9	5
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	209261
 e	engine-pinyin#zhuyin9	0	12290	1
 =	义丅丅乗		0	0	0	0	0	0	0	0		28	0	-1	0	0	-1	0	0
@@ -3853,7 +3853,7 @@ e	engine-pinyin#zhuyin9	0	984154	1
 c	义丅丅乗	义亃丅乗	义丅亃乗	义亅丅乗	义亄丅乗	义	乸
 y	ㄏㄠ	ㄏㄡ	ㄡ	ㄠ	ㄏ	ㄒ
 ?offers	engine-pinyin#zhuyin9	5
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	215757
 e	engine-pinyin#zhuyin9	6	0	1
 =	义丅丅乗		0	0	0	1	1	1	0	1		51	0	-1	0	0	-1	0	0
@@ -5123,7 +5123,7 @@ e	engine-pinyin#zhuyin9	0	984150	1
 c	之	乸乴	乸乭	乸下	乸乨	乸	乷
 y	ㄏㄜ	ㄡ	ㄠ	ㄏ	ㄒ
 !page	menu	engine-pinyin#zhuyin9	0	*
-L	Menu	之	DICTIONARY	DELETE,BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	之	DICTIONARY	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	USED	7	zy:nine			0	0
 e	engine-pinyin#zhuyin9	6	0	1
 =	之		0	0	0	1	1	1	0	1		82	0	-1	0	0	-1	0	0

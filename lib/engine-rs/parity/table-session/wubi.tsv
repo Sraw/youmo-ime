@@ -420,7 +420,7 @@ h		br	jn	jt	kh
 Q	1
 @uptime	71060
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	71100
 >pick	4
 =	不		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -1373,7 +1373,7 @@ Q	-
 Q	-
 @uptime	249330
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	250530
 @at	1765943113426
 >raw
@@ -1440,7 +1440,7 @@ c	产	产亱
 h		jt
 @uptime	265360
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	265610
 @at	1766051599320
 >select	2
@@ -2606,10 +2606,12 @@ h	vnva	nqyq	ovdc	nqxp	ojko
 =		jv	0	0	0	1	0	3	0	1		0	0	-1	1	0	-1	0	0
 c	乙	乗	乘
 h	vnwm	ovdc	nriw
+pm	0-1
 >key	i
 =		jv i	0	0	0	1	0	2	0	1		0	0	-1	1	0	-1	0	0
 c	乗i	乗
 h		ovdc
+pm	0-1
 @uptime	458610
 ?cand	3	8
 @uptime	458960
@@ -2617,11 +2619,13 @@ h		ovdc
 =		jv i	0	0	0	1	0	2	0	1		0	0	-1	1	0	-1	0	0
 c	乗i	乗
 h		ovdc
+pm	0-1
 @uptime	460160
 >next
 =		jv i	0	0	0	1	0	2	0	1		0	0	-1	1	0	-1	0	0
 c	乗i	乗
 h		ovdc
+pm	0-1
 @uptime	460200
 ?ends	1
 Q	1
@@ -4748,7 +4752,7 @@ h
 @uptime	799640
 @uptime	799990
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	801190
 ?why	1
 Q	-
@@ -7595,6 +7599,7 @@ h	yhjk	yhnr	nyjk	nynr	vbjk
 =		da zhon	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
 c	丘仇	丘仈	两仇	两仈	严仇
 h	yhjk	yhnr	nyjk	nynr	vbjk
+pm	3-6
 >key	g
 =		da zhong	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
 c	丘仇	丘仈	两仇	两仈	严仇
@@ -8229,7 +8234,7 @@ Q	-
 c	介乣丩亣
 @uptime	1433280
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	1433400
 >key	'
 =	介乣丩亣		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8539,7 +8544,7 @@ c	乥久
 c	久仁	乥久
 @uptime	1518110
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	1519010
 @at	1770059986699
 >raw
@@ -10846,15 +10851,18 @@ h	vnvn	vnnq	nqvn	nany	nqnq
 =		j jv	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
 c	乓乙	乓乗	乑乙	乑乗	乓乘
 h	vnvn	vnov	nqvn	nqov	vnnr
+pm	2-3
 @uptime	1879370
 ?reread
 =		j jv	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
 c	乓乙	乓乗	乑乙	乑乗	乓乘
+pm	2-3
 @uptime	1879720
 >forget	3
 =		j jv	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
 c	乓乙	乓乗	乑乙	乑乗	乓乘
 h	vnvn	vnov	nqvn	nqov	vnnr
+pm	2-3
 @uptime	1879970
 @at	1771814571134
 ?offers	2
@@ -10864,16 +10872,19 @@ Q
 =		j jv	1	1	1	1	0	20	5	1		0	0	-1	1	0	-1	0	0
 c	乓	乑	乎	乌	乙
 h	vnva	nqyq	nqxp	ojko	vnwm
+pm	2-3
 @uptime	1880670
 >key	a
 =		j jv a	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
 c	乓乗丑	乓乗一	乓乗丅	乑乗丑	乓乗下
 h	voyr	voov	voov	noyr	vojt
+pm	2-3
 @uptime	1880710
 >next
 =		j jv a	1	1	1	1	0	20	5	1		0	0	-1	1	0	-1	0	0
 c	乓	乑	乎	乌	乙
 h	vnva	nqyq	nqxp	ojko	vnwm
+pm	2-3
 @uptime	1881610
 ?why	2
 Q	DICTIONARY	0	qp	jjva		0	0
@@ -10882,10 +10893,12 @@ Q	DICTIONARY	0	qp	jjva		0	0
 =		j jv ai	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
 c	乓乗丅	乑乗丅	乌乗丅	乓乗万	乓乗丈
 h	voov	noov	ooov	voog	vokr
+pm	2-3
 @uptime	1882630
 ?reread
 =		j jv ai	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
 c	乓乗丅	乑乗丅	乌乗丅	乓乗万	乓乗丈
+pm	2-3
 @uptime	1883830
 @at	1771821251486
 >select	0

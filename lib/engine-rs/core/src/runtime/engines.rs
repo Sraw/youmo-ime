@@ -165,6 +165,7 @@ impl<'d> Engines<'d> {
         }
         let reading_only = value.same_but_reading(&self.settings);
         let own_keys_only = value.same_but_own_keys(&self.settings);
+        let version_changed = value.wubi98 != self.settings.wubi98;
         self.settings = value;
         self.own_keys = self.settings.own_keyboard().is_some();
         if reading_only {
@@ -174,6 +175,9 @@ impl<'d> Engines<'d> {
             return self.drop_own_keys();
         }
         self.remake_sessions();
+        if version_changed {
+            self.parts.tables.version_chosen(self.settings.wubi98);
+        }
         self.parts.extensions.drop_if_learned();
     }
 
