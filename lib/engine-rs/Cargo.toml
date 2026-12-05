@@ -1,6 +1,7 @@
-# The engine in Rust (specs/rust-engine.md): the core library and its command line, which the parity checks run.
+# The engine in Rust (specs/rust-engine.md): the core library, its command line, which the parity checks run, and
+# the sentence model's SIMD kernel.
 [workspace]
-members = ["core", "cli"]
+members = ["core", "cli", "kernel"]
 resolver = "3"
 
 [workspace.package]
