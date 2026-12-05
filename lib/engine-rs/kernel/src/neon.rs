@@ -35,8 +35,9 @@ unsafe fn row_block_many<const N: usize, const V: usize>(
     // SAFETY: rows r < N of q and vectors v < V of x and y, as the caller sized them
     unsafe {
         let mut a = [[[vdupq_n_f32(0.0); 2]; V]; N];
+        let end = columns - columns % 8;
         let mut i = 0;
-        while i + 8 <= columns {
+        while i < end {
             let mut w = [[vdupq_n_f32(0.0); 2]; N];
             for (r, w) in w.iter_mut().enumerate() {
                 let (w0, w1) = floats8(q.add(r * columns + i));
@@ -116,8 +117,11 @@ unsafe fn block_mlal<const R: usize, const V: usize>(
     // SAFETY: rows r < R of q and vectors v < V of xq and dots, as the caller sized them
     unsafe {
         let mut a = [[vdupq_n_s32(0); V]; R];
+        // the end known before the loop: testing `i + 16 <= columns` kept a copy of every row's pointer live across
+        // iterations for the tail, a third more instructions in the one-vector block
+        let end = columns - columns % 16;
         let mut i = 0;
-        while i + 16 <= columns {
+        while i < end {
             let mut w = [vdupq_n_s8(0); R];
             for (r, w) in w.iter_mut().enumerate() {
                 *w = vld1q_s8(q.add(r * columns + i));
