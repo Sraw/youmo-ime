@@ -69,6 +69,7 @@ import org.fcitx.fcitx5.android.utils.AppUtil
 import timber.log.Timber
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.Executor
 import java.util.concurrent.FutureTask
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
@@ -185,7 +186,7 @@ class KotlinHost(
     override var pagedCached = HostEvent.Paged.EMPTY
         private set
 
-    private val dispatcher = HostDispatcher()
+    private val dispatcher = HostDispatcher().also { d -> bridge.between = Executor { d.dispatch(EmptyCoroutineContext, it) } }
 
     private var core: HostCore? = null
     private var modules: ChineseModules? = null

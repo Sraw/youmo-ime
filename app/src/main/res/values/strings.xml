@@ -622,6 +622,14 @@
     <string name="voice_ask_failed">Could not add it to the user dictionary</string>
     <string name="voice_ask_hint">For voice to remember it, delete the whole word and type it again</string>
     <string name="voice_ask_counts">Voice corrections: asked %1$d times, remembered %2$d</string>
+    <string name="rust_engine">Rust engine (experimental)</string>
+    <string name="rust_engine_state">In use: %1$s; panics: %2$d</string>
+    <string name="rust_engine_kept">The switch waits for the app to restart</string>
+    <string name="rust_engine_failed">The Rust engine did not load: %s</string>
+    <string name="rust_engine_restore">Restore the copy from before Rust</string>
+    <string name="rust_engine_restore_summary">The learning data as it was at the last switch to the Rust engine</string>
+    <string name="rust_engine_restore_confirm">Put back the learning data copied at the last switch to the Rust engine? What was learned since is lost.</string>
+    <string name="rust_engine_no_copy">No copy to restore</string>
     <string name="learning_restore">Restore from a backup</string>
     <string name="learning_restore_summary">A backup or a word list exported from this keyboard, merged with what this phone has</string>
     <string name="learning_restore_confirm">Merge the backup of %1$s (%2$s) with what this phone has learned? Each count takes the larger of the two; where pins, blocks and first choices differ, this phone\'s stay. What is here now is saved first, to go back to.</string>

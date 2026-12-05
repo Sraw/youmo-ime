@@ -390,7 +390,12 @@ if (providers.gradleProperty("youmo.rustEngine").orNull == "true") {
         }
     }
     androidComponents.onVariants { variant ->
-        cargoNdk[variant.buildType]?.let { variant.sources.jniLibs?.addGeneratedSourceDirectory(it, CargoNdkTask::outputDir) }
+        cargoNdk[variant.buildType]?.let {
+            variant.sources.jniLibs?.addGeneratedSourceDirectory(it, CargoNdkTask::outputDir)
+            // the engine's registration, switch and copy: these two builds alone, and only made with the property
+            variant.sources.kotlin?.addStaticSourceDirectory("src/debugRust/java")
+            variant.sources.manifests.addStaticManifestFile("src/debugRust/AndroidManifest.xml")
+        }
     }
     dependencies {
         "debugImplementation"(project(":lib:engine-binding"))
