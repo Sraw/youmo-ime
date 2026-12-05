@@ -7,8 +7,8 @@ name: Unit Tests
 #   - no NDK (the task graph for `:app:testDebugUnitTest` contains no native tasks)
 #   - single OS
 # so it gates every push.
-# Three jobs side by side, each on a runner of its own (one in a row took 30 minutes): the plain JVM
-# modules and the tools, the app's tests at SDK 35, the same at 29. The app's
+# Four jobs side by side, each on a runner of its own (one in a row took 30 minutes): the plain JVM
+# modules and the tools, the app's tests at SDK 35, the same at 29, and the UAT cases through the Rust engine. The app's
 # KeyMarksEverywhereUatTest (half an app run's time) is left out of the app jobs (-PskipExhaustive)
 # and run by key_marks.yml, when the keys' code changes and weekly.
 #
@@ -190,6 +190,47 @@ jobs:
             build-logic/convention/build/reports/tests/
             build-logic/convention/build/test-results/
             **/build/reports/detekt/
+          retention-days: 14
+
+  # The Rust engine held to the Kotlin one over the UAT cases (specs/rust-engine.md): :lib:ime-eval:uatTest replays
+  # uat/'s cases through the Kotlin Engines on the app's data, writing each case's calls as EngineDump's script;
+  # uatRust runs every script through both engines (youmo-engine built here, the runner's stable Rust) and fails on
+  # the first line the Rust one answers otherwise. CMake and the downloads: the app's engine data is built from them.
+  uat-rust:
+    name: UAT cases through the Rust engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: false
+
+      - name: Set up the build
+        uses: ./.github/actions/setup-build
+        with:
+          cmake: "true"
+          downloads: restore
+
+      - name: Run the UAT cases through both engines
+        run: ./gradlew --build-cache :lib:ime-eval:uatRust
+
+      - name: Annotate test failures
+        if: failure()
+        run: python3 .github/scripts/annotate_test_failures.py
+
+      # report.tsv: each case's script, whether it stopped short, Kotlin's replay against what the case saw and Rust's
+      # against Kotlin's; the scripts and both engines' lines to read a mismatch by
+      - name: Upload the replay's report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: uat-rust-report
+          path: |
+            lib/ime-eval/build/uat-rust/
+            lib/ime-eval/build/reports/tests/uatTest/
+            lib/ime-eval/build/test-results/uatTest/
           retention-days: 14
 
   # Android 10 (minSdk 29) must keep working: every app Robolectric test again at SDK 29, a task of

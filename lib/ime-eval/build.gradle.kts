@@ -23,6 +23,8 @@ val uatTestSources = sourceSets.create("uatTest") {
     compileClasspath += sourceSets["main"].output
     runtimeClasspath += sourceSets["main"].output
 }
+// the replay writes each case's script in EngineDump's lines (ScriptedEngines), so it reads ime-eval's internals as its tests do
+kotlin.target.compilations.getByName("uatTest").associateWith(kotlin.target.compilations.getByName("main"))
 configurations["uatTestImplementation"].extendsFrom(configurations.implementation.get())
 configurations["uatTestRuntimeOnly"].extendsFrom(configurations.runtimeOnly.get())
 
@@ -56,6 +58,8 @@ fun <T> T.appData() where T : Task, T : JavaForkOptions {
     maxHeapSize = "2g"
 }
 
+val uatScripts = layout.buildDirectory.dir("uat-rust")
+
 val uatTest = tasks.register<Test>("uatTest") {
     description = "The uat/ cases replayed through the engine with the app's data."
     group = "verification"
@@ -64,6 +68,41 @@ val uatTest = tasks.register<Test>("uatTest") {
     appData()
     // as :lib:ime-core's tests: an engines' call off the thread that made it fails the case
     systemProperty("youmo.engines.hostThreadStrict", "true")
+    // each case's calls into Engines as EngineDump's script (ScriptedEngines), for uatRust
+    systemProperty("uat.record", uatScripts.get().asFile.absolutePath)
+    outputs.dir(uatScripts).withPropertyName("scripts")
+}
+
+// the Rust engine's command line, which uatRust drives (`-Pcargo=<path>` where cargo is not on the PATH)
+val engineRs = rootProject.layout.projectDirectory.dir("lib/engine-rs")
+val cargoEngine = tasks.register<Exec>("cargoEngine") {
+    description = "The Rust engine's command line (youmo-engine), built for release."
+    workingDir = engineRs.asFile
+    val cargo = providers.gradleProperty("cargo").getOrElse("cargo")
+    commandLine(cargo, "build", "--release", "--locked", "-p", "youmo-engine-cli")
+    // a toolchain's cargo given by path finds its rustc beside it
+    File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
+    inputs.files(fileTree(engineRs) { include("Cargo.*", "core/Cargo.toml", "core/src/**", "cli/Cargo.toml", "cli/src/**") })
+        .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
+    outputs.file(engineRs.file("target/release/youmo-engine"))
+}
+
+// uatTest's cases replayed by the Rust engine, held line by line to the Kotlin one (specs/rust-engine.md)
+tasks.register<JavaExec>("uatRust") {
+    description = "The uat/ cases uatTest replayed, through the Rust engine's Engines, held to the Kotlin engine's answers."
+    group = "verification"
+    dependsOn(uatTest, cargoEngine)
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("org.fcitx.fcitx5.android.eval.MainKt")
+    val data = appData.get()
+    inputs.files(data).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("data")
+    argumentProviders.add(CommandLineArgumentProvider {
+        listOf(
+            "uat-rust", uatScripts.get().asFile.absolutePath, engineRs.file("target/release/youmo-engine").asFile.absolutePath,
+            data.files.joinToString(File.pathSeparator) { it.absolutePath },
+        )
+    })
+    maxHeapSize = "2g"
 }
 
 tasks.test {

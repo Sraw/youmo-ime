@@ -42,6 +42,7 @@ any change to behaviour or settings.
 | App JVM tests (Robolectric where needed) | `./gradlew :app:testDebugUnitTest` |
 | The same at SDK 29 (Android 10, minSdk: must keep working; specs/testing.md) | `./gradlew :app:testDebugUnitTestAt29` |
 | Engine UAT replay (uat/ cases through Engines with the app's data; not in check, minutes the first time) | `./gradlew :lib:ime-eval:uatTest` |
+| The same cases through the Rust engine, held line by line to the Kotlin one (uatTest, then each case's script through both; `-Pcargo=<path>` where cargo is not on the PATH) | `./gradlew :lib:ime-eval:uatRust` → `lib/ime-eval/build/uat-rust/report.tsv` |
 | The two resource packs (signed with `youmo.packKey` of local.properties if set, else the committed test key, which only debug and benchmark builds trust; the voice pack needs `youmo.voiceModelDir`, absolute or `~/`, in ~/.gradle/gradle.properties: without it `:app:packTextPack`, the text pack alone) | `./gradlew :app:packs` → `app/build/packs/` |
 | A release's downloads: the APK with the text pack (文字版), with both (语音版), the enhanced voice pack apart, and which packs changed (the release key; needs `youmo.voiceFunModelDir` too) | `./gradlew :app:releaseBundles` |
 | The enhanced voice pack (Fun-ASR-Nano; `youmo.voiceFunModelDir` in ~/.gradle/gradle.properties, like the voice pack's) | `./gradlew :app:packVoiceFunPack` → `app/build/packs/youmo-voice-fun-v<N>.youmopack` |

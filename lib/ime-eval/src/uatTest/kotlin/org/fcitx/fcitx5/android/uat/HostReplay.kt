@@ -7,7 +7,6 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
-import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Choice
@@ -48,7 +47,7 @@ import java.nio.channels.FileChannel
 
 /** A uat/ case's 操作 replayed through the Kotlin host ([HostCore]) with its modules, a [VirtualHostClock] and a [FakeEditor] field. */
 class HostReplay(
-    val engines: Engines = UatEngines.fresh(),
+    val engines: ScriptedEngines = UatEngines.fresh(),
     im: String = InputMethodCatalog.PINYIN,
     field: EngineReplay.Field = EngineReplay.Field.TEXT,
     /** [ContextMemory]'s fresh: short in a case, as the engine's own timers run on the clock too. */

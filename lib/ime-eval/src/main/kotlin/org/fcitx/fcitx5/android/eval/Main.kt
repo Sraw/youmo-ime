@@ -398,6 +398,11 @@ internal val COMMANDS = listOf(
         }
         0
     },
+    Command("uat-rust", "<scripts dir> <youmo-engine> <data dir>[:<data dir>...]", 3..3) { args, out, _ ->
+        val (dir, rust, roots) = args.operands
+        val r = UatRust.run(File(dir), File(rust), roots.split(File.pathSeparator).map(::File), out)
+        if (r.mismatched > 0) 1 else 0
+    },
     Command("session-dump", "<pinyin.data> <script.txt> <out.tsv>", 3..3) { args, _, _ ->
         val (dataPath, scriptPath, outPath) = args.operands
         File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { SessionDump.run(loadData(dataPath), it, w) } }

@@ -530,6 +530,13 @@ class VoiceOpsParityTest {
                     back(2)
                     type("xujing", 1)
                     asked("我们和^")
+                    // the switch itself (Engines.useHabits), not the op: turned off, it ends what voice was followed
+                    said("我们和许婧")
+                    back(2)
+                    line("@habits", "off")
+                    line("@habits", "on")
+                    type("xujing", 1)
+                    asked("我们和^")
                 }
             },
         )

@@ -5,6 +5,7 @@
 //! imports, English's list, 生僻字屏蔽, the dictionary's readings, backups and restore stashes.
 
 use super::engines::Engines;
+use super::lexicon::Additions;
 use super::settings::ModelLevel;
 use super::{UserWord, UserWordKind};
 use crate::learn::backup::learn_backup::BackupHead;
@@ -22,14 +23,19 @@ use std::path::PathBuf;
 pub struct Remake {
     pub user_dir: Option<PathBuf>,
     pub install: Option<PathBuf>,
-    pub rare_chars: String,
+    pub additions: Additions,
 }
 
 /// The state these lines keep between them (`EngineDumpMore`).
 #[derive(Default)]
 pub struct More {
     root: Option<PathBuf>,
+    // the user directories an earlier `@userdir` made, removed with this one's
+    before: Vec<PathBuf>,
     rare: String,
+    // `@phrases` and `@commonwords`: the additions' texts, read when the engine is remade or reloads
+    phrases: String,
+    common: String,
     slots: Vec<Vec<u8>>,
     kept: Vec<String>,
     // the last ask confirmed, for 记住 and its 撤销
@@ -111,7 +117,16 @@ impl More {
         Remake {
             user_dir: self.user_dir(),
             install: self.root.as_ref().map(|r| r.join("install")),
+            additions: self.additions(),
+        }
+    }
+
+    fn additions(&self) -> Additions {
+        Additions {
+            phrases: self.phrases.clone(),
+            common_words: self.common.clone(),
             rare_chars: self.rare.clone(),
+            ..Additions::default()
         }
     }
 
@@ -121,7 +136,7 @@ impl More {
             "userdir" => {
                 let root = fresh_dir();
                 std::fs::write(root.join("install"), f[1]).expect("the install file");
-                self.root = Some(root);
+                self.before.extend(self.root.replace(root));
                 return Some(Some(self.remake()));
             }
             "reopen" => return Some(Some(self.remake())),
@@ -129,6 +144,15 @@ impl More {
                 self.rare = if f[1] == "-" { String::new() } else { lossy(&unesc(f[1])) };
                 return Some(Some(self.remake()));
             }
+            "phrases" => self.phrases = lossy(&unesc(f[1])),
+            "commonwords" => self.common = lossy(&unesc(f[1])),
+            "rarechars" => self.rare = lossy(&unesc(f[1])),
+            "reload" => e.reload(self.additions()),
+            "removewords" => {
+                let words = listed(e, f);
+                e.remove_words(&words);
+            }
+            "restorecorrection" => e.restore_english_correction(&texts(f)),
             "stash" => {
                 let dir = self.user_dir().expect("a user directory").join(restore_stash::DIR).join(f[1]);
                 std::fs::create_dir_all(&dir).expect("the stash");
@@ -327,15 +351,7 @@ impl More {
     pub fn op(&mut self, e: &mut Engines, f: &[&str]) -> Option<LearningOp> {
         let at = |k: usize| -> usize { f[k].parse().expect("an index") };
         Some(match f[0] {
-            "!removewords" => {
-                let all = e.user_words(kind(f[1]));
-                let words: Vec<UserWord> = if f[2] == "all" {
-                    all
-                } else {
-                    f[2].split(',').map(|i| all[i.parse::<usize>().unwrap()].clone()).collect()
-                };
-                LearningOp::RemoveWords(words)
-            }
+            "!removewords" => LearningOp::RemoveWords(listed(e, f)),
             "!restorecorrection" => LearningOp::RestoreCorrection(texts(f)),
             "!resettableorder" => LearningOp::ResetTableOrder(u16s(f[1])),
             "!backup" => LearningOp::Backup(match f[1] {
@@ -375,10 +391,16 @@ impl More {
 
     /// The directories made, removed as the dump ends.
     pub fn clean(&self) {
-        if let Some(root) = &self.root {
+        for root in self.root.iter().chain(&self.before) {
             let _ = std::fs::remove_dir_all(root);
         }
     }
+}
+
+// `KIND i,i|all`: the user's words of a kind by place in their list
+fn listed(e: &mut Engines, f: &[&str]) -> Vec<UserWord> {
+    let all = e.user_words(kind(f[1]));
+    if f[2] == "all" { all } else { f[2].split(',').map(|i| all[i.parse::<usize>().unwrap()].clone()).collect() }
 }
 
 // `-` for a text not read

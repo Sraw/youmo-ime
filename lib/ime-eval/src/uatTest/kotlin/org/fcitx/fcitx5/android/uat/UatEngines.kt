@@ -34,17 +34,22 @@ import java.util.concurrent.Executor
 
 /** One [Engines] over the app's own data (`uat.assets`), shared by every case: read once, each case starting from [fresh] as from `pm clear`. */
 object UatEngines {
-    /** Learning's clock: the system's, moved on by [days]; back to now on [fresh]. */
+    /**
+     * Learning's clock: the system's at [fresh], moved on only by a replay's user away ([away]) and by [days], so a
+     * case's script replays at the same times ([EngineScript]); back to now on [fresh].
+     */
     object Clock : EngineClock {
         @Volatile private var shift = 0L
+        @Volatile private var start = System.currentTimeMillis()
+        @Volatile private var upStart = JvmClock.uptimeMillis()
 
-        override fun now() = System.currentTimeMillis() + shift
+        override fun now() = start + ahead + shift
         override fun offset(at: Long) = JvmClock.offset(at)
 
         // moved on by a replay's user away ([away]), so engine timing (a table's space after a commit) sees time pass
         @Volatile private var ahead = 0L
 
-        override fun uptimeMillis() = JvmClock.uptimeMillis() + ahead
+        override fun uptimeMillis() = upStart + ahead
 
         fun away(millis: Long) {
             ahead += millis
@@ -57,6 +62,8 @@ object UatEngines {
         fun reset() {
             shift = 0L
             ahead = 0L
+            start = System.currentTimeMillis()
+            upStart = JvmClock.uptimeMillis()
         }
     }
 
@@ -97,8 +104,11 @@ object UatEngines {
     /** Where the tables keep their index of [dictionary]'s words; null for none. */
     var indexes: File? = null
 
+    /** No merged dictionary. */
+    val NO_DICTIONARY: () -> DictionaryFile? = { null }
+
     /** The merged dictionary (the app's merged.ymd), null for none: read at [Engines.reload]. */
-    var dictionary: (() -> DictionaryFile?) = { null }
+    var dictionary: (() -> DictionaryFile?) = NO_DICTIONARY
 
     // each data file mapped once, as the app maps it once: a new Engines reads the same buffers
     private val mapped = HashMap<String, ByteBuffer>()
@@ -136,11 +146,10 @@ object UatEngines {
         clock = Clock,
     )
 
-    var engines: Engines = make().also { it.settings = BASELINE }
-        private set
+    private var engines: Engines = make().also { it.settings = BASELINE }
 
     /** The engines as `pm clear` leaves them, the mapped data kept; fails if the case before left an error of the user's files. */
-    fun fresh(): Engines {
+    fun fresh(): ScriptedEngines {
         // the case before's background work (compaction, backup, a table's coding) done first, or it lands in the next
         settle()
         engines.close()
@@ -151,13 +160,19 @@ object UatEngines {
         phrases = ""
         commonWords = ""
         rareChars = ""
-        dictionary = { null }
+        dictionary = NO_DICTIONARY
         indexes = null
         val left = synchronized(errors) { errors.toList().also { errors.clear() } }
         check(left.isEmpty()) { "user files: ${left.joinToString { it.toString() }}" }
+        // a set install id, as the script's `@userdir` sets it, so backups name the same install in a replay
+        installFile.parentFile.mkdirs()
+        installFile.writeText(INSTALL_ID.toString())
+        EngineScript.fresh(BASELINE, INSTALL_ID)
         engines = make().also { it.settings = BASELINE }
-        return engines
+        return ScriptedEngines(engines)
     }
+
+    private const val INSTALL_ID = 4242L
 
     /**
      * B0's settings, read from the host's fresh options so the replays cannot drift from the device's, at the high
@@ -167,21 +182,22 @@ object UatEngines {
     val BASELINE: EngineSettings
         get() = EngineOptions().toSettings(ModelLevel.HIGH).copy(shuangpin = EngineSettings.ZIRANMA)
 
-    fun restart(): Engines {
+    fun restart(): ScriptedEngines {
         val settings = engines.settings
         settle()
         engines.close()
         settle()
+        EngineScript.reopen()
         engines = make().also { it.settings = settings }
-        return engines
+        return ScriptedEngines(engines)
     }
 
     /** A glide across [keys]' centres on [layout] as the engine read it (what the GLIDE key carries): both replays' one rule, as [ink]. */
-    fun glide(engines: Engines, im: String, keys: String, layout: GlideLayout, shift: Boolean = false) =
-        checkNotNull(engines.glide(im, Glide(keys.flatMap { layout.centre(it).toList() }.toFloatArray(), layout, shift = shift))) { "$im does not glide" }
+    fun glide(engines: ScriptedEngines, im: String, keys: String, layout: GlideLayout, shift: Boolean = false) =
+        checkNotNull(engines.glide(im, Glide(keys.flatMap { layout.centre(it).toList() }.toFloatArray(), layout, shift = shift), EngineScript.layout(layout))) { "$im does not glide" }
 
     /** The recognizer's [readings] for a new ink piece after [last], over [im]'s keys: both replays' one rule. */
-    fun ink(engines: Engines, im: String, readings: List<String>, last: Int): Action.Ink {
+    fun ink(engines: ScriptedEngines, im: String, readings: List<String>, last: Int): Action.Ink {
         val piece = maxOf(last + 1, engines.inkEnded + 1)
         return Action.Ink(piece, InkReading(readings, DoubleArray(readings.size) { -it.toDouble() })).also { engines.ink(it, shown = true, im = im) }
     }

@@ -184,6 +184,12 @@ impl<'d> Engines<'d> {
         self.parts.extensions.drop_all();
     }
 
+    /// `reload`: the additions read anew (custom phrases, common words, 生僻字屏蔽's choice), every session remade.
+    pub fn reload(&mut self, additions: Additions) {
+        self.parts.lexicon.borrow_mut().reload(additions);
+        self.drop_sessions();
+    }
+
     // `dropSessions`: every session remade at next use
     fn remake_sessions(&mut self) {
         self.ink_ended_before = self.latest_piece();
@@ -526,8 +532,16 @@ impl<'d> Engines<'d> {
         self.parts.learner.borrow().use_habits
     }
 
-    /// Sessions are remade when it changes.
+    /// `useHabits =`, the switch: as [Engines::habits_to], and turned off it ends what voice was followed.
     pub fn set_use_habits(&mut self, on: bool) {
+        self.habits_to(on);
+        if !on {
+            self.voice_edits_end();
+        }
+    }
+
+    /// `LearningFacade.useHabits =`, the management door's op: sessions are remade when it changes.
+    pub fn habits_to(&mut self, on: bool) {
         if on == self.use_habits() {
             return;
         }

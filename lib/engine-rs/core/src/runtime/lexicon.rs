@@ -193,6 +193,14 @@ impl<'d> Lexicon<'d> {
         self.blocked_texts().contains(text)
     }
 
+    /// `UserAdditions.drop` with [additions] the ones read next: the phrases and common words read again, 生僻字屏蔽's
+    /// held words remade if its choice changed. Dictionaries are not handed in here (`Additions.dictionaries`).
+    pub fn reload(&mut self, additions: Additions) {
+        self.additions = Some(additions);
+        *self.phrases.borrow_mut() = None;
+        *self.common_words.borrow_mut() = None;
+    }
+
     /// `withheld`: blocked, or with a character 生僻字屏蔽 holds back.
     pub fn withheld(&mut self, text: &[u16]) -> bool {
         self.is_blocked(text) || self.gate().holds(text)
