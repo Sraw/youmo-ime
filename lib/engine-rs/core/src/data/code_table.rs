@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::{BitPacked, DataError, DataFile, Result, ensure};
+use std::borrow::Cow;
+use std::ops::Range;
 
 /// Strings as one run of UTF-16 units cut by offsets, read in place (`engine/data/StringTable.kt`).
 #[derive(Clone, Copy)]
@@ -59,8 +61,30 @@ pub struct CodeTable<'a> {
     /// In the meta section's order, as the Kotlin map keeps it: the 组词规则's order decides which applies.
     pub header: Vec<(String, String)>,
     pub rules: Vec<(String, String)>,
-    codes: StringTable<'a>,
-    texts: StringTable<'a>,
+    // owned where dropping the table must free its file: a table cannot lend its own bytes, so it keeps places
+    buf: Cow<'a, [u8]>,
+    codes: Place,
+    texts: Place,
+}
+
+// a [StringTable]'s sections in the file, and its offsets' form, read over them again at each use
+struct Place {
+    offsets: Range<usize>,
+    form: BitPacked<'static>,
+    chars: Range<usize>,
+}
+
+impl Place {
+    #[inline]
+    fn of(file: &DataFile, offsets: i32, chars: i32) -> Result<(Place, usize)> {
+        let t = StringTable::new(file.bit_packed(offsets)?, file.section(chars)?)?;
+        Ok((Place { offsets: file.span(offsets)?, form: t.offsets.over(&[]), chars: file.span(chars)? }, t.size()))
+    }
+
+    #[inline]
+    fn over<'b>(&self, buf: &'b [u8]) -> StringTable<'b> {
+        StringTable { offsets: self.form.over(&buf[self.offsets.clone()]), chars: &buf[self.chars.clone()] }
+    }
 }
 
 mod section {
@@ -83,17 +107,31 @@ impl<'a> CodeTable<'a> {
 
     /// `CodeTable.load`.
     pub fn open(buf: &'a [u8], verify: bool) -> Result<Self> {
+        Self::read(Cow::Borrowed(buf), verify)
+    }
+
+    fn read(buf: Cow<'a, [u8]>, verify: bool) -> Result<Self> {
         use section::*;
-        let file = DataFile::open(buf, Self::KIND, Self::VERSION, verify)?;
-        let codes = StringTable::new(file.bit_packed(CODE_OFFSETS)?, file.section(CODE_CHARS)?)?;
-        let texts = StringTable::new(file.bit_packed(TEXT_OFFSETS)?, file.section(TEXT_CHARS)?)?;
+        let file = DataFile::open(&buf, Self::KIND, Self::VERSION, verify)?;
+        let (codes, code_count) = Place::of(&file, CODE_OFFSETS, CODE_CHARS)?;
+        let (texts, text_count) = Place::of(&file, TEXT_OFFSETS, TEXT_CHARS)?;
         let meta = ordered_meta(file.section(META)?)?;
         let part = |prefix: &str| -> Vec<(String, String)> {
             meta.iter().filter_map(|(k, v)| k.strip_prefix(prefix).map(|k| (k.to_string(), v.clone()))).collect()
         };
         let (header, rules) = (part(HEADER), part(RULE));
-        ensure!(codes.size() == texts.size(), "{} codes for {} texts", codes.size(), texts.size());
-        Ok(CodeTable { header, rules, codes, texts })
+        ensure!(code_count == text_count, "{code_count} codes for {text_count} texts");
+        Ok(CodeTable { header, rules, buf, codes, texts })
+    }
+
+    #[inline]
+    fn codes(&self) -> StringTable<'_> {
+        self.codes.over(&self.buf)
+    }
+
+    #[inline]
+    fn texts(&self) -> StringTable<'_> {
+        self.texts.over(&self.buf)
     }
 
     pub fn header(&self, key: &str) -> Option<&str> {
@@ -101,67 +139,77 @@ impl<'a> CodeTable<'a> {
     }
 
     pub fn size(&self) -> usize {
-        self.codes.size()
+        self.codes.form.size - 1
     }
 
     pub fn code(&self, i: usize) -> Vec<u16> {
-        self.codes.get(i)
+        self.codes().get(i)
     }
 
     pub fn text(&self, i: usize) -> Vec<u16> {
-        self.texts.get(i)
+        self.texts().get(i)
     }
 
     pub fn text_length(&self, i: usize) -> usize {
-        self.texts.length(i)
+        self.texts().length(i)
     }
 
     pub fn text_char(&self, i: usize, at: usize) -> u16 {
-        self.texts.char(i, at)
+        self.texts().char(i, at)
     }
 
     pub fn code_length(&self, i: usize) -> usize {
-        self.codes.length(i)
+        self.codes().length(i)
     }
 
     pub fn code_key(&self, i: usize, at: usize) -> u16 {
-        self.codes.char(i, at)
+        self.codes().char(i, at)
     }
 
     /// Whether entry [i]'s text is [text], without making it.
     pub fn text_is(&self, i: usize, text: &[u16]) -> bool {
-        self.texts.length(i) == text.len() && self.texts.starts_with(i, text)
+        let texts = self.texts();
+        texts.length(i) == text.len() && texts.starts_with(i, text)
     }
 
     /// `prefixRange`: the entries whose code starts with [prefix], as `[start, end)`.
-    pub fn prefix_range(&self, prefix: &[u16]) -> std::ops::Range<usize> {
-        let from = self.lower_bound(prefix);
-        let (mut lo, mut hi) = (from, self.size());
+    pub fn prefix_range(&self, prefix: &[u16]) -> Range<usize> {
+        let codes = self.codes();
+        let from = lower_bound(&codes, prefix);
+        let (mut lo, mut hi) = (from, codes.size());
         while lo < hi {
             let mid = (lo + hi) >> 1;
-            if self.codes.starts_with(mid, prefix) { lo = mid + 1 } else { hi = mid }
+            if codes.starts_with(mid, prefix) { lo = mid + 1 } else { hi = mid }
         }
         from..lo
     }
 
     /// `exactRange`.
-    pub fn exact_range(&self, code: &[u16]) -> std::ops::Range<usize> {
+    pub fn exact_range(&self, code: &[u16]) -> Range<usize> {
         let range = self.prefix_range(code);
+        let codes = self.codes();
         let mut end = range.start;
-        while end < range.end && self.codes.length(end) == code.len() {
+        while end < range.end && codes.length(end) == code.len() {
             end += 1;
         }
         range.start..end
     }
+}
 
-    fn lower_bound(&self, key: &[u16]) -> usize {
-        let (mut lo, mut hi) = (0, self.size());
-        while lo < hi {
-            let mid = (lo + hi) >> 1;
-            if self.codes.compare(mid, key).is_lt() { lo = mid + 1 } else { hi = mid }
-        }
-        lo
+impl CodeTable<'static> {
+    /// [CodeTable::open] over bytes it keeps: dropping the table frees them.
+    pub fn owning(buf: Vec<u8>, verify: bool) -> Result<Self> {
+        Self::read(Cow::Owned(buf), verify)
     }
+}
+
+fn lower_bound(codes: &StringTable, key: &[u16]) -> usize {
+    let (mut lo, mut hi) = (0, codes.size());
+    while lo < hi {
+        let mid = (lo + hi) >> 1;
+        if codes.compare(mid, key).is_lt() { lo = mid + 1 } else { hi = mid }
+    }
+    lo
 }
 
 /// `DataFile.meta` in its lines' order: a key listed twice keeps its first place and its last value, as Kotlin's
@@ -228,5 +276,8 @@ pub(crate) mod tests {
         assert_eq!(t.text(1), utf16("甲"));
         assert_eq!(t.text(2), utf16("丁"));
         assert!(t.prefix_range(&utf16("c")).is_empty());
+        let owned = CodeTable::owning(buf.clone(), true).unwrap();
+        assert_eq!(owned.exact_range(&utf16("ab")), 1..3);
+        assert_eq!((0..5).map(|i| owned.text(i)).collect::<Vec<_>>(), (0..5).map(|i| t.text(i)).collect::<Vec<_>>());
     }
 }

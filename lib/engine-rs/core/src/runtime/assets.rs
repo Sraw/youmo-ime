@@ -223,6 +223,11 @@ impl<'d> EngineAssets<'d> {
     }
 
     // `readOr`: [read], or [fallback] with the error told
+    /// Tells the owner of a file that could not be read.
+    pub(super) fn tell(&self, e: io::Error) {
+        (self.on_error)(e)
+    }
+
     fn read_or<T>(&self, name: &str, message: &str, fallback: T, read: impl FnOnce(&str) -> T) -> T {
         match self.blobs.load(name) {
             Ok(bytes) => read(&String::from_utf8_lossy(&bytes)),

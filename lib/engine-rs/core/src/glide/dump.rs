@@ -32,7 +32,7 @@ use std::sync::{Arc, Mutex};
 
 /// Runs [script] over [data] and, for table glides, [table] of the input method [table_name]
 /// (`GlideSessionDump.run`).
-pub fn run(data: &PinyinData, table: Option<&TableDictionary>, table_name: &str, script: &str, out: &mut String) {
+pub fn run(data: &PinyinData, table: Option<Rc<TableDictionary>>, table_name: &str, script: &str, out: &mut String) {
     let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let mut runner = Runner::new(data, &index, table, table_name);
     for line in script.lines() {
@@ -188,7 +188,7 @@ impl TableGlideUser for TableUser<'_, '_> {
 /// `GlideSessionDump.Runner`.
 struct Runner<'d> {
     data: &'d PinyinData<'d>,
-    table: Option<&'d TableDictionary<'d>>,
+    table: Option<Rc<TableDictionary<'d>>>,
     config: Config,
     learn_at: Arc<LearnAt>,
     log: Arc<Mutex<LearnLog>>,
@@ -208,7 +208,7 @@ impl<'d> Runner<'d> {
     fn new(
         data: &'d PinyinData<'d>,
         index: &'d WordIndex<'d, 'd>,
-        table: Option<&'d TableDictionary<'d>>,
+        table: Option<Rc<TableDictionary<'d>>>,
         table_name: &str,
     ) -> Self {
         let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000)));
@@ -219,7 +219,7 @@ impl<'d> Runner<'d> {
         let user = UserSide::learning(model, log.clone());
         Runner {
             data,
-            table,
+            table: table.clone(),
             config: Config::new(),
             learn_at,
             log,
@@ -321,13 +321,13 @@ impl<'d> Runner<'d> {
 
     fn source(&self, c: &Config) -> stand_in::Words<'d> {
         let words = c.words.clone();
-        let coded = self.table.filter(|_| c.table);
+        let coded = self.table.clone().filter(|_| c.table);
         let (spelled, data) = (self.spelled.clone(), self.data);
         Box::new(move |input| {
             if let Some(w) = words.get(input) {
                 return w.iter().map(|t| (t.clone(), Text::new())).collect();
             }
-            if let Some(t) = coded {
+            if let Some(t) = &coded {
                 return stand_in::coded(t, input);
             }
             let key: Text = input.iter().copied().filter(|&c| c != SEPARATOR).collect();

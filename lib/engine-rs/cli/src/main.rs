@@ -157,7 +157,7 @@ fn wrapping_session_dump(args: &[String]) -> Result<(), Box<dyn std::error::Erro
         let table =
             table_map.as_ref().map(|m| CodeTable::open(m, false)).transpose()?.map(TableDictionary::new).transpose()?;
         let name = option("--name").map_or("", String::as_str);
-        youmo_engine::glide::dump::run(&data, table.as_ref(), name, &script, &mut lines);
+        youmo_engine::glide::dump::run(&data, table.map(std::rc::Rc::new), name, &script, &mut lines);
     } else {
         youmo_engine::handwriting::session_dump::run(&data, &script, &mut lines);
     }
@@ -281,7 +281,7 @@ fn table_session_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>>
     let script = std::fs::read_to_string(args.get(4).ok_or("a script")?)?;
     let started = Instant::now();
     let mut lines = String::new();
-    youmo_engine::table_session_dump::run(&table, &data, &script, &mut lines);
+    youmo_engine::table_session_dump::run(std::rc::Rc::new(table), &data, &script, &mut lines);
     eprintln!("run_ms\t{:.1}", started.elapsed().as_secs_f64() * 1000.0);
     std::io::stdout().lock().write_all(lines.as_bytes())?;
     Ok(())

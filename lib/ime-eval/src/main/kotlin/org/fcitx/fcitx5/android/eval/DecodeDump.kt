@@ -39,7 +39,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
  * more words, `m<n>` more sentences, `a<from>,<to>` words between, `s<to>` start words), a tab and a tap place
  * per key (comma-separated, `n` for none). A line starting with `@` sets how what follows is decoded, and is
  * echoed: `@typos`, `@neighbours`, `@latin`, `@incremental`, `@whole`, `@tones` (1 to 5 as tone codes, not on
- * pinyin keys), `@abbreviations` with `on` or `off`; `@fuzzy` and `@coarse` with a comma-separated list or `-`;
+ * pinyin keys), `@abbreviations`, `@initialsalone` (双拼's 简拼), `@unpairedslips` with `on` or `off`; `@fuzzy` and `@coarse` with a comma-separated list or `-`;
  * `@shuangpin` with a scheme's name or `-` for full pinyin; `@keys` with `nine`, `g14`, `g18`, `ninesp`,
  * `zhuyin`, `dachen`, `nine:<8 groups>` or `custom:<groups>` (comma-separated, `_` for a space) or `-`, and
  * with `@shuangpin`, 双拼 on those keys; `@prior` with `name=value,...` over the data's word layers or `-`;
@@ -87,6 +87,8 @@ internal object DecodeDump {
         val whole: Boolean = false,
         val tones: Boolean = false,
         val abbreviations: Boolean = true,
+        val initialsAlone: Boolean = true,
+        val unpairedSlips: Boolean = false,
         val shuangpin: String? = null,
         val keys: String? = null,
         val prior: String? = null,
@@ -110,6 +112,8 @@ internal object DecodeDump {
                 "whole" -> copy(whole = on)
                 "tones" -> copy(tones = on)
                 "abbreviations" -> copy(abbreviations = on)
+                "initialsalone" -> copy(initialsAlone = on)
+                "unpairedslips" -> copy(unpairedSlips = on)
                 "shuangpin" -> copy(shuangpin = args.firstOrNull()?.takeIf { it != "-" })
                 "keys" -> copy(keys = args.firstOrNull()?.takeIf { it != "-" })
                 "prior" -> copy(prior = args.firstOrNull()?.takeIf { it != "-" })
@@ -184,6 +188,8 @@ internal object DecodeDump {
                 neighbours = config.neighbours,
                 abbreviations = config.abbreviations,
                 latin = latin,
+                initialsAlone = config.initialsAlone,
+                unpairedSlips = config.unpairedSlips,
             )
             else -> ShuangpinSegmenter(
                 scheme(name),
@@ -192,6 +198,8 @@ internal object DecodeDump {
                 abbreviations = config.abbreviations,
                 neighbours = config.neighbours,
                 latin = latin,
+                initialsAlone = config.initialsAlone,
+                unpairedSlips = config.unpairedSlips,
             )
         }
     }

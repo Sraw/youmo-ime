@@ -36,21 +36,20 @@ pub type Score<'h> = &'h dyn Fn(&[u16]) -> f32;
 /// A table key tapped off-centre read as a neighbour only where the typed key would lead nowhere (空码, or 顶字
 /// committing the first shown) and the neighbour leads on (`table/TableSlips.kt`): the nearest, then the one whose
 /// first candidate the word model weighs more. Marks the code places so read.
-pub struct TableSlips<'d, 'a> {
+pub struct TableSlips {
     costs: SlipCosts,
     options: TableOptions,
-    table: &'d TableDictionary<'a>,
     // a bit per code place read as a neighbour; a bit pushed past 64 is dropped
     at: u64,
 }
 
-impl<'d, 'a> TableSlips<'d, 'a> {
-    pub fn new(costs: SlipCosts, options: TableOptions, table: &'d TableDictionary<'a>) -> Self {
-        TableSlips { costs, options, table, at: 0 }
+impl TableSlips {
+    pub fn new(costs: SlipCosts, options: TableOptions) -> Self {
+        TableSlips { costs, options, at: 0 }
     }
 
-    /// `read`: the key [c] tapped at [touch] after [code], as meant.
-    pub fn read(&mut self, c: u16, touch: &Touch, code: &[u16], hooks: &SlipHooks) -> u16 {
+    /// `read`: the key [c] tapped at [touch] after [code] of [table], as meant.
+    pub fn read(&mut self, table: &TableDictionary, c: u16, touch: &Touch, code: &[u16], hooks: &SlipHooks) -> u16 {
         let cost = self.costs.cost;
         // a tap near no other key, most of them: nothing to look up
         if !self.readable(c, hooks) || touch.near.iter().all(|n| n.char == c || cost.of(touch, n, false).is_nan()) {
@@ -73,8 +72,11 @@ impl<'d, 'a> TableSlips<'d, 'a> {
         for near in &touch.near {
             let near_cost = self.cost_of(c, touch, near, hooks);
             // NaN (too far, or no key to read) fails the comparison
-            let first =
-                if near_cost >= java_max(floor, best) { self.first_of(&with(near.char), &whole, hooks) } else { None };
+            let first = if near_cost >= java_max(floor, best) {
+                self.first_of(table, &with(near.char), &whole, hooks)
+            } else {
+                None
+            };
             let Some(first) = first else { continue };
             let s = score(&first);
             let least = *least.get_or_insert_with(|| whole.as_deref().map_or(f32::NEG_INFINITY, score));
@@ -131,11 +133,17 @@ impl<'d, 'a> TableSlips<'d, 'a> {
     }
 
     // the table's first text of [code]; none where it leads nowhere, to pinyin alone, or to [whole]
-    fn first_of(&self, code: &[u16], whole: &Option<Vec<u16>>, hooks: &SlipHooks) -> Option<Vec<u16>> {
+    fn first_of(
+        &self,
+        table: &TableDictionary,
+        code: &[u16],
+        whole: &Option<Vec<u16>>,
+        hooks: &SlipHooks,
+    ) -> Option<Vec<u16>> {
         if !(hooks.leads_anywhere)(code) {
             return None;
         }
-        let text = self.table.text(self.table.first_of(code)?);
+        let text = table.text(table.first_of(code)?);
         if whole.as_ref() == Some(&text) { None } else { Some(text) }
     }
 

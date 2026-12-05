@@ -178,6 +178,70 @@ impl Slips {
     }
 }
 
+/// Kotlin's `TouchBoxes` for tests: rows of keys on a 400 dp phone, a QWERTY key 40 by 56.
+#[cfg(test)]
+pub(crate) mod boxes {
+    use super::{Near, Touch};
+
+    /// Each row's keys, its start and key width in QWERTY keys.
+    pub(crate) type Rows = [(Vec<u16>, f32, f32)];
+
+    pub(crate) fn qwerty() -> Vec<(Vec<u16>, f32, f32)> {
+        [("qwertyuiop", 0.0, 1.0), ("asdfghjkl", 0.5, 1.0), ("zxcvbnm", 1.5, 1.0)]
+            .map(|(keys, offset, width)| (keys.encode_utf16().collect(), offset, width))
+            .into()
+    }
+
+    // key, left, top, right, bottom in dp
+    type KeyBox = (u16, f32, f32, f32, f32);
+
+    fn boxes(rows: &Rows) -> Vec<Vec<KeyBox>> {
+        rows.iter()
+            .enumerate()
+            .map(|(r, (keys, offset, width))| {
+                let top = r as f32 * 56.0;
+                keys.iter()
+                    .enumerate()
+                    .map(|(i, &c)| {
+                        let left = (offset + i as f32 * width) * 40.0;
+                        (c, left, top, left + width * 40.0, top + 56.0)
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
+    /// `TouchBoxes.tap`: [dx], [dy] from the centre of key [c], its neighbours as `KeyBoxes` finds them.
+    pub(crate) fn tap(rows: &Rows, c: u16, dx: f32, dy: f32) -> Touch {
+        let rows = boxes(rows);
+        let r = rows.iter().position(|row| row.iter().any(|k| k.0 == c)).expect("a key");
+        let &(_, l, t, rt, b) = rows[r].iter().find(|k| k.0 == c).expect("a key");
+        let (cx, cy, w, h) = ((l + rt) / 2.0, (t + b) / 2.0, rt - l, b - t);
+        let near = |k: &KeyBox| Near {
+            char: k.0,
+            nx: ((k.1 + k.3) / 2.0 - cx) / w,
+            ny: ((k.2 + k.4) / 2.0 - cy) / h,
+            nw: (k.3 - k.1) / w,
+            nh: (k.4 - k.2) / h,
+            stacked: false,
+        };
+        let mut out: Vec<Near> = Vec::new();
+        out.extend(rows[r].iter().rev().find(|k| (k.1 + k.3) / 2.0 < cx).map(near));
+        out.extend(rows[r].iter().find(|k| (k.1 + k.3) / 2.0 > cx).map(near));
+        for other in [r.checked_sub(1), Some(r + 1)].into_iter().flatten().filter_map(|o| rows.get(o)) {
+            out.extend(other.iter().filter(|k| k.3.min(rt) - k.1.max(l) > 0.01 * w).map(near));
+        }
+        Touch { dx, dy, width_dp: w, height_dp: h, near: out }
+    }
+
+    /// `touchesAt`: [n] places, [touch] at [at] alone.
+    pub(crate) fn touches_at(n: usize, at: usize, touch: Touch) -> Vec<Option<Touch>> {
+        let mut out = vec![None; n];
+        out[at] = Some(touch);
+        out
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

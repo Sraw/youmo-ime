@@ -364,6 +364,7 @@ impl<'l> ShuangpinSegmenter<'l> {
 
     /// 简拼 off: no key reads as an initial alone but the last; and [unpaired_slips], a pair the keys as typed read
     /// nothing from (no syllable, nor a, e, o alone then the next) slips at the cost of the tap alone, so mid-key too.
+    /// Once, after [new]: off drops the abbreviations, which a later on cannot bring back.
     pub fn with_initials_alone(mut self, on: bool, unpaired_slips: bool) -> Self {
         self.initials_alone = on;
         self.unpaired_slips = unpaired_slips && !on;
@@ -547,7 +548,7 @@ impl Segmenter for ShuangpinSegmenter<'_> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     fn edges(g: &SyllableGraph, at: usize) -> Vec<String> {
@@ -597,6 +598,53 @@ mod tests {
         let g = s.segment_touched(&"bhb".encode_utf16().collect::<Vec<_>>(), None, None);
         assert!(!edges(&g, 0).iter().any(|e| e.starts_with("Initial")), "{:?}", edges(&g, 0));
         assert!(edges(&g, 2).iter().any(|e| e.starts_with("Partial:3:")), "{:?}", edges(&g, 2));
+    }
+
+    // the syllables of the slipped edges from [at] to [to], each at its cost
+    pub(crate) fn slips_of(g: &SyllableGraph, at: usize, to: usize) -> HashMap<String, f32> {
+        let mut out = HashMap::new();
+        for e in g.edges(at).filter(|&e| g.to(e) == to && g.is_slip(e)) {
+            for (i, &s) in g.matches(e).syllables.iter().enumerate() {
+                out.insert(syllables().spelling(s).to_string(), g.slip_cost(e, i));
+            }
+        }
+        out
+    }
+
+    fn any_slip(g: &SyllableGraph) -> bool {
+        (0..g.edge_count()).any(|e| g.is_slip(e))
+    }
+
+    // `NeighbourSlipTest.unpairedKeysReadAMidKeySlipOnlyWithTheSwitchOnAndInitialsAloneOff`: 小鹤 xo, rm make no
+    // syllable, so with 简拼 off and the switch on a tap mid-key reads the key beside it (xp 谢, tm 天)
+    #[test]
+    fn unpaired_keys_read_a_mid_key_slip_only_with_the_switch_on_and_initials_alone_off() {
+        use crate::pinyin::keys::boxes::{qwerty, tap, touches_at};
+        let scheme = ShuangpinScheme::named("XIAOHE").unwrap();
+        let sp = |unpaired: bool, alone: bool| {
+            ShuangpinSegmenter::new(scheme, &[], true, true).with_neighbours(true).with_initials_alone(alone, unpaired)
+        };
+        let u = |t: &str| t.encode_utf16().collect::<Vec<_>>();
+        let board = qwerty();
+        let at = |c: u8, k: usize| touches_at(2, k, tap(&board, c as u16, 0.0, 0.0));
+        let (o, r) = (at(b'o', 1), at(b'r', 0));
+        let on = sp(true, false);
+        let xo = slips_of(&on.segment_touched(&u("xo"), None, Some(&o)), 0, 2);
+        assert!(xo.contains_key("xie"), "{xo:?}");
+        assert!(slips_of(&on.segment_touched(&u("rm"), None, Some(&r)), 0, 2).contains_key("tian"));
+        // mid-key costs the tap alone, the same as a slip that never read as typed
+        let touch = o[1].as_ref().unwrap();
+        let alone = SHUANGPIN_SLIP.of(touch, touch.near(b'p' as u16).unwrap(), false);
+        assert!((xo["xie"] - alone).abs() < 1e-4, "{} {alone}", xo["xie"]);
+        assert!(!any_slip(&sp(false, false).segment_touched(&u("xo"), None, Some(&o))));
+        // 简拼 on: the switch does nothing
+        assert!(!any_slip(&sp(true, true).segment_touched(&u("xo"), None, Some(&o))));
+        assert!(!any_slip(&sp(true, true).segment_touched(&u("rm"), None, Some(&r))));
+        // a pair as typed (dq diu), or a, e, o alone then the next (ag), keeps the cost: mid-key reads nothing
+        assert!(!any_slip(&on.segment_touched(&u("dq"), None, Some(&at(b'q', 1)))));
+        assert!(!any_slip(&on.segment_touched(&u("ag"), None, Some(&at(b'g', 1)))));
+        // no tap place: nothing
+        assert!(!any_slip(&on.segment_touched(&u("xo"), None, None)));
     }
 
     #[test]

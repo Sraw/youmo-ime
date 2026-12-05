@@ -32,7 +32,7 @@ fn check(name: &str, table: Option<&str>) {
     let file = format!("glide-session/{name}.tsv");
     let expected = std::fs::read_to_string(parity(&file)).expect(&file);
     let mut actual = String::new();
-    dump::run(&data, dictionary.as_ref(), table.unwrap_or(""), &script(&expected), &mut actual);
+    dump::run(&data, dictionary.map(std::rc::Rc::new), table.unwrap_or(""), &script(&expected), &mut actual);
     // the first line that differs, not the whole file
     for (i, (e, a)) in expected.lines().zip(actual.lines()).enumerate() {
         assert_eq!(e, a, "{file} line {}", i + 1);

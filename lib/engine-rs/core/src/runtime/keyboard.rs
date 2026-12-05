@@ -607,4 +607,53 @@ mod tests {
         assert_eq!(keyed_char(pinyin_nine_key(b'5' as u16)), Some(b'5' as u16));
         assert_eq!(utf16_offset(&[0xD83D, 0xDE00, b'a' as u16], 1), 2);
     }
+
+    // a hundred candidates `c0`..`c99`, asked from the host's side alone
+    struct Listed;
+
+    impl crate::session::Session for Listed {
+        fn apply(&mut self, _: &Action) -> Snapshot {
+            unreachable!()
+        }
+        fn reads(&self, _: u16) -> bool {
+            false
+        }
+        fn learning(&self) -> bool {
+            false
+        }
+        fn set_learning(&mut self, _: bool) {}
+        fn candidates(&mut self, from: i32, count: i32) -> Vec<crate::session::Choice> {
+            if from < 0 {
+                return Vec::new();
+            }
+            (from..(from + count.max(0)).min(100))
+                .map(|i| crate::session::Choice { text: text(i), ..Default::default() })
+                .collect()
+        }
+        fn offers(&mut self, _: i32) -> crate::session::Offers {
+            crate::session::Offers::NONE
+        }
+    }
+
+    impl EngineSession for Listed {}
+
+    fn text(i: i32) -> Text {
+        crate::text::u16s(&format!("c{i}"))
+    }
+
+    // `KeyboardTest`'s Shown cases: the shown text found where it moved, within the chunk the host fetched past it
+    #[test]
+    fn a_shown_text_is_found_where_it_moved_within_the_chunk() {
+        let at = |index: i32, shown: i32| Keyboard::at_shown(&mut Listed, index, Some(&Action::Shown(text(shown))));
+        assert_eq!(at(3, 3), Some(3));
+        assert_eq!(at(3, 7), Some(7));
+        assert_eq!(at(5, 0), Some(0));
+        // past index + 32 the host never had it: gone
+        assert_eq!(at(1, 32), Some(32));
+        assert_eq!(at(1, 33), None);
+        assert_eq!(at(2, 100), None);
+        // no text: the index as sent; a negative one with a text looks from the start, not panicking
+        assert_eq!(Keyboard::at_shown(&mut Listed, 4, None), Some(4));
+        assert_eq!(at(-1, 0), Some(0));
+    }
 }

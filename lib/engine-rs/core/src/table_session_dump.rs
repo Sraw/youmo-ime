@@ -37,7 +37,7 @@ use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
 /// Runs [script] over [table] with [data] as the language (`TableSessionDump.run`), the lines into [out].
-pub fn run<'d>(table: &'d TableDictionary<'d>, data: &'d PinyinData<'d>, script: &str, out: &mut String) {
+pub fn run<'d>(table: Rc<TableDictionary<'d>>, data: &'d PinyinData<'d>, script: &str, out: &mut String) {
     let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let words = TextWords::new(&data.model, &index, ModelScores(&data.model));
     let model = UserModel::new(&data.dictionary, &data.vocabulary, Some(&index), None, false);
@@ -311,7 +311,7 @@ impl Session for SharedPinyin<'_> {
 
 /// What the runner reads, made once by [run].
 struct Lexicon<'d> {
-    table: &'d TableDictionary<'d>,
+    table: Rc<TableDictionary<'d>>,
     data: &'d PinyinData<'d>,
     index: &'d WordIndex<'d, 'd>,
     words: &'d ModelWords<'d>,
@@ -437,7 +437,7 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
         let x = self.x;
         let language = c.on("language").then(|| self.language());
         let log = c.on("saved").then(|| self.log.clone());
-        let saved = Rc::new(SavedPhrases::new(x.table, c.im.clone(), log));
+        let saved = Rc::new(SavedPhrases::new(x.table.clone(), c.im.clone(), log));
         let pinyin: Option<Box<dyn Session + 'l>> = if c.on("lookup") {
             let p = Rc::new(RefCell::new(PinyinSession::new(self.pinyin_parts(), self.pinyin_user.take())));
             self.pinyin = Some(p.clone());
@@ -445,7 +445,7 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
         } else {
             None
         };
-        let shared = Rc::new(Shared::new(x.table, &c.shared, &c.merged));
+        let shared = Rc::new(Shared::new(&x.table, &c.shared, &c.merged));
         let phrases = PhraseBook::new(CustomPhrases::parse(&c.phrases), CustomPhrases::empty(), Box::new(|_| Ok(())));
         let parts = TableParts {
             options: c.options.clone(),
@@ -458,7 +458,7 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
             look_up_mode: self.look_up_mode.clone(),
             slips: c.slips,
         };
-        self.session = Some(TableSession::new(x.table, parts));
+        self.session = Some(TableSession::new(x.table.clone(), parts));
     }
 
     fn language(&self) -> TableLanguage<'l> {

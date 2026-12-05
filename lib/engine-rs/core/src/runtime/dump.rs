@@ -69,8 +69,7 @@ pub fn run_each<'d>(
         // a panic ends this script's lines, marked, and the next script runs
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             let user_latin = UserLatin::default();
-            let tables = super::shelf::TableFiles::new(blobs);
-            let shelf = super::shelf::Shelf::new(data, &index, &tables, strokes.as_ref(), char_info.as_ref());
+            let shelf = super::shelf::Shelf::new(data, &index, blobs, strokes.as_ref(), char_info.as_ref());
             let assets = EngineAssets::new(data, &index, &latin, blobs, Box::new(|_| {}))
                 .with_english(english.as_ref())
                 .with_strokes(strokes.as_ref())

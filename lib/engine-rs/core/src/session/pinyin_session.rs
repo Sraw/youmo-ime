@@ -991,12 +991,21 @@ impl<'d> PinyinSession<'d> {
         if !self.recorder.learns() {
             return None;
         }
-        let set = self.recorder.habits.demoted(under);
+        self.demotion_in(c, graph, &self.recorder.habits.demoted(under))
+    }
+
+    // [demotion_of] among [set], the words demoted under [c]'s code
+    fn demotion_in(
+        &self,
+        c: &Cand,
+        graph: Option<&SyllableGraph>,
+        set: &[crate::learn::Words],
+    ) -> Option<crate::learn::Words> {
         if set.is_empty() {
             return None;
         }
         let words = crate::learn::Words::new(commit_recorder::words(&self.entries(c, graph)?));
-        set.into_iter().find(|w| crate::learn::habit_ranker::matches(&words, w))
+        set.iter().find(|w| crate::learn::habit_ranker::matches(&words, w)).cloned()
     }
 
     fn demotion(&self, c: &Cand) -> Option<crate::learn::Words> {
@@ -1040,12 +1049,14 @@ impl<'d> PinyinSession<'d> {
             return (list, demoted);
         }
         // candidates ending alike share a code, each a walk for a glide
-        let mut codes: HashMap<usize, crate::learn::Code> = HashMap::new();
+        let mut demoted_at: HashMap<usize, Vec<crate::learn::Words>> = HashMap::new();
         let page = self.p.page_size;
         for c in list.iter().take(page) {
-            let code = codes.entry(c.end).or_insert_with(|| self.demote_code(c, Some(graph))).clone();
+            let set = demoted_at
+                .entry(c.end)
+                .or_insert_with(|| self.recorder.habits.demoted(&self.demote_code(c, Some(graph))));
             // pinned and demoted at once (an undone pick demotes again): the pin wins
-            if self.demotion_of(c, Some(graph), &code).is_some() && self.pinned_on(c, Some(graph)).is_none() {
+            if self.demotion_in(c, Some(graph), set).is_some() && self.pinned_on(c, Some(graph)).is_none() {
                 demoted.insert(ById(c.clone()));
             }
         }

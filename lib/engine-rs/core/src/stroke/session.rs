@@ -555,7 +555,7 @@ impl<'d> StrokeSession<'d> {
     // as a pick's row has it (simplified), so the pick lifts it
     fn demoted(&self, text: &[u16]) -> bool {
         let simplified = (self.p.simplify)(text);
-        self.habits().demoted(&self.code()).iter().any(|w| w.text == simplified)
+        self.habits().demotes(&self.code(), &simplified)
     }
 
     fn demote(&mut self, i: i32, on: bool) -> Snapshot {
@@ -929,6 +929,9 @@ impl StrokeUser for Learned<'_, '_> {
         let pinned = self.habits.pinned(&code).map(|w| w.text);
         let order = table_habit_order::pinned_first(order, pinned.as_deref(), &text);
         let listed: Vec<Text> = order.into_iter().map(|i| texts[i].clone()).collect();
+        if !self.habits.demotes_any() {
+            return listed;
+        }
         let demoted: HashSet<Text> = self.habits.demoted(&code).into_iter().map(|w| w.text).collect();
         if demoted.is_empty() {
             return listed;

@@ -10,6 +10,8 @@ import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.pinyin.KeyBoxes
+import org.fcitx.fcitx5.android.engine.pinyin.TouchBoxes
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.reading.Zhuyin
 import org.junit.Assert.assertEquals
@@ -298,8 +300,52 @@ class RustParityTest {
                     out += "$s\t\t\tw40 m8 a0,${1 + random.nextInt(s.length)} s${1 + random.nextInt(s.length)}"
                 }
             }
+            val boards = listOf(TouchBoxes.QWERTY, TouchBoxes.QWERTY_SEMICOLON, TouchBoxes.QWERTY)
+            for ((i, name) in listOf("XIAOHE", "MICROSOFT", "ZIRANMA").withIndex()) {
+                unpaired(out, i, name, schemes.toMap().getValue(name), boards[i], { it }, if (name == "XIAOHE") listOf("xorm") else emptyList())
+            }
             out += "@shuangpin -"
             return out
+        }
+
+        /**
+         * 简拼 off and the unpaired slips under each pair of switches: words with a key slipped where the pair as typed
+         * reads nothing, random pairs, each key tapped mid-key, a fifth or nearly half off, or with no place. Its own
+         * random ([n]th), so the scripts before and after keep theirs.
+         */
+        fun unpaired(out: MutableList<String>, n: Int, name: String, scheme: ShuangpinScheme, board: KeyBoxes, key: (Char) -> Char, more: List<String>) {
+            val random = Random(SEED + 100 + n)
+            fun code(s: String) = scheme.encode(Syllables.id(s))?.map(key)?.joinToString("")
+            val pairs = (0 until Syllables.count).mapNotNull { code(Syllables.spelling(it)) }.toSet()
+            val typed = words.filter { w -> w.second.all { code(it) != null } }
+            fun touch(c: Char): String {
+                if (random.nextInt(8) == 0) return "-"
+                val dx = listOf(0f, 0.2f, -0.2f, 0.45f, -0.45f).random(random)
+                return board.touch(c, 0f, 0f)?.copy(dx = dx, dy = listOf(0f, 0.2f, -0.3f).random(random))?.text() ?: "-"
+            }
+            val inputs = ArrayList<String>(more.map { it.map(key).joinToString("") })
+            repeat(14) {
+                val k = typed.random(random).second.joinToString("") { code(it)!! }
+                val at = random.nextInt(k.length)
+                val pair = at - at % 2
+                val slipped = board.touch(k[at], 0f, 0f)?.near.orEmpty().map { it.char }.filter { d ->
+                    (k.substring(0, at) + d + k.substring(at + 1)).substring(pair, pair + 2) !in pairs
+                }
+                if (slipped.isNotEmpty()) inputs += k.substring(0, at) + slipped.random(random) + k.substring(at + 1)
+            }
+            val keys = pairs.flatMap { it.toList() }.distinct().sorted()
+            repeat(4) { inputs += String(CharArray(2) { keys.random(random) }) }
+            val lines = inputs.map { s -> s + "\t\t" + s.map(::touch).joinToString(" ") }
+            out += "@shuangpin $name"
+            out += "@neighbours on"
+            for (alone in listOf("on", "off")) for (slips in listOf("off", "on")) {
+                out += "@initialsalone $alone"
+                out += "@unpairedslips $slips"
+                out += lines
+            }
+            out += "@initialsalone on"
+            out += "@unpairedslips off"
+            out += "@neighbours off"
         }
 
         /**
@@ -448,6 +494,11 @@ class RustParityTest {
             for ((board, letters) in boards) for ((name, scheme) in schemes) GroupedCases(board, letters, name, scheme).let {
                 it.typing(out)
                 it.rest(out)
+            }
+            for ((b, boxes) in listOf(TouchBoxes.G18, TouchBoxes.NINE_SP).withIndex()) {
+                val (board, letters) = boards[b]
+                out += "@keys $board"
+                for ((i, scheme) in schemes.withIndex()) unpaired(out, 3 + 3 * b + i, scheme.first, scheme.second, boxes, letters::key, emptyList())
             }
             out += "@keys -"
             out += "@shuangpin -"

@@ -344,3 +344,54 @@ fn order<T>(items: &[Item<T>], code: &Code, view: &dyn View, uses: &[i32], tiers
 pub fn matches(item: &Words, habit: &Words) -> bool {
     item.text == habit.text && (habit.reading.is_empty() || item.reading == habit.reading)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::text::{Text, u16s};
+
+    struct NoHabits;
+
+    impl View for NoHabits {
+        fn pinned(&self, _: &Code) -> Option<Words> {
+            None
+        }
+        fn first(&self, _: &Code, _: &[u16]) -> Option<Words> {
+            None
+        }
+        fn uses(&self, _: &Code, _: &Words) -> i32 {
+            0
+        }
+        fn corrections(&self, _: &Code, _: &Words) -> i32 {
+            0
+        }
+        fn first_use(&self, _: &Code, _: &Words) -> i64 {
+            0
+        }
+        fn mine_order(&self, _: &[u16]) -> i64 {
+            -1
+        }
+    }
+
+    // `HabitRankerTest`: an import goes after the last dictionary word spelt as the code among the first
+    // IMPORTS_AFTER, so its place holds as more are read; with none spelt so, after those
+    #[test]
+    fn imports_go_after_the_last_word_spelt_as_the_code_among_the_first_sixteen() {
+        let placed = |exact: &[usize]| {
+            let mut items: Vec<Item<usize>> =
+                (0..20).map(|i| Item::new(i, Words::of(u16s(&format!("w{i}")), Text::new()))).collect();
+            for &i in exact {
+                items[i].exact = true;
+            }
+            items.push(Item { imported: true, ..Item::new(99, Words::of(u16s("imported"), Text::new())) });
+            let code = Code::new(u16s("qp"), u16s("shi"));
+            let tiers = tiers(&items, &NoHabits, &[0; 21]);
+            order(&items, &code, &NoHabits, &[0; 21], &tiers).iter().position(|&i| i == 20)
+        };
+        assert_eq!(placed(&[2, 5]), Some(6));
+        assert_eq!(placed(&[15]), Some(16));
+        // spelt as the code only at the 17th: as if none
+        assert_eq!(placed(&[16, 18]), Some(IMPORTS_AFTER));
+        assert_eq!(placed(&[]), Some(IMPORTS_AFTER));
+    }
+}

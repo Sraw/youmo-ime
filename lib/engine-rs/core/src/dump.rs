@@ -74,6 +74,9 @@ struct Config {
     tones: bool,
     // 双拼's lone keys read as initials mid-input: on unless set off
     no_abbreviations: bool,
+    // 双拼's 简拼 off: no lone key reads mid-input, and the unpaired slips may be on
+    no_initials_alone: bool,
+    unpaired_slips: bool,
     shuangpin: Option<String>,
     keys: Option<String>,
     prior: Option<String>,
@@ -113,6 +116,8 @@ impl Config {
             "whole" => self.whole = on,
             "tones" => self.tones = on,
             "abbreviations" => self.no_abbreviations = !on,
+            "initialsalone" => self.no_initials_alone = !on,
+            "unpairedslips" => self.unpaired_slips = on,
             "shuangpin" => self.shuangpin = args.first().filter(|s| **s != "-").map(|s| s.to_string()),
             "keys" => self.keys = args.first().filter(|s| **s != "-").map(|s| s.to_string()),
             "prior" => self.prior = args.first().filter(|s| **s != "-").map(|s| s.to_string()),
@@ -217,6 +222,7 @@ fn decode(data: &PinyinData, config: &Config, inputs: &[&str], out: &mut String)
                 &config.fuzzy,
                 !config.no_abbreviations,
             )
+            .with_initials_alone(!config.no_initials_alone, config.unpaired_slips)
             .with_neighbours(config.neighbours)
             .with_latin(latin),
         ),
@@ -227,6 +233,7 @@ fn decode(data: &PinyinData, config: &Config, inputs: &[&str], out: &mut String)
                 config.typos,
                 !config.no_abbreviations,
             )
+            .with_initials_alone(!config.no_initials_alone, config.unpaired_slips)
             .with_neighbours(config.neighbours)
             .with_latin(latin),
         ),

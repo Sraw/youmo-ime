@@ -28,6 +28,12 @@ impl<'a> BitPacked<'a> {
         Ok(BitPacked { b, width, size: size as usize, mask: (1u64 << width) - 1 })
     }
 
+    /// The same values read from [b], a copy of the bytes it was made over.
+    #[inline(always)]
+    pub(super) fn over<'b>(&self, b: &'b [u8]) -> BitPacked<'b> {
+        BitPacked { b, width: self.width, size: self.size, mask: self.mask }
+    }
+
     #[inline(always)]
     fn raw(&self, index: usize) -> u32 {
         let bit = index as u64 * self.width as u64;

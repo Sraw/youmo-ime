@@ -240,7 +240,7 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         }
     }
 
-    /// 简拼 off and [unpaired_slips], as on [ShuangpinSegmenter](super::ShuangpinSegmenter).
+    /// 简拼 off and [unpaired_slips], as on [ShuangpinSegmenter](super::ShuangpinSegmenter); once, after [new].
     pub fn with_initials_alone(mut self, on: bool, unpaired_slips: bool) -> Self {
         self.initials_alone = on;
         self.unpaired_slips = unpaired_slips && !on;
@@ -553,5 +553,33 @@ mod tests {
         let e = g.edges(0).find(|&e| g.to(e) == 2).expect("a pair");
         assert!(g.matches(e).index_of(syllables().id("ni")) >= 0);
         assert!(s.ends_syllable(&utf16("n"), k.key(b'i' as u16)));
+    }
+
+    // `NeighbourSlipTest.unpairedGroupsReadAMidKeySlipToo`: 小鹤 on 18 keys, FG Q is no pair (fiu, giu); Q tapped a
+    // fifth off its middle reads as WE (fw fei), past the floor (-5) with the cost
+    #[test]
+    fn unpaired_groups_read_a_mid_key_slip_too() {
+        use crate::pinyin::keys::boxes::{tap, touches_at};
+        let scheme = ShuangpinScheme::named("XIAOHE").unwrap();
+        let l = NineKeyLetters::g18();
+        let row =
+            |keys: &str, offset: f32, width: f32| (keys.encode_utf16().map(|c| l.key(c)).collect(), offset, width);
+        let board = [
+            row("qwryuip", 0.0, 10.0 / 7.0),
+            row("asfhjl", 0.0, 10.0 / 6.0),
+            row("zxvbm", (10.0 - 5.0 * 10.0 / 7.0) / 2.0, 10.0 / 7.0),
+        ];
+        let typed: Vec<u16> = "fq".encode_utf16().map(|c| l.key(c)).collect();
+        let q = touches_at(2, 1, tap(&board, l.key(b'q' as u16), 0.2, 0.0));
+        let reads_fei = |unpaired: bool, alone: bool| {
+            let s = GroupedShuangpinSegmenter::new(scheme, l, &[], true)
+                .with_neighbours(true)
+                .with_initials_alone(alone, unpaired);
+            crate::pinyin::shuangpin::tests::slips_of(&s.segment_touched(&typed, None, Some(&q)), 0, 2)
+                .contains_key("fei")
+        };
+        assert!(reads_fei(true, false));
+        assert!(!reads_fei(false, false));
+        assert!(!reads_fei(true, true));
     }
 }

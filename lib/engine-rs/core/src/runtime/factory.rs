@@ -200,7 +200,7 @@ fn table<'d>(listed: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<
     };
     let home = parts.session_user();
     let language = table_language(im, s, parts, home.clone(), shelf);
-    let saved = if habits { t.saved.clone() } else { Rc::new(SavedPhrases::new(t.dictionary, u16s(im), None)) };
+    let saved = if habits { t.saved.clone() } else { Rc::new(SavedPhrases::new(t.dictionary.clone(), u16s(im), None)) };
     let shared = Shared::new(t.clone(), parts.clone(), !habits);
     shared.prepare();
     let phrases = parts.lexicon.borrow().phrases(habits);
@@ -216,9 +216,9 @@ fn table<'d>(listed: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<
         // a slip read where the key would lead nowhere: the shared typo setting
         slips: s.typos.then_some(TABLE_SLIPS),
     };
-    let session = TableSession::new(t.dictionary, p);
+    let session = TableSession::new(t.dictionary.clone(), p);
     let kind = kinds::table(&u16s(im));
-    let read = table_read(im, s, parts, home, shelf, t.dictionary, kind.clone());
+    let read = table_read(im, s, parts, home, shelf, t.dictionary.clone(), kind.clone());
     let learner = parts.learner.clone();
     // under its code, as the table blocks its own
     let block_other: BlockOther<'d> = Box::new(move |r: &GlideReading, act| {
@@ -247,7 +247,7 @@ fn table_read<'d>(
     parts: &Parts<'d>,
     home: Home<'d>,
     shelf: &'d Shelf<'d>,
-    dictionary: &'d TableDictionary<'d>,
+    dictionary: Rc<TableDictionary<'d>>,
     kind: Text,
 ) -> Read<'d> {
     let mut glide = TableGlide::new(dictionary, WEIGHTS);
