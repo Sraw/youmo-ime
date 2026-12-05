@@ -50,7 +50,12 @@ open class PreeditUi(
         override fun getDrawable() = drawable
     }
 
-    private val look: PreeditLook = SceneBar.of(ctx, theme).preedit
+    private val bar = SceneBar.of(ctx, theme)
+
+    private val look: PreeditLook = bar.preedit
+
+    // the theme's hint colour (candidates' comments), as Gboard greys a corrected piece; none in the app's field, whose colours are its own
+    private val corrected = bar.plain.commentColor.value
 
     private val cursorSpan by lazy {
         CursorSpan(ctx, look.cursor.value, upView.paint.fontMetricsInt)
@@ -94,12 +99,12 @@ open class PreeditUi(
         val upString: SpannedString
         val upCursor: Int
         if (inputPanel.auxUp.isEmpty()) {
-            upString = inputPanel.preedit.toSpannedString(activeBkg)
+            upString = inputPanel.preedit.toSpannedString(activeBkg, corrected)
             upCursor = inputPanel.preedit.cursor
         } else {
             upString = buildSpannedString {
                 append(inputPanel.auxUp.toSpannedString(activeBkg))
-                append(inputPanel.preedit.toSpannedString(activeBkg))
+                append(inputPanel.preedit.toSpannedString(activeBkg, corrected))
             }
             upCursor = inputPanel.preedit.cursor.let {
                 if (it < 0) it

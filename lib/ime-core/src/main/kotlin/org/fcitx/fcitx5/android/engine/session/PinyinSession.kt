@@ -37,6 +37,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph.Kind
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinSegmenter
+import org.fcitx.fcitx5.android.engine.pinyin.SyllableMatches
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmClock
@@ -774,6 +775,7 @@ class PinyinSession(
             // Enter puts in the keys as read without 拆字: the parts' spelling is no reading of them
             restShown = if (asideFirst == null) restShown else preedit(decoded, best, key, null).rest,
             places = shown.places(picked.length, input.length),
+            marks = shown.marks.map { it.first + picked.length..it.last + picked.length },
             unsettled = longPress.unsettled(held, listed.size, shownOrder, demoted),
             aside = withAside.aside,
             ranks = ordered.ranks,
@@ -806,6 +808,7 @@ class PinyinSession(
         return Snapshot(
             commit = commit,
             preedit = lastRead.preedit,
+            preeditMarks = lastRead.marks,
             candidates = shown.map { it.text },
             page = pager.page,
             hasPreviousPage = pager.hasPrevious,
@@ -892,6 +895,7 @@ class PinyinSession(
         fun preedit(graph: SyllableGraph, best: Candidate): PreeditPlaces.Builder {
             val parts = ArrayList<String>()
             val ends = ArrayList<Int>()
+            val marked = ArrayList<Boolean>()
             var from = graph.start
             var raw = false
             for (i in best.words.indices) {
@@ -901,10 +905,12 @@ class PinyinSession(
                 if (reading != null && reading.syllables.size > 1 && reading.syllables.all(LatinWords::isLetter)) {
                     parts += reading.shown.joinToString("")
                     ends += reading.ends.last()
+                    marked += false
                     raw = false
                 } else if (reading != null) {
                     parts += reading.shown
                     ends += reading.ends
+                    reading.syllables.indices.mapTo(marked) { corrected(graph, reading.edges[it], reading.syllables[it]) }
                     nineKeys?.note(readFrom() + from, reading.ends.map { readFrom() + it }, reading.syllables)
                     raw = false
                 } else if (raw) {
@@ -913,6 +919,7 @@ class PinyinSession(
                 } else {
                     parts += keyed.typedOrSelf(graph.text(from, to))
                     ends += to
+                    marked += false
                     raw = true
                 }
                 from = to
@@ -920,9 +927,17 @@ class PinyinSession(
             // a taken syllable or initial (its letters in the input) shown as its keys is fewer letters than it has: one piece,
             // unless an edit left the cursor inside it, which must show where it is
             val at = cursor - readFrom()
-            return joined(graph, parts, ends, readFrom()) { start, end, shown ->
+            return joined(graph, parts, ends, readFrom(), marked) { start, end, shown ->
                 keysShown && keyed != null && graph.input[start] in 'a'..'z' && shown.length < end - start && at !in start + 1 until end
             }
+        }
+
+        // a slip or a misspelling, not a fuzzy sound: that one the user asked for
+        private fun corrected(graph: SyllableGraph, edge: Int, syllable: Int): Boolean {
+            if (graph.isSlip(edge)) return true
+            val m = graph.matches(edge)
+            val i = m.indexOf(syllable)
+            return i >= 0 && m.flags(i) and SyllableMatches.TYPO != 0
         }
 
         private fun shown(graph: SyllableGraph, edge: Int, syllable: Int): String = when {
@@ -1115,7 +1130,10 @@ private fun first(sentences: List<Candidate>, picked: Int) =
     if (picked == 0) sentences else listOf(sentences[picked]) + sentences.filterIndexed { i, _ -> i != picked }
 
 /** [parts] of [graph]'s input joined for the preedit; [base] where the graph's input starts in the session's. */
-private fun joined(graph: SyllableGraph, parts: List<String>, ends: List<Int>, base: Int, whole: (start: Int, end: Int, shown: String) -> Boolean = { _, _, _ -> false }): PreeditPlaces.Builder {
+private fun joined(
+    graph: SyllableGraph, parts: List<String>, ends: List<Int>, base: Int, marked: List<Boolean>,
+    whole: (start: Int, end: Int, shown: String) -> Boolean = { _, _, _ -> false },
+): PreeditPlaces.Builder {
     val out = PreeditPlaces.Builder().add(graph.input.substring(0, graph.start), base, base + graph.start)
     for (k in parts.indices) {
         val start = if (k == 0) graph.start else ends[k - 1]
@@ -1128,7 +1146,7 @@ private fun joined(graph: SyllableGraph, parts: List<String>, ends: List<Int>, b
         val last = graph.input[ends[k] - 1]
         val end = if (last == SyllableGraph.SEPARATOR) ends[k] - 1 else ends[k]
         val tone = ZhuyinKeys.toneOf(last)
-        out.add(if (tone > 0) parts[k] + ZhuyinKeys.MARKS[tone - 1] else parts[k], base + start, base + end, whole(start, end, parts[k]))
+        out.add(if (tone > 0) parts[k] + ZhuyinKeys.MARKS[tone - 1] else parts[k], base + start, base + end, whole(start, end, parts[k]), marked[k])
     }
     return out
 }
@@ -1198,6 +1216,8 @@ private class Read(
     // the emoji and Chaizi characters among the candidates, by text, each with its hint
     val aside: Map<String, String> = emptyMap(),
     val ranks: Map<Candidate, HabitRanker.Ranked<Candidate>> = emptyMap(),
+    // the preedit's places read other than as typed
+    val marks: List<IntRange> = emptyList(),
 ) {
     val moreWords get() = decoded?.more == true
 
@@ -1211,7 +1231,7 @@ private class Read(
         val after = now.candidates.filter { texts.add(it.text) }
         return Read(
             candidates + after, now.decoded, time, now.placed + placed, now.common + common, preedit, restShown, places,
-            now.unsettled, now.aside + aside, ranks + now.ranks.filterKeys { it in after },
+            now.unsettled, now.aside + aside, ranks + now.ranks.filterKeys { it in after }, marks,
         )
     }
 }

@@ -375,6 +375,12 @@
 
 ## 学词
 
+### PY-183 [P1] 编码行上纠过的音节颜色淡一些
+- **前提**：B0；**纠正错拼和按偏的键** 开着（默认）。
+- **操作**：全拼点 n、i、h、s（点在 s 的左边上，靠着 a）、o，看编码行；选「你」，看剩下的；清空，打 `zhonguo`；清空，打开模糊音 l↔n，打 `la`。
+- **预期**：`ni hao` 里的 hao 颜色比 ni 淡（主题里候选注释的颜色）；选了「你」后编码行 `你hao` 的 hao 仍是淡的；`zhonguo` 的 zhon 是淡的；模糊音读出的 `la`（那）不变淡。编码行放在输入框里时不变色。
+- **JVM**：ime-core `PinyinSessionPreeditMarksTest`、`KeyRouterPreeditMarksTest.eachMarkedPlaceIsAPieceOfItsOwn`；App `PreeditCorrectedTest.aCorrectedPieceIsInTheHintColour`（Robolectric）；设备上看一眼颜色。
+
 ### PY-34 [P0] 一段段选出的名字，上屏两次成为你的词，也进简拼
 <!-- learning: U-06 U-60 U-20 U-43 -->
 - **前提**：B0，输入框清空。点 w a n g x i a o m i n g，第一个是「王小明」；点 ⌫ 删光拼音，点 **。**，点 w x m，记下第一个候选，点 ⌫ 删光。

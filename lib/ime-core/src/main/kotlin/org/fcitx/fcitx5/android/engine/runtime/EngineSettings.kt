@@ -18,6 +18,8 @@ data class EngineSettings(
     val shuangpin: String = ZIRANMA,
     /** 双拼's code shows the keys pressed, not the pinyin they read. */
     val shuangpinKeysShown: Boolean = false,
+    /** 双拼: two keys typed as no syllable read a slip tapped mid-key too; only while [abbreviations] is off (the segmenters see to it). */
+    val shuangpinUnpairedSlips: Boolean = false,
     val fuzzy: Set<Fuzzy> = emptySet(),
     /** Whether neighbour slips and common misspellings are read as meant. */
     val typos: Boolean = true,
@@ -62,6 +64,7 @@ data class EngineSettings(
     companion object {
         const val SHUANGPIN_PROFILE = "ShuangpinProfile"
         const val SHUANGPIN_KEYS_SHOWN = "ShuangpinKeysShown"
+        const val SHUANGPIN_UNPAIRED_SLIPS = "ShuangpinUnpairedSlips"
         const val PAGE_SIZE = "PageSize"
         const val PREDICTION = "Prediction"
         const val SPACE_PICKS_PREDICTION = "SpacePicksPrediction"
