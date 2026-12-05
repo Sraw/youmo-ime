@@ -51,27 +51,83 @@ pub fn quantize(x: &[f32], out: &mut [i8]) -> f32 {
     max / Q8
 }
 
+/// `MatrixKernel.kt`: the int8 matrix products, which hold nearly all of a sentence model's time. Every kernel
+/// gives [`Scalar`]'s bits; one in another crate may use SIMD (core has no `unsafe`), and a binding passes it
+/// to [`super::SentenceModel::load_with`]. The float formulas (GELU, the log-sums) are not here: they are scalar
+/// on every kernel.
+pub trait MatrixKernel: Send + Sync {
+    /// `times`: `y[r] = scales[r] × (row r · x)` in floats, summed as [`dot_q`].
+    fn times(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], y: &mut [f32]) {
+        for (r, y) in y[..rows].iter_mut().enumerate() {
+            *y = dot_q(q, scales, columns, x, r);
+        }
+    }
+
+    /// `timesMany`: [`MatrixKernel::times`] for `m` vectors laid one after another in `x`, into `y` likewise.
+    fn times_many(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
+        for v in 0..m {
+            self.times(q, scales, rows, columns, &x[v * columns..(v + 1) * columns], &mut y[v * rows..(v + 1) * rows]);
+        }
+    }
+
+    /// `timesManyQ8`: as [`MatrixKernel::times_many`] with each vector rounded to int8 first; see [`times_many_q8`].
+    fn times_many_q8(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
+        times_many_q8_by(q, scales, rows, columns, x, m, y, dots_q8);
+    }
+}
+
+/// `MatrixKernel.JVM`: the kernel in plain loops, the reference every other kernel is held to.
+pub struct Scalar;
+
+impl MatrixKernel for Scalar {}
+
 /// The integer dot product of an int8 row and an int8-rounded vector: exact in any order, wrapping as Java's `Int`.
 #[inline]
 fn dot_i8(row: &[u8], x: &[i8]) -> i32 {
     row.iter().zip(x).fold(0i32, |s, (&a, &b)| s.wrapping_add(a as i8 as i32 * b as i32))
 }
 
-/// `MatrixKernel.timesManyQ8`: `m` vectors of `x`, each rounded to int8, times the int8 rows of `q` and their
-/// `scales`, into `y`. A row is read once for all vectors; the sums are integers, so the order changes no bit.
-pub fn times_many_q8(q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
+/// youmo-matrix's `dotsQ8` as its portable loop: `dots[v * rows + r]` = row `r` of `q` · vector `v` of `xq`, each
+/// row read once for all vectors. Integers, so every kernel's sums are these.
+pub fn dots_q8(q: &[u8], columns: usize, xq: &[i8], m: usize, rows: usize, dots: &mut [i32]) {
+    for r in 0..rows {
+        let row = &q[r * columns..(r + 1) * columns];
+        for v in 0..m {
+            dots[v * rows + r] = dot_i8(row, &xq[v * columns..(v + 1) * columns]);
+        }
+    }
+}
+
+/// `MatrixKernel.timesManyQ8`: `m` vectors of `x`, each rounded to int8 ([`quantize`]), times the int8 rows of `q`
+/// and their `scales`, into `y`; `dots` takes the integer products as [`dots_q8`] does, so a SIMD kernel shares the
+/// float steps around them.
+pub fn times_many_q8_by(
+    q: &[u8],
+    scales: &[f32],
+    rows: usize,
+    columns: usize,
+    x: &[f32],
+    m: usize,
+    y: &mut [f32],
+    dots: impl FnOnce(&[u8], usize, &[i8], usize, usize, &mut [i32]),
+) {
     let mut xq = vec![0i8; m * columns];
     let mut sx = vec![0f32; m];
     for v in 0..m {
         sx[v] = quantize(&x[v * columns..(v + 1) * columns], &mut xq[v * columns..(v + 1) * columns]);
     }
-    for r in 0..rows {
-        let row = &q[r * columns..(r + 1) * columns];
-        for v in 0..m {
-            let s = dot_i8(row, &xq[v * columns..(v + 1) * columns]);
-            y[v * rows + r] = s as f32 * scales[r] * sx[v];
+    let mut d = vec![0i32; m * rows];
+    dots(&q[..rows * columns], columns, &xq, m, rows, &mut d);
+    for v in 0..m {
+        for r in 0..rows {
+            y[v * rows + r] = d[v * rows + r] as f32 * scales[r] * sx[v];
         }
     }
+}
+
+/// [`Scalar`]'s `timesManyQ8`.
+pub fn times_many_q8(q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
+    Scalar.times_many_q8(q, scales, rows, columns, x, m, y);
 }
 
 /// `Matrix.Quantized.dot`: one row's logit, the same sum as that row in [`times_many_q8`].
