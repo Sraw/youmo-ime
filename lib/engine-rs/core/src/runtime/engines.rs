@@ -52,9 +52,19 @@ pub(super) struct Maker<'a, 'd> {
 }
 
 impl<'d> Desk<'d> {
-    // `session`: made at first use
+    // `session`: made at first use; one whose file cannot be read stands in as unported, where the door did not
+    // make it first
     fn session(&mut self, im: &str, m: &Maker<'_, 'd>) -> &mut Box<dyn EngineSession + 'd> {
-        self.sessions.entry(im.to_string()).or_insert_with(|| factory::make(im, m.settings, m.parts, m.seams))
+        self.sessions.entry(im.to_string()).or_insert_with(|| factory::make_unchecked(im, m.settings, m.parts, m.seams))
+    }
+
+    // [session] made now if not yet, Err where a file it needs cannot be read (and nothing kept)
+    fn made(&mut self, im: &str, m: &Maker<'_, 'd>) -> Result<(), super::LoadError> {
+        if !self.sessions.contains_key(im) {
+            let s = factory::make(im, m.settings, m.parts, m.seams)?;
+            self.sessions.insert(im.to_string(), s);
+        }
+        Ok(())
     }
 
     // `keyboard`: made over its session at first use
@@ -384,10 +394,10 @@ impl<'d> Engines<'d> {
     }
 
     /// `make`: [im]'s session if not yet.
-    pub fn make(&mut self, im: &str) {
+    pub fn make(&mut self, im: &str) -> Result<(), super::LoadError> {
         let name = self.shown_session(im);
         let (_, board) = self.split(im);
-        board.desk.session(&name, &board.maker);
+        board.desk.made(&name, &board.maker)
     }
 
     /// `candidates`: none if [im] has no session yet.

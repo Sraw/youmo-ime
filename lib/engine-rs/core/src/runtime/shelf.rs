@@ -5,6 +5,7 @@
 //! and the characters' readings; and the tables, read anew for the registry to keep (`TableRegistry.table`). The
 //! assets own the [Shelf]; what it makes is shared, so an owner holding the data and the engine together can hold it.
 
+use super::LoadError;
 use super::assets::Blobs;
 use crate::data::{CharInfo, CodeTable, PinyinData, WordIndex};
 use crate::lattice::{CharReadings, ModelScores, TextWords, char_readings_of};
@@ -100,10 +101,13 @@ impl<'d> Shelf<'d> {
     }
 
     /// `TableRegistry.table`'s reading: [im]'s table read anew, owning its bytes, for the registry to keep and let go;
-    /// None for no table or one that cannot be read.
-    pub fn table(&self, im: &str) -> Option<TableDictionary<'static>> {
-        let bytes = self.blobs.load(&format!("{TABLE_DIR}/{}", table_method(im)?.file)).ok()?;
-        TableDictionary::new(CodeTable::owning(bytes, false).ok()?).ok()
+    /// None for no table, Err for one that cannot be read.
+    pub fn table(&self, im: &str) -> Result<Option<TableDictionary<'static>>, LoadError> {
+        let Some(m) = table_method(im) else { return Ok(None) };
+        let file = format!("{TABLE_DIR}/{}", m.file);
+        let bytes = self.blobs.load(&file).map_err(|error| LoadError::Io { file: file.clone(), error })?;
+        let read = CodeTable::owning(bytes, false).and_then(TableDictionary::new);
+        read.map(Some).map_err(|error| LoadError::Format { file, error })
     }
 
     /// `strokeIndex()`: None without the strokes.
@@ -182,7 +186,7 @@ mod tests {
     }
 
     impl Blobs for Counted {
-        fn load(&self, name: &str) -> io::Result<Vec<u8>> {
+        fn load(&self, name: &str) -> io::Result<super::super::assets::Bytes> {
             self.loaded.borrow_mut().push(name.to_string());
             if self.gone.iter().any(|g| name.ends_with(g)) {
                 return Err(io::Error::new(io::ErrorKind::NotFound, name.to_string()));
@@ -235,6 +239,43 @@ mod tests {
             assert_eq!(blobs.reads(m.file), 2, "{}", m.file);
         }
         assert!(told.borrow().is_empty(), "{:?}", told.borrow());
+    }
+
+    // a table's file cut short
+    struct Cut(Counted);
+
+    impl Blobs for Cut {
+        fn load(&self, name: &str) -> io::Result<super::super::assets::Bytes> {
+            let b = self.0.load(name)?;
+            Ok(if name.ends_with("wbx.data") { b[..b.len() / 2].to_vec().into() } else { b })
+        }
+    }
+
+    // `EngineBridgeTest`'s latch, from the engine's side: what cannot be read reaches the door, nothing kept
+    #[test]
+    fn a_table_that_cannot_be_read_is_told_at_the_door() {
+        let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let (wubi, pinyin) = (super::super::im::WUBI, super::super::im::PINYIN);
+        let missing = Counted::new(vec![], vec!["wbx.data"]);
+        super::super::dump::with_engines(&data, &missing, |e| {
+            let err = e.make(wubi).expect_err("no table");
+            assert!(matches!(&err, LoadError::Io { error, .. } if error.kind() == io::ErrorKind::NotFound), "{err}");
+            assert_eq!(err.file(), "engine/table/wbx.data");
+            assert!(e.make(wubi).is_err(), "asked again, read again");
+            assert_eq!(missing.reads("wbx.data"), 2);
+            assert!(e.make(pinyin).is_ok());
+        });
+        let cut = Cut(Counted::new(vec![], vec![]));
+        super::super::dump::with_engines(&data, &cut, |e| {
+            let err = e.make(wubi).expect_err("a damaged table");
+            assert!(matches!(err, LoadError::Format { .. }), "{err}");
+            // a key sent anyway, unasked, finds no session rather than failing
+            let s = e.on_event(wubi, 0, 'g' as i32, true, None);
+            assert!(s.candidates.is_empty());
+        });
+        let whole = Counted::new(vec![], vec![]);
+        super::super::dump::with_engines(&data, &whole, |e| assert!(e.make(wubi).is_ok()));
     }
 
     // `missing98TablesAreNoErrorForTheRareGrid`: a v1 text pack has no 98 tables

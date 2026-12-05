@@ -11,6 +11,7 @@
 //! is a [`DataError`], never a read out of bounds. A read past what was checked panics, which is a bug.
 
 mod bits;
+mod bytes;
 mod char_info;
 mod char_levels;
 mod code_table;
@@ -21,6 +22,7 @@ mod tone_table;
 mod word_index;
 
 pub use bits::{BitPacked, EliasFano};
+pub use bytes::Bytes;
 pub use char_info::{CharEntry, CharInfo};
 pub use char_levels::{CharLevels, Level};
 pub use code_table::{CodeTable, StringTable};
