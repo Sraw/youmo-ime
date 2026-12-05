@@ -49,6 +49,16 @@ class EnginesTableSlipTest : EnginesFixture() {
         assertEquals(emptyList<String>(), engines.onEvent(InputMethodCatalog.CANGJIE, EngineEvent.CHAR, 'e'.code, payload = tap).candidates)
     }
 
+    @Test
+    @Uat("TBL-88")
+    fun theKeyReadAsItsNeighbourIsMarkedInTheRootsShown() {
+        val engines = engines()
+        engines.type(InputMethodCatalog.CANGJIE, "ab")
+        val read = engines.onEvent(InputMethodCatalog.CANGJIE, EngineEvent.CHAR, 'e'.code, payload = tap)
+        assertEquals("日月口", read.preedit)
+        assertEquals(listOf(2..2), read.preeditMarks)
+    }
+
     // e tapped at its left edge, toward w: abw's lone 乙
     private val towardW = Action.Key('e', touch = Touch(-0.45f, 0f, 36f, 50f, listOf(Near('w', -1f, 0f))))
 

@@ -327,6 +327,31 @@ class TableSlipTest {
     }
 
     @Test
+    @Uat("TBL-88")
+    fun theCodeRowMarksEachKeyReadAsItsNeighbour() {
+        val two = dictionary("ab 丙", "abr 甲", "abrr 甲甲", "abrw 甲乙", "aebr 乙")
+        val full = TableOptions(noMatchAutoSelectLength = 0, autoSelectLength = 0)
+        val none = emptyList<IntRange>()
+        val session = session(full, dictionary = two)
+        assertEquals(none, session.type("ab").second.preeditMarks)
+        assertEquals(listOf(2..2), session.apply(Key('e', touch = e(0.45f))).preeditMarks)
+        assertEquals(listOf(2..2, 3..3), session.apply(Key('e', touch = e(-0.45f))).preeditMarks)
+        assertEquals(listOf(2..2), session.apply(Backspace).preeditMarks)
+        // committed: the next code starts unmarked
+        assertEquals("甲", session.apply(Select(0)).commit)
+        assertEquals(none, session.type("ab").second.preeditMarks)
+        // a key put in before a marked one moves its mark on; deleting the marked one drops it
+        val mid = session(full, dictionary = two).also { it.tap("ab", 'e', e(0.45f)) }
+        mid.apply(Cursor(1))
+        assertEquals(listOf(3..3), mid.apply(Key('e')).preeditMarks)
+        mid.apply(Cursor(4))
+        assertEquals(none, mid.apply(Backspace).preeditMarks)
+        // on target, or the slips off: nothing marked
+        assertEquals(none, session(full, dictionary = two).tap("ab", 'e', e(0f)).second.preeditMarks)
+        assertEquals(none, session(full, slips = false, dictionary = two).tap("ab", 'e', e(0.45f)).second.preeditMarks)
+    }
+
+    @Test
     @Uat("TBL-54")
     fun noKeyIsReadAsASelectionKeyNorAnEndKey() {
         // ab: e's neighbours r and w are a selection key and an end key here: as typed

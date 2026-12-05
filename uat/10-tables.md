@@ -308,6 +308,12 @@
 - **预期**：`hde` 照原样是空码，没有候选，空格丢掉，什么也不上屏。
 - **JVM**：`TableSlipUatTest.slipsOffLeaveTheEmptyCodeToBeDropped`（真数据）+ ime-core `EnginesTableSlipTest.aSlipIntoAnEmptyCodeIsReadAsTheKeyMeantUnlessSlipsAreOff`（设置接到码表）；设备上不跑。
 
+### TBL-88 [P1] 编码栏上按偏改读的键颜色淡一些
+- **前提**：B0-仓颉，**纠正错拼和按偏的键** 开（默认）；编码行嵌在键盘里或浮在键盘上方（默认）。
+- **操作**：同 TBL-54 打 h d，再按 `e`，手指落在 `e` 靠 `r` 的右边上，看编码栏；按 ⌫；再按 `r`（点在中间）；清空，切到五笔，同 TBL-55 打 e t n 再按 `j` 落在最靠 `h` 的边上，看编码栏。
+- **预期**：`hdr` 显示 竹木口，「口」的颜色比 竹木 淡（主题里候选注释的颜色，和拼音编码行上纠过的音节一样）；⌫ 后再按对的 `r`，「口」不再变淡；五笔 `etnh` 的最后一个键变淡，前面三个不变。编码行放在输入框里时不变色。
+- **JVM**：ime-core `TableSlipTest.theCodeRowMarksEachKeyReadAsItsNeighbour`、`EnginesTableSlipTest.theKeyReadAsItsNeighbourIsMarkedInTheRootsShown`；画法同 PY-183（App `PreeditCorrectedTest`）；设备上看一眼颜色。
+
 ### TBL-57 [P1] 调频开：唯一码上你的词按选用排
 <!-- learning: U-28 D8 -->
 - **前提**：B0-设置，五笔的设置里打开 **调频**；用户词库里手动加「鲸园」，拼音 `jing yuan`；回测试页切到五笔。

@@ -993,7 +993,8 @@ character first, then the next code's first key, typed so on purpose most often)
 `SLIPS.toppingFloor` (−1: the loosest that changes no word typed in the keys' middle, σ 0.15, five tables, both plans, seeds 1–3, both halves, where −1.5 changed one; a looser hand changes a few, 覅 → 要饭; −0.1 read a third as many slips) and for a key whose code's first table entry is another text the word model
 weighs at least as much (the table's first, not the order the session would show: that is weighed only for
 the code typed). Codes read toward pinyin entries alone (五笔拼音) are not read. A code with a key so read
-(`TableSlips.marks`, a bit per place, moved as keys are put in and deleted) never commits itself as it is
+(`TableSlips.marks`, a bit per place, moved as keys are put in and deleted; `TableSlips.places` gives them as
+`Snapshot.preeditMarks`, a key a place, as the roots spell a key a character, drawn as pinyin's are) never commits itself as it is
 typed; where its one candidate would have (`TableSession.waits`), the next key that cannot go on commits
 it through `autoCommit`, as a full code's next key does, so the space after it is the new code's (the
 user's call, DECISIONS「形码临键纠错：改读出的唯一码自动上屏」); else it waits for a space or a pick.

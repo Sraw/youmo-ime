@@ -1084,7 +1084,9 @@ class TableSession(
         val wild = wild()
         return Snapshot(
             commit = commit,
+            // roots spell a key a character, so the places are the keys'
             preedit = options.shown(input.toString()),
+            preeditMarks = slipReader?.places(input.length).orEmpty(),
             cursor = if (cursor < input.length) cursor else -1,
             candidates = shown.map { it.text },
             page = pager.page,

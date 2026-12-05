@@ -626,7 +626,7 @@ ever (`toolbar:selected fill` alone leaves every button off as it was; `ToolButt
 underline) is the code row's, the floating strip's and the hardware keyboard window's code (`PreeditUi`)
 and the syllables' text colour: nothing set, `keyText` and fcitx's `UnderlineSpan`; an `underline` of the
 theme is drawn by `PreeditUi.PreeditTextView` under each span fcitx underlines (a `TextFormatFlag.Corrected` piece,
-read through a slip or a misspelling, is in the bar's candidate comment colour; not in the app's field), at the font's underline
+read through a slip or a misspelling, a table's key read as its neighbour too, is in the bar's candidate comment colour; not in the app's field), at the font's underline
 position (`Paint.underlinePosition`, API 29), to each line's end edge where it wraps (`segments`): no public
 API sets an underline's colour or thickness (`TextPaint.underlineColor`, `underlineThickness` are hidden at
 every level). `none`, or 0 wide, none. The floating code strip's colour and the settings

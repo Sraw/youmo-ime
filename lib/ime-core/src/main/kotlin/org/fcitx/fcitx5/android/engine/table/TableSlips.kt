@@ -61,6 +61,10 @@ class TableSlips internal constructor(
 
     fun marks() = at != 0L
 
+    /** The places of a [length]-key code read as a neighbour, one range each: the code row draws them dimmer. */
+    fun places(length: Int): List<IntRange> =
+        if (at == 0L) emptyList() else (0 until minOf(length, Long.SIZE_BITS)).filter { at and (1L shl it) != 0L }.map { it..it }
+
     /** A key put in at [cursor]: those read after it move on (at the end, the key just read stays). */
     fun inserted(cursor: Int, length: Int) {
         if (cursor >= length || cursor >= Long.SIZE_BITS) return
