@@ -20,6 +20,8 @@ class OfferRulesTest {
         val blocks: Boolean?,
         val phrase: Boolean,
         val offers: Set<Offer>,
+        val firstPage: Boolean = false,
+        val demoted: Boolean? = false,
     )
 
     @Test
@@ -32,10 +34,15 @@ class OfferRulesTest {
             Row("pinned already: unpin", true, false, true, true, false, false, setOf(Offer.UNPIN)),
             Row("pinned asked only of what may be pinned", true, true, false, null, false, false, setOf(Offer.FORGET)),
             Row("a phrase is deleted, not blocked", true, false, false, null, null, true, setOf(Offer.DELETE_PHRASE)),
+            Row("first page: demoted too", true, false, true, false, false, false, setOf(Offer.PIN, Offer.DEMOTE), firstPage = true, demoted = false),
+            Row("past it: not demoted", true, false, true, false, false, false, setOf(Offer.PIN), demoted = false),
+            Row("demoted already: undemoted, on any page", true, false, true, false, false, false, setOf(Offer.PIN, Offer.UNDEMOTE), demoted = true),
+            Row("pinned: never demoted", true, false, true, true, false, false, setOf(Offer.UNPIN), firstPage = true, demoted = null),
+            Row("demoted only what may be pinned", true, false, false, null, false, false, emptySet(), firstPage = true, demoted = null),
         ),
         { it.why },
     ) { row ->
-        val asked = IntArray(4)
+        val asked = IntArray(5)
         fun answer(i: Int, value: Boolean?): () -> Boolean = {
             asked[i]++
             value ?: error("question $i asked")
@@ -47,6 +54,8 @@ class OfferRulesTest {
             answer(2, row.pinned),
             answer(3, row.blocks),
             row.phrase,
+            row.firstPage,
+            answer(4, row.demoted),
         )
         assertEquals(row.offers, got)
         assertTrue("asked ${asked.toList()}", asked.all { it <= 1 })

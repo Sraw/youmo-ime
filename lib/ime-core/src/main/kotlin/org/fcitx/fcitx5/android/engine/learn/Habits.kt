@@ -112,6 +112,15 @@ interface Habits {
     /** Forgets [text]'s order learned under [code] alone ([knowsUnder]); the same text elsewhere keeps its own. */
     fun forgetUnder(code: Code, text: String) = Unit
 
+    /** 往后排: the words put past the first page under [code]. */
+    fun demoted(code: Code): Set<Words>
+
+    /** Whether any word is put past the first page anywhere: false, no candidate's code need be asked. */
+    fun demotesAny(): Boolean = true
+
+    /** Puts [text] read [reading] past the first page under [code], or ([on] false) back where it ranks. */
+    fun demote(code: Code, text: String, reading: String, on: Boolean)
+
     object OFF : Habits {
         override val learns get() = false
         override val today get() = 0
@@ -133,6 +142,9 @@ interface Habits {
         override fun blockedUnder(code: Code): Set<String> = emptySet()
         override fun blockUnder(code: Code, text: String, on: Boolean) = Unit
         override fun resetTableOrder(im: String) = Unit
+        override fun demoted(code: Code): Set<Words> = emptySet()
+        override fun demotesAny() = false
+        override fun demote(code: Code, text: String, reading: String, on: Boolean) = Unit
     }
 }
 
@@ -189,6 +201,12 @@ class LogHabits(private val log: () -> LearnLog, private val onError: (IOExcepti
         return s.statsOf(code).keys.any { it.text == text } ||
             s.firsts.any { (key, f) -> key.code == code && (f.first?.text == text || f.set.any { it.text == text }) }
     }
+
+    override fun demoted(code: Code): Set<Words> = state.demoted[code].orEmpty()
+
+    override fun demotesAny() = state.demoted.isNotEmpty()
+
+    override fun demote(code: Code, text: String, reading: String, on: Boolean) = guarded(Unit) { log().demote(code, text, reading, on) }
 
     override fun forgetUnder(code: Code, text: String) = guarded(Unit) {
         log().event { minute, _ -> LearnRecord.TableForget(minute, Kinds.tableOf(code.kind), code.keys, text) }

@@ -193,6 +193,7 @@ internal object EngineDump {
                     q(esc(w.text), esc(w.pinyin), b(w.voiceAlways), w.lastUsed, w.idle, w.order)
                 }
                 "?inkended" -> q(engines.inkEnded)
+                "?withheld" -> q(b(engines.withheld(SessionDump.unesc(f[1]))))
                 "?counts" -> engines.userWordCounts().let { c -> q(c[UserWord.Kind.ADDED] ?: 0, c[UserWord.Kind.LEARNED] ?: 0, c[UserWord.Kind.BLOCKED] ?: 0) }
                 else -> require(more.ask(f)) { "no question ${f[0]}" }
             }
@@ -232,6 +233,8 @@ internal object EngineDump {
                 "block" -> LearningOp.Block(index, text)
                 "pin" -> LearningOp.Pin(index, text)
                 "unpin" -> LearningOp.Unpin(index, text)
+                "demote" -> LearningOp.Demote(index, text)
+                "undemote" -> LearningOp.Demote(index, text, on = false)
                 "nopredict" -> LearningOp.NoPredict(index, text)
                 "report" -> LearningOp.Report(index, text)
                 else -> error("no learning op $act")
@@ -249,7 +252,7 @@ internal object EngineDump {
                     l("Menu", esc(r.text), r.kind.name, r.items.joinToString(",") { it.name }, r.scope.name)
                     line("W", why(r.why))
                 }
-                is LearningResult.Overview -> l("Overview", r.mine, r.added, r.pinned, r.blocked, r.noPredict, b(r.habits), b(r.saving))
+                is LearningResult.Overview -> l("Overview", r.mine, r.added, r.pinned, r.blocked, r.noPredict, b(r.habits), b(r.saving), *(if (r.demoted > 0) arrayOf(r.demoted) else emptyArray()))
                 is LearningResult.Saving -> l("Saving", b(r.saving), b(r.rewrites))
                 is LearningResult.Listed -> {
                     l("Listed", r.items.size)
@@ -260,11 +263,11 @@ internal object EngineDump {
             }
         }
 
-        private fun why(w: Why?): List<Any?> = if (w == null) listOf("-") else
-            listOf(w.tier?.name ?: "-", w.uses, w.code?.let { esc(it.kind) } ?: "-", w.code?.let { esc(it.keys) } ?: "-", esc(w.whole), b(w.remembered), b(w.long))
+        private fun why(w: Why?): List<Any?> = SessionDump.whyFields(w)
 
         private fun item(i: ListedItem): List<Any?> =
-            listOf(i.code?.let { esc(it.kind) } ?: "-", i.code?.let { esc(it.keys) } ?: "-", esc(i.prev), esc(i.text), esc(i.reading), b(i.blocked))
+            listOf(i.code?.let { esc(it.kind) } ?: "-", i.code?.let { esc(it.keys) } ?: "-", esc(i.prev), esc(i.text), esc(i.reading), b(i.blocked)) +
+                if (i.demoted) listOf("demoted") else emptyList()
 
         private fun l(vararg fields: Any?) = line("L", fields.toList())
 
@@ -299,6 +302,9 @@ internal object EngineDump {
             "reading" -> s.copy(candidateReading = ReadingStyle.valueOf(arg))
             "englishsuggest" -> s.copy(englishSuggest = on(arg))
             "singles" -> s.copy(strokeSingles = arg.toInt())
+            "abbrev" -> s.copy(abbreviations = on(arg))
+            "unpairedslips" -> s.copy(shuangpinUnpairedSlips = on(arg))
+            "wubi98" -> s.copy(wubi98 = on(arg))
             "table" -> if (arg == "-") s.copy(tables = emptyMap()) else s.copy(tables = s.tables + table(arg))
             else -> error("no setting @$name")
         }

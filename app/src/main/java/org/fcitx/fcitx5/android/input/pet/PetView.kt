@@ -57,6 +57,8 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = SHADOW }
     private val liftPx = LIFT_DP * resources.displayMetrics.density
+    // standing above, its feet on the box's bottom: on the keyboard's top edge, the drag's shadow under them
+    private val stands = PetFrames.stands(pet)
 
     /** Each touch on it, true for one it takes; none, all go to what is under it. */
     var touch: ((MotionEvent) -> Boolean)? = null
@@ -251,7 +253,7 @@ class PetView(context: Context, private val pet: Pet, val sizePx: Int, private v
         val x = i % sheet.columns * sheet.frameWidth
         val y = i / sheet.columns * sheet.frameHeight
         src.set(x, y, x + sheet.frameWidth, y + sheet.frameHeight)
-        paint.isFilterBitmap = PetFrames.fit(sheet, sizePx, dst)
+        paint.isFilterBitmap = PetFrames.fit(sheet, sizePx, dst, stands)
         if (lifted) canvas.drawOval(sizePx * SHADOW_INSET, sizePx * (1 - SHADOW_HEIGHT), sizePx * (1 - SHADOW_INSET), sizePx.toFloat(), shadow)
         canvas.drawBitmap(sheet.bitmap, src, dst, paint)
     }

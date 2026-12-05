@@ -16,7 +16,8 @@ import java.util.TreeMap
  * is also read alone as an initial ([SyllableMatches.ABBREV], priced so whole-syllable input reads as
  * before): mid-input 简拼 like Rime's `abbrev` (`ufmuh` 什么时候). [typos] reads `jv` for ju. With
  * [neighbours], a pair also reads with one key slipped ([SlipCost]); a key without a tap place reads no
- * slip, since nearly any two keys make a syllable. With [latin] / [userLatin], letters of a Latin word typed
+ * slip, since nearly any two keys make a syllable. With [unpairedSlips] and no [initialsAlone], a pair the keys as typed read
+ * nothing from (no syllable, nor a, e, o alone then the next) slips at the cost of the tap alone, so mid-key too. With [latin] / [userLatin], letters of a Latin word typed
  * (`iphone`) also get [Kind.LETTER] edges, as in [PinyinSegmenter]: the model tells them from 双拼 pairs.
  * With [capitalU], a [CAPITAL_U] starting the input is read (拆字, 笔画查字): the Latin U, the rest as 双拼.
  */
@@ -30,6 +31,8 @@ class ShuangpinSegmenter(
     private val latin: LatinWords? = null,
     private val userLatin: UserLatinWords? = null,
     private val capitalU: Boolean = false,
+    override val initialsAlone: Boolean = true,
+    unpairedSlips: Boolean = false,
 ) : Segmenter {
 
     override val spellsFullPinyin: Boolean get() = false
@@ -37,6 +40,9 @@ class ShuangpinSegmenter(
     override fun typedAs(syllable: Int): String? = scheme.encode(syllable)
 
     override val typing: Any get() = scheme
+
+    // with 简拼 every key reads alone, so the keys as typed always read: the cost stays
+    private val unpairedSlips = unpairedSlips && !initialsAlone
 
     private val pairs = arrayOfNulls<SyllableMatches>(KEYS * KEYS)
     private val leads = arrayOfNulls<SyllableMatches>(KEYS)
@@ -90,7 +96,7 @@ class ShuangpinSegmenter(
         }
         byLead.forEach { (key, syllables) ->
             leads[key.code] = toMatches(syllables)
-            if (abbreviations) abbrevs[key.code] = toMatches(TreeMap(syllables.mapValues { it.value or SyllableMatches.ABBREV }))
+            if (abbreviations && initialsAlone) abbrevs[key.code] = toMatches(TreeMap(syllables.mapValues { it.value or SyllableMatches.ABBREV }))
         }
         for (vowel in "aeo") {
             for (key in scheme.finalKeys(vowel.toString())) {
@@ -139,13 +145,13 @@ class ShuangpinSegmenter(
             abbrevs[key]?.let { edges.add(at, 1, Kind.INITIAL, it) }
             return
         }
-        leads[key]?.let { edges.add(at, 1, if (at + 1 == input.length) Kind.PARTIAL else Kind.INITIAL, it) }
+        leads[key]?.takeIf { initialsAlone || at + 1 == input.length }?.let { edges.add(at, 1, if (at + 1 == input.length) Kind.PARTIAL else Kind.INITIAL, it) }
         vowels[key]?.let { edges.add(at, 1, Kind.SYLLABLE, it) }
     }
 
     /** Adds an edge of the syllables the two keys at [at] make with one slipped to a neighbour, those [pair] lacks, each at its cheapest; ü's typo is not slipped again. */
     private fun slipped(input: String, at: Int, pair: SyllableMatches?, touches: Array<Touch?>, edges: GraphEdges) {
-        val legal = pair != null || leads[input[at].code] != null && leads[input[at + 1].code] != null
+        val legal = pair != null || if (unpairedSlips) vowels[input[at].code] != null else leads[input[at].code] != null && leads[input[at + 1].code] != null
         // made at the first slip read: none on most keys
         var best: TreeMap<Int, Slip>? = null
         for (j in 0..1) {

@@ -21,7 +21,7 @@ class InputMethodNamesTest {
 
     @Test
     fun everyInputMethodOfTheAppHasANameOfItsOwn() {
-        val ids = listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.T9, InputMethodCatalog.ENGLISH) + InputMethodCatalog.TABLES.keys +
+        val ids = listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.T9, InputMethodCatalog.ENGLISH) + InputMethodCatalog.TABLES.keys + InputMethodCatalog.VERSIONS.keys +
             // a grouped keyboard's session, named where a setting is not for it
             listOf(InputMethodCatalog.PINYIN_KEYS, InputMethodCatalog.SHUANGPIN_KEYS18, InputMethodCatalog.SHUANGPIN_NINE)
         assertEquals(emptyList<String>(), ids.filter { InputMethodNames.of(context, it, fallback = "") == "" })

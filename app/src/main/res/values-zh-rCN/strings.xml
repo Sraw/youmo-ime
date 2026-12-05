@@ -242,6 +242,8 @@
     <string name="theme_migrated">主题已迁移到当前版本</string>
     <string name="theme_imported_renamed">“%1$s”和别的主题重名，已存为“%2$s”</string>
     <string name="choose_input_method">选择输入法</string>
+    <string name="system_input_method_settings">系统输入法设置</string>
+    <string name="system_input_method_settings_missing">这台手机打不开系统输入法设置</string>
     <string name="edit_clipboard">编辑剪贴板</string>
     <string name="clipboard_edit_text_hint">剪贴板内容</string>
     <string name="clipboard_copy_too_large">内容过大，无法复制到剪贴板</string>
@@ -298,6 +300,8 @@
     <string name="clipboard_mask_sensitive">隐藏敏感信息（如密码）</string>
     <string name="clipboard_clear_urls">去除链接中的跟踪参数</string>
     <string name="clipboard_clear_urls_summary">复制的链接存入剪贴板历史前，按 ClearURLs 规则清理。不改动系统剪贴板。</string>
+    <string name="clipboard_move_used_first">点过的条目移到最前</string>
+    <string name="clipboard_move_used_first_summary">在「最近」里点了粘贴的条目（栏上的剪贴板提示、切词上屏也算）排到最前。关掉后只按复制的先后排。</string>
     <string name="auto_pairs">括号和引号成对输入，光标停在中间</string>
     <string name="calculation_replaces_sum">点算式结果时替换整个算式</string>
     <string name="space_swipe_move_cursor">滑动空格移动光标</string>
@@ -395,6 +399,8 @@
     <string name="toolbar_divider">以下一直显示在栏的右边</string>
     <string name="toolbar_reset">恢复默认</string>
     <string name="toolbar_trad_simp">简繁切换</string>
+    <string name="toolbar_punctuation">中英文标点</string>
+    <string name="toolbar_number_row">数字行</string>
     <string name="toolbar_word_hint_summary">英文：切换单词提示和逐个字母上屏</string>
     <string name="word_hint_on">单词提示：开</string>
     <string name="word_hint_off">单词提示：关</string>
@@ -414,6 +420,8 @@
     <string name="learning_block">屏蔽</string>
     <string name="learning_pin">固定首位</string>
     <string name="learning_unpin">取消固定</string>
+    <string name="learning_demote">往后排</string>
+    <string name="learning_undemote">取消往后排</string>
     <string name="learning_delete_phrase">从自定义词组中删除</string>
     <string name="learning_no_predict">不再联想</string>
     <string name="learning_why">为什么排在这</string>
@@ -421,6 +429,7 @@
     <string name="learning_block_under_code">打这串码不再出现「%1$s」；别的编码、别的输入法照旧。</string>
     <string name="learning_block_confirm">确定屏蔽</string>
     <string name="learning_why_pinned">固定了：在这串键下总排第一</string>
+    <string name="learning_why_demoted">你让它在这串键下往后排了，选它一次就恢复</string>
     <string name="learning_why_first_here">在这个前文后面连着选过两次</string>
     <string name="learning_why_across">你常改选它、最近用得多</string>
     <string name="learning_why_alone">你打过的词，按声母读出</string>
@@ -440,6 +449,8 @@
     <string name="learning_done_block">已屏蔽「%1$s」</string>
     <string name="learning_done_pin">已固定「%1$s」</string>
     <string name="learning_done_unpin">已取消固定「%1$s」</string>
+    <string name="learning_done_demote">已把「%1$s」往后排</string>
+    <string name="learning_done_undemote">已取消往后排「%1$s」</string>
     <string name="learning_done_delete_phrase">已从自定义词组中删除「%1$s」</string>
     <string name="learning_done_no_predict">不再联想「%1$s」</string>
     <string name="learning_undo_gone">已经撤销不了了</string>
@@ -450,7 +461,7 @@
     <string name="learning_span_ten_minutes">最近 10 分钟</string>
     <string name="learning_span_hour">最近 1 小时</string>
     <string name="learning_span_today">今天</string>
-    <string name="learning_clear_recent_message">这段时间里学到的一切都忘掉，就像没打过字。你自己做的不撤：快速输入、固定、屏蔽、不再联想、删除、导入、加的词、英文里不再自动改的词；你导出的文件也不动。这段时间里存的自动备份一并作废，马上重存一份；清掉以后不能再「退回恢复前」。</string>
+    <string name="learning_clear_recent_message">这段时间里学到的一切都忘掉，就像没打过字。你自己做的不撤：快速输入、固定、往后排、屏蔽、不再联想、删除、导入、加的词、英文里不再自动改的词；你导出的文件也不动。这段时间里存的自动备份一并作废，马上重存一份；清掉以后不能再「退回恢复前」。</string>
     <string name="learning_clear">清掉</string>
     <string name="learning_cleared">已清掉</string>
     <string name="learning_not_done">候选已经变了，没做</string>
@@ -467,9 +478,11 @@
     <string name="learning_use_habits">用我的输入习惯</string>
     <string name="learning_use_habits_summary">关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用；和 ⋯ 里的是同一个开关</string>
     <string name="my_words_pinned">固定的词</string>
+    <string name="my_words_demoted">往后排的词</string>
     <string name="cut_short_by">%1$s：打不出，前面几码就上屏了 %2$s</string>
     <string name="my_words_no_predict">不再联想的搭配</string>
     <string name="learning_pinned_detail">在 %1$s 下第一 · %2$s</string>
+    <string name="learning_demoted_detail">在 %1$s 下排到第一页后面 · %2$s</string>
     <string name="learning_pinned_old_detail">旧记录，已不起作用 · %1$s · %2$s</string>
     <string name="learning_no_predict_detail">不再跟在「%1$s」后面联想</string>
     <string name="learning_no_predict_phrase_detail">整段：哪里都不再联想</string>
@@ -484,9 +497,9 @@
     <string name="learning_kind_strokes">笔画查字</string>
     <string name="learning_clear_learned">清空学到的</string>
     <string name="learning_clear_learned_summary">学到的顺序和次数；你的词、固定、屏蔽都留下</string>
-    <string name="learning_clear_learned_message">清掉：\n· 各处学到的顺序、改选和使用次数，只上屏过一次的记录\n· 前后搭配和学到的联想\n· 英文的次数和排序\n· 表情和符号面板的「最近」\n\n留下：\n· 手动加的词、固定、屏蔽、不再联想、英文里不再自动改的词\n· 你的词（次数清零，仍是你的词）\n· 导入的词（回到没用过的样子）\n· 码表调频学到的顺序（到码表设置里恢复）\n\n自定义短语、常用词、快速输入不在这里清，到它们自己的页里删。这次安装存的自动备份一并删掉，清空以后不能再「退回恢复前」；以前装的、拷来的备份不动，恢复它们会带回清掉的。</string>
+    <string name="learning_clear_learned_message">清掉：\n· 各处学到的顺序、改选和使用次数，只上屏过一次的记录\n· 前后搭配和学到的联想\n· 英文的次数和排序\n· 表情和符号面板的「最近」\n\n留下：\n· 手动加的词、固定、往后排、屏蔽、不再联想、英文里不再自动改的词\n· 你的词（次数清零，仍是你的词）\n· 导入的词（回到没用过的样子）\n· 码表调频学到的顺序（到码表设置里恢复）\n\n自定义短语、常用词、快速输入不在这里清，到它们自己的页里删。这次安装存的自动备份一并删掉，清空以后不能再「退回恢复前」；以前装的、拷来的备份不动，恢复它们会带回清掉的。</string>
     <string name="learning_clear_all">全部清空（回到刚装好）</string>
-    <string name="learning_clear_all_message">回到刚装好，清掉：\n· 各处学到的顺序、改选和次数，前后搭配和学到的联想\n· 英文的次数和排序，表情和符号面板的「最近」\n· 你的词、手动加的词、导入的词\n· 固定、屏蔽、不再联想、英文里不再自动改的词\n· 码表调频学到的顺序\n\n留下：\n· 自定义短语（到「自定义短语」里删）\n· 常用词（到「常用词」里删）\n· 快速输入的条目和顺序（到「快速输入」里删）\n\n这次安装存的自动备份一并删掉，清空以后不能再「退回恢复前」；以前装的、拷来的备份不动，恢复它们会带回清掉的。</string>
+    <string name="learning_clear_all_message">回到刚装好，清掉：\n· 各处学到的顺序、改选和次数，前后搭配和学到的联想\n· 英文的次数和排序，表情和符号面板的「最近」\n· 你的词、手动加的词、导入的词\n· 固定、往后排、屏蔽、不再联想、英文里不再自动改的词\n· 码表调频学到的顺序\n\n留下：\n· 自定义短语（到「自定义短语」里删）\n· 常用词（到「常用词」里删）\n· 快速输入的条目和顺序（到「快速输入」里删）\n\n这次安装存的自动备份一并删掉，清空以后不能再「退回恢复前」；以前装的、拷来的备份不动，恢复它们会带回清掉的。</string>
     <string name="learning_clear_do">清空</string>
     <string name="learning_sort_recent">最近学到的在前</string>
     <string name="learning_filter_unused">只看很久没用的</string>
@@ -653,6 +666,8 @@
     <string name="im_ziranma">自然码</string>
     <string name="im_erbi">二笔</string>
     <string name="im_wubipinyin">五笔拼音</string>
+    <string name="im_wubi98">五笔98</string>
+    <string name="im_wubipinyin98">五笔拼音98</string>
     <string name="im_english">英文</string>
     <string name="im_section_scheme">方案</string>
     <string name="im_shuangpin_scheme">双拼方案</string>
@@ -670,6 +685,8 @@
     <string name="im_page_size">每页候选数</string>
     <string name="im_prediction">联想下一个词</string>
     <string name="im_prediction_summary">打完一个词，接着给出可能要打的下一个词</string>
+    <string name="im_abbreviations">简拼</string>
+    <string name="im_abbreviations_summary">只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，双拼、九键、注音也一样</string>
     <string name="im_chaizi">拆字</string>
     <string name="im_chaizi_summary">不会读的字按它的几个部分打：长按带 U 的键选 U（全键盘全拼直接打 u，双拼按 ⇧U），再打各部分的拼音：U niu niu niu 犇。关掉后双拼 U 后的笔画查字也关</string>
     <string name="im_built_in_phrases">自带的日期时间</string>
@@ -813,10 +830,14 @@
     <string name="im_latin_words_summary">全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打</string>
     <string name="im_shuangpin_keys_shown">编码行显示双拼按键</string>
     <string name="im_shuangpin_keys_shown_summary">编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母</string>
+    <string name="im_shuangpin_unpaired_slips">按偏到键中间也纠</string>
+    <string name="im_shuangpin_unpaired_slips_summary">两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用</string>
+    <string name="im_shuangpin_unpaired_slips_off">先在 通用输入 → 拼音 里关掉简拼才能开：开着简拼时，这样的两个键按两个声母读</string>
     <string name="engine_data_libime">拼音词典和语言模型：libime</string>
     <string name="engine_data_fineweb">语言模型、英文词表、手写的字频统计和语音整理的合成口语用的网页文本：FineWeb-2</string>
     <string name="engine_data_handwriting">手写识别模型：本项目用 Make Me a Hanzi 的笔画（来自文鼎字体）和开源手写字体训练</string>
     <string name="engine_data_stroke">笔画表：rime-stroke</string>
+    <string name="engine_data_wubi98">五笔 98 码表：98wubi-tables</string>
     <string name="engine_data_emoji">表情列表和关键词：Unicode 的 emoji-test.txt 和 CLDR</string>
     <string name="engine_data_unihan">字的读音和声调、部首、笔画：Unicode 的 Unihan 字库（kMandarin、kHanyuPinlu、kXHC1983、kTGHZ2013、kHanyuPinyin、kRSUnicode、kTotalStrokes）和部首表 CJKRadicals</string>
     <string name="engine_data_pinyin_data">Unihan 读音的整理：mozillazg/pinyin-data</string>
@@ -829,8 +850,14 @@
     <string name="im_hint_summary">在每个候选旁显示还要按的键</string>
     <string name="im_cangjie_roots">字根键盘</string>
     <string name="im_cangjie_roots_summary">字母键和输入的码显示字根（日月金…），字母在角上</string>
+    <string name="im_wubi_version">版本</string>
+    <string name="im_wubi_version_summary">五笔和五笔拼音共用。两个版本学到的东西（记住的词、调频顺序、按码屏蔽）各记各的，换回来还在</string>
+    <string name="im_wubi_version_86">86 版</string>
+    <string name="im_wubi_version_98">98 版</string>
+    <string name="im_wubi_version_98_needs_pack">98 版（需要文字包 v2）</string>
+    <string name="im_wubi_version_needs_pack">98 版需要文字包 v2</string>
     <string name="im_wubi_key_labels">按键显示</string>
-    <string name="im_wubi_key_labels_summary">显示五笔 86 的键名或每个键的全部字根；显示全部字根时，长按键看大图</string>
+    <string name="im_wubi_key_labels_summary">显示所选版本的键名或每个键的全部字根；显示全部字根时，长按键看大图</string>
     <string name="im_wubi_key_labels_none">字母</string>
     <string name="im_wubi_key_labels_names">键名（王土大木工…）</string>
     <string name="im_wubi_key_labels_roots">全部字根（键盘高度紧凑时显示键名）</string>
@@ -905,8 +932,6 @@
     <string name="scroll_list_nine">九键</string>
     <string name="scroll_list_nine_english">九键英文</string>
     <string name="scroll_list_number">数字键盘</string>
-    <string name="scroll_list_phone">电话</string>
-    <string name="scroll_list_datetime">日期时间</string>
     <string name="scroll_list_url">网址</string>
     <string name="scroll_list_email">邮箱</string>
     <string name="scroll_list_editor_hint">点一项选中；长按一项拖到别处。</string>
@@ -1205,6 +1230,8 @@
     <string name="host_offer_pin">以自定义词组的方式置顶</string>
     <string name="host_offer_delete_phrase">从自定义词组中删除</string>
     <string name="host_offer_block">不再显示这个词</string>
+    <string name="host_offer_demote">往后排</string>
+    <string name="host_offer_undemote">取消往后排</string>
     <string name="host_tip_punctuation_enabled">标点: 已启用全角标点。</string>
     <string name="host_tip_punctuation_disabled">标点: 全角标点已禁用。</string>
     <string name="host_tip_traditional">切换到繁体中文: 已启用繁体中文。</string>
@@ -1556,7 +1583,6 @@
     <string name="letter_case_upper">总是大写</string>
     <string name="slot_first">长按首选</string>
     <string name="slot_empty">空</string>
-    <string name="slot_stroke_drawn">在键上划选了笔画筛选时，打着拼音滑这个键按画出的形状算，不发这一笔</string>
     <string name="swipe_slots_hint">点一个键，改它长按弹出的字符，和上滑、下滑做什么。</string>
     <string name="swipe_slots_hint_page">点一个键，改它上滑、下滑做什么，和长按弹出的字符。</string>
     <string name="swipe_slots_hint_function">点一个键，改它上滑、下滑做什么。</string>
@@ -1676,15 +1702,12 @@
     <string name="layout_updated_in_use">已更新 %1$s，%2$s 照常用它</string>
     <string name="layout_used_for">能用在：%1$s</string>
     <string name="layout_for_ims">%1$s的键盘</string>
-    <string name="layout_for_pads">数字键盘：%1$s</string>
+    <string name="layout_for_number">数字键盘</string>
     <string name="layout_for_symbols">符号面板</string>
     <string name="layout_im_pinyin">拼音</string>
     <string name="layout_im_shuangpin">双拼</string>
     <string name="layout_im_english">英文</string>
     <string name="layout_im_table">五笔等码表</string>
-    <string name="layout_pad_full">123</string>
-    <string name="layout_pad_phone">电话</string>
-    <string name="layout_pad_datetime">日期时间</string>
     <string name="layout_info_description">说明：%1$s</string>
     <string name="layout_info_commits">直接打出写好的文字的键：%1$s</string>
     <string name="layout_quoted">「%1$s」</string>
@@ -1748,12 +1771,10 @@
     <string name="layout_lacks_shift">没有 Shift：打不出大写</string>
     <string name="layout_lacks_digits">没有数字键 %1$s</string>
     <string name="layout_lacks_pad_digits">数字输入框里键盘直接是这块，打不出 %1$s</string>
-    <string name="layout_lacks_pad_digits_on">数字键盘「%2$s」打不出 %1$s：这种输入框里键盘直接是这块</string>
     <string name="layout_lacks_letters">没有字母 %1$s（密码框里也用这块键盘）</string>
     <string name="layout_lacks_nine_side">没有九键左列的位置：左列不显示</string>
     <string name="layout_lacks_symbol_categories">没有符号分类的位置：分类不显示</string>
     <string name="layout_lacks_symbol_grid">没有符号格子的位置：没有符号可选</string>
-    <string name="layout_lacks_on_pads">%1$s（数字键盘「%2$s」）</string>
     <string name="layout_finding_pad_letters">键「%1$s」打出的是字母：数字输入框多半不收字母</string>
     <string name="layout_finding_groups">字母分组不对：%1$s</string>
     <string name="layout_finding_hidden_chars">%1$s 里有看不见的字符（控制字符、方向字符、零宽字符或换行）</string>
@@ -1773,7 +1794,6 @@
     <string name="layout_board_number_row">数字行</string>
     <string name="layout_finding_gap_look">空位（gap）的 look=、class= 不起作用</string>
     <string name="layout_finding_backspace_top">backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立</string>
-    <string name="layout_finding_pad_lacks">数字键盘「%1$s」缺 %2$s：这种输入框里打不出来</string>
     <string name="layout_finding_full_lacks">数字键盘缺 %1$s：数字框里打不出来（比如金额的负号、小数点）</string>
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 自带的一样）</string>
     <string name="layout_finding_split_scaled">分体时这一行在「%2$s」有 %1$s 个键，不是 9 或 10 个，分不成左右两半，只能整行缩小</string>
@@ -1799,6 +1819,7 @@
     <string name="guide_enabled">已启用</string>
     <string name="guide_selected">已选好</string>
     <string name="guide_enable_first">先启用%1$s</string>
+    <string name="guide_ime_settings">打开系统的输入法设置</string>
     <string name="guide_enable_go">去启用</string>
     <string name="guide_select_title">选为默认输入法</string>
     <string name="guide_pack_title">导入文字包</string>
@@ -1817,7 +1838,7 @@
     <string name="guide_ims_ticked">已选，第 %1$d 个</string>
     <string name="guide_desc_pinyin">全拼，也能打简拼</string>
     <string name="guide_desc_shuangpin">一个字按两下</string>
-    <string name="guide_desc_wubi">86 版五笔，按字根打，一个字最多四码</string>
+    <string name="guide_desc_wubi">86 版五笔，设置里可换 98 版；按字根打，一个字最多四码</string>
     <string name="guide_desc_cangjie">按日月金木水火土等字根打，码表只有单字</string>
     <string name="guide_desc_erbi">按笔画和部件取码，一个字最多四码</string>
     <string name="guide_desc_wubi_pinyin">五笔和拼音混打，不用切换</string>

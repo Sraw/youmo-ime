@@ -19,7 +19,7 @@ package org.fcitx.fcitx5.android.engine.table
  * @property hint show what is left of each candidate's code
  * @property endKeys keys that end a code (EndKey): the next key commits the first candidate
  * @property selectionKeys keys that pick while something is typed (Selection), for tables whose codes are digits
- * @property roots the table's roots on its letter keys (仓颉, 五笔 86)
+ * @property roots the table's roots on its letter keys (仓颉, 五笔 86 and 98)
  * @property keyLabels what of [roots] the keys show; any but none also shows [TableRoots.inPreedit]'s code as roots
  */
 data class TableOptions(
@@ -65,6 +65,10 @@ data class TableOptions(
 
         /** fcitx's wbpy.conf: 五笔 with its pinyin entries matched as codes (no lookup at all: pinyin mixes in). */
         val WUBI_PINYIN = WUBI.copy(pinyinKey = null)
+
+        /** 98's: 86's options (fcitx5-table-extra's wubi98.conf has them alike), 98's roots. */
+        val WUBI98 = WUBI.copy(roots = TableRoots.WUBI98)
+        val WUBI_PINYIN98 = WUBI_PINYIN.copy(roots = TableRoots.WUBI98)
 
         /** fcitx's cangjie.conf; roots on the keys and in the preedit (日月, not ab). */
         val CANGJIE = TableOptions(

@@ -114,7 +114,7 @@ class InputMethodSettingsTest {
         val shared = listOf(
             AppPrefs.KEY_DRAWING, AppPrefs.STROKE_LIFT, EngineSettings.STROKE_SINGLES, AppPrefs.AUTO_PAIRS, AppPrefs.CALCULATION_REPLACES_SUM, InputMethodSettings.ADDRESSES, AppPrefs.HANDWRITING_PAUSE,
             EngineSettings.PREDICTION, EngineSettings.SPACE_PICKS_PREDICTION, EngineSettings.EMOJI, EngineSettings.BUILT_IN_PHRASES, EngineSettings.MODEL_LEVEL, EngineSettings.CANDIDATE_READING,
-            "${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.FUZZY,
+            "${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.ABBREVIATIONS, EngineSettings.FUZZY,
         )
         assertEquals(shared, sharedKeys())
         appInputMethods.forEach { page ->
@@ -130,7 +130,7 @@ class InputMethodSettingsTest {
     fun eachPageHasItsOwnOptionsAfterTheWayToTheSharedOnes() {
         val own = mapOf(
             InputMethodCatalog.PINYIN to listOf(AppPrefs.PINYIN_KEYBOARD) + nineKeys,
-            InputMethodCatalog.SHUANGPIN to listOf(EngineSettings.SHUANGPIN_PROFILE, AppPrefs.SHUANGPIN_KEYBOARD, EngineSettings.SHUANGPIN_KEYS_SHOWN),
+            InputMethodCatalog.SHUANGPIN to listOf(EngineSettings.SHUANGPIN_PROFILE, AppPrefs.SHUANGPIN_KEYBOARD, EngineSettings.SHUANGPIN_KEYS_SHOWN, EngineSettings.SHUANGPIN_UNPAIRED_SLIPS),
             InputMethodCatalog.ENGLISH to listOf(
                 AppPrefs.ENGLISH_KEYBOARD, AppPrefs.T9_ENGLISH_TYPING, *nineKeys.toTypedArray(),
                 EngineSettings.ENGLISH_SUGGEST, AppPrefs.ENGLISH_AUTO_CAPS, InputMethodSettings.ENGLISH_WORDS,
@@ -138,7 +138,7 @@ class InputMethodSettingsTest {
             InputMethodCatalog.STROKE to listOf(TableSettings.ORDER_POLICY, TableSettings.OFFER_WORDS),
         ) + InputMethodCatalog.TABLES.mapValues { (_, method) ->
             TableSettings.KEYS.toList() + InputMethodSettings.RESET_TABLE_ORDER + AppPrefs.TABLE_KEYBOARD_LAYOUT + listOfNotNull(TableSettings.KEY_LABELS.takeIf { method.options.roots != null })
-        }
+        }.mapValues { (im, keys) -> if (im == InputMethodCatalog.WUBI || im == InputMethodCatalog.WUBI_PINYIN) keys + EngineSettings.WUBI_VERSION else keys }
         assertEquals(appInputMethods.toSet(), own.keys)
         appInputMethods.forEach { page ->
             val keys = keys(page)
@@ -191,7 +191,27 @@ class InputMethodSettingsTest {
         val fuzzy = InputMethodSettings.SHARED.flat().filterIsInstance<Flags>().single()
         assertEquals(EngineSettings.FUZZY, fuzzy.path)
         assertEquals(Fuzzy.entries.map { it.name }.sorted(), fuzzy.flags.map { it.first }.sorted())
-        assertEquals((TableSettings.KEYS + TableSettings.KEY_LABELS).sorted(), keys("engine-wubi").filter { it !in listOf(InputMethodSettings.SHARED_LINK, InputMethodSettings.RESET_TABLE_ORDER, AppPrefs.TABLE_KEYBOARD_LAYOUT) }.sorted())
+        assertEquals((TableSettings.KEYS + TableSettings.KEY_LABELS + EngineSettings.WUBI_VERSION).sorted(), keys("engine-wubi").filter { it !in listOf(InputMethodSettings.SHARED_LINK, InputMethodSettings.RESET_TABLE_ORDER, AppPrefs.TABLE_KEYBOARD_LAYOUT) }.sorted())
+    }
+
+    // one choice on both 五笔 pages; 98 refused while the text pack lacks its tables
+    @Test
+    fun wubisVersionIsOneChoiceAnd98NeedsTheTextPacksTables() {
+        val version = item(InputMethodCatalog.WUBI, EngineSettings.WUBI_VERSION) as Choice
+        assertSame(version, item(InputMethodCatalog.WUBI_PINYIN, EngineSettings.WUBI_VERSION))
+        assertEquals(listOf("86", "98"), version.values)
+        assertEquals("86", version.nearest(""))
+        val was = InputMethodSettings.wubi98Here
+        try {
+            InputMethodSettings.wubi98Here = { false }
+            assertNotNull(version.refused("98"))
+            assertNull(version.refused("86"))
+            InputMethodSettings.wubi98Here = { true }
+            assertNull(version.refused("98"))
+        } finally {
+            InputMethodSettings.wubi98Here = was
+        }
+        assertFalse(EngineSettings.WUBI_VERSION in keys(InputMethodCatalog.CANGJIE))
     }
 
     @Test

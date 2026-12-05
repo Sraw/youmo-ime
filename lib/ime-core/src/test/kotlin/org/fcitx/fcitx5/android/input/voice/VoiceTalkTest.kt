@@ -61,6 +61,33 @@ class VoiceTalkTest {
         assertEquals("我们出去", talk.restNow())
     }
 
+    // tapped to end: what shows, ending with the stop the end's polish would have put there; only what is not typed yet
+    @Test
+    @Uat("VO-78")
+    fun tappedToEndWhatShowsEndsWithAStop() = assertRows(
+        listOf(
+            // heard last, settled, step by step; what is typed at the tap; why the row is there where its text does not say
+            Triple(listOf("今天天气不错，我们出去" to 7), "我们出去。", null),
+            Triple(listOf("今天天气不错，我们出去，" to 7), "我们出去。", null),
+            Triple(listOf("今天天气不错，我们出去吗？" to 7), "我们出去吗？", null),
+            Triple(listOf("今天天气不错，我们出去！" to 7), "我们出去！", null),
+            Triple(listOf("如下：" to 0), "如下：", null),
+            Triple(listOf("see you tomorrow" to 0), "see you tomorrow.", null),
+            Triple(listOf("see you 明天" to 0), "see you明天。", null),
+            Triple(listOf("我们去 Costco" to 0), "我们去Costco。", null),
+            Triple(listOf("嗯，" to 0), null, null),
+            Triple(emptyList<Pair<String, Int>>(), null, "nothing heard: nothing added"),
+            Triple(listOf("今天天气不错，我们" to 7, "今天天气不错，我们走。好" to 11), "好。", "two steps: only what the second left untyped"),
+            Triple(listOf("我们走，" to 3), null, "a comma alone after the typed part: no stray mark"),
+            Triple(listOf("我们走；" to 3), null, "a semicolon alone after the typed part: no stray mark"),
+        ),
+        { (steps, _, why) -> why ?: steps.last().first },
+    ) { (steps, typed, _) ->
+        val talk = VoiceTalk(asItGoes = true)
+        for ((whole, settled) in steps) talk.step(whole, settled)
+        assertEquals(steps.toString(), typed, talk.restShown())
+    }
+
     @Test
     fun aSettledPartChangedAfterAllIsNotDropped() {
         val talk = VoiceTalk(asItGoes = true)

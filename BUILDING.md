@@ -24,11 +24,11 @@ cd youmo-ime
 ```
 
 `:app:packs` 也做语音包，要在 `~/.gradle/gradle.properties` 里写 `youmo.voiceModelDir`（本机放语音模型的目录，绝对路径或 `~/` 开头）；没有它就只做文字包：`./gradlew :app:packTextPack`（导入时用 `uat.py packs --no-voice`）。
-增强语音包（Fun-ASR-Nano，`youmo-voice-fun-v<N>.youmopack`，约 590 MB，导入后替换语音包）另用 `./gradlew :app:packVoiceFunPack`，要 `youmo.voiceFunModelDir`（同样写在 `~/.gradle/gradle.properties` 或用 `-P` 给）；`:app:packs` 不做它，`:app:releaseBundles` 要它。增强语音的运行库只编进 arm64 的安装包。
+增强语音包（Fun-ASR-Nano，`youmo-voice-enhanced-v<N>.youmopack`，约 590 MB，导入后替换语音包）另用 `./gradlew :app:packVoiceFunPack`，要 `youmo.voiceFunModelDir`（同样写在 `~/.gradle/gradle.properties` 或用 `-P` 给）；`:app:packs` 不做它，`:app:releaseBundles` 要它。增强语音的运行库只编进 arm64 的安装包。
 
 只有一个安装包，不申请网络权限，录音权限在第一次用语音输入时才问。词典和模型不在安装包里（只有两种语音共用的 silero VAD 随安装包），而在两个**资源包**里：
 `app/build/packs/` 下的 `youmo-text-v<N>.youmopack`（文字包：拼音、英文、形码、笔画、句子模型、手写）和
-`youmo-voice-v<N>.youmopack`（语音包，可选：语音识别模型），装好应用后在 **设置 → 资源包** 里导入（只在模拟器上也可以用
+`youmo-voice-basic-v<N>.youmopack`（语音包，可选：语音识别模型；0.7.0 和更早的构建叫 `youmo-voice-v<N>`，增强包叫 `youmo-voice-fun-v<N>`，照样能导入），装好应用后在 **设置 → 资源包** 里导入（只在模拟器上也可以用
 `uat/tools/uat.py packs --port <端口>` 从电脑导入，它会先装上 debug 包；真机在设置里导入）。资源包用 Ed25519 签名：local.properties 里写了 `youmo.packKey`（正式私钥的路径）
 就用它签，否则用仓库里的测试密钥签；正式版只认正式公钥（`app/pack-keys/release.pub`），debug 和 benchmark 包两种都认；所以自己打正式版时，要把自己的公钥放进 `app/pack-keys/release.pub` 并设好 `youmo.packKey`，否则它不认自己做出的资源包。
 `./gradlew :app:assembleRelease` 打正式版。默认只编 arm64-v8a（发布的安装包就是它），其他 ABI 用 `-PbuildABI` 指定（逗号分隔可以编几种）：
@@ -47,7 +47,7 @@ rm -rf lib/fcitx5 lib/fcitx5-chinese-addons
 
 构建会自动下载数据，并按 SHA-256 校验：
 
-- libime 发布的词典和码表文本源，rime-stroke 的笔画表；
+- libime 发布的词典和码表文本源，rime-stroke 的笔画表，98五笔小组 98wubi-tables 的 98 五笔含词表（按提交钉住，构建时转成 fcitx 码表文本：`ime-dict-tool wubi98`）；
 - Unicode 的 `emoji-test.txt`、CLDR 的 `annotations/zh.xml`（表情），kfcd/chaizi 的 `chaizi-jt.txt`（拆字）；字卡的笔顺不下载，是仓库里的 `lexicon/stroke-order.tsv`；
 - 语音包的识别模型、词表和语音整理模型（`polish-tagger.ort`、`polish-tagger.json`）不下载，取自 `youmo.voiceModelDir` 指的本机目录，这个目录里的文件要和语音包当前版本的清单 `gradle/voice-pack-v<N>.sha256`（N 是 `app/packs.properties` 的 `voice.version`）一致，不一致时构建失败并说是哪个文件。语音整理模型训练用了只许非商业使用的数据（MagicData-RAMC、RealTalk-CN，见 README「许可与数据」），所以语音包单独授权、仅供非商业使用（CC BY-NC-SA 4.0）；
 - 增强语音包的两个模型（`funasr-encoder-q8_0.gguf`、`qwen3-0.6b-q4_k_m-trim20k.gguf`）同样不下载，取自 `youmo.voiceFunModelDir`，要和 `gradle/voice-fun-pack-v<N>.sha256` 一致；语音整理模型与语音包用同一份；llama.cpp 的源码包按 `lib/funasr/src/main/cpp/cmake/llama-cpp.cmake` 的 SHA-256 下载；
@@ -128,11 +128,11 @@ cd youmo-ime
 ```
 
 `:app:packs` also makes the voice pack and needs `youmo.voiceModelDir` (the local directory of the voice models, absolute or starting `~/`) in `~/.gradle/gradle.properties`; without it, make the text pack alone: `./gradlew :app:packTextPack` (and import with `uat.py packs --no-voice`).
-The enhanced voice pack (Fun-ASR-Nano, `youmo-voice-fun-v<N>.youmopack`, about 590 MB, replacing the voice pack when imported) is `./gradlew :app:packVoiceFunPack` and needs `youmo.voiceFunModelDir` (in `~/.gradle/gradle.properties` too, or as `-P`); `:app:packs` leaves it out, `:app:releaseBundles` needs it. Its runtime is built into arm64 APKs only.
+The enhanced voice pack (Fun-ASR-Nano, `youmo-voice-enhanced-v<N>.youmopack`, about 590 MB, replacing the voice pack when imported) is `./gradlew :app:packVoiceFunPack` and needs `youmo.voiceFunModelDir` (in `~/.gradle/gradle.properties` too, or as `-P`); `:app:packs` leaves it out, `:app:releaseBundles` needs it. Its runtime is built into arm64 APKs only.
 
 There is one APK, with no network permission; the microphone is asked for on first voice use. The dictionaries and models, but for the silero VAD both voices use, are not in
 it but in two **resource packs** under `app/build/packs/`: `youmo-text-v<N>.youmopack` (pinyin, English, shape codes, strokes, sentence
-models, handwriting) and the optional `youmo-voice-v<N>.youmopack` (the speech recognizer), imported under **Settings → Resource packs**
+models, handwriting) and the optional `youmo-voice-basic-v<N>.youmopack` (the speech recognizer; builds up to 0.7.0 named it `youmo-voice-v<N>`, the enhanced one `youmo-voice-fun-v<N>`, imported all the same), imported under **Settings → Resource packs**
 (on an emulator only, also from the computer: `uat/tools/uat.py packs --port <port>`, which installs the debug APK first; on a phone, in Settings). Packs are Ed25519-signed: with the release
 key's path as `youmo.packKey` in local.properties, by it, else by the repository's test key; a release build trusts the release
 key alone (`app/pack-keys/release.pub`), a debug or benchmark build both; so a release build of your own needs your public key in `app/pack-keys/release.pub` and `youmo.packKey` set, else it refuses the packs it builds. `./gradlew :app:assembleRelease` makes the release APK. Only arm64-v8a is built by default (phones, as the released APKs are built, and an arm64 emulator on Apple silicon); another ABI is
@@ -153,7 +153,7 @@ gettext ≥ 0.20 installed; coming back needs the two lines again.
 
 The build downloads its data and checks the SHA-256 of each file:
 
-- the dictionary and code table text sources published by libime, and rime-stroke's stroke table;
+- the dictionary and code table text sources published by libime, rime-stroke's stroke table, and the 98 Wubi group's 98 五笔含词表 from 98wubi-tables (pinned by commit, made fcitx table text at build time: `ime-dict-tool wubi98`);
 - Unicode's `emoji-test.txt` and CLDR's `annotations/zh.xml` (emoji), kfcd/chaizi's `chaizi-jt.txt` (拆字); a character card's stroke orders are not downloaded but `lexicon/stroke-order.tsv` in the repository;
 - for the voice pack, X-ASR's original model archive (for its token list) and silero VAD v4 (the packs still carry it; the app no longer reads it); the voice pack's recognizer model, its tokens and the polish tagger (`polish-tagger.ort`, `polish-tagger.json`) are not downloaded but taken from the local directory `youmo.voiceModelDir` names, whose files must be the ones the voice pack's version lists in `gradle/voice-pack-v<N>.sha256` (N: `voice.version` of `app/packs.properties`; the build fails naming the file that differs). The polish tagger is trained on data allowed for non-commercial use only (MagicData-RAMC, RealTalk-CN; README's "Licences and data"), so the voice pack is licensed apart from the app, for non-commercial use only (CC BY-NC-SA 4.0);
 - the enhanced voice pack's two models (`funasr-encoder-q8_0.gguf`, `qwen3-0.6b-q4_k_m-trim20k.gguf`) are not downloaded either but taken from `youmo.voiceFunModelDir`, matching `gradle/voice-fun-pack-v<N>.sha256`; its polish tagger and silero VAD v4 are the voice pack's; llama.cpp's source archive is downloaded, SHA-256 checked by `lib/funasr/src/main/cpp/cmake/llama-cpp.cmake`;

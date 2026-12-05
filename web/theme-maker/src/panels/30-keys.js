@@ -1,4 +1,4 @@
-// 按键: a range of keys (all, letters, function, space, Return, the picked key, the
+// 按键: a range of keys (all, letters, function, space, Return, the picked keys, a class of the board's keys, the
 // board's every key), a scene, a state, then the face's properties; the line on top says which select= the
 // changes go to, the cascade check under it where each of the picked key's values comes from (the engine's own answer);
 // a sticker (a picture over the face, under the words: a letter drawn as an image), its words hidden or not.
@@ -105,20 +105,31 @@
   };
 
   // what the page chose, kept while the page is open
-  const chosen = { range: 'all', scene: '', state: '' };
+  const chosen = { range: 'all', group: '', scene: '', state: '' };
+  // the built-in zhuyin boards' classes; a layout's own are shown as written
+  const GROUP_LABEL = { initial: '声母', medial: '介音', final: '韵母', tone: '声调' };
 
   /** The range/scene/state choosers and the select= line: shared with 字和图标. */
   function chooser(el, api, rerender, part = '') {
     const { h, row, select } = panels.ui;
     const picked = api.picked();
-    const ranges = F.RANGES.filter(([v]) => v !== 'picked' || picked);
+    const keys = picked ? picked.keys || [picked.key] : [];
+    const groups = api.groups();
+    const names = Object.keys(groups);
+    const ranges = F.RANGES.filter(([v]) => (v !== 'picked' || picked) && (v !== 'class' || names.length));
     if (!ranges.some(([v]) => v === chosen.range)) chosen.range = 'all';
+    if (!names.includes(chosen.group)) chosen.group = names[0] || '';
+    const pickedText = (t) => (keys.length > 1 ? '选中的 ' + keys.length + ' 个键（' + keys.slice(0, 4).join('、') + (keys.length > 4 ? '…' : '') + '）' : t + '（' + picked.key + '）');
+    el.append(row('范围', select(ranges.map(([v, t]) => [v, v === 'picked' && picked ? pickedText(t) : t]), chosen.range, (v) => { chosen.range = v; rerender(); api.repaint(); })));
+    if (chosen.range === 'class') {
+      el.append(row('哪一组', select(names.map((n) => [n, (GROUP_LABEL[n] || n) + '（' + groups[n].length + ' 个键）']), chosen.group, (v) => { chosen.group = v; rerender(); api.repaint(); })));
+    }
     el.append(
-      row('范围', select(ranges.map(([v, t]) => [v, v === 'picked' && picked ? t + '（' + picked.key + '）' : t]), chosen.range, (v) => { chosen.range = v; rerender(); })),
       row('场景', select(F.SCENES, chosen.scene, (v) => { chosen.scene = v; rerender(); })),
       row('状态', select(F.STATES, chosen.state, (v) => { chosen.state = v; rerender(); })),
     );
-    const sel = F.selector(Object.assign({}, chosen, { board: picked && picked.board, key: picked && picked.key, part }));
+    const board = chosen.range === 'class' ? api.board() : picked && picked.board;
+    const sel = F.selector(Object.assign({}, chosen, { board, key: picked && picked.key, keys, part }));
     el.append(h('p', { className: 'selector' }, '这些改动写成 ', h('code', { textContent: sel || '—' })));
     return sel;
   }
@@ -298,5 +309,13 @@
     sourcesTable(el, api, '');
   }
 
-  panels.push({ id: 'keys', label: '按键', ops, render, chooser, sourcesTable });
+  /** The keys the range takes on [board] (several picked, or a group), for the preview to outline; null: none to show. */
+  function outlined(api, board) {
+    const picked = api.picked();
+    if (chosen.range === 'picked' && picked && picked.board === board) return picked.keys;
+    if (chosen.range === 'class') return api.groups()[chosen.group] || null;
+    return null;
+  }
+
+  panels.push({ id: 'keys', label: '按键', ops, render, chooser, sourcesTable, outlined });
 })(typeof window !== 'undefined' ? window : globalThis);

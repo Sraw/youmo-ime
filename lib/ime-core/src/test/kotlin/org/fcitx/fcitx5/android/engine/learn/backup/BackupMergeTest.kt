@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.learn.backup
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.DayCounts
 import org.fcitx.fcitx5.android.engine.learn.First
@@ -341,5 +342,25 @@ class BackupMergeTest {
         assertEquals(20370, merged.dates[35])
         assertEquals(20400, merged.dates[40])
         assertEquals(mapOf(95 to 20370, 100 to 20380), BackupMerge.merge(LearnState(), backup, from = 1L, sameInstall = true, minute = 2000).dates.filterKeys { it >= 95 })
+    }
+
+    // 往后排: both sides', one of each; dropped where that code pins the word, or the word is blocked; no day to move
+    @Test
+    @Uat("PR-74")
+    fun demotionsMergeAsAUnionPinsAndBlocksWinning() {
+        val shi = Code(Kinds.FULL, "shi")
+        val phone = state(10, LearnRecord.DemoteRow(shi, "是", "shi"), LearnRecord.DemoteRow(ni, "拟", "ni"), PinRow(ni, "你", "ni"))
+        val backup = state(
+            100,
+            LearnRecord.DemoteRow(shi, "是", "shi"),
+            LearnRecord.DemoteRow(shi, "时", "shi"),
+            LearnRecord.DemoteRow(ni, "你", "ni"),
+            LearnRecord.DemoteRow(ni, "泥", "ni"),
+        )
+        val merged = BackupMerge.merge(phone, backup, from = 2L, sameInstall = false, minute = 2000, blocked = setOf("泥"))
+        assertEquals(mapOf(shi to setOf(Words.of("是", "shi"), Words.of("时", "shi")), ni to setOf(draft)), merged.demoted)
+        assertEquals(1, merged.snapshot(merged.cut).count { it == LearnRecord.DemoteRow(shi, "是", "shi") })
+        // merged again: nothing new
+        assertEquals(merged.demoted, BackupMerge.merge(merged, backup, from = 2L, sameInstall = false, minute = 2000, blocked = setOf("泥")).demoted)
     }
 }

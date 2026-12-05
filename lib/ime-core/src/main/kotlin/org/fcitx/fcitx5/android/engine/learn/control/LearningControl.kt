@@ -108,6 +108,7 @@ class LearningControl(
     // what writes [r]'s opposite; null if none
     private fun opposite(r: LearnRecord): ((LearnLog) -> Unit)? = when (r) {
         is LearnRecord.Pin -> { log -> log.pin(r.code, r.text, r.reading, !r.on) }
+        is LearnRecord.Demote -> { log -> log.demote(r.code, r.text, r.reading, !r.on) }
         is LearnRecord.NoPredict -> { log -> log.noPredict(r.prev, r.text, !r.on) }
         is LearnRecord.TableBlock -> { log -> log.event { minute, _ -> r.copy(minute = minute, on = !r.on) } }
         else -> null

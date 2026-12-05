@@ -39,6 +39,8 @@ internal class LearningOps(
     private val backup: (BackupOp) -> LearningResult = { LearningResult.Unavailable },
     private val restoreCorrection: (List<String>) -> Unit = {},
     private val resetTableOrder: (String) -> Unit = {},
+    // the table a listed input method types with now: its remembered words are filed under it
+    private val tableOf: (String) -> String = { it },
 ) {
     /** The backups' part in a clear: [invalidate] those saved at or after a minute ([LearningResult.ALL]: all of this install's) before the rewrite, [saveIfOn] a fresh one after. */
     interface Backups {
@@ -180,20 +182,23 @@ internal class LearningOps(
             is LearningOp.Delete -> if (Offer.FORGET in offers) deleteAlike(im, s, op, shown, act) else LearningResult.Unavailable
             is LearningOp.Block -> if (Offer.BLOCK in offers) blockAlike(im, s, op, shown, act) else LearningResult.Unavailable
             is LearningOp.Pin -> event(Offer.PIN, EngineEvent.PIN)
+            is LearningOp.Demote -> if (op.on) event(Offer.DEMOTE, EngineEvent.DEMOTE) else event(Offer.UNDEMOTE, EngineEvent.UNDEMOTE)
             // a phrase file holds it, not the record: no undo
             is LearningOp.Unpin -> if (Offer.DELETE_PHRASE in offers || Offer.DELETE_COMMON_WORD in offers) {
                 if (act(EngineEvent.UNPIN, op.index, op.text)) LearningResult.Done(LearningResult.NO_UNDO) else LearningResult.Unavailable
             } else {
                 event(Offer.UNPIN, EngineEvent.UNPIN)
             }
-            is LearningOp.NoPredict -> {
-                val prev = prediction(s, op.index) ?: return LearningResult.Unavailable
-                // a whole phrase off everywhere, filed after no word
-                val whole = s.why(op.index)?.whole.orEmpty()
-                LearningResult.Done(control.undoable { if (whole.isEmpty()) log().noPredict(prev, op.text, on = true) else log().noPredict("", whole, on = true) })
-            }
+            is LearningOp.NoPredict -> noPredict(s, op)
             is LearningOp.Report -> LearningResult.Text(report(im, s))
         }
+    }
+
+    private fun noPredict(s: Session, op: LearningOp.NoPredict): LearningResult {
+        val prev = prediction(s, op.index) ?: return LearningResult.Unavailable
+        // a whole phrase off everywhere, filed after no word
+        val whole = s.why(op.index)?.whole.orEmpty()
+        return LearningResult.Done(control.undoable { if (whole.isEmpty()) log().noPredict(prev, op.text, on = true) else log().noPredict("", whole, on = true) })
     }
 
     // [asShown] in the engine's text, or null if the list changed since the menu showed. Menus are asked with the
@@ -289,6 +294,8 @@ internal class LearningOps(
             if (Offer.BLOCK in offers) add(MenuItem.BLOCK)
             if (Offer.PIN in offers) add(MenuItem.PIN)
             if (Offer.UNPIN in offers) add(MenuItem.UNPIN)
+            if (Offer.DEMOTE in offers) add(MenuItem.DEMOTE)
+            if (Offer.UNDEMOTE in offers) add(MenuItem.UNDEMOTE)
             if (Offer.DELETE_PHRASE in offers) add(MenuItem.DELETE_PHRASE)
             if (Offer.DELETE_COMMON_WORD in offers) add(MenuItem.DELETE_COMMON_WORD)
             if (prediction(s, op.index) != null) add(MenuItem.NO_PREDICT)
@@ -303,13 +310,16 @@ internal class LearningOps(
         return LearningResult.Menu(op.text, kindOf(im, op.text), items, why, scope)
     }
 
-    private fun kindOf(im: String, text: String) = when {
-        lexicon.addedOf(text).isNotEmpty() -> WordKind.ADDED
-        text in log().state.mine -> WordKind.MINE
-        // a word the table remembered is the user's: deleted, not forgotten
-        log().state.tableWords.keys.any { it.first == im && it.third == text } -> WordKind.MINE
-        log().state.imports.placesOf(text).isNotEmpty() -> WordKind.IMPORTED
-        else -> WordKind.DICTIONARY
+    private fun kindOf(im: String, text: String): WordKind {
+        val table = tableOf(im)
+        return when {
+            lexicon.addedOf(text).isNotEmpty() -> WordKind.ADDED
+            text in log().state.mine -> WordKind.MINE
+            // a word the table remembered is the user's: deleted, not forgotten
+            log().state.tableWords.keys.any { it.first == table && it.third == text } -> WordKind.MINE
+            log().state.imports.placesOf(text).isNotEmpty() -> WordKind.IMPORTED
+            else -> WordKind.DICTIONARY
+        }
     }
 
     /** 复制给开发者: the visible candidates with tier and uses, and the keys typed; never the text before them, nor a prediction's preceding word. */
@@ -341,6 +351,7 @@ internal class LearningOps(
             noPredict = state.noPredict.size,
             habits = habits(),
             saving = log().saving,
+            demoted = state.demoted.values.sumOf { it.size },
         )
     }
 
@@ -351,6 +362,8 @@ internal class LearningOps(
             LearningOp.Listed.NO_PREDICT -> state.noPredict.sortedWith(compareBy({ it.first }, { it.second })).map { (prev, text) -> ListedItem(null, prev, text) }
             LearningOp.Listed.TABLE_BLOCKS -> state.tableBlocks.entries.sortedWith(compareBy({ it.key.first }, { it.key.second }))
                 .flatMap { (key, texts) -> texts.sorted().map { ListedItem(Code(Kinds.table(key.first), key.second), "", it, blocked = true) } }
+            LearningOp.Listed.DEMOTED -> state.demoted.entries.sortedWith(compareBy({ it.key.kind }, { it.key.keys }))
+                .flatMap { (code, set) -> set.sortedWith(compareBy({ it.text }, { it.reading })).map { ListedItem(code, "", it.text, it.reading, demoted = true) } }
         }
     }
 
@@ -361,6 +374,7 @@ internal class LearningOps(
             when {
                 code == null -> log.noPredict(item.prev, item.text, on = false)
                 item.blocked -> log.event { minute, _ -> LearnRecord.TableBlock(minute, Kinds.tableOf(code.kind), code.keys, item.text, on = false) }
+                item.demoted -> log.demote(code, item.text, item.reading, on = false)
                 else -> log.pin(code, item.text, item.reading, on = false)
             }
         }

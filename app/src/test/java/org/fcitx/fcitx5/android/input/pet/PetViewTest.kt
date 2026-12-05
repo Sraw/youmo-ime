@@ -9,6 +9,7 @@ import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Rect
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -20,6 +21,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.core.CapabilityFlags
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.RasterPacks
+import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.input.floating.BoardFollowers
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyMotionSwitch
@@ -144,6 +146,46 @@ class PetViewTest {
         assertEquals(Color.WHITE, out.getPixel(50, 50))
         assertEquals(Color.WHITE, out.getPixel(89, 50))
         assertEquals(Color.TRANSPARENT, out.getPixel(90, 50))
+    }
+
+    // an opaque frame of [w] × [h] px as [place]'s pet in a box [size] px square, its drawn rows and columns
+    private fun opaque(w: Int, h: Int, size: Int, place: Pet.Place, cellPx: Int = 0): Pair<PetView, Rect> {
+        val sheet = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLACK) }
+        val file = File(folder.root, "pet-idle.png").apply { writeBytes(ByteArrayOutputStream().also { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()) }
+        val pet = Pet(place, Pet.Align.TOP_END, 40.0, 0.0, 0.0, mapOf(Name.IDLE to PetState(file.path, 1, 1, 4, PetLimits.resting(Name.IDLE))))
+        val v = shown(PetView(activity, pet, size, PetFrames.BUDGET_BYTES, cellPx))
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { v.draw(Canvas(it)) }
+        val rows = (0 until size).filter { y -> (0 until size).any { x -> Color.alpha(out.getPixel(x, y)) > 0 } }
+        val columns = (0 until size).filter { x -> (0 until size).any { y -> Color.alpha(out.getPixel(x, y)) > 0 } }
+        return v to Rect(columns.first(), rows.first(), columns.last() + 1, rows.last() + 1)
+    }
+
+    private class Drawn(val why: String, val w: Int, val h: Int, val size: Int, val place: Pet.Place, val expected: Any, val read: (Rect) -> Any = { it })
+
+    // the user's report: 28 px frames five times in a 154 px box left the feet 7 px over the keyboard's top
+    @Test
+    fun standingAboveItsLowestDrawnRowIsTheBoxBottom() = assertRows(
+        listOf(
+            Drawn("standing: on the bottom, across at the middle", 28, 28, 154, Pet.Place.ABOVE, Rect(7, 14, 147, 154)),
+            Drawn("at a corner: at the middle as before", 28, 28, 154, Pet.Place.KEYBOARD, Rect(7, 7, 147, 147)),
+            Drawn("aFrameNotSquareStandsOnTheBoxBottomToo: a whole number of times", 20, 10, 100, Pet.Place.ABOVE, Rect(0, 50, 100, 100)),
+            Drawn("aFrameNotSquareStandsOnTheBoxBottomToo: at the bar's end, at the middle", 20, 10, 100, Pet.Place.BAR_END, Rect(0, 25, 100, 75)),
+            // smoothed edges: only its bottom is exact
+            Drawn("aFrameNotSquareStandsOnTheBoxBottomToo: shrunk by its long side", 200, 100, 154, Pet.Place.ABOVE, 154) { it.bottom },
+            Drawn("aFrameNotSquareStandsOnTheBoxBottomToo: taller than wide", 10, 20, 100, Pet.Place.ABOVE, 100) { it.bottom },
+        ),
+        { it.why },
+    ) { row ->
+        assertEquals(row.expected, row.read(opaque(row.w, row.h, row.size, row.place).second))
+    }
+
+    @Test
+    fun theCellsItTakesFollowItsFeet() {
+        // drawn rows 14–153 standing, 7–146 at a corner: in 10 px cells, 1–15 and 0–14
+        val (above, _) = opaque(28, 28, 154, Pet.Place.ABOVE, cellPx = 10)
+        assertEquals(1 to 16, above.hit.minOf { it.top } to above.hit.maxOf { it.bottom })
+        val (corner, _) = opaque(28, 28, 154, Pet.Place.KEYBOARD, cellPx = 10)
+        assertEquals(0 to 15, corner.hit.minOf { it.top } to corner.hit.maxOf { it.bottom })
     }
 
     @Test

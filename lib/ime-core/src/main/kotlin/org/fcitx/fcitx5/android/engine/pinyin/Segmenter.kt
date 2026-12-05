@@ -31,4 +31,7 @@ fun interface Segmenter {
 
     /** Equal values type alike (keys a common-word index). */
     val typing: Any get() = Syllables
+
+    /** 简拼 (the settings' switch): false, a key read as an initial alone only at the end, as a syllable still being typed. */
+    val initialsAlone: Boolean get() = true
 }

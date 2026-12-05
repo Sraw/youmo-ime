@@ -45,8 +45,6 @@ object LayoutCheck {
         val pads: List<String>,
         val commits: List<String>,
         val minApp: String,
-        /** The pads its number board lacks a digit, ⌫, Return or 返回 on. */
-        val padsLacking: List<String> = emptyList(),
     ) {
         val ok: Boolean get() = errors.isEmpty()
     }
@@ -138,7 +136,7 @@ object LayoutCheck {
         val ims = ims(layout, sources)
         val shown = scenes(layout, fragments, ims, pads)
         shown.errors.forEach(newRule)
-        base?.let { b -> warnings += LayoutLacks.lacks(layout, fragments, b, baseFragments(b, sources), pads, shown.padNeeds) }
+        base?.let { b -> warnings += LayoutLacks.lacks(layout, fragments, b, baseFragments(b, sources), shown.padNeeds) }
         warnings += shown.blank
         warnings += LayoutLacks.padLetters(layout, fragments)
         val commits = newCommits(layout, base, base?.let { baseFragments(it, sources) }.orEmpty(), sources.names)
@@ -154,8 +152,7 @@ object LayoutCheck {
             gapLooks(source).forEach { warnings += it }
             shown.bottomLeft?.let { warnings += it }
         }
-        val padsLacking = pads.filter { !shown.padNeeds[it].isNullOrEmpty() }
-        return Report(errors, warnings, layout.family, ims, pads, commits, minAppWithWarnings(minApp, warnings), padsLacking)
+        return Report(errors, warnings, layout.family, ims, pads, commits, minAppWithWarnings(minApp, warnings))
     }
 
     // a board lacking keys, or one blank somewhere, an older app refuses: the file says so
@@ -714,16 +711,11 @@ object LayoutCheck {
     // the lowest compact landscape keyboard gives the built-in columns about 25 dp an item
     private const val SCROLL_ITEM_DP = 20.0
 
-    // a phone's `+ * #`, a date's `- / :`, the full pad's `-` and `.`, as every number field has it; [column]: what the
-    // scroll columns show there by default, which the user may change
+    // the full pad's `-` and `.`, as every number field has it; [column]: what the scroll columns show there by default,
+    // which the user may change
     private fun padLacks(pad: String, keys: List<ExpandedKey>, column: List<String>): Finding? {
         val types = keys.mapNotNull { typed(it.attrs.actions["send"]) }.toSet() + column
-        val told = when (pad) {
-            "phone" -> listOf("+", "*", "#")
-            "datetime" -> listOf("-", "/", ":")
-            "full" -> listOf("-", ".")
-            else -> emptyList()
-        }.filter { it !in types }
+        val told = (if (pad == "full") listOf("-", ".") else emptyList()).filter { it !in types }
         return told.takeIf { it.isNotEmpty() }?.let { Finding(0, "pad-lacks", listOf(pad, it.joinToString(" "))) }
     }
 

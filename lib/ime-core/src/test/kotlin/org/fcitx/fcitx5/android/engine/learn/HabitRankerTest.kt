@@ -177,6 +177,17 @@ class HabitRankerTest {
         assertEquals(listOf(Tier.DICTIONARY, Tier.DICTIONARY, Tier.IMPORTED, Tier.IMPORTED), ranked.map { it.tier })
     }
 
+    // a list read on has more spelt as the code: the imports' place is the same in the first read and the longer
+    @Test
+    fun importsGoAfterTheLastSpeltAsTheCodeAmongTheFirstSixteenOnly() {
+        val code = Code(Kinds.FULL, "wxm")
+        val dictionary = (0 until HabitRanker.IMPORTS_AFTER + 4).map { item("词$it", exact = true) }
+        val ranked = rank(code, "", *(dictionary + item("吴晓敏", imported = true)).toTypedArray())
+        assertEquals(HabitRanker.IMPORTS_AFTER, ranked.indexOfFirst { it.value == "吴晓敏" })
+        val read = rank(code, "", *(dictionary.take(HabitRanker.IMPORTS_AFTER + 1) + item("吴晓敏", imported = true)).toTypedArray())
+        assertEquals(HabitRanker.IMPORTS_AFTER, read.indexOfFirst { it.value == "吴晓敏" })
+    }
+
     @Test
     fun anImportedItemTheDecoderHadFirstIsNotTheOriginalFirst() {
         val code = Code(Kinds.FULL, "wxm")

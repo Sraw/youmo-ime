@@ -79,8 +79,7 @@ class SwipeSlotsUatTest {
     }
 
     // a stroke set on a key's swipe: its icon drawn, swiped up the engine's stroke key sent, nothing committed first;
-    // under 笔画筛选 with pinyin typed the swipe on a letter key is a stroke drawn, and 九键's 1 starts one too, so its
-    // slot's sent only where no stroke is drawn
+    // under 笔画筛选 with pinyin typed too, the key's own way winning over the stroke drawn (on 九键's 1 as well)
     @Test
     @Uat("ST-120")
     fun aStrokeSlotSendsItsStroke() {
@@ -91,8 +90,8 @@ class SwipeSlotsUatTest {
                 Row("nine keys, 在键上划 off, pinyin typed: the slot's stroke, to filter by", ImKeyboard.NINE_KEYS, KeyDrawing.Off, "wang", listOf(true)),
                 Row("nine keys, 在键上划 off, nothing typed: the stroke key still, never DEF (the engine drops it)", ImKeyboard.NINE_KEYS, KeyDrawing.Off, "", listOf(true)),
                 Row("nine keys, 笔画筛选, nothing typed: no stroke drawn then, so the slot's", ImKeyboard.NINE_KEYS, KeyDrawing.StrokeFilter, "", listOf(true)),
-                Row("nine keys, 笔画筛选, pinyin typed: a stroke drawn, up none; the slot not reached", ImKeyboard.NINE_KEYS, KeyDrawing.StrokeFilter, "wang", listOf()),
-                Row("nine keys' 1, 笔画筛选, pinyin typed: a stroke starts on it too (the 3×3), up none; the slot not reached", ImKeyboard.NINE_KEYS, KeyDrawing.StrokeFilter, "wang", listOf(), nine = "1"),
+                Row("nine keys, 笔画筛选, pinyin typed: the slot's, not the stroke drawn (up, none)", ImKeyboard.NINE_KEYS, KeyDrawing.StrokeFilter, "wang", listOf(true)),
+                Row("nine keys' 1, 笔画筛选, pinyin typed: a stroke starts on it too (the 3×3), the slot's all the same", ImKeyboard.NINE_KEYS, KeyDrawing.StrokeFilter, "wang", listOf(true), nine = "1"),
                 Row("nine keys' 1, 笔画筛选, nothing typed: no stroke drawn then, so the slot's", ImKeyboard.NINE_KEYS, KeyDrawing.StrokeFilter, "", listOf(true), nine = "1"),
                 Row("nine keys' 1, 在键上划 off, pinyin typed: the slot's", ImKeyboard.NINE_KEYS, KeyDrawing.Off, "wang", listOf(true), nine = "1"),
                 Row("nine keys' 1, 滑行输入, pinyin typed: no stroke drawn (the nine keys never glide), so the slot's", ImKeyboard.NINE_KEYS, KeyDrawing.Glide, "wang", listOf(true), nine = "1"),
@@ -122,6 +121,29 @@ class SwipeSlotsUatTest {
                 close()
             }
         }
+    }
+
+    // GitHub #14: q's 下滑 set to 笔画：横, swiped down while pinyin was typed under 笔画筛选, drew 竖
+    @Test
+    @Uat("KB-144")
+    fun underStrokeFilterAKeysOwnWayWinsItsOtherWaysAndOtherKeysStillDraw() {
+        fun stroke(c: Char) = "sym=${UNICODE + Keyboard.strokeKey(c)},"
+        prefs.set(internal.keySwipes, SwipeSlots.Default.with("full/q", up = false, SwipeSlot.Command(KeyCommand.StrokeHeng)).serialize())
+        prefs.set(AppPrefs.getInstance().keyboard.keyDrawing, KeyDrawing.StrokeFilter)
+        val h = harness(ImKeyboard.FULL)
+        h.api.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf("wo"), intArrayOf(0), 2), FormattedText.Empty, FormattedText.Empty)
+        h.emit(h.api.inputPanelCached)
+        fun swiped(label: String, dy: Float): List<String> {
+            h.api.calls.clear()
+            val key = h.key(label)
+            h.swipe(key, 0f, key.height * dy)
+            h.idle()
+            return h.sent().mapNotNull { Regex("sym=\\d+,").find(it)?.value }
+        }
+        assertEquals("q down: its own 横, no 竖 drawn", listOf(stroke('h')), swiped("q", 1.3f))
+        assertEquals("w down, nothing set: 竖 drawn", listOf(stroke('s')), swiped("w", 1.3f))
+        assertEquals("q up, nothing set that way: a stroke drawn up, none", emptyList<String>(), swiped("q", -1.3f))
+        assertEquals("", h.field.text.toString())
     }
 
     @Test

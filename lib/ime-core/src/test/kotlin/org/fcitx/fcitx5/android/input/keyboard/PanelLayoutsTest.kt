@@ -16,7 +16,7 @@ import org.junit.Test
 // the number keyboard's and the symbol panel's user layout
 class PanelLayoutsTest {
 
-    private val numbers = CustomChoice("my-num", "大数字", "number", "number", pads = listOf("full", "datetime"))
+    private val numbers = CustomChoice("my-num", "大数字", "number", "number", pads = listOf("full"))
     private val symbols = CustomChoice("my-sym", "符号", "symbols", "symbols")
 
     @Test
@@ -32,7 +32,8 @@ class PanelLayoutsTest {
             LayoutImport.layout("""<keyboard xmlns="https://youmo-ime/layout/1" id="my-num" name="n" family="number" based-on="number"$attrs><row><key id="a" label="a"/></row></keyboard>""")!!,
         )
         assertEquals(listOf("full"), pads(""))
-        assertEquals(listOf("phone", "datetime"), pads(""" pads="phone datetime""""))
+        // 0.7.0's phone and date pads: their fields have the full one now
+        assertEquals(listOf("full"), pads(""" pads="phone datetime""""))
         assertEquals(emptyList<String>(), PanelLayouts.pads(LayoutImport.layout("""<keyboard xmlns="https://youmo-ime/layout/1" id="my-sym" name="s" family="symbols" based-on="symbols"><row><key id="a" label="a"/></row></keyboard>""")!!))
     }
 
@@ -54,8 +55,7 @@ class PanelLayoutsTest {
     @Test
     fun aNumberBoardDrawsThePadsItIsFor() {
         assertTrue(PanelLayouts.draws(numbers, NumberPad.FULL))
-        assertTrue(PanelLayouts.draws(numbers, NumberPad.DATETIME))
-        assertFalse(PanelLayouts.draws(numbers, NumberPad.PHONE))
+        assertFalse(PanelLayouts.draws(numbers.copy(pads = emptyList()), NumberPad.FULL))
         assertFalse(PanelLayouts.draws(null, NumberPad.FULL))
     }
 

@@ -64,6 +64,7 @@ class OpenCCDict internal constructor(
  * (text ends at the first NUL), then each chain step converts **each segment on its own**, so no match crosses a
  * segment; STPhrases/STCharacters is a group: the **first** dictionary with a match, not the longest of the two.
  * A lone surrogate is one character, as its CESU-8 form is to OpenCC. Data frozen at 1.2.0.
+ * A form [convert]'s `withheld` names is not written: the source is kept ([kept]).
  */
 class ChineseConverter(
     private val phrases: OpenCCDict,
@@ -74,12 +75,13 @@ class ChineseConverter(
     private val group = listOf(phrases, characters)
     private val chain2 = listOf(variants)
 
-    fun convert(text: String): String {
+    /** [withheld]: a character (as text) the user blocked, asked only of forms the conversion would write. */
+    fun convert(text: String, withheld: (String) -> Boolean = { false }): String {
         val nul = text.indexOf('\u0000')
         val end = if (nul < 0) text.length else nul
         val out = StringBuilder(end)
         for (segment in segment(text, end)) {
-            out.append(convert(convert(segment, group), chain2))
+            out.append(convert(convert(segment, group, withheld), chain2, withheld))
         }
         return out.toString()
     }
@@ -104,7 +106,7 @@ class ChineseConverter(
         return segments
     }
 
-    private fun convert(segment: String, dicts: List<OpenCCDict>): String {
+    private fun convert(segment: String, dicts: List<OpenCCDict>, withheld: (String) -> Boolean): String {
         val out = StringBuilder(segment.length)
         var i = 0
         while (i < segment.length) {
@@ -112,8 +114,9 @@ class ChineseConverter(
             for (dict in dicts) {
                 val m = dict.matchPrefix(segment, i, segment.length)
                 if (m >= 0) {
-                    out.append(dict.value(m))
-                    i += dict.keyLength(m)
+                    val length = dict.keyLength(m)
+                    out.append(kept(segment.substring(i, i + length), dict.value(m), withheld))
+                    i += length
                     matched = true
                     break
                 }
@@ -124,6 +127,22 @@ class ChineseConverter(
                 i += n
             }
         }
+        return out.toString()
+    }
+
+    /**
+     * [value] for [key], each withheld form back to its source character; a value of another length cannot be lined
+     * up, so a withheld form in it keeps the whole key. The data has only the first of a one-to-many character's forms
+     * (台: 臺 of 臺 檯 颱), and the others are other words (檯 is a desk), so the source stands in, not the next form.
+     */
+    private fun kept(key: String, value: String, withheld: (String) -> Boolean): String {
+        if (key == value) return value
+        val keys = key.codePoints().toArray()
+        val values = value.codePoints().toArray()
+        fun held(cp: Int) = withheld(String(Character.toChars(cp)))
+        if (keys.size != values.size) return if (values.any { it !in keys && held(it) }) key else value
+        val out = StringBuilder(value.length)
+        for (j in values.indices) out.appendCodePoint(if (values[j] != keys[j] && held(values[j])) keys[j] else values[j])
         return out.toString()
     }
 

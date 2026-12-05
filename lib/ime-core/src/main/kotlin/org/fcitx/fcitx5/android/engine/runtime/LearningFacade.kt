@@ -59,6 +59,8 @@ internal class LearningFacade(
     putAddresses: (AddressData, merge: Boolean) -> Unit = { _, _ -> },
     private val unkept: () -> Unit = {},
     private val openAppend: (LogFile) -> OutputStream = LogFile::append,
+    // the table a listed input method types with now (EngineSettings.tableOf)
+    private val tableOf: (String) -> String = { it },
 ) {
     // imported words: in the learning record, told to the user model
     val imports = ImportLayer(::learnLog, { lexicon.user() }, { lexicon.isBlockedWord(it) }, invalidate, learnClock)
@@ -188,7 +190,7 @@ internal class LearningFacade(
             first = first,
             // a clear forgets backups holding what it clears first, and saves one of what is left after
             backups = backups, backup = backups::run, restoreCorrection = { english.restoreCorrection(it) },
-            resetTableOrder = ::resetTableOrder,
+            resetTableOrder = ::resetTableOrder, tableOf = tableOf,
         )
     }
 
@@ -249,9 +251,9 @@ internal class LearningFacade(
 
     val habits: Habits = LogHabits(::learnLog, onError)
 
-    /** 恢复码表顺序: forgets table [im]'s learned order, keeping pins and blocks; nothing for non-tables. */
+    /** 恢复码表顺序: forgets table [im]'s learned order (the version typed now's: [tableOf]), keeping pins and blocks; nothing for non-tables. */
     fun resetTableOrder(im: String) {
-        if (im in TABLES) openHabits().resetTableOrder(im)
+        if (im in TABLES) openHabits().resetTableOrder(tableOf(im))
     }
 
     /** Reopened at its next use. */

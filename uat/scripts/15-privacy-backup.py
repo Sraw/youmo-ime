@@ -356,3 +356,6 @@ case("PR-68", needs="jvm:ThemeLayoutsToListTest.aBackupOf060sPacksIsListedAtTheS
 
 
 case("PR-71", needs="release:这一版的备份卸载后装 0.6.2 恢复；发版时手动跑")(lambda d: None)
+
+
+case("PR-05", needs="manual:密码框里展开的工具栏和数字行的截图、收起键盘再点回框里又展开；栏上的规则由 ToolbarSituationsUatTest 查，还没写成脚本，在模拟器上手工跑")(lambda d: None)

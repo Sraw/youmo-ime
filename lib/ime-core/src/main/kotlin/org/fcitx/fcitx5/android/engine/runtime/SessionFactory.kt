@@ -9,17 +9,16 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN_KEYS
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN_KEYS18
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN_KEYS_OWN
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN_NINE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN_KEYS14
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN_KEYS18
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN_NINE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.STROKE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.T9
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN_NINE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.filtersByStrokes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.writesOnKeys
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
 import org.fcitx.fcitx5.android.engine.TableMethod
 import org.fcitx.fcitx5.android.engine.data.NgramModel.Companion.NO_WORD
 import org.fcitx.fcitx5.android.engine.data.PinyinData
@@ -163,10 +162,10 @@ internal class SessionFactory(
         // 中英混输: full pinyin's and 双拼's, every keyboard; read only for them (English and tables need no pinyin data)
         val latin by lazy { if (s.latinWords) assets.latinWords else null }
         val userLatin = if (s.latinWords) latinWords else null
-        fun keys(letters: NineKeyLetters) = T9Segmenter(s.fuzzy, abbreviations = false, letters = letters, neighbours = s.typos, latin = latin, userLatin = userLatin)
+        fun keys(letters: NineKeyLetters) = T9Segmenter(s.fuzzy, abbreviations = false, letters = letters, neighbours = s.typos, latin = latin, userLatin = userLatin, initialsAlone = s.abbreviations)
         return when (im) {
             PINYIN -> {
-                val segmenter = PinyinSegmenter(s.fuzzy, s.typos, neighbours = s.typos, latin = latin, userLatin = userLatin)
+                val segmenter = PinyinSegmenter(s.fuzzy, s.typos, neighbours = s.typos, latin = latin, userLatin = userLatin, initialsAlone = s.abbreviations)
                 val pinyin = pinyinSession(segmenter, spell = false, chaizi = chaizi(s.chaizi))
                 GlideSession(strokeLookup(pinyin, StrokeLookup.KEY), syllableBoundary, blocked = glideHeldBack(), heldBack = heldBack(pinyin), blockOther = ::blockOtherReading) { g, n -> pinyinGlide.decode(g.path, g.layout, n) }
             }
@@ -182,8 +181,8 @@ internal class SessionFactory(
             }
             // zhuyin: the nine keys' way with symbols for letters and a tone as separator; learned under zy:nine and
             // zy:dachen, apart from pinyin's keyboards; both read slipped keys
-            ZHUYIN_NINE -> pinyinSession(T9Segmenter(s.fuzzy, abbreviations = false, letters = ZhuyinKeys.NINE, toneAllows = assets.pinyinData.tones::allows, neighbours = s.typos), spell = true, kind = Kinds.ZHUYIN_NINE)
-            ZHUYIN -> pinyinSession(T9Segmenter(s.fuzzy, abbreviations = false, letters = ZhuyinKeys.DACHEN, toneAllows = assets.pinyinData.tones::allows, neighbours = s.typos), spell = true, kind = Kinds.ZHUYIN_DACHEN)
+            ZHUYIN_NINE -> pinyinSession(T9Segmenter(s.fuzzy, abbreviations = false, letters = ZhuyinKeys.NINE, toneAllows = assets.pinyinData.tones::allows, neighbours = s.typos, initialsAlone = s.abbreviations), spell = true, kind = Kinds.ZHUYIN_NINE)
+            ZHUYIN -> pinyinSession(T9Segmenter(s.fuzzy, abbreviations = false, letters = ZhuyinKeys.DACHEN, toneAllows = assets.pinyinData.tones::allows, neighbours = s.typos, initialsAlone = s.abbreviations), spell = true, kind = Kinds.ZHUYIN_DACHEN)
             ENGLISH -> {
                 val data = englishData()
                 EnglishSession(
@@ -209,7 +208,8 @@ internal class SessionFactory(
             // learned under spk: (CommitRecorder)
             // Latin words on the nine keys too, though they cost each key there a quarter more (0.43 → 0.55 ms p50; the user's call, D78)
             SHUANGPIN_KEYS18, SHUANGPIN_KEYS14, SHUANGPIN_NINE -> pinyinSession(
-                GroupedShuangpinSegmenter(s.scheme, KeyboardPair.lettersOf(im), s.fuzzy, neighbours = s.typos, latin = latin, userLatin = userLatin),
+                GroupedShuangpinSegmenter(s.scheme, KeyboardPair.lettersOf(im), s.fuzzy, neighbours = s.typos, latin = latin, userLatin = userLatin, initialsAlone = s.abbreviations,
+                    unpairedSlips = s.shuangpinUnpairedSlips),
                 spell = true, keysShown = s.shuangpinKeysShown, kind = Kinds.shuangpin(s.shuangpin), chaizi = keyedChaizi(s, KeyboardPair.lettersOf(im), s.scheme),
             )
             SHUANGPIN -> shuangpin(s, latin, userLatin)
@@ -221,7 +221,7 @@ internal class SessionFactory(
         val spelling = PinyinGlide.Spelling.shuangpin(s.scheme)
         // one 拆字 switch for full pinyin's u and full 双拼's capital U (乱序17's from D's key list)
         val capitalU = s.chaizi
-        val segmenter = ShuangpinSegmenter(s.scheme, s.fuzzy, s.typos, neighbours = s.typos, latin = latin, userLatin = userLatin, capitalU = capitalU)
+        val segmenter = ShuangpinSegmenter(s.scheme, s.fuzzy, s.typos, neighbours = s.typos, latin = latin, userLatin = userLatin, capitalU = capitalU, initialsAlone = s.abbreviations, unpairedSlips = s.shuangpinUnpairedSlips)
         val parts = if (capitalU) ShuangpinParts(s.scheme, chaizi(on = true)) else chaizi(on = false)
         val pinyin = pinyinSession(segmenter, spell = true, keysShown = s.shuangpinKeysShown, chaizi = parts, kind = Kinds.shuangpin(s.shuangpin))
         return GlideSession(
@@ -249,8 +249,9 @@ internal class SessionFactory(
         )
     }
 
-    private fun table(im: String, s: EngineSettings): Session {
-        val method = TABLES[im] ?: throw IllegalArgumentException("no input method $im")
+    // [listed]'s session over the table it types with now ([EngineSettings.tableOf]), whose id files what it learns
+    private fun table(listed: String, s: EngineSettings): Session {
+        val (im, method) = s.tableMethodOf(listed) ?: throw IllegalArgumentException("no input method $listed")
         val table = tables.table(im)
         // nothing offered to remember where nothing is learned
         val options = tableOptions(method, s).let { o ->

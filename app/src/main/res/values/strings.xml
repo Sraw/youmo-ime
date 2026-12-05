@@ -249,6 +249,8 @@
     <string name="theme_migrated">Theme has been migrated to the current version</string>
     <string name="theme_imported_renamed">“%1$s” is the name of another theme: saved as “%2$s”</string>
     <string name="choose_input_method">Choose input method</string>
+    <string name="system_input_method_settings">System keyboard settings</string>
+    <string name="system_input_method_settings_missing">This phone has no keyboard settings page to open</string>
     <string name="edit_clipboard">Edit clipboard</string>
     <string name="clipboard_edit_text_hint">Clipboard content</string>
     <string name="clipboard_copy_too_large">Too large to copy to the clipboard</string>
@@ -305,6 +307,8 @@
     <string name="clipboard_mask_sensitive">Mask sensitive data (such as passwords)</string>
     <string name="clipboard_clear_urls">Remove tracking parameters from links</string>
     <string name="clipboard_clear_urls_summary">Clean copied links with ClearURLs rules before they enter clipboard history. The system clipboard is left unchanged.</string>
+    <string name="clipboard_move_used_first">Move pasted entries to the top</string>
+    <string name="clipboard_move_used_first_summary">Entries pasted from Recent (also from the bar\'s suggestion and Split into words) go to the top. Off: ordered by when they were copied.</string>
     <string name="auto_pairs">Type brackets and quotes in pairs</string>
     <string name="calculation_replaces_sum">Tapping a sum\'s result replaces the sum</string>
     <string name="space_swipe_move_cursor">Swipe space to move the cursor</string>
@@ -406,6 +410,8 @@
     <string name="toolbar_divider">Below: always on the bar\'s right</string>
     <string name="toolbar_reset">Reset to default</string>
     <string name="toolbar_trad_simp">Simplified / Traditional</string>
+    <string name="toolbar_punctuation">Chinese / English punctuation</string>
+    <string name="toolbar_number_row">Number row</string>
     <string name="toolbar_word_hint_summary">English: word suggestions, or each letter typed as it is</string>
     <string name="word_hint_on">Word suggestions: on</string>
     <string name="word_hint_off">Word suggestions: off</string>
@@ -425,6 +431,8 @@
     <string name="learning_block">Block</string>
     <string name="learning_pin">Pin first</string>
     <string name="learning_unpin">Unpin</string>
+    <string name="learning_demote">Move down</string>
+    <string name="learning_undemote">Stop moving down</string>
     <string name="learning_delete_phrase">Delete from custom phrase</string>
     <string name="learning_no_predict">Don\'t suggest after this word</string>
     <string name="learning_why">Why is it here?</string>
@@ -432,6 +440,7 @@
     <string name="learning_block_under_code">“%1$s” will no longer show under the code typed; other codes and other input methods keep it.</string>
     <string name="learning_block_confirm">Block it</string>
     <string name="learning_why_pinned">Pinned first under these keys</string>
+    <string name="learning_why_demoted">Moved down under these keys by you: pick it once and it ranks as before</string>
     <string name="learning_why_first_here">Picked twice in a row after the word before it</string>
     <string name="learning_why_across">You often pick it over the first, and used it a lot lately</string>
     <string name="learning_why_alone">A word you typed, read by its initials</string>
@@ -451,6 +460,8 @@
     <string name="learning_done_block">Blocked “%1$s”</string>
     <string name="learning_done_pin">Pinned “%1$s”</string>
     <string name="learning_done_unpin">Unpinned “%1$s”</string>
+    <string name="learning_done_demote">Moved “%1$s” down</string>
+    <string name="learning_done_undemote">“%1$s” no longer moved down</string>
     <string name="learning_done_delete_phrase">Deleted “%1$s” from custom phrases</string>
     <string name="learning_done_no_predict">“%1$s” no longer suggested here</string>
     <string name="learning_undo_gone">Too late to undo</string>
@@ -461,7 +472,7 @@
     <string name="learning_span_ten_minutes">The last 10 minutes</string>
     <string name="learning_span_hour">The last hour</string>
     <string name="learning_span_today">Today</string>
-    <string name="learning_clear_recent_message">Everything learned in this time is forgotten, as if you had not typed then. What you did yourself stays: quick input, pins, blocks, suggestions turned off, deletes, imports, words added, English words no longer corrected; files you exported are not touched. Auto backups saved in this time are dropped and a new one saved; you can no longer go back to before a restore.</string>
+    <string name="learning_clear_recent_message">Everything learned in this time is forgotten, as if you had not typed then. What you did yourself stays: quick input, pins, words moved down, blocks, suggestions turned off, deletes, imports, words added, English words no longer corrected; files you exported are not touched. Auto backups saved in this time are dropped and a new one saved; you can no longer go back to before a restore.</string>
     <string name="learning_clear">Clear</string>
     <string name="learning_cleared">Cleared</string>
     <string name="learning_not_done">The candidates changed: nothing done</string>
@@ -478,9 +489,11 @@
     <string name="learning_use_habits">Use my typing habits</string>
     <string name="learning_use_habits_summary">Off, the keyboard is as just installed: it learns nothing and uses nothing of yours but the blocks. For lending the phone; the same switch as in ⋯</string>
     <string name="my_words_pinned">Pinned words</string>
+    <string name="my_words_demoted">Moved-down words</string>
     <string name="cut_short_by">%1$s: cannot be typed, %2$s commits on a shorter code</string>
     <string name="my_words_no_predict">Suggestions turned off</string>
     <string name="learning_pinned_detail">first under %1$s · %2$s</string>
+    <string name="learning_demoted_detail">after the first page under %1$s · %2$s</string>
     <string name="learning_pinned_old_detail">old record, no longer in effect · %1$s · %2$s</string>
     <string name="learning_no_predict_detail">not suggested after “%1$s”</string>
     <string name="learning_no_predict_phrase_detail">Whole phrase: not suggested anywhere</string>
@@ -495,9 +508,9 @@
     <string name="learning_kind_strokes">Strokes</string>
     <string name="learning_clear_learned">Clear what was learned</string>
     <string name="learning_clear_learned_summary">The orders and counts learned as you typed; your words, pins and blocks stay</string>
-    <string name="learning_clear_learned_message">Cleared:\n· the orders, corrections and counts learned everywhere, and what was typed once\n· the pairs and the suggestions learned\n· English\'s counts and order\n· the emoji and symbol panels\' recent\n\nKept:\n· words you added, pins, blocks, suggestions turned off, English words never corrected\n· your words (their counts back to 0)\n· imported words (as if never used here)\n· the order a table learned (reset it in the table\'s settings)\n\nCustom phrases, common words and quick input are not cleared here. This install\'s auto backups are deleted too, and you can no longer go back to before a restore; backups of other installs or copied in are kept, and restoring them brings back what was cleared.</string>
+    <string name="learning_clear_learned_message">Cleared:\n· the orders, corrections and counts learned everywhere, and what was typed once\n· the pairs and the suggestions learned\n· English\'s counts and order\n· the emoji and symbol panels\' recent\n\nKept:\n· words you added, pins, words moved down, blocks, suggestions turned off, English words never corrected\n· your words (their counts back to 0)\n· imported words (as if never used here)\n· the order a table learned (reset it in the table\'s settings)\n\nCustom phrases, common words and quick input are not cleared here. This install\'s auto backups are deleted too, and you can no longer go back to before a restore; backups of other installs or copied in are kept, and restoring them brings back what was cleared.</string>
     <string name="learning_clear_all">Clear everything, as just installed</string>
-    <string name="learning_clear_all_message">Back to a fresh install. Cleared:\n· the orders, corrections and counts learned everywhere, the pairs and the suggestions learned\n· English\'s counts and order, the emoji and symbol panels\' recent\n· your words, words you added, imported words\n· pins, blocks, suggestions turned off, English words never corrected\n· the order a table learned\n\nKept:\n· custom phrases (delete them under Custom phrases)\n· common words (delete them under Common words)\n· quick input, its entries and their order (delete them under Quick input)\n\nThis install\'s auto backups are deleted too, and you can no longer go back to before a restore; backups of other installs or copied in are kept, and restoring them brings back what was cleared.</string>
+    <string name="learning_clear_all_message">Back to a fresh install. Cleared:\n· the orders, corrections and counts learned everywhere, the pairs and the suggestions learned\n· English\'s counts and order, the emoji and symbol panels\' recent\n· your words, words you added, imported words\n· pins, words moved down, blocks, suggestions turned off, English words never corrected\n· the order a table learned\n\nKept:\n· custom phrases (delete them under Custom phrases)\n· common words (delete them under Common words)\n· quick input, its entries and their order (delete them under Quick input)\n\nThis install\'s auto backups are deleted too, and you can no longer go back to before a restore; backups of other installs or copied in are kept, and restoring them brings back what was cleared.</string>
     <string name="learning_clear_do">Clear</string>
     <string name="learning_sort_recent">Recently learned first</string>
     <string name="learning_filter_unused">Only those not used for long</string>
@@ -679,6 +692,8 @@
     <string name="im_ziranma">Ziranma</string>
     <string name="im_erbi">Erbi</string>
     <string name="im_wubipinyin">Wubi + Pinyin</string>
+    <string name="im_wubi98">Wubi 98</string>
+    <string name="im_wubipinyin98">Wubi + Pinyin 98</string>
     <string name="im_english">English</string>
     <string name="im_section_scheme">Scheme</string>
     <string name="im_shuangpin_scheme">Shuangpin scheme</string>
@@ -696,6 +711,8 @@
     <string name="im_page_size">Candidates per page</string>
     <string name="im_prediction">Suggest the next word</string>
     <string name="im_prediction_summary">After a word is typed, offer the words likely to follow it</string>
+    <string name="im_abbreviations">Initials alone</string>
+    <string name="im_abbreviations_summary">Words by their initials: zg for 中国, wsm for 为什么. Off, only whole syllables and the last one still being typed; in Shuangpin, on the 9 keys and in Zhuyin too</string>
     <string name="im_chaizi">Characters by their parts</string>
     <string name="im_chaizi_summary">A long press of a key with U, then U (on the full keyboard: u in full pinyin, ⇧U in Shuangpin), then the pinyin of a character\'s parts: U niu niu niu 犇. Off, Shuangpin\'s strokes after U are off too</string>
     <string name="im_built_in_phrases">Built-in date and time</string>
@@ -841,10 +858,14 @@
     <string name="im_latin_words_summary">In full pinyin and Shuangpin, as iphone for iPhone or app for APP; on the 9, 14 and 18 keys too</string>
     <string name="im_shuangpin_keys_shown">Show the keys in the code row</string>
     <string name="im_shuangpin_keys_shown_summary">The code row shows the Shuangpin letters pressed (Xiaohe ni hc), not the full pinyin (ni hao); on the 18, 14 and nine keys, the letter each key was read as</string>
+    <string name="im_shuangpin_unpaired_slips">Correct slips mid-key</string>
+    <string name="im_shuangpin_unpaired_slips_summary">Two keys that make no syllable as typed are also read with one as the key beside it, even tapped in its middle (Xiaohe xoxp for 谢谢). Only while Fix typos and slipped keys (Shared typing) is on</string>
+    <string name="im_shuangpin_unpaired_slips_off">Turn off Initials alone first (Shared typing, Pinyin): with it on, two such keys are read as two initials</string>
     <string name="engine_data_libime">Pinyin dictionary and language model: libime</string>
     <string name="engine_data_fineweb">Web text the language model, the English words and handwriting\'s character frequencies are counted from, and the voice polish\'s speech-like text made of: FineWeb-2</string>
     <string name="engine_data_handwriting">Handwriting recognizers: trained by this project on Make Me a Hanzi\'s strokes (from Arphic\'s fonts) and open handwriting fonts</string>
     <string name="engine_data_stroke">Stroke table: rime-stroke</string>
+    <string name="engine_data_wubi98">Wubi 98 table: 98wubi-tables</string>
     <string name="engine_data_emoji">Emoji list and keywords: Unicode\'s emoji-test.txt and CLDR</string>
     <string name="engine_data_unihan">Readings and tones, radicals and strokes of characters: Unicode\'s Unihan database (kMandarin, kHanyuPinlu, kXHC1983, kTGHZ2013, kHanyuPinyin, kRSUnicode, kTotalStrokes) and CJKRadicals</string>
     <string name="engine_data_pinyin_data">Unihan\'s readings as mozillazg/pinyin-data lists them</string>
@@ -857,8 +878,14 @@
     <string name="im_hint_summary">Next to each candidate, the rest of its code</string>
     <string name="im_cangjie_roots">Roots on the keys</string>
     <string name="im_cangjie_roots_summary">日月金… on the letters and in what is typed, the letter in the corner</string>
+    <string name="im_wubi_version">Version</string>
+    <string name="im_wubi_version_summary">Shared by Wubi and Wubi + Pinyin. What each version learns (remembered words, order by use, blocks under a code) is kept apart and is still there when you switch back</string>
+    <string name="im_wubi_version_86">Wubi 86</string>
+    <string name="im_wubi_version_98">Wubi 98</string>
+    <string name="im_wubi_version_98_needs_pack">Wubi 98 (needs text pack v2)</string>
+    <string name="im_wubi_version_needs_pack">Wubi 98 needs text pack v2</string>
     <string name="im_wubi_key_labels">What the keys show</string>
-    <string name="im_wubi_key_labels_summary">The Wubi 86 key names or all of a key\'s roots; with all roots, hold a key to see them large</string>
+    <string name="im_wubi_key_labels_summary">The key names or all of a key\'s roots, of the version chosen; with all roots, hold a key to see them large</string>
     <string name="im_wubi_key_labels_none">Letters</string>
     <string name="im_wubi_key_labels_names">Key names (王土大木工…)</string>
     <string name="im_wubi_key_labels_roots">All roots (key names at the Compact keyboard height)</string>
@@ -933,8 +960,6 @@
     <string name="scroll_list_nine">Nine keys</string>
     <string name="scroll_list_nine_english">Nine keys, English</string>
     <string name="scroll_list_number">Number pad</string>
-    <string name="scroll_list_phone">Phone</string>
-    <string name="scroll_list_datetime">Date and time</string>
     <string name="scroll_list_url">Web address</string>
     <string name="scroll_list_email">Email</string>
     <string name="scroll_list_editor_hint">Tap an item to choose it; hold it to drag it elsewhere.</string>
@@ -1239,6 +1264,8 @@
     <string name="host_offer_pin">Pin to top as custom phrase</string>
     <string name="host_offer_delete_phrase">Delete from custom phrase</string>
     <string name="host_offer_block">Never show this word</string>
+    <string name="host_offer_demote">Move past the first page</string>
+    <string name="host_offer_undemote">Stop moving past the first page</string>
     <string name="host_tip_punctuation_enabled">Punctuation: Full width punctuation is enabled.</string>
     <string name="host_tip_punctuation_disabled">Punctuation: Full width punctuation is disabled.</string>
     <string name="host_tip_traditional">Switch to Traditional Chinese: Traditional Chinese is enabled.</string>
@@ -1592,7 +1619,6 @@
     <string name="letter_case_upper">Always uppercase</string>
     <string name="slot_first">First of long press</string>
     <string name="slot_empty">Nothing</string>
-    <string name="slot_stroke_drawn">"While Drawing on keys is Stroke filter, a short swipe while pinyin is typed is read as the stroke drawn, not this one"</string>
     <string name="swipe_slots_hint">Tap a key to change its long press characters and what swiping it up and down does.</string>
     <string name="swipe_slots_hint_page">Tap a key to change what swiping it up and down does, and its long press characters.</string>
     <string name="swipe_slots_hint_function">Tap a key to change what swiping it up and down does.</string>
@@ -1712,15 +1738,12 @@
     <string name="layout_updated_in_use">Updated %1$s: %2$s still use it</string>
     <string name="layout_used_for">Can be used for: %1$s</string>
     <string name="layout_for_ims">the %1$s keyboards</string>
-    <string name="layout_for_pads">number keyboard: %1$s</string>
+    <string name="layout_for_number">number keyboard</string>
     <string name="layout_for_symbols">the symbols panel</string>
     <string name="layout_im_pinyin">Pinyin</string>
     <string name="layout_im_shuangpin">Shuangpin</string>
     <string name="layout_im_english">English</string>
     <string name="layout_im_table">Wubi and other tables</string>
-    <string name="layout_pad_full">123</string>
-    <string name="layout_pad_phone">phone</string>
-    <string name="layout_pad_datetime">date and time</string>
     <string name="layout_info_description">Description: %1$s</string>
     <string name="layout_info_commits">Keys that type written text: %1$s</string>
     <string name="layout_quoted">“%1$s”</string>
@@ -1784,12 +1807,10 @@
     <string name="layout_lacks_shift">No Shift: capitals cannot be typed</string>
     <string name="layout_lacks_digits">No digit keys %1$s</string>
     <string name="layout_lacks_pad_digits">The keyboard of number fields is this one: %1$s cannot be typed</string>
-    <string name="layout_lacks_pad_digits_on">The number keyboard %2$s cannot type %1$s: in such fields the keyboard is this one</string>
     <string name="layout_lacks_letters">No letters %1$s (password fields use this keyboard too)</string>
     <string name="layout_lacks_nine_side">No place for the nine keys\' left column: it is not shown</string>
     <string name="layout_lacks_symbol_categories">No place for the symbol categories: they are not shown</string>
     <string name="layout_lacks_symbol_grid">No place for the symbol grid: no symbols to pick</string>
-    <string name="layout_lacks_on_pads">%1$s (number keyboard %2$s)</string>
     <string name="layout_finding_pad_letters">Key %1$s types letters: number fields mostly take none</string>
     <string name="layout_finding_groups">The letters’ groups are wrong: %1$s</string>
     <string name="layout_finding_hidden_chars">%1$s holds characters that are not shown (controls, direction marks, zero-width characters or line breaks)</string>
@@ -1809,7 +1830,6 @@
     <string name="layout_board_number_row">Number row</string>
     <string name="layout_finding_gap_look">look= and class= of a gap do nothing</string>
     <string name="layout_finding_backspace_top">backspace-top holds only in the expanded candidates\' side column: on this board it is always off</string>
-    <string name="layout_finding_pad_lacks">The number keyboard %1$s lacks %2$s: it cannot be typed in such fields</string>
     <string name="layout_finding_full_lacks">The number keyboard lacks %1$s: number fields cannot take it (an amount\'s minus, a decimal point)</string>
     <string name="layout_finding_bottom_left">The bottom left is usually %1$s (as in the app’s)</string>
     <string name="layout_finding_split_scaled">Split, this row has %1$s keys in %2$s, not 9 or 10: it cannot be halved and is scaled instead</string>
@@ -1836,6 +1856,7 @@
     <string name="guide_enabled">Enabled</string>
     <string name="guide_selected">Selected</string>
     <string name="guide_enable_first">Enable %1$s first</string>
+    <string name="guide_ime_settings">Open the system\'s keyboard settings</string>
     <string name="guide_enable_go">Turn it on</string>
     <string name="guide_select_title">Set as default</string>
     <string name="guide_pack_title">Import the text pack</string>
@@ -1854,7 +1875,7 @@
     <string name="guide_ims_ticked">Ticked, number %1$d</string>
     <string name="guide_desc_pinyin">Full pinyin; initials alone work too</string>
     <string name="guide_desc_shuangpin">Two keys a character</string>
-    <string name="guide_desc_wubi">Wubi 86: typed by roots, at most four keys a character</string>
+    <string name="guide_desc_wubi">Wubi 86, or 98 in its settings: typed by roots, at most four keys a character</string>
     <string name="guide_desc_cangjie">Typed by roots such as 日月金木水火土; single characters only</string>
     <string name="guide_desc_erbi">Codes from strokes and components, at most four keys a character</string>
     <string name="guide_desc_wubi_pinyin">Wubi and pinyin mixed, no switching</string>

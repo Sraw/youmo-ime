@@ -6,6 +6,8 @@ package org.fcitx.fcitx5.android.engine.session
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.data.pinyinDataOf
+import org.fcitx.fcitx5.android.engine.learn.Code
+import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.LearnTo
 import org.fcitx.fcitx5.android.engine.learn.Learner
 import org.fcitx.fcitx5.android.engine.learn.RecordingHabits
@@ -25,6 +27,8 @@ import org.fcitx.fcitx5.android.engine.pinyin.g14
 import org.fcitx.fcitx5.android.engine.pinyin.g14Code
 import org.fcitx.fcitx5.android.engine.session.Action.Key
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -215,6 +219,36 @@ class PinyinSessionSlipTest {
         val shown = s.tap("tama", towardY).candidates
         s.apply(Action.Pin(shown.indexOf("呀")))
         assertTrue(habits.pins.toString(), habits.pins.single().contains(":ya ") && habits.pins.single().endsWith(" on"))
+    }
+
+    // pinned under yama, demoted under tama as typed: the order keeps the pin, as why and the menu do
+    @Test
+    fun aWordPinnedThroughASlipIsNotDemotedUnderTheKeysTyped() {
+        val towardY = qwerty("tama").toMutableList().also { it[0] = TouchBoxes.tap(TouchBoxes.QWERTY, 't', dx = 0.35f) }
+        val tama = Code(Kinds.FULL, "tama")
+        fun session(learner: Learner) =
+            PinyinSession(data, PinyinSegmenter(neighbours = true, slipCost = loose), pageSize = 2, prediction = false, user = learner.model, learnTo = learner.learnTo())
+        // unpinned, the demotion moves it off the page (a snapshot holds the first page)
+        val plain = Learner(data)
+        session(plain).run {
+            assertEquals(1, tap("tama", towardY).candidates.indexOf("呀吗"))
+            apply(Action.Reset)
+            plain.log.demote(tama, "呀吗", "ya ma", on = true)
+            assertFalse("呀吗" in tap("tama", towardY).candidates)
+        }
+        val learner = Learner(data)
+        val s = session(learner)
+        s.apply(Action.Pin(s.tap("tama", towardY).candidates.indexOf("呀吗")))
+        s.apply(Action.Reset)
+        val pinned = s.tap("tama", towardY).candidates
+        assertEquals(1, pinned.indexOf("呀吗"))
+        s.apply(Action.Reset)
+        learner.log.demote(tama, "呀吗", "ya ma", on = true)
+        assertEquals(pinned, s.tap("tama", towardY).candidates)
+        assertTrue(Offer.UNPIN in s.offers(1))
+        assertFalse(Offer.UNDEMOTE in s.offers(1))
+        // no why at all is right too: under the keys as typed the pin gives the word no rank of its own
+        assertNotEquals(true, s.why(1)?.demoted)
     }
 
     // once the graph has a slip, habits read the keys as typed in whole syllables

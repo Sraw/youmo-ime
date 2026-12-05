@@ -400,7 +400,7 @@ class InputView(
         val look = ThemeManager.shownLook(theme)
         customBackground.background = ThemePictureDrawable.board(look)
         val pictureHost = look.picture?.let {
-            PictureHost(look, customBackground, KeyboardArea.landscape(context))
+            PictureHost(look, customBackground, KeyboardArea.landscape(context)) { post { service.navbarPicture(theme, it) } }
         }
         // decoded off the main thread, the still picture till then; stopped as the keyboard hides
         val animated = look.picture?.takeIf { look.base == BoardBase.Picture }
@@ -419,12 +419,6 @@ class InputView(
             add(customBackground, lParams {
                 centerVertically()
                 centerHorizontally()
-            })
-            add(navbarStrip, lParams(0, 0) {
-                leftToLeft = LayoutParams.PARENT_ID
-                rightToRight = LayoutParams.PARENT_ID
-                topToBottom = bottomPaddingSpace.existingOrNewId
-                bottomOfParent()
             })
             add(barBackground, lParams(0, 0) {
                 topOfParent()
@@ -469,6 +463,13 @@ class InputView(
             add(bottomPaddingSpace, lParams {
                 leftToRight = leftPaddingSpace.existingOrNewId
                 rightToLeft = rightPaddingSpace.existingOrNewId
+                bottomOfParent()
+            })
+            // over the side paddings' corners, which reach the bottom: the theme's own bar colour goes the whole width
+            add(navbarStrip, lParams(0, 0) {
+                leftToLeft = LayoutParams.PARENT_ID
+                rightToRight = LayoutParams.PARENT_ID
+                topToBottom = bottomPaddingSpace.existingOrNewId
                 bottomOfParent()
             })
         }
@@ -669,14 +670,13 @@ class InputView(
         }
         dockedRoom.check()
         paintNavbar()
+        // a bar shown or hidden, gestures or buttons: whether the system paints it, and so its colour, may change
+        placedScenes?.let(service::boardPlaced)
         return insets
     }
 
-    private fun paintNavbar() {
-        val navbar = if (floating) null else SceneWindow.navbar(theme, windowScenes())
-        navbarStrip.isVisible = navbar != null
-        navbar?.let(navbarStrip::setBackgroundColor)
-    }
+    private fun paintNavbar() =
+        SceneWindow.paintUnderKeys(theme, windowScenes().takeUnless { floating }, listOf(bottomPaddingSpace, leftPaddingSpace, rightPaddingSpace), navbarStrip)
 
     fun floatingRegion(out: Rect): Boolean = floatingController.region(out)
 
