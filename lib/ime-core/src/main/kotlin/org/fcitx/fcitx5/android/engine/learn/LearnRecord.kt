@@ -229,6 +229,9 @@ sealed class LearnRecord {
     ) : LearnRecord()
 
     data class Pin(override val minute: Int, val day: Int, val code: Code, val text: String, val reading: String, val on: Boolean) : LearnRecord()
+
+    /** 往后排: [text] read [reading] put past the first page under [code] ([on]), or back; a pick of it there undoes it too. Type 18. */
+    data class Demote(override val minute: Int, val day: Int, val code: Code, val text: String, val reading: String, val on: Boolean) : LearnRecord()
     /** [older]: written by a build whose Forget also dropped the tables' remembered words of [text], which replay keeps doing. */
     data class Forget(override val minute: Int, val day: Int, val text: String, val older: Boolean = false) : LearnRecord()
 
@@ -312,6 +315,9 @@ sealed class LearnRecord {
     data class MineRow(val text: String, val value: Mine) : LearnRecord()
     data class PairRow(val prev: String, val next: String, val nextReading: String, val count: Int, val lastDay: Int) : LearnRecord()
     data class PinRow(val code: Code, val text: String, val reading: String) : LearnRecord()
+
+    /** A [Demote]'d word. Names its kind in full, not by a snapshot's id: an older build restoring a backup keeps it as it is, with ids of another snapshot. Type 50. */
+    data class DemoteRow(val code: Code, val text: String, val reading: String) : LearnRecord()
     data class BarRow(val take: Take, val count: Int, val lastDay: Int) : LearnRecord()
     data class EnWordRow(val word: String, val flags: Int, val uses: DayCounts) : LearnRecord() {
         companion object {

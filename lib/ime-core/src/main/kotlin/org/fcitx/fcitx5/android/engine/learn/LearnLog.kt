@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.engine.learn
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Absorbed
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Cut
+import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Demote
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnAdd
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnCorrect
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnCommit
@@ -195,7 +196,18 @@ class LearnLog(
         // another pin there is unpinned first in its own record, so an act's undo (the opposites) pins it again
         val was = state.pins[code]?.takeIf { on && (it.text != text || it.reading != reading) }
         if (was != null) write(Pin(stamp.minute, stamp.day, code, was.text, was.reading, false))
+        // a pin of a demoted word ends the demotion the same way, so the act's undo demotes it again
+        if (on) {
+            val words = Words.of(text, reading)
+            state.demoted[code]?.filter { HabitRanker.matches(words, it) }?.forEach { write(Demote(stamp.minute, stamp.day, code, it.text, it.reading, false)) }
+        }
         write(Pin(stamp.minute, stamp.day, code, text, reading, on))
+    }
+
+    /** 往后排 [text] under [code], or puts it back. */
+    fun demote(code: Code, text: String, reading: String, on: Boolean) {
+        val stamp = LearnClock.stamp(clock, state, commit = false)
+        write(Demote(stamp.minute, stamp.day, code, text, reading, on))
     }
 
     /**

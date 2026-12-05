@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.engine.learn.Word
 import org.fcitx.fcitx5.android.engine.learn.control.Why
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Choice
+import org.fcitx.fcitx5.android.engine.session.Demotions
 import org.fcitx.fcitx5.android.engine.session.FieldJournal
 import org.fcitx.fcitx5.android.engine.session.Offer
 import org.fcitx.fcitx5.android.engine.session.OfferRules
@@ -137,6 +138,7 @@ class StrokeSession(
         is Action.Block -> pressed(action.index, Offer.BLOCK)
         is Action.Pin -> pin(action.index, on = true)
         is Action.Unpin -> pin(action.index, on = false)
+        is Action.Demote -> demote(action.index, action.on)
         is Action.Cursor, is Action.Step -> snapshot(handled = composing)
         is Action.Ink, is Action.Glide, is Action.Stroke, is Action.Syllable, is Action.Letter, is Action.NineKey, Action.LookUp,
         is Action.Remember, is Action.Unremember, is Action.OfferShown, is Action.Shown -> snapshot()
@@ -278,8 +280,12 @@ class StrokeSession(
                 ranks = r
             }
         }
-        order = TableHabitOrder.pinnedFirst(order, h.pinned(code)?.text, texts::get)
-        return order.map(texts::get)
+        val pinned = h.pinned(code)?.text
+        order = TableHabitOrder.pinnedFirst(order, pinned, texts::get)
+        val listed = order.map(texts::get)
+        val demoted = h.demoted(code).mapTo(HashSet()) { it.text }
+        if (demoted.isEmpty()) return listed
+        return Demotions.place(listed, 0, options.pageSize, { it != pinned && language.simplify(it) in demoted })
     }
 
     private fun wordsFound(): List<Found> {
@@ -411,13 +417,18 @@ class StrokeSession(
             pins = { keeps },
             pinned = { habits.pinned(code())?.text == item.text },
             blocks = { keeps },
+            firstPage = index < options.pageSize,
+            demoted = { demoted(item.text) },
         )
     }
+
+    // as a pick's row has it (simplified), so the pick lifts it
+    private fun demoted(text: String) = language.simplify(text) in habits.demoted(code()).mapTo(HashSet()) { it.text }
 
     override fun why(index: Int): Why? {
         if (!composing) return predictions.why(index)
         val item = found.getOrNull(index)?.takeUnless { wild() || it.partial } ?: return null
-        return TableHabitOrder.why(habits, code(), item.text, ranks[item.text])
+        return TableHabitOrder.why(habits, code(), item.text, ranks[item.text], demoted = demoted(item.text))
     }
 
     override fun passedOn() {
@@ -455,6 +466,13 @@ class StrokeSession(
         if (!composing || item == null || (if (on) Offer.PIN else Offer.UNPIN) !in offers(i)) return snapshot()
         habits.pin(code(), item.text, "", on)
         return update()
+    }
+
+    private fun demote(i: Int, on: Boolean): Snapshot {
+        val item = found.getOrNull(i)
+        if (!composing || item == null || (if (on) Offer.DEMOTE else Offer.UNDEMOTE) !in offers(i)) return snapshot()
+        habits.demote(code(), language.simplify(item.text), "", on)
+        return keptPage()
     }
 
     private fun keptPage(): Snapshot {

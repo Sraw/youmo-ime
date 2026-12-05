@@ -20,6 +20,10 @@ object LearningMenu {
         PIN,
         UNPIN,
 
+        /** 往后排, and its undoing. */
+        DEMOTE,
+        UNDEMOTE,
+
         /** 从自定义词组中删除: a custom phrase or built-in date. */
         DELETE_PHRASE,
 
@@ -35,6 +39,8 @@ object LearningMenu {
             MenuItem.BLOCK -> Row.BLOCK
             MenuItem.PIN -> Row.PIN
             MenuItem.UNPIN -> Row.UNPIN
+            MenuItem.DEMOTE -> Row.DEMOTE
+            MenuItem.UNDEMOTE -> Row.UNDEMOTE
             MenuItem.DELETE_PHRASE -> Row.DELETE_PHRASE
             MenuItem.DELETE_COMMON_WORD -> Row.DELETE_COMMON_WORD
             MenuItem.NO_PREDICT -> Row.NO_PREDICT
@@ -49,6 +55,8 @@ object LearningMenu {
             Row.BLOCK -> LearningOp.Block(index, text)
             Row.PIN -> LearningOp.Pin(index, text)
             Row.UNPIN, Row.DELETE_PHRASE, Row.DELETE_COMMON_WORD -> LearningOp.Unpin(index, text)
+            Row.DEMOTE -> LearningOp.Demote(index, text)
+            Row.UNDEMOTE -> LearningOp.Demote(index, text, on = false)
             Row.NO_PREDICT -> LearningOp.NoPredict(index, text)
             Row.WHY -> return null
         }
@@ -62,6 +70,9 @@ object LearningMenu {
 
     enum class Reason {
         PINNED,
+
+        /** 往后排 by the user under these keys. */
+        DEMOTED,
         FIRST_HERE,
         ACROSS,
 
@@ -97,6 +108,7 @@ object LearningMenu {
         return when {
             why == null -> Reason.UNKNOWN
             why.whole.isNotEmpty() -> Reason.PHRASE
+            why.demoted -> Reason.DEMOTED
             why.remembered && why.tier != HabitRanker.Tier.PINNED -> Reason.REMEMBERED
             why.long && why.tier != HabitRanker.Tier.PINNED && why.tier != HabitRanker.Tier.FIRST_HERE -> Reason.LONG
             // a 联想's tier only tells what the user did after that word: the predictor's order is no dictionary's

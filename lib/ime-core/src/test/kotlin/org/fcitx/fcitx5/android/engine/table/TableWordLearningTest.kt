@@ -531,7 +531,7 @@ class TableWordLearningTest {
         t.apply(Remember(t.keys(wangXiaoming).wordOffer!!.id, 0, "汪小明"))
         t.keys(",")
         t.keys("iije")
-        assertEquals(setOf(Offer.FORGET, Offer.PIN, Offer.BLOCK), t.offers(1))
+        assertEquals(setOf(Offer.FORGET, Offer.PIN, Offer.DEMOTE, Offer.BLOCK), t.offers(1))
         assertEquals(listOf("水暖"), t.apply(Action.Forget(1)).candidates)
         assertTrue(learner.log.state.tableWords.isEmpty())
     }

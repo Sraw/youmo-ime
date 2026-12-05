@@ -99,6 +99,12 @@ enum class Offer(val bit: Int) {
 
     /** A common word's replacement taken off its word, by [Action.Unpin]. */
     DELETE_COMMON_WORD(1 shl 5),
+
+    /** 往后排, by [Action.Demote]; only on the first page. */
+    DEMOTE(1 shl 6),
+
+    /** 取消往后排, by [Action.Demote] off. */
+    UNDEMOTE(1 shl 7),
 }
 
 data class Choice(val text: String, val hint: String = "", val readings: List<String> = emptyList())
@@ -133,6 +139,9 @@ sealed class Action {
     data class Pin(val index: Int) : Action()
 
     data class Unpin(val index: Int) : Action()
+
+    /** Puts the candidate at [index] past the first page under its keys from now on, or ([on] false) back. */
+    data class Demote(val index: Int, val on: Boolean = true) : Action()
 
     /** Never offers the candidate's word again (unblockable in the settings). */
     data class Block(val index: Int) : Action()

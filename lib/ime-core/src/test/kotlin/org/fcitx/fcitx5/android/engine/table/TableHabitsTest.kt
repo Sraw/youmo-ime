@@ -170,7 +170,7 @@ class TableHabitsTest {
         for (orderByUse in listOf(true, false)) {
             val t = session(TableOptions.WUBI.copy(autoSelect = false, orderByUse = orderByUse))
             assertEquals(listOf("工", "恭恭敬敬"), t.type("aaaa").second.candidates)
-            assertEquals(setOf(Offer.PIN, Offer.BLOCK), t.offers(1))
+            assertEquals(setOf(Offer.PIN, Offer.DEMOTE, Offer.BLOCK), t.offers(1))
             assertEquals(listOf("恭恭敬敬", "工"), t.apply(Pin(1)).candidates)
             assertEquals(setOf(Offer.UNPIN, Offer.BLOCK), t.offers(0))
             t.apply(Reset)
