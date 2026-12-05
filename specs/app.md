@@ -625,7 +625,8 @@ middle, `ToolButton.Circle`) with the overlay over it pressed, a state with neit
 ever (`toolbar:selected fill` alone leaves every button off as it was; `ToolButton.setOn`). `preedit` (color, cursor-color,
 underline) is the code row's, the floating strip's and the hardware keyboard window's code (`PreeditUi`)
 and the syllables' text colour: nothing set, `keyText` and fcitx's `UnderlineSpan`; an `underline` of the
-theme is drawn by `PreeditUi.PreeditTextView` under each span fcitx underlines, at the font's underline
+theme is drawn by `PreeditUi.PreeditTextView` under each span fcitx underlines (a `TextFormatFlag.Corrected` piece,
+read through a slip or a misspelling, is in the bar's candidate comment colour; not in the app's field), at the font's underline
 position (`Paint.underlinePosition`, API 29), to each line's end edge where it wraps (`segments`): no public
 API sets an underline's colour or thickness (`TextPaint.underlineColor`, `underlineThickness` are hidden at
 every level). `none`, or 0 wide, none. The floating code strip's colour and the settings
@@ -1722,7 +1723,9 @@ Two stores, deliberately:
    in `notFor` (said 「拼音 14 键」, `InputMethodNames`), shown whichever keyboard is chosen, not
    hidden: the hardware keyboard types full pinyin still. 拼音's 键盘 (`AppChoice` over
    `pinyinKeyboard`) is the first row of 拼音's page, in no section. 双拼's 键盘 (`AppChoice` over `shuangpinKeyboard`) is in its 方案 section, nothing on the page hidden; glide says not for 「双拼 18 键」 and 「九键双拼」 (`SHUANGPIN_KEYS18`, `SHUANGPIN_NINE`: neither glides), fuzzy u↔v not for 「九键双拼」 (`SHUANGPIN_NINE`, u and v one key). A page saves only the paths it shows (`InputMethodSettings.only`), so one
-   left open behind another cannot write back the shared options it read before.
+   left open behind another cannot write back the shared options it read before. A `Toggle` with an `Unless` (双拼's 按偏到键中间也纠,
+   unless 简拼 is on) is greyed, shown off and says why while another page's option holds; the page reads those options
+   again each time it is come back to (`HostPreferenceFragment.readAgain`) and is made anew where one changed.
 
 Rules for settings, all decided:
 

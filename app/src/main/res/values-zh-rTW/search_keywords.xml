@@ -21,6 +21,11 @@
         <item>按鍵顯示</item>
         <item>雙拼字母</item>
     </string-array>
+    <string-array name="kw_shuangpin_unpaired_slips">
+        <item>糾錯</item>
+        <item>按偏</item>
+        <item>臨鍵</item>
+    </string-array>
     <string-array name="kw_chaizi">
         <item>拆字</item>
         <item>部件</item>

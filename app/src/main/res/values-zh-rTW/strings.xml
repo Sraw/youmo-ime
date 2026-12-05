@@ -829,6 +829,9 @@
     <string name="im_latin_words_summary">全拼和雙拼裡直接打英文單詞，比如 iphone 出 iPhone；九鍵、14 鍵、18 鍵上也能打</string>
     <string name="im_shuangpin_keys_shown">編碼行顯示雙拼按鍵</string>
     <string name="im_shuangpin_keys_shown_summary">編碼行顯示按下的雙拼字母（小鶴 ni hc），不顯示完整拼音（ni hao）；18 鍵、14 鍵、九鍵顯示每個鍵讀出的那個字母</string>
+    <string name="im_shuangpin_unpaired_slips">按偏到鍵中間也糾</string>
+    <string name="im_shuangpin_unpaired_slips_summary">兩個鍵按原樣拼不成音節時，點在旁邊那個鍵的正中也按旁邊的鍵讀（小鶴 xoxp → 謝謝）。通用輸入裡的「糾正錯拼和按偏的鍵」開著時才起作用</string>
+    <string name="im_shuangpin_unpaired_slips_off">先在 通用輸入 → 拼音 裡關掉簡拼才能開：開著簡拼時，這樣的兩個鍵按兩個聲母讀</string>
     <string name="engine_data_libime">拼音詞典和語言模型：libime</string>
     <string name="engine_data_fineweb">語言模型、英文詞表、手寫的字頻統計和語音整理的合成口語用的網頁文本：FineWeb-2</string>
     <string name="engine_data_handwriting">手寫辨識模型：本專案用 Make Me a Hanzi 的筆畫（來自文鼎字型）和開源手寫字型訓練</string>

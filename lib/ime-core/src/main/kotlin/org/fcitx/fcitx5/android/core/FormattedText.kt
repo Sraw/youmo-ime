@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.core
 
 
-/** fcitx-utils/textformatflags.h */
+/** fcitx-utils/textformatflags.h, and [Corrected], this app's own. */
 enum class TextFormatFlag(val flag: Int) {
     NoFlag(0),
     Underline(1 shl 3),
@@ -13,7 +13,9 @@ enum class TextFormatFlag(val flag: Int) {
     DontCommit(1 shl 5),
     Bold(1 shl 6),
     Strike(1 shl 7),
-    Italic(1 shl 8)
+    Italic(1 shl 8),
+    /** Read other than as typed (a slip, a misspelling): the keyboard's code line draws it dimmer. */
+    Corrected(1 shl 9),
 }
 
 fun Int.hasFlag(flag: TextFormatFlag) = this and flag.flag == flag.flag

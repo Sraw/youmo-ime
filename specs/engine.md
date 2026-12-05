@@ -190,7 +190,9 @@ its learning still its own), and handwriting and the tables keep the text before
    place and `Segmenter.segment(input, taps, touches)` reads it. `SlipCost.of` scores reading a key as
    one around it: the log of how much likelier the tap is under a finger aimed at it than at the key
    hit (round Gaussians of σ 10 dp), never above 0, −2 more where the keys as typed spell a syllable
-   too (a legal slip, `ta` near `y`), none below a floor of each keyboard's. −3 on the nine keys' digits (pinyin's and
+   too (a legal slip, `ta` near `y`; on 双拼 any two keys are legal while 简拼 reads each key alone, so with the
+   user's opt-in `ShuangpinUnpairedSlips`, which reads only with 简拼 off, a pair that is no syllable and whose first
+   key is no a/e/o alone costs the tap alone: `xo` read as `xp` mid-key), none below a floor of each keyboard's. −3 on the nine keys' digits (pinyin's and
    双拼's): below it they cost the 6T more than 061-neighbour-correction §7.2 allows, below. The rest by the user's
    2026-11-16 rule, the loosest floor that turns no sentence typed in the keys' middle (σ 0.15, both halves × seeds
    1–3) wrong (061-neighbour-18key-impl-report §5): 全拼 −1.75 (`PinyinSegmenter.SLIP`) and 大千 −1.75, with tones or
@@ -215,7 +217,9 @@ its learning still its own), and handwriting and the tables keep the text before
    `startWords`), so `Lattice.same` sees it and a kept lattice is dropped where it changed; an arc over
    a slip is marked `SLIPPED`, apart from one over a key alone (`ALONE`; `Lattice.mark`: `Path.abbreviated` past
    `Path.alone`), and what reads a code read whole leaves out only the slips (`takes()` where `holdsSlips`, as
-   `withoutSlips` does in the graph: a key alone is the user's 简拼, 061-sp-abbrev §3.6); a code shows the syllable as meant (`Reading.slips`), and a word read
+   `withoutSlips` does in the graph: a key alone is the user's 简拼, 061-sp-abbrev §3.6); a code shows the syllable as meant (`Reading.slips`),
+   its places read through a slip or a misspelling (not a fuzzy sound) in `Snapshot.preeditMarks`, which the host
+   turns into `TextFormatFlag.Corrected` pieces and the bar's code draws in the candidates' comment colour; and a word read
    through a slip is learned under the keys meant (`CommitRecorder`, `PressedKeys.keys(…, slips)`),
    so what the keys typed read as typed is not raised by it (user's N1-A).
 2. **Decode.** `PinyinDecoder` puts every dictionary word along every path into a lattice (`LatticeBuilder`) and beam

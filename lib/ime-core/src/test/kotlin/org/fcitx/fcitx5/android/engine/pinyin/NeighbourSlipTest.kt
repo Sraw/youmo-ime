@@ -286,6 +286,42 @@ class NeighbourSlipTest {
         assertEquals(0f, l.getValue("la"), 1e-4f)
     }
 
+    // 小鹤 xo, rm make no syllable: with 简拼 off and the switch on, a tap mid-key reads the key beside it (xp 谢, tm 天)
+    @Test
+    @Uat("SP-92")
+    fun unpairedKeysReadAMidKeySlipOnlyWithTheSwitchOnAndInitialsAloneOff() {
+        fun sp(unpaired: Boolean, alone: Boolean) = ShuangpinSegmenter(XIAOHE, neighbours = true, initialsAlone = alone, unpairedSlips = unpaired)
+        val o = touchesAt(2, 1, tap(QWERTY, 'o'))
+        val r = touchesAt(2, 0, tap(QWERTY, 'r'))
+        val on = sp(unpaired = true, alone = false)
+        assertTrue(on.segment("xo", null, o).slipsOf(0, 2).containsKey("xie"))
+        assertTrue(on.segment("rm", null, r).slipsOf(0, 2).containsKey("tian"))
+        // mid-key costs the tap alone, the same as a slip that never read as typed
+        assertEquals(cost.of(tap(QWERTY, 'o'), tap(QWERTY, 'o').near('p')!!, legal = false), on.segment("xo", null, o).slipsOf(0, 2).getValue("xie"), 1e-4f)
+        assertFalse(sp(unpaired = false, alone = false).segment("xo", null, o).anySlip())
+        // 简拼 on: the switch does nothing
+        assertFalse(sp(unpaired = true, alone = true).segment("xo", null, o).anySlip())
+        assertFalse(sp(unpaired = true, alone = true).segment("rm", null, r).anySlip())
+        // a pair as typed (dq diu, dw dei beside it), or a, e, o alone then the next (ag: a, then g), keeps the cost: mid-key reads nothing
+        assertFalse(on.segment("dq", null, touchesAt(2, 1, tap(QWERTY, 'q'))).anySlip())
+        assertFalse(on.segment("ag", null, touchesAt(2, 1, tap(QWERTY, 'g'))).anySlip())
+        // no tap place: nothing
+        assertFalse(on.segment("xo").anySlip())
+    }
+
+    // 小鹤 18 keys: FG Q is no pair (fiu, giu); Q tapped a fifth off its middle reads as WE (fw fei), past the floor (-5) with the cost
+    @Test
+    @Uat("SP-92")
+    fun unpairedGroupsReadAMidKeySlipToo() {
+        val l = NineKeyLetters.G18
+        val typed = "fq".map(l::key).joinToString("")
+        val q = touchesAt(2, 1, tap(G18, l.key('q'), dx = 0.2f))
+        fun keys(unpaired: Boolean, alone: Boolean) = GroupedShuangpinSegmenter(XIAOHE, l, neighbours = true, initialsAlone = alone, unpairedSlips = unpaired)
+        assertTrue(keys(unpaired = true, alone = false).segment(typed, null, q).slipsOf(0, 2).containsKey("fei"))
+        assertFalse(keys(unpaired = false, alone = false).segment(typed, null, q).slipsOf(0, 2).containsKey("fei"))
+        assertFalse(keys(unpaired = true, alone = true).segment(typed, null, q).slipsOf(0, 2).containsKey("fei"))
+    }
+
     // 微软 has no 14 keys
     @Test
     @Uat("SP-48", "SP-49")
