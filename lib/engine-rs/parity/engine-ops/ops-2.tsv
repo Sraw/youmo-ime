@@ -173,6 +173,7 @@ c	仇	仈	仆	丗	仈乵	丁	丐
 e	engine-pinyin	0	110	1
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乂	丁
@@ -399,6 +400,7 @@ c	仇	仈	仆	丗	仈乵	丁	丐
 e	engine-pinyin	0	110	1
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乂	丁
@@ -625,6 +627,7 @@ c	仇	仈	仆	丗	仈乵	丁	丐
 e	engine-pinyin	0	110	1
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乂	丁
@@ -851,6 +854,7 @@ c	仇	仈	仆	丗	仈乵	丁	丐
 e	engine-pinyin	0	110	1
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乂	丁

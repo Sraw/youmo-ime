@@ -19,6 +19,9 @@ pub enum Row {
     Block,
     Pin,
     Unpin,
+    /// 往后排, and its undoing.
+    Demote,
+    Undemote,
     /// 从自定义词组中删除: a custom phrase or built-in date.
     DeletePhrase,
     /// 从常用词中删除: a common word's replacement.
@@ -41,6 +44,8 @@ pub fn rows(menu: &Menu) -> Vec<Row> {
             MenuItem::Block => Row::Block,
             MenuItem::Pin => Row::Pin,
             MenuItem::Unpin => Row::Unpin,
+            MenuItem::Demote => Row::Demote,
+            MenuItem::Undemote => Row::Undemote,
             MenuItem::DeletePhrase => Row::DeletePhrase,
             MenuItem::DeleteCommonWord => Row::DeleteCommonWord,
             MenuItem::NoPredict => Row::NoPredict,
@@ -57,6 +62,8 @@ pub fn op(row: Row, index: i32, text: Text, paged: bool) -> Option<LearningOp> {
         Row::Block => CandidateAct::Block,
         Row::Pin => CandidateAct::Pin,
         Row::Unpin | Row::DeletePhrase | Row::DeleteCommonWord => CandidateAct::Unpin,
+        Row::Demote => CandidateAct::Demote,
+        Row::Undemote => CandidateAct::Undemote,
         Row::NoPredict => CandidateAct::NoPredict,
         Row::Why => return None,
     };
@@ -76,6 +83,8 @@ pub fn confirms(row: Row) -> bool {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Reason {
     Pinned,
+    /// 往后排 by the user under these keys.
+    Demoted,
     FirstHere,
     Across,
     /// 双拼: a user-typed word read by lone keys, put up front.
@@ -103,6 +112,7 @@ impl Reason {
     pub fn name(self) -> &'static str {
         match self {
             Reason::Pinned => "PINNED",
+            Reason::Demoted => "DEMOTED",
             Reason::FirstHere => "FIRST_HERE",
             Reason::Across => "ACROSS",
             Reason::Alone => "ALONE",
@@ -126,6 +136,8 @@ pub fn reason(why: Option<&Why>) -> Reason {
     let reason = why.tier.map(tier_reason);
     if !why.whole.is_empty() {
         Reason::Phrase
+    } else if why.demoted {
+        Reason::Demoted
     } else if why.remembered && why.tier != Some(Tier::Pinned) {
         Reason::Remembered
     } else if why.long && why.tier != Some(Tier::Pinned) && why.tier != Some(Tier::FirstHere) {

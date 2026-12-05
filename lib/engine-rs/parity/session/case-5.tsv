@@ -380,7 +380,7 @@ y	ㄋㄩ	ㄇㄥ	ㄋㄥ	ㄜ	ㄇ	ㄋ
 Q	乭:110:n	乿:128:ren
 @uptime	21005
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	21122
 ?why	2
 Q	DICTIONARY	0	zy:nine			0	0
@@ -430,7 +430,7 @@ c	丑下	于下	一下	丑丽	亍下
 y	ㄤ	ㄨ	ㄕ	ㄙ
 @uptime	23973
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	24665
 >select	0
 =	丑下		0	0	0	1	0	0	0	0		45	0	-1	0	0	-1	0	0
@@ -791,7 +791,7 @@ y	ㄍㄜ	ㄞ	ㄍ	ㄐ
 ?reads	U
 Q	0
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	45091
 ?why	0
 Q	DICTIONARY	0	zy:nine			0	0
@@ -970,7 +970,7 @@ y	ㄇㄣ	ㄋㄧ	ㄇㄧ	ㄋㄣ	ㄜ	ㄇ	ㄋ
 c	乓乼丯	乓乼丰	乑乼丯	乑乼丰	乓乼丶
 y	ㄐㄧㄢ	ㄍㄣ	ㄐㄧ	ㄞ	ㄍ	ㄐ
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >forget	0
 =		乨ㄐㄧㄢ ㄑㄩ ㄉㄜ	0	0	1	1	0	13	0	1		87	0	-1	0	0	-1	0	0
 c	乓乼丯	乓乼丰	乑乼丯	乑乼丰	乓乼丶
@@ -1292,7 +1292,7 @@ c	丑	亻	亽	亼	丢
 y	ㄧ	ㄣ	ㄔ	ㄘ
 @uptime	78460
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 >forget	0
 =		乭ㄧˇ	0	0	1	1	0	17	0	1		23	0	-1	0	0	-1	0	0
 c	丑	亻	亽	亼	丢
@@ -1393,7 +1393,7 @@ c	亶七之丼	亶七之下	亶亭之丼	亶亭之下	亶丑乵之丼
 y	ㄒㄧㄢ	ㄒㄧ	ㄏㄣ	ㄡ	ㄠ	ㄏ	ㄒ
 @uptime	83962
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	4
 Q	DICTIONARY	0	zy:nine			0	0
 @uptime	84843
@@ -1460,7 +1460,7 @@ y	ㄛ	ㄆㄞ	ㄊㄞ	ㄆ	ㄊ
 ?props
 Q	0	0	1	1
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	0
 Q	DICTIONARY	0	zy:nine			0	0
 @uptime	86984
@@ -1561,7 +1561,7 @@ y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
 c	业义	亁义	三义	亀义	业乇
 y	ㄖㄣ	ㄩㄣ	ㄥ	ㄩ	ㄖ
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >reset
 =			0	0	0	1	0	0	0	0		43	0	-1	0	0	-1	0	0
 @uptime	93776
@@ -1616,7 +1616,7 @@ y	ㄤ	ㄨ	ㄕ	ㄙ
 Q	DICTIONARY	0	zy:nine			0	0
 @uptime	97539
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	98283
 ?why	3
 Q	DICTIONARY	0	zy:nine			0	0
@@ -1760,7 +1760,7 @@ y	ㄏㄜ	ㄡ	ㄠ	ㄏ	ㄒ
 Q	0	0	1	1
 @uptime	105056
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	105318
 ?why	4
 Q	DICTIONARY	0	zy:nine			0	0
@@ -1857,7 +1857,7 @@ c	之乨乼	之乨乻	之乭人乼	之乪乼	之乭人乻
 y	ㄏㄜ	ㄡ	ㄠ	ㄏ	ㄒ
 @uptime	111255
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	111899
 ?why	3
 Q	DICTIONARY	0	zy:nine			0	0
@@ -2552,7 +2552,7 @@ c	亃丅买乃下丅	亃丿丅二乵丌丅	丅丅买乃下丅	丅丿丅二乵丌
 y	ㄕㄤ	ㄙㄤ	ㄕㄨ	ㄙㄨ	ㄨㄤ	ㄤ	ㄨ	ㄕ	ㄙ
 @uptime	152793
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	zy:nine			0	0
 @uptime	153194
@@ -2751,7 +2751,7 @@ c	乛	丏	九	乚	乜
 y	ㄌㄞ	ㄈ	ㄌ
 @uptime	165088
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	zy:nine			0	0
 >block	3
@@ -3311,7 +3311,7 @@ Q	USED	2	zy:nine			0	0
 c	于	丑	二	些	一
 y	ㄤ	ㄨ	ㄕ	ㄙ
 ?offers	4
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 >pick	0
 =	于		0	0	0	1	1	2	0	1		29	0	-1	0	0	-1	0	0
 c	下	丳于
@@ -3456,7 +3456,7 @@ y	ㄊㄚ	ㄆㄚ	ㄛ	ㄆ	ㄊ
 c	亥丙丅	亥丙万	交一二丅	亨一二丅	交丗丅
 y	ㄊㄚ	ㄆㄚ	ㄛ	ㄆ	ㄊ
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	1
 Q	DICTIONARY	0	zy:nine			0	0
 @uptime	200770
@@ -3508,7 +3508,7 @@ c	习一亽	习一丑乸	习七亽	乡一亽	习七丑乸
 y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
 @uptime	202081
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	202725
 >raw
 =	ㄌㄩㄝㄚㄧㄡ		0	0	0	1	0	0	0	0		47	0	-1	0	0	-1	0	0
@@ -3870,7 +3870,7 @@ y	ㄅㄚ	ㄉㄚ	ㄚ	ㄅ	ㄉ
 c	世世丑	世丒丑	世专丑	世世人	丒世丑
 y	ㄅㄚ	ㄉㄚ	ㄚ	ㄅ	ㄉ
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	zy:nine			0	0
 >pin	3
@@ -4153,7 +4153,7 @@ c	丿之乖	乀之乖	乂之乖	举之乖	乁之乖
 y	ㄍㄜ	ㄍ
 @uptime	239270
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	zy:dachen			0	0
 @uptime	239739
@@ -4291,7 +4291,7 @@ y	ㄞ
 Q	1
 @uptime	247965
 ?offers	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	248256
 ?why	2
 Q	USED	1	zy:dachen			0	0
@@ -4622,7 +4622,7 @@ Q	亷:184:xiang
 c	一个	2026年12月	万	丆	丈
 y	ㄞ
 ?offers	3
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	264301
 ?why	3
 Q	USED	1	zy:dachen			0	0
@@ -4954,7 +4954,7 @@ c	乵丿	乵乀	乵举	乵乂	乵乁
 y	ㄛ
 @uptime	285346
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	285524
 ?why	2
 Q	DICTIONARY	0	zy:dachen			0	0
@@ -5027,7 +5027,7 @@ c	乧亶	书亰	书亸	乧亰	书亳
 y	ㄇㄚ	ㄇ
 @uptime	288681
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	288702
 ?why	4
 Q	DICTIONARY	0	zy:dachen			0	0
@@ -5359,7 +5359,7 @@ c	亦世	亦丒	亦乞	交世	亨世
 y	ㄊㄚ	ㄊ
 @uptime	307463
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	307986
 ?why	3
 Q	DICTIONARY	0	zy:dachen			0	0
@@ -5743,7 +5743,7 @@ c	之乨乻	之乨乼	之乪乻	之乫乻	之乪乼
 y	ㄏㄜ	ㄏ
 @uptime	326468
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	zy:dachen			0	0
 @uptime	326922
@@ -5876,7 +5876,7 @@ y	ㄛ
 Q	DICTIONARY	0	zy:dachen			0	0
 @uptime	334145
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	334694
 ?why	0
 Q	DICTIONARY	0	zy:dachen			0	0
@@ -6209,7 +6209,7 @@ c	乨	乪	乩	乫	乣ㄣ
 y	ㄇㄣ	ㄇ
 @uptime	351158
 ?offers	3
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	351975
 ?why	3
 Q	DICTIONARY	0	zy:dachen			0	0
@@ -7079,7 +7079,7 @@ y	ㄑㄩ	ㄑ
 ?lookedup	1
 Q	-
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	2
 Q	DICTIONARY	0	zy:dachen			0	0
 @uptime	400062
@@ -7166,7 +7166,7 @@ y	ㄌㄩ	ㄌ
 c	习	乡	不	乢
 y	ㄌㄩㄝ	ㄌㄩ	ㄌ
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	405140
 ?why	3
 Q	DICTIONARY	0	zy:dachen			0	0
@@ -7317,7 +7317,7 @@ c	乀下	丿下	乀书	举下	丿书
 y	ㄍㄜ	ㄍ
 @uptime	411579
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >select	4
 =	丿书		0	0	0	1	1	2	0	1		63	0	-1	0	0	-1	0	0
 c	丷丠乌	不乕乳
@@ -7367,7 +7367,7 @@ y	ㄇㄣ	ㄇ
 c	乨丏习	乨九习	乩九习	乨乜习	乨丏乡
 y	ㄇㄣ	ㄇ
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	414164
 ?why	2
 Q	DICTIONARY	0	zy:dachen			0	0
@@ -7681,7 +7681,7 @@ y	ㄓㄨㄥ	ㄓㄨ	ㄓ
 c	仈亽丼世乗	仇亽丼世乗	仈亽丼世乙	仈亽丼丒乗	仇亽丼世乙
 y	ㄓㄨㄥ	ㄓㄨ	ㄓ
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	0
 Q	DICTIONARY	0	zy:dachen			0	0
 >unpin	0
@@ -7821,7 +7821,7 @@ y	ㄓㄤ	ㄓ
 Q	-
 @uptime	437189
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	437212
 ?why	0
 Q	DICTIONARY	0	zy:dachen			0	0
@@ -7898,7 +7898,7 @@ Q	乿
 Q	业		
 Q	三		
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	0
 Q	DICTIONARY	0	zy:dachen			0	0
 >unpin	0
@@ -8172,7 +8172,7 @@ c	乀	乁	举	丿	乂
 y	ㄍㄜ	ㄍ
 @uptime	454777
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 >block	0
 =		乵ㄍㄜˇ	0	0	0	1	0	4	0	1		22	0	-1	0	0	-1	0	0
 c	举	乁	丿	乂
@@ -8295,7 +8295,7 @@ c	乵丿	乵举	乵乂	乵乁	乵
 y	ㄛ
 @uptime	460908
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	0
 Q	MINE	0	zy:dachen			0	0
 >forget	0
@@ -8338,7 +8338,7 @@ Q	乵举
 Q	乵乂		
 Q	乵乁		
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	462800
 ?why	2
 Q	DICTIONARY	0	zy:dachen			0	0
@@ -8656,7 +8656,7 @@ y	ㄍㄜ	ㄍ
 c	之乖	之
 y	ㄏㄜ	ㄏ
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >forget	0
 =		乂ㄏㄜ ㄐㄧㄝ	0	0	0	1	0	2	0	1		58	0	-1	0	0	-1	0	0
 c	之乖	之
@@ -8708,7 +8708,7 @@ y	ㄏㄜ	ㄏ
 ?reads	.
 Q	0
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	4
 Q	DICTIONARY	0	zy:dachen			0	0
 >pin	4

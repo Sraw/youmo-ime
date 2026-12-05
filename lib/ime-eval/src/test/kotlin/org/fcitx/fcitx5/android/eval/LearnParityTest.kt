@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Absorbed
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Commit
+import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Demote
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Cut
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnAdd
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.EnCommit
@@ -181,7 +182,8 @@ class LearnParityTest {
                 val seq = if (r is Commit) r.seq else (r as EnCommit).seq
                 Undo(seq, minute, day, local, r, befores)
             } ?: commit(local)
-            in 52..55 -> Pin(minute, day, code, picked.text, picked.reading, random.nextInt(3) > 0)
+            in 52..53 -> Pin(minute, day, code, picked.text, picked.reading, random.nextInt(3) > 0)
+            in 54..55 -> Demote(minute, day, code, picked.text, picked.reading, random.nextInt(3) > 0)
             in 56..58 -> Forget(minute, day, picked.text, older = random.nextBoolean())
             in 59..60 -> PhraseForget(minute, phrases[random.nextInt(phrases.size)])
             61 -> NoPredict(minute, prevs[random.nextInt(prevs.size)], picked.text, random.nextBoolean())

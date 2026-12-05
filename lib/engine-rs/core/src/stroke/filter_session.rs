@@ -230,6 +230,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         out.syllables = s.syllables;
         out.syllables_id = s.syllables_id;
         out.syllables_said = s.syllables_said;
+        out.preedit_marks = s.preedit_marks;
         out.cursor = s.cursor;
         out
     }
@@ -254,6 +255,10 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
             Action::Forget(i) => self.pressed(*i, Action::Forget),
             Action::Pin(i) => self.pressed(*i, Action::Pin),
             Action::Unpin(i) => self.pressed(*i, Action::Unpin),
+            Action::Demote { index, on } => {
+                let on = *on;
+                self.pressed(*index, |index| Action::Demote { index, on })
+            }
             Action::Block(i) => self.pressed(*i, Action::Block),
             Action::NextPage => self.turn(self.pager.page() + 1),
             Action::PreviousPage => self.turn(self.pager.page() - 1),

@@ -32,6 +32,7 @@ pub const ABSORBED_ROWS: usize = 200;
 pub const TABLE_BLOCK: i8 = 15;
 pub const PHRASE_FORGET: i8 = 16;
 pub const TABLE_FORGET: i8 = 17;
+pub const DEMOTE: i8 = 18;
 pub const EN_CORRECT: i8 = 28;
 pub const HEAD: i8 = 32;
 pub const KIND: i8 = 33;
@@ -51,6 +52,7 @@ pub const BATCH_ROW: i8 = 46;
 pub const IMPORTED_ROW: i8 = 47;
 pub const WORD_USE_ROW: i8 = 48;
 pub const PHRASE_ROW: i8 = 49;
+pub const DEMOTE_ROW: i8 = 50;
 pub const TABLE_BLOCK_ROW: i8 = 65;
 pub const DATE_ROW: i8 = 80;
 
@@ -80,6 +82,7 @@ fn type_of(record: &LearnRecord) -> i8 {
         Commit(_) => COMMIT,
         Undo { .. } => UNDO,
         Pin { .. } => PIN,
+        Demote { .. } => DEMOTE,
         Forget { .. } => FORGET,
         PhraseForget { .. } => PHRASE_FORGET,
         NoPredict { .. } => NO_PREDICT,
@@ -121,6 +124,7 @@ fn row_type(record: &LearnRecord) -> i8 {
         DateRow { .. } => DATE_ROW,
         TableBlockRow { .. } => TABLE_BLOCK_ROW,
         PhraseRow { .. } => PHRASE_ROW,
+        DemoteRow { .. } => DEMOTE_ROW,
         Unknown { kind, .. } => *kind,
         _ => panic!("not a row: {record:?}"),
     }
@@ -162,7 +166,7 @@ fn fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i32) 
                 before(o, b);
             }
         }
-        Pin { minute, day, code: c, text, reading, on } => {
+        Pin { minute, day, code: c, text, reading, on } | Demote { minute, day, code: c, text, reading, on } => {
             o.int(*minute);
             o.int(*day);
             code(o, c);
@@ -279,6 +283,11 @@ fn row_fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i
             o.utf(next_reading);
             o.int(*count);
             o.int(*last_day);
+        }
+        DemoteRow { code: c, text, reading } => {
+            code(o, c);
+            o.utf(text);
+            o.utf(reading);
         }
         PinRow { code, text, reading } => {
             o.short(kind(&code.kind));
@@ -551,6 +560,14 @@ impl Reader {
             PHRASE_FORGET => PhraseForget { minute: i.int()?, text: i.utf()? },
             TABLE_FORGET => TableForget { minute: i.int()?, im: i.utf()?, code: i.utf()?, text: i.utf()? },
             EN_CORRECT => EnCorrect { minute: i.int()?, word: i.utf()? },
+            DEMOTE => Demote {
+                minute: i.int()?,
+                day: i.int()?,
+                code: read_code(i)?,
+                text: i.utf()?,
+                reading: i.utf()?,
+                on: i.boolean()?,
+            },
             _ => Unknown { kind, fields: i.rest().to_vec() },
         })
     }
@@ -613,6 +630,7 @@ impl Reader {
             DATE_ROW => DateRow { day: i.int()?, local_day: i.int()? },
             TABLE_BLOCK_ROW => TableBlockRow { im: i.utf()?, code: i.utf()?, text: i.utf()? },
             PHRASE_ROW => PhraseRow { text: i.utf()?, count: i.int()?, last_day: i.int()? },
+            DEMOTE_ROW => DemoteRow { code: read_code(i)?, text: i.utf()?, reading: i.utf()? },
             _ => Unknown { kind, fields: i.rest().to_vec() },
         }))
     }
@@ -809,7 +827,16 @@ mod tests {
             undone: Box::new(commit.clone()),
             befores: vec![Before::OfPending { text: u16s("你好"), value: None }],
         };
-        for r in [commit, undo] {
+        // 往后排 (18) as Pin's fields
+        let demote = LearnRecord::Demote {
+            minute: 102,
+            day: 2,
+            code: Code::new(u16s("qp"), u16s("shi")),
+            text: u16s("是"),
+            reading: u16s("shi"),
+            on: false,
+        };
+        for r in [commit, undo, demote] {
             assert_eq!(decode(&encode(&r), &mut Reader::new()), Some(r));
         }
     }

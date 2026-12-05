@@ -6,7 +6,6 @@
 
 use super::engines::Engines;
 use super::factory::table_options;
-use super::shelf::table_method;
 use super::tables::{Shared, same_code};
 use crate::learn::Habits;
 use crate::learn::record::{Code, kinds};
@@ -36,10 +35,10 @@ impl<'d> Engines<'d> {
     /// `tableKeys`: non-letter keys table [im] reads now; none for other input methods or a table with no session
     /// yet, whose table is not read here.
     pub fn table_keys(&mut self, im: &str) -> BTreeSet<u16> {
-        let Some(method) = table_method(im) else { return BTreeSet::new() };
+        let Some((table, method)) = self.settings().table_method_of(im) else { return BTreeSet::new() };
         let options = (method.options)();
         let Some(session) = self.desk.sessions.get(im) else { return BTreeSet::new() };
-        let Some(t) = self.parts.assets.shelf().and_then(|s| s.table(im)) else { return BTreeSet::new() };
+        let Some(t) = self.parts.assets.shelf().and_then(|s| s.table(table)) else { return BTreeSet::new() };
         let mut keys: Vec<u16> = t.keys.chars().collect();
         keys.extend(options.matching_key);
         keys.extend(options.pinyin_key);
@@ -51,12 +50,12 @@ impl<'d> Engines<'d> {
     /// `tableKeyboard`: what table [im]'s keyboard shows; None for other input methods. Code keys only once its
     /// session is made.
     pub fn table_keyboard(&mut self, im: &str) -> Option<TableKeyboard> {
-        let method = table_method(im)?;
-        let on = self.parts.tables.look_up_mode(im).get();
+        let (table, method) = self.settings().table_method_of(im)?;
+        let on = self.parts.tables.look_up_mode(table).get();
         let options = table_options(method, self.settings());
         let mut keys = BTreeSet::new();
         if self.desk.sessions.contains_key(im)
-            && let Some(t) = self.parts.assets.shelf().and_then(|s| s.table(im))
+            && let Some(t) = self.parts.assets.shelf().and_then(|s| s.table(table))
         {
             keys.extend(t.keys.chars().chain(options.matching_key).filter(|&c| !is_letter(c)));
         }
@@ -77,8 +76,9 @@ impl<'d> Engines<'d> {
         let Some(shelf) = self.parts.assets.shelf() else { return out };
         let blocks = self.parts.learner.borrow_mut().habits();
         let gate = self.parts.lexicon.borrow_mut().gate();
-        for &im in ims {
-            let Some(method) = table_method(im) else { continue };
+        // the version typed now: the other's codes are not what the user types
+        for &listed in ims {
+            let Some((im, method)) = self.settings().table_method_of(listed) else { continue };
             let options = table_options(method, self.settings());
             let kind = kinds::table(&u16s(im));
             let Some(t) = self.parts.tables.table(im, shelf, &mut self.parts.learner.borrow_mut()) else { continue };
@@ -88,8 +88,8 @@ impl<'d> Engines<'d> {
             };
             for (text, word) in same_code(&t, &shared, &options, texts, &hidden) {
                 match out.iter_mut().find(|(t, _)| *t == text) {
-                    Some((_, l)) => l.push((im.to_string(), word)),
-                    None => out.push((text, vec![(im.to_string(), word)])),
+                    Some((_, l)) => l.push((listed.to_string(), word)),
+                    None => out.push((text, vec![(listed.to_string(), word)])),
                 }
             }
         }

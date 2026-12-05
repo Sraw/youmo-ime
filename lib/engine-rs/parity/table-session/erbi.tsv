@@ -2075,7 +2075,7 @@ c	乧乧	丣	专
 c	龄	亡	両乏
 @uptime	430260
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	430610
 @at	1766257004188
 >key	e	0	-	0.53,-0.43,36.0,48.0|w,-1.0,0.0,1.0,1.0|r,1.0,0.0,1.0,1.0|s,-0.75,1.0,1.0,1.0|d,0.25,1.0,1.0,1.0
@@ -2309,26 +2309,31 @@ h	xyzz	xyzx	xyzy	xyzx	xyzn
 =		x a q ag	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
 c	亸丅乼丑	亸丅乼丏	亶丅乼丑	亹丅乼丑	亶丅乼丏
 h	xyzz	xyzn	xyzz	hyzz	xyzn
+pm	6-7
 @uptime	466520
 >key	n
 =		x a q agn	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
 c	亸丅乼丑	亶丅乼丑	亹丅乼丑	亵丅乼丑	亸丅乼丐
 h	xyzz	xyzz	hyzz	.yzz	xyzy
+pm	6-8
 @uptime	470520
 >bs
 =		x a q ag	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
 c	亸丅乼丑	亸丅乼丏	亶丅乼丑	亹丅乼丑	亶丅乼丏
 h	xyzz	xyzn	xyzz	hyzz	xyzn
+pm	6-7
 @uptime	470560
 >key	'
 =		x a q ag	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
 c	亸丅乼丑	亸丅乼丏	亶丅乼丑	亹丅乼丑	亶丅乼丏
 h	xyzz	xyzn	xyzz	hyzz	xyzn
+pm	6-7
 @uptime	471760
 >pin	3
 =		x a q ag	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
 c	亸丅乼丑	亸丅乼丏	亶丅乼丑	亹丅乼丑	亶丅乼丏
 h	xyzz	xyzn	xyzz	hyzz	xyzn
+pm	6-7
 @uptime	472110
 >pick	2
 =	亶丅乼丑		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
@@ -3874,7 +3879,7 @@ c	丿乓亖
 c	丿乓亖
 @uptime	734080
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	738080
 @at	1767235890843
 ?ends	1
@@ -3979,7 +3984,7 @@ c	亝
 c	亝
 @uptime	764030
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	764280
 >key	e	0	-	-0.2,-0.09,36.0,48.0|w,-1.0,0.0,1.0,1.0|r,1.0,0.0,1.0,1.0|s,-0.75,1.0,1.0,1.0|d,0.25,1.0,1.0,1.0
 =		zjke	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -4337,7 +4342,7 @@ c	丢	互乖乾	仁也之亭
 @uptime	832020
 @uptime	832140
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	832260
 >pick	1
 =	互乖乾		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -4401,7 +4406,7 @@ c	买亵之	丱	乕
 c	买亵之	丱	乕
 @uptime	851330
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	851580
 ?reread
 =		y.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -4747,6 +4752,7 @@ h
 =		k qv	0	0	0	1	0	2	0	1		0	0	-1	1	0	-1	0	0
 c	k乼	k乻
 h		
+pm	2-3
 @uptime	920150
 ?cand	3	5
 @uptime	920500
@@ -4757,11 +4763,13 @@ Q
 =		k qv	0	0	0	1	0	2	0	1		0	0	-1	1	0	-1	0	0
 c	k乼	k乻
 h		
+pm	2-3
 @uptime	921000
 >unpin	1
 =		k qv	0	0	0	1	0	2	0	1		0	0	-1	1	0	-1	0	0
 c	k乼	k乻
 h		
+pm	2-3
 @uptime	921350
 ?offers	0
 Q	
@@ -5525,6 +5533,7 @@ h	xnyf	x.xv	zzvl	nxvf	htdt
 =		ag	0	0	1	1	0	21	0	1		0	0	-1	1	0	-1	0	0
 c	丑	丏	丐	一乂	丅乂
 h	xnyf	htdt	yhhx	xvh.	yhh.
+pm	0-1
 @uptime	1071690
 >select	0
 =	丑		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8223,7 +8232,7 @@ c	乀	习	介
 h			
 @uptime	1559290
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	1559640
 ?ends	1
 Q	1

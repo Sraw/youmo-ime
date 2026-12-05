@@ -121,7 +121,7 @@ Q	丬
 Q	DICTIONARY	0	qp	dehaolaixi		0	0
 @uptime	8165
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	8257
 >select	2
 =	丬义乛亰		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
@@ -390,7 +390,7 @@ Q	亳
 ?why	0
 Q	DICTIONARY	0	qp	xianjia		0	0
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	26009
 ?handback
 Q		xianjia	-
@@ -443,6 +443,7 @@ c	仇	仈	仆	丗	仈乵
 >key	n
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 @uptime	31400
 >key	g
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -562,7 +563,7 @@ Q	亳
 ?why	0
 Q	DICTIONARY	0	qp	xianjia		0	0
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >raw
 =	xianjia		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >select	1
@@ -649,7 +650,7 @@ Q	亲
 ?why	0
 Q	DICTIONARY	0	qp	xihaoqu		0	0
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	43085
 >select	0
 =	亳义乼		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -955,7 +956,7 @@ Q	丫
 Q	DICTIONARY	0	qp	dehaolaixi		0	0
 @uptime	64748
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	65448
 >select	0
 =	丯义乛亰		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
@@ -976,6 +977,7 @@ c	仇	仈	仆	丗	仈乵
 >key	n
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 >key	g
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乂
@@ -1411,7 +1413,7 @@ c	亶乌	亵乌	亵乎	亶乓	亶
 ?why	0
 Q	DICTIONARY	0	qp	xianjia		0	0
 ?offers	3
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	qp	xianjia		0	0
 >forget	3
@@ -1702,7 +1704,7 @@ Q	亱
 ?why	0
 Q	DICTIONARY	0	qp	xianjia		0	0
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	108604
 >next
 =		xian jia	1	1	1	1	0	12	5	1		0	0	-1	0	0	-1	0	0
@@ -1840,9 +1842,9 @@ Q	亳
 ?why	0
 Q	DICTIONARY	0	qp	xianziquguo		0	0
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	117389
 ?why	3
 Q	DICTIONARY	0	qp	xianziquguo		0	0
@@ -2161,6 +2163,7 @@ c	仇	仈	仆	丗	仈乵
 >key	n
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 @uptime	135080
 >key	g
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -2205,6 +2208,7 @@ c	仇	仈	仆	丗	仈乵
 >key	n
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 >key	g
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乂
@@ -2463,6 +2467,7 @@ c	仇	仈	仆	丗	仈乵
 >key	n
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 >key	g
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乂
@@ -2628,7 +2633,7 @@ Q	乢
 ?why	0
 Q	DICTIONARY	0	qp	lveangjian		0	0
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	167843
 >select	0
 =	乡丐乓		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
@@ -2811,6 +2816,7 @@ c	仇	仈	仆	丗	仈乵
 >key	n
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 >key	g
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乂
@@ -2880,6 +2886,7 @@ c	仇	仈	仆	丗	仈乂
 >bs
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 >bs
 =		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乵
@@ -2909,6 +2916,7 @@ c	仇	仈	仆	丗	仈乵
 >key	n
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 >key	g
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乂
@@ -3043,7 +3051,7 @@ Q	亴
 Q	DICTIONARY	0	qp	xianjia		0	0
 @uptime	197265
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >select	0
 =	亶乓		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	乣丑	之乘
@@ -3115,7 +3123,7 @@ c	世	丒	专	丕	且
 Q	DICTIONARY	0	qp	ba		0	0
 @uptime	201722
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	202149
 ?why	2
 Q	DICTIONARY	0	qp	ba		0	0
@@ -3151,6 +3159,7 @@ c	仇	仈	仆	丗	仈乵
 >key	n
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 >key	g
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乂
@@ -3360,7 +3369,7 @@ Q	亴
 ?why	0
 Q	USED	1	qp	xianjia		0	0
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	215641
 >next
 =		xian jia	1	1	1	1	0	11	5	1		0	0	-1	0	0	-1	0	0
@@ -3533,7 +3542,7 @@ Q	亳
 Q	亱		
 Q	亲		
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	227454
 ?why	1
 Q	DICTIONARY	0	qp	xihaoqu		0	0
@@ -3961,6 +3970,7 @@ c	仇	仈	仆	丗	仈乵
 >key	n
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 @uptime	249303
 >key	g
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -4006,6 +4016,7 @@ c	仇	仈	仆	丗	仈乵
 >key	n
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 @uptime	251549
 >key	g
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -4100,7 +4111,7 @@ c	仈乴乓亶𠜎乼乄	仈乴乑亶𠜎乼乄	仇乴乓亶𠜎乼乄	仇乴乑
 c	仈乴乓亶𠜎乼乄	仈乴乑亶𠜎乼乄	仇乴乓亶𠜎乼乄	仇乴乑亶𠜎乼乄	仆乴乓亶𠜎乼乄
 @uptime	257354
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	0
 Q	DICTIONARY	0	qp	zhongnvjianxianziquguo		0	0
 @uptime	258107
@@ -4167,9 +4178,9 @@ Q	且
 Q	DICTIONARY	0	qp	ba		0	0
 @uptime	262750
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	1
 Q	USED	1	qp	ba		0	0
 >unpin	1
@@ -4298,7 +4309,7 @@ Q	乢
 ?why	0
 Q	DICTIONARY	0	qp	lveangjian		0	0
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?handback
 Q		lve'angjian	-
 >select	1
@@ -4393,7 +4404,7 @@ Q	且
 Q	DICTIONARY	0	qp	xihaoqu		0	0
 @uptime	279234
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >select	4
 =		亳hao qu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	义乼	乇乼	与乼	么乼	义乻
@@ -4616,7 +4627,7 @@ Q	乢
 Q	DICTIONARY	0	qp	lveangjian		0	0
 @uptime	294390
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	294525
 >step	-2
 =		lve ang'jian	0	0	0	1	0	5	0	1		0	0	10	0	0	-1	0	0
@@ -4680,7 +4691,7 @@ Q	且
 Q	USED	1	qp	ba		0	0
 @uptime	299169
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	300002
 >select	0
 =	丒		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -4897,7 +4908,7 @@ c	亰丌乌	亰下乌	亰丌乎	亶	亰
 ?why	0
 Q	DICTIONARY	0	qp	xianjia		0	0
 ?offers	4
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	4
 Q	USED	4	qp	xi		0	0
 @uptime	313039
@@ -5305,7 +5316,7 @@ c	亰丌乌	亰下乌	亰丌乎	亶	亰
 Q	DICTIONARY	0	qp	xianjia		0	0
 @uptime	335499
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	1
 Q	USED	1	qp	xianjia		0	0
 @uptime	336129
@@ -5438,7 +5449,7 @@ Q	乢
 ?why	0
 Q	USED	3	qp	lve		0	0
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	343208
 >select	0
 =		乡ang jian	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
@@ -5652,6 +5663,7 @@ c	仇	仈	仆	丗	仈乵
 >key	n
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 @uptime	361701
 >key	g
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -5974,7 +5986,7 @@ Q	乢
 ?why	0
 Q	USED	4	qp	lve		0	0
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	382103
 >step	-2
 =		lve ang'jian	0	0	0	1	0	3	0	1		0	0	10	0	0	-1	0	0
@@ -5986,6 +5998,7 @@ c	乡	不	乢
 >key	j
 =		l jve ang'jian	0	0	1	1	0	17	0	1		0	0	3	0	0	-1	0	0
 c	世乙丑乓	世乙丑乑	世乙丐乓	世乙丐乑	丒乙丑乓
+pm	2-4
 @uptime	383026
 >key	u
 =		l ju v e ang'jian	0	0	1	1	0	17	0	1		0	0	4	0	0	-1	0	0
@@ -6404,7 +6417,7 @@ Q	乻乾
 ?why	0
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	403918
 >select	4
 =		qu er	0	0	0	1	0	4	0	1		32	0	-1	0	0	-1	0	0
@@ -6860,7 +6873,7 @@ Q	丁
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
 @uptime	424936
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	425049
 >reset
 =			0	0	0	1	0	0	0	0		53	0	-1	0	0	-1	0	0
@@ -7016,7 +7029,7 @@ Q	亰丌
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
 @uptime	431270
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	431482
 >pick	9
 =		介an jia	0	0	1	1	0	16	0	1		70	0	-1	0	0	-1	0	0
@@ -7886,7 +7899,7 @@ Q	乻乾
 ?why	0
 Q	USED	4	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	472797
 >next
 =		qu re	0	0	0	1	0	3	0	1		29	0	-1	0	0	-1	0	0
@@ -8266,7 +8279,7 @@ y	a	s
 c	一个	2026年12月	丅	万	丈
 y	ai	si	su	a	s
 ?offers	3
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	496385
 ?why	3
 Q	USED	2	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
@@ -8401,7 +8414,7 @@ Q	乮
 Q	USED	1	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
 @uptime	502621
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	502764
 >select	3
 =	且		0	0	0	1	1	2	0	1		69	0	-1	0	0	-1	0	0
@@ -8517,7 +8530,7 @@ Q	且
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
 @uptime	508688
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	509322
 >select	0
 =	且义乼		0	0	0	1	1	3	0	1		77	0	-1	0	0	-1	0	0
@@ -8607,7 +8620,7 @@ Q	乯
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
 @uptime	513694
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >select	1
 =	丕		0	0	0	1	1	2	0	1		86	0	-1	0	0	-1	0	0
 c	亊万亻	乫乙丌仂
@@ -9059,7 +9072,7 @@ c	乓义丯义乛亰	乑义丯义乛亰	乓义丰义乛亰	乑义丰义乛亰	�
 y	jian	jiang	kuang	juan	kuan	jia	kua	ju	ji	ku	j	k
 @uptime	536027
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	1
 Q	DICTIONARY	0	qk:qw,er,ty,ui,op,as,df,gh,jk,l,zx,cv,bn,m			0	0
 @uptime	536668

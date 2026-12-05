@@ -76,12 +76,14 @@ fn tier(name: &str) -> Option<Tier> {
     })
 }
 
-const ROWS: [(Row, &str); 9] = [
+const ROWS: [(Row, &str); 11] = [
     (Row::Delete, "DELETE"),
     (Row::Forget, "FORGET"),
     (Row::Block, "BLOCK"),
     (Row::Pin, "PIN"),
     (Row::Unpin, "UNPIN"),
+    (Row::Demote, "DEMOTE"),
+    (Row::Undemote, "UNDEMOTE"),
     (Row::DeletePhrase, "DELETE_PHRASE"),
     (Row::DeleteCommonWord, "DELETE_COMMON_WORD"),
     (Row::NoPredict, "NO_PREDICT"),
@@ -98,6 +100,8 @@ fn item(name: &str) -> MenuItem {
         "BLOCK" => MenuItem::Block,
         "PIN" => MenuItem::Pin,
         "UNPIN" => MenuItem::Unpin,
+        "DEMOTE" => MenuItem::Demote,
+        "UNDEMOTE" => MenuItem::Undemote,
         "DELETE_PHRASE" => MenuItem::DeletePhrase,
         "DELETE_COMMON_WORD" => MenuItem::DeleteCommonWord,
         "NO_PREDICT" => MenuItem::NoPredict,
@@ -172,6 +176,7 @@ fn menus(script: &[&str]) -> String {
                     whole: if p[4] == "-" { Text::new() } else { u16s(p[4]) },
                     remembered: p[5] == "true",
                     long: p[6] == "true",
+                    demoted: p[7] == "true",
                 });
                 learning_menu::reason(why.as_ref()).name().into()
             }

@@ -416,13 +416,13 @@ impl Index {
     }
 
     /// `found`: replacements under [keys], each text once: by [`WordKind`], then word order, then each word's own order.
-    pub fn found(&self, keys: &[String]) -> Vec<Found> {
-        self.of_hits(keys.iter().flat_map(|k| self.by_key.get(k).into_iter().flatten()).collect())
+    pub fn found(&self, keys: &[String], initials: bool) -> Vec<Found> {
+        self.of_hits(keys.iter().flat_map(|k| self.by_key.get(k).into_iter().flatten()).collect(), initials)
     }
 
     /// `foundTyped`: as [found](Self::found), typed in letters with any `'` at the word's syllable ends (`xi'an`
     /// 西安, not 先).
-    pub fn found_typed(&self, typed: &str) -> Vec<Found> {
+    pub fn found_typed(&self, typed: &str, initials: bool) -> Vec<Found> {
         let key: String = typed.chars().filter(|&c| c != SEPARATOR).collect();
         let Some(hits) = self.by_key.get(&key) else { return Vec::new() };
         let mut at = 0;
@@ -437,10 +437,13 @@ impl Index {
         let length = len16(&key);
         self.of_hits(
             hits.iter().filter(|h| apart.iter().all(|a| *a == 0 || *a == length || h.ends.contains(a))).collect(),
+            initials,
         )
     }
 
-    fn of_hits(&self, mut hits: Vec<&Hit>) -> Vec<Found> {
+    // [initials] off (简拼), none by [WordKind::Initials]
+    fn of_hits(&self, mut hits: Vec<&Hit>, initials: bool) -> Vec<Found> {
+        hits.retain(|h| initials || h.kind != WordKind::Initials);
         // each word at its best kind, whatever order the keys came in
         hits.sort_by_key(|h| (h.kind, h.word));
         let mut seen = HashSet::new();

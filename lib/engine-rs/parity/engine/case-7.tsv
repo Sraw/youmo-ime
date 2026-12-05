@@ -21,6 +21,7 @@ e	engine-wubi	0	110	1
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	仇	仈	仆	丗	丁
 h	jkld	nrdm	jncf	kmrr	ovdc
+pm	0-3
 @uptime	2339
 e	engine-wubi	0	103	1
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
@@ -1458,37 +1459,45 @@ e	engine-cangjie	0	118	1
 =		y j z te jv	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	丑乎仂te乙	丑乎仂te乗	亽乎仂te乙	丑乓仇te乙	亽乎仂te乗
 h					
+pm	9-10
 e	engine-cangjie	0	108	1
 =		y j z te jv l	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	丑乎仂te乗世	亽乎仂te乗世	丑乓仇te乗世	丑乎仂te乗丒	丑乓仈te乗世
 h					
+pm	9-10
 e	engine-cangjie	0	122	1
 =		y j z te jv l z	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	丑乎仂te乗世仇	丑乎仂te乗世仈	亽乎仂te乗世仇	丑乓仇te乗世仇	亽乎仂te乗世仈
 h					
+pm	9-10
 e	engine-cangjie	0	112	1
 =		y j z te jv l z p	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	丑乎仂te乗世仇p	丑乎仂te乗世仈p	亽乎仂te乗世仇p	丑乓仇te乗世仇p	亽乎仂te乗世仈p
 h					
+pm	9-10
 @uptime	89308
 e	engine-cangjie	0	120	1
 =		y j z te jv l z p x	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	丑乎仂te乗世仇p亸	丑乎仂te乗世仈p亸	亽乎仂te乗世仇p亸	丑乓仇te乗世仇p亸	丑乎仂te乗世仇p亶
 h					
+pm	9-10
 e	engine-cangjie	0	111	1
 =		y j z te jv l z p x o	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	丑乎仂te乗世仇p亸乵	丑乎仂te乗世仈p亸乵	亽乎仂te乗世仇p亸乵	丑乓仇te乗世仇p亸乵	亽乎仂te乗世仈p亸乵
 h					
+pm	9-10
 @uptime	89823
 e	engine-cangjie	5	0	1
 =		y j z te jv l z p x o	1	1	1	1	0	14	5	1		0	0	-1	1	0	-1	0	0
 c	丑	亽	人	丆	亻
 h	卜弓卜難火	水大田	卜中竹戈	卜難山一	金卜重
+pm	9-10
 @uptime	90042
 e	engine-cangjie	4	0	1
 =		y j z te jv l z p x o	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	丑乎仂te乗世仇p亸乵	丑乎仂te乗世仈p亸乵	亽乎仂te乗世仇p亸乵	丑乓仇te乗世仇p亸乵	亽乎仂te乗世仈p亸乵
 h					
+pm	9-10
 e	engine-cangjie	6	0	1
 =	丑乎仂te乗世仇p亸乵		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @context	engine-cangjie	off		xy	-
@@ -2938,7 +2947,7 @@ e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	些	七	乤	乘	乫	龚	乊
 ?offers	engine-erbi	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-erbi	5	0	1
 =		x	1	1	1	1	0	-1	7	1		0	0	-1	0	0	-1	0	0
 c	亀亥丌丌亽	乫乩乴	亾丼互	不	乑	与	仅
@@ -3016,7 +3025,7 @@ e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	些	乤	七	乘	乫	龚	乊
 !menu	engine-erbi	2	*
-L	Menu	七	DICTIONARY	BLOCK,PIN,WHY	UNDER_CODE
+L	Menu	七	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	UNDER_CODE
 W	DICTIONARY	0	tb:engine-erbi	x		0	0
 @uptime	178208
 e	engine-erbi	6	0	1

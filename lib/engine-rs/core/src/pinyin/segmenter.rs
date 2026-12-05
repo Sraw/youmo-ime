@@ -20,6 +20,7 @@ pub struct PinyinSegmenter<'l> {
     index: SpellingIndex,
     latin: Vec<&'l dyn LatinSource>,
     slip_cost: SlipCost,
+    initials_alone: bool,
 }
 
 impl Default for PinyinSegmenter<'_> {
@@ -39,12 +40,23 @@ impl<'l> PinyinSegmenter<'l> {
     }
 
     pub fn with(fuzzy: &[Fuzzy], typos: bool, neighbours: bool) -> Self {
-        PinyinSegmenter { index: SpellingIndex::new(fuzzy, typos, neighbours), latin: Vec::new(), slip_cost: SLIP }
+        PinyinSegmenter {
+            index: SpellingIndex::new(fuzzy, typos, neighbours),
+            latin: Vec::new(),
+            slip_cost: SLIP,
+            initials_alone: true,
+        }
     }
 
     /// Latin words found typed also read as their letters: the dictionary's, the user's.
     pub fn with_latin(mut self, latin: Vec<&'l dyn LatinSource>) -> Self {
         self.latin = latin;
+        self
+    }
+
+    /// 简拼 off ([Segmenter::initials_alone]).
+    pub fn with_initials_alone(mut self, on: bool) -> Self {
+        self.initials_alone = on;
         self
     }
 
@@ -62,7 +74,7 @@ impl<'l> PinyinSegmenter<'l> {
         // read as slips, 简拼 turns into anything: 我喜欢你 into 网讯
         let slips = input.iter().any(|c| VOWELS.contains(c));
         let letters = if self.latin.is_empty() { None } else { marked(input, &self.latin) };
-        GraphEdges::build(input, &self.index.arena, true, |at, edges| {
+        GraphEdges::build(input, &self.index.arena, true, self.initials_alone, |at, edges| {
             self.walk(input, at, edges, slips, touches);
             if let Some(l) = &letters
                 && l[at]
@@ -215,6 +227,10 @@ impl Segmenter for PinyinSegmenter<'_> {
     ) -> SyllableGraph {
         self.segment_utf16(input, touches)
     }
+
+    fn initials_alone(&self) -> bool {
+        self.initials_alone
+    }
 }
 
 /// The one place where the keys at [at] differ from [spelling] (ve as ue where [ue]); None if none or more.
@@ -263,6 +279,16 @@ mod tests {
                 format!("{:?}>{}:{}+{}", g.kind(e), g.to(e), first, m.len().saturating_sub(1))
             })
             .collect()
+    }
+
+    #[test]
+    fn without_initials_alone_only_the_last_key_reads_as_one() {
+        let on = PinyinSegmenter::new();
+        let off = PinyinSegmenter::new().with_initials_alone(false);
+        assert!(edges(&on.segment("zhh"), 0).iter().any(|e| e.starts_with("Initial>2")));
+        assert!(!edges(&off.segment("zhh"), 0).iter().any(|e| e.starts_with("Initial")));
+        // the last syllable begun still reads
+        assert!(!edges(&off.segment("nizh"), 2).is_empty());
     }
 
     #[test]

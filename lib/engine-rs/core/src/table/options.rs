@@ -78,6 +78,16 @@ impl TableOptions {
         TableOptions { pinyin_key: None, ..Self::wubi() }
     }
 
+    /// `TableOptions.WUBI98`: 86's options, 98's roots.
+    pub fn wubi98() -> Self {
+        TableOptions { roots: Some(TableRoots::wubi98()), ..Self::wubi() }
+    }
+
+    /// `TableOptions.WUBI_PINYIN98`.
+    pub fn wubi_pinyin98() -> Self {
+        TableOptions { roots: Some(TableRoots::wubi98()), ..Self::wubi_pinyin() }
+    }
+
     /// `TableOptions.CANGJIE`.
     pub fn cangjie() -> Self {
         TableOptions {

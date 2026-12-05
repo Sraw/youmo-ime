@@ -219,15 +219,19 @@ c	乂	丿	乀	乄	举	乃	乁
 e	engine-pinyin	0	105	1
 =		yi	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	丑	人	亻	亼	丿i	丿	乀
+pm	0-1
 e	engine-pinyin	0	116	1
 =		yi t	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦	丑交	人亦	亼亦	人交	丑	丿
+pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t h	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦义	丑亦之	丑亦乇	人亦义	亼亦义	丑	丿
+pm	0-1
 e	engine-pinyin	0	117	1
 =		yi t hu	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hu	人亦hu	亼亦hu	亻亦hu	丑交hu	丑	丿
+pm	0-1
 e	engine-pinyin	0	98	1
 =		github	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	github	丑亦hub	人亦hub	丑亦hu世	亼亦hub	丑	丿
@@ -465,15 +469,19 @@ c	乂	丿	乀	乄	举	乃	乁
 e	engine-pinyin	0	105	1
 =		yi	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	丑	人	亻	亼	丿i	丿	乀
+pm	0-1
 e	engine-pinyin	0	116	1
 =		yi t	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦	丑交	人亦	亼亦	人交	丑	丿
+pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t h	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦义	丑亦之	丑亦乇	人亦义	亼亦义	丑	丿
+pm	0-1
 e	engine-pinyin	0	117	1
 =		yi t hu	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hu	人亦hu	亼亦hu	亻亦hu	丑交hu	丑	丿
+pm	0-1
 e	engine-pinyin	0	98	1
 =		github	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	github	丑亦hub	人亦hub	丑亦hu世	亼亦hub	丑	丿
@@ -648,15 +656,19 @@ c	乂	丿	乀	乄	举	乃	乁
 e	engine-pinyin	0	105	1
 =		yi	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	丑	人	亻	亼	丿i	丿	乀
+pm	0-1
 e	engine-pinyin	0	116	1
 =		yi t	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦	丑交	人亦	亼亦	人交	丑	丿
+pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t h	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦义	丑亦之	丑亦乇	人亦义	亼亦义	丑	丿
+pm	0-1
 e	engine-pinyin	0	117	1
 =		yi t hu	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hu	人亦hu	亼亦hu	亻亦hu	丑交hu	丑	丿
+pm	0-1
 e	engine-pinyin	0	98	1
 =		github	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	github	丑亦hub	人亦hub	丑亦hu世	亼亦hub	丑	丿
@@ -835,33 +847,43 @@ c	乂	丿	乀	乄	举	乃	乁
 e	engine-pinyin	0	105	1
 =		yi	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	丑	人	亻	亼	丿i	丿	乀
+pm	0-1
 e	engine-pinyin	0	116	1
 =		yi t	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦	丑交	人亦	亼亦	人交	丑	丿
+pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t h	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦义	丑亦之	丑亦乇	人亦义	亼亦义	丑	丿
+pm	0-1
 e	engine-pinyin	0	117	1
 =		yi t hu	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hu	人亦hu	亼亦hu	亻亦hu	丑交hu	丑	丿
+pm	0-1
 e	engine-pinyin	0	98	1
 =		yi t hub	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hub	人亦hub	丑亦hu世	亼亦hub	丑亦hu丒	丑	丿
+pm	0-1
 e	engine-pinyin	0	115	1
 =		yi t hub s	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hub亃	丑亦hub于	丑亦hub二	丑亦hub丅	丑亦hub予	丑	丿
+pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t hub sh	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hub亃	丑亦hub于	丑亦hub二	丑亦hub丅	丑亦hub予	丑	丿
+pm	0-1
 e	engine-pinyin	0	97	1
 =		yi t hub sha	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hub亃	丑亦hub丅	丑亦hub亅	丑亦hub亄	人亦hub亃	丑	丿
+pm	0-1
 e	engine-pinyin	0	110	1
 =		yi t hub shan	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hub亃	丑亦hub丅	丑亦hub亅	丑亦hub亄	人亦hub亃	丑	丿
+pm	0-1
 e	engine-pinyin	0	103	1
 =		yi t hub shang	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hub亃	丑亦hub丅	丑亦hub亅	丑亦hub亄	人亦hub亃	丑	丿
+pm	0-1
 ?cand	engine-pinyin	0	6
 Q	丑亦hub亃		
 Q	丑亦hub丅		
@@ -1029,33 +1051,43 @@ c	乂	丿	乀	乄	举	乃	乁
 e	engine-pinyin	0	105	1
 =		yi	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	丑	人	亻	亼	丿i	丿	乀
+pm	0-1
 e	engine-pinyin	0	116	1
 =		yi t	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦	丑交	人亦	亼亦	人交	丑	丿
+pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t h	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦义	丑亦之	丑亦乇	人亦义	亼亦义	丑	丿
+pm	0-1
 e	engine-pinyin	0	117	1
 =		yi t hu	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hu	人亦hu	亼亦hu	亻亦hu	丑交hu	丑	丿
+pm	0-1
 e	engine-pinyin	0	98	1
 =		yi t hub	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hub	人亦hub	丑亦hu世	亼亦hub	丑亦hu丒	丑	丿
+pm	0-1
 e	engine-pinyin	0	115	1
 =		yi t hub s	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hub亃	丑亦hub于	丑亦hub二	丑亦hub丅	丑亦hub予	丑	丿
+pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t hub sh	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hub亃	丑亦hub于	丑亦hub二	丑亦hub丅	丑亦hub予	丑	丿
+pm	0-1
 e	engine-pinyin	0	97	1
 =		yi t hub sha	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hub亃	丑亦hub丅	丑亦hub亅	丑亦hub亄	人亦hub亃	丑	丿
+pm	0-1
 e	engine-pinyin	0	110	1
 =		yi t hub shan	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hub亃	丑亦hub丅	丑亦hub亅	丑亦hub亄	人亦hub亃	丑	丿
+pm	0-1
 e	engine-pinyin	0	103	1
 =		yi t hub shang	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hub亃	丑亦hub丅	丑亦hub亅	丑亦hub亄	人亦hub亃	丑	丿
+pm	0-1
 ?cand	engine-pinyin	0	6
 Q	丑亦hub亃		
 Q	丑亦hub丅		
@@ -1221,15 +1253,19 @@ c	乂	丿	乀	乄	举	乃	乁
 e	engine-pinyin	0	105	1
 =		yi	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	丑	人	亻	亼	丿i	丿	乀
+pm	0-1
 e	engine-pinyin	0	116	1
 =		yi t	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦	丑交	人亦	亼亦	人交	丑	丿
+pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t h	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦义	丑亦之	丑亦乇	人亦义	亼亦义	丑	丿
+pm	0-1
 e	engine-pinyin	0	117	1
 =		yi t hu	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	丑亦hu	人亦hu	亼亦hu	亻亦hu	丑交hu	丑	丿
+pm	0-1
 e	engine-pinyin	0	98	1
 =		github	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	github	丑亦hub	人亦hub	丑亦hu世	亼亦hub	丑	丿

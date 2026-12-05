@@ -225,6 +225,7 @@ impl<'d> StrokeSession<'d> {
             Action::Block(i) => self.pressed(*i, Offer::Block),
             Action::Pin(i) => self.pin(*i, true),
             Action::Unpin(i) => self.pin(*i, false),
+            Action::Demote { index, on } => self.demote(*index, *on),
             Action::Cursor(_) | Action::Step(_) => self.snapshot(Text::new(), self.composing()),
             _ => self.snapshot(Text::new(), true),
         }
@@ -363,6 +364,8 @@ impl<'d> StrokeSession<'d> {
             own: &self.own,
             blocked: RefCell::new(None),
             ranks: RefCell::new(None),
+            simplify: &*self.p.simplify,
+            page_size: self.p.options.page_size,
         };
         let pattern = &self.pattern;
         let found = match self.user.as_ref().filter(|_| self.p.scored_by_user) {
@@ -539,9 +542,31 @@ impl<'d> StrokeSession<'d> {
             return self.snapshot(Text::new(), true);
         };
         let code = self.code();
+        // a demotion is filed by the simplified text, which the pin of a converted form (臺) does not name
+        let simplified = (self.p.simplify)(&item.text);
+        if on && simplified != item.text && self.demoted(&item.text) {
+            self.p.habits.demote(&code, &simplified, &[], false);
+        }
         self.p.habits.pin(&code, &item.text, &[], on);
         self.sync();
         self.update()
+    }
+
+    // as a pick's row has it (simplified), so the pick lifts it
+    fn demoted(&self, text: &[u16]) -> bool {
+        let simplified = (self.p.simplify)(text);
+        self.habits().demoted(&self.code()).iter().any(|w| w.text == simplified)
+    }
+
+    fn demote(&mut self, i: i32, on: bool) -> Snapshot {
+        let item = usize::try_from(i).ok().and_then(|i| self.found.get(i)).cloned();
+        let wanted = if on { Offer::Demote } else { Offer::Undemote };
+        let Some(item) = item.filter(|_| self.composing() && self.offers(i).has(wanted)) else {
+            return self.snapshot(Text::new(), true);
+        };
+        let code = self.code();
+        self.p.habits.demote(&code, &(self.p.simplify)(&item.text), &[], on);
+        self.kept_page()
     }
 
     fn kept_page(&mut self) -> Snapshot {
@@ -767,13 +792,15 @@ impl Session for StrokeSession<'_> {
         let Some(item) = usize::try_from(index).ok().and_then(|i| self.found.get(i)) else { return Offers::NONE };
         let h = self.habits();
         let keeps = h.learns() && !self.wild() && !item.partial;
-        offer_rules::offers(
+        offer_rules::offers_demoting(
             self.learning,
             || self.ranks.get(&item.text).is_some_and(|r| r.uses > 0),
             || keeps,
             || h.pinned(&self.code()).is_some_and(|p| p.text == item.text),
             || keeps,
             false,
+            index < self.p.options.page_size as i32,
+            || self.demoted(&item.text),
         )
     }
 
@@ -785,7 +812,8 @@ impl Session for StrokeSession<'_> {
         if self.wild() {
             return None;
         }
-        table_habit_order::why(self.habits(), &self.code(), &item.text, self.ranks.get(&item.text), false)
+        let demoted = self.demoted(&item.text);
+        table_habit_order::why(self.habits(), &self.code(), &item.text, self.ranks.get(&item.text), false, demoted)
     }
 
     fn passed_on(&mut self) {
@@ -825,6 +853,8 @@ struct Learned<'a, 'd> {
     // the pattern's blocks, read once a list
     blocked: RefCell<Option<(Text, HashSet<Text>)>>,
     ranks: RefCell<Option<Ranks>>,
+    simplify: &'a dyn Fn(&[u16]) -> Text,
+    page_size: usize,
 }
 
 impl Learned<'_, '_> {
@@ -898,6 +928,12 @@ impl StrokeUser for Learned<'_, '_> {
         }
         let pinned = self.habits.pinned(&code).map(|w| w.text);
         let order = table_habit_order::pinned_first(order, pinned.as_deref(), &text);
-        order.into_iter().map(|i| texts[i].clone()).collect()
+        let listed: Vec<Text> = order.into_iter().map(|i| texts[i].clone()).collect();
+        let demoted: HashSet<Text> = self.habits.demoted(&code).into_iter().map(|w| w.text).collect();
+        if demoted.is_empty() {
+            return listed;
+        }
+        let moved = |t: &Text| pinned.as_ref() != Some(t) && demoted.contains(&(self.simplify)(t));
+        crate::session::demotions::place(&listed, 0, self.page_size, moved, |_| false)
     }
 }

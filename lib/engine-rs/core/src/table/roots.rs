@@ -79,6 +79,37 @@ const WUBI86_ALL: [(char, &str); 25] = [
     ('x', "纟 弓 匕 幺"),
 ];
 
+const WUBI98_NAMES: &str =
+    "g王 f土 d大 s木 a工 h目 j日 k口 l田 m山 t禾 r白 e月 w人 q金 y言 u立 i水 o火 p之 n已 b子 v女 c又 x幺";
+
+const WUBI98_ALL: [(char, &str); 25] = [
+    ('g', "王 一 五 夫 龶"),
+    ('f', "土 士 干 二 十 寸 甘 雨 未"),
+    ('d', "大 犬 戊 三 古 石 厂 丆 ナ 镸"),
+    ('s', "木 丁 西 覀"),
+    ('a', "工 匚 戈 弋 七 艹 廾 廿"),
+    ('h', "目 丨 上 卜 ⺊ 止 虍"),
+    ('j', "日 曰 早 刂 虫"),
+    ('k', "口 川"),
+    ('l', "田 甲 囗 四 罒 皿 车"),
+    ('m', "山 由 贝 冂"),
+    ('t', "禾 丿 竹 ⺮ 彳 攵 夂"),
+    ('r', "白 斤 丘 气 乂 手 扌 龵"),
+    ('e', "月 彡 用 力 豸 毛 臼 爫"),
+    ('w', "人 亻 八 几 癶"),
+    ('q', "金 钅 勹 夕 ⺈ 鸟 儿 犭"),
+    ('y', "言 讠 丶 文 方 亠"),
+    ('u', "立 辛 六 门 疒 丬 冫 丷 羊 䒑"),
+    ('i', "水 氵 氺 小 ⺌"),
+    ('o', "火 灬 业 广 米"),
+    ('p', "之 辶 廴 冖 宀 礻 衤"),
+    ('n', "已 巳 己 乙 尸 心 忄 羽"),
+    ('b', "子 孑 了 耳 卩 阝 也 乃 凵 皮"),
+    ('v', "女 刀 九 艮 彐 巛"),
+    ('c', "又 厶 巴 马"),
+    ('x', "幺 弓 匕 母"),
+];
+
 impl TableRoots {
     /// `TableRoots.CANGJIE`: roots on the keys and in the preedit (日月, not ab).
     pub fn cangjie() -> &'static TableRoots {
@@ -96,6 +127,16 @@ impl TableRoots {
         ROOTS.get_or_init(|| TableRoots {
             names: roots(WUBI86_NAMES),
             all: WUBI86_ALL.iter().map(|(k, v)| (*k as u16, v.split(' ').map(u16s).collect())).collect(),
+            in_preedit: false,
+        })
+    }
+
+    /// `TableRoots.WUBI98`: 98 五笔's 键名 and 码元 per key, those that are characters the table codes under their key.
+    pub fn wubi98() -> &'static TableRoots {
+        static ROOTS: OnceLock<TableRoots> = OnceLock::new();
+        ROOTS.get_or_init(|| TableRoots {
+            names: roots(WUBI98_NAMES),
+            all: WUBI98_ALL.iter().map(|(k, v)| (*k as u16, v.split(' ').map(u16s).collect())).collect(),
             in_preedit: false,
         })
     }

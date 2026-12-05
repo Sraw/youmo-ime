@@ -40,6 +40,7 @@ impl<'d> TableSession<'d> {
             self.with_pulled(&here, &head, reach, &mut order, &mut found, &saved, code, &hidden)
         };
         let pinned = self.habits().pinned(&here).map(|w| w.text);
+        let pinned_text = pinned.clone();
         // a self-committing code is typed blind: no phrase stops it
         let custom = if alone { Vec::new() } else { self.phrases_under(code) };
         let own = self.own(&mut head, &mut order, &mut found, &blocked_here);
@@ -55,7 +56,8 @@ impl<'d> TableSession<'d> {
         });
         let next = head.len();
         let source = Source { found, order, front, shown, shown_at: 0, next };
-        Ranking::new(Some(source), blocked_here, own, custom)
+        let demoted = self.demoted_here(code);
+        Ranking::new(Some(source), blocked_here, own, custom).with_demoted(demoted, pinned_text, self.options.page_size)
     }
 
     // `hidden`: blocked under the code, or 生僻字屏蔽

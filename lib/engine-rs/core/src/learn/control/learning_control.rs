@@ -373,6 +373,9 @@ fn opposite(r: &LearnRecord) -> Option<Opposite> {
         LearnRecord::Pin { code, text, reading, on, .. } => {
             Some(Box::new(move |log: &mut LearnLog| log.pin(&code, &text, &reading, !on)))
         }
+        LearnRecord::Demote { code, text, reading, on, .. } => {
+            Some(Box::new(move |log: &mut LearnLog| log.demote(&code, &text, &reading, !on)))
+        }
         LearnRecord::NoPredict { prev, text, on, .. } => {
             Some(Box::new(move |log: &mut LearnLog| log.no_predict(&prev, &text, !on)))
         }

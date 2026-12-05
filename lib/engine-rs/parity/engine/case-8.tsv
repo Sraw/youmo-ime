@@ -185,7 +185,7 @@ e	engine-pinyin	0	101	1
 =		zhang jue	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丐乙	丐乘	仅乙	仄乙	仃乙	丐	仅
 !menu	engine-pinyin	0	*
-L	Menu	丐乙	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	丐乙	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	zhangjue		0	0
 e	engine-pinyin	6	0	1
 =	丐乙		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -291,7 +291,7 @@ e	engine-pinyin	0	117	1
 =		ge'xi ta bu	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乂亰亥丙	乂亳亥丙	乂亱亥丙	乀亰亥丙	丿亲亥丙	乂	丿
 ?offers	engine-pinyin	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 !nopredict	engine-pinyin	3	*
 L	Unavailable
 e	engine-pinyin	6	0	1
@@ -378,6 +378,7 @@ c	乗亼乵	乗亼乸	乗亼乷	乗亼乹	乗亼乶	乗亼	乗
 e	engine-pinyin	0	104	1
 =		ju'yi ou	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乗亼乸	乗亼乵义	乗亼乷	乗亼乵之	乗亼乵乇	乗亼	乗
+pm	6-7
 e	engine-pinyin	0	101	1
 =		ju'yi o he	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乗亼乵之	乗亼乸之	乗亼乷之	乗亼乹之	乗亼乶之	乗亼	乗
@@ -837,7 +838,7 @@ e	engine-pinyin	0	103	1
 =		yi bu ma jian g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丙下乓乂	丑丙下乓丿	丑丙下乓乀	丑丙下乑乂	丑丙下乓乄	丑	人
 ?offers	engine-pinyin	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	51560
 e	engine-pinyin	6	0	1
 =	丑丙下乓乂		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
@@ -1199,6 +1200,7 @@ c	丑	一	丅	下	丏	七	万
 e	engine-pinyin	0	106	1
 =		ai	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
 c	丅	下	丌	一乓	一乑	万	丈
+pm	0-1
 e	engine-pinyin	0	105	1
 =		a ji	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
 c	一乓	一乑	丅乓	丅乑	丌乓	丄乕	丑
@@ -1675,7 +1677,7 @@ e	engine-t9	0	50	1
 c	丼下	丼乧	丼书	丼乬丄	丼乵丌	丼	丽
 y	er	e	d	f
 ?offers	engine-t9	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	103724
 e	engine-t9	6	0	1
 =	丼下		0	0	0	1	0	0	0	0		14	0	-1	0	0	-1	0	0
@@ -1811,8 +1813,8 @@ e	engine-t9	0	56	1
 c	丘乗	严乗	两乗	丣乗	丘习	丘	严
 y	da	d
 !menu	engine-t9	4	*
-L	Menu	丘习	DICTIONARY	BLOCK,PIN	EVERYWHERE
-W	-
+L	Menu	丘习	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
+W	DICTIONARY	0	qp	daju		0	0
 @uptime	111135
 e	engine-t9	6	0	1
 =	丘乗		0	0	0	1	1	1	0	1		32	0	-1	0	0	-1	0	0
@@ -1845,7 +1847,7 @@ e	engine-t9	0	56	1
 c	亱亽亥丙	亰亽亥丙	亰东亥丙	亱亽亦丙	亰东亦丙	亰	亸
 y	xi	x
 ?offers	engine-t9	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-t9	6	0	1
 =	亱亽亥丙		0	0	0	1	1	2	0	1		35	0	-1	0	0	-1	0	0
 c	乖丝	亘
@@ -1918,22 +1920,22 @@ e	engine-t9	6	0	1
 g	engine-t9	2.54,0.77,2.04,1.46,1.58,2.23,0.99,2.94,0.64,3.52,0.99,2.74,1.64,2.14,2.11,1.47,2.61,0.58,2.13,0.58,2.14,0.73,1.63,0.84,1.45,0.72	#	1	0
 Q	er'ma|丼下|-1059491428|er ma;de'ai'jie|丬丈乖|-1052267348|de ai jie;chu'a'ba|丢一专|-1049051800|chu a ba;bu'qu'le|丗乻乞|-1048466365|bu qu le;bu'de|丗个|-1047198092|bu de;ang'ma|丑乧|-1047091245|ang ma;da|丘|-1046278874|da
 =		er'ma	0	0	1	1	0	17	0	1		41	0	-1	0	0	-1	0	0
-c	丼下	丬丈乖	丢一专	丗乻乞	丗个	丑乧	丘	丼书	丼乧	丸下	主下	丼	丽
+c	丼下	丬丈乖	丢一专	丗乻乞	丗个	丑乧	丘	丸下	丼书	丼乧	主下	丼	丸
 y	er	e
 e	engine-t9	0	50	1
-=		er'ma a	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
+=		er'ma a	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	丼下一	丼下七	丼下世	丼下丑	丼下丅	丼	丼下
 y	er	e
 e	engine-t9	0	56	1
-=		er'ma bu	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
+=		er'ma bu	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	丼下丙	丼下丘	丼下丗	丼下一亦	丸下丙	丼	丼下
 y	er	e
 e	engine-t9	0	54	1
-=		er'ma bu o	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
+=		er'ma bu o	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	丼下丙乵	丼下丘乵	丼下丗乵	丼下一亦乵	丼下丙乴	丼	丼下
 y	er	e
 e	engine-t9	0	50	1
-=		er'ma bu ma	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
+=		er'ma bu ma	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	丼下丙下	丼下丗下	丼下丘下	丼下丙乧	丸下丙下	丼	丼下
 y	er	e
 @uptime	115721
@@ -1942,19 +1944,19 @@ e	engine-t9	0	53	1
 c	丼下丙下世	丼下丙下乓	丼下丙下乑	丼下丙下丒	丼下丙下乛	丼	丼下
 y	er	e
 e	engine-t9	0	52	1
-=		er'ma bu ma ji	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
+=		er'ma bu ma ji	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	丼下丙下乓	丼下丙下乑	丼下丙下乎	丼下丙下乌	丼下丗下乓	丼	丼下
 y	er	e
 e	engine-t9	0	50	1
-=		er'ma bu ma jia	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
+=		er'ma bu ma jia	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	丼下丙下乌	丼下丙下乎	丼下丗下乌	丼下丘下乌	丼下丙下乓	丼	丼下
 y	er	e
 e	engine-t9	0	54	1
-=		er'ma bu ma jian	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
+=		er'ma bu ma jian	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	丼下丙下乓	丼下丙下乑	丼下丙下乌乵	丼下丗下乓	丼下丘下乓	丼	丼下
 y	er	e
 e	engine-t9	0	52	1
-=		er'ma bu ma jian g	0	0	1	1	0	12	0	1		41	0	-1	0	0	-1	0	0
+=		er'ma bu ma jian g	0	0	1	1	0	14	0	1		41	0	-1	0	0	-1	0	0
 c	丼下丙下乓乂	丼下丙下乓义	丼下丙下乌乲	丼下丙下乑义	丼下丙下乑乂	丼	丼下
 y	er	e
 @uptime	115781
@@ -2842,7 +2844,7 @@ c	乒么丨乣
 g	engine-shuangpin	4.88,2.07,4.52,1.78,3.84,1.36,3.22,1.04,2.56,0.82	@	0	0
 Q	ge|丿|-1067098031|ge;he|之|-1055908018|he
 =		ge	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	丿	之	乀	举	乂	乁	乄
+c	丿	之	乂	乀	举	乁	乄
 @uptime	164963
 e	engine-shuangpin	0	106	1
 =		ge j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -2850,7 +2852,7 @@ c	乂乓	乀乓	乂乑	乀乑	丿乓	丿	乀
 @uptime	165844
 e	engine-shuangpin	0	109	1
 =		ge jian	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乂乓	乀乓	乂乑	乀乑	丿乓	丿	乀
+c	乂乓	乀乓	乂乑	乀乑	丿乓	丿	乂
 @uptime	166669
 e	engine-shuangpin	0	108	1
 =		ge jian l	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -2858,19 +2860,19 @@ c	乂乓世	乀乓世	乂乒乡	乂乑世	丿乓世	丿	乀
 @uptime	167018
 e	engine-shuangpin	0	101	1
 =		ge jian le	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乂乓世	乀乓世	乂乑世	丿乓世	乂乓丒	丿	乀
+c	乂乓世	乀乓世	乂乑世	丿乓世	乂乓丒	丿	乂
 e	engine-shuangpin	0	98	1
 =		ge jian le b	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乂乓世世	乀乓世世	乂乑世世	丿乓世世	乂乓世丒	丿	乀
 e	engine-shuangpin	0	97	1
 =		ge jian le ba	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乂乓世世	乀乓世世	乂乑世世	丿乓世世	乂乓世丒	丿	乀
+c	乂乓世世	乀乓世世	乂乑世世	丿乓世世	乂乓世丒	丿	乂
 e	engine-shuangpin	0	106	1
 =		ge jian le ba j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乂乓世世乓	乀乓世世乓	乂乓世世乑	乀乓世世乑	乂乑世世乓	丿	乀
 e	engine-shuangpin	0	100	1
 =		ge jian le ba jiang	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乂乓世世乕	乀乓世世乕	乂乑世世乕	丿乓世世乕	乀乑世世乕	丿	乀
+c	乂乓世世乕	乀乓世世乕	乂乑世世乕	丿乓世世乕	乀乑世世乕	丿	乂
 e	engine-shuangpin	6	4	1
 =	乀乑世世乕		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	167788
@@ -2948,7 +2950,7 @@ e	engine-shuangpin	0	117	1
 =		hao ta bu	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	义亥丙	乇亥丙	义亦丙	义亦丘	义亦丗	义	乇
 ?offers	engine-shuangpin	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	172251
 e	engine-shuangpin	6	0	1
 =	义亥丙		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
@@ -2996,7 +2998,7 @@ e	engine-shuangpin	7	1	1
 g	engine-shuangpin	7.45,0.56,7.27,0.92,6.81,1.37,6.43,1.65,6.00,1.99	@	0	0
 Q	ih|业|-1065284072|chang;uh|亃|-1058791925|shang
 =		chang	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	业	亃	丛	东	业义	业之
+c	业	亃	东	丛	业义	业之
 e	engine-shuangpin	0	105	1
 =		chang i	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
 c	东东	业东	东丢	业丢	东专	业	东
@@ -3136,8 +3138,8 @@ e	engine-shuangpin	0	100	1
 =		jiang bu ma jiang	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	乕丘下乕	乕丙下乕	乕丘乧乕	乕丘书乕	乕丙乧乕	乕	乑
 !menu	engine-shuangpin	3	*
-L	Menu	乕丘书乕	DICTIONARY	BLOCK,PIN	EVERYWHERE
-W	-
+L	Menu	乕丘书乕	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
+W	DICTIONARY	0	qp	jiangbumajiang		0	0
 @uptime	187265
 e	engine-shuangpin	6	0	1
 =	乕丘下乕		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3168,7 +3170,7 @@ e	engine-shuangpin	0	107	1
 =		he shuo le o hao	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
 c	之亠世乵义	之亠世乵乇	之亠丒乵义	之亟世乵义	之亠世乵么	之	之亠
 !report	engine-shuangpin	4	*
-L	Text	youmo learning report 1\nim engine-shuangpin\n1 之亠世乵义 ? 0\n2 之亠世乵乇 ? 0\n3 之亠丒乵义 ? 0\n4 之亟世乵义 ? 0\n5 之亠世乵么 ? 0\n6 之 ? 0\n7 之亠 ? 0\n8 义 ? 0\n
+L	Text	youmo learning report 1\nim engine-shuangpin\ncode qp heshuoleohao\n1 之亠世乵义 DICTIONARY 0\n2 之亠世乵乇 DICTIONARY 0\n3 之亠丒乵义 DICTIONARY 0\n4 之亟世乵义 DICTIONARY 0\n5 之亠世乵么 DICTIONARY 0\n6 之 USED 3\n7 之亠 DICTIONARY 0\n8 义 ? 0\n
 @uptime	189856
 e	engine-shuangpin	6	0	1
 =	之亠世乵义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -5603,7 +5605,7 @@ Q	丬埯
 Q	丌崉		
 Q	丌埯		
 !menu	engine-stroke	4	*
-L	Menu	丬崉	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	丬崉	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	tb:strokes	hs'hhzpnh		0	0
 @uptime	353546
 e	engine-stroke	6	0	1
@@ -6322,6 +6324,7 @@ c	仇	仈	仆	丗	仈乵	丁	丐
 e	engine-pinyin	0	110	1
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 @uptime	414807
 e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0

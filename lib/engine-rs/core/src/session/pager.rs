@@ -6,12 +6,14 @@
 pub struct Pager {
     pub size: i32,
     page: i32,
+    /// The texts of the page as last shown, for a digit typed on it: the word it showed, though the list read on since.
+    pub shown: std::cell::RefCell<Vec<String>>,
 }
 
 impl Pager {
     pub fn new(size: i32) -> Self {
         assert!(size >= 1, "page size {size}");
-        Pager { size, page: 0 }
+        Pager { size, page: 0, shown: Default::default() }
     }
 
     pub fn page(&self) -> i32 {

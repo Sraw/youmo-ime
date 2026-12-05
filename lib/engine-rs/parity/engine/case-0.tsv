@@ -489,9 +489,9 @@ e	engine-pinyin	0	105	1
 =		zai	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	什	丝	丛	仁	仂	亿
 ?offers	engine-pinyin	5
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 !page	menu	engine-pinyin	2	*
-L	Menu	丛	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	丛	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	zai		0	0
 e	engine-pinyin	6	0	1
 =	什		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -525,7 +525,7 @@ e	engine-pinyin	0	97	1
 =		jia qu ma	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乌乼下	乎乼下	乌乼书	乎乼书	乍乼下	乎	乌
 !menu	engine-pinyin	2	*
-L	Menu	乌乼书	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乌乼书	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	jiaquma		0	0
 @uptime	39634
 e	engine-pinyin	6	0	1
@@ -876,6 +876,7 @@ c	乓乌	乑乌	乓乎	乓乓	乑乎	乓	乌
 e	engine-pinyin	0	109	1
 =		jian jian	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	乓乓	乓乑	乑乓	乑乑	乓乌下	乓	乌
+pm	5-8
 e	engine-pinyin	0	97	1
 =		jian jia ma	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	乓乌下	乑乌下	乓乎下	乓乌乧	乓乎乧	乓	乌
@@ -927,7 +928,7 @@ e	engine-pinyin	0	110	1
 =		xi xiang jian	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	亰亸乓	亰亸乑	亰亹乓	亳亸乓	亱亸乓	亰	亳
 ?offers	engine-pinyin	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-pinyin	6	1	1
 =	亰亸乑		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	乣乣亹乆	乣乍乹乢
@@ -1171,7 +1172,7 @@ e	engine-pinyin	0	103	1
 =		qu ang	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
 c	乼丑	乼丐	乼丏	乼下乂	乼上	乼	乻三
 !menu	engine-pinyin	2	*
-L	Menu	乼丏	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乼丏	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	quang		0	0
 @uptime	75031
 e	engine-pinyin	6	0	1
@@ -1434,7 +1435,7 @@ e	engine-pinyin	0	97	1
 =		jia qu ma	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乌乼下	乌乼乧	乎乼下	乌乼书	乍乼下	乌	乎
 ?offers	engine-pinyin	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	92933
 e	engine-pinyin	0	32	1
 =	乌乼下		0	0	0	1	0	0	0	0		0	0	-1	0	1	-1	0	0
@@ -1456,7 +1457,7 @@ e	engine-pinyin	0	97	1
 =		wo da	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	亭两	京两	七两	亭丘	亭严	亭	京
 !menu	engine-pinyin	0	*
-L	Menu	亭两	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	亭两	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	woda		0	0
 @uptime	94285
 e	engine-pinyin	6	0	1
@@ -1512,7 +1513,7 @@ Q	乃
 Q	乆		
 Q	久		
 !menu	engine-pinyin	2	*
-L	Menu	乆	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乆	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	guo		0	0
 e	engine-pinyin	6	0	1
 =	乄		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -1719,6 +1720,7 @@ c	亸亶i亸乓	亶亶i亸乓	亹亶i亸乓	亸亶i亸乑	亸亳丄乲亸乓	亸
 e	engine-pinyin	0	103	1
 =		x xian yi xiang jian	0	0	1	1	0	16	0	1		0	0	8	0	0	-1	0	0
 c	亸亶丑亸乓	亶亶丑亸乓	亸亵丑亸乓	亹亶丑亸乓	亸亶丑亸乑	亸	亶
+pm	7-8
 e	engine-pinyin	0	106	1
 =		x xiang ji xiang jian	0	0	1	1	0	16	0	1		0	0	9	0	0	-1	0	0
 c	亸亸ji亸乓	亶亸ji亸乓	亹亸ji亸乓	亰亸ji亸乓	亸亸ji亸乑	亸	亶
@@ -1735,6 +1737,7 @@ c	亸亸乌乲亸乓	亶亸乌乲亸乓	亹亸乌乲亸乓	亰亸乌乲亸乓	�
 e	engine-pinyin	0	103	1
 =		x xiang jian yi xiang jian	0	0	1	1	0	17	0	1		0	0	14	0	0	-1	0	0
 c	亸亸乓丑亸乓	亶亸乓丑亸乓	亹亸乓丑亸乓	亰亸乓丑亸乓	亸亸乓丑亸乑	亸	亶
+pm	13-14
 e	engine-pinyin	0	106	1
 =		x xiang jian g ji xiang jian	0	0	1	1	0	17	0	1		0	0	16	0	0	-1	0	0
 c	亸亸乓丿ji亸乓	亸亸乓乀ji亸乓	亶亸乓丿ji亸乓	亶亸乓乀ji亸乓	亸亸乓乄ji亸乓	亸	亶
@@ -1765,7 +1768,7 @@ e	engine-pinyin	0	105	1
 =		zai	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	什	仂	丝	丛	仁	亿
 ?offers	engine-pinyin	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	112651
 e	engine-pinyin	6	0	1
 =	什		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -1938,6 +1941,7 @@ c	乕仇	乓乀仇	乕仈	乓乀仈	乓丿仇	乓	乑
 e	engine-pinyin	0	110	1
 =		jiang zhon	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
 c	乕仇	乓乀仇	乕仈	乓乀仈	乓丿仇	乓	乑
+pm	6-9
 @uptime	123447
 e	engine-pinyin	0	103	1
 =		jiang zhong	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
@@ -2940,6 +2944,7 @@ c	丐丐丌仈乵乄	丐丐下仈乵乄	丐丐丌仇乵乄	丐丐下仇乵乄	�
 e	engine-pinyin	0	110	1
 =		zhang zhang an zhon guo	0	0	1	1	0	9	0	1		0	0	19	0	0	-1	0	0
 c	丐丐丌仇乄	丐丐下仇乄	丐丐丌仈乄	丐丐下仈乄	仅丐丌仇乄	丐	仅
+pm	15-18
 e	engine-pinyin	0	103	1
 =		zhang zhang an zhong guo	0	0	1	1	0	9	0	1		0	0	20	0	0	-1	0	0
 c	丐丐丌仇乄	丐丐下仇乄	丐丐丌仈乄	丐丐下仈乄	仅丐丌仇乄	丐	仅
@@ -3271,7 +3276,7 @@ e	engine-pinyin	0	103	1
 =		yi ren chang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑业业	丑乿业	丑三业	人业业	丑业丛	丑	人
 ?offers	engine-pinyin	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-pinyin	6	0	1
 =	丑业业		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	𠜎丅	𠜎	丑乸亿乔
@@ -3605,7 +3610,7 @@ e	engine-pinyin	0	111	1
 =		guo	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	乃	乆	久
 ?offers	engine-pinyin	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-pinyin	6	0	1
 =	乃		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	亱	乤乻仃乴	亲两
@@ -3772,7 +3777,7 @@ e	engine-pinyin	0	105	1
 =		de da shi	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
 c	並两于	丰丘于	丰两于	丯两于	並两二	丶两于	丯
 ?offers	engine-pinyin	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	243253
 e	engine-pinyin	6	0	1
 =	並两于		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -3890,7 +3895,7 @@ e	engine-pinyin	0	111	1
 =		guo	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	乃	乆	久
 !menu	engine-pinyin	2	*
-L	Menu	久	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	久	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	guo		0	0
 @uptime	250738
 e	engine-pinyin	6	0	1
@@ -3920,7 +3925,7 @@ e	engine-pinyin	0	97	1
 =		jia qu ma	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乌乼下	乎乼下	乌乼乧	乌乼书	乍乼下	乌	乎
 !menu	engine-pinyin	1	*
-L	Menu	乎乼下	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乎乼下	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	jiaquma		0	0
 e	engine-pinyin	6	0	1
 =	乌乼下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -4258,7 +4263,7 @@ e	engine-pinyin	0	101	1
 =		men guo jue	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乨乃乙	乨乄乗丼	乨乆乙	乪乆乙	乩乆乙	乨	乪
 ?offers	engine-pinyin	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-pinyin	6	0	1
 =	乨乃乙		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乎仂
@@ -4490,7 +4495,7 @@ e	engine-pinyin	0	110	1
 =		jian	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	乓	乑	乔	乌乴	乒	乕	丂
 !page	menu	engine-pinyin	3	*
-L	Menu	乌乴	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乌乴	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	jian		0	0
 @uptime	294015
 e	engine-pinyin	6	0	1
@@ -4513,6 +4518,7 @@ c	仇	仈	仆	丗	仈乵	丁	丐
 e	engine-pinyin	0	110	1
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	丁
+pm	0-3
 e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乂	丁
@@ -4825,7 +4831,7 @@ e	engine-pinyin	0	117	1
 =		chu men guo jue	0	0	1	1	0	12	0	1		0	0	3	0	0	-1	0	0
 c	丢乨乃乙	专乨乃乙	丞乨乃乙	丝乨乃乙	丠乨乃乙	丢	专
 ?offers	engine-pinyin	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-pinyin	6	0	1
 =	丢乨乃乙		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乎仂
@@ -5295,7 +5301,7 @@ r	zai	jia	ai
 r	zai
 r	zai
 !menu	engine-pinyin	3	*
-L	Menu	什乌万	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	什乌万	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	zaijiaai		0	0
 @uptime	337023
 e	engine-pinyin	6	0	1
@@ -5405,7 +5411,7 @@ r	jie	ma	xi	xian
 r	jie	ma	xi	xi	an
 r	jie
 ?offers	engine-pinyin	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	341195
 e	engine-pinyin	5	0	1
 =		jie ma xi xian	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -5808,6 +5814,7 @@ r	er	he	o	zhong
 r	er	he	o	zhong
 r	er
 r	er
+pm	8-11
 e	engine-pinyin	0	103	1
 =		er he o zhong	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	丼之乵仇	丼之乵仈	丼之乵仆	主之乵仇	丸之乵仇	丼	丸
@@ -6766,6 +6773,7 @@ r	bu	lai	ju	er	ou	men	ma
 r	bu	lai	ju	er	ou	men	ma
 r	bu	lai
 r	bu
+pm	10-11
 e	engine-pinyin	0	97	1
 =		bu lai jue da ou men ma	0	0	1	1	0	9	0	1		0	0	13	0	0	-1	0	0
 c	丘乛乙两乸乨乧	丘乛乘两乸乨乧	丘乛乙丘乸乨乧	丘乛乙严乸乨乧	丘乛乙丣乸乨乧	丘乛	丙
@@ -7724,7 +7732,7 @@ r	xi	xiang	jian
 r	xi
 r	xi
 ?offers	engine-pinyin	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	410609
 e	engine-pinyin	0	65292	1
 =	亰亸乓		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8212,7 +8220,7 @@ r	xiang
 r	xian
 r	xiang
 !menu	engine-pinyin	1	*
-L	Menu	亵	DICTIONARY	DELETE,BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	亵	DICTIONARY	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	USED	3	qp	xian		0	0
 e	engine-pinyin	6	0	1
 =	亶		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
@@ -8984,7 +8992,7 @@ r	hao	nü	ju	ang
 r	hao
 r	hao
 ?offers	engine-pinyin	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-pinyin	2	0	1
 =	haonvjuang		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?cand	engine-pinyin	2	7
@@ -9625,7 +9633,7 @@ r	xi	xiang	jian
 r	xi	xiang	jian
 r	xi
 !menu	engine-pinyin	3	*
-L	Menu	亳亸乓	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	亳亸乓	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	xixiangjian		0	0
 e	engine-pinyin	6	0	1
 =	亰亸乓		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
@@ -9665,7 +9673,7 @@ r	zai
 r	zai
 r	zai
 ?offers	engine-pinyin	5
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	449244
 e	engine-pinyin	6	0	1
 =	什		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -10107,7 +10115,7 @@ r	xiang
 r	xian
 r	xiang
 ?offers	engine-pinyin	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	462846
 e	engine-pinyin	6	0	1
 =	亶		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
@@ -10158,6 +10166,7 @@ r	zhong
 r	zhong
 r	zhong
 r	zhong
+pm	0-3
 e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仈乂	丁
@@ -10521,7 +10530,7 @@ r	xi	xiang	jian
 r	xi
 r	xi
 ?offers	engine-pinyin	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-pinyin	6	0	1
 =	亰亸乓		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	乣丑	之乘
@@ -11386,7 +11395,7 @@ r
 r
 r
 ?offers	engine-pinyin	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-pinyin	6	2	1
 =	乨乆乙		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乎仂
@@ -12094,7 +12103,7 @@ r
 r
 r
 ?offers	engine-pinyin	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 e	engine-pinyin	0	32	1
 =	亶		0	0	0	1	1	4	0	1		0	0	-1	0	1	-1	0	0
 c	乓丼乼	乓	乌乿丞丅	丣
@@ -12882,7 +12891,7 @@ r
 r
 r
 !page	menu	engine-pinyin	2	*
-L	Menu	丝	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	丝	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	zai		0	0
 e	engine-pinyin	6	0	1
 =	什		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -12983,6 +12992,7 @@ r
 r
 r
 r
+pm	5-6
 @uptime	540080
 e	engine-pinyin	0	110	1
 =		b xian u guo ju	0	0	1	1	0	14	0	1		0	0	6	0	0	-1	0	0
@@ -14227,7 +14237,7 @@ r
 r
 r
 ?offers	engine-pinyin	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-pinyin	6	1	1
 =	亢乛		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	亊	京
@@ -14468,6 +14478,7 @@ r
 r
 r
 r
+pm	6-8	10-11
 @uptime	589619
 e	engine-pinyin	0	97	1
 =		xian jia de da shi	0	0	1	1	0	15	0	1		0	0	8	0	0	-1	0	0
@@ -15792,6 +15803,7 @@ r
 r
 r
 r
+pm	5-7
 !list	NO_PREDICT
 L	Listed	0
 @uptime	630047
@@ -16778,6 +16790,7 @@ r
 r
 r
 r
+pm	0-1
 e	engine-pinyin	0	101	0
 =		o he	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乵之	乸之	乷之	乺之	乶之
@@ -16872,6 +16885,7 @@ r
 r
 r
 r
+pm	0-3
 @uptime	664218
 e	engine-pinyin	0	103	1
 =		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -18651,6 +18665,7 @@ c	世丼业乼	世丽业乼	世丼丛乼	世丸业乼	丒丼业乼
 e	engine-pinyin	0	106	1
 =		lve er chang qu	0	0	1	1	0	18	0	1		0	0	2	0	0	-1	0	0
 c	习丼业乼	习丼丛乼	习丽业乼	习丼东乼	习丸业乼
+pm	0-2
 @uptime	740564
 e	engine-pinyin	0	105	1
 =		l jie er chang qu	0	0	1	1	0	18	0	1		0	0	4	0	0	-1	0	0
@@ -19054,7 +19069,7 @@ c	乎	乌	乓	乑	乍
 ?counts
 Q	1	13	9
 !menu	engine-pinyin	0	*
-L	Menu	乎	DICTIONARY	DELETE,BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乎	DICTIONARY	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	USED	1	qp	jia		0	0
 @uptime	768102
 e	engine-pinyin	6	0	1
@@ -19737,7 +19752,7 @@ e	engine-pinyin	0	97	1
 =		ou men ma	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	乸乨乧	乸乨下	乸乨书	乵	乸
 !menu	engine-pinyin	3	*
-L	Menu	乵	DICTIONARY	DELETE,BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乵	DICTIONARY	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	USED	4	qp	o		0	0
 e	engine-pinyin	6	0	1
 =	乸乨乧		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -20208,7 +20223,7 @@ e	engine-pinyin	0	97	1
 =		ou men ma	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乸乨乧	乸乨下	乺乨下	乸乨书	乵
 ?offers	engine-pinyin	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-pinyin	6	0	1
 =	乸乨乧		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	120	1

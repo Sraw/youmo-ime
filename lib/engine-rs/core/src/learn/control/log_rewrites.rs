@@ -119,6 +119,7 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
             // decide here
             MineRow { .. }
             | PinRow { .. }
+            | DemoteRow { .. }
             | NoPredictRow { .. }
             | TableBlockRow { .. }
             | TableWordRow { .. }
@@ -127,6 +128,7 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
             | Commit(_)
             | Undo { .. }
             | Pin { .. }
+            | Demote { .. }
             | Forget { .. }
             | PhraseForget { .. }
             | NoPredict { .. }

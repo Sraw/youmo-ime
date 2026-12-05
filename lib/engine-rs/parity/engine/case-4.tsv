@@ -4288,7 +4288,7 @@ e	engine-pinyin	0	117	1
 =		ou chang ju qu	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乷业乗乼	乷丛乗乼	乸业乗乼	乸丛乗乼	乷东乗乼	乵	乷
 !menu	engine-pinyin	1	*
-L	Menu	乷丛乗乼	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乷丛乗乼	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	ouchangjuqu		0	0
 e	engine-pinyin	6	0	1
 =	乷业乗乼		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -4575,7 +4575,7 @@ e	engine-pinyin	0	97	1
 =		hao da	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	义丘	乇丘	与丘	义严	义两	义	乇
 !menu	engine-pinyin	3	*
-L	Menu	义严	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	义严	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	haoda		0	0
 @uptime	305570
 e	engine-pinyin	6	0	1

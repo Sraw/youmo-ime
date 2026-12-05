@@ -27,6 +27,7 @@ use crate::session::{
 use crate::text::{Text, code_point_count, lossy, u16s};
 use crate::user::{Entry, UserModel};
 use std::cell::{Cell, RefCell};
+use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -544,7 +545,9 @@ impl<'d> TableSession<'d> {
                 Action::Block(i) => {
                     return if *i < n { self.snapshot(Text::new(), true) } else { self.pressed(*i - n, Offer::Block) };
                 }
-                Action::Pin(_) | Action::Unpin(_) => return self.snapshot(Text::new(), true),
+                Action::Pin(_) | Action::Unpin(_) | Action::Demote { .. } => {
+                    return self.snapshot(Text::new(), true);
+                }
                 _ => {
                     self.predictions.unoffer();
                     self.self_emoji.clear();
@@ -594,6 +597,7 @@ impl<'d> TableSession<'d> {
             Action::Block(i) => self.block(*i),
             Action::Pin(i) => self.pin(*i, true),
             Action::Unpin(i) => self.pin(*i, false),
+            Action::Demote { index, on } => self.demote(*index, *on),
             Action::NextPage => self.turn(self.pager.page() + 1),
             Action::PreviousPage => self.turn(self.pager.page() - 1),
             Action::CommitRaw => {
@@ -1045,7 +1049,7 @@ impl<'d> TableSession<'d> {
             let handled = !self.input_empty();
             return self.snapshot(Text::new(), handled);
         };
-        if item.as_text() || !self.offers_of(&item).has(Offer::Forget) {
+        if item.as_text() || !self.offers_of(&item, false).has(Offer::Forget) {
             return self.snapshot(Text::new(), true);
         }
         let h = self.habits();
@@ -1069,7 +1073,7 @@ impl<'d> TableSession<'d> {
             let handled = !self.input_empty();
             return self.snapshot(Text::new(), handled);
         };
-        if item.as_text() || !self.offers_of(&item).has(Offer::Block) {
+        if item.as_text() || !self.offers_of(&item, false).has(Offer::Block) {
             return self.snapshot(Text::new(), true);
         }
         let code = self.keyed(&self.input);
@@ -1097,13 +1101,41 @@ impl<'d> TableSession<'d> {
             return self.snapshot(Text::new(), handled);
         };
         let offer = if on { Offer::Pin } else { Offer::Unpin };
-        if item.as_text() || !self.offers_of(&item).has(offer) {
+        if item.as_text() || !self.offers_of(&item, false).has(offer) {
             return self.snapshot(Text::new(), true);
         }
         self.habits().pin(&self.keyed(&self.input), &item.text, &[], on);
         // back to the first page, unlike a block or a forget: a pin is first there
         self.update();
         self.snapshot(Text::new(), true)
+    }
+
+    // 往后排 here, by simplified text (a pick's row has it so, and lifts it); never under a wildcard, as pins
+    pub(super) fn demoted_here(&self, code: &[u16]) -> HashSet<Text> {
+        if self.wild() {
+            return HashSet::new();
+        }
+        self.habits().demoted(&self.keyed(code)).into_iter().map(|w| w.text).collect()
+    }
+
+    fn is_demoted(&self, item: &Item) -> bool {
+        !item.as_text() && self.demoted_here(&self.input).contains(&self.simplify(&item.text))
+    }
+
+    fn demote(&mut self, index: i32, on: bool) -> Snapshot {
+        if !self.learning {
+            return self.snapshot(Text::new(), true);
+        }
+        let Some(item) = self.at(index) else {
+            let handled = !self.input_empty();
+            return self.snapshot(Text::new(), handled);
+        };
+        let offer = if on { Offer::Demote } else { Offer::Undemote };
+        if item.as_text() || !self.offers_of(&item, index < self.options.page_size as i32).has(offer) {
+            return self.snapshot(Text::new(), true);
+        }
+        self.habits().demote(&self.keyed(&self.input), &self.simplify(&item.text), &[], on);
+        self.ranked_again()
     }
 
     fn ranked_again(&mut self) -> Snapshot {
@@ -1124,7 +1156,7 @@ impl<'d> TableSession<'d> {
     }
 
     // forget only where something was learned; pin and block under the code typed, never under a wildcard
-    fn offers_of(&self, item: &Item) -> Offers {
+    fn offers_of(&self, item: &Item, first_page: bool) -> Offers {
         let h = self.habits();
         let here = self.keyed(&self.input);
         let learned = if item.in_table() {
@@ -1133,13 +1165,15 @@ impl<'d> TableSession<'d> {
             self.saved.is_saved(&item.code, &item.text)
         };
         let keeps = h.learns() && !self.wild();
-        offer_rules::offers(
+        offer_rules::offers_demoting(
             self.learning,
             || learned,
             || keeps,
             || h.pinned(&here).is_some_and(|p| p.text == item.text),
             || keeps,
             false,
+            first_page,
+            || self.is_demoted(item),
         )
     }
 
@@ -1247,6 +1281,8 @@ impl<'d> TableSession<'d> {
             false,
         );
         s.cursor = if self.cursor < self.input.len() { self.cursor as i32 } else { -1 };
+        // roots spell a key a character, so the places are the keys'
+        s.preedit_marks = self.slips.as_ref().map(|r| r.places(self.input.len())).unwrap_or_default();
         s.hints = hints;
         s.total = ranking.size();
         s.first = from;
@@ -1368,7 +1404,7 @@ impl Session for TableSession<'_> {
         }
         match self.at(index) {
             Some(i) if i.as_text() => Offers::NONE,
-            Some(i) => self.offers_of(&i),
+            Some(i) => self.offers_of(&i, index < self.options.page_size as i32),
             None => Offers::NONE,
         }
     }
@@ -1384,7 +1420,8 @@ impl Session for TableSession<'_> {
         let item = self.at(index).filter(|i| i.phrase.is_none())?;
         let here = self.keyed(&self.input);
         let remembered = self.saved.is_saved(&self.input, &item.text);
-        habit_order::why(&*self.habits(), &here, &item.text, self.ranked.get(&item.text), remembered)
+        let demoted = self.is_demoted(&item);
+        habit_order::why(&*self.habits(), &here, &item.text, self.ranked.get(&item.text), remembered, demoted)
     }
 
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {

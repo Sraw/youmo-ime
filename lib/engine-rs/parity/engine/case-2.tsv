@@ -114,7 +114,7 @@ e	engine-shuangpin	17	100	1
 =		guo xian xiang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	乄亶亸	乃亶亸	乄亵亸	乄亵亷	乃亵亸	乄	乃
 !menu	engine-shuangpin	2	*
-L	Menu	乄亵亸	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乄亵亸	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	sp:Ziranma	goxmxd		0	0
 e	engine-shuangpin	6	0	1
 =	乄亶亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -463,7 +463,7 @@ e	engine-shuangpin	17	105	1
 =		xi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	亰	且	亳	亱	亲	亸	亶
 ?offers	engine-shuangpin	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-shuangpin	6	3	1
 =	亱		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	35458
@@ -607,7 +607,7 @@ e	engine-shuangpin	17	105	1
 =		xi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	亰	且	亱	亳	亲	亸	亶
 !menu	engine-shuangpin	3	*
-L	Menu	亳	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	亳	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	sp:Ziranma	xi		0	0
 @uptime	45143
 e	engine-shuangpin	6	0	1
@@ -786,7 +786,7 @@ e	engine-shuangpin	17	105	1
 =		da yi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丘丑	两丑	严丑	丣丑	丘人	丘	严
 ?offers	engine-shuangpin	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	55411
 e	engine-shuangpin	5	0	1
 =		da yi	1	1	0	1	0	9	7	1		0	0	-1	0	0	-1	0	0
@@ -815,7 +815,7 @@ e	engine-shuangpin	17	101	1
 =		xian ge	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	亶丿	亵丿	亶乀	亵乀	亶举	亶	亵
 ?offers	engine-shuangpin	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-shuangpin	6	0	1
 =	亶丿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	57692
@@ -1350,7 +1350,7 @@ e	engine-shuangpin	0	119	1
 =		jia	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乎	乍	乌	乏	乐	乙	乕
 ?offers	engine-shuangpin	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-shuangpin	5	0	1
 =		jia	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乎	乍	乌	乏	乐	乙	乕
@@ -1707,7 +1707,7 @@ e	engine-shuangpin	0	101	1
 =		ba zi he	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	世𠜎之	丒𠜎之	且𠜎之	专𠜎之	世介之	世	丒
 !menu	engine-shuangpin	2	*
-L	Menu	且𠜎之	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	且𠜎之	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	sp:Ziranma	bazihe		0	0
 e	engine-shuangpin	6	0	1
 =	世𠜎之		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -1913,7 +1913,7 @@ e	engine-shuangpin	0	63698	1
 c	乛之丿仇	乛之丿仈	乛之丿丗	乛之乀仇	乛之乀仈	乛	九
 y	lai	l
 !menu	engine-shuangpin	2	*
-L	Menu	乛之丿丗	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乛之丿丗	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	spk:Ziranma:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
 @uptime	132180
 e	engine-shuangpin	6	0	1
@@ -1958,7 +1958,7 @@ e	engine-shuangpin	0	63700	1
 c	乙亭丗	乙亭丘	乙亭丙	乙京丗	乙京丘	乙	乘
 y	jue	juan	kuan	j	k
 !menu	engine-shuangpin	2	*
-L	Menu	乙亭丙	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乙亭丙	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	spk:Ziranma:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
 @uptime	135669
 e	engine-shuangpin	6	0	1
@@ -2089,7 +2089,7 @@ e	engine-shuangpin	0	63702	1
 c	乎	乌	乍	乏	乐	乙	乕
 y	jia	ke	kua	j	k
 ?offers	engine-shuangpin	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-shuangpin	0	65292	1
 =	乎		0	0	0	0	0	0	0	0		33	0	-1	0	0	-1	0	0
 @context	engine-shuangpin	on	书乔专	cx	-
@@ -2831,7 +2831,7 @@ e	engine-shuangpin	17	97	1
 =		ni ba	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乲世	乲丒	乲且	乲专	乲世一	乲	乴
 ?offers	engine-shuangpin	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-shuangpin	14	-1	1
 =		ni ba	0	0	0	1	0	7	0	1		0	0	0	0	0	-1	0	0
 c	乲世	乲丒	乲且	乲专	乲世一	乲	乴
@@ -3129,7 +3129,7 @@ e	engine-shuangpin	17	100	1
 =		xian xiang	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	亶亸	亶亹	亵亸	亵亷	亶亷	亶	亵
 ?offers	engine-shuangpin	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	206215
 e	engine-shuangpin	6	0	1
 =	亶亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3228,7 +3228,7 @@ e	engine-shuangpin	17	104	1
 =		chang	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	业	丛	东	业义	业之
 ?offers	engine-shuangpin	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-shuangpin	7	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-shuangpin	6	2	1
@@ -3783,7 +3783,7 @@ e	engine-shuangpin	17	108	1
 =		jue zhong ai	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	乙仈丅	乙仇丅	乙丗丅	乙仆丅	乙仈万	乙	乓
 ?offers	engine-shuangpin	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	245542
 e	engine-shuangpin	6	0	1
 =	乙仈丅		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -5025,7 +5025,7 @@ e	engine-shuangpin	0	63688	1
 c	乄下乓乄	乄下乑乄	乄书乓乄	乄书乑乄	乄乧乓乄	乄	乃
 y	guo	fo	f	g
 ?offers	engine-shuangpin	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-shuangpin	0	12290	1
 =	乄下乓乄		0	0	0	0	0	0	0	0		65	0	-1	0	0	-1	0	0
 @context	engine-shuangpin	on	丙	y	-
@@ -5402,7 +5402,7 @@ e	engine-shuangpin	17	101	1
 =		an ma xm le	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	下乧亶世	丌乧亶世	下乧亶丒	丌乧亶丒	下下亶世	下	丌
 !menu	engine-shuangpin	4	*
-L	Menu	下下亶世	DICTIONARY	DELETE,BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	下下亶世	DICTIONARY	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	sp:Xiaohe	anmaxmle		0	0
 @uptime	331033
 e	engine-shuangpin	6	0	1
@@ -6076,7 +6076,7 @@ e	engine-shuangpin	17	101	1
 =		an ma xm le	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	丌乧亶世	下乧亶世	丌乧亶丒	下乧亶丒	丌下亶世	丌	下
 !page	menu	engine-shuangpin	1	*
-L	Menu	下乧亶世	MINE	DELETE,BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	下乧亶世	MINE	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	USED	2	sp:Xiaohe	anmaxmle		0	0
 e	engine-shuangpin	6	0	1
 =	丌乧亶世		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -6566,7 +6566,7 @@ e	engine-shuangpin	17	120	1
 =		jx	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乌	乍	乏	乐	乓亸	乓	乙
 !menu	engine-shuangpin	4	*
-L	Menu	乓亸	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乓亸	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	sp:Xiaohe	jx		0	0
 @uptime	401737
 e	engine-shuangpin	6	0	1
@@ -6977,7 +6977,7 @@ e	engine-shuangpin	0	99	1
 =		yi ih uo hc	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	人业亟义	丑业亟义	丑丛亟义	丑丛亢义	人丛亟义	丑	人
 ?offers	engine-shuangpin	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 !list	NO_PREDICT
 L	Listed	1
 I	-	-	亶丿	亶		0
@@ -8055,7 +8055,7 @@ c	亳	亱	亲	亸乵	且	亸	亶
 y	xi	ci	co	x	c
 ys	xi	ci	cuo	x	c
 !menu	engine-shuangpin	4	*
-L	Menu	且	DICTIONARY	DELETE,BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	且	DICTIONARY	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	spk:Xiaohe:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
 e	engine-shuangpin	6	0	1
 =	亳		0	0	0	1	1	2	0	1		73	0	-1	0	0	-1	0	0
@@ -8209,7 +8209,7 @@ c	乌	乏	乍	乐	乓亸	乓	乙
 y	jx	kc	kx	j	k
 ys	jia	kao	kua	j	k
 !menu	engine-shuangpin	4	*
-L	Menu	乓亸	DICTIONARY	BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	乓亸	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	spk:Xiaohe:q,we,rt,y,u,io,p,a,sd,fg,h,jk,l;,z,xc,v,bn,m			0	0
 @uptime	491476
 e	engine-shuangpin	6	0	1

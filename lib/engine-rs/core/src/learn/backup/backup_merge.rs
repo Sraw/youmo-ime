@@ -12,7 +12,8 @@ pub use crate::learn::control::log_rewrites::ORIGIN;
 
 use super::learn_backup::ListedWord;
 use crate::learn::DayCounts;
-use crate::learn::record::{Code, Head, LearnRecord, Take};
+use crate::learn::habit_ranker;
+use crate::learn::record::{Code, Head, LearnRecord, Take, Words};
 use crate::learn::state::LearnState;
 use crate::store::{DataIn, DataOut};
 use crate::text::Text;
@@ -35,7 +36,7 @@ pub fn merge(
     let shift = if same_install { 0 } else { offset(phone, backup, origins.get(&from).copied()) };
     let today = phone.day.max(backup.day.wrapping_add(shift));
     // each side swept to its day first, so a day the phone swept is not counted again
-    let pin_blocked = |r: &LearnRecord| matches!(r, LearnRecord::PinRow { text, .. } if blocked.contains(text));
+    let pin_blocked = |r: &LearnRecord| matches!(r, LearnRecord::PinRow { text, .. } | LearnRecord::DemoteRow { text, .. } if blocked.contains(text));
     let ours: Vec<LearnRecord> =
         swept(phone.snapshot(phone.cut), today).into_iter().filter(|r| !is_origin(r) && !pin_blocked(r)).collect();
     let theirs_rows: Vec<LearnRecord> =
@@ -66,6 +67,15 @@ pub fn merge(
         merged.apply(&row);
     }
     merged.sweep_to(today);
+    // one side's pin of a word the other demoted there: the pin, as a pin ends a demotion
+    let pins: Vec<(Code, Words)> = merged.pins.iter().map(|(c, w)| (c.clone(), w.clone())).collect();
+    for (code, pin) in pins {
+        let Some(set) = merged.demoted.get_mut(&code) else { continue };
+        set.retain(|w| !habit_ranker::matches(&pin, w));
+        if set.is_empty() {
+            merged.demoted.remove(&code);
+        }
+    }
     let mut all = origins;
     if !same_install {
         all.insert(from, shift);
@@ -256,6 +266,7 @@ fn key(r: &LearnRecord) -> Option<Key> {
         // equal rows kept once, others from both sides
         NoPredictRow { .. }
         | TableBlockRow { .. }
+        | DemoteRow { .. }
         | Unknown { .. }
         | BatchRow { .. }
         | ImportedRow { .. }
@@ -265,6 +276,7 @@ fn key(r: &LearnRecord) -> Option<Key> {
         Commit(_)
         | Undo { .. }
         | Pin { .. }
+        | Demote { .. }
         | Forget { .. }
         | PhraseForget { .. }
         | NoPredict { .. }
@@ -406,6 +418,7 @@ fn shifted(r: LearnRecord, by: i32) -> LearnRecord {
         r @ (Head(_)
         | Cut
         | PinRow { .. }
+        | DemoteRow { .. }
         | NoPredictRow { .. }
         | TableBlockRow { .. }
         | BatchRow { .. }
@@ -414,6 +427,7 @@ fn shifted(r: LearnRecord, by: i32) -> LearnRecord {
         r @ (Commit(_)
         | Undo { .. }
         | Pin { .. }
+        | Demote { .. }
         | Forget { .. }
         | PhraseForget { .. }
         | NoPredict { .. }

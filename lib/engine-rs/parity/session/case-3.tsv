@@ -619,7 +619,7 @@ y	ai	bian	biao	chan	chao	cha	bi	ci	a	b	c
 c	丅丐	丅丑	业	丛	丈丑
 y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	33159
 ?why	4
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	24264		0	0
@@ -831,7 +831,7 @@ c	丐丢丢亽世	亸丢丢亽世	丐专丢亽世	丐丢专亽世	丐丢丢亽�
 y	zhang	xiang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 @uptime	44710
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	9426424824896822		0	0
 >forget	3
@@ -1005,10 +1005,10 @@ c	丿	之	乀	举	乂
 y	ge	he	g	h
 @uptime	54447
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	55243
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	1
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	43		0	0
 @uptime	55646
@@ -1113,7 +1113,7 @@ y	xiang	zhang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 c	亶丿	亸丯	亸丰	亶之	亶乀
 y	xian	xiang	zhang	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	63069
 >raw
 =	xiange		0	0	0	1	0	0	0	0		12	0	-1	0	0	-1	0	0
@@ -1338,7 +1338,7 @@ y	xian	xiang	zhang	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 c	亶丿	亵丿	亸丯	亶之	亶乀
 y	xian	xiang	zhang	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	76547
 ?why	2
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	942643		0	0
@@ -1531,7 +1531,7 @@ c	一个	2026年12月	丅	丈	万
 y	ai	bi	ci	a	b	c
 @uptime	87946
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	88069
 >select	0
 =	一个		0	0	0	1	0	0	0	0		52	0	-1	0	0	-1	0	0
@@ -1597,7 +1597,7 @@ c	世丑丿	丒丑丿	专丑丿	世丑之	世丑乀
 y	ba	ca	a	b	c
 @uptime	91934
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >select	1
 =	丒丑丿		0	0	0	1	0	0	0	0		59	0	-1	0	0	-1	0	0
 >pick	5
@@ -1661,7 +1661,7 @@ y	ang	an	ao	bo	a	b	c
 c	丑丿世乓义	丐丿世乓义	丑丿世乓乂	丑丿世乑义	丑丿世乓丿
 y	ang	an	ao	bo	a	b	c
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	95543
 ?why	2
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	264435354264		0	0
@@ -1744,7 +1744,7 @@ c	习亭丙	乗丰亭丙	习亭丗	习京丙	习七丙
 y	lve	jue	ju	ku	lu	lv	j	k	l
 @uptime	101175
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	1
 Q	USED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5839628		0	0
 >forget	1
@@ -2588,7 +2588,7 @@ c	丌乧亶世	丌乧亶丒	下乧亶世	下乧亶丒	三乧亶世
 y	an	ao	bo	a	b	c
 @uptime	151127
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	151256
 ?why	3
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	2662942653		0	0
@@ -3357,7 +3357,7 @@ y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 c	亶丐	亵亷	亶亸	亵亸	丑下亸
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	0
 Q	ACROSS	4	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	942694264		0	0
 @uptime	185344
@@ -3634,7 +3634,7 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 c	丑丅丐亟义	丑丈丑亟义	亻丈丑亟义	且丈丑亟义	𠜎丈丑亟义
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	199161
 ?why	1
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	94242647486426		0	0
@@ -4073,7 +4073,7 @@ y	chu	ai	bi	ci	a	b	c
 c	丢乿丑丿世乓义	专乿丑丿世乓义	丢乿丑丿世乓乂	丢乿丑丿世乑义	专乿丑丿世乓乂
 y	chu	ai	bi	ci	a	b	c
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	2
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	248736264435354264		0	0
 @uptime	218142
@@ -4273,7 +4273,7 @@ c	丑丿世乓义	丑丿世乑义	丑丿世乓丿	丑丿世乑乂	丑
 y	ang	ao	an	bo	a	b	c
 @uptime	230992
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	231856
 >letter	g	0	0
 =		ang ge le jian h g	0	0	1	1	0	21	0	1		31	0	-1	0	0	-1	0	0
@@ -4463,7 +4463,7 @@ Q	1
 c	丈丑亟义	丈丑亢义	丈丑亟乇	丈丑亠义	丈丑亣义
 y	ai	biang	chang	bian	biao	chan	chao	cha	bi	ci	a	b	c
 ?offers	0
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 >forget	0
 =		丑ai ang shuo'hao	0	0	1	1	0	19	0	1		47	0	-1	0	0	-1	0	0
 c	丈丑亟义	丈丑亢义	丈丑亟乇	丈丑亠义	丈丑亣义
@@ -4646,7 +4646,7 @@ y	a	b	c
 c	世乓世	一乓世	世乓丒	世乓丘	世乑世
 y	a	b	c
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	2
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	25426b		0	0
 >block	2
@@ -4969,7 +4969,7 @@ y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s
 c	亃	丅	亅	亄	丈
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	2
 Q	DICTIONARY	0	t9m:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	7426g		0	0
 >unpin	2
@@ -5047,7 +5047,7 @@ c	丌乧亶世	丌乧亶丒	下乧亶世	三乧亶世	下
 y	ma	na	o	m	n
 @uptime	272916
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	273347
 >ninekey	5	1	-
 =		an'ma xian le	0	0	1	1	0	9	0	1		89	0	-1	0	0	-1	0	0
@@ -5055,7 +5055,7 @@ c	丌乧亶世	丌乧亶丒	下乧亶世	三乧亶世	下
 y	ma	na	o	m	n
 @uptime	273828
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	274298
 ?why	3
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	2662942653		0	0
@@ -5385,7 +5385,7 @@ y	de	e	d	f
 c	丯丈丑	丰丈丑	丶丈丑	丬丈丑	丫丈丑
 y	de	e	d	f
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	291967
 ?why	2
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	3324264		0	0
@@ -5436,7 +5436,7 @@ y	ge	he	g	h
 c	乀乌	丿乌	之乌	丿乎	乀乎
 y	ge	he	g	h
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	295313
 ?why	1
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	43542		0	0
@@ -6296,7 +6296,7 @@ y	an	ao	bo	a	b	c
 c	丌乧亶世	丌乧亶丒	下乧亶世	三乧亶世	下
 y	an	ao	bo	a	b	c
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	2662942653		0	0
 >pin	3
@@ -6699,7 +6699,7 @@ y	an	ao	bo	a	b	c
 c	下亸丐乼	丌亸丐乼	下丑丏亷乼	下亸亸乼	下亸仅乻
 y	an	ao	bo	a	b	c
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	1
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	26942649426478		0	0
 @uptime	353311
@@ -6824,7 +6824,7 @@ c	丐丑丿世乓义	丑丑丿世乓义	丐丑丿世乓乂	丐丑丿世乑义	�
 y	ang	an	ao	bo	a	b	c
 @uptime	357435
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	358283
 >select	0
 =	丐丑丿世乓义		0	0	0	1	1	1	0	1		43	0	-1	0	0	-1	0	0
@@ -7145,7 +7145,7 @@ y	xian	xiao	zhan	zhao	xia	zha	zi	yi	xi	w	x	y	z
 c	亶亸	亵亷	丑丌亸	亵亸	丑
 y	xian	xiao	zhan	zhao	xia	zha	zi	yi	xi	w	x	y	z
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	375160
 >letter	f	1	0
 =		xian xiang d	0	0	1	1	0	24	0	1		70	0	-1	0	0	-1	0	0
@@ -7206,10 +7206,10 @@ y	ba	ca	a	b	c
 c	世丑丿	丒丑丿	且丑丿	专丑丿	世丑之
 y	ba	ca	a	b	c
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	376656
 ?offers	3
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	3
 Q	USED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	229443		0	0
 >unpin	3
@@ -7304,7 +7304,7 @@ y	ju	kuai	kua	ku	lu	lv	j	k	l
 ?ends	;
 Q	1
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	383312
 ?why	4
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5824		0	0
@@ -7414,7 +7414,7 @@ c	人丈丑亟义	亰丈丑亟义	亼丈丑亟义	亻丈丑亟义	丑丈丑亢�
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 @uptime	390199
 ?offers	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	2
 Q	USED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	94242647486426		0	0
 @uptime	390933
@@ -7542,9 +7542,9 @@ y	o	ma	na	m	n
 c	乵丘乛于	乵丘乛二	乵丘乛些	乵丘乛一	乵丘乛亚
 y	o	ma	na	m	n
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	2
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	62524744		0	0
 >block	2
@@ -7617,7 +7617,7 @@ y	xian	xiao	zhan	zhao	xia	zha	zi	yi	xi	w	x	y	z
 c	亶亸	亵亷	丑丌亸	亵亸	丑
 y	xian	xiao	zhan	zhao	xia	zha	zi	yi	xi	w	x	y	z
 ?offers	4
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	402607
 ?why	4
 Q	USED	21	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	94		0	0
@@ -7681,7 +7681,7 @@ y	lve	jue	ju	ku	lu	lv	j	k	l
 Q	乡:98:lve	亭:174:wo	丙:26:bu
 @uptime	405192
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	405236
 ?why	0
 Q	USED	3	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5839628		0	0
@@ -8249,7 +8249,7 @@ y	an	ao	bo	a	b	c
 c	三乧亶世	丌乧亶世	丌乧亶丒	下乧亶世	三乧亶丒
 y	an	ao	bo	a	b	c
 ?offers	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	438061
 >key	 
 =	三乧亶世		0	0	0	0	0	0	0	0		67	0	-1	0	0	-1	0	0
@@ -8602,7 +8602,7 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 c	人丈丑亟义	亼丈丑亟义	亻丈丑亟义	𠜎丈丑亟义	丑
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	460485
 ?why	1
 Q	USED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	94242647486426		0	0
@@ -8710,7 +8710,7 @@ y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 c	人丈丑亟义丯	人丈丑亟义丰	人丈丑亟义丶	丑丈丑亟义丯	人丈丑亟义丬
 y	yi	zhai	xia	zha	zi	xi	w	x	y	z
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	1
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	942426474864263		0	0
 >forget	1
@@ -9119,9 +9119,9 @@ y	ang	an	ao	bo	a	b	c
 c	丑丿世乓义	丑丿世乑义	丑丿世乑乂	丑丿世乓丿	丑
 y	ang	an	ao	bo	a	b	c
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	486557
 ?why	1
 Q	USED	2	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	264435354264		0	0
@@ -10670,7 +10670,7 @@ c	亶丿	亸丯	亶之	亵丿	亶乀
 y	xian	xiang	zhang	xiao	zhan	zhao	xia	zha	zi	yi	xi	w	x	y	z
 @uptime	570739
 ?offers	0
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	0
 Q	USED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	942643		0	0
 >pin	0
@@ -10724,7 +10724,7 @@ y	ju	lve	jue	ku	lu	lv	j	k	l
 c	习丼	乡丼	习丽	习丸	习主
 y	lve	jue	ju	ku	lu	lv	j	k	l
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	1
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	58337		0	0
 >pin	1
@@ -10824,7 +10824,7 @@ y	qiu	shu	pi	qi	ri	si	p	q	r	s
 c	亟	亢	丙	亣	亠
 y	shuo	shun	qiu	shu	pi	qi	ri	si	p	q	r	s
 ?offers	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	578365
 ?why	2
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	7486		0	0
@@ -10880,7 +10880,7 @@ y	jia	lia	ji	li	j	k	l
 c	乎	乓	乌	乐	乑
 y	jia	lia	ji	li	j	k	l
 ?offers	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 ?why	2
 Q	USED	2	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	542		0	0
 @uptime	579867
@@ -11224,7 +11224,7 @@ c	三乧亶世	丌乧亶世	丌乧亶丒	三乧亶丒	下乧亶世
 y	ma	na	o	m	n
 @uptime	594783
 ?offers	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	595692
 ?why	2
 Q	USED	2	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	2662942653		0	0
@@ -11317,7 +11317,7 @@ c	丑丿世乓义	丑丿世乑乂	丑丿世乑义	丑丿世乓丿	丑
 y	ang	an	ao	bo	a	b	c
 @uptime	602478
 ?offers	2
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	2
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	264435354264		0	0
 @uptime	602601
@@ -11809,7 +11809,7 @@ c	亶丿	亸丯	亶之	亵丿	亶乀
 y	xian	xiang	zhang	xiao	zhan	zhao	xia	zha	zi	yi	xi	w	x	y	z
 @uptime	627986
 ?offers	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	628671
 ?why	2
 Q	USED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	942643		0	0
@@ -12106,7 +12106,7 @@ y	w	x	y	z
 c	丑	人	亼	亻	亰
 y	yi	zi	xi	w	x	y	z
 ?offers	1
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	648928
 >select	0
 =	丑		0	0	0	1	1	4	0	1		57	0	-1	0	0	-1	0	0
@@ -12147,7 +12147,7 @@ y	hao	gan	gao	han	ga	ha	g	h
 c	义乵亳乴	义乵亳乭	义乵丑乴	义乭人乴	义乵丑乭
 y	hao	gan	gao	han	ga	ha	g	h
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	653099
 ?why	3
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	426694n		0	0
@@ -13869,7 +13869,7 @@ y	jie	lie	ji	li	j	k	l
 c	乖丑丿世乓义	乖丑丿世乓乂	乖丑丿世乑义	乖丑丿世乓丿	乖丑丿世乑乂
 y	jie	lie	ji	li	j	k	l
 ?offers	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	1
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	543264435354264		0	0
 >pin	1
@@ -14431,7 +14431,7 @@ c	丑丿世乓义乵	丑丿世乑义乵	丑丿世乓乀乵	丑丿世乕乵	丑�
 y	ang	an	ao	bo	a	b	c
 @uptime	780487
 ?offers	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 ?why	3
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	2644353542646		0	0
 >unpin	3

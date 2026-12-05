@@ -74,6 +74,7 @@ c	lup乨丰亸	lup乨丬亸	lup乨丯亸	lup乨丶亸	lup乨临亸
 e	engine-pinyin	0	97	1
 =		lai p men de xiang	0	0	1	1	0	10	0	1		0	0	2	0	0	-1	0	0
 c	乛p乨丰亸	乛p乨丬亸	乛p乨丯亸	乛p乨丶亸	乛p乨临亸	乛	九
+pm	0-2
 e	engine-pinyin	0	105	1
 =		lai up men de xiang	0	0	1	1	0	10	0	1		0	0	3	0	0	-1	0	0
 c	乛up乨丰亸	乛up乨丬亸	乛up乨丯亸	乛up乨丶亸	乛up乨临亸	乛	九
@@ -105,31 +106,39 @@ c	乼乴	乻乴	乼乳	乻乳	乼乭v	乼	乻
 e	engine-pinyin	0	117	1
 =		qu n bu	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼乭丙	乼乭丗	乼买丙	乼买丗	乼乮丙	乼	乻
+pm	5-6
 e	engine-pinyin	0	104	1
 =		qu n bu h	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼乭丙义	乼乭丗义	乼乭丙之	乼乴u义	乼买丙义	乼	乻
+pm	5-6
 e	engine-pinyin	0	115	1
 =		qu n bu h s	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼乭丙之亠	乼乭丙义亃	乼乭丙义于	乼乭丗之亠	乼乭丙义二	乼	乻
+pm	5-6
 @uptime	5512
 e	engine-pinyin	0	112	1
 =		qu n bu h s p	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼乭丙之亠p	乼乭丙义亃p	乼乭丙义于p	乼乭丗之亠p	乼乭丙义二p	乼	乻
+pm	5-6
 @uptime	5938
 e	engine-pinyin	0	110	1
 =		qu n bu h s p n	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼乭丙之亠p乴	乼乭丙义亃p乴	乼乭丙义于p乴	乼乭丗之亠p乴	乼乭丙义二p乴	乼	乻
+pm	5-6
 e	engine-pinyin	0	99	1
 =		qu n bu h s p n c	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼乭丙之亠p乴东	乼乭丙义亃p乴东	乼乭丙义于p乴东	乼乭丗之亠p乴东	乼乭丙义二p乴东	乼	乻
+pm	5-6
 @uptime	6321
 e	engine-pinyin	0	104	1
 =		qu n bu h s p n ch	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼乭丙之亠p乴东	乼乭丙义亃p乴东	乼乭丙义于p乴东	乼乭丗之亠p乴东	乼乭丙之亠p乴东乊	乼	乻
+pm	5-6
 @uptime	7003
 e	engine-pinyin	0	117	1
 =		qu n bu h s p n chu	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼乭丙之亠p乴丢	乼乭丙义亃p乴丢	乼乭丙之亠p乴专	乼乭丙义于p乴丢	乼乭丗之亠p乴丢	乼	乻
+pm	5-6
 e	engine-pinyin	2	0	1
 =	qunvuhspnchu		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	106	1
@@ -773,6 +782,7 @@ c	下仇	下仈	下仆	书仇	书仈	下	书
 e	engine-pinyin	0	110	1
 =		ma zhon	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	下仇	下仈	下仆	书仇	书仈	下	书
+pm	3-6
 @uptime	48791
 e	engine-pinyin	0	103	1
 =		ma zhong	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
@@ -1080,6 +1090,7 @@ c	之乿	之业	之三	之亁	之亀	之
 e	engine-pinyin	0	117	1
 =		jue ren	0	0	0	1	0	7	0	1		0	0	2	0	0	-1	0	0
 c	乙乿	乘乿	乙业	乙三	乙亁	乙	乘
+pm	0-2
 @uptime	64130
 e	engine-pinyin	0	115	1
 =		hus er en	0	0	0	1	0	5	0	1		0	0	3	0	0	-1	0	0
@@ -1630,7 +1641,7 @@ e	engine-pinyin	0	110	1
 =		he ren	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	之乿	之亁	之业	之三	之亀	之
 ?offers	engine-pinyin	3
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 @uptime	97481
 e	engine-pinyin	14	1	1
 =		he ren	0	0	0	1	0	6	0	1		0	0	1	0	0	-1	0	0
@@ -1647,6 +1658,7 @@ c	han丼en	han丽en	han丸en	han主en	han为en
 e	engine-pinyin	0	106	1
 =		han he ren	0	0	0	1	0	5	0	1		0	0	5	0	0	-1	0	0
 c	han之乿	ha乴之乿	ha乭之乿	han之业	han之三
+pm	4-5
 @uptime	98976
 e	engine-pinyin	0	105	1
 =		ha n jie ren	0	0	0	1	0	5	0	1		0	0	7	0	0	-1	0	0
@@ -1687,7 +1699,7 @@ e	engine-pinyin	0	117	1
 =		bu	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	丙	丗	丘
 ?offers	engine-pinyin	2
-Q	FORGET,PIN,BLOCK
+Q	FORGET,PIN,BLOCK,DEMOTE
 !overview
 L	Overview	3	0	0	1	0	1	0
 @uptime	101695
@@ -1942,38 +1954,48 @@ Q	0
 e	engine-pinyin	0	101	1
 =		he h hu h h hao	0	0	0	1	0	6	0	1		0	0	2	0	0	-1	0	0
 c	之义hu义义义	之之hu义义义	之乇hu义义义	之义hu义义乇	之义hu义乇义	之
+pm	0-1
 @uptime	113754
 e	engine-pinyin	0	114	1
 =		he r h hu h h hao	0	0	0	1	0	7	0	1		0	0	4	0	0	-1	0	0
 c	之乿义hu义义义	之乿之hu义义义	之业义hu义义义	之亁义hu义义义	之乿乇hu义义义	之	之乿
+pm	0-1
 @uptime	114662
 e	engine-pinyin	0	116	1
 =		he r t h hu h h hao	0	0	0	1	0	7	0	1		0	0	6	0	0	-1	0	0
 c	之乿亦义hu义义义	之乿亦之hu义义义	之业亦义hu义义义	之亁亦义hu义义义	之乿亦乇hu义义义	之	之乿
+pm	0-1
 @uptime	115580
 e	engine-pinyin	0	97	1
 =		he r ta h hu h h hao	0	0	0	1	0	7	0	1		0	0	7	0	0	-1	0	0
 c	之乿亦义hu义义义	之业亦义hu义义义	之乿亦之hu义义义	之三亦义hu义义义	之亁亦义hu义义义	之	之乿
+pm	0-1
 e	engine-pinyin	0	97	1
 =		he r ta a h hu h h hao	0	0	0	1	0	7	0	1		0	0	9	0	0	-1	0	0
 c	之乿亦一义hu义义义	之乿亦丅义hu义义义	之乿亦丌义hu义义义	之乿亦丑义hu义义义	之业亦一义hu义义义	之	之乿
+pm	0-1
 e	engine-pinyin	0	110	1
 =		he r ta an h hu h h hao	0	0	0	1	0	7	0	1		0	0	10	0	0	-1	0	0
 c	之乿亦丌义hu义义义	之乿亦丑hu义义义	之业亦丌义hu义义义	之业亦丑hu义义义	之乿亦丌之hu义义义	之	之乿
+pm	0-1
 @uptime	115943
 e	engine-pinyin	0	115	1
 =		he r ta an sh hu h h hao	0	0	0	1	0	7	0	1		0	0	12	0	0	-1	0	0
 c	之乿亦丌亃hu义义义	之乿亦丌于hu义义义	之乿亦丌二hu义义义	之乿亦丌丅hu义义义	之乿亦丌亟hu义义义	之	之乿
+pm	0-1
 e	engine-pinyin	0	104	1
 =		he r ta an sh h hu h h hao	0	0	0	1	0	7	0	1		0	0	13	0	0	-1	0	0
 c	之乿亦丌二义hu义义义	之乿亦丌丅义hu义义义	之乿亦丌亟义hu义义义	之乿亦丌亃义hu义义义	之乿亦丌些义hu义义义	之	之乿
+pm	0-1
 e	engine-pinyin	0	117	1
 =		he r ta an shu h hu h h hao	0	0	0	1	0	7	0	1		0	0	14	0	0	-1	0	0
 c	之乿亦丌shu义hu义义义	之乿亦下shu义hu义义义	之业亦丌shu义hu义义义	之乿亦丌shu之hu义义义	之三亦丌shu义hu义义义	之	之乿
+pm	0-1
 @uptime	116346
 e	engine-pinyin	0	111	1
 =		he r ta an shuo h hu h h hao	0	0	0	1	0	7	0	1		0	0	15	0	0	-1	0	0
 c	之乿亦丌亟义hu义义义	之业亦丌亟义hu义义义	之乿亦丌亟之hu义义义	之三亦丌亟义hu义义义	之亁亦丌亟义hu义义义	之	之乿
+pm	0-1
 !undo	engine-pinyin
 L	Unavailable
 e	engine-pinyin	6	0	1
@@ -2080,23 +2102,29 @@ c	之乲	之乭i	之买i	之乮i	之乯i	之
 e	engine-pinyin	0	117	1
 =		he n ou	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	之乭乸	之买乸	之乭乷	之乮乸	之买乷	之
+pm	5-6
 e	engine-pinyin	0	112	1
 =		he n ou p	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	之乭乸p	之买乸p	之乭乷p	之乮乸p	之买乷p	之
+pm	5-6
 e	engine-pinyin	0	110	1
 =		he n ou p n	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	之乭乸p乴	之乭乸p乲	之买乸p乴	之乭乸p乭	之乭乷p乴	之
+pm	5-6
 e	engine-pinyin	0	111	1
 =		he n ou p n o	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	之乭乸p乴乵	之买乸p乴乵	之乭乷p乴乵	之乭乸p乴乸	之乮乸p乴乵	之
+pm	5-6
 @uptime	123849
 e	engine-pinyin	5	0	1
 =		he n ou p n o	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	之乭乸p乴乵	之买乸p乴乵	之乭乷p乴乵	之乭乸p乴乸	之乮乸p乴乵	之
+pm	5-6
 @uptime	124455
 e	engine-pinyin	4	0	1
 =		he n ou p n o	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	之乭乸p乴乵	之买乸p乴乵	之乭乷p乴乵	之乭乸p乴乸	之乮乸p乴乵	之
+pm	5-6
 @uptime	124491
 e	engine-pinyin	6	4	1
 =	之乮乸p乴乵		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
@@ -2607,19 +2635,24 @@ L	Overview	4	0	0	2	0	1	0
 e	engine-pinyin	0	117	0
 =		ju s	0	0	0	1	0	6	0	1		0	0	2	0	0	-1	0	0
 c	乗亃	乗于	乗二	乗丅	乗予	乗
+pm	0-1
 @uptime	157945
 e	engine-pinyin	0	110	0
 =		ju n s	0	0	0	1	0	6	0	1		0	0	4	0	0	-1	0	0
 c	乗乴亃	乗乴于	乗乴二	乗乴丅	乗乴予	乗
+pm	0-1
 e	engine-pinyin	0	117	0
 =		ju n u s	0	0	0	1	0	6	0	1		0	0	6	0	0	-1	0	0
 c	乗乭u亃	乗乭u于	乗乭u二	乗乭u丅	乗乭u予	乗
+pm	0-1
 e	engine-pinyin	0	112	0
 =		ju n up s	0	0	0	1	0	6	0	1		0	0	7	0	0	-1	0	0
 c	乗乭up亃	乗乭up于	乗乭up二	乗乭up丅	乗乭up予	乗
+pm	0-1
 e	engine-pinyin	0	110	0
 =		ju n up n s	0	0	0	1	0	6	0	1		0	0	9	0	0	-1	0	0
 c	乗乭up乴亃	乗乭up乴于	乗乭up乴二	乗乭up乴丅	乗乭up乴予	乗
+pm	0-1
 e	engine-pinyin	6	5	1
 =		乗n up n s	0	0	1	1	0	10	0	1		0	0	7	0	0	-1	0	0
 c	乭up乴亃	乭up乴于	乭up乴二	乭up乴丅	乭up乴予	乭	买
@@ -2658,7 +2691,7 @@ e	engine-pinyin	0	103	1
 =		jian shang	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	乓亃	乓亅	乑亃	乓丅	乑丅	乓	乑
 ?offers	engine-pinyin	4
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 !pin	engine-pinyin	2	不
 L	Unavailable
 @uptime	160941
@@ -3530,7 +3563,7 @@ c	丼亦丌亟	丼亦丌亢	丼亦丌丙	丼亦丌亣	丼亦丌亠	丼	丽
 ?counts
 Q	0	5	3
 !menu	engine-shuangpin	0	*
-L	Menu	丼亦丌亟	MINE	DELETE,BLOCK,PIN,WHY	EVERYWHERE
+L	Menu	丼亦丌亟	MINE	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	USED	1	sp:Ziranma	ertaanuo		0	0
 @uptime	209701
 e	engine-shuangpin	6	0	1
@@ -3939,7 +3972,7 @@ e	engine-shuangpin	0	107	1
 =		h h hao	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	义义义	义之义	义义乇	之义义	之之义	义	之
 ?offers	engine-shuangpin	1
-Q	PIN,BLOCK
+Q	PIN,BLOCK,DEMOTE
 e	engine-shuangpin	3	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @context	engine-shuangpin	on		s	-

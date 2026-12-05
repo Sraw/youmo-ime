@@ -394,6 +394,7 @@ pub struct T9Segmenter<'l> {
     slips: bool,
     slip_cost: SlipCost,
     latin: Vec<&'l dyn LatinSource>,
+    initials_alone: bool,
 }
 
 impl<'l> T9Segmenter<'l> {
@@ -423,7 +424,14 @@ impl<'l> T9Segmenter<'l> {
             slips: neighbours,
             slip_cost,
             latin: Vec::new(),
+            initials_alone: true,
         }
+    }
+
+    /// 简拼 off: no initial alone short of the end.
+    pub fn with_initials_alone(mut self, on: bool) -> Self {
+        self.initials_alone = on;
+        self
     }
 
     /// Latin words typed on the keys get letter edges (pinyin only).
@@ -631,6 +639,10 @@ impl<'l> T9Segmenter<'l> {
             if !self.tables.starts.contains_key(&keys) {
                 break;
             }
+        }
+        // 简拼 off: none, each short of the end
+        if !self.initials_alone {
+            return;
         }
         for (n, fit, against) in initial_edges {
             // at the end a syllable's start is read already, as partial
@@ -999,7 +1011,7 @@ impl Segmenter for T9Segmenter<'_> {
         let touched = touches.filter(|_| self.slips).and_then(|t| self.passing(input, t));
         // a bar-chosen syllable (lower case) is no key, so never a word's
         let words = if self.latin.is_empty() { None } else { marked_on_keys(input, &self.letters, &self.latin) };
-        GraphEdges::build(input, &self.tables.arena, true, |at, edges| {
+        GraphEdges::build(input, &self.tables.arena, true, true, |at, edges| {
             if added_chaizi(input, at, edges) {
                 return;
             }
@@ -1018,6 +1030,10 @@ impl Segmenter for T9Segmenter<'_> {
     }
 
     // bar-taken letters are the session's to put in; zhuyin symbols and tones are keys sent as codes
+    fn initials_alone(&self) -> bool {
+        self.initials_alone
+    }
+
     fn reads(&self, c: u16) -> bool {
         self.letters.is_code(c) && !self.letters.letters(c).is_empty() || self.spelling.reads_own(c)
     }

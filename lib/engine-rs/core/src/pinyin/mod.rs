@@ -72,6 +72,12 @@ pub trait Segmenter {
     fn as_typed(&self, text: &[u16]) -> Vec<u16> {
         text.to_vec()
     }
+
+    /// 简拼 (the settings' switch): false, a key read as an initial alone only at the end, as a syllable still being
+    /// typed.
+    fn initials_alone(&self) -> bool {
+        true
+    }
 }
 
 /// [SyllableMatches] flags: how a syllable is reached.

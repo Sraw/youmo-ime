@@ -12,7 +12,7 @@ use super::keyboard_pair::letters_of;
 use super::learner::Learner;
 use super::lexicon::{Home, Lexicon};
 use super::settings::{EngineSettings, ModelLevel, STROKE_GROUP};
-use super::shelf::{Shelf, TableMethod, table_method};
+use super::shelf::{Shelf, TableMethod};
 use super::tables::{Shared, TableRegistry};
 use super::{EngineSession, im};
 use crate::data::NO_WORD;
@@ -180,9 +180,9 @@ pub fn table_options(method: &TableMethod, s: &EngineSettings) -> TableOptions {
 }
 
 // `table(im, s)`: the table's session over its shared words, its lookup made on first use, glided as codes; None
-// without the owner's shelf or a readable table
-fn table<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSession + 'd>> {
-    let method = table_method(im)?;
+// without the owner's shelf or a readable table. Over the table [listed] types with now, whose id files what it learns
+fn table<'d>(listed: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSession + 'd>> {
+    let (im, method) = s.table_method_of(listed)?;
     let shelf = parts.assets.shelf()?;
     let t = parts.tables.table(im, shelf, &mut parts.learner.borrow_mut())?;
     let habits = parts.learner.borrow().use_habits;
@@ -770,12 +770,16 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
     let latin: Vec<&'d dyn LatinSource> = Vec::new();
     let latin = if s.latin_words { with_latin(assets) } else { latin };
     let keys = |letters: &NineKeyLetters, latin: Vec<&'d dyn LatinSource>| {
-        Keys::Keyed(Box::new(T9Segmenter::new(&s.fuzzy, false, letters, s.typos).with_latin(latin)))
+        Keys::Keyed(Box::new(
+            T9Segmenter::new(&s.fuzzy, false, letters, s.typos).with_latin(latin).with_initials_alone(s.abbreviations),
+        ))
     };
     let full = u16s(kinds::FULL);
     let typing = match im {
         im::PINYIN => {
-            let seg = PinyinSegmenter::with(&s.fuzzy, s.typos, s.typos).with_latin(latin);
+            let seg = PinyinSegmenter::with(&s.fuzzy, s.typos, s.typos)
+                .with_latin(latin)
+                .with_initials_alone(s.abbreviations);
             let chaizi = chaizi(parts, s.chaizi);
             Spec::new(Keys::Plain(Box::new(seg)), false, chaizi, full)
         }
@@ -802,6 +806,7 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
         im::SHUANGPIN_KEYS18 | im::SHUANGPIN_KEYS14 | im::SHUANGPIN_NINE => {
             let letters = letters_of(im);
             let seg = GroupedShuangpinSegmenter::new(s.scheme(), letters, &s.fuzzy, true)
+                .with_initials_alone(s.abbreviations, s.shuangpin_unpaired_slips)
                 .with_neighbours(s.typos)
                 .with_latin(latin);
             let chaizi = keyed_chaizi(parts, s, letters, Some(s.scheme()));
@@ -814,6 +819,7 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
             // one 拆字 switch for full pinyin's u and full 双拼's capital U
             let capital_u = s.chaizi;
             let seg = ShuangpinSegmenter::new(s.scheme(), &s.fuzzy, s.typos, true)
+                .with_initials_alone(s.abbreviations, s.shuangpin_unpaired_slips)
                 .with_neighbours(s.typos)
                 .with_latin(latin)
                 .with_capital_u(capital_u);

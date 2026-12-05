@@ -64,6 +64,7 @@ fn with_index(action: &Action, index: i32) -> Action {
         Action::Forget(_) => Action::Forget(index),
         Action::Pin(_) => Action::Pin(index),
         Action::Unpin(_) => Action::Unpin(index),
+        Action::Demote { on, .. } => Action::Demote { index, on: *on },
         Action::Block(_) => Action::Block(index),
         other => other.clone(),
     }
@@ -317,7 +318,9 @@ impl<S: Session> Session for GlideSession<'_, S> {
                     self.picked(action, *i)
                 }
             }
-            Action::Forget(i) | Action::Pin(i) | Action::Unpin(i) => self.pressed(action, *i),
+            Action::Forget(i) | Action::Pin(i) | Action::Unpin(i) | Action::Demote { index: i, .. } => {
+                self.pressed(action, *i)
+            }
             Action::Block(i) => match self.other(*i) {
                 Some(at) => self.block_other_reading(at),
                 None => self.pressed(action, *i),

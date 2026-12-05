@@ -87,6 +87,14 @@ impl<'d> TableRegistry<'d> {
         Some(t)
     }
 
+    /// `versionChosen`: lets go of the other 五笔 version's tables once [wubi98] chose: their coded user words are tens
+    /// of MB.
+    pub fn version_chosen(&self, wubi98: bool) {
+        let typed: std::collections::HashSet<&str> =
+            super::im::TABLES.iter().map(|t| super::im::table_of(t, wubi98)).collect();
+        self.tables.borrow_mut().retain(|k, _| typed.contains(k.as_str()));
+    }
+
     /// `lookUpMode(im)`: the 拼 key's state, kept across remade sessions.
     pub fn look_up_mode(&self, im: &str) -> Rc<Cell<bool>> {
         self.look_ups.borrow_mut().entry(im.to_string()).or_default().clone()

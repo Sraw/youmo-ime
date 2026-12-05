@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::DayCounts;
+use super::habit_ranker;
 use super::imported::ImportedWords;
 use super::phrases;
 use super::record::{
@@ -144,6 +145,11 @@ pub struct LearnState {
     pub pairs: HashMap<PairKey, Counted>,
     pub phrases: HashMap<Text, Counted>,
     pub pins: LinkedMap<Code, Words>,
+    /// 往后排: words put past the first page under each code, each set in insertion order.
+    pub demoted: HashMap<Code, Vec<Words>>,
+    // a demotion a commit's pick lifted, by the commit's seq: its undo puts it back. Only the tail's commits can be
+    // undone and the tail is replayed at each open, so this needs no row
+    lifted_by: Vec<((Code, Words), i64)>,
     pub bars: HashMap<Take, Counted>,
     pub en_words: HashMap<Text, EnWord>,
     pub en_pairs: HashMap<(Text, Text), Counted>,
@@ -193,6 +199,8 @@ impl LearnState {
             pairs: HashMap::new(),
             phrases: HashMap::new(),
             pins: LinkedMap::new(),
+            demoted: HashMap::new(),
+            lifted_by: Vec::new(),
             bars: HashMap::new(),
             en_words: HashMap::new(),
             en_pairs: HashMap::new(),
@@ -261,6 +269,7 @@ impl LearnState {
             && self.pairs.is_empty()
             && self.phrases.is_empty()
             && self.pins.is_empty()
+            && self.demoted.is_empty()
             && self.bars.is_empty()
             && self.en_words.is_empty()
             && self.en_pairs.is_empty()
@@ -296,6 +305,7 @@ impl LearnState {
                 }
                 self.changes.pins = true;
             }
+            Demote { code, text, reading, on, .. } => self.demote(code, Words::of(text.clone(), reading.clone()), *on),
             Forget { text, older, .. } => {
                 if *older {
                     let before = self.table_words.len();
@@ -407,7 +417,37 @@ impl LearnState {
                 self.note_imports(changed);
             }
             Cut => {}
+            DemoteRow { code, text, reading } => self.demote(code, Words::of(text.clone(), reading.clone()), true),
             _ => self.kept.push(record.clone()),
+        }
+    }
+
+    fn demote(&mut self, code: &Code, words: Words, on: bool) {
+        if on {
+            let set = self.demoted.entry(code.clone()).or_default();
+            if !set.contains(&words) {
+                set.push(words.clone());
+            }
+        } else {
+            let Some(set) = self.demoted.get_mut(code) else { return };
+            set.retain(|w| w != &words);
+            if set.is_empty() {
+                self.demoted.remove(code);
+            }
+        }
+        self.lifted_by.retain(|((c, w), _)| !(c == code && w == &words));
+    }
+
+    // a word picked where it was demoted is wanted there again; only a pick, not a sentence or word holding it
+    fn lift(&mut self, row: &Row, seq: i64) {
+        if row.flags & Row::PICK == 0 {
+            return;
+        }
+        let Some(set) = self.demoted.get(&row.code) else { return };
+        let lifted: Vec<Words> = set.iter().filter(|w| habit_ranker::matches(&row.words, w)).cloned().collect();
+        for w in lifted {
+            self.demote(&row.code, w.clone(), false);
+            self.lifted_by.push(((row.code.clone(), w), seq));
         }
     }
 
@@ -465,6 +505,9 @@ impl LearnState {
         self.dates.entry(c.day).or_insert(c.local_day);
         let mut befores: LinkedMap<BeforeKey, Before> = LinkedMap::new();
         self.changes.commits.push(c.clone());
+        for row in &c.rows {
+            self.lift(row, c.seq);
+        }
         for row in &c.rows {
             if !keyed(row) {
                 continue;
@@ -678,6 +721,11 @@ impl LearnState {
         }
         for b in befores {
             self.restore(b, undone_seq);
+        }
+        let back: Vec<(Code, Words)> =
+            self.lifted_by.iter().filter(|(_, seq)| *seq == undone_seq).map(|(k, _)| k.clone()).collect();
+        for (code, words) in back {
+            self.demote(&code, words, true);
         }
     }
 
@@ -970,6 +1018,13 @@ impl LearnState {
         for (code, w) in sorted(self.pins.iter()) {
             out.push(PinRow { code: code.clone(), text: w.text.clone(), reading: w.reading.clone() });
         }
+        for (code, set) in sorted(&self.demoted) {
+            let mut set: Vec<&Words> = set.iter().collect();
+            set.sort_by(|a, b| a.text.cmp(&b.text).then_with(|| a.reading.cmp(&b.reading)));
+            for w in set {
+                out.push(DemoteRow { code: code.clone(), text: w.text.clone(), reading: w.reading.clone() });
+            }
+        }
         for (t, c) in sorted(&self.bars) {
             out.push(BarRow { take: t.clone(), count: c.count, last_day: c.last_day });
         }
@@ -1097,4 +1152,62 @@ pub fn counted_words(row: &Row, is_word: bool) -> Vec<Word> {
     }
     let by_text = kinds::by_text(&row.code.kind);
     list.into_iter().filter(|w| !w.text.is_empty() && (!w.reading.is_empty() || by_text)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::learn::record::{Commit, words};
+    use crate::text::u16s;
+
+    fn code() -> Code {
+        Code::new(u16s("qp"), u16s("shi"))
+    }
+
+    fn demote(on: bool) -> LearnRecord {
+        LearnRecord::Demote { minute: 1, day: 1, code: code(), text: u16s("是"), reading: u16s("shi"), on }
+    }
+
+    fn pick(seq: i64) -> LearnRecord {
+        let row = Row {
+            flags: Row::PICK,
+            code: code(),
+            prev: Text::new(),
+            words: words("是", "shi"),
+            how: Row::HOW_PICKED,
+            origin: Row::DICTIONARY,
+            shown: u16s("是"),
+        };
+        LearnRecord::Commit(Commit {
+            seq,
+            minute: 2,
+            day: 1,
+            local_day: 20000,
+            flags: 0,
+            rows: vec![row],
+            takes: vec![],
+            continued: Text::new(),
+        })
+    }
+
+    #[test]
+    fn a_pick_lifts_a_demotion_and_its_undo_puts_it_back() {
+        let mut s = LearnState::new();
+        s.apply(&demote(true));
+        assert_eq!(s.demoted.get(&code()).map(Vec::len), Some(1));
+        let commit = pick(7);
+        let befores = s.apply(&commit);
+        assert!(!s.demoted.contains_key(&code()));
+        s.apply(&LearnRecord::Undo {
+            undone_seq: 7,
+            minute: 3,
+            day: 1,
+            local_day: 20000,
+            undone: Box::new(commit),
+            befores,
+        });
+        assert_eq!(s.demoted.get(&code()).map(Vec::len), Some(1));
+        s.apply(&demote(false));
+        assert!(s.demoted.is_empty() && s.is_empty());
+    }
 }

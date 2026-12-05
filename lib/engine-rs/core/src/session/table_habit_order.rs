@@ -98,17 +98,24 @@ pub fn order(
     Some((placed, ranks))
 }
 
-/// `why`: what 为什么排在这 says of [text]: the pin first, else its tier; nothing unranked unless [remembered] there.
-pub fn why(h: &dyn Habits, code: &Code, text: &[u16], r: Option<&Rank>, remembered: bool) -> Option<Why> {
-    let at = |tier: Option<Tier>, uses: i32| {
-        Some(Why { tier, uses, code: Some(code.clone()), remembered, ..Why::default() })
+/// `why`: what 为什么排在这 says of [text]: the pin first, else its tier; nothing unranked unless [remembered] or [demoted] there.
+pub fn why(
+    h: &dyn Habits,
+    code: &Code,
+    text: &[u16],
+    r: Option<&Rank>,
+    remembered: bool,
+    demoted: bool,
+) -> Option<Why> {
+    let at = |tier: Option<Tier>, uses: i32, demoted: bool| {
+        Some(Why { tier, uses, code: Some(code.clone()), remembered, demoted, ..Why::default() })
     };
     if h.pinned(code).is_some_and(|p| p.text == text) {
-        return at(Some(Tier::Pinned), r.map_or(0, |r| r.uses));
+        return at(Some(Tier::Pinned), r.map_or(0, |r| r.uses), false);
     }
     match r {
-        Some(r) => at(Some(r.tier), r.uses),
-        None if remembered => at(None, h.uses(code, &Words::of(text.to_vec(), Text::new()))),
+        Some(r) => at(Some(r.tier), r.uses, demoted),
+        None if remembered || demoted => at(None, h.uses(code, &Words::of(text.to_vec(), Text::new())), demoted),
         None => None,
     }
 }

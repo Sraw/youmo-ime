@@ -66,6 +66,12 @@ pub(crate) struct Ranking<'d> {
     entries: usize,
     next_custom: usize,
     last_custom: i64,
+    // 往后排 here (simplified texts), the pin never among them, and the page they go past
+    demoted: HashSet<Text>,
+    pinned: Option<Text>,
+    page: usize,
+    // demoted ones held till the first page is full: placed as read, so nothing handed out moves
+    later: VecDeque<Item>,
 }
 
 impl<'d> Ranking<'d> {
@@ -88,7 +94,32 @@ impl<'d> Ranking<'d> {
             entries: 0,
             next_custom: 0,
             last_custom: -1,
+            demoted: HashSet::new(),
+            pinned: None,
+            page: 0,
+            later: VecDeque::new(),
         }
+    }
+
+    /// [demoted] ones (by simplified text) read before the first [page] is full put after it; [pinned] never.
+    pub fn with_demoted(mut self, demoted: HashSet<Text>, pinned: Option<Text>, page: usize) -> Self {
+        self.demoted = demoted;
+        self.pinned = pinned;
+        self.page = page;
+        self
+    }
+
+    fn demoted(&self, item: &Item, env: &Env) -> bool {
+        if self.demoted.is_empty() || item.as_text() || self.pinned.as_ref() == Some(&item.text) {
+            return false;
+        }
+        let text = env.language.map_or_else(|| item.text.clone(), |l| (l.simplify)(&item.text));
+        self.demoted.contains(&text)
+    }
+
+    fn add(&mut self, item: Item) {
+        self.items.push(item);
+        self.entries += 1;
     }
 
     pub fn get(&mut self, i: usize, env: &Env) -> Option<&Item> {
@@ -112,9 +143,18 @@ impl<'d> Ranking<'d> {
             self.place_emoji(env);
             return;
         }
+        if self.items.len() >= self.page
+            && let Some(item) = self.later.pop_front()
+        {
+            self.add(item);
+            return;
+        }
         match self.source.as_mut().and_then(|s| s.next_item(env.table)) {
             None => {
                 self.done = true;
+                while let Some(item) = self.later.pop_front() {
+                    self.add(item);
+                }
                 if !self.emoji_placed {
                     self.place_emoji(env);
                 }
@@ -122,8 +162,11 @@ impl<'d> Ranking<'d> {
             }
             Some(item) => {
                 if !self.blocked(&item, env) && self.seen.insert(item.text.clone()) {
-                    self.items.push(item);
-                    self.entries += 1;
+                    if self.items.len() < self.page && self.demoted(&item, env) {
+                        self.later.push_back(item);
+                    } else {
+                        self.add(item);
+                    }
                 }
             }
         }

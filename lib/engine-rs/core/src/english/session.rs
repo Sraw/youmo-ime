@@ -517,6 +517,8 @@ impl<'d> EnglishSession<'d> {
             Action::Ink { .. }
             | Action::Stroke(_)
             | Action::Pin(_)
+            | Action::Demote { .. }
+            | Action::Shown(_)
             | Action::Syllable { .. }
             | Action::Letter { .. }
             | Action::LookUp

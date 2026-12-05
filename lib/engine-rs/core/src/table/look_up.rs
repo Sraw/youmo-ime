@@ -7,6 +7,8 @@ use crate::session::{Action, BlockScope, Choice, Context, HandedBack, Offer, Off
 use crate::text::Text;
 
 /// How a step of the lookup ended (`PinyinLookUp.Ends`): the table's to turn into a snapshot.
+// a step is made and taken at once, never stored: no box for its snapshot
+#[allow(clippy::large_enum_variant)]
 pub enum Looked {
     /// Still looking up: what it shows.
     Shown(Snapshot),
@@ -105,7 +107,7 @@ impl<'d> PinyinLookUp<'d> {
                 self.end();
                 Looked::Left(action.clone())
             }
-            Action::Pin(_) | Action::Unpin(_) => Looked::Shown(self.shown_or_idle()),
+            Action::Pin(_) | Action::Unpin(_) | Action::Demote { .. } => Looked::Shown(self.shown_or_idle()),
             Action::Cursor(_) | Action::Step(_) => {
                 if self.keys.is_empty() {
                     Looked::Shown(self.idle(&[]))
