@@ -477,6 +477,9 @@ per line.
   it to a candidate's act through one latch (`bound`), catches panics at every door, and runs compactions on an
   `engine-bg` thread whose close waits for this engine's writes only. `bindgen` (`youmo-uniffi-bindgen`) is UniFFI's
   Kotlin generator, a crate apart so Android builds never compile it.
+  Gradle builds them only with `-Pyoumo.rustEngine=true`: `:lib:engine-binding` (the generated Kotlin, `cargoHostFfi`,
+  `uniffiBindings`), the app's `cargoNdkDebug`/`cargoNdkBenchmark` (cargo profiles `android-dev`, `android-bench`) into
+  those two builds' jniLibs, and the test source sets `app/src/testRust`, `lib/ime-eval/src/uatTestRust`.
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `engine-dump` over a directory of scripts too (the
   UAT cases'); `table-dump`, `stroke-dump`,
   `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump`, `session-dump`, `stroke-session-dump`,

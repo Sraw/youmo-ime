@@ -242,7 +242,7 @@ pub fn open(mapped: Mapped, made: Made) -> Result<L3, EngineError> {
         };
         Ok(Opened {
             pinyin: PinyinData::open(&m.pinyin, false)
-                .map_err(|e| EngineError::Data { file: files::PINYIN_DATA.to_string(), message: e.to_string() })?,
+                .map_err(|e| EngineError::Data { file: files::PINYIN_DATA.to_string(), reason: e.to_string() })?,
             english: m
                 .english
                 .as_deref()

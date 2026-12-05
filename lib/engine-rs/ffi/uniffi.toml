@@ -8,6 +8,5 @@ android_cleaner = false
 # the engine's UTF-16 units as their little-endian bytes: a String with any lone surrogate kept
 [bindings.kotlin.custom_types.Utf16]
 type_name = "String"
-imports = ["java.nio.ByteBuffer", "java.nio.ByteOrder"]
 lift = "ByteBuffer.wrap({}).order(ByteOrder.LITTLE_ENDIAN).asCharBuffer().toString()"
 lower = "ByteBuffer.allocate({}.length * 2).order(ByteOrder.LITTLE_ENDIAN).also { b -> b.asCharBuffer().put({}) }.array()"
