@@ -241,9 +241,13 @@ object LayoutReader {
         val a = Attributes(el, p)
         val kind = a.oneOf("kind", SLOT_KINDS) ?: a.required("kind")
         val scroll = kind == SCROLL
-        val list = a.string("list")?.takeIf { it in ScrollDefaults.MERGED }
-            ?.let { ScrollDefaults.NUMBER.also { _ -> a.warn("list=: \"$it\" is the number pad's list now: such a field has that pad") } }
-            ?: a.oneOf("list", ScrollDefaults.IDS)
+        val merged = a.string("list")?.takeIf { it in ScrollDefaults.MERGED }
+        val list = if (merged != null) {
+            a.warn("list=: \"$merged\" is the number pad's list now: such a field has that pad")
+            ScrollDefaults.NUMBER
+        } else {
+            a.oneOf("list", ScrollDefaults.IDS)
+        }
         val direction = a.value("direction", "vertical|horizontal") { raw -> Direction.entries.firstOrNull { it.xml == raw } }
         val show = a.value("show", "1–$MAX_SHOW") { raw -> raw.toIntOrNull()?.takeIf { it in 1..MAX_SHOW && raw == it.toString() } }
         if (scroll && list == null && a.string("list") == null) a.problem("list= is required on a scroll slot")

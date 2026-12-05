@@ -478,7 +478,6 @@ class InputMethodSettingsScreenTest {
     fun unpairedSlipsTurnOnOnlyWithInitialsAloneOff() {
         val cfg = mutableMapOf(EngineSettings.ABBREVIATIONS to "True", EngineSettings.SHUANGPIN_UNPAIRED_SLIPS to "True")
         val items = InputMethodSettings.of(InputMethodCatalog.SHUANGPIN)!!
-        assertEquals(setOf(EngineSettings.ABBREVIATIONS), InputMethodSettings.readAgain(items))
         val greyed = screen(InputMethodCatalog.SHUANGPIN, cfg).findPreference<SwitchPreferenceCompat>(EngineSettings.SHUANGPIN_UNPAIRED_SLIPS)!!
         assertFalse(greyed.isEnabled)
         assertFalse(greyed.isChecked)

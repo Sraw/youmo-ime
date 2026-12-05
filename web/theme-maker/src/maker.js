@@ -809,6 +809,15 @@
   // LayoutCheck.BASE_VERSION: a pack using nothing newer is saved as before, with no min-app= added
   const BASE_APP = '0.6.0';
 
+  // ThemeFeatures.stateAfterPart's rule: `picker categories:selected` reads as `picker:selected categories`, so only the
+  // text tells, and 0.7.0 refuses the whole theme for it
+  const STATE_AFTER_PART = '0.7.1';
+  const stateAfterPart = (select) => select.split(/(?<!\\),/).some((one) => {
+    const words = one.trim().split(/\s+/);
+    const at = words.findIndex((w) => !w.startsWith('@'));
+    return at >= 0 && (words[at + 1] || '').includes(':');
+  });
+
   /**
    * [d] with its min-app= the oldest app that reads all of it (the theme's info().minApp, each layout's
    * LayoutCheck.minApp) where it says none or an older one and that is past BASE_APP: `{doc, version}`, else null.
@@ -818,6 +827,7 @@
     if (!read.ok) return null;
     const info = read.theme.info(false);
     let need = info.minApp;
+    if (F.styles(d.xml).some((s) => s.select != null && stateAfterPart(s.select)) && E.newer(STATE_AFTER_PART, need)) need = STATE_AFTER_PART;
     const newest = E.layoutFormat().version;
     for (const t of Object.values(d.layouts)) {
       const r = E.checkLayout(t, newest, read.theme);
@@ -895,8 +905,7 @@
   };
   const SKIN_NOTES_HEAD = '从别的输入法的皮肤转换而来。以下没有转过来：';
 
-  // LayoutTexts.lacks, as the layout page's (a test holds the two alike): [what, items, pads]
-  const PAD_LABEL = { full: '123' };
+  // LayoutTexts.lacks, as the layout page's (a test holds the two alike): [what, items]
   const LACKS = {
     backspace: '没有 ⌫：删不了字，打拼音时打错的字母去不掉（不在打字时可以用工具栏的文本编辑面板删）',
     enter: '没有回车：换不了行，也按不了发送、搜索',
@@ -910,13 +919,11 @@
     'symbol-categories': '没有符号分类的位置：分类不显示',
     'symbol-grid': '没有符号格子的位置：没有符号可选',
   };
-  function lacks([what, items = '', pads = '']) {
-    const on = pads.split(' ').filter(Boolean).map((p) => PAD_LABEL[p] || p).join('、');
-    if (what === 'pad-digits') return on ? '数字键盘「' + on + '」打不出 ' + items + '：这种输入框里键盘直接是这块' : '数字输入框里键盘直接是这块，打不出 ' + items;
-    const said = what === 'digits' ? '没有数字键 ' + items
+  function lacks([what, items = '']) {
+    if (what === 'pad-digits') return '数字输入框里键盘直接是这块，打不出 ' + items;
+    return what === 'digits' ? '没有数字键 ' + items
       : what === 'letters' ? '没有字母 ' + items + '（密码框里也用这块键盘）'
-        : LACKS[what] || '少了键：' + [what, items, pads].filter(Boolean).join(' ');
-    return on ? said + '（数字键盘「' + on + '」）' : said;
+        : LACKS[what] || '少了键：' + [what, items].filter(Boolean).join(' ');
   }
 
   // a layout's <keyboard name=>, null where it has none

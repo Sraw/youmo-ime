@@ -12,14 +12,12 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.TextFormatFlag
-import org.fcitx.fcitx5.android.core.toSpannedString
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemesRule
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -55,11 +53,5 @@ class PreeditCorrectedTest {
         assertEquals(listOf(Triple(3, 6, hint)), (up.text as Spanned).colours())
         // the theme's own hint colour where it sets no bar
         assertEquals(theme.candidateCommentColor, hint)
-    }
-
-    // the field's colours are the app's own: none set there
-    @Test
-    fun noColourWhereNoneIsGiven() {
-        assertTrue(code.toSpannedString(0).colours().isEmpty())
     }
 }

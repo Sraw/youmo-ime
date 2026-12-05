@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.engine.session
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.learn.Code
+import org.fcitx.fcitx5.android.engine.learn.HabitRanker
 import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.Learner
 import org.fcitx.fcitx5.android.engine.learn.Words
@@ -90,6 +91,22 @@ class PinyinSessionDemoteTest {
         val at = shown.indexOf("拟")
         s.apply(Demote(at))
         assertEquals(setOf(Words.of("拟", "ni")), learner.log.state.demoted[ni])
+    }
+
+    // pinned and demoted at once, as an undone pick that had ended the demotion leaves it: the pin wins, and why says so
+    @Test
+    fun pinnedAndDemotedThePinWins() {
+        val pinning = session()
+        pinning.type("ni")
+        pinning.apply(Pin(0))
+        learner.log.demote(ni, "你", "ni", on = true)
+        assertEquals(setOf(Words.of("你", "ni")), learner.log.state.demoted[ni])
+        val s = session()
+        assertEquals("你", s.type("ni").candidates.first())
+        assertFalse(Offer.UNDEMOTE in s.offers(0))
+        assertTrue(Offer.UNPIN in s.offers(0))
+        assertEquals(HabitRanker.Tier.PINNED, s.why(0)?.tier)
+        assertEquals(false, s.why(0)?.demoted)
     }
 
     // the sentence's first (Enter and the space) is not the demoted word where another is there

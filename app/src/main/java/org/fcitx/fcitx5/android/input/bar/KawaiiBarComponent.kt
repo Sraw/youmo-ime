@@ -162,6 +162,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     // a password's toolbar open by default: folded by the menu key, kept so till the next field
     private var isToolbarShut: Boolean = false
 
+    // the toolbar the user had open before folding a password's: open again from the next field on
+    private var isToolbarOpenPastShut = false
+
     private var isNumberRowAsked = false
 
     // the global lastEntry may be set after the listeners are told, or be another's by then
@@ -322,6 +325,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                         evalIdleUiState(fromUser = true)
                     }
                     IdleUiPolicy.Display.Toolbar -> {
+                        // the first fold only: a later one would take the user's expand in this field for one elsewhere
+                        if (isCapabilityFlagsPassword && !isKeyboardLayoutNumber && !isToolbarShut) {
+                            isToolbarOpenPastShut = isToolbarManuallyToggled
+                        }
                         isToolbarManuallyToggled = false
                         isToolbarShut = true
                         evalIdleUiState(fromUser = true)
@@ -559,7 +566,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         isInlineSuggestionPresent = false
         calculation = null
         isNumberRowAsked = false
+        if (isToolbarShut && isToolbarOpenPastShut) isToolbarManuallyToggled = true
         isToolbarShut = false
+        isToolbarOpenPastShut = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             inlineSuggestionsJob?.cancel()
             idleUi.inlineSuggestionsBar.clear()

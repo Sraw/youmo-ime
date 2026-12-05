@@ -28,10 +28,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(application = FcitxApplication::class)
 class HorizontalCandidateViewAdapterTest {
 
-    // one-handed or floating: a long candidate is cut anew for the bar's new width without waiting for a key
-    @Test
-    @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun aLongCandidateIsCutAnewWhenTheBarIsResized() {
+    // the adapter on a horizontal bar [width] px wide, in an activity's window
+    private fun shownBar(width: Int): Pair<HorizontalCandidateViewAdapter, RecyclerView> {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val adapter = HorizontalCandidateViewAdapter(TestThemes.PixelDark, SceneBar.of(activity, TestThemes.PixelDark))
         val bar = RecyclerView(activity).apply {
@@ -39,7 +37,15 @@ class HorizontalCandidateViewAdapterTest {
             itemAnimator = null
             this.adapter = adapter
         }
-        activity.setContentView(FrameLayout(activity).apply { addView(bar, FrameLayout.LayoutParams(600, 100)) })
+        activity.setContentView(FrameLayout(activity).apply { addView(bar, FrameLayout.LayoutParams(width, 100)) })
+        return adapter to bar
+    }
+
+    // one-handed or floating: a long candidate is cut anew for the bar's new width without waiting for a key
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aLongCandidateIsCutAnewWhenTheBarIsResized() {
+        val (adapter, bar) = shownBar(600)
         val long = "今天晚上我们一起去海边看星星然后吃烧烤"
         adapter.updateCandidates(listOf(CandidateWord("", "你", ""), CandidateWord("", long, "")), 2)
         fun shownAt(width: Int): String {
@@ -57,14 +63,7 @@ class HorizontalCandidateViewAdapterTest {
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun theBarsFirstIsWholeWhenNoneIsWhatSpaceCommits() {
-        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
-        val adapter = HorizontalCandidateViewAdapter(TestThemes.PixelDark, SceneBar.of(activity, TestThemes.PixelDark))
-        val bar = RecyclerView(activity).apply {
-            layoutManager = LinearLayoutManager(activity, RecyclerView.HORIZONTAL, false)
-            itemAnimator = null
-            this.adapter = adapter
-        }
-        activity.setContentView(FrameLayout(activity).apply { addView(bar, FrameLayout.LayoutParams(300, 100)) })
+        val (adapter, bar) = shownBar(300)
         val long = "今天晚上我们一起去海边看星星然后吃烧烤"
         fun shownAt(position: Int): String {
             shadowOf(Looper.getMainLooper()).idle()

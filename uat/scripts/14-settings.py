@@ -944,6 +944,10 @@ case("ST-25", needs="manual:Android 10–12 的中文手机或 youmo29 上应用
 case("ST-252", needs="manual:主题制作网页；要安卓手机的 Chrome 看系统文件选择里 .theme 能不能选，规则由 node --test 查")(lambda d: None)
 case("ST-262", needs="manual:主题制作网页；预览上方的键盘一排在浏览器上看，能画哪些板由 node --test 查")(lambda d: None)
 case("ST-263", needs="manual:主题制作网页；多选和一组键的写法由 node --test 和 panels-smoke 查，导入 App 后的颜色在设备上看")(lambda d: None)
+case("ST-264", needs="release:要 0.7.0 的正式包改滑动列、备份再覆盖安装；发版时手动跑")(lambda d: None)
+case("ST-261", needs="manual:要上浅下深的背景图做两个主题，三键导航的模拟器和 One UI 7、ColorOS/OxygenOS 真机上截图量导航栏和两侧边距的颜色、切导航方式看重新上色；规则由 NavbarTintTest、WindowThemeTest 查")(lambda d: None)
+case("ST-265", needs="manual:uat/fixtures/theme-state-after 打包导入看确认框里的 min-app 提醒和符号面板的颜色，再在主题制作网页存一次；规则由 ThemeMinAppTest 和 node --test 查")(lambda d: None)
+case("ST-266", needs="manual:uat/fixtures/theme-three-stops 打包导入，截图看渐变的三个色标和导航栏颜色，和制作页预览比；画法由 WindowThemeTest、GeometryGuardsTest 查")(lambda d: None)
 case("ST-57", needs="manual:分屏下主题页预览和键盘同时要毛玻璃图")(lambda d: None)
 case("ST-58", needs="manual:要一个平铺大圆角主题文件（从 from-app.theme 改出来，见用例），键角、边框、间距、候选栏要人眼看")(lambda d: None)
 
@@ -1990,6 +1994,13 @@ def st120(d):
     d.shot("kb", "笔画筛选、打着 wang 上滑 3：编码行照样多一个丿")
     check("丿" in drawn and "丿" not in drawn_before, f"笔画筛选、打着拼音上滑 3，编码行由「{drawn_before}」变成「{drawn}」，没多一个丿")
     d.clear()
+    d.step("笔画筛选时 3 的对话框")
+    slots_tab(d, "九键")
+    key_dialog(d, "3")
+    dialog_card(d, "上滑")
+    note = [t for t in d.screen().texts() if "笔画筛选" in t]
+    d.back(0.8)
+    check(not note, f"笔画筛选时 3 的对话框里还写着笔画筛选：{note}")
     return f"命令里有 {len(strokes)} 种笔画；wang 上滑 3：「{before}」→「{typed}」；没打字上滑：「{empty}」；笔画筛选没打字上滑：「{filtered}」；笔画筛选 wang 上滑 3：「{drawn_before}」→「{drawn}」"
 
 
@@ -3493,7 +3504,7 @@ def st221(d):
 
 
 # the enhanced voice pack's imports, through the 资源包 page (uat.py --voice-fun imports it by the debug provider)
-FUN_PACK = "manual:要在资源包页里手动导入增强语音包（youmo-voice-fun）看界面；"
+FUN_PACK = "manual:要在资源包页里手动导入增强语音包（youmo-voice-enhanced）看界面；"
 case("ST-230", needs=FUN_PACK + "基础换增强，看确认框、卡片、语音输入页的语音包、许可证")(lambda d: None)
 case("ST-231", needs=FUN_PACK + "增强换回基础")(lambda d: None)
 case("ST-232", needs="release:要 0.6.x 的正式包导入增强语音包")(lambda d: None)

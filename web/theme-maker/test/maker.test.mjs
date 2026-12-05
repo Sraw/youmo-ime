@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
+import { isDeepStrictEqual } from 'node:util';
 import { ENGINE, examplesJson, generated } from '../tools/assemble.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -15,6 +16,7 @@ const testdata = join(here, 'testdata');
 vm.runInThisContext(readFileSync(join(src, 'lib.js'), 'utf8'), { filename: 'lib.js' });
 vm.runInThisContext(readFileSync(join(src, 'form.js'), 'utf8'), { filename: 'form.js' });
 vm.runInThisContext(readFileSync(join(src, 'maker.js'), 'utf8'), { filename: 'maker.js' });
+vm.runInThisContext(readFileSync(join(src, 'ui.js'), 'utf8'), { filename: 'ui.js' });
 globalThis.YoumoPanels = [];
 for (const f of readdirSync(join(src, 'panels')).sort()) vm.runInThisContext(readFileSync(join(src, 'panels', f), 'utf8'), { filename: f });
 const F = globalThis.YoumoForm;
@@ -297,6 +299,24 @@ test('a draft\'s environment comes back as the page offers it now: a choice gone
   const r = M.check(E, M.fromBuiltin(E, 'material'), M.restoreEnv(kept, offered).board, M.envJson(E, M.restoreEnv(kept, offered)), null);
   assert.ok(r.scene);
   assert.equal(M.BOARDS.includes('handwriting'), false);
+});
+
+test('a key tapped is picked alone; with 加选 or Shift it is added or dropped, the last one staying picked', () => {
+  const { pickKey } = globalThis.YoumoUi;
+  const on = { board: 'qwerty', layout: 'qwerty' };
+  const q = { ...on, key: 'q', keys: ['q'] };
+  const qw = { ...on, key: 'w', keys: ['q', 'w'] };
+  const rows = [
+    ['a tap, none picked', null, 'q', false, on, q],
+    ['a tap on another key: it alone', qw, 'e', false, on, { ...on, key: 'e', keys: ['e'] }],
+    ['a tap on the one picked: kept as it is', q, 'q', false, on, q],
+    ['加选: one more, the last tapped the key', q, 'w', true, on, qw],
+    ['加选 on one of two: dropped, the other the key', qw, 'w', true, on, q],
+    ['加选 on the last one: still picked, the range not every key', q, 'q', true, on, q],
+    ['another board: picked anew there', qw, 'q', true, { board: 'nine', layout: 'nine' }, { board: 'nine', layout: 'nine', key: 'q', keys: ['q'] }],
+  ];
+  // every row run, the failing ones named together
+  assert.deepEqual(rows.filter(([, was, key, more, at, want]) => !isDeepStrictEqual(pickKey(was, key, more, at), want)).map(([why]) => why), []);
 });
 
 test('the environment is the engine\'s: every board and form builds, its size the device\'s keyboard', () => {
@@ -722,6 +742,14 @@ test('a pack of raster icons, stickers and a dark picture saves: each held to it
   const icons = M.iconsOf(E, { backspace: 'app', shift: 'app' }, dark, new WeakMap(), { 'icon-backspace.png': image });
   assert.equal(icons.backspace, image);
   assert.equal(icons.shift, 'app');
+});
+
+test('a state written after the part gets min-app 0.7.1 (0.7.0 refuses the whole theme for it); the 0.7.0 spelling nothing', () => {
+  const nord = M.fromBuiltin(E, 'nord');
+  const after = M.doc(nord.xml.replace('</theme>', '  <style select="@dark picker categories:selected" fill="#404040"/>\n</theme>'));
+  assert.equal(M.withMinApp(E, after).version, '0.7.1');
+  assert.ok(E.readTheme(M.withMinApp(E, after).doc.xml, null, null).warnings.every((w) => !/min-app/.test(w.message)), 'the reader asks the same');
+  assert.equal(M.withMinApp(E, M.doc(nord.xml.replace('</theme>', '  <style select="key:pressed, picker:selected categories" fill="#404040"/>\n</theme>'))), null);
 });
 
 test('a pack using what 0.6.3 added gets min-app= on opening and on saving, said once; one using nothing new is left as it was', async () => {

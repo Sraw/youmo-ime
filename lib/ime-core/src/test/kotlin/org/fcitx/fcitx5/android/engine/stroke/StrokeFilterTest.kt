@@ -52,6 +52,7 @@ class StrokeFilterTest {
         private val deletes: Int = 0,
         private val bar: List<String> = emptyList(),
         private val said: List<String> = emptyList(),
+        private val marks: List<IntRange> = emptyList(),
     ) : Session {
         val words = words.toMutableMap()
         val actions = ArrayList<Action>()
@@ -107,6 +108,7 @@ class StrokeFilterTest {
         fun shown(commit: String = "") = Snapshot(
             commit, input, all().take(PAGE), 0, hasPreviousPage = false, hasNextPage = all().size > PAGE,
             handled = true, predicting = false, total = all().size, actionable = true, syllables = bar, syllablesSaid = said,
+            preeditMarks = marks,
         )
 
         override fun candidates(from: Int, count: Int): List<Choice> {
@@ -296,12 +298,14 @@ class StrokeFilterTest {
     // were it dropped, TalkBack would read 双拼's keys on the bar (ua) under the strokes, not their pinyin
     @Test
     fun theBarAndItsPinyinForTalkBackStayUnderTheStrokes() {
-        val p = FakePinyin(mapOf("yang" to yang), bar = listOf("yd", "y"), said = listOf("yang", "y"))
+        val p = FakePinyin(mapOf("yang" to yang), bar = listOf("yd", "y"), said = listOf("yang", "y"), marks = listOf(1..1))
         val f = StrokeFilter(p, { strokes }, pageSize = 3)
         "yang".forEach { f.apply(Action.Key(it)) }
         val s = f.apply(Action.Stroke('n'))
         assertEquals(listOf("yd", "y"), s.syllables)
         assertEquals(listOf("yang", "y"), s.syllablesSaid)
+        // the code row's corrected key keeps its colour: the strokes go after the pinyin
+        assertEquals(listOf(1..1), s.preeditMarks)
     }
 
     @Test

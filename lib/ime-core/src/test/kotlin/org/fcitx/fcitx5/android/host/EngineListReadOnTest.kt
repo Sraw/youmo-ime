@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.host
 
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.session.Action
@@ -89,78 +90,67 @@ class EngineListReadOnTest {
         fun expand(offset: Int = 5) = core.candidates(offset, 144).map { it.text }
     }
 
-    @Test
-    fun theBarItselfAgreesWithTheEngineBeforeAnyFurtherRead() {
-        // control: the bar's own first 16 read to 39, under STABLE; a tap commits what it shows
-        with(Rig()) {
-            type()
-            assertEquals("W6", bar()[6])
-            core.select(6, "W6")
-            assertEquals(listOf("W6"), engine.committed)
-        }
+    // each a Rig; the word the host shows at the index is what a tap there commits
+    private fun tap(index: Int, shown: String, shows: Rig.() -> Unit) = with(Rig()) {
+        shows()
+        core.select(index, shown)
+        assertEquals(listOf(shown), engine.committed)
     }
 
     @Test
-    fun aTapOnTheGridCommitsTheWordItShows() {
-        with(Rig()) {
-            type()
-            val grid = expand()
-            // the grid shows the host's copy: W6 at index 6 (offset 5, position 1), 相反 nowhere before 39
-            assertEquals("W6", grid[1])
-            assertFalse(grid.take(34).contains(ALONE))
-            core.select(6, "W6")
-            assertEquals(listOf("W6"), engine.committed)
-        }
-    }
-
-    @Test
-    fun aTapOnTheBarAfterTheGridReadFurtherCommitsTheWordItShows() {
-        with(Rig()) {
-            type()
-            expand()
-            // the grid closed again, no key typed: the bar still shows W7 at 7
-            assertEquals("W7", bar()[7])
-            core.select(7, "W7")
-            assertEquals(listOf("W7"), engine.committed)
-        }
-    }
-
-    @Test
-    fun theHardwareKeyboardsPageCommitsTheWordItShows() {
-        with(Rig()) {
-            core.setCandidatePagingMode(1)
-            type()
-            core.offsetCandidatePage(1)
-            // page 2 drawn as W7..W13; its hasNext read on to 46 and the engine moved them on by one
-            assertEquals("W7", page()[0])
-            core.select(0, "W7")
-            assertEquals(listOf("W7"), engine.committed)
-        }
-    }
+    fun aTapCommitsTheWordItShowsHoweverFarTheListWasRead() = assertRows(
+        "control: the bar's own first 16 read to 39, under STABLE; a tap commits what it shows" to {
+            tap(6, "W6") {
+                type()
+                assertEquals("W6", bar()[6])
+            }
+        },
+        "a tap on the grid: the grid shows the host's copy, W6 at index 6 (offset 5, position 1), 相反 nowhere before 39" to {
+            tap(6, "W6") {
+                type()
+                val grid = expand()
+                assertEquals("W6", grid[1])
+                assertFalse(grid.take(34).contains(ALONE))
+            }
+        },
+        "a tap on the bar after the grid read further: the grid closed again, no key typed, the bar still shows W7 at 7" to {
+            tap(7, "W7") {
+                type()
+                expand()
+                assertEquals("W7", bar()[7])
+            }
+        },
+        "the hardware keyboard's page 2 drawn as W7..W13: its hasNext read on to 46 and the engine moved them on by one" to {
+            tap(0, "W7") {
+                core.setCandidatePagingMode(1)
+                type()
+                core.offsetCandidatePage(1)
+                assertEquals("W7", page()[0])
+            }
+        },
+    )
 
     // the offers were asked of index 6: once it holds another word, the act is not done on either
     @Test
-    fun aLongPressActOnTheGridIsNotDoneOnAnotherWord() {
-        // HostCore.triggerCandidateAction: the menu's act for an input method the engines' learning menu does not serve
-        with(Rig()) {
-            type()
-            expand()
-            core.candidateActions(6)
-            core.triggerCandidateAction(6, EngineEvent.PIN, "W6")
-            assertEquals(emptyList<Pair<Int, String>>(), engine.acted)
-        }
-    }
-
-    @Test
-    fun actOnCandidateIsNotDoneOnAnotherWord() {
-        // the learning menu's act (LearningOps → KotlinHost.learning → actOnCandidate)
-        with(Rig()) {
-            type()
-            expand()
-            core.actOnCandidate(6, EngineEvent.BLOCK, "W6")
-            assertEquals(emptyList<Pair<Int, String>>(), engine.acted)
-        }
-    }
+    fun aLongPressActIsNotDoneOnAnotherWord() = assertRows(
+        "HostCore.triggerCandidateAction: the menu's act for an input method the engines' learning menu does not serve" to {
+            with(Rig()) {
+                type()
+                expand()
+                core.candidateActions(6)
+                core.triggerCandidateAction(6, EngineEvent.PIN, "W6")
+                assertEquals(emptyList<Pair<Int, String>>(), engine.acted)
+            }
+        },
+        "actOnCandidate: the learning menu's act (LearningOps → KotlinHost.learning → actOnCandidate)" to {
+            with(Rig()) {
+                type()
+                expand()
+                core.actOnCandidate(6, EngineEvent.BLOCK, "W6")
+                assertEquals(emptyList<Pair<Int, String>>(), engine.acted)
+            }
+        },
+    )
 
     @Test
     fun aLongPressActWhileTheIndexHoldsTheWordIsDone() {

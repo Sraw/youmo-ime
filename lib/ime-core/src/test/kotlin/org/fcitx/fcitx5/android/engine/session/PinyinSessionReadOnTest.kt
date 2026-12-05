@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.engine.session
 
 import org.fcitx.fcitx5.android.engine.data.pinyinDataOf
+import org.fcitx.fcitx5.android.engine.learn.HabitRanker
 import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.Learner
 import org.fcitx.fcitx5.android.engine.lattice.PinyinDecoder
@@ -69,6 +70,24 @@ class PinyinSessionReadOnTest {
         val page = s.apply(NextPage).candidates
         s.texts(200)
         assertEquals(page[0], s.apply(Select(0)).preedit.take(page[0].length))
+    }
+
+    /** 自然码: four words of ke yi typed once each, then ky: the first read takes the likeliest ALONE_WORDS, in that order. */
+    @Test
+    fun ofMoreWordsTypedUnderOneCodeTheFirstReadTakesTheLikeliestFew() {
+        val typed = listOf("可以", "克意", "可依", "刻意")
+        val data = pinyinDataOf(
+            *many.mapIndexed { i, c -> Triple(c, "kuai", -2f - i * 0.01f) }.toTypedArray(),
+            *typed.mapIndexed { i, t -> Triple(t, "ke yi", -3f - i * 0.1f) }.toTypedArray(),
+            Triple("先", "xian", -2f), Triple("现", "xian", -2.1f),
+        )
+        val learner = Learner(data)
+        val s = PinyinSession(data, ShuangpinSegmenter(ShuangpinScheme.ZIRANMA), pageSize = 7, prediction = false, user = learner.model, learnTo = learner.learnTo(Kinds.shuangpin("Ziranma")))
+        // typed in the order of likelihood, so the user's own order and the decoder's agree
+        typed.forEach { s.pick("keyi", it) }
+        s.type("kyxm")
+        assertEquals(typed.take(HabitRanker.ALONE_WORDS), s.texts(16).filter { it in typed })
+        assertEquals(emptyList<String>(), s.moves())
     }
 
     /** 时间 typed in full twice rises under sj (LIFTED); it and the rest stay where the first read put them. */

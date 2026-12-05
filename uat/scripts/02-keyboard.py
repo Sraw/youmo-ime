@@ -834,7 +834,6 @@ def kb115(d):
     return f"编辑菜单往下走 {len(on)} 格还在、滑回收起；下滑菜单 {cells}：松开 {first}，往下走仍 {drift}，右挪 {side}，滑回不变"
 
 
-
 @case("KB-145", mutates=True, visual=True)
 def kb145(d):
     d.open_page("text")
@@ -853,6 +852,7 @@ def kb145(d):
     d.open_page("text")
     check("globe" in d.keys(refresh=True), "回来后键盘没弹出")
     return f"框下面 输入法、系统输入法设置；点了打开 {top}"
+
 
 @case("KB-116", mutates=True, visual=True)
 def kb116(d):

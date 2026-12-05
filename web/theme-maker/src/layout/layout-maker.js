@@ -35,7 +35,7 @@
     const n = APP_BOARD_LABEL[board] || board;
     return (/^[0-9A-Za-z]/.test(n) ? ' ' : '') + n + (/[0-9A-Za-z]$/.test(n) ? ' ' : '');
   };
-  // as the app's LayoutTexts.lacks: [what, items, pads], what the board does without it; pads named only where the others have it
+  // as the app's LayoutTexts.lacks: [what, items], what the board does without it
   const LACKS = {
     backspace: '没有 ⌫：删不了字，打拼音时打错的字母去不掉（不在打字时可以用工具栏的文本编辑面板删）',
     enter: '没有回车：换不了行，也按不了发送、搜索',
@@ -49,13 +49,11 @@
     'symbol-categories': '没有符号分类的位置：分类不显示',
     'symbol-grid': '没有符号格子的位置：没有符号可选',
   };
-  function lacks([what, items = '', pads = '']) {
-    const on = pads.split(' ').filter(Boolean).map((p) => PAD_LABEL[p] || p).join('、');
-    if (what === 'pad-digits') return on ? '数字键盘「' + on + '」打不出 ' + items + '：这种输入框里键盘直接是这块' : '数字输入框里键盘直接是这块，打不出 ' + items;
-    const said = what === 'digits' ? '没有数字键 ' + items
+  function lacks([what, items = '']) {
+    if (what === 'pad-digits') return '数字输入框里键盘直接是这块，打不出 ' + items;
+    return what === 'digits' ? '没有数字键 ' + items
       : what === 'letters' ? '没有字母 ' + items + '（密码框里也用这块键盘）'
-        : LACKS[what] || '少了键：' + [what, items, pads].filter(Boolean).join(' ');
-    return on ? said + '（数字键盘「' + on + '」）' : said;
+        : LACKS[what] || '少了键：' + [what, items].filter(Boolean).join(' ');
   }
 
   const WORDS = {

@@ -1362,6 +1362,12 @@
 - **预期**：确认框照常（不列 `min-app`；文件写 0.6.3，只有更旧的版本会拒收），能导入；那一条能左右滑，点了照中英文标点打出；网址框里换成网址那一类，电话框里还是它自己的九键那一类（0.7.1 起没有电话那一类）；空格滑动照常。
 - **JVM**：没有（布局和键盘在 A、B）；集成分支上在模拟器上跑。
 
+### ST-264 [P1] 从 0.7.0 升级或恢复 0.7.0 的备份：电话、日期时间两类去掉，别的改动还在
+- **前提**：装 0.7.0 的正式包；**滑动列** 里给「电话」加 `;`、给「数字键盘」加 **复制**；**备份全部**。
+- **操作**：覆盖安装这一版，打开 **按键 → 按键字符和快捷键 → 滑动列** 看卡片，在测试页的电话框里看左边一列；再把数字键盘那一类恢复默认，从刚才的备份恢复，再看一遍。
+- **预期**：升级后卡片列五类（九键、九键英文、数字键盘、网址、邮箱），没有电话、日期时间，写改过 1 类，数字键盘那一类还有 **复制**；电话框的左边一列是数字键盘那一类（有 **复制**，没有 `;`）；没有报错提示。从 0.7.0 的备份恢复后一样，恢复成功。
+- **JVM**：ime-core `ScrollListStoreTest.theListsMergedAwayAreDropped`（读到电话、日期时间两行时去掉，别的照读）；0.7.0 写的设置和备份在设备上手动，发版时跑。
+
 ### ST-222 [P2] 备份、恢复后改过的滑动列还在；在 0.6.2 上恢复，键盘照旧
 <!-- dev/design/063-number-pad-t9 -->
 - **前提**：B0-设置，**滑动列** 里改过「数字键盘」那一类（加了 **复制**）；**备份全部**。
@@ -1535,13 +1541,17 @@
 - **操作**：
   1. 用第一个主题（键盘透出背景图），点测试页的「普通文本」框，截图，看键盘最下一排键下面那条导航栏。
   2. 换成第二个主题（背景图上盖着纯色键盘底），同样截图。
-  3. 第二个主题时在 **设置 → 键盘** 里把底部边距调到 10 dp（不跟随主题），再截图。
+  3. 第二个主题时在 **外观 → 大小与样式 → 键盘底部边距** 选「多」（不跟随主题），再截图。
+  4. 还是第二个主题，**键盘两侧边距** 选「宽」（不跟随主题），再截图，看键盘左右两条边距一直到底下两个角。
+  5. 键盘开着，用 adb 切导航方式：`adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural`，看导航栏那一条；再 `… navbar.threebutton` 切回三键，再看。（手工）
 - **预期**：
   1. 导航栏那一条和键盘最下面一行的背景图连着（能画到导航栏下面的手机上背景图一直铺到底；系统自己上色的手机上是背景图最下面一行的平均色，截图量导航栏中间和键盘最下一行，相差不超过 8/255 每个通道），看不出一条色带。
   2. 导航栏那一条是键盘底的那个纯色（和键盘最下一行一样，相差不超过 8/255），不露出背景图下面的深色；导航栏按钮是黑是白看导航栏这条的颜色。
   3. 底部边距那一条也是同一个纯色，键和导航栏之间没有一条背景图。
+  4. 左右两条边距也是键盘底的那个纯色（相差不超过 8/255），一直到底角，没有竖着露出的背景图。
+  5. 切过去、切回来，键盘不用收起再打开，导航栏那一条的颜色和按钮（手势条）的深浅马上跟着变对，和第 2 步一样。
   换成没有背景图的主题，导航栏是键盘的底色；主题里写了 `navbar` 的 `color` 时导航栏是那个颜色（底部边距仍是键盘底色）。
-- **JVM**：ime-core `NavbarTintTest`（系统什么时候自己给导航栏上色；主题的 `navbar` 颜色优先，其次键盘最下面的填充色盖在下面的东西上（半透明的按透明度混），再次背景图最下一行的平均色、键盘底色；底部边距和导航栏那一条只在底下露出的不是这个颜色时才铺）；keyboard-scene `WindowLooksTest.theKeyboardsBottomIsTheOneColourItsFillLaysThere`（纯色、渐变、九宫格图片、透出背景图各取什么）；app `WindowThemeTest.overAPictureTheKeysFillGoesOnUnderTheBar`（背景图 + 纯色键盘底：底部边距和导航栏那条是这个纯色，按钮跟着它变白；键盘透出背景图时不铺）。真机上颜色画对没有在设备上看。
+- **JVM**：app `NavigationBarManagerTest.aBarReadAnewIsEvaluatedOnlyAfterAnEvaluation`（窗口边距变了要重读导航栏）；ime-core `NavbarTintTest`（系统什么时候自己给导航栏上色；主题的 `navbar` 颜色优先，其次键盘最下面的填充色盖在下面的东西上（半透明的按透明度混），再次背景图最下一行的平均色、键盘底色；底部边距和导航栏那一条只在底下露出的不是这个颜色时才铺）；keyboard-scene `WindowLooksTest.theKeyboardsBottomIsTheOneColourItsFillLaysThere`（纯色、渐变、九宫格图片、透出背景图各取什么）；app `WindowThemeTest.overAPictureTheKeysFillGoesOnUnderTheBar`（背景图 + 纯色键盘底：底部边距、两侧边距一直到底角、导航栏那条是这个纯色，按钮跟着它变白；键盘透出背景图时不铺）、`WindowThemeTest.overAPictureSeenThroughTheBarFollowsItsBottomRow`（透出背景图时系统上色用的是这个主题自己的背景图最下一行）、`WindowThemeTest.theKeysAreDrawnEndingOnTheColourUnderThem`（渐变的键盘底画到最下面正好是导航栏和边距用的那个颜色）、`PictureHostTest.theBottomRowIsReadWhicheverViewPlacesTheBasesBlurFirst`（哪个视图先把背景图模糊放上去，最下一行都读得到）。真机上颜色画对没有在设备上看；切导航方式后重新上色只在设备上手工看。
 
 ### ST-262 [P2] 主题制作网页：键盘在预览上方直接选，有乱序17
 - **前提**：电脑浏览器打开 `web/theme-maker/build/index.html`（`./gradlew :lib:keyboard-scene:youmoEngine` 后跑 `node web/theme-maker/tools/assemble.mjs --engine` 组装出来，或用 Pages 站点上的制作页），从 Material 新建；再在手机 Chrome（或把窗口调到 360 px 宽）里打开一次。
@@ -1553,10 +1563,28 @@
 - **前提**：同 ST-262 打开制作页，从 Material 新建；点预览上方的 **注音**，打开 **按键** 页（App 自带的注音布局分好了组：`initial`、`medial`、`final`、`tone`，见 ST-260）。
 - **操作**：
   1. 点 ㄅ，再按住 Shift 点 ㄉ、ㄆ；范围选 **选中的 3 个键**，填充选纯色红。
-  2. 点 **加选**（变成按下的样子），再点 ㄉ；再点 **加选** 关掉，点 ㄇ。
+  2. 点 **加选**（变成按下的样子），再点 ㄉ；再点 ㄆ，再点 ㄅ（最后剩的那一个）；再点 **加选** 关掉，点 ㄇ。
   3. 范围选 **一组键**，**哪一组** 选 **韵母**，填充选纯色蓝。
 - **预期**：
   1. 选中的三个键在预览上有虚线框，下面写「选中的键：1、2、q（注音，3 个）」；「这些改动写成」`zhuyin/1, zhuyin/2, zhuyin/q`，三个键都变红，别的键不变。
-  2. 加选开着时点 ㄉ 把它去掉（剩两个），关掉后点 ㄇ 只选中它一个。
+  2. 加选开着时点 ㄉ 把它去掉（剩两个），点 ㄆ 再去掉一个（只剩 ㄅ）；点最后剩的 ㄅ 它仍选中，「选中的键」仍写它，范围不回到全部键；关掉后点 ㄇ 只选中它一个。
   3. 范围里有「一组键」，选了出现「哪一组」，列出 声母（21 个键）、介音（3 个键）、韵母（13 个键）、声调（4 个键）等，韵母键都有虚线框；写成 `zhuyin/*.final`，这些键都变蓝；导入 App 后注音键盘上也是这些键蓝。没分组的键盘（如 26 键只有地球键的 `alt-text`）范围里只按布局写了的组列。
-- **JVM**：`node --test web/theme-maker/test/form.test.mjs`（`the 按键 panel: its range, scene and state make the select=`：几个键一项一个、`<board>/*.<class>`，引擎读得了）、`maker.test.mjs`（`a board's keys by class are its drawn layout's, and <board>/*.<class> styles those keys`）、keyboard-scene 的 `SceneBuilderTest.keyClassesAreTheLayoutsOwn`；`panels-smoke.mjs` 在无头 Chromium 里 Shift 点、加选去掉；导入 App 后的样子要在设备上看。
+- **JVM**：`node --test web/theme-maker/test/form.test.mjs`（`the 按键 panel: its range, scene and state make the select=`：几个键一项一个、`<board>/*.<class>`，引擎读得了）、`maker.test.mjs`（`a board's keys by class are its drawn layout's, and <board>/*.<class> styles those keys`、`a key tapped is picked alone; with 加选 or Shift it is added or dropped, the last one staying picked`）、keyboard-scene 的 `SceneBuilderTest.keyClassesAreTheLayoutsOwn`；`panels-smoke.mjs` 在无头 Chromium 里 Shift 点、加选去掉；导入 App 后的样子要在设备上看。
+
+### ST-265 [P1] 主题里写在部位后面的状态：导入时提醒写 min-app="0.7.1"，照样导入
+- **前提**：B0-设置，**跟随系统深色模式** 关掉；`uat/fixtures/theme-state-after/theme.xml`（内置 Nord 改名 `uat-state-after`，符号面板选中的分类写成 `<style select="picker categories:selected" fill="#404040" color="#ffffff"/>`，没有 `<meta>`）打成包放进「下载」：`cd uat/fixtures/theme-state-after && zip -X /tmp/uat-state-after.theme theme.xml && adb push /tmp/uat-state-after.theme /sdcard/Download/`；再拷一份，把这一行的 `select` 改成 0.7.0 也认的 `picker:selected categories`，`name` 改成 `uat-state-before`，同样打成 `uat-state-before.theme` 放进「下载」。
+- **操作**：
+  1. **主题 → 新增主题** 导入 `uat-state-after.theme`，看确认框，点 **导入**，选用它；回测试页点 **符**，在左边点「箭头」。
+  2. 同样导入 `uat-state-before.theme`，看确认框。
+  3. 电脑浏览器打开主题制作页（同 ST-262），**文件 › 打开文件…** 先后打开这两个 `theme.xml`，各 **文件 › 保存 .theme**，解开看存下的 `theme.xml`。
+- **预期**：
+  1. 确认框里「注意：」下面有一行「· line 8: the theme uses what 0.7.1 added, which an older app refuses or draws wrong: write min-app="0.7.1"」，点 **导入** 照样导入；符号面板左边亮着的「箭头」是深灰 #404040 的底、白字（量截图相差不超过 8/255）。
+  2. 确认框里没有这一行（没有别的提醒时没有「注意：」）。
+  3. 第一个存下的 `theme.xml` 里有 `<meta min-app="0.7.1"/>`（或 `<meta>` 带 `min-app="0.7.1"`）；第二个没有 `min-app`。
+- **JVM**：keyboard-scene `ThemeMinAppTest.aStateAfterThePartNeedsTheNewest`、`ThemeMinAppTest.aStateAfterThePartIsFoundInAnyListedSelector`（部位后面带状态的写法要 0.7.1，`picker:selected categories` 不要）、`PanelLooksTest.thePickerATheme`（两种写法一样读）；`node --test web/theme-maker/test/maker.test.mjs`（`a state written after the part gets min-app 0.7.1 (0.7.0 refuses the whole theme for it); the 0.7.0 spelling nothing`）；确认框和面板上的颜色在设备上手工看。
+
+### ST-266 [P1] 主题：三个色标的渐变键盘底，色标画在写的位置
+- **前提**：B0-设置，**跟随系统深色模式** 关掉；`uat/fixtures/theme-three-stops/theme.xml`（内置 Nord 改名 `uat-three-stops`，`<style select="keyboard" fill="linear(90deg, #ff0000 0%, #00ff00 50%, #0000ff 100%)"/>`）打成包放进「下载」：`cd uat/fixtures/theme-three-stops && zip -X /tmp/uat-three-stops.theme theme.xml && adb push /tmp/uat-three-stops.theme /sdcard/Download/`。三键导航的模拟器一台，另在三星 One UI 7（Android 15）这样由系统给导航栏上色的手机上做一次。（`web/theme-maker/examples/gradient` 的「晚霞」只有 0% 和 100% 两个色标，修前修后画得一样，看不出这一条。）
+- **操作**：**主题 → 新增主题** 导入它，选用；回测试页点「普通文本」框，截图，看键缝里露出的键盘底和键盘下面的导航栏；电脑浏览器在主题制作页 **文件 › 打开文件…** 打开同一个 `theme.xml`，看预览。
+- **预期**：键盘底从左到右是红 → 绿 → 蓝：最左边红，正中间是纯绿（#00ff00，量截图键盘最下一行中间相差不超过 8/255），最右边蓝；不是只看得到红蓝两头、绿挤在一边或没有绿；和制作页的预览一样。导航栏那一条是正中间的绿（系统给导航栏上色的手机上也是绿，相差不超过 8/255），导航栏按钮跟着它的深浅变色。
+- **JVM**：app `WindowThemeTest.theKeysAreDrawnEndingOnTheColourUnderThem`（同一个渐变：画出来的键盘最下一行中间就是导航栏和边距用的 #00ff00）、keyboard-scene `GeometryGuardsTest.aGradientsStopsArePlacedAsTheThemeWritesThem`（渐变的色标换成 0..1、按 CSS 的次序夹住）；画出来的样子在设备上手工看。

@@ -290,6 +290,7 @@ class StrokeFilter(
             syllablesId = s.syllablesId,
             syllablesSaid = s.syllablesSaid,
             cursor = s.cursor,
+            preeditMarks = s.preeditMarks,
         )
     }
 

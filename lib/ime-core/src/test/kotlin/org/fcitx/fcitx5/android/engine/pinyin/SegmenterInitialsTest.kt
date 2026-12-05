@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.pinyin
 
+import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.SyllableGraph.Kind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -30,40 +31,31 @@ class SegmenterInitialsTest {
         assertTrue("$name $begun off", off.segment(begun).lastBegun())
     }
 
-    @Test
-    fun fullPinyin() = check("全拼", PinyinSegmenter(), PinyinSegmenter(initialsAlone = false), "zgr", "zhongguo", "zhongg")
+    private class Board(val name: String, val on: Segmenter, val off: Segmenter, val initials: String, val whole: String, val begun: String)
 
     @Test
-    fun shuangpinLoneKeysAndKeysPaired() {
-        val on = ShuangpinSegmenter(ShuangpinScheme.ZIRANMA)
-        val off = ShuangpinSegmenter(ShuangpinScheme.ZIRANMA, initialsAlone = false)
-        // f x pairs to no syllable; x m does (xian), x alone too with 简拼 on
-        check("自然码", on, off, "fx", "vsgo", "vsg")
-        check("自然码", on, off, "xm", "nihk", "nih")
-    }
-
-    @Test
-    fun luan17() {
-        val on = ShuangpinSegmenter(ShuangpinScheme.LUAN17)
-        check("乱序17", on, ShuangpinSegmenter(ShuangpinScheme.LUAN17, initialsAlone = false), "xf", "njhb", "njh")
-    }
-
-    @Test
-    fun groupedShuangpin() {
-        fun codes(keys: String, letters: NineKeyLetters) = keys.map(letters::key).joinToString("")
-        for (letters in listOf(NineKeyLetters.G18, NineKeyLetters.NINE_SP)) {
-            val on = GroupedShuangpinSegmenter(ShuangpinScheme.ZIRANMA, letters)
-            val off = GroupedShuangpinSegmenter(ShuangpinScheme.ZIRANMA, letters, initialsAlone = false)
-            check("自然码 $letters", on, off, codes("nihk", letters), codes("nihk", letters), codes("nih", letters))
-        }
-    }
-
-    @Test
-    fun nineKeysAndGroupedPinyin() {
-        // 2 5 spells no syllable: read as initials (北京) only with 简拼 on
-        check("九键", T9Segmenter(abbreviations = false), T9Segmenter(abbreviations = false, initialsAlone = false), "25", "64426", "6442")
+    fun everyBoardReadsALoneInitialOnlyAtTheEnd() {
+        fun grouped(keys: String, letters: NineKeyLetters) = keys.map(letters::key).joinToString("")
         val g14 = NineKeyLetters.G14
-        fun codes(s: String) = g14.typings(s).first()
-        check("14 键", T9Segmenter(abbreviations = false, letters = g14), T9Segmenter(abbreviations = false, letters = g14, initialsAlone = false), codes("bj"), codes("nihao"), codes("nih"))
+        fun g14Codes(s: String) = g14.typings(s).first()
+        val ziranma = ShuangpinSegmenter(ShuangpinScheme.ZIRANMA)
+        val ziranmaOff = ShuangpinSegmenter(ShuangpinScheme.ZIRANMA, initialsAlone = false)
+        val boards = listOf(
+            Board("全拼", PinyinSegmenter(), PinyinSegmenter(initialsAlone = false), "zgr", "zhongguo", "zhongg"),
+            // f x pairs to no syllable; x m does (xian), x alone too with 简拼 on
+            Board("自然码 fx", ziranma, ziranmaOff, "fx", "vsgo", "vsg"),
+            Board("自然码 xm", ziranma, ziranmaOff, "xm", "nihk", "nih"),
+            Board("乱序17", ShuangpinSegmenter(ShuangpinScheme.LUAN17), ShuangpinSegmenter(ShuangpinScheme.LUAN17, initialsAlone = false), "xf", "njhb", "njh"),
+        ) + listOf(NineKeyLetters.G18, NineKeyLetters.NINE_SP).map { letters ->
+            Board(
+                "自然码 $letters", GroupedShuangpinSegmenter(ShuangpinScheme.ZIRANMA, letters), GroupedShuangpinSegmenter(ShuangpinScheme.ZIRANMA, letters, initialsAlone = false),
+                grouped("nihk", letters), grouped("nihk", letters), grouped("nih", letters),
+            )
+        } + listOf(
+            // 2 5 spells no syllable: read as initials (北京) only with 简拼 on
+            Board("九键", T9Segmenter(abbreviations = false), T9Segmenter(abbreviations = false, initialsAlone = false), "25", "64426", "6442"),
+            Board("14 键", T9Segmenter(abbreviations = false, letters = g14), T9Segmenter(abbreviations = false, letters = g14, initialsAlone = false), g14Codes("bj"), g14Codes("nihao"), g14Codes("nih")),
+        )
+        assertRows(boards, Board::name) { check(it.name, it.on, it.off, it.initials, it.whole, it.begun) }
     }
 }

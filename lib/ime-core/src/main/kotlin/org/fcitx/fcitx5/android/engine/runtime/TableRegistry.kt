@@ -6,8 +6,8 @@ package org.fcitx.fcitx5.android.engine.runtime
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog.VERSIONS
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLE_DIR
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.VERSIONS
 import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.TableWordRow
@@ -263,6 +263,12 @@ internal class TableRegistry(
         val data = blobs.load("$TABLE_DIR/${method.file}")
         val dictionary = TableDictionary(CodeTable.load(data.duplicate(), verify = false))
         Table(dictionary, SavedPhrases(dictionary, im, state, dropSaved) { code, text -> remember(im, code, text) }, data)
+    }
+
+    /** Lets go of the other 五笔 version's tables once [wubi98] chose: their coded user words are tens of MB. */
+    fun versionChosen(wubi98: Boolean) {
+        val typed = TABLES.keys.mapTo(HashSet()) { InputMethodCatalog.tableOf(it, wubi98) }
+        tables.keys.retainAll(typed)
     }
 
     /** Adds to [into] the beyond-BMP characters of every [TABLES] and [VERSIONS] entry, each table read and let go; unreadable ones told and skipped, a missing version (a v1 text pack) quietly. */

@@ -3,7 +3,7 @@
 区域代号 `WD`。要导入的文件先放到手机的"下载"目录：
 
 ```sh
-adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/words.csv uat/fixtures/extra.dict uat/fixtures/scel/extra.scel uat/fixtures/big-words.txt uat/fixtures/rime-words.dict.yaml uat/fixtures/mixed-words.txt uat/fixtures/initials-words.txt uat/fixtures/gbk-words.txt uat/fixtures/log-words.txt uat/fixtures/binary-words.bin uat/fixtures/pinyin-first.txt uat/fixtures/rime-percent.dict.yaml uat/fixtures/trad-words.txt uat/fixtures/trad-big5.txt uat/fixtures/no-pinyin-some.txt uat/fixtures/no-pinyin-most.txt /sdcard/Download/
+adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/dict-words.txt uat/fixtures/words.csv uat/fixtures/extra.dict uat/fixtures/scel/extra.scel uat/fixtures/big-words.txt uat/fixtures/rime-words.dict.yaml uat/fixtures/mixed-words.txt uat/fixtures/initials-words.txt uat/fixtures/gbk-words.txt uat/fixtures/log-words.txt uat/fixtures/binary-words.bin uat/fixtures/pinyin-first.txt uat/fixtures/rime-percent.dict.yaml uat/fixtures/trad-words.txt uat/fixtures/trad-big5.txt uat/fixtures/no-pinyin-some.txt uat/fixtures/no-pinyin-most.txt /sdcard/Download/
 ```
 
 ## 用户词库
@@ -70,7 +70,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/wor
 - **JVM**：`LexiconUatTest.aBackupKeepsTheImportedBatch`（:lib:ime-eval:uatTest，真数据）（另存的备份恢复后仍是 big-words.txt 那一批 1001 个，能整批撤掉（另存前的提示是界面））；设备上不跑。
 
 ### WD-69 [P1] 导入的词：往后翻、展开以后点它，上屏的就是它；简拼下也在前几页
-- **前提**：B0；导入一批词库里没有的 shi jian 词（40 个，如「时剑」「石舰」，并入"用户词库"）。
+- **前提**：B0；导入一批词库里没有的 shi jian 词（`uat/fixtures/shijian-words.txt`，40 个，如「时剑」「石舰」，并入"用户词库"）。
 - **操作**：分别打 shijian、sj、shij、sjgl、shijianguanli，看候选在哪里出现导入的词；把候选往后滑、点展开，再点栏上或展开页里的一个导入的词。
 - **预期**：shijian、sj、shij 的前 40 个候选里就有导入的词（sjgl、shijianguanli 在整句后面，前 100 个里有）；往后滑、展开以后，已经看到的候选位置都不变；点的导入的词就是上屏（或编码行开头）的那个。
 - **JVM**：`CandidatesReadOnUatTest.importedWordsStayWhereTheBarShowedThemAndATapTakesThem`（:lib:ime-eval:uatTest，真数据）、`CandidatesReadOnUatTest.noHabitMovesWhatTheBarFetched`（全拼和小鹤，学过、加过、导入过词）、ime-core `HabitRankerTest.importsGoAfterTheLastSpeltAsTheCodeAmongTheFirstSixteenOnly`；设备上不跑。
@@ -325,9 +325,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/wor
 
 ### WD-70 [P1] 往后排的词：列出、取消；清掉最近、清空学到的留着，全部清空没了
 - **前提**：B0，点 s h i，长按第一个候选 A 选 **往后排**。
-- **操作**：打开 **用户词库**，看「往后排的词」一行；点进去看 A 这条，点 A，在确认框里点 **取消往后排**；回测试页点 s h i。再把 A 往后排一次，**清掉最近 → 最近 10 分钟**，点 s h i；**清空学到的**（不勾全部清空），点 s h i；**清空学到的** 勾上全部清空，点 s h i。
-- **预期**：「固定的词」下面一行是「往后排的词」，写着 1 个；A 这条写着「在 shi 下排到第一页后面 · 全拼」；取消后列表空了，shi 第一个是 A。清掉最近、清空学到的以后 A 仍在第一页后面（往后排是你主动做的）；全部清空后 A 回到第一个。
-- **JVM**：app `SettingsPagesUatTest.aDemotedWordIsCountedListedAndTakenBack`（行的位置、条目写法、取消）；ime-core `EnginesLearningTest.aDemotionIsMadeFromTheMenuListedAndTakenOff`（列出、个数、取消）、`DemoteControlTest.clearingWhatWasLearnedKeepsItTillAllIsCleared`、`DemoteControlTest.clearingRecentKeepsItAndUndoesThePickThatLiftedIt`；设备上不跑。
+- **操作**：打开 **用户词库**，看「往后排的词」一行；点进去看 A 这条，点 A，在确认框里点 **取消往后排**；回测试页点 s h i。再把 A 往后排一次，**清掉最近 → 最近 10 分钟**，读确认框，确认，点 s h i；**清空学到的**（不勾全部清空），点 s h i；**清空学到的** 勾上全部清空，点 s h i。
+- **预期**：「固定的词」下面一行是「往后排的词」，写着 1 个；A 这条写着「在 shi 下排到第一页后面 · 全拼」；取消后列表空了，shi 第一个是 A。清掉最近的确认框「你自己做的不撤：」里「固定」后面紧跟着「往后排」。清掉最近、清空学到的以后 A 仍在第一页后面（往后排是你主动做的）；全部清空后 A 回到第一个。
+- **JVM**：app `SettingsPagesUatTest.aDemotedWordIsCountedListedAndTakenBack`（行的位置、条目写法、取消）；ime-core `EnginesDemoteTest.aDemotionIsMadeFromTheMenuListedAndTakenOff`（列出、个数、取消）、`DemoteControlTest.clearingWhatWasLearnedKeepsItTillAllIsCleared`、`DemoteControlTest.clearingRecentKeepsItAndUndoesThePickThatLiftedIt`；设备上不跑。
 
 ### WD-25 [P1] 清空学到的：不勾全部清空留下你的词，勾上回到刚装好
 <!-- learning: U-86 D17 F3108 -->
@@ -383,7 +383,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/dict-words.txt uat/fixtures/wor
 - **前提**：同 WD-39；双拼方案自然码。
 - **操作**：九键打 6 9 7；14 键按 m、z、p 所在的键；双拼 26 键打 m i z i p h。
 - **预期**：三种键盘上候选第一个都是「米」。
-- **JVM**：`LexiconUatTest.aCommonWordOnTheNineAnd14KeysAndInShuangpin`（:lib:ime-eval:uatTest，真数据）、ime-core `CommonWordsInSessionTest.onEveryPinyinKeyboardByItsKeysTheInitialsOfTwoOnFullPinyinAlone`（18 键、九键双拼也在内）；设备上不跑。
+- **JVM**：`LexiconUatTest.aCommonWordOnTheNineAnd14KeysAndInShuangpin`（:lib:ime-eval:uatTest，真数据）、ime-core `CommonWordsInSessionTest.onEveryPinyinKeyboardByItsKeysTheInitialsOfTwoOnFullPinyinAloneNoInitialsWithAbbreviationsOff`（18 键、九键双拼也在内）；设备上不跑。
 
 ### WD-41 [P1] 常用词：几条键相同、部分输入不出、固定压不过
 - **前提**：常用词只有「米字旁 → 米」「木字旁 → 木」；打 mzp，长按第三个候选选 **固定首位**。

@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.engine.runtime
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.TableMethod
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
@@ -55,6 +56,13 @@ data class EngineSettings(
 ) {
     /** The table [im] types with now ([InputMethodCatalog.tableOf]): what it learns is filed under this. */
     fun tableOf(im: String): String = InputMethodCatalog.tableOf(im, wubi98)
+
+    /** Listed table [im]'s [tableOf] and its method; null for an input method that is no table. */
+    fun tableMethodOf(im: String): Pair<String, TableMethod>? {
+        if (im !in InputMethodCatalog.TABLES) return null
+        val table = tableOf(im)
+        return InputMethodCatalog.tableMethod(table)?.let { table to it }
+    }
 
     val scheme: ShuangpinScheme get() = SCHEMES[shuangpin] ?: ShuangpinScheme.ZIRANMA
 

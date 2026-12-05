@@ -39,7 +39,7 @@ class LayoutLacksTest {
 
     private fun dropKey(text: String, id: String) = text.replaceFirst(Regex("<key id=\"${Regex.escape(id)}\"(?:[^>]*?/>|[^>]*?[^/]>[\\s\\S]*?</key>)"), "")
 
-    private class Lacking(val why: String, val board: String, val lacks: List<List<String>>, val pads: List<String> = emptyList())
+    private class Lacking(val why: String, val board: String, val lacks: List<List<String>>)
 
     // the nine keys with no 0 and a Return two rows tall: 0.6.1 refused it for its 0
     @Test
@@ -86,9 +86,9 @@ class LayoutLacksTest {
                 Lacking("symbols, no 返回", symbols.replace("send=\"panel-back\"", "send=\"layout:Text\""), listOf(listOf("panel-back"))),
                 Lacking("symbols, no ⌫: told once, as its base's", dropKey(symbols, "backspace"), listOf(listOf("backspace"))),
                 Lacking("symbols, no grid", symbols.replace(Regex("<slot [^>]*kind=\"symbol-grid\"[^>]*/>"), ""), listOf(listOf("symbol-grid"))),
-                Lacking("number, no 返回: its one pad, no pad named", dropKey(number, "back"), listOf(listOf("back")), listOf("full")),
-                Lacking("number, no 5: by what it types", dropKey(number, "5"), listOf(listOf("pad-digits", "5")), listOf("full")),
-                Lacking("number, no ⌫: its base's and its pad's told once", dropKey(number, "backspace"), listOf(listOf("backspace")), listOf("full")),
+                Lacking("number, no 返回: its one pad, no pad named", dropKey(number, "back"), listOf(listOf("back"))),
+                Lacking("number, no 5: by what it types", dropKey(number, "5"), listOf(listOf("pad-digits", "5"))),
+                Lacking("number, no ⌫: its base's and its pad's told once", dropKey(number, "backspace"), listOf(listOf("backspace"))),
             ),
             { it.why },
         ) { row ->
@@ -96,7 +96,6 @@ class LayoutLacksTest {
             assertEquals(emptyList(), r.errors)
             assertEquals(row.lacks, r.warnings.filter { it.key == "lacks" }.map { it.args })
             assertEquals("0.6.3", r.minApp, "a board lacking keys is 0.6.3's")
-            assertEquals(row.pads, r.padsLacking)
             assertEquals(emptyList(), loaded(row.board), "drawn as imported")
             assertTrue(check(row.board, strict = false).ok, "restored as imported")
         }

@@ -12,7 +12,7 @@ import java.util.Locale
  */
 object VoiceTalkLine {
 
-    /** [engine]: [base] or [enhanced]; [capture]: [capture]; [quiet]: [VoiceQuiet.summary]. */
+    /** [engine]: [base] or [enhanced]; [capture]: the capture's numbers ([VoiceTalkLine.capture]); [quiet]: [VoiceQuiet.summary]. */
     fun of(end: String, engine: String, capture: String, quiet: String, typed: Boolean) =
         "voice talk: end=$end engine=$engine $capture $quiet typed=${if (typed) 1 else 0}"
 

@@ -96,8 +96,8 @@ class WindowLooks(private val cascades: Cascades) {
         // the painter's line: from the centre along (sin a, -cos a), as CSS's angles
         val a = f.angle * PI / HALF_TURN
         val down = -cos(a)
-        val t = (HALF + HALF * down / (abs(sin(a)) + abs(down))) * PERCENT
-        val stops = f.stops.sortedBy { it.second }
+        val t = HALF + HALF * down / (abs(sin(a)) + abs(down))
+        val stops = Paint.stops(f)
         val after = stops.indexOfFirst { it.second >= t }
         return when {
             after < 0 -> theme.color(stops.last().first)

@@ -103,7 +103,11 @@ class PetFrames private constructor(
             return fit < 2f
         }
 
-        /** Whether [pet]'s frames stand on its box's bottom: its feet on the keyboard's top edge. */
+        /**
+         * Whether [pet]'s frames stand on its box's bottom: its feet on the keyboard's top edge. Reads [pet] as [PetHost.of]
+         * placed it, already at the bar's end where the user's switch keeps it off the top edge, so unlike `PetHost.stands`
+         * it reads no setting.
+         */
         fun stands(pet: Pet): Boolean = pet.place == Pet.Place.ABOVE
 
         // the most a phone short of memory loses first, idle never

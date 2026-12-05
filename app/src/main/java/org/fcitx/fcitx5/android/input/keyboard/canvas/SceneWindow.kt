@@ -106,11 +106,12 @@ object SceneWindow {
     /** The base's colour under the keys; null: the picture. */
     fun board(theme: Theme): Int? = ThemeManager.shownLook(theme).let { if (it.base == BoardBase.Picture) null else ThemeColors.board(it.palette, it.keys) }
 
-    /** Docked ([scenes] null: floating, nothing), the keys' fill goes on under their [padding] and the [bar]'s room. */
-    fun paintUnderKeys(theme: Theme, scenes: Set<String>?, padding: View, bar: View) {
+    /** Docked ([scenes] null: floating, nothing), the keys' fill goes on under their [padding] (bottom and sides) and the [bar]'s room. */
+    fun paintUnderKeys(theme: Theme, scenes: Set<String>?, padding: List<View>, bar: View) {
         val keys = scenes?.let { keyboardBottom(theme, it) }
         val board = board(theme)
-        padding.setBackgroundColor(NavbarTint.underKeys(keys, board) ?: Color.TRANSPARENT)
+        val under = NavbarTint.underKeys(keys, board) ?: Color.TRANSPARENT
+        padding.forEach { it.setBackgroundColor(under) }
         val strip = scenes?.let { NavbarTint.strip(navbar(theme, it), keys, board) }
         bar.isVisible = strip != null
         strip?.let(bar::setBackgroundColor)

@@ -37,7 +37,8 @@ class NavbarTintTest {
         val bottom = 0xffe8e9ed.toInt()
         val background = 0xff202020.toInt()
         val board = 0xffeeeff3.toInt()
-        fun color(own: Int?, keys: Int?, picture: Boolean, pictureBottom: Int?) = NavbarTint.color(own, keys, picture, pictureBottom, background, board)
+        fun color(own: Int?, keys: Int?, picture: Boolean, pictureBottom: Int?) =
+            NavbarTint.color(own, keys, NavbarTint.base(board = board.takeUnless { picture }, pictureBottom = pictureBottom, background = background))
         assertEquals(own, color(own, null, picture = true, pictureBottom = bottom))
         assertEquals(own, color(own, FILL, picture = true, pictureBottom = bottom))
         assertEquals(own, color(own, null, picture = false, pictureBottom = null))

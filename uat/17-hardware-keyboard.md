@@ -326,4 +326,4 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：无（JVM）。
 - **操作**：双拼方案乱序17，先打一次「相反」；按 x f t q，翻到第 2 页，记下第 1 个；把候选往后读到 200 个（展开页、长按看同形词都会这样），按 1。
 - **预期**：编码行是第 2 页第 1 个那个字接 tian。
-- **JVM**：`CandidatesReadOnUatTest.aDigitOnTheSecondPageTakesTheWordShown`（:lib:ime-eval:uatTest，真数据）、ime-core `PinyinSessionReadOnTest.aWordTypedOnceReadByItsInitialsIsInTheFirstReadAndNothingMoves`、`EngineListReadOnTest.theHardwareKeyboardsPageCommitsTheWordItShows`（悬浮窗点选）；设备上不跑。
+- **JVM**：`CandidatesReadOnUatTest.aDigitOnTheSecondPageTakesTheWordShown`（:lib:ime-eval:uatTest，真数据）、ime-core `PinyinSessionReadOnTest.aWordTypedOnceReadByItsInitialsIsInTheFirstReadAndNothingMoves`、`EngineListReadOnTest.aTapCommitsTheWordItShowsHoweverFarTheListWasRead`（悬浮窗点选）；设备上不跑。

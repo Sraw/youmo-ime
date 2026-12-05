@@ -180,7 +180,10 @@ class ToolbarConfigTest {
         assertEquals(listOf(Undo, More), ticked.layout(everything).toolbar)
         assertEquals(listOf(ToolbarButton.FullWidth, ToolbarButton.Punctuation, Undo, More), ticked.layout(everything.copy(fullWidth = true, punctuation = true)).toolbar)
         assertEquals(listOf(ToolbarButton.Punctuation, Undo, More), ticked.layout(everything.copy(punctuation = true)).toolbar)
-        assertEquals("full_width,punctuation", listOf(ToolbarButton.FullWidth, ToolbarButton.Punctuation).joinToString(",") { it.key })
+        // contract: the keys are what toolbar_buttons stores, the icons' names what a theme names them by
+        assertEquals("full_width,punctuation", two.joinToString(",") { it.key })
+        val icons = two.flatMap { b -> listOf(true, false).map { BarIcons.of(b, it).name } }
+        assertEquals(listOf("full-width", "full-width-off", "punctuation", "punctuation-off"), icons)
     }
 
     // a password field's own: first on the toolbar so it always has a slot, never stored nor on the settings page

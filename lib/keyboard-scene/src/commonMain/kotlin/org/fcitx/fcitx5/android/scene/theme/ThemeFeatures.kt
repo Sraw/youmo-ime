@@ -9,10 +9,11 @@ import org.fcitx.fcitx5.android.scene.pet.Pet
 import org.fcitx.fcitx5.android.scene.xml.Attributes
 import org.fcitx.fcitx5.android.scene.xml.XmlElement
 
-/** What 0.6.3 and 0.7.0 added to a theme: which theme uses it, so it says `min-app`, and the reader's checks of it. */
+/** What 0.6.3, 0.7.0 and 0.7.1 added to a theme: which theme uses it, so it says `min-app`, and the reader's checks of it. */
 object ThemeFeatures {
     const val MIN_APP_063 = "0.6.3"
     const val MIN_APP_070 = "0.7.0"
+    const val MIN_APP_071 = "0.7.1"
 
     /** A raster icon, `content`, a sticker, a dark version's picture or a pet. */
     fun since063(theme: Theme): Boolean =
@@ -29,6 +30,17 @@ object ThemeFeatures {
         since063(theme) -> MIN_APP_063
         else -> null
     }
+
+    /**
+     * A state written after the part (`picker categories:selected`), which 0.7.0 refuses with the whole theme. Only the
+     * text tells: it reads as `picker:selected categories` does. The maker's withMinApp holds the same rule.
+     */
+    fun stateAfterPart(select: String): Boolean = select.split(SELECTORS).any { s ->
+        s.trim().split(SPACES).dropWhile { it.startsWith('@') }.getOrNull(1)?.contains(':') == true
+    }
+
+    private val SELECTORS = Regex("""(?<!\\),""")
+    private val SPACES = Regex("""\s+""")
 
     // 0.6.0–0.6.2 read any file name as a reserved sticker and ignored it: such a pack still imports
     internal fun oldSticker(values: MutableMap<String, Value>, line: Int, p: Problems): Int {
@@ -61,7 +73,8 @@ object ThemeFeatures {
 
     // read but not drawn by an app older than 0.6.3, which refuses only a min-app= it is under
     internal fun minApp(theme: Theme, meta: Meta?, root: XmlElement, p: Problems) {
-        val need = minAppOf(theme) ?: return
+        val later = MIN_APP_071.takeIf { root.all("style").any { el -> el["select"]?.let(::stateAfterPart) == true } }
+        val need = later ?: minAppOf(theme) ?: return
         val min = meta?.minApp
         if (min == null || ThemeReader.newer(need, min)) {
             p.warn(root.all("meta").firstOrNull()?.line ?: root.line, "the theme uses what $need added, which an older app refuses or draws wrong: write min-app=\"$need\"")

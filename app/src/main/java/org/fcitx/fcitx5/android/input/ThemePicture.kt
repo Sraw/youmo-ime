@@ -121,7 +121,8 @@ class PictureHost(
         decodingBlurs.remove(blurDp)
         val bitmap = got.bitmap
         val p = bitmap?.let { PictureWindow.centerCrop(it.width, it.height, w.toFloat(), h.toFloat()) }
-        if (view === base && bitmap != null) readBottom(bitmap, w, h)
+        // the base's blur, whichever view places it first: the base reuses it, placing nothing
+        if (bitmap != null && look.base == BoardBase.Picture && blurDp == look.picture?.blurDp) readBottom(bitmap, w, h)
         return Placed(bitmap, w, h, p?.scale ?: 1f, p?.dx ?: 0f, p?.dy ?: 0f, generation).also { placed.put(blurDp, it) }
     }
 

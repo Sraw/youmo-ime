@@ -74,9 +74,12 @@ internal class PetTouch(
         return handled
     }
 
-    /** Where it takes touches above the keyboard, in the window: the cells it draws on, standing there and taking them. */
+    /**
+     * Where it takes touches above the keyboard, in the window: the cells it draws on, standing there. Asked only while not
+     * faded, which is all [takes] asks standing above: asked each traversal, it would parse the actions set each time.
+     */
     fun region(out: Region) {
-        if (placer.whereNow != PetTouchOwner.Where.ABOVE || !takes() || view.visibility != View.VISIBLE) return
+        if (placer.whereNow != PetTouchOwner.Where.ABOVE || view.visibility != View.VISIBLE) return
         val cell = view.hitCellPx
         if (cell == 0) return
         val hit = view.hit

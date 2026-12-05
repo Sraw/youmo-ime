@@ -250,6 +250,7 @@
     <string name="theme_imported_renamed">“%1$s” is the name of another theme: saved as “%2$s”</string>
     <string name="choose_input_method">Choose input method</string>
     <string name="system_input_method_settings">System keyboard settings</string>
+    <string name="system_input_method_settings_missing">This phone has no keyboard settings page to open</string>
     <string name="edit_clipboard">Edit clipboard</string>
     <string name="clipboard_edit_text_hint">Clipboard content</string>
     <string name="clipboard_copy_too_large">Too large to copy to the clipboard</string>
@@ -471,7 +472,7 @@
     <string name="learning_span_ten_minutes">The last 10 minutes</string>
     <string name="learning_span_hour">The last hour</string>
     <string name="learning_span_today">Today</string>
-    <string name="learning_clear_recent_message">Everything learned in this time is forgotten, as if you had not typed then. What you did yourself stays: quick input, pins, blocks, suggestions turned off, deletes, imports, words added, English words no longer corrected; files you exported are not touched. Auto backups saved in this time are dropped and a new one saved; you can no longer go back to before a restore.</string>
+    <string name="learning_clear_recent_message">Everything learned in this time is forgotten, as if you had not typed then. What you did yourself stays: quick input, pins, words moved down, blocks, suggestions turned off, deletes, imports, words added, English words no longer corrected; files you exported are not touched. Auto backups saved in this time are dropped and a new one saved; you can no longer go back to before a restore.</string>
     <string name="learning_clear">Clear</string>
     <string name="learning_cleared">Cleared</string>
     <string name="learning_not_done">The candidates changed: nothing done</string>
@@ -1743,7 +1744,6 @@
     <string name="layout_im_shuangpin">Shuangpin</string>
     <string name="layout_im_english">English</string>
     <string name="layout_im_table">Wubi and other tables</string>
-    <string name="layout_pad_full">123</string>
     <string name="layout_info_description">Description: %1$s</string>
     <string name="layout_info_commits">Keys that type written text: %1$s</string>
     <string name="layout_quoted">“%1$s”</string>
@@ -1807,12 +1807,10 @@
     <string name="layout_lacks_shift">No Shift: capitals cannot be typed</string>
     <string name="layout_lacks_digits">No digit keys %1$s</string>
     <string name="layout_lacks_pad_digits">The keyboard of number fields is this one: %1$s cannot be typed</string>
-    <string name="layout_lacks_pad_digits_on">The number keyboard %2$s cannot type %1$s: in such fields the keyboard is this one</string>
     <string name="layout_lacks_letters">No letters %1$s (password fields use this keyboard too)</string>
     <string name="layout_lacks_nine_side">No place for the nine keys\' left column: it is not shown</string>
     <string name="layout_lacks_symbol_categories">No place for the symbol categories: they are not shown</string>
     <string name="layout_lacks_symbol_grid">No place for the symbol grid: no symbols to pick</string>
-    <string name="layout_lacks_on_pads">%1$s (number keyboard %2$s)</string>
     <string name="layout_finding_pad_letters">Key %1$s types letters: number fields mostly take none</string>
     <string name="layout_finding_groups">The letters’ groups are wrong: %1$s</string>
     <string name="layout_finding_hidden_chars">%1$s holds characters that are not shown (controls, direction marks, zero-width characters or line breaks)</string>

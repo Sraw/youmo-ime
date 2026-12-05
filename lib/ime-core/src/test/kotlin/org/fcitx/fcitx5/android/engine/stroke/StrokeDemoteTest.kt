@@ -45,4 +45,21 @@ class StrokeDemoteTest {
         type("sz")
         assertEquals(first, all()[0])
     }
+
+    /** A traditional form shown (臺 for 台; here 天 for a made-up 夭) is demoted by its simplified text: its pin ends that too. */
+    @Test
+    fun aConvertedWordDemotedThenPinnedIsDemotedNoMore() {
+        val t = strokeSession(Learner(strokeData), StrokeSession.Options(pageSize = 2), simplify = { it.replace('天', '夭') })
+        "hhpn".forEach { t.apply(Action.Key(StrokeKeys.CHARS[Strokes.KEYS.indexOf(it)])) }
+        val at = t.candidates(0, 2).indexOfFirst { it.text == "天" }
+        assertTrue(at >= 0)
+        t.apply(Action.Demote(at))
+        val now = t.candidates(0, 1000).indexOfFirst { it.text == "天" }
+        assertTrue(t.why(now)!!.demoted)
+        t.apply(Action.Pin(now))
+        val pinned = t.candidates(0, 1000).indexOfFirst { it.text == "天" }
+        assertEquals(0, pinned)
+        assertFalse(Offer.UNDEMOTE in t.offers(pinned))
+        assertFalse(t.why(pinned)?.demoted == true)
+    }
 }

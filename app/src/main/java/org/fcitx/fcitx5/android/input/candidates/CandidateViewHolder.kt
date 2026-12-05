@@ -17,17 +17,17 @@ class CandidateViewHolder(val ui: CandidateItemUi) : RecyclerView.ViewHolder(ui.
     var candidate: CandidateWord = CandidateWord.Empty
         private set
 
-    private var first = false
+    private var lit = false
 
-    fun update(newIndex: Int, newCandidate: CandidateWord, first: Boolean = newIndex == 0) {
+    fun update(newIndex: Int, newCandidate: CandidateWord, lit: Boolean = newIndex == 0) {
         // a holder bound again at another index draws again where that changes its look, not only its candidate
         // the bar's first is never cut: moving onto it or off it draws again
-        val moved = this.first != first || (idx == 0) != (newIndex == 0) || ui.bar.labelStyle != null && idx != newIndex
+        val moved = this.lit != lit || (idx == 0) != (newIndex == 0) || ui.bar.labelStyle != null && idx != newIndex
         idx = newIndex
-        this.first = first
+        this.lit = lit
         if (candidate != newCandidate || moved || ui.resized()) {
             candidate = newCandidate
-            ui.updateCandidate(newCandidate, newIndex, first)
+            ui.updateCandidate(newCandidate, newIndex, lit)
         }
     }
 

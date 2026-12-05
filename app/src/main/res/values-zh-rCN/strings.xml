@@ -243,6 +243,7 @@
     <string name="theme_imported_renamed">“%1$s”和别的主题重名，已存为“%2$s”</string>
     <string name="choose_input_method">选择输入法</string>
     <string name="system_input_method_settings">系统输入法设置</string>
+    <string name="system_input_method_settings_missing">这台手机打不开系统输入法设置</string>
     <string name="edit_clipboard">编辑剪贴板</string>
     <string name="clipboard_edit_text_hint">剪贴板内容</string>
     <string name="clipboard_copy_too_large">内容过大，无法复制到剪贴板</string>
@@ -460,7 +461,7 @@
     <string name="learning_span_ten_minutes">最近 10 分钟</string>
     <string name="learning_span_hour">最近 1 小时</string>
     <string name="learning_span_today">今天</string>
-    <string name="learning_clear_recent_message">这段时间里学到的一切都忘掉，就像没打过字。你自己做的不撤：快速输入、固定、屏蔽、不再联想、删除、导入、加的词、英文里不再自动改的词；你导出的文件也不动。这段时间里存的自动备份一并作废，马上重存一份；清掉以后不能再「退回恢复前」。</string>
+    <string name="learning_clear_recent_message">这段时间里学到的一切都忘掉，就像没打过字。你自己做的不撤：快速输入、固定、往后排、屏蔽、不再联想、删除、导入、加的词、英文里不再自动改的词；你导出的文件也不动。这段时间里存的自动备份一并作废，马上重存一份；清掉以后不能再「退回恢复前」。</string>
     <string name="learning_clear">清掉</string>
     <string name="learning_cleared">已清掉</string>
     <string name="learning_not_done">候选已经变了，没做</string>
@@ -1707,7 +1708,6 @@
     <string name="layout_im_shuangpin">双拼</string>
     <string name="layout_im_english">英文</string>
     <string name="layout_im_table">五笔等码表</string>
-    <string name="layout_pad_full">123</string>
     <string name="layout_info_description">说明：%1$s</string>
     <string name="layout_info_commits">直接打出写好的文字的键：%1$s</string>
     <string name="layout_quoted">「%1$s」</string>
@@ -1771,12 +1771,10 @@
     <string name="layout_lacks_shift">没有 Shift：打不出大写</string>
     <string name="layout_lacks_digits">没有数字键 %1$s</string>
     <string name="layout_lacks_pad_digits">数字输入框里键盘直接是这块，打不出 %1$s</string>
-    <string name="layout_lacks_pad_digits_on">数字键盘「%2$s」打不出 %1$s：这种输入框里键盘直接是这块</string>
     <string name="layout_lacks_letters">没有字母 %1$s（密码框里也用这块键盘）</string>
     <string name="layout_lacks_nine_side">没有九键左列的位置：左列不显示</string>
     <string name="layout_lacks_symbol_categories">没有符号分类的位置：分类不显示</string>
     <string name="layout_lacks_symbol_grid">没有符号格子的位置：没有符号可选</string>
-    <string name="layout_lacks_on_pads">%1$s（数字键盘「%2$s」）</string>
     <string name="layout_finding_pad_letters">键「%1$s」打出的是字母：数字输入框多半不收字母</string>
     <string name="layout_finding_groups">字母分组不对：%1$s</string>
     <string name="layout_finding_hidden_chars">%1$s 里有看不见的字符（控制字符、方向字符、零宽字符或换行）</string>

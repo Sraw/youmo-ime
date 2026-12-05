@@ -5,7 +5,9 @@
 package org.fcitx.fcitx5.android.engine.runtime
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.data.TestCharLevels
 import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.LearnLog
@@ -107,6 +109,53 @@ class EnginesWubi98Test : EnginesFixture() {
             engines.settings = settings(true)
             engines.type(wubi, "tgtr")
             assertEquals(WordKind.MINE, (engines.learning(wubi, LearningOp.Menu(0, "年我")) as LearningResult.Menu).kind)
+        }
+    }
+
+    // 98's wqj commits 体 alone, cutting 你日 (wqjj) short: told under 五笔 where 98 is chosen, by 98's blocks
+    @Test
+    @Uat("TBL-12")
+    fun aWordCutShortIn98IsToldUnderWubi() {
+        wubi98Data = CodeTable.Builder().header("键码", "abcdefghijklmnopqrstuvwxy").header("码长", "4").rule("e2", "p11+p12+p21+p22")
+            .entry("wqi", "你").entry("jjjj", "日").entry("wqj", "体")
+            .build().toByteArray()
+        fun told(v98: Boolean, blockedIn: String? = null): Map<String, List<Pair<String, String>>> {
+            val files = MemoryFiles()
+            if (blockedIn != null) {
+                LearnLog(files.file(LearnLog.FILE)).apply {
+                    open()
+                    event { minute, _ -> LearnRecord.TableBlock(minute, blockedIn, "wqj", "体", on = true) }
+                    close()
+                }
+            }
+            return Engines(::load, files, warmUps = inPlace).use { engines ->
+                engines.settings = EngineSettings(wubi98 = v98)
+                engines.sameCodes(listOf("你日"), listOf(wubi))
+            }
+        }
+        val cut = mapOf("你日" to listOf(wubi to "体"))
+        assertRows(
+            "98 chosen" to { assertEquals(cut, told(true)) },
+            "86 chosen: its table cannot code 日" to { assertEquals(emptyMap<String, Any>(), told(false)) },
+            "体 blocked under 98's wqj" to { assertEquals(emptyMap<String, Any>(), told(true, InputMethodCatalog.WUBI98)) },
+            "体 blocked under 86's wqj only" to { assertEquals(cut, told(true, wubi)) },
+        )
+    }
+
+    // the version left goes, its coded user words with it: chosen again, its table is read anew
+    @Test
+    fun theVersionLeftIsLetGo() {
+        fun reads(file: String) = loaded.count { it == "${InputMethodCatalog.TABLE_DIR}/$file" }
+        Engines(::load, null, warmUps = inPlace).use { engines ->
+            engines.shown(true, "tgj")
+            engines.shown(false, "tgj")
+            engines.shown(true, "tgj")
+            assertEquals(2, reads("wbx98.data"))
+            // another setting changed: the table stays
+            engines.onEvent(wubi, EngineEvent.RESET, 0)
+            engines.settings = settings(true).copy(pageSize = 4)
+            engines.type(wubi, "tgj")
+            assertEquals(2, reads("wbx98.data"))
         }
     }
 

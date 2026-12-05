@@ -131,7 +131,12 @@ sealed class Action {
      * What a pick's or a long press's event carries as its payload: the candidate's [text] as the host showed it at the
      * event's index. The engine acts where that text is now, or not at all; no session is given it.
      */
-    data class Shown(val text: String) : Action()
+    data class Shown(val text: String) : Action() {
+        companion object {
+            /** How far past an index the host fetches candidates (`EngineCandidateList::Chunk`): as far as a moved [text] is looked for. */
+            internal const val CHUNK = 32
+        }
+    }
 
     /** Forgets what was learned of the candidate at [index] of all, then rereads. */
     data class Forget(val index: Int) : Action()

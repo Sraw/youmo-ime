@@ -235,7 +235,7 @@ object HabitRanker {
         val dictionary = items.indices.filter { tiers[it] == Tier.DICTIONARY }
         val imported = items.indices.filter { tiers[it] == Tier.IMPORTED }.map { it to view.importOrder(items[it].words.text) }
             .sortedWith(compareBy<Pair<Int, Long>> { it.second }.thenBy { it.first }).map { it.first }
-        // among the first IMPORTS_AFTER, so their place is the same however many were read; none spelt as the code: after those
+        // among the first IMPORTS_AFTER, so their place holds as more are read once a read has that many; none spelt as the code: after those
         val span = minOf(dictionary.size, IMPORTS_AFTER)
         val at = dictionary.subList(0, span).indexOfLast { items[it].exact }.let { if (it < 0) span else it + 1 }
         return used + mine + dictionary.subList(0, at) + imported + dictionary.subList(at, dictionary.size)
