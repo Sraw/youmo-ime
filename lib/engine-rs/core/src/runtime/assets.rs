@@ -93,6 +93,9 @@ pub struct EngineAssets<'d> {
     emoji_shown: RefCell<HashMap<String, bool>>,
     drawn: RefCell<HashMap<String, bool>>,
     keyed_parts: RefCell<HashMap<PartsKey, Rc<KeyedParts<'static>>>>,
+    reads_ahead: bool,
+    // the rerankers made reading ahead, while a session keeps them
+    reading_ahead: RefCell<Vec<std::rc::Weak<RefCell<crate::rerank::Reading<'d, 'd>>>>>,
 }
 
 impl<'d> EngineAssets<'d> {
@@ -126,7 +129,45 @@ impl<'d> EngineAssets<'d> {
             emoji_shown: RefCell::default(),
             drawn: RefCell::default(),
             keyed_parts: RefCell::default(),
+            reads_ahead: false,
+            reading_ahead: RefCell::default(),
         }
+    }
+
+    /// `contextReads`: a prewarm after a commit leaves the reading to the owner's [EngineAssets::read_ahead] between
+    /// keys, rather than holding the key that committed.
+    pub fn with_reads_ahead(mut self, on: bool) -> Self {
+        self.reads_ahead = on;
+        self
+    }
+
+    /// Reads ahead what the rerankers' last prewarms asked, till [stop] says so between steps; whether some is left.
+    pub fn read_ahead(&self, stop: &mut dyn FnMut() -> bool) -> bool {
+        let live: Vec<_> = {
+            let mut readings = self.reading_ahead.borrow_mut();
+            readings.retain(|r| r.strong_count() > 0);
+            readings.iter().filter_map(std::rc::Weak::upgrade).collect()
+        };
+        live.iter().any(|r| r.borrow_mut().read_ahead(stop))
+    }
+
+    /// `stopReading`: nothing left to read ahead.
+    pub fn stop_reading(&self) {
+        for r in self.reading_ahead.borrow().iter().filter_map(std::rc::Weak::upgrade) {
+            r.borrow_mut().stop_reading();
+        }
+    }
+
+    // a reranker over [model], reading ahead where the owner does
+    fn reranker(&self, model: &'d crate::rerank::SentenceModel<'d>) -> crate::rerank::Reranker<'d, 'd> {
+        use crate::rerank::Reranker;
+        use crate::rerank::reranker::{LIMIT, WEIGHT};
+        if !self.reads_ahead {
+            return Reranker::new(model, WEIGHT, LIMIT);
+        }
+        let (r, reading) = Reranker::ahead(model, WEIGHT, LIMIT);
+        self.reading_ahead.borrow_mut().push(reading);
+        r
     }
 
     /// The phone's fonts: emoji and rare characters it cannot draw are no candidates.
@@ -161,14 +202,17 @@ impl<'d> EngineAssets<'d> {
         nine_keys: bool,
     ) -> Option<Box<dyn crate::rerank::SentencePicker + 'd>> {
         use super::settings::ModelLevel;
-        use crate::rerank::reranker::{LIMIT, WEIGHT};
-        use crate::rerank::{GatedPicker, Reranker};
-        let small = Reranker::new(self.models?, WEIGHT, LIMIT);
+        use crate::rerank::GatedPicker;
+        let model = self.models?;
+        if level == ModelLevel::Low {
+            return None;
+        }
+        let small = self.reranker(model);
         match level {
             ModelLevel::Low => None,
             ModelLevel::Medium => Some(Box::new(small)),
             ModelLevel::High => {
-                let large = self.large.map(|m| Reranker::new(m, WEIGHT, LIMIT));
+                let large = self.large.map(|m| self.reranker(m));
                 Some(Box::new(GatedPicker::of(small, large, nine_keys)))
             }
         }

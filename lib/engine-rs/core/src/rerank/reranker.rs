@@ -3,7 +3,9 @@
 
 use super::model::{Scorer, SentenceModel};
 use crate::text::Text;
+use std::cell::RefCell;
 use std::cmp::Ordering;
+use std::rc::{Rc, Weak};
 
 /// `SentencePicker`.
 pub trait SentencePicker {
@@ -23,22 +25,79 @@ const LN_10: f32 = f32::from_bits(0x4013_5d8e);
 
 /// `Reranker.kt`: reorders the decoder's best readings by adding a [`SentenceModel`]'s score (with the text before)
 /// to the decoder's. Every reading is scored to the end, so a pick depends on (context, readings, scores) alone.
-/// The Kotlin one's read ahead on an executor is left to the caller here: [`Scorer::read_next`].
+/// The Kotlin one's read ahead on an executor is the owner's call here between keys: [`Reading::read_ahead`].
 pub struct Reranker<'m, 'a> {
-    scorer: Scorer<'m, 'a>,
+    reading: Rc<RefCell<Reading<'m, 'a>>>,
     weight: f32,
     limit: usize,
 }
 
+/// A reranker's scorer and what its [`SentencePicker::prewarm`] left to read ahead, which the owner reads between
+/// keys, a step at a time ([`Reading::read_ahead`]).
+pub struct Reading<'m, 'a> {
+    scorer: Scorer<'m, 'a>,
+    // read ahead, not at the prewarm: the context asked, then the one whose next chain is still to read
+    ahead: bool,
+    asked: Option<Text>,
+    next: Option<Text>,
+}
+
+impl Reading<'_, '_> {
+    /// `readAhead`: the context the last prewarm asked for, then the chain its tail moves to next, till [stop] says
+    /// so between steps; whether some is left. Changes the time, never a score.
+    pub fn read_ahead(&mut self, stop: &mut dyn FnMut() -> bool) -> bool {
+        if let Some(c) = self.asked.take() {
+            self.scorer.prewarm(&c);
+            self.next = Some(c);
+            if stop() {
+                return true;
+            }
+        }
+        let Some(c) = self.next.clone() else { return false };
+        let mut stopped = false;
+        self.scorer.read_next(&c, || {
+            stopped = stop();
+            stopped
+        });
+        if !stopped {
+            self.next = None;
+        }
+        stopped
+    }
+
+    /// `stopReading`: nothing left to read ahead; the next pick reads what it needs.
+    pub fn stop_reading(&mut self) {
+        self.asked = None;
+        self.next = None;
+    }
+}
+
 impl<'m, 'a> Reranker<'m, 'a> {
     pub fn new(model: &'m SentenceModel<'a>, weight: f32, limit: usize) -> Self {
-        Reranker { scorer: model.scorer(false), weight, limit }
+        Self::reading(model, weight, limit, false)
+    }
+
+    /// `Reranker(ahead = …)`: a prewarm reads nothing then, leaving it to the owner's [`Reading::read_ahead`] through
+    /// the handle, which does not keep the reranker.
+    pub fn ahead(model: &'m SentenceModel<'a>, weight: f32, limit: usize) -> (Self, Weak<RefCell<Reading<'m, 'a>>>) {
+        let r = Self::reading(model, weight, limit, true);
+        let handle = Rc::downgrade(&r.reading);
+        (r, handle)
+    }
+
+    fn reading(model: &'m SentenceModel<'a>, weight: f32, limit: usize, ahead: bool) -> Self {
+        let reading = Reading { scorer: model.scorer(ahead), ahead, asked: None, next: None };
+        Reranker { reading: Rc::new(RefCell::new(reading)), weight, limit }
     }
 
     /// `combined`: the first `limit` readings' combined scores, decoder's and model's, in nats.
     pub fn combined(&mut self, context: &[u16], readings: &[Text], scores: &[f32]) -> Vec<f32> {
         let compared = &readings[..readings.len().min(self.limit)];
-        let model = self.scorer.score(context, compared, true);
+        let model = {
+            let mut r = self.reading.borrow_mut();
+            r.asked = None;
+            r.scorer.score(context, compared, true)
+        };
         (0..compared.len()).map(|i| scores[i] * LN_10 + self.weight * model[i]).collect()
     }
 
@@ -62,7 +121,12 @@ impl SentencePicker for Reranker<'_, '_> {
     }
 
     fn prewarm(&mut self, context: &[u16]) {
-        self.scorer.prewarm(context);
+        let mut r = self.reading.borrow_mut();
+        if r.ahead {
+            r.asked = Some(context.to_vec());
+        } else {
+            r.scorer.prewarm(context);
+        }
     }
 }
 

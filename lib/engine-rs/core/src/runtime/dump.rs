@@ -333,7 +333,7 @@ impl Runner<'_> {
 
     // `remake`: the engine over a user directory, an install file and 生僻字屏蔽's choice; settings handed over
     fn remake(&mut self, r: Remake) {
-        self.engines.learner().borrow_mut().close();
+        self.engines.close();
         let files = r.user_dir.map(|d| {
             std::fs::create_dir_all(&d).expect("the user directory");
             Arc::new(StdFiles::new(d)) as Arc<dyn UserFiles>

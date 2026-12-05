@@ -15,5 +15,5 @@ pub mod safetensors;
 
 pub use matrix::Matrix;
 pub use model::{Node, Scorer, SentenceModel};
-pub use reranker::{GatedPicker, LargeHandle, Reranker, SentencePicker};
+pub use reranker::{GatedPicker, LargeHandle, Reading, Reranker, SentencePicker};
 pub use safetensors::Safetensors;

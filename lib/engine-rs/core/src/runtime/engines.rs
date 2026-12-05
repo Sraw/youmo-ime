@@ -393,6 +393,22 @@ impl<'d> Engines<'d> {
         true
     }
 
+    /// Reads ahead, between keys, the context the last commit left (`contextReads`), till [stop] says so between
+    /// steps: whether some is left for another call. Nothing unless the assets read ahead.
+    pub fn read_ahead(&mut self, stop: &mut dyn FnMut() -> bool) -> bool {
+        self.parts.assets.read_ahead(stop)
+    }
+
+    /// `close`: the record closed (reopened and reread at next use), the user's words, English's and the tables
+    /// let go, reads ahead given up, every session remade at next use.
+    pub fn close(&mut self) {
+        self.parts.learner.borrow_mut().close();
+        self.parts.lexicon.borrow_mut().drop_user();
+        self.parts.tables.closed();
+        self.parts.assets.stop_reading();
+        self.drop_sessions();
+    }
+
     /// `make`: [im]'s session if not yet.
     pub fn make(&mut self, im: &str) -> Result<(), super::LoadError> {
         let name = self.shown_session(im);
