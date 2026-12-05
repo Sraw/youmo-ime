@@ -7,8 +7,11 @@ package org.fcitx.fcitx5.android.engine.glide
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import kotlin.math.sqrt
 
-/** Letter key centres: x in key widths, y in [ROW_HEIGHT]s, as the app measures the shown keys; a letter may have two keys (split keyboard). */
-class GlideLayout(keys: List<Pair<Char, Pair<Float, Float>>>) {
+/**
+ * Letter key centres: x in key widths, y in [ROW_HEIGHT]s, as the app measures the shown keys; a letter may have two
+ * keys (split keyboard). [keys] as given: the Rust engine's binding hands them across.
+ */
+class GlideLayout(val keys: List<Pair<Char, Pair<Float, Float>>>) {
 
     constructor(centres: Map<Char, Pair<Float, Float>>) : this(centres.toList())
 
