@@ -95,6 +95,11 @@ One process. Inside it:
   for the tables (`TableRegistry`). A session
   made meanwhile waits for them: `EngineAssets.pinyinData` and the word indexes are synchronized
   lazies.
+- **The Rust engine** (a debug or benchmark build made with it, switched on: rust-engine.md#the-boundary): on the
+  host thread as Kotlin's, every call from it alone (another thread's is refused). Its own threads replace
+  `record-compaction` and `engine-warm-up`: `engine-bg` (compactions, backups) and `engine-warm` (warm-ups). A
+  commit's reading ahead runs on the host thread between keys, 2 ms at a time queued behind the keys
+  (`EngineBridge.between`). The engine is switched from a binder thread (`RustEngineSwitch`), which restarts the host.
 - **Voice** (with the voice pack): the microphone reader on an IO thread (the capture thread: the gain, and silero
   VAD's per-window reading that `VoiceQuiet` uses: the APK's v6.3 on a 150 Hz high-passed copy (`VoiceRead`), one model for both voice packs), the streaming recognizer and the polish tagger on `VoiceListener`'s
   `decoder`, `Dispatchers.Default.limitedParallelism(1)` (one at a time on the shared pool, not a thread of its own),
