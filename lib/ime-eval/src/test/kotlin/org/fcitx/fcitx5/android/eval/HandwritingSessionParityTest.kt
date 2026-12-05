@@ -95,6 +95,8 @@ class HandwritingSessionParityTest {
             if (random.nextInt(5) < 3) out += listOf("pick\t0", "select\t0", "select\t1", "key\t ", "raw").random(random)
         }
 
+        // one draw picks the step: the ranges are its odds, which split up would no longer read as one table
+        @Suppress("CyclomaticComplexMethod")
         private fun next(out: MutableList<String>) {
             when (random.nextInt(30)) {
                 in 0..3 -> write(out)

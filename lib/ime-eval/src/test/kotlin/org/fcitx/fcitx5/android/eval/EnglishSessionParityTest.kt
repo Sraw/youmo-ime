@@ -146,18 +146,15 @@ class EnglishSessionParityTest {
             when (random.nextInt(40)) {
                 in 0..13 -> {
                     typeWord(word())
-                    when (random.nextInt(10)) {
-                        in 0..3 -> key(' ')
-                        4 -> key(".,!?;:".random(random))
-                        5 -> add("pick\t${random.nextInt(4)}")
-                        6 -> add("select\t${random.nextInt(6)}")
-                        7 -> add("raw")
-                        else -> {}
-                    }
+                    endWord()
                 }
                 in 14..17 -> repeat(1 + random.nextInt(3)) { add("bs") }
                 18, 19 -> key(" .,!?;:)]}\"'(/@-1".random(random))
-                20 -> { add("next"); if (random.nextBoolean()) add("prev"); add("select\t${random.nextInt(5)}") }
+                20 -> {
+                    add("next")
+                    if (random.nextBoolean()) add("prev")
+                    add("select\t${random.nextInt(5)}")
+                }
                 21 -> { add("cursor\t${random.nextInt(5)}"); key("aeiost'".random(random)) }
                 22 -> context()
                 23 -> add(listOf("reset", "drop", "step\t1", "lookup", "pin\t0", "stroke\ta", "ink\t0", "shown\t1", "syllable\t0\t1", "letter\ta\t0\t0").random(random))
@@ -168,6 +165,16 @@ class EnglishSessionParityTest {
                 28 -> { type(word()); key(' '); add("bs"); add("bs") }
                 29 -> { key(' '); key(' ') }
                 else -> ask()
+            }
+        }
+
+        private fun endWord() {
+            when (random.nextInt(10)) {
+                in 0..3 -> key(' ')
+                4 -> key(".,!?;:".random(random))
+                5 -> add("pick\t${random.nextInt(4)}")
+                6 -> add("select\t${random.nextInt(6)}")
+                7 -> add("raw")
             }
         }
 
@@ -263,16 +270,7 @@ class EnglishSessionParityTest {
                         add("ninekey\t$d\t${if (c.isUpperCase()) 1 else 0}\t$touch")
                     }
                     if (random.nextInt(3) == 0) add("?props")
-                    when (random.nextInt(9)) {
-                        0, 1 -> key(' ')
-                        2 -> add("select\t${random.nextInt(4)}")
-                        3 -> add("pick\t${random.nextInt(4)}")
-                        4 -> { add("bs"); key(' ') }
-                        5 -> { add("next", "select\t0") }
-                        6 -> { key('.'); key(' ') }
-                        7 -> { add("cursor\t0", "raw") }
-                        else -> ask()
-                    }
+                    endDigits()
                 }
                 add("ninekey\t1\t0\t-", "ninekey\t0\t0\t-", "ninekey\t*\t0\t-")
             }
@@ -282,6 +280,19 @@ class EnglishSessionParityTest {
                 add("?cand\t0\t20", "?offers\t1", "unpin\t1", "?cand\t0\t20", "select\t0")
             }
             return take()
+        }
+
+        private fun endDigits() {
+            when (random.nextInt(9)) {
+                0, 1 -> key(' ')
+                2 -> add("select\t${random.nextInt(4)}")
+                3 -> add("pick\t${random.nextInt(4)}")
+                4 -> { add("bs"); key(' ') }
+                5 -> { add("next", "select\t0") }
+                6 -> { key('.'); key(' ') }
+                7 -> { add("cursor\t0", "raw") }
+                else -> ask()
+            }
         }
 
         private val glideKeys = ('a'..'z').joinToString(";") { c -> GlideLayout.QWERTY.centre(c).let { (x, y) -> "$c:$x,$y" } }

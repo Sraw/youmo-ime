@@ -115,29 +115,36 @@ internal object SessionDump {
 
         fun set(name: String, args: List<String>) {
             val arg = args.firstOrNull().orEmpty()
-            fun list() = if (arg == "-" || arg.isEmpty()) emptyList() else arg.split(',')
-            when (name) {
-                "keys" -> keys = arg.takeIf { it != "-" }
-                "shuangpin" -> shuangpin = arg.takeIf { it != "-" }
-                "fuzzy" -> fuzzy = list().map(Fuzzy::valueOf).toSet()
-                "page" -> page = arg.toInt()
-                "prior" -> prior = arg.takeIf { it != "-" }
-                "rerank" -> rerank = if (arg == "-") emptyList() else args
-                "readings" -> readings = if (arg == "-") null else ReadingStyle.valueOf(arg.uppercase())
-                "coarse" -> coarse = list()
-                "added" -> added = list()
-                "phrases" -> phrases = unesc(arg)
-                "common" -> common = unesc(arg)
-                "chaizi" -> chaizi = unesc(arg)
-                "emoji" -> emoji = if (arg == "-") emptyMap() else arg.split(';').associate { p ->
-                    p.substringBefore('=') to p.substringAfter('=').split(',').map(::unesc)
-                }
-                else -> {
-                    require(name in flags) { "no setting @$name" }
-                    flags[name] = arg == "on"
-                }
+            val act = sets[name]
+            if (act != null) {
+                act(arg, args)
+            } else {
+                require(name in flags) { "no setting @$name" }
+                flags[name] = arg == "on"
             }
         }
+
+        private fun list(arg: String) = if (arg == "-" || arg.isEmpty()) emptyList() else arg.split(',')
+
+        private val sets: Map<String, (String, List<String>) -> Unit> = mapOf(
+            "keys" to { arg, _ -> keys = arg.takeIf { it != "-" } },
+            "shuangpin" to { arg, _ -> shuangpin = arg.takeIf { it != "-" } },
+            "fuzzy" to { arg, _ -> fuzzy = list(arg).map(Fuzzy::valueOf).toSet() },
+            "page" to { arg, _ -> page = arg.toInt() },
+            "prior" to { arg, _ -> prior = arg.takeIf { it != "-" } },
+            "rerank" to { arg, args -> rerank = if (arg == "-") emptyList() else args },
+            "readings" to { arg, _ -> readings = if (arg == "-") null else ReadingStyle.valueOf(arg.uppercase()) },
+            "coarse" to { arg, _ -> coarse = list(arg) },
+            "added" to { arg, _ -> added = list(arg) },
+            "phrases" to { arg, _ -> phrases = unesc(arg) },
+            "common" to { arg, _ -> common = unesc(arg) },
+            "chaizi" to { arg, _ -> chaizi = unesc(arg) },
+            "emoji" to { arg, _ ->
+                emoji = if (arg == "-") emptyMap() else arg.split(';').associate { p ->
+                    p.substringBefore('=') to p.substringAfter('=').split(',').map(::unesc)
+                }
+            },
+        )
     }
 
     private class Clock : LearnClock {
@@ -305,31 +312,35 @@ internal object SessionDump {
 
         private fun ask(f: List<String>) {
             val s = session!!
-            fun i(k: Int) = f[k].toInt()
-            when (f[0]) {
-                "?cand" -> s.candidates(i(1), i(2)).forEach { q(esc(it.text), esc(it.hint), it.readings.joinToString(",", transform = ::esc)) }
-                "?offers" -> q(s.offers(i(1)).sortedBy { it.bit }.joinToString(",") { it.name })
-                "?why" -> s.why(i(1)).let { w ->
+            (asks[f[0]] ?: error("no question ${f[0]}"))(s, f)
+        }
+
+        private val asks: Map<String, (PinyinSession, List<String>) -> Unit> = mapOf(
+            "?cand" to { s, f -> s.candidates(f[1].toInt(), f[2].toInt()).forEach { q(esc(it.text), esc(it.hint), it.readings.joinToString(",", transform = ::esc)) } },
+            "?offers" to { s, f -> q(s.offers(f[1].toInt()).sortedBy { it.bit }.joinToString(",") { it.name }) },
+            "?why" to { s, f ->
+                s.why(f[1].toInt()).let { w ->
                     q(*whyFields(w).toTypedArray())
                 }
-                "?reading" -> s.readingOf(i(1)).let { r ->
+            },
+            "?reading" to { s, f ->
+                s.readingOf(f[1].toInt()).let { r ->
                     if (r == null) q("-") else q(r.joinToString("\t") { w -> esc(w.text) + ":" + w.word + ":" + w.syllables.joinToString(" ") { Syllables.spelling(it) } })
                 }
-                "?lookedup" -> q(s.lookedUp(i(1))?.let(::esc) ?: "-")
-                "?scope" -> q(s.blockScope(i(1))?.name ?: "-")
-                "?last" -> q(s.lastCommit?.let { hex(LearnRecords.encode(it)) } ?: "-")
-                "?reread" -> s.reread().let { if (it == null) q("-") else write(annotated(it)) }
-                "?handback" -> s.handBack().let { h -> q(esc(h.picked), esc(h.keys), h.record?.let { hex(LearnRecords.encode(it)) } ?: "-") }
-                "?follow" -> write(annotated(s.follow(unesc(f[1]))))
-                "?typeall" -> write(annotated(s.typeAll(unesc(f[1]))))
-                "?passedon" -> s.passedOn()
-                "?reads" -> q(b(s.reads(unesc(f[1])[0])))
-                "?ends" -> q(b(s.endsInput(unesc(f[1])[0])))
-                "?typed" -> s.typed(unesc(f.getOrElse(1) { "" }))
-                "?props" -> q(b(s.takesEveryCharacter), b(s.picksByDigit), b(s.rereads), b(s.learning))
-                else -> error("no question ${f[0]}")
-            }
-        }
+            },
+            "?lookedup" to { s, f -> q(s.lookedUp(f[1].toInt())?.let(::esc) ?: "-") },
+            "?scope" to { s, f -> q(s.blockScope(f[1].toInt())?.name ?: "-") },
+            "?last" to { s, _ -> q(s.lastCommit?.let { hex(LearnRecords.encode(it)) } ?: "-") },
+            "?reread" to { s, _ -> s.reread().let { if (it == null) q("-") else write(annotated(it)) } },
+            "?handback" to { s, _ -> s.handBack().let { h -> q(esc(h.picked), esc(h.keys), h.record?.let { hex(LearnRecords.encode(it)) } ?: "-") } },
+            "?follow" to { s, f -> write(annotated(s.follow(unesc(f[1])))) },
+            "?typeall" to { s, f -> write(annotated(s.typeAll(unesc(f[1])))) },
+            "?passedon" to { s, _ -> s.passedOn() },
+            "?reads" to { s, f -> q(b(s.reads(unesc(f[1])[0]))) },
+            "?ends" to { s, f -> q(b(s.endsInput(unesc(f[1])[0]))) },
+            "?typed" to { s, f -> s.typed(unesc(f.getOrElse(1) { "" })) },
+            "?props" to { s, _ -> q(b(s.takesEveryCharacter), b(s.picksByDigit), b(s.rereads), b(s.learning)) },
+        )
     }
 
     /** [w] as a `?why` answer's fields; demoted (往后排) only where it is, so older answers read alike. */
@@ -361,51 +372,55 @@ internal object SessionDump {
         out.append(tag).append(items.joinToString("") { "\t" + esc(it) }).append('\n')
     }
 
-    fun action(f: List<String>): Action {
+    fun action(f: List<String>): Action = (ACTIONS[f[0]] ?: error("no action ${f[0]}"))(ActionLine(f))
+
+    private class ActionLine(val f: List<String>) {
         fun i(k: Int) = f[k].toInt()
         fun c(k: Int) = unesc(f[k])[0]
         fun flag(k: Int) = f.getOrNull(k) == "1"
         fun touch(k: Int) = f.getOrNull(k)?.takeIf { it != "-" }?.let { Touch.parse(it) ?: error("a touch: $it") }
-        return when (f[0]) {
-            "key" -> Action.Key(c(1), flag(2), f.getOrNull(3)?.takeIf { it != "-" }?.toFloat() ?: Float.NaN, touch(4), flag(5))
-            "bs" -> Action.Backspace
-            "select" -> Action.Select(i(1))
-            "pick" -> Action.Pick(i(1))
-            "forget" -> Action.Forget(i(1))
-            "pin" -> Action.Pin(i(1))
-            "unpin" -> Action.Unpin(i(1))
-            "demote" -> Action.Demote(i(1), f.getOrNull(2) != "0")
-            "showntext" -> Action.Shown(unesc(f[1]))
-            "block" -> Action.Block(i(1))
-            "next" -> Action.NextPage
-            "prev" -> Action.PreviousPage
-            "syllable" -> Action.Syllable(i(1), i(2))
-            "letter" -> Action.Letter(c(1), flag(2), flag(3))
-            "ninekey" -> Action.NineKey(c(1), flag(2), touch(3))
-            "raw" -> Action.CommitRaw
-            "ink" -> Action.Ink(i(1), if (f.size < 3) null else InkReading(f.drop(2).chunked(2).map { unesc(it[0]) }, f.drop(2).chunked(2).map { it[1].toDouble() }.toDoubleArray()))
-            "glide" -> Action.Glide(glide(f), f.getOrNull(5)?.takeIf { it != "-" }?.split(';')?.map { r ->
+    }
+
+    private val ACTIONS: Map<String, ActionLine.() -> Action> = mapOf(
+        "key" to { Action.Key(c(1), flag(2), f.getOrNull(3)?.takeIf { it != "-" }?.toFloat() ?: Float.NaN, touch(4), flag(5)) },
+        "bs" to { Action.Backspace },
+        "select" to { Action.Select(i(1)) },
+        "pick" to { Action.Pick(i(1)) },
+        "forget" to { Action.Forget(i(1)) },
+        "pin" to { Action.Pin(i(1)) },
+        "unpin" to { Action.Unpin(i(1)) },
+        "demote" to { Action.Demote(i(1), f.getOrNull(2) != "0") },
+        "showntext" to { Action.Shown(unesc(f[1])) },
+        "block" to { Action.Block(i(1)) },
+        "next" to { Action.NextPage },
+        "prev" to { Action.PreviousPage },
+        "syllable" to { Action.Syllable(i(1), i(2)) },
+        "letter" to { Action.Letter(c(1), flag(2), flag(3)) },
+        "ninekey" to { Action.NineKey(c(1), flag(2), touch(3)) },
+        "raw" to { Action.CommitRaw },
+        "ink" to { Action.Ink(i(1), if (f.size < 3) null else InkReading(f.drop(2).chunked(2).map { unesc(it[0]) }, f.drop(2).chunked(2).map { it[1].toDouble() }.toDoubleArray())) },
+        "glide" to {
+            Action.Glide(glide(f), f.getOrNull(5)?.takeIf { it != "-" }?.split(';')?.map { r ->
                 r.split('|').let { GlideReading(unesc(it[0]), unesc(it[1]), it[2].toFloat(), unesc(it[3])) }
             })
-            "stroke" -> Action.Stroke(c(1))
-            "cursor" -> Action.Cursor(i(1))
-            "step" -> when (f[1]) { "min" -> Action.Step.START; "max" -> Action.Step.END; else -> Action.Step(i(1)) }
-            "lookup" -> Action.LookUp
-            "reset" -> Action.Reset
-            "remember" -> Action.Remember(i(1), i(2), unesc(f[3]))
-            "unremember" -> Action.Unremember(unesc(f[1]), unesc(f[2]))
-            "shown" -> Action.OfferShown(i(1))
-            "drop" -> Action.DropPredictions
-            "context" -> {
-                val flags = f.getOrNull(2)?.takeIf { it != "-" }.orEmpty()
-                Action.Context(
-                    unesc(f[1]), cleared = 'c' in flags, host = 'h' in flags, started = 's' in flags,
-                    after = f.getOrNull(3)?.takeIf { it != "-" }?.let(::unesc), selected = 'x' in flags, offers = 'n' !in flags, said = 'y' in flags,
-                )
-            }
-            else -> error("no action ${f[0]}")
-        }
-    }
+        },
+        "stroke" to { Action.Stroke(c(1)) },
+        "cursor" to { Action.Cursor(i(1)) },
+        "step" to { when (f[1]) { "min" -> Action.Step.START; "max" -> Action.Step.END; else -> Action.Step(i(1)) } },
+        "lookup" to { Action.LookUp },
+        "reset" to { Action.Reset },
+        "remember" to { Action.Remember(i(1), i(2), unesc(f[3])) },
+        "unremember" to { Action.Unremember(unesc(f[1]), unesc(f[2])) },
+        "shown" to { Action.OfferShown(i(1)) },
+        "drop" to { Action.DropPredictions },
+        "context" to {
+            val flags = f.getOrNull(2)?.takeIf { it != "-" }.orEmpty()
+            Action.Context(
+                unesc(f[1]), cleared = 'c' in flags, host = 'h' in flags, started = 's' in flags,
+                after = f.getOrNull(3)?.takeIf { it != "-" }?.let(::unesc), selected = 'x' in flags, offers = 'n' !in flags, said = 'y' in flags,
+            )
+        },
+    )
 
     private fun glide(f: List<String>): Glide? {
         if (f[1] == "-") return null

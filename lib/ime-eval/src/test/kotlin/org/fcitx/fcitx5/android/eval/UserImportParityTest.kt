@@ -147,14 +147,18 @@ internal object TrieCases {
             }
             n.value = value
         }
-        val base = ArrayList<Int>()
-        val check = ArrayList<Int>()
-        val sibling = ArrayList<Int>()
-        val child = ArrayList<Int>()
-        val used = HashSet<Int>()
-        val tail = ByteArrayOutputStream()
-        tail.write(0) // cedar's tail starts past a byte: no key points at 0
-        fun grow(to: Int) {
+        return Cedar(random, tails).bytes(root)
+    }
+
+    private class Cedar(private val random: Random, private val tails: Boolean) {
+        private val base = ArrayList<Int>()
+        private val check = ArrayList<Int>()
+        private val sibling = ArrayList<Int>()
+        private val child = ArrayList<Int>()
+        private val used = HashSet<Int>()
+        private val tail = ByteArrayOutputStream().apply { write(0) } // cedar's tail starts past a byte: no key points at 0
+
+        private fun grow(to: Int) {
             while (base.size <= to) {
                 base += 0
                 check += -1
@@ -162,8 +166,10 @@ internal object TrieCases {
                 child += 0
             }
         }
-        fun labels(n: Node): List<Int> = (if (n.value != null) listOf(0) else emptyList()) + n.children.keys
-        fun place(labels: List<Int>, from: Int, root: Boolean): Int {
+
+        private fun labels(n: Node): List<Int> = (if (n.value != null) listOf(0) else emptyList()) + n.children.keys
+
+        private fun place(labels: List<Int>, from: Int, root: Boolean): Int {
             var b = if (root) 1 else 1 + random.nextInt(64)
             while (true) {
                 val free = (!root || labels.none { it == b } && b < 256) &&
@@ -178,9 +184,11 @@ internal object TrieCases {
             }
             return b
         }
-        fun lay(n: Node, at: Int, path: ArrayList<Int>) {
+
+        private fun lay(n: Node, at: Int, path: ArrayList<Int>) {
             val ls = labels(n)
-            if (at != 0 && tails && n.keys == 1 && random.nextInt(10) < 7) {
+            val alone = at != 0 && tails && n.keys == 1
+            if (alone && random.nextInt(10) < 7) {
                 // the one key below: its rest in the tail, then 0 and its value, little-endian
                 base[at] = -tail.size()
                 var m = n
@@ -214,29 +222,32 @@ internal object TrieCases {
                 }
             }
         }
-        grow(0)
-        used += 0
-        lay(root, 0, ArrayList())
-        val bytes = ByteArrayOutputStream()
-        DataOutputStream(bytes).apply {
-            writeInt(PINYIN)
-            writeInt(1)
-            val t = tail.toByteArray()
-            writeInt(t.size)
-            writeInt(base.size)
-            write(t)
-            for (i in base.indices) {
-                writeInt(base[i])
-                writeInt(check[i])
+
+        fun bytes(root: Node): ByteArray {
+            grow(0)
+            used += 0
+            lay(root, 0, ArrayList())
+            val bytes = ByteArrayOutputStream()
+            DataOutputStream(bytes).apply {
+                writeInt(PINYIN)
+                writeInt(1)
+                val t = tail.toByteArray()
+                writeInt(t.size)
+                writeInt(base.size)
+                write(t)
+                for (i in base.indices) {
+                    writeInt(base[i])
+                    writeInt(check[i])
+                }
+                write(ByteArray(12))
+                for (i in base.indices) {
+                    writeByte(sibling[i])
+                    writeByte(child[i])
+                }
+                write(ByteArray((base.size ushr 8) * 20))
             }
-            write(ByteArray(12))
-            for (i in base.indices) {
-                writeByte(sibling[i])
-                writeByte(child[i])
-            }
-            write(ByteArray((base.size ushr 8) * 20))
+            return bytes.toByteArray()
         }
-        return bytes.toByteArray()
     }
 }
 
@@ -249,15 +260,19 @@ internal object ImportCases {
     private const val FIXTURES = "lib/ime-core/src/testFixtures/resources/libime"
     private const val SCEL = "uat/fixtures/scel"
 
-    fun generate(root: File, tries: List<ByteArray>): String {
-        val random = Random(20261205)
+    fun generate(root: File, tries: List<ByteArray>): String = Cases(root, Random(20261205)).apply { all(tries) }.out.toString()
+
+    private class Cases(private val root: File, private val random: Random) {
         val out = StringBuilder()
-        fun case(kind: String, name: String, source: String, mutation: String) = out.append("$kind\t$name\t$source\t$mutation\n")
-        fun file(name: String, path: String): ByteArray {
+
+        private fun case(kind: String, name: String, source: String, mutation: String) = out.append("$kind\t$name\t$source\t$mutation\n")
+
+        private fun file(name: String, path: String): ByteArray {
             out.append("file\t$name\t$path\n")
             return File(root, path).readBytes()
         }
-        fun mutations(kind: String, name: String, source: String, bytes: ByteArray, cuts: Int, sets: Int, head: Int) {
+
+        private fun mutations(kind: String, name: String, source: String, bytes: ByteArray, cuts: Int, sets: Int, head: Int) {
             case(kind, "$name-whole", source, "-")
             val cutAt = if (cuts >= bytes.size) (0 until bytes.size).toList() else List(cuts) { random.nextInt(bytes.size) }.distinct().sorted()
             for (c in cutAt) case(kind, "$name-cut-$c", source, "cut $c")
@@ -273,35 +288,41 @@ internal object ImportCases {
                 case(kind, "$name-set-$i", source, "set $at $value$more")
             }
         }
-        val zstd = listOf("zeros" to 0, "unchecked" to 600, "random" to 600, "two-frames" to 600, "text.19" to 160, "text.fast" to 160, "text.window" to 160)
-        for ((name, sets) in zstd) {
-            val path = "F $name"
-            val bytes = file(name, "$TEST/$name.zst")
-            val big = bytes.size > 10000
-            mutations("zstd", name, path, bytes, if (big) 50 else if (bytes.size < 600) bytes.size else 300, sets, 700)
-            if (name == "zeros") {
-                for (at in bytes.indices) for (v in listOf(0, 0x80, 0xFF, (bytes[at].toInt() and 0xFF) xor 1)) case("zstd", "$name-at-$at-$v", path, "set $at $v")
+
+        fun all(tries: List<ByteArray>) {
+            zstd()
+            val tableBytes = file("db.main.dict", "$FIXTURES/db.main.dict")
+            mutations("zstd8", "table", "F db.main.dict", tableBytes, 30, 100, 700)
+            for ((name, dir) in listOf("extra.dict" to FIXTURES, "user.dict" to TEST)) {
+                mutations("libime", name, "F $name", file(name, "$dir/$name"), 100, 300, 64)
             }
-            val size = Zstd.decompress(bytes).size
-            for (limit in listOf(0, 1, size - 1, size)) case("zstd", "$name-limit-$limit", path, "limit $limit")
-            for (from in listOf(1, 4, bytes.size, bytes.size - 1, random.nextInt(bytes.size))) case("zstd", "$name-from-$from", path, "from $from")
+            mutations("libime", "table", "F db.main.dict", tableBytes, 5, 5, 64)
+            for ((n, trie) in tries.withIndex()) {
+                val (cuts, sets) = if (trie.size < 3000) 30 to 200 else 10 to 60
+                mutations("libime", "trie-$n", "T $n", trie, cuts, sets, 200)
+            }
+            for ((name, cuts, sets) in listOf(Triple("extra", 100, 300), Triple("sogou-75228", 80, 300), Triple("sogou-15117", 5, 20), Triple("truncated", 20, 20), Triple("not-scel", 16, 10))) {
+                val bytes = file(name, "$SCEL/$name.scel")
+                mutations("scel", name, "F $name", bytes, cuts, sets, 0x1540 + 800)
+            }
+            for ((i, line) in (FREQUENCY + List(300) { line(random) }).withIndex()) case("freq", "freq-$i", "-", escape(line))
         }
-        val tableBytes = file("db.main.dict", "$FIXTURES/db.main.dict")
-        mutations("zstd8", "table", "F db.main.dict", tableBytes, 30, 100, 700)
-        for ((name, dir) in listOf("extra.dict" to FIXTURES, "user.dict" to TEST)) {
-            mutations("libime", name, "F $name", file(name, "$dir/$name"), 100, 300, 64)
+
+        private fun zstd() {
+            val zstd = listOf("zeros" to 0, "unchecked" to 600, "random" to 600, "two-frames" to 600, "text.19" to 160, "text.fast" to 160, "text.window" to 160)
+            for ((name, sets) in zstd) {
+                val path = "F $name"
+                val bytes = file(name, "$TEST/$name.zst")
+                val big = bytes.size > 10000
+                mutations("zstd", name, path, bytes, if (big) 50 else if (bytes.size < 600) bytes.size else 300, sets, 700)
+                if (name == "zeros") {
+                    for (at in bytes.indices) for (v in listOf(0, 0x80, 0xFF, (bytes[at].toInt() and 0xFF) xor 1)) case("zstd", "$name-at-$at-$v", path, "set $at $v")
+                }
+                val size = Zstd.decompress(bytes).size
+                for (limit in listOf(0, 1, size - 1, size)) case("zstd", "$name-limit-$limit", path, "limit $limit")
+                for (from in listOf(1, 4, bytes.size, bytes.size - 1, random.nextInt(bytes.size))) case("zstd", "$name-from-$from", path, "from $from")
+            }
         }
-        mutations("libime", "table", "F db.main.dict", tableBytes, 5, 5, 64)
-        for ((n, trie) in tries.withIndex()) {
-            val (cuts, sets) = if (trie.size < 3000) 30 to 200 else 10 to 60
-            mutations("libime", "trie-$n", "T $n", trie, cuts, sets, 200)
-        }
-        for ((name, cuts, sets) in listOf(Triple("extra", 100, 300), Triple("sogou-75228", 80, 300), Triple("sogou-15117", 5, 20), Triple("truncated", 20, 20), Triple("not-scel", 16, 10))) {
-            val bytes = file(name, "$SCEL/$name.scel")
-            mutations("scel", name, "F $name", bytes, cuts, sets, 0x1540 + 800)
-        }
-        for ((i, line) in (FREQUENCY + List(300) { line(random) }).withIndex()) case("freq", "freq-$i", "-", escape(line))
-        return out.toString()
     }
 
     private val FREQUENCY = listOf(
@@ -347,53 +368,59 @@ internal object ImportDump {
             if (line.startsWith("file\t")) {
                 val (_, name, path) = line.split('\t')
                 files[name] = File(root, path).readBytes()
-                continue
+            } else {
+                case(out, line, files, tries)
             }
-            val (kind, name, source, mutation) = line.split('\t', limit = 4)
-            out.append(name).append('\t')
-            if (kind == "freq") {
-                out.append(ImportFiles.frequency(ImportCases.unescape(mutation)).toString()).append('\n')
-                continue
-            }
-            var bytes = when (source[0]) {
-                'F' -> files.getValue(source.substring(2))
-                else -> tries[source.substring(2).toInt()]
-            }
-            var limit: Int? = null
-            var from = if (kind == "zstd8") 8 else 0
-            for (m in mutation.split(',').filter { it != "-" }) {
-                val f = m.split(' ')
-                when (f[0]) {
-                    "cut" -> bytes = bytes.copyOf(f[1].toInt())
-                    "set" -> bytes = bytes.copyOf().also { it[f[1].toInt()] = f[2].toInt().toByte() }
-                    "limit" -> limit = f[1].toInt()
-                    "from" -> from = f[1].toInt()
-                }
-            }
-            val whole = mutation == "-"
-            try {
-                when (kind) {
-                    "zstd", "zstd8" -> {
-                        val unpacked = if (limit == null) Zstd.decompress(bytes, from) else Zstd.decompress(bytes, from, limit)
-                        out.append("ok ").append(unpacked.size).append(' ').append(crc(unpacked))
-                    }
-                    "libime" -> lines(out, LibimeFiles.pinyinDictionary(bytes), whole)
-                    else -> {
-                        val words = ArrayList<String>()
-                        ImportFiles.Scel.read(bytes) { words += it.line() }
-                        val text = StringBuilder()
-                        ImportFiles.Scel.writeTextDictionary(bytes, text)
-                        lines(out, words, whole)
-                        out.append(' ').append(crc(text.toString().toByteArray()))
-                    }
-                }
-            } catch (e: Exception) {
-                val known = e.javaClass.simpleName == "DataFormatException" || e is IOException
-                out.append(if (known) "error " else "throws ${e.javaClass.name}: ").append(e.message)
-            }
-            out.append('\n')
         }
         return out.toString()
+    }
+
+    private fun case(out: StringBuilder, line: String, files: Map<String, ByteArray>, tries: List<ByteArray>) {
+        val parts = line.split('\t', limit = 4)
+        val (kind, name, source) = parts
+        val mutation = parts[3]
+        out.append(name).append('\t')
+        if (kind == "freq") {
+            out.append(ImportFiles.frequency(ImportCases.unescape(mutation)).toString()).append('\n')
+            return
+        }
+        var bytes = when (source[0]) {
+            'F' -> files.getValue(source.substring(2))
+            else -> tries[source.substring(2).toInt()]
+        }
+        var limit: Int? = null
+        var from = if (kind == "zstd8") 8 else 0
+        for (m in mutation.split(',').filter { it != "-" }) {
+            val f = m.split(' ')
+            when (f[0]) {
+                "cut" -> bytes = bytes.copyOf(f[1].toInt())
+                "set" -> bytes = bytes.copyOf().also { it[f[1].toInt()] = f[2].toInt().toByte() }
+                "limit" -> limit = f[1].toInt()
+                "from" -> from = f[1].toInt()
+            }
+        }
+        val whole = mutation == "-"
+        try {
+            when (kind) {
+                "zstd", "zstd8" -> {
+                    val unpacked = if (limit == null) Zstd.decompress(bytes, from) else Zstd.decompress(bytes, from, limit)
+                    out.append("ok ").append(unpacked.size).append(' ').append(crc(unpacked))
+                }
+                "libime" -> lines(out, LibimeFiles.pinyinDictionary(bytes), whole)
+                else -> {
+                    val words = ArrayList<String>()
+                    ImportFiles.Scel.read(bytes) { words += it.line() }
+                    val text = StringBuilder()
+                    ImportFiles.Scel.writeTextDictionary(bytes, text)
+                    lines(out, words, whole)
+                    out.append(' ').append(crc(text.toString().toByteArray()))
+                }
+            }
+        } catch (e: Exception) {
+            val known = e.javaClass.simpleName == "DataFormatException" || e is IOException
+            out.append(if (known) "error " else "throws ${e.javaClass.name}: ").append(e.message)
+        }
+        out.append('\n')
     }
 
     private fun lines(out: StringBuilder, lines: List<String>, whole: Boolean) {

@@ -114,12 +114,15 @@ class LearnBackupParityTest {
         for (act in ACTS) out += "at $act ${random.nextInt(10)} ${TEXTS.random(random)} ${random.nextInt(-3, 20)} ${if (random.nextBoolean()) TEXTS.random(random) else "-"}"
         val tiers = listOf("-") + HabitRanker.Tier.entries.map { it.name }
         for (tier in tiers) for (whole in listOf("-", "你好")) for (remembered in listOf(false, true)) for (long in listOf(false, true)) {
-            for (code in listOf("-", "none", Kinds.FULL, Kinds.PREDICTION, Kinds.table("wbx"))) for (demoted in listOf(false, true)) {
-                out += "why $tier ${random.nextInt(5)} $code $whole $remembered $long $demoted"
-            }
+            out += whys(random, tier, whole, remembered, long)
         }
         return out
     }
+
+    private fun whys(random: Random, tier: String, whole: String, remembered: Boolean, long: Boolean) =
+        listOf("-", "none", Kinds.FULL, Kinds.PREDICTION, Kinds.table("wbx")).flatMap { code ->
+            listOf(false, true).map { demoted -> "why $tier ${random.nextInt(5)} $code $whole $remembered $long $demoted" }
+        }
 
     /** The menus' answers: rows, ops and reasons, as text both engines write alike. */
     private fun menus(script: List<String>): String {
@@ -196,6 +199,8 @@ class LearnBackupParityTest {
 
         private fun anySlot() = if (slots == 0) 0 else random.nextInt(slots)
 
+        // one draw picks the step: the ranges are its odds, which split up would no longer read as one table
+        @Suppress("CyclomaticComplexMethod")
         private fun step() {
             out += clock()
             when (random.nextInt(200)) {
@@ -533,44 +538,48 @@ class LearnBackupParityTest {
             else -> backups.backups.list().let { if (it.isEmpty()) "none.fxlb" else it[i % it.size].name }
         }
 
-        private fun plain(p: List<String>): String? = when (p[0]) {
-            "clock" -> "-".also { clock.at += p[1].toLong() }
-            "zone" -> "-".also { clock.zone = p[1].toLong().toInt() }
-            "slot" -> "${slots.size}".also { slots += unhex(p[1]) }
-            "copy" -> backups.run(BackupOp.Copy).let { r -> slots += r.bytes ?: ByteArray(0); shown(r) }
-            "torn" -> slots[p[1].toInt()].let { b -> slots += b.copyOf(maxOf(0, b.size - 1 - p[2].toInt() * maxOf(1, b.size / 40))); "${slots.last().size}" }
-            "garbled" -> slots[p[1].toInt()].copyOf().let { b ->
-                if (b.size > 8) {
-                    val at = 8 + p[2].toInt() % (b.size - 8)
-                    b[at] = (b[at].toInt() xor p[3].toInt()).toByte()
+        private fun plain(p: List<String>): String? = plains[p[0]]?.invoke(p)
+
+        private val plains: Map<String, (List<String>) -> String> = mapOf(
+            "clock" to { p -> "-".also { clock.at += p[1].toLong() } },
+            "zone" to { p -> "-".also { clock.zone = p[1].toLong().toInt() } },
+            "slot" to { p -> "${slots.size}".also { slots += unhex(p[1]) } },
+            "copy" to { _ -> backups.run(BackupOp.Copy).let { r -> slots += r.bytes ?: ByteArray(0); shown(r) } },
+            "torn" to { p -> slots[p[1].toInt()].let { b -> slots += b.copyOf(maxOf(0, b.size - 1 - p[2].toInt() * maxOf(1, b.size / 40))); "${slots.last().size}" } },
+            "garbled" to { p ->
+                slots[p[1].toInt()].copyOf().let { b ->
+                    if (b.size > 8) {
+                        val at = 8 + p[2].toInt() % (b.size - 8)
+                        b[at] = (b[at].toInt() xor p[3].toInt()).toByte()
+                    }
+                    slots += b
+                    "${b.size}"
                 }
-                slots += b
-                "${b.size}"
-            }
-            "peek" -> shown(backups.run(BackupOp.Peek(slots[p[1].toInt()])))
-            "restore" -> shown(backups.run(BackupOp.Restore(slots[p[1].toInt()])))
-            "kept" -> shown(backups.run(BackupOp.Kept))
-            "restore_kept" -> shown(backups.run(BackupOp.RestoreKept(kept(p[1].toInt()))))
-            "delete" -> shown(backups.run(BackupOp.Delete(kept(p[1].toInt()))))
-            "revert" -> shown(backups.run(BackupOp.Revert))
-            "auto" -> shown(backups.run(BackupOp.SetAuto(p[1].toBoolean())))
-            "clear_recent" -> {
+            },
+            "peek" to { p -> shown(backups.run(BackupOp.Peek(slots[p[1].toInt()]))) },
+            "restore" to { p -> shown(backups.run(BackupOp.Restore(slots[p[1].toInt()]))) },
+            "kept" to { _ -> shown(backups.run(BackupOp.Kept)) },
+            "restore_kept" to { p -> shown(backups.run(BackupOp.RestoreKept(kept(p[1].toInt())))) },
+            "delete" to { p -> shown(backups.run(BackupOp.Delete(kept(p[1].toInt())))) },
+            "revert" to { _ -> shown(backups.run(BackupOp.Revert)) },
+            "auto" to { p -> shown(backups.run(BackupOp.SetAuto(p[1].toBoolean()))) },
+            "clear_recent" to { p ->
                 var told: Int? = null
                 val cut = try {
                     control.clearRecent(LearningOp.Span.valueOf(p[1])) { told = it; backups.invalidate(it) }?.toString()
-                } catch (e: IOException) {
+                } catch (_: IOException) {
                     errors++
                     "failed"
                 }
                 if (cut != null) backups.saveIfOn()
                 "$cut/$told"
-            }
-            "clear_learned" -> {
+            },
+            "clear_learned" to { p ->
                 var told: Int? = null
                 val all = p[1].toBoolean()
                 val done = try {
                     control.clearLearned(all) { told = it; backups.invalidate(it) }.toString()
-                } catch (e: IOException) {
+                } catch (_: IOException) {
                     errors++
                     "failed"
                 }
@@ -581,35 +590,36 @@ class LearnBackupParityTest {
                 }
                 if (done != "false") backups.saveIfOn()
                 "$done/$told"
-            }
-            "claim" -> "-".also { backups.claim(log) }
-            "reopen" -> {
+            },
+            "claim" to { _ -> "-".also { backups.claim(log) } },
+            "reopen" to { _ ->
                 log.close()
                 log = open()
                 control.attach(log)
                 backups.claim(log)
                 "-"
-            }
-            "list_add" -> ListedWord(p[1], p[2]).let { w -> (w !in added && added.add(w)).toString() }
-            "list_block" -> ListedWord(p[1], p[2]).let { w -> (w !in blocked && blocked.add(w)).toString() }
-            "list_drop" -> if (added.isEmpty()) "-" else added.removeAt(p[1].toInt() % added.size).line(false)
-            "voice" -> if (added.isEmpty()) "-" else added[p[1].toInt() % added.size].text.let { t -> if (voice.remove(t)) "off" else "on".also { voice += t } }
-            "book" -> "-".also { book = AddressData(p[1], p[2]) }
-            "put_kept" -> "-".also { File(user, "${Backups.DIR}/${p[2]}").apply { parentFile.mkdirs() }.writeBytes(slots[p[1].toInt()]) }
-            "stash_backup" -> "-".also { File(user, "${RestoreStash.DIR}/${p[1]}/${RestoreStash.BACKUP}").apply { parentFile.mkdirs() }.writeBytes(slots[p[2].toInt()]) }
-            "stash_file" -> "-".also { File(user, "${RestoreStash.DIR}/${p[1]}/${p[2]}").apply { parentFile.mkdirs() }.writeBytes(unhex(p[3])) }
-            "take_stashes" -> takeStashes()
-            "half_restore" -> try {
-                // a restore killed once its copy for 退回恢复前 was saved
-                backups.backups.saveBeforeRestore(backups.bytes(BackupHead.BEFORE_RESTORE))
-                "-"
-            } catch (e: IOException) {
-                "failed"
-            }
-            "lexicon" -> lexicon()
-            "install" -> install(p[1])
-            else -> null
-        }
+            },
+            "list_add" to { p -> ListedWord(p[1], p[2]).let { w -> (w !in added && added.add(w)).toString() } },
+            "list_block" to { p -> ListedWord(p[1], p[2]).let { w -> (w !in blocked && blocked.add(w)).toString() } },
+            "list_drop" to { p -> if (added.isEmpty()) "-" else added.removeAt(p[1].toInt() % added.size).line(false) },
+            "voice" to { p -> if (added.isEmpty()) "-" else added[p[1].toInt() % added.size].text.let { t -> if (voice.remove(t)) "off" else "on".also { voice += t } } },
+            "book" to { p -> "-".also { book = AddressData(p[1], p[2]) } },
+            "put_kept" to { p -> "-".also { File(user, "${Backups.DIR}/${p[2]}").apply { parentFile.mkdirs() }.writeBytes(slots[p[1].toInt()]) } },
+            "stash_backup" to { p -> "-".also { File(user, "${RestoreStash.DIR}/${p[1]}/${RestoreStash.BACKUP}").apply { parentFile.mkdirs() }.writeBytes(slots[p[2].toInt()]) } },
+            "stash_file" to { p -> "-".also { File(user, "${RestoreStash.DIR}/${p[1]}/${p[2]}").apply { parentFile.mkdirs() }.writeBytes(unhex(p[3])) } },
+            "take_stashes" to { _ -> takeStashes() },
+            "half_restore" to { _ ->
+                try {
+                    // a restore killed once its copy for 退回恢复前 was saved
+                    backups.backups.saveBeforeRestore(backups.bytes(BackupHead.BEFORE_RESTORE))
+                    "-"
+                } catch (_: IOException) {
+                    "failed"
+                }
+            },
+            "lexicon" to { _ -> lexicon() },
+            "install" to { p -> install(p[1]) },
+        )
 
         // StashIntake.takeAll, as the engine's start runs it
         private fun takeStashes(): String {
@@ -618,7 +628,7 @@ class LearnBackupParityTest {
             for ((dir, time) in RestoreStash.pending(root)) {
                 val backup = try {
                     RestoreStash.read(dir) { errors++ }
-                } catch (e: IOException) {
+                } catch (_: IOException) {
                     errors++
                     RestoreStash.setAside(files, dir)
                     done += "$time:aside"
@@ -626,7 +636,7 @@ class LearnBackupParityTest {
                 }
                 try {
                     backups.restore(backup, since = time)
-                } catch (e: IOException) {
+                } catch (_: IOException) {
                     // it and later ones wait for the next start, in order
                     errors++
                     done += "$time:wait"
@@ -705,20 +715,21 @@ class LearnBackupParityTest {
         fun typed(log: LearnLog, line: String, seqs: MutableList<Long>): String {
             val parts = line.split(' ')
             val records = parts.drop(1).map(::decode)
-            val result: Any? = when (parts[0]) {
-                "commit" -> (records[0] as Commit).let { c -> log.record(c.rows, c.takes, c.continued)?.seq?.also { seqs += it } }
-                "en" -> (records[0] as EnCommit).let { c -> log.recordEnglish(c.prev, c.word, c.typed, c.how)?.seq?.also { seqs += it } }
-                "pin" -> (records[0] as Pin).let { log.pin(it.code, it.text, it.reading, it.on) }
-                "no_predict" -> (records[0] as NoPredict).let { log.noPredict(it.prev, it.text, it.on) }
-                "block" -> (records[0] as TableBlock).let { r -> log.event { minute, _ -> r.copy(minute = minute) } }
-                "forget" -> log.forget((records[0] as Forget).text)
-                "table_word" -> (records[0] as TableWordRow).let { log.rememberTableWord(it.im, it.code, it.text) }
-                "imports" -> log.imports(records)
-                "absorb" -> log.absorb(records)
-                else -> error("no act ${parts[0]}")
-            }
+            val result = (TYPED[parts[0]] ?: error("no act ${parts[0]}"))(log, records, seqs)
             return if (result == null || result is Unit) "-" else result.toString()
         }
+
+        private val TYPED: Map<String, (LearnLog, List<LearnRecord>, MutableList<Long>) -> Any?> = mapOf(
+            "commit" to { log, records, seqs -> (records[0] as Commit).let { c -> log.record(c.rows, c.takes, c.continued)?.seq?.also { seqs += it } } },
+            "en" to { log, records, seqs -> (records[0] as EnCommit).let { c -> log.recordEnglish(c.prev, c.word, c.typed, c.how)?.seq?.also { seqs += it } } },
+            "pin" to { log, records, _ -> (records[0] as Pin).let { log.pin(it.code, it.text, it.reading, it.on) } },
+            "no_predict" to { log, records, _ -> (records[0] as NoPredict).let { log.noPredict(it.prev, it.text, it.on) } },
+            "block" to { log, records, _ -> (records[0] as TableBlock).let { r -> log.event { minute, _ -> r.copy(minute = minute) } } },
+            "forget" to { log, records, _ -> log.forget((records[0] as Forget).text) },
+            "table_word" to { log, records, _ -> (records[0] as TableWordRow).let { log.rememberTableWord(it.im, it.code, it.text) } },
+            "imports" to { log, records, _ -> log.imports(records) },
+            "absorb" to { log, records, _ -> log.absorb(records) },
+        )
 
         fun run(script: List<String>, session: Int): String {
             val dir = Files.createTempDirectory("learn-backup-parity").toFile()

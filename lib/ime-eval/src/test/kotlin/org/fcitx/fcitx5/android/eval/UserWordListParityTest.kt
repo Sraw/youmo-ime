@@ -308,86 +308,98 @@ internal object ListDump {
             line == "E" -> blocks += current!!.also { current = null }
             current != null -> current!! += line
         }
-        for (block in blocks) {
-            val c = block[0].split('\t')
-            val (name, enc, sep, guessKind, knowsKind) = listOf(c[1], c[2], c[3], c[4], c[5])
-            val bytes = bytes(block.drop(1), enc, sep, root)
-            append("C\t").append(name).append('\t').append(bytes.size).append('\n')
-            val written = ArrayList<String>()
-            val progress = ArrayList<Float>()
-            val batches = ArrayList<Int>()
-            val cancel = c[7].takeIf { it != "-" }?.toFloat()
-            val knows: ((String, IntArray) -> Boolean)? = when (knowsKind) {
-                "dict" -> { t, s -> (t to s.single()) in KNOWN }
-                "false" -> { _, _ -> false }
-                "true" -> { _, _ -> true }
-                else -> null
-            }
-            val guess: ((List<String>) -> Map<String, String?>)? = when (guessKind) {
-                "-" -> null
-                else -> { texts ->
-                    batches += texts.size
-                    when (guessKind) {
-                        "dict" -> texts.associateWith { GUESS_DICT[it] }
-                        "none" -> texts.associateWith { null }
-                        "allA" -> texts.associateWith { "a" }
-                        "throw" -> error("the engine is gone")
-                        "late" -> if (batches.size == 2) error("gone") else texts.associateWith { "a" }
-                        else -> throw CancellationException("cancelled")
-                    }
+        for (block in blocks) case(block, root)
+    }
+
+    private fun StringBuilder.case(block: List<String>, root: File) {
+        val c = block[0].split('\t')
+        val (name, enc, sep) = c.drop(1)
+        val (guessKind, knowsKind) = c.drop(4)
+        val bytes = bytes(block.drop(1), enc, sep, root)
+        append("C\t").append(name).append('\t').append(bytes.size).append('\n')
+        val written = ArrayList<String>()
+        val progress = ArrayList<Float>()
+        val batches = ArrayList<Int>()
+        val cancel = c[7].takeIf { it != "-" }?.toFloat()
+        val knows = knows(knowsKind)
+        val guess = guess(guessKind, batches)
+        val result = try {
+            DictionaryFormat.analyse(
+                { bytes.inputStream() },
+                if (c[6] == "S") bytes.size.toLong() else 0L,
+                { written += it },
+                knows,
+                guess,
+            ) {
+                progress += it
+                if (cancel != null && it > cancel) throw CancellationException()
+            }.let { a ->
+                when (a) {
+                    is Refused -> "Refused\t${a.reason}"
+                    is Detected -> listOf(
+                        "Detected", a.charset.name(), a.source, a.order ?: "-", a.reading, a.weight, a.words, a.textOnly, a.unread, a.guessed,
+                        a.unguessed, a.refusedForBase ?: "-",
+                    ).joinToString("\t")
                 }
             }
-            val result = try {
-                DictionaryFormat.analyse(
-                    { bytes.inputStream() },
-                    if (c[6] == "S") bytes.size.toLong() else 0L,
-                    { written += it },
-                    knows,
-                    guess,
-                ) {
-                    progress += it
-                    if (cancel != null && it > cancel) throw CancellationException()
-                }.let { a ->
-                    when (a) {
-                        is Refused -> "Refused\t${a.reason}"
-                        is Detected -> listOf(
-                            "Detected", a.charset.name(), a.source, a.order ?: "-", a.reading, a.weight, a.words, a.textOnly, a.unread, a.guessed,
-                            a.unguessed, a.refusedForBase ?: "-",
-                        ).joinToString("\t")
-                    }
+        } catch (_: CancellationException) {
+            "Cancelled"
+        } catch (_: IOException) {
+            "Error"
+        }
+        append("A\t").append(result).append('\n')
+        lines("w", written)
+        append("P\t").append(progress.joinToString(" ")).append('\n')
+        append("G\t").append(batches.joinToString(" ")).append('\n')
+        decodings(bytes)
+    }
+
+    private fun knows(kind: String): ((String, IntArray) -> Boolean)? = when (kind) {
+        "dict" -> { t, s -> (t to s.single()) in KNOWN }
+        "false" -> { _, _ -> false }
+        "true" -> { _, _ -> true }
+        else -> null
+    }
+
+    private fun guess(guessKind: String, batches: MutableList<Int>): ((List<String>) -> Map<String, String?>)? =
+        when (guessKind) {
+            "-" -> null
+            else -> { texts ->
+                batches += texts.size
+                when (guessKind) {
+                    "dict" -> texts.associateWith { GUESS_DICT[it] }
+                    "none" -> texts.associateWith { null }
+                    "allA" -> texts.associateWith { "a" }
+                    "throw" -> error("the engine is gone")
+                    "late" -> if (batches.size == 2) error("gone") else texts.associateWith { "a" }
+                    else -> throw CancellationException("cancelled")
                 }
-            } catch (_: CancellationException) {
-                "Cancelled"
-            } catch (e: IOException) {
-                "Error"
             }
-            append("A\t").append(result).append('\n')
-            lines("w", written)
-            append("P\t").append(progress.joinToString(" ")).append('\n')
-            append("G\t").append(batches.joinToString(" ")).append('\n')
-            val charset = WordListFiles.charset { bytes.inputStream() }
-            append("F\t").append(charset.name())
-            for (n in listOf(4096, 37, 3)) {
-                val head = bytes.copyOf(minOf(n, bytes.size))
-                append('\t').append(WordListFiles.isOwnExport(head)).append('\t').append(WordListFiles.isUserExport(head))
-            }
-            append('\n')
-            val decoded = String(bytes, charset).let { s -> java.io.BufferedReader(java.io.StringReader(s)).readLines() }
-            lines("b", WordListFiles.baseLines(decoded.asSequence()).toList())
-            lines("d", WordLists.decode(bytes).lines())
-            if (bytes.size < 20000) {
-                for (l in decoded.take(15)) {
-                    val read = WordLists.line(l)
-                    append("q\t").append(listEscape(l)).append('\t')
-                    append(read?.let { "${listEscape(it.text)}\t${it.pinyin ?: "-"}\t${it.blocked}" } ?: "-").append('\t')
-                    val pinyin = read?.pinyin
-                    if (read != null && pinyin != null) {
-                        append(entry(WordLists.entry(read.text, pinyin))).append('\t').append(entry(WordLists.blockedEntry(read.text, pinyin)))
-                    } else {
-                        append("-\t-")
-                    }
-                    append('\t').append(read?.let { WordLists.isWordly(it.text) } ?: "-").append('\n')
+        }
+
+    private fun StringBuilder.decodings(bytes: ByteArray) {
+        val charset = WordListFiles.charset { bytes.inputStream() }
+        append("F\t").append(charset.name())
+        for (n in listOf(4096, 37, 3)) {
+            val head = bytes.copyOf(minOf(n, bytes.size))
+            append('\t').append(WordListFiles.isOwnExport(head)).append('\t').append(WordListFiles.isUserExport(head))
+        }
+        append('\n')
+        val decoded = String(bytes, charset).let { s -> java.io.BufferedReader(java.io.StringReader(s)).readLines() }
+        lines("b", WordListFiles.baseLines(decoded.asSequence()).toList())
+        lines("d", WordLists.decode(bytes).lines())
+        if (bytes.size < 20000) {
+            for (l in decoded.take(15)) {
+                val read = WordLists.line(l)
+                append("q\t").append(listEscape(l)).append('\t')
+                append(read?.let { "${listEscape(it.text)}\t${it.pinyin ?: "-"}\t${it.blocked}" } ?: "-").append('\t')
+                val pinyin = read?.pinyin
+                if (read != null && pinyin != null) {
+                    append(entry(WordLists.entry(read.text, pinyin))).append('\t').append(entry(WordLists.blockedEntry(read.text, pinyin)))
+                } else {
+                    append("-\t-")
                 }
+                append('\t').append(read?.let { WordLists.isWordly(it.text) } ?: "-").append('\n')
             }
         }
     }
@@ -439,43 +451,49 @@ internal object ListOps {
 
     private fun show(es: List<Entry>) = es.joinToString(",") { ListDump.entry(it) }
 
-    fun run(script: String): String = buildString {
-        var dir: File? = null
-        var lists: WordLists? = null
-        var errors = 0
-        for (line in script.lines().filter { it.isNotEmpty() }) {
-            val f = line.split('\t')
-            append(">\t").append(listEscape(line)).append('\n')
-            val result: Any? = when (f[0]) {
-                "N" -> {
-                    dir = Files.createTempDirectory("lists").toFile()
-                    errors = 0
-                    null
+    fun run(script: String): String = Ops().run(script)
+
+    private class Ops {
+        private var dir: File? = null
+        private var lists: WordLists? = null
+        private var errors = 0
+
+        private val ops: Map<String, (List<String>) -> Any?> = mapOf(
+            "N" to { _ ->
+                dir = Files.createTempDirectory("lists").toFile()
+                errors = 0
+                null
+            },
+            "pre" to { f -> File(dir, f[1]).writeText(listUnescape(f[2])).let { null } },
+            "dir" to { f -> File(dir, f[1]).mkdirs().let { null } },
+            "open" to { _ -> WordLists(JvmFiles(dir!!)) { errors++ }.also { lists = it }.let { null } },
+            "add" to { f -> show(lists!!.addAll(entries(f[1]))) },
+            "remove" to { f -> show(lists!!.removeAll(entries(f[1]))) },
+            "block" to { f -> show(lists!!.blockAll(entries(f[1]))) },
+            "unblock" to { f -> show(lists!!.unblockAll(entries(f[1]))) },
+            "putBack" to { f -> show(lists!!.putBack(f[1].split(',').mapNotNull { p -> entries(p.substringAfter(':')).firstOrNull()?.let { IndexedValue(p.substringBefore(':').toInt(), it) } })) },
+            "setVoice" to { f -> lists!!.setVoiceAlways(f[1], f[2].toBoolean()) },
+            "putVoice" to { f -> lists!!.putVoiceAlways(f[2].split(','), f[1].toBoolean()) },
+            "clear" to { _ -> lists!!.clear() },
+        )
+
+        fun run(script: String): String = buildString {
+            for (line in script.lines().filter { it.isNotEmpty() }) {
+                val f = line.split('\t')
+                append(">\t").append(listEscape(line)).append('\n')
+                val result = (ops[f[0]] ?: error(line))(f)
+                if (result != null && result != Unit) append("r\t").append(result).append('\n')
+                val l = lists
+                if (l != null && f[0] != "N") {
+                    append("s\t").append(show(l.addedWords)).append('\t').append(show(l.blockedWords)).append('\t')
+                        .append(l.voiceAlways.joinToString(",")).append('\t').append(l.addedChanges).append('\t').append(errors).append('\n')
                 }
-                "pre" -> File(dir, f[1]).writeText(listUnescape(f[2])).let { null }
-                "dir" -> File(dir, f[1]).mkdirs().let { null }
-                "open" -> WordLists(JvmFiles(dir!!)) { errors++ }.also { lists = it }.let { null }
-                "add" -> show(lists!!.addAll(entries(f[1])))
-                "remove" -> show(lists!!.removeAll(entries(f[1])))
-                "block" -> show(lists!!.blockAll(entries(f[1])))
-                "unblock" -> show(lists!!.unblockAll(entries(f[1])))
-                "putBack" -> show(lists!!.putBack(f[1].split(',').mapNotNull { p -> entries(p.substringAfter(':')).firstOrNull()?.let { IndexedValue(p.substringBefore(':').toInt(), it) } }))
-                "setVoice" -> lists!!.setVoiceAlways(f[1], f[2].toBoolean())
-                "putVoice" -> lists!!.putVoiceAlways(f[2].split(','), f[1].toBoolean())
-                "clear" -> lists!!.clear()
-                else -> error(line)
-            }
-            if (result != null && result != Unit) append("r\t").append(result).append('\n')
-            val l = lists
-            if (l != null && f[0] != "N") {
-                append("s\t").append(show(l.addedWords)).append('\t').append(show(l.blockedWords)).append('\t')
-                    .append(l.voiceAlways.joinToString(",")).append('\t').append(l.addedChanges).append('\t').append(errors).append('\n')
-            }
-            if (f[0] == "N") lists = null
-            for (name in listOf(WordLists.ADDED, WordLists.BLOCKED, WordLists.ALWAYS)) {
-                val file = File(dir, name)
-                append("f\t").append(name).append('\t')
-                append(if (file.isFile) listEscape(file.readText()) else if (file.isDirectory) "<dir>" else "-").append('\n')
+                if (f[0] == "N") lists = null
+                for (name in listOf(WordLists.ADDED, WordLists.BLOCKED, WordLists.ALWAYS)) {
+                    val file = File(dir, name)
+                    append("f\t").append(name).append('\t')
+                    append(if (file.isFile) listEscape(file.readText()) else if (file.isDirectory) "<dir>" else "-").append('\n')
+                }
             }
         }
     }

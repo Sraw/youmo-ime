@@ -97,7 +97,8 @@ class HabitsParityTest {
                 else -> if (full) s else s.take(1)
             }
             val typed = letters.map { typedAs(kind, it) }.joinToString("")
-            if (kind == Kinds.FULL && full && i < reading.size - 1 && random.nextInt(4) == 0) "$typed'" else typed
+            val between = kind == Kinds.FULL && full && i < reading.size - 1
+            if (between && random.nextInt(4) == 0) "$typed'" else typed
         }
 
         private fun typedAs(kind: String, c: Char): Char = when {
@@ -335,27 +336,28 @@ class HabitsParityTest {
         private fun act(line: String) {
             val subs = line.split(" | ").map { s -> s.split(' ').map(::unesc) }
             val head = subs[0]
-            val result = when (head[0]) {
-                "clock" -> calendar { clock.at += head[1].toLong() }
-                "zone" -> calendar { clock.zone = head[1].toInt() }
-                "commit" -> commit(head, subs.drop(1))
-                "keyed" -> keyed(head, subs.drop(1))
-                "pin" -> codes[head[1].toInt()].first.let { habits.pin(it, head[2], head[3], head[4].toBoolean()); "-" }
-                "forget" -> habits.forget(head[1]).let { "-" }
-                "forget_phrase" -> habits.forgetPhrase(head[1]).let { "-" }
-                "block" -> habits.blockUnder(codes[head[1].toInt()].first, head[2], head[3].toBoolean()).let { "-" }
-                "reset" -> habits.resetTableOrder(head[1]).let { "-" }
-                "forget_under" -> habits.forgetUnder(codes[head[1].toInt()].first, head[2]).let { "-" }
-                "undo" -> commits.getOrNull(commits.size - head[1].toInt())?.let { habits.undo(it).toString() } ?: "-"
-                "imports" -> imports(head)
-                "fail" -> habits.failed(IllegalStateException("a test")).let { "-" }
-                "rank" -> rank(head, subs.drop(1))
-                else -> error("no act ${head[0]}")
-            }
+            val result = (acts[head[0]] ?: error("no act ${head[0]}"))(head, subs)
             out.append(step).append('\t').append(head[0]).append('\t').append(result).append('\n')
             queries()
             step++
         }
+
+        private val acts: Map<String, (List<String>, List<List<String>>) -> String> = mapOf(
+            "clock" to { head, _ -> calendar { clock.at += head[1].toLong() } },
+            "zone" to { head, _ -> calendar { clock.zone = head[1].toInt() } },
+            "commit" to { head, subs -> commit(head, subs.drop(1)) },
+            "keyed" to { head, subs -> keyed(head, subs.drop(1)) },
+            "pin" to { head, _ -> codes[head[1].toInt()].first.let { habits.pin(it, head[2], head[3], head[4].toBoolean()); "-" } },
+            "forget" to { head, _ -> habits.forget(head[1]).let { "-" } },
+            "forget_phrase" to { head, _ -> habits.forgetPhrase(head[1]).let { "-" } },
+            "block" to { head, _ -> habits.blockUnder(codes[head[1].toInt()].first, head[2], head[3].toBoolean()).let { "-" } },
+            "reset" to { head, _ -> habits.resetTableOrder(head[1]).let { "-" } },
+            "forget_under" to { head, _ -> habits.forgetUnder(codes[head[1].toInt()].first, head[2]).let { "-" } },
+            "undo" to { head, _ -> commits.getOrNull(commits.size - head[1].toInt())?.let { habits.undo(it).toString() } ?: "-" },
+            "imports" to { head, _ -> imports(head) },
+            "fail" to { _, _ -> habits.failed(IllegalStateException("a test")).let { "-" } },
+            "rank" to { head, subs -> rank(head, subs.drop(1)) },
+        )
 
         private fun calendar(move: () -> Unit): String {
             move()
@@ -365,7 +367,8 @@ class HabitsParityTest {
         }
 
         private fun commit(head: List<String>, subs: List<List<String>>): String {
-            val (prev, input, kind, continued) = head.drop(1)
+            val (prev, input, kind) = head.drop(1)
+            val continued = head[4]
             val takes = subs.filter { it[0] == "take" }.map { Take(it[1], it[2], it[3]) }
             val picks = ArrayList<CommitRows.Pick>()
             for (s in subs) when (s[0]) {
@@ -404,7 +407,9 @@ class HabitsParityTest {
 
         private fun rank(head: List<String>, subs: List<List<String>>): String {
             val code = codes[head[1].toInt()].first
-            val (readsWhole, gate, pins, mine, imports) = head.drop(3).map { it.toBoolean() }
+            val flags = head.drop(3).map { it.toBoolean() }
+            val (readsWhole, gate, pins) = flags
+            val (mine, imports) = flags.drop(3)
             val items = subs.mapIndexed { i, s ->
                 val f = s[2].map { it == '1' }
                 HabitRanker.Item(i, Words.of(s[0], s[1]), single = f[0], letters = f[1], imported = f[2], injected = f[3], exact = f[4], alone = f[5])
@@ -533,7 +538,7 @@ class HabitsParityTest {
             "zhong" to "中钟种", "guo" to "国过果", "shi" to "是事市", "ni" to "你泥", "hao" to "好号", "ren" to "人任", "da" to "大打",
             "jia" to "家加价", "xiao" to "小笑", "ming" to "明名", "tian" to "天田", "qi" to "气起其", "zi" to "字子",
         ).mapValues { (_, v) -> v.map { it.toString() } + if (v == "字子") listOf(Character.toString(0x2070E)) else emptyList() }
-        private val HAN = "中国是你好人大家小明天气字工式地在要"
+        private const val HAN = "中国是你好人大家小明天气字工式地在要"
         private val NINE = listOf("abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz")
         private val G14 = listOf("qw", "er", "ty", "ui", "op", "as", "df", "gh", "jk", "l", "zx", "cv", "bn", "m")
         private val G14_KIND = Kinds.keys(G14.joinToString(","))
@@ -556,10 +561,12 @@ class HabitsParityTest {
             else -> Row.DICTIONARY
         }
 
+        private fun escaped(c: Char) = c in "\\~|,/=" || c.code <= 0x20 || c.code in 0x7F..0xA0 || c.isSurrogate() || c.isWhitespace()
+
         /** A text as one token: `~` for empty; `\`, `~`, `|`, `,`, `/`, `=`, controls, spaces, surrogates and non-ASCII whitespace as `\uXXXX`. */
         fun esc(s: String): String = if (s.isEmpty()) "~" else buildString {
             for (c in s) {
-                if (c in "\\~|,/=" || c.code <= 0x20 || c.code in 0x7F..0xA0 || c.isSurrogate() || c.isWhitespace()) append("\\u%04x".format(c.code)) else append(c)
+                if (escaped(c)) append("\\u%04x".format(c.code)) else append(c)
             }
         }
 
