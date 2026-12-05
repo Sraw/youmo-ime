@@ -48,5 +48,5 @@ fn engines_answer_as_kotlin() {
         assert_eq!(differing, known, "case-{n}: the known differences");
         cases += 1;
     }
-    assert!(cases >= 9, "the engine cases: {cases}");
+    assert!(cases >= 10, "the engine cases: {cases}");
 }
