@@ -35,8 +35,8 @@ const MAX_STRETCHES: usize = 4000;
 
 /// `EngineAssets.voiceHomophones`: the user's [words] read as typed with the dictionary's tones (any tone its
 /// character has where unknown); each character's readings all heard.
-pub fn voice_homophones<'d>(assets: &EngineAssets<'d>, words: &[UserWord]) -> VoiceHomophones<'d> {
-    VoiceHomophones::of(words, &|w| voice_word_readings(assets, w), assets.pinyin)
+pub fn voice_homophones(assets: &EngineAssets, words: &[UserWord]) -> VoiceHomophones {
+    VoiceHomophones::of(words, &|w| voice_word_readings(assets, w), assets.voice_chars())
 }
 
 /// `EngineAssets.voiceWordReadings`: per character, as voice reads user words; None if its pinyin does not spell it.
@@ -282,10 +282,10 @@ const TYPED: [&str; 3] = [im::PINYIN, im::SHUANGPIN, im::T9];
 
 /// What an edit holds of the user's words and voice's tables, and the talks said (`VoiceEditsGlue`'s fields).
 #[derive(Default)]
-struct Held<'d> {
+struct Held {
     // the user's words as an edit read them, and voice's table of them, made once per edit by the word taken off
     user_words: Vec<UserWord>,
-    tables: HashMap<Option<Text>, VoiceHomophones<'d>>,
+    tables: HashMap<Option<Text>, VoiceHomophones>,
     // the last talks' stretches as voice kept them, the latest last: a word judged on the stretch voice judged
     talks: VecDeque<Vec<Text>>,
     // as the field's last context said: a field that does not learn keeps none of what was said in it
@@ -293,12 +293,12 @@ struct Held<'d> {
 }
 
 /// `VoiceEditsGlue`: [VoiceEdits] wired into [Engines].
-pub struct VoiceGlue<'d> {
+pub struct VoiceGlue {
     pub edits: VoiceEdits,
-    held: Held<'d>,
+    held: Held,
 }
 
-impl Default for VoiceGlue<'_> {
+impl Default for VoiceGlue {
     fn default() -> Self {
         VoiceGlue { edits: VoiceEdits::new(Simplifier::none()), held: Held { field_learns: true, ..Held::default() } }
     }
@@ -306,12 +306,12 @@ impl Default for VoiceGlue<'_> {
 
 /// [Words] over the engines' parts and what the glue holds.
 struct Reader<'a, 'd> {
-    held: &'a mut Held<'d>,
+    held: &'a mut Held,
     parts: &'a Parts<'d>,
 }
 
 impl<'d> Reader<'_, 'd> {
-    fn homophones(&self, words: &[UserWord]) -> VoiceHomophones<'d> {
+    fn homophones(&self, words: &[UserWord]) -> VoiceHomophones {
         voice_homophones(&self.parts.assets, words)
     }
 
@@ -404,7 +404,7 @@ impl Words for Reader<'_, '_> {
     }
 }
 
-impl<'d> VoiceGlue<'d> {
+impl VoiceGlue {
     /// Texts as the field has them read through [simplifier] (`simplify`).
     pub fn with_simplifier(simplifier: Simplifier) -> Self {
         VoiceGlue { edits: VoiceEdits::new(simplifier), ..Self::default() }
@@ -429,7 +429,7 @@ impl<'d> VoiceGlue<'d> {
     /// `answered`: [im]'s answer [s] to [ev], a commit or app-taken Backspace; [predicting] 联想 showed, [inking]
     /// handwriting over the keys showed. Nothing is followed without [learning].
     #[allow(clippy::too_many_arguments)]
-    fn answered(
+    fn answered<'d>(
         &mut self,
         parts: &Parts<'d>,
         im: &str,
@@ -543,7 +543,7 @@ impl<'d> Engines<'d> {
     }
 
     /// `voiceHomophones`.
-    pub fn voice_homophones(&mut self, words: &[UserWord]) -> VoiceHomophones<'d> {
+    pub fn voice_homophones(&mut self, words: &[UserWord]) -> VoiceHomophones {
         voice_homophones(&self.parts.assets, words)
     }
 

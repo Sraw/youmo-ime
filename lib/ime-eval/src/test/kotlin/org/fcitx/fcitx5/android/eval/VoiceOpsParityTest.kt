@@ -539,6 +539,24 @@ class VoiceOpsParityTest {
                     asked("我们和^")
                 }
             },
+            // the homophones as a value: their words and the user's own, and picked with after the engine is remade
+            { s ->
+                s.apply {
+                    line("@settings")
+                    line("?homophones")
+                    line("@addword", "许婧", "xu'jing")
+                    line("@addword", "李铭", "li'ming")
+                    line("!voicealways", "李铭", "on")
+                    line("?homophones")
+                    pick("我们", "许静和李明")
+                    line("@reopen")
+                    line("@addword", "京华", "jing'hua")
+                    line("?keptpick", SessionDump.esc("我们"), SessionDump.esc("许静和李明精华"))
+                    pick("我们", "许静和李明精华")
+                    line("?homophones")
+                    line("?keptpick", "", SessionDump.esc("精华来了"), SessionDump.esc("京华"))
+                }
+            },
         )
 
         fun Script.nbest() {

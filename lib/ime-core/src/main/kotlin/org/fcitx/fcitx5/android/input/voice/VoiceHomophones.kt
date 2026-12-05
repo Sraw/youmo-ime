@@ -15,11 +15,12 @@ import org.fcitx.fcitx5.android.engine.runtime.UserWord
  * two characters or more; the text keeps its length. Made on the engine's thread, read on any.
  */
 class VoiceHomophones internal constructor(
-    private val words: List<Word>,
-    // every word of the user's: never replaced, nor what is inside one
-    private val own: Set<String>,
+    val words: List<Word>,
+    /** Every word of the user's: never replaced, nor what is inside one. */
+    val own: Set<String>,
     private val chars: (Char) -> IntArray?,
-    private val added: Int = 0,
+    /** How many of [words], first, the user added. */
+    val added: Int = 0,
 ) {
     /** [bonus]: what the word model's log10 odds against it are outweighed by; [ALWAYS] goes in unasked. */
     class Word(val text: String, val readings: List<IntArray>, val bonus: Float = ADDED_BONUS)

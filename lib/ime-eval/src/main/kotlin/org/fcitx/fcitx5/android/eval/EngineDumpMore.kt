@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.input.voice.VoiceEdits
+import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 import org.fcitx.fcitx5.android.input.voice.VoiceRerank
 import java.io.File
 import java.nio.file.Files
@@ -51,7 +52,8 @@ import java.nio.file.Files
  * of the user's words may go in, `Q from to word readings bonus` (as voice's homophones read them); `?voicepick
  * before text blocked...` the text with them put in; `?voicererank before text score...` the n-best reranked:
  * `Q text logProb` for each candidate, then `Q best picked` (picked: with the user's words put in); `?voicealike
- * text...` `Q text alike...`.
+ * text...` `Q text alike...`. `?homophones` the homophones' words as `?voicecands` reads them, then `Q own words added`,
+ * kept: `?keptpick before text blocked...` picks with them, made by the engine then.
  */
 internal class EngineDumpMore(private val host: Host) {
 
@@ -184,6 +186,12 @@ internal class EngineDumpMore(private val host: Host) {
                 val w = it.word
                 q(it.at + it.start, it.at + it.end, esc(w.text), w.readings.joinToString(";") { r -> r.joinToString(",") }, java.lang.Float.floatToRawIntBits(w.bonus))
             }
+            "?homophones" -> e.voiceHomophones(e.userWords()).let { h ->
+                h.words.forEach { w -> q(esc(w.text), w.readings.joinToString(";") { r -> r.joinToString(",") }, java.lang.Float.floatToRawIntBits(w.bonus)) }
+                q("own", h.own.sorted().joinToString(",", transform = ::esc), h.added)
+                homophones = h
+            }
+            "?keptpick" -> q(esc(e.voicePick(checkNotNull(homophones) { "?homophones first" }, SessionDump.unesc(f[2]), SessionDump.unesc(f[1]), texts(f.drop(2)))))
             "?voicepick" -> q(esc(e.voicePick(e.voiceHomophones(e.userWords()), SessionDump.unesc(f[2]), SessionDump.unesc(f[1]), texts(f.drop(2)))))
             "?voicererank" -> rerank(SessionDump.unesc(f[1]), f.drop(2).chunked(2).map { VoiceRerank.Hypothesis(SessionDump.unesc(it[0]), it[1].toFloat()) })
             "?voicealike" -> texts(f).forEach { t -> q(esc(t), *e.voiceAlike(t).map(::esc).toTypedArray()) }
@@ -194,6 +202,9 @@ internal class EngineDumpMore(private val host: Host) {
 
     // the last ask confirmed, for 记住 and its 撤销
     private var ask: VoiceEdits.Ask? = null
+
+    // `?homophones`' value, for `?keptpick` after the engine is remade
+    private var homophones: VoiceHomophones? = null
 
     // the last commit an event answered, for `^` in the voice lines
     private var commit = ""

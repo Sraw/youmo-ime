@@ -13,6 +13,7 @@ use crate::runtime::{UserWord, UserWordKind};
 use crate::text::Text;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
+use std::sync::Arc;
 
 /// `LEARNED_MIN`: a learned word's count past which it takes part.
 pub const LEARNED_MIN: f32 = 3.0;
@@ -38,6 +39,14 @@ pub fn reading(syllable: i32, tone: i32) -> i32 {
 pub fn char_readings(data: &PinyinData, c: u16) -> Option<Vec<i32>> {
     let of = data.char_readings.of(i32::from(c), false);
     (!of.is_empty()).then(|| of.iter().map(|r| reading(r.syllable, r.tone)).collect())
+}
+
+/// Each UTF-16 unit's [char_readings], those with any.
+pub type CharTable = HashMap<u16, Vec<i32>>;
+
+/// [CharTable] of [data]: a copy, so the homophones outlive the engine that read them.
+pub fn char_table(data: &PinyinData) -> CharTable {
+    (0..=u16::MAX).filter_map(|c| char_readings(data, c).map(|r| (c, r))).collect()
 }
 
 /// `Word`: [bonus] what the word model's log10 odds against it are outweighed by.
@@ -88,22 +97,25 @@ pub trait Dictionary {
 
 /// `VoiceHomophones`.
 #[derive(Clone)]
-pub struct VoiceHomophones<'d> {
+pub struct VoiceHomophones {
     words: Vec<Word>,
     // every word of the user's: never replaced, nor what is inside one
     own: HashSet<Text>,
-    data: Option<&'d PinyinData<'d>>,
+    // each character's readings as [reading] packs them, copied once per engine: any thread, any engine's life
+    chars: Option<Arc<CharTable>>,
     added: usize,
     by_first: HashMap<i32, Vec<usize>>,
 }
 
-impl<'d> VoiceHomophones<'d> {
+impl VoiceHomophones {
     /// `NONE`.
     pub fn none() -> Self {
         Self::new(Vec::new(), HashSet::new(), None, 0)
     }
 
-    fn new(words: Vec<Word>, own: HashSet<Text>, data: Option<&'d PinyinData<'d>>, added: usize) -> Self {
+    /// The value as it crosses a door: [words] in order, the first [added] of them added by the user, [own] every word
+    /// of the user's, [chars] each character's readings.
+    pub fn new(words: Vec<Word>, own: HashSet<Text>, chars: Option<Arc<CharTable>>, added: usize) -> Self {
         let mut by_first: HashMap<i32, Vec<usize>> = HashMap::new();
         for (i, w) in words.iter().enumerate() {
             for &r in &w.readings[0] {
@@ -113,7 +125,7 @@ impl<'d> VoiceHomophones<'d> {
                 }
             }
         }
-        VoiceHomophones { words, own, data, added, by_first }
+        VoiceHomophones { words, own, chars, added, by_first }
     }
 
     /// `isEmpty`.
@@ -126,20 +138,34 @@ impl<'d> VoiceHomophones<'d> {
         &self.words
     }
 
+    /// Every word of the user's.
+    pub fn own(&self) -> &HashSet<Text> {
+        &self.own
+    }
+
+    /// How many of [words](Self::words), first, the user added.
+    pub fn added(&self) -> usize {
+        self.added
+    }
+
+    pub fn char_table(&self) -> Option<&Arc<CharTable>> {
+        self.chars.as_ref()
+    }
+
     /// `Span.word`: the word a span may go in as.
     pub fn word(&self, span: &Span) -> &Word {
         &self.words[span.word]
     }
 
     fn chars(&self, c: u16) -> Option<Vec<i32>> {
-        self.data.and_then(|d| char_readings(d, c))
+        self.chars.as_ref().and_then(|t| t.get(&c).cloned())
     }
 
     /// `of`: [words] in `Engines.userWords`' order; [readings_of] None: takes no part.
     pub fn of(
         words: &[UserWord],
         readings_of: &dyn Fn(&UserWord) -> Option<Vec<Vec<i32>>>,
-        data: &'d PinyinData<'d>,
+        chars: Arc<CharTable>,
     ) -> Self {
         let mine: Vec<&UserWord> =
             words.iter().filter(|w| matches!(w.kind, UserWordKind::Added | UserWordKind::Learned)).collect();
@@ -169,7 +195,7 @@ impl<'d> VoiceHomophones<'d> {
         }
         let added: HashSet<&Text> = mine.iter().filter(|w| w.kind == UserWordKind::Added).map(|w| &w.text).collect();
         let n = taking.iter().filter(|w| added.contains(&w.text)).count();
-        Self::new(taking, mine.iter().map(|w| w.text.clone()).collect(), Some(data), n)
+        Self::new(taking, mine.iter().map(|w| w.text.clone()).collect(), Some(chars), n)
     }
 
     /// `candidates`: by where it starts, the longest word first, then as the words have them.
@@ -260,7 +286,7 @@ impl<'d> VoiceHomophones<'d> {
         all.insert(before, Word { text: text.to_vec(), readings, bonus });
         let mut own = self.own.clone();
         own.insert(text.to_vec());
-        Self::new(all, own, self.data, before + 1)
+        Self::new(all, own, self.chars.clone(), before + 1)
     }
 
     /// `pick`: [text] with the user's words put in where the word model takes them: a way of writing it wins over
