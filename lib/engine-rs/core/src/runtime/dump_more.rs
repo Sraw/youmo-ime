@@ -207,7 +207,7 @@ impl More {
                 }
             }
             "?charsyl" => {
-                let all = e.char_syllables(&crate::learn::Simplifier::none());
+                let all = e.char_syllables();
                 for c in texts(f) {
                     let cp = code_points(&c).next().unwrap_or(0);
                     let s =

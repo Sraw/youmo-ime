@@ -10,10 +10,11 @@ use super::learner::{Learner, OnError, locked};
 use super::lexicon::{Lexicon, apostrophed, spaced};
 use super::{UserWord, UserWordKind};
 use crate::learn::LearnLog;
+use crate::learn::backup::backup_control::PutFn;
 use crate::learn::backup::backup_control::{BackupControl, LearningBackups};
 use crate::learn::backup::backup_merge;
 use crate::learn::backup::backups::{self, Backups};
-use crate::learn::backup::learn_backup::{Backup, ListedWord};
+use crate::learn::backup::learn_backup::{AddressData, Backup, ListedWord};
 use crate::learn::backup::restore_stash;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::backup_ops::{BackupOp, BackupResult};
@@ -32,9 +33,17 @@ use std::sync::Arc;
 const MAX_STASH: u64 = 256 << 20;
 
 /// What [Engines] start with beyond their data (`Engines`' constructor's `installFile`, `appVersion`, `legacyFiles`,
-/// `background`).
+/// `background`, `simplifier`, `addresses`, `putAddresses`, `unkept`).
 #[derive(Default)]
 pub struct Start {
+    /// Traditional to simplified as learning reads it, asked once at first need; none: text read as it is.
+    pub simplifier: Option<super::factory::MakeSimplifier>,
+    /// The address bar's learning, carried by backups as is.
+    pub addresses: Option<Box<dyn Fn() -> Option<AddressData>>>,
+    /// A backup's address book merged into the app's (true) or replacing it (false).
+    pub put_addresses: Option<Box<PutFn<'static, AddressData>>>,
+    /// Told once per record opened when learning first fails to reach disk.
+    pub unkept: Option<Arc<dyn Fn() + Send + Sync>>,
     /// Where this install's id lives, outside backups; none means a new install each start.
     pub install_file: Option<Arc<dyn LogFile>>,
     /// Named in backups.
@@ -62,13 +71,20 @@ impl<'d> Engines<'d> {
             let mut l = learner.borrow_mut();
             l.legacy_files = start.legacy_files;
             l.background = start.background.clone();
+            l.unkept = start.unkept;
             (l.files().cloned(), l.on_error().clone(), l.clock().clone())
         };
         let dir = files.as_ref().map(|d| d.dir(backups::DIR));
         let id = backups::install_id(start.install_file.as_deref(), &|e| on_error(e));
         let made = Backups::new(dir, id, on_error.clone(), start.background, clock.clone());
         let drop = self.upkeep.drop_asked.clone();
-        let control = control(made, clock, &start.app_version, learner.clone(), lexicon, files.clone(), drop);
+        let mut control = control(made, clock, &start.app_version, learner.clone(), lexicon, files.clone(), drop);
+        if let (Some(get), Some(put)) = (start.addresses, start.put_addresses) {
+            control = control.addresses(get, put);
+        }
+        self.parts.assets.simplified.set(start.simplifier);
+        let s = self.parts.assets.simplified.clone();
+        self.voice = super::voice::VoiceGlue::simplified_by(Box::new(move |t| s.get().simplify(t)));
         let errors = on_error.clone();
         learner.borrow_mut().on_open = Some(Box::new(move |l: &mut LearnLog| {
             if let Err(e) = claim(id, l) {

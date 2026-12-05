@@ -53,6 +53,8 @@ pub struct Learner {
     pub legacy_files: Files,
     /// Told the record as it opens.
     pub on_open: Option<OnOpen>,
+    /// Told once per record opened when learning first fails to reach disk (`unkept`).
+    pub unkept: Option<Arc<dyn Fn() + Send + Sync>>,
 }
 
 pub(super) fn locked<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -75,6 +77,7 @@ impl Learner {
             background: None,
             legacy_files: Vec::new(),
             on_open: None,
+            unkept: None,
         }
     }
 
@@ -109,6 +112,10 @@ impl Learner {
         let options = LogOptions {
             on_error: self.on_error.clone(),
             background: self.background.clone(),
+            unkept: match self.unkept.clone() {
+                Some(u) => Box::new(move || u()),
+                None => Box::new(|| {}),
+            },
             ..LogOptions::default()
         };
         let shared = Arc::new(Mutex::new(LearnLog::new(file, self.clock.clone(), options)));
@@ -318,4 +325,25 @@ fn kept_aside(dir: &dyn UserFiles) -> Files {
         }
     }
     names.into_iter().filter(|n| is_aside(log::FILE, n)).map(|n| dir.file(&n)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::learn::clock::SystemClock;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[test]
+    fn learning_that_reaches_no_disk_is_told_once_per_record() {
+        let told = Arc::new(AtomicUsize::new(0));
+        let t = told.clone();
+        let mut learner = Learner::new(None, Arc::new(SystemClock { offset: 0 }), Arc::new(|_| {}));
+        learner.unkept = Some(Arc::new(move || {
+            t.fetch_add(1, Ordering::SeqCst);
+        }));
+        let log = learner.log();
+        locked(&log).add_english(&crate::text::u16s("hello"), true);
+        locked(&log).add_english(&crate::text::u16s("world"), true);
+        assert_eq!(told.load(Ordering::SeqCst), 1);
+    }
 }

@@ -94,6 +94,8 @@ pub struct EngineAssets<'d> {
     drawn: RefCell<HashMap<String, bool>>,
     keyed_parts: RefCell<HashMap<PartsKey, Rc<KeyedParts<'static>>>>,
     reads_ahead: bool,
+    /// `simplified`: traditional to simplified as learning reads it, set by the engine's start.
+    pub simplified: Rc<super::factory::Simplified>,
     // the rerankers made reading ahead, while a session keeps them
     reading_ahead: RefCell<Vec<std::rc::Weak<RefCell<crate::rerank::Reading<'d, 'd>>>>>,
 }
@@ -130,6 +132,7 @@ impl<'d> EngineAssets<'d> {
             drawn: RefCell::default(),
             keyed_parts: RefCell::default(),
             reads_ahead: false,
+            simplified: Rc::default(),
             reading_ahead: RefCell::default(),
         }
     }
@@ -246,6 +249,10 @@ impl<'d> EngineAssets<'d> {
     pub fn with_shelf(mut self, shelf: Option<super::shelf::Shelf<'d>>) -> Self {
         self.shelf = shelf;
         self
+    }
+
+    pub fn blobs(&self) -> &'d dyn Blobs {
+        self.blobs
     }
 
     pub fn shelf(&self) -> Option<&super::shelf::Shelf<'d>> {
@@ -372,8 +379,12 @@ impl<'d> EngineAssets<'d> {
 
     pub fn candidate_readings(&self) -> &CandidateReadings<'d> {
         let (data, index) = (self.pinyin, self.index);
-        self.readings
-            .get_or_init(|| CandidateReadings::new(data, index, &data.tones, Box::new(|t: &str| t.to_string())))
+        self.readings.get_or_init(|| {
+            let simplified = self.simplified.clone();
+            let simplify =
+                Box::new(move |t: &str| crate::text::lossy(&simplified.get().simplify(&crate::text::u16s(t))));
+            CandidateReadings::new(data, index, &data.tones, simplify)
+        })
     }
 }
 

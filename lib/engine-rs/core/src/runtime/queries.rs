@@ -10,7 +10,6 @@ use super::engines::Engines;
 use super::lexicon::entry_of;
 use super::{UserWord, UserWordKind};
 use crate::lattice::{ModelScores, TextWords};
-use crate::learn::Simplifier;
 use crate::learn::imported::spelled;
 use crate::text::{Text, code_points, lossy, u16s};
 use crate::user::RareGrid;
@@ -133,11 +132,11 @@ impl<'d> Engines<'d> {
         texts.iter().map(|t| words.log_prob_after(t, &[])).collect()
     }
 
-    /// `charSyllables`: each character's readings, a traditional one read through its simplified ([simplifier]).
-    pub fn char_syllables(&mut self, simplifier: &Simplifier) -> HashMap<u32, Vec<i32>> {
+    /// `charSyllables`: each character's readings, a traditional one read through its simplified.
+    pub fn char_syllables(&mut self) -> HashMap<u32, Vec<i32>> {
         let data = self.parts.assets.pinyin;
         let by_char = crate::lattice::char_readings_of(&data.dictionary, &data.vocabulary);
-        simplifier.with_traditional(&by_char)
+        self.parts.assets.simplified.get().with_traditional(&by_char)
     }
 
     /// `charReading`: likeliest first, `zhang/chang`; empty for none.

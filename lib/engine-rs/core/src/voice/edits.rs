@@ -110,10 +110,14 @@ impl Cell {
 // a range of cells, end excluded
 type Range = (usize, usize);
 
+/// Traditional to simplified, as learning reads text.
+pub type SimplifyText = Box<dyn Fn(&[u16]) -> Text>;
+
 /// `VoiceEdits`.
 #[derive(Default)]
 pub struct VoiceEdits {
-    simplifier: Simplifier,
+    // none: as it is
+    simplify: Option<SimplifyText>,
     cells: Option<Vec<Cell>>,
     next_id: i32,
     // -1 while not known: voice's anchor not read yet, or a Backspace over what cannot be counted
@@ -136,11 +140,16 @@ pub struct VoiceEdits {
 impl VoiceEdits {
     /// The constructor, [simplifier] as `simplify`.
     pub fn new(simplifier: Simplifier) -> Self {
-        VoiceEdits { simplifier, cursor: -1, gap_at: -1, ..Default::default() }
+        Self::simplified_by(Box::new(move |t| simplifier.simplify(t)))
+    }
+
+    /// As [VoiceEdits::new], the simplifier asked at its first use.
+    pub fn simplified_by(simplify: SimplifyText) -> Self {
+        VoiceEdits { simplify: Some(simplify), cursor: -1, gap_at: -1, ..Default::default() }
     }
 
     fn simplify(&self, t: &[u16]) -> Text {
-        self.simplifier.simplify(t)
+        self.simplify.as_ref().map_or_else(|| t.to_vec(), |s| s(t))
     }
 
     /// `open`: whether a window is followed.

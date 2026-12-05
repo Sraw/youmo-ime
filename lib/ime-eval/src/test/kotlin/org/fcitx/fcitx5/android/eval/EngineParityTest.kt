@@ -46,6 +46,9 @@ class EngineParityTest {
             File(files, InputMethodCatalog.CHAIZI_DATA).writeText(CHAIZI)
             File(parity, "english/fixture.data").copyTo(File(files, InputMethodCatalog.ENGLISH_DATA), overwrite = true)
             File(parity, "stroke/stroke.data").copyTo(File(files, InputMethodCatalog.STROKE_DATA), overwrite = true)
+            // OpenCC's tables as the app ships them, for `@simplifier opencc`
+            val learn = File(parity.canonicalFile.parentFile.parentFile.parentFile, "app/src/main/assets/learn")
+            for (name in listOf("TSCharacters.txt", "STCharacters.txt")) File(learn, name).copyTo(File(files, "learn/$name"), overwrite = true)
             // 五笔拼音 over the 五笔 fixture: its own options and lookup are what differ
             // 五笔 98's as its 86's: which table a word was learned in is what differs
             val tables = listOf("wubi" to "wbx", "wubi" to "wbpy", "wubi" to "wbx98", "wubi" to "wbpy98", "cangjie" to "cj", "zrm" to "zrm", "erbi" to "erbi")
@@ -692,6 +695,23 @@ class EngineParityTest {
                 s.lines += "!removeitems\tDEMOTED"
                 s.lines += "!overview"
                 s.typing(10, typed = s::demoting)
+            },
+            // learning read through OpenCC's tables: traditional text before what is typed; then without them again
+            { s ->
+                s.set("simplifier\topencc", "userdir\t11", "settings")
+                s.letters(InputMethodCatalog.PINYIN)
+                for (before in listOf("東亞", "個業", "書與樂", "親臨", "兩個")) {
+                    s.lines += "@context\t${s.im}\ton\t$before\ts\t-"
+                    s.typing(12)
+                }
+                s.lines += "?charsyl\t東\t亞\t個\t萬\t万"
+                s.lines += "!overview"
+                s.set("simplifier\t-", "reopen")
+                s.lines += "?charsyl\t東\t亞"
+                for (before in listOf("東亞", "書與樂")) {
+                    s.lines += "@context\t${s.im}\ton\t$before\ts\t-"
+                    s.typing(8)
+                }
             },
         )
 
