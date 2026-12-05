@@ -1,0 +1,27 @@
+@settings
+?homophones
+Q	own		0
+@addword	许婧	xu'jing
+Q	1
+@addword	李铭	li'ming
+Q	1
+!voicealways	李铭	on
+L	Done	0
+?homophones
+Q	许婧	2931;1140	1069547520
+Q	李铭	1411;1674	2139095040
+Q	own	李铭,许婧	2
+?voicepick	我们	许静和李明
+Q	许婧和李铭
+@reopen
+@addword	京华	jing'hua
+Q	1
+?keptpick	我们	许静和李明精华
+Q	许婧和李铭精华
+?voicepick	我们	许静和李明精华
+Q	许静和李明精华
+?homophones
+Q	京华	1137;1026	1069547520
+Q	own	京华	1
+?keptpick		精华来了	京华
+Q	精华来了

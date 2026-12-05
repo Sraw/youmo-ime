@@ -42,6 +42,8 @@ pub struct More {
     ask: Option<Ask>,
     // the last commit an event answered, for `^` in the voice lines
     commit: Text,
+    // `?homophones`' value, for `?keptpick` after the engine is remade
+    homophones: Option<crate::voice::homophones::VoiceHomophones>,
 }
 
 fn q(out: &mut String, fields: &[String]) {
@@ -327,6 +329,23 @@ impl More {
                         ],
                     );
                 }
+            }
+            "?homophones" => {
+                let words = e.all_user_words();
+                let h = e.voice_homophones(&words);
+                for w in h.words() {
+                    let readings: Vec<String> = w.readings.iter().map(|r| joined(r, ",")).collect();
+                    q(out, &[esc(&w.text), readings.join(";"), (w.bonus.to_bits() as i32).to_string()]);
+                }
+                let mut own: Vec<&Text> = h.own().iter().collect();
+                own.sort();
+                let own: Vec<String> = own.into_iter().map(|t| esc(t)).collect();
+                q(out, &["own".into(), own.join(","), h.added().to_string()]);
+                self.homophones = Some(h);
+            }
+            "?keptpick" => {
+                let h = self.homophones.as_ref().expect("?homophones first");
+                q(out, &[esc(&e.voice_pick(h, &unesc(f[2]), &unesc(f[1]), &texts(&f[2..])))]);
             }
             "?voicepick" => {
                 let words = e.all_user_words();

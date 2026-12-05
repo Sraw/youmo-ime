@@ -115,7 +115,7 @@ pub struct Engines<'d> {
     stroke_remembered: Option<Text>,
     pub(super) upkeep: super::upkeep::Upkeep<'d>,
     // 语音先问再记 follows voice text as the user edits it; on Engines, not a session, since adding a word drops sessions
-    pub(super) voice: super::voice::VoiceGlue<'d>,
+    pub(super) voice: super::voice::VoiceGlue,
 }
 
 impl<'d> Engines<'d> {

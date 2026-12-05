@@ -844,3 +844,39 @@ mod saves {
         });
     }
 }
+
+#[cfg(test)]
+mod homophones {
+    use super::tests::fixture;
+    use crate::text::u16s;
+    use crate::voice::homophones::{CharTable, VoiceHomophones, Word, char_readings, char_table};
+    use std::collections::{HashMap, HashSet};
+    use std::sync::Arc;
+
+    #[test]
+    fn the_copied_readings_are_the_data_s() {
+        let buf =
+            std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/engine-ops/voice.data")).expect("voice.data");
+        let data = crate::PinyinData::open(&buf, true).expect("it opens");
+        let table = char_table(&data);
+        assert!(table.len() > 100, "{}", table.len());
+        for c in 0..=u16::MAX {
+            assert_eq!(table.get(&c).cloned(), char_readings(&data, c), "{c:#x}");
+        }
+        assert!(fixture(|e| e.parts.assets.voice_chars().len() == char_table(e.parts.assets.pinyin).len()));
+    }
+
+    // the decoder's thread reads them, and keeps the last after the engine is remade
+    #[test]
+    fn homophones_cross_threads_as_a_value() {
+        let heard = u16s("东亚");
+        let chars: CharTable = HashMap::from([(heard[0], vec![101]), (heard[1], vec![202])]);
+        let word = Word { text: u16s("冬压"), readings: vec![vec![101], vec![202]], bonus: f32::INFINITY };
+        let h = VoiceHomophones::new(vec![word], HashSet::from([u16s("冬压")]), Some(Arc::new(chars)), 1);
+        fn sendable<T: Send + Sync>(_: &T) {}
+        sendable(&h);
+        let here = h.candidates(&heard).len();
+        let there = std::thread::spawn(move || h.candidates(&heard).len()).join().expect("read on another thread");
+        assert_eq!((here, there), (1, 1));
+    }
+}

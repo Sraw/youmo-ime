@@ -18,6 +18,7 @@ use std::collections::HashMap;
 use std::io;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Arc;
 
 /// `InputMethodCatalog`'s data names, as the text pack lays them out.
 pub mod files {
@@ -94,6 +95,8 @@ pub struct EngineAssets<'d> {
     drawn: RefCell<HashMap<String, bool>>,
     keyed_parts: RefCell<HashMap<PartsKey, Rc<KeyedParts<'static>>>>,
     reads_ahead: bool,
+    // voice's copy of each character's readings, made at the first homophones
+    voice_chars: OnceCell<Arc<crate::voice::homophones::CharTable>>,
     /// `simplified`: traditional to simplified as learning reads it, set by the engine's start.
     pub simplified: Rc<super::factory::Simplified>,
     // the rerankers made reading ahead, while a session keeps them
@@ -132,6 +135,7 @@ impl<'d> EngineAssets<'d> {
             drawn: RefCell::default(),
             keyed_parts: RefCell::default(),
             reads_ahead: false,
+            voice_chars: OnceCell::new(),
             simplified: Rc::default(),
             reading_ahead: RefCell::default(),
         }
@@ -249,6 +253,11 @@ impl<'d> EngineAssets<'d> {
     pub fn with_shelf(mut self, shelf: Option<super::shelf::Shelf<'d>>) -> Self {
         self.shelf = shelf;
         self
+    }
+
+    /// Voice's copy of each character's readings ([`crate::voice::homophones::char_table`]), made once.
+    pub fn voice_chars(&self) -> Arc<crate::voice::homophones::CharTable> {
+        self.voice_chars.get_or_init(|| Arc::new(crate::voice::homophones::char_table(self.pinyin))).clone()
     }
 
     pub fn blobs(&self) -> &'d dyn Blobs {
