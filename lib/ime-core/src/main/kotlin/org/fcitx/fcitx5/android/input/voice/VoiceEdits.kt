@@ -53,7 +53,7 @@ class VoiceEdits(
         val heard: String,
         val replaces: String?,
         val hint: Boolean,
-        internal val cells: Set<Int> = emptySet(),
+        val cells: Set<Int> = emptySet(),
         val always: Boolean = false,
         val added: Boolean = false,
     )

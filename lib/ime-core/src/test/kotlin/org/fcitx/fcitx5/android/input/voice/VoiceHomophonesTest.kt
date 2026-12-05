@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.engine.runtime.UserWord.Kind.LEARNED
 import org.fcitx.fcitx5.android.input.voice.VoiceHomophones.Companion.reading
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -114,6 +115,23 @@ class VoiceHomophonesTest {
             row("a word a table remembered is never put in: its code is no reading", listOf(learned("徐婧", 9f).copy(table = "wbx")), "徐静", "徐静"),
             row("yet it is the user's own word, never replaced", listOf(added("徐婧"), learned("徐静", 9f).copy(table = "wbx")), "徐静来了", "徐静来了"),
         )
+    }
+
+    @Test
+    fun `made from its parts across a binding, it answers as made from the user's words`() {
+        val texts = listOf("徐静", "找一下徐静，和瑞", "徐静来了", "公式", "许静")
+        val built = homophones(added("何芮"), learned("徐婧", 9f), learned("徐静", 1f))
+        val parts = VoiceHomophones.of(
+            listOf(VoiceHomophones.Word("何芮", readings(added("何芮"))), VoiceHomophones.Word("徐婧", readings(added("徐婧")), VoiceHomophones.LEARNED_BONUS)),
+            own = setOf("何芮", "徐婧", "徐静"),
+            chars = { chars[it] },
+            added = 1,
+        )
+        assertEquals(texts.map { replaced(built, it) }, texts.map { replaced(parts, it) })
+        // one added after: placed after the one added before, as on the engine's own
+        val more = listOf(built, parts).map { it.withAdded("婧攻", readings(added("婧攻"))) }
+        assertEquals(texts.map { replaced(more[0], it) }, texts.map { replaced(more[1], it) })
+        assertThrows(IllegalArgumentException::class.java) { VoiceHomophones.of(emptyList(), emptySet(), { null }, added = 1) }
     }
 
     @Test

@@ -174,6 +174,21 @@ class EnginesBackupTest {
         engines(dir, MemoryFiles().file("learn.install")).use { assertFalse(it.backup(BackupOp.Kept).backups.single().own) }
     }
 
+    // a next engine must not open the files a closed one still writes; warm-ups write nothing and are not waited for
+    @Test
+    fun aClosedEnginesWritesAreWaitedForNotItsWarmUps() {
+        val background = ArrayList<Runnable>()
+        val warmUps = ArrayList<Runnable>()
+        val phone = Engines(::load, MemoryFiles(), installFile = MemoryFiles().file("learn.install"), warmUps = { warmUps += it }, background = { background += it })
+        assertTrue(phone.awaitWrites(0))
+        phone.pick("ba", char(0, 2))
+        phone.close()
+        assertTrue(warmUps.isNotEmpty())
+        assertFalse(phone.awaitWrites(10))
+        background.removeAt(0).run()
+        assertTrue(phone.awaitWrites(0))
+    }
+
     // a settings backup restored while the engine was stopped: merged as it starts, then gone
     @Test
     fun aSettingsBackupsLearningIsMergedAtTheStart() {

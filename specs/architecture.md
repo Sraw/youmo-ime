@@ -84,7 +84,9 @@ One process. Inside it:
 - **`record-compaction`** (`Engines`' `background`, `JvmThreads.each` unless a test gives its own): a daemon thread for each
   compaction of a user log (`RecordStore`), at most every few thousand records, and each backup's write. The host thread, which learns, reads the
   counts; this thread writes and syncs them to a new file, which the next append on the host
-  thread puts in place.
+  thread puts in place. Closing the engine (`EngineBridge.close`, through `EngineChoice`) waits on the host thread up
+  to 5 s for this engine's own compactions and backups, counted apart from the process's `BackgroundWork`; if they
+  outlast that, the next engine is made only after they end (up to 30 s more), and of the same kind till the process restarts.
 - **`engine-warm-up`** (`Engines`' `warmUps`, `JvmThreads.each`): a daemon thread for each warm-up (a `WarmUp`, its steps in order), once for each `Engines` (made
   anew as the host starts again after it stopped, `EngineBridge.close()`): pinyin's data and word index
   as the first field starts in a Chinese input method (全拼, 双拼, 九键, a table; not in
