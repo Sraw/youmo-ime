@@ -293,6 +293,16 @@ class VoiceHomophones internal constructor(
         // by Char, as the characters' readings are looked up: a word with one beyond the BMP has none and is no candidate
         internal fun isHan(c: Char): Boolean = Character.isIdeographic(c.code)
 
+        /**
+         * As an engine across a binding built it: [words] in their order, the first [added] of them added by hand; [own]
+         * every word of the user's; [chars] a character's readings as [reading] packs them, null for none (a copy, not the
+         * engine's mapped table, so the value outlives the engine).
+         */
+        fun of(words: List<Word>, own: Set<String>, chars: (Char) -> IntArray?, added: Int): VoiceHomophones {
+            require(added in 0..words.size) { "added $added of ${words.size} words" }
+            return VoiceHomophones(words, own, chars, added)
+        }
+
         /** [words] in Engines.userWords' order; [readingsOf] null: takes no part. */
         fun of(
             words: List<UserWord>,

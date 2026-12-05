@@ -102,7 +102,7 @@ class Engines(
     unkept: () -> Unit = {},
     /** Test seam for the record's appends: a test's refuses a write as a full disk would (EnginesRecordFaultTest). */
     openAppend: (LogFile) -> OutputStream = LogFile::append,
-) : Closeable {
+) : EngineDoors {
 
     private val hostThread = HostThread(offHostThread)
 
@@ -143,8 +143,11 @@ class Engines(
     // internal: a test sees what the warm-ups built (EnginesWarmUpTest)
     internal val assets = EngineAssets(blobs, onError, kernel, emojiShows, textShows)
 
+    // this engine's writes of the user's data, which a next engine must not overlap ([awaitWrites])
+    private val writes = BackgroundCount()
+
     // counted; by default a fresh thread per compaction, none kept, so logs reopened after close() still have one
-    private val compactions = BackgroundWork.counted(background)
+    private val compactions = writes.counted(BackgroundWork.counted(background))
 
     // counted for the debug build's idle signal (BackgroundWork)
     private val warmUps = BackgroundWork.counted(warmUps)
@@ -191,16 +194,16 @@ class Engines(
     private val voiceEdits = VoiceEditsGlue(words, lexicon, assets) { simplified.simplify(it) }
 
     /** Does [op] in [im], the input method in use; [act] has the host send a long press's event for a candidate index. */
-    fun learning(
+    override fun learning(
         im: String?,
         op: LearningOp,
         /** As the host shows it (繁體 via chttrans), which the op names. */
-        shown: (String) -> String = { it },
-        act: (event: Int, index: Int, text: String) -> Boolean = { event, index, _ -> pressShown(im, event, index) },
+        shown: (String) -> String,
+        act: ((event: Int, index: Int, text: String) -> Boolean)?,
     ): LearningResult = checked {
         // what was said is learning data too: a clear forgets it
         if (op is LearningOp.ClearRecent || op is LearningOp.ClearLearned) voiceEdits.end()
-        learner.apply(im, op, shown, act)
+        learner.apply(im, op, shown, act ?: { event, index, _ -> pressShown(im, event, index) })
     }
 
     // false with no keyboard made, where a pair would make one just to take it
@@ -210,7 +213,7 @@ class Engines(
     internal fun learnLog(): LearnLog = learner.learnLog()
 
     /** 「用我的输入习惯」: [LearningFacade.useHabits]. */
-    var useHabits: Boolean
+    override var useHabits: Boolean
         get() = checked { learner.useHabits }
         set(value) {
             hostThread.check()
@@ -219,29 +222,29 @@ class Engines(
             if (!value) voiceEdits.end()
         }
 
-    fun userWords(): List<UserWord> = checked { words.userWords() }
+    override fun userWords(): List<UserWord> = checked { words.userWords() }
 
-    fun userWords(kind: UserWord.Kind): List<UserWord> = checked { words.userWords(kind) }
+    override fun userWords(kind: UserWord.Kind): List<UserWord> = checked { words.userWords(kind) }
 
-    fun userWordCounts(): Map<UserWord.Kind, Int> = checked { words.userWordCounts() }
+    override fun userWordCounts(): Map<UserWord.Kind, Int> = checked { words.userWordCounts() }
 
     /** 「二笔：打不出，前面几码就上屏了 X」. */
-    fun sameCodes(texts: Collection<String>, ims: Collection<String>): Map<String, List<Pair<String, String>>> = checked { words.sameCodes(texts, ims) }
+    override fun sameCodes(texts: Collection<String>, ims: Collection<String>): Map<String, List<Pair<String, String>>> = checked { words.sameCodes(texts, ims) }
 
-    fun pinyinOf(text: String): String? = checked { words.pinyinOf(text) }
+    override fun pinyinOf(text: String): String? = checked { words.pinyinOf(text) }
 
-    fun pinyinsOf(texts: Collection<String>): Map<String, String?> = checked { words.pinyinsOf(texts) }
+    override fun pinyinsOf(texts: Collection<String>): Map<String, String?> = checked { words.pinyinsOf(texts) }
 
-    fun wordBoundaries(texts: Collection<String>): Map<String, IntArray> = checked { words.wordBoundaries(texts) }
+    override fun wordBoundaries(texts: Collection<String>): Map<String, IntArray> = checked { words.wordBoundaries(texts) }
 
     // the dictionary has simplified characters only: copied traditional text (公園) is read through them
     private val charReadings by lazy(LazyThreadSafetyMode.NONE) { simplified.withTraditional(words.charSyllables()) }
 
-    fun charSyllables(): Map<Int, IntArray> = checked { charReadings }
+    override fun charSyllables(): Map<Int, IntArray> = checked { charReadings }
 
-    fun logProbs(texts: List<String>): FloatArray = checked { words.logProbs(texts) }
+    override fun logProbs(texts: List<String>): FloatArray = checked { words.logProbs(texts) }
 
-    fun voiceHomophones(words: List<UserWord>): VoiceHomophones = checked { this.words.voiceHomophones(words) }
+    override fun voiceHomophones(words: List<UserWord>): VoiceHomophones = checked { this.words.voiceHomophones(words) }
 
     /** Tests' gate in place of the user's 生僻字屏蔽 ([UserLexicon.gateOverride]); read at the next [reload]. */
     internal var rareGate: CharGate?
@@ -259,39 +262,39 @@ class Engines(
     /** For the tests: 长句联想's trees made over the current model. */
     internal val longTreesMade: Int get() = lexicon.madeUser()?.longs?.made ?: 0
 
-    fun rareHeld(texts: Collection<String>, keep: Boolean = false): Set<String> = checked { words.rareHeld(texts, keep) }
+    override fun rareHeld(texts: Collection<String>, keep: Boolean): Set<String> = checked { words.rareHeld(texts, keep) }
 
-    fun rareGrid(): RareGrid? = checked { words.rareGrid() }
+    override fun rareGrid(): RareGrid? = checked { words.rareGrid() }
 
     /** [text] blocked or held back by 生僻字屏蔽: what traditional output does not write ([org.fcitx.fcitx5.android.host.Chttrans]). */
-    fun withheld(text: String): Boolean = checked { lexicon.withheld(text) }
+    override fun withheld(text: String): Boolean = checked { lexicon.withheld(text) }
 
     /** [VoiceHomophones.pick] on [text] after [before], the stretches the dictionary allows: one call for both. */
-    fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>): String =
+    override fun voicePick(homophones: VoiceHomophones, text: String, before: String, blocked: List<String>): String =
         checked { words.voicePick(homophones, text, before, blocked) }
 
     /** Same-sounding writings of [text] for voice to type in its place ([EngineAssets.voiceAlike]). */
-    fun voiceAlike(text: String): List<String> = checked { words.voiceAlike(text) }
+    override fun voiceAlike(text: String): List<String> = checked { words.voiceAlike(text) }
 
     fun charReading(c: String): String = checked { words.charReading(c) }
 
     /** Adds [text] read as [pinyin] ([WordLists.entry]); false if it does not read so. */
-    fun addWord(text: String, pinyin: String): Boolean = checked { words.addWord(text, pinyin) }
+    override fun addWord(text: String, pinyin: String): Boolean = checked { words.addWord(text, pinyin) }
 
     /** False if [text] does not read as [pinyin]. */
-    fun blockWord(text: String, pinyin: String): Boolean = checked { words.blockWord(text, pinyin) }
+    override fun blockWord(text: String, pinyin: String): Boolean = checked { words.blockWord(text, pinyin) }
 
     /** An added word becomes untypeable, a learned one forgotten, a blocked one offered again. */
     fun removeWord(word: UserWord) = removeWords(listOf(word))
 
     /** Writes the list once. */
-    fun removeWords(words: Collection<UserWord>) = checked { this.words.removeWords(words) }
+    override fun removeWords(words: Collection<UserWord>) = checked { this.words.removeWords(words) }
 
-    fun englishWords(): List<UserWord> = checked { words.englishWords() }
+    override fun englishWords(): List<UserWord> = checked { words.englishWords() }
 
-    fun addEnglishWord(text: String): Boolean = checked { words.addEnglishWord(text) }
+    override fun addEnglishWord(text: String): Boolean = checked { words.addEnglishWord(text) }
 
-    fun forgetEnglishWords(texts: Collection<String>) = checked { words.forgetEnglishWords(texts) }
+    override fun forgetEnglishWords(texts: Collection<String>) = checked { words.forgetEnglishWords(texts) }
 
     fun restoreEnglishCorrection(texts: Collection<String>) = checked { words.restoreEnglishCorrection(texts) }
 
@@ -299,19 +302,19 @@ class Engines(
     data class Imported(val added: Int, val blocked: Int, val unread: Int, val learned: Int = 0, val imported: Int = 0)
 
     /** [file] names the list. */
-    fun importWords(lines: Sequence<String>, file: String = ""): Imported = checked { words.importWords(lines, file) }
+    override fun importWords(lines: Sequence<String>, file: String): Imported = checked { words.importWords(lines, file) }
 
     /** Oldest first. */
-    fun importBatches(): List<ImportLayer.Batch> = checked { learner.imports.batches() }
+    override fun importBatches(): List<ImportLayer.Batch> = checked { learner.imports.batches() }
 
     /** Words only imported, of [batch] if given (来自导入). */
     fun importedWords(batch: Int? = null): List<ImportLayer.Word> = checked { learner.imports.words(batch) }
 
     /** The user's own words stay; how many went, null for no such batch. */
-    fun dropImport(batch: Int): Int? = checked { learner.imports.drop(batch) }
+    override fun dropImport(batch: Int): Int? = checked { learner.imports.drop(batch) }
 
     /** 撤销 of [dropImport]: false if the record was reread since. */
-    fun restoreImport(batch: Int): Boolean = checked { learner.imports.restore(batch) }
+    override fun restoreImport(batch: Int): Boolean = checked { learner.imports.restore(batch) }
 
     fun exportWords(): List<String> = checked { words.exportWords() }
 
@@ -363,7 +366,7 @@ class Engines(
      * re-read what is shown ([Keyboard.RECALL]); a layout's own groups alone remake only the session typing on
      * them, told the field's text ([KeyboardPair.dropKeyed]).
      */
-    var settings = EngineSettings()
+    override var settings = EngineSettings()
         set(value) {
             hostThread.check()
             if (value == field) return
@@ -420,7 +423,7 @@ class Engines(
     private var strokeRemembered: String? = null
 
     /** Nothing picked is learned unless [learning]; [payload] as [Keyboard.onEvent]. */
-    fun onEvent(im: String, event: Int, arg: Int, learning: Boolean = true, payload: Action? = null): Snapshot {
+    override fun onEvent(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?): Snapshot {
         hostThread.check()
         if (im in FieldContext.LATIN_IMS) syncLatin()
         // a layout's own-keyboard code with none told: swallowed, nothing changed, never handed back to be typed
@@ -456,31 +459,31 @@ class Engines(
     }
 
     /** Voice's [text] of one talk with [before] the cursor (null: unread), followed as the user edits it when habits are used. Called only where the app's switch is on and the field learns; [hinted]: the one-time hint was already said. */
-    fun voiceSaid(text: String, before: String?, hinted: Boolean) = checked {
+    override fun voiceSaid(text: String, before: String?, hinted: Boolean) = checked {
         voiceEdits.edits.hinted = hinted
         if (learner.useHabits) voiceEdits.edits.said(text, before) else voiceEdits.end()
     }
 
     /** A talk's stretches as voice kept them, for 记住 to be judged on the stretch voice judged; none kept with habits off. */
-    fun voiceStretches(texts: List<String>) = checked { if (learner.useHabits) voiceEdits.stretches(texts) }
+    override fun voiceStretches(texts: List<String>) = checked { if (learner.useHabits) voiceEdits.stretches(texts) }
 
     /** [VoiceEdits.putIn]. */
-    fun voicePutIn(text: String): VoiceEdits.Reply = checked { voiceEdits.edits.putIn(text) }
+    override fun voicePutIn(text: String): VoiceEdits.Reply = checked { voiceEdits.edits.putIn(text) }
 
     /** [VoiceEdits.confirm]. */
-    fun voiceConfirm(before: String?, after: String?): VoiceEdits.Ask? = checked { voiceEdits.edits.confirm(before, after) }
+    override fun voiceConfirm(before: String?, after: String?): VoiceEdits.Ask? = checked { voiceEdits.edits.confirm(before, after) }
 
     /** Stops following voice text: another field, input finished. */
-    fun voiceEditsEnd() = checked { voiceEdits.end() }
+    override fun voiceEditsEnd() = checked { voiceEdits.end() }
 
     /** For the tests. */
     internal val voiceEditsHoldWords: Boolean get() = voiceEdits.holdsWords
 
     /** 「记住」 tapped: [ask]'s word added; false if it does not read so. */
-    fun voiceRemember(ask: VoiceEdits.Ask): Boolean = checked { voiceEdits.remember(ask) }
+    override fun voiceRemember(ask: VoiceEdits.Ask): Boolean = checked { voiceEdits.remember(ask) }
 
     /** 撤销 of [voiceRemember]: unadded, nothing forgotten (UserLexicon.unAdd). */
-    fun voiceForget(ask: VoiceEdits.Ask) = checked { voiceEdits.forget(ask) }
+    override fun voiceForget(ask: VoiceEdits.Ask) = checked { voiceEdits.forget(ask) }
 
     // the factory's, whose pinyin blocks a polyphone by its parts in the reading shown
     private val candidateReadings get() = factory.candidateReadings
@@ -532,7 +535,7 @@ class Engines(
      * converts, e.g. 繁體). Null if gone or without Han. Looked-up characters get their card; others their reading
      * via [readingsOf]; past [WordCard.MAX_CHARS] the line alone. Usually under 1 ms; a 200-character phrase 2–4 ms.
      */
-    fun card(im: String, index: Int, text: String, paged: Boolean = false, shown: (String) -> String = { it }): CandidateCard? = checked {
+    override fun card(im: String, index: Int, text: String, paged: Boolean, shown: (String) -> String): CandidateCard? = checked {
         val id = pairs.shownSession(im)
         val session = sessions[id] ?: return@checked null
         val at = index + if (paged) keyboards[id]?.first ?: 0 else 0
@@ -575,7 +578,7 @@ class Engines(
     }
 
     /** A word card's row tapped: from the data alone, not the session. */
-    fun charCardOf(char: String, reading: CardReading?): CharCard? = checked {
+    override fun charCardOf(char: String, reading: CardReading?): CharCard? = checked {
         CharCard.of(char, "", candidateReadings, assets.pinyinData.charReadings, assets.charInfo, assets::strokes, first = reading)
     }
 
@@ -605,15 +608,15 @@ class Engines(
      * field's starting input method. True where English now offers a word in place of the one before the cursor
      * (a correction taken back), for the host to show via [Keyboard.RECALL].
      */
-    fun context(
+    override fun context(
         im: String,
         before: String,
-        learning: Boolean = true,
-        cleared: Boolean = false,
-        started: Boolean = false,
-        after: String? = null,
-        selected: Boolean = false,
-        said: Boolean = false,
+        learning: Boolean,
+        cleared: Boolean,
+        started: Boolean,
+        after: String?,
+        selected: Boolean,
+        said: Boolean,
     ): Boolean {
         hostThread.check()
         voiceEdits.context(before, learning, cleared, after, selected, said)
@@ -627,7 +630,7 @@ class Engines(
      * 二笔's `;',./` and `[`, 仓颉's `*`, the lookup's `'`. None for other input methods or a table with no session
      * yet, whose table is not read here: the keyboard waits.
      */
-    fun tableKeys(im: String): Set<Char> {
+    override fun tableKeys(im: String): Set<Char> {
         hostThread.check()
         val (table, method) = settings.tableMethodOf(im) ?: return emptySet()
         val options = method.options
@@ -638,7 +641,7 @@ class Engines(
     }
 
     /** What table [im]'s keyboard shows ([TableKeyboard]); null for other input methods. Code keys only once its session is made, so an unreadable table is not read outside the host's latch. Cached while nothing changes: asked on every key. */
-    fun tableKeyboard(im: String): TableKeyboard? {
+    override fun tableKeyboard(im: String): TableKeyboard? {
         hostThread.check()
         val (table, method) = settings.tableMethodOf(im) ?: return null
         val session = sessions[im]
@@ -657,27 +660,27 @@ class Engines(
     private var lastTableKeyboard: LastTableKeyboard? = null
 
     /** Makes [im]'s session if not yet, for a caller that tells its failure apart (the bridge's latches). */
-    fun make(im: String) {
+    override fun make(im: String) {
         hostThread.check()
         session(pairs.shownSession(im))
     }
 
     /** Handwriting's session for [ink], shown if a [Keyboard.INK] carried it ([shown]), else held for the next ([HandwritingSession.hold]); [im] is written over ([InkOver]). On the fcitx thread. */
-    fun ink(ink: Action.Ink, shown: Boolean, im: String) {
+    override fun ink(ink: Action.Ink, shown: Boolean, im: String) {
         hostThread.check()
         val s = (session(pairs.shownSession(im)) as? InkOver)?.handwriting() ?: return
         if (!shown) s.hold(ink)
     }
 
     /** After a [Keyboard.INK] was sent: ink the session never got (a mode filtered the key, focus lost) is held for the next, so its piece is not lost. On the fcitx thread. */
-    fun inkSent(ink: Action.Ink, im: String) {
+    override fun inkSent(ink: Action.Ink, im: String) {
         hostThread.check()
         val s = (sessions[pairs.shownSession(im)] as? InkOver)?.handwritingMade ?: return
         if (!s.took(ink)) s.hold(ink)
     }
 
     /** [im]'s reading of a glide for the [Keyboard.GLIDE] sent with it ([GlideSession.read]); the nine keys' session for one over them (KeyboardPair.glidedBy). Null if it does not glide. On the fcitx thread. */
-    fun glide(im: String, glide: Glide): Action.Glide? {
+    override fun glide(im: String, glide: Glide): Action.Glide? {
         hostThread.check()
         if (!glides(im)) return null
         return when (val s = session(pairs[im]?.glidedBy(glide.layout) ?: im).let(::innermost)) {
@@ -688,10 +691,10 @@ class Engines(
     }
 
     /** The latest handwriting piece ended (over the keys: [InkOver]), for the pad to wipe; on the fcitx thread. */
-    val inkEnded: Int get() = checked { inkMost { it.ended } }
+    override val inkEnded: Int get() = checked { inkMost { it.ended } }
 
     /** None if [im] has no session yet. */
-    fun candidates(im: String, from: Int, count: Int): List<Choice> = checked {
+    override fun candidates(im: String, from: Int, count: Int): List<Choice> = checked {
         val choices = sessions[pairs.shownSession(im)]?.candidates(from, count).orEmpty()
         val off = settings.candidateReading == ReadingStyle.OFF
         if (off && im !in pairs) return@checked choices
@@ -703,12 +706,12 @@ class Engines(
     }
 
     /** Nothing if [im] has no session yet. */
-    fun offers(im: String, index: Int): Set<Offer> = checked { sessions[pairs.shownSession(im)]?.offers(index).orEmpty() }
+    override fun offers(im: String, index: Int): Set<Offer> = checked { sessions[pairs.shownSession(im)]?.offers(index).orEmpty() }
 
     private fun session(im: String): Session = sessions.getOrPut(im) { factory.make(im) }
 
     /** Rereads changed [additions], remaking sessions. If dictionaries changed, user words are reread from the log; without a log (memory only) new words are added and removed ones kept till restart. */
-    fun reload() {
+    override fun reload() {
         hostThread.check()
         val before = lexicon.added.drop()
         invalidate()
@@ -726,6 +729,8 @@ class Engines(
         assets.stopReading()
         invalidate()
     }
+
+    override fun awaitWrites(timeoutMillis: Long): Boolean = writes.awaitIdle(timeoutMillis)
 
     init {
         learner.takeStashes()

@@ -51,6 +51,21 @@ class RareGrid private constructor(
     companion object {
         val EMPTY = RareGrid(IntArray(0), ByteArray(0), IntArray(1), IntArray(0), ByteArray(0), IntArray(Level.GRID.size))
 
+        /**
+         * A grid copied across a binding: per cell its code point, [Level] ordinal and readings from [readingStart] to
+         * the next cell's start in [syllables] and [tones]; [unread] per group of [Level.GRID].
+         */
+        fun of(chars: IntArray, levels: ByteArray, readingStart: IntArray, syllables: IntArray, tones: ByteArray, unread: IntArray): RareGrid {
+            require(levels.size == chars.size && readingStart.size == chars.size + 1 && syllables.size == tones.size && unread.size == Level.GRID.size) {
+                "a grid's arrays of unmatched sizes"
+            }
+            require(readingStart.first() == 0 && readingStart.last() == syllables.size && (0 until chars.size).all { readingStart[it] < readingStart[it + 1] }) {
+                "a grid's readings out of order or a cell without one"
+            }
+            require(levels.all { it.toInt() in Level.entries.indices }) { "a grid's level out of range" }
+            return RareGrid(chars, levels, readingStart, syllables, tones, unread)
+        }
+
         /** The grid of [levels] over [readings]; of [Level.EXT] only what something [typed] (~2,600 others would be cells for nothing). [others] counts per group what no reading knows. */
         fun copy(levels: CharLevels, readings: CharReadings, others: Sequence<Int>, typed: (Int) -> Boolean = { true }): RareGrid {
             val chars = ArrayList<Int>()
