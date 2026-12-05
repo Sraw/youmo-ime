@@ -673,7 +673,7 @@ mod tests {
     use crate::data::PinyinData;
     use std::path::PathBuf;
 
-    fn fixture<R>(f: impl FnOnce(&mut Engines<'_>) -> R) -> R {
+    pub(super) fn fixture<R>(f: impl FnOnce(&mut Engines<'_>) -> R) -> R {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
         let buf = std::fs::read(dir.join("fixture.data")).expect("fixture.data");
         let data = PinyinData::open(&buf, true).expect("the fixture opens");
@@ -790,6 +790,57 @@ mod tests {
             // last first, so an act leaves earlier places as they were
             assert!(acted.windows(2).all(|w| w[0].1 > w[1].1), "{acted:?}");
             assert!(acted.iter().filter(|a| a.2 != shown[0]).count() <= distinct.len());
+        });
+    }
+}
+
+#[cfg(test)]
+mod saves {
+    use super::super::lexicon::Additions;
+    use super::tests::fixture;
+    use crate::phrase::{CommonWords, CustomPhrases};
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    // `savePhrases`, `saveCommonWords`: the keyboard's edit handed out; a refusal leaves the book as it was
+    #[test]
+    fn the_books_save_through_the_additions() {
+        fixture(|e| {
+            let saved: Rc<RefCell<Vec<String>>> = Rc::default();
+            let refuse = Rc::new(std::cell::Cell::new(false));
+            let (s1, s2, r1) = (saved.clone(), saved.clone(), refuse.clone());
+            let additions = Additions {
+                phrases: "nh,1=你好\n".into(),
+                common_words: "你好 ni hao\n".into(),
+                save_phrases: Some(Rc::new(move |p: &CustomPhrases| {
+                    if r1.get() {
+                        return Err(std::io::Error::other("refused"));
+                    }
+                    s1.borrow_mut().push(CustomPhrases::format(&p.all()));
+                    Ok(())
+                })),
+                save_common_words: Some(Rc::new(move |w: &CommonWords| {
+                    s2.borrow_mut().push(w.format());
+                    Ok(())
+                })),
+                ..Additions::default()
+            };
+            e.reload(additions);
+            let book = e.lexicon().borrow().phrases(true);
+            book.pin("nh", "您好");
+            assert_eq!(saved.borrow().len(), 1);
+            assert!(saved.borrow()[0].contains("您好"), "{:?}", saved.borrow());
+            refuse.set(true);
+            let before = book.phrases().all().len();
+            book.remove("nh", "你好");
+            assert_eq!(book.phrases().all().len(), before, "refused: kept");
+            assert_eq!(saved.borrow().len(), 1);
+            let words = e.lexicon().borrow().common_words();
+            words.remove(&["你好".to_string()], "");
+            assert_eq!(saved.borrow().len(), 2);
+            // habits off: a fresh book, saving nothing
+            e.lexicon().borrow().phrases(false).pin("nh", "你好");
+            assert_eq!(saved.borrow().len(), 2);
         });
     }
 }
