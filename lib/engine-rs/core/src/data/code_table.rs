@@ -195,6 +195,21 @@ impl<'a> CodeTable<'a> {
     }
 }
 
+impl CodeTable<'_> {
+    /// The table file's bytes, as read.
+    pub fn bytes(&self) -> &[u8] {
+        &self.buf
+    }
+
+    /// The bytes it keeps, to hand another thread; None where they are lent.
+    pub fn kept(&self) -> Option<&Bytes> {
+        match &self.buf {
+            Held::Owned(b) => Some(b),
+            Held::Borrowed(_) => None,
+        }
+    }
+}
+
 impl CodeTable<'static> {
     /// [CodeTable::open] over bytes it keeps: dropping the table frees them.
     pub fn owning(buf: impl Into<Bytes>, verify: bool) -> Result<Self> {

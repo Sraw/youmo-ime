@@ -880,3 +880,66 @@ mod homophones {
         assert_eq!((here, there), (1, 1));
     }
 }
+
+#[cfg(test)]
+mod merged {
+    use super::super::assets::MergedFiles;
+    use super::super::dump::{DumpBlobs, with_engines_over};
+    use super::super::lexicon::{Additions, MergedRef};
+    use crate::data::{Bytes, PinyinData};
+    use crate::user::dictionary_compiler::compile;
+    use std::cell::Cell;
+    use std::path::PathBuf;
+    use std::rc::Rc;
+
+    struct One(Bytes);
+
+    impl MergedFiles for One {
+        fn map(&self, path: &str) -> std::io::Result<&Bytes> {
+            if path == "m" { Ok(&self.0) } else { Err(std::io::Error::other(format!("no {path}"))) }
+        }
+    }
+
+    // `UserAdditions.dictionary`/`unknown`: another stamp is a file being made again, unknown and not told; one that
+    // fails to open is told once per additions; new dictionaries drop the user's model
+    #[test]
+    fn the_merged_file_opens_once_per_additions_and_only_at_its_stamp() {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
+        let buf = std::fs::read(dir.join("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let blobs = DumpBlobs(Some(dir.join("engine/files")));
+        let file = One(compile(&[&["你好 ni'hao 0"]], "s1", "", &|_, _| false, &["d"]).expect("compiled").bytes.into());
+        with_engines_over(&data, &blobs, Some(&file), |e| {
+            let told = Rc::new(Cell::new(0));
+            let at = |path: &str, stamp: &str, dictionaries: &str| {
+                let t = told.clone();
+                Additions {
+                    dictionary: Some(MergedRef { path: path.into(), stamp: stamp.into() }),
+                    dictionaries: dictionaries.into(),
+                    merged_unreadable: Some(Rc::new(move || t.set(t.get() + 1))),
+                    ..Additions::default()
+                }
+            };
+            e.reload(at("m", "s1", "d"));
+            let lexicon = e.lexicon().clone();
+            assert_eq!(lexicon.borrow_mut().dictionary().map(|f| f.size), Some(1));
+            assert!(!lexicon.borrow_mut().dictionary_unknown());
+            e.reload(at("m", "s2", "d"));
+            assert!(lexicon.borrow_mut().dictionary().is_none());
+            assert!(lexicon.borrow_mut().dictionary_unknown(), "being made again");
+            e.reload(at("gone", "s1", "d"));
+            assert!(lexicon.borrow_mut().dictionary().is_none() && lexicon.borrow_mut().dictionary().is_none());
+            assert_eq!(told.get(), 1, "told once per additions");
+            e.reload(at("m", "s1", "d"));
+            let learner = e.learner().clone();
+            lexicon.borrow_mut().user(&mut learner.borrow_mut());
+            let made = lexicon.borrow().made();
+            e.reload(at("m", "s1", "d"));
+            lexicon.borrow_mut().user(&mut learner.borrow_mut());
+            assert_eq!(lexicon.borrow().made(), made, "the same dictionaries: the model kept");
+            e.reload(at("m", "s1", "d,e"));
+            lexicon.borrow_mut().user(&mut learner.borrow_mut());
+            assert!(lexicon.borrow().made() > made, "others: made again");
+        });
+    }
+}

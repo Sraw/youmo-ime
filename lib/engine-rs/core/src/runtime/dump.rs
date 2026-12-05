@@ -47,13 +47,15 @@ pub fn run_each<'d>(
     scripts: impl IntoIterator<Item = String>,
     mut done: impl FnMut(usize, String),
 ) {
+    let scripts: Vec<String> = scripts.into_iter().collect();
+    let merged = DumpMerged::of(&scripts, blobs);
     read(data, blobs, |d| {
         for (n, script) in scripts.into_iter().enumerate() {
             let mut out = String::new();
             // a panic ends this script's lines, marked, and the next script runs
             let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 let user_latin = UserLatin::default();
-                let assets = d.assets(&user_latin);
+                let assets = d.assets(&user_latin, Some(&merged as &dyn super::assets::MergedFiles));
                 let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000), AtomicI32::new(8 * 3_600_000)));
                 let clock = Clock::shared();
                 let engines = Engines::new(
@@ -91,11 +93,21 @@ pub fn run_each<'d>(
 
 /// [f] on an engine as the dumps make one over [data] and [blobs], learning in memory, with the dumps' settings.
 pub fn with_engines<R>(data: &PinyinData<'_>, blobs: &dyn Blobs, f: impl FnOnce(&mut Engines<'_>) -> R) -> R {
+    with_engines_over(data, blobs, None, f)
+}
+
+/// [with_engines] with [merged] mapping the additions' merged dictionaries.
+pub fn with_engines_over<R>(
+    data: &PinyinData<'_>,
+    blobs: &dyn Blobs,
+    merged: Option<&dyn super::assets::MergedFiles>,
+    f: impl FnOnce(&mut Engines<'_>) -> R,
+) -> R {
     read(data, blobs, |d| {
         let user_latin = UserLatin::default();
         let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000), AtomicI32::new(8 * 3_600_000)));
         let mut engines = Engines::new(
-            d.assets(&user_latin),
+            d.assets(&user_latin, merged),
             None,
             None,
             learn_at,
@@ -106,6 +118,31 @@ pub fn with_engines<R>(data: &PinyinData<'_>, blobs: &dyn Blobs, f: impl FnOnce(
         engines.set_settings(dump_settings());
         f(&mut engines)
     })
+}
+
+/// `@dictionary`'s file: a path, or relative, one of the files.
+pub(super) fn merged_bytes(path: &str, blobs: &dyn Blobs) -> Option<super::assets::Bytes> {
+    if std::path::Path::new(path).is_absolute() {
+        std::fs::read(path).ok().map(Into::into)
+    } else {
+        blobs.load(path).ok()
+    }
+}
+
+/// The merged dictionaries the scripts' `@dictionary` lines name, read before any engine is made.
+struct DumpMerged(std::collections::HashMap<String, super::assets::Bytes>);
+
+impl DumpMerged {
+    fn of(scripts: &[String], blobs: &dyn Blobs) -> Self {
+        let paths = scripts.iter().flat_map(|s| s.lines()).filter_map(|l| l.strip_prefix("@dictionary\t"));
+        DumpMerged(paths.filter_map(|p| merged_bytes(p, blobs).map(|b| (p.to_string(), b))).collect())
+    }
+}
+
+impl super::assets::MergedFiles for DumpMerged {
+    fn map(&self, path: &str) -> std::io::Result<&super::assets::Bytes> {
+        self.0.get(path).ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, path.to_string()))
+    }
 }
 
 /// What the dumps' engines are made over, read once.
@@ -123,7 +160,11 @@ struct Read<'d> {
 }
 
 impl<'d> Read<'d> {
-    fn assets(&self, user_latin: &'d UserLatin) -> Rc<EngineAssets<'d>> {
+    fn assets(
+        &self,
+        user_latin: &'d UserLatin,
+        merged: Option<&'d dyn super::assets::MergedFiles>,
+    ) -> Rc<EngineAssets<'d>> {
         let shelf =
             super::shelf::Shelf::new(self.data, self.index, self.blobs, self.strokes, self.char_info, self.words);
         let assets = EngineAssets::new(self.data, self.index, self.latin, self.blobs, Box::new(|_| {}))
@@ -132,7 +173,8 @@ impl<'d> Read<'d> {
             .with_char_info(self.char_info)
             .with_models(self.small, self.large)
             .with_user_latin(user_latin)
-            .with_shelf(Some(shelf));
+            .with_shelf(Some(shelf))
+            .with_merged_files(merged);
         Rc::new(assets)
     }
 }

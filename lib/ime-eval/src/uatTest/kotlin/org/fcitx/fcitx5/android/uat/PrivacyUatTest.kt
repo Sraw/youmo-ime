@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupHead
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
@@ -14,7 +13,6 @@ import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
-import org.fcitx.fcitx5.android.engine.user.DictionaryFile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -44,7 +42,7 @@ class PrivacyUatTest {
             "${parts[0]} ${parts.drop(1).joinToString("'")} 0.0"
         }
         DictionaryCompiler.compile(listOf(lines.asSequence()), merged, names = listOf("dict-words"))
-        UatEngines.dictionary = { DictionaryFile.open(JvmFile(merged)) }
+        UatEngines.merged(merged)
         UatEngines.indexes = UatEngines.tempDir("uat-indexes")
         engines.reload()
         assertTrue(engines.addWord("鲸园", "jing yuan"))

@@ -103,7 +103,7 @@ internal object EngineDump {
         override fun uptimeMillis() = uptime
     }
 
-    private class Runner(private val blobs: Blobs, private val out: Appendable) : EngineDumpMore.Host {
+    private class Runner(override val blobs: Blobs, private val out: Appendable) : EngineDumpMore.Host {
         private val clock = DumpClock()
         private val inPlace = Executor { it.run() }
         override var engines = Engines(blobs, null, warmUps = inPlace, contextReads = inPlace, clock = clock, background = inPlace, offHostThread = null)

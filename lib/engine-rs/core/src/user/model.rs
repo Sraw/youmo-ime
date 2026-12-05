@@ -68,7 +68,7 @@ impl HeldCache {
 
 /// The merged dictionaries' trie as the decoder walks it (`MergedTrie`).
 pub struct MergedTrie<'d> {
-    file: &'d DictionaryFile<'d>,
+    file: Arc<DictionaryFile<'d>>,
     base: i32,
 }
 
@@ -140,7 +140,7 @@ pub struct UserModel<'d> {
     vocabulary: &'d Vocabulary<'d>,
     vocabulary_size: i32,
     index: Option<&'d WordIndex<'d, 'd>>,
-    merged: Option<&'d DictionaryFile<'d>>,
+    merged: Option<Arc<DictionaryFile<'d>>>,
     // compiled against another base: each of its words checked against this one
     merged_stale: bool,
     new_words: Vec<Entry>,
@@ -209,7 +209,7 @@ impl<'d> UserModel<'d> {
         dictionary: &'d PinyinDictionary<'d>,
         vocabulary: &'d Vocabulary<'d>,
         index: Option<&'d WordIndex<'d, 'd>>,
-        merged: Option<&'d DictionaryFile<'d>>,
+        merged: Option<Arc<DictionaryFile<'d>>>,
         merged_stale: bool,
     ) -> Self {
         let vocabulary_size = vocabulary.size() as i32;
@@ -220,7 +220,7 @@ impl<'d> UserModel<'d> {
             vocabulary,
             vocabulary_size,
             index,
-            merged,
+            merged: merged.clone(),
             merged_stale,
             new_words: Vec::new(),
             new_by_text: HashMap::new(),
@@ -299,12 +299,14 @@ impl<'d> UserModel<'d> {
     }
 
     fn nodes_added(&self, word: i32) {
-        let m = Marking { dictionary: self.dictionary, merged: self.merged, reading: &|w| self.reading_of(w) };
+        let m =
+            Marking { dictionary: self.dictionary, merged: self.merged.as_deref(), reading: &|w| self.reading_of(w) };
         self.typed_nodes.borrow_mut().added(&m, word);
     }
 
     fn nodes_also_read(&self, word: i32, syllables: &[i32]) {
-        let m = Marking { dictionary: self.dictionary, merged: self.merged, reading: &|w| self.reading_of(w) };
+        let m =
+            Marking { dictionary: self.dictionary, merged: self.merged.as_deref(), reading: &|w| self.reading_of(w) };
         self.typed_nodes.borrow_mut().also_read(&m, word, syllables);
     }
 
@@ -314,7 +316,11 @@ impl<'d> UserModel<'d> {
 
     fn fresh_nodes(&self) -> std::cell::Ref<'_, TypedNodes> {
         if self.typed_nodes.borrow().stale {
-            let m = Marking { dictionary: self.dictionary, merged: self.merged, reading: &|w| self.reading_of(w) };
+            let m = Marking {
+                dictionary: self.dictionary,
+                merged: self.merged.as_deref(),
+                reading: &|w| self.reading_of(w),
+            };
             self.typed_nodes.borrow_mut().index(&m, &|visit| self.typed_words(visit));
         }
         self.typed_nodes.borrow()
@@ -517,7 +523,7 @@ impl<'d> UserModel<'d> {
     }
 
     fn merged_id(&self, entry: &Entry) -> i32 {
-        match self.merged.map(|f| f.find_entry(entry)) {
+        match self.merged.as_ref().map(|f| f.find_entry(entry)) {
             Some(p) if p >= 0 => self.merged_base + p,
             _ => NO_WORD,
         }
@@ -569,7 +575,7 @@ impl<'d> UserModel<'d> {
 
     /// A merged dictionary's log10 score for [id] (≤ 0); NaN for none or a word the user chose.
     pub fn merged_score(&self, id: i32) -> f32 {
-        match self.merged {
+        match self.merged.as_deref() {
             Some(file) if self.is_merged_word(id) && !self.chosen_word(id) => file.score(id - self.merged_base),
             _ => f32::NAN,
         }
@@ -916,7 +922,11 @@ impl<'d> UserModel<'d> {
             Kind::User => self.by_hand[(id - self.vocabulary_size) as usize] = true,
             // the dictionary's own word stays the dictionary's, but the user named it: typed
             Kind::Base => {
-                let m = Marking { dictionary: self.dictionary, merged: self.merged, reading: &|w| self.reading_of(w) };
+                let m = Marking {
+                    dictionary: self.dictionary,
+                    merged: self.merged.as_deref(),
+                    reading: &|w| self.reading_of(w),
+                };
                 self.typed_nodes.borrow_mut().by_hand(&m, id, &entry.syllables, true);
             }
         }
@@ -936,7 +946,11 @@ impl<'d> UserModel<'d> {
             }
             Kind::User => self.by_hand[(id - self.vocabulary_size) as usize] = false,
             Kind::Base => {
-                let m = Marking { dictionary: self.dictionary, merged: self.merged, reading: &|w| self.reading_of(w) };
+                let m = Marking {
+                    dictionary: self.dictionary,
+                    merged: self.merged.as_deref(),
+                    reading: &|w| self.reading_of(w),
+                };
                 self.typed_nodes.borrow_mut().by_hand(&m, id, &entry.syllables, false);
             }
         }
@@ -1071,7 +1085,7 @@ impl<'d> UserModel<'d> {
             }
         }
         // a merged word's, typed or not: one committed in a table or handwriting is paired under it
-        if let Some(file) = self.merged {
+        if let Some(file) = self.merged.as_deref() {
             file.for_each_of_text(text, |place| {
                 let id = self.merged_base + place;
                 if place < file.trie_words && !out.contains(&id) {
@@ -1210,7 +1224,7 @@ impl<'d> UserModel<'d> {
         let mut s = self.stale_checked.borrow_mut();
         if !s.0.get(place) {
             s.0.set(place);
-            let file = self.merged.expect("a merged word has its file");
+            let file = self.merged.as_deref().expect("a merged word has its file");
             if self.in_dictionary(&file.entry(place)) != NO_WORD {
                 s.1.set(place);
             }
@@ -1284,8 +1298,13 @@ impl<'d> UserModel<'d> {
         out
     }
 
-    pub fn dictionary_file(&self) -> Option<&'d DictionaryFile<'d>> {
-        self.merged
+    pub fn dictionary_file(&self) -> Option<&DictionaryFile<'d>> {
+        self.merged.as_deref()
+    }
+
+    /// The merged file as held, for what outlives a borrow of the model (a table's index of it).
+    pub fn merged(&self) -> Option<&Arc<DictionaryFile<'d>>> {
+        self.merged.as_ref()
     }
 
     /// The texts of the user's own words, not blocked, for the other input methods.
@@ -1317,7 +1336,7 @@ impl<'d> UserModel<'d> {
 
     // a merged dictionary's best-ranked reading of text, never typed in pinyin
     fn merged_entry_of(&self, text: &[u16]) -> Option<Entry> {
-        let file = self.merged?;
+        let file = self.merged.as_deref()?;
         let mut best = -1;
         file.for_each_of_text(text, |place| {
             if place < file.trie_words && (best < 0 || file.score(place) > file.score(best)) {
@@ -1355,7 +1374,7 @@ impl<'d> UserModel<'d> {
     pub fn knows_text(&self, text: &[u16]) -> bool {
         self.index.is_some_and(|i| i.find(text) >= 0)
             || self.new_by_text.get(text).is_some_and(|ids| ids.iter().any(|id| self.listed.contains(id)))
-            || self.merged.is_some_and(|m| m.has_text(text))
+            || self.merged.as_deref().is_some_and(|m| m.has_text(text))
     }
 
     /// How many words the user added, forgotten ones too: no id is given twice.
@@ -1367,7 +1386,7 @@ impl<'d> UserModel<'d> {
     pub fn text_of(&self, word: i32) -> Text {
         match self.kind_of(word) {
             Kind::Import => self.imports.as_ref().expect("imports").text((word - self.import_base) as usize).to_vec(),
-            Kind::Merged => self.merged.expect("a merged file").text(word - self.merged_base),
+            Kind::Merged => self.merged.as_deref().expect("a merged file").text(word - self.merged_base),
             Kind::User | Kind::Base => self.new_words[(word - self.vocabulary_size) as usize].text.clone(),
         }
     }
@@ -1383,7 +1402,7 @@ impl<'d> UserModel<'d> {
         }
         match self.kind_of(word) {
             Kind::Import => self.imports.as_ref().map(|i| i.syllables((word - self.import_base) as usize).to_vec()),
-            Kind::Merged => self.merged.map(|m| m.syllables(word - self.merged_base)),
+            Kind::Merged => self.merged.as_deref().map(|m| m.syllables(word - self.merged_base)),
             Kind::User | Kind::Base => {
                 self.new_words.get((word - self.vocabulary_size) as usize).map(|e| e.syllables.clone())
             }
@@ -1499,7 +1518,7 @@ impl UserWords for UserModel<'_> {
 
     // the trie's places only: one past trie_words is a base word's, in no trie
     fn for_each_merged_of_text(&self, text: &[u16], visit: &mut dyn FnMut(i32)) {
-        if let Some(file) = self.merged {
+        if let Some(file) = self.merged.as_deref() {
             file.for_each_of_text(text, |p| {
                 if p < file.trie_words {
                     visit(self.merged_base + p);

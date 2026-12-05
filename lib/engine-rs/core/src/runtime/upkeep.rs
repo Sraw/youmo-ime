@@ -52,6 +52,9 @@ pub struct Start {
     pub legacy_files: Files,
     /// Where compactions and due backups run; in place without.
     pub background: Option<Arc<dyn Executor>>,
+    /// Where a table's index of the merged dictionaries is built (`warmUps`); in place without. Not waited for at
+    /// close: a build then stops, writing nothing more.
+    pub warm_ups: Option<Arc<dyn Executor>>,
 }
 
 /// The backups and what asks the sessions to be remade after one of their acts.
@@ -82,6 +85,7 @@ impl<'d> Engines<'d> {
         if let (Some(get), Some(put)) = (start.addresses, start.put_addresses) {
             control = control.addresses(get, put);
         }
+        self.parts.tables.set_warm_ups(start.warm_ups);
         self.parts.assets.simplified.set(start.simplifier);
         let s = self.parts.assets.simplified.clone();
         self.voice = super::voice::VoiceGlue::simplified_by(Box::new(move |t| s.get().simplify(t)));

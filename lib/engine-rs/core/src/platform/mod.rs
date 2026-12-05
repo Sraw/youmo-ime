@@ -56,6 +56,10 @@ pub trait LogFile: Send + Sync {
     fn read(&self) -> io::Result<Vec<u8>>;
     /// Its first [length] bytes as they are now: another thread may be appending.
     fn read_prefix(&self, length: usize) -> io::Result<Vec<u8>>;
+    /// The whole file at once, mapped where the platform can.
+    fn map(&self) -> io::Result<crate::data::Bytes> {
+        self.read().map(Into::into)
+    }
     /// Milliseconds since the epoch; 0 if absent.
     fn last_modified(&self) -> i64;
     fn set_last_modified(&self, time: i64) -> bool;
