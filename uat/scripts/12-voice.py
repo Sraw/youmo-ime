@@ -1069,7 +1069,8 @@ def vo71(d):
     check(not any("50毫克" in s for s in shown), f"说的时候显示过「50毫克」：{[s for s in shown if '毫克' in s]}")
     _, kela = said(d, "kela")
     check("克拉" in kela and "g拉" not in kela, f"说「买了五克拉的钻石」，框里「{kela}」，「克拉」不换")
-    shown, tap = tapped(d, ["yao", 1500, "kela"], "克拉")
+    # the basic pack settles a part only once 16 characters follow it: two more sentences settle the first two
+    shown, tap = tapped(d, ["yao", 1500, "kela", 1500, "shifen", 1500, "jintian"], "天气很好")
     if not re.search(r"[0-9]", tap):
         # the polish did not take (a loaded host): the raw text says its numbers in characters, no unit follows a digit
         raise Blocked(f"点麦克风说的这次语音整理没有生效（数字是汉字），框里「{tap}」")
