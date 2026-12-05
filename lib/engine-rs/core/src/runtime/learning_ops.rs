@@ -760,6 +760,19 @@ mod tests {
     }
 
     #[test]
+    fn closed_it_types_again() {
+        fixture(|e| {
+            let shown = typed(e);
+            e.close();
+            assert!(e.candidates(im::PINYIN, 0, 10).is_empty(), "sessions remade at next use");
+            assert!(!e.read_ahead(&mut || false), "nothing to read ahead without a model");
+            assert_eq!(typed(e), shown);
+            let (i, text) = pinnable(e, &shown);
+            assert!(matches!(e.apply(Some(im::PINYIN), &pin(i, text)), LearningResult::Done(_)), "the record reopened");
+        });
+    }
+
+    #[test]
     fn a_block_takes_the_look_alikes_too() {
         fixture(|e| {
             let shown = typed(e);

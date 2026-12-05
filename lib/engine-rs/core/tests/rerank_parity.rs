@@ -256,6 +256,43 @@ fn reading_ahead_changes_no_score() {
     }
 }
 
+/// A reranker reading ahead leaves the prewarm's reading to the owner, a step at a time, and picks the same.
+#[test]
+fn a_reranker_reading_ahead_leaves_it_to_the_owner() {
+    let bytes = std::fs::read(parity("model-a.safetensors")).unwrap();
+    let model = SentenceModel::load(&bytes, false).unwrap();
+    let (mut ahead, reading) = Reranker::ahead(&model, WEIGHT, LIMIT);
+    let mut plain = Reranker::new(&model, WEIGHT, LIMIT);
+    let text = u16s(
+        "的一是不了人我在有他这中大来上国个到说们为子和你地出道也时年得就那要下以生会自着去之过家学对可里后小么心多天而能好都然没日于",
+    );
+    let readings = [u16s("我们"), u16s("我在"), u16s("你好")];
+    let scores = [-2.0, -2.1, -2.5];
+    let reading = reading.upgrade().expect("kept by the reranker");
+    for end in (1..text.len()).step_by(7) {
+        let context = &text[..end];
+        ahead.prewarm(context);
+        plain.prewarm(context);
+        // stopped at once: the context read, the next chain left for another call
+        let mut calls = 0;
+        let left = reading.borrow_mut().read_ahead(&mut || {
+            calls += 1;
+            true
+        });
+        assert!(left && calls == 1);
+        assert!(!reading.borrow_mut().read_ahead(&mut || false), "all read");
+        assert!(!reading.borrow_mut().read_ahead(&mut || false), "nothing asked since");
+        assert_eq!(ahead.pick(context, &readings, &scores), plain.pick(context, &readings, &scores));
+    }
+    ahead.prewarm(&text);
+    reading.borrow_mut().stop_reading();
+    assert!(!reading.borrow_mut().read_ahead(&mut || false), "given up");
+    drop(reading);
+    let (r, handle) = Reranker::ahead(&model, WEIGHT, LIMIT);
+    drop(r);
+    assert!(handle.upgrade().is_none(), "the handle does not keep a reranker its session let go");
+}
+
 /// A large model that cannot be read leaves the small one's pick.
 #[test]
 fn an_unread_large_model_leaves_the_small_pick() {
