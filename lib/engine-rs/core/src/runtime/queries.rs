@@ -185,6 +185,12 @@ impl<'d> Engines<'d> {
             beyond_basic(&u16s(&c), &mut typed);
         }
         if let Some(side) = home.borrow().as_ref() {
+            // merged dictionaries are not listed, only as the user picks or blocks their words
+            if let Some(file) = side.model.dictionary_file() {
+                for place in 0..file.size {
+                    beyond_basic(&file.text(place), &mut typed);
+                }
+            }
             for t in side.model.listed_texts().iter().chain(&side.model.own_texts()) {
                 beyond_basic(t, &mut typed);
             }

@@ -16,7 +16,10 @@ pub trait SharedWords {
 
     /// `longer`: the merged dictionaries' words under codes longer than [prefix], lazily; holding nothing of
     /// these words, so a ranking may keep it.
-    fn longer(&self, _prefix: &[u16], _by_length: bool) -> Box<dyn Iterator<Item = Coded>> {
+    fn longer<'a>(&self, _prefix: &[u16], _by_length: bool) -> Box<dyn Iterator<Item = Coded> + 'a>
+    where
+        Self: 'a,
+    {
         Box::new(std::iter::empty())
     }
 

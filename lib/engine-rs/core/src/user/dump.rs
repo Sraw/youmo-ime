@@ -38,7 +38,7 @@ impl<'d> Session<'d> {
         index: &'d WordIndex<'d, 'd>,
         merged: Option<&'d DictionaryFile<'d>>,
     ) -> UserModel<'d> {
-        UserModel::new(&data.dictionary, &data.vocabulary, Some(index), merged, false)
+        UserModel::new(&data.dictionary, &data.vocabulary, Some(index), merged.map(|m| Arc::new(m.clone())), false)
     }
 
     fn held_words(&self, chars: &str) -> Arc<HeldWords> {

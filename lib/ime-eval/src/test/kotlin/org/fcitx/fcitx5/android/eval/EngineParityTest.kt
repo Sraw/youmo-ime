@@ -16,12 +16,18 @@ import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.fcitx.fcitx5.android.engine.stroke.Strokes
+import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
+import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
+import org.fcitx.fcitx5.android.engine.table.CodedIndex
 import org.fcitx.fcitx5.android.engine.table.TableDictionary
+import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
+import org.fcitx.fcitx5.android.engine.user.DictionaryFile
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
 import java.util.Locale
+import java.util.zip.CRC32
 import kotlin.random.Random
 
 /**
@@ -46,6 +52,15 @@ class EngineParityTest {
             File(files, InputMethodCatalog.CHAIZI_DATA).writeText(CHAIZI)
             File(parity, "english/fixture.data").copyTo(File(files, InputMethodCatalog.ENGLISH_DATA), overwrite = true)
             File(parity, "stroke/stroke.data").copyTo(File(files, InputMethodCatalog.STROKE_DATA), overwrite = true)
+            // a merged dictionary as the app compiles one, for `@dictionary`
+            val wubiTable = TableDictionary(CodeTable.load(ByteBuffer.wrap(File(parity, "table/wubi.data").readBytes())))
+            val merged = MERGED + tableWords(wubiTable).map { "$it ${List(it.length) { "a" }.joinToString("'")} -0.5" }
+            DictionaryCompiler.compile(listOf(merged.asSequence()), File(files, "merged.ymd"), stamp = "s1", names = listOf("made-up"))
+            // its 五笔 index as Kotlin builds it: the Rust build must equal it byte for byte
+            val wubi = File(parity, "table/wubi.data").readBytes()
+            val file = DictionaryFile.open(JvmFile(File(files, "merged.ymd")))
+            val key = "${CRC32().apply { update(wubi) }.value}/${file.size}/${file.stamp}"
+            CodedIndex.build(wubiTable, file, JvmFiles(dir), "merged.wubi.ymc", key)
             // OpenCC's tables as the app ships them, for `@simplifier opencc`
             val learn = File(parity.canonicalFile.parentFile.parentFile.parentFile, "app/src/main/assets/learn")
             for (name in listOf("TSCharacters.txt", "STCharacters.txt")) File(learn, name).copyTo(File(files, "learn/$name"), overwrite = true)
@@ -744,6 +759,48 @@ class EngineParityTest {
                 s.keys = { syl -> scheme.encode(Syllables.id(syl))?.map { it.code }.orEmpty() }
                 s.typing(15, typed = s::cards)
             },
+            // a merged dictionary: typed, its words added and removed (no learning forgotten), habits off; in 五笔 its
+            // words under longer codes, habits on and off; then gone again
+            { s ->
+                // remade: only an engine made with the additions reads them again
+                s.set("dictionary\tmerged.ymd", "dictionaries\tmade-up", "indexes\ton", "reopen", "settings")
+                s.letters(InputMethodCatalog.PINYIN)
+                s.words(MERGED.map { it.split(' ')[1].replace('\'', ' ') }.flatMap { it.split(' ') }.distinct())
+                s.typing(40)
+                s.lines += "@addword\t打架\tda jia"
+                s.lines += "@addword\t中间\tzhong jian"
+                s.lines += "?words\tADDED"
+                s.lines += "@removewords\tADDED\tall"
+                s.lines += "?counts"
+                s.lines += "?words\tLEARNED"
+                s.lines += "!habits\toff"
+                s.typing(15)
+                s.lines += "!habits\ton"
+                val wubi = s.table("wubi")
+                s.letters(InputMethodCatalog.WUBI)
+                s.words(tableWords(wubi).mapNotNull(wubi::encode).flatMap { c -> (1..c.length).map(c::take) }.distinct())
+                s.typing(25)
+                s.lines += "!habits\toff"
+                s.typing(10)
+                s.lines += "!habits\ton"
+                s.set("dictionary\t-", "dictionaries\t", "reload")
+                s.typing(10)
+                s.letters(InputMethodCatalog.PINYIN)
+                s.typing(10)
+                s.lines += "?counts"
+            },
+        )
+
+        // words of the 五笔 fixture's characters, none its own: under longer codes once indexed
+        fun tableWords(wubi: TableDictionary): List<String> {
+            val chars = (0 until wubi.size).map(wubi::text).filter { it.length == 1 }.distinct().take(12)
+            return chars.windowed(2).map { it.joinToString("") } + chars.chunked(3).map { it.joinToString("") }
+        }
+
+        // the merged dictionary's lines (text, syllables, score)
+        val MERGED = listOf(
+            "打架 da'jia 0.0", "大哥 da'ge -0.5", "中国人 zhong'guo'ren 0.0", "世界 shi'jie -1.0", "你们 ni'men 0.0",
+            "来了 lai'le -0.2", "中间 zhong'jian 0.0", "西安 xi'an -0.3", "长江 chang'jiang 0.0", "他说 ta'shuo -0.1",
         )
 
         /** A case's script back from its dump: the lines it echoed. */

@@ -3,19 +3,25 @@
 
 //! The table input methods' state that outlives their sessions (`TableRegistry.kt`): each table's remembered words
 //! and the user's words coded by its rules, shared by every session of it; and the 拼 key's state per table. Words
-//! are coded at once, as the Kotlin registry does with an in-place executor; no merged dictionary's index is kept.
+//! are coded at once, as the Kotlin registry does with an in-place executor; a merged dictionary's index
+//! ([CodedIndex]) is opened or built on the warm-up executor, in place without one.
 
 use super::factory::Parts;
 use super::learner::Learner;
 use super::lexicon::Lexicon;
 use super::shelf::Shelf;
+use crate::data::{Bytes, CodeTable};
+use crate::platform::UserFiles;
 use crate::table::Coded;
+use crate::table::coded_index::{CodedIndex, Indexing, Make};
 use crate::table::{CodedWords, SavedPhrases, SharedWords, TableDictionary, TableOptions};
 use crate::text::{Text, code_point_count};
 use crate::user::UserModel;
+use crate::user::dictionary_file::DictionaryFile;
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
+use std::sync::{Arc, Weak};
 
 /// `TableRegistry.Table`: a table's dictionary and remembered words, and its user's words as last coded. The dictionary
 /// owns its file's bytes: letting go of the table frees them once its sessions are gone.
@@ -23,6 +29,9 @@ pub struct Table<'d> {
     pub dictionary: Rc<TableDictionary<'d>>,
     pub saved: Rc<SavedPhrases<'d>>,
     coded: RefCell<Coding>,
+    im: String,
+    // the merged file's words coded for this table
+    indexing: RefCell<Indexing<Weak<DictionaryFile<'d>>>>,
 }
 
 // what [Table] keeps of the user's words coded for it, and the counts they were coded at
@@ -73,6 +82,7 @@ struct Listed {
 pub struct TableRegistry<'d> {
     tables: RefCell<BTreeMap<String, Rc<Table<'d>>>>,
     look_ups: RefCell<HashMap<String, Rc<Cell<bool>>>>,
+    warm_ups: RefCell<Option<Arc<dyn crate::store::Executor>>>,
 }
 
 impl<'d> TableRegistry<'d> {
@@ -89,7 +99,8 @@ impl<'d> TableRegistry<'d> {
         let Some(read) = shelf.table(im)? else { return Ok(None) };
         let dictionary: Rc<TableDictionary<'d>> = Rc::new(read);
         let saved = Rc::new(SavedPhrases::new(dictionary.clone(), crate::text::u16s(im), Some(learner.log())));
-        let t = Rc::new(Table { dictionary, saved, coded: RefCell::new(Coding::default()) });
+        let coded = RefCell::new(Coding::default());
+        let t = Rc::new(Table { dictionary, saved, coded, im: im.to_string(), indexing: RefCell::default() });
         self.tables.borrow_mut().insert(im.to_string(), t.clone());
         Ok(Some(t))
     }
@@ -112,10 +123,66 @@ impl<'d> TableRegistry<'d> {
         self.look_ups.borrow().get(im).is_some_and(|c| c.get())
     }
 
-    /// `closed`: each table loads again.
+    /// `closed`: each table loads again; an index being built is let go, writing nothing more.
     pub fn closed(&self) {
+        for t in self.tables.borrow().values() {
+            t.indexing.borrow_mut().stop();
+        }
         self.tables.borrow_mut().clear();
     }
+
+    /// Where a merged dictionary's index is built; in place for None.
+    pub fn set_warm_ups(&self, executor: Option<Arc<dyn crate::store::Executor>>) {
+        *self.warm_ups.borrow_mut() = executor;
+    }
+
+    /// `merged(table, im, model)`: [table]'s index of [file] in [dir], opened or built; None till then.
+    fn merged(
+        &self,
+        table: &Table<'d>,
+        file: &Arc<DictionaryFile<'d>>,
+        bytes: Option<&'d Bytes>,
+        dir: Arc<dyn UserFiles>,
+        on_error: &dyn Fn(std::io::Error),
+    ) -> Option<Arc<CodedIndex>> {
+        let name = format!("merged.{}.ymc", table.im);
+        let executor = self.warm_ups.borrow().clone();
+        let mut indexing = table.indexing.borrow_mut();
+        let work = || match (&executor, table.dictionary.table().kept(), bytes) {
+            // its own handles of both files: the work outlives this borrow
+            (Some(_), Some(data), Some(merged)) => {
+                let (data, merged) = (data.clone(), merged.clone());
+                Make::Sent(Box::new(move |still: &dyn Fn() -> bool| {
+                    let invalid = |e: crate::data::DataError| std::io::Error::new(std::io::ErrorKind::InvalidData, e.0);
+                    let table =
+                        CodeTable::owning(data.clone(), false).and_then(TableDictionary::new).map_err(invalid)?;
+                    let file = DictionaryFile::open(&merged, false).map_err(invalid)?;
+                    open_or_build(&table, &data, &file, &*dir, &name, still)
+                }))
+            }
+            _ => Make::Here(Box::new(move |still: &dyn Fn() -> bool| {
+                let data = table.dictionary.table().bytes();
+                open_or_build(&table.dictionary, data, file, &*dir, &name, still)
+            })),
+        };
+        indexing.get(Arc::downgrade(file), Weak::ptr_eq, executor.as_deref(), work, on_error)
+    }
+}
+
+// the index if built for this table data and file, else built; stopped, none
+fn open_or_build(
+    table: &TableDictionary,
+    data: &[u8],
+    file: &DictionaryFile,
+    dir: &dyn UserFiles,
+    name: &str,
+    still: &dyn Fn() -> bool,
+) -> std::io::Result<CodedIndex> {
+    let key = format!("{}/{}/{}", crate::data::crc32(data), file.size, file.stamp);
+    if let Some(index) = CodedIndex::open(&*dir.file(name), &key) {
+        return Ok(index);
+    }
+    Ok(CodedIndex::build(table, file, dir, name, &key, still)?.unwrap_or_else(CodedIndex::none))
 }
 
 /// `shared(table, im)` and, while habits are off, `dictionariesOnly`: blocks and forgets as the user's lexicon has
@@ -138,6 +205,22 @@ impl<'d> Shared<'d> {
             self.coded();
             self.added();
         }
+        self.merged_now();
+    }
+
+    /// `mergedNow()`: the table's index of the merged file the user model has (the fresh one while habits are off).
+    fn merged_now(&self) -> Option<(Arc<CodedIndex>, Arc<DictionaryFile<'d>>)> {
+        let (file, bytes, dir, on_error) = {
+            let mut learner = self.parts.learner.borrow_mut();
+            let mut lexicon = self.parts.lexicon.borrow_mut();
+            let home =
+                if self.dictionaries_only { lexicon.fresh_user(&mut learner) } else { lexicon.user(&mut learner) };
+            let file = home.borrow().as_ref()?.model.merged()?.clone();
+            let dir = lexicon.indexes()?;
+            (file.clone(), lexicon.merged_bytes(&file), dir, lexicon.on_error())
+        };
+        let index = self.parts.tables.merged(&self.table, &file, bytes, dir, &|e| on_error(e))?;
+        Some((index, file))
     }
 
     // [f] over the model as installed, what was coded for another model let go (`model()`); None while it is lent
@@ -177,11 +260,19 @@ impl<'d> Shared<'d> {
 
     // own, listed and later, as the registry codes them for the model now
     fn coded(&self) -> [Rc<CodedWords>; 3] {
-        self.with_model(|model, lexicon, c| self.coded_in(model, lexicon, c))
+        // asked first: the model is borrowed below
+        let index = self.merged_now();
+        self.with_model(|model, lexicon, c| self.coded_in(model, lexicon, c, index.as_ref()))
             .unwrap_or_else(|| [self.none(), self.none(), self.none()])
     }
 
-    fn coded_in(&self, model: &UserModel<'d>, lexicon: &Lexicon<'d>, c: &mut Coding) -> [Rc<CodedWords>; 3] {
+    fn coded_in(
+        &self,
+        model: &UserModel<'d>,
+        lexicon: &Lexicon<'d>,
+        c: &mut Coding,
+        index: Option<&(Arc<CodedIndex>, Arc<DictionaryFile<'d>>)>,
+    ) -> [Rc<CodedWords>; 3] {
         let made = lexicon.made();
         let since = lexicon.listed_since();
         let dictionary = &*self.table.dictionary;
@@ -216,7 +307,11 @@ impl<'d> Shared<'d> {
                 let texts: Vec<&[u16]> = since[c.listed_from.min(since.len())..]
                     .iter()
                     .map(Vec::as_slice)
-                    .filter(|t| !dictionary.encode(t).is_some_and(|code| has(&listed, &code, t)))
+                    .filter(|t| {
+                        !dictionary.encode(t).is_some_and(|code| {
+                            has(&listed, &code, t) || index.is_some_and(|(i, file)| i.has(&code, t, file))
+                        })
+                    })
                     .collect();
                 let l = Rc::new(CodedWords::new(dictionary, texts));
                 c.later = Some(l.clone());
@@ -254,11 +349,20 @@ fn has(words: &CodedWords, code: &[u16], text: &[u16]) -> bool {
 }
 
 impl SharedWords for Shared<'_> {
+    // an added word also in the file comes from both: offered once
     fn words(&self, prefix: &[u16]) -> Vec<Coded> {
-        if self.dictionaries_only {
-            return Vec::new();
+        let mut words: Vec<Coded> = if self.dictionaries_only {
+            Vec::new()
+        } else {
+            self.coded().iter().flat_map(|c| c.words(prefix)).collect()
+        };
+        let merged = self.merged_now().map(|(i, file)| i.exact(prefix, &file)).unwrap_or_default();
+        if !merged.is_empty() {
+            words.extend(merged);
+            let mut seen = std::collections::HashSet::new();
+            words.retain(|w| seen.insert(w.clone()));
         }
-        self.coded().iter().flat_map(|c| c.words(prefix)).collect()
+        words
     }
 
     // never a dictionary's or an import's
@@ -276,8 +380,19 @@ impl SharedWords for Shared<'_> {
         out
     }
 
+    fn longer<'a>(&self, prefix: &[u16], by_length: bool) -> Box<dyn Iterator<Item = Coded> + 'a>
+    where
+        Self: 'a,
+    {
+        match self.merged_now() {
+            Some((index, file)) => index.longer(prefix, by_length, file),
+            None => Box::new(std::iter::empty()),
+        }
+    }
+
     fn leads_anywhere(&self, prefix: &[u16]) -> bool {
-        !self.dictionaries_only && self.coded().iter().any(|c| c.leads_anywhere(prefix))
+        (!self.dictionaries_only && self.coded().iter().any(|c| c.leads_anywhere(prefix)))
+            || self.merged_now().is_some_and(|(i, _)| i.leads_anywhere(prefix))
     }
 
     // the gate besides isBlockedWord (two characters at least): a lone held character is held too

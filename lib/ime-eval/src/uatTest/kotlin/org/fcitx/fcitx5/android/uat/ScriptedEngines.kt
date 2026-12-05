@@ -339,12 +339,14 @@ class ScriptedEngines(val real: Engines) {
         return read
     }
 
-    /** [UatEngines]' additions read again: their texts written first; a merged dictionary the dump has no line for. */
+    /** [UatEngines]' additions read again: their texts and merged dictionary written first. */
     fun reload() {
-        if (UatEngines.dictionary !== UatEngines.NO_DICTIONARY || UatEngines.indexes != null) {
-            s.stop("reload with a dictionary")
+        val merged = UatEngines.dictionaryFile
+        if (UatEngines.dictionary !== UatEngines.NO_DICTIONARY && merged == null) {
+            s.stop("reload with a dictionary not in a file")
         } else {
             s.additions(UatEngines.phrases, UatEngines.commonWords, UatEngines.rareChars)
+            s.dictionary(merged, UatEngines.indexes != null)
             s.line("@reload")
         }
         real.reload()
@@ -421,6 +423,8 @@ object EngineScript {
             lastUndo = 0L
             slots.clear()
             added = Triple("", "", "")
+            merged = null
+            indexed = false
         }
         kept = emptyList()
         listed = null
@@ -443,6 +447,22 @@ object EngineScript {
 
     /** The app restarted on the same files. */
     fun reopen() = line("@reopen")
+
+    private var merged: File? = null
+    private var indexed = false
+    private var copies = 0
+
+    /** The additions' merged dictionary [dict], copied beside the script as it is now, and whether tables index it. */
+    fun dictionary(dict: File?, indexes: Boolean) {
+        if (!recording) return
+        if (dict != merged) {
+            val copy = dict?.let { File(dir, "$file.merged-${copies++}.ymd").also { c -> it.copyTo(c, overwrite = true) } }
+            line("@dictionary", copy?.absolutePath ?: "-")
+            merged = dict
+        }
+        if (indexes != indexed) line("@indexes", if (indexes) "on" else "off")
+        indexed = indexes
+    }
 
     /** [value] handed over: each setting changed, then `@settings`. */
     fun settings(value: EngineSettings) {

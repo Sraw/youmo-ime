@@ -110,6 +110,16 @@ object UatEngines {
     /** The merged dictionary (the app's merged.ymd), null for none: read at [Engines.reload]. */
     var dictionary: (() -> DictionaryFile?) = NO_DICTIONARY
 
+    /** [dictionary]'s file, for the Rust replay's script; null where it is none or not read from one. */
+    var dictionaryFile: File? = null
+        private set
+
+    /** The merged dictionary read from [file] at each [Engines.reload]. */
+    fun merged(file: File) {
+        dictionary = { DictionaryFile.open(JvmFile(file)) }
+        dictionaryFile = file
+    }
+
     // each data file mapped once, as the app maps it once: a new Engines reads the same buffers
     private val mapped = HashMap<String, ByteBuffer>()
 
@@ -161,6 +171,7 @@ object UatEngines {
         commonWords = ""
         rareChars = ""
         dictionary = NO_DICTIONARY
+        dictionaryFile = null
         indexes = null
         val left = synchronized(errors) { errors.toList().also { errors.clear() } }
         check(left.isEmpty()) { "user files: ${left.joinToString { it.toString() }}" }

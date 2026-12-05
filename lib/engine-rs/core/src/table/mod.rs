@@ -8,6 +8,7 @@
 //! The session itself is [`TableSession`]: keys, picks, 顶字, the pinyin lookup ([`PinyinLookUp`]), habits, 联想,
 //! remembered words ([`SavedPhrases`]) and the codes words are offered under ([`table_code`]).
 
+pub mod coded_index;
 mod coded_words;
 mod dictionary;
 mod language;

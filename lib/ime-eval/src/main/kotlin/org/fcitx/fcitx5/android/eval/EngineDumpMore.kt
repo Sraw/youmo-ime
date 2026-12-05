@@ -11,7 +11,9 @@ import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
+import org.fcitx.fcitx5.android.engine.platform.Blobs
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
+import org.fcitx.fcitx5.android.engine.user.DictionaryFile
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
@@ -30,7 +32,8 @@ import java.nio.file.Files
  * over the same (restore stashes taken in); `@rare choice|-` remakes it with 生僻字屏蔽's choice; `@model
  * LOW|MEDIUM|HIGH` is a setting; `@stash time` leaves the last `!backup COPY` as a settings restore's stash;
  * `@phrases text`, `@commonwords text` and `@rarechars text` set the additions' texts (custom phrases, common words,
- * 生僻字屏蔽's choice) without a remake, and `@reload` has the engine read them again ([Engines.reload]); `@removewords
+ * 生僻字屏蔽's choice) without a remake, `@dictionary path|-` their merged dictionary (a path, or relative: one of the files) and `@dictionaries text` which
+ * dictionaries it holds, `@indexes on|off` whether tables index it; `@reload` has the engine read them again ([Engines.reload]); `@removewords
  * KIND i,i|all` and `@restorecorrection text...` call [Engines.removeWords] and [Engines.restoreEnglishCorrection], as
  * `!removewords` and `!restorecorrection` make the ops;
  * `@slotexport` keeps the export's lines as a slot; `@import file line...` answers `Q added blocked unread learned
@@ -66,6 +69,9 @@ internal class EngineDumpMore(private val host: Host) {
         fun line(tag: String, fields: List<Any?>)
 
         fun answer(r: LearningResult)
+
+        /** The dump's files, a relative `@dictionary` among them. */
+        val blobs: Blobs
     }
 
     private var root: File? = null
@@ -76,7 +82,22 @@ internal class EngineDumpMore(private val host: Host) {
     private var common = ""
 
     /** The additions as these lines set them, read by the engine at need. */
-    val additions: () -> Engines.Additions = { Engines.Additions(phrases, "", dictionary = { null }, commonWords = common, rareChars = rare) }
+    val additions: () -> Engines.Additions = {
+        Engines.Additions(
+            phrases, dictionaries, dictionary = { dictionary?.let(::merged) }, indexes = indexes?.let(::JvmFiles),
+            commonWords = common, rareChars = rare,
+        )
+    }
+
+    // `@dictionary`: the merged file the additions name, a path or one of the files; `@dictionaries`: which they are
+    private var dictionary: String? = null
+    private var dictionaries = ""
+
+    // `@indexes on`: where tables keep their indexes of it
+    private var indexes: File? = null
+
+    private fun merged(path: String) =
+        if (File(path).isAbsolute) DictionaryFile.open(JvmFile(File(path))) else DictionaryFile.of(host.blobs.load(path))
     private val slots = ArrayList<ByteArray>()
     private var kept: List<String> = emptyList()
 
@@ -111,6 +132,9 @@ internal class EngineDumpMore(private val host: Host) {
             }
             "phrases" -> phrases = SessionDump.unesc(f[1])
             "commonwords" -> common = SessionDump.unesc(f[1])
+            "dictionary" -> dictionary = f[1].takeIf { it != "-" }
+            "dictionaries" -> dictionaries = f.getOrElse(1) { "" }
+            "indexes" -> indexes = if (f[1] == "on") Files.createTempDirectory("dump-indexes").toFile() else null
             "rarechars" -> rare = SessionDump.unesc(f[1])
             "reload" -> e.reload()
             "removewords" -> e.removeWords(listed(f))

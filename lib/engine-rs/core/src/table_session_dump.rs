@@ -109,7 +109,10 @@ impl SharedWords for Shared {
         self.coded.words(code).into_iter().filter(|(c, t)| c == code && self.mine.contains(t)).collect()
     }
 
-    fn longer(&self, prefix: &[u16], by_length: bool) -> Box<dyn Iterator<Item = (Text, Text)>> {
+    fn longer<'a>(&self, prefix: &[u16], by_length: bool) -> Box<dyn Iterator<Item = (Text, Text)> + 'a>
+    where
+        Self: 'a,
+    {
         let mut under: Vec<(Text, Text)> =
             self.merged.iter().filter(|(c, _)| c.len() > prefix.len() && c.starts_with(prefix)).cloned().collect();
         if by_length {

@@ -14,7 +14,7 @@ mod bits;
 mod bytes;
 mod char_info;
 mod char_levels;
-mod code_table;
+pub(crate) mod code_table;
 mod file;
 mod ngram;
 mod pinyin_data;

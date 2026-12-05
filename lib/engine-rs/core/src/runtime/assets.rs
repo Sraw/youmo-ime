@@ -7,6 +7,13 @@
 
 use super::latin_sync::UserLatin;
 pub use crate::data::Bytes;
+
+/// Maps the merged dictionaries' files for as long as the engines' data lives: each mapped is kept, as a remade user
+/// model may still read an earlier one.
+pub trait MergedFiles {
+    /// Bytes, not a slice: a table's index of the file is built on another thread from a handle of its own.
+    fn map(&self, path: &str) -> io::Result<&Bytes>;
+}
 use crate::data::{CharInfo, PinyinData, PinyinDictionary, WordIndex};
 use crate::english::EnglishData;
 use crate::phrase::{Chaizi, EmojiData, KeyedParts};
@@ -95,6 +102,7 @@ pub struct EngineAssets<'d> {
     drawn: RefCell<HashMap<String, bool>>,
     keyed_parts: RefCell<HashMap<PartsKey, Rc<KeyedParts<'static>>>>,
     reads_ahead: bool,
+    merged_files: Option<&'d dyn MergedFiles>,
     // voice's copy of each character's readings, made at the first homophones
     voice_chars: OnceCell<Arc<crate::voice::homophones::CharTable>>,
     /// `simplified`: traditional to simplified as learning reads it, set by the engine's start.
@@ -135,6 +143,7 @@ impl<'d> EngineAssets<'d> {
             drawn: RefCell::default(),
             keyed_parts: RefCell::default(),
             reads_ahead: false,
+            merged_files: None,
             voice_chars: OnceCell::new(),
             simplified: Rc::default(),
             reading_ahead: RefCell::default(),
@@ -258,6 +267,16 @@ impl<'d> EngineAssets<'d> {
     /// Voice's copy of each character's readings ([`crate::voice::homophones::char_table`]), made once.
     pub fn voice_chars(&self) -> Arc<crate::voice::homophones::CharTable> {
         self.voice_chars.get_or_init(|| Arc::new(crate::voice::homophones::char_table(self.pinyin))).clone()
+    }
+
+    /// Where the merged dictionaries the additions name are mapped; None: none opens.
+    pub fn with_merged_files(mut self, files: Option<&'d dyn MergedFiles>) -> Self {
+        self.merged_files = files;
+        self
+    }
+
+    pub fn merged_files(&self) -> Option<&'d dyn MergedFiles> {
+        self.merged_files
     }
 
     pub fn blobs(&self) -> &'d dyn Blobs {

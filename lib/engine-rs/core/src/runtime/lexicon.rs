@@ -14,6 +14,7 @@ use crate::phrase::{CommonWordBook, CommonWords, CustomPhrases, PhraseBook};
 use crate::platform::UserFiles;
 use crate::session::UserSide;
 use crate::text::{Text, lossy, u16s};
+use crate::user::dictionary_file::DictionaryFile;
 use crate::user::imports::word_text;
 use crate::user::{CharGate, Entry, HeldWords, RareChoice, UserModel, WordLists, word_list_files, word_lists};
 use std::cell::RefCell;
@@ -37,6 +38,25 @@ pub struct Additions {
     pub common_words: String,
     pub save_common_words: Option<Save<CommonWords>>,
     pub rare_chars: String,
+    /// The enabled dictionaries merged with the base (`dictionary`): opened once per additions, never read through.
+    pub dictionary: Option<MergedRef>,
+    /// Where tables keep their index of the merged file's words (`indexes`); None for none kept.
+    pub indexes: Option<Arc<dyn UserFiles>>,
+    /// `dictionaryStale`: compiled against another base, its words the base now has left to the base.
+    pub dictionary_stale: bool,
+    /// `dictionaryPending`: some enabled dictionaries not merged yet, so a removed word forgets no learning.
+    pub dictionary_pending: Option<Rc<dyn Fn() -> bool>>,
+    /// Told the merged file did not open, for the owner to make it again (`mergedUnreadable`).
+    pub merged_unreadable: Option<Rc<dyn Fn()>>,
+    /// The additions did not read: which dictionaries the user has is unknown.
+    pub unread: bool,
+}
+
+/// The merged dictionaries' file as the additions name it, taken only with [stamp] (`MergedDictionary.current`'s).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MergedRef {
+    pub path: String,
+    pub stamp: String,
 }
 
 impl std::fmt::Debug for Additions {
@@ -46,6 +66,9 @@ impl std::fmt::Debug for Additions {
             .field("dictionaries", &self.dictionaries)
             .field("common_words", &self.common_words)
             .field("rare_chars", &self.rare_chars)
+            .field("dictionary", &self.dictionary)
+            .field("dictionary_stale", &self.dictionary_stale)
+            .field("unread", &self.unread)
             .finish_non_exhaustive()
     }
 }
@@ -86,6 +109,11 @@ pub struct Lexicon<'d> {
     latin_in: Option<u64>,
     // texts add() listed since the model was made, in order: each table codes them alone
     listed_since: Vec<Text>,
+    // the merged file opened for these additions (None: not yet asked), and whether that failed
+    merged: Option<Option<Arc<DictionaryFile<'d>>>>,
+    merged_failed: bool,
+    // each merged file opened and its bytes, for a table's index built on another thread
+    opened: Vec<(std::sync::Weak<DictionaryFile<'d>>, &'d crate::data::Bytes)>,
 }
 
 impl<'d> Lexicon<'d> {
@@ -115,7 +143,80 @@ impl<'d> Lexicon<'d> {
             latin: Vec::new(),
             latin_in: None,
             listed_since: Vec::new(),
+            merged: None,
+            merged_failed: false,
+            opened: Vec::new(),
         }
+    }
+
+    pub fn on_error(&self) -> super::learner::OnError {
+        self.on_error.clone()
+    }
+
+    /// The bytes [file] was opened from, while some model holds it.
+    pub fn merged_bytes(&self, file: &Arc<DictionaryFile<'d>>) -> Option<&'d crate::data::Bytes> {
+        let mine = Arc::downgrade(file);
+        self.opened.iter().find(|(f, _)| f.ptr_eq(&mine)).map(|(_, b)| *b)
+    }
+
+    /// `UserAdditions.dictionary`: None for none, or none that opened (told once per additions).
+    pub fn dictionary(&mut self) -> Option<Arc<DictionaryFile<'d>>> {
+        if let Some(m) = &self.merged {
+            return m.clone();
+        }
+        let wanted = self.additions.as_ref().and_then(|a| a.dictionary.clone());
+        self.merged_failed = false;
+        let opened = match wanted.map(|r| self.open_merged(&r)) {
+            None => None,
+            Some(Ok(Some((file, bytes)))) => {
+                let file = Arc::new(file);
+                self.opened.retain(|(f, _)| f.strong_count() > 0);
+                self.opened.push((Arc::downgrade(&file), bytes));
+                Some(file)
+            }
+            // being made again: its words unknown till the next reload
+            Some(Ok(None)) => {
+                self.merged_failed = true;
+                None
+            }
+            Some(Err(e)) => {
+                self.merged_failed = true;
+                (self.on_error)(e);
+                if let Some(told) = self.additions.as_ref().and_then(|a| a.merged_unreadable.clone()) {
+                    told();
+                }
+                None
+            }
+        };
+        self.merged = Some(opened.clone());
+        opened
+    }
+
+    // the file at [r], None if its stamp is another's
+    #[allow(clippy::type_complexity)]
+    fn open_merged(&self, r: &MergedRef) -> std::io::Result<Option<(DictionaryFile<'d>, &'d crate::data::Bytes)>> {
+        let files = self.assets.merged_files().ok_or_else(|| std::io::Error::other("no merged dictionaries mapped"))?;
+        let bytes = files.map(&r.path)?;
+        let file = DictionaryFile::open(bytes, true)
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, format!("{}: {e}", r.path)))?;
+        Ok((file.stamp == r.stamp).then_some((file, bytes)))
+    }
+
+    /// `UserAdditions.unknown`: the user's dictionary words unknown: unread, not opened, or still being made.
+    pub fn dictionary_unknown(&mut self) -> bool {
+        self.dictionary();
+        let a = self.additions.as_ref();
+        self.merged_failed || a.is_some_and(|a| a.unread || a.dictionary_pending.as_ref().is_some_and(|p| p()))
+    }
+
+    /// `UserAdditions.stale`.
+    pub fn dictionary_stale(&self) -> bool {
+        self.additions.as_ref().is_some_and(|a| a.dictionary_stale)
+    }
+
+    /// `UserAdditions.indexes`.
+    pub fn indexes(&self) -> Option<Arc<dyn UserFiles>> {
+        self.additions.as_ref().and_then(|a| a.indexes.clone())
     }
 
     /// `englishBlocks`: English's blocked words, read at first need.
@@ -126,9 +227,10 @@ impl<'d> Lexicon<'d> {
             .clone()
     }
 
-    fn model(&self) -> UserModel<'d> {
+    fn model(&mut self) -> UserModel<'d> {
         let data = self.assets.pinyin;
-        UserModel::new(&data.dictionary, &data.vocabulary, Some(self.assets.index), None, false)
+        let merged = self.dictionary();
+        UserModel::new(&data.dictionary, &data.vocabulary, Some(self.assets.index), merged, self.dictionary_stale())
     }
 
     /// `user`: the installed model, made from the lists and the record at first need; its home.
@@ -228,12 +330,19 @@ impl<'d> Lexicon<'d> {
         self.blocked_texts().contains(text)
     }
 
-    /// `UserAdditions.drop` with [additions] the ones read next: the phrases and common words read again, 生僻字屏蔽's
-    /// held words remade if its choice changed. Dictionaries are not handed in here (`Additions.dictionaries`).
+    /// `UserAdditions.drop` with [additions] the ones read next: the phrases, common words and merged file read
+    /// again, 生僻字屏蔽's held words remade if its choice changed; then `reloadDictionaries`: the user's words
+    /// reread if the dictionaries differ.
     pub fn reload(&mut self, additions: Additions) {
+        let before = self.additions.as_ref().map(|a| a.dictionaries.clone()).unwrap_or_default();
+        let changed = additions.dictionaries != before;
         self.additions = Some(additions);
         *self.phrases.borrow_mut() = None;
         *self.common_words.borrow_mut() = None;
+        self.merged = None;
+        if (self.main_made || self.fresh_made) && changed {
+            self.drop_user();
+        }
     }
 
     /// `withheld`: blocked, or with a character 生僻字屏蔽 holds back.
@@ -531,26 +640,29 @@ impl<'d> Lexicon<'d> {
                 side.model.unlist_by_hand(e);
             }
         }
-        let (back, texts) = self.self_made(&removed);
-        let mut gone: Vec<Text> = Vec::new();
-        for e in back {
-            if texts.contains(&e.text) && !gone.contains(&e.text) {
-                gone.push(e.text);
+        // forgotten in the record as a text, so only those listed at no other reading: its forget unlists every one
+        if let Some((back, texts)) = self.self_made(&removed) {
+            let mut gone: Vec<Text> = Vec::new();
+            for e in back {
+                if texts.contains(&e.text) && !gone.contains(&e.text) {
+                    gone.push(e.text);
+                }
             }
+            forgotten(&gone, learner);
         }
-        forgotten(&gone, learner);
         if listed_them {
             self.drop_user();
         }
     }
 
-    /// `selfMade`: of [removed], those the base dictionary lacks, and the texts no reading anywhere has.
-    fn self_made(&self, removed: &[Entry]) -> (Vec<Entry>, HashSet<Text>) {
+    /// `selfMade`: of [removed], those neither base nor merged dictionaries have, and the texts no reading anywhere
+    /// has; None while the merged dictionaries' words are unknown.
+    fn self_made(&mut self, removed: &[Entry]) -> Option<(Vec<Entry>, HashSet<Text>)> {
         let data = self.assets.pinyin;
         let base = UserModel::new(&data.dictionary, &data.vocabulary, None, None, false);
-        let left: HashSet<&Entry> = removed.iter().filter(|e| !base.knows(e)).collect();
+        let mut left: HashSet<&Entry> = removed.iter().filter(|e| !base.knows(e)).collect();
         if left.is_empty() {
-            return (Vec::new(), HashSet::new());
+            return Some((Vec::new(), HashSet::new()));
         }
         let asked: BTreeSet<Text> = left.iter().map(|e| e.text.clone()).collect();
         let read = word_text::readings(&data.dictionary, &data.vocabulary, &asked, true);
@@ -558,7 +670,15 @@ impl<'d> Lexicon<'d> {
         for e in self.lists.added_words() {
             texts.remove(&e.text);
         }
-        (removed.iter().filter(|e| left.contains(e)).cloned().collect(), texts)
+        // a merged dictionary's word stays; its text is no word of the user's
+        if let Some(file) = self.dictionary() {
+            left.retain(|e| file.find_entry(e) < 0);
+            texts.retain(|t| !file.has_text(t));
+        }
+        if self.dictionary_unknown() {
+            return None;
+        }
+        Some((removed.iter().filter(|e| left.contains(e)).cloned().collect(), texts))
     }
 
     /// `reBlock`: undoes an unblock.

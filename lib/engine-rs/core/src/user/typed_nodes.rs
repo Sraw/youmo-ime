@@ -14,7 +14,7 @@ pub type TypedWords<'a> = dyn Fn(&mut dyn FnMut(i32)) + 'a;
 /// words typed or chosen.
 pub struct Marking<'m, 'd> {
     pub dictionary: &'d PinyinDictionary<'d>,
-    pub merged: Option<&'d DictionaryFile<'d>>,
+    pub merged: Option<&'m DictionaryFile<'d>>,
     pub reading: &'m dyn Fn(i32) -> Option<&'m [i32]>,
 }
 

@@ -12,12 +12,14 @@ use crate::learn::backup::learn_backup::BackupHead;
 use crate::learn::backup::restore_stash;
 use crate::learn::control::backup_ops::{BackupOp, BackupResult};
 use crate::learn::control::learning_op::LearningOp;
+use crate::platform::{StdFiles, UserFiles};
 use crate::session::script::{esc, unesc};
 use crate::text::{Text, code_points, lossy, u16s};
 use crate::voice::edits::Ask;
 use crate::voice::rerank::{self, Hypothesis};
 use std::collections::HashSet;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 /// What a remade engine is made over: a user directory and install file (None: in memory), 生僻字屏蔽's choice.
 pub struct Remake {
@@ -44,6 +46,11 @@ pub struct More {
     commit: Text,
     // `?homophones`' value, for `?keptpick` after the engine is remade
     homophones: Option<crate::voice::homophones::VoiceHomophones>,
+    // `@dictionary`: the merged file the additions name; `@dictionaries`: which they are
+    dictionary: Option<super::lexicon::MergedRef>,
+    dictionaries: String,
+    // `@indexes on`: where tables keep their indexes of it
+    indexes: Option<PathBuf>,
 }
 
 fn q(out: &mut String, fields: &[String]) {
@@ -128,6 +135,9 @@ impl More {
             phrases: self.phrases.clone(),
             common_words: self.common.clone(),
             rare_chars: self.rare.clone(),
+            dictionary: self.dictionary.clone(),
+            dictionaries: self.dictionaries.clone(),
+            indexes: self.indexes.as_ref().map(|d| Arc::new(StdFiles::new(d.clone())) as Arc<dyn UserFiles>),
             ..Additions::default()
         }
     }
@@ -149,6 +159,9 @@ impl More {
             "phrases" => self.phrases = lossy(&unesc(f[1])),
             "commonwords" => self.common = lossy(&unesc(f[1])),
             "rarechars" => self.rare = lossy(&unesc(f[1])),
+            "indexes" => self.indexes = (f[1] == "on").then(fresh_dir),
+            "dictionaries" => self.dictionaries = f.get(1).map_or(String::new(), |d| d.to_string()),
+            "dictionary" => self.dictionary = (f[1] != "-").then(|| merged_ref(f[1], e.parts.assets.blobs())),
             "reload" => e.reload(self.additions()),
             "removewords" => {
                 let words = listed(e, f);
@@ -434,6 +447,13 @@ fn read(s: &str) -> Option<Text> {
 
 fn joined(v: &[i32], by: &str) -> String {
     v.iter().map(i32::to_string).collect::<Vec<_>>().join(by)
+}
+
+// `@dictionary path`: named with the file's stamp, as the app's merged dictionary is
+fn merged_ref(path: &str, blobs: &dyn super::assets::Blobs) -> super::lexicon::MergedRef {
+    let bytes = super::dump::merged_bytes(path, blobs).unwrap_or_else(|| Vec::new().into());
+    let stamp = crate::user::dictionary_file::DictionaryFile::open(&bytes, false).map(|f| f.stamp).unwrap_or_default();
+    super::lexicon::MergedRef { path: path.to_string(), stamp }
 }
 
 // the app's shown form for `?card`: a few made-up traditional characters

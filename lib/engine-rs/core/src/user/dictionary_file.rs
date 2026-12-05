@@ -42,6 +42,7 @@ pub fn slot(hash: i32, hash_size: i32) -> i32 {
 /// The user's merged dictionaries, compiled once (`DictionaryFile`): a word is a place, its text, syllables and score
 /// (log10, 0 for its source's best). Places below [trie_words] are in a breadth-first trie (a node's words a run, best
 /// first); those above are words the [base] has, found by text only.
+#[derive(Clone)]
 pub struct DictionaryFile<'a> {
     pub size: i32,
     pub trie_words: i32,
