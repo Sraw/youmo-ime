@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.keyboard
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.input.keyboard.GlideTouch.Route
 import org.junit.Assert.assertArrayEquals
@@ -100,28 +101,28 @@ class GlideTouchTest {
     @Test
     @Uat("KB-144")
     fun aStrokeAlongAWayTheKeySetIsTheKeysOtherWaysStillDrawn() {
-        val t = GlideTouch()
-        fun down(owned: KeySwipe.Ways, stroke: Boolean = true) =
-            t.down(0, 50f, 70f, 0, onLetter = true, keyWidth = 100f, keyHeight = 140f, longPressMillis = 300, stroke = stroke, strokeDistance = 40f, ownWays = { owned })
+        // each scenario on a touch of its own
+        fun pressed(owned: KeySwipe.Ways, stroke: Boolean = true) = GlideTouch().apply {
+            down(0, 50f, 70f, 0, onLetter = true, keyWidth = 100f, keyHeight = 140f, longPressMillis = 300, stroke = stroke, strokeDistance = 40f, ownWays = { owned })
+        }
         val downOnly = KeySwipe.Ways(up = false, down = true)
-        down(downOnly)
-        assertEquals(Route.KEYS, t.move(50f, 100f, 20))
-        assertEquals("down, the key's own: never cancelled", Route.KEYS, t.move(55f, 110f, 40))
-        assertFalse(t.gliding)
-        assertEquals(Route.KEYS, t.move(55f, 200f, 60))
-        assertEquals(Route.KEYS, t.up(55f, 200f, cancelled = false))
-        assertNull(t.takeGlided())
-        down(downOnly)
-        assertEquals("across: a stroke (横)", Route.CANCEL_KEYS, t.move(95f, 75f, 20))
-        down(downOnly)
-        assertEquals("down-left, more across than down: a stroke (撇)", Route.CANCEL_KEYS, t.move(15f, 95f, 20))
-        down(downOnly)
-        assertEquals("up, a way not set: a stroke as before", Route.CANCEL_KEYS, t.move(50f, 25f, 20))
-        down(KeySwipe.Ways.None)
-        assertEquals("nothing set: down is 竖", Route.CANCEL_KEYS, t.move(50f, 115f, 20))
-        // no stroke drawn: a glide's touch, the ways mean nothing
-        down(downOnly, stroke = false)
-        assertEquals(Route.KEYS, t.move(50f, 115f, 20))
+        assertRows(
+            "down, the key's own: never cancelled" to {
+                val t = pressed(downOnly)
+                assertEquals(Route.KEYS, t.move(50f, 100f, 20))
+                assertEquals(Route.KEYS, t.move(55f, 110f, 40))
+                assertFalse(t.gliding)
+                assertEquals(Route.KEYS, t.move(55f, 200f, 60))
+                assertEquals(Route.KEYS, t.up(55f, 200f, cancelled = false))
+                assertNull(t.takeGlided())
+            },
+            "across: a stroke (横)" to { assertEquals(Route.CANCEL_KEYS, pressed(downOnly).move(95f, 75f, 20)) },
+            "down-left, more across than down: a stroke (撇)" to { assertEquals(Route.CANCEL_KEYS, pressed(downOnly).move(15f, 95f, 20)) },
+            "up, a way not set: a stroke as before" to { assertEquals(Route.CANCEL_KEYS, pressed(downOnly).move(50f, 25f, 20)) },
+            "nothing set: down is 竖" to { assertEquals(Route.CANCEL_KEYS, pressed(KeySwipe.Ways.None).move(50f, 115f, 20)) },
+            // a glide's touch, the ways mean nothing
+            "no stroke drawn" to { assertEquals(Route.KEYS, pressed(downOnly, stroke = false).move(50f, 115f, 20)) },
+        )
     }
 
     // 2 pixels a dp: a stroke drawn starts 12dp off, typed as its key's tap lifted short of [lift] dp

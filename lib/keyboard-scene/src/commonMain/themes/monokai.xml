@@ -58,7 +58,7 @@
   <style select="popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
   <style select="menu" fill="@popupBackground" radius="50%" color="@popupText" icon-color="@popupText"/>
   <style select="menu:selected" fill="@accentKey" color="@accentKeyText" icon-color="@accentKeyText"/>
-  <style select="picker categories:selected" fill="@accentKey" color="@accentKeyText"/>
+  <style select="picker:selected categories" fill="@accentKey" color="@accentKeyText"/>
   <style select="@floating keyboard" radius="7dp"/>
   <style select="@compact @landscape @floating keyboard" radius="6dp"/>
 </theme>

@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.data.pack
 
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
@@ -41,24 +42,30 @@ class PackStoreWubi98Test {
         return shelf
     }
 
+    // v2 adds 98 and the app still takes v1; half of it is none: 五笔拼音 would have no table
     @Test
-    fun aV1PackIsReadyWithout98AndAV2PackHasIt() {
-        // v2 adds 98 and the app still takes v1
+    fun hasWubi98GoesByTheTextPacksFiles() {
         assertEquals(1, BuildConfig.PACK_TEXT_MIN_VERSION)
-        val v1 = shelfOf(1, listOf("${InputMethodCatalog.TABLE_DIR}/wbx.data"))
-        assertTrue(v1.status(PackKind.TEXT) is PackStatus.Ready)
-        PackStore.useShelf(v1)
-        assertFalse(PackStore.hasWubi98())
-        PackStore.useShelf(shelfOf(2, listOf("${InputMethodCatalog.TABLE_DIR}/wbx.data") + v98))
-        assertTrue(PackStore.hasWubi98())
-        // half of it is none: 五笔拼音 would have no table
-        PackStore.useShelf(shelfOf(2, listOf(v98.first())))
-        assertFalse(PackStore.hasWubi98())
-    }
-
-    @Test
-    fun noTextPackHasNo98() {
-        TestShelves.use(text = false)
-        assertFalse(PackStore.hasWubi98())
+        val wbx = "${InputMethodCatalog.TABLE_DIR}/wbx.data"
+        assertRows(
+            "v1" to {
+                val v1 = shelfOf(1, listOf(wbx))
+                assertTrue(v1.status(PackKind.TEXT) is PackStatus.Ready)
+                PackStore.useShelf(v1)
+                assertFalse(PackStore.hasWubi98())
+            },
+            "v2" to {
+                PackStore.useShelf(shelfOf(2, listOf(wbx) + v98))
+                assertTrue(PackStore.hasWubi98())
+            },
+            "half of 98" to {
+                PackStore.useShelf(shelfOf(2, listOf(v98.first())))
+                assertFalse(PackStore.hasWubi98())
+            },
+            "no text pack" to {
+                TestShelves.use(text = false)
+                assertFalse(PackStore.hasWubi98())
+            },
+        )
     }
 }

@@ -18,8 +18,6 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneWindow
 import org.fcitx.fcitx5.android.input.theme.NavbarTint
-import org.fcitx.fcitx5.android.input.theme.ThemeColors
-import org.fcitx.fcitx5.android.scene.look.BoardBase
 import org.fcitx.fcitx5.android.utils.DeviceUtil
 
 class NavigationBarManager {
@@ -32,9 +30,11 @@ class NavigationBarManager {
     private var placement: Set<String> = emptySet()
 
     // as the window last had them; the picture's bottom row that theme's alone
-    private var barShown = false
-    private var barRoomUnderKeys = true
-    private var pictureBottom: Pair<Theme, Int>? = null
+    private var evaluated = false
+    private var bar = Bar(shown = false, roomUnderKeys = true)
+    private var pictureBottom: PictureBottom? = null
+
+    private data class PictureBottom(val theme: Theme, val color: Int)
 
     private fun Window.useSystemNavbarBackground(enabled: Boolean) {
         // 35+ enforces edge to edge and we must draw behind navbar
@@ -71,19 +71,28 @@ class NavigationBarManager {
             window.useSystemNavbarBackground(false)
             window.setNavbarBackgroundColor(Color.TRANSPARENT)
             window.enforceNavbarContrast(false)
-            shouldUpdateNavbarBackground = NavbarTint.systemPaints(Build.VERSION.SDK_INT, DeviceUtil.isSamsungOneUI, barShown, barRoomUnderKeys)
+            shouldUpdateNavbarBackground = NavbarTint.systemPaints(Build.VERSION.SDK_INT, DeviceUtil.isSamsungOneUI, bar.shown, bar.roomUnderKeys)
         }
     }
 
+    // null before the window is laid out
+    private fun readBar(window: Window): Bar? {
+        val insets = ViewCompat.getRootWindowInsets(window.decorView) ?: return null
+        return Bar(
+            shown = insets.isVisible(WindowInsetsCompat.Type.navigationBars()),
+            roomUnderKeys = insets.getInsets(WindowInsetsCompat.Type.navigationBars()) != Insets.NONE,
+        )
+    }
+
     fun evaluate(window: Window, isVirtualKeyboard: Boolean) {
+        evaluated = true
         virtual = isVirtualKeyboard
-        val insets = ViewCompat.getRootWindowInsets(window.decorView)
-        if (insets == null) {
+        val read = readBar(window)
+        if (read == null) {
             // not laid out yet: again once it is
             window.decorView.post { if (ViewCompat.getRootWindowInsets(window.decorView) != null) evaluate(window, virtual) }
         } else {
-            barShown = insets.isVisible(WindowInsetsCompat.Type.navigationBars())
-            barRoomUnderKeys = insets.getInsets(WindowInsetsCompat.Type.navigationBars()) != Insets.NONE
+            bar = read
         }
         if (isVirtualKeyboard) {
             evaluateWithVirtualKeyboard(window)
@@ -97,14 +106,18 @@ class NavigationBarManager {
         update(window)
     }
 
+    /** The board placed, or the window's insets changed (gestures or buttons, a bar shown or hidden): whether the system paints the bar may too. */
     fun place(window: Window, placement: Set<String>) {
-        if (placement == this.placement) return
+        val read = readBar(window) ?: bar
+        val step = placing(bar, read, evaluated, placement != this.placement)
+        bar = read
+        if (step == Placing.None) return
         this.placement = placement
-        update(window)
+        if (step == Placing.Evaluate) evaluate(window, virtual) else update(window)
     }
 
     fun picture(window: Window, theme: Theme, bottom: Int?) {
-        val of = bottom?.let { theme to it }
+        val of = bottom?.let { PictureBottom(theme, it) }
         if (of == pictureBottom) return
         pictureBottom = of
         evaluate(window, virtual)
@@ -116,14 +129,27 @@ class NavigationBarManager {
         val floating = virtual && KeyboardStyles.floating(window.context)
         val scenes = SceneWindow.scenes(window.context, theme, placement = if (virtual) placement else emptySet())
         val set = if (floating) null else SceneWindow.navbar(theme, scenes)
-        val look = ThemeManager.shownLook(theme)
         // the hardware keyboard's bar is under no keys, nor picture of them
         val keys = if (virtual) SceneWindow.keyboardBottom(theme, scenes) else null
-        val bottom = pictureBottom?.takeIf { virtual && it.first === theme }?.second
-        val under = NavbarTint.color(set, keys, look.base == BoardBase.Picture, bottom, theme.backgroundColor, ThemeColors.board(look.palette, look.keys))
+        val bottom = pictureBottom?.takeIf { virtual && it.theme == theme }?.color
+        val under = NavbarTint.color(set, keys, NavbarTint.base(board = SceneWindow.board(theme), pictureBottom = bottom, background = theme.backgroundColor))
         if (shouldUpdateNavbarForeground) {
             WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = SceneWindow.darkButtonsOn(under)
         }
         if (shouldUpdateNavbarBackground) window.setNavbarBackgroundColor(under)
+    }
+
+    /** The navigation bar as the window's insets have it: shown or hidden, room made under the keys or not. */
+    internal data class Bar(val shown: Boolean, val roomUnderKeys: Boolean)
+
+    internal enum class Placing { None, Update, Evaluate }
+
+    internal companion object {
+        // the bar read anew is evaluated only once there is an evaluation to redo: the first sets the window up itself
+        fun placing(was: Bar, now: Bar, evaluated: Boolean, placementChanged: Boolean): Placing = when {
+            now != was && evaluated -> Placing.Evaluate
+            placementChanged -> Placing.Update
+            else -> Placing.None
+        }
     }
 }

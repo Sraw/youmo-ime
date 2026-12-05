@@ -139,10 +139,16 @@ internal class HabitOrder(
         walkIn(graph, end, recorded, false, present, ::add)
         walkIn(graph, end, spelled, slips, present, ::add)
         if (!habitsOnly) userWords(graph, end, slips, present).forEach(::add)
-        // 双拼's typed words read by lone keys rank up front (HabitRanker.alone): put in now, as the list read on keeps what it showed
-        val typedStarts = if (habitsOnly && readsWholeAsTyped(graph, graph.start, end)) emptyList() else typedStarts(graph, code, end)
-        if (!habitsOnly) alone(graph, typedStarts).forEach(::add)
-        val gate = gate(graph, end, typedStarts)
+        // 双拼's typed words read by lone keys rank up front (HabitRanker.alone): put in now, as the list read on keeps what it showed.
+        // Where the code reads whole as typed, only they need the walk: none without 简拼, nor at a habits-only level
+        val typed = when {
+            !Kinds.isShuangpin(code.kind) -> emptyList()
+            (habitsOnly || !initials) && readsWholeAsTyped(graph, graph.start, end) -> emptyList()
+            else -> typedStarts(graph, end)
+        }
+        val readings = Readings()
+        if (!habitsOnly) alone(graph, typed, readings).forEach(::add)
+        val gate = gate(graph, end, typed, readings)
         return Level(end, code, prev, injected.map { Candidate(it.text, it.end, low, it.words, it.ends) }, habitsHere, recorded.mapTo(HashSet()) { it.text }, gate, toneOff)
     }
 
@@ -205,16 +211,15 @@ internal class HabitOrder(
         override fun corrections(code: Code, words: Words) = if (words.text in off) 0 else view.corrections(code, words)
     }
 
-    // 双拼: the user's typed words of the start the decoder read to [end], one pass over the start's arcs; none elsewhere
-    private fun typedStarts(graph: SyllableGraph, code: Code, end: Int): List<Candidate> {
+    // the user's typed words of the start the decoder read to [end], one pass over the start's arcs
+    private fun typedStarts(graph: SyllableGraph, end: Int): List<Candidate> {
         val user = user ?: return emptyList()
-        return if (Kinds.isShuangpin(code.kind)) decoder.startWords(graph, end, { user.typed(it) }) else emptyList()
+        return decoder.startWords(graph, end, { user.typed(it) })
     }
 
     // the lone-key typed words [HabitRanker] would put up front, its order among them: the user's own first, then the decoder's
-    private fun alone(graph: SyllableGraph, typed: List<Candidate>): List<Candidate> {
+    private fun alone(graph: SyllableGraph, typed: List<Candidate>, readings: Readings): List<Candidate> {
         if (typed.isEmpty()) return emptyList()
-        val readings = Readings()
         val mine = { c: Candidate -> view.mineOrder(c.text).takeIf { it >= 0 } ?: Long.MAX_VALUE }
         return typed.filter { aloneShape(graph, it, readings) == Shape.ALONE }
             .sortedWith(compareBy(mine).thenByDescending { it.score }).take(HabitRanker.ALONE_WORDS)
@@ -222,9 +227,8 @@ internal class HabitOrder(
 
     // 双拼's gate, by every word of the start the decoder read to [end], once per decode (by candidates alone it opened
     // too late)
-    private fun gate(graph: SyllableGraph, end: Int, typed: List<Candidate>): Boolean {
+    private fun gate(graph: SyllableGraph, end: Int, typed: List<Candidate>, readings: Readings): Boolean {
         if (typed.isEmpty() || readsWholeAsTyped(graph, graph.start, end)) return false
-        val readings = Readings()
         return typed.any { aloneShape(graph, it, readings) == Shape.HALF_TYPED }
     }
 

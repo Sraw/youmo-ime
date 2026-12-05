@@ -8,6 +8,7 @@ import android.text.InputType
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.StatusEntry
@@ -165,6 +166,13 @@ class ToolbarSituationsUatTest {
         rowView.onCollapseListener!!.invoke()
         h.after(500)
         h.relayout()
+        // the number keyboard has the digits: no 数字行 there; back on the letters it is first again
+        h.tap(h.key("123"))
+        h.relayout()
+        assertFalse(has(R.string.toolbar_number_row))
+        h.tap(h.key(s(R.string.picker_back)))
+        h.relayout()
+        assertEquals(s(R.string.toolbar_number_row), barButtons().first())
         // folded by the menu key it stays folded; opened again it is back
         h.tap(h.described(s(R.string.hide_toolbar)))
         h.after(500)
@@ -176,5 +184,43 @@ class ToolbarSituationsUatTest {
         h.start()
         h.relayout()
         assertFalse(has(R.string.toolbar_number_row))
+        assertTrue(has(R.string.hide_toolbar))
+    }
+
+    // a password's toolbar folded: the one the user opened elsewhere is open again in the next field; one not opened
+    // there stays folded, also when opened inside the password field and folded again
+    @Test
+    @Uat("PR-05")
+    fun foldingAPasswordsToolbarLeavesTheUsersOwnOpen() {
+        fun fold() {
+            h.tap(h.described(s(R.string.hide_toolbar)))
+            h.after(500)
+            h.relayout()
+        }
+        // each row on a keyboard of its own: the flags under test outlive a field
+        fun openAfterAPassword(openBefore: Boolean, foldTwice: Boolean): Boolean {
+            harness?.close()
+            harness = null
+            h.start()
+            h.relayout()
+            if (openBefore) expand() else if (has(R.string.hide_toolbar)) fold()
+            h.start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+            h.relayout()
+            fold()
+            if (foldTwice) {
+                expand()
+                fold()
+            }
+            assertTrue(has(R.string.expand_toolbar))
+            h.start()
+            h.relayout()
+            return has(R.string.hide_toolbar)
+        }
+        assertRows(
+            "opened elsewhere, folded: open again" to { assertTrue(openAfterAPassword(openBefore = true, foldTwice = false)) },
+            "never opened, folded: stays folded" to { assertFalse(openAfterAPassword(openBefore = false, foldTwice = false)) },
+            "never opened, folded, opened, folded: stays folded" to { assertFalse(openAfterAPassword(openBefore = false, foldTwice = true)) },
+            "opened elsewhere, folded, opened, folded: open again" to { assertTrue(openAfterAPassword(openBefore = true, foldTwice = true)) },
+        )
     }
 }

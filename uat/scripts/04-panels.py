@@ -754,3 +754,6 @@ def item_of(d, *texts):
             return n
         column_scroll(d, back=i >= 4)
     raise Blocked(f"左列里没有 {texts}：{column_texts(d)}")
+
+
+case("PAN-44", needs="manual:各内置主题下符号、表情面板选中的分类一眼看得出，要人眼看；对比度由 PickerCategoryShownTest 查")(lambda d: None)

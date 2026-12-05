@@ -152,6 +152,7 @@ class WindowLooksTest {
         assertEquals(argb(0xff0000ff), bottom("linear(180deg, #ff0000 0%, #0000ff 60%)"), "past the last stop")
         assertEquals(argb(0xffff0000), bottom("linear(0deg, #ff0000 0%, #0000ff 100%)"))
         assertEquals(argb(0xff00ff00), bottom("linear(90deg, #ff0000 0%, #00ff00 50%, #0000ff 100%)"))
+        assertEquals(argb(0xff00ff00), bottom("linear(180deg, #ff0000 0%, #0000ff 80%, #00ff00 40%)"), "a stop out of order moved up to the one before, as drawn")
         assertEquals(argb(0xff000064), bottom("linear(90deg, #000000 0%, #0000c8 100%)"))
         // slanted 45deg toward the bottom right: three quarters along on a square
         assertEquals(argb(0xff4000bf), bottom("linear(135deg, #ff0000 0%, #0000ff 100%)"))

@@ -49,7 +49,7 @@ enum class ToolbarButton(val key: String) {
     companion object {
         fun ofKey(key: String) = entries.firstOrNull { it.key == key }
 
-        val settable get() = entries.filter { it != More && it != NumberRow }
+        val settable: Set<ToolbarButton> = entries.filterTo(LinkedHashSet()) { it != More && it != NumberRow }
     }
 }
 

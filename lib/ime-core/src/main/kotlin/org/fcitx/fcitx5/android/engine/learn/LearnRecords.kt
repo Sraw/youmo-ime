@@ -180,11 +180,11 @@ object LearnRecords {
         is BatchRow -> BATCH_ROW
         is ImportedRow -> IMPORTED_ROW
         is WordUseRow -> WORD_USE_ROW
-        else -> laterRowType(record)
+        else -> laterType(record)
     }
 
     // types added after the first format, and a later build's
-    private fun laterRowType(record: LearnRecord): Byte = when (record) {
+    private fun laterType(record: LearnRecord): Byte = when (record) {
         is Demote -> DEMOTE
         is DateRow -> DATE_ROW
         is TableBlockRow -> TABLE_BLOCK_ROW
@@ -391,7 +391,7 @@ object LearnRecords {
         }
     }
 
-    // as [laterRowType]
+    // as [laterType]
     private fun DataOutputStream.laterRowFields(r: LearnRecord) {
         when (r) {
             is DateRow -> {

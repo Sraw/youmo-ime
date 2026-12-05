@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.keyboard.canvas
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.input.Contrast
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.engine.BarLook
 import org.fcitx.fcitx5.android.scene.engine.PanelLooks
@@ -19,7 +20,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.util.zip.ZipFile
-import kotlin.math.pow
 
 /**
  * The symbol panel's category shown told from the others at a glance in every built-in theme, as the app draws it: the
@@ -64,8 +64,8 @@ class PickerCategoryShownTest {
                 val under = BarLook.over(look.categories.fill ?: theme.colors.getValue("bar"), ground)
                 val shown = BarLook.over(look.selected.fill ?: Argb.TRANSPARENT, under)
                 val what = "$name ${if (dark) "dark" else "light"} ${if (side) "side" else "tabs"}"
-                assertTrue("$what: the one shown $shown on $under", contrast(shown, under) >= MIN_FILL)
-                assertTrue("$what: its text on it", contrast(BarLook.over(look.selected.color, shown), shown) >= MIN_TEXT)
+                assertTrue("$what: the one shown $shown on $under", Contrast.ratio(shown.value, under.value) >= MIN_FILL)
+                assertTrue("$what: its text on it", Contrast.ratio(BarLook.over(look.selected.color, shown).value, shown.value) >= MIN_TEXT)
             }
         }
     }
@@ -81,14 +81,6 @@ class PickerCategoryShownTest {
         )
     }
 
-    // WCAG 2's
-    private fun contrast(a: Argb, b: Argb): Double {
-        fun channel(c: Int) = (c / FULL).let { if (it <= KNEE) it / SLOPE else ((it + OFFSET) / (1 + OFFSET)).pow(GAMMA) }
-        fun luminance(c: Argb) = R * channel(c.red) + G * channel(c.green) + B * channel(c.blue)
-        val (hi, lo) = listOf(luminance(a), luminance(b)).sortedDescending()
-        return (hi + FLARE) / (lo + FLARE)
-    }
-
     private companion object {
         // the edit menu's cell in focus against the others' (BuiltinThemeEquivalenceTest), a little less: a bold label helps
         const val MIN_FILL = 1.5
@@ -97,14 +89,5 @@ class PickerCategoryShownTest {
         const val MIN_TEXT = 1.8
         const val WHITE = 0xFFFFFFFF.toInt()
         const val BLACK = 0xFF000000.toInt()
-        const val FULL = 255.0
-        const val KNEE = 0.03928
-        const val SLOPE = 12.92
-        const val OFFSET = 0.055
-        const val GAMMA = 2.4
-        const val R = 0.2126
-        const val G = 0.7152
-        const val B = 0.0722
-        const val FLARE = 0.05
     }
 }

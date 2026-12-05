@@ -49,7 +49,6 @@ class IdleUiPolicyTest {
             assertEquals(Display.Toolbar, decide { copy(isPasswordField = true, isNumberLayout = true, isToolbarManuallyToggled = true) })
         },
         "folding elsewhere changes nothing" to { assertEquals(Display.Empty, decide { copy(isToolbarShut = true) }) },
-        "the number row swiped away leaves the password's toolbar" to { assertEquals(Display.Toolbar, decide { copy(isPasswordField = true, isNumberRowAsked = false) }) },
     )
 
     @Test

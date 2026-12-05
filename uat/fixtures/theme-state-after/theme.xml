@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  UAT 夹具 uat-state-after（uat/14-settings.md 的 ST-265）：内置 Nord（lib/keyboard-scene/src/commonMain/themes/nord.xml）
+  的拷贝，改名；符号面板选中的分类写成部位后面带状态的 `picker categories:selected`（0.7.1 起才认），
+  深灰 #404040 白字，没有 <meta>，所以导入时提醒要写 min-app="0.7.1"。把这一行改成 0.7.0 也认的
+  `picker:selected categories` 就不提醒。Nord 改了样式这里不必跟着改。
+-->
+<theme xmlns="https://youmo-ime/theme/4" name="uat-state-after" variants="light dark" version="4.0">
+  <colors>
+    <color name="background" value="#d8dee9"/>
+    <color name="bar" value="#e5e9f0"/>
+    <color name="keyboard" value="#eceff4"/>
+    <color name="key" value="#eceff4"/>
+    <color name="keyText" value="#2e3440"/>
+    <color name="candidateText" value="#2e3440"/>
+    <color name="candidateLabel" value="#2e3440"/>
+    <color name="candidateComment" value="#4c566a"/>
+    <color name="altKey" value="#e5e9f0"/>
+    <color name="altKeyText" value="#434c5e"/>
+    <color name="accentKey" value="#5e81ac"/>
+    <color name="accentKeyText" value="#eceff4"/>
+    <color name="keyPressHighlight" value="#1f000000"/>
+    <color name="keyShadow" value="#1f000000"/>
+    <color name="popupBackground" value="#e5e9f0"/>
+    <color name="popupText" value="#2e3440"/>
+    <color name="spaceBar" value="#d8dee9"/>
+    <color name="divider" value="#1f000000"/>
+    <color name="clipboardEntry" value="#eceff4"/>
+    <color name="genericActiveBackground" value="#5e81ac"/>
+    <color name="genericActiveForeground" value="#eceff4"/>
+    <color name="keyBorder" value="@keyShadow"/>
+    <color name="keyHint" value="@altKeyText"/>
+    <color name="toolbarIcon" value="@altKeyText"/>
+  </colors>
+  <colors variant="dark">
+    <color name="background" value="#2e3440"/>
+    <color name="bar" value="#434c5e"/>
+    <color name="keyboard" value="#2e3440"/>
+    <color name="key" value="#4c566a"/>
+    <color name="keyText" value="#eceff4"/>
+    <color name="candidateText" value="#eceff4"/>
+    <color name="candidateLabel" value="#eceff4"/>
+    <color name="candidateComment" value="#d8dee9"/>
+    <color name="altKey" value="#3b4252"/>
+    <color name="altKeyText" value="#d8dee9"/>
+    <color name="accentKey" value="#88c0d0"/>
+    <color name="accentKeyText" value="#2e3440"/>
+    <color name="keyPressHighlight" value="#33ffffff"/>
+    <color name="keyShadow" value="#434c5e"/>
+    <color name="popupBackground" value="#434c5e"/>
+    <color name="popupText" value="#eceff4"/>
+    <color name="spaceBar" value="#4c566a"/>
+    <color name="divider" value="#1fffffff"/>
+    <color name="clipboardEntry" value="#4c566a"/>
+    <color name="genericActiveBackground" value="#88c0d0"/>
+    <color name="genericActiveForeground" value="#2e3440"/>
+  </colors>
+  <style select="keyboard" fill="@background"/>
+  <style select="@flat keyboard" fill="@keyboard"/>
+  <style select="bar" fill="transparent"/>
+  <style select="panel" fill="transparent"/>
+  <style select="@flat panel" fill="@bar"/>
+  <style select="key" fill="@key" radius="4dp" border="none" shadow="0 1dp 0 @keyShadow" inset="7dp 3dp" color="@keyText" font="system" weight="400" scale="100%" icon-color="@keyText" press="tint"/>
+  <style select="@landscape key" inset="4dp 3dp"/>
+  <style select="@compact key" inset="3dp 3dp"/>
+  <style select="@compact @landscape key" inset="2dp 3dp"/>
+  <style select="key:pressed" overlay="@keyPressHighlight"/>
+  <style select="key.function" fill="@altKey" color="@altKeyText" icon-color="@altKeyText"/>
+  <style select="key.enter" fill="@accentKey" color="@accentKeyText" icon-color="@accentKeyText"/>
+  <style select="key.space" fill="@key"/>
+  <style select="key.alt-text" color="@altKeyText" icon-color="@altKeyText"/>
+  <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="key shortcut" scale="100%"/>
+  <style select="key.enter mark" color="@accentKeyText"/>
+  <style select="key badge" icon-color="@altKeyText"/>
+  <style select="*/reading:on" color="@accentKey" icon-color="@accentKey"/>
+  <style select="@flat key" fill="transparent" radius="0" shadow="none"/>
+  <style select="@flat key.space" fill="@spaceBar" shape="bar" radius="3dp"/>
+  <style select="@flat key.enter" fill="@accentKey" shape="circle"/>
+  <style select="preview, popup" fill="@popupBackground" radius="4dp" shadow="0 2dp 2dp #33000000" color="@popupText"/>
+  <style select="popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="menu" fill="@popupBackground" radius="50%" color="@popupText" icon-color="@popupText"/>
+  <style select="menu:selected" fill="@accentKey" color="@accentKeyText" icon-color="@accentKeyText"/>
+  <style select="picker categories:selected" fill="#404040" color="#ffffff"/>
+  <style select="@floating keyboard" radius="7dp"/>
+  <style select="@compact @landscape @floating keyboard" radius="6dp"/>
+</theme>

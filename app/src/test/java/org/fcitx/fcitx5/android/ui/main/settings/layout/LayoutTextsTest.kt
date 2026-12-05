@@ -58,7 +58,7 @@ class LayoutTextsTest {
         assertEquals("App 没有这块底稿：九键", LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "base", listOf("nine"))))
     }
 
-    // what a board lacks, each with what it costs; a pad named only where the board's other pads have it
+    // what a board lacks, each with what it costs
     @Test
     fun whatABoardLacksIsSaidWithWhatItCosts() {
         fun lacks(vararg args: String) = LayoutTexts.finding(zh(), LayoutCheck.Finding(0, "lacks", args.toList()))
@@ -70,8 +70,6 @@ class LayoutTextsTest {
         assertEquals("没有地球键：换输入法要把长按空格设成切换输入法；也没有空格，空格长按也用不了", lacks("lang-no-space"))
         assertEquals("没有数字键 0", lacks("digits", "0"))
         assertEquals("数字输入框里键盘直接是这块，打不出 0", lacks("pad-digits", "0"))
-        assertEquals("数字键盘「123」打不出 5：这种输入框里键盘直接是这块", lacks("pad-digits", "5", "full"))
-        assertEquals("没有返回键：回字母键盘要收起键盘再点输入框；数字输入框里一直是这块（数字键盘「123」）", lacks("back", "", "full"))
         assertEquals("没有字母 q x（密码框里也用这块键盘）", lacks("letters", "q x"))
         assertEquals("没有符号格子的位置：没有符号可选", lacks("symbol-grid"))
         // one of a newer check's: its words, never a blank line

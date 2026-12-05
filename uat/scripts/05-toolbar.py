@@ -437,6 +437,7 @@ case("TB-53", needs="manual:平面键时悬浮键盘竖屏、横屏的四角，�
 case("TB-90", needs="manual:要装 autofill-dummy 当密码管理器，建议是它那边画的，看划的方向和有没有滚动条")(lambda d: None)
 case("TB-88", needs="manual:打到一半在 ⋯ 面板里点单词提示，已打的照原样上屏；还没写成脚本，在模拟器上手工跑")(lambda d: None)
 case("TB-89", needs="manual:单词提示只在英文里、网址邮箱密码框里没有；还没写成脚本，在模拟器上手工跑")(lambda d: None)
+case("TB-92", needs="manual:栏上和 ⋯ 面板里全角、中英文标点的图（截图）和打出的全角数字、半角逗号；按钮规则由 ToolbarSituationsUatTest 查，还没写成脚本，在模拟器上手工跑")(lambda d: None)
 
 
 @case("TB-41", mutates=True)

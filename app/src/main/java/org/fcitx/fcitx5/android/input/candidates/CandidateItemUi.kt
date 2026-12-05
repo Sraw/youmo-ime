@@ -89,9 +89,9 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
         shown = look
     }
 
-    /** [index] -1: drawn as any but the first, no label. */
-    fun updateCandidate(candidate: CandidateWord, index: Int = -1, first: Boolean = index == 0) {
-        val look = bar.candidate(first = first, selected = false)
+    /** [index] -1: drawn as any but the first, no label; [lit]: drawn as what space commits. */
+    fun updateCandidate(candidate: CandidateWord, index: Int = -1, lit: Boolean = index == 0) {
+        val look = bar.candidate(first = lit, selected = false)
         show(look)
         val fg = look.color.value
         val altFg = look.commentColor.value
@@ -116,7 +116,7 @@ class CandidateItemUi(override val ctx: Context, val theme: Theme, val bar: BarL
             }
         }
         // the bar's first by place too: with none lit (快速输入 with nothing typed) cutting it would show nothing more
-        val width = barWidth?.takeIf { !first && index != 0 && whole.codePointCount(0, whole.length) > BAR_LEAST }?.invoke() ?: 0
+        val width = barWidth?.takeIf { !lit && index != 0 && whole.codePointCount(0, whole.length) > BAR_LEAST }?.invoke() ?: 0
         measuredOn = if (width > 0) width else -1
         // measured and not cut: drawn as measured
         val asIs = if (width <= 0) null else {

@@ -1,6 +1,19 @@
 // youmo-ui: the theme maker page's controls; the document and its edits are youmo-maker's (node tests them).
 (function () {
   'use strict';
+  /** [was] with [key] of the board [on] ({board, layout}) tapped: alone, or with [more] added to or dropped from the keys picked on it. */
+  function pickKey(was, key, more, on) {
+    if (!was || was.board !== on.board) return { ...on, key, keys: [key] };
+    if (!more) return was.key === key && was.keys.length === 1 ? was : { ...on, key, keys: [key] };
+    if (!was.keys.includes(key)) return { ...on, key, keys: [...was.keys, key] };
+    // the last one stays picked: none picked, the range falls back to every key and the next edit goes there
+    if (was.keys.length === 1) return was;
+    const keys = was.keys.filter((k) => k !== key);
+    return { ...on, key: keys[keys.length - 1], keys };
+  }
+  globalThis.YoumoUi = { pickKey };
+  // node loads this file for pickKey alone
+  if (typeof document === 'undefined') return;
   const E = globalThis['youmo-engine'] && globalThis['youmo-engine'].YoumoEngine;
   const L = window.YoumoLib;
   const M = window.YoumoMaker;
@@ -469,14 +482,6 @@
       e.input = Object.assign({ field: 'number', ime: 'pinyin' }, e.input, { pad: 'full' });
     }
     return e;
-  }
-  /** [was] with [key] of the board drawn tapped: alone, or with [more] added to or dropped from the keys picked on it. */
-  function pickKey(was, key, more) {
-    const on = { board: boardName(), layout: boardDrawn() };
-    if (!more || !was || was.board !== on.board) return was && !more && was.board === on.board && was.key === key && was.keys.length === 1 ? was : Object.assign(on, { key, keys: [key] });
-    if (!was.keys.includes(key)) return Object.assign(on, { key, keys: [...was.keys, key] });
-    const keys = was.keys.filter((k) => k !== key);
-    return keys.length ? Object.assign(on, { key: keys[keys.length - 1], keys }) : null;
   }
   function showPicked() {
     const where = picked && (BOARD_LABEL[picked.board] || (own && own.id === picked.board ? own.name : picked.board));
@@ -1210,7 +1215,7 @@
       if (!history) return;
       pressed = keyAt(e);
       const before = picked;
-      if (pressed) picked = pickKey(picked, pressed, adding || e.shiftKey);
+      if (pressed) picked = pickKey(picked, pressed, adding || e.shiftKey, { board: boardName(), layout: boardDrawn() });
       showPicked();
       preview();
       if (picked !== before) refreshTab();

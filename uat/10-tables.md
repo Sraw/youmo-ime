@@ -450,6 +450,6 @@
 
 ### TBL-87 [P1] 笔画往后排
 - **前提**：B0-笔画。
-- **操作**：打 丨乛（`sz`），长按第一个候选 A 选 **往后排**；看候选；再打 丨乛，展开点 A；再打 丨乛。
-- **预期**：A 排到第一页后面，第一页其余往前补；再打一样；点了 A 以后 A 回到第一个。含通配的笔画没有 **往后排**。
-- **JVM**：ime-core `StrokeDemoteTest.aDemotedWordGoesPastTheFirstPageTillPicked`；设备上不跑。
+- **操作**：打 丨乛（`sz`），长按第一个候选 A 选 **往后排**；看候选；再打 丨乛，展开点 A；再打 丨乛。然后工具栏 ⋯ 里点 **简繁** 切到繁体，打 台 的笔画 乛丶丨乛一（`znszh`），长按「臺」选 **往后排**；展开找到它，长按选 **固定首位**；再打一次，长按「臺」看菜单。最后点 **简繁** 切回简体。
+- **预期**：A 排到第一页后面，第一页其余往前补；再打一样；点了 A 以后 A 回到第一个。含通配的笔画没有 **往后排**。繁体时往后排的「臺」固定首位后排第一，再打仍第一，长按菜单里没有 **取消往后排**（固定就解除了往后排）。
+- **JVM**：ime-core `StrokeDemoteTest.aDemotedWordGoesPastTheFirstPageTillPicked`、`StrokeDemoteTest.aConvertedWordDemotedThenPinnedIsDemotedNoMore`（繁体显示的字按简体记往后排，固定一并解除）；设备上不跑。

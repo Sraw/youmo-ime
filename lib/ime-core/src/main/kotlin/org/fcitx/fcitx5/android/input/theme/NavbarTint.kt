@@ -17,12 +17,13 @@ object NavbarTint {
         sdk >= VANILLA_ICE_CREAM && oneUi || barShown && !barRoomUnderKeys
 
     /**
-     * What is under the bar: the theme's own `navbar` wins; else what the keys end on, their fill's bottom edge
-     * ([keysBottom]) over the base: the picture's bottom row as shown (till it is read, the theme's dark of it,
-     * [background]), or with no picture the keyboard's [board] colour.
+     * What the keys are over: the keyboard's [board] colour, or with a picture (null) its bottom row as shown, till
+     * it is read the theme's dark of it ([background]).
      */
-    fun color(themeNavbar: Int?, keysBottom: Int?, picture: Boolean, pictureBottom: Int?, background: Int, board: Int): Int =
-        themeNavbar ?: over(keysBottom, if (picture) pictureBottom ?: background else board)
+    fun base(board: Int?, pictureBottom: Int?, background: Int): Int = board ?: pictureBottom ?: background
+
+    /** What is under the bar: the theme's own `navbar` wins; else what the keys end on, their fill's bottom edge ([keysBottom]), over [base]. */
+    fun color(themeNavbar: Int?, keysBottom: Int?, base: Int): Int = themeNavbar ?: over(keysBottom, base)
 
     /**
      * Laid over the base under the keys' canvas (their bottom padding, the bar's room), so the fill they end on goes on

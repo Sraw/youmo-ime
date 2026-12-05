@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationManager
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
+import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.ChinesePunctuation
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -213,28 +214,26 @@ class NineKeysTapUatTest {
         assertTrue(h.sentKeys().toString(), h.sentKeys().isEmpty())
     }
 
-    @Test
-    @Uat("T9-44")
-    fun aFieldAskingNoSuggestionsTypesEnglishByMultiTap() {
-        val h = harness(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
-        h.english()
-        h.presses("44", FASTER)
-        assertEquals("h", h.text)
-        assertTrue(h.sentKeys().toString(), h.sentKeys().isEmpty())
-    }
+    private class FieldFlags(val why: String, val type: Int, val presses: String, val text: String, val sent: String)
 
+    // a field's flags decide multi-tap against spelling: only NO_SUGGESTIONS alone asks for no words
     @Test
-    @Uat("EN-36")
-    fun aSearchOrCompletingFieldSpellsEnglishWords() {
-        // SearchView's AUTO_COMPLETE + NO_SUGGESTIONS, AutoCompleteTextView's AUTO_COMPLETE: ordinary fields
-        for (type in listOf(0x90001, 0x30001)) {
-            h?.close()
-            val k = harness(type)
-            k.english()
-            k.presses("4663", FAST)
-            assertEquals(type.toString(16), "4663".map { (UNICODE + Keyboard.nineKey(it, upper = false)).toString() }, k.sentKeys())
-            assertEquals("", k.text)
-        }
+    @Uat("T9-44", "EN-36")
+    fun aFieldsFlagsDecideMultiTapOrSpelling() = assertRows(
+        listOf(
+            FieldFlags("aFieldAskingNoSuggestionsTypesEnglishByMultiTap", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, "44", "h", ""),
+            // SearchView's AUTO_COMPLETE + NO_SUGGESTIONS, AutoCompleteTextView's AUTO_COMPLETE: ordinary fields
+            FieldFlags("aSearchOrCompletingFieldSpellsEnglishWords: a SearchView's", 0x90001, "4663", "", "4663"),
+            FieldFlags("aSearchOrCompletingFieldSpellsEnglishWords: an AutoCompleteTextView's", 0x30001, "4663", "", "4663"),
+        ),
+        { it.why },
+    ) { row ->
+        h?.close()
+        val k = harness(row.type)
+        k.english()
+        k.presses(row.presses, if (row.sent.isEmpty()) FASTER else FAST)
+        assertEquals(row.text, k.text)
+        assertEquals(row.sent.map { (UNICODE + Keyboard.nineKey(it, upper = false)).toString() }, k.sentKeys())
     }
 
     @Test

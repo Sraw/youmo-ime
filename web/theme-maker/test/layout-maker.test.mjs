@@ -94,14 +94,12 @@ test('each finding is said in Chinese with what it names; one the table lacks as
 });
 
 // as the app's LayoutTextsTest: the same words for what a board lacks
-test('what a board lacks is said with what it costs; a pad named only where the others have it', () => {
+test('what a board lacks is said with what it costs', () => {
   const lacks = (...args) => LM.words({ key: 'lacks', args });
   assert.equal(lacks('backspace'), '没有 ⌫：删不了字，打拼音时打错的字母去不掉（不在打字时可以用工具栏的文本编辑面板删）');
   assert.equal(lacks('lang-no-space'), '没有地球键：换输入法要把长按空格设成切换输入法；也没有空格，空格长按也用不了');
   assert.equal(lacks('digits', '0'), '没有数字键 0');
   assert.equal(lacks('pad-digits', '0'), '数字输入框里键盘直接是这块，打不出 0');
-  assert.equal(lacks('pad-digits', '5', 'full'), '数字键盘「123」打不出 5：这种输入框里键盘直接是这块');
-  assert.equal(lacks('back', '', 'full'), '没有返回键：回字母键盘要收起键盘再点输入框；数字输入框里一直是这块（数字键盘「123」）');
   assert.equal(lacks('letters', 'q x'), '没有字母 q x（密码框里也用这块键盘）');
   assert.equal(lacks('hyper'), '少了键：hyper');
 });
@@ -420,7 +418,7 @@ test("a theme pack's boards are offered made layouts of the user's, as the app's
 // just above its size, so it grows only on purpose
 test('the layout maker built is no bigger than its budget', () => {
   const page = assemble(LAYOUT_SRC, ENGINE);
-  assert.ok(Buffer.byteLength(page) <= 2_716_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
+  assert.ok(Buffer.byteLength(page) <= 2_718_500, 'the page is ' + Buffer.byteLength(page) + ' bytes');
   assert.ok(statSync(ENGINE).size < Buffer.byteLength(page));
 });
 

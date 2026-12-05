@@ -8,8 +8,6 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN_KEYS_OWN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.STROKE
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN_NINE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.glides
@@ -372,6 +370,7 @@ class Engines(
             val readingOnly = value == field.copy(candidateReading = value.candidateReading)
             val ownKeysOnly = value == field.copy(ownKeys = value.ownKeys)
             val hadOwnKeys = ownKeys
+            val versionChanged = value.wubi98 != field.wubi98
             field = value
             // the layout's own keyboard now reads its codes; none told after one was: no keyboard reads them any more
             ownKeys = value.ownKeyboard?.also(NineKeyLetters::inUse) != null
@@ -380,6 +379,7 @@ class Engines(
             // told at the field's first key: other sessions and the decoders' shared state stay; the new one gets the text before the cursor
             if (ownKeysOnly) return dropOwnKeys()
             dropSessions()
+            if (versionChanged) tables.versionChosen(value.wubi98)
             assets.dropDecoderExtensionsIfLearned()
             // what a lower level no longer runs leaves memory, read again if the level goes up
             if (value.modelLevel < ModelLevel.MEDIUM) assets.sentenceModel.drop()
@@ -629,9 +629,8 @@ class Engines(
      */
     fun tableKeys(im: String): Set<Char> {
         hostThread.check()
-        if (im !in TABLES) return emptySet()
-        val table = settings.tableOf(im)
-        val options = InputMethodCatalog.tableMethod(table)?.options ?: return emptySet()
+        val (table, method) = settings.tableMethodOf(im) ?: return emptySet()
+        val options = method.options
         val session = sessions[im] ?: return emptySet()
         // made with its session: read already
         val keys = tables.table(table).dictionary.keys + listOfNotNull(options.matchingKey, options.pinyinKey, SyllableGraph.SEPARATOR) + options.selectionKeys.asIterable()
@@ -641,9 +640,7 @@ class Engines(
     /** What table [im]'s keyboard shows ([TableKeyboard]); null for other input methods. Code keys only once its session is made, so an unreadable table is not read outside the host's latch. Cached while nothing changes: asked on every key. */
     fun tableKeyboard(im: String): TableKeyboard? {
         hostThread.check()
-        if (im !in TABLES) return null
-        val table = settings.tableOf(im)
-        val method = InputMethodCatalog.tableMethod(table) ?: return null
+        val (table, method) = settings.tableMethodOf(im) ?: return null
         val session = sessions[im]
         val on = factory.lookUpMode(table).on
         lastTableKeyboard?.takeIf { it.isFor(im, session, settings, on) }?.let { return it.keyboard }

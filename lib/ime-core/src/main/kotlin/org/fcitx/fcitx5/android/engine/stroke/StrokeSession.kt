@@ -464,7 +464,11 @@ class StrokeSession(
     private fun pin(i: Int, on: Boolean): Snapshot {
         val item = found.getOrNull(i)
         if (!composing || item == null || (if (on) Offer.PIN else Offer.UNPIN) !in offers(i)) return snapshot()
-        habits.pin(code(), item.text, "", on)
+        val code = code()
+        // a demotion is filed by the simplified text, which the pin of a converted form (臺) does not name
+        val simplified = language.simplify(item.text)
+        if (on && simplified != item.text && demoted(item.text)) habits.demote(code, simplified, "", on = false)
+        habits.pin(code, item.text, "", on)
         return update()
     }
 

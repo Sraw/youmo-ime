@@ -74,6 +74,7 @@ class PetHost private constructor(
     private val onActions = ManagedPreference.OnChangeListener<String> { _, _ -> accessibility() }
     private val onWrites: () -> Unit = { accessibility() }
 
+    // `touch` is not made yet here: the placer only calls `{ touch.lifted }` after construction
     private val placer: PetPlacer = PetPlacer(view, pet, keys, bar, above, where, { kawaiiBar }, { touch.lifted }, ::placed)
     private val touch: PetTouch = PetTouch(view, placer, ::takes, ::actions, ::runCommand)
     private val relayout = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placer.placeOver() }
@@ -154,7 +155,9 @@ class PetHost private constructor(
     fun around(ev: MotionEvent, dispatch: (MotionEvent) -> Boolean): Boolean = touch.around(ev, dispatch)
 
     /** Where the pet takes touches above the keyboard, in the window: the cells it draws on, standing there and not faded. */
-    fun region(out: Region) = touch.region(out)
+    fun region(out: Region) {
+        if (!faded) touch.region(out)
+    }
 
     /** The pet's box in the window standing above; null where it stands nowhere over the app. */
     fun boxAbove(): Box? = placer.box?.takeIf { view.visibility == View.VISIBLE }

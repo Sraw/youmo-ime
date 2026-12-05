@@ -628,7 +628,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         ThemeManager.addOnChangedListener(onThemeChangeListener)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             lifecycleScope.launch(Dispatchers.Default) {
-                if (SubtypeManager.clearAdded(inputMethodManager)) Timber.i("an older version's subtypes cleared")
+                // best-effort: a system-server error here would otherwise crash the keyboard at every start
+                runCatching { SubtypeManager.clearAdded(inputMethodManager) }
+                    .onSuccess { if (it) Timber.i("an older version's subtypes cleared") }
+                    .onFailure { Timber.w(it, "an older version's subtypes not cleared") }
             }
         }
         super.onCreate()

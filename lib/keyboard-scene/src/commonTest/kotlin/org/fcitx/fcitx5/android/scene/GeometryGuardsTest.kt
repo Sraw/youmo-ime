@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.scene.theme.Fill
 import org.fcitx.fcitx5.android.scene.theme.Selector
 import org.fcitx.fcitx5.android.scene.theme.TextLook
 import org.fcitx.fcitx5.android.scene.theme.ThemeReader
+import org.fcitx.fcitx5.android.scene.theme.Values
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -32,8 +33,18 @@ class GeometryGuardsTest {
         val shape = Shape.Rect(Box(0.0, 0.0, 10.0, 10.0), listOf(0.0, 0.0, 0.0, 0.0))
         val paint = Paint(Fixtures.materialLight, 1.0)
         val clear = ColorExpr.Literal(Argb.TRANSPARENT)
-        assertNull(paint.fill(shape, Fill.Linear(90.0, listOf(clear to 0.0, clear to 1.0))))
-        assertNotNull(paint.fill(shape, Fill.Linear(90.0, listOf(clear to 0.0, ColorExpr.Literal(Argb(0xff000000.toInt())) to 1.0))))
+        assertNull(paint.fill(shape, Fill.Linear(90.0, listOf(clear to 0.0, clear to 100.0))))
+        assertNotNull(paint.fill(shape, Fill.Linear(90.0, listOf(clear to 0.0, ColorExpr.Literal(Argb(0xff000000.toInt())) to 100.0))))
+    }
+
+    // a theme writes a stop's place in percent, the painters take 0..1; one written before the stop ahead of it is moved up to it (CSS)
+    @Test
+    fun aGradientsStopsArePlacedAsTheThemeWritesThem() {
+        val shape = Shape.Rect(Box(0.0, 0.0, 10.0, 10.0), listOf(0.0, 0.0, 0.0, 0.0))
+        val paint = Paint(Fixtures.materialLight, 1.0)
+        fun at(fill: String) = (paint.fill(shape, Values.fill(fill)) as Op.Gradient).stops.map { it.second }
+        assertEquals(listOf(0.0, 0.5, 1.0), at("linear(90deg, #ff0000 0%, #00ff00 50%, #0000ff 100%)"))
+        assertEquals(listOf(0.6, 0.6, 1.0), at("linear(90deg, #ff0000 60%, #00ff00 20%, #0000ff 100%)"))
     }
 
     // a frame's corners set unequal: the window rounded as its roundest corner

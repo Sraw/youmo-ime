@@ -87,7 +87,7 @@ open class HorizontalCandidateViewAdapter(val theme: Theme, val bar: BarLook) :
 
     @CallSuper
     override fun onBindViewHolder(holder: CandidateViewHolder, position: Int) {
-        holder.update(position, candidates[position], first = position == lead)
+        holder.update(position, candidates[position], lit = position == lead)
     }
 
     @CallSuper

@@ -420,12 +420,6 @@ class InputView(
                 centerVertically()
                 centerHorizontally()
             })
-            add(navbarStrip, lParams(0, 0) {
-                leftToLeft = LayoutParams.PARENT_ID
-                rightToRight = LayoutParams.PARENT_ID
-                topToBottom = bottomPaddingSpace.existingOrNewId
-                bottomOfParent()
-            })
             add(barBackground, lParams(0, 0) {
                 topOfParent()
                 bottomToBottomOf(kawaiiBar.view)
@@ -469,6 +463,13 @@ class InputView(
             add(bottomPaddingSpace, lParams {
                 leftToRight = leftPaddingSpace.existingOrNewId
                 rightToLeft = rightPaddingSpace.existingOrNewId
+                bottomOfParent()
+            })
+            // over the side paddings' corners, which reach the bottom: the theme's own bar colour goes the whole width
+            add(navbarStrip, lParams(0, 0) {
+                leftToLeft = LayoutParams.PARENT_ID
+                rightToRight = LayoutParams.PARENT_ID
+                topToBottom = bottomPaddingSpace.existingOrNewId
                 bottomOfParent()
             })
         }
@@ -669,10 +670,13 @@ class InputView(
         }
         dockedRoom.check()
         paintNavbar()
+        // a bar shown or hidden, gestures or buttons: whether the system paints it, and so its colour, may change
+        placedScenes?.let(service::boardPlaced)
         return insets
     }
 
-    private fun paintNavbar() = SceneWindow.paintUnderKeys(theme, windowScenes().takeUnless { floating }, bottomPaddingSpace, navbarStrip)
+    private fun paintNavbar() =
+        SceneWindow.paintUnderKeys(theme, windowScenes().takeUnless { floating }, listOf(bottomPaddingSpace, leftPaddingSpace, rightPaddingSpace), navbarStrip)
 
     fun floatingRegion(out: Rect): Boolean = floatingController.region(out)
 

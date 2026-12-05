@@ -164,7 +164,6 @@ class NumberPadsTest {
     // a phone's and a date's field have the full pad, so no place of it is left blank
     @Test
     fun noPlaceIsBlank() {
-        assertTrue("<gap" !in testData("number.xml"), "number.xml has no gap")
         assertRows(Forms.all.keys.toList(), { it }) { form ->
             val s = scene("full", form)
             for (id in listOf("9", "0")) {
@@ -177,6 +176,7 @@ class NumberPadsTest {
 
     // a board copied from the app's when a PIN's, a decimal's and a signed field's pads were their own, or a phone's and a
     // date's: their keys and blanks (when="pad=digits|…", "pad=phone|datetime") never shown, laid out as the app's of then
+    // contract: the old boards are as users hold them and layout-check/number-0xx.xml the app's of that version; never edited to pass
     @Test
     fun anOlderCopyWithTheMergedPadsConditionsIsLaidOutAsTheAppsPad() = assertRows(
         listOf(

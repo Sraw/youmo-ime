@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.english.EnglishDecoderTest
 import org.fcitx.fcitx5.android.engine.english.EnglishSession
@@ -453,31 +454,38 @@ class KeyboardTest {
         assertEquals(Action.Pick(1), session.actions.last())
     }
 
-    // the session read on since the host fetched its list: the word the host showed is the one taken
+    // the session read on since the host fetched its list: the word the host showed is the one taken, or none
     @Test
-    fun aPickCarryingItsTextTakesThatWordWhereItIsNow() {
-        type("ab")
-        assertEquals("a!", keyboard.onEvent(EngineEvent.PICK, 0, payload = Action.Shown("a!")).commit)
-        assertEquals(Action.Pick(1), session.actions.last())
-    }
-
-    @Test
-    fun aPickOfAWordNoLongerListedTakesNothing() {
-        type("ab")
-        val s = keyboard.onEvent(EngineEvent.PICK, 0, payload = Action.Shown("XY"))
-        assertEquals("", s.commit)
-        assertEquals("ab", s.preedit)
-        assertTrue(s.handled)
-        assertTrue(session.actions.none { it is Action.Pick })
-    }
-
-    @Test
-    fun aLongPressCarryingItsTextActsOnThatWordOrNone() {
-        type("ab")
-        keyboard.onEvent(EngineEvent.BLOCK, 0, payload = Action.Shown("a!"))
-        assertEquals(Action.Block(1), session.actions.last())
-        keyboard.onEvent(EngineEvent.PIN, 1, payload = Action.Shown("XY"))
-        assertEquals(Action.Block(1), session.actions.last())
+    fun anActCarryingItsTextActsOnThatWordWhereItIsNowOrNone() {
+        // each row its own session, "ab" typed: a! is at 1
+        fun typed(): Pair<FakeSession, Keyboard> {
+            val session = FakeSession()
+            val keyboard = Keyboard(session, nineKeys = false)
+            "ab".forEach { keyboard.onEvent(EngineEvent.CHAR, it.code) }
+            return session to keyboard
+        }
+        assertRows(
+            "a pick carrying its text takes that word where it is now" to {
+                val (session, keyboard) = typed()
+                assertEquals("a!", keyboard.onEvent(EngineEvent.PICK, 0, payload = Action.Shown("a!")).commit)
+                assertEquals(Action.Pick(1), session.actions.last())
+            },
+            "a pick of a word no longer listed takes nothing" to {
+                val (session, keyboard) = typed()
+                val s = keyboard.onEvent(EngineEvent.PICK, 0, payload = Action.Shown("XY"))
+                assertEquals("", s.commit)
+                assertEquals("ab", s.preedit)
+                assertTrue(s.handled)
+                assertTrue(session.actions.none { it is Action.Pick })
+            },
+            "a long press carrying its text acts on that word, or on none" to {
+                val (session, keyboard) = typed()
+                keyboard.onEvent(EngineEvent.BLOCK, 0, payload = Action.Shown("a!"))
+                assertEquals(Action.Block(1), session.actions.last())
+                keyboard.onEvent(EngineEvent.PIN, 1, payload = Action.Shown("XY"))
+                assertEquals(Action.Block(1), session.actions.last())
+            },
+        )
     }
 
     @Test

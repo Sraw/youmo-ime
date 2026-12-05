@@ -21,6 +21,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.core.CapabilityFlags
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.RasterPacks
+import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.input.floating.BoardFollowers
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyMotionSwitch
@@ -159,20 +160,23 @@ class PetViewTest {
         return v to Rect(columns.first(), rows.first(), columns.last() + 1, rows.last() + 1)
     }
 
+    private class Drawn(val why: String, val w: Int, val h: Int, val size: Int, val place: Pet.Place, val expected: Any, val read: (Rect) -> Any = { it })
+
     // the user's report: 28 px frames five times in a 154 px box left the feet 7 px over the keyboard's top
     @Test
-    fun standingAboveItsLowestDrawnRowIsTheBoxBottom() {
-        assertEquals("standing: on the bottom, across at the middle", Rect(7, 14, 147, 154), opaque(28, 28, 154, Pet.Place.ABOVE).second)
-        assertEquals("at a corner: at the middle as before", Rect(7, 7, 147, 147), opaque(28, 28, 154, Pet.Place.KEYBOARD).second)
-    }
-
-    @Test
-    fun aFrameNotSquareStandsOnTheBoxBottomToo() {
-        assertEquals("a whole number of times", Rect(0, 50, 100, 100), opaque(20, 10, 100, Pet.Place.ABOVE).second)
-        assertEquals(Rect(0, 25, 100, 75), opaque(20, 10, 100, Pet.Place.BAR_END).second)
-        // shrunk by its long side, smoothed
-        assertEquals(154, opaque(200, 100, 154, Pet.Place.ABOVE).second.bottom)
-        assertEquals("taller than wide", 100, opaque(10, 20, 100, Pet.Place.ABOVE).second.bottom)
+    fun standingAboveItsLowestDrawnRowIsTheBoxBottom() = assertRows(
+        listOf(
+            Drawn("standing: on the bottom, across at the middle", 28, 28, 154, Pet.Place.ABOVE, Rect(7, 14, 147, 154)),
+            Drawn("at a corner: at the middle as before", 28, 28, 154, Pet.Place.KEYBOARD, Rect(7, 7, 147, 147)),
+            Drawn("aFrameNotSquareStandsOnTheBoxBottomToo: a whole number of times", 20, 10, 100, Pet.Place.ABOVE, Rect(0, 50, 100, 100)),
+            Drawn("aFrameNotSquareStandsOnTheBoxBottomToo: at the bar's end, at the middle", 20, 10, 100, Pet.Place.BAR_END, Rect(0, 25, 100, 75)),
+            // smoothed edges: only its bottom is exact
+            Drawn("aFrameNotSquareStandsOnTheBoxBottomToo: shrunk by its long side", 200, 100, 154, Pet.Place.ABOVE, 154) { it.bottom },
+            Drawn("aFrameNotSquareStandsOnTheBoxBottomToo: taller than wide", 10, 20, 100, Pet.Place.ABOVE, 100) { it.bottom },
+        ),
+        { it.why },
+    ) { row ->
+        assertEquals(row.expected, row.read(opaque(row.w, row.h, row.size, row.place).second))
     }
 
     @Test

@@ -13,6 +13,7 @@ import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodSubtype
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -37,6 +38,7 @@ import org.fcitx.fcitx5.android.utils.inputMethodManager
 import org.junit.After
 import org.junit.AfterClass
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -303,6 +305,23 @@ class SoftKeyboardTest {
         while (named() != listOf(null) && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50)
         assertEquals("the subtypes the system lists", listOf(null), named())
         assertNull("the system's subtype", context.inputMethodManager.currentInputMethodSubtype?.let(SubtypeManager::inputMethodOf))
+        // an upgrade: two subtypes as 0.7.0 added and enabled them, then cleared as a start clears them
+        val imm = context.inputMethodManager
+        val old = listOf(PINYIN, ENGLISH).map {
+            InputMethodSubtype.InputMethodSubtypeBuilder().setSubtypeId(it.hashCode()).setSubtypeExtraValue(it)
+                .setSubtypeNameOverride(it).setSubtypeMode("keyboard").build()
+        }
+        @Suppress("DEPRECATION")
+        imm.setAdditionalInputMethodSubtypes(InputMethodUtil.componentName, old.toTypedArray())
+        imm.setExplicitlyEnabledInputMethodSubtypes(InputMethodUtil.componentName, old.map { it.hashCode() }.toIntArray())
+        val seeded = SystemClock.uptimeMillis() + 5_000
+        while (PINYIN !in named() && SystemClock.uptimeMillis() < seeded) SystemClock.sleep(50)
+        assertTrue("seeded: ${named()}", named().containsAll(listOf(PINYIN, ENGLISH)))
+        assertTrue("cleared", SubtypeManager.clearAdded(imm))
+        val cleared = SystemClock.uptimeMillis() + 5_000
+        while (named() != listOf(null) && SystemClock.uptimeMillis() < cleared) SystemClock.sleep(50)
+        assertEquals("the subtypes left", listOf(null), named())
+        assertFalse("nothing left to clear", SubtypeManager.clearAdded(imm))
     }
 
     /** The touch path ending in Up; the cancel path is the next test. */

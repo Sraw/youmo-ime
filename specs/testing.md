@@ -459,7 +459,7 @@ back (a failing store is no draft, never a throw), every board and form of the p
 environment builds; a picture picked always encoded anew (`PICTURE_SAVE`: long side ≤ 2560, JPEG
 0.85, PNG only with transparency; one not an image refused before a decode), only images within the
 app's limits decoded, save refusing what the import would (`saveProblems`), a pack's odd entries
-opened as the app unpacks them. `test/form.test.mjs` (the same): each tab's form operations write
+opened as the app unpacks them, and the key picker's choice (`pickKey`: one key, adding one, tapping one off, the last stays chosen). `test/form.test.mjs` (the same): each tab's form operations write
 the style text meant (a form edit changes the `<style>` of exactly that `select=`, the last that gives
 the property, else adds one at the end; a style left with only its `select=` goes; what the form does
 not know, comments and spacing kept), the engine reads every result, and the cascade check

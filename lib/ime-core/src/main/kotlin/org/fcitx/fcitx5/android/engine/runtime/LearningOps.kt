@@ -181,7 +181,8 @@ internal class LearningOps(
             is LearningOp.Menu -> menu(im, s, op)
             is LearningOp.Delete -> if (Offer.FORGET in offers) deleteAlike(im, s, op, shown, act) else LearningResult.Unavailable
             is LearningOp.Block -> if (Offer.BLOCK in offers) blockAlike(im, s, op, shown, act) else LearningResult.Unavailable
-            is LearningOp.Pin, is LearningOp.Demote -> pinning(op).let { (offer, e) -> event(offer, e) }
+            is LearningOp.Pin -> event(Offer.PIN, EngineEvent.PIN)
+            is LearningOp.Demote -> if (op.on) event(Offer.DEMOTE, EngineEvent.DEMOTE) else event(Offer.UNDEMOTE, EngineEvent.UNDEMOTE)
             // a phrase file holds it, not the record: no undo
             is LearningOp.Unpin -> if (Offer.DELETE_PHRASE in offers || Offer.DELETE_COMMON_WORD in offers) {
                 if (act(EngineEvent.UNPIN, op.index, op.text)) LearningResult.Done(LearningResult.NO_UNDO) else LearningResult.Unavailable
@@ -198,12 +199,6 @@ internal class LearningOps(
         // a whole phrase off everywhere, filed after no word
         val whole = s.why(op.index)?.whole.orEmpty()
         return LearningResult.Done(control.undoable { if (whole.isEmpty()) log().noPredict(prev, op.text, on = true) else log().noPredict("", whole, on = true) })
-    }
-
-    private fun pinning(op: LearningOp.OnCandidate): Pair<Offer, Int> = when {
-        op !is LearningOp.Demote -> Offer.PIN to EngineEvent.PIN
-        op.on -> Offer.DEMOTE to EngineEvent.DEMOTE
-        else -> Offer.UNDEMOTE to EngineEvent.UNDEMOTE
     }
 
     // [asShown] in the engine's text, or null if the list changed since the menu showed. Menus are asked with the
@@ -315,13 +310,16 @@ internal class LearningOps(
         return LearningResult.Menu(op.text, kindOf(im, op.text), items, why, scope)
     }
 
-    private fun kindOf(im: String, text: String) = when {
-        lexicon.addedOf(text).isNotEmpty() -> WordKind.ADDED
-        text in log().state.mine -> WordKind.MINE
-        // a word the table remembered is the user's: deleted, not forgotten
-        log().state.tableWords.keys.any { it.first == tableOf(im) && it.third == text } -> WordKind.MINE
-        log().state.imports.placesOf(text).isNotEmpty() -> WordKind.IMPORTED
-        else -> WordKind.DICTIONARY
+    private fun kindOf(im: String, text: String): WordKind {
+        val table = tableOf(im)
+        return when {
+            lexicon.addedOf(text).isNotEmpty() -> WordKind.ADDED
+            text in log().state.mine -> WordKind.MINE
+            // a word the table remembered is the user's: deleted, not forgotten
+            log().state.tableWords.keys.any { it.first == table && it.third == text } -> WordKind.MINE
+            log().state.imports.placesOf(text).isNotEmpty() -> WordKind.IMPORTED
+            else -> WordKind.DICTIONARY
+        }
     }
 
     /** 复制给开发者: the visible candidates with tier and uses, and the keys typed; never the text before them, nor a prediction's preceding word. */

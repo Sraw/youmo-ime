@@ -590,3 +590,8 @@ def sp89(d):
     check(all(t in texts for t in ("+", "D", "ð", "U")), f"乱序17 长按 D 的弹出 {texts[-12:]}")
     check("U" not in full[-12:] and "ð" in full, f"全键盘长按 d 的弹出 {full[-12:]}")
     return f"乱序17 D 弹出有 + D ð U；{got}；全键盘 d 没有 U"
+
+
+case("SP-90", needs="manual:乱序17 打过的词按声母读出时栏上和展开页点哪个上屏哪个；真数据由 CandidatesReadOnUatTest 查，合入后在模拟器上手工照做")(lambda d: None)
+case("SP-91", needs="manual:小鹤 18 键展开页和栏上第 8 个点哪个上屏哪个；真数据由 CandidatesReadOnUatTest、GridPickReadOnUatTest 查，合入后在模拟器上手工照做")(lambda d: None)
+case("SP-92", needs="manual:按偏到键中间也纠要点在键的正中；规则由 NeighbourSlipTest、InputMethodSettingsScreenTest 查，合入后在模拟器上手工照做")(lambda d: None)

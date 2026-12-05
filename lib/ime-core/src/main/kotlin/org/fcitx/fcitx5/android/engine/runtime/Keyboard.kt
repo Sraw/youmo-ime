@@ -139,7 +139,8 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
     private fun where(index: Int, payload: Action?): Int? {
         val text = (payload as? Action.Shown)?.text ?: return index
         if (session.candidates(index, 1).firstOrNull()?.text == text) return index
-        return session.candidates(0, index + LOOK_AROUND).indexOfFirst { it.text == text }.takeIf { it >= 0 }
+        // as far past it as the host fetched
+        return session.candidates(0, index + Action.Shown.CHUNK).indexOfFirst { it.text == text }.takeIf { it >= 0 }
     }
 
     private fun pressed(event: Int, index: Int) = when (event) {
@@ -307,9 +308,6 @@ class Keyboard(private val session: Session, private val nineKeys: Boolean) {
         private const val DIGITS = 10
         private const val ALPHABET = 26
         private const val REPLACEMENT = '\uFFFD'
-
-        // how far past a moved candidate's index its text is looked for: the host's fetch chunk
-        private const val LOOK_AROUND = 32
 
         // X keysyms, as androidengine passes non-character keys (EngineEvent.OTHER)
         private const val KEY_HOME = 0xff50

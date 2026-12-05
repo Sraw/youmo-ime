@@ -49,6 +49,6 @@ open class PagingCandidateViewAdapter(val theme: Theme) :
 
     override fun onBindViewHolder(holder: CandidateViewHolder, position: Int) {
         val candidate = getItem(position) ?: CandidateWord.Empty
-        holder.update(position + offset, candidate, first = position + offset == lead)
+        holder.update(position + offset, candidate, lit = position + offset == lead)
     }
 }

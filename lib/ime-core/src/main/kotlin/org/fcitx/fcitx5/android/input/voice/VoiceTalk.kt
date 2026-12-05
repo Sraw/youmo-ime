@@ -142,13 +142,15 @@ class VoiceTalk(private val asItGoes: Boolean, private val writing: VoiceWriting
 
     /**
      * Tapped to end: what shows, the recognizer not waited for. Its tail never had the end's polish, so it ends with a
-     * stop where it has none ("." after English alone), or in place of a pause's mark, as that polish would end it.
+     * stop where it has none ("." after English alone), or in place of a pause's mark, as that polish would end it; a
+     * pause's mark alone is nothing.
      */
     fun restShown(): String? {
         val rest = restNow() ?: return null
         val end = rest.trimEnd().trimEnd { it in PAUSE_ENDS }
-        if (end.isEmpty() || end.last() in ENDED) return rest
-        val english = end.last().code < ASCII && end.last().isLetterOrDigit() && last.none { Character.isIdeographic(it.code) }
+        if (end.isEmpty()) return null
+        if (end.last() in ENDED) return rest
+        val english = end.last().code < ASCII_END && end.last().isLetterOrDigit() && last.none { Character.isIdeographic(it.code) }
         return end + if (english) "." else "。"
     }
 
@@ -171,6 +173,6 @@ class VoiceTalk(private val asItGoes: Boolean, private val writing: VoiceWriting
         // a pause's mark left at the end goes for the stop; a colon, a question's or an exclamation's was meant
         const val PAUSE_ENDS = "，,、；;"
         const val ENDED = "。.？?！!…：:”\""
-        const val ASCII = 0x80
+        const val ASCII_END = 0x80
     }
 }

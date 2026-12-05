@@ -562,8 +562,7 @@ class KeyRouter(
             EngineEvent.CURSOR, EngineEvent.PAGE_UP, EngineEvent.PAGE_DOWN,
         )
 
-        // `EngineCandidateList::Chunk`
-        internal const val CHUNK = 32
+        internal const val CHUNK = Action.Shown.CHUNK
 
         private const val LABEL_KEYS = 10
         private const val SPACE = 0x20

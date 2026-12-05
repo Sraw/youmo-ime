@@ -9,18 +9,16 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN_KEYS
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN_KEYS18
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN_KEYS_OWN
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN_NINE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN_KEYS14
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN_KEYS18
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN_NINE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.STROKE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.T9
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ZHUYIN_NINE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.filtersByStrokes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.writesOnKeys
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog.TABLES
 import org.fcitx.fcitx5.android.engine.TableMethod
 import org.fcitx.fcitx5.android.engine.data.NgramModel.Companion.NO_WORD
 import org.fcitx.fcitx5.android.engine.data.PinyinData
@@ -253,9 +251,7 @@ internal class SessionFactory(
 
     // [listed]'s session over the table it types with now ([EngineSettings.tableOf]), whose id files what it learns
     private fun table(listed: String, s: EngineSettings): Session {
-        if (listed !in TABLES) throw IllegalArgumentException("no input method $listed")
-        val im = s.tableOf(listed)
-        val method = InputMethodCatalog.tableMethod(im) ?: throw IllegalArgumentException("no table $im")
+        val (im, method) = s.tableMethodOf(listed) ?: throw IllegalArgumentException("no input method $listed")
         val table = tables.table(im)
         // nothing offered to remember where nothing is learned
         val options = tableOptions(method, s).let { o ->

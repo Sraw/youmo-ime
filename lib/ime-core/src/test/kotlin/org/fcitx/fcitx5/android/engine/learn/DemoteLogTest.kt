@@ -101,20 +101,22 @@ class DemoteLogTest {
         assertEquals(2, folded.snapshot(0).count { it is DemoteRow })
     }
 
+    // contract: the record format of both types, which a newer build's reader decodes the same
     @Test
     fun theRecordsReadBackAsWritten() {
         val records = listOf(Demote(29_874_002, 3, shi, "是", "shi", true), Demote(29_874_003, 3, shi, "是", "shi", false), DemoteRow(shi, "是", "shi"))
         for (r in records) assertEquals(r, LearnRecords.decode(LearnRecords.encode(r)))
     }
 
-    // what an older build does with them, which reads neither type: kept as it is and written back the same
+    // contract: what an older build does with them, which reads neither type: kept as it is and written back the
+    // same. A record's frame (RecordFormat.record): length (4), type (1), the fields, CRC (4)
     @Test
     @Uat("PR-74")
     fun anOlderBuildKeepsThemAsTheyAre() {
         for (r in listOf(Demote(29_874_002, 3, shi, "是", "shi", true), DemoteRow(shi, "是", "shi"))) {
             val bytes = LearnRecords.encode(r)
             val unread: Byte = if (r is Demote) UNREAD_EVENT else UNREAD_ROW
-            val asOlder = LearnRecords.FORMAT.record(unread) { write(bytes, 5, bytes.size - 9) }
+            val asOlder = LearnRecords.FORMAT.record(unread) { write(bytes, LENGTH + TYPE, bytes.size - LENGTH - TYPE - CRC) }
             val kept = LearnRecords.decode(asOlder)
             assertTrue(kept is Unknown)
             assertEquals(asOlder.toList(), LearnRecords.encode(kept!!).toList())
@@ -125,5 +127,8 @@ class DemoteLogTest {
         // types no build reads: as an older build sees 18 and 50
         const val UNREAD_EVENT: Byte = 27
         const val UNREAD_ROW: Byte = 64
+        const val LENGTH = 4
+        const val TYPE = 1
+        const val CRC = 4
     }
 }

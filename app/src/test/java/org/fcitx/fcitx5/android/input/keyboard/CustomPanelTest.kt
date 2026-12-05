@@ -87,7 +87,7 @@ class CustomPanelTest {
         assertEquals(listOf("full"), mine.pads)
         assertEquals(listOf("1"), shownOnes(InputType.TYPE_CLASS_NUMBER))
         prefs.numberKeyboardLayout.setValue(mine.id)
-        for (type in FIELDS) assertEquals("$type", listOf("壹"), shownOnes(type))
+        eachField { assertEquals(listOf("壹"), shownOnes(it)) }
         h.start()
         h.tap(h.key("123"))
         assertTrue(h.texts().toString(), "壹" in h.texts())
@@ -107,7 +107,7 @@ class CustomPanelTest {
             return KeyboardHarness.find<NumberKeyboard>(h.inputView)!!.also { assertTrue(h.texts().toString(), "壹" in h.texts()) }
         }
         val number = shown(InputType.TYPE_CLASS_NUMBER)
-        repeat(2) { for (type in FIELDS) assertSame("$type", number, shown(type)) }
+        repeat(2) { eachField { assertSame(number, shown(it)) } }
     }
 
     // their fields have the full pad now: 0.6.3's merged pads, and 0.7.1's phone and date ones
@@ -120,7 +120,7 @@ class CustomPanelTest {
         assertTrue(mine.drawn)
         assertEquals(listOf("full"), mine.pads)
         prefs.numberKeyboardLayout.setValue(mine.id)
-        for (type in FIELDS) assertEquals("$type", listOf("壹"), shownOnes(type))
+        eachField { assertEquals(listOf("壹"), shownOnes(it)) }
         prefs.numberKeyboardLayout.setValue("")
     }
 
@@ -232,6 +232,9 @@ class CustomPanelTest {
         h.tap(h.key(back))
         assertTrue(h.keys().map { it.label }.toString(), "q" in h.keys().map { it.label })
     }
+
+    // every field checked, each failing one named
+    private fun eachField(check: (Int) -> Unit) = assertRows(FIELDS, { "inputType 0x${it.toString(16)}" }, check)
 
     private companion object {
         // a plain number's, a decimal's, a PIN's, a phone's, a date's

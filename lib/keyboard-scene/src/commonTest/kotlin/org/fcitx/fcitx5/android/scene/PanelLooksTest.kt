@@ -102,7 +102,8 @@ class PanelLooksTest {
         // the state written after the part, as the format documents it
         val after = looks(theme(withStyle("<style select=\"picker categories:selected\" fill=\"#404040\" color=\"#505050\"/>"))).picker(emptySet(), false)
         assertEquals(PanelLooks.Categories(argb(0xff404040), argb(0xff505050)), after.selected)
-        assertEquals(listOf<String>(), warnings(withStyle("<style select=\"picker categories:selected\" fill=\"@key\" color=\"@keyText\"/>")))
+        // nothing but the min-app= it needs (ThemeMinAppTest)
+        assertEquals(listOf<String>(), warnings(withStyle("<style select=\"picker categories:selected\" fill=\"@key\" color=\"@keyText\"/>")).filterNot { "min-app" in it })
     }
 
     @Test

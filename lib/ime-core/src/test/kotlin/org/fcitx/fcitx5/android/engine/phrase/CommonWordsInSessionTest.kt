@@ -24,6 +24,7 @@ import org.fcitx.fcitx5.android.engine.session.PinyinSession
 import org.fcitx.fcitx5.android.engine.session.Session
 import org.fcitx.fcitx5.android.engine.session.sessionTestData
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
@@ -179,17 +180,20 @@ class CommonWordsInSessionTest {
     }
 
     @Test
-    fun onEveryPinyinKeyboardByItsKeysTheInitialsOfTwoOnFullPinyinAlone() {
-        // [initialsOfTwo]: whether two initials type a two-character word there (full pinyin's 26 keys alone)
-        class Board(val name: String, val segmenter: Segmenter, val whole: String, val letters: NineKeyLetters? = null, val initialsOfTwo: Boolean = false)
+    fun onEveryPinyinKeyboardByItsKeysTheInitialsOfTwoOnFullPinyinAloneNoInitialsWithAbbreviationsOff() {
+        // [initialsOfTwo]: whether two initials type a two-character word there (full pinyin's 26 keys alone); [off]: the same with 简拼 off
+        class Board(val name: String, val segmenter: Segmenter, val off: Segmenter, val whole: String, val letters: NineKeyLetters? = null, val initialsOfTwo: Boolean = false)
         val zrm = ShuangpinScheme.ZIRANMA
         val boards = listOf(
-            Board("全拼 26 键", PinyinSegmenter(), "nihao", initialsOfTwo = true),
-            Board("九键", T9Segmenter(abbreviations = false), "nihao", NineKeyLetters.STANDARD),
-            Board("拼音 14 键", T9Segmenter(abbreviations = false, letters = NineKeyLetters.G14), "nihao", NineKeyLetters.G14),
-            Board("双拼 26 键", ShuangpinSegmenter(zrm), "nihk"),
-            Board("双拼 18 键", GroupedShuangpinSegmenter(zrm, NineKeyLetters.G18), "nihk", NineKeyLetters.G18),
-            Board("九键双拼", GroupedShuangpinSegmenter(zrm, NineKeyLetters.NINE_SP), "nihk", NineKeyLetters.NINE_SP),
+            Board("全拼 26 键", PinyinSegmenter(), PinyinSegmenter(initialsAlone = false), "nihao", initialsOfTwo = true),
+            Board("九键", T9Segmenter(abbreviations = false), T9Segmenter(abbreviations = false, initialsAlone = false), "nihao", NineKeyLetters.STANDARD),
+            Board(
+                "拼音 14 键", T9Segmenter(abbreviations = false, letters = NineKeyLetters.G14), T9Segmenter(abbreviations = false, letters = NineKeyLetters.G14, initialsAlone = false),
+                "nihao", NineKeyLetters.G14,
+            ),
+            Board("双拼 26 键", ShuangpinSegmenter(zrm), ShuangpinSegmenter(zrm, initialsAlone = false), "nihk"),
+            Board("双拼 18 键", GroupedShuangpinSegmenter(zrm, NineKeyLetters.G18), GroupedShuangpinSegmenter(zrm, NineKeyLetters.G18, initialsAlone = false), "nihk", NineKeyLetters.G18),
+            Board("九键双拼", GroupedShuangpinSegmenter(zrm, NineKeyLetters.NINE_SP), GroupedShuangpinSegmenter(zrm, NineKeyLetters.NINE_SP, initialsAlone = false), "nihk", NineKeyLetters.NINE_SP),
         )
         assertRows(boards, { it.name }) { b ->
             val s = session(niHao, b.segmenter)
@@ -199,6 +203,11 @@ class CommonWordsInSessionTest {
             // two initials are a syllable's keys but on full pinyin's 26: the nine keys' 64 is ni, 双拼's nh nothing else
             val two = s.type(typed("nh"))
             assertEquals("${b.name} nh", b.initialsOfTwo, two.firstOrNull() == "您好")
+            // 简拼 off: the word's pinyin still, its initials' key no more
+            val off = session(niHao, b.off)
+            assertEquals("${b.name} ${b.whole} 简拼 off", "您好", off.type(typed(b.whole)).firstOrNull())
+            assertTrue("${b.name} nhmzj 简拼 off", "拜" !in off.type(typed("nhmzj")))
+            assertFalse("${b.name} nh 简拼 off", off.type(typed("nh")).firstOrNull() == "您好")
         }
     }
 

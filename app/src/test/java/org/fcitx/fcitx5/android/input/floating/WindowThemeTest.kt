@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.input.floating
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Outline
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
@@ -21,17 +23,21 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.theme.BoardImages
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.NavigationBarManager
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
+import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneFonts
+import org.fcitx.fcitx5.android.input.keyboard.canvas.ScenePainter
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemes
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemesRule
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneWindow
 import org.fcitx.fcitx5.android.input.keyboard.canvas.drawn
 import org.fcitx.fcitx5.android.input.keyboard.canvas.keepPicture
+import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.look.BoardBase
 import org.fcitx.fcitx5.android.scene.look.Crop
 import org.fcitx.fcitx5.android.scene.look.Picture
@@ -161,11 +167,7 @@ class WindowThemeTest {
         themes.styled("<style select=\"keyboard\" fill=\"#202830\"/>")
         prefs.set(AppPrefs.getInstance().keyboard.keyboardBottomPaddingFollowTheme, false)
         prefs.set(AppPrefs.getInstance().keyboard.keyboardBottomPadding, 10)
-        val light = TestThemes.PixelLight.look
-        val pictured = Theme.Custom(
-            "pictured", false,
-            light.copy(picture = Picture("/themes/p/src.jpg", Crop("/themes/p/p.jpg", null, 0), null, 80, 0), base = BoardBase.Picture),
-        )
+        val pictured = pictured()
         KeyboardHarness(pictured).use { h ->
             started(h)
             navigationBar(h)
@@ -180,7 +182,61 @@ class WindowThemeTest {
             navigationBar(h)
             assertTrue(KeyboardHarness.all(h.inputView).none { it.isShown && it.height == NAV && it.background is ColorDrawable })
         }
+        // side paddings: the fill beside the keys too, down to the corners, no strip of the picture there
+        themes.styled("<style select=\"keyboard\" fill=\"#202830\"/>")
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardSidePaddingFollowTheme, false)
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardSidePadding, 12)
+        KeyboardHarness(pictured).use { h ->
+            started(h)
+            navigationBar(h)
+            val sides = KeyboardHarness.all(h.inputView).filter { it.isShown && it.width == dp(h, 12) && (it.background as? ColorDrawable)?.color == SLATE }.toList()
+            assertEquals(2, sides.size)
+            assertTrue(sides.all { it.bottom == (it.parent as View).height })
+        }
     }
+
+    // the picture seen through the keys: what the system paints under them follows its bottom row as read, that theme's alone
+    @Test
+    @Uat("ST-261")
+    fun overAPictureSeenThroughTheBarFollowsItsBottomRow() {
+        themes.styled("<style select=\"keyboard\" fill=\"picture\"/>")
+        KeyboardHarness(pictured()).use { h ->
+            started(h)
+            val window = h.service.window.window!!
+            val bar = NavigationBarManager().apply { evaluate(window, true) }
+            bar.picture(window, ThemeManager.activeTheme, WHITE)
+            assertTrue("dark buttons on its white bottom row", darkButtons(h))
+            bar.picture(window, ThemeManager.activeTheme, BLACK)
+            assertFalse("light ones on its black one", darkButtons(h))
+            bar.picture(window, TestThemes.PixelDark, WHITE)
+            assertEquals("another theme's row: the theme's own colour till its is read", SceneWindow.darkButtonsOn(ThemeManager.activeTheme.backgroundColor), darkButtons(h))
+        }
+    }
+
+    // a gradient's stops where the theme puts them: the keys drawn end on the colour the bar and their padding are given
+    @Test
+    fun theKeysAreDrawnEndingOnTheColourUnderThem() {
+        themes.styled("<style select=\"keyboard\" fill=\"linear(90deg, #ff0000 0%, #00ff00 50%, #0000ff 100%)\"/>")
+        KeyboardHarness().use { h ->
+            started(h)
+            val gradient = KeyboardHarness.boardCanvas(h.inputView)!!.scene!!.base.filterIsInstance<Op.Gradient>().first()
+            val box = gradient.shape.bounds
+            val b = Bitmap.createBitmap(box.right.toInt(), box.bottom.toInt(), Bitmap.Config.ARGB_8888)
+            val look = TestThemes.PixelLight.look
+            ScenePainter(View(h.service), look, BoardImages.NONE, SceneFonts(look)).draw(Canvas(b), listOf(gradient))
+            val under = SceneWindow.keyboardBottom(ThemeManager.activeTheme, emptySet())!!
+            assertEquals(0xFF00FF00.toInt(), under)
+            val drawn = b.getPixel(box.centerX.toInt(), box.bottom.toInt() - 1)
+            for (shift in listOf(24, 16, 8, 0)) {
+                assertEquals("#%08x against #%08x".format(under, drawn), (under ushr shift and 0xFF).toDouble(), (drawn ushr shift and 0xFF).toDouble(), 4.0)
+            }
+        }
+    }
+
+    private fun pictured() = Theme.Custom(
+        "pictured", false,
+        TestThemes.PixelLight.look.copy(picture = Picture("/themes/p/src.jpg", Crop("/themes/p/p.jpg", null, 0), null, 80, 0), base = BoardBase.Picture),
+    )
 
     @Test
     fun theBarsButtonsAreTheColourThatStandsOutMore() {
@@ -302,6 +358,8 @@ class WindowThemeTest {
         private const val GREY = 0xFF808080.toInt()
         private const val NAVY = 0xFF000080.toInt()
         private const val SLATE = 0xFF202830.toInt()
+        private const val WHITE = 0xFFFFFFFF.toInt()
+        private const val BLACK = 0xFF000000.toInt()
 
         private const val NAV = 48
 

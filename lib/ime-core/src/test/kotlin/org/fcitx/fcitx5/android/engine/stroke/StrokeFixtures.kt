@@ -86,7 +86,7 @@ internal fun strokeTable(text: String = STROKE_TABLE, data: PinyinData = strokeD
 internal fun strokeWords(strokes: Strokes = strokeTable(), data: PinyinData = strokeData) =
     StrokeWords(strokes, data.vocabulary.size, data.vocabulary::word, data.model::score).also { it.build() }
 
-internal fun strokeLanguage(learner: Learner? = null, habits: Habits = learner?.habits ?: Habits.OFF, predict: Boolean = false): TableLanguage {
+internal fun strokeLanguage(learner: Learner? = null, habits: Habits = learner?.habits ?: Habits.OFF, predict: Boolean = false, simplify: (String) -> String = { it }): TableLanguage {
     val d = strokeData
     val user = learner?.model
     val readings = Predictor(d.model, d.vocabulary, d.dictionary, user)
@@ -97,6 +97,7 @@ internal fun strokeLanguage(learner: Learner? = null, habits: Habits = learner?.
         predictor = if (predict) readings else null,
         habits = habits,
         kind = Kinds.table(StrokeLookup.BLOCK_TABLE),
+        simplify = simplify,
     )
 }
 
@@ -105,10 +106,11 @@ internal fun strokeSession(
     options: StrokeSession.Options = StrokeSession.Options(),
     predict: Boolean = false,
     now: () -> Long = { 0L },
+    simplify: (String) -> String = { it },
 ): StrokeSession {
     val strokes = strokeTable()
     return StrokeSession(
-        StrokeIndex(strokes, ::mainland), strokeWords(strokes), strokeLanguage(learner, predict = predict), options,
+        StrokeIndex(strokes, ::mainland), strokeWords(strokes), strokeLanguage(learner, predict = predict, simplify = simplify), options,
         readingOf = { w -> w.map { c -> strokeReadings[c.toString()]?.substringBefore('/') }.takeIf { null !in it }?.joinToString("'") },
         now = now,
     )

@@ -826,3 +826,6 @@ def py177(d):
         check("淼" in b[:3], f"{name} shuishuishui 的候选 {b[:5]}")
         got[name] = (a[:3], b[:3])
     return str(got)
+
+
+case("PY-183", needs="manual:编码行上纠过的音节淡一些，要人眼看颜色；规则由 PinyinSessionPreeditMarksTest、PreeditCorrectedTest 查")(lambda d: None)
