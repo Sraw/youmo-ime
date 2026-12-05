@@ -1,6 +1,8 @@
 """uat/08-english.md (B0-英文). The .md is the source of truth; each function follows its case's
 前提/操作/预期."""
 
+import time
+
 from uat import block_candidate, case, check, choose, gear, glide_on, keys_at
 
 
