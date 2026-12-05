@@ -131,14 +131,14 @@ fn rs_settings(s: &EngineSettings) -> RsSettings {
         chaizi: s.chaizi,
         built_in_phrases: s.built_in_phrases,
         page_size: s.page_size,
-        model_level: s.model_level.key().to_string(),
+        model_level: s.model_level.key().to_uppercase(),
         latin_words: s.latin_words,
         abbreviations: s.abbreviations,
         tables: HashMap::new(),
         nine_keys: RsNineKeys::Named { name: "nine".into() },
         own_keys: s.own_keys.clone(),
         english_suggest: s.english_suggest,
-        candidate_reading: s.candidate_reading.key().to_string(),
+        candidate_reading: s.candidate_reading.key().to_uppercase(),
         stroke_singles: s.stroke_singles,
         wubi98: s.wubi98,
     }
@@ -353,7 +353,7 @@ fn an_act_panicking_is_caught_and_the_next_key_types() {
     let files = Arc::new(Files::default());
     let e = engine(files.clone());
     let r = pin(&e, Some(Arc::new(acts(&e, Some(1)))));
-    assert!(matches!(r, Err(EngineError::Panic { ref message }) if message.contains("threw")), "{r:?}");
+    assert!(matches!(r, Err(EngineError::Panic { ref reason }) if reason.contains("threw")), "{r:?}");
     assert_eq!(e.panics(), 1);
     assert!(files.logs.lock().unwrap().iter().any(|l| l.contains("threw")));
     // the sessions reset: the next key starts afresh, as the core's would
@@ -512,4 +512,20 @@ fn tempdir(name: &str) -> PathBuf {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
+}
+
+#[test]
+fn settings_cross_by_the_kotlin_entries_names() {
+    let mut s = rs_settings(&dump_settings());
+    s.model_level = "MEDIUM".into();
+    s.candidate_reading = "ZHUYIN".into();
+    s.fuzzy = vec!["Z_ZH".into(), "AN_ANG".into()];
+    s.tables.insert("wubi".into(), RsTableSettings { key_labels: Some("ROOTS".into()), ..RsTableSettings::default() });
+    s.nine_keys = RsNineKeys::Named { name: "g14".into() };
+    let e: EngineSettings = (&s).into();
+    assert_eq!(e.model_level, youmo_engine::runtime::settings::ModelLevel::Medium);
+    assert_eq!(e.candidate_reading, youmo_engine::reading::ReadingStyle::Zhuyin);
+    assert_eq!(e.fuzzy.iter().map(|f| f.name()).collect::<Vec<_>>(), ["Z_ZH", "AN_ANG"]);
+    assert_eq!(e.tables["wubi"].key_labels.as_deref(), Some("ROOTS"));
+    assert_eq!(&e.nine_keys, youmo_engine::pinyin::NineKeyLetters::g14());
 }

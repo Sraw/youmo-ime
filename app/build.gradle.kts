@@ -1,6 +1,8 @@
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
 
 plugins {
     id("youmo.app-convention")
@@ -321,5 +323,88 @@ configurations {
         exclude(group = "androidx.profileinstaller", module = "profileinstaller")
         exclude(group = "com.louiscad.splitties", module = "splitties-appctx")
         exclude(group = "com.louiscad.splitties", module = "splitties-systemservices")
+    }
+}
+
+// The Rust engine's binding for an ABI's NDK target (lib/engine-rs/ffi), each ABI's .so under outputDir as jniLibs
+// lays them out; the copy there keeps its symbols for simpleperf, the APK's is stripped when packed
+abstract class CargoNdkTask : DefaultTask() {
+    @get:Inject
+    abstract val exec: ExecOperations
+
+    @get:Input
+    abstract val cargo: Property<String>
+
+    @get:Input
+    abstract val profile: Property<String>
+
+    @get:Input
+    abstract val abis: ListProperty<String>
+
+    @get:Input
+    abstract val ndk: Property<String>
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:Internal
+    abstract val workspace: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun build() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        val cargo = cargo.get()
+        exec.exec {
+            workingDir = workspace.get().asFile
+            commandLine(
+                listOf(cargo, "ndk") + abis.get().flatMap { listOf("-t", it) } +
+                    listOf("-P", Versions.minSdk.toString(), "-o", out.path) +
+                    listOf("build", "--locked", "--profile", profile.get(), "--lib", "-p", "youmo-engine-ffi"),
+            )
+            environment("ANDROID_NDK_HOME", ndk.get())
+            // a toolchain's cargo given by path finds its rustc beside it; cargo-ndk is found in cargo's own bin
+            File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
+        }
+    }
+}
+
+// -Pyoumo.rustEngine=true (`-Pcargo=<path>` where cargo is not on the PATH): the Rust engine's .so and bindings in the
+// debug and benchmark builds, never release's; without it nothing here is registered and no build needs cargo
+if (providers.gradleProperty("youmo.rustEngine").orNull == "true") {
+    val engineRs = rootProject.layout.projectDirectory.dir("lib/engine-rs")
+    val cargoNdk = mapOf("debug" to "android-dev", "benchmark" to "android-bench").mapValues { (buildType, cargoProfile) ->
+        tasks.register<CargoNdkTask>("cargoNdk" + buildType.replaceFirstChar { it.uppercase() }) {
+            description = "The Rust engine's binding for the $buildType build, cargo profile $cargoProfile."
+            cargo.set(providers.gradleProperty("cargo").orElse("cargo"))
+            profile.set(cargoProfile)
+            abis.set(Versions.buildABIs(buildAbiOverride).toList())
+            ndk.set(androidComponents.sdkComponents.ndkDirectory.map { it.asFile.path })
+            sources.from(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**") })
+            workspace.set(engineRs)
+            outputDir.set(layout.buildDirectory.dir("rust/$buildType/jniLibs"))
+        }
+    }
+    androidComponents.onVariants { variant ->
+        cargoNdk[variant.buildType]?.let { variant.sources.jniLibs?.addGeneratedSourceDirectory(it, CargoNdkTask::outputDir) }
+    }
+    dependencies {
+        "debugImplementation"(project(":lib:engine-binding"))
+        "benchmarkImplementation"(project(":lib:engine-binding"))
+        "debugImplementation"(variantOf(libs.jna) { artifactType("aar") })
+        "benchmarkImplementation"(variantOf(libs.jna) { artifactType("aar") })
+        // the JVM tests load the host's build (cargoHostFfi) through JNA's jar
+        testImplementation(libs.jna)
+    }
+    // the app's tests through the Rust engine, apart so that without the property nothing names its classes
+    android.sourceSets.getByName("test").kotlin.srcDir("src/testRust/java")
+    val hostLib = engineRs.dir("target/android-dev").asFile.path
+    tasks.withType<Test>().configureEach {
+        dependsOn(":lib:engine-binding:cargoHostFfi")
+        systemProperty("jna.library.path", hostLib)
     }
 }

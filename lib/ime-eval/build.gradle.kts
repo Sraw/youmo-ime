@@ -127,6 +127,20 @@ dependencies {
     testImplementation(testFixtures(project(":lib:ime-core")))
 }
 
+// -Pyoumo.rustEngine=true: the uat cases through the Rust engine's bindings too, from a source set of their own so that
+// without the property nothing names them and no build needs cargo
+if (providers.gradleProperty("youmo.rustEngine").orNull == "true") {
+    uatTestSources.kotlin.srcDir("src/uatTestRust/kotlin")
+    dependencies {
+        "uatTestImplementation"(project(":lib:engine-binding"))
+        "uatTestImplementation"(libs.jna)
+    }
+    uatTest.configure {
+        dependsOn(":lib:engine-binding:cargoHostFfi")
+        systemProperty("jna.library.path", rootProject.file("lib/engine-rs/target/android-dev").path)
+    }
+}
+
 tasks.withType<Test>().configureEach {
     workingDir = projectDir
     // an edit to data/ alone runs them again, rather than leaving them up to date (or from the cache)

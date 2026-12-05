@@ -32,6 +32,8 @@ rootProject.name = "youmo-ime"
 include(":lib:ime-core")
 include(":lib:keyboard-scene")
 include(":lib:ime-eval")
+// the Rust engine's bindings need cargo: only with -Pyoumo.rustEngine=true, so no other build does
+if (providers.gradleProperty("youmo.rustEngine").orNull == "true") include(":lib:engine-binding")
 include(":lib:ime-dict-tool")
 include(":lib:sherpa-onnx")
 include(":lib:handwriting")

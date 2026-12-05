@@ -438,8 +438,7 @@ pub struct RsTableSettings {
     pub offer_words: Option<bool>,
 }
 
-/// `EngineSettings`, enums by their Kotlin names (`fuzzy` the `Fuzzy` entries', `model_level` Low/Medium/High,
-/// `candidate_reading` Off/Pinyin/Zhuyin).
+/// `EngineSettings`, enums by their Kotlin entries' names (`Z_ZH`, `HIGH`, `PINYIN`, a table's `ROOTS`).
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct RsSettings {
     pub shuangpin: String,
@@ -480,8 +479,8 @@ impl From<&RsSettings> for EngineSettings {
             built_in_phrases: s.built_in_phrases,
             page_size: s.page_size,
             model_level: match s.model_level.as_str() {
-                "Low" => ModelLevel::Low,
-                "Medium" => ModelLevel::Medium,
+                "LOW" => ModelLevel::Low,
+                "MEDIUM" => ModelLevel::Medium,
                 _ => ModelLevel::High,
             },
             latin_words: s.latin_words,
@@ -505,7 +504,11 @@ impl From<&RsSettings> for EngineSettings {
             nine_keys: nine_keys(&s.nine_keys),
             own_keys: s.own_keys.clone(),
             english_suggest: s.english_suggest,
-            candidate_reading: ReadingStyle::of(Some(&s.candidate_reading)),
+            candidate_reading: match s.candidate_reading.as_str() {
+                "PINYIN" => ReadingStyle::Pinyin,
+                "ZHUYIN" => ReadingStyle::Zhuyin,
+                _ => ReadingStyle::Off,
+            },
             stroke_singles: s.stroke_singles,
             wubi98: s.wubi98,
         }

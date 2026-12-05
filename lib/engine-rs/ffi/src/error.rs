@@ -13,11 +13,11 @@ pub enum EngineError {
     /// After close, or the engine never opened.
     Closed,
     /// The engine panicked in this call; its sessions are reset, the next call goes on.
-    Panic { message: String },
+    Panic { reason: String },
     /// A data file read but malformed (Kotlin's `DataFormatException`).
-    Data { file: String, message: String },
+    Data { file: String, reason: String },
     /// A data file not read (Kotlin's `IOException`).
-    Io { file: String, message: String },
+    Io { file: String, reason: String },
     /// The resource pack the file is in is not installed or not usable (`PackUnavailableException`).
     PackUnavailable { kind: String, status: String },
 }
@@ -28,9 +28,9 @@ impl fmt::Display for EngineError {
             EngineError::OffThread => write!(f, "called off the engine's thread"),
             EngineError::Reentry => write!(f, "called back into the engine with none lent"),
             EngineError::Closed => write!(f, "the engine is closed"),
-            EngineError::Panic { message } => write!(f, "the engine panicked: {message}"),
-            EngineError::Data { file, message } => write!(f, "{file}: {message}"),
-            EngineError::Io { file, message } => write!(f, "{file}: {message}"),
+            EngineError::Panic { reason } => write!(f, "the engine panicked: {reason}"),
+            EngineError::Data { file, reason } => write!(f, "{file}: {reason}"),
+            EngineError::Io { file, reason } => write!(f, "{file}: {reason}"),
             EngineError::PackUnavailable { kind, status } => write!(f, "the {kind} pack is {status}"),
         }
     }
@@ -56,7 +56,7 @@ impl std::error::Error for Unavailable {}
 pub fn io_error(file: &str, e: &std::io::Error) -> EngineError {
     match e.get_ref().and_then(|inner| inner.downcast_ref::<Unavailable>()) {
         Some(u) => EngineError::PackUnavailable { kind: u.kind.clone(), status: u.status.clone() },
-        None => EngineError::Io { file: file.to_string(), message: e.to_string() },
+        None => EngineError::Io { file: file.to_string(), reason: e.to_string() },
     }
 }
 
@@ -64,7 +64,7 @@ impl From<LoadError> for EngineError {
     fn from(e: LoadError) -> Self {
         match &e {
             LoadError::Io { file, error } => io_error(file, error),
-            LoadError::Format { file, error } => EngineError::Data { file: file.clone(), message: error.to_string() },
+            LoadError::Format { file, error } => EngineError::Data { file: file.clone(), reason: error.to_string() },
         }
     }
 }

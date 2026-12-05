@@ -72,6 +72,8 @@ aboutlibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref
 detekt-gradlePlugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
 aboutlibraries-plugin = { module = "com.mikepenz.aboutlibraries.plugin:aboutlibraries-plugin", version.ref = "aboutlibraries" }
 junit = { module = "junit:junit", version = "4.13.2" }
+# the Rust engine's UniFFI bindings call through it (lib/engine-binding); the app takes its aar
+jna = { module = "net.java.dev.jna:jna", version = "5.19.1" }
 # reads FineWeb-2's parquet shards in ime-dict-tool, a host tool: not in the APK
 duckdb-jdbc = { module = "org.duckdb:duckdb_jdbc", version = "1.5.6.0" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "test" }

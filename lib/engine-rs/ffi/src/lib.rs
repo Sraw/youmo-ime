@@ -191,7 +191,7 @@ impl RustEngine {
                 self.panics.fetch_add(1, Ordering::SeqCst);
                 self.listener.log(3, format!("the engine panicked: {trace}"));
                 door.panicked_at();
-                Err(EngineError::Panic { message })
+                Err(EngineError::Panic { reason: message })
             }
         };
         door.settle();
@@ -296,7 +296,7 @@ impl RustEngine {
         let (l3, failed) = match made {
             Ok(Ok(l3)) => (Some(l3), None),
             Ok(Err(e)) => (None, Some(e)),
-            Err(payload) => (None, Some(EngineError::Panic { message: caught(&*payload).0 })),
+            Err(payload) => (None, Some(EngineError::Panic { reason: caught(&*payload).0 })),
         };
         let engine = RustEngine {
             inner: ThreadBound::new(Inner { door: Door::new(l3), clock, failed, voice_chars: Default::default() }),
