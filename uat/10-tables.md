@@ -435,3 +435,15 @@
 - **操作**：看五笔设置的 **版本**；回来点 t r n y，空格；再打 n i a n。
 - **预期**：五笔设置里也是 98 版（同一项）；trny 第一个是「我」；nian 照常按拼音出「年」等。
 - **JVM**：`TablesWubi98UatTest.wubiPinyin98MixesPinyinIn`（:lib:ime-eval:uatTest，真数据）+ app `InputMethodSettingsTest.wubisVersionIsOneChoiceAnd98NeedsTheTextPacksTables`（两页同一项）。
+
+### TBL-86 [P1] 五笔重码往后排：空格上屏新的第一个，选了恢复
+- **前提**：B0-五笔。
+- **操作**：打一个有好几个重码的编码（如 `aaaa`），长按第一个候选 A 选 **往后排**；看候选栏，按空格；再打同一编码，展开点 A；再打同一编码。最后打另一个编码、打 `z` 拼音反查，长按候选看菜单。
+- **预期**：往后排后 A 排到第一页后面（重码不满一页时排最后），空格上屏的是新的第一个；点 A 上屏 A，之后 A 回到第一个。只管这个编码：别的编码不受影响；含万能键 `z` 的、拼音反查出的候选菜单里没有 **往后排**。调频关着时也一样。
+- **JVM**：ime-core `TableDemoteTest.aDemotedWordGoesPastTheFirstPageTillPicked`、`TableDemoteTest.onlyTheFirstPageIsOfferedItAndItGoesToTheSecond`、`TableDemoteTest.aPinnedWordIsNotDemoted`；设备上不跑。
+
+### TBL-87 [P1] 笔画往后排
+- **前提**：B0-笔画。
+- **操作**：打 丨乛（`sz`），长按第一个候选 A 选 **往后排**；看候选；再打 丨乛，展开点 A；再打 丨乛。
+- **预期**：A 排到第一页后面，第一页其余往前补；再打一样；点了 A 以后 A 回到第一个。含通配的笔画没有 **往后排**。
+- **JVM**：ime-core `StrokeDemoteTest.aDemotedWordGoesPastTheFirstPageTillPicked`；设备上不跑。

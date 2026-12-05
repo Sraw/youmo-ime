@@ -139,7 +139,7 @@ class HandwritingSession(
         is Action.Cursor, is Action.Step -> snapshot(handled = false)
         is Action.Forget -> pressed(action.index, Offer.FORGET)
         is Action.Block -> pressed(action.index, Offer.BLOCK)
-        is Action.Glide, is Action.Stroke, is Action.Pin, is Action.Unpin, is Action.Syllable, is Action.Letter, is Action.NineKey, Action.LookUp, is Action.Remember, is Action.Unremember, is Action.OfferShown, is Action.Shown,
+        is Action.Glide, is Action.Stroke, is Action.Pin, is Action.Unpin, is Action.Demote, is Action.Syllable, is Action.Letter, is Action.NineKey, Action.LookUp, is Action.Remember, is Action.Unremember, is Action.OfferShown, is Action.Shown,
         Action.DropPredictions -> snapshot()
     }
 

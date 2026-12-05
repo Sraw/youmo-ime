@@ -184,6 +184,12 @@ internal class CommitRecorder(
         habits.pin(code, text, Words(entries?.let(::words).orEmpty()).reading, on)
     }
 
+    /** 往后排 [text] under the code [at] computes, or puts it back, as [pin]. */
+    fun demote(text: String, on: Boolean, at: () -> Pair<Code, List<Entry>?>) = safely {
+        val (code, entries) = at()
+        habits.demote(code, text, Words(entries?.let(::words).orEmpty()).reading, on)
+    }
+
     /** A 联想 pick after [after]; [first] the one shown first, [continued] a whole phrase's rest: see [PredictionOrder]. */
     fun prediction(text: String, after: String, first: String, continued: String = "") = safely {
         // after nothing, no whole phrase either: PredictionOrder offers a phrase's rest only after its word

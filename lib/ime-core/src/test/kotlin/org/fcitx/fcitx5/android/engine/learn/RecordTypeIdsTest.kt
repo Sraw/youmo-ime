@@ -43,11 +43,11 @@ class RecordTypeIdsTest {
         val ALLOCATED = mapOf(
             "COMMIT" to 1, "UNDO" to 2, "PIN" to 3, "FORGET" to 4, "NO_PREDICT" to 5, "TABLE_ORDER_RESET" to 6,
             "EN_COMMIT" to 7, "EN_FORGET" to 8, "EN_ADD" to 9, "RESTORED" to 10, "IMPORT_BATCH" to 11,
-            "IMPORTED" to 12, "IMPORT_UNDO" to 13, "ABSORBED" to 14, "TABLE_BLOCK" to 15, "PHRASE_FORGET" to 16, "TABLE_FORGET" to 17, "EN_CORRECT" to 28,
+            "IMPORTED" to 12, "IMPORT_UNDO" to 13, "ABSORBED" to 14, "TABLE_BLOCK" to 15, "PHRASE_FORGET" to 16, "TABLE_FORGET" to 17, "DEMOTE" to 18, "EN_CORRECT" to 28,
             "HEAD" to 32, "KIND" to 33, "STAT_ROW" to 34, "FIRST_OF" to 35, "PENDING_ROW" to 36, "MINE_ROW" to 37,
             "PAIR_ROW" to 38, "PIN_ROW" to 39, "BAR_ROW" to 40, "EN_WORD_ROW" to 41, "EN_PAIR_ROW" to 42,
             "TABLE_WORD_ROW" to 43, "NO_PREDICT_ROW" to 44, "CUT" to 45, "BATCH_ROW" to 46, "IMPORTED_ROW" to 47,
-            "WORD_USE_ROW" to 48, "PHRASE_ROW" to 49, "TABLE_BLOCK_ROW" to 65, "DATE_ROW" to 80,
+            "WORD_USE_ROW" to 48, "PHRASE_ROW" to 49, "DEMOTE_ROW" to 50, "TABLE_BLOCK_ROW" to 65, "DATE_ROW" to 80,
             "backup.HEAD" to 70, "backup.ADDED" to 71, "backup.BLOCKED" to 72, "backup.ORIGIN" to 73,
             // LAST: not a type, the bound of a backup's range, kept as fixed as one
             "backup.END" to 74, "backup.ADDRESS_COUNTS" to 75, "backup.ADDRESSES" to 76, "backup.VOICE_ALWAYS" to 77,

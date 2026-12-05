@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.learning
 
 import kotlinx.coroutines.test.runTest
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FakeHostConnection
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.Code
@@ -105,6 +106,29 @@ class CandidateLearningMenuTest {
         // shown converted (指導), the engine's text (指导) named: the engine finds the word it has
         assertEquals("learning(Menu(index=2, text=指導))", connection.api.calls.first())
         assertEquals("learning(Block(index=2, text=指导))", connection.api.calls.last())
+    }
+
+    @Test
+    @Uat("PY-181")
+    fun aDemotionIsWordedDoneWithItsUndoAndSaidInWhy() = runTest {
+        val connection = FakeHostConnection(this)
+        val demoted = Why(HabitRanker.Tier.DICTIONARY, demoted = true)
+        val items = listOf(MenuItem.BLOCK, MenuItem.PIN, MenuItem.DEMOTE, MenuItem.UNDEMOTE, MenuItem.WHY)
+        connection.api.learned = { if (it is LearningOp.Menu) LearningResult.Menu("是", WordKind.DICTIONARY, items, demoted, BlockScope.EVERYWHERE) else LearningResult.Done(9) }
+        val said = mutableListOf<Pair<String, Long>>()
+        val lines = CandidateLearningMenu(context, connection, this) { m, t -> said += m to t }.lines(0, "是", paged = false)!!
+        assertEquals(
+            listOf(R.string.learning_block, R.string.learning_pin, R.string.learning_demote, R.string.learning_undemote, R.string.learning_why).map(::placeholder),
+            lines.map { it.label.toString() },
+        )
+        // done at once, no confirmation
+        assertNull(lines[2].pick())
+        assertNull(lines[3].pick())
+        testScheduler.advanceUntilIdle()
+        assertEquals(listOf(placeholder(R.string.learning_done_demote) to 9L, placeholder(R.string.learning_done_undemote) to 9L), said)
+        assertEquals("learning(Demote(index=0, text=是, on=true))", connection.api.calls[1])
+        assertEquals("learning(Demote(index=0, text=是, on=false))", connection.api.calls[2])
+        assertEquals(placeholder(R.string.learning_why_demoted), lines[4].pick()!![0].label)
     }
 
     @Test

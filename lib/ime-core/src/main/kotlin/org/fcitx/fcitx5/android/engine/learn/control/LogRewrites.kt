@@ -93,7 +93,7 @@ internal object LogRewrites {
     }
 
     /**
-     * 清空学到的: the snapshot rows that stay. Deliberate user acts stay (own words with uses zeroed, pins,
+     * 清空学到的: the snapshot rows that stay. Deliberate user acts stay (own words with uses zeroed, pins, demotions,
      * predictions off, a table's saved words and learned order, imports, English flags) and HEAD, so typing days
      * and seqs go on; learned counts go, as does whatever this build does not know. Restore offsets
      * ([BackupMerge.ORIGIN]) stay till [all] (「全部清空」), which clears everything.
@@ -108,9 +108,9 @@ internal object LogRewrites {
             // restore offsets: rows they moved may stay, and the same backup restored again must land on the same days
             is Unknown -> r.takeIf { it.type == BackupMerge.ORIGIN && !all }
             // the user's own acts: only 全部清空 clears them. Every type named, no else: a new row must decide here
-            is MineRow, is PinRow, is NoPredictRow, is TableBlockRow, is TableWordRow, is BatchRow, is ImportedRow -> r.takeIf { !all }
+            is MineRow, is PinRow, is LearnRecord.DemoteRow, is NoPredictRow, is TableBlockRow, is TableWordRow, is BatchRow, is ImportedRow -> r.takeIf { !all }
             // events: never in a snapshot
-            is Commit, is Undo, is LearnRecord.Pin, is LearnRecord.Forget, is LearnRecord.PhraseForget, is LearnRecord.NoPredict,
+            is Commit, is Undo, is LearnRecord.Pin, is LearnRecord.Demote, is LearnRecord.Forget, is LearnRecord.PhraseForget, is LearnRecord.NoPredict,
             is LearnRecord.TableOrderReset, is LearnRecord.TableBlock, is LearnRecord.TableForget, is EnCommit, is LearnRecord.EnForget,
             is LearnRecord.EnAdd, is LearnRecord.EnCorrect, is LearnRecord.Restored, is LearnRecord.ImportBatch,
             is LearnRecord.Imported, is LearnRecord.ImportUndo, is Absorbed,

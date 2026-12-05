@@ -46,6 +46,11 @@ sealed class LearningOp {
         override fun at(index: Int, text: String) = copy(index = index, text = text)
     }
 
+    /** 往后排 under the typed keys, or ([on] false) 取消往后排. */
+    data class Demote(override val index: Int, override val text: String, val on: Boolean = true) : OnCandidate() {
+        override fun at(index: Int, text: String) = copy(index = index, text = text)
+    }
+
     /** 不再联想. */
     data class NoPredict(override val index: Int, override val text: String) : OnCandidate() {
         override fun at(index: Int, text: String) = copy(index = index, text = text)
@@ -99,7 +104,7 @@ sealed class LearningOp {
     /** Forgets table [im]'s learned order (调频), keeping pins and blocks. */
     data class ResetTableOrder(val im: String) : LearningOp()
 
-    enum class Listed { PINS, NO_PREDICT, TABLE_BLOCKS }
+    enum class Listed { PINS, NO_PREDICT, TABLE_BLOCKS, DEMOTED }
 }
 
 sealed class LearningResult {
@@ -128,6 +133,7 @@ sealed class LearningResult {
         val noPredict: Int,
         val habits: Boolean,
         val saving: Boolean = true,
+        val demoted: Int = 0,
     ) : LearningResult()
 
     /** [rewrites] false: no rewrite (clear, restore, undo) possible till restart, so a failure says to restart only where that helps. */
@@ -152,7 +158,7 @@ enum class WordKind {
     IMPORTED,
 }
 
-enum class MenuItem { DELETE, BLOCK, PIN, UNPIN, DELETE_PHRASE, DELETE_COMMON_WORD, NO_PREDICT, WHY }
+enum class MenuItem { DELETE, BLOCK, PIN, UNPIN, DEMOTE, UNDEMOTE, DELETE_PHRASE, DELETE_COMMON_WORD, NO_PREDICT, WHY }
 
 enum class BlockScope {
     EVERYWHERE,
@@ -163,9 +169,18 @@ enum class BlockScope {
 
 /**
  * Why a candidate is where it is: its [tier] (null: unknown), [uses] under [code] in the last 30 typing days; for a whole phrase's rest, [whole] and its whole commits;
- * [remembered] a table's word the user had it remember under [code]; [long] a sentence of the user's dictionary the input reads the start of.
+ * [remembered] a table's word the user had it remember under [code]; [long] a sentence of the user's dictionary the input reads the start of;
+ * [demoted] put past the first page there by the user (往后排).
  */
-data class Why(val tier: HabitRanker.Tier?, val uses: Int = 0, val code: Code? = null, val whole: String = "", val remembered: Boolean = false, val long: Boolean = false)
+data class Why(
+    val tier: HabitRanker.Tier?,
+    val uses: Int = 0,
+    val code: Code? = null,
+    val whole: String = "",
+    val remembered: Boolean = false,
+    val long: Boolean = false,
+    val demoted: Boolean = false,
+)
 
-/** A pin ([code], word), a word [blocked] under a table's [code], or a prediction off after [prev]. */
-data class ListedItem(val code: Code?, val prev: String, val text: String, val reading: String = "", val blocked: Boolean = false)
+/** A pin ([code], word), a word [blocked] under a table's [code] or [demoted] under a [code], or a prediction off after [prev]. */
+data class ListedItem(val code: Code?, val prev: String, val text: String, val reading: String = "", val blocked: Boolean = false, val demoted: Boolean = false)
