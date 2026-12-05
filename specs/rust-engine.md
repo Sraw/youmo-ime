@@ -48,25 +48,46 @@ What stays on each platform:
 Coarse calls, data passed by value, the engine on one thread, as `HostThread` keeps the Kotlin engine.
 
 - **Typing door**: `EngineHost`'s calls, `event(im, event, arg, learning, payload) → Snapshot`,
-  `candidates`, `offers`, `settings`. One call per key, a snapshot back; no callbacks into the platform
-  in the middle of a key.
+  `candidates`, `offers`, `settings`. One call per key, a snapshot back. The one callback in the middle of a key
+  is `shows(text, emoji)` (can the platform draw it), and only on a cache miss: a 拆字 card's parts or an emoji
+  the first time they are offered.
 - **Management door**: `LearningOp` → `LearningResult`, the command pattern the app's settings already
-  use (word lists, blocking, importing a dictionary), plus a few queries.
+  use (word lists, blocking, importing a dictionary), plus a few queries. Its `act` and `shown` callbacks re-enter:
+  the host acts on a candidate (`HostCore.actOnCandidate`) and any door may be called meanwhile, served from the
+  borrow the outer call holds; with no `act` the engine presses itself. A callback's exception is thrown after
+  the call, never into the engine.
 - **The app's door, `EngineDoors`** (ime-core `engine/runtime`): every call the app makes on an engine, wider than
   the two above (the bridge's ink, glides, context and table keys; the settings pages' words, readings, cards, voice
-  and imports). `Engines` implements it; the binding's engine will too, so the app holds an `EngineDoors` and never
-  knows which. `EnginesHost` puts the typing door over either. Values the app keeps past the call or reads on other
+  and imports). `Engines` implements it, and so does `RustEngines` (`lib/engine-binding`) over the binding, so the
+  app holds an `EngineDoors` and never knows which; what the binding throws comes out as `Engines` throws it
+  (`DataFormatException`, `IOException`, the pack's own exception). `EnginesHost` puts the typing door over either. Values the app keeps past the call or reads on other
   threads cross by value, made with ime-core's public factories: `VoiceHomophones.of(words, own, chars, added)`
   (used on the decoder thread and after the engine restarts), `RareGrid.of(...)` (the settings page), and
   `VoiceEdits.Ask` with its `cells`.
 - **Which engine**: `EngineChoice` (ime-core), one a process in `EngineBridge`, makes Kotlin's unless a build
-  registered the Rust factory and its switch is on. Both engines read and write the same files, so closing one waits
+  registered the Rust factory and its switch is on (a debug or benchmark build made with `-Pyoumo.rustEngine=true`:
+  `RustEngineSwitch` in `app/src/debugRust`, switched on the developer page or by `adb shell content call --uri
+  content://<package>.rust.engine --method set --arg on|off`). A factory that throws (the library not loading) is
+  logged and Kotlin's is made. Before the first Rust engine after Kotlin's, `files/engine` is copied
+  (`EngineBeforeRust`, once the writes are done), which the developer page puts back. Both engines read and write the same files, so closing one waits
   (5 s) for its own writes of the user's data, log compactions and backups (`awaitWrites`), not warm-ups or reads
   ahead. Writes that outlast it keep that kind of engine till the process restarts, and the next one made waits for
   them first (30 s), so two engines never write one file.
-- **Platform ports**: none across the boundary. The platform hands over directories at start
-  (`engine/`, `user/`); the engine reads with mmap and writes with `std::fs`, keeps its own clock and its
-  own worker threads.
+- **Platform ports**: few and coarse, all on `EngineListener`, each caught on the platform's side and answered with
+  an agreed value so no exception reaches the engine.
+  - *Time* comes in through the door: every call that may learn carries `Time(now, uptime, offset)`; `offset(at)`
+    asks for another moment's time zone.
+  - *Data* as the platform's file descriptors: `open(path)` answers a region (fd, offset, length) of a pack's file,
+    an APK asset or an absolute path, or why not (missing, or the pack unavailable with its status); the engine
+    maps it and closes the fd.
+  - *The user's data*: the user directory (`files/engine`) given at start, written with `std::fs`; what the app
+    owns is saved through callbacks (`savePhrases`, `saveCommonWords`, `putAddresses`), its errors told by kind
+    (`onError`, `unkept`, `mergedUnreadable`).
+  - *Threads*: its own (`engine-bg` for compactions and backups, `engine-warm` for warm-ups); a commit's
+    reading ahead is left to the platform, which calls `readAhead(budget)` between keys.
+  - On **iOS** the same: `shows` asks CTFont for the glyph, `open` hands a file handle's descriptor from the app's
+    container. The **fcitx5** addon answers `shows` from fontconfig, or says yes to all, and `open` with `open(2)`
+    on the data directory.
 - **Work off the keys** (`BackgroundWork`, `InBackground`: log compactions, automatic backups): the owner drives
   it. `Engines` takes a `store::Executor`; `runtime::background::Queued` is one that queues the work and runs it
   when the owner calls `run()`, on whatever thread it picks, `busy()` being UAT's idle signal; with none the work
@@ -74,7 +95,9 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
   timing; here no answer does, and the parity scripts see each step's files as they are. `WarmUp` (paging data
   in ahead of the first key) changes no answer and is not ported: the binding maps the files and may touch them.
 - **Errors**: a data file that does not fit is a `Result` (the Kotlin engine's `require`), shown as
-  today. A panic is a bug: caught at the boundary (`catch_unwind`), logged, the key answered empty.
+  today. A panic is a bug: caught at the boundary (`catch_unwind`), logged, the sessions dropped, and thrown as
+  the key's exception (`EngineBridge.answer` gives the key back to the app). The debug build counts them on the
+  developer page; three in a process switch back to Kotlin's engine.
 - **Bindings**: UniFFI for Kotlin (Android) and Swift (iOS), measured against a hand-written `jni`
   layer before it ships; a C ABI from cbindgen for the fcitx5 addon and the Windows DLL; napi-ohos for
   HarmonyOS (rustc's ohos targets). Android gets `.so`s for arm64-v8a and x86_64 from cargo-ndk.

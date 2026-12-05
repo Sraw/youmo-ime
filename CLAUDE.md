@@ -25,8 +25,8 @@ any change to behaviour or settings.
   the microphone says so. `RECORD_AUDIO` is asked for on first voice use. JVM tests get packs from
   `TestShelves` (KeyboardHarness installs both); devices through the debug build's `PackImportProvider`.
 - `lib/engine-rs` — the engine's port to Rust, for other platforms (specs/rust-engine.md): a Cargo
-  workspace outside Gradle, part by part, held to the Kotlin engine's answers bit for bit. The app still
-  runs the Kotlin engine; a change to decoding there re-records the golden files (`-Pparity.record=true`).
+  workspace outside Gradle, part by part, held to the Kotlin engine's answers bit for bit. The app runs the
+  Kotlin engine; a debug build made with the binding (below) can switch to Rust's on the developer page; a change to decoding there re-records the golden files (`-Pparity.record=true`).
 - Pattern to follow (see `PendingInputPolicy`, `LayoutSwitchPolicy`, `BackspaceSwipeBehavior`):
   pure class, preferences passed in as arguments, no `AppPrefs`, no `Context`.
 - Deliberately **not** done (measured, see `dev/archive/PLAN.md` P6 if present): an `ImeHost` interface
@@ -47,7 +47,7 @@ any change to behaviour or settings.
 | A release's downloads: the APK with the text pack (文字版), with both (语音版), the enhanced voice pack apart, and which packs changed (the release key; needs `youmo.voiceFunModelDir` too) | `./gradlew :app:releaseBundles` |
 | The enhanced voice pack (Fun-ASR-Nano; `youmo.voiceFunModelDir` in ~/.gradle/gradle.properties, like the voice pack's) | `./gradlew :app:packVoiceFunPack` → `app/build/packs/youmo-voice-enhanced-v<N>.youmopack` |
 | The Fun-ASR runtime's C++ unit tests on this machine (no model; CI runs it; `host-golden.sh` against funasr-cli needs the model) | `lib/funasr/host-test.sh` |
-| The Rust engine's binding in the debug and benchmark builds, its Kotlin bindings and their JVM tests (`lib/engine-binding`, the host's build of `lib/engine-rs/ffi`; off by default, on only by `-P`, never in a gradle.properties: without it no build needs cargo; `-Pcargo=<path>` where cargo is not on the PATH, cargo-ndk in `~/.cargo/bin`) | `./gradlew :lib:engine-binding:test -Pyoumo.rustEngine=true`; `./gradlew :app:assembleDebug -Pyoumo.rustEngine=true` |
+| The Rust engine's binding in the debug and benchmark builds, with its switch (developer page; `adb shell content call --uri content://<package>.rust.engine --method set --arg on\|off`, `--method get`), its Kotlin bindings and their JVM tests, the app's (`app/src/testRust`) among them (`lib/engine-binding`, the host's build of `lib/engine-rs/ffi`; off by default, on only by `-P`, never in a gradle.properties: without it no build needs cargo; `-Pcargo=<path>` where cargo is not on the PATH, cargo-ndk in `~/.cargo/bin`) | `./gradlew :lib:engine-binding:test -Pyoumo.rustEngine=true`; `./gradlew :app:assembleDebug -Pyoumo.rustEngine=true` |
 | Import the built packs into a debug build on an emulator (`--no-voice`: the text pack only; `--voice-fun`: the enhanced voice pack for the voice one; installs the debug APK first; a phone imports in Settings → 资源包) | `uat/tools/uat.py packs --port <port>` |
 | The Rust engine's tests, golden files included (in `lib/engine-rs`; CI also runs `cargo fmt --check` and clippy) | `cargo test` |
 | The golden files anew after a deliberate change to decoding (then `cargo test`) | `./gradlew :lib:ime-eval:test -Pparity.record=true` |
