@@ -48,7 +48,7 @@ pub fn run_each<'d>(
     mut done: impl FnMut(usize, String),
 ) {
     let scripts: Vec<String> = scripts.into_iter().collect();
-    let merged = DumpMerged::of(&scripts, blobs);
+    let merged = DumpMerged { blobs, read: Default::default() };
     read(data, blobs, |d| {
         for (n, script) in scripts.into_iter().enumerate() {
             let mut out = String::new();
@@ -129,19 +129,18 @@ pub(super) fn merged_bytes(path: &str, blobs: &dyn Blobs) -> Option<super::asset
     }
 }
 
-/// The merged dictionaries the scripts' `@dictionary` lines name, read before any engine is made.
-struct DumpMerged(std::collections::HashMap<String, super::assets::Bytes>);
-
-impl DumpMerged {
-    fn of(scripts: &[String], blobs: &dyn Blobs) -> Self {
-        let paths = scripts.iter().flat_map(|s| s.lines()).filter_map(|l| l.strip_prefix("@dictionary\t"));
-        DumpMerged(paths.filter_map(|p| merged_bytes(p, blobs).map(|b| (p.to_string(), b))).collect())
-    }
+/// The merged dictionaries `@dictionary` lines name, read when an engine asks, as Kotlin's dump reads them: a file
+/// changed under the same path is read anew, as the app makes its merged file again under the same name.
+struct DumpMerged<'b> {
+    blobs: &'b dyn Blobs,
+    read: super::assets::Mappings<String>,
 }
 
-impl super::assets::MergedFiles for DumpMerged {
+impl super::assets::MergedFiles for DumpMerged<'_> {
     fn map(&self, path: &str) -> std::io::Result<&super::assets::Bytes> {
-        self.0.get(path).ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, path.to_string()))
+        let now = merged_bytes(path, self.blobs)
+            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, path.to_string()))?;
+        self.read.get_or_add(|p, b| p == path && b[..] == now[..], || Ok((path.to_string(), now.clone())))
     }
 }
 
@@ -212,11 +211,11 @@ fn read<R>(data: &PinyinData<'_>, blobs: &dyn Blobs, f: impl FnOnce(&Read<'_>) -
     })
 }
 
-/// The dumps' optional files: under a directory laid out as the text pack, or none (pinyin's data the caller maps).
 // OpenCC's tables as the files lay them out (the app's assets' `learn/`)
 const TRADITIONAL: &str = "learn/TSCharacters.txt";
 const SIMPLIFIED: &str = "learn/STCharacters.txt";
 
+/// The dumps' optional files: under a directory laid out as the text pack, or none (pinyin's data the caller maps).
 pub struct DumpBlobs(pub Option<std::path::PathBuf>);
 
 impl Blobs for DumpBlobs {

@@ -52,6 +52,11 @@ impl Background {
         self.queued.busy()
     }
 
+    #[cfg(test)]
+    pub fn ended(&self) -> bool {
+        self.thread.lock().unwrap().as_ref().is_none_or(|t| t.is_finished())
+    }
+
     pub fn panics(&self) -> usize {
         self.queued.panics()
     }

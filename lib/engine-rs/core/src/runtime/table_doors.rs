@@ -6,12 +6,16 @@
 
 use super::engines::Engines;
 use super::factory::table_options;
+use super::load_error::LoadError;
 use super::tables::{Shared, same_code};
 use crate::learn::Habits;
 use crate::learn::record::{Code, kinds};
 use crate::table::{KeyLabels, TableRoots};
 use crate::text::{Text, u16s};
 use std::collections::BTreeSet;
+
+/// A text and the (im, table word) each table types for it.
+pub type SameCodes = (Text, Vec<(String, Text)>);
 
 /// `TableKeyboard`: what a table's keyboard shows.
 #[derive(Clone, Debug, PartialEq)]
@@ -72,10 +76,11 @@ impl<'d> Engines<'d> {
     }
 
     /// `sameCodes`: words of [texts] that tables among [ims] cannot type, with the table words committed first; in
-    /// [texts]' order as first found, each with (im, word) in [ims]' order.
-    pub fn same_codes(&mut self, texts: &[Text], ims: &[&str]) -> Vec<(Text, Vec<(String, Text)>)> {
-        let mut out: Vec<(Text, Vec<(String, Text)>)> = Vec::new();
-        let Some(shelf) = self.parts.assets.shelf() else { return out };
+    /// [texts]' order as first found, each with (im, word) in [ims]' order. A table that auto-selects and does not
+    /// read fails it all, as Kotlin's throws.
+    pub fn same_codes(&mut self, texts: &[Text], ims: &[&str]) -> Result<Vec<SameCodes>, LoadError> {
+        let mut out: Vec<SameCodes> = Vec::new();
+        let Some(shelf) = self.parts.assets.shelf() else { return Ok(out) };
         let blocks = self.parts.learner.borrow_mut().habits();
         let gate = self.parts.lexicon.borrow_mut().gate();
         // the version typed now: the other's codes are not what the user types
@@ -83,7 +88,11 @@ impl<'d> Engines<'d> {
             let Some((im, method)) = self.settings().table_method_of(listed) else { continue };
             let options = table_options(method, self.settings());
             let kind = kinds::table(&u16s(im));
-            let Ok(Some(t)) = self.parts.tables.table(im, shelf, &mut self.parts.learner.borrow_mut()) else {
+            // Kotlin reads the table only past this
+            if !options.auto_select || options.auto_select_length == 0 {
+                continue;
+            }
+            let Some(t) = self.parts.tables.table(im, shelf, &mut self.parts.learner.borrow_mut())? else {
                 continue;
             };
             let shared = Shared::new(t.clone(), self.parts.clone(), false);
@@ -97,6 +106,6 @@ impl<'d> Engines<'d> {
                 }
             }
         }
-        out
+        Ok(out)
     }
 }

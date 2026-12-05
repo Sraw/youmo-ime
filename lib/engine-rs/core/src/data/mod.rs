@@ -77,6 +77,11 @@ pub(crate) fn rdf32(b: &[u8], at: usize) -> f32 {
 
 /// CRC-32 (IEEE), java.util.zip.CRC32's: the sections' checksums and the syllable table's.
 pub(crate) fn crc32(bytes: &[u8]) -> u32 {
+    crc32_on(0, bytes)
+}
+
+/// [crc32] of what gave [crc], then [bytes]: a stream's, a piece at a time.
+pub(crate) fn crc32_on(crc: u32, bytes: &[u8]) -> u32 {
     const fn table() -> [u32; 256] {
         let mut t = [0u32; 256];
         let mut i = 0;
@@ -93,7 +98,7 @@ pub(crate) fn crc32(bytes: &[u8]) -> u32 {
         t
     }
     static TABLE: [u32; 256] = table();
-    let mut crc = !0u32;
+    let mut crc = !crc;
     for &b in bytes {
         crc = TABLE[((crc ^ b as u32) & 0xff) as usize] ^ (crc >> 8);
     }

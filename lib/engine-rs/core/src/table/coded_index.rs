@@ -13,9 +13,9 @@ use crate::data::Bytes;
 use crate::platform::{LogFile, UserFiles};
 use crate::user::dictionary_file::DictionaryFile;
 use std::cmp::Ordering;
-use std::io;
-use std::sync::atomic::{AtomicU64, Ordering as Atomic};
-use std::sync::{Arc, Mutex};
+use std::collections::HashMap;
+use std::io::{self, Write};
+use std::sync::{Arc, Mutex, OnceLock};
 
 pub const MAGIC: i32 = 0x594d_4331;
 pub const VERSION: i32 = 2;
@@ -183,7 +183,8 @@ impl CodedIndex {
     }
 
     /// `build`: codes [file] by [table] into [name] of [dir] for [key], replaced whole, and opens it; None if
-    /// [wanted] said stop. Written under a name no other build takes, then renamed: two engines may build at once.
+    /// [wanted] said stop. One build of a file at a time in this process, as Kotlin's; written beside it under a
+    /// name of this engine's own, so Kotlin's build of it at once does not write the same file.
     pub fn build(
         table: &TableDictionary,
         file: &DictionaryFile,
@@ -196,7 +197,10 @@ impl CodedIndex {
         if !key.bytes().all(|c| (1..=0x7f).contains(&c)) {
             return Err(io::Error::new(io::ErrorKind::InvalidInput, format!("key {key}")));
         }
-        let mut codes: Vec<(Vec<u16>, i32)> = Vec::new();
+        let dest = dir.file(name);
+        let alone = building(&dest.path());
+        let _alone = alone.lock().unwrap_or_else(|e| e.into_inner());
+        let mut codes = Codes::default();
         if !table.rules.is_empty() {
             for place in 0..file.size {
                 if place % STOP_CHECK == 0 && !wanted() {
@@ -210,18 +214,17 @@ impl CodedIndex {
                     && !code.is_empty()
                     && !table.contains(&code, &text)
                 {
-                    codes.push((code, place));
+                    codes.add(&code, place)?;
                 }
             }
         }
         if !wanted() {
             return Ok(None);
         }
-        codes.sort_by(|a, b| a.0.len().cmp(&b.0.len()).then_with(|| a.0.cmp(&b.0)).then(a.1.cmp(&b.1)));
-        let dest = dir.file(name);
-        static BUILDS: AtomicU64 = AtomicU64::new(0);
-        let temp = dest.beside(&format!(".{}-{}.tmp", std::process::id(), BUILDS.fetch_add(1, Atomic::SeqCst)));
-        let written = write(&*temp, key, &codes).and_then(|()| {
+        let order = codes.order();
+        // ends as the app's work files do, which backups leave out; one a killed build left is written over
+        let temp = dest.beside(".rs.ymc.tmp");
+        let written = write(&*temp, key, &codes, &order).and_then(|()| {
             if !temp.rename_to(&*dest) {
                 return Err(io::Error::other(format!("could not write {}", dest.path())));
             }
@@ -233,28 +236,76 @@ impl CodedIndex {
     }
 }
 
-fn write(temp: &dyn LogFile, key: &str, codes: &[(Vec<u16>, i32)]) -> io::Result<()> {
-    let width = codes.iter().map(|(c, _)| c.len()).max().unwrap_or(0).max(1);
-    let count = i32::try_from(codes.len()).map_err(|_| io::Error::other("too many words to index"))?;
-    let mut out = Vec::with_capacity(header_size(key) + codes.len() * (width * 2 + 4) + 8);
-    out.extend_from_slice(&MAGIC.to_be_bytes());
-    out.extend_from_slice(&VERSION.to_be_bytes());
-    out.extend_from_slice(&(key.len() as u16).to_be_bytes());
-    out.extend_from_slice(key.as_bytes());
-    out.extend_from_slice(&(width as i32).to_be_bytes());
-    out.extend_from_slice(&count.to_be_bytes());
-    let start = out.len();
-    for (code, place) in codes {
-        for k in 0..width {
-            out.extend_from_slice(&code.get(k).copied().unwrap_or(0).to_be_bytes());
-        }
-        out.extend_from_slice(&place.to_be_bytes());
+// the lock a build of the file at [path] holds
+fn building(path: &str) -> Arc<Mutex<()>> {
+    static BUILDING: OnceLock<Mutex<HashMap<String, Arc<Mutex<()>>>>> = OnceLock::new();
+    let mut all = BUILDING.get_or_init(Mutex::default).lock().unwrap_or_else(|e| e.into_inner());
+    all.entry(path.to_string()).or_default().clone()
+}
+
+// the records before sorting, flat: a code's units end at its [ends]; a heap allocation per code was several times
+// the index's size for a dictionary of millions of words
+#[derive(Default)]
+struct Codes {
+    units: Vec<u16>,
+    ends: Vec<u32>,
+    places: Vec<i32>,
+    width: usize,
+}
+
+impl Codes {
+    fn add(&mut self, code: &[u16], place: i32) -> io::Result<()> {
+        self.units.extend_from_slice(code);
+        self.ends.push(u32::try_from(self.units.len()).map_err(|_| io::Error::other("too many words to index"))?);
+        self.places.push(place);
+        self.width = self.width.max(code.len());
+        Ok(())
     }
-    let crc = i64::from(crate::data::crc32(&out[start..]));
-    out.extend_from_slice(&crc.to_be_bytes());
+
+    fn code(&self, i: usize) -> &[u16] {
+        let start = if i == 0 { 0 } else { self.ends[i - 1] as usize };
+        &self.units[start..self.ends[i] as usize]
+    }
+
+    // by code length, code, place; a place is in one record at most, so an unstable sort is the stable one's order
+    fn order(&self) -> Vec<u32> {
+        let mut order: Vec<u32> = (0..self.places.len() as u32).collect();
+        order.sort_unstable_by(|&a, &b| {
+            let (a, b) = (a as usize, b as usize);
+            let (ca, cb) = (self.code(a), self.code(b));
+            ca.len().cmp(&cb.len()).then_with(|| ca.cmp(cb)).then(self.places[a].cmp(&self.places[b]))
+        });
+        order
+    }
+}
+
+// written a record at a time, the CRC taken as it goes
+fn write(temp: &dyn LogFile, key: &str, codes: &Codes, order: &[u32]) -> io::Result<()> {
+    let width = codes.width.max(1);
+    let count = i32::try_from(order.len()).map_err(|_| io::Error::other("too many words to index"))?;
+    let mut header = Vec::with_capacity(header_size(key));
+    header.extend_from_slice(&MAGIC.to_be_bytes());
+    header.extend_from_slice(&VERSION.to_be_bytes());
+    header.extend_from_slice(&(key.len() as u16).to_be_bytes());
+    header.extend_from_slice(key.as_bytes());
+    header.extend_from_slice(&(width as i32).to_be_bytes());
+    header.extend_from_slice(&count.to_be_bytes());
     temp.delete();
-    let mut f = temp.create()?;
-    f.write_all(&out)?;
+    let mut out = io::BufWriter::with_capacity(1 << 16, temp.create()?);
+    out.write_all(&header)?;
+    let mut crc = 0;
+    let mut record = vec![0u8; width * 2 + 4];
+    for &i in order {
+        let (code, place) = (codes.code(i as usize), codes.places[i as usize]);
+        for k in 0..width {
+            record[k * 2..k * 2 + 2].copy_from_slice(&code.get(k).copied().unwrap_or(0).to_be_bytes());
+        }
+        record[width * 2..].copy_from_slice(&place.to_be_bytes());
+        crc = crate::data::crc32_on(crc, &record);
+        out.write_all(&record)?;
+    }
+    out.write_all(&i64::from(crc).to_be_bytes())?;
+    let mut f = out.into_inner().map_err(io::IntoInnerError::into_error)?;
     f.flush()?;
     f.sync()
 }

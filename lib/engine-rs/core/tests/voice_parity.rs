@@ -37,7 +37,7 @@ fn engines_follow_voice_as_kotlin() {
     let data = PinyinData::open(&buf, true).expect("the voice data opens");
     let none = DumpBlobs(None);
     let cases = (0..).take_while(|n| check(&data, &none, &format!("voice-{n}.tsv"))).count();
-    assert!(cases >= 1, "the voice cases: {cases}");
+    assert_eq!(cases, 8, "the voice cases: a voice-n.tsv missing ends the run early");
     // 生僻字屏蔽's levels decide which characters are common
     assert!(check(&data, &DumpBlobs(Some(parity("files"))), "voice-levels.tsv"));
 }

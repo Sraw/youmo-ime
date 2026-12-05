@@ -265,7 +265,7 @@ impl More {
             },
             "?samecodes" => {
                 let ims: Vec<&str> = f[1].split(',').collect();
-                for (text, words) in e.same_codes(&texts(&f[1..]), &ims) {
+                for (text, words) in e.same_codes(&texts(&f[1..]), &ims).expect("the tables read") {
                     let words: Vec<String> = words.iter().map(|(im, w)| format!("{im}:{}", esc(w))).collect();
                     q(out, &[esc(&text), words.join(",")]);
                 }

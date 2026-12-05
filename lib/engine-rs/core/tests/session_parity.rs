@@ -35,5 +35,5 @@ fn sessions_answer_as_kotlin() {
         assert_eq!(expected.lines().count(), actual.lines().count(), "case-{n}: lines");
         cases += 1;
     }
-    assert!(cases >= 6, "the session cases: {cases}");
+    assert_eq!(cases, 9, "the session cases: a case-n.tsv missing ends the run early");
 }

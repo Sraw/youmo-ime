@@ -96,9 +96,9 @@ impl Neon {
     /// activation is -128 (quantize never gives one), whose square would overflow MLAL's int16; else the portable
     /// loop (on the Cortex-A75, MLAL runs one vector at 0.78× of it). Returns the loop that ran.
     pub fn dots_q8(&self, q: &[u8], columns: usize, xq: &[i8], m: usize, rows: usize, dots: &mut [i32]) -> Kind {
-        let q = &q[..rows * columns];
-        let xq = &xq[..m * columns];
-        let dots = &mut dots[..m * rows];
+        let q = &q[..size(rows, columns)];
+        let xq = &xq[..size(m, columns)];
+        let dots = &mut dots[..size(m, rows)];
         #[cfg(target_arch = "aarch64")]
         {
             if self.kind == Kind::Sdot && columns.is_multiple_of(16) {
@@ -117,15 +117,20 @@ impl Neon {
     }
 }
 
+// a slice's length the loops below read up to: a product that wraps would pass the slicing and let them read past it
+fn size(a: usize, b: usize) -> usize {
+    a.checked_mul(b).expect("a matrix's size past usize")
+}
+
 impl MatrixKernel for Neon {
     fn times(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], y: &mut [f32]) {
         self.times_many(q, scales, rows, columns, x, 1, y);
     }
 
     fn times_many(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
-        let q = &q[..rows * columns];
-        let x = &x[..m * columns];
-        let y = &mut y[..m * rows];
+        let q = &q[..size(rows, columns)];
+        let x = &x[..size(m, columns)];
+        let y = &mut y[..size(m, rows)];
         let scales = &scales[..rows];
         #[cfg(target_arch = "aarch64")]
         {
