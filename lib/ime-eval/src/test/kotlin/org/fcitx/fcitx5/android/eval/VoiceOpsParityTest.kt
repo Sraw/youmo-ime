@@ -92,7 +92,7 @@ class VoiceOpsParityTest {
 
     private companion object {
         /** Syllable, then its characters with their tones, commonest first; `+` marks a reading only a second source gives. */
-        val CHARS = """
+        const val CHARS = """
             xu 徐2 许3 须1 序4 续4 旭4
             jing 静4 敬4 镜4 婧4 京1 经1 精1 晶1
             li 李3 理3 里3 力4 丽4 立4 黎2
@@ -141,7 +141,7 @@ class VoiceOpsParityTest {
         """
 
         /** Word, pinyin, log10 probability: those below -5.5 are not common ([EngineAssets.COMMON_WORD]). */
-        val WORDS = """
+        const val WORDS = """
             我们 wo'men -3
             你好 ni'hao -3.5
             明天 ming'tian -3.5

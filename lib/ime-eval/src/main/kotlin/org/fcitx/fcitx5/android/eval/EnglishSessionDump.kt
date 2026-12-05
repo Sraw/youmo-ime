@@ -141,23 +141,23 @@ internal object EnglishSessionDump {
 
         private fun ask(f: List<String>) {
             val s = session!!
-            fun i(k: Int) = f[k].toInt()
-            when (f[0]) {
-                "?cand" -> s.candidates(i(1), i(2)).forEach { q(esc(it.text), esc(it.hint), it.readings.joinToString(",", transform = ::esc)) }
-                "?offers" -> q(s.offers(i(1)).sortedBy { it.bit }.joinToString(",") { it.name })
-                "?reread" -> s.reread().let { if (it == null) q("-") else write(it, out) }
-                "?handback" -> s.handBack().let { h -> q(esc(h.picked), esc(h.keys), if (h.record == null) "-" else "+") }
-                "?passedon" -> s.passedOn()
-                "?reads" -> q(b(s.reads(unesc(f[1])[0])))
-                "?ends" -> q(b(s.endsInput(unesc(f[1])[0])))
-                "?typed" -> s.typed(unesc(f.getOrElse(1) { "" }))
-                "?props" -> q(b(s.takesEveryCharacter), b(s.picksByDigit), b(s.rereads), b(s.learning))
-                "?user" -> unesc(f[1]).let { w -> q(user.count(w).toInt(), b(user.neverCorrected(w))) }
-                "?words" -> q(user.words.sorted().joinToString(",") { "${esc(it)}=${user.count(it).toInt()}" })
-                "?blocked" -> q(blocks.blocked.joinToString(",", transform = ::esc))
-                else -> error("no question ${f[0]}")
-            }
+            (asks[f[0]] ?: error("no question ${f[0]}"))(s, f)
         }
+
+        private val asks: Map<String, (EnglishSession, List<String>) -> Unit> = mapOf(
+            "?cand" to { s, f -> s.candidates(f[1].toInt(), f[2].toInt()).forEach { q(esc(it.text), esc(it.hint), it.readings.joinToString(",", transform = ::esc)) } },
+            "?offers" to { s, f -> q(s.offers(f[1].toInt()).sortedBy { it.bit }.joinToString(",") { it.name }) },
+            "?reread" to { s, _ -> s.reread().let { if (it == null) q("-") else write(it, out) } },
+            "?handback" to { s, _ -> s.handBack().let { h -> q(esc(h.picked), esc(h.keys), if (h.record == null) "-" else "+") } },
+            "?passedon" to { s, _ -> s.passedOn() },
+            "?reads" to { s, f -> q(b(s.reads(unesc(f[1])[0]))) },
+            "?ends" to { s, f -> q(b(s.endsInput(unesc(f[1])[0]))) },
+            "?typed" to { s, f -> s.typed(unesc(f.getOrElse(1) { "" })) },
+            "?props" to { s, _ -> q(b(s.takesEveryCharacter), b(s.picksByDigit), b(s.rereads), b(s.learning)) },
+            "?user" to { _, f -> unesc(f[1]).let { w -> q(user.count(w).toInt(), b(user.neverCorrected(w))) } },
+            "?words" to { _, _ -> q(user.words.sorted().joinToString(",") { "${esc(it)}=${user.count(it).toInt()}" }) },
+            "?blocked" to { _, _ -> q(blocks.blocked.joinToString(",", transform = ::esc)) },
+        )
 
         private fun b(v: Boolean) = if (v) "1" else "0"
     }

@@ -300,32 +300,33 @@ internal object EngineDump {
     }
 
     /** [s] with the `@` line [name]'s setting [arg]: the dump's settings, which the UAT replay writes as well. */
-    fun setting(s: EngineSettings, name: String, arg: String): EngineSettings {
-        fun list() = if (arg == "-" || arg.isEmpty()) emptyList() else arg.split(',')
-        return when (name) {
-            "shuangpin" -> s.copy(shuangpin = arg)
-            "keysshown" -> s.copy(shuangpinKeysShown = on(arg))
-            "fuzzy" -> s.copy(fuzzy = list().map(Fuzzy::valueOf).toSet())
-            "typos" -> s.copy(typos = on(arg))
-            "prediction" -> s.copy(prediction = on(arg))
-            "spacepicks" -> s.copy(spacePicksPrediction = on(arg))
-            "emoji" -> s.copy(emoji = on(arg))
-            "chaizi" -> s.copy(chaizi = on(arg))
-            "builtins" -> s.copy(builtInPhrases = on(arg))
-            "page" -> s.copy(pageSize = arg.toInt())
-            "latin" -> s.copy(latinWords = on(arg))
-            "nine" -> s.copy(nineKeys = if (arg == "-") NineKeyLetters.STANDARD else NineKeyLetters.of(arg.removePrefix("nine:").split(',')))
-            "own" -> s.copy(ownKeys = if (arg == "-") null else list().map { it.replace('_', ' ') })
-            "reading" -> s.copy(candidateReading = ReadingStyle.valueOf(arg))
-            "englishsuggest" -> s.copy(englishSuggest = on(arg))
-            "singles" -> s.copy(strokeSingles = arg.toInt())
-            "abbrev" -> s.copy(abbreviations = on(arg))
-            "unpairedslips" -> s.copy(shuangpinUnpairedSlips = on(arg))
-            "wubi98" -> s.copy(wubi98 = on(arg))
-            "table" -> if (arg == "-") s.copy(tables = emptyMap()) else s.copy(tables = s.tables + table(arg))
-            else -> error("no setting @$name")
-        }
-    }
+    fun setting(s: EngineSettings, name: String, arg: String): EngineSettings =
+        (SETTERS[name] ?: error("no setting @$name"))(s, arg)
+
+    private val SETTERS: Map<String, (EngineSettings, String) -> EngineSettings> = mapOf(
+        "shuangpin" to { s, arg -> s.copy(shuangpin = arg) },
+        "keysshown" to { s, arg -> s.copy(shuangpinKeysShown = on(arg)) },
+        "fuzzy" to { s, arg -> s.copy(fuzzy = list(arg).map(Fuzzy::valueOf).toSet()) },
+        "typos" to { s, arg -> s.copy(typos = on(arg)) },
+        "prediction" to { s, arg -> s.copy(prediction = on(arg)) },
+        "spacepicks" to { s, arg -> s.copy(spacePicksPrediction = on(arg)) },
+        "emoji" to { s, arg -> s.copy(emoji = on(arg)) },
+        "chaizi" to { s, arg -> s.copy(chaizi = on(arg)) },
+        "builtins" to { s, arg -> s.copy(builtInPhrases = on(arg)) },
+        "page" to { s, arg -> s.copy(pageSize = arg.toInt()) },
+        "latin" to { s, arg -> s.copy(latinWords = on(arg)) },
+        "nine" to { s, arg -> s.copy(nineKeys = if (arg == "-") NineKeyLetters.STANDARD else NineKeyLetters.of(arg.removePrefix("nine:").split(','))) },
+        "own" to { s, arg -> s.copy(ownKeys = if (arg == "-") null else list(arg).map { it.replace('_', ' ') }) },
+        "reading" to { s, arg -> s.copy(candidateReading = ReadingStyle.valueOf(arg)) },
+        "englishsuggest" to { s, arg -> s.copy(englishSuggest = on(arg)) },
+        "singles" to { s, arg -> s.copy(strokeSingles = arg.toInt()) },
+        "abbrev" to { s, arg -> s.copy(abbreviations = on(arg)) },
+        "unpairedslips" to { s, arg -> s.copy(shuangpinUnpairedSlips = on(arg)) },
+        "wubi98" to { s, arg -> s.copy(wubi98 = on(arg)) },
+        "table" to { s, arg -> if (arg == "-") s.copy(tables = emptyMap()) else s.copy(tables = s.tables + table(arg)) },
+    )
+
+    private fun list(arg: String) = if (arg == "-" || arg.isEmpty()) emptyList() else arg.split(',')
 
     // `Group:auto=1,hint=0,order=1,labels=Names,offer=0`, any of them
     private fun table(arg: String): Pair<String, TableSettings> {

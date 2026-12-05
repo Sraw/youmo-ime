@@ -114,53 +114,55 @@ internal class EngineDumpMore(private val host: Host) {
     private val install get() = root?.resolve("install")
 
     /** A setting-line answered here; false if not one of these. */
-    @Suppress("CyclomaticComplexMethod")
     fun set(name: String, f: List<String>): Boolean {
-        val e = host.engines
-        when (name) {
-            "userdir" -> {
-                val before = root
-                root = Files.createTempDirectory("engine-dump").toFile()
-                install!!.writeText(f[1])
-                host.remake(userDir, install, additions)
-                before?.deleteRecursively()
-            }
-            "reopen" -> host.remake(userDir, install, additions)
-            "rare" -> {
-                rare = if (f[1] == "-") "" else SessionDump.unesc(f[1])
-                host.remake(userDir, install, additions)
-            }
-            "phrases" -> phrases = SessionDump.unesc(f[1])
-            "commonwords" -> common = SessionDump.unesc(f[1])
-            "dictionary" -> dictionary = f[1].takeIf { it != "-" }
-            "dictionaries" -> dictionaries = f.getOrElse(1) { "" }
-            "indexes" -> indexes = if (f[1] == "on") Files.createTempDirectory("dump-indexes").toFile() else null
-            "rarechars" -> rare = SessionDump.unesc(f[1])
-            "reload" -> e.reload()
-            "removewords" -> e.removeWords(listed(f))
-            "restorecorrection" -> e.restoreEnglishCorrection(texts(f))
-            "stash" -> {
-                val dir = userDir!!.resolve(RestoreStash.DIR).resolve(f[1])
-                dir.mkdirs()
-                dir.resolve(RestoreStash.BACKUP).writeBytes(slots.last())
-            }
-            "slotexport" -> slots += e.exportWords().joinToString("\n").toByteArray()
-            "import" -> e.importWords(f.drop(2).map(SessionDump::unesc).asSequence(), SessionDump.unesc(f[1])).let {
-                q(it.added, it.blocked, it.unread, it.learned, it.imported)
-            }
-            "addenglish" -> q(b(e.addEnglishWord(SessionDump.unesc(f[1]))))
-            "forgetenglish" -> e.forgetEnglishWords(texts(f))
-            "dropimport" -> q(e.dropImport(f[1].toInt()) ?: "-")
-            "restoreimport" -> q(b(e.restoreImport(f[1].toInt())))
-            "voicesaid" -> e.voiceSaid(SessionDump.unesc(f[1]), read(f[2]), f[3] == "1")
-            "voicestretches" -> e.voiceStretches(texts(f))
-            "voiceend" -> e.voiceEditsEnd()
-            "voiceremember" -> q(b(e.voiceRemember(ask!!)))
-            "voiceforget" -> e.voiceForget(ask!!)
-            else -> return false
-        }
+        val act = sets[name] ?: return false
+        act(host.engines, f)
         return true
     }
+
+    private val sets: Map<String, (Engines, List<String>) -> Unit> = mapOf(
+        "userdir" to { _, f ->
+            val before = root
+            root = Files.createTempDirectory("engine-dump").toFile()
+            install!!.writeText(f[1])
+            host.remake(userDir, install, additions)
+            before?.deleteRecursively()
+        },
+        "reopen" to { _, _ -> host.remake(userDir, install, additions) },
+        "rare" to { _, f ->
+            rare = if (f[1] == "-") "" else SessionDump.unesc(f[1])
+            host.remake(userDir, install, additions)
+        },
+        "phrases" to { _, f -> phrases = SessionDump.unesc(f[1]) },
+        "commonwords" to { _, f -> common = SessionDump.unesc(f[1]) },
+        "dictionary" to { _, f -> dictionary = f[1].takeIf { it != "-" } },
+        "dictionaries" to { _, f -> dictionaries = f.getOrElse(1) { "" } },
+        "indexes" to { _, f -> indexes = if (f[1] == "on") Files.createTempDirectory("dump-indexes").toFile() else null },
+        "rarechars" to { _, f -> rare = SessionDump.unesc(f[1]) },
+        "reload" to { e, _ -> e.reload() },
+        "removewords" to { e, f -> e.removeWords(listed(f)) },
+        "restorecorrection" to { e, f -> e.restoreEnglishCorrection(texts(f)) },
+        "stash" to { _, f ->
+            val dir = userDir!!.resolve(RestoreStash.DIR).resolve(f[1])
+            dir.mkdirs()
+            dir.resolve(RestoreStash.BACKUP).writeBytes(slots.last())
+        },
+        "slotexport" to { e, _ -> slots += e.exportWords().joinToString("\n").toByteArray() },
+        "import" to { e, f ->
+            e.importWords(f.drop(2).map(SessionDump::unesc).asSequence(), SessionDump.unesc(f[1])).let {
+                q(it.added, it.blocked, it.unread, it.learned, it.imported)
+            }
+        },
+        "addenglish" to { e, f -> q(b(e.addEnglishWord(SessionDump.unesc(f[1])))) },
+        "forgetenglish" to { e, f -> e.forgetEnglishWords(texts(f)) },
+        "dropimport" to { e, f -> q(e.dropImport(f[1].toInt()) ?: "-") },
+        "restoreimport" to { e, f -> q(b(e.restoreImport(f[1].toInt()))) },
+        "voicesaid" to { e, f -> e.voiceSaid(SessionDump.unesc(f[1]), read(f[2]), f[3] == "1") },
+        "voicestretches" to { e, f -> e.voiceStretches(texts(f)) },
+        "voiceend" to { e, _ -> e.voiceEditsEnd() },
+        "voiceremember" to { e, _ -> q(b(e.voiceRemember(ask!!))) },
+        "voiceforget" to { e, _ -> e.voiceForget(ask!!) },
+    )
 
     /** The user directories `@userdir` made, removed. */
     fun clean() {
@@ -172,57 +174,72 @@ internal class EngineDumpMore(private val host: Host) {
     fun model(name: String) = ModelLevel.valueOf(name)
 
     fun ask(f: List<String>): Boolean {
-        val e = host.engines
-        when (f[0]) {
-            "?pinyinof" -> texts(f).let { t -> e.pinyinsOf(t).let { m -> t.forEach { q(esc(it), m[it]?.let(::esc) ?: "-") } } }
-            "?bounds" -> texts(f).let { t -> e.wordBoundaries(t).let { m -> t.forEach { q(esc(it), m.getValue(it).joinToString(",")) } } }
-            "?logprobs" -> texts(f).let { t -> e.logProbs(t).forEachIndexed { i, p -> q(esc(t[i]), java.lang.Float.floatToRawIntBits(p)) } }
-            "?card" -> card(f)
-            "?charcard" -> lines { ReadingDump.charLines(e.charCardOf(SessionDump.unesc(f[1]), f.getOrNull(2)?.let(ReadingDump::cardReading)), it) }
-            "?charsyl" -> texts(f).forEach { c -> q(esc(c), e.charSyllables()[c.codePointAt(0)]?.joinToString(",") ?: "-") }
-            "?charreading" -> texts(f).forEach { c -> q(esc(c), esc(e.charReading(c))) }
-            "?rareheld" -> texts(f).let { t -> e.rareHeld(t).let { held -> q(*t.filter { it in held }.map(::esc).toTypedArray()) } }
-            "?raregrid" -> e.rareGrid()?.let { g ->
+        val act = asks[f[0]] ?: return false
+        act(host.engines, f)
+        return true
+    }
+
+    private val asks: Map<String, (Engines, List<String>) -> Unit> = mapOf(
+        "?pinyinof" to { e, f -> texts(f).let { t -> e.pinyinsOf(t).let { m -> t.forEach { q(esc(it), m[it]?.let(::esc) ?: "-") } } } },
+        "?bounds" to { e, f -> texts(f).let { t -> e.wordBoundaries(t).let { m -> t.forEach { q(esc(it), m.getValue(it).joinToString(",")) } } } },
+        "?logprobs" to { e, f -> texts(f).let { t -> e.logProbs(t).forEachIndexed { i, p -> q(esc(t[i]), java.lang.Float.floatToRawIntBits(p)) } } },
+        "?card" to { _, f -> card(f) },
+        "?charcard" to { e, f -> lines { ReadingDump.charLines(e.charCardOf(SessionDump.unesc(f[1]), f.getOrNull(2)?.let(ReadingDump::cardReading)), it) } },
+        "?charsyl" to { e, f -> texts(f).forEach { c -> q(esc(c), e.charSyllables()[c.codePointAt(0)]?.joinToString(",") ?: "-") } },
+        "?charreading" to { e, f -> texts(f).forEach { c -> q(esc(c), esc(e.charReading(c))) } },
+        "?rareheld" to { e, f -> texts(f).let { t -> e.rareHeld(t).let { held -> q(*t.filter { it in held }.map(::esc).toTypedArray()) } } },
+        "?raregrid" to { e, _ ->
+            e.rareGrid()?.let { g ->
                 var hash = 0
                 for (i in 0 until g.size) hash = hash * 31 + g.chars[i] * 7 + g.level(i).ordinal
                 q(g.size, g.unread.joinToString(","), hash, (0 until minOf(g.size, 5)).joinToString(",") { "${g.chars[it]}:${g.spelling(it)}" })
             } ?: q("-")
-            "?english" -> e.englishWords().forEach { q(esc(it.text), it.kind.name, java.lang.Float.floatToRawIntBits(it.count), b(it.neverCorrected)) }
-            "?export" -> e.exportWords().forEach { q(esc(it)) }
-            "?batches" -> e.importBatches().forEach { q(it.id, esc(it.file), it.localDay, it.count, it.left) }
-            "?samecodes" -> e.sameCodes(texts(f).drop(1), f[1].split(',')).forEach { (text, words) ->
+        },
+        "?english" to { e, _ -> e.englishWords().forEach { q(esc(it.text), it.kind.name, java.lang.Float.floatToRawIntBits(it.count), b(it.neverCorrected)) } },
+        "?export" to { e, _ -> e.exportWords().forEach { q(esc(it)) } },
+        "?batches" to { e, _ -> e.importBatches().forEach { q(it.id, esc(it.file), it.localDay, it.count, it.left) } },
+        "?samecodes" to { e, f ->
+            e.sameCodes(texts(f).drop(1), f[1].split(',')).forEach { (text, words) ->
                 q(esc(text), words.joinToString(",") { "${it.first}:${esc(it.second)}" })
             }
-            "?tablekeys" -> q(e.tableKeys(f[1]).map { it.code }.sorted().joinToString(","))
-            "?tablekeyboard" -> e.tableKeyboard(f[1])?.let { k ->
+        },
+        "?tablekeys" to { e, f -> q(e.tableKeys(f[1]).map { it.code }.sorted().joinToString(",")) },
+        "?tablekeyboard" to { e, f ->
+            e.tableKeyboard(f[1])?.let { k ->
                 q(k.keys.map { it.code }.sorted().joinToString(","), b(k.lookingUp), k.labels.name, b(k.roots != null), b(k.lookUpKey))
             } ?: q("-")
-            "?imported" -> e.importedWords(f[1].takeIf { it != "-" }?.toInt()).forEach { q(esc(it.text), esc(it.pinyin), it.batch) }
-            "?voiceputin" -> e.voicePutIn(filled(SessionDump.unesc(f[1]))).let { r ->
+        },
+        "?imported" to { e, f -> e.importedWords(f[1].takeIf { it != "-" }?.toInt()).forEach { q(esc(it.text), esc(it.pinyin), it.batch) } },
+        "?voiceputin" to { e, f ->
+            e.voicePutIn(filled(SessionDump.unesc(f[1]))).let { r ->
                 q(b(r.open))
                 ask(r.ask)
             }
-            "?voiceconfirm" -> e.voiceConfirm(read(f[1])?.let(::filled), read(f[2])?.let(::filled)).let { a ->
+        },
+        "?voiceconfirm" to { e, f ->
+            e.voiceConfirm(read(f[1])?.let(::filled), read(f[2])?.let(::filled)).let { a ->
                 if (a != null) ask = a
                 ask(a)
             }
-            "?voicecands" -> e.voiceHomophones(e.userWords()).candidates(SessionDump.unesc(f[1])).forEach {
+        },
+        "?voicecands" to { e, f ->
+            e.voiceHomophones(e.userWords()).candidates(SessionDump.unesc(f[1])).forEach {
                 val w = it.word
                 q(it.at + it.start, it.at + it.end, esc(w.text), w.readings.joinToString(";") { r -> r.joinToString(",") }, java.lang.Float.floatToRawIntBits(w.bonus))
             }
-            "?homophones" -> e.voiceHomophones(e.userWords()).let { h ->
+        },
+        "?homophones" to { e, _ ->
+            e.voiceHomophones(e.userWords()).let { h ->
                 h.words.forEach { w -> q(esc(w.text), w.readings.joinToString(";") { r -> r.joinToString(",") }, java.lang.Float.floatToRawIntBits(w.bonus)) }
                 q("own", h.own.sorted().joinToString(",", transform = ::esc), h.added)
                 homophones = h
             }
-            "?keptpick" -> q(esc(e.voicePick(checkNotNull(homophones) { "?homophones first" }, SessionDump.unesc(f[2]), SessionDump.unesc(f[1]), texts(f.drop(2)))))
-            "?voicepick" -> q(esc(e.voicePick(e.voiceHomophones(e.userWords()), SessionDump.unesc(f[2]), SessionDump.unesc(f[1]), texts(f.drop(2)))))
-            "?voicererank" -> rerank(SessionDump.unesc(f[1]), f.drop(2).chunked(2).map { VoiceRerank.Hypothesis(SessionDump.unesc(it[0]), it[1].toFloat()) })
-            "?voicealike" -> texts(f).forEach { t -> q(esc(t), *e.voiceAlike(t).map(::esc).toTypedArray()) }
-            else -> return false
-        }
-        return true
-    }
+        },
+        "?keptpick" to { e, f -> q(esc(e.voicePick(checkNotNull(homophones) { "?homophones first" }, SessionDump.unesc(f[2]), SessionDump.unesc(f[1]), texts(f.drop(2))))) },
+        "?voicepick" to { e, f -> q(esc(e.voicePick(e.voiceHomophones(e.userWords()), SessionDump.unesc(f[2]), SessionDump.unesc(f[1]), texts(f.drop(2))))) },
+        "?voicererank" to { _, f -> rerank(SessionDump.unesc(f[1]), f.drop(2).chunked(2).map { VoiceRerank.Hypothesis(SessionDump.unesc(it[0]), it[1].toFloat()) }) },
+        "?voicealike" to { e, f -> texts(f).forEach { t -> q(esc(t), *e.voiceAlike(t).map(::esc).toTypedArray()) } },
+    )
 
     // the last ask confirmed, for 记住 and its 撤销
     private var ask: VoiceEdits.Ask? = null

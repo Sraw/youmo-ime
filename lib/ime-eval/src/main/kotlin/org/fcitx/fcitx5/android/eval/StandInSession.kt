@@ -48,17 +48,7 @@ internal class StandInSession(
     override fun apply(action: Action): Snapshot = when (action) {
         is Action.Key -> key(action.char)
         is Action.Letter -> type(action.letter)
-        Action.Backspace -> when {
-            input.isNotEmpty() -> {
-                input = input.dropLast(1)
-                page = 0
-                snapshot()
-            }
-            else -> {
-                predicting = false
-                snapshot(handled = false)
-            }
-        }
+        Action.Backspace -> backspace()
         is Action.Select -> pick(page * options.page + action.index)
         is Action.Pick -> pick(action.index)
         is Action.Forget -> said("forget", action.index)
@@ -90,6 +80,18 @@ internal class StandInSession(
             snapshot()
         }
         else -> snapshot(handled = false)
+    }
+
+    private fun backspace(): Snapshot = when {
+        input.isNotEmpty() -> {
+            input = input.dropLast(1)
+            page = 0
+            snapshot()
+        }
+        else -> {
+            predicting = false
+            snapshot(handled = false)
+        }
     }
 
     private fun cleared(): Snapshot {

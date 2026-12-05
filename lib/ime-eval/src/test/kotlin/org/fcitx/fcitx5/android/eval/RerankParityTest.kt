@@ -494,7 +494,9 @@ internal class ScriptMaker(private val random: Random) {
             listOf("s0", "a", 24, "-", 0), listOf("s1", "a", 8, 6, 1), listOf("s2", "a", 31, "-", 0),
             listOf("s3", "au", 12, 40, 1), listOf("s4", "b", 6, "-", 1), listOf("s5", "a", 40, 3, 0),
         )
-        for ((id, model, room, limit, next) in made) {
+        for (m in made) {
+            val (id, model, room) = m
+            val (limit, next) = m.drop(3)
             line("scorer", id, model, room, limit, next)
             // as Reranker's read ahead: the context, then the chain from where its tail moves to next
             val ahead: (String) -> Unit = { c ->

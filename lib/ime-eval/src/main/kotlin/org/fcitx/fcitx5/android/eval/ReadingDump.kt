@@ -51,31 +51,36 @@ internal class ReadingDump(private val data: PinyinData, private val info: CharI
     }
 
     private fun verb(f: List<String>, out: Appendable) {
+        val verb = verbs[f[0]]
+        if (verb == null) data(f, out) else Verb(f, out).verb()
+    }
+
+    private class Verb(val f: List<String>, val out: Appendable) {
         val text = f.getOrElse(1) { "" }
         val arg = f.getOrElse(2) { "" }
-        when (f[0]) {
-            "O" -> list(out, readings.of(text, style))
-            "W" -> list(out, readings.of(text, style, words(arg)))
-            "A" -> list(out, readings.allOf(text, style, before))
-            "L" -> out.append("L\t${readings.lineOf(text, arg, style)}\n")
-            "H" -> list(out, readings.ofHint(text, arg, style, before))
-            "N" -> out.append("N\t${readings.oneOf(text, before, f.getOrNull(2))?.let(::spelt) ?: "-"}\n")
-            "R" -> {
-                val cp = text.codePointAt(0)
-                val from = readings.readFrom(cp)
-                out.append("R\t${String(Character.toChars(from))}\t${readings.ordered(cp, before).joinToString(" ", transform = ::spelt)}\t${readings.ordered(cp, before, card = true).joinToString(" ", transform = ::spelt)}\n")
-            }
-            "F" -> out.append("F\t${WordCard.firstHan(text, arg.toInt())}\t${WordCard.hanCount(text)}\n")
-            "M" -> out.append("M\t${ToneMark.parse(text)?.let { (s, t) -> "$s\t$t" } ?: "-"}\n")
-            "G" -> out.append("G\t${WordCard.readingOf(text, arg)?.let(::card) ?: "-"}\n")
-            "T" -> {
-                val tone = arg.toInt()
-                out.append("T\t${ToneMark.pinyin(text, tone)}\t${Zhuyin.of(text)?.let { ToneMark.zhuyin(it, tone) } ?: "-"}\n")
-            }
-            "Y" -> out.append("Y\t${Zhuyin.syllable(text).takeIf { it >= 0 }?.let(Syllables::spelling) ?: "-"}\n")
-            else -> data(f, out)
-        }
     }
+
+    private val verbs: Map<String, Verb.() -> Unit> = mapOf(
+        "O" to { list(out, readings.of(text, style)) },
+        "W" to { list(out, readings.of(text, style, words(arg))) },
+        "A" to { list(out, readings.allOf(text, style, before)) },
+        "L" to { out.append("L\t${readings.lineOf(text, arg, style)}\n") },
+        "H" to { list(out, readings.ofHint(text, arg, style, before)) },
+        "N" to { out.append("N\t${readings.oneOf(text, before, f.getOrNull(2))?.let(::spelt) ?: "-"}\n") },
+        "R" to {
+            val cp = text.codePointAt(0)
+            val from = readings.readFrom(cp)
+            out.append("R\t${String(Character.toChars(from))}\t${readings.ordered(cp, before).joinToString(" ", transform = ::spelt)}\t${readings.ordered(cp, before, card = true).joinToString(" ", transform = ::spelt)}\n")
+        },
+        "F" to { out.append("F\t${WordCard.firstHan(text, arg.toInt())}\t${WordCard.hanCount(text)}\n") },
+        "M" to { out.append("M\t${ToneMark.parse(text)?.let { (s, t) -> "$s\t$t" } ?: "-"}\n") },
+        "G" to { out.append("G\t${WordCard.readingOf(text, arg)?.let(::card) ?: "-"}\n") },
+        "T" to {
+            val tone = arg.toInt()
+            out.append("T\t${ToneMark.pinyin(text, tone)}\t${Zhuyin.of(text)?.let { ToneMark.zhuyin(it, tone) } ?: "-"}\n")
+        },
+        "Y" to { out.append("Y\t${Zhuyin.syllable(text).takeIf { it >= 0 }?.let(Syllables::spelling) ?: "-"}\n") },
+    )
 
     private fun data(f: List<String>, out: Appendable) {
         val text = f.getOrElse(1) { "" }

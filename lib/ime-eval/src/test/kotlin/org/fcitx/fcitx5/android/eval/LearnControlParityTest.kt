@@ -278,19 +278,20 @@ class LearnControlParityTest {
         private fun typed(line: String): Any? {
             val parts = line.split(' ')
             val records = parts.drop(1).map(::decode)
-            return when (parts[0]) {
-                "commit" -> (records[0] as Commit).let { c -> log.record(c.rows, c.takes, c.continued)?.seq?.also { seqs += it } }
-                "en" -> (records[0] as EnCommit).let { c -> log.recordEnglish(c.prev, c.word, c.typed, c.how)?.seq?.also { seqs += it } }
-                "pin" -> (records[0] as Pin).let { log.pin(it.code, it.text, it.reading, it.on) }
-                "no_predict" -> (records[0] as NoPredict).let { log.noPredict(it.prev, it.text, it.on) }
-                "block" -> (records[0] as TableBlock).let { r -> log.event { minute, _ -> r.copy(minute = minute) } }
-                "forget" -> log.forget((records[0] as Forget).text)
-                "table_word" -> (records[0] as TableWordRow).let { log.rememberTableWord(it.im, it.code, it.text) }
-                "imports" -> log.imports(records)
-                "absorb" -> log.absorb(records)
-                else -> error("no act ${parts[0]}")
-            }.let { if (it is Unit) null else it }
+            return (typers[parts[0]] ?: error("no act ${parts[0]}"))(records).let { if (it is Unit) null else it }
         }
+
+        private val typers: Map<String, (List<LearnRecord>) -> Any?> = mapOf(
+            "commit" to { records -> (records[0] as Commit).let { c -> log.record(c.rows, c.takes, c.continued)?.seq?.also { seqs += it } } },
+            "en" to { records -> (records[0] as EnCommit).let { c -> log.recordEnglish(c.prev, c.word, c.typed, c.how)?.seq?.also { seqs += it } } },
+            "pin" to { records -> (records[0] as Pin).let { log.pin(it.code, it.text, it.reading, it.on) } },
+            "no_predict" to { records -> (records[0] as NoPredict).let { log.noPredict(it.prev, it.text, it.on) } },
+            "block" to { records -> (records[0] as TableBlock).let { r -> log.event { minute, _ -> r.copy(minute = minute) } } },
+            "forget" to { records -> log.forget((records[0] as Forget).text) },
+            "table_word" to { records -> (records[0] as TableWordRow).let { log.rememberTableWord(it.im, it.code, it.text) } },
+            "imports" to { records -> log.imports(records) },
+            "absorb" to { records -> log.absorb(records) },
+        )
     }
 
     companion object {

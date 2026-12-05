@@ -409,7 +409,8 @@ internal val COMMANDS = listOf(
         0
     },
     Command("session-keys", "<pinyin.data> <keyboard> <set.tsv>[,<set.tsv>...] <out.tsv>", 4..4) { args, _, _ ->
-        val (dataPath, keyboard, sets, outPath) = args.operands
+        val (dataPath, keyboard, sets) = args.operands
+        val outPath = args.operands[3]
         File(outPath).bufferedWriter().use { w -> SessionKeys.write(loadData(dataPath), keyboard, sets, w) }
         0
     },
@@ -427,7 +428,8 @@ internal val COMMANDS = listOf(
         0
     },
     Command("stroke-dump", "<pinyin.data> <stroke.data> <inputs.txt> <out.tsv> [--charinfo <charinfo.data>]", 4..4, "charinfo") { args, out, _ ->
-        val (dataPath, strokePath, inputsPath, outPath) = args.operands
+        val (dataPath, strokePath, inputsPath) = args.operands
+        val outPath = args.operands[3]
         val charInfo = args.options["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) }
         val dump = StrokeDump(loadData(dataPath), CodeTable.load(mapFile(strokePath), verify = false), charInfo)
         val from = System.nanoTime()
@@ -436,7 +438,8 @@ internal val COMMANDS = listOf(
         0
     },
     Command("stroke-session-dump", "<pinyin.data> <stroke.data> <script.txt> <out.tsv> [--charinfo <charinfo.data>] [--make <seed>]", 4..4, "charinfo", "make") { args, out, _ ->
-        val (dataPath, strokePath, scriptPath, outPath) = args.operands
+        val (dataPath, strokePath, scriptPath) = args.operands
+        val outPath = args.operands[3]
         val charInfo = args.options["charinfo"]?.let { CharInfo.load(mapFile(it), verify = false) }
         val data = loadData(dataPath)
         val table = CodeTable.load(mapFile(strokePath), verify = false)
@@ -458,7 +461,8 @@ internal val COMMANDS = listOf(
         0
     },
     Command("table-session-dump", "<table.data> <pinyin.data> <script.txt> <out.tsv>", 4..4) { args, _, _ ->
-        val (tablePath, dataPath, scriptPath, outPath) = args.operands
+        val (tablePath, dataPath, scriptPath) = args.operands
+        val outPath = args.operands[3]
         val table = TableDictionary(CodeTable.load(mapFile(tablePath), verify = false))
         File(outPath).bufferedWriter().use { w -> File(scriptPath).useLines { TableSessionDump.run(table, loadData(dataPath), it, w) } }
         0
@@ -485,7 +489,8 @@ internal val COMMANDS = listOf(
         0
     },
     Command("reading-dump", "<pinyin.data> <charinfo.data> <inputs.txt> <out.tsv> [--strokes <stroke.data>]", 4..4, "strokes") { args, _, _ ->
-        val (dataPath, infoPath, inputsPath, outPath) = args.operands
+        val (dataPath, infoPath, inputsPath) = args.operands
+        val outPath = args.operands[3]
         val strokes = args.options["strokes"]?.let { Strokes(CodeTable.load(mapFile(it), verify = false)) { 0f } }
         val dump = ReadingDump(loadData(dataPath), CharInfo.load(mapFile(infoPath), verify = false), strokes)
         File(outPath).bufferedWriter().use { w -> File(inputsPath).useLines { dump.run(it, w) } }
