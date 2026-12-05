@@ -450,7 +450,7 @@ class PinyinSession(
 
     // the keys [c] reads as its pin is filed; a slipped key under the key meant, so a pin of 呀 read off `ta` is not
     // ta's. [read] is passed by callers that want the entries too, so readings are walked once
-    private fun spanCode(c: Candidate, read: Pair<List<Entry>?, Map<Int, Char>> = entriesAndSlips(c)) = read.let { (entries, slips) -> recorder.code(readFrom(), readFrom() + c.end, entries?.let(CommitRecorder::words).orEmpty(), slips) }
+    private fun spanCode(c: Candidate, read: Pair<List<Entry>?, Map<Int, Char>> = entriesAndSlips(c)) = read.let { (entries, slips) -> habitOrder.code(lastRead.decoded?.graph, readFrom(), c.end, entries?.let(CommitRecorder::words).orEmpty(), slips) }
 
     private fun pinnedHere(c: Candidate) = recorder.safely(null) { recorder.habits.pinned(spanCode(c))?.takeIf { it.text == c.text } }
 
@@ -985,11 +985,11 @@ class PinyinSession(
             else -> error("not offered: $action")
         }
 
-        private fun code(c: Candidate) = recorder.code(readFrom(), readFrom() + c.end, emptyList())
+        private fun code(c: Candidate, graph: SyllableGraph? = lastRead.decoded?.graph) = habitOrder.code(graph, readFrom(), c.end)
 
         /** The demotion [c] is under; null for none. Its reading walked only where its keys hold one. */
         private fun of(c: Candidate, graph: SyllableGraph? = lastRead.decoded?.graph): Words? = recorder.safely(null) {
-            val set = recorder.habits.demoted(code(c))
+            val set = recorder.habits.demoted(code(c, graph))
             if (set.isEmpty()) return@safely null
             val words = entries(c, graph)?.let { Words(CommitRecorder.words(it)) } ?: return@safely null
             set.firstOrNull { HabitRanker.matches(words, it) }
