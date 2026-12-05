@@ -1,0 +1,26 @@
+[package]
+name = "youmo-engine-kernel"
+description = "The sentence model's int8 products in NEON and SDOT: youmo-matrix's C++ kernel, for the Rust engine"
+version.workspace = true
+edition.workspace = true
+# SDOT's intrinsics (vdotq_s32) are stable from 1.98
+rust-version = "1.98"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+youmo-engine = { path = "../core" }
+
+[[bench]]
+name = "kernels"
+harness = false
+
+[lints.rust]
+# the SIMD intrinsics read through raw pointers; the core stays without unsafe and holds the reference kernel
+unsafe_code = "allow"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+too_many_arguments = "allow"
+# the blocks index rows and vectors of register arrays together, as the C++ does
+needless_range_loop = "allow"

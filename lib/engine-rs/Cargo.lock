@@ -28,3 +28,10 @@ dependencies = [
  "memmap2",
  "youmo-engine",
 ]
+
+[[package]]
+name = "youmo-engine-kernel"
+version = "0.1.0"
+dependencies = [
+ "youmo-engine",
+]

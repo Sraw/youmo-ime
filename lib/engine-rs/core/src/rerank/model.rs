@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::json::{self, Value};
-use super::kernel::{exp_f, gelu_all, log_sums_f};
+use super::kernel::{MatrixKernel, Scalar, exp_f, gelu_all, log_sums_f};
 use super::matrix::Matrix;
 use super::safetensors::Safetensors;
 use crate::data::{DataError, Result, ensure};
@@ -386,6 +386,11 @@ impl<'a> SentenceModel<'a> {
     /// `load`: the weights as stored, int8 matrices multiplied on int8-rounded activations, what the app computes;
     /// with `unpack`, as floats, quicker for tools but not the app's numbers. An error if not a chinese-ime-lm v1 model.
     pub fn load(bytes: &'a [u8], unpack: bool) -> Result<SentenceModel<'a>> {
+        Self::load_with(bytes, unpack, &Scalar)
+    }
+
+    /// [`SentenceModel::load`] with the int8 products on `kernel` (the app's SIMD one): the same bits as [`Scalar`].
+    pub fn load_with(bytes: &'a [u8], unpack: bool, kernel: &'static dyn MatrixKernel) -> Result<SentenceModel<'a>> {
         let file = Safetensors::new(bytes)?;
         let meta = |k: &str| file.metadata.get(&u16s(k));
         ensure!(
@@ -403,7 +408,7 @@ impl<'a> SentenceModel<'a> {
         ensure!(vocab.len() == config.vocab, "vocab is {}, config {}", vocab.len(), config.vocab);
         let w = config.width;
         let matrix = |name: &str, rows: usize, columns: usize| -> Result<Matrix<'a>> {
-            let m = file.matrix(name, rows, columns)?;
+            let m = file.matrix(name, rows, columns, kernel)?;
             Ok(if unpack { m.unpacked() } else { m })
         };
         let norm = |name: &str| -> Result<Norm> {
