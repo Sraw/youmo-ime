@@ -6,7 +6,7 @@ use crate::error::{EngineError, Unavailable, io_error};
 use crate::listener::{EngineListener, Opened as Answer};
 use memmap2::MmapOptions;
 use self_cell::self_cell;
-use std::cell::{OnceCell, RefCell};
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::fs::File;
 use std::io;
@@ -22,7 +22,7 @@ use youmo_engine::platform::UserFiles;
 use youmo_engine::rerank::SentenceModel;
 use youmo_engine::rerank::kernel::MatrixKernel;
 use youmo_engine::runtime::Engines;
-use youmo_engine::runtime::assets::{Blobs, EngineAssets, MergedFiles, files};
+use youmo_engine::runtime::assets::{Blobs, EngineAssets, Mappings, MergedFiles, files};
 use youmo_engine::runtime::factory::NoSeams;
 use youmo_engine::runtime::latin_sync::UserLatin;
 use youmo_engine::runtime::learner::OnError;
@@ -36,6 +36,18 @@ use youmo_engine::stroke::dump::char_score;
 
 /// [path] through the listener, mapped: the descriptor is owned from the first step, so it closes however this ends.
 pub fn map(listener: &dyn EngineListener, path: &str) -> io::Result<Bytes> {
+    let region = open_region(listener, path)?;
+    region.map(path)
+}
+
+// a file as the listener opened it: the descriptor owned, and where in the file the data is
+struct Region {
+    file: File,
+    offset: u64,
+    length: u64,
+}
+
+fn open_region(listener: &dyn EngineListener, path: &str) -> io::Result<Region> {
     match listener.open(path.to_string()) {
         Answer::Region { fd, offset, length } => {
             if fd < 0 {
@@ -43,18 +55,43 @@ pub fn map(listener: &dyn EngineListener, path: &str) -> io::Result<Bytes> {
             }
             // SAFETY: the listener hands the descriptor over; nothing else closes or uses it
             let file = File::from(unsafe { OwnedFd::from_raw_fd(fd) });
-            if length == 0 {
-                return Ok(Bytes::Owned(Vec::new()));
-            }
-            let length = usize::try_from(length).map_err(|_| io::Error::other(format!("{path}: too long")))?;
-            // SAFETY: the app's data files are read-only, replaced only by a new file, never written in place
-            let map = unsafe { MmapOptions::new().offset(offset).len(length).map(&file) }?;
-            Ok(Bytes::Shared(Arc::new(map)))
+            Ok(Region { file, offset, length })
         }
         Answer::Missing { message } => Err(io::Error::new(io::ErrorKind::NotFound, format!("{path}: {message}"))),
         Answer::Unavailable { kind, status } => Err(io::Error::other(Unavailable { kind, status })),
     }
 }
+
+impl Region {
+    fn map(&self, path: &str) -> io::Result<Bytes> {
+        if self.length == 0 {
+            return Ok(Bytes::Owned(Vec::new()));
+        }
+        // a page past the file's end faults when read (SIGBUS, no unwinding): the length may come from a file
+        // since renamed over the one the descriptor holds
+        let size = self.file.metadata()?.len();
+        if self.offset.checked_add(self.length).is_none_or(|end| end > size) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("{path}: {} bytes at {} past the file's {size}", self.length, self.offset),
+            ));
+        }
+        let length = usize::try_from(self.length).map_err(|_| io::Error::other(format!("{path}: too long")))?;
+        // SAFETY: the app's data files are read-only, replaced only by a new file, never written in place; the
+        // region lies within the file, checked above
+        let map = unsafe { MmapOptions::new().offset(self.offset).len(length).map(&self.file) }?;
+        Ok(Bytes::Shared(Arc::new(map)))
+    }
+
+    // the file and the region of it: equal only for the same file, unchanged, the same part of it
+    fn identity(&self) -> io::Result<Identity> {
+        use std::os::unix::fs::MetadataExt;
+        let m = self.file.metadata()?;
+        Ok((m.dev(), m.ino(), m.size(), m.mtime(), m.mtime_nsec(), self.offset, self.length))
+    }
+}
+
+type Identity = (u64, u64, u64, i64, i64, u64, u64);
 
 /// The optional files read at need (`Blobs`): each mapped once and kept, a failure not, so the next ask tries again.
 pub struct FdBlobs {
@@ -86,31 +123,26 @@ impl Blobs for FdBlobs {
     }
 }
 
-// one merged file mapped, and the next; appended only, so a reference handed out lives as long as the arena
-struct Node {
-    path: String,
-    bytes: Bytes,
-    next: OnceCell<Box<Node>>,
-}
-
 /// The merged dictionaries' files, each mapped at its first ask and kept: a remade user model may still read one.
+/// Known by the file, not the path: the app makes the file again under the same name, so an ask maps what is
+/// there now and hands back an earlier mapping only of that same file.
 pub struct Merged {
     listener: Arc<dyn EngineListener>,
-    first: OnceCell<Box<Node>>,
+    mapped: Mappings<(String, Identity)>,
 }
 
 impl MergedFiles for Merged {
     fn map(&self, path: &str) -> io::Result<&Bytes> {
-        let mut slot = &self.first;
-        while let Some(n) = slot.get() {
-            if n.path == path {
-                return Ok(&n.bytes);
-            }
-            slot = &n.next;
-        }
-        let bytes = map(&*self.listener, path)?;
-        let node = Box::new(Node { path: path.to_string(), bytes, next: OnceCell::new() });
-        Ok(&slot.get_or_init(|| node).bytes)
+        let region = open_region(&*self.listener, path)?;
+        let key = (path.to_string(), region.identity()?);
+        self.mapped.get_or_add(|k, _| *k == key, || Ok((key.clone(), region.map(path)?)))
+    }
+}
+
+#[cfg(test)]
+impl Merged {
+    pub fn count(&self) -> usize {
+        self.mapped.len()
     }
 }
 
@@ -123,7 +155,7 @@ pub struct Mapped {
     small: Option<Bytes>,
     large: Option<Bytes>,
     pub blobs: FdBlobs,
-    merged: Merged,
+    pub merged: Merged,
     user_latin: UserLatin,
     kernel: &'static dyn MatrixKernel,
 }
@@ -151,7 +183,7 @@ impl Mapped {
             small: optional(files::SENTENCE_MODEL),
             large: optional(files::LARGE_MODEL),
             blobs: FdBlobs::new(listener.clone()),
-            merged: Merged { listener, first: OnceCell::new() },
+            merged: Merged { listener, mapped: Mappings::default() },
             pinyin,
             user_latin: UserLatin::default(),
             kernel,

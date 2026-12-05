@@ -409,7 +409,8 @@ impl<'d> Engines<'d> {
         self.drop_sessions();
     }
 
-    /// `make`: [im]'s session if not yet.
+    /// `make`: [im]'s session if not yet. Every door that makes a session (a key, ink, a glide) calls this first: one
+    /// made there unasked stands in as unported where its file cannot be read, and this then answers Ok.
     pub fn make(&mut self, im: &str) -> Result<(), super::LoadError> {
         let name = self.shown_session(im);
         let (_, board) = self.split(im);

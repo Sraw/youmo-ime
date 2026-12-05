@@ -56,6 +56,8 @@ impl<'d> Engines<'d> {
         if han > 1 || chars.chars().count() > 1 {
             return Some(CandidateCard::Word { line, card: word });
         }
+        // Kotlin's `rows.single()`: one character, one row
+        debug_assert!(word.rows.len() <= 1, "rows of one character: {}", word.rows.len());
         let row = word.rows.first()?;
         let card = self.char_card_of(chars, row.reading)?;
         let first = if style == ReadingStyle::Zhuyin { &row.zhuyin } else { &row.pinyin };

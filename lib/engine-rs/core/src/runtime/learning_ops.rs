@@ -47,7 +47,8 @@ const REPORTED: i32 = 20;
 const ALIKE_SCAN: i32 = 200;
 
 /// The host's long press for a candidate (`act`): the engine lent back, the event, the index and the engine's text;
-/// whether the host sent it.
+/// whether the host sent it. While it runs the learning controls are lent out: a learning op from inside it that acts
+/// again panics there (Kotlin's nests), so the host's act sends its event and reads, and does not manage words.
 pub type Act<'h, 'd> = &'h mut dyn FnMut(&mut Engines<'d>, i32, i32, &[u16]) -> bool;
 
 // what the host does for a candidate act: how it shows a text, and its long press

@@ -28,6 +28,9 @@ struct Files {
     errors: Mutex<Vec<(ErrorKind, String)>>,
     opened: Mutex<Vec<String>>,
     scratch: Option<PathBuf>,
+    // a region longer than the file, as a length read from a file since renamed over the one opened
+    overlong: bool,
+    unkept: AtomicU32,
 }
 
 impl EngineListener for Files {
@@ -51,14 +54,17 @@ impl EngineListener for Files {
             return Opened::Region { fd: f.into_raw_fd(), offset: self.prefix as u64, length: bytes.len() as u64 };
         }
         let f = File::open(file).unwrap();
-        Opened::Region { fd: f.into_raw_fd(), offset: 0, length: bytes.len() as u64 }
+        let length = if self.overlong { bytes.len() as u64 + 65536 } else { bytes.len() as u64 };
+        Opened::Region { fd: f.into_raw_fd(), offset: 0, length }
     }
 
     fn on_error(&self, kind: ErrorKind, message: String) {
         self.errors.lock().unwrap().push((kind, message));
     }
 
-    fn unkept(&self) {}
+    fn unkept(&self) {
+        self.unkept.fetch_add(1, Ordering::SeqCst);
+    }
 
     fn shows(&self, _text: String, _emoji: bool) -> bool {
         true
@@ -528,4 +534,122 @@ fn settings_cross_by_the_kotlin_entries_names() {
     assert_eq!(e.fuzzy.iter().map(|f| f.name()).collect::<Vec<_>>(), ["Z_ZH", "AN_ANG"]);
     assert_eq!(e.tables["wubi"].key_labels.as_deref(), Some("ROOTS"));
     assert_eq!(&e.nine_keys, youmo_engine::pinyin::NineKeyLetters::g14());
+}
+
+fn merged_file(line: &str, stamp: &str) -> Vec<u8> {
+    youmo_engine::user::dictionary_compiler::compile(&[&[line]], stamp, "", &|_, _| false, &["made-up"])
+        .expect("compiled")
+        .bytes
+}
+
+fn merged_additions(path: &Path, stamp: &str) -> RsAdditions {
+    RsAdditions {
+        phrases: String::new(),
+        dictionaries: "made-up".into(),
+        common_words: String::new(),
+        rare_chars: String::new(),
+        dictionary: Some(RsMergedRef { path: path.to_string_lossy().into_owned(), stamp: stamp.into() }),
+        indexes: None,
+        dictionary_stale: false,
+        unread: false,
+    }
+}
+
+// the merged file the engine reads now: its stamp, none when unknown
+fn merged_stamp(e: &RustEngine) -> Option<String> {
+    e.call(None, |e, _| e.lexicon().borrow_mut().dictionary().map(|f| f.stamp.clone())).unwrap()
+}
+
+fn merged_mapped(e: &RustEngine) -> usize {
+    e.inner.get().unwrap().door.cell.borrow().as_ref().unwrap().mapped().merged.count()
+}
+
+#[test]
+fn a_merged_file_made_again_under_its_name_is_read_anew_at_reload() {
+    let dir = tempdir("merged");
+    let path = dir.join("merged.ymd");
+    std::fs::write(&path, merged_file("甲乙 jia'yi 0", "s1")).unwrap();
+    let mut s = start(None);
+    s.additions = Some(merged_additions(&path, "s1"));
+    let e = RustEngine::open(Arc::new(Files::default()), s);
+    assert_eq!(merged_stamp(&e), Some("s1".into()));
+    // as the app's compiler does: written beside, renamed over
+    let beside = dir.join("merged.ymd.tmp");
+    std::fs::write(&beside, merged_file("乙甲 yi'jia 0", "s2")).unwrap();
+    std::fs::rename(&beside, &path).unwrap();
+    e.reload(time(), Some(merged_additions(&path, "s2"))).unwrap();
+    assert_eq!(merged_stamp(&e), Some("s2".into()), "the new file, not the first one's mapping");
+    e.reload(time(), Some(merged_additions(&path, "s2"))).unwrap();
+    assert_eq!(merged_stamp(&e), Some("s2".into()));
+    assert_eq!(merged_mapped(&e), 2, "the same file again is the mapping kept");
+}
+
+#[test]
+fn a_region_past_the_files_end_is_an_error_not_a_mapping() {
+    let files = Files { overlong: true, ..Files::default() };
+    let e = owner::map(&files, files::ENGLISH_DATA).map(|_| ()).expect_err("past its end");
+    assert_eq!(e.kind(), std::io::ErrorKind::InvalidData, "{e}");
+    assert!(owner::map(&Files::default(), files::ENGLISH_DATA).is_ok());
+}
+
+#[test]
+fn dropped_unclosed_on_another_thread_the_engines_threads_end() {
+    let mut s = start(None);
+    s.background = true;
+    let e = RustEngine::open(Arc::new(Files::default()), s);
+    key(&e, 'n');
+    let threads: Vec<Arc<background::Background>> = [&e.bg, &e.warm].into_iter().flatten().cloned().collect();
+    assert_eq!(threads.len(), 2);
+    std::thread::spawn(move || drop(e)).join().unwrap();
+    let until = std::time::Instant::now() + Duration::from_secs(10);
+    while !threads.iter().all(|b| b.ended()) && std::time::Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(threads.iter().all(|b| b.ended()), "both threads ended");
+}
+
+#[test]
+fn told_off_the_engines_thread_is_handed_over_at_once() {
+    let files = Arc::new(Files::default());
+    let tells = Tells::new(files.clone());
+    tells.tell(Told::Unkept);
+    assert_eq!(files.unkept.load(Ordering::SeqCst), 0, "on the engine's thread kept till the door closes");
+    let t = tells.clone();
+    std::thread::spawn(move || t.tell(Told::Unkept)).join().unwrap();
+    assert_eq!(files.unkept.load(Ordering::SeqCst), 1, "a background thread's at once");
+    tells.deliver();
+    assert_eq!(files.unkept.load(Ordering::SeqCst), 2);
+}
+
+#[test]
+fn a_value_that_does_not_convert_answers_a_panic_counted() {
+    let e = engine(Arc::new(Files::default()));
+    let word = RsVoiceWord { text: "你好".into(), readings: Vec::new(), bonus: 0.0 };
+    let h = RsHomophones { words: vec![word], own: Vec::new(), added: 0 };
+    let r = e.voice_pick(h, "你好".into(), "".into(), Vec::new());
+    assert!(matches!(r, Err(EngineError::Panic { .. })), "{r:?}");
+    assert_eq!(e.panics(), 1);
+    let h = RsHomophones { words: Vec::new(), own: Vec::new(), added: 1 };
+    assert!(matches!(e.voice_pick(h, "你".into(), "".into(), Vec::new()), Err(EngineError::Panic { .. })));
+    assert_eq!(e.panics(), 2);
+    assert!(e.read_ahead(u64::MAX).is_ok(), "a budget past the clock's reach is none");
+    key(&e, 'n');
+}
+
+#[test]
+fn closing_from_inside_an_act_is_refused_and_the_engine_goes_on() {
+    struct Closes(std::sync::Weak<RustEngine>, Mutex<Option<Result<(), EngineError>>>);
+    impl CandidateAct for Closes {
+        fn act(&self, _event: i32, _index: i32, _text: Utf16) -> bool {
+            *self.1.lock().unwrap() = Some(self.0.upgrade().unwrap().close_engine());
+            true
+        }
+    }
+    let e = engine(Arc::new(Files::default()));
+    let closes = Arc::new(Closes(Arc::downgrade(&e), Mutex::new(None)));
+    assert!(pin(&e, Some(closes.clone())).is_ok());
+    assert_eq!(*closes.1.lock().unwrap(), Some(Err(EngineError::Reentry)));
+    assert!(e.candidates(im::PINYIN.into(), 0, 1).is_ok(), "still open");
+    e.close_engine().unwrap();
+    assert_eq!(e.candidates(im::PINYIN.into(), 0, 1), Err(EngineError::Closed));
 }

@@ -114,8 +114,10 @@ impl VoiceHomophones {
     }
 
     /// The value as it crosses a door: [words] in order, the first [added] of them added by the user, [own] every word
-    /// of the user's, [chars] each character's readings.
+    /// of the user's, [chars] each character's readings. Panics, as Kotlin's `of` throws, on [added] past the words
+    /// or a word without readings.
     pub fn new(words: Vec<Word>, own: HashSet<Text>, chars: Option<Arc<CharTable>>, added: usize) -> Self {
+        assert!(added <= words.len(), "added {added} of {} words", words.len());
         let mut by_first: HashMap<i32, Vec<usize>> = HashMap::new();
         for (i, w) in words.iter().enumerate() {
             for &r in &w.readings[0] {

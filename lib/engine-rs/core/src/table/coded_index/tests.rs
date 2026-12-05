@@ -7,7 +7,7 @@ use crate::data::code_table::tests::{table as table_bytes, utf16};
 use crate::platform::StdFiles;
 use crate::runtime::background::Queued;
 use crate::user::dictionary_compiler::compile;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering as Atomic};
 
 fn dir() -> StdFiles {
     static MADE: AtomicU64 = AtomicU64::new(0);
@@ -67,6 +67,34 @@ fn built_it_reads_back_and_answers_by_code() {
     assert_eq!(all, [("ccdd".to_string(), "丙丁".to_string())]);
     assert!(index.longer(&u("ccdd"), true, file.clone()).next().is_none(), "none longer than the whole code");
     assert!(d.files().iter().all(|f| !f.ends_with(".tmp")), "the temporary file is gone: {:?}", d.files());
+}
+
+#[test]
+fn what_a_killed_build_left_is_written_over_under_a_work_files_name() {
+    let (table, bytes, d) = (wubi(), merged(), dir());
+    let file = DictionaryFile::open(&bytes, true).expect("the merged file");
+    let left = d.file("m.ymc").beside(".rs.ymc.tmp");
+    crate::platform::write(&*left, b"half an index").expect("written");
+    assert!(left.name().ends_with(".ymc.tmp"), "the app's work files' ending: {}", left.name());
+    CodedIndex::build(&table, &file, &d, "m.ymc", "k", &|| true).expect("built").expect("whole");
+    assert_eq!(d.files(), ["m.ymc"], "only the index");
+}
+
+#[test]
+fn builds_of_one_file_take_turns() {
+    let (bytes, d) = (merged(), Arc::new(dir()));
+    let bytes = Arc::new(bytes);
+    let builds: Vec<_> = (0..4)
+        .map(|_| {
+            let (bytes, d) = (bytes.clone(), d.clone());
+            std::thread::spawn(move || {
+                let file = DictionaryFile::open(&bytes, true).expect("the merged file");
+                (0..20).all(|_| CodedIndex::build(&wubi(), &file, &*d, "m.ymc", "k", &|| true).is_ok())
+            })
+        })
+        .collect();
+    assert!(builds.into_iter().all(|b| b.join().expect("no panic")), "none failed another's rename");
+    assert!(CodedIndex::open(&*d.file("m.ymc"), "k").is_some());
 }
 
 #[test]
@@ -132,4 +160,34 @@ fn built_as_kotlin_builds_it() {
     let index = CodedIndex::build(&table, &file, &d, "m.ymc", &key, &|| true).expect("built").expect("whole");
     assert!(index.size > 0, "some words coded");
     assert_eq!(std::fs::read(d.file("m.ymc").path()).expect("written"), kotlin);
+}
+
+// each table's index of the coded fixture as Kotlin built it, byte for byte; the fixture's words take codes shorter
+// than the widest, share codes, and come with more than one reading, so each of those orders is compared
+#[test]
+fn built_as_kotlin_builds_them_over_codes_of_every_length() {
+    let parity = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
+    let merged = std::fs::read(parity.join("engine/coded/merged.ymd")).expect("the merged file");
+    let file = DictionaryFile::open(&merged, true).expect("opens");
+    let readings = |p: i32| {
+        let mut n = 0;
+        file.for_each_of_text(&file.text(p), |_| n += 1);
+        n
+    };
+    assert!((0..file.size).any(|p| readings(p) > 1), "a word of two readings");
+    let (mut shorter, mut shared) = (false, false);
+    for name in ["wubi", "erbi", "zrm", "short"] {
+        // the table goldens' tables, and one whose characters' whole codes are one to four keys long
+        let path = if name == "short" { "engine/coded/short.data".into() } else { format!("table/{name}.data") };
+        let data = std::fs::read(parity.join(path)).expect("the table");
+        let table = TableDictionary::new(CodeTable::owning(data.clone(), false).expect("read")).expect("the table");
+        let key = format!("{}/{}/{}", crate::data::crc32(&data), file.size, file.stamp);
+        let d = dir();
+        let index = CodedIndex::build(&table, &file, &d, "m.ymc", &key, &|| true).expect("built").expect("whole");
+        let kotlin = std::fs::read(parity.join(format!("engine/coded/{name}.ymc"))).expect("Kotlin's index");
+        assert_eq!(std::fs::read(d.file("m.ymc").path()).expect("written"), kotlin, "{name}");
+        shorter |= (0..index.size).any(|i| index.length(i) < index.width);
+        shared |= (1..index.size).any(|i| index.code(i) == index.code(i - 1));
+    }
+    assert!(shorter && shared, "codes shorter than the widest {shorter}, codes shared {shared}");
 }

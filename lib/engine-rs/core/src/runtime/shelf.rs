@@ -265,6 +265,9 @@ mod tests {
             assert!(e.make(wubi).is_err(), "asked again, read again");
             assert_eq!(missing.reads("wbx.data"), 2);
             assert!(e.make(pinyin).is_ok());
+            // `sameCodes` throws in Kotlin: not the table skipped as if it had no words
+            let same = e.same_codes(&[crate::text::u16s("甲乙")], &[wubi]).map(|_| ()).expect_err("no table");
+            assert_eq!(same.file(), "engine/table/wbx.data");
         });
         let cut = Cut(Counted::new(vec![], vec![]));
         super::super::dump::with_engines(&data, &cut, |e| {

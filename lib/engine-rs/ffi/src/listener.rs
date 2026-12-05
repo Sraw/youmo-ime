@@ -71,17 +71,48 @@ pub trait EngineListener: Send + Sync {
     fn log(&self, level: i32, message: String);
 }
 
-/// What the engine told while a door was open or on its background threads, handed to the listener on the
-/// engine's thread when the outermost door closes.
+/// What the engine told: on the engine's thread kept till the outermost door closes, so the listener is not called
+/// while the engine is borrowed; on its background threads handed over at once, as Kotlin's are, since no door may
+/// come after (a write failing as the engine closes).
 pub enum Told {
     Error(ErrorKind, String),
     Unkept,
 }
 
-pub type Tells = Arc<Mutex<Vec<Told>>>;
+pub struct Tells {
+    owner: ThreadId,
+    listener: Arc<dyn EngineListener>,
+    kept: Mutex<Vec<Told>>,
+}
 
-pub fn tell(tells: &Tells, t: Told) {
-    tells.lock().unwrap_or_else(|e| e.into_inner()).push(t);
+impl Tells {
+    /// For an engine made on this thread.
+    pub fn new(listener: Arc<dyn EngineListener>) -> Arc<Tells> {
+        Arc::new(Tells { owner: std::thread::current().id(), listener, kept: Mutex::default() })
+    }
+
+    pub fn tell(&self, t: Told) {
+        if std::thread::current().id() == self.owner {
+            self.kept.lock().unwrap_or_else(|e| e.into_inner()).push(t);
+        } else {
+            self.hand(t);
+        }
+    }
+
+    /// What was kept, handed to the listener.
+    pub fn deliver(&self) {
+        let told: Vec<Told> = std::mem::take(&mut *self.kept.lock().unwrap_or_else(|e| e.into_inner()));
+        for t in told {
+            self.hand(t);
+        }
+    }
+
+    fn hand(&self, t: Told) {
+        match t {
+            Told::Error(kind, message) => self.listener.on_error(kind, message),
+            Told::Unkept => self.listener.unkept(),
+        }
+    }
 }
 
 pub fn kind_of(e: &std::io::Error) -> ErrorKind {

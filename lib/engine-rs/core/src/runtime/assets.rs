@@ -11,8 +11,57 @@ pub use crate::data::Bytes;
 /// Maps the merged dictionaries' files for as long as the engines' data lives: each mapped is kept, as a remade user
 /// model may still read an earlier one.
 pub trait MergedFiles {
-    /// Bytes, not a slice: a table's index of the file is built on another thread from a handle of its own.
+    /// The file at [path] now: the app makes it again under the same name, so an earlier mapping is handed back only
+    /// for that same file. Bytes, not a slice: a table's index of the file is built on another thread from a handle
+    /// of its own.
     fn map(&self, path: &str) -> io::Result<&Bytes>;
+}
+
+/// A [MergedFiles]' mappings, appended only, so a reference handed out lives as long as this: each with what tells
+/// its file from another under the same path.
+pub struct Mappings<K> {
+    first: OnceCell<Box<Mapping<K>>>,
+}
+
+struct Mapping<K> {
+    key: K,
+    bytes: Bytes,
+    next: OnceCell<Box<Mapping<K>>>,
+}
+
+impl<K> Default for Mappings<K> {
+    fn default() -> Self {
+        Mappings { first: OnceCell::new() }
+    }
+}
+
+impl<K> Mappings<K> {
+    /// The first kept that [same] takes, else [mapped] appended.
+    pub fn get_or_add(
+        &self,
+        same: impl Fn(&K, &Bytes) -> bool,
+        mapped: impl FnOnce() -> io::Result<(K, Bytes)>,
+    ) -> io::Result<&Bytes> {
+        let mut slot = &self.first;
+        while let Some(m) = slot.get() {
+            if same(&m.key, &m.bytes) {
+                return Ok(&m.bytes);
+            }
+            slot = &m.next;
+        }
+        let (key, bytes) = mapped()?;
+        let m = Box::new(Mapping { key, bytes, next: OnceCell::new() });
+        Ok(&slot.get_or_init(|| m).bytes)
+    }
+
+    /// How many are kept.
+    pub fn len(&self) -> usize {
+        std::iter::successors(self.first.get(), |m| m.next.get()).count()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.first.get().is_none()
+    }
 }
 use crate::data::{CharInfo, PinyinData, PinyinDictionary, WordIndex};
 use crate::english::EnglishData;

@@ -292,3 +292,18 @@ fn the_parity_models_score_the_same_on_every_kernel() {
         }
     }
 }
+
+// sizes whose product wraps: refused before a loop reads past the slices
+#[test]
+#[should_panic(expected = "a matrix's size")]
+fn sizes_past_usize_are_refused_not_read() {
+    let mut dots = [0i32; 16];
+    Neon::of(Kind::Portable).dots_q8(&[0; 16], 1 << 31, &[0; 16], 1, 1 << 33, &mut dots);
+}
+
+#[test]
+#[should_panic(expected = "a matrix's size")]
+fn float_sizes_past_usize_are_refused_not_read() {
+    let mut y = [0f32; 16];
+    Neon::of(Kind::Portable).times_many(&[0; 16], &[1.0; 16], 1 << 33, 1 << 31, &[0.0; 16], 1, &mut y);
+}
