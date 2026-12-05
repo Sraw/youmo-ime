@@ -7,6 +7,7 @@
 
 pub mod assets;
 pub mod background;
+pub mod card;
 pub mod dump;
 pub mod dump_more;
 pub mod engines;

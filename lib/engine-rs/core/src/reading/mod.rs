@@ -14,7 +14,7 @@ mod tone_mark;
 pub(crate) use tone_mark::decompose;
 
 pub use crate::pinyin::Zhuyin;
-pub use candidate_readings::{CandidateReadings, ReadingStyle, WordReading};
+pub use candidate_readings::{CandidateReadings, MORE, ReadingStyle, WordReading};
 pub use cards::{CandidateCard, CardReading, CharCard, CharRow, Part, WordCard, WordRow, Words};
 pub use char_readings::CharReadings;
 pub use tone_mark::ToneMark;

@@ -108,7 +108,7 @@ impl CharCard {
         readings: &CandidateReadings,
         char_readings: &CharReadings,
         vocabulary: &Vocabulary,
-        info: &CharInfo,
+        info: Option<&CharInfo>,
         strokes: impl FnOnce() -> Option<&'s Strokes<'s>>,
         first: Option<CardReading>,
     ) -> Option<CharCard> {
@@ -135,7 +135,7 @@ impl CharCard {
         if let Some(first) = first {
             rows = Self::first_of(rows, &ordered, first);
         }
-        let entry = info.of(cp);
+        let entry = info.and_then(|i| i.of(cp));
         let parts = entry.as_ref().and_then(|e| e.parts.as_ref()).map(|ps| {
             ps.iter()
                 .map(|p| {
@@ -302,13 +302,13 @@ impl WordCard {
 
     /// `of`: [pinyin] and [zhuyin] are per code point of what [text] was read as; radical and strokes from [info]
     /// for the shown form, counted as the char card counts them.
-    pub fn of(text: &str, pinyin: &[String], zhuyin: &[String], info: &CharInfo) -> WordCard {
+    pub fn of(text: &str, pinyin: &[String], zhuyin: &[String], info: Option<&CharInfo>) -> WordCard {
         let mut rows = Vec::new();
         for (i, c) in text.chars().enumerate() {
             if !is_ideographic(c as u32) {
                 continue;
             }
-            let entry = info.of(c as i32);
+            let entry = info.and_then(|i| i.of(c as i32));
             let p = pinyin.get(i).cloned().unwrap_or_default();
             let z = zhuyin.get(i).cloned().unwrap_or_default();
             let strokes = entry

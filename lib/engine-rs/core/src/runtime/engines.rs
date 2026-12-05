@@ -492,7 +492,7 @@ impl<'d> Engines<'d> {
     }
 
     // `above`: a pinyin hint that is a reading, drawn above the candidate
-    fn above(&mut self, im: &str, index: i32, text: &[u16], hint: &[u16], style: ReadingStyle) -> Vec<Text> {
+    pub(super) fn above(&mut self, im: &str, index: i32, text: &[u16], hint: &[u16], style: ReadingStyle) -> Vec<Text> {
         if self.pair(im).is_none() || hint.is_empty() {
             return Vec::new();
         }
@@ -507,11 +507,17 @@ impl<'d> Engines<'d> {
         texts(readings.of_hint(&lossy(text), &lossy(hint), style, &lossy(&before)))
     }
 
-    // `read`: pinyin's own lookups read as typed (handwriting, whose last character gets all its readings, is not ported)
-    fn read(&mut self, im: &str, index: i32, text: &[u16], style: ReadingStyle) -> Vec<Text> {
+    // `read`: handwriting's last character gets all its readings, only while handwriting shows; pinyin's own
+    // lookups read as typed
+    pub(super) fn read(&mut self, im: &str, index: i32, text: &[u16], style: ReadingStyle) -> Vec<Text> {
         let name = self.shown_session(im);
-        let words = self.desk.sessions.get_mut(&name).and_then(|s| s.reading_of(index));
+        let Some(s) = self.desk.sessions.get_mut(&name) else { return Vec::new() };
+        let before = if s.inking() { s.looked_up(index) } else { None };
         let readings = self.parts.assets.candidate_readings();
+        if let Some(before) = before {
+            return texts(readings.all_of(&lossy(text), style, &lossy(&before)));
+        }
+        let words = s.reading_of(index);
         texts(readings.of(&lossy(text), style, words.as_deref()))
     }
 
