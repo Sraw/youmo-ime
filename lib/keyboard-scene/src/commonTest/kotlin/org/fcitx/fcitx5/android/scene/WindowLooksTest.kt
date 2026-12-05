@@ -136,6 +136,28 @@ class WindowLooksTest {
     }
 
     @Test
+    fun theKeyboardsBottomIsTheOneColourItsFillLaysThere() {
+        val material = Fixtures.materialLight
+        assertEquals(material.colors.getValue("background"), looks().keyboardBottom(emptySet()))
+        assertEquals(material.colors.getValue("keyboard"), looks().keyboardBottom(setOf("flat")))
+        fun bottom(fill: String) = looks(theme(withStyle("<style select=\"keyboard\" fill=\"$fill\"/>"))).keyboardBottom(emptySet())
+        assertEquals(argb(0x80202830), bottom("#80202830"))
+        assertNull(bottom("transparent"), "nothing laid: what is under it shows")
+        assertNull(bottom("picture"), "the picture seen through")
+        assertEquals(argb(0x40ff0000), bottom("picture(0dp, 90%, #40ff0000)"), "the colour laid over the picture")
+        assertNull(bottom("image(k.png, 1 1 1 1)"))
+        assertEquals(argb(0xff00ff00), bottom("image(k.png, 1 1 1 1, #00ff00)"))
+        // to the bottom, its last stop; to the top, its first; across, the middle's
+        assertEquals(argb(0xff0000ff), bottom("linear(180deg, #ff0000 0%, #0000ff 100%)"))
+        assertEquals(argb(0xff0000ff), bottom("linear(180deg, #ff0000 0%, #0000ff 60%)"), "past the last stop")
+        assertEquals(argb(0xffff0000), bottom("linear(0deg, #ff0000 0%, #0000ff 100%)"))
+        assertEquals(argb(0xff00ff00), bottom("linear(90deg, #ff0000 0%, #00ff00 50%, #0000ff 100%)"))
+        assertEquals(argb(0xff000064), bottom("linear(90deg, #000000 0%, #0000c8 100%)"))
+        // slanted 45deg toward the bottom right: three quarters along on a square
+        assertEquals(argb(0xff4000bf), bottom("linear(135deg, #ff0000 0%, #0000ff 100%)"))
+    }
+
+    @Test
     fun theSplitGapDrawnWhereSet() {
         val split = Fixtures.landscape
         val plain = Fixtures.scene(split)
