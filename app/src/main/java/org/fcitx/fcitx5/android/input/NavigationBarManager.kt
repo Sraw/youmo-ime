@@ -114,19 +114,16 @@ class NavigationBarManager {
         val theme = ThemeManager.activeTheme
         // null, follow: the colour under the keys. Floating, the app's under it; the hardware keyboard's the theme's
         val floating = virtual && KeyboardStyles.floating(window.context)
-        val set = if (floating) null else SceneWindow.navbar(theme, SceneWindow.scenes(window.context, theme, placement = if (virtual) placement else emptySet()))
+        val scenes = SceneWindow.scenes(window.context, theme, placement = if (virtual) placement else emptySet())
+        val set = if (floating) null else SceneWindow.navbar(theme, scenes)
         val look = ThemeManager.shownLook(theme)
-        // the hardware keyboard's bar is under no picture of the keys
+        // the hardware keyboard's bar is under no keys, nor picture of them
+        val keys = if (virtual) SceneWindow.keyboardBottom(theme, scenes) else null
         val bottom = pictureBottom?.takeIf { virtual && it.first === theme }?.second
-        val painted = if (shouldUpdateNavbarBackground) {
-            NavbarTint.color(set, look.base == BoardBase.Picture, bottom, theme.backgroundColor, ThemeColors.board(look.palette, look.keys))
-        } else {
-            null
-        }
+        val under = NavbarTint.color(set, keys, look.base == BoardBase.Picture, bottom, theme.backgroundColor, ThemeColors.board(look.palette, look.keys))
         if (shouldUpdateNavbarForeground) {
-            WindowCompat.getInsetsController(window, window.decorView)
-                .isAppearanceLightNavigationBars = (painted ?: set)?.let(SceneWindow::darkButtonsOn) ?: !theme.isDark
+            WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = SceneWindow.darkButtonsOn(under)
         }
-        painted?.let { window.setNavbarBackgroundColor(it) }
+        if (shouldUpdateNavbarBackground) window.setNavbarBackgroundColor(under)
     }
 }

@@ -17,11 +17,29 @@ object NavbarTint {
         sdk >= VANILLA_ICE_CREAM && oneUi || barShown && !barRoomUnderKeys
 
     /**
-     * The colour given: the theme's own `navbar` wins; under a picture the picture's bottom row as shown (till it is
-     * read, the theme's dark of it, [background]); else the keyboard's [board] colour.
+     * What is under the bar: the theme's own `navbar` wins; else what the keys end on, their fill's bottom edge
+     * ([keysBottom]) over the base: the picture's bottom row as shown (till it is read, the theme's dark of it,
+     * [background]), or with no picture the keyboard's [board] colour.
      */
-    fun color(themeNavbar: Int?, picture: Boolean, pictureBottom: Int?, background: Int, board: Int): Int =
-        themeNavbar ?: if (picture) pictureBottom ?: background else board
+    fun color(themeNavbar: Int?, keysBottom: Int?, picture: Boolean, pictureBottom: Int?, background: Int, board: Int): Int =
+        themeNavbar ?: over(keysBottom, if (picture) pictureBottom ?: background else board)
+
+    /**
+     * Laid over the base under the keys' canvas (their bottom padding, the bar's room), so the fill they end on goes on
+     * to the screen's edge: null where the base, [board] (null: a picture), shows that already.
+     */
+    fun underKeys(keysBottom: Int?, board: Int?): Int? = keysBottom?.takeUnless { it == board }
+
+    /** The bar's room: the theme's own colour first. */
+    fun strip(themeNavbar: Int?, keysBottom: Int?, board: Int?): Int? = themeNavbar ?: underKeys(keysBottom, board)
+
+    // as seen over an opaque base: a bar the system paints has no alpha
+    private fun over(top: Int?, under: Int): Int {
+        val a = (top ?: return under) ushr ALPHA
+        if (a == BYTE) return top
+        fun mix(shift: Int) = ((top shr shift and BYTE) * a + (under shr shift and BYTE) * (BYTE - a) + BYTE / 2) / BYTE shl shift
+        return (BYTE shl ALPHA) or mix(RED) or mix(GREEN) or mix(0)
+    }
 
     /** The picture's pixels on the board's bottom edge, laid as [PictureWindow.centerCrop]: its row and its columns. */
     fun bottomRow(picWidth: Int, picHeight: Int, boardWidth: Int, boardHeight: Int): Row {

@@ -13,6 +13,10 @@ import org.junit.Test
 
 class NavbarTintTest {
 
+    private companion object {
+        val FILL = 0xffd8dee9.toInt()
+    }
+
     @Test
     @Uat("ST-261")
     fun theSystemPaintsTheBarOnOneUi7OrWhereTheKeysHaveNoRoomUnderThem() {
@@ -28,16 +32,42 @@ class NavbarTintTest {
 
     @Test
     @Uat("ST-261")
-    fun theThemesOwnColourWinsThenThePicturesBottomRowThenTheBoard() {
+    fun theThemesOwnColourWinsThenWhatTheKeysEndOn() {
         val own = 0xff112233.toInt()
         val bottom = 0xffe8e9ed.toInt()
         val background = 0xff202020.toInt()
         val board = 0xffeeeff3.toInt()
-        assertEquals(own, NavbarTint.color(own, picture = true, pictureBottom = bottom, background = background, board = board))
-        assertEquals(own, NavbarTint.color(own, picture = false, pictureBottom = null, background = background, board = board))
-        assertEquals(bottom, NavbarTint.color(null, picture = true, pictureBottom = bottom, background = background, board = board))
-        assertEquals("not read yet", background, NavbarTint.color(null, picture = true, pictureBottom = null, background = background, board = board))
-        assertEquals("no picture drawn", board, NavbarTint.color(null, picture = false, pictureBottom = bottom, background = background, board = board))
+        fun color(own: Int?, keys: Int?, picture: Boolean, pictureBottom: Int?) = NavbarTint.color(own, keys, picture, pictureBottom, background, board)
+        assertEquals(own, color(own, null, picture = true, pictureBottom = bottom))
+        assertEquals(own, color(own, FILL, picture = true, pictureBottom = bottom))
+        assertEquals(own, color(own, null, picture = false, pictureBottom = null))
+        // the keys' own fill covers the picture: the bar goes on in it, not in the picture's bottom
+        assertEquals(FILL, color(null, FILL, picture = true, pictureBottom = bottom))
+        assertEquals(FILL, color(null, FILL, picture = false, pictureBottom = null))
+        // the picture seen through the keys
+        assertEquals(bottom, color(null, null, picture = true, pictureBottom = bottom))
+        assertEquals("not read yet", background, color(null, null, picture = true, pictureBottom = null))
+        assertEquals("no picture drawn", board, color(null, null, picture = false, pictureBottom = bottom))
+        // a see-through fill over what is under it (alpha 128 of 255), opaque
+        assertEquals(0xff7f7f7f.toInt(), color(null, 0x80000000.toInt(), picture = true, pictureBottom = 0xffffffff.toInt()))
+        assertEquals(0xff808080.toInt(), color(null, 0x80ffffff.toInt(), picture = true, pictureBottom = 0xff000000.toInt()))
+        assertEquals("over the board", 0xff777779.toInt(), color(null, 0x80000000.toInt(), picture = false, pictureBottom = null))
+    }
+
+    @Test
+    @Uat("ST-261")
+    fun underTheKeysTheirFillIsLaidWhereTheBaseDoesNotShowIt() {
+        val board = 0xffeeeff3.toInt()
+        // over a picture (no board colour), the keys' solid fill: laid under the bar and their padding
+        assertEquals(FILL, NavbarTint.underKeys(FILL, board = null))
+        assertEquals(FILL, NavbarTint.strip(null, FILL, board = null))
+        // the base already that colour, or the picture seen through: nothing laid
+        assertNull(NavbarTint.underKeys(board, board))
+        assertNull(NavbarTint.strip(null, board, board))
+        assertNull(NavbarTint.strip(null, null, board = null))
+        // the theme's own colour in the bar's room, the padding still the keys'
+        assertEquals(0xff654321.toInt(), NavbarTint.strip(0xff654321.toInt(), FILL, board = null))
+        assertEquals(FILL, NavbarTint.underKeys(FILL, board))
     }
 
     @Test

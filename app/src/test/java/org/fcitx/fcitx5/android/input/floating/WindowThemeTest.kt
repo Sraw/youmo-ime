@@ -19,7 +19,10 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.NavigationBarManager
@@ -29,6 +32,9 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemesRule
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneWindow
 import org.fcitx.fcitx5.android.input.keyboard.canvas.drawn
 import org.fcitx.fcitx5.android.input.keyboard.canvas.keepPicture
+import org.fcitx.fcitx5.android.scene.look.BoardBase
+import org.fcitx.fcitx5.android.scene.look.Crop
+import org.fcitx.fcitx5.android.scene.look.Picture
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -145,6 +151,34 @@ class WindowThemeTest {
             assertEquals(listOf(NAV), strips(h, GREY))
             assertEquals(NAVY, (handle(h).background as ColorDrawable).color)
             keep(h, "one_handed_left")
+        }
+    }
+
+    // the keys' own fill over a picture goes on under the bar and their bottom padding, not the picture
+    @Test
+    @Uat("ST-261")
+    fun overAPictureTheKeysFillGoesOnUnderTheBar() {
+        themes.styled("<style select=\"keyboard\" fill=\"#202830\"/>")
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardBottomPaddingFollowTheme, false)
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardBottomPadding, 10)
+        val light = TestThemes.PixelLight.look
+        val pictured = Theme.Custom(
+            "pictured", false,
+            light.copy(picture = Picture("/themes/p/src.jpg", Crop("/themes/p/p.jpg", null, 0), null, 80, 0), base = BoardBase.Picture),
+        )
+        KeyboardHarness(pictured).use { h ->
+            started(h)
+            navigationBar(h)
+            assertEquals(listOf(dp(h, 10), NAV), strips(h, SLATE).sorted())
+            NavigationBarManager().evaluate(h.service.window.window!!, true)
+            assertFalse("light buttons on the dark fill, the theme light", darkButtons(h))
+        }
+        // the picture seen through the keys: it goes on under the bar itself
+        themes.styled("<style select=\"keyboard\" fill=\"picture\"/>")
+        KeyboardHarness(pictured).use { h ->
+            started(h)
+            navigationBar(h)
+            assertTrue(KeyboardHarness.all(h.inputView).none { it.isShown && it.height == NAV && it.background is ColorDrawable })
         }
     }
 
@@ -267,6 +301,7 @@ class WindowThemeTest {
         private const val BROWN = 0xFF654321.toInt()
         private const val GREY = 0xFF808080.toInt()
         private const val NAVY = 0xFF000080.toInt()
+        private const val SLATE = 0xFF202830.toInt()
 
         private const val NAV = 48
 

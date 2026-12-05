@@ -10,13 +10,18 @@ import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.view.View
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.isVisible
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.floating.FloatingKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.keyboardCompact
+import org.fcitx.fcitx5.android.input.theme.NavbarTint
+import org.fcitx.fcitx5.android.input.theme.ThemeColors
 import org.fcitx.fcitx5.android.scene.engine.WindowLooks
+import org.fcitx.fcitx5.android.scene.look.BoardBase
 import org.fcitx.fcitx5.android.scene.theme.Argb
 import org.fcitx.fcitx5.android.utils.borderlessRippleDrawable
 
@@ -94,6 +99,22 @@ object SceneWindow {
 
     /** Null: the keyboard's under it. */
     fun navbar(theme: Theme, scenes: Set<String>): Int? = looks(theme)?.navbar(scenes)?.value
+
+    /** Null: no one colour laid on the keys' bottom edge, what is under them seen. */
+    fun keyboardBottom(theme: Theme, scenes: Set<String>): Int? = looks(theme)?.keyboardBottom(scenes)?.value
+
+    /** The base's colour under the keys; null: the picture. */
+    fun board(theme: Theme): Int? = ThemeManager.shownLook(theme).let { if (it.base == BoardBase.Picture) null else ThemeColors.board(it.palette, it.keys) }
+
+    /** Docked ([scenes] null: floating, nothing), the keys' fill goes on under their [padding] and the [bar]'s room. */
+    fun paintUnderKeys(theme: Theme, scenes: Set<String>?, padding: View, bar: View) {
+        val keys = scenes?.let { keyboardBottom(theme, it) }
+        val board = board(theme)
+        padding.setBackgroundColor(NavbarTint.underKeys(keys, board) ?: Color.TRANSPARENT)
+        val strip = scenes?.let { NavbarTint.strip(navbar(theme, it), keys, board) }
+        bar.isVisible = strip != null
+        strip?.let(bar::setBackgroundColor)
+    }
 
     /** Not its luminance over a half: a mid grey's (#808080, 0.22) white buttons stand out less than black ones. */
     fun darkButtonsOn(color: Int): Boolean {
