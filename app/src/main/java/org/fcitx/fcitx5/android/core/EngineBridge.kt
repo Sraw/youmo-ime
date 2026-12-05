@@ -33,6 +33,8 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmThreads
+import org.fcitx.fcitx5.android.engine.runtime.EngineChoice
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.OwnKeysTurn
@@ -69,7 +71,7 @@ import java.util.concurrent.TimeUnit
 class EngineBridge {
 
     /**
-     * Ink written on [current]'s letter keys for the Ink key to carry; [Engines.inkSent] holds it if the key never
+     * Ink written on [current]'s letter keys for the Ink key to carry; [EngineDoors.inkSent] holds it if the key never
      * reached the session. Returns false where [current] writes on no keys or cannot load. On the fcitx thread.
      */
     fun sendInk(piece: Action.Ink, current: String, send: () -> Unit): Boolean {
@@ -134,39 +136,41 @@ class EngineBridge {
         return false
     }
 
-    private var made: Engines? = null
+    private var made: EngineDoors? = null
 
     // one thread for every engines made: a fresh one per commit would allocate the models' buffers anew each time
     private val contextReads = JvmThreads.single("engine-context")
 
-    /** Made when first used, and again after [close]; fcitx thread only. */
-    val engines: Engines
-        get() = made ?: Engines(
-            blobs = ::asset,
-            userDir = userDir()?.let(::restored)?.let(::JvmFiles),
-            onError = ::userDataFailed,
-            additions = { data().let { additions(pinyinDir(it), it.writable) } },
-            kernel = ThisDevice.kernel,
-            contextReads = contextReads,
-            emojiShows = EmojiModifier.validator(),
-            // a paint of its own: this is the fcitx thread's
-            textShows = TextPaint().let { paint -> paint::hasGlyph },
-            simplifier = ::simplifier,
-            // not backed up: a copied backup is another install's
-            installFile = JvmFile(File(appContext.noBackupFilesDir, "learn.install")),
-            appVersion = Const.versionName,
-            legacyFiles = listOf(File(pinyinDir(), LIBIME_DICTIONARY), File(pinyinDir(), LIBIME_HISTORY)).map(::JvmFile),
-            // goes with the learning backups (LearnBackup.ADDRESSES)
-            addresses = AddressStore::data,
-            putAddresses = AddressStore::put,
-            // logged, not thrown: a debug build is also someone's daily keyboard
-            offHostThread = if (BuildConfig.DEBUG) ({ Timber.e(IllegalStateException(it)) }) else null,
-            unkept = ::learningUnkept,
-        ).also {
+    /** Made when first used ([choice]), and again after [close]; fcitx thread only. */
+    val engines: EngineDoors
+        get() = made ?: choice.make(this).also {
             it.useHabits = AppPrefs.getInstance().internal.useHabits.getValue()
             it.learning(null, BackupOp.SetAuto(AppPrefs.getInstance().internal.learningAutoBackup.getValue()))
             made = it
         }
+
+    private fun kotlinEngines() = Engines(
+        blobs = ::asset,
+        userDir = userDir()?.let(::restored)?.let(::JvmFiles),
+        onError = ::userDataFailed,
+        additions = { data().let { additions(pinyinDir(it), it.writable) } },
+        kernel = ThisDevice.kernel,
+        contextReads = contextReads,
+        emojiShows = EmojiModifier.validator(),
+        // a paint of its own: this is the fcitx thread's
+        textShows = TextPaint().let { paint -> paint::hasGlyph },
+        simplifier = ::simplifier,
+        // not backed up: a copied backup is another install's
+        installFile = JvmFile(File(appContext.noBackupFilesDir, "learn.install")),
+        appVersion = Const.versionName,
+        legacyFiles = listOf(File(pinyinDir(), LIBIME_DICTIONARY), File(pinyinDir(), LIBIME_HISTORY)).map(::JvmFile),
+        // goes with the learning backups (LearnBackup.ADDRESSES)
+        addresses = AddressStore::data,
+        putAddresses = AddressStore::put,
+        // logged, not thrown: a debug build is also someone's daily keyboard
+        offHostThread = if (BuildConfig.DEBUG) ({ Timber.e(IllegalStateException(it)) }) else null,
+        unkept = ::learningUnkept,
+    )
 
     // read from the APK's assets, never a copy on disk that could go stale or missing
     private fun simplifier(): Simplifier = try {
@@ -215,7 +219,7 @@ class EngineBridge {
 
     /** Once fcitx has exited, on its thread; an input method that could not load is tried again on the next engine. */
     fun close() {
-        made?.close()
+        made?.let { if (!choice.close(it)) Timber.w("the engine still writes after its close: %s kept till the process restarts", choice.kept) }
         made = null
         unloadable.clear()
         // a view made before the next engine speaks would show this one's syllables or word
@@ -525,7 +529,7 @@ class EngineBridge {
         made?.reload()
     }
 
-    /** See [Engines.context]; true if [im] offers words now, for a RECALL key to show. */
+    /** See [EngineDoors.context]; true if [im] offers words now, for a RECALL key to show. */
     fun context(
         before: String,
         learning: Boolean,
@@ -547,7 +551,7 @@ class EngineBridge {
     }
 
     // [engines] asked only when followed: a call answered elsewhere (a test's) makes none
-    private inline fun followed(im: String, engines: () -> Engines) {
+    private inline fun followed(im: String, engines: () -> EngineDoors) {
         if (InputMethodCatalog.writesOnKeys(im) && im !in unloadable) EngineState.inkEnded.value = engines().inkEnded
         // none for a table that could not be read, whose keys say nothing
         if (im in InputMethodCatalog.TABLES && im !in unloadable) EngineState.tableKeyboardState.value = engines().tableKeyboard(im)
@@ -556,10 +560,13 @@ class EngineBridge {
     /** None while the engine is not made; it is not made to answer: the keyboard waits. */
     fun tableKeys(im: String): Set<Char> = made?.tableKeys(im).orEmpty()
 
-    /** [Engines.withheld]; none before the engines are made, as no text of theirs is shown yet. */
+    /** [EngineDoors.withheld]; none before the engines are made, as no text of theirs is shown yet. */
     fun withheld(text: String): Boolean = made?.withheld(text) ?: false
 
     companion object {
+        /** One a process, as a late engine's writes are; builds with the Rust engine set its [EngineChoice.rust] and [EngineChoice.rustWanted]. */
+        val choice = EngineChoice(EngineBridge::kotlinEngines)
+
         // one latch whichever input method is written on: the recognizer's readings are pinyin's data
         private const val HANDWRITING = "handwriting"
 
