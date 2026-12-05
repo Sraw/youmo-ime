@@ -208,35 +208,39 @@ internal class StrokeSessionDump(private val data: PinyinData, table: CodeTable,
 
     private fun ask(f: List<String>, out: Appendable) {
         val s = session!!
-        fun i(k: Int) = f[k].toInt()
-        when (f[0]) {
-            "?cand" -> s.candidates(i(1), i(2)).forEach { q(out, esc(it.text), esc(it.hint), it.readings.joinToString(",", transform = ::esc)) }
-            "?offers" -> q(out, s.offers(i(1)).sortedBy { it.bit }.joinToString(",") { it.name })
-            "?why" -> s.why(i(1)).let { w ->
+        (asks[f[0]] ?: error("no question ${f[0]}"))(s, f, out)
+    }
+
+    private val asks: Map<String, (Session, List<String>, Appendable) -> Unit> = mapOf(
+        "?cand" to { s, f, out -> s.candidates(f[1].toInt(), f[2].toInt()).forEach { q(out, esc(it.text), esc(it.hint), it.readings.joinToString(",", transform = ::esc)) } },
+        "?offers" to { s, f, out -> q(out, s.offers(f[1].toInt()).sortedBy { it.bit }.joinToString(",") { it.name }) },
+        "?why" to { s, f, out ->
+            s.why(f[1].toInt()).let { w ->
                 q(out, *SessionDump.whyFields(w).toTypedArray())
             }
-            "?reading" -> s.readingOf(i(1)).let { r ->
+        },
+        "?reading" to { s, f, out ->
+            s.readingOf(f[1].toInt()).let { r ->
                 if (r == null) q(out, "-") else q(out, r.joinToString("\t") { w -> esc(w.text) + ":" + w.word + ":" + w.syllables.joinToString(" ") { Syllables.spelling(it) } })
             }
-            "?lookedup" -> q(out, s.lookedUp(i(1))?.let(::esc) ?: "-")
-            "?scope" -> q(out, s.blockScope(i(1))?.name ?: "-")
-            "?last" -> q(out, s.lastCommit?.let { hex(LearnRecords.encode(it)) } ?: "-")
-            "?reread" -> s.reread().let { if (it == null) q(out, "-") else write(it, out) }
-            "?handback" -> s.handBack().let { h -> q(out, esc(h.picked), esc(h.keys), h.record?.let { hex(LearnRecords.encode(it)) } ?: "-") }
-            "?passedon" -> s.passedOn()
-            "?reads" -> q(out, b(s.reads(SessionDump.unesc(f[1])[0])))
-            "?ends" -> q(out, b(s.endsInput(SessionDump.unesc(f[1])[0])))
-            "?typed" -> s.typed(SessionDump.unesc(f.getOrElse(1) { "" }))
-            "?props" -> q(out, b(s.takesEveryCharacter), b(s.picksByDigit), b(s.rereads), b(s.learning))
-            "?unblock" -> habits.blockUnder(Code(kind, f[1]), SessionDump.unesc(f[2]), on = false)
-            "?habit" -> {
-                val code = Code(kind, f[1])
-                val text = SessionDump.unesc(f[2])
-                q(out, habits.uses(code, Words.of(text)), habits.pinned(code)?.text?.let(::esc) ?: "-", b(text in habits.blockedUnder(code)), b(habits.knows(text)))
-            }
-            else -> error("no question ${f[0]}")
-        }
-    }
+        },
+        "?lookedup" to { s, f, out -> q(out, s.lookedUp(f[1].toInt())?.let(::esc) ?: "-") },
+        "?scope" to { s, f, out -> q(out, s.blockScope(f[1].toInt())?.name ?: "-") },
+        "?last" to { s, _, out -> q(out, s.lastCommit?.let { hex(LearnRecords.encode(it)) } ?: "-") },
+        "?reread" to { s, _, out -> s.reread().let { if (it == null) q(out, "-") else write(it, out) } },
+        "?handback" to { s, _, out -> s.handBack().let { h -> q(out, esc(h.picked), esc(h.keys), h.record?.let { hex(LearnRecords.encode(it)) } ?: "-") } },
+        "?passedon" to { s, _, _ -> s.passedOn() },
+        "?reads" to { s, f, out -> q(out, b(s.reads(SessionDump.unesc(f[1])[0]))) },
+        "?ends" to { s, f, out -> q(out, b(s.endsInput(SessionDump.unesc(f[1])[0]))) },
+        "?typed" to { s, f, _ -> s.typed(SessionDump.unesc(f.getOrElse(1) { "" })) },
+        "?props" to { s, _, out -> q(out, b(s.takesEveryCharacter), b(s.picksByDigit), b(s.rereads), b(s.learning)) },
+        "?unblock" to { _, f, _ -> habits.blockUnder(Code(kind, f[1]), SessionDump.unesc(f[2]), on = false) },
+        "?habit" to { _, f, out ->
+            val code = Code(kind, f[1])
+            val text = SessionDump.unesc(f[2])
+            q(out, habits.uses(code, Words.of(text)), habits.pinned(code)?.text?.let(::esc) ?: "-", b(text in habits.blockedUnder(code)), b(habits.knows(text)))
+        },
+    )
 
     /**
      * A stand-in pinyin under 笔画查字: letters typed as they are (`;` too once one is), its candidates the text, its

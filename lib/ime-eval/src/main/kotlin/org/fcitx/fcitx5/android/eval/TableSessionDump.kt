@@ -117,31 +117,39 @@ internal object TableSessionDump {
         fun on(name: String) = flags.getValue(name)
 
         fun set(name: String, arg: String) {
-            fun list() = if (arg == "-" || arg.isEmpty()) emptyList() else arg.split(',').map(SessionDump::unesc)
-            fun map() = if (arg == "-" || arg.isEmpty()) emptyMap() else arg.split(';').associate { p ->
-                SessionDump.unesc(p.substringBefore('=')) to p.substringAfter('=').split(',').map(SessionDump::unesc)
+            val act = sets[name]
+            if (act != null) {
+                act(arg)
+            } else {
+                require(name in flags) { "no setting @$name" }
+                flags[name] = arg == "on"
             }
-            when (name) {
-                "preset" -> options = PRESETS.getValue(arg)
-                "opt" -> options = option(options, arg)
-                "im" -> im = arg
-                "slips" -> slips = when (arg) {
+        }
+
+        private fun list(arg: String) = if (arg == "-" || arg.isEmpty()) emptyList() else arg.split(',').map(SessionDump::unesc)
+
+        private fun map(arg: String) = if (arg == "-" || arg.isEmpty()) emptyMap() else arg.split(';').associate { p ->
+            SessionDump.unesc(p.substringBefore('=')) to p.substringAfter('=').split(',').map(SessionDump::unesc)
+        }
+
+        private val sets: Map<String, (String) -> Unit> = mapOf(
+            "preset" to { arg -> options = PRESETS.getValue(arg) },
+            "opt" to { arg -> options = option(options, arg) },
+            "im" to { arg -> im = arg },
+            "slips" to { arg ->
+                slips = when (arg) {
                     "off" -> null
                     "-" -> TableSlips.SLIPS
                     else -> arg.split(',').let { (f, t) -> TableSlips.Costs(SlipCost(floor = f.toFloat()), t.toFloat()) }
                 }
-                "shared" -> shared = list()
-                "merged" -> merged = list()
-                "held" -> held = list().toSet()
-                "emoji" -> emoji = map()
-                "wphrases" -> wphrases = map()
-                "phrases" -> phrases = SessionDump.unesc(arg)
-                else -> {
-                    require(name in flags) { "no setting @$name" }
-                    flags[name] = arg == "on"
-                }
-            }
-        }
+            },
+            "shared" to { arg -> shared = list(arg) },
+            "merged" to { arg -> merged = list(arg) },
+            "held" to { arg -> held = list(arg).toSet() },
+            "emoji" to { arg -> emoji = map(arg) },
+            "wphrases" to { arg -> wphrases = map(arg) },
+            "phrases" to { arg -> phrases = SessionDump.unesc(arg) },
+        )
     }
 
     private val PRESETS = mapOf(
@@ -308,33 +316,37 @@ internal object TableSessionDump {
 
         private fun ask(f: List<String>) {
             val s = session!!
-            fun i(k: Int) = f[k].toInt()
-            when (f[0]) {
-                "?cand" -> s.candidates(i(1), i(2)).forEach { q(esc(it.text), esc(it.hint), it.readings.joinToString(",", transform = ::esc)) }
-                "?offers" -> q(s.offers(i(1)).sortedBy { it.bit }.joinToString(",") { it.name })
-                "?why" -> s.why(i(1)).let { w ->
+            (asks[f[0]] ?: error("no question ${f[0]}"))(s, f)
+        }
+
+        private val asks: Map<String, (TableSession, List<String>) -> Unit> = mapOf(
+            "?cand" to { s, f -> s.candidates(f[1].toInt(), f[2].toInt()).forEach { q(esc(it.text), esc(it.hint), it.readings.joinToString(",", transform = ::esc)) } },
+            "?offers" to { s, f -> q(s.offers(f[1].toInt()).sortedBy { it.bit }.joinToString(",") { it.name }) },
+            "?why" to { s, f ->
+                s.why(f[1].toInt()).let { w ->
                     q(*SessionDump.whyFields(w).toTypedArray())
                 }
-                "?reading" -> s.readingOf(i(1)).let { r ->
+            },
+            "?reading" to { s, f ->
+                s.readingOf(f[1].toInt()).let { r ->
                     if (r == null) q("-") else q(r.joinToString("\t") { w -> esc(w.text) + ":" + w.word + ":" + w.syllables.joinToString(" ") { Syllables.spelling(it) } })
                 }
-                "?scope" -> q(s.blockScope(i(1))?.name ?: "-")
-                "?reread" -> s.reread().let { if (it == null) q("-") else write(it) }
-                "?handback" -> s.handBack().let { h -> q(esc(h.picked), esc(h.keys), h.record?.let { hex(LearnRecords.encode(it)) } ?: "-") }
-                "?passedon" -> s.passedOn()
-                "?reads" -> q(b(s.reads(SessionDump.unesc(f[1])[0])))
-                "?ends" -> q(b(s.endsInput(SessionDump.unesc(f[1])[0])))
-                "?props" -> q(b(s.takesEveryCharacter), b(s.picksByDigit), b(s.rereads), b(s.learning))
-                "?heldback" -> s.heldBack(SessionDump.unesc(f[1]))
-                "?saved" -> q(saved!!.all().joinToString(",") { (c, t) -> esc(c) + ":" + esc(t) })
-                "?state" -> log.state.let { st -> q(st.version, st.tableWordsVersion, st.tableBlocksVersion, st.pins.size, st.tableWords.size) }
-                "?told" -> {
-                    q(told.joinToString(",", transform = ::esc))
-                    told.clear()
-                }
-                else -> error("no question ${f[0]}")
-            }
-        }
+            },
+            "?scope" to { s, f -> q(s.blockScope(f[1].toInt())?.name ?: "-") },
+            "?reread" to { s, _ -> s.reread().let { if (it == null) q("-") else write(it) } },
+            "?handback" to { s, _ -> s.handBack().let { h -> q(esc(h.picked), esc(h.keys), h.record?.let { hex(LearnRecords.encode(it)) } ?: "-") } },
+            "?passedon" to { s, _ -> s.passedOn() },
+            "?reads" to { s, f -> q(b(s.reads(SessionDump.unesc(f[1])[0]))) },
+            "?ends" to { s, f -> q(b(s.endsInput(SessionDump.unesc(f[1])[0]))) },
+            "?props" to { s, _ -> q(b(s.takesEveryCharacter), b(s.picksByDigit), b(s.rereads), b(s.learning)) },
+            "?heldback" to { s, f -> s.heldBack(SessionDump.unesc(f[1])) },
+            "?saved" to { _, _ -> q(saved!!.all().joinToString(",") { (c, t) -> esc(c) + ":" + esc(t) }) },
+            "?state" to { _, _ -> log.state.let { st -> q(st.version, st.tableWordsVersion, st.tableBlocksVersion, st.pins.size, st.tableWords.size) } },
+            "?told" to { _, _ ->
+                q(told.joinToString(",", transform = ::esc))
+                told.clear()
+            },
+        )
 
         private fun esc(s: String) = SessionDump.esc(s)
 

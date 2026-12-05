@@ -120,7 +120,7 @@ class EngineParityTest {
     private class Shown(private val random: Random) {
         fun named(line: String, out: CharSequence): String {
             if (!line.startsWith(Script.SHOWN)) return line
-            val (_, im, event, index) = line.split('\t')
+            val (im, event, index) = line.split('\t').drop(1)
             val at = out.lastIndexOf("\n=\t")
             val shown = if (at < 0) emptyList() else out.substring(at + 1).lines().firstOrNull { it.startsWith("c\t") }?.split('\t')?.drop(1).orEmpty()
             val i = index.toInt().coerceAtMost(maxOf(0, shown.size - 1))
@@ -375,8 +375,8 @@ class EngineParityTest {
         // words of the English fixture (lib/engine-rs/parity/english), some slipped
         val ENGLISH = listOf("the", "they're", "their", "im", "ill", "hello", "in", "good", "a", "teh", "dont", "te", "ob")
 
-        val EMOJI ="一\t😀 😁\n丁\t👍\n七\t🔥\n"
-        val CHAIZI = "yiyi\t一 丁 七\ndade\t三 上\nshi\t丄 丅\n"
+        const val EMOJI ="一\t😀 😁\n丁\t👍\n七\t🔥\n"
+        const val CHAIZI = "yiyi\t一 丁 七\ndade\t三 上\nshi\t丄 丅\n"
 
         val OWN = listOf("qwe", "rty", "uio", "p", "asd", "fgh", "jkl", "zxc", "vbn", "m")
 
