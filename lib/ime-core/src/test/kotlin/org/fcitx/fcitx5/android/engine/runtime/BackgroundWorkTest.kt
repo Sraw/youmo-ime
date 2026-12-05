@@ -6,7 +6,9 @@ package org.fcitx.fcitx5.android.engine.runtime
 
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.Executor
 import java.util.concurrent.RejectedExecutionException
@@ -47,6 +49,19 @@ class BackgroundWorkTest {
             assertThrows(row.thrown) { count.counted(row.executor).execute(row.work) }
             assertEquals(0, count.busy)
         }
+    }
+
+    // what a closing engine waits for: a write of its own still running, not work done before
+    @Test
+    fun awaitIdleWaitsTillTheLastCountedWorkHasRunOrTheTimeIsUp() {
+        assertTrue(work.awaitIdle(0))
+        val queued = ArrayList<Runnable>()
+        work.counted(Executor { queued += it }).execute {}
+        assertFalse(work.awaitIdle(10))
+        val ran = Thread { Thread.sleep(50); queued.single().run() }.apply { start() }
+        assertTrue(work.awaitIdle(10_000))
+        ran.join()
+        assertEquals(0, work.busy)
     }
 
     private fun throwing(t: Throwable) = Executor { throw t }

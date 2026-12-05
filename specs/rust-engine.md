@@ -52,6 +52,18 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
   in the middle of a key.
 - **Management door**: `LearningOp` → `LearningResult`, the command pattern the app's settings already
   use (word lists, blocking, importing a dictionary), plus a few queries.
+- **The app's door, `EngineDoors`** (ime-core `engine/runtime`): every call the app makes on an engine, wider than
+  the two above (the bridge's ink, glides, context and table keys; the settings pages' words, readings, cards, voice
+  and imports). `Engines` implements it; the binding's engine will too, so the app holds an `EngineDoors` and never
+  knows which. `EnginesHost` puts the typing door over either. Values the app keeps past the call or reads on other
+  threads cross by value, made with ime-core's public factories: `VoiceHomophones.of(words, own, chars, added)`
+  (used on the decoder thread and after the engine restarts), `RareGrid.of(...)` (the settings page), and
+  `VoiceEdits.Ask` with its `cells`.
+- **Which engine**: `EngineChoice` (ime-core), one a process in `EngineBridge`, makes Kotlin's unless a build
+  registered the Rust factory and its switch is on. Both engines read and write the same files, so closing one waits
+  (5 s) for its own writes of the user's data, log compactions and backups (`awaitWrites`), not warm-ups or reads
+  ahead. Writes that outlast it keep that kind of engine till the process restarts, and the next one made waits for
+  them first (30 s), so two engines never write one file.
 - **Platform ports**: none across the boundary. The platform hands over directories at start
   (`engine/`, `user/`); the engine reads with mmap and writes with `std::fs`, keeps its own clock and its
   own worker threads.
