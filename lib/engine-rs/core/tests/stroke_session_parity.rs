@@ -32,10 +32,10 @@ fn check(dump_name: &str) {
         data: &data,
         index: &index,
         strokes: &strokes,
-        words: &words,
+        words: std::rc::Rc::new(words),
         text_words: &text_words,
-        with_mainland: &with_mainland,
-        without: &without,
+        with_mainland: std::rc::Rc::new(with_mainland),
+        without: std::rc::Rc::new(without),
         char_info: Some(&char_info),
     };
     let expected = String::from_utf8(read("stroke-session", dump_name)).expect("UTF-8");

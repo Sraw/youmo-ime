@@ -77,7 +77,7 @@ pub struct TableRegistry<'d> {
 
 impl<'d> TableRegistry<'d> {
     /// `table(im)`: None where the shelf has no such table or it cannot be read.
-    pub fn table(&self, im: &str, shelf: &'d Shelf<'d>, learner: &mut Learner) -> Option<Rc<Table<'d>>> {
+    pub fn table(&self, im: &str, shelf: &Shelf<'d>, learner: &mut Learner) -> Option<Rc<Table<'d>>> {
         if let Some(t) = self.tables.borrow().get(im) {
             return Some(t.clone());
         }

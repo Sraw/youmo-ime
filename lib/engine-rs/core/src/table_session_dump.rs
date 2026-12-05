@@ -42,7 +42,7 @@ pub fn run<'d>(table: Rc<TableDictionary<'d>>, data: &'d PinyinData<'d>, script:
     let words = TextWords::new(&data.model, &index, ModelScores(&data.model));
     let model = UserModel::new(&data.dictionary, &data.vocabulary, Some(&index), None, false);
     let readings = char_readings_of(&data.dictionary, &data.vocabulary);
-    let lexicon = Lexicon { table, data, index: &index, words: &words, model: &model, readings: &readings };
+    let lexicon = Lexicon { table, data, index: &index, words: &words, model: &model, readings: Rc::new(readings) };
     let mut runner = Runner::new(&lexicon);
     for line in script.lines() {
         runner.line(line, out);
@@ -316,7 +316,7 @@ struct Lexicon<'d> {
     index: &'d WordIndex<'d, 'd>,
     words: &'d ModelWords<'d>,
     model: &'d UserModel<'d>,
-    readings: &'d CharReadings,
+    readings: Rc<CharReadings>,
 }
 
 /// `TableSessionDump.Runner`.
@@ -468,7 +468,7 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
             vocabulary: &x.data.vocabulary,
             dictionary: Some(&x.data.dictionary),
             coarse: None,
-            char_readings: x.readings,
+            char_readings: x.readings.clone(),
         };
         let reading_predictor = predictor();
         let (emoji, wphrases, held) = (c.emoji.clone(), c.wphrases.clone(), c.held.clone());

@@ -255,10 +255,10 @@ fn stroke_session_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>
         data: &data,
         index: &index,
         strokes: &strokes,
-        words: &words,
+        words: std::rc::Rc::new(words),
         text_words: &text_words,
-        with_mainland: &with_mainland,
-        without: &without,
+        with_mainland: std::rc::Rc::new(with_mainland),
+        without: std::rc::Rc::new(without),
         char_info: char_info.as_ref(),
     };
     let made = started.elapsed();

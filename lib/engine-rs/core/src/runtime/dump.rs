@@ -49,6 +49,7 @@ pub fn run_each<'d>(
 ) {
     let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
     let latin = LatinWords::of(&data.dictionary);
+    let words = super::shelf::Shelf::words_of(data, &index);
     // English's data when the files hold it, as the Kotlin assets read it
     let english_buf = blobs.load(super::assets::files::ENGLISH_DATA).ok();
     let english = english_buf.as_deref().and_then(|b| EnglishData::open(b, false).ok());
@@ -69,14 +70,14 @@ pub fn run_each<'d>(
         // a panic ends this script's lines, marked, and the next script runs
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             let user_latin = UserLatin::default();
-            let shelf = super::shelf::Shelf::new(data, &index, blobs, strokes.as_ref(), char_info.as_ref());
+            let shelf = super::shelf::Shelf::new(data, &index, blobs, strokes.as_ref(), char_info.as_ref(), &words);
             let assets = EngineAssets::new(data, &index, &latin, blobs, Box::new(|_| {}))
                 .with_english(english.as_ref())
                 .with_strokes(strokes.as_ref())
                 .with_char_info(char_info.as_ref())
                 .with_models(small.as_ref(), large.as_ref())
                 .with_user_latin(&user_latin)
-                .with_shelf(Some(&shelf));
+                .with_shelf(Some(shelf));
             let assets = Rc::new(assets);
             let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000), AtomicI32::new(8 * 3_600_000)));
             let clock = Clock::shared();

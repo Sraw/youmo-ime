@@ -33,11 +33,11 @@ pub struct StrokeSessionData<'d> {
     pub data: &'d PinyinData<'d>,
     pub index: &'d WordIndex<'d, 'd>,
     pub strokes: &'d Strokes<'d>,
-    pub words: &'d StrokeWords<'d, 'd>,
+    pub words: Rc<StrokeWords<'d, 'd>>,
     pub text_words: &'d ModelWords<'d, 'd>,
     /// The index with the mainland's orders, and without.
-    pub with_mainland: &'d StrokeIndex<'d, 'd>,
-    pub without: &'d StrokeIndex<'d, 'd>,
+    pub with_mainland: Rc<StrokeIndex<'d, 'd>>,
+    pub without: Rc<StrokeIndex<'d, 'd>>,
     pub char_info: Option<&'d CharInfo<'d>>,
 }
 
@@ -375,7 +375,7 @@ impl<'d> Runner<'d> {
     fn stroke(&mut self) -> StrokeSession<'d> {
         let d = self.d;
         let user = self.on("user");
-        let index = if self.on("mainland") { d.with_mainland } else { d.without };
+        let index = if self.on("mainland") { &d.with_mainland } else { &d.without };
         let habits: Arc<dyn Habits> = self.habits.clone();
         let forgets = self.habits.clone();
         let (held, readings) = (self.held.clone(), self.readings.clone());
@@ -384,7 +384,7 @@ impl<'d> Runner<'d> {
             index: d.index,
             words: d.text_words,
             scored_by_user: false,
-            strokes: self.on("strokes").then_some((index, d.words)),
+            strokes: self.on("strokes").then(|| (index.clone(), d.words.clone())),
             options: StrokeOptions {
                 page_size: self.page,
                 order_by_use: self.on("order"),

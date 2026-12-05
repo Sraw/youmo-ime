@@ -64,7 +64,7 @@ pub struct StrokeParts<'d> {
     /// [words] weighed with the user's words too, as the engine makes them (`TextWords` over pinyin's user scorer).
     pub scored_by_user: bool,
     /// None without the strokes' data: nothing found.
-    pub strokes: Option<(&'d StrokeIndex<'d, 'd>, &'d StrokeWords<'d, 'd>)>,
+    pub strokes: Option<(Rc<StrokeIndex<'d, 'd>>, Rc<StrokeWords<'d, 'd>>)>,
     pub options: StrokeOptions,
     /// 联想: none without.
     pub prediction: bool,
@@ -350,7 +350,7 @@ impl<'d> StrokeSession<'d> {
 
     // `charsFound` and `wordsFound`, as the finder ranks them with the user's habits
     fn find(&mut self) -> Vec<Found> {
-        let Some((index, words)) = self.p.strokes else { return Vec::new() };
+        let Some((index, words)) = &self.p.strokes else { return Vec::new() };
         let before = self.predictions.context(self.learning);
         let habits = self.p.habits.as_ref();
         let by_habits = |c: &Code| habits.blocked_under(c);

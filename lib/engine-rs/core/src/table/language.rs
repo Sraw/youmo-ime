@@ -23,7 +23,7 @@ pub struct TablePredictor<'d> {
     pub dictionary: Option<&'d PinyinDictionary<'d>>,
     /// The coarse words, which hold back predictions only.
     pub coarse: Option<CoarseWords>,
-    pub char_readings: &'d CharReadings,
+    pub char_readings: Rc<CharReadings>,
 }
 
 impl<'d> TablePredictor<'d> {
@@ -36,7 +36,7 @@ impl<'d> TablePredictor<'d> {
             user,
             user_weight: PREDICTOR_USER_WEIGHT,
             coarse: self.coarse.as_ref(),
-            char_readings: self.char_readings,
+            char_readings: &self.char_readings,
             after,
         }
     }
