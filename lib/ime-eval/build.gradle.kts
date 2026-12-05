@@ -82,7 +82,11 @@ val cargoEngine = tasks.register<Exec>("cargoEngine") {
     commandLine(cargo, "build", "--release", "--locked", "-p", "youmo-engine-cli")
     // a toolchain's cargo given by path finds its rustc beside it
     File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
-    inputs.files(fileTree(engineRs) { include("Cargo.*", "core/Cargo.toml", "core/src/**", "cli/Cargo.toml", "cli/src/**") })
+    inputs.files(
+        fileTree(engineRs) { include("Cargo.*", "core/Cargo.toml", "core/src/**", "cli/Cargo.toml", "cli/src/**") },
+        // what core reads with include_str!
+        fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") },
+    )
         .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
     outputs.file(engineRs.file("target/release/youmo-engine"))
 }

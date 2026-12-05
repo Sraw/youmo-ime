@@ -64,6 +64,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -331,7 +332,7 @@ class RustEnginesTest {
                 val name = m.name.substringBefore('-')
                 calls += name
                 if (name == "close") closed++
-                answers[name]?.invoke(args ?: emptyArray())
+                answers[name]?.invoke(args ?: emptyArray()) ?: DEFAULTS[name]
             } as RustEngineInterface
         }
     }
@@ -353,6 +354,33 @@ class RustEnginesTest {
         assertEquals(listOf(5L, 0L), asked)
         assertEquals(1, fake.closed)
         assertTrue(fake.calls.indexOf("closeEngine") < fake.calls.indexOf("awaitWrites"))
+    }
+
+    // the provider reads them after a switch back to Kotlin's: a handle let go would throw
+    @Test
+    fun theCountsAreReadAfterTheHandleIsLetGo() {
+        val fake = Fake(mutableMapOf("awaitWrites" to { _ -> true }, "panics" to { _ -> 2 }, "busy" to { _ -> 1L }, "kernel" to { _ -> "SDOT" }))
+        val engines = RustEngines(parts(), fake.open)
+        assertEquals(1L, engines.busy)
+        engines.close()
+        assertTrue(engines.awaitWrites(5))
+        fake.calls.clear()
+        assertEquals(0L, engines.busy)
+        assertEquals(2, engines.panics)
+        assertEquals("SDOT", engines.kernel)
+        assertTrue("waited for once: the handle is not asked again", engines.awaitWrites(5))
+        assertEquals(emptyList<String>(), fake.calls)
+        assertEquals(1, fake.closed)
+    }
+
+    // a factory throwing past the engine's open leaves no one to close it: its writes would go on beside the next engine's
+    @Test
+    fun anEngineThatFailsAfterItsOpenIsClosed() {
+        // a proxy cannot throw the binding's checked EngineException: a panic as the door turns it ([thrown])
+        val fake = Fake(mutableMapOf("setSettings" to { _ -> throw IllegalStateException("the Rust engine panicked") }, "awaitWrites" to { _ -> true }))
+        assertThrows(IllegalStateException::class.java) { RustEngines(parts(), fake.open) }
+        assertTrue(fake.calls.indexOf("closeEngine") in 0 until fake.calls.indexOf("awaitWrites"))
+        assertEquals(1, fake.closed)
     }
 
     @Test
@@ -563,10 +591,17 @@ class RustEnginesTest {
         rust.useHabits = false
         val thrown = runCatching { rust.make(PINYIN) }.exceptionOrNull()
         assertEquals("text:Missing", thrown?.message)
+        // and answered as Kotlin's with no data answers them: the app tells every engine these as it is made
+        val kotlin = Engines({ throw FileNotFoundException(it) }, null, offHostThread = null).apply { useHabits = false }
+        assertEquals(kotlin.useHabits, rust.useHabits)
+        assertEquals(kotlin.learning(null, BackupOp.SetAuto(true)), rust.learning(null, BackupOp.SetAuto(true)))
+        kotlin.close()
         rust.close()
     }
 
     private companion object {
+        // what the binding answers where a test names nothing: a null would not unbox
+        val DEFAULTS = mapOf<String, Any>("panics" to 0, "busy" to 0L, "kernel" to "PORTABLE", "awaitWrites" to true)
         const val PINYIN = InputMethodCatalog.PINYIN
         val SETTINGS = EngineSettings(modelLevel = ModelLevel.LOW)
         val libc: LibC = Native.load("c", LibC::class.java)

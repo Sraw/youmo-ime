@@ -40,8 +40,10 @@ import kotlin.concurrent.thread
  *     adb shell content call --uri content://<package>.rust.engine --method get
  *
  * Both answer the switch (`pref`), the engine made last (`inUse`: KOTLIN, RUST, or none yet), a switch waiting for
- * the process to restart (`kept`), why Rust's was not made (`failed`), its `panics`, `kernel` and `busy`; `set` also
- * whether the instance `restarted` (false while it was still starting: then the engine is not yet the one asked).
+ * the process to restart (`kept`), why Rust's was not made (`failed`), the panics thrown at its doors so far
+ * (`panics`), and of the Rust engine made last its `kernel`, `busy` and all its panics, its own threads' too
+ * (`enginePanics`); `set` also whether the instance `restarted` (false while it was still starting: then the engine
+ * is not yet the one asked).
  */
 class RustEngineSwitch : ContentProvider() {
 
@@ -89,6 +91,7 @@ class RustEngineSwitch : ContentProvider() {
         current?.let { e ->
             out.putString("kernel", e.kernel)
             out.putLong("busy", e.busy)
+            out.putInt("enginePanics", e.panics)
         }
         return out
     }
@@ -106,7 +109,7 @@ class RustEngineSwitch : ContentProvider() {
         private const val APP_WAIT_MS = 10_000L
         private const val POLL_MS = 50L
 
-        // past this many panics in a process the engine goes back to Kotlin's, as a restart does
+        // past this many panics at one engine's doors it goes back to Kotlin's, as a restart does
         private const val PANICS_TILL_KOTLIN = 3
 
         /** The Rust engine made last; its counts read on any thread. */
@@ -126,18 +129,38 @@ class RustEngineSwitch : ContentProvider() {
             choice.rust = ::make
             choice.rustWanted = { AppPrefs.getInstance().internal.rustEngine.getValue() }
             choice.onRustFailed = { Timber.e(it, "the Rust engine was not made: Kotlin's types") }
+            // Rust's told in make, before it opens them
+            choice.onMade = { bridge, kind -> if (kind == EngineChoice.Kind.KOTLIN) bridge.userDir()?.parentFile?.let { wrote(it, kind) } }
         }
 
         /** Made where Kotlin's would be, on the host's thread, after the engine before has closed with its writes done. */
         internal fun make(bridge: EngineBridge, choice: EngineChoice<EngineBridge> = EngineBridge.choice): EngineDoors {
             val userDir = bridge.userDir()?.let(bridge::restored)
-            userDir?.parentFile?.let { files -> if (copies(choice, files)) copy(files) }
+            userDir?.parentFile?.let { files ->
+                if (copies(choice, files)) copy(files)
+                // before it opens them: one that ends the process at its start is still known to have written
+                wrote(files, EngineChoice.Kind.RUST)
+            }
+            panics.set(0)
             return RustEngines(parts(bridge, userDir)).also { current = it }
         }
 
-        /** A switch from Kotlin's engine in this process, or the first ever: what Kotlin's wrote is what a restore puts back. */
-        internal fun copies(choice: EngineChoice<*>, files: File) =
-            choice.kept == null && (choice.inUse == EngineChoice.Kind.KOTLIN || (choice.inUse == null && !EngineBeforeRust.copyOf(files).exists()))
+        /**
+         * What Kotlin's engine wrote last, so what a restore puts back, whichever process it was in; never while a
+         * close timed out (its writes half done). Not told (a build before the marker): only if there is no copy.
+         */
+        internal fun copies(choice: EngineChoice<*>, files: File) = choice.kept == null &&
+            when (EngineBeforeRust.wroteLast(files)) {
+                EngineChoice.Kind.RUST -> false
+                EngineChoice.Kind.KOTLIN -> true
+                null -> !EngineBeforeRust.copyOf(files).exists()
+            }
+
+        private fun wrote(files: File, kind: EngineChoice.Kind) = try {
+            EngineBeforeRust.wrote(files, kind)
+        } catch (e: IOException) {
+            Timber.e(e, "which engine wrote the user's data last not kept")
+        }
 
         private fun copy(files: File) = try {
             EngineBeforeRust.copy(files)

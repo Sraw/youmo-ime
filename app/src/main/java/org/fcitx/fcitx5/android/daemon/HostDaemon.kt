@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import org.fcitx.fcitx5.android.core.EngineBridge
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.HostInstance
 import org.fcitx.fcitx5.android.core.HostLifecycle
@@ -20,6 +21,7 @@ import org.fcitx.fcitx5.android.core.whenReady
 import org.fcitx.fcitx5.android.daemon.HostDaemon.connect
 import org.fcitx.fcitx5.android.daemon.HostDaemon.disconnect
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationManager
+import org.fcitx.fcitx5.android.engine.runtime.EngineChoice
 import org.fcitx.fcitx5.android.utils.appContext
 import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
@@ -199,10 +201,15 @@ object HostDaemon {
         }
     }
 
-    /** Stops regardless of clients, before importing user config; restart the app soon after. False if it stayed starting: the import must not go on. Blocks. */
+    /**
+     * Stops regardless of clients, before importing user config; restart the app soon after. False if it stayed
+     * starting, or an engine closed before still writes its files past [EngineChoice.LINGER_WAIT_MILLIS] (a stop on
+     * the main thread does not wait for them): the import must not go on. Blocks.
+     */
     fun stopFcitx(): Boolean {
         if (testConnection != null) return true
-        return stopOnceStartedUnderLock(realFcitx.lifecycle.stateFlow, RESTART_WAIT_MS) { realFcitx.stop() }
+        return stopOnceStartedUnderLock(realFcitx.lifecycle.stateFlow, RESTART_WAIT_MS) { realFcitx.stop() } &&
+            EngineBridge.choice.awaitClosed(EngineChoice.LINGER_WAIT_MILLIS)
     }
 
     /** [stopFcitx]'s body with the state and stop passed in, so a test runs it whole. */

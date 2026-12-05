@@ -144,10 +144,18 @@ class EngineBridge {
     /** Made when first used ([choice]), and again after [close]; fcitx thread only. */
     val engines: EngineDoors
         get() = made ?: choice.make(this).also {
-            it.useHabits = AppPrefs.getInstance().internal.useHabits.getValue()
-            it.learning(null, BackupOp.SetAuto(AppPrefs.getInstance().internal.learningAutoBackup.getValue()))
+            // kept before it is told the app's settings: one made anew at each use would never be closed
             made = it
+            preferred(it)
         }
+
+    private fun preferred(engines: EngineDoors) = try {
+        engines.useHabits = AppPrefs.getInstance().internal.useHabits.getValue()
+        engines.learning(null, BackupOp.SetAuto(AppPrefs.getInstance().internal.learningAutoBackup.getValue()))
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        // the doors that need them say so as they are used
+        Timber.e(e, "the engine did not take the app's settings")
+    }
 
     private fun kotlinEngines() = Engines(
         blobs = ::asset,
@@ -224,13 +232,20 @@ class EngineBridge {
         null
     }
 
-    /** Once fcitx has exited, on its thread; an input method that could not load is tried again on the next engine. */
-    fun close() {
-        made?.let { if (!choice.close(it)) Timber.w("the engine still writes after its close: %s kept till the process restarts", choice.kept) }
-        made = null
-        unloadable.clear()
-        // a view made before the next engine speaks would show this one's syllables or word
-        EngineState.reset()
+    /**
+     * Once fcitx has exited, on its thread; an input method that could not load is tried again on the next engine.
+     * Not [waits] (the main thread stops the host), the engine's writes are waited for by the next one ([EngineChoice.close]).
+     */
+    fun close(waits: Boolean = true) {
+        try {
+            made?.let { if (!choice.close(it, waits)) Timber.w("the engine still writes after its close: %s kept till the process restarts", choice.kept) }
+        } finally {
+            // a closed engine is never handed out again, even one whose close threw
+            made = null
+            unloadable.clear()
+            // a view made before the next engine speaks would show this one's syllables or word
+            EngineState.reset()
+        }
     }
 
     // the text pack read through here, keys queued behind it: logged so a slow device's wait shows
@@ -493,7 +508,11 @@ class EngineBridge {
     fun learning(op: LearningOp, im: String, shown: (String) -> String = { it }, act: (event: Int, index: Int, text: String) -> Boolean): Pair<LearningResult, Boolean> {
         // the switch's preference is the app's to set, on main: read when the engine is made
         val result = engines.learning(im, op, shown, act)
-        if (result is LearningResult.Cleared) RecentlyUsed.clear(recentsSince(result.fromMinute))
+        if (result is LearningResult.Cleared) {
+            RecentlyUsed.clear(recentsSince(result.fromMinute))
+            // what was cleared is in the copy too, which a restore would bring back
+            userDir()?.parentFile?.let(EngineBeforeRust::forget)
+        }
         return result to shownAnew(op, im, result)
     }
 
