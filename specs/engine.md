@@ -305,12 +305,15 @@ its learning still its own), and handwriting and the tables keep the text before
    candidates are ranked by them (`HabitRanker`, through `session/HabitOrder`): the user's first
    under (code, word before) after two corrections, a word corrected to twice and used more than
    the decoder's first across the words before, then the words used there, the user's own words,
-   the decoder's; a pin in front. A word demoted there (往后排, `LearnState.demoted`, event `Demote` 18, row
+   the decoder's; a pin in front. A glided input (`PressedKeys.glided`) has no keys: its picks are filed under the
+   words' full pinyin (`CommitRecorder.code`), and its levels, pins and demotions under the full pinyin its letters
+   spell exactly (`HabitOrder.code`; 双拼's and the nine keys' glides too), so a glide ranks as tapping that 全拼
+   does; a fuzzy-read word picked there is filed under its own reading. A word demoted there (往后排, `LearnState.demoted`, event `Demote` 18, row
    `DemoteRow` 50; pinyin's by text and reading under the keys pressed, a table's and the strokes' by the
    simplified text alone) leaves the first page once, as a list is made (`session/Demotions`: what was handed
    out never moves, a custom phrase at its order keeps its place), till a PICK row of it under that code
    (`LearnState.commit`, `HabitRanker.matches`; undoing that commit demotes it again) or a pin of it there
-   lifts it; the first page alone offers it (`OfferRules`), English, handwriting and glides never. Text of none's (2–4 Han characters) committed twice within 30
+   lifts it; the first page alone offers it (`OfferRules`), English, handwriting and a glide's other readings never. Text of none's (2–4 Han characters) committed twice within 30
    typing days becomes the user's word (`Mine`, never expiring). The decoder's and 联想's counts
    are the words' uses in the last 30 typing days (`user/HabitCounts` fills `UserModel`: all anew
    on a new typing day, a forget or an undo; a commit's words and a word formed, with its pairs,

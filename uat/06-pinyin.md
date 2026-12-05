@@ -367,6 +367,12 @@
 - **预期**：提示条写「已把「A」往后排」，撤销后 A 回到第一个；第二次往后排后 A 的菜单里有 **取消往后排**、没有 **往后排**，为什么排在这写「你让它在这串键下往后排了，选它一次就恢复」；取消往后排后提示「已取消往后排「A」」，A 回到第一个。固定了的词菜单里没有 **往后排**；固定一个往后排了的词，往后排取消。
 - **JVM**：ime-core `EnginesLearningTest.aDemotionIsMadeFromTheMenuListedAndTakenOff`（菜单项、撤销、为什么排在这、列表）、`DemoteControlTest.aPinsUndoDemotesTheWordAgain`；app `CandidateLearningMenuTest.aDemotionIsWordedDoneWithItsUndoAndSaidInWhy`（菜单和提示的字、不用确认）；设备上不跑。
 
+### PY-182 [P1] 滑行打出的候选按学到的顺序排：固定、选过的、往后排，和点着打全拼一样
+- **前提**：B0，**通用输入** 的 **在键上划** 里选 **滑行输入**。
+- **操作**：点 x i a n，在候选里点「西安」上屏；再点一次 x i a n 点「西安」；划 x-i-a-n，看第一个；清空，划 n-i，长按第一个候选 A 选 **往后排**，看候选栏；清空，点 n i，看候选栏；清空，划 n-i，展开点 A 上屏；再划 n-i。
+- **预期**：划 xian 第一个是「西安」（点着打两次学到的，滑行一样算）；划 ni 时第一个候选的菜单里有 **往后排**，选了以后 A 排到第一页后面；点着打 ni 也一样排在后面（同一串全拼）；划 ni 点 A 上屏以后再划 ni，A 回到第一个。滑行第一个后面多给的另外读法的词菜单里没有 **往后排**。双拼、九键上滑行也按全拼算。
+- **JVM**：ime-core `PinyinSessionGlideHabitTest.aGlideRanksByWhatTappingFullPinyinLearned`（点着打学到的，滑行照样排；什么都没学时和不学习时一样）、`PinyinSessionGlideHabitTest.aGlidedWordIsDemotedTillPicked`（滑行里往后排、点着打也算、滑行里选一次恢复）；设备上不跑。
+
 ## 学词
 
 ### PY-34 [P0] 一段段选出的名字，上屏两次成为你的词，也进简拼

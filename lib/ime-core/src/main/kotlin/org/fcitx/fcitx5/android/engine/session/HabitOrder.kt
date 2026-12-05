@@ -97,7 +97,7 @@ internal class HabitOrder(
         override fun spelled(kind: String, words: Words) = habits.spelled(kind, words)
     }
 
-    /** The levels of [graph] from [from], with the decoder's [read] and [first] after [prev]; none where nothing ranks ([prev] null) or the keys were glided. */
+    /** The levels of [graph] from [from], with the decoder's [read] and [first] after [prev]; none where nothing ranks ([prev] null). */
     fun levels(graph: SyllableGraph, from: Int, prev: String?, first: Candidate?, read: List<Candidate>): List<Level> {
         if (prev == null || !habits.learns) return emptyList()
         addedNow()
@@ -117,8 +117,7 @@ internal class HabitOrder(
     }
 
     private fun level(graph: SyllableGraph, from: Int, end: Int, prev: String, present: MutableSet<String>, low: Float, habitsOnly: Boolean = false): Level? {
-        if (recorder.pressed.glided(from, from + end)) return null
-        val code = recorder.code(from, from + end, emptyList())
+        val code = code(graph, from, end).takeIf { it.keys.isNotEmpty() } ?: return null
         val pinned = habits.pinned(code)
         val firstHere = habits.first(code, prev)
         val used = habits.used(code)
@@ -145,6 +144,38 @@ internal class HabitOrder(
         if (!habitsOnly) alone(graph, typedStarts).forEach(::add)
         val gate = gate(graph, end, typedStarts)
         return Level(end, code, prev, injected.map { Candidate(it.text, it.end, low, it.words, it.ends) }, habitsHere, recorded.mapTo(HashSet()) { it.text }, gate, toneOff)
+    }
+
+    /**
+     * What [graph]'s input from [from] to [end] is ranked, pinned and demoted under: its keys, or a glide's as the full
+     * pinyin it spells whole (a glide's letters are no keys, its picks filed by their full pinyin); failing that
+     * [words]' full pinyin, as their commit is filed.
+     */
+    fun code(graph: SyllableGraph?, from: Int, end: Int, words: List<Word> = emptyList(), slips: Map<Int, Char> = emptyMap()): Code {
+        if (graph == null || !recorder.pressed.glided(from, from + end)) return recorder.code(from, from + end, words, slips)
+        return spelledWhole(graph, end)?.let { Code(Kinds.FULL, it) } ?: recorder.code(from, from + end, words, slips)
+    }
+
+    // the syllables [graph] reads exactly to [end], no fuzzy, slip or lone key: one spelling whichever way (xian, xi'an)
+    private fun spelledWhole(graph: SyllableGraph, end: Int): String? {
+        val dead = BooleanArray(end + 1)
+        fun go(at: Int): String? {
+            if (at == end) return ""
+            if (dead[at]) return null
+            for (e in graph.edges(at)) {
+                val exact = exactSyllable(graph, e, end) ?: continue
+                go(graph.to(e))?.let { return Syllables.spelling(exact) + it }
+            }
+            dead[at] = true
+            return null
+        }
+        return go(graph.start)
+    }
+
+    private fun exactSyllable(graph: SyllableGraph, e: Int, end: Int): Int? {
+        if (graph.kind(e) != Kind.SYLLABLE || graph.readsOtherwise(e) || graph.to(e) > end) return null
+        val m = graph.matches(e)
+        return (0 until m.size).firstOrNull { m.flags(it) == 0 }?.let(m::syllable)
     }
 
     // own and added words the input reads to [end], under every code; then a page of imported ones in their slot
