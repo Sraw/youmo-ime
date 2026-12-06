@@ -26,7 +26,7 @@ fun tinyEngineSide(home: File, blobs: Blobs, wrap: (Engines, EngineHost) -> Engi
         override fun data() = HostConfig(File(home, "data"), writable = true)
         override fun config() = HostConfig(File(home, "config"), writable = true)
         override fun start() = Unit
-        override fun close() = Unit
+        override fun close(waits: Boolean) = Unit
     }
 
 /** Started and ready; [firstRun] since AppPrefs outlives the sandbox. [beforeStart] for what must see the first event (eventFlow keeps no replay). */

@@ -58,6 +58,7 @@ class RustEngineSwitchTest {
         switch.setValue(false)
         engineDir.deleteRecursively()
         EngineBeforeRust.copyOf(files).deleteRecursively()
+        File(files, "engine-writer").delete()
     }
 
     @Test
@@ -74,6 +75,11 @@ class RustEngineSwitchTest {
         switch.setValue(false)
         assertSame(kotlinDoors, choice.make(bridge))
         assertEquals(KOTLIN, choice.inUse)
+        // the provider's get after the switch back: the Rust engine's handle is let go, its counts still read
+        val last = RustEngineSwitch.current!!
+        assertEquals(0L, last.busy)
+        assertTrue(last.kernel.isNotEmpty())
+        assertEquals(0, last.panics)
     }
 
     @Test
@@ -91,9 +97,10 @@ class RustEngineSwitchTest {
         val choice = choice()
         assertTrue("the first ever", RustEngineSwitch.copies(choice, files))
         EngineBeforeRust.copy(files)
-        assertFalse("a restart with Rust's: the copy is Kotlin's still", RustEngineSwitch.copies(choice, files))
+        assertFalse("not told who wrote last, and a copy: kept", RustEngineSwitch.copies(choice, files))
         choice.make(EngineBridge())
-        assertTrue("from Kotlin's in this process", RustEngineSwitch.copies(choice, files))
+        assertEquals(KOTLIN, EngineBeforeRust.wroteLast(files))
+        assertTrue("from Kotlin's", RustEngineSwitch.copies(choice, files))
         writesDone = false
         assertFalse(choice.close(kotlinDoors))
         assertEquals(KOTLIN, choice.kept)
@@ -105,6 +112,24 @@ class RustEngineSwitchTest {
         assertFalse(EngineBeforeRust.copyOf(files).exists())
     }
 
+    // what decides is who wrote last, across processes: Kotlin's weeks since an old copy are copied anew
+    @Test
+    fun aRestartedProcessCopiesWhatKotlinsWroteSinceTheLastCopy() {
+        File(EngineBeforeRust.copyOf(files).apply { mkdirs() }, "log").writeText("weeks ago")
+        EngineBeforeRust.wrote(files, KOTLIN)
+        switch.setValue(true)
+        val rust = choice().make(EngineBridge())
+        assertEquals("kotlin's", File(EngineBeforeRust.copyOf(files), "log").readText())
+        assertEquals(RUST, EngineBeforeRust.wroteLast(files))
+        val choice = choice()
+        assertTrue(choice.close(rust))
+        // restarted with Rust's: what it wrote is not copied over Kotlin's
+        File(engineDir, "log").writeText("rust's")
+        assertTrue(choice().make(EngineBridge()) is RustEngines)
+        assertEquals("kotlin's", File(EngineBeforeRust.copyOf(files), "log").readText())
+        RustEngineSwitch.current?.let { choice.close(it) }
+    }
+
     @Test
     fun theCopyIsPutBackWhole() {
         assertFalse("no copy", EngineBeforeRust.restore(files))
@@ -114,8 +139,9 @@ class RustEngineSwitchTest {
         assertTrue(EngineBeforeRust.restore(files))
         assertEquals("kotlin's", File(engineDir, "log").readText())
         assertFalse(File(engineDir, "more").exists())
-        assertFalse(EngineBeforeRust.copyOf(files).exists())
+        assertEquals("kept: the switch may still be on", "kotlin's", File(EngineBeforeRust.copyOf(files), "log").readText())
         assertFalse(File(files, "engine.old").exists())
+        assertFalse(File(files, "engine.tmp").exists())
         assertNull(engineDir.listFiles { f -> f.name == "more" }?.firstOrNull())
     }
 }
