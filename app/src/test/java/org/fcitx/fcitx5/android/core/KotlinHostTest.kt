@@ -629,7 +629,7 @@ class KotlinHostTest {
     fun aStopWhoseCloseThrowsStillLetsTheHostStartAgain() {
         fcitx.stop()
         val closing = object : KotlinHost.EngineSide by ScriptedEngine(home) {
-            override fun close() = error("close failed")
+            override fun close(waits: Boolean) = error("close failed")
         }
         fcitx = KotlinHost(appContext, closing)
         repeat(2) {
@@ -638,6 +638,22 @@ class KotlinHostTest {
             assertThrows(ExecutionException::class.java) { fcitx.stop() }
             assertEquals(HostLifecycle.State.STOPPED, fcitx.lifecycle.currentState)
         }
+        start() // tearDown stops this one
+    }
+
+    // the main thread waits for the stop: the engine's close there waits for no writes (an ANR), elsewhere it does
+    @Test
+    fun aStopOnTheMainThreadDoesNotWaitForTheEnginesWrites() {
+        fcitx.stop()
+        val waited = ArrayList<Boolean>()
+        val closing = { s: ScriptedEngine -> object : KotlinHost.EngineSide by s { override fun close(waits: Boolean) { waited += waits } } }
+        start(closing)
+        assertTrue(Looper.getMainLooper().isCurrentThread)
+        fcitx.stop()
+        start(closing)
+        val off = Thread { fcitx.stop() }.apply { start() }
+        off.join(WAIT_MILLIS)
+        assertEquals(listOf(false, true), waited)
         start() // tearDown stops this one
     }
 

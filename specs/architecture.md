@@ -87,6 +87,9 @@ One process. Inside it:
   thread puts in place. Closing the engine (`EngineBridge.close`, through `EngineChoice`) waits on the host thread up
   to 5 s for this engine's own compactions and backups, counted apart from the process's `BackgroundWork`; if they
   outlast that, the next engine is made only after they end (up to 30 s more), and of the same kind till the process restarts.
+  A stop called on the main thread (the last client's `HostDaemon.disconnect`, from `onDestroy`/`onCleared`) waits
+  for the host thread, so there the close does not wait: the next engine's make waits those 5 s instead, on the host
+  thread. `HostDaemon.stopFcitx`, before files are replaced, waits for an engine closed so (`EngineChoice.awaitClosed`).
 - **`engine-warm-up`** (`Engines`' `warmUps`, `JvmThreads.each`): a daemon thread for each warm-up (a `WarmUp`, its steps in order), once for each `Engines` (made
   anew as the host starts again after it stopped, `EngineBridge.close()`): pinyin's data and word index
   as the first field starts in a Chinese input method (全拼, 双拼, 九键, a table; not in

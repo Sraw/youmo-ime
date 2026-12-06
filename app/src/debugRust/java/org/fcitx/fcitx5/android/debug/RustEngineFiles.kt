@@ -65,7 +65,13 @@ internal object RustEngineFiles {
         val tmp = File(file.path + ".tmp")
         return try {
             tmp.parentFile?.mkdirs()
-            appContext.assets.open(path).use { input -> tmp.outputStream().use { input.copyTo(it) } }
+            appContext.assets.open(path).use { input ->
+                tmp.outputStream().use { out ->
+                    input.copyTo(out)
+                    // whole on disk before the name: only the name is checked after
+                    out.fd.sync()
+                }
+            }
             if (!tmp.renameTo(file)) throw IOException("cannot name $file")
             file
         } catch (e: IOException) {

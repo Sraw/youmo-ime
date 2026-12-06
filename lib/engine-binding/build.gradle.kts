@@ -40,7 +40,11 @@ val cargoHostFfi = tasks.register<Exec>("cargoHostFfi") {
     commandLine(cargo, "build", "--locked", "--profile", "android-dev", "--lib", "-p", "youmo-engine-ffi")
     // a toolchain's cargo given by path finds its rustc beside it
     File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
-    inputs.files(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**") })
+    inputs.files(
+        fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**") },
+        // what core reads with include_str!
+        fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") },
+    )
         .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
     outputs.file(hostLib)
 }
