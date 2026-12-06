@@ -8,6 +8,76 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ---
 
+## 0.7.1（2026-12-04）
+
+### 主要变化
+
+- **五笔 98 版**：五笔和五笔拼音的设置里新的 **版本** 选 86 版（默认）或 98 版，两个输入法跟着同一个选择，改了马上生效。98 版的码表来自 98五笔小组的 98wubi-tables（含词组）；组词规则、万能键 `z`、拼音反查、按偏的键、自动上屏、逐字打出后记住成词都和 86 版一样，**按键显示** 选键名或全部字根时画 98 版自己的键名和字根。两个版本学到的（记住的词、调频的顺序、固定首位、往后排、按码屏蔽）各记各的，来回换都还在；用户词库里 98 版学到的写「五笔98」。98 版的码表在新的 **文字包 v2** 里：不用 98 版不必更新文字包，v1 照常能用，这时 **版本** 里写「98 版（需要文字包 v2）」。
+- 长按候选多了 **往后排**：常出又用不上的词，在这串键下挪到第一页后面（默认从第 8 个起，按 **每页候选数** 算），不屏蔽、还打得出。只在第一页的候选上有；拼音的各种键盘、码表、笔画都能用。在这串键下选它一次或固定它就恢复；**用户词库 → 往后排的词** 里能取消；清掉最近不清它，备份恢复带上它。
+- 滑行划出的词也按学到的排：固定首位、用过的顺序、往后排在滑行里和点着打这串全拼时一样生效（双拼、九键也是）。
+- 新开关 **简拼**（**通用输入 → 拼音**，默认开，和以前一样）：关掉后只打声母不再出词，只按完整的音节和最后一个没打完的音节读（`zhongg` 照旧是「中国」，`zg` 不再出「中国」）；双拼只打声母、九键拼不成音节时按声母读、乱序17 两个键读成两个声母（x f「相反」）都跟着关，长句联想只打声母的那条、常用词的首字母键也不再出。全拼、双拼、九键、14 键、18 键、注音都管，码表的拼音反查不管。
+- 双拼新开关 **按偏到键中间也纠**（**双拼** 页，默认关，关掉简拼后才能开）：两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 `xoxp` → 谢谢，`jbrm` → 今天）。
+- 密码框里栏上是工具栏，不再被 1–0 数字行占满：要输数字点工具栏第一个按钮 **数字行**，在数字行上往右划回到工具栏。
+- 数字键盘只有一种：电话、日期时间框也打开和 **123**、别的数字框同一块数字键盘，左列都是 `+ - * / % , : ( ) #`，不再有空着的格子。**按键字符和快捷键 → 滑动列** 拿掉了 **电话**、**日期时间** 两类（七类变五类），数字框里九键左列和布局的滑动列也不再按框换；这两类里改过的不再保留，备份里的也不恢复，要用的符号请加到 **数字键盘** 那一类。
+- 点麦克风说话结束得更快：说完点麦克风或这一层，屏上已经显示的字（带下划线的待定文字也算）马上上屏、这一层马上收起，不再多录一会儿、等最后一次识别。所以说完要等最后几个字显示出来再点，还没显示的不会上屏。按住空格说话不变。
+
+### 小改动
+
+- 工具栏能放 **全角** 和 **中英文标点**（**设置 → 按键 → 工具栏按钮** 里勾上，默认不勾），图标跟着开关变，和 ⋯ 面板里的一样。
+- 长按地球键弹出的 **选择输入法** 框下面多了 **系统输入法设置**，打开系统的输入法设置；引导的「选为默认输入法」页下面也多一行 **打开系统的输入法设置**，系统的列表弹不出来或里面没有幽默时用它。
+- 剪贴板新开关 **点过的条目移到最前**（**剪贴板与表情**，默认开，和以前一样）：关掉后点了粘贴不挪位置，最近只按复制的先后排；开着时点栏上的剪贴板提示粘贴、切词上屏也算点过。
+- 栏上的剪贴板提示长按打开这一条的 **切词**（和剪贴板面板里长按 → 切词一样），返回和上屏后都回到键盘；以前长按是打开编辑页。
+- 编码行里纠过的地方颜色淡一些（用主题里候选注释的颜色）：拼音、双拼按纠错读出的音节，码表按偏的键改读的那个键。输入框里的编码不变色。
+- 内置的注音全键盘、注音九键的键分了组（`initial` 声母、`medial` 介音、`final` 韵母、`tone` 声调），主题写一条 `zhuyin/*.initial` 就给一组键上色。
+- 主题制作网页：键盘的选择从「环境」里挪到预览上方的一排按钮，加了 **乱序17**（布局制作页也有）；**按键** 的范围能多选（按住 Shift 点，或点 **加选**），还能选 **一组键**（按上面的分组）。
+- 主题可以在部位后面写状态：`picker categories:selected` 和 `picker:selected categories` 一样（这样写的主题要 0.7.1）。
+
+### 修复
+
+- 展开候选或往后翻以后点一个词，上屏的是另一个：乱序17 打 `xiu tian` 点「秀」上屏「相反」，双拼点「断」上屏它上面的字，全拼点导入的词也会错位；分页时按数字键也会选到别的词，长按候选的删除、固定有时没反应。现在已经显示出来的候选位置不再变，点的、按数字选的、长按的就是看到的那个。
+- 搜索框和带下拉补全的框里，英文不出单词提示、不纠错，九键英文变成连按：这两种框现在和普通输入框一样。应用明确要求不提示的框照旧不提示。
+- 有背景图的主题，键盘下面导航栏那一条和键盘颜色不一样（一条色带）：导航栏和键盘左右留的边现在接着键盘最下面的颜色。系统自己给导航栏上色的手机（以前只认三星 One UI）也一样：用主题写的导航栏颜色，没写时用背景图最下面一行的颜色，再没有用键盘的颜色。主题里三个以上色标的渐变按写的百分数位置画（以前位置会错）。
+- 开着繁体输出时屏蔽「臺」没用（打 tai 照样出「臺」）：现在转出来的繁体字被屏蔽（或被生僻字屏蔽挡着）时，保留原来的简体字（「台」）。
+- 键上自己设了上滑或下滑（比如下滑 = 笔画：横），开着笔画筛选打拼音时一滑却画成了笔画（「竖」）：现在键上设了的优先，没设的照旧画笔画。
+- Android 14 起，系统的切换输入法框里幽默按语言列了两三项：现在只列一项，升级后旧的几项自己清掉。
+- 符号面板顶上的分类栏看不出选中的是哪个：内置主题都给选中的一个垫了底色，表情栏、剪贴板的页签也一样；导入的皮肤用它的选中颜色。
+- 站在键盘上面的宠物脚下离键盘上沿空着几个像素：现在脚踩上沿。
+
+### Main changes
+
+- **Wubi 98**: a new **版本** setting on the 五笔 and 五笔拼音 pages picks 86 (the default) or 98, one choice for both, taking effect at once. The 98 table is the 98 Wubi group's 98wubi-tables (with phrases); the word rules, the `z` wildcard, the pinyin lookup, slipped keys, committing when complete and keeping a word typed a character at a time all work as in 86, and **按键显示** on key names or all roots draws 98's own. What each version learns (kept words, 调频 order, pins, 往后排, blocks by code) is its own and survives switching back and forth; the user dictionary names 98's 「五笔98」. The 98 tables are in the new **text pack v2**: without 98 there is no need to update the pack, v1 still works, and **版本** then says 「98 版（需要文字包 v2）」.
+- A long press on a candidate offers **往后排**: a word that keeps coming up unwanted moves past the first page under the keys typed (from the 8th place by default, by **每页候选数**), not blocked and still typeable. Offered on the first page only, in pinyin on every keyboard, the tables and strokes. Picking it once under those keys, or pinning it, lifts it; **用户词库 → 往后排的词** lists them to undo; clearing the recent history keeps them, and backups carry them.
+- A glided word ranks by what was learned too: pins, the order of use and 往后排 work on a glide as on tapping the same full pinyin (in 双拼 and on the nine keys too).
+- A new switch, **简拼** (**通用输入 → 拼音**, on by default as before): off, initials alone no longer give words, only whole syllables and the last syllable begun do (`zhongg` is still 「中国」, `zg` no longer); 双拼's initials, the nine keys' initials where no syllable is spelled and 乱序17's two keys read as two initials (x f 「相反」) go with it, as do 长句联想's initials and a 常用词's initials key. It covers full pinyin, 双拼, the nine, 14 and 18 keys and zhuyin, not the tables' pinyin lookup.
+- A new 双拼 switch, **按偏到键中间也纠** (the **双拼** page, off by default, only with 简拼 off): where two keys spell no syllable as typed, a tap even in the middle of a key is read as its neighbour (小鹤 `xoxp` → 谢谢, `jbrm` → 今天).
+- A password field's bar shows the toolbar, no longer covered by the 1–0 number row: for digits, tap **数字行**, the toolbar's first button; swipe right on the number row to get the toolbar back.
+- One number pad: phone and date-time fields open the same pad as **123** and the other number fields, with the left column `+ - * / % , : ( ) #` everywhere and no blank places. **按键字符和快捷键 → 滑动列** loses its **电话** and **日期时间** categories (seven become five), and a number field no longer switches the nine keys' column or a layout's scroll column; changes made in the two are dropped, backups' too, so put the symbols wanted in **数字键盘**.
+- Tap-to-talk ends at once: a tap on the microphone or the layer types what shows (the underlined pending text too) and closes the layer, with no tail recorded and no last recognition waited for. So wait for the last words to show before tapping; what has not shown is not typed. Holding space is unchanged.
+
+### Smaller changes
+
+- **全角** and **中英文标点** can go on the toolbar (tick them in **设置 → 按键 → 工具栏按钮**; unticked by default), their icons following the switch as in the ⋯ panel.
+- The **选择输入法** dialog of a long press on the globe has a **系统输入法设置** button opening the system's input method settings; the guide's page for choosing the default keyboard has a line **打开系统的输入法设置** too, for when the system's list does not come up or lacks youmo.
+- A new clipboard switch, **点过的条目移到最前** (**剪贴板与表情**, on by default as before): off, a pasted entry stays where it is and 最近 keeps the order of the copies; on, pasting the bar's clipboard suggestion and committing from 切词 count as pasting too.
+- A long press on the bar's clipboard suggestion opens its **切词** (as the panel's long press → 切词 does), going back to the keys after; it used to open the edit page.
+- The code row draws what was corrected in a lighter colour (the theme's candidate comment colour): syllables pinyin and 双拼 read through a correction, and a table's key read as its neighbour. The code in the field keeps its colours.
+- The built-in zhuyin full keyboard's and nine keys' keys are grouped (`initial`, `medial`, `final`, `tone`), so a theme colours a group with one rule, `zhuyin/*.initial`.
+- The web theme maker: the keyboard choice leaves the 环境 dialog for a row of buttons over the preview, with **乱序17** added (on the layout maker too); the **按键** range takes several keys (Shift-click, or **加选**) and **一组键** (by the groups above).
+- A theme may write a state after a part: `picker categories:selected` is `picker:selected categories` (themes written so need 0.7.1).
+
+### Fixes
+
+- A word tapped after expanding the candidates or scrolling on was not the one typed: 乱序17 `xiu tian` with 「秀」 tapped typed 「相反」, 双拼 typed the word above 「断」, and full pinyin's imported words could shift; a page's digit could pick another word too, and a long press's delete or pin sometimes did nothing. Candidates shown now keep their places, and what is tapped, picked by digit or long-pressed is the word seen.
+- In search boxes and fields with a drop-down of completions, English offered no words and corrected nothing, and the nine keys typed by multi-tap: these fields now work as plain ones. Fields an app marks for no suggestions still get none.
+- Under a theme with a picture, the navigation bar's strip below the keyboard differed from it (a band of colour): the bar and the keyboard's side margins now carry on the keyboard's bottom colour. Where the system paints the bar itself (One UI only, before), it takes the theme's navbar colour, else the picture's bottom row, else the keyboard's colour. A theme's gradients with three stops or more are drawn at the percentages written (they could land wrong).
+- With traditional output on, blocking 「臺」 did nothing (tai still gave 「臺」): a converted form that is blocked, or held back by the rare-character filter, now stays simplified (「台」).
+- A key's own up or down swipe (such as 下滑 = 笔画：横) drew a stroke instead (「竖」) while typing pinyin under 笔画筛选: the key's own setting now wins; unset ways still draw.
+- From Android 14, the system's input method picker listed youmo two or three times, once per language: it lists it once now, the old entries cleared on the upgrade.
+- The symbol panel's category bar did not show which category was open: every built-in theme fills the open one, as do the emoji bar and the clipboard's tabs; an imported skin uses its selection colours.
+- A pet standing on the keyboard hovered a few pixels above its top edge: its feet are on it now.
+
+---
+
 ## 0.7.0（2026-12-01）
 
 ### 主要变化
