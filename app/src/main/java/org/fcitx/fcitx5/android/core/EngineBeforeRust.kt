@@ -21,11 +21,19 @@ object EngineBeforeRust {
 
     fun copyOf(files: File) = File(files, COPY)
 
-    /** Copied after the engine before has closed and its writes are done; replaces the last copy only once whole. */
+    /**
+     * Copied after the engine before has closed and its writes are done; replaces the last copy only once whole.
+     * A copy that fails drops the last one: restoring it would lose what Kotlin's engine learned since.
+     */
     fun copy(files: File) {
         val engine = File(files, ENGINE)
         if (!engine.isDirectory) return
-        replaceDirectory(copyOf(files), File(files, "$COPY.tmp")) { staged -> engine.copyRecursively(staged) }
+        try {
+            replaceDirectory(copyOf(files), File(files, "$COPY.tmp")) { staged -> engine.copyRecursively(staged) }
+        } catch (e: IOException) {
+            forget(files)
+            throw e
+        }
     }
 
     /**
