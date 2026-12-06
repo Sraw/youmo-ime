@@ -149,12 +149,17 @@ class EngineBridge {
             preferred(it)
         }
 
-    private fun preferred(engines: EngineDoors) = try {
-        engines.useHabits = AppPrefs.getInstance().internal.useHabits.getValue()
-        engines.learning(null, BackupOp.SetAuto(AppPrefs.getInstance().internal.learningAutoBackup.getValue()))
+    // each on its own: one failing must not leave the other at the engine's default
+    private fun preferred(engines: EngineDoors) {
+        told("useHabits") { engines.useHabits = AppPrefs.getInstance().internal.useHabits.getValue() }
+        told("autoBackup") { engines.learning(null, BackupOp.SetAuto(AppPrefs.getInstance().internal.learningAutoBackup.getValue())) }
+    }
+
+    private inline fun told(setting: String, tell: () -> Unit) = try {
+        tell()
     } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
         // the doors that need them say so as they are used
-        Timber.e(e, "the engine did not take the app's settings")
+        Timber.e(e, "the engine did not take the app's %s", setting)
     }
 
     private fun kotlinEngines() = Engines(
