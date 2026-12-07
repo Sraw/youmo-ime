@@ -40,7 +40,7 @@ import org.fcitx.fcitx5.android.engine.learn.Row
 import org.fcitx.fcitx5.android.engine.learn.Take
 import org.fcitx.fcitx5.android.engine.learn.Word
 import org.fcitx.fcitx5.android.engine.learn.Words
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -51,8 +51,11 @@ import kotlin.random.Random
  * The Rust engine's golden files for learning (lib/engine-rs/parity/learn): made-up `learn.log`s of every record,
  * and what the Kotlin [LearnState] makes of each record as it replays them (its snapshot's bytes, what changed, the
  * rows an undo would restore), which `cargo test` holds the Rust state to. `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/learn, read by lib/engine-rs/core/tests/learn_parity.rs; mutation cannot see it.
  */
 class LearnParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinLearnsAsTheGoldenFilesSay() {
@@ -61,9 +64,7 @@ class LearnParityTest {
         for (n in 0 until LOGS) {
             val expected = File(dir, "log-$n.tsv").readText()
             val actual = replay(File(dir, "log-$n.fxlr").readBytes())
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("log-$n line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check("log-$n", expected.lines(), actual.lines())
         }
     }
 

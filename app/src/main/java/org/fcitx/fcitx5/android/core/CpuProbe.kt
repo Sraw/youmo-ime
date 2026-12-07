@@ -112,9 +112,16 @@ object ThisDevice {
     @Volatile
     private var usedKernel: String? = null
 
-    /** The int8 loop [kernel] runs (`JVM` without the library), for the about page: what the native side took once made. */
+    /** The kernel the Rust engine runs while it is the engine in use, null otherwise; registered where it is built. */
+    @Volatile
+    var rustKernel: () -> String? = { null }
+
+    /** The int8 loop the engine in use runs (`JVM` without the library), for the about page: what the native side took once made. */
     val kernelName: String
-        get() = usedKernel ?: if (native() == null) JVM else profile.kernel.name
+        get() = rustKernel() ?: usedKernel ?: if (native() == null) JVM else profile.kernel.name
+
+    /** The profile's kernel as the Rust engine is told it ([DeviceProfile.rustKernel]). */
+    val rustKernelWanted: String? get() = profile.rustKernel
 
     /** The engine's kernel: the profile's int8 loop, its stretches pinned to the big cores; [MatrixKernel.JVM] without the library. */
     var kernel: MatrixKernel

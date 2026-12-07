@@ -99,6 +99,20 @@ class HostRestartTest {
     }
 
 
+    // a cold start past the wait is a restart all the same: the shown keyboard refocuses, queued till ready
+    @Test(timeout = 20_000)
+    fun aRestartIsCountedOnceItRanThoughTheNewHostIsStillStarting() {
+        val before = HostDaemon.restarts.value
+        val ready = MutableStateFlow(State.READY)
+        assertFalse(HostDaemon.restartCounted(ready, 100) { ready.value = State.STARTING })
+        assertEquals(before + 1, HostDaemon.restarts.value)
+        // not restarted at all: nothing to refocus
+        assertFalse(HostDaemon.restartCounted(MutableStateFlow(State.STARTING), 100) { error("not while starting") })
+        assertEquals(before + 1, HostDaemon.restarts.value)
+        assertTrue(HostDaemon.restartCounted(MutableStateFlow(State.READY), 100) {})
+        assertEquals(before + 2, HostDaemon.restarts.value)
+    }
+
     // KotlinHost.stop skips a starting host, which would go on using the files an import replaces
     @Test(timeout = 20_000)
     fun aHostStillStartingIsStoppedOnceReadyForAnImport() {

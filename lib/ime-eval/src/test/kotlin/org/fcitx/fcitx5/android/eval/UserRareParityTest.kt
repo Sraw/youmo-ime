@@ -14,7 +14,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.user.RareChoice
 import org.fcitx.fcitx5.android.engine.user.RareChoice.Change
 import org.fcitx.fcitx5.android.engine.user.RareGrid
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -26,8 +26,11 @@ import kotlin.random.Random
  * readings reach every group, a `charlevels.data` of 8,105 ranked characters and their traditional forms, and over
  * them [RareDump]'s lines: levels, grids, choices parsed, changed and written, and their gates.
  * `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/user/rare-*, read by lib/engine-rs/core/tests/user_rare_parity.rs; mutation cannot see it.
  */
 class UserRareParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinHoldsRareCharactersAsTheGoldenFilesSay() {
@@ -40,9 +43,12 @@ class UserRareParityTest {
             File(dir, INPUT).writeText(made.script().joinToString("\n", postfix = "\n"))
             File(dir, OUTPUT).writeText(dump(dir))
         }
-        val (e, a) = File(dir, OUTPUT).readText().lines() to dump(dir).lines()
-        val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-        assertEquals("$OUTPUT line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+        // the made-up data and script as the generator and builders make them now: either changed and not recorded fails here
+        val made = RareMade(Random(SEED))
+        golden.checkBytes(PINYIN, File(dir, PINYIN).readBytes(), made.data())
+        golden.checkBytes(LEVELS, File(dir, LEVELS).readBytes(), made.levels())
+        golden.check(INPUT, File(dir, INPUT).readLines(), made.script())
+        golden.check(OUTPUT, File(dir, OUTPUT).readText().lines(), dump(dir).lines())
     }
 
     private fun dump(dir: File): String = RareDump.run(

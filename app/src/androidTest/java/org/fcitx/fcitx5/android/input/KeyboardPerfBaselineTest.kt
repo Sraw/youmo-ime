@@ -66,7 +66,7 @@ class KeyboardPerfBaselineTest {
     @get:Rule
     val timeout: Timeout = Timeout.seconds(1_800)
 
-    private lateinit var scenario: ActivityScenario<TypingHostActivity>
+    internal lateinit var scenario: ActivityScenario<TypingHostActivity>
     internal lateinit var service: FcitxInputMethodService
     internal lateinit var frames: KeyboardFrames
 
@@ -92,10 +92,15 @@ class KeyboardPerfBaselineTest {
     fun keyboardDrawingBaseline() {
         val sdk = android.os.Build.VERSION.SDK_INT
         log("device ${android.os.Build.MODEL} sdk $sdk runs $runs warm-up $warmUp")
+        // before anything connects: this process's host started from cold
+        val ready = if (only != null && "cold" in only) hostReady() else null
         selectThisInputMethod()
         if (only != null) {
-            // perfOnly=theme,shift,build,press,popup,anim,picture: those parts alone, for a short trace or an A/B
+            // perfOnly=theme,shift,build,press,popup,anim,picture,engine,cold,g12: those parts alone, for a short trace or an A/B
             launch()
+            ready?.let(::coldRows)
+            if ("engine" in only) engineRows()
+            if ("g12" in only) g12Rows()
             if ("theme" in only) switchThemes()
             if ("shift" in only) sceneCosts()
             if ("build" in only) buildEachKeyboard()

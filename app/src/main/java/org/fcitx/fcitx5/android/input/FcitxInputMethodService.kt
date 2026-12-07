@@ -36,11 +36,13 @@ import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.consumeEach
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.BuildConfig
@@ -481,7 +483,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     /**
-     * After fcitx restarts under the app (a pack imported), redo what onBindInput and onStartInput did:
+     * After fcitx restarts under the app (a pack imported, [HostDaemon.restarts]), redo what onBindInput and onStartInput did:
      * without the focus the space reads （不可用） till another app. Queued until the new fcitx is ready.
      */
     private fun refocus() {
@@ -572,7 +574,14 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
      */
     fun postFcitxJob(block: suspend HostApi.() -> Unit): Job {
         val job = fcitx.lifecycleScope.launch(start = CoroutineStart.LAZY) {
-            fcitx.runOnReady(block)
+            // the host's scope has no handler: a door that throws (no engine) would end the process
+            try {
+                fcitx.runOnReady(block)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                Timber.e(e, "a job posted to the host threw: dropped")
+            }
         }
         jobs.trySend(job)
         return job
@@ -607,6 +616,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 rebuilding(ViewRebuild.READING)
                 replaceInputView(ThemeManager.activeTheme, start = true)
             }
+        }
+        lifecycleScope.launch {
+            HostDaemon.restarts.drop(1).collect { refocus() }
         }
         lifecycleScope.launch {
             var generation = PackStore.state.value.generation

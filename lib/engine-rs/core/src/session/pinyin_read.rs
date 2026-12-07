@@ -36,8 +36,9 @@ pub(super) struct Decoded {
     pub sentences: Vec<Cand>,
     pub words: Vec<Cand>,
     pub more: bool,
-    pub levels: Vec<Level>,
-    pub long: Vec<Completion>,
+    // shared: each read of more words makes a new Decoded of the same levels and completions
+    pub levels: Rc<[Level]>,
+    pub long: Rc<[Completion]>,
 }
 
 /// `Read`: the input after the pieces as read last, or the predictions: replaced whole.
@@ -178,7 +179,9 @@ impl<'d> PinyinSession<'d> {
         self.place(decoded.clone(), None);
         // a phrase goes where its order says only in a list that long: read that far, or it would move as more are read
         if let Some(order) = self.last_read.placed.values().map(|p| p.order).max() {
-            self.read_until((order as i64 + self.last_read.placed.len() as i64 + 1).max(0) as usize, false);
+            // Int overflow as Kotlin's: an order near Int.MAX (a hand-edited phrase file) reads nothing more
+            let until = order.wrapping_add(self.last_read.placed.len() as i32).wrapping_add(1);
+            self.read_until(until.max(0) as usize, false);
         }
         while self.last_read.unsettled && self.last_read.more_words() {
             self.read_until(self.last_read.candidates.len() + 1, false);
@@ -220,7 +223,14 @@ impl<'d> PinyinSession<'d> {
                 .map(Rc::new)
                 .collect();
             let more = words.len() >= asked;
-            let next = Decoded { words, more, ..(*decoded).clone() };
+            let next = Decoded {
+                graph: decoded.graph.clone(),
+                sentences: decoded.sentences.clone(),
+                words,
+                more,
+                levels: decoded.levels.clone(),
+                long: decoded.long.clone(),
+            };
             let read = kept.then(|| std::mem::take(&mut self.last_read));
             self.place(Rc::new(next), time);
             // the long sentences shown by candidate: those it read past them too
@@ -287,7 +297,7 @@ impl<'d> PinyinSession<'d> {
             self.model().map(|u| u.completions(&graph, long_placing::SHOWN, imports)).unwrap_or_default()
         };
         let sentences = self.rerank(sentences);
-        Decoded { graph: Rc::new(graph), sentences, words, more, levels, long }
+        Decoded { graph: Rc::new(graph), sentences, words, more, levels: levels.into(), long: long.into() }
     }
 
     fn now(&self) -> Now {
@@ -326,14 +336,18 @@ impl<'d> PinyinSession<'d> {
         let mut seen = std::collections::HashSet::new();
         let read_all: Vec<Cand> =
             all.into_iter().filter(|c| seen.insert(c.text.clone())).filter(|c| !sentence_blocked(c)).collect();
-        let levels: Vec<Level> = decoded
-            .levels
-            .iter()
-            .map(|l| Level {
-                injected: l.injected.iter().filter(|c| !sentence_blocked(c)).cloned().collect(),
+        // copied, with their sets, only where a sentence is to be left out
+        let blocked: Vec<Vec<bool>> =
+            decoded.levels.iter().map(|l| l.injected.iter().map(&sentence_blocked).collect()).collect();
+        let levels: std::borrow::Cow<[Level]> = if blocked.iter().flatten().any(|&b| b) {
+            let level = |(l, b): (&Level, &Vec<bool>)| Level {
+                injected: l.injected.iter().zip(b).filter(|(_, b)| !**b).map(|(c, _)| c.clone()).collect(),
                 ..l.clone()
-            })
-            .collect();
+            };
+            decoded.levels.iter().zip(&blocked).map(level).collect::<Vec<_>>().into()
+        } else {
+            std::borrow::Cow::Borrowed(&decoded.levels[..])
+        };
         let ordered = {
             let cx = self.ctx();
             self.habit_order.borrow().order(&cx, &graph, &read_all, &decoded.sentences, &levels, self.p.page_size)

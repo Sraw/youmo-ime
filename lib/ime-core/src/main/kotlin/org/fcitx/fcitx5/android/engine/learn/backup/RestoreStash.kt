@@ -25,6 +25,9 @@ object RestoreStash {
 
     const val BACKUP = "learning" + LearnBackup.EXTENSION
 
+    /** Told when a stash did not read and was set aside: its learning is not merged, and the user is to be told. */
+    class Unreadable(message: String, cause: Throwable? = null) : IOException(message, cause)
+
     /** Oldest first, with the epoch millis each was left at. */
     fun pending(root: UserFiles): List<Pair<UserFiles, Long>> =
         root.dirs().mapNotNull { name -> name.toLongOrNull()?.let { root.dir(name) to it } }.sortedBy { it.second }

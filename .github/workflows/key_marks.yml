@@ -75,6 +75,8 @@ jobs:
           cmake: "true"
           downloads: restore
           robolectric: robolectric-${{ matrix.sdk }}-keymarks
+          # the app's tests build the Rust engine's binding for the runner
+          rust: host
 
       - name: Run KeyMarksEverywhereUatTest
         env:

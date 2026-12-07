@@ -26,8 +26,14 @@ impl Default for Weights {
 pub const SAMPLES: usize = 32;
 /// `GlidePath.MAX_STEPS`: bounds a scribble's search, not a word's.
 pub const MAX_STEPS: u32 = 1_000_000;
+// points looked at over a whole search, 32 a step on average: a scribble's thousands of points would otherwise make
+// each of its million steps scan as many
+const MAX_PROBES: u32 = 32 * MAX_STEPS;
 // close enough that no key passed is missed, far enough that many touch points don't slow the search
 const STEP: f32 = 0.25;
+// a segment's points at most: 1024 keys long, past any keyboard; an infinite or huge one (no app path makes one)
+// would otherwise ask billions, a failed allocation that aborts
+const MAX_PARTS: i32 = 4096;
 const CORNER_REACH: i32 = 3;
 const ARM: usize = 2;
 
@@ -51,6 +57,7 @@ pub struct GlidePath<'l> {
     ideal: Vec<f32>,
     /// Steps taken, capped at [MAX_STEPS].
     pub steps: u32,
+    probes: u32,
 }
 
 impl<'l> GlidePath<'l> {
@@ -80,6 +87,7 @@ impl<'l> GlidePath<'l> {
             line: vec![0.0; (max_keys + 1) * 2],
             ideal: vec![0.0; SAMPLES * 2],
             steps: 0,
+            probes: 0,
         }
     }
 
@@ -124,6 +132,11 @@ impl<'l> GlidePath<'l> {
         while j < points && self.distance(j, c) > self.weights.near {
             j += 1;
         }
+        // a scribble's thousands of points would otherwise make each of its million steps look at as many
+        self.probes += (j - from) as u32;
+        if self.probes > MAX_PROBES {
+            return false;
+        }
         if j >= points {
             // not passed near: the last letter may still be where the path ends, as a finger lifts short of a key
             // more often than it turns short of one
@@ -132,9 +145,11 @@ impl<'l> GlidePath<'l> {
             }
             j = points - 1;
         }
+        let nearest = j;
         while j + 1 < points && self.distance(j + 1, c) <= self.distance(j, c) {
             j += 1;
         }
+        self.probes += (j - nearest) as u32;
         self.at[depth] = j;
         self.cost[depth] = self.cost[depth - 1] + self.distance(j, c);
         self.distinct[depth] = self.distinct[depth - 1] + 1;
@@ -270,7 +285,7 @@ pub fn dense(path: &[f32]) -> Vec<f32> {
             let py = path[2 * i - 1];
             let dx = path[2 * i] - px;
             let dy = path[2 * i + 1] - py;
-            let parts = ((dx * dx + dy * dy).sqrt() / STEP) as i32;
+            let parts = (((dx * dx + dy * dy).sqrt() / STEP) as i32).min(MAX_PARTS);
             for k in 1..=parts {
                 let t = k as f32 / (parts as f32 + 1.0);
                 out.push(px + dx * t);
@@ -316,4 +331,38 @@ fn segment(line: &[f32], i: usize) -> f32 {
     let dx = line[2 * i] - line[2 * i - 2];
     let dy = line[2 * i + 1] - line[2 * i - 1];
     (dx * dx + dy * dy).sqrt()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dense_puts_a_point_a_step_and_caps_a_segment_past_any_keyboard() {
+        assert_eq!(dense(&[0.0, 0.0, 1.0, 0.0]).len(), 2 * (2 + 4));
+        for far in [f32::INFINITY, 1e30, f32::NAN] {
+            assert!(dense(&[0.0, 0.0, far, 0.0]).len() <= 2 * (2 + MAX_PARTS as usize), "{far}");
+        }
+    }
+
+    // each step here looks at the scribble's points up to p: the search stops on those, long before its steps run out
+    #[test]
+    fn a_scribble_looks_at_at_most_its_budget_of_points() {
+        let layout = GlideLayout::qwerty();
+        let path: Vec<f32> = "qwqwqwqwqwqwqwqwp"
+            .bytes()
+            .flat_map(|c| {
+                let (x, y) = layout.centre(u16::from(c));
+                [x, y]
+            })
+            .collect();
+        let mut g = GlidePath::new(&path, &layout, Weights::default(), 30);
+        assert!(g.step(0, u16::from(b'q')));
+        let mut taken = 0;
+        while g.step(1, u16::from(b'p')) {
+            taken += 1;
+        }
+        assert!((1..MAX_STEPS / 2).contains(&taken), "{taken}");
+        assert!(g.probes > MAX_PROBES, "stopped by the budget of points, not by the path: {}", g.probes);
+    }
 }

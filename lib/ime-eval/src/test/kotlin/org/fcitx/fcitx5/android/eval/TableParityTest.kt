@@ -8,7 +8,7 @@ import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.lattice.TextWords
 import org.fcitx.fcitx5.android.engine.table.TableDictionary
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -18,8 +18,11 @@ import kotlin.random.Random
  * The Rust table lookup's golden files (lib/engine-rs/parity/table): small made-up tables of each kind and the
  * Kotlin table session's candidates and slips over them ([TableDump]), with the decoder's fixture as the word model.
  * `cargo test` holds the Rust lookup to them, this test the Kotlin one; `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/table, read by lib/engine-rs/core/tests/table_parity.rs; mutation cannot see it.
  */
 class TableParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinRanksAsTheGoldenFilesSay() {
@@ -29,19 +32,23 @@ class TableParityTest {
         val words = TextWords(pinyin.model, pinyin.wordIndex)
         if (System.getProperty("parity.record") == "true") record(dir, pinyin, words)
         for (kind in KINDS) {
+            // the made-up table as its generator and CodeTable.Builder make it now: either changed and not recorded fails here
+            val made = Made(kind, vocabulary(pinyin), Random(SEED + kind.name.hashCode()))
+            golden.checkBytes("${kind.name}.data", File(dir, "${kind.name}.data").readBytes(), made.data())
             val table = TableDictionary(CodeTable.load(ByteBuffer.wrap(File(dir, "${kind.name}.data").readBytes())))
             val expected = File(dir, "${kind.name}.tsv").readText()
             val script = expected.lineSequence().filter { it.startsWith('#') || it.startsWith('@') }.map { if (it[0] == '#') it.substring(1) else it }
+            golden.checkScript(kind.name, script.toList(), made.script(table))
             val actual = StringBuilder().also { TableDump.run(table, words, script, it) }.toString()
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("${kind.name} line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check(kind.name, expected.lines(), actual.lines())
         }
     }
 
+    private fun vocabulary(pinyin: PinyinData) = (0 until pinyin.vocabulary.size).map(pinyin.vocabulary::word).filter { '<' !in it }
+
     private fun record(dir: File, pinyin: PinyinData, words: TextWords) {
         dir.mkdirs()
-        val vocabulary = (0 until pinyin.vocabulary.size).map(pinyin.vocabulary::word).filter { '<' !in it }
+        val vocabulary = vocabulary(pinyin)
         for (kind in KINDS) {
             val made = Made(kind, vocabulary, Random(SEED + kind.name.hashCode()))
             File(dir, "${kind.name}.data").writeBytes(made.data())

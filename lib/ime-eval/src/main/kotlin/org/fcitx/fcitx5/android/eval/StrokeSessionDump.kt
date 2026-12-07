@@ -109,7 +109,7 @@ internal class StrokeSessionDump(private val data: PinyinData, table: CodeTable,
             }
             else -> {
                 out.append('>').append(raw).append('\n')
-                write(session!!.apply(SessionDump.action(f)), out)
+                SessionDump.write(session!!.apply(SessionDump.action(f)), out)
             }
         }
     }
@@ -181,27 +181,6 @@ internal class StrokeSessionDump(private val data: PinyinData, table: CodeTable,
         }.joinToString("'")
     }
 
-    private fun write(s: Snapshot, out: Appendable) {
-        val fields = listOf(
-            esc(s.commit), esc(s.preedit), s.page, b(s.hasPreviousPage), b(s.hasNextPage), b(s.handled), b(s.predicting),
-            s.total, s.first, b(s.actionable), esc(s.labels), s.syllablesId, s.deleteBefore, s.cursor, b(s.lookingUp),
-            b(s.picked), s.spacePicks, b(s.spaceMarks), s.spacePicksIn,
-        )
-        out.append('=').append('\t').append(fields.joinToString("\t")).append('\n')
-        list(out, "c", s.candidates)
-        list(out, "h", s.hints)
-        list(out, "y", s.syllables)
-        list(out, "ys", s.syllablesSaid)
-        for (r in s.readings) out.append("r").append(r.joinToString("") { "\t" + esc(it) }).append('\n')
-        s.wordOffer?.let { o -> out.append("wo\t").append(o.id.toString()).append(o.words.joinToString("") { "\t" + esc(it.text) + "\t" + esc(it.code) }).append('\n') }
-        s.remembered?.let { out.append("rm\t").append(esc(it.text)).append('\t').append(esc(it.code)).append('\n') }
-    }
-
-    private fun list(out: Appendable, tag: String, items: List<String>) {
-        if (items.isEmpty()) return
-        out.append(tag).append(items.joinToString("") { "\t" + esc(it) }).append('\n')
-    }
-
     private fun q(out: Appendable, vararg fields: Any?) {
         out.append("Q").append(fields.joinToString("") { "\t" + it }).append('\n')
     }
@@ -227,7 +206,7 @@ internal class StrokeSessionDump(private val data: PinyinData, table: CodeTable,
         "?lookedup" to { s, f, out -> q(out, s.lookedUp(f[1].toInt())?.let(::esc) ?: "-") },
         "?scope" to { s, f, out -> q(out, s.blockScope(f[1].toInt())?.name ?: "-") },
         "?last" to { s, _, out -> q(out, s.lastCommit?.let { hex(LearnRecords.encode(it)) } ?: "-") },
-        "?reread" to { s, _, out -> s.reread().let { if (it == null) q(out, "-") else write(it, out) } },
+        "?reread" to { s, _, out -> s.reread().let { if (it == null) q(out, "-") else SessionDump.write(it, out) } },
         "?handback" to { s, _, out -> s.handBack().let { h -> q(out, esc(h.picked), esc(h.keys), h.record?.let { hex(LearnRecords.encode(it)) } ?: "-") } },
         "?passedon" to { s, _, _ -> s.passedOn() },
         "?reads" to { s, f, out -> q(out, b(s.reads(SessionDump.unesc(f[1])[0]))) },

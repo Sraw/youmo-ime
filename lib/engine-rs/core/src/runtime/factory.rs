@@ -44,9 +44,7 @@ use crate::session::{
     PinyinSession, Session, Snapshot, UserSide, Why,
 };
 use crate::stroke::lookup::{self, StrokeLookup};
-use crate::stroke::{
-    FILTER_LOOK_AHEAD, Mainland, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts, StrokeSession,
-};
+use crate::stroke::{FILTER_LOOK_AHEAD, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts, StrokeSession};
 use crate::table::{
     KeyLabels, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions, TableParts,
     TablePredictor, TableSession, TableUser,
@@ -76,8 +74,8 @@ pub struct Parts<'d> {
     pub tables: Rc<TableRegistry<'d>>,
 }
 
-/// A simplifier's making, asked once at first need (reading OpenCC's tables takes a while).
-pub type MakeSimplifier = Box<dyn FnOnce() -> crate::learn::Simplifier>;
+/// A simplifier's making, asked at first need (reading OpenCC's tables takes a while) until it once returns.
+pub type MakeSimplifier = Box<dyn Fn() -> crate::learn::Simplifier>;
 
 /// `simplified`: the engine's simplifier; none set, text as it is. Set again by each engine started over the assets.
 #[derive(Default)]
@@ -95,7 +93,9 @@ impl Simplified {
     pub fn get(&self) -> Arc<crate::learn::Simplifier> {
         let made = self.made.borrow().clone();
         made.unwrap_or_else(|| {
-            let s = Arc::new(self.make.borrow_mut().take().map_or_else(crate::learn::Simplifier::none, |m| m()));
+            // kept until it returns: a making that panicked is asked again, as Kotlin's lazy does, not taken as none
+            let s = Arc::new(self.make.borrow().as_ref().map_or_else(crate::learn::Simplifier::none, |m| m()));
+            self.make.borrow_mut().take();
             *self.made.borrow_mut() = Some(s.clone());
             s
         })
@@ -132,8 +132,13 @@ impl<'d> Parts<'d> {
     }
 
     // `addedNow`: none while habits are off
-    fn added_now(&self) -> Vec<Text> {
-        if self.learner.borrow().use_habits { self.lexicon.borrow().added_texts() } else { Vec::new() }
+    // a set: each of the coarse list is looked up in it, and a user may have added thousands
+    fn added_now(&self) -> HashSet<Text> {
+        if self.learner.borrow().use_habits {
+            self.lexicon.borrow().added_texts().into_iter().collect()
+        } else {
+            HashSet::new()
+        }
     }
 
     // `coarse()`: coarse words minus the added words
@@ -330,7 +335,7 @@ fn table_read<'d>(
             let l = super::learner::locked(&log);
             [l.state().id as i64, l.state().table_blocks_version]
         };
-        let user = TableGlideBy { language: &language, home: &home, kind: &kind, habits: &habits, state };
+        let user = TableGlideBy { language: &language, kind: &kind, habits: &habits, state };
         glide.decode(&g.path, &GlideLayout::new(&g.keys), n, &user)
     })
 }
@@ -338,7 +343,6 @@ fn table_read<'d>(
 // the user's part of a table glide (`TableGlide`'s lambdas)
 struct TableGlideBy<'a, 'd> {
     language: &'a TableLanguage<'d>,
-    home: &'a Home<'d>,
     kind: &'a [u16],
     habits: &'a LogHabits,
     state: [i64; 2],
@@ -351,8 +355,8 @@ impl TableGlideUser for TableGlideBy<'_, '_> {
 
     // keyed by the state id too, since a replay or clear makes a new state counting from 0
     fn version(&self) -> Option<Vec<i64>> {
-        let changes = self.language.user.with(|u| u.map_or(-1, |u| i64::from(u.changes)));
-        Some(vec![Rc::as_ptr(self.home) as usize as i64, changes, self.state[0], self.state[1]])
+        let (model, changes) = self.language.user.with(|u| u.map_or((-1, -1), |u| (u.serial(), i64::from(u.changes))));
+        Some(vec![model, changes, self.state[0], self.state[1]])
     }
 
     fn learned(&self, text: &[u16]) -> bool {
@@ -443,6 +447,7 @@ fn look_up<'d>(parts: &Parts<'d>) -> Typing<'d> {
     p.clock = parts.clock.clone();
     p.block = Some(block_with(parts));
     p.extensions = Some(parts.extensions.for_session(home.clone()));
+    p.char_readings = assets.shelf().map(|s| s.char_readings());
     let mut learner = parts.learner.borrow_mut();
     let lex = parts.lexicon.clone();
     p.added_words = if learner.use_habits { Box::new(move || lex.borrow().added_texts()) } else { Box::new(Vec::new) };
@@ -600,7 +605,8 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
         clock: parts.clock.clone(),
     };
     drop(learner);
-    Some(Box::new(Lent::new(StrokeSession::new(p, None), home)))
+    let session = StrokeSession::new(p, None).with_char_readings(shelf.char_readings());
+    Some(Box::new(Lent::new(session, home)))
 }
 
 // `assets.pinyinOf(text)`
@@ -615,10 +621,7 @@ fn stroke_filter<'d>(
     parts: &Parts<'d>,
 ) -> StrokeFilterSession<'d, 'd, Box<dyn EngineSession + 'd>> {
     let assets = &parts.assets;
-    let mainland: &'d dyn Mainland = match assets.char_info() {
-        Some(c) => c,
-        None => &(),
-    };
+    let mainland = assets.mainland();
     let singles = s.stroke_singles.max(0) as usize;
     let filter = assets.strokes().map(|st| StrokeFilter::new(st, mainland, FILTER_LOOK_AHEAD, singles));
     StrokeFilterSession::new(made, filter, s.page_size as usize)
@@ -643,9 +646,13 @@ fn ink_over<'d>(
         let Some(home) = home.as_ref() else { return };
         if lending {
             h.user = home.borrow_mut().take();
-        } else if let Some(mut side) = h.user.take() {
-            side.sync();
-            *home.borrow_mut() = Some(side);
+        } else if let Some(side) = h.user.take() {
+            let mut home = home.borrow_mut();
+            // home first: a sync that panics leaves it there
+            let side = home.insert(side);
+            if !std::thread::panicking() {
+                side.sync();
+            }
         }
     });
     InkOver::new(made, make).with_lend(lend)
@@ -654,7 +661,11 @@ fn ink_over<'d>(
 /// `handwritingSession`: read as pinyin reads a sentence, its words, the user's among them, and their counts.
 fn handwriting_session<'d>(s: &EngineSettings, parts: &Parts<'d>) -> HandwritingSession<'d> {
     let assets = &parts.assets;
-    let mut p = HandwritingParts::new(assets.pinyin, assets.index);
+    // the shelf's one table of each character's readings, which pinyin and 笔画 read too
+    let mut p = match assets.shelf() {
+        Some(shelf) => HandwritingParts::with_readings(assets.pinyin, assets.index, shelf.char_readings()),
+        None => HandwritingParts::new(assets.pinyin, assets.index),
+    };
     p.coarse = parts.coarse();
     p.page_size = s.page_size as usize;
     p.prediction = s.prediction;
@@ -764,9 +775,9 @@ fn pinyin_read<'d>(parts: &Parts<'d>, home: Home<'d>, spelling: GlideSpelling) -
         let unigram = |w: i32| scorer.score_after(context, trigrams, w);
         let learned = |w: i32| model.count(w) > 0.0;
         let blocked = |w: i32, node: i32| model.blocked_at(w, node);
-        // `user to user.changes`: the model by identity, as its home
+        // `user to user.changes`: the model by identity, as Kotlin's reference
         let user = GlideUser {
-            version: Some(vec![Rc::as_ptr(&home) as usize as i64, i64::from(model.changes)]),
+            version: Some(vec![model.serial(), i64::from(model.changes)]),
             unigram: Some(&unigram),
             words: Some(model as &dyn UserWords),
             learned: Some(&learned),
@@ -968,7 +979,7 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     }
     p.chaizi = spec.chaizi;
     p.block = Some(block_with(parts));
-    let added = if habits { lexicon.added_texts() } else { Vec::new() };
+    let added: HashSet<Text> = if habits { lexicon.added_texts().into_iter().collect() } else { HashSet::new() };
     let lex = parts.lexicon.clone();
     p.added_words = if habits { Box::new(move || lex.borrow().added_texts()) } else { Box::new(Vec::new) };
     let words: Vec<String> = coarse_list().iter().filter(|w| !added.contains(&u16s(w))).cloned().collect();
@@ -977,6 +988,7 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     p.learn_to = LearnTo { habits: learner.habits_now(), kind: spec.kind, simplify: parts.simplify() };
     p.extensions = Some(parts.extensions.for_session(home.clone()));
     p.reranker = assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
+    p.char_readings = assets.shelf().map(|s| s.char_readings());
     drop(lexicon);
     drop(learner);
     Typing::new(PinyinSession::new(p, None), home)
@@ -1117,11 +1129,28 @@ impl<'d, S: Borrower<'d>> Lent<'d, S> {
 
     // the model lent for one call, its learning applied as it comes home
     fn lent<T>(&mut self, f: impl FnOnce(&mut S) -> T) -> T {
+        // a panic in [f] still sends the model home, unsynced: the sessions reset, the model's learning kept
+        struct Back<'a, 'd, S: Borrower<'d>> {
+            session: &'a mut S,
+            home: &'a Home<'d>,
+        }
+        impl<'d, S: Borrower<'d>> Drop for Back<'_, 'd, S> {
+            fn drop(&mut self) {
+                if let Some(side) = self.session.user_slot().take()
+                    && let Ok(mut home) = self.home.try_borrow_mut()
+                {
+                    *home = Some(side);
+                }
+            }
+        }
         *self.session.user_slot() = self.home.borrow_mut().take();
-        let out = f(&mut self.session);
-        if let Some(mut side) = self.session.user_slot().take() {
+        let back = Back { session: &mut self.session, home: &self.home };
+        let out = f(&mut *back.session);
+        if let Some(side) = back.session.user_slot().take() {
+            *back.home.borrow_mut() = Some(side);
+        }
+        if let Some(side) = back.home.borrow_mut().as_mut() {
             side.sync();
-            *self.home.borrow_mut() = Some(side);
         }
         out
     }
@@ -1251,3 +1280,64 @@ impl Session for Unported {
 }
 
 impl EngineSession for Unported {}
+
+#[cfg(test)]
+mod tests {
+    use super::{Borrower, Lent, Simplified};
+    use crate::data::{PinyinData, WordIndex};
+    use crate::learn::Simplifier;
+    use crate::session::UserSide;
+    use crate::user::UserModel;
+    use std::cell::{Cell, RefCell};
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+    use std::rc::Rc;
+
+    struct Borrowing<'d> {
+        user: Option<UserSide<'d>>,
+    }
+
+    impl<'d> Borrower<'d> for Borrowing<'d> {
+        fn user_slot(&mut self) -> &mut Option<UserSide<'d>> {
+            &mut self.user
+        }
+    }
+
+    // else the user's model stays out of its home, every session typing without it, till the engine closes
+    #[test]
+    fn a_panic_in_a_lent_call_still_sends_the_model_home() {
+        let buf = std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data"))
+            .expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+        let model = UserModel::new(&data.dictionary, &data.vocabulary, Some(&index), None, false);
+        let home = Rc::new(RefCell::new(Some(UserSide::plain(model))));
+        let mut lent = Lent::new(Borrowing { user: None }, home.clone());
+        let panicked = catch_unwind(AssertUnwindSafe(|| {
+            lent.lent(|s| -> bool {
+                assert!(s.user.is_some(), "lent for the call");
+                panic!("a key");
+            })
+        }));
+        assert!(panicked.is_err());
+        assert!(home.borrow().is_some(), "home again");
+        assert!(lent.session.user.is_none());
+        assert!(lent.lent(|s| s.user.is_some()), "lent again at the next call");
+        assert!(home.borrow().is_some());
+    }
+
+    #[test]
+    fn a_simplifier_that_panicked_is_made_again() {
+        let calls = Rc::new(Cell::new(0));
+        let s = Simplified::default();
+        let c = calls.clone();
+        s.set(Some(Box::new(move || {
+            c.set(c.get() + 1);
+            assert!(c.get() > 1, "the tables unread");
+            Simplifier::none()
+        })));
+        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| s.get())).is_err());
+        s.get();
+        s.get();
+        assert_eq!(calls.get(), 2);
+    }
+}

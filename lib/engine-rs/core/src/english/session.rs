@@ -223,6 +223,8 @@ struct Scoring<'d> {
     user_only: RefCell<Rc<Vec<Text>>>,
     user_seen: Cell<i32>,
     scored_prev: RefCell<Option<Text>>,
+    // within a search: the user's words were checked at its start, and the log does not change during one
+    searching: Cell<bool>,
     // the trigram run looked up once for the thousands of words a search scores
     trigrams: Cell<Option<(i64, Trigrams)>>,
 }
@@ -269,12 +271,33 @@ impl Scoring<'_> {
             }
         };
         let base = model.score_after(context, trigrams, word);
-        self.refresh_user();
+        // the user's log is behind a lock: once a search, not for each of its thousands of words
+        if !self.searching.get() {
+            self.refresh_user();
+        }
         if self.user_ids.borrow().binary_search(&word).is_err() {
             return base;
         }
         let prev = self.scored_prev.borrow().clone();
         self.user.score(base, prev.as_deref(), &self.data.word_utf16(word))
+    }
+}
+
+/// A search's scores (`scored` after `scoredPrev` is set): ends with it.
+struct Searching<'d>(Rc<Scoring<'d>>);
+
+impl<'d> Searching<'d> {
+    fn new(scoring: &Rc<Scoring<'d>>, prev: Option<Text>) -> Self {
+        *scoring.scored_prev.borrow_mut() = prev;
+        scoring.refresh_user();
+        scoring.searching.set(true);
+        Searching(scoring.clone())
+    }
+}
+
+impl Drop for Searching<'_> {
+    fn drop(&mut self) {
+        self.0.searching.set(false);
     }
 }
 
@@ -409,6 +432,7 @@ impl<'d> EnglishSession<'d> {
                 user_only: RefCell::new(Rc::new(Vec::new())),
                 user_seen: Cell::new(-1),
                 scored_prev: RefCell::new(None),
+                searching: Cell::new(false),
                 trigrams: Cell::new(None),
             })
         });
@@ -469,7 +493,8 @@ impl<'d> EnglishSession<'d> {
     fn offered(&self, word: i32) -> bool {
         let data = self.data.expect("data");
         let text = || data.word_utf16(word);
-        if self.blocked(&text()) {
+        // most users block nothing: no text to build then
+        if self.blocks.as_ref().is_some_and(|b| !b.borrow().is_empty()) && self.blocked(&text()) {
             return false;
         }
         let misspelling = self.misspelt.contains(&word);
@@ -610,7 +635,7 @@ impl<'d> EnglishSession<'d> {
         let data = self.data.expect("data");
         let context = self.decoder.as_ref().expect("data").context(before);
         let prev = self.previous(before);
-        *self.scoring().scored_prev.borrow_mut() = prev.clone();
+        let _search = Searching::new(self.scoring.as_ref().expect("data"), prev.clone());
         let layout = GlideLayout::new(&glide.keys);
         let decoded = self.glider.as_mut().expect("data").decode(&glide.path, &layout, context, GLIDE_SEARCHED);
         let mut found: Vec<(Text, f32)> = decoded
@@ -1142,9 +1167,7 @@ impl<'d> EnglishSession<'d> {
         let before = self.before();
         let context = self.decoder.as_ref().map_or(0, |d| d.context(&before));
         let prev = self.previous(&before);
-        if let Some(s) = &self.scoring {
-            *s.scored_prev.borrow_mut() = prev;
-        }
+        let _search = self.scoring.as_ref().map(|s| Searching::new(s, prev));
         let touches = self.input.key_touches();
         let found = match &self.decoder {
             Some(d) => offered_of(
@@ -1197,7 +1220,7 @@ impl<'d> EnglishSession<'d> {
         let before = self.before();
         let context = nine.decoder.context(&before);
         let prev = self.previous(&before);
-        *self.scoring().scored_prev.borrow_mut() = prev.clone();
+        let _search = Searching::new(self.scoring.as_ref().expect("data"), prev.clone());
         let touches = self.input.key_touches();
         let mut found: Vec<NineFound> = offered_of(
             SUGGESTED + 1,
@@ -1270,7 +1293,8 @@ impl<'d> EnglishSession<'d> {
         let list = all
             .into_iter()
             .map(|(w, _)| w)
-            .filter(|w| is_letter(u32::from(w[0])))
+            // an empty word only a restored or damaged log holds: Kotlin's first() throws there
+            .filter(|w| w.first().is_some_and(|&c| is_letter(u32::from(c))))
             .map(|w| if start && !w.iter().skip(1).any(|&c| is_upper(c)) { first_upper(&w) } else { w })
             .collect();
         let mut list = distinct(list);

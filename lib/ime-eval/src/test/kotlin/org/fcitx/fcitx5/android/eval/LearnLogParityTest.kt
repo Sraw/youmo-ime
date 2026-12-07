@@ -36,7 +36,7 @@ import org.fcitx.fcitx5.android.engine.learn.Take
 import org.fcitx.fcitx5.android.engine.learn.Word
 import org.fcitx.fcitx5.android.engine.learn.Words
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -51,8 +51,11 @@ import kotlin.random.Random
  * user acts on a [LearnLog] under a made-up clock (`session-<n>.txt`, each act's arguments carried as a record's
  * bytes), and after each act the file's length and CRC, the state's snapshot and versions (`session-<n>.tsv`),
  * then what folds at a range of cuts make of the last file. `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/learn-log, read by lib/engine-rs/core/tests/learn_log_parity.rs; mutation cannot see it.
  */
 class LearnLogParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinKeepsItsLogAsTheGoldenFilesSay() {
@@ -61,9 +64,7 @@ class LearnLogParityTest {
         for (n in 0 until SESSIONS) {
             val expected = File(dir, "session-$n.tsv").readText()
             val actual = run(File(dir, "session-$n.txt").readLines().filter { it.isNotEmpty() })
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("session-$n line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check("session-$n", expected.lines(), actual.lines())
         }
     }
 

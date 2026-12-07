@@ -11,7 +11,7 @@ import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.pinyin.KeyBoxes
 import org.fcitx.fcitx5.android.engine.pinyin.KeyNeighbours
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -21,23 +21,27 @@ import kotlin.random.Random
  * The Rust engine's English golden files (lib/engine-rs/parity/english): a small made-up `english.data` and the
  * Kotlin engine's suggestions, nine-key words and glides over it, which `cargo test` holds the Rust engine to. This
  * test holds the Kotlin engine to them, so a change to either fails here or there. `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/english, read by lib/engine-rs/core/tests/english_parity.rs; mutation cannot see it.
  */
 class EnglishParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinReadsEnglishAsTheGoldenFilesSay() {
         val dir = File(System.getProperty("parity.dir") ?: "../engine-rs/parity", "english")
         if (System.getProperty("parity.record") == "true") record(dir)
+        // the made-up data as its generator and the builders make it now: either changed and not recorded fails here
+        val made = Made(Random(SEED))
+        golden.checkBytes(DATA, File(dir, DATA).readBytes(), made.data())
         val data = EnglishData.load(ByteBuffer.wrap(File(dir, DATA).readBytes()))
         for (name in DUMPS) {
             val expected = File(dir, name).readText()
             // the script back: inputs and the settings between them
             val inputs = expected.lineSequence().filter { it.startsWith('#') || it.startsWith('@') }.map { if (it[0] == '#') it.substring(1) else it }
+            golden.checkScript(name, inputs.toList(), scriptOf(made, name))
             val actual = StringBuilder().also { EnglishDump.run(data, inputs, it) }.toString()
-            // the first line that differs, not the whole file
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("$name line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check(name, expected.lines(), actual.lines())
         }
     }
 
@@ -47,13 +51,16 @@ class EnglishParityTest {
         File(dir, DATA).writeBytes(made.data())
         val data = EnglishData.load(ByteBuffer.wrap(File(dir, DATA).readBytes()))
         for (name in DUMPS) {
-            val script = when (name) {
-                NINE -> made.nineKeys()
-                GLIDE -> made.glides()
-                else -> made.typed()
-            }
+            val script = scriptOf(made, name)
             File(dir, name).bufferedWriter().use { EnglishDump.run(data, script.asSequence(), it) }
         }
+    }
+
+    // after the data, in DUMPS' order: the generator's draws go on from one to the next
+    private fun scriptOf(made: Made, name: String): List<String> = when (name) {
+        NINE -> made.nineKeys()
+        GLIDE -> made.glides()
+        else -> made.typed()
     }
 
     /** Words with every part reading looks at: capitals, apostrophes, words alike but for them, misspellings, non-ASCII, n-grams of each order. */

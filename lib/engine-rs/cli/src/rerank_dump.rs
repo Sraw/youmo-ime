@@ -40,6 +40,10 @@ pub fn run(args: &[String], out: &mut impl Write) -> Result<(), Box<dyn std::err
     let (mut full, mut nine) = (gate(false), gate(true));
     for line in std::fs::read_to_string(&args[4])?.lines().filter(|l| !l.is_empty()) {
         let fields: Vec<&str> = line.split('\t').collect();
+        // a context, then each reading with its score: otherwise the readings and scores do not pair
+        if fields.len() < 3 || fields.len() % 2 == 0 {
+            return Err(format!("not a context then readings and scores: {line:?}").into());
+        }
         let context = u16s(fields[0]);
         let readings: Vec<Text> = fields[1..].iter().step_by(2).map(|r| u16s(r)).collect();
         let scores = fields[2..]

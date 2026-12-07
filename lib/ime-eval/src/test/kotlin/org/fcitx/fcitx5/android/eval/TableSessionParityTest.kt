@@ -8,7 +8,7 @@ import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.session.Snapshot
 import org.fcitx.fcitx5.android.engine.table.TableDictionary
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -20,8 +20,11 @@ import kotlin.random.Random
  * Kotlin session's every snapshot and answer over them ([TableSessionDump]). The scripts are made by driving the
  * session itself, so word offers are taken by their ids and the field is as the session wrote it. `cargo test`
  * holds the Rust session to them, this test the Kotlin one; `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/table-session, read by lib/engine-rs/core/tests/table_session_parity.rs; mutation cannot see it.
  */
 class TableSessionParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinTableSessionsAnswerAsTheGoldenFilesSay() {
@@ -35,9 +38,7 @@ class TableSessionParityTest {
             val script = expected.lineSequence().filter { it.startsWith('@') || it.startsWith('>') || it.startsWith('?') }
                 .map { if (it[0] == '>') it.substring(1) else it }
             val actual = StringBuilder().also { TableSessionDump.run(table, data, script, it) }.toString()
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("${kind.name} line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check("${kind.name}", expected.lines(), actual.lines())
         }
     }
 

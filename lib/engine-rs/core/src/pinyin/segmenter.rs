@@ -4,8 +4,10 @@
 use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph};
 use super::keys::{SlipCost, Slips, Touch, key_neighbours};
 use super::latin::{LatinSource, letter_matches, marked};
+use super::settings_memo::{SettingsMemo, fuzzy_set};
 use super::spelling_index::{SpellingIndex, SyllableMatches};
 use super::{Fuzzy, Segmenter, syllables};
+use std::sync::Arc;
 
 const VOWELS: &[u16] = &[b'a' as u16, b'e' as u16, b'i' as u16, b'o' as u16, b'u' as u16, b'v' as u16];
 
@@ -17,7 +19,7 @@ pub const SLIP: SlipCost = SlipCost { sigma_dp: 10.0, floor: -1.75, legal: -2.0,
 /// typed at the end or before a separator; failing all, one unit as typed. With Latin words, their letters also
 /// get [Kind::Letter] edges.
 pub struct PinyinSegmenter<'l> {
-    index: SpellingIndex,
+    index: Arc<SpellingIndex>,
     latin: Vec<&'l dyn LatinSource>,
     slip_cost: SlipCost,
     initials_alone: bool,
@@ -40,8 +42,10 @@ impl<'l> PinyinSegmenter<'l> {
     }
 
     pub fn with(fuzzy: &[Fuzzy], typos: bool, neighbours: bool) -> Self {
+        static MADE: SettingsMemo<(Vec<Fuzzy>, bool, bool), SpellingIndex> = SettingsMemo::new(SpellingIndex::MEMO);
+        let key = (fuzzy_set(fuzzy), typos, neighbours);
         PinyinSegmenter {
-            index: SpellingIndex::new(fuzzy, typos, neighbours),
+            index: MADE.get(key, || SpellingIndex::new(fuzzy, typos, neighbours)),
             latin: Vec::new(),
             slip_cost: SLIP,
             initials_alone: true,

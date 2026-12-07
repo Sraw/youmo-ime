@@ -120,7 +120,8 @@ impl ChangedTexts {
 
     fn since(&self, at: i32) -> Option<Vec<Text>> {
         let n = self.count - at;
-        if at < 0 || n as i64 > self.texts.len() as i64 {
+        // at past count: an id from another model's counts, where Kotlin's subList throws
+        if at < 0 || n < 0 || n as i64 > self.texts.len() as i64 {
             return None;
         }
         Some(self.texts.iter().skip(self.texts.len() - n as usize).cloned().collect())
@@ -202,7 +203,11 @@ pub struct UserModel<'d> {
     predictions_off: PredictionsOff,
     pub continuations: Continuations,
     longs: RefCell<LongCompletions>,
+    serial: i64,
 }
+
+// each model made its own number: a cache keyed by a freed model's address could take a new one for it
+static SERIALS: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
 
 impl<'d> UserModel<'d> {
     pub fn new(
@@ -216,6 +221,7 @@ impl<'d> UserModel<'d> {
         let merged_base = vocabulary_size + MERGED_OFFSET;
         let import_base = vocabulary_size + IMPORT_OFFSET;
         UserModel {
+            serial: SERIALS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1,
             dictionary,
             vocabulary,
             vocabulary_size,
@@ -1320,6 +1326,11 @@ impl<'d> UserModel<'d> {
         out
     }
 
+    /// Which model this is: no other made in the process has it.
+    pub fn serial(&self) -> i64 {
+        self.serial
+    }
+
     /// The reading of [text] typed most among made words the dictionary lacks, still known.
     pub fn new_entry_of(&self, text: &[u16]) -> Option<Entry> {
         let mut best: Option<(&Entry, f32)> = None;
@@ -1516,6 +1527,10 @@ impl UserWords for UserModel<'_> {
         self.is_merged_word(word)
     }
 
+    fn serial(&self) -> Option<i64> {
+        Some(UserModel::serial(self))
+    }
+
     // the trie's places only: one past trie_words is a base word's, in no trie
     fn for_each_merged_of_text(&self, text: &[u16], visit: &mut dyn FnMut(i32)) {
         if let Some(file) = self.merged.as_deref() {
@@ -1575,5 +1590,34 @@ impl PackLayers for UserModel<'_> {
 
     fn model_word(&self, word: i32) -> i32 {
         self.model_word_of(word)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ChangedTexts, UserModel};
+    use crate::data::{PinyinData, WordIndex};
+
+    // the glide and coarse caches are keyed by it: a model made where a dropped one was is still another
+    #[test]
+    fn each_model_has_a_serial_of_its_own() {
+        let buf = std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data"))
+            .expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+        let first = UserModel::new(&data.dictionary, &data.vocabulary, Some(&index), None, false).serial();
+        let second = UserModel::new(&data.dictionary, &data.vocabulary, Some(&index), None, false).serial();
+        assert_ne!(first, second);
+    }
+
+    #[test]
+    fn since_a_later_count_is_unknown() {
+        let mut c = ChangedTexts::default();
+        c.word(&[1]);
+        c.word(&[2]);
+        assert_eq!(c.since(1), Some(vec![vec![2]]));
+        assert_eq!(c.since(2), Some(vec![]));
+        assert_eq!(c.since(3), None);
+        assert_eq!(c.since(-1), None);
     }
 }

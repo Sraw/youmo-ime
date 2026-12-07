@@ -264,7 +264,8 @@ pub struct LogHabits {
     caches: Mutex<Caches>,
 }
 
-fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+/// A lock a panic while held left poisoned is still taken: learning stops (LogHabits::guarded), typing goes on.
+pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 

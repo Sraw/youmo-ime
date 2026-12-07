@@ -11,7 +11,7 @@ import org.fcitx.fcitx5.android.engine.table.CodedIndex
 import org.fcitx.fcitx5.android.engine.table.TableDictionary
 import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.fcitx.fcitx5.android.engine.user.DictionaryFile
-import org.junit.Assert.assertArrayEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -23,8 +23,12 @@ import java.util.zip.CRC32
  * `CodedIndex` of one made-up merged file, built again here and compared byte for byte, so a change to Kotlin's build
  * shows. The words take codes of every length the rules give, share codes and have more than one reading.
  * `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/engine/coded, read by lib/engine-rs/core/src/table/coded_index/tests.rs; mutation cannot see it.
  */
 class CodedIndexParityTest {
+
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinBuildsTheIndexesTheGoldenFilesHold() {
@@ -44,7 +48,7 @@ class CodedIndexParityTest {
                 val key = "${CRC32().apply { update(tableFile(parity, name).readBytes()) }.value}/${file.size}/${file.stamp}"
                 val into = if (System.getProperty("parity.record") == "true") dir else work
                 CodedIndex.build(table(parity, name), file, JvmFiles(into), "$name.ymc", key)
-                assertArrayEquals(name, File(dir, "$name.ymc").readBytes(), File(into, "$name.ymc").readBytes())
+                golden.checkBytes("$name.ymc", File(dir, "$name.ymc").readBytes(), File(into, "$name.ymc").readBytes())
             }
         } finally {
             work.deleteRecursively()

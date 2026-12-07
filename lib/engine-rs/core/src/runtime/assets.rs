@@ -69,7 +69,7 @@ use crate::phrase::{Chaizi, EmojiData, KeyedParts};
 use crate::pinyin::{LatinWords, NineKeyLetters, ShuangpinScheme, syllables};
 use crate::reading::CandidateReadings;
 use crate::stroke::Strokes;
-use std::cell::{OnceCell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
 use std::io;
 use std::path::PathBuf;
@@ -126,6 +126,85 @@ pub type OnError = Box<dyn Fn(io::Error)>;
 // the most readings a part's hint shows
 const MAX_READINGS: usize = 3;
 
+/// A file the owner opens at its first ask and keeps, as Kotlin's `by lazy`: none where missing or unreadable.
+pub struct Lazy<'d, T> {
+    open: Box<dyn Fn() -> Option<&'d T> + 'd>,
+    got: OnceCell<Option<&'d T>>,
+}
+
+impl<'d, T> Lazy<'d, T> {
+    pub fn new(open: impl Fn() -> Option<&'d T> + 'd) -> Rc<Self> {
+        Rc::new(Lazy { open: Box::new(open), got: OnceCell::new() })
+    }
+
+    /// One the owner opened already, or none.
+    pub fn of(value: Option<&'d T>) -> Rc<Self> {
+        Rc::new(Lazy { open: Box::new(|| None), got: OnceCell::from(value) })
+    }
+
+    /// Opened now if not yet.
+    pub fn get(&self) -> Option<&'d T> {
+        *self.got.get_or_init(|| (self.open)())
+    }
+
+    /// Without opening: none if not yet asked or not there.
+    pub fn opened(&self) -> Option<&'d T> {
+        self.got.get().copied().flatten()
+    }
+
+    pub fn asked(&self) -> bool {
+        self.got.get().is_some()
+    }
+}
+
+// a piece of [EngineAssets::warm_up]
+enum Warm<'d> {
+    Index,
+    Small,
+    Large,
+    Strokes(&'d Strokes<'d>),
+    StrokeWords(Rc<crate::stroke::StrokeWords<'d, 'd>>),
+    English(&'d EnglishData<'d>),
+}
+
+type Readings<'d> = Rc<RefCell<Vec<std::rc::Weak<RefCell<crate::rerank::Reading<'d, 'd>>>>>>;
+
+// a reranker over [model], reading ahead where the owner does
+fn reranker_of<'d>(
+    model: &'d crate::rerank::SentenceModel<'d>,
+    reads_ahead: bool,
+    readings: &Readings<'d>,
+) -> crate::rerank::Reranker<'d, 'd> {
+    use crate::rerank::Reranker;
+    use crate::rerank::reranker::{LIMIT, WEIGHT};
+    if !reads_ahead {
+        return Reranker::new(model, WEIGHT, LIMIT);
+    }
+    let (r, reading) = Reranker::ahead(model, WEIGHT, LIMIT);
+    readings.borrow_mut().push(reading);
+    r
+}
+
+// `LargeHandle`: the large model's reranker, made where it was read already, else at the first pick it decides
+struct LargeAtNeed<'d> {
+    model: Rc<Lazy<'d, crate::rerank::SentenceModel<'d>>>,
+    reads_ahead: bool,
+    readings: Readings<'d>,
+    made: Option<Option<crate::rerank::Reranker<'d, 'd>>>,
+}
+
+impl<'d> crate::rerank::LargeHandle for LargeAtNeed<'d> {
+    fn get(&mut self) -> Option<&mut dyn crate::rerank::SentencePicker> {
+        let (model, ahead, readings) = (&self.model, self.reads_ahead, &self.readings);
+        let made = self.made.get_or_insert_with(|| model.get().map(|m| reranker_of(m, ahead, readings)));
+        made.as_mut().map(|p| p as &mut dyn crate::rerank::SentencePicker)
+    }
+
+    fn loaded(&mut self) -> Option<&mut dyn crate::rerank::SentencePicker> {
+        self.made.as_mut().and_then(Option::as_mut).map(|p| p as &mut dyn crate::rerank::SentencePicker)
+    }
+}
+
 /// `EngineAssets`: the pinyin data the owner opened, and the rest read at first need.
 pub struct EngineAssets<'d> {
     pub pinyin: &'d PinyinData<'d>,
@@ -135,18 +214,21 @@ pub struct EngineAssets<'d> {
     emoji_shows: Box<dyn Fn(&str) -> bool>,
     text_shows: Box<dyn Fn(&str) -> bool>,
     latin: &'d LatinWords<'d, 'd>,
-    english: Option<&'d EnglishData<'d>>,
+    english: Rc<Lazy<'d, EnglishData<'d>>>,
     user_latin: Option<&'d UserLatin>,
     strokes: Option<&'d Strokes<'d>>,
-    char_info: Option<&'d CharInfo<'d>>,
+    // 笔画's order warmed only once its input method was in a field, as Kotlin's `wantStrokes`
+    strokes_wanted: Cell<bool>,
+    char_info: Rc<Lazy<'d, CharInfo<'d>>>,
+    mainland: &'d dyn crate::stroke::Mainland,
     shelf: Option<super::shelf::Shelf<'d>>,
     emoji: OnceCell<EmojiData>,
     chaizi: OnceCell<Chaizi>,
     char_readings: OnceCell<HashMap<String, String>>,
     readings: OnceCell<CandidateReadings<'d>>,
     char_levels: OnceCell<Option<Bytes>>,
-    models: Option<&'d crate::rerank::SentenceModel<'d>>,
-    large: Option<&'d crate::rerank::SentenceModel<'d>>,
+    models: Rc<Lazy<'d, crate::rerank::SentenceModel<'d>>>,
+    large: Rc<Lazy<'d, crate::rerank::SentenceModel<'d>>>,
     emoji_shown: RefCell<HashMap<String, bool>>,
     drawn: RefCell<HashMap<String, bool>>,
     keyed_parts: RefCell<HashMap<PartsKey, Rc<KeyedParts<'static>>>>,
@@ -157,7 +239,7 @@ pub struct EngineAssets<'d> {
     /// `simplified`: traditional to simplified as learning reads it, set by the engine's start.
     pub simplified: Rc<super::factory::Simplified>,
     // the rerankers made reading ahead, while a session keeps them
-    reading_ahead: RefCell<Vec<std::rc::Weak<RefCell<crate::rerank::Reading<'d, 'd>>>>>,
+    reading_ahead: Readings<'d>,
 }
 
 impl<'d> EngineAssets<'d> {
@@ -172,10 +254,12 @@ impl<'d> EngineAssets<'d> {
             pinyin,
             index,
             latin,
-            english: None,
+            english: Lazy::of(None),
             user_latin: None,
             strokes: None,
-            char_info: None,
+            strokes_wanted: Cell::new(false),
+            char_info: Lazy::of(None),
+            mainland: &(),
             shelf: None,
             blobs,
             on_error,
@@ -186,8 +270,8 @@ impl<'d> EngineAssets<'d> {
             char_readings: OnceCell::new(),
             readings: OnceCell::new(),
             char_levels: OnceCell::new(),
-            models: None,
-            large: None,
+            models: Lazy::of(None),
+            large: Lazy::of(None),
             emoji_shown: RefCell::default(),
             drawn: RefCell::default(),
             keyed_parts: RefCell::default(),
@@ -195,7 +279,7 @@ impl<'d> EngineAssets<'d> {
             merged_files: None,
             voice_chars: OnceCell::new(),
             simplified: Rc::default(),
-            reading_ahead: RefCell::default(),
+            reading_ahead: Rc::default(),
         }
     }
 
@@ -223,18 +307,6 @@ impl<'d> EngineAssets<'d> {
         }
     }
 
-    // a reranker over [model], reading ahead where the owner does
-    fn reranker(&self, model: &'d crate::rerank::SentenceModel<'d>) -> crate::rerank::Reranker<'d, 'd> {
-        use crate::rerank::Reranker;
-        use crate::rerank::reranker::{LIMIT, WEIGHT};
-        if !self.reads_ahead {
-            return Reranker::new(model, WEIGHT, LIMIT);
-        }
-        let (r, reading) = Reranker::ahead(model, WEIGHT, LIMIT);
-        self.reading_ahead.borrow_mut().push(reading);
-        r
-    }
-
     /// The phone's fonts: emoji and rare characters it cannot draw are no candidates.
     pub fn with_shows(mut self, emoji: Box<dyn Fn(&str) -> bool>, text: Box<dyn Fn(&str) -> bool>) -> Self {
         self.emoji_shows = emoji;
@@ -242,17 +314,18 @@ impl<'d> EngineAssets<'d> {
         self
     }
 
-    /// `englishData`: opened by the owner (English's data outlives the engine); None: English offers what is typed.
-    pub fn with_english(mut self, english: Option<&'d EnglishData<'d>>) -> Self {
+    /// `englishData`: opened by the owner at the first ask (English's data outlives the engine); None: English
+    /// offers what is typed.
+    pub fn with_english(mut self, english: Rc<Lazy<'d, EnglishData<'d>>>) -> Self {
         self.english = english;
         self
     }
 
-    /// The sentence models (`engine/sentence-model.safetensors`, `-large`), read by the owner as the data is.
+    /// The sentence models (`engine/sentence-model.safetensors`, `-large`), read by the owner at the first ask.
     pub fn with_models(
         mut self,
-        small: Option<&'d crate::rerank::SentenceModel<'d>>,
-        large: Option<&'d crate::rerank::SentenceModel<'d>>,
+        small: Rc<Lazy<'d, crate::rerank::SentenceModel<'d>>>,
+        large: Rc<Lazy<'d, crate::rerank::SentenceModel<'d>>>,
     ) -> Self {
         self.models = small;
         self.large = large;
@@ -268,23 +341,43 @@ impl<'d> EngineAssets<'d> {
     ) -> Option<Box<dyn crate::rerank::SentencePicker + 'd>> {
         use super::settings::ModelLevel;
         use crate::rerank::GatedPicker;
-        let model = self.models?;
+        // as Kotlin's: no model read below medium, the large one not till high asks it
         if level == ModelLevel::Low {
             return None;
         }
-        let small = self.reranker(model);
+        let model = self.models.get()?;
+        let small = reranker_of(model, self.reads_ahead, &self.reading_ahead);
         match level {
             ModelLevel::Low => None,
             ModelLevel::Medium => Some(Box::new(small)),
             ModelLevel::High => {
-                let large = self.large.map(|m| self.reranker(m));
+                let large = LargeAtNeed {
+                    made: self.large.opened().map(|m| Some(reranker_of(m, self.reads_ahead, &self.reading_ahead))),
+                    model: self.large.clone(),
+                    reads_ahead: self.reads_ahead,
+                    readings: self.reading_ahead.clone(),
+                };
                 Some(Box::new(GatedPicker::of(small, large, nine_keys)))
             }
         }
     }
 
+    /// Opened now if not yet.
     pub fn english(&self) -> Option<&'d EnglishData<'d>> {
-        self.english
+        self.english.get()
+    }
+
+    /// `wantStrokes`: 笔画 was in a field, so [warm_up] makes its order.
+    pub fn want_strokes(&self) {
+        self.strokes_wanted.set(true);
+    }
+
+    /// `dropStrokes`: another input method types; 笔画's ranks and word buckets let go, the table's order kept.
+    pub fn drop_strokes(&self) {
+        self.strokes_wanted.set(false);
+        if let Some(s) = &self.shelf {
+            s.drop_strokes();
+        }
     }
 
     /// `strokes()`: `stroke.data` opened by the owner, characters scored by the word model; None: no 笔画查字.
@@ -297,14 +390,64 @@ impl<'d> EngineAssets<'d> {
         self.strokes
     }
 
-    /// `charInfo`: `charinfo.data` opened by the owner; None: no mainland stroke orders known.
-    pub fn with_char_info(mut self, char_info: Option<&'d CharInfo<'d>>) -> Self {
+    /// `warmUp`: one piece of what the next keys would otherwise make, as Kotlin's warm-ups after a field starts:
+    /// the word index, the sentence models [level] runs, 笔画's order once it was in a field, English's keys and
+    /// index once its data was asked; whether some is left.
+    pub fn warm_up(&self, level: super::settings::ModelLevel) -> bool {
+        match self.next_warm_up(level) {
+            Some(Warm::Index) => self.index.warm_up(),
+            Some(Warm::Small) => drop(self.models.get()),
+            Some(Warm::Large) => drop(self.large.get()),
+            Some(Warm::Strokes(s)) => s.warm_up(),
+            Some(Warm::StrokeWords(w)) => w.build(),
+            Some(Warm::English(e)) => e.warm_up(),
+            None => return false,
+        }
+        self.next_warm_up(level).is_some()
+    }
+
+    fn next_warm_up(&self, level: super::settings::ModelLevel) -> Option<Warm<'d>> {
+        use super::settings::ModelLevel;
+        if !self.index.is_made() {
+            return Some(Warm::Index);
+        }
+        if level >= ModelLevel::Medium && !self.models.asked() {
+            return Some(Warm::Small);
+        }
+        if level == ModelLevel::High && self.models.opened().is_some() && !self.large.asked() {
+            return Some(Warm::Large);
+        }
+        if let Some(s) = self.strokes.filter(|s| self.strokes_wanted.get() && !s.is_made()) {
+            return Some(Warm::Strokes(s));
+        }
+        if self.strokes_wanted.get()
+            && let Some(w) = self.shelf.as_ref().and_then(|s| s.stroke_words()).filter(|w| !w.is_built())
+        {
+            return Some(Warm::StrokeWords(w));
+        }
+        self.english.opened().filter(|e| !e.is_warm()).map(Warm::English)
+    }
+
+    /// `charInfo`: `charinfo.data` opened by the owner at the first ask; None: no mainland stroke orders known.
+    pub fn with_char_info(mut self, char_info: Rc<Lazy<'d, CharInfo<'d>>>) -> Self {
         self.char_info = char_info;
         self
     }
 
+    /// Opened now if not yet.
     pub fn char_info(&self) -> Option<&'d CharInfo<'d>> {
-        self.char_info
+        self.char_info.get()
+    }
+
+    /// The stroke orders 笔画 filters by: the owner's character info, read at the first character filtered, as
+    /// Kotlin's `{ charInfo.orderStartsWith }`.
+    pub fn with_mainland(mut self, mainland: &'d dyn crate::stroke::Mainland) -> Self {
+        self.mainland = mainland;
+        self
+    }
+
+    pub fn mainland(&self) -> &'d dyn crate::stroke::Mainland {
+        self.mainland
     }
 
     /// The tables, 笔画's index and words and the model's words, kept by the owner; None: no table nor 笔画 session.
@@ -451,7 +594,7 @@ impl<'d> EngineAssets<'d> {
             })
             .ok()
         });
-        bytes.as_deref().and_then(|b| crate::data::CharLevels::open(b, false).ok())
+        bytes.as_deref().and_then(|b| crate::data::CharLevels::reopen(b).ok())
     }
 
     pub fn candidate_readings(&self) -> &CandidateReadings<'d> {

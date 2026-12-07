@@ -61,6 +61,8 @@ jobs:
           cmake: "true"
           downloads: save
           handwriting: "true"
+          # the Rust engine's .so for BUILD_ABI (cargo-ndk), the binding's tests' host build
+          rust: android
 
       - name: Build the app and its tests
         run: ./gradlew --build-cache :app:assembleDebug :app:assembleDebugAndroidTest :app:packTextPack
@@ -81,12 +83,13 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           # one line a command: the runner runs each on its own. The packs before the tests, which
           # need them, each import's result checked as uat.py's import_packs checks it (a fresh emulator: no
-          # pack there to compare against); installDebug installs what was built above
+          # pack there to compare against); installDebug installs what was built above. HostRestartWritesStressTest (G8, some
+          # 6 minutes) is left out, run on its own as its header says
           script: |
             ./gradlew --build-cache :app:installDebug
             for f in app/build/packs/*.youmopack; do n=$(basename $f); adb shell content write --uri content://io.github.sraw.youmo.debug.uat.packs/$n < $f && adb shell content call --uri content://io.github.sraw.youmo.debug.uat.packs --method import --arg $n | grep -Eq 'result=(imported|already):' || exit 1; done
             adb shell content call --uri content://io.github.sraw.youmo.debug.uat.packs --method state | grep -q 'text=v'
-            ./gradlew --build-cache :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notPackage=org.fcitx.fcitx5.android.input.voice
+            ./gradlew --build-cache :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notPackage=org.fcitx.fcitx5.android.input.voice -Pandroid.testInstrumentationRunnerArguments.notClass=org.fcitx.fcitx5.android.engine.HostRestartWritesStressTest
 
       - name: Upload test report
         if: always()

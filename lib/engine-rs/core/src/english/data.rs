@@ -3,6 +3,7 @@
 
 use super::chars::{is_upper, lower};
 use crate::data::{BitPacked, DataError, DataFile, NgramModel, Result, Vocabulary, WordSlots, ensure};
+use std::cell::OnceCell;
 use std::collections::HashMap;
 
 // pinyin data's section ids, whose vocabulary and model sections this file shares
@@ -28,12 +29,16 @@ pub struct EnglishData<'a> {
     pub start: i32,
     pub unknown: i32,
     key_order: BitPacked<'a>,
-    // None: the order is broken, and English offers no word
-    key_forms: Option<Vec<u8>>,
-    /// What the Kotlin data's `onError` is told: a key order out of order.
-    pub key_error: Option<DataError>,
-    index: WordSlots,
+    // read at first need, as the Kotlin data's lazy keys: Err where the order is broken, and English offers no word
+    key_forms: OnceCell<std::result::Result<Vec<u8>, DataError>>,
+    // made at first need, as the Kotlin data's lazy index
+    index: OnceCell<WordSlots>,
+    // the Kotlin data's onError: told as the keys are first read and found broken
+    on_key_error: OnceCell<KeyError>,
 }
+
+/// Told a broken key order once, when the keys are first read.
+pub type KeyError = Box<dyn Fn(&DataError) + Send + Sync>;
 
 /// `EnglishData.key`: a word as typed, without apostrophes and in lower case.
 pub fn key(word: &[u16]) -> Vec<u16> {
@@ -52,7 +57,7 @@ impl<'a> EnglishData<'a> {
             meta.get(key).and_then(|v| v.parse::<i32>().ok()).ok_or_else(|| DataError(format!("meta {key} missing")))
         };
         let vocabulary = Vocabulary::new(file.bit_packed(VOCAB_OFFSETS)?, file.section(VOCAB_CHARS)?)?;
-        let model = NgramModel::new(&file, int("lm.vocabulary")?, int("lm.unknown")?)?;
+        let model = NgramModel::new(&file, int("lm.vocabulary")?, int("lm.unknown")?, verify)?;
         let start = int("lm.start")?;
         let unknown = int("lm.unknown")?;
         let key_order = file.bit_packed(KEY_ORDER)?;
@@ -60,28 +65,65 @@ impl<'a> EnglishData<'a> {
         ensure!(model.vocabulary_size as usize == words, "the model has {} words of {words}", model.vocabulary_size);
         ensure!((0..words as i32).contains(&start), "start {start} is no word");
         key_order.check_below("key order", words as i32)?;
-        let index = WordSlots::new(&vocabulary, words);
-        let mut data =
-            EnglishData { meta, vocabulary, model, start, unknown, key_order, key_forms: None, key_error: None, index };
-        data.read_key_forms();
-        Ok(data)
+        Ok(EnglishData {
+            meta,
+            vocabulary,
+            model,
+            start,
+            unknown,
+            key_order,
+            key_forms: OnceCell::new(),
+            index: OnceCell::new(),
+            on_key_error: OnceCell::new(),
+        })
     }
 
     // checked here, not as sections open: a broken order offers no word, as the Kotlin data's lazy keys do
-    fn read_key_forms(&mut self) {
-        let forms: Vec<u8> = (0..self.key_order.size).map(|r| self.form(self.key_order.get(r))).collect();
-        match (1..forms.len()).find(|&i| self.compare_keys(i - 1, i, &forms).is_gt()) {
-            None => self.key_forms = Some(forms),
-            Some(i) => {
-                self.key_error =
-                    Some(DataError(format!("key {i} of {} out of order: English offers no word", forms.len())))
+    fn key_forms(&self) -> &std::result::Result<Vec<u8>, DataError> {
+        self.key_forms.get_or_init(|| {
+            let forms: Vec<u8> = (0..self.key_order.size).map(|r| self.form(self.key_order.get(r))).collect();
+            match (1..forms.len()).find(|&i| self.compare_keys(i - 1, i, &forms).is_gt()) {
+                None => Ok(forms),
+                Some(i) => {
+                    let e = DataError(format!("key {i} of {} out of order: English offers no word", forms.len()));
+                    if let Some(tell) = self.on_key_error.get() {
+                        tell(&e);
+                    }
+                    Err(e)
+                }
             }
-        }
+        })
+    }
+
+    /// `load(.., onError)`: [tell] is told if the key order is broken, once, as the keys are first read (the
+    /// warm-up's or a word's); the first one set is kept.
+    pub fn on_key_error(&self, tell: KeyError) {
+        let _ = self.on_key_error.set(tell);
+    }
+
+    /// What the Kotlin data's `onError` is told: a key order out of order.
+    pub fn key_error(&self) -> Option<&DataError> {
+        self.key_forms().as_ref().err()
+    }
+
+    /// `warmUp`: the key forms and the index made now rather than at the first word asked.
+    pub fn warm_up(&self) {
+        self.key_forms();
+        self.index();
+    }
+
+    /// Whether [warm_up] has nothing left to make.
+    pub fn is_warm(&self) -> bool {
+        self.key_forms.get().is_some() && self.index.get().is_some()
+    }
+
+    fn index(&self) -> &WordSlots {
+        self.index.get_or_init(|| WordSlots::new(&self.vocabulary, self.vocabulary.size()))
     }
 
     /// How many words the key order holds; 0 where it is broken.
     pub fn keyed(&self) -> usize {
-        if self.key_forms.is_some() { self.key_order.size } else { 0 }
+        if self.key_forms().is_ok() { self.key_order.size } else { 0 }
     }
 
     #[inline]
@@ -104,7 +146,7 @@ impl<'a> EnglishData<'a> {
     }
 
     fn forms(&self) -> &[u8] {
-        self.key_forms.as_deref().expect("no key order")
+        self.key_forms().as_deref().expect("no key order")
     }
 
     fn form(&self, word: i32) -> u8 {
@@ -165,7 +207,7 @@ impl<'a> EnglishData<'a> {
 
     /// [text]'s id, or `NO_WORD`.
     pub fn id(&self, text: &[u16]) -> i32 {
-        self.index.find(&self.vocabulary, text)
+        self.index().find(&self.vocabulary, text)
     }
 
     pub fn id_of(&self, text: &str) -> i32 {
@@ -178,5 +220,52 @@ impl<'a> EnglishData<'a> {
 
     pub fn word_utf16(&self, id: i32) -> Vec<u16> {
         self.vocabulary.utf16(id as usize)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::{Arc, Mutex};
+
+    // [values] bit-packed at 31 bits, as `BitPacked` reads them
+    fn packed(values: &[u32]) -> Vec<u8> {
+        let mut words = vec![0u64; (values.len() * 31).div_ceil(64) + 1];
+        for (i, &v) in values.iter().enumerate() {
+            let (w, shift) = (i * 31 / 64, (i * 31 % 64) as u32);
+            words[w] |= u64::from(v) << shift;
+            if shift + 31 > 64 {
+                words[w + 1] |= u64::from(v) >> (64 - shift);
+            }
+        }
+        let mut b = [31u32.to_le_bytes(), (values.len() as u32).to_le_bytes()].concat();
+        words.iter().for_each(|w| b.extend_from_slice(&w.to_le_bytes()));
+        b
+    }
+
+    #[test]
+    fn a_broken_key_order_is_told_once_as_the_keys_are_first_read() {
+        let buf = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/english/fixture.data")).unwrap();
+        let told = Arc::new(Mutex::new(Vec::new()));
+        let teller = || {
+            let t = told.clone();
+            Box::new(move |e: &DataError| t.lock().unwrap().push(e.to_string())) as KeyError
+        };
+        let whole = EnglishData::open(&buf, false).unwrap();
+        whole.on_key_error(teller());
+        whole.warm_up();
+        assert!(told.lock().unwrap().is_empty(), "a whole order tells nothing");
+        let backwards: Vec<u32> = (0..whole.key_order.size).rev().map(|r| whole.key_order.get(r) as u32).collect();
+        let order = packed(&backwards);
+        let mut broken = EnglishData::open(&buf, false).unwrap();
+        broken.key_order = BitPacked::new(&order).unwrap();
+        broken.on_key_error(teller());
+        assert!(told.lock().unwrap().is_empty(), "nothing read yet");
+        broken.warm_up();
+        assert!(broken.key_error().is_some());
+        broken.warm_up();
+        let told = told.lock().unwrap();
+        assert_eq!(told.len(), 1, "told once: {told:?}");
+        assert!(told[0].contains("out of order"), "{told:?}");
     }
 }

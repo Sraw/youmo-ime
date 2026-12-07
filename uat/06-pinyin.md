@@ -283,7 +283,7 @@
 - **前提**：PY-170 的前提，另外导入一个用户词库，里面有「苍茫的天空飘着云」。
 - **操作**：打 cangmangdeti、cmdt；九键打 2264626433（cang mang de）和 226462643384（cang mang de ti）。
 - **预期**：cangmangdeti 第二、第三是「苍茫的天涯是我的爱」「苍茫的天空飘着云」（自己加的在前，最多两条）；cmdt 只出自己加的；九键 4 个音节以前只出自己加的，到第 4 个也出导入的（大千注音每个键一个符号，和全拼一样 3 个）。双拼（自然码、小鹤）、九键、14 键、注音上自己加的照样在第二。导入的那句在 cangmangdeti 下选两次以后成了你的：cmdt 也出、排在别的导入的前面。同一句文字有两个读音时只出一次。
-- **JVM**：`PinyinSessionLongTest.importedOnesComeAfterTheUsersOwn`、`PinyinSessionLongTest.anImportedOnePickedTwiceIsTheUsersTillForgotten`、`PinyinSessionLongTest.aTextIsOfferedOnce`、`PinyinSessionLongTest.onZhuyin`、`PinyinSessionLongTest.overAnInitialAloneOnlyTheUsersOwn`、`PinyinSessionLongTest.onShuangpinTheNineKeysAndTheFourteen`、`PinyinSessionLongTest.aKeysWalkIsBounded`；设备上不跑。
+- **JVM**：`PinyinSessionLongTest.importedOnesComeAfterTheUsersOwn`、`PinyinSessionLongTest.anImportedOnePickedTwiceIsTheUsersTillForgotten`、`PinyinSessionLongTest.aTextIsOfferedOnce`、`PinyinSessionLongTest.onZhuyin`、`PinyinSessionLongTest.overAnInitialAloneOnlyTheUsersOwn`、`PinyinSessionLongTest.onShuangpinTheNineKeysAndTheFourteen`、`PinyinSessionLongTest.aKeysWalkIsBounded`；`LongImportsUatTest.anImportedSentenceComesAfterThreeSyllablesOnDachenAndFourOnTheNineKeys`（:lib:ime-eval:uatTest，真数据，uatRust 在 Rust 引擎上照跑：大千 3 个音节、九键 4 个）；设备上不跑。
 
 ### PY-174 [P1] 点了整句上屏；同一串键连选两次排第一，固定首位立刻第一；长按说为什么
 - **前提**：PY-170 的前提。

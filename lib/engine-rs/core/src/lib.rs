@@ -7,9 +7,11 @@
 //! What is here: the data container and `pinyin.data` read in place ([`data`]), full pinyin cut into
 //! syllables ([`pinyin`]), the decoder that reads them as words and sentences ([`lattice`]), the table input
 //! methods' lookup ([`table`]), 笔画's characters and words by their strokes ([`stroke`]), handwriting's sentences
-//! from the recognizer's readings and the recognizer's inputs from ink ([`handwriting`]), and learning with its
-//! `learn.log` ([`learn`], [`store`]). Every score is the Kotlin engine's to the bit, which the parity checks hold
-//! it to.
+//! from the recognizer's readings and the recognizer's inputs from ink ([`handwriting`]), English ([`english`]),
+//! glide typing ([`glide`]), the sentence models ([`rerank`]), voice's post-processing ([`voice`]), custom phrases
+//! ([`phrase`]), the user's words and imports ([`user`]), learning with its `learn.log` ([`learn`], [`store`]),
+//! the sessions ([`session`]) and the engine that makes them ([`runtime`]). Every score is the Kotlin engine's to
+//! the bit, which the parity checks hold it to.
 
 pub mod data;
 pub mod dump;

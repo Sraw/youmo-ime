@@ -24,11 +24,12 @@ impl WordSlots {
         let len = if wanted <= 0 { 0 } else { (1usize << (31 - wanted.leading_zeros())) << 1 };
         let mut index = WordSlots { slots: vec![0; len], mask: len.wrapping_sub(1), shift: 32 - len.trailing_zeros() };
         for id in 0..size {
-            let length = vocabulary.length(id);
-            let mut slot = index.hash(length, |i| vocabulary.char_at(id, i));
+            // each word's offsets unpacked once: this runs between keys while warming up
+            let word = vocabulary.utf16_bytes(id);
+            let mut slot = index.hash(word.len() / 2, |i| unit(word, i));
             while index.slots[slot] != 0 {
                 // a duplicate word keeps its first id, the model's likelier
-                if Self::same(vocabulary, (index.slots[slot] - 1) as usize, length, |i| vocabulary.char_at(id, i)) {
+                if vocabulary.utf16_bytes((index.slots[slot] - 1) as usize) == word {
                     break;
                 }
                 slot = (slot + 1) & index.mask;
@@ -48,15 +49,12 @@ impl WordSlots {
             if id < 0 {
                 return NO_WORD;
             }
-            if Self::same(vocabulary, id as usize, text.len(), |i| text[i]) {
+            let word = vocabulary.utf16_bytes(id as usize);
+            if word.len() == text.len() * 2 && text.iter().enumerate().all(|(i, &c)| unit(word, i) == c) {
                 return id;
             }
             slot = (slot + 1) & self.mask;
         }
-    }
-
-    fn same(vocabulary: &Vocabulary, id: usize, length: usize, char: impl Fn(usize) -> u16) -> bool {
-        vocabulary.length(id) == length && (0..length).all(|i| vocabulary.char_at(id, i) == char(i))
     }
 
     fn hash(&self, length: usize, char: impl Fn(usize) -> u16) -> usize {
@@ -69,19 +67,81 @@ impl WordSlots {
     }
 }
 
+#[inline]
+fn unit(word: &[u8], i: usize) -> u16 {
+    u16::from_le_bytes([word[2 * i], word[2 * i + 1]])
+}
+
 /// [`WordSlots`] with the vocabulary it indexes, for callers that hold both.
 pub struct WordIndex<'v, 'a> {
     vocabulary: &'v Vocabulary<'a>,
-    slots: WordSlots,
+    size: usize,
+    // made at the first find, as Kotlin's lazy index: a start need not wait for it
+    slots: std::cell::OnceCell<WordSlots>,
 }
 
 impl<'v, 'a> WordIndex<'v, 'a> {
     pub fn new(vocabulary: &'v Vocabulary<'a>, size: usize) -> Self {
-        WordIndex { vocabulary, slots: WordSlots::new(vocabulary, size) }
+        WordIndex { vocabulary, size, slots: std::cell::OnceCell::new() }
+    }
+
+    fn slots(&self) -> &WordSlots {
+        self.slots.get_or_init(|| WordSlots::new(self.vocabulary, self.size))
     }
 
     /// `find`: [text]'s id, or [NO_WORD].
     pub fn find(&self, text: &[u16]) -> i32 {
-        self.slots.find(self.vocabulary, text)
+        self.slots().find(self.vocabulary, text)
+    }
+
+    /// Made now rather than at the first find.
+    pub fn warm_up(&self) {
+        self.slots();
+    }
+
+    pub fn is_made(&self) -> bool {
+        self.slots.get().is_some()
+    }
+}
+
+#[cfg(test)]
+mod lazy_tests {
+    use super::WordIndex;
+    use crate::data::PinyinData;
+
+    #[test]
+    fn the_index_is_made_at_the_first_find_or_warm_up_and_finds_alike() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data");
+        let buf = std::fs::read(path).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).unwrap();
+        let size = data.model.vocabulary_size as usize;
+        let (lazy, warmed) = (WordIndex::new(&data.vocabulary, size), WordIndex::new(&data.vocabulary, size));
+        assert!(!lazy.is_made());
+        warmed.warm_up();
+        assert!(warmed.is_made());
+        for id in 0..size {
+            let word = data.vocabulary.utf16(id);
+            assert_eq!(lazy.find(&word), warmed.find(&word));
+        }
+        assert!(lazy.is_made());
+    }
+
+    #[test]
+    fn every_word_finds_its_first_id_and_no_other_text_one() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data");
+        let buf = std::fs::read(path).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).unwrap();
+        let size = data.model.vocabulary_size as usize;
+        let index = WordIndex::new(&data.vocabulary, size);
+        let mut first = std::collections::HashMap::new();
+        for id in 0..size {
+            first.entry(data.vocabulary.utf16(id)).or_insert(id as i32);
+        }
+        for (text, &id) in &first {
+            assert_eq!(index.find(text), id);
+            let mut longer = text.clone();
+            longer.push(0xFFFF);
+            assert_eq!(index.find(&longer), first.get(&longer).copied().unwrap_or(crate::data::NO_WORD));
+        }
     }
 }

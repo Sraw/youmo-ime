@@ -484,7 +484,11 @@ internal object SessionDump {
             when (s[i + 1]) {
                 't' -> { append('\t'); i += 2 }
                 'n' -> { append('\n'); i += 2 }
-                'u' -> { append(s.substring(i + 2, i + 6).toInt(16).toChar()); i += 6 }
+                'u' -> {
+                    require(i + 6 <= s.length) { "\\u needs four hex digits at $i in $s" }
+                    append(s.substring(i + 2, i + 6).toInt(16).toChar())
+                    i += 6
+                }
                 else -> { append(s[i + 1]); i += 2 }
             }
         }

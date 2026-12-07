@@ -54,10 +54,14 @@ mod tests {
     use super::*;
     use uniffi::{Lift, Lower};
 
+    // contract: RustConvert.kt's utf16Text/utf16Bytes, UTF-16 LE, a lone surrogate kept
     #[test]
     fn lone_surrogates_cross_both_ways() {
         let t = Utf16(vec![0xd83d, 0x41, 0xde00, 0x4f60]);
         let back = <Utf16 as Lift<crate::UniFfiTag>>::try_lift(<Utf16 as Lower<crate::UniFfiTag>>::lower(t.clone()));
         assert_eq!(back.unwrap(), t);
+        let mut written = Vec::new();
+        <Utf16 as Lower<crate::UniFfiTag>>::write(t, &mut written);
+        assert_eq!(written[4..], [0x3d, 0xd8, 0x41, 0, 0, 0xde, 0x60, 0x4f], "little-endian units after the length");
     }
 }

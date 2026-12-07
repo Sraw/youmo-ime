@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.eval
 import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -18,23 +18,28 @@ import kotlin.random.Random
  * and, over it, the Kotlin decoder's sentences for made-up recognizer readings and the recognizers' inputs for
  * made-up ink ([HandwritingDump]), which `cargo test` holds the Rust port to. This test holds the Kotlin engine to
  * them. `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/handwriting, read by lib/engine-rs/core/tests/handwriting_parity.rs; mutation cannot see it.
  */
 class HandwritingParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinReadsAsTheGoldenFilesSay() {
         val dir = File(System.getProperty("parity.dir") ?: "../engine-rs/parity", "handwriting")
         if (System.getProperty("parity.record") == "true") record(dir)
+        // the made-up data as its generator and the builders make it now: either changed and not recorded fails here
+        val made = Made(Random(SEED))
+        golden.checkBytes(PINYIN, File(dir, PINYIN).readBytes(), made.data())
         val data = PinyinData.load(ByteBuffer.wrap(File(dir, PINYIN).readBytes()))
+        val scripts = scriptsOf(made, data)
         for (name in DUMPS) {
             val expected = File(dir, name).readText()
             // the script back: inputs and the settings between them
             val script = expected.lineSequence().filter { it.startsWith('#') || it.startsWith('@') }.map { if (it[0] == '#') it.substring(1) else it }
+            golden.checkScript(name, script.toList(), scripts.getValue(name))
             val actual = StringBuilder().also { HandwritingDump(data).run(script, it) }.toString()
-            // the first line that differs, not the whole file
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("$name line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check(name, expected.lines(), actual.lines())
         }
     }
 
@@ -43,9 +48,13 @@ class HandwritingParityTest {
         dir.mkdirs()
         File(dir, PINYIN).writeBytes(made.data())
         val data = PinyinData.load(ByteBuffer.wrap(File(dir, PINYIN).readBytes()))
-        val scripts = mapOf(DECODE to made.decodes(data.vocabulary.size), USER to made.user(data.vocabulary.size), INK to made.ink())
+        val scripts = scriptsOf(made, data)
         for (name in DUMPS) File(dir, name).bufferedWriter().use { HandwritingDump(data).run(scripts.getValue(name).asSequence(), it) }
     }
+
+    // after the data: the generator's draws go on from it
+    private fun scriptsOf(made: Made, data: PinyinData) =
+        mapOf(DECODE to made.decodes(data.vocabulary.size), USER to made.user(data.vocabulary.size), INK to made.ink())
 
     /**
      * Characters at one to three readings, the likelier not always the first; words of two to nine characters over

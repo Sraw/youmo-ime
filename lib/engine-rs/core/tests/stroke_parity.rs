@@ -63,3 +63,48 @@ fn filters_another_lists_as_kotlin() {
 fn indexes_as_kotlin() {
     check("index.tsv");
 }
+
+// 笔画's word buckets are seconds on a phone: made at their first need or by the warm-up, the same either way, and
+// let go with the shelf's other 笔画 parts while another input method types
+#[test]
+fn the_words_are_made_at_their_first_need_as_at_once_and_let_go_with_the_shelf() {
+    use youmo_engine::runtime::assets::Blobs;
+    use youmo_engine::runtime::shelf::Shelf;
+    struct NoBlobs;
+    impl Blobs for NoBlobs {
+        fn load(&self, name: &str) -> std::io::Result<youmo_engine::data::Bytes> {
+            Err(std::io::Error::new(std::io::ErrorKind::NotFound, name.to_string()))
+        }
+    }
+    let (data_buf, table_buf) = (read("pinyin.data"), read("stroke.data"));
+    let data = PinyinData::open(&data_buf, true).expect("the fixture opens");
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+    let table = CodeTable::open(&table_buf, true).expect("stroke.data opens");
+    let strokes = Strokes::new(table, char_score(&data, &index)).expect("a table of strokes");
+    let words = StrokeWords::of(&strokes, &data, &index);
+    assert!(!words.is_built(), "nothing made before it is asked");
+    // as the warm-up makes them
+    let eager = StrokeWords::of(&strokes, &data, &index);
+    eager.build();
+    assert!(eager.is_built());
+    let mut asked = 0;
+    for a in Strokes::KEYS {
+        for b in Strokes::KEYS {
+            let parts = vec![vec![a], vec![b]];
+            let found: Vec<Vec<u16>> = words.find(&parts, 50).collect();
+            assert_eq!(found, eager.find(&parts, 50).collect::<Vec<_>>(), "{parts:?}");
+            asked += found.len();
+        }
+    }
+    assert!(words.is_built() && asked > 0, "made at the first 分词, {asked} found");
+    assert_eq!(words.places(), eager.places());
+
+    let model = Shelf::words_of(&data, &index);
+    let shelf = Shelf::new(&data, &index, &NoBlobs, Some(&strokes), &(), &model);
+    let held = shelf.stroke_words().expect("words over the strokes");
+    assert!(std::rc::Rc::ptr_eq(&held, &shelf.stroke_words().unwrap()), "one while held");
+    shelf.stroke_index().expect("an index over the strokes");
+    shelf.drop_strokes();
+    assert!(!shelf.strokes_held(), "let go");
+    assert!(!std::rc::Rc::ptr_eq(&held, &shelf.stroke_words().unwrap()), "made again as 笔画 returns");
+}

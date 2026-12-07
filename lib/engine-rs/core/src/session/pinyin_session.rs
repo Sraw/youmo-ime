@@ -204,6 +204,8 @@ pub struct PinyinParts<'d> {
     /// The look-ahead the engine's decoders share (`extensions`), asked with the user's counts version; None: the
     /// decoder's own.
     pub extensions: Option<SharedExtensions<'d>>,
+    /// Each character's readings (`charReadings`), the engine's one; None: the session reads its own at first need.
+    pub char_readings: Option<Rc<CharReadings>>,
 }
 
 /// `extensions = { assets.decoderExtensions(user) }`: given the user model's counts version.
@@ -251,6 +253,7 @@ impl<'d> PinyinParts<'d> {
             learn_to: LearnTo::default(),
             reranker: None,
             extensions: None,
+            char_readings: None,
         }
     }
 }
@@ -273,14 +276,14 @@ impl<'d> UserSide<'d> {
         let mut counts = HabitCounts::new();
         let changes: Arc<Mutex<Heard>> = Arc::default();
         {
-            let mut l = log.lock().expect("the log");
+            let mut l = crate::learn::habits::lock(&log);
             counts.attach(&mut model, l.state());
             let to = changes.clone();
-            l.listener = Some(Box::new(move |c: &Changes| to.lock().expect("changes").push((c.clone(), None))));
+            l.listener = Some(Box::new(move |c: &Changes| crate::learn::habits::lock(&to).push((c.clone(), None))));
             // Kotlin's listener counts each change against the state as it left it, not as later records do
             let at = changes.clone();
             l.changing = Some(Box::new(move |state: &LearnState| {
-                if let Some((_, left @ None)) = at.lock().expect("changes").last_mut() {
+                if let Some((_, left @ None)) = crate::learn::habits::lock(&at).last_mut() {
                     *left = Some(state.clone());
                 }
             }));
@@ -292,18 +295,18 @@ impl<'d> UserSide<'d> {
     pub fn settle(&mut self) {
         self.sync();
         let Some((counts, log, _)) = self.learned.as_mut() else { return };
-        let l = log.lock().expect("the log");
+        let l = crate::learn::habits::lock(log);
         counts.settle(&mut self.model, l.state());
     }
 
     /// The changes heard since, applied in turn, each against the state it left.
     pub fn sync(&mut self) {
         let Some((counts, log, changes)) = self.learned.as_mut() else { return };
-        let pending: Heard = std::mem::take(&mut *changes.lock().expect("changes"));
+        let pending: Heard = std::mem::take(&mut *crate::learn::habits::lock(changes));
         if pending.is_empty() {
             return;
         }
-        let l = log.lock().expect("the log");
+        let l = crate::learn::habits::lock(log);
         for (c, left) in &pending {
             counts.apply(&mut self.model, left.as_ref().unwrap_or(l.state()), c);
         }
@@ -347,7 +350,8 @@ pub(super) fn with_decoder<'d, T>(
     let scorers = Scorers::new(&p.data.model, user, p.use_);
     let prior = p.prior.as_ref().map(|v| {
         let extra = user.map(|u| u as &dyn PackLayers);
-        LayerPrior::new(&p.data.layers, Some(v.clone()), extra).expect("a prior over the data's layers")
+        LayerPrior::over(&p.data.layers, Some(std::borrow::Cow::Borrowed(v)), extra)
+            .expect("a prior over the data's layers")
     });
     let main_p = prior.as_ref().map(|r| r.scorer(scorers.main.as_ref()));
     let zero_p = prior.as_ref().zip(scorers.zero.as_deref()).map(|(r, z)| r.scorer(z));
@@ -400,7 +404,7 @@ pub struct PinyinSession<'d> {
     pub(super) p: PinyinParts<'d>,
     pub user: Option<UserSide<'d>>,
     pub(super) words: ModelWords<'d>,
-    char_readings: OnceCell<CharReadings>,
+    char_readings: OnceCell<Rc<CharReadings>>,
     predictor_after: Text,
     pub(super) decoder: Option<DecoderState>,
     pub(super) input: Text,
@@ -436,7 +440,7 @@ impl<'d> PinyinSession<'d> {
         PinyinSession {
             words,
             user,
-            char_readings: OnceCell::new(),
+            char_readings: p.char_readings.clone().map_or_else(OnceCell::new, OnceCell::from),
             predictor_after: Text::new(),
             decoder: None,
             input: Text::new(),
@@ -507,7 +511,7 @@ impl<'d> PinyinSession<'d> {
     }
 
     fn char_readings(&self) -> &CharReadings {
-        self.char_readings.get_or_init(|| char_readings_of(&self.p.data.dictionary, &self.p.data.vocabulary))
+        self.char_readings.get_or_init(|| Rc::new(char_readings_of(&self.p.data.dictionary, &self.p.data.vocabulary)))
     }
 
     fn predictor(&self) -> Predictor<'_, 'd> {
@@ -1445,7 +1449,9 @@ impl<'d> PinyinSession<'d> {
         };
         let last = self.last_entry.clone();
         let user = self.user.as_ref().map(|u| &u.model);
-        let cr = self.char_readings.get_or_init(|| char_readings_of(&self.p.data.dictionary, &self.p.data.vocabulary));
+        let cr = self
+            .char_readings
+            .get_or_init(|| Rc::new(char_readings_of(&self.p.data.dictionary, &self.p.data.vocabulary)));
         let mut pr = predictor(&self.p, user, cr, self.predictor_after.clone());
         let tail_of = |pr: &Predictor| last.as_ref().map_or(NO_WORD, |e| pr.tail(&e.text, &e.syllables));
         let habits = self.recorder.habits.clone();

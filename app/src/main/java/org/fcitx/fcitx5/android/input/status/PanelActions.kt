@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.InputMethodNames
+import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -150,7 +151,8 @@ class PanelActions(
             .setPositiveButton(R.string.learning_clear) { _, _ ->
                 scope.launch {
                     // a restart first while learning is not saving
-                    service.say(fcitx.runOnReady { clearAndTell(LearningOp.ClearRecent(span)) })
+                    val notNow = engineMissing(context) ?: R.string.learning_not_now
+                    service.say(fcitx.runOnReady { clearAndTell(LearningOp.ClearRecent(span), notNow) })
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)

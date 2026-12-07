@@ -16,7 +16,7 @@ import org.fcitx.fcitx5.android.engine.reading.Reading
 import org.fcitx.fcitx5.android.engine.reading.Zhuyin
 import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
 import org.fcitx.fcitx5.android.engine.stroke.Strokes
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -28,22 +28,29 @@ import kotlin.random.Random
  * tones and readings (some characters and words as Unihan and phrase-pinyin-data have them, the rest random), a
  * `charinfo.data` and a `stroke.data`, and the Kotlin engine's answers over them ([ReadingDump]), which `cargo test`
  * holds the Rust port to. This test holds the Kotlin engine to them. `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/reading, read by lib/engine-rs/core/tests/reading_parity.rs; mutation cannot see it.
  */
 class ReadingParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinAnswersAsTheGoldenFilesSay() {
         val dir = File(System.getProperty("parity.dir") ?: "../engine-rs/parity", "reading")
         if (System.getProperty("parity.record") == "true") record(dir)
+        // the made-up data as its generator and the builders make it now: either changed and not recorded fails here
+        val made = Made(Random(SEED))
+        golden.checkBytes(PINYIN, File(dir, PINYIN).readBytes(), made.data())
+        golden.checkBytes(CHAR_INFO, File(dir, CHAR_INFO).readBytes(), made.charInfo())
+        golden.checkBytes(STROKES, File(dir, STROKES).readBytes(), made.strokes())
+        val scripts = scriptsOf(made)
         for (name in DUMPS) {
             val expected = File(dir, name).readText()
             // the script back: inputs and the settings between them
             val script = expected.lineSequence().filter { it.startsWith('#') || it.startsWith('@') }.map { if (it[0] == '#') it.substring(1) else it }
+            golden.checkScript(name, script.toList(), scripts.getValue(name))
             val actual = StringBuilder().also { dump(dir).run(script, it) }.toString()
-            // the first line that differs, not the whole file
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("$name line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check(name, expected.lines(), actual.lines())
         }
     }
 
@@ -59,9 +66,12 @@ class ReadingParityTest {
         File(dir, PINYIN).writeBytes(made.data())
         File(dir, CHAR_INFO).writeBytes(made.charInfo())
         File(dir, STROKES).writeBytes(made.strokes())
-        val scripts = mapOf(READINGS to made.readingScript(), CARDS to made.cardScript(), TONES to made.toneScript())
+        val scripts = scriptsOf(made)
         for (name in DUMPS) File(dir, name).bufferedWriter().use { dump(dir).run(scripts.getValue(name).asSequence(), it) }
     }
+
+    // after the files: the generator's draws go on from them
+    private fun scriptsOf(made: Made) = mapOf(READINGS to made.readingScript(), CARDS to made.cardScript(), TONES to made.toneScript())
 
     /** The fixed characters and words, and random ones from U+5200 with one to three readings, words of them. */
     private class Made(private val random: Random) {

@@ -129,7 +129,7 @@ impl CustomPhrases {
     }
 
     pub fn contains(&self, key: &str) -> bool {
-        self.phrases.contains_key(&key.to_string())
+        self.phrases.contains_key(key)
     }
 
     /// `all`: every phrase, turned off too, by key then order: as the settings list them.
@@ -140,7 +140,7 @@ impl CustomPhrases {
     }
 
     fn of(&self, key: &str) -> &[Phrase] {
-        self.phrases.get(&key.to_string()).map_or(&[], Vec::as_slice)
+        self.phrases.get(key).map_or(&[], Vec::as_slice)
     }
 
     /// `offered`: turned-on phrases under [keys], each text once: by order, ties by [keys]' order then the file's.
@@ -222,7 +222,7 @@ impl CustomPhrases {
             return self.clone();
         }
         let mut phrases = LinkedMap::new();
-        for (k, v) in built_in.phrases.iter().filter(|(k, _)| !self.phrases.contains_key(k)) {
+        for (k, v) in built_in.phrases.iter().filter(|(k, _)| !self.phrases.contains_key(*k)) {
             phrases.insert(k.clone(), v.clone());
         }
         for (k, v) in self.phrases.iter() {

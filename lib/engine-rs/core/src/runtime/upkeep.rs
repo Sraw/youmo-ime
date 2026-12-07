@@ -163,7 +163,10 @@ impl<'d> Engines<'d> {
     // `take`: false if left for the next start
     fn take(&mut self, user_dir: &dyn UserFiles, dir: &dyn UserFiles, time: i64, on_error: &OnError) -> bool {
         let unreadable = |e: io::Error| {
-            on_error(io::Error::new(e.kind(), format!("a restored backup's learning does not read: set aside: {e}")));
+            on_error(io::Error::new(
+                e.kind(),
+                restore_stash::Unreadable(format!("a restored backup's learning does not read: set aside: {e}")),
+            ));
             restore_stash::set_aside(user_dir, dir);
             true
         };

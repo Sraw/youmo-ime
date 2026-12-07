@@ -204,13 +204,20 @@ fn rows(ours: Vec<LearnRecord>, theirs: Vec<LearnRecord>) -> Vec<LearnRecord> {
             None => phone_unkeyed.push(r),
         }
     }
+    // LearnRecord has no Hash: equal records print alike (no float field, where -0.0 == 0.0 would not), so their
+    // Debug text buckets them, == decides
+    let mut unkeyed_by_text: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, r) in phone_unkeyed.iter().enumerate() {
+        unkeyed_by_text.entry(format!("{r:?}")).or_default().push(i);
+    }
     for r in theirs {
         if imports(&r) {
             continue;
         }
         let Some(k) = key(&r) else {
             // unkeyed rows (kept, a later build's): both sides', duplicates once
-            if !phone_unkeyed.contains(&r) {
+            let ours = unkeyed_by_text.get(&format!("{r:?}"));
+            if !ours.is_some_and(|at| at.iter().any(|&i| phone_unkeyed[i] == r)) {
                 out.push(r);
             }
             continue;
@@ -464,4 +471,19 @@ pub fn lists(
 fn distinct<'a>(words: impl Iterator<Item = &'a ListedWord>) -> Vec<ListedWord> {
     let mut seen = HashSet::new();
     words.filter(|w| seen.insert(*w)).cloned().collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::text::u16s;
+
+    #[test]
+    fn unkeyed_rows_of_both_sides_come_once_the_backups_new_ones_first() {
+        let np = |p: &str, t: &str| LearnRecord::NoPredictRow { prev: u16s(p), text: u16s(t) };
+        let tb = |c: &str| LearnRecord::TableBlockRow { im: u16s("wubi"), code: u16s(c), text: u16s("工") };
+        let ours = vec![np("a", "b"), tb("a")];
+        let theirs = vec![np("a", "b"), np("a", "c"), tb("a"), tb("aa"), np("a", "c")];
+        assert_eq!(rows(ours, theirs), vec![np("a", "c"), tb("aa"), np("a", "c"), np("a", "b"), tb("a")]);
+    }
 }

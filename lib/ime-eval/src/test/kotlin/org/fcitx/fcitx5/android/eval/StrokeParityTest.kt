@@ -12,7 +12,7 @@ import org.fcitx.fcitx5.android.engine.phrase.CharInfoBuilder
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
 import org.fcitx.fcitx5.android.engine.stroke.Strokes
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -23,22 +23,29 @@ import kotlin.random.Random
  * The Rust engine's golden files for 笔画 (lib/engine-rs/parity/stroke): a small made-up `pinyin.data`,
  * `stroke.data` and `charinfo.data`, and the Kotlin engine's lists over them ([StrokeDump]), which `cargo test`
  * holds the Rust port to. This test holds the Kotlin engine to them. `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/stroke, read by lib/engine-rs/core/tests/stroke_parity.rs; mutation cannot see it.
  */
 class StrokeParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinListsAsTheGoldenFilesSay() {
         val dir = File(System.getProperty("parity.dir") ?: "../engine-rs/parity", "stroke")
         if (System.getProperty("parity.record") == "true") record(dir)
+        // the made-up data as its generator and the builders make it now: either changed and not recorded fails here
+        val made = Made(Random(SEED))
+        golden.checkBytes(STROKES, File(dir, STROKES).readBytes(), made.strokes())
+        golden.checkBytes(CHAR_INFO, File(dir, CHAR_INFO).readBytes(), made.charInfo())
+        golden.checkBytes(PINYIN, File(dir, PINYIN).readBytes(), made.data())
+        val scripts = scriptsOf(made)
         for (name in DUMPS) {
             val expected = File(dir, name).readText()
             // the script back: inputs and the settings between them
             val script = expected.lineSequence().filter { it.startsWith('#') || it.startsWith('@') }.map { if (it[0] == '#') it.substring(1) else it }
+            golden.checkScript(name, script.toList(), scripts.getValue(name))
             val actual = StringBuilder().also { dump(dir).run(script, it) }.toString()
-            // the first line that differs, not the whole file
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("$name line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check(name, expected.lines(), actual.lines())
         }
     }
 
@@ -54,9 +61,12 @@ class StrokeParityTest {
         File(dir, STROKES).writeBytes(made.strokes())
         File(dir, CHAR_INFO).writeBytes(made.charInfo())
         File(dir, PINYIN).writeBytes(made.data())
-        val scripts = mapOf(SESSION to made.session(), WORDS to made.words(), LOOKUP to made.lookup(), FILTER to made.filter(), INDEX to made.index())
+        val scripts = scriptsOf(made)
         for (name in DUMPS) File(dir, name).bufferedWriter().use { dump(dir).run(scripts.getValue(name).asSequence(), it) }
     }
+
+    // after the files: the generator's draws go on from them
+    private fun scriptsOf(made: Made) = mapOf(SESSION to made.session(), WORDS to made.words(), LOOKUP to made.lookup(), FILTER to made.filter(), INDEX to made.index())
 
     /**
      * Characters by made-up strokes, most starting with 横 so one stroke finds more than the index sorts; some with a

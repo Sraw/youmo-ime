@@ -279,6 +279,7 @@ case("PR-13", needs="release:要同一版本的正式包覆盖安装，再导入
 
 
 case("PR-14", needs="release:上一版正式版装上再覆盖安装这一版正式版，签名要一致")(lambda d: None)
+case("PR-75", needs="release:v0.7.1 正式版学词、加词、固定、往后排、屏蔽后覆盖安装这一版正式版（直接读 0.7.1 的文件），签名要一致；发版时手动跑")(lambda d: None)
 
 
 
@@ -287,8 +288,15 @@ case("PR-14", needs="release:上一版正式版装上再覆盖安装这一版正
 def backups(d):
     """用户词库 → 学习备份: the rows under 备份"""
     words13().user_lexicon(d, "学习备份")
-    t = d.all_texts()
-    return t[t.index("备份") + 1:] if "备份" in t else t
+    # the rows come from a coroutine started on resume, the uninstall note below them from the start: filled once a
+    # backup's row or 还没有备份 is there
+    deadline = time.time() + 8
+    while True:
+        t = d.all_texts()
+        rows = [r for r in (t[t.index("备份") + 1:] if "备份" in t else t) if not r.startswith("卸载输入法会丢掉")]
+        if rows or time.time() > deadline:
+            return rows
+        time.sleep(0.5)
 
 
 
@@ -310,6 +318,72 @@ case("PR-42", needs="jvm:KotlinHostTest.anUnreadableFileIsNeverWrittenOverAndThe
      "UserDataManagerTest.aBackupAndARestoreAreRefusedWhileNotSettled、"
      "EngineBridgeTest.theKeyboardsPinIsRefusedWhereTheFileWouldBeLost、EngineBridgeTest.theKeyboardsPinIsRefusedWhereDataIsNotSettled、PhraseBookTest.aRefusedSaveTakesNoEffect、"
      "ThemeFilesManagerTest.themesNotSettledAreNotWritten")(lambda d: None)
+
+
+@case("PR-76", base="B0-设置", mutates=True)
+def pr76(d):
+    """the debug build: a stash of three garbage bytes where a restore leaves the backup's learning stands for one
+    that does not read (a newer build's, or damaged); the notice, the set-aside and the typing are the glue's"""
+    import uat
+    if uat.BUILD == "release":
+        raise Blocked("正式包不能 run-as（放一份读不出来的恢复存档）：在 debug 包上跑")
+    told = "恢复的备份里学到的读不出来"
+    py = script("06-pinyin")
+    d.step("先在手机上学一个词（PY-34）：提示说手机上原来学到的照常使用")
+    ensure_ime(d)
+    d.open_page("text")
+    d.switch_im("拼音")
+    py.learn_sentence(d)
+    d.type(py.SENTENCE_PY)
+    learned = d.cands()
+    d.clear()
+    if first(learned) != py.SENTENCE:
+        raise Blocked(f"前提（PY-34）没到：{learned[:3]}")
+    # the learning's write lands before the force-stop
+    time.sleep(2.0)
+    d.step("放一份读不出来的恢复存档，重启")
+    f = d.field()
+    if f is None:
+        raise Blocked("没有聚焦的框")
+    at = f.c
+    # the keyboard down: the notice waits for the next one shown (here the tap below), then stays 2 s (STEADY_MS)
+    d.hide_keyboard()
+    time.sleep(0.8)
+    d.sh(f"run-as {PKG} sh -c 'rm -rf files/engine/learn.restore.unreadable && mkdir -p files/engine/learn.restore/1000 "
+         f"&& printf \"\\001\\002\\003\" > files/engine/learn.restore/1000/learning.fxlb'; am force-stop {PKG}")
+    check("learning.fxlb" in d.sh(f"run-as {PKG} ls files/engine/learn.restore/1000"), "存档没放进去")
+    ensure_ime(d)
+    d.tap(at, 0)
+    # the notice is its own popup window, not the keyboard's
+    note = d.wait(lambda s: s.find(contains=told, where="all"), 15, step=0.2, what=f"键盘上方的「{told}」")
+    d.need_keyboard()
+    d.type("nihao")
+    c = d.cands()
+    d.clear()
+    check(first(c) == "你好", f"提示时 nihao 的候选 {c[:3]}")
+    d.type(py.SENTENCE_PY)
+    kept = d.cands()
+    d.clear()
+    check(first(kept) == py.SENTENCE, f"手机上原来学到的没照常用：{py.SENTENCE_PY} 的候选 {kept[:3]}")
+    files = d.sh(f"run-as {PKG} ls files/engine").split()
+    check("learn.restore.unreadable" in files and "learn.restore" not in files, f"没另放一边：{files}")
+    d.step("再重启不再提示")
+    d.hide_keyboard()
+    time.sleep(0.8)
+    d.sh(f"am force-stop {PKG}")
+    ensure_ime(d)
+    d.tap(at, 0)
+    again = None
+    for _ in range(10):   # the 2 s it would be up
+        again = again or d.screen().find(contains=told, where="all")
+        time.sleep(0.2)
+    d.need_keyboard()
+    d.type("nihao")
+    c2 = d.cands()
+    d.clear()
+    check(not again, "再启动又提示了一次")
+    check(first(c2) == "你好", f"再启动后 nihao 的候选 {c2[:3]}")
+    return f"「{note.text}」；{py.SENTENCE} 照样第一；另放到 learn.restore.unreadable；再启动不提示；nihao → {c[:2]}"
 
 
 case("PR-51", needs="manual:要恢复备份造出同名的 3.0 主题和主题包两张卡，再分别删除")(lambda d: None)

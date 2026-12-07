@@ -230,7 +230,7 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
     /// `sure`: whether [word] has its only possible reading; 行 alone is a guess.
     pub fn sure(&self, word: &Entry) -> bool {
         code_point_count(&word.text) > 1
-            || first_code_point(&word.text).and_then(|cp| self.readings.get(&cp)).is_some_and(|r| r.len() == 1)
+            || first_code_point(&word.text).and_then(|cp| self.readings.get(&(cp as u32))).is_some_and(|r| r.len() == 1)
     }
 
     /// `alone(c)`: [c] as a word of its own, at the reading [alone_reading](Self::alone_reading) gives.
@@ -459,7 +459,7 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
             return Some(r);
         }
         let cp = first_code_point(c)?;
-        let syllables = self.readings.get(&cp).filter(|s| !s.is_empty())?;
+        let syllables = self.readings.get(&(cp as u32)).filter(|s| !s.is_empty())?;
         if let Some(&s) = self.likeliest.get(&cp) {
             return Some(vec![s]);
         }
@@ -525,7 +525,7 @@ impl Search<'_, '_, '_> {
             if self.shut[at - self.start][i] {
                 continue;
             }
-            let Some(syllables) = first_code_point(c).and_then(|cp| d.readings.get(&cp)) else { continue };
+            let Some(syllables) = first_code_point(c).and_then(|cp| d.readings.get(&(cp as u32))) else { continue };
             let scored = ink + d.ink_weight * p.scores[i];
             self.text.extend_from_slice(c);
             for &s in syllables {

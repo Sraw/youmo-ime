@@ -33,6 +33,8 @@ pub enum ErrorKind {
     KeptAside,
     /// `Unsaved`: a word added or blocked by hand not written.
     Unsaved,
+    /// `RestoreStash.Unreadable`: a restored backup's learning did not read and was set aside, not merged.
+    RestoreUnreadable,
     /// A file read but malformed.
     Data,
     Other,
@@ -116,10 +118,12 @@ impl Tells {
 }
 
 pub fn kind_of(e: &std::io::Error) -> ErrorKind {
+    use youmo_engine::learn::backup::restore_stash::Unreadable;
     use youmo_engine::store::{KeptAside, Unsaved};
     match e.get_ref() {
         Some(i) if i.is::<KeptAside>() => ErrorKind::KeptAside,
         Some(i) if i.is::<Unsaved>() => ErrorKind::Unsaved,
+        Some(i) if i.is::<Unreadable>() => ErrorKind::RestoreUnreadable,
         _ if e.kind() == std::io::ErrorKind::InvalidData => ErrorKind::Data,
         _ => ErrorKind::Other,
     }

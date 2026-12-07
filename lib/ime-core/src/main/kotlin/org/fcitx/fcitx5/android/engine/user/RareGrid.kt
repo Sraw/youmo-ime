@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.engine.data.CharLevels.Level
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.reading.CharReadings
 import org.fcitx.fcitx5.android.engine.reading.Reading
+import org.fcitx.fcitx5.android.engine.reading.ToneMark
 
 /** The characters 生僻字屏蔽's grid shows, with readings, copied from the pinyin data into plain arrays on the fcitx thread ([copy], a few hundred KB), so the page holds no mapped table the engine may drop. [unread]: per group, characters with no known reading (no cell). */
 class RareGrid private constructor(
@@ -63,6 +64,9 @@ class RareGrid private constructor(
                 "a grid's readings out of order or a cell without one"
             }
             require(levels.all { it.toInt() in Level.entries.indices }) { "a grid's level out of range" }
+            // here, not later in spelling() or find() on the page
+            require(syllables.all { it in 0 until Syllables.count }) { "a grid's syllable out of range" }
+            require(tones.all { it.toInt() in 1..ToneMark.NEUTRAL }) { "a grid's tone out of range" }
             return RareGrid(chars, levels, readingStart, syllables, tones, unread)
         }
 

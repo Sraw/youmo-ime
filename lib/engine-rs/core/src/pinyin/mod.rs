@@ -12,6 +12,7 @@ mod keys;
 mod latin;
 mod nine_keys;
 mod segmenter;
+mod settings_memo;
 mod shuangpin;
 mod spelling_index;
 mod syllables;

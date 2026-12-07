@@ -479,7 +479,17 @@ def tbl64(d):
     check(word(cs[0]) == "中国", f"候选 {cs[:6]}")
     d.space()
     d.expect_field("中国")
-    return f"候选 {cs[:4]}"
+    # the words let go as 笔画 is left are built again as it comes back
+    d.switch_im("拼音")
+    d.type("nihao")
+    d.space()
+    d.switch_im("笔画")
+    words_ready(d)
+    stroke_keys(d, ["丨", "乛", "一", "分词", "丨", "乛", "一"])
+    again = d.cands()
+    d.shot("kb", "换到拼音再换回：丨乛一 分词 丨乛一 的第一个候选仍是「中国」")
+    check(word(again[0]) == "中国", f"换回后的候选 {again[:6]}")
+    return f"候选 {cs[:4]}，换回后 {again[:4]}"
 
 
 @case("TBL-66", base="B0-笔画", mutates="learn", clean=True)
@@ -626,3 +636,33 @@ def tbl71(d):
 
 case("TBL-81", needs="manual:要文字包 v1 和 v2、一份选着 98 版的备份；在真机或手工换包跑")(lambda d: None)
 case("TBL-88", needs="manual:编码栏上按偏改读的键淡一些，要人眼看颜色；规则由 TableSlipTest、EnginesTableSlipTest 查")(lambda d: None)
+
+
+@case("TBL-89", base="B0-设置", mutates=True)
+def tbl89(d):
+    """A18: the base dictionary's words at 五笔's full codes, through its CodedIndex (merged.<im>.ymc), after
+    the table's own; rkoq's answer noted for G6's two engines"""
+    words13 = script("13-words")
+    words13.import_dict_words(d)
+    add_im(d, "五笔")
+    on_page(d, "五笔")
+    c = []
+    for _ in range(10):   # coded in the background
+        d.type("jbys")
+        time.sleep(0.4)
+        c = words(d.all_cands())
+        d.clear()
+        if "量子计算机" in c:
+            break
+        time.sleep(1.0)
+    own = [w for w in ("临阵磨枪", "电子文档", "电子计算机") if w in c]
+    merged = [w for w in ("量子计算机", "量子文化村") if w in c]
+    check(len(own) == 3 and len(merged) == 2, f"jbys {c[:8]}")
+    check(max(map(c.index, own)) < min(map(c.index, merged)), f"码表自己的词要在前：{c[:8]}")
+    d.type("rkoq")
+    time.sleep(0.6)
+    t, r = d.field_text(), words(d.candidates())
+    d.clear()
+    # a fixed answer, so the two engines' runs (G6) can differ only by failing
+    check(t == "打嘴炮", f"rkoq 框里「{t}」候选 {r[:3]}")
+    return f"jbys {c[:5]}；rkoq 框里「{t}」候选 {r[:3]}"

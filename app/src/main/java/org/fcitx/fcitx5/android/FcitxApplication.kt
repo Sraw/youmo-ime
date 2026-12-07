@@ -22,6 +22,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import org.fcitx.fcitx5.android.core.HostConfigDir
+import org.fcitx.fcitx5.android.core.RustEngineSetup
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.pack.PackStore
@@ -152,6 +153,8 @@ class FcitxApplication : Application() {
         Timber.d("isDirectBootMode=$isDirectBootMode")
 
         AppPrefs.init(sharedPrefs)
+        // before any host starts, which makes the engine
+        RustEngineSetup.install()
         afterImport(AppPrefs.getInstance(), isDirectBootMode) { importedUserDataMarker(this) }
         // a restored 0.4 backup brings it back, gone at the restart after
         if (!isDirectBootMode) AppPrefs.getInstance().dropRetired()

@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.ui.main
 
+import org.fcitx.fcitx5.android.R
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -32,5 +33,13 @@ class DeveloperFragmentTest {
         val dir = cache("a.hprof", "b.hprof", "log.txt")
         val stale = staleDumps(dir.listFiles()!!.asList(), null)
         assertEquals(setOf("a.hprof", "b.hprof"), stale.map { it.name }.toSet())
+    }
+
+    // the panics always; why there is no engine on a line of its own, only when there is none
+    @Test
+    fun thePanicsAndALoadFailureAreSaid() {
+        val said: (Int, Any) -> String = { id, arg -> "${if (id == R.string.engine_panics) "panics" else "failed"} $arg" }
+        assertEquals("panics 2", engineState(2, null, said))
+        assertEquals("panics 0\nfailed java.lang.UnsatisfiedLinkError: gone", engineState(0, UnsatisfiedLinkError("gone"), said))
     }
 }

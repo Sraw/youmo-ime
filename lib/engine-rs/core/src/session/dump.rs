@@ -235,7 +235,7 @@ impl<'d> Runner<'d> {
     fn new(data: &'d PinyinData<'d>, index: &'d WordIndex<'d, 'd>, latin: &'d OnceCell<LatinWords<'d, 'd>>) -> Self {
         let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000)));
         let log = Arc::new(Mutex::new(LearnLog::new(None, learn_at.clone(), LogOptions::default())));
-        log.lock().expect("the log").open();
+        crate::learn::habits::lock(&log).open();
         let habits = Arc::new(LogHabits::new(log.clone(), Arc::new(|_| {})));
         let model = UserModel::new(&data.dictionary, &data.vocabulary, Some(index), None, false);
         Runner {
@@ -281,7 +281,7 @@ impl<'d> Runner<'d> {
                 "import" => self.import(arg.parse().expect("a batch")),
                 "unimport" => {
                     let batch = arg.parse().expect("a batch");
-                    self.log.lock().expect("the log").imports(vec![LearnRecord::ImportUndo { batch }]);
+                    crate::learn::habits::lock(&self.log).imports(vec![LearnRecord::ImportUndo { batch }]);
                 }
                 _ => self.config.set(name, &f[1..]),
             }
@@ -322,7 +322,7 @@ impl<'d> Runner<'d> {
         for (order, (text, reading)) in std::mem::take(&mut self.marked).into_iter().enumerate() {
             records.push(LearnRecord::Imported { batch, order: order as i32, text, reading });
         }
-        self.log.lock().expect("the log").imports(records);
+        crate::learn::habits::lock(&self.log).imports(records);
     }
 
     fn make(&mut self) {

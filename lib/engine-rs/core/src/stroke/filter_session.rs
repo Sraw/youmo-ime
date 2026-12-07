@@ -295,7 +295,8 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
         if !self.filtering() {
             return self.session.candidates(from, count);
         }
-        (from..from + count).filter_map(|i| self.kept_at(i)).map(|k| k.choice).collect()
+        // an Int's wrap as Kotlin's; the kept end at the first missing one, so a count from the door costs no more
+        (from.max(0)..from.wrapping_add(count)).map_while(|i| self.kept_at(i)).map(|k| k.choice).collect()
     }
 
     fn offers(&mut self, index: i32) -> Offers {

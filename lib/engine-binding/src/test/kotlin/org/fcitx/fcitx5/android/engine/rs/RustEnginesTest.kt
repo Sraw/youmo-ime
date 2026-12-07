@@ -7,59 +7,31 @@ package org.fcitx.fcitx5.android.engine.rs
 import com.sun.jna.Library
 import com.sun.jna.Native
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.data.CharLevels
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
+import org.fcitx.fcitx5.android.device.CorePin
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
-import org.fcitx.fcitx5.android.engine.glide.GlideReading
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
-import org.fcitx.fcitx5.android.engine.learn.Code
-import org.fcitx.fcitx5.android.engine.learn.HabitRanker
-import org.fcitx.fcitx5.android.engine.learn.backup.BackupHead
-import org.fcitx.fcitx5.android.engine.learn.backup.BackupInfo
+import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
+import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
-import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
-import org.fcitx.fcitx5.android.engine.learn.control.BlockScope
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
-import org.fcitx.fcitx5.android.engine.learn.control.ListedItem
-import org.fcitx.fcitx5.android.engine.learn.control.MenuItem
-import org.fcitx.fcitx5.android.engine.learn.control.Why
-import org.fcitx.fcitx5.android.engine.learn.control.WordKind
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
-import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
-import org.fcitx.fcitx5.android.engine.pinyin.Near
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.pinyin.Touch
-import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.platform.Blobs
 import org.fcitx.fcitx5.android.engine.platform.Clock
-import org.fcitx.fcitx5.android.engine.reading.CandidateCard
-import org.fcitx.fcitx5.android.engine.reading.CardReading
-import org.fcitx.fcitx5.android.engine.reading.CharCard
-import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
-import org.fcitx.fcitx5.android.engine.reading.WordCard
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
+import org.fcitx.fcitx5.android.engine.runtime.EngineRemaking
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Engines
-import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
-import org.fcitx.fcitx5.android.engine.runtime.TableSettings
-import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.engine.session.Offer
-import org.fcitx.fcitx5.android.engine.session.OfferedWord
-import org.fcitx.fcitx5.android.engine.session.WordOffer
+import org.fcitx.fcitx5.android.engine.table.TableOptions
 import org.fcitx.fcitx5.android.engine.store.RecordStore
 import org.fcitx.fcitx5.android.engine.store.Unsaved
-import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
-import org.fcitx.fcitx5.android.engine.table.KeyLabels
-import org.fcitx.fcitx5.android.engine.table.TableRoots
-import org.fcitx.fcitx5.android.engine.user.RareGrid
-import org.fcitx.fcitx5.android.input.voice.VoiceEdits
 import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -73,256 +45,18 @@ import java.io.IOException
 import java.lang.reflect.Proxy
 import java.nio.ByteBuffer
 import java.nio.file.Files
+import java.util.Collections
 import java.util.concurrent.Executor
+import java.util.concurrent.RejectedExecutionException
 
-/** [RustEngines]: each conversion both ways, what the binding throws as Kotlin's engine throws it, and the doors over the real binding. */
+/** [RustEngines]: what the binding throws as Kotlin's engine throws it, and the doors over a fake binding and the real one (conversions: [RustEngineConversionsTest]). */
 class RustEnginesTest {
-
-    // ---- conversions
-
-    @Test
-    fun aSnapshotComesOverWhole() {
-        val rs = RsSnapshot(
-            commit = "你", preedit = "ni hao", candidates = listOf("你好", "拟好"), page = 1, hasPreviousPage = true,
-            hasNextPage = true, handled = true, predicting = true, hints = listOf("h"), total = 9, first = 7, actionable = true,
-            labels = "12", syllables = listOf("ni"), syllablesId = 3, syllablesSaid = listOf("hao"), deleteBefore = 2, cursor = 4,
-            lookingUp = true, readings = listOf(listOf("ni3")), picked = true, wordOffer = RsWordOffer(5, listOf(RsOfferedWord("词", "ci"))),
-            spacePicks = 1, spaceMarks = true, spacePicksIn = 300, remembered = RsOfferedWord("记", "ji"), preeditMarks = listOf(Range(1, 2)),
-        )
-        val s = snapshotOf(rs)
-        assertEquals("你", s.commit)
-        assertEquals(listOf("你好", "拟好"), s.candidates)
-        assertEquals(listOf(listOf("ni3")), s.readings)
-        assertEquals(WordOffer(5, listOf(OfferedWord("词", "ci"))), s.wordOffer)
-        assertEquals(OfferedWord("记", "ji"), s.remembered)
-        assertEquals(listOf(1..2), s.preeditMarks)
-        assertEquals(listOf(1, 9, 7, 3, 2, 4, 1), listOf(s.page, s.total, s.first, s.syllablesId, s.deleteBefore, s.cursor, s.spacePicks))
-        assertEquals(300L, s.spacePicksIn)
-        assertTrue(s.hasPreviousPage && s.hasNextPage && s.handled && s.predicting && s.actionable && s.lookingUp && s.picked && s.spaceMarks)
-        assertEquals(listOf("h"), s.hints)
-        assertEquals("12", s.labels)
-        assertEquals(listOf("ni") to listOf("hao"), s.syllables to s.syllablesSaid)
-    }
-
-    @Test
-    fun everyActionCrossesAsItsVariant() {
-        val touch = Touch(0.1f, 0.2f, 30f, 40f, listOf(Near('w', 1f, 0f, 1f, 1f, true)))
-        val rsTouch = RsTouch(0.1f, 0.2f, 30f, 40f, listOf(RsNear('w'.code.toUShort(), 1f, 0f, 1f, 1f, true)))
-        val layout = GlideLayout(listOf('a' to (0.5f to 1.5f), ';' to (9.5f to 1.5f)))
-        val glide = Glide(floatArrayOf(1f, 2f, 3f, 4f), layout, shift = true)
-        val path = RsGlidePath(listOf(1f, 2f, 3f, 4f), listOf(RsGlideKey('a'.code.toUShort(), 0.5f, 1.5f), RsGlideKey(';'.code.toUShort(), 9.5f, 1.5f)), true, false)
-        val cases = listOf<Pair<Action, RsAction>>(
-            Action.Key('q', glided = true, at = 0.25f, touch = touch, capsLock = true) to RsAction.Key('q'.code.toUShort(), true, 0.25f, rsTouch, true),
-            Action.Backspace to RsAction.Backspace,
-            Action.Select(1) to RsAction.Select(1),
-            Action.Pick(2) to RsAction.Pick(2),
-            Action.Forget(3) to RsAction.Forget(3),
-            Action.Pin(4) to RsAction.Pin(4),
-            Action.Unpin(5) to RsAction.Unpin(5),
-            Action.Demote(6, on = false) to RsAction.Demote(6, false),
-            Action.Shown("好") to RsAction.Shown("好"),
-            Action.Block(7) to RsAction.Block(7),
-            Action.NextPage to RsAction.NextPage,
-            Action.PreviousPage to RsAction.PreviousPage,
-            Action.Syllable(8, 9) to RsAction.Syllable(8, 9),
-            Action.Letter('x', again = true, glided = false) to RsAction.Letter('x'.code.toUShort(), true, false),
-            Action.NineKey('2', upper = true, touch = touch) to RsAction.NineKey('2'.code.toUShort(), true, rsTouch),
-            Action.CommitRaw to RsAction.CommitRaw,
-            Action.Ink(3, InkReading(listOf("一"), doubleArrayOf(0.5))) to RsAction.Ink(3, RsInkReading(listOf("一"), listOf(0.5))),
-            Action.Glide(glide, listOf(GlideReading("ni", "你", 1.5f, "ni"))) to RsAction.Glide(path, listOf(RsGlideReading("ni", "你", 1.5f, "ni"))),
-            Action.Stroke('h') to RsAction.Stroke('h'.code.toUShort()),
-            Action.Cursor(2) to RsAction.Cursor(2),
-            Action.Step.END to RsAction.Step(Int.MAX_VALUE),
-            Action.LookUp to RsAction.LookUp,
-            Action.Reset to RsAction.Reset,
-            Action.Remember(1, 2, "前") to RsAction.Remember(1, 2, "前"),
-            Action.Unremember("词", "ci") to RsAction.Unremember("词", "ci"),
-            Action.OfferShown(4) to RsAction.OfferShown(4),
-            Action.DropPredictions to RsAction.DropPredictions,
-            Action.Context("前", cleared = true, host = true, started = true, after = "后", selected = true, offers = false, said = true) to
-                RsAction.Context(RsContext("前", true, true, true, "后", true, false, true)),
-        )
-        for ((kotlin, rust) in cases) assertEquals("$kotlin", rust, rsAction(kotlin))
-        // what the Kotlin side reads back: the glide sent, by identity, and the readings
-        assertSame(glide, glideOf(RsAction.Glide(path, null), glide)!!.glide)
-        val read = glideOf(RsAction.Glide(null, listOf(RsGlideReading("hao", "好", 2f, "hao"))), glide)!!
-        assertNull(read.glide)
-        assertEquals("好", read.readings!!.single().word)
-        assertNull(glideOf(null, glide))
-        assertEquals(touch, touchOf(rsTouch))
-        assertArrayEquals(doubleArrayOf(0.5), inkReadingOf(RsInkReading(listOf("一"), listOf(0.5))).scores, 0.0)
-    }
-
-    @Test
-    fun theNineKeysByNameOrByGroupsWithTheirRows() {
-        assertEquals(RsNineKeys.Named("standard"), rsNineKeys(NineKeyLetters.STANDARD))
-        assertEquals(RsNineKeys.Named("g14"), rsNineKeys(NineKeyLetters.G14))
-        assertEquals(RsNineKeys.Named("g18"), rsNineKeys(NineKeyLetters.G18))
-        assertEquals(RsNineKeys.Named("ninesp"), rsNineKeys(NineKeyLetters.NINE_SP))
-        assertEquals(RsNineKeys.Named("zhuyin"), rsNineKeys(ZhuyinKeys.NINE))
-        assertEquals(RsNineKeys.Named("dachen"), rsNineKeys(ZhuyinKeys.DACHEN))
-        val regrouped = NineKeyLetters.of(listOf("ab", "cdef"))
-        assertEquals(RsNineKeys.Nine(listOf("ab", "cdef", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz")), rsNineKeys(regrouped))
-        val own = listOf("qwe", "rt yu", "iop", "asd", "fgh", "jkl", "zxc", "vbnm")
-        assertEquals(RsNineKeys.Custom(own), rsNineKeys(NineKeyLetters.custom(own)))
-        // the 14 keys' groups drawn in rows of a layout's own: G14 by its codes, the rows kept
-        val g14Rows = listOf("q w", "er", "ty", "ui", "op", "as", "df", "gh", "jk", "l", "zx", "cv", "bn", "m")
-        val rowed = NineKeyLetters.custom(g14Rows)
-        assertEquals(NineKeyLetters.G14, rowed)
-        assertEquals(RsNineKeys.Custom(g14Rows), rsNineKeys(rowed))
-    }
-
-    @Test
-    fun settingsByKotlinNamesAndATablesLabelsByKey() {
-        val s = EngineSettings(
-            shuangpin = EngineSettings.XIAOHE, fuzzy = setOf(Fuzzy.Z_ZH), modelLevel = ModelLevel.MEDIUM, pageSize = 5,
-            tables = mapOf("wubi" to TableSettings(autoSelect = true, keyLabels = KeyLabels.ROOTS)), ownKeys = listOf("ab"),
-            candidateReading = ReadingStyle.ZHUYIN, strokeSingles = 3, wubi98 = true,
-        )
-        val rs = rsSettings(s)
-        assertEquals(listOf("Z_ZH"), rs.fuzzy)
-        assertEquals("MEDIUM", rs.modelLevel)
-        assertEquals("ZHUYIN", rs.candidateReading)
-        assertEquals(RsTableSettings(true, null, null, "Roots", null), rs.tables["wubi"])
-        assertEquals(listOf(EngineSettings.XIAOHE, 5, 3, true, listOf("ab")), listOf(rs.shuangpin, rs.pageSize, rs.strokeSingles, rs.wubi98, rs.ownKeys))
-    }
-
-    @Test
-    fun offersAreBits() {
-        assertEquals(emptySet<Offer>(), offersOf(0u))
-        assertEquals(setOf(Offer.FORGET, Offer.BLOCK, Offer.UNDEMOTE), offersOf((1 or 8 or 128).toUInt()))
-        assertEquals(Offer.entries.toSet(), offersOf(Offer.entries.sumOf { it.bit }.toUInt()))
-    }
-
-    @Test
-    fun everyLearningOpCrosses() {
-        val word = UserWord("你好", "ni'hao", UserWord.Kind.ADDED, 2f, true, 3, 4, 5, true, "wubi")
-        val rsWord = RsUserWord("你好", "ni'hao", RsUserWordKind.ADDED, 2f, true, 3, 4, 5, true, "wubi")
-        val item = ListedItem(Code("wb", "wq"), "前", "你", "ni", blocked = true, demoted = true)
-        val rsItem = RsListedItem(RsCode("wb", "wq"), "前", "你", "ni", true, true)
-        val bytes = byteArrayOf(1, 2)
-        val cases = listOf<Pair<LearningOp, RsLearningOp>>(
-            LearningOp.Menu(1, "a") to RsLearningOp.OnCandidate(RsOnCandidate(RsCandidateAct.MENU, 1, "a")),
-            LearningOp.Delete(1, "a") to RsLearningOp.OnCandidate(RsOnCandidate(RsCandidateAct.DELETE, 1, "a")),
-            LearningOp.Block(1, "a") to RsLearningOp.OnCandidate(RsOnCandidate(RsCandidateAct.BLOCK, 1, "a")),
-            LearningOp.Pin(1, "a") to RsLearningOp.OnCandidate(RsOnCandidate(RsCandidateAct.PIN, 1, "a")),
-            LearningOp.Unpin(1, "a") to RsLearningOp.OnCandidate(RsOnCandidate(RsCandidateAct.UNPIN, 1, "a")),
-            LearningOp.Demote(1, "a") to RsLearningOp.OnCandidate(RsOnCandidate(RsCandidateAct.DEMOTE, 1, "a")),
-            LearningOp.Demote(1, "a", on = false) to RsLearningOp.OnCandidate(RsOnCandidate(RsCandidateAct.UNDEMOTE, 1, "a")),
-            LearningOp.NoPredict(1, "a") to RsLearningOp.OnCandidate(RsOnCandidate(RsCandidateAct.NO_PREDICT, 1, "a")),
-            LearningOp.Report(1, "a") to RsLearningOp.OnCandidate(RsOnCandidate(RsCandidateAct.REPORT, 1, "a")),
-            LearningOp.OnPage(LearningOp.Pin(2, "b")) to RsLearningOp.OnPage(RsOnCandidate(RsCandidateAct.PIN, 2, "b")),
-            LearningOp.Undo(9) to RsLearningOp.Undo(9),
-            LearningOp.UseHabits(false) to RsLearningOp.UseHabits(false),
-            LearningOp.ClearRecent(LearningOp.Span.TEN_MINUTES) to RsLearningOp.ClearRecent(RsSpan.TEN_MINUTES),
-            LearningOp.ClearRecent(LearningOp.Span.HOUR) to RsLearningOp.ClearRecent(RsSpan.HOUR),
-            LearningOp.ClearRecent(LearningOp.Span.TODAY) to RsLearningOp.ClearRecent(RsSpan.TODAY),
-            LearningOp.ClearLearned(true) to RsLearningOp.ClearLearned(true),
-            LearningOp.Overview to RsLearningOp.Overview,
-            LearningOp.Saving to RsLearningOp.Saving,
-            LearningOp.ListItems(LearningOp.Listed.PINS) to RsLearningOp.ListItems(RsListed.PINS),
-            LearningOp.ListItems(LearningOp.Listed.NO_PREDICT) to RsLearningOp.ListItems(RsListed.NO_PREDICT),
-            LearningOp.ListItems(LearningOp.Listed.TABLE_BLOCKS) to RsLearningOp.ListItems(RsListed.TABLE_BLOCKS),
-            LearningOp.ListItems(LearningOp.Listed.DEMOTED) to RsLearningOp.ListItems(RsListed.DEMOTED),
-            LearningOp.RemoveWords(listOf(word)) to RsLearningOp.RemoveWords(listOf(rsWord)),
-            LearningOp.RestoreCorrection(listOf("x")) to RsLearningOp.RestoreCorrection(listOf("x")),
-            LearningOp.VoiceAlways("x", true) to RsLearningOp.VoiceAlways("x", true),
-            LearningOp.RemoveItems(listOf(item)) to RsLearningOp.RemoveItems(listOf(rsItem)),
-            LearningOp.ResetTableOrder("wubi") to RsLearningOp.ResetTableOrder("wubi"),
-            BackupOp.Kept to RsLearningOp.Backup(RsBackupOp.Kept),
-            BackupOp.Delete("n") to RsLearningOp.Backup(RsBackupOp.Delete("n")),
-            BackupOp.RestoreKept("n") to RsLearningOp.Backup(RsBackupOp.RestoreKept("n")),
-            BackupOp.Revert to RsLearningOp.Backup(RsBackupOp.Revert),
-            BackupOp.Copy to RsLearningOp.Backup(RsBackupOp.Copy),
-            BackupOp.SetAuto(true) to RsLearningOp.Backup(RsBackupOp.SetAuto(true)),
-        )
-        for ((kotlin, rust) in cases) assertEquals("$kotlin", rust, rsLearningOp(kotlin))
-        // byte arrays compare by identity in the generated records
-        assertSame(bytes, ((rsLearningOp(BackupOp.Peek(bytes)) as RsLearningOp.Backup).op as RsBackupOp.Peek).bytes)
-        assertSame(bytes, ((rsLearningOp(BackupOp.Restore(bytes)) as RsLearningOp.Backup).op as RsBackupOp.Restore).bytes)
-        assertEquals(word, userWordOf(rsWord))
-        assertEquals(item, listedItemOf(rsItem))
-    }
-
-    @Test
-    fun everyLearningResultComesBack() {
-        val head = RsBackupHead(1, 2, 3, 4, "0.7.1")
-        val why = RsWhy("PINNED", 3, RsCode("wb", "a"), "整", true, true, true)
-        val cases = listOf<Pair<RsLearningResult, LearningResult>>(
-            RsLearningResult.Unavailable to LearningResult.Unavailable,
-            RsLearningResult.Done(7) to LearningResult.Done(7),
-            RsLearningResult.Menu(RsMenu("词", "IMPORTED", listOf("PIN", "WHY"), why, "UNDER_CODE")) to
-                LearningResult.Menu("词", WordKind.IMPORTED, listOf(MenuItem.PIN, MenuItem.WHY), Why(HabitRanker.Tier.PINNED, 3, Code("wb", "a"), "整", true, true, true), BlockScope.UNDER_CODE),
-            RsLearningResult.Text("t") to LearningResult.Text("t"),
-            RsLearningResult.Failed to LearningResult.Failed,
-            RsLearningResult.Cleared(LearningResult.ALL) to LearningResult.Cleared(LearningResult.ALL),
-            RsLearningResult.Overview(RsOverview(1, 2, 3, 4, 5, true, false, 6)) to LearningResult.Overview(1, 2, 3, 4, 5, true, false, 6),
-            RsLearningResult.Saving(true, false) to LearningResult.Saving(true, false),
-            RsLearningResult.Listed(listOf(RsListedItem(null, "", "你", "", false, false))) to LearningResult.Listed(listOf(ListedItem(null, "", "你"))),
-            RsLearningResult.Backup(RsBackupResult(true, listOf(RsBackupInfo("b", head, true, 9)), true, head, true, byteArrayOf(5), "e")) to
-                BackupResult(true, listOf(BackupInfo("b", BackupHead(1, 2, 3, 4, "0.7.1"), true, 9)), true, BackupHead(1, 2, 3, 4, "0.7.1"), true, byteArrayOf(5), "e"),
-        )
-        for ((rust, kotlin) in cases) assertEquals("$rust", kotlin, learningResultOf(rust))
-    }
-
-    @Test
-    fun cardsComeBackWithTheirStrokesAndReadings() {
-        val char = RsCharCard("行", listOf(RsCharRow("xíng", "ㄒㄧㄥˊ", listOf("行走"), true)), "彳", 6, listOf(RsPart("彳", null)), listOf("P", "HZZZG", "SG"))
-        val kotlinChar = CharCard("行", listOf(CharCard.Row("xíng", "ㄒㄧㄥˊ", listOf("行走"), true)), "彳", 6, listOf(CharCard.Part("彳", null)), listOf(StrokeShape.P, StrokeShape.HZZZG, StrokeShape.SG))
-        assertEquals(CandidateCard.Looked(kotlinChar), candidateCardOf(RsCandidateCard.Looked(char)))
-        assertEquals(CandidateCard.Char("l", kotlinChar), candidateCardOf(RsCandidateCard.Char("l", char)))
-        val word = RsWordCard("银行", listOf("yín", "háng"), listOf("ㄧㄣˊ", "ㄏㄤˊ"), listOf(RsWordRow("银", "yín", "ㄧㄣˊ", "钅", 11, RsCardReading(5, 2))))
-        assertEquals(
-            CandidateCard.Word("l", WordCard("银行", listOf("yín", "háng"), listOf("ㄧㄣˊ", "ㄏㄤˊ"), listOf(WordCard.Row("银", "yín", "ㄧㄣˊ", "钅", 11, CardReading(5, 2))))),
-            candidateCardOf(RsCandidateCard.Word("l", word)),
-        )
-        assertEquals(CandidateCard.Line("t", "l"), candidateCardOf(RsCandidateCard.Line("t", "l")))
-        assertEquals(RsCardReading(5, null), rsCardReading(CardReading(5, null)))
-    }
-
-    @Test
-    fun aTableKeyboardTakesItsTablesRootsOnlyWhereItHasThem() {
-        val rs = RsTableKeyboard("wubi", listOf(';'.code.toUShort()), true, "ROOTS", true, false)
-        val k = tableKeyboardOf(rs, TableRoots.WUBI86)
-        assertEquals(setOf(';'), k.keys)
-        assertEquals(KeyLabels.ROOTS, k.labels)
-        assertSame(TableRoots.WUBI86, k.roots)
-        assertTrue(k.lookingUp && !k.lookUpKey)
-        assertNull(tableKeyboardOf(rs.copy(hasRoots = false, labels = "NONE"), TableRoots.WUBI86).roots)
-    }
-
-    @Test
-    fun theUsersWordsGridAndImportsComeBack() {
-        assertEquals(Engines.Imported(1, 2, 3, 4, 5), importedOf(RsImported(1u, 2u, 3u, 4u, 5u)))
-        assertEquals(ImportLayer.Batch(1, "f.txt", 20000, 9, 8), batchOf(RsImportBatch(1, "f.txt", 20000, 9, 8)))
-        val grid: RareGrid = rareGridOf(RsRareGrid(listOf(0x4E00, 0x4E01), byteArrayOf(0, 1), listOf(0u, 1u, 3u), listOf(10, 11, 12), listOf(1, 2, 3), List(CharLevels.Level.GRID.size) { it }))
-        assertEquals(2, grid.size)
-        assertEquals(CharLevels.Level.entries[1], grid.level(1))
-        assertEquals(2, grid.readings(1).size)
-        val syllables = charSyllablesOf(listOf(RsCharSyllables(0x20000u, listOf(1, 2))))
-        assertArrayEquals(intArrayOf(1, 2), syllables[0x20000])
-    }
-
-    @Test
-    fun homophonesAndAsksCrossByValue() {
-        val chars = voiceCharsOf(listOf(RsCharSyllables('你'.code.toUInt(), listOf(10)), RsCharSyllables(0x20000u, listOf(1))))
-        assertEquals(setOf('你'), chars.keys)
-        val rs = RsHomophones(listOf(RsVoiceWord("你们", listOf(listOf(10), listOf(20)), VoiceHomophones.ADDED_BONUS)), listOf("你们"), 1u)
-        val h = homophonesOf(rs, chars)
-        assertEquals(1, h.added)
-        assertEquals(setOf("你们"), h.own)
-        assertEquals(rs, rsHomophones(h))
-        val ask = RsAsk("词", "ci", "次", "此", true, listOf(1, 3), true, false)
-        assertEquals(ask, rsAsk(askOf(ask)))
-        val reply = replyOf(RsReply(true, ask))
-        assertTrue(reply.open)
-        assertEquals(setOf(1, 3), reply.ask!!.cells)
-    }
 
     // ---- the doors over a fake binding
 
     private class Fake(val answers: MutableMap<String, (Array<Any?>) -> Any?> = HashMap()) {
-        val calls = ArrayList<String>()
+        // the host's thread's and a test's
+        val calls: MutableList<String> = Collections.synchronizedList(ArrayList())
         var closed = 0
         lateinit var listener: EngineListener
 
@@ -337,8 +71,29 @@ class RustEnginesTest {
         }
     }
 
-    private fun parts(onError: (IOException) -> Unit = {}, additions: () -> RustEngines.Added? = { null }, between: Executor? = null, panicked: (Int) -> Unit = {}) =
-        RustEngines.Parts(open = { Opened.Missing(it) }, onError = onError, additions = additions, clock = CLOCK, between = between, panicked = panicked)
+    private fun parts(
+        onError: (IOException) -> Unit = {},
+        additions: () -> RustEngines.Added? = { null },
+        between: Executor? = null,
+        panicked: (Int) -> Unit = {},
+    ) = RustEngines.Parts(open = { Opened.Missing(it) }, onError = onError, additions = additions, clock = CLOCK, between = between, panicked = panicked)
+
+    @Test
+    fun aTableKeyboardAnsweredAgainIsTheOneHeld() {
+        val wubi = InputMethodCatalog.WUBI
+        var answer = RsTableKeyboard(wubi, listOf(';'.code.toUShort(), 'a'.code.toUShort()), true, "ROOTS", true, false)
+        val engines = RustEngines(parts(), Fake(mutableMapOf("tableKeyboard" to { _ -> answer })).open)
+        val first = engines.tableKeyboard(wubi)!!
+        assertSame(first, engines.tableKeyboard(wubi))
+        answer = answer.copy(keys = answer.keys.reversed())
+        assertSame("another answer, the same keyboard: the one held", first, engines.tableKeyboard(wubi))
+        engines.settings = engines.settings.copy(wubi98 = true)
+        val of98 = engines.tableKeyboard(wubi)!!
+        assertSame("98's roots", TableOptions.WUBI98.roots, of98.roots)
+        assertFalse(of98 === first)
+        answer = answer.copy(lookingUp = false)
+        assertFalse(engines.tableKeyboard(wubi)!!.lookingUp)
+    }
 
     @Test
     fun awaitWritesTellsATimeoutAndLetsTheHandleGoOnlyOnceDone() {
@@ -399,6 +154,54 @@ class RustEnginesTest {
         for (e in listOf(EngineException.OffThread(), EngineException.Reentry(), EngineException.Closed())) {
             assertSame(e, (thrown(e) as IllegalStateException).cause)
         }
+    }
+
+    // an engine that panicked opening fails every door till the host restarts: the doors needing no data answer, the
+    // rest throw what the host drops the key on without latching, and the panic is told once
+    @Test
+    fun anEngineBrokenOpeningAnswersTheDataFreeDoorsAndThrowsRemakingAtTheRest() {
+        val panicked = ArrayList<Int>()
+        val fake = Fake(mutableMapOf("broken" to { _ -> true }, "panics" to { _ -> 1 }))
+        val panic = EngineException.Panic("the engine panicked opening")
+        val delegate = fake.open
+        val broken = RustEngines(parts(panicked = { panicked += it })) { l, s ->
+            object : RustEngineInterface by delegate(l, s) {
+                override fun voiceEditsEnd() = throw panic
+                override fun context(time: Time, im: String, before: Utf16, learning: Boolean, cleared: Boolean, started: Boolean, after: Utf16?, selected: Boolean, said: Boolean) = throw panic
+                override fun userWords(kind: RsUserWordKind?) = throw panic
+                override fun candidates(im: String, from: Int, count: Int) = throw panic
+                override fun learning(time: Time, im: String?, op: RsLearningOp, shown: TextShown?, act: CandidateAct?) = throw panic
+                override fun inkEnded() = throw panic
+                override fun useHabits() = throw panic
+                override fun tableKeys(im: String) = throw panic
+            }
+        }
+        assertFalse("seen at the first door that answers so", broken.broken)
+        broken.voiceEditsEnd()
+        assertTrue(broken.broken)
+        assertFalse(broken.context(PINYIN, "你好"))
+        assertThrows(EngineRemaking::class.java) { broken.userWords() }
+        assertThrows(EngineRemaking::class.java) { broken.candidates(PINYIN, 0, 1) }
+        // the learning door's own no-engine answers: a setting held, the rest not now
+        assertEquals(LearningResult.Done(), broken.learning(null, LearningOp.UseHabits(false)))
+        assertFalse(broken.useHabits)
+        assertEquals(LearningResult.Unavailable, broken.learning(null, LearningOp.Overview))
+        assertEquals(HandwritingSession.NO_PIECE, broken.inkEnded)
+        assertEquals(emptySet<Char>(), broken.tableKeys(PINYIN))
+        assertEquals("told once, not at each door", listOf(1), panicked)
+    }
+
+    // a door's panic on a sound engine is that key's alone: not the restart's
+    @Test
+    fun aDoorsPanicOnASoundEngineIsNotRemaking() {
+        val delegate = Fake().open
+        val engines = RustEngines(parts()) { l, s ->
+            object : RustEngineInterface by delegate(l, s) {
+                override fun candidates(im: String, from: Int, count: Int) = throw EngineException.Panic("a door")
+            }
+        }
+        assertFalse(engines.broken)
+        assertThrows("not an IOException: no latch, no restart", IllegalStateException::class.java) { engines.candidates(PINYIN, 0, 1) }
     }
 
     @Test
@@ -464,9 +267,11 @@ class RustEnginesTest {
         l.onError(ErrorKind.KEPT_ASIDE, "a")
         l.onError(ErrorKind.UNSAVED, "b")
         l.onError(ErrorKind.DATA, "c")
+        l.onError(ErrorKind.RESTORE_UNREADABLE, "d")
         assertTrue(errors[0] is RecordStore.KeptAside)
         assertTrue(errors[1] is Unsaved)
         assertEquals(IOException::class.java, errors[2].javaClass)
+        assertTrue(errors[3] is RestoreStash.Unreadable)
         assertEquals(CLOCK.offset(1), l.offset(1))
         RustEngines(RustEngines.Parts(open = { throw SecurityException("x") }, clock = CLOCK), fake.open)
         assertTrue("an open that throws is a missing file", fake.listener.open("p") is Opened.Missing)
@@ -488,6 +293,51 @@ class RustEnginesTest {
         assertEquals(RsAdditions("p", "d", "c", "r", null, "/i", true, false), starts.single().additions)
     }
 
+    // Kotlin's UserAdditions.mergedFailed: a merged file that threw leaves the user's words unknown, at a reload too
+    @Test
+    fun aMergedDictionaryThatThrowsIsUnknownTillItsDictionariesChange() {
+        val starts = ArrayList<RsStart>()
+        val reloads = ArrayList<RsAdditions>()
+        val fake = Fake(mutableMapOf("reload" to { a -> reloads += a[1] as RsAdditions; Unit }))
+        val open: (EngineListener, RsStart) -> RustEngineInterface = { l, s -> starts += s; fake.open(l, s) }
+        val errors = ArrayList<IOException>()
+        var names = "d"
+        val additions = { Engines.Additions(phrases = "", dictionaries = names, dictionary = { throw IOException("cut short") }) }
+        val engines = RustEngines(parts(onError = { errors += it }, additions = { RustEngines.Added(additions(), File("/m"), null) }), open)
+        assertTrue(starts.single().additions!!.unread)
+        engines.reload()
+        assertTrue("the same dictionaries: still unknown", reloads.single().unread)
+        assertEquals("told once", 1, errors.size)
+        names = "e"
+        engines.reload()
+        assertTrue(reloads.last().unread)
+        assertEquals(2, errors.size)
+    }
+
+    // a stopped host's executor throws: the provider's get answers without the files, not with the throw
+    @Test
+    fun mappedFromAStoppedHostIsNone() {
+        val fake = Fake(mutableMapOf("mapped" to { _ -> listOf("pinyin") }))
+        val stopped = RustEngines(parts(between = { throw RejectedExecutionException("stopped") }), fake.open)
+        assertNull(stopped.mappedFrom(100))
+        val gone = RustEngines(parts(between = { throw IllegalStateException("gone") }), fake.open)
+        assertNull(gone.mappedFrom(100))
+        val inPlace = RustEngines(parts(between = { it.run() }), fake.open)
+        assertEquals(listOf("pinyin"), inPlace.mappedFrom(100))
+    }
+
+    // the JNI door made after the engine's open: one that fails closes the engine, as a factory throwing does
+    @Test
+    fun anEngineWhoseJniDoorFailsIsClosed() {
+        val fake = Fake(mutableMapOf("awaitWrites" to { _ -> true }))
+        // the fake is no RustEngine: the door's cast throws past the open
+        assertThrows(ClassCastException::class.java) { RustEngines(parts().withJni(), fake.open) }
+        assertTrue(fake.calls.indexOf("closeEngine") in 0 until fake.calls.indexOf("awaitWrites"))
+        assertEquals(1, fake.closed)
+    }
+
+    private fun RustEngines.Parts.withJni() = RustEngines.Parts(open = open, onError = onError, additions = additions, clock = clock, between = between, panicked = panicked, jni = true)
+
     @Test
     fun rareHeldKeptByTheTextsIdentityTillAReload() {
         var asked = 0
@@ -505,12 +355,65 @@ class RustEnginesTest {
     }
 
     @Test
+    fun aTalksHomophonesCrossOnceForAllItsPicksTillOthersCome() {
+        var sets = 0
+        val picked = ArrayList<RsVoiceSet>()
+        val fake = Fake(mutableMapOf("voiceSet" to { _ -> sets++; RsVoiceSet(NoHandle) }, "voicePickIn" to { a -> picked += a[0] as RsVoiceSet; a[1] }))
+        val engines = RustEngines(parts(), fake.open)
+        val one = VoiceHomophones.of(listOf(VoiceHomophones.Word("你好", listOf(intArrayOf(1, 2)), 0f)), emptySet(), { null }, 0)
+        val other = VoiceHomophones.of(emptyList(), setOf("你好"), { null }, 0)
+        assertEquals("你", engines.voicePick(one, "你", "", emptyList()))
+        engines.voicePick(one, "好", "", emptyList())
+        assertEquals("one set for a talk", 1, sets)
+        assertTrue(picked[0] === picked[1])
+        engines.voicePick(other, "好", "", emptyList())
+        assertEquals("another talk's homophones: a set of their own", 2, sets)
+        assertFalse(picked[1] === picked[2])
+        engines.voicePick(one, "好", "", emptyList())
+        assertEquals("only the last kept", 3, sets)
+        assertFalse("no pick by the whole table", "voicePick" in fake.calls)
+    }
+
+    @Test
+    fun theKernelAndItsTrialCrossAsTheProfileHasThem() {
+        val starts = ArrayList<RsStart>()
+        val fake = Fake()
+        val open: (EngineListener, RsStart) -> RustEngineInterface = { l, s -> starts += s; fake.open(l, s) }
+        RustEngines(RustEngines.Parts(open = { Opened.Missing(it) }, clock = CLOCK, kernel = "SDOT", kernelTested = true), open)
+        RustEngines(RustEngines.Parts(open = { Opened.Missing(it) }, clock = CLOCK), open)
+        assertEquals(listOf("SDOT" to true, null to false), starts.map { it.kernel to it.kernelTested })
+    }
+
+    @Test
+    fun rareHeldSendsNoTextsWhileTheGateHoldsNoneTillAReloadOrSettings() {
+        var asked = 0
+        var none = true
+        val fake = Fake(mutableMapOf("rareHeld" to { a -> asked++; (a[0] as List<*>).take(1) }, "rareHoldsNone" to { _ -> none }))
+        val engines = RustEngines(parts(), fake.open)
+        val texts = listOf("鿏", "一")
+        assertEquals(emptySet<String>(), engines.rareHeld(texts, keep = true))
+        assertEquals(emptySet<String>(), engines.rareHeld(texts, keep = false))
+        assertEquals("no texts sent", 0, asked)
+        assertEquals("asked once", 1, fake.calls.count { it == "rareHoldsNone" })
+        none = false
+        engines.reload()
+        assertEquals(setOf("鿏"), engines.rareHeld(texts, keep = true))
+        assertEquals(1, asked)
+        none = true
+        engines.settings = SETTINGS.copy(pageSize = SETTINGS.pageSize + 1)
+        assertEquals(emptySet<String>(), engines.rareHeld(texts, keep = true))
+        assertEquals("settings ask again", 3, fake.calls.count { it == "rareHoldsNone" })
+    }
+
+    @Test
     fun aCommitsContextIsReadBetweenKeysASliceAtATime() {
         val queued = ArrayList<Runnable>()
         var left = 2
         val snapshot = RsSnapshot("你", "", emptyList(), 0, false, false, true, false, emptyList(), 0, 0, false, "", emptyList(), 0, emptyList(), 0, -1, false, emptyList(), false, null, -1, false, 0, null, emptyList())
         val fake = Fake(mutableMapOf("onEvent" to { _ -> snapshot }, "readAhead" to { _ -> --left > 0 }))
         val engines = RustEngines(parts(between = { queued += it }), fake.open)
+        queued.removeAt(0).run()
+        assertEquals("the start's warm up, done in one piece", 0, queued.size)
         engines.onEvent("pinyin", EngineEvent.CHAR, 'a'.code)
         engines.onEvent("pinyin", EngineEvent.CHAR, 'a'.code)
         assertEquals("one queued at a time", 1, queued.size)
@@ -519,6 +422,99 @@ class RustEnginesTest {
         queued.removeAt(0).run()
         assertEquals(0, queued.size)
         assertEquals(2, fake.calls.count { it == "readAhead" })
+    }
+
+    @Test
+    fun theStartsWarmUpRunsBetweenKeysAPieceAtATimeTillNoneIsLeft() {
+        val queued = ArrayList<Runnable>()
+        var left = 3
+        val fake = Fake(mutableMapOf("warmUp" to { _ -> --left > 0 }))
+        RustEngines(parts(between = { queued += it }), fake.open)
+        while (queued.isNotEmpty()) queued.removeAt(0).run()
+        assertEquals(3, fake.calls.count { it == "warmUp" })
+        val failing = Fake(mutableMapOf("warmUp" to { _ -> throw EngineException.Closed() }))
+        RustEngines(parts(between = { queued += it }), failing.open)
+        queued.removeAt(0).run()
+        assertEquals("a warm up that throws is left to the first need", 0, queued.size)
+        RustEngines(parts(between = { throw RejectedExecutionException("stopped") }), Fake().open)
+    }
+
+    @Test
+    fun aFieldsStartQueuesAWarmUpOnceTillItRuns() {
+        val queued = ArrayList<Runnable>()
+        val fake = Fake(mutableMapOf("context" to { _ -> false }, "readAhead" to { _ -> false }))
+        val engines = RustEngines(parts(between = { queued += it }), fake.open)
+        while (queued.isNotEmpty()) queued.removeAt(0).run()
+        engines.context("stroke", "", learning = true)
+        engines.context("stroke", "", learning = true)
+        assertEquals("a read ahead and a warm up, each queued once", 2, queued.size)
+        while (queued.isNotEmpty()) queued.removeAt(0).run()
+        assertEquals("the start's and the fields'", 2, fake.calls.count { it == "warmUp" })
+        // run out for this input method: each later context crosses for its read ahead only
+        engines.context("stroke", "", learning = true)
+        assertEquals(1, queued.size)
+        while (queued.isNotEmpty()) queued.removeAt(0).run()
+        engines.context("pinyin", "", learning = true)
+        assertEquals("another input method warms its own", 2, queued.size)
+        while (queued.isNotEmpty()) queued.removeAt(0).run()
+        engines.settings = SETTINGS.copy(pageSize = 7)
+        engines.context("stroke", "", learning = true)
+        assertEquals("other settings, other models to warm", 2, queued.size)
+    }
+
+    // the main thread's close lets the handle go while slices are still queued on the engine's thread
+    @Test
+    fun slicesQueuedBeforeTheHandleWentRunNoDoor() {
+        val queued = ArrayList<Runnable>()
+        val fake = Fake(mutableMapOf("context" to { _ -> false }))
+        val engines = RustEngines(parts(between = { queued += it }), fake.open)
+        while (queued.isNotEmpty()) queued.removeAt(0).run()
+        engines.context("stroke", "", learning = true)
+        assertEquals(2, queued.size)
+        engines.close()
+        assertTrue(engines.awaitWrites(0))
+        val before = fake.calls.size
+        while (queued.isNotEmpty()) queued.removeAt(0).run()
+        assertEquals("no door of a freed handle", fake.calls.subList(0, before), fake.calls)
+        assertEquals("nothing queued again", 0, queued.size)
+    }
+
+    @Test
+    fun theDoorsThatMayRunTheModelRunWithinThePinAndNoOtherDoes() {
+        var depth = 0
+        val pin = object : CorePin {
+            override fun <T> run(block: () -> T): T {
+                depth++
+                try {
+                    return block()
+                } finally {
+                    depth--
+                }
+            }
+        }
+        val inPin = LinkedHashMap<String, Boolean>()
+        val snapshot = RsSnapshot("你", "", emptyList(), 0, false, false, true, false, emptyList(), 0, 0, false, "", emptyList(), 0, emptyList(), 0, -1, false, emptyList(), false, null, -1, false, 0, null, emptyList())
+        fun seen(name: String, answer: Any?): (Array<Any?>) -> Any? = { _ -> inPin[name] = depth > 0; answer }
+        val fake = Fake(
+            mutableMapOf(
+                "onEvent" to seen("onEvent", snapshot), "readAhead" to seen("readAhead", false), "context" to seen("context", true),
+                "ink" to seen("ink", Unit), "inkSent" to seen("inkSent", Unit), "glide" to seen("glide", null),
+                "candidates" to seen("candidates", emptyList<Any>()), "warmUp" to seen("warmUp", false),
+            ),
+        )
+        val engines = RustEngines(RustEngines.Parts(open = { Opened.Missing(it) }, clock = CLOCK, between = { it.run() }, pin = pin), fake.open)
+        engines.onEvent("pinyin", EngineEvent.CHAR, 'a'.code)
+        engines.context("pinyin", "", learning = true, cleared = false, started = true, after = null, selected = false, said = false)
+        val ink = Action.Ink(3, InkReading(listOf("一"), doubleArrayOf(0.5)))
+        engines.ink(ink, true, "pinyin")
+        engines.inkSent(ink, "pinyin")
+        engines.glide("pinyin", Glide(floatArrayOf(1f, 2f), GlideLayout(listOf('a' to (0.5f to 1.5f)))))
+        engines.candidates("pinyin", 0, 5)
+        assertEquals(
+            mapOf("warmUp" to true, "onEvent" to true, "readAhead" to true, "context" to true, "ink" to true, "inkSent" to true, "glide" to true, "candidates" to false),
+            inPin,
+        )
+        assertEquals(0, depth)
     }
 
     // ---- the doors over the real binding, on the made-up data the Rust engine's own tests type on
@@ -535,7 +531,9 @@ class RustEnginesTest {
     private fun opened(path: String): Opened {
         val file = fileOf(path)
         if (!file.isFile) return Opened.Missing("no $path")
-        return Opened.Region(libc.open(file.path, 0), 0u, file.length().toULong())
+        val fd = libc.open(file.path, 0)
+        if (fd < 0) return Opened.Missing("$path did not open")
+        return Opened.Region(fd, 0u, file.length().toULong())
     }
 
     private fun rust(userDir: File?, open: (String) -> Opened = ::opened) =
@@ -578,6 +576,27 @@ class RustEnginesTest {
         }
     }
 
+    // 繁體's long press as the host makes it: each text shown asks the engine's blocks first (ChineseConverter.kept)
+    private fun org.fcitx.fcitx5.android.engine.runtime.EngineDoors.pressedUnderTraditional(): List<Any?> {
+        val first = typed("ni").first()
+        val shown: (String) -> String = { t -> if (withheld(t)) t else "$t*" }
+        val menu = learning(PINYIN, LearningOp.Menu(0, "$first*"), shown) { _, _, _ -> true }
+        val card = card(PINYIN, 0, "$first*", false, shown)
+        val block = learning(PINYIN, LearningOp.Block(0, first), shown) { event, index, _ -> onEvent(PINYIN, event, index).handled }
+        return listOf(menu, card, block is LearningResult.Done, typed("ni"))
+    }
+
+    @Test
+    fun aLongPressUnderTraditionalReachesTheDoorsFromItsShownTextAsKotlinsEngine() {
+        val rust = rust(null)
+        val kotlin = kotlin()
+        val expected = kotlin.pressedUnderTraditional()
+        assertTrue("$expected", expected[0] is LearningResult.Menu && expected[1] != null && expected[2] == true)
+        assertEquals(expected, rust.pressedUnderTraditional())
+        kotlin.close()
+        rust.close()
+    }
+
     @Test
     fun anUnusablePackIsThrownAsTheAppTellsIt() {
         val rust = RustEngines(
@@ -595,13 +614,16 @@ class RustEnginesTest {
         val kotlin = Engines({ throw FileNotFoundException(it) }, null, offHostThread = null).apply { useHabits = false }
         assertEquals(kotlin.useHabits, rust.useHabits)
         assertEquals(kotlin.learning(null, BackupOp.SetAuto(true)), rust.learning(null, BackupOp.SetAuto(true)))
+        // posted by the service outside the keys' latches, where a throw would end the process: nothing to end without data
+        rust.voiceSaid("你好", null, hinted = false)
+        rust.voiceEditsEnd()
         kotlin.close()
         rust.close()
     }
 
     private companion object {
         // what the binding answers where a test names nothing: a null would not unbox
-        val DEFAULTS = mapOf<String, Any>("panics" to 0, "busy" to 0L, "kernel" to "PORTABLE", "awaitWrites" to true)
+        val DEFAULTS = mapOf<String, Any>("panics" to 0, "busy" to 0L, "kernel" to "PORTABLE", "awaitWrites" to true, "warmUp" to false, "rareHoldsNone" to false, "broken" to false)
         const val PINYIN = InputMethodCatalog.PINYIN
         val SETTINGS = EngineSettings(modelLevel = ModelLevel.LOW)
         val libc: LibC = Native.load("c", LibC::class.java)

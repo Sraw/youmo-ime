@@ -549,18 +549,18 @@ impl LearnState {
             }
             for key in pairs_of(row) {
                 let p = self.pairs.entry(key).or_insert(Counted { count: 0, last_day: c.day });
-                p.count += 1;
+                p.count = p.count.wrapping_add(1);
                 p.last_day = c.day;
             }
         }
         for text in phrases_of(c) {
             let p = self.phrases.entry(text).or_insert(Counted { count: 0, last_day: c.day });
-            p.count += 1;
+            p.count = p.count.wrapping_add(1);
             p.last_day = c.day;
         }
         for take in &c.takes {
             let b = self.bars.entry(take.clone()).or_insert(Counted { count: 0, last_day: c.day });
-            b.count += 1;
+            b.count = b.count.wrapping_add(1);
             b.last_day = c.day;
         }
         befores.values().cloned().collect()
@@ -710,7 +710,7 @@ impl LearnState {
                 if !c.prev.is_empty() {
                     let key = (c.prev.clone(), c.word.clone());
                     if let Some(p) = self.en_pairs.get_mut(&key) {
-                        p.count -= 1;
+                        p.count = p.count.wrapping_sub(1);
                         if p.count <= 0 {
                             self.en_pairs.remove(&key);
                         }
@@ -767,7 +767,7 @@ impl LearnState {
             }
             for key in pairs_of(row) {
                 if let Some(p) = self.pairs.get_mut(&key) {
-                    p.count -= 1;
+                    p.count = p.count.wrapping_sub(1);
                     if p.count <= 0 {
                         self.pairs.remove(&key);
                     }
@@ -776,7 +776,7 @@ impl LearnState {
         }
         for text in phrases_of(c) {
             if let Some(p) = self.phrases.get_mut(&text) {
-                p.count -= 1;
+                p.count = p.count.wrapping_sub(1);
                 if p.count <= 0 {
                     self.phrases.remove(&text);
                 }
@@ -784,7 +784,7 @@ impl LearnState {
         }
         for take in &c.takes {
             if let Some(b) = self.bars.get_mut(take) {
-                b.count -= 1;
+                b.count = b.count.wrapping_sub(1);
                 if b.count <= 0 {
                     self.bars.remove(take);
                 }
@@ -949,7 +949,7 @@ impl LearnState {
         if !c.prev.is_empty() {
             let p =
                 self.en_pairs.entry((c.prev.clone(), c.word.clone())).or_insert(Counted { count: 0, last_day: c.day });
-            p.count += 1;
+            p.count = p.count.wrapping_add(1);
             p.last_day = c.day;
         }
     }

@@ -11,12 +11,17 @@ publish.workspace = true
 name = "youmo_engine_ffi"
 crate-type = ["cdylib", "lib"]
 
+[features]
+# test seams for debug and benchmark builds (the slowed writes): not in a release binding
+debug-seams = []
+
 [dependencies]
 youmo-engine = { path = "../core" }
 youmo-engine-kernel = { path = "../kernel" }
 uniffi = "0.33"
 memmap2 = "0.9"
 self_cell = "1.3"
+jni-sys = "0.3"
 
 [lints.rust]
 # mapping the app's files and the thread-bound door; the core stays without

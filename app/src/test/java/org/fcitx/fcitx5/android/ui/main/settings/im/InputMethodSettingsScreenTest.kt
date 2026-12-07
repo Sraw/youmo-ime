@@ -145,8 +145,17 @@ class InputMethodSettingsScreenTest {
         assertFalse(runBlocking { acted.single().run(fcitx, wubi) })
         told.single()(true)
         assertEquals(ctx.getText(R.string.im_reset_table_order_done), ShadowToast.getTextOfLatestToast())
+        TestShelves.use()
         told.single()(false)
         assertEquals(ctx.getText(R.string.dict_change_failed), ShadowToast.getTextOfLatestToast())
+        // no text pack: why, not a change that failed
+        try {
+            TestShelves.use(text = false)
+            told.single()(false)
+            assertEquals(ctx.getText(R.string.engine_pack_first), ShadowToast.getTextOfLatestToast())
+        } finally {
+            TestShelves.use()
+        }
     }
 
     // a list's dialog looks its preference up by key: one without a key crashed on a tap

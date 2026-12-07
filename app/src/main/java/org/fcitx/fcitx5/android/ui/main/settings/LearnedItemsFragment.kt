@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.ShuangpinNames
+import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -49,9 +50,22 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
         viewModel.setToolbarTitle(getString(title(what)))
     }
 
+    // no engine, no text pack, or locked since boot: why said on the page rather than a blank one
+    private fun saidWhyNot() {
+        val why = engineMissing(context ?: return) ?: return
+        preferenceScreen.removeAll()
+        preferenceScreen.addPreference(Preference(requireContext()).apply {
+            setTitle(why)
+            isIconSpaceReserved = false
+            isSelectable = false
+            isSingleLineTitle = false
+        })
+    }
+
     private fun load() {
         lifecycleScope.launch {
-            val listed = viewModel.fcitx.runOnReady { learning(LearningOp.ListItems(what)) } as? LearningResult.Listed ?: return@launch
+            val listed = viewModel.fcitx.runOnReady { learning(LearningOp.ListItems(what)) } as? LearningResult.Listed
+                ?: return@launch saidWhyNot()
             val ctx = requireContext()
             // as the list page names them: translated, not fcitx's own
             names = viewModel.fcitx.runOnReady { availableIme() }.associate { it.uniqueName to InputMethodNames.of(ctx, it) }

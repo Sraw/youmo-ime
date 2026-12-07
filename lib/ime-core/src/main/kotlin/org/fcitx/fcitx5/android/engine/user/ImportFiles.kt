@@ -40,6 +40,7 @@ object ImportFiles {
         const val MAX_WORDS = 1_000_000
 
         private const val MAX_SYLLABLES = 4096
+        private const val LONGEST_SYLLABLE = 6
 
         fun isScel(head: ByteArray) = HEADERS.any { h -> head.size >= h.size && h.indices.all { head[it] == h[it] } }
 
@@ -123,6 +124,8 @@ object ImportFiles {
 
         private fun pinyin(indices: IntArray, syllables: List<String>): String? {
             if (indices.isEmpty() || indices.any { it !in syllables.indices }) return null
+            // no syllable is longer (zhuang): a made file's long ones would join into gigabytes, and read as none anyway
+            if (indices.any { syllables[it].length > LONGEST_SYLLABLE }) return null
             return indices.joinToString("'") { syllables[it] }
         }
 

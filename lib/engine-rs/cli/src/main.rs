@@ -49,7 +49,8 @@ use youmo_engine::english::EnglishData;
 use youmo_engine::lattice::{Decoder, DecoderParts, ModelScores, TextWords};
 use youmo_engine::phrase::dump::{PhraseData, PhraseDump, PhraseTexts};
 use youmo_engine::reading::dump::ReadingDump;
-use youmo_engine::stroke::dump::{StrokeDump, StrokeParts, char_score};
+use youmo_engine::stroke::char_score;
+use youmo_engine::stroke::dump::{StrokeDump, StrokeParts};
 use youmo_engine::stroke::session_dump::StrokeSessionData;
 use youmo_engine::stroke::{Mainland, StrokeIndex, StrokeWords, Strokes};
 use youmo_engine::table::TableDictionary;
@@ -98,7 +99,10 @@ fn engine_dump(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
             .filter(|p| p.extension().is_some_and(|x| x == "script"))
             .collect();
         scripts.sort();
-        let texts = scripts.iter().map(|p| std::fs::read_to_string(p).expect("a script"));
+        let texts = scripts
+            .iter()
+            .map(|p| std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display())))
+            .collect::<Result<Vec<_>, _>>()?;
         let mut failed = None;
         youmo_engine::runtime::dump::run_each(&data, &blobs, texts, |n, lines| {
             if let Err(e) = std::fs::write(scripts[n].with_extension("rust"), lines) {
@@ -434,7 +438,7 @@ fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
                     if round > 0 {
                         whole.push(a.elapsed().as_nanos() as u64);
                     }
-                    for n in 1..=s.len() {
+                    for n in s.char_indices().map(|(at, c)| at + c.len_utf8()) {
                         let a = Instant::now();
                         decoder.decode(&segmenter.segment(&s[..n]), NO_WORD, NO_WORD);
                         if round > 0 {

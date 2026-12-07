@@ -98,7 +98,7 @@ struct OwnWords {
 pub struct StrokeSession<'d> {
     p: StrokeParts<'d>,
     pub user: Option<UserSide<'d>>,
-    char_readings: OnceCell<CharReadings>,
+    char_readings: OnceCell<Rc<CharReadings>>,
     predictor_after: Text,
     pattern: Text,
     found: Vec<Found>,
@@ -136,6 +136,12 @@ impl<'d> StrokeSession<'d> {
         }
     }
 
+    /// Over the engine's table of each character's readings (Kotlin's `charSyllables`), not one of its own.
+    pub fn with_char_readings(self, readings: Rc<CharReadings>) -> Self {
+        let _ = self.char_readings.set(readings);
+        self
+    }
+
     fn model(&self) -> Option<&UserModel<'d>> {
         self.user.as_ref().map(|u| &u.model)
     }
@@ -171,7 +177,7 @@ impl<'d> StrokeSession<'d> {
     fn predicting<T>(&mut self, f: impl FnOnce(&mut Predictions, &mut Parts) -> T) -> T {
         let StrokeSession { p, user, char_readings, predictor_after, predictions, learning, .. } = self;
         let model = user.as_ref().map(|u| &u.model);
-        let readings = char_readings.get_or_init(|| char_readings_of(&p.data.dictionary, &p.data.vocabulary));
+        let readings = char_readings.get_or_init(|| Rc::new(char_readings_of(&p.data.dictionary, &p.data.vocabulary)));
         let mut pr = predictor(p, model, readings, predictor_after.clone());
         let out = {
             let mut parts = Parts {
@@ -199,8 +205,9 @@ impl<'d> StrokeSession<'d> {
         if id == NO_WORD {
             return None;
         }
-        let readings =
-            self.char_readings.get_or_init(|| char_readings_of(&self.p.data.dictionary, &self.p.data.vocabulary));
+        let readings = self
+            .char_readings
+            .get_or_init(|| Rc::new(char_readings_of(&self.p.data.dictionary, &self.p.data.vocabulary)));
         let pr = predictor(&self.p, self.model(), readings, Text::new());
         pr.reading(id).and_then(|r| Entry::try_new(text.to_vec(), r))
     }

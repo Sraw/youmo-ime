@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.engine.learn
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Demote
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.DemoteRow
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Unknown
@@ -21,7 +22,7 @@ class DemoteLogTest {
     private val shi = Code(Kinds.FULL, "shi")
     private val shi2 = Words.of("是", "shi")
 
-    private fun open() = LearnLog(dir.file(LearnLog.FILE), clock, compactAt = 1L shl 30, foldDaily = false).also { it.open() }
+    private fun open(files: MemoryFiles = dir) = LearnLog(files.file(LearnLog.FILE), clock, compactAt = 1L shl 30, foldDaily = false).also { it.open() }
 
     private fun LearnLog.commit(vararg rows: Row) = checkNotNull(record(rows.toList()))
 
@@ -66,16 +67,18 @@ class DemoteLogTest {
     @Test
     fun theLiftedComeBackInTheirOrder() {
         val bare = Words.of("是", "")
-        for (order in listOf(listOf(shi2, bare), listOf(bare, shi2))) {
-            val log = open()
+        fun liftedAndUndone(order: List<Words>) {
+            val log = open(MemoryFiles())
             for (w in order) log.demote(shi, w.text, w.reading, on = true)
             val c = log.commit(row("shi", "是", "shi"))
             assertTrue(log.state.demoted.isEmpty())
             assertTrue(log.undoRecent(c.seq, c))
             assertEquals(order, log.state.demoted[shi]?.toList())
-            log.close()
-            dir.file(LearnLog.FILE).delete()
         }
+        assertRows(
+            "demoted as read, then bare" to { liftedAndUndone(listOf(shi2, bare)) },
+            "bare first: not by reading, nor by hash" to { liftedAndUndone(listOf(bare, shi2)) },
+        )
     }
 
     @Test

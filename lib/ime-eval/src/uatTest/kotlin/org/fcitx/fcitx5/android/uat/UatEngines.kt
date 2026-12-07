@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.engine.platform.jvm.JvmClock
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
 import org.fcitx.fcitx5.android.engine.runtime.BackgroundWork
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
@@ -134,35 +135,66 @@ object UatEngines {
         Runtime.getRuntime().addShutdownHook(Thread { dir.deleteRecursively() })
     }
 
-    private fun make() = Engines(
+    /** `-Puat.engine=rust`: the cases on the Rust engine's binding (RustUatEngines), every assertion as on Kotlin's. */
+    val rust: Boolean = System.getProperty("uat.engine") == "rust"
+
+    /** What the Rust engine is made of here, as [makeKotlin] makes Kotlin's. */
+    class Made(
+        val roots: List<File>,
+        val userDir: File,
+        val installFile: File,
+        val onError: (IOException) -> Unit,
+        val additions: () -> Engines.Additions,
+        val dictionaryFile: () -> File?,
+        val indexes: () -> File?,
+        val clock: EngineClock,
+    )
+
+    private val rustMaker: ((Made) -> EngineDoors)? by lazy {
+        if (!rust) return@lazy null
+        @Suppress("UNCHECKED_CAST")
+        Class.forName("org.fcitx.fcitx5.android.uat.RustUatEngines").getDeclaredConstructor().newInstance() as (Made) -> EngineDoors
+    }
+
+    private fun make(): EngineDoors = rustMaker?.invoke(
+        Made(roots, userDir, installFile, { synchronized(errors) { errors += it } }, ::additions, { dictionaryFile }, { indexes }, Clock),
+    ) ?: makeKotlin()
+
+    private fun additions() = Engines.Additions(
+        phrases = phrases,
+        dictionaries = "",
+        savePhrases = { phrases = CustomPhrases.format(it.all) },
+        dictionary = { dictionary() },
+        indexes = indexes?.let(::JvmFiles),
+        commonWords = commonWords,
+        saveCommonWords = { commonWords = it.format() },
+        rareChars = rareChars,
+    )
+
+    private fun closed() {
+        engines.close()
+        // the Rust engine's handle let go once its writes are done, as the app lets it go
+        if (rust) check(engines.awaitWrites(SETTLE_NANOS / 1_000_000)) { "the Rust engine still writes after 30 s" }
+    }
+
+    private fun makeKotlin() = Engines(
         blobs = ::mappedOnce,
         userDir = JvmFiles(userDir),
         installFile = JvmFile(installFile),
         onError = { synchronized(errors) { errors += it } },
-        additions = {
-            Engines.Additions(
-                phrases = phrases,
-                dictionaries = "",
-                savePhrases = { phrases = CustomPhrases.format(it.all) },
-                dictionary = { dictionary() },
-                indexes = indexes?.let(::JvmFiles),
-                commonWords = commonWords,
-                saveCommonWords = { commonWords = it.format() },
-                rareChars = rareChars,
-            )
-        },
+        additions = ::additions,
         // on the caller's thread: what a case sees does not depend on a warm-up's timing
         warmUps = Executor(Runnable::run),
         clock = Clock,
     )
 
-    private var engines: Engines = make().also { it.settings = BASELINE }
+    private var engines: EngineDoors = make().also { it.settings = BASELINE }
 
     /** The engines as `pm clear` leaves them, the mapped data kept; fails if the case before left an error of the user's files. */
     fun fresh(): ScriptedEngines {
         // the case before's background work (compaction, backup, a table's coding) done first, or it lands in the next
         settle()
-        engines.close()
+        closed()
         settle()
         userDir.listFiles()?.forEach { it.deleteRecursively() }
         installFile.delete()
@@ -196,7 +228,7 @@ object UatEngines {
     fun restart(): ScriptedEngines {
         val settings = engines.settings
         settle()
-        engines.close()
+        closed()
         settle()
         EngineScript.reopen()
         engines = make().also { it.settings = settings }

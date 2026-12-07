@@ -10,7 +10,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.reading.Zhuyin
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -21,8 +21,11 @@ import kotlin.random.Random
  * actions over the made-up `fixture.data` ([RustParityTest]'s), learning into an in-memory record under a made-up
  * clock, each case on other keyboards and settings, and every snapshot and answer after each step. A case's file
  * holds its script too (the `@`, `?` and `>` lines). `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/session, read by lib/engine-rs/core/tests/session_parity.rs; mutation cannot see it.
  */
 class SessionParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinSessionsAnswerAsTheGoldenFilesSay() {
@@ -39,10 +42,7 @@ class SessionParityTest {
         for (n in CASES.indices) {
             val expected = File(dir, "case-$n.tsv").readText()
             val actual = StringBuilder().also { SessionDump.run(data, scriptOf(expected), it, parity) }.toString()
-            // the first line that differs, not the whole file
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("case-$n line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check("case-$n", expected.lines(), actual.lines())
         }
     }
 

@@ -39,13 +39,7 @@ pub struct StrokeParts<'p, 'a> {
     pub char_info: Option<&'p CharInfo<'a>>,
 }
 
-/// A character's score as `EngineAssets.strokes` gives the table: its unigram, -inf for one the model lacks.
-pub fn char_score<'p, 'a>(data: &'p PinyinData<'a>, index: &'p WordIndex<'p, 'a>) -> super::strokes::CharScore<'p> {
-    Box::new(move |text: &[u16]| {
-        let id = index.find(text);
-        if id < 0 { f32::NEG_INFINITY } else { data.model.score1(id) }
-    })
-}
+pub use super::strokes::char_score;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {

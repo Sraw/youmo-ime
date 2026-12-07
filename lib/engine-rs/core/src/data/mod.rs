@@ -8,7 +8,8 @@
 //! ([`CharInfo`]). Little-endian and read in place, so a mapped file costs no heap.
 //!
 //! Every size is checked as a file is opened, as the Kotlin constructors check it: a damaged or hostile file
-//! is a [`DataError`], never a read out of bounds. A read past what was checked panics, which is a bug.
+//! is a [`DataError`], never a read out of bounds. The n-gram runs and Elias-Fano samples are walked only when
+//! opened with `verify`; the app opens without it and relies on the signed pack, so a damaged one can panic later.
 
 mod bits;
 mod bytes;
@@ -25,7 +26,7 @@ pub use bits::{BitPacked, EliasFano};
 pub use bytes::Bytes;
 pub use char_info::{CharEntry, CharInfo};
 pub use char_levels::{CharLevels, Level};
-pub use code_table::{CodeTable, StringTable};
+pub use code_table::{CodeTable, StringTable, Units};
 pub use file::DataFile;
 pub use ngram::{ModelScorer, NgramModel, Trigrams, java_max, java_min0};
 pub use pinyin_data::{Misreading, PinyinData, PinyinDictionary, Vocabulary, WordLayers, decode_table};
@@ -82,8 +83,9 @@ pub(crate) fn crc32(bytes: &[u8]) -> u32 {
 
 /// [crc32] of what gave [crc], then [bytes]: a stream's, a piece at a time.
 pub(crate) fn crc32_on(crc: u32, bytes: &[u8]) -> u32 {
-    const fn table() -> [u32; 256] {
-        let mut t = [0u32; 256];
+    // slicing by 8: the JVM's CRC32 runs on the CPU's crc32 instructions, a byte at a time is ~5x slower
+    const fn tables() -> [[u32; 256]; 8] {
+        let mut t = [[0u32; 256]; 8];
         let mut i = 0;
         while i < 256 {
             let mut c = i as u32;
@@ -92,15 +94,38 @@ pub(crate) fn crc32_on(crc: u32, bytes: &[u8]) -> u32 {
                 c = if c & 1 != 0 { 0xEDB8_8320 ^ (c >> 1) } else { c >> 1 };
                 k += 1;
             }
-            t[i] = c;
+            t[0][i] = c;
             i += 1;
+        }
+        let mut s = 1;
+        while s < 8 {
+            let mut i = 0;
+            while i < 256 {
+                let c = t[s - 1][i];
+                t[s][i] = (c >> 8) ^ t[0][(c & 0xff) as usize];
+                i += 1;
+            }
+            s += 1;
         }
         t
     }
-    static TABLE: [u32; 256] = table();
+    static T: [[u32; 256]; 8] = tables();
     let mut crc = !crc;
-    for &b in bytes {
-        crc = TABLE[((crc ^ b as u32) & 0xff) as usize] ^ (crc >> 8);
+    let mut chunks = bytes.chunks_exact(8);
+    for c in &mut chunks {
+        let one = crc ^ u32::from_le_bytes([c[0], c[1], c[2], c[3]]);
+        let two = u32::from_le_bytes([c[4], c[5], c[6], c[7]]);
+        crc = T[7][(one & 0xff) as usize]
+            ^ T[6][((one >> 8) & 0xff) as usize]
+            ^ T[5][((one >> 16) & 0xff) as usize]
+            ^ T[4][(one >> 24) as usize]
+            ^ T[3][(two & 0xff) as usize]
+            ^ T[2][((two >> 8) & 0xff) as usize]
+            ^ T[1][((two >> 16) & 0xff) as usize]
+            ^ T[0][(two >> 24) as usize];
+    }
+    for &b in chunks.remainder() {
+        crc = T[0][((crc ^ b as u32) & 0xff) as usize] ^ (crc >> 8);
     }
     !crc
 }
@@ -114,5 +139,25 @@ mod tests {
         assert_eq!(crc32(b""), 0);
         // java.util.zip.CRC32 of "123456789", the check value of CRC-32/ISO-HDLC
         assert_eq!(crc32(b"123456789"), 0xCBF4_3926);
+    }
+
+    #[test]
+    fn crc32_by_eight_is_the_bytewise_one_at_any_length_and_split() {
+        fn bytewise(crc: u32, bytes: &[u8]) -> u32 {
+            let mut crc = !crc;
+            for &b in bytes {
+                crc ^= b as u32;
+                for _ in 0..8 {
+                    crc = if crc & 1 != 0 { 0xEDB8_8320 ^ (crc >> 1) } else { crc >> 1 };
+                }
+            }
+            !crc
+        }
+        let bytes: Vec<u8> = (0u32..300).map(|i| (i.wrapping_mul(2_654_435_761) >> 13) as u8).collect();
+        for n in 0..bytes.len() {
+            assert_eq!(crc32(&bytes[..n]), bytewise(0, &bytes[..n]), "{n}");
+            let cut = n / 3;
+            assert_eq!(crc32_on(crc32(&bytes[..cut]), &bytes[cut..n]), bytewise(0, &bytes[..n]), "{n} at {cut}");
+        }
     }
 }

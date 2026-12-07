@@ -20,6 +20,8 @@ import androidx.preference.SwitchPreferenceCompat
 import java.util.Locale
 import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.engineMissing
+import org.fcitx.fcitx5.android.daemon.engineOrNull
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
@@ -175,9 +177,10 @@ class UserWordsFragment : PaddingPreferenceFragment() {
 
     private fun refreshCounts() {
         lifecycleScope.launch {
-            val counts = viewModel.fcitx.runOnReady { userWordCounts() }
+            val counts = viewModel.fcitx.engineOrNull("user word counts") { userWordCounts() }
+            if (counts == null) return@launch saidWhyNot()
             lists.forEach { (kind, pref) -> pref.summary = count(counts[kind] ?: 0) }
-            val overview = viewModel.fcitx.runOnReady { learning(LearningOp.Overview) } as? LearningResult.Overview ?: return@launch
+            val overview = viewModel.fcitx.runOnReady { learning(LearningOp.Overview) } as? LearningResult.Overview ?: return@launch saidWhyNot()
             notSaving.isVisible = !overview.saving
             listed[LearningOp.Listed.PINS]?.summary = count(overview.pinned)
             listed[LearningOp.Listed.NO_PREDICT]?.summary = count(overview.noPredict)
@@ -185,10 +188,17 @@ class UserWordsFragment : PaddingPreferenceFragment() {
         }
     }
 
+    // no engine (or no text pack): each row says why, not an empty count
+    private fun saidWhyNot() {
+        val why = context?.let(::engineMissing)?.let(::getString) ?: return
+        (lists.values + listed.values).forEach { it.summary = why }
+    }
+
     /** Says what goes and stays, and that unticked 「全部清空」 brings blocked words back: counted first, never a not-yet 0. */
     private fun confirmClear() {
         lifecycleScope.launch {
-            val counts = viewModel.fcitx.runOnReady { userWordCounts() }
+            val counts = viewModel.fcitx.engineOrNull("user word counts") { userWordCounts() }
+                ?: return@launch requireContext().let { ctx -> ctx.toast(engineMissing(ctx) ?: R.string.learning_clear_failed) }
             // the tables' blocks under a code go too: they come back as the blocked words do
             val tableBlocks = viewModel.fcitx.runOnReady { learning(LearningOp.ListItems(LearningOp.Listed.TABLE_BLOCKS)) }
             showClearDialog(blockedThatReturn(counts, tableBlocks))
@@ -221,7 +231,8 @@ class UserWordsFragment : PaddingPreferenceFragment() {
         lifecycleScope.withLoadingDialog(ctx) {
             // works locked too (the record in memory then): only the disk can fail
             // not on disk (locked since boot) is not now, as ⋯'s 清掉最近 says it (PanelActions)
-            ctx.toast(viewModel.fcitx.runOnReady { clearAndTell(LearningOp.ClearLearned(all)) })
+            val notNow = engineMissing(ctx) ?: R.string.learning_not_now
+            ctx.toast(viewModel.fcitx.runOnReady { clearAndTell(LearningOp.ClearLearned(all), notNow) })
             refreshCounts()
         }
     }

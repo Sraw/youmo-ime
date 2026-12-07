@@ -134,9 +134,13 @@ impl<'d> Engines<'d> {
 
     /// `charSyllables`: each character's readings, a traditional one read through its simplified.
     pub fn char_syllables(&mut self) -> HashMap<u32, Vec<i32>> {
-        let data = self.parts.assets.pinyin;
-        let by_char = crate::lattice::char_readings_of(&data.dictionary, &data.vocabulary);
-        self.parts.assets.simplified.get().with_traditional(&by_char)
+        let assets = &self.parts.assets;
+        let data = assets.pinyin;
+        let by_char = assets
+            .shelf()
+            .map(|s| s.char_readings())
+            .unwrap_or_else(|| std::rc::Rc::new(crate::lattice::char_readings_of(&data.dictionary, &data.vocabulary)));
+        assets.simplified.get().with_traditional(&by_char)
     }
 
     /// `charReading`: likeliest first, `zhang/chang`; empty for none.
@@ -147,6 +151,12 @@ impl<'d> Engines<'d> {
     /// `withheld`: [text] blocked or held back by 生僻字屏蔽, what traditional output does not write.
     pub fn withheld(&mut self, text: &[u16]) -> bool {
         self.parts.lexicon.borrow_mut().withheld(text)
+    }
+
+    /// Whether 生僻字屏蔽 holds nothing back: [rare_held](Self::rare_held) then answers none, so a host need not send
+    /// its texts.
+    pub fn rare_holds_none(&mut self) -> bool {
+        self.parts.lexicon.borrow_mut().gate().none
     }
 
     /// `rareHeld`: which of [texts] have a character 生僻字屏蔽 holds back now, in their order.

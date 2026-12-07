@@ -8,7 +8,7 @@ import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.fcitx.fcitx5.android.engine.user.DictionaryFile
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.io.IOException
@@ -21,8 +21,11 @@ import kotlin.random.Random
  * made-up libime sources over the words of `parity/fixture.data` ([DictionarySources]), the bytes
  * [DictionaryCompiler] makes of them, and what [DictionaryFile] reads in those bytes ([DictionaryDump]): the Rust
  * compiler is held to the bytes, its reader to the reading. `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/user/dict-*, read by lib/engine-rs/core/tests/user_dictionary_parity.rs; mutation cannot see it.
  */
 class UserDictionaryParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinWritesDictionariesAsTheGoldenFilesSay() {
@@ -35,12 +38,10 @@ class UserDictionaryParityTest {
             val sources = DictionarySources.read(File(dir, "dict-$n.src").readLines())
             val made = DictionaryDump.compile(data, sources, dump)
             val expected = File(dir, "dict-$n.ymd").takeIf { it.exists() }?.readBytes()
-            assertEquals("dict-$n.ymd: the same bytes", true, expected contentEquals made)
+            golden.checkBytes("dict-$n.ymd", expected, made)
             if (made != null) DictionaryDump.read(made, dump, if (n == CASES - 1) BIG_EVERY else 1)
         }
-        val (e, a) = File(dir, OUTPUT).readText().lines() to dump.toString().lines()
-        val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-        assertEquals("$OUTPUT line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+        golden.check(OUTPUT, File(dir, OUTPUT).readText().lines(), dump.toString().lines())
     }
 
     private fun record(data: PinyinData, dir: File) {

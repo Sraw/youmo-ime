@@ -268,11 +268,7 @@ internal class HabitOrder(
         val syllables = ArrayList<IntArray>(words.list.size)
         for ((i, w) in words.list.withIndex()) {
             val entry = HabitCounts.entry(w)
-            val id = when {
-                entry != null -> user?.known(entry) ?: data.wordIndex.find(w.text)
-                // kept without reading (an older pin): the model's word of its text, any reading
-                else -> data.wordIndex.find(w.text)
-            }
+            val id = idOf(w, entry, user)
             if (id < 0 || user?.blockedAnyhow(id) == true) return null
             ids[i] = id
             syllables += entry?.syllables ?: return startWord(graph, start, end, id, words, slips)
@@ -291,8 +287,14 @@ internal class HabitOrder(
             }
             return false
         }
-        // its end is the graph's place, as for the decoder's candidates and the levels
-        return if (go(0, 0, start)) Candidate(words.text, end, 0f, ids, ends) else null
+        // its end is the graph's place, as for the decoder's candidates and the levels; a record of no words reads nowhere
+        return if (syllables.isNotEmpty() && go(0, 0, start)) Candidate(words.text, end, 0f, ids, ends) else null
+    }
+
+    private fun idOf(w: Word, entry: UserModel.Entry?, user: UserModel?): Int = when {
+        entry != null -> user?.known(entry) ?: data.wordIndex.find(w.text)
+        // kept without reading (an older pin): the model's word of its text, any reading
+        else -> data.wordIndex.find(w.text)
     }
 
     // each word's characters, where one per syllable: else no telling which a tone is of, as for the decoder
@@ -590,16 +592,16 @@ internal class HabitOrder(
         /** For the test that bounds the words [readsAlong] reads. */
         internal val read: Int get() = readings.size
 
-        fun along(from: Int, to: Int, word: Int, read: () -> Boolean): Boolean = along.getOrPut(key(from, to, word), read)
+        fun along(from: Int, to: Int, word: Int, read: () -> Boolean): Boolean = key(from, to, word)?.let { along.getOrPut(it, read) } ?: read()
 
         fun reading(from: Int, to: Int, word: Int, read: () -> Reading?): Reading? {
-            val k = key(from, to, word)
+            val k = key(from, to, word) ?: return read()
             return if (readings.containsKey(k)) readings[k] else read().also { readings[k] = it }
         }
 
-        // both ends under 2^16 (inputs are far shorter), and the word
-        private fun key(from: Int, to: Int, word: Int): Long {
-            require(from in 0 until PLACES && to in 0 until PLACES) { "a place past $PLACES keys" }
+        // both ends under 2^16, and the word; null past them (a paste that long): read uncached
+        private fun key(from: Int, to: Int, word: Int): Long? {
+            if (from !in 0 until PLACES || to !in 0 until PLACES) return null
             return from.toLong() shl 48 or (to.toLong() shl 32) or (word.toLong() and 0xffffffffL)
         }
 

@@ -7,6 +7,7 @@ import com.android.build.api.dsl.ApkSigningConfig
 import org.gradle.accessors.dm.LibrariesForLibs
 import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Project
+import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.the
 import java.io.File
 import java.nio.file.Files
@@ -27,6 +28,18 @@ fun Project.runCmd(cmd: String, defaultValue: String = ""): String {
 }
 
 val Project.libs get() = the<LibrariesForLibs>()
+
+/**
+ * `rustc -vV` of the toolchain [cargo] builds with in [workspace] (rust-toolchain.toml there, a path's own rustc beside
+ * it), read when a cargo task is checked: its input, as cargo would rebuild for a new compiler and Gradle otherwise not.
+ */
+fun Project.rustcVersion(cargo: String, workspace: File): Provider<String> {
+    val rustc = File(cargo).parentFile?.let { File(it, "rustc") }?.takeIf { it.isFile }?.path ?: "rustc"
+    return providers.exec {
+        workingDir = workspace
+        commandLine(rustc, "-vV")
+    }.standardOutput.asText
+}
 
 val Project.cmakeVersion
     get() = ep("CMAKE_VERSION", "cmakeVersion") { Versions.defaultCMake }

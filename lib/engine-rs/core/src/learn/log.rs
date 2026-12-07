@@ -212,7 +212,7 @@ impl LearnLog {
         }
         let stamp = self.stamp(true);
         let n = rows.len();
-        let mut commit = Commit {
+        let mut record = LearnRecord::Commit(Commit {
             seq: self.state.next_seq,
             minute: stamp.minute,
             day: stamp.day,
@@ -221,27 +221,30 @@ impl LearnLog {
             rows,
             takes: takes.iter().take(MAX_TAKES).cloned().collect(),
             continued: continued.to_vec(),
-        };
-        let mut bytes = encoded(&LearnRecord::Commit(commit.clone()));
-        if bytes.is_none() {
-            commit.rows.retain(|r| r.flags & (Row::PICK | Row::WHOLE) != 0);
-            bytes = encoded(&LearnRecord::Commit(commit.clone()));
+        });
+        let mut bytes = encoded(&record);
+        if bytes.is_none()
+            && let LearnRecord::Commit(c) = &mut record
+        {
+            c.rows.retain(|r| r.flags & (Row::PICK | Row::WHOLE) != 0);
+            bytes = encoded(&record);
         }
         let Some(bytes) = bytes else {
             (self.on_error)(io::Error::other(format!("a commit of {n} rows is too long to keep")));
             return None;
         };
-        let new_day = self.new_day(commit.local_day);
+        let LearnRecord::Commit(commit) = &record else { unreachable!("made a commit above") };
+        let (seq, new_day) = (commit.seq, self.new_day(commit.local_day));
+        let commit = commit.clone();
         let kept = self.store.as_mut().is_some_and(|s| s.append(&bytes));
         self.tell_if_unkept(kept, 1);
-        let record = LearnRecord::Commit(commit.clone());
         self.changing();
         let befores = self.state.apply(&record);
         if let Some(a) = self.appended.as_mut() {
             a(&record, kept);
         }
         self.changed();
-        self.remember(commit.seq, record, befores, new_day);
+        self.remember(seq, record, befores, new_day);
         Some(commit)
     }
 
@@ -370,9 +373,12 @@ impl LearnLog {
         }
         let minute = self.stamp(false).minute;
         let mut all = true;
+        // the listener told once, as imports: each chunk recounts, and a copy of the state per chunk ran out of memory
+        self.changing();
         for chunk in rows.chunks(ABSORBED_ROWS) {
             all &= self.absorbed(minute, chunk);
         }
+        self.changed();
         all
     }
 
@@ -381,7 +387,7 @@ impl LearnLog {
         let record = LearnRecord::Absorbed { minute, added: rows.to_vec(), removed: Vec::new(), remembered: false };
         // a row too long for any record is reported once, by writing it alone
         if rows.len() == 1 || encoded(&record).is_some() {
-            return self.put(record) == Put::OnDisk;
+            return self.put_quietly(record) == Put::OnDisk;
         }
         let half = rows.len() / 2;
         let first = self.absorbed(minute, &rows[..half]);
@@ -407,9 +413,16 @@ impl LearnLog {
             return;
         }
         let minute = self.stamp(false).minute;
+        self.changing();
         for chunk in rows.chunks(ABSORBED_ROWS) {
-            self.write(LearnRecord::Absorbed { minute, added: Vec::new(), removed: chunk.to_vec(), remembered: false });
+            self.put_quietly(LearnRecord::Absorbed {
+                minute,
+                added: Vec::new(),
+                removed: chunk.to_vec(),
+                remembered: false,
+            });
         }
+        self.changed();
     }
 
     /// 不再联想: turns [text] off as a prediction after [prev], or on again.
@@ -517,18 +530,31 @@ impl LearnLog {
 
     // [record] applied unless too long to keep; on disk or in the state alone
     fn put(&mut self, record: LearnRecord) -> Put {
+        self.put_told(record, true)
+    }
+
+    // [put] inside a changing()/changed() the caller makes around several records
+    fn put_quietly(&mut self, record: LearnRecord) -> Put {
+        self.put_told(record, false)
+    }
+
+    fn put_told(&mut self, record: LearnRecord, tell: bool) -> Put {
         let Some(bytes) = encoded(&record) else {
             (self.on_error)(io::Error::other(format!("a record too long to keep: {record:?}")));
             return Put::TooLong;
         };
         let kept = self.store.as_mut().is_some_and(|s| s.append(&bytes));
         self.tell_if_unkept(kept, 1);
-        self.changing();
+        if tell {
+            self.changing();
+        }
         self.state.apply(&record);
         if let Some(a) = self.appended.as_mut() {
             a(&record, kept);
         }
-        self.changed();
+        if tell {
+            self.changed();
+        }
         if kept { Put::OnDisk } else { Put::InMemory }
     }
 
@@ -801,5 +827,51 @@ impl<'a> Walk<'a> {
         }
         let start = self.spans[from].0;
         out.write_all(&self.log[start..self.spans.last().unwrap().1])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::learn::clock::SystemClock;
+    use crate::learn::record::Mine;
+    use std::sync::atomic::AtomicUsize;
+
+    // an export of 10 000 words: the state copied for one change at most, the listener told once
+    #[test]
+    fn a_large_absorb_is_one_change() {
+        let mut log = LearnLog::new(None, Arc::new(SystemClock { offset: 0 }), LogOptions::default());
+        let (changing, told) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
+        let (c, t) = (changing.clone(), told.clone());
+        log.changing = Some(Box::new(move |_: &LearnState| {
+            c.fetch_add(1, Ordering::SeqCst);
+        }));
+        log.listener = Some(Box::new(move |_: &Changes| {
+            t.fetch_add(1, Ordering::SeqCst);
+        }));
+        let rows: Vec<LearnRecord> = (0..10_000)
+            .map(|i| LearnRecord::MineRow {
+                text: crate::text::u16s(&format!("词{i}")),
+                value: Mine {
+                    reading: crate::text::u16s("ci"),
+                    how: Mine::TAKEN_IN,
+                    since: 0,
+                    since_seq: i,
+                    last_used_day: 0,
+                    last_used_local_day: 0,
+                    last_by: 0,
+                },
+            })
+            .collect();
+        log.absorb(&rows);
+        assert_eq!(log.state().mine.len(), 10_000);
+        assert_eq!((changing.load(Ordering::SeqCst), told.load(Ordering::SeqCst)), (1, 1));
+        log.drop_table_words(&[LearnRecord::TableWordRow {
+            im: crate::text::u16s("wubi"),
+            code: crate::text::u16s("a"),
+            text: crate::text::u16s("工"),
+            since: 0,
+        }]);
+        assert_eq!(changing.load(Ordering::SeqCst), 2);
     }
 }

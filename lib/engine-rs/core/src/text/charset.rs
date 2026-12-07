@@ -88,6 +88,10 @@ impl Charset {
 
     /// [decode](Self::decode) as a String: it never leaves a lone surrogate.
     pub fn string(self, bytes: &[u8]) -> String {
+        // well-formed UTF-8 decodes the same either way, without the UTF-16 round trip
+        if let (Charset::Utf8, Ok(s)) = (self, std::str::from_utf8(bytes)) {
+            return s.to_owned();
+        }
         String::from_utf16_lossy(&self.decode(bytes))
     }
 
@@ -482,6 +486,28 @@ mod tests {
 
     fn d(cs: Charset, b: &[u8]) -> String {
         String::from_utf16_lossy(&cs.decode(b))
+    }
+
+    #[test]
+    fn string_of_utf8_is_the_decoders_well_formed_or_not() {
+        let rows: [(&str, &[u8]); 5] = [
+            (
+                "well-formed: a BOM, CJK, a supplementary character and the last code point",
+                "a\u{FEFF}中文 ü \u{1F600}\u{10FFFF}".as_bytes(),
+            ),
+            ("a lone surrogate encoded", &[0xED, 0xA0, 0x80, 0x41]),
+            ("a sequence cut off at the end", &[0x41, 0xE4, 0xB8]),
+            ("an overlong form", &[0xC0, 0xAF]),
+            ("a byte no sequence starts with", &[0xFF]),
+        ];
+        let failed: Vec<String> = rows
+            .iter()
+            .filter_map(|&(why, b)| {
+                let (got, expected) = (Charset::Utf8.string(b), d(Charset::Utf8, b));
+                (got != expected).then(|| format!("{why}: {got:?}, not {expected:?}"))
+            })
+            .collect();
+        assert!(failed.is_empty(), "{failed:?}");
     }
 
     #[test]

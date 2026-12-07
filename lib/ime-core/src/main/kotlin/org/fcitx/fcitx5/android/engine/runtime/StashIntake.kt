@@ -54,7 +54,7 @@ internal class StashIntake(
 
     // told once and moved aside, not retried every start
     private fun unreadable(userDir: UserFiles, dir: UserFiles, e: Exception): Boolean {
-        onError(IOException("a restored backup's learning does not read: set aside", e))
+        onError(RestoreStash.Unreadable("a restored backup's learning does not read: set aside", e))
         RestoreStash.setAside(userDir, dir)
         return true
     }

@@ -11,7 +11,7 @@ import org.fcitx.fcitx5.android.engine.user.DictionaryFormat.Refused
 import org.fcitx.fcitx5.android.engine.user.UserModel.Entry
 import org.fcitx.fcitx5.android.engine.user.WordListFiles
 import org.fcitx.fcitx5.android.engine.user.WordLists
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -27,8 +27,11 @@ import kotlin.random.Random
  * charset and flaw (`lists-in.txt`, written anew with the file) through DictionaryFormat.analyse, its progress and
  * guesses, WordListFiles' charset, export marks and base lines, WordLists' line, entry and blocked entry, and the
  * lists' files changed op by op (`lists-ops.txt`). `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/user-imports/lists.tsv, read by lib/engine-rs/core/tests/user_word_list_parity.rs; mutation cannot see it.
  */
 class UserWordListParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun wordListsReadAsTheGoldenFileSays() {
@@ -41,9 +44,7 @@ class UserWordListParityTest {
         }
         val actual = ListDump.run(File(dir, INPUT).readText(), root) + ListOps.run(File(dir, OPS).readText())
         if (System.getProperty("parity.record") == "true") File(dir, OUTPUT).writeText(actual)
-        val (e, a) = File(dir, OUTPUT).readText().lines() to actual.lines()
-        val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-        assertEquals("$OUTPUT line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+        golden.check(OUTPUT, File(dir, OUTPUT).readText().lines(), actual.lines())
     }
 
     companion object {
@@ -460,6 +461,7 @@ internal object ListOps {
 
         private val ops: Map<String, (List<String>) -> Any?> = mapOf(
             "N" to { _ ->
+                dir?.deleteRecursively()
                 dir = Files.createTempDirectory("lists").toFile()
                 errors = 0
                 null
@@ -477,7 +479,13 @@ internal object ListOps {
             "clear" to { _ -> lists!!.clear() },
         )
 
-        fun run(script: String): String = buildString {
+        fun run(script: String): String = try {
+            replay(script)
+        } finally {
+            dir?.deleteRecursively()
+        }
+
+        private fun replay(script: String): String = buildString {
             for (line in script.lines().filter { it.isNotEmpty() }) {
                 val f = line.split('\t')
                 append(">\t").append(listEscape(line)).append('\n')

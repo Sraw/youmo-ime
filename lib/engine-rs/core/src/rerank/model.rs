@@ -352,20 +352,27 @@ impl<'a> SentenceModel<'a> {
         }
         let Config { width, vocab, .. } = self.config;
         let rows = todo.len().min(SUM_ROWS);
-        let mut normed = vec![0f32; rows * width];
-        let mut logits = vec![0f32; rows * vocab];
-        let mut sums = vec![0f32; rows];
-        for batch in todo.chunks(SUM_ROWS) {
-            let m = batch.len();
-            for (j, n) in batch.iter().enumerate() {
-                normed[j * width..(j + 1) * width].copy_from_slice(self.normed(n));
+        // a thread's logits kept, as Kotlin's ThreadLocal work: a MiB zeroed anew each call is page faults; each
+        // batch writes the rows it reads
+        thread_local!(static LOGITS: std::cell::RefCell<Vec<f32>> = const { std::cell::RefCell::new(Vec::new()) });
+        LOGITS.with_borrow_mut(|logits| {
+            if logits.len() < rows * vocab {
+                logits.resize(rows * vocab, 0.0);
             }
-            self.tok.times_many(&normed, m, &mut logits);
-            log_sums_f(&logits, m, vocab, &mut sums);
-            for (j, n) in batch.iter().enumerate() {
-                let _ = n.log_sum.set(sums[j]);
+            let mut normed = vec![0f32; rows * width];
+            let mut sums = vec![0f32; rows];
+            for batch in todo.chunks(SUM_ROWS) {
+                let m = batch.len();
+                for (j, n) in batch.iter().enumerate() {
+                    normed[j * width..(j + 1) * width].copy_from_slice(self.normed(n));
+                }
+                self.tok.times_many(&normed, m, logits);
+                log_sums_f(logits, m, vocab, &mut sums);
+                for (j, n) in batch.iter().enumerate() {
+                    let _ = n.log_sum.set(sums[j]);
+                }
             }
-        }
+        });
     }
 
     pub fn log_prob(&self, node: &Arc<Node>, token: u32) -> f32 {

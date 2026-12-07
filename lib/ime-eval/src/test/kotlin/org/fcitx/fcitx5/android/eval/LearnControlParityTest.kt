@@ -32,7 +32,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningControl
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.DataInputStream
@@ -48,8 +48,11 @@ import kotlin.random.Random
  * 清空学到的 in part and whole, the older builds' files made, set aside by a killed clear and dropped; after each act
  * the file's length and CRC, the state's snapshot and versions, and which of those files are there
  * (`session-<n>.tsv`). `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/learn-control, read by lib/engine-rs/core/tests/learn_control_parity.rs; mutation cannot see it.
  */
 class LearnControlParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinControlsItsLogAsTheGoldenFilesSay() {
@@ -58,9 +61,7 @@ class LearnControlParityTest {
         for (n in 0 until SESSIONS) {
             val expected = File(dir, "session-$n.tsv").readText()
             val actual = run(File(dir, "session-$n.txt").readLines().filter { it.isNotEmpty() })
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("session-$n line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check("session-$n", expected.lines(), actual.lines())
         }
     }
 

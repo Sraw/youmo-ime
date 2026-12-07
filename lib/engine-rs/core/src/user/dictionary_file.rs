@@ -95,7 +95,8 @@ impl<'a> DictionaryFile<'a> {
         let nodes = int("nodes")?;
         let hash_size = int("hashSize")?;
         let power_of_two = hash_size > 0 && hash_size & (hash_size - 1) == 0;
-        if !(0..=size).contains(&trie_words) || nodes < 1 || !power_of_two {
+        // size + 1 and nodes + 1 below must not overflow
+        if !(0..=size).contains(&trie_words) || !(1..i32::MAX).contains(&nodes) || size == i32::MAX || !power_of_two {
             return fail("bad counts");
         }
         let section = |id: i32, bytes: i64| -> Result<&'a [u8]> {
@@ -188,6 +189,17 @@ impl<'a> DictionaryFile<'a> {
             return bad("children");
         }
         self.word_start.check_runs("node words", 0, self.trie_words)?;
+        // Entry::new panics on an empty text or reading: the root's words would have none
+        let ts = |p: i32| self.text_start.get(p as usize);
+        let ss = |p: i32| self.syl_start.get(p as usize);
+        if !(0..self.size).all(|p| ts(p + 1) > ts(p)) {
+            return bad("empty text");
+        }
+        if !(0..self.size - self.trie_words).all(|p| ss(p + 1) > ss(p))
+            || self.word_start.get(1) != self.word_start.get(0)
+        {
+            return bad("empty reading");
+        }
         Ok(())
     }
 
@@ -382,4 +394,65 @@ fn last_at_or_below(starts: &BitPacked, end: i32, key: i32) -> i32 {
         }
     }
     low - 1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::user::dictionary_compiler::{BitWriter, EliasFanoWriter, container, meta_bytes, width_for};
+
+    fn packed(values: &[i32]) -> Vec<u8> {
+        let mut w = BitWriter::new(width_for(*values.iter().max().unwrap_or(&0)), values.len());
+        values.iter().for_each(|&v| w.add(v));
+        w.finish()
+    }
+
+    // one trie word under a root of one child: [word_start] says whose it is, [text] what it reads
+    fn file(word_start: &[i32], text: &[u16]) -> Vec<u8> {
+        let all = syllables();
+        let meta: Vec<(String, String)> = [
+            ("words", "1".to_string()),
+            ("trieWords", "1".to_string()),
+            ("nodes", "2".to_string()),
+            ("hashSize", "1".to_string()),
+            ("chars", text.len().to_string()),
+            ("syllables", "0".to_string()),
+            ("scores", SCORES_LINEAR.to_string()),
+            ("syllableCount", all.count().to_string()),
+            ("syllableChecksum", all.checksum(all.count()).to_string()),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_string(), v))
+        .collect();
+        let mut buckets = EliasFanoWriter::new(2, 1);
+        buckets.add(0);
+        buckets.add(1);
+        let sections = vec![
+            (META, meta_bytes(&meta).unwrap()),
+            (TEXT_START, packed(&[0, text.len() as i32])),
+            (CHARS, text.iter().flat_map(|c| c.to_le_bytes()).collect()),
+            (SYL_START, packed(&[0])),
+            (SYLLABLES, Vec::new()),
+            (SCORES, vec![0, 0]),
+            (SCORE_BOOK, (-5.0f32).to_bits().to_le_bytes().to_vec()),
+            (TEXT_PLACES, packed(&[0])),
+            (TEXT_BUCKETS, buckets.finish()),
+            (FIRST_CHILD, packed(&[1, 2, 2])),
+            (NODE_SYLLABLE, packed(&[0, 1])),
+            (WORD_START, packed(word_start)),
+        ];
+        container(KIND_USER_DICTIONARY, VERSION, &sections)
+    }
+
+    #[test]
+    fn a_word_at_the_root_or_of_no_text_is_refused() {
+        let good = file(&[0, 0, 1], &[0x4e00]);
+        let f = DictionaryFile::open(&good, true).expect("a well-formed file");
+        assert_eq!(f.entry(0), Entry::new(vec![0x4e00], vec![1]));
+        let at_root = file(&[0, 1, 1], &[0x4e00]);
+        let refused = |b: &[u8]| DictionaryFile::open(b, true).err().map(|e| e.0).unwrap_or_default();
+        assert!(refused(&at_root).contains("empty reading"));
+        let no_text = file(&[0, 0, 1], &[]);
+        assert!(refused(&no_text).contains("empty text"));
+    }
 }

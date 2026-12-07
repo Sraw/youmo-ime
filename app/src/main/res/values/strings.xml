@@ -622,14 +622,11 @@
     <string name="voice_ask_failed">Could not add it to the user dictionary</string>
     <string name="voice_ask_hint">For voice to remember it, delete the whole word and type it again</string>
     <string name="voice_ask_counts">Voice corrections: asked %1$d times, remembered %2$d</string>
-    <string name="rust_engine">Rust engine (experimental)</string>
-    <string name="rust_engine_state">In use: %1$s; panics: %2$d</string>
-    <string name="rust_engine_kept">The switch waits for the app to restart</string>
-    <string name="rust_engine_failed">The Rust engine did not load: %s</string>
-    <string name="rust_engine_restore">Restore the copy from before Rust</string>
-    <string name="rust_engine_restore_summary">The learning data as it was at the last switch to the Rust engine</string>
-    <string name="rust_engine_restore_confirm">Put back the learning data copied at the last switch to the Rust engine? What was learned since is lost.</string>
-    <string name="rust_engine_no_copy">No copy to restore</string>
+    <string name="engine_panics">Engine errors (panics): %d</string>
+    <string name="engine_failed">The engine did not load: %s</string>
+    <string name="engine_failed_to_load">The input engine failed to load: Chinese can\'t be typed now. Reinstall the app.</string>
+    <string name="engine_pack_first">Import the text pack first to open your words: Settings → Resource packs</string>
+    <string name="engine_unavailable_here">The input engine did not load: this can\'t be used now</string>
     <string name="learning_restore">Restore from a backup</string>
     <string name="learning_restore_summary">A backup or a word list exported from this keyboard, merged with what this phone has</string>
     <string name="learning_restore_confirm">Merge the backup of %1$s (%2$s) with what this phone has learned? Each count takes the larger of the two; where pins, blocks and first choices differ, this phone\'s stay. What is here now is saved first, to go back to.</string>
@@ -1127,6 +1124,7 @@
     <string name="learning_unkept">Words learned cannot be saved for now: they are kept in memory only and are lost once the system stops the keyboard or the phone restarts (what was saved before is not affected). Free some storage on the phone and they are saved as usual again; if they still are not, restart the phone, and if this shows again after that, report it with the log from Developer → Real-time logs.</string>
     <string name="learning_unkept_locked">Words learned before the phone is unlocked are not saved; once it is unlocked, they are saved as usual.</string>
     <string name="learning_kept_aside">The learning record could not be read in full: the file was kept aside as a copy, what could be read is used as usual, and the rest of the words learned are not used this time. To get earlier learned words back, restore one in Learning backups.</string>
+    <string name="learning_restore_unreadable">The learning in the restored backup could not be read (made by a newer version, or damaged), so it was not merged. What this phone had learned is used as usual.</string>
     <string name="learning_not_saving">Words learned are not being saved now: they are kept in memory only and are lost once the system stops the keyboard or the phone restarts. Free some storage on the phone and they are saved as usual again; if they still are not, restart the phone.</string>
     <string name="user_lists_unkept">A change to your custom phrases or common words could not be saved: it is kept in memory only and is lost once the system stops the keyboard or the phone restarts (what was saved before is not affected). Free some storage on the phone and it is saved with your next change of the same kind (a phrase or a common word) on the keyboard; if it still is not, restart the phone, and if this shows again after that, report it with the log from Developer → Real-time logs.</string>
     <string name="keyboard_style_portrait">Portrait keyboard style</string>

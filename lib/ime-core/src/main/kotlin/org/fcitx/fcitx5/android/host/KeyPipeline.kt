@@ -40,6 +40,9 @@ fun interface CommitFilter {
 /** Returns [text] itself when unchanged: unrewritten candidates are then not joined back ([HostCore.filterOutput]). */
 fun interface OutputFilter {
     fun filter(ic: InputContext, text: FormattedText): FormattedText
+
+    /** [block] filtering [texts], told first so a filter can ask what they need at once. */
+    fun <T> ahead(ic: InputContext, texts: List<String>, block: () -> T): T = block()
 }
 
 interface ContextListener {
@@ -129,6 +132,10 @@ class KeyPipeline(
 
     fun filterOutput(ic: InputContext, text: FormattedText): FormattedText =
         outputFilters.fold(text) { acc, f -> f.filter(ic, acc) }
+
+    /** [block] with every output filter told [texts] ahead ([OutputFilter.ahead]). */
+    fun <T> filteringAhead(ic: InputContext, texts: List<String>, block: () -> T): T =
+        outputFilters.foldRight(block) { f, inner -> { f.ahead(ic, texts, inner) } }()
 
     fun updatePanel(ic: InputContext) {
         dirtyPanels.add(ic)

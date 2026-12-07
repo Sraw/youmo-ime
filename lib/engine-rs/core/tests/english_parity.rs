@@ -14,7 +14,7 @@ fn parity(name: &str) -> PathBuf {
 fn check(dump_name: &str) {
     let buf = std::fs::read(parity("fixture.data")).expect("parity/english/fixture.data");
     let data = EnglishData::open(&buf, true).expect("the fixture opens, checksums and all");
-    assert!(data.key_error.is_none());
+    assert!(data.key_error().is_none());
     let expected = std::fs::read_to_string(parity(dump_name)).expect(dump_name);
     // the script back: inputs and the settings between them
     let inputs: Vec<&str> =

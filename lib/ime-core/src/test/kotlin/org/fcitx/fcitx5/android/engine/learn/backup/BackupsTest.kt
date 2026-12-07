@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.engine.learn.backup
 
 import org.fcitx.fcitx5.android.engine.learn.LearnState
 import org.fcitx.fcitx5.android.engine.platform.MemoryFiles
+import org.fcitx.fcitx5.android.engine.platform.UserFiles
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
 import org.fcitx.fcitx5.android.engine.platform.write
 import org.junit.Assert.assertEquals
@@ -44,6 +45,22 @@ class BackupsTest {
         assertTrue(backups.due(3))
         backups.auto = false
         assertFalse(backups.due(8))
+    }
+
+    // the background clean-up deletes an older backup while the list is read: no unreadable backup told for it
+    @Test
+    fun aBackupDeletedAfterListingIsNoErrorAndAShortOneIs() {
+        val real = JvmFiles(tmp.newFolder())
+        val listed = object : UserFiles by real {
+            override fun files() = (real.files() + "gone${LearnBackup.EXTENSION}").sorted()
+        }
+        val errors = ArrayList<IOException>()
+        val backups = Backups(listed, 7L, { errors += it })
+        assertEquals(emptyList<BackupInfo>(), backups.list())
+        assertEquals(emptyList<IOException>(), errors)
+        real.file("short${LearnBackup.EXTENSION}").write(byteArrayOf(1, 2))
+        assertEquals(emptyList<BackupInfo>(), backups.list())
+        assertEquals(1, errors.size)
     }
 
     @Test

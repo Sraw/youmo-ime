@@ -23,6 +23,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.daemon.engineOrNull
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
@@ -88,7 +89,8 @@ class ClipboardChunksWindow(
         // cluster by cluster at once; the model's words when it answers
         ui.show(ClipboardChunks.chunks(shown))
         splitJob = imeScope.launch {
-            modelChunks(shown) { fcitx.runOnReady { wordBoundaries(it) } }?.let(ui::show)
+            // no engine: the clusters stay
+            modelChunks(shown) { fcitx.engineOrNull("clipboard words") { wordBoundaries(it) } }?.let(ui::show)
         }
     }
 
@@ -120,7 +122,7 @@ class ClipboardChunksWindow(
             picked.mapNotNull { p -> pieces.firstOrNull { it.from <= p.from && p.to <= it.to } }.distinct()
 
         /** Null with no Chinese, or past [WORDS_MS] (the engine busy or not ready): the clusters shown stay. */
-        internal suspend fun modelChunks(text: String, boundaries: suspend (List<String>) -> Map<String, IntArray>): List<Chunk>? {
+        internal suspend fun modelChunks(text: String, boundaries: suspend (List<String>) -> Map<String, IntArray>?): List<Chunk>? {
             val runs = ClipboardChunks.hanRuns(text)
             if (runs.isEmpty()) return null
             val words = withTimeoutOrNull(WORDS_MS) { boundaries(runs) } ?: return null

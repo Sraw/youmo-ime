@@ -29,11 +29,11 @@ class LearningClearedTest {
     // storage full: a write refused, not saving, the record still open and taking rewrites
     private val full = LearningResult.Saving(false)
 
-    private fun told(cleared: LearningResult, saving: LearningResult): Pair<Int, List<LearningOp>> {
+    private fun told(cleared: LearningResult, saving: LearningResult, notNow: Int = R.string.learning_not_now): Pair<Int, List<LearningOp>> {
         val api = FakeHostApi()
         val asked = mutableListOf<LearningOp>()
         api.learned = { asked += it; if (it == LearningOp.Saving) saving else cleared }
-        return runBlocking { api.clearAndTell(op) } to asked
+        return runBlocking { api.clearAndTell(op, notNow) } to asked
     }
 
     private fun failedTold(saving: LearningResult, backup: BackupOp): Int {
@@ -68,6 +68,10 @@ class LearningClearedTest {
             },
             // no answer at all is not now too
             "no answer" to { assertEquals(R.string.learning_not_now, clearedMessage(null)) },
+            // the caller's why (engineMissing's, which EngineMissingTest holds), not 先解锁手机
+            "Unavailable says the caller's why" to {
+                assertEquals(R.string.engine_pack_first to listOf(op), told(LearningResult.Unavailable, stopped, R.string.engine_pack_first))
+            },
         )
     }
 

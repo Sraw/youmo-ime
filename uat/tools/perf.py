@@ -17,6 +17,9 @@ lines as they are. --trace: built profileable, the process stopped before atrace
 `canvas anim` sections of every thread (A1 on) summed up from DIR/<run>.trace.
 
 Device: ANDROID_SERIAL (default 127.0.0.1:5599). --lock DIR: a mkdir mutex held for each run.
+
+--cool C: each run waits for the battery at or below C °C; the battery and cpu4's schedutil `pl` are
+logged in DIR/<run>.heat.log, sampled through the run (pl 0: the vendor's throttle, rust-p4-android.md §6).
 """
 import argparse
 import json
@@ -26,6 +29,7 @@ import socket
 import statistics
 import subprocess
 import sys
+import threading
 import time
 
 PKG = 'io.github.sraw.youmo.bench'
@@ -108,6 +112,41 @@ FULL_ONLY = 'theme,shift,build,press,popup,rebuild'
 FAILED = re.compile(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|shortMsg|INSTRUMENTATION_CODE: 0')
 
 
+def shell_out(*cmd):
+    return subprocess.run(['adb', 'shell', *cmd], capture_output=True, text=True).stdout.strip()
+
+
+def battery():
+    m = re.search(r'temperature: (\d+)', shell_out('dumpsys', 'battery'))
+    return int(m.group(1)) / 10 if m else float('nan')
+
+
+def pl():
+    return shell_out('cat', '/sys/devices/system/cpu/cpu4/cpufreq/schedutil/pl')
+
+
+def cool(limit, log):
+    """Waits for the battery at or below limit °C, the start's temperature and pl logged."""
+    while (t := battery()) > limit:
+        print(f'battery {t} °C > {limit}: waiting', file=sys.stderr)
+        time.sleep(30)
+    log.write(f'start\t{time.strftime("%H:%M:%S")}\tbattery {t}\tpl {pl()}\n')
+
+
+class Heat(threading.Thread):
+    """pl and the battery every few seconds while a run lasts."""
+    def __init__(self, log):
+        super().__init__(daemon=True)
+        self.log, self.done, self.pls = log, threading.Event(), []
+
+    def run(self):
+        while not self.done.wait(5):
+            p, t = pl(), battery()
+            self.pls.append(p)
+            self.log.write(f'sample\t{time.strftime("%H:%M:%S")}\tbattery {t}\tpl {p}\n')
+            self.log.flush()
+
+
 def run(tag, path, args, out):
     app, test, pack = apks(path)
     adb('uninstall', PKG, check=False, stdout=subprocess.DEVNULL)
@@ -125,6 +164,11 @@ def run(tag, path, args, out):
         raise RuntimeError(f'{tag}: the text pack was not imported, see {tag}.import.log')
     # a run of every row passes JUnit's 30 min on the 6T: without --only, the rows go in two calls, logs joined
     parts = [args.only] if args.only else [FULL_ONLY, 'anim,picture']
+    heat_log = open(f'{out}/{tag}.heat.log', 'w')
+    if args.cool:
+        cool(args.cool, heat_log)
+    heat = Heat(heat_log)
+    heat.start()
     if args.trace:
         # a non-debuggable app's own sections show only when atrace names it, and it is running anew
         adb('shell', 'am', 'force-stop', PKG)
@@ -145,6 +189,10 @@ def run(tag, path, args, out):
             if FAILED.search(inst[-1]) or 'OK (' not in inst[-1]:
                 break
     finally:
+        heat.done.set()
+        heat.join()
+        heat_log.write(f'end\t{time.strftime("%H:%M:%S")}\tbattery {battery()}\tpl {pl()}\tthrottled {"0" in heat.pls}\n')
+        heat_log.close()
         if args.trace:
             adb('shell', 'atrace', '--async_stop', out=f'{out}/{tag}.trace', check=False)
         # the anim rows' battery saver undone here too: a test killed midway leaves the phone "unplugged"
@@ -270,6 +318,7 @@ def main():
     p.add_argument('--runs', type=int, default=20)
     p.add_argument('--only', help='perfOnly: theme,shift,build,press,popup,rebuild,idle,anim,picture')
     p.add_argument('--trace', action='store_true')
+    p.add_argument('--cool', type=float, help='wait for the battery at or below this many °C before each run')
     p.add_argument('--out', default=os.path.join(ROOT, 'build/perf'))
     p.add_argument('--lock', help='a directory made (mkdir) as a mutex for each run; waited for, never taken over')
     p.add_argument('--dry-run', action='store_true', help='check out the trees and print the commits and the order, nothing built or run')

@@ -17,9 +17,7 @@ pub use decoder::{ALTERNATIVES, BEAM, BEST, Decoding, HandwritingDecoder, Held, 
 pub use ink_over::InkOver;
 pub use session::{HandwritingParts, HandwritingSession};
 
-use crate::data::{PinyinDictionary, Vocabulary};
 use crate::text::Text;
-use std::collections::HashMap;
 
 /// `InkReading`: a written position's characters, best first; [scores] are log-probabilities.
 #[derive(Debug, Clone, PartialEq)]
@@ -45,34 +43,13 @@ pub struct Entry {
     pub syllables: Vec<i32>,
 }
 
-/// Each character's syllables by code point, as `Predictor.charReadingsOf` makes them.
-pub type CharReadings = HashMap<i32, Vec<i32>>;
-
-/// `Predictor.charReadingsOf`: the readings of each one-character word, in the dictionary's order.
-pub fn char_readings_of(dictionary: &PinyinDictionary, vocabulary: &Vocabulary) -> CharReadings {
-    let mut readings = CharReadings::new();
-    let root = PinyinDictionary::ROOT;
-    let first = dictionary.first_child(root);
-    for node in first..first + dictionary.child_count(root) {
-        for k in 0..dictionary.word_count(node) {
-            let text = vocabulary.utf16(dictionary.word(node, k) as usize);
-            let Some(cp) = first_code_point(&text) else { continue };
-            if char_count(cp) != text.len() {
-                continue;
-            }
-            readings.entry(cp).or_default().push(dictionary.syllable(node));
-        }
-    }
-    readings
-}
+/// Each character's syllables by code point (`Predictor.charReadingsOf`): the predictor's own, so one table serves
+/// both.
+pub use crate::lattice::{CharReadings, char_readings_of};
 
 /// `String.codePointAt(0)`; None for empty text.
 pub(crate) fn first_code_point(text: &[u16]) -> Option<i32> {
     crate::text::code_points(text).next().map(|c| c as i32)
-}
-
-fn char_count(cp: i32) -> usize {
-    if cp >= 0x10000 { 2 } else { 1 }
 }
 
 /// `lastCharacter`: the text's last code point.

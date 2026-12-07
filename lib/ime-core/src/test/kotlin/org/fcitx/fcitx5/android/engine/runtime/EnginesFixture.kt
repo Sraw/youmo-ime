@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.engine.learn.Mine
 import org.fcitx.fcitx5.android.engine.phrase.Chaizi
 import org.fcitx.fcitx5.android.engine.phrase.EmojiData
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.platform.Clock
 import org.fcitx.fcitx5.android.engine.platform.UserFiles
 import org.fcitx.fcitx5.android.engine.data.Misreadings
 import org.fcitx.fcitx5.android.engine.rerank.TinyModel
@@ -118,7 +119,7 @@ open class EnginesFixture {
     protected val inPlace = Executor { it.run() }
 
     // 调频 [on] for Wubi, what kkkk shows then
-    protected fun byUse(engines: Engines, on: Boolean): List<String> {
+    protected fun byUse(engines: EngineDoors, on: Boolean): List<String> {
         engines.onEvent(InputMethodCatalog.WUBI, EngineEvent.RESET, 0)
         engines.settings = EngineSettings(pageSize = 3, tables = mapOf("Wubi" to TableSettings(orderByUse = on)))
         return engines.type(InputMethodCatalog.WUBI, "kkkk").candidates.also { engines.onEvent(InputMethodCatalog.WUBI, EngineEvent.RESET, 0) }
@@ -131,6 +132,14 @@ open class EnginesFixture {
             it.onEvent(im, EngineEvent.RESET, 0)
             it.context(im, "")
         }
+
+    /**
+     * An engine over [load]'s data, [files] and [additions], warm-ups in place: Kotlin's, or the one the class
+     * `youmo.engines.doors` makes, a `(load, with user files, clock, additions) -> EngineDoors` (the Rust engine's,
+     * lib/engine-binding's hostCoreOnRust).
+     */
+    protected fun engines(files: UserFiles?, clock: Clock, additions: () -> Engines.Additions? = { null }): EngineDoors =
+        otherDoors?.invoke(::load, files != null, clock, additions) ?: Engines(::load, files, additions = additions, warmUps = inPlace, clock = clock)
 
     protected fun load(path: String): ByteBuffer {
         loaded += path
@@ -171,7 +180,14 @@ internal fun records(dir: UserFiles): List<LearnRecord> {
     return records
 }
 
-internal fun Engines.type(im: String, keys: String) = keys.map { onEvent(im, EngineEvent.CHAR, it.code) }.last()
+internal fun EngineDoors.type(im: String, keys: String) = keys.map { onEvent(im, EngineEvent.CHAR, it.code) }.last()
 
 // 五笔 shown, not a code's one candidate committing itself and leaving none to look at
 internal val wubiShown = EngineSettings(tables = mapOf("Wubi" to TableSettings(autoSelect = false)))
+
+private typealias OtherDoors = ((String) -> ByteBuffer, Boolean, Clock, () -> Engines.Additions?) -> EngineDoors
+
+private val otherDoors: OtherDoors? by lazy {
+    @Suppress("UNCHECKED_CAST")
+    System.getProperty("youmo.engines.doors")?.let { Class.forName(it).getDeclaredConstructor().newInstance() as OtherDoors }
+}

@@ -46,7 +46,7 @@ pub struct NineKeys {
     /// See [super::Snapshot::syllables_id].
     pub id: i32,
     best: HashMap<usize, i32>,
-    weights: Option<Vec<f32>>,
+    weights: Option<std::rc::Rc<[f32]>>,
 }
 
 impl NineKeys {
@@ -277,7 +277,7 @@ impl NineKeys {
     }
 
     // each syllable's commonest character's score; for the order offered only
-    fn weights(&mut self, data: &PinyinData) -> Vec<f32> {
+    fn weights(&mut self, data: &PinyinData) -> std::rc::Rc<[f32]> {
         if self.weights.is_none() {
             let d = &data.dictionary;
             let w = (0..syllables().count() as i32)

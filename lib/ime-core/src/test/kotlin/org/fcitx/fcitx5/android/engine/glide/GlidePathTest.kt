@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.glide
 
+import org.fcitx.fcitx5.android.assertRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -84,6 +85,18 @@ class GlidePathTest {
         assertNull(cost("the", "the", GlideLayout(mapOf('t' to (4.5f to 0.7f), 'e' to (2.5f to 0.7f)))))
     }
 
+    // as Rust's: an infinite or huge segment is capped, not billions of points asked
+    @Test
+    fun aSegmentPastAnyKeyboardIsCapped() {
+        // the two ends and the parts between
+        fun points(far: Float) = GlidePath.dense(floatArrayOf(0f, 0f, far, 0f)).size / 2
+        assertRows(
+            "infinite: Int.MAX_VALUE parts asked, 4096 made" to { assertEquals(2 + 4096, points(Float.POSITIVE_INFINITY)) },
+            "huge but finite: capped the same" to { assertEquals(2 + 4096, points(1e30f)) },
+            "NaN: no parts (NaN.toInt() is 0, as Rust's `as i32`)" to { assertEquals(2, points(Float.NaN)) },
+        )
+    }
+
     @Test
     fun resampledEvenlyAlongItsLength() {
         val line = GlidePath.resample(floatArrayOf(0f, 0f, 2f, 0f, 2f, 2f), 3, 5, FloatArray(10))
@@ -105,6 +118,16 @@ class GlidePathTest {
         val g = GlidePath(path("the"), GlideLayout.QWERTY, GlidePath.Weights(), 30)
         repeat(GlidePath.MAX_STEPS) { assertTrue(g.step(0, 't')) }
         assertFalse(g.step(0, 't'))
+    }
+
+    // each step here looks at the scribble's points up to p: the search stops on those, long before its steps run out
+    @Test
+    fun aScribbleLooksAtAtMostItsBudgetOfPoints() {
+        val g = GlidePath(path("qwqwqwqwqwqwqwqwp"), GlideLayout.QWERTY, GlidePath.Weights(), 30)
+        assertTrue(g.step(0, 'q'))
+        var taken = 0
+        while (g.step(1, 'p')) taken++
+        assertTrue("$taken", taken in 1 until GlidePath.MAX_STEPS / 2)
     }
 
     @Test

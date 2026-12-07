@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.user.ImportFiles
+import org.fcitx.fcitx5.android.engine.user.WordListFiles
 import org.fcitx.fcitx5.android.engine.user.imports.LibimeFiles
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
@@ -106,6 +107,25 @@ class LexiconUatTest {
             assertTrue("汪小明" in listed(UserWord.Kind.LEARNED))
             assertEquals(1, engines.userWordCounts()[UserWord.Kind.ADDED])
             assertEquals("汪小明", wangXiaoming().first())
+        }
+    }
+
+    // more learned words than one absorb's chunk (200): every one the user's, the last chunk's too
+    @Test
+    @Uat("WD-10b")
+    fun anExportOfManyLearnedWordsIsLearnedWhole() = with(EngineReplay()) {
+        val words = lines("big-words.txt").take(500).map { it.split(' ', limit = 2) }.toList()
+        // as an export writes them: its mark first, then a learned word a line with its count
+        val export = sequenceOf(WordListFiles.EXPORT_MARK) +
+            words.asSequence().map { (text, pinyin) -> "${WordListFiles.LEARNED_MARK} $text ${pinyin.replace(' ', '\'')} 3" }
+        assertEquals(500, engines.importWords(export, "youmo-words.txt").learned)
+        val learned = listed(UserWord.Kind.LEARNED).toSet()
+        for (i in listOf(0, 200, 499)) {
+            val (text, pinyin) = words[i]
+            assertTrue("$text learned", text in learned)
+            focus("")
+            type(pinyin.replace(" ", ""))
+            expectFirst(text)
         }
     }
 

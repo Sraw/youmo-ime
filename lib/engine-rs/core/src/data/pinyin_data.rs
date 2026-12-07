@@ -46,6 +46,13 @@ impl<'a> Vocabulary<'a> {
         u16::from_le_bytes([self.chars[o], self.chars[o + 1]])
     }
 
+    /// The word's UTF-16, little-endian, as stored.
+    #[inline]
+    pub fn utf16_bytes(&self, id: usize) -> &'a [u8] {
+        let (start, end) = (self.offsets.get(id) as usize, self.offsets.get(id + 1) as usize);
+        &self.chars[start * 2..end * 2]
+    }
+
     pub fn utf16(&self, id: usize) -> Vec<u16> {
         let mut out = Vec::with_capacity(self.length(id));
         self.push_utf16(id, &mut out);
@@ -238,8 +245,8 @@ impl<'a> WordLayers<'a> {
     }
 }
 
-/// `pinyin.data`'s parts that decoding reads: the vocabulary, the dictionary, the language model and the word
-/// layers. Its tones and readings (sections 23 on) are not read yet.
+/// `pinyin.data`'s parts: the vocabulary, the dictionary, the language model and the word layers that decoding
+/// reads, and the tones and each character's readings.
 pub struct PinyinData<'a> {
     pub vocabulary: Vocabulary<'a>,
     pub dictionary: PinyinDictionary<'a>,
@@ -285,10 +292,13 @@ impl<'a> PinyinData<'a> {
         use section::*;
         let file = DataFile::open(buf, DataFile::KIND_PINYIN, Self::VERSION, verify)?;
         let meta = file.meta(META)?;
-        let int = |key: &str| -> Result<i64> {
-            meta.get(key).and_then(|v| v.parse::<i64>().ok()).ok_or_else(|| DataError(format!("meta {key} missing")))
+        // Kotlin's toIntOrNull: a value past an Int is missing, not wrapped
+        let int = |key: &str| -> Result<i32> {
+            meta.get(key).and_then(|v| v.parse::<i32>().ok()).ok_or_else(|| DataError(format!("meta {key} missing")))
         };
-        let (count, checksum) = (int("syllables.count").unwrap_or(-1), int("syllables.checksum").unwrap_or(-1));
+        let long = |key: &str| meta.get(key).and_then(|v| v.parse::<i64>().ok());
+        let (count, checksum) =
+            (i64::from(int("syllables.count").unwrap_or(-1)), long("syllables.checksum").unwrap_or(-1));
         ensure!(
             syllables().matches(count, checksum),
             "built for a different syllable table ({count} syllables, checksum {checksum})"
@@ -304,7 +314,7 @@ impl<'a> PinyinData<'a> {
             decode_table(file.section(DICT_WEIGHT_CODEBOOK)?)?,
             syllables().count(),
         )?;
-        let model = NgramModel::new(&file, int("lm.vocabulary")? as i32, int("lm.unknown")? as i32)?;
+        let model = NgramModel::new(&file, int("lm.vocabulary")?, int("lm.unknown")?, verify)?;
         ensure!(model.vocabulary_size as usize <= vocabulary.size(), "the model has more words than the vocabulary");
         let names: Vec<String> = match meta.get("layers") {
             Some(l) => l.split(',').map(str::to_string).collect(),

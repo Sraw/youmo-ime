@@ -385,7 +385,7 @@ impl RecordStore {
         }
         self.end += record.len() as u64;
         self.refused = false;
-        self.after_append(vec![record.to_vec()]);
+        self.after_append(&[record]);
         true
     }
 
@@ -394,7 +394,7 @@ impl RecordStore {
         if self.out.is_none() {
             return records.is_empty();
         }
-        let kept: Vec<Vec<u8>> = records.iter().filter(|r| self.fits(r)).cloned().collect();
+        let kept: Vec<&[u8]> = records.iter().map(Vec::as_slice).filter(|r| self.fits(r)).collect();
         if kept.is_empty() {
             return records.is_empty();
         }
@@ -406,7 +406,7 @@ impl RecordStore {
         self.end += all.len() as u64;
         self.refused = false;
         let n = kept.len();
-        self.after_append(kept);
+        self.after_append(&kept);
         n == records.len()
     }
 
@@ -419,9 +419,10 @@ impl RecordStore {
         self.recover();
     }
 
-    fn after_append(&mut self, records: Vec<Vec<u8>>) {
+    // copied only while a compaction is pending, which must append them again after it
+    fn after_append(&mut self, records: &[&[u8]]) {
         if let Some(p) = self.pending.as_mut() {
-            p.since.extend(records);
+            p.since.extend(records.iter().map(|r| r.to_vec()));
             if p.task.is_done() {
                 let p = self.pending.take().unwrap();
                 self.finish(p);

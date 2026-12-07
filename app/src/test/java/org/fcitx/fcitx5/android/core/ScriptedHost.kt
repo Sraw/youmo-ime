@@ -7,7 +7,9 @@ package org.fcitx.fcitx5.android.core
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMaps
+import org.fcitx.fcitx5.android.debug.TestRustDoors
 import org.fcitx.fcitx5.android.engine.platform.Blobs
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.EnginesHost
 import org.fcitx.fcitx5.android.host.EngineHost
@@ -19,9 +21,9 @@ import java.io.File
 import java.util.concurrent.Executor
 
 /** A real engine on small data (no user dictionary, warmed up on the caller's thread). */
-fun tinyEngineSide(home: File, blobs: Blobs, wrap: (Engines, EngineHost) -> EngineHost = { _, host -> host }) =
+fun tinyEngineSide(home: File, blobs: Blobs, wrap: (EngineDoors, EngineHost) -> EngineHost = { _, host -> host }) =
     object : KotlinHost.EngineSide {
-        val engines = Engines(blobs = blobs, userDir = null, warmUps = Executor(Runnable::run))
+        val engines = rustDoors?.invoke(blobs) ?: Engines(blobs = blobs, userDir = null, warmUps = Executor(Runnable::run))
         override val host: EngineHost = wrap(engines, EnginesHost(engines))
         override fun data() = HostConfig(File(home, "data"), writable = true)
         override fun config() = HostConfig(File(home, "config"), writable = true)
@@ -30,6 +32,9 @@ fun tinyEngineSide(home: File, blobs: Blobs, wrap: (Engines, EngineHost) -> Engi
     }
 
 /** Started and ready; [firstRun] since AppPrefs outlives the sandbox. [beforeStart] for what must see the first event (eventFlow keeps no replay). */
+// `-Pyoumo.engine=rust` (the default): the Rust engine's binding in its place, over the same blobs
+private val rustDoors: ((Blobs) -> EngineDoors)? by lazy { if (System.getProperty("youmo.engine") == "rust") TestRustDoors() else null }
+
 fun startedHost(side: KotlinHost.EngineSide, firstRun: Boolean = true, beforeStart: (KotlinHost) -> Unit = {}): KotlinHost {
     if (firstRun) AppPrefs.getInstance().internal.firstRun.setValue(true)
     return KotlinHost(appContext, side).apply {

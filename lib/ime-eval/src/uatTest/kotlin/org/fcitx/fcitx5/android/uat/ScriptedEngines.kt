@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.ListedItem
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.CardReading
 import org.fcitx.fcitx5.android.engine.reading.CharCard
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Engines
@@ -40,7 +41,7 @@ import java.io.Writer
  * [Engines] as the UAT cases call it, every call that `EngineDump`'s script can say written as its line while the
  * case runs ([EngineScript]), so the Rust `Engines` can be driven through the same case (`:lib:ime-eval:uatRust`).
  */
-class ScriptedEngines(val real: Engines) {
+class ScriptedEngines(val real: EngineDoors) {
     private val s get() = EngineScript
 
     var settings: EngineSettings
@@ -541,7 +542,7 @@ object EngineScript {
 
     /** The management door's [op] as the dump's `!` line, or the script stopped. */
     @Suppress("CyclomaticComplexMethod")
-    fun learningOp(im: String?, op: LearningOp, real: Engines) {
+    fun learningOp(im: String?, op: LearningOp, real: EngineDoors) {
         if (!recording) return
         val target = im ?: "-"
         fun cand(o: LearningOp.OnCandidate): List<Any> = listOf(name(o), target, o.index, SessionDump.esc(o.text))
@@ -577,13 +578,13 @@ object EngineScript {
     }
 
     /** `[tag] KIND i,i|all`, [words] by place in their kind's list now; the script stopped if they are not one kind's. */
-    fun removeWords(tag: String, words: List<UserWord>, real: Engines) {
+    fun removeWords(tag: String, words: List<UserWord>, real: EngineDoors) {
         if (!recording) return
         val fields = removeWords(words, real) ?: return stop("removing words of several kinds")
         line(tag, *fields.toTypedArray())
     }
 
-    private fun removeWords(words: List<UserWord>, real: Engines): List<Any>? {
+    private fun removeWords(words: List<UserWord>, real: EngineDoors): List<Any>? {
         val kind = words.map { it.kind }.distinct().singleOrNull() ?: return null
         val all = real.userWords(kind)
         val at = words.map { w -> all.indexOfFirst { it.text == w.text && it.pinyin == w.pinyin } }

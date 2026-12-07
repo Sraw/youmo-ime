@@ -103,6 +103,10 @@ impl<'a> TableDictionary<'a> {
             let mut construct = HashMap::new();
             let t = &self.table;
             for i in 0..t.size() {
+                // an empty code (a malformed table) has no first key: reading one would read the next entry's
+                if t.code_length(i) == 0 {
+                    continue;
+                }
                 let first = t.code_key(i, 0);
                 let (map, from) = if Some(first) == self.construct {
                     (&mut construct, 1)
@@ -211,12 +215,12 @@ impl<'a> TableDictionary<'a> {
     }
 
     fn spells(&self, i: usize, pattern: &[u16], wildcard: u16, whole: bool) -> bool {
-        let length = self.table.code_length(i);
-        if if whole { length != pattern.len() } else { length < pattern.len() } {
+        let code = self.table.codes().units(i);
+        if if whole { code.len() != pattern.len() } else { code.len() < pattern.len() } {
             return false;
         }
         pattern.iter().enumerate().all(|(at, &p)| {
-            let key = self.table.code_key(i, at);
+            let key = code.at(at);
             if p == wildcard { self.keys.contains(key) } else { key == p }
         })
     }
@@ -234,7 +238,8 @@ impl<'a> TableDictionary<'a> {
     }
 
     pub fn is_pinyin(&self, index: usize) -> bool {
-        self.pinyin_marker.is_some_and(|m| self.table.code_key(index, 0) == m)
+        // an empty code's first key would be the next entry's
+        self.pinyin_marker.is_some_and(|m| self.table.code_length(index) > 0 && self.table.code_key(index, 0) == m)
     }
 
     pub fn contains(&self, code: &[u16], text: &[u16]) -> bool {
@@ -259,5 +264,23 @@ impl<'a> TableDictionary<'a> {
     /// `encode`: [text]'s code by the 组词规则.
     pub fn encode(&self, text: &[u16]) -> Option<Vec<u16>> {
         self.rules.encode(text, &|c| self.char_code(c))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data::code_table::tests::{table, utf16};
+
+    #[test]
+    fn an_empty_code_neither_panics_nor_borrows_the_next_entrys_key() {
+        // sorted, the empty code comes first and its key would be the next entry's 构词/拼音 marker
+        let meta = "header.键码=abc\nheader.构词=&\nheader.拼音=&\nheader.码长=4\n";
+        let bytes = table(meta, &[("", "甲"), ("&ab", "乙"), ("ab", "丙")]);
+        let t = TableDictionary::new(CodeTable::owning(bytes, false).expect("the table")).expect("its dictionary");
+        assert!(!t.is_pinyin(0));
+        assert_eq!(super::super::merged::entry_item(&t, 0).code, Vec::<u16>::new());
+        assert_eq!(t.code_of(&utf16("丙")), Some(utf16("ab")));
+        assert_eq!(t.code_of(&utf16("甲")), None, "no code to give");
     }
 }

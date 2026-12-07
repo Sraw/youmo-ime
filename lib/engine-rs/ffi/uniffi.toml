@@ -5,8 +5,8 @@ cdylib_name = "youmo_engine_ffi"
 android = false
 android_cleaner = false
 
-# the engine's UTF-16 units as their little-endian bytes: a String with any lone surrogate kept
+# the engine's UTF-16 units as their little-endian bytes: a String with any lone surrogate kept (engine-binding's Utf16.kt)
 [bindings.kotlin.custom_types.Utf16]
 type_name = "String"
-lift = "ByteBuffer.wrap({}).order(ByteOrder.LITTLE_ENDIAN).asCharBuffer().toString()"
-lower = "ByteBuffer.allocate({}.length * 2).order(ByteOrder.LITTLE_ENDIAN).also { b -> b.asCharBuffer().put({}) }.array()"
+lift = "utf16Text({})"
+lower = "utf16Bytes({})"

@@ -108,6 +108,17 @@ class HabitCountsTest {
         assertEquals(mapOf("你好(ni, hao) 了" to 2f), pairs())
     }
 
+    // 了 le and liao are one id: the decoder's pair sums both, no hash map's order picking one; still held to 你好's count
+    @Test
+    fun aPairIsSummedOverTheReadingsOfOneId() {
+        repeat(5) { commit(row("nihao", "你好", "ni hao")) }
+        commit(row("le", "了", "le", prev = "你好"))
+        repeat(2) { commit(row("liao", "了", "liao", prev = "你好")) }
+        assertEquals(mapOf("你好(ni, hao) 了" to 3f), pairs())
+        HabitCounts(model).rebuild(learner.log.state)
+        assertEquals(mapOf("你好(ni, hao) 了" to 3f), pairs())
+    }
+
     // a word before, as the app's text gives it, is found by its text, whichever reading it was typed at
     @Test
     fun aWordBeforeIsFoundByItsText() {

@@ -44,6 +44,16 @@ fn kernels() -> Vec<&'static Neon> {
     all
 }
 
+// a machine without SDOT (or not arm64) passes every test here on fewer loops: said, and refused where it must not
+#[test]
+fn the_kernels_tested_are_those_this_cpu_has() {
+    let kinds: Vec<Kind> = kernels().iter().map(|k| k.kind()).collect();
+    eprintln!("kernels tested: {kinds:?}");
+    if std::env::var("YOUMO_EXPECT_SDOT").as_deref() == Ok("1") {
+        assert!(kinds.contains(&Kind::Sdot), "YOUMO_EXPECT_SDOT=1 but only {kinds:?}");
+    }
+}
+
 /// To the bit; a NaN only as a NaN, its payload being the hardware's.
 fn assert_bits(what: &str, expected: &[f32], actual: &[f32]) {
     for (k, (e, a)) in expected.iter().zip(actual).enumerate() {
@@ -187,44 +197,48 @@ fn minus_128_activations_are_summed_exactly_on_every_kernel() {
     }
 }
 
+// the loop dots_q8 ran for [columns] and [m] vectors on random values, a -128 activation first if [minus_128]; each
+// call its own numbers
+fn ran(kernel: &Neon, seed: u64, columns: usize, m: usize, minus_128: bool) -> Kind {
+    let mut random = Random(seed);
+    let q: Vec<u8> = (0..3 * columns).map(|_| random.byte()).collect();
+    let xq: Vec<i8> = (0..m * columns)
+        .map(|i| if minus_128 && i == 0 { i8::MIN } else { ((random.next() % 255) as i32 - 127) as i8 })
+        .collect();
+    kernel.dots_q8(&q, columns, &xq, m, 3, &mut vec![0; m * 3])
+}
+
 // the sums are the same on every loop: a dispatch gone wrong (all portable) shows here, not in the bits
 #[test]
 fn each_kernel_runs_where_the_table_says() {
-    let mut random = Random(3);
-    let mut ran = |kernel: &Neon, columns: usize, m: usize, minus_128: bool| {
-        let q: Vec<u8> = (0..3 * columns).map(|_| random.byte()).collect();
-        let xq: Vec<i8> = (0..m * columns)
-            .map(|i| if minus_128 && i == 0 { i8::MIN } else { ((random.next() % 255) as i32 - 127) as i8 })
-            .collect();
-        kernel.dots_q8(&q, columns, &xq, m, 3, &mut vec![0; m * 3])
-    };
-    let (portable, mlal, sdot) = (Kind::Portable, Kind::Mlal, Kind::Sdot);
-    for kernel in kernels() {
-        let table = match kernel.kind() {
-            Kind::Sdot => vec![
-                (ran(kernel, 448, 1, false), sdot),
-                (ran(kernel, 448, 3, false), sdot),
-                (ran(kernel, 448, 3, true), sdot),
-                (ran(kernel, 33, 1, false), portable),
-                (ran(kernel, 33, 2, false), mlal),
-                (ran(kernel, 33, 2, true), portable),
-            ],
-            Kind::Mlal => vec![
-                (ran(kernel, 448, 1, false), portable),
-                (ran(kernel, 448, 2, false), mlal),
-                (ran(kernel, 33, 7, false), mlal),
-                (ran(kernel, 448, 3, true), portable),
-            ],
-            Kind::Portable => vec![
-                (ran(kernel, 448, 1, false), portable),
-                (ran(kernel, 448, 3, false), portable),
-                (ran(kernel, 33, 2, false), portable),
-            ],
-        };
-        for (i, (got, expected)) in table.into_iter().enumerate() {
-            assert_eq!(expected, got, "{:?} case {i}", kernel.kind());
-        }
-    }
+    use Kind::{Mlal, Portable, Sdot};
+    // (the kernel chosen, columns, vectors, a -128 among them, the loop that runs, why)
+    let table = [
+        (Sdot, 448, 1, false, Sdot, "16s: SDOT, one vector too"),
+        (Sdot, 448, 3, false, Sdot, "16s: SDOT for several"),
+        (Sdot, 448, 3, true, Sdot, "SDOT's int32 sums take -128"),
+        (Sdot, 33, 1, false, Portable, "not 16s, one vector: MLAL is slower than the portable loop"),
+        (Sdot, 33, 2, false, Mlal, "not 16s, several vectors: MLAL"),
+        (Sdot, 33, 2, true, Portable, "a -128 would overflow MLAL's int16"),
+        (Mlal, 448, 1, false, Portable, "one vector: the portable loop"),
+        (Mlal, 448, 2, false, Mlal, "several: MLAL, 16s or not"),
+        (Mlal, 33, 7, false, Mlal, "several, not 16s"),
+        (Mlal, 448, 3, true, Portable, "-128"),
+        (Portable, 448, 1, false, Portable, "the portable loop whatever the shape"),
+        (Portable, 448, 3, false, Portable, "several vectors"),
+        (Portable, 33, 2, false, Portable, "not 16s"),
+    ];
+    let have: Vec<Kind> = kernels().iter().map(|k| k.kind()).collect();
+    let failed: Vec<String> = table
+        .iter()
+        .enumerate()
+        .filter(|(_, row)| have.contains(&row.0))
+        .filter_map(|(seed, &(kind, columns, m, minus_128, expected, why))| {
+            let got = ran(Neon::of(kind), seed as u64, columns, m, minus_128);
+            (got != expected).then(|| format!("{kind:?} {columns} × {m}: {got:?}, not {expected:?} ({why})"))
+        })
+        .collect();
+    assert!(failed.is_empty(), "{failed:#?}");
 }
 
 #[test]
@@ -273,6 +287,7 @@ fn sdot_only_where_the_cpu_has_it() {
     assert_eq!(expected, got);
 }
 
+// contract: the parity fixture's models, which Kotlin's engine scores with the scalar kernel's bits
 #[test]
 fn the_parity_models_score_the_same_on_every_kernel() {
     let context: Vec<u16> = "今天我们".encode_utf16().collect();
@@ -293,17 +308,26 @@ fn the_parity_models_score_the_same_on_every_kernel() {
     }
 }
 
-// sizes whose product wraps: refused before a loop reads past the slices
+// sizes whose product wraps on any pointer width: refused before a loop reads past the slices
 #[test]
-#[should_panic(expected = "a matrix's size")]
 fn sizes_past_usize_are_refused_not_read() {
-    let mut dots = [0i32; 16];
-    Neon::of(Kind::Portable).dots_q8(&[0; 16], 1 << 31, &[0; 16], 1, 1 << 33, &mut dots);
-}
-
-#[test]
-#[should_panic(expected = "a matrix's size")]
-fn float_sizes_past_usize_are_refused_not_read() {
-    let mut y = [0f32; 16];
-    Neon::of(Kind::Portable).times_many(&[0; 16], &[1.0; 16], 1 << 33, 1 << 31, &[0.0; 16], 1, &mut y);
+    const WRAPS: usize = usize::MAX / 2 + 1;
+    type Call = fn(&Neon);
+    let rows: [(&str, Call); 2] = [
+        ("the int8 products", |k| {
+            k.dots_q8(&[0; 16], 2, &[0; 16], 1, WRAPS, &mut [0; 16]);
+        }),
+        ("the float products", |k| k.times_many(&[0; 16], &[1.0; 16], WRAPS, 2, &[0.0; 16], 1, &mut [0.0; 16])),
+    ];
+    let failed: Vec<String> = rows
+        .iter()
+        .filter_map(|(why, call)| {
+            let caught = std::panic::catch_unwind(|| call(Neon::of(Kind::Portable))).err();
+            let message = caught.and_then(|p| {
+                p.downcast_ref::<String>().cloned().or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string()))
+            });
+            (!message.as_deref().is_some_and(|m| m.contains("a matrix's size"))).then(|| format!("{why}: {message:?}"))
+        })
+        .collect();
+    assert!(failed.is_empty(), "{failed:?}");
 }

@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.engine.english.EnglishDecoderTest
 import org.fcitx.fcitx5.android.engine.english.EnglishSession
 import org.fcitx.fcitx5.android.engine.english.EnglishText
 import org.fcitx.fcitx5.android.engine.english.GlideDecoderTest.Companion.glided
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.EnginesFixture
 import org.fcitx.fcitx5.android.engine.runtime.EnginesHost
@@ -40,7 +41,7 @@ class DropPredictionsEnginesTest : EnginesFixture() {
             .bigram("the", "you", -0.5f, 0f)
             .bigram("hello", "you", -0.5f, 0f)
             .build().toByteArray()
-        val engines = Engines(::load, null, warmUps = inPlace, clock = clock)
+        val engines = engines(null, clock)
         val core = HostCore(EnginesHost(engines), clock, testProfile(), firstRun = true)
         core.events += HostEvents { log += it }
         core.activate(1)

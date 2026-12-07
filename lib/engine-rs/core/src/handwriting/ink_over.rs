@@ -20,14 +20,23 @@ fn lent<'d, T>(
     h: &mut HandwritingSession<'d>,
     f: impl FnOnce(&mut HandwritingSession<'d>) -> T,
 ) -> T {
+    // a panic in [f] still hands the model back
+    struct Back<'a, 'd> {
+        lend: &'a mut Option<Lend<'d>>,
+        h: &'a mut HandwritingSession<'d>,
+    }
+    impl Drop for Back<'_, '_> {
+        fn drop(&mut self) {
+            if let Some(l) = self.lend.as_mut() {
+                l(self.h, false);
+            }
+        }
+    }
     if let Some(l) = lend.as_mut() {
         l(h, true);
     }
-    let out = f(h);
-    if let Some(l) = lend.as_mut() {
-        l(h, false);
-    }
-    out
+    let back = Back { lend, h };
+    f(&mut *back.h)
 }
 
 /// `InkOver`: a Chinese input method's [session](Self::session) written on over its keys (the toolbar's 手写): an
@@ -370,5 +379,32 @@ impl<S: Session> Session for InkOver<'_, S> {
 
     fn hand_back(&mut self) -> HandedBack {
         self.session.hand_back()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Lend, lent};
+    use crate::data::{PinyinData, WordIndex};
+    use crate::handwriting::{HandwritingParts, HandwritingSession};
+    use std::cell::RefCell;
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+    use std::rc::Rc;
+
+    // else the model lent to the handwriting is never taken back, and the other sessions type without it
+    #[test]
+    fn a_panic_in_a_lent_call_still_takes_the_model_back() {
+        let buf = std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data"))
+            .expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+        let mut h = HandwritingSession::new(HandwritingParts::new(&data, &index), None);
+        let told = Rc::new(RefCell::new(Vec::new()));
+        let t = told.clone();
+        let mut lend: Option<Lend> = Some(Box::new(move |_, on| t.borrow_mut().push(on)));
+        assert_eq!(lent(&mut lend, &mut h, |_| 7), 7);
+        let panicked = catch_unwind(AssertUnwindSafe(|| lent(&mut lend, &mut h, |_| -> i32 { panic!("a stroke") })));
+        assert!(panicked.is_err());
+        assert_eq!(*told.borrow(), [true, false, true, false]);
     }
 }

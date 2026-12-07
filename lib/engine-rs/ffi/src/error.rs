@@ -8,7 +8,7 @@ use youmo_engine::runtime::LoadError;
 pub enum EngineError {
     /// Called off the thread that made the engine.
     OffThread,
-    /// Called back from inside a door with no engine lent (a callback other than a candidate's act).
+    /// Called back from inside a door with no engine lent (a listener's callback, not an act's or a shown text's).
     Reentry,
     /// After close, or the engine never opened.
     Closed,

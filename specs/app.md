@@ -2227,7 +2227,8 @@ The learning is merged, not replaced (U-100, `UserDataManager.importEngine`): th
 learning (the zip's learning backup, or its record (an older build's logs beside it are not read), with its
 lists, `words.en.blocked` with them: `RestoreStash.read` reads it into the blocked words, no reading to
 them, as a backup's bytes carry them) is moved into a directory of its own under `RestoreStash.DIR`, and the engine merges it as it
-next starts (beside any stash not merged yet). An emoji blocked in its word's reading (👍🏻 hao) is a
+next starts (beside any stash not merged yet); one that does not read is set aside in `RestoreStash.UNREADABLE`
+and told as `RestoreStash.Unreadable` (Rust's `ErrorKind.RESTORE_UNREADABLE`), which `EngineBridge.userDataFailed` says once above the keyboard. An emoji blocked in its word's reading (👍🏻 hao) is a
 line of `words.blocked` like any, its syllables not one per code point (`WordLists.blockedEntry`). Every `learn.log.unreadable[.N]` (`RecordStore.isAside`: a later build's log, or a garbled one, kept
 aside) is the phone's own: importing a backup does not overwrite it, an export with the learning leaves it out of the zip, and 全部清空 and clearing a time span both delete it. An export with the learning as a backup leaves out the files it is made of and the old
 logs (`*.user`, `*.user.told`) and `learn.table-logs-read`, the phone's own as the record is; with

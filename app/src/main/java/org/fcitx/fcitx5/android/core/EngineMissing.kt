@@ -1,0 +1,27 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.core
+
+import android.content.Context
+import androidx.annotation.StringRes
+import androidx.core.os.UserManagerCompat
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.pack.PackStore
+import org.fcitx.fcitx5.android.pack.PackKind
+
+/**
+ * Why a page of the user's words cannot be done now, read from what the app already knows (on the main thread, not
+ * through the host): the phone locked, no engine, no text pack; null when none of these, the caller's own words then.
+ */
+@StringRes
+fun engineMissing(ctx: Context): Int? = engineMissing(UserManagerCompat.isUserUnlocked(ctx), EngineBridge.engineDown, PackStore.ready(PackKind.TEXT))
+
+@StringRes
+internal fun engineMissing(unlocked: Boolean, engineDown: Boolean, textPack: Boolean): Int? = when {
+    !unlocked -> R.string.learning_not_now
+    engineDown -> R.string.engine_unavailable_here
+    !textPack -> R.string.engine_pack_first
+    else -> null
+}

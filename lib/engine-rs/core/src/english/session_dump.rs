@@ -251,3 +251,24 @@ impl<'d> Runner<'d> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_empty_follower_from_the_log_is_no_panic() {
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity/english/fixture.data");
+        let buf = std::fs::read(path).expect("parity/english/fixture.data");
+        let data = EnglishData::open(&buf, true).expect("the fixture");
+        let mut runner = Runner::new(&data);
+        let zorpy: Vec<u16> = "zorpy".encode_utf16().collect();
+        // a pair as a restored or damaged learn.log can hold it
+        runner.user.commit(Some(&zorpy), &[], &[], 0);
+        let mut out = String::new();
+        for line in ["@new", "key\tz", "key\to", "key\tr", "key\tp", "key\ty", "key\t\\u0020"] {
+            runner.line(line, &mut out);
+        }
+        assert!(out.contains(">key\t\\u0020"), "{out}");
+    }
+}

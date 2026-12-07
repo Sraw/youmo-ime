@@ -10,8 +10,9 @@ use super::keyed::{Keyed, pinyin_ways};
 use super::keys::{Near, SlipCost, Slips, Touch};
 use super::latin::{LatinSource, letter_matches, letter_syllable, marked_on_keys};
 use super::nine_keys::{CHAIZI, NineKeyLetters, place, place_y, unit};
-use super::spelling_index::{SyllableMatches, finals_after, keep_best, split, variants};
-use super::zhuyin::{MARKS, Zhuyin, ZhuyinKeys};
+use super::settings_memo::{SettingsMemo, fuzzy_set};
+use super::spelling_index::{SpellingIndex, SyllableMatches, finals_after, keep_best, split, variants};
+use super::zhuyin::{Zhuyin, ZhuyinKeys};
 use super::{Fuzzy, Segmenter, syllables};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
@@ -102,7 +103,7 @@ impl KeySpelling {
             KeySpelling::Pinyin => None,
             KeySpelling::Bopomofo => ZhuyinKeys::symbol_of(c).map(|s| vec![s]).or_else(|| {
                 let t = ZhuyinKeys::tone_of(c);
-                (t > 0).then(|| vec![utf16(MARKS)[t as usize - 1]])
+                (t > 0).then(|| vec![ZhuyinKeys::mark(t)])
             }),
         }
     }
@@ -387,7 +388,7 @@ struct Slip<'t> {
 /// syllables spelt with it there; a bar-chosen syllable is in the input as its letters. On grouped keyboards a
 /// tap place is weighed per syllable; with neighbours, whole syllables with one key slipped are read too.
 pub struct T9Segmenter<'l> {
-    tables: Tables,
+    tables: Arc<Tables>,
     letters: NineKeyLetters,
     spelling: KeySpelling,
     abbreviations: bool,
@@ -417,7 +418,11 @@ impl<'l> T9Segmenter<'l> {
             slip_cost.floor = f;
         }
         T9Segmenter {
-            tables: Tables::new(fuzzy, letters),
+            tables: {
+                static MADE: SettingsMemo<(Vec<Fuzzy>, NineKeyLetters), Tables> =
+                    SettingsMemo::new(SpellingIndex::MEMO);
+                MADE.get((fuzzy_set(fuzzy), letters.clone()), || Tables::new(fuzzy, letters))
+            },
             letters: letters.clone(),
             spelling: KeySpelling::of_keys(letters),
             abbreviations,

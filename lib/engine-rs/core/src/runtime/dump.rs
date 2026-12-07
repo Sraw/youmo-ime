@@ -4,7 +4,7 @@
 //! The engine driven through its doors by a script, each answer written as lines (ime-eval's `EngineDump`, whose
 //! doc gives the format): the Kotlin `Engines`' answers are held to these byte for byte.
 
-use super::assets::{Blobs, EngineAssets};
+use super::assets::{Blobs, EngineAssets, Lazy};
 use super::dump_more::{More, Remake};
 use super::engines::{EngineHost, Engines};
 use super::factory::NoSeams;
@@ -164,13 +164,17 @@ impl<'d> Read<'d> {
         user_latin: &'d UserLatin,
         merged: Option<&'d dyn super::assets::MergedFiles>,
     ) -> Rc<EngineAssets<'d>> {
-        let shelf =
-            super::shelf::Shelf::new(self.data, self.index, self.blobs, self.strokes, self.char_info, self.words);
+        let mainland: &'d dyn crate::stroke::Mainland = match self.char_info {
+            Some(c) => c,
+            None => &(),
+        };
+        let shelf = super::shelf::Shelf::new(self.data, self.index, self.blobs, self.strokes, mainland, self.words);
         let assets = EngineAssets::new(self.data, self.index, self.latin, self.blobs, Box::new(|_| {}))
-            .with_english(self.english)
+            .with_english(Lazy::of(self.english))
             .with_strokes(self.strokes)
-            .with_char_info(self.char_info)
-            .with_models(self.small, self.large)
+            .with_char_info(Lazy::of(self.char_info))
+            .with_mainland(mainland)
+            .with_models(Lazy::of(self.small), Lazy::of(self.large))
             .with_user_latin(user_latin)
             .with_shelf(Some(shelf))
             .with_merged_files(merged);
@@ -279,7 +283,7 @@ impl Runner<'_> {
     // the learning clock, and the phrases' wall time read off it as Kotlin's `LearnClock.calendar` does
     fn at(&mut self, ms: i64) {
         self.learn_at.0.store(ms, Ordering::SeqCst);
-        self.clock.now.set(calendar(ms + i64::from(self.learn_at.offset(ms))));
+        self.clock.now.set(crate::learn::clock::wall_time(ms + i64::from(self.learn_at.offset(ms))));
     }
 
     fn line(&mut self, raw: &str, out: &mut String) {
@@ -499,22 +503,6 @@ fn nine_keys() -> Vec<(u16, (f32, f32))> {
         }
     }
     keys
-}
-
-/// Year, month, day, hour, minute, second of epoch milliseconds [ms] (proleptic Gregorian, as `Calendar`).
-pub fn calendar(ms: i64) -> [i32; 6] {
-    let (days, rem) = (ms.div_euclid(86_400_000), ms.rem_euclid(86_400_000) / 1000);
-    // days to civil, after Howard Hinnant's algorithm
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let day = doy - (153 * mp + 2) / 5 + 1;
-    let month = if mp < 10 { mp + 3 } else { mp - 9 };
-    let year = yoe + era * 400 + i64::from(month <= 2);
-    [year as i32, month as i32, day as i32, (rem / 3600) as i32, (rem / 60 % 60) as i32, (rem % 60) as i32]
 }
 
 fn act(name: &str) -> CandidateAct {

@@ -30,6 +30,15 @@ pub struct TableKeyboard {
     pub look_up_key: bool,
 }
 
+/// What a [TableKeyboard] was made for: Kotlin's `LastTableKeyboard`, the session by its address and the settings by
+/// [Engines::set_settings]' count.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct LastTableKeyboard {
+    im: String,
+    session: Option<usize>,
+    settings: u64,
+}
+
 // Java's Character.isLetter for the keys a table names, all in the BMP
 fn is_letter(c: u16) -> bool {
     char::from_u32(u32::from(c)).is_some_and(char::is_alphabetic)
@@ -41,38 +50,58 @@ impl<'d> Engines<'d> {
     pub fn table_keys(&mut self, im: &str) -> BTreeSet<u16> {
         let Some((table, method)) = self.settings().table_method_of(im) else { return BTreeSet::new() };
         let options = (method.options)();
-        let Some(session) = self.desk.sessions.get(im) else { return BTreeSet::new() };
-        let Some(t) = self.parts.assets.shelf().and_then(|s| s.table(table).ok().flatten()) else {
+        if !self.desk.sessions.contains_key(im) {
+            return BTreeSet::new();
+        }
+        let Some(mut keys) = self.with_table(table, |t| t.keys.chars().collect::<Vec<u16>>()) else {
             return BTreeSet::new();
         };
-        let mut keys: Vec<u16> = t.keys.chars().collect();
         keys.extend(options.matching_key);
         keys.extend(options.pinyin_key);
         keys.push(crate::pinyin::SEPARATOR);
         keys.extend(options.selection_keys.iter().copied());
+        let Some(session) = self.desk.sessions.get(im) else { return BTreeSet::new() };
         keys.into_iter().filter(|&c| !is_letter(c) && session.reads(c)).collect()
     }
 
     /// `tableKeyboard`: what table [im]'s keyboard shows; None for other input methods. Code keys only once its
-    /// session is made.
+    /// session is made. Cached while nothing changes: asked on every key.
     pub fn table_keyboard(&mut self, im: &str) -> Option<TableKeyboard> {
         let (table, method) = self.settings().table_method_of(im)?;
         let on = self.parts.tables.look_up_mode(table).get();
+        let session = self.desk.sessions.get(im).map(|s| std::ptr::from_ref(&**s).cast::<()>() as usize);
+        let key = LastTableKeyboard { im: im.to_string(), session, settings: self.settings_made };
+        if let Some((last, k)) = &self.last_table_keyboard
+            && *last == key
+            && k.looking_up == on
+        {
+            return Some(k.clone());
+        }
         let options = table_options(method, self.settings());
         let mut keys = BTreeSet::new();
-        if self.desk.sessions.contains_key(im)
-            && let Some(t) = self.parts.assets.shelf().and_then(|s| s.table(table).ok().flatten())
-        {
-            keys.extend(t.keys.chars().chain(options.matching_key).filter(|&c| !is_letter(c)));
+        if session.is_some() {
+            let read = self.with_table(table, |t| t.keys.chars().collect::<Vec<u16>>()).unwrap_or_default();
+            keys.extend(read.into_iter().chain(options.matching_key).filter(|&c| !is_letter(c)));
         }
-        Some(TableKeyboard {
+        let k = TableKeyboard {
             im: im.to_string(),
             keys,
             looking_up: on && options.look_up_key,
             labels: options.key_labels,
             roots: options.roots,
             look_up_key: options.look_up_key,
-        })
+        };
+        self.last_table_keyboard = Some((key, k.clone()));
+        Some(k)
+    }
+
+    // [table]'s dictionary as its session reads it, kept by the registry; read anew only where the registry has none,
+    // so asking does not keep a table no session holds
+    fn with_table<R>(&self, table: &str, f: impl FnOnce(&crate::table::TableDictionary<'_>) -> R) -> Option<R> {
+        if let Some(t) = self.parts.tables.loaded(table) {
+            return Some(f(&t.dictionary));
+        }
+        self.parts.assets.shelf().and_then(|s| s.table(table).ok().flatten()).map(|t| f(&t))
     }
 
     /// `sameCodes`: words of [texts] that tables among [ims] cannot type, with the table words committed first; in
@@ -107,5 +136,110 @@ impl<'d> Engines<'d> {
             }
         }
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::assets::{Blobs, Bytes};
+    use super::super::dump::{DumpBlobs, with_engines};
+    use super::super::im;
+    use super::super::shelf::table_method;
+    use super::*;
+    use crate::data::PinyinData;
+    use std::cell::Cell;
+    use std::path::PathBuf;
+
+    // the fixture's files, each table read counted; tables from YOUMO_BENCH_TABLES where set (the text pack's own)
+    struct Counted(DumpBlobs, Cell<usize>, Option<PathBuf>);
+
+    impl Blobs for Counted {
+        fn load(&self, name: &str) -> std::io::Result<Bytes> {
+            if let Some(file) = name.strip_prefix("engine/table/") {
+                self.1.set(self.1.get() + 1);
+                if let Some(dir) = &self.2 {
+                    return std::fs::read(dir.join(file)).map(Into::into);
+                }
+            }
+            self.0.load(name)
+        }
+    }
+
+    fn with_tables<R>(f: impl FnOnce(&mut Engines<'_>, &Counted) -> R) -> R {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
+        let buf = std::fs::read(dir.join("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let tables = std::env::var_os("YOUMO_BENCH_TABLES").filter(|d| !d.is_empty()).map(PathBuf::from);
+        let blobs = Counted(DumpBlobs(Some(dir.join("engine/files"))), Cell::new(0), tables);
+        with_engines(&data, &blobs, |e| f(e, &blobs))
+    }
+
+    // the cached answer is the one made anew at each step that changes it, and asking reads no table
+    #[test]
+    fn table_keyboard_cached_as_made() {
+        fn fresh(e: &mut Engines<'_>, im: &str) -> Option<TableKeyboard> {
+            e.last_table_keyboard = None;
+            e.table_keyboard(im)
+        }
+        fn same(e: &mut Engines<'_>, im: &str) -> TableKeyboard {
+            let cached = e.table_keyboard(im);
+            assert_eq!(cached, fresh(e, im), "{im}");
+            let again = e.table_keyboard(im);
+            assert_eq!(cached, again, "{im}");
+            again.expect("a table")
+        }
+        with_tables(|e, blobs| {
+            assert_eq!(e.table_keyboard(im::PINYIN), None);
+            for (im, table) in [(im::CANGJIE, im::CANGJIE), (im::WUBI, im::WUBI)] {
+                assert!(same(e, im).keys.is_empty(), "no session, no keys");
+                e.make(im).expect("its session");
+                let made = same(e, im);
+                let read = blobs.1.get();
+                for _ in 0..5 {
+                    e.table_keyboard(im);
+                    e.table_keys(im);
+                }
+                assert_eq!(blobs.1.get(), read, "{im}: asked without reading its table");
+                let mode = e.parts.tables.look_up_mode(table);
+                mode.set(!mode.get());
+                let flipped = same(e, im);
+                assert_eq!(flipped.looking_up, made.look_up_key && mode.get(), "{im}");
+                mode.set(false);
+                same(e, im);
+                let mut s = e.settings().clone();
+                let group = table_method(table).expect("a table").group;
+                s.tables.entry(group.to_string()).or_default().key_labels = Some("Names".into());
+                e.set_settings(s);
+                same(e, im);
+                e.make(im).expect("its session");
+                same(e, im);
+                e.drop_sessions();
+                assert!(same(e, im).keys.is_empty(), "{im}: dropped with its session");
+            }
+            assert_eq!(same(e, im::CANGJIE).im, im::CANGJIE, "the other input method's");
+            e.make(im::CANGJIE).expect("its session");
+            assert!(same(e, im::CANGJIE).keys.contains(&u16::from(b'*')), "仓颉's matching key");
+        });
+    }
+
+    // per-key cost of the door the bridge follows on every key (Kotlin's is cached); `YOUMO_BENCH_TABLES=<dir of
+    // wbx.data> cargo test --release -p youmo-engine --lib table_keyboard_cost -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn table_keyboard_cost() {
+        with_tables(|e, _| {
+            e.make(im::WUBI).expect("wubi's session");
+            let n = 2000;
+            let at = std::time::Instant::now();
+            for _ in 0..n {
+                std::hint::black_box(e.table_keyboard(im::WUBI));
+            }
+            println!("table_keyboard: {} ns/call", at.elapsed().as_nanos() / n);
+            let at = std::time::Instant::now();
+            for _ in 0..n {
+                std::hint::black_box(e.table_keys(im::WUBI));
+            }
+            println!("table_keys: {} ns/call", at.elapsed().as_nanos() / n);
+        });
     }
 }

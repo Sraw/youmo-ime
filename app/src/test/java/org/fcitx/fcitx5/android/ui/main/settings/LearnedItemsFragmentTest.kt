@@ -4,11 +4,18 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings
 
+import android.os.Looper
+import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.ShuangpinNames
+import org.fcitx.fcitx5.android.core.phoneStorage
+import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.Kinds
+import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
+import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.pinyin.g14
@@ -16,6 +23,9 @@ import org.fcitx.fcitx5.android.engine.pinyin.nineSp
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.SchemeMigration
 import org.fcitx.fcitx5.android.engine.stroke.StrokeLookup
+import org.fcitx.fcitx5.android.uat.SettingsHarness
+import org.fcitx.fcitx5.android.until
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -23,6 +33,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
 
 class LearnedItemsFragmentTest {
 
@@ -105,6 +119,33 @@ class LearnedItemsFragmentTest {
             assertTrue(label(Kinds.shuangpin("Ziranma")).startsWith(ctx.getString(R.string.learning_kind_shuangpin) + " · "))
             assertEquals(ctx.getString(R.string.learning_kind_keys14), label(Kinds.keys(NineKeyLetters.G14.tag())))
             assertEquals("Pinyin, own grouped keys", label(Kinds.keys(OWN.tag())))
+        }
+    }
+
+    // no text pack: the page says import it first, not a blank page
+    @RunWith(RobolectricTestRunner::class)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
+    class NoPack {
+
+        private val api = FakeHostApi().apply { learned = { LearningResult.Unavailable } }
+        private val st = SettingsHarness(api)
+
+        @After
+        fun close() {
+            st.close()
+            TestShelves.use()
+        }
+
+        @Test
+        fun withoutTheTextPackItSaysImportFirst() {
+            phoneStorage()
+            TestShelves.use(text = false)
+            st.open(SettingsRoute.LearnedItems(LearningOp.Listed.PINS.name))
+            val why = st.s(R.string.engine_pack_first)
+            until("said", { st.preferences().map { it.title } }, step = { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)) }) {
+                st.preferences().map { it.title.toString() } == listOf(why)
+            }
         }
     }
 }
