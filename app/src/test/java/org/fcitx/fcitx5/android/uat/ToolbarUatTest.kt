@@ -119,7 +119,7 @@ class ToolbarUatTest {
     fun undoAndRedo() {
         h.start()
         h.field.text.clear()
-        h.service.currentInputConnection.commitText("你好", 1)
+        h.service.currentInputConnection!!.commitText("你好", 1)
         h.idle()
         expand()
         h.tap(h.described(s(R.string.undo)))
@@ -513,7 +513,7 @@ class ToolbarUatTest {
         assertFalse(h.texts(h.inputView).toString(), "字20" in h.texts(h.inputView) || has(R.string.hide_candidates_list))
         hiddenThenTappedAgain()
         candidates()
-        h.service.currentInputConnection.commitText("你", 1)
+        h.service.currentInputConnection!!.commitText("你", 1)
         candidates(*Array(60) { "联$it" })
         h.tap(h.described(s(R.string.expand_candidates_list)))
         assertTrue(h.texts(h.inputView).toString(), "联20" in h.texts(h.inputView))

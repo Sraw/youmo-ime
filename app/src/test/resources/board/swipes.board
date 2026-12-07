@@ -1,0 +1,131 @@
+board 1.0
+display 393x851dp 440dpi port
+packs text
+pref b "first_run" false
+pref b "guide_pending" true
+pref s "guide_step" "welcome"
+pref s "intro_seen" "0.7.0"
+pref s "key_drawing" "Off"
+pref s "key_lists" "@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+pref s "key_swipes" "@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+pref b "keyboard_bottom_padding_follow_theme" true
+pref b "keyboard_height_follow_theme" true
+pref s "keyboard_layouts_offered" "@1"
+pref b "keyboard_side_padding_follow_theme" true
+pref b "keyboard_sizes_follow_migrated" true
+pref b "keyboard_style_migrated" true
+pref s "pinyin_keyboard" "Full"
+pref b "punctuation_reset_061" true
+pref b "shuangpin_scheme_settled" true
+pref b "toolbar_handwriting_looked" true
+16171 field type=0x80a1 options=0x12000002 pkg="org.chromium.webview_shell" before="" after="" sel=0,0 im="" restarting=0 enabled="engine-pinyin,keyboard-us"
+16389 reply im "engine-pinyin"
+35768 view 1080x2204 keys=0,1260,1080,2204
+35768 touch down 0 0:54.0,1458.0@"q"#0:0.500,0.500
+35788 touch move 0 0:54.0,1431.8@"q"#0:0.500,0.351 |35782 54.0,1440.5
+35801 touch move 0 0:54.0,1416.1@"q"#0:0.500,0.262 |35795 54.0,1424.3
+35819 touch move 0 0:54.0,1394.3@"q"#0:0.500,0.138 |35811 54.0,1404.3
+35836 touch move 0 0:54.0,1373.0@"q"#0:0.500,0.017 |35828 54.0,1383.0
+35852 touch move 0 0:54.0,1353.0 |35844 54.0,1363.0
+35871 touch move 0 0:54.0,1329.3 |35863 54.0,1339.3
+35885 touch move 0 0:54.0,1311.1 |35878 54.0,1320.5
+35896 touch up 0 0:54.0,1308.0
+35898 act popup HostKeyAction act="1" code=2 states=536870912
+35906 reply Key(sym=49, states=536870912, unicode=49, up=false, timestamp=-1)
+35907 edit commit "1" 1
+35911 sel 0,0 1,1 -1,-1
+36524 touch down 0 0:162.0,1458.0@"w"#0:0.500,0.500
+36536 touch move 0 0:162.0,1473.0@"w"#0:0.500,0.585 |36532 162.0,1468.0
+36551 touch move 0 0:162.0,1492.4@"w"#0:0.500,0.695 |36545 162.0,1484.3
+36569 touch move 0 0:162.0,1514.3@"w"#0:0.500,0.820 |36561 162.0,1504.3
+36586 touch move 0 0:162.0,1535.5@"w"#0:0.500,0.940 |36578 162.0,1525.5
+36602 touch move 0 0:162.0,1555.5@"s"#0:0.000,0.054 |36594 162.0,1545.5
+36620 touch move 0 0:162.0,1578.0@"s"#0:0.000,0.183 |36612 162.0,1568.0
+36636 touch move 0 0:162.0,1598.0@"s"#0:0.000,0.297 |36628 162.0,1588.0
+36644 touch up 0 0:162.0,1608.0@"s"#0:0.000,0.354
+36646 act HostKeyAction act="w" code=17 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="q" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="e" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="a" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="s" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+36656 reply panel "w" 1 up="" down=""
+36659 reply candidates -1 "我" "位" "为" "无" "五"
+37273 touch down 0 0:270.0,1458.0@"e"#0:0.500,0.500
+37286 touch move 0 0:270.0,1441.1@"e"#0:0.500,0.404 |37282 270.0,1446.8
+37301 touch move 0 0:270.0,1422.4@"e"#0:0.500,0.298 |37295 270.0,1430.5
+37319 touch move 0 0:270.0,1400.5@"e"#0:0.500,0.173 |37311 270.0,1410.5
+37336 touch move 0 0:270.0,1379.3@"e"#0:0.500,0.053 |37328 270.0,1389.3
+37354 touch move 0 0:270.0,1356.8 |37346 270.0,1366.8
+37370 touch move 0 0:270.0,1336.8 |37362 270.0,1346.8
+37386 touch move 0 0:270.0,1316.8 |37378 270.0,1326.8
+37394 touch up 0 0:270.0,1308.0
+37396 act popup HostKeyAction act="3" code=4 states=536870912
+37397 reply commit "为" -1
+37399 edit commit "为" 1
+37399 reply panel "" -1 up="" down=""
+37399 reply candidates 30 predicting "你" "您" "自己" "他" "我"
+37401 sel 1,1 2,2 -1,-1
+40015 touch down 0 0:756.0,1809.0@"n"#0:0.500,0.500
+40015 touch up 0 0:756.0,1809.0@"n"#0:0.500,0.500
+40018 act HostKeyAction act="n" code=49 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="b" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="m" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=0.000 ny=-0.997 nw=1.000 nh=0.994 stacked=0}]}
+40021 reply panel "n" 1 up="" down=""
+40021 reply candidates -1 "你" "您" "那" "能" "女"
+40082 touch down 0 0:810.0,1458.0@"i"#0:0.500,0.500
+40082 touch up 0 0:810.0,1458.0@"i"#0:0.500,0.500
+40086 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+40087 reply panel "ni" 2 up="" down=""
+40088 reply candidates -1 "你" "您" "拟" "尼" "逆"
+40148 touch down 0 0:648.0,1633.0@"h"#0:0.500,0.497
+40148 touch up 0 0:648.0,1633.0@"h"#0:0.500,0.497
+40153 act HostKeyAction act="h" code=35 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="g" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="y" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="u" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="b" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+40209 reply panel "ni h" 4 up="" down=""
+40210 reply candidates -1 "你好" "你和" "👋" "你花" "你还"
+40217 touch down 0 0:108.0,1633.0@"a"#0:0.500,0.497
+40217 touch up 0 0:108.0,1633.0@"a"#0:0.500,0.497
+40226 act HostKeyAction act="a" code=30 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="s" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="q" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="w" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0}]}
+40229 reply panel "ni ha" 5 up="" down=""
+40230 reply candidates -1 "你好" "你哈" "👋" "你还" "尼哈"
+40289 touch down 0 0:918.0,1458.0@"o"#0:0.500,0.500
+40289 touch up 0 0:918.0,1458.0@"o"#0:0.500,0.500
+40293 act HostKeyAction act="o" code=24 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="i" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="p" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="k" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="l" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+40295 reply panel "ni hao" 6 up="" down=""
+40295 reply candidates -1 "你好" "拟好" "👋" "尼好" "逆好"
+40565 touch down 0 0:999.0,1809.0@"backspace"#0:0.500,0.500
+40567 act BeginSelectionSwipeAction
+40567 act BackspaceDownAction
+40578 touch move 0 0:988.9,1809.0@"backspace"#0:0.438,0.500 |40574 992.3,1809.0
+40595 touch move 0 0:976.5,1809.0@"backspace"#0:0.361,0.500
+40619 touch move 0 0:958.5,1809.0@"backspace"#0:0.250,0.500 |40611 964.5,1809.0
+40630 act MoveSelectionAction start=-1 end=0
+40638 touch move 0 0:944.3,1809.0@"backspace"#0:0.162,0.500 |40630 950.3,1809.0
+40652 touch move 0 0:933.4,1809.0@"backspace"#0:0.095,0.500 |40645 939.0,1809.0
+40661 act MoveSelectionAction start=-1 end=0
+40669 touch move 0 0:921.0,1809.0@"backspace"#0:0.019,0.500 |40661 927.0,1809.0
+40686 touch move 0 0:908.3,1809.0@"m"#0:0.910,0.500 |40678 914.3,1809.0
+40695 act MoveSelectionAction start=-1 end=0
+40703 touch move 0 0:895.5,1809.0@"m"#0:0.792,0.500 |40695 901.5,1809.0
+40719 touch move 0 0:883.5,1809.0@"m"#0:0.681,0.500 |40711 889.5,1809.0
+40728 act MoveSelectionAction start=-1 end=0
+40736 touch move 0 0:870.8,1809.0@"m"#0:0.563,0.500 |40728 876.8,1809.0
+40753 touch move 0 0:858.0,1809.0@"m"#0:0.444,0.500 |40745 864.0,1809.0
+40761 act MoveSelectionAction start=-1 end=0
+40769 touch move 0 0:846.0,1809.0@"m"#0:0.333,0.500 |40761 852.0,1809.0
+40786 touch move 0 0:833.3,1809.0@"m"#0:0.215,0.500 |40778 839.3,1809.0
+40795 act MoveSelectionAction start=-1 end=0
+40803 touch move 0 0:820.5,1809.0@"m"#0:0.097,0.500 |40795 826.5,1809.0
+40820 touch move 0 0:807.8,1809.0@"n"#0:0.979,0.500 |40812 813.8,1809.0
+40836 touch move 0 0:795.8,1809.0@"n"#0:0.868,0.500 |40828 801.8,1809.0
+40844 act MoveSelectionAction start=-1 end=0
+40853 touch move 0 0:783.0,1809.0@"n"#0:0.750,0.500 |40845 789.0,1809.0
+40869 touch move 0 0:771.0,1809.0@"n"#0:0.639,0.500 |40861 777.0,1809.0
+40878 act MoveSelectionAction start=-1 end=0
+40886 touch move 0 0:758.3,1809.0@"n"#0:0.521,0.500 |40878 764.3,1809.0
+40903 touch move 0 0:745.5,1809.0@"n"#0:0.403,0.500 |40895 751.5,1809.0
+40911 act MoveSelectionAction start=-1 end=0
+40919 touch move 0 0:733.5,1809.0@"n"#0:0.292,0.500 |40911 739.5,1809.0
+40936 touch move 0 0:720.8,1809.0@"n"#0:0.174,0.500 |40928 726.8,1809.0
+40945 act MoveSelectionAction start=-1 end=0
+40953 touch move 0 0:708.0,1809.0@"n"#0:0.056,0.500 |40945 714.0,1809.0
+40969 touch move 0 0:696.0,1809.0@"b"#0:0.944,0.500 |40961 702.0,1809.0
+40977 act MoveSelectionAction start=-1 end=0
+40978 touch up 0 0:699.0,1809.0@"b"#0:0.972,0.500
+40979 act DeleteSelectionAction totalCnt=-11
+40980 reply panel "" -1 up="" down=""
+40980 reply candidates 0 
+42884 end text="1为" sel=2,2

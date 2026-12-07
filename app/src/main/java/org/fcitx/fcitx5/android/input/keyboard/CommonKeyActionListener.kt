@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.input.BoardLog
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.broadcast.PreeditEmptyStateComponent
 import org.fcitx.fcitx5.android.input.dependency.TypedComponent
@@ -199,6 +200,7 @@ class CommonKeyActionListener :
     var pet: ((KeyAction) -> Unit)? = null
     val listener: KeyActionListener by lazy {
         KeyActionListener { action, source ->
+            BoardLog.sink?.action(action, source)
             pet?.invoke(action)
             // another key acting (a second finger) ends a 滑选 under way
             if (action !is BeginSwipeSelectAction && action !is SwipeSelectAction) endSwipeSelect(lifted = action is EndSwipeSelectAction)

@@ -588,6 +588,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     override fun onCreate() {
+        BoardLog.opened = boardOpened
         editingSession.codeFellBack = {
             codeInField.fallBack()
             syncCodePlace()
@@ -654,6 +655,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     private fun handleFcitxEvent(event: HostEvent) {
+        BoardLog.sink?.reply(event)
         when (event) {
             is HostEvent.Commit -> {
                 commitTyped(event.text, event.cursor)
@@ -825,7 +827,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         when (val action = EditorKeyPolicy.onReturn(currentInputEditorInfo.toEditorTraits(packageName))) {
             EditorKeyPolicy.ReturnAction.SendEnter -> sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
             is EditorKeyPolicy.ReturnAction.PerformEditorAction ->
-                currentInputConnection.performEditorAction(action.actionId)
+                currentInputConnection?.performEditorAction(action.actionId)
         }
     }
 
@@ -902,7 +904,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         when (action) {
             EditorKeyPolicy.ArrowAction.SendKey -> sendDownUpKeyEvents(keyCode)
             is EditorKeyPolicy.ArrowAction.MoveCursor ->
-                currentInputConnection.setSelection(action.position, action.position)
+                currentInputConnection?.setSelection(action.position, action.position)
         }
     }
 
@@ -1428,6 +1430,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         postFcitxJob { focus(true) }
         inputViewStarted = false
+        BoardLog.sink?.let { boardStarted(it, info, restarting) }
         val virtual = inputDeviceMgr.evaluateOnStartInputView(info, this)
         // a browser's field may say what it is anew here: the later wins
         info.toEditorTraits().let {
@@ -1452,6 +1455,16 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
     }
 
+    private val boardOpened: (BoardLog.Sink) -> Unit = { sink ->
+        currentInputEditorInfo?.takeIf { isInputViewShown }?.let { boardStarted(sink, it, false, currentInputConnection) }
+    }
+
+    // only while recording (debug); the host's cached values, read on its thread as the status icon reads them
+    private fun boardStarted(sink: BoardLog.Sink, info: EditorInfo, restarting: Boolean, open: InputConnection? = null) =
+        sink.started(info, restarting, fcitx.runImmediately { inputMethodEntryCached }.uniqueName, fcitx.runImmediately { enabledImeCached }.map { it.uniqueName }, open)
+
+    override fun getCurrentInputConnection(): InputConnection? = super.getCurrentInputConnection()?.let { BoardLog.sink?.connection(it) ?: it }
+
     override fun onUpdateSelection(
         oldSelStart: Int,
         oldSelEnd: Int,
@@ -1461,6 +1474,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         candidatesEnd: Int
     ) {
         Timber.d("onUpdateSelection: old=[$oldSelStart,$oldSelEnd] new=[$newSelStart,$newSelEnd] cand=[$candidatesStart,$candidatesEnd]")
+        BoardLog.sink?.selection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         val update = editingSession.onCursorUpdate(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         arrowKeys.cursorReported(newSelStart, newSelEnd)
         // fcitx still counts a “ left open (or stepped over) and would make the next quote a lone ”. The
@@ -1737,6 +1751,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     override fun onDestroy() {
+        if (BoardLog.opened === boardOpened) BoardLog.opened = null
         if (EngineNotices.sayer === engineSayer) EngineNotices.sayer = null
         kept.cancel()
         getSystemService(InputManager::class.java).unregisterInputDeviceListener(inputDeviceListener)

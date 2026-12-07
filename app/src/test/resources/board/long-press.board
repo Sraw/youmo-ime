@@ -1,0 +1,57 @@
+board 1.0
+display 393x851dp 440dpi port
+packs text
+pref b "first_run" false
+pref b "guide_pending" true
+pref s "guide_step" "welcome"
+pref s "intro_seen" "0.7.0"
+pref s "key_drawing" "Off"
+pref s "key_lists" "@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+pref s "key_swipes" "@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+pref b "keyboard_bottom_padding_follow_theme" true
+pref b "keyboard_height_follow_theme" true
+pref s "keyboard_layouts_offered" "@1"
+pref b "keyboard_side_padding_follow_theme" true
+pref b "keyboard_sizes_follow_migrated" true
+pref b "keyboard_style_migrated" true
+pref s "pinyin_keyboard" "Full"
+pref b "punctuation_reset_061" true
+pref b "shuangpin_scheme_settled" true
+pref b "toolbar_handwriting_looked" true
+19055 field type=0x80a1 options=0x12000002 pkg="org.chromium.webview_shell" before="" after="" sel=0,0 im="" restarting=0 enabled="engine-pinyin,keyboard-us"
+19401 reply im "engine-pinyin"
+38430 view 1080x2204 keys=0,1260,1080,2204
+38430 touch down 0 0:108.0,1633.0@"a"#0:0.500,0.497
+39149 touch move 0 0:108.0,1633.0@"a"#0:0.500,0.497
+39163 touch up 0 0:108.0,1633.0@"a"#0:0.500,0.497
+39164 act popup HostKeyAction act="@" code=0 states=536870912
+39169 reply Key(sym=64, states=536870912, unicode=64, up=false, timestamp=-1)
+39170 edit commit "@" 1
+39173 sel 0,0 1,1 -1,-1
+39989 touch down 0 0:270.0,1458.0@"e"#0:0.500,0.500
+40701 touch move 0 0:210.0,1298.0
+40715 touch up 0 0:210.0,1298.0
+40716 act popup HostKeyAction act="3" code=4 states=536870912
+40726 reply Key(sym=51, states=536870912, unicode=51, up=false, timestamp=-1)
+40726 edit commit "3" 1
+40729 sel 1,1 2,2 -1,-1
+43570 touch down 0 0:756.0,1809.0@"n"#0:0.500,0.500
+43570 touch up 0 0:756.0,1809.0@"n"#0:0.500,0.500
+43580 act HostKeyAction act="n" code=49 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="b" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="m" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=0.000 ny=-0.997 nw=1.000 nh=0.994 stacked=0}]}
+43589 reply panel "n" 1 up="" down=""
+43646 touch down 0 0:810.0,1458.0@"i"#0:0.500,0.500
+43661 reply candidates -1 "你" "能" "年" "那" "呢"
+43646 touch up 0 0:810.0,1458.0@"i"#0:0.500,0.500
+43682 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+43693 reply panel "ni" 2 up="" down=""
+43693 reply candidates -1 "你" "拟" "尼" "泥" "逆"
+43969 touch down 0 0:534.0,1984.0@"space"#0:0.499,0.497
+44883 touch move 0 0:534.0,1984.0@"space"#0:0.499,0.497
+44900 touch up 0 0:534.0,1984.0@"space"#0:0.499,0.497
+44901 act SymAction sym=32 states=536870912
+44905 reply commit "你" -1
+44905 edit commit "你" 1
+44906 reply panel "" -1 up="" down=""
+44908 reply candidates 30 predicting "好" "的" "是" "就" "不"
+44921 sel 2,2 3,3 -1,-1
+46838 end text="@3你" sel=3,3

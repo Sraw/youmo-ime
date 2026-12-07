@@ -1,0 +1,341 @@
+board 1.0
+display 393x851dp 440dpi port
+packs text
+pref b "first_run" false
+pref b "guide_pending" true
+pref s "guide_step" "welcome"
+pref s "intro_seen" "0.7.0"
+pref s "key_drawing" "Off"
+pref s "key_lists" "@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+pref s "key_swipes" "@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+pref b "keyboard_bottom_padding_follow_theme" true
+pref b "keyboard_height_follow_theme" true
+pref s "keyboard_layouts_offered" "@1"
+pref b "keyboard_side_padding_follow_theme" true
+pref b "keyboard_sizes_follow_migrated" true
+pref b "keyboard_style_migrated" true
+pref s "pinyin_keyboard" "Full"
+pref b "punctuation_reset_061" true
+pref b "shuangpin_scheme_settled" true
+pref b "toolbar_handwriting_looked" true
+16410 field type=0x80a1 options=0x12000002 pkg="org.chromium.webview_shell" before="" after="" sel=0,0 im="" restarting=0 enabled="engine-pinyin,keyboard-us"
+16692 reply im "engine-pinyin"
+36052 view 1080x2204 keys=0,1260,1080,2204
+36052 touch down 0 0:756.0,1809.0@"n"#0:0.500,0.500
+36052 touch up 0 0:756.0,1809.0@"n"#0:0.500,0.500
+36075 act HostKeyAction act="n" code=49 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="b" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="m" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=0.000 ny=-0.997 nw=1.000 nh=0.994 stacked=0}]}
+36092 reply panel "n" 1 up="" down=""
+36139 touch down 0 0:810.0,1458.0@"i"#0:0.500,0.500
+36152 reply candidates -1 "你" "能" "年" "那" "呢"
+36139 touch up 0 0:810.0,1458.0@"i"#0:0.500,0.500
+36154 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+36164 reply panel "ni" 2 up="" down=""
+36164 reply candidates -1 "你" "拟" "尼" "泥" "逆"
+36220 touch down 0 0:648.0,1633.0@"h"#0:0.500,0.497
+36220 touch up 0 0:648.0,1633.0@"h"#0:0.500,0.497
+36248 act HostKeyAction act="h" code=35 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="g" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="y" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="u" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="b" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+36251 reply panel "ni h" 4 up="" down=""
+36251 reply candidates -1 "你还" "你会" "你好" "你和" "你很"
+36311 touch down 0 0:108.0,1633.0@"a"#0:0.500,0.497
+36311 touch up 0 0:108.0,1633.0@"a"#0:0.500,0.497
+36315 act HostKeyAction act="a" code=30 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="s" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="q" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="w" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0}]}
+36317 reply panel "ni ha" 5 up="" down=""
+36317 reply candidates -1 "你还" "你哈" "你好" "你虾" "你喊"
+36376 touch down 0 0:918.0,1458.0@"o"#0:0.500,0.500
+36376 touch up 0 0:918.0,1458.0@"o"#0:0.500,0.500
+36380 act HostKeyAction act="o" code=24 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="i" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="p" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="k" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="l" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+36397 reply panel "ni hao" 6 up="" down=""
+36398 reply candidates -1 "你好" "你毫" "👋" "你号" "拟好"
+36442 touch down 0 0:216.0,1633.0@"s"#0:0.500,0.497
+36442 touch up 0 0:216.0,1633.0@"s"#0:0.500,0.497
+36448 act HostKeyAction act="s" code=31 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="a" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="d" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="w" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="e" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="z" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+36486 reply panel "ni hao s" 8 up="" down=""
+36487 reply candidates -1 "你好是" "你好帅" "你好傻" "你好时" "你好上"
+36510 touch down 0 0:648.0,1633.0@"h"#0:0.500,0.497
+36510 touch up 0 0:648.0,1633.0@"h"#0:0.500,0.497
+36516 act HostKeyAction act="h" code=35 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="g" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="y" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="u" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="b" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+36520 reply panel "ni hao sh" 9 up="" down=""
+36521 reply candidates -1 "你好是" "你好帅" "你好傻" "你好时" "你好上"
+36580 touch down 0 0:810.0,1458.0@"i"#0:0.500,0.500
+36580 touch up 0 0:810.0,1458.0@"i"#0:0.500,0.500
+36584 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+36588 reply panel "ni hao shi" 10 up="" down=""
+36589 reply candidates -1 "你好是" "你好事" "你好时" "你好食" "你好诗"
+36646 touch down 0 0:756.0,1633.0@"j"#0:0.500,0.497
+36646 touch up 0 0:756.0,1633.0@"j"#0:0.500,0.497
+36650 act HostKeyAction act="j" code=36 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="h" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="k" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="u" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="i" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="n" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+36658 reply panel "ni hao shi j" 12 up="" down=""
+36659 reply candidates -1 "你好时间" "你好时机" "你好时节" "你好世界" "你好实际"
+36710 touch down 0 0:810.0,1458.0@"i"#0:0.500,0.500
+36710 touch up 0 0:810.0,1458.0@"i"#0:0.500,0.500
+36715 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+36726 reply panel "ni hao shi ji" 13 up="" down=""
+36726 reply candidates -1 "你好时机" "你好实际" "你好世纪" "你好十几" "你好市级"
+36785 touch down 0 0:270.0,1458.0@"e"#0:0.500,0.500
+36785 touch up 0 0:270.0,1458.0@"e"#0:0.500,0.500
+36790 act HostKeyAction act="e" code=18 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="w" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="r" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="s" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="d" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+36798 reply panel "ni hao shi jie" 14 up="" down=""
+36798 reply candidates -1 "你好世界" "你好时节" "你毫世界" "拟好世界" "你号世界"
+37086 touch down 0 0:999.0,1809.0@"backspace"#0:0.500,0.500
+37088 act BeginSelectionSwipeAction
+37088 act BackspaceDownAction
+37388 act SymAction sym=65288 states=536870912 hold=1
+37390 reply panel "ni hao shi ji" 13 up="" down=""
+37390 reply candidates -1 "你好时机" "你好实际" "你好世纪" "你好十几" "你好市级"
+37440 act SymAction sym=65288 states=536870912 hold=1
+37442 reply panel "ni hao shi j" 12 up="" down=""
+37443 reply candidates -1 "你好时间" "你好时机" "你好时节" "你好世界" "你好实际"
+37490 act SymAction sym=65288 states=536870912 hold=1
+37492 reply panel "ni hao shi" 10 up="" down=""
+37492 reply candidates -1 "你好是" "你好事" "你好时" "你好食" "你好诗"
+37542 act SymAction sym=65288 states=536870912 hold=1
+37544 reply panel "ni hao sh" 9 up="" down=""
+37545 reply candidates -1 "你好是" "你好帅" "你好傻" "你好时" "你好上"
+37593 act SymAction sym=65288 states=536870912 hold=1
+37596 reply panel "ni hao s" 8 up="" down=""
+37597 reply candidates -1 "你好是" "你好帅" "你好傻" "你好时" "你好上"
+37644 act SymAction sym=65288 states=536870912 hold=1
+37645 reply panel "ni hao" 6 up="" down=""
+37645 reply candidates -1 "你好" "你毫" "👋" "你号" "拟好"
+37695 act SymAction sym=65288 states=536870912 hold=1
+37696 reply panel "ni ha" 5 up="" down=""
+37697 reply candidates -1 "你还" "你哈" "你好" "你虾" "你喊"
+37746 act SymAction sym=65288 states=536870912 hold=1
+37747 reply panel "ni h" 4 up="" down=""
+37747 reply candidates -1 "你还" "你会" "你好" "你和" "你很"
+37797 act SymAction sym=65288 states=536870912 hold=1
+37798 reply panel "ni" 2 up="" down=""
+37799 reply candidates -1 "你" "拟" "尼" "泥" "逆"
+37848 act SymAction sym=65288 states=536870912 hold=1
+37849 reply panel "n" 1 up="" down=""
+37849 reply candidates -1 "你" "能" "年" "那" "呢"
+37900 act SymAction sym=65288 states=536870912 hold=1
+37901 reply panel "" -1 up="" down=""
+37901 reply candidates 0 
+37949 act SymAction sym=65288 states=536870912 hold=1
+38698 touch move 0 0:999.0,1809.0@"backspace"#0:0.500,0.500
+38715 touch up 0 0:999.0,1809.0@"backspace"#0:0.500,0.500
+38716 act DeleteSelectionAction totalCnt=0
+41630 touch down 0 0:108.0,1633.0@"a"#0:0.500,0.497
+41630 touch up 0 0:108.0,1633.0@"a"#0:0.500,0.497
+41633 act HostKeyAction act="a" code=30 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="s" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="q" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="w" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0}]}
+41635 reply panel "a" 1 up="" down=""
+41636 reply candidates -1 "啊" "阿" "爱" "按" "安"
+41695 touch down 0 0:648.0,1809.0@"b"#0:0.500,0.500
+41695 touch up 0 0:648.0,1809.0@"b"#0:0.500,0.500
+41699 act HostKeyAction act="b" code=48 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="v" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="n" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="h" nx=0.000 ny=-0.997 nw=1.000 nh=0.994 stacked=0}]}
+41709 reply panel "ab" 2 up="" down=""
+41710 reply candidates -1 "AB" "阿布" "ab" "阿爸" "阿宝"
+41758 touch down 0 0:534.0,1984.0@"space"#0:0.499,0.497
+41758 touch up 0 0:534.0,1984.0@"space"#0:0.499,0.497
+41760 act SymAction sym=32 states=536870912
+41763 reply commit "AB" -1
+41765 edit commit "AB" 1
+41767 reply panel "" -1 up="" down=""
+41767 reply candidates 0 
+41768 sel 0,0 2,2 -1,-1
+44411 touch down 0 0:432.0,1809.0@"c"#0:0.500,0.500
+44411 touch up 0 0:432.0,1809.0@"c"#0:0.500,0.500
+44415 act HostKeyAction act="c" code=46 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="x" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="v" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="f" nx=0.000 ny=-0.997 nw=1.000 nh=0.994 stacked=0}]}
+44418 reply panel "c" 1 up="" down=""
+44420 reply candidates -1 "从" "次" "才" "出" "此"
+44479 touch down 0 0:324.0,1633.0@"d"#0:0.500,0.497
+44479 touch up 0 0:324.0,1633.0@"d"#0:0.500,0.497
+44484 act HostKeyAction act="d" code=32 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="s" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="f" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="e" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="r" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="x" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+44499 reply panel "cd" 2 up="" down=""
+44499 reply candidates -1 "CD" "程度" "彻底" "承担" "成都"
+44546 touch down 0 0:534.0,1984.0@"space"#0:0.499,0.497
+44546 touch up 0 0:534.0,1984.0@"space"#0:0.499,0.497
+44548 act SymAction sym=32 states=536870912
+44550 reply commit "CD" -1
+44550 edit commit "CD" 1
+44550 reply panel "" -1 up="" down=""
+44550 reply candidates 0 
+44553 sel 2,2 4,4 -1,-1
+44829 touch down 0 0:999.0,1809.0@"backspace"#0:0.500,0.500
+44831 act BeginSelectionSwipeAction
+44831 act BackspaceDownAction
+45132 act SymAction sym=65288 states=536870912 hold=1
+45133 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45135 edit key down 67 meta=0
+45135 edit key up 67 meta=0
+45137 sel 4,4 3,3 -1,-1
+45182 act SymAction sym=65288 states=536870912 hold=1
+45183 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45183 edit key down 67 meta=0
+45183 edit key up 67 meta=0
+45185 sel 3,3 2,2 -1,-1
+45232 act SymAction sym=65288 states=536870912 hold=1
+45233 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45234 edit key down 67 meta=0
+45234 edit key up 67 meta=0
+45235 sel 2,2 1,1 -1,-1
+45283 act SymAction sym=65288 states=536870912 hold=1
+45284 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45284 edit key down 67 meta=0
+45284 edit key up 67 meta=0
+45286 sel 1,1 0,0 -1,-1
+45334 act SymAction sym=65288 states=536870912 hold=1
+45335 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45335 edit key down 67 meta=0
+45335 edit key up 67 meta=0
+45385 act SymAction sym=65288 states=536870912 hold=1
+45385 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45386 edit key down 67 meta=0
+45386 edit key up 67 meta=0
+45435 act SymAction sym=65288 states=536870912 hold=1
+45436 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45436 edit key down 67 meta=0
+45436 edit key up 67 meta=0
+45486 act SymAction sym=65288 states=536870912 hold=1
+45487 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45487 edit key down 67 meta=0
+45487 edit key up 67 meta=0
+45537 act SymAction sym=65288 states=536870912 hold=1
+45538 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45538 edit key down 67 meta=0
+45538 edit key up 67 meta=0
+45587 act SymAction sym=65288 states=536870912 hold=1
+45588 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45588 edit key down 67 meta=0
+45588 edit key up 67 meta=0
+45638 act SymAction sym=65288 states=536870912 hold=1
+45639 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45639 edit key down 67 meta=0
+45639 edit key up 67 meta=0
+45689 act SymAction sym=65288 states=536870912 hold=1
+45690 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45690 edit key down 67 meta=0
+45690 edit key up 67 meta=0
+45740 act SymAction sym=65288 states=536870912 hold=1
+45741 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45741 edit key down 67 meta=0
+45741 edit key up 67 meta=0
+45791 act SymAction sym=65288 states=536870912 hold=1
+45792 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45792 edit key down 67 meta=0
+45792 edit key up 67 meta=0
+45842 act SymAction sym=65288 states=536870912 hold=1
+45843 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45843 edit key down 67 meta=0
+45843 edit key up 67 meta=0
+45893 act SymAction sym=65288 states=536870912 hold=1
+45894 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45894 edit key down 67 meta=0
+45894 edit key up 67 meta=0
+45945 act SymAction sym=65288 states=536870912 hold=1
+45946 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45946 edit key down 67 meta=0
+45946 edit key up 67 meta=0
+45996 act SymAction sym=65288 states=536870912 hold=1
+45999 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+45999 edit key down 67 meta=0
+45999 edit key up 67 meta=0
+46046 act SymAction sym=65288 states=536870912 hold=1
+46048 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46048 edit key down 67 meta=0
+46048 edit key up 67 meta=0
+46097 act SymAction sym=65288 states=536870912 hold=1
+46098 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46098 edit key down 67 meta=0
+46098 edit key up 67 meta=0
+46148 act SymAction sym=65288 states=536870912 hold=1
+46149 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46149 edit key down 67 meta=0
+46149 edit key up 67 meta=0
+46199 act SymAction sym=65288 states=536870912 hold=1
+46200 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46200 edit key down 67 meta=0
+46200 edit key up 67 meta=0
+46251 act SymAction sym=65288 states=536870912 hold=1
+46252 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46252 edit key down 67 meta=0
+46252 edit key up 67 meta=0
+46302 act SymAction sym=65288 states=536870912 hold=1
+46303 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46303 edit key down 67 meta=0
+46304 edit key up 67 meta=0
+46354 act SymAction sym=65288 states=536870912 hold=1
+46355 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46355 edit key down 67 meta=0
+46355 edit key up 67 meta=0
+46405 act SymAction sym=65288 states=536870912 hold=1
+46406 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46406 edit key down 67 meta=0
+46406 edit key up 67 meta=0
+46455 act SymAction sym=65288 states=536870912 hold=1
+46456 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46456 edit key down 67 meta=0
+46457 edit key up 67 meta=0
+46507 act SymAction sym=65288 states=536870912 hold=1
+46509 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46509 edit key down 67 meta=0
+46509 edit key up 67 meta=0
+46561 act SymAction sym=65288 states=536870912 hold=1
+46562 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46562 edit key down 67 meta=0
+46562 edit key up 67 meta=0
+46612 act SymAction sym=65288 states=536870912 hold=1
+46613 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46613 edit key down 67 meta=0
+46613 edit key up 67 meta=0
+46662 act SymAction sym=65288 states=536870912 hold=1
+46663 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46663 edit key down 67 meta=0
+46664 edit key up 67 meta=0
+46712 act SymAction sym=65288 states=536870912 hold=1
+46713 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46713 edit key down 67 meta=0
+46713 edit key up 67 meta=0
+46763 act SymAction sym=65288 states=536870912 hold=1
+46764 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46764 edit key down 67 meta=0
+46764 edit key up 67 meta=0
+46814 act SymAction sym=65288 states=536870912 hold=1
+46815 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46815 edit key down 67 meta=0
+46815 edit key up 67 meta=0
+46865 act SymAction sym=65288 states=536870912 hold=1
+46866 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46866 edit key down 67 meta=0
+46866 edit key up 67 meta=0
+46916 act SymAction sym=65288 states=536870912 hold=1
+46917 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46917 edit key down 67 meta=0
+46917 edit key up 67 meta=0
+46967 act SymAction sym=65288 states=536870912 hold=1
+46968 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+46968 edit key down 67 meta=0
+46968 edit key up 67 meta=0
+47018 act SymAction sym=65288 states=536870912 hold=1
+47020 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+47020 edit key down 67 meta=0
+47020 edit key up 67 meta=0
+47070 act SymAction sym=65288 states=536870912 hold=1
+47071 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+47071 edit key down 67 meta=0
+47071 edit key up 67 meta=0
+47120 act SymAction sym=65288 states=536870912 hold=1
+47121 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+47121 edit key down 67 meta=0
+47121 edit key up 67 meta=0
+47172 act SymAction sym=65288 states=536870912 hold=1
+47173 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+47173 edit key down 67 meta=0
+47173 edit key up 67 meta=0
+47222 act SymAction sym=65288 states=536870912 hold=1
+47224 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+47224 edit key down 67 meta=0
+47224 edit key up 67 meta=0
+47272 act SymAction sym=65288 states=536870912 hold=1
+47273 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+47273 edit key down 67 meta=0
+47273 edit key up 67 meta=0
+47323 act SymAction sym=65288 states=536870912 hold=1
+47324 reply Key(sym=65288, states=536870912, unicode=8, up=false, timestamp=-1)
+47324 edit key down 67 meta=0
+47324 edit key up 67 meta=0
+47344 touch move 0 0:999.0,1809.0@"backspace"#0:0.500,0.500
+47366 touch up 0 0:999.0,1809.0@"backspace"#0:0.500,0.500
+47366 act DeleteSelectionAction totalCnt=0
+49278 end text="" sel=0,0
