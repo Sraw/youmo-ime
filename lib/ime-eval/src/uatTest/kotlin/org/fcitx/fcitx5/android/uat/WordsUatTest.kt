@@ -145,7 +145,7 @@ class WordsUatTest {
     @Test
     @Uat("PY-94")
     fun aPinOnTheFourteenKeysIsListedUnderItsKeys() = with(EngineReplay()) {
-        // AS GH UI: the page shows these as their letters (SettingsPagesUatTest.aPinOnTheFourteenKeysSaysSoAndShowsItsLetters)
+        // AS GH UI: the page shows these as their letters (WordsPagesUatTest.aPinOnTheFourteenKeysSaysSoAndShowsItsLetters)
         val keys = NineKeyLetters.G14.typings("shi").single()
         type(keys)
         val code = pinnedFifth()
@@ -156,7 +156,7 @@ class WordsUatTest {
     @Test
     @Uat("SP-19")
     fun pinsOnTheEighteenKeysAndTheFullListedUnderTheirKinds() = with(EngineReplay(im = InputMethodCatalog.SHUANGPIN)) {
-        // 自然码's U IO on the 18 keys, then u i on the full keyboard (SettingsPagesUatTest.aPinOnTheEighteenKeysSaysSoWithItsSchemeAndLetters)
+        // 自然码's U IO on the 18 keys, then u i on the full keyboard (WordsPagesUatTest.aPinOnTheEighteenKeysSaysSoWithItsSchemeAndLetters)
         type("${NineKeyLetters.G18.key('u')}${NineKeyLetters.G18.key('i')}")
         val keys18 = pinnedFifth()
         assertEquals(Kinds.shuangpinKeys("Ziranma", NineKeyLetters.G18.tag()), keys18.kind)
