@@ -29,6 +29,7 @@ import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.FakeHostConnection
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.daemon.HostDaemon
+import org.fcitx.fcitx5.android.data.theme.ThemeAssets
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
 import org.fcitx.fcitx5.android.scene.Op
@@ -36,6 +37,8 @@ import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** The settings app on a [FakeHostApi]; [close] at the end: the daemon seam is global. */
 class SettingsHarness(
@@ -138,7 +141,14 @@ class SettingsHarness(
         }.toList()
 
     fun capture(path: String) {
-        idle()
+        // theme thumbnails decode on ThemeAssets' one thread, which an earlier test's decodes may still hold: waited for, and
+        // what they post drawn, else a busy run shoots the cards bare
+        repeat(2) {
+            val drained = CountDownLatch(1)
+            ThemeAssets.runner { drained.countDown() }
+            check(drained.await(DRAIN_SECONDS, TimeUnit.SECONDS)) { "ThemeAssets still busy" }
+            idle()
+        }
         val root = activity.window.decorView
         // a check box or switch just set animates to its state on frames the paused looper never draws: drawn mid-way
         root.jumpDrawablesToCurrentState()
@@ -165,5 +175,9 @@ class SettingsHarness(
             HostDaemon.testConnection = before
             scope.cancel()
         }
+    }
+
+    private companion object {
+        const val DRAIN_SECONDS = 30L
     }
 }

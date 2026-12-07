@@ -565,6 +565,7 @@
     <string name="search_settings">Search settings</string>
     <string name="search_settings_hint">Search settings</string>
     <string name="search_settings_none">No matching settings</string>
+    <string name="search_settings_engine_failed">The input engine failed to load: settings search is unavailable.</string>
     <string name="search_stroke_commands">Strokes: horizontal, vertical, left-falling, dot, turning</string>
     <string name="search_strokes_one">one of the five stroke commands (Stroke: horizontal … Stroke: turning)</string>
     <string name="search_command_hint">Tap a key, open Swipe up or Swipe down, tap Change, and pick %1$s</string>
@@ -850,6 +851,7 @@
     <string name="device_level_low">low</string>
     <string name="device_level_medium">medium</string>
     <string name="device_level_high">high</string>
+    <string name="tier_engine_failed">the engine failed to load</string>
     <plurals name="device_reason_offline">
         <item quantity="one">%1$d core offline when checked</item>
         <item quantity="other">%1$d cores offline when checked</item>

@@ -1,0 +1,441 @@
+PAGE	page:InputMethodList	false	Input Methods	Add and order them, and each one's own options		
+PAGE	page:InputMethodConfig/engine-pinyin	false	Pinyin		Input Methods	
+SETTING	pref:pinyin_keyboard@engine-pinyin	false	Keyboard	The on-screen keyboard pinyin is typed on. A hardware keyboard still types full pinyin.	Input MethodsPinyin	
+VALUE	value:pinyin_keyboard=Full@engine-pinyin	false	Full keyboard		Input MethodsPinyinKeyboard	QWERTY
+VALUE	value:pinyin_keyboard=Keys18@engine-pinyin	false	18 keys		Input MethodsPinyinKeyboard	
+VALUE	value:pinyin_keyboard=Keys14@engine-pinyin	false	14 keys		Input MethodsPinyinKeyboard	
+VALUE	value:pinyin_keyboard=NineKeys@engine-pinyin	false	9 keys		Input MethodsPinyinKeyboard	T9nine keys
+VALUE	value:pinyin_keyboard=ZhuyinNine@engine-pinyin	false	Zhuyin 9 keys		Input MethodsPinyinKeyboard	T9nine keys
+VALUE	value:pinyin_keyboard=ZhuyinFull@engine-pinyin	false	Zhuyin (Dachen)		Input MethodsPinyinKeyboard	
+VALUE	value:pinyin_keyboard=Custom@engine-pinyin	false	Your own layout		Input MethodsPinyinKeyboard	
+SETTING	pref:t9_multi_tap@engine-pinyin	false	Multi-tap letters	A key pressed again quickly is its next letter (twice, the second), and nothing else; once, the input method still guesses which; off, every press is a key	Input MethodsPinyin9 keys	
+VALUE	value:t9_multi_tap=Off@engine-pinyin	false	Off		Input MethodsPinyin9 keysMulti-tap letters	
+VALUE	value:t9_multi_tap=Fast@engine-pinyin	false	Fast (0.4 s)		Input MethodsPinyin9 keysMulti-tap letters	
+VALUE	value:t9_multi_tap=Medium@engine-pinyin	false	Medium (0.6 s)		Input MethodsPinyin9 keysMulti-tap letters	
+VALUE	value:t9_multi_tap=Slow@engine-pinyin	false	Slow (0.9 s)		Input MethodsPinyin9 keysMulti-tap letters	
+SETTING	pref:t9_letters@engine-pinyin	false	Letters on the keys	Which letters each key types: up to five, a letter may be on more than one key	Input MethodsPinyin9 keys	
+PAGE	page:InputMethodConfig/engine-shuangpin	false	Shuangpin		Input Methods	
+SETTING	pref:ShuangpinProfile@engine-shuangpin	false	Shuangpin scheme		Input MethodsShuangpinScheme	
+VALUE	value:ShuangpinProfile=Ziranma@engine-shuangpin	false	Ziranma		Input MethodsShuangpinSchemeShuangpin scheme	
+VALUE	value:ShuangpinProfile=MS@engine-shuangpin	false	Microsoft		Input MethodsShuangpinSchemeShuangpin scheme	
+VALUE	value:ShuangpinProfile=Xiaohe@engine-shuangpin	false	Xiaohe		Input MethodsShuangpinSchemeShuangpin scheme	
+VALUE	value:ShuangpinProfile=Shoudao@engine-shuangpin	false	Shoudao		Input MethodsShuangpinSchemeShuangpin scheme	
+VALUE	value:ShuangpinProfile=Luan17@engine-shuangpin	false	Luan 17		Input MethodsShuangpinSchemeShuangpin scheme	
+SETTING	pref:shuangpin_keyboard@engine-shuangpin	false	Keyboard	The on-screen keyboard Shuangpin is typed on. Microsoft has no 14 keys. On the 9 keys many syllables share keys, so expect to pick more often. A hardware keyboard still types on the full layout.	Input MethodsShuangpinScheme	
+VALUE	value:shuangpin_keyboard=Full@engine-shuangpin	false	Full keyboard		Input MethodsShuangpinSchemeKeyboard	
+VALUE	value:shuangpin_keyboard=Keys18@engine-shuangpin	false	18 keys		Input MethodsShuangpinSchemeKeyboard	
+VALUE	value:shuangpin_keyboard=Keys14@engine-shuangpin	false	14 keys		Input MethodsShuangpinSchemeKeyboard	
+VALUE	value:shuangpin_keyboard=NineKeys@engine-shuangpin	false	9 keys		Input MethodsShuangpinSchemeKeyboard	T9nine keys
+VALUE	value:shuangpin_keyboard=Custom@engine-shuangpin	false	Your own layout		Input MethodsShuangpinSchemeKeyboard	
+SETTING	pref:ShuangpinKeysShown@engine-shuangpin	false	Show the keys in the code row	The code row shows the Shuangpin letters pressed (Xiaohe ni hc), not the full pinyin (ni hao); on the 18, 14 and nine keys, the letter each key was read as	Input MethodsShuangpinTyping	preeditcompositionShuangpin keys
+SETTING	pref:ShuangpinUnpairedSlips@engine-shuangpin	false	Correct slips mid-key	Two keys that make no syllable as typed are also read with one as the key beside it, even tapped in its middle (Xiaohe xoxp for 谢谢). Only while Fix typos and slipped keys (Shared typing) is on	Input MethodsShuangpinTyping	slipstyposautocorrect
+PAGE	page:InputMethodConfig/engine-wubi	false	Wubi		Input Methods	
+SETTING	pref:WubiVersion@engine-wubi	false	Version	Shared by Wubi and Wubi + Pinyin. What each version learns (remembered words, order by use, blocks under a code) is kept apart and is still there when you switch back	Input MethodsWubiTyping	
+VALUE	value:WubiVersion=86@engine-wubi	false	Wubi 86		Input MethodsWubiTypingVersion	
+VALUE	value:WubiVersion=98@engine-wubi	false	Wubi 98 (needs text pack v2)		Input MethodsWubiTypingVersion	
+SETTING	pref:KeyLabels@engine-wubi	false	What the keys show	The key names or all of a key's roots, of the version chosen; with all roots, hold a key to see them large	Input MethodsWubiTyping	
+VALUE	value:KeyLabels=None@engine-wubi	false	Letters		Input MethodsWubiTypingWhat the keys show	
+VALUE	value:KeyLabels=Names@engine-wubi	false	Key names (王土大木工…)		Input MethodsWubiTypingWhat the keys show	
+VALUE	value:KeyLabels=Roots@engine-wubi	false	All roots (key names at the Compact keyboard height)		Input MethodsWubiTypingWhat the keys show	
+SETTING	pref:AutoSelect@engine-wubi	false	Commit a lone candidate at once	And the first one once the code is full	Input MethodsWubiTyping	
+SETTING	pref:Hint@engine-wubi	false	Show the keys left	Next to each candidate, the rest of its code	Input MethodsWubiTyping	
+SETTING	pref:OrderPolicy@engine-wubi	false	Order by use	Candidates go by what you pick, your own words with them. Off, the table's own words stay where it puts them, for typing by position	Input MethodsWubiTyping	
+SETTING	pref:OfferWords@engine-wubi	false	Offer words typed a character at a time	Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make and its code. Saved only when tapped	Input MethodsWubiTyping	
+SETTING	pref:reset_table_order@engine-wubi	false	Restore the table's order	Forget the order learned by use: the table's own words go back where the table puts them. Pins and blocks stay	Input MethodsWubiTyping	
+PAGE	page:InputMethodConfig/engine-cangjie	false	Cangjie		Input Methods	
+SETTING	pref:KeyLabels@engine-cangjie	false	Roots on the keys	日月金… on the letters and in what is typed, the letter in the corner	Input MethodsCangjieTyping	
+SETTING	pref:AutoSelect@engine-cangjie	false	Commit a lone candidate at once	And the first one once the code is full	Input MethodsCangjieTyping	
+SETTING	pref:Hint@engine-cangjie	false	Show the keys left	Next to each candidate, the rest of its code	Input MethodsCangjieTyping	
+SETTING	pref:OrderPolicy@engine-cangjie	false	Order by use	Candidates go by what you pick, your own words with them. Off, the table's own words stay where it puts them, for typing by position	Input MethodsCangjieTyping	
+SETTING	pref:OfferWords@engine-cangjie	false	Offer words typed a character at a time	Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make and its code. Saved only when tapped	Input MethodsCangjieTyping	
+SETTING	pref:reset_table_order@engine-cangjie	false	Restore the table's order	Forget the order learned by use: the table's own words go back where the table puts them. Pins and blocks stay	Input MethodsCangjieTyping	
+PAGE	page:InputMethodConfig/engine-ziranma	false	Ziranma		Input Methods	
+SETTING	pref:AutoSelect@engine-ziranma	false	Commit a lone candidate at once	And the first one once the code is full	Input MethodsZiranmaTyping	
+SETTING	pref:Hint@engine-ziranma	false	Show the keys left	Next to each candidate, the rest of its code	Input MethodsZiranmaTyping	
+SETTING	pref:OrderPolicy@engine-ziranma	false	Order by use	Candidates go by what you pick, your own words with them. Off, the table's own words stay where it puts them, for typing by position	Input MethodsZiranmaTyping	
+SETTING	pref:OfferWords@engine-ziranma	false	Offer words typed a character at a time	Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make and its code. Saved only when tapped	Input MethodsZiranmaTyping	
+SETTING	pref:reset_table_order@engine-ziranma	false	Restore the table's order	Forget the order learned by use: the table's own words go back where the table puts them. Pins and blocks stay	Input MethodsZiranmaTyping	
+PAGE	page:InputMethodConfig/engine-erbi	false	Erbi		Input Methods	
+SETTING	pref:AutoSelect@engine-erbi	false	Commit a lone candidate at once	And the first one once the code is full	Input MethodsErbiTyping	
+SETTING	pref:Hint@engine-erbi	false	Show the keys left	Next to each candidate, the rest of its code	Input MethodsErbiTyping	
+SETTING	pref:OrderPolicy@engine-erbi	false	Order by use	Candidates go by what you pick, your own words with them. Off, the table's own words stay where it puts them, for typing by position	Input MethodsErbiTyping	
+SETTING	pref:OfferWords@engine-erbi	false	Offer words typed a character at a time	Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make and its code. Saved only when tapped	Input MethodsErbiTyping	
+SETTING	pref:reset_table_order@engine-erbi	false	Restore the table's order	Forget the order learned by use: the table's own words go back where the table puts them. Pins and blocks stay	Input MethodsErbiTyping	
+PAGE	page:InputMethodConfig/engine-wubipinyin	false	Wubi + Pinyin		Input Methods	
+SETTING	pref:WubiVersion@engine-wubipinyin	false	Version	Shared by Wubi and Wubi + Pinyin. What each version learns (remembered words, order by use, blocks under a code) is kept apart and is still there when you switch back	Input MethodsWubi + PinyinTyping	
+VALUE	value:WubiVersion=86@engine-wubipinyin	false	Wubi 86		Input MethodsWubi + PinyinTypingVersion	
+VALUE	value:WubiVersion=98@engine-wubipinyin	false	Wubi 98 (needs text pack v2)		Input MethodsWubi + PinyinTypingVersion	
+SETTING	pref:KeyLabels@engine-wubipinyin	false	What the keys show	The key names or all of a key's roots, of the version chosen; with all roots, hold a key to see them large	Input MethodsWubi + PinyinTyping	
+VALUE	value:KeyLabels=None@engine-wubipinyin	false	Letters		Input MethodsWubi + PinyinTypingWhat the keys show	
+VALUE	value:KeyLabels=Names@engine-wubipinyin	false	Key names (王土大木工…)		Input MethodsWubi + PinyinTypingWhat the keys show	
+VALUE	value:KeyLabels=Roots@engine-wubipinyin	false	All roots (key names at the Compact keyboard height)		Input MethodsWubi + PinyinTypingWhat the keys show	
+SETTING	pref:AutoSelect@engine-wubipinyin	false	Commit a lone candidate at once	And the first one once the code is full	Input MethodsWubi + PinyinTyping	
+SETTING	pref:Hint@engine-wubipinyin	false	Show the keys left	Next to each candidate, the rest of its code	Input MethodsWubi + PinyinTyping	
+SETTING	pref:OrderPolicy@engine-wubipinyin	false	Order by use	Candidates go by what you pick, your own words with them. Off, the table's own words stay where it puts them, for typing by position	Input MethodsWubi + PinyinTyping	
+SETTING	pref:OfferWords@engine-wubipinyin	false	Offer words typed a character at a time	Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make and its code. Saved only when tapped	Input MethodsWubi + PinyinTyping	
+SETTING	pref:reset_table_order@engine-wubipinyin	false	Restore the table's order	Forget the order learned by use: the table's own words go back where the table puts them. Pins and blocks stay	Input MethodsWubi + PinyinTyping	
+PAGE	page:InputMethodConfig/engine-stroke	false	Stroke		Input Methods	
+SETTING	pref:OrderPolicy@engine-stroke	false	Order by use	Candidates go by what you pick. Off, they go only by how common they are and the text before	Input MethodsStrokeTyping	
+SETTING	pref:OfferWords@engine-stroke	false	Offer words typed a character at a time	Type 2 to 4 characters one at a time and pause: above the keyboard, the word they make. Tapped, it is saved as your word, which pinyin types too	Input MethodsStrokeTyping	
+PAGE	page:InputMethodConfig/keyboard-us	false	English		Input Methods	
+SETTING	pref:english_keyboard@keyboard-us	false	Keyboard	The on-screen keyboard English is typed on. A hardware keyboard still types letters.	Input MethodsEnglish	
+VALUE	value:english_keyboard=Full@keyboard-us	false	Full keyboard		Input MethodsEnglishKeyboard	
+VALUE	value:english_keyboard=NineKeys@keyboard-us	false	9 keys		Input MethodsEnglishKeyboard	T9nine keys
+VALUE	value:english_keyboard=Custom@keyboard-us	false	Your own layout		Input MethodsEnglishKeyboard	
+SETTING	pref:t9_english_typing@keyboard-us	false	9-key English typing	Predictive: each key is any of its letters and the word is guessed (4663 for good, home, gone); multi-tap: a key pressed again quickly is its next letter. Address fields and fields that ask for no suggestions are always multi-tap	Input MethodsEnglish9 keys	
+VALUE	value:t9_english_typing=Predictive@keyboard-us	false	Predictive		Input MethodsEnglish9 keys9-key English typing	
+VALUE	value:t9_english_typing=MultiTap@keyboard-us	false	Multi-tap		Input MethodsEnglish9 keys9-key English typing	
+SETTING	pref:t9_multi_tap@keyboard-us	false	Multi-tap letters	A key pressed again quickly is its next letter (twice, the second), and nothing else; once, the input method still guesses which; off, every press is a key	Input MethodsEnglish9 keys	
+VALUE	value:t9_multi_tap=Off@keyboard-us	false	Off		Input MethodsEnglish9 keysMulti-tap letters	
+VALUE	value:t9_multi_tap=Fast@keyboard-us	false	Fast (0.4 s)		Input MethodsEnglish9 keysMulti-tap letters	
+VALUE	value:t9_multi_tap=Medium@keyboard-us	false	Medium (0.6 s)		Input MethodsEnglish9 keysMulti-tap letters	
+VALUE	value:t9_multi_tap=Slow@keyboard-us	false	Slow (0.9 s)		Input MethodsEnglish9 keysMulti-tap letters	
+SETTING	pref:t9_letters@keyboard-us	false	Letters on the keys	Which letters each key types: up to five, a letter may be on more than one key	Input MethodsEnglish9 keys	
+SETTING	pref:EnglishSuggest@keyboard-us	false	Word suggestions	Words that start with what is typed, and fixes of a misspelling. Off, the keys type themselves	Input MethodsEnglishTyping	
+SETTING	pref:english_auto_caps@keyboard-us	false	Capitalize sentences	Shift at the start of a sentence, where the app asks for it	Input MethodsEnglishTyping	capitalizecapitals
+SETTING	pref:english_words@keyboard-us	false	English words	Words you typed or added, offered as you type them; those added, or whose correction you took back once, are never corrected: tap one to have it corrected again	Input MethodsEnglishWords	
+PAGE	page:SharedInput	false	Shared typing	Shared by every input method: prediction, emoji, glide typing, fuzzy pinyin		
+SETTING	pref:key_drawing	false	Drawing on keys		Shared typingEvery input method	
+VALUE	value:key_drawing=Glide	false	Glide typing		Shared typingEvery input methodDrawing on keys	swipe typinggesture typingglide
+VALUE	value:key_drawing=StrokeFilter	false	Stroke filter		Shared typingEvery input methodDrawing on keys	strokes
+VALUE	value:key_drawing=Off	false	Off		Shared typingEvery input methodDrawing on keys	
+SETTING	pref:stroke_lift	false	Stroke filter sensitivity	How far a finger goes before it is a stroke, not a tap of the key. High: short strokes are read; low: a tap that slides is still a tap. Glide typing does not use it	Shared typingEvery input method	
+VALUE	value:stroke_lift=High	false	High		Shared typingEvery input methodStroke filter sensitivity	
+VALUE	value:stroke_lift=Medium	false	Medium		Shared typingEvery input methodStroke filter sensitivity	
+VALUE	value:stroke_lift=Low	false	Low		Shared typingEvery input methodStroke filter sensitivity	
+SETTING	pref:StrokeSingles	false	Single characters on the first page	After a stroke, this many single characters come right after the first candidate	Shared typingEvery input method	stroke filter
+VALUE	value:StrokeSingles=0	false	Off		Shared typingEvery input methodSingle characters on the first page	
+SETTING	pref:auto_pairs	false	Type brackets and quotes in pairs		Shared typingEvery input method	
+SETTING	pref:calculation_replaces_sum	false	Tapping a sum's result replaces the sum		Shared typingEvery input method	
+SETTING	pref:addresses	false	Web and email addresses	What the bar offers in address and email fields	Shared typingEvery input method	
+SETTING	pref:handwriting_pause	false	Pause that ends a character	How long the pen stays up before what is written counts as one character and the next begins: shorter for a fast hand, longer if you pause between strokes	Shared typingHandwriting	
+VALUE	value:handwriting_pause=Fastest	false	Very short (0.3 s)		Shared typingHandwritingPause that ends a character	
+VALUE	value:handwriting_pause=Fast	false	Short (0.5 s)		Shared typingHandwritingPause that ends a character	
+VALUE	value:handwriting_pause=Medium	false	Medium (0.7 s)		Shared typingHandwritingPause that ends a character	
+VALUE	value:handwriting_pause=Slow	false	Long (1 s)		Shared typingHandwritingPause that ends a character	
+VALUE	value:handwriting_pause=Slowest	false	Very long (1.5 s)		Shared typingHandwritingPause that ends a character	
+SETTING	pref:Prediction	false	Suggest the next word	After a word is typed, offer the words likely to follow it	Shared typingChinese input methods	predictionnext word
+SETTING	pref:SpacePicksPrediction	false	Space types the suggestion	While next words are suggested, Space types the first. A Space right after a table committed by itself, or right after a word went in, is still a space	Shared typingChinese input methods	
+SETTING	pref:Emoji	false	Emoji among the candidates	A word that stands for an emoji offers it too: haha 😄, dianzan 👍; none for what is handwritten	Shared typingChinese input methods	
+SETTING	pref:BuiltInPhrases	false	Built-in date and time	Today's date, the time now and the weekday after the words 日期, 时间, 星期; rq, sj, xq in full pinyin too; none for what is handwritten	Shared typingChinese input methods	
+SETTING	pref:ModelLevel	false	Performance level	Higher picks better and uses more battery	Shared typingChinese input methods	batteryslowlagprocessorCPUauto
+VALUE	value:ModelLevel=Auto	false	Auto: suggested from the CPU (this device: medium)		Shared typingChinese input methodsPerformance level	
+VALUE	value:ModelLevel=Low	false	Low: by how common words and pairs are, least battery		Shared typingChinese input methodsPerformance level	
+VALUE	value:ModelLevel=Medium	false	Medium: weighs the whole sentence at every key		Shared typingChinese input methodsPerformance level	
+VALUE	value:ModelLevel=High	false	High: a larger model checks where unsure, most accurate		Shared typingChinese input methodsPerformance level	
+SETTING	pref:CandidateReading	false	Candidate readings	Each character's reading on the candidates, with its tone; the bar gets taller and the candidates wider	Shared typingChinese input methods	show pinyin
+VALUE	value:CandidateReading=Off	false	Off		Shared typingChinese input methodsCandidate readings	
+VALUE	value:CandidateReading=Pinyin	false	Pinyin		Shared typingChinese input methodsCandidate readings	
+VALUE	value:CandidateReading=Zhuyin	false	Zhuyin		Shared typingChinese input methodsCandidate readings	
+SETTING	pref:Fuzzy/NG_GN	false	Fix typos and slipped keys	A key tapped at its edge, by the key next to it, is read as that key too (a tap in its middle is left alone); full pinyin also reads slips such as gn for ng, Shuangpin on the full keyboard the u after j, q, x, y typed with ü's key	Shared typingPinyin (full, shuangpin, 9 keys)	typosautocorrect
+SETTING	pref:LatinWords	false	Type English words	In full pinyin and Shuangpin, as iphone for iPhone or app for APP; on the 9, 14 and 18 keys too	Shared typingPinyin (full, shuangpin, 9 keys)	
+SETTING	pref:Chaizi	false	Characters by their parts	A long press of a key with U, then U (on the full keyboard: u in full pinyin, ⇧U in Shuangpin), then the pinyin of a character's parts: U niu niu niu 犇. Off, Shuangpin's strokes after U are off too	Shared typingPinyin (full, shuangpin, 9 keys)	characters by their partspartsradicalsrare charactersShuangpin partsU key
+SETTING	pref:Abbreviations	false	Initials alone	Words by their initials: zg for 中国, wsm for 为什么. Off, only whole syllables and the last one still being typed; in Shuangpin, on the 9 keys and in Zhuyin too	Shared typingPinyin (full, shuangpin, 9 keys)	
+SETTING	pref:Fuzzy	false	Fuzzy pinyin		Shared typingPinyin (full, shuangpin, 9 keys)	fuzzy
+VALUE	value:Fuzzy=V_U	false	u ↔ v		Shared typingPinyin (full, shuangpin, 9 keys)Fuzzy pinyin	
+VALUE	value:Fuzzy=AN_ANG	false	an ↔ ang		Shared typingPinyin (full, shuangpin, 9 keys)Fuzzy pinyin	
+VALUE	value:Fuzzy=EN_ENG	false	en ↔ eng		Shared typingPinyin (full, shuangpin, 9 keys)Fuzzy pinyin	
+VALUE	value:Fuzzy=IAN_IANG	false	ian ↔ iang		Shared typingPinyin (full, shuangpin, 9 keys)Fuzzy pinyin	
+VALUE	value:Fuzzy=IN_ING	false	in ↔ ing		Shared typingPinyin (full, shuangpin, 9 keys)Fuzzy pinyin	
+VALUE	value:Fuzzy=U_OU	false	u ↔ ou		Shared typingPinyin (full, shuangpin, 9 keys)Fuzzy pinyin	
+VALUE	value:Fuzzy=UAN_UANG	false	uan ↔ uang		Shared typingPinyin (full, shuangpin, 9 keys)Fuzzy pinyin	
+VALUE	value:Fuzzy=C_CH	false	c ↔ ch		Shared typingPinyin (full, shuangpin, 9 keys)Fuzzy pinyin	
+VALUE	value:Fuzzy=F_H	false	f ↔ h		Shared typingPinyin (full, shuangpin, 9 keys)Fuzzy pinyin	
+VALUE	value:Fuzzy=L_N	false	l ↔ n		Shared typingPinyin (full, shuangpin, 9 keys)Fuzzy pinyin	
+VALUE	value:Fuzzy=L_R	false	l ↔ r		Shared typingPinyin (full, shuangpin, 9 keys)Fuzzy pinyin	
+VALUE	value:Fuzzy=S_SH	false	s ↔ sh		Shared typingPinyin (full, shuangpin, 9 keys)Fuzzy pinyin	
+VALUE	value:Fuzzy=Z_ZH	false	z ↔ zh		Shared typingPinyin (full, shuangpin, 9 keys)Fuzzy pinyin	
+SETTING	pref:address_email_suffixes_row	false	Email endings		Shared typingWeb and email addresses	
+SETTING	pref:address_url_suffixes_row	false	Web address endings		Shared typingWeb and email addresses	
+SETTING	pref:address_remember_row	false	Remember email addresses typed	Offered again in email fields by what is typed, before the endings. Turned off, none is offered or remembered; those kept stay, and come back when it is on again. Forget all deletes them. Nothing is remembered in incognito fields	Shared typingWeb and email addresses	
+SETTING	pref:address_remembered_row	false	Remembered addresses	Forget all	Shared typingWeb and email addresses	
+PAGE	page:PinyinDict	false	Words and phrases	Your words, imported dictionaries, custom phrases		dictionarydictionariesbase dictionary
+SETTING	pref:imported_lists	false	Imported lists	Lists imported from other input methods, each undone whole	Words and phrases	
+SETTING	pref:import_dict	false	Import a dictionary	.txt, .dict and Sogou .scel files	Words and phrases	
+PAGE	page:UserWords	false	User dictionary		Words and phrases	my wordslearned words
+SETTING	pref:learning_use_habits	false	Use my typing habits	Off, the keyboard is as just installed: it learns nothing and uses nothing of yours but the blocks. For lending the phone; the same switch as in ⋯	Words and phrasesUser dictionary	
+SETTING	pref:learning_auto_backup	false	Back up automatically	Every 7 typing days, the newest 2 kept, in the keyboard's own folder: no other app can read them, and uninstalling the keyboard deletes them	Words and phrasesUser dictionary	
+SETTING	pref:user_words_added	false	Words you added		Words and phrasesUser dictionary	
+SETTING	pref:user_words_learned	false	Words learned as you type		Words and phrasesUser dictionary	
+SETTING	pref:user_words_blocked	false	Blocked words		Words and phrasesUser dictionary	
+SETTING	pref:learned_no_predict	false	Suggestions turned off		Words and phrasesUser dictionary	
+SETTING	pref:learned_pins	false	Pinned words		Words and phrasesUser dictionary	
+SETTING	pref:learned_demoted	false	Moved-down words		Words and phrasesUser dictionary	
+SETTING	pref:english_words	false	English words		Words and phrasesUser dictionary	
+SETTING	pref:learning_clear_learned	false	Clear what was learned	The orders and counts learned as you typed; your words, pins and blocks stay	Words and phrasesUser dictionary	
+SETTING	pref:learning_backups	false	Learning backups	Restore one, or save a copy where you can see it	Words and phrasesUser dictionary	
+SETTING	pref:export_words	false	Export	All of the user dictionary as one file: your words, the imported ones, pins, blocks and the order learned (the same as a learning backup saved). To bring it back or use it on another phone, pick it in Words and phrases → Import a dictionary.	Words and phrasesUser dictionary	
+PAGE	page:LearningBackups	false	Learning backups		Words and phrasesUser dictionary	
+SETTING	pref:learning_restore	false	Restore from a backup	A backup or a word list exported from this keyboard, merged with what this phone has	Words and phrasesUser dictionaryLearning backups	
+SETTING	pref:learning_save_copy	false	Save a copy where you can see it	Kept when the keyboard is uninstalled	Words and phrasesUser dictionaryLearning backups	
+SETTING	pref:learning_revert	false	Undo the last restore	Everything back to how it was before the last restore	Words and phrasesUser dictionaryLearning backups	
+PAGE	page:PinyinCustomPhrase	false	Custom phrases		Words and phrases	shortcutstext expansion
+SETTING	view:phrases/import	false	Import		Words and phrasesCustom phrases	
+SETTING	view:phrases/export	false	Export		Words and phrasesCustom phrases	
+PAGE	page:CommonWords	false	Common words		Words and phrases	
+SETTING	view:common/import	false	Import		Words and phrasesCommon words	
+SETTING	view:common/export	false	Export		Words and phrasesCommon words	
+SETTING	view:common/delete_all	false	Delete all		Words and phrasesCommon words	
+PAGE	page:RareChars	false	Rare characters		Words and phrases	rare characters
+SETTING	view:rare/switch	false	Hold back rare characters		Words and phrasesRare characters	
+SETTING	view:rare/group/EXT	false	Extensions		Words and phrasesRare characters	
+SETTING	view:rare/group/L3	false	Level 3		Words and phrasesRare characters	
+SETTING	view:rare/group/TRAD	false	Traditional		Words and phrasesRare characters	
+SETTING	view:rare/group/OUT	false	Other unlisted		Words and phrasesRare characters	
+SETTING	view:rare/undo	false	Undo		Words and phrasesRare characters	
+SETTING	view:rare/reset	false	Restore defaults		Words and phrasesRare characters	
+PAGE	page:QuickPhrase	false	Quick input		Words and phrases	kaomojiLaTeXemoji codes
+SETTING	view:quick/table/emoji.mb	false	Kaomoji (words such as yawn, happy)		Words and phrasesQuick input	
+SETTING	view:quick/table/emoji-eac.mb	false	Emoji codes (such as :smile:)		Words and phrasesQuick input	
+SETTING	view:quick/table/latex.mb	false	LaTeX symbols (such as \\alpha)		Words and phrasesQuick input	
+SETTING	view:quick/new_folder	false	+ Folder		Words and phrasesQuick input	
+SETTING	view:quick/import	false	Import		Words and phrasesQuick input	
+SETTING	view:quick/export	false	Export		Words and phrasesQuick input	
+PAGE	page:Theme	false	Look	Themes, layouts, keyboard size, one-handed / split / floating		skincolorsbackground
+SETTING	pref:keyboard_height_level	false	Keyboard height		LookSize	keyboard sizebiggersmaller
+VALUE	value:keyboard_height_level=0	false	Follow the theme		LookSizeKeyboard height	
+VALUE	value:keyboard_height_level=1	false	Compact		LookSizeKeyboard height	
+VALUE	value:keyboard_height_level=2	false	Low		LookSizeKeyboard height	
+VALUE	value:keyboard_height_level=3	false	Standard		LookSizeKeyboard height	
+VALUE	value:keyboard_height_level=4	false	Tall		LookSizeKeyboard height	
+VALUE	value:keyboard_height_level=5	false	Taller		LookSizeKeyboard height	
+SETTING	pref:keyboard_side_padding_level	false	Keyboard side padding		LookSize	
+VALUE	value:keyboard_side_padding_level=0	false	Follow the theme		LookSizeKeyboard side padding	
+VALUE	value:keyboard_side_padding_level=1	false	None		LookSizeKeyboard side padding	
+VALUE	value:keyboard_side_padding_level=2	false	Narrow		LookSizeKeyboard side padding	
+VALUE	value:keyboard_side_padding_level=3	false	Wide		LookSizeKeyboard side padding	
+SETTING	pref:keyboard_bottom_padding_level	false	Keyboard bottom padding		LookSize	
+VALUE	value:keyboard_bottom_padding_level=0	false	Follow the theme		LookSizeKeyboard bottom padding	
+VALUE	value:keyboard_bottom_padding_level=1	false	Flush		LookSizeKeyboard bottom padding	
+VALUE	value:keyboard_bottom_padding_level=2	false	None		LookSizeKeyboard bottom padding	
+VALUE	value:keyboard_bottom_padding_level=3	false	A little		LookSizeKeyboard bottom padding	
+VALUE	value:keyboard_bottom_padding_level=4	false	More		LookSizeKeyboard bottom padding	
+SETTING	pref:code_row_style	false	Code row		LookSize	composingpreedit
+VALUE	value:code_row_style=Embedded	false	In the keyboard		LookSizeCode row	
+VALUE	value:code_row_style=Floating	false	Over the keyboard		LookSizeCode row	
+VALUE	value:code_row_style=InField	false	In the text box (experimental)		LookSizeCode row	
+SETTING	pref:candidate_text_size	false	Candidate text size		LookSize	font sizetext size
+SETTING	pref:candidate_first_block	false	Highlight the first candidate	While typing, a light block behind the candidate space commits	LookSize	highlightfirst candidate
+SETTING	pref:keyboard_style_portrait_list	false	Portrait keyboard style		LookSize	
+VALUE	value:keyboard_style_portrait_list=0	false	Normal		LookSizePortrait keyboard style	
+VALUE	value:keyboard_style_portrait_list=1	false	Split		LookSizePortrait keyboard style	split keyboard
+VALUE	value:keyboard_style_portrait_list=2	false	Floating		LookSizePortrait keyboard style	
+VALUE	value:keyboard_style_portrait_list=3	false	One-handed		LookSizePortrait keyboard style	one-handed
+SETTING	pref:keyboard_style_landscape_list	false	Landscape keyboard style		LookSize	
+VALUE	value:keyboard_style_landscape_list=0	false	Normal		LookSizeLandscape keyboard style	
+VALUE	value:keyboard_style_landscape_list=1	false	Split		LookSizeLandscape keyboard style	split keyboard
+VALUE	value:keyboard_style_landscape_list=2	false	Floating		LookSizeLandscape keyboard style	
+VALUE	value:keyboard_style_landscape_list=3	false	One-handed		LookSizeLandscape keyboard style	one-handed
+SETTING	pref:split_dock	false	Other panels when split		LookSize	
+VALUE	value:split_dock=Right	false	Right side		LookSizeOther panels when split	
+VALUE	value:split_dock=Left	false	Left side		LookSizeOther panels when split	
+VALUE	value:split_dock=Full	false	Full width		LookSizeOther panels when split	
+SETTING	pref:floating_handle	false	Floating keyboard handle		LookSize	floating keyboard
+VALUE	value:floating_handle=Bottom	false	Bottom		LookSizeFloating keyboard handle	
+VALUE	value:floating_handle=Top	false	Top		LookSizeFloating keyboard handle	
+SETTING	pref:always_show_floating_handle	false	Always show the floating handle		LookSize	
+SETTING	pref:pet_above	false	Let the pet stand on the keyboard	A theme's pet that stands on the keyboard's top edge leans out over the app; off, it sits at the bar's end	LookSize	
+SETTING	pref:key_border_choice	false	Key borders		LookKey style	
+VALUE	value:key_border_choice=FollowTheme	false	Follow the theme		LookKey styleKey borders	
+VALUE	value:key_border_choice=On	false	Borders		LookKey styleKey borders	
+VALUE	value:key_border_choice=Off	false	No borders		LookKey styleKey borders	
+SETTING	pref:key_h_spacing_choice	false	Key spacing, across		LookKey style	key spacinggap
+VALUE	value:key_h_spacing_choice=FollowTheme	false	Follow the theme		LookKey styleKey spacing, across	
+VALUE	value:key_h_spacing_choice=Compact	false	Compact		LookKey styleKey spacing, across	
+VALUE	value:key_h_spacing_choice=Standard	false	Standard		LookKey styleKey spacing, across	
+VALUE	value:key_h_spacing_choice=Loose	false	Roomy		LookKey styleKey spacing, across	
+SETTING	pref:key_v_spacing_choice	false	Key spacing, up and down		LookKey style	key spacinggap
+VALUE	value:key_v_spacing_choice=FollowTheme	false	Follow the theme		LookKey styleKey spacing, up and down	
+VALUE	value:key_v_spacing_choice=VeryCompact	false	Very compact		LookKey styleKey spacing, up and down	
+VALUE	value:key_v_spacing_choice=Compact	false	Compact		LookKey styleKey spacing, up and down	
+VALUE	value:key_v_spacing_choice=Standard	false	Standard		LookKey styleKey spacing, up and down	
+VALUE	value:key_v_spacing_choice=Loose	false	Roomy		LookKey styleKey spacing, up and down	
+SETTING	pref:key_radius_choice	false	Key corners		LookKey style	
+VALUE	value:key_radius_choice=FollowTheme	false	Follow the theme		LookKey styleKey corners	
+VALUE	value:key_radius_choice=Square	false	Square		LookKey styleKey corners	
+VALUE	value:key_radius_choice=Rounded	false	Rounded		LookKey styleKey corners	
+VALUE	value:key_radius_choice=Round	false	Round		LookKey styleKey corners	
+SETTING	pref:follow_system_dark_mode	false	Follow system light/dark theme	Override manual theme selection	LookLight and dark	dark modenight mode
+SETTING	pref:light_mode_theme	false	Light mode theme		LookLight and dark	
+SETTING	pref:dark_mode_theme	false	Dark mode theme		LookLight and dark	
+SETTING	pref:disable_animation	false	Disable animation		LookAnimation	animation
+SETTING	pref:keyboard_motion	false	Keyboard motion	Keys fade and move as the theme says. Off in battery saver, when system animations are removed and with Disable animation	LookAnimation	animation
+SETTING	view:theme/monet	false	Dynamic color		Look	
+SETTING	view:theme/material	false	Material		Look	
+SETTING	view:theme/pixel	false	Pixel		Look	
+SETTING	view:theme/amoled-black	false	AMOLED Black		Look	
+PAGE	page:Keys	false	Keys	Long press, swipes, the space key, the characters on the keys		
+SETTING	pref:popup_on_key_press	false	Popup on key press		KeysKey faces	
+SETTING	pref:letter_case	false	Letter case on Chinese keys		KeysKey faces	
+VALUE	value:letter_case=Lower	false	Always lowercase		KeysKey facesLetter case on Chinese keys	
+VALUE	value:letter_case=Shift	false	Follow Shift		KeysKey facesLetter case on Chinese keys	
+VALUE	value:letter_case=Upper	false	Always uppercase		KeysKey facesLetter case on Chinese keys	
+SETTING	pref:keyboard_long_press_delay_level	false	Key long press delay		KeysLong press and swipes	
+VALUE	value:keyboard_long_press_delay_level=0	false	Short		KeysLong press and swipesKey long press delay	
+VALUE	value:keyboard_long_press_delay_level=1	false	Medium		KeysLong press and swipesKey long press delay	
+VALUE	value:keyboard_long_press_delay_level=2	false	Long		KeysLong press and swipesKey long press delay	
+SETTING	pref:swipe_up	false	Swipe up		KeysLong press and swipes	
+SETTING	pref:swipe_up_position	false	Swipe up mark position		KeysLong press and swipes	
+VALUE	value:swipe_up_position=TopRight	false	Top right		KeysLong press and swipesSwipe up mark position	
+VALUE	value:swipe_up_position=BottomRight	false	Bottom right		KeysLong press and swipesSwipe up mark position	
+VALUE	value:swipe_up_position=TopLeft	false	Top left		KeysLong press and swipesSwipe up mark position	
+VALUE	value:swipe_up_position=BottomLeft	false	Bottom left		KeysLong press and swipesSwipe up mark position	
+VALUE	value:swipe_up_position=Top	false	Top		KeysLong press and swipesSwipe up mark position	
+VALUE	value:swipe_up_position=Bottom	false	Bottom		KeysLong press and swipesSwipe up mark position	
+VALUE	value:swipe_up_position=None	false	None		KeysLong press and swipesSwipe up mark position	
+SETTING	pref:swipe_down	false	Swipe down		KeysLong press and swipes	
+SETTING	pref:swipe_down_position	false	Swipe down mark position		KeysLong press and swipes	
+VALUE	value:swipe_down_position=TopRight	false	Top right		KeysLong press and swipesSwipe down mark position	
+VALUE	value:swipe_down_position=BottomRight	false	Bottom right		KeysLong press and swipesSwipe down mark position	
+VALUE	value:swipe_down_position=TopLeft	false	Top left		KeysLong press and swipesSwipe down mark position	
+VALUE	value:swipe_down_position=BottomLeft	false	Bottom left		KeysLong press and swipesSwipe down mark position	
+VALUE	value:swipe_down_position=Top	false	Top		KeysLong press and swipesSwipe down mark position	
+VALUE	value:swipe_down_position=Bottom	false	Bottom		KeysLong press and swipesSwipe down mark position	
+VALUE	value:swipe_down_position=None	false	None		KeysLong press and swipesSwipe down mark position	
+SETTING	pref:space_long_press_behavior	false	Long press on space		KeysSpace and language key	Space key long press behavior
+VALUE	value:space_long_press_behavior=None	false	None		KeysSpace and language keyLong press on space	
+VALUE	value:space_long_press_behavior=Enumerate	false	Enumerate input methods		KeysSpace and language keyLong press on space	
+VALUE	value:space_long_press_behavior=ToggleActivate	false	Toggle input method activate state		KeysSpace and language keyLong press on space	
+VALUE	value:space_long_press_behavior=ShowPicker	false	Show input method picker dialog		KeysSpace and language keyLong press on space	
+VALUE	value:space_long_press_behavior=Voice	false	Voice input		KeysSpace and language keyLong press on space	voicespeechmicrophonedictation
+SETTING	pref:space_swipe_move_cursor	false	Swipe space to move the cursor		KeysSpace and language key	cursorSwipe on space key to move cursor
+SETTING	pref:show_lang_switch_key	false	Show language switch key		KeysSpace and language key	
+PAGE	page:PopupOverrides	false	Key characters and shortcuts	What a long press offers, and what swiping up and down does: the first of the long press, a shortcut (select all, copy, paste, undo), a text	Keys	long pressshortcuts
+SETTING	view:keys/board/full	false	Full		KeysKey characters and shortcuts	
+SETTING	view:keys/board/t9	false	9 keys		KeysKey characters and shortcuts	
+SETTING	view:keys/board/g14	false	14 keys		KeysKey characters and shortcuts	
+SETTING	view:keys/board/g18	false	18 keys		KeysKey characters and shortcuts	
+SETTING	view:keys/board/zy9	false	Zhuyin 9 keys		KeysKey characters and shortcuts	
+SETTING	view:keys/board/zyfull	false	Zhuyin full		KeysKey characters and shortcuts	
+SETTING	view:keys/board/num	false	Number pad		KeysKey characters and shortcuts	
+SETTING	view:keys/board/scroll	false	Scroll lists		KeysKey characters and shortcuts	scroll listsymbol columnleft column
+SETTING	view:keys/board/fn	false	Function keys		KeysKey characters and shortcuts	
+SETTING	view:keys/board/pet	false	Pet		KeysKey characters and shortcuts	
+SETTING	view:keys/board/layout:stroke	false	Stroke		KeysKey characters and shortcuts	
+SETTING	view:keys/scroll/nine	false	Scroll lists · Nine keys		KeysKey characters and shortcuts	
+SETTING	view:keys/scroll/nine-english	false	Scroll lists · Nine keys, English		KeysKey characters and shortcuts	
+SETTING	view:keys/scroll/number	false	Scroll lists · Number pad		KeysKey characters and shortcuts	
+SETTING	view:keys/scroll/url	false	Scroll lists · Web address		KeysKey characters and shortcuts	
+SETTING	view:keys/scroll/email	false	Scroll lists · Email		KeysKey characters and shortcuts	
+SETTING	view:keys/pet/tap	false	Pet · Tap		KeysKey characters and shortcuts	
+SETTING	view:keys/pet/double	false	Pet · Double tap		KeysKey characters and shortcuts	
+SETTING	view:keys/pet/swipe	false	Pet · Swipe		KeysKey characters and shortcuts	
+SETTING	view:keys/pet/reset	false	Put the pet back		KeysKey characters and shortcuts	
+SETTING	view:keys/presets	false	Presets		KeysKey characters and shortcuts	
+SETTING	view:keys/flip	false	Flip up and down		KeysKey characters and shortcuts	
+SETTING	view:keys/multi	false	Select keys		KeysKey characters and shortcuts	
+SETTING	view:keys/undo	false	Undo		KeysKey characters and shortcuts	
+SETTING	view:keys/reset_all	false	Reset all		KeysKey characters and shortcuts	
+COMMAND	cmd:select_all	false	Select all		KeysKey characters and shortcuts	
+COMMAND	cmd:copy	false	Copy		KeysKey characters and shortcuts	
+COMMAND	cmd:cut	false	Cut		KeysKey characters and shortcuts	
+COMMAND	cmd:paste	false	Paste		KeysKey characters and shortcuts	
+COMMAND	cmd:undo	false	Undo		KeysKey characters and shortcuts	
+COMMAND	cmd:redo	false	Redo		KeysKey characters and shortcuts	
+COMMAND	cmd:clear	false	Clear		KeysKey characters and shortcuts	
+COMMAND	cmd:restore	false	Restore what was deleted		KeysKey characters and shortcuts	
+COMMAND	cmd:field_start	false	To the start		KeysKey characters and shortcuts	
+COMMAND	cmd:field_end	false	To the end		KeysKey characters and shortcuts	
+COMMAND	cmd:select_to_start	false	Select to start		KeysKey characters and shortcuts	
+COMMAND	cmd:select_to_end	false	Select to end		KeysKey characters and shortcuts	
+COMMAND	cmd:edit_menu	false	Edit menu		KeysKey characters and shortcuts	
+COMMAND	cmd:swipe_select	false	Swipe to select		KeysKey characters and shortcuts	
+COMMAND	cmd:clipboard	false	Clipboard		KeysKey characters and shortcuts	
+COMMAND	cmd:quick_input	false	Quick input		KeysKey characters and shortcuts	
+COMMAND	cmd:emoji	false	Emoji		KeysKey characters and shortcuts	
+COMMAND	cmd:voice	false	Voice input		KeysKey characters and shortcuts	voicespeechmicrophonedictation
+COMMAND	cmd:trad_simp	false	Traditional / Simplified		KeysKey characters and shortcuts	traditionalsimplified
+COMMAND	cmd:choose_keyboard	false	Choose keyboard		KeysKey characters and shortcuts	
+COMMAND	cmd:switch_input_method	false	Switch input method		KeysKey characters and shortcuts	globelanguage
+COMMAND	cmd:choose_input_method	false	Choose input method		KeysKey characters and shortcuts	globelanguage
+COMMAND	cmd:hide_keyboard	false	Hide keyboard		KeysKey characters and shortcuts	
+COMMAND	cmd:stroke	false	Strokes: horizontal, vertical, left-falling, dot, turning		KeysKey characters and shortcuts	stroke filter
+PAGE	page:ToolbarButtons	false	Toolbar buttons	Order the buttons above the keyboard and choose which show. The menu key is always there; with none of those above the line to show, it is ⋯ and opens the menu	Keys	toolbarword suggestions
+SETTING	view:toolbar/reset	false	Reset to default		KeysToolbar buttons	
+PAGE	page:Voice	false	Voice input	End mark, voice writing, pause playback, voice pack		voicespeechmicrophonedictation
+SETTING	pref:voice_pause_playback	false	Pause playback while talking	Music and videos in other apps pause while you speak and go on afterwards	Voice inputTalking	Pause playback during voice input
+SETTING	pref:voice_end_mark	false	Full stop at the end		Voice inputWritten text	Full stop at the end of voice text
+VALUE	value:voice_end_mark=Auto	false	By the field: none in chats, search boxes and one-line fields		Voice inputWritten textFull stop at the end	
+VALUE	value:voice_end_mark=Keep	false	As spoken (one-line fields still none)		Voice inputWritten textFull stop at the end	
+VALUE	value:voice_end_mark=Drop	false	Never		Voice inputWritten textFull stop at the end	
+SETTING	pref:voice_engine	false	Voice pack		Voice input	Voice recognition
+SETTING	pref:voice_how_to_talk	false	How to start talking		Voice inputTalking	
+SETTING	pref:learning_voice_ask	false	Ask to remember after a fix	A word voice got wrong, deleted whole and typed again in pinyin or handwriting as one that reads the same, tones and all: asked once whether voice should remember it. Only “Remember” adds it to your words	Voice inputWritten text	Ask after fixing voice's words
+PAGE	page:VoiceWriting	false	Voice writing	Write what voice types another way: units as symbols, or your own “said → written”	Voice inputWritten text	
+SETTING	view:voicewriting/units	false	Units as symbols	Units after a number: 50毫克 → 50mg, 3公里 → 3km, 20摄氏度 → 20℃	Voice inputWritten textVoice writing	
+SETTING	view:voicewriting/import	false	Import		Voice inputWritten textVoice writing	
+SETTING	view:voicewriting/export	false	Export		Voice inputWritten textVoice writing	
+SETTING	view:voicewriting/delete_all	false	Delete all		Voice inputWritten textVoice writing	
+PAGE	page:SoundAndVibration	false	Sound & vibration	Key sound, vibration		
+SETTING	pref:haptic_on_keypress	false	Haptic feedback on keypress		Sound & vibration	hapticvibrate
+VALUE	value:haptic_on_keypress=FollowingSystem	false	Follow system settings		Sound & vibrationHaptic feedback on keypress	
+VALUE	value:haptic_on_keypress=Enabled	false	Enabled		Sound & vibrationHaptic feedback on keypress	
+VALUE	value:haptic_on_keypress=Disabled	false	Disabled		Sound & vibrationHaptic feedback on keypress	
+SETTING	pref:vibration_strength_level	false	Vibration strength		Sound & vibration	
+VALUE	value:vibration_strength_level=0	false	System default		Sound & vibrationVibration strength	
+VALUE	value:vibration_strength_level=1	false	Light		Sound & vibrationVibration strength	
+VALUE	value:vibration_strength_level=2	false	Medium		Sound & vibrationVibration strength	
+VALUE	value:vibration_strength_level=3	false	Strong		Sound & vibrationVibration strength	
+SETTING	pref:sound_on_keypress	false	Sound on keypress		Sound & vibration	soundclick
+VALUE	value:sound_on_keypress=FollowingSystem	false	Follow system settings		Sound & vibrationSound on keypress	
+VALUE	value:sound_on_keypress=Enabled	false	Enabled		Sound & vibrationSound on keypress	
+VALUE	value:sound_on_keypress=Disabled	false	Disabled		Sound & vibrationSound on keypress	
+SETTING	pref:key_sound_source	false	Keypress sound tone		Sound & vibration	
+VALUE	value:key_sound_source=FollowTheme	false	Follow theme		Sound & vibrationKeypress sound tone	
+VALUE	value:key_sound_source=System	false	System		Sound & vibrationKeypress sound tone	
+SETTING	pref:button_sound_volume	false	Keypress sound volume		Sound & vibration	
+PAGE	page:Clipboard	false	Clipboard and emoji	Clipboard history, emoji skin tone		favoritescopy history
+SETTING	pref:clipboard_enable	false	Clipboard listening		Clipboard and emojiClipboard	
+SETTING	pref:clipboard_limit	false	Clipboard history limit		Clipboard and emojiClipboard	unlimited
+SETTING	pref:clipboard_move_used_first	false	Move pasted entries to the top	Entries pasted from Recent (also from the bar's suggestion and Split into words) go to the top. Off: ordered by when they were copied.	Clipboard and emojiClipboard	
+SETTING	pref:clipboard_suggestion	false	Show clipboard suggestions		Clipboard and emojiClipboard	
+SETTING	pref:clipboard_return_after_paste	false	Back to the keyboard after pasting		Clipboard and emojiClipboard	
+SETTING	pref:clipboard_mask_sensitive	false	Mask sensitive data (such as passwords)		Clipboard and emojiClipboard	
+SETTING	pref:clipboard_clear_urls	false	Remove tracking parameters from links	Clean copied links with ClearURLs rules before they enter clipboard history. The system clipboard is left unchanged.	Clipboard and emojiClipboard	
+SETTING	pref:default_emoji_skin_tone	false	Default emoji skin tone modifier		Clipboard and emojiEmoji	
+VALUE	value:default_emoji_skin_tone=Default	false	No modifier		Clipboard and emojiEmojiDefault emoji skin tone modifier	
+VALUE	value:default_emoji_skin_tone=Type_1_2	false	🏻 Type-1-2		Clipboard and emojiEmojiDefault emoji skin tone modifier	
+VALUE	value:default_emoji_skin_tone=Type_3	false	🏼 Type-3		Clipboard and emojiEmojiDefault emoji skin tone modifier	
+VALUE	value:default_emoji_skin_tone=Type_4	false	🏽 Type-4		Clipboard and emojiEmojiDefault emoji skin tone modifier	
+VALUE	value:default_emoji_skin_tone=Type_5	false	🏾 Type-5		Clipboard and emojiEmojiDefault emoji skin tone modifier	
+VALUE	value:default_emoji_skin_tone=Type_6	false	🏿 Type-6		Clipboard and emojiEmojiDefault emoji skin tone modifier	
+PAGE	page:HardwareKeyboard	false	Physical keyboard	Candidate window, shortcuts, candidates per page		
+SETTING	pref:show_candidates_window	false	Show candidates window		Physical keyboard	
+VALUE	value:show_candidates_window=SystemDefault	false	System default		Physical keyboardShow candidates window	
+VALUE	value:show_candidates_window=InputDevice	false	Depends on input device		Physical keyboardShow candidates window	
+VALUE	value:show_candidates_window=Disabled	false	Disabled		Physical keyboardShow candidates window	
+SETTING	pref:hardware_switch_shortcuts	false	Hardware keyboard shortcuts	Shift alone or Ctrl+Space switches between Chinese and English, Ctrl+Shift goes to the next input method	Physical keyboard	Ctrl+Spaceswitch shortcut
+SETTING	pref:candidates_window_orientation	false	Candidates list orientation		Physical keyboard	
+VALUE	value:candidates_window_orientation=Automatic	false	Automatic		Physical keyboardCandidates list orientation	
+VALUE	value:candidates_window_orientation=Horizontal	false	Horizontal		Physical keyboardCandidates list orientation	
+VALUE	value:candidates_window_orientation=Vertical	false	Vertical		Physical keyboardCandidates list orientation	
+SETTING	pref:candidates_window_font_size	false	Floating candidate window text size		Physical keyboard	
+SETTING	pref:PageSize	false	Candidates per page	Only in the physical keyboard's candidate window; every input method's, English too	Physical keyboard	
+PAGE	page:Backup	false	Backup and restore	Settings, words, themes and clipboard history in one file		exportnew phonemigrate
+SETTING	pref:export_user_data	false	Back up everything	Settings, words learned and added, custom phrases, themes and the clipboard history (copied passwords too), in one file	Backup and restore	
+SETTING	pref:import_user_data	false	Restore a backup		Backup and restore	
+PAGE	page:Packs	false	Resource packs	The dictionaries and models: import the text pack (and the voice pack)		
+SETTING	pref:pack_text	false	Text pack		Resource packs	
+SETTING	pref:pack_voice	false	Voice pack		Resource packs	
+SETTING	pref:pack_import	false	Import packs	Pick the .youmopack files (several at once if you like)	Resource packs	
+SETTING	pref:app_language	false	App language			languageChinese中文
+PAGE	page:Developer	true	Developer			
+SETTING	pref:real_time_logs	true	Real-time logs		Developer	
+SETTING	pref:verbose_log	true	Verbose logging		Developer	
+SETTING	pref:editor_info_inspector	true	EditorInfo Inspector		Developer	
+SETTING	pref:restart_fcitx	true	Restart fcitx instance		Developer	
+SETTING	pref:clear_clipboard_db	true	Clear clipboard database		Developer	
+SETTING	pref:capture_heap_dump	true	Capture heap dump		Developer	
+PAGE	page:About	false	About			
+SETTING	pref:privacy_policy	false	Privacy policy		About	
+SETTING	pref:open_source_licenses	false	Open source licenses		About	
+SETTING	pref:source_code	false	Source code		About	
+SETTING	pref:license	false	License		About	
+SETTING	pref:current_version	false	Current version		About	
+SETTING	pref:version_intros	false	Version intros		About	
+SETTING	pref:build_git_hash	false	Build Git hash		About	
+SETTING	pref:build_time	false	Commit time		About	
+SETTING	pref:engine_data	false	Engine data		About	
+SETTING	pref:device_processor	false	This device's processor		About	batteryslowlagprocessorCPUauto
+PAGE	page:Intros	false	Version intros		About	new featureswhat's newrelease notes
+SETTING	pref:intro_0.7.0	false	0.7.0	Long phrases、Enhanced voice and voice writing、Shuangpin types by parts too、The grouped keys type by parts	AboutVersion intros	

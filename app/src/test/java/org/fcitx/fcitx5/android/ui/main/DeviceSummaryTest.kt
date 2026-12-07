@@ -6,23 +6,28 @@ package org.fcitx.fcitx5.android.ui.main
 
 import android.os.Build
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.ThisDevice
 import org.fcitx.fcitx5.android.device.CoreFacts
 import org.fcitx.fcitx5.android.device.CpuFacts
 import org.fcitx.fcitx5.android.device.DeviceProfile
-import org.fcitx.fcitx5.android.device.DeviceProfiles
 import org.fcitx.fcitx5.android.device.Midr
 import org.fcitx.fcitx5.android.device.ProfileStore
+import org.fcitx.fcitx5.android.engine.rs.InternalException
+import org.fcitx.fcitx5.android.engine.rs.RustDeviceProfiles
 import org.fcitx.fcitx5.android.host.ModelChoice
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodSettings
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class, qualifiers = "zh-rCN")
@@ -40,7 +45,7 @@ class DeviceSummaryTest {
 
     @After
     fun forget() {
-        ThisDevice.profiles = DeviceProfiles(Store(), "", { ThisDevice.TEST_FACTS }, null)
+        ThisDevice.profiles = RustDeviceProfiles(Store(), "", { ThisDevice.TEST_FACTS }, null)::get
     }
 
     private class Store : ProfileStore {
@@ -81,9 +86,56 @@ class DeviceSummaryTest {
         assertEquals(DeviceProfile.of(ThisDevice.TEST_FACTS), ThisDevice.profile)
     }
 
+    // no decision without the library: the settings say so, nothing throws
+    @Test
+    fun withoutTheEngineTheLevelSaysItDidNotLoad() {
+        ThisDevice.profiles = { throw UnsatisfiedLinkError("no youmo_engine_ffi") }
+        assertNull(ThisDevice.profile)
+        assertEquals("自动：根据 CPU 性能推荐（本机：引擎加载失败）", InputMethodSettings.modelLevelLabel(context, ModelChoice.AUTO.key))
+        // no engine runs without the library: an earlier test's Rust engine in this sandbox is not this one's
+        val hook = ThisDevice.rustKernel
+        try {
+            ThisDevice.rustKernel = { null }
+            assertEquals("JVM", ThisDevice.kernelName)
+        } finally {
+            ThisDevice.rustKernel = hook
+        }
+        assertNull(ThisDevice.warm())
+    }
+
+    // a panic in the decision (uniffi's InternalException) as the library missing; tried once, not at each read
+    @Test
+    fun aPanicInTheDecisionSaysTheEngineFailed() {
+        var tries = 0
+        ThisDevice.profiles = {
+            tries++
+            throw InternalException("panicked")
+        }
+        assertNull(ThisDevice.profile)
+        assertEquals("自动：根据 CPU 性能推荐（本机：引擎加载失败）", InputMethodSettings.modelLevelLabel(context, ModelChoice.AUTO.key))
+        assertNull(ThisDevice.profile)
+        assertEquals(1, tries)
+    }
+
+    // the docs say what the settings show without the library
+    @Test
+    fun theDocsSayWhatTheSettingsShowWithoutTheEngine() {
+        ThisDevice.profiles = { throw UnsatisfiedLinkError("no youmo_engine_ffi") }
+        val shown = listOf(
+            InputMethodSettings.modelLevelLabel(context, ModelChoice.AUTO.key),
+            context.getString(R.string.search_settings_engine_failed),
+            context.getString(R.string.engine_failed_to_load),
+        )
+        for (doc in listOf("faq.md", "settings.md")) {
+            val text = File("../docs/$doc").readText()
+            val missing = shown.filter { "「$it」" !in text }
+            assertTrue("$doc: $missing", missing.isEmpty())
+        }
+    }
+
     @Test
     fun theLevelSaysWhatAutoIsHere() {
-        ThisDevice.profiles = DeviceProfiles(Store(), "", { sixT }, null)
+        ThisDevice.profiles = RustDeviceProfiles(Store(), "", { sixT }, null)::get
         assertEquals("自动：根据 CPU 性能推荐（本机：中）", InputMethodSettings.modelLevelLabel(context, ModelChoice.AUTO.key))
         assertEquals("高档：拿不准时用大模型复核，最准", InputMethodSettings.modelLevelLabel(context, ModelChoice.HIGH.key))
         assertEquals("中档：每次按键按整句通顺程度重排", InputMethodSettings.modelLevelLabel(context, ModelChoice.MEDIUM.key))

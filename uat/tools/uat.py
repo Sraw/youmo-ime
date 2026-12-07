@@ -1571,8 +1571,10 @@ class Device:
         for _ in range(8):
             s = self.screen()
             r = self.row(title, s)
-            # the pages run edge to edge: a row whose middle is behind the navigation bar is not tapped there
-            nav = [n.b[1] for n in s.nodes if n.pkg == "com.android.systemui" and n.b[1] > 1200 and n.b[3] > n.b[1]]
+            # the pages run edge to edge: a row whose middle is behind the navigation bar is not tapped there (its
+            # middle is the home button); on android-36 the launcher draws the three buttons, not systemui
+            nav = [n.b[1] for n in s.nodes if n.pkg in ("com.android.systemui", "com.google.android.apps.nexuslauncher")
+                   and n.b[1] > 1200 and n.b[3] > n.b[1]]
             if r and nav and r.c[1] >= min(nav) - 10 and self.scroll(s):
                 continue
             if r:

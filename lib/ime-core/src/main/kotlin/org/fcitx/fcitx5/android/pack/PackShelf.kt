@@ -154,6 +154,8 @@ class PackShelf(
     // a test's hook: a file in use opened to be read through (one failing as a disk does)
     private val openFile: (File) -> InputStream = { it.inputStream() },
     private val support: EngineSupport = EngineSupport { null },
+    // a test's hook: the generation an import renames its copy to (one already there, as two names alike would be)
+    private val newGeneration: (File) -> File = { File(it, "g${System.currentTimeMillis()}-${System.nanoTime() % GEN_SPREAD}") },
     private val syncDir: (File) -> Unit = ::syncDirectory,
 ) : Shelf {
     init {
@@ -446,9 +448,10 @@ class PackShelf(
             copyFiles(zip, manifest, staging, progress)
             File(staging, PackManifest.NAME).writeSynced(manifestBytes)
             File(staging, PackManifest.SIGNATURE).writeSynced(signature)
-            val gen = File(dir, "g${System.currentTimeMillis()}-${System.nanoTime() % GEN_SPREAD}")
-            unused = gen
+            val gen = newGeneration(dir)
             staging.renameOrFail(gen)
+            // only now ours: a failed rename leaves what has the name, maybe the pack in use
+            unused = gen
             // sync the directory, or a power cut could leave `current` naming a generation whose rename was lost
             syncDir(dir)
             val pointer = File(dir, "$CURRENT.tmp")

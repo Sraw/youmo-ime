@@ -32,6 +32,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.reading.CardReading
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.OwnKeysTurn
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Action
@@ -546,9 +547,10 @@ class KotlinHost(
         modules = chinese
         step("ChineseModules")
         val wasFirstRun = firstRun
+        // no profile: the engine's library did not load (or the decision failed), so nothing ranks and the level is a stand-in
         val made = HostCore(
             engine.host, dispatcher, retired.profile, available, strings, firstRun = wasFirstRun,
-            autoLevel = ThisDevice.profile.autoLevel, showInputMethodInformation = showInputMethodInformation, persist = ::persist, modules = chinese::build,
+            autoLevel = ThisDevice.profile?.autoLevel ?: ModelLevel.MEDIUM, showInputMethodInformation = showInputMethodInformation, persist = ::persist, modules = chinese::build,
         )
         made.events += HostEvents(::forward)
         made.configure(options)

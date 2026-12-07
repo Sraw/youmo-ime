@@ -4,6 +4,7 @@
 
 pub mod built;
 pub mod ed25519;
+pub mod guide_page;
 pub mod manifest;
 pub mod shelf;
 pub mod source;

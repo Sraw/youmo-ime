@@ -579,6 +579,15 @@ class PackShelfTest {
     }
 
     @Test
+    fun `a rename onto a generation already there fails and keeps that generation`() {
+        val installed = shelf().apply { take(text()) }.dir(PackKind.TEXT)!!
+        // the new generation named as the one in use: the rename onto its non-empty directory fails
+        val clashing = PackShelf(root, listOf(packs.publicKey), needs, 0, newGeneration = { installed }).apply { load() }
+        clashing.take(text(version = 4)).refused<Refusal.Unreadable>()
+        assertReady(shelf(), PackKind.TEXT, 3, TEXT_FILES)
+    }
+
+    @Test
     fun `what an import killed outright left is deleted at the next start, the old pack used`() {
         shelf().take(text())
         val dir = File(root, PackKind.TEXT.id)

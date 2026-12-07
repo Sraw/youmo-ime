@@ -79,7 +79,7 @@ fun Test.unitTestSettings() {
     // the strokes' names, the docs' settings tables, the punctuation table the app ships (assets are not on the unit
     // tests' classpath)
     inputs.files(
-        rootProject.file("lexicon/stroke-order.tsv"), rootProject.file("docs/settings.md"), rootProject.file("docs/words.md"),
+        rootProject.file("lexicon/stroke-order.tsv"), rootProject.file("docs/settings.md"), rootProject.file("docs/words.md"), rootProject.file("docs/faq.md"),
         file("src/main/host-assets/pkgdata/punctuation/punc.mb.zh_CN"),
     ).withPropertyName("repoFiles").withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
     inputs.dir(file("schemas")).withPropertyName("roomSchemas")
@@ -88,6 +88,9 @@ fun Test.unitTestSettings() {
     systemProperty("themeMaker.testdata", rootProject.file("web/theme-maker/test/testdata").path)
     systemProperty("enginePaint.out", layout.buildDirectory.dir("w1-pixel").get().asFile.path)
     systemProperty("themeMaker.update", project.hasProperty("updateThemeMaker").toString())
+    // the settings crate's golden files (SettingsSearchParityTest): `-Pparity.record=true` writes them anew
+    systemProperty("parity.dir", rootProject.file("lib/engine-rs/parity").path)
+    systemProperty("parity.record", providers.gradleProperty("parity.record").getOrElse("false"))
     // the built-in themes' files and the scene's test data
     systemProperty("scene.src", rootProject.file("lib/keyboard-scene/src").path)
     inputs.dir(rootProject.file("lib/keyboard-scene/src/commonTest/data")).withPropertyName("sceneTestData")

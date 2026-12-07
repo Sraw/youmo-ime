@@ -23,6 +23,11 @@ tasks.withType<JavaCompile>().configureEach {
     options.release.set(11)
 }
 
+// the settings' schema, the Rust table's export, as /settings/schema.json
+sourceSets.main {
+    resources.srcDir("../engine-rs/settings/export")
+}
+
 // fcitx's built-in data as the app ships it, on the tests' classpath as /pkgdata/...
 sourceSets.test {
     resources.srcDir("../../app/src/main/host-assets")

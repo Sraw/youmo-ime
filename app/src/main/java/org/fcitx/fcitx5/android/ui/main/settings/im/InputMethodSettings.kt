@@ -31,6 +31,7 @@ import org.fcitx.fcitx5.android.data.prefs.EnglishKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceEnum
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
+import org.fcitx.fcitx5.android.data.prefs.SettingConditions
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -43,7 +44,6 @@ import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.stroke.StrokeFilter
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
-import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.host.ModelChoice
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingPause
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
@@ -52,7 +52,6 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardLabels
 import org.fcitx.fcitx5.android.input.keyboard.StrokeLift
-import org.fcitx.fcitx5.android.input.keyboard.SwipeSlotsCache
 import org.fcitx.fcitx5.android.input.keyboard.T9EnglishTyping
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
 import org.fcitx.fcitx5.android.ui.main.levelText
@@ -93,9 +92,9 @@ object InputMethodSettings {
         val unless: Unless? = null,
     ) : Item
 
-    /** A toggle greyed and shown off, its value kept, while option [key] (another page's) is [value]; [why] said under it then. */
-    class Unless(val key: String, val value: String, @StringRes val why: Int) {
-        fun holds(options: Map<String, String>) = options[key] == value
+    /** A toggle greyed and shown off, its value kept, while the schema's condition for [setting] fails; [key] (another page's) is watched for it, [why] said under it then. */
+    class Unless(val key: String, val setting: String, @StringRes val why: Int) {
+        fun holds(options: Map<String, String>) = !SettingConditions.enabledIn(setting, options)
     }
 
     /** A stored value not among [values] shows as the one [nearest] to it. */
@@ -192,8 +191,6 @@ object InputMethodSettings {
 
     private val STROKE_SINGLES = StrokeFilter.SINGLES_RANGE.map { it.toString() }
 
-    private fun strokesDrawn() = AppPrefs.getInstance().keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter
-
     private val READING_STYLES = mapOf(
         ReadingStyle.OFF to R.string.im_candidate_reading_off,
         ReadingStyle.PINYIN to R.string.im_candidate_reading_pinyin,
@@ -207,7 +204,7 @@ object InputMethodSettings {
     )
 
     internal fun modelLevelLabel(context: Context, value: String): String = when (val choice = ModelChoice.of(value)) {
-        ModelChoice.AUTO -> context.getString(R.string.im_model_level_auto, levelText(context, ThisDevice.profile.autoLevel))
+        ModelChoice.AUTO -> context.getString(R.string.im_model_level_auto, ThisDevice.profile?.let { levelText(context, it.autoLevel) } ?: context.getString(R.string.tier_engine_failed))
         else -> context.getString(MODEL_LEVELS.getValue(choice))
     }
 
@@ -234,7 +231,7 @@ object InputMethodSettings {
             R.string.shared_section_all, listOf(
                 AppChoice(AppPrefs.KEY_DRAWING, R.string.key_drawing, 0, KeyDrawing.entries) { AppPrefs.getInstance().keyboard.keyDrawing },
                 // 首页单字 also shows where a swipe is set to a stroke, which the filter reorders the same
-                AppChoice(AppPrefs.STROKE_LIFT, R.string.stroke_lift, R.string.stroke_lift_summary, StrokeLift.entries, shown = { strokesDrawn() },
+                AppChoice(AppPrefs.STROKE_LIFT, R.string.stroke_lift, R.string.stroke_lift_summary, StrokeLift.entries, shown = SettingConditions.shown(AppPrefs.STROKE_LIFT),
                     via = AppPrefs.KEY_DRAWING) {
                     AppPrefs.getInstance().keyboard.strokeLift
                 },
@@ -242,7 +239,7 @@ object InputMethodSettings {
                     EngineSettings.STROKE_SINGLES, R.string.stroke_singles, STROKE_SINGLES, R.string.stroke_singles_summary,
                     label = { ctx, v -> if (v == "0") ctx.getString(R.string.swipe_off) else v },
                     nearest = numbers(StrokeFilter.SINGLES_RANGE),
-                    shown = { strokesDrawn() || SwipeSlotsCache.current.strokes },
+                    shown = SettingConditions.shown(EngineSettings.STROKE_SINGLES),
                     via = AppPrefs.KEY_DRAWING,
                 ),
                 AppToggle(AppPrefs.AUTO_PAIRS, R.string.auto_pairs, 0) { AppPrefs.getInstance().keyboard.autoPairs },
@@ -299,8 +296,9 @@ object InputMethodSettings {
 
     private val sharedLink = Page(SHARED_LINK, R.string.shared_input_link, R.string.shared_input_link_summary, SettingsRoute.SharedInput)
 
-    private fun nineKeysSection(items: List<Item>, keyboard: String, chosen: () -> Boolean) =
-        Section(R.string.keyboard_nine, items, shown = { chosen() }, via = keyboard)
+    /** [row]: the schema's key for the section, shown while [fact] (the keyboard draws as the nine keys, [chosen]) holds. */
+    private fun nineKeysSection(items: List<Item>, keyboard: String, row: String, fact: String, chosen: () -> Boolean) =
+        Section(R.string.keyboard_nine, items, shown = { SettingConditions.shown(row, it, mapOf(fact to chosen())) }, via = keyboard)
 
     private val multiTap = AppChoice(AppPrefs.T9_MULTI_TAP, R.string.t9_multi_tap, R.string.t9_multi_tap_summary, T9MultiTap.entries) {
         AppPrefs.getInstance().keyboard.t9MultiTap
@@ -315,7 +313,7 @@ object InputMethodSettings {
         AppChoice(AppPrefs.PINYIN_KEYBOARD, R.string.pinyin_keyboard, R.string.pinyin_keyboard_summary, PinyinKeyboard.entries, customIm = InputMethodCatalog.PINYIN) {
             AppPrefs.getInstance().keyboard.pinyinKeyboard
         },
-        nineKeysSection(NINE_KEYS, AppPrefs.PINYIN_KEYBOARD) { drawn(InputMethodCatalog.PINYIN) == ImKeyboards.Layout.PINYIN_NINE },
+        nineKeysSection(NINE_KEYS, AppPrefs.PINYIN_KEYBOARD, "pinyin_nine_keys", "pinyin_nine_drawn") { drawn(InputMethodCatalog.PINYIN) == ImKeyboards.Layout.PINYIN_NINE },
     )
 
     private fun schemeOf(options: Map<String, String>) =
@@ -351,7 +349,7 @@ object InputMethodSettings {
                 // with 简拼 two keys that make no syllable are two initials: the engine reads none mid-key then, whatever is stored
                 Toggle(
                     EngineSettings.SHUANGPIN_UNPAIRED_SLIPS, text(R.string.im_shuangpin_unpaired_slips), R.string.im_shuangpin_unpaired_slips_summary,
-                    unless = Unless(EngineSettings.ABBREVIATIONS, EngineOptions.TRUE, R.string.im_shuangpin_unpaired_slips_off),
+                    unless = Unless(EngineSettings.ABBREVIATIONS, EngineSettings.SHUANGPIN_UNPAIRED_SLIPS, R.string.im_shuangpin_unpaired_slips_off),
                 ),
             )
         ),
@@ -458,6 +456,8 @@ object InputMethodSettings {
                 },
             ) + NINE_KEYS,
             AppPrefs.ENGLISH_KEYBOARD,
+            "english_nine_keys",
+            "english_nine_drawn",
             ::englishOnNineKeys,
         ),
         Section(
@@ -778,7 +778,7 @@ object InputMethodSettings {
                 entries = (listOf(context.getString(R.string.pinyin_keyboard_full)) + customs.entries.map { it.second }).toTypedArray()
                 entryValues = (listOf(FULL_VALUE) + customs.entries.map { it.first }).toTypedArray()
                 value = customs.chosen?.takeIf { pref.getValue().isNotEmpty() } ?: FULL_VALUE
-                isVisible = customs.entries.isNotEmpty()
+                isVisible = SettingConditions.shown(item.key, emptyMap(), mapOf("user_letter_layouts" to customs.entries.isNotEmpty()))
             }
             refresh()
             refreshers += ::refresh

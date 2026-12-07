@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
+import org.fcitx.fcitx5.android.engine.rs.RustSettingsSearch
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch
 import org.fcitx.fcitx5.android.utils.materialTextInput
 import org.fcitx.fcitx5.android.utils.navigateWithAnim
@@ -51,7 +52,10 @@ import timber.log.Timber
 class SettingsSearchFragment : Fragment() {
 
     // null until the index lands off the main thread: what is typed meanwhile is searched then
-    private var search: SettingsSearch<SettingsIndex.Target>? = null
+    private var search: RustSettingsSearch<SettingsIndex.Target>? = null
+
+    // the engine's library did not load: no search, a line saying so
+    private var failed = false
 
     private val index: SettingsIndexModel by viewModels()
 
@@ -157,10 +161,11 @@ class SettingsSearchFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // built on Dispatchers.Default while the page slides in, kept over a rotation (SettingsIndexModel); a throwing build
-        // throws here at await() on the main thread
-        if (search == null) viewLifecycleOwner.lifecycleScope.launch {
-            search = index.index(requireContext()).await()
+        // built on Dispatchers.Default while the page slides in, kept over a rotation (SettingsIndexModel), which turns a
+        // failed build into null
+        if (search == null && !failed) viewLifecycleOwner.lifecycleScope.launch {
+            val made = index.index(requireContext()).await()
+            if (made == null) failed = true else search = made
             show(query)
         }
     }
@@ -181,6 +186,10 @@ class SettingsSearchFragment : Fragment() {
 
     private fun show(query: String) {
         this.query = query
+        if (failed) {
+            none?.apply { setText(R.string.search_settings_engine_failed); isVisible = true }
+            return
+        }
         val search = search ?: return
         val start = SystemClock.elapsedRealtime()
         results = search.find(query)

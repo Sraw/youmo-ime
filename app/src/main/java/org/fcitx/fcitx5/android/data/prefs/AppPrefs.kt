@@ -52,7 +52,6 @@ import org.fcitx.fcitx5.android.input.popup.EmojiModifier
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.input.shortcut.SwipeMigration
 import org.fcitx.fcitx5.android.utils.appContext
-import org.fcitx.fcitx5.android.utils.vibrator
 import timber.log.Timber
 
 class AppPrefs(private val sharedPreferences: SharedPreferences) {
@@ -621,8 +620,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
                     0,
                     100,
                     "ms",
-                    defaultLabel = R.string.system_default
-                ) { hapticOnKeyPress.getValue() != InputFeedbackMode.Disabled }
+                    defaultLabel = R.string.system_default,
+                    enableUiOn = SettingConditions.enabled(this@AppPrefs::valueOf, "button_vibration_press_milliseconds"),
+                )
             }
             buttonPressVibrationMilliseconds = primary
             buttonLongPressVibrationMilliseconds = secondary
@@ -643,13 +643,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
                     0,
                     0,
                     255,
-                    defaultLabel = R.string.system_default
-                ) {
-                    (hapticOnKeyPress.getValue() != InputFeedbackMode.Disabled)
-                            // hide this if using default duration
-                            && (buttonPressVibrationMilliseconds.getValue() != 0 || buttonLongPressVibrationMilliseconds.getValue() != 0)
-                            && appContext.vibrator.hasAmplitudeControl()
-                }
+                    defaultLabel = R.string.system_default,
+                    enableUiOn = SettingConditions.enabled(this@AppPrefs::valueOf, "button_vibration_press_amplitude"),
+                )
             }
             buttonPressVibrationAmplitude = primary
             buttonLongPressVibrationAmplitude = secondary
@@ -665,8 +661,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
                     Level(R.string.level_light, 10, 20, 60, 90),
                     Level(R.string.level_medium, 20, 30, 128, 160),
                     Level(R.string.level_strong, 35, 45, 220, 255),
-                )
-            ) { hapticOnKeyPress.getValue() != InputFeedbackMode.Disabled }
+                ),
+                enableUiOn = SettingConditions.enabled(this@AppPrefs::valueOf, "vibration_strength_level"),
+            )
         }
 
         val soundOnKeyPress = enumList(
@@ -679,10 +676,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val keySoundSource = enumList(
             R.string.key_sound_source,
             "key_sound_source",
-            KeySoundSource.FollowTheme
-        ) {
-            soundOnKeyPress.getValue() != InputFeedbackMode.Disabled
-        }
+            KeySoundSource.FollowTheme,
+            enableUiOn = SettingConditions.enabled(this@AppPrefs::valueOf, "key_sound_source"),
+        )
         // a slider (owner, 2026-11-11): 0 the system's volume, shown 系统默认; a sound plays as it is let go
         val soundOnKeyPressVolume = int(
             R.string.button_sound_volume,
@@ -692,10 +688,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             100,
             "%",
             defaultLabel = R.string.system_default,
-            preview = { InputFeedbacks.previewSound(it) }
-        ) {
-            soundOnKeyPress.getValue() != InputFeedbackMode.Disabled
-        }
+            preview = { InputFeedbacks.previewSound(it) },
+            enableUiOn = SettingConditions.enabled(this@AppPrefs::valueOf, "button_sound_volume"),
+        )
     }
 
     inner class Candidates :
@@ -731,16 +726,19 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             special = ManagedPreferenceUi.EditTextInt.Special(
                 CLIPBOARD_UNLIMITED, R.string.clipboard_unlimited, R.string.clipboard_unlimited_summary
             ),
-        ) { clipboardListening.getValue() }
+            enableUiOn = SettingConditions.enabled(this@AppPrefs::valueOf, "clipboard_limit"),
+        )
         val clipboardMoveUsedFirst = switch(
             R.string.clipboard_move_used_first,
             "clipboard_move_used_first",
             true,
-            R.string.clipboard_move_used_first_summary
-        ) { clipboardListening.getValue() }
+            R.string.clipboard_move_used_first_summary,
+            enableUiOn = SettingConditions.enabled(this@AppPrefs::valueOf, "clipboard_move_used_first"),
+        )
         val clipboardSuggestion = switch(
-            R.string.clipboard_suggestion, "clipboard_suggestion", true
-        ) { clipboardListening.getValue() }
+            R.string.clipboard_suggestion, "clipboard_suggestion", true,
+            enableUiOn = SettingConditions.enabled(this@AppPrefs::valueOf, "clipboard_suggestion"),
+        )
         // not tied to the history: they rule the favourites too, which stay usable with it off
         val clipboardReturnAfterPaste = switch(
             R.string.clipboard_return_after_paste, "clipboard_return_after_paste", true
@@ -752,8 +750,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             R.string.clipboard_clear_urls,
             "clipboard_clear_urls",
             true,
-            R.string.clipboard_clear_urls_summary
-        ) { clipboardListening.getValue() }
+            R.string.clipboard_clear_urls_summary,
+            enableUiOn = SettingConditions.enabled(this@AppPrefs::valueOf, "clipboard_clear_urls"),
+        )
     }
 
     inner class Symbols : ManagedPreferenceCategory(R.string.emoji_and_symbols, sharedPreferences) {
@@ -765,6 +764,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
     }
 
     private val providers = mutableListOf<ManagedPreferenceProvider>()
+
+    /** [key]'s value as stored or its default, in whichever provider (ThemePrefs too, once registered); null for none. */
+    fun valueOf(key: String): Any? = providers.firstNotNullOfOrNull { it.managedPreferences[key] }?.getValue()
 
     /**
      * Waits for the settings written so far to be on disk: a setting's write (apply) is written later on another thread,

@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceCategory
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceEnum
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceUi
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceUi.Levels.Level
+import org.fcitx.fcitx5.android.data.prefs.SettingConditions
 import org.fcitx.fcitx5.android.input.bar.CandidateBarHeight
 import org.fcitx.fcitx5.android.input.floating.FloatingHandleSide
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardHeightLevels
@@ -26,7 +27,6 @@ import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.keyboard.SplitDock
 import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
 import org.fcitx.fcitx5.android.input.theme.KeyStyleChoice
-import org.fcitx.fcitx5.android.utils.appContext
 
 class ThemePrefs(sharedPreferences: SharedPreferences) :
     ManagedPreferenceCategory(R.string.theme, sharedPreferences) {
@@ -183,10 +183,11 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
         ).registerUi()
     }
 
+    // its own: the conditions read only this page's settings, and a test's ThemePrefs is not the app's
+    private fun ownValue(key: String): Any? = managedPreferences[key]?.getValue()
+
     // read by the input view as it changes, not remade
-    val splitDock = enumList(R.string.split_dock, "split_dock", SplitDock.Right) {
-        KeyboardStyles.splitDockOffered(appContext)
-    }
+    val splitDock = enumList(R.string.split_dock, "split_dock", SplitDock.Right, enableUiOn = SettingConditions.enabled(::ownValue, "split_dock"))
 
     // app state, not a setting: no UI, and not `hidden`, which a backup import resets
     val oneHandedSide = ManagedPreference.PStringLike(
@@ -307,17 +308,15 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
         R.string.light_mode_theme,
         "light_mode_theme",
         ThemeManager.builtin(if (BuildConfig.DEBUG) "material#light" else "pixel#light"),
-        enableUiOn = {
-            followSystemDayNightTheme.getValue()
-        })
+        enableUiOn = SettingConditions.enabled(::ownValue, "light_mode_theme"),
+    )
 
     val darkModeTheme = themePreference(
         R.string.dark_mode_theme,
         "dark_mode_theme",
         ThemeManager.builtin(if (BuildConfig.DEBUG) "material#dark" else "pixel#dark"),
-        enableUiOn = {
-            followSystemDayNightTheme.getValue()
-        })
+        enableUiOn = SettingConditions.enabled(::ownValue, "dark_mode_theme"),
+    )
 
     /**
      * A slot naming a built-in by its 0.5 name names it as it is now; one naming a possible user theme is left. No mark:

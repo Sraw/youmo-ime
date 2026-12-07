@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use youmo_pack::guide_page;
 use youmo_pack::manifest::{Entry, Manifest, PackKind, Requirement};
 use youmo_pack::shelf::{Checker, ImportResult, Ports, Reason, Refusal, Shelf, Status, VerifyDue};
 
@@ -192,6 +193,37 @@ fn status(s: &Status) -> RsPackStatus {
         Status::NeedsNewerApp(m) => RsPackStatus::NeedsNewerApp { manifest: rs(m) },
         Status::Damaged(m) => RsPackStatus::Damaged { manifest: rs(m) },
     }
+}
+
+fn status_of(s: &RsPackStatus) -> Result<Status, PackError> {
+    Ok(match s {
+        RsPackStatus::Missing => Status::Missing,
+        RsPackStatus::Ready { manifest: m } => Status::Ready(manifest(m)?),
+        RsPackStatus::NeedsUpdate { manifest: m } => Status::NeedsUpdate(manifest(m)?),
+        RsPackStatus::NeedsNewerApp { manifest: m } => Status::NeedsNewerApp(manifest(m)?),
+        RsPackStatus::Damaged { manifest: m } => Status::Damaged(manifest(m)?),
+    })
+}
+
+/// The guide's 导入文字包 page: whether it adds the skip note under the text pack's `status`.
+#[uniffi::export]
+pub fn guide_pack_warns(status: RsPackStatus) -> Result<bool, PackError> {
+    Ok(guide_page::warns(&status_of(&status)?))
+}
+
+/// Whether a pack `imported` over `replaced` goes unsaid there, the text pack's status line saying it; any other
+/// result is said, as `guide_page::restates` has it.
+#[uniffi::export]
+pub fn guide_pack_restates(
+    imported: RsPackManifest,
+    replaced: Option<RsPackManifest>,
+    status: RsPackStatus,
+) -> Result<bool, PackError> {
+    let result = ImportResult::Imported {
+        manifest: manifest(&imported)?,
+        replaced: replaced.as_ref().map(manifest).transpose()?,
+    };
+    Ok(guide_page::restates(&result, &status_of(&status)?))
 }
 
 fn refusal(r: Refusal) -> RsRefusal {

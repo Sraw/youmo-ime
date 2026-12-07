@@ -64,7 +64,7 @@ class AboutFragment : PaddingPreferenceFragment() {
                 ) {
                     requireContext().openUrl("${Const.releasesUrl}/tag/${BuildConfig.ENGINE_DATA}")
                 }
-                addPreference(R.string.device_processor, deviceSummary(requireContext(), ThisDevice.profile, ThisDevice.kernelName), key = PROCESSOR_KEY)
+                addPreference(R.string.device_processor, ThisDevice.profile?.let { deviceSummary(requireContext(), it, ThisDevice.kernelName) } ?: getString(R.string.engine_failed_to_load), key = PROCESSOR_KEY)
             }
         }
     }

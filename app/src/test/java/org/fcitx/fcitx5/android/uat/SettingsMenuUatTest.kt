@@ -31,6 +31,8 @@ import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.deriveCustomNoBackground
+import org.fcitx.fcitx5.android.engine.rs.InternalException
+import org.fcitx.fcitx5.android.engine.rs.RustSettingsSearch
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.ui.main.MainFragment
 import org.fcitx.fcitx5.android.ui.main.settings.AddressSettingsFragment
@@ -79,6 +81,7 @@ class SettingsMenuUatTest {
         st.close()
         SettingsIndexModel.Hooks.dispatcher = Dispatchers.Default
         SettingsIndexModel.Hooks.latest = null
+        SettingsIndexModel.Hooks.maker = ::RustSettingsSearch
     }
 
     private fun texts() = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<TextView>()
@@ -154,6 +157,33 @@ class SettingsMenuUatTest {
         val titles = resultTitles()
         assertTrue(titles.toString(), "模糊音" in titles && st.s(R.string.search_stroke_commands) !in titles)
         assertEquals(1, SettingsIndexModel.Hooks.builds.get())
+    }
+
+    // the engine's library missing: one line says so, nothing found, the page stays up
+    @Test
+    fun withoutTheEngineSearchSaysSoAndFindsNothing() {
+        SettingsIndexModel.Hooks.maker = { throw UnsatisfiedLinkError("no libyoumo_engine_ffi.so") }
+        st.open(SettingsRoute.Search)
+        type("模糊音")
+        st.idle()
+        assertEquals(1, SettingsIndexModel.Hooks.builds.get())
+        assertEquals(emptyList<String>(), resultTitles())
+        assertTrue(texts().toString(), st.s(R.string.search_settings_engine_failed) in texts())
+        assertFalse(texts().toString(), st.s(R.string.search_settings_none) in texts())
+        assertTrue(route, "Search" in route)
+    }
+
+    // a panic in the build (uniffi's InternalException) as the library missing, not thrown at await() on the main thread
+    @Test
+    fun aPanicInTheBuildSaysTheEngineFailed() {
+        SettingsIndexModel.Hooks.maker = { throw InternalException("panicked") }
+        st.open(SettingsRoute.Search)
+        type("模糊音")
+        st.idle()
+        assertEquals(1, SettingsIndexModel.Hooks.builds.get())
+        assertEquals(emptyList<String>(), resultTitles())
+        assertTrue(texts().toString(), st.s(R.string.search_settings_engine_failed) in texts())
+        assertTrue(route, "Search" in route)
     }
 
     @Test

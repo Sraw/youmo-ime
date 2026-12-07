@@ -140,6 +140,6 @@ private fun RsPackManifest.toKotlin() = PackManifest(
     files.map { PackManifest.Entry(it.path, it.size.toLong(), it.sha256) }, key, engine,
 )
 
-private fun PackManifest.toRs() = RsPackManifest(
+internal fun PackManifest.toRs() = RsPackManifest(
     kind.id, version, format, files.map { RsPackEntry(it.path, it.size.toULong(), it.sha256) }, key, engine,
 )

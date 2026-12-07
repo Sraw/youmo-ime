@@ -21,6 +21,7 @@ youmo-engine-kernel = { path = "../kernel" }
 youmo-host = { path = "../host" }
 youmo-pack = { path = "../pack" }
 youmo-scene = { path = "../scene" }
+youmo-settings = { path = "../settings" }
 uniffi = "0.33"
 memmap2 = "0.9"
 self_cell = "1.3"
