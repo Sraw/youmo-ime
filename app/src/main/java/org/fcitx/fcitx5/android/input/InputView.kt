@@ -834,7 +834,7 @@ class InputView(
         return kawaiiBar.handleInlineSuggestions(response)
     }
 
-    override fun dispatchTouchEvent(ev: MotionEvent): Boolean = pet?.around(ev) { super.dispatchTouchEvent(it) } ?: super.dispatchTouchEvent(ev)
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean = BoardLog.touched(this, e).let { ev -> pet?.around(ev) { super.dispatchTouchEvent(it) } ?: super.dispatchTouchEvent(ev) }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) FloatingHandoff.newTouch(parent)

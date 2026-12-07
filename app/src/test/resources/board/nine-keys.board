@@ -1,0 +1,80 @@
+board 1.0
+display 393x851dp 440dpi port
+packs text
+pref b "first_run" false
+pref b "guide_pending" true
+pref s "guide_step" "welcome"
+pref s "intro_seen" "0.7.0"
+pref s "key_drawing" "Off"
+pref s "key_lists" "@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+pref s "key_swipes" "@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+pref b "keyboard_bottom_padding_follow_theme" true
+pref b "keyboard_height_follow_theme" true
+pref s "keyboard_layouts_offered" "@1"
+pref b "keyboard_side_padding_follow_theme" true
+pref b "keyboard_sizes_follow_migrated" true
+pref b "keyboard_style_migrated" true
+pref s "pinyin_keyboard" "NineKeys"
+pref b "punctuation_reset_061" true
+pref b "shuangpin_scheme_settled" true
+pref b "toolbar_handwriting_looked" true
+17631 field type=0x80a1 options=0x12000002 pkg="org.chromium.webview_shell" before="" after="" sel=0,0 im="" restarting=0 enabled="engine-pinyin,keyboard-us"
+17977 reply im "engine-pinyin"
+37654 view 1080x2204 keys=0,1260,1080,2204
+37654 touch down 0 0:767.0,1633.0@"6"#0:0.500,0.497
+37654 touch up 0 0:767.0,1633.0@"6"#0:0.500,0.497
+37684 act SymAction sym=17761286 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=86.545 heightDp=63.636 near=[{char="5" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="3" nx=0.000 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="9" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+37733 reply panel "o" 1 up="" down=""
+37735 reply candidates -1 "哦" "噢" "你" "喔" "能"
+38105 touch down 0 0:291.0,1633.0@"4"#0:0.498,0.497
+38105 touch up 0 0:291.0,1633.0@"4"#0:0.498,0.497
+38111 act SymAction sym=17761284 states=536870912 touch={dx=-0.002 dy=-0.003 widthDp=86.182 heightDp=63.636 near=[{char="5" nx=1.002 ny=0.000 nw=1.004 nh=1.000 stacked=0},{char="7" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+38121 reply panel "ni" 2 up="" down=""
+38121 reply candidates -1 "你" "米" "拟" "迷" "密"
+38525 touch down 0 0:291.0,1633.0@"4"#0:0.498,0.497
+38525 touch up 0 0:291.0,1633.0@"4"#0:0.498,0.497
+38530 act SymAction sym=17761284 states=536870912 touch={dx=-0.002 dy=-0.003 widthDp=86.182 heightDp=63.636 near=[{char="5" nx=1.002 ny=0.000 nw=1.004 nh=1.000 stacked=0},{char="7" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+38536 reply panel "ni h" 4 up="" down=""
+38537 reply candidates -1 "你还" "你会" "你好" "你和" "你给"
+38946 touch down 0 0:529.0,1458.0@"2"#0:0.500,0.500
+38946 touch up 0 0:529.0,1458.0@"2"#0:0.500,0.500
+38952 act SymAction sym=17761282 states=536870912 touch={dx=0.000 dy=0.000 widthDp=86.545 heightDp=64.000 near=[{char="3" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="5" nx=0.000 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+38956 reply panel "ni ha" 5 up="" down=""
+38956 reply candidates -1 "你还" "你哈" "米哈" "你噶" "你好"
+39376 touch down 0 0:767.0,1633.0@"6"#0:0.500,0.497
+39376 touch up 0 0:767.0,1633.0@"6"#0:0.500,0.497
+39382 act SymAction sym=17761286 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=86.545 heightDp=63.636 near=[{char="5" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="3" nx=0.000 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="9" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+39408 reply panel "ni hao" 6 up="" down=""
+39410 reply candidates -1 "你好" "你敢" "👋" "你干" "你搞"
+41951 touch down 0 0:551.0,1984.0@"space"#0:0.500,0.497
+41951 touch up 0 0:551.0,1984.0@"space"#0:0.500,0.497
+41958 act SymAction sym=32 states=536870912
+41970 reply commit "你好" -1
+41979 edit commit "你好" 1
+41984 reply panel "" -1 up="" down=""
+41984 reply candidates 30 predicting "世界" "的" "吗" "了" "我"
+42002 sel 0,0 2,2 -1,-1
+42271 touch down 0 0:291.0,1633.0@"4"#0:0.498,0.497
+42271 touch up 0 0:291.0,1633.0@"4"#0:0.498,0.497
+42283 act SymAction sym=17761284 states=536870912 touch={dx=-0.002 dy=-0.003 widthDp=86.182 heightDp=63.636 near=[{char="5" nx=1.002 ny=0.000 nw=1.004 nh=1.000 stacked=0},{char="7" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+42316 reply panel "h" 1 up="" down=""
+42316 reply candidates -1 "坏" "后" "会" "很" "还"
+42390 touch down 0 0:291.0,1633.0@"4"#0:0.498,0.497
+42390 touch up 0 0:291.0,1633.0@"4"#0:0.498,0.497
+42395 act SymAction sym=17761284 states=536870912 touch={dx=-0.002 dy=-0.003 widthDp=86.182 heightDp=63.636 near=[{char="5" nx=1.002 ny=0.000 nw=1.004 nh=1.000 stacked=0},{char="7" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+42402 reply panel "g g" 3 up="" down=""
+42402 reply candidates -1 "尴尬" "很好" "🫠" "🫢" "后悔"
+42622 touch down 0 0:983.0,1458.0@"backspace"#0:0.500,0.500
+42623 act BeginSelectionSwipeAction
+42623 act BackspaceDownAction
+42925 act SymAction sym=65288 states=536870912 hold=1
+42927 reply panel "h" 1 up="" down=""
+42927 reply candidates -1 "坏" "后" "会" "很" "还"
+42975 act SymAction sym=65288 states=536870912 hold=1
+42977 reply panel "" -1 up="" down=""
+42977 reply candidates 0 
+43027 act SymAction sym=65288 states=536870912 hold=1
+43841 touch move 0 0:983.0,1458.0@"backspace"#0:0.500,0.500
+43870 touch up 0 0:983.0,1458.0@"backspace"#0:0.500,0.500
+43872 act DeleteSelectionAction totalCnt=0
+45845 end text="你好" sel=2,2

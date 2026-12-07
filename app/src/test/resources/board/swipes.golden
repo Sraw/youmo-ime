@@ -1,0 +1,25 @@
+9 act popup HostKeyAction act="1" code=2 states=536870912
+9 edit commit "1" 1
+18 act HostKeyAction act="w" code=17 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="q" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="e" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="a" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="s" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+27 act popup HostKeyAction act="3" code=4 states=536870912
+27 edit commit "位" 1
+29 act HostKeyAction act="n" code=49 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="b" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="m" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=0.000 ny=-0.997 nw=1.000 nh=0.994 stacked=0}]}
+31 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+33 act HostKeyAction act="h" code=35 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="g" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="y" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="u" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="b" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+35 act HostKeyAction act="a" code=30 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="s" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="q" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="w" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0}]}
+37 act HostKeyAction act="o" code=24 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="i" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="p" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="k" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="l" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+38 act BeginSelectionSwipeAction
+38 act BackspaceDownAction
+42 act MoveSelectionAction start=-1 end=0
+43 act MoveSelectionAction start=-1 end=0
+45 act MoveSelectionAction start=-1 end=0
+47 act MoveSelectionAction start=-1 end=0
+49 act MoveSelectionAction start=-1 end=0
+51 act MoveSelectionAction start=-1 end=0
+54 act MoveSelectionAction start=-1 end=0
+56 act MoveSelectionAction start=-1 end=0
+58 act MoveSelectionAction start=-1 end=0
+60 act MoveSelectionAction start=-1 end=0
+62 act MoveSelectionAction start=-1 end=0
+63 act DeleteSelectionAction totalCnt=-11
+63 end text="1位" sel=2,2

@@ -1,0 +1,113 @@
+board 1.0
+display 393x851dp 440dpi port
+packs text
+pref b "first_run" false
+pref b "guide_pending" true
+pref s "guide_step" "welcome"
+pref s "intro_seen" "0.7.0"
+pref s "key_drawing" "Off"
+pref s "key_lists" "@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+pref s "key_swipes" "@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+pref b "keyboard_bottom_padding_follow_theme" true
+pref b "keyboard_height_follow_theme" true
+pref s "keyboard_layouts_offered" "@1"
+pref b "keyboard_side_padding_follow_theme" true
+pref b "keyboard_sizes_follow_migrated" true
+pref b "keyboard_style_migrated" true
+pref s "pinyin_keyboard" "Full"
+pref b "punctuation_reset_061" true
+pref b "shuangpin_scheme_settled" true
+pref b "toolbar_handwriting_looked" true
+21583 field type=0x80a1 options=0x12000002 pkg="org.chromium.webview_shell" before="" after="" sel=0,0 im="" restarting=0 enabled="engine-pinyin,keyboard-us"
+22303 reply im "engine-pinyin"
+42868 view 1080x2204 keys=0,1260,1080,2204
+42868 touch down 0 0:756.0,1809.0@"n"#0:0.500,0.500
+42868 touch up 0 0:756.0,1809.0@"n"#0:0.500,0.500
+42914 act HostKeyAction act="n" code=49 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="b" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="m" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=0.000 ny=-0.997 nw=1.000 nh=0.994 stacked=0}]}
+42953 reply panel "n" 1 up="" down=""
+42954 reply candidates -1 "你" "能" "年" "那" "呢"
+42997 touch down 0 0:810.0,1458.0@"i"#0:0.500,0.500
+42997 touch up 0 0:810.0,1458.0@"i"#0:0.500,0.500
+43109 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+43130 reply panel "ni" 2 up="" down=""
+43130 reply candidates -1 "你" "拟" "尼" "泥" "逆"
+43181 touch down 0 0:648.0,1633.0@"h"#0:0.500,0.497
+43181 touch up 0 0:648.0,1633.0@"h"#0:0.500,0.497
+43211 act HostKeyAction act="h" code=35 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="g" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="y" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="u" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="b" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+43220 reply panel "ni h" 4 up="" down=""
+43222 reply candidates -1 "你还" "你会" "你好" "你和" "你很"
+43279 touch down 0 0:108.0,1633.0@"a"#0:0.500,0.497
+43279 touch up 0 0:108.0,1633.0@"a"#0:0.500,0.497
+43286 act HostKeyAction act="a" code=30 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="s" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="q" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="w" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0}]}
+43289 reply panel "ni ha" 5 up="" down=""
+43300 reply candidates -1 "你还" "你哈" "你好" "你虾" "你喊"
+43356 touch down 0 0:918.0,1458.0@"o"#0:0.500,0.500
+43356 touch up 0 0:918.0,1458.0@"o"#0:0.500,0.500
+43364 act HostKeyAction act="o" code=24 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="i" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="p" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="k" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="l" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+43409 reply panel "ni hao" 6 up="" down=""
+43410 reply candidates -1 "你好" "你毫" "👋" "你号" "拟好"
+43433 touch down 0 0:534.0,1984.0@"space"#0:0.499,0.497
+43433 touch up 0 0:534.0,1984.0@"space"#0:0.499,0.497
+43447 act SymAction sym=32 states=536870912
+43456 reply commit "你好" -1
+43460 edit commit "你好" 1
+43470 reply panel "" -1 up="" down=""
+43470 reply candidates 30 predicting "的" "吗" "了" "我" "不"
+43487 sel 0,0 2,2 -1,-1
+46121 touch down 0 0:216.0,1633.0@"s"#0:0.500,0.497
+46121 touch up 0 0:216.0,1633.0@"s"#0:0.500,0.497
+46131 act HostKeyAction act="s" code=31 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="a" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="d" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="w" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="e" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="z" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+46147 reply panel "s" 1 up="" down=""
+46147 reply candidates -1 "是" "帅" "傻" "时" "上"
+46206 touch down 0 0:648.0,1633.0@"h"#0:0.500,0.497
+46206 touch up 0 0:648.0,1633.0@"h"#0:0.500,0.497
+46213 act HostKeyAction act="h" code=35 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="g" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="y" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="u" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="b" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+46220 reply panel "sh" 2 up="" down=""
+46220 reply candidates -1 "是" "帅" "傻" "时" "上"
+46281 touch down 0 0:810.0,1458.0@"i"#0:0.500,0.500
+46281 touch up 0 0:810.0,1458.0@"i"#0:0.500,0.500
+46287 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+46292 reply panel "shi" 3 up="" down=""
+46292 reply candidates -1 "是" "事" "时" "食" "诗"
+46360 touch down 0 0:756.0,1633.0@"j"#0:0.500,0.497
+46360 touch up 0 0:756.0,1633.0@"j"#0:0.500,0.497
+46364 act HostKeyAction act="j" code=36 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="h" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="k" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="u" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="i" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="n" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+46375 reply panel "shi j" 5 up="" down=""
+46375 reply candidates -1 "时间" "时机" "世界" "20:42" "20时42分"
+46430 touch down 0 0:810.0,1458.0@"i"#0:0.500,0.500
+46430 touch up 0 0:810.0,1458.0@"i"#0:0.500,0.500
+46436 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+46440 reply panel "shi ji" 6 up="" down=""
+46448 reply candidates -1 "时机" "实际" "世界" "世纪" "十几"
+46507 touch down 0 0:270.0,1458.0@"e"#0:0.500,0.500
+46507 touch up 0 0:270.0,1458.0@"e"#0:0.500,0.500
+46513 act HostKeyAction act="e" code=18 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="w" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="r" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="s" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="d" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+46532 reply panel "shi jie" 7 up="" down=""
+46534 reply candidates -1 "世界" "时节" "🌍" "🌎" "师姐"
+46579 touch down 0 0:534.0,1984.0@"space"#0:0.499,0.497
+46579 touch up 0 0:534.0,1984.0@"space"#0:0.499,0.497
+46583 act SymAction sym=32 states=536870912
+46586 reply commit "世界" -1
+46587 edit commit "世界" 1
+46587 reply panel "" -1 up="" down=""
+46587 reply candidates 30 predicting "娱乐城" "的" "旅游" "中" "上"
+46604 sel 2,2 4,4 -1,-1
+49484 touch down 0 0:162.0,1458.0@"w"#0:0.500,0.500
+49484 touch up 0 0:162.0,1458.0@"w"#0:0.500,0.500
+49500 act HostKeyAction act="w" code=17 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="q" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="e" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="a" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="s" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+49533 reply panel "w" 1 up="" down=""
+49533 reply candidates -1 "我" "位" "为" "五" "卫"
+49577 touch down 0 0:918.0,1458.0@"o"#0:0.500,0.500
+49577 touch up 0 0:918.0,1458.0@"o"#0:0.500,0.500
+49592 act HostKeyAction act="o" code=24 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="i" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="p" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="k" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="l" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+49597 reply panel "wo" 2 up="" down=""
+49599 reply candidates -1 "我" "喔" "握" "窝" "卧"
+52230 touch down 0 0:999.0,1984.0@"enter"#0:0.500,0.497
+52230 touch up 0 0:999.0,1984.0@"enter"#0:0.500,0.497
+52238 act SymAction sym=65293 states=536870912
+52241 reply commit "wo" -1
+52241 edit commit "wo" 1
+52242 reply panel "" -1 up="" down=""
+52242 reply candidates 0 
+52265 sel 4,4 6,6 -1,-1
+53700 end text="你好世界wo" sel=6,6

@@ -1,0 +1,47 @@
+2 act HostKeyAction act="n" code=49 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="b" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="m" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=0.000 ny=-0.997 nw=1.000 nh=0.994 stacked=0}]}
+4 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+6 act HostKeyAction act="h" code=35 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="g" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="y" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="u" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="b" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+8 act HostKeyAction act="a" code=30 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="s" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="q" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="w" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0}]}
+10 act HostKeyAction act="o" code=24 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="i" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="p" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="k" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="l" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+12 act SymAction sym=32 states=536870912
+12 edit commit "你好" 1
+14 act HostKeyAction act="s" code=31 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="a" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="d" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="w" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="e" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="z" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+16 act HostKeyAction act="h" code=35 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="g" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="y" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="u" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="b" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+18 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+20 act HostKeyAction act="j" code=36 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="h" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="k" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="u" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="i" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="n" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+22 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+24 act HostKeyAction act="e" code=18 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="w" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="r" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="s" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="d" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+26 act SymAction sym=32 states=536870912
+26 edit commit "时节" 1
+30 act SymAction sym=65361 states=536870912
+30 act SymAction sym=65361 states=536870912
+30 edit select 3,3
+30 edit select 2,2
+31 act SymAction sym=65361 states=536870912
+31 edit select 1,1
+33 act SymAction sym=65361 states=536870912
+33 edit select 0,0
+34 act SymAction sym=65361 states=536870912
+34 edit select -1,-1
+36 act SymAction sym=65361 states=536870912
+36 edit select -1,-1
+37 act SymAction sym=65361 states=536870912
+37 edit select -1,-1
+38 act SymAction sym=65361 states=536870912
+38 edit select -1,-1
+40 act SymAction sym=65361 states=536870912
+40 edit select -1,-1
+41 act SymAction sym=65361 states=536870912
+41 edit select -1,-1
+47 act SymAction sym=65363 states=536870912
+47 act SymAction sym=65363 states=536870912
+47 edit select 1,1
+47 edit select 2,2
+49 act SymAction sym=65363 states=536870912
+49 edit select 3,3
+50 act SymAction sym=65363 states=536870912
+50 edit select 4,4
+51 act SymAction sym=65363 states=536870912
+51 edit select 5,5
+55 act HostKeyAction act="a" code=30 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="s" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="q" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="w" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0}]}
+55 end text="你好时节" sel=4,4

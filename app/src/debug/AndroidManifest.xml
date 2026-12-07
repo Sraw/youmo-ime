@@ -63,6 +63,18 @@
             android:exported="true"
             android:permission="android.permission.DUMP"
             tools:ignore="ExportedContentProvider" />
+
+        <!--
+            The touch recorder (BoardRecordProvider): what is typed, written down for the JVM
+            replay. Exported for the shell's `content call`, behind DUMP, the shell's and root's
+            uid alone; a benchmark build has it but never records (BoardLog). Debug builds only.
+        -->
+        <provider
+            android:name="org.fcitx.fcitx5.android.debug.BoardRecordProvider"
+            android:authorities="${applicationId}.board"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            tools:ignore="ExportedContentProvider" />
     </application>
 
 </manifest>

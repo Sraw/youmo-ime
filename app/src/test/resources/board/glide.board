@@ -1,0 +1,96 @@
+board 1.0
+display 393x851dp 440dpi port
+packs text
+pref b "first_run" false
+pref b "guide_pending" true
+pref s "guide_step" "welcome"
+pref s "intro_seen" "0.7.0"
+pref s "key_drawing" "Glide"
+pref s "key_lists" "@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+pref s "key_swipes" "@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+pref b "keyboard_bottom_padding_follow_theme" true
+pref b "keyboard_height_follow_theme" true
+pref s "keyboard_layouts_offered" "@1"
+pref b "keyboard_side_padding_follow_theme" true
+pref b "keyboard_sizes_follow_migrated" true
+pref b "keyboard_style_migrated" true
+pref s "pinyin_keyboard" "Full"
+pref b "punctuation_reset_061" true
+pref b "shuangpin_scheme_settled" true
+pref b "toolbar_handwriting_looked" true
+16870 field type=0x80a1 options=0x12000002 pkg="org.chromium.webview_shell" before="" after="" sel=0,0 im="" restarting=0 enabled="engine-pinyin,keyboard-us"
+17494 reply im "engine-pinyin"
+36278 view 1080x2204 keys=0,1260,1080,2204
+36278 touch down 0 0:756.0,1809.0@"n"#0:0.500,0.500
+36302 touch move 0 0:765.0,1750.0@"n"#0:0.583,0.165
+36330 touch move 0 0:774.0,1692.0@"j"#0:0.667,0.834
+36364 touch move 0 0:783.0,1633.0@"j"#0:0.750,0.497
+36395 touch move 0 0:792.0,1575.0@"j"#0:0.833,0.166
+36412 touch move 0 0:802.8,1504.5@"i"#0:0.433,0.764 |36410 801.0,1516.0
+36431 touch move 0 0:810.0,1458.0@"i"#0:0.500,0.500
+36462 touch move 0 0:783.0,1487.0@"i"#0:0.250,0.665
+36479 touch move 0 0:749.1,1523.4@"u"#0:0.936,0.872 |36476 756.0,1516.0
+36496 touch move 0 0:725.6,1548.6@"j"#0:0.219,0.015 |36494 729.0,1545.0
+36512 touch move 0 0:699.0,1577.3@"h"#0:0.972,0.179 |36511 702.0,1574.0
+36529 touch move 0 0:674.1,1603.9@"h"#0:0.742,0.331 |36529 675.0,1603.0
+36546 touch move 0 0:647.6,1633.4@"h"#0:0.496,0.500 |36546 648.0,1633.0
+36571 touch move 0 0:515.6,1633.0@"g"#0:0.275,0.497 |36563 558.0,1633.0
+36594 touch move 0 0:468.0,1633.0@"f"#0:0.833,0.497
+36616 touch move 0 0:378.0,1633.0@"f"#0:0.000,0.497
+36643 touch move 0 0:288.0,1633.0@"d"#0:0.167,0.497
+36662 touch move 0 0:188.4,1633.0@"s"#0:0.245,0.497 |36661 198.0,1633.0
+36688 touch move 0 0:70.1,1633.0@"a"#0:0.149,0.497 |36680 108.0,1633.0
+36734 touch move 0 0:243.0,1603.0@"s"#0:0.750,0.326
+36780 touch move 0 0:378.0,1574.0@"f"#0:0.000,0.160
+36824 touch move 0 0:513.0,1545.0@"t"#0:0.750,0.994
+36845 touch move 0 0:648.0,1516.0@"u"#0:0.000,0.830
+36862 touch move 0 0:809.3,1481.4@"i"#0:0.493,0.633 |36860 783.0,1487.0
+36888 touch move 0 0:972.0,1446.4@"p"#0:0.000,0.434 |36880 918.0,1458.0
+36910 touch up 0 0:918.0,1458.0@"o"#0:0.500,0.500
+36913 act GlideAction points=74 crc=1612613492 keys="qwertyuiopasdfghjklzxcvbnm" shift=0 capsLock=0
+36993 reply panel "niao" 4 up="" down=""
+36996 reply candidates -1 "鸟" "你好" "你到" "尿" "🐦"
+39949 touch down 0 0:216.0,1633.0@"s"#0:0.500,0.497
+39973 touch move 0 0:324.0,1633.0@"d"#0:0.500,0.497 |39965 288.0,1633.0
+39997 touch move 0 0:360.0,1633.0@"d"#0:0.833,0.497
+40029 touch move 0 0:432.0,1633.0@"f"#0:0.500,0.497
+40055 touch move 0 0:504.0,1633.0@"g"#0:0.167,0.497
+40081 touch move 0 0:576.0,1633.0@"g"#0:0.833,0.497
+40115 touch move 0 0:648.0,1633.0@"h"#0:0.500,0.497
+40146 touch move 0 0:675.0,1603.0@"h"#0:0.750,0.326
+40173 touch move 0 0:713.4,1561.8@"j"#0:0.105,0.090 |40165 702.0,1574.0
+40199 touch move 0 0:729.0,1545.0@"u"#0:0.750,0.994
+40230 touch move 0 0:756.0,1516.0@"i"#0:0.000,0.830
+40280 touch move 0 0:783.0,1487.0@"i"#0:0.250,0.665
+40315 touch move 0 0:810.0,1458.0@"i"#0:0.500,0.500
+40344 touch move 0 0:801.0,1487.0@"i"#0:0.417,0.665
+40372 touch move 0 0:788.4,1527.6@"i"#0:0.300,0.895 |40364 792.0,1516.0
+40395 touch move 0 0:783.0,1545.0@"i"#0:0.250,0.994
+40421 touch move 0 0:770.0,1586.9@"j"#0:0.630,0.234 |40413 774.0,1574.0
+40455 touch move 0 0:765.0,1603.0@"j"#0:0.583,0.326
+40480 touch move 0 0:756.0,1633.0@"j"#0:0.500,0.497
+40513 touch move 0 0:765.0,1603.0@"j"#0:0.583,0.326
+40572 touch move 0 0:774.0,1574.0@"j"#0:0.667,0.160
+40598 touch move 0 0:783.0,1545.0@"i"#0:0.250,0.994
+40632 touch move 0 0:792.0,1516.0@"i"#0:0.333,0.830
+40662 touch move 0 0:801.0,1487.0@"i"#0:0.417,0.665
+40683 touch move 0 0:810.0,1458.0@"i"#0:0.500,0.500
+40718 touch move 0 0:720.0,1458.0@"u"#0:0.667,0.500
+40759 touch move 0 0:630.0,1458.0@"y"#0:0.833,0.500
+40783 touch move 0 0:540.0,1458.0@"y"#0:0.000,0.500
+40814 touch move 0 0:450.0,1458.0@"t"#0:0.167,0.500
+40850 touch move 0 0:360.0,1458.0@"r"#0:0.333,0.500
+40879 touch move 0 0:270.0,1458.0@"e"#0:0.500,0.500
+40897 touch up 0 0:270.0,1458.0@"e"#0:0.500,0.500
+40898 act GlideAction points=72 crc=3695914283 keys="qwertyuiopasdfghjklzxcvbnm" shift=0 capsLock=0
+40965 reply panel "niao'shi'jie" 12 up="" down=""
+40966 reply candidates -1 "鸟世界" "尿世界" "溺世界" "尼奥世界" "你熬世界"
+43894 touch down 0 0:534.0,1984.0@"space"#0:0.499,0.497
+43894 touch up 0 0:534.0,1984.0@"space"#0:0.499,0.497
+43905 act SymAction sym=32 states=536870912
+43937 reply commit "鸟世界" -1
+43950 edit commit "鸟世界" 1
+43964 reply panel "" -1 up="" down=""
+43964 reply candidates 30 predicting "波" "的" "中" "上" "各"
+43988 sel 0,0 3,3 -1,-1
+45347 end text="鸟世界" sel=3,3

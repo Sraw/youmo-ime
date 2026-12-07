@@ -2357,6 +2357,32 @@ def screen_back(d):
         d._kb_at = None
 
 
+BOARD = os.environ.get("UAT_BOARD")
+
+
+def board_record(d, method, case=None, out=None):
+    """UAT_BOARD=<dir>: each case's touches recorded by the debug build (BoardRecordProvider) into <dir>/<case>.board,
+    for app/src/test/resources/board (BoardReplayTest). A case that restarted the app lost its recording: none written.
+    A field already open at `start` is written first, so a case may type into the field it found"""
+    out = out or BOARD
+    if not out or BUILD != "debug":
+        return None
+    # the provider takes a name of 64 at most
+    name = re.sub(r"[^A-Za-z0-9_-]", "_", case or "")[:64]
+    got = d.sh(f"content call --uri content://{PKG}.board --method {method}" + (f" --arg {name}" if case else ""))
+    m = re.search(r"path=([^,}]+)", got)
+    if method != "stop":
+        return None
+    if not m:
+        print(f"  board: {name} not written: {got.strip()[:200]}")
+        return None
+    os.makedirs(out, exist_ok=True)
+    dest = os.path.join(out, name + ".board")
+    with open(dest, "wb") as f:
+        f.write(d.adb("exec-out", f"run-as {PKG} cat {m.group(1).strip()}", binary=True))
+    return dest
+
+
 def run_case(d, c, run):
     d.case = c
     d._step = None
@@ -2369,6 +2395,7 @@ def run_case(d, c, run):
         if unmet:
             raise unmet[0](unmet[1])
         ran = True
+        board_record(d, "start")
         seen = c.fn(d) or ""
         state = "待看图" if c.visual else "通过"
     except Fail as e:
@@ -2382,6 +2409,8 @@ def run_case(d, c, run):
     except Exception as e:  # a script error: blocked, with where
         tb = traceback.extract_tb(e.__traceback__)[-1]
         state, seen = "阻塞", stepped(d, f"脚本出错 {type(e).__name__}: {e} ({os.path.basename(tb.filename)}:{tb.lineno})")
+    if ran:
+        board_record(d, "stop", c.id)
     for undo in reversed(d.after_case):
         try:
             undo()

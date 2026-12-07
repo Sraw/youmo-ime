@@ -1502,5 +1502,36 @@ class DoorRunTest(unittest.TestCase):
             self.assertIn("already in", str(refused.exception))
 
 
+class BoardRecordTest(unittest.TestCase):
+    """UAT_BOARD: a case's recording asked of the debug build and pulled under the case's id"""
+
+    def test_stop_pulls_the_file_named_for_the_case(self):
+        d = mock.Mock()
+        d.sh.return_value = "Result: Bundle[{bytes=12, path=/data/user/0/p/files/board/PY-01.board}]"
+        d.adb.return_value = b"board 1.0\n"
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(uat, "BUILD", "debug"):
+            dest = uat.board_record(d, "stop", "PY 01", out=out)
+            self.assertEqual(os.path.join(out, "PY_01.board"), dest)
+            with open(dest, "rb") as f:
+                self.assertEqual(b"board 1.0\n", f.read())
+        self.assertIn("--method stop --arg PY_01", d.sh.call_args[0][0])
+        self.assertIn("cat /data/user/0/p/files/board/PY-01.board", d.adb.call_args[0][1])
+
+    def test_a_long_id_is_cut_to_what_the_provider_takes(self):
+        d = mock.Mock()
+        d.sh.return_value = "Error: name refused"
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(uat, "BUILD", "debug"):
+            self.assertIsNone(uat.board_record(d, "stop", "x" * 80, out=out))
+        self.assertIn("--arg " + "x" * 64, d.sh.call_args[0][0])
+        self.assertNotIn("x" * 65, d.sh.call_args[0][0])
+
+    def test_nothing_without_a_directory_or_on_a_release_build(self):
+        d = mock.Mock()
+        self.assertIsNone(uat.board_record(d, "start"))
+        with mock.patch.object(uat, "BUILD", "release"):
+            self.assertIsNone(uat.board_record(d, "start", out="/nowhere"))
+        d.sh.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,173 @@
+2 act HostKeyAction act="n" code=49 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="b" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="m" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=0.000 ny=-0.997 nw=1.000 nh=0.994 stacked=0}]}
+4 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+6 act HostKeyAction act="h" code=35 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="g" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="y" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="u" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="b" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+8 act HostKeyAction act="a" code=30 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="s" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="q" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="w" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0}]}
+10 act HostKeyAction act="o" code=24 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="i" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="p" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="k" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="l" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+12 act HostKeyAction act="s" code=31 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="a" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="d" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="w" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="e" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="z" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+14 act HostKeyAction act="h" code=35 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="g" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="y" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="u" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="b" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+16 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+18 act HostKeyAction act="j" code=36 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="h" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="k" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="u" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="i" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="n" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+20 act HostKeyAction act="i" code=23 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="u" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="o" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="j" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="k" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+22 act HostKeyAction act="e" code=18 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="w" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="r" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="s" nx=-0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0},{char="d" nx=0.500 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+23 act BeginSelectionSwipeAction
+23 act BackspaceDownAction
+23 act SymAction sym=65288 states=536870912 hold=1
+23 act SymAction sym=65288 states=536870912 hold=1
+23 act SymAction sym=65288 states=536870912 hold=1
+23 act SymAction sym=65288 states=536870912 hold=1
+23 act SymAction sym=65288 states=536870912 hold=1
+23 act SymAction sym=65288 states=536870912 hold=1
+23 act SymAction sym=65288 states=536870912 hold=1
+23 act SymAction sym=65288 states=536870912 hold=1
+23 act SymAction sym=65288 states=536870912 hold=1
+23 act SymAction sym=65288 states=536870912 hold=1
+23 act SymAction sym=65288 states=536870912 hold=1
+23 act SymAction sym=65288 states=536870912 hold=1
+25 act DeleteSelectionAction totalCnt=0
+27 act HostKeyAction act="a" code=30 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="s" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="q" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="w" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0}]}
+29 act HostKeyAction act="b" code=48 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="v" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="n" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="h" nx=0.000 ny=-0.997 nw=1.000 nh=0.994 stacked=0}]}
+31 act SymAction sym=32 states=536870912
+31 edit commit "AB" 1
+33 act HostKeyAction act="c" code=46 states=536870912 touch={dx=0.000 dy=0.000 widthDp=39.273 heightDp=64.000 near=[{char="x" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="v" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="f" nx=0.000 ny=-0.997 nw=1.000 nh=0.994 stacked=0}]}
+35 act HostKeyAction act="d" code=32 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=39.273 heightDp=63.636 near=[{char="s" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="f" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="e" nx=-0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="r" nx=0.500 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="x" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+37 act SymAction sym=32 states=536870912
+37 edit commit "CD" 1
+38 act BeginSelectionSwipeAction
+38 act BackspaceDownAction
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+38 act SymAction sym=65288 states=536870912 hold=1
+38 edit key down 67 meta=0
+38 edit key up 67 meta=0
+40 act DeleteSelectionAction totalCnt=0
+40 end text="" sel=0,0

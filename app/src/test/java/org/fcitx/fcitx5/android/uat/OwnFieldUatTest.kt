@@ -40,7 +40,7 @@ class OwnFieldUatTest {
     private fun contextsAfterTyping(packageName: String): List<String> {
         h.start(packageName = packageName)
         h.api.calls.clear()
-        h.service.currentInputConnection.commitText("我", 1)
+        h.service.currentInputConnection!!.commitText("我", 1)
         h.service.onUpdateSelection(0, 0, 1, 1, -1, -1)
         h.after(500)
         h.idle()

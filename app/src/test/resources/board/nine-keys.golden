@@ -1,0 +1,16 @@
+2 act SymAction sym=17761286 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=86.545 heightDp=63.636 near=[{char="5" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="3" nx=0.000 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="9" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+4 act SymAction sym=17761284 states=536870912 touch={dx=-0.002 dy=-0.003 widthDp=86.182 heightDp=63.636 near=[{char="5" nx=1.002 ny=0.000 nw=1.004 nh=1.000 stacked=0},{char="7" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+6 act SymAction sym=17761284 states=536870912 touch={dx=-0.002 dy=-0.003 widthDp=86.182 heightDp=63.636 near=[{char="5" nx=1.002 ny=0.000 nw=1.004 nh=1.000 stacked=0},{char="7" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+8 act SymAction sym=17761282 states=536870912 touch={dx=0.000 dy=0.000 widthDp=86.545 heightDp=64.000 near=[{char="3" nx=1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="5" nx=0.000 ny=0.997 nw=1.000 nh=0.994 stacked=0}]}
+10 act SymAction sym=17761286 states=536870912 touch={dx=0.000 dy=-0.003 widthDp=86.545 heightDp=63.636 near=[{char="5" nx=-1.000 ny=0.000 nw=1.000 nh=1.000 stacked=0},{char="3" nx=0.000 ny=-1.003 nw=1.000 nh=1.006 stacked=0},{char="9" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+12 act SymAction sym=32 states=536870912
+12 edit commit "你好" 1
+14 act SymAction sym=17761284 states=536870912 touch={dx=-0.002 dy=-0.003 widthDp=86.182 heightDp=63.636 near=[{char="5" nx=1.002 ny=0.000 nw=1.004 nh=1.000 stacked=0},{char="7" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+16 act SymAction sym=17761284 states=536870912 touch={dx=-0.002 dy=-0.003 widthDp=86.182 heightDp=63.636 near=[{char="5" nx=1.002 ny=0.000 nw=1.004 nh=1.000 stacked=0},{char="7" nx=0.000 ny=1.003 nw=1.000 nh=1.006 stacked=0}]}
+17 act BeginSelectionSwipeAction
+17 act BackspaceDownAction
+17 act SymAction sym=65288 states=536870912 hold=1
+17 act SymAction sym=65288 states=536870912 hold=1
+17 act SymAction sym=65288 states=536870912 hold=1
+19 act DeleteSelectionAction totalCnt=0
+19 end text="你好" sel=2,2

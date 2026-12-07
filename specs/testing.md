@@ -39,6 +39,21 @@ the tool or build-logic tests (`./gradlew -p build-logic test`) if those changed
 
 Gesture records (`app/src/test/resources/gestures/*.txt`, `GestureSnapshot`): what each key of a board does, line by line; recorded anew by `GESTURES_RECORD=1 ./gradlew :app:testDebugUnitTest --tests '<class>'` (review the diff before committing). `WindowThemeTest`'s T7a pictures are drawn only with `WINDOW_SHOTS=1`.
 
+Touch recordings (`app/src/test/resources/board/*.board`, ime-core's `BoardDump`): a debug build records what a stretch of
+typing took in and gave out (`BoardRecordProvider`, `adb shell content call --uri content://<package>.board --method start`,
+then `stop --arg <name>`; `BoardLog` is the app's side, whose sink a release or benchmark build never takes): the settings, the
+fields, every touch on the input view with its time and the key under it, the actions, the host's replies, the edits and the cursor
+reports (a field already open when the recording starts is written first, its text as it is then). `uat/tools/board_corpus.py --port <port>`
+records the starter corpus on an emulator; `UAT_BOARD=<dir> uat.py run …` records each case it runs. `BoardReplayTest` feeds each
+one's touches back through the keyboard on the virtual clock over the real engine on `build/generated`'s data, twice: the actions
+must be the device's (a held backspace's repeats one more or fewer at most), the edits and the field's end too, but for the
+few edits its `OTHER_WORDS` names, each with what is written here instead (the engine here lacks the text pack's sentence models
+and glide data, so those words differ; the test fails once one matches), and the actions, edits and end the `.golden` beside it
+(`BOARD_RECORD=1 ./gradlew :app:testDebugUnitTest --tests '*BoardReplayTest'` writes them; a recording at most 64 KB, the corpus
+1 MB). The format's versions (`board <major>.<minor>`: a new kind of line is a minor, anything else a major and the corpus
+recorded or rewritten anew) and how an `act` line writes an action (`BoardDump.act`: fixed field order, floats in thousandths
+rounded half up, strings by `quote`'s escapes, the line's own escaping of `\` on top) are in `BoardDump`'s KDoc, for the Rust reader to keep to as well.
+
 The app's test tasks run two test JVMs at once (`maxParallelForks`, `-PtestForks=<n>` for another
 count; `1` to rule out one test's state reaching another), each a fresh one every 40 classes. A test
 that leaves a preference, a file or a static set where the next test in its JVM reads it fails only
