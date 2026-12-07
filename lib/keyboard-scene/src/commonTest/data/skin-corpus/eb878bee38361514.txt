@@ -1,0 +1,6 @@
+platform	plain	12582912
+file	skin.zip
+in	a.sxi	af63bc4c8601b62c
+in	__MACOSX/._a.sxi	af63bc4c8601b62c
+===
+error	UNSUPPORTED	shouxin

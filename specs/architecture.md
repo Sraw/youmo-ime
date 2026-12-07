@@ -48,6 +48,10 @@ held to the bytes there, images to `SkinLimits.MAX_IMAGE_PIXELS` before decoding
 YAML and FlorisBoard's JSON are read by its own small readers (`SkinYaml`: the subset themes use, anchors and merges,
 never throws, depth 64; `SkinJson`: null for what is no JSON), no library.
 
+Its Rust port, `lib/engine-rs/scene` (specs/rust-engine.md), builds the scenes the app draws on the keyboard, its key
+cells and the swipe-fates page (`RustScenes`, through the engine's binding); the Kotlin `SceneBuilder` still builds
+the popups' and the layout thumbnails' and is the port's oracle in the tests.
+
 ## Where logic goes
 
 Decision logic goes in `lib/ime-core`; `app` reads Android state and preferences, passes plain

@@ -9,6 +9,8 @@ internal expect fun readText(path: String): String?
 
 internal expect fun writeText(path: String, text: String)
 
+internal expect fun appendText(path: String, text: String)
+
 /** Whether this run writes the snapshots anew (-Psnapshots.record=true; the JVM's only). */
 internal expect fun recording(): Boolean
 

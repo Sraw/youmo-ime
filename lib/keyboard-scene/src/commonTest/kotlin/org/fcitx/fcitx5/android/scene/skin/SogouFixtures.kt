@@ -14,7 +14,7 @@ object SogouFixtures {
     const val MASK = 0x5A
 
     /** The fake platform with [SogouSkin]'s cipher; [asked] is the last `maxBytes` it was given. */
-    class Sealed(private val inner: SkinFixtures.Platform = SkinFixtures.Platform()) : SkinPlatform by inner {
+    class Sealed(val inner: SkinFixtures.Platform = SkinFixtures.Platform()) : SkinPlatform by inner {
         var asked = -1
 
         override fun sogouPlain(container: ByteArray, maxBytes: Int): ByteArray? {

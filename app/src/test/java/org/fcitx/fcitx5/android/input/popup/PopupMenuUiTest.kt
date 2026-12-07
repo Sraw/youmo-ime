@@ -48,6 +48,7 @@ class PopupMenuUiTest {
         items: Array<KeyDef.Popup.Menu.Item> = this.items,
         fixed: PopupMenuUi.Fixed? = null,
         measuring: (TextMeasurer) -> TextMeasurer = { it },
+        refusing: () -> Boolean = { false },
         disabled: Set<Int> = emptySet(),
     ) = PopupMenuUi(
         ctx = RuntimeEnvironment.getApplication(),
@@ -58,7 +59,7 @@ class PopupMenuUiTest {
         items = items,
         onFocusMoved = { moved++ },
         fixed = fixed,
-        scenes = PopupScenes(View(RuntimeEnvironment.getApplication()), TestThemes.PixelDark, measuring),
+        scenes = PopupScenes(View(RuntimeEnvironment.getApplication()), TestThemes.PixelDark, measuring, refusing),
         disabled = disabled,
     )
 
@@ -220,9 +221,7 @@ class PopupMenuUiTest {
     fun onTheCanvasWhatCannotBeMadeIsNotShownOrMoved() {
         assertTrue(menu(items = words, measuring = { TextMeasurer { _, _, _, _ -> error("no font") } }).unmade)
         var broken = false
-        val ui = menu(items = words, measuring = { real ->
-            TextMeasurer { t, f, w, size -> if (broken) error("no font") else real.measure(t, f, w, size) }
-        })
+        val ui = menu(items = words, refusing = { broken })
         assertFalse(ui.unmade)
         val view = ui.root as PopupSceneView
         val drawn = view.scene

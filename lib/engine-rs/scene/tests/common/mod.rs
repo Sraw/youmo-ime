@@ -1,0 +1,225 @@
+//! Kotlin Fixtures.kt and Files.kt: the test data, the material-light theme and qwerty, the phone upright.
+#![allow(dead_code)]
+pub mod forms;
+use std::path::PathBuf;
+use std::rc::Rc;
+use youmo_scene::engine::env::{Env, Texts};
+use youmo_scene::engine::mark_content::MarkContent;
+use youmo_scene::engine::measure::{FixedMeasurer, Material};
+use youmo_scene::engine::scene_builder::SceneBuilder;
+use youmo_scene::icons;
+use youmo_scene::keys::default_marks;
+use youmo_scene::keys::{KeyId, slot_defaults};
+use youmo_scene::kt::OMap;
+use youmo_scene::layout::model::Layout;
+use youmo_scene::layout::reader;
+use youmo_scene::parsed::Parsed;
+use youmo_scene::scene::{Op, Scene, TextOp};
+use youmo_scene::shape::{Rect, Shape};
+use youmo_scene::theme::Theme;
+use youmo_scene::theme::reader::theme_plain;
+
+pub const DENSITY: f64 = 2.625;
+
+pub fn src() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../keyboard-scene/src")
+}
+
+/// Kotlin `testData`: the test data, else a built-in layout or theme of that name.
+pub fn test_data(name: &str) -> String {
+    for dir in ["commonTest/data", "commonMain/layouts", "commonMain/themes"] {
+        if let Ok(t) = std::fs::read_to_string(src().join(dir).join(name)) {
+            return t;
+        }
+    }
+    panic!("no {name}")
+}
+
+pub fn ok<T>(p: Parsed<T>) -> T {
+    match p {
+        Parsed::Ok { value, .. } => value,
+        Parsed::Failed(p) => panic!("problems: {p:?}"),
+    }
+}
+
+pub fn qwerty() -> Layout {
+    ok(reader::layout(&test_data("qwerty.xml")))
+}
+
+pub fn material_light_source() -> String {
+    test_data("material-light.xml")
+}
+
+thread_local! {
+    static MATERIAL_LIGHT: Rc<Theme> = Rc::new(ok(theme_plain(&material_light_source())));
+}
+
+pub fn material_light() -> Rc<Theme> {
+    MATERIAL_LIGHT.with(Rc::clone)
+}
+
+/// material-light.xml with [style] (styles, colours, a `<sounds>`) added at its end.
+pub fn with_style(style: &[&str]) -> String {
+    material_light_source().replace("</theme>", &format!("{}\n</theme>", style.join("\n")))
+}
+
+pub fn theme(style: &[&str]) -> Rc<Theme> {
+    Rc::new(ok(theme_plain(&with_style(style))))
+}
+
+/// The warnings of theme text [s], which must read.
+pub fn warnings(s: &str) -> Vec<String> {
+    let t = theme_plain(s);
+    assert!(matches!(t, Parsed::Ok { .. }), "{:?}", t.problems());
+    t.warnings().iter().map(|p| p.message.clone()).collect()
+}
+
+pub fn problems(s: &str) -> Vec<String> {
+    theme_plain(s).problems().iter().map(|p| p.message.clone()).collect()
+}
+
+pub fn qwerty_readings() -> OMap<String, String> {
+    let s: Vec<char> = "q1w2e3r4t5y6u7i8o9p0a@s*d+f-g=h/j#k(l)z'x:c\"v?b!n~m\\".chars().collect();
+    s.chunks(2).map(|c| (format!("full/{}", c[0]), c[1].to_string())).collect()
+}
+
+/// A phone upright, 411 dp wide, the keyboard 274 dp tall, qwerty's marks as built in.
+pub fn portrait() -> Env {
+    let mut e = Env::new(1080.0, 720.0, DENSITY);
+    e.input.lang_key = true;
+    e.texts = Texts {
+        ime_name: "拼音".into(),
+        return_label: "换行".into(),
+        return_icon: "enter".into(),
+        alts: Some(qwerty_readings()),
+        ..Texts::default()
+    };
+    let q = qwerty();
+    let none = Vec::new();
+    e.marks.shortcuts = default_marks::shortcuts(
+        &default_marks::variant_of(&q, None),
+        &Vec::new(),
+        true,
+        &default_marks::nodes(&q, &none),
+    );
+    e
+}
+
+/// A tablet on its side, split.
+pub fn landscape() -> Env {
+    Env { width: 2400.0, height: 528.0, landscape: true, split: true, ..portrait() }
+}
+
+/// [layout_text] read, which must read.
+pub fn layout(text: &str) -> Layout {
+    ok(reader::layout(text))
+}
+
+pub fn scene_of(env: &Env, layout: &Layout, theme: &Rc<Theme>) -> Scene {
+    ok(SceneBuilder::new(theme.clone(), env, &FixedMeasurer, &Material, None).build(layout, &Vec::new()))
+}
+
+/// The scene of [layout] or its problems.
+pub fn built(env: &Env, layout: &Layout) -> Parsed<Scene> {
+    SceneBuilder::new(material_light(), env, &FixedMeasurer, &Material, None).build(layout, &Vec::new())
+}
+
+pub fn scene(env: &Env, theme: &Rc<Theme>) -> Scene {
+    scene_of(env, &qwerty(), theme)
+}
+
+pub fn ops(s: &Scene, id: &str, pressed: bool) -> Vec<Op> {
+    s.keys.iter().find(|k| k.id == id).unwrap_or_else(|| panic!("no key {id}")).ops(pressed).to_vec()
+}
+
+pub fn texts(s: &Scene, id: &str) -> Vec<TextOp> {
+    ops(s, id, false)
+        .into_iter()
+        .filter_map(|o| match o {
+            Op::Text(t) => Some(t),
+            _ => None,
+        })
+        .collect()
+}
+
+/// An icon's name, whether a raster and whether drawn by its alpha.
+pub fn icons_of(ops: &[Op]) -> Vec<(String, bool, bool)> {
+    ops.iter()
+        .filter_map(|o| match o {
+            Op::Icon { name, raster, tint_mask, .. } => Some((name.clone(), *raster, *tint_mask)),
+            _ => None,
+        })
+        .collect()
+}
+
+pub fn icons(s: &Scene, id: &str) -> Vec<(String, bool, bool)> {
+    icons_of(&ops(s, id, false))
+}
+
+pub fn pressed_icons(s: &Scene, id: &str) -> Vec<(String, bool, bool)> {
+    icons_of(&ops(s, id, true))
+}
+
+pub fn names(i: &[(String, bool, bool)]) -> Vec<&str> {
+    i.iter().map(|x| x.0.as_str()).collect()
+}
+
+/// Kotlin `Fixtures.compact`.
+pub fn compact() -> Env {
+    Env { height: 576.0, compact: true, ..portrait() }
+}
+
+/// Kotlin `Fixtures.floating`.
+pub fn floating() -> Env {
+    Env { width: 787.5, height: 612.0, floating: Some(0.85), ..portrait() }
+}
+
+/// Kotlin `Fixtures.presetMarks`: the function keys' commands as built in, the long press's first up, with the full
+/// keyboard's letters'. No firsts.
+pub fn preset_marks() -> OMap<String, MarkContent> {
+    let ids = ('a'..='z').map(|c| KeyId(format!("full/{c}"))).chain(["space", "backspace"].map(KeyId::function));
+    ids.flat_map(|id| {
+        [true, false].into_iter().filter_map(move |up| match slot_defaults::of(&id, up, true) {
+            slot_defaults::Slot::Command(c) => Some((
+                format!("{}:{}", id.name(), if up { "up" } else { "down" }),
+                MarkContent::Icon(slot_defaults::icon(&c)),
+            )),
+            _ => None,
+        })
+    })
+    .collect()
+}
+
+/// A key's icons: name and box.
+pub fn icon_boxes(s: &Scene, id: &str) -> Vec<(String, Rect)> {
+    icon_boxes_of(&ops(s, id, false))
+}
+
+pub fn icon_boxes_of(ops: &[Op]) -> Vec<(String, Rect)> {
+    ops.iter()
+        .filter_map(|o| match o {
+            Op::Icon { name, bx, .. } => Some((name.clone(), *bx)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Kotlin `Fixtures.ink`: an icon's ink, else its box.
+pub fn ink(name: &str, bx: &Rect) -> Rect {
+    icons::ink(name).map_or(*bx, |i| i.of(bx))
+}
+
+/// Kotlin `Fixtures.near`.
+pub fn near(e: f64, a: f64, what: &str) {
+    assert!((e - a).abs() < 0.01, "{what}: expected {e}, was {a}");
+}
+
+/// A key's face.
+pub fn face(s: &Scene, id: &str) -> Rect {
+    match &s.keys.iter().find(|k| k.id == id).unwrap_or_else(|| panic!("no key {id}")).shape {
+        Shape::Rect(b, _) => *b,
+        x => panic!("{x:?}"),
+    }
+}
+
+pub mod shots;

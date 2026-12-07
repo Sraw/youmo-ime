@@ -1,0 +1,434 @@
+platform	plain	12582912
+file	file
+in	Info.txt	14570486b26d4e10
+in	demo.png	42f14ba6d38a5a40
+in	light/res/keys.png	4fd2decda704b0db
+in	light/res/keys.til	1182b258f50cae00
+in	light/res/panel.png	e88959183b85a0b2
+in	light/res/panel.til	1f87d9e20d9226e1
+in	light/res/click.wav	ec0b330cf3090f0d
+in	light/port/res/default.css	6c92d793a641c315
+in	light/port/gen.ini	ce90cd9731480b44
+in	light/port/cand1.cnd	815facfeda7fc328
+in	light/port/hint1.pop	b30252bbc1e330d0
+in	light/port/py_26.ini	dd11ed6f808af8c2
+in	dark/res/keys.png	0ef041f0b5709a9b
+in	dark/res/keys.til	1182b258f50cae00
+in	dark/res/panel.png	ca35a08e7b982812
+in	dark/res/panel.til	1f87d9e20d9226e1
+in	dark/res/click.wav	ec0b330cf3090f0d
+in	dark/port/res/default.css	b93145e6b9147d97
+in	dark/port/gen.ini	ce90cd9731480b44
+in	dark/port/cand1.cnd	815facfeda7fc328
+in	dark/port/hint1.pop	b30252bbc1e330d0
+in	dark/port/py_26.ini	dd11ed6f808af8c2
+in	light/res/letter.png	b6e2d23a057a3664
+in	light/res/letter.til	28a89ef9b77e1dc4
+in	dark/res/letter.png	b6e2d23a057a3664
+in	dark/res/letter.til	28a89ef9b77e1dc4
+===
+name	Sea Breeze
+note	DECORATION
+note	ANIMATION
+note	LAYOUT_EXTRA	qwerty
+image	board.png	1080	726	16777216	true	3f4319388b2fe5c5
+image	preview.png	400	300	512000	true	04521ca7dd6513a5
+bytes	sound-letter.wav	7100	ec0b330cf3090f0d
+image	l-key-n.png	150	168	2097152	false	217d388d57979e65
+image	l-key-p.png	150	168	2097152	false	1c6c533928b013e5
+image	l-key-function-n.png	150	168	2097152	false	c8c92126c9089da5
+image	d-key-n.png	150	168	2097152	false	8307e7fad7136f25
+image	d-key-p.png	150	168	2097152	false	1c6c533928b013e5
+image	d-key-function-n.png	150	168	2097152	false	c8c92126c9089da5
+image	board-dark.png	1080	726	16777216	true	8e67492e33932ce5
+image	st-q.png	40	40	262144	true	06f8deb22fd8abe5
+image	st-w.png	40	40	262144	true	3c4b45c9cdbacd55
+image	st-e.png	40	40	262144	true	b16107b67eb3e8fd
+image	st-r.png	40	40	262144	true	57e4de9cc36c2479
+image	st-t.png	40	40	262144	true	537aebee9af8b221
+image	st-y.png	40	40	262144	true	b16107b67eb3e8fd
+image	st-u.png	40	40	262144	true	8cc400ce30c26e6d
+image	st-i.png	40	40	262144	true	c38ad22363f36c0d
+image	st-o.png	40	40	262144	true	b16107b67eb3e8fd
+image	st-p.png	40	40	262144	true	15a5913ffd36ea91
+image	st-a.png	40	40	262144	true	8cc400ce30c26e6d
+image	st-s.png	40	40	262144	true	c38ad22363f36c0d
+image	st-d.png	40	40	262144	true	428599e2e23484a9
+image	st-f.png	40	40	262144	true	15a5913ffd36ea91
+image	st-g.png	40	40	262144	true	06f8deb22fd8abe5
+image	st-h.png	40	40	262144	true	57e4de9cc36c2479
+image	st-j.png	40	40	262144	true	537aebee9af8b221
+image	st-k.png	40	40	262144	true	8cc400ce30c26e6d
+image	st-l.png	40	40	262144	true	7ff78334e6f56b01
+image	st-z.png	40	40	262144	true	15a5913ffd36ea91
+image	st-x.png	40	40	262144	true	428599e2e23484a9
+image	st-c.png	40	40	262144	true	3c4b45c9cdbacd55
+image	st-v.png	40	40	262144	true	7ff78334e6f56b01
+image	st-b.png	40	40	262144	true	7ff78334e6f56b01
+image	st-n.png	40	40	262144	true	428599e2e23484a9
+image	st-m.png	40	40	262144	true	3c4b45c9cdbacd55
+image	st-q-p.png	40	40	262144	true	bd66e50f7bf39eb5
+image	st-w-p.png	40	40	262144	true	af957b2f3d928d65
+image	st-e-p.png	40	40	262144	true	04b2f4b129d71635
+image	st-r-p.png	40	40	262144	true	3b18a63235b39975
+image	st-t-p.png	40	40	262144	true	47d131d8c26c8e05
+image	st-y-p.png	40	40	262144	true	803f14d7107eba35
+image	st-u-p.png	40	40	262144	true	c4570375f33a96b5
+image	st-i-p.png	40	40	262144	true	4022afe5fc6414b5
+image	st-o-p.png	40	40	262144	true	45716c5a2c5eafa5
+image	st-p-p.png	40	40	262144	true	9bb898c2269fbb25
+image	st-a-p.png	40	40	262144	true	52bf617c7fce51b5
+image	st-s-p.png	40	40	262144	true	5994c45ac0e58c45
+image	st-d-p.png	40	40	262144	true	e692b1549459f005
+image	st-f-p.png	40	40	262144	true	d0e9360ff3f6cb75
+image	st-g-p.png	40	40	262144	true	e278f2ae026ce565
+image	st-h-p.png	40	40	262144	true	ad89c190636538e5
+image	st-j-p.png	40	40	262144	true	34bf341cd5e11675
+image	st-k-p.png	40	40	262144	true	4b2e9ad9b2d792c5
+image	st-l-p.png	40	40	262144	true	555d8a8e0b200d05
+image	st-z-p.png	40	40	262144	true	b56e32fba615c675
+image	st-x-p.png	40	40	262144	true	a9b88cee43864fe5
+image	st-c-p.png	40	40	262144	true	6f55fa0998ca4245
+image	st-v-p.png	40	40	262144	true	20d6aa3eaafb3075
+image	st-b-p.png	40	40	262144	true	b1a92808ad7fb775
+image	st-n-p.png	40	40	262144	true	523c122aa270d975
+image	st-m-p.png	40	40	262144	true	7b97e24bef05fe35
+layout	qwerty	6691
+<?xml version="1.0" encoding="UTF-8"?>
+<keyboard xmlns="https://youmo-ime/layout/1" id="qwerty" name="26 键" family="letters" on-split="split">
+  <meta min-app="0.6.3"/>
+  <defaults kind="letter" text-size="23"/>
+  <row split="halves">
+    <key id="q" label="{case:q}" send="q" shortcut="full/q" width="1">
+      <variant when="roots" label="{root:q}"/>
+    </key>
+    <key id="w" label="{case:w}" send="w" shortcut="full/w" width="1">
+      <variant when="roots" label="{root:w}"/>
+    </key>
+    <key id="e" label="{case:e}" send="e" shortcut="full/e" width="1">
+      <variant when="roots" label="{root:e}"/>
+    </key>
+    <key id="r" label="{case:r}" send="r" shortcut="full/r" width="1">
+      <variant when="roots" label="{root:r}"/>
+    </key>
+    <key id="t" label="{case:t}" send="t" shortcut="full/t" width="1">
+      <variant when="roots" label="{root:t}"/>
+    </key>
+    <key id="y" label="{case:y}" send="y" shortcut="full/y" width="1">
+      <variant when="roots" label="{root:y}"/>
+    </key>
+    <key id="u" label="{case:u}" send="u" shortcut="full/u" width="1">
+      <variant when="roots" label="{root:u}"/>
+    </key>
+    <key id="i" label="{case:i}" send="i" shortcut="full/i" width="1">
+      <variant when="roots" label="{root:i}"/>
+    </key>
+    <key id="o" label="{case:o}" send="o" shortcut="full/o" width="1">
+      <variant when="roots" label="{root:o}"/>
+    </key>
+    <key id="p" label="{case:p}" send="p" shortcut="full/p" width="1">
+      <variant when="roots" label="{root:p}"/>
+    </key>
+  </row>
+  <row split="halves">
+    <key id="a" label="{case:a}" send="a" shortcut="full/a" width="1">
+      <variant when="roots" label="{root:a}"/>
+    </key>
+    <key id="s" label="{case:s}" send="s" shortcut="full/s" width="1">
+      <variant when="roots" label="{root:s}"/>
+    </key>
+    <key id="d" label="{case:d}" send="d" shortcut="full/d" width="1">
+      <variant when="roots" label="{root:d}"/>
+    </key>
+    <key id="f" label="{case:f}" send="f" shortcut="full/f" width="1">
+      <variant when="roots" label="{root:f}"/>
+    </key>
+    <key id="g" label="{case:g}" send="g" shortcut="full/g" width="1">
+      <variant when="roots" label="{root:g}"/>
+    </key>
+    <key id="h" label="{case:h}" send="h" shortcut="full/h" width="1">
+      <variant when="roots" label="{root:h}"/>
+    </key>
+    <key id="j" label="{case:j}" send="j" shortcut="full/j" width="1">
+      <variant when="roots" label="{root:j}"/>
+    </key>
+    <key id="k" label="{case:k}" send="k" shortcut="full/k" width="1">
+      <variant when="roots" label="{root:k}"/>
+    </key>
+    <key id="l" label="{case:l}" send="l" shortcut="full/l" width="1">
+      <variant when="roots" label="{root:l}"/>
+    </key>
+    <key id="semicolon" when="ime=shuangpin scheme-types=semicolon !split, table-extra=semicolon" label=";" role="semicolon" send=";" mark="false" split="after" width="1"/>
+    <key id="star" when="table-extra=star" label="*" role="star" send="*" mark="false" split="after" width="1"/>
+  </row>
+  <row indent="1" end-indent="2" split="halves">
+    <key id="z" label="{case:z}" send="z" shortcut="full/z" width="1">
+      <variant when="roots" label="{root:z}"/>
+    </key>
+    <key id="x" label="{case:x}" send="x" shortcut="full/x" width="1">
+      <variant when="roots" label="{root:x}"/>
+    </key>
+    <key id="c" label="{case:c}" send="c" shortcut="full/c" width="1">
+      <variant when="roots" label="{root:c}"/>
+    </key>
+    <key id="v" label="{case:v}" send="v" shortcut="full/v" width="1">
+      <variant when="roots" label="{root:v}"/>
+    </key>
+    <key id="b" label="{case:b}" send="b" shortcut="full/b" width="1">
+      <variant when="roots" label="{root:b}"/>
+    </key>
+    <key id="n" label="{case:n}" send="n" shortcut="full/n" width="1">
+      <variant when="roots" label="{root:n}"/>
+    </key>
+    <key id="m" label="{case:m}" send="m" shortcut="full/m" width="1">
+      <variant when="roots" label="{root:m}"/>
+    </key>
+  </row>
+  <row end-indent="8.52">
+    <key id="slash" when="field=url" label="/" kind="function" role="slash" send="commit:/" mark="false" width="1">
+      <popup from="none"/>
+    </key>
+    <key id="at" when="field=email" label="@" kind="function" role="at" send="commit:@" mark="false" width="1">
+      <popup from="none"/>
+    </key>
+    <key id="space" label="{ime-name}" kind="space" role="space" text-size="13" face="special" sound="space" badge="{hold-badge}" send="sym:space" swipe-axis="both" shortcut="space" width="fill"/>
+    <key id="dot" when="field=url|email" label="." kind="function" role="dot" send="commit:." mark="false" width="1">
+      <popup from="none"/>
+    </key>
+    <key id="domain" when="field=url|email" label=".com" kind="function" role="domain" text-size="16" send="commit:.com" mark="false" width="1.4">
+      <popup from="list" as-is="true">
+        <item text=".com"/>
+        <item text=".cn"/>
+        <item text=".net"/>
+        <item text=".org"/>
+      </popup>
+    </key>
+    <key id="lang" when="lang-key" icon="language" kind="letter" role="lang" class="alt-text" a11y="a11y_key_switch_language" send="lang" shortcut="lang" width="1"/>
+    <key id="enter" when="!composing, !table" icon="{return-icon}" kind="enter" role="enter" face="special" a11y="{return}" sound="return" send="sym:Return" shortcut="return" width="1.48">
+      <menu>
+        <item label="Emoji" icon="emoji" do="picker:"/>
+      </menu>
+    </key>
+    <key id="confirm" when="composing table" label="{confirm}" kind="enter" role="confirm" text-size="16" text-style="bold" face="keep" sound="return" send="sym:Return" shortcut="return" width="1.48">
+      <menu>
+        <item label="Emoji" icon="emoji" do="picker:"/>
+      </menu>
+    </key>
+    <key id="backspace" icon="backspace" kind="function" role="backspace" a11y="a11y_key_backspace" sound="delete" send="sym:BackSpace" swipe-axis="both" repeat="true" shortcut="backspace" width="1.48"/>
+    <key id="shift" when="!table !composing, table !table-lookup" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="1.48"/>
+    <key id="apostrophe" when="composing !table" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="1.48"/>
+    <key id="lookup" when="table table-lookup !looking-up" label="拼" kind="function" role="lookup" text-size="18" text-style="bold" send="code:U+F0104" width="1.48"/>
+    <key id="lookup-on" when="table table-lookup looking-up" label="拼" kind="enter" role="lookup-on" text-size="18" text-style="bold" face="keep" send="code:U+F0104" width="1.48"/>
+  </row>
+</keyboard>
+
+xml	12773
+<?xml version="1.0" encoding="UTF-8"?>
+<theme xmlns="https://youmo-ime/theme/4" name="Sea Breeze" variants="light dark" version="4.0">
+  <meta author="Ann" version="1" min-app="0.6.3" preview="preview.png"/>
+  <colors>
+    <color name="background" value="#b0bcc8"/>
+    <color name="bar" value="#336699"/>
+    <color name="keyboard" value="#b0bcc8"/>
+    <color name="key" value="#ffffff"/>
+    <color name="keyText" value="#2a2a40"/>
+    <color name="candidateText" value="#222222"/>
+    <color name="candidateLabel" value="alpha(#222222, 70%)"/>
+    <color name="candidateComment" value="alpha(#222222, 70%)"/>
+    <color name="altKey" value="#8899aa"/>
+    <color name="altKeyText" value="#222222"/>
+    <color name="accentKey" value="#ffffff"/>
+    <color name="accentKeyText" value="#222222"/>
+    <color name="keyPressHighlight" value="#1f000000"/>
+    <color name="keyShadow" value="#33000000"/>
+    <color name="popupBackground" value="#ffffff"/>
+    <color name="popupText" value="#222222"/>
+    <color name="spaceBar" value="#8899aa"/>
+    <color name="divider" value="alpha(#2a2a40, 12%)"/>
+    <color name="clipboardEntry" value="#ffffff"/>
+    <color name="genericActiveBackground" value="#ff6600"/>
+    <color name="genericActiveForeground" value="#ffffff"/>
+    <color name="keyBorder" value="transparent"/>
+    <color name="keyHint" value="alpha(#2a2a40, 60%)"/>
+    <color name="toolbarIcon" value="#222222"/>
+    <color name="first" value="#ff6600"/>
+  </colors>
+  <colors variant="dark">
+    <color name="background" value="#474f57"/>
+    <color name="keyboard" value="#474f57"/>
+    <color name="key" value="#333333"/>
+    <color name="candidateText" value="#eeeeee"/>
+    <color name="candidateLabel" value="alpha(#eeeeee, 70%)"/>
+    <color name="candidateComment" value="alpha(#eeeeee, 70%)"/>
+    <color name="altKeyText" value="#eeeeee"/>
+    <color name="accentKey" value="#333333"/>
+    <color name="accentKeyText" value="#eeeeee"/>
+    <color name="keyPressHighlight" value="#33ffffff"/>
+    <color name="popupBackground" value="#333333"/>
+    <color name="popupText" value="#eeeeee"/>
+    <color name="clipboardEntry" value="#333333"/>
+    <color name="toolbarIcon" value="#eeeeee"/>
+  </colors>
+  <picture src="board.png">
+    <cut orientation="portrait" file="board.png"/>
+  </picture>
+  <picture variant="dark" src="board-dark.png">
+    <cut orientation="portrait" file="board-dark.png"/>
+  </picture>
+  <style select="keyboard" fill="picture"/>
+  <style select="bar" fill="picture"/>
+  <style select="panel" fill="@keyboard"/>
+  <style select="key" radius="0" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="2dp 2dp"/>
+  <style select="@compact key" inset="1dp 2dp"/>
+  <style select="key:pressed" overlay="@keyPressHighlight"/>
+  <style select="key" fill="image(l-key-n.png, 24 24 24 24, 3x)" color="#2a2a40"/>
+  <style select="key:pressed" fill="image(l-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ff0090"/>
+  <style select="key.function" fill="image(l-key-function-n.png, 24 24 24 24, 3x)" color="#222222" icon-color="#222222"/>
+  <style select="key.function:pressed" fill="image(l-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ff0000" icon-color="#ff0000"/>
+  <style select="key.space" fill="image(l-key-function-n.png, 24 24 24 24, 3x)" color="#222222" icon-color="#222222"/>
+  <style select="key.space:pressed" fill="image(l-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ff0000" icon-color="#ff0000"/>
+  <style select="key.enter" fill="image(l-key-n.png, 24 24 24 24, 3x)" color="#222222" icon-color="#222222"/>
+  <style select="key.enter:pressed" fill="image(l-key-n.png, 24 24 24 24, 3x)" overlay="@keyPressHighlight" color="#ff0000" icon-color="#ff0000"/>
+  <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="key mark" color="#80445566"/>
+  <style select="key:pressed mark" color="#80aa0000"/>
+  <style select="candidate" color="@candidateText"/>
+  <style select="candidate:first" color="@first"/>
+  <style select="candidate label" color="@candidateLabel"/>
+  <style select="candidate comment" color="@candidateComment"/>
+  <style select="candidates-divider" fill="transparent"/>
+  <style select="candidates-panel" fill="@keyboard"/>
+  <style select="preedit" color="#ff6600" cursor-color="@first"/>
+  <style select="toolbar" icon-color="@toolbarIcon"/>
+  <style select="toolbar:selected" icon-color="@first"/>
+  <style select="preview" fill="image(l-key-n.png, 24 24 24 24, 3x)" color="@popupText"/>
+  <style select="popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>
+  <style select="menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
+  <style select="clipboard" fill="@clipboardEntry" color="@keyText"/>
+  <style select="picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="editing" fill="@altKey"/>
+  <style select="voice mic" fill="@first" icon-color="@genericActiveForeground"/>
+  <style select="@dark keyboard" fill="@keyboard"/>
+  <style select="@dark bar" fill="@bar"/>
+  <style select="@dark panel" fill="@keyboard"/>
+  <style select="@dark key" radius="0" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="2dp 2dp"/>
+  <style select="@dark @compact key" inset="1dp 2dp"/>
+  <style select="@dark key:pressed" overlay="@keyPressHighlight"/>
+  <style select="@dark key" fill="image(d-key-n.png, 24 24 24 24, 3x)" color="#2a2a40"/>
+  <style select="@dark key:pressed" fill="image(d-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ff0090"/>
+  <style select="@dark key.function" fill="image(d-key-function-n.png, 24 24 24 24, 3x)" color="#eeeeee" icon-color="#eeeeee"/>
+  <style select="@dark key.function:pressed" fill="image(d-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ff0000" icon-color="#ff0000"/>
+  <style select="@dark key.space" fill="image(d-key-function-n.png, 24 24 24 24, 3x)" color="#eeeeee" icon-color="#eeeeee"/>
+  <style select="@dark key.space:pressed" fill="image(d-key-p.png, 0 0 0 0, 3x)" overlay="transparent" color="#ff0000" icon-color="#ff0000"/>
+  <style select="@dark key.enter" fill="image(d-key-n.png, 24 24 24 24, 3x)" color="#eeeeee" icon-color="#eeeeee"/>
+  <style select="@dark key.enter:pressed" fill="image(d-key-n.png, 24 24 24 24, 3x)" overlay="@keyPressHighlight" color="#ff0000" icon-color="#ff0000"/>
+  <style select="@dark key mark, @dark key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="@dark key mark" color="#80445566"/>
+  <style select="@dark key:pressed mark" color="#80aa0000"/>
+  <style select="@dark candidate" color="@candidateText"/>
+  <style select="@dark candidate:first" color="@first"/>
+  <style select="@dark candidate label" color="@candidateLabel"/>
+  <style select="@dark candidate comment" color="@candidateComment"/>
+  <style select="@dark candidates-divider" fill="transparent"/>
+  <style select="@dark candidates-panel" fill="@keyboard"/>
+  <style select="@dark preedit" color="#ff6600" cursor-color="@first"/>
+  <style select="@dark toolbar" icon-color="@toolbarIcon"/>
+  <style select="@dark toolbar:selected" icon-color="@first"/>
+  <style select="@dark preview" fill="image(d-key-n.png, 24 24 24 24, 3x)" color="@popupText"/>
+  <style select="@dark popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="@dark popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="@dark menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>
+  <style select="@dark menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
+  <style select="@dark clipboard" fill="@clipboardEntry" color="@keyText"/>
+  <style select="@dark picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="@dark picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="@dark editing" fill="@altKey"/>
+  <style select="@dark voice mic" fill="@first" icon-color="@genericActiveForeground"/>
+  <style select="@dark keyboard" fill="picture"/>
+  <style select="@dark bar" fill="picture"/>
+  <style select="qwerty/q" sticker="st-q.png"/>
+  <style select="qwerty/q label" hidden="true"/>
+  <style select="qwerty/q:pressed" sticker="st-q-p.png"/>
+  <style select="qwerty/w" sticker="st-w.png"/>
+  <style select="qwerty/w label" hidden="true"/>
+  <style select="qwerty/w:pressed" sticker="st-w-p.png"/>
+  <style select="qwerty/e" sticker="st-e.png"/>
+  <style select="qwerty/e label" hidden="true"/>
+  <style select="qwerty/e:pressed" sticker="st-e-p.png"/>
+  <style select="qwerty/r" sticker="st-r.png"/>
+  <style select="qwerty/r label" hidden="true"/>
+  <style select="qwerty/r:pressed" sticker="st-r-p.png"/>
+  <style select="qwerty/t" sticker="st-t.png"/>
+  <style select="qwerty/t label" hidden="true"/>
+  <style select="qwerty/t:pressed" sticker="st-t-p.png"/>
+  <style select="qwerty/y" sticker="st-y.png"/>
+  <style select="qwerty/y label" hidden="true"/>
+  <style select="qwerty/y:pressed" sticker="st-y-p.png"/>
+  <style select="qwerty/u" sticker="st-u.png"/>
+  <style select="qwerty/u label" hidden="true"/>
+  <style select="qwerty/u:pressed" sticker="st-u-p.png"/>
+  <style select="qwerty/i" sticker="st-i.png"/>
+  <style select="qwerty/i label" hidden="true"/>
+  <style select="qwerty/i:pressed" sticker="st-i-p.png"/>
+  <style select="qwerty/o" sticker="st-o.png"/>
+  <style select="qwerty/o label" hidden="true"/>
+  <style select="qwerty/o:pressed" sticker="st-o-p.png"/>
+  <style select="qwerty/p" sticker="st-p.png"/>
+  <style select="qwerty/p label" hidden="true"/>
+  <style select="qwerty/p:pressed" sticker="st-p-p.png"/>
+  <style select="qwerty/a" sticker="st-a.png"/>
+  <style select="qwerty/a label" hidden="true"/>
+  <style select="qwerty/a:pressed" sticker="st-a-p.png"/>
+  <style select="qwerty/s" sticker="st-s.png"/>
+  <style select="qwerty/s label" hidden="true"/>
+  <style select="qwerty/s:pressed" sticker="st-s-p.png"/>
+  <style select="qwerty/d" sticker="st-d.png"/>
+  <style select="qwerty/d label" hidden="true"/>
+  <style select="qwerty/d:pressed" sticker="st-d-p.png"/>
+  <style select="qwerty/f" sticker="st-f.png"/>
+  <style select="qwerty/f label" hidden="true"/>
+  <style select="qwerty/f:pressed" sticker="st-f-p.png"/>
+  <style select="qwerty/g" sticker="st-g.png"/>
+  <style select="qwerty/g label" hidden="true"/>
+  <style select="qwerty/g:pressed" sticker="st-g-p.png"/>
+  <style select="qwerty/h" sticker="st-h.png"/>
+  <style select="qwerty/h label" hidden="true"/>
+  <style select="qwerty/h:pressed" sticker="st-h-p.png"/>
+  <style select="qwerty/j" sticker="st-j.png"/>
+  <style select="qwerty/j label" hidden="true"/>
+  <style select="qwerty/j:pressed" sticker="st-j-p.png"/>
+  <style select="qwerty/k" sticker="st-k.png"/>
+  <style select="qwerty/k label" hidden="true"/>
+  <style select="qwerty/k:pressed" sticker="st-k-p.png"/>
+  <style select="qwerty/l" sticker="st-l.png"/>
+  <style select="qwerty/l label" hidden="true"/>
+  <style select="qwerty/l:pressed" sticker="st-l-p.png"/>
+  <style select="qwerty/z" sticker="st-z.png"/>
+  <style select="qwerty/z label" hidden="true"/>
+  <style select="qwerty/z:pressed" sticker="st-z-p.png"/>
+  <style select="qwerty/x" sticker="st-x.png"/>
+  <style select="qwerty/x label" hidden="true"/>
+  <style select="qwerty/x:pressed" sticker="st-x-p.png"/>
+  <style select="qwerty/c" sticker="st-c.png"/>
+  <style select="qwerty/c label" hidden="true"/>
+  <style select="qwerty/c:pressed" sticker="st-c-p.png"/>
+  <style select="qwerty/v" sticker="st-v.png"/>
+  <style select="qwerty/v label" hidden="true"/>
+  <style select="qwerty/v:pressed" sticker="st-v-p.png"/>
+  <style select="qwerty/b" sticker="st-b.png"/>
+  <style select="qwerty/b label" hidden="true"/>
+  <style select="qwerty/b:pressed" sticker="st-b-p.png"/>
+  <style select="qwerty/n" sticker="st-n.png"/>
+  <style select="qwerty/n label" hidden="true"/>
+  <style select="qwerty/n:pressed" sticker="st-n-p.png"/>
+  <style select="qwerty/m" sticker="st-m.png"/>
+  <style select="qwerty/m label" hidden="true"/>
+  <style select="qwerty/m:pressed" sticker="st-m-p.png"/>
+  <sounds>
+    <sound key="letter" src="sound-letter.wav"/>
+  </sounds>
+</theme>
+

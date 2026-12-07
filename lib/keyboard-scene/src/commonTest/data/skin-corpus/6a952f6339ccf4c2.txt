@@ -1,0 +1,5 @@
+platform	plain	12582912
+file	theme.apk
+in	classes.dex	af63bc4c8601b62c
+===
+error	UNSUPPORTED	apk

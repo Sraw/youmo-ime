@@ -1,0 +1,5 @@
+platform	sealed	12582912
+file	pc.ssf
+in	pc.ssf	a4bd298f6fe27471
+===
+error	SOGOU_PC	

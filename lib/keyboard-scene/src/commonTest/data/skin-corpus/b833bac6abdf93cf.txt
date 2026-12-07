@@ -1,0 +1,5 @@
+platform	plain	12582912
+file	a.CSKIN
+in	base.trime.yaml	dc8f8ba9d6552189
+===
+error	UNSUPPORTED	cang

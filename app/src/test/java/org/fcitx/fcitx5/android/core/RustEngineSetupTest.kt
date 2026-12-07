@@ -101,7 +101,7 @@ class RustEngineSetupTest {
         val told = Bundle().also(RustEngineProbe::told)
         assertEquals("none", told.getString("failed"))
         assertEquals(RustEngineSetup.remakes, told.getInt("remakes"))
-        assertTrue("$told", told.containsKey("kernel") && told.containsKey("busy") && told.containsKey("enginePanics"))
+        assertTrue("$told", told.containsKey("kernel") && told.containsKey("busy") && told.containsKey("enginePanics") && told.containsKey("scenePanics"))
         bridge.close()
         EngineBridge.engineMaker = { throw UnsatisfiedLinkError("no libyoumo_engine_ffi.so") }
         bridge.engines

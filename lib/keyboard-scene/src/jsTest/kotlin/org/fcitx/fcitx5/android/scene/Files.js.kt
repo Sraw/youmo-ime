@@ -14,6 +14,10 @@ internal actual fun writeText(path: String, text: String) {
     fs.writeFileSync(path, text, "utf8")
 }
 
+internal actual fun appendText(path: String, text: String) {
+    fs.appendFileSync(path, text, "utf8")
+}
+
 internal actual fun recording(): Boolean = false
 
 private val env: dynamic = js("process.env")

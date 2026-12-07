@@ -44,11 +44,13 @@ val cargoHostFfi = tasks.register<Exec>("cargoHostFfi") {
     // a toolchain's cargo given by path finds its rustc beside it
     File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
     inputs.files(
-        fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "pack/src/**", "pack/build.rs") },
+        fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "scene/src/**", "pack/src/**", "pack/build.rs") },
         // what core reads with include_str!
         fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") },
         // what youmo-pack's build.rs reads: the trusted keys and the formats
         fileTree(rootProject.layout.projectDirectory.dir("app")) { include("pack-keys/*.pub", "pack-keys/*.pem", "packs.properties") },
+        // the built-in layouts and themes scene reads with include_str!
+        fileTree(rootProject.layout.projectDirectory.dir("lib/keyboard-scene/src/commonMain")) { include("layouts/*.xml", "themes/*.xml") },
     )
         .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
     inputs.property("rustc", rustcVersion(cargo, engineRs.asFile))
@@ -125,6 +127,11 @@ tasks.test {
     inputs.file(hostLib).withPathSensitivity(PathSensitivity.NONE).withPropertyName("library")
     // JniDoorTest's timed run (build/door-boundary.tsv): -Pdoor.bench=true
     systemProperty("door.bench", providers.gradleProperty("door.bench").orNull ?: "false")
+    // RustScenesTest: the built-in themes and layouts; its timed run (build/scene-bench.tsv): -Pscene.bench=true
+    val sceneSrc = rootProject.file("lib/keyboard-scene/src")
+    systemProperty("scene.src", sceneSrc.path)
+    inputs.dir(File(sceneSrc, "commonMain")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneSources")
+    systemProperty("scene.bench", providers.gradleProperty("scene.bench").orNull ?: "false")
     testLogging { events("failed") }
     filter { excludeTestsMatching("*.HostSandboxesTest") }
     dependsOn(hostSandboxes)

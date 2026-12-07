@@ -1,0 +1,15 @@
+platform	plain	12582912
+file	file
+in	Info.txt	14570486b26d4e10
+in	demo.png	42f14ba6d38a5a40
+in	res/keys.png	4fd2decda704b0db
+in	res/keys.til	1182b258f50cae00
+in	res/panel.png	e88959183b85a0b2
+in	res/panel.til	1f87d9e20d9226e1
+in	res/click.wav	ec0b330cf3090f0d
+in	port/res/default.css	af80478a9d6c0c5e
+in	port/gen.ini	ce90cd9731480b44
+in	port/cand1.cnd	815facfeda7fc328
+in	port/hint1.pop	b30252bbc1e330d0
+===
+error	NO_KEYBOARD	

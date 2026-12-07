@@ -1,0 +1,91 @@
+platform	plain	12582912
+file	file
+in	phoneTheme.ini	3c580ed648d801f3
+in	time.ini	7ae3f3d0ccee4bcf
+in	preview_main.png	06d38ecf68d62c29
+in	default/sound_android.ini	983760015eba42dc
+in	default/tick.wav	829da0dc91113858
+in	default/space.wav	1cead80d39d8154a
+in	default/font.ttf	dd0ef6790c22b410
+in	1080/status1/bg.png	e54ff01b290d5556
+in	1080/status1/cand.png	e03a97a3379c7f2e
+in	1080/status1/key.png	9817c22eeaffd07e
+in	1080/status1/key_p.png	240adc6d4a75f16e
+in	1080/status1/fn.png	a7b6430ce4b282de
+in	1080/status1/enter.png	6b69043b46669b6e
+in	1080/status1/q.png	9cb28334ead5306e
+in	1080/status1/phoneSkin.ini	e9404a820c34d581
+===
+name	Warm Orange
+image	preview.png	300	200	512000	true	87b3df3b89a4a9fd
+bytes	skin-font.ttf	4	dd0ef6790c22b410
+bytes	sound-letter.wav	5336	829da0dc91113858
+bytes	sound-space.wav	96044	9ed165c4944c2d43
+image	l-key-n.png	98	148	2097152	false	49396bc4936c77d5
+xml	3756
+<?xml version="1.0" encoding="UTF-8"?>
+<theme xmlns="https://youmo-ime/theme/4" name="Warm Orange" variants="dark" version="4.0">
+  <meta author="Bo" version="1" min-app="0.6.0" preview="preview.png"/>
+  <colors>
+    <color name="background" value="#203040"/>
+    <color name="bar" value="#203040"/>
+    <color name="keyboard" value="#203040"/>
+    <color name="key" value="#fff5e8"/>
+    <color name="keyText" value="#ffffff"/>
+    <color name="candidateText" value="#ffffff"/>
+    <color name="candidateLabel" value="alpha(#ffffff, 70%)"/>
+    <color name="candidateComment" value="alpha(#ffffff, 70%)"/>
+    <color name="altKey" value="#fff5e8"/>
+    <color name="altKeyText" value="#ffffff"/>
+    <color name="accentKey" value="#fff5e8"/>
+    <color name="accentKeyText" value="#ffffff"/>
+    <color name="keyPressHighlight" value="#33ffffff"/>
+    <color name="keyShadow" value="#33000000"/>
+    <color name="popupBackground" value="#fff5e8"/>
+    <color name="popupText" value="#ffffff"/>
+    <color name="spaceBar" value="#fff5e8"/>
+    <color name="divider" value="alpha(#ffffff, 12%)"/>
+    <color name="clipboardEntry" value="#fff5e8"/>
+    <color name="genericActiveBackground" value="#ffffff"/>
+    <color name="genericActiveForeground" value="#000000"/>
+    <color name="keyBorder" value="transparent"/>
+    <color name="keyHint" value="alpha(#ffffff, 60%)"/>
+    <color name="toolbarIcon" value="#ffffff"/>
+    <color name="first" value="#ffffff"/>
+  </colors>
+  <font name="skin" src="skin-font.ttf"/>
+  <style select="keyboard" fill="@keyboard"/>
+  <style select="bar" fill="@bar"/>
+  <style select="panel" fill="@keyboard"/>
+  <style select="key" radius="0" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="1dp 1dp"/>
+  <style select="@compact key" inset="1dp 1dp"/>
+  <style select="key:pressed" overlay="@keyPressHighlight"/>
+  <style select="key" fill="image(l-key-n.png, 0 0 0 0, 3x)"/>
+  <style select="key:pressed" fill="image(l-key-n.png, 0 0 0 0, 3x)" overlay="@keyPressHighlight"/>
+  <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="candidate" color="@candidateText"/>
+  <style select="candidate:first" color="@first"/>
+  <style select="candidate label" color="@candidateLabel"/>
+  <style select="candidate comment" color="@candidateComment"/>
+  <style select="candidates-divider" fill="transparent"/>
+  <style select="candidates-panel" fill="@keyboard"/>
+  <style select="preedit" color="@keyText" cursor-color="@first"/>
+  <style select="toolbar" icon-color="@toolbarIcon"/>
+  <style select="toolbar:selected" icon-color="@first"/>
+  <style select="preview" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>
+  <style select="menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
+  <style select="clipboard" fill="@clipboardEntry" color="@keyText"/>
+  <style select="picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="editing" fill="@altKey"/>
+  <style select="voice mic" fill="@first" icon-color="@genericActiveForeground"/>
+  <style select="key" font="skin"/>
+  <sounds>
+    <sound key="letter" src="sound-letter.wav"/>
+    <sound key="space" src="sound-space.wav"/>
+  </sounds>
+</theme>
+

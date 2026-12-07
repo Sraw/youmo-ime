@@ -1,0 +1,527 @@
+//! Kotlin ThemeSoundsIconsTest, KeyStyleOverTest.
+mod common;
+use common::*;
+use std::rc::Rc;
+use youmo_scene::engine::env::{Env, KeyStyleOver, Level, gap_compact};
+use youmo_scene::engine::measure::{FixedMeasurer, Material};
+use youmo_scene::engine::scene_builder::SceneBuilder;
+use youmo_scene::parsed::Parsed;
+use youmo_scene::scene::{KeyNode, KeyState, Op, Scene};
+use youmo_scene::shape::Shape;
+use youmo_scene::theme::Theme;
+use youmo_scene::theme::cascade::Cascades;
+use youmo_scene::theme::reader::theme_plain;
+use youmo_scene::theme::sound_key::SoundKey;
+use youmo_scene::theme::values::Value;
+
+// 060-theme-sounds-icons, a theme read: its `<sounds>`, and its own `<icon>`s named by `icon()`.
+fn with(sounds: &str) -> String {
+    material_light_source().replace("</theme>", &format!("{sounds}\n</theme>"))
+}
+
+fn one(v: Vec<String>, what: &str) {
+    assert_eq!(1, v.len(), "{v:?}");
+    assert!(v[0].contains(what), "{v:?}");
+}
+
+fn pair(a: &str, b: &str) -> (String, String) {
+    (a.into(), b.into())
+}
+
+// <sounds>, last; a class a <sound>, a later version's warned of and kept
+#[test]
+fn sounds_are_read() {
+    let t = theme_plain(&with(
+        "<sounds><sound key=\"letter\" src=\"tap.wav\"/><sound key=\"future\" src=\"f.ogg\" volume=\"50%\"/><sound key=\"space\" src=\"s.mp3\"/></sounds>",
+    ));
+    assert!(matches!(t, Parsed::Ok { .. }), "{:?}", t.problems());
+    let w: Vec<String> = t.warnings().iter().map(|p| p.message.clone()).collect();
+    let v = ok(t);
+    assert_eq!(vec![pair("letter", "tap.wav"), pair("future", "f.ogg"), pair("space", "s.mp3")], v.sound_files);
+    assert_eq!(vec![(SoundKey::Letter, "tap.wav".to_string()), (SoundKey::Space, "s.mp3".to_string())], v.sounds());
+    assert_eq!(
+        vec![
+            "<sound volume=> is not supported by this version, ignored",
+            "<sound key=\"future\"> is not supported by this version, ignored"
+        ],
+        w
+    );
+    // its other version keeps them
+    assert_eq!(v.sound_files, v.variant(!v.dark).sound_files);
+    assert_eq!(vec!["<sounds x=> is not supported by this version, ignored"], warnings(&with("<sounds x=\"1\"/>")));
+    assert!(warnings(&with("<sounds/>")).is_empty());
+    // twice, a class twice, over 16, a missing attribute, a bad file name, another element: refused
+    assert_eq!(vec!["<sounds> given twice"], problems(&with("<sounds/><sounds/>")));
+    assert_eq!(
+        vec!["the sound letter is given twice"],
+        problems(&with("<sounds><sound key=\"letter\" src=\"a.wav\"/><sound key=\"letter\" src=\"b.wav\"/></sounds>"))
+    );
+    let many: String = (1..=17).map(|i| format!("<sound key=\"k{i}\" src=\"{i}.wav\"/>")).collect();
+    assert_eq!(vec!["over 16 sounds"], problems(&with(&format!("<sounds>{many}</sounds>"))));
+    assert_eq!(vec!["<sound>: src= is required"], problems(&with("<sounds><sound key=\"letter\"/></sounds>")));
+    assert_eq!(vec!["<sound>: key= is required"], problems(&with("<sounds><sound src=\"a.wav\"/></sounds>")));
+    one(problems(&with("<sounds><sound key=\"letter\" src=\"a/b.wav\"/></sounds>")), "src=");
+    one(problems(&with("<sounds><sound key=\"Letter!\" src=\"a.wav\"/></sounds>")), "key=");
+    assert_eq!(vec!["<noise> is not allowed in <sounds>"], problems(&with("<sounds><noise/></sounds>")));
+    // a <sound> of its own, out of <sounds>: no longer reserved
+    one(problems(&with("<sound key=\"letter\" src=\"a.wav\"/>")), "<sound> is not allowed in <theme>");
+    // last: after <icon>
+    let icon = "<icon name=\"backspace\" src=\"b.svg\"/>";
+    one(problems(&with(&format!("<sounds/>{icon}"))), "<icon> is out of order");
+    assert!(matches!(theme_plain(&with(&format!("{icon}<sounds/>"))), Parsed::Ok { .. }));
+}
+
+// icon() names the app's icons or the theme's own; an <icon> drawn nowhere warned of
+#[test]
+fn a_themes_own_icons() {
+    let star = "<icon name=\"star\" src=\"star.svg\"/>";
+    let t = theme_plain(&with_style(&[&format!("<style select=\"*/space\" space-content=\"icon(star)\"/>{star}")]));
+    assert!(matches!(t, Parsed::Ok { .. }), "{:?}", t.problems());
+    assert!(t.warnings().is_empty(), "{:?}", t.warnings());
+    // replacing the app's: drawn, no warning
+    assert!(warnings(&with("<icon name=\"backspace\" src=\"b.svg\"/>")).is_empty());
+    // a new name nothing names
+    assert_eq!(
+        vec!["<icon name=\"star\"> is no icon of the app's and no icon() names it: it is not drawn"],
+        warnings(&with(star))
+    );
+}
+
+// The app's 按键样式 over a 4.0 theme's keys, laid on each real key after the cascade: the key's own selectors,
+// whatever their shape or order; 无边框 the same for every key, no exceptions.
+// material-light less its own @flat styles and its space's and Return's: what the setting makes alone
+fn base() -> String {
+    material_light_source()
+        .lines()
+        .filter(|l| !(l.contains("@flat key") || l.contains("\"key.space\"") || l.contains("\"key.enter\"")))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn ks_theme(extra: &str, text: &str) -> Rc<Theme> {
+    Rc::new(ok(theme_plain(&text.replace("</theme>", &format!("{extra}\n</theme>")))))
+}
+
+fn over_env(over: Option<&KeyStyleOver>, env: &Env) -> Env {
+    Env { flat: over.is_some_and(|o| o.flat), key_style: over.cloned(), ..env.clone() }
+}
+
+fn ks_scene(theme: &Rc<Theme>, over: Option<&KeyStyleOver>, env: &Env) -> Scene {
+    scene_of(&over_env(over, env), &qwerty(), theme)
+}
+
+fn key<'a>(s: &'a Scene, id: &str) -> &'a KeyNode {
+    s.keys.iter().find(|k| k.id == id).unwrap()
+}
+
+fn radii(n: &KeyNode) -> [f64; 4] {
+    match &n.shape {
+        Shape::Rect(_, r) => *r,
+        x => panic!("{x:?}"),
+    }
+}
+
+// the face's inset in the cell, dp: top, right, bottom, left
+fn inset(n: &KeyNode) -> Vec<f64> {
+    let b = match &n.shape {
+        Shape::Rect(b, _) => *b,
+        x => panic!("{x:?}"),
+    };
+    [b.top - n.bounds.top, n.bounds.right - b.right, n.bounds.bottom - b.bottom, b.left - n.bounds.left]
+        .iter()
+        .map(|v| (v / DENSITY * 10.0).round() / 10.0)
+        .collect()
+}
+
+fn close(a: f64, b: f64) -> bool {
+    (a - b).abs() < 0.6
+}
+
+const LOOSE: Level = Level { portrait: 5, landscape: 5 };
+const TIGHT: Level = Level { portrait: 5, landscape: 3 };
+
+fn over(across: Option<Level>, up_down: Option<Level>, radius_dp: Option<f64>, flat: bool) -> KeyStyleOver {
+    KeyStyleOver { across, up_down, radius_dp, flat }
+}
+
+#[test]
+fn none_set_is_the_themes_own_scene() {
+    let t = ks_theme("", &base());
+    let own = ks_scene(&t, None, &portrait());
+    let none = ks_scene(&t, Some(&KeyStyleOver::default()), &portrait());
+    assert_eq!(
+        own.keys.iter().map(|k| &k.shape).collect::<Vec<_>>(),
+        none.keys.iter().map(|k| &k.shape).collect::<Vec<_>>()
+    );
+    assert_eq!(
+        own.keys.iter().map(|k| &k.faces).collect::<Vec<_>>(),
+        none.keys.iter().map(|k| &k.faces).collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn the_spacings_are_every_real_keys_whatever_selects_it() {
+    // Return's by its role, q's by its name, the landscape's written after Return's
+    let t = ks_theme(
+        r#"<style select="*/enter" inset="9dp 8dp"/><style select="qwerty/q" inset="1dp 1dp"/><style select="@landscape key" inset="2dp 6dp"/>"#,
+        &base(),
+    );
+    let across = ks_scene(&t, Some(&over(Some(LOOSE), None, None, false)), &portrait());
+    for (id, v) in [("enter", 9.0), ("q", 1.0), ("a", 7.0)] {
+        let i = inset(key(&across, id));
+        assert!(close(i[0], v) && close(i[2], v) && close(i[1], 5.0) && close(i[3], 5.0), "{id} {i:?}");
+    }
+    let up_down = ks_scene(&t, Some(&over(None, Some(LOOSE), None, false)), &portrait());
+    for (id, h) in [("enter", 8.0), ("q", 1.0), ("a", 3.0)] {
+        let i = inset(key(&up_down, id));
+        assert!(close(i[1], h) && close(i[3], h) && close(i[0], 5.0) && close(i[2], 5.0), "{id} {i:?}");
+    }
+    // on its side the setting's other level; the other direction the theme's there: `@landscape key` wins a
+    // letter (later than `key`), not Return or q (`*/enter`, `qwerty/q` weigh more)
+    let land = ks_scene(&t, Some(&over(None, Some(TIGHT), None, false)), &Env { landscape: true, ..portrait() });
+    for (id, h) in [("enter", 8.0), ("q", 1.0), ("a", 6.0)] {
+        let i = inset(key(&land, id));
+        assert!(close(i[0], 3.0) && close(i[1], h), "{id} {i:?}");
+    }
+    // 紧凑: the level shrunk as a 3.0 theme's
+    let compact = ks_scene(&t, Some(&over(None, Some(LOOSE), None, false)), &compact());
+    let i = inset(key(&compact, "a"));
+    assert!(close(i[0], gap_compact(5) as f64), "{i:?}");
+}
+
+#[test]
+fn the_themes_uneven_top_and_bottom_are_kept() {
+    let t = ks_theme(r#"<style select="key" inset="4dp 3dp 6dp 3dp"/>"#, &base());
+    let s = ks_scene(&t, Some(&over(None, Some(Level { portrait: 9, landscape: 6 }), None, false)), &portrait());
+    let i = inset(key(&s, "a"));
+    assert!(close(i[0], 8.0) && close(i[2], 10.0), "{i:?}");
+}
+
+#[test]
+fn the_radius_is_every_keys_pressed_too() {
+    let t = ks_theme(r#"<style select="*/enter" radius="12dp"/><style select="key:pressed" radius="20dp"/>"#, &base());
+    let s = ks_scene(&t, Some(&over(None, None, Some(0.0), false)), &portrait());
+    for id in ["a", "enter", "space", "shift"] {
+        let n = key(&s, id);
+        assert_eq!([0.0; 4], radii(n), "{id}");
+        for o in n.faces.values().flatten() {
+            if let Op::Fill { shape, .. } = o {
+                match shape {
+                    Shape::Rect(_, r) => assert_eq!([0.0; 4], *r, "{id} pressed"),
+                    x => panic!("{x:?}"),
+                }
+            }
+        }
+    }
+}
+
+// a theme of no `key.space`, `key.enter` or `@flat` style (天青, 奶油…), with a cap and its shadows: 无边框 flat
+// all the same, every key alike, the space and Return too
+#[test]
+fn without_borders_every_key_is_flat() {
+    let t = ks_theme(
+        r##"<style select="key" depth="4dp" inner-shadow="0 1dp 0 #ffffff" shadow="0 2dp 2dp #40000000" border="1dp #000000"/>"##,
+        &base(),
+    );
+    let flat = over(None, None, None, true);
+    let p = portrait();
+    let c = compact();
+    for env in [p.clone(), Env { landscape: true, ..p }, c.clone(), Env { landscape: true, ..c }] {
+        for n in ks_scene(&t, Some(&flat), &env).keys {
+            for (states, ops) in &n.faces {
+                assert!(
+                    !ops.iter().any(|o| matches!(o, Op::Shadow { .. } | Op::InnerShadow { .. } | Op::Stroke { .. })),
+                    "{} {states:?} {ops:?}",
+                    n.id
+                );
+                assert!(
+                    !ops.iter().any(
+                        |o| matches!(o, Op::Fill { color, .. } if color.alpha() != 0 && !states.contains(&KeyState::Pressed))
+                    ),
+                    "{} {states:?} {ops:?}",
+                    n.id
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn without_borders_nothing_sinks_or_has_depth() {
+    let o = over(None, None, None, true).on(
+        &vec![("press-sink".into(), Value::Number(2.0)), ("depth".into(), Value::Number(4.0))],
+        false,
+        false,
+    );
+    assert_eq!(Some(&Value::Number(0.0)), youmo_scene::kt::oget(&o, "press-sink"));
+    assert_eq!(Some(&Value::Number(0.0)), youmo_scene::kt::oget(&o, "depth"));
+}
+
+// one theme's cascade kept across its scenes (the app's, by the theme): a scene of another key style or form
+// never takes a look worked out for one before
+#[test]
+fn a_shared_cascade_keeps_each_key_styles_and_forms_own_looks() {
+    // no scene selectors (`@landscape key`…): one cascade for every form, as only the key tells the forms apart
+    let text = base().lines().filter(|l| !l.contains("select=\"@")).collect::<Vec<_>>().join("\n");
+    let t = ks_theme("", &text);
+    let shared = Cascades::new(t.clone());
+    let built = |o: Option<&KeyStyleOver>, env: &Env| {
+        let e = over_env(o, env);
+        ok(SceneBuilder::new(t.clone(), &e, &FixedMeasurer, &Material, Some(&shared)).build(&qwerty(), &Vec::new()))
+    };
+    let own = built(None, &portrait());
+    let loose =
+        over(Some(Level { portrait: 8, landscape: 8 }), Some(Level { portrait: 9, landscape: 2 }), Some(0.0), false);
+    let portrait_ = built(Some(&loose), &portrait());
+    let landscape = built(Some(&loose), &Env { landscape: true, ..portrait() });
+    assert!(inset(key(&portrait_, "a")) != inset(key(&own, "a")), "{:?}", inset(key(&portrait_, "a")));
+    assert!(radii(key(&portrait_, "a")) != radii(key(&own, "a")));
+    assert!(inset(key(&landscape, "a"))[0] != inset(key(&portrait_, "a"))[0]);
+    let compact = built(Some(&loose), &compact());
+    assert!(inset(key(&compact, "a"))[0] != inset(key(&portrait_, "a"))[0]);
+    // none again: the theme's own, as before any
+    assert_eq!(key(&own, "a").faces, key(&built(None, &portrait()), "a").faces);
+    assert_eq!(key(&ks_scene(&t, None, &portrait()), "a").faces, key(&built(None, &portrait()), "a").faces);
+}
+
+// ------------------------------------------------------------------ Kotlin SkinFixtures: a Baidu and a Sogou skin
+
+mod skin_fixtures {
+    use std::path::Path;
+    use std::rc::Rc;
+    use youmo_scene::layout::check::Sources;
+    use youmo_scene::parsed::Parsed;
+    use youmo_scene::skin::converter;
+    use youmo_scene::skin::files::{Entries, SkinPlatform};
+    use youmo_scene::skin::pixels::{Pixels, PixelsImage, SkinImage, argb_of};
+    use youmo_scene::theme::Theme;
+    use youmo_scene::theme::model::SystemColors;
+    use youmo_scene::theme::reader::{MAX_STYLES, theme};
+
+    const HEAD: usize = 11;
+
+    fn be32(b: &[u8], at: usize) -> i32 {
+        i32::from_be_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
+    }
+
+    struct Platform(Sources);
+
+    impl SkinPlatform for Platform {
+        fn image(&self, b: &[u8]) -> Option<Rc<dyn SkinImage>> {
+            if b.len() < HEAD || &b[..3] != b"IMG" {
+                return None;
+            }
+            let (w, h) = (be32(b, 3), be32(b, 7));
+            let argb = (0..(w * h) as usize).map(|i| be32(b, HEAD + 4 * i)).collect();
+            Some(Rc::new(PixelsImage(Pixels::with(w, h, argb))))
+        }
+
+        fn legacy_text(&self, b: &[u8]) -> String {
+            format!("LEGACY:{}", b.len())
+        }
+
+        fn layout_sources(&self) -> Option<&Sources> {
+            Some(&self.0)
+        }
+    }
+
+    fn app_layouts() -> Sources {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../keyboard-scene/src/commonMain/layouts");
+        let mut texts: Vec<(String, String)> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .filter(|p| p.extension().is_some_and(|e| e == "xml"))
+            .map(|p| (p.file_stem().unwrap().to_string_lossy().to_string(), std::fs::read_to_string(&p).unwrap()))
+            .collect();
+        texts.sort();
+        let (fragments, layouts) = texts.into_iter().partition(|(id, _)| id == "grouped-bottom");
+        Sources::new(layouts, fragments)
+    }
+
+    fn img(p: &Pixels) -> Vec<u8> {
+        let mut out = b"IMG".to_vec();
+        out.extend(p.width.to_be_bytes());
+        out.extend(p.height.to_be_bytes());
+        p.argb.iter().for_each(|v| out.extend(v.to_be_bytes()));
+        out
+    }
+
+    fn c(argb: u32) -> i32 {
+        argb as i32
+    }
+
+    // a key face: an opaque body of [color] inside a transparent [margin]
+    fn face(w: i32, h: i32, margin: i32, color: u32) -> Pixels {
+        let mut p = Pixels::new(w, h);
+        p.paste(&Pixels::filled(w - 2 * margin, h - 2 * margin, c(color)), margin, margin);
+        p
+    }
+
+    fn gradient(w: i32, h: i32, from: u32, to: u32) -> Pixels {
+        let (from, to) = (c(from), c(to));
+        let argb = (0..w * h)
+            .map(|i| {
+                let t = (i / w) as f64 / h as f64;
+                let ch = |s: i32| (((from >> s) & 0xFF) as f64 * (1.0 - t) + ((to >> s) & 0xFF) as f64 * t) as i32;
+                argb_of(0xFF, ch(16), ch(8), ch(0))
+            })
+            .collect();
+        Pixels::with(w, h, argb)
+    }
+
+    fn text(s: &str) -> Vec<u8> {
+        s.as_bytes().to_vec()
+    }
+
+    fn wav(ms: i32, rate: i32, channels: i32) -> Vec<u8> {
+        let n = (rate * ms / 1000 * channels) as usize;
+        let mut out = vec![0u8; 44 + 2 * n];
+        let le =
+            |out: &mut Vec<u8>, at: usize, v: i32, k: usize| (0..k).for_each(|i| out[at + i] = (v >> (8 * i)) as u8);
+        out[0..4].copy_from_slice(b"RIFF");
+        le(&mut out, 4, 36 + 2 * n as i32, 4);
+        out[8..16].copy_from_slice(b"WAVEfmt ");
+        le(&mut out, 16, 16, 4);
+        le(&mut out, 20, 1, 2);
+        le(&mut out, 22, channels, 2);
+        le(&mut out, 24, rate, 4);
+        le(&mut out, 28, rate * channels * 2, 4);
+        le(&mut out, 32, channels * 2, 2);
+        le(&mut out, 34, 16, 2);
+        out[36..40].copy_from_slice(b"data");
+        le(&mut out, 40, 2 * n as i32, 4);
+        for i in 0..n {
+            le(&mut out, 44 + 2 * i, (i as i32 % 64 - 32) * 500, 2);
+        }
+        out
+    }
+
+    /// Kotlin `SkinFixtures.baidu()`: one version at the top, Android's way.
+    pub fn baidu() -> Entries {
+        let mut f = Entries::new();
+        f.put("Info.txt".into(), text("[Info]\nName=Sea Breeze\nAuthor=Ann\nVersion=1\n"));
+        f.put("demo.png".into(), img(&gradient(400, 300, 0xFF336699, 0xFF99CCFF)));
+        let mut atlas = Pixels::new(600, 260);
+        atlas.paste(&face(162, 180, 6, 0xFFFFFFFF), 0, 0);
+        atlas.paste(&face(162, 180, 6, 0xFF8899AA), 200, 0);
+        atlas.paste(&face(162, 180, 6, 0xFF4477FF), 400, 0);
+        let mut glyph = Pixels::new(40, 40);
+        glyph.paste(&Pixels::filled(20, 30, c(0xFF102030)), 10, 5);
+        atlas.paste(&glyph, 0, 210);
+        f.put("res/keys.png".into(), img(&atlas));
+        f.put(
+            "res/keys.til".into(),
+            text(
+                "[IMG1]\nSOURCE_RECT=0,0,162,180\nINNER_RECT=30,30,102,120\n[IMG2]\nSOURCE_RECT=200,0,162,180\nINNER_RECT=230,30,102,120\n\
+                 [IMG3]\nSOURCE_RECT=400,0,162,180\n[IMG4]\nSOURCE_RECT=0,210,40,40\n",
+            ),
+        );
+        f.put("res/panel.png".into(), img(&gradient(1080, 600, 0xFFE0E8F0, 0xFF8090A0)));
+        f.put("res/panel.til".into(), text("[IMG1]\nSOURCE_RECT=0,0,1080,600\nINNER_RECT=10,10,1060,580\n"));
+        f.put("res/click.wav".into(), wav(80, 44100, 1));
+        f.put(
+            "port/res/default.css".into(),
+            text(
+                "[STYLE1]\nNM_IMG=keys,1\nHL_IMG=keys,3\n[STYLE2]\nNM_IMG=keys,2\nHL_IMG=keys,3\n[STYLE3]\nNM_COLOR=222222\nHL_COLOR=ff0000\n\
+                 [STYLE4]\nNM_IMG=panel,1\n[STYLE5]\nNM_COLOR=CC336699\n[STYLE6]\nNM_COLOR=ff6600\n[STYLE7]\nPRESS_SOUND_PATH=click.wav\n\
+                 [STYLE8]\nNM_IMG=keys,4\n[STYLE9]\nNM_IMG=keys,1\nPRESS_ANIM=1\n",
+            ),
+        );
+        f.put(
+            "port/gen.ini".into(),
+            text("[PANEL]\nSIZE=1080,600\nBACK_STYLE=4,5\nSOUND_STYLE=7\n[CAND]\nLAYOUT_NAME=cand1\nVIEW_RECT=0,0,1080,126\n[INPUT]\nFORE_STYLE=6\n"),
+        );
+        f.put("port/cand1.cnd".into(), text("[CAND]\nBACK_STYLE=5\nFORE_STYLE=3\nFIRST_FORE=6\n"));
+        f.put("port/hint1.pop".into(), text("[HINT]\nBACK_ICON=1\n[ICON1]\nBACK_STYLE=1\nFORE_STYLE=3\n"));
+        let mut keys = String::new();
+        let mut n = 0;
+        for (y, row) in ["qwertyuiop", "asdfghjkl", "zxcvbnm"].iter().enumerate() {
+            for (x, ch) in row.chars().enumerate() {
+                n += 1;
+                keys += &format!(
+                    "[KEY{n}]\nVIEW_RECT={},{},108,150\nBACK_STYLE=1\nFORE_STYLE=8\nCENTER={ch}\n",
+                    x * 108 + y * 54,
+                    y * 150
+                );
+            }
+        }
+        for (code, style) in [("F38", 2), ("F39", 9), ("F36", 2), ("F10", 2), ("F12", 2)] {
+            n += 1;
+            keys += &format!("[KEY{n}]\nVIEW_RECT=0,450,160,150\nBACK_STYLE={style}\nFORE_STYLE=3\nCENTER={code}\n");
+        }
+        // a sticker: drawn, no action
+        keys += "[KEY99]\nVIEW_RECT=0,0,50,50\nBACK_STYLE=8\n";
+        f.put("port/py_26.ini".into(), text(&keys));
+        f
+    }
+
+    /// Kotlin `SkinFixtures.sogou()`: a day period and a night one.
+    pub fn sogou() -> Entries {
+        let mut f = Entries::new();
+        f.put("phoneTheme.ini".into(), text("[General]\nskin_name=Warm Orange\nskin_author=Bo\nskin_version=1\n"));
+        f.put(
+            "time.ini".into(),
+            text(
+                "[General]\nSUPPORT_SCREEN=720,1080\n[1080]\nSTATUS_LIST=status1,status2\n\
+                 [status1]\nSTART=6\nEND=18\n[status2]\nSTART=18,0\nEND=24,6\n",
+            ),
+        );
+        f.put("preview_main.png".into(), img(&gradient(300, 200, 0xFFFF9900, 0xFFFFCC66)));
+        f.put(
+            "default/sound_android.ini".into(),
+            text("[Key]\nsound=tick\n[Key_Space]\nsound=space\n[Key_Enter]\nsound=nothing\n"),
+        );
+        f.put("default/tick.wav".into(), wav(60, 44100, 1));
+        f.put("default/space.wav".into(), wav(3000, 48000, 2));
+        f.put("default/font.ttf".into(), text("font"));
+        for i in 1..=2 {
+            let r = format!("1080/status{i}/");
+            let night = i > 1;
+            f.put(
+                format!("{r}bg.png"),
+                img(&gradient(1080, 700, if night { 0xFF202020 } else { 0xFFFFE0B0 }, 0xFF805020)),
+            );
+            f.put(format!("{r}cand.png"), img(&Pixels::filled(40, 126, c(0x80FFFFFF))));
+            f.put(format!("{r}key.png"), img(&face(106, 156, 4, if night { 0xFF444444 } else { 0xFFFFF5E8 })));
+            f.put(format!("{r}key_p.png"), img(&face(106, 156, 4, 0xFFFFAA44)));
+            f.put(format!("{r}fn.png"), img(&face(106, 156, 4, 0xFFDDAA77)));
+            f.put(format!("{r}enter.png"), img(&face(106, 156, 4, 0xFFFF7700)));
+            f.put(format!("{r}q.png"), img(&face(106, 156, 4, 0xFF00AA00)));
+            f.put(
+                format!("{r}phoneSkin.ini"),
+                text(
+                    "[RootView]\nBG_IMAGE=bg.png,10,1070,10,690\n[CandidateView]\nBG_IMAGE=cand.png\n\
+                     [KeyBg_Default]\nNORMAL=key.png,20,86,20,136\nPRESSED=key_p.png,20,86,20,136\n\
+                     [KeyBg_Function_Qwerty]\nNORMAL=fn.png,20,86,20,136\n[KeyBg_Enter]\nNORMAL=enter.png,20,86,20,136\n\
+                     [Key_Enter_Qwerty]\nBG_IMAGES=KeyBg_Enter\n[KeyBg_Q]\nNORMAL=q.png\n[Key_Q]\nBG_IMAGES=KeyBg_Q\n\
+                     [TextStyle_Qwerty]\nTEXT_COLOR=0xFF331100\nTEXT_COLOR_PRESSED=0xFFFFFFFF\nTYPEFACE=font.ttf\nTEXT_SIZE=20\n\
+                     [TextStyle_FuncKey_26char]\nTEXT_COLOR=0xFF553311\n[TextStyle_Candidate]\nTEXT_COLOR=0xFF222222\n\
+                     [TextStyle_Candidate_Highlight]\nTEXT_COLOR=0xFFFF6600\n[TextStyle_Composing]\nTEXT_COLOR=0xFF666666\n",
+                ),
+            );
+        }
+        f
+    }
+
+    /// Kotlin `SkinFixtures.read(SkinFixtures.convert(files))`: converted, its theme.xml read with no problem or warning.
+    pub fn converted(files: &Entries) -> Rc<Theme> {
+        let c = converter::convert(files, &Platform(app_layouts()), "file").unwrap_or_else(|e| panic!("{e:?}"));
+        match theme(&c.theme_xml, &SystemColors::default(), Some("0.6.3"), MAX_STYLES) {
+            Parsed::Ok { value, warnings } if warnings.is_empty() => Rc::new(value),
+            p => panic!("{p:?}\n{}", c.theme_xml),
+        }
+    }
+}
+
+// no exceptions: a converted skin's pictured keys lose their pictures too (what is set is what is drawn)
+#[test]
+fn without_borders_a_converted_skins_pictures_go_too() {
+    let nine = |ops: &Vec<Op>| ops.iter().any(|o| matches!(o, Op::NineSlice { .. }));
+    for files in [skin_fixtures::baidu(), skin_fixtures::sogou()] {
+        let t = skin_fixtures::converted(&files);
+        assert!(ks_scene(&t, None, &portrait()).keys.iter().any(|k| k.faces.values().any(nine)), "{}", t.name);
+        for k in ks_scene(&t, Some(&over(None, None, None, true)), &portrait()).keys {
+            assert!(!k.faces.values().any(nine), "{} {}: {:?}", t.name, k.id, k.faces);
+        }
+    }
+}

@@ -186,7 +186,7 @@ class RimeComposeTest {
 
     @Test
     fun theTreesReadAreNotChanged() {
-        val tree = SkinYaml.parse("a: &a {k: 1}\nb: {__include: /a, j: 2}\nc: *a\nl: &l [1]\nd: {__include: /l, __append: [2]}\n")
+        val tree = SkinCorpus.yaml("a: &a {k: 1}\nb: {__include: /a, j: 2}\nc: *a\nl: &l [1]\nd: {__include: /l, __append: [2]}\n")
         val before = tree.toString()
         val r = RimeCompose { null }.compose(tree, "main").root as Map<*, *>
         assertEquals(tree.toString(), before)

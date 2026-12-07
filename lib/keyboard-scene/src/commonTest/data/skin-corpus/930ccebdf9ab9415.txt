@@ -1,0 +1,5 @@
+platform	plain	12582912
+file	file
+in	x.yaml	261e63e36f545eee
+===
+error	BROKEN	x.yaml

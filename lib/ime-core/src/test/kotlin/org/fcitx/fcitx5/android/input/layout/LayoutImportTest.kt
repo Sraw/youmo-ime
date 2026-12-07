@@ -8,7 +8,6 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.input.layout.LayoutImport.Installed
 import org.fcitx.fcitx5.android.input.layout.LayoutImport.Verdict
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
-import org.fcitx.fcitx5.android.scene.look.KeyKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -79,22 +78,6 @@ class LayoutImportTest {
         assertEquals((0..4).map { "w$it" }, v.commits)
         assertEquals(2, v.moreCommits)
         assertEquals(LayoutImport.installed(v.layout), Installed("my-qwerty", v.layout.name, null))
-    }
-
-    @Test
-    fun aLayoutsKeysInLittleAreWhereTheEngineBuildsThem() {
-        for (id in listOf("qwerty", "k18", "nine", "number", "symbols")) {
-            val layout = LayoutImport.layout(own(id))!!
-            val fragments = layout.parts.filterIsInstance<org.fcitx.fcitx5.android.scene.layout.Include>()
-                .associate { it.src to (org.fcitx.fcitx5.android.scene.layout.LayoutReader.fragment(boards.getValue(it.src)) as org.fcitx.fcitx5.android.scene.Parsed.Ok).value }
-            val cells = LayoutThumbnail.cells(layout, fragments)
-            assertTrue(id, cells.isNotEmpty())
-            assertTrue(id, cells.all { it.left >= 0f && it.top >= 0f && it.right <= 1.001f && it.bottom <= 1.001f && it.left < it.right && it.top < it.bottom })
-        }
-        val qwerty = LayoutThumbnail.cells(LayoutImport.layout(own("qwerty"))!!, emptyMap())
-        assertEquals(26, qwerty.count { it.kind == KeyKind.Letter && it.top < 0.75f })
-        assertEquals(1, qwerty.count { it.kind == KeyKind.Space })
-        assertEquals(1, qwerty.count { it.kind == KeyKind.Enter })
     }
 
     // the files the settings UAT imports (uat/fixtures/layouts): taken, the newer replacing it, one refused

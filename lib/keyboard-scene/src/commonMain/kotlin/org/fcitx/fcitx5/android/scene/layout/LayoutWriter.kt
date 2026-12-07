@@ -53,6 +53,15 @@ object LayoutWriter {
         appendLine("</keyboard>")
     }
 
+    /** A fragment as its file: what [LayoutReader.fragment] reads back as the same fragment. */
+    fun write(fragment: Fragment): String = buildString {
+        appendLine("""<?xml version="1.0" encoding="UTF-8"?>""")
+        open("", "fragment", listOf("xmlns" to LayoutReader.NAMESPACE, "id" to fragment.id))
+        defaults("  ", fragment.defaults)
+        fragment.rows.forEach { row(it) }
+        appendLine("</fragment>")
+    }
+
     private const val DEFAULT_COLUMNS = 10.0
 
     private fun StringBuilder.row(row: Row) {

@@ -1,0 +1,107 @@
+platform	plain	12582912
+file	a.it
+in	chunri01/theme_info.ini	c93c5e0ad64a71ae
+in	chunri01/480/res/board.png	9a3803836aeb66e4
+in	chunri01/480/res/bar.png	14836f63ef70efa0
+in	chunri01/480/res/key.png	813f9a35b15d4c0a
+in	chunri01/480/res/fn.png	559e08bb9f33a40a
+in	chunri01/480/res/key_down.png	bd48f49e65d3520a
+in	chunri01/480/res/fn_down.png	11c61b1aaaf5a60a
+in	chunri01/480/res/bubble.png	b65d017c19d1bf30
+in	chunri01/480/res/shot.png	7bd460d3f9c6153c
+in	chunri01/480/layout/image.ini	73295cc4bc9a8484
+in	chunri01/480/layout/style.ini	ecac11a48a449607
+in	chunri01/480/layout/subject.ini	61049dafb46d36aa
+in	chunri01/720/res/board.png	81f8fd48add45f6c
+in	chunri01/720/res/bar.png	b2d70e80a1f7e9f6
+in	chunri01/720/res/key.png	56dc5177cf9e32c5
+in	chunri01/720/res/fn.png	72b7ab07236ef3e5
+in	chunri01/720/res/key_down.png	1e490e8a4ed86afd
+in	chunri01/720/res/fn_down.png	0f2e0ab268d187cd
+in	chunri01/720/res/bubble.png	e2cef641d83d420a
+in	chunri01/720/res/shot.png	7bd460d3f9c6153c
+in	chunri01/720/layout/image.ini	21f92fbb744724f9
+in	chunri01/720/layout/style.ini	6a5ede316c9b54ad
+in	chunri01/720/layout/subject.ini	61049dafb46d36aa
+in	chunri01/layout/layout_test/480/layout/keyboard.ini	3be5bce45f599d25
+in	chunri01/layout/layout_test/480/layout/style.ini	abe41d206246bb02
+in	chunri01/layout/layout_test/480/layout/image.ini	b41f5b931252f892
+in	chunri01/layout/layout_test/480/layout/animation.ini	b37cee623b5359bb
+===
+name	春日
+note	LAYOUT
+note	KEY_ICONS
+note	KEYBOARD_ANIMATION
+note	FRAME_ANIMATION
+note	NO_DARK
+image	board.png	720	683	16777216	true	c34ac4debc4314a5
+image	preview.png	240	200	512000	true	af1e3fe7a044c705
+image	l-key-n.png	97	142	2097152	false	4863caaa7ff57ccd
+image	l-key-p.png	97	142	2097152	false	e27a3304659bc4e5
+image	l-key-function-n.png	97	142	2097152	false	40305a22f339f52d
+image	l-preview-n.png	146	176	2097152	false	8817c0de708ecfe5
+xml	3864
+<?xml version="1.0" encoding="UTF-8"?>
+<theme xmlns="https://youmo-ime/theme/4" name="春日" variants="dark" version="4.0">
+  <meta author="测试" version="1" min-app="0.6.0" preview="preview.png"/>
+  <colors>
+    <color name="background" value="#13224d"/>
+    <color name="bar" value="#14244a"/>
+    <color name="keyboard" value="#13224d"/>
+    <color name="key" value="#2a3f73"/>
+    <color name="keyText" value="#ffffff"/>
+    <color name="candidateText" value="#f0e68c"/>
+    <color name="candidateLabel" value="alpha(#f0e68c, 70%)"/>
+    <color name="candidateComment" value="alpha(#f0e68c, 70%)"/>
+    <color name="altKey" value="#1c2c55"/>
+    <color name="altKeyText" value="#b0c4ff"/>
+    <color name="accentKey" value="#1c2c55"/>
+    <color name="accentKeyText" value="#b0c4ff"/>
+    <color name="keyPressHighlight" value="#33ffffff"/>
+    <color name="keyShadow" value="#33000000"/>
+    <color name="popupBackground" value="#3355aa"/>
+    <color name="popupText" value="#112233"/>
+    <color name="spaceBar" value="#2a3f73"/>
+    <color name="divider" value="alpha(#ffffff, 12%)"/>
+    <color name="clipboardEntry" value="#2a3f73"/>
+    <color name="genericActiveBackground" value="#3fc1e8"/>
+    <color name="genericActiveForeground" value="#000000"/>
+    <color name="keyBorder" value="transparent"/>
+    <color name="keyHint" value="alpha(#ffffff, 60%)"/>
+    <color name="toolbarIcon" value="#f0e68c"/>
+    <color name="first" value="#3fc1e8"/>
+  </colors>
+  <picture src="board.png">
+    <cut orientation="portrait" file="board.png"/>
+  </picture>
+  <style select="keyboard" fill="picture"/>
+  <style select="bar" fill="picture"/>
+  <style select="panel" fill="@keyboard"/>
+  <style select="key" radius="0" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint"/>
+  <style select="key:pressed" overlay="@keyPressHighlight"/>
+  <style select="key" fill="image(l-key-n.png, 29 44 29 44, 2x)" color="#ffffff"/>
+  <style select="key:pressed" fill="image(l-key-p.png, 29 44 29 44, 2x)" overlay="transparent" color="#0d1b3e"/>
+  <style select="key.function" fill="image(l-key-function-n.png, 29 44 29 44, 2x)" color="#b0c4ff" icon-color="#b0c4ff"/>
+  <style select="key.function:pressed" fill="image(l-key-p.png, 29 44 29 44, 2x)" overlay="transparent" color="#0d1b3e" icon-color="#0d1b3e"/>
+  <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="candidate" color="@candidateText"/>
+  <style select="candidate:first" color="@first"/>
+  <style select="candidate label" color="@candidateLabel"/>
+  <style select="candidate comment" color="@candidateComment"/>
+  <style select="candidates-divider" fill="transparent"/>
+  <style select="candidates-panel" fill="@keyboard"/>
+  <style select="preedit" color="#ffcc00" cursor-color="@first"/>
+  <style select="toolbar" icon-color="@toolbarIcon"/>
+  <style select="toolbar:selected" icon-color="@first"/>
+  <style select="preview" fill="image(l-preview-n.png, 43 43 43 58, 2x)" color="@popupText"/>
+  <style select="popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>
+  <style select="menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
+  <style select="clipboard" fill="@clipboardEntry" color="@keyText"/>
+  <style select="picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="editing" fill="@altKey"/>
+  <style select="voice mic" fill="@first" icon-color="@genericActiveForeground"/>
+</theme>
+

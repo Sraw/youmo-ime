@@ -1,0 +1,7 @@
+platform	plain	12582912
+file	skin.zip
+in	phoneTheme.ini	c3ff8b388a49be55
+in	1080/skin.ini	c3ff8b388a49be55
+in	1080/0.png	af63bc4c8601b62c
+===
+error	UNSUPPORTED	sogou-diy

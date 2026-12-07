@@ -79,9 +79,8 @@ object TrimeFixtures {
 
     /** [main] (its id `main`) put together with [others] (by id). */
     fun compose(main: String, vararg others: Pair<String, String>): RimeCompose.Composed {
-        val texts = others.toMap()
-        return RimeCompose { id -> texts[id]?.let(SkinYaml::parse) }.compose(SkinYaml.parse(main.trimIndent()), "main")
+        return SkinCorpus.compose(main.trimIndent(), others.toMap())
     }
 
-    fun yaml(text: String): Any? = SkinYaml.parse(text.trimIndent())
+    fun yaml(text: String): Any? = SkinCorpus.yaml(text.trimIndent())
 }

@@ -1,0 +1,6 @@
+platform	plain	12582912
+file	file
+in	big.trime.yaml	da210572ff1caca2
+in	wave.trime.yaml	18f9cfc067ffc2f1
+===
+error	BROKEN	big.trime.yaml

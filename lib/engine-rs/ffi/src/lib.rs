@@ -1,6 +1,10 @@
 //! The Rust engine bound for Android (and any JVM): one exported object, [RustEngine], whose methods are the app's
 //! doors (`EngineDoors`), each run on the thread that made it, a panic caught and answered as an error.
 
+// every door catches its panic as an error; under abort one would end the host's process
+#[cfg(panic = "abort")]
+compile_error!("the doors catch panics with catch_unwind: build with panic = \"unwind\"");
+
 mod background;
 mod bound;
 mod convert;
@@ -11,6 +15,7 @@ mod listener;
 mod mapped;
 mod owner;
 mod pack_door;
+mod scene;
 mod text;
 
 #[cfg(test)]

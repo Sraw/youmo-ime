@@ -1,0 +1,6 @@
+platform	plain	12582912
+file	skin.zip
+in	metadata.json	08f44b07b5901a25
+in	style_sheet_md2.css	5b869d23399481ae
+===
+error	UNSUPPORTED	gboard

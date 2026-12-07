@@ -1,0 +1,19 @@
+platform	plain	12582912
+file	file
+in	phoneTheme.ini	3c580ed648d801f3
+in	time.ini	7ae3f3d0ccee4bcf
+in	preview_main.png	06d38ecf68d62c29
+in	default/sound_android.ini	983760015eba42dc
+in	default/tick.wav	829da0dc91113858
+in	default/space.wav	1cead80d39d8154a
+in	default/font.ttf	dd0ef6790c22b410
+in	1080/status1/bg.png	e54ff01b290d5556
+in	1080/status1/cand.png	e03a97a3379c7f2e
+in	1080/status1/key.png	9817c22eeaffd07e
+in	1080/status1/key_p.png	240adc6d4a75f16e
+in	1080/status1/fn.png	a7b6430ce4b282de
+in	1080/status1/enter.png	6b69043b46669b6e
+in	1080/status1/q.png	9cb28334ead5306e
+in	1080/status1/phoneSkin.ini	d0ada3abac693547
+===
+error	NO_KEYBOARD	

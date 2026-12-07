@@ -207,7 +207,8 @@ tasks.withType<Test>().matching { it.name.endsWith("UnitTest") }.configureEach {
 tasks.register<Test>("testDebugUnitTestAt29") {
     group = "verification"
     description = "The debug unit tests at SDK 29 (minSdk) alone"
-    val base = tasks.named<Test>("testDebugUnitTest").get()
+    // a benchmark testBuildType (perf.py) has no debug unit tests, and realizing every Test task reaches this one
+    val base = tasks.findByName("testDebugUnitTest") as Test? ?: return@register
     testClassesDirs = base.testClassesDirs
     classpath = base.classpath
     unitTestSettings()
@@ -462,11 +463,12 @@ run {
             seams.set(buildType != "release")
             abis.set(Versions.buildABIs(buildAbiOverride).toList())
             ndk.set(androidComponents.sdkComponents.ndkDirectory.map { it.asFile.path })
-            sources.from(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "pack/src/**", "pack/build.rs") })
+            sources.from(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "scene/src/**", "pack/src/**", "pack/build.rs") })
             // what core reads with include_str!
             sources.from(fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") })
             // what youmo-pack's build.rs reads: the trusted keys and the formats
             sources.from(fileTree(rootProject.layout.projectDirectory.dir("app")) { include("pack-keys/*.pub", "packs.properties") })
+            sources.from(fileTree(rootProject.layout.projectDirectory.dir("lib/keyboard-scene/src/commonMain")) { include("layouts/*.xml", "themes/*.xml") })
             workspace.set(engineRs)
             outputDir.set(layout.buildDirectory.dir("rust/$buildType/jniLibs"))
         }

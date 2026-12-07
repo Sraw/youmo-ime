@@ -1,0 +1,5 @@
+platform	plain	12582912
+file	file
+in	t.trime.yaml	ca0ddd90a15f73c8
+===
+error	NO_KEYBOARD	t.trime.yaml
