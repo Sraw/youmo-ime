@@ -39,6 +39,9 @@ fun Test.unitTestSettings() {
     jvmArgs(
         "-Djdk.attach.allowAttachSelf=true", "-XX:+EnableDynamicAgentLoading",
         "-Dsun.tools.attach.attachTimeout=60000",
+        // Robolectric's ParcelFileDescriptor reads FileDescriptor.fd by reflection (DetachableFdShadow): at SDK 29 the
+        // module system refused it
+        "--add-opens=java.base/java.io=ALL-UNNAMED",
     )
     // a test JVM out of memory writes its heap here for the cause; a dir a run, named when it starts (the configuration
     // cache would keep one name); the newest two runs' dirs kept, so the run after an OOM does not take its dump with it
@@ -188,8 +191,8 @@ listOf("src/main/assets/usr", "src/main/assets/descriptor.json").map(::file).fil
     check(left.isEmpty()) { "0.3.x leftovers would go into the APK, delete them: ${left.joinToString()}" }
 }
 
-// TablesSettingsUatTest runs the real engine on build/generated's blobs: as inputs they are built first (a fresh
-// checkout had none and the test's lookups failed quietly)
+// TablesSettingsUatTest runs the real engine on build/generated's blobs, and TestShelves links them into the tests'
+// text pack: as inputs they are built first (a fresh checkout had none and the test's lookups failed quietly)
 tasks.withType<Test>().matching { it.name.endsWith("UnitTest") || it.name.endsWith("UnitTestAt29") }.configureEach {
     inputs.files(tasks.named("compileEngineData"), tasks.named("compileEngineTables"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
@@ -494,7 +497,7 @@ run {
         // a change to the engine alone leaves the generated Kotlin as it was: the library itself runs them again
         inputs.file(hostLib).withPathSensitivity(PathSensitivity.NONE).withPropertyName("library")
         // the tests' small engine (ScriptedHost's tinyEngineSide) is the Rust one's, `-Pyoumo.engine=kotlin` Kotlin's;
-        // EngineBridge makes Kotlin's under Robolectric (KotlinBridgeEngines)
+        // EngineBridge's is the Rust one's always (RustEngineSetup)
         systemProperty("youmo.engine", providers.gradleProperty("youmo.engine").getOrElse("rust"))
     }
 }

@@ -14,6 +14,7 @@ import kotlinx.coroutines.test.runTest
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.RustEngineFiles
 import org.fcitx.fcitx5.android.core.dirsUnder
 import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.data.UserDataManager
@@ -29,8 +30,7 @@ import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
-import org.fcitx.fcitx5.android.engine.runtime.Engines
+import org.fcitx.fcitx5.android.engine.rs.RustEngines
 import org.fcitx.fcitx5.android.engine.user.DictionaryFile
 import org.fcitx.fcitx5.android.input.address.AddressBook
 import org.fcitx.fcitx5.android.input.address.AddressLists
@@ -57,7 +57,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.FileNotFoundException
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 import java.util.zip.ZipEntry
@@ -357,7 +356,15 @@ class BackupUatTest {
         AppPrefs.getInstance().internal.rememberedAddresses.setValue(addresses)
     }
 
-    private fun addressEngines(dir: File) = Engines({ throw FileNotFoundException(it) }, JvmFiles(dir), addresses = AddressStore::data, putAddresses = AddressStore::put)
+    // the engine as the app opens its files: a backup needs it opened, which needs the text pack's pinyin
+    private fun addressEngines(dir: File) = TestShelves.use().let {
+        RustEngines(
+            RustEngines.Parts(
+                open = RustEngineFiles::open, userDir = dir, background = false,
+                addresses = AddressStore::data, putAddresses = AddressStore::put,
+            ),
+        )
+    }
 
     private fun strings(xml: String) =
         Regex("""<string name="([a-z_.]+)">(.*?)</string>""", RegexOption.DOT_MATCHES_ALL).findAll(xml).associate { it.groupValues[1] to it.groupValues[2] }
@@ -416,6 +423,8 @@ class BackupUatTest {
             assertTrue(text, Regex("""<boolean name="${AppPrefs.getInstance().keyboard.rememberAddresses.key}" value="false" ?/>""") in text)
             book(read.getValue(internal.addressCounts.key), read.getValue(internal.rememberedAddresses.key))
             addressEngines(phone.engine).use { engines ->
+                // the imported learning is taken in as the engine opens, at its first door that reads the user's data
+                engines.userWordCounts()
                 assertEquals(listOf("li@qq.com", "zhang@gmail.com"), AddressStore.book().addresses.map { it.address })
                 assertEquals(3, AddressStore.book().count("@gmail.com"))
                 assertEquals(1, AddressStore.book().count("@qq.com"))

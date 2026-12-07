@@ -48,7 +48,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
-import java.nio.file.Files
 
 /** Another grouping of the user's shown while one is typed on, through KotlinHost and its real engines; KotlinHostOwnKeysTest has the host's part. */
 @RunWith(RobolectricTestRunner::class)
@@ -76,17 +75,7 @@ class OwnKeysTurnChainTest {
 
     @Before
     fun setUp() {
-        // the engine reads its pack's files by path (AppData.map) and the test pack holds none: build/generated linked in
-        val shelf = TestShelves.shelf(PackKind.TEXT)
-        val dir = shelf.dir(PackKind.TEXT)!!
-        for (root in File("build/generated").listFiles().orEmpty().filter { it.name.startsWith("engine-") }) {
-            root.walkTopDown().filter { it.isFile }.forEach { f ->
-                val to = File(dir, f.relativeTo(root).path).apply { parentFile!!.mkdirs() }
-                if (!to.exists()) Files.createSymbolicLink(to.toPath(), f.absoluteFile.toPath())
-            }
-        }
-        check(File(dir, "engine/pinyin.data").isFile) { "engine/pinyin.data not in build/generated: run ./gradlew :app:compileEngineData first" }
-        PackStore.useShelf(shelf)
+        PackStore.useShelf(TestShelves.shelf(PackKind.TEXT))
         EngineState.ownKeys = null
         SceneLayouts.source = { ctx ->
             val app = BuiltInLayouts(ctx)

@@ -570,8 +570,9 @@ per line.
   rules for JNA and the generated classes (`proguard-rules.pro`), and `check<Variant>EngineLibs`, which fails an
   assemble whose APK lacks `libyoumo_engine_ffi.so` or `libjnidispatch.so` for an ABI or has a `PT_LOAD` aligned
   below 16 KB (the ELF headers read: legacy packaging compresses the .so, which `zipalign -P 16` skips). The app's
-  JVM tests type on it (`-Pyoumo.engine=kotlin` for Kotlin's in `tinyEngineSide`); `EngineBridge` makes Kotlin's
-  under Robolectric (`KotlinBridgeEngines`, test sources), as the tests' text pack has no `pinyin.data`.
+  JVM tests type on it (`-Pyoumo.engine=kotlin` for Kotlin's in `tinyEngineSide`); `EngineBridge` makes it through
+  `RustEngineSetup` under Robolectric too, with JNA's doors alone (`jni` off: the JNI door's natives bind in one class
+  loader a JVM, and Robolectric has one a sandbox).
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `engine-dump` over a directory of scripts too (the
   UAT cases'); `table-dump`, `stroke-dump`,
   `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump`, `session-dump`, `stroke-session-dump`,

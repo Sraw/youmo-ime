@@ -1,5 +1,5 @@
 26 act GlideAction points=74 crc=1612613492 keys="qwertyuiopasdfghjklzxcvbnm" shift=0 capsLock=0
 58 act GlideAction points=72 crc=3695914283 keys="qwertyuiopasdfghjklzxcvbnm" shift=0 capsLock=0
 60 act SymAction sym=32 states=536870912
-60 edit commit " " 1
-60 end text=" " sel=1,1
+60 edit commit "鸟世界" 1
+60 end text="鸟世界" sel=3,3

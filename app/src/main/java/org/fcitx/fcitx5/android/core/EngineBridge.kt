@@ -4,7 +4,6 @@
  */
 package org.fcitx.fcitx5.android.core
 
-import android.os.Build
 import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -617,16 +616,9 @@ class EngineBridge {
         // what [unloadable] may have queued for the next keyboard: stale once it is cleared
         private val LATCHED_NOTICES = intArrayOf(R.string.engine_failed_to_load, R.string.pack_text_needed_short, R.string.pack_text_damaged, R.string.engine_unloadable)
 
-        /** The engine each host makes, Rust's ([RustEngineSetup.make]); a JVM test's is Kotlin's (KotlinBridgeEngines). */
+        /** The engine each host makes, Rust's ([RustEngineSetup.make]), a JVM test's too. */
         @VisibleForTesting
-        internal var engineMaker: (EngineBridge) -> EngineDoors = if (Build.FINGERPRINT == ROBOLECTRIC) kotlinMaker() else RustEngineSetup::make
-
-        // by name: the app's own sources name no Kotlin engine
-        @Suppress("UNCHECKED_CAST")
-        private fun kotlinMaker() = Class.forName("org.fcitx.fcitx5.android.core.KotlinBridgeEngines")
-            .getDeclaredField("INSTANCE").get(null) as (EngineBridge) -> EngineDoors
-
-        private const val ROBOLECTRIC = "robolectric"
+        internal var engineMaker: (EngineBridge) -> EngineDoors = RustEngineSetup::make
 
         /** One a process, as a late engine's writes are. */
         val slot = EngineSlot<EngineBridge>({ engineMaker(it) })
@@ -664,8 +656,5 @@ class EngineBridge {
         private const val DICTIONARIES = "dictionaries"
         private const val LIBIME_DICTIONARY = "user.dict"
         private const val LIBIME_HISTORY = "user.history"
-        // OpenCC 1.2.0's character tables: KotlinBridgeEngines' simplifier
-        internal const val TRADITIONAL_TABLE = "learn/TSCharacters.txt"
-        internal const val SIMPLIFIED_TABLE = "learn/STCharacters.txt"
     }
 }

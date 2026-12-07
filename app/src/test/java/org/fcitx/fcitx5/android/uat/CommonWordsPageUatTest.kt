@@ -110,7 +110,10 @@ class CommonWordsPageUatTest {
                 preferences((page as PreferenceFragmentCompat).preferenceScreen).any { it.title == s(R.string.common_words) }
             }
             open(SettingsRoute.CommonWords)
-            KeyboardHarness.all(activity.window.decorView).filterIsInstance<FloatingActionButton>().single().performClick()
+            val add = KeyboardHarness.all(activity.window.decorView).filterIsInstance<FloatingActionButton>().single()
+            // armed only once the words are read off the main thread: a tap before that does nothing
+            until("the add button") { add.isShown }
+            add.performClick()
             idle()
             val d = dialog()
             val (text, pinyin, replacements) = KeyboardHarness.all(d.window!!.decorView).filterIsInstance<EditText>().toList()

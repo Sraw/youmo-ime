@@ -4,10 +4,14 @@
  */
 package org.fcitx.fcitx5.android.core
 
+import com.sun.jna.Library
+import com.sun.jna.Native
+import com.sun.jna.Platform
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.data.pack.PackUnavailableException
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.engine.rs.Opened
+import org.fcitx.fcitx5.android.pack.PackKind
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -39,12 +43,13 @@ class RustEngineFilesTest {
         assertTrue(RustEngineFiles.unavailable(unavailable.kind, unavailable.status).cause is PackUnavailableException)
 
         TestShelves.use()
-        // Robolectric cannot detach a descriptor (Android's FileDescriptor owner calls): past the pack, to the detach, is a region
-        val region = runCatching { RustEngineFiles.open(PATH) }
-        assertTrue(
-            "$region",
-            region.getOrNull() is Opened.Region || region.exceptionOrNull()?.stackTrace?.any { it.methodName == "detachFd" } == true,
-        )
+        val region = RustEngineFiles.open(PATH)
+        assertTrue("$region", region is Opened.Region)
+        region as Opened.Region
+        // the descriptor the engine would own: the pack's file itself, closed here as the engine would (through /dev/fd:
+        // Robolectric's adoptFd cannot reach the JVM's descriptor internals)
+        assertEquals("${PackKind.TEXT} v1", File("/dev/fd/${region.fd}").readText())
+        libc.close(region.fd)
         assertNull("imported since: an old reason would name the wrong fault", RustEngineFiles.unavailable("text", "Ready").cause)
     }
 
@@ -53,7 +58,13 @@ class RustEngineFilesTest {
         assertTrue(RustEngineFiles.open(File("/no/such/file").path) is Opened.Missing)
     }
 
+    private interface LibC : Library {
+        fun close(fd: Int): Int
+    }
+
     private companion object {
+        val libc: LibC = Native.load(Platform.C_LIBRARY_NAME, LibC::class.java)
+
         // TestShelves' text pack holds this one file
         const val PATH = "handwriting/test.txt"
     }

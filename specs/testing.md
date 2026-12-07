@@ -10,7 +10,7 @@ compiled is not done.
 |---|---|---|---|
 | ime-core unit tests | `lib/ime-core/src/test` | `./gradlew :lib:ime-core:check` (tests + animal-sniffer + Kover floors) | every decision and the whole engine; milliseconds each |
 | Drawing engine tests | `lib/keyboard-scene/src/commonTest` | `./gradlew :lib:keyboard-scene:check` (the same tests on the JVM and in node, animal-sniffer, Kover floors 90/60) | parsing, cascade, placement, hit, marks; scene snapshots in `src/commonTest/data/snapshots` (qwerty in every form, the other boards in block, split and landscape; `SnapshotTest.noBoardWarnsInAnyForm` draws every board in every form; the layout maker's examples in block only) (and the texts `ThemeWriter` and `LookTheme` write, in `data/writer` and `data/look-theme`), written by `jvmTest -Psnapshots.record=true` and compared on both targets, so JVM and JS must agree |
-| App JVM tests | `app/src/test` | `./gradlew :app:testDebugUnitTest` (the tests' small engine is the Rust one's, `-Pyoumo.engine=kotlin` Kotlin's; `EngineBridge` makes Kotlin's under Robolectric, `KotlinBridgeEngines`) | glue that needs Android types: Robolectric where the framework is reached; the scene's wiring key by key against `app/src/test/resources/wiring/`, recorded from the old keys by `WIRING_RECORD=1 ./gradlew :app:testDebugUnitTest --tests '*SceneWiringTest' --tests '*NineSceneGesturesTest'` |
+| App JVM tests | `app/src/test` | `./gradlew :app:testDebugUnitTest` (cargo needed: the engine is the host's build of the Rust library, `:lib:engine-binding:cargoHostFfi`; `EngineBridge` makes it through `RustEngineSetup` as on a device, JNA's doors alone as the JNI door binds in one class loader a JVM; the tests' small engine, `tinyEngineSide`, is the Rust one's too, `-Pyoumo.engine=kotlin` Kotlin's) | glue that needs Android types: Robolectric where the framework is reached; the scene's wiring key by key against `app/src/test/resources/wiring/`, recorded from the old keys by `WIRING_RECORD=1 ./gradlew :app:testDebugUnitTest --tests '*SceneWiringTest' --tests '*NineSceneGesturesTest'` |
 | App JVM tests at minSdk | `app/src/test` | `./gradlew :app:testDebugUnitTestAt29` | the same tests at SDK 29, Android 10, which must keep working (below) |
 | Engine UAT replay | `lib/ime-eval/src/uatTest` | `./gradlew :lib:ime-eval:uatTest` (not in `check`) | the uat/ cases whose 预期 is what the engine types, through `Engines` with the app's own data: needs `:app`'s data tasks (minutes the first time), and a 2 GB heap; no network (its named keys are held to the host's `KeySyms`, which `KeySymsGoldenTest` holds to fcitx) |
 | The UAT cases through the Rust engine | `lib/ime-eval/src/uatTest` (`ScriptedEngines`), `UatRust` | `./gradlew :lib:ime-eval:uatRust` (not in `check`; CI's `uat-rust` job) | uatTest with each case's calls into `Engines` written as `EngineDump`'s script, then every script through the Kotlin and the Rust engine, the Rust lines held to the Kotlin ones and the Kotlin replay to what the case saw (specs/rust-engine.md); the replay's clocks move only as its user waits, so a script replays at the same times |
@@ -47,8 +47,8 @@ reports (a field already open when the recording starts is written first, its te
 records the starter corpus on an emulator; `UAT_BOARD=<dir> uat.py run …` records each case it runs. `BoardReplayTest` feeds each
 one's touches back through the keyboard on the virtual clock over the real engine on `build/generated`'s data, twice: the actions
 must be the device's (a held backspace's repeats one more or fewer at most), the edits and the field's end too, but for the
-few edits its `OTHER_WORDS` names, each with what is written here instead (the engine here lacks the text pack's sentence models
-and glide data, so those words differ; the test fails once one matches), and the actions, edits and end the `.golden` beside it
+few edits its `OTHER_WORDS` names, each with what is written here instead (the engine here lacks the text pack's sentence models,
+so those words differ; the test fails once one matches), and the actions, edits and end the `.golden` beside it
 (`BOARD_RECORD=1 ./gradlew :app:testDebugUnitTest --tests '*BoardReplayTest'` writes them; a recording at most 64 KB, the corpus
 1 MB). The format's versions (`board <major>.<minor>`: a new kind of line is a minor, anything else a major and the corpus
 recorded or rewritten anew) and how an `act` line writes an action (`BoardDump.act`: fixed field order, floats in thousandths
@@ -291,11 +291,17 @@ is a notice, not a hidden button).
 
 The resource packs in JVM tests: `TestShelves` (app test sources) makes tiny packs signed with the
 committed test key (`TestPacks`, ime-core testFixtures) and installs them through `PackStore.useShelf`;
-`KeyboardHarness` installs both, so a keyboard test sees the keyboard, not the gate. A test of the
+`KeyboardHarness` installs both, so a keyboard test sees the keyboard, not the gate. The text pack has the engine
+data the test tasks declare linked in (`compileEngineData`'s pinyin, `compileEngineTables`' tables and strokes; no
+English, no sentence models), which a Rust engine opened through `RustEngineFiles` maps as from an imported pack;
+Robolectric's `ParcelFileDescriptor.detachFd` dies on the JVM, `DetachableFdShadow` (robolectric.properties) detaches a
+file opened by path as a device does. The APK's assets (emoji, character info, 拆字, OpenCC) are not a device's path
+there: the tests' assets are compressed, so `RustEngineFiles` takes its copy fallback (and finds only
+`src/test/assets`' emoji; the rest are missing). A test of the
 gate or the voice pack's notice takes one away (`TestShelves.use(text = false)`, `PacksUatTest`). The
 import's checks (signature, a file's hash, format, space, a killed import, the same pack again, voice
 before text) are `PackShelfTest`'s in ime-core, on real zips in a temporary directory; `youmo-pack`'s own tests (RFC 8032's vectors, the same refusals) and engine-binding's `RustPackShelfParityTest` (one batch of packs through both shelves: the same verdicts, files and states) hold the Rust shelf the app runs. Engine-data
-tests (`TablesSettingsUatTest`, `:lib:ime-eval:uatTest`) read the build's generated data as before:
+tests read the build's generated data (`TablesSettingsUatTest` through that text pack, `:lib:ime-eval:uatTest` directly):
 the packs are made from those same directories.
 
 Every app JVM test runs with 编码行 = 嵌入 (`OneDefaultPreferencesShadow`), not the floating strip a new install gets: this keeps 0.5.0's goldens and geometry. A test of the floating strip sets it itself and puts it back.

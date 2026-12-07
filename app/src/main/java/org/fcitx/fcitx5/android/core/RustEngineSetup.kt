@@ -31,8 +31,7 @@ object RustEngineSetup {
 
     /** Loads the library off the main thread while the host starts, after a P5 build's leftovers are deleted. */
     fun install() {
-        // JVM tests: EngineBridge's is Kotlin's (KotlinBridgeEngines); the library's JNI half loads in one sandbox's
-        // class loader a JVM
+        // JVM tests: the library's JNI half loads in one sandbox's class loader a JVM, so none is loaded ahead ([jni])
         if (Build.FINGERPRINT == ROBOLECTRIC) return
         thread(name = "engine-preload") {
             EngineLeftovers.drop(appContext.filesDir)
@@ -41,6 +40,8 @@ object RustEngineSetup {
     }
 
     private const val ROBOLECTRIC = "robolectric"
+
+    private val jni = Build.FINGERPRINT != ROBOLECTRIC
 
     init {
         // the about page's kernel: the one the engine runs
@@ -155,8 +156,9 @@ object RustEngineSetup {
         log = { level, message -> Timber.log(LOG_PRIORITIES.getOrElse(level) { android.util.Log.ERROR }, "rust: %s", message) },
         packUnavailable = RustEngineFiles::unavailable,
         panicked = ::panicked,
-        // JNA's boundary costs 0.3–0.5 ms a call on a phone: the doors of every key through plain JNI
-        jni = true,
+        // JNA's boundary costs 0.3–0.5 ms a call on a phone: the doors of every key through plain JNI. Not in JVM tests:
+        // its natives bind in one class loader a JVM, and Robolectric has one a sandbox
+        jni = jni,
         pin = ThisDevice.kernel.pin,
         // as Kotlin's engine picks it (a trial passed where the CPU does not report SDOT)
         kernel = ThisDevice.rustKernelWanted,
