@@ -68,6 +68,23 @@ class LexiconUatTest {
     }
 
     @Test
+    @Uat("WD-08b")
+    fun aLearnedWordDeletedRoundAfterRoundRanksAsBefore() = with(EngineReplay()) {
+        val before = typed("mohou").first()
+        for (round in 1..5) {
+            typed("mohou")
+            pick("莫")
+            pick("猴")
+            typed("mohou")
+            pick("莫猴")
+            val learned = engines.userWords(UserWord.Kind.LEARNED).filter { it.text == "莫猴" }
+            assertEquals("round $round", 1, learned.size)
+            engines.removeWords(learned)
+            assertEquals("round $round", before, typed("mohou").first())
+        }
+    }
+
+    @Test
     @Uat("WD-09")
     fun aWordListImportedIntoTheUserDictionary() = with(EngineReplay()) {
         val done = engines.importWords(lines("userwords.txt"), "userwords.txt")

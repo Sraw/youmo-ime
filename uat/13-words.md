@@ -41,6 +41,12 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：列表里没了；wangxiaoming 第一个是「王小明」，候选里没有「汪小明」（它不在词库里，删了就没了）；wxm 里也没有它。
 - **JVM**：`LexiconUatTest.aLearnedWordDeletedIsGone`（:lib:ime-eval:uatTest，真数据）（删掉学到的「汪小明」后 wangxiaoming 第一是「王小明」、没有它，wxm 也没有）；设备上不跑。
 
+### WD-08b [P1] 删掉学到的词，选它的习惯一起清
+- **前提**：B0。
+- **操作**：打 m o h o u，记下第一个候选；点「莫」再点「猴」；再打 m o h o u，点「莫猴」（学成你的词）；**用户词库 → 自动学到的词** 里删掉「莫猴」；回测试页打 m o h o u。这样做 5 轮。
+- **预期**：每轮删掉以后，mohou 的第一个都和最开始一样（「膜厚」），不是「莫猴」（第 3 轮起「猴」在「莫」后面已经是首选、两字常连着选，删词时这些习惯一起清掉）；「莫猴」不在列表里。
+- **JVM**：`LexiconUatTest.aLearnedWordDeletedRoundAfterRoundRanksAsBefore`（:lib:ime-eval:uatTest，真数据，uatRust 同一脚本过 Rust 引擎）；iOS 的 `test4Learning` 在多轮跑过的真机词库上测同一件事；设备上不跑。
+
 ### WD-09 [P1] 导入到用户词库，成为导入的词
 <!-- learning: U-101 -->
 - **前提**：B0-设置，`userwords.txt` 已放到"下载"目录（内容：「幽默测试 you'mo'ce'shi」「蓝鲸花园」「!马上就好」）。

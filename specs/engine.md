@@ -353,7 +353,7 @@ its learning still its own), and handwriting and the tables keep the text before
    2026-11-02) at that cost. Turned off everywhere as `NoPredict("", phrase)`; deleted as a
    `PhraseForget` (event type 16), its count alone: a word of the same text (added by hand, imported, a
    table's saved, learned) is not touched, nor do the tables forget anything, so the undo chip takes it
-   back (a `Forget` would take the words with it, past an undo). A word's `Forget` leaves the phrases (C52). Where nothing is learned (`Session.learning` false) the habits still rank, after no
+   back (a `Forget` would take the words with it, past an undo). A word's `Forget` leaves the phrases (C52). It takes, beside the text's own rows (its stats, uses, firsts, pending, `Mine`, pairs into and out of it), its pieces' habits of following each other in it (`LearnState.within`: a pair `prev→next`, or a first's or correction set's word after `prev`, whose `prev + next` is a stretch of the text; `LearnStateForgetTest`): 莫 then 猴 picked apart made 猴 the first after 莫 and paired them, so the next round's pieces were no correction and counted apart, and a deleted 莫猴 came first again. Each piece's own rows (its uses under its keys, its uses, firsts after other words) stay; a pair of the text's stretch learned elsewhere goes too. No new record: a `Forget` replayed means this, an older build's (or a downgrade's) less. Where nothing is learned (`Session.learning` false) the habits still rank, after no
    word, and nothing is recorded. A pinned sentence the model has not as one word is put in as
    the fewest of its words. `Session.why` (为什么排在这, U-81) says a candidate's tier and uses
    under the code of the level that ranked it, a prediction's under its `pred:` code; a candidate

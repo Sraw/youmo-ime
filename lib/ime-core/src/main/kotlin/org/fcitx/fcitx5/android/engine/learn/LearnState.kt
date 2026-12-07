@@ -603,7 +603,10 @@ class LearnState {
         if (record is PhraseForget) phrases.remove(record.text)
     }
 
-    /** Forgets [text] under every code and after every word; no undo restores its firsts. */
+    /**
+     * Forgets [text] under every code and after every word, and its pieces' habits of following each other in it;
+     * no undo restores its firsts.
+     */
     private fun forget(text: String) {
         changes.recount = true
         changes.forgotten += text
@@ -616,13 +619,15 @@ class LearnState {
                 firsts.remove(key)
                 continue
             }
-            val first = f.first?.takeIf { it.text != text }
-            val set = f.set.filter { it.text != text }
+            // a piece picked after the piece before it in [text] would rank the deleted word first again
+            fun gone(w: Words) = w.text == text || within(text, key.prev, w.text)
+            val first = f.first?.takeUnless(::gone)
+            val set = f.set.filterNot(::gone)
             if (first != f.first || set.size != f.set.size) firsts[key] = First(first, set, f.lastDay, FORGOTTEN)
         }
         pending.remove(text)
         dropMine(text)
-        pairs.keys.removeAll { it.prev == text || it.next == text }
+        pairs.keys.removeAll { it.prev == text || it.next == text || within(text, it.prev, it.next) }
         // not a whole phrase of the same text (PhraseForget), nor a table's remembered word: that table's to delete
         // a deleted imported word is gone
         noteImports(imports.forget(text))
@@ -792,5 +797,9 @@ class LearnState {
 
         /** A first's last change by a [Forget]: no undo restores it. */
         const val FORGOTTEN = -1L
+
+        /** Whether [prev] then [next], neither empty, is a stretch of [text]: two of its pieces one after the other. */
+        internal fun within(text: String, prev: String, next: String): Boolean =
+            prev.isNotEmpty() && next.isNotEmpty() && text.contains(prev + next)
     }
 }

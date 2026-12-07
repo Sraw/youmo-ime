@@ -1813,19 +1813,19 @@ c	丅亶	丅亵	丅亸	丈亶	万亶
 c	丅亶乵	丅亵乵	丈亶乵	丅亶乸	万亶乵
 >forget	0
 =		ai'xian o	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	丅亶乵	丅亵乵	丈亶乵	丅亶乸	万亶乵
+c	丅亶乵	丅亵乵	丅亶乸	丈亶乵	万亶乵
 @uptime	115625
 ?reread
 =		ai'xian o	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	丅亶乵	丅亵乵	丈亶乵	丅亶乸	万亶乵
+c	丅亶乵	丅亵乵	丅亶乸	丈亶乵	万亶乵
 ?why	0
 Q	DICTIONARY	0	qp	aixiano		0	0
 @uptime	116075
 ?cand	0	5
 Q	丅亶乵		
 Q	丅亵乵		
-Q	丈亶乵		
 Q	丅亶乸		
+Q	丈亶乵		
 Q	万亶乵		
 @uptime	116105
 >select	0
@@ -2215,18 +2215,18 @@ c	二义乗乂	二义乗丿	二义乗乀	于义乗乂	些义乗乂
 c	二义乗丿	于义乗丿	些义乗丿	一义乗丿	二义乗乀
 >forget	0
 =		shi hao'ju ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二义乗丿	于义乗丿	些义乗丿	一义乗丿	二义乗乀
+c	二义乗丿	二义乗乀	于义乗丿	些义乗丿	于乇乗丿
 ?reread
 =		shi hao'ju ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二义乗丿	于义乗丿	些义乗丿	一义乗丿	二义乗乀
+c	二义乗丿	二义乗乀	于义乗丿	些义乗丿	于乇乗丿
 ?why	0
 Q	DICTIONARY	0	qp	shihaojuge		0	0
 ?cand	0	5
 Q	二义乗丿		
+Q	二义乗乀		
 Q	于义乗丿		
 Q	些义乗丿		
-Q	一义乗丿		
-Q	二义乗乀		
+Q	于乇乗丿		
 >select	0
 =	二义乗丿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >pick	4
@@ -2295,14 +2295,15 @@ c	乞亼义	乞亼乇	世丑义	丒丑义	世丑乇
 =		le yi hao	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乞亼乇	乞亼义	世丑义	世丑乇	丒丑义
 >select	1
-=	乞亼义		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
-c	乗	什
+=	乞亼义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	什
 @uptime	146160
 >select	0
-=	乗		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
-c	丑下	丑	丿	井
+=	什		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	亍	义什乌
 >select	0
-=	丑下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亍		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	乱丌
 >key	b
 =		b	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
 c	世	丒	丘	丗	专
@@ -2611,7 +2612,7 @@ c	二义	于义	些义	于乇	二乇
 @uptime	170240
 >key	j
 =		shi'hao j	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二义乓	二义乑	二义乗	于义乓	些义乓
+c	二义乓	二义乑	于义乓	二义乗	些义乓
 @uptime	170580
 >key	u
 =		shi'hao ju	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
@@ -2622,19 +2623,19 @@ c	二义乗乂	二义乗丿	二义乗乀	于义乗乂	些义乗乂
 @uptime	170976
 >key	e
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二义乗丿	于义乗丿	些义乗丿	一义乗丿	二义乗乀
+c	二义乗丿	于义乗丿	些义乗丿	二义乗乀	一义乗丿
 >pin	1
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	于义乗丿	二义乗丿	些义乗丿	一义乗丿	二义乗乀
+c	于义乗丿	二义乗丿	些义乗丿	二义乗乀	一义乗丿
 ?why	0
 Q	PINNED	0	qp	shihaojuge		0	0
 @uptime	171652
 ?reread
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	于义乗丿	二义乗丿	些义乗丿	一义乗丿	二义乗乀
+c	于义乗丿	二义乗丿	些义乗丿	二义乗乀	一义乗丿
 >pin	2
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	些义乗丿	二义乗丿	于义乗丿	一义乗丿	二义乗乀
+c	些义乗丿	二义乗丿	于义乗丿	二义乗乀	一义乗丿
 @uptime	171785
 ?why	0
 Q	PINNED	0	qp	shihaojuge		0	0
@@ -2643,12 +2644,12 @@ Q	PINNED	0	qp	shihaojuge		0	0
 Q	些义乗丿		
 Q	二义乗丿		
 Q	于义乗丿		
-Q	一义乗丿		
 Q	二义乗乀		
+Q	一义乗丿		
 Q	于		
 ?reread
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	些义乗丿	二义乗丿	于义乗丿	一义乗丿	二义乗乀
+c	些义乗丿	二义乗丿	于义乗丿	二义乗乀	一义乗丿
 @uptime	172925
 ?offers	0
 Q	UNPIN,BLOCK
@@ -2683,7 +2684,7 @@ c	二义	些义	于义	于乇	二乇
 c	二义	些义	于义	于乇	二乇
 >key	j
 =		shi hao'j	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二义乓	二义乑	些义乓	些义乑	二义乗
+c	二义乓	二义乑	些义乓	些义乑	于义乓
 @uptime	174525
 >key	u
 =		shi hao'ju	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
@@ -2694,7 +2695,7 @@ c	二义乗	些义乗	于义乗	一义乗	亍义乗
 c	二义乗乂	二义乗丿	些义乗乂	二义乗乀	于义乗乂
 >key	e
 =		shi hao'ju ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	些义乗丿	二义乗丿	于义乗丿	一义乗丿	二义乗乀
+c	些义乗丿	二义乗丿	于义乗丿	二义乗乀	一义乗丿
 >select	0
 =	些义乗丿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	175428
@@ -3009,23 +3010,23 @@ c	二义	些义	于义	于乇	二乇
 @uptime	199106
 >key	j
 =		shi hao j	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二义乓	二义乑	些义乓	些义乑	二义乗
+c	二义乓	二义乑	些义乓	些义乑	于义乓
 >key	u
 =		shi hao ju	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
 c	二义乗	些义乗	于义乗	一义乗	亍义乗
 >key	g
 =		shi hao ju g	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二义乗乂	些义乗丿	二义乗丿	些义乗乂	二义乗乀
+c	二义乗乂	些义乗丿	些义乗乂	二义乗丿	二义乗乀
 @uptime	199918
 >key	e
 =		shi hao ju ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	些义乗丿	二义乗丿	于义乗丿	一义乗丿	二义乗乀
+c	些义乗丿	二义乗丿	于义乗丿	二义乗乀	一义乗丿
 ?cand	0	5
 Q	些义乗丿		
 Q	二义乗丿		
 Q	于义乗丿		
-Q	一义乗丿		
 Q	二义乗乀		
+Q	一义乗丿		
 @uptime	200787
 >select	0
 =	些义乗丿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3304,13 +3305,13 @@ c	二义	些义	于义	一义	二乇
 c	二义	些义	于义	于乇	二乇
 >key	j
 =		shi hao j	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二义乓	二义乑	些义乓	些义乑	二义乗
+c	二义乓	二义乑	些义乓	些义乑	于义乓
 >key	u
 =		shi hao ju	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
 c	二义乗	些义乗	于义乗	一义乗	亍义乗
 >key	g
 =		shi hao ju g	0	0	1	1	0	32	0	1		0	0	-1	0	0	-1	0	0
-c	二义乗乂	些义乗丿	二义乗丿	二义乗乀	些义乗乂
+c	二义乗乂	些义乗丿	二义乗丿	些义乗乂	二义乗乀
 @uptime	218034
 >key	e
 =		shi hao ju ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
@@ -3475,14 +3476,14 @@ c	乛乙一乀二义	乛乙一乀些义	乛乙一乀于义	乛乙一乀于乇	�
 @uptime	228610
 >key	j
 =		lai'jue a ge shi hao j	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乛乙一乀二义乓	乛乙一乀二义乑	乛乙一乀些义乓	乛乙一乀些义乑	乛乙一乀二义乗
+c	乛乙一乀二义乓	乛乙一乀二义乑	乛乙一乀些义乓	乛乙一乀些义乑	乛乙一乀于义乓
 >key	u
 =		lai'jue a ge shi hao ju	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	乛乙一乀二义乗	乛乙一乀些义乗	乛乙一乀于义乗	乛乙一乀一义乗	乛乙一乀亍义乗
 @uptime	229353
 >key	g
 =		lai'jue a ge shi hao ju g	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乛乙一乀二义乗乂	乛乙一乀些义乗乂	乛乙一乀二义乗丿	乛乙一乀二义乗乀	乛乙一乀些义乗丿
+c	乛乙一乀二义乗乂	乛乙一乀些义乗乂	乛乙一乀二义乗丿	乛乙一乀些义乗丿	乛乙一乀二义乗乀
 @uptime	229727
 >key	e
 =		lai'jue a ge shi hao ju ge	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
@@ -3936,7 +3937,7 @@ c	二义	些义	于义	一义	二乇
 c	二义	些义	于义	于乇	二乇
 >key	j
 =		shi'hao j	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二义乓	二义乑	些义乓	些义乑	二义乗
+c	二义乓	二义乑	些义乓	些义乑	于义乓
 @uptime	260522
 >key	u
 =		shi'hao ju	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
@@ -4290,7 +4291,7 @@ c	些义乓	些义乑	二义乓	二义乑	些义乗
 c	些义乗	二义乗	于义乗	一义乗	亍义乗
 >key	g
 =		shi hao ju g	0	0	1	1	0	32	0	1		0	0	-1	0	0	-1	0	0
-c	些义乗乂	些义乗丿	一义乗丿	二义乗乂	些义乗乀
+c	些义乗乂	些义乗丿	一义乗丿	些义乗乀	二义乗乂
 @uptime	283960
 >key	e
 =		shi hao ju ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
@@ -5015,10 +5016,10 @@ c	乗丐下	乗丑下	乗丑乧	乗丐书	乗丐乧
 c	丐
 >select	0
 =	丐		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
-c	乷	下
+c	下	乷
 @uptime	327563
 >select	0
-=	乷		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	328244
 >key	l
 =		l	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
@@ -5179,11 +5180,11 @@ c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
 pm	9-12
 >forget	0
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
+c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仇丿	丑亃仇
 pm	9-12
 ?reread
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
+c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仇丿	丑亃仇
 pm	9-12
 @uptime	339975
 ?why	0
@@ -5193,8 +5194,8 @@ Q	PINNED	0	qp	yishangzhong		0	0
 Q	丑丅仇乂		
 Q	丑丅仇		
 Q	丑丅仈		
-Q	丑丅仆		
 Q	丑丅仇丿		
+Q	丑亃仇		
 @uptime	340902
 >select	0
 =	丑丅仇乂		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
@@ -5629,10 +5630,9 @@ c	丐
 @uptime	368417
 >select	0
 =	丐		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
-c	乷	下
+c	下	乷
 >select	0
-=	乷		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	丙
+=	下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	o
 =		o	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乵	乸	乷	乹	乶
@@ -5805,38 +5805,38 @@ c	丑亃	丑丅	丑亅	丑亄	人亃
 c	丑亃	丑丅	丑亅	丑亄	人亃
 >key	g
 =		yi shang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅	丑亃	丑亅	丑亄	人亃
+c	丑亃	丑丅	丑亅	丑亄	人亃
 @uptime	377790
 >key	z
 =		yi shang z	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅𠜎	丑丅丐
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 >key	h
 =		yi shang zh	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅丐	丑丅仅
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 >key	o
 =		yi shang zho	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 pm	9-12
 >key	g
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+c	丑丅仇乂	丑丅仇	丑丅仈	丑亃仇	丑亃仈
 pm	9-12
 ?cand	0	8
 Q	丑丅仇乂		
 Q	丑丅仇		
 Q	丑丅仈		
-Q	丑丅仆		
 Q	丑亃仇		
+Q	丑亃仈		
 Q	丑		
 Q	人		
 Q	亻		
 @uptime	378120
 ?reread
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+c	丑丅仇乂	丑丅仇	丑丅仈	丑亃仇	丑亃仈
 pm	9-12
 ?why	0
 Q	PINNED	1	qp	yishangzhong		0	0
@@ -5959,27 +5959,27 @@ c	丑亃	丑丅	丑亅	丑亄	人亃
 c	丑亃	丑丅	丑亅	丑亄	人亃
 >key	g
 =		yi'shang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅	丑亃	丑亅	丑亄	人亃
+c	丑亃	丑丅	丑亅	丑亄	人亃
 >key	z
 =		yi'shang z	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅𠜎	丑丅丐
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 @uptime	387297
 >key	h
 =		yi'shang zh	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅丐	丑丅仅
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 @uptime	388049
 >key	o
 =		yi'shang zho	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 @uptime	388892
 >key	n
 =		yi'shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 pm	9-12
 @uptime	389536
 >key	g
 =		yi'shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+c	丑丅仇乂	丑丅仇	丑丅仈	丑亃仇	丑亃仈
 pm	9-12
 >select	0
 =	丑丅仇乂		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
@@ -6060,7 +6060,7 @@ c	亗义	亗乇	二义	些义	于义
 @uptime	396696
 >key	j
 =		shi hao j	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	亗义乓	二义乓	亗义乑	二义乑	亗乇乓
+c	亗义乓	亗义乑	二义乓	二义乑	亗乇乓
 @uptime	397536
 >key	u
 =		shi hao ju	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
@@ -6148,25 +6148,25 @@ c	二义乗	些义乗	于义乗	一义乗	亍义乗
 @uptime	401341
 >key	g
 =		shi hao ju'g	0	0	1	1	0	32	0	1		0	0	-1	0	0	-1	0	0
-c	二义乗乂	些义乗丿	一义乗丿	二义乗丿	些义乗乂
+c	二义乗乂	些义乗丿	一义乗丿	些义乗乂	二义乗丿
 >key	e
 =		shi hao ju'ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
 c	一义乗丿	二义乗丿	些义乗丿	于义乗丿	二义乗乀
 @uptime	401855
 >forget	0
-=		shi hao ju'ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	一义乗丿	二义乗丿	些义乗丿	于义乗丿	二义乗乀
+=		shi hao ju'ge	0	0	1	1	0	32	0	1		0	0	-1	0	0	-1	0	0
+c	一义乗丿	些义乗丿	二义乗丿	二义乗乀	些义乗乀
 ?reread
-=		shi hao ju'ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	一义乗丿	二义乗丿	些义乗丿	于义乗丿	二义乗乀
+=		shi hao ju'ge	0	0	1	1	0	32	0	1		0	0	-1	0	0	-1	0	0
+c	一义乗丿	些义乗丿	二义乗丿	二义乗乀	些义乗乀
 ?why	0
 Q	PINNED	0	qp	shihaojuge		0	0
 ?cand	0	5
 Q	一义乗丿		
-Q	二义乗丿		
 Q	些义乗丿		
-Q	于义乗丿		
+Q	二义乗丿		
 Q	二义乗乀		
+Q	些义乗乀		
 >select	0
 =	一义乗丿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	402740
@@ -6205,22 +6205,22 @@ c	一义乓	些义乓	一义乑	些义乑	二义乓
 @uptime	405224
 >key	u
 =		shi'hao ju	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	一义乗	些义乗	二义乗	于义乗	亍义乗
+c	一义乗	些义乗	二义乗	于义乗	一乇乗
 @uptime	405320
 >key	g
 =		shi'hao ju g	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	一义乗乂	些义乗丿	些义乗乂	一义乗丿	二义乗乂
+c	一义乗乂	些义乗丿	些义乗乂	一义乗丿	一义乗乀
 @uptime	406114
 >bs
 =		shi'hao ju	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	一义乗	些义乗	二义乗	于义乗	亍义乗
+c	一义乗	些义乗	二义乗	于义乗	一乇乗
 >key	g
 =		shi'hao ju g	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	一义乗乂	些义乗丿	些义乗乂	一义乗丿	二义乗乂
+c	一义乗乂	些义乗丿	些义乗乂	一义乗丿	一义乗乀
 @uptime	406530
 >key	e
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	一义乗丿	些义乗丿	二义乗丿	于义乗丿	一义乗乀
+c	一义乗丿	些义乗丿	二义乗丿	一义乗乀	些义乗乀
 @uptime	406871
 >select	1
 =	些义乗丿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -6429,25 +6429,25 @@ c	丑亃	丑丅	丑亅	丑亄	人亃
 @uptime	421977
 >key	g
 =		yi shang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅	丑亃	丑亅	丑亄	人亃
+c	丑亃	丑丅	丑亅	丑亄	人亃
 >key	z
 =		yi shang z	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅𠜎	丑丅丐
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 @uptime	422313
 >key	h
 =		yi shang zh	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅丐	丑丅仅
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 @uptime	422368
 >key	o
 =		yi shang zho	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 pm	9-12
 >key	g
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
+c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仇丿	丑亃仇
 pm	9-12
 ?why	0
 Q	PINNED	3	qp	yishangzhong		0	0
@@ -6455,15 +6455,15 @@ Q	PINNED	3	qp	yishangzhong		0	0
 Q	丑丅仇乂		
 Q	丑丅仇		
 Q	丑丅仈		
-Q	丑丅仆		
 Q	丑丅仇丿		
+Q	丑亃仇		
 >step	-1
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	13	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
+c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仇丿	丑亃仇
 pm	9-12
 >step	min
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	0	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑丅仇丿
+c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仇丿	丑亃仇
 pm	9-12
 >key	l
 =		l yi shang zhon g	0	0	1	1	0	19	0	1		0	0	1	0	0	-1	0	0
@@ -6875,9 +6875,9 @@ c	乗丐下	乗丑下	乗丑乧	乗丐书	乗丐乧
 c	丐
 >select	0
 =	丐		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
-c	乷	下	乸
+c	下	乷	乸
 >select	0
-=	乷		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	j
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	乓	乑	乗	乎	乌
@@ -6908,11 +6908,11 @@ c	乗丐下	乗丑下	乗丐乨	乗丐乧	乗丐乥
 =		ju'ang ma	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乗丐下	乗丑下	乗丑乧	乗丐书	乗丐乧
 >forget	0
-=		ju'ang ma	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐下	乗丑下	乗丑乧	乗丐书	乗丐乧
+=		ju'ang ma	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	乗丐下	乗丑下	乗丑乧	乗丑书	乗丏下
 ?reread
-=		ju'ang ma	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐下	乗丑下	乗丑乧	乗丐书	乗丐乧
+=		ju'ang ma	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	乗丐下	乗丑下	乗丑乧	乗丑书	乗丏下
 @uptime	452900
 ?why	0
 Q	PINNED	0	qp	juangma		0	0
@@ -6920,8 +6920,8 @@ Q	PINNED	0	qp	juangma		0	0
 Q	乗丐下		
 Q	乗丑下		
 Q	乗丑乧		
-Q	乗丐书		
-Q	乗丐乧		
+Q	乗丑书		
+Q	乗丏下		
 @uptime	453185
 >select	0
 =	乗丐下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -6955,13 +6955,13 @@ c	二义	些义	于义	一义	于乇
 @uptime	455246
 >key	j
 =		shi hao'j	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二义乓	二义乑	些义乓	些义乑	二义乗
+c	二义乓	二义乑	些义乓	些义乑	于义乓
 >key	u
 =		shi hao'ju	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
 c	二义乗	些义乗	于义乗	一义乗	亍义乗
 >key	g
 =		shi hao'ju g	0	0	1	1	0	33	0	1		0	0	-1	0	0	-1	0	0
-c	二义乗乂	些义乗丿	一义乗丿	二义乗丿	二义乗乀
+c	二义乗乂	些义乗丿	一义乗丿	二义乗丿	些义乗乂
 @uptime	455882
 >key	e
 =		shi hao'ju ge	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
@@ -7281,34 +7281,34 @@ c	丑亃	丑丅	丑亅	丑亄	人亃
 @uptime	480930
 >key	g
 =		yi shang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅	丑亃	丑亅	丑亄	人亃
+c	丑亃	丑丅	丑亅	丑亄	人亃
 >key	z
 =		yi shang z	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅𠜎	丑丅丐
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 @uptime	481168
 >key	h
 =		yi shang zh	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅丐	丑丅仅
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 >key	o
 =		yi shang zho	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 pm	9-12
 >key	g
-=		yi shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+=		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丑丅仇乂	丑丅仇	丑丅仈	丑亃仇	丑亃仈
 pm	9-12
 @uptime	481278
 >forget	0
-=		yi shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+=		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丑丅仇乂	丑丅仇	丑丅仈	丑亃仇	丑亃仈
 pm	9-12
 @uptime	481455
 ?reread
-=		yi shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+=		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	丑丅仇乂	丑丅仇	丑丅仈	丑亃仇	丑亃仈
 pm	9-12
 ?why	0
 Q	PINNED	0	qp	yishangzhong		0	0
@@ -7317,8 +7317,8 @@ Q	PINNED	0	qp	yishangzhong		0	0
 Q	丑丅仇乂		
 Q	丑丅仇		
 Q	丑丅仈		
-Q	丑丅仆		
 Q	丑亃仇		
+Q	丑亃仈		
 >select	0
 =	丑丅仇乂		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	亁严	习亂乬乖	亪亞乞
@@ -7572,17 +7572,17 @@ c	乗丑	乗一	乗丅	乗下	乗丏
 c	乗下	乗丌	乗丑	乗三	乗一乯
 >key	g
 =		ju ang	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐	乗丑	乗丏	乗上	乗与
+c	乗丑	乗丐	乗丏	乗上	乗与
 >key	'
 =		ju ang	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐	乗丑	乗丏	乗上	乗与
+c	乗丑	乗丐	乗丏	乗上	乗与
 >key	m
 =		ju ang'm	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐下	乗丑下	乗丐乨	乗丐乧	乗丐乥
+c	乗丑下	乗丑乨	乗丐下	乗丐乨	乗丑乧
 @uptime	496986
 >key	a
 =		ju ang'ma	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐下	乗丑下	乗丑乧	乗丐书	乗丐乧
+c	乗丐下	乗丑下	乗丑乧	乗丑书	乗丐书
 @uptime	497246
 >select	0
 =	乗丐下		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -7617,30 +7617,29 @@ c	丑亃	丑丅	丑亅	丑亄	人亃
 @uptime	499858
 >key	g
 =		yi shang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅	丑亃	丑亅	丑亄	人亃
+c	丑亃	丑丅	丑亅	丑亄	人亃
 >key	z
 =		yi shang z	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅𠜎	丑丅丐
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 >key	h
 =		yi shang zh	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅丐	丑丅仅
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 @uptime	500330
 >key	o
 =		yi shang zho	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 pm	9-12
 @uptime	500367
 >key	g
 =		yi shang zhon g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑丅仆	丑亃仇
+c	丑丅仇乂	丑丅仇	丑丅仈	丑亃仇	丑亃仈
 pm	9-12
 @uptime	500733
 >select	4
-=	丑亃仇		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乲乢乄
+=	丑亃仈		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	500891
 ?passedon
 @uptime	501016
@@ -7878,38 +7877,38 @@ c	丑亃	丑丅	丑亅	丑亄	丑丈
 @uptime	517188
 >key	g
 =		yi shang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅	丑亃	丑亅	丑亄	丑丈
+c	丑亃	丑丅	丑亅	丑亄	丑丈
 @uptime	517967
 >key	z
 =		yi shang z	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅𠜎	丑丅丐
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 >key	h
 =		yi shang zh	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅丐	丑丅仅
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 @uptime	518439
 >key	o
 =		yi shang zho	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 >bs
 =		yi shang zh	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅丐	丑丅仅
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 @uptime	519198
 >key	o
 =		yi shang zho	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 @uptime	519544
 >key	n
 =		yi shang zhon	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
+c	丑丅仇	丑丅仈	丑亃仇	丑亃仈	丑亅仇
 pm	9-12
 >key	g
-=		yi shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑亃仇	丑丅仆
+=		yi shang zhon g	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+c	丑丅仇乂	丑丅仇	丑丅仈	丑亃仈	丑丅仇丿
 pm	9-12
 @uptime	520298
 >select	1
-=	丑丅仇		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
-c	乲乢乄	乂
+=	丑丅仇		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	乲乢乄
 @uptime	520512
 >select	0
 =	乲乢乄		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
@@ -7934,14 +7933,14 @@ c	乗丑	乗一	乗丅	乗下	乗丏
 c	乗下	乗丌	乗丑	乗三	乗一乯
 >key	g
 =		ju ang	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐	乗丑	乗丏	乗上	乗与
+c	乗丑	乗丐	乗丏	乗上	乗与
 @uptime	522809
 >key	m
 =		ju ang m	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐下	乗丑下	乗丐乨	乗丐乧	乗丐乥
+c	乗丐下	乗丑下	乗丐乨	乗丑乨	乗丐乧
 >key	a
 =		ju ang ma	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐下	乗丑下	乗丑乧	乗丐书	乗丐乧
+c	乗丐下	乗丑下	乗丑乧	乗丐书	乗丑书
 >select	0
 =	乗丐下		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	丐
@@ -8111,14 +8110,14 @@ c	乗下	乗丌	乗丑	乗三	乗一乯
 @uptime	532277
 >key	g
 =		ju ang	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐	乗丑	乗丏	乗上	乗与
+c	乗丑	乗丐	乗丏	乗上	乗与
 @uptime	532398
 >key	m
 =		ju ang m	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐下	乗丑下	乗丐乨	乗丐乧	乗丐乥
+c	乗丐下	乗丑下	乗丐乨	乗丐乧	乗丑乨
 >key	a
 =		ju ang ma	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐下	乗丑下	乗丑乧	乗丐书	乗丐乧
+c	乗丐下	乗丑下	乗丑乧	乗丐书	乗丑书
 >select	0
 =	乗丐下		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	丐
@@ -8340,10 +8339,10 @@ c	乗下	乗丌	乗丑	乗三	乗一乯
 @uptime	550649
 >key	g
 =		ju ang	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐	乗丑	乗丏	乗上	乗与
+c	乗丑	乗丐	乗丏	乗上	乗与
 >key	m
 =		ju ang m	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐下	乗丑下	乗丐乨	乗丐乧	乗丐乥
+c	乗丐下	乗丑下	乗丐乨	乗丐乧	乗丑乨
 @uptime	551130
 >key	a
 =		ju ang ma	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
@@ -8414,14 +8413,14 @@ c	世	丒	乞	也
 @uptime	556106
 >key	y
 =		le'y	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世丑	乞亼	世亽	丒丑	世人
+c	世丑	乞亼	世亽	世人	丒丑
 @uptime	556903
 >key	i
 =		le'yi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世丑	乞亼	丒丑	世人	丒人
+c	世丑	乞亼	丒丑	世人	世亻
 >key	'
 =		le'yi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世丑	乞亼	丒丑	世人	丒人
+c	世丑	乞亼	丒丑	世人	世亻
 >key	h
 =		le'yi'h	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世丑义	乞亼之	世丑之
@@ -8431,20 +8430,20 @@ c	乞亼义	乞亼乇	世丑义	世丑乇	乞亼与
 @uptime	557534
 >key	o
 =		le'yi'hao	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乞亼义	乞亼乇	世丑义	丒丑义	世丑乇
+c	乞亼义	世丑义	乞亼乇	世丑乇	丒丑义
 @uptime	558272
 ?cand	0	8
 Q	乞亼义		
-Q	乞亼乇		
 Q	世丑义		
-Q	丒丑义		
+Q	乞亼乇		
 Q	世丑乇		
-Q	乞亼		
+Q	丒丑义		
 Q	世		
+Q	乞亼		
 Q	丒		
 ?reread
 =		le'yi'hao	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乞亼义	乞亼乇	世丑义	丒丑义	世丑乇
+c	乞亼义	世丑义	乞亼乇	世丑乇	丒丑义
 ?why	0
 Q	PINNED	3	qp	leyihao		0	0
 >select	0
@@ -8469,15 +8468,15 @@ c	乗丑	乗一	乗丅	乗下	乗丏
 c	乗下	乗丌	乗丑	乗三	乗一乯
 >key	g
 =		ju ang	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐	乗丑	乗丏	乗上	乗与
+c	乗丑	乗丐	乗丏	乗上	乗与
 @uptime	560389
 >key	'
 =		ju ang	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐	乗丑	乗丏	乗上	乗与
+c	乗丑	乗丐	乗丏	乗上	乗与
 @uptime	560875
 >key	m
 =		ju ang'm	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乗丐下	乗丑下	乗丐乨	乗丐乧	乗丐乥
+c	乗丐下	乗丑下	乗丐乨	乗丐乧	乗丑乨
 >key	a
 =		ju ang'ma	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乗丐下	乗丑下	乗丑乧	乗丐书	乗丐乧
@@ -8686,11 +8685,11 @@ c	丑亃	丑丅	丑亅	丑亄	人亃
 c	丑丅	丑亃	丑亅	丑亄	人亃
 >key	z
 =		yi shang z	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅𠜎	丑丅丐
+c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑丅𠜎
 @uptime	575140
 >key	h
 =		yi shang zh	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅丐	丑丅仅
+c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑丅丐
 >key	o
 =		yi shang zho	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
@@ -8701,7 +8700,7 @@ pm	9-12
 @uptime	575418
 >key	g
 =		yi shang zhon g	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	丑丅仇乂	丑丅仇	丑丅仈	丑亃仇	丑丅仆
+c	丑丅仇乂	丑丅仇	丑丅仈	丑亃仈	丑丅仇丿
 pm	9-12
 >select	0
 =	丑丅仇乂		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
@@ -8780,8 +8779,8 @@ c	丈亶乵	丅亶乵	丅亵乵	丅亶乸	万亶乵
 Q	UNPIN,BLOCK
 @uptime	583759
 >select	0
-=	丈亶乵		0	0	1	1	1	6	0	1		0	0	-1	0	0	-1	0	0
-c	东	亴乲乾	业	丛	丙亀举不
+=	丈亶乵		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	业	亴乲乾	东	丙亀举不	么
 @keys	nine
 @new
 @uptime	583859
@@ -8875,7 +8874,7 @@ y	yi	zi	xi	w	x	y	z
 @uptime	588545
 >key	4
 =		yi shang yi	0	0	1	1	0	29	0	1		11	0	-1	0	0	-1	0	0
-c	丑丅丑	丑丅仇	丑丅𠜎	丑亃丑	丑丅亰
+c	丑丅丑	丑丅仇	丑亃丑	丑丅𠜎	丑亅丑
 y	yi	zi	xi	w	x	y	z
 @uptime	589130
 >key	6
@@ -8888,11 +8887,11 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 y	yi	zi	xi	w	x	y	z
 >key	4
 =		yi shang zhong	0	0	1	1	0	28	0	1		11	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	仈丅仇
+c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 y	yi	zi	xi	w	x	y	z
 >select	0
-=	丑丅仇		0	0	0	1	1	2	0	1		12	0	-1	0	0	-1	0	0
-c	乲乢乄	乂
+=	丑丅仇		0	0	0	1	1	1	0	1		12	0	-1	0	0	-1	0	0
+c	乲乢乄
 >select	0
 =	乲乢乄		0	0	0	1	1	2	0	1		12	0	-1	0	0	-1	0	0
 c	丨	专亃乨仉
@@ -9013,7 +9012,7 @@ y	ju	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 @uptime	595335
 >key	4
 =		ju ang	0	0	1	1	0	6	0	1		27	0	-1	0	0	-1	0	0
-c	乗丐	乗丑	乗丏	乗上	乗与
+c	乗丑	乗丐	乗丏	乗上	乗与
 y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 >key	6
 =		ju ang o	0	0	1	1	0	7	0	1		27	0	-1	0	0	-1	0	0
@@ -9021,34 +9020,34 @@ c	乗丐乵	乗丑下	乗丐下	乗丑乵	乗丐乴
 y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 >key	2
 =		ju ang ma	0	0	1	1	0	6	0	1		27	0	-1	0	0	-1	0	0
-c	乗丐下	乗丑下	乗丐书	乗丐乬丄	乗丐乵丌
+c	乗丑下	乗丐下	乗丐书	乗丐乬丄	乗丐乵丌
 y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 >pin	1
 =		ju ang ma	0	0	1	1	0	6	0	1		27	0	-1	0	0	-1	0	0
-c	乗丑下	乗丐下	乗丐书	乗丐乬丄	乗丐乵丌
+c	乗丐下	乗丑下	乗丐书	乗丐乬丄	乗丐乵丌
 y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 ?why	0
 Q	PINNED	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5826462		0	0
 ?reread
 =		ju ang ma	0	0	1	1	0	6	0	1		27	0	-1	0	0	-1	0	0
-c	乗丑下	乗丐下	乗丐书	乗丐乬丄	乗丐乵丌
+c	乗丐下	乗丑下	乗丐书	乗丐乬丄	乗丐乵丌
 y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 >pin	2
 =		ju ang ma	0	0	1	1	0	6	0	1		27	0	-1	0	0	-1	0	0
-c	乗丐书	乗丐下	乗丑下	乗丐乬丄	乗丐乵丌
+c	乗丐书	乗丑下	乗丐下	乗丐乬丄	乗丐乵丌
 y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 ?why	0
 Q	PINNED	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5826462		0	0
 ?cand	0	6
 Q	乗丐书		
-Q	乗丐下		
 Q	乗丑下		
+Q	乗丐下		
 Q	乗丐乬丄		
 Q	乗丐乵丌		
 Q	乗		
 ?reread
 =		ju ang ma	0	0	1	1	0	6	0	1		27	0	-1	0	0	-1	0	0
-c	乗丐书	乗丐下	乗丑下	乗丐乬丄	乗丐乵丌
+c	乗丐书	乗丑下	乗丐下	乗丐乬丄	乗丐乵丌
 y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 @uptime	595975
 ?offers	0
@@ -9123,7 +9122,7 @@ y	yi	zi	xi	w	x	y	z
 @uptime	598376
 >key	4
 =		yi shang yi	0	0	1	1	0	29	0	1		33	0	-1	0	0	-1	0	0
-c	丑丅丑	丑丅仇	丑丅𠜎	丑亃丑	丑丅亰
+c	丑丅丑	丑丅仇	丑亃丑	丑丅𠜎	丑丅亰
 y	yi	zi	xi	w	x	y	z
 @uptime	598514
 >key	6
@@ -9136,7 +9135,7 @@ c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 y	yi	zi	xi	w	x	y	z
 >key	4
 =		yi shang zhong	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	仈丅仇
+c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑丅丗
 y	yi	zi	xi	w	x	y	z
 >bs
 =		yi shang zhon	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
@@ -9145,11 +9144,11 @@ y	yi	zi	xi	w	x	y	z
 @uptime	599100
 >key	4
 =		yi shang zhong	0	0	1	1	0	28	0	1		33	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	仈丅仇
+c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑丅丗
 y	yi	zi	xi	w	x	y	z
 >select	0
-=	丑丅仇		0	0	0	1	1	2	0	1		34	0	-1	0	0	-1	0	0
-c	乲乢乄	乂
+=	丑丅仇		0	0	0	1	1	1	0	1		34	0	-1	0	0	-1	0	0
+c	乲乢乄
 @uptime	599884
 >select	0
 =	乲乢乄		0	0	0	1	1	2	0	1		34	0	-1	0	0	-1	0	0
@@ -9598,7 +9597,7 @@ c	乗下	乗丌	乗丑	乗三	乗一乯
 y	ju	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 >key	4
 =		ju ang	0	0	1	1	0	6	0	1		82	0	-1	0	0	-1	0	0
-c	乗丐	乗丑	乗丏	乗上	乗与
+c	乗丑	乗丐	乗丏	乗上	乗与
 y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 >key	6
 =		ju ang o	0	0	1	1	0	7	0	1		82	0	-1	0	0	-1	0	0
@@ -9607,7 +9606,7 @@ y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 @uptime	623363
 >key	2
 =		ju ang ma	0	0	1	1	0	6	0	1		82	0	-1	0	0	-1	0	0
-c	乗丐书	乗丐下	乗丑下	乗丑书	乗丐乬丄
+c	乗丐书	乗丑下	乗丐下	乗丑书	乗丐乬丄
 y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 >select	0
 =	乗丐书		0	0	0	1	1	1	0	1		83	0	-1	0	0	-1	0	0
@@ -9943,7 +9942,7 @@ c	丅亶	丈亶	丅丑下	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 >key	6
 =		ai xian o	0	0	1	1	0	25	0	1		9	0	-1	0	0	-1	0	0
-c	丅亶乵	丅亵乵	丈亶乵	丢亶乵	丅丑下乵
+c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
 y	ai	bi	ci	a	b	c
 @uptime	645545
 ?handback
@@ -10138,20 +10137,20 @@ c	亶乖乵	亶乖乸	亶乖乴	亶乖乭	亶乖下
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >forget	0
 =		xian jie o	0	0	1	1	0	23	0	1		35	0	-1	0	0	-1	0	0
-c	亶乖乵	亶乖乸	亶乖乴	亶乖乭	亶乖下
+c	亶乖乵	亶乖乸	丑下乖乵	亵乖乵	亶乖乴
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 ?reread
 =		xian jie o	0	0	1	1	0	23	0	1		35	0	-1	0	0	-1	0	0
-c	亶乖乵	亶乖乸	亶乖乴	亶乖乭	亶乖下
+c	亶乖乵	亶乖乸	丑下乖乵	亵乖乵	亶乖乴
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 ?why	0
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	94265436		0	0
 ?cand	0	5
 Q	亶乖乵		
 Q	亶乖乸		
+Q	丑下乖乵		
+Q	亵乖乵		
 Q	亶乖乴		
-Q	亶乖乭		
-Q	亶乖下		
 >select	0
 =	亶乖乵		0	0	0	1	1	3	0	1		36	0	-1	0	0	-1	0	0
 c	亴乲乾	丙亀举不	么
@@ -10253,7 +10252,7 @@ c	qi义义乗义	qi义义乗乂	qi义义乗之	qi义义乗丿	qi义义乗乀
 y	g	h
 >key	3
 =		qi'h'hao ju ge	0	0	0	1	0	5	0	1		45	0	-1	0	0	-1	0	0
-c	qi义义乗丿	qi乀义乗丿	qi丿义乗丿	qi之义乗丿	qi乇义乗丿
+c	qi义义乗丿	qi乀义乗丿	qi丿义乗丿	qi之义乗丿	qi义义乗之
 y	g	h
 >select	0
 =	qi义义乗丿		0	0	0	1	0	0	0	0		46	0	-1	0	0	-1	0	0
@@ -10318,8 +10317,8 @@ c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	仈丅仇
 y	yi	xi	zi	w	x	y	z
 @uptime	663868
 >select	0
-=	丑丅仇		0	0	0	1	1	2	0	1		49	0	-1	0	0	-1	0	0
-c	乲乢乄	乂
+=	丑丅仇		0	0	0	1	1	1	0	1		49	0	-1	0	0	-1	0	0
+c	乲乢乄
 >select	0
 =	乲乢乄		0	0	0	1	1	2	0	1		49	0	-1	0	0	-1	0	0
 c	丨	专亃乨仉
@@ -10419,7 +10418,7 @@ y	ju	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 @uptime	669472
 >key	4
 =		ju ang	0	0	1	1	0	6	0	1		60	0	-1	0	0	-1	0	0
-c	乗丐	乗丑	乗丏	乗上	乗与
+c	乗丑	乗丐	乗丏	乗上	乗与
 y	ju	kuang	juan	kuan	luan	kua	ku	lu	lv	j	k	l
 @uptime	670274
 >syllable	1	-1
@@ -10600,25 +10599,25 @@ y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	681897
 >forget	0
 =		shi hao ju ge	0	0	1	1	0	31	0	1		76	0	-1	0	0	-1	0	0
-c	二义乗丿	一义乗丿	些义乗丿	于义乗丿	二义乗之
+c	一义乗丿	二义乗丿	二义乗之	二义乗乀	于义乗丿
 y	shi	qi	pi	ri	si	p	q	r	s
 ?reread
 =		shi hao ju ge	0	0	1	1	0	31	0	1		76	0	-1	0	0	-1	0	0
-c	二义乗丿	一义乗丿	些义乗丿	于义乗丿	二义乗之
+c	一义乗丿	二义乗丿	二义乗之	二义乗乀	于义乗丿
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	682401
 ?why	0
-Q	USED	3	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	7444265843		0	0
+Q	MINE	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	7444265843		0	0
 @uptime	682679
 ?cand	0	5
-Q	二义乗丿		
 Q	一义乗丿		
-Q	些义乗丿		
-Q	于义乗丿		
+Q	二义乗丿		
 Q	二义乗之		
+Q	二义乗乀		
+Q	于义乗丿		
 @uptime	683149
 >select	0
-=	二义乗丿		0	0	0	1	0	0	0	0		77	0	-1	0	0	-1	0	0
+=	一义乗丿		0	0	0	1	0	0	0	0		77	0	-1	0	0	-1	0	0
 >pick	3
 =			0	0	0	0	0	0	0	0		77	0	-1	0	0	-1	0	0
 @uptime	683181
@@ -10721,13 +10720,13 @@ y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 c	亶乖	亵乖	亴乖	亶	亵
 y	jie	lie	ji	li	j	k	l
 >key	6
-=		xian'jie o	0	0	1	1	0	9	0	1		90	0	-1	0	0	-1	0	0
-c	亶乖乵	亶乖乸	亶乖乴	亶乖乭	亶乖下
+=		xian'jie o	0	0	1	1	0	8	0	1		90	0	-1	0	0	-1	0	0
+c	亶乖乵	亶乖乸	亵乖乵	亴乖乵	亶乖乴
 y	jie	lie	ji	li	j	k	l
 @uptime	685813
 >select	0
-=	亶乖乵		0	0	0	1	1	3	0	1		91	0	-1	0	0	-1	0	0
-c	亴乲乾	丙亀举不	么
+=	亶乖乵		0	0	0	1	1	1	0	1		91	0	-1	0	0	-1	0	0
+c	亴乲乾
 @uptime	686435
 >select	0
 =	亴乲乾		0	0	0	1	1	4	0	1		91	0	-1	0	0	-1	0	0
@@ -10769,7 +10768,7 @@ y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	688248
 >key	6
 =		xian jie o	0	0	1	1	0	23	0	1		95	0	-1	0	0	-1	0	0
-c	亶乖乵	亶乖乸	亶乖乴	亶乖乭	亶乖下
+c	亶乖乵	亶乖乸	丑下乖乵	亵乖乵	丑丌乖乵
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >select	1
 =	亶乖乸		0	0	0	1	1	2	0	1		96	0	-1	0	0	-1	0	0
@@ -10824,40 +10823,39 @@ c	二义世	二义乓	二义乑	二义丒	一义世
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	8
 =		shi'hao ju	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
-c	二义乗	一义乗	些义乗	于义乗	亍义乗
+c	二义乗	一义乗	些义乗	于义乗	二乇乗
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	689631
 >key	4
-=		shi'hao ju h	0	0	1	1	0	33	0	1		2	0	-1	0	0	-1	0	0
+=		shi'hao ju h	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
 c	二义乗义	一义乗丿	二义乗丿	二义乗乂	一义乗义
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	3
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
-c	二义乗丿	一义乗丿	些义乗丿	于义乗丿	二义乗之
+c	一义乗丿	二义乗丿	二义乗之	二义乗乀	一义乗之
 y	shi	qi	pi	ri	si	p	q	r	s
 >forget	0
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
-c	二义乗丿	一义乗丿	些义乗丿	于义乗丿	二义乗之
+c	二义乗丿	二义乗之	二义乗乀	一义乗丿	些义乗丿
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	690373
 ?reread
 =		shi'hao ju ge	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
-c	二义乗丿	一义乗丿	些义乗丿	于义乗丿	二义乗之
+c	二义乗丿	二义乗之	二义乗乀	一义乗丿	些义乗丿
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	691143
 ?why	0
-Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	7444265843		0	0
+Q	USED	3	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	7444265843		0	0
 @uptime	691308
 ?cand	0	5
 Q	二义乗丿		
+Q	二义乗之		
+Q	二义乗乀		
 Q	一义乗丿		
 Q	些义乗丿		
-Q	于义乗丿		
-Q	二义乗之		
 @uptime	691470
 >select	0
-=	二义乗丿		0	0	0	1	1	1	0	1		3	0	-1	0	0	-1	0	0
-c	些
+=	二义乗丿		0	0	0	1	0	0	0	0		3	0	-1	0	0	-1	0	0
 @uptime	691928
 >key	 
 =			0	0	0	0	0	0	0	0		3	0	-1	0	0	-1	0	0
@@ -10885,24 +10883,24 @@ c	二义	些义	于义	一义	二乇
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	6
 =		shi hao	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
-c	二义	些义	于义	一义	于乇
+c	二义	于义	些义	一义	二乇
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	692748
 >key	5
 =		shi hao l	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
-c	二义世	二义乓	二义乑	二义丒	些义世
+c	二义世	二义乓	二义乑	二义丒	二义乛
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	8
 =		shi hao ju	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
-c	二义乗	些义乗	于义乗	一义乗	亍义乗
+c	二义乗	于义乗	些义乗	一义乗	二乇乗
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	4
-=		shi hao ju h	0	0	1	1	0	32	0	1		6	0	-1	0	0	-1	0	0
-c	二义乗义	一义乗丿	二义乗乂	二义乗之	些义乗义
+=		shi hao ju h	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
+c	二义乗义	二义乗丿	二义乗乂	二义乗之	于义乗义
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	3
 =		shi hao ju ge	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
-c	二义乗丿	一义乗丿	些义乗丿	于义乗丿	二义乗之
+c	二义乗丿	二义乗之	二义乗乀	于义乗丿	些义乗丿
 y	shi	qi	pi	ri	si	p	q	r	s
 >select	0
 =	二义乗丿		0	0	0	1	0	0	0	0		7	0	-1	0	0	-1	0	0
@@ -10920,85 +10918,91 @@ y	w	x	y	z
 c	丑	亰	𠜎	人	亸
 y	yi	xi	zi	w	x	y	z
 >key	2
-=		xia	0	0	1	1	0	27	0	1		10	0	-1	0	0	-1	0	0
-c	亸	亶	丑一	亳丄	丑七
+=		xia	0	0	1	1	0	26	0	1		10	0	-1	0	0	-1	0	0
+c	亸	亶	亳丄	丑一	丐
 y	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	693803
 >key	6
-=		xian	0	0	1	1	0	26	0	1		11	0	-1	0	0	-1	0	0
-c	亶	丑下	亵	亸	丑丌
+=		xian	0	0	1	1	0	25	0	1		11	0	-1	0	0	-1	0	0
+c	亶	丑下	亵	亸	丐
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	694719
 >key	4
 =		xiang	0	0	1	1	0	25	0	1		12	0	-1	0	0	-1	0	0
-c	亸	丐	丑丑	亹	仅
+c	亸	丐	亹	仅	丑丑
 y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	6
-=		zhang o	0	0	1	1	0	32	0	1		13	0	-1	0	0	-1	0	0
-c	丐乵	丐乸	亸乴	丐乷	亸乵
-y	zhang	xiang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+=		xiang o	0	0	1	1	0	32	0	1		12	0	-1	0	0	-1	0	0
+c	亸乵	丐乸	亸乴	丐乷	丐乵
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	8
-=		zhang ou	0	0	1	1	0	29	0	1		13	0	-1	0	0	-1	0	0
-c	丐乷	亸乴	丐乸	丐乴	丐乵交
-y	zhang	xiang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+=		xiang nv	0	0	1	1	0	29	0	1		12	0	-1	0	0	-1	0	0
+c	亸乴	丐乷	丐乸	亸乸	丐乴
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >select	0
-=	丐乷		0	0	0	1	0	0	0	0		14	0	-1	0	0	-1	0	0
+=	亸乴		0	0	0	1	1	1	0	1		13	0	-1	0	0	-1	0	0
+c	乌乿丞丅
 >select	0
-=			0	0	0	0	0	0	0	0		14	0	-1	0	0	-1	0	0
+=	乌乿丞丅		0	0	0	1	1	1	0	1		13	0	-1	0	0	-1	0	0
+c	一乤
 >select	0
-=			0	0	0	0	0	0	0	0		14	0	-1	0	0	-1	0	0
+=	一乤		0	0	0	1	1	5	0	1		13	0	-1	0	0	-1	0	0
+c	个	丗亰	九乵为乼	乧乖両亨	亴乲乾
 @uptime	694967
 >key	9
-=		y	0	0	1	1	0	45	0	1		15	0	-1	0	0	-1	0	0
+=		y	0	0	1	1	0	45	0	1		14	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
 y	w	x	y	z
 @uptime	695579
 >bs
-=			0	0	0	1	0	0	0	0		16	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		15	0	-1	0	0	-1	0	0
 @uptime	696142
 >key	9
-=		y	0	0	1	1	0	45	0	1		17	0	-1	0	0	-1	0	0
+=		y	0	0	1	1	0	45	0	1		16	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
 y	w	x	y	z
 >key	4
-=		yi	0	0	1	1	0	28	0	1		18	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
 y	yi	xi	zi	w	x	y	z
 >key	2
-=		xia	0	0	1	1	0	26	0	1		19	0	-1	0	0	-1	0	0
+=		xia	0	0	1	1	0	26	0	1		18	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
 y	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	696488
 >key	6
-=		xian	0	0	1	1	0	25	0	1		20	0	-1	0	0	-1	0	0
-c	亶	丑下	亵	亸	丐
+=		xian	0	0	1	1	0	26	0	1		19	0	-1	0	0	-1	0	0
+c	亶	丑下	亵	亸	丑丌
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	696805
 >key	4
-=		xiang	0	0	1	1	0	25	0	1		21	0	-1	0	0	-1	0	0
+=		xiang	0	0	1	1	0	25	0	1		20	0	-1	0	0	-1	0	0
 c	亸	丐	亹	仅	丑丑
 y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	1
-=		xiang	0	0	1	1	0	25	0	1		21	0	-1	0	0	-1	0	0
+=		xiang	0	0	1	1	0	25	0	1		20	0	-1	0	0	-1	0	0
 c	亸	丐	亹	仅	丑丑
 y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	696828
 >key	6
-=		xiang'o	0	0	1	1	0	32	0	1		21	0	-1	0	0	-1	0	0
-c	亸乵	丐乸	丐乷	亸乴	丐乵
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+=		zhang'o	0	0	1	1	0	32	0	1		21	0	-1	0	0	-1	0	0
+c	丐乵	丐乸	亸乴	丐乷	亸乵
+y	zhang	xiang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	696979
 >key	8
-=		xiang'nv	0	0	1	1	0	29	0	1		21	0	-1	0	0	-1	0	0
-c	亸乴	丐乷	丐乸	丐乴	亸乸
-y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+=		zhang'ou	0	0	1	1	0	29	0	1		21	0	-1	0	0	-1	0	0
+c	丐乷	亸乴	丐乸	丐乴	亸乸
+y	zhang	xiang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >select	1
-=	丐乷		0	0	0	1	0	0	0	0		22	0	-1	0	0	-1	0	0
+=	亸乴		0	0	0	1	1	1	0	1		22	0	-1	0	0	-1	0	0
+c	乌乿丞丅
 @uptime	697451
 >select	0
-=			0	0	0	0	0	0	0	0		22	0	-1	0	0	-1	0	0
+=	乌乿丞丅		0	0	0	1	1	1	0	1		22	0	-1	0	0	-1	0	0
+c	一乤
 >select	0
-=			0	0	0	0	0	0	0	0		22	0	-1	0	0	-1	0	0
+=	一乤		0	0	0	1	1	5	0	1		22	0	-1	0	0	-1	0	0
+c	个	丗亰	九乵为乼	乧乖両亨	亴乲乾
 >key	5
 =		l	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
@@ -11010,7 +11014,7 @@ y	le	ke	j	k	l
 @uptime	697666
 >key	9
 =		le y	0	0	1	1	0	9	0	1		24	0	-1	0	0	-1	0	0
-c	世丑	乞亼	世亸	世仇	世仈
+c	世丑	世亸	乞亼	世仇	世仈
 y	le	ke	j	k	l
 @uptime	698464
 >key	4
@@ -11024,7 +11028,7 @@ y	le	ke	j	k	l
 @uptime	698531
 >key	2
 =		le yi ha	0	0	1	1	0	10	0	1		24	0	-1	0	0	-1	0	0
-c	乞亼义	乞亼乇	世丑义	乞亼与	世丑乇
+c	乞亼义	乞亼乇	世丑义	世丑乇	世𠜎义
 y	le	ke	j	k	l
 @uptime	699412
 >key	6
@@ -11055,8 +11059,8 @@ Q	乞亼乇
 Q	世丑义		
 Q	丒丑义		
 Q	世丑乇		
-Q	乞亼		
 Q	世		
+Q	乞亼		
 @uptime	703526
 >select	0
 =	世亰义		0	0	0	1	1	1	0	1		25	0	-1	0	0	-1	0	0
@@ -11135,8 +11139,8 @@ y	yi	xi	zi	w	x	y	z
 c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	丑亃仇
 y	yi	xi	zi	w	x	y	z
 >select	0
-=	丑丅仇		0	0	0	1	1	2	0	1		28	0	-1	0	0	-1	0	0
-c	乲乢乄	乂
+=	丑丅仇		0	0	0	1	1	1	0	1		28	0	-1	0	0	-1	0	0
+c	乲乢乄
 >select	0
 =	乲乢乄		0	0	0	1	1	2	0	1		28	0	-1	0	0	-1	0	0
 c	丨	专亃乨仉
@@ -11215,7 +11219,7 @@ c	万亾	丅丑	丅亸	丅仇	丅仈
 y	ai	bi	ci	a	b	c
 >key	4
 =		ai yi	0	0	1	1	0	25	0	1		32	0	-1	0	0	-1	0	0
-c	丅丑	丈丑	丅𠜎	丅亰	丢丑
+c	丅丑	丈丑	丅𠜎	丅亰	丈今
 y	ai	bi	ci	a	b	c
 @uptime	707807
 >key	2
@@ -11228,22 +11232,22 @@ c	丅亶	丈亶	丅丑下	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 >key	6
 =		ai xian o	0	0	1	1	0	26	0	1		32	0	-1	0	0	-1	0	0
-c	丅亶乵	丅亵乵	丈亶乵	丢亶乵	丅丑下乵
+c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
 y	ai	bi	ci	a	b	c
 @uptime	708074
 ?cand	0	8
 Q	丅亶乵		
 Q	丅亵乵		
 Q	丈亶乵		
-Q	丢亶乵		
 Q	丅丑下乵		
+Q	丢亶乵		
 Q	丅		
 Q	一		
 Q	丈		
 @uptime	708462
 ?reread
 =		ai xian o	0	0	1	1	0	26	0	1		32	0	-1	0	0	-1	0	0
-c	丅亶乵	丅亵乵	丈亶乵	丢亶乵	丅丑下乵
+c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
 y	ai	bi	ci	a	b	c
 ?why	0
 Q	MINE	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	2494266		0	0
@@ -11285,11 +11289,11 @@ y	ai	bi	ci	a	b	c
 @uptime	711712
 >key	6
 =		ai xian'o	0	0	1	1	0	26	0	1		35	0	-1	0	0	-1	0	0
-c	丅亶乵	丅亵乵	丈亶乵	丢亶乵	万亶乵
+c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
 y	ai	bi	ci	a	b	c
 >syllable	0	2
 =		ai xian'o	0	0	1	1	0	26	0	1		35	0	-1	0	0	-1	0	0
-c	丅亶乵	丅亵乵	丈亶乵	丢亶乵	万亶乵
+c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
 y	ai	bi	ci	a	b	c
 @uptime	712199
 >select	0
@@ -11347,7 +11351,7 @@ c	亸	丐	丑丑	亹	仅
 y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	6
 =		xiang'o	0	0	1	1	0	32	0	1		44	0	-1	0	0	-1	0	0
-c	亸乵	丐乸	丐乷	亸乴	丐乵
+c	亸乵	丐乸	亸乴	丐乷	丐乵
 y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	716141
 >key	8
@@ -11407,215 +11411,216 @@ y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	718966
 >key	6
 =		xian jie o	0	0	1	1	0	23	0	1		51	0	-1	0	0	-1	0	0
-c	亶乖乵	亶乖乸	亶乖乴	亶乖乭	亶乖下
+c	亶乖乵	亶乖乸	丑下乖乵	亵乖乵	丑丌乖乵
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >pin	1
 =		xian jie o	0	0	1	1	0	23	0	1		51	0	-1	0	0	-1	0	0
-c	亶乖乸	亶乖乵	亶乖乴	亶乖乭	亶乖下
+c	亶乖乸	亶乖乵	丑下乖乵	亵乖乵	丑丌乖乵
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 ?why	0
 Q	PINNED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	94265436		0	0
 ?reread
 =		xian jie o	0	0	1	1	0	23	0	1		51	0	-1	0	0	-1	0	0
-c	亶乖乸	亶乖乵	亶乖乴	亶乖乭	亶乖下
+c	亶乖乸	亶乖乵	丑下乖乵	亵乖乵	丑丌乖乵
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	719411
 >pin	2
-=		xian jie n	0	0	1	1	0	23	0	1		51	0	-1	0	0	-1	0	0
-c	亶乖乴	亶乖乵	亶乖乸	亶乖乭	亶乖下
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+=		yi an jie o	0	0	1	1	0	23	0	1		52	0	-1	0	0	-1	0	0
+c	丑下乖乵	亶乖乵	亶乖乸	亵乖乵	丑丌乖乵
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
 ?why	0
 Q	PINNED	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	94265436		0	0
 @uptime	719696
 ?cand	0	6
-Q	亶乖乴		
+Q	丑下乖乵		
 Q	亶乖乵		
 Q	亶乖乸		
-Q	亶乖乭		
-Q	亶乖下		
+Q	亵乖乵		
+Q	丑丌乖乵		
 Q	丑		
 @uptime	720102
 ?reread
-=		xian jie n	0	0	1	1	0	23	0	1		51	0	-1	0	0	-1	0	0
-c	亶乖乴	亶乖乵	亶乖乸	亶乖乭	亶乖下
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+=		yi an jie o	0	0	1	1	0	23	0	1		52	0	-1	0	0	-1	0	0
+c	丑下乖乵	亶乖乵	亶乖乸	亵乖乵	丑丌乖乵
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
 @uptime	720388
 ?offers	0
 Q	UNPIN,BLOCK
 @uptime	720608
 >select	0
-=	亶乖乴		0	0	0	1	1	1	0	1		52	0	-1	0	0	-1	0	0
-c	乌乿丞丅
+=	丑下乖乵		0	0	0	1	1	3	0	1		53	0	-1	0	0	-1	0	0
+c	亴乲乾	丙亀举不	么
 ?offers	0
 Q	FORGET,BLOCK
 @uptime	720815
 >block	0
-=			0	0	0	1	0	0	0	0		52	0	-1	0	0	-1	0	0
+=			0	0	0	1	1	2	0	1		53	0	-1	0	0	-1	0	0
+c	丙亀举不	么
 >key	9
-=		y	0	0	1	1	0	45	0	1		53	0	-1	0	0	-1	0	0
+=		y	0	0	1	1	0	45	0	1		54	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
 y	w	x	y	z
 @uptime	721361
 >key	4
-=		yi	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
 y	yi	xi	zi	w	x	y	z
 @uptime	721592
 >key	7
-=		yi s	0	0	1	1	0	30	0	1		54	0	-1	0	0	-1	0	0
+=		yi s	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
 y	yi	xi	zi	w	x	y	z
 @uptime	721612
 >key	4
-=		yi sh	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
+=		yi sh	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
 y	yi	xi	zi	w	x	y	z
 >key	2
-=		yi sha	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
+=		yi sha	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
 y	yi	xi	zi	w	x	y	z
 >key	6
-=		yi shan	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
+=		yi shan	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
 y	yi	xi	zi	w	x	y	z
 >key	4
-=		yi shang	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
+=		yi shang	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	仈亃	仇亃	𠜎亃
 y	yi	xi	zi	w	x	y	z
 @uptime	722016
 >key	9
-=		yi shang y	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
+=		yi shang y	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅亸	丑丅仈	丑丅亶
 y	yi	xi	zi	w	x	y	z
 @uptime	722047
 >key	4
-=		yi shang yi	0	0	1	1	0	29	0	1		54	0	-1	0	0	-1	0	0
-c	丑丅丑	丑丅仇	丑丅𠜎	丑亃丑	丑丅亰
+=		yi shang yi	0	0	1	1	0	29	0	1		55	0	-1	0	0	-1	0	0
+c	丑丅丑	丑丅仇	丑亃丑	丑丅𠜎	丑丅亰
 y	yi	xi	zi	w	x	y	z
 >key	6
-=		yi shang zho	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
+=		yi shang zho	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅亳乩	丑丅仈	丑丅丑乵	丑丅仆
 y	yi	xi	zi	w	x	y	z
 @uptime	722614
 >key	6
-=		yi shang zhon	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
+=		yi shang zhon	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 y	yi	xi	zi	w	x	y	z
 >key	4
-=		yi shang zhong	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	仈丅仇	丑丅丗
+=		yi shang zhong	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
+c	丑丅仇	丑丅仈	丑丅仆	仈丅仇	丑亃仇
 y	yi	xi	zi	w	x	y	z
 >select	0
-=	丑丅仇		0	0	0	1	1	2	0	1		55	0	-1	0	0	-1	0	0
-c	乲乢乄	乂
+=	丑丅仇		0	0	0	1	1	1	0	1		56	0	-1	0	0	-1	0	0
+c	乲乢乄
 >select	0
-=	乲乢乄		0	0	0	1	1	2	0	1		55	0	-1	0	0	-1	0	0
+=	乲乢乄		0	0	0	1	1	2	0	1		56	0	-1	0	0	-1	0	0
 c	丨	专亃乨仉
 @uptime	723417
 >select	0
-=	丨		0	0	0	1	1	1	0	1		55	0	-1	0	0	-1	0	0
+=	丨		0	0	0	1	1	1	0	1		56	0	-1	0	0	-1	0	0
 c	一专乼井
 @uptime	724275
 >key	5
-=		l	0	0	1	1	0	28	0	1		56	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		57	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
 @uptime	724806
 >key	2
-=		la	0	0	0	1	0	5	0	1		57	0	-1	0	0	-1	0	0
+=		la	0	0	0	1	0	5	0	1		58	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	ka	la	j	k	l
 >key	4
-=		lai	0	0	0	1	0	5	0	1		58	0	-1	0	0	-1	0	0
+=		lai	0	0	0	1	0	5	0	1		59	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	lai	kai	ka	la	j	k	l
 >key	5
-=		lai l	0	0	1	1	0	10	0	1		58	0	-1	0	0	-1	0	0
+=		lai l	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
 y	lai	kai	ka	la	j	k	l
 >bs
-=		lai	0	0	0	1	0	5	0	1		58	0	-1	0	0	-1	0	0
+=		lai	0	0	0	1	0	5	0	1		59	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	lai	kai	ka	la	j	k	l
 @uptime	725064
 >key	5
-=		lai l	0	0	1	1	0	10	0	1		58	0	-1	0	0	-1	0	0
+=		lai l	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
 y	lai	kai	ka	la	j	k	l
 >key	8
-=		lai ju	0	0	1	1	0	10	0	1		58	0	-1	0	0	-1	0	0
+=		lai ju	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
 y	lai	kai	ka	la	j	k	l
 >key	3
-=		lai lve	0	0	1	1	0	10	0	1		58	0	-1	0	0	-1	0	0
+=		lai lve	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛习	丏习	乛乗丯	乛乡	乛乗丰
 y	lai	kai	ka	la	j	k	l
 @uptime	725812
 >key	2
-=		lai ju da	0	0	1	1	0	10	0	1		58	0	-1	0	0	-1	0	0
+=		lai ju da	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛乗丘	乛习一	乛习七	丏习一	乛乗严
 y	lai	kai	ka	la	j	k	l
 >key	4
-=		lai lve ai	0	0	1	1	0	10	0	1		58	0	-1	0	0	-1	0	0
+=		lai lve ai	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	丏习丅	乛习丈	乛乡丅
 y	lai	kai	ka	la	j	k	l
 >key	3
-=		lai jue a ge	0	0	1	1	0	10	0	1		58	0	-1	0	0	-1	0	0
+=		lai jue a ge	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛乙一乀	乛乗丘丿	乛乗丘之	乛乗丘乀	乛乗丘乂
 y	lai	kai	ka	la	j	k	l
 @uptime	726614
 >bs
-=		lai lve ai	0	0	1	1	0	10	0	1		58	0	-1	0	0	-1	0	0
+=		lai lve ai	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	丏习丅	乛习丈	乛乡丅
 y	lai	kai	ka	la	j	k	l
 @uptime	727468
 >key	3
-=		lai jue a ge	0	0	1	1	0	10	0	1		58	0	-1	0	0	-1	0	0
+=		lai jue a ge	0	0	1	1	0	10	0	1		59	0	-1	0	0	-1	0	0
 c	乛乙一乀	乛乗丘丿	乛乗丘之	乛乗丘乀	乛乗丘乂
 y	lai	kai	ka	la	j	k	l
 >select	1
-=	乛乗丘丿		0	0	0	1	1	1	0	1		59	0	-1	0	0	-1	0	0
+=	乛乗丘丿		0	0	0	1	1	1	0	1		60	0	-1	0	0	-1	0	0
 c	些
 >select	0
-=	些		0	0	0	1	1	2	0	1		59	0	-1	0	0	-1	0	0
-c	义乗丿	义
+=	些		0	0	0	1	1	1	0	1		60	0	-1	0	0	-1	0	0
+c	义乗丿
 @uptime	728069
 >select	0
-=	义乗丿		0	0	0	1	1	1	0	1		59	0	-1	0	0	-1	0	0
+=	义乗丿		0	0	0	1	1	1	0	1		60	0	-1	0	0	-1	0	0
 c	些
 >context	个	h	-
-=			0	0	0	1	0	0	0	0		59	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		60	0	-1	0	0	-1	0	0
 @uptime	728231
 ?last
-Q	000000540100000000000001b301c18c2b0000000c00004feb000001030004707265640003e4ba9b0003e4ba9b00010009e4b989e4b997e4b8bf000044000009e4b989e4b997e4b8bf00000ce4ba9be4b989e4b997e4b8bfa0854a17
+Q	000000540100000000000001b701c18c2b0000000c00004feb000001030004707265640003e4ba9b0003e4ba9b00010009e4b989e4b997e4b8bf000044000009e4b989e4b997e4b8bf00000ce4ba9be4b989e4b997e4b8bff41c842c
 ?handback
 Q			-
 @uptime	728485
 >key	6
-=		o	0	0	1	1	0	25	0	1		60	0	-1	0	0	-1	0	0
+=		o	0	0	1	1	0	25	0	1		61	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
 y	o	m	n
 >key	2
-=		ma	0	0	1	1	0	17	0	1		61	0	-1	0	0	-1	0	0
+=		ma	0	0	1	1	0	17	0	1		62	0	-1	0	0	-1	0	0
 c	下	书	乵东	乵业	乬丄
 y	ma	na	o	m	n
 @uptime	729207
 >key	4
-=		ma g	0	0	1	1	0	20	0	1		62	0	-1	0	0	-1	0	0
-c	乥久	乵业	乵东	乵丅	乵丈
+=		ma g	0	0	1	1	0	20	0	1		63	0	-1	0	0	-1	0	0
+c	乥久	乵业	乵东	乵丅	下义
 y	ma	mai	nai	na	o	m	n
 >key	2
-=		ma ha	0	0	1	1	0	20	0	1		62	0	-1	0	0	-1	0	0
+=		ma ha	0	0	1	1	0	20	0	1		63	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	乵丅一	书义
 y	ma	mai	nai	na	o	m	n
 @uptime	730073
 >key	6
-=		ma hao	0	0	1	1	0	20	0	1		62	0	-1	0	0	-1	0	0
+=		ma hao	0	0	1	1	0	20	0	1		63	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	书义	下乇
 y	ma	mai	nai	na	o	m	n
 @uptime	730608
 >key	4
-=		o chang	0	0	1	1	0	18	0	1		63	0	-1	0	0	-1	0	0
+=		o chang	0	0	1	1	0	18	0	1		64	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
 y	o	mai	nai	ma	na	m	n
 @uptime	731467
@@ -11627,231 +11632,231 @@ Q	乵丛
 Q	乵丅丐		
 @uptime	732280
 >select	0
-=	乵东		0	0	0	1	1	2	0	1		64	0	-1	0	0	-1	0	0
+=	乵东		0	0	0	1	1	2	0	1		65	0	-1	0	0	-1	0	0
 c	亗	乡仆仈
 >key	 
-=			0	0	0	0	0	0	0	0		64	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		65	0	-1	0	0	-1	0	0
 >key	2
-=		a	0	0	1	1	0	37	0	1		65	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		66	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 >key	8
-=		bu	0	0	1	1	0	10	0	1		66	0	-1	0	0	-1	0	0
+=		bu	0	0	1	1	0	10	0	1		67	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
 y	bu	cu	a	b	c
 @uptime	733044
 >select	0
-=	丙		0	0	0	1	0	0	0	0		67	0	-1	0	0	-1	0	0
+=	丙		0	0	0	1	0	0	0	0		68	0	-1	0	0	-1	0	0
 @uptime	733065
 >select	0
-=			0	0	0	0	0	0	0	0		67	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		68	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		67	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		68	0	-1	0	0	-1	0	0
 @uptime	733191
 >bs
-=			0	0	0	0	0	0	0	0		67	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		68	0	-1	0	0	-1	0	0
 @uptime	733661
 >context		hc	-
-=			0	0	0	1	0	0	0	0		67	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		68	0	-1	0	0	-1	0	0
 >key	2
-=		a	0	0	1	1	0	37	0	1		68	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		69	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 @uptime	733900
 >key	4
-=		ai	0	0	1	1	0	21	0	1		69	0	-1	0	0	-1	0	0
+=		ai	0	0	1	1	0	21	0	1		70	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
 y	ai	bi	ci	a	b	c
 @uptime	734428
 >key	9
-=		ai y	0	0	1	1	0	25	0	1		69	0	-1	0	0	-1	0	0
+=		ai y	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
 y	ai	bi	ci	a	b	c
 >key	4
-=		ai yi	0	0	1	1	0	25	0	1		69	0	-1	0	0	-1	0	0
+=		ai yi	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丈丑	丅亰	丢丑
 y	ai	bi	ci	a	b	c
 >bs
-=		ai y	0	0	1	1	0	25	0	1		69	0	-1	0	0	-1	0	0
+=		ai y	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
 y	ai	bi	ci	a	b	c
 >key	4
-=		ai yi	0	0	1	1	0	25	0	1		69	0	-1	0	0	-1	0	0
+=		ai yi	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丈丑	丅亰	丢丑
 y	ai	bi	ci	a	b	c
 >key	2
-=		ai xia	0	0	1	1	0	25	0	1		69	0	-1	0	0	-1	0	0
+=		ai xia	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	丅亸	丅亶	丅亳丄	丅丑一	丅丐
 y	ai	bi	ci	a	b	c
 @uptime	734835
 >key	6
-=		ai xian	0	0	1	1	0	25	0	1		69	0	-1	0	0	-1	0	0
+=		ai xian	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 @uptime	734885
 >key	1
-=		ai xian	0	0	1	1	0	25	0	1		69	0	-1	0	0	-1	0	0
+=		ai xian	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 >key	6
-=		ai xian'o	0	0	1	1	0	26	0	1		69	0	-1	0	0	-1	0	0
-c	丅亶乵	丅亵乵	丈亶乵	丢亶乵	万亶乵
+=		ai xian'o	0	0	1	1	0	26	0	1		70	0	-1	0	0	-1	0	0
+c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
 y	ai	bi	ci	a	b	c
 >bs
-=		ai xian	0	0	1	1	0	25	0	1		69	0	-1	0	0	-1	0	0
+=		ai xian	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 >key	6
-=		ai xian'o	0	0	1	1	0	26	0	1		69	0	-1	0	0	-1	0	0
-c	丅亶乵	丅亵乵	丈亶乵	丢亶乵	万亶乵
+=		ai xian'o	0	0	1	1	0	26	0	1		70	0	-1	0	0	-1	0	0
+c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丢亶乵
 y	ai	bi	ci	a	b	c
 @uptime	735472
 >next
-=		ai xian'o	1	1	1	1	0	26	5	1		69	0	-1	0	0	-1	0	0
+=		ai xian'o	1	1	1	1	0	26	5	1		70	0	-1	0	0	-1	0	0
 c	丅	一	七	丈	万
 y	ai	bi	ci	a	b	c
 @uptime	736133
 >select	1
-=		一h xian'o	0	0	1	1	0	23	0	1		70	0	-1	0	0	-1	0	0
-c	义亶乵	乀亶乵	之亶乵	丿亶乵	乇亶乵
+=		一h xian'o	0	0	1	1	0	23	0	1		71	0	-1	0	0	-1	0	0
+c	义亶乵	乀亶乵	义丑下乵	之亶乵	丿亶乵
 y	g	h
 >select	1
-=	一乀亶乵		0	0	1	1	1	6	0	1		71	0	-1	0	0	-1	0	0
-c	东	亴乲乾	业	丛	丙亀举不
+=	一乀亶乵		0	0	0	1	1	4	0	1		72	0	-1	0	0	-1	0	0
+c	东	业	丙亀举不	么
 >key	5
-=		l	0	0	1	1	0	28	0	1		72	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		73	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
 >key	8
-=		lv	0	0	1	1	0	7	0	1		73	0	-1	0	0	-1	0	0
+=		lv	0	0	1	1	0	7	0	1		74	0	-1	0	0	-1	0	0
 c	习	乗	乡	乙	不
 y	ju	ku	lu	lv	j	k	l
 @uptime	736994
 >key	1
-=		lv	0	0	1	1	0	7	0	1		73	0	-1	0	0	-1	0	0
+=		lv	0	0	1	1	0	7	0	1		74	0	-1	0	0	-1	0	0
 c	习	乗	乡	乙	不
 y	ju	ku	lu	lv	j	k	l
 @uptime	737081
 >key	2
-=		ju'a	0	0	1	1	0	12	0	1		73	0	-1	0	0	-1	0	0
+=		ju'a	0	0	1	1	0	12	0	1		74	0	-1	0	0	-1	0	0
 c	乗一	乗七	乗世	乗丑	乗丅
 y	ju	ku	lu	lv	j	k	l
 >key	6
-=		ju'an	0	0	1	1	0	12	0	1		73	0	-1	0	0	-1	0	0
+=		ju'an	0	0	1	1	0	12	0	1		74	0	-1	0	0	-1	0	0
 c	乗下	乗丌	乗丑	乗三	习下
 y	ju	ku	lu	lv	j	k	l
 @uptime	737242
 >key	4
-=		ju'ang	0	0	1	1	0	12	0	1		73	0	-1	0	0	-1	0	0
-c	乗丐	乗丑	习丑	乗丏	习丐
+=		ju'ang	0	0	1	1	0	12	0	1		74	0	-1	0	0	-1	0	0
+c	乗丑	乗丐	习丑	乗丏	习丐
 y	ju	ku	lu	lv	j	k	l
 >key	6
-=		ju'ang o	0	0	1	1	0	14	0	1		73	0	-1	0	0	-1	0	0
+=		ju'ang o	0	0	1	1	0	14	0	1		74	0	-1	0	0	-1	0	0
 c	乗丐乵	乗丑下	乗丐书	乗丐下	乗丑乵
 y	ju	ku	lu	lv	j	k	l
 @uptime	737295
 >key	2
-=		ju'ang ma	0	0	1	1	0	12	0	1		73	0	-1	0	0	-1	0	0
-c	乗丐书	乗丐下	乗丑下	乗丑书	乗丐乬丄
+=		ju'ang ma	0	0	1	1	0	12	0	1		74	0	-1	0	0	-1	0	0
+c	乗丐书	乗丑下	乗丐下	乗丑书	习丑下
 y	ju	ku	lu	lv	j	k	l
 @uptime	737815
 >select	0
-=	乗丐书		0	0	0	1	1	1	0	1		74	0	-1	0	0	-1	0	0
+=	乗丐书		0	0	0	1	1	1	0	1		75	0	-1	0	0	-1	0	0
 c	不乕乳
 @uptime	737870
 >select	0
-=	不乕乳		0	0	0	1	0	0	0	0		74	0	-1	0	0	-1	0	0
+=	不乕乳		0	0	0	1	0	0	0	0		75	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		74	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		75	0	-1	0	0	-1	0	0
 @uptime	738518
 >key	2
-=		a	0	0	1	1	0	37	0	1		75	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		76	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 >bs
-=			0	0	0	1	0	0	0	0		76	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		77	0	-1	0	0	-1	0	0
 >key	2
-=		a	0	0	1	1	0	37	0	1		77	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		78	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 @uptime	739106
 >key	8
-=		bu	0	0	1	1	0	10	0	1		78	0	-1	0	0	-1	0	0
+=		bu	0	0	1	1	0	10	0	1		79	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
 y	bu	cu	a	b	c
 @uptime	739490
 >select	1
-=	丗		0	0	0	1	0	0	0	0		79	0	-1	0	0	-1	0	0
+=	丗		0	0	0	1	0	0	0	0		80	0	-1	0	0	-1	0	0
 @uptime	739674
 >select	0
-=			0	0	0	0	0	0	0	0		79	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		80	0	-1	0	0	-1	0	0
 @uptime	740167
 >select	0
-=			0	0	0	0	0	0	0	0		79	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		80	0	-1	0	0	-1	0	0
 >context	乨丣	h	-
-=			0	0	0	1	0	0	0	0		79	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		80	0	-1	0	0	-1	0	0
 ?last
-Q	000000610100000000000001b901c18c2b0000000c00004feb0000010f002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000232380009e4b88de4b995e4b9b300010003e4b8970002627542000003e4b89900917501dd
+Q	000000610100000000000001bd01c18c2b0000000c00004feb0000010f002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000232380009e4b88de4b995e4b9b300010003e4b8970002627542000003e4b89900daf5b1bc
 @uptime	740251
 ?handback
 Q			-
 >key	5
-=		l	0	0	1	1	0	28	0	1		80	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		81	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
 @uptime	740670
 >key	2
-=		la	0	0	0	1	0	5	0	1		81	0	-1	0	0	-1	0	0
+=		la	0	0	0	1	0	5	0	1		82	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	ka	la	j	k	l
 >key	4
-=		lai	0	0	0	1	0	5	0	1		82	0	-1	0	0	-1	0	0
+=		lai	0	0	0	1	0	5	0	1		83	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	lai	kai	ka	la	j	k	l
 @uptime	740742
 >key	5
-=		lai l	0	0	1	1	0	11	0	1		82	0	-1	0	0	-1	0	0
+=		lai l	0	0	1	1	0	11	0	1		83	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	乛乛
 y	lai	kai	ka	la	j	k	l
 >key	8
-=		lai ju	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
+=		lai ju	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
 y	lai	kai	ka	la	j	k	l
 @uptime	741232
 >key	3
-=		lai lve	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
+=		lai lve	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛习	乛乗丯	丏习	乛乡	乛乗丰
 y	lai	kai	ka	la	j	k	l
 @uptime	741988
 >bs
-=		lai ju	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
+=		lai ju	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
 y	lai	kai	ka	la	j	k	l
 >key	3
-=		lai lve	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
+=		lai lve	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛习	乛乗丯	丏习	乛乡	乛乗丰
 y	lai	kai	ka	la	j	k	l
 @uptime	742412
 >syllable	1	1
-=		lai lve	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
+=		lai lve	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛习	乛乗丯	丏习	乛乡	乛乗丰
 y	lai	kai	ka	la	j	k	l
 >key	2
-=		lai ju da	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
-c	乛乗丘	九乗丘	乛习一	丏乗丘	乚乗丘
+=		lai ju da	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
+c	乛乗丘	乛习一	九乗丘	丏乗丘	乚乗丘
 y	lai	kai	ka	la	j	k	l
 >key	1
-=		lai ju da	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
-c	乛乗丘	九乗丘	乛习一	丏乗丘	乚乗丘
+=		lai ju da	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
+c	乛乗丘	乛习一	九乗丘	丏乗丘	乚乗丘
 y	lai	kai	ka	la	j	k	l
 @uptime	743143
 >key	4
-=		lai ju da'h	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
+=		lai ju da'h	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛乗丘义	乛乙一乀	乛乗丘乂	乛乗丘之	乛乗丘丿
 y	lai	kai	ka	la	j	k	l
 @uptime	743604
 >key	3
-=		lai ju da'ge	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
+=		lai ju da'ge	0	0	1	1	0	10	0	1		83	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
 y	lai	kai	ka	la	j	k	l
 ?cand	0	5
@@ -11861,484 +11866,478 @@ Q	乛乗丘之
 Q	乛乗丘乀		
 Q	乛乗丘乂		
 >select	0
-=	乛乗丘丿		0	0	0	1	0	0	0	0		83	0	-1	0	0	-1	0	0
+=	乛乗丘丿		0	0	0	1	0	0	0	0		84	0	-1	0	0	-1	0	0
 >drop
-=			0	0	0	1	0	0	0	0		83	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		84	0	-1	0	0	-1	0	0
 >key	2
-=		a	0	0	1	1	0	37	0	1		84	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		85	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 @uptime	743752
 >key	4
-=		ai	0	0	1	1	0	23	0	1		85	0	-1	0	0	-1	0	0
-c	一个	2026年12月	丅	万	丈
+=		ai	0	0	1	1	0	23	0	1		86	0	-1	0	0	-1	0	0
+c	一个	2026年12月	丅	万	一义
 y	ai	bi	ci	a	b	c
 @uptime	744383
 >key	1
-=		ai	0	0	1	1	0	23	0	1		85	0	-1	0	0	-1	0	0
-c	一个	2026年12月	丅	万	丈
+=		ai	0	0	1	1	0	23	0	1		86	0	-1	0	0	-1	0	0
+c	一个	2026年12月	丅	万	一义
 y	ai	bi	ci	a	b	c
 >key	9
-=		ai'y	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
+=		ai'y	0	0	1	1	0	25	0	1		86	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
 y	ai	bi	ci	a	b	c
 @uptime	744498
 >key	4
-=		ai'yi	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
-c	丅丑	丅𠜎	丅亰	丅人	丅亸
+=		ai'yi	0	0	1	1	0	25	0	1		86	0	-1	0	0	-1	0	0
+c	丅丑	丅𠜎	丅亰	丅人	丈丑
 y	ai	bi	ci	a	b	c
 @uptime	744629
 >key	2
-=		ai'xia	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
-c	丅亸	丅亶	丅亳丄	丅丑一	丅丐
+=		ai'xia	0	0	1	1	0	25	0	1		86	0	-1	0	0	-1	0	0
+c	丅亸	丅亶	丅亳丄	丅丐	丅丑一
 y	ai	bi	ci	a	b	c
 >bs
-=		ai'yi	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
-c	丅丑	丅𠜎	丅亰	丅人	丅亸
+=		ai'yi	0	0	1	1	0	25	0	1		86	0	-1	0	0	-1	0	0
+c	丅丑	丅𠜎	丅亰	丅人	丈丑
 y	ai	bi	ci	a	b	c
 @uptime	744724
 >key	2
-=		ai'xia	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
-c	丅亸	丅亶	丅亳丄	丅丑一	丅丐
+=		ai'xia	0	0	1	1	0	25	0	1		86	0	-1	0	0	-1	0	0
+c	丅亸	丅亶	丅亳丄	丅丐	丅丑一
 y	ai	bi	ci	a	b	c
 >key	6
-=		ai'xian	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
+=		ai'xian	0	0	1	1	0	25	0	1		86	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 @uptime	745384
 >key	6
-=		ai'xian o	0	0	1	1	0	26	0	1		85	0	-1	0	0	-1	0	0
-c	丅亶乵	一乀亶乵	丅亵乵	丈亶乵	丅丑下乵
+=		ai'xian o	0	0	1	1	0	26	0	1		86	0	-1	0	0	-1	0	0
+c	丅亶乵	一乀亶乵	丅亵乵	丅丑下乵	丈亶乵
 y	ai	bi	ci	a	b	c
 >select	1
-=	一乀亶乵		0	0	0	1	1	3	0	1		86	0	-1	0	0	-1	0	0
-c	亴乲乾	丙亀举不	么
+=	一乀亶乵		0	0	0	1	1	2	0	1		87	0	-1	0	0	-1	0	0
+c	丙亀举不	么
 >select	0
-=	亴乲乾		0	0	0	1	1	4	0	1		86	0	-1	0	0	-1	0	0
-c	亝	丿乓亖	乃	七乂亶丂
+=	丙亀举不		0	0	0	1	1	2	0	1		87	0	-1	0	0	-1	0	0
+c	乮	乌不介五
 >select	0
-=	亝		0	0	0	1	1	2	0	1		86	0	-1	0	0	-1	0	0
-c	乗	乞亼
+=	乮		0	0	0	1	1	1	0	1		87	0	-1	0	0	-1	0	0
+c	仄
 @uptime	746046
 >key	9
-=		y	0	0	1	1	0	45	0	1		87	0	-1	0	0	-1	0	0
-c	丑	亸	仇	仈	亶
+=		z	0	0	1	1	0	45	0	1		88	0	-1	0	0	-1	0	0
+c	仄	丑	亸	仇	仈
 y	w	x	y	z
 @uptime	746547
 >key	4
-=		yi	0	0	1	1	0	28	0	1		88	0	-1	0	0	-1	0	0
-c	丑	亰	𠜎	人	亸
+=		yi	0	0	1	1	0	28	0	1		89	0	-1	0	0	-1	0	0
+c	丑	亰	仄	𠜎	人
 y	yi	xi	zi	w	x	y	z
 @uptime	747092
 >key	2
-=		xia	0	0	1	1	0	26	0	1		89	0	-1	0	0	-1	0	0
-c	亸	亶	丑一	亳丄	丐
+=		zha	0	0	1	1	0	26	0	1		90	0	-1	0	0	-1	0	0
+c	仄	亸	亶	丑一	亳丄
 y	xia	zha	xi	yi	zi	w	x	y	z
 >key	6
-=		xian	0	0	1	1	0	26	0	1		90	0	-1	0	0	-1	0	0
-c	亶	丑下	亵	亸	丑丌
+=		zhan	0	0	1	1	0	25	0	1		91	0	-1	0	0	-1	0	0
+c	仄	亶	丑下	亵	亸
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	747886
 >key	5
-=		xian l	0	0	1	1	0	22	0	1		90	0	-1	0	0	-1	0	0
+=		xian l	0	0	1	1	0	22	0	1		91	0	-1	0	0	-1	0	0
 c	亶世	亶乓	亶乑	亶丒	亶乛
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	4
-=		xian ji	0	0	1	1	0	22	0	1		90	0	-1	0	0	-1	0	0
-c	亶乓	亶乑	丑下乓	亶乎	丑下乑
+=		xian ji	0	0	1	1	0	22	0	1		91	0	-1	0	0	-1	0	0
+c	亶乓	亶乑	丑下乓	丑下乑	亶乎
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	748469
 >key	3
-=		xian jie	0	0	1	1	0	22	0	1		90	0	-1	0	0	-1	0	0
+=		xian jie	0	0	1	1	0	22	0	1		91	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	748822
 >key	1
-=		xian jie	0	0	1	1	0	22	0	1		90	0	-1	0	0	-1	0	0
+=		xian jie	0	0	1	1	0	22	0	1		91	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	749634
 >key	6
-=		xian jie'n	0	0	1	1	0	23	0	1		90	0	-1	0	0	-1	0	0
-c	亶乖乴	亶乖乵	亶乖乸	亶乖乭	亶乖下
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+=		yi an jie'o	0	0	1	1	0	23	0	1		92	0	-1	0	0	-1	0	0
+c	丑下乖乵	亶乖乵	亶乖乸	亵乖乵	𠜎下乖乵
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
 @uptime	750215
 >select	1
-=	亶乖乵		0	0	0	1	1	3	0	1		91	0	-1	0	0	-1	0	0
-c	亴乲乾	丙亀举不	么
+=	亶乖乵		0	0	0	1	0	0	0	0		93	0	-1	0	0	-1	0	0
 @uptime	750298
 >select	0
-=	亴乲乾		0	0	0	1	1	4	0	1		91	0	-1	0	0	-1	0	0
-c	亝	丿乓亖	乃	七乂亶丂
+=			0	0	0	0	0	0	0	0		93	0	-1	0	0	-1	0	0
 @uptime	751168
 >select	0
-=	亝		0	0	0	1	1	2	0	1		91	0	-1	0	0	-1	0	0
-c	乗	乞亼
+=			0	0	0	0	0	0	0	0		93	0	-1	0	0	-1	0	0
 >key	9
-=		y	0	0	1	1	0	45	0	1		92	0	-1	0	0	-1	0	0
+=		y	0	0	1	1	0	45	0	1		94	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
 y	w	x	y	z
 >key	4
-=		yi	0	0	1	1	0	28	0	1		93	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		95	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
 y	yi	xi	zi	w	x	y	z
 @uptime	751635
 >key	2
-=		xia	0	0	1	1	0	26	0	1		94	0	-1	0	0	-1	0	0
-c	亸	亶	丑一	亳丄	丐
+=		xia	0	0	1	1	0	26	0	1		96	0	-1	0	0	-1	0	0
+c	亸	亶	亳丄	丑一	丐
 y	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	752539
 >key	6
-=		xian	0	0	1	1	0	26	0	1		95	0	-1	0	0	-1	0	0
+=		xian	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	1
-=		xian	0	0	1	1	0	26	0	1		95	0	-1	0	0	-1	0	0
+=		xian	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	752750
 >key	5
-=		xian'l	0	0	1	1	0	29	0	1		95	0	-1	0	0	-1	0	0
-c	亶世	亶乓	亶乑	亶丒	亶乛
+=		xian'l	0	0	1	1	0	29	0	1		0	0	-1	0	0	-1	0	0
+c	亶世	亶乓	亶乑	丑下世	亶丒
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	753585
 >key	4
-=		xian'ji	0	0	1	1	0	29	0	1		95	0	-1	0	0	-1	0	0
-c	亶乓	亶乑	丑下乓	亶乎	丑下乑
+=		xian'ji	0	0	1	1	0	29	0	1		0	0	-1	0	0	-1	0	0
+c	亶乓	亶乑	丑下乓	丑下乑	亵乓
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	3
-=		xian'jie	0	0	1	1	0	29	0	1		95	0	-1	0	0	-1	0	0
+=		xian'jie	0	0	1	1	0	29	0	1		0	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	亸乖	丑丌乖
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	753751
 >key	6
-=		xian'jie n	0	0	1	1	0	30	0	1		95	0	-1	0	0	-1	0	0
-c	亶乖乴	亶乖乵	亶乖乸	亹乖乵	亶乖乭
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+=		yi an'jie o	0	0	1	1	0	30	0	1		1	0	-1	0	0	-1	0	0
+c	丑下乖乵	亶乖乵	亶乖乸	亹乖乵	亵乖乵
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
 >select	0
-=	亶乖乴		0	0	0	1	0	0	0	0		96	0	-1	0	0	-1	0	0
+=	丑下乖乵		0	0	0	1	0	0	0	0		2	0	-1	0	0	-1	0	0
 @uptime	754669
 >drop
-=			0	0	0	1	0	0	0	0		96	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		2	0	-1	0	0	-1	0	0
 @uptime	755516
 >key	7
-=		s	0	0	1	1	0	50	0	1		0	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		3	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
 y	p	q	r	s
 >key	4
-=		sh	0	0	1	1	0	41	0	1		1	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		4	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
 y	qi	pi	ri	si	p	q	r	s
 @uptime	756002
 >key	4
-=		shi	0	0	1	1	0	26	0	1		2	0	-1	0	0	-1	0	0
+=		shi	0	0	1	1	0	26	0	1		5	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	756506
 >key	4
-=		shi h	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
-c	二义	二乂	二之	二丿	些义
+=		shi h	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
+c	二义	二乂	二之	些义	于义
 y	shi	qi	pi	ri	si	p	q	r	s
 >bs
-=		shi	0	0	1	1	0	26	0	1		2	0	-1	0	0	-1	0	0
+=		shi	0	0	1	1	0	26	0	1		5	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	757363
 >key	4
-=		shi h	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
-c	二义	二乂	二之	二丿	些义
+=		shi h	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
+c	二义	二乂	二之	些义	于义
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	2
-=		shi ha	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
+=		shi ha	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
 c	二义	些义	于义	一义	二乇
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	6
-=		shi hao	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
-c	二义	些义	于义	一义	二乇
+=		shi hao	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
+c	二义	于义	些义	一义	二乇
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	758195
 >key	5
-=		shi hao l	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
+=		shi hao l	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
 c	二义世	二义乓	二义乑	二义丒	二义乛
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	8
-=		shi hao ju	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
-c	二义乗	些义乗	于义乗	一义乗	亍义乗
+=		shi hao ju	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
+c	二义乗	于义乗	些义乗	一义乗	二乇乗
 y	shi	qi	pi	ri	si	p	q	r	s
 >syllable	0	1
-=		shi hao ju	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
-c	二义乗	些义乗	于义乗	一义乗	亍义乗
+=		shi hao ju	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
+c	二义乗	于义乗	些义乗	一义乗	二乇乗
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	758359
 >key	4
-=		shi hao ju h	0	0	1	1	0	32	0	1		2	0	-1	0	0	-1	0	0
-c	二义乗义	一义乗丿	二义乗丿	二义乗乂	二义乗之
+=		shi hao ju g	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
+c	二义乗丿	二义乗义	二义乗乂	二义乗之	于义乗义
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	3
-=		shi hao ju ge	0	0	1	1	0	31	0	1		2	0	-1	0	0	-1	0	0
-c	二义乗丿	一义乗丿	些义乗丿	于义乗丿	二义乗之
+=		shi hao ju ge	0	0	1	1	0	31	0	1		5	0	-1	0	0	-1	0	0
+c	二义乗丿	二义乗之	二义乗乀	于义乗丿	些义乗丿
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	759246
 >syllable	1	-1
-=		qi'h hao ju ge	0	0	0	1	0	5	0	1		3	0	-1	0	0	-1	0	0
-c	qi义义乗丿	qi乀义乗丿	qi丿义乗丿	qi之义乗丿	qi乇义乗丿
+=		qi'h hao ju ge	0	0	0	1	0	5	0	1		6	0	-1	0	0	-1	0	0
+c	qi义义乗丿	qi义义乗之	qi义义乗乀	qi义乇乗丿	qi乀义乗丿
 y	g	h
 @uptime	759765
 >select	1
-=	qi乀义乗丿		0	0	0	1	1	1	0	1		4	0	-1	0	0	-1	0	0
-c	些
+=	qi义义乗之		0	0	0	1	0	0	0	0		7	0	-1	0	0	-1	0	0
 >select	0
-=	些		0	0	0	1	1	2	0	1		4	0	-1	0	0	-1	0	0
-c	义乗丿	义
+=			0	0	0	0	0	0	0	0		7	0	-1	0	0	-1	0	0
 @uptime	760254
 >select	0
-=	义乗丿		0	0	0	1	1	1	0	1		4	0	-1	0	0	-1	0	0
-c	些
+=			0	0	0	0	0	0	0	0		7	0	-1	0	0	-1	0	0
 >bs
-=			0	0	0	0	0	0	0	0		4	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		7	0	-1	0	0	-1	0	0
 @uptime	760287
 >context	乻	h	-
-=			0	0	0	1	0	0	0	0		4	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		7	0	-1	0	0	-1	0	0
 @uptime	760998
 >key	5
-=		l	0	0	1	1	0	28	0	1		5	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		8	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
 @uptime	761681
 >key	3
-=		le	0	0	0	1	0	4	0	1		6	0	-1	0	0	-1	0	0
+=		le	0	0	0	1	0	4	0	1		9	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
 y	le	ke	j	k	l
 >key	9
-=		le y	0	0	1	1	0	9	0	1		6	0	-1	0	0	-1	0	0
+=		le y	0	0	1	1	0	9	0	1		9	0	-1	0	0	-1	0	0
 c	世丑	乞亼	世亸	世仇	世仈
 y	le	ke	j	k	l
 @uptime	761749
 >key	4
-=		le yi	0	0	1	1	0	9	0	1		6	0	-1	0	0	-1	0	0
+=		le yi	0	0	1	1	0	9	0	1		9	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
 y	le	ke	j	k	l
 >key	4
-=		le yi h	0	0	1	1	0	12	0	1		6	0	-1	0	0	-1	0	0
+=		le yi h	0	0	1	1	0	12	0	1		9	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
 y	le	ke	j	k	l
 @uptime	762547
 >key	2
-=		le yi ha	0	0	1	1	0	11	0	1		6	0	-1	0	0	-1	0	0
+=		le yi ha	0	0	1	1	0	11	0	1		9	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	世丑乇
 y	le	ke	j	k	l
 >key	6
-=		le xi hao	0	0	1	1	0	11	0	1		6	0	-1	0	0	-1	0	0
+=		le xi hao	0	0	1	1	0	11	0	1		9	0	-1	0	0	-1	0	0
 c	世亰义	乞亼义	乞亼乇	世丑义	丒丑义
 y	le	ke	j	k	l
 @uptime	762880
 >select	3
-=	世丑义		0	0	0	1	1	1	0	1		7	0	-1	0	0	-1	0	0
+=	世丑义		0	0	0	1	1	1	0	1		10	0	-1	0	0	-1	0	0
 c	什
 >key	6
-=		o	0	0	1	1	0	25	0	1		8	0	-1	0	0	-1	0	0
+=		o	0	0	1	1	0	25	0	1		11	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
 y	o	m	n
 @uptime	763527
 >key	2
-=		ma	0	0	1	1	0	17	0	1		9	0	-1	0	0	-1	0	0
+=		ma	0	0	1	1	0	17	0	1		12	0	-1	0	0	-1	0	0
 c	下	书	乵东	乵业	乬丄
 y	ma	na	o	m	n
 @uptime	763570
 >key	4
-=		ma g	0	0	1	1	0	20	0	1		10	0	-1	0	0	-1	0	0
+=		ma g	0	0	1	1	0	20	0	1		13	0	-1	0	0	-1	0	0
 c	乥久	乵业	乵东	乵丅	下义
 y	ma	mai	nai	na	o	m	n
 @uptime	763622
 >key	2
-=		ma ha	0	0	1	1	0	20	0	1		10	0	-1	0	0	-1	0	0
+=		ma ha	0	0	1	1	0	20	0	1		13	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	乵丅一	乵丅七
 y	ma	mai	nai	na	o	m	n
 @uptime	764185
 >key	6
-=		ma hao	0	0	1	1	0	20	0	1		10	0	-1	0	0	-1	0	0
+=		ma hao	0	0	1	1	0	20	0	1		13	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	下乇	乬丄义
 y	ma	mai	nai	na	o	m	n
 @uptime	764791
 >key	4
-=		o chang	0	0	1	1	0	18	0	1		11	0	-1	0	0	-1	0	0
+=		o chang	0	0	1	1	0	18	0	1		14	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
 y	o	mai	nai	ma	na	m	n
 >select	0
-=	乵东		0	0	0	1	1	2	0	1		12	0	-1	0	0	-1	0	0
+=	乵东		0	0	0	1	1	2	0	1		15	0	-1	0	0	-1	0	0
 c	亗	乡仆仈
 >select	0
-=	亗		0	0	0	1	1	2	0	1		12	0	-1	0	0	-1	0	0
+=	亗		0	0	0	1	1	2	0	1		15	0	-1	0	0	-1	0	0
 c	亾两业仆	丒
 @uptime	765698
 >select	0
-=	亾两业仆		0	0	0	1	1	1	0	1		12	0	-1	0	0	-1	0	0
+=	亾两业仆		0	0	0	1	1	1	0	1		15	0	-1	0	0	-1	0	0
 c	专
 >key	9
-=		y	0	0	1	1	0	45	0	1		13	0	-1	0	0	-1	0	0
+=		y	0	0	1	1	0	45	0	1		16	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
 y	w	x	y	z
 >key	4
-=		yi	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
 y	yi	xi	zi	w	x	y	z
 @uptime	766549
 >key	7
-=		yi s	0	0	1	1	0	30	0	1		14	0	-1	0	0	-1	0	0
+=		yi s	0	0	1	1	0	30	0	1		17	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
 y	yi	xi	zi	w	x	y	z
 @uptime	767008
 >key	4
-=		yi sh	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
+=		yi sh	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
 y	yi	xi	zi	w	x	y	z
 >key	2
-=		yi sha	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
-c	丑亃	丑丅	仈亃	仇亃	丑亅
+=		yi sha	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
+c	丑亃	丑丅	仈亃	丑亅	仇亃
 y	yi	xi	zi	w	x	y	z
 @uptime	767199
 >key	6
-=		yi shan	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
-c	丑亃	丑丅	仈亃	仇亃	丑亅
+=		yi shan	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
+c	丑亃	丑丅	仈亃	丑亅	仇亃
 y	yi	xi	zi	w	x	y	z
 @uptime	767594
 >key	4
-=		yi shang	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
-c	丑丅	丑亃	仈亃	仇亃	丑亅
+=		yi shang	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
+c	丑丅	丑亃	仈亃	丑亅	仇亃
 y	yi	xi	zi	w	x	y	z
 >key	9
-=		yi shang y	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
+=		yi shang y	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅亸	丑丅仈	丑丅亶
 y	yi	xi	zi	w	x	y	z
 >bs
-=		yi shang	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
-c	丑丅	丑亃	仈亃	仇亃	丑亅
+=		yi shang	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
+c	丑丅	丑亃	仈亃	丑亅	仇亃
 y	yi	xi	zi	w	x	y	z
 >key	9
-=		yi shang y	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
+=		yi shang y	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅亸	丑丅仈	丑丅亶
 y	yi	xi	zi	w	x	y	z
 >key	4
-=		yi shang yi	0	0	1	1	0	29	0	1		14	0	-1	0	0	-1	0	0
+=		yi shang yi	0	0	1	1	0	29	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅𠜎	丑亃丑	丑丅亰
 y	yi	xi	zi	w	x	y	z
 >key	6
-=		yi shang zho	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
+=		yi shang zho	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅亳乩	丑丅仈	丑丅丑乵	丑丅仆
 y	yi	xi	zi	w	x	y	z
 @uptime	768259
 >key	6
-=		yi shang zhon	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
+=		yi shang zhon	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 y	yi	xi	zi	w	x	y	z
 @uptime	768726
 >key	4
-=		yi shang zhong	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
+=		yi shang zhong	0	0	1	1	0	28	0	1		17	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	丑亃仇
 y	yi	xi	zi	w	x	y	z
 >select	1
-=	丑丅仈		0	0	0	1	0	0	0	0		15	0	-1	0	0	-1	0	0
+=	丑丅仈		0	0	0	1	0	0	0	0		18	0	-1	0	0	-1	0	0
 @uptime	769047
 >select	0
-=			0	0	0	0	0	0	0	0		15	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		18	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		15	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		18	0	-1	0	0	-1	0	0
 >key	6
-=		o	0	0	1	1	0	25	0	1		16	0	-1	0	0	-1	0	0
+=		o	0	0	1	1	0	25	0	1		19	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
 y	o	m	n
 @uptime	769821
 >key	2
-=		ma	0	0	1	1	0	17	0	1		17	0	-1	0	0	-1	0	0
+=		ma	0	0	1	1	0	17	0	1		20	0	-1	0	0	-1	0	0
 c	下	书	乵东	乵业	乬丄
 y	ma	na	o	m	n
 @uptime	770322
 >key	4
-=		ma g	0	0	1	1	0	20	0	1		18	0	-1	0	0	-1	0	0
+=		ma g	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	乥久	乵业	乵东	乵丅	下义
 y	ma	mai	nai	na	o	m	n
 @uptime	770793
 >key	2
-=		ma ha	0	0	1	1	0	20	0	1		18	0	-1	0	0	-1	0	0
+=		ma ha	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	乵丅一	乵丅七
 y	ma	mai	nai	na	o	m	n
 @uptime	770844
 >key	6
-=		ma hao	0	0	1	1	0	20	0	1		18	0	-1	0	0	-1	0	0
+=		ma hao	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	下乇	书义
 y	ma	mai	nai	na	o	m	n
 >key	4
-=		o chang	0	0	1	1	0	18	0	1		19	0	-1	0	0	-1	0	0
+=		o chang	0	0	1	1	0	18	0	1		22	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
 y	o	mai	nai	ma	na	m	n
 >syllable	2	-1
-=		nai'ang	0	0	0	1	0	5	0	1		20	0	-1	0	0	-1	0	0
+=		nai'ang	0	0	0	1	0	5	0	1		23	0	-1	0	0	-1	0	0
 c	nai丑	nai丐	nai丏	nai上	nai与
 y	ang	an	ao	bo	a	b	c
 @uptime	770964
 >select	0
-=	nai丑		0	0	1	1	1	7	0	1		21	0	-1	0	0	-1	0	0
-c	丅仇	丅仇乂	丅	下	义
+=	nai丑		0	0	1	1	1	7	0	1		24	0	-1	0	0	-1	0	0
+c	丅仇	丅仇乂	下	丅	义
 >select	0
-=	丅仇		0	0	0	1	1	2	0	1		21	0	-1	0	0	-1	0	0
-c	乲乢乄	乂
+=	丅仇		0	0	0	1	1	1	0	1		24	0	-1	0	0	-1	0	0
+c	乲乢乄
 >select	0
-=	乲乢乄		0	0	0	1	1	2	0	1		21	0	-1	0	0	-1	0	0
+=	乲乢乄		0	0	0	1	1	2	0	1		24	0	-1	0	0	-1	0	0
 c	丨	专亃乨仉
 @at	1767779260000
 @uptime	771812
 >key	9
-=		y	0	0	1	1	0	45	0	1		22	0	-1	0	0	-1	0	0
+=		y	0	0	1	1	0	45	0	1		25	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
 y	w	x	y	z
 >key	4
-=		yi	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
 y	yi	xi	zi	w	x	y	z
 @uptime	772644
 >key	7
-=		yi s	0	0	1	1	0	30	0	1		23	0	-1	0	0	-1	0	0
+=		yi s	0	0	1	1	0	30	0	1		26	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
 y	yi	xi	zi	w	x	y	z
 >key	4
-=		yi sh	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
+=		yi sh	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
 y	yi	xi	zi	w	x	y	z
 >key	2
-=		yi sha	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
+=		yi sha	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
 y	yi	xi	zi	w	x	y	z
 >key	6
-=		yi shan	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
+=		yi shan	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	仈亃	仇亃	𠜎亃
 y	yi	xi	zi	w	x	y	z
 @uptime	772968
 >key	4
-=		yi shang	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
+=		yi shang	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	仈亃	仇亃	𠜎亃
 y	yi	xi	zi	w	x	y	z
 @uptime	773549
 >key	9
-=		yi shang y	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
+=		yi shang y	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅亸	丑丅亶
 y	yi	xi	zi	w	x	y	z
 @uptime	774418
 >key	4
-=		yi shang yi	0	0	1	1	0	30	0	1		23	0	-1	0	0	-1	0	0
+=		yi shang yi	0	0	1	1	0	30	0	1		26	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅𠜎	丑亃丑
 y	yi	xi	zi	w	x	y	z
 >key	6
-=		yi shang zho	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
+=		yi shang zho	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅亳乩	丑丅丑乵	丑丅仆
 y	yi	xi	zi	w	x	y	z
 @uptime	774928
 >key	6
-=		yi shang zhon	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
+=		yi shang zhon	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 y	yi	xi	zi	w	x	y	z
 >key	4
-=		yi shang zhong	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	仈丅仇
+=		yi shang zhong	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
+c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	丑亃仇
 y	yi	xi	zi	w	x	y	z
 ?why	0
 Q	USED	5	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	947426494664		0	0
@@ -12348,84 +12347,84 @@ Q	丑丅仇
 Q	丑丅仈		
 Q	丑丅仆		
 Q	丑丅丗		
-Q	仈丅仇		
+Q	丑亃仇		
 >select	0
-=	丑丅仇		0	0	0	1	1	2	0	1		24	0	-1	0	0	-1	0	0
-c	乲乢乄	乂
+=	丑丅仇		0	0	0	1	1	1	0	1		27	0	-1	0	0	-1	0	0
+c	乲乢乄
 ?last
 Q	000001610100000000000001cd01c191cb0000000d00004fec00000403002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000c3934373432363439343636340009e4b9b2e4b9a2e4b98400030003e4b891000279690003e4b88500057368616e670003e4bb8700057a686f6e6741030009e4b891e4b885e4bb8704002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000239340009e4b9b2e4b9a2e4b98400010003e4b8910002796941000003e4b89104002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000537343236340003e4b89100010003e4b88500057368616e6741000003e4b88504002474393a6162632c6465662c6768692c6a6b6c2c6d6e6f2c707172732c7475762c7778797a000539343636340003e4b88500010003e4bb8700057a686f6e6741000003e4bb8700a7c15bbd
 >key	9
-=		y	0	0	1	1	0	45	0	1		25	0	-1	0	0	-1	0	0
+=		y	0	0	1	1	0	45	0	1		28	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
 y	w	x	y	z
 @uptime	775924
 >key	4
-=		yi	0	0	1	1	0	28	0	1		26	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		29	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
 y	yi	xi	zi	w	x	y	z
 @uptime	776533
 >key	2
-=		xia	0	0	1	1	0	26	0	1		27	0	-1	0	0	-1	0	0
+=		xia	0	0	1	1	0	26	0	1		30	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
 y	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	776683
 >bs
-=		yi	0	0	1	1	0	28	0	1		28	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		31	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
 y	yi	xi	zi	w	x	y	z
 >key	2
-=		xia	0	0	1	1	0	26	0	1		29	0	-1	0	0	-1	0	0
+=		xia	0	0	1	1	0	26	0	1		32	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
 y	xia	zha	xi	yi	zi	w	x	y	z
 >key	6
-=		xian	0	0	1	1	0	25	0	1		30	0	-1	0	0	-1	0	0
+=		xian	0	0	1	1	0	25	0	1		33	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	777000
 >syllable	1	0
-=		xian	0	0	1	1	0	25	0	1		30	0	-1	0	0	-1	0	0
+=		xian	0	0	1	1	0	25	0	1		33	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	777366
 >key	5
-=		xian l	0	0	1	1	0	22	0	1		30	0	-1	0	0	-1	0	0
-c	亶世	亶乓	亶乑	亶丒	亵世
+=		xian l	0	0	1	1	0	22	0	1		33	0	-1	0	0	-1	0	0
+c	亶世	亶乓	亶乑	亶丒	丑下世
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	4
-=		xian ji	0	0	1	1	0	22	0	1		30	0	-1	0	0	-1	0	0
-c	亶乓	亶乑	亵乓	丑下乓	亵乑
+=		xian ji	0	0	1	1	0	22	0	1		33	0	-1	0	0	-1	0	0
+c	亶乓	亶乑	丑下乓	亵乓	丑下乑
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	3
-=		xian jie	0	0	1	1	0	22	0	1		30	0	-1	0	0	-1	0	0
-c	亶乖	丑下乖	亵乖	丑丌乖	亴乖
+=		xian jie	0	0	1	1	0	22	0	1		33	0	-1	0	0	-1	0	0
+c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	777846
 >key	6
-=		xian jie n	0	0	1	1	0	23	0	1		30	0	-1	0	0	-1	0	0
-c	亶乖乴	亶乖乵	亶乖乸	亶乖乭	亶乖下
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+=		yi an jie o	0	0	1	1	0	23	0	1		34	0	-1	0	0	-1	0	0
+c	丑下乖乵	亶乖乵	亶乖乸	亵乖乵	𠜎下乖乵
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
 @uptime	778650
 >select	0
-=	亶乖乴		0	0	0	1	0	0	0	0		31	0	-1	0	0	-1	0	0
+=	丑下乖乵		0	0	0	1	0	0	0	0		35	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		31	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		35	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		31	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		35	0	-1	0	0	-1	0	0
 >key	2
-=		a	0	0	1	1	0	37	0	1		32	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		36	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 @uptime	779045
 >key	8
-=		bu	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
+=		bu	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
 y	bu	cu	a	b	c
 >forget	0
-=		bu	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
+=		bu	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
 y	bu	cu	a	b	c
 ?reread
-=		bu	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
+=		bu	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
 y	bu	cu	a	b	c
 @uptime	779545
@@ -12440,116 +12439,116 @@ Q	丘
 Q	一交		
 @uptime	780828
 >select	0
-=	丙		0	0	0	1	0	0	0	0		34	0	-1	0	0	-1	0	0
+=	丙		0	0	0	1	0	0	0	0		38	0	-1	0	0	-1	0	0
 @uptime	780935
 >select	1
-=			0	0	0	0	0	0	0	0		34	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
 @uptime	781326
->key	5
-=		l	0	0	1	1	0	28	0	1		35	0	-1	0	0	-1	0	0
-c	世	乓	乑	丒	乛
-y	j	k	l
->key	2
-=		la	0	0	0	1	0	5	0	1		36	0	-1	0	0	-1	0	0
-c	乛	九	丏	乚	乜
-y	ka	la	j	k	l
->key	4
-=		lai	0	0	0	1	0	5	0	1		37	0	-1	0	0	-1	0	0
-c	乛	九	丏	乚	乜
-y	lai	kai	ka	la	j	k	l
->key	5
-=		lai l	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
-c	乛世	乛乓	乛乑	乛丒	九也
-y	lai	kai	ka	la	j	k	l
->key	8
-=		lai ju	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
-c	乛乗	九乗	丏乗	乚乗	乛习
-y	lai	kai	ka	la	j	k	l
->key	3
-=		lai lve	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
-c	乛习	丏习	乛乗丯	乛乡	乛乗丰
-y	lai	kai	ka	la	j	k	l
->key	2
-=		lai ju da	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
-c	乛乗丘	九乗丘	丏乗丘	乚乗丘	乛习一
-y	lai	kai	ka	la	j	k	l
->key	1
-=		lai ju da	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
-c	乛乗丘	九乗丘	丏乗丘	乚乗丘	乛习一
-y	lai	kai	ka	la	j	k	l
->key	4
-=		lai ju da'h	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
-c	乛乗丘义	乛乙一乀	乛乗丘丿	乛乗丘乂	乛乗丘之
-y	lai	kai	ka	la	j	k	l
-@uptime	781829
->key	3
-=		lai ju da'ge	0	0	1	1	0	10	0	1		37	0	-1	0	0	-1	0	0
-c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
-y	lai	kai	ka	la	j	k	l
-@uptime	782337
->select	0
-=	乛乗丘丿		0	0	0	1	0	0	0	0		38	0	-1	0	0	-1	0	0
->select	0
-=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
->select	0
-=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
-@uptime	783232
->bs
-=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
->bs
-=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
-@uptime	784042
->bs
-=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
-@uptime	784464
->bs
-=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
-@uptime	784795
->bs
-=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
->bs
-=			0	0	0	0	0	0	0	0		38	0	-1	0	0	-1	0	0
-?why	0
-Q	-
 >key	5
 =		l	0	0	1	1	0	28	0	1		39	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
+>key	2
+=		la	0	0	0	1	0	5	0	1		40	0	-1	0	0	-1	0	0
+c	乛	九	丏	乚	乜
+y	ka	la	j	k	l
+>key	4
+=		lai	0	0	0	1	0	5	0	1		41	0	-1	0	0	-1	0	0
+c	乛	九	丏	乚	乜
+y	lai	kai	ka	la	j	k	l
+>key	5
+=		lai l	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛世	乛乓	乛乑	乛丒	九也
+y	lai	kai	ka	la	j	k	l
+>key	8
+=		lai ju	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乗	九乗	丏乗	乚乗	乛习
+y	lai	kai	ka	la	j	k	l
 >key	3
-=		le	0	0	0	1	0	4	0	1		40	0	-1	0	0	-1	0	0
+=		lai lve	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛习	丏习	乛乗丯	乛乡	乛乗丰
+y	lai	kai	ka	la	j	k	l
+>key	2
+=		lai ju da	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乗丘	九乗丘	丏乗丘	乚乗丘	乛习一
+y	lai	kai	ka	la	j	k	l
+>key	1
+=		lai ju da	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乗丘	九乗丘	丏乗丘	乚乗丘	乛习一
+y	lai	kai	ka	la	j	k	l
+>key	4
+=		lai ju da'h	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乗丘义	乛乙一乀	乛乗丘丿	乛乗丘乂	乛乗丘之
+y	lai	kai	ka	la	j	k	l
+@uptime	781829
+>key	3
+=		lai ju da'ge	0	0	1	1	0	10	0	1		41	0	-1	0	0	-1	0	0
+c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
+y	lai	kai	ka	la	j	k	l
+@uptime	782337
+>select	0
+=	乛乗丘丿		0	0	0	1	0	0	0	0		42	0	-1	0	0	-1	0	0
+>select	0
+=			0	0	0	0	0	0	0	0		42	0	-1	0	0	-1	0	0
+>select	0
+=			0	0	0	0	0	0	0	0		42	0	-1	0	0	-1	0	0
+@uptime	783232
+>bs
+=			0	0	0	0	0	0	0	0		42	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		42	0	-1	0	0	-1	0	0
+@uptime	784042
+>bs
+=			0	0	0	0	0	0	0	0		42	0	-1	0	0	-1	0	0
+@uptime	784464
+>bs
+=			0	0	0	0	0	0	0	0		42	0	-1	0	0	-1	0	0
+@uptime	784795
+>bs
+=			0	0	0	0	0	0	0	0		42	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		42	0	-1	0	0	-1	0	0
+?why	0
+Q	-
+>key	5
+=		l	0	0	1	1	0	28	0	1		43	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛
+y	j	k	l
+>key	3
+=		le	0	0	0	1	0	4	0	1		44	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
 y	le	ke	j	k	l
 @uptime	785698
 >key	1
-=		le	0	0	0	1	0	4	0	1		40	0	-1	0	0	-1	0	0
+=		le	0	0	0	1	0	4	0	1		44	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
 y	le	ke	j	k	l
 >key	9
-=		le'y	0	0	1	1	0	9	0	1		40	0	-1	0	0	-1	0	0
+=		le'y	0	0	1	1	0	9	0	1		44	0	-1	0	0	-1	0	0
 c	世丑	乞亼	世亸	世仇	世仈
 y	le	ke	j	k	l
 >key	4
-=		le'yi	0	0	1	1	0	9	0	1		40	0	-1	0	0	-1	0	0
+=		le'yi	0	0	1	1	0	9	0	1		44	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
 y	le	ke	j	k	l
 @uptime	786436
 >key	4
-=		le'yi h	0	0	1	1	0	12	0	1		40	0	-1	0	0	-1	0	0
+=		le'yi h	0	0	1	1	0	12	0	1		44	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
 y	le	ke	j	k	l
 >key	2
-=		le'yi ha	0	0	1	1	0	11	0	1		40	0	-1	0	0	-1	0	0
+=		le'yi ha	0	0	1	1	0	11	0	1		44	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	世丑乇
 y	le	ke	j	k	l
 >key	6
-=		le'xi hao	0	0	1	1	0	11	0	1		40	0	-1	0	0	-1	0	0
-c	世亰义	世丑义	乞亼义	乞亼乇	丒丑义
+=		le'xi hao	0	0	1	1	0	11	0	1		44	0	-1	0	0	-1	0	0
+c	世亰义	乞亼义	世丑义	乞亼乇	丒丑义
 y	le	ke	j	k	l
 @uptime	787022
 ?cand	0	8
 Q	世亰义		
-Q	世丑义		
 Q	乞亼义		
+Q	世丑义		
 Q	乞亼乇		
 Q	丒丑义		
 Q	世		
@@ -12557,134 +12556,134 @@ Q	丒
 Q	乞亼		
 @uptime	787775
 ?reread
-=		le'xi hao	0	0	1	1	0	11	0	1		40	0	-1	0	0	-1	0	0
-c	世亰义	世丑义	乞亼义	乞亼乇	丒丑义
+=		le'xi hao	0	0	1	1	0	11	0	1		44	0	-1	0	0	-1	0	0
+c	世亰义	乞亼义	世丑义	乞亼乇	丒丑义
 y	le	ke	j	k	l
 ?why	0
 Q	PINNED	2	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5394426		0	0
 @uptime	788308
 >select	0
-=	世亰义		0	0	0	1	1	1	0	1		41	0	-1	0	0	-1	0	0
+=	世亰义		0	0	0	1	1	1	0	1		45	0	-1	0	0	-1	0	0
 c	什
 >pick	4
-=			0	0	0	1	1	1	0	1		41	0	-1	0	0	-1	0	0
+=			0	0	0	1	1	1	0	1		45	0	-1	0	0	-1	0	0
 c	什
 >key	2
-=		a	0	0	1	1	0	37	0	1		42	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		46	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 >key	8
-=		bu	0	0	1	1	0	10	0	1		43	0	-1	0	0	-1	0	0
+=		bu	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
 y	bu	cu	a	b	c
 >select	0
-=	丙		0	0	0	1	0	0	0	0		44	0	-1	0	0	-1	0	0
+=	丙		0	0	0	1	0	0	0	0		48	0	-1	0	0	-1	0	0
 @uptime	788506
 >select	0
-=			0	0	0	0	0	0	0	0		44	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		48	0	-1	0	0	-1	0	0
 @uptime	788891
 >select	0
-=			0	0	0	0	0	0	0	0		44	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		48	0	-1	0	0	-1	0	0
 >key	5
-=		l	0	0	1	1	0	28	0	1		45	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		49	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
 >key	2
-=		la	0	0	0	1	0	5	0	1		46	0	-1	0	0	-1	0	0
+=		la	0	0	0	1	0	5	0	1		50	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	ka	la	j	k	l
 @uptime	788957
 >key	4
-=		lai	0	0	0	1	0	5	0	1		47	0	-1	0	0	-1	0	0
+=		lai	0	0	0	1	0	5	0	1		51	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	lai	kai	ka	la	j	k	l
 >key	5
-=		lai l	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+=		lai l	0	0	1	1	0	10	0	1		51	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
 y	lai	kai	ka	la	j	k	l
 >key	8
-=		lai ju	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+=		lai ju	0	0	1	1	0	10	0	1		51	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
 y	lai	kai	ka	la	j	k	l
 @uptime	788996
 >key	3
-=		lai lve	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
+=		lai lve	0	0	1	1	0	10	0	1		51	0	-1	0	0	-1	0	0
 c	乛习	丏习	乛乗丯	乛乡	乛乗丰
 y	lai	kai	ka	la	j	k	l
 >syllable	1	-1
-=		kai'lve	0	0	0	1	0	5	0	1		48	0	-1	0	0	-1	0	0
+=		kai'lve	0	0	0	1	0	5	0	1		52	0	-1	0	0	-1	0	0
 c	kai习	kai乡	kai乙	kai不	kai乢
 y	lve	jue	ju	ku	lu	lv	j	k	l
 >key	2
-=		kai'ju da	0	0	0	1	0	5	0	1		49	0	-1	0	0	-1	0	0
+=		kai'ju da	0	0	0	1	0	5	0	1		53	0	-1	0	0	-1	0	0
 c	kai乗丘	kai习一	kai习七	kai习世	kai习丑
 y	ju	lve	jue	ku	lu	lv	j	k	l
 @uptime	789219
 >key	4
-=		kai'lve ai	0	0	0	1	0	5	0	1		50	0	-1	0	0	-1	0	0
+=		kai'lve ai	0	0	0	1	0	5	0	1		54	0	-1	0	0	-1	0	0
 c	kai习丅	kai习丈	kai乡丅	kai习万	kai乙丅
 y	lve	jue	ju	ku	lu	lv	j	k	l
 @uptime	789513
 >key	3
-=		kai'ju da ge	0	0	0	1	0	5	0	1		51	0	-1	0	0	-1	0	0
+=		kai'ju da ge	0	0	0	1	0	5	0	1		55	0	-1	0	0	-1	0	0
 c	kai乗丘丿	kai习一丿	kai乗丘之	kai乗丘乀	kai乗丘乂
 y	ju	lve	jue	ku	lu	lv	j	k	l
 @uptime	789548
 >select	0
-=	kai乗丘丿		0	0	0	1	1	1	0	1		52	0	-1	0	0	-1	0	0
+=	kai乗丘丿		0	0	0	1	1	1	0	1		56	0	-1	0	0	-1	0	0
 c	些
 @uptime	789764
 >select	0
-=	些		0	0	0	1	1	2	0	1		52	0	-1	0	0	-1	0	0
-c	义乗丿	义
+=	些		0	0	0	1	1	1	0	1		56	0	-1	0	0	-1	0	0
+c	义乗丿
 @uptime	790371
 >select	0
-=	义乗丿		0	0	0	1	1	1	0	1		52	0	-1	0	0	-1	0	0
+=	义乗丿		0	0	0	1	1	1	0	1		56	0	-1	0	0	-1	0	0
 c	些
 @at	1768038460000
 @uptime	790417
 >key	2
-=		a	0	0	1	1	0	37	0	1		53	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		57	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 @uptime	791319
 >key	4
-=		ai	0	0	1	1	0	23	0	1		54	0	-1	0	0	-1	0	0
-c	一个	2026年12月	丅	万	丈
+=		ai	0	0	1	1	0	23	0	1		58	0	-1	0	0	-1	0	0
+c	一个	2026年12月	丅	万	一义
 y	ai	bi	ci	a	b	c
 @uptime	792128
 >key	9
-=		ai y	0	0	1	1	0	25	0	1		54	0	-1	0	0	-1	0	0
+=		ai y	0	0	1	1	0	25	0	1		58	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
 y	ai	bi	ci	a	b	c
 @uptime	792178
 >key	4
-=		ai yi	0	0	1	1	0	25	0	1		54	0	-1	0	0	-1	0	0
+=		ai yi	0	0	1	1	0	25	0	1		58	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丅亰	丅人	丅亸
 y	ai	bi	ci	a	b	c
 >key	2
-=		ai xia	0	0	1	1	0	25	0	1		54	0	-1	0	0	-1	0	0
-c	丅亸	丅亶	丅亳丄	丅丑一	丅丐
+=		ai xia	0	0	1	1	0	25	0	1		58	0	-1	0	0	-1	0	0
+c	丅亸	丅亶	丅亳丄	丅丐	丅丑一
 y	ai	bi	ci	a	b	c
 @uptime	793009
 >key	6
-=		ai xian	0	0	1	1	0	25	0	1		54	0	-1	0	0	-1	0	0
+=		ai xian	0	0	1	1	0	25	0	1		58	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 @uptime	793808
 >key	1
-=		ai xian	0	0	1	1	0	25	0	1		54	0	-1	0	0	-1	0	0
+=		ai xian	0	0	1	1	0	25	0	1		58	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 @uptime	794163
 >key	6
-=		ai xian'o	0	0	1	1	0	26	0	1		54	0	-1	0	0	-1	0	0
-c	丅亶乵	一乀亶乵	丅亵乵	丈亶乵	丅丑下乵
+=		ai xian'o	0	0	1	1	0	26	0	1		58	0	-1	0	0	-1	0	0
+c	丅亶乵	一乀亶乵	丅亵乵	丅丑下乵	丈亶乵
 y	ai	bi	ci	a	b	c
 @uptime	794783
 >syllable	0	-1
-=		ai'xian'o	0	0	1	1	0	9	0	1		55	0	-1	0	0	-1	0	0
-c	丅亶乵	丅亵乵	丈亶乵	丅丑下乵	丅亶乴
+=		ai'xian'o	0	0	1	1	0	9	0	1		59	0	-1	0	0	-1	0	0
+c	丅亶乵	丅亵乵	丅丑下乵	丈亶乵	丅亶乴
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 ?why	0
 Q	USED	2	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	2494266		0	0
@@ -12692,381 +12691,378 @@ Q	USED	2	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	2494266		0	0
 ?cand	0	5
 Q	丅亶乵		
 Q	丅亵乵		
-Q	丈亶乵		
 Q	丅丑下乵		
+Q	丈亶乵		
 Q	丅亶乴		
 >bs
-=		ai xian'o	0	0	1	1	0	26	0	1		56	0	-1	0	0	-1	0	0
-c	丅亶乵	一乀亶乵	丅亵乵	丈亶乵	丅丑下乵
+=		ai xian'o	0	0	1	1	0	26	0	1		60	0	-1	0	0	-1	0	0
+c	丅亶乵	一乀亶乵	丅亵乵	丅丑下乵	丈亶乵
 y	ai	bi	ci	a	b	c
 >bs
-=		ai xian	0	0	1	1	0	25	0	1		56	0	-1	0	0	-1	0	0
+=		ai xian	0	0	1	1	0	25	0	1		60	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 >bs
-=		ai xian	0	0	1	1	0	25	0	1		56	0	-1	0	0	-1	0	0
+=		ai xian	0	0	1	1	0	25	0	1		60	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 @uptime	795616
 >bs
-=		ai xia	0	0	1	1	0	25	0	1		56	0	-1	0	0	-1	0	0
-c	丅亸	丅亶	丅亳丄	丅丑一	丅丐
+=		ai xia	0	0	1	1	0	25	0	1		60	0	-1	0	0	-1	0	0
+c	丅亸	丅亶	丅亳丄	丅丐	丅丑一
 y	ai	bi	ci	a	b	c
 >bs
-=		ai yi	0	0	1	1	0	25	0	1		56	0	-1	0	0	-1	0	0
+=		ai yi	0	0	1	1	0	25	0	1		60	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丅亰	丅人	丅亸
 y	ai	bi	ci	a	b	c
 @uptime	796350
 >bs
-=		ai y	0	0	1	1	0	25	0	1		56	0	-1	0	0	-1	0	0
+=		ai y	0	0	1	1	0	25	0	1		60	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
 y	ai	bi	ci	a	b	c
 @uptime	796989
 >bs
-=		ai	0	0	1	1	0	23	0	1		56	0	-1	0	0	-1	0	0
-c	一个	2026年12月	丅	万	丈
+=		ai	0	0	1	1	0	23	0	1		60	0	-1	0	0	-1	0	0
+c	一个	2026年12月	丅	万	一义
 y	ai	bi	ci	a	b	c
 >bs
-=		a	0	0	1	1	0	37	0	1		57	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		61	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 @uptime	797596
 >bs
-=			0	0	0	1	0	0	0	0		58	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		62	0	-1	0	0	-1	0	0
 >bs
-=			0	0	0	0	0	0	0	0		58	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		62	0	-1	0	0	-1	0	0
 @uptime	797866
 >bs
-=			0	0	0	0	0	0	0	0		58	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		62	0	-1	0	0	-1	0	0
 @uptime	798144
 >bs
-=			0	0	0	0	0	0	0	0		58	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		62	0	-1	0	0	-1	0	0
 @uptime	799009
 >drop
-=			0	0	0	1	0	0	0	0		58	0	-1	0	0	-1	0	0
->key	5
-=		l	0	0	1	1	0	28	0	1		59	0	-1	0	0	-1	0	0
-c	世	乓	乑	丒	乛
-y	j	k	l
-@uptime	799816
->key	3
-=		le	0	0	0	1	0	4	0	1		60	0	-1	0	0	-1	0	0
-c	世	丒	乞	也
-y	le	ke	j	k	l
-@uptime	800588
->key	9
-=		le y	0	0	1	1	0	9	0	1		60	0	-1	0	0	-1	0	0
-c	世丑	乞亼	世亸	世仇	世仈
-y	le	ke	j	k	l
->key	4
-=		le yi	0	0	1	1	0	9	0	1		60	0	-1	0	0	-1	0	0
-c	世丑	乞亼	丒丑	世𠜎	世亰
-y	le	ke	j	k	l
-@uptime	800878
->key	4
-=		le yi h	0	0	1	1	0	12	0	1		60	0	-1	0	0	-1	0	0
-c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
-y	le	ke	j	k	l
-@uptime	801598
->key	2
-=		le yi ha	0	0	1	1	0	11	0	1		60	0	-1	0	0	-1	0	0
-c	乞亼义	乞亼乇	世亰义	世丑义	世丑乇
-y	le	ke	j	k	l
-@uptime	802284
->key	6
-=		le xi hao	0	0	1	1	0	11	0	1		60	0	-1	0	0	-1	0	0
-c	世亰义	乞亼义	世丑义	乞亼乇	丒丑义
-y	le	ke	j	k	l
-@uptime	802896
->syllable	0	-1
-=		le'xi hao	0	0	1	1	0	11	0	1		61	0	-1	0	0	-1	0	0
-c	世亰义	乞亼义	世丑义	乞亼乇	丒丑义
-y	xi	zhi	yi	zi	w	x	y	z
-@uptime	803719
->select	0
-=	世亰义		0	0	0	1	1	1	0	1		62	0	-1	0	0	-1	0	0
-c	什
-@uptime	804005
->select	0
-=	什		0	0	0	1	1	1	0	1		62	0	-1	0	0	-1	0	0
-c	亍
->select	0
-=	亍		0	0	0	1	1	1	0	1		62	0	-1	0	0	-1	0	0
-c	乱丌
-@uptime	804771
+=			0	0	0	1	0	0	0	0		62	0	-1	0	0	-1	0	0
 >key	5
 =		l	0	0	1	1	0	28	0	1		63	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
+@uptime	799816
+>key	3
+=		le	0	0	0	1	0	4	0	1		64	0	-1	0	0	-1	0	0
+c	世	丒	乞	也
+y	le	ke	j	k	l
+@uptime	800588
+>key	9
+=		le y	0	0	1	1	0	9	0	1		64	0	-1	0	0	-1	0	0
+c	世丑	乞亼	世亸	世仇	世仈
+y	le	ke	j	k	l
+>key	4
+=		le yi	0	0	1	1	0	9	0	1		64	0	-1	0	0	-1	0	0
+c	世丑	乞亼	丒丑	世𠜎	世亰
+y	le	ke	j	k	l
+@uptime	800878
+>key	4
+=		le yi h	0	0	1	1	0	12	0	1		64	0	-1	0	0	-1	0	0
+c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
+y	le	ke	j	k	l
+@uptime	801598
+>key	2
+=		le yi ha	0	0	1	1	0	11	0	1		64	0	-1	0	0	-1	0	0
+c	乞亼义	乞亼乇	世亰义	世丑义	世丑乇
+y	le	ke	j	k	l
+@uptime	802284
+>key	6
+=		le xi hao	0	0	1	1	0	11	0	1		64	0	-1	0	0	-1	0	0
+c	世亰义	世丑义	乞亼义	乞亼乇	丒丑义
+y	le	ke	j	k	l
+@uptime	802896
+>syllable	0	-1
+=		le'xi hao	0	0	1	1	0	11	0	1		65	0	-1	0	0	-1	0	0
+c	世亰义	世丑义	乞亼义	乞亼乇	丒丑义
+y	xi	zhi	yi	zi	w	x	y	z
+@uptime	803719
+>select	0
+=	世亰义		0	0	0	1	1	1	0	1		66	0	-1	0	0	-1	0	0
+c	什
+@uptime	804005
+>select	0
+=	什		0	0	0	1	1	1	0	1		66	0	-1	0	0	-1	0	0
+c	亍
+>select	0
+=	亍		0	0	0	1	1	1	0	1		66	0	-1	0	0	-1	0	0
+c	乱丌
+@uptime	804771
+>key	5
+=		l	0	0	1	1	0	28	0	1		67	0	-1	0	0	-1	0	0
+c	世	乓	乑	丒	乛
+y	j	k	l
 @uptime	804864
 >key	2
-=		la	0	0	0	1	0	5	0	1		64	0	-1	0	0	-1	0	0
+=		la	0	0	0	1	0	5	0	1		68	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	ka	la	j	k	l
 @uptime	804956
 >key	4
-=		lai	0	0	0	1	0	5	0	1		65	0	-1	0	0	-1	0	0
+=		lai	0	0	0	1	0	5	0	1		69	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	lai	kai	ka	la	j	k	l
 >key	5
-=		lai l	0	0	1	1	0	11	0	1		65	0	-1	0	0	-1	0	0
+=		lai l	0	0	1	1	0	11	0	1		69	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	乛乛
 y	lai	kai	ka	la	j	k	l
 >key	8
-=		lai ju	0	0	1	1	0	10	0	1		65	0	-1	0	0	-1	0	0
+=		lai ju	0	0	1	1	0	10	0	1		69	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
 y	lai	kai	ka	la	j	k	l
 >key	3
-=		lai lve	0	0	1	1	0	10	0	1		65	0	-1	0	0	-1	0	0
+=		lai lve	0	0	1	1	0	10	0	1		69	0	-1	0	0	-1	0	0
 c	乛习	乛乗丯	乛乡	乛乗丰	丏习
 y	lai	kai	ka	la	j	k	l
 >key	2
-=		lai ju da	0	0	1	1	0	10	0	1		65	0	-1	0	0	-1	0	0
+=		lai ju da	0	0	1	1	0	10	0	1		69	0	-1	0	0	-1	0	0
 c	乛乗丘	九乗丘	乛习一	丏乗丘	乚乗丘
 y	lai	kai	ka	la	j	k	l
 >key	4
-=		lai lve ai	0	0	1	1	0	12	0	1		65	0	-1	0	0	-1	0	0
+=		lai lve ai	0	0	1	1	0	12	0	1		69	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	乛乗丘丿	乛乗丘义	乛乗丘乂
 y	lai	kai	ka	la	j	k	l
 @uptime	805133
 >key	3
-=		lai ju da ge	0	0	1	1	0	10	0	1		65	0	-1	0	0	-1	0	0
+=		lai ju da ge	0	0	1	1	0	10	0	1		69	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
 y	lai	kai	ka	la	j	k	l
 @uptime	805559
 >select	0
-=	乛乗丘丿		0	0	0	1	0	0	0	0		66	0	-1	0	0	-1	0	0
+=	乛乗丘丿		0	0	0	1	0	0	0	0		70	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		66	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		70	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		66	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		70	0	-1	0	0	-1	0	0
 >key	9
-=		y	0	0	1	1	0	45	0	1		67	0	-1	0	0	-1	0	0
+=		y	0	0	1	1	0	45	0	1		71	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
 y	w	x	y	z
 @uptime	806055
 >key	4
-=		yi	0	0	1	1	0	28	0	1		68	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		72	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
 y	yi	xi	zi	w	x	y	z
 >key	2
-=		xia	0	0	1	1	0	27	0	1		69	0	-1	0	0	-1	0	0
+=		xia	0	0	1	1	0	27	0	1		73	0	-1	0	0	-1	0	0
 c	亸	亶	丑一	亳丄	丑七
 y	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	806921
 >key	6
-=		xian	0	0	1	1	0	26	0	1		70	0	-1	0	0	-1	0	0
+=		xian	0	0	1	1	0	26	0	1		74	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	5
-=		xian l	0	0	1	1	0	22	0	1		70	0	-1	0	0	-1	0	0
-c	亶世	亶乓	丑下世	亶乑	丑下乓
+=		xian l	0	0	1	1	0	22	0	1		74	0	-1	0	0	-1	0	0
+c	亶世	亶乓	丑下世	丑下乓	亶乑
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	4
-=		xian ji	0	0	1	1	0	22	0	1		70	0	-1	0	0	-1	0	0
-c	亶乓	亶乑	丑下乓	丑下乑	亵乓
+=		xian ji	0	0	1	1	0	22	0	1		74	0	-1	0	0	-1	0	0
+c	亶乓	丑下乓	亶乑	丑下乑	亵乓
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	3
-=		xian jie	0	0	1	1	0	22	0	1		70	0	-1	0	0	-1	0	0
+=		xian jie	0	0	1	1	0	22	0	1		74	0	-1	0	0	-1	0	0
 c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	6
-=		xian jie n	0	0	1	1	0	23	0	1		70	0	-1	0	0	-1	0	0
-c	亶乖乴	亶乖乵	亶乖乸	丑下乖乵	亶乖乭
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+=		yi an jie o	0	0	1	1	0	23	0	1		75	0	-1	0	0	-1	0	0
+c	丑下乖乵	亶乖乵	亶乖乸	亵乖乵	𠜎下乖乵
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
 >select	1
-=	亶乖乵		0	0	0	1	1	3	0	1		71	0	-1	0	0	-1	0	0
-c	亴乲乾	丙亀举不	么
+=	亶乖乵		0	0	0	1	0	0	0	0		76	0	-1	0	0	-1	0	0
 >select	0
-=	亴乲乾		0	0	0	1	1	4	0	1		71	0	-1	0	0	-1	0	0
-c	亝	丿乓亖	乃	七乂亶丂
+=			0	0	0	0	0	0	0	0		76	0	-1	0	0	-1	0	0
 @uptime	806986
 >select	0
-=	亝		0	0	0	1	1	2	0	1		71	0	-1	0	0	-1	0	0
-c	乗	乞亼
+=			0	0	0	0	0	0	0	0		76	0	-1	0	0	-1	0	0
 @at	1768297660000
 >key	5
-=		l	0	0	1	1	0	28	0	1		72	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		77	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
 >key	3
-=		le	0	0	0	1	0	4	0	1		73	0	-1	0	0	-1	0	0
+=		le	0	0	0	1	0	4	0	1		78	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
 y	le	ke	j	k	l
 >key	9
-=		le y	0	0	1	1	0	9	0	1		73	0	-1	0	0	-1	0	0
-c	世丑	世亸	世仇	乞亼	世仈
+=		le y	0	0	1	1	0	9	0	1		78	0	-1	0	0	-1	0	0
+c	世丑	乞亼	世亸	世仇	世仈
 y	le	ke	j	k	l
 @uptime	807733
 >key	4
-=		le yi	0	0	1	1	0	9	0	1		73	0	-1	0	0	-1	0	0
-c	世丑	乞亼	世𠜎	丒丑	世亰
+=		le yi	0	0	1	1	0	9	0	1		78	0	-1	0	0	-1	0	0
+c	世丑	乞亼	丒丑	世𠜎	世亰
 y	le	ke	j	k	l
 @uptime	807807
 >key	1
-=		le yi	0	0	1	1	0	9	0	1		73	0	-1	0	0	-1	0	0
-c	世丑	乞亼	世𠜎	丒丑	世亰
+=		le yi	0	0	1	1	0	9	0	1		78	0	-1	0	0	-1	0	0
+c	世丑	乞亼	丒丑	世𠜎	世亰
 y	le	ke	j	k	l
 @uptime	807955
 >key	4
-=		le yi'h	0	0	1	1	0	13	0	1		73	0	-1	0	0	-1	0	0
+=		le yi'h	0	0	1	1	0	12	0	1		78	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
 y	le	ke	j	k	l
 @uptime	808609
 >key	2
-=		le yi'ha	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
+=		le yi'ha	0	0	1	1	0	11	0	1		78	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	世丑乇
 y	le	ke	j	k	l
 @uptime	808652
 >key	6
-=		le xi'hao	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
-c	世亰义	乞亼义	世丑义	乞亼乇	丒丑义
+=		le xi'hao	0	0	1	1	0	11	0	1		78	0	-1	0	0	-1	0	0
+c	世亰义	世丑义	乞亼义	乞亼乇	丒丑义
 y	le	ke	j	k	l
 @uptime	809165
 ?why	0
 Q	PINNED	4	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	5394426		0	0
 ?cand	0	5
 Q	世亰义		
-Q	乞亼义		
 Q	世丑义		
+Q	乞亼义		
 Q	乞亼乇		
 Q	丒丑义		
 >select	0
-=	世亰义		0	0	0	1	1	1	0	1		74	0	-1	0	0	-1	0	0
+=	世亰义		0	0	0	1	1	1	0	1		79	0	-1	0	0	-1	0	0
 c	什
 >drop
-=			0	0	0	1	0	0	0	0		74	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		79	0	-1	0	0	-1	0	0
 >key	5
-=		l	0	0	1	1	0	28	0	1		75	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		80	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
 @uptime	809802
 >key	2
-=		la	0	0	0	1	0	5	0	1		76	0	-1	0	0	-1	0	0
+=		la	0	0	0	1	0	5	0	1		81	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	ka	la	j	k	l
 >key	4
-=		lai	0	0	0	1	0	5	0	1		77	0	-1	0	0	-1	0	0
+=		lai	0	0	0	1	0	5	0	1		82	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	lai	kai	ka	la	j	k	l
 @uptime	809885
 >key	5
-=		lai l	0	0	1	1	0	10	0	1		77	0	-1	0	0	-1	0	0
+=		lai l	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	九也	丏世
 y	lai	kai	ka	la	j	k	l
 @uptime	810457
 >key	8
-=		lai ju	0	0	1	1	0	10	0	1		77	0	-1	0	0	-1	0	0
+=		lai ju	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乜乗
 y	lai	kai	ka	la	j	k	l
 @uptime	811014
 >key	3
-=		lai lve	0	0	1	1	0	10	0	1		77	0	-1	0	0	-1	0	0
+=		lai lve	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乛习	丏习	九习	乚习	乛乗丯
 y	lai	kai	ka	la	j	k	l
 @uptime	811442
 >key	2
-=		lai ju da	0	0	1	1	0	10	0	1		77	0	-1	0	0	-1	0	0
+=		lai ju da	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乛乗丘	九乗丘	丏乗丘	乚乗丘	乛习一
 y	lai	kai	ka	la	j	k	l
 >key	4
-=		lai lve ai	0	0	1	1	0	10	0	1		77	0	-1	0	0	-1	0	0
+=		lai lve ai	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	乛乗丘丿	丏习丅	乛乗丘义
 y	lai	kai	ka	la	j	k	l
 @uptime	812041
 >key	3
-=		lai ju da ge	0	0	1	1	0	10	0	1		77	0	-1	0	0	-1	0	0
+=		lai ju da ge	0	0	1	1	0	10	0	1		82	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
 y	lai	kai	ka	la	j	k	l
 >select	0
-=	乛乗丘丿		0	0	0	1	0	0	0	0		78	0	-1	0	0	-1	0	0
+=	乛乗丘丿		0	0	0	1	0	0	0	0		83	0	-1	0	0	-1	0	0
 @uptime	812728
 >select	0
-=			0	0	0	0	0	0	0	0		78	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		83	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		78	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		83	0	-1	0	0	-1	0	0
 @uptime	813367
 >key	2
-=		a	0	0	1	1	0	37	0	1		79	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		84	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 @uptime	813588
 >key	4
-=		ai	0	0	1	1	0	23	0	1		80	0	-1	0	0	-1	0	0
-c	一个	2026年12月	丅	万	丈
+=		ai	0	0	1	1	0	23	0	1		85	0	-1	0	0	-1	0	0
+c	一个	2026年12月	丅	万	一义
 y	ai	bi	ci	a	b	c
 @uptime	813774
 >key	9
-=		ai y	0	0	1	1	0	25	0	1		80	0	-1	0	0	-1	0	0
+=		ai y	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
 y	ai	bi	ci	a	b	c
 @uptime	813986
 >key	4
-=		ai yi	0	0	1	1	0	25	0	1		80	0	-1	0	0	-1	0	0
+=		ai yi	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丅亰	丅人	丅亸
 y	ai	bi	ci	a	b	c
 @uptime	814569
 >key	2
-=		ai xia	0	0	1	1	0	25	0	1		80	0	-1	0	0	-1	0	0
-c	丅亸	丅亶	丅亳丄	丅丑一	丅丐
+=		ai xia	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
+c	丅亸	丅亶	丅亳丄	丅丐	丅丑一
 y	ai	bi	ci	a	b	c
 @uptime	814943
 >key	6
-=		ai xian	0	0	1	1	0	25	0	1		80	0	-1	0	0	-1	0	0
+=		ai xian	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 >key	1
-=		ai xian	0	0	1	1	0	25	0	1		80	0	-1	0	0	-1	0	0
+=		ai xian	0	0	1	1	0	25	0	1		85	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 >key	6
-=		ai xian'o	0	0	1	1	0	26	0	1		80	0	-1	0	0	-1	0	0
-c	丅亶乵	一乀亶乵	丅亵乵	丈亶乵	丅丑下乵
+=		ai xian'o	0	0	1	1	0	26	0	1		85	0	-1	0	0	-1	0	0
+c	丅亶乵	一乀亶乵	丅亵乵	丅丑下乵	丈亶乵
 y	ai	bi	ci	a	b	c
 @uptime	815025
 >syllable	1	-1
-=		bi'xian'o	0	0	0	1	0	5	0	1		81	0	-1	0	0	-1	0	0
+=		bi'xian'o	0	0	0	1	0	5	0	1		86	0	-1	0	0	-1	0	0
 c	bi亶乵	bi丑下乵	bi亵乵	bi亸乵	bi亶乴
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >select	0
-=	bi亶乵		0	0	1	1	1	6	0	1		82	0	-1	0	0	-1	0	0
-c	东	亴乲乾	业	丛	丙亀举不
+=	bi亶乵		0	0	0	1	1	4	0	1		87	0	-1	0	0	-1	0	0
+c	东	业	丙亀举不	么
 @uptime	815541
 >select	0
-=	东		0	0	0	1	1	2	0	1		82	0	-1	0	0	-1	0	0
+=	东		0	0	0	1	1	2	0	1		87	0	-1	0	0	-1	0	0
 c	亗	乡仆仈
 @uptime	816452
 >select	0
-=	亗		0	0	0	1	1	2	0	1		82	0	-1	0	0	-1	0	0
+=	亗		0	0	0	1	1	2	0	1		87	0	-1	0	0	-1	0	0
 c	亾两业仆	丒
 @at	1768301260000
 >key	5
-=		l	0	0	1	1	0	28	0	1		83	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		88	0	-1	0	0	-1	0	0
 c	丒	世	乓	乑	乛
 y	j	k	l
 >key	3
-=		le	0	0	0	1	0	4	0	1		84	0	-1	0	0	-1	0	0
+=		le	0	0	0	1	0	4	0	1		89	0	-1	0	0	-1	0	0
 c	丒	世	乞	也
 y	le	ke	j	k	l
 >key	9
-=		le y	0	0	1	1	0	10	0	1		84	0	-1	0	0	-1	0	0
+=		le y	0	0	1	1	0	10	0	1		89	0	-1	0	0	-1	0	0
 c	丒丑	世丑	丒亸	世亸	丒仇
 y	le	ke	j	k	l
 >key	4
-=		le yi	0	0	1	1	0	9	0	1		84	0	-1	0	0	-1	0	0
+=		le yi	0	0	1	1	0	9	0	1		89	0	-1	0	0	-1	0	0
 c	世丑	丒丑	乞亼	丒人	丒𠜎
 y	le	ke	j	k	l
 >key	4
-=		le yi h	0	0	1	1	0	13	0	1		84	0	-1	0	0	-1	0	0
+=		le yi h	0	0	1	1	0	13	0	1		89	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
 y	le	ke	j	k	l
 >key	2
-=		le yi ha	0	0	1	1	0	11	0	1		84	0	-1	0	0	-1	0	0
+=		le yi ha	0	0	1	1	0	11	0	1		89	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	丒丑义
 y	le	ke	j	k	l
 @uptime	816741
 >key	6
-=		le xi hao	0	0	1	1	0	11	0	1		84	0	-1	0	0	-1	0	0
+=		le xi hao	0	0	1	1	0	11	0	1		89	0	-1	0	0	-1	0	0
 c	世亰义	乞亼义	世丑义	乞亼乇	丒丑义
 y	le	ke	j	k	l
 ?why	0
@@ -13080,578 +13076,578 @@ Q	乞亼乇
 Q	丒丑义		
 @uptime	818153
 >select	1
-=	乞亼义		0	0	0	1	1	1	0	1		85	0	-1	0	0	-1	0	0
+=	乞亼义		0	0	0	1	1	1	0	1		90	0	-1	0	0	-1	0	0
 c	什
 >select	0
-=	什		0	0	0	1	1	2	0	1		85	0	-1	0	0	-1	0	0
+=	什		0	0	0	1	1	2	0	1		90	0	-1	0	0	-1	0	0
 c	亍	义什乌
 @uptime	818339
 >select	0
-=	亍		0	0	0	1	1	1	0	1		85	0	-1	0	0	-1	0	0
+=	亍		0	0	0	1	1	1	0	1		90	0	-1	0	0	-1	0	0
 c	乱丌
 @uptime	818443
->key	9
-=		y	0	0	1	1	0	45	0	1		86	0	-1	0	0	-1	0	0
-c	丑	亸	仇	仈	亶
-y	w	x	y	z
->key	4
-=		yi	0	0	1	1	0	28	0	1		87	0	-1	0	0	-1	0	0
-c	丑	亰	𠜎	人	亸
-y	yi	xi	zi	w	x	y	z
-@uptime	818820
->key	2
-=		xia	0	0	1	1	0	26	0	1		88	0	-1	0	0	-1	0	0
-c	亸	亶	亳丄	丑一	丐
-y	xia	zha	xi	yi	zi	w	x	y	z
->key	6
-=		xian	0	0	1	1	0	26	0	1		89	0	-1	0	0	-1	0	0
-c	亶	丑下	亵	亸	丑丌
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
->key	5
-=		xian l	0	0	1	1	0	22	0	1		89	0	-1	0	0	-1	0	0
-c	亶世	亶乓	亶乑	亶丒	亶乛
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
-@uptime	819362
->key	4
-=		xian ji	0	0	1	1	0	22	0	1		89	0	-1	0	0	-1	0	0
-c	亶乓	亶乑	丑下乓	亵乓	丑下乑
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
-@uptime	820032
->key	3
-=		xian jie	0	0	1	1	0	22	0	1		89	0	-1	0	0	-1	0	0
-c	亶乖	丑下乖	亵乖	丑丌乖	亴乖
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
-@uptime	820154
->key	6
-=		xian jie n	0	0	1	1	0	23	0	1		89	0	-1	0	0	-1	0	0
-c	亶乖乴	亶乖乵	亶乖乸	亶乖乭	亶乖下
-y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
->select	0
-=	亶乖乴		0	0	0	1	0	0	0	0		90	0	-1	0	0	-1	0	0
->select	0
-=			0	0	0	0	0	0	0	0		90	0	-1	0	0	-1	0	0
->select	0
-=			0	0	0	0	0	0	0	0		90	0	-1	0	0	-1	0	0
 >key	9
 =		y	0	0	1	1	0	45	0	1		91	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
 y	w	x	y	z
-@uptime	820906
 >key	4
 =		yi	0	0	1	1	0	28	0	1		92	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
 y	yi	xi	zi	w	x	y	z
-@uptime	821483
+@uptime	818820
 >key	2
 =		xia	0	0	1	1	0	26	0	1		93	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
 y	xia	zha	xi	yi	zi	w	x	y	z
-@uptime	822047
 >key	6
 =		xian	0	0	1	1	0	26	0	1		94	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丑丌
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+>key	5
+=		xian l	0	0	1	1	0	22	0	1		94	0	-1	0	0	-1	0	0
+c	亶世	亶乓	亶乑	亶丒	亶乛
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+@uptime	819362
 >key	4
-=		xiang	0	0	1	1	0	25	0	1		95	0	-1	0	0	-1	0	0
-c	亸	丐	亹	仅	丑丑
+=		xian ji	0	0	1	1	0	22	0	1		94	0	-1	0	0	-1	0	0
+c	亶乓	亶乑	丑下乓	丑下乑	亵乓
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+@uptime	820032
+>key	3
+=		xian jie	0	0	1	1	0	22	0	1		94	0	-1	0	0	-1	0	0
+c	亶乖	丑下乖	亵乖	丑丌乖	丑一乴乖
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+@uptime	820154
+>key	6
+=		yi an jie o	0	0	1	1	0	23	0	1		95	0	-1	0	0	-1	0	0
+c	丑下乖乵	亶乖乵	亶乖乸	亵乖乵	𠜎下乖乵
+y	yi	xian	zhan	xiao	zhao	xia	zha	xi	zi	w	x	y	z
+>select	0
+=	丑下乖乵		0	0	0	1	0	0	0	0		96	0	-1	0	0	-1	0	0
+>select	0
+=			0	0	0	0	0	0	0	0		96	0	-1	0	0	-1	0	0
+>select	0
+=			0	0	0	0	0	0	0	0		96	0	-1	0	0	-1	0	0
+>key	9
+=		y	0	0	1	1	0	45	0	1		0	0	-1	0	0	-1	0	0
+c	丑	亸	仇	仈	亶
+y	w	x	y	z
+@uptime	820906
+>key	4
+=		yi	0	0	1	1	0	28	0	1		1	0	-1	0	0	-1	0	0
+c	丑	亰	𠜎	人	亸
+y	yi	xi	zi	w	x	y	z
+@uptime	821483
+>key	2
+=		xia	0	0	1	1	0	26	0	1		2	0	-1	0	0	-1	0	0
+c	亸	亶	亳丄	丑一	丐
+y	xia	zha	xi	yi	zi	w	x	y	z
+@uptime	822047
+>key	6
+=		xian	0	0	1	1	0	26	0	1		3	0	-1	0	0	-1	0	0
+c	亶	丑下	亵	亸	丑丌
+y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+>key	4
+=		xiang	0	0	1	1	0	25	0	1		4	0	-1	0	0	-1	0	0
+c	亸	丐	亹	丑丑	仅
 y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	822120
 >key	6
-=		xiang o	0	0	1	1	0	32	0	1		95	0	-1	0	0	-1	0	0
-c	亸乵	丐乸	丐乷	亸乴	丐乵
+=		xiang o	0	0	1	1	0	32	0	1		4	0	-1	0	0	-1	0	0
+c	亸乵	丐乸	亸乴	丐乷	丐乵
 y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	822710
 >key	8
-=		xiang nv	0	0	1	1	0	29	0	1		95	0	-1	0	0	-1	0	0
-c	亸乴	丐乷	丐乸	亸乸	丐乴
+=		xiang nv	0	0	1	1	0	29	0	1		4	0	-1	0	0	-1	0	0
+c	亸乴	丐乷	丐乸	丐乴	亸乸
 y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >select	1
-=	丐乷		0	0	0	1	0	0	0	0		96	0	-1	0	0	-1	0	0
+=	丐乷		0	0	0	1	0	0	0	0		5	0	-1	0	0	-1	0	0
 @uptime	822868
 >select	0
-=			0	0	0	0	0	0	0	0		96	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		5	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		96	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		5	0	-1	0	0	-1	0	0
 @uptime	823278
 >key	2
-=		a	0	0	1	1	0	37	0	1		0	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		6	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 @uptime	823990
 >key	8
-=		bu	0	0	1	1	0	10	0	1		1	0	-1	0	0	-1	0	0
+=		bu	0	0	1	1	0	10	0	1		7	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
 y	bu	cu	a	b	c
 >select	1
-=	丗		0	0	0	1	0	0	0	0		2	0	-1	0	0	-1	0	0
+=	丗		0	0	0	1	0	0	0	0		8	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		2	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		8	0	-1	0	0	-1	0	0
 @uptime	824121
 >select	0
-=			0	0	0	0	0	0	0	0		2	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		8	0	-1	0	0	-1	0	0
 @uptime	824262
 >key	9
-=		y	0	0	1	1	0	45	0	1		3	0	-1	0	0	-1	0	0
+=		y	0	0	1	1	0	45	0	1		9	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
 y	w	x	y	z
 >key	4
-=		yi	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
 y	yi	xi	zi	w	x	y	z
 @uptime	824870
 >key	7
-=		yi s	0	0	1	1	0	30	0	1		4	0	-1	0	0	-1	0	0
+=		yi s	0	0	1	1	0	30	0	1		10	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
 y	yi	xi	zi	w	x	y	z
 @uptime	825044
 >key	4
-=		yi sh	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
+=		yi sh	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
 y	yi	xi	zi	w	x	y	z
 >key	2
-=		yi sha	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
+=		yi sha	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	丑亅	仈亃	仇亃
 y	yi	xi	zi	w	x	y	z
 @uptime	825413
 >key	6
-=		yi shan	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
+=		yi shan	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑亃	丑丅	丑亅	仈亃	仇亃
 y	yi	xi	zi	w	x	y	z
 >key	4
-=		yi shang	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
+=		yi shang	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	丑亅	仈亃	仇亃
 y	yi	xi	zi	w	x	y	z
 @uptime	825652
 >key	1
-=		yi shang	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
+=		yi shang	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅	丑亃	丑亅	仈亃	仇亃
 y	yi	xi	zi	w	x	y	z
 @uptime	826255
 >key	9
-=		yi shang'y	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
+=		yi shang'y	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅亸	丑丅亶
 y	yi	xi	zi	w	x	y	z
 >key	4
-=		yi shang'yi	0	0	1	1	0	30	0	1		4	0	-1	0	0	-1	0	0
+=		yi shang'yi	0	0	1	1	0	30	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅𠜎	丑亃丑
 y	yi	xi	zi	w	x	y	z
 >bs
-=		yi shang'y	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
+=		yi shang'y	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅亸	丑丅亶
 y	yi	xi	zi	w	x	y	z
 @uptime	826686
 >key	4
-=		yi shang'yi	0	0	1	1	0	30	0	1		4	0	-1	0	0	-1	0	0
+=		yi shang'yi	0	0	1	1	0	30	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅𠜎	丑亃丑
 y	yi	xi	zi	w	x	y	z
 @uptime	827366
 >key	6
-=		yi shang'zho	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
+=		yi shang'zho	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅亳乩	丑丅丑乵	丑丅仆
 y	yi	xi	zi	w	x	y	z
 >key	6
-=		yi shang'zhon	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
+=		yi shang'zhon	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 y	yi	xi	zi	w	x	y	z
 @uptime	827869
 >key	4
-=		yi shang'zhong	0	0	1	1	0	28	0	1		4	0	-1	0	0	-1	0	0
+=		yi shang'zhong	0	0	1	1	0	28	0	1		10	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	丑亃仇
 y	yi	xi	zi	w	x	y	z
 @uptime	828481
 >raw
-=	yishangzhong		0	0	0	1	0	0	0	0		5	0	-1	0	0	-1	0	0
+=	yishangzhong		0	0	0	1	0	0	0	0		11	0	-1	0	0	-1	0	0
 @uptime	828896
 >select	1
-=			0	0	0	0	0	0	0	0		5	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		11	0	-1	0	0	-1	0	0
 >key	6
-=		o	0	0	1	1	0	25	0	1		6	0	-1	0	0	-1	0	0
+=		o	0	0	1	1	0	25	0	1		12	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
 y	o	m	n
 @uptime	829103
 >key	1
-=		o	0	0	1	1	0	25	0	1		6	0	-1	0	0	-1	0	0
+=		o	0	0	1	1	0	25	0	1		12	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
 y	o	m	n
 >key	2
-=		n'a	0	0	1	1	0	34	0	1		6	0	-1	0	0	-1	0	0
+=		n'a	0	0	1	1	0	34	0	1		12	0	-1	0	0	-1	0	0
 c	乬丄	乵业	乵东	乵丌	乵一
 y	o	m	n
 >key	4
-=		o'ai	0	0	1	1	0	34	0	1		6	0	-1	0	0	-1	0	0
+=		o'ai	0	0	1	1	0	34	0	1		12	0	-1	0	0	-1	0	0
 c	乵丅	乵业	乵东	乵丈	乴丅
 y	o	m	n
 @uptime	830013
 >key	2
-=		o'ai a	0	0	1	1	0	33	0	1		6	0	-1	0	0	-1	0	0
+=		o'ai a	0	0	1	1	0	33	0	1		12	0	-1	0	0	-1	0	0
 c	乵丅一	乵业	乵东	乵丅七	乬丄义
 y	o	m	n
 >key	6
-=		n'a hao	0	0	1	1	0	33	0	1		6	0	-1	0	0	-1	0	0
+=		n'a hao	0	0	1	1	0	33	0	1		12	0	-1	0	0	-1	0	0
 c	乬丄义	乵业	乵东	乵丅下	乵一义
 y	o	m	n
 @uptime	830271
 >key	4
-=		o'chang	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
+=		o'chang	0	0	1	1	0	31	0	1		12	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
 y	o	m	n
 @uptime	830327
 >bs
-=		n'a hao	0	0	1	1	0	33	0	1		6	0	-1	0	0	-1	0	0
+=		n'a hao	0	0	1	1	0	33	0	1		12	0	-1	0	0	-1	0	0
 c	乬丄义	乵业	乵东	乵丅下	乵一义
 y	o	m	n
 @uptime	830493
 >key	4
-=		o'chang	0	0	1	1	0	31	0	1		6	0	-1	0	0	-1	0	0
+=		o'chang	0	0	1	1	0	31	0	1		12	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
 y	o	m	n
 @uptime	830950
 >select	0
-=	乵东		0	0	0	1	1	2	0	1		7	0	-1	0	0	-1	0	0
+=	乵东		0	0	0	1	1	2	0	1		13	0	-1	0	0	-1	0	0
 c	亗	乡仆仈
 @uptime	831417
 >select	0
-=	亗		0	0	0	1	1	2	0	1		7	0	-1	0	0	-1	0	0
+=	亗		0	0	0	1	1	2	0	1		13	0	-1	0	0	-1	0	0
 c	亾两业仆	丒
 >select	0
-=	亾两业仆		0	0	0	1	1	1	0	1		7	0	-1	0	0	-1	0	0
+=	亾两业仆		0	0	0	1	1	1	0	1		13	0	-1	0	0	-1	0	0
 c	专
 @uptime	831785
 >key	5
-=		l	0	0	1	1	0	28	0	1		8	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		14	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
 @uptime	832292
 >key	3
-=		le	0	0	0	1	0	4	0	1		9	0	-1	0	0	-1	0	0
+=		le	0	0	0	1	0	4	0	1		15	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
 y	le	ke	j	k	l
 >key	1
-=		le	0	0	0	1	0	4	0	1		9	0	-1	0	0	-1	0	0
+=		le	0	0	0	1	0	4	0	1		15	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
 y	le	ke	j	k	l
 @uptime	832811
 >key	9
-=		le'y	0	0	1	1	0	9	0	1		9	0	-1	0	0	-1	0	0
+=		le'y	0	0	1	1	0	9	0	1		15	0	-1	0	0	-1	0	0
 c	世丑	世亸	乞亼	世仇	世仈
 y	le	ke	j	k	l
 @uptime	833451
 >key	4
-=		le'yi	0	0	1	1	0	9	0	1		9	0	-1	0	0	-1	0	0
+=		le'yi	0	0	1	1	0	9	0	1		15	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
 y	le	ke	j	k	l
 >key	4
-=		le'yi h	0	0	1	1	0	13	0	1		9	0	-1	0	0	-1	0	0
+=		le'yi h	0	0	1	1	0	13	0	1		15	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
 y	le	ke	j	k	l
 >key	2
-=		le'yi ha	0	0	1	1	0	11	0	1		9	0	-1	0	0	-1	0	0
+=		le'yi ha	0	0	1	1	0	11	0	1		15	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	世丑乇
 y	le	ke	j	k	l
 >key	6
-=		le'xi hao	0	0	1	1	0	11	0	1		9	0	-1	0	0	-1	0	0
+=		le'xi hao	0	0	1	1	0	11	0	1		15	0	-1	0	0	-1	0	0
 c	世亰义	乞亼义	世丑义	乞亼乇	丒丑义
 y	le	ke	j	k	l
 @uptime	833777
 >select	0
-=	世亰义		0	0	0	1	1	1	0	1		10	0	-1	0	0	-1	0	0
+=	世亰义		0	0	0	1	1	1	0	1		16	0	-1	0	0	-1	0	0
 c	什
 >select	0
-=	什		0	0	0	1	1	1	0	1		10	0	-1	0	0	-1	0	0
+=	什		0	0	0	1	1	1	0	1		16	0	-1	0	0	-1	0	0
 c	亍
 >select	0
-=	亍		0	0	0	1	1	1	0	1		10	0	-1	0	0	-1	0	0
+=	亍		0	0	0	1	1	1	0	1		16	0	-1	0	0	-1	0	0
 c	乱丌
 @uptime	834268
 >key	6
-=		o	0	0	1	1	0	25	0	1		11	0	-1	0	0	-1	0	0
+=		o	0	0	1	1	0	25	0	1		17	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
 y	o	m	n
 @uptime	834573
 >key	2
-=		ma	0	0	1	1	0	17	0	1		12	0	-1	0	0	-1	0	0
+=		ma	0	0	1	1	0	17	0	1		18	0	-1	0	0	-1	0	0
 c	下	书	乵东	乵业	乬丄
 y	ma	na	o	m	n
 >bs
-=		o	0	0	1	1	0	25	0	1		13	0	-1	0	0	-1	0	0
+=		o	0	0	1	1	0	25	0	1		19	0	-1	0	0	-1	0	0
 c	乵	乴	乭	下	乨
 y	o	m	n
 @uptime	834722
 >key	2
-=		ma	0	0	1	1	0	17	0	1		14	0	-1	0	0	-1	0	0
+=		ma	0	0	1	1	0	17	0	1		20	0	-1	0	0	-1	0	0
 c	下	书	乵东	乵业	乬丄
 y	ma	na	o	m	n
 >key	4
-=		ma g	0	0	1	1	0	20	0	1		15	0	-1	0	0	-1	0	0
-c	乥久	乵业	乵东	乵丅	乵丈
+=		ma g	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
+c	乥久	乵业	乵东	乵丅	下义
 y	ma	nai	mai	na	o	m	n
 @uptime	835028
 >key	2
-=		ma ha	0	0	1	1	0	20	0	1		15	0	-1	0	0	-1	0	0
+=		ma ha	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	乵丅一	书义
 y	ma	nai	mai	na	o	m	n
 >key	6
-=		ma hao	0	0	1	1	0	20	0	1		15	0	-1	0	0	-1	0	0
+=		ma hao	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	书义	下乇
 y	ma	nai	mai	na	o	m	n
 >bs
-=		ma ha	0	0	1	1	0	20	0	1		15	0	-1	0	0	-1	0	0
+=		ma ha	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	乵丅一	书义
 y	ma	nai	mai	na	o	m	n
 @uptime	835152
 >key	6
-=		ma hao	0	0	1	1	0	20	0	1		15	0	-1	0	0	-1	0	0
+=		ma hao	0	0	1	1	0	20	0	1		21	0	-1	0	0	-1	0	0
 c	下义	乵业	乵东	书义	下乇
 y	ma	nai	mai	na	o	m	n
 >key	4
-=		o chang	0	0	1	1	0	18	0	1		16	0	-1	0	0	-1	0	0
+=		o chang	0	0	1	1	0	18	0	1		22	0	-1	0	0	-1	0	0
 c	乵东	乵业	乵丅丑	乵丛	乵丅丐
 y	o	nai	mai	ma	na	m	n
 >select	0
-=	乵东		0	0	0	1	1	2	0	1		17	0	-1	0	0	-1	0	0
+=	乵东		0	0	0	1	1	2	0	1		23	0	-1	0	0	-1	0	0
 c	亗	乡仆仈
 @uptime	835673
 >select	0
-=	亗		0	0	0	1	1	2	0	1		17	0	-1	0	0	-1	0	0
+=	亗		0	0	0	1	1	2	0	1		23	0	-1	0	0	-1	0	0
 c	亾两业仆	丒
 >select	0
-=	亾两业仆		0	0	0	1	1	1	0	1		17	0	-1	0	0	-1	0	0
+=	亾两业仆		0	0	0	1	1	1	0	1		23	0	-1	0	0	-1	0	0
 c	专
 >bs
-=			0	0	0	0	0	0	0	0		17	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		23	0	-1	0	0	-1	0	0
 >context	b	hc	-
-=			0	0	0	1	0	0	0	0		17	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		23	0	-1	0	0	-1	0	0
 @uptime	836034
 >key	7
-=		s	0	0	1	1	0	50	0	1		18	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		24	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
 y	p	q	r	s
 @uptime	836095
 >key	4
-=		sh	0	0	1	1	0	41	0	1		19	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		25	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
 y	qi	pi	ri	si	p	q	r	s
 >key	4
-=		shi	0	0	1	1	0	26	0	1		20	0	-1	0	0	-1	0	0
+=		shi	0	0	1	1	0	26	0	1		26	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	4
-=		shi h	0	0	1	1	0	31	0	1		20	0	-1	0	0	-1	0	0
+=		shi h	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
 c	二义	二乂	二之	些义	于义
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	837000
 >key	2
-=		shi ha	0	0	1	1	0	31	0	1		20	0	-1	0	0	-1	0	0
+=		shi ha	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
 c	二义	些义	于义	一义	二乇
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	6
-=		shi hao	0	0	1	1	0	31	0	1		20	0	-1	0	0	-1	0	0
-c	二义	些义	于义	一义	二乇
+=		shi hao	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
+c	二义	于义	些义	一义	二乇
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	837626
 >key	5
-=		shi hao l	0	0	1	1	0	31	0	1		20	0	-1	0	0	-1	0	0
-c	二义世	二义乓	二义乑	二义丒	些义世
+=		shi hao l	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
+c	二义世	二义乓	二义乑	二义丒	二义乛
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	838308
 >key	8
-=		shi hao ju	0	0	1	1	0	31	0	1		20	0	-1	0	0	-1	0	0
-c	二义乗	些义乗	于义乗	一义乗	亍义乗
+=		shi hao ju	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
+c	二义乗	于义乗	些义乗	一义乗	二乇乗
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	4
-=		shi hao ju h	0	0	1	1	0	32	0	1		20	0	-1	0	0	-1	0	0
-c	二义乗义	一义乗丿	二义乗丿	二义乗乂	些义乗义
+=		shi hao ju g	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
+c	二义乗丿	二义乗义	二义乗乂	二义乗之	于义乗义
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	3
-=		shi hao ju ge	0	0	1	1	0	31	0	1		20	0	-1	0	0	-1	0	0
-c	二义乗丿	一义乗丿	些义乗丿	于义乗丿	二义乗之
+=		shi hao ju ge	0	0	1	1	0	31	0	1		26	0	-1	0	0	-1	0	0
+c	二义乗丿	二义乗之	二义乗乀	于义乗丿	些义乗丿
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	838620
 >key	 
-=	二义乗丿		0	0	0	0	0	0	0	0		21	0	-1	0	0	-1	0	0
+=	二义乗丿		0	0	0	0	0	0	0	0		27	0	-1	0	0	-1	0	0
 @uptime	839341
 >select	0
-=			0	0	0	0	0	0	0	0		21	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		27	0	-1	0	0	-1	0	0
 >key	2
-=		a	0	0	1	1	0	37	0	1		22	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		28	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 >key	4
-=		ai	0	0	1	1	0	21	0	1		23	0	-1	0	0	-1	0	0
+=		ai	0	0	1	1	0	21	0	1		29	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
 y	ai	bi	ci	a	b	c
 @uptime	839894
 >key	9
-=		ai y	0	0	1	1	0	25	0	1		23	0	-1	0	0	-1	0	0
+=		ai y	0	0	1	1	0	25	0	1		29	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
 y	ai	bi	ci	a	b	c
 @uptime	840582
 >key	4
-=		ai yi	0	0	1	1	0	25	0	1		23	0	-1	0	0	-1	0	0
+=		ai yi	0	0	1	1	0	25	0	1		29	0	-1	0	0	-1	0	0
 c	丅丑	丅𠜎	丈丑	丅亰	丢丑
 y	ai	bi	ci	a	b	c
 >key	2
-=		ai xia	0	0	1	1	0	25	0	1		23	0	-1	0	0	-1	0	0
-c	丅亸	丅亶	丅亳丄	丅丑一	丅丐
+=		ai xia	0	0	1	1	0	25	0	1		29	0	-1	0	0	-1	0	0
+c	丅亸	丅亶	丅亳丄	丅丐	丅丑一
 y	ai	bi	ci	a	b	c
 @uptime	840691
 >key	6
-=		ai xian	0	0	1	1	0	25	0	1		23	0	-1	0	0	-1	0	0
+=		ai xian	0	0	1	1	0	25	0	1		29	0	-1	0	0	-1	0	0
 c	丅亶	丅丑下	丈亶	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 >key	6
-=		ai xian o	0	0	1	1	0	27	0	1		23	0	-1	0	0	-1	0	0
-c	丅亶乵	一乀亶乵	丅亵乵	丈亶乵	丢亶乵
+=		ai xian o	0	0	1	1	0	27	0	1		29	0	-1	0	0	-1	0	0
+c	丅亶乵	一乀亶乵	丅亵乵	丈亶乵	丅丑下乵
 y	ai	bi	ci	a	b	c
 @uptime	840948
 >select	0
-=	丅亶乵		0	0	0	1	1	3	0	1		24	0	-1	0	0	-1	0	0
-c	亴乲乾	丙亀举不	么
+=	丅亶乵		0	0	0	1	1	2	0	1		30	0	-1	0	0	-1	0	0
+c	丙亀举不	么
 >select	0
-=	亴乲乾		0	0	0	1	1	4	0	1		24	0	-1	0	0	-1	0	0
-c	亝	丿乓亖	乃	七乂亶丂
+=	丙亀举不		0	0	0	1	1	2	0	1		30	0	-1	0	0	-1	0	0
+c	乮	乌不介五
 @uptime	841365
 >select	0
-=	亝		0	0	0	1	1	2	0	1		24	0	-1	0	0	-1	0	0
-c	乗	乞亼
+=	乮		0	0	0	1	1	1	0	1		30	0	-1	0	0	-1	0	0
+c	仄
 @uptime	841496
 >key	5
-=		l	0	0	1	1	0	28	0	1		25	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		31	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
 @uptime	842400
 >key	2
-=		la	0	0	0	1	0	5	0	1		26	0	-1	0	0	-1	0	0
+=		la	0	0	0	1	0	5	0	1		32	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	ka	la	j	k	l
 >key	4
-=		lai	0	0	0	1	0	5	0	1		27	0	-1	0	0	-1	0	0
+=		lai	0	0	0	1	0	5	0	1		33	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	lai	kai	ka	la	j	k	l
 @uptime	842981
 >key	5
-=		lai l	0	0	1	1	0	11	0	1		27	0	-1	0	0	-1	0	0
+=		lai l	0	0	1	1	0	11	0	1		33	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	乛乛
 y	lai	kai	ka	la	j	k	l
 @uptime	843431
 >key	8
-=		lai ju	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+=		lai ju	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
 y	lai	kai	ka	la	j	k	l
 @uptime	843847
 >key	3
-=		lai lve	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+=		lai lve	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
 c	乛习	乛乗丯	乛乡	乛乗丰	乛乙
 y	lai	kai	ka	la	j	k	l
 @uptime	844146
 >key	2
-=		lai ju da	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+=		lai ju da	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
 c	乛乗丘	九乗丘	乛习一	丏乗丘	乚乗丘
 y	lai	kai	ka	la	j	k	l
 @uptime	844749
 >key	4
-=		lai lve ai	0	0	1	1	0	12	0	1		27	0	-1	0	0	-1	0	0
+=		lai lve ai	0	0	1	1	0	12	0	1		33	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	乛乗丘丿	乛乗丘义	乛乗丘乂
 y	lai	kai	ka	la	j	k	l
 @uptime	845137
 >key	3
-=		lai ju da ge	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+=		lai ju da ge	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
 y	lai	kai	ka	la	j	k	l
 @uptime	845491
 >syllable	1	2
-=		lai ju da ge	0	0	1	1	0	10	0	1		27	0	-1	0	0	-1	0	0
+=		lai ju da ge	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
 y	lai	kai	ka	la	j	k	l
 @uptime	845816
 >select	0
-=	乛乗丘丿		0	0	0	1	0	0	0	0		28	0	-1	0	0	-1	0	0
+=	乛乗丘丿		0	0	0	1	0	0	0	0		34	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		28	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		34	0	-1	0	0	-1	0	0
 @uptime	845864
 >select	0
-=			0	0	0	0	0	0	0	0		28	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		34	0	-1	0	0	-1	0	0
 @uptime	846595
 >key	5
-=		l	0	0	1	1	0	28	0	1		29	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		35	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
 >key	3
-=		le	0	0	0	1	0	4	0	1		30	0	-1	0	0	-1	0	0
+=		le	0	0	0	1	0	4	0	1		36	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
 y	le	ke	j	k	l
 >key	1
-=		le	0	0	0	1	0	4	0	1		30	0	-1	0	0	-1	0	0
+=		le	0	0	0	1	0	4	0	1		36	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
 y	le	ke	j	k	l
 >key	9
-=		le'y	0	0	1	1	0	9	0	1		30	0	-1	0	0	-1	0	0
+=		le'y	0	0	1	1	0	9	0	1		36	0	-1	0	0	-1	0	0
 c	世丑	乞亼	世亸	世仇	世仈
 y	le	ke	j	k	l
 >key	4
-=		le'yi	0	0	1	1	0	9	0	1		30	0	-1	0	0	-1	0	0
+=		le'yi	0	0	1	1	0	9	0	1		36	0	-1	0	0	-1	0	0
 c	世丑	乞亼	丒丑	世𠜎	世亰
 y	le	ke	j	k	l
 >key	4
-=		le'yi h	0	0	1	1	0	12	0	1		30	0	-1	0	0	-1	0	0
+=		le'yi h	0	0	1	1	0	12	0	1		36	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	乞亼乂
 y	le	ke	j	k	l
 @uptime	846665
 >key	2
-=		le'yi ha	0	0	1	1	0	11	0	1		30	0	-1	0	0	-1	0	0
+=		le'yi ha	0	0	1	1	0	11	0	1		36	0	-1	0	0	-1	0	0
 c	乞亼义	乞亼乇	世亰义	世丑义	世丑乇
 y	le	ke	j	k	l
 @uptime	847314
 >key	6
-=		le'xi hao	0	0	1	1	0	11	0	1		30	0	-1	0	0	-1	0	0
+=		le'xi hao	0	0	1	1	0	11	0	1		36	0	-1	0	0	-1	0	0
 c	世亰义	乞亼义	世丑义	乞亼乇	丒丑义
 y	le	ke	j	k	l
 >select	0
-=	世亰义		0	0	0	1	1	1	0	1		31	0	-1	0	0	-1	0	0
+=	世亰义		0	0	0	1	1	1	0	1		37	0	-1	0	0	-1	0	0
 c	什
 @uptime	847894
 >select	0
-=	什		0	0	0	1	1	1	0	1		31	0	-1	0	0	-1	0	0
+=	什		0	0	0	1	1	1	0	1		37	0	-1	0	0	-1	0	0
 c	亍
 @uptime	848405
 >select	0
-=	亍		0	0	0	1	1	1	0	1		31	0	-1	0	0	-1	0	0
+=	亍		0	0	0	1	1	1	0	1		37	0	-1	0	0	-1	0	0
 c	乱丌
 >bs
-=			0	0	0	0	0	0	0	0		31	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		37	0	-1	0	0	-1	0	0
 @uptime	848540
 >bs
-=			0	0	0	0	0	0	0	0		31	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		37	0	-1	0	0	-1	0	0
 @uptime	848919
 >bs
-=			0	0	0	0	0	0	0	0		31	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		37	0	-1	0	0	-1	0	0
 @uptime	849068
 >bs
-=			0	0	0	0	0	0	0	0		31	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		37	0	-1	0	0	-1	0	0
 @uptime	849814
 >bs
-=			0	0	0	0	0	0	0	0		31	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		37	0	-1	0	0	-1	0	0
 @uptime	849850
 >bs
-=			0	0	0	0	0	0	0	0		31	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		37	0	-1	0	0	-1	0	0
 @uptime	850249
 >bs
-=			0	0	0	0	0	0	0	0		31	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		37	0	-1	0	0	-1	0	0
 >bs
-=			0	0	0	0	0	0	0	0		31	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		37	0	-1	0	0	-1	0	0
 ?why	0
 Q	-
 >key	2
-=		a	0	0	1	1	0	37	0	1		32	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		38	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 >key	8
-=		bu	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
+=		bu	0	0	1	1	0	10	0	1		39	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
 y	bu	cu	a	b	c
 @uptime	851165
 >syllable	2	2
-=		bu	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
+=		bu	0	0	1	1	0	10	0	1		39	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
 y	bu	cu	a	b	c
 ?cand	0	8
@@ -13664,7 +13660,7 @@ Q	一
 Q	七		
 Q	丂		
 ?reread
-=		bu	0	0	1	1	0	10	0	1		33	0	-1	0	0	-1	0	0
+=		bu	0	0	1	1	0	10	0	1		39	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	丘	一交
 y	bu	cu	a	b	c
 @uptime	851730
@@ -13672,176 +13668,179 @@ y	bu	cu	a	b	c
 Q	USED	1	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	28		0	0
 @uptime	852155
 >select	0
-=	丙		0	0	0	1	0	0	0	0		34	0	-1	0	0	-1	0	0
+=	丙		0	0	0	1	0	0	0	0		40	0	-1	0	0	-1	0	0
 @uptime	852809
 >select	2
-=			0	0	0	0	0	0	0	0		34	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		40	0	-1	0	0	-1	0	0
 @uptime	853682
 >key	2
-=		a	0	0	1	1	0	37	0	1		35	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		41	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 >key	4
-=		ai	0	0	1	1	0	21	0	1		36	0	-1	0	0	-1	0	0
+=		ai	0	0	1	1	0	21	0	1		42	0	-1	0	0	-1	0	0
 c	一个	2026年12月	丅	万	丈
 y	ai	bi	ci	a	b	c
 @uptime	853800
 >key	9
-=		ai y	0	0	1	1	0	25	0	1		36	0	-1	0	0	-1	0	0
+=		ai y	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	万亾	丅丑	丅亸	丅仇	丅仈
 y	ai	bi	ci	a	b	c
 @uptime	854433
 >key	4
-=		ai yi	0	0	1	1	0	25	0	1		36	0	-1	0	0	-1	0	0
+=		ai yi	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	丅丑	丈丑	丅𠜎	丅亰	丈今
 y	ai	bi	ci	a	b	c
 @uptime	855119
 >key	2
-=		ai xia	0	0	1	1	0	25	0	1		36	0	-1	0	0	-1	0	0
-c	丅亸	丅亶	丈亸	丅亳丄	丅丑一
+=		ai xia	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
+c	丅亸	丅亶	丈亸	丅亳丄	丅丐
 y	ai	bi	ci	a	b	c
 >key	6
-=		ai xian	0	0	1	1	0	25	0	1		36	0	-1	0	0	-1	0	0
+=		ai xian	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	丅亶	丈亶	丅丑下	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 @uptime	855448
 >key	1
-=		ai xian	0	0	1	1	0	25	0	1		36	0	-1	0	0	-1	0	0
+=		ai xian	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	丅亶	丈亶	丅丑下	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 @uptime	856227
 >key	6
-=		ai xian'o	0	0	1	1	0	27	0	1		36	0	-1	0	0	-1	0	0
-c	丅亶乵	一乀亶乵	丅亵乵	丈亶乵	丢亶乵
+=		ai xian'o	0	0	1	1	0	26	0	1		42	0	-1	0	0	-1	0	0
+c	丅亶乵	一乀亶乵	丅亵乵	丈亶乵	丅丑下乵
 y	ai	bi	ci	a	b	c
 @uptime	857133
 >bs
-=		ai xian	0	0	1	1	0	25	0	1		36	0	-1	0	0	-1	0	0
+=		ai xian	0	0	1	1	0	25	0	1		42	0	-1	0	0	-1	0	0
 c	丅亶	丈亶	丅丑下	丅亵	丅亸
 y	ai	bi	ci	a	b	c
 @uptime	857868
 >key	6
-=		ai xian'o	0	0	1	1	0	27	0	1		36	0	-1	0	0	-1	0	0
-c	丅亶乵	一乀亶乵	丅亵乵	丈亶乵	丢亶乵
+=		ai xian'o	0	0	1	1	0	26	0	1		42	0	-1	0	0	-1	0	0
+c	丅亶乵	一乀亶乵	丅亵乵	丈亶乵	丅丑下乵
 y	ai	bi	ci	a	b	c
 @uptime	858592
 >select	0
-=	丅亶乵		0	0	0	1	1	3	0	1		37	0	-1	0	0	-1	0	0
-c	亴乲乾	丙亀举不	么
+=	丅亶乵		0	0	0	1	1	2	0	1		43	0	-1	0	0	-1	0	0
+c	丙亀举不	么
 @uptime	859188
 >select	0
-=	亴乲乾		0	0	0	1	1	4	0	1		37	0	-1	0	0	-1	0	0
-c	亝	丿乓亖	乃	七乂亶丂
+=	丙亀举不		0	0	0	1	1	2	0	1		43	0	-1	0	0	-1	0	0
+c	乮	乌不介五
 >select	0
-=	亝		0	0	0	1	1	2	0	1		37	0	-1	0	0	-1	0	0
-c	乗	乞亼
+=	乮		0	0	0	1	1	1	0	1		43	0	-1	0	0	-1	0	0
+c	仄
 >key	2
-=		a	0	0	1	1	0	37	0	1		38	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		44	0	-1	0	0	-1	0	0
 c	一	七	😀	😁	世
 y	a	b	c
 @uptime	859953
 >key	8
-=		bu	0	0	1	1	0	10	0	1		39	0	-1	0	0	-1	0	0
+=		bu	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
 c	丙	丗	一亦	一交	丘
 y	bu	cu	a	b	c
 >select	0
-=	丙		0	0	0	1	0	0	0	0		40	0	-1	0	0	-1	0	0
+=	丙		0	0	0	1	0	0	0	0		46	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		40	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		46	0	-1	0	0	-1	0	0
 @uptime	860270
 >select	0
-=			0	0	0	0	0	0	0	0		40	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		46	0	-1	0	0	-1	0	0
 >key	9
-=		y	0	0	1	1	0	45	0	1		41	0	-1	0	0	-1	0	0
+=		y	0	0	1	1	0	45	0	1		47	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
 y	w	x	y	z
 @uptime	860970
 >key	4
-=		yi	0	0	1	1	0	28	0	1		42	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		48	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
 y	yi	xi	zi	w	x	y	z
 >key	2
-=		xia	0	0	1	1	0	26	0	1		43	0	-1	0	0	-1	0	0
+=		xia	0	0	1	1	0	26	0	1		49	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丑一	丐
 y	xia	zha	xi	yi	zi	w	x	y	z
 >key	6
-=		xian	0	0	1	1	0	25	0	1		44	0	-1	0	0	-1	0	0
+=		xian	0	0	1	1	0	25	0	1		50	0	-1	0	0	-1	0	0
 c	亶	丑下	亵	亸	丐
 y	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	4
-=		xiang	0	0	1	1	0	25	0	1		45	0	-1	0	0	-1	0	0
+=		xiang	0	0	1	1	0	25	0	1		51	0	-1	0	0	-1	0	0
 c	亸	丐	亹	仅	丑丑
 y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >key	6
-=		xiang o	0	0	1	1	0	32	0	1		45	0	-1	0	0	-1	0	0
+=		xiang o	0	0	1	1	0	32	0	1		51	0	-1	0	0	-1	0	0
 c	亸乵	丐乸	丐乷	亸乴	丐乵
 y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 @uptime	861348
 >key	8
-=		zhang ou	0	0	1	1	0	29	0	1		46	0	-1	0	0	-1	0	0
-c	丐乷	亸乴	丐乸	丐乴	亸乸
-y	zhang	xiang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
+=		xiang nv	0	0	1	1	0	29	0	1		51	0	-1	0	0	-1	0	0
+c	亸乴	丐乷	丐乸	丐乴	亸乸
+y	xiang	zhang	xian	zhan	xiao	zhao	xia	zha	xi	yi	zi	w	x	y	z
 >select	0
-=	丐乷		0	0	0	1	0	0	0	0		47	0	-1	0	0	-1	0	0
+=	亸乴		0	0	0	1	1	1	0	1		52	0	-1	0	0	-1	0	0
+c	乌乿丞丅
 >select	0
-=			0	0	0	0	0	0	0	0		47	0	-1	0	0	-1	0	0
+=	乌乿丞丅		0	0	0	1	1	1	0	1		52	0	-1	0	0	-1	0	0
+c	一乤
 @uptime	861968
 >select	0
-=			0	0	0	0	0	0	0	0		47	0	-1	0	0	-1	0	0
+=	一乤		0	0	0	1	1	4	0	1		52	0	-1	0	0	-1	0	0
+c	个	丗亰	九乵为乼	乧乖両亨
 @at	1768304860000
 >key	9
-=		y	0	0	1	1	0	45	0	1		48	0	-1	0	0	-1	0	0
+=		y	0	0	1	1	0	45	0	1		53	0	-1	0	0	-1	0	0
 c	丑	亸	仇	仈	亶
 y	w	x	y	z
 @uptime	862536
 >key	4
-=		yi	0	0	1	1	0	28	0	1		49	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑	亰	𠜎	人	亸
 y	yi	xi	zi	w	x	y	z
 @uptime	863187
 >key	7
-=		yi s	0	0	1	1	0	30	0	1		49	0	-1	0	0	-1	0	0
+=		yi s	0	0	1	1	0	30	0	1		54	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
 y	yi	xi	zi	w	x	y	z
 >key	4
-=		yi sh	0	0	1	1	0	28	0	1		49	0	-1	0	0	-1	0	0
+=		yi sh	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑亃	丑于	丑二	丑丅	丑亟
 y	yi	xi	zi	w	x	y	z
 @uptime	863293
 >key	2
-=		yi sha	0	0	1	1	0	28	0	1		49	0	-1	0	0	-1	0	0
-c	丑亃	丑丅	仈亃	仇亃	𠜎亃
+=		yi sha	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
+c	丑亃	丑丅	仈亃	仇亃	丑亅
 y	yi	xi	zi	w	x	y	z
 >key	6
-=		yi shan	0	0	1	1	0	28	0	1		49	0	-1	0	0	-1	0	0
-c	丑亃	丑丅	仈亃	仇亃	𠜎亃
+=		yi shan	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
+c	丑亃	丑丅	仈亃	仇亃	丑亅
 y	yi	xi	zi	w	x	y	z
 >key	4
-=		yi shang	0	0	1	1	0	28	0	1		49	0	-1	0	0	-1	0	0
-c	丑丅	丑亃	仈亃	仇亃	𠜎亃
+=		yi shang	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
+c	丑丅	丑亃	仈亃	仇亃	丑亅
 y	yi	xi	zi	w	x	y	z
 @uptime	864079
 >key	9
-=		yi shang y	0	0	1	1	0	28	0	1		49	0	-1	0	0	-1	0	0
+=		yi shang y	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅亸	丑丅亶
 y	yi	xi	zi	w	x	y	z
 @uptime	864435
 >key	4
-=		yi shang yi	0	0	1	1	0	30	0	1		49	0	-1	0	0	-1	0	0
+=		yi shang yi	0	0	1	1	0	30	0	1		54	0	-1	0	0	-1	0	0
 c	丑丅丑	丑丅仇	丑丅仈	丑丅𠜎	丑亃丑
 y	yi	xi	zi	w	x	y	z
 @uptime	865019
 >key	6
-=		yi shang zho	0	0	1	1	0	28	0	1		49	0	-1	0	0	-1	0	0
+=		yi shang zho	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅亳乩	丑丅丑乵	丑丅仆
 y	yi	xi	zi	w	x	y	z
 >key	6
-=		yi shang zhon	0	0	1	1	0	28	0	1		49	0	-1	0	0	-1	0	0
+=		yi shang zhon	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
 c	丑丅仇	丑丅仈	丑丅仆	丑亃仇	丑亃仈
 y	yi	xi	zi	w	x	y	z
 >key	4
-=		yi shang zhong	0	0	1	1	0	28	0	1		49	0	-1	0	0	-1	0	0
-c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	仈丅仇
+=		yi shang zhong	0	0	1	1	0	28	0	1		54	0	-1	0	0	-1	0	0
+c	丑丅仇	丑丅仈	丑丅仆	丑丅丗	丑亃仇
 y	yi	xi	zi	w	x	y	z
 ?why	0
 Q	USED	6	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	947426494664		0	0
@@ -13850,181 +13849,181 @@ Q	丑丅仇
 Q	丑丅仈		
 Q	丑丅仆		
 Q	丑丅丗		
-Q	仈丅仇		
+Q	丑亃仇		
 @uptime	865554
 >pick	5
-=		丑shang zhong	0	0	1	1	0	11	0	1		50	0	-1	0	0	-1	0	0
+=		丑shang zhong	0	0	1	1	0	11	0	1		55	0	-1	0	0	-1	0	0
 c	丅仇	丅仈	丅仆	丅丗	亃仇
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	qi	pi	ri	si	p	q	r	s
 >pick	2
-=	丑丅仆		0	0	0	1	0	0	0	0		51	0	-1	0	0	-1	0	0
+=	丑丅仆		0	0	0	1	0	0	0	0		56	0	-1	0	0	-1	0	0
 >key	5
-=		l	0	0	1	1	0	28	0	1		52	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		57	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
 >key	8
-=		lv	0	0	1	1	0	7	0	1		53	0	-1	0	0	-1	0	0
+=		lv	0	0	1	1	0	7	0	1		58	0	-1	0	0	-1	0	0
 c	习	乗	乡	乙	不
 y	ju	ku	lu	lv	j	k	l
 >key	1
-=		lv	0	0	1	1	0	7	0	1		53	0	-1	0	0	-1	0	0
+=		lv	0	0	1	1	0	7	0	1		58	0	-1	0	0	-1	0	0
 c	习	乗	乡	乙	不
 y	ju	ku	lu	lv	j	k	l
 @uptime	865961
 >key	2
-=		ju'a	0	0	1	1	0	12	0	1		53	0	-1	0	0	-1	0	0
+=		ju'a	0	0	1	1	0	12	0	1		58	0	-1	0	0	-1	0	0
 c	乗一	乗七	乗世	乗丑	乗丅
 y	ju	ku	lu	lv	j	k	l
 >key	6
-=		ju'an	0	0	1	1	0	12	0	1		53	0	-1	0	0	-1	0	0
+=		ju'an	0	0	1	1	0	12	0	1		58	0	-1	0	0	-1	0	0
 c	乗下	乗丌	乗丑	乗三	乗一乯
 y	ju	ku	lu	lv	j	k	l
 >key	4
-=		ju'ang	0	0	1	1	0	12	0	1		53	0	-1	0	0	-1	0	0
-c	乗丐	乗丑	乗丏	习丑	习丐
+=		ju'ang	0	0	1	1	0	12	0	1		58	0	-1	0	0	-1	0	0
+c	乗丑	乗丐	乗丏	习丑	习丐
 y	ju	ku	lu	lv	j	k	l
 >key	6
-=		ju'ang o	0	0	1	1	0	14	0	1		53	0	-1	0	0	-1	0	0
+=		ju'ang o	0	0	1	1	0	14	0	1		58	0	-1	0	0	-1	0	0
 c	乗丐乵	乗丑下	乗丐书	乗丐下	乗丑乵
 y	ju	ku	lu	lv	j	k	l
 >key	2
-=		ju'ang ma	0	0	1	1	0	12	0	1		53	0	-1	0	0	-1	0	0
-c	乗丐书	乗丐下	乗丑下	乗丑书	乗丐乬丄
+=		ju'ang ma	0	0	1	1	0	12	0	1		58	0	-1	0	0	-1	0	0
+c	乗丐书	乗丑下	乗丐下	乗丑书	乗丐乬丄
 y	ju	ku	lu	lv	j	k	l
 >bs
-=		ju'ang o	0	0	1	1	0	14	0	1		53	0	-1	0	0	-1	0	0
+=		ju'ang o	0	0	1	1	0	14	0	1		58	0	-1	0	0	-1	0	0
 c	乗丐乵	乗丑下	乗丐书	乗丐下	乗丑乵
 y	ju	ku	lu	lv	j	k	l
 >key	2
-=		ju'ang ma	0	0	1	1	0	12	0	1		53	0	-1	0	0	-1	0	0
-c	乗丐书	乗丐下	乗丑下	乗丑书	乗丐乬丄
+=		ju'ang ma	0	0	1	1	0	12	0	1		58	0	-1	0	0	-1	0	0
+c	乗丐书	乗丑下	乗丐下	乗丑书	乗丐乬丄
 y	ju	ku	lu	lv	j	k	l
 @uptime	866390
 >select	0
-=	乗丐书		0	0	0	1	1	1	0	1		54	0	-1	0	0	-1	0	0
+=	乗丐书		0	0	0	1	1	1	0	1		59	0	-1	0	0	-1	0	0
 c	不乕乳
 >select	0
-=	不乕乳		0	0	0	1	0	0	0	0		54	0	-1	0	0	-1	0	0
+=	不乕乳		0	0	0	1	0	0	0	0		59	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		54	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		59	0	-1	0	0	-1	0	0
 >key	7
-=		s	0	0	1	1	0	50	0	1		55	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		60	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
 y	p	q	r	s
 @uptime	867134
 >key	4
-=		sh	0	0	1	1	0	41	0	1		56	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		61	0	-1	0	0	-1	0	0
 c	亃	于	二	丅	亟
 y	qi	pi	ri	si	p	q	r	s
 >key	4
-=		shi	0	0	1	1	0	26	0	1		57	0	-1	0	0	-1	0	0
+=		shi	0	0	1	1	0	26	0	1		62	0	-1	0	0	-1	0	0
 c	于	二	些	一	亚
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	4
-=		shi h	0	0	1	1	0	31	0	1		57	0	-1	0	0	-1	0	0
+=		shi h	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
 c	二义	二乂	二之	些义	一义
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	867390
 >key	2
-=		shi ha	0	0	1	1	0	31	0	1		57	0	-1	0	0	-1	0	0
+=		shi ha	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
 c	二义	些义	一义	于义	二乇
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	867830
 >key	6
-=		shi hao	0	0	1	1	0	31	0	1		57	0	-1	0	0	-1	0	0
-c	二义	些义	一义	于义	二乇
+=		shi hao	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
+c	二义	些义	于义	一义	二乇
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	868644
 >key	5
-=		shi hao l	0	0	1	1	0	31	0	1		57	0	-1	0	0	-1	0	0
-c	二义世	二义乓	二义乑	二义丒	些义世
+=		shi hao l	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
+c	二义世	二义乓	二义乑	二义丒	二义乛
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	8
-=		shi hao ju	0	0	1	1	0	31	0	1		57	0	-1	0	0	-1	0	0
-c	二义乗	些义乗	一义乗	于义乗	亍义乗
+=		shi hao ju	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
+c	二义乗	些义乗	于义乗	一义乗	二乇乗
 y	shi	qi	pi	ri	si	p	q	r	s
 >key	4
-=		shi hao ju h	0	0	1	1	0	32	0	1		57	0	-1	0	0	-1	0	0
-c	二义乗义	一义乗丿	二义乗丿	二义乗乂	些义乗义
+=		shi hao ju g	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
+c	二义乗丿	二义乗义	二义乗乂	二义乗之	些义乗义
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	869479
 >key	3
-=		shi hao ju ge	0	0	1	1	0	31	0	1		57	0	-1	0	0	-1	0	0
-c	二义乗丿	一义乗丿	些义乗丿	于义乗丿	二义乗之
+=		shi hao ju ge	0	0	1	1	0	31	0	1		62	0	-1	0	0	-1	0	0
+c	二义乗丿	二义乗之	二义乗乀	些义乗丿	于义乗丿
 y	shi	qi	pi	ri	si	p	q	r	s
 @uptime	869618
 >select	0
-=	二义乗丿		0	0	0	1	0	0	0	0		58	0	-1	0	0	-1	0	0
+=	二义乗丿		0	0	0	1	0	0	0	0		63	0	-1	0	0	-1	0	0
 @uptime	869753
 >select	0
-=			0	0	0	0	0	0	0	0		58	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		63	0	-1	0	0	-1	0	0
 >select	0
-=			0	0	0	0	0	0	0	0		58	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		63	0	-1	0	0	-1	0	0
 >bs
-=			0	0	0	0	0	0	0	0		58	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		63	0	-1	0	0	-1	0	0
 @uptime	869781
 >bs
-=			0	0	0	0	0	0	0	0		58	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		63	0	-1	0	0	-1	0	0
 @uptime	870290
 ?why	0
 Q	-
 >key	5
-=		l	0	0	1	1	0	28	0	1		59	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		64	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
 @uptime	871074
 >key	2
-=		la	0	0	0	1	0	5	0	1		60	0	-1	0	0	-1	0	0
+=		la	0	0	0	1	0	5	0	1		65	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	ka	la	j	k	l
 @uptime	871954
 >bs
-=		l	0	0	1	1	0	28	0	1		61	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		66	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
 y	j	k	l
 >key	2
-=		la	0	0	0	1	0	5	0	1		62	0	-1	0	0	-1	0	0
+=		la	0	0	0	1	0	5	0	1		67	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	ka	la	j	k	l
 @uptime	872478
 >key	4
-=		lai	0	0	0	1	0	5	0	1		63	0	-1	0	0	-1	0	0
+=		lai	0	0	0	1	0	5	0	1		68	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚	乜
 y	lai	kai	ka	la	j	k	l
 >key	5
-=		lai l	0	0	1	1	0	10	0	1		63	0	-1	0	0	-1	0	0
+=		lai l	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
 y	lai	kai	ka	la	j	k	l
 >key	8
-=		lai ju	0	0	1	1	0	10	0	1		63	0	-1	0	0	-1	0	0
+=		lai ju	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
 y	lai	kai	ka	la	j	k	l
 @uptime	873319
 >bs
-=		lai l	0	0	1	1	0	10	0	1		63	0	-1	0	0	-1	0	0
+=		lai l	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛世	乛乓	乛乑	乛丒	九也
 y	lai	kai	ka	la	j	k	l
 >key	8
-=		lai ju	0	0	1	1	0	10	0	1		63	0	-1	0	0	-1	0	0
+=		lai ju	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛乗	九乗	丏乗	乚乗	乛习
 y	lai	kai	ka	la	j	k	l
 @uptime	873496
 >key	3
-=		lai lve	0	0	1	1	0	10	0	1		63	0	-1	0	0	-1	0	0
+=		lai lve	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛习	丏习	九习	乛乗丯	乚习
 y	lai	kai	ka	la	j	k	l
 >key	2
-=		lai ju da	0	0	1	1	0	10	0	1		63	0	-1	0	0	-1	0	0
+=		lai ju da	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛乗丘	九乗丘	丏乗丘	乚乗丘	乛习一
 y	lai	kai	ka	la	j	k	l
 @uptime	873957
 >key	4
-=		lai lve ai	0	0	1	1	0	10	0	1		63	0	-1	0	0	-1	0	0
+=		lai lve ai	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛习丅	乛乙一乀	乛乗丘丿	乛乗丘义	丏习丅
 y	lai	kai	ka	la	j	k	l
 @uptime	874291
 >key	3
-=		lai ju da ge	0	0	1	1	0	10	0	1		63	0	-1	0	0	-1	0	0
+=		lai ju da ge	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
 y	lai	kai	ka	la	j	k	l
 @uptime	875112
@@ -14039,14 +14038,14 @@ Q	九
 Q	丏		
 @uptime	875468
 ?reread
-=		lai ju da ge	0	0	1	1	0	10	0	1		63	0	-1	0	0	-1	0	0
+=		lai ju da ge	0	0	1	1	0	10	0	1		68	0	-1	0	0	-1	0	0
 c	乛乗丘丿	乛乙一乀	乛乗丘之	乛乗丘乀	乛乗丘乂
 y	lai	kai	ka	la	j	k	l
 @uptime	875706
 ?why	0
 Q	USED	5	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	524583243		0	0
 >select	0
-=	乛乗丘丿		0	0	0	1	0	0	0	0		64	0	-1	0	0	-1	0	0
+=	乛乗丘丿		0	0	0	1	0	0	0	0		69	0	-1	0	0	-1	0	0
 @uptime	875730
 >key	 
-=			0	0	0	0	0	0	0	0		64	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		69	0	-1	0	0	-1	0	0
