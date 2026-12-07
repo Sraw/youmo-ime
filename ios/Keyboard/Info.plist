@@ -38,5 +38,7 @@
 		<key>NSExtensionPrincipalClass</key>
 		<string>$(PRODUCT_MODULE_NAME).KeyboardViewController</string>
 	</dict>
+	<key>YoumoAppGroup</key>
+	<string>$(YOUMO_APP_GROUP)</string>
 </dict>
 </plist>

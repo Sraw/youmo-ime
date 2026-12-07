@@ -33,6 +33,17 @@ struct HomeView: View {
                         .lineLimit(2...5)
                         .focused($focused)
                         .accessibilityIdentifier("field")
+                    #if DEBUG
+                    // the tests' stand-in for the word page beside the keyboard (iPad split view): the store taken
+                    // for `-holdStoreMs <ms>`, the keyboard shown meanwhile
+                    let hold = UserDefaults.standard.integer(forKey: "holdStoreMs")
+                    if hold > 0 {
+                        Button("占用词库") {
+                            LearnedWords.run({ _ in Thread.sleep(forTimeInterval: Double(hold) / 1000) }, done: { _ in })
+                        }
+                        .accessibilityIdentifier("holdStore")
+                    }
+                    #endif
                 }
                 Section("文字包") {
                     Text(status).font(.footnote).accessibilityIdentifier("packStatus")

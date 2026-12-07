@@ -140,6 +140,7 @@ final class KeyboardViewController: UIInputViewController {
         learning = hasFullAccess && !(proxy.textContentType.map { unlearned.contains($0) } ?? false)
         field = (proxy.textContentType, proxy.keyboardType)
         Typing.shared.startField(owner: self)
+        Typing.shared.dropped = { [weak self] in self?.bar.show(Typing.Shown.empty) }
         apply(Typing.shared.reset(), key: nil)
         updateEnter()
     }

@@ -9,7 +9,7 @@ use std::fs::{File, OpenOptions, TryLockError};
 use std::io::ErrorKind as IoKind;
 use std::os::fd::IntoRawFd;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicI32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use youmo_engine::runtime::im;
@@ -235,15 +235,30 @@ fn lock_user_dir(dir: &Path, wait: Duration) -> Result<Option<File>, OpenError> 
 /// A user directory's lock as held, shared with what lets go of it later: the thread waiting out writes that
 /// outlast a close, and the platform's last word before the process is suspended ([StoreLock::let_go]).
 #[derive(Clone, Default)]
-pub struct StoreLock(Arc<Mutex<Option<File>>>);
+pub struct StoreLock {
+    file: Arc<Mutex<Option<File>>>,
+    // the engine's own close returned: what may still write is its threads' work on files beside the log
+    closed: Arc<AtomicBool>,
+}
 
 impl StoreLock {
     pub(crate) fn new(file: Option<File>) -> StoreLock {
-        StoreLock(Arc::new(Mutex::new(file)))
+        StoreLock { file: Arc::new(Mutex::new(file)), closed: Arc::new(AtomicBool::new(false)) }
     }
 
     fn file(&self) -> std::sync::MutexGuard<'_, Option<File>> {
-        self.0.lock().unwrap_or_else(|p| p.into_inner())
+        self.file.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    pub(crate) fn engine_closed(&self) {
+        self.closed.store(true, Ordering::SeqCst);
+    }
+
+    /// [close] (the engine's own close, which may fold and rename in place), the lock its own until it returns.
+    pub(crate) fn closing<T>(&self, close: impl FnOnce() -> T) -> T {
+        let r = close();
+        self.engine_closed();
+        r
     }
 
     pub fn held(&self) -> bool {
@@ -252,10 +267,15 @@ impl StoreLock {
 
     /// Waits up to [wait] for the writes a close left running to end, then lets go anyway; true if they ended
     /// first. For a process about to be suspended: iOS kills one holding a lock in a shared container (0xdead10cc).
+    /// An engine not yet closed keeps it (false): its close may still fold and rename over what another process
+    /// wrote meanwhile, and a process killed holding the lock writes nothing more.
     pub fn let_go(&self, wait: Duration) -> bool {
         let until = Instant::now() + wait;
         while self.held() && Instant::now() < until {
             std::thread::sleep(Duration::from_millis(10));
+        }
+        if !self.closed.load(Ordering::SeqCst) {
+            return !self.held();
         }
         self.file().take().is_none()
     }
@@ -269,6 +289,12 @@ impl StoreLock {
             lock.file().take();
         });
     }
+}
+
+// the tests' look into close_awaiting while the engine closes (that the lock is not yet to be let go of)
+#[cfg(test)]
+thread_local! {
+    pub(crate) static IN_CLOSE: std::cell::RefCell<Option<Box<dyn FnMut()>>> = const { std::cell::RefCell::new(None) };
 }
 
 /// Full pinyin on one engine, on the thread that opened it (the binding refuses others).
@@ -516,7 +542,14 @@ impl Typist {
         mut writes: impl FnMut(u64) -> bool + Send + 'static,
     ) -> Result<bool, String> {
         self.closed = true;
-        let closed = self.engine.close_engine().map_err(|e| describe(&e));
+        let closed = self
+            .lock
+            .closing(|| {
+                #[cfg(test)]
+                IN_CLOSE.with(|probe| probe.borrow_mut().as_mut().map(|f| f()));
+                self.engine.close_engine()
+            })
+            .map_err(|e| describe(&e));
         let written = writes(timeout_ms);
         if written {
             self.lock.file().take();

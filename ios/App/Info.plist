@@ -28,5 +28,7 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>YoumoAppGroup</key>
+	<string>$(YOUMO_APP_GROUP)</string>
 </dict>
 </plist>

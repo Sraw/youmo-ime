@@ -16,6 +16,9 @@ settings:
     "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
     DEVELOPMENT_TEAM: ""
     ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # the App Group: a free Apple ID's personal team cannot have this one, so a device build for it passes its own
+    # (xcodebuild YOUMO_APP_GROUP=group.<something unique>); the entitlements and Shared.group both read it
+    YOUMO_APP_GROUP: group.io.github.sraw.youmo
     # the engine is built for Apple silicon simulators alone
     "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
 targets:
@@ -35,6 +38,7 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: 幽默输入法
+        YoumoAppGroup: $(YOUMO_APP_GROUP)
         CFBundleDevelopmentRegion: zh-Hans
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
@@ -42,7 +46,7 @@ targets:
     entitlements:
       path: App/Youmo.entitlements
       properties:
-        com.apple.security.application-groups: [group.io.github.sraw.youmo]
+        com.apple.security.application-groups: ["$(YOUMO_APP_GROUP)"]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo
   YoumoKeyboard:
@@ -60,6 +64,7 @@ targets:
       path: Keyboard/Info.plist
       properties:
         CFBundleDisplayName: 幽默输入法
+        YoumoAppGroup: $(YOUMO_APP_GROUP)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
@@ -73,7 +78,7 @@ targets:
     entitlements:
       path: Keyboard/YoumoKeyboard.entitlements
       properties:
-        com.apple.security.application-groups: [group.io.github.sraw.youmo]
+        com.apple.security.application-groups: ["$(YOUMO_APP_GROUP)"]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.keyboard
   YoumoUITests:
