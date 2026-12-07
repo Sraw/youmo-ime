@@ -2,7 +2,7 @@
 //! across opens, and the marks typed for keys the engine leaves.
 
 use crate::opener::Opener;
-use crate::typist::{Key, LearnedWord, OpenError, Reply, StoreLock, Typist, mark};
+use crate::typist::{IN_CLOSE, Key, LearnedWord, OpenError, Reply, StoreLock, Typist, mark};
 use std::fs::{File, Permissions};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -186,7 +186,10 @@ fn one_open_at_a_time_on_a_user_directory() {
 fn held(dir: &Path) -> StoreLock {
     let f = File::create(format!("{}.lock", dir.display())).unwrap();
     f.try_lock().unwrap();
-    StoreLock::new(Some(f))
+    let store = StoreLock::new(Some(f));
+    // its engine closed, its writes running
+    store.engine_closed();
+    store
 }
 
 #[test]
@@ -222,6 +225,50 @@ fn let_go_lets_go_after_the_wait_either_way() {
     assert!(!store.held());
     assert!(Typist::open(&p, Some(&dir), ZONE, NOW).is_ok());
     assert!(store.let_go(Duration::ZERO), "nothing left to wait for");
+}
+
+#[test]
+fn an_open_engine_keeps_its_store_through_a_let_go() {
+    // as a keyboard told it is to be suspended before its main thread closed the engine: let go of, the close would
+    // fold and rename over what another process wrote meanwhile
+    let p = pack("open-letgo");
+    let dir = scratch("open-letgo-user");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    typed(&mut t, "ni");
+    t.pick(4, true).unwrap();
+    let store = t.store();
+    let t0 = Instant::now();
+    assert!(!store.let_go(Duration::from_millis(30)), "not let go");
+    assert!(t0.elapsed() >= Duration::from_millis(30), "waited for a close first");
+    assert!(store.held());
+    assert_eq!(Typist::open(&p, Some(&dir), ZONE, NOW).err(), Some(OpenError::Busy), "no other process has it");
+    assert!(t.key(Key::Char('n'), true).is_ok(), "typing goes on");
+    assert!(t.close(5000).unwrap());
+    assert!(store.let_go(Duration::ZERO), "closed: nothing left to wait for");
+    assert!(Typist::open(&p, Some(&dir), ZONE, NOW).is_ok());
+    // during the engine's own close in close (its fold's rename), still not to be let go of
+    let dir = scratch("closing-user");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    let store = t.store();
+    let looked = Arc::new(AtomicBool::new(false));
+    let (s, l) = (store.clone(), looked.clone());
+    IN_CLOSE.with(|probe| {
+        *probe.borrow_mut() = Some(Box::new(move || {
+            assert!(!s.let_go(Duration::ZERO), "not while the engine closes");
+            assert!(s.held());
+            l.store(true, Ordering::SeqCst);
+        }))
+    });
+    let closed = t.close(5000);
+    IN_CLOSE.with(|probe| probe.borrow_mut().take());
+    assert!(closed.unwrap());
+    assert!(looked.load(Ordering::SeqCst), "close went through closing");
+    assert!(!store.held(), "let go once it closed");
+    drop(t);
+    // memory alone has no store to keep
+    let m = Typist::open(&p, None, ZONE, NOW).unwrap();
+    assert!(!m.store().held());
+    assert!(m.store().let_go(Duration::ZERO));
 }
 
 #[test]

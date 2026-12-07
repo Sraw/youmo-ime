@@ -12,18 +12,26 @@ enum LearnedWords {
     /// wants); the result back on the main thread. Kept running in the background meanwhile: an app suspended
     /// holding the store's lock is killed (0xdead10cc).
     static func run<T>(_ f: @escaping (Keyboard) throws -> T, done: @escaping (Result<T, Error>) -> Void) {
-        // both ends on the main thread; past its time, ended so the app is not killed for overrunning it
+        // both ends on the main thread
         var task = UIBackgroundTaskIdentifier.invalid
         let end = {
             if task != .invalid { UIApplication.shared.endBackgroundTask(task) }
             task = .invalid
         }
-        task = UIApplication.shared.beginBackgroundTask(withName: "learned words", expirationHandler: end)
+        let use = StoreUse()
+        // past its time with the store held, the queue ends the task once it lets go: the app may be killed first,
+        // which writes nothing more, where a let-go under the engine would leave its close to write unlocked
+        task = UIApplication.shared.beginBackgroundTask(withName: "learned words") {
+            if use.expire() { end() }
+        }
         queue.async {
             let result = Result { () throws -> T in
                 guard let pack = Shared.pack, FileManager.default.fileExists(atPath: pack.path) else {
                     throw TypingError.Failed(message: "还没有文字包")
                 }
+                guard use.begin() else { throw TypingError.Failed(message: "没读到词库，请再试一次") }
+                defer { use.finish() }
+                Shared.wantStore()
                 let engine = try Keyboard(data: pack.path, userDir: Shared.learningDir()?.path,
                                           offsetMs: Shared.offsetMs, lockWaitMs: Shared.appLockWaitMs)
                 defer {
@@ -35,6 +43,33 @@ enum LearnedWords {
                 done(result)
                 end()
             }
+        }
+    }
+}
+
+/// Whether the queue holds the store, and whether the background time ran out: set on two threads.
+private final class StoreUse {
+    private let lock = NSLock()
+    private var holding = false
+    private var expired = false
+
+    /// false once expired: the store is not opened then.
+    func begin() -> Bool {
+        lock.withLock {
+            holding = !expired
+            return holding
+        }
+    }
+
+    func finish() {
+        lock.withLock { holding = false }
+    }
+
+    /// Whether the task may end now, the store not held.
+    func expire() -> Bool {
+        lock.withLock {
+            expired = true
+            return !holding
         }
     }
 }

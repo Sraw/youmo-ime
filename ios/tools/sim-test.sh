@@ -5,7 +5,9 @@
 # it. At each step the tests stop for a screenshot (simctl io) and the keyboard process's footprint; a step named
 # `*-restart-keyboard` also kills the keyboard process. Shuts the simulator down at the end.
 #   ios/tools/sim-test.sh <text.youmopack> [test]   test: one of TypingUITests' (test1Import, test2Nihao, test3Cursor,
-#                                                    test4Learning, test5Levels, testNoFullAccess), or all (default)
+#                                                    test4Learning, test5Levels, test6HostEnded, test7StoreWanted,
+#                                                    testNoFullAccess), or all (default)
+# SIM_NAME: the simulator, made if missing (default youmo-ios-test); another name for a run beside another worktree's.
 # SHOTS: where the screenshots and footprint.txt go (default dev/design/port-ios-shots).
 # LEVEL_LIMIT_MB: test5Levels fails the run when a level's peak footprint passes it (default 46: the ~48 MB said
 # of a keyboard's limit, less a margin; a Debug build on the simulator).
@@ -19,7 +21,7 @@ SHOTS=${SHOTS:-$IOS/../dev/design/port-ios-shots}
 LEVEL_LIMIT_MB=${LEVEL_LIMIT_MB:-46}
 STEPS=$IOS/build/steps
 APP=$IOS/build/dd/Build/Products/Debug-iphonesimulator/Youmo.app
-NAME=youmo-ios-test
+NAME=${SIM_NAME:-youmo-ios-test}
 BUNDLE=io.github.sraw.youmo
 mkdir -p "$SHOTS"
 rm -rf "$STEPS" && mkdir -p "$STEPS"

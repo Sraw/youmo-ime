@@ -176,9 +176,15 @@ impl Keyboard {
     }
 
     /// After a close that returned false: waits up to [timeout_ms] for the writes, then lets go of the learning
-    /// store anyway (a process suspended holding it is killed); true if they ended first. Any thread.
+    /// store anyway (a process suspended holding it is killed); true if they ended first. Any thread. Before the
+    /// close the store is kept (false): let go of then, the close could write over another process's writes.
     pub fn let_go(&self, timeout_ms: u32) -> bool {
         self.store.let_go(Duration::from_millis(u64::from(timeout_ms)))
+    }
+
+    /// Whether this process holds the learning store (none for memory alone, or a store it may not write).
+    pub fn holds_store(&self) -> bool {
+        self.store.held()
     }
 }
 

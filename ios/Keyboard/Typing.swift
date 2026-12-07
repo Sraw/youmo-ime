@@ -1,12 +1,18 @@
 import Foundation
+import os
 
 /// The engine of this keyboard process, made on the main thread when the keyboard shows and closed when it hides or
 /// its host app goes to the background (the engine refuses other threads). Closing lets go of the learning store in
 /// the App Group, so the app can list and delete learned words while the keyboard is away, and a keyboard suspended
-/// by iOS holds no lock there (which iOS kills it for). A new import is seen at the next showing; a pack that failed
-/// is not retried until it changes.
+/// by iOS holds no lock there (which iOS kills it for: 0xdead10cc). An ended host app tells the keyboard nothing, so
+/// it is also closed when the app asks for the store and before a suspension ([Held]). A new import is seen at the
+/// next showing; a pack that failed is not retried until it changes.
 final class Typing {
     static let shared = Typing()
+
+    private init() {
+        Shared.onStoreWanted { Typing.shared.storeWanted() }
+    }
 
     struct Shown {
         var commit = ""
@@ -55,6 +61,19 @@ final class Typing {
     private(set) var keeps = false
     /// A closed engine whose writes outlasted the wait, the store still held by this process until they end.
     private var lingering: Keyboard?
+    /// The engine's hold on the learning store, from its open to the end of its writes; nil without a store.
+    private var held: Held?
+    /// The app took the store while the keyboard was up: reopened without waiting for it, from memory until it is
+    /// had again at a key with nothing on the bar, or at a reset (the main thread is not held up while the app
+    /// lists or deletes). Not tried in the first second after the app asked: the app is to have it first.
+    private var retryStore = false
+    private var wantedAt = Date.distantPast
+    /// Something on the bar (pinyin, candidates or predictions): a reopen would lose it, and the tap meant for it.
+    private var composing = false
+
+    private var storeCooling: Bool { retryStore && Date().timeIntervalSince(wantedAt) < 1 }
+    /// Told when the engine was closed under the keyboard: what the bar shows is of it no more.
+    var dropped: (() -> Void)?
 
     private static let noPack = "没有文字包：在幽默输入法 App 里导入"
 
@@ -96,14 +115,24 @@ final class Typing {
             return
         }
         let t0 = Date()
+        // just after the app asked for the store: memory alone, not taking it before the app does
+        let cooling = storeCooling
         do {
             // the wait is for the app: writes of ours that outlasted the close's 2 s would outlast it too
-            guard let opened = try opener.open(data: pack.path, userDir: Shared.learningDir()?.path,
-                                               offsetMs: Shared.offsetMs,
-                                               lockWaitMs: lingering == nil ? Shared.keyboardLockWaitMs : 0)
+            let wait = lingering == nil && !retryStore ? Shared.keyboardLockWaitMs : 0
+            guard let opened = try opener.open(data: pack.path, userDir: cooling ? nil : Shared.learningDir()?.path,
+                                               offsetMs: Shared.offsetMs, lockWaitMs: wait)
             else { return }
             engine = opened
             keeps = opened.keeps()
+            if opened.holdsStore() {
+                // a busy store opens on memory alone: still to be had again
+                retryStore = false
+                held = Held(store: opened) { [weak self] in
+                    self?.close()
+                    self?.dropped?()
+                }
+            }
             problem = nil
             level = nil
             Shared.log.notice("engine opened in \(Int(Date().timeIntervalSince(t0) * 1000)) ms, \(id.size) bytes")
@@ -124,16 +153,32 @@ final class Typing {
     func close() {
         guard let old = engine else { return }
         engine = nil
-        if (try? old.close(timeoutMs: 2000)) == true { return }
+        let held = self.held
+        self.held = nil
+        if (try? old.close(timeoutMs: 2000)) == true {
+            held?.end()
+            return
+        }
         Shared.log.error("the engine's writes outlasted the wait: the store kept until they end")
         lingering = old
-        // the process kept awake while the store is held; told it is to be suspended, it lets go at once
-        ProcessInfo.processInfo.performExpiringActivity(withReason: "learned words written") { expired in
-            _ = old.letGo(timeoutMs: expired ? 0 : 20000)
+        // still kept from suspension meanwhile (told it is to be suspended, the store is let go 2.5 s later)
+        DispatchQueue.global(qos: .utility).async {
+            _ = old.letGo(timeoutMs: 20000)
+            held?.end()
             DispatchQueue.main.async {
                 if self.lingering === old { self.lingering = nil }
             }
         }
+    }
+
+    /// The app opens the store (its word page): ours goes first, even mid-word, as the app is what is in use.
+    private func storeWanted() {
+        guard held != nil else { return }
+        close()
+        retryStore = true
+        wantedAt = Date()
+        composing = false
+        dropped?()
     }
 
     /// Memory runs short (a keyboard over its limit is replaced by the system's): the large model no longer runs.
@@ -154,22 +199,34 @@ final class Typing {
     }
 
     func reset() -> Shown? {
-        call { try $0.reset() }
+        call(clears: true) { try $0.reset() }
     }
 
     func footprintLine() -> String {
-        let mb = Double(Shared.footprintBytes()) / 1_048_576
+        let f = Shared.footprint()
+        let mb = { (b: UInt64) in Double(b) / 1_048_576 }
+        // jetsam's limit: what is left before it, none where there is no limit (the simulator)
+        let left = UInt64(os_proc_available_memory())
+        let limit = left == 0 ? "-" : String(format: "%.1f", mb(f.now + left))
         let mapped = (try? engine?.mapped()) ?? []
-        return String(format: "footprint %.1f MB, level %@, mapped %@", mb, level ?? "-", mapped.joined(separator: " "))
+        return String(format: "footprint %.1f MB, peak %.1f, limit %@, level %@, mapped %@", mb(f.now), mb(f.peak),
+                      limit, level ?? "-", mapped.joined(separator: " "))
     }
 
-    private func call(_ f: (Keyboard) throws -> KeyReply) -> Shown? {
+    /// [clears]: [f] drops what the bar shows anyway (a reopen before it loses nothing).
+    private func call(clears: Bool = false, _ f: (Keyboard) throws -> KeyReply) -> Shown? {
+        if retryStore && engine != nil && (clears || !composing) && !storeCooling { close() }
         // closed while shown (the host app went to the background and came back)
         if engine == nil && owner != nil { prepare() }
         guard let engine else { return nil }
         do {
-            let shown = Shown(try f(engine))
             #if DEBUG
+            let t0 = DispatchTime.now().uptimeNanoseconds
+            #endif
+            let shown = Shown(try f(engine))
+            composing = !shown.preedit.isEmpty || !shown.candidates.isEmpty
+            #if DEBUG
+            Shared.log.notice("keytime \((DispatchTime.now().uptimeNanoseconds - t0) / 1000) us")
             if !shown.commit.isEmpty {
                 Shared.log.notice("\(self.footprintLine(), privacy: .public)")
             }
@@ -181,5 +238,53 @@ final class Typing {
             _ = try? engine.reset()
             return nil
         }
+    }
+}
+
+/// The process kept from suspension while it holds the learning store ([end] once let go of). Told it expires,
+/// [suspending] closes the engine; writes outlasting that go on without the lock, but an engine still open (the main
+/// thread stuck) keeps the store, as its close could write over the app's: killed holding it, it writes nothing more.
+final class Held {
+    private let released = DispatchSemaphore(value: 0)
+    private let lock = NSLock()
+    private var done = false
+
+    init(store: Keyboard, suspending: @escaping () -> Void) {
+        ProcessInfo.processInfo.performExpiringActivity(withReason: "learning store held") { expired in
+            guard expired else {
+                self.released.wait()
+                return
+            }
+            Shared.log.notice("to be suspended with the store held: closing")
+            DispatchQueue.main.async(execute: suspending)
+            // the suspension comes ~5 s after this on a device: a close's writes get 2.5 s, the close itself ~4 s
+            let start = DispatchTime.now().uptimeNanoseconds
+            while self.released.wait(timeout: .now() + 0.1) == .timedOut {
+                let waited = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e9
+                if waited >= 2.5 {
+                    _ = store.letGo(timeoutMs: 0)
+                    if !store.holdsStore() {
+                        self.end()
+                        return
+                    }
+                }
+                if waited >= 4 {
+                    Shared.log.error("to be suspended with the engine still open: the store kept")
+                    return
+                }
+            }
+        }
+    }
+
+    /// The store let go of: the process may be suspended.
+    func end() {
+        let first = lock.withLock {
+            defer { done = true }
+            return !done
+        }
+        guard first else { return }
+        // one for each block that may be waiting: the activity's own, and the one told it expires
+        released.signal()
+        released.signal()
     }
 }

@@ -26,16 +26,17 @@ final class TypingUITests: XCTestCase {
     }
 
     /// The app with the pack in, then our keyboard in its field; [level] the sentence models (nil: as set).
-    private func launch(level: String? = nil) {
-        start(["-focusField"] + (level.map { ["-modelLevel", $0] } ?? []))
+    private func launch(level: String? = nil, _ more: [String] = []) {
+        start(["-focusField"] + (level.map { ["-modelLevel", $0] } ?? []) + more)
         ensurePack()
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
         let n = app.buttons["key-n"]
         // our keyboard, else the globe until it comes (the system's keyboards may be before it)
         for _ in 0..<4 where !n.waitForExistence(timeout: 3) {
-            let globe = app.buttons["Next keyboard"]
-            if globe.exists { globe.tap() }
+            // the globe's label is the system language's
+            let globe = ["Next keyboard", "下一个键盘"].map { app.buttons[$0] }.first { $0.exists }
+            globe?.tap()
         }
         XCTAssertTrue(n.exists, "the keyboard did not show:\n\(app.debugDescription)")
     }
@@ -173,13 +174,18 @@ final class TypingUITests: XCTestCase {
             XCTAssertTrue(candidate("猴").waitForExistence(timeout: 5))
             candidate("猴").tap()
         }
-        XCTAssertEqual(fieldText(), "莫猴莫猴")
+        XCTAssertTrue(fieldText().contains("莫猴莫猴"), fieldText())
     }
 
+    /// The word page, once its listing is read (读取中… until then); 莫猴's row on it.
     private func openWords() -> XCUIElement {
         let link = app.buttons["learnedWords"]
         if !link.isHittable { app.swipeUp() }
         link.tap()
+        XCTAssertTrue(app.navigationBars["学到的词"].waitForExistence(timeout: 10))
+        let reading = app.staticTexts.matching(NSPredicate(format: "label == '读取中…'")).firstMatch
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: reading)
+        waitForExpectations(timeout: 15)
         return app.descendants(matching: .any)["word-莫猴"]
     }
 
@@ -209,15 +215,51 @@ final class TypingUITests: XCTestCase {
         waitForExpectations(timeout: 10)
         // listed again from the store: deleted there, not only from the page
         app.navigationBars.buttons.firstMatch.tap()
-        _ = openWords()
-        XCTAssertTrue(app.staticTexts["wordsNote"].waitForExistence(timeout: 10))
-        XCTAssertFalse(word.exists)
+        // a device's store has more learned words than the test's: 莫猴's row alone is looked for
+        XCTAssertFalse(openWords().exists)
         step("12-deleted")
         app.navigationBars.buttons.firstMatch.tap()
         field.tap()
         type("mohou")
         XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
         XCTAssertNotEqual(app.buttons["cand-0"].label, "莫猴", "the keyboard's next showing has it no more")
+    }
+
+    /// The app takes the store with the keyboard up (the word page beside it on an iPad; here the DEBUG hold of
+    /// 6 s): the keyboard lets go at once and types from memory meanwhile, a prediction tapped then is typed (not
+    /// lost to a reopen under it), and once the app lets go a reset has the store again: what is learned is kept.
+    func test7StoreWanted() {
+        launch(["-holdStoreMs", "6000"])
+        type("nihao")
+        app.buttons["key-space"].tap()
+        XCTAssertEqual(fieldText(), "你好", "typed with the store")
+        let hold = app.buttons["holdStore"]
+        XCTAssertTrue(hold.waitForExistence(timeout: 5))
+        let held = Date()
+        hold.tap()
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 3), "the keyboard still up")
+        type("women")
+        app.buttons["key-space"].tap()
+        XCTAssertEqual(fieldText(), "你好我们", "typed from memory")
+        let prediction = app.buttons["cand-0"]
+        XCTAssertTrue(prediction.waitForExistence(timeout: 5), "a prediction")
+        XCTAssertEqual(preedit, "")
+        let predicted = prediction.label
+        prediction.tap()
+        XCTAssertEqual(fieldText(), "你好我们" + predicted, "the prediction tapped is typed")
+        step("16-store-wanted")
+        Thread.sleep(forTimeInterval: max(0, 7 - Date().timeIntervalSince(held)))
+        // the cursor moved (a reset): the store had again, the app done with it
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+        makeMohou(learning: true)
+        let word = openWords()
+        XCTAssertTrue(word.waitForExistence(timeout: 10), "learned into the store:\n\(app.debugDescription)")
+        word.swipeLeft()
+        let delete = app.buttons["删除"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        delete.tap()
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: word)
+        waitForExpectations(timeout: 10)
     }
 
     /// Footprint by model level, each in a keyboard process of its own (the step kills it once measured, and the
@@ -236,6 +278,24 @@ final class TypingUITests: XCTestCase {
         }
     }
 
+    /// The host app ended three times with the keyboard up, which tells the keyboard nothing: the word page still gets
+    /// the store. (That a device does not kill the keyboard for holding it when suspended is checked by hand.)
+    func test6HostEnded() {
+        for _ in 0..<3 {
+            launch()
+            type("nihao")
+            app.buttons["key-space"].tap()
+            XCTAssertTrue(fieldText().hasSuffix("你好"))
+            app.terminate()
+        }
+        start([])
+        _ = openWords()
+        // a note once read only when nothing is learned or the store did not open (你好 is no learned word)
+        let note = app.staticTexts["wordsNote"]
+        if note.exists { XCTAssertEqual(note.label, "还没有学到的词") }
+        step("15-host-ended")
+    }
+
     /// Without 完全访问 (sim-test.sh takes it away): the bar says so, typing goes on, nothing is learned. Only
     /// that: the simulator does not keep such a keyboard from writing the App Group as a device may, so the lock
     /// it cannot make there is the typist's test (a store that may not be written).
@@ -244,9 +304,9 @@ final class TypingUITests: XCTestCase {
         XCTAssertTrue(preedit.contains("允许完全访问"), "the notice: \(preedit)")
         step("13-no-full-access")
         makeMohou(learning: false)
-        _ = openWords()
-        XCTAssertTrue(app.staticTexts["wordsNote"].waitForExistence(timeout: 10))
-        XCTAssertEqual(app.staticTexts["wordsNote"].label, "还没有学到的词")
+        XCTAssertFalse(openWords().exists, "not learned")
+        let note = app.staticTexts["wordsNote"]
+        if note.exists { XCTAssertEqual(note.label, "还没有学到的词") }
         step("14-nothing-learned")
     }
 }
