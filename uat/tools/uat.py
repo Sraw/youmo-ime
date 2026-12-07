@@ -55,6 +55,14 @@ BUILD = os.environ.get("UAT_BUILD", "debug")
 if BUILD not in ("debug", "release"):
     sys.exit(f"UAT_BUILD={BUILD}: debug or release")
 PKG = "io.github.sraw.youmo" + (".debug" if BUILD == "debug" else "")
+# UAT_G12=1: each case starts by asking the debug build's RustEngineProbe that the engine loaded and mapped its files
+G12 = os.environ.get("UAT_G12") == "1"
+if G12 and BUILD != "debug":
+    sys.exit("UAT_G12=1: on a debug build (its RustEngineProbe)")
+RUST_URI = f"content://{PKG}.rust.engine"
+# G12: what the Rust engine maps as it starts (pinyin's data, english, stroke, charinfo, both models)
+RUST_OPENED = ("engine/pinyin.data", "engine/english.data", "engine/stroke.data", "engine/charinfo.data",
+               "engine/sentence-model.safetensors", "engine/sentence-model-large.safetensors")
 IME = f"{PKG}/org.fcitx.fcitx5.android.input.FcitxInputMethodService"
 MAIN = f"{PKG}/org.fcitx.fcitx5.android.ui.main.MainActivity"
 BROWSER = "org.chromium.webview_shell/.WebViewBrowserActivity"
@@ -1795,6 +1803,29 @@ def guide_done(d):
     app_prefs(d, {"guide_pending": False, "intro_never": True, "intro_seen": ""})
 
 
+def engine_probe(d, method="get", arg=None):
+    """RustEngineProbe's answer as {key: value} (content call's Bundle[{k=v, ...}])"""
+    out = d.sh(f"content call --uri {RUST_URI} --method {method}" + (f" --arg {arg}" if arg else ""))
+    m = re.search(r"Bundle\[\{(.*)\}\]", out)
+    if not m:
+        raise Blocked(f"引擎探针没有回答：{out.strip()[:160]}")
+    return dict(kv.split("=", 1) for kv in re.split(r", (?=\w+=)", m.group(1)) if "=" in kv)
+
+
+def engine_check(d):
+    """UAT_G12: the engine loaded (no failure told) and the files it maps as it starts all mapped. A case
+    without its engine is blocked, never passed"""
+    if not G12:
+        return
+    got = engine_probe(d)
+    if got.get("failed") != "none":
+        raise Blocked(f"引擎没能加载：failed={got.get('failed')} remakes={got.get('remakes')}")
+    mapped = got.get("mapped", "?").split(",")
+    missing = [n for n in RUST_OPENED if n not in mapped]
+    if missing:
+        raise Blocked(f"Rust 引擎没映射上：{missing}（mapped={got.get('mapped')}）")
+
+
 def app_prefs(d, values):
     """the app's preferences file with [values] (bool or str) in place of those keys, the app stopped first
     (a running one writes back what it holds); pushed, as run-as reads /data/local/tmp"""
@@ -1855,6 +1886,7 @@ def reset(d, base, page):
         d.clip_mic()   # what the talks hear: Device.say's clips (the emulator runs with no audio)
     d.open_page("text")   # the engine's first load is waited for on the letters
     ime_ready(d)
+    engine_check(d)
     if base != "B0-设置" and page != "text":
         d.open_page(page)
     if base == "B0-设置":
@@ -2619,7 +2651,8 @@ def write_results(run, cases, version, ports, wall, sheets, voice=True):
            f"440 dpi，简体中文；{len(ports)} 台（{', '.join('emulator-' + p for p in ports)}）；"
            f"实体键盘是 uat/tools/emu-keyboard.sh 的 uinput USB 键盘")
     lines = [f"# {run.name}", "", dev,
-             f"- 包：{ABI} {BUILD}（{PKG}）{version}，{'文字包和语音包' if voice and BUILD == 'debug' else '文字包'}",
+             f"- 包：{ABI} {BUILD}（{PKG}）{version}，{'文字包和语音包' if voice and BUILD == 'debug' else '文字包'}"
+             + ("；UAT_G12=1（每条用例开头经 RustEngineProbe 的 get 核对引擎已加载、文件已映射）" if G12 else ""),
              # the ids of a short rerun say which rows are new; a whole run is just its count
              f"- 跑法：`uat/tools/uat.py run`（最近一次跑 {sum(1 for i in run.ids if run.results.get(i, ('',))[0] != '在别处跑')} 条"
              f"{'：' + ', '.join(run.ids) if len(run.ids) <= 12 else ''}，用时 {wall:.0f} s）；"

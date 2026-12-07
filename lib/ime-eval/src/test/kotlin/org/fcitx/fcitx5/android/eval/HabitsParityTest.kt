@@ -23,7 +23,7 @@ import org.fcitx.fcitx5.android.engine.learn.Take
 import org.fcitx.fcitx5.android.engine.learn.Word
 import org.fcitx.fcitx5.android.engine.learn.Words
 import org.fcitx.fcitx5.android.engine.learn.rankView
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.charset.Charset
@@ -37,8 +37,11 @@ import kotlin.random.Random
  * by [CommitRows] and [KeyedRows], pins, forgets, blocks, undos, imports, the clock moved, and [HabitRanker] asked),
  * and after each act every query of a sample of codes and words (`session-<n>.tsv`); [LastWord] over made-up texts
  * (`last-word.*`); [Simplifier] over the app's OpenCC tables (`simplifier.*`). `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/habits, read by lib/engine-rs/core/tests/habits_parity.rs; mutation cannot see it.
  */
 class HabitsParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinKeepsItsHabitsAsTheGoldenFilesSay() {
@@ -53,9 +56,7 @@ class HabitsParityTest {
     }
 
     private fun same(name: String, expected: String, actual: String) {
-        val (e, a) = expected.lines() to actual.lines()
-        val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-        assertEquals("$name line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+        golden.check(name, expected.lines(), actual.lines())
     }
 
     private fun lines(file: File) = file.readLines().filter { it.isNotEmpty() }

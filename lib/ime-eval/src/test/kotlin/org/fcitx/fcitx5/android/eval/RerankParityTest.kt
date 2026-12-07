@@ -14,7 +14,7 @@ import org.fcitx.fcitx5.android.engine.rerank.geluF
 import org.fcitx.fcitx5.android.engine.rerank.logF
 import org.fcitx.fcitx5.android.engine.rerank.logSumF
 import org.fcitx.fcitx5.android.engine.rerank.quantize
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -27,8 +27,11 @@ import kotlin.random.Random
  * float formulas on edge and random values, files that do not load and why, and a script of scorers, rerankers and
  * gated pickers with each score's bits and each pick, which `cargo test` holds the Rust reranker to.
  * `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/rerank, read by lib/engine-rs/core/tests/rerank_parity.rs; mutation cannot see it.
  */
 class RerankParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinRerankerAsTheGoldenFilesSay() {
@@ -37,8 +40,7 @@ class RerankParityTest {
         for (name in FILES) {
             val e = File(dir, name).readText().lines().filter { it.isNotEmpty() }
             val a = replay(dir, name, e.map { it.substringBefore(RESULT) })
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("$name line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check(name, e, a)
         }
     }
 

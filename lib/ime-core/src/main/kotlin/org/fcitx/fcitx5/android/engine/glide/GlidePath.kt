@@ -47,6 +47,7 @@ class GlidePath(path: FloatArray, private val layout: GlideLayout, private val w
     // a long scribble fits so many prefixes the search would hold the fcitx thread for seconds: capped at [MAX_STEPS]
     var steps = 0
         private set
+    private var probes = 0
 
     private fun distance(i: Int, c: Char) = distances[i * GlideLayout.LETTERS + (c - 'a')]
 
@@ -73,13 +74,18 @@ class GlidePath(path: FloatArray, private val layout: GlideLayout, private val w
         }
         var j = from + 1
         while (j < points && distance(j, c) > weights.near) j++
+        // a scribble's thousands of points would otherwise make each of its million steps look at as many
+        probes += j - from
+        if (probes > MAX_PROBES) return false
         if (j >= points) {
             // not passed near: the last letter may still be where the path ends, as a finger lifts short of a key
             // more often than it turns short of one
             if (from == points - 1 || distance(points - 1, c) > weights.ends) return false
             j = points - 1
         }
+        val nearest = j
         while (j + 1 < points && distance(j + 1, c) <= distance(j, c)) j++
+        probes += j - nearest
         at[depth] = j
         cost[depth] = cost[depth - 1] + distance(j, c)
         distinct[depth] = distinct[depth - 1] + 1
@@ -171,9 +177,16 @@ class GlidePath(path: FloatArray, private val layout: GlideLayout, private val w
 
         // bounds a scribble's search, not a word's: a clean path steps far fewer
         const val MAX_STEPS = 1_000_000
+        // points looked at over a whole search, 32 a step on average: a scribble's thousands of points would otherwise
+        // make each of its million steps scan as many
+        const val MAX_PROBES = 32 * MAX_STEPS
 
         // close enough that no key passed is missed, far enough that many touch points don't slow the search
         private const val STEP = 0.25f
+
+        // a segment's points at most: 1024 keys long, past any keyboard; an infinite or huge one (no app path makes
+        // one) would otherwise ask billions
+        private const val MAX_PARTS = 4096
 
         private const val CORNER_REACH = 3
 
@@ -204,7 +217,7 @@ class GlidePath(path: FloatArray, private val layout: GlideLayout, private val w
                     val py = path[2 * i - 1]
                     val dx = path[2 * i] - px
                     val dy = path[2 * i + 1] - py
-                    val parts = (sqrt(dx * dx + dy * dy) / STEP).toInt()
+                    val parts = (sqrt(dx * dx + dy * dy) / STEP).toInt().coerceAtMost(MAX_PARTS)
                     for (k in 1..parts) {
                         val t = k / (parts + 1f)
                         out += px + dx * t

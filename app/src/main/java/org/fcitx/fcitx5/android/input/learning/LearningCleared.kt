@@ -13,19 +13,20 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 
 /**
  * A record that takes no [rewrites] says to restart the keyboard first: it takes none till the process
- * starts anew, so trying again fails again. Storage full is not that: space freed, the same clear works.
+ * starts anew, so trying again fails again. Storage full is not that: space freed, the same clear works. Nothing done
+ * says [notNow], why there is no record (engineMissing's, read on the main thread).
  */
 @StringRes
-internal fun clearedMessage(cleared: LearningResult?, rewrites: Boolean = true): Int = when (cleared) {
+internal fun clearedMessage(cleared: LearningResult?, rewrites: Boolean = true, @StringRes notNow: Int = R.string.learning_not_now): Int = when (cleared) {
     is LearningResult.Cleared -> R.string.learning_cleared
     LearningResult.Failed -> if (rewrites) R.string.learning_clear_failed else R.string.learning_clear_failed_not_saving
-    else -> R.string.learning_not_now
+    else -> notNow
 }
 
 /** Not marked @StringRes: on a suspend fun lint sees the continuation's Object returned. */
-internal suspend fun HostApi.clearAndTell(op: LearningOp): Int {
+internal suspend fun HostApi.clearAndTell(op: LearningOp, @StringRes notNow: Int = R.string.learning_not_now): Int {
     val cleared = learning(op)
-    return clearedMessage(cleared, rewrites = cleared != LearningResult.Failed || rewritesOrUnknown())
+    return clearedMessage(cleared, rewrites = cleared != LearningResult.Failed || rewritesOrUnknown(), notNow = notNow)
 }
 
 /** Reached only through the [BackupOp] overload: an undo that failed says its own. */

@@ -147,7 +147,7 @@ class Engines(
     private val writes = BackgroundCount()
 
     // counted; by default a fresh thread per compaction, none kept, so logs reopened after close() still have one
-    private val compactions = writes.counted(BackgroundWork.counted(background))
+    private val compactions = writes.counted(BackgroundWork.counted(slowed(background)))
 
     // counted for the debug build's idle signal (BackgroundWork)
     private val warmUps = BackgroundWork.counted(warmUps)
@@ -296,7 +296,7 @@ class Engines(
 
     override fun forgetEnglishWords(texts: Collection<String>) = checked { words.forgetEnglishWords(texts) }
 
-    fun restoreEnglishCorrection(texts: Collection<String>) = checked { words.restoreEnglishCorrection(texts) }
+    override fun restoreEnglishCorrection(texts: Collection<String>) = checked { words.restoreEnglishCorrection(texts) }
 
     /** Counts of words added, blocked and learned that were new, unreadable lines, and words imported. */
     data class Imported(val added: Int, val blocked: Int, val unread: Int, val learned: Int = 0, val imported: Int = 0)
@@ -307,8 +307,7 @@ class Engines(
     /** Oldest first. */
     override fun importBatches(): List<ImportLayer.Batch> = checked { learner.imports.batches() }
 
-    /** Words only imported, of [batch] if given (来自导入). */
-    fun importedWords(batch: Int? = null): List<ImportLayer.Word> = checked { learner.imports.words(batch) }
+    override fun importedWords(batch: Int?): List<ImportLayer.Word> = checked { learner.imports.words(batch) }
 
     /** The user's own words stay; how many went, null for no such batch. */
     override fun dropImport(batch: Int): Int? = checked { learner.imports.drop(batch) }
@@ -316,7 +315,7 @@ class Engines(
     /** 撤销 of [dropImport]: false if the record was reread since. */
     override fun restoreImport(batch: Int): Boolean = checked { learner.imports.restore(batch) }
 
-    fun exportWords(): List<String> = checked { words.exportWords() }
+    override fun exportWords(): List<String> = checked { words.exportWords() }
 
     private val keyboards = HashMap<String, Keyboard>()
     private val sessions = HashMap<String, Session>()
@@ -737,6 +736,21 @@ class Engines(
     }
 
     companion object {
+
+        /**
+         * Tests only: each write of the user's data (compaction, backup) waits this many ms before it starts, so a
+         * restart lands while it is still to do; 0 for none.
+         */
+        @Volatile
+        var slowWrites = 0L
+
+        // counted outside: the wait is part of the write a close waits for
+        private fun slowed(background: Executor) = Executor { work ->
+            background.execute {
+                slowWrites.takeIf { it > 0 }?.let(Thread::sleep)
+                work.run()
+            }
+        }
 
         /** Marks the old table logs read into the record: the clears and the app's backups go by it. */
         const val TABLE_LOGS_READ = "learn.table-logs-read"

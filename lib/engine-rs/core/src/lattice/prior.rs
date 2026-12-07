@@ -3,6 +3,7 @@
 
 use super::WordScorer;
 use crate::data::{DataError, Result, Trigrams, WordLayers, java_min0};
+use std::borrow::Cow;
 
 /// The layer of a word past the dictionary's (a pack's, by [`LayerPrior::layer`]'s index), and the model word a
 /// user word is scored as (`LayerPrior.PackLayers`).
@@ -22,8 +23,9 @@ pub trait PackLayers {
 pub struct LayerPrior<'l> {
     layers: &'l WordLayers<'l>,
     extra: Option<&'l dyn PackLayers>,
-    names: Vec<String>,
-    values: Vec<f32>,
+    // borrowed: a session makes one per decode
+    names: Cow<'l, [String]>,
+    values: Cow<'l, [f32]>,
 }
 
 impl<'l> LayerPrior<'l> {
@@ -32,14 +34,23 @@ impl<'l> LayerPrior<'l> {
         values: Option<Vec<f32>>,
         extra: Option<&'l dyn PackLayers>,
     ) -> Result<Self> {
-        let values = values.unwrap_or_else(|| vec![0.0; layers.count()]);
+        Self::over(layers, values.map(Cow::Owned), extra)
+    }
+
+    /// [new](Self::new) with [values] borrowed.
+    pub fn over(
+        layers: &'l WordLayers<'l>,
+        values: Option<Cow<'l, [f32]>>,
+        extra: Option<&'l dyn PackLayers>,
+    ) -> Result<Self> {
+        let values = values.unwrap_or_else(|| Cow::Owned(vec![0.0; layers.count()]));
         if values.len() != layers.count() {
             return Err(DataError(format!("{} values for {} layers", values.len(), layers.count())));
         }
         if !values.iter().all(|v| v.is_finite()) {
             return Err(DataError(format!("prior {values:?}")));
         }
-        Ok(LayerPrior { layers, extra, names: layers.names.clone(), values })
+        Ok(LayerPrior { layers, extra, names: Cow::Borrowed(&layers.names), values })
     }
 
     /// [spec] as `name=value,...` over [layers]' names then [packs]' (indexed in that order for [extra]); unnamed
@@ -61,7 +72,7 @@ impl<'l> LayerPrior<'l> {
             };
             // NaN and infinities would break the decoder's pruning
             let value = part.split_once('=').and_then(|(_, v)| v.trim().parse::<f32>().ok()).filter(|v| v.is_finite());
-            prior.values[index] = value.ok_or_else(|| DataError(format!("bad prior \"{part}\"")))?;
+            prior.values.to_mut()[index] = value.ok_or_else(|| DataError(format!("bad prior \"{part}\"")))?;
         }
         Ok(prior)
     }
@@ -96,8 +107,8 @@ impl<'l> LayerPrior<'l> {
         if let Some(at) = self.names.iter().position(|n| n == name) {
             return at;
         }
-        self.names.push(name.to_string());
-        self.values.push(0.0);
+        self.names.to_mut().push(name.to_string());
+        self.values.to_mut().push(0.0);
         self.names.len() - 1
     }
 
@@ -111,7 +122,7 @@ impl<'l> LayerPrior<'l> {
 impl std::fmt::Display for LayerPrior<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let mut first = true;
-        for (name, value) in self.names.iter().zip(&self.values).filter(|(_, v)| **v != 0.0) {
+        for (name, value) in self.names.iter().zip(self.values.iter()).filter(|(_, v)| **v != 0.0) {
             if !first {
                 f.write_str(",")?;
             }

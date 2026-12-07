@@ -18,7 +18,8 @@ fun <T> assertRows(rows: Iterable<T>, why: (T) -> String, check: (T) -> Unit) {
             throw e
         } catch (e: Throwable) {
             if (first == null) first = e
-            "${why(row)}: ${e::class.simpleName}: ${e.message}"
+            // a failure carried beside it (a cleanup's) is said on its own row, not only on the first's cause
+            "${why(row)}: ${e::class.simpleName}: ${e.message}" + e.suppressed.joinToString("") { "; also ${it::class.simpleName}: ${it.message}" }
         }
     }
     if (failed.isNotEmpty()) throw AssertionError("${failed.size} row(s) failed:\n" + failed.joinToString("\n"), first)

@@ -62,6 +62,12 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：导出存成 `youmo-words-日期.fxlb`（用户词库页"文件"一节的 **导出**）；选了这个文件后不问并入哪个词库，出的是恢复备份的确认框（写着来源和日期），点 **确定** 按自己的备份合并；导入后「蓝鲸花园」在"手动添加的词"里、「汪小明」在"自动学到的词"里、「时间」在屏蔽的词里；不离开 **词库与短语** 页，用户词库那一行显示的个数已是恢复后的；回测试页点 w a n g x i a o m i n g，第一个是「汪小明」。
 - **JVM**：`LexiconUatTest.anExportImportedElsewhereHasTheAddedBlockedAndLearned`（:lib:ime-eval:uatTest，真数据）（导出的备份字节恢复到新装：头部可读（确认框）、添加的、屏蔽的、学到的各在原处，汪小明第一（文件名和保存界面是系统的））；设备上不跑。
 
+### WD-10b [P1] 导入以前版本导出的文本文件，里面学到的词很多（500 个），每个都学到
+- **前提**：B0-设置；一个以前版本的用户词库导出的文本文件（现在的导出是 `.fxlb`，走 WD-10），里面 500 个学到的词：第一行 `# youmo-words 1`，之后每行 `~ 词 拼音 次数`，拼音的音节用 `'` 连起来（`~ 鲸喵屿 jing'miao'yu 3`），用 `big-words.txt` 前 500 行做（把拼音里的空格换成 `'`）。
+- **操作**：**词库与短语 → 导入词库** 选它；看 **用户词库 → 自动学到的词**；回测试页打第 1、第 201、第 500 个词的拼音。
+- **预期**：导入完成；三个词都在「自动学到的词」里，打它们的拼音时各排第一（一次导入分几块写进学习记录，后面几块的词不丢）。
+- **JVM**：`LexiconUatTest.anExportOfManyLearnedWordsIsLearnedWhole`（:lib:ime-eval:uatTest，真数据，uatRust 在 Rust 引擎上照跑）；设备上不跑。
+
 ### WD-10a [P1] 备份带着导入的词，恢复后仍是那次导入
 <!-- learning: U-101 U-106 -->
 - **前提**：B0-设置，`big-words.txt`（1001 个带拼音的词）已放到"下载"目录；**词库与短语 → 导入词库** 选它，并入"用户词库"（1001 个导入的词）。

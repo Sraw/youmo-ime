@@ -70,6 +70,9 @@ object EngineNotices {
         unseen.clear()
     }
 
+    /** [failedUntilSeen]s of [ids] still waiting for a keyboard dropped: put right before one showed (a pack imported, the engine reloaded). */
+    fun forgetUnseen(@StringRes vararg ids: Int) = ContextCompat.getMainExecutor(appContext).execute { ids.forEach { unseen.remove(it) } }
+
     fun keyboardShown() = ContextCompat.getMainExecutor(appContext).execute {
         if (unseen.isEmpty()) return@execute
         val pending = unseen.toMap()

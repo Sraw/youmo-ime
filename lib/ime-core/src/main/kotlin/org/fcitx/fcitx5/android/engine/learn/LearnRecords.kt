@@ -651,7 +651,8 @@ object LearnRecords {
 
     /** The record [bytes] holds whole (length, type, fields, CRC); one that does not read is kept as type and fields, to be written back as it was. */
     private fun nested(bytes: ByteArray): LearnRecord {
-        decode(bytes)?.let { return it }
+        // only commits are taken back: an undone undo is kept unread, so a made-up log cannot nest them past the stack
+        if (bytes.getOrNull(4) != UNDO) decode(bytes)?.let { return it }
         if (bytes.size < NESTED_OVERHEAD) throw java.io.IOException("an undone record of ${bytes.size} bytes")
         return Unknown(bytes[4], bytes.copyOfRange(5, bytes.size - 4))
     }
@@ -713,7 +714,13 @@ object LearnRecords {
         private var next = kept.keys.maxOrNull()?.plus(1) ?: 0
 
         fun write(record: LearnRecord) {
-            write(encode(record) { tag -> kinds[tag] ?: next++.also { id -> kinds[tag] = id; write(kindRow(id, tag)) } })
+            val bytes = try {
+                encode(record) { tag -> kinds[tag] ?: next++.also { id -> kinds[tag] = id; write(kindRow(id, tag)) } }
+            } catch (_: java.io.UTFDataFormatException) {
+                null
+            }
+            // a row the reader would not take ends the log there, losing all after it: left out, as the store leaves one
+            if (bytes != null && bytes.size <= 4 + RecordFormat.MAX_RECORD + 4) write(bytes)
             // the ids the folded snapshot had, named after its HEAD (which starts kinds anew), each its old kind
             if (record is Head) {
                 for ((id, tag) in kept.entries.sortedBy { it.key }) {

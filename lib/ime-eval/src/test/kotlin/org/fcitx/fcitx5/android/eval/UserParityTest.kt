@@ -45,7 +45,7 @@ import org.fcitx.fcitx5.android.engine.user.HeldWords
 import org.fcitx.fcitx5.android.engine.user.LearningUse
 import org.fcitx.fcitx5.android.engine.user.UserModel
 import org.fcitx.fcitx5.android.engine.user.UserModel.Entry
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -58,8 +58,11 @@ import kotlin.random.Random
  * words of `parity/fixture.data` and scripts of what the app does between their records (counts applied, the model
  * attached anew, words listed, blocked and held, priors, 双拼), with what the Kotlin model and decoder make of them
  * ([UserDump]), which `cargo test` holds the Rust ones to. `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/user, read by lib/engine-rs/core/tests/user_parity.rs; mutation cannot see it.
  */
 class UserParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinUsesLearningAsTheGoldenFilesSay() {
@@ -73,9 +76,7 @@ class UserParityTest {
             val actual = StringBuilder().also {
                 UserDump.run(data, merged.takeIf { n % 2 == 1 }, File(dir, "case-$n.fxlr").readBytes(), UserDump.script(expected), it)
             }.toString()
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("case-$n line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check("case-$n", expected.lines(), actual.lines())
         }
     }
 

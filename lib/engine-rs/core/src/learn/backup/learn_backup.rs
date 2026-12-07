@@ -308,10 +308,33 @@ pub fn replay(bytes: &[u8]) -> (LearnState, HashMap<i32, Text>) {
 
 /// An install id derived from [parts] for a headless file: stable, never 0 nor negative (`origin`).
 pub fn origin(parts: &[&[u8]]) -> i64 {
-    let mut digest = Sha256::new();
+    let mut digest = Origin::new();
     for p in parts {
         digest.update(p);
     }
-    let first = i64::from_be_bytes(digest.digest()[..8].try_into().unwrap()) & i64::MAX;
-    if first != 0 { first } else { 1 }
+    digest.id()
+}
+
+/// [origin] fed a part at a time, so no part need be held past its turn.
+pub struct Origin(Sha256);
+
+impl Origin {
+    pub fn new() -> Self {
+        Origin(Sha256::new())
+    }
+
+    pub fn update(&mut self, part: &[u8]) {
+        self.0.update(part);
+    }
+
+    pub fn id(self) -> i64 {
+        let first = i64::from_be_bytes(self.0.digest()[..8].try_into().unwrap()) & i64::MAX;
+        if first != 0 { first } else { 1 }
+    }
+}
+
+impl Default for Origin {
+    fn default() -> Self {
+        Self::new()
+    }
 }

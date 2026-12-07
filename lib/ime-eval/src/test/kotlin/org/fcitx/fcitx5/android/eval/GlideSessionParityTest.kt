@@ -8,7 +8,7 @@ import org.fcitx.fcitx5.android.engine.data.CodeTable
 import org.fcitx.fcitx5.android.engine.data.PinyinData
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.table.TableDictionary
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -19,8 +19,11 @@ import kotlin.random.Random
  * Kotlin [GlideSessionDump]'s steps over the decoder's fixture, pinyin and 双拼 glides read by PinyinGlide, 五笔 and
  * 仓颉 ones by TableGlide over the table goldens' tables, which `cargo test` holds the Rust port to. This test holds
  * the Kotlin engine to them; `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/glide-session, read by lib/engine-rs/core/tests/glide_session_parity.rs; mutation cannot see it.
  */
 class GlideSessionParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinGlidesAsTheGoldenFilesSay() {
@@ -32,9 +35,7 @@ class GlideSessionParityTest {
             val dictionary = table?.let { load(parity, it) }
             val expected = File(dir, "$name.tsv").readText()
             val actual = StringBuilder().also { GlideSessionDump.run(data, dictionary, table.orEmpty(), script(expected), it) }.toString()
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("$name line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check(name, expected.lines(), actual.lines())
         }
     }
 

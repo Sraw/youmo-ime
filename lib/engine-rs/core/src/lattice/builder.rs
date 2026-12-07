@@ -28,8 +28,39 @@ fn nasals() -> &'static [i32; 3] {
     })
 }
 
-/// Per dictionary node, the longer words its first words look ahead to; None till asked.
-pub type Extensions = Vec<Option<Box<[i32]>>>;
+/// Per dictionary node, the longer words its first words look ahead to, none till asked: one pool of them all and,
+/// once a node is asked, where each node's start (4 bytes a node, as Kotlin's references, not a slice's 16).
+pub struct Extensions {
+    nodes: usize,
+    // 0: not asked; else 1 + where the node's start in [pool]; its length is the node's look-ahead words
+    at: Vec<u32>,
+    pool: Vec<i32>,
+}
+
+impl Extensions {
+    /// For [nodes] dictionary nodes, nothing held till the first is asked.
+    pub fn new(nodes: usize) -> Self {
+        Extensions { nodes, at: Vec::new(), pool: Vec::new() }
+    }
+
+    fn get(&self, node: usize, len: usize) -> Option<&[i32]> {
+        let at = *self.at.get(node)?;
+        (at > 0).then(|| &self.pool[at as usize - 1..at as usize - 1 + len])
+    }
+
+    fn put(&mut self, node: usize, longer: &[i32]) {
+        if self.at.is_empty() {
+            self.at = vec![0; self.nodes];
+        }
+        self.at[node] = self.pool.len() as u32 + 1;
+        self.pool.extend_from_slice(longer);
+    }
+
+    /// The bytes it holds now, for a test of its size.
+    pub fn bytes(&self) -> usize {
+        self.at.capacity() * 4 + self.pool.capacity() * 4
+    }
+}
 
 /// Where decoders sharing them keep their [Extensions] (`extensions`, Kotlin's `decoderExtensions`): asked at the
 /// first look-ahead; a builder without keeps its own.
@@ -55,6 +86,8 @@ pub(super) struct LatticeBuilder {
     cross_from: usize,
     start_from: usize,
     path: Path,
+    // a word's text for tone_cost, reused: asked per arc once a tone is typed
+    tone_text: std::cell::Cell<Vec<u16>>,
 }
 
 impl LatticeBuilder {
@@ -62,7 +95,7 @@ impl LatticeBuilder {
         LatticeBuilder {
             arcs: Lattice::default(),
             last_arcs: Lattice::default(),
-            extensions: vec![None; node_count],
+            extensions: Extensions::new(node_count),
             built_from: None,
             reach_read: 0,
             reach_to: 0,
@@ -73,6 +106,7 @@ impl LatticeBuilder {
             cross_from: usize::MAX,
             start_from: 0,
             path: Path::default(),
+            tone_text: std::cell::Cell::default(),
         }
     }
 
@@ -513,7 +547,12 @@ impl LatticeBuilder {
             return 0.0;
         }
         if (word as usize) < p.vocabulary.size() {
-            return self.path.tone_cost(&p.vocabulary.utf16(word as usize), allows, p.penalties.tone);
+            let mut text = self.tone_text.take();
+            text.clear();
+            p.vocabulary.push_utf16(word as usize, &mut text);
+            let cost = self.path.tone_cost(&text, allows, p.penalties.tone);
+            self.tone_text.set(text);
+            return cost;
         }
         match p.user {
             Some(u) => self.path.tone_cost(&u.text(word), allows, p.penalties.tone),
@@ -564,21 +603,25 @@ impl LatticeBuilder {
             return;
         }
         let shared = p.extensions.map(|e| e.extensions());
-        let held = match &shared {
-            Some(s) => s.borrow_mut()[node as usize].take(),
-            None => self.extensions[node as usize].take(),
-        };
-        let longer = held.unwrap_or_else(|| extensions_of(p, node));
-        for w in 0..(words as usize).min(longer.len()) {
-            let word = dict.word(node, w as i32);
-            if longer[w] != NO_WORD && !p.user.is_some_and(|u| u.blocked(word, node)) {
-                let c = cost + dict.weight(node, w as i32) + p.penalties.look_ahead + coarseness(p, word);
-                self.arcs.add(to, word, c, longer[w], short, false);
+        let n = dict.word_count(node).min(LOOK_AHEAD_WORDS) as usize;
+        let mut held = [NO_WORD; LOOK_AHEAD_WORDS as usize];
+        let mut read = |e: &mut Extensions| {
+            if e.get(node as usize, n).is_none() {
+                e.put(node as usize, &extensions_of(p, node));
             }
+            held[..n].copy_from_slice(e.get(node as usize, n).expect("just put"));
+        };
+        match &shared {
+            Some(s) => read(&mut s.borrow_mut()),
+            None => read(&mut self.extensions),
         }
-        match shared {
-            Some(s) => s.borrow_mut()[node as usize] = Some(longer),
-            None => self.extensions[node as usize] = Some(longer),
+        let longer = &held[..n];
+        for (w, &ahead) in longer.iter().enumerate().take(words.max(0) as usize) {
+            let word = dict.word(node, w as i32);
+            if ahead != NO_WORD && !p.user.is_some_and(|u| u.blocked(word, node)) {
+                let c = cost + dict.weight(node, w as i32) + p.penalties.look_ahead + coarseness(p, word);
+                self.arcs.add(to, word, c, ahead, short, false);
+            }
         }
     }
 }
@@ -635,4 +678,28 @@ fn extensions_of(p: &DecoderParts, node: i32) -> Box<[i32]> {
         }
     }
     out.into_boxed_slice()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Extensions, LatticeBuilder};
+
+    #[test]
+    fn extensions_hold_nothing_till_asked_then_four_bytes_a_node_and_the_words() {
+        assert_eq!(
+            LatticeBuilder::new(100_000).extensions.bytes(),
+            0,
+            "a builder sharing a table holds none of its own"
+        );
+        let mut e = Extensions::new(1000);
+        assert_eq!(e.get(5, 3), None);
+        e.put(5, &[1, 2, 3]);
+        e.put(7, &[]);
+        e.put(9, &[4]);
+        assert_eq!(e.get(5, 3), Some(&[1, 2, 3][..]));
+        assert_eq!(e.get(7, 0), Some(&[][..]), "asked, none ahead");
+        assert_eq!(e.get(9, 1), Some(&[4][..]));
+        assert_eq!(e.get(6, 3), None);
+        assert!(e.bytes() < 1000 * 4 + 64, "{}", e.bytes());
+    }
 }

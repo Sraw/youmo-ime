@@ -14,7 +14,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.KeyBoxes
 import org.fcitx.fcitx5.android.engine.pinyin.TouchBoxes
 import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.reading.Zhuyin
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -24,23 +24,27 @@ import kotlin.random.Random
  * The Rust engine's golden files (lib/engine-rs/parity): a small made-up `pinyin.data` and the Kotlin decoder's
  * candidates for inputs over it, which `cargo test` holds the Rust decoder to. This test holds the Kotlin decoder
  * to them, so a change to either engine's decoding fails here or there. `-Pparity.record=true` writes them anew.
+ * contract: the lib/engine-rs/parity .tsv files and fixture.data, read by lib/engine-rs/core/tests/parity.rs; mutation cannot see it.
  */
 class RustParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinDecodesAsTheGoldenFilesSay() {
         val dir = File(System.getProperty("parity.dir") ?: "../engine-rs/parity")
         if (System.getProperty("parity.record") == "true") record(dir)
+        // the made-up data as its generator and the builders make it now: either changed and not recorded fails here
+        val made = Made(Random(SEED))
+        golden.checkBytes(DATA, File(dir, DATA).readBytes(), made.data())
         val data = PinyinData.load(ByteBuffer.wrap(File(dir, DATA).readBytes()))
         for ((name, typos) in DUMPS) {
             val expected = File(dir, name).readText()
             // the script back: inputs and the settings between them
             val inputs = expected.lineSequence().filter { it.startsWith('#') || it.startsWith('@') }.map { if (it[0] == '#') it.substring(1) else it }
+            golden.checkScript(name, inputs.toList(), scriptOf(made, name, typos))
             val actual = StringBuilder().also { DecodeDump.run(data, inputs, typos, it) }.toString()
-            // the first line that differs, not the whole file
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("$name line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check(name, expected.lines(), actual.lines())
         }
     }
 
@@ -50,15 +54,18 @@ class RustParityTest {
         File(dir, DATA).writeBytes(made.data())
         val data = PinyinData.load(ByteBuffer.wrap(File(dir, DATA).readBytes()))
         for ((name, typos) in DUMPS) {
-            val script = when (name) {
-                FEATURES -> made.features()
-                SHUANGPIN -> made.shuangpin()
-                KEYED -> made.keyed()
-                GROUPED_SHUANGPIN -> made.groupedShuangpin()
-                else -> made.inputs(typos)
-            }
+            val script = scriptOf(made, name, typos)
             File(dir, name).bufferedWriter().use { DecodeDump.run(data, script.asSequence(), typos, it) }
         }
+    }
+
+    // after the data, in DUMPS' order: the generator's draws go on from one to the next
+    private fun scriptOf(made: Made, name: String, typos: Boolean): List<String> = when (name) {
+        FEATURES -> made.features()
+        SHUANGPIN -> made.shuangpin()
+        KEYED -> made.keyed()
+        GROUPED_SHUANGPIN -> made.groupedShuangpin()
+        else -> made.inputs(typos)
     }
 
     /** Words over a few syllables, with every part decoding reads: n-grams of each order, words the model lacks, polyphones, non-BMP text. */

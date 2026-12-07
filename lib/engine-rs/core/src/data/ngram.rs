@@ -54,7 +54,8 @@ const HASH_A: i32 = -0x61c8_8647;
 const HASH_B: i32 = -0x7a14_3595;
 
 impl<'a> NgramModel<'a> {
-    pub fn new(file: &DataFile<'a>, vocabulary_size: i32, unknown: i32) -> Result<Self> {
+    /// [verify]: walk the run starts too, as a file read unchecked is one the app's signed pack vouches for.
+    pub fn new(file: &DataFile<'a>, vocabulary_size: i32, unknown: i32, verify: bool) -> Result<Self> {
         use section::*;
         let m = NgramModel {
             vocabulary_size,
@@ -89,8 +90,10 @@ impl<'a> NgramModel<'a> {
             "bigram arrays disagree on their sizes"
         );
         ensure!(m.tri_prob.len() == m.tri_word.size, "trigram arrays disagree on their sizes");
-        m.uni_bigram_start.check_runs("bigram runs", 0, m.bi_word.size as i32)?;
-        m.bi_trigram_start.check_runs("trigram runs", 0, m.tri_word.size as i32)?;
+        if verify {
+            m.uni_bigram_start.check_runs("bigram runs", 0, m.bi_word.size as i32)?;
+            m.bi_trigram_start.check_runs("trigram runs", 0, m.tri_word.size as i32)?;
+        }
         let cached = (vocabulary_size as u64) < (1 << KEY_BITS) && (m.bi_word.size as u64) < (1 << VALUE_BITS) - 1;
         let bigrams = cached.then(|| (0..1 << CACHE_BITS).map(|_| Cell::new(0)).collect());
         Ok(NgramModel { bigrams, ..m })
@@ -269,6 +272,32 @@ pub fn java_max(a: f32, b: f32) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::{java_max, java_min0};
+
+    // a pinyin file whose bigram runs are zeroed, its checksum made anew so only the runs' walk can tell
+    fn zeroed_runs() -> Vec<u8> {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data");
+        let mut buf = std::fs::read(path).expect("fixture.data");
+        let rd32 = |b: &[u8], at: usize| u32::from_le_bytes(b[at..at + 4].try_into().unwrap());
+        let rd64 = |b: &[u8], at: usize| u64::from_le_bytes(b[at..at + 8].try_into().unwrap()) as usize;
+        for e in 0..rd32(&buf, 16) as usize {
+            let at = 24 + e * 24;
+            if rd32(&buf, at) == super::section::UNI_BIGRAM_START as u32 {
+                let (offset, length) = (rd64(&buf, at + 8), rd64(&buf, at + 16));
+                buf[offset + 8..offset + length].fill(0);
+                let crc = crate::data::crc32(&buf[offset..offset + length]);
+                buf[at + 4..at + 8].copy_from_slice(&crc.to_le_bytes());
+            }
+        }
+        buf
+    }
+
+    #[test]
+    fn runs_are_walked_only_where_the_file_is_verified() {
+        let buf = zeroed_runs();
+        assert!(crate::data::PinyinData::open(&buf, false).is_ok(), "a signed pack's file opens unwalked");
+        let e = crate::data::PinyinData::open(&buf, true).err().expect("a verified one is walked");
+        assert!(e.0.contains("bigram runs"), "{}", e.0);
+    }
 
     #[test]
     fn max_is_javas() {

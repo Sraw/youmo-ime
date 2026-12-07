@@ -640,6 +640,7 @@ class KotlinHost(
         chttransEnabled = ModuleConfigs.chttrans(confTexts[ModuleConfigs.CHTTRANS]),
         converter = ::converter,
         withheld = bridge::withheld,
+        withheldOf = bridge::withheldOf,
         quickPhrases = quickPhrases,
         quickPhraseHooks = quickPhraseHooks,
         charSelectData = ::charSelectData,

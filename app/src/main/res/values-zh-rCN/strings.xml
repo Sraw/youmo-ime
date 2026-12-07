@@ -600,14 +600,11 @@
     <string name="voice_ask_failed">没能加入用户词库</string>
     <string name="voice_ask_hint">把整个词删掉重打，语音才能记住</string>
     <string name="voice_ask_counts">语音改字：问过 %1$d 次，记住 %2$d 次</string>
-    <string name="rust_engine">Rust 引擎（试验）</string>
-    <string name="rust_engine_state">在用：%1$s；panic %2$d 次</string>
-    <string name="rust_engine_kept">切换推迟到进程重启</string>
-    <string name="rust_engine_failed">Rust 引擎没能加载：%s</string>
-    <string name="rust_engine_restore">从切换前的副本还原</string>
-    <string name="rust_engine_restore_summary">最近一次切到 Rust 引擎时复制的学习数据</string>
-    <string name="rust_engine_restore_confirm">用最近一次切到 Rust 引擎时复制的副本换掉现在的学习数据？之后学到的会丢掉。</string>
-    <string name="rust_engine_no_copy">没有可还原的副本</string>
+    <string name="engine_panics">引擎出错（panic）%d 次</string>
+    <string name="engine_failed">引擎没能加载：%s</string>
+    <string name="engine_failed_to_load">输入引擎加载失败，现在打不了中文。请重新安装应用。</string>
+    <string name="engine_pack_first">先导入文字包，词库才打得开：设置 → 资源包</string>
+    <string name="engine_unavailable_here">输入引擎没能加载，这里现在用不了</string>
     <string name="learning_restore">从备份恢复</string>
     <string name="learning_restore_summary">本输入法的备份或导出的词表，和手机上现有的合并</string>
     <string name="learning_restore_confirm">把 %1$s 的备份（%2$s）和手机上学到的合并？次数取两边较大的；固定、屏蔽、首选冲突时以手机上的为准。恢复前会先另存一份现在的，后悔了可以退回。</string>
@@ -1095,6 +1092,7 @@
     <string name="learning_unkept">学到的词暂时无法保存：只记在内存里，输入法被系统停止或手机重启后就会丢失（以前存下的不受影响）。清出一些存储空间后会照常保存；还不行就重启手机，重启后仍然出现，请附上 开发者 → 实时日志 导出的日志报告问题。</string>
     <string name="learning_unkept_locked">手机解锁前学到的词不会保存；解锁后照常保存。</string>
     <string name="learning_kept_aside">学习记录有读不出来的内容：原文件已另存一份，读得出的部分照常使用，其余学到的词这次用不上了。想找回以前学到的词，可以在 学习备份 里恢复。</string>
+    <string name="learning_restore_unreadable">恢复的备份里学到的读不出来（更新的版本做的，或文件坏了），没有并进来。手机上原来学到的照常使用。</string>
     <string name="learning_not_saving">学到的词现在没在保存：只记在内存里，输入法被系统停止或手机重启后就会丢失。清出一些存储空间后会照常保存；还不行就重启手机。</string>
     <string name="user_lists_unkept">自定义短语或常用词的改动没能保存：只记在内存里，输入法被系统停止或手机重启后就会丢失（以前存下的不受影响）。清出一些存储空间后，下次在键盘上再改同一样（短语或常用词）时会连这次的一起保存；还不行就重启手机，重启后仍然出现，请附上 开发者 → 实时日志 导出的日志报告问题。</string>
     <string name="keyboard_style_portrait">竖屏键盘样式</string>

@@ -22,6 +22,7 @@ import org.fcitx.fcitx5.android.engine.data.DataFormatException
 import org.fcitx.fcitx5.android.engine.handwriting.HandwritingSession
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.learn.LearnLog
+import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
@@ -501,7 +502,7 @@ class EngineBridgeTest {
         }
 
         @Test
-        @Uat("WD-47", "WD-48")
+        @Uat("WD-47", "WD-48", "PR-76")
         fun whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords() {
             fun saidOf(e: IOException): List<String> {
                 val said = sayer()
@@ -517,6 +518,7 @@ class EngineBridgeTest {
                     listOf(
                         Row("the record did not read and was kept aside (decode-1): what read is used, said so", RecordStore.KeptAside("kept"), R.string.learning_kept_aside),
                         Row("a word added or blocked by hand not written (decode-2): in memory alone, as what is learned and not kept", Unsaved("not written"), R.string.learning_unkept),
+                        Row("a restored backup's learning did not read and was set aside: not merged, said so", RestoreStash.Unreadable("set aside"), R.string.learning_restore_unreadable),
                     ),
                     { it.why },
                 ) { row -> assertEquals(listOf("${appContext.getString(row.said)} steady=true"), saidOf(row.failure)) }

@@ -1,0 +1,7 @@
+# The compiler CI and every build here use, rustup's: each Rust release adds lints that clippy's -D warnings fails on,
+# and a released .so is rebuilt with the same one, so moving up is a change of its own. The Android targets are added
+# where an APK is built (setup-build's "android"), not for every host build.
+[toolchain]
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

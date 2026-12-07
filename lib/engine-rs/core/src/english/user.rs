@@ -68,7 +68,7 @@ impl EnglishUser {
     }
 
     fn log(&self) -> Option<std::sync::MutexGuard<'_, LearnLog>> {
-        self.log.as_ref().map(|l| l.lock().expect("the learning log"))
+        self.log.as_ref().map(|l| crate::learn::habits::lock(l))
     }
 
     /// Changes as the counted words change, so a cached copy knows it is stale.

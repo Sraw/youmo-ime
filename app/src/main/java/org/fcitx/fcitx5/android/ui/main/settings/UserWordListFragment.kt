@@ -47,6 +47,7 @@ import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodNames
+import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -100,6 +101,10 @@ class UserWordListFragment : Fragment() {
     private var tableBlocks: TextView? = null
 
     private var all = emptyList<UserWord>()
+
+    // why the words did not load (no engine, no text pack): the count line says it, a search too, not "no words"
+    @StringRes
+    private var missing: Int? = null
     private var rare = CharGate.NONE
     private val marksRare get() = (source as? PinyinWords)?.kind?.let { it != UserWord.Kind.BLOCKED } == true
     // a word's 「二笔：打不出，前面几码就上屏了 X」 lines, per table that cannot type it
@@ -248,7 +253,12 @@ class UserWordListFragment : Fragment() {
 
     private fun load() {
         lifecycleScope.launch {
-            all = onFcitx("Reading user words failed") { source.words(this) }.getOrElse { return@launch }
+            // no engine: said where the count goes (no toast as well), not an empty list
+            all = onFcitx("Reading user words failed", toastsWhy = false) { source.words(this) }.getOrElse {
+                missing = engineMissing(requireContext())?.also { why -> countView.text = getString(why) }
+                return@launch
+            }
+            missing = null
             // off the main thread (runOnReady runs on the caller's)
             if (marksRare) rare = withContext(Dispatchers.IO) { RareCharsManager.gate() }
             // by word and reading: a learned word's count may have changed since it was picked
@@ -301,7 +311,7 @@ class UserWordListFragment : Fragment() {
             val words = if (source.dated) LexiconView.arrange(all, recentFirst, unusedOnly) else all
             shown = if (q.isEmpty()) words else withContext(Dispatchers.Default) { searchWords(words, q) }
             adapter.notifyDataSetChanged()
-            countView.text = when {
+            countView.text = missing?.let { getString(it) } ?: when {
                 words.isEmpty() && all.isNotEmpty() -> getString(R.string.learning_filter_unused_none, all.size)
                 words.isEmpty() -> getString(R.string.word_list_empty)
                 q.isEmpty() -> resources.getQuantityString(R.plurals.word_list_count, words.size, words.size)
@@ -374,7 +384,7 @@ class UserWordListFragment : Fragment() {
                         return@launch
                     }
                     when (undone) {
-                        LearningResult.Unavailable -> app.toast(R.string.learning_undo_gone)
+                        LearningResult.Unavailable -> app.toast(engineMissing(app) ?: R.string.learning_undo_gone)
                         LearningResult.Failed -> app.toast(R.string.learning_undo_failed)
                         else -> {}
                     }
@@ -399,8 +409,12 @@ class UserWordListFragment : Fragment() {
         }
     }
 
-    /** Logged and shown where uncaught it would close the app; a [Result] as [block] may itself give null. */
-    private suspend fun <T> onFcitx(failed: String, block: suspend HostApi.() -> T): Result<T> {
+    /**
+     * Logged and shown where uncaught it would close the app; a [Result] as [block] may itself give null. With no
+     * engine or text pack, whatever was thrown (Rust's no-data IOException need not name the pack), why is said:
+     * toasted unless [toastsWhy] is false (the caller shows it).
+     */
+    private suspend fun <T> onFcitx(failed: String, toastsWhy: Boolean = true, block: suspend HostApi.() -> T): Result<T> {
         val ctx = requireContext()
         return try {
             Result.success(viewModel.fcitx.runOnReady(block))
@@ -408,7 +422,8 @@ class UserWordListFragment : Fragment() {
             throw e
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             Timber.w(e, failed)
-            ctx.toast(e)
+            val why = engineMissing(ctx)
+            if (why == null) ctx.toast(e) else if (toastsWhy) ctx.toast(why)
             Result.failure(e)
         }
     }

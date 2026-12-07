@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.MenuItem
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.platform.MemoryFiles
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.EnginesFixture
 import org.fcitx.fcitx5.android.engine.runtime.EnginesHost
@@ -37,9 +38,9 @@ class HostCoreEnginesTest : EnginesFixture() {
 
     private val clock = VirtualHostClock(epochMillis = 1_800_000_000_000)
 
-    private fun engines() = Engines(::load, null, warmUps = inPlace, clock = clock)
+    private fun engines() = engines(null, clock)
 
-    private fun core(engines: Engines) =
+    private fun core(engines: EngineDoors) =
         HostCore(EnginesHost(engines), clock, testProfile(), firstRun = true)
 
     @Test
@@ -62,7 +63,7 @@ class HostCoreEnginesTest : EnginesFixture() {
     // the app puts its notices away as text goes in: an offer, and a word remembered, come after the commit that made them
     @Test
     fun `a table's offer and the word remembered are told after the commit`() {
-        val engines = Engines(::load, MemoryFiles(), warmUps = inPlace, clock = clock)
+        val engines = engines(MemoryFiles(), clock)
         engines.settings = wubiShown
         val core = core(engines)
         val log = mutableListOf<HostEvent>()
@@ -88,7 +89,7 @@ class HostCoreEnginesTest : EnginesFixture() {
     // leaving a field tells the withdrawal there, so the next field's first offer is told as new
     @Test
     fun `another field's offer is told afresh`() {
-        val engines = Engines(::load, MemoryFiles(), warmUps = inPlace, clock = clock)
+        val engines = engines(MemoryFiles(), clock)
         engines.settings = wubiShown
         val core = core(engines)
         val log = mutableListOf<HostEvent>()
@@ -264,7 +265,7 @@ class HostCoreEnginesTest : EnginesFixture() {
     @Test
     fun `the date and time phrases are the virtual clock's`() {
         val at = VirtualHostClock(epochMillis = 1_792_227_900_000)
-        val engines = Engines(::load, null, warmUps = inPlace, clock = at)
+        val engines = engines(null, at)
         val core = HostCore(EnginesHost(engines), at, testProfile(), firstRun = true)
         val log = mutableListOf<HostEvent>()
         core.events += HostEvents { log += it }

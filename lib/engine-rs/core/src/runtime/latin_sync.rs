@@ -53,8 +53,8 @@ fn lower(word: &[u16]) -> Text {
 
 impl LatinSync {
     // `englishHas`'s complement, asked once per word
-    fn lacks(&mut self, english: Option<&EnglishData>, word: &[u16]) -> bool {
-        *self.lacks.entry(word.to_vec()).or_insert_with(|| english.is_none_or(|d| d.id(word) == NO_WORD))
+    fn lacks<'e>(&mut self, english: impl FnOnce() -> Option<&'e EnglishData<'e>>, word: &[u16]) -> bool {
+        *self.lacks.entry(word.to_vec()).or_insert_with(|| english().is_none_or(|d| d.id(word) == NO_WORD))
     }
 }
 
@@ -77,7 +77,7 @@ impl Engines<'_> {
         lexicon.user(&mut learner);
         let at = {
             let log = learner.log();
-            let log = log.lock().expect("the learning log");
+            let log = super::learner::locked(&log);
             (log.rewrites(), log.state().english_version, log.state().day, lexicon.made())
         };
         if sync.at == Some(at) {
@@ -89,11 +89,12 @@ impl Engines<'_> {
         let mut typed = user.words();
         // in order, so the pick between spellings and the listing are the same each run
         typed.sort();
-        let english = self.parts.assets.english();
+        // opened only for a word it is asked of, as Kotlin's lambda
+        let assets = &self.parts.assets;
         // one spelling of a word learned two ways (github, GitHub): the added one, else the more used
         let mut groups: Vec<(Text, Text)> = Vec::new();
         for w in typed {
-            if !is_latin(&w) || !(added.contains(&w) || sync.lacks(english, &w)) {
+            if !is_latin(&w) || !(added.contains(&w) || sync.lacks(|| assets.english(), &w)) {
                 continue;
             }
             let key = lower(&w);
@@ -112,5 +113,36 @@ impl Engines<'_> {
         let listed: Vec<Text> = groups.iter().map(|(_, w)| w.clone()).collect();
         lexicon.list_latin(&listed, &mut learner);
         words.set(groups.iter().map(|(k, _)| lossy(k)).collect());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::dump::{DumpBlobs, with_engines_over};
+    use crate::data::PinyinData;
+    use std::path::PathBuf;
+
+    // a panic while the log was held poisons its lock: English's words are listed on, no panic at each key
+    #[test]
+    fn a_poisoned_log_is_still_synced() {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
+        let buf = std::fs::read(dir.join("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        let blobs = DumpBlobs(Some(dir.join("engine/files")));
+        with_engines_over(&data, &blobs, None, |e| {
+            e.sync_latin();
+            let log = e.learner().borrow_mut().log();
+            let held = log.clone();
+            let _ = std::panic::catch_unwind(move || {
+                let _l = held.lock();
+                panic!("a write failed");
+            });
+            assert!(log.is_poisoned());
+            let before = e.upkeep.latin.at;
+            assert!(before.is_some(), "listed: 中英混输 and the habits on");
+            e.upkeep.latin.at = None;
+            e.sync_latin();
+            assert_eq!(e.upkeep.latin.at, before, "synced again over the poisoned log");
+        });
     }
 }

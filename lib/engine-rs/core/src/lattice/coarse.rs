@@ -11,8 +11,8 @@ use std::collections::HashSet;
 pub struct CoarseWords {
     ids: Vec<u64>,
     texts: HashSet<Vec<u16>>,
-    // the merged dictionaries' ids of the listed texts, sorted, for the merged trie they came from
-    merged: RefCell<Option<(usize, Vec<i32>)>>,
+    // the merged dictionaries' ids of the listed texts, sorted, for the model (serial) they came from
+    merged: RefCell<Option<(i64, Vec<i32>)>>,
 }
 
 impl CoarseWords {
@@ -59,26 +59,98 @@ impl CoarseWords {
             || word as usize >= vocabulary_size
                 && word >= 0
                 && user.is_some_and(|u| {
-                    if u.is_merged(word) {
-                        self.merged_of(u).binary_search(&word).is_ok()
-                    } else {
-                        self.has_text(&u.text(word))
-                    }
+                    if u.is_merged(word) { self.in_merged(u, word) } else { self.has_text(&u.text(word)) }
                 });
         listed && user.is_none_or(|u| u.count(word) <= 0.0)
     }
 
-    fn merged_of(&self, user: &dyn UserWords) -> Vec<i32> {
-        let key = user.merged_words().map_or(0, |m| m as *const _ as *const () as usize);
-        let mut cache = self.merged.borrow_mut();
-        if cache.as_ref().is_none_or(|(k, _)| *k != key) {
+    fn in_merged(&self, user: &dyn UserWords, word: i32) -> bool {
+        let of = || {
             let mut out = Vec::new();
             for text in &self.texts {
                 user.for_each_merged_of_text(text, &mut |id| out.push(id));
             }
             out.sort_unstable();
-            *cache = Some((key, out));
+            out
+        };
+        // a model's merged words never change; an address could be another model's after a rebuild
+        let Some(key) = user.serial() else { return of().binary_search(&word).is_ok() };
+        let mut cache = self.merged.borrow_mut();
+        if cache.as_ref().is_none_or(|(k, _)| *k != key) {
+            *cache = Some((key, of()));
         }
-        cache.as_ref().unwrap().1.clone()
+        cache.as_ref().is_some_and(|(_, ids)| ids.binary_search(&word).is_ok())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CoarseWords, UserWords};
+    use std::cell::Cell;
+
+    // a model whose merged dictionaries hold the listed text as [id]
+    struct Merged {
+        serial: Option<i64>,
+        id: i32,
+        read: Cell<u32>,
+    }
+
+    impl Merged {
+        fn new(serial: Option<i64>, id: i32) -> Self {
+            Merged { serial, id, read: Cell::new(0) }
+        }
+    }
+
+    impl UserWords for Merged {
+        fn child(&self, _node: i32, _syllable: i32) -> i32 {
+            -1
+        }
+
+        fn child_count(&self, _node: i32) -> i32 {
+            0
+        }
+
+        fn word_count(&self, _node: i32) -> i32 {
+            0
+        }
+
+        fn word(&self, _node: i32, _index: i32) -> i32 {
+            -1
+        }
+
+        fn text(&self, _word: i32) -> Vec<u16> {
+            Vec::new()
+        }
+
+        fn is_merged(&self, _word: i32) -> bool {
+            true
+        }
+
+        fn serial(&self) -> Option<i64> {
+            self.serial
+        }
+
+        fn for_each_merged_of_text(&self, _text: &[u16], visit: &mut dyn FnMut(i32)) {
+            self.read.set(self.read.get() + 1);
+            visit(self.id);
+        }
+    }
+
+    // a rebuilt model may sit where the one before was: the cache is keyed by the model, not its address
+    #[test]
+    fn the_merged_ids_are_read_once_a_model() {
+        let coarse = CoarseWords::of(&["啊".to_string()], |_| -1);
+        let unasked = |u: &Merged, word| coarse.unasked(word, Some(u), 10);
+        let first = Merged::new(Some(1), 20);
+        assert!(unasked(&first, 20));
+        assert!(unasked(&first, 20));
+        assert_eq!(first.read.get(), 1, "the same model: read once");
+        let rebuilt = Merged::new(Some(2), 30);
+        assert!(unasked(&rebuilt, 30), "another model: its own ids");
+        assert!(!unasked(&rebuilt, 20), "not the one before's");
+        let unkept = Merged::new(None, 40);
+        assert!(unasked(&unkept, 40));
+        assert!(!unasked(&unkept, 30), "no serial: never the cache");
+        assert_eq!(unkept.read.get(), 2, "read at each ask");
     }
 }

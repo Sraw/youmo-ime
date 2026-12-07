@@ -21,6 +21,10 @@ impl BitSet {
     }
 
     pub fn set(&mut self, i: i32) {
+        // as usize, a negative index would ask for ~2^61 bytes and abort past any catch_unwind
+        if i < 0 {
+            return;
+        }
         let i = i as usize;
         if self.words.len() <= i >> 6 {
             self.words.resize((i >> 6) + 1, 0);
@@ -29,6 +33,9 @@ impl BitSet {
     }
 
     pub fn clear_bit(&mut self, i: i32) {
+        if i < 0 {
+            return;
+        }
         let i = i as usize;
         if let Some(w) = self.words.get_mut(i >> 6) {
             *w &= !(1 << (i & 63));
@@ -100,5 +107,14 @@ mod tests {
         assert_eq!((b.next_set_bit(0), b.next_set_bit(4), b.next_set_bit(201)), (3, 200, -1));
         b.clear_bit(3);
         assert_eq!((b.next_set_bit(0), b.cardinality()), (200, 1));
+    }
+
+    #[test]
+    fn a_negative_index_is_ignored() {
+        let mut b = BitSet::new();
+        b.set(-1);
+        b.set_range(-3, 2);
+        b.clear_bit(-1);
+        assert_eq!((b.cardinality(), b.next_set_bit(0), b.words.len()), (2, 0, 1));
     }
 }

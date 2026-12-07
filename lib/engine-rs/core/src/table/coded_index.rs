@@ -20,6 +20,8 @@ use std::sync::{Arc, Mutex, OnceLock};
 pub const MAGIC: i32 = 0x594d_4331;
 pub const VERSION: i32 = 2;
 const STOP_CHECK: i32 = 4096;
+/// Past any table's code length; a wider header is a damaged file.
+const MAX_WIDTH: i32 = 1024;
 
 /// `CodedIndex`: the records as read, `width` UTF-16 units a code.
 pub struct CodedIndex {
@@ -63,7 +65,8 @@ impl CodedIndex {
             return None;
         }
         let (width, size) = (be32(b, 10 + key.len()), be32(b, 14 + key.len()));
-        if width < 1 || size < 0 {
+        // a width no table's rules reach: a tampered file, whose runs a prefix's search would allocate one by one
+        if !(1..=MAX_WIDTH).contains(&width) || size < 0 {
             return None;
         }
         let bytes = size as u64 * (width as u64 * 2 + 4);
@@ -124,10 +127,11 @@ impl CodedIndex {
         low
     }
 
-    // the next record of a run from [i] whose place the file has: a place past it is a file built for another
+    // the next record of a run from [i] whose place the file has: a place past it is a file built for another, a
+    // negative one a damaged file (Kotlin's text() throws there; here it would panic)
     fn next_in_run(&self, mut i: usize, length: usize, prefix: &[u16], file: &DictionaryFile) -> Option<usize> {
         while i < self.size && self.compare(i, length, prefix).is_eq() {
-            if self.place(i) < file.size {
+            if (0..file.size).contains(&self.place(i)) {
                 return Some(i);
             }
             i += 1;
@@ -198,8 +202,8 @@ impl CodedIndex {
             return Err(io::Error::new(io::ErrorKind::InvalidInput, format!("key {key}")));
         }
         let dest = dir.file(name);
-        let alone = building(&dest.path());
-        let _alone = alone.lock().unwrap_or_else(|e| e.into_inner());
+        let alone = Building::of(dest.path());
+        let _alone = alone.lock.lock().unwrap_or_else(|e| e.into_inner());
         let mut codes = Codes::default();
         if !table.rules.is_empty() {
             for place in 0..file.size {
@@ -225,6 +229,7 @@ impl CodedIndex {
         // ends as the app's work files do, which backups leave out; one a killed build left is written over
         let temp = dest.beside(".rs.ymc.tmp");
         let written = write(&*temp, key, &codes, &order).and_then(|()| {
+            // the directory not synced after: a cache by key and CRC, which a power cut costs at most a rebuild
             if !temp.rename_to(&*dest) {
                 return Err(io::Error::other(format!("could not write {}", dest.path())));
             }
@@ -236,11 +241,34 @@ impl CodedIndex {
     }
 }
 
-// the lock a build of the file at [path] holds
-fn building(path: &str) -> Arc<Mutex<()>> {
-    static BUILDING: OnceLock<Mutex<HashMap<String, Arc<Mutex<()>>>>> = OnceLock::new();
-    let mut all = BUILDING.get_or_init(Mutex::default).lock().unwrap_or_else(|e| e.into_inner());
-    all.entry(path.to_string()).or_default().clone()
+type Locks = Mutex<HashMap<String, Arc<Mutex<()>>>>;
+
+fn building() -> std::sync::MutexGuard<'static, HashMap<String, Arc<Mutex<()>>>> {
+    static BUILDING: OnceLock<Locks> = OnceLock::new();
+    BUILDING.get_or_init(Mutex::default).lock().unwrap_or_else(|e| e.into_inner())
+}
+
+// the lock a build of the file at [path] holds; its entry goes with the last build that holds it
+struct Building {
+    path: String,
+    lock: Arc<Mutex<()>>,
+}
+
+impl Building {
+    fn of(path: String) -> Self {
+        let lock = building().entry(path.clone()).or_default().clone();
+        Building { path, lock }
+    }
+}
+
+impl Drop for Building {
+    fn drop(&mut self) {
+        let mut all = building();
+        // the map's and this one's: no other build holds or waits for it
+        if Arc::strong_count(&self.lock) == 2 {
+            all.remove(&self.path);
+        }
+    }
 }
 
 // the records before sorting, flat: a code's units end at its [ends]; a heap allocation per code was several times

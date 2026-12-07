@@ -51,6 +51,18 @@
             android:exported="true"
             android:permission="android.permission.DUMP"
             tools:ignore="ExportedContentProvider" />
+
+        <!--
+            The Rust engine's probe for the shell (RustEngineProbe): its panics, a load failure,
+            the files mapped, and the writes' test seam. Exported for the shell's `content call`
+            (UAT, the phone's measurements), behind DUMP, and the shell's and root's uid alone.
+        -->
+        <provider
+            android:name="org.fcitx.fcitx5.android.debug.RustEngineProbe"
+            android:authorities="${applicationId}.rust.engine"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            tools:ignore="ExportedContentProvider" />
     </application>
 
 </manifest>

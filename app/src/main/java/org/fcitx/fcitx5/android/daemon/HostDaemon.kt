@@ -6,8 +6,11 @@ package org.fcitx.fcitx5.android.daemon
 
 import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -21,7 +24,7 @@ import org.fcitx.fcitx5.android.core.whenReady
 import org.fcitx.fcitx5.android.daemon.HostDaemon.connect
 import org.fcitx.fcitx5.android.daemon.HostDaemon.disconnect
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationManager
-import org.fcitx.fcitx5.android.engine.runtime.EngineChoice
+import org.fcitx.fcitx5.android.engine.runtime.EngineSlot
 import org.fcitx.fcitx5.android.utils.appContext
 import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
@@ -92,7 +95,7 @@ object HostDaemon {
     @VisibleForTesting
     var testConnection: ((String) -> HostConnection)? = null
 
-    /** Test seam: what [restartFcitx] returns under [testConnection]; false stands for a host that stayed starting. */
+    /** Test seam: what [restartFcitx] returns under [testConnection]; false stands for a host that stayed starting (restarted all the same, so counted). */
     @VisibleForTesting
     var testRestarted = true
 
@@ -189,27 +192,47 @@ object HostDaemon {
 
     private const val RESTART_WAIT_MS = 10_000L
 
+    private val restartsDone = MutableStateFlow(0)
+
+    /**
+     * Counts [restartFcitx]'s restarts: the new host knows no app or field, so a shown keyboard's service binds and
+     * focuses again on each (an engine remade after it broke opening, a language change), else its keys reach no
+     * field till another app.
+     */
+    val restarts: StateFlow<Int> = restartsDone.asStateFlow()
+
     /** Keeps clients connected; a host still starting is waited for first, else the stop and start were both skipped. False if it stayed starting. Blocks. */
     fun restartFcitx(): Boolean {
-        if (testConnection != null) return testRestarted
-        return restartOnceStarted(realFcitx.lifecycle.stateFlow, RESTART_WAIT_MS) {
+        testConnection?.let { restartsDone.update { n -> n + 1 }; return testRestarted }
+        return restartCounted(realFcitx.lifecycle.stateFlow, RESTART_WAIT_MS) {
             lock.withLock {
                 realFcitx.stop()
                 start()
-                true
             }
         }
     }
 
     /**
+     * [restartOnceStarted], [restarts] counted as soon as [restart] has run: a new host still starting past the wait
+     * is restarted all the same, and the keyboard's refocus waits for it to be ready.
+     */
+    @VisibleForTesting
+    internal fun restartCounted(state: StateFlow<HostLifecycle.State>, waitMs: Long, restart: () -> Unit): Boolean =
+        restartOnceStarted(state, waitMs) {
+            restart()
+            restartsDone.update { it + 1 }
+            true
+        }
+
+    /**
      * Stops regardless of clients, before importing user config; restart the app soon after. False if it stayed
-     * starting, or an engine closed before still writes its files past [EngineChoice.LINGER_WAIT_MILLIS] (a stop on
+     * starting, or an engine closed before still writes its files past [EngineSlot.LINGER_WAIT_MILLIS] (a stop on
      * the main thread does not wait for them): the import must not go on. Blocks.
      */
     fun stopFcitx(): Boolean {
         if (testConnection != null) return true
         return stopOnceStartedUnderLock(realFcitx.lifecycle.stateFlow, RESTART_WAIT_MS) { realFcitx.stop() } &&
-            EngineBridge.choice.awaitClosed(EngineChoice.LINGER_WAIT_MILLIS)
+            EngineBridge.slot.awaitClosed(EngineSlot.LINGER_WAIT_MILLIS)
     }
 
     /** [stopFcitx]'s body with the state and stop passed in, so a test runs it whole. */

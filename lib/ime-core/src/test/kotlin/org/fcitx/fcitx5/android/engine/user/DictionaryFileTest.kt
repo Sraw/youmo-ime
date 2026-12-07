@@ -250,6 +250,10 @@ class DictionaryFileTest {
             Row("children", { it }, { id, b -> if (id == DictionaryFile.FIRST_CHILD) b.putLong(8, 0L) }, endsOn),
             Row("syllables", { it }, { id, b -> if (id == DictionaryFile.SYLLABLES) b.putShort(0, Short.MAX_VALUE) }, endsOn),
             Row("score codes", { it }, { id, b -> if (id == DictionaryFile.SCORES) b.putShort(0, Short.MAX_VALUE) }, endsOn),
+            // the first word's text starting where it ends
+            Row("empty text", { it }, { id, b -> if (id == DictionaryFile.TEXT_START) putPacked(b, 1, 0) }, endsOn),
+            // both trie words the root's, which has no syllables
+            Row("empty reading", { it }, { id, b -> if (id == DictionaryFile.WORD_START) (1 until b.getInt(4)).forEach { putPacked(b, it, 2) } }, endsOn),
         )
         assertRows(rows, { it.why }) { row ->
             val e = assertThrows(row.why, IOException::class.java) { DictionaryFile.of(rewritten(bytes, row.meta, row.change)) }

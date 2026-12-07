@@ -290,6 +290,17 @@ class UserModelTest {
         assertEquals(listOf(word), m.ownWords().map { it.first })
     }
 
+    // the settings list's order, as the Rust engine's: by id, whatever order they were owned in or a hash set holds
+    @Test
+    fun ownWordsComeByIdNotAsOwned() {
+        val m = model()
+        // enough new ids to pass a hash set's first 16 buckets, then a dictionary word of a lower id
+        val made = "甲乙丙丁戊己庚辛壬癸子".map { entry("拟$it", "ni", "hao") }
+        for (e in made) m.own(e)
+        m.own(entry("你好", "ni", "hao"))
+        assertEquals(listOf("你好") + made.map { it.text }, m.ownWords().map { it.first.text })
+    }
+
     @Test
     fun aPolyphoneIsBlockedInEachReadingApartAndOfferedOnceNoneIs() {
         val m = UserModel(polyphones.dictionary, polyphones.vocabulary)

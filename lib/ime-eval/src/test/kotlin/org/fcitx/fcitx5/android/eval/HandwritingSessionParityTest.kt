@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.eval
 
 import org.fcitx.fcitx5.android.engine.data.PinyinData
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -16,8 +16,11 @@ import kotlin.random.Random
  * [HandwritingSessionDump]'s steps over the handwriting goldens' made-up `pinyin.data`, alone and under an InkOver,
  * the recognizer's readings made up, which `cargo test` holds the Rust port to. This test holds the Kotlin engine to
  * them; `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/handwriting-session, read by lib/engine-rs/core/tests/handwriting_session_parity.rs; mutation cannot see it.
  */
 class HandwritingSessionParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinWritesAsTheGoldenFilesSay() {
@@ -28,9 +31,7 @@ class HandwritingSessionParityTest {
         for (name in DUMPS) {
             val expected = File(dir, "$name.tsv").readText()
             val actual = StringBuilder().also { HandwritingSessionDump.run(data, GlideSessionParityTest.script(expected), it) }.toString()
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("$name line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check(name, expected.lines(), actual.lines())
         }
     }
 

@@ -104,6 +104,9 @@ pub struct Engines<'d> {
     settings: EngineSettings,
     // whether the settings name a layout's own keyboard, which reads its codes
     own_keys: bool,
+    // counts the settings set, for what is cached while they stay
+    pub(super) settings_made: u64,
+    pub(super) last_table_keyboard: Option<(super::table_doors::LastTableKeyboard, super::table_doors::TableKeyboard)>,
     pub(super) desk: Desk<'d>,
     pinyin: KeyboardPair,
     shuangpin: KeyboardPair,
@@ -152,6 +155,8 @@ impl<'d> Engines<'d> {
             seams,
             settings: EngineSettings::default(),
             own_keys: false,
+            settings_made: 0,
+            last_table_keyboard: None,
             desk: Desk::default(),
             pinyin: KeyboardPair::pinyin(),
             shuangpin: KeyboardPair::shuangpin(),
@@ -177,6 +182,7 @@ impl<'d> Engines<'d> {
         let own_keys_only = value.same_but_own_keys(&self.settings);
         let version_changed = value.wubi98 != self.settings.wubi98;
         self.settings = value;
+        self.settings_made += 1;
         self.own_keys = self.settings.own_keyboard().is_some();
         if reading_only {
             return;
@@ -399,6 +405,11 @@ impl<'d> Engines<'d> {
         self.parts.assets.read_ahead(stop)
     }
 
+    /// `warmUps`: one piece of what the next keys would otherwise make; whether some is left.
+    pub fn warm_up(&mut self) -> bool {
+        self.parts.assets.warm_up(self.settings.model_level)
+    }
+
     /// `close`: the record closed (reopened and reread at next use), the user's words, English's and the tables
     /// let go, reads ahead given up, every session remade at next use.
     pub fn close(&mut self) {
@@ -432,7 +443,7 @@ impl<'d> Engines<'d> {
         }
         let mut out = Vec::with_capacity(choices.len());
         for (i, c) in choices.into_iter().enumerate() {
-            let (readings, hint) = self.reading_and_hint(im, session, from + i as i32, &c.text, &c.hint);
+            let (readings, hint) = self.reading_and_hint(im, session, from.saturating_add(i as i32), &c.text, &c.hint);
             out.push(if readings.is_empty() && hint == c.hint { c } else { Choice { text: c.text, hint, readings } });
         }
         out
@@ -463,7 +474,7 @@ impl<'d> Engines<'d> {
         let both: Vec<(Vec<Text>, Text)> = (0..s.candidates.len())
             .map(|i| {
                 let hint = s.hints.get(i).unwrap_or(&empty);
-                self.reading_and_hint(im, session, s.first + i as i32, &s.candidates[i], hint)
+                self.reading_and_hint(im, session, s.first.saturating_add(i as i32), &s.candidates[i], hint)
             })
             .collect();
         let hints: Vec<Text> =
@@ -531,6 +542,15 @@ impl<'d> Engines<'d> {
             self.desk.keyboards.remove(im::STROKE);
         }
         self.settle();
+        if im == im::STROKE {
+            self.parts.assets.want_strokes();
+        } else {
+            self.parts.assets.drop_strokes();
+        }
+        // 中英混输 looks English's words up at the first key: its data opened here, its keys warmed between keys
+        if im::LATIN_IMS.contains(&im) && self.latin_asks_english() {
+            self.parts.assets.english();
+        }
         let mut offers = false;
         let alone: Vec<String> =
             self.desk.keyboards.keys().filter(|n| !self.pinyin.holds(n) && !self.shuangpin.holds(n)).cloned().collect();
@@ -551,6 +571,13 @@ impl<'d> Engines<'d> {
         }
         self.forgotten();
         offers
+    }
+
+    // `FieldContext.latinAsksEnglish`
+    fn latin_asks_english(&self) -> bool {
+        self.settings.latin_words
+            && self.parts.learner.borrow().use_habits
+            && !self.parts.learner.borrow_mut().english_user().words().is_empty()
     }
 
     // `learner.settle`: a new typing day's counts remade as a field starts, not on a key, once the record is open

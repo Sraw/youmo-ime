@@ -474,9 +474,9 @@ fn card(e: &mut Engines, f: &[&str], out: &mut String) {
         "+" => shown(&own()),
         t => lossy(&unesc(t)),
     };
-    let as_is = |t: &str| t.to_string();
-    let through: &dyn Fn(&str) -> String = if f[3] == "+" { &shown } else { &as_is };
-    match e.card(im, i, &text, f.get(4) == Some(&"1"), through) {
+    let plus = f[3] == "+";
+    let through = |_: &mut Engines, t: &str| if plus { shown(t) } else { t.to_string() };
+    match e.card(im, i, &text, f.get(4) == Some(&"1"), &through) {
         None => q(out, &["-".into()]),
         Some(CandidateCard::Looked(c)) => {
             q(out, &["Looked".into()]);

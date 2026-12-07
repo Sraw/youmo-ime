@@ -616,6 +616,17 @@ class LearnLogTest {
         assertTrue(changes.recount)
     }
 
+    // formed words get their ids in this order (HabitCounts.apply): by text, as the Rust engine, not by hash
+    @Test
+    fun wordsFormedByARewriteComeByText() {
+        val now = LearnState()
+        val words = listOf("点了" to "dian le", "汪小明" to "wang xiao ming", "你好" to "ni hao", "阿姨" to "a yi", "世界" to "shi jie", "中国" to "zhong guo")
+        for ((text, reading) in words) now.apply(LearnRecord.MineRow(text, mineOf(reading)))
+        val changes = LearnState.Changes.between(LearnState(), now)
+        assertEquals(listOf("世界", "中国", "你好", "汪小明", "点了", "阿姨"), changes.formed.keys.toList())
+        assertEquals(words.map { it.first }.sorted(), LearnState.Changes.between(now, LearnState()).removed.keys.toList())
+    }
+
     // a restore there must not be told it succeeded
     @Uat("WD-46")
     @Test

@@ -48,7 +48,8 @@ class Backups(
     private fun info(file: LogFile): BackupInfo? = try {
         LearnBackup.head(file.input())?.let { BackupInfo(file.name, it, it.installId == installId, file.length()) }
     } catch (e: IOException) {
-        onError(IOException("$file does not read as a backup", e))
+        // deleted by the clean-up after the listing: gone, not unreadable
+        if (e !is java.io.FileNotFoundException || file.exists()) onError(IOException("$file does not read as a backup", e))
         null
     }
 

@@ -59,6 +59,24 @@ class DeviceProfileTest {
         assertEquals(4, profile.bigCores)
     }
 
+    // the Rust engine's kernel: SDOT only where the profile vouches for it, else what its CPU reports
+    @Test
+    fun theRustEngineIsToldSdotOnlyOnceItsTrialPassed() {
+        val sdot = DeviceProfile.of(facts(bigLittle(a55r1, a76), hwcap = dp))
+        assertEquals(Kernel.SDOT, sdot.kernel)
+        assertRows(
+            listOf(
+                Triple("SDOT, its trial passed", sdot.copy(trial = SdotTrial.PASSED), "SDOT"),
+                Triple("SDOT by the kernel's word, no trial: the CPU's own report", sdot.copy(trial = SdotTrial.NONE), null),
+                Triple("SDOT, its trial still to run", sdot.copy(trial = SdotTrial.PENDING), null),
+                Triple("SDOT, its trial failed", sdot.copy(trial = SdotTrial.FAILED), null),
+                Triple("MLAL", sdot.copy(kernel = Kernel.MLAL), "MLAL"),
+                Triple("PORTABLE", sdot.copy(kernel = Kernel.PORTABLE), "PORTABLE"),
+            ),
+            { it.first },
+        ) { (_, profile, told) -> assertEquals(told, profile.rustKernel) }
+    }
+
     private data class Row(val name: String, val facts: CpuFacts, val level: ModelLevel, val dotprod: Dotprod, val kernel: Kernel, val reason: LevelReason)
 
     @Test

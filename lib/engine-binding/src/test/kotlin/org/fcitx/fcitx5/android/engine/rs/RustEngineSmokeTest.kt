@@ -22,6 +22,7 @@ import java.io.FileNotFoundException
 import java.nio.ByteBuffer
 import java.nio.file.Files
 import java.util.concurrent.Executor
+import kotlin.concurrent.thread
 
 /** The Rust engine through its generated bindings, typing and learning as the Kotlin engine does on the same files. */
 class RustEngineSmokeTest {
@@ -44,7 +45,9 @@ class RustEngineSmokeTest {
             opened += path
             val file = fileOf(path)
             if (!file.isFile) return Opened.Missing("no $path")
-            return Opened.Region(libc.open(file.path, 0), 0u, file.length().toULong())
+            val fd = libc.open(file.path, 0)
+            if (fd < 0) return Opened.Missing("$path did not open")
+            return Opened.Region(fd, 0u, file.length().toULong())
         }
 
         override fun onError(kind: ErrorKind, message: String) {
@@ -128,6 +131,19 @@ class RustEngineSmokeTest {
             rust(dir, Listener()).use { again -> assertEquals("read back from the disk", after, again.typed("nihao")) }
         } finally {
             dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aPreloadOnAnotherThreadLeavesAnEngineToBeMadeAsBefore() {
+        val preloaded = thread { preloadRustEngine() }
+        preloaded.join()
+        assertTrue(libraryReady())
+        val rust = rust(null, Listener())
+        try {
+            assertEquals(0u, rust.panics())
+        } finally {
+            rust.closeEngine()
         }
     }
 

@@ -15,15 +15,32 @@ mod sdot;
 
 use youmo_engine::rerank::kernel::{self, MatrixKernel};
 
-/// `NativeMatrixKernel.PORTABLE`, `MLAL` and `SDOT`: the integer loop of [`MatrixKernel::times_many_q8`].
+/// `NativeMatrixKernel.PORTABLE`, `MLAL` and `SDOT`: the integer loop of [`MatrixKernel::times_many_q8`]. The float
+/// products do not depend on it: NEON's on every arm64 CPU, the scalar loop elsewhere.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
-    /// The scalar loop as the compiler vectorises it: any CPU.
-    Portable = 1,
+    /// The int8 scalar loop as the compiler vectorises it: any CPU.
+    Portable,
     /// ARMv8.0 NEON's widening multiplies, for several vectors at once (the Snapdragon 845).
-    Mlal = 2,
+    Mlal,
     /// ARMv8.2's int8 dot product, for column counts of 16s.
-    Sdot = 3,
+    Sdot,
+}
+
+impl Kind {
+    /// The name the app's kernel goes by (`NativeMatrixKernel`'s, `Kernel`'s entries).
+    pub fn name(self) -> &'static str {
+        match self {
+            Kind::Portable => "PORTABLE",
+            Kind::Mlal => "MLAL",
+            Kind::Sdot => "SDOT",
+        }
+    }
+
+    /// The kind [name] names; none for a name of no kind.
+    pub fn named(name: &str) -> Option<Kind> {
+        [Kind::Portable, Kind::Mlal, Kind::Sdot].into_iter().find(|k| k.name() == name)
+    }
 }
 
 /// The kernel, one per [`Kind`]: a [`Kind::Sdot`] one exists only where the CPU runs SDOT, so choosing it is sound.

@@ -69,6 +69,13 @@ class StrokeInputUatTest {
         expectFirst("中国")
         space()
         expectText("中国")
+        // the word buckets are let go while another input method types and made again on the way back
+        ime(InputMethodCatalog.PINYIN)
+        type("nihao")
+        space()
+        ime(InputMethodCatalog.STROKE)
+        strokes("szh'szh")
+        expectFirst("中国")
     }
 
     @Test

@@ -5,7 +5,9 @@ mod background;
 mod bound;
 mod convert;
 mod error;
+mod jni_door;
 mod listener;
+mod mapped;
 mod owner;
 mod text;
 
@@ -21,19 +23,22 @@ pub use text::Utf16;
 use background::Background;
 use error::{caught, hook_panics};
 use listener::{DoorClock, Tells, Told, kind_of};
-use owner::{Made, Mapped};
+use owner::{Files, Made, PinyinFile};
+use std::cell::{Cell, RefCell};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
+use youmo_engine::data::Bytes;
 use youmo_engine::learn::Simplifier;
 use youmo_engine::learn::backup::learn_backup;
+use youmo_engine::learn::clock::wall_time;
+use youmo_engine::learn::control::{BackupResult, LearningResult};
 use youmo_engine::phrase::{CommonWords, CustomPhrases};
 use youmo_engine::platform::{LogFile, StdFile, StdFiles, UserFiles};
 use youmo_engine::rerank::kernel::MatrixKernel;
 use youmo_engine::runtime::Engines;
-use youmo_engine::runtime::dump::calendar;
 use youmo_engine::runtime::learner::OnError;
 use youmo_engine::runtime::lexicon::{Additions, MergedRef};
 use youmo_engine::runtime::upkeep::Start;
@@ -84,12 +89,17 @@ pub struct RsStart {
     /// Traditional characters read as simplified by learning (OpenCC's tables, opened through the listener).
     pub simplifier: bool,
     /// The sentence model's kernel by `NativeMatrixKernel`'s names (PORTABLE, MLAL, SDOT; SDOT only where the CPU
-    /// reports it); none: the best this CPU has.
+    /// reports it or [kernel_tested]); none: the best this CPU reports.
     pub kernel: Option<String>,
+    /// The app's CPU profile ran SDOT on every core and it passed (`SdotTrial.PASSED`): SDOT taken even where the CPU
+    /// does not report it, as Kotlin's `useKernel(kind, tested)`.
+    #[uniffi(default = false)]
+    pub kernel_tested: bool,
     pub time: Time,
 }
 
-/// The host's text as it shows the engine's (繁體), for a learning op or a card.
+/// The host's text as it shows the engine's (繁體), for a learning op or a card: the engine is lent to the doors it
+/// calls, as the conversion asks `withheld`.
 #[uniffi::export(with_foreign)]
 pub trait TextShown: Send + Sync {
     fn shown(&self, text: Utf16) -> Utf16;
@@ -110,8 +120,44 @@ struct Inner {
     door: Door,
     clock: Rc<Clock>,
     // why the engine did not open, answered by every door
-    failed: Option<EngineError>,
-    voice_chars: std::cell::OnceCell<Arc<youmo_engine::voice::homophones::CharTable>>,
+    failed: RefCell<Option<EngineError>>,
+    // till the first door that needs the data: what the engine is made of, and the doors held for it
+    unbuilt: RefCell<Option<Unbuilt>>,
+    // being made: a listener's callback calling a door is a reentry, not a door on an engine closed
+    building: Cell<bool>,
+    // let go as the engine closes: a handle dropped off this thread leaks what it holds
+    voice_chars: RefCell<Option<Arc<youmo_engine::voice::homophones::CharTable>>>,
+}
+
+// the engine's start, made at the first door that needs its data rather than holding the host's READY, as Kotlin's
+// engine reads its data at first need
+struct Unbuilt {
+    files: Files,
+    pinyin: PinyinRead,
+    made: Made,
+    // the start's, which the engine is made at
+    time: Time,
+    held: Vec<Held>,
+}
+
+// pinyin's data read on a thread of its own from the start, or in place where the engine has no threads
+enum PinyinRead {
+    Here,
+    Apart(std::thread::JoinHandle<Read>),
+}
+
+// a panic as its message and trace, caught on the thread it happened on
+type Read = Result<Result<PinyinFile, EngineError>, (String, String)>;
+
+fn read_pinyin(bytes: Bytes) -> Read {
+    catch_unwind(AssertUnwindSafe(|| PinyinFile::read(bytes))).map_err(|p| caught(&*p))
+}
+
+// the doors the host calls before READY, needing no data: answered as the engine would, done on it once made
+enum Held {
+    Settings(RsSettings),
+    UseHabits(Time, bool),
+    AutoBackup(Time, bool),
 }
 
 #[derive(uniffi::Object)]
@@ -123,15 +169,43 @@ pub struct RustEngine {
     bg: Option<Arc<Background>>,
     warm: Option<Arc<Background>>,
     panics: AtomicU32,
+    // a panic opening it, which every door answers after: read on any thread, as [Inner::failed] is not
+    broken: AtomicBool,
     kernel: Kind,
+    // what the doors spent inside, for the boundary's cost (EngineDoorBenchmark): the rest is the crossing
+    stats: DoorCounts,
 }
 
-fn kernel_of(name: Option<&str>) -> &'static Neon {
-    match name {
-        Some("PORTABLE") => Neon::of(Kind::Portable),
-        Some("MLAL") => Neon::of(Kind::Mlal),
-        _ => Neon::best(),
+#[derive(Default)]
+struct DoorCounts {
+    calls: AtomicU64,
+    core_nanos: AtomicU64,
+}
+
+/// A voice session's homophones as the engine reads them: its words crossed once, not at every pick.
+#[derive(uniffi::Object)]
+pub struct RsVoiceSet(youmo_engine::voice::homophones::VoiceHomophones);
+
+/// The doors called so far and the time spent inside them, the core's answer made into the records included.
+#[derive(Clone, Copy, Debug, uniffi::Record)]
+pub struct RsDoorStats {
+    pub calls: u64,
+    pub core_nanos: u64,
+}
+
+fn kernel_of(name: Option<&str>, tested: bool) -> &'static Neon {
+    let kind = name.and_then(Kind::named).unwrap_or(Kind::Sdot);
+    if tested {
+        // SAFETY: the app's CPU profile ran SDOT on each core and it passed
+        unsafe { Neon::of_tested(kind) }
+    } else {
+        Neon::of(kind)
     }
+}
+
+// what a level past LOW reads first: the small model (`ModelLevel` by its Kotlin name, as RsSettings converts it)
+fn reads_models(s: &RsSettings) -> bool {
+    s.model_level != "LOW"
 }
 
 fn additions(a: RsAdditions, listener: &Arc<dyn EngineListener>) -> Additions {
@@ -151,7 +225,7 @@ fn additions(a: RsAdditions, listener: &Arc<dyn EngineListener>) -> Additions {
         )),
         rare_chars: a.rare_chars,
         dictionary: a.dictionary.map(|d| MergedRef { path: d.path, stamp: d.stamp }),
-        indexes: a.indexes.map(|p| Arc::new(StdFiles::new(p)) as Arc<dyn UserFiles>),
+        indexes: a.indexes.map(|p| Arc::new(mapped::MappedFiles(Arc::new(StdFiles::new(p)))) as Arc<dyn UserFiles>),
         dictionary_stale: a.dictionary_stale,
         dictionary_pending: Some(Rc::new(move || l3.dictionary_pending())),
         merged_unreadable: Some(Rc::new(move || l4.merged_unreadable())),
@@ -167,7 +241,7 @@ impl RustEngine {
     fn at(&self, inner: &Inner, t: &Time) {
         self.learn_clock.now.store(t.now, Ordering::SeqCst);
         inner.clock.uptime.set(t.uptime);
-        inner.clock.now.set(calendar(t.now + i64::from(t.offset)));
+        inner.clock.now.set(wall_time(t.now + i64::from(t.offset)));
     }
 
     /// [f] through the door: on the engine's thread, the time set, a panic caught; what the engine told handed to
@@ -178,14 +252,29 @@ impl RustEngine {
         f: impl for<'a> FnOnce(&mut Engines<'a>, &Door) -> R,
     ) -> Result<R, EngineError> {
         let inner = self.inner.get()?;
-        if let Some(e) = &inner.failed {
-            return Err(e.clone());
+        if inner.building.get() {
+            return Err(EngineError::Reentry);
+        }
+        self.build(inner);
+        if let Some(e) = inner.failed.borrow().clone() {
+            if inner.door.depth() == 0 {
+                self.tells.deliver();
+            }
+            return Err(e);
         }
         if let Some(t) = time {
             self.at(inner, t);
         }
         let door = &inner.door;
-        let out = match catch_unwind(AssertUnwindSafe(|| door.with(|e| f(e, door)))) {
+        let outermost = door.depth() == 0;
+        let t0 = Instant::now();
+        let caught_out = catch_unwind(AssertUnwindSafe(|| door.with(|e| f(e, door))));
+        // every door a crossing; the time only the outermost's, which holds the doors its acts call back
+        if outermost {
+            self.stats.core_nanos.fetch_add(t0.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        }
+        self.stats.calls.fetch_add(1, Ordering::Relaxed);
+        let out = match caught_out {
             Ok(r) => r,
             Err(payload) => {
                 let (message, trace) = caught(&*payload);
@@ -203,10 +292,128 @@ impl RustEngine {
     }
 }
 
-fn shown_by(shown: &Option<Arc<dyn TextShown>>) -> impl Fn(&[u16]) -> Text + '_ {
-    move |t: &[u16]| match shown {
-        Some(s) => s.shown(Utf16(t.to_vec())).0,
+// the engine lent while the host converts: 繁體's conversion asks `withheld` back, as Kotlin's engine lets it
+fn shown_by<'s>(
+    shown: &'s Option<Arc<dyn TextShown>>,
+    door: &'s Door,
+) -> impl Fn(&mut Engines<'_>, &[u16]) -> Text + 's {
+    move |engines: &mut Engines<'_>, t: &[u16]| match shown {
+        Some(s) => door.lend(engines, || s.shown(Utf16(t.to_vec())).0),
         None => t.to_vec(),
+    }
+}
+
+// the learning door's work, on the engine [door] holds
+fn learning_in(
+    e: &mut Engines<'_>,
+    door: &Door,
+    im: Option<&str>,
+    op: RsLearningOp,
+    shown: &Option<Arc<dyn TextShown>>,
+    act: &Option<Arc<dyn CandidateAct>>,
+) -> RsLearningResult {
+    let op = op.into();
+    let shown = shown_by(shown, door);
+    let mut acted = |engines: &mut Engines<'_>, event: i32, index: i32, text: &[u16]| match act {
+        Some(a) => door.lend(engines, || a.act(event, index, Utf16(text.to_vec()))),
+        None => im.is_some_and(|im| engines.press_shown(im, event, index)),
+    };
+    e.learning_with(im, &op, &shown, &mut acted).into()
+}
+
+impl RustEngine {
+    /// While the engine is not yet made: [held] kept for it, a crossing counted, true.
+    fn held(&self, held: impl FnOnce() -> Held) -> Result<bool, EngineError> {
+        let inner = self.inner.get()?;
+        let mut unbuilt = inner.unbuilt.borrow_mut();
+        let Some(u) = unbuilt.as_mut() else { return Ok(false) };
+        let held = held();
+        if let Held::Settings(s) = &held
+            && self.bg.is_some()
+            && reads_models(s)
+        {
+            u.files.read_small_ahead();
+        }
+        u.held.push(held);
+        self.stats.calls.fetch_add(1, Ordering::Relaxed);
+        Ok(true)
+    }
+
+    /// The engine made if not yet, at the outermost door: pinyin's data read or waited for, the rest built over it
+    /// at the clocks of the start, then the held doors done in order. A failure is what every door answers after.
+    fn build(&self, inner: &Inner) {
+        if inner.door.depth() != 0 {
+            return;
+        }
+        let Some(Unbuilt { mut files, pinyin, made, time, held }) = inner.unbuilt.borrow_mut().take() else { return };
+        let last_settings = held.iter().rev().find_map(|h| if let Held::Settings(s) = h { Some(s) } else { None });
+        if last_settings.is_some_and(|s| !reads_models(s)) {
+            files.unread_small();
+        }
+        inner.building.set(true);
+        let was = (inner.clock.uptime.get(), inner.clock.now.get(), self.learn_clock.now.load(Ordering::SeqCst));
+        let start = Clock::shared();
+        inner.clock.uptime.set(start.uptime.get());
+        inner.clock.now.set(start.now.get());
+        self.learn_clock.now.store(time.now, Ordering::SeqCst);
+        let read = match pinyin {
+            PinyinRead::Here => read_pinyin(files.pinyin()),
+            PinyinRead::Apart(thread) => thread.join().unwrap_or_else(|p| Err(caught(&*p))),
+        };
+        let built = match read {
+            Ok(Ok(data)) => {
+                catch_unwind(AssertUnwindSafe(|| owner::open(files, data, made))).map(Ok).map_err(|p| caught(&*p))
+            }
+            Ok(Err(e)) => Ok(Err(e)),
+            Err(panic) => Err(panic),
+        };
+        inner.clock.uptime.set(was.0);
+        inner.clock.now.set(was.1);
+        self.learn_clock.now.store(was.2, Ordering::SeqCst);
+        inner.building.set(false);
+        let failed = match built {
+            Ok(Ok(l3)) => {
+                *inner.door.cell.borrow_mut() = Some(l3);
+                None
+            }
+            Ok(Err(e)) => Some(e),
+            Err((message, trace)) => {
+                self.panics.fetch_add(1, Ordering::SeqCst);
+                self.broken.store(true, Ordering::SeqCst);
+                self.listener.log(3, format!("the engine panicked opening: {trace}"));
+                Some(EngineError::Panic { reason: message })
+            }
+        };
+        if failed.is_some() {
+            *inner.failed.borrow_mut() = failed;
+            return;
+        }
+        for h in held {
+            self.replay(inner, h);
+        }
+    }
+
+    // a held door done now: its answer was given, so a panic is counted and logged, the sessions reset
+    fn replay(&self, inner: &Inner, held: Held) {
+        let door = &inner.door;
+        let done = catch_unwind(AssertUnwindSafe(|| match held {
+            Held::Settings(s) => door.with(|e| e.set_settings((&s).into())),
+            Held::UseHabits(t, on) => {
+                self.at(inner, &t);
+                door.with(|e| e.set_use_habits(on))
+            }
+            Held::AutoBackup(t, on) => {
+                self.at(inner, &t);
+                let op = RsLearningOp::Backup { op: RsBackupOp::SetAuto { on } };
+                door.with(|e| drop(learning_in(e, door, None, op, &None, &None)))
+            }
+        }));
+        if let Err(payload) = done {
+            let (_, trace) = caught(&*payload);
+            self.panics.fetch_add(1, Ordering::SeqCst);
+            self.listener.log(3, format!("the engine panicked on a door held for its start: {trace}"));
+            door.panicked_at();
+        }
     }
 }
 
@@ -224,15 +431,28 @@ impl RustEngine {
         });
         let clock = Clock::shared();
         let (bg, warm) = if start.background {
-            (Some(Background::start("engine-bg")), Some(Background::start("engine-warm")))
+            (
+                Some(Background::writes("engine-bg", listener.clone())),
+                Some(Background::start("engine-warm", listener.clone())),
+            )
         } else {
             (None, None)
         };
-        let kernel = kernel_of(start.kernel.as_deref());
-        let made = catch_unwind(AssertUnwindSafe(|| -> Result<owner::L3, EngineError> {
+        let kernel = kernel_of(start.kernel.as_deref(), start.kernel_tested);
+        let made = catch_unwind(AssertUnwindSafe(|| -> Result<Unbuilt, EngineError> {
             let t = tells.clone();
             let on_error: OnError = Arc::new(move |e: std::io::Error| t.tell(Told::Error(kind_of(&e), e.to_string())));
-            let mapped = Mapped::open(listener.clone(), kernel as &'static dyn MatrixKernel, &*on_error)?;
+            let mapped = Files::open(listener.clone(), kernel as &'static dyn MatrixKernel, on_error.clone())?;
+            // the longest part of a start: read beside the host's own start where the engine may have threads
+            let pinyin = if start.background {
+                let bytes = mapped.pinyin();
+                std::thread::Builder::new()
+                    .name("engine-open".to_string())
+                    .spawn(move || read_pinyin(bytes))
+                    .map_or(PinyinRead::Here, PinyinRead::Apart)
+            } else {
+                PinyinRead::Here
+            };
             let t = tells.clone();
             let (la, lp, ls) = (listener.clone(), listener.clone(), listener.clone());
             let start_parts = Start {
@@ -268,24 +488,22 @@ impl RustEngine {
                 Arc::new(StdFiles::new(d)) as Arc<dyn UserFiles>
             });
             let (le, lt) = (listener.clone(), listener.clone());
-            owner::open(
-                mapped,
-                Made {
-                    files,
-                    additions: start.additions.clone().map(|a| additions(a, &listener)),
-                    learn_clock: learn_clock.clone(),
-                    clock: clock.clone(),
-                    on_error,
-                    start: start_parts,
-                    emoji_shows: Box::new(move |t| le.shows(t.to_string(), true)),
-                    text_shows: Box::new(move |t| lt.shows(t.to_string(), false)),
-                    reads_ahead: start.reads_ahead,
-                },
-            )
+            let made = Made {
+                files,
+                additions: start.additions.clone().map(|a| additions(a, &listener)),
+                learn_clock: learn_clock.clone(),
+                clock: clock.clone(),
+                on_error,
+                start: start_parts,
+                emoji_shows: Box::new(move |t| le.shows(t.to_string(), true)),
+                text_shows: Box::new(move |t| lt.shows(t.to_string(), false)),
+                reads_ahead: start.reads_ahead,
+            };
+            Ok(Unbuilt { files: mapped, pinyin, made, time: start.time, held: Vec::new() })
         }));
         let mut panics = 0;
-        let (l3, failed) = match made {
-            Ok(Ok(l3)) => (Some(l3), None),
+        let (unbuilt, failed) = match made {
+            Ok(Ok(u)) => (Some(u), None),
             Ok(Err(e)) => (None, Some(e)),
             Err(payload) => {
                 let (message, trace) = caught(&*payload);
@@ -295,14 +513,23 @@ impl RustEngine {
             }
         };
         let engine = RustEngine {
-            inner: ThreadBound::new(Inner { door: Door::new(l3), clock, failed, voice_chars: Default::default() }),
+            inner: ThreadBound::new(Inner {
+                door: Door::new(None),
+                clock,
+                failed: RefCell::new(failed),
+                unbuilt: RefCell::new(unbuilt),
+                building: Cell::new(false),
+                voice_chars: RefCell::new(None),
+            }),
             listener,
             learn_clock,
             tells,
             bg,
             warm,
             panics: AtomicU32::new(panics),
+            broken: AtomicBool::new(panics > 0),
             kernel: kernel.kind(),
+            stats: DoorCounts::default(),
         };
         if let Ok(inner) = engine.inner.get() {
             engine.at(inner, &start.time);
@@ -338,6 +565,9 @@ impl RustEngine {
     }
 
     pub fn set_settings(&self, settings: RsSettings) -> Result<(), EngineError> {
+        if self.held(|| Held::Settings(settings.clone()))? {
+            return Ok(());
+        }
         self.call(None, |e, _| e.set_settings((&settings).into()))
     }
 
@@ -346,6 +576,9 @@ impl RustEngine {
     }
 
     pub fn set_use_habits(&self, time: Time, on: bool) -> Result<(), EngineError> {
+        if self.held(|| Held::UseHabits(time, on))? {
+            return Ok(());
+        }
         self.call(Some(&time), |e, _| e.set_use_habits(on))
     }
 
@@ -359,15 +592,13 @@ impl RustEngine {
         shown: Option<Arc<dyn TextShown>>,
         act: Option<Arc<dyn CandidateAct>>,
     ) -> Result<RsLearningResult, EngineError> {
-        self.call(Some(&time), |e, door| {
-            let op = op.into();
-            let shown = shown_by(&shown);
-            let mut acted = |engines: &mut Engines<'_>, event: i32, index: i32, text: &[u16]| match &act {
-                Some(a) => door.lend(engines, || a.act(event, index, Utf16(text.to_vec()))),
-                None => im.as_deref().is_some_and(|im| engines.press_shown(im, event, index)),
-            };
-            e.learning_with(im.as_deref(), &op, &shown, &mut acted).into()
-        })
+        if let (None, RsLearningOp::Backup { op: RsBackupOp::SetAuto { on } }) = (&im, &op) {
+            // what the engine answers it: a backup op that cannot fail
+            if self.held(|| Held::AutoBackup(time, *on))? {
+                return Ok(LearningResult::Backup(BackupResult::default()).into());
+            }
+        }
+        self.call(Some(&time), |e, door| learning_in(e, door, im.as_deref(), op, &shown, &act))
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -436,6 +667,11 @@ impl RustEngine {
 
     pub fn withheld(&self, text: Utf16) -> Result<bool, EngineError> {
         self.call(None, |e, _| e.withheld(&text.0))
+    }
+
+    /// [Self::withheld] of each text, in one call: a page's forms (繁體) asked at once.
+    pub fn withheld_of(&self, texts: Vec<Utf16>) -> Result<Vec<bool>, EngineError> {
+        self.call(None, |e, _| texts.iter().map(|t| e.withheld(&t.0)).collect())
     }
 
     /// Of [kind]; none: added, learned and blocked (`userWords()`).
@@ -519,9 +755,9 @@ impl RustEngine {
         paged: bool,
         shown: Option<Arc<dyn TextShown>>,
     ) -> Result<Option<RsCandidateCard>, EngineError> {
-        self.call(None, |e, _| {
-            let shown = |t: &str| match &shown {
-                Some(s) => s.shown(t.into()).lossy(),
+        self.call(None, |e, door| {
+            let shown = |engines: &mut Engines<'_>, t: &str| match &shown {
+                Some(s) => door.lend(engines, || s.shown(t.into()).lossy()),
                 None => t.to_string(),
             };
             e.card(&im, index, &text, paged, &shown).map(Into::into)
@@ -582,6 +818,24 @@ impl RustEngine {
         })
     }
 
+    /// [homophones] converted once for a voice session's picks ([Self::voice_pick_in]); a value that does not
+    /// convert answers a panic, counted.
+    pub fn voice_set(&self, homophones: RsHomophones) -> Result<Arc<RsVoiceSet>, EngineError> {
+        let chars = self.chars()?;
+        self.call(None, |_, _| Arc::new(RsVoiceSet(convert::homophones(homophones, Some(chars)))))
+    }
+
+    /// [Self::voice_pick] over a session's [set].
+    pub fn voice_pick_in(
+        &self,
+        set: Arc<RsVoiceSet>,
+        text: Utf16,
+        before: Utf16,
+        blocked: Vec<Utf16>,
+    ) -> Result<Utf16, EngineError> {
+        self.call(None, |e, _| e.voice_pick(&set.0, &text.0, &before.0, &text::units(blocked)).into())
+    }
+
     pub fn voice_stretches(&self, texts: Vec<Utf16>) -> Result<(), EngineError> {
         self.call(None, |e, _| e.voice_stretches(&text::units(texts)))
     }
@@ -622,6 +876,11 @@ impl RustEngine {
         self.call(Some(&time), |e, _| e.voice_forget(&ask.into()))
     }
 
+    /// Whether 生僻字屏蔽 holds nothing back till the next reload or settings: [rare_held] then answers none.
+    pub fn rare_holds_none(&self) -> Result<bool, EngineError> {
+        self.call(None, |e, _| e.rare_holds_none())
+    }
+
     /// Of [texts], those 生僻字屏蔽 holds back (`rareHeld`; its cache by the list's identity is the app's).
     pub fn rare_held(&self, texts: Vec<Utf16>) -> Result<Vec<Utf16>, EngineError> {
         self.call(None, |e, _| text::texts(e.rare_held(&text::units(texts))))
@@ -659,6 +918,19 @@ impl RustEngine {
         self.call(Some(&time), |e, _| e.restore_import(batch))
     }
 
+    /// `importedWords`: none for [batch] is every batch's.
+    pub fn imported_words(&self, batch: Option<i32>) -> Result<Vec<RsImportWord>, EngineError> {
+        self.call(None, |e, _| e.imported_words(batch).into_iter().map(Into::into).collect())
+    }
+
+    pub fn export_words(&self) -> Result<Vec<Utf16>, EngineError> {
+        self.call(None, |e, _| e.export_words().iter().map(|w| Utf16::from(w.as_str())).collect())
+    }
+
+    pub fn restore_english_correction(&self, time: Time, texts: Vec<Utf16>) -> Result<(), EngineError> {
+        self.call(Some(&time), |e, _| e.restore_english_correction(&text::units(texts)))
+    }
+
     /// The additions read again (`reload`): none keeps no additions.
     pub fn reload(&self, time: Time, additions: Option<RsAdditions>) -> Result<(), EngineError> {
         self.call(Some(&time), |e, _| {
@@ -673,14 +945,28 @@ impl RustEngine {
         self.call(None, |e, _| e.read_ahead(&mut || until.is_some_and(|u| Instant::now() >= u)))
     }
 
+    /// Makes one piece of what the first keys would otherwise make (the word index, 笔画's order, English's keys),
+    /// as Kotlin's engine warms them up after its start: true while more is left.
+    pub fn warm_up(&self) -> Result<bool, EngineError> {
+        // the engine's making is a piece of its own
+        let unbuilt = self.inner.get()?.unbuilt.borrow().is_some();
+        self.call(None, |e, _| unbuilt || e.warm_up())
+    }
+
     /// Closes the engine (`close`): its files let go, no more background work taken; [await_writes] waits for what
-    /// runs. Every door answers Closed after. Called back from inside a door, Reentry, nothing closed.
+    /// runs. Every door answers Closed after, an engine whose data did not open too. Called back from inside a door,
+    /// Reentry, nothing closed.
     pub fn close_engine(&self) -> Result<(), EngineError> {
         let inner = self.inner.get()?;
-        if inner.door.depth() != 0 {
+        if inner.door.depth() != 0 || inner.building.get() {
             return Err(EngineError::Reentry);
         }
-        let closed = self.call(None, |e, _| e.close());
+        // one never made has nothing to close: its data's reading, if still on, ends by itself; one that did not
+        // open, nothing either (why it did not was answered and counted already)
+        let unbuilt = inner.unbuilt.borrow_mut().take();
+        let failed = inner.failed.borrow().is_some();
+        let closed = if unbuilt.is_some() || failed { Ok(()) } else { self.call(None, |e, _| e.close()) };
+        *inner.failed.borrow_mut() = Some(EngineError::Closed);
         if let Some(w) = &self.warm {
             let _ = w.close(Duration::ZERO);
         }
@@ -688,6 +974,7 @@ impl RustEngine {
             let _ = b.queued.close(Duration::ZERO);
         }
         inner.door.cell.borrow_mut().take();
+        inner.voice_chars.borrow_mut().take();
         match closed {
             Err(EngineError::Closed) => Ok(()),
             other => other,
@@ -698,6 +985,15 @@ impl RustEngine {
     /// if they outlast it.
     pub fn await_writes(&self, timeout_ms: u64) -> bool {
         self.bg.as_ref().is_none_or(|b| b.close(Duration::from_millis(timeout_ms)))
+    }
+
+    /// The doors called so far, those called back from inside an act included, and the time spent inside the
+    /// outermost ones. Not a door: read on any thread, counting nothing itself.
+    pub fn door_stats(&self) -> RsDoorStats {
+        RsDoorStats {
+            calls: self.stats.calls.load(Ordering::Relaxed),
+            core_nanos: self.stats.core_nanos.load(Ordering::Relaxed),
+        }
     }
 
     /// Work queued or running on the engine's own threads, zero when idle (UAT's idle signal).
@@ -711,21 +1007,25 @@ impl RustEngine {
             + [&self.bg, &self.warm].iter().filter_map(|b| b.as_ref()).map(|b| b.panics() as u32).sum::<u32>()
     }
 
-    /// The sentence model's kernel in use (PORTABLE, MLAL, SDOT).
-    pub fn kernel(&self) -> String {
-        match self.kernel {
-            Kind::Portable => "PORTABLE",
-            Kind::Mlal => "MLAL",
-            Kind::Sdot => "SDOT",
-        }
-        .to_string()
+    /// Whether it panicked opening: every door fails after, so the host makes another. Read on any thread.
+    pub fn broken(&self) -> bool {
+        self.broken.load(Ordering::SeqCst)
     }
 
-    /// The optional files mapped so far, by name (emoji, 拆字, a table's...): the app's self-check.
+    /// The sentence model's kernel in use (PORTABLE, MLAL, SDOT).
+    pub fn kernel(&self) -> String {
+        self.kernel.name().to_string()
+    }
+
+    /// The files mapped so far, by name: pinyin's and the others opened at the start that were there, then the blobs
+    /// read since (emoji, 拆字, a table's...): the app's self-check.
     pub fn mapped(&self) -> Result<Vec<String>, EngineError> {
         let inner = self.inner.get()?;
+        if let Some(u) = inner.unbuilt.borrow().as_ref() {
+            return Ok(u.files.names());
+        }
         let cell = inner.door.cell.try_borrow().map_err(|_| EngineError::Reentry)?;
-        Ok(cell.as_ref().map(|l3| l3.mapped().blobs.names()).unwrap_or_default())
+        Ok(cell.as_ref().map(|l3| l3.mapped().names()).unwrap_or_default())
     }
 }
 
@@ -739,12 +1039,18 @@ impl Drop for RustEngine {
 }
 
 impl RustEngine {
+    // a panic caught outside the doors' own catch (the JNI door reading its arguments): counted and logged as theirs
+    fn panicked_outside(&self, trace: &str) {
+        self.panics.fetch_add(1, Ordering::SeqCst);
+        self.listener.log(3, format!("the engine panicked at its JNI door: {trace}"));
+    }
+
     fn chars(&self) -> Result<Arc<youmo_engine::voice::homophones::CharTable>, EngineError> {
         let inner = self.inner.get()?;
-        if let Some(c) = inner.voice_chars.get() {
+        if let Some(c) = inner.voice_chars.borrow().as_ref() {
             return Ok(c.clone());
         }
         let table = self.call(None, |e, _| e.lexicon().borrow().assets().voice_chars())?;
-        Ok(inner.voice_chars.get_or_init(|| table).clone())
+        Ok(inner.voice_chars.borrow_mut().get_or_insert(table).clone())
     }
 }

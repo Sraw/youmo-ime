@@ -36,6 +36,7 @@ import org.fcitx.fcitx5.android.engine.learn.LearnRecord.TableOrderReset
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.TableWordRow
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Undo
 import org.fcitx.fcitx5.android.engine.learn.LearnRecord.Unknown
+import org.fcitx.fcitx5.android.engine.store.RecordFormat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -179,6 +180,28 @@ class LearnRecordsTest {
         val later = Unknown(99, byteArrayOf(1, 2, 3))
         val undo = Undo(3, 10, 1, 2, later, emptyList())
         assertEquals(undo, LearnRecords.decode(LearnRecords.encode(undo)))
+    }
+
+    // a made-up log nesting undos thousands deep would recurse as deep: read one level, the rest kept as it is
+    @Test
+    fun anUndoneUndoIsKeptUnread() {
+        val inner = Undo(1, 2, 3, 4, commit, emptyList())
+        val read = LearnRecords.decode(LearnRecords.encode(Undo(5, 6, 7, 8, inner, emptyList())))
+        val undone = (read as Undo).undone
+        assertTrue("$undone", undone is Unknown && undone.type == LearnRecords.UNDO)
+        assertEquals("written back the same", LearnRecords.encode(Undo(5, 6, 7, 8, inner, emptyList())).toList(), LearnRecords.encode(read).toList())
+    }
+
+    // a row past what the reader takes would end the snapshot there, losing every row after it
+    @Test
+    fun aSnapshotRowTooLongToReadIsLeftOut() {
+        val out = ArrayList<ByteArray>()
+        val w = LearnRecords.SnapshotWriter({ out += it })
+        w.write(Unknown(90, ByteArray(RecordFormat.MAX_RECORD + 1) { 1 }))
+        w.write(Unknown(90, byteArrayOf(1, 1, 1)))
+        w.write(EnAdd(1, "x".repeat(70_000), true))
+        assertEquals(1, out.size)
+        assertEquals(LearnRecords.FORMAT.record(90) { write(byteArrayOf(1, 1, 1)) }.toList(), out[0].toList())
     }
 
     @Test

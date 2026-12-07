@@ -70,6 +70,14 @@ impl<'a> CharLevels<'a> {
         Ok(CharLevels { chars, levels })
     }
 
+    /// [open] again over bytes it already took, without walking every level: a voice ask opens it per word.
+    pub fn reopen(buf: &'a [u8]) -> Result<Self> {
+        let file = DataFile::open(buf, Self::KIND, Self::VERSION, false)?;
+        let (chars, levels) = (file.bit_packed(1)?, file.bit_packed(2)?);
+        ensure!(levels.size == chars.size, "character levels disagree with their characters");
+        Ok(CharLevels { chars, levels })
+    }
+
     fn listed(&self, code_point: i32) -> Option<usize> {
         let i = self.chars.lower_bound(0, self.chars.size, code_point);
         (i < self.chars.size && self.chars.get(i) == code_point).then_some(i)
@@ -104,6 +112,22 @@ impl<'a> CharLevels<'a> {
             Some(Level::Ext)
         } else {
             None
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reopened_answers_as_opened() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/user/rare-levels.data");
+        let buf = std::fs::read(path).expect("rare-levels.data");
+        let (opened, reopened) = (CharLevels::open(&buf, true).unwrap(), CharLevels::reopen(&buf).unwrap());
+        assert!(opened.size() > 0);
+        for cp in (0..0x40000).step_by(7).chain((0..opened.size()).map(|i| opened.chars.get(i))) {
+            assert_eq!(opened.of(cp), reopened.of(cp), "{cp:#x}");
         }
     }
 }

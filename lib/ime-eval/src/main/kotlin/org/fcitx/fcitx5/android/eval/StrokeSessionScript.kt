@@ -173,7 +173,7 @@ internal class StrokeSessionScript(private val dump: StrokeSessionDump, data: Pi
     // how the typing ends
     private fun end() {
         when (random.nextInt(16)) {
-            in 0..6 -> act("select\t${if (random.nextInt(8) == 0) shown.size else random.nextInt(maxOf(1, minOf(shown.size, 3)))}")
+            in 0..4 -> act("select\t${if (random.nextInt(8) == 0) shown.size else random.nextInt(maxOf(1, minOf(shown.size, 3)))}")
             5, 6 -> act("pick\t${pick()}")
             7 -> key(' ')
             8 -> key("123456".random(random))

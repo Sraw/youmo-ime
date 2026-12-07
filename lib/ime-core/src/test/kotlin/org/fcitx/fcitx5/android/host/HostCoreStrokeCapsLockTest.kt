@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.host
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.EnginesFixture
 import org.fcitx.fcitx5.android.engine.runtime.EnginesHost
@@ -18,7 +19,7 @@ class HostCoreStrokeCapsLockTest : EnginesFixture() {
 
     private fun core(): Pair<HostCore, MutableList<HostEvent>> {
         val clock = VirtualHostClock(epochMillis = 1_800_000_000_000)
-        val core = HostCore(EnginesHost(Engines(::load, null, warmUps = inPlace, clock = clock)), clock, testProfile(), firstRun = true)
+        val core = HostCore(EnginesHost(engines(null, clock)), clock, testProfile(), firstRun = true)
         core.setInputMethods(listOf(InputMethodCatalog.STROKE))
         core.activate(1)
         core.setCapabilities(Capability.PREEDIT)

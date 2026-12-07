@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
@@ -29,6 +30,8 @@ import org.junit.rules.TemporaryFolder
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.nio.ByteBuffer
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
 /** Backup and restore as the engine does them: a backup made, restored on another phone, taken back. */
 class EnginesBackupTest {
@@ -189,6 +192,26 @@ class EnginesBackupTest {
         assertTrue(phone.awaitWrites(0))
     }
 
+    // the debug builds' seam: a write waits first, still pending through the wait, and a close waits for it
+    @Test(timeout = 20_000)
+    fun aSlowedWriteIsPendingTillItsWaitEndsAndIsWaitedFor() {
+        val background = ArrayList<Runnable>()
+        val phone = Engines(::load, MemoryFiles(), installFile = MemoryFiles().file("learn.install"), background = { background += it })
+        Engines.slowWrites = SLOW_MS
+        try {
+            phone.pick("ba", char(0, 2))
+            phone.close()
+            val started = System.nanoTime()
+            val write = thread { background.removeAt(0).run() }
+            assertFalse("in its wait", phone.awaitWrites(SLOW_MS / 4))
+            assertTrue(phone.awaitWrites(10_000))
+            assertTrue(System.nanoTime() - started >= TimeUnit.MILLISECONDS.toNanos(SLOW_MS))
+            write.join()
+        } finally {
+            Engines.slowWrites = 0
+        }
+    }
+
     // a settings backup restored while the engine was stopped: merged as it starts, then gone
     @Test
     fun aSettingsBackupsLearningIsMergedAtTheStart() {
@@ -236,6 +259,7 @@ class EnginesBackupTest {
 
     // a stash that does not read is set aside, told once, not tried at every start; one after it still merged
     @Test
+    @Uat("PR-76")
     fun aStashThatDoesNotReadIsSetAside() {
         val bytes = engines(MemoryFiles()).use { other ->
             other.correctAll()
@@ -248,7 +272,8 @@ class EnginesBackupTest {
         Engines(::load, dir, onError = { errors += it }).use { phone ->
             assertEquals(char(0, 2), phone.top3("ba")[0])
         }
-        assertEquals(1, errors.count { "set aside" in it.message.orEmpty() })
+        // its own kind: the user is told the backup's learning did not come in
+        assertTrue(errors.single { "set aside" in it.message.orEmpty() } is RestoreStash.Unreadable)
         assertTrue(dir.dir(RestoreStash.UNREADABLE).exists())
         assertFalse(dir.dir(RestoreStash.DIR).exists())
     }
@@ -265,6 +290,7 @@ class EnginesBackupTest {
 
     // an old build's zip, its learning in the old logs alone: no longer converted, set aside unread, the lists left too
     @Test
+    @Uat("PR-76")
     fun anOldBuildsFilesAreSetAsideUnread() {
         val dir = MemoryFiles()
         val stash = stash(dir)
@@ -310,5 +336,9 @@ class EnginesBackupTest {
             assertFalse(phone.backup(BackupOp.Restore(bytes)).ok)
             assertEquals(before, phone.allTop3())
         }
+    }
+
+    private companion object {
+        const val SLOW_MS = 300L
     }
 }

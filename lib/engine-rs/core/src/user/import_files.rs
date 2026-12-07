@@ -231,7 +231,9 @@ pub mod scel {
     }
 
     fn pinyin(indices: &[i32], syllables: &[Text]) -> Option<Text> {
-        if indices.is_empty() || indices.iter().any(|&i| i < 0 || i as usize >= syllables.len()) {
+        // no syllable is longer (zhuang): a made file's long ones would join into gigabytes, and read as none anyway
+        let read = |i: i32| i >= 0 && syllables.get(i as usize).is_some_and(|s| s.len() <= LONGEST_SYLLABLE);
+        if indices.is_empty() || !indices.iter().all(|&i| read(i)) {
             return None;
         }
         let mut out = Vec::new();
@@ -243,6 +245,8 @@ pub mod scel {
         }
         Some(out)
     }
+
+    const LONGEST_SYLLABLE: usize = 6;
 
     // Sogou's syllables by index, for a file whose table is empty: scel2org5's guess
     const DEFAULT_SYLLABLES: &str = concat!(
@@ -263,4 +267,17 @@ pub mod scel {
         "zen zeng zha zhai zhan zhang zhao zhe zhei zhen zheng zhi zhong zhou zhu zhua zhuai zhuan zhuang zhui zhun zhuo zi ",
         "zong zou zu zuan zui zun zuo A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9",
     );
+
+    #[cfg(test)]
+    mod tests {
+        use super::pinyin;
+
+        #[test]
+        fn a_reading_past_the_longest_syllable_is_none() {
+            let s: Vec<Vec<u16>> = ["zhuang", "ni", "zhuangg"].iter().map(|s| s.encode_utf16().collect()).collect();
+            assert_eq!(pinyin(&[0, 1], &s), Some("zhuang'ni".encode_utf16().collect()));
+            assert_eq!(pinyin(&[1, 2], &s), None);
+            assert_eq!(pinyin(&[3], &s), None);
+        }
+    }
 }

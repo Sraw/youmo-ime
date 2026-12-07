@@ -86,6 +86,41 @@ class ChineseConverter(
         return out.toString()
     }
 
+    /**
+     * The forms [convert] asks `withheld` of in [texts] with none held, answered by one [withheldOf]: a page's at once.
+     * A held form can change what the next step converts, so a later convert may ask one more.
+     */
+    fun forms(texts: List<String>, withheldOf: (List<String>) -> BooleanArray): Map<String, Boolean> = page(texts, withheldOf).forms
+
+    /**
+     * [forms], and each of [texts] whose forms are none held as [convert] makes it: the run that found the forms made
+     * it already, so a page is converted once, not twice.
+     */
+    fun page(texts: List<String>, withheldOf: (List<String>) -> BooleanArray): Page {
+        val forms = LinkedHashSet<String>()
+        val made = ArrayList<Pair<String, String>>(texts.size)
+        val asks = ArrayList<List<String>>(texts.size)
+        for (t in texts) {
+            val asked = ArrayList<String>(0)
+            made += t to convert(t) { form ->
+                asked += form
+                false
+            }
+            forms += asked
+            asks += asked
+        }
+        if (forms.isEmpty()) return Page(emptyMap(), made.toMap())
+        val list = forms.toList()
+        val answers = withheldOf(list)
+        val answered = list.indices.associate { list[it] to answers[it] }
+        val converted = HashMap<String, String>(made.size)
+        made.forEachIndexed { i, (text, out) -> if (asks[i].none { answered[it] == true }) converted[text] = out }
+        return Page(answered, converted)
+    }
+
+    /** [page]'s answers: each form's, and the texts converted already. */
+    class Page(val forms: Map<String, Boolean>, val converted: Map<String, String>)
+
     private fun segment(text: String, end: Int): List<String> {
         val segments = ArrayList<String>()
         var start = 0

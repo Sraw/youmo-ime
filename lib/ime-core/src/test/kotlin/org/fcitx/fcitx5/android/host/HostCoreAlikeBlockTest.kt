@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.EnginesFixture
 import org.fcitx.fcitx5.android.engine.runtime.EnginesHost
@@ -37,7 +38,7 @@ class HostCoreAlikeBlockTest : EnginesFixture() {
 
     private val log = mutableListOf<HostEvent>()
 
-    private fun core(engines: Engines): HostCore {
+    private fun core(engines: EngineDoors): HostCore {
         val converter = ChineseConverterTest.converter(characters = mapOf("国" to "國"))
         val modules = ChineseModules(
             ModuleInputs(PunctuationProfile.parse(""), chttransEnabled = setOf(InputMethodCatalog.PINYIN), converter = { converter }),
@@ -52,12 +53,12 @@ class HostCoreAlikeBlockTest : EnginesFixture() {
         return core
     }
 
-    private fun Engines.underCode() =
+    private fun EngineDoors.underCode() =
         (learning(null, LearningOp.ListItems(LearningOp.Listed.TABLE_BLOCKS)) as LearningResult.Listed).items.map { it.text }
 
     @Test
     fun `a block on the second page takes the one shown alike and nothing else`() {
-        val engines = Engines(::load, MemoryFiles(), warmUps = inPlace, clock = clock)
+        val engines = engines(MemoryFiles(), clock)
         val core = core(engines)
         core.offsetCandidatePage(1)
         val all = core.candidates(0, 30).map { it.text }
@@ -82,7 +83,7 @@ class HostCoreAlikeBlockTest : EnginesFixture() {
     // the menu of a paged bar (pagingMode 1, the page's index: LearningOp.OnPage), as KotlinHost sends it
     @Test
     fun `a paged block takes the one shown alike too`() {
-        val engines = Engines(::load, MemoryFiles(), warmUps = inPlace, clock = clock)
+        val engines = engines(MemoryFiles(), clock)
         val core = core(engines)
         core.setCandidatePagingMode(1)
         core.offsetCandidatePage(1)

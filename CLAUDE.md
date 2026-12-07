@@ -25,8 +25,10 @@ any change to behaviour or settings.
   the microphone says so. `RECORD_AUDIO` is asked for on first voice use. JVM tests get packs from
   `TestShelves` (KeyboardHarness installs both); devices through the debug build's `PackImportProvider`.
 - `lib/engine-rs` — the engine's port to Rust, for other platforms (specs/rust-engine.md): a Cargo
-  workspace outside Gradle, part by part, held to the Kotlin engine's answers bit for bit. The app runs the
-  Kotlin engine; a debug build made with the binding (below) can switch to Rust's on the developer page; a change to decoding there re-records the golden files (`-Pparity.record=true`).
+  workspace outside Gradle, part by part, held to the Kotlin engine's answers bit for bit. Every build runs the
+  Rust engine and only it (`RustEngineSetup`); Kotlin's (ime-core `engine/`) stays only in tests: the parity oracle
+  (goldens, uatRust, hostCoreOnRust) and the engine of the app's Robolectric tests (`KotlinBridgeEngines`). A library
+  that does not load leaves the keyboard unable to type Chinese, said above it; a change to decoding re-records the golden files (`-Pparity.record=true`).
 - Pattern to follow (see `PendingInputPolicy`, `LayoutSwitchPolicy`, `BackspaceSwipeBehavior`):
   pure class, preferences passed in as arguments, no `AppPrefs`, no `Context`.
 - Deliberately **not** done (measured, see `dev/archive/PLAN.md` P6 if present): an `ImeHost` interface
@@ -47,7 +49,7 @@ any change to behaviour or settings.
 | A release's downloads: the APK with the text pack (文字版), with both (语音版), the enhanced voice pack apart, and which packs changed (the release key; needs `youmo.voiceFunModelDir` too) | `./gradlew :app:releaseBundles` |
 | The enhanced voice pack (Fun-ASR-Nano; `youmo.voiceFunModelDir` in ~/.gradle/gradle.properties, like the voice pack's) | `./gradlew :app:packVoiceFunPack` → `app/build/packs/youmo-voice-enhanced-v<N>.youmopack` |
 | The Fun-ASR runtime's C++ unit tests on this machine (no model; CI runs it; `host-golden.sh` against funasr-cli needs the model) | `lib/funasr/host-test.sh` |
-| The Rust engine's binding in the debug and benchmark builds, with its switch (developer page; `adb shell content call --uri content://<package>.rust.engine --method set --arg on\|off`, `--method get`), its Kotlin bindings and their JVM tests, the app's (`app/src/testRust`) among them (`lib/engine-binding`, the host's build of `lib/engine-rs/ffi`; off by default, on only by `-P`, never in a gradle.properties: without it no build needs cargo; `-Pcargo=<path>` where cargo is not on the PATH, cargo-ndk in `~/.cargo/bin`) | `./gradlew :lib:engine-binding:test -Pyoumo.rustEngine=true`; `./gradlew :app:assembleDebug -Pyoumo.rustEngine=true` |
+| The Rust engine's binding (`lib/engine-binding`, the host's build of `lib/engine-rs/ffi`; the app's .so per ABI by cargo-ndk, release with cargo's release profile, each APK checked for both .so and 16 KB alignment), its Kotlin bindings and their JVM tests; debug and benchmark builds answer `adb shell content call --uri content://<package>.rust.engine --method get` (panics, restarts, a load failure, the mapped files) and `--method slow --arg <ms>`. Every build needs cargo (`-Pcargo=<path>` where it is not on the PATH), the APK also cargo-ndk (`~/.cargo/bin`) | `./gradlew :lib:engine-binding:test`; `./gradlew :app:assembleDebug` |
 | Import the built packs into a debug build on an emulator (`--no-voice`: the text pack only; `--voice-fun`: the enhanced voice pack for the voice one; installs the debug APK first; a phone imports in Settings → 资源包) | `uat/tools/uat.py packs --port <port>` |
 | The Rust engine's tests, golden files included (in `lib/engine-rs`; CI also runs `cargo fmt --check` and clippy) | `cargo test` |
 | The golden files anew after a deliberate change to decoding (then `cargo test`) | `./gradlew :lib:ime-eval:test -Pparity.record=true` |
@@ -66,7 +68,7 @@ any change to behaviour or settings.
 | Pinyin glide typing measured the same way, a dictionary word at a time (`--word nihao`: one clean path's readings; 双拼, the nine keys, a table's codes instead) | `ime-eval pinyin-glide <pinyin.data> lib/ime-eval/data/pinyin-chat.tsv [--shuangpin Ziranma \| --keys nine [--fuzzy off\|all] \| --table <wbx.data>] [--misses <out.tsv>]` |
 | Voice post-processing measured on recorded stretches (voice-eval's `seg_app.py <set>`, `ENDPOINTS=1` for the app's endpoint segments: the recognizer and rerank, each segment's n-best and time; no recognizer runs here): CER, written CER, marks P/R/F1, ends | `ime-eval voice-post <seg-<set>.jsonl>... [--source app\|top\|tagged] [--tagger <polish-tagger.json>] [--guard on\|off] [--fun-marks strip\|keep] [--misses <out.tsv>] [--texts <out.tsv>] [--writing units[,<rules.txt>]\|<rules.txt>] [--words <lib/ime-eval/data/voice-words/words-*.tsv> --data app/build/generated/engine-assets [--bonus <added>,<learned>] [--picked <out dir>]]` (the user's words: lib/ime-eval/data/voice-words/README.md) |
 
-Unit tests need no NDK or CMake (the repo has no submodules). Instrumented tests (`HostTest`, `SoftKeyboardTest`)
+Unit tests need no NDK or CMake (the repo has no submodules); they need cargo for the Rust binding, the APK also cargo-ndk. Instrumented tests (`HostTest`, `SoftKeyboardTest`)
 need an APK build and an emulator; CI runs them weekly / on PRs labelled `emulator`.
 
 ## Conventions

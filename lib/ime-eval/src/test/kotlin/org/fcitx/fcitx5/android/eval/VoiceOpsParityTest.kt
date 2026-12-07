@@ -9,7 +9,7 @@ import org.fcitx.fcitx5.android.engine.data.PinyinDataBuilder
 import org.fcitx.fcitx5.android.engine.data.ReadingSource
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
@@ -20,8 +20,11 @@ import java.io.File
  * user's words offered and put in, n-best lists reranked with and without them, and same-sounding writings.
  * `voice-levels.tsv` runs over engine-ops' files (生僻字屏蔽's levels), the others over none. `-Pparity.record=true`
  * writes them anew.
+ * contract: lib/engine-rs/parity/engine-ops/voice-*.tsv, read by lib/engine-rs/core/tests/voice_parity.rs; mutation cannot see it.
  */
 class VoiceOpsParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinEnginesFollowVoiceAsTheGoldenFilesSay() {
@@ -35,13 +38,14 @@ class VoiceOpsParityTest {
             data.writeBytes(data())
             cases.forEachIndexed { i, (name, f) -> File(dir, name).bufferedWriter().use { EngineDump.run(data, f, scripts[i].asSequence(), it) } }
         }
-        for ((name, f) in cases) {
+        // the data and each case's script as made now: a case changed and not recorded fails here, not silently
+        golden.checkBytes(data.name, data.readBytes(), data())
+        cases.forEachIndexed { i, (name, f) ->
             val expected = File(dir, name).readText()
-            val script = expected.lineSequence().filter { it.isNotEmpty() && (it[0] in "@?!" || it.startsWith("e\t")) }
-            val actual = StringBuilder().also { EngineDump.run(data, f, script, it) }.toString()
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("$name line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            val script = expected.lineSequence().filter { it.isNotEmpty() && (it[0] in "@?!" || it.startsWith("e\t")) }.toList()
+            golden.check("$name script", script, scripts[i])
+            val actual = StringBuilder().also { EngineDump.run(data, f, script.asSequence(), it) }.toString()
+            golden.check(name, expected.lines(), actual.lines())
         }
     }
 

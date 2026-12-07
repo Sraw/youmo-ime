@@ -82,14 +82,18 @@ impl EnglishBlocks {
         Self::new(None, Arc::new(|_| {}))
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.words.is_empty()
+    }
+
     pub fn blocked(&self) -> Vec<Text> {
         self.words.keys().cloned().collect()
     }
 
     pub fn has(&self, text: &[u16]) -> bool {
         !self.words.is_empty()
-            && (self.words.contains_key(&text.to_vec())
-                || text.iter().any(|&c| is_upper(c)) && self.words.contains_key(&lowercase(text)))
+            && (self.words.contains_key(text)
+                || text.iter().any(|&c| is_upper(c)) && self.words.contains_key(lowercase(text).as_slice()))
     }
 
     /// `block`: those newly blocked.

@@ -643,7 +643,9 @@ impl Reader {
 
 /// The record [bytes] holds whole; one that does not read is kept as type and fields.
 fn nested(bytes: &[u8]) -> IoResult<LearnRecord> {
-    if let Some(r) = decode(bytes, &mut Reader::new()) {
+    // only commits are taken back: an undone undo is kept unread, so a made-up log cannot nest them past the stack
+    let undone_undo = bytes.get(4) == Some(&(UNDO as u8));
+    if !undone_undo && let Some(r) = decode(bytes, &mut Reader::new()) {
         return Ok(r);
     }
     // a record's length before it, CRC after it, and its type
@@ -767,12 +769,14 @@ impl<'w> SnapshotWriter<'w> {
             kinds.insert(tag.clone(), id);
             rows.push(kind_row(id, tag));
             id
-        })
-        .expect("a text too long for a record");
+        });
         for r in rows {
             (self.write)(r);
         }
-        (self.write)(bytes);
+        // a row the reader would not take ends the log there, losing all after it: left out, as the store leaves one
+        if let Some(bytes) = bytes.filter(|b| b.len() <= 4 + RecordFormat::MAX_RECORD + 4) {
+            (self.write)(bytes);
+        }
         if matches!(record, LearnRecord::Head(_)) {
             for (id, tag) in &self.kept {
                 if self.kinds.contains_key(tag) {
@@ -838,6 +842,51 @@ mod tests {
         };
         for r in [commit, undo, demote] {
             assert_eq!(decode(&encode(&r), &mut Reader::new()), Some(r));
+        }
+    }
+
+    // a row the reader would refuse ended the log there for every later reader
+    #[test]
+    fn a_snapshot_row_too_long_to_read_is_left_out() {
+        let mut out: Vec<Vec<u8>> = Vec::new();
+        let mut write = |b: Vec<u8>| out.push(b);
+        let mut w = SnapshotWriter::new(&mut write, &HashMap::new());
+        w.write(&LearnRecord::Unknown { kind: 90, fields: vec![1; RecordFormat::MAX_RECORD + 1] });
+        w.write(&LearnRecord::Unknown { kind: 90, fields: vec![1; 3] });
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0], FORMAT.record(90, &[1, 1, 1]));
+    }
+
+    // an Undo of an Undo of ... as deep as a record holds: read one level, the rest kept as bytes
+    #[test]
+    fn nested_undos_are_read_one_level() {
+        let undo = |undone: LearnRecord| LearnRecord::Undo {
+            undone_seq: 1,
+            minute: 2,
+            day: 3,
+            local_day: 4,
+            undone: Box::new(undone),
+            befores: Vec::new(),
+        };
+        let mut record = LearnRecord::EnAdd { minute: 1, word: u16s("a"), on: true };
+        for _ in 0..1500 {
+            let b = try_encode(&undo(record)).expect("fits");
+            record = LearnRecord::Unknown { kind: b[4] as i8, fields: b[5..b.len() - 4].to_vec() };
+        }
+        let LearnRecord::Unknown { fields, .. } = &record else { unreachable!() };
+        let mut bytes = FORMAT.header();
+        bytes.extend(try_encode(&record).expect("fits"));
+        let mut read = Vec::new();
+        FORMAT.read(&bytes, &mut |_| {}, None, &mut |kind, f| {
+            read.push(Reader::new().decode(kind, f));
+            Ok(())
+        });
+        assert!(fields.len() > 40_000);
+        match &read[..] {
+            [Some(LearnRecord::Undo { undone, .. })] => {
+                assert!(matches!(**undone, LearnRecord::Unknown { kind: UNDO, .. }))
+            }
+            other => panic!("{other:?}"),
         }
     }
 }

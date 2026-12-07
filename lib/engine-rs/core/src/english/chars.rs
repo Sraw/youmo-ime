@@ -34,7 +34,8 @@ pub fn upper(c: u16) -> u16 {
     simple(c, char::to_uppercase)
 }
 
-// a full mapping to more than one char has no simple one (ß stays ß)
+// a full mapping to more than one char is taken as having no simple one (ß stays ß); the Greek letters with
+// ypogegrammeni (U+1F80..) do have one in Java, but English's data holds none of them
 fn simple<I: Iterator<Item = char>>(c: u16, map: impl Fn(char) -> I) -> u16 {
     let Some(ch) = char::from_u32(c as u32) else { return c };
     let mut mapped = map(ch);

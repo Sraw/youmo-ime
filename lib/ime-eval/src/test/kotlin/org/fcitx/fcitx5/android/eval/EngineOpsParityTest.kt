@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.eval
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
@@ -17,8 +17,11 @@ import java.io.File
  * over a user directory, a restore's stash taken in, 生僻字屏蔽 over a made-up `charlevels.data`, the sentence models
  * (the rerank goldens' made-up ones) at each level, English's list, and the dictionary's readings.
  * `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/engine-ops, read by lib/engine-rs/core/tests/engine_ops_parity.rs; mutation cannot see it.
  */
 class EngineOpsParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinEnginesManageAsTheGoldenFilesSay() {
@@ -44,9 +47,7 @@ class EngineOpsParityTest {
             val expected = File(dir, "ops-$n.tsv").readText()
             val script = expected.lineSequence().filter { it.isNotEmpty() && (it[0] in "@?!" || it.startsWith("e\t")) }
             val actual = StringBuilder().also { EngineDump.run(data, files, script, it) }.toString()
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("ops-$n line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check("ops-$n", expected.lines(), actual.lines())
         }
     }
 

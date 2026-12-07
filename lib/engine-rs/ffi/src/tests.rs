@@ -9,7 +9,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use youmo_engine::PinyinData;
-use youmo_engine::runtime::assets::files;
+use youmo_engine::learn::clock::LearnClock;
+use youmo_engine::runtime::assets::{Blobs, MergedFiles, files};
 use youmo_engine::runtime::dump::{DumpBlobs, dump_settings, with_engines};
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::event;
@@ -22,7 +23,7 @@ fn parity() -> PathBuf {
 /// The app's files as the parity fixture lays them out; [prefix] bytes before pinyin's data, as an APK's asset sits
 /// at an offset in the APK.
 #[derive(Default)]
-struct Files {
+pub(crate) struct Files {
     prefix: usize,
     logs: Mutex<Vec<String>>,
     errors: Mutex<Vec<(ErrorKind, String)>>,
@@ -30,14 +31,44 @@ struct Files {
     scratch: Option<PathBuf>,
     // a region longer than the file, as a length read from a file since renamed over the one opened
     overlong: bool,
+    // pinyin's data not data at all, as a file damaged after its import
+    garbled: bool,
+    // pinyin's data panics the listener's open, as a host's callback might
+    panic_opening: bool,
+    // the rerank fixture's two models as the sentence models
+    models: bool,
     unkept: AtomicU32,
+    // an engine each open asks a door of, and what it answered
+    reenter: Mutex<Option<std::sync::Weak<RustEngine>>>,
+    reentered: Mutex<Vec<String>>,
+}
+
+impl Files {
+    pub(crate) fn logged(&self) -> Vec<String> {
+        self.logs.lock().unwrap().clone()
+    }
+
+    // a door asked of the engine [reenter] names, as a listener's callback might
+    fn probe(&self) {
+        if let Some(e) = self.reenter.lock().unwrap().as_ref().and_then(|w| w.upgrade()) {
+            self.reentered.lock().unwrap().push(format!("{:?}", e.withheld("你".into())));
+        }
+    }
 }
 
 impl EngineListener for Files {
     fn open(&self, path: String) -> Opened {
         self.opened.lock().unwrap().push(path.clone());
-        let file = if path == files::PINYIN_DATA {
+        self.probe();
+        assert!(!(self.panic_opening && path == files::PINYIN_DATA), "opening pinyin");
+        let file = if path == files::PINYIN_DATA && self.garbled {
+            parity().join("rerank/script.tsv")
+        } else if path == files::PINYIN_DATA {
             parity().join("fixture.data")
+        } else if self.models && path == files::SENTENCE_MODEL {
+            parity().join("rerank/model-a.safetensors")
+        } else if self.models && path == files::LARGE_MODEL {
+            parity().join("rerank/model-b.safetensors")
         } else if Path::new(&path).is_absolute() {
             PathBuf::from(&path)
         } else {
@@ -109,7 +140,7 @@ fn time() -> Time {
     Time { now: NOW, uptime: 1000, offset: 8 * 3_600_000 }
 }
 
-fn start(user_dir: Option<String>) -> RsStart {
+pub(crate) fn start(user_dir: Option<String>) -> RsStart {
     RsStart {
         user_dir,
         install_file: None,
@@ -120,6 +151,7 @@ fn start(user_dir: Option<String>) -> RsStart {
         reads_ahead: false,
         simplifier: false,
         kernel: None,
+        kernel_tested: false,
         time: time(),
     }
 }
@@ -178,22 +210,53 @@ fn core_answers(keys: &str) -> (Vec<String>, String) {
     })
 }
 
+// a warm-up that never ends fails here rather than hangs the test
+fn warmed(e: &RustEngine) -> bool {
+    (0..100).any(|_| !e.warm_up().unwrap())
+}
+
 #[test]
-fn typing_answers_as_the_core_over_an_asset_at_an_offset() {
-    let dir = tempdir("offset");
-    let files = Arc::new(Files { prefix: 4099, scratch: Some(dir), ..Files::default() });
-    let e = engine(files.clone());
-    let mut s = None;
+fn the_starts_warm_up_ends_and_typing_after_answers_as_the_core() {
+    let e = engine(Arc::new(Files::default()));
+    assert!(warmed(&e));
+    assert!(!e.warm_up().unwrap(), "nothing left once done");
+    assert_eq!(read(&e), [false; 4], "at low no model read, nor English unasked");
     for c in "ni".chars() {
-        s = Some(key(&e, c));
+        key(&e, c);
     }
-    let shown = e.candidates(im::PINYIN.into(), 0, 10).unwrap();
+    assert_eq!(texts(&e.candidates(im::PINYIN.into(), 0, 10).unwrap()), core_answers("ni").0);
+}
+
+#[test]
+fn typing_answers_as_the_core_however_pinyin_is_read() {
     let (core, preedit) = core_answers("ni");
-    assert_eq!(texts(&shown), core);
-    assert_eq!(s.unwrap().preedit.lossy(), preedit);
     assert!(!core.is_empty());
-    e.close_engine().unwrap();
-    assert_eq!(e.candidates(im::PINYIN.into(), 0, 1), Err(EngineError::Closed));
+    let rows = [
+        (
+            "an APK's asset, at an offset in it",
+            Files { prefix: 4099, scratch: Some(tempdir("offset")), ..Files::default() },
+            false,
+        ),
+        ("read on the engine-open thread, as the app starts it", Files::default(), true),
+    ];
+    let mut failed = Vec::new();
+    for (why, files, background) in rows {
+        let e = RustEngine::open(Arc::new(files), RsStart { background, ..start(None) });
+        e.set_settings(rs_settings(&dump_settings())).unwrap();
+        let mut s = None;
+        for c in "ni".chars() {
+            s = Some(key(&e, c));
+        }
+        let typed = (texts(&e.candidates(im::PINYIN.into(), 0, 10).unwrap()), s.unwrap().preedit.lossy());
+        if typed != (core.clone(), preedit.clone()) {
+            failed.push(format!("{why}: {typed:?}"));
+        }
+        e.close_engine().unwrap();
+        if e.candidates(im::PINYIN.into(), 0, 1) != Err(EngineError::Closed) || !e.await_writes(5000) {
+            failed.push(format!("{why}: not closed"));
+        }
+    }
+    assert!(failed.is_empty(), "{failed:?}");
 }
 
 // typed [keys], the [at]th candidate picked, then typed again: what the second typing shows
@@ -361,6 +424,7 @@ fn an_act_panicking_is_caught_and_the_next_key_types() {
     let r = pin(&e, Some(Arc::new(acts(&e, Some(1)))));
     assert!(matches!(r, Err(EngineError::Panic { ref reason }) if reason.contains("threw")), "{r:?}");
     assert_eq!(e.panics(), 1);
+    assert!(!e.broken(), "a door's panic, not the engine's");
     assert!(files.logs.lock().unwrap().iter().any(|l| l.contains("threw")));
     // the sessions reset: the next key starts afresh, as the core's would
     let s = key(&e, 'n');
@@ -384,7 +448,7 @@ fn an_inner_call_panicking_leaves_the_outer_act_going_and_resets_after_it() {
         fn act(&self, event: i32, index: i32, _text: Utf16) -> bool {
             let e = self.engine.upgrade().unwrap();
             let card = e.card(im::PINYIN.into(), index, "不是它".into(), false, Some(Arc::new(Panicky)));
-            // a callback under a call on the lent engine finds none lent
+            // a card's callback under a call on the lent engine finds it lent again
             let calls = Arc::new(Calls(Mutex::new(Some(self.engine.clone())), Mutex::new(Vec::new())));
             let _ = e.card(im::PINYIN.into(), index, "不是它".into(), false, Some(calls.clone()));
             self.seen.lock().unwrap().extend(calls.1.lock().unwrap().iter().cloned());
@@ -400,7 +464,7 @@ fn an_inner_call_panicking_leaves_the_outer_act_going_and_resets_after_it() {
     let r = pin(&e, Some(inner.clone()));
     assert!(r.is_ok(), "{r:?}");
     let seen = inner.seen.lock().unwrap().clone();
-    assert_eq!(seen[0], "Err(Reentry)", "{seen:?}");
+    assert!(seen[0].starts_with("Ok("), "{seen:?}");
     assert!(seen[1].starts_with("Err(Panic"), "{seen:?}");
     assert_eq!(seen.last().unwrap(), "Ok(())", "the outer act goes on after the inner panic");
     assert_eq!(e.panics(), 1);
@@ -420,17 +484,62 @@ impl TextShown for Calls {
     }
 }
 
+/// 繁體 as the host shows it: each text asked of the engine's blocks first (`ChineseConverter.kept`), then marked.
+struct Traditional {
+    engine: std::sync::Weak<RustEngine>,
+    seen: Mutex<Vec<String>>,
+}
+
+impl TextShown for Traditional {
+    fn shown(&self, text: Utf16) -> Utf16 {
+        let e = self.engine.upgrade().unwrap();
+        self.seen.lock().unwrap().push(format!("{:?}", e.withheld(text.clone())));
+        let mut t = text.0;
+        t.push(u16::from(b'*'));
+        Utf16(t)
+    }
+}
+
 #[test]
-fn a_callback_with_nothing_lent_is_refused_not_a_panic() {
+fn a_shown_callback_reaches_the_doors_for_a_long_press_its_card_and_a_block() {
     let files = Arc::new(Files::default());
     let e = engine(files);
-    let calls = Arc::new(Calls(Mutex::new(Some(Arc::downgrade(&e))), Mutex::new(Vec::new())));
+    let traditional = Arc::new(Traditional { engine: Arc::downgrade(&e), seen: Mutex::new(Vec::new()) });
+    let shown: Option<Arc<dyn TextShown>> = Some(traditional.clone());
     for c in "ni".chars() {
         key(&e, c);
     }
-    let on = RsOnCandidate { act: RsCandidateAct::Menu, index: 0, text: "不是它".into() };
-    let _ = e.learning(time(), Some(im::PINYIN.into()), RsLearningOp::OnCandidate { on }, Some(calls.clone()), None);
-    let seen = calls.1.lock().unwrap().clone();
+    let first = e.candidates(im::PINYIN.into(), 0, 1).unwrap()[0].text.clone();
+    let mut marked = first.0.clone();
+    marked.push(u16::from(b'*'));
+    // the long press: the menu asked by the text as shown
+    let on = RsOnCandidate { act: RsCandidateAct::Menu, index: 0, text: Utf16(marked.clone()) };
+    let menu = e.learning(time(), Some(im::PINYIN.into()), RsLearningOp::OnCandidate { on }, shown.clone(), None);
+    assert!(matches!(&menu, Ok(RsLearningResult::Menu { menu }) if menu.text.0 == first.0), "{menu:?}");
+    // its card, as the menu heads with it
+    let card = e.card(im::PINYIN.into(), 0, String::from_utf16_lossy(&marked), false, shown.clone());
+    assert!(matches!(card, Ok(Some(_))), "{card:?}");
+    // a block looks for the pressed one's look-alikes as shown
+    let on = RsOnCandidate { act: RsCandidateAct::Block, index: 0, text: first };
+    let block = e.learning(time(), Some(im::PINYIN.into()), RsLearningOp::OnCandidate { on }, shown, None);
+    assert!(matches!(block, Ok(RsLearningResult::Done { .. })), "{block:?}");
+    let seen = traditional.seen.lock().unwrap().clone();
+    assert!(seen.len() > 2, "{seen:?}");
+    assert!(seen.iter().all(|s| s.starts_with("Ok(")), "{seen:?}");
+    assert_eq!(e.panics(), 0);
+    assert!(e.candidates(im::PINYIN.into(), 0, 1).is_ok());
+}
+
+#[test]
+fn a_listener_calling_back_is_refused_not_a_panic() {
+    let files = Arc::new(Files::default());
+    let e = engine(files.clone());
+    *files.reenter.lock().unwrap() = Some(Arc::downgrade(&e));
+    // 拆字 and emoji opened at their first need, from inside the typing door
+    for c in "nihao".chars() {
+        key(&e, c);
+    }
+    let seen = files.reentered.lock().unwrap().clone();
     assert!(!seen.is_empty());
     assert!(seen.iter().all(|s| s == "Err(Reentry)"), "{seen:?}");
     assert_eq!(e.panics(), 0);
@@ -512,6 +621,21 @@ fn the_blobs_a_session_reads_are_mapped_once() {
     assert!(files.opened.lock().unwrap().contains(&files::PINYIN_DATA.to_string()));
 }
 
+#[test]
+fn the_self_check_names_the_files_opened_at_the_start_and_the_blobs_read_since() {
+    let e = engine(Arc::new(Files::default()));
+    let at_start = e.mapped().unwrap();
+    // the fixture has english and stroke, no charinfo or models
+    assert_eq!(at_start, [files::ENGLISH_DATA, files::PINYIN_DATA, files::STROKE_DATA]);
+    for c in "nihao".chars() {
+        key(&e, c);
+    }
+    let after = e.mapped().unwrap();
+    assert!(after.len() > at_start.len(), "the blobs a session read: {after:?}");
+    assert!(at_start.iter().all(|n| after.contains(n)), "{after:?}");
+    assert!(after.windows(2).all(|w| w[0] < w[1]), "sorted, once each: {after:?}");
+}
+
 fn tempdir(name: &str) -> PathBuf {
     let dir =
         std::env::temp_dir().join(format!("youmo-ffi-{}-{name}-{:?}", std::process::id(), std::thread::current().id()));
@@ -520,19 +644,22 @@ fn tempdir(name: &str) -> PathBuf {
     dir
 }
 
+// contract: the names RustConvert.kt writes (Kotlin's entries' names; a table's group and `KeyLabels.key`)
 #[test]
 fn settings_cross_by_the_kotlin_entries_names() {
+    use youmo_engine::runtime::{factory::table_options, shelf::table_method};
     let mut s = rs_settings(&dump_settings());
     s.model_level = "MEDIUM".into();
     s.candidate_reading = "ZHUYIN".into();
     s.fuzzy = vec!["Z_ZH".into(), "AN_ANG".into()];
-    s.tables.insert("wubi".into(), RsTableSettings { key_labels: Some("ROOTS".into()), ..RsTableSettings::default() });
+    s.tables.insert("Wubi".into(), RsTableSettings { key_labels: Some("Roots".into()), ..RsTableSettings::default() });
     s.nine_keys = RsNineKeys::Named { name: "g14".into() };
     let e: EngineSettings = (&s).into();
     assert_eq!(e.model_level, youmo_engine::runtime::settings::ModelLevel::Medium);
     assert_eq!(e.candidate_reading, youmo_engine::reading::ReadingStyle::Zhuyin);
     assert_eq!(e.fuzzy.iter().map(|f| f.name()).collect::<Vec<_>>(), ["Z_ZH", "AN_ANG"]);
-    assert_eq!(e.tables["wubi"].key_labels.as_deref(), Some("ROOTS"));
+    let wubi = table_options(table_method(im::WUBI).unwrap(), &e);
+    assert_eq!(wubi.key_labels, youmo_engine::table::KeyLabels::Roots, "read by the table, not just carried");
     assert_eq!(&e.nine_keys, youmo_engine::pinyin::NineKeyLetters::g14());
 }
 
@@ -561,7 +688,7 @@ fn merged_stamp(e: &RustEngine) -> Option<String> {
 }
 
 fn merged_mapped(e: &RustEngine) -> usize {
-    e.inner.get().unwrap().door.cell.borrow().as_ref().unwrap().mapped().merged.count()
+    e.inner.get().unwrap().door.cell.borrow().as_ref().unwrap().mapped().merged().count()
 }
 
 #[test]
@@ -626,12 +753,19 @@ fn a_value_that_does_not_convert_answers_a_panic_counted() {
     let e = engine(Arc::new(Files::default()));
     let word = RsVoiceWord { text: "你好".into(), readings: Vec::new(), bonus: 0.0 };
     let h = RsHomophones { words: vec![word], own: Vec::new(), added: 0 };
-    let r = e.voice_pick(h, "你好".into(), "".into(), Vec::new());
+    let r = e.voice_pick(h.clone(), "你好".into(), "".into(), Vec::new());
     assert!(matches!(r, Err(EngineError::Panic { .. })), "{r:?}");
     assert_eq!(e.panics(), 1);
+    assert!(matches!(e.voice_set(h), Err(EngineError::Panic { .. })), "a session's set the same");
+    assert_eq!(e.panics(), 2);
     let h = RsHomophones { words: Vec::new(), own: Vec::new(), added: 1 };
     assert!(matches!(e.voice_pick(h, "你".into(), "".into(), Vec::new()), Err(EngineError::Panic { .. })));
-    assert_eq!(e.panics(), 2);
+    assert_eq!(e.panics(), 3);
+    let reading = RsInkReading { texts: vec!["你".into(), "尔".into()], scores: vec![1.0] };
+    let ink = RsAction::Ink { piece: 1, reading: Some(reading) };
+    let r = e.ink(time(), ink, true, im::PINYIN.into());
+    assert!(matches!(r, Err(EngineError::Panic { .. })), "an ink of more texts than scores: {r:?}");
+    assert_eq!(e.panics(), 4);
     assert!(e.read_ahead(u64::MAX).is_ok(), "a budget past the clock's reach is none");
     key(&e, 'n');
 }
@@ -652,4 +786,401 @@ fn closing_from_inside_an_act_is_refused_and_the_engine_goes_on() {
     assert!(e.candidates(im::PINYIN.into(), 0, 1).is_ok(), "still open");
     e.close_engine().unwrap();
     assert_eq!(e.candidates(im::PINYIN.into(), 0, 1), Err(EngineError::Closed));
+}
+
+// a door called back from an act is inside the outer one's time: counted as a call, its time once
+#[test]
+fn a_door_inside_an_act_counts_as_a_call_and_its_time_once() {
+    struct Nested(std::sync::Weak<RustEngine>, bool);
+    impl CandidateAct for Nested {
+        fn act(&self, _event: i32, index: i32, text: Utf16) -> bool {
+            let e = self.0.upgrade().unwrap();
+            if self.1 {
+                std::thread::sleep(std::time::Duration::from_millis(150));
+            } else {
+                let on = RsOnCandidate { act: RsCandidateAct::Unpin, index, text };
+                let inner: Arc<dyn CandidateAct> = Arc::new(Nested(self.0.clone(), true));
+                assert!(
+                    e.learning(time(), Some(im::PINYIN.into()), RsLearningOp::OnCandidate { on }, None, Some(inner))
+                        .is_ok()
+                );
+            }
+            true
+        }
+    }
+    let mut st = start(None);
+    st.additions = Some(RsAdditions { phrases: "nh,1=你好\n".into(), ..RsAdditions::default() });
+    let e = RustEngine::open(Arc::new(Files::default()), st);
+    e.set_settings(rs_settings(&dump_settings())).unwrap();
+    for c in "nh".chars() {
+        key(&e, c);
+    }
+    let shown = e.candidates(im::PINYIN.into(), 0, 10).unwrap();
+    let index = (0..shown.len()).find(|&i| e.offers(im::PINYIN.into(), i as i32).unwrap() & 16 != 0).expect("a phrase");
+    let on = RsOnCandidate { act: RsCandidateAct::Unpin, index: index as i32, text: shown[index].text.clone() };
+    let before = e.door_stats();
+    let t0 = std::time::Instant::now();
+    let outer: Arc<dyn CandidateAct> = Arc::new(Nested(Arc::downgrade(&e), false));
+    assert!(e.learning(time(), Some(im::PINYIN.into()), RsLearningOp::OnCandidate { on }, None, Some(outer)).is_ok());
+    let wall = t0.elapsed().as_nanos() as u64;
+    let after = e.door_stats();
+    assert_eq!(after.calls - before.calls, 2, "the outer door and the one inside its act");
+    let core = after.core_nanos - before.core_nanos;
+    assert!(core >= 150_000_000 && core <= wall, "core {core} ns, the call {wall} ns");
+}
+
+#[test]
+fn withheld_of_answers_each_as_withheld() {
+    let e = engine(Arc::new(Files::default()));
+    assert!(e.block_word(time(), "臺".into(), "tai".into()).unwrap());
+    let mut texts: Vec<Utf16> = ["臺", "風", ""].iter().map(|&t| t.into()).collect();
+    texts.push(Utf16(vec![0xd83d]));
+    let one: Vec<bool> = texts.iter().map(|t| e.withheld(t.clone()).unwrap()).collect();
+    assert_eq!(e.withheld_of(texts).unwrap(), one);
+    assert_eq!(one, [true, false, false, false]);
+    assert!(e.withheld_of(Vec::new()).unwrap().is_empty());
+}
+
+// the doors only uatTest's word-list and English cases asked of Kotlin's engine: as the core answers them
+#[test]
+fn imported_and_exported_words_answer_as_the_core() {
+    let lines = vec!["幽默测试 you'mo'ce'shi".to_string(), "你好 ni'hao".to_string(), "!拟好 ni'hao".to_string()];
+    let e = engine(Arc::new(Files::default()));
+    let imported = e.import_words(time(), lines.clone(), "list.txt".into()).unwrap();
+    let words = e.imported_words(None).unwrap();
+    let batch = words.first().map(|w| w.batch);
+    let buf = std::fs::read(parity().join("fixture.data")).unwrap();
+    let data = PinyinData::open(&buf, true).unwrap();
+    let blobs = DumpBlobs(Some(parity().join("engine/files")));
+    let (core_words, core_export) = with_engines(&data, &blobs, |c| {
+        c.import_words(&lines, "list.txt");
+        let w: Vec<(String, String, i32)> = c
+            .imported_words(None)
+            .into_iter()
+            .map(|w| (String::from_utf16_lossy(&w.text), String::from_utf16_lossy(&w.pinyin), w.batch))
+            .collect();
+        (w, c.export_words())
+    });
+    let ours: Vec<(String, String, i32)> = words.iter().map(|w| (w.text.lossy(), w.pinyin.lossy(), w.batch)).collect();
+    assert_eq!(ours, core_words);
+    assert!(imported.imported > 0 && !ours.is_empty(), "{imported:?}");
+    assert_eq!(e.imported_words(batch).unwrap().len(), ours.len());
+    assert!(e.imported_words(Some(-1)).unwrap().is_empty());
+    assert_eq!(e.export_words().unwrap().iter().map(Utf16::lossy).collect::<Vec<_>>(), core_export);
+    e.restore_english_correction(time(), vec!["teh".into()]).unwrap();
+    e.close_engine().unwrap();
+    assert_eq!(e.export_words(), Err(EngineError::Closed));
+}
+
+fn made(e: &RustEngine) -> bool {
+    e.inner.get().unwrap().door.cell.borrow().is_some()
+}
+
+// the small model begun on its own thread before the engine is made
+fn begun_ahead(e: &RustEngine) -> bool {
+    e.inner.get().unwrap().unbuilt.borrow().as_ref().unwrap().files.reads_small_ahead()
+}
+
+fn read(e: &RustEngine) -> [bool; 4] {
+    e.inner.get().unwrap().door.cell.borrow().as_ref().unwrap().mapped().read()
+}
+
+fn auto_backup(on: bool) -> RsLearningOp {
+    RsLearningOp::Backup { op: RsBackupOp::SetAuto { on } }
+}
+
+#[test]
+fn the_hosts_doors_before_ready_wait_for_the_first_that_needs_the_data_and_end_as_if_made_at_once() {
+    let held = RustEngine::open(Arc::new(Files::default()), start(None));
+    let low = rs_settings(&dump_settings());
+    let mut pinyin_low = low.clone();
+    pinyin_low.page_size = 7;
+    held.set_settings(low.clone()).unwrap();
+    held.set_use_habits(time(), false).unwrap();
+    let answered = held.learning(time(), None, auto_backup(true), None, None).unwrap();
+    held.set_settings(pinyin_low.clone()).unwrap();
+    assert!(!made(&held), "nothing read for the settings, the habits' switch, the backups' switch");
+    assert_eq!(held.door_stats().calls, 4, "each a crossing");
+    assert!(!held.use_habits().unwrap(), "the habits' switch as the host left it");
+    assert!(made(&held));
+
+    let at_once = RustEngine::open(Arc::new(Files::default()), start(None));
+    assert!(at_once.use_habits().unwrap(), "made by a door that reads it");
+    at_once.set_settings(low).unwrap();
+    at_once.set_use_habits(time(), false).unwrap();
+    assert_eq!(answered, at_once.learning(time(), None, auto_backup(true), None, None).unwrap());
+    at_once.set_settings(pinyin_low).unwrap();
+    for e in [&held, &at_once] {
+        for c in "ni".chars() {
+            key(e, c);
+        }
+    }
+    let page = |e: &RustEngine| texts(&e.candidates(im::PINYIN.into(), 0, 20).unwrap());
+    assert_eq!(page(&held), page(&at_once));
+    let kept = |e: &RustEngine| e.learning(time(), None, RsLearningOp::Backup { op: RsBackupOp::Kept }, None, None);
+    assert_eq!(kept(&held).unwrap(), kept(&at_once).unwrap());
+}
+
+#[test]
+fn a_damaged_pinyin_answers_at_the_first_door_that_needs_it_and_every_one_after_till_closed() {
+    let rows = [(false, "read in place (tests, a JVM host)"), (true, "read on the engine-open thread (the app's)")];
+    let mut failed = Vec::new();
+    for (background, why_row) in rows {
+        let files = Files { garbled: true, ..Files::default() };
+        let e = RustEngine::open(Arc::new(files), RsStart { background, ..start(None) });
+        let mut check = |ok: bool, what: String| {
+            if !ok {
+                failed.push(format!("{why_row}: {what}"));
+            }
+        };
+        e.set_settings(rs_settings(&dump_settings())).unwrap();
+        let why = e.make(time(), im::PINYIN.into()).unwrap_err();
+        check(matches!(&why, EngineError::Data { file, .. } if file == files::PINYIN_DATA), format!("{why:?}"));
+        let again = e.set_settings(rs_settings(&dump_settings()));
+        check(again == Err(why.clone()), format!("settings {again:?}"));
+        let warmed = e.warm_up();
+        check(warmed == Err(why), format!("warm up {warmed:?}"));
+        // the host's close of an engine that did not open: done, nothing counted for it, Closed after
+        check(e.close_engine() == Ok(()), "closed".into());
+        check(e.make(time(), im::PINYIN.into()) == Err(EngineError::Closed), "Closed after".into());
+        check(e.panics() == 0, format!("{} panics", e.panics()));
+    }
+    assert!(failed.is_empty(), "{failed:?}");
+}
+
+#[test]
+fn what_was_told_as_the_engine_failed_is_handed_over_at_the_next_door() {
+    let files = Arc::new(Files { garbled: true, ..Files::default() });
+    let e = RustEngine::open(files.clone(), start(None));
+    assert!(e.make(time(), im::PINYIN.into()).is_err());
+    // told on the engine's thread as its making went wrong, kept till a door ends
+    e.tells.tell(Told::Error(ErrorKind::Data, "told as it failed".into()));
+    assert!(e.make(time(), im::PINYIN.into()).is_err());
+    assert!(files.errors.lock().unwrap().iter().any(|(_, m)| m == "told as it failed"));
+}
+
+#[test]
+fn closed_before_any_door_needed_the_data_nothing_is_read() {
+    let files = Arc::new(Files::default());
+    let e = RustEngine::open(files.clone(), RsStart { background: true, ..start(None) });
+    e.set_settings(rs_settings(&dump_settings())).unwrap();
+    assert_eq!(e.close_engine(), Ok(()));
+    assert!(!made(&e));
+    assert_eq!(e.make(time(), im::PINYIN.into()), Err(EngineError::Closed));
+}
+
+#[test]
+fn english_character_info_and_the_models_are_read_at_their_first_ask() {
+    let e = RustEngine::open(Arc::new(Files { models: true, ..Files::default() }), start(None));
+    let mut medium = rs_settings(&dump_settings());
+    medium.model_level = "MEDIUM".into();
+    e.set_settings(medium.clone()).unwrap();
+    // [english, char info, small model, large model]
+    assert_eq!(e.mapped().unwrap().len(), 5, "mapped at the start: {:?}", e.mapped());
+    for c in "nihao".chars() {
+        key(&e, c);
+    }
+    assert_eq!(read(&e), [false, false, true, false], "pinyin at medium: the small model alone");
+    while e.warm_up().unwrap() {}
+    assert_eq!(read(&e), [false, false, true, false], "nothing warmed that the fields have not asked");
+
+    let mut high = medium;
+    high.model_level = "HIGH".into();
+    e.set_settings(high).unwrap();
+    assert!(e.warm_up().unwrap() || read(&e)[3], "high's large model, a piece of its own");
+    while e.warm_up().unwrap() {}
+    assert!(read(&e)[3]);
+
+    e.on_event(time(), im::ENGLISH.into(), event::CHAR, 'h' as i32, true, None).unwrap();
+    assert_eq!(read(&e), [true, false, true, true], "English read for its first key; character info never asked");
+    // what its first key left unmade, warmed after
+    assert!(warmed(&e));
+}
+
+#[test]
+fn the_small_model_is_read_apart_from_a_start_past_low_and_not_at_low() {
+    // the levels the host sets before the engine is made, the last the one it starts at
+    let rows: [(&[&str], bool); 4] =
+        [(&["LOW"], false), (&["MEDIUM"], true), (&["HIGH"], true), (&["MEDIUM", "LOW"], false)];
+    let typed = |e: &RustEngine| {
+        for c in "nihao".chars() {
+            key(e, c);
+        }
+        texts(&e.candidates(im::PINYIN.into(), 0, 10).unwrap())
+    };
+    let mut failed = Vec::new();
+    for (levels, read_small) in rows {
+        let open = |background| {
+            let e = RustEngine::open(
+                Arc::new(Files { models: true, ..Files::default() }),
+                RsStart { background, ..start(None) },
+            );
+            for level in levels {
+                e.set_settings(RsSettings { model_level: level.to_string(), ..rs_settings(&dump_settings()) }).unwrap();
+            }
+            e
+        };
+        let (apart, here) = (open(true), open(false));
+        let ahead = begun_ahead(&apart);
+        if ahead != (levels[0] != "LOW") {
+            failed.push(format!("{levels:?}: begun ahead {ahead}"));
+        }
+        if typed(&apart) != typed(&here) {
+            failed.push(format!("{levels:?}: typed otherwise than read in place"));
+        }
+        if read(&apart)[2] != read_small || read(&here)[2] != read_small {
+            failed.push(format!("{levels:?}: read {:?}, in place {:?}", read(&apart), read(&here)));
+        }
+        for e in [&apart, &here] {
+            e.close_engine().unwrap();
+            assert!(e.await_writes(5000));
+        }
+    }
+    assert!(failed.is_empty(), "{failed:?}");
+}
+
+#[test]
+fn the_records_clock_is_the_doors_on_the_engines_thread_and_the_listeners_elsewhere() {
+    let door = NOW - 86_400_000;
+    let listener: Arc<dyn EngineListener> = Arc::new(Files::default());
+    let clock = Arc::new(DoorClock { now: door.into(), owner: std::thread::current().id(), listener });
+    assert_eq!(clock.now(), door, "the door's time");
+    let c = clock.clone();
+    assert_eq!(std::thread::spawn(move || c.now()).join().unwrap(), NOW, "a compaction's thread: the listener's");
+}
+
+#[test]
+fn the_kernel_is_sdot_where_the_profiles_self_test_ran_it() {
+    let kernel = |name: Option<&str>, tested| {
+        let st = RsStart { kernel: name.map(str::to_string), kernel_tested: tested, ..start(None) };
+        RustEngine::open(Arc::new(Files::default()), st).kernel()
+    };
+    let (arm, dot) = (cfg!(target_arch = "aarch64"), youmo_engine_kernel::has_dotprod());
+    let reported = if dot { "SDOT" } else { "MLAL" };
+    // off arm64 the portable loop alone
+    let rows = [
+        (Some("SDOT"), true, if arm { "SDOT" } else { "PORTABLE" }, "the profile's self-test trusted"),
+        (Some("SDOT"), false, if arm { reported } else { "PORTABLE" }, "no self-test: what the CPU reports"),
+        (None, false, if arm { reported } else { "PORTABLE" }, "no profile: what the CPU reports"),
+        (Some("MLAL"), true, if arm { "MLAL" } else { "PORTABLE" }, "MLAL kept though SDOT was tested"),
+        (Some("PORTABLE"), false, "PORTABLE", "PORTABLE forced"),
+    ];
+    let failed: Vec<String> = rows
+        .iter()
+        .filter_map(|&(name, tested, expected, why)| {
+            let got = kernel(name, tested);
+            (got != expected).then(|| format!("{why}: {name:?} tested {tested}: {got}, not {expected}"))
+        })
+        .collect();
+    assert!(failed.is_empty(), "{failed:?}");
+}
+
+#[test]
+fn closing_lets_the_voices_characters_go() {
+    let e = engine(Arc::new(Files::default()));
+    e.voice_chars().unwrap();
+    assert!(e.inner.get().unwrap().voice_chars.borrow().is_some());
+    e.close_engine().unwrap();
+    // a handle dropped off the engine's thread leaks what is left
+    assert!(e.inner.get().unwrap().voice_chars.borrow().is_none());
+    assert_eq!(e.voice_chars(), Err(EngineError::Closed));
+}
+
+#[test]
+fn a_sessions_set_picks_as_its_homophones_crossed_at_each_pick() {
+    let e = engine(Arc::new(Files::default()));
+    let word = |text: &str, pinyin: &str| RsUserWord {
+        text: text.into(),
+        pinyin: pinyin.into(),
+        kind: RsUserWordKind::Added,
+        count: 1.0,
+        never_corrected: false,
+        last_used: 0,
+        idle: 0,
+        order: 0,
+        voice_always: false,
+        table: "".into(),
+    };
+    let h = e.voice_homophones(vec![word("拟好", "ni'hao"), word("你号", "ni'hao")]).unwrap();
+    let set = e.voice_set(h.clone()).unwrap();
+    for text in ["你好", "拟好", "你号啊"] {
+        let each = e.voice_pick(h.clone(), text.into(), "".into(), Vec::new()).unwrap();
+        assert_eq!(e.voice_pick_in(set.clone(), text.into(), "".into(), Vec::new()).unwrap(), each, "{text}");
+    }
+}
+
+#[test]
+fn a_merged_file_made_again_lets_the_earlier_ones_pages_go_which_still_read() {
+    let dir = tempdir("merged-pages");
+    let path = dir.join("merged.ymd");
+    let (first, second) = (merged_file("甲乙 jia'yi 0", "s1"), merged_file("乙甲 yi'jia 0", "s2"));
+    std::fs::write(&path, &first).unwrap();
+    let merged = owner::Merged::over(Arc::new(Files::default()));
+    let p = path.to_string_lossy();
+    let old = merged.map(&p).unwrap();
+    std::fs::write(dir.join("merged.ymd.tmp"), &second).unwrap();
+    std::fs::rename(dir.join("merged.ymd.tmp"), &path).unwrap();
+    let new = merged.map(&p).unwrap();
+    assert_eq!(merged.released(), 1);
+    assert_eq!(&old[..], &first[..], "read again from the file it maps");
+    assert_eq!(&new[..], &second[..]);
+    assert_eq!(merged.map(&p).unwrap().as_ptr(), new.as_ptr(), "the same file: its mapping");
+    assert_eq!(merged.released(), 1);
+}
+
+#[test]
+fn a_blob_let_go_by_the_engine_is_unmapped_and_mapped_again_at_its_next_ask() {
+    let files = Arc::new(Files::default());
+    let blobs = owner::FdBlobs::new(files.clone());
+    let name = "engine/emoji.data";
+    let opened = || files.opened.lock().unwrap().iter().filter(|p| *p == name).count();
+    let held = blobs.load(name).unwrap();
+    let again = blobs.load(name).unwrap();
+    assert_eq!((opened(), again.as_ptr()), (1, held.as_ptr()), "held: mapped once");
+    drop((held, again));
+    assert!(!blobs.holds(name), "let go with the engine's last hold");
+    assert!(!blobs.load(name).unwrap().is_empty());
+    assert_eq!(opened(), 2);
+    assert_eq!(blobs.names(), [name], "the self-check names it still");
+}
+
+// a restored backup's learning that does not read: set aside and told by a kind of its own, so the host says it
+#[test]
+fn a_stash_that_does_not_read_is_set_aside_and_told_apart() {
+    use youmo_engine::learn::backup::restore_stash;
+    let dir = tempdir("stash");
+    let stash = dir.join(restore_stash::DIR).join("1000");
+    std::fs::create_dir_all(&stash).unwrap();
+    std::fs::write(stash.join(restore_stash::BACKUP), [1, 2, 3]).unwrap();
+    let files = Arc::new(Files::default());
+    let e = RustEngine::open(files.clone(), start(Some(dir.to_string_lossy().into())));
+    e.set_settings(rs_settings(&dump_settings())).unwrap();
+    key(&e, 'n');
+    e.close_engine().unwrap();
+    assert!(e.await_writes(5000));
+    let told: Vec<_> = files.errors.lock().unwrap().iter().filter(|(_, m)| m.contains("set aside")).cloned().collect();
+    assert_eq!(told.iter().map(|(k, _)| *k).collect::<Vec<_>>(), [ErrorKind::RestoreUnreadable], "{told:?}");
+    assert!(dir.join(restore_stash::UNREADABLE).is_dir());
+    assert!(!stash.exists());
+}
+
+#[test]
+fn a_panic_opening_is_broken() {
+    let at_start = Arc::new(Files { panic_opening: true, ..Files::default() });
+    let e = RustEngine::open(at_start.clone(), start(None));
+    assert!(e.broken(), "a panic as the files open");
+    assert!(matches!(e.withheld("你".into()), Err(EngineError::Panic { .. })));
+    assert_eq!(e.panics(), 1);
+    assert!(at_start.logged().iter().any(|l| l.starts_with("the engine panicked opening")));
+
+    // pinyin read on a thread of its own, panicking there: found as the first door builds the engine
+    let files = Arc::new(Files::default());
+    let e = engine(files.clone());
+    assert!(!e.broken());
+    e.inner.get().unwrap().unbuilt.borrow_mut().as_mut().unwrap().pinyin =
+        PinyinRead::Apart(std::thread::spawn(|| -> Read { panic!("reading pinyin") }));
+    assert!(matches!(e.withheld("你".into()), Err(EngineError::Panic { .. })));
+    assert!(e.broken(), "read on any thread");
+    assert!(std::thread::scope(|s| s.spawn(|| e.broken()).join().unwrap()));
+    assert!(matches!(e.make(time(), im::PINYIN.into()), Err(EngineError::Panic { .. })), "every door after");
 }

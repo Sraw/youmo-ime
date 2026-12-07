@@ -344,6 +344,8 @@ impl<'a> BackupControl<'a> {
         let gone_blocked: Vec<ListedWord> = blocked.into_iter().filter(|w| !keep_blocked.contains(w)).collect();
         (self.remove_lists)(&gone_added, &gone_blocked);
         let (now_added, now_blocked) = (self.lists)();
+        let (now_added, now_blocked): (HashSet<ListedWord>, HashSet<ListedWord>) =
+            (now_added.into_iter().collect(), now_blocked.into_iter().collect());
         let add: Vec<ListedWord> = copy.added.iter().filter(|w| !now_added.contains(w)).cloned().collect();
         let block: Vec<ListedWord> = copy.blocked.iter().filter(|w| !now_blocked.contains(w)).cloned().collect();
         if !add.is_empty() || !block.is_empty() {

@@ -2,11 +2,11 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::{Reading, ReadingTable, ToneMark, Zhuyin};
-use crate::data::{PinyinData, PinyinDictionary, Vocabulary, WordIndex};
+use crate::data::{PinyinData, PinyinDictionary, WordIndex};
+use crate::lattice::{CharReadings, char_readings_of};
 use crate::pinyin::syllables;
 use crate::text::{is_ideographic, is_letter};
 use std::cell::OnceCell;
-use std::collections::HashMap;
 
 /// What 候选词注音 shows per candidate character: nothing, toned pinyin, or zhuyin (`ReadingStyle`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -97,24 +97,6 @@ fn letter_unit(c: char) -> bool {
     (c as u32) < 0x10000 && is_letter(c as u32)
 }
 
-/// `Predictor.charReadingsOf`: per character, its readings from the dictionary's one-character words.
-pub fn char_readings_of(dictionary: &PinyinDictionary, vocabulary: &Vocabulary) -> HashMap<i32, Vec<i32>> {
-    let mut readings: HashMap<i32, Vec<i32>> = HashMap::new();
-    let root = PinyinDictionary::ROOT;
-    let first = dictionary.first_child(root);
-    for node in first..first + dictionary.child_count(root) {
-        for k in 0..dictionary.word_count(node) {
-            let text = vocabulary.utf16(dictionary.word(node, k) as usize);
-            let Some(cp) = char::decode_utf16(text.iter().copied()).next().and_then(|c| c.ok()) else { continue };
-            if cp.len_utf16() != text.len() {
-                continue;
-            }
-            readings.entry(cp as i32).or_default().push(dictionary.syllable(node));
-        }
-    }
-    readings
-}
-
 /// Each code point's reading of a candidate in a style, empty where not Han or unread (`CandidateReadings.kt`).
 /// A character whose tone is unknown (䏝 chun) is toneless in pinyin and empty in zhuyin, where toneless would
 /// read as tone 1. A candidate whose session knows its words goes by them; others by text, longest model words
@@ -125,7 +107,7 @@ pub struct CandidateReadings<'d> {
     table: &'d dyn ReadingTable,
     // traditional to simplified per character, the dictionary's (說 as 说)
     simplify: Box<dyn Fn(&str) -> String + 'd>,
-    char_readings: OnceCell<HashMap<i32, Vec<i32>>>,
+    char_readings: OnceCell<CharReadings>,
 }
 
 impl<'d> CandidateReadings<'d> {
@@ -138,7 +120,7 @@ impl<'d> CandidateReadings<'d> {
         CandidateReadings { data, index, table, simplify, char_readings: OnceCell::new() }
     }
 
-    fn char_readings(&self) -> &HashMap<i32, Vec<i32>> {
+    fn char_readings(&self) -> &CharReadings {
         self.char_readings.get_or_init(|| char_readings_of(&self.data.dictionary, &self.data.vocabulary))
     }
 
@@ -154,7 +136,7 @@ impl<'d> CandidateReadings<'d> {
         let text = self.data.vocabulary.word(word as usize);
         let mut options: Vec<&Vec<i32>> = Vec::new();
         for c in text.chars() {
-            options.push(self.char_readings().get(&(c as i32))?);
+            options.push(self.char_readings().get(&(c as u32))?);
         }
         struct Walk<'w> {
             dictionary: &'w PinyinDictionary<'w>,
@@ -451,7 +433,7 @@ impl<'d> CandidateReadings<'d> {
                 let cp = c.chars().next().map_or(0, |c| c as i32);
                 // a dictionary-only character: its first reading with a known tone (䏝 zhuān, not toneless chun),
                 // else the first; with none, a syllable no character has, so it stays unmarked
-                let all = self.char_readings().get(&cp);
+                let all = self.char_readings().get(&(cp as u32));
                 let toned = all.and_then(|all| {
                     all.iter()
                         .copied()

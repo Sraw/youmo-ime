@@ -118,6 +118,9 @@ class DictionaryFile private constructor(buffer: ByteBuffer, verify: Boolean) {
         // breadth first: a node's children after it, so a walk up ends at the root
         check("children") { firstChild[0] == minOf(1, nodes) && firstChild[nodes] == nodes && (0 until nodes).all { firstChild[it] in it + 1..firstChild[it + 1] } }
         wordStart.checkRuns("node words", 0, trieWords)
+        // a word of no text or no reading (the root's words have none) breaks every read of it
+        check("empty text") { (0 until size).all { textStart[it + 1] > textStart[it] } }
+        check("empty reading") { (0 until size - trieWords).all { sylStart[it + 1] > sylStart[it] } && wordStart[1] == wordStart[0] }
     }
 
     fun text(place: Int): String {

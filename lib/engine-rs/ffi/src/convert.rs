@@ -16,7 +16,7 @@ use youmo_engine::pinyin::{Fuzzy, Near, NineKeyLetters, Touch, ZhuyinKeys};
 use youmo_engine::reading::{CandidateCard, CardReading, CharCard, CharRow, Part, ReadingStyle, WordCard, WordRow};
 use youmo_engine::runtime::settings::{EngineSettings, ModelLevel, TableSettings};
 use youmo_engine::runtime::table_doors::TableKeyboard;
-use youmo_engine::runtime::word_import::{ImportBatch, Imported};
+use youmo_engine::runtime::word_import::{ImportBatch, ImportWord, Imported};
 use youmo_engine::runtime::{UserWord, UserWordKind};
 use youmo_engine::session::{Action, Choice, Context, GlidePath, GlideReading, OfferedWord, Snapshot};
 use youmo_engine::table::KeyLabels;
@@ -303,8 +303,10 @@ impl From<RsAction> for Action {
             RsAction::Letter { letter, again, glided } => Action::Letter { letter, again, glided },
             RsAction::NineKey { digit, upper, touch } => Action::NineKey { digit, upper, touch: touch.map(Into::into) },
             RsAction::CommitRaw => Action::CommitRaw,
+            // `new` refuses texts and scores of different counts, which the session would read past; converted
+            // within the door, so that answers a Panic, counted, as Kotlin's `require` throws
             RsAction::Ink { piece, reading } => {
-                Action::Ink { piece, reading: reading.map(|r| InkReading { texts: units(r.texts), scores: r.scores }) }
+                Action::Ink { piece, reading: reading.map(|r| InkReading::new(units(r.texts), r.scores)) }
             }
             RsAction::Glide { glide, readings } => Action::Glide {
                 glide: glide.map(Into::into),
@@ -438,7 +440,8 @@ pub struct RsTableSettings {
     pub offer_words: Option<bool>,
 }
 
-/// `EngineSettings`, enums by their Kotlin entries' names (`Z_ZH`, `HIGH`, `PINYIN`, a table's `ROOTS`).
+/// `EngineSettings`, enums by their Kotlin entries' names (`Z_ZH`, `HIGH`, `PINYIN`); a table's by its group (`Wubi`),
+/// its key labels by `KeyLabels.key` (`Roots`).
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct RsSettings {
     pub shuangpin: String,
@@ -1139,6 +1142,19 @@ impl From<Imported> for RsImported {
             learned: i.learned as u64,
             imported: i.imported as u64,
         }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct RsImportWord {
+    pub text: Utf16,
+    pub pinyin: Utf16,
+    pub batch: i32,
+}
+
+impl From<ImportWord> for RsImportWord {
+    fn from(w: ImportWord) -> Self {
+        RsImportWord { text: w.text.into(), pinyin: w.pinyin.into(), batch: w.batch }
     }
 }
 

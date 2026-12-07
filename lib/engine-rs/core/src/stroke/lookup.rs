@@ -40,50 +40,59 @@ pub struct StrokeLookup<'d, S: Session> {
     looking: bool,
     input: Text,
     cursor: usize,
-    found: Found,
+    found: Found<'d>,
     pager: Pager,
     // only with pinyin showing nothing typed does the key start a lookup
     idle: bool,
 }
 
-/// The characters found, handed out as asked (`Found`): its size is known only once asked past the last.
-#[derive(Default)]
-struct Found {
+/// The characters found, handed out as asked (`Found`): its size is known only once asked past the last. Taken
+/// from [Strokes::find] as asked, and judged blocked then, as Kotlin's sequence.
+struct Found<'d> {
+    rest: Box<dyn Iterator<Item = Text> + 'd>,
+    under: HashSet<Text>,
     list: Vec<Text>,
-    made: usize,
     done: bool,
 }
 
-impl Found {
-    fn of(list: Vec<Text>) -> Self {
-        Found { list, made: 0, done: false }
+impl Default for Found<'_> {
+    fn default() -> Self {
+        Found { rest: Box::new(std::iter::empty()), under: HashSet::new(), list: Vec::new(), done: false }
     }
+}
 
-    fn get(&mut self, i: usize) -> Option<&Text> {
-        while self.made <= i && !self.done {
-            if self.made < self.list.len() {
-                self.made += 1;
-            } else {
-                self.done = true;
+type Blocked<'a> = &'a dyn Fn(&[u16]) -> bool;
+
+impl<'d> Found<'d> {
+    fn get(&mut self, i: usize, blocked: Blocked) -> Option<&Text> {
+        while self.list.len() <= i && !self.done {
+            match self.rest.next() {
+                Some(t) => {
+                    if !blocked(&t) && !self.under.contains(&t) {
+                        self.list.push(t);
+                    }
+                }
+                None => self.done = true,
             }
         }
-        if i < self.made { self.list.get(i) } else { None }
+        self.list.get(i)
     }
 
-    fn has(&mut self, i: i32) -> bool {
-        usize::try_from(i).is_ok_and(|i| self.get(i).is_some())
+    fn has(&mut self, i: i32, blocked: Blocked) -> bool {
+        usize::try_from(i).is_ok_and(|i| self.get(i, blocked).is_some())
     }
 
-    fn at(&mut self, i: i32) -> Option<Text> {
-        usize::try_from(i).ok().and_then(|i| self.get(i).cloned())
+    fn at(&mut self, i: i32, blocked: Blocked) -> Option<Text> {
+        usize::try_from(i).ok().and_then(|i| self.get(i, blocked).cloned())
     }
 
     fn size(&self) -> i32 {
-        if self.done { self.made as i32 } else { -1 }
+        if self.done { self.list.len() as i32 } else { -1 }
     }
 
-    fn page(&mut self, from: i32, count: i32) -> Vec<Text> {
-        (from..from + count).filter_map(|i| self.at(i)).collect()
+    fn page(&mut self, from: i32, count: i32, blocked: Blocked) -> Vec<Text> {
+        // as the filter's candidates: Kotlin's wrap, the found end at the first missing one, and none below 0 walked
+        (from.max(0)..from.wrapping_add(count)).map_while(|i| self.at(i, blocked)).collect()
     }
 }
 
@@ -172,14 +181,14 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
     }
 
     fn blockable(&mut self, index: i32) -> bool {
-        self.learning() && self.block_under.is_some() && !self.input.is_empty() && self.found.has(index)
+        self.learning() && self.block_under.is_some() && !self.input.is_empty() && self.found.has(index, &*self.blocked)
     }
 
     fn block(&mut self, index: i32) -> Snapshot {
         if !self.blockable(index) {
             return self.snapshot();
         }
-        let text = self.found.at(index).expect("a character found");
+        let text = self.found.at(index, &*self.blocked).expect("a character found");
         let input = self.input.clone();
         (self.block_under.as_mut().expect("a block"))(&input, &text);
         self.look_up()
@@ -194,7 +203,7 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
         if self.pinyin_key(c) {
             return self.back_to_pinyin(c);
         }
-        let first = self.found.at(0).unwrap_or_else(|| {
+        let first = self.found.at(0, &*self.blocked).unwrap_or_else(|| {
             let mut raw = vec![self.key];
             raw.extend_from_slice(&self.input);
             raw
@@ -224,8 +233,11 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
 
     fn look_up(&mut self) -> Snapshot {
         let under = (self.blocked_under)(&self.input);
-        let found = self.strokes.map(|s| s.find(&self.input)).unwrap_or_default();
-        self.found = Found::of(found.into_iter().filter(|t| !(self.blocked)(t) && !under.contains(t)).collect());
+        let rest: Box<dyn Iterator<Item = Text> + 'd> = match self.strokes {
+            Some(s) => Box::new(s.find(&self.input)),
+            None => Box::new(std::iter::empty()),
+        };
+        self.found = Found { rest, under, ..Found::default() };
         self.pager.reset();
         self.snapshot()
     }
@@ -240,7 +252,7 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
     }
 
     fn pick(&mut self, index: i32) -> Snapshot {
-        let Some(text) = self.found.at(index) else { return self.snapshot() };
+        let Some(text) = self.found.at(index, &*self.blocked) else { return self.snapshot() };
         let after = (self.follow)(&mut self.pinyin, &text);
         self.idle = after.preedit.is_empty();
         self.end(text, true)
@@ -261,8 +273,8 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
     }
 
     fn turn(&mut self, to: i32) -> Snapshot {
-        let found = &mut self.found;
-        self.pager.turn_by(to, |i| found.has(i));
+        let (found, blocked) = (&mut self.found, &*self.blocked);
+        self.pager.turn_by(to, |i| found.has(i, blocked));
         self.snapshot()
     }
 
@@ -277,10 +289,10 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
 
     fn snapshot(&mut self) -> Snapshot {
         let (from, size) = (self.pager.from(), self.pager.size);
-        let shown = self.found.page(from, size);
+        let shown = self.found.page(from, size, &*self.blocked);
         let mut preedit = vec![self.key];
         preedit.extend(u16s(&Strokes::shown(&self.input)));
-        let has_next = self.found.has(from + size);
+        let has_next = self.found.has(from + size, &*self.blocked);
         let hints = shown.iter().map(|t| (self.reading)(t)).collect();
         let mut s = Snapshot::new(
             Text::new(),
@@ -336,7 +348,7 @@ impl<S: Session> Session for StrokeLookup<'_, S> {
         if !self.looking {
             return self.pinyin.candidates(from, count);
         }
-        let texts = self.found.page(from, count);
+        let texts = self.found.page(from, count, &*self.blocked);
         texts.into_iter().map(|t| Choice { hint: (self.reading)(&t), text: t, ..Choice::default() }).collect()
     }
 
@@ -356,14 +368,18 @@ impl<S: Session> Session for StrokeLookup<'_, S> {
     }
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
-        if self.looking { self.found.at(index).map(|_| Text::new()) } else { self.pinyin.looked_up(index) }
+        if self.looking {
+            self.found.at(index, &*self.blocked).map(|_| Text::new())
+        } else {
+            self.pinyin.looked_up(index)
+        }
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
         if !self.looking {
             return self.pinyin.block_scope(index);
         }
-        self.found.has(index).then_some(BlockScope::UnderCode)
+        self.found.has(index, &*self.blocked).then_some(BlockScope::UnderCode)
     }
 
     fn reread(&mut self) -> Option<Snapshot> {

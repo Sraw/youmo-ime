@@ -24,7 +24,9 @@ class RareGridTest {
         levels: ByteArray = byteArrayOf(Level.EXT.ordinal.toByte(), Level.OUT.ordinal.toByte()),
         readingStart: IntArray = intArrayOf(0, 2, 3),
         unread: IntArray = intArrayOf(0, 0, 1, 2),
-    ) = RareGrid.of(intArrayOf(0x20000, 0x3400), levels, readingStart, intArrayOf(a, e, a), byteArrayOf(1, 2, 4), unread)
+        syllables: IntArray = intArrayOf(a, e, a),
+        tones: ByteArray = byteArrayOf(1, 2, 4),
+    ) = RareGrid.of(intArrayOf(0x20000, 0x3400), levels, readingStart, syllables, tones, unread)
 
     @Test
     fun aGridMadeOfItsArraysReadsThem() {
@@ -50,6 +52,10 @@ class RareGridTest {
             "a cell without a reading" to refused { grid(readingStart = intArrayOf(0, 3, 3)) },
             "the readings not all taken" to refused { grid(readingStart = intArrayOf(0, 1, 2)) },
             "a group's count missing" to refused { grid(unread = intArrayOf(0)) },
+            "a syllable no id" to refused { grid(syllables = intArrayOf(a, -1, a)) },
+            "a syllable past the last" to refused { grid(syllables = intArrayOf(a, Syllables.count, a)) },
+            "a tone of none" to refused { grid(tones = byteArrayOf(1, 0, 4)) },
+            "a tone past 轻声" to refused { grid(tones = byteArrayOf(1, 6, 4)) },
         )
     }
 }

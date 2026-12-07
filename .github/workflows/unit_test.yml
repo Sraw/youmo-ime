@@ -4,11 +4,13 @@ name: Unit Tests
 # the Fun-ASR runtime, built with the host's compiler (lib/sherpa-onnx/host-test.sh, lib/funasr/host-test.sh), and
 # the Rust engine's (lib/engine-rs).
 # Deliberately separate from the build workflow:
-#   - no NDK (the task graph for `:app:testDebugUnitTest` contains no native tasks)
+#   - no NDK (the task graph for `:app:testDebugUnitTest` contains no native tasks; the Rust engine's binding is
+#     built for the runner, not for Android)
 #   - single OS
 # so it gates every push.
-# Four jobs side by side, each on a runner of its own (one in a row took 30 minutes): the plain JVM
-# modules and the tools, the app's tests at SDK 35, the same at 29, and the UAT cases through the Rust engine. The app's
+# Five jobs side by side, each on a runner of its own (one in a row took 30 minutes): the plain JVM
+# modules and the tools, the app's tests at SDK 35, the same at 29, the UAT cases through the Rust engine, and the Rust
+# engine's arm64 code on an arm64 runner. The app's
 # KeyMarksEverywhereUatTest (half an app run's time) is left out of the app jobs (-PskipExhaustive)
 # and run by key_marks.yml, when the keys' code changes and weekly.
 #
@@ -53,10 +55,13 @@ jobs:
           fetch-depth: 0
           submodules: false
 
+      # Rust: verifyCore runs the Rust engine's bindings' tests (:lib:engine-binding:check) and compiles uatTest's
+      # cases on it, with the binding built for the runner; the cargo checks below
       - name: Set up the build
         uses: ./.github/actions/setup-build
         with:
           npm: "true"
+          rust: host
 
       # verifyCore (the root build.gradle.kts; dev/review's verify.sh runs the same list):
       # :lib:ime-core is a plain JVM module: no Android SDK, no resource merging, seconds to
@@ -93,7 +98,7 @@ jobs:
         if: success() || failure()
         run: lib/funasr/host-test.sh
 
-      # lib/engine-rs, the engine's port to Rust (specs/rust-engine.md), with the runner's stable Rust: its
+      # lib/engine-rs, the engine's port to Rust (specs/rust-engine.md), with rust-toolchain.toml's Rust: its
       # tests, among them the Rust decoder held to the golden files that :lib:ime-eval's RustParityTest
       # (in verifyCore above) holds the Kotlin one to; rustfmt and clippy
       - name: Run the Rust engine's tests
@@ -102,7 +107,8 @@ jobs:
         run: |
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
-          cargo test --locked
+          cargo clippy --locked --all-targets --all-features -- -D warnings
+          cargo test --locked --all-features
 
       # uat.py's record keeping (attempts, flakes, the JVM cases' run file), no device
       - name: Run UAT tool tests
@@ -194,7 +200,7 @@ jobs:
 
   # The Rust engine held to the Kotlin one over the UAT cases (specs/rust-engine.md): :lib:ime-eval:uatTest replays
   # uat/'s cases through the Kotlin Engines on the app's data, writing each case's calls as EngineDump's script;
-  # uatRust runs every script through both engines (youmo-engine built here, the runner's stable Rust) and fails on
+  # uatRust runs every script through both engines (youmo-engine built here) and fails on
   # the first line the Rust one answers otherwise. CMake and the downloads: the app's engine data is built from them.
   uat-rust:
     name: UAT cases through the Rust engine
@@ -212,6 +218,7 @@ jobs:
         with:
           cmake: "true"
           downloads: restore
+          rust: host
 
       - name: Run the UAT cases through both engines
         run: ./gradlew --build-cache :lib:ime-eval:uatRust
@@ -232,6 +239,41 @@ jobs:
             lib/ime-eval/build/reports/tests/uatTest/
             lib/ime-eval/build/test-results/uatTest/
           retention-days: 14
+
+  # The sentence model's NEON and SDOT kernels (lib/engine-rs/kernel), which every phone runs and the x86_64 jobs compile
+  # out: clippy over the workspace as aarch64 compiles it, and the kernel's and the binding's tests, each kernel's bits
+  # held to the portable loop's (the runner's Neoverse CPU has SDOT, as phones from ARMv8.2 on do)
+  rust-arm64:
+    name: Rust engine on arm64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      # rustup where the image has none, then rust-toolchain.toml's Rust, as setup-build installs it (no Gradle here)
+      - name: Set up Rust
+        run: |
+          if ! command -v rustup; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rust=$(sed -n 's/^channel *= *"\([^"]*\)".*/\1/p' lib/engine-rs/rust-toolchain.toml)
+          rustup toolchain install "${rust:?no channel in lib/engine-rs/rust-toolchain.toml}" --profile minimal --component clippy
+          rustup default "$rust"
+          echo CARGO_INCREMENTAL=0 >> "$GITHUB_ENV"
+
+      - name: Run the arm64 kernels' clippy and tests
+        working-directory: lib/engine-rs
+        run: |
+          # SDOT's tests are skipped on a CPU without it: a runner without it fails here rather than passing them unrun
+          grep -qw asimddp /proc/cpuinfo
+          cargo clippy --locked --all-targets --all-features -- -D warnings
+          # the dispatch held to the CPU too: SDOT among the kernels tested (bits.rs)
+          YOUMO_EXPECT_SDOT=1 cargo test --locked --all-features -p youmo-engine-kernel -p youmo-engine-ffi
 
   # Android 10 (minSdk 29) must keep working: every app Robolectric test again at SDK 29, a task of
   # its own (robolectric.properties, app/build.gradle.kts); 0.5.1 shipped two crashes only it shows.
@@ -264,13 +306,15 @@ jobs:
           submodules: false
 
       # CMake: the app tests read the engine's data, whose archives are unpacked with it.
-      # A Robolectric cache key an SDK: each fetches its own SDK's jars
+      # A Robolectric cache key an SDK: each fetches its own SDK's jars. Rust: the app's tests type on the Rust
+      # engine, its binding built for the runner (no NDK: no APK is made)
       - name: Set up the build
         uses: ./.github/actions/setup-build
         with:
           cmake: "true"
           downloads: restore
           robolectric: robolectric-${{ matrix.sdk }}
+          rust: host
 
       # debug only (one APK since 0.6.0, voice input in it). The screenshot tests compare against app/src/test/screenshots
       # (roborazzi.test.verify in gradle.properties); goldens are recorded on JDK 21 locally. One ABI, the runner's.

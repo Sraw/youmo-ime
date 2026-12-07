@@ -70,6 +70,8 @@ impl Dir {
                 head: h,
                 size: file.length() as i64,
             }),
+            // listed, then deleted by an automatic backup's clean-up on its thread: gone, not unreadable
+            Err(e) if e.kind() == io::ErrorKind::NotFound => None,
             Err(e) => {
                 (self.on_error)(io::Error::other(format!("{} does not read as a backup: {e}", file.path())));
                 None
@@ -421,6 +423,32 @@ mod tests {
         let time = 1_765_000_000_000 + day as i64 * MINUTE;
         let head = BackupHead { time, day, install_id: 7, kind: BackupHead::AUTO, version: u16s("t") };
         Box::new(move || learn_backup::bytes(&head, &LearnState::new(), &[], &[], None, &[]).map(Some))
+    }
+
+    #[test]
+    fn a_backup_deleted_after_listing_is_no_error_and_a_short_one_is() {
+        let dir = std::env::temp_dir().join(format!("youmo-backups-gone-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let files: Arc<dyn UserFiles> = Arc::new(StdFiles::new(&dir));
+        let errors = Arc::new(Mutex::new(0));
+        let counted = errors.clone();
+        let on_error: OnError = Arc::new(move |_| *locked(&counted) += 1);
+        let backups = files.dir(DIR);
+        let shared = Dir {
+            dir: Some(backups.clone()),
+            install_id: 7,
+            on_error,
+            clock: Arc::new(Fixed),
+            last_auto: Mutex::new(None),
+        };
+        assert!(shared.info(&*backups.file(&format!("gone{EXTENSION}"))).is_none());
+        assert_eq!(*locked(&errors), 0);
+        let short = backups.file(&format!("short{EXTENSION}"));
+        std::fs::create_dir_all(dir.join(DIR)).unwrap();
+        crate::platform::write(&*short, &[1, 2]).unwrap();
+        assert!(shared.info(&*short).is_none());
+        assert_eq!(*locked(&errors), 1);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

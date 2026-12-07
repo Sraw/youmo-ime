@@ -39,7 +39,7 @@ impl<'d> DecoderExtensions<'d> {
             }
             return h.extensions.clone();
         }
-        let extensions = Rc::new(RefCell::new(vec![None; self.node_count]));
+        let extensions = Rc::new(RefCell::new(Extensions::new(self.node_count)));
         *held = Some(Held { extensions: extensions.clone(), user: user.clone(), mixed: false, counts });
         extensions
     }

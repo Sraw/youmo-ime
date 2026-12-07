@@ -32,7 +32,7 @@ pub use index::StrokeIndex;
 pub use lookup::StrokeLookup;
 pub use session::{BlockWith, CodeBlocks, IDLE_SPLIT, SHOWN_WILDCARD, StrokeOptions, StrokeParts, StrokeSession};
 pub use shape::StrokeShape;
-pub use strokes::{CharScore, Strokes, lookup_found};
+pub use strokes::{CharScore, Strokes, char_score, lookup_found};
 pub use words::StrokeWords;
 
 use crate::lattice::{ModelScores, TextWords};

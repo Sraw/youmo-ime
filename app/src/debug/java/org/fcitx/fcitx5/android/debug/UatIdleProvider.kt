@@ -11,6 +11,7 @@ import android.database.MatrixCursor
 import android.net.Uri
 import android.os.Looper
 import org.fcitx.fcitx5.android.core.HostDispatcher
+import org.fcitx.fcitx5.android.core.RustEngineSetup
 import org.fcitx.fcitx5.android.engine.runtime.BackgroundWork
 
 /**
@@ -23,7 +24,7 @@ class UatIdleProvider : ContentProvider() {
 
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor {
         val fcitx = HostDispatcher.pendingJobs
-        val background = BackgroundWork.busy
+        val background = BackgroundWork.busy + engineBusy().toInt()
         val main = Looper.getMainLooper().queue.isIdle
         val idle = fcitx == 0 && background == 0 && main
         return MatrixCursor(arrayOf("idle", "fcitx", "background", "main")).apply {
@@ -32,6 +33,13 @@ class UatIdleProvider : ContentProvider() {
     }
 
     override fun getType(uri: Uri): String? = null
+
+    companion object {
+        /** Work on the Rust engine's own threads, the one made last: closed, its writes may still run. */
+        @Volatile
+        var engineBusy: () -> Long = { RustEngineSetup.current?.busy ?: 0L }
+    }
+
     override fun insert(uri: Uri, values: ContentValues?): Uri? = null
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?) = 0
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?) = 0

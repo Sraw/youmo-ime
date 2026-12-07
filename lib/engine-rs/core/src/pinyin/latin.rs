@@ -42,6 +42,13 @@ pub trait LatinSource {
     /// As [for_each_at](Self::for_each_at) for [input] typed on grouped [keys]: key codes, or letters typed as
     /// themselves (upper case).
     fn for_each_at_keys(&self, input: &[u16], at: usize, keys: &NineKeyLetters, visit: &mut dyn FnMut(usize));
+
+    /// [for_each_at_keys](Self::for_each_at_keys) from every place of [input]: each word's place and length.
+    fn for_each_on_keys(&self, input: &[u16], keys: &NineKeyLetters, visit: &mut dyn FnMut(usize, usize)) {
+        for at in 0..input.len() {
+            self.for_each_at_keys(input, at, keys, &mut |length| visit(at, length));
+        }
+    }
 }
 
 fn is_fixed(c: u16) -> bool {
@@ -193,30 +200,7 @@ impl<'d, 'a> LatinWords<'d, 'a> {
         t
     }
 
-    // whether a word is spelt by [input]'s keys from [at] to [end], each letter typed as itself kept
-    fn spells(&self, input: &[u16], at: usize, end: usize, keys: &NineKeyLetters) -> bool {
-        fn go(d: &PinyinDictionary, input: &[u16], node: i32, i: usize, end: usize, keys: &NineKeyLetters) -> bool {
-            if i == end {
-                return d.word_count(node) > 0;
-            }
-            for letter in letters_of(input[i], keys).unwrap_or_default() {
-                if !is_lower(letter) {
-                    continue;
-                }
-                let child = d.child(node, letter_syllable(letter));
-                if child >= 0 && go(d, input, child, i + 1, end, keys) {
-                    return true;
-                }
-            }
-            false
-        }
-        go(self.dictionary, input, 0, at, end, keys)
-    }
-}
-
-impl LatinSource for LatinWords<'_, '_> {
-    fn for_each_at_keys(&self, input: &[u16], at: usize, keys: &NineKeyLetters, visit: &mut dyn FnMut(usize)) {
-        let trie = self.trie(keys);
+    fn at_keys(&self, trie: &KeyTrie, input: &[u16], at: usize, keys: &NineKeyLetters, visit: &mut dyn FnMut(usize)) {
         let mut node = 0;
         let mut end = at;
         let mut fixed = false;
@@ -240,6 +224,40 @@ impl LatinSource for LatinWords<'_, '_> {
             if !fixed || self.spells(input, at, end, keys) {
                 visit(end - at);
             }
+        }
+    }
+
+    // whether a word is spelt by [input]'s keys from [at] to [end], each letter typed as itself kept
+    fn spells(&self, input: &[u16], at: usize, end: usize, keys: &NineKeyLetters) -> bool {
+        fn go(d: &PinyinDictionary, input: &[u16], node: i32, i: usize, end: usize, keys: &NineKeyLetters) -> bool {
+            if i == end {
+                return d.word_count(node) > 0;
+            }
+            for letter in letters_of(input[i], keys).unwrap_or_default() {
+                if !is_lower(letter) {
+                    continue;
+                }
+                let child = d.child(node, letter_syllable(letter));
+                if child >= 0 && go(d, input, child, i + 1, end, keys) {
+                    return true;
+                }
+            }
+            false
+        }
+        go(self.dictionary, input, 0, at, end, keys)
+    }
+}
+
+impl LatinSource for LatinWords<'_, '_> {
+    fn for_each_at_keys(&self, input: &[u16], at: usize, keys: &NineKeyLetters, visit: &mut dyn FnMut(usize)) {
+        self.at_keys(&self.trie(keys), input, at, keys, visit);
+    }
+
+    // the keys' trie found once (a lock and a compare of keyboards), not per place
+    fn for_each_on_keys(&self, input: &[u16], keys: &NineKeyLetters, visit: &mut dyn FnMut(usize, usize)) {
+        let trie = self.trie(keys);
+        for at in 0..input.len() {
+            self.at_keys(&trie, input, at, keys, &mut |length| visit(at, length));
         }
     }
 
@@ -342,13 +360,11 @@ impl LatinSource for UserLatinWords {
 /// As [marked] for [input] typed on [keys] (`LatinWords.markedOnKeys`).
 pub fn marked_on_keys(input: &[u16], keys: &NineKeyLetters, sources: &[&dyn LatinSource]) -> Option<Vec<bool>> {
     let mut marks: Option<Vec<bool>> = None;
-    for at in 0..input.len() {
-        for s in sources {
-            s.for_each_at_keys(input, at, keys, &mut |length| {
-                let m = marks.get_or_insert_with(|| vec![false; input.len()]);
-                m[at..at + length].fill(true);
-            });
-        }
+    for s in sources {
+        s.for_each_on_keys(input, keys, &mut |at, length| {
+            let m = marks.get_or_insert_with(|| vec![false; input.len()]);
+            m[at..at + length].fill(true);
+        });
     }
     marks
 }

@@ -84,12 +84,12 @@ One process. Inside it:
 - **`record-compaction`** (`Engines`' `background`, `JvmThreads.each` unless a test gives its own): a daemon thread for each
   compaction of a user log (`RecordStore`), at most every few thousand records, and each backup's write. The host thread, which learns, reads the
   counts; this thread writes and syncs them to a new file, which the next append on the host
-  thread puts in place. Closing the engine (`EngineBridge.close`, through `EngineChoice`) waits on the host thread up
+  thread puts in place. Closing the engine (`EngineBridge.close`, through `EngineSlot`) waits on the host thread up
   to 5 s for this engine's own compactions and backups, counted apart from the process's `BackgroundWork`; if they
-  outlast that, the next engine is made only after they end (up to 30 s more), and of the same kind till the process restarts.
+  outlast that, the next engine is made only after they end (up to 30 s more).
   A stop called on the main thread (the last client's `HostDaemon.disconnect`, from `onDestroy`/`onCleared`) waits
   for the host thread, so there the close does not wait: the next engine's make waits those 5 s instead, on the host
-  thread. `HostDaemon.stopFcitx`, before files are replaced, waits for an engine closed so (`EngineChoice.awaitClosed`).
+  thread. `HostDaemon.stopFcitx`, before files are replaced, waits for an engine closed so (`EngineSlot.awaitClosed`).
 - **`engine-warm-up`** (`Engines`' `warmUps`, `JvmThreads.each`): a daemon thread for each warm-up (a `WarmUp`, its steps in order), once for each `Engines` (made
   anew as the host starts again after it stopped, `EngineBridge.close()`): pinyin's data and word index
   as the first field starts in a Chinese input method (全拼, 双拼, 九键, a table; not in
@@ -98,11 +98,15 @@ One process. Inside it:
   for the tables (`TableRegistry`). A session
   made meanwhile waits for them: `EngineAssets.pinyinData` and the word indexes are synchronized
   lazies.
-- **The Rust engine** (a debug or benchmark build made with it, switched on: rust-engine.md#the-boundary): on the
+- **The Rust engine** (every build's, the only one: rust-engine.md#the-boundary): on the
   host thread as Kotlin's, every call from it alone (another thread's is refused). Its own threads replace
-  `record-compaction` and `engine-warm-up`: `engine-bg` (compactions, backups) and `engine-warm` (warm-ups). A
-  commit's reading ahead runs on the host thread between keys, 2 ms at a time queued behind the keys
-  (`EngineBridge.between`). The engine is switched from a binder thread (`RustEngineSwitch`), which restarts the host.
+  `record-compaction` and `engine-warm-up`: `engine-bg` (compactions, backups), `engine-warm` (the tables' index
+  warm-ups), `engine-open` (pinyin's data read at the start) and `engine-model` (the small sentence model, read from the
+  start where the settings run it). The rest of the warm-up (the engine made, the word
+  index, the sentence models, 笔画's order and word buckets, English's keys) runs on the host thread between keys through the
+  binding's `warmUp` door, a piece at a time, as does a commit's reading ahead, 2 ms at a time; both queued behind
+  the keys (`EngineBridge.between`). Its library is loaded on `engine-preload` as the application starts, while the host starts.
+  An engine that panicked opening is remade by a host restart from `engine-remake` (at most twice a process), as the restart waits for the host thread.
 - **Voice** (with the voice pack): the microphone reader on an IO thread (the capture thread: the gain, and silero
   VAD's per-window reading that `VoiceQuiet` uses: the APK's v6.3 on a 150 Hz high-passed copy (`VoiceRead`), one model for both voice packs), the streaming recognizer and the polish tagger on `VoiceListener`'s
   `decoder`, `Dispatchers.Default.limitedParallelism(1)` (one at a time on the shared pool, not a thread of its own),
@@ -124,7 +128,8 @@ first client and stops it after the last.
    ime-core decides tap, swipe, long press, repeat) and emits a `KeyAction` from its `KeyDef`
    (`SceneKeyDef`, made from the layout's node).
 2. `CommonKeyActionListener` turns it into a call on the service: most become
-   `service.postFcitxJob { sendKey(...) }`, onto the host thread.
+   `service.postFcitxJob { sendKey(...) }`, onto the host thread, in order; a job that throws is logged and
+   dropped (the host's scope has no handler: a door with no engine behind it would end the process).
 3. `KotlinHost.sendKey` calls `HostCore.sendKey` on the active input context, which runs the key
    through `KeyPipeline`, fcitx's phases in order: an active temp mode (quick phrase, Unicode) takes
    every key; else the engine (`KeyRouter`) maps it to an `EngineEvent` (`engine/runtime/Keyboard.kt`)

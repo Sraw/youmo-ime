@@ -186,7 +186,7 @@ class BackupControl(
         val keepAdded = copy.added.toHashSet()
         val keepBlocked = copy.blocked.toHashSet()
         removeLists(added.filter { it !in keepAdded }, blocked.filter { it !in keepBlocked })
-        val (nowAdded, nowBlocked) = lists()
+        val (nowAdded, nowBlocked) = lists().let { (a, b) -> a.toHashSet() to b.toHashSet() }
         val add = copy.added.filter { it !in nowAdded }
         val block = copy.blocked.filter { it !in nowBlocked }
         if (add.isNotEmpty() || block.isNotEmpty()) addLists(add, block)

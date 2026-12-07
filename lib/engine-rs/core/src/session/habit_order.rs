@@ -146,13 +146,16 @@ pub struct Readings {
 }
 
 impl Readings {
-    fn key(from: usize, to: usize, word: i32) -> i64 {
-        assert!(from < 1 << 16 && to < 1 << 16, "a place past 65536 keys");
-        ((from as i64) << 48) | ((to as i64) << 32) | (word as u32 as i64)
+    // None past 65536 keys: such an input (a paste) is walked uncached, where Kotlin's require would throw
+    fn key(from: usize, to: usize, word: i32) -> Option<i64> {
+        (from < 1 << 16 && to < 1 << 16).then_some(((from as i64) << 48) | ((to as i64) << 32) | (word as u32 as i64))
     }
 
     fn along(&mut self, from: usize, to: usize, word: i32, read: impl FnOnce() -> bool) -> bool {
-        *self.along.entry(Self::key(from, to, word)).or_insert_with(read)
+        match Self::key(from, to, word) {
+            Some(k) => *self.along.entry(k).or_insert_with(read),
+            None => read(),
+        }
     }
 
     fn reading(
@@ -162,7 +165,10 @@ impl Readings {
         word: i32,
         read: impl FnOnce() -> Option<Reading>,
     ) -> Option<Reading> {
-        self.readings.entry(Self::key(from, to, word)).or_insert_with(read).clone()
+        match Self::key(from, to, word) {
+            Some(k) => self.readings.entry(k).or_insert_with(read).clone(),
+            None => read(),
+        }
     }
 }
 
@@ -469,7 +475,7 @@ impl HabitOrder {
         });
         let mut ends = vec![0usize; ids.len()];
         let w = Walker { graph, end, slips, allows, chars: chars.as_deref(), sylls: &sylls };
-        if w.go(0, 0, start, &mut ends) { Some(cand(lossy(&words.text), end, 0.0, ids, ends)) } else { None }
+        if w.walks(start, &mut ends) { Some(cand(lossy(&words.text), end, 0.0, ids, ends)) } else { None }
     }
 
     /// `enforce`: [sentences] with the user's kept words put in by [enforced], as many as there were.
@@ -720,6 +726,11 @@ struct Walker<'w> {
 }
 
 impl Walker<'_> {
+    // a record of no words (a log of another's, or broken) reads nowhere, not past the last one
+    fn walks(&self, start: usize, ends: &mut [usize]) -> bool {
+        !self.sylls.is_empty() && self.go(0, 0, start, ends)
+    }
+
     fn go(&self, word: usize, k: usize, at: usize, ends: &mut [usize]) -> bool {
         if k == self.sylls[word].len() {
             ends[word] = at;
@@ -1086,5 +1097,22 @@ mod tests {
         let fh = Fuzzy::of_name("F_H").unwrap();
         assert_eq!(spelled("fai", &[fh]), None);
         assert_eq!(spelled("nh", &[]), None);
+    }
+
+    #[test]
+    fn a_place_past_65536_keys_is_read_uncached() {
+        let mut r = Readings::default();
+        assert!(r.along(1 << 16, 1 << 16, 1, || true));
+        assert!(r.reading(0, 1 << 17, 1, || None).is_none());
+        assert!(!r.along(1 << 16, 1 << 16, 1, || false), "asked again: no answer kept past 65536");
+        assert!(r.along(0, 1, 1, || true) && r.along(0, 1, 1, || false));
+    }
+
+    #[test]
+    fn no_words_walk_nowhere() {
+        let typed: Vec<u16> = "ni".encode_utf16().collect();
+        let graph = PinyinSegmenter::with(&[], false, false).segment_touched(&typed, None, None);
+        let w = Walker { graph: &graph, end: 2, slips: false, allows: None, chars: None, sylls: &[] };
+        assert!(!w.walks(0, &mut []));
     }
 }

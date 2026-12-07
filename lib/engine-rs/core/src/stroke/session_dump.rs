@@ -156,7 +156,7 @@ impl Session for Typed {
     fn candidates(&mut self, from: i32, count: i32) -> Vec<Choice> {
         let all = self.shown();
         let at = |i: i32| (i.max(0) as usize).min(all.len());
-        all[at(from)..at(from + count).max(at(from))]
+        all[at(from)..at(from.wrapping_add(count)).max(at(from))]
             .iter()
             .map(|t| Choice { text: t.clone(), hint: Text::new(), readings: Vec::new() })
             .collect()

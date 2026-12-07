@@ -13,7 +13,7 @@ import org.fcitx.fcitx5.android.engine.user.HistoryLines
 import org.fcitx.fcitx5.android.engine.user.UserModel
 import org.fcitx.fcitx5.android.engine.user.WordPack
 import org.fcitx.fcitx5.android.engine.user.imports.WordText
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -23,8 +23,11 @@ import kotlin.random.Random
  * The Rust engine's golden files for words as text (lib/engine-rs/parity/user/text-in.txt and text.tsv): libime
  * dictionary lines split and read, word packs, the likeliest readings of bare texts and a typed history's rows, over
  * the words of `parity/fixture.data` and made-up lines ([TextDump]). `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/user/text*, read by lib/engine-rs/core/tests/user_text_parity.rs; mutation cannot see it.
  */
 class UserTextParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinReadsWordTextAsTheGoldenFilesSay() {
@@ -36,9 +39,7 @@ class UserTextParityTest {
             File(dir, INPUT).writeText(TextDump.inputs(data, Random(UserParityTest.SEED)).joinToString("\n", postfix = "\n"))
             File(dir, OUTPUT).writeText(TextDump.run(data, File(dir, INPUT).readLines()))
         }
-        val (e, a) = File(dir, OUTPUT).readText().lines() to TextDump.run(data, File(dir, INPUT).readLines()).lines()
-        val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-        assertEquals("$OUTPUT line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+        golden.check(OUTPUT, File(dir, OUTPUT).readText().lines(), TextDump.run(data, File(dir, INPUT).readLines()).lines())
     }
 
     companion object {

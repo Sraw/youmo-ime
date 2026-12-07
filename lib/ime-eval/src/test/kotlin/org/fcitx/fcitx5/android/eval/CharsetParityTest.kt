@@ -4,7 +4,7 @@
  */
 package org.fcitx.fcitx5.android.eval
 
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.BufferedReader
 import java.io.ByteArrayInputStream
@@ -24,8 +24,11 @@ import kotlin.random.Random
  * every one- and two-byte sequence, three- and four-byte ones of telling bytes, GB18030's every four-byte code and
  * random ones (each class a CRC, some lines whole); and a strict reader's lines up to a NUL or a malformed sequence
  * placed about its 64 KiB buffers ([CharsetDump.window]). `-Pparity.record=true` writes it anew.
+ * contract: lib/engine-rs/parity/user-imports/charsets.tsv, read by lib/engine-rs/core/tests/charset_parity.rs; mutation cannot see it.
  */
 class CharsetParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun theJvmDecodesAsTheGoldenFileSays() {
@@ -35,9 +38,7 @@ class CharsetParityTest {
             dir.mkdirs()
             File(dir, OUTPUT).writeText(actual)
         }
-        val (e, a) = File(dir, OUTPUT).readText().lines() to actual.lines()
-        val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-        assertEquals("$OUTPUT line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+        golden.check(OUTPUT, File(dir, OUTPUT).readText().lines(), actual.lines())
     }
 
     companion object {
@@ -190,13 +191,11 @@ internal object CharsetDump {
         var n = 0
         return try {
             BufferedReader(InputStreamReader(ByteArrayInputStream(windowBytes(spec)), decoder), 64 shl 10).use { r ->
-                while (true) {
-                    val line = r.readLine() ?: return "clean@$n"
+                for (line in generateSequence { r.readLine() }) {
                     n++
                     if ('\u0000' in line) return "binary@$n"
                 }
-                @Suppress("UNREACHABLE_CODE")
-                ""
+                "clean@$n"
             }
         } catch (_: CharacterCodingException) {
             "error@$n"

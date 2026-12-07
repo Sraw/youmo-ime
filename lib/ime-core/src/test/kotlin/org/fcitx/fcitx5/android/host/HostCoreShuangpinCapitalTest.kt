@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.phrase.Chaizi
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
+import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.EnginesFixture
 import org.fcitx.fcitx5.android.engine.runtime.EnginesHost
@@ -32,7 +33,7 @@ class HostCoreShuangpinCapitalTest : EnginesFixture() {
     private val clock = VirtualHostClock(epochMillis = 1_800_000_000_000)
 
     private fun core(settings: EngineSettings = EngineSettings()): Pair<HostCore, MutableList<HostEvent>> {
-        val engines = Engines(::load, null, warmUps = inPlace, clock = clock).also { it.settings = settings }
+        val engines = engines(null, clock).also { it.settings = settings }
         val core = HostCore(EnginesHost(engines), clock, testProfile(), firstRun = true)
         core.setInputMethods(listOf(InputMethodCatalog.SHUANGPIN))
         core.activate(1)

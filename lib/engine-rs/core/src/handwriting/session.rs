@@ -50,8 +50,8 @@ pub struct HandwritingParts<'d> {
     pub data: &'d PinyinData<'d>,
     pub index: &'d WordIndex<'d, 'd>,
     pub decoder: bool,
-    pub char_readings: CharReadings,
-    pub predictor_readings: lattice::CharReadings,
+    /// The decoder's and the predictor's: one table, the engine's where it has one (Kotlin's `charSyllables`).
+    pub char_readings: Rc<CharReadings>,
     pub coarse: CoarseWords,
     pub held: HeldText<'d>,
     pub page_size: usize,
@@ -68,12 +68,20 @@ pub struct HandwritingParts<'d> {
 impl<'d> HandwritingParts<'d> {
     /// The Kotlin constructor's defaults over a decoder of [data].
     pub fn new(data: &'d PinyinData<'d>, index: &'d WordIndex<'d, 'd>) -> Self {
+        Self::with_readings(data, index, Rc::new(super::char_readings_of(&data.dictionary, &data.vocabulary)))
+    }
+
+    /// [new](Self::new) over a table of [char_readings] already made, as an engine shares one.
+    pub fn with_readings(
+        data: &'d PinyinData<'d>,
+        index: &'d WordIndex<'d, 'd>,
+        char_readings: Rc<CharReadings>,
+    ) -> Self {
         HandwritingParts {
             data,
             index,
             decoder: true,
-            char_readings: super::char_readings_of(&data.dictionary, &data.vocabulary),
-            predictor_readings: lattice::char_readings_of(&data.dictionary, &data.vocabulary),
+            char_readings,
             coarse: CoarseWords::default(),
             held: Rc::new(|_| false),
             page_size: DEFAULT_PAGE_SIZE,
@@ -257,7 +265,7 @@ impl<'d> HandwritingSession<'d> {
             user,
             user_weight: PREDICTOR_USER_WEIGHT,
             coarse: Some(&self.p.coarse),
-            char_readings: &self.p.predictor_readings,
+            char_readings: &self.p.char_readings,
             after: self.predictor_after.clone(),
         });
         let identity = |t: &[u16]| t.to_vec();

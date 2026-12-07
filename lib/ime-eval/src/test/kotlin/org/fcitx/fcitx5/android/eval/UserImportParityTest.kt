@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.eval
 import org.fcitx.fcitx5.android.engine.user.ImportFiles
 import org.fcitx.fcitx5.android.engine.user.imports.LibimeFiles
 import org.fcitx.fcitx5.android.engine.user.imports.Zstd
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
@@ -22,8 +22,11 @@ import kotlin.random.Random
  * zstd frames (ime-core's fixtures and libime's 电报码 table, whole, cut and with bytes set), libime pinyin
  * dictionaries (the fixtures and generated tries, [TrieCases], kept in tries.bin), Sogou .scel files (uat's fixtures,
  * cut and set) and list lines' counts. The cases are imports-in.txt; `-Pparity.record=true` writes all three anew.
+ * contract: lib/engine-rs/parity/user-imports/imports.tsv, read by lib/engine-rs/core/tests/user_import_parity.rs; mutation cannot see it.
  */
 class UserImportParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun theKotlinImportsReadAsTheGoldenFileSays() {
@@ -36,9 +39,7 @@ class UserImportParityTest {
         }
         val actual = ImportDump.run(File(dir, INPUT).readText(), root, TrieCases.split(File(dir, TRIES).readBytes()))
         if (System.getProperty("parity.record") == "true") File(dir, OUTPUT).writeText(actual)
-        val (e, a) = File(dir, OUTPUT).readText().lines() to actual.lines()
-        val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-        assertEquals("$OUTPUT line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+        golden.check(OUTPUT, File(dir, OUTPUT).readText().lines(), actual.lines())
     }
 
     companion object {

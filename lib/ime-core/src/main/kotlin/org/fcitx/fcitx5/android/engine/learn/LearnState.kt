@@ -157,8 +157,9 @@ class LearnState {
         companion object {
             /** From [was] to [now], a state rebuilt (a log rewritten): user words that came and went, every count anew. */
             fun between(was: LearnState, now: LearnState) = Changes().also { c ->
-                for ((text, m) in was.mine) if (now.mine[text]?.reading != m.reading) c.removed[text] = m.reading
-                for ((text, m) in now.mine) if (was.mine[text]?.reading != m.reading) c.formed[text] = m.reading
+                // by text, as the Rust engine: the order formed words get their ids in (HabitCounts.apply)
+                for ((text, m) in was.mine.entries.sortedBy { it.key }) if (now.mine[text]?.reading != m.reading) c.removed[text] = m.reading
+                for ((text, m) in now.mine.entries.sortedBy { it.key }) if (was.mine[text]?.reading != m.reading) c.formed[text] = m.reading
                 c.recount = true
                 // the imports rebuilt too: whatever keeps their places (a table's codes) recodes them
                 c.imports = true

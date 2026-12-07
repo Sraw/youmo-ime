@@ -51,9 +51,12 @@ const ALIKE_SCAN: i32 = 200;
 /// again panics there (Kotlin's nests), so the host's act sends its event and reads, and does not manage words.
 pub type Act<'h, 'd> = &'h mut dyn FnMut(&mut Engines<'d>, i32, i32, &[u16]) -> bool;
 
+/// How the host shows the engine's text (繁體), the engine lent back: the host's conversion asks its blocks again.
+pub type Shown<'h, 'd> = &'h dyn Fn(&mut Engines<'d>, &[u16]) -> Text;
+
 // what the host does for a candidate act: how it shows a text, and its long press
 struct Host<'h, 'd> {
-    shown: &'h dyn Fn(&[u16]) -> Text,
+    shown: Shown<'h, 'd>,
     act: Act<'h, 'd>,
 }
 
@@ -64,7 +67,7 @@ impl<'d> Engines<'d> {
         let mut act = |e: &mut Engines<'d>, event: i32, index: i32, _: &[u16]| {
             pressed.as_deref().is_some_and(|im| e.press_shown(im, event, index))
         };
-        self.learning_with(im, op, &|t: &[u16]| t.to_vec(), &mut act)
+        self.learning_with(im, op, &|_, t: &[u16]| t.to_vec(), &mut act)
     }
 
     /// `Engines.learning`: [op] in [im] (None: the settings); [shown] the text as the host shows it (繁體), which
@@ -74,7 +77,7 @@ impl<'d> Engines<'d> {
         &mut self,
         im: Option<&str>,
         op: &LearningOp,
-        shown: &dyn Fn(&[u16]) -> Text,
+        shown: Shown<'_, 'd>,
         act: Act<'_, 'd>,
     ) -> LearningResult {
         // what was said is learning data too: a clear forgets it
@@ -306,7 +309,7 @@ impl<'d> Engines<'d> {
         // `engines`: the engine's text, which must match, not a look-alike; menus are asked with the shown text
         let Some(text) = self.shown_candidate(im, as_shown.index) else { return LearningResult::Unavailable };
         let asked = matches!(as_shown.act, CandidateAct::Menu | CandidateAct::Report);
-        if text != as_shown.text && !(asked && (host.shown)(&text) == as_shown.text) {
+        if text != as_shown.text && !(asked && (host.shown)(self, &text) == as_shown.text) {
             return LearningResult::Unavailable;
         }
         let op = as_shown.at(as_shown.index, Some(text));
@@ -366,21 +369,21 @@ impl<'d> Engines<'d> {
 
     // `alike`: the shown list's candidates that look like the pressed one once shown (国家 and a dictionary's own
     // 國家), so a block or delete removes it in every form; each at its index with the engine's text, pressed first
-    fn alike(&mut self, im: &str, op: &OnCandidate, shown: &dyn Fn(&[u16]) -> Text) -> Vec<(i32, Text)> {
+    fn alike(&mut self, im: &str, op: &OnCandidate, shown: Shown<'_, 'd>) -> Vec<(i32, Text)> {
         let pressed = (op.index, op.text.clone());
         let name = self.shown_session(im);
         let list: Vec<Text> = match self.desk.sessions.get_mut(&name) {
             Some(s) => s.candidates(0, ALIKE_SCAN).into_iter().map(|c| c.text).collect(),
             None => Vec::new(),
         };
-        let as_shown = shown(&op.text);
-        if as_shown == op.text && list.iter().all(|t| shown(t) == *t) {
+        let as_shown = shown(self, &op.text);
+        if as_shown == op.text && list.iter().all(|t| shown(self, t) == *t) {
             return vec![pressed];
         }
         let others = list
             .into_iter()
             .enumerate()
-            .filter(|(i, t)| *i as i32 != op.index && *t != op.text && shown(t) == as_shown)
+            .filter(|(i, t)| *i as i32 != op.index && *t != op.text && shown(self, t) == as_shown)
             .map(|(i, t)| (i as i32, t));
         std::iter::once(pressed).chain(others).collect()
     }
@@ -714,7 +717,7 @@ mod tests {
                 true
             };
             let (i, text) = pinnable(e, &shown);
-            let r = e.learning_with(Some(im::PINYIN), &pin(i, text.clone()), &|t: &[u16]| t.to_vec(), &mut act);
+            let r = e.learning_with(Some(im::PINYIN), &pin(i, text.clone()), &|_, t: &[u16]| t.to_vec(), &mut act);
             assert!(matches!(r, LearningResult::Done(t) if t != NO_UNDO), "{r:?}");
             assert_eq!(asked.len(), 1);
             assert_eq!((asked[0].0, asked[0].1, &asked[0].2), (event::PIN, i, &text));
@@ -728,7 +731,7 @@ mod tests {
             let (i, text) = pinnable(e, &shown);
             let op = pin(i, text);
             let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                e.learning_with(Some(im::PINYIN), &op, &|t: &[u16]| t.to_vec(), &mut |_, _, _, _| panic!("the host"))
+                e.learning_with(Some(im::PINYIN), &op, &|_, t: &[u16]| t.to_vec(), &mut |_, _, _, _| panic!("the host"))
             }));
             assert!(panicked.is_err());
             // not "not lent twice": the controls are back and the next act goes through
@@ -746,7 +749,7 @@ mod tests {
             let first = shown[0].clone();
             let mut marked = first.clone();
             marked.push(u16::from(b'*'));
-            let shows = |t: &[u16]| if *t == *first { marked.clone() } else { t.to_vec() };
+            let shows = |_: &mut Engines<'_>, t: &[u16]| if *t == *first { marked.clone() } else { t.to_vec() };
             let menu = LearningOp::OnCandidate(OnCandidate::new(CandidateAct::Menu, 0, marked.clone()));
             let r = e.learning_with(Some(im::PINYIN), &menu, &shows, &mut |_, _, _, _| true);
             assert!(matches!(&r, LearningResult::Menu(m) if m.text == first), "the engine's text: {r:?}");
@@ -778,7 +781,7 @@ mod tests {
         fixture(|e| {
             let shown = typed(e);
             // every candidate shown as one text: each is the pressed one's look-alike
-            let same = |_: &[u16]| u16s("同");
+            let same = |_: &mut Engines<'_>, _: &[u16]| u16s("同");
             let mut acted = Vec::new();
             let op = LearningOp::OnCandidate(OnCandidate::new(CandidateAct::Block, 0, shown[0].clone()));
             e.learning_with(Some(im::PINYIN), &op, &same, &mut |_, event, i, t| {

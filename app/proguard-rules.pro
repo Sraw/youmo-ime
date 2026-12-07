@@ -14,6 +14,13 @@
 # sherpa-onnx's JNI (voice input, lib/sherpa-onnx) reads its config classes' fields by name
 -keep class com.k2fsa.sherpa.onnx.** { *; }
 
+# the Rust engine's bindings (lib/engine-binding): JNA finds the generated classes' fields, callbacks and natives by
+# reflection and by name, JniDoor's natives are bound by name; JNA's desktop parts are never reached on Android
+-keep class com.sun.jna.** { *; }
+-keepclassmembers class * extends com.sun.jna.** { public *; }
+-keep class org.fcitx.fcitx5.android.engine.rs.** { *; }
+-dontwarn java.awt.**
+
 # Fun-ASR's JNI (lib/funasr) makes its results through this constructor
 -keep class org.fcitx.fcitx5.android.funasr.FunAsr$Result { <init>(...); }
 

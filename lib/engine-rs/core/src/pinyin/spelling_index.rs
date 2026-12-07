@@ -160,6 +160,9 @@ fn slips_of(spelling: &str) -> Vec<String> {
 }
 
 impl SpellingIndex {
+    /// How many indexes and nine-key tables are kept, each per settings.
+    pub const MEMO: usize = 4;
+
     pub const ROOT: i32 = 0;
 
     /// `SpellingIndex(fuzzy, typos, neighbours)`: every syllable's spellings, fuzzy partners, with [typos] common

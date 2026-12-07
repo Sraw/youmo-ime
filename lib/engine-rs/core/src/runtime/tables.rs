@@ -105,6 +105,11 @@ impl<'d> TableRegistry<'d> {
         Ok(Some(t))
     }
 
+    /// [im]'s table if read already.
+    pub fn loaded(&self, im: &str) -> Option<Rc<Table<'d>>> {
+        self.tables.borrow().get(im).cloned()
+    }
+
     /// `versionChosen`: lets go of the other 五笔 version's tables once [wubi98] chose: their coded user words are tens
     /// of MB.
     pub fn version_chosen(&self, wubi98: bool) {

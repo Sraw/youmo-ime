@@ -143,6 +143,7 @@ internal class EngineDumpMore(private val host: Host) {
         "removewords" to { e, f -> e.removeWords(listed(f)) },
         "restorecorrection" to { e, f -> e.restoreEnglishCorrection(texts(f)) },
         "stash" to { _, f ->
+            check(slots.isNotEmpty()) { "@stash before any backup" }
             val dir = userDir!!.resolve(RestoreStash.DIR).resolve(f[1])
             dir.mkdirs()
             dir.resolve(RestoreStash.BACKUP).writeBytes(slots.last())

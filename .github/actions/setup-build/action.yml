@@ -1,6 +1,6 @@
 name: Set up the build
 description: >-
-  JDK 21, the Android SDK, Gradle, and optionally CMake, the download caches and the Robolectric
+  JDK 21, the Android SDK, Gradle, and optionally CMake, Rust, the download caches and the Robolectric
   runtimes: what every workflow's job runs Gradle with (after actions/checkout, with fetch-depth 0:
   build-logic runs `git describe` at configuration). The caches' paths and keys live here alone: a
   path is part of what finds a cache, so two copies drifting apart would miss each other silently.
@@ -26,6 +26,12 @@ inputs:
   npm:
     description: "Cache ~/.npm (only the job that runs lib/keyboard-scene's JS tests: another would save an empty cache under the same key first)"
     default: "false"
+  rust:
+    description: >-
+      The Rust engine (lib/engine-rs), which every build has: "host" for the JVM tests' build of its binding and cargo's
+      own checks (lib/engine-rs/rust-toolchain.toml's Rust), "android" also cargo-ndk and the Android targets for an
+      APK's .so; either with cargo's cache. Empty: none
+    default: ""
 
 outputs:
   downloads-hit:
@@ -108,6 +114,40 @@ runs:
           .gradle/engine-downloads/onnxruntime-android-*.zip
         key: handwriting-downloads-${{ hashFiles('build-logic/convention/src/main/kotlin/HandwritingDataPlugin.kt', 'lib/handwriting/build.gradle.kts') }}
         lookup-only: ${{ inputs.lookup-only }}
+
+    # cargo's downloads and lib/engine-rs/target, a cache a job (each builds other profiles and crates: a shared key is
+    # saved by the first to finish, and an exact hit is never saved again), keyed on the lock and the toolchain; cargo-ndk's
+    # binary with them. A miss builds from scratch, minutes, not a failure
+    - name: Cache cargo
+      if: inputs.rust != ''
+      uses: actions/cache@v6
+      with:
+        path: |
+          ~/.cargo/registry/index
+          ~/.cargo/registry/cache
+          ~/.cargo/git/db
+          ~/.cargo/bin/cargo-ndk
+          lib/engine-rs/target
+        key: cargo-${{ inputs.rust }}-${{ github.job }}-${{ runner.os }}-${{ hashFiles('lib/engine-rs/Cargo.lock', 'lib/engine-rs/rust-toolchain.toml') }}
+        restore-keys: cargo-${{ inputs.rust }}-${{ github.job }}-${{ runner.os }}-
+
+    # rust-toolchain.toml's Rust (rustfmt and clippy for the core job's checks), the default too so that cargo-ndk's
+    # install uses it; for an APK the Android targets of both ABIs a build may name (BUILD_ABI: arm64-v8a by default,
+    # x86_64 for the emulator jobs) and cargo-ndk, the version the build is made with locally. The NDK is the one AGP
+    # installs for the app's own native libraries. No incremental builds: never reused here, and they swell the cache
+    - name: Set up Rust
+      if: inputs.rust != ''
+      shell: bash
+      run: |
+        rust=$(sed -n 's/^channel *= *"\([^"]*\)".*/\1/p' lib/engine-rs/rust-toolchain.toml)
+        rustup toolchain install "${rust:?no channel in lib/engine-rs/rust-toolchain.toml}" --profile minimal --component rustfmt,clippy
+        rustup default "$rust"
+        echo CARGO_INCREMENTAL=0 >> "$GITHUB_ENV"
+        if [ "${{ inputs.rust }}" = android ]; then
+          rustup target add --toolchain "$rust" aarch64-linux-android x86_64-linux-android
+          command -v cargo-ndk || cargo install cargo-ndk --locked --version 4.1.2
+        fi
+        cargo --version
 
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0

@@ -49,7 +49,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.WordKind
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -70,8 +70,11 @@ import kotlin.random.Random
  * taken (one resumed after a restore killed midway), install ids and the lexicon page's lists; after each act the
  * result, the log's length and CRC, the state's snapshot and versions, the lists and the files (`session-<n>.tsv`).
  * `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/learn-backup, read by lib/engine-rs/core/tests/learn_backup_parity.rs; mutation cannot see it.
  */
 class LearnBackupParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinBacksUpItsLearningAsTheGoldenFilesSay() {
@@ -85,9 +88,7 @@ class LearnBackupParityTest {
     }
 
     private fun same(expected: String, actual: String, name: String) {
-        val (e, a) = expected.lines() to actual.lines()
-        val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-        assertEquals("$name line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+        golden.check(name, expected.lines(), actual.lines())
     }
 
     private fun record(dir: File) {

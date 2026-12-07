@@ -64,22 +64,39 @@ impl SpelledForm {
     /// [spells](Self::spells) off 双拼, parts precomputed: [typed] keys without separator, [letters] each one's
     /// nine-key letters (empty off them), [syllables] the reading's.
     pub fn spells_typed(typed: &[u16], letters: &[Text], syllables: &[&[u16]]) -> bool {
-        fn from(typed: &[u16], letters: &[Text], syllables: &[&[u16]], i: usize, j: usize) -> bool {
-            if j == syllables.len() {
-                return i == typed.len();
-            }
-            let syl = syllables[j];
-            let same = |i: usize, c: u16| typed[i] == c || letters[i].contains(&c);
-            let mut k = 0;
-            while k < syl.len() && i + k < typed.len() && same(i + k, syl[k]) {
-                k += 1;
-                if from(typed, letters, syllables, i + k, j + 1) {
-                    return true;
-                }
-            }
-            false
+        struct Walk<'a> {
+            typed: &'a [u16],
+            letters: &'a [Text],
+            syllables: &'a [&'a [u16]],
+            // (i, j) already found not to spell: a digit's 3-4 letters would otherwise retry them exponentially
+            failed: Vec<bool>,
         }
-        from(typed, letters, syllables, 0, 0)
+        impl Walk<'_> {
+            fn from(&mut self, i: usize, j: usize) -> bool {
+                if j == self.syllables.len() {
+                    return i == self.typed.len();
+                }
+                let at = i * self.syllables.len() + j;
+                if self.failed[at] {
+                    return false;
+                }
+                let syl = self.syllables[j];
+                let mut k = 0;
+                while k < syl.len()
+                    && i + k < self.typed.len()
+                    && (self.typed[i + k] == syl[k] || self.letters[i + k].contains(&syl[k]))
+                {
+                    k += 1;
+                    if self.from(i + k, j + 1) {
+                        return true;
+                    }
+                }
+                self.failed[at] = true;
+                false
+            }
+        }
+        let failed = vec![false; (typed.len() + 1) * syllables.len()];
+        Walk { typed, letters, syllables, failed }.from(0, 0)
     }
 
     /// The letters [code] types on [keyboard]'s nine keys or grouped keys; not grouped 双拼, whose rows are filed by
@@ -100,5 +117,28 @@ impl SpelledForm {
                 .map(<[u16]>::to_vec)
                 .unwrap_or_default()
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::SpelledForm;
+
+    #[test]
+    fn a_long_nine_key_reading_is_walked_once_per_place() {
+        let u = |s: &str| s.encode_utf16().collect::<Vec<u16>>();
+        let abc = u("abc");
+        let ba = u("ba");
+        // 120 syllables: a walk that branched at each (a letter or two) would not end, one that keeps each place does
+        let (zz, many) = (u("zz"), 240);
+        let typed = vec![b'2' as u16; many + 2];
+        let letters = vec![abc; many + 2];
+        let mut syllables: Vec<&[u16]> = vec![&ba; many / 2];
+        assert!(!SpelledForm::spells_typed(&typed, &letters, &syllables));
+        syllables.push(&zz);
+        assert!(!SpelledForm::spells_typed(&typed, &letters, &syllables));
+        syllables.pop();
+        assert!(SpelledForm::spells_typed(&typed[..many], &letters, &syllables));
+        assert!(SpelledForm::spells_typed(&typed[..many / 2], &letters, &syllables));
     }
 }

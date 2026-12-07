@@ -79,9 +79,6 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val pid = int(PID, 0)
         val editorInfoInspector = bool("editor_info_inspector", false)
 
-        /** The developer page's Rust engine switch, in builds that carry it (EngineBridge.choice.rust); made so at the next engine. */
-        val rustEngine = bool("rust_engine", false)
-
         /** The Rust engine's panics caught so far, for the developer page. */
         val rustEnginePanics = int("rust_engine_panics", 0)
 
@@ -1099,6 +1096,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         private const val ENGLISH_ON_NINE_KEYS = "english_on_nine_keys"
         private val RETIRED = listOf(
             ENGLISH_ON_NINE_KEYS, "canvas_keyboard", "vivo_keypress_workaround", "expand_keypress_area", "voice_polish", "last_candidate_reading",
+            "rust_engine", "rust_engine_off_by_panics",
         )
 
         // 0.5's swipe setting, and 0.5.1's that took its place

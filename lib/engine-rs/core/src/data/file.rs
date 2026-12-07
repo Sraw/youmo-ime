@@ -95,9 +95,8 @@ impl<'a> DataFile<'a> {
     pub fn meta(&self, id: i32) -> Result<HashMap<String, String>> {
         let s = self.section(id)?;
         ensure!(s.len() <= Self::MAX_META_BYTES, "meta section of {} bytes", s.len());
-        let Ok(text) = std::str::from_utf8(s) else {
-            return Err(super::DataError("meta section is not UTF-8".into()));
-        };
+        // bytes that are not UTF-8 read as U+FFFD, as Kotlin's String(bytes, UTF_8)
+        let text = String::from_utf8_lossy(s);
         let mut out = HashMap::new();
         for line in text.split('\n').filter(|l| !l.is_empty()) {
             let Some(eq) = line.find('=') else {
@@ -142,12 +141,13 @@ pub(crate) mod tests {
 
     #[test]
     fn reads_sections_and_meta() {
-        let buf = container(1, 4, &[(1, b"a=1\nb=two\n".to_vec()), (7, vec![1, 2, 3])]);
+        let buf = container(1, 4, &[(1, b"a=1\nb=two\nc=\xff\n".to_vec()), (7, vec![1, 2, 3])]);
         let f = DataFile::open(&buf, 1, 4, true).unwrap();
         assert_eq!(f.section(7).unwrap(), &[1, 2, 3]);
         let meta = f.meta(1).unwrap();
         assert_eq!(meta["a"], "1");
         assert_eq!(meta["b"], "two");
+        assert_eq!(meta["c"], "\u{fffd}", "as Kotlin's String(bytes, UTF_8)");
         assert!(!f.has(2));
         assert_eq!(f.section(2).unwrap_err().0, "missing section 2");
     }

@@ -254,6 +254,8 @@ class SettingsPagesTest {
             "语音改字：问过 N 次，记住 M 次" to "a count, not a setting",
             // a choice of the import's question, found as 基础词库
             "基础词库（推荐）" to "a dialog's choice",
+            // 开发者's state line, found as 开发者
+            "引擎出错次数" to "a count, not a setting",
         ).keys
     }
 }

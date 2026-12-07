@@ -12,7 +12,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.Syllables
 import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -24,22 +24,29 @@ import kotlin.random.Random
  * phrases, common words, `charinfo.data` and a small `pinyin.data` to weigh characters by, and the Kotlin engine's
  * answers over them ([PhraseDump]), which `cargo test` holds the Rust port to. This test holds the Kotlin engine to
  * them. `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/phrase, read by lib/engine-rs/core/tests/phrase_parity.rs; mutation cannot see it.
  */
 class PhraseParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinAnswersAsTheGoldenFilesSay() {
         val dir = File(System.getProperty("parity.dir") ?: "../engine-rs/parity", "phrase")
         if (System.getProperty("parity.record") == "true") record(dir)
+        // the made-up data as its generator and the builders make it now: either changed and not recorded fails here
+        val made = Made(Random(SEED))
+        golden.checkBytes(CHAR_INFO, File(dir, CHAR_INFO).readBytes(), made.charInfo())
+        golden.checkBytes(PINYIN, File(dir, PINYIN).readBytes(), made.data())
+        for ((name, text) in textsOf(made)) golden.check(name, File(dir, name).readText().lines(), text.lines())
+        val scripts = scriptsOf(made)
         for (name in DUMPS) {
             val expected = File(dir, name).readText()
             // the script back: inputs and the settings between them
             val script = expected.lineSequence().filter { it.startsWith('#') || it.startsWith('@') }.map { if (it[0] == '#') it.substring(1) else it }
+            golden.checkScript(name, script.toList(), scripts.getValue(name))
             val actual = StringBuilder().also { dump(dir).run(script, it) }.toString()
-            // the first line that differs, not the whole file
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("$name line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check(name, expected.lines(), actual.lines())
         }
     }
 
@@ -56,17 +63,20 @@ class PhraseParityTest {
         dir.mkdirs()
         File(dir, CHAR_INFO).writeBytes(made.charInfo())
         File(dir, PINYIN).writeBytes(made.data())
-        File(dir, "chaizi.txt").writeText(made.chaizi())
-        File(dir, "emoji.txt").writeText(made.emoji())
-        File(dir, "phrases.txt").writeText(PHRASES)
-        File(dir, "common.txt").writeText(made.common())
-        File(dir, "guesses.tsv").writeText(made.guesses())
-        val scripts = mapOf(
-            CHARS_DUMP to made.charScript(), PARTS to made.partsScript(), KEYED to made.keyedScript(),
-            PHRASES_DUMP to made.phraseScript(), COMMON to made.commonScript(), EMOJI_DUMP to made.emojiScript(),
-        )
+        for ((name, text) in textsOf(made)) File(dir, name).writeText(text)
+        val scripts = scriptsOf(made)
         for (name in DUMPS) File(dir, name).bufferedWriter().use { dump(dir).run(scripts.getValue(name).asSequence(), it) }
     }
+
+    // after the data, in this order: the generator's draws go on from one to the next
+    private fun textsOf(made: Made) = listOf(
+        "chaizi.txt" to made.chaizi(), "emoji.txt" to made.emoji(), "phrases.txt" to PHRASES, "common.txt" to made.common(), "guesses.tsv" to made.guesses(),
+    )
+
+    private fun scriptsOf(made: Made) = mapOf(
+        CHARS_DUMP to made.charScript(), PARTS to made.partsScript(), KEYED to made.keyedScript(),
+        PHRASES_DUMP to made.phraseScript(), COMMON to made.commonScript(), EMOJI_DUMP to made.emojiScript(),
+    )
 
     /** Characters from U+4E00 and spellings of two or three syllables, most spelling several, some a character twice. */
     private class Made(private val random: Random) {

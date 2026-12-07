@@ -7,12 +7,12 @@
 
 use super::LoadError;
 use super::assets::Blobs;
-use crate::data::{CharInfo, CodeTable, PinyinData, WordIndex};
+use crate::data::{CodeTable, PinyinData, WordIndex};
 use crate::lattice::{CharReadings, ModelScores, TextWords, char_readings_of};
 use crate::session::predictions::ModelWords;
 use crate::stroke::{Mainland, StrokeIndex, StrokeWords, Strokes};
 use crate::table::{TableDictionary, TableOptions};
-use std::cell::OnceCell;
+use std::cell::{OnceCell, RefCell};
 use std::io;
 use std::rc::Rc;
 
@@ -60,36 +60,33 @@ pub struct Shelf<'d> {
     blobs: &'d dyn Blobs,
     strokes: Option<&'d Strokes<'d>>,
     mainland: &'d dyn Mainland,
-    stroke_index: OnceCell<Option<Rc<StrokeIndex<'d, 'd>>>>,
-    stroke_words: OnceCell<Option<Rc<StrokeWords<'d, 'd>>>>,
+    // let go while another input method types ([drop_strokes](Self::drop_strokes))
+    stroke_index: RefCell<Option<Rc<StrokeIndex<'d, 'd>>>>,
+    stroke_words: RefCell<Option<Rc<StrokeWords<'d, 'd>>>>,
     char_readings: OnceCell<Rc<CharReadings>>,
     /// The model's words of a text, as tables and 笔画 weigh them where no user is.
     pub words: &'d ModelWords<'d>,
 }
 
 impl<'d> Shelf<'d> {
-    /// [char_info]: the mainland's stroke orders 笔画's index puts first, where known; [words] made by
-    /// [Shelf::words_of].
+    /// [mainland]: the stroke orders 笔画's index puts first, where known (character info, read at its first ask);
+    /// [words] made by [Shelf::words_of].
     pub fn new(
         data: &'d PinyinData<'d>,
         index: &'d WordIndex<'d, 'd>,
         blobs: &'d dyn Blobs,
         strokes: Option<&'d Strokes<'d>>,
-        char_info: Option<&'d CharInfo<'d>>,
+        mainland: &'d dyn Mainland,
         words: &'d ModelWords<'d>,
     ) -> Self {
-        let mainland: &'d dyn Mainland = match char_info {
-            Some(c) => c,
-            None => &(),
-        };
         Shelf {
             data,
             index,
             blobs,
             strokes,
             mainland,
-            stroke_index: OnceCell::new(),
-            stroke_words: OnceCell::new(),
+            stroke_index: RefCell::new(None),
+            stroke_words: RefCell::new(None),
             char_readings: OnceCell::new(),
             words,
         }
@@ -112,14 +109,28 @@ impl<'d> Shelf<'d> {
 
     /// `strokeIndex()`: None without the strokes.
     pub fn stroke_index(&self) -> Option<Rc<StrokeIndex<'d, 'd>>> {
-        self.stroke_index.get_or_init(|| self.strokes.map(|s| Rc::new(StrokeIndex::new(s, self.mainland)))).clone()
+        let strokes = self.strokes?;
+        let mut held = self.stroke_index.borrow_mut();
+        Some(held.get_or_insert_with(|| Rc::new(StrokeIndex::new(strokes, self.mainland))).clone())
     }
 
-    /// `strokeWords()`: None without the strokes.
+    /// `strokeWords()`: None without the strokes; their buckets made at the first 分词 or the warm-up.
     pub fn stroke_words(&self) -> Option<Rc<StrokeWords<'d, 'd>>> {
-        self.stroke_words
-            .get_or_init(|| self.strokes.map(|s| Rc::new(StrokeWords::of(s, self.data, self.index))))
-            .clone()
+        let strokes = self.strokes?;
+        let mut held = self.stroke_words.borrow_mut();
+        Some(held.get_or_insert_with(|| Rc::new(StrokeWords::of(strokes, self.data, self.index))).clone())
+    }
+
+    /// `dropStrokes`: 笔画's ranks and word buckets (megabytes) let go while another input method types, made again
+    /// as it returns; a session still holding them keeps its own.
+    pub fn drop_strokes(&self) {
+        self.stroke_index.borrow_mut().take();
+        self.stroke_words.borrow_mut().take();
+    }
+
+    /// `strokesHeld`.
+    pub fn strokes_held(&self) -> bool {
+        self.stroke_index.borrow().is_some() || self.stroke_words.borrow().is_some()
     }
 
     /// `charSyllables`: each character's readings, as 联想 reads a learned word.
@@ -230,7 +241,7 @@ mod tests {
         let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
         let blobs = Counted::new(vec![("wbx98.data", "wbx.data"), ("wbpy98.data", "wbpy.data")], vec![]);
         let words = Shelf::words_of(&data, &index);
-        let shelf = Shelf::new(&data, &index, &blobs, None, None, &words);
+        let shelf = Shelf::new(&data, &index, &blobs, None, &(), &words);
         let told = RefCell::new(Vec::new());
         let mut into = std::collections::HashSet::new();
         shelf.beyond_basic(&mut into, &|e| told.borrow_mut().push(e.to_string()));
@@ -289,7 +300,7 @@ mod tests {
         let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
         let blobs = Counted::new(vec![], vec!["98.data", "cj.data"]);
         let words = Shelf::words_of(&data, &index);
-        let shelf = Shelf::new(&data, &index, &blobs, None, None, &words);
+        let shelf = Shelf::new(&data, &index, &blobs, None, &(), &words);
         let told = RefCell::new(Vec::new());
         shelf.beyond_basic(&mut std::collections::HashSet::new(), &|e| told.borrow_mut().push(e.to_string()));
         let told = told.into_inner();

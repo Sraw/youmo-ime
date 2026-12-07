@@ -310,11 +310,11 @@ class HostCore(
         val ic = contexts.active ?: return emptyList()
         val list = ic.panel.candidateList ?: return emptyList()
         val last = offset + limit
-        if (!list.bulk) return (offset until minOf(list.size, last)).mapNotNull { i -> list.candidate(i)?.let { entry(ic, list.label(i), it) } }
+        if (!list.bulk) return entries(ic, (offset until minOf(list.size, last)).mapNotNull { i -> list.candidate(i)?.let { list.label(i) to it } })
         val end = if (list.totalSize < 0) last else minOf(list.totalSize, last)
-        val out = ArrayList<CandidateEntry>()
-        for (i in offset until end) out += entry(ic, "", list.candidateFromAll(i) ?: break)
-        return out
+        val words = ArrayList<Pair<String, PanelCandidate>>()
+        for (i in offset until end) words += "" to (list.candidateFromAll(i) ?: break)
+        return entries(ic, words)
     }
 
     /** `getCandidateAction`. */
@@ -566,7 +566,9 @@ class HostCore(
             if (p.empty) {
                 emit(HostEvent.InputPanel(FormattedText.Empty, text(p.overlayMessage), FormattedText.Empty))
             } else {
-                emit(HostEvent.InputPanel(pipeline.filterOutput(ic, p.preedit), pipeline.filterOutput(ic, p.auxUp), pipeline.filterOutput(ic, p.auxDown), p.quickPhrase, p.code && p.preedit.isNotEmpty()))
+                val shown = listOf(p.preedit, p.auxUp, p.auxDown)
+                val (preedit, auxUp, auxDown) = pipeline.filteringAhead(ic, shown.map(FormattedText::toString)) { shown.map { pipeline.filterOutput(ic, it) } }
+                emit(HostEvent.InputPanel(preedit, auxUp, auxDown, p.quickPhrase, p.code && p.preedit.isNotEmpty()))
             }
             sendCandidates(ic)
         }
@@ -582,7 +584,7 @@ class HostCore(
                 emit(HostEvent.Paged.EMPTY)
                 return
             }
-            val page = (0 until list.size).mapNotNull { i -> list.candidate(i)?.let { entry(ic, list.label(i), it) } }
+            val page = entries(ic, (0 until list.size).mapNotNull { i -> list.candidate(i)?.let { list.label(i) to it } })
             emit(HostEvent.Paged(page, list.cursorIndex, list.pageable && list.hasPrev, list.pageable && list.hasNext, list.layoutHint))
             return
         }
@@ -591,22 +593,26 @@ class HostCore(
             return
         }
         if (!list.bulk) {
-            emit(HostEvent.Candidates(list.size, (0 until list.size).mapNotNull { i -> list.candidate(i)?.let { entry(ic, "", it) } }, list.predicting, list.lead, list.leadIn))
+            emit(HostEvent.Candidates(list.size, entries(ic, (0 until list.size).mapNotNull { i -> list.candidate(i)?.let { "" to it } }), list.predicting, list.lead, list.leadIn))
             return
         }
         var total = list.totalSize
         val limit = if (total < 0) BULK_FIRST else minOf(total, BULK_FIRST)
-        val out = ArrayList<CandidateEntry>()
+        val words = ArrayList<Pair<String, PanelCandidate>>()
         for (i in 0 until limit) {
             val word = list.candidateFromAll(i)
             if (word == null) {
-                total = out.size
+                total = words.size
                 break
             }
-            out += entry(ic, "", word)
+            words += "" to word
         }
-        emit(HostEvent.Candidates(total, out, list.predicting, list.lead, list.leadIn))
+        emit(HostEvent.Candidates(total, entries(ic, words), list.predicting, list.lead, list.leadIn))
     }
+
+    // a page's entries, their texts told to the output filters first: 繁體 asks the engine their forms in one call
+    private fun entries(ic: InputContext, words: List<Pair<String, PanelCandidate>>): List<CandidateEntry> =
+        pipeline.filteringAhead(ic, words.flatMap { (label, w) -> listOfNotNull(label, w.text.takeUnless { w.asIs }, w.comment) }) { words.map { (label, w) -> entry(ic, label, w) } }
 
     // 候选词注音's readings kept while each code point still has one (a rewritten phrase gets none)
     private fun entry(ic: InputContext, label: String, word: PanelCandidate): CandidateEntry {

@@ -38,10 +38,15 @@ internal object UatRust {
         }
         val kotlinMs = (System.nanoTime() - kotlinStart) / 1_000_000
         val rustStart = System.nanoTime()
-        val pinyin = roots.map { File(it, InputMethodCatalog.PINYIN_DATA) }.first { it.isFile }
+        val pinyin = roots.map { File(it, InputMethodCatalog.PINYIN_DATA) }.firstOrNull { it.isFile }
+            ?: error("no ${InputMethodCatalog.PINYIN_DATA} under $roots")
         val process = ProcessBuilder(rust.path, "engine-dump", pinyin.path, dir.path, roots.joinToString(":") { it.path })
             .redirectErrorStream(true).redirectOutput(File(dir, "rust.log")).start()
-        check(process.waitFor(RUST_MINUTES, TimeUnit.MINUTES)) { "youmo-engine still running after $RUST_MINUTES minutes" }
+        if (!process.waitFor(RUST_MINUTES, TimeUnit.MINUTES)) {
+            // left running it would hold the scripts directory and race the next run
+            process.destroyForcibly().waitFor()
+            error("youmo-engine still running after $RUST_MINUTES minutes")
+        }
         val rustMs = (System.nanoTime() - rustStart) / 1_000_000
         check(process.exitValue() == 0) { "youmo-engine failed: ${File(dir, "rust.log").readText().takeLast(LOG_TAIL)}" }
 

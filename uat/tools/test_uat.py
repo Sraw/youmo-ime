@@ -1415,5 +1415,92 @@ class PlugTest(unittest.TestCase):
         sleep.assert_not_called()
 
 
+class EngineProbeTest(unittest.TestCase):
+    """UAT_G12: RustEngineProbe's Bundle read, and a case whose engine did not load or map blocked (G12)"""
+
+    ANSWER = ("Result: Bundle[{panics=0, failed=none, remakes=0, kernel=MLAL, busy=0, enginePanics=0, "
+              "mapped=engine/charinfo.data,engine/english.data,engine/pinyin.data,engine/sentence-model-large.safetensors,"
+              "engine/sentence-model.safetensors,engine/stroke.data}]")
+
+    def device(self, answer):
+        return SimpleNamespace(sh=lambda cmd: answer)
+
+    def test_the_bundle_is_read_with_commas_inside_a_value(self):
+        got = uat.engine_probe(self.device(self.ANSWER))
+        self.assertEqual(got["failed"], "none")
+        self.assertEqual(got["remakes"], "0")
+        self.assertEqual(len(got["mapped"].split(",")), 6)
+
+    def test_no_answer_blocks(self):
+        with self.assertRaises(uat.Blocked):
+            uat.engine_probe(self.device("Error: no provider"))
+
+    def test_a_loaded_engine_with_its_files_passes_others_block(self):
+        with mock.patch.object(uat, "G12", True):
+            uat.engine_check(self.device(self.ANSWER))
+            with self.assertRaises(uat.Blocked):
+                uat.engine_check(self.device(self.ANSWER.replace("engine/stroke.data", "x")))
+            with self.assertRaises(uat.Blocked):
+                uat.engine_check(self.device(self.ANSWER.replace(
+                    "failed=none", "failed=java.lang.UnsatisfiedLinkError: dlopen failed, library not found")))
+        with mock.patch.object(uat, "G12", False):
+            uat.engine_check(self.device("anything"))
+
+
+
+class DoorBenchTest(unittest.TestCase):
+    """door_bench.py's R4 verdict: ratios per pair, the first runs skipped in run id order, n/a below 3 pairs"""
+
+    def verdict(self, rows, skip=1):
+        import door_bench
+        with tempfile.TemporaryDirectory() as tmp:
+            f = os.path.join(tmp, "x.keys.tsv")
+            with open(f, "w") as fh:
+                fh.write("run\tpath\ttotal_ns\tcore_ns\tcalls\tfirst_after_commit\n")
+                for run, path, ms in rows:
+                    fh.write(f"{run}\t{path}\t{int(ms * 1e6)}\t{int(ms * 5e5)}\t1\t0\n")
+            out = io.StringIO()
+            with mock.patch.object(sys, "argv", ["door_bench.py", f, "--boot", "200", "--skip-runs", str(skip)]), \
+                    contextlib.redirect_stdout(out):
+                door_bench.main()
+            return out.getvalue()
+
+    def test_fewer_than_three_pairs_is_no_verdict(self):
+        out = self.verdict([(r, p, 1.0 if p == "kotlin" else 0.5) for r in "012" for p in ("kotlin", "jna")])
+        self.assertIn("runs skipped: 0", out)
+        self.assertIn("jna/kotlin p95: pairs 2", out)
+        self.assertIn("n/a", out)
+
+    def test_runs_are_skipped_by_number_not_by_text(self):
+        rows = [(r, p, (100.0 if r == "9" else 0.5) if p == "jna" else 1.0) for r in ("9", "10", "11", "12")
+                for p in ("kotlin", "jna")]
+        out = self.verdict(rows)
+        self.assertIn("runs skipped: 9", out)
+        self.assertIn("jna/kotlin p95: pairs 3, median 0.500", out)
+        self.assertIn("not worse", out)
+
+    def test_each_pair_is_its_own_ratio(self):
+        kotlin = {"1": 1.0, "2": 10.0, "3": 100.0}
+        rows = [(r, "kotlin", ms) for r, ms in kotlin.items()] + [(r, "jna", ms * 1.1) for r, ms in kotlin.items()]
+        out = self.verdict(rows + [("0", "kotlin", 1.0), ("0", "jna", 1.0)])
+        self.assertIn("jna/kotlin p95: pairs 3, median 1.100", out)
+        self.assertIn("WORSE", out)
+
+
+class DoorRunTest(unittest.TestCase):
+    """door_run.py refuses an --out that already has the block's pairs: two runs' run ids would merge"""
+
+    def test_a_block_already_in_the_out_dir_is_refused_before_any_run(self):
+        import door_run
+        with tempfile.TemporaryDirectory() as tmp:
+            args = SimpleNamespace(limit=None, pairs=5, parity=False, out=tmp, cool=33)
+            name = door_run.name_of("G1", {})
+            open(os.path.join(tmp, f"{name}.keys.tsv"), "w").close()
+            with mock.patch.object(door_run, "instrument", side_effect=AssertionError("ran")), \
+                    self.assertRaises(SystemExit) as refused:
+                door_run.block("G1", args)
+            self.assertIn("already in", str(refused.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

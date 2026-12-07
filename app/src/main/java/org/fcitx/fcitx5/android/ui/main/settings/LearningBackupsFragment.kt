@@ -19,6 +19,7 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupInfo
 import org.fcitx.fcitx5.android.engine.learn.backup.LearnBackup
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
@@ -91,10 +92,21 @@ class LearningBackupsFragment : PaddingPreferenceFragment() {
         refresh()
     }
 
+    private fun saidWhyNot() {
+        val why = engineMissing(context ?: return) ?: return
+        kept.removeAll()
+        kept.addPreference(Preference(requireContext()).apply {
+            setTitle(why)
+            isIconSpaceReserved = false
+            isSelectable = false
+            isSingleLineTitle = false
+        })
+    }
+
     private fun refresh() {
         lifecycleScope.launch {
-            // not readable yet (locked since boot): the list as it was
-            val result = restore.backups(BackupOp.Kept) ?: return@launch
+            // not readable (locked since boot, no engine or text pack): why said in the list
+            val result = restore.backups(BackupOp.Kept) ?: return@launch saidWhyNot()
             revert.isEnabled = result.canRevert
             kept.removeAll()
             if (result.backups.isEmpty()) {

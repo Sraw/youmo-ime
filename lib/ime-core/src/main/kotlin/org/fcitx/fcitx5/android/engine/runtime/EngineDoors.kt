@@ -26,6 +26,9 @@ import java.io.Closeable
  * values handed back ([VoiceHomophones], [RareGrid]) are read on any.
  */
 interface EngineDoors : Closeable {
+    /** It broke opening: every door fails after, so the host makes another. Read on any thread. */
+    val broken: Boolean get() = false
+
     fun onEvent(im: String, event: Int, arg: Int, learning: Boolean = true, payload: Action? = null): Snapshot
 
     fun candidates(im: String, from: Int, count: Int): List<Choice>
@@ -70,6 +73,9 @@ interface EngineDoors : Closeable {
     fun tableKeys(im: String): Set<Char>
 
     fun withheld(text: String): Boolean
+
+    /** [withheld] of each of [texts]: one call where a door costs (繁體 asks a page's forms at once). */
+    fun withheldOf(texts: List<String>): BooleanArray = BooleanArray(texts.size) { withheld(texts[it]) }
 
     fun userWords(): List<UserWord>
 
@@ -129,6 +135,9 @@ interface EngineDoors : Closeable {
 
     fun forgetEnglishWords(texts: Collection<String>)
 
+    /** 恢复纠正 of English words the user kept from correction: corrected again, counts kept. */
+    fun restoreEnglishCorrection(texts: Collection<String>)
+
     fun importWords(lines: Sequence<String>, file: String = ""): Engines.Imported
 
     fun importBatches(): List<ImportLayer.Batch>
@@ -136,6 +145,12 @@ interface EngineDoors : Closeable {
     fun dropImport(batch: Int): Int?
 
     fun restoreImport(batch: Int): Boolean
+
+    /** Words only imported, of [batch] if given (来自导入), in import order. */
+    fun importedWords(batch: Int? = null): List<ImportLayer.Word>
+
+    /** The user's words as a word list exports them: added, learned with `~` and a count, blocked with `!`. */
+    fun exportWords(): List<String>
 
     fun reload()
 

@@ -9,7 +9,7 @@ import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.pinyin.KeyBoxes
 import org.fcitx.fcitx5.android.engine.pinyin.KeyNeighbours
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -19,8 +19,11 @@ import kotlin.random.Random
  * The Rust engine's English session golden files (lib/engine-rs/parity/english-session): scripts over the made-up
  * `english.data` of parity/english and the Kotlin session's every snapshot and answer, which `cargo test` holds the
  * Rust session to. This test holds the Kotlin session to them. `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/english-session, read by lib/engine-rs/core/tests/english_session_parity.rs; mutation cannot see it.
  */
 class EnglishSessionParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinEnglishSessionsAnswerAsTheGoldenFilesSay() {
@@ -33,10 +36,7 @@ class EnglishSessionParityTest {
             // the script back: settings, questions and actions
             val script = expected.lineSequence().filter { it.isNotEmpty() && it[0] in "@?>" }.map { if (it[0] == '>') it.substring(1) else it }
             val actual = StringBuilder().also { EnglishSessionDump.run(data, script, it) }.toString()
-            // the first line that differs, not the whole file
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("$name line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check(name, expected.lines(), actual.lines())
         }
     }
 

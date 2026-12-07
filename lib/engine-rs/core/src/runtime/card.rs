@@ -20,18 +20,18 @@ impl<'d> Engines<'d> {
         index: i32,
         text: &str,
         paged: bool,
-        shown: &dyn Fn(&str) -> String,
+        shown: &dyn Fn(&mut Engines<'d>, &str) -> String,
     ) -> Option<CandidateCard> {
         let id = self.shown_session(im);
-        let at = index + if paged { self.desk.keyboards.get(&id).map_or(0, |k| k.first()) } else { 0 };
-        let session = self.desk.sessions.get_mut(&id)?;
-        let c = session.candidates(at, 1).into_iter().next()?;
+        let at = index.saturating_add(if paged { self.desk.keyboards.get(&id).map_or(0, |k| k.first()) } else { 0 });
+        let c = self.desk.sessions.get_mut(&id)?.candidates(at, 1).into_iter().next()?;
         let engine_text = lossy(&c.text);
-        if engine_text != text && shown(&engine_text) != text {
+        // the engine lent to the host's conversion, which asks its blocks again
+        if engine_text != text && shown(self, &engine_text) != text {
             return None;
         }
         // the text first: what lookedUp reads is what candidates read up to
-        if let Some(before) = session.looked_up(at)
+        if let Some(before) = self.desk.sessions.get_mut(&id).and_then(|s| s.looked_up(at))
             && let Some(card) = self.char_card(text, &lossy(&before), None)
         {
             return Some(CandidateCard::Looked(card));

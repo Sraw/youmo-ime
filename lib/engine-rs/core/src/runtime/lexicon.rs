@@ -102,7 +102,7 @@ pub struct Lexicon<'d> {
     phrases: RefCell<Option<PhraseBook>>,
     common_words: RefCell<Option<CommonWordBook>>,
     // 生僻字屏蔽's held words and the choice they were made of
-    held: Option<(RareChoice, Arc<HeldWords>)>,
+    held: Option<(String, RareChoice, Arc<HeldWords>)>,
     // models made so far: which one English's Latin words are listed in
     made: u64,
     latin: Vec<Entry>,
@@ -168,12 +168,7 @@ impl<'d> Lexicon<'d> {
         self.merged_failed = false;
         let opened = match wanted.map(|r| self.open_merged(&r)) {
             None => None,
-            Some(Ok(Some((file, bytes)))) => {
-                let file = Arc::new(file);
-                self.opened.retain(|(f, _)| f.strong_count() > 0);
-                self.opened.push((Arc::downgrade(&file), bytes));
-                Some(file)
-            }
+            Some(Ok(Some(file))) => Some(file),
             // being made again: its words unknown till the next reload
             Some(Ok(None)) => {
                 self.merged_failed = true;
@@ -193,13 +188,23 @@ impl<'d> Lexicon<'d> {
     }
 
     // the file at [r], None if its stamp is another's
-    #[allow(clippy::type_complexity)]
-    fn open_merged(&self, r: &MergedRef) -> std::io::Result<Option<(DictionaryFile<'d>, &'d crate::data::Bytes)>> {
+    fn open_merged(&mut self, r: &MergedRef) -> std::io::Result<Option<Arc<DictionaryFile<'d>>>> {
         let files = self.assets.merged_files().ok_or_else(|| std::io::Error::other("no merged dictionaries mapped"))?;
         let bytes = files.map(&r.path)?;
+        // the same mapping a model still holds was read through when opened: a reload does not check it again
+        let held = self.opened.iter().filter(|(_, b)| std::ptr::eq(*b, bytes)).find_map(|(f, _)| f.upgrade());
+        if let Some(file) = held {
+            return Ok((file.stamp == r.stamp).then_some(file));
+        }
         let file = DictionaryFile::open(bytes, true)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, format!("{}: {e}", r.path)))?;
-        Ok((file.stamp == r.stamp).then_some((file, bytes)))
+        if file.stamp != r.stamp {
+            return Ok(None);
+        }
+        let file = Arc::new(file);
+        self.opened.retain(|(f, _)| f.strong_count() > 0);
+        self.opened.push((Arc::downgrade(&file), bytes));
+        Ok(Some(file))
     }
 
     /// `UserAdditions.unknown`: the user's dictionary words unknown: unread, not opened, or still being made.
@@ -352,22 +357,31 @@ impl<'d> Lexicon<'d> {
 
     /// `held`: the dictionary words 生僻字屏蔽 holds back as chosen; remade only when the choice changes.
     pub fn held(&mut self) -> Arc<HeldWords> {
-        let choice = RareChoice::parse(self.additions.as_ref().map_or("", |a| a.rare_chars.as_str()));
-        if let Some((c, held)) = &self.held
+        let text = self.additions.as_ref().map_or("", |a| a.rare_chars.as_str());
+        // asked per key: the choice parsed again only when its text changes
+        if let Some((t, _, held)) = &self.held
+            && t == text
+        {
+            return held.clone();
+        }
+        let text = text.to_string();
+        let choice = RareChoice::parse(&text);
+        if let Some((t, c, held)) = &mut self.held
             && *c == choice
         {
+            *t = text;
             return held.clone();
         }
         let gate =
             if choice.on && !choice.newer { choice.gate(self.assets.char_levels().as_ref()) } else { CharGate::none() };
         let held = if gate.none { HeldWords::none() } else { HeldWords::of(gate, &self.assets.pinyin.vocabulary) };
-        self.held = Some((choice, held.clone()));
+        self.held = Some((text, choice, held.clone()));
         held
     }
 
-    /// `gate`: for texts without a word id.
-    pub fn gate(&mut self) -> CharGate {
-        self.held().gate.clone()
+    /// `gate`: for texts without a word id; shared with the held words, not copied per ask.
+    pub fn gate(&mut self) -> Gate {
+        Gate(self.held())
     }
 
     /// The lists' part of `blockAll`: how many were new; the models are the caller's.
@@ -826,5 +840,17 @@ fn row_in(row: &LearnRecord, keys: &HashSet<(Text, Text, Text)>) -> bool {
     match row {
         LearnRecord::TableWordRow { im, code, text, .. } => keys.contains(&(im.clone(), code.clone(), text.clone())),
         _ => false,
+    }
+}
+
+/// 生僻字屏蔽's gate as [Lexicon::gate] lends it: the held words' own.
+#[derive(Clone)]
+pub struct Gate(Arc<HeldWords>);
+
+impl std::ops::Deref for Gate {
+    type Target = CharGate;
+
+    fn deref(&self) -> &CharGate {
+        &self.0.gate
     }
 }

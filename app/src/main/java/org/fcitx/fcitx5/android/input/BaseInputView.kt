@@ -45,9 +45,12 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineBridge
+import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.InputMethodNames
+import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.daemon.HostConnection
+import org.fcitx.fcitx5.android.daemon.engineOrNull
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.quickphrase.QuickPhraseManager
@@ -319,6 +322,16 @@ abstract class BaseInputView(
         offerShown = false
     }
 
+    // no engine: the menu without its card
+    private suspend fun HostApi.cardOrNull(idx: Int, text: String): CandidateCard? = try {
+        candidateCard(idx, text, pagedCandidates)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        Timber.w(e, "no card")
+        null
+    }
+
     private fun chip(message: String, token: Long) {
         val undo = if (token == LearningResult.NO_UNDO) null else UndoChip.Undo({ learningUndo(token) })
         notice(message, undo, aboveKeys = false)
@@ -327,7 +340,7 @@ abstract class BaseInputView(
     private fun learningUndo(token: Long) {
         service.lifecycleScope.launch {
             when (fcitx.runOnReady { learning(LearningOp.Undo(token)) }) {
-                LearningResult.Unavailable -> chip(context.getString(R.string.learning_undo_gone), LearningResult.NO_UNDO)
+                LearningResult.Unavailable -> chip(context.getString(engineMissing(context) ?: R.string.learning_undo_gone), LearningResult.NO_UNDO)
                 // the rewrite dropping the act failed: said, not just a chip gone. No "try again": the act is no longer
                 // undoable, and a restart would keep it on disk while dropping what was held in memory
                 LearningResult.Failed -> chip(context.getString(R.string.learning_undo_failed), LearningResult.NO_UNDO)
@@ -374,7 +387,7 @@ abstract class BaseInputView(
         val phrase = if (pagedCandidates) null else fcitx.runOnReady { quickPhraseAt(idx) }
         if (phrase != null) return quickPhraseLines(idx, text, phrase) to null
         val op = learningMenu.menuOf(idx, text, pagedCandidates)
-        val (learned, card) = fcitx.runOnReady { learning(op) to if (engines) candidateCard(idx, text, pagedCandidates) else null }
+        val (learned, card) = fcitx.runOnReady { learning(op) to if (engines) cardOrNull(idx, text) else null }
         val lines = learningMenu.linesOf(learned, idx, text, pagedCandidates) ?: if (engines) emptyList() else {
             fcitx.runOnReady { getCandidateActions(idx) }.map { action ->
                 CandidateLearningMenu.Line(action.text) {
@@ -529,7 +542,7 @@ abstract class BaseInputView(
                 val pick = { row: Int ->
                     val r = word.rows[row]
                     service.lifecycleScope.launch {
-                        val c = fcitx.runOnReady { charCardOf(r.text, r.reading) } ?: return@launch
+                        val c = fcitx.engineOrNull("a character's card") { charCardOf(r.text, r.reading) } ?: return@launch
                         if (candidateActionMenu !== menu || nav.head != CardNav.Head.WORD) return@launch
                         pickChar(row, c)
                         step()

@@ -116,6 +116,13 @@ class ImportFilesTest {
         assertEquals("鲸园 jing'yuan 120", read(bytes).first().line())
     }
 
+    // a made file's syllables past zhuang's length, joined thousands of times over, would take gigabytes
+    @Test
+    fun aReadingPastTheLongestSyllableIsNone() {
+        val bytes = scel(listOf("zhuang", "ni", "zhuangg"), listOf(listOf(0, 1) to listOf("壮妮" to 1), listOf(1, 2) to listOf("妮壮" to 1)))
+        assertEquals(listOf(Word("壮妮", "zhuang'ni", 1)), read(bytes))
+    }
+
     @Test
     fun aFileOfNoSyllableTableReadsSogousOwn() {
         val bytes = scel(emptyList(), listOf(listOf(0, 1) to listOf("阿爱" to null)), header = 0x45)

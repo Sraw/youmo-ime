@@ -3,8 +3,8 @@
 The input engine (`lib/ime-core`'s `engine/`) is being ported to Rust, so that one engine serves every
 platform the keyboard goes to: Android now, then iOS, HarmonyOS, fcitx5 on Linux, Windows and macOS. This
 page says what moves and what stays, where the boundary is, the order of the work, and how the port is
-held to the Kotlin engine. The port lives in [`lib/engine-rs`](../lib/engine-rs); until a phase below
-says otherwise the app runs the Kotlin engine, and the Kotlin engine is the reference.
+held to the Kotlin engine. The port lives in [`lib/engine-rs`](../lib/engine-rs). Every build runs it and only it
+(*The one engine*, below); the Kotlin engine stays in the tests alone, the reference the port is held to.
 
 ## What moves, what stays
 
@@ -65,17 +65,24 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
   threads cross by value, made with ime-core's public factories: `VoiceHomophones.of(words, own, chars, added)`
   (used on the decoder thread and after the engine restarts), `RareGrid.of(...)` (the settings page), and
   `VoiceEdits.Ask` with its `cells`.
-- **Which engine**: `EngineChoice` (ime-core), one a process in `EngineBridge`, makes Kotlin's unless a build
-  registered the Rust factory and its switch is on (a debug or benchmark build made with `-Pyoumo.rustEngine=true`:
-  `RustEngineSwitch` in `app/src/debugRust`, switched on the developer page or by `adb shell content call --uri
-  content://<package>.rust.engine --method set --arg on|off`). A factory that throws (the library not loading) is
-  logged and Kotlin's is made. Before a Rust engine opens `files/engine` that Kotlin's wrote last (told in
-  `files/engine-writer`, so across processes), it is copied (`EngineBeforeRust`, once the writes are done), which the
-  developer page puts back, keeping the copy; clearing what was learned deletes the copy. Both engines read and write the same files, so closing one waits
-  (5 s) for its own writes of the user's data, log compactions and backups (`awaitWrites`), not warm-ups or reads
-  ahead. Writes that outlast it keep that kind of engine till the process restarts, and the next one made waits for
-  them first (30 s), so two engines never write one file. A close on the main thread leaves its 5 s to the next make
-  (specs/architecture.md, threads). A close that throws is waited for all the same, and the bridge drops the engine.
+- **The one engine**: `EngineBridge` makes it through `EngineSlot` (ime-core), one a process; `RustEngineSetup`
+  (`app/src/main`) loads its library ahead on a thread of its own as the application starts, and deletes what a P5
+  build that could fall back left (`EngineLeftovers`: the copy made before Rust, its marker). There is no other
+  engine to go back to. A library that does not load (missing, the wrong ABI, a bad alignment, JNA broken) is
+  `EngineUnavailable`: no engine, every door answered by its kind (`EngineDoors`):
+  (a) the doors the host calls where nothing catches answer a neutral value (settings and habits kept, no context,
+  no ink, no table keyboard, `learning` `Unavailable`, a backup's `SetAuto` done); (b) the user's data's doors and
+  (c) the data's throw `EngineUnavailableException` (an `IOException`), which `Unloadable` latches: the keys go back
+  to the app and the keyboard says once that the engine failed to load (before the text pack's check, which would
+  hold the keys a whole pack's read). The same classes hold for a Rust engine with no text pack (it answers (a) and
+  throws the pack's own exception at the rest). The developer page and the debug and benchmark builds' probe
+  (`RustEngineProbe`: `adb shell content call --uri content://<package>.rust.engine --method get`) say the panics,
+  why there is no engine (`failed`), the restarts spent and the engine's own counts. Nothing is copied: the
+  Kotlin engine of 0.7.1 and this one read and write the same files. Closing the engine waits (5 s) for its own
+  writes of the user's data, log compactions and backups (`awaitWrites`), not warm-ups or reads ahead; writes that
+  outlast it are waited for by the next one made (30 s), so two engines never write one file. A close on the main
+  thread leaves its 5 s to the next make (specs/architecture.md, threads). A close that throws is waited for all the
+  same, and the bridge drops the engine.
 - **Platform ports**: few and coarse, all on `EngineListener`, each caught on the platform's side and answered with
   an agreed value so no exception reaches the engine.
   - *Time* comes in through the door: every call that may learn carries `Time(now, uptime, offset)`; `offset(at)`
@@ -86,8 +93,9 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
   - *The user's data*: the user directory (`files/engine`) given at start, written with `std::fs`; what the app
     owns is saved through callbacks (`savePhrases`, `saveCommonWords`, `putAddresses`), its errors told by kind
     (`onError`, `unkept`, `mergedUnreadable`).
-  - *Threads*: its own (`engine-bg` for compactions and backups, `engine-warm` for warm-ups); a commit's
-    reading ahead is left to the platform, which calls `readAhead(budget)` between keys.
+  - *Threads*: its own (`engine-bg` for compactions and backups, `engine-warm` for tables' warm-ups, `engine-open`
+    for pinyin's data at the start, `engine-model` for the small sentence model where the start's settings run it); a commit's reading ahead is left to the platform, which calls
+    `readAhead(budget)` between keys.
   - On **iOS** the same: `shows` asks CTFont for the glyph, `open` hands a file handle's descriptor from the app's
     container. The **fcitx5** addon answers `shows` from fontconfig, or says yes to all, and `open` with `open(2)`
     on the data directory.
@@ -95,15 +103,24 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
   it. `Engines` takes a `store::Executor`; `runtime::background::Queued` is one that queues the work and runs it
   when the owner calls `run()`, on whatever thread it picks, `busy()` being UAT's idle signal; with none the work
   runs in place, as the dumps do. Kotlin starts threads of its own, so what a call answers can hang on their
-  timing; here no answer does, and the parity scripts see each step's files as they are. `WarmUp` (paging data
-  in ahead of the first key) changes no answer and is not ported: the binding maps the files and may touch them.
+  timing; here no answer does, and the parity scripts see each step's files as they are. Kotlin's `WarmUp` (making
+  ahead what the first keys would) changes no answer; the binding's `warmUp` door does it a piece at a time on the
+  host thread between keys (`RustEngines.warmUp`; *The crate*, `ffi`).
 - **Errors**: a data file that does not fit is a `Result` (the Kotlin engine's `require`), shown as
   today. A panic is a bug: caught at the boundary (`catch_unwind`), logged, the sessions dropped, and thrown as
-  the key's exception (`EngineBridge.answer` gives the key back to the app). The debug build counts them on the
-  developer page; three in a process switch back to Kotlin's engine.
+  the key's exception (`EngineBridge.answer` gives the key back to the app): that key alone is lost. A panic on
+  the engine's own threads (`engine-bg`, `engine-warm`) is logged with its thread's name and that work dropped,
+  the thread going on. A panic while the engine opens (`build`, `open`, pinyin's read on `engine-open`) leaves it
+  broken (`broken()`, seen at the first door that fails so): its doors answer (a) and throw `EngineRemaking` at
+  the rest, not latched, and the bridge has the host restarted on a thread of its own (`engine-remake`), which
+  makes a new engine with the settings pushed again, at most twice a process (`RustEngineSetup.remake`, counted
+  only if the host did restart); past that the engine is `EngineUnavailable`, said as a library that did not load.
+  The developer page counts the panics (`RustPanics`), those on the engine's own threads too; they turn nothing
+  off.
 - **Bindings**: UniFFI for Kotlin (Android) and Swift (iOS), measured against a hand-written `jni`
   layer before it ships; a C ABI from cbindgen for the fcitx5 addon and the Windows DLL; napi-ohos for
-  HarmonyOS (rustc's ohos targets). Android gets `.so`s for arm64-v8a and x86_64 from cargo-ndk.
+  HarmonyOS (rustc's ohos targets). Android gets a `.so` per built ABI from cargo-ndk: arm64-v8a by default,
+  x86_64 too where `-PbuildABI` asks for it (CI's emulator jobs).
 - **Mapped data**: the core borrows `&[u8]` (`PinyinData<'a>`); the binding crate owns the mmap and the
   data together (self_cell), so the core has no `unsafe`.
 
@@ -111,7 +128,7 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
 
 - **The same answers to the bit.** Same data files, same float operations in the same order (Java's
   `Math.min` included, see `java_min0`), same tie-breaks. A difference is a bug on one side until shown
-  otherwise; an improvement goes into both engines, or waits for the Kotlin one to go.
+  otherwise; an improvement goes into both engines while the Kotlin one is kept (P5 kept it).
 - **The same files.** Data files keep their versions and layouts; files the engine writes (`learn.log`,
   user dictionaries) are read by the port as they are on phones today.
 - **Safe Rust in `core`** (`unsafe_code = "forbid"`): bounds are checked as data opens, then reads index
@@ -127,8 +144,8 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
 | P1 | the rest of a pinyin decode: user words, fuzzy pairs, slips and touches, tones, the coarse list, layer priors, building on the last key's decode; 双拼, nine keys and the grouped keyboards (注音 and 双拼 on them included) | done |
 | P2 | the other input methods' decoding: tables, English, strokes, then phrases, readings, glide, the handwriting decoder, rerank | done: tables' lookup, 笔画's and English's decoding (typed, nine keys, glide, autocorrection), the phrase lookups, the readings, the sentence reranker and the handwriting decoder; pinyin's and tables' glide readings (`PinyinGlide`, `TableGlide`) came with P3's `GlideSession` |
 | P3 | user words, learning and `learn.log`; sessions and `Engines`: the boundary moves to `EngineHost`, held to the Kotlin one over the UAT cases | done: user words, learning, its controls and backups; sessions: the boundary (`Session`, `Action`, `Snapshot`), the helpers they share, `PinyinSession` (full pinyin, 双拼, the nine keys, grouped keyboards and 注音), the 笔画, table, English, glide and handwriting sessions held to Kotlin's, with the session dump they share; `Engines` behind `EngineHost` making every session Kotlin's factory makes (the tables, 笔画, glide, 笔画筛选 and handwriting round the keys among them), held by the engine goldens and real data; the UAT replay through it (`:lib:ime-eval:uatRust`): every uatTest case that goes through `Engines`, identical |
-| P4 | Android binds at that door (a `.so` per ABI from cargo-ndk), behind a setting, measured on phones; then the other platforms | |
-| P5 | the Kotlin engine goes | |
+| P4 | Android binds at that door (a `.so` per ABI from cargo-ndk), behind a setting, measured on phones; then the other platforms | done for Android: the binding (`lib/engine-rs/ffi`, `lib/engine-binding`), the developer page's switch, the NEON/SDOT kernel, the hot doors over JNI, measured on the OnePlus 6T; the other platforms to come |
+| P5 | Rust the app's engine | done: every build runs Rust's and only it (no fallback: *The one engine*); its data mapped at the start and read at first need; Kotlin's engine kept in the tests alone, the parity oracle |
 
 Each phase lands with its parity checks; the app switches a part over only once its checks hold on the
 release's data. Android binds once, at `EngineHost`'s door: a binding at the decoder's level would call back
@@ -314,7 +331,8 @@ into the Kotlin user words on every lookup, and go once the user words move.
    `@shuangpin XIAOHE`, `@fuzzy …`, `@prior new=0.4`; `DecodeDump`'s comment lists them all), so one list
    covers a keyboard or a feature.
 3. **The UAT cases** (`:lib:ime-eval:uatRust`): `uatTest` replays uat/'s cases through the Kotlin `Engines` on the
-   app's data as before, and writes each case's calls into it as `EngineDump`'s script (`build/uat-rust/<case>.script`):
+   app's data as before, and writes each case's calls into it as `EngineDump`'s script (`build/uat-scripts/<case>.script`,
+   uatTest's output, which uatRust copies into `build/uat-rust/` and writes its report beside):
    the cases reach `Engines` through `ScriptedEngines`, which writes every call the script can say (the host's
    `EngineHost` calls, the field's context, settings, the management door, glides and ink with the key that carries
    them, words added, imported and removed, voice, the additions reloaded) and the answers the case saw
@@ -469,7 +487,8 @@ per line.
   `WordText`, `WordPack`, `HistoryLines`, `RareGrid`, `RareChoice`; word lists: `WordLists`, `WordListFiles`,
   `DictionaryFormat`; other input methods' files: `ImportFiles` with Sogou's `.scel`, and `imports`' `LibimeFiles`,
   `LibimeTrie` and Kotlin's own `Zstd` decoder, ported as it is; fcitx's quoted values and the JVM's float and
-  double text in `source_text`),
+  double text in `source_text`; `DictionaryFormat`'s analysis and `DictionaryCompiler` are for the other platforms and
+  the cli: the Android app compiles with Kotlin's),
   `session` (the `Session` trait, `Action`, `Snapshot` and the rest of the sessions' boundary; the helpers they
   share: `Pager`, `Predictions`, `PredictionOrder`, `HabitOrder`, `CommitJournal`, `CommitRecorder`, `FieldJournal`,
   `Enforced`, `NineKeys`, `PressedKeys`, `Retype`, `Reading`, `PreeditPlaces`, `LongPlacing`, `CoarseCandidates`,
@@ -500,12 +519,38 @@ per line.
   `RustEngine` whose methods are `EngineDoors`' (texts cross as UTF-16, lone surrogates kept). It owns the mapped
   files and the engine over them as layered self-cells (`owner`), maps what the app's `EngineListener` opens (a
   descriptor and an offset, a pack's file or the APK's asset), keeps the engine on the thread that made it and lends
-  it to a candidate's act through one latch (`bound`), catches panics at every door, and runs compactions on an
-  `engine-bg` thread whose close waits for this engine's writes only. `bindgen` (`youmo-uniffi-bindgen`) is UniFFI's
+  it to a candidate's act and to the host's shown text (繁體's conversion asks `withheld`) through one latch
+  (`bound`); a listener's callback that calls back is refused (`Reentry`). It catches panics at every door, and runs compactions on an
+  `engine-bg` thread whose close waits for this engine's writes only. After `closeEngine` every door answers `Closed`; an
+  engine whose data did not open closes `Ok`, its failure answered and counted at the door that met it. The blobs it
+  maps (emoji, 拆字, the tables) go with the engine's last hold and are mapped again at the next ask; the tables'
+  indexes (`merged.<im>.ymc`) are mapped as Kotlin maps them; a merged dictionary made again lets the earlier
+  mapping's pages go, its disk space freed only at the close: the mappings only grow (the engine borrows from
+  them), so each remake in one engine's life holds one more unlinked `merged.ymd` on disk, none resident, till the
+  host restarts or the process ends (accepted; looked at again if a device shows it). `SettingsMemo`'s statics (up to 4 `SpellingIndex` and 4 T9 `Tables`, as Kotlin's companion memo) stay for the process, past every engine's close and a switch to Kotlin's. Its start only maps the files: pinyin's data is read on an `engine-open` thread of its own and the
+  engine made at the first door that needs it, so the host's READY waits for neither; the doors the host calls before
+  (`setSettings`, `useHabits =`, the backups' `SetAuto`) are answered at once and done in order once it is made (a
+  pinyin file that does not read then answers at that first door). English, character info and the two sentence
+  models are read at their first ask, as Kotlin's lazies: no model below medium, the large one at high's first unsure
+  pick or its warm-up; the small one, where the settings held before the engine is made are past low, on an
+  `engine-model` thread from the start, which its first ask joins. English's key order is checked as its keys are
+  first read, a broken one told through `onError` as Kotlin's data tells it. `warmUp`, between keys after the start and after each field's `context`, makes the engine,
+  then the word index, the models the level runs, 笔画's order and word buckets once 笔画 was in a field (let go with
+  its ranks while another input method types, as Kotlin's `dropStrokes`), English's keys once its data was read.
+  `jni_door` carries the doors of every key through plain JNI (onEvent, candidates, offers, inkEnded, tableKeyboard,
+  withheld, context, make, glide, ink, inkSent, tableKeys, withheldOf), registered when Kotlin's `JniDoor` loads the
+  library, answering UniFFI's bytes; the rest go through JNA (`RustEngines.Parts.jni`, on in the app;
+  `EngineDoorBenchmark` measures both). A panic or a payload that does not read there answers `Panic`, counted; `doorStats` counts the doors and the time inside them. `bindgen` (`youmo-uniffi-bindgen`) is UniFFI's
   Kotlin generator, a crate apart so Android builds never compile it.
-  Gradle builds them only with `-Pyoumo.rustEngine=true`: `:lib:engine-binding` (the generated Kotlin, `cargoHostFfi`,
-  `uniffiBindings`), the app's `cargoNdkDebug`/`cargoNdkBenchmark` (cargo profiles `android-dev`, `android-bench`) into
-  those two builds' jniLibs, and the test source sets `app/src/testRust`, `lib/ime-eval/src/uatTestRust`.
+  Gradle always builds them (cargo and cargo-ndk needed; `-Pyoumo.rustEngine` is refused):
+  `:lib:engine-binding` (the generated Kotlin, `cargoHostFfi`, `uniffiBindings`), the app's
+  `cargoNdkDebug`/`cargoNdkBenchmark`/`cargoNdkRelease` (cargo profiles `android-dev`, `android-bench`, `release`; the
+  `debug-seams` feature, the slowed writes, in the first two only) into each build's jniLibs for its ABIs, R8's keep
+  rules for JNA and the generated classes (`proguard-rules.pro`), and `check<Variant>EngineLibs`, which fails an
+  assemble whose APK lacks `libyoumo_engine_ffi.so` or `libjnidispatch.so` for an ABI or has a `PT_LOAD` aligned
+  below 16 KB (the ELF headers read: legacy packaging compresses the .so, which `zipalign -P 16` skips). The app's
+  JVM tests type on it (`-Pyoumo.engine=kotlin` for Kotlin's in `tinyEngineSide`); `EngineBridge` makes Kotlin's
+  under Robolectric (`KotlinBridgeEngines`, test sources), as the tests' text pack has no `pinyin.data`.
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `engine-dump` over a directory of scripts too (the
   UAT cases'); `table-dump`, `stroke-dump`,
   `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump`, `session-dump`, `stroke-session-dump`,

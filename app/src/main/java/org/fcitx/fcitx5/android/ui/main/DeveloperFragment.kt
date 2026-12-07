@@ -15,13 +15,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
 import java.io.File
-import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.core.EngineBeforeRust
 import org.fcitx.fcitx5.android.core.EngineBridge
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
@@ -122,8 +120,13 @@ class DeveloperFragment : PaddingPreferenceFragment() {
                     }
                     .show()
             }
-            // only in a build made with the Rust engine (debug, benchmark)
-            if (EngineBridge.choice.rust != null) addRustEngine()
+            // the engine's panics, and why there is none if so: no setting, not searched
+            addPreference(Preference(context).apply {
+                title = engineState(AppPrefs.getInstance().internal.rustEnginePanics.getValue(), EngineBridge.loadFailed) { id, arg -> context.getString(id, arg) }
+                isSelectable = false
+                isIconSpaceReserved = false
+                isSingleLineTitle = false
+            })
             addPreference(R.string.clear_clb_db, key = CLEAR_CLIPBOARD_KEY) {
                 AlertDialog.Builder(context)
                     .setTitle(R.string.clear_clb_db)
@@ -159,71 +162,6 @@ class DeveloperFragment : PaddingPreferenceFragment() {
         }
     }
 
-    private fun PreferenceScreen.addRustEngine() {
-        val internal = AppPrefs.getInstance().internal
-        val switch = MySwitchPreference(context).apply {
-            key = internal.rustEngine.key
-            setTitle(R.string.rust_engine)
-            setDefaultValue(false)
-            isIconSpaceReserved = false
-            isSingleLineTitle = false
-            summary = rustEngineState(context)
-        }
-        switch.setOnPreferenceChangeListener { _, newValue ->
-            // saved before the restart reads it, not after the listener returns
-            internal.rustEngine.setValue(newValue == true)
-            lifecycleScope.launch {
-                val restarted = withContext(Dispatchers.IO) { HostDaemon.restartFcitx() }
-                switch.summary = rustEngineState(context)
-                context.toast(if (restarted) R.string.done else R.string.restart_fcitx_still_starting)
-            }
-            true
-        }
-        addPreference(switch)
-        addPreference(R.string.rust_engine_restore, R.string.rust_engine_restore_summary, key = RUST_RESTORE_KEY) {
-            AlertDialog.Builder(context)
-                .setTitle(R.string.rust_engine_restore)
-                .setMessage(R.string.rust_engine_restore_confirm)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok) { _, _ -> restoreBeforeRust(context, switch) }
-                .show()
-        }
-    }
-
-    // with the host stopped, so no engine has the files open
-    private fun restoreBeforeRust(context: Context, switch: Preference) {
-        lifecycleScope.launch {
-            val restored = withContext(Dispatchers.IO) {
-                if (!HostDaemon.stopFcitx()) return@withContext null
-                try {
-                    EngineBeforeRust.restore(context.filesDir)
-                } catch (e: IOException) {
-                    Timber.e(e, "the copy before the Rust engine not put back")
-                    false
-                } finally {
-                    HostDaemon.startFcitx()
-                }
-            }
-            switch.summary = rustEngineState(context)
-            context.toast(
-                when (restored) {
-                    null -> R.string.restart_fcitx_still_starting
-                    true -> R.string.done
-                    false -> R.string.rust_engine_no_copy
-                },
-            )
-        }
-    }
-
-    private fun rustEngineState(context: Context): String {
-        val choice = EngineBridge.choice
-        return listOfNotNull(
-            context.getString(R.string.rust_engine_state, choice.inUse?.name ?: "—", AppPrefs.getInstance().internal.rustEnginePanics.getValue()),
-            choice.kept?.let { context.getString(R.string.rust_engine_kept) },
-            choice.rustFailed?.let { context.getString(R.string.rust_engine_failed, it.toString()) },
-        ).joinToString("\n")
-    }
-
     // found a step lower than the rest; the counts are no setting
     companion object : SearchablePage {
         private const val HPROF_FILE = "hprof_file"
@@ -231,7 +169,6 @@ class DeveloperFragment : PaddingPreferenceFragment() {
         private const val RESTART_KEY = "restart_fcitx"
         private const val CLEAR_CLIPBOARD_KEY = "clear_clipboard_db"
         private const val HEAP_DUMP_KEY = "capture_heap_dump"
-        private const val RUST_RESTORE_KEY = "rust_engine_restore"
 
         override fun searchEntries(context: Context): List<PageEntry> {
             val internal = AppPrefs.getInstance().internal
@@ -247,6 +184,11 @@ class DeveloperFragment : PaddingPreferenceFragment() {
     }
 
 }
+
+internal fun engineState(panics: Int, failed: Throwable?, string: (Int, Any) -> String): String = listOfNotNull(
+    string(R.string.engine_panics, panics),
+    failed?.let { string(R.string.engine_failed, it.toString()) },
+).joinToString("\n")
 
 internal fun staleDumps(files: List<File>, keep: File?): List<File> =
     files.filter { it.name.endsWith(".hprof") && it != keep }

@@ -11,7 +11,7 @@ use youmo_engine::PinyinData;
 use youmo_engine::data::WordIndex;
 use youmo_engine::learn::clock::LearnClock;
 use youmo_engine::learn::record::kinds;
-use youmo_engine::learn::{Code, LearnLog, LogOptions, Row, Word, Words};
+use youmo_engine::learn::{Code, LearnLog, LearnRecord, LogOptions, Mine, Row, Word, Words};
 use youmo_engine::session::UserSide;
 use youmo_engine::text::{Text, u16s};
 use youmo_engine::user::UserModel;
@@ -169,4 +169,88 @@ fn several_records_count_as_written_one_by_one() {
         counted += each.last().map_or(0, Vec::len);
     }
     assert!(counted > 0);
+}
+
+// a panic while the log was held (caught as LogHabits does) poisons its lock: learning reads on, no panic each key
+#[test]
+fn a_poisoned_log_is_still_read() {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data");
+    let buf = std::fs::read(path).expect("fixture.data");
+    let data = PinyinData::open(&buf, true).expect("the fixture opens");
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+    let log = Arc::new(Mutex::new(LearnLog::new(None, Arc::new(At(1_765_000_000_000)), LogOptions::default())));
+    log.lock().expect("the log").open();
+    let model = UserModel::new(&data.dictionary, &data.vocabulary, Some(&index), None, false);
+    let mut user = UserSide::learning(model, log.clone());
+    let held = log.clone();
+    let _ = std::panic::catch_unwind(move || {
+        let _l = held.lock().expect("the log");
+        panic!("a write failed");
+    });
+    assert!(log.is_poisoned());
+    let mut r = Random(7);
+    log.lock().unwrap_or_else(|e| e.into_inner()).record(commit(&mut r), &[], &[]);
+    user.sync();
+    user.settle();
+    assert!(!counts(&user).is_empty());
+    let _again = UserSide::learning(UserModel::new(&data.dictionary, &data.vocabulary, Some(&index), None, false), log);
+}
+
+// an export's learned words: those past the first of absorb's chunks are counted as those in it
+fn mine_rows() -> Vec<LearnRecord> {
+    let mut rows = Vec::new();
+    for len in [3u32, 4] {
+        for n in 0..WORDS.len().pow(len) {
+            let picks: Vec<(&str, &str)> = (0..len).map(|i| WORDS[n / WORDS.len().pow(i) % WORDS.len()]).collect();
+            let text: String = picks.iter().map(|p| p.0).collect();
+            let reading = picks.iter().map(|p| p.1).collect::<Vec<_>>().join(" ");
+            let value = Mine {
+                reading: u16s(&reading),
+                how: Mine::TAKEN_IN,
+                since: 0,
+                since_seq: rows.len() as i64,
+                last_used_day: 0,
+                last_used_local_day: 0,
+                last_by: 0,
+            };
+            rows.push(LearnRecord::MineRow { text: u16s(&text), value });
+        }
+    }
+    rows
+}
+
+// every count, and each learned word's ids
+fn absorbed(data: &PinyinData, index: &WordIndex, rows: &[LearnRecord], slice: usize) -> Vec<String> {
+    let log = Arc::new(Mutex::new(LearnLog::new(None, Arc::new(At(1_765_000_000_000)), LogOptions::default())));
+    log.lock().expect("the log").open();
+    let model = UserModel::new(&data.dictionary, &data.vocabulary, Some(index), None, false);
+    let mut user = UserSide::learning(model, log.clone());
+    for chunk in rows.chunks(slice) {
+        log.lock().expect("the log").absorb(chunk);
+        user.sync();
+    }
+    let mut out = counts(&user);
+    for r in rows {
+        if let LearnRecord::MineRow { text, .. } = r {
+            out.push(format!("{}\t{}", String::from_utf16_lossy(text), !user.model.ids_of_text(text).is_empty()));
+        }
+    }
+    out
+}
+
+#[test]
+fn a_large_absorb_counts_as_its_slices_do() {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data");
+    let buf = std::fs::read(path).expect("fixture.data");
+    let data = PinyinData::open(&buf, true).expect("the fixture opens");
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+    let rows = mine_rows();
+    assert!(rows.len() > 300);
+    let whole = absorbed(&data, &index, &rows, rows.len());
+    assert_eq!(whole, absorbed(&data, &index, &rows, 100));
+    let last = String::from_utf16_lossy(match rows.last() {
+        Some(LearnRecord::MineRow { text, .. }) => text,
+        _ => unreachable!(),
+    });
+    assert!(whole.contains(&format!("{last}\ttrue")), "the last chunk's words are the user's");
 }

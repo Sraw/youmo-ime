@@ -1,6 +1,9 @@
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.zip.ZipFile
 import javax.inject.Inject
 import org.gradle.process.ExecOperations
 
@@ -335,8 +338,16 @@ abstract class CargoNdkTask : DefaultTask() {
     @get:Input
     abstract val cargo: Property<String>
 
+    /** The compiler's version: a new one builds again, as cargo itself would. */
+    @get:Input
+    abstract val rustc: Property<String>
+
     @get:Input
     abstract val profile: Property<String>
+
+    /** The debug and benchmark builds' seams (slowed writes), which a release's binding leaves out. */
+    @get:Input
+    abstract val seams: Property<Boolean>
 
     @get:Input
     abstract val abis: ListProperty<String>
@@ -364,7 +375,8 @@ abstract class CargoNdkTask : DefaultTask() {
             commandLine(
                 listOf(cargo, "ndk") + abis.get().flatMap { listOf("-t", it) } +
                     listOf("-P", Versions.minSdk.toString(), "-o", out.path) +
-                    listOf("build", "--locked", "--profile", profile.get(), "--lib", "-p", "youmo-engine-ffi"),
+                    listOf("build", "--locked", "--profile", profile.get(), "--lib", "-p", "youmo-engine-ffi") +
+                    if (seams.get()) listOf("--features", "debug-seams") else emptyList(),
             )
             environment("ANDROID_NDK_HOME", ndk.get())
             // a toolchain's cargo given by path finds its rustc beside it; cargo-ndk is found in cargo's own bin
@@ -373,15 +385,78 @@ abstract class CargoNdkTask : DefaultTask() {
     }
 }
 
-// -Pyoumo.rustEngine=true (`-Pcargo=<path>` where cargo is not on the PATH): the Rust engine's .so and bindings in the
-// debug and benchmark builds, never release's; without it nothing here is registered and no build needs cargo
-if (providers.gradleProperty("youmo.rustEngine").orNull == "true") {
+// Every ABI of the APK has the engine's library and JNA's, each loadable on 16 KB pages: without them no Chinese is
+// typed. The ELF headers are read, not zipalign's: legacy packaging compresses the .so, which `zipalign -P 16` skips.
+abstract class CheckEngineLibsTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val apkDir: DirectoryProperty
+
+    @get:Internal
+    abstract val loader: Property<com.android.build.api.variant.BuiltArtifactsLoader>
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun check() {
+        val apks = loader.get().load(apkDir.get())?.elements?.map { File(it.outputFile) }.orEmpty()
+        if (apks.isEmpty()) throw GradleException("no APK in ${apkDir.get().asFile}")
+        val problems = apks.flatMap { apk -> problemsIn(apk).map { "${apk.name}: $it" } }
+        if (problems.isNotEmpty()) throw GradleException("the engine's libraries:\n" + problems.joinToString("\n"))
+        report.get().asFile.writeText(apks.joinToString("\n", postfix = "\n") { it.name })
+    }
+
+    private fun problemsIn(apk: File): List<String> = ZipFile(apk).use { zip ->
+        val abis = zip.entries().asSequence().mapNotNull { Regex("lib/([^/]+)/[^/]+\\.so").matchEntire(it.name)?.groupValues?.get(1) }.toSortedSet()
+        if (abis.isEmpty()) return@use listOf("no lib/<abi>/ at all")
+        abis.flatMap { abi ->
+            LIBS.mapNotNull { name ->
+                val entry = zip.getEntry("lib/$abi/$name") ?: return@mapNotNull "lib/$abi/$name missing"
+                val aligns = loadAligns(zip.getInputStream(entry).use { it.readBytes() })
+                when {
+                    aligns == null -> "lib/$abi/$name is no ELF"
+                    aligns.isEmpty() -> "lib/$abi/$name has no PT_LOAD"
+                    // 16 KB pages are 64-bit devices' alone; the NDK links 32-bit ABIs at 4 KB
+                    "64" in abi && aligns.any { it < PAGE } -> "lib/$abi/$name PT_LOAD p_align ${aligns.min()} < $PAGE"
+                    else -> null
+                }
+            }
+        }
+    }
+
+    // each PT_LOAD's p_align; null for no ELF (a header or program-header table cut short too)
+    private fun loadAligns(b: ByteArray): List<Long>? {
+        if (b.size < 52 || b[0] != 0x7f.toByte() || b[1] != 'E'.code.toByte() || b[2] != 'L'.code.toByte() || b[3] != 'F'.code.toByte()) return null
+        val wide = b[4].toInt() == 2
+        if (wide && b.size < 64) return null
+        val buf = ByteBuffer.wrap(b).order(if (b[5].toInt() == 2) ByteOrder.BIG_ENDIAN else ByteOrder.LITTLE_ENDIAN)
+        val phoff = if (wide) buf.getLong(32) else buf.getInt(28).toLong() and 0xffffffffL
+        val phentsize = buf.getShort(if (wide) 54 else 42).toInt() and 0xffff
+        val phnum = buf.getShort(if (wide) 56 else 44).toInt() and 0xffff
+        if (phoff < 0 || phoff + phnum.toLong() * phentsize > b.size || phentsize < (if (wide) 56 else 32)) return null
+        return (0 until phnum).map { phoff.toInt() + it * phentsize }.filter { buf.getInt(it) == PT_LOAD }
+            .map { if (wide) buf.getLong(it + 48) else buf.getInt(it + 28).toLong() and 0xffffffffL }
+    }
+
+    private companion object {
+        val LIBS = listOf("libyoumo_engine_ffi.so", "libjnidispatch.so")
+        const val PAGE = 16_384L
+        const val PT_LOAD = 1
+    }
+}
+
+// The Rust engine is every build's (`-Pcargo=<path>` where cargo is not on the PATH): its .so for each build type's ABIs,
+// release's from cargo's release profile without the test seams
+run {
     val engineRs = rootProject.layout.projectDirectory.dir("lib/engine-rs")
-    val cargoNdk = mapOf("debug" to "android-dev", "benchmark" to "android-bench").mapValues { (buildType, cargoProfile) ->
+    val cargoNdk = mapOf("debug" to "android-dev", "benchmark" to "android-bench", "release" to "release").mapValues { (buildType, cargoProfile) ->
         tasks.register<CargoNdkTask>("cargoNdk" + buildType.replaceFirstChar { it.uppercase() }) {
             description = "The Rust engine's binding for the $buildType build, cargo profile $cargoProfile."
             cargo.set(providers.gradleProperty("cargo").orElse("cargo"))
+            rustc.set(rustcVersion(providers.gradleProperty("cargo").getOrElse("cargo"), engineRs.asFile))
             profile.set(cargoProfile)
+            seams.set(buildType != "release")
             abis.set(Versions.buildABIs(buildAbiOverride).toList())
             ndk.set(androidComponents.sdkComponents.ndkDirectory.map { it.asFile.path })
             sources.from(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**") })
@@ -392,26 +467,32 @@ if (providers.gradleProperty("youmo.rustEngine").orNull == "true") {
         }
     }
     androidComponents.onVariants { variant ->
-        cargoNdk[variant.buildType]?.let {
-            variant.sources.jniLibs?.addGeneratedSourceDirectory(it, CargoNdkTask::outputDir)
-            // the engine's registration, switch and copy: these two builds alone, and only made with the property
-            variant.sources.kotlin?.addStaticSourceDirectory("src/debugRust/java")
-            variant.sources.manifests.addStaticManifestFile("src/debugRust/AndroidManifest.xml")
+        cargoNdk[variant.buildType]?.let { variant.sources.jniLibs?.addGeneratedSourceDirectory(it, CargoNdkTask::outputDir) }
+        val name = variant.name.replaceFirstChar { it.uppercase() }
+        val check = tasks.register<CheckEngineLibsTask>("check${name}EngineLibs") {
+            description = "The $name APK's engine libraries: each ABI's, 16 KB aligned."
+            apkDir.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK))
+            loader.set(variant.artifacts.getBuiltArtifactsLoader())
+            report.set(layout.buildDirectory.file("intermediates/engine-libs/$name.txt"))
+            // it writes beside the APK, which this reads as a directory
+            mustRunAfter(tasks.matching { it.name == "generateBuildMetadata$name" })
         }
+        tasks.matching { it.name == "assemble$name" }.configureEach { dependsOn(check) }
     }
     dependencies {
-        "debugImplementation"(project(":lib:engine-binding"))
-        "benchmarkImplementation"(project(":lib:engine-binding"))
-        "debugImplementation"(variantOf(libs.jna) { artifactType("aar") })
-        "benchmarkImplementation"(variantOf(libs.jna) { artifactType("aar") })
+        implementation(project(":lib:engine-binding"))
+        implementation(variantOf(libs.jna) { artifactType("aar") })
         // the JVM tests load the host's build (cargoHostFfi) through JNA's jar
         testImplementation(libs.jna)
     }
-    // the app's tests through the Rust engine, apart so that without the property nothing names its classes
-    android.sourceSets.getByName("test").kotlin.srcDir("src/testRust/java")
-    val hostLib = engineRs.dir("target/android-dev").asFile.path
+    val hostLib = engineRs.file("target/android-dev/" + System.mapLibraryName("youmo_engine_ffi")).asFile
     tasks.withType<Test>().configureEach {
         dependsOn(":lib:engine-binding:cargoHostFfi")
-        systemProperty("jna.library.path", hostLib)
+        systemProperty("jna.library.path", hostLib.parent)
+        // a change to the engine alone leaves the generated Kotlin as it was: the library itself runs them again
+        inputs.file(hostLib).withPathSensitivity(PathSensitivity.NONE).withPropertyName("library")
+        // the tests' small engine (ScriptedHost's tinyEngineSide) is the Rust one's, `-Pyoumo.engine=kotlin` Kotlin's;
+        // EngineBridge makes Kotlin's under Robolectric (KotlinBridgeEngines)
+        systemProperty("youmo.engine", providers.gradleProperty("youmo.engine").getOrElse("rust"))
     }
 }

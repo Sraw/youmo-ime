@@ -23,6 +23,7 @@ import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.ShuangpinNames
 import org.fcitx.fcitx5.android.core.ThisDevice
+import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -575,7 +576,7 @@ object InputMethodSettings {
         setOnPreferenceClickListener {
             confirm(context, item) {
                 // a toast before it ran said "done" whether or not the engine did it
-                act(item) { ok -> context.toast(if (ok) item.done else R.string.dict_change_failed) }
+                act(item) { ok -> context.toast(if (ok) item.done else engineMissing(context) ?: R.string.dict_change_failed) }
             }
             true
         }

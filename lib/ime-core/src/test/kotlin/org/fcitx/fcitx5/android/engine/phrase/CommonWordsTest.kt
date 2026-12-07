@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.engine.phrase
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords.Kind
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords.Problem
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
@@ -137,6 +138,12 @@ class CommonWordsTest {
         assertEquals(listOf("米", "糸", "边"), index.found(listOf("mizipang")).map { it.text })
         assertEquals(listOf("木" to "木字旁", "米" to "木字旁", "糸" to "米字旁"), index.found(listOf("mzp")).map { it.text to it.word })
         assertEquals(emptyList<String>(), index.found(listOf("mizipan")).map { it.text })
+        // 米字旁 under its 简拼 and its whole spelling counts as whole, whichever key is listed first: 米 is its, not 木字旁's
+        val whole = listOf("米" to "米字旁", "糸" to "米字旁", "边" to "米字旁边", "木" to "木字旁")
+        assertRows(
+            "简拼 first" to { assertEquals(whole, index.found(listOf("mzp", "mizipang")).map { it.text to it.word }) },
+            "whole spelling first" to { assertEquals(whole, index.found(listOf("mizipang", "mzp")).map { it.text to it.word }) },
+        )
     }
 
     @Test

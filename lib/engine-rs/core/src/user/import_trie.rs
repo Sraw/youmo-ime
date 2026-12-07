@@ -91,11 +91,11 @@ impl ImportTrie {
             child_counts[node] = nodes as i32 - first_child_of[node];
             node += 1;
         }
-        first_child_of.truncate(nodes);
-        child_counts.truncate(nodes);
-        syllable_of.truncate(nodes);
-        word_from.truncate(nodes);
-        word_counts.truncate(nodes);
+        // sized for every syllable, used only up to `nodes`: give the rest back, as Kotlin's copyOf does
+        for v in [&mut first_child_of, &mut child_counts, &mut syllable_of, &mut word_from, &mut word_counts] {
+            v.truncate(nodes);
+            v.shrink_to_fit();
+        }
         self.first_child_of = first_child_of;
         self.child_counts = child_counts;
         self.syllable_of = syllable_of;

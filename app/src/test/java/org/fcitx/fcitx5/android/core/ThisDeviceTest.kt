@@ -85,6 +85,22 @@ class ThisDeviceTest {
         assertEquals("JVM", ThisDevice.kernelName)
     }
 
+    // the about page names the kernel the engine in use runs: the Rust engine's own pick while it is that one
+    @Test
+    fun theKernelNamedIsTheRustEnginesWhileItIsInUse() {
+        ThisDevice.profiles = Recorded().profiles
+        // RustEngineSetup's hook, set once a sandbox: put back, not left as none
+        val hook = ThisDevice.rustKernel
+        try {
+            ThisDevice.rustKernel = { "MLAL" }
+            assertEquals("MLAL", ThisDevice.kernelName)
+            ThisDevice.rustKernel = { null }
+            assertEquals("JVM", ThisDevice.kernelName)
+        } finally {
+            ThisDevice.rustKernel = hook
+        }
+    }
+
     @Test
     fun theKernelNativeSaysItTookIsNamedAsTheProfilesAreAndAnUnknownOneAsItsNumber() {
         assertRows(

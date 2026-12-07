@@ -22,7 +22,7 @@ import org.fcitx.fcitx5.android.engine.table.CodedIndex
 import org.fcitx.fcitx5.android.engine.table.TableDictionary
 import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.fcitx.fcitx5.android.engine.user.DictionaryFile
-import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -37,8 +37,11 @@ import kotlin.random.Random
  * as the keyboards send them (letters, grouped codes, nine-key digits, zhuyin), to the tables, 笔画 and 笔画筛选,
  * glides and the handwriting pad's readings; settings change between, fields start, and the management door acts
  * on what is shown. `-Pparity.record=true` writes them anew.
+ * contract: lib/engine-rs/parity/engine, read by lib/engine-rs/core/tests/engine_parity.rs; mutation cannot see it.
  */
 class EngineParityTest {
+    @get:Rule
+    val golden = SameLines()
 
     @Test
     fun kotlinEnginesAnswerAsTheGoldenFilesSay() {
@@ -82,9 +85,7 @@ class EngineParityTest {
         for (n in CASES.indices) {
             val expected = File(dir, "case-$n.tsv").readText()
             val actual = StringBuilder().also { EngineDump.run(data, files, scriptOf(expected), it) }.toString()
-            val (e, a) = expected.lines() to actual.lines()
-            val at = (0 until maxOf(e.size, a.size)).firstOrNull { e.getOrNull(it) != a.getOrNull(it) }
-            assertEquals("case-$n line ${at?.plus(1)}", e.getOrNull(at ?: 0), a.getOrNull(at ?: 0))
+            golden.check("case-$n", expected.lines(), actual.lines())
         }
     }
 

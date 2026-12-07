@@ -3,6 +3,7 @@
 
 //! Java's `Character.isLetterOrDigit` and `Character.isIdeographic` as 笔画筛选 reads a candidate's first code
 //! point: ranges of code points, listed from JDK 21's own tables (Unicode 15.0) by asking of every code point.
+//! Fixed there on purpose: an older Android's ICU may judge code points newer than its Unicode differently.
 
 /// `Character.isLetterOrDigit`.
 pub(super) fn is_letter_or_digit(cp: i32) -> bool {

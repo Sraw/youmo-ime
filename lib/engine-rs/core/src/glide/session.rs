@@ -44,13 +44,22 @@ pub struct GlideSession<'d, S: Session> {
     others: Vec<GlideReading>,
     // the input the glide typed: once it changes the others no longer apply
     glided: Text,
-    last: Option<Snapshot>,
+    last: Option<Last>,
     written: Text,
 }
 
 /// `Action.Key(c, glided = true)`, the default `typed`.
 pub fn glided_key(c: u16) -> Action {
     Action::Key { char: c, glided: true, at: f32::NAN, touch: None, caps_lock: false }
+}
+
+// what later actions read of the last snapshot settled; the whole one only while others are offered, which
+// unchanged() answers with: a copy of every key's snapshot cost more than the rest of the wrapper
+struct Last {
+    typing: bool,
+    candidates: bool,
+    first: i32,
+    whole: Option<Snapshot>,
 }
 
 fn typing(s: &Snapshot) -> bool {
@@ -122,7 +131,7 @@ impl<'d, S: Session> GlideSession<'d, S> {
     }
 
     fn composing(&self) -> bool {
-        self.last.as_ref().is_some_and(typing)
+        self.last.as_ref().is_some_and(|l| l.typing)
     }
 
     fn wrote(&mut self, action: &Action, s: &Snapshot) {
@@ -172,7 +181,12 @@ impl<'d, S: Session> GlideSession<'d, S> {
         if s.first == 0 && !self.others.is_empty() {
             self.others.retain(|o| !s.candidates.contains(&o.word));
         }
-        self.last = Some(s.clone());
+        self.last = Some(Last {
+            typing: typing(&s),
+            candidates: !s.candidates.is_empty(),
+            first: s.first,
+            whole: (!self.others.is_empty()).then(|| s.clone()),
+        });
         s
     }
 
@@ -190,9 +204,8 @@ impl<'d, S: Session> GlideSession<'d, S> {
         // 笔画查字 would commit as typed
         let before = if !self.composing() {
             None
-        } else if self.last.as_ref().is_none_or(|l| l.candidates.is_empty()) {
-            let last = self.last.clone();
-            self.taken_back(last)
+        } else if self.last.as_ref().is_none_or(|l| !l.candidates) {
+            self.taken_back()
         } else {
             let s = self.session.apply(&self.between);
             commit.extend_from_slice(&s.commit);
@@ -225,8 +238,7 @@ impl<'d, S: Session> GlideSession<'d, S> {
         let reading = self.others[at].clone();
         self.others.clear();
         // the input taken back, not Reset: that drops what was committed before too, which the word follows
-        let last = self.last.clone();
-        self.taken_back(last);
+        self.taken_back();
         for &c in &reading.keys {
             self.session.apply(&(self.typed)(c));
         }
@@ -244,12 +256,16 @@ impl<'d, S: Session> GlideSession<'d, S> {
         s
     }
 
-    fn taken_back(&mut self, s: Option<Snapshot>) -> Option<Snapshot> {
-        let mut shown = s;
+    // the last backspace's snapshot; None where the last one settled was not typing
+    fn taken_back(&mut self) -> Option<Snapshot> {
+        let mut shown = None;
+        let mut more = self.composing();
         let mut left = MAX_BACKSPACES;
-        while shown.as_ref().is_some_and(typing) && left > 0 {
+        while more && left > 0 {
             left -= 1;
-            shown = Some(self.session.apply(&Action::Backspace));
+            let s = self.session.apply(&Action::Backspace);
+            more = typing(&s);
+            shown = Some(s);
         }
         shown
     }
@@ -270,7 +286,7 @@ impl<'d, S: Session> GlideSession<'d, S> {
 
     // only reached with others offered, so after a snapshot was settled
     fn unchanged(&self) -> Snapshot {
-        let mut s = self.last.clone().expect("a snapshot settled");
+        let mut s = self.last.as_ref().and_then(|l| l.whole.clone()).expect("a snapshot settled with others");
         s.commit = Text::new();
         s.delete_before = 0;
         s.handled = true;

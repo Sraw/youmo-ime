@@ -83,16 +83,7 @@ pub fn calendar(clock: &dyn LearnClock) -> Calendar {
     let local = at + clock.offset(at) as i64;
     let days = local.div_euclid(DAY);
     let ms = local.rem_euclid(DAY);
-    // days to a civil date (Howard Hinnant's), March-based years
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z.rem_euclid(146_097);
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let day = doy - (153 * mp + 2) / 5 + 1;
-    let month = if mp < 10 { mp + 3 } else { mp - 9 };
-    let year = yoe + era * 400 + if month <= 2 { 1 } else { 0 };
+    let (year, month, day) = civil(days);
     Calendar {
         year: year as i32,
         month: month as i32,
@@ -102,6 +93,26 @@ pub fn calendar(clock: &dyn LearnClock) -> Calendar {
         minute: (ms / MINUTE % 60) as i32,
         second: (ms / 1000 % 60) as i32,
     }
+}
+
+/// Days since the epoch as a proleptic Gregorian year, month (1 to 12) and day: Howard Hinnant's, March-based years.
+pub fn civil(days: i64) -> (i64, i64, i64) {
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    (yoe + era * 400 + i64::from(month <= 2), month, day)
+}
+
+/// Year, month, day, hour, minute, second of local epoch milliseconds [ms]: the phrases' wall time as a host sets it.
+pub fn wall_time(ms: i64) -> [i32; 6] {
+    let (days, rem) = (ms.div_euclid(DAY), ms.rem_euclid(DAY) / 1000);
+    let (year, month, day) = civil(days);
+    [year as i32, month as i32, day as i32, (rem / 3600) as i32, (rem / 60 % 60) as i32, (rem % 60) as i32]
 }
 
 /// The system's time, in a fixed offset from UTC (the platform tells the zone).
@@ -116,5 +127,36 @@ impl LearnClock for SystemClock {
 
     fn offset(&self, _: i64) -> i32 {
         self.offset
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct At(i64, i32);
+    impl LearnClock for At {
+        fn now(&self) -> i64 {
+            self.0
+        }
+        fn offset(&self, _: i64) -> i32 {
+            self.1
+        }
+    }
+
+    #[test]
+    fn a_hosts_wall_time_is_the_calendar_of_the_same_moment() {
+        // 2024-02-29 23:59:59 local in UTC+8, a leap day before 1970, and the epoch
+        let rows = [
+            (1_709_222_399_000, 8 * 3_600_000, [2024, 2, 29, 23, 59, 59]),
+            (-86_400_000 * 366, 0, [1968, 12, 31, 0, 0, 0]),
+            (0, 0, [1970, 1, 1, 0, 0, 0]),
+        ];
+        for (now, offset, want) in rows {
+            let c = calendar(&At(now, offset));
+            let got = [c.year, c.month, c.day_of_month, c.hour, c.minute, c.second];
+            assert_eq!(got, want, "calendar of {now}");
+            assert_eq!(wall_time(now + i64::from(offset)), want, "wall time of {now}");
+        }
     }
 }

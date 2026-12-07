@@ -51,6 +51,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.core.engineMissing
+import org.fcitx.fcitx5.android.daemon.engineOrNull
 import org.fcitx.fcitx5.android.data.pinyin.ImportedDictionaries
 import org.fcitx.fcitx5.android.data.pinyin.ImportedDictionaries.Unread
 import org.fcitx.fcitx5.android.data.pinyin.MergedDictionary
@@ -644,8 +646,9 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
     private fun showImports() {
         val fcitx = viewModel.fcitx
         viewLifecycleOwner.lifecycleScope.launch {
-            val batches = shownBatches(fcitx.runOnReady { importBatches() })
+            val listed = fcitx.engineOrNull("imported lists") { importBatches() }
             val ctx = context ?: return@launch
+            val batches = shownBatches(listed ?: return@launch ctx.toast(engineMissing(ctx) ?: R.string.dict_change_failed))
             val builder = AlertDialog.Builder(ctx).setTitle(R.string.imported_lists)
             if (batches.isEmpty()) {
                 builder.setMessage(R.string.imported_lists_none).setPositiveButton(android.R.string.ok, null).show()
@@ -673,7 +676,10 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
     private fun drop(batch: ImportLayer.Batch) {
         val fcitx = viewModel.fcitx
         viewLifecycleOwner.lifecycleScope.launch {
-            val dropped = fcitx.runOnReady { dropImport(batch.id) } ?: return@launch
+            // boxed: null is no engine, a null inside nothing to drop
+            val answered = fcitx.engineOrNull("drop an import") { listOf(dropImport(batch.id)) }
+            if (answered == null) context?.let { it.toast(engineMissing(it) ?: R.string.dict_change_failed) }
+            val dropped = answered?.single() ?: return@launch
             val view = view ?: return@launch
             Snackbar.make(view, resources.getQuantityString(R.plurals.import_dropped, dropped, dropped), Snackbar.LENGTH_LONG)
                 // on the connection's scope: the page may be left as it is tapped
@@ -681,7 +687,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
                     val app = view.context.applicationContext
                     fcitx.lifecycleScope.launch {
                         // the record was reread since (a fold, a clear): nothing to put back
-                        if (!fcitx.runOnReady { restoreImport(batch.id) }) app.toast(R.string.import_restore_failed)
+                        if (fcitx.engineOrNull("restore an import") { restoreImport(batch.id) } != true) app.toast(R.string.import_restore_failed)
                     }
                 }
                 .show()

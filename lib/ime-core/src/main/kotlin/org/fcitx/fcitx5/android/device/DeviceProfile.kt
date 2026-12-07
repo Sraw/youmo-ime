@@ -38,6 +38,9 @@ data class DeviceProfile(
     val bigCores: Int get() = java.lang.Long.bitCount(bigMask)
     val unread: Int get() = midrs.count { it.second == null }
 
+    /** The kernel the Rust engine is told; null (the best its CPU reports) for SDOT whose trial has not passed. */
+    val rustKernel: String? get() = kernel.name.takeUnless { kernel == Kernel.SDOT && trial != SdotTrial.PASSED }
+
     /** Every possible core, what a pinned thread is put back on. */
     val possibleMask: Long get() = midrs.fold(0L) { mask, (cpu, _) -> if (cpu < Long.SIZE_BITS) mask or (1L shl cpu) else mask }
 

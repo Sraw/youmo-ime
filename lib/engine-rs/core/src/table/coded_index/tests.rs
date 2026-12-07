@@ -95,6 +95,43 @@ fn builds_of_one_file_take_turns() {
         .collect();
     assert!(builds.into_iter().all(|b| b.join().expect("no panic")), "none failed another's rename");
     assert!(CodedIndex::open(&*d.file("m.ymc"), "k").is_some());
+    assert!(!building().contains_key(&d.file("m.ymc").path()), "no lock kept past the builds");
+}
+
+// a file of [records] (code, place) at [width], with a whole CRC: as a tampered or hand-copied cache can be
+fn crafted(key: &str, width: i32, records: &[(&str, i32)]) -> Vec<u8> {
+    let mut b = Vec::new();
+    b.extend_from_slice(&MAGIC.to_be_bytes());
+    b.extend_from_slice(&VERSION.to_be_bytes());
+    b.extend_from_slice(&(key.len() as u16).to_be_bytes());
+    b.extend_from_slice(key.as_bytes());
+    b.extend_from_slice(&width.to_be_bytes());
+    b.extend_from_slice(&(records.len() as i32).to_be_bytes());
+    let start = b.len();
+    for (code, place) in records {
+        let code = u(code);
+        for k in 0..width as usize {
+            b.extend_from_slice(&code.get(k).copied().unwrap_or(0).to_be_bytes());
+        }
+        b.extend_from_slice(&place.to_be_bytes());
+    }
+    let crc = i64::from(crate::data::crc32(&b[start..]));
+    b.extend_from_slice(&crc.to_be_bytes());
+    b
+}
+
+#[test]
+fn a_tampered_file_neither_panics_nor_allocates_by_its_header() {
+    let (bytes, d) = (merged(), dir());
+    let file = Arc::new(DictionaryFile::open(&bytes, true).expect("the merged file"));
+    std::fs::write(d.file("neg.ymc").path(), crafted("k", 4, &[("abcd", -5), ("abcd", 0)])).expect("written");
+    let index = Arc::new(CodedIndex::open(&*d.file("neg.ymc"), "k").expect("whole by its CRC"));
+    assert_eq!(index.exact(&u("abcd"), &file).len(), 1, "the negative place passed over");
+    assert_eq!(texts(index.longer(&u("abc"), true, file.clone())).len(), 1);
+    std::fs::write(d.file("wide.ymc").path(), crafted("k", i32::MAX, &[])).expect("written");
+    assert!(CodedIndex::open(&*d.file("wide.ymc"), "k").is_none(), "a width no table has");
+    std::fs::write(d.file("max.ymc").path(), crafted("k", MAX_WIDTH, &[])).expect("written");
+    assert!(CodedIndex::open(&*d.file("max.ymc"), "k").is_some());
 }
 
 #[test]

@@ -3,6 +3,7 @@
 
 //! Java collections whose order reaches the engine's output.
 
+use std::borrow::Borrow;
 use std::collections::HashMap;
 use std::hash::Hash;
 
@@ -32,11 +33,17 @@ impl<K: Hash + Eq + Clone, V> LinkedMap<K, V> {
         self.at.is_empty()
     }
 
-    pub fn get(&self, k: &K) -> Option<&V> {
+    pub fn get<Q: Hash + Eq + ?Sized>(&self, k: &Q) -> Option<&V>
+    where
+        K: Borrow<Q>,
+    {
         self.at.get(k).and_then(|&i| self.slots[i].as_ref()).map(|(_, v)| v)
     }
 
-    pub fn contains_key(&self, k: &K) -> bool {
+    pub fn contains_key<Q: Hash + Eq + ?Sized>(&self, k: &Q) -> bool
+    where
+        K: Borrow<Q>,
+    {
         self.at.contains_key(k)
     }
 

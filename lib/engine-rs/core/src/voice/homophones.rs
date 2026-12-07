@@ -46,7 +46,11 @@ pub type CharTable = HashMap<u16, Vec<i32>>;
 
 /// [CharTable] of [data]: a copy, so the homophones outlive the engine that read them.
 pub fn char_table(data: &PinyinData) -> CharTable {
-    (0..=u16::MAX).filter_map(|c| char_readings(data, c).map(|r| (c, r))).collect()
+    let listed = &data.char_readings;
+    (0..listed.characters())
+        .filter_map(|i| u16::try_from(listed.code_point_at(i)).ok())
+        .filter_map(|c| char_readings(data, c).map(|r| (c, r)))
+        .collect()
 }
 
 /// `Word`: [bonus] what the word model's log10 odds against it are outweighed by.
@@ -228,9 +232,10 @@ impl VoiceHomophones {
         for start in 0..run.len() - 1 {
             let Some(firsts) = self.chars(run[start]) else { continue };
             let mut found: Vec<usize> = Vec::new();
+            let mut seen = HashSet::new();
             for r in firsts {
                 for &w in self.by_first.get(&r).into_iter().flatten() {
-                    if !found.contains(&w) {
+                    if seen.insert(w) {
                         found.push(w);
                     }
                 }

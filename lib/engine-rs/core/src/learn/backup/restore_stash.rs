@@ -8,14 +8,28 @@
 use super::learn_backup::{self, Backup, ListedWord};
 use crate::learn::LearnState;
 use crate::learn::log::{FILE, replay};
+use crate::learn::records::FORMAT;
 use crate::platform::UserFiles;
 use crate::text::Text;
-use std::io;
 use std::sync::Arc;
+use std::{fmt, io};
 
 pub const DIR: &str = "learn.restore";
 /// Beside [DIR]: unreadable stashes, reported once rather than retried every start.
 pub const UNREADABLE: &str = "learn.restore.unreadable";
+
+/// Told to an `on_error` when a stash did not read and was set aside: its learning is not merged, and the user is to be
+/// told (`RestoreStash.Unreadable`).
+#[derive(Debug)]
+pub struct Unreadable(pub String);
+
+impl fmt::Display for Unreadable {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Unreadable {}
 
 /// The backup a stash holds, if any.
 pub const BACKUP: &str = "learning.fxlb";
@@ -75,20 +89,74 @@ pub fn read(dir: &dyn UserFiles, lists: &dyn StashLists, on_error: &dyn Fn(io::E
             dir.path()
         )));
     }
-    let state = if log.exists() { replay(&log.read()?) } else { LearnState::new() };
+    let state = if log.exists() {
+        let bytes = log.read()?;
+        // another FXLR version, empty or foreign: Kotlin's `require` is caught and the stash set aside, never a panic
+        if !FORMAT.has_header(&bytes) {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, format!("{}: not a learning log", dir.path())));
+        }
+        replay(&bytes)
+    } else {
+        LearnState::new()
+    };
     let (added, mut blocked, voice_always) = lists.word_lists(dir, on_error);
     // its install derived from the files: the same zip again is the same install
     let mut files = dir.files();
     files.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
-    let mut parts = Vec::new();
+    // a file at a time: a stash may be hundreds of MB, and a failed allocation aborts
+    let mut digest = learn_backup::Origin::new();
     for f in &files {
-        parts.push(f.as_bytes().to_vec());
-        parts.push(dir.file(f).read()?);
+        digest.update(f.as_bytes());
+        digest.update(&dir.file(f).read()?);
     }
-    let origin = learn_backup::origin(&parts.iter().map(Vec::as_slice).collect::<Vec<_>>());
+    let origin = digest.id();
     blocked.extend(lists.english_blocked(dir, on_error).into_iter().map(|w| ListedWord::new(w, Text::new())));
     let mut b = Backup::new(None, state, added, blocked);
     b.origin = origin;
     b.voice_always = voice_always;
     Ok(b)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::platform::StdFiles;
+    use crate::user::backup_lists::BackupLists;
+
+    fn stash_with_log(name: &str, log: &[u8]) -> StdFiles {
+        let d = std::env::temp_dir().join(format!("youmo-stash-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join(FILE), log).unwrap();
+        StdFiles::new(d)
+    }
+
+    #[test]
+    fn a_log_of_another_format_is_unreadable_not_a_panic() {
+        let mut v2 = b"FXLR".to_vec();
+        v2.extend_from_slice(&2i32.to_be_bytes());
+        for (name, log) in [("v2", v2), ("empty", Vec::new()), ("foreign", b"PK\x03\x04 not a log".to_vec())] {
+            let dir = stash_with_log(name, &log);
+            let e = read(&dir, &BackupLists, &|_| {}).err().expect(name);
+            assert_eq!(e.kind(), io::ErrorKind::InvalidData, "{name}");
+            let _ = std::fs::remove_dir_all(&dir.dir);
+        }
+        let dir = stash_with_log("v1", &FORMAT.header());
+        assert!(read(&dir, &BackupLists, &|_| {}).is_ok());
+        let _ = std::fs::remove_dir_all(&dir.dir);
+    }
+
+    #[test]
+    fn the_origin_is_of_every_file_by_name_then_bytes_in_utf16_order() {
+        let log = FORMAT.header();
+        let dir = stash_with_log("origin", &log);
+        std::fs::write(dir.dir.join("a.txt"), b"x").unwrap();
+        let b = read(&dir, &BackupLists, &|_| {}).unwrap();
+        let mut names = [FILE.to_string(), "a.txt".to_string()];
+        names.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
+        let bytes = |n: &str| if n == FILE { log.clone() } else { b"x".to_vec() };
+        let parts: Vec<Vec<u8>> = names.iter().flat_map(|n| [n.as_bytes().to_vec(), bytes(n)]).collect();
+        assert_eq!(b.origin, learn_backup::origin(&parts.iter().map(Vec::as_slice).collect::<Vec<_>>()));
+        let _ = std::fs::remove_dir_all(&dir.dir);
+    }
 }

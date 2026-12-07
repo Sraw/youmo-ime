@@ -14,7 +14,9 @@
 | Build-logic's own tests | `./gradlew -p build-logic test` |
 
 Needs: SDK platform 36, build-tools 36.1.0, NDK 28.0.13004108, CMake 3.31.6 (or `cmake.dir` in
-`local.properties`; for `lib/handwriting` and `lib/sherpa-onnx`), a JDK 21 to run Gradle (CI uses 21, as the local build, so the unit tests' screenshots are compared on the JDK they were recorded on;
+`local.properties`; for `lib/handwriting` and `lib/sherpa-onnx`), the Rust `lib/engine-rs/rust-toolchain.toml` names (rustup fetches it) with the Android targets
+(`aarch64-linux-android`, `x86_64-linux-android` for an x86_64 build) and cargo-ndk 4.1.2 in `~/.cargo/bin` for the Rust
+engine, which every build needs (`-Pcargo=<path>` where cargo is not on the PATH; [rust-engine.md](rust-engine.md#the-crate)), a JDK 21 to run Gradle (CI uses 21, as the local build, so the unit tests' screenshots are compared on the JDK they were recorded on;
 the Android modules target Java 21, `lib/ime-core` stays at the JDK 11 API as a guard against JDK-only members; host tools take the JDK's own). Versions are in `build-logic/convention/src/main/kotlin/Versions.kt`. No submodules:
 fcitx5 and chinese-addons are not in the tree. The few upstream files the app carries (punctuation
 table, quick phrase tables, `charselectdata`) are in `app/src/main/host-assets/pkgdata`
@@ -303,7 +305,12 @@ What an import leaves out past a count limit is said in its toast (`import_over_
 
 ## Native code
 
-The app has no native code of its own; the fcitx host is Kotlin ([host.md](host.md)).
+The fcitx host is Kotlin ([host.md](host.md)). The input engine is Rust's (`lib/engine-rs`, [rust-engine.md](rust-engine.md#the-crate)):
+cargo-ndk builds `libyoumo_engine_ffi.so` (the core and its `kernel`) for each built ABI, which JNA's
+`libjnidispatch.so` loads; the kernel's int8 products go by SDOT where AT_HWCAP has dotprod or the profile's self-test passed (as libyoumo-matrix's), else
+NEON's MLAL or the scalar loop, bit for bit with `MatrixKernel.JVM`. The two add 3.58 MB to the arm64 release APK
+(27.6 → 31.2 MB at P5). `check<Variant>EngineLibs`, before each assemble, fails an APK that lacks either for an ABI or
+has a `PT_LOAD` aligned below 16 KB (read from the ELF headers): with no engine to fall back to, either leaves no Chinese.
 `lib/handwriting` builds `libyoumo-handwriting` (linked to onnxruntime, loaded only when
 handwriting is used) and `libyoumo-matrix` (`matrix-kernel.cpp`, `matrix-q8.cpp` and
 `matrix-q8-dotprod.cpp`, the last alone with `+dotprod`: the sentence models' kernels, `-O3` even in
@@ -313,7 +320,7 @@ debug, no onnxruntime, no thread pool); `NativeMatrixKernel.loaded` falls back t
 or more in a batch (m ≥ 2) on arm64, else a portable loop (x86_64 always); MLAL falls back to the portable loop where
 an activation is −128, which its int16 sums would overflow. The whole target is built with
 `-ffp-contract=off`: with no fused multiply-adds every kernel gives `MatrixKernel.JVM`'s bits. `lib/sherpa-onnx` builds the recognizer (its models are the voice pack's).
-The APK's `.so` files are those, onnxruntime's and `libc++_shared`. Host tests for native helpers:
+The APK's `.so` files are those, the Rust engine's two, onnxruntime's and `libc++_shared`. Host tests for native helpers:
 `lib/sherpa-onnx/host-test.sh` (CI runs it). `lib/funasr` builds the enhanced voice pack's runtime, arm64 only:
 `libfunasr-jni`, `libllama`, `libggml`, `libggml-base` at plain armv8-a (so a phone without dotprod loads them and
 `FunAsr.cpuMissing()` says so, no SIGILL) and two ggml CPU backends chosen at open from the app's native library directory
@@ -358,8 +365,8 @@ trap in [pitfalls.md](pitfalls.md#kotlin-ic-and-interface-delegation) before bui
 
 | Workflow | When | Runs |
 |---|---|---|
-| `unit_test.yml` | push, PR | three jobs side by side (setup in `.github/actions/setup-build`): `core` (`:lib:ime-core:check`, `:lib:keyboard-scene:check`, dict-tool and eval tests, eval's UAT tests compiled, build-logic tests, the uat/gates tool tests, the theme maker's node tests) and `app`, a matrix of SDK 35 (`:app:testDebugUnitTest`) and SDK 29 (each `-PskipExhaustive`, two test JVMs at once), sherpa-onnx's host tests, the Rust engine's (`lib/engine-rs`: `cargo test`, rustfmt, clippy), Python tool tests (`lexicon/tools`, `lib/ime-eval/tools`), detekt, Kover reports, test failures annotated |
+| `unit_test.yml` | push, PR | five jobs side by side (setup in `.github/actions/setup-build`): `core` (`:lib:ime-core:check`, `:lib:keyboard-scene:check`, dict-tool and eval tests, eval's UAT tests compiled, build-logic tests, the uat/gates tool tests, the theme maker's node tests) and `app`, a matrix of SDK 35 (`:app:testDebugUnitTest`) and SDK 29 (each `-PskipExhaustive`, two test JVMs at once), sherpa-onnx's host tests, the Rust engine's (`lib/engine-rs`: `cargo test`, rustfmt, clippy; its bindings' tests, `:lib:engine-binding:check`, in `verifyCore`; the setup's `rust: host` gives every job that builds the binding for the runner `rust-toolchain.toml`'s Rust and a cargo cache of its own, `rust: android` adds the Android targets and cargo-ndk for the jobs that make an APK), Python tool tests (`lexicon/tools`, `lib/ime-eval/tools`), detekt, Kover reports, test failures annotated; and `uat-rust` (`:lib:ime-eval:uatRust`: the UAT cases through both engines, its `lib/ime-eval/build/uat-rust/` report and uatTest's results uploaded as `uat-rust-report`); and `rust-arm64` (ubuntu-24.04-arm: clippy over the workspace as aarch64 compiles it, the kernel's and the binding's tests, failing on a runner without SDOT rather than leaving it untested) |
 | `key_marks.yml` | push, PR changing the keys' marks or drawing (its `paths`, lib/keyboard-scene's commonMain among them: yield rules, scene layout); Tue 03:37; on demand | `KeyMarksEverywhereUatTest` alone at SDK 35 and 29, which the app jobs above leave out (half their time) |
-| `pull_request.yml` | PR | `assembleRelease` and `packTextPack` on Ubuntu (the APK unsigned, the packs with the test key) |
+| `pull_request.yml` | PR | `assembleRelease` and `packTextPack` on Ubuntu (the APK unsigned, the packs with the test key; the Rust engine's .so built by cargo-ndk) |
 | `engine_downloads.yml` | push to main changing `EngineDataPlugin.kt`, `VoiceDataPlugin.kt` (the APK's VAD, in `downloadEngineData` and the engine cache), `HandwritingDataPlugin.kt`, `lib/handwriting/build.gradle.kts` or the workflow; Mon/Thu 04:41; on demand | the engine data's download tasks alone (the handwriting models and onnxruntime too, a cache of their own), saving the `engine-downloads-*` cache a new pull request's build reads |
 | `emulator_test.yml` | weekly, and PRs labelled `emulator` | instrumented tests (`HostTest`, `SoftKeyboardTest`, `VoiceEngineTest` …) on API 35 and API 29 (minSdk) emulators, the text pack (`:app:packTextPack`) imported first through `PackImportProvider`; CI has no voice model, so the voice cases run locally only |

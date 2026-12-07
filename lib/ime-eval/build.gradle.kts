@@ -58,7 +58,10 @@ fun <T> T.appData() where T : Task, T : JavaForkOptions {
     maxHeapSize = "2g"
 }
 
-val uatScripts = layout.buildDirectory.dir("uat-rust")
+val uatScripts = layout.buildDirectory.dir("uat-scripts")
+// uatRust's copy of the scripts, with its report and both engines' lines: written into uatTest's own output, they would
+// change it and make the next uatRust replay every case again
+val uatRustDir = layout.buildDirectory.dir("uat-rust")
 
 val uatTest = tasks.register<Test>("uatTest") {
     description = "The uat/ cases replayed through the engine with the app's data."
@@ -82,6 +85,7 @@ val cargoEngine = tasks.register<Exec>("cargoEngine") {
     commandLine(cargo, "build", "--release", "--locked", "-p", "youmo-engine-cli")
     // a toolchain's cargo given by path finds its rustc beside it
     File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
+    inputs.property("rustc", rustcVersion(cargo, engineRs.asFile))
     inputs.files(
         fileTree(engineRs) { include("Cargo.*", "core/Cargo.toml", "core/src/**", "cli/Cargo.toml", "cli/src/**") },
         // what core reads with include_str!
@@ -90,6 +94,12 @@ val cargoEngine = tasks.register<Exec>("cargoEngine") {
         .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
     outputs.file(engineRs.file("target/release/youmo-engine"))
 }
+
+interface FileOps {
+    @get:javax.inject.Inject
+    val fs: FileSystemOperations
+}
+val fileOps = objects.newInstance<FileOps>()
 
 // uatTest's cases replayed by the Rust engine, held line by line to the Kotlin one (specs/rust-engine.md)
 tasks.register<JavaExec>("uatRust") {
@@ -100,9 +110,15 @@ tasks.register<JavaExec>("uatRust") {
     mainClass.set("org.fcitx.fcitx5.android.eval.MainKt")
     val data = appData.get()
     inputs.files(data).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("data")
+    doFirst {
+        fileOps.fs.sync {
+            from(uatScripts)
+            into(uatRustDir)
+        }
+    }
     argumentProviders.add(CommandLineArgumentProvider {
         listOf(
-            "uat-rust", uatScripts.get().asFile.absolutePath, engineRs.file("target/release/youmo-engine").asFile.absolutePath,
+            "uat-rust", uatRustDir.get().asFile.absolutePath, engineRs.file("target/release/youmo-engine").asFile.absolutePath,
             data.files.joinToString(File.pathSeparator) { it.absolutePath },
         )
     })
@@ -118,6 +134,12 @@ tasks.test {
     inputs.dir(parity).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("parity")
     // the OpenCC dictionaries, read from disk (ChineseConverterGoldenTest): an edit to them alone runs it again
     inputs.dir(rootProject.file("lib/ime-dict-tool/opencc")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("opencc")
+    // what the parity tests read from the repository besides parity/, as the Rust tests do: user-imports' fixtures and
+    // word lists (UserImportParityTest, UserWordListParityTest), the simplifier's tables (HabitsParityTest)
+    inputs.dir(rootProject.file("lib/ime-core/src/test/resources/libime")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("libimeFixtures")
+    inputs.dir(rootProject.file("uat/fixtures")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("uatFixtures")
+    inputs.files(rootProject.file("app/src/main/assets/learn/TSCharacters.txt"), rootProject.file("app/src/main/assets/learn/STCharacters.txt"))
+        .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("simplifier")
 }
 
 dependencies {
@@ -131,17 +153,36 @@ dependencies {
     testImplementation(testFixtures(project(":lib:ime-core")))
 }
 
-// -Pyoumo.rustEngine=true: the uat cases through the Rust engine's bindings too, from a source set of their own so that
-// without the property nothing names them and no build needs cargo
-if (providers.gradleProperty("youmo.rustEngine").orNull == "true") {
-    uatTestSources.kotlin.srcDir("src/uatTestRust/kotlin")
+// the uat cases through the Rust engine's bindings (a block: hostLib is these tasks' alone)
+run {
+    val hostLib = rootProject.file("lib/engine-rs/target/android-dev/" + System.mapLibraryName("youmo_engine_ffi"))
     dependencies {
         "uatTestImplementation"(project(":lib:engine-binding"))
         "uatTestImplementation"(libs.jna)
     }
     uatTest.configure {
         dependsOn(":lib:engine-binding:cargoHostFfi")
-        systemProperty("jna.library.path", rootProject.file("lib/engine-rs/target/android-dev").path)
+        systemProperty("jna.library.path", hostLib.parent)
+        // a change to the Rust engine alone runs `-Puat.engine=rust` again, rather than leaving it up to date
+        inputs.file(hostLib).withPathSensitivity(PathSensitivity.NONE).withPropertyName("library")
+        // `-Puat.engine=rust`: every case on the Rust engine (UatEngines.rust)
+        providers.gradleProperty("uat.engine").orNull?.let { systemProperty("uat.engine", it) }
+        filter { excludeTestsMatching("*.DoorFuzzTest") }
+    }
+    // G9: random typists on both engines at the door, minutes an input method (DoorFuzzTest; `-Puat.fuzz.seeds=`, `-Puat.fuzz.actions=`)
+    tasks.register<Test>("uatFuzz") {
+        description = "Random typists on Kotlin's engine and the Rust one's side by side, every step held equal."
+        group = "verification"
+        testClassesDirs = uatTestSources.output.classesDirs
+        classpath = uatTestSources.runtimeClasspath
+        appData()
+        filter { includeTestsMatching("*.DoorFuzzTest") }
+        dependsOn(":lib:engine-binding:cargoHostFfi")
+        systemProperty("jna.library.path", hostLib.parent)
+        inputs.file(hostLib).withPathSensitivity(PathSensitivity.NONE).withPropertyName("library")
+        systemProperty("youmo.engines.hostThreadStrict", "true")
+        listOf("uat.fuzz.seeds", "uat.fuzz.actions").forEach { p -> providers.gradleProperty(p).orNull?.let { systemProperty(p, it) } }
+        maxHeapSize = "3g"
     }
 }
 

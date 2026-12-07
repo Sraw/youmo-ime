@@ -22,7 +22,8 @@ const KEYED_IMPORTS: i32 = 4;
 /// `importsTyped`.
 pub fn imports_typed(letters: Option<&NineKeyLetters>) -> i32 {
     match letters {
-        Some(l) if !std::ptr::eq(l, ZhuyinKeys::dachen()) => KEYED_IMPORTS,
+        // by value: a session holds its own copy of the letters, where Kotlin's holds DACHEN itself
+        Some(l) if l != ZhuyinKeys::dachen() => KEYED_IMPORTS,
         _ => long_words::TYPED,
     }
 }
@@ -75,4 +76,17 @@ pub fn place(
     out.extend(after);
     out.extend_from_slice(&list[second..]);
     (out, shown)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dachen_types_imports_as_pinyin_does() {
+        let copy = ZhuyinKeys::dachen().clone();
+        assert_eq!(imports_typed(Some(&copy)), long_words::TYPED);
+        assert_eq!(imports_typed(Some(ZhuyinKeys::nine())), KEYED_IMPORTS);
+        assert_eq!(imports_typed(None), long_words::TYPED);
+    }
 }

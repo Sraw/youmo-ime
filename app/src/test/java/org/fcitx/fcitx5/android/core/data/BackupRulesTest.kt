@@ -43,6 +43,19 @@ class BackupRulesTest {
         }
     }
 
+    // the copy from before the Rust engine keeps words the user has since deleted or blocked
+    @Test
+    fun noBackupNorTransferCarriesTheCopyFromBeforeRust() {
+        val rules = parse("src/main/res/xml/data_extraction_rules.xml")
+        val sections = listOf("cloud-backup", "device-transfer").map { rules.getElementsByTagName(it).item(0) as Element } +
+            parse("src/main/res/xml/full_backup_content.xml")
+        for (section in sections) {
+            for (path in listOf("engine-before-rust", "engine-before-rust.tmp", "engine-before-rust.old")) {
+                assertTrue("${section.tagName}: file/$path", ("file" to path) in excludes(section))
+            }
+        }
+    }
+
     @Test
     fun fullBackupLeavesOutTheSyncedAssets() {
         val excluded = excludes(parse("src/main/res/xml/full_backup_content.xml"))

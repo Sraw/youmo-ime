@@ -4,9 +4,8 @@
  */
 package org.fcitx.fcitx5.android.core
 
-import android.text.TextPaint
+import android.os.Build
 import androidx.annotation.VisibleForTesting
-import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.RecentlyUsed
@@ -23,19 +22,20 @@ import org.fcitx.fcitx5.android.data.restoreDirectory
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
 import org.fcitx.fcitx5.android.engine.glide.Glide
-import org.fcitx.fcitx5.android.engine.learn.Simplifier
+import org.fcitx.fcitx5.android.engine.learn.backup.RestoreStash
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFile
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmFiles
-import org.fcitx.fcitx5.android.engine.platform.jvm.JvmThreads
-import org.fcitx.fcitx5.android.engine.runtime.EngineChoice
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
+import org.fcitx.fcitx5.android.engine.runtime.EngineRemaking
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.engine.runtime.EngineSlot
+import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailable
+import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailableException
 import org.fcitx.fcitx5.android.engine.runtime.Engines
 import org.fcitx.fcitx5.android.engine.runtime.OwnKeysTurn
 import org.fcitx.fcitx5.android.engine.session.Action
@@ -46,12 +46,9 @@ import org.fcitx.fcitx5.android.engine.store.RecordStore
 import org.fcitx.fcitx5.android.engine.store.Unsaved
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.host.EngineHost
-import org.fcitx.fcitx5.android.input.address.AddressStore
 import org.fcitx.fcitx5.android.input.handwriting.handwritingCannotLoad
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
-import org.fcitx.fcitx5.android.input.popup.EmojiModifier
 import org.fcitx.fcitx5.android.pack.PackKind
-import org.fcitx.fcitx5.android.utils.Const
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.causes
 import org.fcitx.fcitx5.android.utils.toast
@@ -137,17 +134,59 @@ class EngineBridge {
     }
 
     private var made: EngineDoors? = null
+        set(value) {
+            // bridges share current (a test's second bridge, a host made anew): only the one that set it clears it
+            if (value != null || current === field) current = value
+            field = value
+        }
 
-    // one thread for every engines made: a fresh one per commit would allocate the models' buffers anew each time
-    private val contextReads = JvmThreads.single("engine-context")
-
-    /** Made when first used ([choice]), and again after [close]; fcitx thread only. */
+    /** Made when first used ([slot]), and again after [close]; fcitx thread only. A broken one is remade ([RustEngineSetup.remake]). */
     val engines: EngineDoors
-        get() = made ?: choice.make(this).also {
-            // kept before it is told the app's settings: one made anew at each use would never be closed
+        get() {
+            val e = made ?: made()
+            if (!e.broken) return e
+            down = true
+            return if (RustEngineSetup.remake(e)) e else givenUp(e)
+        }
+
+    private fun made(): EngineDoors {
+        // a library that does not load (or not for this ABI) is a build's fault: no Chinese till it is reinstalled
+        val e = try {
+            slot.make(this)
+        } catch (e: LinkageError) {
+            unavailable(e)
+        } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
+            unavailable(e)
+        }
+        // kept before it is told the app's settings: one made anew at each use would never be closed
+        made = e
+        down = e is EngineUnavailable || e.broken
+        if (e !is EngineUnavailable) loadFailed = null
+        preferred(e)
+        return e
+    }
+
+    private fun unavailable(e: Throwable): EngineDoors {
+        Timber.e(e, "the Rust engine was not made")
+        loadFailed = e
+        return EngineUnavailable(e)
+    }
+
+    // the restarts spent: closed (it writes nothing) and the keyboard told as for a library that did not load
+    private fun givenUp(broken: EngineDoors): EngineDoors {
+        Timber.e("the Rust engine broke opening: given up")
+        try {
+            slot.close(broken)
+        } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
+            Timber.w(e, "a broken engine's close")
+        }
+        val cause = IllegalStateException("the Rust engine panicked opening, ${RustEngineSetup.remakes} restarts made")
+        loadFailed = cause
+        return EngineUnavailable(cause).also {
             made = it
             preferred(it)
         }
+    }
 
     // each on its own: one failing must not leave the other at the engine's default
     private fun preferred(engines: EngineDoors) {
@@ -162,29 +201,6 @@ class EngineBridge {
         Timber.e(e, "the engine did not take the app's %s", setting)
     }
 
-    private fun kotlinEngines() = Engines(
-        blobs = ::asset,
-        userDir = userDir()?.let(::restored)?.let(::JvmFiles),
-        onError = ::userDataFailed,
-        additions = { data().let { additions(pinyinDir(it), it.writable) } },
-        kernel = ThisDevice.kernel,
-        contextReads = contextReads,
-        emojiShows = EmojiModifier.validator(),
-        // a paint of its own: this is the fcitx thread's
-        textShows = TextPaint().let { paint -> paint::hasGlyph },
-        simplifier = ::simplifier,
-        // not backed up: a copied backup is another install's
-        installFile = JvmFile(File(appContext.noBackupFilesDir, "learn.install")),
-        appVersion = Const.versionName,
-        legacyFiles = legacyFiles().map(::JvmFile),
-        // goes with the learning backups (LearnBackup.ADDRESSES)
-        addresses = AddressStore::data,
-        putAddresses = AddressStore::put,
-        // logged, not thrown: a debug build is also someone's daily keyboard
-        offHostThread = if (BuildConfig.DEBUG) ({ Timber.e(IllegalStateException(it)) }) else null,
-        unkept = ::learningUnkept,
-    )
-
     /** libime's own learning files, an older build's: deleted with what the clears clear. */
     internal fun legacyFiles() = listOf(File(pinyinDir(), LIBIME_DICTIONARY), File(pinyinDir(), LIBIME_HISTORY))
 
@@ -192,19 +208,11 @@ class EngineBridge {
     @Volatile
     internal var between: Executor? = null
 
-    // read from the APK's assets, never a copy on disk that could go stale or missing
-    private fun simplifier(): Simplifier = try {
-        val assets = appContext.assets
-        Simplifier.read(assets.open(TRADITIONAL_TABLE).use { it.readBytes() }, assets.open(SIMPLIFIED_TABLE).use { it.readBytes() })
-    } catch (e: IOException) {
-        Timber.w(e, "no traditional-to-simplified table: text read as it is")
-        Simplifier.NONE
-    }
-
     @VisibleForTesting
     internal fun userDataFailed(e: IOException) {
         Timber.w(e, "engine user data")
         if (e is RecordStore.KeptAside) EngineNotices.failedOnce(R.string.learning_kept_aside)
+        if (e is RestoreStash.Unreadable) EngineNotices.failedOnce(R.string.learning_restore_unreadable)
         // a word added or blocked by hand not written: in memory alone
         if (e is Unsaved) learningUnkept()
     }
@@ -239,12 +247,14 @@ class EngineBridge {
 
     /**
      * Once fcitx has exited, on its thread; an input method that could not load is tried again on the next engine.
-     * Not [waits] (the main thread stops the host), the engine's writes are waited for by the next one ([EngineChoice.close]).
+     * Not [waits] (the main thread stops the host), the engine's writes are waited for by the next one ([EngineSlot.close]).
      */
     fun close(waits: Boolean = true) {
         try {
-            made?.let { if (!choice.close(it, waits)) Timber.w("the engine still writes after its close: %s kept till the process restarts", choice.kept) }
+            made?.let { if (!slot.close(it, waits)) Timber.w("the engine still writes after its close: the next waits for it") }
         } finally {
+            // the next engine says anew whether it is down (a remake's restart, a library tried again)
+            if (current === made) down = false
             // a closed engine is never handed out again, even one whose close threw
             made = null
             unloadable.clear()
@@ -262,13 +272,16 @@ class EngineBridge {
     }
 
     // keys go to the app, the user told once
-    internal val unloadable = Unloadable { im, e ->
+    internal val unloadable = Unloadable(cleared = { EngineNotices.forgetUnseen(*LATCHED_NOTICES) }) { im, e ->
         Timber.e("%s cannot load (%s): not called again till the engine is reloaded", im, e.javaClass.name)
         // said on the keyboard, not a toast (Android 13 drops them); a missing or damaged pack is named as such
         val pack = e.causes().filterIsInstance<PackUnavailableException>().firstOrNull()
         if (im == HANDWRITING) handwritingCannotLoad()
-        EngineNotices.failed(
+        // until seen: an input method locks as the host activates it, often before any keyboard shows
+        EngineNotices.failedUntilSeen(
             when {
+                // before the pack's check: no engine reads it, and the check would hold the keys a whole pack's read
+                e.causes().any { it is EngineUnavailableException } -> R.string.engine_failed_to_load
                 pack != null -> R.string.pack_text_needed_short
                 verifyTimed(e) -> R.string.pack_text_damaged
                 else -> R.string.engine_unloadable
@@ -280,7 +293,7 @@ class EngineBridge {
      * Input methods whose engine could not be made, not called again till [clear]. Only data errors [Engines] throws
      * before the first answer latch, never with a [VirtualMachineError] among the causes; anything else is that call's alone.
      */
-    internal class Unloadable(private val latched: (im: String, e: Throwable) -> Unit) {
+    internal class Unloadable(private val cleared: () -> Unit = {}, private val latched: (im: String, e: Throwable) -> Unit) {
         private val answered = HashSet<String>()
         private val failed = HashSet<String>()
 
@@ -301,18 +314,20 @@ class EngineBridge {
         fun clear() {
             answered.clear()
             failed.clear()
+            cleared()
         }
 
-        // FileChannel.map's IOException "Map failed" is memory, not a missing asset, even as a cause
+        // FileChannel.map's IOException "Map failed" is memory, not a missing asset, even as a cause; an engine being
+        // remade loses this key alone
         private fun cannotLoad(e: Throwable) =
-            (e is IOException || e is DataFormatException) && e.causes().none { it is VirtualMachineError }
+            (e is IOException || e is DataFormatException) && e !is EngineRemaking && e.causes().none { it is VirtualMachineError }
     }
 
     /** fcitx's data (`files/host-data`, an older build's external `data/` moved in by [HostConfigDir.settle]). */
     internal fun data(): HostConfig = HostConfigDir.settle(ConfigHome.DATA)
 
     // with none settled: an empty directory, nothing written
-    private fun pinyinDir(data: HostConfig = data()) = File(data.dir ?: HostConfigDir.unsettled(ConfigHome.DATA), "pinyin")
+    internal fun pinyinDir(data: HostConfig = data()) = File(data.dir ?: HostConfigDir.unsettled(ConfigHome.DATA), "pinyin")
 
     /** [additions] as the engine reads them, and the directory of the merged dictionaries' file and the tables' indexes. */
     internal fun additionsIn(): Pair<Engines.Additions, File> = data().let { data ->
@@ -511,13 +526,8 @@ class EngineBridge {
 
     /** On the fcitx thread; also returns whether the input method's list is to be shown anew. */
     fun learning(op: LearningOp, im: String, shown: (String) -> String = { it }, act: (event: Int, index: Int, text: String) -> Boolean): Pair<LearningResult, Boolean> {
-        // the switch's preference is the app's to set, on main: read when the engine is made
         val result = engines.learning(im, op, shown, act)
-        if (result is LearningResult.Cleared) {
-            RecentlyUsed.clear(recentsSince(result.fromMinute))
-            // what was cleared is in the copy too, which a restore would bring back
-            userDir()?.parentFile?.let(EngineBeforeRust::forget)
-        }
+        if (result is LearningResult.Cleared) RecentlyUsed.clear(recentsSince(result.fromMinute))
         return result to shownAnew(op, im, result)
     }
 
@@ -600,9 +610,41 @@ class EngineBridge {
     /** [EngineDoors.withheld]; none before the engines are made, as no text of theirs is shown yet. */
     fun withheld(text: String): Boolean = made?.withheld(text) ?: false
 
+    /** [EngineDoors.withheldOf], as [withheld]. */
+    fun withheldOf(texts: List<String>): BooleanArray = made?.withheldOf(texts) ?: BooleanArray(texts.size)
+
     companion object {
-        /** One a process, as a late engine's writes are; builds with the Rust engine set its [EngineChoice.rust] and [EngineChoice.rustWanted]. */
-        val choice = EngineChoice(EngineBridge::kotlinEngines)
+        // what [unloadable] may have queued for the next keyboard: stale once it is cleared
+        private val LATCHED_NOTICES = intArrayOf(R.string.engine_failed_to_load, R.string.pack_text_needed_short, R.string.pack_text_damaged, R.string.engine_unloadable)
+
+        /** The engine each host makes, Rust's ([RustEngineSetup.make]); a JVM test's is Kotlin's (KotlinBridgeEngines). */
+        @VisibleForTesting
+        internal var engineMaker: (EngineBridge) -> EngineDoors = if (Build.FINGERPRINT == ROBOLECTRIC) kotlinMaker() else RustEngineSetup::make
+
+        // by name: the app's own sources name no Kotlin engine
+        @Suppress("UNCHECKED_CAST")
+        private fun kotlinMaker() = Class.forName("org.fcitx.fcitx5.android.core.KotlinBridgeEngines")
+            .getDeclaredField("INSTANCE").get(null) as (EngineBridge) -> EngineDoors
+
+        private const val ROBOLECTRIC = "robolectric"
+
+        /** One a process, as a late engine's writes are. */
+        val slot = EngineSlot<EngineBridge>({ engineMaker(it) })
+
+        @Volatile
+        private var down = false
+
+        // a RustEngines finds it broke at the first door that fails, which may be a page's that never passes the getter
+        @Volatile
+        private var current: EngineDoors? = null
+
+        /** No engine to type with: its library did not load, or it broke opening (remade, or given up). For the pages' words. */
+        val engineDown: Boolean get() = down || current?.broken == true
+
+        /** Why the engine made last is [EngineUnavailable]; null once one is made. For the developer page and the probe. */
+        @Volatile
+        var loadFailed: Throwable? = null
+            private set
 
         // one latch whichever input method is written on: the recognizer's readings are pinyin's data
         private const val HANDWRITING = "handwriting"
@@ -622,8 +664,8 @@ class EngineBridge {
         private const val DICTIONARIES = "dictionaries"
         private const val LIBIME_DICTIONARY = "user.dict"
         private const val LIBIME_HISTORY = "user.history"
-        // OpenCC 1.2.0's character tables: see simplifier()
-        private const val TRADITIONAL_TABLE = "learn/TSCharacters.txt"
-        private const val SIMPLIFIED_TABLE = "learn/STCharacters.txt"
+        // OpenCC 1.2.0's character tables: KotlinBridgeEngines' simplifier
+        internal const val TRADITIONAL_TABLE = "learn/TSCharacters.txt"
+        internal const val SIMPLIFIED_TABLE = "learn/STCharacters.txt"
     }
 }

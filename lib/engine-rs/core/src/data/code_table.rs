@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::{BitPacked, Bytes, DataError, DataFile, Result, ensure};
+use std::collections::HashMap;
 use std::ops::Range;
 
 /// Strings as one run of UTF-16 units cut by offsets, read in place (`engine/data/StringTable.kt`).
@@ -33,25 +34,57 @@ impl<'a> StringTable<'a> {
         u16::from_le_bytes([self.chars[o], self.chars[o + 1]])
     }
 
-    pub fn get(&self, i: usize) -> Vec<u16> {
+    /// String [i]'s UTF-16 as stored, little-endian: its offsets unpacked once for a walk of its units.
+    #[inline]
+    pub fn units(&self, i: usize) -> Units<'a> {
         let (start, end) = (self.offsets.get(i) as usize, self.offsets.get(i + 1) as usize);
-        self.chars[start * 2..end * 2].chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect()
+        Units(&self.chars[start * 2..end * 2])
+    }
+
+    pub fn get(&self, i: usize) -> Vec<u16> {
+        self.units(i).iter().collect()
     }
 
     /// `compare`: by UTF-16 unit, then length, as Kotlin's `String.compareTo`.
     pub fn compare(&self, i: usize, key: &[u16]) -> std::cmp::Ordering {
-        let n = self.length(i);
-        for (k, &c) in key.iter().enumerate().take(n) {
-            let d = self.char(i, k).cmp(&c);
+        let units = self.units(i);
+        for (k, &c) in key.iter().enumerate().take(units.len()) {
+            let d = units.at(k).cmp(&c);
             if d.is_ne() {
                 return d;
             }
         }
-        n.cmp(&key.len())
+        units.len().cmp(&key.len())
     }
 
     pub fn starts_with(&self, i: usize, prefix: &[u16]) -> bool {
-        self.length(i) >= prefix.len() && prefix.iter().enumerate().all(|(k, &c)| self.char(i, k) == c)
+        let units = self.units(i);
+        units.len() >= prefix.len() && prefix.iter().enumerate().all(|(k, &c)| units.at(k) == c)
+    }
+}
+
+/// One string of a [StringTable], read in place.
+#[derive(Clone, Copy)]
+pub struct Units<'a>(&'a [u8]);
+
+impl Units<'_> {
+    #[inline]
+    pub fn len(&self) -> usize {
+        self.0.len() / 2
+    }
+
+    #[inline]
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    #[inline]
+    pub fn at(&self, k: usize) -> u16 {
+        u16::from_le_bytes([self.0[2 * k], self.0[2 * k + 1]])
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = u16> + '_ {
+        self.0.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]]))
     }
 }
 
@@ -123,13 +156,14 @@ impl<'a> CodeTable<'a> {
         Ok(CodeTable { header, rules, buf, codes, texts })
     }
 
+    /// For a loop over many entries: the view made once, not at each unit.
     #[inline]
-    fn codes(&self) -> StringTable<'_> {
+    pub fn codes(&self) -> StringTable<'_> {
         self.codes.over(&self.buf)
     }
 
     #[inline]
-    fn texts(&self) -> StringTable<'_> {
+    pub fn texts(&self) -> StringTable<'_> {
         self.texts.over(&self.buf)
     }
 
@@ -249,14 +283,19 @@ fn ordered_meta(s: &[u8]) -> Result<Vec<(String, String)>> {
     ensure!(s.len() <= MAX_META_BYTES, "meta section of {} bytes", s.len());
     let text = String::from_utf8_lossy(s);
     let mut out: Vec<(String, String)> = Vec::new();
+    // each key's place in out: a scan of out per line was quadratic in a long meta
+    let mut at: HashMap<&str, usize> = HashMap::new();
     for line in text.split('\n').filter(|l| !l.is_empty()) {
         let Some(eq) = line.find('=') else {
             return Err(DataError(format!("bad meta line \"{line}\"")));
         };
         let (k, v) = (&line[..eq], &line[eq + 1..]);
-        match out.iter_mut().find(|(key, _)| key == k) {
-            Some(e) => e.1 = v.to_string(),
-            None => out.push((k.to_string(), v.to_string())),
+        match at.get(k) {
+            Some(&i) => out[i].1 = v.to_string(),
+            None => {
+                at.insert(k, out.len());
+                out.push((k.to_string(), v.to_string()));
+            }
         }
     }
     Ok(out)
@@ -310,5 +349,12 @@ pub(crate) mod tests {
         let owned = CodeTable::owning(buf.clone(), true).unwrap();
         assert_eq!(owned.exact_range(&utf16("ab")), 1..3);
         assert_eq!((0..5).map(|i| owned.text(i)).collect::<Vec<_>>(), (0..5).map(|i| t.text(i)).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn a_key_listed_twice_keeps_its_first_place_and_last_value() {
+        let meta = ordered_meta(b"b=1\na=2\nb=3\nc=\xff\n").unwrap();
+        let kv = |k: &str, v: &str| (k.to_string(), v.to_string());
+        assert_eq!(meta, [kv("b", "3"), kv("a", "2"), kv("c", "\u{fffd}")]);
     }
 }

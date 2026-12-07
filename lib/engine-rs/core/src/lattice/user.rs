@@ -45,6 +45,11 @@ pub trait UserWords {
         false
     }
 
+    /// Unique to this one in the process, to key what is cached of it; None: nothing kept.
+    fn serial(&self) -> Option<i64> {
+        None
+    }
+
     fn for_each_merged_of_text(&self, _text: &[u16], _visit: &mut dyn FnMut(i32)) {}
 
     /// Any merged word is the user's choice: a walker cutting a node's words at a limit looks past it.
