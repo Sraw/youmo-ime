@@ -16,7 +16,12 @@ import org.fcitx.fcitx5.android.pack.PackKind
  * through the host): the phone locked, no engine, no text pack; null when none of these, the caller's own words then.
  */
 @StringRes
-fun engineMissing(ctx: Context): Int? = engineMissing(UserManagerCompat.isUserUnlocked(ctx), EngineBridge.engineDown, PackStore.ready(PackKind.TEXT))
+fun engineMissing(ctx: Context): Int? = engineMissing(
+    UserManagerCompat.isUserUnlocked(ctx),
+    // the library not loading is known from the packs before any engine was tried: no "import the text pack" then
+    EngineBridge.engineDown || PackStore.unloaded,
+    PackStore.ready(PackKind.TEXT),
+)
 
 @StringRes
 internal fun engineMissing(unlocked: Boolean, engineDown: Boolean, textPack: Boolean): Int? = when {

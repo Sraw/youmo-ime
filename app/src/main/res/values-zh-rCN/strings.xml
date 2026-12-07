@@ -1554,6 +1554,7 @@
     <string name="pack_not_a_pack">%1$s 不是幽默输入法的资源包</string>
     <string name="pack_bad_signature">%1$s：签名不对。不是给这个应用发布的资源包，或者文件已损坏，请重新下载。</string>
     <string name="pack_bad_file">%1$s：其中的文件 %2$s 已损坏，请重新下载。</string>
+    <string name="pack_unlisted_file">%1$s：包里有不该有的文件，请重新下载。</string>
     <string name="pack_incompatible_old">%1$s 是%2$s v%3$d，这个版本的应用需要 v%4$d 或更新的。</string>
     <string name="pack_incompatible_new">%1$s 是%2$s v%3$d，是给更新版应用的：请先更新幽默输入法。</string>
     <string name="pack_no_space">空间不够，导入 %1$s 需要 %2$s 可用空间，现在只有 %3$s。</string>

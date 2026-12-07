@@ -209,10 +209,19 @@ object PackImports {
         }
     }
 
+    // youmo-pack's shelf::UNLISTED: BadFile's path for a file the manifest does not list
+    private const val UNLISTED = "?"
+
     private fun refused(context: Context, file: String, why: Refusal): String = when (why) {
         is Refusal.NotAPack -> context.getString(R.string.pack_not_a_pack, file)
         is Refusal.BadSignature -> context.getString(R.string.pack_bad_signature, file)
-        is Refusal.BadFile -> context.getString(R.string.pack_bad_file, file, why.path)
+        // a file the manifest does not list is not named (the name is the sender's)
+        is Refusal.BadFile -> if (why.path == UNLISTED) {
+            context.getString(R.string.pack_unlisted_file, file)
+        } else {
+            context.getString(R.string.pack_bad_file, file, why.path)
+        }
+        is Refusal.Unreadable if PackStore.unloaded -> context.getString(R.string.engine_unavailable_here)
         is Refusal.Incompatible -> if (why.needed.needsNewerApp(why.manifest)) {
             context.getString(R.string.pack_incompatible_new, file, sentenceName(context, why.manifest), why.manifest.version)
         } else {

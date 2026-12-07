@@ -1,0 +1,111 @@
+//! When to open an engine and what to fall back to, the same on every platform: a pack that did not open is not
+//! tried again until its file changes (a new import); a learning store that is busy or cannot be had is no fault of
+//! the pack, so the engine opens on memory alone and says it does not keep what it learns.
+
+use crate::typist::{Level, OpenError, Typist};
+use std::fs::{File, Metadata};
+use std::os::unix::fs::MetadataExt;
+use std::path::Path;
+use std::sync::Mutex;
+use std::time::Duration;
+use youmo_pack::DataSource;
+
+/// A pack file as it is now: an import renames another file over it, which changes these.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Stamp {
+    dev: u64,
+    ino: u64,
+    size: u64,
+    modified_ns: i64,
+    base: u64,
+}
+
+impl Stamp {
+    fn of(m: &Metadata, base: u64) -> Stamp {
+        Stamp {
+            dev: m.dev(),
+            ino: m.ino(),
+            size: m.size(),
+            modified_ns: m.mtime().saturating_mul(1_000_000_000).saturating_add(m.mtime_nsec()),
+            base,
+        }
+    }
+}
+
+#[derive(Default)]
+pub struct Opener {
+    failed: Mutex<Option<Stamp>>,
+}
+
+impl Opener {
+    pub fn new() -> Opener {
+        Opener::default()
+    }
+
+    /// The engine over the pack at [data] (or a directory of its files); None when this same pack failed before.
+    /// [Typist::keeps] says whether it learns into [user_dir] or in memory alone.
+    pub fn open(
+        &self,
+        data: &Path,
+        user_dir: Option<&Path>,
+        offset_ms: i32,
+        wait: Duration,
+    ) -> Result<Option<Typist>, String> {
+        let stamp =
+            std::fs::metadata(data).map(|m| Stamp::of(&m, 0)).map_err(|e| format!("{}: {e}", data.display()))?;
+        self.attempt(stamp, || DataSource::open(data), user_dir, offset_ms, wait, &data.display().to_string())
+    }
+
+    /// The same over a pack lying in [file] from [base] for [size] bytes, as a HAP's rawfile.
+    pub fn open_within(
+        &self,
+        file: File,
+        base: u64,
+        size: u64,
+        name: &str,
+        user_dir: Option<&Path>,
+        offset_ms: i32,
+        wait: Duration,
+    ) -> Result<Option<Typist>, String> {
+        let stamp = file.metadata().map(|m| Stamp::of(&m, base)).map_err(|e| format!("{name}: {e}"))?;
+        self.attempt(stamp, || DataSource::open_within(file, base, size, name), user_dir, offset_ms, wait, name)
+    }
+
+    fn attempt(
+        &self,
+        stamp: Stamp,
+        source: impl FnOnce() -> std::io::Result<DataSource>,
+        user_dir: Option<&Path>,
+        offset_ms: i32,
+        wait: Duration,
+        name: &str,
+    ) -> Result<Option<Typist>, String> {
+        let mut failed = self.failed.lock().unwrap_or_else(|p| p.into_inner());
+        if *failed == Some(stamp) {
+            return Ok(None);
+        }
+        let opened = source().map_err(|e| OpenError::Failed(format!("{name}: {e}"))).and_then(|source| {
+            let again = source.try_clone().ok();
+            // over's only errors are the learning store's (the data opened above): any of them, learn in memory
+            match (Typist::over(source, user_dir, offset_ms, wait), again) {
+                (Ok(typist), _) => Ok(typist),
+                (Err(e), Some(again)) if user_dir.is_some() => {
+                    let typist = Typist::over(again, None, offset_ms, Duration::ZERO)?;
+                    typist.log(Level::Warn, "learning in memory: the store did not open", &e.to_string());
+                    Ok(typist)
+                }
+                (Err(e), _) => Err(e),
+            }
+        });
+        match opened {
+            Ok(o) => {
+                *failed = None;
+                Ok(Some(o))
+            }
+            Err(e) => {
+                *failed = Some(stamp);
+                Err(e.to_string())
+            }
+        }
+    }
+}

@@ -422,7 +422,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val text = PackStore.status(PackKind.TEXT)
         textBuilt = text is PackStatus.Ready
         voiceBuilt = PackStore.ready(PackKind.VOICE)
-        if (!textBuilt) newInputView.overKeys(PackGateView(this, theme, text), underBar = false)
+        // the library not loading is no pack to import: the bar says the engine failed and the keys go to the app
+        if (!textBuilt && !PackStore.unloaded) newInputView.overKeys(PackGateView(this, theme, text), underBar = false)
         // end the hold first: detaching sends it a cancel that would drop what was heard
         endVoiceHold()
         SceneTrace.section("setInputView") {

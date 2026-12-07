@@ -110,6 +110,17 @@ jobs:
           cargo clippy --locked --all-targets --all-features -- -D warnings
           cargo test --locked --all-features
 
+      # ffi-ohos's N-API glue is built for HarmonyOS alone, so the steps above never compile it: linted for its target,
+      # which needs no SDK to check (OHOS_NDK_HOME only names where a link would look)
+      - name: Lint the HarmonyOS binding
+        if: success() || failure()
+        working-directory: lib/engine-rs
+        env:
+          OHOS_NDK_HOME: /nonexistent
+        run: |
+          rustup target add aarch64-unknown-linux-ohos
+          cargo clippy --locked --target aarch64-unknown-linux-ohos -p youmo-engine-ohos -- -D warnings
+
       # uat.py's record keeping (attempts, flakes, the JVM cases' run file), no device
       - name: Run UAT tool tests
         if: success() || failure()

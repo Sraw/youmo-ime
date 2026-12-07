@@ -1,0 +1,6 @@
+{
+  "name": "libyoumo_ohos.so",
+  "types": "./index.d.ts",
+  "version": "0.0.1",
+  "description": "The Rust engine's N-API surface (lib/engine-rs/ffi-ohos)"
+}

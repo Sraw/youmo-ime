@@ -1,0 +1,91 @@
+# 幽默输入法 for HarmonyOS (first test build)
+
+An ArkTS project: the app (`EntryAbility`, one page saying how to turn the keyboard on) and the input method
+(`InputMethodExtensionAbility` `YoumoIme`, one fixed soft keyboard panel). Typing goes to the Rust engine through
+`libyoumo_ohos.so` (`lib/engine-rs/ffi-ohos`, N-API by napi-ohos): one call a key, a reply with what to delete,
+commit and show. The design and the test plan: `dev/design/port-ohos.md` in the main clone.
+
+What it does: 26-key full pinyin, the candidate bar with its next page, learning (`files/engine`), ，。, space,
+Backspace (repeats while held) and Enter (labelled with the field's action). Email, URL, number, phone, date and
+one-time-code fields type keys as they are (`,` `.`), as password fields do. Nothing else yet (no 九键, 双拼, English, voice, handwriting, settings, long press).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `AppScope/app.json5` | bundle `io.github.sraw.youmo`, version |
+| `build-profile.json5` | one product, HarmonyOS, API 20 (6.0.0) and up, target API 24; no signing config (never put one here: see "Signing") |
+| `hvigorfile.ts` | signs with `~/.ohos/config/youmo-signing.json` (or `YOUMO_OHOS_SIGNING`) if it is there, through hvigor's `overrides.signingConfig` |
+| `entry/src/main/module.json5` | the app's ability and the `inputMethod` extension with its subtype (`profile/input_method_config.json`) |
+| `entry/src/main/ets/ime/YoumoIme.ets` | the extension: the panel, `inputStart`/`inputStop` |
+| `entry/src/main/ets/ime/Typing.ets` | keys to the engine, its reply applied to the field (`InputClient`) |
+| `entry/src/main/ets/ime/KeyboardPage.ets` | the keyboard: the bar and the keys |
+| `entry/src/main/ets/pages/Index.ets` | the app's page: how to turn the input method on |
+| `entry/src/main/resources/rawfile/text.youmopack` | the text pack, put there by `tools/build-hap.sh` (`TEXT_PACK`), not committed: the input method runs in a sandbox of its own and cannot see the app's files, so the pack comes in the HAP and is mapped in place (`Engine.within` over `getRawFdSync`) |
+| `entry/src/main/cpp/types/libyoumo_ohos/` | the library's `.d.ts`, by hand (napi-ohos writes none without its CLI) |
+| `entry/libs/arm64-v8a/libyoumo_ohos.so` | built by `tools/build-so.sh`, not committed |
+| `tools/ohos-cc.sh` | cargo's linker for `aarch64-unknown-linux-ohos`: the SDK's clang and sysroot |
+
+## Build (no Huawei login needed)
+
+Needs DevEco Studio (its SDK, node, ohpm and hvigor; `DEVECO` if not in /Applications) and rustup's stable with
+`rustup target add aarch64-unknown-linux-ohos`.
+
+```sh
+TEXT_PACK=<youmo-text-v1.youmopack> harmony/tools/build-hap.sh   # the steps below; BUILD_MODE=release for a release build
+```
+
+Step by step, what the script runs:
+
+```sh
+D=/Applications/DevEco-Studio.app/Contents
+export DEVECO_SDK_HOME=$D/sdk PATH=$D/tools/node/bin:$D/tools/ohpm/bin:$PATH
+
+# 1. the Rust library (OHOS_NDK_HOME for napi-build-ohos, the linker script for cargo), stripped into entry/libs
+harmony/tools/build-so.sh
+#    = cd lib/engine-rs && OHOS_NDK_HOME=$D/sdk/default/openharmony \
+#      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_OHOS_LINKER=$PWD/../../harmony/tools/ohos-cc.sh \
+#      cargo build --locked -p youmo-engine-ohos --target aarch64-unknown-linux-ohos --release
+#      $D/sdk/default/openharmony/native/llvm/bin/llvm-strip -o harmony/entry/libs/arm64-v8a/libyoumo_ohos.so \
+#      target/aarch64-unknown-linux-ohos/release/libyoumo_ohos.so
+
+# 2. packages (none remote today; the .so's types are a local file package)
+cd harmony && ohpm install
+
+# 3. the HAP (the first run installs pnpm for hvigor, from the network)
+$D/tools/hvigor/bin/hvigorw assembleHap --mode module -p module=entry@default -p product=default \
+  -p buildMode=debug --no-daemon
+# → entry/build/default/outputs/default/entry-default-unsigned.hap
+```
+
+The engine's own tests run on this machine: `cd lib/engine-rs && cargo test -p youmo-engine-ohos`. The typist on
+a real pack: `cargo run --release -p youmo-engine-ohos --example type -- <text.youmopack> nihao zhongguo`.
+
+## Signing
+
+The emulator installs the unsigned HAP; a phone needs a signed one (error 9568320 otherwise). The signing material
+names this machine's key files and holds their passwords, so it never goes into `build-profile.json5`:
+
+1. DevEco Studio (logged in to a Huawei account) → File → Project Structure → Signing Configs → Automatically
+   generate signature. It writes a `signingConfigs` entry into `build-profile.json5`.
+2. Move that entry out: its `type` and `material` into `~/.ohos/config/youmo-signing.json` (mode 600), as
+   `{ "type": "HarmonyOS", "material": { "certpath": …, "keyAlias": …, "keyPassword": …, "profile": …, "signAlg": …,
+   "storeFile": …, "storePassword": … } }`; then put `build-profile.json5` back: `git update-index --no-skip-worktree harmony/build-profile.json5 && git checkout harmony/build-profile.json5 && git update-index --skip-worktree harmony/build-profile.json5` (with skip-worktree set, a bare `git checkout` of the file fails and the passwords stay in it).
+   `hvigorfile.ts` reads the file (another path: `YOUMO_OHOS_SIGNING`) and signs with it; without it the build is unsigned.
+3. In case DevEco writes the entry again: `git update-index --skip-worktree harmony/build-profile.json5` in each
+   worktree keeps `git add -A`/`commit -a` from taking it.
+
+## Install and try
+
+1. Device Manager → a phone image of API 20 or later → download, start (or a phone in developer mode; its UDID must be
+   in the debug profile: let DevEco sign again with the phone connected).
+2. Build (`tools/build-hap.sh`) → `entry-default-unsigned.hap`, and `entry-default-signed.hap` when signing is set.
+3. ```sh
+   hdc=$D/sdk/default/openharmony/toolchains/hdc
+   $hdc list targets
+   $hdc install -r entry/build/default/outputs/default/entry-default-signed.hap
+   $hdc shell ime -e io.github.sraw.youmo -f     # enable in full mode: in basic mode (the default) the panel is refused
+   $hdc shell ime -s io.github.sraw.youmo        # switch to it
+   $hdc shell hilog | grep youmo                 # the keyboard's and the engine's messages (the engine's text is private)
+   ```
+   The app's page has a multi-line field and email, URL and number fields to try it in.

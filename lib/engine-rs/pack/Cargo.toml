@@ -1,0 +1,27 @@
+[package]
+name = "youmo-pack"
+description = "The resource packs: where a pack's files lie, its signed manifest checked, an import installed (ime-core's PackShelf)"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.98"
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "youmo_pack"
+
+[dependencies]
+ed25519-dalek = { version = "2", default-features = false }
+miniz_oxide = "0.8"
+serde_json = "1"
+sha2 = { version = "0.10", default-features = false }
+
+[dev-dependencies]
+ed25519-dalek = { version = "2", default-features = false, features = ["zeroize"] }
+
+[features]
+# trusts the committed test key: debug/simulator builds only
+test-key = []
+
+[lints]
+workspace = true

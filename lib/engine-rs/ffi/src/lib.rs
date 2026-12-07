@@ -9,6 +9,7 @@ mod jni_door;
 mod listener;
 mod mapped;
 mod owner;
+mod pack_door;
 mod text;
 
 #[cfg(test)]
