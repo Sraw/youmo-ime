@@ -1,0 +1,6 @@
+platform	plain	12582912
+file	skin.zip
+in	a/b/extension.json	157fc29aa7e2c2d6
+in	a/b/stylesheets/day.json	4d1eaf052f4246bb
+===
+error	UNKNOWN	

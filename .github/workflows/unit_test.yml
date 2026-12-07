@@ -109,6 +109,8 @@ jobs:
           cargo clippy --locked --all-targets -- -D warnings
           cargo clippy --locked --all-targets --all-features -- -D warnings
           cargo test --locked --all-features
+          # a skin's deepest includes on a 1 MB stack, with the optimisation the app's builds have (debug frames are larger)
+          cargo test --locked --profile android-dev -p youmo-scene --test skin_parts deep_includes
 
       # ffi-ohos's N-API glue is built for HarmonyOS alone, so the steps above never compile it: linted for its target,
       # which needs no SDK to check (OHOS_NDK_HOME only names where a link would look)

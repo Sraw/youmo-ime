@@ -1,0 +1,6 @@
+platform	sealed	12582912
+file	a.zip
+in	a.ssf	7131beb0b2289022
+in	b.ssf	7131beb0b2289022
+===
+error	UNKNOWN	

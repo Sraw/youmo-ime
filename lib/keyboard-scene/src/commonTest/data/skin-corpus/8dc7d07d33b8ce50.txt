@@ -1,0 +1,364 @@
+platform	plain	12582912
+file	file
+in	trime.yaml	c442d69e87b33513
+in	wave.trime.yaml	7afbb4c3f6f38d8d
+===
+name	Wave
+note	TEXT_SIZE
+layout	qwerty	7202
+<?xml version="1.0" encoding="UTF-8"?>
+<keyboard xmlns="https://youmo-ime/layout/1" id="qwerty" name="26 键" family="letters" on-split="split">
+  <meta min-app="0.6.3"/>
+  <defaults kind="letter" text-size="23"/>
+  <row split="halves">
+    <key id="q" label="{case:q}" send="q" shortcut="full/q" width="1">
+      <variant when="roots" label="{root:q}"/>
+    </key>
+    <key id="w" label="{case:w}" send="w" shortcut="full/w" width="1">
+      <variant when="roots" label="{root:w}"/>
+    </key>
+    <key id="e" label="{case:e}" send="e" shortcut="full/e" width="1">
+      <variant when="roots" label="{root:e}"/>
+    </key>
+    <key id="r" label="{case:r}" send="r" shortcut="full/r" width="1">
+      <variant when="roots" label="{root:r}"/>
+    </key>
+    <key id="t" label="{case:t}" send="t" shortcut="full/t" width="1">
+      <variant when="roots" label="{root:t}"/>
+    </key>
+    <key id="y" label="{case:y}" send="y" shortcut="full/y" width="1">
+      <variant when="roots" label="{root:y}"/>
+    </key>
+    <key id="u" label="{case:u}" send="u" shortcut="full/u" width="1">
+      <variant when="roots" label="{root:u}"/>
+    </key>
+    <key id="i" label="{case:i}" send="i" shortcut="full/i" width="1">
+      <variant when="roots" label="{root:i}"/>
+    </key>
+    <key id="o" label="{case:o}" send="o" shortcut="full/o" width="1">
+      <variant when="roots" label="{root:o}"/>
+    </key>
+    <key id="p" label="{case:p}" send="p" shortcut="full/p" width="1">
+      <variant when="roots" label="{root:p}"/>
+    </key>
+  </row>
+  <row split="halves">
+    <key id="a" label="{case:a}" send="a" shortcut="full/a" width="1">
+      <variant when="roots" label="{root:a}"/>
+    </key>
+    <key id="s" label="{case:s}" send="s" shortcut="full/s" width="1">
+      <variant when="roots" label="{root:s}"/>
+    </key>
+    <key id="d" label="{case:d}" send="d" shortcut="full/d" width="1">
+      <variant when="roots" label="{root:d}"/>
+    </key>
+    <key id="f" label="{case:f}" send="f" shortcut="full/f" width="1">
+      <variant when="roots" label="{root:f}"/>
+    </key>
+    <key id="g" label="{case:g}" send="g" shortcut="full/g" width="1">
+      <variant when="roots" label="{root:g}"/>
+    </key>
+    <key id="h" label="{case:h}" send="h" shortcut="full/h" width="1">
+      <variant when="roots" label="{root:h}"/>
+    </key>
+    <key id="j" label="{case:j}" send="j" shortcut="full/j" width="1">
+      <variant when="roots" label="{root:j}"/>
+    </key>
+    <key id="k" label="{case:k}" send="k" shortcut="full/k" width="1">
+      <variant when="roots" label="{root:k}"/>
+    </key>
+    <key id="l" label="{case:l}" send="l" shortcut="full/l" width="1">
+      <variant when="roots" label="{root:l}"/>
+    </key>
+    <key id="semicolon" when="ime=shuangpin scheme-types=semicolon !split, table-extra=semicolon" label=";" role="semicolon" send=";" mark="false" split="after" width="1"/>
+    <key id="star" when="table-extra=star" label="*" role="star" send="*" mark="false" split="after" width="1"/>
+  </row>
+  <row split="halves">
+    <key id="shift" when="!table !composing, table !table-lookup" icon="{shift-icon}" kind="function" role="shift" a11y="a11y_key_shift" send="caps" double-tap="caps:lock" shortcut="shift" width="1.5"/>
+    <key id="apostrophe" when="composing !table" label="分词" kind="function" role="apostrophe" text-size="16" a11y="a11y_key_separator" send="'" shortcut="separator" width="1.5"/>
+    <key id="lookup" when="table table-lookup !looking-up" label="拼" kind="function" role="lookup" text-size="18" text-style="bold" send="code:U+F0104" width="1.5"/>
+    <key id="lookup-on" when="table table-lookup looking-up" label="拼" kind="enter" role="lookup-on" text-size="18" text-style="bold" face="keep" send="code:U+F0104" width="1.5"/>
+    <key id="z" label="{case:z}" send="z" shortcut="full/z" width="1">
+      <variant when="roots" label="{root:z}"/>
+    </key>
+    <key id="x" label="{case:x}" send="x" shortcut="full/x" width="1">
+      <variant when="roots" label="{root:x}"/>
+    </key>
+    <key id="c" label="{case:c}" send="c" shortcut="full/c" width="1">
+      <variant when="roots" label="{root:c}"/>
+    </key>
+    <key id="v" label="{case:v}" send="v" shortcut="full/v" width="1">
+      <variant when="roots" label="{root:v}"/>
+    </key>
+    <key id="b" label="{case:b}" send="b" shortcut="full/b" width="1">
+      <variant when="roots" label="{root:b}"/>
+    </key>
+    <key id="n" label="{case:n}" send="n" shortcut="full/n" width="1">
+      <variant when="roots" label="{root:n}"/>
+    </key>
+    <key id="m" label="{case:m}" send="m" shortcut="full/m" width="1">
+      <variant when="roots" label="{root:m}"/>
+    </key>
+    <key id="backspace" icon="backspace" kind="function" role="backspace" a11y="a11y_key_backspace" sound="delete" send="sym:BackSpace" swipe-axis="both" repeat="true" shortcut="backspace" width="1.5"/>
+  </row>
+  <row>
+    <key id="symbols" label="符" kind="function" role="symbols" text-size="16" text-style="bold" send="layout:Symbol" shortcut="symbols" width="1.2"/>
+    <key id="numbers" label="123" kind="function" role="numbers" text-size="16" text-style="bold" send="layout:Number" shortcut="numbers" width="1.2"/>
+    <key id="comma" when="!field=url|email" label="{comma}" kind="function" role="comma" send="," shortcut="comma" width="1"/>
+    <key id="slash" when="field=url" label="/" kind="function" role="slash" send="commit:/" mark="false" width="1">
+      <popup from="none"/>
+    </key>
+    <key id="at" when="field=email" label="@" kind="function" role="at" send="commit:@" mark="false" width="1">
+      <popup from="none"/>
+    </key>
+    <key id="space" label="{ime-name}" kind="space" role="space" text-size="13" face="special" sound="space" badge="{hold-badge}" send="sym:space" swipe-axis="both" shortcut="space" width="fill"/>
+    <key id="period" when="!field=url|email" label="{period}" kind="function" role="period" send="." shortcut="period" width="1"/>
+    <key id="dot" when="field=url|email" label="." kind="function" role="dot" send="commit:." mark="false" width="1">
+      <popup from="none"/>
+    </key>
+    <key id="domain" when="field=url|email" label=".com" kind="function" role="domain" text-size="16" send="commit:.com" mark="false" width="1.4">
+      <popup from="list" as-is="true">
+        <item text=".com"/>
+        <item text=".cn"/>
+        <item text=".net"/>
+        <item text=".org"/>
+      </popup>
+    </key>
+    <key id="lang" when="lang-key" icon="language" kind="letter" role="lang" class="alt-text" a11y="a11y_key_switch_language" send="lang" shortcut="lang" width="1"/>
+    <key id="enter" when="!composing, !table" icon="{return-icon}" kind="enter" role="enter" face="special" a11y="{return}" sound="return" send="sym:Return" shortcut="return" width="1.5">
+      <menu>
+        <item label="Emoji" icon="emoji" do="picker:"/>
+      </menu>
+    </key>
+    <key id="confirm" when="composing table" label="{confirm}" kind="enter" role="confirm" text-size="16" text-style="bold" face="keep" sound="return" send="sym:Return" shortcut="return" width="1.5">
+      <menu>
+        <item label="Emoji" icon="emoji" do="picker:"/>
+      </menu>
+    </key>
+  </row>
+</keyboard>
+
+xml	6801
+<?xml version="1.0" encoding="UTF-8"?>
+<theme xmlns="https://youmo-ime/theme/4" name="Wave" variants="light dark" version="4.0">
+  <meta author="Cy" version="1" min-app="0.6.0"/>
+  <colors>
+    <color name="background" value="#003366"/>
+    <color name="bar" value="#003366"/>
+    <color name="keyboard" value="#003366"/>
+    <color name="key" value="#336699"/>
+    <color name="keyText" value="#ffcc00"/>
+    <color name="candidateText" value="#ffcc00"/>
+    <color name="candidateLabel" value="alpha(#ffcc00, 70%)"/>
+    <color name="candidateComment" value="alpha(#ffcc00, 70%)"/>
+    <color name="altKey" value="#336699"/>
+    <color name="altKeyText" value="#ffcc00"/>
+    <color name="accentKey" value="#336699"/>
+    <color name="accentKeyText" value="#ffcc00"/>
+    <color name="keyPressHighlight" value="#33ffffff"/>
+    <color name="keyShadow" value="#33000000"/>
+    <color name="popupBackground" value="#336699"/>
+    <color name="popupText" value="#ffcc00"/>
+    <color name="spaceBar" value="#336699"/>
+    <color name="divider" value="alpha(#ffcc00, 12%)"/>
+    <color name="clipboardEntry" value="#336699"/>
+    <color name="genericActiveBackground" value="#ffcc00"/>
+    <color name="genericActiveForeground" value="#000000"/>
+    <color name="keyBorder" value="transparent"/>
+    <color name="keyHint" value="alpha(#ffcc00, 60%)"/>
+    <color name="toolbarIcon" value="#ffcc00"/>
+    <color name="first" value="#ffcc00"/>
+  </colors>
+  <colors variant="dark">
+    <color name="background" value="#000000"/>
+    <color name="bar" value="#000000"/>
+    <color name="keyboard" value="#000000"/>
+    <color name="key" value="#111111"/>
+    <color name="keyText" value="#eeeeee"/>
+    <color name="candidateText" value="#eeeeee"/>
+    <color name="candidateLabel" value="alpha(#eeeeee, 70%)"/>
+    <color name="candidateComment" value="alpha(#eeeeee, 70%)"/>
+    <color name="altKey" value="#111111"/>
+    <color name="altKeyText" value="#eeeeee"/>
+    <color name="accentKey" value="#111111"/>
+    <color name="accentKeyText" value="#eeeeee"/>
+    <color name="popupBackground" value="#111111"/>
+    <color name="popupText" value="#eeeeee"/>
+    <color name="spaceBar" value="#111111"/>
+    <color name="divider" value="alpha(#eeeeee, 12%)"/>
+    <color name="clipboardEntry" value="#111111"/>
+    <color name="genericActiveBackground" value="#eeeeee"/>
+    <color name="keyHint" value="alpha(#eeeeee, 60%)"/>
+    <color name="toolbarIcon" value="#eeeeee"/>
+    <color name="first" value="#eeeeee"/>
+  </colors>
+  <style select="keyboard" fill="@keyboard"/>
+  <style select="bar" fill="@bar"/>
+  <style select="panel" fill="@keyboard"/>
+  <style select="key" radius="8dp" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="2dp 1dp"/>
+  <style select="@compact key" inset="1dp 1dp"/>
+  <style select="key:pressed" overlay="@keyPressHighlight"/>
+  <style select="key" fill="#336699" color="#ffcc00"/>
+  <style select="key:pressed" fill="#003366" overlay="transparent"/>
+  <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="candidate" color="@candidateText"/>
+  <style select="candidate:first" color="@first"/>
+  <style select="candidate label" color="@candidateLabel"/>
+  <style select="candidate comment" color="@candidateComment"/>
+  <style select="candidates-divider" fill="transparent"/>
+  <style select="candidates-panel" fill="@keyboard"/>
+  <style select="preedit" color="@keyText" cursor-color="@first"/>
+  <style select="toolbar" icon-color="@toolbarIcon"/>
+  <style select="toolbar:selected" icon-color="@first"/>
+  <style select="preview" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>
+  <style select="menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
+  <style select="clipboard" fill="@clipboardEntry" color="@keyText"/>
+  <style select="picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="editing" fill="@altKey"/>
+  <style select="voice mic" fill="@first" icon-color="@genericActiveForeground"/>
+  <style select="@dark keyboard" fill="@keyboard"/>
+  <style select="@dark bar" fill="@bar"/>
+  <style select="@dark panel" fill="@keyboard"/>
+  <style select="@dark key" radius="8dp" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="2dp 1dp"/>
+  <style select="@dark @compact key" inset="1dp 1dp"/>
+  <style select="@dark key:pressed" overlay="@keyPressHighlight"/>
+  <style select="@dark key" fill="#111111" color="#eeeeee"/>
+  <style select="@dark key:pressed" fill="#000000" overlay="transparent" color="#eeeeee"/>
+  <style select="@dark key mark, @dark key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="@dark candidate" color="@candidateText"/>
+  <style select="@dark candidate:first" color="@first"/>
+  <style select="@dark candidate label" color="@candidateLabel"/>
+  <style select="@dark candidate comment" color="@candidateComment"/>
+  <style select="@dark candidates-divider" fill="transparent"/>
+  <style select="@dark candidates-panel" fill="@keyboard"/>
+  <style select="@dark preedit" color="@keyText" cursor-color="@first"/>
+  <style select="@dark toolbar" icon-color="@toolbarIcon"/>
+  <style select="@dark toolbar:selected" icon-color="@first"/>
+  <style select="@dark preview" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="@dark popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="@dark popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="@dark menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>
+  <style select="@dark menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
+  <style select="@dark clipboard" fill="@clipboardEntry" color="@keyText"/>
+  <style select="@dark picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="@dark picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="@dark editing" fill="@altKey"/>
+  <style select="@dark voice mic" fill="@first" icon-color="@genericActiveForeground"/>
+</theme>
+
+xmlWithLayouts	6801
+<?xml version="1.0" encoding="UTF-8"?>
+<theme xmlns="https://youmo-ime/theme/4" name="Wave" variants="light dark" version="4.0">
+  <meta author="Cy" version="1" min-app="0.6.3"/>
+  <colors>
+    <color name="background" value="#003366"/>
+    <color name="bar" value="#003366"/>
+    <color name="keyboard" value="#003366"/>
+    <color name="key" value="#336699"/>
+    <color name="keyText" value="#ffcc00"/>
+    <color name="candidateText" value="#ffcc00"/>
+    <color name="candidateLabel" value="alpha(#ffcc00, 70%)"/>
+    <color name="candidateComment" value="alpha(#ffcc00, 70%)"/>
+    <color name="altKey" value="#336699"/>
+    <color name="altKeyText" value="#ffcc00"/>
+    <color name="accentKey" value="#336699"/>
+    <color name="accentKeyText" value="#ffcc00"/>
+    <color name="keyPressHighlight" value="#33ffffff"/>
+    <color name="keyShadow" value="#33000000"/>
+    <color name="popupBackground" value="#336699"/>
+    <color name="popupText" value="#ffcc00"/>
+    <color name="spaceBar" value="#336699"/>
+    <color name="divider" value="alpha(#ffcc00, 12%)"/>
+    <color name="clipboardEntry" value="#336699"/>
+    <color name="genericActiveBackground" value="#ffcc00"/>
+    <color name="genericActiveForeground" value="#000000"/>
+    <color name="keyBorder" value="transparent"/>
+    <color name="keyHint" value="alpha(#ffcc00, 60%)"/>
+    <color name="toolbarIcon" value="#ffcc00"/>
+    <color name="first" value="#ffcc00"/>
+  </colors>
+  <colors variant="dark">
+    <color name="background" value="#000000"/>
+    <color name="bar" value="#000000"/>
+    <color name="keyboard" value="#000000"/>
+    <color name="key" value="#111111"/>
+    <color name="keyText" value="#eeeeee"/>
+    <color name="candidateText" value="#eeeeee"/>
+    <color name="candidateLabel" value="alpha(#eeeeee, 70%)"/>
+    <color name="candidateComment" value="alpha(#eeeeee, 70%)"/>
+    <color name="altKey" value="#111111"/>
+    <color name="altKeyText" value="#eeeeee"/>
+    <color name="accentKey" value="#111111"/>
+    <color name="accentKeyText" value="#eeeeee"/>
+    <color name="popupBackground" value="#111111"/>
+    <color name="popupText" value="#eeeeee"/>
+    <color name="spaceBar" value="#111111"/>
+    <color name="divider" value="alpha(#eeeeee, 12%)"/>
+    <color name="clipboardEntry" value="#111111"/>
+    <color name="genericActiveBackground" value="#eeeeee"/>
+    <color name="keyHint" value="alpha(#eeeeee, 60%)"/>
+    <color name="toolbarIcon" value="#eeeeee"/>
+    <color name="first" value="#eeeeee"/>
+  </colors>
+  <style select="keyboard" fill="@keyboard"/>
+  <style select="bar" fill="@bar"/>
+  <style select="panel" fill="@keyboard"/>
+  <style select="key" radius="8dp" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="2dp 1dp"/>
+  <style select="@compact key" inset="1dp 1dp"/>
+  <style select="key:pressed" overlay="@keyPressHighlight"/>
+  <style select="key" fill="#336699" color="#ffcc00"/>
+  <style select="key:pressed" fill="#003366" overlay="transparent"/>
+  <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="candidate" color="@candidateText"/>
+  <style select="candidate:first" color="@first"/>
+  <style select="candidate label" color="@candidateLabel"/>
+  <style select="candidate comment" color="@candidateComment"/>
+  <style select="candidates-divider" fill="transparent"/>
+  <style select="candidates-panel" fill="@keyboard"/>
+  <style select="preedit" color="@keyText" cursor-color="@first"/>
+  <style select="toolbar" icon-color="@toolbarIcon"/>
+  <style select="toolbar:selected" icon-color="@first"/>
+  <style select="preview" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>
+  <style select="menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
+  <style select="clipboard" fill="@clipboardEntry" color="@keyText"/>
+  <style select="picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="editing" fill="@altKey"/>
+  <style select="voice mic" fill="@first" icon-color="@genericActiveForeground"/>
+  <style select="@dark keyboard" fill="@keyboard"/>
+  <style select="@dark bar" fill="@bar"/>
+  <style select="@dark panel" fill="@keyboard"/>
+  <style select="@dark key" radius="8dp" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="2dp 1dp"/>
+  <style select="@dark @compact key" inset="1dp 1dp"/>
+  <style select="@dark key:pressed" overlay="@keyPressHighlight"/>
+  <style select="@dark key" fill="#111111" color="#eeeeee"/>
+  <style select="@dark key:pressed" fill="#000000" overlay="transparent" color="#eeeeee"/>
+  <style select="@dark key mark, @dark key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="@dark candidate" color="@candidateText"/>
+  <style select="@dark candidate:first" color="@first"/>
+  <style select="@dark candidate label" color="@candidateLabel"/>
+  <style select="@dark candidate comment" color="@candidateComment"/>
+  <style select="@dark candidates-divider" fill="transparent"/>
+  <style select="@dark candidates-panel" fill="@keyboard"/>
+  <style select="@dark preedit" color="@keyText" cursor-color="@first"/>
+  <style select="@dark toolbar" icon-color="@toolbarIcon"/>
+  <style select="@dark toolbar:selected" icon-color="@first"/>
+  <style select="@dark preview" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="@dark popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="@dark popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="@dark menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>
+  <style select="@dark menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
+  <style select="@dark clipboard" fill="@clipboardEntry" color="@keyText"/>
+  <style select="@dark picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="@dark picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="@dark editing" fill="@altKey"/>
+  <style select="@dark voice mic" fill="@first" icon-color="@genericActiveForeground"/>
+</theme>
+

@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.core.EngineBridge
 import org.fcitx.fcitx5.android.core.RustEngineSetup
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.rs.RustScenes
 import org.fcitx.fcitx5.android.engine.rs.slowEngineWrites
 
 /**
@@ -78,6 +79,7 @@ class RustEngineProbe : ContentProvider() {
             out.putInt("panics", AppPrefs.getInstance().internal.rustEnginePanics.getValue())
             out.putString("failed", EngineBridge.loadFailed?.toString() ?: "none")
             out.putInt("remakes", RustEngineSetup.remakes)
+            out.putInt("scenePanics", RustScenes.panics)
             val e = RustEngineSetup.current ?: return
             out.putString("kernel", e.kernel)
             out.putLong("busy", e.busy)

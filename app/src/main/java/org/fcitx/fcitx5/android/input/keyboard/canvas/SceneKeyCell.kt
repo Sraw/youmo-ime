@@ -14,6 +14,7 @@ import kotlin.math.roundToInt
 import org.fcitx.fcitx5.android.data.theme.BoardImages
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustScenes
 import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView
 import org.fcitx.fcitx5.android.scene.KeyNode
 import org.fcitx.fcitx5.android.scene.KeyState
@@ -24,14 +25,8 @@ import org.fcitx.fcitx5.android.scene.engine.Input
 import org.fcitx.fcitx5.android.scene.engine.LetterCase
 import org.fcitx.fcitx5.android.scene.engine.MarkSettings
 import org.fcitx.fcitx5.android.scene.engine.Part
-import org.fcitx.fcitx5.android.scene.engine.SceneBuilder
 import org.fcitx.fcitx5.android.scene.engine.Texts
-import org.fcitx.fcitx5.android.scene.layout.Key
 import org.fcitx.fcitx5.android.scene.layout.KeyAttrs
-import org.fcitx.fcitx5.android.scene.layout.Layout
-import org.fcitx.fcitx5.android.scene.layout.OnSplit
-import org.fcitx.fcitx5.android.scene.layout.Row
-import org.fcitx.fcitx5.android.scene.layout.RowSplit
 import org.fcitx.fcitx5.android.scene.theme.Argb
 import timber.log.Timber
 
@@ -195,13 +190,7 @@ open class SceneKeyCell(context: Context, theme: Theme, private val ownSize: Boo
             .let { if (ownSize) it.copy(compact = false, floating = null) else it }
             .let { if (states.isEmpty()) it else it.copy(states = mapOf(KEY to states)) }
             .copy(keyStyle = overPack())
-        val layout = Layout(
-            KEY, KEY, KEY, 1.0, OnSplit.None, KeyAttrs(),
-            listOf(Row(null, 0.0, 0.0, 1.0, null, RowSplit.Halves, KeyAttrs(), listOf(Key(KEY, null, attrs, null, emptyList(), 0)), 0)),
-            preview = false,
-            popups = false,
-        )
-        return when (val s = SceneBuilder(t, env, measurer, cascades = SceneThemes.cascades(t)).build(layout)) {
+        return when (val s = RustScenes.cell(t, attrs, env, measurer, SceneThemes.packOf(theme))) {
             is Parsed.Ok -> s.value
             is Parsed.Failed -> null.also { Timber.e("key cell: no scene of %s: %s; nothing drawn", attrs.label, s.problems) }
         }
@@ -217,7 +206,7 @@ open class SceneKeyCell(context: Context, theme: Theme, private val ownSize: Boo
             // a user's layout's styles its base's too, as there
             .copy(board = layout.id, base = layout.stylesOf, keyStyle = overPack(), landscape = b.landscape)
             .let { if (b.floating != null || b.split) it.copy(floating = b.floating ?: it.floating, split = b.split, density = it.density * b.resize) else it }
-        return when (val s = SceneBuilder(t, env, measurer, cascades = SceneThemes.cascades(t)).build(layout.layout, layout.fragments)) {
+        return when (val s = RustScenes.build(t, layout.layout, layout.fragments, env, measurer, SceneThemes.packOf(theme))) {
             is Parsed.Ok -> s.value.also { v -> if (v.keys.none { it.shortcut == b.shortcut }) Timber.e("key cell: no key of %s on %s", b.shortcut, b.layout) }
             is Parsed.Failed -> null.also { Timber.e("key cell: no scene of %s: %s; nothing drawn", b.layout, s.problems) }
         }

@@ -97,3 +97,8 @@ pub fn caught(payload: &(dyn std::any::Any + Send)) -> (String, String) {
     let trace = LAST.try_with(|l| l.borrow_mut().take()).ok().flatten().unwrap_or_else(|| message.clone());
     (message, trace)
 }
+
+/// Drops a panic's trace no door took (one caught inside a part that went on): whether there was one.
+pub fn forget_last() -> bool {
+    LAST.try_with(|l| l.borrow_mut().take()).ok().flatten().is_some()
+}

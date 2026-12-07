@@ -577,6 +577,12 @@ What holds the library to the app:
   `theme.xml`, the pixels of the files it writes, the confirmation's text, the export, `ThemeLayoutsToList` into
   `CustomLayouts`, the 0.6.0/0.6.3 `min-app` and an older app's refusal). A real skin, which the repository never
   holds, is tried by hand: `UAT_SKINS=<dir>` for ST-101 on a device.
+- The Rust port of a skin (`lib/engine-rs/scene/src/skin/`): those tests' conversions and their direct calls of `SkinYaml`,
+  `SkinJson`, `RimeCompose` and `SkinLayoutWriter` (`SkinCorpus`) are written to `commonTest/data/skin-corpus` by
+  `jvmTest -Psnapshots.record=true` and compared otherwise, so a Kotlin change not recorded anew fails there;
+  `scene/tests/skin_corpus.rs` makes each again byte for byte (`SKIN_CASE=<stem>`, `SKIN_ALL=1`, `SKIN_DUMP=<dir>`) and
+  converts the corpus cut and flipped; `scene/tests/skin_parts.rs` holds the other parts as ProtoWireTest, SkinPartsTest
+  and SkinIconsTest do, and 10⁵-key texts to a time.
 - `node web/theme-maker/dev/serve.mjs` serves `dev/engine.html`, a preview of any board, theme,
   size and form drawn by the engine; development only, never published.
 

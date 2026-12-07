@@ -285,7 +285,7 @@ class SkinFormatsTest {
 
     @Test
     fun yamlStructures() {
-        val y = SkinYaml.parse(
+        val y = SkinCorpus.yaml(
             """
             %YAML 1.1
             ---
@@ -337,19 +337,19 @@ class SkinFormatsTest {
 
     @Test
     fun yamlFlowOverLinesAndEscapes() {
-        val y = SkinYaml.parse("k: {a: \"q\\\"t\\n\",\n   b: [1,\n  2], c: , d: &n e, f: *n}\nnext: 1\n") as Map<*, *>
+        val y = SkinCorpus.yaml("k: {a: \"q\\\"t\\n\",\n   b: [1,\n  2], c: , d: &n e, f: *n}\nnext: 1\n") as Map<*, *>
         assertEquals(mapOf("a" to "q\"t\n", "b" to listOf("1", "2"), "c" to null, "d" to "e", "f" to "e"), y["k"])
         assertEquals("1", y["next"])
-        assertNull(SkinYaml.parse(""))
-        assertNull(SkinYaml.parse("# only\n---\n"))
-        assertEquals("plain", SkinYaml.parse("plain"))
-        assertEquals(listOf("a", null, "b"), SkinYaml.parse("[a, ~, b, }]"))
+        assertNull(SkinCorpus.yaml(""))
+        assertNull(SkinCorpus.yaml("# only\n---\n"))
+        assertEquals("plain", SkinCorpus.yaml("plain"))
+        assertEquals(listOf("a", null, "b"), SkinCorpus.yaml("[a, ~, b, }]"))
     }
 
     @Test
     fun yamlDepthIsHeld() {
         val deep = (0 until 300).joinToString("\n") { " ".repeat(it) + "k$it:" } + " end"
-        var m = SkinYaml.parse(deep)
+        var m = SkinCorpus.yaml(deep)
         var depth = 0
         while (m is Map<*, *>) {
             m = m.values.first()
@@ -357,9 +357,9 @@ class SkinFormatsTest {
         }
         assertTrue(depth in 2..SkinYaml.MAX_DEPTH + 2, "depth $depth")
         val brackets = "[".repeat(10_000) + "]".repeat(10_000)
-        SkinYaml.parse(brackets)
-        SkinYaml.parse("k: " + "{a: ".repeat(5_000))
-        SkinYaml.parse((0 until 2000).joinToString("\n") { "- ".repeat(it % 200) + "x" })
+        SkinCorpus.yaml(brackets)
+        SkinCorpus.yaml("k: " + "{a: ".repeat(5_000))
+        SkinCorpus.yaml((0 until 2000).joinToString("\n") { "- ".repeat(it % 200) + "x" })
     }
 
     @Test
@@ -368,8 +368,8 @@ class SkinFormatsTest {
         val rnd = Random(60)
         repeat(3000) {
             val s = buildString { repeat(rnd.nextInt(80)) { append(parts[rnd.nextInt(parts.size)]) } }
-            SkinYaml.parse(s)
-            SkinJson.parse(s)
+            SkinCorpus.yaml(s)
+            SkinCorpus.json(s)
         }
         // and a real theme cut anywhere, or with lines swapped, still a theme or a refusal
         repeat(400) {
@@ -386,13 +386,13 @@ class SkinFormatsTest {
     fun yamlLongChainsOfAnchorsAndTags() {
         // a line of 300000 anchors or tags: no deeper a call for each, nor the line's rest copied for each
         val n = 300_000
-        val block = SkinYaml.parse("a: " + "&x ".repeat(n) + "v\nb: *x\n") as Map<*, *>
+        val block = SkinCorpus.yaml("a: " + "&x ".repeat(n) + "v\nb: *x\n") as Map<*, *>
         assertEquals("v", block["a"])
         assertEquals("v", block["b"])
-        assertEquals("v", (SkinYaml.parse("a: " + "!t ".repeat(n) + "v\n") as Map<*, *>)["a"])
-        assertEquals(listOf("v", "v"), (SkinYaml.parse("a: [" + "&x ".repeat(n) + "v, *x]\n") as Map<*, *>)["a"])
+        assertEquals("v", (SkinCorpus.yaml("a: " + "!t ".repeat(n) + "v\n") as Map<*, *>)["a"])
+        assertEquals(listOf("v", "v"), (SkinCorpus.yaml("a: [" + "&x ".repeat(n) + "v, *x]\n") as Map<*, *>)["a"])
         // a chain over the block under it
-        assertEquals(mapOf("k" to "v"), (SkinYaml.parse("a: " + "&x !t ".repeat(n) + "\n  k: v\n") as Map<*, *>)["a"])
+        assertEquals(mapOf("k" to "v"), (SkinCorpus.yaml("a: " + "&x !t ".repeat(n) + "\n  k: v\n") as Map<*, *>)["a"])
     }
 
     @Test
@@ -494,32 +494,32 @@ class SkinFormatsTest {
         // an anchor of 1000 keys merged into 300 mappings: 300 000 copies asked, MAX_MERGED made
         val anchor = (0 until 1000).joinToString(", ") { "k$it: $it" }
         val text = "a: &a {$anchor}\nl:\n" + "- {<<: *a}\n".repeat(300)
-        val l = (SkinYaml.parse(text) as Map<*, *>)["l"] as List<*>
+        val l = (SkinCorpus.yaml(text) as Map<*, *>)["l"] as List<*>
         assertEquals(1000, (l[0] as Map<*, *>).size)
         val made = l.sumOf { (it as Map<*, *>).size }
         assertTrue(made <= SkinYaml.MAX_MERGED, "$made")
         // a block mapping's merge alike, a small one whole
-        assertEquals(mapOf("x" to "1", "y" to "2"), (SkinYaml.parse("b: &b {x: 1}\nc:\n  <<: *b\n  y: 2\n") as Map<*, *>)["c"])
+        assertEquals(mapOf("x" to "1", "y" to "2"), (SkinCorpus.yaml("b: &b {x: 1}\nc:\n  <<: *b\n  y: 2\n") as Map<*, *>)["c"])
     }
 
     @Test
     fun yamlCommentAfterAnEscapedQuote() {
         // the \" inside the quotes ends nothing: the # is the text's, not a comment
-        assertEquals("a \" b # c", (SkinYaml.parse("k: \"a \\\" b # c\"\n") as Map<*, *>)["k"])
+        assertEquals("a \" b # c", (SkinCorpus.yaml("k: \"a \\\" b # c\"\n") as Map<*, *>)["k"])
     }
 
     @Test
     fun json() {
-        val j = SkinJson.parse("""{"a": [1, -2.5e3, true, false, null], "b": "\u4e2d\"\\\/\n", "c": {}, "d": [],}""") as Map<*, *>
+        val j = SkinCorpus.json("""{"a": [1, -2.5e3, true, false, null], "b": "\u4e2d\"\\\/\n", "c": {}, "d": [],}""") as Map<*, *>
         assertEquals(listOf("1", "-2.5e3", true, false, null), j["a"])
         assertEquals("中\"\\/\n", j["b"])
         assertEquals(emptyMap<String, Any?>(), j["c"])
         assertEquals(emptyList<Any?>(), j["d"])
         // \u with a sign is no four hex digits
         for (bad in listOf("", "{", "[1 2]", "{a: 1}", "\"open", "tru", "{\"a\" 1}", "[1]x", "\"\\u12\"", "-", "\"\\", "\"\\u-001\"", "\"\\u+abc\"")) {
-            assertNull(SkinJson.parse(bad), bad)
+            assertNull(SkinCorpus.json(bad), bad)
         }
-        assertNull(SkinJson.parse("[".repeat(1000) + "]".repeat(1000)))
+        assertNull(SkinCorpus.json("[".repeat(1000) + "]".repeat(1000)))
     }
 
     @Test

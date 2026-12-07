@@ -1,0 +1,9 @@
+platform	plain	12582912
+file	file
+in	extension.json	6bfbcced028896b0
+in	stylesheets/day.json	afe8676ced5aad63
+in	stylesheets/night.json	b2851af460334988
+in	stylesheets/extra.json	a0bf5360303e0fda
+in	fonts/moss.ttf	dd0ef6790c22b410
+===
+error	NO_KEYBOARD	extension.json

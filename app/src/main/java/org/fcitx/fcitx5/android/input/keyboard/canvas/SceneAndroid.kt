@@ -10,6 +10,7 @@ import android.graphics.Typeface
 import android.os.Trace
 import androidx.annotation.DrawableRes
 import androidx.annotation.VisibleForTesting
+import java.io.File
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.ThemeAssets
 import org.fcitx.fcitx5.android.data.theme.ThemePackFiles
@@ -233,6 +234,9 @@ object SceneThemes {
         ScenePainter.forgetIcons()
         SceneBoard.forgetLooks()
     }
+
+    /** A pack's theme as read and its directory, by whose paths [of] names its files: what the Rust scene reads. */
+    fun packOf(theme: AppTheme): Pair<Theme, String>? = (theme as? AppTheme.Pack)?.let { it.scene to File(it.dir).path }
 
     /** A theme not kept, new ones. */
     fun cascades(theme: Theme): Cascades =

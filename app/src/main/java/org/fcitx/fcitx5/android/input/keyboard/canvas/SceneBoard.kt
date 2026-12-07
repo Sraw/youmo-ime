@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.data.theme.PackDrawGuard
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.engine.rs.RustScenes
 import org.fcitx.fcitx5.android.input.keyboard.KeyClock
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardVariants
 import org.fcitx.fcitx5.android.input.keyboard.SwipeSlotsCache
@@ -29,7 +30,6 @@ import org.fcitx.fcitx5.android.scene.Scene
 import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.engine.KeyStyleOver
 import org.fcitx.fcitx5.android.scene.engine.MarkSettings
-import org.fcitx.fcitx5.android.scene.engine.SceneBuilder
 import org.fcitx.fcitx5.android.scene.engine.TextMeasurer
 import org.fcitx.fcitx5.android.scene.engine.Texts
 import org.fcitx.fcitx5.android.scene.engine.section
@@ -93,9 +93,9 @@ class SceneBoard(
         val refused by lazy(LazyThreadSafetyMode.NONE) { RefusedIn(layout, env) }
         // refused here before: not made just to be refused again. The app's own asks its env after the pack's,
         // so the keyboard reads the layout drawn (BaseKeyboard.keyMarks)
-        val scene = (if (layoutsRefused.isNotEmpty() && refusedBefore(refused)) null else scene(layout, sceneTheme, using, env))
+        val scene = (if (layoutsRefused.isNotEmpty() && refusedBefore(refused)) null else scene(layout, sceneTheme, using, env, SceneThemes.packOf(of)))
             ?: ownLayout(layout)?.let { own ->
-                scene(own, sceneTheme, using, envOf(look, own, width, height, keyStyle))?.also { refusedHere(refused) }
+                scene(own, sceneTheme, using, envOf(look, own, width, height, keyStyle), SceneThemes.packOf(of))?.also { refusedHere(refused) }
             }
         return scene?.let { KeyboardCanvasView.Drawn(it, look, measurer.fonts, (of as? Theme.Pack)?.let(PackDrawGuard::key), PackIcons.of(of)) }
     }
@@ -110,13 +110,13 @@ class SceneBoard(
     private fun envOf(look: ThemeLook, layout: SceneLayout, width: Int, height: Int, keyStyle: KeyStyleOver?): Env =
         SceneTrace.section("env") { env(look, layout, width, height).copy(board = layout.id, base = layout.stylesOf, keyStyle = keyStyle) }
 
-    private fun scene(layout: SceneLayout, sceneTheme: SceneTheme, measurer: TextMeasurer, env: Env): Scene? {
+    private fun scene(layout: SceneLayout, sceneTheme: SceneTheme, measurer: TextMeasurer, env: Env, pack: Pair<SceneTheme, String>?): Scene? {
         // the same values make the same scene: asked again for nothing that shows, it is the last one
         scenesKept.lastOrNull { it.theme === sceneTheme && it.layout === layout && it.measurer === measurer && it.env == env }?.let { return it.scene }
         scenesMade++
         // looks worked out for the last scene are kept for the next: Shift's makes only what it changed
-        val builder = SceneBuilder(sceneTheme, env, measurer, phases = SceneTrace, cascades = SceneThemes.cascades(sceneTheme))
-        return when (val built = builder.build(layout.layout, layout.fragments)) {
+        val built = SceneTrace.section("build") { RustScenes.build(sceneTheme, layout.layout, layout.fragments, env, measurer, pack) }
+        return when (built) {
             is Parsed.Ok -> built.value.also {
                 scenesKept.addLast(Made(sceneTheme, layout, measurer, env, it))
                 if (scenesKept.size > KEPT_SCENES) scenesKept.removeFirst()

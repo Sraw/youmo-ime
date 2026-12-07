@@ -1,0 +1,222 @@
+//! `SkinFiles.kt` and `SkinPlatform`: a skin's files by name, as the platform unpacked them (in memory, held to
+//! [limits]; names `/`-separated, no `..`), read as text, INI or images here, each image decoded once. Nothing here
+//! touches a disk: a name in a skin never becomes a path.
+
+use super::SkinError;
+use super::pixels::{Pixels, SkinImage};
+use super::text::{self, Ini};
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::rc::Rc;
+
+/// What the platform does for the converter: decoding pictures and old text, opening a Sogou container.
+pub trait SkinPlatform {
+    /// Past [limits::MAX_IMAGE_PIXELS] is checked before decoding.
+    fn image(&self, bytes: &[u8]) -> Option<Rc<dyn SkinImage>>;
+
+    /// GB18030, as old Chinese skins are written.
+    fn legacy_text(&self, bytes: &[u8]) -> String;
+
+    /// A Sogou container's (its `Skin` header and all) payload, decrypted ([SOGOU_KEY], [SOGOU_IV]) and inflated to
+    /// exactly its stated length of at most [max_bytes]; none where any of it fails, `UNPACKED_TOO_BIG` where the
+    /// stated length, of a payload that opens, is past [max_bytes].
+    fn sogou_plain(&self, _container: &[u8], _max_bytes: i32) -> Result<Option<Vec<u8>>, SkinError> {
+        Ok(None)
+    }
+
+    /// The app's layouts and fragments, which a skin's boards are written on; none: no layouts written.
+    fn layout_sources(&self) -> Option<&crate::layout::check::Sources> {
+        None
+    }
+}
+
+// AES-256-CBC, from the MIT-licensed unSSF project
+pub const SOGOU_KEY: &str = "5236461AD38503669045162879033623DDBE6F03FF04E3CAD57FFCA350E49ED9";
+pub const SOGOU_IV: &str = "E07AAD35E090AA038A51FD05DF8C5D0F";
+
+/// A skin's files in the order given (the order a reader's "first" is of), found by name.
+#[derive(Clone, Default)]
+pub struct Entries {
+    list: Vec<(String, Vec<u8>)>,
+    index: HashMap<String, usize>,
+}
+
+impl Entries {
+    pub fn new() -> Entries {
+        Entries::default()
+    }
+
+    /// Replacing one of the same name in its place, as a `LinkedHashMap`.
+    pub fn put(&mut self, name: String, bytes: Vec<u8>) {
+        match self.index.get(&name) {
+            Some(&i) => self.list[i].1 = bytes,
+            None => {
+                self.index.insert(name.clone(), self.list.len());
+                self.list.push((name, bytes));
+            }
+        }
+    }
+
+    pub fn get(&self, name: &str) -> Option<&[u8]> {
+        self.index.get(name).map(|&i| self.list[i].1.as_slice())
+    }
+
+    pub fn contains(&self, name: &str) -> bool {
+        self.index.contains_key(name)
+    }
+
+    pub fn names(&self) -> impl Iterator<Item = &str> + Clone {
+        self.list.iter().map(|(n, _)| n.as_str())
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (&str, &[u8])> {
+        self.list.iter().map(|(n, b)| (n.as_str(), b.as_slice()))
+    }
+
+    pub fn len(&self) -> usize {
+        self.list.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.list.is_empty()
+    }
+
+    pub fn single(&self) -> Option<(&str, &[u8])> {
+        if self.list.len() == 1 { self.iter().next() } else { None }
+    }
+}
+
+impl FromIterator<(String, Vec<u8>)> for Entries {
+    fn from_iter<T: IntoIterator<Item = (String, Vec<u8>)>>(iter: T) -> Self {
+        let mut e = Entries::new();
+        for (n, b) in iter {
+            e.put(n, b);
+        }
+        e
+    }
+}
+
+pub struct SkinFiles<'a> {
+    entries: &'a Entries,
+    platform: &'a dyn SkinPlatform,
+    images: RefCell<HashMap<String, Option<Rc<dyn SkinImage>>>>,
+    kept_pixels: Cell<i64>,
+    // all of an image's pixels, by name: one copy however many times it is asked for, counted in the same
+    // [kept_pixels] as [images]: one bound for both
+    whole: RefCell<HashMap<String, Option<Rc<Pixels>>>>,
+    image_failed: Cell<bool>,
+}
+
+impl<'a> SkinFiles<'a> {
+    pub fn new(entries: &'a Entries, platform: &'a dyn SkinPlatform) -> SkinFiles<'a> {
+        SkinFiles {
+            entries,
+            platform,
+            images: RefCell::default(),
+            kept_pixels: Cell::new(0),
+            whole: RefCell::default(),
+            image_failed: Cell::new(false),
+        }
+    }
+
+    pub fn names(&self) -> impl Iterator<Item = &'a str> + Clone {
+        self.entries.names()
+    }
+
+    pub fn entries(&self) -> &'a Entries {
+        self.entries
+    }
+
+    /// Whether an image failed to decode or was past the limits (said to the user once).
+    pub fn image_failed(&self) -> bool {
+        self.image_failed.get()
+    }
+
+    pub fn contains(&self, name: &str) -> bool {
+        self.entries.contains(name)
+    }
+
+    pub fn bytes(&self, name: &str) -> Option<&'a [u8]> {
+        self.entries.get(name)
+    }
+
+    /// The first of [names] there is.
+    pub fn first<'n>(&self, names: &[&'n str]) -> Option<&'n str> {
+        names.iter().copied().find(|n| self.contains(n))
+    }
+
+    /// [name] as text, or "" where it is not there or past [limits::MAX_TEXT_BYTES].
+    pub fn text(&self, name: Option<&str>) -> String {
+        let Some(b) = name.and_then(|n| self.entries.get(n)) else { return String::new() };
+        if b.len() > super::limits::MAX_TEXT_BYTES {
+            return String::new();
+        }
+        text::decode(b, &|b| self.platform.legacy_text(b))
+    }
+
+    pub fn ini(&self, name: Option<&str>) -> Ini {
+        text::ini(&self.text(name))
+    }
+
+    /// [name] decoded, or none (not there, not an image, past the limits). Kept to be read again (an atlas, a key's
+    /// tile at a time) within [limits::MAX_KEPT_PIXELS]: past it, those kept are let go, decoded again if asked for.
+    pub fn image(&self, name: Option<&str>) -> Option<Rc<dyn SkinImage>> {
+        let name = name?;
+        let bytes = self.entries.get(name)?;
+        if let Some(i) = self.images.borrow().get(name) {
+            return i.clone();
+        }
+        let image = self.platform.image(bytes);
+        if image.is_none() {
+            self.image_failed.set(true);
+        }
+        self.keep(image.as_ref().map_or(0, |i| i.width() as i64 * i.height() as i64));
+        self.images.borrow_mut().insert(name.to_string(), image.clone());
+        image
+    }
+
+    /// All of [name]'s pixels, or none: the same [Pixels] each time (read, never drawn into). Only these are kept, not
+    /// the decoded image too (unless [image] kept it already).
+    pub fn pixels(&self, name: Option<&str>) -> Option<Rc<Pixels>> {
+        let name = name?;
+        let bytes = self.entries.get(name)?;
+        if let Some(p) = self.whole.borrow().get(name) {
+            return p.clone();
+        }
+        let known = self.images.borrow().get(name).cloned();
+        let image = match known {
+            Some(i) => i,
+            None => {
+                let i = self.platform.image(bytes);
+                if i.is_none() {
+                    self.image_failed.set(true);
+                }
+                i
+            }
+        };
+        let px = image.as_ref().map(|i| Rc::new(i.pixels(0, 0, i.width(), i.height())));
+        self.keep(image.as_ref().map_or(0, |i| i.width() as i64 * i.height() as i64));
+        self.whole.borrow_mut().insert(name.to_string(), px.clone());
+        px
+    }
+
+    // [size] more pixels kept: past [limits::MAX_KEPT_PIXELS] all those kept (decoded and whole) are let go first
+    fn keep(&self, size: i64) {
+        if self.kept_pixels.get() + size > super::limits::MAX_KEPT_PIXELS {
+            self.images.borrow_mut().clear();
+            self.whole.borrow_mut().clear();
+            self.kept_pixels.set(0);
+        }
+        self.kept_pixels.set(self.kept_pixels.get() + size);
+    }
+
+    /// [bytes] decoded as an image (a preview not named in the skin), or none.
+    pub fn decode(&self, bytes: Option<&[u8]>) -> Option<Pixels> {
+        let i = self.platform.image(bytes?)?;
+        Some(i.pixels(0, 0, i.width(), i.height()))
+    }
+
+    pub fn platform(&self) -> &'a dyn SkinPlatform {
+        self.platform
+    }
+}

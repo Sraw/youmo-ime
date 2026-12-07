@@ -74,6 +74,15 @@ class SkinConverterTest {
     }
 
     @Test
+    fun aRuntimeExceptionIsABrokenSkin() {
+        val files = baidu()
+        files["res/panel.png"] = "BAD picture".encodeToByteArray()
+        val e = assertFailsWith<SkinError> { convert(files) }
+        assertEquals(SkinError.Reason.BROKEN, e.reason)
+        assertNotNull(e.cause)
+    }
+
+    @Test
     fun baiduLightAndDark() {
         val c = convert(baidu(listOf("light/", "dark/")))
         val t = read(c)

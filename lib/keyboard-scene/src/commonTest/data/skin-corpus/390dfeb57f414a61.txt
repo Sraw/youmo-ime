@@ -1,0 +1,5 @@
+platform	plain	12582912
+file	file
+in	skin.ini	dd2dda1a21872d21
+===
+error	SOGOU_PC	

@@ -93,7 +93,7 @@ class PopupComponent :
             val drawn = SceneBoard.drawnTheme(theme).name
             scenesMade?.takeIf { it.first == drawn }?.let { return it.second }
             freeEntryUi.clear()
-            return PopupScenes(root, theme, measuring).also { scenesMade = drawn to it }
+            return PopupScenes(root, theme, measuring, { refusing() }).also { scenesMade = drawn to it }
         }
 
     @VisibleForTesting
@@ -108,6 +108,10 @@ class PopupComponent :
     /** A test's, to make it fail. */
     @VisibleForTesting
     internal var measuring: (TextMeasurer) -> TextMeasurer = { it }
+
+    /** A test's, to refuse the engine's answers from some point on. */
+    @VisibleForTesting
+    internal var refusing: () -> Boolean = { false }
 
     /** Null where the theme did not convert: no popup then, logged, never another drawing. */
     private fun scenesFor(key: KeyRef): PopupScenes? =

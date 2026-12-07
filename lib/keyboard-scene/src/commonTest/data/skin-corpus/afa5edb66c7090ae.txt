@@ -1,0 +1,6 @@
+platform	plain	12582912
+file	file
+in	big.trime.yaml	60caf402e0b9c0fb
+in	small.trime.yaml	18f9d3c067ffc9bd
+===
+error	BROKEN	past 200000 nodes

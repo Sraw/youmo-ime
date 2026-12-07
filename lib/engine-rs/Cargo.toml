@@ -1,7 +1,7 @@
 # The engine in Rust (specs/rust-engine.md): the core library, its command line, which the parity checks run, and
 # the sentence model's SIMD kernel.
 [workspace]
-members = ["core", "cli", "kernel", "ffi", "bindgen", "pack", "typist", "ffi-ios", "ffi-ohos", "host"]
+members = ["core", "cli", "kernel", "ffi", "bindgen", "scene", "pack", "typist", "ffi-ios", "ffi-ohos", "host"]
 resolver = "3"
 
 [workspace.package]
@@ -18,6 +18,7 @@ unsafe_code = "forbid"
 # the engine mirrors the Kotlin one call for call; long argument lists come with that
 too_many_arguments = "allow"
 
+# every profile stays panic = "unwind": the scene's readers and builders catch a panic as a problem (parsed::safely)
 [profile.release]
 lto = true
 codegen-units = 1

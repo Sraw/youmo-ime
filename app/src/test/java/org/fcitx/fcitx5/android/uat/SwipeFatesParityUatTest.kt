@@ -7,10 +7,8 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
-import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
-import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemes
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
@@ -22,7 +20,6 @@ import org.fcitx.fcitx5.android.scene.engine.FixedMeasurer
 import org.fcitx.fcitx5.android.ui.main.settings.SwipeFates
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -136,23 +133,5 @@ class SwipeFatesParityUatTest {
     fun noNoteOfAWaySwitchedOff() {
         prefs.set(AppPrefs.getInstance().keyboard.swipeDown, false)
         noNoteOfDown()
-    }
-
-    // the page's scenes work out the theme's looks in cascades of their own: none of SceneThemes' kept ones, which the
-    // input view works out at the same time
-    @Test
-    fun thePagesThreadWorksOutLooksOfItsOwn() {
-        setWays()
-        KeyboardHarness(TestThemes.PixelLight).start().use { h ->
-            val jobs = page(h).jobs(slots())
-            val theme = ThemeManager.activeTheme
-            val kept = SceneThemes.cascades(SceneThemes.of(theme, ThemeManager.shownLook(theme))!!)
-            val keptBefore = kept.size
-            jobs.forEach { assertNotSame(kept, it.cascades) }
-            jobs.forEach { SwipeFates.made(it) }
-            jobs.forEach { assertTrue(it.cascades.size > 0) }
-            // a side check only: the kept ones may be worked out by others, but not by the page here
-            assertEquals(keptBefore, kept.size)
-        }
     }
 }

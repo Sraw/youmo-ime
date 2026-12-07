@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.scene.KeyState
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.engine.Input
+import org.fcitx.fcitx5.android.scene.engine.KeyStyleOver
 import org.fcitx.fcitx5.android.scene.engine.LetterCase
 import org.fcitx.fcitx5.android.scene.engine.MarkContent
 import org.fcitx.fcitx5.android.scene.engine.MarkSettings
@@ -28,8 +29,9 @@ import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
  * "typed": [scene, …] or null, "states": {id or role: ["on", …]}, "input": {…Input's},
  * "texts": {…Texts', "letterCase": "lower"|"shift"|"upper"}, "marks": {…MarkSettings', "upAt" and
  * "downAt": "top-right"|"bottom-right"|"top-left"|"bottom-left"|"top"|"bottom"|"none", "shortcuts":
- * {"name:up"|"name:down": {"icon": name} or {"text": text} or {"symbol": text} or {}}}, "scrollItems": {category:
- * [{"text": text, "asIs": true|false} or {"command": key}, …]} or null}`: the members are the classes' own names.
+ * {"name:up"|"name:down": {"icon": name} or {"text": text} or {"symbol": text} or {}}, "user": ["name:up", …]}, "scrollItems": {category:
+ * [{"text": text, "asIs": true|false} or {"command": key}, …]} or null, "keyStyle": {"across"/"upDown": {"portrait": dp,
+ * "landscape": dp} or null, "radiusDp": number or null, "flat"} or null}`: the members are the classes' own names.
  */
 object EnvJson {
     /** [source] read; its problems, each with its line, where it does not say an environment. */
@@ -78,6 +80,7 @@ object EnvJson {
             base = m.nullableString("base", d.base),
             typed = m.nullableStrings("typed", d.typed?.toList())?.toSet(),
             scrollItems = m.obj("scrollItems")?.let(::scrollItems) ?: d.scrollItems,
+            keyStyle = m.obj("keyStyle")?.let(::keyStyle) ?: d.keyStyle,
         )
         m.done()
         if (!(env.width > 0 && env.height > 0 && env.density > 0)) throw EnvException(m.line, "width, height and density are to be above 0")
@@ -139,6 +142,7 @@ object EnvJson {
             firstUp = m.bool("firstUp", d.firstUp),
             // a function key's bare name (`space:up`, before 060-keys-unify) read as its one name, `fn/space:up`
             shortcuts = m.obj("shortcuts")?.let { s -> s.all { name, v -> markName(name) to mark(Members(v)) } } ?: d.shortcuts,
+            user = m.nullableStrings("user", null)?.toSet() ?: d.user,
         ).also { m.done() }
     }
 
@@ -190,6 +194,16 @@ object EnvJson {
             out
         }
     }
+
+    private fun keyStyle(m: Members): KeyStyleOver = KeyStyleOver(
+        across = m.obj("across")?.let(::level),
+        upDown = m.obj("upDown")?.let(::level),
+        radiusDp = m.nullableNumber("radiusDp", null),
+        flat = m.bool("flat", false),
+    ).also { m.done() }
+
+    private fun level(m: Members): KeyStyleOver.Level =
+        KeyStyleOver.Level(m.number("portrait").toInt(), m.number("landscape").toInt()).also { m.done() }
 
     private fun strings(m: Members): Map<String, String> = m.all { name, v -> name to Members.string(v) }
 

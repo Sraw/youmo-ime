@@ -192,7 +192,7 @@ class PopupComponentTest {
     @Test
     fun aMenuTheEngineCannotMakeIsToldAsNotShown() {
         var broken = false
-        popup.measuring = { real -> TextMeasurer { t, f, w, size -> if (broken) error("no font") else real.measure(t, f, w, size) } }
+        popup.refusing = { broken }
         // the input methods' menu: cells of words, which the engine measures (the edit menu's are icons)
         val shown = PopupAction.ShowInputMethodMenuAction(SCENE, key).also { send(it) }
         assertTrue("a menu the engine makes", shown.outShown)
@@ -235,7 +235,7 @@ class PopupComponentTest {
     @Test
     fun aFocusTheEngineCannotDrawStaysWhereItWas() {
         var broken = false
-        popup.measuring = { real -> TextMeasurer { t, f, w, size -> if (broken) error("no font") else real.measure(t, f, w, size) } }
+        popup.refusing = { broken }
         fun lifted(key: KeyRef, moved: Boolean): KeyAction? {
             send(PopupAction.ShowKeyboardAction(key, five, this.key))
             layOut()

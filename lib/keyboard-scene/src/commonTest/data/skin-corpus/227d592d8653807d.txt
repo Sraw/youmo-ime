@@ -1,0 +1,8 @@
+platform	plain	12582912
+file	skin.zip
+in	Ink.zip	af63bc4c8601b62c
+in	Ink	af63bc4c8601b62c
+in	Moss.zip	af63bc4c8601b62c
+in	Moss	af63bc4c8601b62c
+===
+error	UNSUPPORTED	gboard

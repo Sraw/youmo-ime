@@ -1,0 +1,5 @@
+platform	plain	12582912
+file	a.sxi
+in	skin.json	08f44b07b5901a25
+===
+error	UNSUPPORTED	shouxin

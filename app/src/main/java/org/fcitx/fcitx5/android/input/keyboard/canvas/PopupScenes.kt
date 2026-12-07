@@ -19,6 +19,7 @@ import androidx.customview.widget.ExploreByTouchHelper
 import org.fcitx.fcitx5.android.data.theme.BoardImages
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustScenes
 import org.fcitx.fcitx5.android.input.scene.CanvasFrame
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.Box
@@ -28,7 +29,6 @@ import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.Scene
 import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.engine.Input
-import org.fcitx.fcitx5.android.scene.engine.SceneBuilder
 import org.fcitx.fcitx5.android.scene.engine.TextMeasurer
 import timber.log.Timber
 import kotlin.math.ceil
@@ -41,6 +41,8 @@ class PopupScenes(
     theme: Theme,
     /** A test's, to make the engine fail. */
     @VisibleForTesting measuring: (TextMeasurer) -> TextMeasurer = { it },
+    /** A test's, to refuse the engine's answers from some point on: Rust keeps sizes measured, so a measurer turned broken is never asked. */
+    @VisibleForTesting private val refusing: () -> Boolean = { false },
 ) {
     // the built-in where the engine makes nothing of the theme or refused its keys' scene: popups shown still
     private val theme = SceneBoard.drawnTheme(theme)
@@ -48,6 +50,7 @@ class PopupScenes(
     private val fonts = SceneFonts.of(this.theme, look)
     private val measurer = measuring(AndroidTextMeasurer(fonts))
     private val sceneTheme = SceneThemes.of(this.theme, look)
+    private val pack = SceneThemes.packOf(this.theme)
 
     // none where the keys fell back to the built-in
     private val icons = PackIcons.of(this.theme)
@@ -66,14 +69,12 @@ class PopupScenes(
     fun env(): Env = SceneEnvs.of(view, look, theme.isDark, view.width, view.height, Input())
 
     /** Null where neither the theme nor the built-in converted (nothing drawn, logged). */
-    fun builder(env: Env = env()): SceneBuilder? = sceneTheme?.let {
-        SceneBuilder(it, env, measurer, cascades = SceneThemes.cascades(it))
-    }
+    fun builder(env: Env = env()): RustScenes.RustPopups? = sceneTheme?.let { RustScenes.popups(it, env, measurer, pack) }
 
     /** A failure logged and null: never the views instead, and never a popup not drawn that a lift would still type. */
-    fun <T> made(what: String, made: Parsed<T>?): T? = when (made) {
-        is Parsed.Ok -> made.value
-        is Parsed.Failed -> null.also { Timber.w("popup %s not made: %s", what, made.problems) }
+    fun <T> made(what: String, made: Parsed<T>?): T? = when (val m = if (made != null && refusing()) Parsed.Failed(0, "refused by a test") else made) {
+        is Parsed.Ok -> m.value
+        is Parsed.Failed -> null.also { Timber.w("popup %s not made: %s", what, m.problems) }
         null -> null
     }
 

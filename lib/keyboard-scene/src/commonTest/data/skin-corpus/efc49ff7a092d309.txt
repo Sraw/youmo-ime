@@ -1,0 +1,6 @@
+platform	plain	12582912
+file	file
+in	wave.trime.yaml	2b2f68fdc6256c56
+in	p1.yaml	e2c59cf7b1b58aae
+===
+error	BROKEN	p1.yaml

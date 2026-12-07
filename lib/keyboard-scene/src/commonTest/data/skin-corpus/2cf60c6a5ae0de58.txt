@@ -1,0 +1,5 @@
+platform	plain	12582912
+file	a.ssf
+in	a.ssf	7131beb0b2289022
+===
+error	SOGOU_ENCRYPTED	

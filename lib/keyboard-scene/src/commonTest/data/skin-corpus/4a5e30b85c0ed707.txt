@@ -1,0 +1,127 @@
+platform	plain	12582912
+file	file
+in	t.trime.yaml	5669328a77adbc8e
+===
+name	Ink
+note	IMAGES
+note	LAYOUT
+note	TEXT_SIZE
+note	INCLUDES	1
+xml	7286
+<?xml version="1.0" encoding="UTF-8"?>
+<theme xmlns="https://youmo-ime/theme/4" name="Ink" variants="light dark" version="4.0">
+  <meta author="Cy" version="1" min-app="0.6.0"/>
+  <colors>
+    <color name="background" value="#eeeeee"/>
+    <color name="bar" value="#eeeeee"/>
+    <color name="keyboard" value="#eeeeee"/>
+    <color name="key" value="#ffffff"/>
+    <color name="keyText" value="#112233"/>
+    <color name="candidateText" value="#aa0000"/>
+    <color name="candidateLabel" value="alpha(#aa0000, 70%)"/>
+    <color name="candidateComment" value="alpha(#aa0000, 70%)"/>
+    <color name="altKey" value="#cccccc"/>
+    <color name="altKeyText" value="#112233"/>
+    <color name="accentKey" value="#cccccc"/>
+    <color name="accentKeyText" value="#112233"/>
+    <color name="keyPressHighlight" value="#1f000000"/>
+    <color name="keyShadow" value="#33000000"/>
+    <color name="popupBackground" value="#ffffff"/>
+    <color name="popupText" value="#112233"/>
+    <color name="spaceBar" value="#ffffff"/>
+    <color name="divider" value="alpha(#112233, 12%)"/>
+    <color name="clipboardEntry" value="#ffffff"/>
+    <color name="genericActiveBackground" value="#aa0000"/>
+    <color name="genericActiveForeground" value="#ffffff"/>
+    <color name="keyBorder" value="transparent"/>
+    <color name="keyHint" value="alpha(#112233, 60%)"/>
+    <color name="toolbarIcon" value="#aa0000"/>
+    <color name="first" value="#aa0000"/>
+  </colors>
+  <colors variant="dark">
+    <color name="background" value="#222222"/>
+    <color name="bar" value="#222222"/>
+    <color name="keyboard" value="#222222"/>
+    <color name="key" value="#444444"/>
+    <color name="keyText" value="#eeeeee"/>
+    <color name="candidateText" value="#eeeeee"/>
+    <color name="candidateLabel" value="alpha(#eeeeee, 70%)"/>
+    <color name="candidateComment" value="alpha(#eeeeee, 70%)"/>
+    <color name="altKey" value="#444444"/>
+    <color name="altKeyText" value="#eeeeee"/>
+    <color name="accentKey" value="#444444"/>
+    <color name="accentKeyText" value="#eeeeee"/>
+    <color name="keyPressHighlight" value="#33ffffff"/>
+    <color name="popupBackground" value="#444444"/>
+    <color name="popupText" value="#eeeeee"/>
+    <color name="spaceBar" value="#444444"/>
+    <color name="divider" value="alpha(#eeeeee, 12%)"/>
+    <color name="clipboardEntry" value="#444444"/>
+    <color name="genericActiveBackground" value="#eeeeee"/>
+    <color name="genericActiveForeground" value="#000000"/>
+    <color name="keyHint" value="alpha(#eeeeee, 60%)"/>
+    <color name="toolbarIcon" value="#eeeeee"/>
+    <color name="first" value="#eeeeee"/>
+  </colors>
+  <style select="keyboard" fill="@keyboard"/>
+  <style select="bar" fill="@bar"/>
+  <style select="panel" fill="@keyboard"/>
+  <style select="key" radius="5dp" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="3dp 2dp"/>
+  <style select="@compact key" inset="1dp 2dp"/>
+  <style select="key:pressed" overlay="@keyPressHighlight"/>
+  <style select="key" color="#112233"/>
+  <style select="key:pressed" fill="#ff6699" overlay="transparent" color="#aa0000"/>
+  <style select="key.function" fill="#cccccc" color="#112233" icon-color="#112233"/>
+  <style select="key.function:pressed" fill="#ff6699" overlay="transparent" color="#aa0000" icon-color="#aa0000"/>
+  <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="candidate" color="@candidateText"/>
+  <style select="candidate:first" color="@first"/>
+  <style select="candidate label" color="@candidateLabel"/>
+  <style select="candidate comment" color="@candidateComment"/>
+  <style select="candidates-divider" fill="transparent"/>
+  <style select="candidates-panel" fill="@keyboard"/>
+  <style select="preedit" color="#333333" cursor-color="@first"/>
+  <style select="toolbar" icon-color="@toolbarIcon"/>
+  <style select="toolbar:selected" icon-color="@first"/>
+  <style select="preview" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>
+  <style select="menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
+  <style select="clipboard" fill="@clipboardEntry" color="@keyText"/>
+  <style select="picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="editing" fill="@altKey"/>
+  <style select="voice mic" fill="@first" icon-color="@genericActiveForeground"/>
+  <style select="@dark keyboard" fill="@keyboard"/>
+  <style select="@dark bar" fill="@bar"/>
+  <style select="@dark panel" fill="@keyboard"/>
+  <style select="@dark key" radius="5dp" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="3dp 2dp"/>
+  <style select="@dark @compact key" inset="1dp 2dp"/>
+  <style select="@dark key:pressed" overlay="@keyPressHighlight"/>
+  <style select="@dark key" fill="#444444" color="#eeeeee"/>
+  <style select="@dark key:pressed" fill="#222222" overlay="transparent" color="#eeeeee"/>
+  <style select="@dark key.function" fill="#444444" color="#eeeeee"/>
+  <style select="@dark key.function:pressed" fill="#222222" overlay="transparent" color="#eeeeee"/>
+  <style select="@dark key mark, @dark key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="@dark candidate" color="@candidateText"/>
+  <style select="@dark candidate:first" color="@first"/>
+  <style select="@dark candidate label" color="@candidateLabel"/>
+  <style select="@dark candidate comment" color="@candidateComment"/>
+  <style select="@dark candidates-divider" fill="transparent"/>
+  <style select="@dark candidates-panel" fill="@keyboard"/>
+  <style select="@dark preedit" color="@keyText" cursor-color="@first"/>
+  <style select="@dark toolbar" icon-color="@toolbarIcon"/>
+  <style select="@dark toolbar:selected" icon-color="@first"/>
+  <style select="@dark preview" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="@dark popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="@dark popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="@dark menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>
+  <style select="@dark menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
+  <style select="@dark clipboard" fill="@clipboardEntry" color="@keyText"/>
+  <style select="@dark picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="@dark picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="@dark editing" fill="@altKey"/>
+  <style select="@dark voice mic" fill="@first" icon-color="@genericActiveForeground"/>
+</theme>
+

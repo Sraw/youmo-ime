@@ -1,0 +1,6 @@
+platform	plain	12582912
+file	skin.zip
+in	AndroidManifest.xml	af63bc4c8601b62c
+in	resources.arsc	af63bc4c8601b62c
+===
+error	UNSUPPORTED	apk

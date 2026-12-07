@@ -1235,6 +1235,7 @@ dependencies = [
  "youmo-engine-kernel",
  "youmo-host",
  "youmo-pack",
+ "youmo-scene",
 ]
 
 [[package]]
@@ -1281,6 +1282,10 @@ dependencies = [
  "serde_json",
  "sha2",
 ]
+
+[[package]]
+name = "youmo-scene"
+version = "0.1.0"
 
 [[package]]
 name = "youmo-typist"

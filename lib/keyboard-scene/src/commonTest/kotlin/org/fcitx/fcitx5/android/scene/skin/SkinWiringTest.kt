@@ -18,7 +18,7 @@ class SkinWiringTest {
     private val platform = SkinFixtures.Platform()
 
     private fun convert(files: Map<String, ByteArray>, fileName: String = "skin.zip", p: SkinPlatform = platform) =
-        SkinConverter.convert(files, p, fileName)
+        SkinCorpus.convert(files, p, fileName)
 
     private fun reason(files: Map<String, ByteArray>, fileName: String = "skin.zip", p: SkinPlatform = platform) =
         assertFailsWith<SkinError> { convert(files, fileName, p) }.reason

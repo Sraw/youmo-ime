@@ -35,10 +35,12 @@ object SkinFixtures {
     private fun int(b: ByteArray, at: Int) = (0 until 4).fold(0) { acc, i -> acc shl 8 or (b[at + i].toInt() and 0xFF) }
 
     /** The fake platform; [decoded] counts the images it decoded, [maxPixels] its cap. */
-    class Platform(private val maxPixels: Long = SkinLimits.MAX_IMAGE_PIXELS) : SkinPlatform {
+    class Platform(val maxPixels: Long = SkinLimits.MAX_IMAGE_PIXELS) : SkinPlatform {
         var decoded = 0
 
         override fun image(bytes: ByteArray): SkinImage? {
+            // a decoder's own failure (Android's can throw), for the converter to catch
+            check(bytes.size < 3 || bytes.decodeToString(0, 3) != "BAD") { "a decoder failed" }
             if (bytes.size < HEAD || bytes.decodeToString(0, 3) != "IMG") return null
             val w = int(bytes, 3)
             val h = int(bytes, 7)
@@ -212,7 +214,7 @@ object SkinFixtures {
     }
 
     fun convert(files: Map<String, ByteArray>, platform: SkinPlatform = Platform(), fallback: String = "file"): SkinConversion =
-        SkinConverter.convert(files, platform, fallback)
+        SkinCorpus.convert(files, platform, fallback)
 
     /** [c]'s theme.xml ([xml]) read by this build, failing the test on any problem or warning. */
     fun read(c: SkinConversion, xml: String = c.themeXml): Theme = when (val p = ThemeReader.theme(xml, appVersion = "0.6.3")) {

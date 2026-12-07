@@ -74,7 +74,9 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
   no ink, no table keyboard, `learning` `Unavailable`, a backup's `SetAuto` done); (b) the user's data's doors and
   (c) the data's throw `EngineUnavailableException` (an `IOException`), which `Unloadable` latches: the keys go back
   to the app and the keyboard says once that the engine failed to load (before the text pack's check, which would
-  hold the keys a whole pack's read). The packs are read through the same library, so none can be read then: every pack, the voice pack too, reads as missing (`UnloadedShelf`), and the keyboard is not the import gate. The same classes hold for a Rust engine with no text pack (it answers (a) and
+  hold the keys a whole pack's read). The keyboard's scenes come from the same library (`RustScenes`): it latches the
+  failure, refuses every scene from then on and the keyboard is blank under that notice, never a throw; a Rust panic or
+  bytes misread refuse that one scene. The packs are read through the same library, so none can be read then: every pack, the voice pack too, reads as missing (`UnloadedShelf`), and the keyboard is not the import gate. The same classes hold for a Rust engine with no text pack (it answers (a) and
   throws the pack's own exception at the rest). The developer page and the debug and benchmark builds' probe
   (`RustEngineProbe`: `adb shell content call --uri content://<package>.rust.engine --method get`) say the panics,
   why there is no engine (`failed`), the restarts spent and the engine's own counts. Nothing is copied: the
@@ -545,7 +547,16 @@ per line.
   `jni_door` carries the doors of every key through plain JNI (onEvent, candidates, offers, inkEnded, tableKeyboard,
   withheld, context, make, glide, ink, inkSent, tableKeys, withheldOf), registered when Kotlin's `JniDoor` loads the
   library, answering UniFFI's bytes; the rest go through JNA (`RustEngines.Parts.jni`, on in the app;
-  `EngineDoorBenchmark` measures both). A panic or a payload that does not read there answers `Panic`, counted; `doorStats` counts the doors and the time inside them. `bindgen` (`youmo-uniffi-bindgen`) is UniFFI's
+  `EngineDoorBenchmark` measures both). A panic or a payload that does not read there answers `Panic`, counted; `doorStats` counts the doors and the time inside them.
+  `scene` binds `scene` (below) for the app's keyboard, key cells and swipe-fates page, the only builder of their
+  scenes (engine-binding's `RustScenes`; Kotlin's `SceneBuilder` stays for the popups and as the tests' oracle,
+  `RustScenesTest`): a theme and a layout handed over once each as `ThemeWriter`'s/`LayoutWriter`'s text and read on
+  the building thread (a pack's theme as read, with its directory for the paths `ThemePackFiles.drawn` gives its files;
+  a key cell's one key as its `KeyAttrs`, which a layout file could not always say) (kept per thread, the last 4 themes and 16 layouts), the env as `EnvJson`, text sizes told in
+  batches: a build that met a text `SceneMeasurer` does not know answers the ones it lacked, which Kotlin measures and
+  tells before building again (two builds on a new measurer for most boards, ten for the split emoji panel, one
+  after; no callback, whose JNA vtable is one class loader's), the `Scene` answered as bytes `SceneBytes` reads into
+  the Kotlin classes the painter draws. `bindgen` (`youmo-uniffi-bindgen`) is UniFFI's
   Kotlin generator, a crate apart so Android builds never compile it; it writes the iOS binding's Swift too.
 - `pack` (`youmo-pack`): the resource packs. `DataSource` finds the engine's files in a `.youmopack` read in place
   (its STORED entries, by the central directory, read with `pread`; also a pack lying inside a larger file, as a HAP's
@@ -578,6 +589,8 @@ per line.
   JVM tests type on it (`-Pyoumo.engine=kotlin` for Kotlin's in `tinyEngineSide`); `EngineBridge` makes it through
   `RustEngineSetup` under Robolectric too, with JNA's doors alone (`jni` off: the JNI door's natives bind in one class
   loader a JVM, and Robolectric has one a sandbox).
+- `scene` (`youmo-scene`): the keyboard's drawing engine, `lib/keyboard-scene` ported item for item
+  (dev/design/xplat.md §3); `SceneText` byte for byte as Kotlin's on the snapshots.
 - `cli` (`youmo-engine`): `dump` and `bench` over a real data file; `engine-dump` over a directory of scripts too (the
   UAT cases'); `table-dump`, `stroke-dump`,
   `english-dump`, `english-session-dump`, `phrase-dump`, `reading-dump`, `session-dump`, `stroke-session-dump`,
