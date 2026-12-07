@@ -1,0 +1,17 @@
+[package]
+name = "youmo-host"
+description = "youmo-ime's input method host (ime-core's `host/`, the fcitx host ported to Kotlin) in Rust, over the engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+youmo-engine = { path = "../core" }
+
+[dev-dependencies]
+sha2 = "0.10"
+
+[lints]
+workspace = true

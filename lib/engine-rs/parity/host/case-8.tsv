@@ -1,0 +1,156 @@
+@options [Wubi]\nAutoSelect=False
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+tick 2000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> im engine-wubi
+> type wqiy
+e	panel	w:0@1	@-1	@-1	0	1
+e	candidates	7	0	0	0
+c		亭		
+c		京		
+c		七		
+c		享		
+c		亪		
+c		亮		
+c		亯		
+e	panel	w q:0@3	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		亭乼		
+c		京乼		
+c		七乼		
+c		亭乻		
+c		京乻		
+c		亭		
+c		京		
+c		七		
+c		亪		
+c		享		
+c		亮		
+c		亯		
+e	panel	w qi:0@4	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		亭qi		
+c		京qi		
+c		七qi		
+c		亪qi		
+c		享qi		
+c		亭		
+c		京		
+c		七		
+c		亪		
+c		享		
+c		亮		
+c		亯		
+e	panel	w qiy:0@5	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		亭qiy		
+c		京qiy		
+c		七qiy		
+c		亭qi丑		
+c		京qi丑		
+c		亭		
+c		京		
+c		七		
+c		亪		
+c		享		
+c		亮		
+c		亯		
+= 1
+> key 32 0
+e	commit	亭qiy	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type vbg
+e	panel	v:0@1	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		v		
+e	panel	v b:0@3	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		v世		
+c		v丒		
+c		v丘		
+c		v丗		
+c		v专		
+e	panel	v b g:0@5	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		v世乂		
+c		v世丿		
+c		v世乀		
+c		v世乄		
+c		v丒乂		
+= 1
+tick 1500
+> key 32 0
+e	commit	v世乂	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	3	1	-1	0
+c		亁严		
+c		习亂乬乖		
+c		亪亞乞		
+= 1
+> type kkkk
+e	panel	k:0@1	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		k		
+e	panel	kk:0@2	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		kk		
+e	panel	kkk:0@3	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		kkk		
+e	panel	kkkk:0@4	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		kkkk		
+= 1
+? candidates 0 5
+= 1
+c		kkkk		
+> select 1
+= 0
+> type jjad
+e	panel	kkkk j:0@6	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		kkkk乓		
+c		kkkk乑		
+c		kkkk乗		
+c		kkkk乎		
+c		kkkk乌		
+e	panel	kkkk j j:0@8	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		kkkk乓乓		
+c		kkkk乓乑		
+c		kkkk乑乓		
+c		kkkk乍乕		
+c		kkkk乑乑		
+e	panel	kkkk :0;jia:512@8	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		kkkk乎		
+c		kkkk乌		
+c		kkkk乍		
+c		kkkk乏		
+c		kkkk乓乓丑		
+e	panel	kkkk :0;jia:512; d:0@10	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		kkkk乌丯		
+c		kkkk乌丰		
+c		kkkk乌丵		
+c		kkkk乌丶		
+c		kkkk乌丬		
+= 1
+> key 65293 0
+e	commit	kkkkjjad	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1

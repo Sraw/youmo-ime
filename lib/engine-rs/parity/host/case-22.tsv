@@ -1,0 +1,534 @@
+@halfwidth 1
+@chttrans engine-pinyin
+> activate 1
+> caps 8
+> focus 1
+e	imchanged	keyboard-us
+e	astyped	
+e	status	keyboard-us	0	
+> key 65293 0
+e	key	65293	0	13	0	-1
+= 0
+> type nw
+e	astyped	, .
+e	key	110	0	110	0	-1
+e	key	119	0	119	0	-1
+= 0
+> focus 1
+> focusoutin
+e	imchanged	keyboard-us
+e	astyped	, .
+e	status	keyboard-us	0	
+> key 65288 0
+e	astyped	
+e	key	65288	0	8	0	-1
+= 0
+> type aa
+e	astyped	, .
+e	key	97	0	97	0	-1
+e	key	97	0	97	0	-1
+= 0
+> caps 2
+e	imchanged	engine-pinyin
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> type sng
+e	panel	s:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	7	0	0	0
+c		¯\\_(ツ)_/¯	shrug	
+c		☺	smile	
+c		~^_^~	smile	
+c		(・∀・)	smile	
+c		ლ(╹◡╹ლ)	smile	
+c		>_<	sob	
+c		( >﹏<。)	sob	
+e	panel	sn:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sng:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type av
+e	panel	snga:0@4	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav:0@5	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 46 0
+e	panel	sngav.:0@6	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type h
+e	panel	sngav.h:0@7	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+> type iwh
+e	panel	sngav.hi:0@8	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiw:0@9	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwh:0@10	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type gog
+e	panel	sngav.hiwhg:0@11	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgo:0@12	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgog:0@13	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type ov
+e	panel	sngav.hiwhgogo:0@14	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogov:0@15	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type nno
+e	panel	sngav.hiwhgogovn:0@16	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnn:0@17	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnno:0@18	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type oda
+e	panel	sngav.hiwhgogovnnoo:0@19	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnnood:0@20	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnnooda:0@21	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 70 5
+e	key	70	5	70	0	-1
+= 0
+> type aia
+e	panel	sngav.hiwhgogovnnoodaa:0@22	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnnoodaai:0@23	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnnoodaaia:0@24	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> focus 1
+> type wg
+e	panel	sngav.hiwhgogovnnoodaaiaw:0@25	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnnoodaaiawg:0@26	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type gio
+e	panel	sngav.hiwhgogovnnoodaaiawgg:0@27	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnnoodaaiawggi:0@28	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnnoodaaiawggio:0@29	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type n
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@30	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+tick 300
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@30	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+> type oed
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@30	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@30	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@30	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type ao
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@30	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@30	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+tick 10
+> commitcode
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> im engine-shuangpin
+tick 1500
+> key 46 4
+e	key	46	4	46	0	-1
+= 0
+> cursor 3
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> type e
+e	panel	e:0@1	Unicode: :0@-1	@-1	0	0
+e	candidates	2	0	0	0
+c		e	LATIN SMALL LETTER E	
+c		A	LATIN CAPITAL LETTER A	
+= 1
+> type gg
+e	panel	eg:0@2	Unicode: :0@-1	@-1	0	0
+e	candidates	5161	0	0	0
+c		࢐	ARABIC POUND MARK ABOVE	
+c		࢑	ARABIC PIASTRE MARK ABOVE	
+c		↑	UPWARDS ARROW	
+c		㱭	CJK UNIFIED IDEOGRAPH-3C6D	
+c		㲉	CJK UNIFIED IDEOGRAPH-3C89	
+c		䗚	CJK UNIFIED IDEOGRAPH-45DA	
+c		䳙	CJK UNIFIED IDEOGRAPH-4CD9	
+c		䴉	CJK UNIFIED IDEOGRAPH-4D09	
+c		刔	CJK UNIFIED IDEOGRAPH-5214	
+c		刲	CJK UNIFIED IDEOGRAPH-5232	
+c		刳	CJK UNIFIED IDEOGRAPH-5233	
+c		剔	CJK UNIFIED IDEOGRAPH-5254	
+c		剜	CJK UNIFIED IDEOGRAPH-525C	
+c		卵	CJK UNIFIED IDEOGRAPH-5375	
+c		圗	CJK UNIFIED IDEOGRAPH-5717	
+c		孚	CJK UNIFIED IDEOGRAPH-5B5A	
+e	panel	egg:0@3	Unicode: :0@-1	@-1	0	0
+e	candidates	24	0	0	0
+c		㱭	CJK UNIFIED IDEOGRAPH-3C6D	
+c		㲉	CJK UNIFIED IDEOGRAPH-3C89	
+c		䗚	CJK UNIFIED IDEOGRAPH-45DA	
+c		卵	CJK UNIFIED IDEOGRAPH-5375	
+c		孚	CJK UNIFIED IDEOGRAPH-5B5A	
+c		孵	CJK UNIFIED IDEOGRAPH-5B75	
+c		慂	CJK UNIFIED IDEOGRAPH-6142	
+c		樨	CJK UNIFIED IDEOGRAPH-6A28	
+c		毈	CJK UNIFIED IDEOGRAPH-6BC8	
+c		疍	CJK UNIFIED IDEOGRAPH-758D	
+c		膥	CJK UNIFIED IDEOGRAPH-81A5	
+c		茄	CJK UNIFIED IDEOGRAPH-8304	
+c		蟣	CJK UNIFIED IDEOGRAPH-866E	
+c		蚔	CJK UNIFIED IDEOGRAPH-8694	
+c		蚳	CJK UNIFIED IDEOGRAPH-86B3	
+c		蛋	CJK UNIFIED IDEOGRAPH-86CB	
+= 1
+> key 65364 0
+e	panel	egg:0@3	Unicode: :0@-1	@-1	0	0
+e	candidates	24	0	-1	0
+c		㱭	CJK UNIFIED IDEOGRAPH-3C6D	
+c		㲉	CJK UNIFIED IDEOGRAPH-3C89	
+c		䗚	CJK UNIFIED IDEOGRAPH-45DA	
+c		卵	CJK UNIFIED IDEOGRAPH-5375	
+c		孚	CJK UNIFIED IDEOGRAPH-5B5A	
+c		孵	CJK UNIFIED IDEOGRAPH-5B75	
+c		慂	CJK UNIFIED IDEOGRAPH-6142	
+c		樨	CJK UNIFIED IDEOGRAPH-6A28	
+c		毈	CJK UNIFIED IDEOGRAPH-6BC8	
+c		疍	CJK UNIFIED IDEOGRAPH-758D	
+c		膥	CJK UNIFIED IDEOGRAPH-81A5	
+c		茄	CJK UNIFIED IDEOGRAPH-8304	
+c		蟣	CJK UNIFIED IDEOGRAPH-866E	
+c		蚔	CJK UNIFIED IDEOGRAPH-8694	
+c		蚳	CJK UNIFIED IDEOGRAPH-86B3	
+c		蛋	CJK UNIFIED IDEOGRAPH-86CB	
+= 1
+> type es
+e	panel	egge:0@4	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	egges:0@5	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> type z
+e	panel	eggesz:0@6	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> type a
+e	panel	eggesza:0@7	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+tick 10
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> focus 1
+> type aha
+e	panel	a:0@1	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		醜		
+c		一		
+c		丅		
+c		下		
+c		丏		
+c		七		
+c		萬		
+c		丌		
+c		丐		
+c		丈		
+c		三		
+c		丆		
+c		與		
+c		上		
+c		不		
+c		丂		
+e	panel	a h:0@3	@-1	@-1	0	1
+e	candidates	23	0	0	0
+c		一義		
+c		丅義		
+c		一之		
+c		丌義		
+c		醜義		
+c		醜		
+c		一		
+c		丅		
+c		下		
+c		七		
+c		丌		
+c		丐		
+c		萬		
+c		丈		
+c		丏		
+c		三		
+e	panel	a ha:0@4	@-1	@-1	0	1
+e	candidates	23	0	0	0
+c		一義		
+c		丅義		
+c		丌義		
+c		醜義		
+c		下義		
+c		醜		
+c		一		
+c		丅		
+c		下		
+c		七		
+c		丌		
+c		丐		
+c		萬		
+c		丈		
+c		丏		
+c		三		
+= 1
+> activate 3
+> type w
+e	key	119	0	119	0	-1
+= 0
+tick 1500
+> type a
+e	key	97	0	97	0	-1
+= 0
+> type ud
+e	key	117	0	117	0	-1
+e	key	100	0	100	0	-1
+= 0
+> type sne
+e	key	115	0	115	0	-1
+e	key	110	0	110	0	-1
+e	key	101	0	101	0	-1
+= 0
+> im keyboard-us
+e	commit	aha	-1
+> key 49 0
+e	key	49	0	49	0	-1
+= 0
+> select 2
+= 0
+> key 65307 0
+e	key	65307	0	27	0	-1
+= 0
+> type wv
+e	key	119	0	119	0	-1
+e	key	118	0	118	0	-1
+= 0
+> key 46 0
+e	key	46	0	46	0	-1
+= 0
+> reset
+> type w
+e	key	119	0	119	0	-1
+= 0
+> select 1
+= 0
+> type zsz
+e	key	122	0	122	0	-1
+e	key	115	0	115	0	-1
+e	key	122	0	122	0	-1
+= 0
+> type svs
+e	key	115	0	115	0	-1
+e	key	118	0	118	0	-1
+e	key	115	0	115	0	-1
+= 0
+> type h
+e	key	104	0	104	0	-1
+= 0
+> select 5
+= 0
+> select 3
+= 0
+> im keyboard-us
+> key 49 0
+e	key	49	0	49	0	-1
+= 0
+> select 3
+= 0
+> type g
+e	key	103	0	103	0	-1
+= 0
+> act 2 13
+= 0
+> type wud
+e	key	119	0	119	0	-1
+e	key	117	0	117	0	-1
+e	key	100	0	100	0	-1
+= 0
+? empty
+= 1
+> type i
+e	key	105	0	105	0	-1
+= 0
+> im engine-wubi
+> page -1
+> type zuo
+e	key	122	0	122	0	-1
+e	key	117	0	117	0	-1
+e	key	111	0	111	0	-1
+= 0
+> select 3
+= 0
+> select 5
+= 0
+> type gzh
+e	key	103	0	103	0	-1
+e	key	122	0	122	0	-1
+e	key	104	0	104	0	-1
+= 0
+tick 300
+> type o
+e	key	111	0	111	0	-1
+= 0
+> type nia
+e	key	110	0	110	0	-1
+e	key	105	0	105	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type hhs
+e	key	104	0	104	0	-1
+e	key	104	0	104	0	-1
+e	key	115	0	115	0	-1
+= 0
+> focus 0
+tick 10
+tick 300
+> key 65364 0
+e	key	65364	0	0	0	-1
+= 0
+> key 32 0
+e	key	32	0	32	0	-1
+= 0
+> type i
+e	key	105	0	105	0	-1
+= 0
+> key 44 0
+e	key	44	0	44	0	-1
+= 0
+> type g
+e	key	103	0	103	0	-1
+= 0
+> key 65361 0
+e	key	65361	0	0	0	-1
+= 0
+> type sw
+e	key	115	0	115	0	-1
+e	key	119	0	119	0	-1
+= 0
+> key 65307 0
+e	key	65307	0	27	0	-1
+= 0
+> select 4
+= 0
+tick 300
+> type ii
+e	key	105	0	105	0	-1
+e	key	105	0	105	0	-1
+= 0
+> type aav
+e	key	97	0	97	0	-1
+e	key	97	0	97	0	-1
+e	key	118	0	118	0	-1
+= 0
+> select 1
+= 0
+> type iu
+e	key	105	0	105	0	-1
+e	key	117	0	117	0	-1
+= 0
+> select 2
+= 0
+> key 65364 0
+e	key	65364	0	0	0	-1
+= 0
+> type sv
+e	key	115	0	115	0	-1
+e	key	118	0	118	0	-1
+= 0
+> type e
+e	key	101	0	101	0	-1
+= 0
+> cursor 2
+> key 65361 0
+e	key	65361	0	0	0	-1
+= 0
+tick 300
+> type wh
+e	key	119	0	119	0	-1
+e	key	104	0	104	0	-1
+= 0
+> type eu
+e	key	101	0	101	0	-1
+e	key	117	0	117	0	-1
+= 0
+> key 46 0
+e	key	46	0	46	0	-1
+= 0
+> type ns
+e	key	110	0	110	0	-1
+e	key	115	0	115	0	-1
+= 0
+> key 65364 0
+e	key	65364	0	0	0	-1
+= 0
+> type aah
+e	key	97	0	97	0	-1
+e	key	97	0	97	0	-1
+e	key	104	0	104	0	-1
+= 0
+> key 65288 0
+e	key	65288	0	8	0	-1
+= 0
+> type iad
+e	key	105	0	105	0	-1
+e	key	97	0	97	0	-1
+e	key	100	0	100	0	-1
+= 0
+> type euu
+e	key	101	0	101	0	-1
+e	key	117	0	117	0	-1
+e	key	117	0	117	0	-1
+= 0
+> type i
+e	key	105	0	105	0	-1
+= 0
+> key 65288 0
+e	key	65288	0	8	0	-1
+= 0
+> select 5
+= 0
+> type z
+e	key	122	0	122	0	-1
+= 0
+> caps 8
+> key 46 4
+e	key	46	4	46	0	-1
+= 0

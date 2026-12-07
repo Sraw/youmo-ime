@@ -1,0 +1,872 @@
+@halfwidth 0
+@chttrans engine-pinyin
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> type h
+e	panel	h:0@1	@-1	@-1	0	1
+e	candidates	6	0	0	0
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		乊		
+= 1
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type g
+e	panel	g:0@1	@-1	@-1	0	1
+e	candidates	9	0	0	0
+c		乂		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乃		
+c		乁		
+c		久		
+c		乆		
+= 1
+> paging 0
+e	candidates	9	0	0	0
+c		乂		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乃		
+c		乁		
+c		久		
+c		乆		
+> act 0 19
+e	panel	g:0@1	@-1	@-1	0	1
+e	candidates	9	0	0	0
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乃		
+c		乁		
+c		久		
+c		乂		
+c		乆		
+= 1
+> type gss
+e	panel	g g:0@3	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀乂		
+c		丿乂		
+c		乀丿		
+c		丿丿		
+c		乀乀		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+e	panel	g g s:0@5	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀乀亃		
+c		乀乀於		
+c		乀丿亃		
+c		丿乀亃		
+c		乀乀二		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+e	panel	g g s s:0@7	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀乀二亃		
+c		乀乀二於		
+c		乀丿二亃		
+c		丿乀二亃		
+c		乀乀丅亃		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+= 1
+> commitcode
+e	commit	ggss	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> reset
+> type nid
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	ni:0@2	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乲		
+c		乭i		
+c		買i		
+c		乮i		
+c		乯i		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乬		
+e	panel	ni d:0@4	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲丯		
+c		乲豐		
+c		乲丵		
+c		乲丶		
+c		乲丬		
+c		乭		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> select 2
+e	commit	乲丵	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type ng
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	n g:0@3	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		買乃		
+c		乴乂		
+c		乴丿		
+c		乴乀		
+c		乴乄		
+c		亂		
+c		乴		
+c		乭		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乳		
+c		乬		
+= 1
+> type sv
+e	panel	n g s:0@5	@-1	@-1	0	1
+e	candidates	15	0	0	0
+c		買乃亃		
+c		買乃於		
+c		買乃二		
+c		買乃丅		
+c		買乃予		
+c		乴		
+c		乭		
+c		買乃		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乳		
+c		乬		
+c		亂		
+e	panel	n g s v:0@7	@-1	@-1	0	1
+e	candidates	15	0	0	0
+c		買乃亃v		
+c		買乃於v		
+c		買乃二v		
+c		買乃丅v		
+c		買乃亟v		
+c		乴		
+c		乭		
+c		買乃		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乳		
+c		乬		
+c		亂		
+= 1
+> key 32 0
+e	commit	買乃亃v	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+tick 3000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> activate 1
+> type gd
+e	panel	g:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	gd:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type weo
+e	panel	gdw:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	gdwe:0@4	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	gdweo:0@5	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type iie
+e	panel	gdweoi:0@6	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	gdweoii:0@7	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	gdweoiie:0@8	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 65363 0
+e	panel	gdweoiie:0@8	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 44 0
+e	panel	gdweoiie,:0@9	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 65293 0
+e	commit	gdweoiie,	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type z
+e	panel	z:0@1	@-1	@-1	0	1
+e	candidates	19	0	0	0
+c		仇		
+c		仈		
+c		僕		
+c		𠜎		
+c		丐		
+c		仁		
+c		僅		
+c		仄		
+c		丗		
+c		仃		
+c		什		
+c		絲		
+c		叢		
+c		仉		
+c		介		
+c		今		
+= 1
+> paging 1
+e	paged	0	0	1	NotSet
+c	1	仇		
+c	2	仈		
+c	3	僕		
+c	4	𠜎		
+c	5	丐		
+c	6	仁		
+c	7	僅		
+> cursor 2
+e	panel	z:0@1	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	仇		
+c	2	仈		
+c	3	僕		
+c	4	𠜎		
+c	5	丐		
+c	6	仁		
+c	7	僅		
+> cursor 1
+e	panel	z:0@1	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	仇		
+c	2	仈		
+c	3	僕		
+c	4	𠜎		
+c	5	丐		
+c	6	仁		
+c	7	僅		
+tick 300
+> paging 1
+e	paged	0	0	1	NotSet
+c	1	仇		
+c	2	仈		
+c	3	僕		
+c	4	𠜎		
+c	5	丐		
+c	6	仁		
+c	7	僅		
+> type uuz
+e	panel	zu:0@2	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	zu		
+e	panel	zuu:0@3	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	zuu		
+e	panel	zuu z:0@5	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	zuu仇		
+c	2	zuu仈		
+c	3	zuu僕		
+c	4	zuu𠜎		
+c	5	zuu丐		
+= 1
+> type whs
+e	panel	zuu z w:0@7	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	zuu仈亭		
+c	2	zuu仈京		
+c	3	zuu仇亭		
+c	4	zuu仇京		
+c	5	zuu仈七		
+e	panel	zuu z w h:0@9	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	zuu仈亭義		
+c	2	zuu仇亭義		
+c	3	zuu仈京義		
+c	4	zuu仈亭之		
+c	5	zuu僕亭義		
+e	panel	zuu z w h s:0@11	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	zuu仈亭之亠		
+c	2	zuu仈亭義亃		
+c	3	zuu仇亭之亠		
+c	4	zuu仈亭義於		
+c	5	zuu仇亭義亃		
+= 1
+> type s
+e	panel	zuu z w h s s:0@13	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	zuu仈亭義二亃		
+c	2	zuu仈亭義二於		
+c	3	zuu仇亭義二亃		
+c	4	zuu仈亭義丅亃		
+c	5	zuu仈亭之亠亃		
+= 1
+> type z
+e	panel	zuu z w h s s z:0@15	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	zuu仈亭義二二仇		
+c	2	zuu仈亭義二二仈		
+c	3	zuu仇亭義二二仇		
+c	4	zuu仈亭義二丅仇		
+c	5	zuu仈亭義二亃仇		
+= 1
+> key 46 0
+e	commit	zuu仈亭義二二仇	-1
+e	commit	。	-1
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+= 1
+tick 10
+> type iui
+e	panel	i:0@1	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	i		
+e	panel	ou:512@2	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	乸		
+c	2	乷		
+c	3	乹		
+c	4	乶		
+c	5	乺		
+c	6	乗		
+e	panel	ou:512; i:0@4	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	乸i		
+c	2	乷i		
+c	3	乹i		
+c	4	乶i		
+c	5	乺i		
+c	6	乸		
+c	7	乷		
+= 1
+> cursor 1
+e	panel	ou:512; i:0@1	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	乸i		
+c	2	乷i		
+c	3	乹i		
+c	4	乶i		
+c	5	乺i		
+c	6	乸		
+c	7	乷		
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+c	1. 	https://www.baidu.com	百度	
+c	2. 	https://www.sina.com.cn	新浪	
+c	3. 	+ Add		
+> type h
+e	panel	h:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	paged	0	0	0	NotSet
+c	1. 	´ ▽ ` )ﾉ	hi	
+= 1
+tick 300
+> type a
+e	panel	ha:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> key 65363 0
+e	panel	ha:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> droppred
+= 0
+> type n
+e	panel	han:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> type u
+e	panel	hanu:0@4	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> key 46 4
+e	key	46	4	46	0	-1
+= 0
+> type de
+e	panel	hanud:0@5	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	panel	hanude:0@6	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+? empty
+= 0
+> type a
+e	panel	hanudea:0@7	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> select 4
+= 0
+> key 65364 0
+e	panel	hanudea:0@7	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> type d
+e	panel	hanudead:0@8	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+tick 10
+? candidates 0 4
+= 0
+> type ao
+e	panel	hanudeada:0@9	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	panel	hanudeadao:0@10	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+tick 300
+? candidates 0 4
+= 0
+> select 2
+= 0
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+= 1
+> type sz
+e	panel	isui:0@2	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	isui		
+e	panel	i s zui:0@5	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	i亃zui		
+c	2	i於zui		
+c	3	i二zui		
+c	4	i丅zui		
+c	5	i亟zui		
+= 1
+> type n
+e	panel	i s z n :0;yi:512@7	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	i二仈乭人		
+c	2	i二仇乭人		
+c	3	i丅仈乭人		
+c	4	i亟仈乭人		
+c	5	i亃仈乭人		
+= 1
+> type u
+e	panel	i s z n :0;ju:512; i:0@9	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	i二仁乯乗i		
+c	2	i二仈乭乗i		
+c	3	i丅仁乯乗i		
+c	4	i亟仁乯乗i		
+c	5	i二仇乭乗i		
+= 1
+tick 10
+> type si
+e	panel	i s z n usui:0@10	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	i二仈乭usui		
+c	2	i二仇乭usui		
+c	3	i丅仈乭usui		
+c	4	i亟仈乭usui		
+c	5	i亃仈乭usui		
+e	panel	i s z n usi :0;yi:512@11	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	i二仈乭usi醜		
+c	2	i二仇乭usi醜		
+c	3	i丅仈乭usi醜		
+c	4	i亟仈乭usi醜		
+c	5	i亃仈乭usi醜		
+= 1
+> type o
+e	panel	i s z n usio :0;yi:512@12	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	i二仈乭usio醜		
+c	2	i二仇乭usio醜		
+c	3	i丅仈乭usio醜		
+c	4	i亟仈乭usio醜		
+c	5	i亃仈乭usio醜		
+= 1
+> key 32 0
+e	commit	i二仈乭usio醜	-1
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+c	1	丿乓亖		
+c	2	醜		
+= 1
+> key 32 0
+e	key	32	0	32	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+= 0
+> key 49 0
+e	key	49	0	49	0	-1
+= 0
+> type w
+e	panel	w:0@1	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	亭		
+c	2	京		
+c	3	七		
+c	4	享		
+c	5	亪		
+c	6	亮		
+c	7	亯		
+= 1
+> type gz
+e	panel	w g:0@3	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	亭乂		
+c	2	亭丿		
+c	3	京乂		
+c	4	亭乀		
+c	5	京丿		
+c	6	亭		
+c	7	京		
+e	panel	w g z:0@5	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	亭乀仇		
+c	2	亭乀仈		
+c	3	亭丿仇		
+c	4	亭丿仈		
+c	5	京乀仇		
+c	6	亭		
+c	7	京		
+= 1
+> type w
+e	panel	w g z w:0@7	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	亭乀仈亭		
+c	2	亭乀仈京		
+c	3	亭乀仇亭		
+c	4	亭丿仈亭		
+c	5	亭乀仇京		
+c	6	亭		
+c	7	京		
+= 1
+> type a
+e	panel	w g z wa:0@8	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	亭乀仇wa		
+c	2	亭乀仈wa		
+c	3	亭丿仇wa		
+c	4	亭丿仈wa		
+c	5	京乀仇wa		
+c	6	亭		
+c	7	京		
+= 1
+> cursor 0
+e	panel	w g z wa:0@0	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	亭乀仇wa		
+c	2	亭乀仈wa		
+c	3	亭丿仇wa		
+c	4	亭丿仈wa		
+c	5	京乀仇wa		
+c	6	亭		
+c	7	京		
+> im engine-shuangpin
+> key 65364 0
+e	panel	w g z wa:0@0	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	亭乀仇wa		
+c	2	亭乀仈wa		
+c	3	亭丿仇wa		
+c	4	亭丿仈wa		
+c	5	京乀仇wa		
+c	6	亭		
+c	7	京		
+= 1
+> type a
+e	panel	a w g z wa:0@1	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	一亭乀仇wa		
+c	2	一亭乀仈wa		
+c	3	一亭丿仇wa		
+c	4	丅亭乀仇wa		
+c	5	一亭丿仈wa		
+c	6	醜		
+c	7	一		
+= 1
+> type ii
+e	panel	ai w g z wa:0@2	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	丅亭乀仇wa		
+c	2	丅亭乀仈wa		
+c	3	丅亭丿仇wa		
+c	4	丅亭丿仈wa		
+c	5	丅京乀仇wa		
+c	6	丅		
+c	7	一		
+e	panel	ai i w g z wa:0@4	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	丅i亭乀仇wa		
+c	2	丅i亭乀仈wa		
+c	3	丅i亭丿仇wa		
+c	4	丅i亭丿仈wa		
+c	5	丅i京乀仇wa		
+c	6	丅		
+c	7	一		
+= 1
+> type o
+e	panel	ai i o w g z wa:0@6	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	丅i乵亭乀仇wa		
+c	2	丅i乵亭乀仈wa		
+c	3	丅i乵亭丿仇wa		
+c	4	丅i乵亭丿仈wa		
+c	5	丅i乵京乀仇wa		
+c	6	丅		
+c	7	一		
+= 1
+> type v
+e	panel	ai i o v w g z wa:0@8	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	丅i乵v亭乀仇wa		
+c	2	丅i乵v亭乀仈wa		
+c	3	丅i乵v亭丿仇wa		
+c	4	丅i乵v亭丿仈wa		
+c	5	丅i乵v京乀仇wa		
+c	6	丅		
+c	7	一		
+= 1
+> action 2
+e	status	engine-pinyin	1	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-active	Full width Character	1
+> select 2
+e	commit	丅ｉ乵ｖ亭丿仇ｗａ	-1
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+= 1
+> page 1
+> type uu
+e	panel	u:0@1	@-1	@-1	0	1
+e	paged	-1	0	0	NotSet
+e	panel	ju:512@2	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	乗		
+= 1
+> type o
+e	panel	ju:512; o:0@4	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	乗乵		
+c	2	乗乸		
+c	3	乗乷		
+c	4	乗乹		
+c	5	乗乶		
+c	6	乗		
+= 1
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+= 1
+> type w
+e	panel	w:0@1	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	亭		
+c	2	京		
+c	3	七		
+c	4	享		
+c	5	亪		
+c	6	亮		
+c	7	亯		
+= 1
+> type d
+e	panel	w d:0@3	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	亭丯		
+c	2	亭豐		
+c	3	亭丵		
+c	4	亭丶		
+c	5	京丯		
+c	6	亭		
+c	7	京		
+= 1
+> select 1
+e	commit	亭豐	-1
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+= 1
+> type uz
+e	panel	u:0@1	@-1	@-1	0	1
+e	paged	-1	0	0	NotSet
+e	panel	u乛:0@2	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	習		lüe
+c	2	萬		ai
+c	3	乮		n
+c	4	互		shi
+c	5	乢		lüe
+c	6	乒		jian
+c	7	亇		shi
+= 1
+> im engine-pinyin#keys
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+= 1
+> activate 3
+> key 65288 0
+e	key	65288	0	8	0	-1
+= 0
+> type s
+e	key	115	0	115	0	-1
+= 0
+> key 46 4
+e	key	46	4	46	0	-1
+= 0
+> type esi
+e	key	101	0	101	0	-1
+e	key	115	0	115	0	-1
+e	key	105	0	105	0	-1
+= 0
+tick 300
+> type e
+e	key	101	0	101	0	-1
+= 0
+> key 70 5
+e	key	70	5	70	0	-1
+= 0
+> type iaa
+e	key	105	0	105	0	-1
+e	key	97	0	97	0	-1
+e	key	97	0	97	0	-1
+= 0
+> type su
+e	key	115	0	115	0	-1
+e	key	117	0	117	0	-1
+= 0
+> caps 34
+> type ae
+e	key	97	0	97	0	-1
+e	key	101	0	101	0	-1
+= 0
+> select 2
+= 0
+> key 65288 0
+e	key	65288	0	8	0	-1
+= 0
+tick 3000
+> type o
+e	key	111	0	111	0	-1
+= 0
+> key 65307 0
+e	key	65307	0	27	0	-1
+= 0
+> select 2
+= 0
+> page 1
+> type own
+e	key	111	0	111	0	-1
+e	key	119	0	119	0	-1
+e	key	110	0	110	0	-1
+= 0
+> type sen
+e	key	115	0	115	0	-1
+e	key	101	0	101	0	-1
+e	key	110	0	110	0	-1
+= 0
+> type nww
+e	key	110	0	110	0	-1
+e	key	119	0	119	0	-1
+e	key	119	0	119	0	-1
+= 0
+> type w
+e	key	119	0	119	0	-1
+= 0
+> type v
+e	key	118	0	118	0	-1
+= 0
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+c	1. 	https://www.baidu.com	百度	
+c	2. 	https://www.sina.com.cn	新浪	
+c	3. 	+ Add		
+> type d
+e	key	100	0	100	0	-1
+= 0
+> type n
+e	key	110	0	110	0	-1
+= 0
+tick 3000
+> type ui
+e	key	117	0	117	0	-1
+e	key	105	0	105	0	-1
+= 0
+> type zg
+e	key	122	0	122	0	-1
+e	key	103	0	103	0	-1
+= 0

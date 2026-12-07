@@ -1,0 +1,420 @@
+@chttrans engine-pinyin
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+tick 2000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+? due
+= -
+> type ni
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	ni:0@2	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乲		
+c		乭i		
+c		買i		
+c		乮i		
+c		乯i		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乬		
+= 1
+? actions 0
+a	11	Pin to top as custom phrase
+a	13	Never show this word
+a	19	Move past the first page
+> act 0 19
+e	panel	n i:0@3	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乭i		
+c		買i		
+c		乮i		
+c		乯i		
+c		乭		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+= 1
+? candidates 0 3
+= 3
+c		乭i		
+c		買i		
+c		乮i		
+> act 7 13
+e	panel	n i:0@3	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乭i		
+c		買i		
+c		乮i		
+c		乯i		
+c		乬i		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乬		
+= 1
+? candidates 0 3
+= 3
+c		乭i		
+c		買i		
+c		乮i		
+> candaction 5 11 乭
+> candaction 0 11 不是它
+> act 9 11
+e	panel	n i:0@3	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乭i		
+c		買i		
+c		乮i		
+c		乯i		
+c		乬i		
+c		乬		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+= 1
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type ni
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	7	0	0	0
+c		乬		
+c		乴		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乳		
+e	panel	n i:0@3	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乭i		
+c		買i		
+c		乮i		
+c		乯i		
+c		乬i		
+c		乬		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+= 1
+? candidates 0 3
+= 3
+c		乭i		
+c		買i		
+c		乮i		
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> requick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> type sm
+e	panel	s:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	7	0	0	0
+c		¯\\_(ツ)_/¯	shrug	
+c		☺	smile	
+c		~^_^~	smile	
+c		(・∀・)	smile	
+c		ლ(╹◡╹ლ)	smile	
+c		>_<	sob	
+c		( >﹏<。)	sob	
+e	panel	sm:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	4	0	0	0
+c		☺	smile	
+c		~^_^~	smile	
+c		(・∀・)	smile	
+c		ლ(╹◡╹ლ)	smile	
+= 1
+> requick
+e	panel	sm:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	4	0	0	0
+c		☺	smile	
+c		~^_^~	smile	
+c		(・∀・)	smile	
+c		ლ(╹◡╹ლ)	smile	
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> ownkeys abc,def,ghi,jkl,mno,pq rs,tuv,wxyz
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> type sm
+e	panel	s:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	7	0	0	0
+c		¯\\_(ツ)_/¯	shrug	
+c		☺	smile	
+c		~^_^~	smile	
+c		(・∀・)	smile	
+c		ლ(╹◡╹ლ)	smile	
+c		>_<	sob	
+c		( >﹏<。)	sob	
+e	panel	sm:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	4	0	0	0
+c		☺	smile	
+c		~^_^~	smile	
+c		(・∀・)	smile	
+c		ლ(╹◡╹ლ)	smile	
+= 1
+> key 16840768 0
+e	panel	sma:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> key 16840772 0
+e	panel	o:0@1	@-1	@-1	0	1
+e	candidates	24	0	0	0
+c		乵		
+c		乴		
+c		乭		
+c		下		
+c		乨		
+c		乸		
+c		乷		
+c		買		
+c		書		
+c		乮		
+c		乧		
+c		乪		
+c		乹		
+c		乶		
+c		乺		
+c		乣		
+= 1
+> key 16840770 0
+e	panel	n g:0@3	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		買乃		
+c		乵義		
+c		乵乂		
+c		乵之		
+c		乵丿		
+c		乵		
+c		乭		
+c		買		
+c		乮		
+c		乵乊		
+c		乣		
+c		乯		
+c		乬		
+c		亂		
+= 1
+? candidates 0 3
+= 3
+c		買乃		
+c		乵義		
+c		乵乂		
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> ownkeys abc,def,ghi,jkl,mno,pq rs,tuv,wxyz
+> ownkeys -
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> key 16840768 0
+= 1
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> key 16840772 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> key 16840770 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+? candidates 0 3
+= 0
+> key 65307 0
+e	key	65307	0	27	0	-1
+= 0
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> type wz
+e	panel	w:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	2	0	0	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+e	panel	wz:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	2	0	0	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+= 1
+> reload 1 - 0
+e	persist	conf	conf/punctuation.conf
+e	panel	wz:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+? shown 国
+= 国
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type 3
+e	astyped	, .
+e	key	51	0	51	0	-1
+= 0
+> key 44 0
+e	astyped	
+e	key	44	0	44	0	-1
+= 0
+> reload 0 engine-pinyin 1
+e	persist	conf	conf/punctuation.conf
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+? shown 国
+= 國
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> type wz
+e	panel	w:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	2	0	0	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+e	panel	wz:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	2	0	0	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+= 1
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type ni
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	7	0	0	0
+c		乬		
+c		乴		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乳		
+e	panel	n i:0@3	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乭i		
+c		買i		
+c		乮i		
+c		乯i		
+c		乬i		
+c		乬		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+= 1
+> key 32 0
+e	commit	乭i	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> action 2
+e	status	engine-pinyin	1	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-active	Full width Character	1
+> action 3
+e	persist	conf	conf/chttrans.conf
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	engine-pinyin	1	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-active	Full width Character	1
+? conf conf/punctuation.conf
+= # Enabled=True\n# HalfWidthPuncAfterLetterOrNumber=False\n# TypePairedPunctuationsTogether=False\n\n
+? conf conf/chttrans.conf [Enabled]\nIM=engine-wubi\n# kept
+= [Enabled]\nIM=engine-wubi\n\n
+? conf conf/none.conf
+= -
+> ims engine-pinyin,keyboard-us
+e	imchanged	engine-pinyin
+e	status	engine-pinyin	1	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-active	Full width Character	1
+? due
+= 2030
+tick 10
+? due
+= 2030
+> toggle
+e	imchanged	keyboard-us
+e	switch	Trigger	engine-pinyin
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	keyboard-us	0	
+? due
+= 2030
+tick 3000
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+? due
+= -

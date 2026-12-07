@@ -1,0 +1,88 @@
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+tick 2000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> ims engine-pinyin,keyboard-us,engine-wubi,engine-stroke
+e	imchanged	engine-pinyin
+e	persist	profile	[Groups/0]\nName=Default\nDefault Layout=us\nDefaultIM=keyboard-us\n\n[Groups/0/Items/0]\nName=engine-pinyin\n# Layout=\n\n[Groups/0/Items/1]\nName=keyboard-us\n# Layout=\n\n[Groups/0/Items/2]\nName=engine-wubi\n# Layout=\n\n[Groups/0/Items/3]\nName=engine-stroke\n# Layout=\n\n[GroupOrder]\n0=Default\n\n
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+? profile
+= [Groups/0]\nName=Default\nDefault Layout=us\nDefaultIM=keyboard-us\n\n[Groups/0/Items/0]\nName=engine-pinyin\n# Layout=\n\n[Groups/0/Items/1]\nName=keyboard-us\n# Layout=\n\n[Groups/0/Items/2]\nName=engine-wubi\n# Layout=\n\n[Groups/0/Items/3]\nName=engine-stroke\n# Layout=\n\n[GroupOrder]\n0=Default\n\n
+> enumerate 1
+e	imchanged	keyboard-us
+e	switch	Enumerate	engine-pinyin
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	keyboard-us	0	
+tick 10
+tick 3000
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> enumerate 0
+e	imchanged	engine-pinyin
+e	switch	Enumerate	keyboard-us
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> im engine-wubi
+e	imchanged	engine-wubi
+e	switch	Other	engine-pinyin
+e	panel	@-1	五:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	engine-wubi	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> switch engine-stroke
+e	imchanged	engine-stroke
+e	switch	Other	engine-wubi
+e	persist	profile	[Groups/0]\nName=Default\nDefault Layout=us\nDefaultIM=engine-stroke\n\n[Groups/0/Items/0]\nName=engine-pinyin\n# Layout=\n\n[Groups/0/Items/1]\nName=keyboard-us\n# Layout=\n\n[Groups/0/Items/2]\nName=engine-wubi\n# Layout=\n\n[Groups/0/Items/3]\nName=engine-stroke\n# Layout=\n\n[GroupOrder]\n0=Default\n\n
+e	panel	@-1	笔:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	engine-stroke	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+? im
+= engine-stroke
+> activate 2
+> focus 1
+e	imchanged	engine-stroke
+e	astyped	
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	engine-stroke	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+? im
+= engine-stroke
+> deactivate 2
+> activate 1
+> focus 1
+e	imchanged	engine-stroke
+e	astyped	
+e	status	engine-stroke	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+? im
+= engine-stroke

@@ -1,0 +1,215 @@
+@chttrans engine-pinyin
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+tick 2000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+? status
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> type nihao
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	ni:0@2	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乲		
+c		乭i		
+c		買i		
+c		乮i		
+c		乯i		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乬		
+e	panel	ni h:0@4	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲義		
+c		乲之		
+c		乲乇		
+c		乲與		
+c		乲麼		
+c		乭		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+e	panel	ni ha:0@5	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲義		
+c		乲乇		
+c		乲與		
+c		乲麼		
+c		乲乊		
+c		乭		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+e	panel	ni hao:0@6	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲義		
+c		乲乇		
+c		乲與		
+c		乲麼		
+c		乲乊		
+c		乭		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> action 3
+e	persist	conf	conf/chttrans.conf
+e	panel	ni hao:0@6	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲义		
+c		乲乇		
+c		乲与		
+c		乲么		
+c		乲乊		
+c		乭		
+c		买		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> select 0
+e	commit	乲义	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		什		
+= 1
+> action 3
+e	persist	conf	conf/chttrans.conf
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		什		
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> action 2
+e	status	engine-pinyin	1	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-active	Full width Character	1
+> type ab12
+e	panel	a:0@1	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		醜		
+c		一		
+c		丅		
+c		下		
+c		丏		
+c		七		
+c		萬		
+c		丌		
+c		丐		
+c		丈		
+c		三		
+c		丆		
+c		與		
+c		上		
+c		不		
+c		丂		
+e	panel	ab:0@2	@-1	@-1	0	1
+e	candidates	21	0	0	0
+c		ＡＢ		
+c		下		
+c		丌		
+c		一世		
+c		丅世		
+c		三		
+c		上		
+c		不		
+c		醜		
+c		一		
+c		丅		
+c		七		
+c		丐		
+c		萬		
+c		丈		
+c		丏		
+e	commit	ＡＢ	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	2	1	-1	0
+c		𠜎丙東仇		
+c		亢乻亷		
+e	commit	２	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> action 2
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> action 1
+e	persist	conf	conf/punctuation.conf
+e	status	engine-pinyin	0	
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-inactive	Half width punctuation	0
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> key 44 0
+e	key	44	0	44	0	-1
+= 0
+> key 46 0
+e	key	46	0	46	0	-1
+= 0
+> action 1
+e	persist	conf	conf/punctuation.conf
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> key 70 5
+e	persist	conf	conf/chttrans.conf
+e	tip	Switch to Simplified Chinese: Simplified Chinese is enabled.
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+= 1
+> key 46 4
+e	persist	conf	conf/punctuation.conf
+e	tip	Punctuation: Full width punctuation is disabled.
+e	status	engine-pinyin	0	
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-inactive	Half width punctuation	0
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+= 1
+> key 44 0
+e	key	44	0	44	0	-1
+= 0
+? punc
+= 
+? startpunc
+= 

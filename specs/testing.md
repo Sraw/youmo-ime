@@ -640,9 +640,10 @@ regenerate without a checkout of fcitx:
 
 - Key symbols: `lib/ime-core/tools/keysyms-gen.py` downloads fcitx5's `keydata.h`, `keynametable.h`,
   `keynametable-compat.h` and `keysymgen.h` at 442edbc9 (SHA-256 pinned) and
-  writes the committed `host/KeySymUnicodeTable.kt`, `host/KeySymNameTable.kt` and `src/test/resources/keysyms/*.tsv` (what
-  `Key::keySymFromString`/`keySymFromUnicode`/`keySymToUnicode` return);
-  `KeySymsGoldenTest` runs `KeySyms` over every name, every keysym to 0xffff and every code point against them.
+  writes the committed `host/KeySymUnicodeTable.kt`, `host/KeySymNameTable.kt`, their Rust twins in `lib/engine-rs/host/src/key/`
+  and `src/test/resources/keysyms/*.tsv` (what `Key::keySymFromString`/`keySymFromUnicode`/`keySymToUnicode` return);
+  `KeySymsGoldenTest` and the `youmo-host` crate's `tests/key.rs` run `KeySyms` over every name, every keysym to 0xffff
+  and every code point against them.
   Not part of the build; rerun by hand.
 - Quick input, Unicode and the INI rules: `lib/ime-core/tools/host-golden` and `tools/fcitx-ini` compile
   fcitx5's own code at 442edbc9, fetched by `tools/upstream.sh` (GitHub tarball, SHA-256 pinned; also

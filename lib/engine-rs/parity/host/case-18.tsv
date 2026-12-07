@@ -1,0 +1,218 @@
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+tick 2000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> ims engine-pinyin,keyboard-us,engine-wubi
+e	imchanged	engine-pinyin
+e	persist	profile	[Groups/0]\nName=Default\nDefault Layout=us\nDefaultIM=keyboard-us\n\n[Groups/0/Items/0]\nName=engine-pinyin\n# Layout=\n\n[Groups/0/Items/1]\nName=keyboard-us\n# Layout=\n\n[Groups/0/Items/2]\nName=engine-wubi\n# Layout=\n\n[GroupOrder]\n0=Default\n\n
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> im engine-wubi
+e	imchanged	engine-wubi
+e	switch	Other	engine-pinyin
+e	panel	@-1	五:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	engine-wubi	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> context lS
+= 0
+> type ig ih je
+e	key	105	0	105	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	g:0@1	@-1	@-1	0	1
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	key	105	0	105	0	-1
+e	panel	h:0@1	@-1	@-1	0	1
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	j:0@1	@-1	@-1	0	1
+e	candidates	-1	0	0	0
+c		丳		
+c		龡		
+c		龊	b	
+c		产	d	
+c		五	o	
+c		仉	q	
+c		丈两丿七	t	
+c		丸	v	
+c		龥	v	
+c		亥亗	y	
+c		乖	ch	
+c		乁	cy	
+c		仂	np	
+c		乣	xm	
+c		龝	yo	
+c		乖丝	cyc	
+e	commit	丳	-1
+e	panel	e:0@1	@-1	@-1	0	1
+e	candidates	2	0	0	0
+c		丨	ncep	
+c		乁	jcyl	
+= 0
+> key 32 0
+e	commit	丨	-1
+e	offer	1	丳丨:jvnc
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		一专乼井		
+= 1
+> offershown 1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		一专乼井		
+= 1
+> remember 1 0 丳丨
+e	delete	2	0
+e	commit	丳丨	-1
+e	offer	-
+e	remembered	丳丨	jvnc
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		一专乼井		
+= 1
+> unremember 丳丨 jvnc
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		一专乼井		
+= 1
+> type ig ih je
+e	key	105	0	105	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	g:0@1	@-1	@-1	0	1
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	key	105	0	105	0	-1
+e	panel	h:0@1	@-1	@-1	0	1
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	j:0@1	@-1	@-1	0	1
+e	candidates	-1	0	0	0
+c		丳		
+c		龡		
+c		龊	b	
+c		产	d	
+c		五	o	
+c		仉	q	
+c		丈两丿七	t	
+c		丸	v	
+c		龥	v	
+c		亥亗	y	
+c		乖	ch	
+c		乁	cy	
+c		仂	np	
+c		乣	xm	
+c		龝	yo	
+c		乖丝	cyc	
+e	commit	丳	-1
+e	panel	e:0@1	@-1	@-1	0	1
+e	candidates	2	0	0	0
+c		丨	ncep	
+c		乁	jcyl	
+= 0
+> key 32 0
+e	commit	丨	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		一专乼井		
+= 1
+> context l 丳丨
+= 0
+> remember 2 0 丳丨丳丨
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		一专乼井		
+= 1
+> remember 9 0 丳丨
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		一专乼井		
+= 1
+> type jvnc
+e	panel	j:0@1	@-1	@-1	0	1
+e	candidates	-1	0	0	0
+c		丳		
+c		龡		
+c		龊	b	
+c		产	d	
+c		五	o	
+c		仉	q	
+c		丈两丿七	t	
+c		丸	v	
+c		龥	v	
+c		亥亗	y	
+c		乖	ch	
+c		乁	cy	
+c		仂	np	
+c		乣	xm	
+c		龝	yo	
+c		乖丝	cyc	
+e	panel	jv:0@2	@-1	@-1	0	1
+e	candidates	15	0	0	0
+c		丸		
+c		龥		
+c		両乏	nd	
+c		亃	nj	
+c		乬乸丠	nn	
+c		亱乸不	nq	
+c		丳于	oj	
+c		丙于	oj	
+c		三乄	oq	
+c		丂	te	
+c		両	te	
+c		丳	xh	
+c		龅	xh	
+c		三	yw	
+c		丙	yw	
+e	panel	jvn:0@3	@-1	@-1	0	1
+e	candidates	4	0	0	0
+c		両乏	d	
+c		亃	j	
+c		乬乸丠	n	
+c		亱乸不	q	
+e	commit	両乏	-1
+e	key	99	0	99	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 0
+? candidates 0 3
+= 0
+> key 32 0
+e	key	32	0	32	0	-1
+= 0
+> context -
+= 0
+> type ig ih
+e	key	105	0	105	0	-1
+e	panel	g:0@1	@-1	@-1	0	1
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	key	105	0	105	0	-1
+e	panel	h:0@1	@-1	@-1	0	1
+e	candidates	0	0	0	0
+= 0
+> key 32 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1

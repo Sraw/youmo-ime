@@ -103,15 +103,27 @@ pub fn with_engines_over<R>(
     merged: Option<&dyn super::assets::MergedFiles>,
     f: impl FnOnce(&mut Engines<'_>) -> R,
 ) -> R {
+    let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000), AtomicI32::new(8 * 3_600_000)));
+    with_engines_timed(data, blobs, merged, learn_at, Clock::shared(), f)
+}
+
+/// [with_engines_over] on the caller's clocks, which it moves as a host does (the host dump's virtual time).
+pub fn with_engines_timed<R>(
+    data: &PinyinData<'_>,
+    blobs: &dyn Blobs,
+    merged: Option<&dyn super::assets::MergedFiles>,
+    learn_clock: Arc<dyn LearnClock>,
+    clock: Rc<Clock>,
+    f: impl FnOnce(&mut Engines<'_>) -> R,
+) -> R {
     read(data, blobs, |d| {
         let user_latin = UserLatin::default();
-        let learn_at = Arc::new(LearnAt(AtomicI64::new(1_765_000_000_000), AtomicI32::new(8 * 3_600_000)));
         let mut engines = Engines::new(
             d.assets(&user_latin, merged),
             None,
             None,
-            learn_at,
-            Clock::shared(),
+            learn_clock,
+            clock,
             Arc::new(|_| {}),
             Box::new(NoSeams),
         );

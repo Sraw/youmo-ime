@@ -1,0 +1,1531 @@
+@halfwidth 0
+@chttrans engine-pinyin
+> activate 1
+> caps 0
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> type h
+e	panel	h:0@1	@-1	@-1	0	1
+e	candidates	6	0	0	0
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		乊		
+= 1
+> type hoe
+e	panel	h h:0@3	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		義義		
+c		義之		
+c		義乇		
+c		乇義		
+c		之義		
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		乊		
+e	panel	h h o:0@5	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		義義乵		
+c		義義乸		
+c		義乇乵		
+c		乇義乵		
+c		義之乵		
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		義之		
+c		乊		
+e	panel	h h :0;le:512@6	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		義義世		
+c		義義丒		
+c		義乇世		
+c		乇義世		
+c		義之世		
+c		義		
+c		之		
+c		乇		
+c		與		
+c		麼		
+c		義之		
+c		乊		
+= 1
+> select 3
+e	commit	乇義世	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		乥		
+= 1
+> droppred
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+? empty
+= 1
+> type eo
+e	panel	e:0@1	@-1	@-1	0	1
+e	candidates	6	0	0	0
+c		丼		
+c		麗		
+c		丸		
+c		主		
+c		為		
+c		丹		
+e	panel	wo:512@2	@-1	@-1	0	1
+e	candidates	15	0	0	0
+c		亭		
+c		京		
+c		七		
+c		丼乵		
+c		主乵		
+c		亪		
+c		享		
+c		亮		
+c		亯		
+c		丼		
+c		麗		
+c		丸		
+c		主		
+c		為		
+c		丹		
+= 1
+> type iu
+e	panel	e :0;ou:512@4	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		丼乸		
+c		丼乷		
+c		主乸		
+c		丸乸		
+c		主乷		
+c		丼		
+c		亭		
+c		麗		
+c		京		
+c		丸		
+c		主		
+c		七		
+c		為		
+c		丹		
+c		亪		
+c		享		
+e	panel	wo:512; :0;ou:512@5	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		亭乸		
+c		京乸		
+c		丼乵乸		
+c		亭乷		
+c		京乷		
+c		丼		
+c		亭		
+c		麗		
+c		京		
+c		丸		
+c		主		
+c		七		
+c		為		
+c		丹		
+c		亪		
+c		享		
+= 1
+> type ua
+e	panel	e :0;ou:512; :0;ju:512@7	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		丼乸乗		
+c		丼乷乗		
+c		主乸乗		
+c		丸乸乗		
+c		丼乺乗		
+c		丼		
+c		亭		
+c		麗		
+c		京		
+c		丸		
+c		主		
+c		七		
+c		為		
+c		丹		
+c		亪		
+c		享		
+e	panel	e :0;ou:512; :0;ju:512; a:0@9	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		丼乸乗醜		
+c		丼乸乗一		
+c		丼乸乗丅		
+c		丼乷乗醜		
+c		丼乸乗下		
+c		丼		
+c		亭		
+c		麗		
+c		京		
+c		丸		
+c		主		
+c		七		
+c		為		
+c		丹		
+c		亪		
+c		享		
+= 1
+> type g
+e	panel	e :0;ou:512; :0;ju:512; :0;ag:512@10	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		丼乸乗醜		
+c		丼乷乗醜		
+c		丼乸乗丏		
+c		丼乷乗丏		
+c		主乸乗醜		
+c		丼		
+c		亭		
+c		麗		
+c		京		
+c		丸		
+c		主		
+c		七		
+c		為		
+c		丹		
+c		亪		
+c		享		
+= 1
+> type nh
+e	panel	e :0;ou:512; :0;ju:512; :0;agn:512@11	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		丼乸乗醜		
+c		丼乷乗醜		
+c		主乸乗醜		
+c		丸乸乗醜		
+c		丼乺乗醜		
+c		丼		
+c		亭		
+c		麗		
+c		京		
+c		丸		
+c		主		
+c		七		
+c		為		
+c		丹		
+c		亪		
+c		享		
+e	panel	e :0;ou:512; :0;ju:512; :0;agn:512; h:0@13	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		丼乸乗醜義		
+c		丼乷乗醜義		
+c		丼乸乗醜之		
+c		丼乸乗丐義		
+c		丼乷乗醜之		
+c		丼		
+c		亭		
+c		麗		
+c		京		
+c		丸		
+c		主		
+c		七		
+c		為		
+c		丹		
+c		亪		
+c		享		
+= 1
+> type sz
+e	panel	e :0;ou:512; :0;ju:512; :0;agn:512; h s:0@15	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		丼乸乗醜之亠		
+c		丼乸乗醜義亃		
+c		丼乸乗醜義於		
+c		丼乷乗醜之亠		
+c		丼乸乗醜義二		
+c		丼		
+c		亭		
+c		麗		
+c		京		
+c		丸		
+c		主		
+c		七		
+c		為		
+c		丹		
+c		亪		
+c		享		
+e	panel	e :0;ou:512; :0;ju:512; :0;agn:512; h s z:0@17	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		丼乸乗醜義二仇		
+c		丼乸乗醜義二仈		
+c		丼乸乗醜義丅仇		
+c		丼乸乗醜義亟仇		
+c		丼乸乗醜之亠仇		
+c		丼		
+c		亭		
+c		麗		
+c		京		
+c		丸		
+c		主		
+c		七		
+c		為		
+c		丹		
+c		亪		
+c		享		
+= 1
+> type shd
+e	panel	e :0;ou:512; :0;ju:512; :0;agn:512; h s z s:0@19	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		丼乸乗醜義二仈亃		
+c		丼乸乗醜義二仈於		
+c		丼乸乗醜義二仇亃		
+c		丼乸乗醜義丅仈亃		
+c		丼乸乗醜義亟仈亃		
+c		丼		
+c		亭		
+c		麗		
+c		京		
+c		丸		
+c		主		
+c		七		
+c		為		
+c		丹		
+c		亪		
+c		享		
+e	panel	e :0;ou:512; :0;ju:512; :0;agn:512; h s z sh:0@20	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		丼乸乗醜義二仈亃		
+c		丼乸乗醜義二仈於		
+c		丼乸乗醜義二仇亃		
+c		丼乸乗醜義丅仈亃		
+c		丼乸乗醜義亟仈亃		
+c		丼		
+c		亭		
+c		麗		
+c		京		
+c		丸		
+c		主		
+c		七		
+c		為		
+c		丹		
+c		亪		
+c		享		
+e	panel	e :0;ou:512; :0;ju:512; :0;agn:512; h s z sh d:0@22	@-1	@-1	0	1
+e	candidates	18	0	0	0
+c		丼乸乗醜義二仈二丯		
+c		丼乸乗醜義二仈二豐		
+c		丼乸乗醜義二仈亃丯		
+c		丼乸乗醜義二仈二丵		
+c		丼乸乗醜義二仈亃豐		
+c		丼		
+c		亭		
+c		麗		
+c		京		
+c		丸		
+c		主		
+c		七		
+c		為		
+c		丹		
+c		亪		
+c		享		
+= 1
+> key 46 0
+e	commit	丼乸乗醜義二仈二丯	-1
+e	commit	。	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type d
+e	panel	d:0@1	@-1	@-1	0	1
+e	candidates	22	0	0	0
+c		丯		
+c		豐		
+c		丵		
+c		丶		
+c		丬		
+c		丫		
+c		臨		
+c		並		
+c		喪		
+c		丱		
+c		丩		
+c		丣		
+c		丨		
+c		個		
+c		中		
+c		串		
+= 1
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type d
+e	panel	d:0@1	@-1	@-1	0	1
+e	candidates	22	0	0	0
+c		丯		
+c		豐		
+c		丵		
+c		丶		
+c		丬		
+c		丫		
+c		臨		
+c		並		
+c		喪		
+c		丱		
+c		丩		
+c		丣		
+c		丨		
+c		個		
+c		中		
+c		串		
+= 1
+> type nhi
+e	panel	d n:0@3	@-1	@-1	0	1
+e	candidates	27	0	0	0
+c		豐乴		
+c		丬乴		
+c		丯乴		
+c		丶乴		
+c		豐乲		
+c		丯		
+c		豐		
+c		丶		
+c		丬		
+c		丫		
+c		臨		
+c		並		
+c		喪		
+c		丱		
+c		丩		
+c		丨		
+e	panel	d n h:0@5	@-1	@-1	0	1
+e	candidates	27	0	0	0
+c		豐乴義		
+c		丬乴義		
+c		豐乴之		
+c		丯乴義		
+c		丶乴義		
+c		丯		
+c		豐		
+c		丶		
+c		丬		
+c		丫		
+c		臨		
+c		並		
+c		喪		
+c		丱		
+c		丩		
+c		丨		
+e	panel	d n :0;yi:512@6	@-1	@-1	0	1
+e	candidates	27	0	0	0
+c		豐乭人		
+c		豐乴醜		
+c		丬乭人		
+c		丬乴醜		
+c		丯乭人		
+c		丯		
+c		豐		
+c		丶		
+c		丬		
+c		丫		
+c		臨		
+c		並		
+c		喪		
+c		丱		
+c		丩		
+c		丨		
+= 1
+> type ggg
+e	panel	d n :0;yi:512; g:0@8	@-1	@-1	0	1
+e	candidates	27	0	0	0
+c		豐乭人乂		
+c		丬乭人乂		
+c		豐乭人丿		
+c		豐乴醜乂		
+c		丯乭人乂		
+c		丯		
+c		豐		
+c		丶		
+c		丬		
+c		丫		
+c		臨		
+c		並		
+c		喪		
+c		丱		
+c		丩		
+c		丨		
+e	panel	d n :0;yi:512; g g:0@10	@-1	@-1	0	1
+e	candidates	27	0	0	0
+c		豐乭人乀乂		
+c		豐乭人丿乂		
+c		丬乭人乀乂		
+c		豐乭人乀丿		
+c		豐乴醜乀乂		
+c		丯		
+c		豐		
+c		丶		
+c		丬		
+c		丫		
+c		臨		
+c		並		
+c		喪		
+c		丱		
+c		丩		
+c		丨		
+e	panel	d n :0;yi:512; g g g:0@12	@-1	@-1	0	1
+e	candidates	27	0	0	0
+c		豐乭人乀乀乂		
+c		豐乭人乀丿乂		
+c		豐乭人丿乀乂		
+c		丬乭人乀乀乂		
+c		豐乭人乀乀丿		
+c		丯		
+c		豐		
+c		丶		
+c		丬		
+c		丫		
+c		臨		
+c		並		
+c		喪		
+c		丱		
+c		丩		
+c		丨		
+= 1
+> type iav
+e	panel	d n :0;yi:512; g g :0;yi:512@13	@-1	@-1	0	1
+e	candidates	27	0	0	0
+c		豐乭人乀乀醜		
+c		豐乭人乀丿醜		
+c		豐乭人丿乀醜		
+c		豐乭人丿丿醜		
+c		丬乭人乀乀醜		
+c		丯		
+c		豐		
+c		丶		
+c		丬		
+c		丫		
+c		臨		
+c		並		
+c		喪		
+c		丱		
+c		丩		
+c		丨		
+e	panel	d n :0;yi:512; g g :0;yi:512; a:0@15	@-1	@-1	0	1
+e	candidates	27	0	0	0
+c		豐乭人乀乀醜醜		
+c		豐乭人乀丿醜醜		
+c		豐乭人丿乀醜醜		
+c		豐乭人丿丿醜醜		
+c		丬乭人乀乀醜醜		
+c		丯		
+c		豐		
+c		丶		
+c		丬		
+c		丫		
+c		臨		
+c		並		
+c		喪		
+c		丱		
+c		丩		
+c		丨		
+e	panel	d n :0;yi:512; g g :0;yi:512; a v:0@17	@-1	@-1	0	1
+e	candidates	27	0	0	0
+c		豐乭人乀乀醜醜v		
+c		豐乭人乀丿醜醜v		
+c		豐乭人丿乀醜醜v		
+c		豐乭人丿丿醜醜v		
+c		丬乭人乀乀醜醜v		
+c		丯		
+c		豐		
+c		丶		
+c		丬		
+c		丫		
+c		臨		
+c		並		
+c		喪		
+c		丱		
+c		丩		
+c		丨		
+= 1
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> select 3
+= 0
+> key 44 0
+e	commit	，	-1
+= 1
+> type gv
+e	panel	g:0@1	@-1	@-1	0	1
+e	candidates	9	0	0	0
+c		乂		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乃		
+c		乁		
+c		久		
+c		乆		
+e	panel	g v:0@3	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		丿v		
+c		乀v		
+c		乄v		
+c		舉v		
+c		乂v		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+= 1
+> type e
+e	panel	g :0;ge:512@4	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀丿		
+c		丿丿		
+c		乀乀		
+c		丿乀		
+c		乄丿		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+= 1
+> type sn
+e	panel	g :0;ge:512; s:0@6	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀乀亃		
+c		乀乀於		
+c		乀丿亃		
+c		丿乀亃		
+c		乀乀二		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+e	panel	g :0;ge:512; s n:0@8	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀乀予乭		
+c		乀丿予乭		
+c		丿乀予乭		
+c		丿丿予乭		
+c		乀乀二乴		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+= 1
+> key 46 4
+e	persist	conf	conf/punctuation.conf
+e	tip	Punctuation: Full width punctuation is disabled.
+e	status	engine-pinyin	0	
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-inactive	Half width punctuation	0
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+= 1
+> type v
+e	panel	g :0;ge:512; s nv:0@9	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀乀二乴		
+c		乀丿二乴		
+c		丿乀二乴		
+c		乀乀丅乴		
+c		乀乀亟乴		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+= 1
+> select 4
+e	commit	乀乀亟乴	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		烏乿丞丅		
+= 1
+> select 0
+e	commit	烏乿丞丅	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		一乤		
+= 1
+> type ngg
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		買		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	n g:0@3	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		買乃		
+c		乴乂		
+c		乴丿		
+c		乴乀		
+c		乴乄		
+c		亂		
+c		乴		
+c		乭		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乳		
+c		乬		
+e	panel	n g g:0@5	@-1	@-1	0	1
+e	candidates	15	0	0	0
+c		買乃乂		
+c		買乃丿		
+c		買乃乀		
+c		買乃乄		
+c		乴乀乂		
+c		乴		
+c		乭		
+c		買乃		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乳		
+c		乬		
+c		亂		
+= 1
+> droppred
+= 0
+> type iz
+e	panel	n g :0;yi:512@6	@-1	@-1	0	1
+e	candidates	15	0	0	0
+c		買乃醜		
+c		乴乀醜		
+c		乴丿醜		
+c		買乃人		
+c		乴乄醜		
+c		乴		
+c		乭		
+c		買乃		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乳		
+c		乬		
+c		亂		
+e	panel	n g :0;yi:512; z:0@8	@-1	@-1	0	1
+e	candidates	15	0	0	0
+c		買乃醜仇		
+c		買乃醜仈		
+c		買乃醜僕		
+c		買乃醜𠜎		
+c		買乃醜丐		
+c		乴		
+c		乭		
+c		買乃		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乳		
+c		乬		
+c		亂		
+= 1
+> type vo
+e	panel	n g :0;yi:512; z v:0@10	@-1	@-1	0	1
+e	candidates	15	0	0	0
+c		買乃醜仇v		
+c		買乃醜仈v		
+c		買乃醜僕v		
+c		買乃醜𠜎v		
+c		買乃醜丐v		
+c		乴		
+c		乭		
+c		買乃		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乳		
+c		乬		
+c		亂		
+e	panel	n g :0;yi:512; z vo:0@11	@-1	@-1	0	1
+e	candidates	15	0	0	0
+c		買乃醜仇vo		
+c		買乃醜仈vo		
+c		買乃醜僕vo		
+c		買乃醜𠜎vo		
+c		買乃醜丐vo		
+c		乴		
+c		乭		
+c		買乃		
+c		買		
+c		乮		
+c		乲		
+c		乯		
+c		乳		
+c		乬		
+c		亂		
+= 1
+> select 3
+e	commit	買乃醜𠜎vo	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+? empty
+= 1
+> type viw
+e	panel	v:0@1	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		v		
+e	panel	vi:0@2	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		vi		
+e	panel	vi w:0@4	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		vi亭		
+c		vi京		
+c		vi七		
+c		vi享		
+c		vi亪		
+= 1
+> select 2
+e	commit	vi七	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> select 2
+= 0
+> type gwv
+e	panel	g:0@1	@-1	@-1	0	1
+e	candidates	9	0	0	0
+c		乂		
+c		乀		
+c		丿		
+c		乄		
+c		舉		
+c		乃		
+c		乁		
+c		久		
+c		乆		
+e	panel	g w:0@3	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀亭		
+c		乀京		
+c		丿亭		
+c		丿京		
+c		乀七		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+e	panel	g w v:0@5	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀亭v		
+c		乀京v		
+c		丿亭v		
+c		丿京v		
+c		乀七v		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+= 1
+> type nes
+e	panel	g w v n:0@7	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀亭v乴		
+c		乀京v乴		
+c		丿亭v乴		
+c		丿京v乴		
+c		乀七v乴		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+e	panel	g w v n e:0@9	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀亭v乭丼		
+c		乀京v乭丼		
+c		丿亭v乭丼		
+c		丿京v乭丼		
+c		乀七v乭丼		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+e	panel	g w v n e s:0@11	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀亭v乭丼亃		
+c		乀京v乭丼亃		
+c		乀亭v乭丼於		
+c		丿亭v乭丼亃		
+c		乀京v乭丼於		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+= 1
+> type g
+e	panel	g w v n e s g:0@13	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀亭v乭丼二乂		
+c		乀京v乭丼二乂		
+c		丿亭v乭丼二乂		
+c		乀亭v乭丼丅乂		
+c		乀亭v乭丼亟乂		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+= 1
+> type new
+e	panel	g w v n e s g n:0@15	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀亭v乭丼二乀乴		
+c		乀京v乭丼二乀乴		
+c		乀亭v乭丼二丿乴		
+c		丿亭v乭丼二乀乴		
+c		乀亭v乭丼丅乀乴		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+e	panel	g w v n e s g n e:0@17	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀亭v乭丼二乀乭丼		
+c		乀京v乭丼二乀乭丼		
+c		乀亭v乭丼二丿乭丼		
+c		丿亭v乭丼二乀乭丼		
+c		乀亭v乭丼丅乀乭丼		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+e	panel	g w v n e s g n e w:0@19	@-1	@-1	0	1
+e	candidates	14	0	0	0
+c		乀亭v乭丼二乀乭丼亭		
+c		乀京v乭丼二乀乭丼亭		
+c		乀亭v乭丼二乀乭丼京		
+c		乀亭v乭丼二丿乭丼亭		
+c		丿亭v乭丼二乀乭丼亭		
+c		丿		
+c		乀		
+c		乄		
+c		舉		
+c		乂		
+c		乃		
+c		乁		
+c		乆		
+c		久		
+= 1
+> select 5
+e	panel	丿w v n e s g n e w:0@18	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		亭v乭丼二乀乭丼亭		
+c		京v乭丼二乀乭丼亭		
+c		亭v乭丼二乀乭丼京		
+c		亭v乭丼二丿乭丼亭		
+c		京v乭丼二乀乭丼京		
+c		亭		
+c		京		
+c		七		
+c		亪		
+c		享		
+c		亮		
+c		亯		
+= 1
+> select 3
+e	commit	丿亭v乭丼二丿乭丼亭	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		乿		
+= 1
+> type ws
+e	panel	w:0@1	@-1	@-1	0	1
+e	candidates	7	0	0	0
+c		亭		
+c		京		
+c		七		
+c		享		
+c		亪		
+c		亮		
+c		亯		
+e	panel	w s:0@3	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		亭亃		
+c		亭於		
+c		亭二		
+c		亭丅		
+c		京亃		
+c		亭		
+c		京		
+c		七		
+c		亪		
+c		享		
+c		亮		
+c		亯		
+= 1
+> type n
+e	panel	w s n:0@5	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		亭予乭		
+c		京予乭		
+c		亭二乴		
+c		亭丅乴		
+c		亭亟乴		
+c		亭		
+c		京		
+c		七		
+c		亪		
+c		享		
+c		亮		
+c		亯		
+= 1
+> type aw
+e	panel	w s n a:0@7	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		亭二乬丄		
+c		亭予乭醜		
+c		亭丅乬丄		
+c		亭亟乬丄		
+c		亭亃乬丄		
+c		亭		
+c		京		
+c		七		
+c		亪		
+c		享		
+c		亮		
+c		亯		
+e	panel	w s n a w:0@9	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		亭二乬丄亭		
+c		亭二乬丄京		
+c		亭丅乬丄亭		
+c		亭亟乬丄亭		
+c		亭亃乬丄亭		
+c		亭		
+c		京		
+c		七		
+c		亪		
+c		享		
+c		亮		
+c		亯		
+= 1
+> type zd
+e	panel	w s n a w z:0@11	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		亭二乬丄亭仇		
+c		亭二乬丄亭仈		
+c		亭丅乬丄亭仇		
+c		亭亟乬丄亭仇		
+c		亭亃乬丄亭仇		
+c		亭		
+c		京		
+c		七		
+c		亪		
+c		享		
+c		亮		
+c		亯		
+e	panel	w s n a w z d:0@13	@-1	@-1	0	1
+e	candidates	12	0	0	0
+c		亭二乬丄亭仈丯		
+c		亭二乬丄亭仈豐		
+c		亭二乬丄亭仇丯		
+c		亭丅乬丄亭仈丯		
+c		亭亟乬丄亭仈丯		
+c		亭		
+c		京		
+c		七		
+c		亪		
+c		享		
+c		亮		
+c		亯		
+= 1
+> key 46 4
+e	persist	conf	conf/punctuation.conf
+e	tip	Punctuation: Full width punctuation is enabled.
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+= 1
+> key 49 0
+e	commit	亭二乬丄亭仈丯	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type ih
+e	panel	i:0@1	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		i		
+e	panel	i h:0@3	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義		
+c		i之		
+c		i乇		
+c		i與		
+c		i麼		
+= 1
+> type vo
+e	panel	i h v:0@5	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義v		
+c		i之v		
+c		i乇v		
+c		i與v		
+c		i麼v		
+e	panel	i h vo:0@6	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo		
+c		i之vo		
+c		i乇vo		
+c		i與vo		
+c		i麼vo		
+= 1
+> type zzv
+e	panel	i h vo z:0@8	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仇		
+c		i義vo仈		
+c		i義vo僕		
+c		i之vo仇		
+c		i義vo𠜎		
+e	panel	i h vo z z:0@10	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仇		
+c		i義vo仈仈		
+c		i義vo仇讎		
+c		i義vo仇仈		
+c		i義vo僕仇		
+e	panel	i h vo z z v:0@12	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仇v		
+c		i義vo仈仈v		
+c		i義vo仇讎v		
+c		i義vo仇仈v		
+c		i義vo僕仇v		
+= 1
+> type ue
+e	panel	i h vo z z :0;bu:512@13	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仈丙		
+c		i義vo仇仈丙		
+c		i義vo仈仇丙		
+c		i義vo仇讎丙		
+c		i義vo僕仈丙		
+e	panel	i h vo z z :0;bu:512; e:0@15	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仈丙丼		
+c		i義vo仇仈丙丼		
+c		i義vo仈仇丙丼		
+c		i義vo仇讎丙丼		
+c		i義vo仈仈丗丼		
+= 1
+> type ag
+e	panel	i h vo z z :0;bu:512; e a:0@17	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仈丙丼萬		
+c		i義vo仇仈丙丼萬		
+c		i義vo仈仇丙丼萬		
+c		i義vo仇讎丙丼萬		
+c		i義vo仈仈丙丼醜		
+e	panel	i h vo z z :0;bu:512; e :0;ag:512@18	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仈丙丼醜		
+c		i義vo仇仈丙丼醜		
+c		i義vo仈仇丙丼醜		
+c		i義vo仇讎丙丼醜		
+c		i義vo仈仈丗丼醜		
+= 1
+> type dh
+e	panel	i h vo z z :0;bu:512; e a g d:0@21	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仈丙丼萬乀丯		
+c		i義vo仈仈丙丼萬乀豐		
+c		i義vo仇仈丙丼萬乀丯		
+c		i義vo仈仇丙丼萬乀丯		
+c		i義vo仈仈丙丼萬丿丯		
+e	panel	i h vo z z :0;bu:512; e a g d h:0@23	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仈丙丼萬乀豐義		
+c		i義vo仇仈丙丼萬乀豐義		
+c		i義vo仈仇丙丼萬乀豐義		
+c		i義vo仈仈丙丼萬丿豐義		
+c		i義vo仇讎丙丼萬乀豐義		
+= 1
+> type zss
+e	panel	i h vo z z :0;bu:512; e a g d h z:0@25	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仈丙丼萬乀豐義什		
+c		i義vo仇仈丙丼萬乀豐義什		
+c		i義vo仈仇丙丼萬乀豐義什		
+c		i義vo仈仈丙丼萬丿豐義什		
+c		i義vo仇讎丙丼萬乀豐義什		
+e	panel	i h vo z z :0;bu:512; e a g d h z s:0@27	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仈丙丼萬乀豐義什亍		
+c		i義vo仇仈丙丼萬乀豐義什亍		
+c		i義vo仈仇丙丼萬乀豐義什亍		
+c		i義vo仈仈丙丼萬丿豐義什亍		
+c		i義vo仇讎丙丼萬乀豐義什亍		
+e	panel	i h vo z z :0;bu:512; e a g d h z s s:0@29	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仈丙丼萬乀豐義什亍亃		
+c		i義vo仈仈丙丼萬乀豐義什亍於		
+c		i義vo仇仈丙丼萬乀豐義什亍亃		
+c		i義vo仈仇丙丼萬乀豐義什亍亃		
+c		i義vo仈仈丙丼萬丿豐義什亍亃		
+= 1
+> type sw
+e	panel	i h vo z z :0;bu:512; e a g d h z s s s:0@31	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仈丙丼萬乀豐義什亍二亃		
+c		i義vo仈仈丙丼萬乀豐義什亍二於		
+c		i義vo仈仈丙丼萬乀豐義什亍亃亃		
+c		i義vo仈仈丙丼萬乀豐義什亍二二		
+c		i義vo仈仈丙丼萬乀豐義什亍亃於		
+e	panel	i h vo z z :0;bu:512; e a g d h z s s s w:0@33	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仈丙丼萬乀豐義什亍二二亭		
+c		i義vo仈仈丙丼萬乀豐義什亍二二京		
+c		i義vo仈仈丙丼萬乀豐義什亍二丅亭		
+c		i義vo仈仈丙丼萬乀豐義什亍二亟亭		
+c		i義vo仈仈丙丼萬乀豐義什亍二亃亭		
+= 1
+> type v
+e	panel	i h vo z z :0;bu:512; e a g d h z s s s w v:0@35	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i義vo仈仈丙丼萬乀豐義什亍二二亭v		
+c		i義vo仈仈丙丼萬乀豐義什亍二二京v		
+c		i義vo仈仈丙丼萬乀豐義什亍二丅亭v		
+c		i義vo仈仈丙丼萬乀豐義什亍二亟亭v		
+c		i義vo仈仈丙丼萬乀豐義什亍二亃亭v		
+= 1
+> paging 1
+e	paged	0	0	0	NotSet
+c	1	i義vo仈仈丙丼萬乀豐義什亍二二亭v		
+c	2	i義vo仈仈丙丼萬乀豐義什亍二二京v		
+c	3	i義vo仈仈丙丼萬乀豐義什亍二丅亭v		
+c	4	i義vo仈仈丙丼萬乀豐義什亍二亟亭v		
+c	5	i義vo仈仈丙丼萬乀豐義什亍二亃亭v		
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+c	1. 	https://www.baidu.com	百度	
+c	2. 	https://www.sina.com.cn	新浪	
+c	3. 	+ Add		
+tick 300
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+c	1. 	https://www.baidu.com	百度	
+c	2. 	https://www.sina.com.cn	新浪	
+c	3. 	+ Add		
+> focus 1
+> type as
+e	panel	a:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	paged	0	0	1	NotSet
+c	1. 	user-main-a	a	
+c	2. 	´_>`	ah	
+c	3. 	(´_>`)	ah	
+c	4. 	╮(￣▽￣)╭	ah	
+c	5. 	●﹏●	ah	
+e	panel	as:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> select 2
+= 0
+tick 10
+> type e
+e	panel	ase:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> commitcode
+e	commit	ihvozzvueagdhzssswv	-1
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+= 1
+> type zo
+e	panel	asez:0@4	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	panel	asezo:0@5	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+tick 3000
+tick 10
+> type sws
+e	panel	asezos:0@6	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	panel	asezosw:0@7	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	panel	asezosws:0@8	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> type ws
+e	panel	asezoswsw:0@9	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	panel	asezoswsws:0@10	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> commitcode
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+= 1
+> type h
+e	panel	asezoswswsh:0@11	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> select 3
+= 0
+> key 44 0
+e	panel	asezoswswsh,:0@12	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> key 46 4
+e	key	46	4	46	0	-1
+= 0
+> key 65307 0
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+= 1
+> type ive
+e	panel	i:0@1	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	i		
+e	panel	iv:0@2	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	iv		
+e	panel	i :0;ge:512@4	@-1	@-1	0	1
+e	paged	0	0	0	NotSet
+c	1	i丿		
+c	2	i乀		
+c	3	i舉		
+c	4	i乂		
+c	5	i乁		
+= 1
+> act 2 13
+= 0
+> select 5
+= 0
+> droppred
+= 0
+> focus 0
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+c	1. 	https://www.baidu.com	百度	
+c	2. 	https://www.sina.com.cn	新浪	
+c	3. 	+ Add		
+> key 65363 0
+e	key	65363	0	0	0	-1
+= 0
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
+> type e
+e	key	101	0	101	0	-1
+= 0
+> type gas
+e	key	103	0	103	0	-1
+e	key	97	0	97	0	-1
+e	key	115	0	115	0	-1
+= 0
+> key 65364 0
+e	key	65364	0	0	0	-1
+= 0
+> type zui
+e	key	122	0	122	0	-1
+e	key	117	0	117	0	-1
+e	key	105	0	105	0	-1
+= 0
+> reset
+> type id
+e	key	105	0	105	0	-1
+e	key	100	0	100	0	-1
+= 0
+> key 49 0
+e	key	49	0	49	0	-1
+= 0
+> key 32 0
+e	key	32	0	32	0	-1
+= 0
+> key 65361 0
+e	key	65361	0	0	0	-1
+= 0
+> select 2
+= 0
+> key 65361 0
+e	key	65361	0	0	0	-1
+= 0
+> type i
+e	key	105	0	105	0	-1
+= 0
+> type idv
+e	key	105	0	105	0	-1
+e	key	100	0	100	0	-1
+e	key	118	0	118	0	-1
+= 0
+> type ii
+e	key	105	0	105	0	-1
+e	key	105	0	105	0	-1
+= 0
+tick 10
+> im keyboard-us
+> type g
+e	key	103	0	103	0	-1
+= 0
+> type wai
+e	key	119	0	119	0	-1
+e	key	97	0	97	0	-1
+e	key	105	0	105	0	-1
+= 0
+> focusoutin
+e	imchanged	keyboard-us
+e	astyped	
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+e	status	keyboard-us	0	
+> key 65363 0
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+c	1. 	https://www.baidu.com	百度	
+c	2. 	https://www.sina.com.cn	新浪	
+c	3. 	+ Add		
+= 1
+> type n
+e	panel	n:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> type nw
+e	panel	nn:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	panel	nnw:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> type gae
+e	panel	nnwg:0@4	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	panel	nnwga:0@5	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	panel	nnwgae:0@6	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> type oin
+e	panel	nnwgaeo:0@7	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	panel	nnwgaeoi:0@8	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	panel	nnwgaeoin:0@9	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> caps 34
+> type vw
+e	clientpreedit	nnwgaeoinv:8@10
+e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	clientpreedit	nnwgaeoinvw:8@11
+e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> select 3
+= 0
+> select 0
+= 0
+> select 5
+= 0
+> type gzv
+e	clientpreedit	nnwgaeoinvwg:8@12
+e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	clientpreedit	nnwgaeoinvwgz:8@13
+e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+e	clientpreedit	nnwgaeoinvwgzv:8@14
+e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
+e	paged	-1	0	0	NotSet
+= 1
+> paging 0
+e	candidates	0	0	0	0
+> key 70 5
+e	key	70	5	70	0	-1
+= 0
+> type hzw
+e	clientpreedit	nnwgaeoinvwgzvh:8@15
+e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	clientpreedit	nnwgaeoinvwgzvhz:8@16
+e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	clientpreedit	nnwgaeoinvwgzvhzw:8@17
+e	panel	@-1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1

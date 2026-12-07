@@ -1,0 +1,123 @@
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+tick 2000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> paging 1
+e	paged	-1	0	0	NotSet
+> type ni
+e	panel	n:0@1	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	乴		
+c	2	乲		
+c	3	乭		
+c	4	买		
+c	5	乮		
+c	6	乯		
+c	7	乳		
+e	panel	ni:0@2	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	乲		
+c	2	乭i		
+c	3	买i		
+c	4	乮i		
+c	5	乯i		
+c	6	乭		
+c	7	买		
+= 1
+> page 1
+e	panel	ni:0@2	@-1	@-1	0	1
+e	paged	0	1	0	NotSet
+c	1	乮		
+c	2	乯		
+c	3	乬		
+> page -1
+e	panel	ni:0@2	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	乲		
+c	2	乭i		
+c	3	买i		
+c	4	乮i		
+c	5	乯i		
+c	6	乭		
+c	7	买		
+> key 65364 0
+e	panel	ni:0@2	@-1	@-1	0	1
+e	paged	0	0	1	NotSet
+c	1	乲		
+c	2	乭i		
+c	3	买i		
+c	4	乮i		
+c	5	乯i		
+c	6	乭		
+c	7	买		
+= 1
+> key 32 0
+e	commit	乲	-1
+e	panel	@-1	@-1	@-1	0	0
+e	paged	-1	0	0	NotSet
+= 1
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	paged	-1	0	0	Vertical
+> type cat
+e	panel	c:0@1	Unicode: :0@-1	@-1	0	0
+e	paged	0	0	0	Vertical
+c	A-1. 	c	LATIN SMALL LETTER C	
+c	A-2. 	?	QUESTION MARK	
+e	panel	ca:0@2	Unicode: :0@-1	@-1	0	0
+e	paged	0	0	1	Vertical
+c	A-1. 	\r	<control>	
+c	A-2. 		<control>	
+c	A-3. 	*	ASTERISK	
+c	A-4. 	A	LATIN CAPITAL LETTER A	
+c	A-5. 	B	LATIN CAPITAL LETTER B	
+e	panel	cat:0@3	Unicode: :0@-1	@-1	0	0
+e	paged	0	0	1	Vertical
+c	A-1. 	ŀ	LATIN SMALL LETTER L WITH MIDDLE DOT	
+c	A-2. 	໋	LAO TONE MAI CATAWA	
+c	A-3. 	㓒	CJK UNIFIED IDEOGRAPH-34D2	
+c	A-4. 	㓼	CJK UNIFIED IDEOGRAPH-34FC	
+c	A-5. 	㔑	CJK UNIFIED IDEOGRAPH-3511	
+= 1
+> paging 0
+e	candidates	170	0	0	0
+c		ŀ	LATIN SMALL LETTER L WITH MIDDLE DOT	
+c		໋	LAO TONE MAI CATAWA	
+c		㓒	CJK UNIFIED IDEOGRAPH-34D2	
+c		㓼	CJK UNIFIED IDEOGRAPH-34FC	
+c		㔑	CJK UNIFIED IDEOGRAPH-3511	
+c		㘝	CJK UNIFIED IDEOGRAPH-361D	
+c		㙇	CJK UNIFIED IDEOGRAPH-3647	
+c		㢂	CJK UNIFIED IDEOGRAPH-3882	
+c		㣇	CJK UNIFIED IDEOGRAPH-38C7	
+c		㣠	CJK UNIFIED IDEOGRAPH-38E0	
+c		㦴	CJK UNIFIED IDEOGRAPH-39B4	
+c		㧗	CJK UNIFIED IDEOGRAPH-39D7	
+c		㪗	CJK UNIFIED IDEOGRAPH-3A97	
+c		㪾	CJK UNIFIED IDEOGRAPH-3ABE	
+c		㭍	CJK UNIFIED IDEOGRAPH-3B4D	
+c		㭸	CJK UNIFIED IDEOGRAPH-3B78	
+> type a
+e	panel	cata:0@4	Unicode: :0@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		ŀ	LATIN SMALL LETTER L WITH MIDDLE DOT	
+c		໋	LAO TONE MAI CATAWA	
+c		㭸	CJK UNIFIED IDEOGRAPH-3B78	
+c		梓	CJK UNIFIED IDEOGRAPH-6893	
+c		災	CJK UNIFIED IDEOGRAPH-707D	
+c		灾	CJK UNIFIED IDEOGRAPH-707E	
+c		瞕	CJK UNIFIED IDEOGRAPH-7795	
+c		瞖	CJK UNIFIED IDEOGRAPH-7796	
+c		齈	CJK UNIFIED IDEOGRAPH-9F48	
+c		𔍵	EGYPTIAN HIEROGLYPH-14375	
+= 1

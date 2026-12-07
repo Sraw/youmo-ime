@@ -1,0 +1,162 @@
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+tick 2000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> im keyboard-us
+e	imchanged	keyboard-us
+e	switch	Other	engine-pinyin
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	keyboard-us	0	
+> type the yo
+e	clientpreedit	t:8@1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		t		
+c		they're		
+c		tyrsyane		
+c		tseesngtld'h		
+c		te		
+c		tjcocfnls		
+c		tilo		
+c		toyeeslkc		
+c		tkspmd		
+c		tzaoi		
+e	clientpreedit	th:8@2
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		th		
+c		they're		
+c		their		
+c		thmoatgknz		
+c		fu		
+c		they		
+c		thatngp		
+c		te		
+c		thrkc		
+c		the		
+e	clientpreedit	the:8@3
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		the		
+c		they're		
+c		their		
+c		they		
+c		te		
+c		tgeea		
+c		tgeirrdu		
+c		Tueoomosp		
+c		tbd		
+c		then		
+e	commit	the 	-1
+e	clientpreedit	@-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	clientpreedit	y:8@1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		y		
+c		ylnscn		
+c		Ynwfogwoq		
+c		ytlonulosodp		
+c		yotr		
+c		yeahzl'd		
+c		ya		
+c		yzkxmenej		
+c		yfhg		
+c		ygmrzoo		
+e	clientpreedit	yo:8@2
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		yo		
+c		yotr		
+c		uk		
+c		y		
+c		too		
+c		gop		
+c		yotppoafbnh		
+c		i		
+c		do		
+c		oyi		
+= 1
+> key 32 0
+e	commit	yo	-1
+e	clientpreedit	@-1
+e	key	32	0	32	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 0
+> select 0
+= 0
+> im engine-stroke
+> type hspn
+e	clientpreedit	h:8@1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		h		
+c		heawkagea		
+c		had		
+c		hznletq		
+c		hihp		
+c		Hood		
+c		hsffsp		
+c		hoyutvn		
+c		hrkadejaqfi		
+c		hvmdhfjtn		
+e	clientpreedit	hs:8@2
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		hs		
+c		hsffsp		
+c		US		
+c		had		
+c		uue		
+c		d		
+c		y		
+c		e		
+c		ya		
+c		uk		
+e	clientpreedit	hsp:8@3
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		hell		
+c		hsp		
+c		US		
+c		had		
+c		gop		
+c		do		
+c		hwt		
+c		bsh		
+c		ps		
+c		ya		
+e	clientpreedit	hspn:8@4
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	5	0	0	0
+c		hspn		
+c		bbepm		
+c		bdn		
+c		apm		
+c		upj		
+= 1
+? candidates 0 3
+= 3
+c		hspn		
+c		bbepm		
+c		bdn		
+> key 32 0
+e	commit	hspn	-1
+e	clientpreedit	@-1
+e	key	32	0	32	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 0

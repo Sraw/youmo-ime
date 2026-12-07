@@ -1,0 +1,819 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! The host door: the Rust `HostCore` (lib/engine-rs/host) behind one object on the host thread, typing into a
+//! [RustEngine] through its own door. Each entry brings the time, runs the timers due by then, and returns the
+//! events it made in order; questions return their answer and leave any event for the next entry.
+
+use crate::bound::ThreadBound;
+use crate::{EngineError, RsAction, RsOfferedWord, RsWordOffer, RustEngine, Time, Utf16};
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::rc::Rc;
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
+use youmo_engine::learn::control::{LearningOp, LearningResult};
+use youmo_engine::runtime::engines::EngineHost;
+use youmo_engine::runtime::settings::EngineSettings;
+use youmo_engine::session::{Action, Choice, Offers, Snapshot};
+use youmo_engine::text::Text;
+use youmo_host::FormattedText;
+use youmo_host::chinese_converter::{ChineseConverter, OpenCcData};
+use youmo_host::chinese_modules::{ChineseModules, ModuleFiles, ModuleInputs};
+use youmo_host::engine_options::EngineOptions;
+use youmo_host::host_core::{HostCore, HostSetup};
+use youmo_host::host_events::{CandidateEntry, HostEvent, Persist};
+use youmo_host::input_contexts::SwitchReason;
+use youmo_host::key::Key;
+use youmo_host::key_router::HostStrings;
+use youmo_host::panel::LayoutHint;
+use youmo_host::profile::Profile;
+use youmo_host::punctuation::{PunctuationConfig, PunctuationProfile};
+use youmo_host::quickphrase::QuickPhraseHooks;
+use youmo_host::quickphrase_book::{QuickPhraseBook, QuickPhraseEntry};
+use youmo_host::quickphrase_table::{PkgDataDir, QuickPhraseTable};
+use youmo_host::status_area::StatusEntry;
+
+/// The engine as the host types into it: each call one crossing of [RustEngine]'s door at the entry's time.
+struct EngineDoor {
+    engine: Arc<RustEngine>,
+    time: Rc<Cell<Time>>,
+}
+
+// a door refused (closed, off its thread, a panic inside) is a panic to the router, which catches it as Kotlin's
+// catches the throw: the key answered by nothing, the failure counted. Unwound, not panicked: the panic hook would
+// capture a backtrace on every key once the door refuses.
+fn or_panic<R>(r: Result<R, EngineError>) -> R {
+    r.unwrap_or_else(|e| std::panic::resume_unwind(Box::new(format!("the engine's door: {e}"))))
+}
+
+impl EngineHost for EngineDoor {
+    fn event(&mut self, im: &str, event: i32, arg: i32, learning: bool, payload: Option<&Action>) -> Snapshot {
+        let made = self.engine.call(Some(&self.time.get()), |e, _| {
+            e.make(im)?;
+            Ok(e.on_event(im, event, arg, learning, payload))
+        });
+        or_panic(made.and_then(|r| r))
+    }
+
+    fn candidates(&mut self, im: &str, from: i32, count: i32) -> Vec<Choice> {
+        or_panic(self.engine.call(None, |e, _| e.candidates(im, from, count)))
+    }
+
+    fn offers(&mut self, im: &str, index: i32) -> Offers {
+        or_panic(self.engine.call(None, |e, _| e.offers(im, index)))
+    }
+
+    fn settings(&mut self, settings: EngineSettings) {
+        or_panic(self.engine.settings(settings));
+    }
+
+    fn learning(&mut self, im: Option<&str>, op: &LearningOp) -> LearningResult {
+        or_panic(self.engine.call(Some(&self.time.get()), |e, _| e.apply(im, op)))
+    }
+}
+
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct RsHostSetup {
+    /// The profile file's text; none: the default group.
+    pub profile: Option<String>,
+    pub first_run: bool,
+    pub show_input_method_information: bool,
+    /// 性能档位 自动 on this device, `ModelLevel` by its Kotlin name.
+    pub auto_level: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash, uniffi::Record)]
+pub struct RsQuickPhraseEntry {
+    pub key: String,
+    pub content: String,
+    pub note: String,
+    pub folder: String,
+}
+
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct RsQuickPhraseUsed {
+    pub entry: RsQuickPhraseEntry,
+    pub at: i64,
+}
+
+/// What the module files say, given at the host's making and again at each [RustHost::reload_modules].
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct RsModuleFiles {
+    /// `punc.mb.zh_CN`'s text.
+    pub punctuation: String,
+    pub punctuation_enabled: bool,
+    pub half_width_after_latin_or_number: bool,
+    pub type_paired_together: bool,
+    pub chttrans_enabled: Vec<String>,
+    /// Quick input's data directories, the user's before the app's: each file's bytes by its path in the directory
+    /// (`data/QuickPhrase.mb`, `data/quickphrase.d/…`).
+    pub quick_phrase_dirs: Vec<HashMap<String, Vec<u8>>>,
+    pub mine: Vec<RsQuickPhraseEntry>,
+    pub used: Vec<RsQuickPhraseUsed>,
+}
+
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct RsModuleInputs {
+    pub files: RsModuleFiles,
+    /// OpenCC's s2tw, as `OpenCcData::write` lays it out; none: 繁體 shows 简体.
+    pub converter: Option<Vec<u8>>,
+    /// `charselectdata`; none: no Unicode input.
+    pub char_select_data: Option<Vec<u8>>,
+    /// The clipboard's text at the making; [RustHost::set_clipboard] tells it after.
+    pub clipboard: Utf16,
+    /// Quick input's book and Unicode's index built on a thread of their own, as the app's are; off in tests, where
+    /// they are built where first needed.
+    pub background: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RsFormattedText {
+    pub strings: Vec<Utf16>,
+    pub flags: Vec<i32>,
+    pub cursor: i32,
+}
+
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RsCandidateEntry {
+    pub label: Utf16,
+    pub text: Utf16,
+    pub comment: Utf16,
+    pub readings: Vec<Utf16>,
+}
+
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RsStatusEntry {
+    pub id: i32,
+    pub name: String,
+    pub icon: String,
+    pub short_text: String,
+    pub active: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RsTextPair {
+    pub key: Utf16,
+    pub value: Utf16,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum RsSwitchReason {
+    Trigger,
+    Deactivate,
+    AltTrigger,
+    Activate,
+    Enumerate,
+    GroupChange,
+    CapabilityChanged,
+    Other,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum RsLayoutHint {
+    NotSet,
+    Vertical,
+    Horizontal,
+}
+
+/// `HostEvent`, one per frontend callback.
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum RsHostEvent {
+    Commit {
+        text: Utf16,
+        cursor: i32,
+    },
+    ClientPreedit {
+        text: RsFormattedText,
+    },
+    InputPanel {
+        preedit: RsFormattedText,
+        aux_up: RsFormattedText,
+        aux_down: RsFormattedText,
+        quick_phrase: bool,
+        code: bool,
+    },
+    Candidates {
+        total: i32,
+        candidates: Vec<RsCandidateEntry>,
+        predicting: bool,
+        lead: i32,
+        lead_in: i64,
+    },
+    Paged {
+        candidates: Vec<RsCandidateEntry>,
+        cursor_index: i32,
+        has_prev: bool,
+        has_next: bool,
+        layout_hint: RsLayoutHint,
+    },
+    Key {
+        sym: i32,
+        states: i32,
+        unicode: i32,
+        up: bool,
+        timestamp: i32,
+    },
+    DeleteSurrounding {
+        before: i32,
+        after: i32,
+    },
+    InputMethodChanged {
+        im: String,
+    },
+    SwitchInputMethod {
+        reason: RsSwitchReason,
+        old_input_method: String,
+    },
+    StatusArea {
+        entries: Vec<RsStatusEntry>,
+        im: String,
+        punctuation: Vec<RsTextPair>,
+        full_width: bool,
+    },
+    PunctuationAsTyped {
+        marks: Vec<String>,
+    },
+    WordOffer {
+        offer: Option<RsWordOffer>,
+    },
+    WordRemembered {
+        word: RsOfferedWord,
+    },
+    Tip {
+        text: String,
+    },
+    QuickPhraseUsed {
+        entry: RsQuickPhraseEntry,
+        at: i64,
+    },
+    QuickPhraseAdd,
+    /// The profile changed: its file's text to write.
+    ProfileChanged {
+        text: String,
+    },
+    /// A module's file changed: `RustHost.conf` gives its text.
+    ConfChanged {
+        path: String,
+    },
+}
+
+/// An entry's answer (false where it has none) and the events it made, in order.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RsHostOut {
+    pub answer: bool,
+    pub events: Vec<RsHostEvent>,
+}
+
+struct HostState {
+    core: HostCore<'static>,
+    time: Rc<Cell<Time>>,
+    now: Arc<AtomicI64>,
+    background: bool,
+}
+
+impl HostState {
+    // the clocks at [t], the timers due by then run each at its own time, as the platform's clock would have
+    fn at(&mut self, t: Time) {
+        while let Some(due) = self.core.next_due().filter(|d| *d <= t.uptime) {
+            self.set(Time { now: t.now - (t.uptime - due), uptime: due, ..t });
+            self.core.advance_to(due);
+        }
+        self.set(t);
+        self.core.advance_to(t.uptime);
+    }
+
+    fn set(&self, t: Time) {
+        self.time.set(t);
+        self.now.store(t.now, Ordering::SeqCst);
+    }
+}
+
+/// The host made, and what its making told.
+#[derive(uniffi::Record)]
+pub struct RsHostMade {
+    pub host: Arc<RustHost>,
+    pub events: Vec<RsHostEvent>,
+}
+
+#[derive(uniffi::Object)]
+pub struct RustHost {
+    // taken by close_host on the host's thread: dropped on a cleaner's, it would be leaked with the engine it holds
+    inner: ThreadBound<RefCell<Option<HostState>>>,
+    // any thread's: the clipboard's listener runs on one of its own
+    clipboard: Arc<Mutex<Text>>,
+}
+
+fn ft(f: FormattedText) -> RsFormattedText {
+    let FormattedText { strings, flags, cursor } = f;
+    RsFormattedText { strings: strings.into_iter().map(Utf16).collect(), flags, cursor }
+}
+
+fn entries(list: Vec<CandidateEntry>) -> Vec<RsCandidateEntry> {
+    list.into_iter().map(RsCandidateEntry::from).collect()
+}
+
+fn pairs(list: Vec<(Text, Text)>) -> Vec<RsTextPair> {
+    list.into_iter().map(|(k, v)| RsTextPair { key: Utf16(k), value: Utf16(v) }).collect()
+}
+
+impl From<CandidateEntry> for RsCandidateEntry {
+    fn from(c: CandidateEntry) -> Self {
+        let CandidateEntry { label, text, comment, readings } = c;
+        RsCandidateEntry {
+            label: Utf16(label),
+            text: Utf16(text),
+            comment: Utf16(comment),
+            readings: readings.into_iter().map(Utf16).collect(),
+        }
+    }
+}
+
+impl From<StatusEntry> for RsStatusEntry {
+    fn from(s: StatusEntry) -> Self {
+        let StatusEntry { id, name, icon, short_text, active } = s;
+        RsStatusEntry { id, name, icon, short_text, active }
+    }
+}
+
+impl From<QuickPhraseEntry> for RsQuickPhraseEntry {
+    fn from(e: QuickPhraseEntry) -> Self {
+        let QuickPhraseEntry { key, content, note, folder } = e;
+        RsQuickPhraseEntry { key, content, note, folder }
+    }
+}
+
+impl From<RsQuickPhraseEntry> for QuickPhraseEntry {
+    fn from(e: RsQuickPhraseEntry) -> Self {
+        let RsQuickPhraseEntry { key, content, note, folder } = e;
+        QuickPhraseEntry { key, content, note, folder }
+    }
+}
+
+impl From<SwitchReason> for RsSwitchReason {
+    fn from(r: SwitchReason) -> Self {
+        match r {
+            SwitchReason::Trigger => RsSwitchReason::Trigger,
+            SwitchReason::Deactivate => RsSwitchReason::Deactivate,
+            SwitchReason::AltTrigger => RsSwitchReason::AltTrigger,
+            SwitchReason::Activate => RsSwitchReason::Activate,
+            SwitchReason::Enumerate => RsSwitchReason::Enumerate,
+            SwitchReason::GroupChange => RsSwitchReason::GroupChange,
+            SwitchReason::CapabilityChanged => RsSwitchReason::CapabilityChanged,
+            SwitchReason::Other => RsSwitchReason::Other,
+        }
+    }
+}
+
+impl From<HostEvent> for RsHostEvent {
+    fn from(e: HostEvent) -> Self {
+        match e {
+            HostEvent::Commit(text, cursor) => RsHostEvent::Commit { text: Utf16(text), cursor },
+            HostEvent::ClientPreedit(text) => RsHostEvent::ClientPreedit { text: ft(text) },
+            HostEvent::InputPanel { preedit, aux_up, aux_down, quick_phrase, code } => RsHostEvent::InputPanel {
+                preedit: ft(preedit),
+                aux_up: ft(aux_up),
+                aux_down: ft(aux_down),
+                quick_phrase,
+                code,
+            },
+            HostEvent::Candidates { total, candidates, predicting, lead, lead_in } => {
+                RsHostEvent::Candidates { total, candidates: entries(candidates), predicting, lead, lead_in }
+            }
+            HostEvent::Paged { candidates, cursor_index, has_prev, has_next, layout_hint } => RsHostEvent::Paged {
+                candidates: entries(candidates),
+                cursor_index,
+                has_prev,
+                has_next,
+                layout_hint: match layout_hint {
+                    LayoutHint::NotSet => RsLayoutHint::NotSet,
+                    LayoutHint::Vertical => RsLayoutHint::Vertical,
+                    LayoutHint::Horizontal => RsLayoutHint::Horizontal,
+                },
+            },
+            HostEvent::Key { sym, states, unicode, up, timestamp } => {
+                RsHostEvent::Key { sym, states, unicode, up, timestamp }
+            }
+            HostEvent::DeleteSurrounding(before, after) => RsHostEvent::DeleteSurrounding { before, after },
+            HostEvent::InputMethodChanged(im) => RsHostEvent::InputMethodChanged { im },
+            HostEvent::SwitchInputMethod(reason, old) => {
+                RsHostEvent::SwitchInputMethod { reason: reason.into(), old_input_method: old }
+            }
+            HostEvent::StatusArea { entries, im, punctuation, full_width } => RsHostEvent::StatusArea {
+                entries: entries.into_iter().map(Into::into).collect(),
+                im,
+                punctuation: pairs(punctuation),
+                full_width,
+            },
+            HostEvent::PunctuationAsTyped(marks) => RsHostEvent::PunctuationAsTyped { marks },
+            HostEvent::WordOffer(offer) => RsHostEvent::WordOffer { offer: offer.map(crate::convert::word_offer) },
+            HostEvent::WordRemembered(word) => RsHostEvent::WordRemembered { word: crate::convert::offered(word) },
+            HostEvent::Tip(text) => RsHostEvent::Tip { text },
+            HostEvent::QuickPhraseUsed(entry, at) => RsHostEvent::QuickPhraseUsed { entry: entry.into(), at },
+            HostEvent::QuickPhraseAdd => RsHostEvent::QuickPhraseAdd,
+            HostEvent::Persist(Persist::ProfileChanged(p)) => RsHostEvent::ProfileChanged { text: p.text() },
+            HostEvent::Persist(Persist::ConfChanged(path)) => RsHostEvent::ConfChanged { path },
+        }
+    }
+}
+
+// quick input's data directory as the platform gave it: the host asks the platform nothing, since a callback through
+// UniFFI reaches the handle of whichever class loader registered last (Robolectric's sandboxes; HostSandboxesTest)
+struct GivenDir(HashMap<String, Vec<u8>>);
+
+impl PkgDataDir for GivenDir {
+    fn read(&self, path: &str) -> Option<Vec<u8>> {
+        self.0.get(path).cloned()
+    }
+
+    fn list(&self, dir: &str) -> Vec<String> {
+        let prefix = format!("{dir}/");
+        self.0.keys().filter_map(|p| p.strip_prefix(&prefix)).filter(|n| !n.contains('/')).map(String::from).collect()
+    }
+}
+
+/// A value made once: on a thread of its own from the start (`background`), else where first asked for. A making
+/// that panicked is none from then on, not a panic at each asking.
+struct Later<T> {
+    made: OnceLock<Option<T>>,
+    make: Mutex<Option<Box<dyn FnOnce() -> T + Send>>>,
+    thread: Mutex<Option<std::thread::JoinHandle<T>>>,
+}
+
+impl<T: Clone + Send + 'static> Later<T> {
+    fn new(background: bool, make: impl FnOnce() -> T + Send + 'static) -> Arc<Self> {
+        let (make, thread) = if background {
+            (None, Some(std::thread::Builder::new().name("host-later".into()).spawn(make).expect("a thread")))
+        } else {
+            (Some(Box::new(make) as Box<dyn FnOnce() -> T + Send>), None)
+        };
+        Arc::new(Later { made: OnceLock::new(), make: Mutex::new(make), thread: Mutex::new(thread) })
+    }
+
+    fn get(&self) -> Option<T> {
+        self.made
+            .get_or_init(|| {
+                if let Some(t) = self.thread.lock().expect("unpoisoned").take() {
+                    return t.join().ok();
+                }
+                let make = self.make.lock().expect("unpoisoned").take();
+                make.and_then(|m| std::panic::catch_unwind(std::panic::AssertUnwindSafe(m)).ok())
+            })
+            .clone()
+    }
+}
+
+// quick input's book made [Later], else read where first needed
+fn files(f: RsModuleFiles, background: bool) -> ModuleFiles {
+    let dirs = f.quick_phrase_dirs;
+    let mine: Vec<QuickPhraseEntry> = f.mine.into_iter().map(Into::into).collect();
+    let used: HashMap<QuickPhraseEntry, i64> = f.used.into_iter().map(|u| (u.entry.into(), u.at)).collect();
+    let book = Later::new(background, move || {
+        let dirs: Vec<GivenDir> = dirs.into_iter().map(GivenDir).collect();
+        let dirs: Vec<&dyn PkgDataDir> = dirs.iter().map(|d| d as &dyn PkgDataDir).collect();
+        Arc::new(QuickPhraseBook::new(QuickPhraseTable::load(&dirs), mine, used))
+    });
+    ModuleFiles {
+        punctuation_profile: PunctuationProfile::parse(&f.punctuation),
+        punctuation_config: PunctuationConfig {
+            enabled: f.punctuation_enabled,
+            half_width_after_latin_or_number: f.half_width_after_latin_or_number,
+            type_paired_together: f.type_paired_together,
+        },
+        chttrans_enabled: f.chttrans_enabled,
+        quick_phrases: Box::new(move || {
+            book.get().unwrap_or_else(|| {
+                Arc::new(QuickPhraseBook::new(QuickPhraseTable::load(&[]), Vec::new(), HashMap::new()))
+            })
+        }),
+    }
+}
+
+fn inputs(
+    m: RsModuleInputs,
+    engine: &Arc<RustEngine>,
+    now: &Arc<AtomicI64>,
+    clipboard: &Arc<Mutex<Text>>,
+) -> ModuleInputs {
+    let f = files(m.files, m.background);
+    let mut inputs = ModuleInputs::new(f.punctuation_profile);
+    inputs.punctuation_config = f.punctuation_config;
+    inputs.chttrans_enabled = f.chttrans_enabled;
+    inputs.quick_phrases = f.quick_phrases;
+    let mut converter = m.converter;
+    inputs.converter = Box::new(move || {
+        let data = OpenCcData::read(converter.take()?).ok()?;
+        ChineseConverter::s2tw(&data).ok()
+    });
+    let e = engine.clone();
+    inputs.withheld = Box::new(move |t| e.withheld(Utf16(t.to_vec())).unwrap_or(false));
+    let e = engine.clone();
+    inputs.withheld_of = Some(Box::new(move |ts| {
+        e.withheld_of(ts.iter().cloned().map(Utf16).collect()).unwrap_or_else(|_| vec![false; ts.len()])
+    }));
+    let now = now.clone();
+    inputs.quick_phrase_hooks =
+        QuickPhraseHooks { now: Box::new(move || now.load(Ordering::SeqCst)), ..Default::default() };
+    // taken by the one load (UnicodeInput's), as the converter is: the 4.5 MB never held twice
+    let data = Mutex::new(m.char_select_data);
+    inputs.char_select_data = Box::new(move || data.lock().expect("unpoisoned").take());
+    let clipboard = clipboard.clone();
+    inputs.clipboard = Box::new(move || clipboard.lock().expect("unpoisoned").clone());
+    let background = m.background;
+    inputs.background = Box::new(move |job| {
+        if background {
+            std::thread::spawn(job);
+        } else {
+            job();
+        }
+    });
+    inputs
+}
+
+/// The host over [engine], on the thread that calls it after: the engine's own, else OffThread. Close it with
+/// [RustHost::close_host] before the engine.
+#[uniffi::export]
+pub fn open_host(
+    engine: Arc<RustEngine>,
+    time: Time,
+    setup: RsHostSetup,
+    modules: Option<RsModuleInputs>,
+) -> Result<RsHostMade, EngineError> {
+    // made on another thread it would open fine, then every key fail inside the router where no one sees it
+    engine.inner.get()?;
+    let strings = HostStrings::english();
+    let available = HostSetup::available();
+    let mut host = HostSetup::new(Profile::load(setup.profile.as_deref(), &available, &strings.default_group));
+    host.first_run = setup.first_run;
+    host.show_input_method_information = setup.show_input_method_information;
+    host.auto_level = crate::convert::model_level(&setup.auto_level);
+    let cell = Rc::new(Cell::new(time));
+    let now = Arc::new(AtomicI64::new(time.now));
+    let clipboard = Arc::new(Mutex::new(modules.as_ref().map_or_else(Text::new, |m| m.clipboard.0.clone())));
+    let background = modules.as_ref().is_some_and(|m| m.background);
+    let modules = modules.map(|m| ChineseModules::new(inputs(m, &engine, &now, &clipboard), &strings));
+    let door = EngineDoor { engine, time: cell.clone() };
+    let mut core = HostCore::new(Box::new(door), host, modules);
+    let events = core.take_events().into_iter().map(Into::into).collect();
+    let state = HostState { core, time: cell, now, background };
+    let host = RustHost { inner: ThreadBound::new(RefCell::new(Some(state))), clipboard };
+    Ok(RsHostMade { host: Arc::new(host), events })
+}
+
+#[uniffi::export]
+impl RustHost {
+    /// The uptime of the next timer, for the platform to call [tick] at.
+    pub fn next_due(&self) -> Result<Option<i64>, EngineError> {
+        self.ask(|c| c.next_due())
+    }
+
+    /// The timers due by [time] run.
+    pub fn tick(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.run(time, |_| false)
+    }
+
+    pub fn activate(&self, time: Time, uid: i32) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.activate(uid))
+    }
+
+    pub fn deactivate(&self, time: Time, uid: i32) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.deactivate(uid))
+    }
+
+    pub fn focus(&self, time: Time, focus: bool) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.focus(focus))
+    }
+
+    pub fn focus_out_in(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.focus_out_in())
+    }
+
+    pub fn set_capabilities(&self, time: Time, flags: i64) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.set_capabilities(flags))
+    }
+
+    /// A key from the app; the answer whether the host took it (else it went back as a `Key` event).
+    #[allow(clippy::too_many_arguments)]
+    pub fn send_key(
+        &self,
+        time: Time,
+        sym: i32,
+        states: i32,
+        release: bool,
+        is_virtual: bool,
+        timestamp: i32,
+        payload: Option<RsAction>,
+    ) -> Result<RsHostOut, EngineError> {
+        let payload: Option<Action> = payload.map(Into::into);
+        self.run(time, |c| c.send_key(Key::new(sym, states), release, is_virtual, timestamp, payload))
+    }
+
+    pub fn select(&self, time: Time, index: i32, text: String) -> Result<RsHostOut, EngineError> {
+        self.run(time, |c| c.select(index, &text))
+    }
+
+    pub fn trigger_quick_phrase(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.trigger_quick_phrase())
+    }
+
+    pub fn refresh_quick_phrase(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.refresh_quick_phrase())
+    }
+
+    /// `reloadConfig`'s module files, read anew by the platform: quick input's book is made again (on a thread of
+    /// its own if the host's was), its open list redrawn from it. Kotlin's app-side steps have no event here, so
+    /// afterwards the platform asks `punctuation_keys`/`start_punctuation_keys` again, publishes the traditional list
+    /// from the `chttrans_enabled` it just read, and calls `configure` itself.
+    pub fn reload_modules(&self, time: Time, read: RsModuleFiles) -> Result<RsHostOut, EngineError> {
+        let background = self.state()?.background;
+        self.act(time, |c| c.reload_modules(files(read, background)))
+    }
+
+    pub fn trigger_unicode(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.trigger_unicode())
+    }
+
+    pub fn activate_action(&self, time: Time, id: i32) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.activate_action(id))
+    }
+
+    /// [options] the engine options' file text.
+    pub fn configure(&self, time: Time, options: String) -> Result<RsHostOut, EngineError> {
+        let mut o = EngineOptions::new();
+        o.load(&options, false);
+        self.act(time, |c| c.configure(&o))
+    }
+
+    pub fn set_own_keys(&self, time: Time, own: Option<Vec<String>>) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.set_own_keys(own))
+    }
+
+    pub fn reset(&self, time: Time, drop: bool) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.reset(drop))
+    }
+
+    pub fn commit_code(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.run(time, |c| c.commit_code())
+    }
+
+    pub fn drop_predictions(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.run(time, |c| c.drop_predictions())
+    }
+
+    pub fn move_cursor(&self, time: Time, position: i32) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.move_cursor(position))
+    }
+
+    pub fn trigger_candidate_action(
+        &self,
+        time: Time,
+        index: i32,
+        id: i32,
+        text: String,
+    ) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.trigger_candidate_action(index, id, &text))
+    }
+
+    pub fn act_on_candidate(&self, time: Time, index: i32, id: i32, text: String) -> Result<RsHostOut, EngineError> {
+        self.run(time, |c| c.act_on_candidate(index, id, &text))
+    }
+
+    pub fn set_candidate_paging_mode(&self, time: Time, mode: i32) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.set_candidate_paging_mode(mode))
+    }
+
+    pub fn offset_candidate_page(&self, time: Time, delta: i32) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.offset_candidate_page(delta))
+    }
+
+    pub fn toggle(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.toggle())
+    }
+
+    pub fn enumerate(&self, time: Time, forward: bool) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.enumerate(forward))
+    }
+
+    pub fn set_current_input_method(&self, time: Time, name: String) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.set_current_input_method(&name))
+    }
+
+    pub fn switch_input_method(&self, time: Time, name: String) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.switch_input_method(&name))
+    }
+
+    pub fn set_input_methods(&self, time: Time, list: Vec<String>) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.set_input_methods(&list))
+    }
+
+    pub fn is_empty(&self) -> Result<bool, EngineError> {
+        self.ask(|c| c.is_empty())
+    }
+
+    pub fn candidates(&self, time: Time, offset: i32, limit: i32) -> Result<Vec<RsCandidateEntry>, EngineError> {
+        self.ask_at(time, |c| entries(c.candidates(offset, limit)))
+    }
+
+    /// The actions on candidate [index]: id and text.
+    pub fn candidate_actions(&self, time: Time, index: i32) -> Result<Vec<RsCandidateAction>, EngineError> {
+        self.ask_at(time, |c| {
+            c.candidate_actions(index).into_iter().map(|(id, text)| RsCandidateAction { id, text }).collect()
+        })
+    }
+
+    pub fn status_area(&self) -> Result<Vec<RsStatusEntry>, EngineError> {
+        self.ask(|c| c.status_area().into_iter().map(Into::into).collect())
+    }
+
+    pub fn punctuation_keys(&self) -> Result<Vec<RsTextPair>, EngineError> {
+        self.ask(|c| pairs(c.punctuation_keys()))
+    }
+
+    pub fn start_punctuation_keys(&self) -> Result<Vec<RsTextPair>, EngineError> {
+        self.ask(|c| pairs(c.start_punctuation_keys()))
+    }
+
+    pub fn current_input_method(&self) -> Result<String, EngineError> {
+        self.ask(|c| c.current_input_method())
+    }
+
+    /// [text] as the field would show it (繁體 converted).
+    pub fn shown_text(&self, time: Time, text: String) -> Result<Utf16, EngineError> {
+        self.ask_at(time, |c| Utf16(c.shown_text(&text)))
+    }
+
+    /// The profile file's text.
+    pub fn profile(&self) -> Result<String, EngineError> {
+        self.ask(|c| c.profile().text())
+    }
+
+    /// A module's file's text to write, merged over [old] (its text now, if any); none if it has no such file.
+    pub fn conf(&self, path: String, old: Option<String>) -> Result<Option<String>, EngineError> {
+        self.ask(|c| c.conf(&path, old.as_deref()))
+    }
+
+    /// The clipboard's text as Unicode input lists its characters, told when it changes (its text at the making is
+    /// [RsModuleInputs::clipboard]). From any thread, the clipboard listener's own too; after close_host, unread.
+    pub fn set_clipboard(&self, text: Utf16) {
+        *self.clipboard.lock().expect("unpoisoned") = text.0;
+    }
+
+    /// The engine calls that failed inside a key, by call and input method, for the platform to report.
+    pub fn failures(&self) -> Result<HashMap<String, u64>, EngineError> {
+        self.ask(|c| c.router.engine.failures.clone())
+    }
+
+    /// The host let go, with the engine it holds: every entry answers Closed after. On the host's thread, before the
+    /// engine's close; called back from inside an entry, Reentry.
+    pub fn close_host(&self) -> Result<(), EngineError> {
+        let state = self.inner.get()?.try_borrow_mut().map_err(|_| EngineError::Reentry)?.take();
+        drop(state);
+        Ok(())
+    }
+}
+
+/// A candidate's action as the panel lists it.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RsCandidateAction {
+    pub id: i32,
+    pub text: String,
+}
+
+impl RustHost {
+    fn state(&self) -> Result<std::cell::RefMut<'_, HostState>, EngineError> {
+        // a listener calling back into the host while one of its entries runs
+        let s = self.inner.get()?.try_borrow_mut().map_err(|_| EngineError::Reentry)?;
+        std::cell::RefMut::filter_map(s, Option::as_mut).map_err(|_| EngineError::Closed)
+    }
+
+    // [f] at [time], with the events it made (the timers' due by then first)
+    fn run(&self, time: Time, f: impl FnOnce(&mut HostCore<'static>) -> bool) -> Result<RsHostOut, EngineError> {
+        let mut s = self.state()?;
+        s.at(time);
+        let answer = f(&mut s.core);
+        Ok(RsHostOut { answer, events: s.core.take_events().into_iter().map(Into::into).collect() })
+    }
+
+    fn act(&self, time: Time, f: impl FnOnce(&mut HostCore<'static>)) -> Result<RsHostOut, EngineError> {
+        self.run(time, |c| {
+            f(c);
+            false
+        })
+    }
+
+    // a question that may call the engine: at [time] (the timers due by then run first, so a later one's clock
+    // never goes back), its events left for the next entry
+    fn ask_at<R>(&self, time: Time, f: impl FnOnce(&mut HostCore<'static>) -> R) -> Result<R, EngineError> {
+        let mut s = self.state()?;
+        s.at(time);
+        Ok(f(&mut s.core))
+    }
+
+    fn ask<R>(&self, f: impl FnOnce(&HostCore<'static>) -> R) -> Result<R, EngineError> {
+        Ok(f(&self.state()?.core))
+    }
+}
+
+#[cfg(test)]
+#[path = "host_tests.rs"]
+mod tests;

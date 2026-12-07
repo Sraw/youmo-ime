@@ -1,0 +1,470 @@
+@halfwidth 1
+@chttrans engine-pinyin
+> activate 1
+> caps 8
+> focus 1
+e	imchanged	keyboard-us
+e	astyped	
+e	status	keyboard-us	0	
+> type vs
+e	astyped	, .
+e	key	118	0	118	0	-1
+e	key	115	0	115	0	-1
+= 0
+> type o
+e	key	111	0	111	0	-1
+= 0
+> key 46 4
+e	astyped	
+e	key	46	4	46	0	-1
+= 0
+> cursor 2
+> type dei
+e	astyped	, .
+e	key	100	0	100	0	-1
+e	key	101	0	101	0	-1
+e	key	105	0	105	0	-1
+= 0
+> type nvn
+e	key	110	0	110	0	-1
+e	key	118	0	118	0	-1
+e	key	110	0	110	0	-1
+= 0
+> key 46 0
+e	astyped	
+e	key	46	0	46	0	-1
+= 0
+> type hze
+e	astyped	, .
+e	key	104	0	104	0	-1
+e	key	122	0	122	0	-1
+e	key	101	0	101	0	-1
+= 0
+> type o
+e	key	111	0	111	0	-1
+= 0
+> focusoutin
+e	imchanged	keyboard-us
+e	astyped	, .
+e	status	keyboard-us	0	
+> key 65288 0
+e	astyped	
+e	key	65288	0	8	0	-1
+= 0
+> reset
+> type w
+e	astyped	, .
+e	key	119	0	119	0	-1
+= 0
+> type aze
+e	key	97	0	97	0	-1
+e	key	122	0	122	0	-1
+e	key	101	0	101	0	-1
+= 0
+? empty
+= 1
+> im engine-pinyin
+> key 46 0
+e	astyped	
+e	key	46	0	46	0	-1
+= 0
+> enumerate 1
+> droppred
+= 0
+> key 46 4
+e	key	46	4	46	0	-1
+= 0
+> type nwu
+e	astyped	, .
+e	key	110	0	110	0	-1
+e	key	119	0	119	0	-1
+e	key	117	0	117	0	-1
+= 0
+> type gig
+e	key	103	0	103	0	-1
+e	key	105	0	105	0	-1
+e	key	103	0	103	0	-1
+= 0
+> type ee
+e	key	101	0	101	0	-1
+e	key	101	0	101	0	-1
+= 0
+> key 65363 0
+e	astyped	
+e	key	65363	0	0	0	-1
+= 0
+> type iss
+e	astyped	, .
+e	key	105	0	105	0	-1
+e	key	115	0	115	0	-1
+e	key	115	0	115	0	-1
+= 0
+> type wau
+e	key	119	0	119	0	-1
+e	key	97	0	97	0	-1
+e	key	117	0	117	0	-1
+= 0
+> toggle
+> type wov
+e	key	119	0	119	0	-1
+e	key	111	0	111	0	-1
+e	key	118	0	118	0	-1
+= 0
+> im engine-wubi
+tick 1500
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> key 44 0
+e	astyped	
+e	key	44	0	44	0	-1
+= 0
+> type s
+e	astyped	, .
+e	key	115	0	115	0	-1
+= 0
+> type i
+e	key	105	0	105	0	-1
+= 0
+tick 3000
+> type h
+e	key	104	0	104	0	-1
+= 0
+> type z
+e	key	122	0	122	0	-1
+= 0
+> select 4
+= 0
+> paging 1
+e	paged	-1	0	0	NotSet
+> paging 0
+e	candidates	0	0	0	0
+> key 65307 0
+e	astyped	
+e	key	65307	0	27	0	-1
+= 0
+tick 10
+> key 46 4
+e	key	46	4	46	0	-1
+= 0
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> type wdw
+e	panel	w:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	2	0	0	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+e	panel	wd:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	wdw:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 49 0
+e	panel	wdw1:0@4	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type o
+e	panel	wdw1o:0@5	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type dz
+e	panel	wdw1od:0@6	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	wdw1odz:0@7	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type vz
+e	panel	wdw1odzv:0@8	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	wdw1odzvz:0@9	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type u
+e	panel	wdw1odzvzu:0@10	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+> key 70 5
+e	key	70	5	70	0	-1
+= 0
+> type vno
+e	panel	wdw1odzvzuv:0@11	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	wdw1odzvzuvn:0@12	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	wdw1odzvzuvno:0@13	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type zd
+e	panel	wdw1odzvzuvnoz:0@14	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	wdw1odzvzuvnozd:0@15	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type u
+e	panel	wdw1odzvzuvnozdu:0@16	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 46 4
+e	key	46	4	46	0	-1
+= 0
+> type zi
+e	panel	wdw1odzvzuvnozduz:0@17	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	wdw1odzvzuvnozduzi:0@18	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> quick
+e	panel	@0	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	3	0	-1	0
+c		https://www.baidu.com	百度	
+c		https://www.sina.com.cn	新浪	
+c		+ Add		
+> key 46 0
+e	panel	.:0@1	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type h
+e	panel	.h:0@2	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> select 2
+= 0
+> select 5
+= 0
+> type d
+e	panel	.hd:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type e
+e	panel	.hde:0@4	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 49 0
+e	panel	.hde1:0@5	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type u
+e	panel	.hde1u:0@6	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type ozs
+e	panel	.hde1uo:0@7	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	.hde1uoz:0@8	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	.hde1uozs:0@9	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type igo
+e	panel	.hde1uozsi:0@10	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	.hde1uozsig:0@11	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	.hde1uozsigo:0@12	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> key 65361 0
+e	panel	.hde1uozsigo:0@11	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type izs
+e	panel	.hde1uozsigio:0@12	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	.hde1uozsigizo:0@13	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	.hde1uozsigizso:0@14	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> focus 1
+> type i
+e	panel	.hde1uozsigizsio:0@15	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> type zo
+e	panel	.hde1uozsigizsizo:0@16	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	.hde1uozsigizsizoo:0@17	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+= 1
+> focusoutin
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	imchanged	keyboard-us
+e	astyped	
+e	status	keyboard-us	0	
+> key 65364 0
+e	key	65364	0	0	0	-1
+= 0
+> act 1 13
+= 0
+> reset
+> type oei
+e	astyped	, .
+e	key	111	0	111	0	-1
+e	key	101	0	101	0	-1
+e	key	105	0	105	0	-1
+= 0
+tick 1500
+> type w
+e	key	119	0	119	0	-1
+= 0
+tick 1500
+> reset
+e	astyped	
+> type dd
+e	astyped	, .
+e	key	100	0	100	0	-1
+e	key	100	0	100	0	-1
+= 0
+> type vnz
+e	key	118	0	118	0	-1
+e	key	110	0	110	0	-1
+e	key	122	0	122	0	-1
+= 0
+> type aow
+e	key	97	0	97	0	-1
+e	key	111	0	111	0	-1
+e	key	119	0	119	0	-1
+= 0
+tick 3000
+> action 2
+e	status	keyboard-us	0	
+> type wuh
+e	key	119	0	119	0	-1
+e	key	117	0	117	0	-1
+e	key	104	0	104	0	-1
+= 0
+tick 10
+> key 32 0
+e	astyped	
+e	key	32	0	32	0	-1
+= 0
+> type aie
+e	astyped	, .
+e	key	97	0	97	0	-1
+e	key	105	0	105	0	-1
+e	key	101	0	101	0	-1
+= 0
+> paging 0
+e	candidates	0	0	0	0
+> type u
+e	key	117	0	117	0	-1
+= 0
+> cursor 0
+> type ss
+e	key	115	0	115	0	-1
+e	key	115	0	115	0	-1
+= 0
+> unicode
+e	panel	:0@-1	Unicode: (Type to search unicode by code or description):0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+> type a
+e	panel	a:0@1	Unicode: :0@-1	@-1	0	0
+e	candidates	2	0	0	0
+c		a	LATIN SMALL LETTER A	
+c		=	EQUALS SIGN	
+= 1
+> type evi
+e	panel	ae:0@2	Unicode: :0@-1	@-1	0	0
+e	candidates	141	0	0	0
+c		Æ	LATIN CAPITAL LETTER AE	
+c		æ	LATIN SMALL LETTER AE	
+c		Ǣ	LATIN CAPITAL LETTER AE WITH MACRON	
+c		ǣ	LATIN SMALL LETTER AE WITH MACRON	
+c		Ǽ	LATIN CAPITAL LETTER AE WITH ACUTE	
+c		ǽ	LATIN SMALL LETTER AE WITH ACUTE	
+c		ە	ARABIC LETTER AE	
+c		ඇ	SINHALA LETTER AEYANNA	
+c		ඈ	SINHALA LETTER AEEYANNA	
+c		ා	SINHALA VOWEL SIGN AELA-PILLA	
+c		ැ	SINHALA VOWEL SIGN KETTI AEDA-PILLA	
+c		ෑ	SINHALA VOWEL SIGN DIGA AEDA-PILLA	
+c		ො	SINHALA VOWEL SIGN KOMBUVA HAA AELA-PILLA	
+c		ෝ	SINHALA VOWEL SIGN KOMBUVA HAA DIGA AELA-PILLA	
+c		แ	THAI CHARACTER SARA AE	
+c		Ⴭ	GEORGIAN CAPITAL LETTER AEN	
+e	panel	aev:0@3	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	aevi:0@4	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> action 3
+> type wse
+e	panel	aeviw:0@5	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	aeviws:0@6	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+e	panel	aeviwse:0@7	Unicode: :0@-1	@-1	0	0
+e	candidates	0	0	-1	0
+= 1
+> act 2 13
+= 0
+> reset
+e	astyped	
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> key 65307 0
+e	key	65307	0	27	0	-1
+= 0
+> key 44 0
+e	key	44	0	44	0	-1
+= 0
+> key 32 0
+e	key	32	0	32	0	-1
+= 0
+> select 5
+= 0
+> page 1
+tick 10
+> key 44 0
+e	key	44	0	44	0	-1
+= 0
+> type io
+e	astyped	, .
+e	key	105	0	105	0	-1
+e	key	111	0	111	0	-1
+= 0
+tick 10
+> focusoutin
+e	imchanged	keyboard-us
+e	astyped	, .
+e	status	keyboard-us	0	
+> type ev
+e	key	101	0	101	0	-1
+e	key	118	0	118	0	-1
+= 0
+> type o
+e	key	111	0	111	0	-1
+= 0
+> type a
+e	key	97	0	97	0	-1
+= 0
+tick 1500
+> type gg
+e	key	103	0	103	0	-1
+e	key	103	0	103	0	-1
+= 0
+> type avn
+e	key	97	0	97	0	-1
+e	key	118	0	118	0	-1
+e	key	110	0	110	0	-1
+= 0
+> type hd
+e	key	104	0	104	0	-1
+e	key	100	0	100	0	-1
+= 0
+> type w
+e	key	119	0	119	0	-1
+= 0
+> type si
+e	key	115	0	115	0	-1
+e	key	105	0	105	0	-1
+= 0

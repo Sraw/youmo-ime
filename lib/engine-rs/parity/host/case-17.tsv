@@ -1,0 +1,250 @@
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+tick 2000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> ims engine-pinyin,keyboard-us,engine-wubi
+e	imchanged	engine-pinyin
+e	persist	profile	[Groups/0]\nName=Default\nDefault Layout=us\nDefaultIM=keyboard-us\n\n[Groups/0/Items/0]\nName=engine-pinyin\n# Layout=\n\n[Groups/0/Items/1]\nName=keyboard-us\n# Layout=\n\n[Groups/0/Items/2]\nName=engine-wubi\n# Layout=\n\n[GroupOrder]\n0=Default\n\n
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+> im keyboard-us
+e	imchanged	keyboard-us
+e	switch	Other	engine-pinyin
+e	panel	@-1	En:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	keyboard-us	0	
+> type hello
+e	clientpreedit	h:8@1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		h		
+c		heawkagea		
+c		had		
+c		hznletq		
+c		hihp		
+c		Hood		
+c		hsffsp		
+c		hoyutvn		
+c		hrkadejaqfi		
+c		hvmdhfjtn		
+e	clientpreedit	he:8@2
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		he		
+c		heawkagea		
+c		hell		
+c		hetufrpmoe		
+c		uue		
+c		her		
+c		e		
+c		US		
+c		had		
+c		d		
+e	clientpreedit	hel:8@3
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		hel		
+c		hell		
+c		hello		
+c		she'll		
+c		he'll		
+c		uk		
+c		hdlbeogrdu		
+c		uue		
+c		vek		
+c		e		
+e	clientpreedit	hell:8@4
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		hell		
+c		she'll		
+c		hello		
+c		he'll		
+c		we'll		
+c		le'l		
+c		shell		
+c		her		
+c		well		
+c		help		
+e	clientpreedit	hello:8@5
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	7	0	0	0
+c		hello		
+c		hell		
+c		she'll		
+c		he'll		
+c		shell		
+c		help		
+c		held		
+= 1
+> key 32 0 virtual
+e	commit	hello 	-1
+e	clientpreedit	@-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type ,
+e	delete	1	0
+e	commit	, 	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type the
+e	clientpreedit	t:8@1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		t		
+c		they're		
+c		tyrsyane		
+c		tseesngtld'h		
+c		te		
+c		tjcocfnls		
+c		tilo		
+c		toyeeslkc		
+c		tkspmd		
+c		tzaoi		
+e	clientpreedit	th:8@2
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		th		
+c		they're		
+c		their		
+c		thmoatgknz		
+c		fu		
+c		they		
+c		thatngp		
+c		te		
+c		thrkc		
+c		the		
+e	clientpreedit	the:8@3
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		the		
+c		they're		
+c		their		
+c		they		
+c		te		
+c		tgeea		
+c		tgeirrdu		
+c		Tueoomosp		
+c		tbd		
+c		then		
+= 1
+> key 32 0 virtual
+e	commit	the 	-1
+e	clientpreedit	@-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type .
+e	delete	1	0
+e	commit	. 	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	1	-1	0
+c		Hhuldefmtntd		
+c		Qeblsnhfd		
+c		Blmhpopsae		
+c		Gop		
+c		Olfegs		
+c		Gxebhit		
+c		Netet		
+c		Ewre		
+c		Hihp		
+c		Naoufw		
+= 1
+> key 65288 0 virtual
+e	key	65288	0	8	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 0
+> type ab
+e	clientpreedit	a:8@1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		a		
+c		azooelc		
+c		avfoytvdoo		
+c		Afne		
+c		aiarex		
+c		az		
+c		apzw's		
+c		ai		
+c		atok		
+c		atzp		
+e	clientpreedit	ab:8@2
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		ab		
+c		Abvab		
+c		az		
+c		ai		
+c		B		
+c		at		
+c		amv		
+c		a		
+c		aeh		
+c		sni		
+= 1
+> key 32 0 virtual
+e	commit	ab 	-1
+e	clientpreedit	@-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> key 32 0
+e	key	32	0	32	0	-1
+= 0
+> type ab
+e	clientpreedit	a:8@1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		a		
+c		azooelc		
+c		avfoytvdoo		
+c		Afne		
+c		aiarex		
+c		az		
+c		apzw's		
+c		ai		
+c		atok		
+c		atzp		
+e	clientpreedit	ab:8@2
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	10	0	0	0
+c		ab		
+c		Abvab		
+c		az		
+c		ai		
+c		B		
+c		at		
+c		amv		
+c		a		
+c		aeh		
+c		sni		
+= 1
+> key 32 0 virtual
+e	commit	ab 	-1
+e	clientpreedit	@-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> focus 0
+> focus 1
+e	imchanged	keyboard-us
+e	astyped	
+e	status	keyboard-us	0	
+> type ?
+e	key	63	0	63	0	-1
+= 0

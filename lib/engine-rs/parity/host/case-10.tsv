@@ -1,0 +1,215 @@
+> activate 1
+> caps 34
+> focus 1
+e	imchanged	engine-pinyin
+e	astyped	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+tick 2000
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+> type nihaoni
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		买		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	ni:0@2	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乲		
+c		乭i		
+c		买i		
+c		乮i		
+c		乯i		
+c		乭		
+c		买		
+c		乮		
+c		乯		
+c		乬		
+e	panel	ni h:0@4	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲义		
+c		乲之		
+c		乲乇		
+c		乲与		
+c		乲么		
+c		乭		
+c		买		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+e	panel	ni ha:0@5	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲义		
+c		乲乇		
+c		乲与		
+c		乲么		
+c		乲乊		
+c		乭		
+c		买		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+e	panel	ni hao:0@6	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲义		
+c		乲乇		
+c		乲与		
+c		乲么		
+c		乲乊		
+c		乭		
+c		买		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+e	panel	ni hao n:0@8	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲义乴		
+c		乲义乲		
+c		乲义乭		
+c		乲乇乴		
+c		乲义买		
+c		乭		
+c		买		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+e	panel	ni hao ni:0@9	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲义乲		
+c		乲乇乲		
+c		乲么乲		
+c		乲与乲		
+c		乲乊乲		
+c		乭		
+c		买		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> cursor 2
+e	panel	ni hao ni:0@2	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲义乲		
+c		乲乇乲		
+c		乲么乲		
+c		乲与乲		
+c		乲乊乲		
+c		乭		
+c		买		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+> key 65361 0
+e	panel	ni hao ni:0@1	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲义乲		
+c		乲乇乲		
+c		乲么乲		
+c		乲与乲		
+c		乲乊乲		
+c		乭		
+c		买		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> key 65363 0
+e	panel	ni hao ni:0@2	@-1	@-1	0	1
+e	candidates	11	0	0	0
+c		乲义乲		
+c		乲乇乲		
+c		乲么乲		
+c		乲与乲		
+c		乲乊乲		
+c		乭		
+c		买		
+c		乮		
+c		乲		
+c		乯		
+c		乬		
+= 1
+> commitcode
+e	commit	nihaoni	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> type ni
+e	panel	n:0@1	@-1	@-1	0	1
+e	candidates	8	0	0	0
+c		乴		
+c		乲		
+c		乭		
+c		买		
+c		乮		
+c		乯		
+c		乳		
+c		乬		
+e	panel	ni:0@2	@-1	@-1	0	1
+e	candidates	10	0	0	0
+c		乲		
+c		乭i		
+c		买i		
+c		乮i		
+c		乯i		
+c		乭		
+c		买		
+c		乮		
+c		乯		
+c		乬		
+= 1
+> select 0
+e	commit	乲	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
+> droppred
+= 0
+> type hao
+e	panel	h:0@1	@-1	@-1	0	1
+e	candidates	6	0	0	0
+c		义		
+c		之		
+c		乇		
+c		与		
+c		么		
+c		乊		
+e	panel	ha:0@2	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		义		
+c		乇		
+c		与		
+c		么		
+c		乊		
+e	panel	hao:0@3	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		义		
+c		乇		
+c		与		
+c		么		
+c		乊		
+= 1
+> reset drop
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+? empty
+= 1
+> key 65307 0
+e	key	65307	0	27	0	-1
+= 0
