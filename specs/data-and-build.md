@@ -230,7 +230,7 @@ they stay: a pack carries no code.
   both load. The release key's private half is never in the repo: its path is `youmo.packKey` in
   local.properties (or `YOUMO_PACK_KEY`); without it `:app:packs` signs with the test key, which release
   builds refuse.
-- **Import** (`PackShelf` in ime-core, `PackStore`/`PackImports` in the app): the manifest's signature is
+- **Import** (`youmo-pack`'s `Shelf` in Rust, the app's through engine-binding's `RustPackShelf`; ime-core's `PackShelf`, the same rules in Kotlin, held to it by `RustPackShelfParityTest` except where Rust is stricter: a directory entry holding bytes is refused (BadFile), a file the manifest does not list is refused unnamed (`?`, shown as `pack_unlisted_file`), and a pack mapped in place (iOS, HarmonyOS) whose local headers disagree with its central directory, whose entries overlap or repeat a name, or whose data runs into the directory does not open; where the engine library does not load, `PackStore` holds `UnloadedShelf` (`PackStore.unloaded`): every pack, voice too, reads as missing and an import is refused as `engine_unavailable_here`, and the keyboard shows the engine's failure, not the import gate; `PackStore`/`PackImports` in the app; iOS's import reads a pack through with `checkPack` before renaming it into place, refusing one not a text pack, too big for the free space or older than the installed one before anything is written, and its keyboard checks the installed pack's signature again at every open; only the iOS simulator's library, built with the `test-key` feature, trusts the committed test key, so a pack signed with it (`:app:packs` without the release key) is refused on an iPhone, debug builds included; unlike Android, which asks, iOS refuses a pack older than the installed one, having no dialog for it yet): the manifest's signature is
   checked first, then each file is copied into a new generation directory while its size and SHA-256 are
   checked, after a free-space check against the manifest's sizes; only when all are right is the
   `current` pointer swapped atomically (rename; the pack's directory fsynced after each rename, so a power cut keeps them). A pack already there at that version (the same
@@ -238,11 +238,11 @@ they stay: a pack carries no code.
   telling the read), still are it; else (one changed, gone, or not readable now) it is copied anew. An older version over a newer one is asked first (060-pending-decisions): `PackStore.import` reads the manifest's head and calls
   `replaceNewer` before copying; yes imports it (a pack gone wrong taken back), the result saying
   已用 vX 替换了更新的 vN; no (or Back) imports nothing, `ImportResult.KeptNewer`, saying 保留了更新的 vN，没有导入 vX; the question
-  stays pending while the page is closed or turned. One this app cannot use (`PackShelf.usable`: another format, or below
+  stays pending while the page is closed or turned. One this app cannot use (`Shelf.usable`: another format, or below
   `minVersion`) is not asked about: refused as `Refusal.Incompatible` at once, as the import would after a yes (UAT 0.6.1).
   The debug `PackImportProvider` does not ask: it replaces. The generation replaced is deleted only once the host is up
   on the new one (`HostDaemon.restartIfRunning` waits for it, and for a host still starting before
-  restarting it: that one may have read the old files), then `PackShelf.sweep`; a host still starting
+  restarting it: that one may have read the old files), then `Shelf.sweep`; a host still starting
   after 10 s (before or after the restart) is not known to have left them: not deleted then, left
   for the next start's load. A killed import leaves the old pack in use; the next start deletes what is not `current`.
   What fails after the copy (the restart, the state told) is logged: the import stands, counted.
@@ -251,8 +251,8 @@ they stay: a pack carries no code.
   reads it before the first unlock, and an upgrade keeps it. Excluded from cloud and key/value backup
   (over 25 MB); a device transfer carries it. Loading checks the signature and each file's size, not
   every hash (that would read hundreds of MB at each start); a size not the manifest's is
-  `PackStatus.Damaged`. Each generation is read through (`PackShelf.verify`) when due
-  (`PackShelf.due`): at the first start after its import (the import's own check was of the bytes as
+  `PackStatus.Damaged`. Each generation is read through (`Shelf.verify`) when due
+  (`Shelf.due`): at the first start after its import (the import's own check was of the bytes as
   they were written), then once its last read is 30 days old (or in the future by more than a day: the
   clock set back). A read found intact writes `verified` (the time) into the generation. Thirty
   seconds after the start a thread of the lowest priority does what is due
@@ -292,7 +292,7 @@ each later use slow. Where each number is and why:
 | Theme 3.0 zip | as the pack's | overrides `Keys.MAX_OVERRIDES` | `ThemeAssetLimits` | the same unpacking path (`ThemeFilesManager.openTheme`) |
 | Another input method's skin | archive 64 MB, 32 MB a file, 128 MB in all, ratio 200 | 5000 entries | `SkinLimits` (keyboard-scene); 60 s to convert (`SkinImport.maxMillis`, the app) | others' formats carry many small images; the converted pack then passes the pack's limits: `SkinTheme` allots the pack's 300 entries and 64 MB to the theme, preview, pictures, faces, font and sounds first, then icons (256 px, 128 KB each, `RasterIcon`), pressed icons, last stickers (256 px, 120 at most); what does not fit is noted. A Sogou sealed container is decrypted and inflated within the same 128 MB (`SogouContainer.open`), past it refused as too big; a skin crafted to spin is stopped by the time |
 | Custom layout (`.layout`, 外观 → 布局) | 64 KB, read in no further; strict UTF-8 | 100 layouts, a restore included (the phone's kept first); a restore's each held to the same, its file name its id, the non-strict check (reads, `min-app`), a family the list shows, no app id or key-name prefix | `CustomLayoutFiles` (ime-core `input/layout/`) | one XML file, read whole into `LayoutCheck` (no DOCTYPE: `LayoutReader`); the name on the phone comes only from the id (`[a-z0-9-]`), never the picker's, so no path from the file. The theme pack's per-layout and pack count limits |
-| Resource pack | each file the signed manifest's size; free space checked first | the manifest's files | `PackShelf` | signed: the manifest is the limit |
+| Resource pack | each file the signed manifest's size; free space checked first | the manifest's files | `Shelf` (`youmo-pack`) | signed: the manifest is the limit |
 | Whole backup zip | not past the free space, the zip's own copy counted | 100,000 entries (files and folders), by the central directory before anything is unpacked, and again entry by entry as they are | `UserDataManager.extractWithinRoom`, `MAX_BACKUP_ENTRIES` | the user's own file; a phone's backup is a few thousand files, and a zip of millions of empty folders fills no disk but takes minutes and inodes. The stream is copied first (a picker's stream cannot seek), only if its first four bytes are a zip's (`PK\3\4`, or an empty zip's `PK\5\6`), at most 2 GB (`MAX_BACKUP_BYTES`) and half the free space (what it unpacks to takes as much again); the count is read off the end record (`ZipEnd`, zip64's past 65,535 entries, never the central directory itself, which `ZipFile` loaded whole: a malicious one ran out of memory), and a file with no end record that holds together is no backup; the entry-by-entry count stays, as an end record may say fewer than the zip has. A copy left by a restore killed midway (`*.restore.zip`, an hour old) goes at the next |
 | Learning backup (`.fxlb`) | 64 MB | — | `LearningRestore.MAX_BACKUP` | |
 | Dictionary to the base lexicon | `.scel` 32 MB, `.dict` 64 MB, text 512 MB, refused as it is copied into the cache | 4 million words, 4096 a line | `PinyinDictManager.maxImported`, `DictionaryCompiler.MAX_WORDS` | the size of the largest real word lists; a `.scel` and a `.dict` are read whole into memory, text is streamed and capped for the cache alone |

@@ -1,0 +1,11 @@
+{
+  "name": "entry",
+  "version": "0.0.1",
+  "description": "The app and its input method extension",
+  "main": "",
+  "author": "",
+  "license": "LGPL-2.1-or-later",
+  "dependencies": {
+    "libyoumo_ohos.so": "file:./src/main/cpp/types/libyoumo_ohos"
+  }
+}

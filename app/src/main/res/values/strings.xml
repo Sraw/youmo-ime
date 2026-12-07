@@ -1590,6 +1590,7 @@
     <string name="pack_not_a_pack">%1$s is not a Youmo IME resource pack</string>
     <string name="pack_bad_signature">%1$s: the signature does not match. It is not a pack released for this app, or it is damaged; download it again.</string>
     <string name="pack_bad_file">%1$s: the file %2$s in it is damaged; download it again.</string>
+    <string name="pack_unlisted_file">%1$s: it holds a file that does not belong in it; download it again.</string>
     <string name="pack_incompatible_old">%1$s is the %2$s v%3$d; this app needs v%4$d or later.</string>
     <string name="pack_incompatible_new">%1$s is the %2$s v%3$d, made for a newer app: update Youmo IME first.</string>
     <string name="pack_no_space">Not enough free space for %1$s: it needs %2$s, %3$s is free.</string>

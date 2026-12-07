@@ -1,0 +1,25 @@
+[package]
+name = "youmo-engine-ios"
+description = "The Rust engine bound for iOS: the shared typist exported through UniFFI for Swift"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.98"
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# libyoumo_ios.a in the XCFramework the app and the keyboard link; cdylib for UniFFI's Swift generator on the host
+name = "youmo_ios"
+crate-type = ["staticlib", "cdylib", "lib"]
+
+[dependencies]
+youmo-typist = { path = "../typist" }
+youmo-pack = { path = "../pack" }
+uniffi = "0.33"
+
+[features]
+# trusts the committed test key: debug/simulator builds only
+test-key = ["youmo-pack/test-key"]
+
+[lints]
+workspace = true

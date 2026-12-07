@@ -103,6 +103,39 @@ sealed class ImportResult {
     class KeptNewer(val manifest: PackManifest, val installed: PackManifest) : ImportResult()
 }
 
+/** The imported packs and their import: [PackShelf] here, the Rust port in engine-binding (the app's). */
+interface Shelf {
+    fun status(kind: PackKind): PackStatus
+
+    fun dir(kind: PackKind): File?
+
+    /** Null if not read through since its import. */
+    fun verifiedAt(kind: PackKind): Long?
+
+    fun due(kind: PackKind): VerifyDue
+
+    fun load(tidy: Boolean = true)
+
+    fun tidy()
+
+    fun sweep()
+
+    /** True where the read found the pack damaged. */
+    fun verify(kind: PackKind): Boolean
+
+    fun usable(manifest: PackManifest): Boolean
+
+    fun replacing(manifest: PackManifest): Replacing?
+
+    /** [input] is not closed. */
+    fun import(input: InputStream, progress: (copied: Long, total: Long) -> Unit = { _, _ -> }): ImportResult
+
+    fun installed(kind: PackKind): PackManifest?
+
+    /** Only the head read and checked as ours; null where [import] would refuse. [input] is not closed. */
+    fun manifestOf(input: InputStream): PackManifest?
+}
+
 /**
  * The imported packs under [root] (device-protected: the keyboard is direct-boot aware). A pack is
  * `root/<id>/<generation>/`; `root/<id>/current` names the one in use. An import copies into staging,
@@ -122,7 +155,7 @@ class PackShelf(
     private val openFile: (File) -> InputStream = { it.inputStream() },
     private val support: EngineSupport = EngineSupport { null },
     private val syncDir: (File) -> Unit = ::syncDirectory,
-) {
+) : Shelf {
     init {
         require(trusted.isNotEmpty()) { "no trusted key" }
         require(trusted.all { it.size == Ed25519.KEY_SIZE }) { "a trusted key is not 32 bytes" }
@@ -134,15 +167,15 @@ class PackShelf(
     @Volatile
     private var state: Map<PackKind, Held> = PackKind.entries.associateWith { Held(PackStatus.Missing) }
 
-    fun status(kind: PackKind): PackStatus = state.getValue(kind).status
+    override fun status(kind: PackKind): PackStatus = state.getValue(kind).status
 
-    fun dir(kind: PackKind): File? = state.getValue(kind).dir
+    override fun dir(kind: PackKind): File? = state.getValue(kind).dir
 
     /** Null if not read through since its import. */
-    fun verifiedAt(kind: PackKind): Long? = state.getValue(kind).verifiedAt
+    override fun verifiedAt(kind: PackKind): Long? = state.getValue(kind).verifiedAt
 
     /** Once after import (the copy was checked as written, not as kept), then every [VERIFY_EVERY_MS]. */
-    fun due(kind: PackKind): VerifyDue {
+    override fun due(kind: PackKind): VerifyDue {
         val held = state.getValue(kind)
         if (held.status !is PackStatus.Ready) return VerifyDue.NONE
         val at = held.verifiedAt ?: return VerifyDue.UNVERIFIED
@@ -157,13 +190,13 @@ class PackShelf(
      * With [tidy] false the leftovers stay for [tidy], so the main thread waiting on this never waits on deletes.
      */
     @Synchronized
-    fun load(tidy: Boolean = true) {
+    override fun load(tidy: Boolean) {
         state = PackKind.entries.associateWith { kind -> loadOne(kind) }
         if (tidy) tidy()
     }
 
     @Synchronized
-    fun tidy() {
+    override fun tidy() {
         for (kind in PackKind.entries) {
             val dir = File(root, kind.id)
             // a pointer that cannot be read now (an I/O error): nothing deleted
@@ -205,7 +238,7 @@ class PackShelf(
 
     /** What an import replaced, once its readers moved to the new one (the host restarted); [load] does it at a start. */
     @Synchronized
-    fun sweep() {
+    override fun sweep() {
         for (kind in PackKind.entries) {
             val dir = File(root, kind.id)
             // none, unreadable or not a generation's name: nothing is known to be unused
@@ -237,7 +270,7 @@ class PackShelf(
      * match marks it verified. An I/O error other than absence says nothing: logged, retried at the next due.
      * Not under the shelf's lock (it is long): an import meanwhile is left as it is.
      */
-    fun verify(kind: PackKind): Boolean {
+    override fun verify(kind: PackKind): Boolean {
         val held = state.getValue(kind)
         val status = held.status
         val gen = held.dir
@@ -321,10 +354,10 @@ class PackShelf(
         }
     }
 
-    fun usable(manifest: PackManifest): Boolean = judge(manifest) is PackStatus.Ready
+    override fun usable(manifest: PackManifest): Boolean = judge(manifest) is PackStatus.Ready
 
     /** Null where nothing would be replaced, or [import] would refuse [manifest] (nothing to ask about). */
-    fun replacing(manifest: PackManifest): Replacing? {
+    override fun replacing(manifest: PackManifest): Replacing? {
         if (!usable(manifest) || support.refusal(manifest.engine) != null) return null
         val installed = installed(manifest.kind)?.takeUnless { it.sameAs(manifest) } ?: return null
         val crossEngine = installed.engine != manifest.engine
@@ -335,7 +368,7 @@ class PackShelf(
 
     /** Imports the zip [input] reads (manifest, signature, files); nothing in use changes unless all of it checks. [input] is not closed. */
     @Synchronized
-    fun import(input: InputStream, progress: (copied: Long, total: Long) -> Unit = { _, _ -> }): ImportResult = try {
+    override fun import(input: InputStream, progress: (copied: Long, total: Long) -> Unit): ImportResult = try {
         // the zip closed (its inflater's memory freed at once), [input] not
         ZipInputStream(object : FilterInputStream(input) {
             override fun close() = Unit
@@ -353,10 +386,10 @@ class PackShelf(
         ImportResult.Refused(Refusal.Unreadable(e.message ?: e.javaClass.simpleName))
     }
 
-    fun installed(kind: PackKind): PackManifest? = state.getValue(kind).status.manifest
+    override fun installed(kind: PackKind): PackManifest? = state.getValue(kind).status.manifest
 
     /** Only the head read and checked as ours; null where [import] would refuse. [input] is not closed. */
-    fun manifestOf(input: InputStream): PackManifest? = try {
+    override fun manifestOf(input: InputStream): PackManifest? = try {
         ZipInputStream(object : FilterInputStream(input) {
             override fun close() = Unit
         }).use { zip ->

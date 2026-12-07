@@ -1,0 +1,96 @@
+# The Xcode project, made by xcodegen (ios/tools/build.sh); Youmo.xcodeproj is not checked in.
+name: Youmo
+options:
+  bundleIdPrefix: io.github.sraw
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # simulator builds are signed ad hoc with their entitlements; a device build needs a team (the $99 program)
+    CODE_SIGN_STYLE: Automatic
+    "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # the engine is built for Apple silicon simulators alone
+    "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+targets:
+  Youmo:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+      - path: build/generated/youmo_ios.swift
+        group: Generated
+    dependencies:
+      - framework: build/YoumoEngine.xcframework
+        embed: false
+      - target: YoumoKeyboard
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: 幽默输入法
+        CFBundleDevelopmentRegion: zh-Hans
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        LSSupportsOpeningDocumentsInPlace: false
+    entitlements:
+      path: App/Youmo.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.sraw.youmo]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo
+  YoumoKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Keyboard
+      - Shared
+      - path: build/generated/youmo_ios.swift
+        group: Generated
+    dependencies:
+      - framework: build/YoumoEngine.xcframework
+        embed: false
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: 幽默输入法
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            PrimaryLanguage: zh-Hans
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            # 完全访问 to write what is learned into the App Group, where the app lists and deletes it; without it the
+            # keyboard types on and learns nothing (port-ios.md §3)
+            RequestsOpenAccess: true
+    entitlements:
+      path: Keyboard/YoumoKeyboard.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.sraw.youmo]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.keyboard
+  YoumoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Youmo
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.uitests
+      TEST_TARGET_NAME: Youmo
+      GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Youmo:
+    build:
+      targets:
+        Youmo: all
+        YoumoUITests: [test]
+    test:
+      targets: [YoumoUITests]

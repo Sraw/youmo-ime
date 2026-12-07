@@ -294,7 +294,7 @@ committed test key (`TestPacks`, ime-core testFixtures) and installs them throug
 `KeyboardHarness` installs both, so a keyboard test sees the keyboard, not the gate. A test of the
 gate or the voice pack's notice takes one away (`TestShelves.use(text = false)`, `PacksUatTest`). The
 import's checks (signature, a file's hash, format, space, a killed import, the same pack again, voice
-before text) are `PackShelfTest`'s in ime-core, on real zips in a temporary directory. Engine-data
+before text) are `PackShelfTest`'s in ime-core, on real zips in a temporary directory; `youmo-pack`'s own tests (RFC 8032's vectors, the same refusals) and engine-binding's `RustPackShelfParityTest` (one batch of packs through both shelves: the same verdicts, files and states) hold the Rust shelf the app runs. Engine-data
 tests (`TablesSettingsUatTest`, `:lib:ime-eval:uatTest`) read the build's generated data as before:
 the packs are made from those same directories.
 

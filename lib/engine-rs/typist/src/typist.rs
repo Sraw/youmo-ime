@@ -1,0 +1,566 @@
+//! A keyboard's typing over the binding's engine, as small as the first HarmonyOS and iOS builds need: full pinyin's
+//! keys in, what the field and the bar show out. What the Android host's pipeline does around the engine
+//! (punctuation's full-width marks, keys the engine leaves) is done here for those keys alone, so the platform side
+//! only draws and applies; each binding (N-API, UniFFI) only converts.
+
+use std::collections::VecDeque;
+use std::ffi::OsString;
+use std::fs::{File, OpenOptions, TryLockError};
+use std::io::ErrorKind as IoKind;
+use std::os::fd::IntoRawFd;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicI32, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use youmo_engine::runtime::im;
+use youmo_engine::runtime::keyboard::event;
+use youmo_engine::runtime::settings::EngineSettings;
+use youmo_engine_ffi::{
+    AddressData, EngineError, EngineListener, ErrorKind, Opened, RsNineKeys, RsSettings, RsSnapshot, RsStart,
+    RsUserWordKind, RustEngine, Time,
+};
+use youmo_pack::DataSource;
+
+const KEPT_LOGS: usize = 200;
+
+/// How bad a message is, as the system log has it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Level {
+    Debug,
+    Info,
+    Warn,
+    Error,
+}
+
+/// Where every message goes as it comes, besides the lines [Typist::take_logs] hands out: the system log. [class] says
+/// what happened and is never typed text; [message] may quote what was typed.
+pub type Sink = fn(level: Level, class: &str, message: &str);
+
+static SINK: OnceLock<Sink> = OnceLock::new();
+
+/// Sets the [Sink] for every engine of the process; the first set stays.
+pub fn set_sink(sink: Sink) {
+    let _ = SINK.set(sink);
+}
+
+/// The engine's files from a pack or a directory; the rest of what it asks answered as a keyboard with no settings
+/// pages would: every glyph drawn, no custom phrases to save, its messages to the [Sink] and kept for a debug page.
+pub struct PackListener {
+    source: DataSource,
+    offset_ms: AtomicI32,
+    logs: Mutex<VecDeque<String>>,
+}
+
+impl PackListener {
+    fn keep(&self, level: Level, class: &str, message: &str) {
+        if let Some(sink) = SINK.get() {
+            sink(level, class, message);
+        }
+        let mut logs = self.logs.lock().unwrap_or_else(|p| p.into_inner());
+        if logs.len() == KEPT_LOGS {
+            logs.pop_front();
+        }
+        logs.push_back(if message.is_empty() { class.to_string() } else { format!("{class}: {message}") });
+    }
+}
+
+impl EngineListener for PackListener {
+    fn open(&self, path: String) -> Opened {
+        match self.source.open_region(&path) {
+            Ok((f, r)) => Opened::Region { fd: f.into_raw_fd(), offset: r.offset, length: r.length },
+            Err(e) => Opened::Missing { message: e.to_string() },
+        }
+    }
+
+    fn on_error(&self, kind: ErrorKind, message: String) {
+        self.keep(Level::Error, &format!("error {kind:?}"), &message);
+    }
+
+    fn unkept(&self) {
+        self.keep(Level::Warn, "learning not kept", "");
+    }
+
+    fn shows(&self, _text: String, _emoji: bool) -> bool {
+        true
+    }
+
+    fn now(&self) -> i64 {
+        now_ms()
+    }
+
+    fn offset(&self, _at: i64) -> i32 {
+        self.offset_ms.load(Ordering::Relaxed)
+    }
+
+    fn save_phrases(&self, _text: String) -> bool {
+        false
+    }
+
+    fn save_common_words(&self, _text: String) -> bool {
+        false
+    }
+
+    fn dictionary_pending(&self) -> bool {
+        false
+    }
+
+    fn merged_unreadable(&self) {}
+
+    fn addresses(&self) -> Option<AddressData> {
+        None
+    }
+
+    fn put_addresses(&self, _data: AddressData, _merge: bool) {}
+
+    fn log(&self, level: i32, message: String) {
+        let level = match level {
+            ..=0 => Level::Debug,
+            1 => Level::Info,
+            2 => Level::Warn,
+            _ => Level::Error,
+        };
+        self.keep(level, "engine", &message);
+    }
+}
+
+fn now_ms() -> i64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64)
+}
+
+/// A key of the first build's keyboard.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Key {
+    /// A letter, digit or mark as typed.
+    Char(char),
+    Space,
+    Backspace,
+    Enter,
+    PageUp,
+    PageDown,
+}
+
+impl Key {
+    /// A key by the name the keyboard sends: a single character as itself, else `space`, `backspace`, `enter`,
+    /// `pageUp`, `pageDown`.
+    pub fn named(name: &str) -> Option<Key> {
+        let mut chars = name.chars();
+        if let (Some(c), None) = (chars.next(), chars.next()) {
+            return Some(Key::Char(c));
+        }
+        match name {
+            "space" => Some(Key::Space),
+            "backspace" => Some(Key::Backspace),
+            "enter" => Some(Key::Enter),
+            "pageUp" => Some(Key::PageUp),
+            "pageDown" => Some(Key::PageDown),
+            _ => None,
+        }
+    }
+}
+
+/// What one key or pick does: first delete [delete_before] UTF-16 units before the cursor (the core counts a commit's
+/// length so; a host deleting by characters converts), then insert [commit]; then
+/// show [preedit] in the field (or the bar) and [candidates] in the bar. [handed_back]: the engine left the key, so
+/// after that the keyboard does what the key does in the field by itself (Enter: the field's action; Backspace:
+/// deletes the character before the cursor), as Android hands the key to the app once the snapshot is shown.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Reply {
+    pub commit: String,
+    pub delete_before: i32,
+    pub preedit: String,
+    pub candidates: Vec<String>,
+    pub predicting: bool,
+    pub has_previous_page: bool,
+    pub has_next_page: bool,
+    pub handed_back: bool,
+}
+
+/// Why [Typist::open] gave no typist.
+#[derive(Debug, PartialEq, Eq)]
+pub enum OpenError {
+    /// Another process (the app, the keyboard) holds the user directory past the wait.
+    Busy,
+    /// The data did not open: the message says why.
+    Failed(String),
+}
+
+impl std::fmt::Display for OpenError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            OpenError::Busy => f.write_str("the learning store is in use"),
+            OpenError::Failed(m) => f.write_str(m),
+        }
+    }
+}
+
+/// A learned word as a word page lists it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LearnedWord {
+    pub text: String,
+    pub pinyin: String,
+}
+
+/// The lock beside a user directory (`<dir>.lock`), so one process at a time has its engine on it: the engine
+/// replays `learn.log` once at its open and folds it by renaming a rewrite over it, so a second process appending
+/// meanwhile would write into the file renamed away, and neither would see the other's records. `flock(2)`: let go
+/// when the file closes, so also when a process dies holding it. None only where the container may not be written
+/// (a keyboard without 完全访问, where none was made): its engine cannot write there either, and a rename is atomic
+/// to a reader. Any other failure (no space, too many files) is Failed: a process that can write must not do so unlocked.
+fn lock_user_dir(dir: &Path, wait: Duration) -> Result<Option<File>, OpenError> {
+    let mut name = OsString::from(dir.as_os_str());
+    name.push(".lock");
+    let path = PathBuf::from(name);
+    let failed = |e: std::io::Error| OpenError::Failed(format!("{}: {e}", path.display()));
+    let file = match OpenOptions::new().read(true).write(true).create(true).truncate(false).open(&path) {
+        Ok(f) => f,
+        Err(e) if matches!(e.kind(), IoKind::PermissionDenied | IoKind::ReadOnlyFilesystem) => {
+            match File::open(&path) {
+                Ok(f) => f,
+                Err(_) => return Ok(None),
+            }
+        }
+        Err(e) => return Err(failed(e)),
+    };
+    let until = Instant::now() + wait;
+    loop {
+        match file.try_lock() {
+            Ok(()) => return Ok(Some(file)),
+            Err(TryLockError::WouldBlock) if Instant::now() < until => std::thread::sleep(Duration::from_millis(10)),
+            Err(TryLockError::WouldBlock) => return Err(OpenError::Busy),
+            Err(TryLockError::Error(e)) => return Err(failed(e)),
+        }
+    }
+}
+
+/// A user directory's lock as held, shared with what lets go of it later: the thread waiting out writes that
+/// outlast a close, and the platform's last word before the process is suspended ([StoreLock::let_go]).
+#[derive(Clone, Default)]
+pub struct StoreLock(Arc<Mutex<Option<File>>>);
+
+impl StoreLock {
+    pub(crate) fn new(file: Option<File>) -> StoreLock {
+        StoreLock(Arc::new(Mutex::new(file)))
+    }
+
+    fn file(&self) -> std::sync::MutexGuard<'_, Option<File>> {
+        self.0.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    pub fn held(&self) -> bool {
+        self.file().is_some()
+    }
+
+    /// Waits up to [wait] for the writes a close left running to end, then lets go anyway; true if they ended
+    /// first. For a process about to be suspended: iOS kills one holding a lock in a shared container (0xdead10cc).
+    pub fn let_go(&self, wait: Duration) -> bool {
+        let until = Instant::now() + wait;
+        while self.held() && Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        self.file().take().is_none()
+    }
+
+    /// Kept until [ended] says the writes are done, on a thread of its own: let go before, the other process could
+    /// open the store and append to a `learn.log` the late fold then renames over.
+    pub(crate) fn keep_until(&self, mut ended: impl FnMut() -> bool + Send + 'static) {
+        let lock = self.clone();
+        std::thread::spawn(move || {
+            while !ended() {}
+            lock.file().take();
+        });
+    }
+}
+
+/// Full pinyin on one engine, on the thread that opened it (the binding refuses others).
+pub struct Typist {
+    engine: Arc<RustEngine>,
+    listener: Arc<PackListener>,
+    // held from before the engine's open to after its writes, when there is a user directory
+    lock: StoreLock,
+    closed: bool,
+    started: Instant,
+    // the page shown, so a tap's index on it becomes the index among all candidates
+    first: i32,
+    // the user directory asked for, while it could not be written when the engine opened
+    waiting: Option<PathBuf>,
+}
+
+// whether [dir] can be made and written now: el2's files cannot before the first unlock, nor an App Group's without
+// 完全访问; an engine that opened without reading its learning must not write there, so it learns in memory until opened again
+fn writable(dir: &Path) -> bool {
+    let probe = dir.join(".writable");
+    let ok = std::fs::create_dir_all(dir).is_ok() && std::fs::write(&probe, b"").is_ok();
+    let _ = std::fs::remove_file(&probe);
+    ok
+}
+
+impl Typist {
+    /// The engine over [data] (a `.youmopack` or a directory of its files), learning into [user_dir] (memory alone
+    /// if None, or if it cannot be written now: see [Typist::user_dir_ready]); [offset_ms] the time zone's offset now.
+    /// With a user directory, its lock is taken first, waiting up to [wait] for another process to let go (Busy past
+    /// it). Failed when pinyin's data does not open.
+    pub fn open(data: &Path, user_dir: Option<&Path>, offset_ms: i32, wait: Duration) -> Result<Typist, OpenError> {
+        let source = DataSource::open(data).map_err(|e| OpenError::Failed(format!("{}: {e}", data.display())))?;
+        Typist::over(source, user_dir, offset_ms, wait)
+    }
+
+    /// The same over a pack already found, as one within a HAP.
+    pub fn over(
+        source: DataSource,
+        user_dir: Option<&Path>,
+        offset_ms: i32,
+        wait: Duration,
+    ) -> Result<Typist, OpenError> {
+        let failed = |m: String| OpenError::Failed(m);
+        let listener =
+            Arc::new(PackListener { source, offset_ms: AtomicI32::new(offset_ms), logs: Mutex::new(VecDeque::new()) });
+        let waiting = user_dir.filter(|d| !writable(d)).map(Path::to_path_buf);
+        let user_dir = user_dir.filter(|_| waiting.is_none());
+        if let Some(d) = &waiting {
+            listener.keep(
+                Level::Warn,
+                "learning in memory: the user directory cannot be written",
+                &d.to_string_lossy(),
+            );
+        }
+        let lock = match user_dir {
+            Some(d) => lock_user_dir(d, wait)?,
+            None => None,
+        };
+        let started = Instant::now();
+        let start = RsStart {
+            user_dir: user_dir.map(|d| d.to_string_lossy().into_owned()),
+            install_file: user_dir.map(|d| d.join("install-id").to_string_lossy().into_owned()),
+            app_version: env!("CARGO_PKG_VERSION").to_string(),
+            legacy_files: Vec::new(),
+            additions: None,
+            background: true,
+            reads_ahead: false,
+            simplifier: false,
+            kernel: None,
+            kernel_tested: false,
+            time: Time { now: now_ms(), uptime: 0, offset: offset_ms },
+        };
+        let engine = RustEngine::open(listener.clone(), start);
+        let typist = Typist { engine, listener, lock: StoreLock::new(lock), closed: false, started, first: 0, waiting };
+        // a door answers why the engine did not open; the cheapest asks
+        typist.engine.use_habits().map_err(|e| failed(describe(&e)))?;
+        Ok(typist)
+    }
+
+    fn time(&self) -> Time {
+        Time {
+            now: now_ms(),
+            uptime: self.started.elapsed().as_millis() as i64,
+            offset: self.listener.offset_ms.load(Ordering::Relaxed),
+        }
+    }
+
+    pub fn set_offset(&self, offset_ms: i32) {
+        self.listener.offset_ms.store(offset_ms, Ordering::Relaxed);
+    }
+
+    /// Which sentence models run by the settings' names: `LOW` none, `MEDIUM` the small one, `HIGH` (the engine's
+    /// default) the large one too where the small is unsure; every other setting the engine's default.
+    pub fn set_model_level(&self, level: &str) -> Result<(), String> {
+        // the engine reads any other name as HIGH
+        if !matches!(level, "LOW" | "MEDIUM" | "HIGH") {
+            return Err(format!("no such model level: {level}"));
+        }
+        let s = EngineSettings::default();
+        let settings = RsSettings {
+            shuangpin: s.shuangpin.clone(),
+            shuangpin_keys_shown: s.shuangpin_keys_shown,
+            shuangpin_unpaired_slips: s.shuangpin_unpaired_slips,
+            fuzzy: Vec::new(),
+            typos: s.typos,
+            prediction: s.prediction,
+            space_picks_prediction: s.space_picks_prediction,
+            emoji: s.emoji,
+            chaizi: s.chaizi,
+            built_in_phrases: s.built_in_phrases,
+            page_size: s.page_size,
+            model_level: level.to_string(),
+            latin_words: s.latin_words,
+            abbreviations: s.abbreviations,
+            tables: Default::default(),
+            nine_keys: RsNineKeys::Named { name: "nine".into() },
+            own_keys: None,
+            english_suggest: s.english_suggest,
+            candidate_reading: s.candidate_reading.key().to_uppercase(),
+            stroke_singles: s.stroke_singles,
+            wubi98: s.wubi98,
+        };
+        self.engine.set_settings(settings).map_err(|e| describe(&e))
+    }
+
+    /// The pack's files the engine has mapped so far, for a debug page's memory figures.
+    pub fn mapped(&self) -> Result<Vec<String>, String> {
+        self.engine.mapped().map_err(|e| describe(&e))
+    }
+
+    fn event(&mut self, event: i32, arg: i32, learning: bool) -> Result<RsSnapshot, String> {
+        let s = self
+            .engine
+            .on_event(self.time(), im::PINYIN.to_string(), event, arg, learning, None)
+            .map_err(|e| describe(&e))?;
+        self.first = s.first;
+        Ok(s)
+    }
+
+    /// [key] through the engine; [learning] false in fields that must not be learned from (passwords).
+    pub fn key(&mut self, key: Key, learning: bool) -> Result<Reply, String> {
+        let (ev, arg) = match key {
+            Key::Char(c) => (event::CHAR, c as i32),
+            Key::Space => (event::CHAR, ' ' as i32),
+            Key::Backspace => (event::BACKSPACE, 0),
+            Key::Enter => (event::ENTER, 0),
+            Key::PageUp => (event::PAGE_UP, 0),
+            Key::PageDown => (event::PAGE_DOWN, 0),
+        };
+        let s = self.event(ev, arg, learning)?;
+        let mut reply = self.reply(&s);
+        if !s.handled {
+            match key {
+                Key::Char(c) => reply.commit.push_str(&mark(c)),
+                Key::Space => reply.commit.push(' '),
+                Key::Backspace | Key::Enter => reply.handed_back = true,
+                Key::PageUp | Key::PageDown => {}
+            }
+        }
+        Ok(reply)
+    }
+
+    /// The [index]th candidate on the page shown.
+    pub fn pick(&mut self, index: i32, learning: bool) -> Result<Reply, String> {
+        let s = self.event(event::PICK, self.first.saturating_add(index), learning)?;
+        Ok(self.reply(&s))
+    }
+
+    /// The field changed under the keyboard (another field, the cursor moved): what is typed is dropped.
+    pub fn reset(&mut self) -> Result<Reply, String> {
+        let s = self.event(event::RESET, event::RESET_DROP, false)?;
+        Ok(self.reply(&s))
+    }
+
+    fn reply(&self, s: &RsSnapshot) -> Reply {
+        Reply {
+            commit: s.commit.lossy(),
+            delete_before: s.delete_before,
+            preedit: s.preedit.lossy(),
+            candidates: s.candidates.iter().map(|c| c.lossy()).collect(),
+            predicting: s.predicting,
+            has_previous_page: s.has_previous_page,
+            has_next_page: s.has_next_page,
+            handed_back: false,
+        }
+    }
+
+    /// Whether what it learns is kept: it holds its user directory's lock.
+    pub fn keeps(&self) -> bool {
+        self.lock.held()
+    }
+
+    /// A message of the platform's or the opener's, to the [Sink] and the kept lines as the engine's are.
+    pub fn log(&self, level: Level, class: &str, message: &str) {
+        self.listener.keep(level, class, message);
+    }
+
+    /// True once the user directory this engine was opened without can be written: then it is closed and opened
+    /// again, to read the learning there before writing any.
+    pub fn user_dir_ready(&self) -> bool {
+        self.waiting.as_deref().is_some_and(writable)
+    }
+
+    /// The binding's messages since the last take (the last [KEPT_LOGS] of them), oldest first.
+    pub fn take_logs(&self) -> Vec<String> {
+        self.listener.logs.lock().unwrap_or_else(|p| p.into_inner()).drain(..).collect()
+    }
+
+    /// The learned words (`userWords(LEARNED)`), as Android's word page lists them.
+    pub fn learned_words(&self) -> Result<Vec<LearnedWord>, String> {
+        let words = self.engine.user_words(Some(RsUserWordKind::Learned)).map_err(|e| describe(&e))?;
+        Ok(words.iter().map(|w| LearnedWord { text: w.text.lossy(), pinyin: w.pinyin.lossy() }).collect())
+    }
+
+    /// Forgets the learned [text] read as [pinyin] (`removeWords`, as Android's word page deletes); false if it
+    /// is not learned.
+    pub fn forget(&self, text: &str, pinyin: &str) -> Result<bool, String> {
+        let words: Vec<_> = (self.engine.user_words(Some(RsUserWordKind::Learned)).map_err(|e| describe(&e))?)
+            .into_iter()
+            .filter(|w| w.text.lossy() == text && w.pinyin.lossy() == pinyin)
+            .collect();
+        if words.is_empty() {
+            return Ok(false);
+        }
+        self.engine.remove_words(self.time(), words).map_err(|e| describe(&e))?;
+        Ok(true)
+    }
+
+    /// The user directory's lock, for letting go of it after a close that returned false ([StoreLock::let_go]).
+    pub fn store(&self) -> StoreLock {
+        self.lock.clone()
+    }
+
+    /// Closes the engine, waiting up to [timeout_ms] for its writes; false if they outlast it, and then the user
+    /// directory's lock is kept until they end ([StoreLock::keep_until]), or until the platform lets go of it.
+    pub fn close(&mut self, timeout_ms: u64) -> Result<bool, String> {
+        let engine = self.engine.clone();
+        self.close_awaiting(timeout_ms, move |ms| engine.await_writes(ms))
+    }
+
+    /// [close] with [writes] waiting up to the ms given for the writes, true once they ended: a test's to hold.
+    pub(crate) fn close_awaiting(
+        &mut self,
+        timeout_ms: u64,
+        mut writes: impl FnMut(u64) -> bool + Send + 'static,
+    ) -> Result<bool, String> {
+        self.closed = true;
+        let closed = self.engine.close_engine().map_err(|e| describe(&e));
+        let written = writes(timeout_ms);
+        if written {
+            self.lock.file().take();
+        } else if self.lock.held() {
+            self.lock.keep_until(move || writes(1000));
+        }
+        closed.map(|()| written)
+    }
+}
+
+// dropped unclosed: closed first, so the lock outlives the writes (the fields alone would drop the lock with them)
+impl Drop for Typist {
+    fn drop(&mut self) {
+        if !self.closed {
+            let _ = self.close(0);
+        }
+    }
+}
+
+fn describe(e: &EngineError) -> String {
+    format!("{e:?}")
+}
+
+/// What a key the engine left types: Chinese marks for ASCII ones, each one the app's built-in table
+/// (`punc.mb.zh_CN`) offers for its key (a test holds them to it), except a `.` or `,` right after a digit (3.14, 1,000).
+pub fn mark(c: char) -> String {
+    let m = match c {
+        ',' => "，",
+        '.' => "。",
+        '?' => "？",
+        '!' => "！",
+        ':' => "：",
+        ';' => "；",
+        '(' => "（",
+        ')' => "）",
+        '\\' => "、",
+        '<' => "《",
+        '>' => "》",
+        '[' => "【",
+        ']' => "】",
+        '^' => "……",
+        '_' => "——",
+        '$' => "￥",
+        _ => return c.to_string(),
+    };
+    m.to_string()
+}

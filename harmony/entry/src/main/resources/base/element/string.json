@@ -1,0 +1,10 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "幽默输入法" },
+    { "name": "EntryAbility_desc", "value": "幽默输入法的设置与资源包" },
+    { "name": "EntryAbility_label", "value": "幽默输入法" },
+    { "name": "ime_desc", "value": "幽默输入法：离线拼音输入" },
+    { "name": "ime_label", "value": "幽默输入法" },
+    { "name": "subtype_pinyin", "value": "全拼" }
+  ]
+}

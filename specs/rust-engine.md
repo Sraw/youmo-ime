@@ -74,7 +74,7 @@ Coarse calls, data passed by value, the engine on one thread, as `HostThread` ke
   no ink, no table keyboard, `learning` `Unavailable`, a backup's `SetAuto` done); (b) the user's data's doors and
   (c) the data's throw `EngineUnavailableException` (an `IOException`), which `Unloadable` latches: the keys go back
   to the app and the keyboard says once that the engine failed to load (before the text pack's check, which would
-  hold the keys a whole pack's read). The same classes hold for a Rust engine with no text pack (it answers (a) and
+  hold the keys a whole pack's read). The packs are read through the same library, so none can be read then: every pack, the voice pack too, reads as missing (`UnloadedShelf`), and the keyboard is not the import gate. The same classes hold for a Rust engine with no text pack (it answers (a) and
   throws the pack's own exception at the rest). The developer page and the debug and benchmark builds' probe
   (`RustEngineProbe`: `adb shell content call --uri content://<package>.rust.engine --method get`) say the panics,
   why there is no engine (`failed`), the restarts spent and the engine's own counts. Nothing is copied: the
@@ -541,7 +541,28 @@ per line.
   withheld, context, make, glide, ink, inkSent, tableKeys, withheldOf), registered when Kotlin's `JniDoor` loads the
   library, answering UniFFI's bytes; the rest go through JNA (`RustEngines.Parts.jni`, on in the app;
   `EngineDoorBenchmark` measures both). A panic or a payload that does not read there answers `Panic`, counted; `doorStats` counts the doors and the time inside them. `bindgen` (`youmo-uniffi-bindgen`) is UniFFI's
-  Kotlin generator, a crate apart so Android builds never compile it.
+  Kotlin generator, a crate apart so Android builds never compile it; it writes the iOS binding's Swift too.
+- `pack` (`youmo-pack`): the resource packs. `DataSource` finds the engine's files in a `.youmopack` read in place
+  (its STORED entries, by the central directory, read with `pread`; also a pack lying inside a larger file, as a HAP's
+  rawfile) or a directory. `manifest`, `ed25519`, `zipstream` and `shelf` are ime-core's `PackManifest`, `Ed25519` and
+  `PackShelf` ported (a stream's zip read as `ZipInputStream` reads it: STORED and DEFLATED entries, data descriptors, sizes and CRCs checked); the app runs
+  `Shelf` through `ffi`'s `RsPackShelf` (engine-binding's `RustPackShelf`), the clock, free space and which engines this
+  phone runs answered by `PackPorts`. `Checker::check_into` reads a pack file through as an import does and writes it
+  STORED, to be mapped in place, whatever zip it came as (iOS's and HarmonyOS's `checkPack`). `built` has the keys and formats of `app/pack-keys` and `app/packs.properties` (build.rs).
+- `typist` (`youmo-typist`): a keyboard's typing for the platforms past Android, shared by HarmonyOS and iOS. `Typist`
+  is full pinyin over `ffi`'s `RustEngine` (keys in; what to delete, commit and show out; the Chinese marks for keys
+  the engine leaves, as the host's punctuation's default table, after a digit too), over a `DataSource`. Its user
+  directory is locked (`<dir>.lock`, `flock`) while the engine is on it; one that cannot be written at the open (el2
+  before the first unlock, an App Group without 完全访问) is not handed to the engine, which learns in memory and says
+  `user_dir_ready` once it can be written, to be opened again. `Opener` is the one open-and-retry policy: a pack that
+  failed is not tried again until its file changes (dev, inode, size, mtime); a store busy or not to be had opens the
+  engine on memory alone (`keeps` false). Messages go to the platform's `Sink` as they come and are kept for `take_logs`.
+- `ffi-ios` (`youmo-engine-ios`, `libyoumo_ios.a`): `Typist` and `Opener` exported to Swift by UniFFI (`Keyboard`,
+  `Opener`), conversions only. `ios/tools/build.sh` builds the XCFramework, the Swift and the Xcode project (xcodegen,
+  `ios/project.yml`).
+- `ffi-ohos` (`youmo-engine-ohos`, `libyoumo_ohos.so`): the same for HarmonyOS through N-API (`Opener`, `Engine`),
+  conversions and the hilog `Sink` only, compiled for the ohos target alone. `harmony/tools/build-so.sh` builds it into
+  the ArkTS project `harmony/` (its README).
   Gradle always builds them (cargo and cargo-ndk needed; `-Pyoumo.rustEngine` is refused):
   `:lib:engine-binding` (the generated Kotlin, `cargoHostFfi`, `uniffiBindings`), the app's
   `cargoNdkDebug`/`cargoNdkBenchmark`/`cargoNdkRelease` (cargo profiles `android-dev`, `android-bench`, `release`; the

@@ -1,0 +1,31 @@
+[package]
+name = "youmo-engine-ohos"
+description = "The Rust engine bound for HarmonyOS: youmo-typist exported through N-API"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.98"
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# libyoumo_ohos.so, which ArkTS imports; not youmo_engine, the core's name
+name = "youmo_ohos"
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+youmo-typist = { path = "../typist" }
+youmo-pack = { path = "../pack" }
+
+# N-API is HarmonyOS's alone: the host's build and tests have none of it
+[target.'cfg(target_env = "ohos")'.dependencies]
+napi-ohos = { version = "1.2", default-features = false, features = ["napi8"] }
+napi-derive-ohos = "1.2"
+
+[build-dependencies]
+# its link flags are added only when building for HarmonyOS (build.rs)
+napi-build-ohos = "1.2"
+
+[lints.rust]
+# the N-API glue the macros write, hilog, and descriptors handed to the binding (ohos.rs alone)
+unsafe_code = "allow"
+unsafe_op_in_unsafe_fn = "deny"

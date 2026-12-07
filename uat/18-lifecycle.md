@@ -228,11 +228,11 @@
 - **操作**：(1) 在 0.7.1 上照 PY-34 把「汪小明」选两次、添加「澜境花园 lan jing hua yuan」，**备份与恢复 → 备份全部** 存到下载；在这一版上 **从备份恢复** 选这份。(2) 反过来：在这一版上学、加同样的词，**备份全部**，在 0.7.1 上恢复。每次恢复后应用重启，打 w a n g x i a o m i n g、l a n j i n g h u a y u a n。
 - **预期**：两个方向都恢复成功，「汪小明」「澜境花园」都排第一（0.7.1 的 Kotlin 引擎和这一版的 Rust 引擎读写同一种格式）。这一条在发版时手工跑。
 
-### LC-40 [P1] 引擎库没加载上：提示一次，字母原样上屏，词库各页说用不了
-- **前提**：debug 包去掉引擎库：从打好的 debug APK 里 `zip -d <apk> 'lib/*/libyoumo_engine_ffi.so'`，用 build-tools 的 `zipalign -f -P 16 4 <apk> <对齐后的 apk>` 重新对齐（没对齐的包装不上，`apksigner` 不管对齐），再用 debug 密钥 `apksigner sign` 重签后装上（Gradle 的 `check<Variant>EngineLibs` 不让直接打出这种包）；已导入文字包。
-- **操作**：在「普通文本」框用拼音打 n i h a o，切五笔打几个键，切英文打 h e l l o；切手写写一笔；打开 **用户词库** 和它下面的 **手动添加的词**、**自动学到的词**（学到的各页：屏蔽的词、固定的词等）、**学习备份**，点 **清空学到的**；**词库与短语** 页点 **导入的词**；**备份与恢复 → 备份全部** 存到下载；打开 **⋮ → 开发者**。最后打数字、符号，开剪贴板。再收起键盘、`am force-stop` 本应用、点框让键盘弹出（宿主启动时就锁住，在键盘弹出之前）。
-- **预期**：每个输入法第一次锁住时，键盘上方提示一次「输入引擎加载失败，现在打不了中文。请重新安装应用。」；键盘弹出前锁住的（重启后那一步）在它弹出时提示，几个输入法合成一条，之后打字不再提示；拼音、五笔、英文的字母都原样逐个上屏，英文没有联想；手写锁住。**用户词库** 各行的数、**手动添加的词** 的数那一行、**自动学到的词**（学到的各页：屏蔽的词、固定的词等）、**学习备份** 的保留列表都写「输入引擎没能加载，这里现在用不了」，**清空学到的**、**导入的词** 弹同一句，不显示「没有词」、不说「先解锁手机」。**备份全部** 照样存成。开发者页有「引擎没能加载：…」一行。数字、符号、剪贴板照常，整个过程不崩溃。
-- **JVM**：`EngineBridgeLoadTest.aLibraryThatDoesNotLoadHandsTheKeysBackAndIsSaidOnce`（提示一次、键交还；`aLockBeforeAnyKeyboardShowsIsSaidWhenOneDoes` 弹出前锁住的等弹出时说一次，`aLockPutRightBeforeAKeyboardShowsIsNotSaid` 弹出前已重新加载的不说）、`EngineMissingTest`（各页说哪一句）、`NoEngineWordPagesTest`（词库页、导入的词、学习备份；`aFailingDoorToastsWhyOrThatItFailed` 有库没加载的一行）、`PostFcitxJobTest`；设备上的这一遍手工跑（要改过的 APK）。
+### LC-40 [P1] 引擎库没加载上：提示一次，字母原样上屏，词库各页、语音、资源包都说用不了
+- **前提**：debug 包去掉引擎库：从打好的 debug APK 里 `zip -d <apk> 'lib/*/libyoumo_engine_ffi.so'`，用 build-tools 的 `zipalign -f -P 16 4 <apk> <对齐后的 apk>` 重新对齐（没对齐的包装不上，`apksigner` 不管对齐），再用 debug 密钥 `apksigner sign` 重签后装上（Gradle 的 `check<Variant>EngineLibs` 不让直接打出这种包）；已导入文字包和语音包。
+- **操作**：在「普通文本」框用拼音打 n i h a o，切五笔打几个键，切英文打 h e l l o；切手写写一笔；点麦克风；打开 **⋮ → 资源包**，导入一个文字包；打开 **用户词库** 和它下面的 **手动添加的词**、**自动学到的词**（学到的各页：屏蔽的词、固定的词等）、**学习备份**，点 **清空学到的**；**词库与短语** 页点 **导入的词**；**备份与恢复 → 备份全部** 存到下载；打开 **⋮ → 开发者**。最后打数字、符号，开剪贴板。再收起键盘、`am force-stop` 本应用、点框让键盘弹出（宿主启动时就锁住，在键盘弹出之前）。
+- **预期**：每个输入法第一次锁住时，键盘上方提示一次「输入引擎加载失败，现在打不了中文。请重新安装应用。」；键盘弹出前锁住的（重启后那一步）在它弹出时提示，几个输入法合成一条，之后打字不再提示；键盘不是「需要导入文字包」的门（键和栏都在），拼音、五笔、英文的字母都原样逐个上屏，英文没有联想；手写锁住；语音用不了（麦克风说要语音包：包要经引擎库读，读作没有）。**资源包** 页两个包都显示没导入，导入一个包被拒，说「输入引擎没能加载，这里现在用不了」。**用户词库** 各行的数、**手动添加的词** 的数那一行、**自动学到的词**（学到的各页：屏蔽的词、固定的词等）、**学习备份** 的保留列表都写「输入引擎没能加载，这里现在用不了」，**清空学到的**、**导入的词** 弹同一句，不显示「没有词」、不说「先解锁手机」。**备份全部** 照样存成。开发者页有「引擎没能加载：…」一行。数字、符号、剪贴板照常，整个过程不崩溃。
+- **JVM**：`EngineBridgeLoadTest.aLibraryThatDoesNotLoadHandsTheKeysBackAndIsSaidOnce`（提示一次、键交还；`aLockBeforeAnyKeyboardShowsIsSaidWhenOneDoes` 弹出前锁住的等弹出时说一次，`aLockPutRightBeforeAKeyboardShowsIsNotSaid` 弹出前已重新加载的不说）、`EngineMissingTest`（各页说哪一句）、`NoEngineWordPagesTest`（词库页、导入的词、学习备份；`aFailingDoorToastsWhyOrThatItFailed` 有库没加载的一行）、`PostFcitxJobTest`、`PackStoreUnloadedTest`（包读作没有、导入拒、不抛）、`UnloadedKeyboardTest`（不是导入门，提示经 EngineBridge 说出、键交还）、`RustPackShelfPanicTest`（真库里回调抛出的异常兜成 Unreadable）；设备上的这一遍手工跑（要改过的 APK）。
 
 ### LC-41 [P2] 引擎打开时 panic：键盘重启一下，一个进程最多两次，之后同 LC-40
 - **前提**：Rust 引擎打开时 panic（读拼音或建引擎时出错）。

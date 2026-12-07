@@ -23,12 +23,13 @@ import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustPackShelf
 import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackManifest
 import org.fcitx.fcitx5.android.pack.PackRequirement
-import org.fcitx.fcitx5.android.pack.PackShelf
+import org.fcitx.fcitx5.android.pack.Shelf
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.Refusal
 import org.fcitx.fcitx5.android.pack.Replacing
@@ -55,26 +56,53 @@ object PackStore {
 
     // loaded when first asked (FcitxApplication asks off the main thread at start)
     @Volatile
-    private var opened: PackShelf? = null
+    private var opened: Shelf? = null
 
-    private val shelf: PackShelf
+    private val shelf: Shelf
         get() = opened ?: synchronized(this) {
-            opened ?: PackShelf(root, trustedKeys(), requirements(), support = DeviceEngineSupport.of(appContext)).also {
-                // leftovers deleted afterwards on their own thread, so a main-thread wait is the load alone
-                it.load(tidy = false)
-                Timber.i("packs: %s", summary(it::status))
+            opened ?: openShelf { RustPackShelf(root, trustedKeys(), requirements(), support = DeviceEngineSupport.of(appContext)) }.also {
                 opened = it
                 // not after an import: it would delete the generation the old host may read till [changed] restarts it
-                thread(name = "packs-tidy") { tidyAtStart(it) }
+                if (it !is UnloadedShelf) thread(name = "packs-tidy") { tidyAtStart(it) }
             }
         }
+
+    /**
+     * The shelf [make] gives, loaded; where the engine library does not load (or the load fails) one with no packs
+     * that refuses imports ([unloaded]), so the keyboard says the engine failed (EngineBridge) instead of crashing on every read.
+     */
+    @VisibleForTesting
+    internal fun openShelf(make: () -> Shelf): Shelf = try {
+        // leftovers deleted afterwards on their own thread, so a main-thread wait is the load alone
+        make().also {
+            it.load(tidy = false)
+            Timber.i("packs: %s", summary(it::status))
+        }
+    } catch (e: LinkageError) {
+        UnloadedShelf(e)
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        // a panic in the load is uniffi's InternalException, a kotlin.Exception
+        UnloadedShelf(e)
+    }
+
+    /** The engine library did not load: no pack can be read, and the keyboard says the engine failed (no import gate). */
+    val unloaded: Boolean
+        get() = shelf is UnloadedShelf
 
     // an import begun since the start: the start's tidy waits for the next start
     @Volatile
     private var imported = false
 
     @VisibleForTesting
-    internal fun tidyAtStart(shelf: PackShelf, begun: () -> Boolean = { imported }) = synchronized(shelf) { if (!begun()) shelf.tidy() }
+    internal fun tidyAtStart(shelf: Shelf, begun: () -> Boolean = { imported }) = synchronized(shelf) { if (!begun()) leftovers("tidy", shelf::tidy) }
+
+    // leftovers kept till the next start, said, rather than a panic (uniffi's InternalException) ending the app:
+    // tidy runs on its own thread
+    private fun leftovers(what: String, clear: () -> Unit) = try {
+        clear()
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        Timber.w(e, "packs: %s failed, leftovers kept", what)
+    }
 
     private val mutableState by lazy { MutableStateFlow(State(snapshot(), 0)) }
 
@@ -99,7 +127,7 @@ object PackStore {
 
     // the lock waits out the start's load on its own thread, which would otherwise put the app's shelf back over this one
     @VisibleForTesting
-    fun useShelf(shelf: PackShelf) {
+    fun useShelf(shelf: Shelf) {
         synchronized(this) { opened = shelf }
         mutableState.value = State(snapshot(), mutableState.value.generation + 1)
     }
@@ -258,7 +286,7 @@ object PackStore {
         // an import and a verify may both count: neither lost
         mutableState.update { State(snapshot(), it.generation + 1) }
         // a host not up in time may still read the replaced generation, so it is left for the next start's load
-        if (restarted || !restartsHost) shelf.sweep()
+        if (restarted || !restartsHost) leftovers("sweep", shelf::sweep)
     }
 
     private fun snapshot() = PackKind.entries.associateWith { shelf.status(it) }

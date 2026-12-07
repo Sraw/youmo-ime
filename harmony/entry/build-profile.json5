@@ -1,0 +1,22 @@
+{
+  "apiType": "stageMode",
+  "buildOption": {
+    "nativeLib": {
+      // the Rust engine is built apart (tools/build-so.sh) and dropped into libs/; not stripped again here
+      "debugSymbol": { "strip": false }
+    }
+  },
+  "buildOptionSet": [
+    {
+      "name": "release",
+      "arkOptions": {
+        "obfuscation": {
+          "ruleOptions": { "enable": false, "files": ["./obfuscation-rules.txt"] }
+        }
+      }
+    }
+  ],
+  "targets": [
+    { "name": "default" }
+  ]
+}

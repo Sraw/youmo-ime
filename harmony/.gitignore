@@ -1,0 +1,10 @@
+/entry/libs/
+/entry/build/
+/entry/.preview/
+/build/
+/oh_modules/
+/entry/oh_modules/
+/.hvigor/
+/.idea/
+/local.properties
+/entry/src/main/resources/rawfile/text.youmopack

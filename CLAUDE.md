@@ -20,7 +20,7 @@ any change to behaviour or settings.
   (`dev/design/060-asset-packs.md`; specs/data-and-build.md). The 文字包 (pinyin, English, 形码,
   strokes, sentence models, handwriting) and the optional 语音包 (sherpa-onnx streaming, X-ASR
   fine-tuned, the polish tagger; `VoiceDataPlugin`; or the enhanced one, Fun-ASR-Nano on `lib/funasr`, `engine: fun`) are made by `AssetPacksPlugin` (`:app:packs`),
-  Ed25519-signed; `PackShelf` (ime-core `pack/`) checks and installs them, `PackStore`/`AppData` (app
+  Ed25519-signed; `youmo-pack`'s shelf (`lib/engine-rs/pack`, through engine-binding's `RustPackShelf`; ime-core's `PackShelf` is its oracle in tests) checks and installs them, `PackStore`/`AppData` (app
   `data/pack/`) read them. Without the text pack the keyboard is `PackGateView`; without the voice pack
   the microphone says so. `RECORD_AUDIO` is asked for on first voice use. JVM tests get packs from
   `TestShelves` (KeyboardHarness installs both); devices through the debug build's `PackImportProvider`.
@@ -54,6 +54,8 @@ any change to behaviour or settings.
 | The Rust engine's tests, golden files included (in `lib/engine-rs`; CI also runs `cargo fmt --check` and clippy) | `cargo test` |
 | The golden files anew after a deliberate change to decoding (then `cargo test`) | `./gradlew :lib:ime-eval:test -Pparity.record=true` |
 | Rust and Kotlin decoders on the same inputs and real data, to compare byte for byte (`--no-typos` on both) | `youmo-engine dump <pinyin.data> <inputs.txt> > rust.tsv`; `ime-eval decode-dump <pinyin.data> <inputs.txt> kotlin.tsv` |
+| The iOS build: the Rust engine as an XCFramework (`lib/engine-rs/ffi-ios`, rustup's `aarch64-apple-ios` and `-ios-sim`), UniFFI's Swift, the Xcode project from `ios/project.yml` (xcodegen, brew), the app and its keyboard for the simulator; then the keyboard typed on a headless simulator by XCUITest, with screenshots and footprints (a device needs the Apple Developer Program) | `ios/tools/build.sh`; `ios/tools/sim-test.sh <text.youmopack>` |
+| The HarmonyOS build: the Rust engine's N-API library (`lib/engine-rs/ffi-ohos`), ohpm, hvigor's unsigned HAP (DevEco Studio's SDK and tools, rustup's `aarch64-unknown-linux-ohos`; the emulator takes the unsigned HAP, a phone the signed one, signed from `~/.ohos/config/youmo-signing.json` outside the repo; harmony/README.md) | `harmony/tools/build-hap.sh` |
 | Static analysis (syntax rules only; type resolution doesn't work here) | `./gradlew detekt` |
 | Accept current findings after a deliberate batch (run alone, not with `detekt`; `:<module>:detektBaseline` for one module, bare `detektBaseline` rewrites every module) | `./gradlew :<module>:detektBaseline` |
 | The testbed app (every kind of field and app behaviour, for emulator and phone tests; uat/TESTBED.md) | `./gradlew :testbed:installDebug` |

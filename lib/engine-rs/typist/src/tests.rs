@@ -1,0 +1,445 @@
+//! The typist over the parity fixture packed as a resource pack: what each key gives the field, learning kept
+//! across opens, and the marks typed for keys the engine leaves.
+
+use crate::opener::Opener;
+use crate::typist::{Key, LearnedWord, OpenError, Reply, StoreLock, Typist, mark};
+use std::fs::{File, Permissions};
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
+use youmo_engine::PinyinData;
+use youmo_engine::runtime::dump::{DumpBlobs, with_engines};
+use youmo_engine::runtime::im;
+use youmo_engine::runtime::keyboard::event;
+use youmo_pack::testing::{scratch, stored_zip};
+
+const ZONE: i32 = 8 * 3_600_000;
+const NOW: Duration = Duration::ZERO;
+
+fn fixture() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")
+}
+
+fn pack(name: &str) -> PathBuf {
+    let p = scratch(name).join("text.youmopack");
+    let data = std::fs::read(fixture()).unwrap();
+    std::fs::write(&p, stored_zip(&[("manifest.json", b"{}"), ("engine/pinyin.data", &data)])).unwrap();
+    p
+}
+
+fn typed(t: &mut Typist, keys: &str) -> Reply {
+    let mut last = Reply::default();
+    for c in keys.chars() {
+        last = t.key(Key::Char(c), true).unwrap();
+    }
+    last
+}
+
+// the core's first page for [keys] over the same file, its settings the engine's defaults
+fn core_page(keys: &str) -> Vec<String> {
+    let buf = std::fs::read(fixture()).unwrap();
+    let data = PinyinData::open(&buf, true).unwrap();
+    with_engines(&data, &DumpBlobs(None), |e| {
+        e.set_settings(Default::default());
+        let mut s = None;
+        for c in keys.chars() {
+            s = Some(e.on_event(im::PINYIN, event::CHAR, c as i32, true, None));
+        }
+        s.unwrap().candidates.iter().map(|c| String::from_utf16_lossy(c)).collect()
+    })
+}
+
+#[test]
+fn letters_show_the_cores_page_and_space_commits_its_first() {
+    let mut t = Typist::open(&pack("page"), None, ZONE, NOW).unwrap();
+    let shown = typed(&mut t, "ni");
+    assert_eq!(shown.preedit, "ni");
+    assert_eq!(shown.candidates, core_page("ni"));
+    let first = shown.candidates[0].clone();
+    let r = t.key(Key::Space, true).unwrap();
+    assert_eq!((r.commit, r.preedit, r.candidates.is_empty()), (first, String::new(), true));
+}
+
+#[test]
+fn a_tap_picks_on_the_page_shown_after_paging() {
+    let mut t = Typist::open(&pack("pick"), None, ZONE, NOW).unwrap();
+    let first_page = typed(&mut t, "n");
+    assert!(first_page.has_next_page);
+    let next = t.key(Key::PageDown, true).unwrap();
+    assert!(next.has_previous_page && !next.candidates.is_empty());
+    assert_ne!(next.candidates, first_page.candidates);
+    assert_eq!(t.pick(0, true).unwrap().commit, next.candidates[0]);
+}
+
+#[test]
+fn keys_the_engine_leaves_are_done_for_the_field() {
+    let mut t = Typist::open(&pack("left"), None, ZONE, NOW).unwrap();
+    let r = t.key(Key::Backspace, true).unwrap();
+    assert!(r.handed_back && r.delete_before == 0, "the keyboard deletes it after the commit, as Android's app");
+    assert_eq!(t.key(Key::Space, true).unwrap().commit, " ");
+    assert!(t.key(Key::Enter, true).unwrap().handed_back);
+    assert_eq!(t.key(Key::Char(','), true).unwrap().commit, "，");
+    assert_eq!(t.key(Key::Char('3'), true).unwrap().commit, "3");
+    assert_eq!(t.key(Key::Char('.'), true).unwrap().commit, "。", "after a digit too, as Android's default");
+    // composing: Backspace takes a letter, Enter commits the letters, a mark commits the first candidate before it
+    typed(&mut t, "ni");
+    let r = t.key(Key::Backspace, true).unwrap();
+    assert_eq!((r.preedit.as_str(), r.delete_before), ("n", 0));
+    assert_eq!(t.key(Key::Enter, true).unwrap().commit, "n");
+    let first = typed(&mut t, "ni").candidates[0].clone();
+    assert_eq!(t.key(Key::Char('.'), true).unwrap().commit, format!("{first}。"));
+}
+
+#[test]
+fn reset_drops_what_is_typed() {
+    let mut t = Typist::open(&pack("reset"), None, ZONE, NOW).unwrap();
+    typed(&mut t, "ni");
+    let r = t.reset().unwrap();
+    assert_eq!((r.commit.as_str(), r.preedit.as_str()), ("", ""));
+    assert_eq!(t.key(Key::Space, true).unwrap().commit, " ");
+}
+
+fn rank_after(p: &Path, dir: &Path, word: &str) -> usize {
+    let mut t = Typist::open(p, Some(dir), ZONE, NOW).unwrap();
+    let at = typed(&mut t, "ni").candidates.iter().position(|c| c == word).unwrap();
+    t.close(5000).unwrap();
+    at
+}
+
+#[test]
+fn a_pick_is_learned_into_the_user_directory_and_kept_across_opens() {
+    let p = pack("learn");
+    let dir = scratch("learn-user");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    // the fifth is a whole reading (乯i); the last two cover the n alone and leave the i to type on
+    let was = 4;
+    let word = typed(&mut t, "ni").candidates[was].clone();
+    assert_eq!(t.pick(was as i32, true).unwrap().commit, word);
+    assert!(t.close(5000).unwrap());
+    assert!(dir.join("learn.log").exists(), "learn.log written");
+    assert!(rank_after(&p, &dir, &word) < was);
+    // nothing learned in a field that must not be
+    let other = scratch("learn-off");
+    let mut t = Typist::open(&p, Some(&other), ZONE, NOW).unwrap();
+    typed(&mut t, "ni");
+    t.pick(was as i32, false).unwrap();
+    t.close(5000).unwrap();
+    assert_eq!(rank_after(&p, &other, &word), was);
+}
+
+// a word in no dictionary, made of two picks, twice: the user's own word, what the word page lists as learned
+fn make_a_word(t: &mut Typist) -> String {
+    let mut made = String::new();
+    for _ in 0..2 {
+        // 亭 for wo, then 乩 for men: 亭乩 is not on the first page as a word
+        let at = |r: &Reply, c: &str| r.candidates.iter().position(|x| x == c).unwrap() as i32;
+        let shown = typed(t, "women");
+        let rest = t.pick(at(&shown, "亭"), true).unwrap();
+        made = t.pick(at(&rest, "乩"), true).unwrap().commit;
+    }
+    made
+}
+
+#[test]
+fn a_learned_word_is_listed_and_forgotten_for_the_next_open() {
+    let p = pack("words");
+    let dir = scratch("words-user");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    let made = make_a_word(&mut t);
+    let learned = t.learned_words().unwrap();
+    let w = LearnedWord { text: made, pinyin: "wo men".into() };
+    assert_eq!(learned, vec![w.clone()]);
+    assert!(t.close(5000).unwrap());
+    // the app's word page: another open of the same directory, as the keyboard has let go
+    let mut page = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    assert_eq!(page.learned_words().unwrap(), learned, "kept across opens");
+    assert!(page.forget(&w.text, &w.pinyin).unwrap());
+    assert!(!page.forget(&w.text, &w.pinyin).unwrap(), "forgotten already");
+    assert!(page.close(5000).unwrap());
+    let t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    assert_eq!(t.learned_words().unwrap(), Vec::<LearnedWord>::new());
+}
+
+#[test]
+fn one_open_at_a_time_on_a_user_directory() {
+    let p = pack("lock");
+    let dir = scratch("lock-user");
+    let mut first = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    // flock's locks are the open file's, so a second open in this process stands for another process
+    let t0 = Instant::now();
+    assert_eq!(Typist::open(&p, Some(&dir), ZONE, Duration::from_millis(50)).err(), Some(OpenError::Busy));
+    assert!(t0.elapsed() >= Duration::from_millis(50), "waited before giving up");
+    // memory alone needs no lock
+    assert!(Typist::open(&p, None, ZONE, NOW).is_ok());
+    first.close(5000).unwrap();
+    let unclosed = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    assert!(Typist::open(&p, Some(&dir), ZONE, NOW).is_err(), "held until closed");
+    // only that the lock is let go: the fields dropping would let go of it too; that a drop waits out the writes
+    // first is close's (a_close_whose_writes_outlast_it_keeps_the_lock_until_they_end)
+    drop(unclosed);
+    assert!(Typist::open(&p, Some(&dir), ZONE, NOW).is_ok(), "let go when dropped unclosed");
+}
+
+// the lock on [dir] as another process would hold it
+fn held(dir: &Path) -> StoreLock {
+    let f = File::create(format!("{}.lock", dir.display())).unwrap();
+    f.try_lock().unwrap();
+    StoreLock::new(Some(f))
+}
+
+#[test]
+fn a_close_whose_writes_outlast_it_keeps_the_lock_until_they_end() {
+    let p = pack("keep");
+    let dir = scratch("keep-user");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    // the engine's writes, running until the test ends them
+    let ended = Arc::new(AtomicBool::new(false));
+    let e = ended.clone();
+    let writes = move |ms: u64| {
+        let until = Instant::now() + Duration::from_millis(ms);
+        while !e.load(Ordering::SeqCst) && Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        e.load(Ordering::SeqCst)
+    };
+    assert!(!t.close_awaiting(0, writes).unwrap(), "the writes outlast the close");
+    std::thread::sleep(Duration::from_millis(50));
+    assert_eq!(Typist::open(&p, Some(&dir), ZONE, NOW).err(), Some(OpenError::Busy), "kept while they run");
+    ended.store(true, Ordering::SeqCst);
+    assert!(Typist::open(&p, Some(&dir), ZONE, Duration::from_secs(5)).is_ok(), "let go when they end");
+}
+
+#[test]
+fn let_go_lets_go_after_the_wait_either_way() {
+    let p = pack("letgo");
+    let dir = scratch("letgo-user");
+    let store = held(&dir);
+    let t0 = Instant::now();
+    assert!(!store.let_go(Duration::from_millis(30)), "the writes did not end");
+    assert!(t0.elapsed() >= Duration::from_millis(30));
+    assert!(!store.held());
+    assert!(Typist::open(&p, Some(&dir), ZONE, NOW).is_ok());
+    assert!(store.let_go(Duration::ZERO), "nothing left to wait for");
+}
+
+#[test]
+fn a_lock_that_cannot_be_made_for_another_reason_fails_the_open() {
+    let root = scratch("nolock-root");
+    // a lock whose file cannot be made (here: a link into a directory that is not there), its directory writable
+    std::os::unix::fs::symlink("/nonexistent/youmo/engine.lock", root.join("engine.lock")).unwrap();
+    let e = Typist::open(&pack("nolock"), Some(&root.join("engine")), ZONE, NOW).err();
+    assert!(matches!(e, Some(OpenError::Failed(_))), "{e:?}");
+}
+
+#[test]
+fn a_user_directory_that_cannot_be_made_learns_in_memory() {
+    let t = Typist::open(&pack("nodir"), Some(Path::new("/nonexistent/youmo/engine")), ZONE, NOW).unwrap();
+    assert!(!t.keeps() && !t.user_dir_ready());
+    assert!(t.take_logs().iter().any(|l| l.starts_with("learning in memory")));
+    assert!(!Path::new("/nonexistent/youmo/engine.lock").exists());
+}
+
+fn listing(d: &Path) -> Vec<(String, u64)> {
+    let mut v: Vec<_> = std::fs::read_dir(d)
+        .unwrap()
+        .map(|e| {
+            let e = e.unwrap();
+            (e.file_name().to_string_lossy().into_owned(), e.metadata().unwrap().len())
+        })
+        .collect();
+    v.sort();
+    v
+}
+
+fn set_mode(paths: &[&Path], mode: u32) {
+    for p in paths {
+        std::fs::set_permissions(p, Permissions::from_mode(mode)).unwrap();
+    }
+}
+
+#[test]
+fn a_store_that_may_not_be_written_is_read_without_a_lock_and_left_as_it_was() {
+    let p = pack("ro");
+    let root = scratch("ro-root");
+    let dir = root.join("engine");
+    std::fs::create_dir(&dir).unwrap();
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    let made = make_a_word(&mut t);
+    assert!(t.close(5000).unwrap());
+    // as a keyboard without 完全访问 finds the App Group on a device: read-only, no lock made there
+    std::fs::remove_file(root.join("engine.lock")).unwrap();
+    let files: Vec<PathBuf> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();
+    let writable = |on: bool| {
+        set_mode(
+            &files.iter().filter(|f| f.is_file()).map(PathBuf::as_path).collect::<Vec<_>>(),
+            if on { 0o644 } else { 0o444 },
+        );
+        let dirs: Vec<&Path> = [root.as_path(), dir.as_path()]
+            .into_iter()
+            .chain(files.iter().filter(|f| f.is_dir()).map(PathBuf::as_path))
+            .collect();
+        set_mode(&dirs, if on { 0o755 } else { 0o555 });
+    };
+    writable(false);
+    if File::create(root.join("probe")).is_ok() {
+        // root ignores the modes: nothing here is read-only
+        writable(true);
+        eprintln!("skipped: the modes are not enforced for this user");
+        return;
+    }
+    let (before, files) = (listing(&root), listing(&dir));
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    // a learn.log that does not open for appending is not replayed either (the engine's rule: memory alone)
+    assert!(!t.learned_words().unwrap().iter().any(|w| w.text == made));
+    make_a_word(&mut t);
+    typed(&mut t, "ni");
+    t.key(Key::Space, true).unwrap();
+    t.close(5000).unwrap();
+    let after = (listing(&root), listing(&dir));
+    writable(true);
+    assert_eq!(after, (before, files), "nothing written, no lock made");
+}
+
+#[test]
+fn a_pack_without_pinyin_does_not_open() {
+    let p = scratch("empty").join("text.youmopack");
+    std::fs::write(&p, stored_zip(&[("manifest.json", b"{}")])).unwrap();
+    let e = Typist::open(&p, None, ZONE, NOW).err().unwrap();
+    assert!(e.to_string().contains("pinyin.data"), "{e}");
+    assert!(Typist::open(Path::new("/nonexistent/text.youmopack"), None, ZONE, NOW).is_err());
+}
+
+#[test]
+fn marks_are_chinese_after_a_digit_too() {
+    // Android's default (HalfWidthPuncAfterLetterOrNumber off) types 3。
+    assert_eq!(mark(','), "，");
+    assert_eq!(mark('.'), "。");
+    assert_eq!(mark('^'), "……");
+    assert_eq!(mark('a'), "a");
+}
+
+#[test]
+fn each_mark_is_one_the_apps_built_in_table_offers_for_its_key() {
+    let table = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../app/src/main/host-assets/pkgdata/punctuation/punc.mb.zh_CN");
+    let table = std::fs::read_to_string(table).unwrap();
+    let offered = |key: char| -> Vec<String> {
+        table
+            .lines()
+            .filter_map(|l| l.split_once(' '))
+            .filter(|(k, _)| k.chars().eq([key]))
+            .flat_map(|(_, rest)| rest.split_whitespace().map(str::to_string).collect::<Vec<_>>())
+            .collect()
+    };
+    for key in ",.?!:;()\\<>[]^_$".chars() {
+        let m = mark(key);
+        assert_ne!(m, key.to_string(), "{key} has a mark");
+        assert!(offered(key).contains(&m), "{key} → {m}: not among {:?}", offered(key));
+    }
+}
+
+#[test]
+fn keys_by_name() {
+    assert_eq!(Key::named("a"), Some(Key::Char('a')));
+    assert_eq!(Key::named("，"), Some(Key::Char('，')));
+    assert_eq!(Key::named("space"), Some(Key::Space));
+    assert_eq!(Key::named("pageDown"), Some(Key::PageDown));
+    assert_eq!(Key::named(""), None);
+    assert_eq!(Key::named("shift"), None);
+}
+
+// the fixture has no sentence models, so the levels' pages are alike: what is held here is the names
+#[test]
+fn the_model_level_is_taken_by_its_names_alone_and_typing_goes_on() {
+    let mut t = Typist::open(&pack("level"), None, ZONE, NOW).unwrap();
+    for level in ["LOW", "MEDIUM", "HIGH"] {
+        t.set_model_level(level).unwrap();
+    }
+    assert!(t.set_model_level("high").is_err(), "the engine would read it as HIGH");
+    assert!(t.set_model_level("BOGUS").is_err());
+    t.set_model_level("LOW").unwrap();
+    assert_eq!(typed(&mut t, "ni").candidates, core_page("ni"));
+    assert!(t.mapped().unwrap().iter().any(|m| m.contains("pinyin.data")), "{:?}", t.mapped());
+}
+
+fn files_in(dir: &Path) -> Vec<(String, Vec<u8>)> {
+    let mut v: Vec<_> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.is_file())
+        .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), std::fs::read(&p).unwrap()))
+        .collect();
+    v.sort();
+    v
+}
+
+#[test]
+fn a_user_directory_not_writable_at_the_open_is_never_written_by_that_engine() {
+    let p = pack("locked");
+    let dir = scratch("locked-user");
+    let was = 4;
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    let word = typed(&mut t, "ni").candidates[was].clone();
+    t.pick(was as i32, true).unwrap();
+    assert!(t.close(5000).unwrap());
+    let learned = rank_after(&p, &dir, &word);
+    assert!(learned < was);
+    let kept = files_in(&dir);
+    // el2 before the first unlock: a directory this user can neither read nor write
+    set_mode(&[&dir], 0o000);
+    if std::fs::write(dir.join("probe"), b"").is_ok() {
+        set_mode(&[&dir], 0o700);
+        eprintln!("skipped: permissions do not hold for this user (root)");
+        return;
+    }
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    assert!(t.take_logs().iter().any(|l| l.starts_with("learning in memory")));
+    assert!(!t.user_dir_ready());
+    assert_eq!(typed(&mut t, "ni").candidates.iter().position(|c| *c == word), Some(was), "not read: in memory");
+    t.pick(0, true).unwrap();
+    // unlocked while it is open: it says so, and its learning still stays in memory
+    set_mode(&[&dir], 0o700);
+    assert!(t.user_dir_ready());
+    typed(&mut t, "ni");
+    t.pick(1, true).unwrap();
+    assert!(t.close(5000).unwrap());
+    assert_eq!(files_in(&dir), kept);
+    // opened again, as the keyboard does then: the learning there is read
+    assert_eq!(rank_after(&p, &dir, &word), learned);
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    assert!(!t.user_dir_ready(), "nothing waited for");
+    t.close(5000).unwrap();
+}
+
+#[test]
+fn a_pack_that_failed_is_tried_again_only_once_it_changes() {
+    let opener = Opener::new();
+    let dir = scratch("retry");
+    let p = dir.join("text.youmopack");
+    std::fs::write(&p, stored_zip(&[("manifest.json", b"{}")])).unwrap();
+    assert!(opener.open(&p, None, ZONE, NOW).is_err());
+    assert!(opener.open(&p, None, ZONE, NOW).unwrap().is_none(), "the same file: not tried");
+    // an import renames a new file over it
+    let next = dir.join("text.youmopack.part");
+    std::fs::copy(pack("retry-good"), &next).unwrap();
+    std::fs::rename(&next, &p).unwrap();
+    let opened = opener.open(&p, None, ZONE, NOW).unwrap().unwrap();
+    assert!(!opened.keeps(), "no user directory");
+}
+
+#[test]
+fn a_busy_store_opens_the_engine_on_memory_alone() {
+    let p = pack("busy");
+    let dir = scratch("busy-user").join("engine");
+    let mut holder = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    assert!(holder.keeps());
+    let mut opened = Opener::new().open(&p, Some(&dir), ZONE, Duration::ZERO).unwrap().unwrap();
+    assert!(!opened.keeps());
+    assert!(opened.take_logs().iter().any(|l| l.contains("the learning store is in use")));
+    assert!(!typed(&mut opened, "ni").candidates.is_empty(), "types all the same");
+    opened.close(5000).unwrap();
+    holder.close(5000).unwrap();
+    assert!(Opener::new().open(&p, Some(&dir), ZONE, NOW).unwrap().unwrap().keeps());
+}
