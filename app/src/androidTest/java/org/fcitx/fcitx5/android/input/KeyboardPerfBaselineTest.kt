@@ -225,6 +225,7 @@ class KeyboardPerfBaselineTest {
         repeat(warmUp + runs) {
             fresh()
             record(Board.NUMBER, tapTo(number, Board.NUMBER))
+            backToLetters()
             fresh()
             record(Board.SYMBOLS, tapTo(symbols, Board.SYMBOLS))
         }
@@ -272,6 +273,20 @@ class KeyboardPerfBaselineTest {
             throw IllegalStateException("$board not shown after the tap at $key: the keyboard's frame holds $shown", it)
         }
         return sample.also { settle() }.heap(Heap.now() - heap)
+    }
+
+    // the number keyboard stays through the keyboards remade (as it does from field to field), so picking a board shows no other
+    private fun backToLetters() {
+        val back = keyAt(onKeyboard().text("返回"))
+        val down = SystemClock.uptimeMillis()
+        inject(MotionEvent.ACTION_DOWN, back, down, down)
+        inject(MotionEvent.ACTION_UP, back, down, SystemClock.uptimeMillis())
+        val until = SystemClock.uptimeMillis() + LETTERS_WAIT_MS
+        while (!onMain { shows(keyboardFrame(), Board.FULL) }) {
+            check(SystemClock.uptimeMillis() < until) { "the letters not back from the number keyboard" }
+            SystemClock.sleep(2)
+        }
+        settle()
     }
 
     /** The symbols are a window of their own, so they show as the keyboard's frame gone. */
@@ -731,6 +746,7 @@ class KeyboardPerfBaselineTest {
         const val KIB = 1024.0
         const val FAST_GAP_MS = 80L
         const val SETTLE_MS = 150L
+        const val LETTERS_WAIT_MS = 5_000L
         const val SCREENSHOT_WAIT_MS = 1_000L
         const val IDLE_LEAD_MS = 300L
         const val IDLE_AFTER_MS = 2_000L

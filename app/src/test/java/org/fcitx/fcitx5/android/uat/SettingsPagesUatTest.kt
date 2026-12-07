@@ -28,6 +28,7 @@ import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.ShuangpinNames
 import org.fcitx.fcitx5.android.core.phoneStorage
+import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.data.pinyin.CustomPhraseManager
 import org.fcitx.fcitx5.android.data.pinyin.customphrase.PinyinCustomPhrase
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -72,8 +73,12 @@ import java.util.concurrent.CountDownLatch
 @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
 class SettingsPagesUatTest {
 
+    // the text pack in: PackStore is the JVM's, and a run with no test before that set a shelf read an empty one
     @Before
-    fun phone() = phoneStorage()
+    fun phone() {
+        phoneStorage()
+        TestShelves.use()
+    }
 
     private val api = FakeHostApi()
     private var st = SettingsHarness(api)
@@ -602,9 +607,15 @@ class SettingsPagesUatTest {
     @Uat("WD-18", "WD-35")
     fun aCustomPhraseAddedEditedOnItsRowAndDeleted() {
         CustomPhraseManager.save(emptyList())
+        // the file read off the main thread slowed, as a busy JVM makes it: the add button works only once the read lands
+        val load = PinyinCustomPhraseFragment.load
+        PinyinCustomPhraseFragment.load = { Thread.sleep(SLOW_READ_MS); load() }
         try {
             open(SettingsRoute.PinyinCustomPhrase)
-            KeyboardHarness.all(activity.window.decorView).filterIsInstance<FloatingActionButton>().single().performClick()
+            val add = KeyboardHarness.all(activity.window.decorView).filterIsInstance<FloatingActionButton>().single()
+            // hidden and not yet armed till the read lands, as a user sees it
+            until("the add button") { add.isShown }
+            add.performClick()
             idle()
             // the key field's filter makes capitals lowercase as typed; a capital being composed keeps its composing span on the
             // letter made lowercase, else one that composes and then appends would type the letters twice
@@ -627,6 +638,7 @@ class SettingsPagesUatTest {
             phraseDialog(null, null, null, AlertDialog.BUTTON_NEUTRAL)
             assertEquals(emptyList<String>(), phrasesSaved())
         } finally {
+            PinyinCustomPhraseFragment.load = load
             CustomPhraseManager.save(emptyList())
         }
     }
@@ -726,3 +738,5 @@ class SettingsPagesUatTest {
         }
     }
 }
+
+private const val SLOW_READ_MS = 300L

@@ -18,6 +18,7 @@ class SlowedRecognizerTest {
         var aborts = 0
         var resets = 0
         var tickMs = 20L
+        var abortTakesMs = 0L
         override fun tick(audio: FloatArray, from: Int, n: Int, final: Boolean) = FunResult("t", tickMs, false)
         override fun partEnd() {
             partEnds++
@@ -28,6 +29,7 @@ class SlowedRecognizerTest {
             FunResult("s", 300, false)
 
         override fun abort() {
+            Thread.sleep(abortTakesMs)
             aborts++
         }
 
@@ -71,5 +73,20 @@ class SlowedRecognizerTest {
         val quick = SlowedRecognizer(inner, 1.0).whole(FloatArray(0), 0, 0, null, emptyList(), emptyList())!!
         assertEquals(200L, quick.ms)
         assertTrue(quick.hitCap)
+    }
+
+    // the caller woken goes straight on to the runtime's next step, which must find the inner one aborted
+    @Test
+    fun `a call cut short by an abort returns after the inner one is told`() {
+        val inner = Inner().apply { abortTakesMs = 200 }
+        val slowed = SlowedRecognizer(inner, 101.0)
+        val aborter = Thread {
+            Thread.sleep(50)
+            slowed.abort()
+        }
+        aborter.start()
+        assertNull(slowed.whole(FloatArray(0), 0, 0, null, emptyList(), emptyList()))
+        assertEquals(1, inner.aborts)
+        aborter.join()
     }
 }

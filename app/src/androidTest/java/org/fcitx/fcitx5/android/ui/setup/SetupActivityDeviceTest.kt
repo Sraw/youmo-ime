@@ -8,6 +8,7 @@ import android.content.Intent
 import android.widget.Button
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
+import org.fcitx.fcitx5.android.DeviceKeyboards
 import org.fcitx.fcitx5.android.R
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -20,14 +21,19 @@ import org.junit.Test
  */
 class SetupActivityDeviceTest {
 
+    private val keyboards = DeviceKeyboards.save()
+
+    // this app's keyboard enabled opens the guide past its system steps, where back is 上一步
     @Before
     fun reset() {
+        keyboards.disableThis()
         SetupActivity.skipped = false
     }
 
     @After
     fun forget() {
         SetupActivity.skipped = false
+        keyboards.putBack()
     }
 
     @Test

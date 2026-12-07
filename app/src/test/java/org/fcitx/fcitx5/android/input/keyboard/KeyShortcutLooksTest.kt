@@ -10,6 +10,8 @@ import android.os.LocaleList
 import androidx.test.core.app.ApplicationProvider
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.ui.main.settings.PlaceholderStrings
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
@@ -38,5 +40,12 @@ class KeyShortcutLooksTest {
         assertSame(chinese, KeyShortcutLooks.markTexts(zh))
         // another context of the same language: its own LocaleList, equal
         assertSame(first, KeyShortcutLooks.markTexts(inLanguage("en-US")))
+    }
+
+    // a language no other test asks for, so no earlier class of the JVM has its map made: the placeholders' would be the one kept
+    @Test
+    fun aPlaceholderStringsKeyboardLeavesTheLanguagesNamesAlone() {
+        KeyShortcutLooks.markTexts(PlaceholderStrings(inLanguage("en-AU")))
+        assertEquals("Copy", KeyShortcutLooks.markTexts(inLanguage("en-AU"))[KeyCommand.Copy])
     }
 }

@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
+import org.fcitx.fcitx5.android.unbindThisInputMethod
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -30,7 +31,10 @@ import java.util.zip.CRC32
  * sent back, English words, word lists imported, the automatic backup saved again, backups copied and restored) and
  * the writes slowed ([RustEngineProbe.slowWrites]), so a restart lands while a backup or compaction is still being
  * written. After each: what the new engine reads of the user's data is what the old one read (a CRC of it); every word
- * added is there; no compaction left half done. Needs the text pack (uat.py packs) and the IME not bound.
+ * added is there; no compaction left half done. At the end what the engine reads of the user's data is put back as it
+ * was before the test, held to the same text, so a suite's later tests type on it, and the backups directory's automatic
+ * backups and 退回恢复前 file as they were (the test deletes the automatic ones and restores). Needs the text pack
+ * (uat.py packs); this app's keyboard, if chosen, is changed for another (unbindThisInputMethod).
  *
  *     adb shell am instrument -w -e class org.fcitx.fcitx5.android.engine.HostRestartWritesStressTest \
  *         [-e switches 200] [-e slowMs 1500] <package>.test/androidx.test.runner.AndroidJUnitRunner
@@ -43,6 +47,15 @@ class HostRestartWritesStressTest {
     private val files = InstrumentationRegistry.getInstrumentation().targetContext.filesDir
 
     private val added = LinkedHashSet<String>()
+    private var found: Found? = null
+
+    /** The user's data before the test: a backup of the learning (also in [copy]), and what is not in one, the lists and English words. */
+    private class Found(val bytes: ByteArray, val copy: File, val state: String, val batches: Set<Int>, val english: Set<String>, val backups: File)
+
+    private val backupsDir = File(files, "engine/backups")
+
+    // the automatic backups and 退回恢复前's file, which the test deletes and overwrites; the others are the test's own copies
+    private fun ownedByTheUser(f: File) = f.name.startsWith(AUTO) || f.name == BEFORE_RESTORE
 
     private fun <T> host(block: suspend HostApi.() -> T): T =
         runBlocking { withTimeout(HOST_WAIT_MS) { HostDaemon.connect(TAG).runOnReady(block) } }
@@ -50,13 +63,28 @@ class HostRestartWritesStressTest {
     @After
     fun release() {
         RustEngineProbe.slowWrites(0)
-        HostDaemon.disconnect(TAG)
+        try {
+            found?.let {
+                assertEquals("the user's data put back (as it was: ${it.copy})", it.state, host { putBack(it) })
+                putBackBackups(it.backups)
+            }
+        } finally {
+            HostDaemon.disconnect(TAG)
+        }
     }
 
     @Test
     fun restartsWithWritesPendingKeepEveryonesData() {
+        unbindThisInputMethod()
+        host {
+            start()
+            val bytes = (learning(BackupOp.Copy) as BackupResult).bytes!!
+            val copy = File(InstrumentationRegistry.getInstrumentation().targetContext.cacheDir, "g8-before.backup").apply { writeBytes(bytes) }
+            val backups = File(copy.parentFile, "g8-backups").apply { deleteRecursively(); mkdirs() }
+            backupsDir.listFiles()?.filter(::ownedByTheUser)?.forEach { it.copyTo(File(backups, it.name)) }
+            found = Found(bytes, copy, state(), importBatches().map { it.id }.toSet(), englishWords().map { it.text }.toSet(), backups)
+        }
         RustEngineProbe.slowWrites(slowMs)
-        host { start() }
         var compactionsAtSwitch = 0
         repeat(switches) { round ->
             host { write(round) }
@@ -103,7 +131,7 @@ class HostRestartWritesStressTest {
 
     // a round's writes: some every round, the big ones (imports past a compaction, a backup restored) every few
     private suspend fun HostApi.write(round: Int) {
-        // today's automatic backup deleted: the pick below saves it again, slowed, so the switch may land on it
+        // the automatic backups deleted: the pick below saves one again, slowed, so the switch may land on it
         if (round % BACKUP_EVERY == 0) {
             (learning(BackupOp.Kept) as? BackupResult)?.backups?.filter { it.own && it.name.startsWith(AUTO) }
                 ?.forEach { learning(BackupOp.Delete(it.name)) }
@@ -121,13 +149,24 @@ class HostRestartWritesStressTest {
         addEnglishWord("youmo${'a' + round % LETTERS}")
         if (round % IMPORT_EVERY == IMPORT_EVERY - 1) {
             // the last list dropped as a new one comes: the record grows past a compaction every few lists, which folds the dropped away
-            importBatches().lastOrNull()?.let { dropImport(it.id) }
+            importBatches().lastOrNull { it.id !in found!!.batches }?.let { dropImport(it.id) }
             importUserWords(listLines(round), "g8-$round.txt")
         }
         if (round % RESTORE_EVERY == RESTORE_EVERY - 1) {
             val copy = learning(BackupOp.Copy) as? BackupResult
             copy?.bytes?.let { learning(BackupOp.Restore(it)) }
         }
+    }
+
+    // the lists and English words are not in a backup: the test's own dropped and forgotten apart, then the backup into an empty learning
+    private suspend fun HostApi.putBack(f: Found): String {
+        start()
+        importBatches().filter { it.id !in f.batches }.forEach { dropImport(it.id) }
+        forgetEnglishWords(englishWords().map { it.text }.filter { it !in f.english })
+        learning(LearningOp.ClearLearned(all = true))
+        val restored = learning(BackupOp.Restore(f.bytes)) as BackupResult
+        check(restored.ok) { "the learning not restored (${restored.error}): it is in ${f.copy}" }
+        return state()
     }
 
     // what the engine reads of the user's data, in an order of its own
@@ -144,6 +183,13 @@ class HostRestartWritesStressTest {
     }
 
     private fun crc(state: String) = CRC32().apply { update(state.toByteArray()) }.value
+
+    // the engine lists the directory each time it is asked: files put back are its backups again
+    private fun putBackBackups(saved: File) {
+        backupsDir.listFiles()?.filter(::ownedByTheUser)?.forEach { it.delete() }
+        saved.listFiles()?.forEach { it.copyTo(File(backupsDir, it.name)) }
+        assertEquals("the automatic backups put back (as they were: $saved)", saved.list()!!.sorted(), backupsDir.list()!!.filter { File(backupsDir, it).let(::ownedByTheUser) }.sorted())
+    }
 
     private fun leftovers() = File(files, "engine").walkTopDown().filter { it.name.endsWith(COMPACTING) }.map { it.path }.toList()
 
@@ -176,6 +222,7 @@ class HostRestartWritesStressTest {
         const val RESTORE_EVERY = 25
         const val BACKUP_EVERY = 3
         const val AUTO = "auto-"
+        const val BEFORE_RESTORE = "before-restore.fxlb"
         const val LIST_WORDS = 8000
         const val COMPACTING = ".compacting"
         const val LEARN_LOG = "learn.log"
